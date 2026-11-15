@@ -1,0 +1,28 @@
+import { AppDef } from 'dmg-core';
+import { CourseModuleDef } from './course/contract';
+import { DossierModuleDef } from './dossier/contract';
+import { PeerReviewModuleDef } from './peer-review/contract';
+import { QuestionnaireModuleDef } from './questionnaire/contract';
+import { StreamModuleDef } from './stream/contract';
+import { UserModuleDef } from './user/contract';
+import { WishModuleDef } from './wish/contract';
+// gen:imports
+
+/** Манифест приложения: полный состав модулей (MAN-15). */
+export const U7SchoolAppDef = AppDef.define({
+  name: 'u7-school',
+  label: 'Школа u7',
+  description:
+    'Обучение в потоках по курсам: пользователи, учебный контент, анкеты, желания пройти курс, взаимные проверки и досье студента.',
+  scale: 'school',
+  modules: [
+    UserModuleDef,
+    CourseModuleDef,
+    QuestionnaireModuleDef,
+    StreamModuleDef,
+    WishModuleDef,
+    PeerReviewModuleDef,
+    DossierModuleDef,
+    // gen:modules
+  ],
+});

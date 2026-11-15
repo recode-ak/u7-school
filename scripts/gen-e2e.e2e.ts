@@ -14,8 +14,9 @@
  * (плавающий `ENOENT reading …/genprobe/…test.ts`).
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { AppDef } from 'dmg-core';
 import { type ArchApp, ArchChecker } from 'dmg-core/arch';
 import { GenLayout } from 'dmg-core/gen';
 import { DomainArch } from './domain-arch';
@@ -27,10 +28,20 @@ const { domain: DOMAIN, app: APP_SRC } = (await GenLayout.read(REPO)).module(
 );
 // Пакет модуля прикладного слоя — каталог над `src`.
 const APP = join(APP_SRC, '..');
+// `gen module` дописывает Def среза в `AppDef` (`gen.appDef` в `dmg-core.json`).
+const APP_DEF = join(REPO, 'domain/src/u7-school.app.ts');
+const PROBE_DEF = 'GenprobeModuleDef';
 
+/** Убирает срез: каталоги и строки Def среза в `AppDef` (и после упавшего прогона). */
 const cleanup = () => {
   rmSync(DOMAIN, { recursive: true, force: true });
   rmSync(APP, { recursive: true, force: true });
+  const text = readFileSync(APP_DEF, 'utf8');
+  const kept = text
+    .split('\n')
+    .filter((line) => !line.includes(PROBE_DEF))
+    .join('\n');
+  if (kept !== text) writeFileSync(APP_DEF, kept);
 };
 
 async function sh(cmd: string[]): Promise<{ code: number; text: string }> {
@@ -85,11 +96,16 @@ test('тесты заготовок зелёные', async () => {
 
 test('arch:check без нарушений (раскладка приложения домена)', async () => {
   const domain = await import(`@u7-scl/domain/${MODULE}`);
+  // `U7SchoolAppDef` загружен до `gen` и срез не видит — своё приложение.
   const app: ArchApp = {
     ...DomainArch,
-    name: MODULE,
-    modules: [domain.GenprobeModuleDef],
-    // contract.ts генератор не создаёт (D-45): вход заготовки — index.
+    def: AppDef.define({
+      name: MODULE,
+      label: 'Проба генератора',
+      description: 'Срез genprobe для приёмки генератора.',
+      modules: [domain.GenprobeModuleDef],
+    }),
+    // Вход заготовки — index (D-45).
     entry: 'index',
   };
   expect(
@@ -97,4 +113,12 @@ test('arch:check без нарушений (раскладка приложен�
       .check()
       .map((v) => v.format()),
   ).toEqual([]);
+});
+
+test('gen module дописал модуль в AppDef приложения', async () => {
+  const text = await Bun.file(join(REPO, 'domain/src/u7-school.app.ts')).text();
+  expect(text).toContain('    GenprobeModuleDef,');
+  expect(text).toContain(
+    "import { GenprobeModuleDef } from './genprobe/contract';",
+  );
 });

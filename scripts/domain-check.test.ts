@@ -364,3 +364,37 @@ describe('checkContractImports: ARC-04 (D-45)', () => {
     ]);
   });
 });
+
+describe('checkDomainImports: файлы приложения домена (ARC-04)', () => {
+  const SCHOOL = {
+    user: [],
+    course: ['user'],
+    wish: ['user', 'course'],
+  };
+
+  it('AppDef и вход пакета импортируют contract любого модуля — без нарушений', () => {
+    const files = [
+      file(
+        'domain/src/u7-school.app.ts',
+        "import { UserModuleDef } from './user/contract';\nimport { WishModuleDef } from './wish/contract';",
+      ),
+      file(
+        'domain/src/index.ts',
+        "export { U7SchoolAppDef } from './u7-school.app';",
+      ),
+    ];
+    expect(checkDomainImports(files, SCHOOL)).toEqual([]);
+  });
+
+  it('файл приложения: чужой модуль — только через contract', () => {
+    const files = [
+      file(
+        'domain/src/u7-school.app.ts',
+        "import { UserAr } from './user/user/user.ar';",
+      ),
+    ];
+    expect(checkDomainImports(files, DEPENDS)).toEqual([
+      "ARC-04: domain/src/u7-school.app.ts: чужой модуль user — только через contract (import './user/user/user.ar')",
+    ]);
+  });
+});

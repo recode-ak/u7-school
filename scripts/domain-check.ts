@@ -46,7 +46,11 @@ function importsOf(text: string): ImportRef[] {
   return refs;
 }
 
-/** ARC-02/04/06: импорты файлов `domain/src/<m>/**`. */
+/**
+ * ARC-02/04/06: импорты файлов `domain/src/**`. Файл корня домена (`index.ts`,
+ * `<имя>.app.ts`) — уровень приложения: зависит от всех модулей графа, другой
+ * файл корня — не модуль; чужой модуль — по-прежнему только через `contract`.
+ */
 export function checkDomainImports(
   files: readonly DomainFile[],
   graph: DomainGraph,
@@ -54,13 +58,15 @@ export function checkDomainImports(
   const out: string[] = [];
   for (const f of files) {
     if (!f.path.startsWith(DOMAIN_SRC)) continue;
-    const own = f.path.slice(DOMAIN_SRC.length).split('/')[0] ?? '';
-    const deps = graph[own] ?? [];
+    const [own = '', ...inner] = f.path.slice(DOMAIN_SRC.length).split('/');
+    const appLevel = inner.length === 0;
+    const deps = appLevel ? Object.keys(graph) : (graph[own] ?? []);
     const fail = (id: string, msg: string) =>
       out.push(`${id}: ${f.path}: ${msg}`);
 
     const crossModule = (other: string, sub: string, spec: string) => {
       if (other === own || other === SHARED) return;
+      if (appLevel && sub === '' && !(other in graph)) return;
       if (!deps.includes(other)) {
         fail(
           'ARC-04',
