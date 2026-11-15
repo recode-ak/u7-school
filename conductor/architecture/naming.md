@@ -13,8 +13,9 @@
 | `domain` | `domain/src/{m}` |
 | `app` | `modules/{m}/src` |
 | `domainImport` | `@u7-scl/domain/{m}` |
+| `appDef` | `domain/src/u7-school.app.ts` — генератор вставляет новый модуль в `modules` |
 
-Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`; срез `genprobe` в настоящих каталогах → biome, tsc, тесты, `ArchChecker`).
+Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`): конфиг проверок собран из входа графа (`{ ...U7SchoolGraph, layout, … }`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`; срез `genprobe` в настоящих каталогах → biome, tsc, тесты, `ArchChecker`).
 
 ## Новый прикладной пакет
 
@@ -26,4 +27,4 @@
 
 Затем `bun install` и `bun run gen module <m> --write`.
 
-Вход модуля домена для других — `contract.ts` (D-45): генератор его не создаёт, он пишется по образцу `domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `domain/src/user/testing.ts`.
+Вход модуля домена для других — `contract.ts` (D-45): генератор создаёт заготовку `contract.ts`, дальше он пишется по образцу `domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `domain/src/user/testing.ts`.

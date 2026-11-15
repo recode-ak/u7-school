@@ -233,4 +233,5 @@ bun test:bot       # Тесты бота
 bun run lint       # Проверка линтером (Biome)
 bun run tslint     # Проверка типов (TSC)
 bun run check      # Полная проверка (lint + tslint + test)
+bun run graph      # Граф приложения (AppDef школы) → graph.json в корне; файл в git не попадает
 ```
