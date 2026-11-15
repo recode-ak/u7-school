@@ -14,7 +14,7 @@
 
 ---
 
-## Фаза 1: ядро графа (ФР-1–3)
+## Фаза 1: ядро графа (ФР-1–3) [checkpoint: 53a5f76]
 
 - [x] Task: O — базовая линия обоих репо: пакет — `bun run check`, `bun run e2e`; u7-school — `bun run check`, `CI=true bun test`, `bun run arch:check`; числа — в `summary.md` `3503495`
 - [x] Task: F (`dmg-tech-lead`) — бриф `slices/f1-graph-core.md`; итог сверки ФР-9–11 с кодом `0.4.0` (ФР-1) — в нём же `ab89f63`
@@ -35,20 +35,32 @@
 
 ## Фаза 2: `AppDef`, признаки, публичные примитивы (ФР-6, 7, 9)
 
-- [~] Task: O (`dmg-tech-lead`) — бриф `slices/f2-app-def.md`: список тестов, закрепляющих состав (`normalize.test.ts`, `*-def.test.ts`, `arch-report.test.ts`, `project-scaffold*.test.ts`, `kind-switch.test.ts`)
-- [ ] Task: S (`dmg-test-designer`) — red-тесты
-    - [ ] `AppDef`: нормализованная форма — ровно имя, `label`, `description`, модули, необязательный масштаб; размещения и раскладки нет
-    - [ ] публичность у UC и события, видимость у любого Def; оба в нормализованной форме, по умолчанию выключены
+> Разделена на 2a и 2b по брифу (`slices/f2-app-def.md`, «Объём и деление»): граница — `ArchApp`; после 2a `check` зелёный, каркас не затронут. Ревью — одно, по diff обеих частей.
+
+- [x] Task: O (`dmg-tech-lead`) — бриф `slices/f2-app-def.md`: список тестов, закрепляющих состав (`normalize.test.ts`, `*-def.test.ts`, `arch-report.test.ts`, `project-scaffold*.test.ts`, `kind-switch.test.ts`) `53a5f76`
+
+**2a — Def и `UnitOfWork`**
+
+- [~] Task: S (`dmg-test-designer`) — red-тесты 2a
+    - [ ] `AppDef`: нормализованная форма — ровно имя, `label`, `description`, `visible`, модули, необязательный масштаб; размещения и раскладки нет
+    - [ ] публичность (`exposed`) у UC и события, видимость (`visible`) у любого Def; оба в нормализованной форме, по умолчанию выключены; тесты состава пересчитаны
     - [ ] `Def` и его типы экспортируются; `normalize` принимает Def чужого вида
-    - [ ] класс «объявленное множество» — поведение прежнего `assertDeclared` (нарушение → обработчик или исключение)
-    - [ ] конфиг проверок берёт модули из `AppDef`; каркас `init` обоих профилей создаёт файл `AppDef`, `gen module` дописывает в него
+    - [ ] класс `DeclaredSet` — поведение прежних сверок `UnitOfWork` (нарушение → обработчик или исключение)
     - [ ] Запуск — падают по делу
-- [ ] Task: O (автор) — `AppDef`, признаки, экспорт `Def`, класс объявленного (`UnitOfWork` переходит на него), `ArchApp.modules` → `AppDef`
-- [ ] Task: S (автор по образцу) — учебное приложение, шаблоны каркаса, `gen module`, пересчёт тестов состава; e2e каркаса
-- [ ] Task: O (`dmg-reviewer`) — ревью; замечания error/warn исправлены
+- [ ] Task: O (автор) — `AppDef`, признаки, экспорт `Def`, перегрузка `normalize`, `DeclaredSet` (`UnitOfWork` переходит на него); D-93 (форма), D-94
+
+**2b — состав приложения**
+
+- [ ] Task: S (`dmg-test-designer`) — red-тесты 2b
+    - [ ] конфиг проверок берёт модули из `AppDef`; `AppDefChecker` — MAN-01 и MAN-15
+    - [ ] каркас `init` обоих профилей создаёт файл `AppDef`, `gen module` дописывает в него; `gen.appDef`
+    - [ ] Запуск — падают по делу
+- [ ] Task: O (автор) — `ArchApp.def`, `AppDefChecker` (MAN-01, MAN-15), учебное приложение (`example.app.ts`, `example.arch.ts`), дополнение D-93
+- [ ] Task: S (автор по образцу) — шаблоны каркаса, `gen module`, `gen.appDef`, e2e каркаса, документы каркаса
+- [ ] Task: O (`dmg-reviewer`) — ревью 2a и 2b; замечания error/warn исправлены
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
-**Критерии:** `bun run check` и `bun run e2e` пакета зелёные (оба профиля, `gen module` подключает модуль через `AppDef`); `rg "modules:" src/cli/scaffold src/testing/example` — состав только в файле `AppDef`; тестов не меньше базовой линии, тесты состава пересчитаны, а не удалены. Не укладывается в сессию — делить на 2a (`AppDef`, признаки, `Def`) и 2b (каркас и `gen`), сообщив Нурболату.
+**Критерии:** `bun run check` и `bun run e2e` пакета зелёные (оба профиля, `gen module` подключает модуль через `AppDef`); `rg -n "modules: \[" src/cli/scaffold src/testing/example -g '!*.test.ts'` — только шаблон `AppDef` и `example.app.ts`, `rg -n "ArchApp\['modules'\]|gen:modules" src/cli/scaffold/project-files.ts` пуст; тестов не меньше базовой линии, тесты состава пересчитаны, а не удалены; остальные — критерии приёмки брифа.
 
 ## Фаза 3: домен — поставщик, `dmg-core graph` (ФР-4, 5)
 
