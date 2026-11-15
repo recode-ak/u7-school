@@ -412,3 +412,156 @@ export class TasksScreen {
 - **Шаг 2a (Sonnet, коммит A2 `c2cf28c`):** шаблон `scripts/arch-check.ts` обоих профилей импортирует вход графа (`import <Имя>Graph from './<имя>.graph'`) и собирает `{ ...<Имя>Graph, entry, layout, root, runners }`. Пересчитаны три ожидания тестов каркаса: два по брифу и «имя со scope» (`project-scaffold.monorepo.test.ts`, вне брифа). `gen module` пишет в файл `AppDef` — новая форма его не задевает. `docs/guides/project.md:38,98` — под новый вид. Шапку шаблона (строка длиннее 80) подровнял оркестратор.
 - **Шаг 4 (Opus, коммит B `e49f492`):** новые `reference/graph.md` (152 строки) и `guides/graph-extension.md` (75 строк); все строки таблиц брифа и аудита сделаны; `verified: c2cf28c` — восьми документам. `docs:covers --strict` после коммита — без предупреждений (проверено автором на клоне и оркестратором после коммита).
 - **Факты кода вне брифа и аудита (вошли в `graph.md`):** `Записан: <путь>` печатает `--out` как передан; `invalid-id` возникает и при пустом имени поставщика (`GraphBuilder.add`); `duplicate-kind` — и при повторе вида у того же поставщика; `--out -x` даёт «у флага --out нет значения».
+
+## Отчёт `documentarian` (шаг 5, повторный аудит на `e49f492`)
+
+Повторный аудит документов `dmg-core` на HEAD `e49f492`. Расхождений уровня error и warn нет, есть 3 заметки (note).
+
+**Механика**
+- `bun run docs:covers --strict` даёт код выхода 0 (`echo $?` самой команды, без конвейера), предупреждений нет.
+- `bun run docs:jsdoc` даёт код 0, чисто.
+- `bun test scripts/docs-check.test.ts`: 19 pass, 0 fail.
+- `docs:impact` по `git diff --name-only d456083..e49f492`, части вне документов (`src`, `scripts`, `debt.md`), вернул `aggregate-lifecycle`, `concepts/manifests`, `guides/graph-extension`, `guides/project`, `reference/graph`, `reference/testing`. Все шесть правлены или сверены в диапазоне.
+- `covers:` новых документов покрывают описанный код. `graph.md`: `src/graph/**` и `src/cli/graph-command.ts`. `graph-extension.md` дополнен по таблице первого аудита: `violation.ts`, `graph-error*`, `graph.ts`, `graph-builder.ts`.
+- Направление ссылок соблюдено. `graph.md` ссылается только на `decisions.md`, `rules.md` и себя. `graph-extension.md` на `decisions.md` не ссылается, `D-NN` в нём только текстом. Ссылки на образцы идут на `src/testing/example/**`.
+
+**Новые документы**
+
+`docs/reference/graph.md`: сверил каждый факт с кодом, расхождений нет.
+- Поля документа, узла и ребра сходятся с `graph-document.ts:41-80`.
+- Правило сегмента `id` и порядок `a < a/b < a-b` сходятся с `graph-id.ts:11,52`.
+- Все 12 кодов `GraphError` бросаются, условия сходятся с `graph-id.ts:18,55,81`, `kind-registry.ts:52,59,77,86,93`, `graph-builder.ts:24,27`, `graph.ts:106-191,284,300`.
+- Чтения `Graph`, `liftToKind`/`liftToDepth`/`mount` и сверка видов при соединении графов сходятся с `graph.ts:215-320`.
+- Порт `GraphProvider` сходится с `graph-provider.ts`, `rules?()` необязателен.
+- 9 видов узлов и 7 видов рёбер со схемами `props` сходятся с `domain-kinds.ts:17-130`.
+- Дерево `id` и внешние `dmg-core/<CODE>` и `dmg-core/orphan/<dmg>/<name>` сходятся с `domain-ids.ts:38-100`. События на orphan идут по FQN, ошибки по коду.
+- Условие «правило — узел, только если на него ссылается UC» сходится с `domain-provider.ts:131`.
+- `graph-command.ts`: все сообщения и коды выхода дословно сходятся. Я запустил команду. Вывод `Записан: … (узлов — 32, рёбер — 39, внешних ссылок — 0)`, код 0. Без файла код 2, нет файла код 1. Первый узел `example`, последние `example-ui` и `example-ui/tasks`.
+
+`docs/guides/graph-extension.md`: сверил с кодом, расхождений нет.
+- Сигнатуры и поведение сходятся с `event-subscriber.ts`, `declared-set.ts`, `error-text.ts` и `provider-rule-checker.ts:14,47-72`.
+- Ловушки подтверждены. `duplicate-kind` и `duplicate-provider` возникают в одном `GraphBuilder`, `kind-conflict` только при `mount`. Нарушение ARC-13 «граф не собран» и граф без правил, где `check()` возвращает `[]`, описаны верно. Исключение на неверном ID идёт из `ArchChecker.of` (`arch-checker.ts:70`), `reportArchCheck` его не ловит.
+- Образец `screen/**` соответствует шагам 1-8 (`screen-def.ts`, `screen-kinds.ts`, `screen-provider.ts`, `screen-rule.ts`, `screen-session.ts`, `screen.graph.ts`, `screen.arch.ts`). Сообщения `SCR-01` и отказов сходятся с кодом. ID `ARC-04/08`, `ARC-13`, `CODE-01/04`, `TST-08/09` есть в `rules.md`.
+
+**Строки таблицы первого аудита**
+
+Все 17 строк закрыты, каждую сверил с кодом.
+- `manifests.md` §4 (уровни как подъём, ссылка на `graph.md`) и §5 (MAN-15, ARC-13), `visible?` в `AppDef.define`.
+- `concepts/manifests.md` п. 5 и схема.
+- `README`: `:48` (файл `AppDef`), `:74` (`AppDef` и вход графа), `bun run graph`, подпуть корня (`Def`, `ErrorText` экспортируются из `src/index.ts:127,148`), подпути `app`, `testing` (`ExampleAppDef`/`ExampleGraph`/`ExampleArch`, `src/testing/index.ts:13-15`) и `cli` (`init`, `sync`, `gen`, `oplog`, `graph` по `main.ts:17`).
+- `transport.md` (документ графа, `ErrorText`).
+- `errors-result.md` (таблица `ErrorText` сходится с `error-text.ts:17-37`, `SERVER_INTERNAL` — «Внутренняя ошибка»).
+- `llms.txt:45` и `docs/index.md`.
+- `guides/index.md`.
+- `SKILL.md`: п. 6, `delegation` (гайд существует), `graph-extension`, ARC-13.
+- `naming.md:129-135` (пример на `...SchoolGraph`).
+- `project.md` (`arch-check` собирается из входа графа, что сходится с `project-files.ts:219-250`). Фраза про маркеры уточнена и верна.
+- JSDoc `declared-set.ts` (одна `D-NN`, D-93) и `graph-app.types.ts` (D-97).
+
+Поправки к плану содержания приняты: диапазон `domain-kinds.ts`, 9 узлов и 7 рёбер, ловушки гайда, `TracedHandler`, формулировка про лог сбоя без payload. Ссылки на `D-92`…`D-99`, `D-14` есть в `decisions.md`.
+
+**Правленые документы**
+- Новых фактов без опоры в коде нет.
+- Противоречий между документами нет: факт про отказ по умолчанию (`ErrorText`) одинаков в `concepts/errors.md`, `guides/errors.md`, `errors-result.md` и `transport.md`. Факт про подписку без отсева повторов одинаков в `aggregate-lifecycle`, гайде и D-98.
+- «Истории» вместо знания в новых и правленых документах нет. Упоминаний «раньше», фаз, трека или `ФР-` в документах не нашёл.
+
+**Восемь документов с `verified: c2cf28c`**
+- Это `reading-a-module`, `rule-placement`, `guides/aggregate`, `guides/job`, `guides/policy`, `guides/events`, `guides/use-case` и `reference/testing`.
+- Код после прежней сверки (`visible`, `exposed`, `app-wiring`, `src/testing/**`) в них не описан. В первых семи слов `visible`, `exposed` и подключения модуля нет.
+- В `testing.md` по одному утверждению с раздела сверил с `src/testing/index.ts`. `testAppContext`, `RecordingBus`, `MemoryBus`, `MemoryRepo`, `StubFacade`, `expectIdempotentReaction` и `MemoryLogger` экспортируются. Образцы там не описаны.
+- Между `c2cf28c` и HEAD в `src` менялись только два комментария: `declared-set.ts` и `graph-app.types.ts`.
+
+**Входы**
+- `graph.md` и `graph-extension.md` находимы через `llms.txt`, `docs/index.md` (начало, перечень `reference`, «Что куда»), `guides/index.md`, `SKILL.md` и `README.md`.
+- Устаревшего не осталось. Поиск `L0`, `L1/L2`, `buildGraph`, `DomainGraph`, `ModuleLink`, `ArchApp['modules']` по `docs`, `llms.txt`, `README`, `skills` и `src` даёт только `D-11` в `decisions.md` (история с пометкой «Уточнено D-95», так и должно быть) и два теста каркаса, проверяющих отсутствие `ArchApp['modules']`. Описаний `ArchApp` с `modules:` нет.
+
+**Замечания**
+
+| документ:строка | что в коде | что править | severity |
+|---|---|---|---|
+| `src/testing/example/screen/screen-def.ts:11` | JSDoc ссылается на `ФР-9` — идентификатор требования из u7-school, в пакете и его документах он нигде не определён | заменить ссылку на `D-NN` или убрать (CODE-04) | note |
+| `docs/guides/errors.md:45` | факт про `denyMessage` и `fields` повторяет `errors-result.md` §2 и `concepts/errors.md`; формулировки сходятся, расхождения нет | оставить как есть или сократить до ссылки на `errors-result.md` §2 | note |
+| `docs/guides/app.md:34` | «`ArchApp.def` ссылается на него»; в `example.arch.ts` `def` приходит через `...ExampleGraph` (`example.arch.ts:10`) | не ошибка (поле `def` у `ArchApp` есть); можно уточнить «через вход графа» при следующей правке | note |
+
+**Вердикт:** без расхождений (0 error, 0 warn, 3 note).
+
+## Отчёт `dmg-reviewer` (шаг 6, ревью `d456083..e49f492`)
+
+**Счёт: error — 0, warn — 4, note — 10.** Блокеров для релиза нет. Все команды критериев зелёные, включая `bun run e2e` (`e2e: ok`). Но замечания warn по брифу (шаг 6: «warn закрыты») нужно закрыть до шага 7. Три из четырёх — в `tasks-screen.ts`, и это то, что авторы `dmg-ui` скопируют первым.
+
+Статус: готово
+Отклонения: нет
+Эскалации: нет. Все warn исправляются внутри границ среза (`src/testing/example/screen/**`). Но если код поменяется, `verified:` у `reference/testing.md` и гайда придётся переставить на новый коммит, иначе `docs:covers --strict` станет красным (п. 173 брифа).
+
+### Замечания
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| — (D-98, D-51 по духу) | `src/testing/example/screen/tasks-screen.ts:20-24` | У экрана «Мои задачи» нет своего пользователя. На **любое** `created` он берёт вызывающим владельца события (`callers.resolve(payload.ownerId)`) и показывает его список. Если подписчик один на канал или приложение (D-98), экран пользователя X покажет задачи Y, причём от имени Y, который ничего не запрашивал. Образец учит самозванству. Нужно: экран знает пользователя сессии и реагирует только на его события (или вызывает от его имени); сценарий 5 при этом останется зелёным. Бриф Р-6 заложил это сам, автор шёл по брифу. | warn |
+| — | `src/testing/example/screen/tasks-screen.ts:19-34` | Гонка: два события подряд дают два параллельных `listTasks`, и список берётся у ответа, пришедшего последним, а не у последнего запроса. Устаревший список затирает свежий. Повторный `open()` удваивает подписку, отписка из `on` выбрасывается. Пример для копирования должен применять только последний запрос и защищаться от повторного `open`. | warn |
+| ERR-06 | `src/testing/example/screen/tasks-screen.ts:25,33` | `Err` резолвера и UC молча отбрасывается (`return` / `if (res.ok)`). То, что список не меняется, — решение Р-6, но в коде нет ни ветки по умолчанию, ни следа в логе, ни комментария с причиной. Копирующий получит «проглоченные» отказы. | warn |
+| CODE-04 | `src/testing/example/screen/screen-def.ts:11` | `(ФР-9)` — ID требования трека u7-school в коде пакета, по сути тот же `TR-NN`, который запрещён. Для читателя пакета он ничего не значит. Это единственное вхождение `ФР` в `src/`. | warn |
+| — (D-51) | `src/testing/example/screen/screen.test.ts:206-210` | В тесте 6 вызывающий — `SystemCaller` с выдуманным `from: { kind: 'useCase', module: 'admin', name: 'purge' }`. Для внешнего слоя D-51/D-98 допускают только `kind: 'app'`. На результат не влияет (бросок раньше), но тест — образец «как тестировать»; подойдёт пользователь из сценария 5. | note |
+| TST-04 | `src/testing/example/screen/screen.test.ts:80-110, 160-202` | Сценарии 2 и 5 — около 30 и 43 строк против 10–20. Для приёмочного теста объяснимо; сценарий 2 можно разбить на «узел» и «рёбра и виды». | note |
+| TST-09 | `src/testing/example/screen/screen.test.ts:125-126` | «Узлов и рёбер без `provider` нет» проверяет сборщик ядра, а не поставщика: `provider` ставит `GraphBuilder`, и это покрыто в Ф1. Ожидание по брифу, к удалению не обязательно. | note |
+| CODE-04 | `src/testing/example/example.arch.ts:5-9` | `D-97` стоит в третьем предложении JSDoc; юнит на нескольких решениях перечисляет их в первом (там уже D-45). | note |
+| CODE-04 | `src/testing/example/screen/screen-kinds.ts:6` | «приложение UI не часть доменного приложения (D-95)»: в D-95 этого нет. Источник — `system-landscape.md` §3 u7-school, на него из пакета не сослаться. Убрать ссылку или указать решение, где это сказано. | note |
+| CODE-01 | `src/cli/scaffold/project-files.ts:221,227` | Имя `…Graph` — `replace(/AppDef$/, '')`. Ошибку это не вносит: `APP_NAME` `^[a-z][a-z0-9-]*$` (`project-scaffold.ts:13`) закрывает случай невалидной константы из ревью Ф2, а `constant` всегда `${toPascal}AppDef`. Но факт выводится строковой хирургией в шаблоне, а не лежит рядом с `constant` в `ScaffoldLayout.appDef`. Путь `./${appDef.name}.graph` повторяет `graphFile` вторым источником (страхует e2e обоих профилей). | note |
+| — | `docs/reference/graph.md:117` | `kind-conflict` описан только при `mount`, а D-92 говорит «при сборке и монтировании», и конструктор публичного `Graph` (`graph.ts:73-74`) сверяет тоже. Через `GraphBuilder` код недостижим (раньше срабатывают `duplicate-kind` и `duplicate-provider`). С §8 противоречия нет. | note |
+| — | `docs/reference/graph.md:15`, `docs/guides/graph-extension.md:39-40` | Не описана форма вклада. У `GraphNodeInput` поля `kind, id, label, description, visible?, props?`, `parent` и `provider` не передаются. У `GraphEdgeInput` — `kind, from, to, props?`. Тип схемы `props` (valibot) тоже не назван. Без IDE или кода это приходится угадывать. В «Ловушки» гайда стоит добавить два пункта из warn выше: вызывающий — пользователь канала, а не владелец события; гонка асинхронных обработчиков. | note |
+| — | `docs/decisions.md` (D-95) | Изменения `v0.4.0..HEAD`, ломающие API, не названы поимённо: из `dmg-core/graph` убраны `buildGraph`, `DomainGraph`, `ModuleLink`, `*Node`, а у `DefIndex` убран `id`. D-95 говорит только «отдельной структуры графа домена нет». `ArchApp.name`/`modules` → `def` описаны в D-93; `visible`/`exposed` в `normalize()` — в D-94. Рекомендую перечислить удалённое в сообщении коммита релиза. | note |
+
+Без замечаний проверено:
+- **Правила:** ARC-04/07/08 (только `contract`, `api.dispatch`), ARC-13 (`SCR-01`, свой корень `example-ui`), MAN-01, MAN-07 (ссылки объектами, в форме — именами), CODE-01 (типы в `*.types.ts`), CODE-02, TST-05, TST-08 (кроме кандидата ниже), TST-10 (тестов типов нет).
+- **Решения и бриф:** D-48 (отбор по `kind` — запрос к графу), D-97 (`{ ...Graph, … }` в образце и каркасе), Р-1–Р-8.
+- **Типизация и тексты:** `dispatch` типизирован хорошо: `D extends M['useCases'][number] & AnyUseCaseDef` плюс `InputOf`/`UseCaseErrorOf`. В текстах исключений и правила только имена из манифеста и `id` узла, данных события нет.
+- **Тест:** 8 сценариев таблицы «Red», тексты дословно, ожидания не ослаблены (сценарий 2 сверяет узел целиком — строже брифа).
+- **Тесты каркаса** пересчитаны и стали строже: добавлены `not.toContain('def:')` и `not.toContain('AcmeAppDef')`.
+
+### Приёмка
+
+| критерий | команда | итог |
+|---|---|---|
+| бриф 1 / spec 1, 8 | `bun run check` | зелёный: biome, tsc, 2033 теста (2025 + 8), `docs:covers`, `docs:jsdoc` |
+| бриф 1 / spec 8 | `bun run e2e` | `e2e: ok`, код 0 (оба профиля, `graph_e2e`, smoke `ExampleArch` + `ScreenArch`) |
+| бриф 1 / spec 1 | `git diff --stat d456083..34aa418 -- src/graph src/arch` | пусто |
+| бриф 2 / spec 1 | `bun test src/testing/example/screen` | 8 pass; `SCR-01: экран example-ui/about …` в отчёте, код 1 |
+| бриф 3 | `rg -nP "from '#core/(?!index'\|…)" src/testing/example/screen -g '!*.test.ts'` | пусто |
+| бриф 4 / spec 2 | `graph … --out g1.json` и `g2.json`, `sha256sum` | совпали (`c9636f48…`); 32 узла, 39 рёбер, 0 внешних |
+| бриф 4 | `jq`: `.nodes[0].kind=="app"`; элементы без `provider`; `providers` | `true`; 0; `["dmg-core","example-screen"]` |
+| бриф 5 / spec 7 | `jq`: `useCase`/`event` без `props.exposed`; узлы без `visible` | 0; 0 |
+| бриф 5 / spec 7 | `rg -n "layout\|runners\|root" src/domain/contracts/app-def*.ts` | пусто |
+| бриф 6 | `bun run docs:covers --strict` (код самой команды) | код 0, `warn:` нет |
+| бриф 6 | `bun run docs:jsdoc`; `grep "ArchApp.def" graph-app.types.ts` | код 0; пусто |
+| бриф 7 | `covers:` в двух новых документах; `grep graph-extension` / `reference/graph.md` / `graph.json` | есть; 4 файла; 2 файла; `graph.md` — 2, `README.md` — 1 |
+| п. 5 задачи | `git diff --stat d456083..e49f492 -- src/graph` | только `graph-app.types.ts` (1+/1−, JSDoc) |
+| §8 и D-92/D-95 против `graph.md` | сверка документа и ключей `g1.json` | совпадает: поставщик у узла, один родитель, несколько корней, подъём, `id`-путь, монтирование, внешние ссылки, шапка, `exposed`/`visible`/`scale`, правила любого поставщика. Порядок ключей узла и ребра в файле — как в таблице. Расхождений уровня error нет |
+| tarball | `package.json` `files` + проверка e2e на лишнее | лишнего нет; тесты только в `src/testing/example/**` (так задумано, Р-8) |
+| бриф 8 / spec 8 | повторный аудит `documentarian` (шаг 5) | мной не проверялось: отчёта шага 5 в брифе нет |
+| бриф 9–10 | — | не применимы до шага 7 (`version` пока `0.4.0`) |
+
+### Документы (п. 6)
+
+`reference/graph.md` полон по брифу: формат, `id`, 12 кодов, подъём и монтирование, виды домена, команда.
+
+Гайд `graph-extension.md` укладывается в шаблон (75 строк), шаги 1–8 соответствуют образцу. Написать по нему расширение без чтения кода ядра почти можно. Не хватает формы вклада (`GraphNodeInput`/`GraphEdgeInput`) и двух ловушек из warn выше (см. note к `graph.md:15`).
+
+### Наблюдения для Ф6
+
+- `scripts/domain-arch.ts:51` u7-school собирает `ArchApp` с `modules: DOMAIN_MODULES` — на `v0.5.0` это ломается. Нужны `SchoolAppDef` (D-93), `gen.appDef` в `dmg-core.json` и конфиг `{ ...SchoolGraph, layout, … }` (D-97, как в образце и каркасе).
+- `scripts/gen-e2e.e2e.ts:91` тоже передаёт `modules:` — сверить с новым `ArchApp`.
+- `normalize()` теперь всегда отдаёт `visible`, у UC и событий ещё `exposed` (D-94). Ожидания тестов домена u7-school на `normalize` (6 тестов модулей и `modules/course/src/course.module.serves.test.ts`) придётся пересчитать, а не ослаблять.
+- Удалённые `buildGraph`/`DomainGraph` u7-school не потребляет (сверено в брифе Ф3); `DomainGraph` в `scripts/domain-check.ts` — локальный тип.
+- `AGENTS.md`: строка «`dmg-core@0.4.0`», `dmg:sync`, `agents:sync`.
+- Для `dmg-ui-entry.md`: если warn по `TasksScreen` не исправят до релиза, предупредить `dmg-ui`, что образец экрана берёт вызывающим владельца события и что у него гонка ответов.
+
+Кандидат в чистку тестов: `src/testing/example/app/example-app.test.ts:299` — цепочку «событие → UC в oplog с причиной-событием и `correlationId`» повторяет сценарий 5 `src/testing/example/screen/screen.test.ts:160`.
+Кандидат в чистку тестов: `src/testing/example/screen/screen.test.ts:125-126` — «без `provider` нет» повторяет гарантию `GraphBuilder` (Ф1).
+
+Логи прогонов:
+- `/tmp/claude-1000/-home-nur-dev-kalki-u7-school/7399221e-24b5-4a63-8fc0-71078657b5e8/scratchpad/check.log`
+- `/tmp/claude-1000/-home-nur-dev-kalki-u7-school/7399221e-24b5-4a63-8fc0-71078657b5e8/scratchpad/e2e.log`
+- `/tmp/claude-1000/-home-nur-dev-kalki-u7-school/7399221e-24b5-4a63-8fc0-71078657b5e8/scratchpad/g1.json`
+- `/tmp/claude-1000/-home-nur-dev-kalki-u7-school/7399221e-24b5-4a63-8fc0-71078657b5e8/scratchpad/g2.json`
+
+Дерево `~/dev/tools/dmg/dmg-core` после всех прогонов чистое.
