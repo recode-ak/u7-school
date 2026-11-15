@@ -406,3 +406,9 @@ export class TasksScreen {
 - **В гайд добавить:** `TracedHandler` и след `Trace.fromEvent`; сбой обработчика — `logger.error(source, 'обработчик события <имя> упал: …')` без payload; `rules?()` необязателен, правила берутся только у `providers`, у `DomainProvider` их нет; несобранный граф при наличии правил — нарушение ARC-13 «граф … не собран», правила не выполняются; исключение в `check` правила не перехватывается; ID правила проверяется при создании `ArchChecker` (`^[A-Z][A-Z0-9]+-\d{2}$`), отказ — исключение, `reportArchCheck` его не ловит.
 - `covers:` гайда дополнить: `src/arch/violation.ts`, `src/graph/graph-error*.ts`, `src/graph/graph.ts`, `src/graph/graph-builder.ts`.
 - Счёт предупреждений: `concepts/manifests.md` — 7 строк, `concepts/layers.md` — 2.
+
+## Отчёт автора каркаса и документов (шаги 2a и 4)
+
+- **Шаг 2a (Sonnet, коммит A2 `c2cf28c`):** шаблон `scripts/arch-check.ts` обоих профилей импортирует вход графа (`import <Имя>Graph from './<имя>.graph'`) и собирает `{ ...<Имя>Graph, entry, layout, root, runners }`. Пересчитаны три ожидания тестов каркаса: два по брифу и «имя со scope» (`project-scaffold.monorepo.test.ts`, вне брифа). `gen module` пишет в файл `AppDef` — новая форма его не задевает. `docs/guides/project.md:38,98` — под новый вид. Шапку шаблона (строка длиннее 80) подровнял оркестратор.
+- **Шаг 4 (Opus, коммит B `e49f492`):** новые `reference/graph.md` (152 строки) и `guides/graph-extension.md` (75 строк); все строки таблиц брифа и аудита сделаны; `verified: c2cf28c` — восьми документам. `docs:covers --strict` после коммита — без предупреждений (проверено автором на клоне и оркестратором после коммита).
+- **Факты кода вне брифа и аудита (вошли в `graph.md`):** `Записан: <путь>` печатает `--out` как передан; `invalid-id` возникает и при пустом имени поставщика (`GraphBuilder.add`); `duplicate-kind` — и при повторе вида у того же поставщика; `--out -x` даёт «у флага --out нет значения».
