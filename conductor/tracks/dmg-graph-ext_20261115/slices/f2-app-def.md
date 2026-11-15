@@ -403,3 +403,33 @@ monorepo: `domain/src/index.ts` (`app-sources.ts:62-70`) экспортируе�
 3. MAN-15 в D-93 не назван по ID (`docs-check` падает на ID без правила) — дописать в 2b.
 4. D-93 описывает и `DeclaredSet`; решения проекта D-81/D-82/D-91 названы «u7-school».
 
+### 2b — dmg-test-designer (Sonnet)
+
+Заготовка `AppDefChecker`; 31 новый тест (`app-def-checker.test.ts` — 11; `arch-checker`, `arch-report`, `gen/layout`, `gen/kinds/app-wiring`, три `project-scaffold*`); пересчитаны литералы `ArchApp` и списки файлов каркаса. Red: 51 fail по делу. Тексты сообщений MAN-01/MAN-15 и подсказок `gen` выбраны дизайнером (в брифе не зафиксированы) — приняты.
+
+### 2b — автор O (Opus)
+
+`ArchApp.def`, `AppDefChecker` (MAN-01, MAN-15), учебное приложение, MAN-15 и MAN-01 в `rules.md`, D-93 дополнена. После шага красными остались только 5 файлов каркаса и `gen` (35 fail) — как и требовал бриф. Вне брифа: `AppDefChecker` передаётся в `ArchChecker` 6-м необязательным параметром конструктора; повтор модуля — по имени; `AppDefChecker` из `src/arch/index.ts` не экспортируется (как `DefChecker`).
+
+### 2b — автор S (Sonnet)
+
+`gen.appDef`, `appDefFile()`, `AppWiring` пишет в файл `AppDef`, шаблоны каркаса обоих профилей, `consumer-e2e.sh`, документы каркаса. `bun run check`: 1872 pass / 0 fail; `bun run e2e`: `e2e: ok`. Правки тестов вне красного списка: `app-wiring.test.ts` (фильтр по пути файла `AppDef`), `app-module.test.ts` и `main.test.ts` (старые ожидания правок `arch-check.ts` → `AppDef`). Вне брифа: тип `ScaffoldAppDef` в `ScaffoldLayoutData`; порядок импортов `arch-check.ts` через `sortImports`.
+
+### dmg-reviewer (Opus), вся Ф2
+
+Блокирующих нет. Форма `AppDef` сходится с §3 и §8 п. 6 по семи пунктам. Критерии 2–5, 7 брифа выполнены; правки тестов авторами ничего не ослабили; обобщённая перегрузка `normalize` — приемлемый минимум (буквальный вариант огрубляет тип у 7 видов из 9).
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| CODE-04 | `src/cli/scaffold/app-sources.ts:244` | в шаблоне `app.ts` устаревший комментарий про `arch-check.ts` | warn | автор |
+| — | `src/cli/scaffold/scaffold-layout.ts` | имя пакета с `.`, `_`, `~`, цифрой в начале даёт невалидную константу `AppDef` или имя не-сегмент `id` | warn | `init` отказывает: имя без scope — `^[a-z][a-z0-9-]*$` |
+| MAN-15 | `src/arch/app-def-checker.ts:70-85` | повтор — по имени, замыкание — по ссылке: при двойнике текст вводит в заблуждение | info | автор: замыкание по имени |
+| CODE-04 | `src/app/uow/declared-set.ts` | JSDoc без D-93 | info | автор |
+| — | `src/graph/normalize.ts` | перегрузка проще: `normalize<F extends NormalizedForm>(def: Def & { normalize(): F }): F` | info | автор: заменить |
+| TST-08/09 | `app-wiring.test.ts:654-665`, `app-def.test.ts:378-380` | дубли | info | автор: убрать |
+| CODE-01 | `src/gen/layout.test.ts:194` | имя теста устарело | info | автор |
+| — | `docs/guides/project.md:37`, `docs/reference/naming.md:131` | нет `gen.appDef` в таблице; неудачный пример | info | автор |
+| — | `app-def-checker.ts:24-50`, `app-wiring.ts:815-818` | дубли логики с `DefChecker` и `GenLayout.domainImport` | info | принято как есть |
+| — | `README.md:48,74`, `llms.txt:45` | про состав в `arch-check.ts` и `ExampleArch` без `AppDef` | info | Ф5 |
+
+Кандидаты в чистку тестов (в реестр — при разборе долга в Ф6): `src/graph/normalize.test.ts:28-220` — повторяет полные формы из `*-def.test.ts`; `src/gen/kinds/app-module.test.ts:82-96` — повторяет правки `AppDef` из `app-wiring.test.ts`.

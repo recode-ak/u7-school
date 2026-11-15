@@ -51,20 +51,20 @@
 
 **2b — состав приложения**
 
-- [~] Task: S (`dmg-test-designer`) — red-тесты 2b
-    - [ ] конфиг проверок берёт модули из `AppDef`; `AppDefChecker` — MAN-01 и MAN-15
-    - [ ] каркас `init` обоих профилей создаёт файл `AppDef`, `gen module` дописывает в него; `gen.appDef`
-    - [ ] Запуск — падают по делу
-- [ ] Task: O (автор) — `ArchApp.def`, `AppDefChecker` (MAN-01, MAN-15), учебное приложение (`example.app.ts`, `example.arch.ts`), дополнение D-93
-- [ ] Task: S (автор по образцу) — шаблоны каркаса, `gen module`, `gen.appDef`, e2e каркаса, документы каркаса
-- [ ] Task: O (`dmg-reviewer`) — ревью 2a и 2b; замечания error/warn исправлены
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: S (`dmg-test-designer`) — red-тесты 2b `754fda7` (пакет)
+    - [x] конфиг проверок берёт модули из `AppDef`; `AppDefChecker` — MAN-01 и MAN-15
+    - [x] каркас `init` обоих профилей создаёт файл `AppDef`, `gen module` дописывает в него; `gen.appDef`
+    - [x] Запуск — падают по делу
+- [x] Task: O (автор) — `ArchApp.def`, `AppDefChecker` (MAN-01, MAN-15), учебное приложение (`example.app.ts`, `example.arch.ts`), дополнение D-93 `754fda7` (пакет)
+- [x] Task: S (автор по образцу) — шаблоны каркаса, `gen module`, `gen.appDef`, e2e каркаса, документы каркаса `754fda7` (пакет)
+- [x] Task: O (`dmg-reviewer`) — ревью 2a и 2b; замечания error/warn исправлены `754fda7` (пакет; отчёт — в брифе)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md) — ручная проверка принята пройденной по указанию Нурболата
 
 **Критерии:** `bun run check` и `bun run e2e` пакета зелёные (оба профиля, `gen module` подключает модуль через `AppDef`); `rg -n "modules: \[" src/cli/scaffold src/testing/example -g '!*.test.ts'` — только шаблон `AppDef` и `example.app.ts`, `rg -n "ArchApp\['modules'\]|gen:modules" src/cli/scaffold/project-files.ts` пуст; тестов не меньше базовой линии, тесты состава пересчитаны, а не удалены; остальные — критерии приёмки брифа.
 
 ## Фаза 3: домен — поставщик, `dmg-core graph` (ФР-4, 5)
 
-- [ ] Task: F (`dmg-tech-lead`) — бриф `slices/f3-domain-provider.md`: таблица «прежний сценарий `domain-graph.test.ts` → новый тест» (15 сценариев и `?.` из `def-index.test.ts`); дерево узлов и виды рёбер; место базовых ошибок ядра сверить с §8 (монтирование не должно их дублировать)
+- [~] Task: F (`dmg-tech-lead`) — бриф `slices/f3-domain-provider.md`: таблица «прежний сценарий `domain-graph.test.ts` → новый тест» (15 сценариев и `?.` из `def-index.test.ts`); дерево узлов и виды рёбер; место базовых ошибок ядра сверить с §8 (монтирование не должно их дублировать)
 - [ ] Task: S (`dmg-test-designer`) — red-тесты
     - [ ] перенос сценариев по таблице брифа, каждый в одном месте (TST-08)
     - [ ] корень — приложение с меткой масштаба; у каждого узла и ребра поставщик; признаки видны в документе
@@ -97,7 +97,7 @@
 - [ ] Task: O (`dmg-tech-lead`) — бриф `slices/f5-sample-docs.md`
 - [ ] Task: S (`dmg-test-designer`) — red приёмочный тест расширения-образца (`src/testing/example/screen/`): вид узла «экран» и ребро к UC от своего поставщика; правило «экран без UC» даёт нарушение в отчёте; подписка на событие вызывает UC; документ графа с экраном детерминирован
 - [ ] Task: S (автор по образцу) — расширение-образец; ядро графа и `ArchChecker` не правятся
-- [ ] Task: S (`documentarian`) — справочник графа, гайд «Расширение графа и проверок», `rules.md`, решения пакета (формат графа, `AppDef`, признаки), `manifests.md`, `llms.txt`, скил `dmg-architecture`, `README.md`
+- [ ] Task: S (`documentarian`) — сверка документов с предупреждением `docs:covers` о свежести (после Ф2 — 17 документов `concepts/`, `guides/`, `reference/testing.md`) и простановка `verified:`; справочник графа, гайд «Расширение графа и проверок», `rules.md`, решения пакета (формат графа, `AppDef`, признаки), `manifests.md`, `llms.txt`, скил `dmg-architecture`, `README.md`
 - [ ] Task: O (`dmg-reviewer`) — ревью документов и приёмка по критериям spec 1, 2, 7, 8
 - [ ] Task: O — `version` → `0.5.0`, коммит в репо пакета; **push `main` и тега `v0.5.0` — с подтверждения Нурболата**
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
