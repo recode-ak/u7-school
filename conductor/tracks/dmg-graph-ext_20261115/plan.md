@@ -115,7 +115,7 @@
 
 **Критерии:** `bun run check` зелёный; `rg "AsyncLocalStorage" src` пуст; тест текста отказа перебирает `ERROR_KINDS`; `grep -n "ARC-13" docs/reference/rules.md` находит правило; отчёт `dmg-security-auditor` без блокеров.
 
-## Фаза 5: расширение-образец, документы, выпуск пакета (ФР-12, 13)
+## Фаза 5: расширение-образец, документы, выпуск пакета (ФР-12, 13) [checkpoint: f62f258]
 
 - [x] Task: O (`dmg-tech-lead`) — бриф `slices/f5-sample-docs.md`: 11 расхождений плана и spec с кодом, решения Р-1–Р-8, таблица red из 8 сценариев, таблицы документов, порядок выпуска; стратегических вопросов нет, тактические Т-1…Т-6 решены оркестратором (раздел брифа «Решения оркестратора»); задачи фазы ниже переписаны по таблице брифа «Объём и деление»
 - [x] Task: S (`dmg-test-designer`) — шаг 1: red приёмочный тест `src/testing/example/screen/screen.test.ts` по таблице «Red» брифа (8 сценариев, тексты дословно); заготовки по Р-1–Р-6, `ScreenGraph` и `ScreenArch` — рабочие данные `34aa418` (пакет; 8 тестов, все красные по делу)
@@ -124,9 +124,9 @@
 - [x] Task: S (`documentarian`) — шаг 3: аудит 14 документов с предупреждением `docs:covers`, входов (`llms.txt`, `docs/index.md`, скил, `README.md`) по таблицам брифа «Документы» — 3 error, 11 warn, поправки к плану содержания новых документов (отчёт — в брифе)
 - [x] Task: O (автор документов) — шаг 4: новые `docs/reference/graph.md` и `docs/guides/graph-extension.md`, правки по отчёту шага 3 и таблицам брифа, JSDoc `graph-app.types.ts:6`, `verified:` нетронутым документам; коммит B `e49f492` (пакет; `check` — 2033 теста, `docs:covers --strict` без предупреждений)
 - [x] Task: S (`documentarian`) — шаг 5: повторный аудит перед релизом, диапазон `d456083..e49f492` — без расхождений (0 error, 0 warn, 3 note; отчёт — в брифе)
-- [ ] Task: O (`dmg-reviewer`) — шаг 6: ревью `d456083..B` и приёмка по критериям spec 1, 2, 7, 8; замечания error/warn исправлены
-- [ ] Task: O — шаг 7: выпуск по разделу брифа «Выпуск»: `version` → `0.5.0`, коммит R в репо пакета, тег, проверка установки из git; **push `main` и тега `v0.5.0` — разрешён Нурболатом 2026-11-15**
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
+- [x] Task: O (`dmg-reviewer`) — шаг 6: ревью `d456083..e49f492` и приёмка по критериям spec 1, 2, 7, 8 — 0 error, 4 warn, 10 note; warn и заметки закрыты `2a1cfe3`, `96fa79a` (пакет; `check` — 2035 тестов, `e2e` зелёные; отчёт — в брифе)
+- [x] Task: O — шаг 7: выпуск по разделу брифа «Выпуск»: `version` → `0.5.0`, коммит R, тег `v0.5.0`, push `main` и тега (разрешён Нурболатом 2026-11-15), установка из git проверена в пустом каталоге (`init`, `check`, `arch:check`, `graph`) `f62f258` (пакет)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md) — ручная проверка принята пройденной по режиму работы трека
 
 **Критерии:** критерии приёмки 1–10 брифа `slices/f5-sample-docs.md`; кратко — `bun run check`, `bun run e2e`, `bun run docs:covers --strict`, `bun run docs:jsdoc` зелёные; `git diff --stat d456083..A -- src/graph src/arch` пуст; `grep -n "graph-extension" llms.txt docs/index.md docs/guides/index.md skills/dmg-architecture/SKILL.md` находит 4 файла; повторный отчёт `documentarian` без расхождений; тег `v0.5.0` создан и отправлен.
 
