@@ -16,8 +16,8 @@
 
 ## Фаза 1: ядро графа (ФР-1–3)
 
-- [~] Task: O — базовая линия обоих репо: пакет — `bun run check`, `bun run e2e`; u7-school — `bun run check`, `CI=true bun test`, `bun run arch:check`; числа — в `summary.md`
-- [ ] Task: F (`dmg-tech-lead`) — бриф `slices/f1-graph-core.md`; итог сверки ФР-9–11 с кодом `0.4.0` (ФР-1) — в нём же
+- [x] Task: O — базовая линия обоих репо: пакет — `bun run check`, `bun run e2e`; u7-school — `bun run check`, `CI=true bun test`, `bun run arch:check`; числа — в `summary.md` `3503495`
+- [~] Task: F (`dmg-tech-lead`) — бриф `slices/f1-graph-core.md`; итог сверки ФР-9–11 с кодом `0.4.0` (ФР-1) — в нём же
 - [ ] Task: S (`dmg-test-designer`) — red-тесты ядра на игрушечном поставщике
     - [ ] узел (`kind`, `id`, `label`, `description`, родитель, свойства) и ребро (`kind`, `from`, `to`); вид регистрирует поставщик со схемой свойств; повторная регистрация вида и свойства не по схеме — ошибка
     - [ ] родитель один, родитель вне графа — ошибка; несколько корней допустимы; у узла и ребра известен поставщик
