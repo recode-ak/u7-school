@@ -93,8 +93,8 @@
 - [x] Task: S (`dmg-test-designer`) — red-тесты: команда `dmg-core graph <файл>` пишет файл; два прогона равны (учебное приложение); коды выхода и сообщения; запуск — падают по делу `bc7c5a6` (пакет; 10 тестов, все красные по делу)
 - [x] Task: F (автор) — `GraphCommand`, ветка `main.ts`, `example.graph.ts`, D-96 `bc7c5a6` (пакет; `check` — 1963 теста, `e2e` зелёные; шаг e2e с `bun run graph` — в задаче каркаса ниже)
 - [x] Task: S (автор по образцу) — О-5 Б: каркас `init` обоих профилей — шаблон `<имя>.graph.ts`, скрипт `graph`, `version` в `package.json`; тесты каркаса (red → green), шаг `bun run graph` в e2e обоих профилей, строка в `docs/guides/project.md` `3d85807` (пакет; `check` — 1969 тестов, `e2e` зелёные)
-- [ ] Task: F (`dmg-reviewer`) — ревью 3a и 3b; список сценариев сверен; формат сверен с §8
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
+- [x] Task: F (`dmg-reviewer`) — ревью 3a и 3b; список сценариев сверен; формат сверен с §8 `153b602` (пакет; 0 error, 6 warn — закрыты; отчёт — в брифе)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md) — ручная проверка принята пройденной по режиму работы трека
 
 **Критерии:** `bun run check` и `bun run e2e` зелёные; `rg -n "buildGraph|DomainGraph|ModuleLink|domain-graph" src docs skills llms.txt README.md` пуст; `dmg-core graph` на учебном приложении дважды — `sha256sum` совпадает, корень — приложение, узлов и рёбер без поставщика нет; все сценарии таблицы перенесены; остальные — критерии приёмки брифа.
 
@@ -118,7 +118,7 @@
 - [ ] Task: O (`dmg-tech-lead`) — бриф `slices/f5-sample-docs.md`
 - [ ] Task: S (`dmg-test-designer`) — red приёмочный тест расширения-образца (`src/testing/example/screen/`): вид узла «экран» и ребро к UC от своего поставщика; правило «экран без UC» даёт нарушение в отчёте; подписка на событие вызывает UC; документ графа с экраном детерминирован
 - [ ] Task: S (автор по образцу) — расширение-образец; ядро графа и `ArchChecker` не правятся
-- [ ] Task: S (`documentarian`) — сверка документов с предупреждением `docs:covers` о свежести (после Ф2 — 17 документов `concepts/`, `guides/`, `reference/testing.md`) и простановка `verified:`; справочник графа, гайд «Расширение графа и проверок», `rules.md`, решения пакета (формат графа, `AppDef`, признаки), `manifests.md`, `llms.txt`, скил `dmg-architecture`, `README.md`
+- [ ] Task: S (`documentarian`) — сверка документов с предупреждением `docs:covers` о свежести (после Ф2 — 17 документов `concepts/`, `guides/`, `reference/testing.md`; после Ф3 — и `concepts/manifests.md` по `src/graph/**`) и простановка `verified:`; справочник графа, гайд «Расширение графа и проверок», `rules.md`, решения пакета (формат графа, `AppDef`, признаки), `manifests.md`, `llms.txt`, скил `dmg-architecture`, `README.md`
 - [ ] Task: O (`dmg-reviewer`) — ревью документов и приёмка по критериям spec 1, 2, 7, 8
 - [ ] Task: O — `version` → `0.5.0`, коммит в репо пакета; **push `main` и тега `v0.5.0` — разрешён Нурболатом 2026-11-15**
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
