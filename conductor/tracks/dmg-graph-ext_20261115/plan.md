@@ -90,8 +90,8 @@
 
 **3b — команда `dmg-core graph`**
 
-- [ ] Task: S (`dmg-test-designer`) — red-тесты: команда `dmg-core graph <файл>` пишет файл; два прогона равны (учебное приложение); коды выхода и сообщения; запуск — падают по делу
-- [ ] Task: F (автор) — `GraphCommand`, ветка `main.ts`, `example.graph.ts`, шаг e2e, D-96
+- [x] Task: S (`dmg-test-designer`) — red-тесты: команда `dmg-core graph <файл>` пишет файл; два прогона равны (учебное приложение); коды выхода и сообщения; запуск — падают по делу `bc7c5a6` (пакет; 10 тестов, все красные по делу)
+- [x] Task: F (автор) — `GraphCommand`, ветка `main.ts`, `example.graph.ts`, D-96 `bc7c5a6` (пакет; `check` — 1963 теста, `e2e` зелёные; шаг e2e с `bun run graph` — в задаче каркаса ниже)
 - [ ] Task: S (автор по образцу) — О-5 Б: каркас `init` обоих профилей — шаблон `<имя>.graph.ts`, скрипт `graph`, `version` в `package.json`; тесты каркаса (red → green), шаг `bun run graph` в e2e обоих профилей, строка в `docs/guides/project.md`
 - [ ] Task: F (`dmg-reviewer`) — ревью 3a и 3b; список сценариев сверен; формат сверен с §8
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
