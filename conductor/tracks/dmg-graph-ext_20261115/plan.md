@@ -28,14 +28,14 @@
     - [x] Запуск — падают по делу
 - [x] Task: F (автор) — классы ядра в `src/graph/`, экспорт из `dmg-core/graph`; `buildGraph` не трогать `f7b4344` (пакет; `verified:` — `ae92973`)
 - [x] Task: F (`dmg-reviewer`) — ревью; формат сверен с `system-landscape.md` §8 по пунктам; замечания error/warn исправлены `f7b4344` (пакет; отчёт — в брифе)
-- [~] Task: O — учёт пилота F в `summary.md`: расход фазы, замечания ревью; решение о модели Ф3 — Нурболату
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: O — учёт пилота F в `summary.md`: расход фазы, замечания ревью; решение о модели Ф3 — Нурболату `0fb6ae0` (решение: Ф3 остаётся на F)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) — ручная проверка принята пройденной по указанию Нурболата
 
 **Критерии:** `bun test src/graph`, `bun run lint`, `bun run tslint` зелёные; в тестах есть «внешняя ссылка не роняет сборку» и «смонтированный граф сохраняет связность»; `git diff package.json bun.lock` — без новых зависимостей; отчёт ревьюера содержит сверку с §8.
 
 ## Фаза 2: `AppDef`, признаки, публичные примитивы (ФР-6, 7, 9)
 
-- [ ] Task: O (`dmg-tech-lead`) — бриф `slices/f2-app-def.md`: список тестов, закрепляющих состав (`normalize.test.ts`, `*-def.test.ts`, `arch-report.test.ts`, `project-scaffold*.test.ts`, `kind-switch.test.ts`)
+- [~] Task: O (`dmg-tech-lead`) — бриф `slices/f2-app-def.md`: список тестов, закрепляющих состав (`normalize.test.ts`, `*-def.test.ts`, `arch-report.test.ts`, `project-scaffold*.test.ts`, `kind-switch.test.ts`)
 - [ ] Task: S (`dmg-test-designer`) — red-тесты
     - [ ] `AppDef`: нормализованная форма — ровно имя, `label`, `description`, модули, необязательный масштаб; размещения и раскладки нет
     - [ ] публичность у UC и события, видимость у любого Def; оба в нормализованной форме, по умолчанию выключены
