@@ -64,9 +64,20 @@ export function checkDomainImports(
     const fail = (id: string, msg: string) =>
       out.push(`${id}: ${f.path}: ${msg}`);
 
-    const crossModule = (other: string, sub: string, spec: string) => {
+    // `viaPackage` — спецификатор пакета: любой `@u7-scl/domain/<x>` — модуль.
+    const crossModule = (
+      other: string,
+      sub: string,
+      spec: string,
+      viaPackage: boolean,
+    ) => {
       if (other === own || other === SHARED) return;
-      if (appLevel && sub === '' && !(other in graph)) return;
+      if (appLevel && !(other in graph)) {
+        // `./<файл>` в корне домена — не каталог; остальное — неизвестный модуль
+        if (viaPackage || sub !== '')
+          fail('ARC-04', `неизвестный модуль ${other} (import '${spec}')`);
+        return;
+      }
       if (!deps.includes(other)) {
         fail(
           'ARC-04',
@@ -91,13 +102,19 @@ export function checkDomainImports(
           continue;
         }
         const [first, ...rest] = target.slice(DOMAIN_SRC.length).split('/');
-        crossModule(first ?? '', rest.join('/'), spec);
+        crossModule(first ?? '', rest.join('/'), spec, false);
       } else if (PLATFORM.test(spec)) {
         // ARC-02: допустим только как учтённый долг — проверяет `DebtChecker` (ARC-12)
         // (записи с Корнем `domain/src/**`)
       } else if (DOMAIN_PKG.test(spec)) {
         const m = DOMAIN_PKG.exec(spec);
-        if (m?.[1]) crossModule(m[1], m[2] ?? '', spec);
+        if (m?.[1]) crossModule(m[1], m[2] ?? '', spec, true);
+        else if (!appLevel)
+          // корень пакета отдаёт `AppDef` — цикл «модуль → AppDef → модуль»
+          fail(
+            'ARC-04',
+            `модуль ${own} не импортирует корень пакета домена (import '${spec}')`,
+          );
       } else if (spec.startsWith('@u7-scl/')) {
         fail(
           'ARC-06',

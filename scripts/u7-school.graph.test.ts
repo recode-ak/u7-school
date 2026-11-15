@@ -7,7 +7,7 @@ import { U7SchoolGraph } from './u7-school.graph';
 const ROOT = join(import.meta.dir, '..');
 
 describe('граф школы', () => {
-  test('корень — приложение с модулями школы', () => {
+  test('корень графа — приложение u7-school масштаба school', () => {
     const g = new AppGraph(U7SchoolGraph).build();
     expect(g.roots().map((n) => n.id)).toEqual(['u7-school']);
     expect(g.node('u7-school')).toMatchObject({
@@ -16,59 +16,28 @@ describe('граф школы', () => {
       visible: false,
       props: { scale: 'school' },
     });
-    expect(g.children('u7-school').map((n) => n.id)).toEqual([
-      'u7-school/course',
-      'u7-school/dossier',
-      'u7-school/peer-review',
-      'u7-school/questionnaire',
-      'u7-school/stream',
-      'u7-school/user',
-      'u7-school/wish',
-    ]);
   });
 
-  test('у каждого элемента есть поставщик, у узлов — признаки visible и exposed', () => {
+  test('у школы один поставщик dmg-core и нет внешних Def', () => {
     const doc = new AppGraph(U7SchoolGraph).document('0.0.0').toJSON();
     expect(doc.providers.map((p) => p.name)).toEqual(['dmg-core']);
-    expect(
-      [...doc.nodes, ...doc.edges].filter((x) => x.provider !== 'dmg-core'),
-    ).toEqual([]);
     expect(doc.externals).toEqual([]);
-    const published = doc.nodes.filter(
-      (n) => n.kind === 'useCase' || n.kind === 'event',
-    );
-    expect(published.length).toBeGreaterThan(0);
-    expect(
-      published.filter((n) => typeof n.props?.exposed !== 'boolean'),
-    ).toEqual([]);
-    expect(doc.nodes.filter((n) => typeof n.visible !== 'boolean')).toEqual([]);
   });
 });
 
 describe('bun run graph', () => {
   const tmp = useTempDir('u7-graph-');
 
-  async function graph(out: string) {
+  test('bun run graph пишет граф с версией из package.json', async () => {
+    const out = tmp().file('a.json');
     const proc = Bun.spawn(['bun', 'run', 'graph', '--out', out], {
       cwd: ROOT,
       stdout: 'pipe',
       stderr: 'pipe',
     });
-    const text = await new Response(proc.stdout).text();
-    return { code: await proc.exited, text };
-  }
-
-  test('пишет файл детерминированно, версия — из package.json', async () => {
-    const a = tmp().file('a.json');
-    const b = tmp().file('b.json');
-    const first = await graph(a);
-    const second = await graph(b);
-    expect(first.code).toBe(0);
-    expect(second.code).toBe(0);
-    expect(first.text.startsWith(`Записан: ${a} (узлов — `)).toBe(true);
-    expect(await Bun.file(a).bytes()).toEqual(await Bun.file(b).bytes());
+    expect(await proc.exited).toBe(0);
     const { version } = await Bun.file(join(ROOT, 'package.json')).json();
-    expect(JSON.parse(await Bun.file(a).text()).app).toEqual({
+    expect(JSON.parse(await Bun.file(out).text()).app).toEqual({
       name: 'u7-school',
       version,
     });

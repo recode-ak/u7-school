@@ -23,13 +23,14 @@ import { DomainArch } from './domain-arch';
 
 const REPO = join(import.meta.dir, '..');
 const MODULE = 'genprobe';
-const { domain: DOMAIN, app: APP_SRC } = (await GenLayout.read(REPO)).module(
-  MODULE,
-);
+const LAYOUT = await GenLayout.read(REPO);
+const { domain: DOMAIN, app: APP_SRC } = LAYOUT.module(MODULE);
 // Пакет модуля прикладного слоя — каталог над `src`.
 const APP = join(APP_SRC, '..');
 // `gen module` дописывает Def среза в `AppDef` (`gen.appDef` в `dmg-core.json`).
-const APP_DEF = join(REPO, 'domain/src/u7-school.app.ts');
+const APP_DEF = LAYOUT.appDefFile();
+if (APP_DEF === undefined)
+  throw new Error('dmg-core.json: не задан gen.appDef');
 const PROBE_DEF = 'GenprobeModuleDef';
 
 /** Убирает срез: каталоги и строки Def среза в `AppDef` (и после упавшего прогона). */
@@ -105,8 +106,6 @@ test('arch:check без нарушений (раскладка приложен�
       description: 'Срез genprobe для приёмки генератора.',
       modules: [domain.GenprobeModuleDef],
     }),
-    // Вход заготовки — index (D-45).
-    entry: 'index',
   };
   expect(
     ArchChecker.of(app)
@@ -116,7 +115,7 @@ test('arch:check без нарушений (раскладка приложен�
 });
 
 test('gen module дописал модуль в AppDef приложения', async () => {
-  const text = await Bun.file(join(REPO, 'domain/src/u7-school.app.ts')).text();
+  const text = await Bun.file(APP_DEF).text();
   expect(text).toContain('    GenprobeModuleDef,');
   expect(text).toContain(
     "import { GenprobeModuleDef } from './genprobe/contract';",

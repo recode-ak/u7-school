@@ -397,4 +397,38 @@ describe('checkDomainImports: файлы приложения домена (ARC-
       "ARC-04: domain/src/u7-school.app.ts: чужой модуль user — только через contract (import './user/user/user.ar')",
     ]);
   });
+
+  it('файл модуля импортирует корень пакета домена — ARC-04 (цикл модуль → AppDef)', () => {
+    const files = [
+      file(
+        'domain/src/user/user/user.ar.ts',
+        "import { U7SchoolAppDef } from '@u7-scl/domain';",
+      ),
+    ];
+    expect(checkDomainImports(files, DEPENDS)).toEqual([
+      "ARC-04: domain/src/user/user/user.ar.ts: модуль user не импортирует корень пакета домена (import '@u7-scl/domain')",
+    ]);
+  });
+
+  it('корень домена и файлы вне домена импортируют корень пакета — не нарушение', () => {
+    const text = "import { U7SchoolAppDef } from '@u7-scl/domain';";
+    const files = [
+      file('domain/src/index.ts', text),
+      file('scripts/graph.ts', text),
+      file('modules/user/src/a.ts', text),
+    ];
+    expect(checkDomainImports(files, DEPENDS)).toEqual([]);
+    expect(checkContractImports(files, ['user', 'course'])).toEqual([]);
+  });
+
+  it('файл приложения: неизвестный каталог — ARC-04 без роли модуля', () => {
+    const files = [
+      file('domain/src/u7-school.app.ts', "import { X } from './ghost/x';"),
+      file('domain/src/index.ts', "import { X } from '@u7-scl/domain/ghost';"),
+    ];
+    expect(checkDomainImports(files, DEPENDS)).toEqual([
+      "ARC-04: domain/src/u7-school.app.ts: неизвестный модуль ghost (import './ghost/x')",
+      "ARC-04: domain/src/index.ts: неизвестный модуль ghost (import '@u7-scl/domain/ghost')",
+    ]);
+  });
 });
