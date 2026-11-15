@@ -109,15 +109,15 @@
     - [x] текст отказа: тест на каждый вид из `ERROR_KINDS` перебором; валидация — по полям, доступ — причина, прочее — `label`; payload внутренних ошибок в текст не попадает
     - [x] Запуск — падают по делу
 - [x] Task: O (автор) — поставщики в конфиге проверок, ID нарушения строкой, реестр ID; класс подписки в `dmg-core/app`; `ErrorText` `2e18463` (пакет; `check` — 2021 тест, `e2e` зелёные)
-- [ ] Task: S (`dmg-security-auditor`) — подписка: от чьего имени вызывается UC и допускают ли это `callers`; текст отказа не раскрывает payload
-- [ ] Task: O (`dmg-reviewer`) — ревью; замечания error/warn исправлены
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: S (`dmg-security-auditor`) — подписка: от чьего имени вызывается UC и допускают ли это `callers`; текст отказа не раскрывает payload — блокеров нет; вопрос Нурболату вне фазы: значения полей в текстах проблем валидации и в логе операций (отчёт — в брифе)
+- [x] Task: O (`dmg-reviewer`) — ревью; замечания error/warn исправлены `d456083` (пакет; 0 error, 2 warn — закрыты; `check` — 2025 тестов; отчёт — в брифе)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md) — ручная проверка принята пройденной по режиму работы трека
 
 **Критерии:** `bun run check` зелёный; `rg "AsyncLocalStorage" src` пуст; тест текста отказа перебирает `ERROR_KINDS`; `grep -n "ARC-13" docs/reference/rules.md` находит правило; отчёт `dmg-security-auditor` без блокеров.
 
 ## Фаза 5: расширение-образец, документы, выпуск пакета (ФР-12, 13)
 
-- [ ] Task: O (`dmg-tech-lead`) — бриф `slices/f5-sample-docs.md`
+- [ ] Task: O (`dmg-tech-lead`) — бриф `slices/f5-sample-docs.md`; учесть наблюдения ревью Ф4: JSDoc `graph-app.types.ts:6` («как у `ArchApp.def`» устарел), образец конфига в D-97 и `example.arch.ts` привести к одному виду
 - [ ] Task: S (`dmg-test-designer`) — red приёмочный тест расширения-образца (`src/testing/example/screen/`): вид узла «экран» и ребро к UC от своего поставщика; правило «экран без UC» даёт нарушение в отчёте; подписка на событие вызывает UC; документ графа с экраном детерминирован
 - [ ] Task: S (автор по образцу) — расширение-образец; ядро графа и `ArchChecker` не правятся
 - [ ] Task: S (`documentarian`) — сверка документов с предупреждением `docs:covers` о свежести (после Ф2 — 17 документов `concepts/`, `guides/`, `reference/testing.md`; после Ф3 — и `concepts/manifests.md` по `src/graph/**`) и простановка `verified:`; справочник графа, гайд «Расширение графа и проверок», `rules.md`, решения пакета (формат графа, `AppDef`, признаки), `manifests.md`, `llms.txt`, скил `dmg-architecture`, `README.md`
