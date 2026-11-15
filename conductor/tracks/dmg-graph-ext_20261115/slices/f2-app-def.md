@@ -390,4 +390,16 @@ monorepo: `domain/src/index.ts` (`app-sources.ts:62-70`) экспортируе�
 - **Заготовки у дизайнера тестов** — как в Ф1: новые классы (`AppDef`, `DeclaredSet`, в 2b — `AppDefChecker`) с методами `Error('не реализовано')`; существующие типы Def дизайнер не трогает, поэтому в 2a `tsc` красный в пересчитанных тестах формы — это ожидаемо.
 
 ## Отчёты
+### 2a — dmg-test-designer (Sonnet)
+
+Заготовки `AppDef`, `DeclaredSet`; новые тесты `app-def.test.ts` (6), `declared-set.test.ts` (8), дополнения в `def.test.ts`, `use-case-def.test.ts`, `event-def.test.ts`, `normalize.test.ts` (`it.each` по 11 видам Def, игрушечный `ScreenDef`); пересчитаны полные формы в 10 файлах. Red: 16 fail, 3 файла не загружались (нет экспортов) — по делу.
+
+### 2a — автор (Opus), коммит пакета `be97dc0`
+
+`bun run check`: 1841 pass / 0 fail. Критерии 3, 4, 7 брифа — пусто, как требуется. Отклонения:
+
+1. Последняя перегрузка `normalize` — обобщённая: `normalize<D extends Def>(def: D): ReturnType<D['normalize']>` вместо `(def: Def): NormalizedForm`. Буквальный вариант возвращал `NormalizedForm` для классов видов (подтип `Def`, но не `Any*Def`) и ломал `toEqual` с полной формой; red-тест `ScreenDef` ждёт точную форму. **Ревьюеру:** оценить против правила «простые типы».
+2. `src/graph/domain-graph.test.ts:~326` — в ожидание узла доменного правила добавлен `visible: false` (теста не было в таблице состава).
+3. MAN-15 в D-93 не назван по ID (`docs-check` падает на ID без правила) — дописать в 2b.
+4. D-93 описывает и `DeclaredSet`; решения проекта D-81/D-82/D-91 названы «u7-school».
 
