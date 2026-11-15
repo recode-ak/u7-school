@@ -130,7 +130,7 @@
 
 **Критерии:** критерии приёмки 1–10 брифа `slices/f5-sample-docs.md`; кратко — `bun run check`, `bun run e2e`, `bun run docs:covers --strict`, `bun run docs:jsdoc` зелёные; `git diff --stat d456083..A -- src/graph src/arch` пуст; `grep -n "graph-extension" llms.txt docs/index.md docs/guides/index.md skills/dmg-architecture/SKILL.md` находит 4 файла; повторный отчёт `documentarian` без расхождений; тег `v0.5.0` создан и отправлен.
 
-## Фаза 6: u7-school на `v0.5.0` (ФР-14, 15)
+## Фаза 6: u7-school на `v0.5.0` (ФР-14, 15) [checkpoint: 65f3ae23]
 
 > Бриф — `slices/f6-on-v050.md` (подготовлен заранее на коде пакета `c2cf28c`, решения проверены прототипом: 3545 тестов, `arch:check` — 0 нарушений, граф школы — 172 узла, 230 рёбер, два прогона равны). Задачи ниже — по таблице брифа «Шаги по ролям». Стратегические вопросы С-1…С-3 идут по умолчаниям брифа (легко поправить задним числом), ответ Нурболата — после трека.
 
@@ -140,9 +140,9 @@
 - [x] Task: O (автор) — шаг 3: Р-1–Р-7 брифа — `AppDef` школы, `scripts/u7-school.graph.ts` и `bun run graph`, `scripts/domain-arch.ts`, `scripts/arch-check.ts`, `scripts/domain-check.ts` (уровень приложения), `scripts/gen-e2e.e2e.ts`, `gen.appDef`, `/graph.json` в `.gitignore`; коммит A `051934eb` (`check` — 3548 тестов, `arch:check` — 0 нарушений; граф школы — 172 узла, 230 рёбер, два прогона равны)
 - [x] Task: S (`dmg-data-keeper`) — шаг 4: только чтение, раздел брифа «Данные»: форматы лога операций, отсева повторов и inbox не изменились — блокеров нет, миграция не нужна; `data:audit` на `data/fixtures` — `Ошибок: 0` (отчёт — в брифе)
 - [x] Task: S (автор записей) — шаг 5: ФР-15 по таблице брифа «Записи ФР-15»: `roadmap.md`, `dmg-ui-entry.md`, `CHANGELOG.md`, `tech-stack.md`, документы `conductor/architecture/`, `README.md`; ссылки u7-school на документы пакета существуют; коммит B `7047bfe3` (сверку записей с кодом делает ревью шага 6: роль `documentarian` — документы пакета)
-- [ ] Task: O (`dmg-reviewer`) — шаг 6: ревью от базы до B; замечания error/warn исправлены
-- [ ] Task: O — шаг 7: финальный гейт (`workflow.md`, «Гейт качества»): `bun run check`, `CI=true bun test`, `bun run arch:check`, сравнение с базовой линией, триаж и разбор трёх реестров долга — в `summary.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
+- [x] Task: O (`dmg-reviewer`) — шаг 6: ревью `a80fb241..7047bfe3` — 0 error, 5 warn, 6 note; warn закрыты `65f3ae23` (`check` — 3551 тест; отчёт — в брифе)
+- [x] Task: O — шаг 7: финальный гейт (`workflow.md`, «Гейт качества»): `bun run check`, `CI=true bun test` (3551 pass / 0 fail), `bun run arch:check` (0 нарушений), сравнение с базовой линией, триаж и разбор трёх реестров долга — в `summary.md`
+- [x] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md) — ручная проверка принята пройденной по режиму работы трека; вопросы Нурболату — в `summary.md`
 
 **Критерии:** критерии приёмки 1–12 брифа `slices/f6-on-v050.md`; кратко — `git grep -l '"dmg-core": "git+ssh' -- '*package.json' | xargs grep -L '#v0.5.0'` пуст; `bun run check`, `CI=true bun test`, `bun run arch:check` зелёные, тестов не меньше базовой линии; `bun run graph` дважды — `sha256sum` совпадает; `git check-ignore graph.json` печатает путь; `grep -n "dmg-core@0.5.0" AGENTS.md` находит версию; отчёт `dmg-data-keeper` без блокеров; `git diff package.json` — смена тега и скрипт `graph`, `bun.lock` — только строки `dmg-core`.
 
