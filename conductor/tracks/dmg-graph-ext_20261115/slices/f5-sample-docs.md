@@ -358,3 +358,51 @@ export class TasksScreen {
   - Т-6 — повторный аудит `documentarian` перед релизом делается.
 - **База фазы** — `d456083`; после неё в пакете есть коммит `6a4f84e` (только `debt.md`, запись `DEBT-3`).
 - **Авторам:** ничего не эмитить в репо (никаких `tsc --declaration`, пробных файлов) — только scratchpad; коммитит только оркестратор.
+
+---
+
+## Отчёт автора образца (шаги 1–2, коммит A `34aa418`)
+
+- Red (`dmg-test-designer`, Sonnet): 8 сценариев, все красные по делу; `Trace` берётся из `#core/app/index`; `ScreenSession.on`/`dispatch` бросают синхронно — `dispatch` не `async`.
+- Автор (Sonnet): Р-1–Р-8 без отклонений по существу; тест не правил. `check` — 2033 теста, `e2e: ok`; `git diff --stat d456083..34aa418 -- src/graph src/arch` пуст. Документ графа образца — 32 узла, 39 рёбер, два прогона равны.
+- Отличие от брифа: `smoke.ts` в `consumer-e2e.sh` проверяет оба конфига (`ExampleArch` и `ScreenArch`) одним списком нарушений — шире Р-8, принято.
+
+## Отчёт `documentarian` (шаг 3, аудит на `6a4f84e`)
+
+`docs:covers` — 14 документов, 25 строк; `docs:jsdoc` чист. D-92…D-99 и `rules.md` (ARC-13, MAN-15, MAN-16) с кодом сходятся. Все 14 вердиктов таблицы «Сверка `docs:covers`» подтверждены: 6 «затронут», 8 «только `verified:`».
+
+**Расхождения (править автору документов):**
+
+| Документ:строка | Что в коде | Что править | severity |
+|---|---|---|---|
+| `reference/manifests.md:52-54` (таблица §4) | статусы и переходы — в `props` агрегата, узлами не становятся (D-95, `domain-kinds.ts:18-90`); в L1 нет `domainRule`, в L2 нет правил и ошибок операций | §4 — «уровни — глубина подъёма» (`liftToKind('module')`, `liftToDepth`) со ссылкой на `graph.md`; узлы и рёбра не дублировать | error |
+| `concepts/manifests.md:27,38` | граф строят поставщики (`DomainProvider` по `AppDef`) | п. 5 и схема: корень — приложение, узлы и рёбра приносят поставщики, уровни — подъём | error |
+| `README.md:48` | `gen module` пишет в файл `AppDef` (`gen.appDef`), не в `arch-check.ts` | «(корень сборки, файл `AppDef`, зависимость пакета модуля)» | error |
+| `reference/transport.md:71` | L0/L1/L2 вместо документа графа | «MCP resources — документ графа», ссылка на `graph.md` | warn |
+| `reference/transport.md:72` (в брифе — `:73`) | `ErrorText.of`: `access` — `denyMessage`, прочие — `label`, у `validation` — `fields` | «текстом по умолчанию — `ErrorText`» | warn |
+| `reference/errors-result.md` §2 (после `:32`) | `ErrorText` (`src/index.ts:148`) описан только в D-99 | таблица `kind` → `summary`/`fields` (`error-text.ts:17-37`); пустой `label` или вид вне `ERROR_KINDS` → `SERVER_INTERNAL` | warn |
+| `README.md:74`, `llms.txt:45` | `ArchApp = GraphApp & { layout, … }` (`arch-checker.ts:19`) | `AppDef` и раскладка, как в `example.graph.ts` и `example.arch.ts` | warn |
+| `README.md:102` | `src/testing/index.ts` экспортирует `ExampleAppDef`, `ExampleArch`, `ExampleGraph` | дописать экспорты | warn |
+| `README.md:103` | `GraphCommand`, `OplogCommand` из `src/cli/index.ts` не экспортируются | не писать как API; команды CLI `bunx dmg-core`: `init`, `sync`, `gen`, `oplog`, `graph` | warn |
+| `README.md:45-56` | нет `bun run graph` и `graph.json` | строка в быстрый старт | warn |
+| `docs/guides/index.md:5`, таблица `:9-22` | нет `example.graph.ts` и расширения | по таблице брифа | warn |
+| `skills/dmg-architecture/SKILL.md` §1–4 | нет расширения графа, `EventSubscriber`, `ErrorText`, ARC-13; в §3 нет `delegation` в списке видов | строки по брифу; `delegation` — заодно | warn |
+| `reference/manifests.md:62` (§5; в брифе — `:59`), ссылки §4 — `:56-57` | `ArchChecker` — ещё `AppDefChecker` (MAN-15) и правила поставщиков (ARC-13) | по брифу | warn |
+| `reference/manifests.md:11` | `AppDef.define({ …, visible?, scale?, modules })` | дописать `visible?` | note |
+| `llms.txt:17`, `docs/index.md:48` | «граф L0/L1/L2» в описании `manifests.md` | после правки §4 — «граф», плюс строка `graph.md` | note |
+| `guides/project.md:98` | у `arch-check.ts` маркеров нет | убрать из перечня (делает шаг 2a) | note |
+| `reference/naming.md:132` | пример `ArchApp` с `def:` напрямую | фраза про вход графа (D-97) | note |
+| `src/app/uow/declared-set.ts:5` | в шапке три ссылки (D-28, D-93, MAN-13), CODE-04 — одна `D-NN` | оставить одну `D-NN` (коммит B, только комментарий) | note |
+
+**Поправки к плану содержания новых документов:**
+
+- `DOMAIN_KINDS` — `domain-kinds.ts:17-130` (узлы `:18-90`, рёбра `:91-129`), не `:118-231`. Узлов 9: `app`, `module`, `aggregate`, `useCase`, `eventReaction`, `job`, `event`, `error`, `domainRule`; рёбер 7: `dependsOn`, `touches`, `calls`, `emits`, `subscribes`, `failsWith`, `checks`. Схемы `props` строгие: `app{scale?}`, `module{external}`, `useCase{exposed,type,callers,personal,policy,input,output}`, `event{name,exposed,payload}`, `error{kind,payload?}`, `job{schedule}`, `aggregate{state,statuses?,transitions?}`; у `eventReaction`, `domainRule` и рёбер `props` — `{}`.
+- Документ: `format`, `app{name,version}`, `providers[{name,version,nodeKinds[],edgeKinds[]}]`, `externals[]`, `nodes[]`, `edges[]`. Узел: `id`, `kind`, `label`, `description`, `visible`, `parent?` (у корня нет), `provider`, `props`. Ребро: `kind`, `from`, `to`, `provider`, `props`. Описание вида: `kind`, `label`, `description` (`graph-document.ts:48-82`).
+- Чтения графа (`graph.ts:215-298`): `nodes`, `edges`, `node`, `roots`, `children`, `ancestors`, `outgoing`, `incoming`, `externals`, `liftToKind`, `liftToDepth`, `mount`. Порт `GraphProvider`: `name`, `version`, `kinds()`, `contribute()`, `rules?()`; `GraphBuilder` двухфазный (`add` → `build`).
+- 12 кодов `GraphError` — таблицей (в `decisions.md` полного перечня нет): `duplicate-provider`, `duplicate-kind`, `kind-conflict`, `unknown-kind`, `invalid-props`, `invalid-id`, `duplicate-node`, `unknown-parent`, `unknown-source`, `duplicate-edge`, `unknown-mount`, `invalid-depth`.
+- `DomainIds`: `app`, `module`, `aggregate`, `operation`, `event`, `error`, `rule`. Внешние `id`: `dmg-core/<CODE>`, `dmg-core/orphan/<dmg>/<name>` (событие — по FQN, ошибка — по коду).
+- Команда `graph` (`graph-command.ts`): выход 0 — `Записан: <путь> (узлов — N, рёбер — M, внешних ссылок — K)`; выход 2 и `USAGE` — `graph: не указан файл приложения`, `graph: неизвестный флаг <x>` (в т.ч. `--out=путь`), `graph: лишний аргумент <x>`, `graph: у флага --out нет значения`; выход 1 — `graph: нет файла <файл>`, `graph: <файл> — нужен export default { def: AppDef, providers?: GraphProvider[] }`, `graph: в package.json проекта нет version`, `graph: <текст GraphError>`. Версия приложения — из `package.json` каталога запуска; каталоги `--out` создаются.
+- **Ловушки гайда — исправить:** вид, одноимённый с видом домена, в одном `AppGraph` даёт `duplicate-kind` (`kind-registry.ts:60`), а поставщик с именем `dmg-core` — `duplicate-provider` (`graph-builder.ts:28`); `kind-conflict` — только при монтировании и сверке графов (`graph.ts:107,124`), ему место в `reference/graph.md`. `duplicate-node` → ARC-13 — только если у какого-то поставщика есть правила (`provider-rule-checker.ts:35`); иначе `GraphError` виден только в `dmg-core graph` (код 1).
+- **В гайд добавить:** `TracedHandler` и след `Trace.fromEvent`; сбой обработчика — `logger.error(source, 'обработчик события <имя> упал: …')` без payload; `rules?()` необязателен, правила берутся только у `providers`, у `DomainProvider` их нет; несобранный граф при наличии правил — нарушение ARC-13 «граф … не собран», правила не выполняются; исключение в `check` правила не перехватывается; ID правила проверяется при создании `ArchChecker` (`^[A-Z][A-Z0-9]+-\d{2}$`), отказ — исключение, `reportArchCheck` его не ловит.
+- `covers:` гайда дополнить: `src/arch/violation.ts`, `src/graph/graph-error*.ts`, `src/graph/graph.ts`, `src/graph/graph-builder.ts`.
+- Счёт предупреждений: `concepts/manifests.md` — 7 строк, `concepts/layers.md` — 2.
