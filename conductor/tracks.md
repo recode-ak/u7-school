@@ -13,8 +13,8 @@
 
 ---
 
-- [?] **Кандидат: канал Telegram `dmg-ui/tg-bot` — диалог и сообщение мессенджера, порт Bot API; после `dmg-ui-core`**
-*Заготовка: [./roadmap/dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md)*
+- [?] **Кандидат: мессенджеры — общая часть `dmg-ui/chat-ui` (беседа, сообщение, порт мессенджера) и Telegram `dmg-ui/tg-bot` (порт Bot API); после `dmg-ui-core`**
+*Заготовка: [./roadmap/dmg-ui-chat.md](./roadmap/dmg-ui-chat.md), [./roadmap/dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md)*
 
 ---
 
