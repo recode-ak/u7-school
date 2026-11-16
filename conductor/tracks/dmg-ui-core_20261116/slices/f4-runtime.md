@@ -1,0 +1,588 @@
+# Бриф Фазы 4: `dmg-ui-core_20261116` — исполнитель и контракт канала
+
+Бриф записан оркестратором 2026-11-16 (черновик — `dmg-tech-lead`, Opus). Закрывает ФР-3 (исполнение), ФР-4…ФР-8; критерии 5, 6 (на уровне исполнителя), 12, 13. Репо — `~/dev/tools/dmg/dmg-ui` (HEAD `05e0235`, `dmg-core` по тегу `v0.5.1`; базовая линия — 347 тестов в 45 файлах, зелёные). Правка `dmg-core` — только по ответу на С-2. Номера решений пакета (`D-UI-<n>`) выдаются в Ф7: здесь решения без номеров.
+
+## Решения оркестратора по черновику
+
+- **Модели** — по плану фазы: `dmg-test-designer`, авторы А и Б (`general-purpose`), ревью — Opus: образца исполнителя нет. `dmg-security-auditor` — модель роли.
+- **Коммиты.** Шаг А коммитится без тестов среза 3: `src/server/**/*.test.ts`, тесты графа по С-6 и `testing/ui-two-users.test.ts` оркестратор выносит из дерева на время коммита и возвращает (как в Ф2 и Ф3).
+- **Тактические Т-1…Т-9 приняты** как в черновике.
+- **Стратегические С-1…С-6** заданы Нурболату 2026-11-16 (чат и logger-bot). Ответа за 3 минуты нет — по инструкции «Автопилот» приняты рекомендованные варианты там, где переиграть дёшево:
+  - **С-1 — (а):** серверная часть — вход `dmg-ui/server`; ФР-1 spec дополнен.
+  - **С-2 — (б):** `TraceRef = unknown`, `dmg-core` не правится (релиз и push тега — только с подтверждения). Исполнитель след не читает, сервер разбирает `Trace.fromJSON` и на мусор отвечает отказом. Долг пакета — в «Вход для Ф7». Переиграть: релиз `dmg-core` v0.5.2 с `Trace`, `TraceJson`, `Cause` в корне, затем `TraceRef = TraceJson` и peer `^0.5.2`.
+  - **С-4 — (а):** реестр `CodeLoaders` в корне сборки. Переиграть: поле `code` в манифесте, реестр удаляется.
+  - **С-5 — (а):** контракт канала — порты и объекты ядра, без `interface Channel`. Переиграть: интерфейс поверх тех же портов.
+  - **С-6 — (а):** `recipients.from: 'query'` реализуется в этой фазе. Переиграть: вариант аддитивный — удалить ветвь union, ребро `recipients` и проверки UI-18.
+  - **С-3 — ждёт ответа:** переиграть недёшево (код экранов примера), от формы зависят red-тесты. До ответа шаги фазы не начинаются.
+- **Расхождение 10 черновика снято:** spec уже называет `dmg-core@0.5.1`.
+- **Вход для Ф7 (долг и записи):**
+  - долг `dmg-ui`: `TraceRef = unknown` до экспорта `Trace` корнем `dmg-core` (С-2);
+  - `dmg-core` DEBT-3: триггер «первый потребитель показывает `ErrorText` человеку» сработал в этой фазе; `InputRejection.text` несёт сообщение valibot с введённым значением (расхождение 9) — сообщить Нурболату в итоге фазы, запись в `debt.md` пакета — с его согласия.
+
+## Границы
+
+Репо `dmg-ui`:
+- **Новый `packages/core/src/runtime/`** — исполнитель экрана, вход `dmg-ui` (корень). Импорты: `valibot`, корень `dmg-core`, соседи по `src/` кроме `graph/` и `server/`.
+- **Новый `packages/core/src/server/`** — серверная часть, вход `dmg-ui/server` (С-1). Импорты: `valibot`, `dmg-core`, `dmg-core/app`, `dmg-core/graph`.
+- Правки Ф2 и Ф3 в границах пакета:
+  - `screen/screen-code.ts` и `screen-code.types.ts`: `load`, `actions`;
+  - `screen/screen-logic.ts`: `fields` для `locals`;
+  - `manifest/notification-def.types.ts`: `recipients.from: 'query'` (С-6);
+  - `graph/` (`ui-props.ts`, `ui-edges.ts`, `ui-kinds.ts`, `rules/recipient-fields.rule.ts`) — по С-6.
+- `packages/core/testing/`:
+  - `ui-fixture-code.ts` — `load` и шаги действий;
+  - новый `ui-runtime-fixture.ts` — заглушки портов, `MemoryUiObserver`, JSON-обёртка портов, загрузчики фикстуры.
+- `checks/core-import-scanner.ts` (+ тест) — зоны `runtime`, `server`, «код экрана»; `checks/package-manifest.test.ts`; `package.json` — `exports` `./server`.
+
+Не трогать: учебные каналы и учебный пример (Ф5, Ф6), документы пакета (Ф7), `dmg-core` (кроме С-2), код u7-school.
+Peer-зависимости — только `dmg-core` и `valibot`. В `src` нет `init(`, полей с `!`, `any`, слов канала.
+
+## Решения брифа
+
+Это умолчания. Стратегическое вынесено в «Открытые вопросы».
+
+1. **Две части.**
+   - **Исполнитель экрана** (`runtime/`) знает манифесты, код экрана и два порта. Порты, Caller, `ApiApp`, шина ему не видны.
+   - **Серверная часть** (`server/`) держит привязки к `ApiApp` или `ModuleApi`, к `EventSubscriber`, к `DeclaredSet` и `DefIndex`.
+   - Между ними — только JSON: адрес (`AddressJson`), вход, `SerializedResult`, сигнал перечитывания, след в JSON.
+   - Почему так: `DeclaredSet` есть только в `dmg-core/app` (`app/index.ts:118`), `DefIndex` — только в `dmg-core/graph` (`graph/index.ts:6`), а исполнитель обязан работать без них (критерий 11).
+
+2. **Порты исполнителя** (`runtime/ports.types.ts`):
+   ```
+   UcCall      = { node: string; uc: string; input: unknown; trace: TraceRef }  // node — id узла графа (экран, уведомление, узел канала)
+   UcPort      = { call(call: UcCall): Promise<SerializedResult> }
+   RefreshSignal = { event: string; eventId: string; trace: TraceRef }          // payload не передаётся
+   RefreshPort = { watch(address: AddressJson, listener: (s: RefreshSignal) => void): () => void }
+   ```
+   - Ответ исполнитель восстанавливает по Def: `uc.restoreResult(wire)` (`dmg-core/src/domain/contracts/use-case-def.ts:117`, корень).
+   - `TraceRef` — по ответу С-2.
+   - Подписку держит серверная часть. `watch` возвращает отписку: цикла сборки нет, всё собирается в один проход.
+
+3. **Только объявленное — на двух сторонах, это разные сценарии.**
+   - **Исполнитель** сверяет вызов кода экрана с манифестом по идентичности Def. Загрузка вызывает только `reads` и только query UC. Действие вызывает только свой `uc`, причём сам исполнитель (п. 6). Нарушение — дефект (п. 9). Это критерий 5 на уровне исполнителя.
+   - **Сервер** считает JSON недоверенным:
+     - `UcRoutes` переводит имя UC в Def внутри объявленного узлом (`reads ∪ actions[].uc` экрана, `reads` уведомления, `uses` узла канала);
+     - проверка — через `new DeclaredSet(...)` узла (`app/uow/declared-set.ts:10-35`);
+     - модуль UC находит `DefIndex.from(set.app.modules).moduleOf(uc)` (`graph/def-index.ts:36,53`);
+     - не объявлено или узел неизвестен — `CoreErrors.OPERATION_NOT_FOUND` (`kernel/errors/core-errors.ts:79`) плюс `logger.warn`, UC не вызывается.
+   - Два одноимённых UC в одном узле — бросок в конструкторе `UcRoutes`.
+   - Command UC при `trace.cause.kind === 'event'` сервер не исполняет: `SERVER_INTERNAL` плюс `logger.error` (критерий 5, «command UC по событию»).
+
+4. **Вызывающий не входит в порт.**
+   - Канал превращает свою личность в источник вызывающего: `CallerSource<U> = { subjectId: string | undefined; resolve(trace: Trace): Promise<Result<Caller<U>, DomainError>> }`.
+   - `UiServer.session(source)` возвращает `UiSession`, который реализует `UcPort` и `RefreshPort`.
+   - Caller разрешается на каждый вызов с его следом — так делает образец (`testing/example/screen/tasks-screen.ts:107`). Иначе истёкшее делегирование жило бы в сессии.
+   - Пример совместимого резолвера — `ExampleCallerResolver.resolve(uuid, trace, claim?)`.
+   - `subjectId` — субъект для сопоставления событий; у заместителя это замещаемый (`kernel/caller/caller.ts:243-245`).
+
+5. **Карта «Def → загрузчик кода»** — `CodeLoaders` (С-4):
+   - создаётся в корне сборки: `CodeLoaders.of(set, [CodeLoader.screen(Def, () => import(...).then(...)), CodeLoader.notification(...)])`;
+   - экран или уведомление набора без загрузчика — бросок со списком имён;
+   - загрузка — при первом открытии, промис кэшируется и общий у всех исполнителей;
+   - манифест кода не знает: граф строится без загрузки, тест «загрузчик не вызван до `open`».
+
+6. **Код экрана, дополнения к `ScreenCode<D>`** (С-3).
+   - Загрузка: `load?(ctx: LoadContext<D>): Promise<Result<DataOf<D>, DomainError>>`, где `LoadContext = { params; read: ReadPort<D>; context: ActionContext }`. `read(uc ∈ D['reads'], input)` возвращает `Promise<Result<OutputOf, UseCaseErrorOf>>`.
+   - Действия: `actions?: Partial<ActionSteps<D>>`, где `ActionStep = { command?(ctx): unknown; done(ctx, output): Transition; caught?(ctx, error): Transition }`.
+     - `ctx = { params, data, state, input, context }`;
+     - без `command` вход UC равен входу действия;
+     - `done` обязателен для каждого действия;
+     - `caught` вызывается только для кодов из `catches`.
+   - Проверки в конструкторе `ScreenUnit` (как у `initialState` в Ф2): нет `load`, нет `done` у действия — бросок с именем.
+   - Типизация входа и выхода UC в шаге — Т-3.
+
+7. **Контекст.**
+   - `ActionContext = { locale: string; timeZone: string }` получают `load` и шаги действия. Вызывающего код не видит — ФР-4, Т-9 Ф2.
+   - `RenderContext = ActionContext & { delegate: boolean; readOnly: boolean }` даёт канал при `open`/`restore`; исполнитель кладёт его в вид (ФР-7).
+   - Признаки берутся из Caller помощником сервера `RenderFlags.of(caller)`.
+   - При `readOnly` исполнитель делает недоступными действия с `uc` (С-4 Ф2 «а»). В `dmg-core` command у readOnly и так отказывает (`app/use-case/use-case-from-def.ts:210-213`): это вторая линия, а не замена.
+
+8. **Исполнитель и экземпляр** (`ScreenRuntime`, `ScreenInstance<D>`).
+   - `new ScreenRuntime({ set, codes, ucs: UcPort, refresh: RefreshPort, observer })` — на одну личность (сессию канала).
+   - `open(address, { context, trace })` и `restore(json: unknown, { context, trace })`. Второй возвращает `Promise<Result<ScreenInstance, AddressRejection>>`.
+   - Снимок `InstanceJson = { address: AddressJson; state: unknown; revision: number }`.
+   - При восстановлении: адрес через `AddressCodec.decode` → загрузка → `ScreenLogic.restoreState(raw, data)`. Состояние не по схеме становится начальным.
+   - Методы экземпляра:
+     - `act({ action, input, revision, confirmed?, trace })` → `ActionOutcome`;
+     - `local({ name, input })` → `LocalOutcome`;
+     - `refresh(signal)`;
+     - `view(): InstanceView`, `snapshot(): InstanceJson`;
+     - `onChange(listener): () => void`;
+     - `close()` — снимает `watch`.
+   - **Ревизия** — целое; растёт только при загрузке и перечитывании (design §5, spec ФР-4). Локальное действие её не меняет, доступность перепроверяется при исполнении.
+   - **Очередь** (`InstanceQueue`) — цепочка промисов на экземпляр: `act`, `local` и `refresh` идут строго по одному.
+   - **Порядок `act` на его очереди:**
+     1. экземпляр закрыт → `unavailable/closed`;
+     2. ревизия не совпала → `stale`;
+     3. имя не из манифеста → `unavailable/unknown` (имя к манифесту приводит исполнитель);
+     4. `readOnly` и у действия есть `uc` → `unavailable/readOnly`;
+     5. `available` = false → `unavailable/disabled`;
+     6. есть `confirm`, а `confirmed` нет → `confirm`;
+     7. `checkInput` → `rejected` (UC не вызван);
+     8. `command`;
+     9. вызов `uc` через порт;
+     10. `done` или `caught`;
+     11. проверка перехода.
+   - **Проверка перехода** (`Transition` различается через `instanceof Address`, дискриминатор не нужен):
+     - адрес на экран вне `targets()` и не свой → дефект;
+     - выход не из `exits` своего экрана → дефект;
+     - выход: экземпляр закрывается, исход `exited`;
+     - свой экран с равными параметрами — перечитывание на месте (ревизия + 1), исход `stayed`;
+     - иначе — `moved`, а открывать ли новый экземпляр и закрывать ли старый, решает канал.
+   ```
+   ActionOutcome =
+     | { kind: 'moved'; address: AddressJson } | { kind: 'stayed'; revision: number }
+     | { kind: 'exited'; exit: string; data?: unknown }
+     | { kind: 'rejected'; issues: readonly FieldIssue[] }
+     | { kind: 'refused'; refusal: Refusal } | { kind: 'stale'; revision: number }
+     | { kind: 'unavailable'; reason: 'unknown' | 'disabled' | 'readOnly' | 'closed' }
+     | { kind: 'confirm'; label: string; description: string }
+   Refusal = { code: string; text: string; caught: boolean }
+   LocalOutcome = { kind: 'changed' } | { kind: 'rejected'; issues } | { kind: 'unavailable'; reason }
+   InstanceView = { screen: id; address: AddressJson; revision; status: 'ready' | 'refused';
+     data?; state?; refusal?; context: RenderContext; primary?;
+     actions: { name; available; fields: ActionField[]; confirm? }[]; locals: { name; available; fields }[] }
+   ```
+
+9. **Отказ и дефект.**
+   - Текст отказа — `ErrorText.of(error).summary` (`kernel/errors/error-text.ts:45`), только главная строка: у валидации поля не идут (DEBT-3 `dmg-core`, `debt.md:30-35`). `caught` — код есть в `catches` экрана.
+   - Отказ загрузки — `status: 'refused'`.
+   - **Дефект** — бросок кода экрана, необъявленный UC, переход или выход, данные или состояние не по схеме. Исполнитель не бросает наружу: исход `refused` с `SERVER_INTERNAL`, `caught: false` и запись наблюдателя `defect` с текстом причины (Т-1).
+
+10. **Перечитывание.**
+    - Сервер в `watch` декодирует адрес: мусор — бросок, `AddressRejection` не уходит в подписку.
+    - Подписка: по одной на событие из `refresh` экрана через `EventSubscriber(context, 'ui:<набор>')` (`app/events/event-subscriber.ts:18-35`).
+    - Совпадение — хотя бы одна запись `RefreshOn.matches(payload, params, source.subjectId)` (`manifest/refresh-on.ts:27-44`). Тогда уходит сигнал `{ event, eventId: envelope.eventId, trace: trace.toJSON() }`.
+    - Исполнитель ставит перечитывание в очередь; `read` идёт со следом сигнала. В логе операций причиной становится событие (`docs/decisions.md:374`), цепочка продолжается — критерий 6.
+    - Чужое событие отсекает сервер по `subjectId` сессии, а не по данным клиента.
+
+11. **Уведомления — `UiNotifier`** (сервер, один на приложение UI):
+    - подписка на `event` каждого `UiAppDef.notifications`;
+    - получатели: `from: 'payload'` — значения полей; `from: 'query'` — С-6;
+    - на каждого получателя: `RecipientCallers.resolve(uuid, trace)` → код уведомления `NotificationCode<D>` через `CodeLoaders` → `load({ payload, read })`, где `read` привязан к получателю и `trace` события (данные читаются от имени получателя, решает Policy) → данные по схеме → `links?(data, payload): readonly Address[]` (только экраны из `links()`) → `NotificationDelivery.deliver({ notification: id, recipient, data, links: AddressJson[], cause: { event, eventId }, trace })`;
+    - после доставки — запись `notified`;
+    - отказ чтения или резолвера — запись `refused`, доставки нет;
+    - сбой доставки — `logger.error` без данных.
+    - `eventId` — идентификатор события-причины для отсева повторов: это политика канала.
+
+12. **Наблюдатель** — `UiObserver = { record(entry: UiRecord): void }` (синхронный, не бросает, как `logger`):
+    ```
+    UiRecord = { node: string; trace: TraceRef; instance?: string } & (
+      | { kind: 'opened' | 'refreshed'; revision: number }
+      | { kind: 'acted'; revision: number }
+      | { kind: 'outcome'; outcome: ActionOutcome['kind']; to?: string; exit?: string; fields?: readonly string[] }
+      | { kind: 'refused'; code: string; caught: boolean }
+      | { kind: 'notified'; recipient: string; eventId: string }
+      | { kind: 'defect'; text: string })
+    ```
+    - `node` — `UiIds.screen`, `UiIds.action(screen, name)` (`address/ui-ids.ts:55,70`) или `UiIds.notification`.
+    - Вход, данные, payload и тексты замечаний в записи не идут. От `rejected` остаются только имена полей.
+    - **След рождает канал** на входящий сигнал, а событие — сервер (`Trace.fromEvent`, `event-subscriber.ts:27`). Исполнитель следов не создаёт, только передаёт. `instance` — `crypto.randomUUID()` экземпляра.
+
+13. **Поля входа локального действия** — `ScreenLogic.fields(name)` принимает имена `locals` (вход из ревью Ф2). Пространство имён общее (UI-21).
+
+14. **Узлы канала** (ФР-8, сигналы канала):
+    - `UiServer` принимает `nodes?: readonly { id; uses: readonly AnyUseCaseDef[]; listens: readonly AnyEventDef[] }[]`;
+    - `session.on(nodeId, event, handler)` сверяет `DeclaredSet(listens)`, необъявленное событие — бросок;
+    - `UcPort` с `node: <id>` проходит те же `UcRoutes`.
+
+15. **Бэкенды вызова** (`UcDispatch<U>`):
+    - `ApiAppDispatch(api)` → `api.dispatchByName(module.name, UseCaseDef.commandOf(uc, input), caller, trace)` (`app/api-app/api-app.ts:61-74`), затем `uc.serializeResult`;
+    - `ModuleApiDispatch(apis: readonly ModuleApi[])` → `ModuleApi.dispatch` (`app/client/module-api.ts:46-58`).
+
+16. **Зоны импортов** (`checks/core-import-scanner.ts:17-45`), три зоны вместо двух плюс одна новая:
+    - **ядро** — `src/` кроме `graph/`, `server/`; разрешено `valibot`, `dmg-core`; `forbiddenPaths` `testing`, `src/graph`, `src/server`;
+    - **граф** — как сейчас;
+    - **сервер** — `src/server/`; разрешено `valibot`, `dmg-core`, `dmg-core/app`, `dmg-core/graph`; `forbiddenPaths` `testing`, `src/graph`;
+    - **код экрана** (новая) — файлы `packages/core/testing/*-code.ts`; разрешено `valibot`, `dmg-core`, `dmg-ui`, `dmg-core/testing/example` (контракты домена учебного приложения) и относительные пути внутри `testing/`; `src/` по относительному пути запрещён, импорт — по имени `dmg-ui`.
+
+    Тест импортов кода экрана — это критерий фазы и задел для критерия 2.
+
+## Шаги
+
+Модель фазы — Opus: образца исполнителя нет.
+
+1. **`dmg-test-designer`** — red-тесты срезов 2 и 3 (список ниже) и фикстуры. Прогон: новые файлы падают на отсутствующих модулях, остальное зелёное, `biome` чист.
+2. **Автор А** — исполнитель экрана (срез 2). Коммит без `src/server/**/*.test.ts` и `testing/ui-two-users.test.ts`: оркестратор выносит их на время коммита, как в Ф3.
+3. **Автор Б** — серверная часть, уведомления, `from: 'query'` (срез 3).
+   - Идёт после А: берёт типы портов, `NotificationCode`, `CodeLoaders`.
+   - Общие файлы: `index.ts`, `checks/core-import-scanner.ts`, `package-manifest.test.ts`.
+4. **`dmg-security-auditor`**: допуск по узлу на сервере, `Trace.fromJSON` на мусоре, чтение от имени получателя, утечки payload, данных и входа в сигнал, запись наблюдателя, текст отказа, `InputRejection.text`.
+5. **Ревью** (`dmg-reviewer`, Opus): `CODE-01…04`, `TST-*`, `typescript.md`, ARC-13, нейтральность канала.
+6. Гейт — `bun run check` пакета, запускает оркестратор.
+
+Задачи плана → шаги:
+
+| Задача плана | Шаг |
+|---|---|
+| порт вызова UC | А (типы, сторона исполнителя), Б (привязки) |
+| исполнитель | А |
+| события | А (перечитывание в экземпляре), Б (подписка, уведомления) |
+| наблюдатель | А (записи экрана), Б (`notified`) |
+| контекст рендера и контракт канала | А |
+
+## Срез 1. Red-тесты (`dmg-test-designer`)
+
+Тесты лежат рядом с кодом, 10–20 строк каждый (TST-04), один сценарий — один тест. Сквозной тест один (TST-09). Без слов канала в `src`.
+
+**Фикстуры** (`packages/core/testing/`):
+- `ui-fixture-code.ts`:
+  - `load` списка и карточки через `read(ListTasksUcDef, {})`, карточка ищет запись по `taskId`;
+  - шаги действий: `open` → `done` в `TaskCardScreenDef.at`; `create` → `done` в `exits.created.with({ taskId })`; `next` → свой экран с `index + N`; `completeSelected` → `command` `{ taskId: state.selected[0] }` (Т-6); `back`, `complete`, `assign`;
+  - код уведомления `TaskAssignedNotificationCode`;
+  - импорт — по имени `dmg-ui`.
+- `ui-runtime-fixture.ts`:
+  - `StubUcPort` — записывает `UcCall`, отвечает заданным `SerializedResult`;
+  - `StubRefreshPort` — `emit(signal)`;
+  - `MemoryUiObserver`;
+  - `jsonPorts(ucs, refresh)` — каждый вызов проходит `JSON.parse(JSON.stringify(...))` в обе стороны;
+  - `fixtureCodes` (`CodeLoaders`), `testRenderContext`.
+
+**`src/runtime/code-loaders.test.ts`:**
+- экран набора без загрузчика — бросок с именем;
+- загрузчик вызывается один раз на два `open` и два исполнителя;
+- до `open` не вызван.
+
+**`src/runtime/screen-runtime.test.ts`** (открытие и восстановление):
+- `open`:
+  - данные по схеме, ревизия 1, статус `ready`;
+  - `UcCall.node` — `id` экрана;
+  - запись `opened` с `node` и следом.
+- Отказы загрузки:
+  - отказ UC → `refused`, `text` = `ErrorText.summary`;
+  - код из `catches` → `caught: true`;
+  - отказ `INPUT_VALIDATION` с `issues` → только главная строка, без строк полей.
+- Дефекты:
+  - `read` необъявленного UC (критерий 5) → `refused` `SERVER_INTERNAL` и `defect` «не объявил UC»;
+  - `read` command UC → `defect`;
+  - данные не по схеме → `defect`.
+- Восстановление:
+  - круг `snapshot()` → `restore` даёт тот же адрес и состояние;
+  - состояние не по схеме → начальное (критерий 12);
+  - `malformed`, `unknownScreen`, `invalidParams` → отказ восстановления.
+
+**`src/runtime/screen-instance.test.ts`** (действия):
+- переходы: `moved` на экран из `to`; `stayed` на свой экран с равными параметрами (ревизия + 1, `onChange`); `exited`, после него `act` → `unavailable/closed`;
+- критерий 5: необъявленный переход → дефект; необъявленный выход → дефект;
+- `confirm`: без `confirmed` UC не вызван; с `confirmed` вызван;
+- вход не по схеме → `rejected` с полем, UC не вызван (критерий 12);
+- `available` = false → `unavailable/disabled`; неизвестное имя → `unavailable/unknown`;
+- `readOnly`: действие с `uc` → `unavailable/readOnly`, действие без `uc` доступно; вид помечает так же;
+- отказы: неперехваченный → `refused` (только главная строка); перехваченный → переход из `caught`; код из `catches` без `caught` → `refused` с `caught: true`;
+- устаревшая ревизия → `stale`, UC не вызван (критерий 12);
+- очередь: два `act` подряд с ревизией 1 — первый `stayed`, второй `stale`;
+- `command` строит вход UC из состояния;
+- `context` (язык, зона) доходит до `load` и шагов;
+- локальное действие: `changed` и `onChange`; вход не по схеме → `rejected`.
+
+**`src/runtime/screen-refresh.test.ts`:**
+- сигнал → перечитывание, ревизия + 1, `read` получил след сигнала, запись `refreshed`;
+- сигнал во время действия ждёт его конца (очередь);
+- `close()` снимает `watch`.
+
+**`src/runtime/ui-observer.test.ts`** (критерий 13):
+- последовательность `opened → acted → outcome` с `id` действия `exampleUi/todo/taskList/create` и следом;
+- `refused` и `defect`;
+- `JSON.stringify` записей не содержит входа, данных и названия задачи (`F.sensitive`).
+
+**`src/runtime/json-boundary.test.ts`:** сценарий открытие → действие → перечитывание через `jsonPorts` даёт те же исходы, что без них. Задел критерия 11.
+
+**`src/screen/screen-logic.test.ts`** (дополнить): `fields('toggle')` — поля и варианты локального действия.
+
+**`src/server/uc-routes.test.ts`:**
+- имя → Def и модуль (`DefIndex`);
+- UC, не объявленный узлом, → `OPERATION_NOT_FOUND`, диспетчер не вызван;
+- неизвестный узел → то же;
+- одноимённые UC в узле → бросок.
+
+**`src/server/ui-session.test.ts`:**
+- Caller разрешается на каждый вызов со следом `Trace.fromJSON`; отказ резолвера → `err`; мусор вместо следа → отказ, а не бросок наружу;
+- command UC со следом события → отказ без вызова (критерий 5);
+- `watch`:
+  - своё событие → сигнал с `eventId` и причиной-событием, без payload;
+  - событие другого субъекта → сигнала нет;
+  - другие параметры → сигнала нет;
+  - после отписки → нет;
+- узел канала: `on` необъявленного события → бросок (план: «необъявленное событие»).
+
+**`src/server/ucs-dispatch.test.ts`:**
+- `ApiAppDispatch` на учебном приложении: `SerializedResult` ок и отказ;
+- `ModuleApiDispatch` с заглушкой `CommandTransport` → ответ без изменений.
+
+**`src/server/ui-notifier.test.ts`:**
+- `from: 'payload'`: доставка получателю, `read` от его Caller, `cause.eventId`;
+- отказ резолвера получателя → доставки нет, запись `refused`;
+- `from: 'query'` (С-6): получатели из полей выхода UC, вызванного `SystemCaller` `{ kind: 'app' }`;
+- `links` вне `links()` → дефект;
+- запись `notified` без payload.
+
+**`testing/ui-two-users.test.ts`** — один сквозной тест (критерии 5, 6). `ExampleApp` + `AwaitingBus` + `UiServer` + два исполнителя A и B:
+- A создаёт задачу действием → экран A перечитан, у B ревизия прежняя и `listTasks` от B не вызывался;
+- в логе операций у `listTasks` A — `cause: { kind: 'event' }` и `correlationId` запроса создания;
+- A назначает задачу B → доставка только B, в логе `listTasks` с `subjectId` B и причиной-событием.
+
+**Граф** (по С-6):
+- `recipient-fields.rule.test.ts` — вариант `query`: UC не query; нет `system` в `callers`; ключ входа не из payload;
+- `ui-graph-provider.test.ts` — ребро `recipients` у отдельного Def в тесте. Фикстура не меняется, счётчики `:264` (22 ребра) и `:399` (7 действий) не трогаются.
+
+**`checks/`:**
+- `package-manifest.test.ts`:
+  - ключи `exports` — `.`, `./graph`, `./server`, `./testing`;
+  - состав корня плюс классы `runtime/`;
+  - состав `dmg-ui/server`;
+  - сервер не попадает в корень.
+- `core-import-scanner.test.ts`:
+  - `dmg-core/app` и `/graph` разрешены только в `src/server/`;
+  - `runtime/` не импортирует `server/` и `graph/` относительно;
+  - зона «код экрана»: `dmg-core/app`, `/graph`, `/arch`, `node:`, `bun:` — нарушения;
+  - реальное дерево — ноль нарушений.
+
+## Срез 2. Исполнитель экрана (автор А)
+
+| Файл (`packages/core/src/`) | Содержимое |
+|---|---|
+| `runtime/ports.types.ts` | `UcCall`, `UcPort`, `RefreshSignal`, `RefreshPort`, `TraceRef` |
+| `runtime/context.types.ts` | `ActionContext`, `RenderContext` |
+| `runtime/outcome.types.ts` | `ActionOutcome`, `LocalOutcome`, `Refusal`, `InstanceView`, `InstanceJson` |
+| `runtime/ui-observer.types.ts` | `UiObserver`, `UiRecord` |
+| `runtime/code-loaders.ts` | `CodeLoaders`, `CodeLoader` |
+| `runtime/screen-unit.ts` | `ScreenUnit` — Def, код, `ScreenLogic`; проверка `load` и `done` |
+| `runtime/declared-reads.ts` | `DeclaredReads` — `ReadPort` экрана или уведомления поверх `UcPort`; query-only, только объявленные |
+| `runtime/refusal-text.ts` | `RefusalText` — `Refusal` из `DomainError` и `catches` |
+| `runtime/instance-queue.ts` | `InstanceQueue` |
+| `runtime/action-run.ts` | `ActionRun` — порядок шагов п. 8, проверка перехода |
+| `runtime/screen-instance.ts`, `runtime/screen-runtime.ts` | экземпляр и исполнитель |
+| `runtime/notification-code.ts` | `NotificationCode<D>` — `load`, `links?` (исполняет сервер, пишут как код экрана) |
+| `screen/screen-code.ts`, `screen-code.types.ts` | `load`, `actions`, `ActionStep`, `LoadContext`, `ReadPort` |
+| `screen/screen-logic.ts` | `fields` для `locals` |
+| `index.ts` | экспорт классов и типов `runtime/` |
+
+Плюс зоны «ядро» и «код экрана» в сканере, фикстуры кода.
+
+Критерии среза:
+- тесты `runtime/`, `screen-logic` и `checks/` зелёные, `bun run check` зелёный (без тестов среза 3);
+- `runtime/` не импортирует `dmg-core/app` и `/graph`;
+- нет `init(`, `!`, `any`.
+
+## Срез 3. Серверная часть и уведомления (автор Б)
+
+| Файл (`packages/core/src/server/`) | Содержимое |
+|---|---|
+| `ucs-dispatch.types.ts`, `api-app-dispatch.ts`, `module-api-dispatch.ts` | `UcDispatch<U>` и два бэкенда |
+| `uc-routes.ts` | `UcRoutes` — узел → `DeclaredSet`, имя → Def, `DefIndex.moduleOf` |
+| `ui-session.ts` | `UiSession` — `UcPort`, `RefreshPort`, `on` узла канала |
+| `recipient-list.ts` | `RecipientList` — `payload` и `query` |
+| `ui-notifier.ts` | `UiNotifier` |
+| `render-flags.ts` | `RenderFlags.of(caller)` |
+| `ui-server.ts`, `server.types.ts` | `UiServer`; `CallerSource`, `RecipientCallers`, `NotificationDelivery`, `DeliveredNotification` |
+| `index.ts` | вход `dmg-ui/server` |
+
+Плюс:
+- `RecipientsSpec` (union);
+- граф — ребро `recipients` и `UI-18` для `query` (С-6);
+- `package.json` `./server`;
+- зона «сервер» в сканере;
+- `testing/ui-two-users.test.ts` зелёный.
+
+Критерии среза:
+- все тесты зелёные, `bun run check` зелёный;
+- `dmg-core/app` — только в `src/server/`;
+- корень `dmg-ui` не тянет `server/`.
+
+## Было → станет
+
+| Было | Станет |
+|---|---|
+| `ScreenCode` — только чистая часть (`screen/screen-code.ts:23-46`) | плюс `load`, `actions` (шаги) |
+| `fields` только для `actions` (`screen/screen-logic.ts:120-149`) | плюс `locals` |
+| `RecipientsSpec = { from: 'payload' }` (`manifest/notification-def.types.ts:65-68`) | union с `from: 'query'` (С-6) |
+| входы `.`, `./graph`, `./testing` (`package.json`) | плюс `./server` |
+| `dmg-core/app` запрещён во всём `src` (`core-import-scanner.ts:34`) | разрешён только в `src/server/` |
+| исполнения, портов и наблюдателя нет | `runtime/`, `server/` |
+
+## Сохраняемое поведение
+
+- Контракты Ф2 и Ф3 не меняются: `ScreenDef`, `Address`, `AddressCodec`, `ScreenLogic` (кроме расширения `fields`), `Transition` (без дискриминатора), правила UI-01…UI-23.
+- Тесты, закрепляющие состав, — правятся осознанно:
+  - `checks/package-manifest.test.ts:12-18` (ключи `exports`) и `:30-49` (точный список корня);
+  - `checks/core-import-scanner.test.ts:57-61` (`dmg-core/app` вне белого списка — остаётся для `runtime/`, добавляется кейс `server/`) и `:188` (реальное дерево).
+- Остаются зелёными без правки:
+  - `channel-word-scanner.test.ts:128` и `package-directions.test.ts:118` — на реальном дереве;
+  - `ui-graph-provider.test.ts:264` и `:399` — фикстура манифестов не меняется.
+- `dmg-core-example.test.ts` не затрагивается.
+
+## Внешние зависимости
+
+- **Корень `dmg-core`:** `Result`/`ok`/`err`, `ErrorText` (`index.ts:148`), `SerializedResult` (`:159-162`), `UseCaseDef` (`restoreResult`, `commandOf`), `CoreErrors`, `Caller` и его виды, `SystemCaller`, `OperationRef` (`kind: 'app'`, `kernel/caller/caller.types.ts:22-26`), `DomainError`, `AnyUseCaseDef`, `AnyEventDef`.
+- **`dmg-core/app`** (только `server/`): `ApiApp` (`dispatchByName`), `ModuleApi`, `EventSubscriber`, `TracedHandler`, `DeclaredSet`, `Trace`, `AppContext` (`bus`, `logger`), `EnvelopeOf`.
+- **`dmg-core/graph`** (только `server/`): `DefIndex`.
+- **Тесты:** `dmg-core/testing` (`AwaitingBus`, `MemoryLogger`, `testTrace`, `testUuid`, `useTempDir`), `dmg-core/testing/example` (`ExampleApp`, UC, `TaskEvents`, `GetTaskUcDef` — query, `callers: ['system']`, `get-task.uc.ts:18-23`).
+- Новых пакетов нет.
+
+## Прогонка контракта канала на бумаге
+
+### Контракт (ФР-8) — что даёт ядро, что делает канал
+
+| Обязанность канала | Опора ядра |
+|---|---|
+| представления экранов, выходов, уведомлений | `InstanceView`, `ActionOutcome`, `DeliveredNotification`; ребро `presents` (Ф3) |
+| сбор входа | `view.actions[].fields` (подпись, варианты, начальное), `primary` |
+| показ перехода, подтверждения, отвергнутого входа | `moved`/`stayed`/`exited`, `confirm`, `rejected.issues` |
+| хранение экземпляров и состояния | `ScreenInstance`, `snapshot()`/`restore()` |
+| личность → `Caller` | `CallerSource`, `RecipientCallers` |
+| след на входящий сигнал | `trace` в `open`/`act`/`UcCall` |
+| устаревшее действие, невосстановленный адрес | `stale`, `AddressRejection` |
+| доставка уведомлений, отсев повторов | `NotificationDelivery`, `cause.eventId` |
+| свои узлы и правила, сигналы канала | второй поставщик графа (Ф3), `UiServer.nodes`, `UcPort` |
+| вход приложения UI | `UiAppDef.entries` (адрес) |
+
+### Эскиз учебных каналов (строят Ф5 и Ф6)
+
+**Диалоговый** (Ф5, `testing/`, один процесс):
+- одна `ScreenRuntime` на личность и один живой `ScreenInstance`;
+- на `moved` — `open(address)` и `close()` прежнего; на `exited` — вход приложения;
+- ввод — `press(ref)`: таблица ссылок → (действие, ревизия);
+- поля — по шагам: сырой ввод копится, один `act` в конце; при `rejected` — повтор поля из `issues[0].field`;
+- текст без действия идёт в `primary`.
+
+**Страничный** (Ф6):
+- несколько экземпляров по областям; вход — форма целиком, один `act`;
+- `moved` — открыть в соседней области;
+- между исполнителем и `UiSession` — JSON-провод (`JSON.stringify`/`parse` на каждом вызове и сигнале).
+
+### Telegram (`dmg-ui-entry.md` §8, `dmg-ui-tg-bot.md` §2)
+
+| Требование | Как ложится | Итог |
+|---|---|---|
+| один диалог, один живой экран, прошлые гасятся | канал держит один экземпляр, на `moved` закрывает прежний | держит |
+| кнопка валидна ⟺ штамп совпал | таблица кнопок канала (сообщение) плюс ревизия ядра (данные); после локального действия ревизия та же, доступность перепроверяет `act` | держит |
+| кнопка — короткая ссылка (64 байта) | ссылка в таблице канала, ядру не нужна | держит |
+| вход по шагам, текст, файл | `fields`; тип значения канал берёт из схемы Def | **расхождение 8** |
+| проактивное уведомление не трогает диалог | `UiNotifier` отделён от экземпляров | держит |
+| очередь на чат | очередь экземпляра плюс очередь транспорта канала | держит |
+| `MdText`, экранирование | представление канала | держит |
+| личность → Caller, делегирование истекает | `CallerSource.resolve(trace)` на каждый вызов | держит (было бы расхождением при Caller на сессию) |
+| след апдейта (C-DEBT-41 u7-school) | канал строит `Trace.fromRequest`, передаёт явно | держит |
+| перезапуск, сессия из хранилища | `restore(json)`, отказ → политика канала | держит |
+| WhatsApp: сообщение не правится | представление шлёт новое на `onChange` | держит |
+| вступление в группу (сигнал канала) | узел канала в `UiServer.nodes`, `UcPort` с `node` | держит |
+| кнопки в уведомлении (временно) | `links` | держит |
+
+### Web с кодом экрана в браузере (`dmg-ui-entry.md` §15, `dmg-ui-web.md` §2)
+
+| Требование | Как ложится | Итог |
+|---|---|---|
+| код экрана без `node:`, `bun:`, `dmg-core/app` | `runtime/` и код экрана — корень `dmg-core` (проверено: корень без `node:`/`bun:`) | держит; след — С-2 |
+| вызов UC из браузера, сервера `ModuleApi` нет | браузер шлёт `UcCall` JSON, сервер — `UiSession.call`; клиенту `ModuleApi` не нужен, ответ восстанавливает `uc.restoreResult` | держит |
+| подписку держит серверная сессия, в браузер — не событие | `watch`/`RefreshSignal` без payload; клиент перечитывает сам — один лишний круг против «уходит результат UC» §15 | держит, **расхождение 5** |
+| подделка запроса из браузера | `UcRoutes` + `DeclaredSet` узла; субъект — из сессии; адрес `watch` декодируется | держит; аудит |
+| несколько экранов, соседняя область | несколько экземпляров, `moved` — решение канала | держит |
+| состояние: память клиента и URL | `InstanceJson`, адрес → строка — канал | держит |
+| грузится, отказ, устарел | `status`, `refused`, `stale` | держит |
+| оптимистичное обновление и откат | представление откатывает на `refused`/`stale` | держит, ядру нового не нужно |
+| подписка представления на экземпляр | `onChange` | держит |
+| серверный рендер | `ScreenRuntime` на сервере с `UiSession` напрямую | держит |
+
+**Итог прогонки.** Контракт держит оба канала. Найдено три расхождения, правки в ядре нет, ушли в решения 4, 13 и Т-2:
+- Caller нужен на каждый вызов;
+- нужны поля входа локальных действий;
+- тип значения поля канал берёт из Def.
+
+Возврат из Ф6 в Ф4 по-прежнему возможен (риск плана).
+
+## Открытые вопросы
+
+### Стратегические (решает Нурболат)
+
+- **С-1. Вход `dmg-ui/server`.** Серверная часть — отдельный вход; исполнитель, порты, `NotificationCode` — в корне.
+  - (а) так;
+  - (б) всё в корне — тогда корень тянет `dmg-core/app`, и критерий 11 держится только сканером.
+
+  **Рекомендация:** (а), ФР-1 spec поправить. Переиграть после трека дёшево: перенос экспортов, до `school` потребителей нет.
+
+- **С-2. След через границу JSON.** `Trace` и `TraceJson` есть только в `dmg-core/app` (`app/index.ts:5-13`), в корне их нет, хотя класс лежит в ядре (`kernel/trace/trace.ts:81`, его JSDoc: «Класс — в ядре: его принимает фасад модуля»).
+  - (а) релиз `dmg-core` v0.5.2: `Trace`, `TraceJson`, `Cause` в корне; `TraceRef = TraceJson`; peer `^0.5.2`. Нужен push тега — с подтверждением.
+  - (б) без правки: `TraceRef = unknown` — исполнитель след не читает, сервер разбирает `Trace.fromJSON` и отвечает отказом на мусор; плюс запись долга `dmg-ui`.
+  - (в) своя копия типа в `dmg-ui` — дубль контракта.
+
+  **Рекомендация:** (а). Без ответа или без push до шага А — (б): переигрывается дёшево, замена типа в ~5 местах.
+
+- **С-3. Форма кода действия.**
+  - (а) шаги `command` / `done` / `caught`: один UC структурно, перехват по `catches` делает исполнитель, код действия порта не видит;
+  - (б) обработчик `run(ctx)` с `ctx.call(input)`: гибче, но «один UC» — проверка в рантайме, а неперехваченный отказ надо прерывать броском.
+
+  `load` в обоих вариантах — `Result` с `read`.
+
+  **Рекомендация:** (а). Переиграть после трека — средне: меняется код экранов примера.
+
+- **С-4. Карта «Def → загрузчик кода».**
+  - (а) реестр `CodeLoaders` в корне сборки; манифест кода не знает, у браузера и сервера могут быть разные реестры;
+  - (б) поле `code: () => import()` в манифесте — одно место, но манифест ссылается на путь кода.
+
+  **Рекомендация:** (а). Переиграть дёшево.
+
+- **С-5. Форма контракта канала.**
+  - (а) нет монолитного `interface Channel`: контракт — порты, которые зовёт ядро (`CallerSource`, `RecipientCallers`, `NotificationDelivery`, `UiObserver`), плюс объекты, которые оно отдаёт (`ScreenRuntime`, `ScreenInstance`, `InstanceView`, исходы); остальное — гайд «Пакет канала» (Ф7) и учебные каналы;
+  - (б) один интерфейс со всеми методами — навязывает каналу структуру (представления, хранение), которой у web и мессенджера разная форма.
+
+  **Рекомендация:** (а). Переиграть дёшево до `school`.
+
+- **С-6. Получатели вне payload.**
+  - (а) реализовать сейчас:
+    - `{ from: 'query'; uc; input: Record<поле входа, поле payload>; fields: readonly string[] }`;
+    - `fields` — ключи выхода UC (объект или элементы массива) с `uuid`;
+    - вызов — `SystemCaller({ kind: 'app', module: <набор>, name: <id уведомления> })` (`kernel/caller/caller.ts:277-283`);
+    - новое ребро `recipients` (не `reads`: иначе UI-12 сработает на системный UC с `visible: false`);
+    - **расширение UI-18** (новые проверки): UC — query, в `callers` есть `system`, значения `input` — поля payload;
+    - тест — на `GetTaskUcDef`.
+  - (б) закрепить форму в брифе и типе, реализовать с первым потребителем (менторы потока).
+
+  **Рекомендация:** (а): ФР-6 требует ответа, работа небольшая. Переиграть дёшево — вариант аддитивный.
+
+### Тактические (умолчание принимает оркестратор)
+
+- **Т-1.** Дефект кода экрана исполнитель наружу не бросает: `refused`/`SERVER_INTERNAL` плюс `defect`. Альтернатива — бросок, как `DeclaredSet` без обработчика.
+- **Т-2.** `ActionField` тип значения не получает: канал берёт схему поля из Def. Альтернатива — `schema` (JSON Schema) в `ActionField`; тогда правятся ожидания `action-input.test.ts` и `screen-logic.test.ts`.
+- **Т-3.** Вход и выход UC в `ActionStep` типизируются вторым параметром `ScreenAction<I, U>`. Если ломает присваивание к `AnyScreenDef` — `unknown`, вход проверит схема UC.
+- **Т-4.** Ревизия растёт только при загрузке и перечитывании; `local` в очереди, без проверки ревизии и без записи наблюдателя.
+- **Т-5.** Отказ сервера: необъявленное и неизвестный узел — `OPERATION_NOT_FOUND`; command по событию — `SERVER_INTERNAL`.
+- **Т-6.** `completeSelected` фикстуры выполняет первую выбранную задачу: пакетного UC в учебном приложении нет (расхождение 6). Манифест не меняется.
+- **Т-7.** Подписка `UiSession` — по одной на событие экрана на `watch`. Индекс по пользователю — трек web.
+- **Т-8.** `MemoryUiObserver` и заглушки портов — в `testing/` без экспорта до Ф5.
+- **Т-9.** Код уведомления получает payload целиком (нужен для входа `read`). Что данные не копируют payload — ответственность кода, правило не проверяет.
+
+## Расхождения spec и design с кодом
+
+1. **ФР-4** «вызов и подписка — только на объявленное (`DeclaredSet`)»: `DeclaredSet` есть только в `dmg-core/app` (`app/index.ts:118`). Исполнитель сверяет по манифесту, `DeclaredSet` — на сервере (решение 3).
+2. **ФР-4** «привязки к `ApiApp` и `EventSubscriber`»: серверу ещё нужен `DefIndex` из `dmg-core/graph` (`graph/index.ts:6`); у образца `ScreenSession.dispatch` модуль обязателен (`testing/example/screen/screen-session.ts:51-56`). Зона сервера разрешает `/graph`.
+3. **След** не экспортируется корнем `dmg-core` — С-2.
+4. **Design §5** «query UC от системного вызывающего»: `SystemCaller` требует `OperationRef`. Для UI это `kind: 'app'`, `module` — имя набора UI, а не модуля домена (`caller.types.ts:22-26`) — уточнить в гайде Ф7.
+5. **`dmg-ui-entry.md` §15** «клиенту уходит результат UC»: в модели клиент перечитывает сам после сигнала. Смысл тот же («сообщить — перечитать»), но лишний круг запросов — для трека web.
+6. **Фикстура:** `completeSelected` с `CompleteTaskUcDef` на одну задачу (`ui-fixture.ts:76-84`, `complete-task.uc.ts:19-22`) противоречит «итог одной командой» (design §2 п. 4). В Ф5 — другой сценарий или пакетный UC в `dmg-core`.
+7. **Фикстура:** `taskAssigned` читает `listTasks`, а он отдаёт только задачи вызывающего (`list-tasks.uc.ts:10`). Получатель не видит название назначенной задачи. Ф4 проверяет только, от чьего имени чтение; учебному примеру Ф5 нужен UC «задачи, назначенные мне» в `dmg-core` или данные без названия — вопрос брифа Ф5.
+8. **Ввод по шагам текстом:** в `ActionField` нет типа значения (`screen/action-input.types.ts:9`) — Т-2.
+9. **DEBT-3 `dmg-core`:** триггер — «первый потребитель показывает `ErrorText` человеку (`dmg-ui`)» (`debt.md:34`), он срабатывает в этой фазе. Ядро берёт только `summary`. Отдельно: `InputRejection.text` — это `issue.message` valibot, сообщения по умолчанию повторяют введённое значение. Человеку они идут как отказ его же ввода, в наблюдателя не идут — сообщить в долг `dmg-core` (оркестратору).
+10. **Spec, Обзор** — `dmg-core@0.5.0`; пакет опирается на `^0.5.1`, по С-2 (а) — на `^0.5.2`.
+
+## Правила (ID `rules.md`)
+
+ARC-04, ARC-08 (только публичные входы, вызов — `dispatch`), ARC-13; ERR-01 (ошибка программиста — бросок в конструкторе, внешний вход — `Result`), ERR-07 (`logger.warn` на отказ сервера); CODE-01…04, `typescript.md` (простые типы, `as` с обоснованием); TST-04, TST-05, TST-08, TST-09, TST-10. Нейтральность канала: сканер слов — ноль на `src`.
+
+## Документы
+
+`dmg-core` срез правит только по С-2 (а). Тогда в репо пакета — `bun run docs:impact src/index.ts src/kernel/trace`, плюс запись в `decisions.md` пакета и `CHANGELOG`.
+
+Документы `dmg-ui` (гайды «Сторис, экран, уведомление» и «Пакет канала», каталог правил с расширением UI-18, решения С-1…С-6) — Ф7. В Ф4 они не затронуты: документов пакета ещё нет.
+
+## Критерии приёмки Фазы 4
+
+- `bun run check` пакета зелёный; тестов не меньше 347 плюс новые.
+- На каждый отказ из критериев 5 и 12 — свой тест: необъявленный UC (исполнитель и сервер), переход, выход, command UC по событию, необъявленное событие, устаревшая ревизия, состояние не по схеме, вход не по схеме.
+- Сквозной тест двух пользователей:
+  - запись `listTasks` в логе операций с `cause.kind: 'event'`;
+  - чужое событие не перечитывает экран другого пользователя;
+  - уведомление доставлено только получателю и прочитано от его имени.
+- Наблюдатель: записи `opened`, `acted`, `outcome`, `refused`, `notified` с `id` узла и следом; в записях нет входа, данных и payload.
+- `src/runtime/` и код экрана фикстуры не импортируют `dmg-core/app`, `/graph`, `/arch`, `node:`, `bun:` — тест сканера; `dmg-core/app` — только в `src/server/`.
+- JSON-обёртка портов даёт те же исходы.
+- В `src` нет `init(`, полей с `!`, `any`; слов канала — ноль.
