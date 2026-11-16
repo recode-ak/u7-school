@@ -130,8 +130,8 @@ Spec — [spec.md](./spec.md). Модель — [dmg-ui-design.md](../../roadmap
 - [x] Task: Аудит документов (`documentarian`) и правки — 4 `error`, 13 `warn`, 12 `info`, исправлены все; правки — `dmg-ui` `e3b6daf`; отчёт и решения — в брифе
 - [x] Task: Релиз — версия `0.1.0`, тег; установка по тегу в пустой каталог вместе с `dmg-core` и импорт обоих входов (правило установки — в README); push — после подтверждения Нурболата — тег `v0.1.0` на `dmg-ui` `e3b6daf`; `bun run smoke` из клона и из GitHub: четыре входа (21 / 7 / 5 / 39 экспортов), `tsc` у потребителя чистый; `main` и тег запушены 2026-11-16 с подтверждения Нурболата (`q_ezuhfx3gmh`). По указанию Нурболата автор всех коммитов `dmg-ui` переписан на `recode-ak` (деревья, даты и сообщения прежние, SHA новые; `origin` — через `github-kalki`): SHA `dmg-ui` в Фазах 1–6 этого плана и в брифах — прежние, таблица «прежний → новый» — в брифе Ф7
 - [x] Task: Записи u7-school — `roadmap.md`, `dmg-ui-entry.md`, `CHANGELOG.md`; решения черновика `dmg-ui-design.md` перенесены в документы пакета — `0ec0ed763` (roadmap, вход и модель, нумерация, индекс архитектуры), `d8646ad17` (CHANGELOG); `dmg-ui-design.md` оставлен как модель: на его разделы ссылаются заготовки следующих треков, нормативный текст — документы пакета
-- [~] Task: Финальный гейт — `bun run check` пакета; проверки u7-school против базовой линии; триаж и `summary.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
+- [x] Task: Финальный гейт — `bun run check` пакета; проверки u7-school против базовой линии; триаж и `summary.md` — `dmg-ui` 883 pass / 0 fail; u7-school 3436 pass / 0 fail, 331 файл — как на базовой линии; `dmg-core` 2059 pass / 0 fail; красных и промежуточных состояний нет; `summary.md` — `72787dfa7`
+- [x] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md) — пройдена по инструкции «Автопилот» 2026-11-16, контрольная точка оркестратора
 
 Критерии фазы: установка из тега работает; в документах нет битых ссылок; `git diff` u7-school вне `conductor/` и `CHANGELOG.md` пуст.
 
