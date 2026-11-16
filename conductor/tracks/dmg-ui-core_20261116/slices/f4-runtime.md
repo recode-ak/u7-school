@@ -585,3 +585,87 @@ ARC-04, ARC-08 (только публичные входы, вызов — `disp
 - `src/runtime/` и код экрана фикстуры не импортируют `dmg-core/app`, `/graph`, `/arch`, `node:`, `bun:` — тест сканера; `dmg-core/app` — только в `src/server/`.
 - JSON-обёртка портов даёт те же исходы.
 - В `src` нет `init(`, полей с `!`, `any`; слов канала — ноль.
+
+## Итог red-тестов (2026-11-16)
+
+Отчёт `dmg-test-designer` (Opus); числа перепроверены оркестратором: 388 тестов в 56 файлах — 356 pass, 32 fail, 11 файлов не загрузились; `biome` чист.
+
+**Решения оркестратора по итогу:**
+- **Тесты шага Б отложены** в `~/dev/tools/dmg/dmg-ui/.git/f4-step-b/` (те же относительные пути): `src/server/*.test.ts`, `testing/ui-server-fixture.ts`, `testing/ui-two-users.test.ts`, полные версии `checks/package-manifest.test.ts`, `checks/core-import-scanner.test.ts`, `graph/rules/recipient-fields.rule.test.ts`, `graph/ui-graph-provider.test.ts`. В дереве на время шага А — только тесты шага А: 367 тестов в 51 файле, 350 pass, 17 fail, 6 файлов не загрузились. Перед шагом Б оркестратор возвращает их копированием.
+- **Сигнатуры 1–6** из отчёта приняты как умолчания; автор вправе поправить `setup` теста, если форма неудобна, — с записью в отчёт.
+- **Пропущенные сценарии** дописывают авторы по TDD: А — `runtime/screen-unit.test.ts` (нет `load`, нет `done` — бросок с именем в конструкторе); Б — `server/render-flags.test.ts` (заместитель, «только чтение»).
+- **Вход для брифа Ф5:** `from: 'query'` на `GetTaskUcDef` в живом `ExampleApp` получателей не даёт — политика `canManage` отказывает `SystemCaller` без человека. Учебному примеру нужен UC с `callers: ['system']` и `allowAll` (правка учебного приложения `dmg-core`) или сценарий без `query` — стратегический вопрос Ф5, как и расхождение 7.
+
+### Сделано
+
+Пути — от `packages/core/`, если не указано иное.
+
+| Файл | Тестов | Сценарии | Шаг |
+|---|---|---|---|
+| `src/runtime/code-loaders.test.ts` | 3 | бросок со списком имён без загрузчика (экран и уведомление); загрузчик не вызван до `open`; один вызов на два `open` и два исполнителя | А |
+| `src/runtime/screen-runtime.test.ts` | 14 | `open`: данные, ревизия 1, `ready`; `UcCall.node` — id экрана, след; запись `opened`. Отказы загрузки: `ErrorText.summary`, `caught: true` по `catches`, у `INPUT_VALIDATION` только главная строка. Дефекты: необъявленный UC («не объявил UC», крит. 5), command UC в `reads`, данные не по схеме. `restore`: круг через JSON; состояние не по схеме → начальное (крит. 12); `malformed`, `unknownScreen`, `invalidParams` | А |
+| `src/runtime/screen-instance.test.ts` | 22 | `moved`, `stayed` (+1 и `onChange`), `exited` → `closed`; необъявленный переход и выход — дефект; `confirm` без и с `confirmed`; `command` из состояния; `rejected`; `disabled`, `unknown`; `readOnly` (с `uc`, без `uc`, в виде); отказ неперехваченный, через `caught`, по `catches` без `caught`; `stale`; очередь `stayed` → `stale`; контекст в `load` и шагах; `local`: `changed` и `rejected` | А |
+| `src/runtime/screen-refresh.test.ts` | 3 | сигнал → перечитывание со следом сигнала и запись `refreshed`; сигнал ждёт конца действия; `close()` снимает `watch` | А |
+| `src/runtime/ui-observer.test.ts` | 5 | `opened → acted → outcome` с id `exampleUi/todo/taskList/create`; `refused`; `defect`; у `rejected` только имена полей; в JSON записей нет входа, данных и названия | А |
+| `src/runtime/json-boundary.test.ts` | 1 | открытие → действие → перечитывание через `jsonPorts` даёт те же исходы | А |
+| `src/screen/screen-logic.test.ts` (+1) | 1 | `fields('toggle')`: поля и варианты локального действия | А |
+| `checks/core-import-scanner.test.ts`, блоки «runtime/» и «код экрана» | 5 + 8 | `dmg-core/app` и `/graph` в `runtime/` запрещены; `runtime/` и ядро не импортируют `server/` и `graph/` относительно; в коде экрана запрещены `/app`, `/graph`, `/arch`, `dmg-core/testing`, `node:`, `bun:`, `../src/…`; разрешены `valibot`, `dmg-core`, `dmg-ui`, `dmg-core/testing/example`, `./…` | А |
+| `checks/package-manifest.test.ts`, состав корня | правка | + `CodeLoader`, `CodeLoaders`, `NotificationCode`, `ScreenInstance`, `ScreenRuntime` | А |
+| `src/server/uc-routes.test.ts` | 5 | имя → модуль; модуль узла канала по `DefIndex` (`users`); необъявленный UC и неизвестный узел → `OPERATION_NOT_FOUND` и `warn`, диспетчер не вызван; одноимённые UC в узле → бросок | Б |
+| `src/server/ui-session.test.ts` | 10 | Caller на каждый вызов со следом из JSON; отказ резолвера → `err`; мусорный след → отказ без броска; command по событию → `SERVER_INTERNAL` и `error` (крит. 5); `watch`: своё событие (без payload), чужой субъект, другие параметры, после отписки, недекодируемый адрес → бросок; `on` необъявленного события → бросок | Б |
+| `src/server/ucs-dispatch.test.ts` | 3 | `ApiAppDispatch` на `ExampleApp`: успех и `TASK_NOT_FOUND`; `ModuleApiDispatch` отдаёт ответ транспорта без изменений | Б |
+| `src/server/ui-notifier.test.ts` | 7 | `payload`: доставка (данные, ссылки, `cause.eventId`, след); `read` от Caller получателя со следом события; отказ резолвера → доставки нет и запись `refused`; `query` (С-6) на `GetTaskUcDef` через `SystemCaller` `{ kind: 'app' }`; ссылка вне `links()` → дефект; сбой доставки → `logger.error` без данных; запись `notified` без payload | Б |
+| `testing/ui-two-users.test.ts` | 1 | сквозной (крит. 5, 6): перечитан только экран A; в логе операций `listTasks` A с `event:r-create`; у B только `request:r-open-b` и `event:r-assign`; доставка только B | Б |
+| `src/graph/rules/recipient-fields.rule.test.ts` (+4) | 4 | `query`: без нарушения; UC не query (`removeUser`); нет `system` в `callers` (`listTasks`); значение входа — не поле payload | Б |
+| `src/graph/ui-graph-provider.test.ts` (+1 и правка) | 1 | ребро `recipients` → `example/todo/getTask` на своей сцене, `reads` прежний; в списке видов рёбер добавлен `recipients` | Б |
+| `checks/core-import-scanner.test.ts`, блок «server/» | 8 | `/app` и `/graph` в `server/` разрешены; `/arch`, `node:`, `dmg-core/testing`, `../graph`, `testing/` запрещены; соседи по `src/` разрешены | Б |
+| `checks/package-manifest.test.ts`, вход `./server` | правка + 3 | ключи `exports` с `./server`; `dmg-ui/server` резолвится; состав `dmg-ui/server` (`arrayContaining`: `UiServer`, `UiNotifier`, `ApiAppDispatch`, `ModuleApiDispatch`, `RenderFlags`); сервер не попадает в корень | Б |
+
+Фикстуры (`testing/`):
+- `ui-fixture-code.ts` — переписан: импорт по имени `dmg-ui`, `load` списка (`PAGE = 10`) и карточки (`TASK_NOT_FOUND`), шаги всех семи действий, `completeSelected` по Т-6, варианты для `toggle`.
+- `ui-runtime-fixture.ts` (шаг А): `StubUcPort` (`answer`, `hold`, `names`), `StubRefreshPort` (`emit`, `watching`), `MemoryUiObserver`, `jsonPorts`, `fixtureCodes(overrides)`, `testRenderContext`, `requestTrace`, `refreshSignal`, `RuntimeKit`, `LIST_ID`/`CARD_ID`/`TASKS`.
+- `ui-notification-code.ts` (шаг А, новый) — `TaskAssignedNotificationCode`.
+- `ui-server-fixture.ts` (шаг Б, новый) — `StubTransport`, `StubCallerSource`, `StubRecipientCallers`, `StubDelivery`, `envelopeOf`, `oplogRecords`, `T0`. Импортирует только `dmg-core`, `dmg-core/app` (типы) и `node:fs`, поэтому в шаге А компилируется.
+
+**Коммит шага А.** Кроме файлов, на время коммита нужно убрать куски шага Б из существующих файлов:
+- оба изменения в `ui-graph-provider.test.ts` и `recipient-fields.rule.test.ts`;
+- в `package-manifest.test.ts` — ключи `./server`, резолв и состав `dmg-ui/server`, «сервер не в корне»;
+- в `core-import-scanner.test.ts` — блок «server/».
+
+Состав корня и блоки сканера «runtime/» и «код экрана» остаются в шаге А.
+
+### Отклонения
+- **Код уведомления вынесен** в `ui-notification-code.ts`, а не лежит в `ui-fixture-code.ts`. `extends NotificationCode` (пока `undefined`) ронял бы при загрузке все 18 прежних тестов `screen-logic.test.ts`. Имя подходит под шаблон зоны `*-code.ts`.
+- **Сверх перечня брифа:** `ui-server-fixture.ts` и помощники `RuntimeKit`, `refreshSignal`, `requestTrace` — чтобы тесты укладывались в 10–20 строк (TST-04).
+- **Список видов рёбер** в `ui-graph-provider.test.ts` (`виды поставщика в документе`) дополнен `recipients`. Бриф его не называет, но это прямое следствие С-6. Счётчики 22 ребра и 7 действий не трогал.
+- **Сверх перечня Среза 1** добавлены тесты из решений брифа: бросок `watch` на недекодируемом адресе (решение 10) и `logger.error` при сбое доставки (решение 11).
+
+### Проверки
+- `bun test`: 388 тестов в 56 файлах — 356 pass, 32 fail.
+  - 21 упавший тест и 11 файлов, не загрузившихся целиком: 8 — «Cannot find module» (`code-loaders`, `screen-runtime`, `json-boundary`, 4 файла `server/`, `ui-two-users`), 3 — «Export named 'NotificationCode' not found» (`screen-instance`, `screen-refresh`, `ui-observer`).
+  - Из прежних 347 зелёные 344. Красные по осознанной правке: `PackageManifest › ключи exports` (нет `./server`), `PackageManifest › состав входа dmg-ui` (нет классов `runtime/`), `UiGraphProvider › виды поставщика в документе` (нет `recipients`).
+  - 12 новых тестов уже зелёные: 10 запретов сканера, которые держит и нынешняя зона ядра, «без нарушения» UI-18 для `query` и «сервер не попадает в корень». Они закрепляют требование и должны остаться зелёными.
+- `bunx biome check .` — чисто (147 файлов).
+- `bunx tsc --noEmit` — 87 ошибок. Все — следствие отсутствующих модулей и контрактов: TS2307/2305/2724 (нет модуля или экспорта), а также каскад от них: неявный `any`, `override` без члена в базе, `'query'` не подходит к `'payload'`, `'toggle'` не `ActionName`, `@ts-expect-error` пока не используется. Ошибку типов в самом тесте (`eventTrace` без `TraceJson`) исправил.
+
+### Эскалации
+Нет. Ниже — допущения и вопросы для авторов и оркестратора.
+
+**Сигнатуры, которых нет в брифе.** Принял минимальные; автор Б может поправить их в `setup` тестов:
+1. `new UiServer({ set, dispatch, context: { bus, logger }, nodes? })`; `server.session(source)` возвращает `UiSession` с `call`, `watch`, `on(nodeId, event, handler)`. `UcRoutes` проверяется через сервер, его форма тестами не закреплена.
+2. `new UiNotifier({ app, codes, dispatch, callers, delivery, observer, context })`, затем `start()` — по образцу `ExampleApp.start()`.
+3. Форма метода `UcDispatch` тестами не закреплена: подменой служит `ModuleApiDispatch` с `StubTransport`. `NotificationDelivery.deliver()` возвращает `Promise<void>`.
+4. `CodeLoader.screen/notification(def, () => Promise<экземпляр кода>)`; `open(Address, opts)` возвращает `Promise<ScreenInstance>`; `act` и `local` асинхронны; `onChange` возвращает отписку.
+5. Точный список корня включает класс `ScreenInstance`. Если он экспортируется только типом — убрать из списка.
+6. `load` и шаги получают ровно `{ locale, timeZone }` (`toEqual`). Корень экспортирует тип `ActionSteps`.
+
+**Что сознательно не закреплено:** код отказа на мусорный след (проверяется только `ok: false`); тексты дефектов (кроме «не объявил UC»).
+
+**Пропущенные сценарии:**
+- Проверки конструктора `ScreenUnit` (нет `load`, нет `done`): бриф не решает, чем это видно снаружи — отклонённым `open` или дефектом. Рекомендую автору А отдельный `screen-unit.test.ts` с прямым `new ScreenUnit` и броском с именем.
+- `RenderFlags.of(caller)`: в Срезе 1 нет теста. Рекомендую автору Б тесты delegate и readOnly.
+
+**Находки:**
+- **С-6 и живое приложение.** У `GetTaskUcDef` политика `canManage`: `SystemCaller` без человека получает `ACCESS_DENIED` (это закреплено в тесте `get-task.uc.test.ts` в `dmg-core`). Значит, `from: 'query'` на `getTask` в настоящем `ExampleApp` получателей не даст никогда, поэтому тест идёт на заглушке транспорта. Решать это — в брифе Ф5 или по С-6.
+- **Зона «код экрана».** В общем запрещённом списке сейчас есть `dmg-core/testing/*`, а для новой зоны `dmg-core/testing/example` должен быть разрешён — автору А учесть.
+- **Расхождение 7 брифа.** Код уведомления берёт запасное название «Задача», потому что `listTasks` получателя не видит чужую задачу.
