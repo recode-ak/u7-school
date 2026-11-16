@@ -565,3 +565,32 @@ NotificationSpec = DefSpec & {
 - Поле — подпись из схемы, варианты и начальное значение из данных.
 - `bun run check` пакета зелёный; сканеры слов канала и импортов — ноль нарушений на `src`.
 - В брифе — итог прогонки на экранах u7-school (раздел выше).
+
+---
+
+## Итог red-тестов (2026-11-16)
+
+`dmg-test-designer` (Opus): 12 файлов, 52 теста, не закоммичены — входят в коммиты авторов. Прогон оркестратора: 138 pass (Ф1), 12 fail — каждый новый файл падает на отсутствующем модуле; `biome check` чист, сканер слов канала — 0.
+
+| Каталог | Файлы (тестов) |
+|---|---|
+| `packages/core/testing/` | `ui-fixture.ts` (манифесты: экраны `taskList`, `taskCard`; сторис `planTasks`, `finishTasks`; уведомление `taskAssigned`; модуль `todo`; набор `exampleUi`; приложение `exampleConsole`), `ui-fixture-code.ts` (`TaskListScreenCode`, `TaskCardScreenCode`) |
+| `src/manifest/` | `ui-set-def` 1, `ui-module-def` 2, `story-def` 2, `screen-def` 9, `notification-def` 1, `ui-app-def` 1, `screen-exit` 4, `refresh-on` 5 |
+| `src/address/` | `ui-ids` 3, `address-codec` 7 |
+| `src/screen/` | `action-input` 5, `screen-logic` 12 |
+
+**Что тесты зафиксировали сверх брифа** (принято оркестратором):
+- Конструкторы: `new UiIds(set)`, `new AddressCodec(set)`, `new ActionInput(schema)`, `new ScreenLogic(def, code)`; `ScreenCode` — без аргументов.
+- `ScreenDef.normalize()`: порядок ключей — `dmg`, тексты, `visible`, `params`, `reads`, `data`, `state`, `actions`, `locals`, `primary`, `exits`, `refresh`, `catches`, `examples`; у действия `to: []` без thunk; у записи `refresh` — `params: {}` и `any: false` по умолчанию.
+- `StoryDef.outcomes[].exits` — строки `<экран>.<выход>`; `UiAppDef.entries[].screen` — имя экрана.
+- `schemas()`: `params`, `data`, `state`, `action.<имя>.input`, `local.<имя>.input`, `exit.<имя>.data`.
+- Броски проверяются по подстроке: `at()` — имя экрана; `with()` — имя выхода; повтор в `UiIds` — полный `id`; `encode` вне набора — имя экрана; состояние не по схеме в `applyLocal` — имя локального действия; `defaults` не по схеме — имя действия.
+- `ScreenExit.with()` без данных — `{ exit: '<имя>' }`. `invalidParams.issues` — форма `{ field?, text }`, как у `InputRejection`.
+- `RefreshOn.matches(payload, params, subjectId | undefined)`; сырой вход `restoreState`, `applyLocal`, `checkInput` — `unknown`.
+
+**Решения оркестратора по неясностям:**
+1. **Thunk с аннотацией.** Взаимные ссылки без аннотации дают TS7022 (оба экрана — `any`). Пишется `to: (): readonly AnyScreenDef[] => [...]`. Это правило для учебного примера Ф5 и гайда Ф7.
+2. **`params` и `state` в `AnyScreenDef` — `v.GenericSchema`** (вариантность схем valibot, как `input` у `AnyUseCaseDef`). В `ScreenSpec` автор оставляет `v.StrictObjectSchema`, если конкретный экран при этом присваивается к `AnyScreenDef`; иначе обязательность `strictObject` — правило Ф3 (Т-10).
+3. **`ScreenCode` без состояния.** `initialState` и `locals` имеют реализацию по умолчанию: экран без `state` их не определяет; экран со `state` без своего `initialState` — бросок с именем экрана.
+4. **Подпись необязательного поля** берётся из обёрнутой схемы (`v.optional(...).wrapped`): `v.getDescription` от обёртки её не даёт.
+5. Фикстура импортирует `src/manifest/*`, а не `src/index.ts`; экспорты корня проверяет существующий тест входа Ф1 — автор дополняет его список.
