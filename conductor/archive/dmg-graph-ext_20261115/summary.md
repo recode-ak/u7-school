@@ -11,9 +11,9 @@
 | Ф3 | домен — поставщик графа на общих основаниях (`DomainProvider`, `DomainIds`, `AppGraph`; D-92, D-95), команда `dmg-core graph` и `graph.json` (D-96), правило MAN-16 | пакет `9359248`…`153b602` |
 | Ф4 | правила поставщиков в `ArchChecker` и ARC-13 (D-97), подписка внешнего слоя `EventSubscriber` со следом (D-98), текст отказа `ErrorText` (D-99) | пакет `2e18463`, `d456083` |
 | Ф5 | расширение-образец «экран» `src/testing/example/screen/`, каркас собирает конфиг проверок из входа графа, справочник `reference/graph.md` и гайд `guides/graph-extension.md`, релиз | пакет `34aa418`…`f62f258` |
-| Ф6 | u7-school на `v0.5.0`: `U7SchoolAppDef`, вход графа и `bun run graph`, конфиг проверок из входа графа, записи для `dmg-ui` | `051934eb`, `7047bfe3`, `65f3ae23` |
+| Ф6 | u7-school на `v0.5.0`: `AppDef` приложения (после трека назван `OpenSchoolAppDef`), вход графа и `bun run graph`, конфиг проверок из входа графа, записи для `dmg-ui` | `051934eb`, `7047bfe3`, `65f3ae23` |
 
-**Файлы u7-school:** новые `domain/src/u7-school.app.ts`, `scripts/u7-school.graph.ts` и их тесты; правки `domain/src/index.ts`, `scripts/domain-arch.ts`, `scripts/arch-check.ts`, `scripts/domain-check.ts`, `scripts/gen-e2e.e2e.ts`, `dmg-core.json` (`gen.appDef`), `package.json` (тег, скрипт `graph`), `.gitignore`; документы — `conductor/roadmap.md`, `conductor/roadmap/dmg-ui-entry.md`, `conductor/architecture/`, `CHANGELOG.md`, `README.md`.
+**Файлы u7-school:** новые `domain/src/open-school.app.ts`, `scripts/open-school.graph.ts` и их тесты (имена — после переименования `a7cba591`); правки `domain/src/index.ts`, `scripts/domain-arch.ts`, `scripts/arch-check.ts`, `scripts/domain-check.ts`, `scripts/gen-e2e.e2e.ts`, `dmg-core.json` (`gen.appDef`), `package.json` (тег, скрипт `graph`), `.gitignore`; документы — `conductor/roadmap.md`, `conductor/roadmap/dmg-ui-entry.md`, `conductor/architecture/`, `CHANGELOG.md`, `README.md`.
 
 **Решения** — в `docs/decisions.md` пакета, D-92…D-99. В проекте новых `D-NN` нет.
 
@@ -54,21 +54,20 @@
 
 **Кандидаты в чистку, без записи в реестрах:**
 
-- тесты пакета (реестра долга тестов у пакета нет): `src/graph/normalize.test.ts:28-220` повторяет полные формы из `*-def.test.ts`; `src/testing/example/app/example-app.test.ts:299` — цепочку «событие → UC в логе операций» повторяет сценарий образца `screen.test.ts`; `src/testing/example/screen/screen.test.ts` — «элементов без `provider` нет» повторяет гарантию `GraphBuilder`;
 - `scripts/arch-check.ts` — `ArchChecker.defsOf(…)` повторяет `DefChecker` из `ArchChecker.of(DomainArch)`: нарушение Def печатается дважды; `scripts/domain-check.ts` — проверка цикла `dependsOn` повторяет ARC-05 пакета;
 - `scripts/call-uc.ts:60-66` — свой список модулей (5 из 7) вне `AppDef`; уйдёт с C-DEBT-42;
 - каркас пакета: имя `…Graph` в шаблоне `arch-check.ts` выводится из константы `AppDef` строкой (`src/cli/scaffold/project-files.ts:221`).
 
-## Вопросы Нурболату
+## Решения Нурболата после трека (2026-11-16)
 
-Трек шёл без остановок; эти решения приняты по умолчанию, все правятся задним числом одной правкой:
+Трек шёл без остановок, шесть решений были приняты по умолчанию; разобраны после трека:
 
-1. **`AppDef` школы:** имя `u7-school`, `label` «Школа u7», `scale: 'school'`, описание — `domain/src/u7-school.app.ts`. Имя — корневой сегмент всех `id` графа; в данных `id` графа не хранятся.
-2. **Признаки `visible` и `exposed` на Def школы не выставлены** — все `false`; расставляет трек, которому они нужны (`dmg-ui`).
-3. **Образец «экран» пакета:** вызывающий — пользователь экрана, а не владелец события (правка брифа по ревью).
-4. **Куда вести долг тестов пакета:** `debt.md` пакета устроен под долг кода, реестр `T-DEBT` проекта проверяет пути внутри u7-school.
-5. **`conductor/architecture/docs-strategy.md:20`** — `docs/domain/graph.json` там коммитится, а по D-96 граф — артефакт сборки вне git; свести в spec этапа 3.
-6. **T-DEBT-8** — когда делать аудит тестов по каталогу признаков.
+1. **Имя приложения — `open-school`**, `label` «Платформа школ Open School», `scale: 'school'`: так будет называться платформа; репозиторий, корневой пакет и scope переименуют позже, «U7 School» — физическая школа (объект в данных). Файлы и константы переименованы — `a7cba591`; запись — `conductor/architecture/naming.md`.
+2. **Признаки `visible` и `exposed`** остаются `false`; расставляет трек `dmg-ui`.
+3. **Образец «экран»:** вызывающий — пользователь экрана (как сделано). Как web-UI получает события своего пользователя — вопрос spec `dmg-ui`.
+4. **Дубли тестов пакета** убраны сразу — коммит пакета `45ab953` (после тега `v0.5.0`, не отправлен); реестр долга тестов в пакете не заведён, след запроса — `debt.md` пакета.
+5. **`docs-strategy.md` сведён с D-96:** `docs/domain/` коммитится, `graph.json` — артефакт сборки вне git.
+6. **T-DEBT-8** — отдельным треком до `dmg-ui`.
 
 **К выкатке (не в этом треке, этапы 2 и 3 — один релиз):** серверу нужен ssh-доступ к тегу `v0.5.0` пакета; тег не двигать (`bun.lock` закреплён на `f62f258`); на релизе поднять `version` u7-school — сейчас в `graph.json` попадает версия прошлого релиза `0.5.0`.
 
