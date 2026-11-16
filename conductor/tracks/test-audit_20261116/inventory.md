@@ -354,3 +354,289 @@
 
 - `bun run check` зелёный, `arch:check` — 0; `CI=true bun test` — 3483 pass / 0 fail / 332 файла (после Ф1 − 34 теста, − 3 файла).
 - lcov до/после: падение только у `domain/src/stream/student-progress.dqs.ts` (215 → 208, удалён мёртвый `computeStudentRowSummary`, 2а-23).
+
+---
+
+## Ф3: `modules/` (86 файлов)
+
+### Срез 3а: course, dossier (23 файла)
+
+Аудитор: срез 3а, 2026-11-16. Все 23 файла прочитаны целиком; число тестов — по `bun test <файл>` (только запуск). Итого 188 тестов. Б-18: в `domain/src/course/**/uc/` только `*.uc.ts` (Def) без парных тестов — признак неприменим (тесты UC модуля — держатели). Репозиторные тесты (`infra/*.json-repo.test.ts`) тестируют настоящий прод-код модуля (JsonRepo), не фейки — Б-10 неприменим; тесты чтения записи без `updatedAt`/`version` — инвариант данных при чтении (в данных 2 урока и 457 шагов без `updatedAt`), не кандидаты (§3 брифа). Фильтры, сортировки, строгий формат курса, нарушения инвариантов программы, `findByIds([])` (в `findByIds` есть ветка `length === 0`), короткое замыкание `courseIds.length === 0` в UC — реальные ветки, чисто. Схемы выхода (`enrollable: true` без `startModuleId`, `previous-not-passed` без `title`) — свои межпольные связки варианта, не Б-8.
+
+#### Индекс файлов
+
+| файл | тестов | маркеры | результат |
+|---|---|---|---|
+| modules/course/src/course.module.serves.test.ts | 1 | `normalize(` ×1 | 1 случай (3а-1) |
+| modules/course/src/course/uc/get-course-by-module.uc.test.ts | 2 | — | чисто |
+| modules/course/src/course/uc/get-course-enrollment.uc.test.ts | 3 | `safeParse` ×1 | чисто (маркер — своя схема выхода, не Б-8) |
+| modules/course/src/course/uc/get-course.uc.test.ts | 3 | — | чисто |
+| modules/course/src/course/uc/get-courses-including-module.uc.test.ts | 4 | — | чисто |
+| modules/course/src/course/uc/get-courses-starting-with-module.uc.test.ts | 4 | — | чисто |
+| modules/course/src/course/uc/get-module-enrollment.uc.test.ts | 2 | — | чисто |
+| modules/course/src/course/uc/get-module-place.uc.test.ts | 2 | — | чисто |
+| modules/course/src/course/uc/get-module-prerequisite.uc.test.ts | 4 | `safeParse` ×1 | чисто (маркер — своя схема выхода, не Б-8) |
+| modules/course/src/course/uc/get-same-modules.uc.test.ts | 3 | — | чисто |
+| modules/course/src/course/uc/list-courses.uc.test.ts | 4 | — | 1 случай (3а-5) |
+| modules/course/src/infra/course.json-repo.test.ts | 35 | — | 1 случай (3а-9, :149) |
+| modules/course/src/infra/lesson.json-repo.test.ts | 16 | — | 1 случай (3а-9, :213) |
+| modules/course/src/infra/module.json-repo.test.ts | 22 | — | 1 случай (3а-9, :171) |
+| modules/course/src/infra/step.json-repo.test.ts | 18 | — | 1 случай (3а-9, :268) |
+| modules/course/src/lesson/uc/get-lesson.uc.test.ts | 9 | — | 2 случая (3а-6, 3а-8) |
+| modules/course/src/module/uc/get-module-snapshot.uc.test.ts | 18 | — | чисто (`system` от имени ментора/студента — проверка проводки субъекта-person, а не матрицы Policy) |
+| modules/course/src/module/uc/get-module.uc.test.ts | 5 | — | чисто |
+| modules/course/src/module/uc/list-modules.uc.test.ts | 6 | — | чисто |
+| modules/course/src/step/uc/get-snapshot-steps.uc.test.ts | 8 | `UNAUTHORIZED` ×2 | 1 случай (3а-4) |
+| modules/course/src/step/uc/get-step.uc.test.ts | 9 | — | 2 случая (3а-7, 3а-8) |
+| modules/course/src/step/uc/get-steps-by-lessons.uc.test.ts | 8 | — | чисто |
+| modules/dossier/src/dossier.module.test.ts | 2 | — | 2 случая (3а-2, 3а-3) |
+
+#### Случаи
+
+| № | файл:строка | имя теста | признак | вердикт | держатель / почему не упадёт | тестов | флаг |
+|---|---|---|---|---|---|---|---|
+| 3а-1 | modules/course/src/course.module.serves.test.ts:11 | карта использует ровно те же 17 UC, что объявлены в Def | Б-7 | спорный | ручной паспорт: ключи `courseModuleMap.useCases` против `normalize(CourseModuleDef).useCases`, число 17 вписано вручную. Полноту карты держит компилятор: `satisfies ModuleMap<…>` (`course.module.ts:68`), поведение платформы — `node_modules/dmg-core/src/app/module/module-from-def.test.ts:270` (`@ts-expect-error`); но это `tsc`, а не тест и не правило `arch:check`. Парный паспорт Def — `domain/src/course/course.module.test.ts:8` (в Ф2 — 2а-1, `спорный`). Единственный тест в файле; решение вместе с 2а-1 | 0 | — |
+| 3а-2 | modules/dossier/src/dossier.module.test.ts:11 | собирается без репозиториев и держит Def модуля | Б-11 | удалить | `module.def` — `readonly def: M`, присваиваемый конструктором `ModuleFromDef` (`module-from-def.ts:128`), и сравнивается с той же константой `DossierModuleDef`, переданной в конструктор; сборка модуля без репозиториев (describe-уровень) каждый раз выполняется в `platform/app/src/u7-app.ts:257` (`createDossierModule`) и ловится в `platform/app/tests/u7-app.test.ts` (`new U7App`) | 1 | — |
+| 3а-3 | modules/dossier/src/dossier.module.test.ts:15 | состав: UC, ER и Job нет | Б-7 | спорный | ручной паспорт Def заготовки: `useCases/reactions/jobs` равны `[]`. Держатель только компилятор (`satisfies ModuleMap` в `dossier.module.ts:16` требует карту под Def); добавление UC в Def без реализации валит `tsc`, а тест ловит и «лишнее» только пока Def пуст — после появления первого UC тест подлежит удалению сам. Правило `arch:check`, фиксирующее пустоту, не искал | 0 | — |
+| 3а-4 | modules/course/src/step/uc/get-snapshot-steps.uc.test.ts:93 | `%s не допущен (callers: system) — UNAUTHORIZED` (it.each: студент, автор модуля, гость) | Б-9 | спорный | отказ `UNAUTHORIZED` и payload `callerKind` — платформа: `node_modules/dmg-core/src/app/use-case/use-case-from-def.test.ts:125` (`вид вызывающего не в callers → UNAUTHORIZED`), `:455` (`system не в callers`), `:1161`. Но своя Policy тут `allowAll`, а утечка черновиков шагов закрыта только `callers: ['system']` в `GetSnapshotStepsUcDef` (`domain/src/course/step/uc/get-snapshot-steps.uc.ts:18`); ошибка «в Def добавили `user`» роняет только этот тест, тест платформы — нет. Это защита контракта Def, а не платформы — решение за Нурболатом | 0 | — |
+| 3а-5 | modules/course/src/course/uc/list-courses.uc.test.ts:42 | статус по умолчанию — published: черновики и архив не попадают | Б-10 | спорный | первое утверждение (`map(uuid) = [C2]`) проверяет фильтр по `status` фейкового `courseRepo.findAll` (`course-uc.fixture.ts:111-114`, отбор делает фейк); настоящая проверка UC — вторая: `asked.filters[0]` содержит `status: 'published'` (покрывает и it.each ниже). При чистке — оставить только вторую половину, это `переписать`, но решение за Нурболатом | 0 | — |
+| 3а-6 | modules/course/src/lesson/uc/get-lesson.uc.test.ts:53,58,63 | админ, не автор, видит DRAFT урок; ментор (роль), не автор, DRAFT урок не видит; студент не видит DRAFT урок | дубль | спорный | матрица ролей `ModulePolicy.canSeeUnpublished` — админ / ментор не автор / студент уже в `domain/src/course/module/module.policy.test.ts:22,34,52` (парный тест Policy есть); в UC остаётся проводка «модуль-владелец → Policy», её держат :48 (автор), :94 (гость) и :76-ряд отказов. Дубль Policy ↔ UC — группа «А» | 0 | А? |
+| 3а-7 | modules/course/src/step/uc/get-step.uc.test.ts:68,75,83,92 | ментор и роль AUTHOR — ACCESS_DENIED; автор модуля и админ — видят тело; студент — ACCESS_DENIED (canReadStepBody); DRAFT и archived шаг: ментор — ACCESS_DENIED | дубль | спорный | матрица ролей `canSeeUnpublished` и `canReadStepBody` — `domain/src/course/module/module.policy.test.ts:22-57` и `:62-100` (ментор не автор, роль AUTHOR, студент, подписчик, гость, админ). В UC остаётся выбор правила по статусу шага/модуля (:41, :50, :119) и ветка «модуль не найден»; дубль Policy ↔ UC — группа «А» | 0 | А? |
+| 3а-8 | modules/course/src/lesson/uc/get-lesson.uc.test.ts:76; modules/course/src/step/uc/get-step.uc.test.ts:103 | урока нет — LESSON_NOT_FOUND «Урок не найден», kind not_found; шага нет — STEP_NOT_FOUND «Шаг не найден», kind not_found | Б-16 | переписать | в имени «Урок/Шаг не найден» (`label` из `LessonErrors`/`StepErrors`), в теле проверены только `kind` и `payload`, текст не проверяется — убрать цитату из имени | 0 | — |
+| 3а-9 | modules/course/src/infra/course.json-repo.test.ts:149; lesson.json-repo.test.ts:213; module.json-repo.test.ts:171; step.json-repo.test.ts:268 | запись с числовыми датами и version читается как есть | Б-9 | спорный | репозиторий здесь только читает строку через схему state; сохранение числовых `createdAt/updatedAt` и `version` держат `node_modules/dmg-core/src/kernel/fields/fields.test.ts` (`BaseEntityFields`, `withEntityDefaults`: :111, :131, :137) и `node_modules/dmg-core/src/domain/aggregate/aggregate.test.ts:193`; подобный state-тест в Ф2 удаляется (2а-3, 2а-7, 2а-20…). Но тест на уровне репозитория, `version: 2` и `updatedAt: T0 + 1` не покрыты round-trip (version 0). Остальные тесты «без version / без updatedAt» — инвариант данных, оставлены | 0 | — |
+
+#### Итог среза
+
+- просмотрено 23 из 23;
+- удалить: 1 тест, 0 файлов (3а-2 — `dossier.module.test.ts` сохраняет тест 3а-3);
+- переписать: 1 строка (3а-8, 2 имени), тестов 0;
+- спорных: 7 строк (3а-1, 3а-3, 3а-4, 3а-5, 3а-6, 3а-7, 3а-9); из них `А?` — 3а-6, 3а-7;
+- новых признаков нет. Отклонений от брифа нет; Б-13 по экспортам не найдено (тестируемые классы UC и репозитории подключены в `course.module.ts` и `platform/app/src/u7-app.ts`).
+
+### Срез 3б: stream, user (29 файлов)
+
+#### Индекс файлов
+
+| файл | тестов | маркеры | результат |
+|---|---|---|---|
+| modules/stream/src/infra/stream.json-repo.test.ts | 11 | `VersionConflict` ×2 (импорт, :113) | 2 случая (3б-4, 3б-5); `записи без version` (:135, :164) — инвариант чтения живых данных, не кандидат; `невалидная запись / невалидный JSON` — собственное поведение репозитория (файл цел) |
+| modules/stream/src/infra/student.json-repo.test.ts | 13 | `VersionConflict` ×2, `not.toHaveProperty` ×1 | 1 случай (3б-4); `not.toHaveProperty('completionSource')` (:97) — необязательное поле старой записи (инвариант чтения), не некролог; `findStudying` (2 случая it.each) — фильтр самого репозитория |
+| modules/stream/src/stream/uc/create-stream.uc.test.ts | 6 | `published).toEqual([])` ×1 (:131) | чисто; «событий нет» — часть теста отказа (`MODULE_NOT_FOUND`), не отдельный `it` |
+| modules/stream/src/stream/uc/get-stream-lesson-steps.uc.test.ts | 12 | — | 2 случая (3б-8, 3б-9) |
+| modules/stream/src/stream/uc/get-stream-step.uc.test.ts | 16 | — | 2 случая (3б-8, 3б-9) |
+| modules/stream/src/stream/uc/get-stream.flags.uc.test.ts | 3 | — | чисто; ожидание `ar.canActivate()` и др. считается Ar, а проверяется отображение в ответе UC (перепутанный флаг уронит тест) |
+| modules/stream/src/stream/uc/manage-stream.uc.test.ts | 12 | — | чисто (`describe.each` ×3 UC: ACCESS_DENIED / STREAM_NOT_FOUND — по одной проводке Policy на UC) |
+| modules/stream/src/stream/uc/preview-stream-content-sync.uc.test.ts | 8 | `published).toEqual([])` ×1 (:52) | чисто; «ничего не записано» — общий помощник `nothingWritten`, не отдельный `it` |
+| modules/stream/src/stream/uc/read-stream.uc.test.ts | 18 | `UNAUTHORIZED` ×1 (:65) | 3 случая (3б-1, 3б-9, 3б-10) |
+| modules/stream/src/stream/uc/stream-students.uc.test.ts | 8 | — | чисто |
+| modules/stream/src/stream/uc/sync-stream-content.uc.test.ts | 24 | `UNAUTHORIZED` ×1 (:256) | 3 случая (3б-2, 3б-3, 3б-9) |
+| modules/stream/src/student/job/inactivity-sweep.job.test.ts | 2 | — | чисто; держатель для 2а-24 (Ф2) |
+| modules/stream/src/student/uc/complete-step.uc.test.ts | 5 | — | чисто |
+| modules/stream/src/student/uc/complete-student.uc.test.ts | 7 | — | 1 случай (3б-7) |
+| modules/stream/src/student/uc/drop-student.uc.test.ts | 4 | — | чисто |
+| modules/stream/src/student/uc/enroll-student.uc.test.ts | 12 | `published).toEqual([])` ×1 (:98) | чисто; «событий нет» — вторая проверка теста `STUDENT_ENROLLMENT_CLOSED` |
+| modules/stream/src/student/uc/get-active-student.uc.test.ts | 4 | — | чисто |
+| modules/stream/src/student/uc/get-student-by-user.uc.test.ts | 3 | — | чисто |
+| modules/stream/src/student/uc/get-student-progress.uc.test.ts | 5 | — | чисто; `отставание в card` — UC грузит студентов потока и передаёт `now`, расчёт в DQS держит `student-progress.dqs.test.ts`, но проводку держит только этот тест |
+| modules/stream/src/student/uc/mark-abandoned.uc.test.ts | 5 | — | 1 случай (3б-7) |
+| modules/user/src/infra/user.json-repo.test.ts | 27 | `VersionConflict` ×3 | 3 случая (3б-4, 3б-6); `записи без updatedAt и version` (:291, :301) — инвариант чтения живых данных (`data/users`), не кандидат; `limit=0` (:243) — граница (`undefined` vs 0), не Б-12 |
+| modules/user/src/user.module.test.ts | 3 | — | чисто; `getTelegramAddresses` — тест UC над `findByIds` (держатель), `smoke` — один сквозной прогон модуля на настоящем репозитории |
+| modules/user/src/user/uc/add-role-to-user.uc.test.ts | 5 | — | чисто; `ACCESS_DENIED (canManageRoles)` — проводка правила в UC (`payload.rule`), не дубль теста Policy |
+| modules/user/src/user/uc/get-user-by-telegram-id.uc.test.ts | 2 | — | чисто |
+| modules/user/src/user/uc/get-user.uc.test.ts | 2 | — | чисто |
+| modules/user/src/user/uc/get-users-by-ids.uc.test.ts | 6 | — | чисто; `пустой вход` — ветка самого UC (`userIds.length === 0` — без запроса к репозиторию); `>100` — собственная граница схемы Def, не Б-8 |
+| modules/user/src/user/uc/list-users.uc.test.ts | 2 | — | чисто; значения по умолчанию `limit 20`, `createdAt:desc` — собственные значения схемы Def |
+| modules/user/src/user/uc/register-guest.uc.test.ts | 4 | — | чисто |
+| modules/user/src/user/uc/remove-role-from-user.uc.test.ts | 5 | — | чисто |
+
+#### Случаи
+
+| № | файл:строка | имя теста | признак | вердикт | держатель / почему не упадёт | тестов | флаг |
+|---|---|---|---|---|---|---|---|
+| 3б-1 | modules/stream/src/stream/uc/read-stream.uc.test.ts:65 | вызывающий system не допущен (callers: user, guest) — UNAUTHORIZED | Б-9 | спорный | отказ по виду вызывающего делает платформа (пайплайн `UseCaseFromDef`), не код `GetStreamUc`: держатели `node_modules/dmg-core/src/app/use-case/use-case-from-def.test.ts::вид вызывающего не в callers → UNAUTHORIZED` (:125) и `::system не в callers → UNAUTHORIZED, в том числе с человеком` (:455). Оговорка: состав `callers: ['user','guest']` — литерал Def (`domain/src/stream/stream/uc/get-stream.uc.ts:20`), после удаления его правку не фиксирует ни один тест | 1 | — |
+| 3б-2 | modules/stream/src/stream/uc/sync-stream-content.uc.test.ts:256 | анонимный вызывающий — UNAUTHORIZED | Б-9 | спорный | то же, что 3б-1: держатель `use-case-from-def.test.ts::вид вызывающего не в callers → UNAUTHORIZED` (:125); `callers: ['user']` — литерал Def (`sync-stream-content.uc.ts:23` в домене). Остальные тесты блока `права` (ACCESS_DENIED) проверяют Policy и остаются | 1 | — |
+| 3б-3 | modules/stream/src/stream/uc/sync-stream-content.uc.test.ts:208 | expectedVersion не совпадает — VERSION_CONFLICT, ничего не записано | Б-9 | спорный | поведение `expectVersion` держит `use-case-from-def.test.ts::расходится — VERSION_CONFLICT с агрегатом и uuid, без записи и событий` (:366), но вызов `this.expectVersion(stream, expectedVersion)` в `execute` UC (`sync-stream-content.uc.ts`) — код модуля: если его убрать, платформенный тест не упадёт, этот — упадёт. Соседние `совпадает — применяется` (:223) и `не передан — сверки нет` (:229) — ветки, оставить | 0 | — |
+| 3б-4 | modules/stream/src/infra/stream.json-repo.test.ts:102; modules/stream/src/infra/student.json-repo.test.ts:113; modules/user/src/infra/user.json-repo.test.ts:323,339 | запись по устаревшей версии — VersionConflict (поток, студент, пользователь); create с занятым uuid — VersionConflict | Б-9 | спорный | поведение `VersionedRepository` держат `node_modules/dmg-core/src/app/uow/repository.test.ts::восстановленный, версия иная — VersionConflict` (:64) и `::новый агрегат, запись с тем же uuid есть — VersionConflict` (:46); но в репозиториях модуля свои `stored()` и `write()` (поиск записи по uuid, запись в файл), ошибку в них платформенный тест не поймает. Тест `create с занятым uuid` (user :339) дублирует проводку `stored()` теста :323 — кандидат на удаление по решению Нурболата | 0 | — |
+| 3б-5 | modules/stream/src/infra/stream.json-repo.test.ts:151 | ISO-дата в записи — ValiError на чтении, файл не изменён | Б-8 | спорный | отказ от ISO даёт `F.timestamp`: держатель `node_modules/dmg-core/src/kernel/fields/fields.test.ts::F.timestamp отвергает ISO без зоны` (:23) / `с зоной` (:27); «файл не изменён» при ошибке чтения держит `StreamJsonRepo — битая запись::невалидная запись — ValiError, файл не изменён` (:246). Но тест — про чтение реальных файлов `data/streams` с датой-строкой (инвариант данных, п. «Не кандидаты»); аналоги в домене Ф2 удалила (2а-20, 2а-25) | 0 | — |
+| 3б-6 | modules/user/src/infra/user.json-repo.test.ts:148 | findByIds пустого списка — пустой массив | Б-12 | удалить | `findByIds([])` = `new Set([])` + `filter(wanted.has)` по записям файла: пустой вход всегда даёт пустой результат, сломать это нельзя, не сломав остальные `findByIds`; ветку «пустой вход без запроса к порту» держит `get-users-by-ids.uc.test.ts::пустой вход — пустой список, репозиторий не спрашивается` | 1 | — |
+| 3б-7 | modules/stream/src/student/uc/complete-student.uc.test.ts:65; modules/stream/src/student/uc/mark-abandoned.uc.test.ts:61 | исход abandoned не принимается — INPUT_VALIDATION; причина voluntary не принимается — INPUT_VALIDATION | Б-8 | спорный | отказ `v.picklist` в `outcome`/`cause` — платформенная схема, но состав допустимых значений (убрали `abandoned` из команды, `voluntary` из причины) — собственный контракт Def; держателя на состав значений в `dmg-core` нет (как 2а-21, 2а-26). Замена picklist/расширение набора роняет только эти тесты | 0 | — |
+| 3б-8 | modules/stream/src/stream/uc/get-stream-lesson-steps.uc.test.ts:138; modules/stream/src/stream/uc/get-stream-step.uc.test.ts:168 | Def: query только для пользователя; только для пользователя: system и гость не допущены | Б-11 | спорный | сравнение `Def.type` и `Def.callers` с литералами (константа ↔ константа, `callers: ['user']`) — правка Def будет намеренной; но это единственная фиксация доступа к `getStreamStep`/`getStreamLessonSteps`: пайплайн `UNAUTHORIZED` по callers держит платформа (`use-case-from-def.test.ts:125`), состав `callers` — нет; тот же риск, что в 3б-1 | 0 | — |
+| 3б-9 | modules/stream/src/stream/uc/sync-stream-content.uc.test.ts:237,244; modules/stream/src/stream/uc/read-stream.uc.test.ts:84; modules/stream/src/stream/uc/get-stream-step.uc.test.ts:94-132 (кроме `курс не спрашивается` :109, `шаг вне снимка важнее замка` :134) | права: ментор потока / админ — ok, чужой ментор / студент / GUEST — ACCESS_DENIED; canManage для ментора / админа / чужого ментора / студента / гостя; замок по прогрессу: completed и issued виден, abandoned/advanced/not_advanced виден, ментор и админ видят не выданный | А? | спорный | матрица «кто допущен» повторяет `domain/src/stream/stream/stream.policy.test.ts` (`StreamPolicy.canManage` :45, `canReadStep` :143…): UC-тест должен держать только проводку (один отказ и один допуск на UC), остальное — дубль UC ↔ Policy (группа «А»). Не чистить без решения | 0 | А? |
+| 3б-10 | modules/stream/src/stream/uc/read-stream.uc.test.ts:183 | идентификатор группы числом — INPUT_VALIDATION (Т8) | Б-8 | спорный | отказ числа даёт `F.string` (valibot), а не код UC; в `fields.test.ts` проверена только пустая строка (:72), не тип. Держателя на ту же схему нет — тест сам держатель для поля `telegramGroupId` (`find-stream-by-telegram-group.uc.ts:18` в домене); защищает от перехода на числовой тип (id группы Telegram — строка, Т8) | 0 | — |
+
+#### Итог среза
+
+- просмотрено 29 из 29 (234 теста: stream 178, user 56; запуск `bun test` по каждому файлу — все зелёные)
+- удалить: 3 теста, 0 файлов (3б-1, 3б-2 — по 1 тесту `UNAUTHORIZED`, 3б-6 — 1 тест `findByIds([])`); все файлы остаются непустыми
+- переписать: 0
+- спорных: 7 строк (3б-3, 3б-4, 3б-5, 3б-7, 3б-8, 3б-9, 3б-10), из них с флагом `А?` — 1 (3б-9); число тестов в спорных строках: 3б-3 — 1, 3б-4 — 4, 3б-5 — 1, 3б-7 — 2, 3б-8 — 2, 3б-9 — около 19 (по таблице строк), 3б-10 — 1
+- Б-10, Б-13, Б-15, Б-18 в срезе не найдены: тестов фейков нет (фейки используются как стенд); экспорты тестируемых файлов живы (`grep -w` по репо: все UC и методы репозиториев имеют прод-использования); `domain/src/{stream,user}/**/uc/*.uc.test.ts` отсутствуют
+
+### Срез 3в: peer-review, questionnaire, wish (34 файла)
+
+Аудитор: срез 3в, 2026-11-16. Все 34 файла прочитаны целиком; число тестов — по `bun test <файл>` (запуск, без правок; `it.each` — по случаям). `wish` — эталон проекта: правила те же, образцы паттернов отмечены в обосновании. Держатели проверены чтением (`node_modules/dmg-core/src/app/uow/repository.test.ts`, `app/use-case/use-case-from-def.test.ts`, `domain/aggregate/aggregate.test.ts`, `domain/src/**`).
+
+#### Индекс файлов
+
+| файл | тестов | маркеры | результат |
+|---|---|---|---|
+| modules/peer-review/src/infra/review-campaign.json-repo.test.ts | 12 | `VersionConflict` ×3 | 1 случай (№1); `VersionConflict` — уникальность ключа (scopeId, subjectId), бросает сам репозиторий (`review-campaign.json-repo.ts:77`), не Б-9 |
+| modules/peer-review/src/infra/review.json-repo.test.ts | 21 | `VersionConflict` ×3 | 1 случай (№2); `VersionConflict` — уникальность пары, бросает сам репозиторий (`review.json-repo.ts:102`), не Б-9 |
+| modules/peer-review/src/peer-review.module.test.ts | 2 | — | чисто (вертикали на фейках) |
+| modules/peer-review/src/review-campaign/er/create-student-campaign.er.test.ts | 10 | `published).toEqual([])` ×3 | чисто; маркер — сценарные проверки внутри тестов ER, не отдельный `it` «событий нет» |
+| modules/peer-review/src/review-campaign/uc/get-campaign-recipients.uc.test.ts | 5 | — | 1 случай (№3) |
+| modules/peer-review/src/review-campaign/uc/get-my-campaigns.uc.test.ts | 4 | — | чисто |
+| modules/peer-review/src/review/uc/create-review.uc.test.ts | 5 | — | 1 случай (№4) |
+| modules/peer-review/src/review/uc/get-my-review.uc.test.ts | 3 | — | 1 случай (№5) |
+| modules/peer-review/src/review/uc/list-my-reviews.uc.test.ts | 4 | `not.toHaveProperty` ×1 | чисто; маркер — `authorOutcome` живое поле (отсутствие у автора-ментора), не некролог |
+| modules/peer-review/src/review/uc/list-scope-facts.uc.test.ts | 3 | — | 1 случай (№6) |
+| modules/peer-review/src/review/uc/list-scope-reviews.uc.test.ts | 1 | — | чисто |
+| modules/questionnaire/src/infra/questionnaire.json-repo.test.ts | 14 | — | 1 случай (№7) |
+| modules/questionnaire/src/questionnaire.module.test.ts | 1 | — | чисто (smoke всех UC) |
+| modules/questionnaire/src/questionnaire/job/sweep-abandoned-questionnaires.job.test.ts | 3 | — | чисто (параметры отбора, ступени 9 ч и цепочка 3→6→9 — wiring Job → UoW → события) |
+| modules/questionnaire/src/questionnaire/uc/abandon.uc.test.ts | 3 | `published).toEqual([])` ×1 | 1 случай (№9) |
+| modules/questionnaire/src/questionnaire/uc/decline-invite.uc.test.ts | 2 | — | чисто |
+| modules/questionnaire/src/questionnaire/uc/get-current.uc.test.ts | 2 | — | чисто |
+| modules/questionnaire/src/questionnaire/uc/get-questionnaire.uc.test.ts | 2 | — | чисто |
+| modules/questionnaire/src/questionnaire/uc/get-questionnaires-by-user.filters.uc.test.ts | 2 | — | 1 случай (№8) |
+| modules/questionnaire/src/questionnaire/uc/get-questionnaires-by-user.uc.test.ts | 1 | — | чисто |
+| modules/questionnaire/src/questionnaire/uc/handle-action.uc.test.ts | 3 | — | 1 случай (№13) |
+| modules/questionnaire/src/questionnaire/uc/send-likert-invite.uc.test.ts | 1 | — | чисто |
+| modules/questionnaire/src/questionnaire/uc/start-by-invite.uc.test.ts | 3 | `published).toEqual([])` ×1 | 1 случай (№10) |
+| modules/questionnaire/src/questionnaire/uc/start-questionnaire.uc.test.ts | 4 | `published).toEqual([])` ×2 | 2 случая (№11–12) |
+| modules/wish/src/infra/wish.json-repo.test.ts | 17 | `VersionConflict` ×7 | 6 случаев (№14–19); образец контрактного теста репозитория на `VersionedRepository` |
+| modules/wish/src/wish.module.test.ts | 1 | — | чисто (smoke модуля) |
+| modules/wish/src/wish/er/abandon-wish.er.test.ts | 7 | `published).toEqual([])` ×3 | чисто; маркер — сценарные проверки; образец ER-теста (idempotency D-47, «чужой ownerInfo» шпионом на репозитории) |
+| modules/wish/src/wish/er/confirm-wish.er.test.ts | 8 | `published).toEqual([])` ×3 | чисто; образец, как `abandon-wish.er.test.ts` |
+| modules/wish/src/wish/er/fulfill-wish.er.test.ts | 12 | — | чисто; образец ER с `StubFacade` курса (батч-вызов, отказ и исключение фасада) |
+| modules/wish/src/wish/er/invite-wishers.er.test.ts | 16 | `published).toEqual([])` ×7 | чисто; маркер — сценарные проверки («поток не найден», «нет адреса»), не отдельный `it` платформенного «событий нет»; образец ER с тремя `StubFacade` |
+| modules/wish/src/wish/uc/cancel-wish.uc.test.ts | 10 | `UNAUTHORIZED` ×2 | 5 случаев (№20–24) |
+| modules/wish/src/wish/uc/create-course-wish.uc.test.ts | 12 | `UNAUTHORIZED` ×2 | 2 случая (№25–26); образец UC с двумя фасадами (`StubFacade`, `received(...)`) |
+| modules/wish/src/wish/uc/create-module-wish.uc.test.ts | 9 | `UNAUTHORIZED` ×2 | 1 случай (№27) |
+| modules/wish/src/wish/uc/list-user-wishes.uc.test.ts | 5 | `UNAUTHORIZED` ×2 | 3 случая (№28–30) |
+
+#### Случаи
+
+| № | файл:строка | имя теста | признак | вердикт | держатель / почему не упадёт | тестов | флаг |
+|---|---|---|---|---|---|---|---|
+| 1 | modules/peer-review/src/infra/review-campaign.json-repo.test.ts:165 | updatedAt = createdAt, version = 0 | Б-9 | спорный | фолбэк даты/версии — `withEntityDefaults` платформы, держатель `node_modules/dmg-core/src/domain/aggregate/aggregate.test.ts::state Def читает запись без updatedAt как updatedAt = createdAt` (в Ф2 такие тесты на уровне state — `удалить`). Но здесь это подключение `ReviewCampaignArDef.state` в схему чтения репозитория, а соседний тест «фикстуры … version 0, updatedAt = createdAt» читает `data/fixtures` — каталог в `.gitignore` (`seed:fixtures`), на чистом клоне держателем быть не может | 0 | — |
+| 2 | modules/peer-review/src/infra/review.json-repo.test.ts:207 | updatedAt = createdAt, version = 0 | Б-9 | спорный | то же, что №1 (`ReviewArDef.state` в схеме чтения репозитория; фикстурный тест — по `data/fixtures`, не в git) | 0 | — |
+| 3 | modules/peer-review/src/review-campaign/uc/get-campaign-recipients.uc.test.ts:85 | `it.each` (адресуемый соученик / посторонний): ACCESS_DENIED (Policy isWindowAuthor) | А? | спорный | Policy модуля покрыта парным `domain/src/peer-review/review-campaign/review-campaign.policy.test.ts` (`isWindowAuthor`: соученик — denied, посторонний — denied, `rule: 'isWindowAuthor'`); UC-тест проверяет подключение Policy к UC (только он ловит «Policy не назначена») — решать по группе «А» | 0 | А? |
+| 4 | modules/peer-review/src/review/uc/create-review.uc.test.ts:122 | события нет (без повторного уведомления) | Б-9 / А? | спорный | «событий нет» отдельным `it`, но решение «перезапись не публикует событие» принимает Ar: `domain/src/peer-review/review/review.ar.test.ts::ReviewAr.overwrite → перезапись события не создаёт`; платформенного держателя нет (не поведение шины), дубль Ar ↔ UC — группа «А» | 0 | А? |
+| 5 | modules/peer-review/src/review/uc/get-my-review.uc.test.ts:49 | другой адресат или другая кампания — found: false | Б-10 | удалить | выборку по паре (кампания, автор, адресат) делает фильтр `ReviewRepoFake.findByPair` (`review.repo.fake.ts`), UC лишь передаёт параметры; передачу параметров и «найден» держит `get-my-review.uc.test.ts::отзыв есть — found: true и текст` (отзыв именно ментору, автор — alice), реальный фильтр — `review.json-repo.test.ts::save + findByPair/findById: round-trip нового формата (числа)` (`findByPair` по другому адресату — `undefined`) | 1 | — |
+| 6 | modules/peer-review/src/review/uc/list-scope-facts.uc.test.ts:47 | считаются только отзывы этого скоупа | Б-10 | удалить | отбор по скоупу — фильтр `ReviewRepoFake.findByScope`; «чужие записи не затронуты» проверяет фейк. Передачу `scopeId` из входа держит `list-scope-facts.uc.test.ts::отзывы есть — hasReviews true, count N`, реальный фильтр — `review.json-repo.test.ts::findByScope: все отзывы скоупа` (отзыв другого скоупа не попадает) | 1 | — |
+| 7 | modules/questionnaire/src/infra/questionnaire.json-repo.test.ts:131,254 | нет updatedAt и version → updatedAt = createdAt, version = 0; запись без updatedAt: точка отсчёта createdAt | Б-9 | спорный | фолбэки — `withEntityDefaults` платформы (держатель — `aggregate.test.ts::state Def читает запись без updatedAt …`); тест :254 проверяет, что `findIdle` считает простой от подставленного `updatedAt` — собственная логика репозитория остаётся за тестом :244 («простой считается от updatedAt, а не от createdAt»). Подключение `QuestionnaireArDef.state` в схему чтения держит только этот блок (фикстур анкет в тестах нет) — как №1 | 0 | — |
+| 8 | modules/questionnaire/src/questionnaire/uc/get-questionnaires-by-user.filters.uc.test.ts:60 | чужие анкеты не попадают | Б-10 | удалить | фильтр по респонденту делает фейк `makeEnv().questionnaires.findByRespondent` (`questionnaire-uc.fixture.ts`, `q.isOf(userId)`); передачу `userId` и фильтра UC держит `get-questionnaires-by-user.filters.uc.test.ts::фильтр { status, kind, courseId } доходит до findByRespondent` (`asked = [[RESPONDENT, filter]]`), реальный фильтр — `questionnaire.json-repo.test.ts::QuestionnaireJsonRepo — findByRespondent фильтрует по респонденту, порядок — как в файле` | 1 | — |
+| 9 | modules/questionnaire/src/questionnaire/uc/abandon.uc.test.ts:57 | повтор на abandoned — Ok без события и без записи | А? | спорный | идемпотентность решает Ar: `domain/src/questionnaire/questionnaire/questionnaire.ar.test.ts::QuestionnaireAr.abandon повтор на abandoned — Ok без события, состояние прежнее (Т3)`; UC-тест добавляет «без записи» (`saved = []`) — ветку UC «не сохранять неизменённое», её ловит только он | 0 | А? |
+| 10 | modules/questionnaire/src/questionnaire/uc/start-by-invite.uc.test.ts:47 | не публикует started (Т5) | Б-9 / А? | спорный | «событий нет» отдельным `it`; решение «started при старте по приглашению не публикуется» принимает Ar: `questionnaire.ar.test.ts::QuestionnaireAr.start событий не публикует — started только при создании (Т5)`; платформенного держателя нет — группа «А» | 0 | А? |
+| 11 | modules/questionnaire/src/questionnaire/uc/start-questionnaire.uc.test.ts:65 | системный вызов без человека — ACCESS_DENIED, ничего не записано и не опубликовано | А? | спорный | своя Policy `hasRespondent` покрыта парным `domain/src/questionnaire/questionnaire/questionnaire.policy.test.ts::QuestionnairePolicy.hasRespondent системный вызов без человека — denied`; UC-тест проверяет подключение Policy и отсутствие побочных эффектов — решать по группе «А» | 0 | А? |
+| 12 | modules/questionnaire/src/questionnaire/uc/start-questionnaire.uc.test.ts:71 | `it.each` (поле owner вместо ownerInfo; пустой пул) — INPUT_VALIDATION, анкета не создана | Б-8 / А? | спорный | «пустой пул»: схема `QuestionnairePoolSchema` (своё правило `nonEmpty`), парный `domain/…/question.test.ts` (`отклоняет пустой questions`) — дубль схемы Def ↔ UC (А?). «owner вместо ownerInfo»: обязательность поля `ownerInfo` в `v.object` Def (`start-questionnaire.uc.ts` домена) — приём/отказ схемы платформы; держателя на значения нет. Это не некролог Б-15: `owner` — живое имя (`WishQuestionnaireOwner`) | 0 | А? |
+| 13 | modules/questionnaire/src/questionnaire/uc/handle-action.uc.test.ts:79 | вид действия photo — INPUT_VALIDATION, ответ не записан | Б-8 | спорный | `type: v.picklist(['callback', 'text'])` в `handle-action.uc.ts` домена — отказ `v.picklist` держит платформа, но состав допустимых значений перечня и «ответ не записан» (`saved = []`) — только этот тест (как `F.picklist` в Ф2: подмена перечня роняет только его) | 0 | — |
+| 14 | modules/wish/src/infra/wish.json-repo.test.ts:109 | запись по устаревшей версии — VersionConflict | Б-9 | спорный | `VersionConflict` и сверку версий делает базовый `VersionedRepository` (`WishJsonRepo extends VersionedRepository`, свой код — только `stored`/`write`): держатель `node_modules/dmg-core/src/app/uow/repository.test.ts::VersionedRepository восстановленный, версия иная — VersionConflict` и `…::сверка прошла — агрегат записан; конфликт — не записан`; чтение `stored` держит `wish.json-repo.test.ts::save перезаписывает существующее желание` (version 1). Образец паттерна для репозиториев модулей | 1 | — |
+| 15 | modules/wish/src/infra/wish.json-repo.test.ts:127 | create с занятым uuid — VersionConflict, запись не изменена | Б-9 | спорный | держатель `repository.test.ts::VersionedRepository новый агрегат, запись с тем же uuid есть — VersionConflict` и `…::сверка прошла — агрегат записан; конфликт — не записан`; свой код репозитория (`stored`) держит тест :89 | 1 | — |
+| 16 | modules/wish/src/infra/wish.json-repo.test.ts:141 | восстановленный агрегат, записи нет — VersionConflict | Б-9 | спорный | держатель `repository.test.ts::VersionedRepository восстановленный, записи нет — VersionConflict`; «файл не создан» — следствие отказа до `write` (там же: «конфликт — не записан») | 1 | — |
+| 17 | modules/wish/src/infra/wish.json-repo.test.ts:150 | параллельные записи разных желаний не теряют друг друга | Б-9 | оставить | замок `Lock` — в базовом `VersionedRepository.save`; держатель `repository.test.ts::VersionedRepository save по одному: чтение → сверка → запись не перемежаются`; своё `write` читает файл внутри замка и покрыто тестами `findByUser`/`save` | 1 | — |
+| 18 | modules/wish/src/infra/wish.json-repo.test.ts:162 | читает запись без updatedAt и version: updatedAt = createdAt, version 0 | Б-9 | спорный | фолбэк — платформа (`aggregate.test.ts::state Def читает запись без updatedAt …`); подключение `WishArDef.state` к схеме чтения (`Rows`) держит только этот тест (фикстурного аналога у wish нет) — как №1 и №7; соседний :181 — собственная логика (`save` не портит legacy-запись), остаётся | 0 | — |
+| 19 | modules/wish/src/infra/wish.json-repo.test.ts:318 | нет совпадений — пустой массив | Б-12 | удалить | `findAllByKind` = `rows().filter(...)`, поведения пустого входа у `filter` своей ветки нет; ветку «файла нет» в `rows()` держат тесты первой записи в новый файл (`save перезаписывает существующее желание`, `параллельные …`, `findByUser`), имя «нет совпадений» при несуществующем файле шире/иначе проверки | 1 | — |
+| 20 | modules/wish/src/wish/uc/cancel-wish.uc.test.ts:117 | желание на другую цель не отменяется — WISH_NOT_FOUND | Б-10 | удалить | выборку по цели подменяет сам тест (`findAllByUserAndTarget = async () => []`), т.е. тест проверяет подмену фейка и повторяет `cancel-wish.uc.test.ts::желания нет — WISH_NOT_FOUND: kind и payload цели`; реальный фильтр по цели — `wish.json-repo.test.ts::findAllByUserAndTarget: module цель module не смешивается с course того же id` | 1 | — |
+| 21 | modules/wish/src/wish/uc/cancel-wish.uc.test.ts:128 | чужое желание — отказ Policy: ACCESS_DENIED, ничего не сохранено | А? | спорный | Policy `canCancel` покрыта парным `domain/src/wish/wish/wish.policy.test.ts::WishPolicy.canCancel чужой пользователь — denied` (`isAuthor`); UC-тест — подключение Policy к UC и «ничего не сохранено» | 0 | А? |
+| 22 | modules/wish/src/wish/uc/cancel-wish.uc.test.ts:140 | вызывающий guest — UNAUTHORIZED, ничего не записано | Б-9 | спорный | механизм `callers` → `UNAUTHORIZED` держит `node_modules/dmg-core/src/app/use-case/use-case-from-def.test.ts::вид вызывающего не в callers → UNAUTHORIZED` (гость, `callerKind: 'guest'`); но декларацию `callers: ['user']` в Def этого UC платформенный тест не проверяет — «в callers добавили guest» (отказ в доступе гостю) роняет только этот тест; `arch:check` на состав `callers` не найден. Тот же вопрос — №26, 27, 30 | 0 | — |
+| 23 | modules/wish/src/wish/uc/cancel-wish.uc.test.ts:158 | совпала (версия 0 из seed) — желание отменено | Б-8 / Б-9 | удалить | сверку `expectedVersion` делает платформа: `use-case-from-def.test.ts::совпала — операция идёт`; подключение поля `F.expectedVersion('желания')` к входу Def (ошибка типа поля) роняет тест :172 (будет INPUT_VALIDATION вместо VERSION_CONFLICT) — парный тест остаётся | 1 | — |
+| 24 | modules/wish/src/wish/uc/cancel-wish.uc.test.ts:172 | расходится — VERSION_CONFLICT, статус не изменился | Б-8 / Б-9 | спорный | семантику держит платформа (`use-case-from-def.test.ts::расходится — VERSION_CONFLICT с агрегатом и uuid, без записи и событий`), но единственный тест, что `expectedVersion` реально включён в оба варианта входа `cancelWish` (`v.variant` по `kind`); ошибка «поле потеряно» (v.object его обрежет) — только он. Образец проверки D-57 в модуле | 0 | — |
+| 25 | modules/wish/src/wish/uc/create-course-wish.uc.test.ts:198 | активное желание на другой курс не блокирует | Б-10 | удалить | выборку по цели подменяет сам тест (`findAllByUserAndTarget = async () => []`); после подмены вход тот же, что в `create-course-wish.uc.test.ts::создаёт expressed-желание, outcome instant, анкета не вызвана`; реальный фильтр по цели — `wish.json-repo.test.ts::findAllByUserAndTarget возвращает все желания пары в любом статусе` | 1 | — |
+| 26 | modules/wish/src/wish/uc/create-course-wish.uc.test.ts:271 | вызывающий guest — UNAUTHORIZED, ничего не записано | Б-9 | спорный | как №22 (платформа держит механизм, декларацию `callers` Def — нет) | 0 | — |
+| 27 | modules/wish/src/wish/uc/create-module-wish.uc.test.ts:167 | вызывающий guest — UNAUTHORIZED, ничего не записано | Б-9 | спорный | как №22 | 0 | — |
+| 28 | modules/wish/src/wish/uc/list-user-wishes.uc.test.ts:60 | чужие желания не попадают в выдачу | Б-10 | удалить | отбор по пользователю делает фейк `WishRepoFake.findByUser` (`this.where(s => s.userId === userId)`); использование `uuid` субъекта вместо чужого id держит `list-user-wishes.uc.test.ts::возвращает все желания пользователя (батч для каталога курсов)` (все три желания актора), реальный фильтр — `wish.json-repo.test.ts::findByUser возвращает все желания пользователя` (третье желание другого пользователя не попадает) | 1 | — |
+| 29 | modules/wish/src/wish/uc/list-user-wishes.uc.test.ts:69 | желаний нет — пустой список | Б-12 | удалить | выход UC — `wishes.map(view)` над ответом репозитория: пустой вход даёт `[]` без своей ветки; ошибку отображения ловит тест :47 «возвращает все желания пользователя» | 1 | — |
+| 30 | modules/wish/src/wish/uc/list-user-wishes.uc.test.ts:75 | вызывающий guest — UNAUTHORIZED | Б-9 | спорный | как №22 | 0 | — |
+
+#### Итог среза
+
+- просмотрено 34 из 34 (тестов в срезе — 208 по `bun test`, все pass: peer-review 70, questionnaire 41, wish 97);
+- удалить: 13 тестов, 0 файлов (№5, 6, 8, 14, 15, 16, 17, 19, 20, 23, 25, 28, 29 — по 1; ни один файл не опустеет); из них Б-9: 5 (№14–17, 23), Б-10: 6 (№5, 6, 8, 20, 25, 28), Б-12: 2 (№19, 29); Б-13: 0;
+- переписать: 0;
+- спорных: 17 строк (№1–4, 7, 9–13, 18, 21, 22, 24, 26, 27, 30), тестов под ними — 20 (флаг `А?`: №3, 4, 9, 10, 11, 12, 21; Б-9 по `UNAUTHORIZED`: №22, 26, 27, 30; фолбэки дат в репозиториях: №1, 2, 7, 18; Б-8: №12, 13, 24);
+- заметки:
+  - **фикстуры `data/fixtures` вне git** (`.gitignore:46`, генерация — `bun run seed:fixtures`): блоки «фикстуры data/fixtures (чтение)» в `peer-review/src/infra/review-campaign.json-repo.test.ts` и `review.json-repo.test.ts` (по 2 теста) читают их без `exists`-проверки — на чистом клоне упадут (`Bun.file(...).json()`); как держатель они ненадёжны, поэтому №1–2 — `спорный`, а не `удалить`. Это отклонение от каталога, в строки таблицы не вынесено (тесты инварианта данных — «не кандидаты»);
+  - новый подвид Б-9 для `UNAUTHORIZED` в UC-тестах модулей (№22, 26, 27, 30): платформа держит механизм `callers`, а декларацию `callers` в Def UC нигде не проверяют (Б-7-подобный паспорт, правило `arch:check` на `callers` для `user`-UC не найдено; `def-checker.ts:323` проверяет только `system` для ER/Job). Предлагаю решить разом: либо принять платформенный держатель и удалить 4 теста, либо оставить как охрану Def;
+  - Б-10 по «чужие/другая цель/другой скоуп» (№5, 6, 8, 20, 25, 28) — единый шаблон: фильтр выполняет фейк (`MemoryRepo.where`) или подмена `findAllByUserAndTarget`, передачу параметров UC и реальный фильтр держат соседние тесты UC и `*.json-repo.test.ts`;
+  - Б-9 в `wish.json-repo.test.ts` (№14–17) — образец контрактного теста репозитория: при удалении остаются тесты собственной логики `WishJsonRepo` (save/find*, legacy-запись, битая запись, `isSameTarget`); аналоги в peer-review (`VersionConflict` по ключу) — собственная логика репозитория, не Б-9;
+  - Б-7: паспортных тестов модулей в срезе нет; Б-8 по `safeParse`/`v.parse(` — в срезе нет (кроме №12, 13); Б-13: второй проход не нужен — тестируемые файлы (`*.uc.ts`, `*.er.ts`, `*.json-repo.ts`, `*.job.ts`) подключены в сборку модулей и живы; Б-15: находок нет (`not.toHaveProperty('authorOutcome')` — живое поле); Б-16/Б-19/Б-18: находок нет (в срезе нет `domain/**/uc/*.uc.test.ts`; тесты UC модулей — держатели, не удаляются по Б-18);
+  - Б-12 №19 (`findAllByKind` при отсутствующем файле): имя «нет совпадений» не соответствует проверке (файла нет) — если Нурболат предпочтёт не удалять, вариант — `переписать` имя;
+  - образцы паттерна (`wish`): `er/*.er.test.ts` (идемпотентность D-47 через `expectIdempotentReaction`, «чужой ownerInfo» — шпион на репозитории, `StubFacade` по Def), `create-course-wish.uc.test.ts` (`received(...)` — от чьего имени вызван фасад), `cancel-wish.uc.test.ts` (D-57), `wish.json-repo.test.ts` (контракт репозитория).
+
+### Приёмка Ф3 (оркестратор, 2026-11-16)
+
+- Индекс = `git ls-files modules | grep '\.test\.ts$'` (86 из 86: 3а — 23, 3б — 29, 3в — 34). Строки среза 3в пронумерованы без префикса — ссылка на них `3в-N`.
+- Вердикты изменены при приёмке:
+  - 3б-1, 3б-2 `удалить` → `спорный`: `UNAUTHORIZED` здесь — единственная фиксация `callers` UC (`getStream`, `syncStreamContent`), то есть контракт доступа модуля, а не механизм платформы; как 3а-4 и 3в-22, 26, 27, 30;
+  - 3в-14, 15, 16 `удалить` → `спорный`: `stored()`/`write()` — свой код репозитория над `VersionedRepository`, платформенный тест его не видит; как 3б-4;
+  - 3в-17 `удалить` → `оставить`: своё `write` делает чтение-слияние-запись файла — потерю записей при параллельных `save` ловит только этот тест.
+- Удалить: 11 тестов, 0 файлов (3а-2, 3б-6, 3в-5, 6, 8, 19, 20, 23, 25, 28, 29); переписать — 3а-8 (имена). Спорных — 36.
+- Выборка: Б-10 3в-8, 20, 25 — тест подменяет выборку фейка, дубль UC существует. Принято.
+- Наблюдение 3в (не кандидат): `review-campaign.json-repo.test.ts` и `review.json-repo.test.ts` читают `data/fixtures` (в `.gitignore`) без проверки наличия — на чистом клоне упадут. В итог трека.
+
+---
+
+## Ф4: `runners/` по маркерам (56 файлов из 112)
+
+Список файлов с маркером (`grep -lE` по маркерам spec, 2026-11-16): 4а — `runners/u7-bot/src/**`, `runners/u7-bot/scripts` (30), 4б — `runners/u7-bot/tests/**` (26).
+
+```
+runners/u7-bot/src/controllers/courses/course-nav-resolver.test.ts
+runners/u7-bot/src/controllers/courses/stories/course-catalog.status-mark.test.ts
+runners/u7-bot/src/controllers/courses/stories/course-catalog.story.test.ts
+runners/u7-bot/src/controllers/courses/stories/wish-invite.story.test.ts
+runners/u7-bot/src/controllers/learning/step-message.test.ts
+runners/u7-bot/src/controllers/learning/stories/hub.test.ts
+runners/u7-bot/src/controllers/learning/stories/nav-tree.test.ts
+runners/u7-bot/src/controllers/learning/stories/step-view.test.ts
+runners/u7-bot/src/controllers/mentor/stories/create-stream.test.ts
+runners/u7-bot/src/controllers/mentor/stories/monitor.test.ts
+runners/u7-bot/src/controllers/mentor/stories/my-streams.test.ts
+runners/u7-bot/src/controllers/mentor/stories/view-stream-mentor.test.ts
+runners/u7-bot/src/controllers/peer-review/stories/campaign.story.test.ts
+runners/u7-bot/src/controllers/peer-review/stories/invite.story.test.ts
+runners/u7-bot/src/controllers/peer-review/stories/my-reviews.story.test.ts
+runners/u7-bot/src/controllers/peer-review/stories/reviews-for-me.story.test.ts
+runners/u7-bot/src/controllers/questionnaire/stories/fill.dialog.test.ts
+runners/u7-bot/src/controllers/questionnaire/stories/fill.story.dmg.test.ts
+runners/u7-bot/src/controllers/questionnaire/stories/render.error-screen.test.ts
+runners/u7-bot/src/controllers/school/stories/school-hub.story.test.ts
+runners/u7-bot/src/controllers/school/stories/school-info.story.test.ts
+runners/u7-bot/src/controllers/school/stories/school-reviews.story.test.ts
+runners/u7-bot/src/controllers/streams/stories/inactivity.story.test.ts
+runners/u7-bot/src/controllers/streams/stories/view-stream.status-mark.test.ts
+runners/u7-bot/src/controllers/streams/stories/view-stream.story.test.ts
+runners/u7-bot/src/core/u7-bot-ui-story.test.ts
+runners/u7-bot/src/core/ui-app.test.ts
+runners/u7-bot/src/core/visitor-id.test.ts
+runners/u7-bot/src/infra/bot-transport.test.ts
+runners/u7-bot/src/infra/logger/file-logger.test.ts
+runners/u7-bot/tests/courses/course-catalog.integration.test.ts
+runners/u7-bot/tests/courses/wish-flow.integration.test.ts
+runners/u7-bot/tests/e2e/admin.e2e.test.ts
+runners/u7-bot/tests/e2e/course-catalog.e2e.test.ts
+runners/u7-bot/tests/e2e/curious-showcase.e2e.test.ts
+runners/u7-bot/tests/e2e/guest-registration.e2e.test.ts
+runners/u7-bot/tests/e2e/inactivity.e2e.test.ts
+runners/u7-bot/tests/e2e/learning.e2e.test.ts
+runners/u7-bot/tests/e2e/main-menu.e2e.test.ts
+runners/u7-bot/tests/e2e/mentor-management.e2e.test.ts
+runners/u7-bot/tests/e2e/pagination.e2e.test.ts
+runners/u7-bot/tests/e2e/peer-review-campaign.e2e.test.ts
+runners/u7-bot/tests/e2e/peer-review-notify.e2e.test.ts
+runners/u7-bot/tests/e2e/peer-review-reviews-for-me.e2e.test.ts
+runners/u7-bot/tests/e2e/questionnaire-events.e2e.test.ts
+runners/u7-bot/tests/e2e/questionnaire-ux.e2e.test.ts
+runners/u7-bot/tests/e2e/stream-enroll.e2e.test.ts
+runners/u7-bot/tests/e2e/transport.e2e.test.ts
+runners/u7-bot/tests/e2e/ui-errors.e2e.test.ts
+runners/u7-bot/tests/e2e/user-notify.e2e.test.ts
+runners/u7-bot/tests/e2e/wish-questionnaire.e2e.test.ts
+runners/u7-bot/tests/helpers/fixture-loader.test.ts
+runners/u7-bot/tests/helpers/test-app.test.ts
+runners/u7-bot/tests/streams/view-stream.integration.test.ts
+runners/u7-bot/tests/worlds/core-education.test.ts
+runners/u7-bot/tests/worlds/kit-framework.test.ts
+```
