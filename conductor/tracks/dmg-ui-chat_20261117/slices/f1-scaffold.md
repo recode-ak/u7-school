@@ -222,3 +222,12 @@
 2. В `checks/track-references.test.ts` кроме каталога `acceptance` поправлено название теста.
 3. Зона `acceptance/` в `CoreImportScanner` — `forbiddenPaths: ['packages']`, пустой `forbidden`.
 4. Битые ссылки документов (`README.md:54`, `docs/guides/channel-package.md` — 5 ссылок, `docs/guides/story-screen-notification.md:127`) поправлены в этом же коммите: иначе `docs-links` красный. Остальные правки документов — шаг D; в `llms.txt:3` и `debt.md:64` остались старые пути текстом.
+
+### Шаг D — проверки установки и документы (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `bfe34a5`
+
+Гейт orchestrator: `bun run check` зелёный — 987 pass, 0 fail, 92 файла, 14 снимков. `bun run smoke "git+file://$PWD#bfe34a5"` — `smoke: ok`: восемь входов (21 / 7 / 5 / 29 / 6 / 7 / 3 / 0 экспортов), `tsc --noEmit` у потребителя чистый.
+
+- `scripts/consumer-smoke.sh` — восемь входов, `dmg-ui/tg-bot` может быть пустым.
+- `README.md`, `llms.txt`, гайды, `docs/reference/rules.md` — состав входов, пакеты каналов, зоны сканеров.
+- `docs/decisions.md` — `D-UI-34` (раздел «Пакеты каналов»), пометки у D-UI-4, D-UI-31, D-UI-32.
+- `debt.md` — пути в DEBT-UI-10 и DEBT-UI-13; у DEBT-UI-13 уточнены «Суть» (привязки в разных пакетах) и «Погашает» (вход, доступный обеим привязкам).
