@@ -1,6 +1,6 @@
 # Вход для трека вехи `school`
 
-**Назначение:** что обязана учесть spec первого контроллера u7-school на `dmg-ui`. Модель слоя — [dmg-ui-design.md](./dmg-ui-design.md); общий вход — [dmg-ui-entry.md](./dmg-ui-entry.md). Трек идёт после канала Telegram ([dmg-ui-tg-bot.md](./dmg-ui-tg-bot.md)).
+**Назначение:** что обязана учесть spec первого контроллера u7-school на `dmg-ui`. Модель слоя — [dmg-ui-design.md](./dmg-ui-design.md); общий вход — [dmg-ui-entry.md](./dmg-ui-entry.md). Трек идёт после канала Telegram ([dmg-ui-tg-bot.md](./dmg-ui-tg-bot.md)) и среза web ([dmg-ui-web.md](./dmg-ui-web.md)).
 
 ---
 

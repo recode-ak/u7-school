@@ -1,6 +1,6 @@
 # Roadmap — видение
 
-> v8 (2026-11-15). Куда растёт продукт: инициативы, как модули взаимодействуют, на какие решения опираются (`D-NN` — проектные в [decisions.md](./architecture/decisions.md), платформенные — в [пакете](../node_modules/dmg-core/docs/decisions.md)). Детали реализации — в spec треков; модель фичи — в [roadmap/](./roadmap/) ([feature-modeling.md](./architecture/feature-modeling.md)). Видение платформы — [vision.md](./architecture/vision.md).
+> v9 (2026-11-16). Куда растёт продукт: инициативы, как модули взаимодействуют, на какие решения опираются (`D-NN` — проектные в [decisions.md](./architecture/decisions.md), платформенные — в [пакете](../node_modules/dmg-core/docs/decisions.md)). Детали реализации — в spec треков; модель фичи — в [roadmap/](./roadmap/) ([feature-modeling.md](./architecture/feature-modeling.md)). Видение платформы — [vision.md](./architecture/vision.md).
 
 ---
 
@@ -25,12 +25,12 @@
 1. **Хвосты.** ✅ закрыты релизом `dmg-core` v0.4.0.
 2. **Архитектура `dmg-ui` и пилот.**
    - ✅ Сначала в `dmg-core` v0.5.0 (трек `dmg-graph-ext`): граф и проверки архитектуры принимают расширения от соседнего пакета.
-   - Потом три трека (D-100): ядро `dmg-ui`, канал Telegram `dmg-ui/tg-bot`, первый контроллер бота на них (`school`) — модель в [dmg-ui-design.md](./roadmap/dmg-ui-design.md).
+   - Потом четыре трека (D-100): ядро `dmg-ui`, канал Telegram `dmg-ui/tg-bot`, срез web `dmg-ui/web-ui`, первый контроллер бота (`school`) — модель в [dmg-ui-design.md](./roadmap/dmg-ui-design.md). Срез web идёт до `school`: контракт ядра проверяется двумя настоящими каналами, пока на нём нет кода проекта.
 3. **Остальные контроллеры.**
    - Сначала в `dmg-core`: генерация документации из графа, форма по схеме входа UC, генератор кода для сторис.
    - Потом переход по контроллерам, анкета — заново ([questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)); в конце удаляются `ui-spec.md` и `@u7-scl/core`.
 4. **Хвосты после UI.** Запросы к графу, diff графа между релизами, `dmg-cli`.
-5. **Дальше — решается на месте.** Новые фичи (тогда процессы и моделирование фич), web-ui (тогда HTTP и проверка контрактов) или agent-ui (тогда MCP).
+5. **Дальше — решается на месте.** Новые фичи (тогда процессы и моделирование фич), web-приложение (срез web сделан на этапе 2; тогда `web-svelte`, полный HTTP и проверка контрактов) или agent-ui (тогда MCP).
 
 Координацию ведёт orchestrator: следит, чтобы инструмент в ядре появился раньше, чем понадобится зависимым. К Нурболату — вопросы по концепциям и проблемы.
 
@@ -48,6 +48,7 @@
 | 2 | задел D-82: признак публичности UC и событий, метка масштаба у узла приложения | есть: `exposed`, `scale` (D-93, D-94) | закладывается вместе с форматом узлов |
 | 2 | задел D-81: признак видимости узла конечному пользователю | есть: `visible` (D-94) | срез «за кулисами» ([vision.md](./architecture/vision.md) §5); признак — с форматом узлов, сам срез — этап 5 |
 | 2 | задел D-91: ядро графа не знает слоёв — поставщики узлов и рёбер, несколько корней, подъём рёбер к предкам, `id`-путь с монтированием и внешними ссылками, шапка документа графа | есть (D-92) | приложения, сервисы и развёртывание позже входят в тот же граф без смены формата ([system-landscape.md](./architecture/system-landscape.md) §8) |
+| 2 | приём вызова UC по HTTP (D-17) — минимум для среза web | клиент `ModuleApi` есть, сервера нет | срез web вызывает UC из браузера; объём решает его spec ([dmg-ui-web.md](./roadmap/dmg-ui-web.md) §2), полный транспорт — этап 5 |
 | 3 | генерация документации из графа (`docs:domain`); превью экранов даёт `dmg-ui` | нет | условие удаления `ui-spec.md` (D-80) |
 | 3 | форма по схеме входа UC: метаданные полей поверх JSON Schema | JSON Schema есть; сверить | мастер создания потока (`mentor` переходит последним); то же ядро — у `dmg-cli` (D-79) |
 | 3 | `gen` и `sync` принимают виды и роли от пакетов | только свои | переход контроллеров по образцу |
@@ -56,7 +57,7 @@
 | 4 | diff графа между релизами, глоссарий из `label` | нет | журнал изменений домена |
 | 4 | `dmg-cli` поверх `dispatchByName` (D-54, C-DEBT-42) | заготовка `~/dev/tools/dmg/dmg-cli` | замена `scripts/call-uc.ts` |
 | 5, фичи | процессы (D-83); методика [моделирования фич](./architecture/feature-modeling.md) и роли постановки — в пакет | нет; черновики в проекте | первая сквозная фича — пилот |
-| 5, web-ui | HTTP-транспорт (D-17), сравниватель контрактов ([D-DEBT-2](./debt/product.md)) | клиент `ModuleApi` есть, сервера нет | клиент выкатывается отдельно от бэкенда |
+| 5, web-приложение | полный HTTP-транспорт (D-17), сравниватель контрактов ([D-DEBT-2](./debt/product.md)) | клиент `ModuleApi` есть, сервера нет | клиент выкатывается отдельно от бэкенда |
 | 5, agent-ui | MCP из манифестов (D-18), ресурсы графа | нет | агент над транспортом (D-79) |
 
 Вне порядка, пока не понадобится: смысл в документации и модель решений (D-81), отчёты лога операций поверх графа, лог UI (кроме точки записи на пилоте), развёртывание и масштабы (D-82) — [vision.md](./architecture/vision.md) §7, §9.
@@ -74,7 +75,7 @@
 | **Контент** | frozen snapshot защищает потоки; `basedOn`, edit vs fork, Import/Export; история модулей курса | D-64, D-65, D-85 | — | [content-management.md](./roadmap/content-management.md), [course-module-history.md](./roadmap/course-module-history.md) |
 | **Школы** | школа — множественная сущность; связка автор–школа–ментор–поток | D-53, D-54, D-82 | — | [schools-system.md](./roadmap/schools-system.md) |
 
-Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: канал Telegram — [dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md), веха `school` — [dmg-ui-school.md](./roadmap/dmg-ui-school.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в spec `dmg-ui` — [вход](./roadmap/dmg-ui-entry.md) §4.
+Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: канал Telegram — [dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md), срез web — [dmg-ui-web.md](./roadmap/dmg-ui-web.md), веха `school` — [dmg-ui-school.md](./roadmap/dmg-ui-school.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в spec `dmg-ui` — [вход](./roadmap/dmg-ui-entry.md) §4.
 
 ## Выполнено
 
