@@ -65,11 +65,11 @@
 
 Ожидаемые находки — Б-9 («событий нет» отдельным тестом, `UNAUTHORIZED`, `VersionConflict`) и Б-10 (тесты фейков). Держатель ищется парой в `domain/`.
 
-- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 3а: `course`, `dossier`
-- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 3б: `stream`, `user`
-- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 3в: `peer-review`, `questionnaire`, `wish`
-- [ ] Task: оркестратор — приёмка таблицы
-- [ ] Task: S (`general-purpose`) — чистка по принятой таблице
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 3а: `course`, `dossier` 2a812b1c6
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 3б: `stream`, `user` 2a812b1c6
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 3в: `peer-review`, `questionnaire`, `wish` 2a812b1c6
+- [x] Task: оркестратор — приёмка таблицы 2a812b1c6
+- [~] Task: S (`general-purpose`) — чистка по принятой таблице
 - [ ] Task: оркестратор — гейт фазы, коммит
 - [ ] Task: оркестратор — спорные случаи Ф1–Ф3 списком Нурболату (вердикт или запись `T-DEBT-<n>`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
@@ -78,7 +78,7 @@
 
 Читаются только тесты с маркером. Маркер Б-15 здесь чаще всего — обычное утверждение об экране: `удалить` только при названном удалённом имени. Дубли story ↔ integration ↔ e2e — флаг `А?`, без чистки.
 
-- [ ] Task: оркестратор — список файлов с маркером (`grep -rlE` по маркерам spec) в `inventory.md`
+- [x] Task: оркестратор — список файлов с маркером (`grep -rlE` по маркерам spec) в `inventory.md` 2a812b1c6
 - [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 4а: `runners/u7-bot/src/**`, `runners/u7-bot/scripts`
 - [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 4б: `runners/u7-bot/tests/**` (миры, хелперы, e2e)
 - [ ] Task: оркестратор — приёмка таблицы
