@@ -15,9 +15,9 @@
 
 ## 2. Доменная документация
 
-- Генерируется из графа: `bun run docs:domain` → `docs/domain/` (Markdown + Mermaid) и `docs/domain/graph.json`.
+- Генерируется из графа приложения: `bun run graph` → `graph.json` в корне (артефакт сборки, D-96 пакета `dmg-core`), из него `bun run docs:domain` → `docs/domain/` (Markdown + Mermaid).
 - Структура повторяет граф: `index.md` (L0, карта модулей) → `<module>/index.md` (L1) → `<module>/<aggregate>.md` (L2); каталоги `events.md`, `errors.md`, `use-cases.md`.
-- **Коммитится в git.** Diff в PR показывает изменение домена — это ревью для PO. CI проверяет актуальность (`docs:domain --check`).
+- **`docs/domain/` коммитится в git, `graph.json` — нет** (`.gitignore`): граф собирается заново из Def и детерминирован. Diff в PR показывает изменение домена — это ревью для PO. CI проверяет актуальность (`docs:domain --check` — пересборка графа и сравнение).
 - `graph.json` — граф системы (D-78): кроме домена, в него войдут узлы UI, развёртывания и систем. Он питает сайт, просмотрщик и MCP resources — без отдельного источника.
 - **Запросы агента** — CLI поверх `graph.json`: `ls`, `show <id>`, `impact <id>`, `who-calls <id>`. Устройство приложения агент узнаёт запросом, в код идёт за реализацией.
 - Качество зависит от `label`/`description` в Def и описаний полей (MAN-01, MAN-02).
