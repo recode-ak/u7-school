@@ -100,7 +100,7 @@ describe('GetStepUc — отказы по тексту шага', () => {
 });
 
 describe('GetStepUc — отказы', () => {
-  it('шага нет — STEP_NOT_FOUND «Шаг не найден», kind not_found', async () => {
+  it('шага нет — STEP_NOT_FOUND, kind not_found', async () => {
     const error = expectErr(await get(author), 'STEP_NOT_FOUND');
 
     expect(error.kind).toBe('not_found');

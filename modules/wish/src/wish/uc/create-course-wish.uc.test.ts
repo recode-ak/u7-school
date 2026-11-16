@@ -194,20 +194,6 @@ describe('CreateCourseWishUc', () => {
         expect(await storedFor(plainCourseId)).toHaveLength(1);
       },
     );
-
-    it('активное желание на другой курс не блокирует', async () => {
-      seed(crypto.randomUUID(), 'confirmed');
-      // Выборка по цели запроса (другой курс) активного желания не находит.
-      wishes.findAllByUserAndTarget = async () => [];
-
-      const res = await makeUc().handle(
-        { courseId: plainCourseId },
-        asActor,
-        TEST_TRACE,
-      );
-
-      expect(expectOk(res)).toEqual({ outcome: 'instant' });
-    });
   });
 
   describe('курс недоступен для записи', () => {

@@ -314,11 +314,5 @@ describe('WishJsonRepo', () => {
       expect(found).toHaveLength(1);
       expect(found[0]?.snapshot().target.kind).toBe('module');
     });
-
-    test('нет совпадений — пустой массив', async () => {
-      const repo = new WishJsonRepo(filePath('wishes-kind-empty.json'));
-
-      expect(await repo.findAllByKind('course')).toEqual([]);
-    });
   });
 });

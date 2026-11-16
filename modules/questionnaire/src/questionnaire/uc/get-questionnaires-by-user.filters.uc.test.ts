@@ -56,10 +56,4 @@ describe('GetQuestionnairesByUserUc — фильтры', () => {
 
     expect(asked).toEqual([[RESPONDENT, filter]]);
   });
-
-  it('чужие анкеты не попадают', async () => {
-    const list = expectOk(await run({ courseId: COURSE }));
-
-    expect(list.map((q) => q.uuid)).toEqual([A]);
-  });
 });

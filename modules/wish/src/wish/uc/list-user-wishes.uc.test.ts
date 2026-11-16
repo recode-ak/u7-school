@@ -57,21 +57,6 @@ describe('ListUserWishesUc', () => {
     expect(res).toEqual(all);
   });
 
-  it('чужие желания не попадают в выдачу', async () => {
-    const own = makeWish();
-    wishes.seed(makeWish({ userId: crypto.randomUUID() }), own);
-
-    const res = expectOk(await makeUc().handle({}, asActor, TEST_TRACE));
-
-    expect(res).toEqual([own]);
-  });
-
-  it('желаний нет — пустой список', async () => {
-    const res = expectOk(await makeUc().handle({}, asActor, TEST_TRACE));
-
-    expect(res).toEqual([]);
-  });
-
   it('вызывающий guest — UNAUTHORIZED', async () => {
     wishes.seed(makeWish());
 

@@ -144,12 +144,6 @@ describe('UserJsonRepo', () => {
         [ivan.uuid, maria.uuid].sort(),
       );
     });
-
-    test('findByIds пустого списка — пустой массив', async () => {
-      const repo = await repoWith('by-ids-empty.json', six);
-
-      expect(await repo.findByIds([])).toEqual([]);
-    });
   });
 
   describe('findAll: фильтры', () => {

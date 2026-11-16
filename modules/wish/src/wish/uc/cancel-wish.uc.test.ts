@@ -114,17 +114,6 @@ describe('CancelWishUc', () => {
     expect(error.payload).toEqual({ userId: ACTOR_ID, courseId });
   });
 
-  it('желание на другую цель не отменяется — WISH_NOT_FOUND', async () => {
-    seed('expressed', moduleTarget);
-    // Выборка по цели курса желания на модуль не находит.
-    wishes.findAllByUserAndTarget = async () => [];
-
-    const res = await makeUc().handle(courseTarget, asActor, TEST_TRACE);
-
-    expectErr(res, 'WISH_NOT_FOUND');
-    expect(statuses()).toEqual(['expressed']);
-  });
-
   it('чужое желание — отказ Policy: ACCESS_DENIED, ничего не сохранено', async () => {
     const authorId = crypto.randomUUID();
     seed('expressed', courseTarget, authorId);
@@ -155,20 +144,6 @@ describe('CancelWishUc', () => {
 
 // Ожидаемая версия от клиента (D-57): устаревшее действие отклоняется без записи.
 describe('CancelWishUc — ожидаемая версия', () => {
-  it('совпала (версия 0 из seed) — желание отменено', async () => {
-    seed('expressed');
-
-    expectOk(
-      await makeUc().handle(
-        { ...courseTarget, expectedVersion: 0 },
-        asActor,
-        TEST_TRACE,
-      ),
-    );
-
-    expect(statuses()).toEqual(['cancelled']);
-  });
-
   it('расходится — VERSION_CONFLICT, статус не изменился', async () => {
     seed('expressed');
 

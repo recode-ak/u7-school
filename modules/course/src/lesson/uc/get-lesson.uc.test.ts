@@ -73,7 +73,7 @@ describe('GetLessonUc — успех', () => {
 });
 
 describe('GetLessonUc — отказы', () => {
-  it('урока нет — LESSON_NOT_FOUND «Урок не найден», kind not_found', async () => {
+  it('урока нет — LESSON_NOT_FOUND, kind not_found', async () => {
     const error = expectErr(await get(student), 'LESSON_NOT_FOUND');
 
     expect(error.kind).toBe('not_found');

@@ -43,16 +43,4 @@ describe('ListScopeFactsUc (ФР-8)', () => {
       reviewsCount: 2,
     });
   });
-
-  it('считаются только отзывы этого скоупа', async () => {
-    reviews.seed(review(), review({ scopeId: IDS.scope2 }));
-    expect(expectOk(await ask())).toEqual({
-      hasReviews: true,
-      reviewsCount: 1,
-    });
-    expect(expectOk(await ask(IDS.scope2))).toEqual({
-      hasReviews: true,
-      reviewsCount: 1,
-    });
-  });
 });

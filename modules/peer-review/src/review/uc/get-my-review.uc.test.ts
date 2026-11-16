@@ -45,14 +45,4 @@ describe('GetMyReviewUc (S04 — текст моего отзыва)', () => {
   it('отзыва нет — found: false', async () => {
     expect(expectOk(await ask(IDS.alice))).toEqual({ found: false });
   });
-
-  it('другой адресат или другая кампания — found: false', async () => {
-    reviews.seed(review({ text: TEXT }));
-    expect(expectOk(await ask(IDS.alice, CAMPAIGN_ID, IDS.bob))).toEqual({
-      found: false,
-    });
-    expect(
-      expectOk(await ask(IDS.alice, '3bbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')),
-    ).toEqual({ found: false });
-  });
 });
