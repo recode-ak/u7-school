@@ -607,3 +607,17 @@ NotificationSpec = DefSpec & {
 - `private` только вне полей экземпляра Def: thunk в `ScreenAction`, статический `ScreenDef.group`, поля `UiIds` и `AddressCodec`.
 - `as` — в конструкторе `ScreenDef` (значения по умолчанию `params`, `state`, сборка групп) и у `input` действий, с обоснованием в комментарии; `any`, `!` и подавляющих комментариев нет.
 - Тест «состав входа `dmg-ui`» добавлен в `checks/package-manifest.test.ts` (13 классов): в Ф1 списка экспортов не было.
+
+## Итог шага Б (2026-11-16) — `dmg-ui` `2cbb7fd`
+
+`screen/` и `schema/`: гейт оркестратора — `bun run check` 193 pass, 0 fail (19 файлов), `biome` и `tsc` чисты. Существующие тесты автор не правил; добавил два в `screen-logic.test.ts` (экран без состояния; экран со `state` без `initialState` — бросок).
+
+- **Общий разбор замечаний** — `SchemaCheck` (`packages/core/src/schema/schema-check.ts`), тип `FieldIssue` рядом. `run(raw)` возвращает `Result<выход, readonly FieldIssue[]>`; им пользуются `AddressCodec.decode` и `ActionInput.check`, поэтому `invalidParams.issues` и `InputRejection.issues` — одна форма.
+
+Отклонения автора (до ревью):
+- `ScreenCode`: `available`, `choices`, `defaults`, `initialState` — необязательные методы, умолчания (`true`, `{}`, `{}`) подставляет `ScreenLogic`; `locals` — поле с умолчанием `{}`. Причина — тело по умолчанию с неиспользуемыми параметрами не проходит `biome`.
+- Неизвестное имя действия в `applyLocal`, `fields`, `checkInput` и объявленное локальное действие без функции в коде — бросок (ошибка программиста; имя к манифесту приводит Ф4).
+- `fields(name)` — только для `actions`; поля входа локальных действий — при нужде канала, Ф4. Поле без `v.description` подписывается своим именем.
+- Начальные значения проверяет `ActionInput.checkFields` — по схеме каждого поля.
+- Состояние из кода экрана (`initialState`, результат локальной функции) сверяется со схемой.
+- `as` — четыре в `screen-logic.ts`, с обоснованием в комментариях.
