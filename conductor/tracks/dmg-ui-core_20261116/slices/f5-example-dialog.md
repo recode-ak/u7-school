@@ -605,3 +605,42 @@ Red-тесты своего коммита не имеют: входят в ко
   - `new ScreenPreview({ set, codes })`; `screen(def, example, context): Promise<InstanceView>` (ошибка — отклонённый промис); `notification(def, example): NotificationPreview` (синхронно), `NotificationPreview = { notification: string; data: unknown }`;
   - `ViewChange = { cause: 'refreshed' | 'acted' | 'local'; revision: number }` — ревизия после изменения (у `local` — прежняя);
   - `ScreenViewOf<D> = Omit<InstanceView, 'data' | 'state'> & { data?: DataOf<D>; state?: StateOf<D> }`.
+
+## Итог среза 3 (2026-11-16) — `dmg-ui` `d4cc701` (K5)
+
+Автор Б (`general-purpose`, Opus). Гейт оркестратора: `bun run check` — biome 219 файлов, `tsc` чистый, 537 pass, 0 fail, 61 файл (было 518 + 20 red; −9 слитых дублей, +8 новых). Граф примера — `reportArchCheck` код 0. Код `packages/core/src` (не тесты) не менялся; ожидания red-тестов не правились.
+
+- **Новые:** `testing/example/` — `example-ui.set.ts`, `example-codes.ts` (+`.types.ts`), `index.ts`; `todo/` — три `*.screen.ts` и `*.code.ts`, три `*.story.ts`, два `*.notification.ts` с кодом, `task-note.ts` (общий класс двух уведомлений), `example-tasks.ts`, `todo.ui-module.ts`; `dialog/example-dialog.app.ts`, `dialog/example-dialog.arch.ts`; `testing/memory-ui-observer.ts`.
+- **Удалены:** `testing/ui-fixture.ts`, `ui-fixture-code.ts`, `ui-notification-code.ts`.
+- **Изменены:** `package.json` и `bun.lock` (dev `file:../dmg-core`, peer `^0.6.1`), `testing/ui-runtime-fixture.ts`, `testing/ui-arch.ts`, `checks/core-import-scanner.ts` (+`.types.ts`), 30 файлов тестов.
+
+**Слитые и вынесенные сценарии (TST-08):**
+
+| Сценарий | Что сделано |
+|---|---|
+| `ui-rules.test.ts` «чистая фикстура: нарушений нет» | слит с `example-graph.test.ts` (тот же отчёт на графе примера) |
+| `core-import-scanner.test.ts`, блок «код экрана `*-code.ts`» (8 тестов) | слит с `core-import-scanner.example.test.ts` (те же запреты на зоне примера) |
+| `refresh-on` «any — перечитать всем»; `screen-def` форма `any: true` | локальный Def (Т-3) |
+| `ui-graph-provider`: props ребра `refreshedBy` с `any` | покрыт сценой «две записи refresh на одно событие»; на примере — запись по `assigneeId` |
+| `screen-logic` `restoreState` → начальное состояние из данных | локальный код `DoneSelectedCode`, ожидание прежнее |
+
+**Новые тесты (+8):** `screen-logic` (выбраны только выполненные → `completeSelected` недоступно; `prev` по `hasPrev`), `notification-def` (`from: 'query'`), `ui-notifier` (нет среди поручений → `TASK_NOT_FOUND`, доставки нет), `dmg-core-example` (`getTaskAssignee` без `visible`), `screen-def` (форма `any`), сканер (две проверки `allowedPaths`).
+
+**Ожидания, закрепляющие состав (старое → новое):** `ui-graph-provider` — узлов 15 → 21, действий 7 → 10, рёбер 22 → 33; `exampleConsole` → `exampleDialog`, `dmg-ui-console` → `dmg-ui-dialog`, вход `assigned`; `index` → `page`; `completeSelected` — `completeTasks { taskIds }`; UI-11 — 3 → 5 строк; модуль `todo` — `+assignedTasks`, `+followAssigned`, `+taskCompleted`; `ui-notifier` — чтение `listAssignedTasks`; `ui-two-users` — B читает `listTasks` только по запросу, `listAssignedTasks` — по событию; `dmg-core-example` — шесть UC с `visible`.
+
+**Временная заглушка `presents` (снять в K6):** `example/dialog/example-dialog.arch.ts` импортирует `StubViewProvider` из `../../ui-graph-fixture`; в зонах сканера — поле `allowedPaths` (белый список относительных путей), у зоны привязки — временное исключение `BINDING_STUB`. Автор В заменяет заглушку на `DialogGraphProvider`, удаляет `BINDING_STUB`, добавляет зону «учебный канал» (`allowedPaths: [CHANNEL]`).
+
+**Отклонения, принятые оркестратором:**
+- данные `taskList` — плюс `hasPrev: boolean`: у `available(name, data, state)` нет параметров адреса (ФР-3: доступность — функция данных и состояния);
+- `completeSelected` берёт выбранные открытые задачи (`TaskListScreenCode.openSelected`); после `stayed` выбор остаётся, действие гаснет;
+- `initialState()` без параметра; `open` и `toggle` доступны при непустом списке;
+- `TaskRows`, `TaskNote` — классы с экземпляром (biome запрещает классы из одних статических методов);
+- классы кода из `example/index.ts` не экспортируются (ленивая загрузка); тесты берут их из `example/todo/*.code.ts`.
+
+**Открытый вопрос к контрольной точке (С-5, не блокирует):** сканер слов канала проверяет и `*.test.ts` в `src`, а Т-2 вводит параметр `page` и слова «страница списка» — 24 нарушения в тестах ядра. Автор обошёл, не ослабляя сканер: адрес списка в тестах ядра — константа `LIST_START`, проверки параметров перенесены на `taskCard.taskId`, тексты примера — «Следующая/Предыдущая часть списка», «Список своих задач с начала»; описание параметра «Номер страницы списка» осталось в `testing/` (сканер туда не смотрит). Варианты: (а) оставить; (б) исключить `*.test.ts` из сканера слов; (в) разрешить слово для листания списка. До ответа — (а).
+
+**Автору В — экспорты `example/index.ts`:** Def — `ExampleUiSetDef`, `TodoUiModuleDef`, `TaskListScreenDef`, `TaskCardScreenDef`, `AssignedTasksScreenDef`, `PlanTasksStoryDef`, `FinishTasksStoryDef`, `FollowAssignedStoryDef`, `TaskAssignedNotificationDef`, `TaskCompletedNotificationDef`, `ExampleDialogAppDef`; `ExampleDialogArch`, `DIALOG_CHANNEL = 'dmg-ui-dialog'`; `exampleCodes(over?)`, тип `ExampleCodeOverrides { list?, card?, assigned?, assignedNote?, completedNote? }`; константы `TASK_A`, `TASK_B`, `OWNER`, `TASK_PAGE_SIZE = 2`, `LIST_ID`, `CARD_ID`, `ASSIGNED_ID`, `LIST_START`, `taskRow`, тип `TaskRow`.
+- Подписи `taskList`: `open` «Открыть задачу», `create` «Создать задачу» (основное), `completeSelected` «Выполнить выбранные» (подтверждение «Выполнить выбранные задачи?»), `next` «Дальше», `prev` «Назад», `close` «Закрыть»; локальное `toggle` «Отметить задачу»; выходы `created` «Задача создана», `closed` «Список закрыт».
+- `taskCard`: `back` «К списку», `complete` «Выполнить», `assign` «Назначить» (поле `assigneeId`). `assignedTasks`: `close` «Закрыть», выход `closed` «Поручения просмотрены», пример `two`.
+- Входы `ExampleDialogAppDef`: `start` «Мои задачи», `assigned` «Назначенные мне». Уведомления: «Вам назначена задача», «Поручение выполнено», данные `{ title }`, ссылка `assignedTasks.at({})`.
+- Вход `testing/index.ts` пока пуст — состав делает срез 4.
