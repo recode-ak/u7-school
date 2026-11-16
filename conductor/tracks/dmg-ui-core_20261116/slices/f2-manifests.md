@@ -648,7 +648,7 @@ NotificationSpec = DefSpec & {
 
 **Ф3 (граф и правила):**
 - Рёбра строить по Def и `UiIds`, а не по именам из `normalize()`: экраны с одним именем в разных модулях допустимы, а `to`, `start`, `screens`, `links`, `entries.screen`, `<экран>.<выход>` нормализуются голым именем.
-- Правила формы манифеста: `primary` есть в `actions`; ключи `refresh[].params` есть в `params` и в payload события, `subject` — в payload; запись `refresh` не пуста; `recipients.fields` есть в payload; `params` и `state` — `strictObject`; примеры — по схемам; имена `actions` и `locals` не пересекаются (у `available`, `choices`, `defaults` одно пространство имён).
+- Правила формы манифеста: `primary` есть в `actions`; в `refresh[].params` ключ — параметр экрана, значение — поле payload события, `subject` — поле payload; запись `refresh` не пуста; `recipients.fields` есть в payload; `params` и `state` — `strictObject`; примеры — по схемам; имена `actions` и `locals` не пересекаются (у `available`, `choices`, `defaults` одно пространство имён).
 - У `ScreenAction` нет обратной ссылки на экран (у `ScreenExit` есть): `id` действия граф собирает обходом от экрана.
 - Одноимённый образец `ScreenDef` из `dmg-core/testing/example` не должен попасть в один граф с `ScreenDef` пакета.
 
