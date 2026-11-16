@@ -14,12 +14,12 @@
 ---
 
 - [?] **Кандидат: канал Telegram `dmg-ui/tg-bot` — диалог и сообщение мессенджера, порт Bot API; после `dmg-ui-core`**
-*Заготовка: [./roadmap/dmg-ui-design.md](./roadmap/dmg-ui-design.md) §3, §9*
+*Заготовка: [./roadmap/dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md)*
 
 ---
 
 - [?] **Кандидат: веха `school` — первый контроллер u7-school на `dmg-ui`, мост со старым механизмом; после канала Telegram**
-*Заготовка: [./roadmap/dmg-ui-design.md](./roadmap/dmg-ui-design.md) §9, [./roadmap/dmg-ui-entry.md](./roadmap/dmg-ui-entry.md)*
+*Заготовка: [./roadmap/dmg-ui-school.md](./roadmap/dmg-ui-school.md)*
 
 ---
 
