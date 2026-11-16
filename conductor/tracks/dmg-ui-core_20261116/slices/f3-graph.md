@@ -265,3 +265,26 @@ ARC-13 (префикс `UI`, не пакетный, один поставщик)
 - `UiIds` — единственное место `id` узлов UI; в коде нет строковых `id` вида `'example/todo/…'`.
 - `dmg-ui` (корень) не импортирует `src/graph/` и `dmg-core/graph`; вход `dmg-ui/graph` резолвится по имени пакета.
 - В `src` нет `init(`, полей с `!`, `any`.
+
+## Итог red-тестов (2026-11-16)
+
+`dmg-test-designer` (Sonnet): не закоммичены — входят в коммиты авторов. Прогон оркестратора: 206 pass (база — 200), 42 fail, 25 файлов не грузятся (нет `ui-graph-provider`, `ui-rules`, `ui-kinds`, входа `dmg-ui/graph`); по существу падают 17 — `UiIds` без новых методов (8), `package-manifest` без `./graph` (3), `core-import-scanner` без зоны `graph/` (6). `biome check` чист, сканер слов канала — 0.
+
+| Каталог | Файлы (тестов) |
+|---|---|
+| `src/address/` | `ui-ids` +8 (всего 12) |
+| `src/graph/` | `ui-graph-provider` 32, `ui-rules` 2 (состав UI-01…UI-23 по порядку; чистая фикстура — отчёт пуст, код 0) |
+| `src/graph/rules/` | 23 файла, 87 тестов — нарушение и граничный случай на каждое правило |
+| `checks/` | `package-manifest` 13 (3 новых или изменённых), `core-import-scanner` 18 |
+| `packages/core/testing/` | `ui-arch.ts` (`UiScene` — сцена `miniUi/todo` и приложение `miniConsole` поверх учебного домена; `ArchReport.of(app).rule('UI-NN')`), `ui-graph-fixture.ts` (`StubViewProvider` — имя `stub-view`, ставит `presents`; `StubSignalProvider` — имя `stub-signal`, вид `signal`, узел под приложением UI, рёбра `notifiedBy`, `invokes`, `reads`); в `testing/index.ts` не экспортируются |
+
+**Правка фикстуры сверх брифа** (принята оркестратором): исход `created` добавлен и в `finishTasks` — сторис включает `taskList` с выходами `created` и `closed`, без исхода чистая фикстура нарушает UI-04. Код в `ui-fixture-code.ts` для действия `assign` не понадобился.
+
+**Что тесты зафиксировали сверх брифа** (принято):
+- `new UiGraphProvider({ set, apps })`, `name === 'dmg-ui'`; `UI_VERSION` — в `graph/ui-kinds.ts`, сверяется с `package.json` через `readFileSync`; `UiRules.of(set)` — правила по порядку ID.
+- `props` экрана — порядок `params, state?, primary?, locals, exits, examples`; действие — `{ input?, confirm? }`, без входа — `{}`; `refreshedBy.records[]` — `{ params, subject?, any }`, `any` пишется всегда.
+- ARC-13: повтор `id` или экран в двух модулях — строка `ARC-13: граф приложения example не собран…`; `contribute()` бросает `GraphError` с `code: 'duplicate-node'`; `rules()` и `UiRules.of(set)` не строят `UiIds` и не бросают.
+- Тексты нарушений — по шаблонам таблицы правил; UI-06 — «у экрана …», «у уведомления …». Мягко (`toStartWith`, `toContain`) закреплены: UI-05 для входа, UI-13 для элементов `props`, UI-17, UI-18 для пустого списка, UI-19 для `input`, UI-20 (хвост — замечание valibot).
+- UI-14: пути схем — `local.<имя>.input`, `exit.<имя>.data`; `input` действия — на узле действия; вложенное поле — `filter.name`. UI-22: `<dmg> «<имя>»` из `id` под `orphan/`.
+
+**Решение оркестратора.** UI-10 срабатывает на любом узле с `refreshedBy` или `notifiedBy` и ребром `reads` или `invokes` на command UC — как в таблице правил; для экрана и уведомления ядра это дубль UI-08, он допустим (отдельного теста нет).
