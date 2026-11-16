@@ -646,3 +646,124 @@ runners/u7-bot/tests/streams/view-stream.integration.test.ts
 runners/u7-bot/tests/worlds/core-education.test.ts
 runners/u7-bot/tests/worlds/kit-framework.test.ts
 ```
+
+### Срез 4а: runners/u7-bot/src, scripts (30 файлов с маркером)
+
+#### Индекс файлов
+
+В `runners/u7-bot/scripts` файлов с маркером нет. Пути — от `runners/u7-bot/src/`. Маркер `not.toContain(` в этом срезе — обычное утверждение об экране/вызовах (живые строки, кнопки, имена UC), проверено чтением; в Б-15 не попал.
+
+| файл | тестов с маркером | маркеры | чисто / N случаев |
+|---|---|---|---|
+| controllers/courses/course-nav-resolver.test.ts | 1 | presentNavLevel | чисто (оставить: Б-19, единственный smoke «резолвер → презентер») |
+| controllers/courses/stories/course-catalog.status-mark.test.ts | 4 | not.toContain | чисто |
+| controllers/courses/stories/course-catalog.story.test.ts | 8 | not.toContain | чисто |
+| controllers/courses/stories/wish-invite.story.test.ts | 5 | not.toContain | чисто |
+| controllers/learning/step-message.test.ts | 2 | not.toContain | чисто |
+| controllers/learning/stories/hub.test.ts | 3 | not.toContain, keyboard.rows[ | 1 случай (4а-1); остальные чисто |
+| controllers/learning/stories/nav-tree.test.ts | 3 | not.toContain | чисто |
+| controllers/learning/stories/step-view.test.ts | 4 | not.toContain | чисто |
+| controllers/mentor/stories/create-stream.test.ts | 1 | not.toContain | чисто |
+| controllers/mentor/stories/monitor.test.ts | 4 | not.toContain | чисто |
+| controllers/mentor/stories/my-streams.test.ts | 3 | not.toContain | чисто |
+| controllers/mentor/stories/view-stream-mentor.test.ts | 2 | not.toContain | чисто |
+| controllers/peer-review/stories/campaign.story.test.ts | 7 | not.toContain | чисто |
+| controllers/peer-review/stories/invite.story.test.ts | 3 | not.toContain | чисто |
+| controllers/peer-review/stories/my-reviews.story.test.ts | 1 | not.toContain | чисто |
+| controllers/peer-review/stories/reviews-for-me.story.test.ts | 3 | not.toContain | чисто |
+| controllers/questionnaire/stories/fill.dialog.test.ts | 3 | not.toContain | чисто |
+| controllers/questionnaire/stories/fill.story.dmg.test.ts | 1 | not.toContain | чисто |
+| controllers/questionnaire/stories/render.error-screen.test.ts | 2 | not.toContain | чисто (трансляция ошибки в реплику — своя, не Б-9) |
+| controllers/school/stories/school-hub.story.test.ts | 2 | not.toContain | чисто |
+| controllers/school/stories/school-info.story.test.ts | 1 | not.toContain | чисто |
+| controllers/school/stories/school-reviews.story.test.ts | 1 | not.toContain | чисто |
+| controllers/streams/stories/inactivity.story.test.ts | 2 | not.toContain | чисто |
+| controllers/streams/stories/view-stream.status-mark.test.ts | 4 | not.toContain | чисто |
+| controllers/streams/stories/view-stream.story.test.ts | 1 | not.toContain | чисто |
+| core/u7-bot-ui-story.test.ts | 2 | not.toContain | 1 случай (4а-2); второй тест (:231) — чисто |
+| core/ui-app.test.ts | 1 | not.toContain | чисто |
+| core/visitor-id.test.ts | 4 | not.toContain (it.each) | чисто |
+| infra/bot-transport.test.ts | 1 | not.toContain | чисто |
+| infra/logger/file-logger.test.ts | 1 | not.toContain | чисто |
+
+#### Случаи
+
+| № | файл:строка | имя теста | признак | вердикт | держатель / почему не упадёт | тестов | флаг |
+|---|---|---|---|---|---|---|---|
+| 4а-1 | runners/u7-bot/src/controllers/learning/stories/hub.test.ts:339 | подписка идёт на FQN Def, а не на legacy-имя student.completed | Б-15 | переписать | последние две строки (`names).not.toContain('student.completed')`) — некролог: имя `student.completed` в прод-коде не найдено (`grep` по `runners/*/src`, `modules`, `domain`, `platform`), а без FQN `StudentEvents.completed` подписки не было бы, ведь `getSub` ищет по нему же. Тест целиком не удаляется: `expect(sub.def).toBe(StudentEvents.completed)` — настоящая проверка подписки. Убрать некролог-строки и «legacy» из имени | 0 | — |
+| 4а-2 | runners/u7-bot/src/core/u7-bot-ui-story.test.ts:149 | обычный Error: логирует и возвращает общий экран | Б-9 | спорный | `handleError` — платформа (`BotUiStory.handleError`, `U7BotUiStory` его не переопределяет). Экран «внутренняя ошибка» без текста исходной ошибки держит `platform/core/src/ui/bot/bot-controller.test.ts::ошибка стори → handleError-экран, не исключение` (:403, `not.toContain('Курс не найден')`) и `::ошибка стори → stop с handleError-экраном…` (:326). Но `mockLogger.error` вызван — этого держатели не проверяют (там warn-spy), и прямого теста `handleError` на error-лог в платформе нет. Решение за Нурболатом | 0 | — |
+
+Прочие маркеры, рассмотренные и оставленные: `course-nav-resolver.test.ts:265` (Б-19: единственный smoke «резолвер → презентер», `presentNavLevel` один раз на файл), `hub.test.ts:370,398` (`keyboard.rows[0]` — кнопка invite из `sender`, не рендер платформы, не Б-19), `u7-bot-ui-story.test.ts:231` (`U7BotController` — своя кнопка «⬅️ Меню» из `APP_CODES`, не Б-9), `ui-app.test.ts:246` (свои умолчания `U7BotUiApp`: короткое меню без приветствия), `render.error-screen.test.ts` (`ucErrorScreen` — своя трансляция в реплику), `visitor-id.test.ts:43`, `file-logger.test.ts:33` (поведение своих классов), `not.toContain('getStep'…)`/`AbandonUcDef.name` (проверка «UC не звали», имена живые).
+
+#### Итог среза
+
+- просмотрено 30 из 30 файлов с маркером;
+- удалить: 0 тестов, 0 файлов;
+- переписать: 1 строка (4а-1), тестов 0;
+- спорных: 1 (4а-2);
+- новых признаков нет. Отклонение: в срезе нет находок Б-9/Б-19 в чистом виде — почти все маркеры это `not.toContain` по экрану. Заметка вне маркеров (не вносилась): `u7-bot-ui-story.test.ts:157` («неизвестный тип ошибки») — возможно дубль платформенного `handleError`, при случае проверить.
+
+### Срез 4б: runners/u7-bot/tests (26 файлов с маркером)
+
+#### Индекс файлов
+
+Маркеры в `runners/` в основном — `not.toContain(` как обычное утверждение об экране («не показал X», X живой, прод-код не менялся): `оставить`, не Б-15. `v.parse(` в `tests/e2e/*` и `helpers/test-app.test.ts` — сборка payload события/пула в хелпере (`publish`, `*Pool`, `continueInvite`), а не проверка схемы: не Б-8. «Неизвестная команда»/«Неизвестная» — побочное утверждение внутри теста с собственными проверками экрана: не Б-9.
+
+| файл | тестов с маркером | маркеры | чисто / N случаев |
+|---|---|---|---|
+| tests/courses/course-catalog.integration.test.ts | 2 | not.toContain | 1 случай (4б-3) |
+| tests/courses/wish-flow.integration.test.ts | 1 | not.toContain | чисто (статус записи в репо, «expressed» — живой статус) |
+| tests/e2e/admin.e2e.test.ts | 1 | not.toContain | 1 случай (4б-3) |
+| tests/e2e/course-catalog.e2e.test.ts | 2 | not.toContain | 1 случай (4б-3); P2-38 чисто |
+| tests/e2e/curious-showcase.e2e.test.ts | 2 | not.toContain | чисто |
+| tests/e2e/guest-registration.e2e.test.ts | 1 | not.toContain | чисто (роль SUBSCRIBER живая) |
+| tests/e2e/inactivity.e2e.test.ts | 4 | not.toContain | чисто |
+| tests/e2e/learning.e2e.test.ts | 2 | not.toContain | чисто |
+| tests/e2e/main-menu.e2e.test.ts | 4 | not.toContain | 1 случай (4б-4); два теста `Привет` — чисто |
+| tests/e2e/mentor-management.e2e.test.ts | 6 | not.toContain | чисто |
+| tests/e2e/pagination.e2e.test.ts | 1 | not.toContain | 1 случай (4б-1) |
+| tests/e2e/peer-review-campaign.e2e.test.ts | 1 (+ хелпер `publish`) | not.toContain, v.parse | чисто |
+| tests/e2e/peer-review-notify.e2e.test.ts | 0 (хелпер `publish`) | v.parse | чисто |
+| tests/e2e/peer-review-reviews-for-me.e2e.test.ts | 1 | not.toContain | чисто |
+| tests/e2e/questionnaire-events.e2e.test.ts | 0 (хелперы пулов и `publish`; одно `v.parse` в теле хелпера-публикатора) | v.parse | чисто |
+| tests/e2e/questionnaire-ux.e2e.test.ts | 7 (+ хелперы пулов) | not.toContain, v.parse | чисто |
+| tests/e2e/stream-enroll.e2e.test.ts | 3 | not.toContain | чисто |
+| tests/e2e/transport.e2e.test.ts | 2 | not.toContain | 1 случай (4б-2) |
+| tests/e2e/ui-errors.e2e.test.ts | 1 (+ хелпер пула) | not.toContain, v.parse | чисто |
+| tests/e2e/user-notify.e2e.test.ts | 0 (хелпер `publish`) | v.parse | чисто |
+| tests/e2e/wish-questionnaire.e2e.test.ts | 2 (+ хелпер `publish`) | not.toContain, v.parse | чисто |
+| tests/helpers/fixture-loader.test.ts | 1 | not.toContain | 1 случай (4б-5) |
+| tests/helpers/test-app.test.ts | 0 (хелпер `pool`) | v.parse | чисто |
+| tests/streams/view-stream.integration.test.ts | 3 | not.toContain | 1 случай (4б-2); два теста чисто |
+| tests/worlds/core-education.test.ts | 1 | not.toContain | 1 случай (4б-6) |
+| tests/worlds/kit-framework.test.ts | 2 | const expected = new | чисто (`new Date('<литерал>')` — не прод-класс, ожидание зафиксировано литералом) |
+
+#### Случаи
+
+| № | файл:строка | имя теста | признак | вердикт | держатель / почему не упадёт | тестов | флаг |
+|---|---|---|---|---|---|---|---|
+| 4б-1 | tests/e2e/pagination.e2e.test.ts:237 (маркер :266) | P8-44: запись кеша чужой эпохи — промах, страницы пересобираются | Б-9 (частично: прямые `dialogCache.get/set` — поведение платформы) | спорный | Держатель части — `platform/core/src/ui/bot/dialog-cache.test.ts::miss при чужой эпохе: seq вырос (новый вход в диалог)` и `::set без диалога — тихий no-op (get miss, пересборка)`. Но вторая половина теста (листание после подмены кеша — «страницы пересобраны с домена») проверяет стори отзывов через кеш: не платформа. Удалять нельзя; возможен `переписать` — убрать прямые вызовы кеша | 0 | — |
+| 4б-2 | tests/e2e/transport.e2e.test.ts:378 и tests/streams/view-stream.integration.test.ts:116 (маркеры :389, :136) | P1-39: UUID в callback_data сжимается в shortId, нажатие разжимается; сжатие UUID: кнопка потока сжимается и приходит обратно разжатой | дубль сжатия UUID e2e ↔ integration ↔ тест транспорта | спорный | То же поведение держит `runners/u7-bot/src/infra/bot-transport.test.ts::BotTransport — сжатие UUID` (сжимает UUID в callback_data кнопок). Разные уровни (транспорт / e2e / стори) — группа «А» | 0 | А? |
+| 4б-3 | tests/e2e/course-catalog.e2e.test.ts:322 (маркер :334); tests/courses/course-catalog.integration.test.ts:128 (маркер :170); tests/e2e/admin.e2e.test.ts:436 (маркер :447) | P2-37: тело шага на уровне урока не показывается; drill-down курса из мира: …тела скрыты; P5-14: уровень «Урок» в каталоге — шаги заголовками, тела шага нет | три теста одного утверждения «тело шага (content) не показано на уровне урока» на разных уровнях (e2e / integration / e2e админа) | спорный | Маркер — утверждение экрана (текст тела шага — фикстура, не удалённое имя): не Б-15. Дублируется на трёх уровнях — группа «А» | 0 | А? |
+| 4б-4 | tests/e2e/main-menu.e2e.test.ts:150 и :164 (маркеры :158, :173) | /help возвращает инструкцию и описания menuButtons; /help для студента: список menuButtons | дубль теста `/help` e2e ↔ тест ui-app | спорный | `/help` и сборка справочника из menuButtons покрыты `runners/u7-bot/src/core/ui-app.test.ts` (`Как со мной работать`, строки 211, 229, 349…), но e2e проверяет реальные menuButtons гостя/студента (состав кнопок по ролям) — не только умолчания платформы. Не Б-9; группа «А» | 0 | А? |
+| 4б-5 | tests/helpers/fixture-loader.test.ts:7 (маркер :18) | создает изолированные копии для разных тегов | Б-10 (тест хелпера фикстур) | спорный | Проверяется только `loadFixtures`/`cleanupFixtures` — инфраструктура тестов, не код модуля. Фейк: `loadFixtures` (`tests/helpers/fixture-loader.ts`). Но тест защищает изоляцию данных всех e2e-стендов; удалять — решение владельца, не аудитора | 0 | — |
+| 4б-6 | tests/worlds/core-education.test.ts:13 (маркеры :20, :21, :34, :35) | содержит 3 курса с качественным контентом | Б-10 (тест фикстуры мира) | спорный | Проверяется состав и качество контента `CORE_EDUCATION_WORLD` (не lorem, длина описаний, `https://` в theoryUrl; ФР-9) — данные фикстуры, не код модуля. `not.toContain('lorem')` — не некролог. Фикстура мира питает e2e-стенды, тест — гейт качества сида: решение владельца | 0 | — |
+
+#### Итог среза
+
+- Просмотрено 26 из 26 файлов с маркером (тестов с маркером: 50; хелперы-сборщики не считаются).
+- Удалить: 0 тестов, 0 файлов.
+- Переписать: 0 (в 4б-1 возможна правка по решению владельца).
+- Спорных: 6 (4б-1 … 4б-6); из них с флагом `А?` — 3 (4б-2, 4б-3, 4б-4).
+- Новых признаков нет. Отклонения: ни один маркер `not.toContain(` не назвал удалённое имя/код — Б-15 в срезе нет; `v.parse(` в срезе — только сборка входов, Б-8 нет; `UNAUTHORIZED`/`VersionConflict`/`keyboard.rows[N] после presentNavLevel` не встретились (`keyboard.rows` в тестах — поиск кнопки, не маркер Б-19).
+
+### Приёмка Ф4 (оркестратор, 2026-11-16)
+
+- Индекс = 56 файлов с маркером (4а — 30, пути от `runners/u7-bot/src`; 4б — 26, пути от `runners/u7-bot`). В 4 файлах 4б маркер только в хелпере — тестов с маркером 0.
+- Удалить: 0. Переписать: 4а-1 — убрать из `hub.test.ts` строки-некрологи `not.toContain('student.completed')` и «legacy» из имени (`grep` литерала по прод-коду пуст). Спорных — 7 (4а-2, 4б-1…4б-6).
+- Б-15 в `runners/` подтвердился как шумный маркер: все прочие совпадения — утверждения об экране с живыми именами.
+
+### Гейт Ф4 (оркестратор, 2026-11-16)
+
+- `bun run check` зелёный, `arch:check` — 0; `CI=true bun test` — 3472 pass / 0 fail / 332 файла (Ф4 тестов не удаляла).
+- lcov до/после: падений покрытия нет.

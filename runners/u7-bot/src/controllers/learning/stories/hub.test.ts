@@ -333,13 +333,11 @@ describe('HubStory — подписка на StudentEvents.completed', () => {
     return sub;
   }
 
-  test('подписка идёт на FQN Def, а не на legacy-имя student.completed', () => {
+  test('подписка идёт на FQN Def события завершения студента', () => {
     const { story } = makeStoryWithSender();
     const sub = getSub(story);
     expect(sub.def).toBe(StudentEvents.completed);
     expect(sub.def.name).toBe('stream.student.completed');
-    const names = story.getEventSubscriptions().map((s) => s.def.name);
-    expect(names).not.toContain('student.completed');
   });
 
   test('advanced + следующий модуль → invite с кнопкой «➡️ Следующий модуль»', async () => {
