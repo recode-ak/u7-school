@@ -517,3 +517,35 @@ Red (`dmg-test-designer`, Sonnet): 7 файлов (граф, правила, п�
 3. Формат страницы: `# <label>`, шапка заместителя «только чтение», тело, формы на доступные действия и локальные — поля (варианты через `|`, «(необязательно)», `____`) и `[label]`; отказ — текст и `[Повторить]`.
 4. `PagePresenter` без `caught`: отказ — `refusal.text`; свои тексты — срез В, если нужны.
 5. `task-lines.ts` — копия логики привязки диалога (импорт из `example/dialog/` запрещён зоной). Вопрос ревью: общий помощник в `example/` или допустимый дубль двух каналов.
+
+## Итог среза В (2026-11-16) — `dmg-ui` `e99d900` (K3)
+
+Red (`dmg-test-designer`, Sonnet): `page/wire/page-wire.test.ts`, `page/server/page-host.test.ts`, `page/client/page-client.test.ts`, `page-story.test.ts`. Дополнения дизайнера к брифу (приняты): `PageWire` — класс (`new PageWire(host)`, `wire.connect(token)`); в `PageClient` — `routes` и `retry(region)`; «мусор → `refused`» проверяется на `PageHost`, не на проводе; `exited` в `side` на примере не воспроизводится.
+
+Автор (Opus): `wire/` (`page-messages.ts` строгие схемы, `page-wire.ts`), `server/` (`page-host.ts`, `page-connection.ts`, `page-delivery.ts`, `page-server.types.ts`), `client/` (`page-client.ts`, `page-regions.ts`, `page-forms.ts`, `wire-ports.ts`, `page-inbox.ts`, `page-traces.ts`, `.types.ts`, `.const.ts`), `index.ts`; свои тесты — `client/page-forms.test.ts` (два поля, `rejected` по обоим), `page/page-assembly.test.ts` (приложение чужого канала — бросок).
+
+Эскалации и решения оркестратора:
+1. Пять тестов `page-client.test.ts` открывали «Сыр» со страницы 0 при `TASK_PAGE_SIZE = 2` — правка данных: «Молоко» (`TASK_B`), сценарии те же.
+2. Зоны клиента и сервера: `allowedPaths` + `page/page-channel.const` (как у графа в срезе Б) с тестом; `PageClient` и `PageHost` проверяют `app.channel === PAGE_CHANNEL` (бросок, как `DialogChannel`).
+3. `ModuleSpecifiers` сканера принимает комментарий с `` `from` `` за импорт — долг `dmg-ui` (Ф7), не чинится.
+
+Гейт оркестратора: biome 306 файлов, `tsc` чистый, 783 pass / 0 fail, 83 файла; `page-story.test.ts` — три прогона подряд зелёные; таймеров, `any`, `init(` в `testing/page` нет.
+
+Решения автора вне брифа (на ревью и аудит):
+1. Схемы `v.GenericSchema<unknown, T>` сверяются с ручными типами; трансформы возвращают `undefined`, потерянные JSON.
+2. Схемы строгие в обе стороны: новое поле `SerializedError` в `dmg-core` — клиент отбросит `result`, вызов повиснет. **Вопрос ревью.**
+3. `refused.reason` — одно значение `'malformed'`.
+4. Провод: сервер начинает обработку в порядке отправки, обрабатывает параллельно; `close` — в очереди после отправленного; сообщение сервера не по схеме клиенту не доставляется.
+5. `settled()` после пустой очереди ждёт 100 ходов микрозадач (`QUIET_TURNS`) — запас на реакцию клиента. **Вопрос ревью** (TST-04).
+6. `WirePorts.call` проверяет свой вызов схемой и отклоняет промис при несоответствии (иначе `refused` без `id` и висящий вызов).
+7. `watch-refused` снимает слушателя без `unwatch`; `refused` и повторный `hello` клиент игнорирует.
+8. Формы: пустое необязательное поле опускается, `initial` не подставляется; значение без совпадения с подписью — как есть.
+9. Заметки области заменяются на каждый сигнал; неизвестный маршрут закрывает `main`; `exited` в `side` — пусто и заметка; `confirm` без ожидания — `unavailable/disabled`.
+10. В снимке нет `state`, если у экрана его нет.
+11. Контекст `hello` — след `generated`; вызывающий не разрешился — признаки `false`.
+12. `warn` на мусор и каждый отказ подписки — фиксированные тексты без данных клиента.
+13. В `page/index.ts` нет объединений `ClientMessage`/`ServerMessage` и `PageDelivery`.
+
+Для аудита: размер строки клиента и `input` не ограничен — только длина идентификаторов.
+
+Кандидаты в чистку тестов (Ф7): `page-client.test.ts` «вызовы клиента несут только module, uc, input и причину» дублирует `toStrictEqual` в «вход маршрута…» и «exited в main…»; `page-wire.test.ts` «settled в тишине возвращается сразу» почти ничего не проверяет.
