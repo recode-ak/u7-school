@@ -709,3 +709,23 @@ packages/chat-ui/testing/
 
 - В `checks/package-manifest.chat-ui.test.ts` остался четвёртый тест «резолвится по имени пакета» — у `dmg-ui/tg-bot`; он дублирует «пустой каркас — экспортов нет». Удаляется на шаге C вместе с гашением DEBT-UI-15 (TST-08).
 - С удалённым тестом «список ядра по-прежнему ловит страницу, а chat-ui — нет» ушла половина «`chat-ui` не ловит слово page». Она покрыта тестом «на реальном `packages/chat-ui` — ноль нарушений»: слово `page` в каталоге встречается. Восстанавливать не нужно.
+
+### Шаг C — порт, возможности, страж, подставной мессенджер (автор `general-purpose`, Opus, 2026-11-17) — `dmg-ui` `83e515c`
+
+Гейт orchestrator: `bun run check` зелёный — biome 355 файлов, `tsc` чистый, 1242 pass, 0 fail, 103 файла, 14 снимков. `bun run smoke` на `83e515c` — `smoke: ok` (`dmg-ui/chat-ui` — 15 экспортов, `dmg-ui/chat-ui/testing` — 4). Red-тесты шага A2 зелёные; из тестов правлено одно — удалён «резолвится по имени пакета» у `dmg-ui/tg-bot` (решение orchestrator). `dialog/`, `example/`, `acceptance/`, `core/`, `tg-bot/`, `package.json`, `message/`, `limit/` не тронуты. В `docs/decisions.md` — D-UI-37…40; в `debt.md` DEBT-UI-15 удалён, добавлен DEBT-UI-16.
+
+Сверх брифа (принято):
+
+1. Внутренние константы `LOG_SOURCE`, `LENGTH_UNITS`, `COMMUNITY_SIGNALS`, `COMMUNITY_OPERATIONS` лежат в `messenger.const.ts` (а не в `limit.const.ts`: `limit/` не трогали). Внутренние типы `MessengerOperation` и `MemoryOperation` — во вход не выведены.
+2. Текст броска `MessageFit` — «ссылка варианта длиннее N символов», без самой ссылки; ветки `never` называют только вид.
+3. Методы `LimitedMessenger` — `async`: бросок на ссылке сверх лимита приходит отклонённым промисом. Возможности не по схеме — `ValiError` из `v.parse` в конструкторе.
+4. `MemoryMessenger`: без `clock` часы стоят на 0; контакт — `show`/`update` без инициативы и `answer`, ставится при вызове, даже если доставка не удалась; порядок проверок — `failNext` → окно → строгость; имена наборов — `memory-editing`, `memory-windowed`.
+5. В гайде о будущем гайде «Пакет мессенджера» сказано «он появится позже»: слова трека в репо пакета запрещены.
+
+Что знать фазе беседы (она держит `LimitedMessenger`):
+
+- `MessageFit` бросает на `ref` длиннее `options.ref` (у `editing` — 64, у `windowed` — 256): ссылкам беседы нужен компактный счётчик.
+- Страж отдаёт итог порта как есть: `Undelivered` разбирает беседа.
+- `edited` читается из итога `update`: у `windowed` каждый `update` даёт новый handle.
+- `answer` без `text` уходит в порт без подгонки.
+- У `windowed` инициатива (`{ initiative: true }`, `notify`) проходит только после контакта и в пределах суток по часам теста.
