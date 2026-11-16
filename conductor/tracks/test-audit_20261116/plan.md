@@ -61,7 +61,7 @@
 - [x] Task: оркестратор — гейт фазы, коммит 617b413a4
 - [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md) 1c35c929b
 
-## Фаза 3: `modules/` (86 файлов, ~12 тыс. строк)
+## Фаза 3: `modules/` (86 файлов, ~12 тыс. строк) [checkpoint: 3c3b406a6]
 
 Ожидаемые находки — Б-9 («событий нет» отдельным тестом, `UNAUTHORIZED`, `VersionConflict`) и Б-10 (тесты фейков). Держатель ищется парой в `domain/`.
 
@@ -71,25 +71,25 @@
 - [x] Task: оркестратор — приёмка таблицы 2a812b1c6
 - [x] Task: S (`general-purpose`) — чистка по принятой таблице a93a90752
 - [x] Task: оркестратор — гейт фазы, коммит a93a90752
-- [~] Task: оркестратор — спорные случаи Ф1–Ф3 списком Нурболату (вердикт или запись `T-DEBT-<n>`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
+- [x] Task: оркестратор — спорные случаи Ф1–Ф3 списком Нурболату (вердикт или запись `T-DEBT-<n>`) 77b7fdd63
+- [x] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md) 3c3b406a6
 
-## Фаза 4: `runners/` по маркерам (56 файлов с маркером из 112)
+## Фаза 4: `runners/` по маркерам (56 файлов с маркером из 112) [checkpoint: 9d5353e05]
 
 Читаются только тесты с маркером. Маркер Б-15 здесь чаще всего — обычное утверждение об экране: `удалить` только при названном удалённом имени. Дубли story ↔ integration ↔ e2e — флаг `А?`, без чистки.
 
 - [x] Task: оркестратор — список файлов с маркером (`grep -rlE` по маркерам spec) в `inventory.md` 2a812b1c6
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 4а: `runners/u7-bot/src/**`, `runners/u7-bot/scripts`
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 4б: `runners/u7-bot/tests/**` (миры, хелперы, e2e)
-- [ ] Task: оркестратор — приёмка таблицы
-- [ ] Task: S (`general-purpose`) — чистка по принятой таблице
-- [ ] Task: оркестратор — гейт фазы, коммит
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 4а: `runners/u7-bot/src/**`, `runners/u7-bot/scripts` 698af3d54
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 4б: `runners/u7-bot/tests/**` (миры, хелперы, e2e) 698af3d54
+- [x] Task: оркестратор — приёмка таблицы 698af3d54
+- [x] Task: S (`general-purpose`) — чистка по принятой таблице 698af3d54
+- [x] Task: оркестратор — гейт фазы, коммит 698af3d54
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md) 9d5353e05
 
 ## Фаза 5: финал
 
-- [ ] Task: оркестратор — спорные случаи Ф4 и остаток: решение Нурболата или записи `T-DEBT-<n>`; отдельной записью — группа «А» и сплошное чтение `runners/` (флаги `А?` из таблицы)
-- [ ] Task: оркестратор — новые признаки строками в `conductor/debt/README.md` §3.1; запись T-DEBT-8 удалить из `conductor/debt/tests.md`
+- [x] Task: оркестратор — спорные случаи Ф4 и остаток: решение Нурболата или записи `T-DEBT-<n>`; отдельной записью — группа «А» и сплошное чтение `runners/` (флаги `А?` из таблицы) 77b7fdd63
+- [~] Task: оркестратор — новые признаки строками в `conductor/debt/README.md` §3.1; запись T-DEBT-8 удалить из `conductor/debt/tests.md`
 - [ ] Task: оркестратор — финальный гейт: `bun run check`, `CI=true bun test`, `bun run arch:check`; сравнение с базовой линией (тесты, файлы), свод «просмотрено N из N» по областям, критерии приёмки spec 1–7
 - [ ] Task: оркестратор — `summary.md`: удалено тестов и файлов по признакам и областям, спорные и их судьба, расход по ролям и моделям; живое знание — в каталог и реестр долга
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
