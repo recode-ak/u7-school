@@ -9,7 +9,7 @@
  */
 
 import { readdirSync } from 'node:fs';
-import { U7SchoolAppDef } from '@u7-scl/domain';
+import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { Glob } from 'bun';
 import {
   type ArchApp,
@@ -32,8 +32,8 @@ import {
 } from './domain-check';
 
 /**
- * Приложения под проверкой по Def и файлам модулей (D-97): состав школы — из
- * входа графа. Правила проекта для домена (импорты D-45, каталоги, граф,
+ * Приложения под проверкой по Def и файлам модулей (D-97): состав приложения —
+ * из входа графа. Правила проекта для домена (импорты D-45, каталоги, граф,
  * долг) — в `runDomainCheck`; каталог без модуля в `AppDef` — ARC-05.
  */
 export const ARCH_APPS: readonly ArchApp[] = [ExampleArch, DomainArch];
@@ -122,15 +122,15 @@ export async function runDebtCheck(root = '.'): Promise<string[]> {
 export async function runDomainCheck(root = '.'): Promise<string[]> {
   const code = await readPackageSources(root);
   const appCode = await readAppSources(root);
-  const graph = domainGraphOf(U7SchoolAppDef.modules);
+  const graph = domainGraphOf(OpenSchoolAppDef.modules);
   const dirs = readdirSync(`${root}/domain/src`, {
     withFileTypes: true,
   })
     .filter((d) => d.isDirectory())
     .map((d) => d.name);
-  const modules = U7SchoolAppDef.modules.map((m) => m.name);
+  const modules = OpenSchoolAppDef.modules.map((m) => m.name);
   return [
-    ...ArchChecker.defsOf(U7SchoolAppDef.modules).report(),
+    ...ArchChecker.defsOf(OpenSchoolAppDef.modules).report(),
     ...checkContractImports([...code, ...appCode], modules),
     ...checkDomainDirs(dirs, graph),
     ...checkDomainGraph(graph),

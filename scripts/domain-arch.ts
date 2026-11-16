@@ -7,7 +7,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ArchApp } from 'dmg-core/arch';
 import { GenLayout } from 'dmg-core/gen';
-import { U7SchoolGraph } from './u7-school.graph';
+import { OpenSchoolGraph } from './open-school.graph';
 
 const ROOT = join(import.meta.dir, '..');
 const layout = await GenLayout.read(ROOT);
@@ -26,7 +26,7 @@ const RUNNERS = readdirSync(join(ROOT, 'runners'), { withFileTypes: true })
  * Каталог домена без модуля в `AppDef` — ARC-05 (`checkDomainDirs`).
  */
 export const DomainArch: ArchApp = {
-  ...U7SchoolGraph,
+  ...OpenSchoolGraph,
   layout: (m) => layout.module(m),
   entry: 'contract',
   root: join(ROOT, 'platform/app/src'),

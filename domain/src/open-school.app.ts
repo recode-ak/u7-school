@@ -9,9 +9,9 @@ import { WishModuleDef } from './wish/contract';
 // gen:imports
 
 /** Манифест приложения: полный состав модулей (MAN-15). */
-export const U7SchoolAppDef = AppDef.define({
-  name: 'u7-school',
-  label: 'Школа u7',
+export const OpenSchoolAppDef = AppDef.define({
+  name: 'open-school',
+  label: 'Платформа школ Open School',
   description:
     'Обучение в потоках по курсам: пользователи, учебный контент, анкеты, желания пройти курс, взаимные проверки и досье студента.',
   scale: 'school',

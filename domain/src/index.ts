@@ -1,1 +1,1 @@
-export { U7SchoolAppDef } from './u7-school.app';
+export { OpenSchoolAppDef } from './open-school.app';

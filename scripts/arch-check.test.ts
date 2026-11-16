@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { U7SchoolAppDef } from '@u7-scl/domain';
+import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
 import { ARCH_APPS, assemblyPackages, runDomainCheck } from './arch-check';
 import { domainGraphOf } from './domain-check';
@@ -15,14 +15,17 @@ describe('arch:check', () => {
     const { code, lines } = run(ARCH_APPS);
     expect(code).toBe(0);
     expect(lines).toContain('arch:check example: нарушений — 0');
-    expect(lines).toContain('arch:check u7-school: нарушений — 0');
+    expect(lines).toContain('arch:check open-school: нарушений — 0');
     expect(lines.at(-1)).toBe('arch:check: нарушений нет');
   });
 
-  it('конфиг проверок берёт школу из входа графа, вход для других — contract (D-45, D-97)', () => {
-    expect(ARCH_APPS.map((a) => a.def.name)).toEqual(['example', 'u7-school']);
+  it('конфиг проверок берёт приложение из входа графа, вход для других — contract (D-45, D-97)', () => {
+    expect(ARCH_APPS.map((a) => a.def.name)).toEqual([
+      'example',
+      'open-school',
+    ]);
     expect(ARCH_APPS[1]).toMatchObject({
-      def: U7SchoolAppDef,
+      def: OpenSchoolAppDef,
       entry: 'contract',
     });
   });
@@ -36,7 +39,7 @@ describe('assemblyPackages: ARC-06 (D-53)', () => {
 
 describe('arch:check domain', () => {
   it('граф dependsOn домена — из AppDef, внешних модулей нет', () => {
-    expect(domainGraphOf(U7SchoolAppDef.modules)).toEqual({
+    expect(domainGraphOf(OpenSchoolAppDef.modules)).toEqual({
       user: [],
       course: ['user'],
       questionnaire: ['user'],
@@ -45,7 +48,7 @@ describe('arch:check domain', () => {
       'peer-review': ['user', 'stream'],
       dossier: [],
     });
-    expect(U7SchoolAppDef.modules.filter((m) => m.external)).toEqual([]);
+    expect(OpenSchoolAppDef.modules.filter((m) => m.external)).toEqual([]);
   });
 
   it('репозиторий — без нарушений домена и долга', async () => {

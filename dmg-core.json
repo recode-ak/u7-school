@@ -16,6 +16,6 @@
     "domain": "domain/src/{m}",
     "app": "modules/{m}/src",
     "domainImport": "@u7-scl/domain/{m}",
-    "appDef": "domain/src/u7-school.app.ts"
+    "appDef": "domain/src/open-school.app.ts"
   }
 }

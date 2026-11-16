@@ -13,9 +13,11 @@
 | `domain` | `domain/src/{m}` |
 | `app` | `modules/{m}/src` |
 | `domainImport` | `@u7-scl/domain/{m}` |
-| `appDef` | `domain/src/u7-school.app.ts` — генератор вставляет новый модуль в `modules` |
+| `appDef` | `domain/src/open-school.app.ts` — генератор вставляет новый модуль в `modules` |
 
-Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`): конфиг проверок собран из входа графа (`{ ...U7SchoolGraph, layout, … }`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`; срез `genprobe` в настоящих каталогах → biome, tsc, тесты, `ArchChecker`).
+**Имя приложения — `open-school`** (`AppDef`, корневой сегмент `id` графа): так будет называться платформа. Репозиторий, корневой пакет (`u7-school`) и scope (`@u7-scl`) переименуют позже — до тех пор имя приложения расходится с именем пакета (правило пакета: имя приложения — имя пакета без scope). «U7 School» — физическая школа, объект в данных, а не приложение.
+
+Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`): конфиг проверок собран из входа графа (`{ ...OpenSchoolGraph, layout, … }`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`; срез `genprobe` в настоящих каталогах → biome, tsc, тесты, `ArchChecker`).
 
 ## Новый прикладной пакет
 

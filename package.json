@@ -30,7 +30,7 @@
     "agents:check": "bun run scripts/agents-sync.ts --check",
     "arch:check": "bun run scripts/arch-check.ts",
     "gen": "dmg-core gen",
-    "graph": "dmg-core graph scripts/u7-school.graph.ts",
+    "graph": "dmg-core graph scripts/open-school.graph.ts",
     "oplog": "bun run scripts/oplog.ts",
     "data:audit": "bun run scripts/data-audit.ts",
     "deploy": "bash scripts/deploy.sh",

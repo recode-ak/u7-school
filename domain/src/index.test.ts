@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { U7SchoolAppDef } from './u7-school.app';
+import { OpenSchoolAppDef } from './open-school.app';
 
 test('пакет @u7-scl/domain загружается', async () => {
   const api = await import('@u7-scl/domain');
@@ -8,5 +8,5 @@ test('пакет @u7-scl/domain загружается', async () => {
 
 test('вход пакета отдаёт AppDef школы', async () => {
   const api = await import('@u7-scl/domain');
-  expect(api.U7SchoolAppDef).toBe(U7SchoolAppDef);
+  expect(api.OpenSchoolAppDef).toBe(OpenSchoolAppDef);
 });

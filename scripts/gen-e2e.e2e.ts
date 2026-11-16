@@ -97,7 +97,7 @@ test('тесты заготовок зелёные', async () => {
 
 test('arch:check без нарушений (раскладка приложения домена)', async () => {
   const domain = await import(`@u7-scl/domain/${MODULE}`);
-  // `U7SchoolAppDef` загружен до `gen` и срез не видит — своё приложение.
+  // `OpenSchoolAppDef` загружен до `gen` и срез не видит — своё приложение.
   const app: ArchApp = {
     ...DomainArch,
     def: AppDef.define({
