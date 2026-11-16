@@ -549,3 +549,9 @@ Red (`dmg-test-designer`, Sonnet): `page/wire/page-wire.test.ts`, `page/server/p
 Для аудита: размер строки клиента и `input` не ограничен — только длина идентификаторов.
 
 Кандидаты в чистку тестов (Ф7): `page-client.test.ts` «вызовы клиента несут только module, uc, input и причину» дублирует `toStrictEqual` в «вход маршрута…» и «exited в main…»; `page-wire.test.ts` «settled в тишине возвращается сразу» почти ничего не проверяет.
+
+## Итог среза Г (2026-11-16) — `dmg-ui` `99e62c7` (K4)
+
+Red (`dmg-test-designer`, Sonnet): `testing/channels-story.test.ts` — сторис `finishTasks` на диалоге и страницах; проверки (1)–(4) брифа **зелёные сразу** — ядро не различает каналы без правки кода; `checks/package-manifest.testing.test.ts` — новый кейс `arrayContaining` (red), список внутренних + `WirePorts`, `PageConnection`, `PageRegions`, `PageForms`. Уточнение: `stories` двух приложений — разные массивы с одними `StoryDef`, сравнение поэлементно по ссылке; `.set` — `toBe`. Ловушка для тестов: постоянный `requestIds` даёт отсев повтора «Запрос уже принят» — нужен счётчик.
+
+Автор (Sonnet): `testing/index.ts` — экспорт `./page` и `./example/pages`. Гейт оркестратора: biome 307 файлов, `tsc` чистый, 788 pass / 0 fail, 84 файла.
