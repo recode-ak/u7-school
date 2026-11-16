@@ -6,12 +6,6 @@
 
 ---
 
-### T-DEBT-8: аудит тестов по каталогу признаков
-- **Файлы:** все тесты (`**/*.test.ts`, включая `scripts/`)
-- **Дублирует:** не проверено — повод: страж `scripts/repo-layout.test.ts` (признак Б-15, некролог удалённых каталогов) ничего не охранял и давал ложный красный `check`; удалён по решению Нурболата.
-- **Решение:** пройти тесты по каталогу признаков [README.md](./README.md) §3.1 — прежде всего Б-15 и группа «В» («тест не может упасть»): найденное — чистка сразу или новые записи `T-DEBT-<n>`; новый признак — строкой в §3.1.
-- **Погашает:** трек `test-audit_20261116` (группы «Б» и «В» каталога; `runners/` — по маркерам).
-
 ### T-DEBT-9: ручные паспорта модулей и графа (Б-7)
 - **Файлы:** `domain/src/course/course.module.test.ts`, `domain/src/stream/stream.module.student.test.ts`, `domain/src/user/user.module.test.ts`, `domain/src/peer-review/peer-review.module.test.ts`, `domain/src/questionnaire/questionnaire.module.test.ts`, `domain/src/wish/wish.module.test.ts`, `domain/src/open-school.app.test.ts`, `scripts/open-school.graph.test.ts`, `modules/course/src/course.module.serves.test.ts`, `modules/dossier/src/dossier.module.test.ts` — тесты «паспорт»/«состав» модуля (`normalize`, перечни UC/ER/Job, `dependsOn`, корень графа)
 - **Дублирует:** соответствие реализации Def держит `tsc` (`satisfies ModuleMap<typeof …ModuleDef>`), `dependsOn` — `scripts/arch-check.test.ts::граф dependsOn домена` и ARC-04, агрегаты — MAN-13. Сам состав Def (какие UC в модуле) правилом не фиксируется: паспорт падает только от намеренной правки.
