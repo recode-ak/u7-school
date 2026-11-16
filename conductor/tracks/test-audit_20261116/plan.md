@@ -38,7 +38,7 @@
 6. `git diff --stat` фазы — только файлы среза, файлы прод-кода из флагов Б-13 и папка трека; `data/` не затронут.
 7. Ссылок на удалённые файлы в `conductor/architecture`, `conductor/debt`, `docs`, `scripts/*.ts` и в тестах проверок не осталось.
 
-## Фаза 1: подготовка и малые области — `scripts/`, `authoring/`, `platform/` (50 файлов, ~9 тыс. строк)
+## Фаза 1: подготовка и малые области — `scripts/`, `authoring/`, `platform/` (50 файлов, ~9 тыс. строк) [checkpoint: d650317b7]
 
 Малый объём: на нём отрабатываются формат таблицы и приёмка.
 
@@ -48,13 +48,13 @@
 - [x] Task: оркестратор — приёмка таблицы: критерии 1–2, суммы, выборка 10–15 % строк `удалить`, все `спорные` b4841686c
 - [x] Task: S (`general-purpose`) — чистка по принятой таблице: lcov до, удаление, осиротевшие фикстуры и импорты, ссылки на удалённые файлы, lcov после a941935ce
 - [x] Task: оркестратор — гейт фазы (критерии 3–7), коммит a941935ce
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) d650317b7
 
 ## Фаза 2: `domain/` (89 файлов, ~11 тыс. строк)
 
 Ожидаемые находки — Б-7 (паспорт Def, держатель — `arch:check`) и Б-8 (схема платформы, держатель — тест UC модуля).
 
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 2а: `course`, `dossier`, `stream`, `user`, корень `domain/src`
+- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 2а: `course`, `dossier`, `stream`, `user`, корень `domain/src`
 - [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 2б: `peer-review`, `questionnaire`, `wish`
 - [ ] Task: оркестратор — приёмка таблицы
 - [ ] Task: S (`general-purpose`) — чистка по принятой таблице
