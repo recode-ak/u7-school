@@ -8,11 +8,6 @@
 
 ---
 
-- [x] **Track: Ядро `dmg-ui` — способ описать приложение UI и его правила, нейтральный к каналу; учебный пример на двух учебных каналах; тег `v0.1.0`**
-*Link: [./tracks/dmg-ui-core_20261116/](./tracks/dmg-ui-core_20261116/)*
-
----
-
 - [?] **Кандидат: мессенджеры — общая часть `dmg-ui/chat-ui` (беседа, сообщение, порт мессенджера) и Telegram `dmg-ui/tg-bot` (порт Bot API); после `dmg-ui-core`**
 *Заготовка: [./roadmap/dmg-ui-chat.md](./roadmap/dmg-ui-chat.md), [./roadmap/dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md)*
 
