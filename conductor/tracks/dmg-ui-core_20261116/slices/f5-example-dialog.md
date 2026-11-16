@@ -644,3 +644,27 @@ Red-тесты своего коммита не имеют: входят в ко
 - `taskCard`: `back` «К списку», `complete` «Выполнить», `assign` «Назначить» (поле `assigneeId`). `assignedTasks`: `close` «Закрыть», выход `closed` «Поручения просмотрены», пример `two`.
 - Входы `ExampleDialogAppDef`: `start` «Мои задачи», `assigned` «Назначенные мне». Уведомления: «Вам назначена задача», «Поручение выполнено», данные `{ title }`, ссылка `assignedTasks.at({})`.
 - Вход `testing/index.ts` пока пуст — состав делает срез 4.
+
+## Итог среза 4 (2026-11-16) — `dmg-ui` `008c55c` (K6)
+
+Автор В (`general-purpose`, Opus). Гейт оркестратора: `bun run check` — biome 253 файла, `tsc` чистый, 593 pass, 0 fail, 70 файлов (было 537 + 49 red; +7 модульных `input-draft` и `ref-table`, +1 сценарий UI-06, −1 `ui-two-users`). Граф `ExampleDialogArch` — `reportArchCheck` код 0, пять рёбер `presents` от поставщика `dmg-ui-dialog`. Код `packages/core/src` не менялся. Снимков 7, просмотрены оркестратором.
+
+- **Новые:** `testing/dialog/` — `dialog.ts`, `dialog.types.ts`, `dialog-channel.ts`, `dialog-channel.const.ts`, `ref-table.ts`, `input-draft.ts`, `dialog-views.ts` (+`.types.ts`), `dialog-replies.ts`, `dialog-delivery.ts`, `dialog-identity.ts`, `dialog-traces.ts`, `dialog-renderer.ts`, `dialog-graph-provider.ts` (+`.types.ts`), `index.ts`, тесты `input-draft.test.ts`, `ref-table.test.ts`; `testing/example/dialog/` — `task-list.view.ts`, `task-card.view.ts`, `assigned-tasks.view.ts`, `task-notes.view.ts`, `task-lines.ts`, `example-dialog.views.ts`; `testing/preview/` — `example-preview.ts` (+`.types.ts`), `index.ts`, `__snapshots__/`.
+- **Изменены:** `checks/core-import-scanner.ts` (зоны канала и `preview/`, `BINDING_STUB` удалён), `testing/index.ts` (раздел 8), `example/index.ts`, `example/dialog/example-dialog.arch.ts` (настоящий `DialogGraphProvider`), `example/dialog/example-dialog.app.ts`.
+- **Удалён:** `testing/ui-two-users.test.ts`.
+
+**Правки red-тестов (решения оркестратора):**
+1. `dialog/dialog.test.ts` — в логе операций `input: { title: '[redacted]' }`: `title` помечен `F.sensitive` в учебном приложении, red-тест ждал открытое значение; название проверяется по реплике.
+2. `dialog-story.test.ts` — шаг 0: B открывает `start`, A создаёт задачу, экран B не перечитан (ревизия прежняя, реплик нет) — обратный случай фильтра по субъекту из `ui-two-users` (критерий 6, TST-08). Пересчитано: реплик B на шаге 1 — 1 → 2, на шаге 9 — 2 → 3; `listTasks` у B — «нет записей» → ровно одна, по запросу (`request:r-1`).
+
+**Находки о контракте канала (вход для брифа Ф6 и гайда «Пакет канала»):**
+1. Подписи действий: в `AnyScreenDef` нет `actions` и `locals` — канал берёт подписи через `UiIds.findScreen(id).normalize()` с кэшем; тянет сборку JSON Schema. Кандидат в ядро — `label` в `ActionView` и `LocalView`.
+2. `UiIds` не ищет уведомление по `id` — `DialogViews` держит свою карту.
+3. `RenderFlags.of` требует готового `Caller` — лишний `resolve` на каждое открытие экрана.
+4. В `CallerSource` нет места личности (язык, часовая зона) — опция `place` в `DialogChannelSpec` (по умолчанию `ru-RU`, `Asia/Oral`).
+5. Обходы С-2 сработали: `moved` декодируется `AddressCodec`, «Повторить» открывает тот же адрес.
+6. Ядро спрашивает подтверждение раньше проверки входа: канал сначала собирает поля, потом «Да/Нет», на «Да» — `act` с тем же входом и `confirmed: true`.
+
+**Решения по месту (приняты):** конструктор `DialogChannel` бросает на чужой канал приложения, `views.set !== app.set`, отсутствие входа `start`; `ScreenPresenter.for(def, render, caught?)` — свои тексты отказов по коду (в примере — `TOO_MANY_OPEN`); текст выхода — только из Def; «Экран уже закрыт» и «Действие сейчас недоступно» — без вариантов; неизвестная ссылка — «Такого варианта нет.»; отсев уведомлений — по ключу «уведомление + получатель + `eventId`»; `notify` и `resume` — методы `Dialog`; тексты политик — `DIALOG_TEXTS`; одно `as` — в `ScreenPresenter.text` (Т-12), данные уведомления — `v.parse` по схеме.
+
+**Вход для Ф6:** `ExampleRenderer = { screen(view: InstanceView): string; notification(n: NotificationPreview): string }`; `new ExamplePreview({ set, codes, renderer, context? })` — нужен только корень `dmg-ui`. Образцы для страничного канала: `DialogViews` (одно приведение), `DialogGraphProvider` (`presents` по `views.presented()`), `DialogIdentity`, `DialogTraces`, сборка вариантов `DialogReplies.options()`, таблица политик `Dialog.settle`; `InputDraft` и `RefTable` — только диалогу.
