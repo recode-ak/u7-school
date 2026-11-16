@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import { StepAr } from './step.ar';
-import { StepErrors } from './step.errors';
 import {
   FILE_ID,
   MODULE,
@@ -25,10 +24,6 @@ describe('StepAr.isPublished / moduleId', () => {
 
   it.each(['draft', 'archived'] as const)('%s — не опубликован', (status) => {
     expect(StepAr.restore(storedText(status)).isPublished()).toBe(false);
-  });
-
-  it('moduleId — модуль-владелец (связь, DOM-04)', () => {
-    expect(StepAr.restore(storedText('draft')).moduleId).toBe(MODULE);
   });
 });
 
@@ -120,13 +115,4 @@ describe('StepAr.summaryFor — для getStepsByLessons', () => {
       ).toBeUndefined();
     },
   );
-});
-
-describe('StepErrors', () => {
-  it('STEP_NOT_FOUND — not_found с payload', () => {
-    expect(StepErrors.NOT_FOUND.kind).toBe('not_found');
-    expect(StepErrors.NOT_FOUND.make({ stepId: STEP }).payload).toEqual({
-      stepId: STEP,
-    });
-  });
 });

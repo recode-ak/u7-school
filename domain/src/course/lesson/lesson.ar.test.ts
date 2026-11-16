@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import { LessonAr } from './lesson.ar';
-import { LessonErrors } from './lesson.errors';
 import { LESSON, MODULE, STEP_1, STEP_2, stored, T0 } from './lesson.fixture';
 
 // Перенос `a-root.test.ts`: `getVisibleFor` (6) на `viewFor(canSeeUnpublished)`.
@@ -17,10 +16,6 @@ describe('LessonAr.isPublished / moduleId', () => {
 
   it.each(['draft', 'archived'] as const)('%s — не опубликован', (status) => {
     expect(restore(status).isPublished()).toBe(false);
-  });
-
-  it('moduleId — модуль-владелец (связь, DOM-04)', () => {
-    expect(restore('draft').moduleId).toBe(MODULE);
   });
 });
 
@@ -92,14 +87,5 @@ describe('LessonAr.outline — вклад в снимок', () => {
       'lessonTitle',
       'stepIds',
     ]);
-  });
-});
-
-describe('LessonErrors', () => {
-  it('LESSON_NOT_FOUND — not_found с payload', () => {
-    expect(LessonErrors.NOT_FOUND.kind).toBe('not_found');
-    expect(LessonErrors.NOT_FOUND.make({ lessonId: LESSON }).payload).toEqual({
-      lessonId: LESSON,
-    });
   });
 });

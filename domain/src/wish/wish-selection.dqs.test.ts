@@ -21,10 +21,6 @@ describe('WishSelectionDqs.current — активное желание поль�
   const current = (wishes: WishAr[]) =>
     new WishSelectionDqs(wishes).current(USER, target);
 
-  it('нет желаний — нет текущего', () => {
-    expect(current([])).toBeUndefined();
-  });
-
   it('находит активное, даже если оно не первое (завершённые раньше)', () => {
     const active = wish('pending');
     expect(

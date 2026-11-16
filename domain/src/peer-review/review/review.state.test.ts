@@ -55,14 +55,6 @@ describe('ReviewDirectionSchema', () => {
   });
 });
 
-describe('ReviewState — даты', () => {
-  test('ISO-строка в дате отвергается', () => {
-    expect(parse(record({ createdAt: '2026-09-20T12:00' })).success).toBe(
-      false,
-    );
-  });
-});
-
 describe('ReviewState — форма', () => {
   test('authorOutcome — только 4-значные проекции', () => {
     for (const outcome of [

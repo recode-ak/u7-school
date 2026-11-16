@@ -20,14 +20,6 @@ const record = {
 // Фолбэк `updatedAt = createdAt` работает только в `StreamArDef.state` (D-36).
 const parse = (value: unknown) => v.safeParse(StreamArDef.state, value);
 
-describe('StreamState — даты (D-36)', () => {
-  it('ISO-строка в дате отвергается', () => {
-    const iso = '2026-06-02T08:30:00.000Z';
-    expect(parse({ ...record, updatedAt: iso }).success).toBe(false);
-    expect(parse({ ...record, startDate: iso }).success).toBe(false);
-  });
-});
-
 const optional = {
   telegramGroupId: '-100123',
   telegramGroupInvite: 'https://t.me/+abc',
@@ -37,8 +29,6 @@ const optional = {
   additional: 'Допы',
   targetAudience: 'Все',
 };
-
-const T = Date.UTC(2026, 5, 1, 10);
 
 const without = (key: string) => {
   const { [key]: _omitted, ...rest } = record as Record<string, unknown>;
@@ -72,18 +62,6 @@ describe('StreamState — поля', () => {
   });
 
   it.each<Row>([
-    {
-      title: 'принимает запись нового формата (числа, version)',
-      value: {
-        ...record,
-        startDate: Date.UTC(2026, 5, 1, 12),
-        createdAt: T,
-        updatedAt: T + 5,
-        version: 3,
-      },
-      valid: true,
-      output: (out) => expect([out.updatedAt, out.version]).toEqual([T + 5, 3]),
-    },
     {
       title: 'принимает все необязательные поля',
       value: { ...record, ...optional, enrollmentKey: 'секрет' },
@@ -124,10 +102,6 @@ describe('StreamState — поля', () => {
     {
       title: 'отклоняет неизвестный статус',
       value: { ...record, status: 'paused' },
-    },
-    {
-      title: 'отклоняет некорректную дату начала',
-      value: { ...record, startDate: 'вчера' },
     },
     {
       title: 'отклоняет пустой заголовок проекта в снимке',

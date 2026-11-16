@@ -82,20 +82,6 @@ describe('WishArDef.state', () => {
     }
   });
 
-  test('ISO-строка в дате отвергается', () => {
-    const iso = '2026-08-26T10:00';
-    expect(
-      v.safeParse(WishArDef.state, { ...base, createdAt: iso }).success,
-    ).toBe(false);
-    expect(
-      v.safeParse(WishArDef.state, {
-        ...base,
-        createdAt: created,
-        updatedAt: iso,
-      }).success,
-    ).toBe(false);
-  });
-
   test.each([
     [
       'legacy-поле courseId вместо target',

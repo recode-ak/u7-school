@@ -7,7 +7,7 @@ import { StudentProgressDqs } from './student-progress.dqs';
 // Перенос расчётов `StreamDs` (stream-ds.test.ts): computeProgress,
 // buildNavigationTree, buildLessonSteps, computeProjectLevelProgress,
 // computeStreamProjectProgress, getStepLessonProgress, computeStepTimeStats,
-// computeAvgTime, computeStudentRowSummary, computeStudentCard, stepPosition.
+// computeAvgTime, computeStudentCard, stepPosition.
 // Вход — студент (`StudentAr`) и снимок контента; даты — числа UTC.
 
 const P1 = '55555555-5555-4555-8555-555555555555';
@@ -299,22 +299,6 @@ describe('StudentProgressDqs.computeAvgTime', () => {
     expect(
       dqs(studentOf([done(A, 1), done(B, 5)])).computeAvgTime().medianMinutes,
     ).toBe(3);
-  });
-});
-
-describe('StudentProgressDqs.computeStudentRowSummary', () => {
-  it('2 из 4 шагов — 50%, медиана и доминирующая категория; без шагов — 0%, времени нет', () => {
-    const res = dqs(
-      studentOf([done(A, 2), done(B, 2)]),
-    ).computeStudentRowSummary();
-    expect(res.progress).toEqual({ completed: 2, total: 4, percent: 50 });
-    expect(res.medianTimeMinutes).toBe(2);
-    expect(res.dominantCategory).toMatchObject({ name: 'Спринтер', count: 2 });
-    expect(dqs(studentOf([])).computeStudentRowSummary()).toEqual({
-      progress: { completed: 0, total: 4, percent: 0 },
-      medianTimeMinutes: null,
-      dominantCategory: null,
-    });
   });
 });
 

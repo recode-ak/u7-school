@@ -67,7 +67,7 @@ describe('QuestionnaireAr.createStandard (Т6, Р7)', () => {
 });
 
 describe('QuestionnaireAr.createLikert (Т6)', () => {
-  it('анкета invited, kind likert, без вопроса; assessment не хранится', () => {
+  it('анкета invited, kind likert, без вопроса', () => {
     const ar = expectOk(QuestionnaireAr.createLikert(likertInput(), T0));
     const state = ar.snapshot();
     expect(state).toMatchObject({
@@ -79,7 +79,6 @@ describe('QuestionnaireAr.createLikert (Т6)', () => {
       createdAt: T0,
       updatedAt: T0,
     });
-    expect('assessment' in state).toBe(false);
   });
 
   it('единственное событие invited { questionnaireId, respondentId, kind: likert, ownerInfo }', () => {

@@ -22,46 +22,6 @@ const record = {
 // Фолбэк `updatedAt = createdAt` и `version = 0` — только в `LessonArDef.state` (D-36).
 const parse = (value: unknown) => v.safeParse(LessonArDef.state, value);
 
-describe('LessonState — даты и фолбэки (D-36)', () => {
-  it('нет version → version = 0, даты как есть', () => {
-    const res = parse(record);
-    expect(res.success).toBe(true);
-    expect(res.output).toMatchObject({
-      createdAt: T0,
-      updatedAt: T0 + 60 * 60_000,
-      version: 0,
-    });
-  });
-
-  it('ISO-строка в дате отвергается', () => {
-    const iso = '2026-07-08T18:35';
-    expect(parse({ ...record, createdAt: iso }).success).toBe(false);
-    expect(parse({ ...record, updatedAt: iso }).success).toBe(false);
-  });
-
-  it('нет updatedAt (так в данных у 2 уроков) → updatedAt = createdAt', () => {
-    const { updatedAt: _u, ...noUpdated } = record;
-    const res = parse(noUpdated);
-    expect(res.success).toBe(true);
-    expect(res.output).toMatchObject({ createdAt: T0, updatedAt: T0 });
-  });
-
-  it('запись нового формата (числа, version) проходит как есть', () => {
-    const res = parse({
-      ...record,
-      createdAt: T0,
-      updatedAt: T0 + 1,
-      version: 3,
-    });
-    expect(res.success).toBe(true);
-    expect(res.output).toMatchObject({
-      createdAt: T0,
-      updatedAt: T0 + 1,
-      version: 3,
-    });
-  });
-});
-
 describe('LessonState — поля (перенос entity.test.ts)', () => {
   it('принимает валидный урок и сохраняет поля', () => {
     const res = parse(record);

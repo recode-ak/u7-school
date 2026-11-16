@@ -37,16 +37,6 @@ describe('StepState — даты и фолбэки (D-36)', () => {
     });
   });
 
-  it('ISO-строка в дате отвергается', () => {
-    const iso = '2026-07-08T18:35';
-    expect(parse({ ...base, kind: 'text', createdAt: iso }).success).toBe(
-      false,
-    );
-    expect(parse({ ...base, kind: 'text', updatedAt: iso }).success).toBe(
-      false,
-    );
-  });
-
   it('запись нового формата (числа, version) проходит как есть', () => {
     const res = parse({
       ...base,

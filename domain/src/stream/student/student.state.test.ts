@@ -25,14 +25,6 @@ const record = {
 
 const parse = (value: unknown) => v.safeParse(StudentArDef.state, value);
 
-describe('StudentState — даты', () => {
-  it('ISO-строка в дате отвергается', () => {
-    const iso = '2026-06-02T08:30:00.000Z';
-    expect(parse({ ...record, updatedAt: iso }).success).toBe(false);
-    expect(parse({ ...record, enrolledAt: iso }).success).toBe(false);
-  });
-});
-
 type Row = { title: string; patch: Record<string, unknown>; valid?: boolean };
 
 describe('StudentState — разбор записи', () => {
@@ -68,10 +60,6 @@ describe('StudentState — разбор записи', () => {
     {
       title: 'kind уведомления вне списка — отказ',
       patch: { notices: [{ kind: 'x', sentAt: 1 }] },
-    },
-    {
-      title: 'дата зачисления — не дата — отказ',
-      patch: { enrolledAt: 'вчера' },
     },
   ])('$title', ({ patch, valid = false }) => {
     expect(parse({ ...record, ...patch }).success).toBe(valid);

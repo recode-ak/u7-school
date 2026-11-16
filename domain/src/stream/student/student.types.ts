@@ -168,13 +168,6 @@ export const TimeCategoryVo = v.pipe(
 );
 export type TimeCategory = v.InferOutput<typeof TimeCategoryVo>;
 
-/** Сводка студента для строки списка. */
-export type StudentRowSummary = {
-  readonly progress: Progress;
-  readonly medianTimeMinutes: number | null;
-  readonly dominantCategory: TimeCategory | null;
-};
-
 /** Данные карточки студента. */
 export const StudentCardVo = v.pipe(
   v.object({

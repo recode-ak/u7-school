@@ -6,7 +6,6 @@ import { USER } from './user.fixture';
 import { UserState } from './user.state';
 
 // Проверки схемы состояния пользователя (TST-09: логика модуля, не поля).
-// Фолбэки дат работают только в `UserArDef.state` (D-36).
 const record = {
   uuid: USER,
   name: 'Иван',
@@ -16,24 +15,6 @@ const record = {
 };
 
 const parse = (value: unknown) => v.safeParse(UserArDef.state, value);
-
-describe('UserState — даты и фолбэки', () => {
-  it('нет updatedAt и version → updatedAt = createdAt, version = 0', () => {
-    const res = parse(record);
-    expect(res.success).toBe(true);
-    if (res.success) {
-      const t = Date.UTC(2026, 5, 25, 12);
-      expect([res.output.createdAt, res.output.updatedAt]).toEqual([t, t]);
-      expect(res.output.version).toBe(0);
-    }
-  });
-
-  it('ISO-строка в дате отвергается', () => {
-    expect(parse({ ...record, createdAt: '2026-06-25T12:00' }).success).toBe(
-      false,
-    );
-  });
-});
 
 describe('UserState — роли и имя', () => {
   it('имя обрезается по краям', () => {

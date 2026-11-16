@@ -12,7 +12,6 @@ import type {
   StepPosition,
   StepTimeStats,
   StudentCard,
-  StudentRowSummary,
   TimeCategory,
 } from './student/student.types';
 
@@ -276,16 +275,6 @@ export class StudentProgressDqs {
     return {
       medianMinutes: Math.round(medianMs / MINUTE_MS),
       dominant: top && top.count > 0 ? top : null,
-    };
-  }
-
-  /** Сводка студента для строки списка: прогресс, медиана времени, преобладающая категория. */
-  computeStudentRowSummary(): StudentRowSummary {
-    const { medianMinutes, dominant } = this.computeAvgTime();
-    return {
-      progress: this.computeProgress(),
-      medianTimeMinutes: medianMinutes,
-      dominantCategory: dominant,
     };
   }
 

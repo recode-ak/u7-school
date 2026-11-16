@@ -349,3 +349,8 @@
 - Выборка: фолбэки дат (2а-3, 6, 7, 20, 30) — `withEntityDefaults` применяет `AggregateDef` для всех агрегатов, держатель `node_modules/dmg-core/src/domain/aggregate/aggregate.test.ts::state Def читает запись без updatedAt как updatedAt = createdAt` существует; 2а-23 — `computeStudentRowSummary` и `StudentRowSummary` вне теста не используются (метод DQS удаляется вместе с тестом); 2а-24 — держатели в `platform/app/tests/u7-app.test.ts` (`JOBS`) и `modules/stream/**/inactivity-sweep.job.test.ts` существуют; 2а-28 — `userSubject` строят 6 файлов тестов Policy. Принято.
 - Номера строк 2а аудитор не перепроверил командой — исполнитель чистки находит тест по имени.
 - Спорные Ф2 (28 строк) не чистятся — к решению на контрольной точке Ф3. Предложение «дубль в файле» (2а-11, 2а-33) как признак — туда же.
+
+### Гейт Ф2 (оркестратор, 2026-11-16)
+
+- `bun run check` зелёный, `arch:check` — 0; `CI=true bun test` — 3483 pass / 0 fail / 332 файла (после Ф1 − 34 теста, − 3 файла).
+- lcov до/после: падение только у `domain/src/stream/student-progress.dqs.ts` (215 → 208, удалён мёртвый `computeStudentRowSummary`, 2а-23).

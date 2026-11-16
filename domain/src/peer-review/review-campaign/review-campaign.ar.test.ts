@@ -154,16 +154,6 @@ describe('ReviewCampaignAr: окно жизни', () => {
   });
 });
 
-describe('ReviewCampaignAr: вопросы о составе', () => {
-  it('isSubject / isMentor', () => {
-    const c = ar();
-    expect(c.isSubject(UUIDS.subject)).toBe(true);
-    expect(c.isSubject(UUIDS.alice)).toBe(false);
-    expect(c.isMentor(UUIDS.mentor)).toBe(true);
-    expect(c.isMentor(UUIDS.subject)).toBe(false);
-  });
-});
-
 describe('ReviewCampaignAr: роль автора и адресаты (ФР-3)', () => {
   it('authorRoleOf: субъект, ментор; соученик и посторонний — не авторы', () => {
     const c = ar();

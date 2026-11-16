@@ -55,7 +55,6 @@ describe('CourseState — запись (перенос CourseSchema)', () => {
     ['пустой заголовок', { title: '' }],
     ['заголовок из пробелов', { title: '   ' }],
     ['пустое описание', { description: '' }],
-    ['некорректный createdAt', { createdAt: 'not-a-date' }],
   ])('отклоняет: %s', (_, patch) => {
     expect(parse({ ...record, ...patch }).success).toBe(false);
   });
@@ -67,44 +66,6 @@ describe('CourseState — прежний формат записи (старый
     const { moduleIds: _program, ...noProgram } = record;
     expect(parse({ ...noProgram, phases: [legacyPhase] }).success).toBe(false);
     expect(parse({ ...record, phases: [legacyPhase] }).success).toBe(false);
-  });
-});
-
-describe('CourseState — даты (D-36)', () => {
-  it('нет updatedAt и version → updatedAt = createdAt, version = 0', () => {
-    const res = parse(record);
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.output.createdAt).toBe(T0);
-      expect(res.output.updatedAt).toBe(T0);
-      expect(res.output.version).toBe(0);
-    }
-  });
-
-  it('ISO-строка в дате отвергается', () => {
-    expect(parse({ ...record, createdAt: '2026-07-08T18:35' }).success).toBe(
-      false,
-    );
-    expect(
-      parse({ ...record, updatedAt: '2026-07-08T18:35:20Z' }).success,
-    ).toBe(false);
-  });
-
-  it('запись нового формата (числа, version) проходит как есть', () => {
-    const res = parse({
-      ...record,
-      createdAt: T0,
-      updatedAt: T0 + 1,
-      version: 3,
-    });
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.output).toMatchObject({
-        createdAt: T0,
-        updatedAt: T0 + 1,
-        version: 3,
-      });
-    }
   });
 });
 

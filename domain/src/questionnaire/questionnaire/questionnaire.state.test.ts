@@ -75,12 +75,6 @@ describe('QuestionnaireState — даты и фолбэки', () => {
       expect(res.output.completedAt).toBe(T + 60 * 60_000);
     }
   });
-
-  it('ISO-строка в дате отвергается', () => {
-    const iso = '2026-06-01T10:00';
-    expect(parse({ ...legacyStandard, createdAt: iso }).success).toBe(false);
-    expect(parse({ ...legacyStandard, updatedAt: iso }).success).toBe(false);
-  });
 });
 
 type Row = {

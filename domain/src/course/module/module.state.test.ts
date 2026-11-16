@@ -27,39 +27,6 @@ const legacy = {
 // Фолбэк `updatedAt = createdAt` и `version = 0` — только в `ModuleArDef.state` (D-36).
 const parse = (value: unknown) => v.safeParse(ModuleArDef.state, value);
 
-describe('ModuleState — даты и фолбэки (D-36)', () => {
-  it('нет updatedAt и version → updatedAt = createdAt, version = 0', () => {
-    const res = parse(legacy);
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.output.createdAt).toBe(T0);
-      expect(res.output.updatedAt).toBe(T0);
-      expect(res.output.version).toBe(0);
-    }
-  });
-
-  it('ISO-строка в дате отвергается', () => {
-    const iso = '2026-07-09T08:30';
-    expect(parse({ ...legacy, createdAt: iso }).success).toBe(false);
-    expect(parse({ ...legacy, updatedAt: iso }).success).toBe(false);
-  });
-
-  it('запись нового формата (числа, version) проходит как есть', () => {
-    const res = parse({
-      ...legacy,
-      createdAt: T0,
-      updatedAt: T0 + 1,
-      version: 3,
-    });
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.output.createdAt).toBe(T0);
-      expect(res.output.updatedAt).toBe(T0 + 1);
-      expect(res.output.version).toBe(3);
-    }
-  });
-});
-
 describe('ModuleState — поля (перенос entity.test.ts)', () => {
   it('принимает поля Common + projects', () => {
     expect(parse(legacy).success).toBe(true);
