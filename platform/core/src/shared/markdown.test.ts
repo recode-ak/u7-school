@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  escapeMarkdown,
   type MdText,
   md,
   mdCodeBlock,
@@ -309,7 +308,7 @@ describe('mdConcat / mdJoin — композиция MdText', () => {
     const right = mdConcat(md`Заголовок\n`, part);
 
     // wrong: разметка part экранирована повторно (звёзды, подчёрки и слеши удвоены)
-    expect(String(wrong)).toBe(`Заголовок\n${escapeMarkdown(String(part))}`);
+    expect(String(wrong)).toBe('Заголовок\n\\*bold\\\\\\_имя\\*');
     // right: композиция сохраняет разметку, экранирование одинарное
     expect(String(right)).toBe('Заголовок\n*bold\\_имя*');
   });

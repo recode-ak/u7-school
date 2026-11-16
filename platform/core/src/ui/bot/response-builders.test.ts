@@ -110,12 +110,6 @@ describe('response-builders / kb', () => {
     kb(rows);
     expect(rows).toEqual([[{ text: 'A', code: 'a' }]]);
   });
-
-  test('детерминированность: равные аргументы — равный результат', () => {
-    expect(kb([[btn('A', 'a')]], { multiple: true })).toEqual(
-      kb([[btn('A', 'a')]], { multiple: true }),
-    );
-  });
 });
 
 describe('response-builders / btn и btnUrl', () => {

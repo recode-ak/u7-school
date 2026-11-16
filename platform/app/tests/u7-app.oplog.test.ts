@@ -262,7 +262,7 @@ describe('U7App: в логе операций нет персональных д
     }
   });
 
-  test('отказ registerGuest (TELEGRAM_ID_TAKEN) в логе есть, без telegramId', () => {
+  test('отказ registerGuest (TELEGRAM_ID_TAKEN) в логе есть', () => {
     const failed = parsed(lines).find(
       (r) =>
         r.op === 'registerGuest' &&

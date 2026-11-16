@@ -48,7 +48,7 @@
 | Подпуть | Содержимое | Потребители | Судьба |
 |---|---|---|---|
 | `./ui` | `UiApp`/`UiController`/`UiStory`, бот: `U7BotUiApp`, `BotController`, `U7BotUiStory`, сессии и `DialogCache`, `BotRequestContext`, построители ответов; `content-nav`, `pagination`, `UiEventContext` | `runners/u7-bot` (≈130 импортов) | заменяется `dmg-ui`; `content-nav` и `pagination` — проектные рендереры, в `runners/u7-bot` или в манифесты представлений (D-80) |
-| `./shared` | `Logger`/`ConsoleLogger`, `MdText` и `md*`, валидатор MarkdownV2, `now`, `serializeError`, `stringUtility` | бот, `platform/app`, `scripts/` (≈80 импортов) | `MdText` и валидатор — в рендер бота `dmg-ui`; логгер и `serializeError` — сверить с `dmg-core/app`; остаток — в `platform/app` или раннер |
+| `./shared` | `Logger`/`ConsoleLogger`, `MdText` и `md*`, валидатор MarkdownV2, `now`, `serializeError`, `truncateByWords` | бот, `platform/app`, `scripts/` (≈80 импортов) | `MdText` и валидатор — в рендер бота `dmg-ui`; логгер и `serializeError` — сверить с `dmg-core/app`; остаток — в `platform/app` или раннер |
 
 Цель (roadmap, п. 4): после `dmg-ui` пакета `@u7-scl/core` нет. Порядок — по контроллерам: эталонный переходит, остальные следуют; пока идёт переход, `./ui` живёт рядом с `dmg-ui`.
 

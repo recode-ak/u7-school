@@ -485,21 +485,6 @@ describe('BotUiStory — поверхность', () => {
     expect(JSON.stringify(warns[0]?.[2]).length).toBeLessThan(500);
     setGlobalLogger(undefined as unknown as Logger);
   });
-
-  test('handleCallback переопределён, handleMessage — дефолт ядра', async () => {
-    const story = new TestStory();
-    const session: BotSession = { dialog: { path: 'c/anketa', seq: 1 } };
-    const update: BotUpdate = { type: 'text', text: 'текст', telegramId: 1 };
-
-    expect(
-      await story.handleCallback('view', new GuestCaller(), session),
-    ).toEqual({});
-    // Дефолт — реплика-отказ (контракт «обязана ответить» соблюдён ядром)
-    expect(
-      (await story.handleMessage(update, new GuestCaller(), session)).notify
-        ?.text,
-    ).toContain('не принимаются');
-  });
 });
 
 describe('BotUiStory — делегаты билдеров ответов (ФР-2)', () => {

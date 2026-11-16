@@ -17,10 +17,6 @@ describe('DomainArch.layout', () => {
 });
 
 describe('DomainArch: корень сборки и раннеры (D-52)', () => {
-  it('корень сборки — platform/app/src', () => {
-    expect(DomainArch.root).toBe(join(ROOT, 'platform/app/src'));
-  });
-
   it('раннеры — src каждого runners/*', () => {
     expect(DomainArch.runners).toEqual([join(ROOT, 'runners/u7-bot/src')]);
   });

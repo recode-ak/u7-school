@@ -583,13 +583,6 @@ describe('BotController — handleError: errorExitRows (§10.20)', () => {
 });
 
 describe('BotController — утилиты', () => {
-  test('cb: префикс контроллера + action', () => {
-    const ctrl = new TestController([]);
-    // cb protected — проверяем через его использование в handleCallback не требуется:
-    // контракт фиксирован форматом 'controller:story:action'
-    expect(ctrl.name).toBe('learn');
-  });
-
   test('кнопка без обработчика → warn-лог с телеметрией (не молчим)', async () => {
     const warns: Array<[string, string, Record<string, unknown> | undefined]> =
       [];
@@ -617,11 +610,5 @@ describe('BotController — утилиты', () => {
     });
     expect(JSON.stringify(warns[0]?.[2]).length).toBeLessThan(500);
     setGlobalLogger(undefined as unknown as Logger);
-  });
-
-  test('getStories возвращает зарегистрированные стори', () => {
-    const hub = new SpyStory('hub');
-    const ctrl = new TestController([hub]);
-    expect(ctrl.getStories().map((s) => s.name)).toEqual(['hub']);
   });
 });

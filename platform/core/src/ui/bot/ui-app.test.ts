@@ -720,7 +720,7 @@ describe('BotUiApp — handleMessengerEvent и execute', () => {
 });
 
 describe('BotUiApp — init-каскад', () => {
-  test('init передаёт resolve и transport, getController сужен до BotController', async () => {
+  test('getController находит контроллер по имени', async () => {
     const ctrl = makeController('a');
     const uiApp = new TestUiApp([ctrl]);
     const sender = {

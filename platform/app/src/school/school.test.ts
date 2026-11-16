@@ -86,15 +86,6 @@ describe('SchoolSchema и сущность School', () => {
     expect(school.timeZone).toBe('Asia/Oral');
   });
 
-  test('U7_SCHOOL_STATIC содержит ожидаемые статические константы', () => {
-    expect(U7_SCHOOL_STATIC.id).toBe(U7_SCHOOL_ID);
-    expect(U7_SCHOOL_STATIC.name).toBe('U7 School');
-    expect(U7_SCHOOL_STATIC.contacts.phone).toBe('+7 777 287 8182');
-    expect(U7_SCHOOL_STATIC.mentors).toContain(
-      '8d9a56f6-51e7-49f0-ba58-2832b157e718',
-    );
-  });
-
   test('createSchool собирает валидный объект School из статики и переданных групп', () => {
     const school = createSchool({
       communityGroup: {

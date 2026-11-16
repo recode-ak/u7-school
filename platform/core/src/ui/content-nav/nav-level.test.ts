@@ -1,39 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { formatNavAddress, type NavLevel, parseNavAddress } from './types';
+import { formatNavAddress, parseNavAddress } from './types';
 
 describe('NavLevel & NavAddress (Ядро drill-down)', () => {
-  test('структура NavLevel содержит breadcrumbs, title, subtitle, children, prev, next, back', () => {
-    const level: NavLevel = {
-      breadcrumbs: ['📂 Уроки', 'Введение в web'],
-      subtitle: 'Проект состоит из 2 уроков',
-      children: [
-        {
-          id: 'b8c0a876-1234-4567-8901-abcdef123456',
-          index: 1,
-          title: 'Как устроен web',
-          emoji: '📝',
-          meta: '(3/3)',
-          status: 'completed',
-          enterable: true,
-          address: 'nav:lesson:b8c0a876-1234-4567-8901-abcdef123456',
-          children: [
-            {
-              title: 'Шаг 1',
-              status: 'completed',
-            },
-          ],
-        },
-      ],
-      prev: { address: 'nav:project:prev-id', label: '◀️ Пред. проект' },
-      next: { address: 'nav:project:next-id', label: 'След. проект ▶️' },
-      back: { address: 'nav:root', label: '⬅️ Назад к модулю' },
-    };
-
-    expect(level.breadcrumbs).toEqual(['📂 Уроки', 'Введение в web']);
-    expect(level.children?.length).toBe(1);
-    expect(level.children?.[0]?.status).toBe('completed');
-  });
-
   describe('formatNavAddress & parseNavAddress', () => {
     test('root адрес без id', () => {
       const addr = formatNavAddress('nav-tree', 'root');

@@ -44,11 +44,6 @@ describe('UiController', () => {
       TaskEvents.archived.name,
     ]);
   });
-
-  test('без стори — пустой список', () => {
-    const ctrl = new TestController('ctrl');
-    expect(ctrl.getEventSubscriptions()).toEqual([]);
-  });
 });
 
 describe('UiStory', () => {

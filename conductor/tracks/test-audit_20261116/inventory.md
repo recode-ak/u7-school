@@ -128,3 +128,9 @@
 - Уточнение к №1: после удаления `getCourses` файл `authoring/w3school/src/index.ts` пуст — удалить его и поле `module` в `authoring/w3school/package.json` (пакет — CLI через `bin`).
 - Уточнение к №13–19: класс `StringUtility` и экспорт `stringUtility` удаляются целиком (из `shared/index.ts` тоже), функция `truncateByWords` остаётся.
 - Спорные (21 строка) не чистятся: копятся до контрольной точки Ф3 — решение Нурболата или запись `T-DEBT-<n>`.
+
+### Гейт Ф1 (оркестратор, 2026-11-16)
+
+- `bun run check` зелёный, `arch:check` — 0; `CI=true bun test` — 3517 pass / 0 fail / 335 файлов (база − 34 теста, − 2 файла).
+- lcov до/после: покрытие упало у двух файлов — `authoring/w3school/src/index.ts` (12 → 0, удалён, №1) и `platform/core/src/shared/string-utility.ts` (133 → 11, класс удалён, №13–19). Остальные файлы — без падения.
+- Хвосты удалённого: алиас `@u7-scl/w3school` в `tsconfig.json` снят; `stringUtility` в `conductor/roadmap/dmg-ui-entry.md` заменён на `truncateByWords`.

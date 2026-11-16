@@ -106,32 +106,3 @@ describe('BotPaginator / indicator', () => {
     expect(p.indicator(paged.pages[0]!)).toBeUndefined();
   });
 });
-
-describe('BotPaginator / коды кнопок и лимит callback_data 64 байта', () => {
-  test('номер страницы — числовой сегмент: UUID-сжатие его не трогает', () => {
-    // Сжатие транспорта позиционно-независимо: сжимается каждый сегмент,
-    // являющийся ПОЛНЫМ UUID; числовой сегмент и имена остаются как есть.
-    const uuid = '3f2b8c1a-9d4e-4f6a-b7c8-112233445566';
-    const rawCode = `view-stream:program:${uuid}:12`;
-
-    const parts = rawCode.split(':');
-    const uuidRe =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const compressed = parts
-      .map((part) => (uuidRe.test(part) ? `~${part.slice(0, 8)}` : part))
-      .join(':');
-
-    // Числовой сегмент страницы доехал без изменений
-    expect(compressed).toBe('view-stream:program:~3f2b8c1a:12');
-  });
-
-  test('сжатый код с номером страницы + штамп — в лимите 64 байта', () => {
-    // Реалистичный worst case: имя стори + действие + сжатый UUID + номер
-    // страницы + штамп эпохи `:~<seq36>` от транспорта
-    const code = 'view-stream:program:~3f2b8c1a-3:12';
-    const stamp = ':~1z'; // seq=71 в base36 — с запасом
-    const full = code + stamp;
-
-    expect(Buffer.byteLength(full, 'utf8')).toBeLessThanOrEqual(64);
-  });
-});
