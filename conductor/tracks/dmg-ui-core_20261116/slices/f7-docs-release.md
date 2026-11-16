@@ -277,3 +277,60 @@ CODE-04 (комментарии: без истории трека, JSDoc ≤ 6 �
 - **K2 (три автора, Sonnet):** README (89 строк), два гайда (127 и 136), каталог правил (88), решения (89, 33 записи), `debt.md` (86, 14 записей), `llms.txt` (21), `scripts/consumer-smoke.sh` и `bun run smoke`. Проверка установки из клона с временным тегом: 21 / 7 / 5 / 39 экспортов, `tsc` у потребителя чистый.
 - **Расхождения брифа с кодом, принятые по коду:** `confirm`, `refresh`, `exits`, `examples` — поля манифеста, а не `ScreenCode`; предел 256 символов — длина идентификаторов, строка клиента — 64 КиБ; UI-11 считает любое входящее `reads`/`invokes`, включая узлы канала; UI-15 пропускает все внешние концы; `DeclaredSet` на сервере есть — для `listens` (`UiSession.on`), для UC его нет (D-UI-28); DEBT-UI-14 — из трёх лишних тестов жив один (`dmg-core-example.test.ts:82-102`), два убраны в `483f8ac`.
 - **На правки после аудита:** комментарии `testing/page/server/page-delivery.ts:11` и `testing/page/client/page-inbox.ts:10` ссылаются на D-UI-33 по поводу отсева повтора — верно D-UI-24.
+
+## Аудит документов (2026-11-16) — `documentarian`, Opus, `dmg-ui` `9716903`
+
+Найдено 4 error, 13 warn, 12 info. Вердикт: **нужны правки**, к релизу пока не готово. Все 4 error исправляются короткой правкой текста. Код и контракт менять не нужно, эскалаций нет.
+
+| Файл:строка | Что написано | Что в коде | Sev | Правка |
+|---|---|---|---|---|
+| guides/story-screen-notification.md:119, guides/channel-package.md:105, debt.md:23,25 | `InputRejection.text` | у `InputRejection` есть только `issues`, поле `text` — у `FieldIssue` (src/screen/action-input.types.ts, src/schema/schema-check.types.ts:2) | error | `InputRejection.issues[].text` (`FieldIssue.text`) |
+| story-screen-notification.md:70 | `CodeLoader.screen(def, () => import(...))` | загрузчик обязан вернуть `ScreenCode`, а не модуль: `async () => new (await import('./x.code')).XScreenCode()` (testing/example/example-codes.ts:12) | error | исправить пример по образцу example-codes.ts |
+| channel-package.md:132 | `reportArchCheck([ArchApp])`; образец — page-graph-provider.test.ts | сигнатура `reportArchCheck(apps, print, options?)` (dmg-core src/arch/arch-report.ts:20). «Код 1 и строку ID» проверяет page/graph/page-rules.test.ts:46 через `ArchReport` (testing/ui-arch.ts) | error | `reportArchCheck([app], print)`; ссылку заменить на page-rules.test.ts |
+| channel-package.md:30, :32 | `resolve(trace)` → `Caller`; `resolve(uuid, trace)` → `Caller` | оба возвращают `Promise<Result<Caller<U>, DomainError>>` (src/server/server.types.ts:20,25) | error | «→ `Result<Caller>`»: тот, кто пишет канал, реализует этот порт сам |
+| story-screen-notification.md:93 | `ScreenPreview.screen(def, …)` — как статический метод | метод экземпляра: `new ScreenPreview({ set, codes })` (src/runtime/screen-preview.ts:32,47) | warn | показать конструктор |
+| channel-package.md:116 | «Без `CallerSource.channel` у гостя отсева повторов нет» — в разделе о доставке уведомлений | это отсев повторов команд по `requestId` (D-56 dmg-core), ключ гостя — `channel.visitorId` (dmg-core command-replay.ts:128); к доставке не относится | warn | перенести в §8: «у гостя нужен `channel.visitorId`» |
+| channel-package.md:110, story-screen-notification.md:111 | повторный `requestId` → «Запрос уже принят» | `REQUEST_CONFLICT` — только при другом входе или пока первый запрос исполняется; повтор с тем же входом получает прежний итог (dmg-core core-errors.ts:89-93) | warn | уточнить условие |
+| channel-package.md:80 против :84 | «через провод не проходят `trace`…» | сообщение `signal` несёт `trace`, хоть и обезличенный (testing/page/wire/page-messages.ts:105) | warn | «не проходят след вызова и доставки; сигнал несёт обезличенный след» |
+| channel-package.md:83 | пределы, в том числе 256 символов, — «константы в `*.const.ts`» | 256 — это `MAX_ID` в page/wire/page-messages.ts:17 и `MAX_LENGTH` в src/server/client-input.ts:7 | warn | назвать эти два файла |
+| channel-package.md:73 | «один `UiGraphProvider` на набор» | имя поставщика уникально в графе, два набора не поддержаны (DEBT-UI-12) | warn | «один на граф (DEBT-UI-12)»; рядом сослаться на DEBT-UI-6 |
+| channel-package.md:72 | «UI-10 защищает такие узлы» (узлы канала с `listens`) | UI-10 видит узел только по ребру `refreshedBy`/`notifiedBy` (src/graph/rules/event-node-command.rule.ts:20); граф ядра узлов канала не строит | warn | добавить: «ребро к событию тоже ставит канал» |
+| channel-package.md:61 | у страничного канала «остальное — как в диалоге» | `unavailable: unknown` даёт заметку, а не бросок (page-client.ts:403); у `refused` нет своего текста для `caught`; адрес, который не декодировался, очищает область (:347), а не ведёт на вход | warn | перечислить отличия |
+| reference/rules.md:3 | «класс `GraphRule`» | это тип `{ id, check }` (dmg-core src/graph/graph-rule.types.ts:7) | warn | «тип» |
+| decisions.md:39 (D-UI-13) | «Сверх базового перечня…», «Исходное … разделено» | ссылка на перечень, которого в пакете нет, — это история | warn | изложить как знание: «UI-14 и UI-23 проверяют форму; переход — UI-03, выход — UI-04» |
+| decisions.md:53 (D-UI-19) | «Бросок кода экрана — дефект, а не исход» | бросок даёт исход `refused` с `SERVER_INTERNAL` и запись `defect` (src/runtime/action-run.ts `defect()`); гайд :85 говорит то же, что код | warn | «дефект: исход `refused` `SERVER_INTERNAL`» |
+| testing/page/server/page-delivery.ts:11, testing/page/client/page-inbox.ts:10 | `(D-UI-33)` об отсеве повтора | отсев повтора — D-UI-24 | warn | D-UI-24; в page-delivery — «(D-UI-24; форма сообщения — D-UI-33)» |
+| testing/page/client/page-client.ts:317 | `(design §4)` | ссылка на документ вне пакета; тест `track-references` её не ловит | warn | убрать ссылку или дать на channel-package.md §4 |
+| story-screen-notification.md:50 | в примере сторис только исход `closed` | у `TaskListScreenDef` есть и выход `created`; пример как есть даст UI-04 | info | добавить `created` или пометить «…» |
+| story-screen-notification.md:104 | UI-05 и UI-07 в списке «Экран» | это правила уровня приложения (rules.md, раздел 1) | info | перенести к «Канал/приложение» |
+| story-screen-notification.md:111,113,117,119 и channel-package.md:32,104,105,110 | ловушки `requestIds`, «нет / не твоё», `InputRejection`, `start()` в обоих гайдах | дубли одного факта | info | оставить в одном гайде, из другого сослаться |
+| channel-package.md:83 против decisions.md:89 (D-UI-33) | числа пределов в двух местах | дубль | info | в гайде сослаться на D-UI-33 или держать числа только в гайде |
+| reference/rules.md:70 | UI-15 «пропускает базовые ошибки ядра» | пропускает любой внешний конец, в том числе ошибки вне домена (catches-of-uc.rule.ts:20) | info | «пропускает все внешние концы: базовые ошибки ядра и ошибки вне домена (их ловит UI-22)» |
+| decisions.md:59 (D-UI-22) | command по событию сервер отклоняет «как дефект» | код считает это вводом клиента: `warn` и `SERVER_INTERNAL` (src/server/server-calls.ts:48) | info | «отказ `SERVER_INTERNAL` и `warn`» |
+| decisions.md:55 | «бросока» | — | info | «броска» |
+| channel-package.md:16 | `ActionView.fields`: «подпись, признак…» | поля `name`, `label`, `optional`, `choices`, `initial` (action-input.types.ts) | info | «признак необязательности» |
+| reference/rules.md:53 | «руководство по пакету канала» | в остальных документах — «гайд» | info | «гайд» |
+| channel-package.md:83 | «64 КиБ» | `MAX_CLIENT_TEXT` — 65 536 символов, не байт (wire/page-wire.const.ts:10) | info | «64 Ки символов» |
+| testing/page/server/page-connection.ts:115 | `(D-UI-33)` у перехвата броска `watch` | D-UI-33 об этом не говорит; ближе ERR-01 или раздел обходов в гайде | info | ERR-01 |
+| channel-package.md:122 | ARC-04 — «канал импортирует только публичные входы» | ARC-04 в dmg-core — о контрактах чужих модулей; ближе ARC-08 | info | оставить ARC-08 |
+
+Что сходится с кодом:
+- **Входы.** Четыре входа и их таблица в README совпадают с `src/index.ts`, `src/graph/index.ts`, `src/server/index.ts`, `testing/index.ts`. «Чего не тянет» подтверждается импортами.
+- **Правила.** Тексты нарушений UI-01…UI-23 и PG-01, PG-02, порядок `ui-rules.ts` и ограничения (UI-14 без `anyOf`, UI-12, UI-10, UI-11, UI-18, UI-03, UI-20) совпадают с кодом. Проверки репо в `checks/` описаны верно.
+- **Решения.** D-UI-1…12, 14–18, 20, 21, 23–33 совпадают с поведением кода.
+- **Долг.** У DEBT-UI-1…14 места существуют, суть верна.
+- **Расхождения брифа.** Пункты 1–9, 11, 12 отражены в документах. Пункт 10 (`numbering.md`) — на стороне u7-school, вне этого аудита.
+- **История.** Ссылок на трек, фазы, `conductor/` и u7-school в документах нет. Единственная историческая формулировка — D-UI-13 (в таблице).
+- **dmg-core.** Пути `node_modules/dmg-core/docs/{decisions.md, guides/graph-extension.md, llms.txt}` существуют. D-56, D-72, D-101, D-102, D-103, DEBT-3, ARC-08, ARC-13, ERR-01, ERR-06, ERR-07, TST-04, TST-08, TST-09 существуют и значат то, что о них сказано; спорный только ARC-04 (последняя строка таблицы).
+- **Комментарии с D-UI в коде.** Остальные 12 ссылок соответствуют решениям по смыслу.
+- **Словарь.** Термины едины во всех документах; расходится только «руководство» в rules.md:53.
+
+Проверено целиком: README.md, llms.txt, debt.md, story-screen-notification.md, channel-package.md, rules.md, decisions.md. Выборочно: ссылки и якоря не перепроверял — их проверяет тест `docs-links`.
+
+Проверки: только чтение (grep, чтение кода). `bun run check` не запускал — роль только читает.
+
+Кандидатов в чистку тестов вне DEBT-UI-14 не заметил.
+
+### Решения оркестратора — правки одним заходом (K3, автор — Sonnet)
+
+Правятся все `error` и `warn` и все `info` таблицы: каждая — правка строки. По дублям (`info`): факт остаётся в том гайде, чьему читателю он нужен для работы, второй гайд ссылается; числа пределов провода — только в гайде `channel-package.md`, D-UI-33 ссылается на него. Ссылка `(design §4)` в `page-client.ts:317` убирается, а шаблон «design §N» добавляется в сканер `track-references` (с тестом на подложенной строке). Повторный аудит не запускается, если правки не выходят за таблицу.
