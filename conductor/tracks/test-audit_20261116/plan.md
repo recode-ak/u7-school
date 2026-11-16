@@ -86,13 +86,13 @@
 - [x] Task: оркестратор — гейт фазы, коммит 698af3d54
 - [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md) 9d5353e05
 
-## Фаза 5: финал
+## Фаза 5: финал [checkpoint: 61bfb0f51]
 
 - [x] Task: оркестратор — спорные случаи Ф4 и остаток: решение Нурболата или записи `T-DEBT-<n>`; отдельной записью — группа «А» и сплошное чтение `runners/` (флаги `А?` из таблицы) 77b7fdd63
 - [x] Task: оркестратор — новые признаки строками в `conductor/debt/README.md` §3.1; запись T-DEBT-8 удалить из `conductor/debt/tests.md` d03221727
 - [x] Task: оркестратор — финальный гейт: `bun run check`, `CI=true bun test`, `bun run arch:check`; сравнение с базовой линией (тесты, файлы), свод «просмотрено N из N» по областям, критерии приёмки spec 1–7 3600b1955
 - [x] Task: оркестратор — `summary.md`: удалено тестов и файлов по признакам и областям, спорные и их судьба, расход по ролям и моделям; живое знание — в каталог и реестр долга 3600b1955
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md) 61bfb0f51
 
 ## Покрытие критериев spec
 
