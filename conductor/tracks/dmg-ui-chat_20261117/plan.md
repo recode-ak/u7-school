@@ -29,8 +29,8 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Переезд (dmg-ui 6807eab) — диалог, привязка примера, тесты и снимки переносятся в `chat-ui` (`git mv`, имена прежние); пустой каркас `tg-bot`
 - [x] Task: Приёмочный тест «одна сторис — два канала» (dmg-ui 6807eab, `acceptance/`) — на уровне монорепо, импорт по именам входов
 - [x] Task: Проверки установки (dmg-ui bfe34a5; smoke — ok, восемь входов) — список входов в `smoke`, `tsconfig`, biome
-- [~] Task: Ревью фазы и правки — дифф читается как перенос
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Ревью фазы и правки (dmg-ui df2caad; `error` нет, девять находок закрыты) — дифф читается как перенос
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) — автопроверка критериев фазы (Автопилот)
 
 Критерии фазы: `check` зелёный; в `packages/core` нет кода диалога; во входе `dmg-ui/testing` нет диалога; тест направлений и сканер слов (зелёный на коде, красный на фикстуре); список «старый тест → новый» без потерь; тестов не меньше базовой линии.
 
