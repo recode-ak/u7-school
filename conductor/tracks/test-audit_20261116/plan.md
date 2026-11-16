@@ -69,9 +69,9 @@
 - [x] Task: S (`general-purpose`, только чтение) — инвентаризация 3б: `stream`, `user` 2a812b1c6
 - [x] Task: S (`general-purpose`, только чтение) — инвентаризация 3в: `peer-review`, `questionnaire`, `wish` 2a812b1c6
 - [x] Task: оркестратор — приёмка таблицы 2a812b1c6
-- [~] Task: S (`general-purpose`) — чистка по принятой таблице
-- [ ] Task: оркестратор — гейт фазы, коммит
-- [ ] Task: оркестратор — спорные случаи Ф1–Ф3 списком Нурболату (вердикт или запись `T-DEBT-<n>`)
+- [x] Task: S (`general-purpose`) — чистка по принятой таблице a93a90752
+- [x] Task: оркестратор — гейт фазы, коммит a93a90752
+- [~] Task: оркестратор — спорные случаи Ф1–Ф3 списком Нурболату (вердикт или запись `T-DEBT-<n>`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
 
 ## Фаза 4: `runners/` по маркерам (56 файлов с маркером из 112)
