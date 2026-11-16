@@ -57,8 +57,8 @@
 - [x] Task: S (`general-purpose`, только чтение) — инвентаризация 2а: `course`, `dossier`, `stream`, `user`, корень `domain/src` 8626b7a41
 - [x] Task: S (`general-purpose`, только чтение) — инвентаризация 2б: `peer-review`, `questionnaire`, `wish` 8626b7a41
 - [x] Task: оркестратор — приёмка таблицы 8626b7a41
-- [~] Task: S (`general-purpose`) — чистка по принятой таблице
-- [ ] Task: оркестратор — гейт фазы, коммит
+- [x] Task: S (`general-purpose`) — чистка по принятой таблице 617b413a4
+- [x] Task: оркестратор — гейт фазы, коммит 617b413a4
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
 ## Фаза 3: `modules/` (86 файлов, ~12 тыс. строк)
