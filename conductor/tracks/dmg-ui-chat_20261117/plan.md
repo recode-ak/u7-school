@@ -47,7 +47,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Сообщение и помощники лимита (dmg-ui f0cd967; D-UI-35, D-UI-36)
 - [x] Task: Порт мессенджера, возможности, подставные мессенджеры (dmg-ui 83e515c; D-UI-37…40, DEBT-UI-16; smoke — ok, 15 и 4 экспорта)
 - [x] Task: Ревью фазы и правки (dmg-ui 8a6a846; `error` нет, одно `warn` и семь `note` разобраны; DEBT-UI-17)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md) — автопроверка критериев фазы (Автопилот)
 
 Критерии фазы: тест на каждый вид лимита и на запись в лог при обрезке; подставные мессенджеры различимы тестом возможностей; `check` зелёный.
 
