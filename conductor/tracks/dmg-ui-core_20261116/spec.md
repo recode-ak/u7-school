@@ -2,7 +2,7 @@
 
 ## Обзор
 
-Этап 2 порядка работ ([roadmap.md](../../roadmap.md)), первый из треков `dmg-ui` (D-100): ядро пакета — способ описать приложение UI и его правила поверх `dmg-core@0.5.1`. Ядро не знает каналов: мессенджеры и web добавляются пакетами каналов. Модель — [dmg-ui-design.md](../../roadmap/dmg-ui-design.md); что обязаны учесть spec — [dmg-ui-entry.md](../../roadmap/dmg-ui-entry.md). Образец расширения `dmg-core` — `node_modules/dmg-core/src/testing/example/screen/` и гайд `docs/guides/graph-extension.md` пакета.
+Этап 2 порядка работ ([roadmap.md](../../roadmap.md)), первый из треков `dmg-ui` (D-100): ядро пакета — способ описать приложение UI и его правила поверх `dmg-core@0.6.0` (след в корне пакета — D-102 пакета, бриф Ф4). Ядро не знает каналов: мессенджеры и web добавляются пакетами каналов. Модель — [dmg-ui-design.md](../../roadmap/dmg-ui-design.md); что обязаны учесть spec — [dmg-ui-entry.md](../../roadmap/dmg-ui-entry.md). Образец расширения `dmg-core` — `node_modules/dmg-core/src/testing/example/screen/` и гайд `docs/guides/graph-extension.md` пакета.
 
 Итог — тег `v0.1.0` репо `recode-ak/dmg-ui`. Код u7-school в треке не меняется: канал Telegram, срез web и контроллер `school` — следующие треки.
 
