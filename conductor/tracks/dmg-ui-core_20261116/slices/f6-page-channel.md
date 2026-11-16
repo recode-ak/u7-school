@@ -490,3 +490,17 @@ Peer-зависимости — только `dmg-core` и `valibot`. В `src` �
 - В `src` нет `init(`, полей с `!`, `any`; сканер слов на `src` — ноль; `dmg-core/app` — только в `src/server/`.
 - Срез А: в `src/runtime/ports.types.ts` нет `node`; маршрут UC — по `(module, uc)`; аудит безопасности — без `error`.
 - `package.json`: peer — ровно `dmg-core` (`^0.6.1`) и `valibot`; `dependencies` нет.
+
+## Итог среза А (2026-11-16) — `dmg-ui` `14d4489` (K1)
+
+Red (`dmg-test-designer`, Sonnet): 7 тестовых файлов `src/runtime/`, `src/server/`; 576 pass / 31 fail — только новая форма `UcCall`. Замечание дизайнера: command отклоняется по любому `eventId`, не только по выданному — передано автору.
+
+Автор (Opus): `UcCall = { module, uc, input } & UcCause`; новый `runtime/uc-calls.ts` (`UcCalls`: модуль по `set.app.modules[].useCases`, причина из `TraceJson`; след Job — `CodeDefect`); `ClaimedCause` вместо `ClaimedTraceJson`; маршрут по `(module, uc)` в объединении узлов, `OPERATION_NOT_FOUND { module, uc }`; command с любым `eventId` — `warn` и `SERVER_INTERNAL` до построения следа; уведомитель на новой форме с цепочкой события. Гейт оркестратора: `bun run check` — biome 256 файлов, `tsc` чистый, 607 pass / 0 fail, 71 файл; `dialog-story.test.ts`, `json-boundary.test.ts` — без правки.
+
+Решения автора вне брифа (на ревью):
+1. `UiSession.call` и `ServerCalls.call` принимают `raw: unknown` — честный тип недоверенного входа; `UiSession` по-прежнему `UcPort`.
+2. Признак «command по событию» вычисляет `ServerCalls` из причины.
+3. Внутренний путь уведомителя тоже проходит схему `ClaimedCause`.
+4. След Job у исполнителя → `CodeDefect` → `SERVER_INTERNAL`; ветка тестом не покрыта.
+
+Кандидат в чистку тестов (реестр долга `dmg-ui`, Ф7): `uc-routes.test.ts` «два одноимённых UC в узле — бросок» срабатывает на «UC вне приложения»; случай двух одноимённых UC одного модуля не покрыт.
