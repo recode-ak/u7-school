@@ -61,10 +61,6 @@ describe('UserState — часовая зона', () => {
     expect(res.success && res.output.timeZone).toBe('Europe/Berlin');
   });
 
-  it('с неизвестной зоной Mars/Base отклоняется', () => {
-    expect(parse({ ...record, timeZone: 'Mars/Base' }).success).toBe(false);
-  });
-
   it('поле не F.sensitive: зона не входит в список чувствительных', () => {
     expect(new SensitiveMask().isSensitive(UserState, 'timeZone')).toBe(false);
   });

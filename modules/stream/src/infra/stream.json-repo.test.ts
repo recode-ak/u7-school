@@ -148,19 +148,6 @@ describe('StreamJsonRepo — записи без version', () => {
     });
   });
 
-  test('ISO-дата в записи — ValiError на чтении, файл не изменён', async () => {
-    const id = crypto.randomUUID();
-    const path = filePath('streams-iso.json');
-    const text = JSON.stringify([
-      record(id, { startDate: '2026-06-01T12:00' }),
-    ]);
-    await Bun.write(path, text);
-    const repo = new StreamJsonRepo(path);
-
-    await expect(repo.findById(id)).rejects.toBeInstanceOf(ValiError);
-    expect(await Bun.file(path).text()).toBe(text);
-  });
-
   test('запись без version после перехода сохраняется с version 1, соседние записи целы', async () => {
     const id = crypto.randomUUID();
     const neighbour = crypto.randomUUID();

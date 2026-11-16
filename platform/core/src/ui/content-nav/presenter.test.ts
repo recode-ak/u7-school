@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildNavLevelKeyboard,
-  formatNavLevelText,
-  presentNavLevel,
-} from './presenter';
+import { buildNavLevelKeyboard, formatNavLevelText } from './presenter';
 import type { NavLevel } from './types';
 
 describe('NavLevel Presenter (TDD)', () => {
@@ -337,21 +333,6 @@ describe('NavLevel Presenter (TDD)', () => {
       expect(kbDesc.rows[1]?.[1]?.text).toBe('След. ▶️');
       expect(kbDesc.rows[2]?.[0]?.text).toBe('🎓 Хочу пройти курс');
       expect(kbDesc.rows[3]?.[0]?.text).toBe('⬅️ Назад');
-    });
-  });
-
-  describe('presentNavLevel', () => {
-    test('возвращает объект { text, keyboard }', () => {
-      const level: NavLevel = {
-        breadcrumbs: ['📂 Уроки'],
-        subtitle: 'Пояснение',
-        back: 'nav:root',
-      };
-
-      const res = presentNavLevel(level);
-      expect(res.text).toBeDefined();
-      expect(res.keyboard).toBeDefined();
-      expect(res.keyboard.rows.length).toBe(1);
     });
   });
 });

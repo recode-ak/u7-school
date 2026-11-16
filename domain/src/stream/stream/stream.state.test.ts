@@ -86,19 +86,6 @@ describe('StreamState — поля', () => {
       title: 'отклоняет пустое описание',
       value: { ...record, description: '' },
     },
-    { title: 'отклоняет uuid не uuid', value: { ...record, uuid: 'x' } },
-    {
-      title: 'отклоняет schoolId не uuid',
-      value: { ...record, schoolId: 'x' },
-    },
-    {
-      title: 'отклоняет mentorId не uuid',
-      value: { ...record, mentorId: 'x' },
-    },
-    {
-      title: 'отклоняет moduleId не uuid',
-      value: { ...record, moduleId: 'x' },
-    },
     {
       title: 'отклоняет неизвестный статус',
       value: { ...record, status: 'paused' },

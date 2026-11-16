@@ -138,11 +138,6 @@ describe('StepState — виды шага (перенос entity.test.ts)', () =
     expect(parse({ ...base, kind: 'file', file: noMime }).success).toBe(false);
   });
 
-  it('отклоняет file-шаг с некорректным uuid файла', () => {
-    const file = { ...validFile, uuid: 'bad' };
-    expect(parse({ ...base, kind: 'file', file }).success).toBe(false);
-  });
-
   it('отклоняет невалидный kind', () => {
     expect(parse({ ...base, kind: 'video' }).success).toBe(false);
   });

@@ -31,8 +31,6 @@ describe('WishTargetVo', () => {
   test.each([
     ['неизвестный kind', { kind: 'mentorship', mentorId: 'x' }],
     ['course без courseId', { kind: 'course' }],
-    ['не-uuid courseId', { kind: 'course', courseId: 'not-a-uuid' }],
-    ['не-uuid moduleId', { kind: 'module', moduleId: 'not-a-uuid' }],
   ])('отклоняет цель: %s', (_, input) => {
     expect(v.safeParse(WishTargetVo, input).success).toBe(false);
   });

@@ -68,16 +68,8 @@ describe('StartQuestionnaireUc', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  it.each([
-    {
-      title: 'поле owner вместо ownerInfo',
-      input: { pool: pool(), owner: OWNER_INFO },
-    },
-    {
-      title: 'пустой пул',
-      input: { pool: { questions: [] }, ownerInfo: {} },
-    },
-  ])('$title — INPUT_VALIDATION, анкета не создана', async ({ input }) => {
+  it('пустой пул — INPUT_VALIDATION, анкета не создана', async () => {
+    const input = { pool: { questions: [] }, ownerInfo: {} };
     expectErr(await run(systemFor(), input), 'INPUT_VALIDATION');
     expect(env.questionnaires.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);

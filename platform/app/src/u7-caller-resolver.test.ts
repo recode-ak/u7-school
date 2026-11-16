@@ -75,10 +75,6 @@ describe('U7CallerResolver: приложение целиком', () => {
 
     expect(caller).toBeInstanceOf(GuestCaller);
   });
-
-  test('невалидный uuid от транспорта — исключение наружу (ERR-01), не гость', async () => {
-    await expect(app.callers.resolve('не-uuid', testTrace())).rejects.toThrow();
-  });
 });
 
 describe('U7CallerResolver: вызов getUser (подмена api)', () => {

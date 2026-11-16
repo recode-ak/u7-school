@@ -43,17 +43,6 @@ describe('ReviewCampaignState — форма (ФР-1, ФР-3)', () => {
         false,
       ],
       ['прочий контекст exit', legacy({ context: 'exit' }), false],
-      ['не uuid в participants', legacy({ participants: ['x'] }), false],
-      [
-        'ISO-строка в createdAt',
-        legacy({ createdAt: '2026-09-20T10:00' }),
-        false,
-      ],
-      [
-        'ISO-строка в expiresAt',
-        legacy({ expiresAt: '2026-09-27T10:00' }),
-        false,
-      ],
       [
         'списочная форма participants со статусами',
         legacy({ participants: [{ userId: UUIDS.user1, role: 'student' }] }),

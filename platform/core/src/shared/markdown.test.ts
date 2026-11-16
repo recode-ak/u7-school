@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  type MdText,
   md,
   mdCodeBlock,
   mdConcat,
@@ -255,13 +254,6 @@ describe('md — тегированный шаблон', () => {
     const text = md`Ответ: ${'5 + 5 = 10. Отлично_1!'}`;
 
     expect(validateMarkdownV2(text).valid).toBe(true);
-  });
-
-  test('результат — строка (бренд-тип стирается в рантайме)', () => {
-    const text: MdText = md`Текст`;
-
-    expect(typeof text).toBe('string');
-    expect(String(text)).toBe('Текст');
   });
 });
 

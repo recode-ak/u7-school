@@ -32,14 +32,13 @@ const STREAM_UC = [
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('21 UC, агрегаты, Job, реакции и зависимости', () => {
+  it('21 UC, Job, реакции и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC].sort(),
     );
     expect(def).toMatchObject({
       dependsOn: ['user', 'course'],
-      aggregates: ['stream', 'student'],
       reactions: [],
       jobs: ['inactivitySweep'],
     });

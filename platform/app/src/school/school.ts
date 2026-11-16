@@ -1,5 +1,4 @@
-import { TimeZoneVo } from '@u7-scl/domain/shared';
-import * as v from 'valibot';
+import type { TimeZoneVo } from '@u7-scl/domain/shared';
 
 /** Идентификатор школы U7 в системе (связка со Stream.schoolId) */
 export const U7_SCHOOL_ID = 'a0000000-0000-4000-8000-000000000001';
@@ -19,64 +18,18 @@ export const U7_SCHOOL_STATIC = {
   mentors: ['8d9a56f6-51e7-49f0-ba58-2832b157e718'],
 } as const;
 
-/** Valibot-схема сущности школы */
-export const SchoolSchema = v.object({
-  id: v.pipe(v.string(), v.uuid('Некорректный формат UUID школы')),
-  name: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty('Имя школы не может быть пустым'),
-  ),
-  timeZone: TimeZoneVo,
-  description: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty('Описание школы не может быть пустым'),
-  ),
-  address: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty('Адрес школы не может быть пустым'),
-  ),
-  contacts: v.object({
-    phone: v.pipe(
-      v.string(),
-      v.trim(),
-      v.nonEmpty('Телефон школы не может быть пустым'),
-    ),
-    site: v.optional(
-      v.pipe(v.string(), v.trim(), v.nonEmpty('Сайт не может быть пустым')),
-    ),
-  }),
-  mentors: v.array(
-    v.pipe(v.string(), v.uuid('Некорректный формат UUID ментора')),
-  ),
-  communityGroup: v.object({
-    id: v.pipe(
-      v.number(),
-      v.integer('ID группы сообщества должен быть целым числом'),
-    ),
-    url: v.pipe(
-      v.string(),
-      v.trim(),
-      v.nonEmpty('URL группы сообщества не может быть пустым'),
-    ),
-  }),
-  studentGroup: v.object({
-    id: v.pipe(
-      v.number(),
-      v.integer('ID студенческой группы должен быть целым числом'),
-    ),
-    inviteUrl: v.pipe(
-      v.string(),
-      v.trim(),
-      v.nonEmpty('Ссылка студенческой группы не может быть пустой'),
-    ),
-  }),
-});
-
 /** Сущность школы платформы */
-export type School = v.InferOutput<typeof SchoolSchema>;
+export type School = {
+  id: string;
+  name: string;
+  timeZone: TimeZoneVo;
+  description: string;
+  address: string;
+  contacts: { phone: string; site?: string };
+  mentors: string[];
+  communityGroup: { id: number; url: string };
+  studentGroup: { id: number; inviteUrl: string };
+};
 
 /**
  * Фабрика сборки сущности School из статических данных и групп из окружения

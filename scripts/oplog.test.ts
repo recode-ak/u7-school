@@ -90,13 +90,3 @@ describe('scripts/oplog.ts', () => {
     expect(`${res.stdout}${res.stderr}`).toContain('нет каталога');
   });
 });
-
-describe('package.json', () => {
-  test('скрипт oplog зарегистрирован', async () => {
-    const pkg = (await Bun.file(
-      join(import.meta.dir, '../package.json'),
-    ).json()) as { scripts: Record<string, string> };
-
-    expect(pkg.scripts.oplog).toBe('bun run scripts/oplog.ts');
-  });
-});

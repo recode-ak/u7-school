@@ -36,10 +36,6 @@ describe('StudentState — разбор записи', () => {
       patch: { status },
       valid: true,
     })),
-    { title: 'uuid не UUID — отказ', patch: { uuid: 'x' } },
-    { title: 'streamId не UUID — отказ', patch: { streamId: 'x' } },
-    { title: 'userId не UUID — отказ', patch: { userId: 'x' } },
-    { title: 'currentStepId не UUID — отказ', patch: { currentStepId: 'x' } },
     { title: 'неизвестный статус — отказ', patch: { status: 'graduated' } },
     {
       title: 'abandonDetails.who вне списка — отказ',

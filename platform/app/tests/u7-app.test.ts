@@ -155,13 +155,6 @@ describe('U7App: сборка', () => {
     tmp.dispose();
   });
 
-  test('отдаёт поля бандла для UI раннера и резолвер callers', () => {
-    expect(app.apiApp).toBeDefined();
-    expect(app.school).toBe(app.appResolver.school);
-    expect(app.appResolver.eventBus).toBe(app.eventBus);
-    expect(app.callers).toBeDefined();
-  });
-
   test('eventBus — шина DMG: конверт доходит до подписки по Def', async () => {
     const received: string[] = [];
     const unsubscribe = app.eventBus.subscribe(

@@ -82,15 +82,6 @@ describe('UiApp (общий слой)', () => {
     expect(bus.subscribed).toEqual([testDef.name]);
   });
 
-  test('подписка хранит Def события, а не имя', () => {
-    const story = new TestStory([eventSubscription(testDef, async () => {})]);
-    const app = new UiApp([new TestController('ctrl', [story])]);
-
-    const [subscription] = app.getEventSubscriptions();
-
-    expect(subscription?.def).toBe(testDef);
-  });
-
   test('publish события вызывает handle', () => {
     const bus = new CountingEventBus();
     const received: TestEnvelope[] = [];

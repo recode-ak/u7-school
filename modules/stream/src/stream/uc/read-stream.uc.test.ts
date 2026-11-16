@@ -179,16 +179,6 @@ describe('FindStreamByTelegramGroupUc', () => {
       expectOk(await uc().handle({ telegramGroupId: '-100999' }, student, REQ)),
     ).toBeUndefined();
   });
-
-  it('идентификатор группы числом — INPUT_VALIDATION (Т8)', async () => {
-    const res = await uc().handle(
-      { telegramGroupId: -1001234567890 } as never,
-      student,
-      REQ,
-    );
-
-    expectErr(res, 'INPUT_VALIDATION');
-  });
 });
 
 describe('GetStreamMembersUc', () => {

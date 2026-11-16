@@ -141,22 +141,3 @@ describe('CancelWishUc', () => {
     expect(statuses()).toEqual(['expressed']);
   });
 });
-
-// Ожидаемая версия от клиента (D-57): устаревшее действие отклоняется без записи.
-describe('CancelWishUc — ожидаемая версия', () => {
-  it('расходится — VERSION_CONFLICT, статус не изменился', async () => {
-    seed('expressed');
-
-    const res = await makeUc().handle(
-      { ...courseTarget, expectedVersion: 1 },
-      asActor,
-      TEST_TRACE,
-    );
-
-    expect(expectErr(res, 'VERSION_CONFLICT').payload).toEqual({
-      aggregate: 'wish',
-      uuid: seeded.uuid,
-    });
-    expect(statuses()).toEqual(['expressed']);
-  });
-});

@@ -1,5 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { join } from 'node:path';
+import { afterAll, describe, expect, test } from 'bun:test';
 import {
   ReviewCampaignAr,
   type ReviewCampaignState,
@@ -12,7 +11,7 @@ import { ReviewCampaignJsonRepo } from './review-campaign.json-repo';
 
 // Перенос legacy `infra/db/review-campaign-json-repo.test.ts` на VersionedRepository
 // + блок «записи без updatedAt и version» (образец — wish.json-repo.test.ts). Только временный каталог
-// и чтение фикстуры `data/fixtures` (запись — никогда).
+// (данные `data/` не читаются и не пишутся).
 
 const tmpDir = TempDir.create('review-campaign-json-repo-');
 afterAll(() => tmpDir.dispose());
@@ -189,6 +188,24 @@ describe('ReviewCampaignJsonRepo: записи без updatedAt и version', () 
     expect(raw.filter((r) => r.uuid === row.uuid)).toHaveLength(1);
     expect(raw).toHaveLength(1);
   });
+
+  test('save новой кампании рядом с записями старого формата не теряет существующие', async () => {
+    const rows = [
+      legacyRow(),
+      legacyRow({
+        scopeId: IDS.scope2,
+        subjectId: IDS.bob,
+        participants: [IDS.alice],
+      }),
+    ];
+    const repo = await repoWith('legacy-save-new.json', rows);
+
+    await repo.save(make({ scopeId: IDS.scope2, subjectId: IDS.carol }));
+
+    for (const row of rows) {
+      expect((await repo.findById(row.uuid))?.uuid).toBe(row.uuid);
+    }
+  });
 });
 
 describe('ReviewCampaignJsonRepo: невалидная запись (строгий разбор)', () => {
@@ -218,41 +235,5 @@ describe('ReviewCampaignJsonRepo: невалидная запись (строг�
     expect(await repo.findBySubject(IDS.scope, IDS.alice)).toBeUndefined();
     expect(await repo.findActiveBySubject(IDS.alice, T0)).toEqual([]);
     expect(await Bun.file(path('absent.json')).exists()).toBe(false);
-  });
-});
-
-// Фикстуры только читаются (копировать/писать в data/fixtures нельзя): репозиторий
-// над копией во временном каталоге.
-describe('ReviewCampaignJsonRepo: фикстуры data/fixtures (чтение)', () => {
-  const fixture = join(
-    import.meta.dir,
-    '../../../../data/fixtures/peer-review/campaigns.json',
-  );
-  let rows: { uuid: string; scopeId: string; subjectId: string }[];
-
-  beforeAll(async () => {
-    rows = await Bun.file(fixture).json();
-    await Bun.write(path('fixture-copy.json'), await Bun.file(fixture).text());
-  });
-
-  test('все записи фикстуры читаются новой схемой, version 0, updatedAt = createdAt', async () => {
-    const repo = new ReviewCampaignJsonRepo(path('fixture-copy.json'));
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      const state = (
-        await repo.findBySubject(row.scopeId, row.subjectId)
-      )?.snapshot();
-      expect(state?.uuid).toBe(row.uuid);
-      expect(state?.version).toBe(0);
-      expect(state?.updatedAt).toBe(state?.createdAt as number);
-    }
-  });
-
-  test('save новой кампании поверх копии фикстуры не теряет существующие', async () => {
-    const repo = new ReviewCampaignJsonRepo(path('fixture-copy.json'));
-    await repo.save(make({ scopeId: IDS.scope2, subjectId: IDS.carol }));
-    for (const row of rows) {
-      expect((await repo.findById(row.uuid))?.uuid).toBe(row.uuid);
-    }
   });
 });
