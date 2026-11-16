@@ -1007,3 +1007,134 @@ new DeclaredReads({ owner: 'Уведомление x', node, reads: def.reads, u
   - тексты `defect` (аудит).
 
 Проверенные ID: CODE-01…04, `typescript.md` (`any` нет, все `as` обоснованы, типы в `*.types.ts`, JSDoc не длиннее 6 строк), TST-04, TST-05, TST-08, TST-09, TST-10, ERR-01, ERR-07, ARC-04, ARC-08, ARC-13 (UI-18 расширен, своего префикса нет), правила трека (нет `init(` и полей с `!`; `runtime/` без `/app` и `/graph`).
+
+## Итог доработки по аудиту и ревью (2026-11-16) — `dmg-ui` `1b88f89`, `f261690`
+
+Гейт оркестратора после каждого блока: `bun run check` зелёный; итог — 501 тест в 58 файлах. В `packages/` и `checks/` нет ссылок на номера брифа; `dmg-core/app` — только в `src/server/`.
+
+**Решения оркестратора по отчётам:**
+- **Command UC со следом события** остаётся `SERVER_INTERNAL` и `logger.error`: честный исполнитель такого не шлёт, это дефект.
+- **«Ловушка Bun» из отчёта Д-А — это известная K-20261104-uv2x (chronicle):** `toMatchObject` с асимметричным матчером в Bun 1.4.4 заменяет свойство проверяемого объекта матчером; дело не в порядке проверок, а в мутации объекта. Перепроверено на минимальном примере. В тестах пакета такой `toMatchObject` — последняя проверка объекта (три места в `runtime/*.test.ts`); правило для следующих фаз — не вкладывать асимметричные матчеры в `toMatchObject` на объекте, который проверяется дальше.
+- **Слабые тесты лога:** `MemoryLogger` пакета `dmg-core` не хранит meta — тесты проверяют только уровень записи. Вход для Ф7 (замечание к платформе, без действия в треке).
+
+### Блок Д-А (автор А) — `1b88f89`
+
+#### Файлы (`~/dev/tools/dmg/dmg-ui/packages/core`)
+
+**Новые:**
+- `src/screen/code-defect.ts` — класс `CodeDefect` (дефект, найденный ядром, текст только из имён) и `CodeDefect.textOf(error, stage)`. Это единственное место, где текст причины получается из `unknown`.
+- `src/screen/action-context.types.ts` — сюда переехал `ActionContext`, цикл каталогов `screen/` ↔ `runtime/` убран.
+- `src/runtime/signal-inbox.ts` — копит сигналы, пришедшие во время загрузки.
+
+**Изменённый код:**
+- `src/runtime/`: `action-run.ts`, `context.types.ts`, `declared-reads.ts`, `instance-records.ts`, `screen-instance.ts`, `screen-instance.types.ts`, `screen-runtime.ts`, `screen-runtime.types.ts`, `screen-unit.ts`, `screen-unit.types.ts`, `ui-observer.types.ts`
+- `src/screen/screen-logic.ts`, `src/screen/screen-code.types.ts`, `src/index.ts`
+
+**Тесты и фикстуры:**
+- `src/runtime/`: `code-loaders`, `json-boundary`, `screen-instance`, `screen-refresh`, `screen-runtime`, `screen-unit`, `ui-observer` (`.test.ts`)
+- `src/graph/ui-graph-provider.test.ts` — только имена `describe`
+- `checks/package-manifest.test.ts`
+- `testing/ui-runtime-fixture.ts`, `testing/ui-notification-code.ts`
+
+#### Что изменилось по пунктам
+
+1. **Подписка и загрузка.** Сначала подписка, потом загрузка; сигналы за время загрузки дают одно перечитывание со следом последнего. Если загрузка или перечитывание не `ready` — подписка снимается, накопленные сигналы отбрасываются, ревизия не растёт.
+2. **Объединение сигналов.** В очереди не больше одного ожидающего перечитывания, след — последнего сигнала.
+3. **Текст дефекта.**
+   - Броски ядра (`DeclaredReads`, `ActionRun`, `ScreenUnit`, `ScreenLogic`) теперь `CodeDefect`, текст только из имён. «не объявил UC» остался.
+   - `ScreenLogic` пишет пути полей (`v.getDotPath`) вместо `v.summarize`.
+   - Чужой бросок попадает в запись как этап и `error.name` без `message`.
+   - Сырой бросок уходит в `ScreenRuntimeSpec.faults?: (fault: UiFault) => void`, где `UiFault = { node; trace: TraceJson; error: unknown }`. Тип экспортируется из корня.
+4. **Бросок слушателя `onChange`** уходит в `faults`; исход и запись `outcome` сохраняются.
+5. **Ревизия снимка** не `Number.isSafeInteger` или меньше нуля — отказ `malformed`. Отсутствующая ревизия — тоже `malformed`.
+6. **Имя действия не из манифеста** — записи `acted` и `outcome` идут с `id` экрана.
+7. **Чистка.**
+   - Ссылки на номера брифа и фаз убраны из `runtime/`, фикстур шага А и `graph/ui-graph-provider.test.ts` (два имени `describe`).
+   - Мёртвая ветка `load?.()` убрана: `ScreenUnit` держит загрузчик, проверенный в конструкторе.
+   - `ScreenInstance` выходит из корня только типом.
+8. **Тесты.** Новые по каждому пункту выше. Ветки без тестов: `CodeLoaders` (два загрузчика на один экран, загрузчик вне набора, сбой загрузки не кэшируется), `codes.set !== set`, ревизия после `restore`, `act` на экземпляре в отказе, `local` при `closed`/`unknown`/`disabled`, бросок порта UC, `open` при сбое загрузчика. Плюс правки из блока «Изменённые ожидания тестов».
+9. Исход `stayed` при отказе перечитывания на месте не менял.
+
+Порты (`UcPort`, `RefreshPort`, `RefreshSignal`) не менялись.
+
+#### Изменённые ожидания тестов
+- `checks/package-manifest.test.ts`: `ScreenInstance` убран из списка значений корня (п. 7).
+- `json-boundary.test.ts`: `toEqual` → `toStrictEqual` (п. 8).
+- Удалены дубль сценария `Jump` в `ui-observer.test.ts` (TST-08) и тавтология «полный код — юнит собран» в `screen-unit.test.ts` (TST-09).
+- В фикстуру `RuntimeKit` добавлено поле `faults: UiFault[]` (только setup).
+
+#### Отклонения и решения по месту
+- `local` при дефекте кода передаёт в `faults` бросок со следом последней загрузки — как и запись `defect`.
+- Прямой вызов `refresh(signal)` на закрытом экземпляре или экземпляре в отказе ничего не делает. Это согласовано с «в отказе сигналов нет», но повторить загрузку после отказа сейчас нельзя — это уже записано входом для брифа Ф5.
+- Отказ загрузчика кода по-прежнему отклоняет `open` — теперь это закреплено тестом.
+- `faults`, который сам бросил, гасится, чтобы диагностика не рвала исполнение.
+
+#### Находка: ловушка Bun 1.4.4
+После `expect(x).toMatchObject({ text: expect.stringContaining(...) })` следующий `expect(str).not.toContain(...)` в том же тесте ложно проходит. Воспроизвёл на минимальном примере. Обходится порядком: `not.toContain` ставить до `toMatchObject`. Новый тест на путь поля из-за этого сначала был ложно зелёным — порядок поправил, после этого он стал красным, как и должен. Стоит проверить такой порядок в остальных тестах репо и занести в chronicle.
+
+#### Что нужно знать автору Б
+- Текст дефекта для Д-Б.6 — `CodeDefect.textOf(error, stage)` из `../screen/code-defect`. В корень класс не выходит, чтобы не менять точный список корня. Им можно заменить три `instanceof Error ? message : String` в `server-calls.ts` и `ui-notifier.ts`.
+- `DeclaredReads` теперь бросает `CodeDefect`; сигнатура та же.
+- `ActionContext` теперь в `src/screen/action-context.types.ts`; из корня он экспортируется как раньше.
+- Ссылки на бриф остались в `testing/ui-two-users.test.ts` и `src/server/**` — это его часть по Д-Б.7.
+
+### Блок Д-Б (автор Б) — `f261690`
+
+#### Изменённые файлы
+Репо `~/dev/tools/dmg/dmg-ui`.
+
+**Код `packages/core/src/server/`:**
+- `server-calls.ts`, `server-calls.types.ts` — вместо `ResolveCaller` теперь `CallScope<U> = { trace(claimed), resolve(trace) }`, добавлен тип `ClaimedTrace`.
+- `ui-session.ts`, `uc-routes.ts`, `uc-routes.types.ts` (тип `RouteNode`), `ui-server.ts`.
+- `ui-notifier.ts` и новый `ui-notifier.types.ts` (тип `NotifyEvent`).
+- `recipient-list.ts`, `server.types.ts`, `ucs-dispatch.types.ts`, `json-record.ts`, `index.ts`.
+
+**Тесты:**
+- `src/server/`: `ui-session.test.ts`, `uc-routes.test.ts`, `ui-notifier.test.ts`, `ucs-dispatch.test.ts`, `render-flags.test.ts`;
+- `testing/ui-two-users.test.ts` (только шапка);
+- `checks/package-manifest.test.ts` (убран дубль-тест «сервер в корень не попадает»).
+
+#### Что сделано по пунктам
+1. **След клиента сервер пересобирает сам.**
+   - У `CallerSource` появилось поле `channel?: TraceChannel`.
+   - Причина-запрос: `Trace.fromRequest({ requestId, correlationId, channel })`, канал берётся из сессии. Поля `generated` и `channel` клиента схема не принимает.
+   - Причина-событие: принимается только `eventId`, который сессия сама выдала сигналом. Сессия помнит до 256 последних сигналов и очищает память в `close()`. Неизвестный `eventId` — отказ `INPUT_VALIDATION` с путём `trace`.
+   - Причина-прогон Job — не по схеме, отказ.
+   - Сигнал клиенту несёт обезличенный след `{ cause: { kind: 'event', eventId }, correlationId: eventId }`.
+   - Чтение уведомителя идёт внутренним путём: `CallScope` уведомителя подставляет настоящий след события.
+2. **Узлы уведомлений закрыты для сессии.** `UcRoutes` собирается двумя фабриками: `forSession` (экраны и узлы канала) и `forNotifications` (только `reads` уведомлений).
+3. **Длина строк клиента.** `node`, `uc`, `requestId`, `eventId`, `correlationId` — от 1 до 256 символов; иначе `INPUT_VALIDATION`.
+4. **Повторный `start()`** бросает. После остановки запуск снова допустим. Отписка устаревшего запуска ничего не делает.
+5. **ERR-07 в уведомителе.**
+   - Отказ (резолвер, чтение, UC получателей) — запись `refused` и `logger.warn` с кодом.
+   - Дефект кода — запись `defect` и `logger.error`.
+   - Сбой бэкенда UC получателей (бросок из `RecipientList`) — `logger.error` и запись `refused` с кодом `SERVER_INTERNAL`, не `defect`.
+6. **Текст дефекта.**
+   - В запись `defect` идёт `CodeDefect.textOf(error, 'уведомление <имя>')`.
+   - Свои броски («данные не по схеме», «ссылка вне `links()`») — `CodeDefect` с текстом только из имён.
+   - Сырой `message` идёт только в `logger.error`, через один метод `logError`.
+   - В `server-calls.ts` текст ошибки в логе — тоже `CodeDefect.textOf`.
+7. **Чистка.**
+   - `Trace` и `TraceChannel` берутся из корня `dmg-core` (из `/app` остались только `EventSubscriber`, `TracedHandler`, `EventEnvelope`, `ModuleApi`, `ApiApp`, `Logger`, `AppContext`).
+   - `UiSession` выходит из `dmg-ui/server` только типом.
+   - `jsonRecord` объявлен как `function`.
+   - Ссылки на номера брифа убраны из `server/` и `ui-two-users.test.ts`.
+8. **Новые тесты (21):**
+   - `ui-session`: пересборка следа запроса с каналом сессии; отказ на Job; чтение по выданному сигналу идёт с настоящим следом (`r-create`); неизвестный `eventId`; память после `close()`; узел уведомления закрыт; вызов не по схеме; четыре теста на длинные строки; бросок резолвера и бросок бэкенда — `SERVER_INTERNAL` и `error`; `on` на неизвестный узел.
+   - `uc-routes`: повтор узла; UC вне приложения.
+   - `ui-notifier`: `codes.set !== app.set`; повторный `start()`; `start()` после остановки; отказ UC получателей — `warn`; сбой бэкенда — `refused` и `error`; бросок кода — `defect` без `message` и `error`.
+
+#### Изменённые ожидания готовых тестов
+- `ui-session.test.ts`, тест «своё событие → сигнал»: `correlationId` в следе сигнала теперь `'e-1'` вместо `'r-create'` — прямое следствие Д-Б.1. Настоящий `r-create` проверяет новый тест сервера, а сквозной `ui-two-users` по-прежнему видит в логе операций `event:r-create`.
+- `ui-notifier.test.ts`, тест «запись notified»: проверки `not.toContain` переставлены перед `toContainEqual(expect.objectContaining)` — обход ловушки Bun 1.4.4. Ожидания те же. В остальных тестах `server/**` и `ui-two-users.test.ts` порядок уже был безопасный.
+- В `ui-notifier.test.ts` в `setup` добавлен необязательный `transport`.
+- Переименованы два теста (из названий убраны номера брифа) и шапки файлов.
+
+#### Отклонения и решения по месту
+- Command UC со следом события по-прежнему отсекается до восстановления следа: `SERVER_INTERNAL` и `logger.error`. Честный исполнитель такого не шлёт, так что это дефект, и готовый тест не менялся. Клиент за проводом может нагнать этим записи `error` с ограниченной длиной строк. Если нужен `warn`, это одна строка.
+- Неизвестный `eventId` или Job — `INPUT_VALIDATION` и `warn`: это брак клиента, а не сбой сервера.
+- Предел памяти сигналов (256) отдельным тестом не закреплён: понадобилось бы 257 событий.
+- `MemoryLogger` из `dmg-core/testing` не хранит meta, поэтому проверить «`message` попал в `logger.error`» тестом нельзя. Проверяется только уровень записи. По той же причине старый тест «сбой доставки без данных» слабее, чем кажется по названию.
+- `CallScope` с методом `trace` по-прежнему нужен: на нём держатся обе стороны — сессия (пересборка и память сигналов) и уведомитель (настоящий след события).
+
+Вопросов нет.
