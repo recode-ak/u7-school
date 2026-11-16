@@ -549,3 +549,24 @@ Red-тесты своего коммита не имеют: входят в ко
 - В репо нет `testing/ui-fixture*.ts`, `testing/ui-notification-code.ts`, `testing/ui-two-users.test.ts`; `grep -rn "ui-fixture" packages checks` пуст.
 - В `src` нет `init(`, полей с `!`, `any`; сканер слов канала на `src` — ноль; `dmg-core/app` — только в `src/server/`.
 - `package.json`: peer — ровно `dmg-core` (`^0.6.1`) и `valibot`; `dependencies` нет.
+
+## Итог red-тестов среза 1 (2026-11-16) — `dmg-core`, шаг 1а
+
+`dmg-test-designer` (Opus). Прогон оркестратора: 2028 pass, 13 fail, 4 файла не загружаются (нет модулей) — красное только по отсутствию Def и реализации.
+
+- **Новые** (`src/testing/example/`): `app/todo/task/uc/complete-tasks.uc.test.ts`, `list-assigned-tasks.uc.test.ts`, `get-task-assignee.uc.test.ts`, `todo/task-completion.dcs.test.ts`.
+- **Изменённые:** `todo/task/task.policy.test.ts` (`canManageAll`), `app/todo/infra/task.json-repo.test.ts` (`findActiveByAssignee`), состав модуля — `todo/todo.module.test.ts` (22 Def), `src/graph/domain/app-graph.test.ts` («у шести»), `example-entry.test.ts`; `src/testing/memory-repo.test.ts` — `MemoryTaskRepo` получил метод порта.
+- **Сверх таблицы брифа** (гайд `use-case.md` §8): `UNAUTHORIZED` у трёх UC, `TASK_ARCHIVED` у `completeTasks`, границы входа (`[]`, 11 id, не uuid → `INPUT_VALIDATION` по `taskIds`).
+- **Решения по месту (приняты):** фейк репозитория — `findActiveByAssignee` через `unanswered`, контракт проверяет тест JSON-репозитория; конструктор `new TaskCompletionDcs(tasks)` — по образцу `TaskReleaseDcs`; новые UC — в конце `useCases`; события `completed` — в порядке `taskIds`.
+- **Кандидат в чистку тестов:** `src/testing/memory-repo.test.ts` — `MemoryTaskRepo` повторяет `TaskRepoFake` (репо `dmg-core`; в реестр долга пакета — при релизе, на усмотрение Нурболата).
+
+## Итог среза 1 (2026-11-16) — `dmg-core` `be07ff1`, `9c6f49a`, `d2abb90`, тег `v0.6.1` локально
+
+Автор А (`general-purpose`, Opus). Гейт оркестратора: `bun run check` — 2059 pass, 0 fail, 173 файла (biome, `tsc`, `docs:covers`, `docs:jsdoc` чистые); `bun run e2e` — `e2e: ok`. Ожидания red-тестов не менялись. Отклонений от брифа и эскалаций нет.
+
+- **K1 `be07ff1`:** Def и реализации трёх UC, `TaskCompletionDcs`, `canManageAll` с `TaskBatchCtx`, `findActiveByAssignee` (порт, JSON, фейк), карта модуля, экспорты.
+- **K2 `9c6f49a`:** D-103; `rule-placement.md`, `guides/policy.md` — новые образцы; `verified: be07ff1` у четырёх документов.
+- **K3 `d2abb90`:** `package.json` → `0.6.1` (CHANGELOG у пакета нет).
+- **Решения по месту:** `TASK_BATCH_LIMIT` — в файле Def `complete-tasks.uc.ts`; отказ `completeAll` — `RejectOf<typeof TaskArDef, 'complete'>`; выход `getTaskAssignee` — `v.optional(TaskAssignmentVo.entries.assigneeId)`; повторы id снимает `new Set(taskIds)` с сохранением порядка, первый отсутствующий id — `TASK_NOT_FOUND { taskId }` до Policy.
+- **Авторам `dmg-ui`:** стабильный вход `dmg-core/testing/example` отдаёт `CompleteTasksUcDef`, `ListAssignedTasksUcDef`, `GetTaskAssigneeUcDef` (и прежние Def, `TaskEvents`, `TaskErrors`, `ExampleApp`, `ExampleAppDef`); `TASK_BATCH_LIMIT`, `TaskCompletionDcs`, `TaskBatchCtx` в него не входят. Формы: `completeTasks` — `{ taskIds: uuid[1..10] }` → `{}`, ошибки `TASK_NOT_FOUND`, `TASK_ALREADY_DONE`, `TASK_ARCHIVED`, `ACCESS_DENIED`, событие `todo.task.completed { taskId, ownerId }` на каждую; `listAssignedTasks` — `{}` → `Array<{ uuid, title, status, ownerId }>`; `getTaskAssignee` — `{ taskId }` → `{ assigneeId? }`, человек — `UNAUTHORIZED`.
+- **Push** `main` и тега — вопрос Нурболату `q_92phq9zjf9` (без таймаута).
