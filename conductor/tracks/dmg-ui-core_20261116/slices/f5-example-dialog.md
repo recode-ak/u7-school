@@ -807,3 +807,32 @@ Diff: `dmg-ui` 4a28d69..008c55c (297759c, d4cc701, 008c55c); `dmg-core` e77b23a.
 - Кандидат в чистку тестов: dmg-core `src/testing/memory-repo.test.ts` — `MemoryTaskRepo` повторяет `TaskRepoFake` (уже в итоге red-тестов среза 1).
 
 Итог: error — 0, warn — 10, info — 14. Фаза принимаема после решения по warn; срочно стоит закрыть 1–2 (связь примера с каналом, дыра сканера) и описать допущения канала в JSDoc.
+
+## Итог доработки по аудиту и ревью (2026-11-16) — `dmg-ui` `7a5f7ab`; `dmg-core` `517415a`, `4d37cab`
+
+Гейт оркестратора: `dmg-ui` `bun run check` — biome 255 файлов, `tsc` чистый, 597 pass, 0 fail, 71 файл (было 593; +7 новых, −3 дубля); граф примера без нарушений, снимки не изменились. `dmg-core` `bun run check` — 2059 pass, 0 fail; `bun run e2e` — `e2e: ok`. Повторное ревью не запускалось: `error` не было.
+
+**`dmg-ui` (автор В), по пунктам решений:**
+1. `testing/example/index.ts` — только пример; привязка — `testing/example/dialog/index.ts`; `testing/index.ts` собирает оба. `example-dialog.app.ts` берёт имя канала из `dialog/dialog-channel.const.ts` (канал не грузится). Тесты ядра, которым нужен `ExampleDialogAppDef` (`ui-ids`, `ui-app-def`, `ui-notifier`, `ui-graph-provider`), импортируют его из `example/dialog/example-dialog.app`.
+2. Сканер: у зоны «учебный пример» — `forbiddenPaths: [BINDING]`; тесты на импорт `../dialog/…` из файла примера и из `example/index.ts`.
+3. `ScreenInstance.onChange(listener: (change: ViewChange) => void)` — одна сигнатура; `json-boundary.test.ts` — `() => resolve()`.
+4. JSDoc допущений — `Dialog`, `RefTable`, `DialogChannel`, `DialogIdentity`.
+5. `Dialog.unknown(outcome: never)` — исчерпывающая ветка обоих `switch`, бросок.
+6. `new DialogRenderer(views)`; `preview/example-preview.test.ts` — без `ExampleApp`, `UiServer`, временного каталога.
+7. `dialog-story.test.ts`: чтения B — `toEqual(['request:r-5', 'event:<назначение>', 'event:<назначение>', 'event:<выполнение>'])`; у A чтение `listTasks` с причиной события своей команды `completeTasks` (по `created` чтения в логе нет: список после выхода сторис открывается заново).
+8. Удалены дубли: «граф примера на настоящих presents — нарушений нет» из `dialog-graph-provider.test.ts`; блок «ошибка в примере» из `example-preview.test.ts`.
+9. Ссылки `choice` и `skip` хранят имя поля; чужой черновик или поле, «Пропустить» на обязательном поле — «Действие сейчас недоступно» и текущий вопрос заново, без исключения. Тесты — новый `dialog/dialog-steps.test.ts` на локальных Def.
+10. Свободный текст — основному действию, только если заполняет его первое поле; иначе «Выберите вариант». Тесты — `dialog-steps.test.ts`.
+11. `DialogDelivery`: ключ отсева — после успешной доставки; тест — после броска повтор того же `eventId` доставляется.
+
+Не тронуты `info` ревью вне списка: `input: undefined` при всех пропущенных полях, «Нет» на неживом экземпляре, нумерация шагов сюжета.
+
+**`dmg-core` (автор А):** правило `hasTasks` («Набор задач не пуст»), `canManageAll = Rule.allOf(hasTasks, Rule.anyOf({ name: 'canManageAll', … }, ownsAll, Rule.hasRole('admin')))` — на пустом наборе отказ с `rule: 'hasTasks'`, на чужой задаче — `canManageAll`; тест «пустой набор — denied владельцу и администратору»; JSDoc `GetTaskAssigneeUcDef`; тавтология удалена; D-103 — фраза о пустом наборе; `verified: 517415a` у четырёх документов. Тег `v0.6.1` (локальный, не запушен) перенесён с `d2abb90` на `4d37cab`.
+
+## Вход для следующих фаз
+
+**Ф6 (бриф `f6-page-channel.md`):** С-7 и вводные Нурболата (f4); находки автора В о контракте канала (итог среза 4, п. 1–4, 6); `ExampleRenderer` и `ExamplePreview`; второе приложение UI `examplePages`, свой вид узла и правило канала (Т-9); привязка страничного канала — свой вход рядом с `example/dialog/`; зоны сканера по образцу (`allowedPaths`, `forbiddenPaths`).
+
+**Ф7:** обходы С-2 и допущения учебного канала — в гайд «Пакет канала»; `ViewChange`, `ScreenViewOf`, `ScreenPreview`; оракул «нет» против «не твоё» (аудит №1); граница личности канала (аудит №8); реестр долга `dmg-ui`: `InputRejection.text`, `restore` с ревизией у `MAX_SAFE_INTEGER`, кандидаты в чистку тестов; ограничение примера — «Назначенные мне» не перечитывается по `completed`; номера решений `D-UI-<n>` для С-1…С-4 этой фазы.
+
+**Открытые вопросы к Нурболату:** push `dmg-core` `v0.6.1` (`q_92phq9zjf9`, после него — K7); С-5 — сканер слов канала против параметра `page` (итог среза 3).
