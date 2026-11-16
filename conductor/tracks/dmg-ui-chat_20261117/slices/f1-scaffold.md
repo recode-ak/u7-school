@@ -231,3 +231,19 @@
 - `README.md`, `llms.txt`, гайды, `docs/reference/rules.md` — состав входов, пакеты каналов, зоны сканеров.
 - `docs/decisions.md` — `D-UI-34` (раздел «Пакеты каналов»), пометки у D-UI-4, D-UI-31, D-UI-32.
 - `debt.md` — пути в DEBT-UI-10 и DEBT-UI-13; у DEBT-UI-13 уточнены «Суть» (привязки в разных пакетах) и «Погашает» (вход, доступный обеим привязкам).
+
+### Шаг E — ревью (`dmg-reviewer`, Sonnet, 2026-11-17) — diff `c8bdc2f..bfe34a5`
+
+Блокеров (`error`) нет. Дифф читается как перенос: 22 переименования с содержимым, 7 снимков диалога дословны, сценарии старой базы покрыты (сверка по junit-отчётам), ядро чистое, новый код минимален, `consumer-smoke.sh` верен.
+
+| № | Место | Суть | Severity | Решение |
+|---|---|---|---|---|
+| 1 | `checks/core-import-scanner.ts` | файлы пакетов `chat-ui` и `tg-bot` вне `src/` и `testing/` не сканируются; у `tg-bot/testing` зоны нет | warning | правка: зона `tg-bot/testing` и тест-страж «файл пакета канала лежит в известной зоне» |
+| 2 | `checks/channel-word-scanner.chat-ui.test.ts` | обход реального кода — только `src` и `testing` | note | правка: обход всего `packages/chat-ui` |
+| 3 | `checks/core-import-scanner.ts`, зона `acceptance/` | спецификатор `dmg-ui/packages/…` или `dmg-ui/chat-ui/src/…` не ловится (страхует только `tsc`) | warning | правка: в `acceptance/` из `dmg-ui*` разрешены только имена входов; тест на фикстуре |
+| 4 | `checks/package-directions.test.ts` | нет фикстуры `core/src` → `../../chat-ui/…` | note | правка: тест |
+| 5 | `README.md`, таблица «Входы» | у `dmg-ui/chat-ui` в «Чего не тянет» — «граф ядра», а пакет импортирует `dmg-ui/graph` | warning | правка |
+| 6 | `docs/decisions.md`, D-UI-34 | «относительный импорт из каталога пакета запрещён» — запрещён выходящий за каталог пакета | note | правка формулировки; название D-UI-4 не трогаем |
+| 7 | три теста `packages/core/testing/**` | комментарии ядра называют пакет `chat-ui` | note | правка: без имени пакета выше по направлению |
+| 8 | `checks/package-manifest.testing.test.ts` | нет теста, что `ExampleStubAppDef` не экспортируется | note | правка: имя в список «не экспортируются» |
+| 9 | `checks/package-manifest.chat-ui.test.ts`, `checks/channel-word-scanner.chat-ui.test.ts` | кандидаты в чистку тестов: три теста «резолвится по имени» дублируют «состав»; «`dmg-ui/testing` не содержит имён chat-ui» дублирует тест состава `dmg-ui/testing`; «список ядра по-прежнему ловит страницу» дублирует тест сканера ядра | note | запись «лишний тест» в `debt.md` пакета |
