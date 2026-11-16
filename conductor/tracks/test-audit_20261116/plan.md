@@ -54,10 +54,10 @@
 
 Ожидаемые находки — Б-7 (паспорт Def, держатель — `arch:check`) и Б-8 (схема платформы, держатель — тест UC модуля).
 
-- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 2а: `course`, `dossier`, `stream`, `user`, корень `domain/src`
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 2б: `peer-review`, `questionnaire`, `wish`
-- [ ] Task: оркестратор — приёмка таблицы
-- [ ] Task: S (`general-purpose`) — чистка по принятой таблице
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 2а: `course`, `dossier`, `stream`, `user`, корень `domain/src` 8626b7a41
+- [x] Task: S (`general-purpose`, только чтение) — инвентаризация 2б: `peer-review`, `questionnaire`, `wish` 8626b7a41
+- [x] Task: оркестратор — приёмка таблицы 8626b7a41
+- [~] Task: S (`general-purpose`) — чистка по принятой таблице
 - [ ] Task: оркестратор — гейт фазы, коммит
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
