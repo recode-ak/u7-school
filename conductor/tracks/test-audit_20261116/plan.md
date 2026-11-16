@@ -50,7 +50,7 @@
 - [x] Task: оркестратор — гейт фазы (критерии 3–7), коммит a941935ce
 - [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) d650317b7
 
-## Фаза 2: `domain/` (89 файлов, ~11 тыс. строк)
+## Фаза 2: `domain/` (89 файлов, ~11 тыс. строк) [checkpoint: 1c35c929b]
 
 Ожидаемые находки — Б-7 (паспорт Def, держатель — `arch:check`) и Б-8 (схема платформы, держатель — тест UC модуля).
 
@@ -59,15 +59,15 @@
 - [x] Task: оркестратор — приёмка таблицы 8626b7a41
 - [x] Task: S (`general-purpose`) — чистка по принятой таблице 617b413a4
 - [x] Task: оркестратор — гейт фазы, коммит 617b413a4
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md) 1c35c929b
 
 ## Фаза 3: `modules/` (86 файлов, ~12 тыс. строк)
 
 Ожидаемые находки — Б-9 («событий нет» отдельным тестом, `UNAUTHORIZED`, `VersionConflict`) и Б-10 (тесты фейков). Держатель ищется парой в `domain/`.
 
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 3а: `course`, `dossier`
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 3б: `stream`, `user`
-- [ ] Task: S (`general-purpose`, только чтение) — инвентаризация 3в: `peer-review`, `questionnaire`, `wish`
+- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 3а: `course`, `dossier`
+- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 3б: `stream`, `user`
+- [~] Task: S (`general-purpose`, только чтение) — инвентаризация 3в: `peer-review`, `questionnaire`, `wish`
 - [ ] Task: оркестратор — приёмка таблицы
 - [ ] Task: S (`general-purpose`) — чистка по принятой таблице
 - [ ] Task: оркестратор — гейт фазы, коммит
