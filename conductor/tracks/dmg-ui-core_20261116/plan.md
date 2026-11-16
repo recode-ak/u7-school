@@ -16,10 +16,10 @@ Spec — [spec.md](./spec.md). Модель — [dmg-ui-design.md](../../roadmap
 
 Цель: пустой зелёный пакет и подтверждённая опора на учебное приложение `dmg-core`. Закрывает ФР-1 (кроме установки по тегу).
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
-    - [ ] `bun run check`, `bun run e2e` пакета `dmg-core` — числа в `summary.md`
-- [ ] Task: Релиз `dmg-core` v0.5.1 — `visible: true` у UC учебного приложения, которые вызывает человек (согласован Нурболатом 2026-11-16)
+- [x] Task: Базовая линия `5913884`
+    - [x] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
+    - [x] `bun run check`, `bun run e2e` пакета `dmg-core` — числа в `summary.md`
+- [~] Task: Релиз `dmg-core` v0.5.1 — `visible: true` у UC учебного приложения, которые вызывает человек (согласован Нурболатом 2026-11-16)
     - [ ] Red: тест пакета на признак в `graph.json` учебного приложения
     - [ ] Правка манифестов todo, `check` и `e2e` пакета зелёные
     - [ ] Тег локально; push — после подтверждения Нурболата
