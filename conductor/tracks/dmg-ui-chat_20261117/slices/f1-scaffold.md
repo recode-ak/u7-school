@@ -211,3 +211,14 @@
 2. `CoreImportScanner.standard()` — новые зоны по таблице «Сканеры», сигнатура прежняя.
 3. `PackageDirections` — правится только `TABLE`.
 4. Список разрешённых слов `chat-ui` включает `callback_data` и `entities`: поля API ловит только токен `markup`.
+
+### Шаги B и C — подготовка и переезд (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `6807eab`
+
+Гейт orchestrator: `bun run check` зелёный — biome 325 файлов, `tsc` чистый, 987 pass, 0 fail, 92 файла, 14 снимков (7 в ядре, 7 в `chat-ui`), без `-u`. `find packages/core -ipath '*dialog*'` и `grep` по именам диалога в `packages/core` пусты. В коммите 34 переименования; `checks/core-import-scanner.dialog.test.ts` и `example/dialog/index.ts` git показывает парой «удалён — добавлен» из-за объёма правок.
+
+Отклонения от брифа (приняты):
+
+1. Тест «в привязках каналов нет кода, экранов и сторис примера» (`acceptance/channels-story.test.ts`) читает каталоги привязок по новым путям — правка пути, не логики.
+2. В `checks/track-references.test.ts` кроме каталога `acceptance` поправлено название теста.
+3. Зона `acceptance/` в `CoreImportScanner` — `forbiddenPaths: ['packages']`, пустой `forbidden`.
+4. Битые ссылки документов (`README.md:54`, `docs/guides/channel-package.md` — 5 ссылок, `docs/guides/story-screen-notification.md:127`) поправлены в этом же коммите: иначе `docs-links` красный. Остальные правки документов — шаг D; в `llms.txt:3` и `debt.md:64` остались старые пути текстом.
