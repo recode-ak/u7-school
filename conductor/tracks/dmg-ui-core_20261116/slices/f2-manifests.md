@@ -594,3 +594,16 @@ NotificationSpec = DefSpec & {
 3. **`ScreenCode` без состояния.** `initialState` и `locals` имеют реализацию по умолчанию: экран без `state` их не определяет; экран со `state` без своего `initialState` — бросок с именем экрана.
 4. **Подпись необязательного поля** берётся из обёрнутой схемы (`v.optional(...).wrapped`): `v.getDescription` от обёртки её не даёт.
 5. Фикстура импортирует `src/manifest/*`, а не `src/index.ts`; экспорты корня проверяет существующий тест входа Ф1 — автор дополняет его список.
+
+## Итог шага А (2026-11-16) — `dmg-ui` `3780a92`
+
+`manifest/` и `address/`: гейт оркестратора — `bun run check` 174 pass, 0 fail, `biome` и `tsc` чисты (тесты `screen/` вынесены на время коммита и возвращены). Тесты автор не правил.
+
+Отклонения автора (приняты):
+- `ScreenLocal` — отдельный `screen-local.ts` (`CODE-01`, класс на файл).
+- `ExitValue` — в `manifest/screen-exit.types.ts`: `manifest/` не зависит от `screen/`; `screen/transition.types.ts` импортирует его оттуда.
+- `AnyScreenDef` переопределяет `params`, `state` (`v.GenericSchema`), `actions` и `locals` (`Record<string, …>`): иначе экран с `input` к нему не присваивается.
+- Общий тип `FieldIssue = { field?, text }` — пока в `address-codec.types.ts`; разбор замечаний valibot — приватный метод `AddressCodec`. Шаг Б выносит разбор и тип в общий класс: тот же разбор нужен `ActionInput`.
+- `private` только вне полей экземпляра Def: thunk в `ScreenAction`, статический `ScreenDef.group`, поля `UiIds` и `AddressCodec`.
+- `as` — в конструкторе `ScreenDef` (значения по умолчанию `params`, `state`, сборка групп) и у `input` действий, с обоснованием в комментарии; `any`, `!` и подавляющих комментариев нет.
+- Тест «состав входа `dmg-ui`» добавлен в `checks/package-manifest.test.ts` (13 классов): в Ф1 списка экспортов не было.
