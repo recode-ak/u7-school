@@ -773,3 +773,40 @@ packages/core/src/
 - `new RenderContexts(callers, places).of(uuid, trace)` — ровно `{ locale, timeZone, delegate, readOnly }`; экземпляр без состояния, один на узел бесед или фасад.
 - Бросок порта мест беседа должна считать дефектом показа, а не внешним вводом: узел бесед ловит его как дефект беседы (решение 9, п. 5).
 - Фасаду диалога нужна реализация `PersonPlaces` над прежней константой места и `RecipientCallers`.
+
+### Шаг A2 — red-тесты данных беседы (`dmg-test-designer`, Opus, 2026-11-17)
+
+Проверено orchestrator: `bun test` репо — 1249 pass, 5 файлов красные («нет модуля»: `ref-table`, `seen-signals`, `conversation-snapshot`, `memory-conversation-store`, `screen-fingerprint`), 108 файлов, 14 снимков; `bun run lint` зелёный (362 файла). 52 теста: `ref-table` 9 (переехал через `git mv`, 2 прежних сценария и 7 новых), `seen-signals` 4, `conversation-snapshot` 24, `memory-conversation-store` 5, `screen-fingerprint` 10. Пределы в тестах — числами, `conversation.const` не импортируется. Тест-дизайнер проверил тесты на черновой реализации (52 из 52 зелёные) и удалил её. Тесты лежат незакоммиченными до шага C1; `dialog/ref-table.ts` до шага E остаётся без своего теста.
+
+Толкования — контракт автора, закреплён тестами:
+
+1. Счётчик ссылок начинается с 1: первая ссылка `${epoch}1`, 36-я — `${epoch}10`.
+2. `entry` возвращает запись с полем `ref`; `toJSON` — записи в порядке выдачи.
+3. `rebase` меняет только `revision` у `action`/`local`/`confirm` нужного экрана с ревизией `from`; ссылки, порядок и место в очереди вытеснения прежние.
+4. Таблица из снимка держит тот же предел: первая новая запись вытесняет старейшую из снимка.
+5. `SeenSignals` вытесняет в порядке первого приёма: повтор id его не освежает.
+6. Схема снимка сверх списка брифа: пустая ссылка, дробный номер, отрицательный номер в `screen.serial`, `draft.serial` и в записи — не по схеме. На пределе проходят 256 ссылок, 128 id, id из 256 знаков, ссылка из 16 знаков. Ограничения на `revision`, `page`, `person`, `shown` тестами не закреплены.
+7. `MemoryConversationStore.put` синхронный; `put(null)` даёт `null` при `load`; каждый `load` — новый объект.
+8. Отпечаток — 64 знака hex, от порядка ключей не зависит, различает стиль текста и порядок вариантов; лишние поля (`ref` у варианта, `note`) в него не входят. Отделять заметку от тела при сборке `ShownScreen` — дело беседы.
+
+### Шаг C1 — данные беседы (автор `general-purpose`, Opus, 2026-11-17) — `dmg-ui` `b2d97ce`
+
+Гейт orchestrator: `bun run check` зелёный — biome 372 файла, `tsc` чистый, 1308 pass, 0 fail, 109 файлов, 14 снимков. Red-тесты шага A2 (52) зелёные и не менялись. `src/index.ts`, `dialog/**`, `message/`, `limit/`, `messenger/`, `testing/`, `core/`, `acceptance/`, `package.json` не тронуты. В `docs/decisions.md` — D-UI-44 и D-UI-45 (после D-UI-40).
+
+Сверх брифа (принято):
+
+1. **У `confirm` поле `input` необязательное** (`input?: unknown` в `RefEntry`, `RefTarget` и схеме): у действия без полей вход — `undefined`, после круга JSON ключ пропадает, а valibot отвергает объект без обязательного ключа даже при `v.unknown()` — снимок отвергался бы целиком. `ActionField.initial` — тоже `v.optional`.
+2. `RefTable` бросает при сборке, если эпоха не из 5 знаков `[a-z0-9]` (дефект порта `epochs`); свой тест — `ref-epochs.test.ts` (сверх списка брифа). Эпоха по умолчанию — `RefEpochs.random()`.
+3. Конструктор `SeenSignals` принимает id снимка по одному, как обычный приём: повторы и сверх предела отбрасываются.
+4. `CONVERSATION_TEXTS`, `MAX_SIGNAL_TEXT`, `NUMBERED_PAGE` не заведены — их добавят шаги C2 и D. Добавлены внутренние `REF_PATTERN`, типы `Serial`, `ChoiceValue`, `ShownOption`.
+5. В D-UI-45 добавлена строка «Почему».
+
+Что знать шагам C2 и D:
+
+- **Шапки `seen-signals.ts` и `screen-fingerprint.ts` без ссылки на решение:** D-UI-43 и D-UI-46 появятся в шаге C2 — дописать ссылки там же (`RuleCatalog`).
+- Снимок читается `v.safeParse(ConversationSnapshotSchema, raw)`; схема не проверяет `instance`, параметры адреса, вход подтверждения и `initial` — их проверяет ядро; `shown` — строка без проверки формата.
+- `RefTable.rebase(serial, R, R + 1)` меняет только `action`/`local`/`confirm` экрана с ревизией R.
+- `ScreenFingerprint.of` асинхронный и игнорирует лишние поля: заметку от тела отделяет беседа.
+- `MemoryConversationStore.put` синхронный.
+- `DraftJson`: `serial`, `screen`, `target`, `fields`, `values`, `answered`, `page`; значения — `ChoiceValue`.
+- Ловушка сканера импортов сработала на параметре `rebase` в JSDoc (слово `from` в обратных кавычках) — в комментариях его не писать.
