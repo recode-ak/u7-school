@@ -10,3 +10,23 @@
 
 - [~] **Track: Аудит тестов по каталогу признаков (T-DEBT-8) — группы «проверяется не код модуля» и «тест не может упасть»: таблица находок, приёмка, чистка; `runners/` — по маркерам**
 *Link: [./tracks/test-audit_20261116/](./tracks/test-audit_20261116/)*
+
+---
+
+- [ ] **Track: Ядро `dmg-ui` — способ описать приложение UI и его правила, нейтральный к каналу; учебный пример на двух учебных каналах; тег `v0.1.0`**
+*Link: [./tracks/dmg-ui-core_20261116/](./tracks/dmg-ui-core_20261116/)*
+
+---
+
+- [?] **Кандидат: канал Telegram `dmg-ui/tg-bot` — диалог и сообщение мессенджера, порт Bot API; после `dmg-ui-core`**
+*Заготовка: [./roadmap/dmg-ui-design.md](./roadmap/dmg-ui-design.md) §3, §9*
+
+---
+
+- [?] **Кандидат: веха `school` — первый контроллер u7-school на `dmg-ui`, мост со старым механизмом; после канала Telegram**
+*Заготовка: [./roadmap/dmg-ui-design.md](./roadmap/dmg-ui-design.md) §9, [./roadmap/dmg-ui-entry.md](./roadmap/dmg-ui-entry.md)*
+
+---
+
+- [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
+*Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
