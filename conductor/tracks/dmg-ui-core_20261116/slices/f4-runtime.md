@@ -669,3 +669,102 @@ ARC-04, ARC-08 (только публичные входы, вызов — `disp
 - **С-6 и живое приложение.** У `GetTaskUcDef` политика `canManage`: `SystemCaller` без человека получает `ACCESS_DENIED` (это закреплено в тесте `get-task.uc.test.ts` в `dmg-core`). Значит, `from: 'query'` на `getTask` в настоящем `ExampleApp` получателей не даст никогда, поэтому тест идёт на заглушке транспорта. Решать это — в брифе Ф5 или по С-6.
 - **Зона «код экрана».** В общем запрещённом списке сейчас есть `dmg-core/testing/*`, а для новой зоны `dmg-core/testing/example` должен быть разрешён — автору А учесть.
 - **Расхождение 7 брифа.** Код уведомления берёт запасное название «Задача», потому что `listTasks` получателя не видит чужую задачу.
+
+## Итог шага А (2026-11-16) — `dmg-ui` `d7ef820`
+
+Автор — `general-purpose`, Opus. Гейт оркестратора: `bun run check` зелёный, 413 тестов в 52 файлах; в `src` нет `init(`, `any`, полей с `!`.
+
+**Решения оркестратора по отчёту:**
+- **Дефект в `local`** (вопрос 1): `LocalOutcome` получил ветвь `{ kind: 'refused'; refusal }` — уточнение Т-1. Экземпляр в статус `refused` не уходит: состояние, данные и вид прежние, `onChange` не зовётся, запись `defect` пишется. Доработано тем же автором (+1 тест).
+- **`trace` в `LocalRequest`** (вопрос 2) не добавляется (Т-4); запись `defect` локального действия идёт со следом последней загрузки.
+- **Тексты дефектов** (вопрос 3) — на аудит безопасности: сообщения `ScreenLogic` (`v.summarize`) и броски кода экрана попадают в запись `defect` как есть.
+- Отклонения приняты: `ScreenInstance` без параметра типа; `ScreenAction<I, U>` (Т-3 полностью); ревизия после `restore` = ревизия снимка + 1.
+
+### Файлы (репо `~/dev/tools/dmg/dmg-ui`)
+
+**Созданы** в `packages/core/src/runtime/`:
+- `ports.types.ts`, `context.types.ts`, `outcome.types.ts`, `ui-observer.types.ts`
+- `code-loaders.ts`, `code-loaders.types.ts`
+- `notification-code.ts`, `notification-code.types.ts`
+- `screen-unit.ts`, `screen-unit.types.ts`, `screen-unit.test.ts` (новый тест, по TDD: сначала красный, потом код)
+- `declared-reads.ts`, `declared-reads.types.ts`
+- `refusal-text.ts`, `instance-queue.ts`, `instance-records.ts`
+- `action-run.ts`, `action-run.types.ts`
+- `screen-instance.ts`, `screen-instance.types.ts`
+- `screen-runtime.ts`, `screen-runtime.types.ts`
+
+**Изменены:**
+- `packages/core/src/index.ts`
+- `src/manifest/screen-action.ts`, `screen-def.ts`, `screen-def.types.ts`
+- `src/screen/screen-code.ts`, `screen-code.types.ts`, `screen-logic.ts`
+- `checks/core-import-scanner.ts`, `core-import-scanner.types.ts`
+
+**Тест и фикстура, правка setup:**
+- `src/runtime/screen-runtime.test.ts`
+- `testing/ui-fixture-code.ts`
+
+### Правки тестов и фикстур (ожидания не менял)
+
+1. **`screen-runtime.test.ts`, вызов `expectOk` заменён локальным `restoredOf`.** `expectOk` из `dmg-core/testing` требует ошибку с полем `code`, а у `AddressRejection` (контракт Ф3) есть только `reason`, поэтому tsc падал.
+2. **`screen-runtime.test.ts`, тип массива `broken`:** `[AddressRejection['reason'], unknown]` вместо `[string, unknown]`. Без этого `toBe(reason)` не проходил tsc.
+3. **`ui-fixture-code.ts`, `completeSelected.command`:** `state.selected[0] ?? ''`. Причина — Т-3: `command` возвращает типизированный вход UC, а с `noUncheckedIndexedAccess` элемент массива — `string | undefined`. Пустой выбор на деле не случается: `available` запрещает действие без выбора.
+
+### Отклонения от брифа
+
+- **`ScreenInstance` не генерик.** Исполнитель всё равно отдаёт экземпляр без типа экрана, тесты пишут `ScreenInstance` без параметра.
+- **Т-3 сделан полностью.** У `ScreenAction<I, U>` появился второй параметр — Def UC. По нему `command` возвращает `UcInputFor<U>`, а `done` получает `UcOutputFor<U>`. Присваивание к `AnyScreenDef` не сломалось. `caught` получает `DomainError`.
+- **В зоне «ядро» сканера `server/` уже исключён** и добавлен в `forbiddenPaths`. Пока зоны «сервер» нет (её добавит автор Б), файлы `src/server/` сканер не проверяет.
+
+### Решения по месту
+
+- Новые внутренние классы: `InstanceRecords` (единственное место, где исход становится записью наблюдателя; оттуда же текст дефекта из `cause: unknown`) и тип `AnyScreenUnit` (публичные члены `ScreenUnit` без типа экрана).
+- Стирание типа экрана собрано в `ScreenUnit`: все `as` там, каждый с комментарием-обоснованием.
+- Необъявленный или не query UC в `read` — это бросок в `DeclaredReads`. Его ловит исполнитель кода и превращает в дефект.
+- После `restore` ревизия равна ревизии из снимка + 1, поэтому ссылки канала, сделанные до перезапуска, получают `stale`.
+- Действие на экземпляре со статусом `refused` даёт `unavailable/disabled`.
+- Вид (`actions`, `locals`) считается сразу после загрузки и после `local`. Если код бросает в `available`/`fields`/`defaults`, это дефект загрузки, а не бросок из `view()`.
+- Записи: `opened` пишется после загрузки; при отказе перед ним идёт `refused` или `defect`. `acted` и `outcome` пишутся на каждый `act`, `refused` — только при неперехваченном отказе. Перечитывание на месте (`stayed`) записи `refreshed` не даёт.
+- Если порт UC бросил (сбой сети), это тоже дефект: `SERVER_INTERNAL`.
+- `CodeLoaders.of` бросает и на загрузчик для Def вне набора, и на повтор загрузчика. Промис загрузки при сбое из кэша удаляется.
+- Конструктор `ScreenRuntime` бросает, если `codes.set !== set`.
+- Зона «код экрана» в сканере: новое поле `suffixes` в `ImportZone`, общий список запретов без `dmg-core/testing/*`, `forbiddenPaths: ['packages/core/src']`.
+
+### Что нужно автору Б
+
+Корень `dmg-ui` экспортирует:
+- **значения:** `CodeLoader`, `CodeLoaders`, `NotificationCode`, `ScreenInstance`, `ScreenRuntime`;
+- **типы:** `UcCall`, `UcPort`, `RefreshSignal`, `RefreshPort`, `ActionContext`, `RenderContext`, `ActionOutcome`, `LocalOutcome`, `Refusal`, `UnavailableReason`, `InstanceView`, `ActionView`, `LocalView`, `InstanceJson`, `UiObserver`, `UiRecord`, `ActRequest`, `LocalRequest`, `OpenOptions`, `ScreenRuntimeSpec`, `ActionStep`, `ActionSteps`, `LoadContext`, `ReadPort`, `StepContext`, `UcInputFor`, `UcOutputFor`, `UcOf`, `NotificationDataOf`, `NotificationLoadContext`.
+
+Сигнатуры:
+```ts
+type UcCall = { node: string; uc: string; input: unknown; trace: TraceJson };
+type UcPort = { call(call: UcCall): Promise<SerializedResult> };
+type RefreshSignal = { event: string; eventId: string; trace: TraceJson };
+type RefreshPort = { watch(address: AddressJson, listener: (s: RefreshSignal) => void): () => void };
+
+CodeLoader.screen<D extends AnyScreenDef>(def: D, load: () => Promise<ScreenCode<D>>): CodeLoader
+CodeLoader.notification<D extends AnyNotificationDef>(def: D, load: () => Promise<NotificationCode<D>>): CodeLoader
+CodeLoaders.of(set: AnyUiSetDef, loaders: readonly CodeLoader[]): CodeLoaders
+codes.set: AnyUiSetDef
+codes.notification(def: AnyNotificationDef): Promise<NotificationCode<AnyNotificationDef>>
+
+abstract class NotificationCode<D extends AnyNotificationDef> {
+  abstract load(ctx: { payload: unknown; read: ReadPort<D> }): Promise<Result<NotificationDataOf<D>, DomainError>>;
+  links?(data: NotificationDataOf<D>, payload: unknown): readonly Address[];
+}
+
+type ReadPort<D extends { reads: readonly AnyUseCaseDef[] }> =
+  <U extends D['reads'][number]>(uc: U, input: InputOf<U>) => Promise<Result<OutputOf<U>, UseCaseErrorOf<U>>>;
+```
+
+Для `read` уведомления есть готовый класс, в корень он не выходит; из `server/` импортировать относительно:
+```ts
+new DeclaredReads({ owner: 'Уведомление x', node, reads: def.reads, ucs, trace }).read
+```
+(`runtime/declared-reads.ts`). Он пускает только объявленные query UC, на нарушение бросает. Отказ записать можно через `RefusalText` (`runtime/refusal-text.ts`). Записи наблюдателя `notified` пишет сервер сам: `InstanceRecords` привязан к экземпляру экрана.
+
+### Вопросы оркестратору
+
+1. **Дефект в `local`.** В `LocalOutcome` нет ветви `refused`. Сейчас, если функция кода вернула состояние не по схеме, экземпляр уходит в статус `refused` (`SERVER_INTERNAL`), пишется запись `defect` и возвращается `{ kind: 'changed' }` с `onChange`. Так я остался в рамках формы из брифа. Добавить ли ветвь `{ kind: 'refused'; refusal }` в `LocalOutcome`? Это меняет публичный тип.
+2. **След дефекта в `local`.** У `LocalRequest` своего следа нет, поэтому запись `defect` идёт со следом последней загрузки. Добавить ли `trace` в `LocalRequest`?
+3. **Находка для аудитора: в тексте дефекта могут быть данные.** Свои тексты (данные загрузки или выхода не по схеме) я пишу только с именами полей. Но сообщения `ScreenLogic` (`… не по схеме — ${v.summarize}`) и любые броски кода экрана попадают в запись `defect` как есть, а там могут оказаться значения.
