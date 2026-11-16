@@ -768,3 +768,65 @@ new DeclaredReads({ owner: 'Уведомление x', node, reads: def.reads, u
 1. **Дефект в `local`.** В `LocalOutcome` нет ветви `refused`. Сейчас, если функция кода вернула состояние не по схеме, экземпляр уходит в статус `refused` (`SERVER_INTERNAL`), пишется запись `defect` и возвращается `{ kind: 'changed' }` с `onChange`. Так я остался в рамках формы из брифа. Добавить ли ветвь `{ kind: 'refused'; refusal }` в `LocalOutcome`? Это меняет публичный тип.
 2. **След дефекта в `local`.** У `LocalRequest` своего следа нет, поэтому запись `defect` идёт со следом последней загрузки. Добавить ли `trace` в `LocalRequest`?
 3. **Находка для аудитора: в тексте дефекта могут быть данные.** Свои тексты (данные загрузки или выхода не по схеме) я пишу только с именами полей. Но сообщения `ScreenLogic` (`… не по схеме — ${v.summarize}`) и любые броски кода экрана попадают в запись `defect` как есть, а там могут оказаться значения.
+
+## Итог шага Б (2026-11-16) — `dmg-ui` `c21ca13`
+
+Автор — `general-purpose`, Opus. Гейт оркестратора: `bun run check` зелёный, 459 тестов в 58 файлах; `dmg-core/app` — только в `src/server/`; в `src` нет `init(`, `any`, полей с `!`.
+
+**Решения оркестратора по отчёту:**
+- **`UcRoutes` без `DeclaredSet`** (вопрос 1) — принято: карта «имя → Def» узла строится только из объявленного, отдельная сверка была бы тавтологией. `DeclaredSet` — в `UiSession.on` для `listens` узла канала. Расхождение с буквой ФР-4 («`DeclaredSet`») — в документы Ф7.
+- **Повторный `start()` у `UiNotifier`** (вопрос 2) и пункты «что проверить аудитору» — решаются по итогам аудита безопасности и ревью одной доработкой.
+
+### Файлы
+**Созданы** в `packages/core/src/server/`:
+- `ucs-dispatch.types.ts` (`UcDispatch<U>`, `UcRequest<U>`), `api-app-dispatch.ts`, `module-api-dispatch.ts`
+- `uc-routes.ts`, `uc-routes.types.ts`
+- `server-calls.ts`, `server-calls.types.ts` — новый внутренний класс `ServerCalls`, общий для сессии и уведомителя
+- `ui-session.ts`, `ui-session.types.ts`, `ui-server.ts`
+- `server.types.ts`: `CallerSource`, `RecipientCallers`, `NotificationDelivery`, `DeliveredNotification`, `ChannelNode`, `ServerContext`, `UiServerSpec`, `UiNotifierSpec`
+- `recipient-list.ts`, `recipient-list.types.ts`, `ui-notifier.ts`
+- `render-flags.ts` и `render-flags.test.ts` — 4 теста по TDD: сначала прогон красным, потом код
+- `json-record.ts`, `index.ts` (вход `dmg-ui/server`)
+
+**Изменены:**
+- `package.json` — вход `./server`
+- `checks/core-import-scanner.ts` — зона «сервер»
+- `src/manifest/notification-def.types.ts` — `RecipientsSpec` стал union с `from: 'query'`, добавлен тип `NormalizedRecipients`
+- `src/manifest/notification-def.ts` — нормализация пишет UC получателей именем
+- `src/index.ts` — экспорт типа `NormalizedRecipients`
+- граф (`src/graph/`): `ui-kinds.ts` (вид ребра `recipients`), `ui-edges.ts` (само ребро), `ui-props.ts` и `ui-props.types.ts` (`UiRecipientsProps`, variant по `from`), `ui-nodes.ts` (UC в props не пишется, он — конец ребра), `rules/recipient-fields.rule.ts` (UI-18 для `query`)
+
+### Отклонения от брифа и правки
+- Тесты, фикстуры и код шага А (`src/runtime/`) не правил. Сигнатуры-допущения 1–3 подошли как есть.
+- **`UcRoutes` без `DeclaredSet`.** Карта «имя → Def» на каждый узел строится только из его объявленного списка, поэтому отдельная проверка `DeclaredSet.has` была бы тавтологией, и я её убрал. `DeclaredSet` остался там, где он что-то проверяет: в `UiSession.on` для `listens` узла канала. Если нужен буквально по брифу — верну.
+- Новый файл сверх таблицы брифа — `server-calls.ts`. Порядок проверок вызова один на двоих: форма вызова и след по схеме, маршрут, запрет command по событию, вызывающий, бэкенд вызова. Чтение уведомления идёт тем же путём, только с уже найденным вызывающим получателя.
+- `json-record.ts` — функция, а не класс. Класс только со статическими членами biome отмечает предупреждением `noStaticOnlyClass`; обоснование записано в JSDoc.
+
+### Решения по месту
+- Вызов не по схеме или мусорный след: `INPUT_VALIDATION` с замечанием по `call` и `logger.warn`, наружу не бросается.
+- Необъявленный UC или неизвестный узел: `OPERATION_NOT_FOUND`, в payload `{ module: <node>, uc }`, плюс `warn` с `node` и `uc` в meta.
+- Если резолвер или бэкенд вызова бросили: `SERVER_INTERNAL` и `logger.error` (в meta node, uc, correlationId и текст ошибки).
+- Command по событию проверяется до разрешения вызывающего: резолвер не зовётся.
+- `UcRoutes` бросает в конструкторе на повтор `id` узла и на UC вне `set.app.modules`. `RecipientList` бросает, если UC получателей вне приложения.
+- `watch` при недекодируемом адресе бросает с указанием только `reason`, без параметров. Подписка — одна на событие экрана; у каждой сессии свой `EventSubscriber` с источником `ui:<набор>`; есть `close()`.
+- `on` на неизвестный узел канала тоже бросает.
+- `RenderFlags.of` смотрит на `caller.person()`, поэтому система от имени заместителя даёт его признаки.
+- `UiNotifier`:
+  - получатели обходятся по одному;
+  - отказ резолвера, чтения или UC получателей — запись `refused` с `caught: false`;
+  - бросок кода, данные не по схеме, ссылка вне `links()` — запись `defect`;
+  - `notified` пишется только после успешной доставки;
+  - бросает, если `codes.set !== app.set`.
+- Получатели `query`: вызывающий — `SystemCaller({ kind: 'app', module: <имя набора>, name: <id уведомления> })`. Выход UC — объект или массив; берутся непустые строки из `fields`, без повторов.
+- UI-18 для `query`: три новые проверки — UC не query, в `callers` нет `system`, значение `input` не из полей payload. Проверка пустого `fields` теперь общая для обоих вариантов.
+
+### Что проверить аудитору безопасности
+1. Текст записи `defect` у уведомлений берётся из `message` броска кода как есть. Сообщения valibot (`v.parse` в коде уведомления) могут содержать полученное значение, а это часть payload. Свои тексты дефектов я пишу только с именами полей и экранов. Это тот же вопрос 3 шага А.
+2. В `logger.error` при сбое доставки уходит `error.message` канала. Если канал вставит туда данные, они попадут в лог. Я сделал так же, как `EventSubscriber` в `dmg-core`.
+3. Строки `node` и `uc` из недоверенного JSON попадают в meta `warn` и в payload `OPERATION_NOT_FOUND`, который возвращается тому же клиенту.
+4. Вход UC (`input`) сервер передаёт как есть, его проверяет схема UC при исполнении. Субъект берётся только из `CallerSource` сессии или `RecipientCallers`, события сопоставляются по `source.subjectId`.
+5. `UiNotifier.start()` без защиты от повторного вызова: второй вызов подпишет уведомления ещё раз, и доставка удвоится.
+
+### Вопросы оркестратору
+1. Оставить ли `UcRoutes` без `DeclaredSet` (см. «Отклонения»)?
+2. Нужна ли защита от повторного `start()` у `UiNotifier`?
