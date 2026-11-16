@@ -504,3 +504,16 @@ Red (`dmg-test-designer`, Sonnet): 7 тестовых файлов `src/runtime/
 4. След Job у исполнителя → `CodeDefect` → `SERVER_INTERNAL`; ветка тестом не покрыта.
 
 Кандидат в чистку тестов (реестр долга `dmg-ui`, Ф7): `uc-routes.test.ts` «два одноимённых UC в узле — бросок» срабатывает на «UC вне приложения»; случай двух одноимённых UC одного модуля не покрыт.
+
+## Итог среза Б (2026-11-16) — `dmg-ui` `60c90de` (K2)
+
+Red (`dmg-test-designer`, Sonnet): 7 файлов (граф, правила, представления, граф привязки, блок `PageRenderer` в `example-preview.test.ts`, `checks/core-import-scanner.page.test.ts`). Дубль «реальное дерево — ноль» (`core-import-scanner.test.ts:268`) удалён автором по решению оркестратора (TST-08).
+
+Автор (Sonnet): `testing/page/page-channel.const.ts`; `page/graph/` — `PageRouteDef`, `page-kinds.ts`, `PageGraphProvider`, `route-entry.rule.ts` (PG-01), `entry-route.rule.ts` (PG-02); `page/client/` — `PageViews`, `PagePresenter`, `PageNotePresenter`, `PageRenderer`; `example/pages/` — app, routes, views (четыре `*.view.ts` + `task-lines.ts`), arch, index; зоны сканера. Эскалация: red-тест ждал пустой `report.lines` у `reportArchCheck` — решение оркестратора: две итоговые строки, как `example-graph.test.ts:20`. Гейт оркестратора: biome 283 файла, `tsc` чистый, 688 pass / 0 fail, 77 файлов; снимки — +14, прежние 7 не изменились.
+
+Решения автора вне брифа (на ревью):
+1. PG-02: текст `вход приложения <appId>: экран <id> не открывает ни один маршрут`; `id` приложения — в конструктор правила (при нуле маршрутов приложение по графу не найти).
+2. Зона графа канала: в `allowedPaths` добавлен `page/page-channel.const` (имя канала из корня канала).
+3. Формат страницы: `# <label>`, шапка заместителя «только чтение», тело, формы на доступные действия и локальные — поля (варианты через `|`, «(необязательно)», `____`) и `[label]`; отказ — текст и `[Повторить]`.
+4. `PagePresenter` без `caught`: отказ — `refusal.text`; свои тексты — срез В, если нужны.
+5. `task-lines.ts` — копия логики привязки диалога (импорт из `example/dialog/` запрещён зоной). Вопрос ревью: общий помощник в `example/` или допустимый дубль двух каналов.
