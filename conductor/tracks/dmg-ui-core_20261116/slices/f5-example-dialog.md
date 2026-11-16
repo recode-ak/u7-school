@@ -668,3 +668,142 @@ Red-тесты своего коммита не имеют: входят в ко
 **Решения по месту (приняты):** конструктор `DialogChannel` бросает на чужой канал приложения, `views.set !== app.set`, отсутствие входа `start`; `ScreenPresenter.for(def, render, caught?)` — свои тексты отказов по коду (в примере — `TOO_MANY_OPEN`); текст выхода — только из Def; «Экран уже закрыт» и «Действие сейчас недоступно» — без вариантов; неизвестная ссылка — «Такого варианта нет.»; отсев уведомлений — по ключу «уведомление + получатель + `eventId`»; `notify` и `resume` — методы `Dialog`; тексты политик — `DIALOG_TEXTS`; одно `as` — в `ScreenPresenter.text` (Т-12), данные уведомления — `v.parse` по схеме.
 
 **Вход для Ф6:** `ExampleRenderer = { screen(view: InstanceView): string; notification(n: NotificationPreview): string }`; `new ExamplePreview({ set, codes, renderer, context? })` — нужен только корень `dmg-ui`. Образцы для страничного канала: `DialogViews` (одно приведение), `DialogGraphProvider` (`presents` по `views.presented()`), `DialogIdentity`, `DialogTraces`, сборка вариантов `DialogReplies.options()`, таблица политик `Dialog.settle`; `InputDraft` и `RefTable` — только диалогу.
+
+## Аудит безопасности и ревью фазы (2026-11-16)
+
+`dmg-security-auditor` (модель роли) и `dmg-reviewer` (Opus) по diff `dmg-ui` `4a28d69..008c55c` и `dmg-core` `e77b23a..d2abb90`. Аудит: `error` — 0, `warn` — 9, `info` — 6; ревью: `error` — 0, `warn` — 10, `info` — 14. Все `warn` аудита — «опасно как образец» для пакета канала.
+
+### Решения оркестратора — доработка одним заходом
+
+**`dmg-ui` (автор В):**
+1. Вход примера и вход привязки разделены: `testing/example/index.ts` — только пример, `testing/example/dialog/index.ts` — привязка; тесты ядра не загружают канал.
+2. Сканер: у зоны «учебный пример» относительный импорт в `example/dialog/` — нарушение; тест.
+3. Вторая перегрузка `ScreenInstance.onChange(() => void)` убрана; тесты — `() => resolve()` (решение по месту среза 2 отменено).
+4. JSDoc учебного канала называет допущения: нет очереди сигналов, `RefTable` без предела, нет `close`, личность — только из аутентифицированной личности транспорта (аудит №8), сырой текст схемы в реплике отвергнутого входа (аудит №7).
+5. ERR-06: исчерпывающие `switch` по `ActionOutcome` и `LocalOutcome`.
+6. `DialogRenderer` создаётся без канала и сервера; тест превью — без `ExampleApp` и `UiServer`.
+7. `dialog-story.test.ts`: чтения B — точным `toEqual`; возвращена проверка «свой экран перечитан своим событием».
+8. Дубли тестов убраны (отчёт графа примера — один; броски «нет примера» — в тестах `ScreenPreview`).
+9. Аудит №4: ссылки `choice` и `skip` привязаны к полю; устаревшая ссылка — «Действие сейчас недоступно», `skip` на обязательном поле не бросает.
+10. Аудит №6: свободный текст идёт основному действию, только если заполняет его поле; основное без полей текстом не запускается.
+11. `DialogDelivery`: ключ отсева — после успешного `notify`.
+
+**`dmg-core` (автор А):** `canManageAll` на пустом наборе — denied (аудит №2, тест); JSDoc `GetTaskAssigneeUcDef` — ответ человеку не возвращается (аудит №3); убрана тавтология `expect(TASK_BATCH_LIMIT).toBe(10)` (TST-09).
+
+**Не правится в Ф5 (вход для Ф6, Ф7):**
+- аудит №1 — оракул `TASK_NOT_FOUND` против `ACCESS_DENIED` в `completeTasks`: порядок «загрузка → Policy» — шаблон платформы (тот же у `getTask`); в гайд «Пакет канала» и экранам школы — не различать «нет» и «не твоё» там, где идентификатор угадывается;
+- аудит №5 — предел `RefTable` и отсева `eventId`: учебный канал, названо в JSDoc; предел или TTL — трек `tg-bot`;
+- аудит №7 — `InputRejection.text` несёт сообщение valibot: запись долга `dmg-ui` при заведении реестра в Ф7 (вход Ф4);
+- аудит №9 — тесты `guest`, заместителя, `system` с человеком у новых UC учебного приложения: не добавляются (допуск `callers` проверяет платформа), кроме Policy-теста на пустой набор;
+- аудит, info — `restore` с ревизией у `MAX_SAFE_INTEGER` (ядро Ф4): запись долга в Ф7;
+- ревью, info — экран «Назначенные мне» не перечитывается по `completed` (в payload нет исполнителя): известное ограничение примера, в гайд Ф7;
+- находки автора В о контракте канала (подписи в `ActionView`, поиск уведомления в `UiIds`, `RenderFlags` без готового `Caller`, место личности в `CallerSource`) — бриф Ф6.
+
+**Кандидаты в чистку тестов** (реестр долга `dmg-ui` заводится в Ф7): `packages/core/testing/dmg-core-example.test.ts:82-102` — повторяет `dmg-core` `app-graph.test.ts:54` (оставлен как проверка опоры на внешний пакет); `dmg-core` `src/testing/memory-repo.test.ts` — `MemoryTaskRepo` повторяет `TaskRepoFake`.
+
+### Отчёт аудита
+
+### Аудит безопасности Фазы 5 (dmg-ui-core): dmg-core e77b23a..d2abb90, dmg-ui 4a28d69..008c55c
+
+Итог: error — 0; warn — 9; info — 6. Злоупотребления «из коробки» нет: допуск UC держит, личность в уведомлениях читается от имени получателя. Остальное — образцы, которые унесут в Telegram и школу.
+
+Пути: DC = ~/dev/tools/dmg/dmg-core/src/testing/example, DU = ~/dev/tools/dmg/dmg-ui/packages/core
+
+| № | файл:строка | суть | как злоупотребить | sev | опасно само / образец |
+|---|---|---|---|---|---|
+| 1 | DC/app/todo/task/uc/complete-tasks.uc.ts:load (~30-36) + DC/todo/task/uc/complete-tasks.uc.ts | load идёт до Policy и отдаёт TASK_NOT_FOUND (payload taskId) на первое отсутствующее; на чужое существующее — ACCESS_DENIED только после загрузки всего набора | Отправить [uuid] и смотреть код: NOT_FOUND vs ACCESS_DENIED = оракул существования чужой задачи; порядок набора ещё и выбирает, какой отказ увидишь | warn | Само — слабо (uuid v4 не угадать, тот же шаблон у getTask); как образец — опасно для идентификаторов, которые угадать можно (числа, имена). Решение: в load не отличать «нет» и «не твоё» (один отказ) либо Policy до загрузки по владельцу из запроса |
+| 2 | DC/todo/task/task.policy.ts:20-26 (ownsAll) | `every` на пустом наборе = true → Policy пропускает пустой набор; защита только схемой input (minLength(1)) | Любой путь к Policy мимо схемы (другой UC, фасад, тест) с `tasks: []` получает allowed | warn | Образец; само — не достижимо. Нужны: `tasks.length > 0 &&` в правиле и тест `canManageAll(user, batch())` → denied |
+| 3 | DC/todo/task/uc/get-task-assignee.uc.ts + todo/contract.ts («другие модули и каналы (system)») | `allowAll` без человека; UC отдаётся контрактом другим модулям. System-вызов с человеком за ним (person) и из пользовательского потока тоже проходит | Модуль, вызванный пользователем, дёргает фасад getTaskAssignee(taskId) и возвращает ответ пользователю: исполнитель любой задачи + NOT_FOUND как оракул | warn | Само — нет (в приложении так не вызывается); образец — защита держится на соглашении «получатель не эхо-ется». Тестов на system+person, guest, заместителя нет |
+| 4 | DU/testing/dialog/dialog.ts:ask/follow (choice, skip), dialog.types.ts RefTarget | Ссылки `choice`/`skip` хранят draft, но не имя поля. Старая кнопка предыдущего шага при нажатии заполняет ТЕКУЩЕЕ поле значением чужого шага | Нажать старую «choice» (значение taskId) на шаге assigneeId — assigneeId = taskId; старый «Пропустить» на обязательном поле — draft.skip() бросает Error наружу из press (необработанное исключение в обработчике бота) | warn | Само — вред только себе (UC всё равно проверит). Как образец — Telegram-кнопки живут вечно, ошибка станет массовой + падение обработчика. Привязать ссылку к полю, несовпадение — «Действие сейчас недоступно». Тестов на устаревшие choice/skip нет |
+| 5 | DU/testing/dialog/ref-table.ts, dialog-delivery.ts (seen) | RefTable не стирается, хранит ScreenInstance (закрытые тоже); seen-множество доставки без предела (Т-6 признан только для delivery) | Долгий диалог/поток уведомлений — рост памяти процесса; в боте с множеством пользователей — отказ в обслуживании | warn | Образец; в учебном канале осознанно, но унесут как есть. Нужен предел/TTL и очистка при replace |
+| 6 | DU/testing/dialog/dialog.ts:say (~58-76), primary() | Свободный текст исполняет основное действие. Если у primary нет полей (`draft.done()` сразу), ЛЮБОЙ текст запускает действие без ввода; у taskList primary=create — любой текст создаёт задачу | Случайное сообщение, команда, пересланный текст создают задачи / запускают primary; для разрушающего primary — без confirm исполнится | warn | Само — слабо (UC авторизован; в примере primary=create). Образец — опасный: primary с побочным эффектом + свободный текст. Правило: free text — только primary с полем; для fieldless — вариант выбора. Теста «fieldless primary + текст» нет |
+| 7 | DU/testing/dialog/dialog.ts:rejected (~265-280); schema/schema-check.ts:issueOf | В реплику идёт issue.text = сырое сообщение valibot («Expected string but received …», «Invalid format: Expected /регулярка/ but received "…"», литералы enum) | Прислать ввод, получить в ответе исходники регулярки, перечень допустимых значений, эхо ввода; в Telegram унесут как есть | warn | Само — раскрывает устройство схемы, не данные. Нужны человеческие message в схемах (как `nonEmpty('Название не может быть пустым')`) или канал показывает общий текст, если сообщение не авторское |
+| 8 | DU/testing/dialog/dialog-channel.ts:person/resume, dialog.types.ts (identities), dialog-identity.ts | Личность = `uuid` аргументом; порт `identities(uuid)` превращает любой uuid в Caller без доказательства. Тесты передают `() => example.callers` | В боевом канале uuid берётся из данных запроса — `person(uuid).press(...)` действует от имени любого. `resume(uuid, json)` — снимок любого | warn | Само — нет (учебный). Образец: нужна явная граница — uuid только из аутентифицированной личности транспорта (Telegram user id → хранилище привязок); сказать в JSDoc/доках канала. Теста «две личности: ссылка/диалог чужого не достижимы; снимок чужого под другим uuid» нет (безопасность держит UC при load: карточка ищет задачу в списке вызывающего → NOT_FOUND, это хороший образец, но не проверено тестом) |
+| 9 | DC/app/todo/task/uc/complete-tasks.uc.test.ts | Нет тестов: guest, заместитель (в т.ч. readOnly), system c человеком; Policy-тест на пустой набор; NOT_FOUND vs ACCESS_DENIED на одном id | — | warn | Пути без теста (см. ниже) |
+
+#### info (6)
+- I1 DU/testing/dialog/dialog-identity.ts:context — вызывающий не разрешился: delegate=false, readOnly=false, т.е. UI показывает действия доступными; сервер всё равно откажет (только подсказка вида, не допуск).
+- I2 DU/src/runtime/screen-runtime.ts:restore — revision из снимка принимается до MAX_SAFE_INTEGER; revision+1 затем «замерзает» на 2^53, и stale-проверка ссылок перестаёт срабатывать. Вред: только себе, снимок — доверенное хранилище; валидировать верхний предел.
+- I3 DC/todo/task-completion.dcs.ts — запись набора не атомарна (D-15, признано в D-103): при сбое посреди фиксации часть задач выполнена, части событий нет. Допущение примера; для школы — не переносить для денег/прав.
+- I4 DC/todo/task/uc/list-assigned-tasks.uc.ts — описание «задачи других владельцев», код отдаёт и свои, назначенные себе (тест json-repo это фиксирует); в выход идёт ownerId — исполнитель узнаёт uuid владельца (задумано). Расхождение описания с кодом — поправить текст.
+- I5 DU/testing/dialog/dialog-delivery.ts — ключ отсева ставится до `dialog.notify`; бросок в notify теряет уведомление навсегда (повтор отсеивается). Ключ — join через пробел.
+- I6 DU/testing/dialog/dialog.ts:follow (local) — ссылки локальных действий не проверяют ревизию (в ActTarget она есть, в local — нет); пример безопасен только потому, что toggle сам сверяет taskId с данными (`data.tasks.some`). Для чужого кода — правило: локальное действие защищается кодом.
+
+#### Что проверено и держит (без находок)
+- completeTasks: порядок load → Policy; Policy над всем набором (смесь своих и чужих — ACCESS_DENIED, без записи); повтор id — `new Set`; предел 10 и пустой набор — схема; admin — разрешён; ALREADY_DONE/ARCHIVED — после Policy, до записи; system — UNAUTHORIZED. Отказ ничего не пишет (регистрация в UoW только при ok).
+- listAssignedTasks: исполнитель — `this.subject(caller).uuid` (без субъекта бросок, `undefined === undefined` в where недостижим); выход ограничен `v.pick`; тест на чужие назначения есть.
+- getTaskAssignee: `callers:['system']`, не `visible`; user → UNAUTHORIZED (тест). Недоступен из экранов: у экранов нет UC в reads.
+- Уведомления: название берётся из `listAssignedTasks` ОТ ИМЕНИ получателя (TaskNote.titleIn): кто задачу не видит как исполнитель — название не получит; нет исполнителя / задача удалена / переназначена → пусто или TASK_NOT_FOUND → доставки нет (fail-closed). taskAssigned — то же.
+- Диалог: ссылки per-личность (RefTable в Dialog, ссылки чужого диалога не существуют, внешняя ссылка → «Такого варианта нет»); старый action по закрытому экземпляру — closed, по обновлённому — stale; повторное «Да» — stale/closed (двойного исполнения нет); ссылка уведомления открывает адрес под вызывающим получателя, ссылки только из links() (проверка в UiNotifier).
+- Отказы: в реплику идёт только `ErrorText.summary` (без payload/полей), код не показывается; в observer значений нет.
+- resume: адрес декодируется кодеком, состояние — схемой экрана, чужие id в selected отсекает `openSelected`; не восстановлен → вход start.
+- ScreenPreview/ExamplePreview: порты, наблюдатель и load не зовутся; тексты CodeDefect — имена экрана/примера/полей без значений; `Object.hasOwn` против прототипа.
+- Секретов, F.sensitive-полей нового типа, путей в `data/` нет.
+
+#### Пути без теста
+1. completeTasks: guest, заместитель (в т.ч. readOnly), system с человеком (DC complete-tasks.uc.test.ts).
+2. TaskPolicy.canManageAll на пустом наборе (ownsAll) — должен быть denied.
+3. getTaskAssignee: system с person, guest, заместитель; listAssignedTasks: guest/заместитель.
+4. completeTasks: один чужой существующий id vs один несуществующий (оракул) — зафиксировать решение тестом.
+5. Dialog: устаревшие `choice`/`skip` ссылки на другом шаге (п. 4); fieldless primary + свободный текст (п. 6); нажатие ссылки/resume под другой личностью (п. 8); текст отказа rejected без эха схемы (п. 7); бросок notify при отсеве (I5); resume с revision = MAX_SAFE_INTEGER (I2).
+6. Delivery: получатель без исполнителя / удалённая задача — «доставки нет» (поведение есть, теста в диалоге нет).
+
+### Отчёт ревью
+
+### Ревью Фазы 5 `dmg-ui-core_20261116`: учебный пример и диалоговый канал
+
+Diff: `dmg-ui` 4a28d69..008c55c (297759c, d4cc701, 008c55c); `dmg-core` e77b23a..d2abb90 (be07ff1, 9c6f49a, d2abb90).
+Прочитано целиком: весь не-тестовый код diff в обоих репо; тесты — diff `src/**/*.test.ts`, `dialog-story`, `dialog`, `dialog-delivery`, `dialog-resume`, `dialog-graph-provider`, `example-preview` (+снимки), `example-graph`, тесты `dmg-core` среза 1, тесты сканера (`example`, частично `dialog`).
+Не дочитаны построчно: `input-draft.test.ts`, `ref-table.test.ts`, `package-manifest.testing.test.ts`, `core-import-scanner.dialog.test.ts` (только названия тестов), `screen-preview.test.ts` (только названия).
+
+Шкала: error = blocker, warn = major, info = minor / question / вне границ.
+
+#### Замечания
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| — (TST-05, решение f2 о раздельной фикстуре) | dmg-ui `packages/core/testing/example/index.ts:5-10` | Вход примера реэкспортирует привязку (`ExampleDialogAppDef`, `ExampleDialogArch`, `exampleDialogViews`). Из-за этого каждый тест ядра, который импортирует `../../testing/example`, загружает и диалоговый канал (`ScreenRuntime`, `dmg-ui/server`), и `dmg-core/testing`, и `dmg-ui/graph`. Комментарий в `src/screen/screen-logic.test.ts:14` («импорты — только manifest/, screen/ и учебный пример, без исполнителя») стал неверным. Это ломает прежнее намерение: фикстуру делили ради того, чтобы тесты чистой логики не тянули исполнитель (бывший `ui-notification-code.ts`). Нужно отдельно держать вход примера и вход привязки. | warn |
+| — (критерий 2, ARC-08) | dmg-ui `checks/core-import-scanner.ts:81` | `allowedPaths: [EXAMPLE]` у зоны «учебный пример» покрывает и `example/dialog/`. Значит, код и манифесты примера могут импортировать привязку по относительному пути и через неё дотянуться до канала, `dmg-ui/server`, `dmg-ui/graph`, `dmg-core/arch`. Запрет из критерия 2 обходится одним `../dialog/…`, и в `core-import-scanner.example.test.ts` такого случая нет. | warn |
+| CODE-03 (`typescript.md`, простые типы) | dmg-ui `packages/core/src/runtime/screen-instance.ts:229-231` | Перегрузку `onChange(listener: () => void)` в публичном API ядра добавили только ради тестов, которые передают `resolve` промиса. Слушатель без параметра и так совместим с `(change: ViewChange) => void`. Теперь `resolve` в рантайме получает `ViewChange`, хотя по типу должен `void`, то есть тип расходится со значением. Проще обернуть в тестах `() => resolve()`. Перегрузку принял оркестратор (решение по месту 1 среза 2), решать вызывающему. | warn |
+| — (вопрос брифа о каноне канала) | dmg-ui `packages/core/testing/dialog/dialog.ts:29-35`, `ref-table.ts:3-7`, `dialog-channel.ts:16-21` | В JSDoc не описаны допущения учебного канала. (1) У `Dialog` нет очереди сигналов: параллельные `say`/`press` делят `active`/`live`, а проактивная реплика `onChange` может вклиниться между вопросом поля и ответом; сериализовать вызовы должен вызывающий. (2) `RefTable` растёт без предела и держит закрытые `ScreenInstance` в целях ссылок. (3) У `Dialog` и `DialogChannel` нет `close`: подписка живого экрана и `Map` диалогов не освобождаются. Названо только про `DialogDelivery` (Т-6). | warn |
+| ERR-06 | dmg-ui `packages/core/testing/dialog/dialog.ts:200`, `:259` | `switch` по `ActionOutcome` и `LocalOutcome` написан без исчерпывающей ветки по умолчанию (`never`). Если в ядре появится новый исход, канал-образец молча ничего не ответит, и пакеты каналов скопируют эту дыру. | warn |
+| — (ФР-13, вход Ф6) | dmg-ui `packages/core/testing/dialog/dialog-channel.ts:89-91`, `preview/example-preview.test.ts:33-52` | `DialogRenderer` получить можно только из `DialogChannel` (`DialogReplies` наружу не выходит). Поэтому снимок примера собирает `ExampleApp` во временном каталоге, `UiServer` и канал целиком, хотя рендеру нужны только `DialogViews`. Помощник рендера фактически привязан к серверу, и страничный канал в Ф6 повторит эту схему. | warn |
+| TST-08 (перенос без ослабления) | dmg-ui `packages/core/testing/dialog-story.test.ts:232-235` | `readsB` проверяется через `toContain('event:<цепочка>')`. Перечитывание экрана B и чтение уведомления — оба `listAssignedTasks` B с одной цепочкой, так что проверку закроет любое из двух. В прежнем `ui-two-users` было точное `toEqual` и отдельная проверка перечитывания своего экрана по своему событию в логе (`listReads(A)` содержит `event:r-create`). В новом сквозном тесте второго нет совсем. | warn |
+| TST-08 | dmg-ui `packages/core/testing/example/example-graph.test.ts:16-24` | Дубль теста `dialog/dialog-graph-provider.test.ts:60-68`: тот же `ArchReport.of(ExampleDialogArch)`, тот же код 0, те же строки. | warn |
+| TST-08 | dmg-ui `packages/core/testing/preview/example-preview.test.ts:118-135` | «Нет примера экрана/уведомления — бросок» повторяет правила вызываемого `ScreenPreview` (`src/runtime/screen-preview.test.ts:194`, `:234`): помощник только пробрасывает бросок. | warn |
+| TST-09 | dmg-core `src/testing/example/app/todo/task/uc/complete-tasks.uc.test.ts:161-163` | `expect(TASK_BATCH_LIMIT).toBe(10)` — тавтология: значение константы проверяется самой константой. Предел уже проверяют тесты «ровно предел» и «больше предела». | warn |
+| — (ФР-11, перечитывание) | dmg-ui `packages/core/testing/example/todo/assigned-tasks.screen.ts:31-34` | «Назначенные мне» показывает статус задачи, но по `completed` не перечитывается: в payload нет исполнителя. На шаге 10 сквозного теста у B живой экран показывает «Сыр» открытой, а во входящих уже лежит «Поручение выполнено». Учебный пример учит перечитыванию, а этот экран устаревает. Нужно либо назвать ограничение, либо не показывать статус. | info |
+| — | dmg-core `src/testing/example/todo/task/uc/list-assigned-tasks.uc.ts` (description), dmg-ui `assigned-tasks.screen.ts:14` | Описание «задачи других владельцев» неточно: выборка `findActiveByAssignee` владельца не исключает, и задача, назначенная владельцем самому себе, тоже попадёт. Это вопрос к автору. | info |
+| API-01 | dmg-core `src/testing/example/app/todo/task/uc/get-task-assignee.uc.ts:35` | В `execute` UC ветка по состоянию (`assignment ? … : {}`). Это только форма выхода, но решение можно перенести в `view()` или вопрос Ar. | info |
+| CODE-04 | dmg-core `src/testing/example/todo/task-completion.dcs.ts:6-11` | `D-15` стоит не в первом предложении JSDoc. Кроме того, JSDoc DCS пересказывает поведение UC («UC регистрирует только при ok»). | info |
+| CODE-04 | dmg-ui `checks/core-import-scanner.ts:21-34` | JSDoc `standard()` занимает 14 строк без `@see`. | info |
+| — | dmg-ui `testing/example/todo/task-assigned.code.ts:17-27`, `task-completed.code.ts:17-27` | Тела двух классов уведомлений одинаковы, отличается только Def. | info |
+| — | dmg-ui `packages/core/testing/dialog/dialog.ts:167` | Если все поля входа необязательны и пропущены, канал шлёт `input: undefined`, а не `{}`. Схема `v.object` такой вход может отвергнуть. Сценария в тестах нет (вопрос). | info |
+| — | dmg-ui `packages/core/testing/dialog/dialog.ts:145-147` | На «Нет» подтверждения канал показывает вид `target.instance`, даже если этот экземпляр уже не живой (пользователь успел уйти). | info |
+| — | dmg-ui `packages/core/src/runtime/screen-unit.ts:159-164` | Если у Def нет схемы `state`, `exampleFrame` молча игнорирует `example.state`. | info |
+| — | dmg-ui `packages/core/testing/dialog-story.test.ts:136-161` | Комментарии шагов идут в порядке 0, 2, 1, 3, а бриф нумерует 1…10. Читать трудно. | info |
+| TST-04 | dmg-ui `dialog-story.test.ts:96-110`, `dialog/dialog.test.ts:96-105` | `settle` ждёт по таймеру (`Bun.sleep(2)`, 5 «тихих» тиков). Это риск нестабильности, и проверки «не перечитан» могут пройти ложно, если реплика опоздает больше чем на ~10 мс. | info |
+| — | dmg-ui `packages/core/testing/dialog/dialog.test.ts:198` | Слабая проверка `repeated.text.length > 0`: тест не проверяет, что повторно спрошено то же поле и что в тексте есть замечание. | info |
+| — | dmg-ui `package.json` (`devDependencies.dmg-core`) | Всё ещё `file:../dmg-core`: K7 ждёт push тега. Установка по тегу до K7 не проверена (это известно, Т-10). | info |
+| TST-09 | dmg-ui `packages/core/testing/dmg-core-example.test.ts:82-102` | Тест повторяет `dmg-core` `src/graph/domain/app-graph.test.ts:54` (состав `visible`). Это опора на зависимость, оставлено осознанно, но кандидат в чистку. | info |
+
+#### По существу
+
+1. **Перевод тестов ядра на пример (d4cc701).** Сверил таблицу «Слитые и вынесенные» с удалёнными блоками: `ui-rules` «чистая фикстура» перешла в `example-graph`; восемь тестов зоны `*-code.ts` — в `core-import-scanner.example.test.ts` (те же запреты плюс `dmg-ui/*` и относительный путь в канал); `any` — на локальном Def в `refresh-on` и `screen-def`; `restoreState` из данных — `DoneSelectedCode` с прежним ожиданием. Утраченных сценариев не нашёл. Проверки параметров перенесены со списка на карточку (из-за сканера слов, С-5) и не ослаблены. Ослабление одно — в сквозном (п. 2).
+2. **Сквозной `dialog-story.test.ts`.** Критерий 6 закрыт: чтение от имени B по событию, `getTaskAssignee` под `system`, экран B не перечитан событием A (шаг 0), ревизии. Но `ui-two-users` заменён не без потерь: проверка лога стала `toContain` и не отличает перечитывание экрана от чтения уведомления, а перечитывание своего экрана по своему событию в логе больше не проверяется (warn выше).
+3. **ФР-11.** Все пункты есть в примере и в тестах по таблице брифа: выбор и `toggle`; `completeSelected` с подтверждением; текстовый вход (`create`, `assign`); варианты из `data.tasks`; `complete` недоступно у выполненной; `page` в адресе; `next`/`prev`; перечитывание по субъекту и параметру; два уведомления (`payload` и `query`); выходы и исходы трёх сторис; `taskList` в двух сторис. Оговорка: «Назначенные мне» не перечитывается по выполнению (info).
+4. **`onChange`, `InstanceViews`, `ExampleCheck`.** Сборка вида вынесена без изменения поведения: тело `view()` и сборка `ready` совпадают с прежними, `readOnly` берётся из того же контекста, а ревизия у `local` прежняя, как в брифе. Дублей нет: `ExampleCheck` общий у `ScreenUnit.exampleFrame` и `ScreenPreview.notification`. Скрытое изменение одно: слушатели теперь получают аргумент. Вторая перегрузка — уступка тестам (warn).
+5. **Канал как образец.** `replace` правильно снимает слушатель до `close`, а фильтр `this.live === instance` гасит запоздавшие `refreshed`. Хрупко и не описано: нет очереди сигналов `Dialog`; рост `RefTable` и удержание закрытых экземпляров; нет `close` у диалога и канала; `switch` без исчерпывающей ветки; рендерер достаётся только через канал с сервером. Отсев `eventId` описан как неограниченный (Т-6), это ок.
+
+#### dmg-core (учебное приложение)
+
+Проверены DOM-05, DOM-06, DOM-15, DOM-17, API-01, API-03, API-05, MAN-01, MAN-02, MAN-04, MAN-11, MAN-13, ERR-02, ERR-04, D-59, D-103. Нарушений нет, кроме info выше. D-103 соответствует коду: восемь UC, `visible` у шести, `canManageAll`, `TaskCompletionDcs` с допущением D-15, `findActiveByAssignee` с признаком у Ar (D-87). `verified:` обновлён у четырёх документов из `docs:impact`; `policy.md` изменён по тексту, его `verified:` не трогали, и по D-59 это допустимо.
+
+#### Кандидаты в чистку тестов
+
+- Кандидат в чистку тестов: `packages/core/testing/example/example-graph.test.ts:16` — дублирует `dialog-graph-provider.test.ts:60` (отчёт `arch:check` графа примера).
+- Кандидат в чистку тестов: `packages/core/testing/preview/example-preview.test.ts:118-135` — дублирует броски `ScreenPreview` (`src/runtime/screen-preview.test.ts:194`, `:234`).
+- Кандидат в чистку тестов: `packages/core/testing/dmg-core-example.test.ts:82-102` — дублирует `dmg-core` `app-graph.test.ts:54` (состав `visible`).
+- Кандидат в чистку тестов: dmg-core `src/testing/memory-repo.test.ts` — `MemoryTaskRepo` повторяет `TaskRepoFake` (уже в итоге red-тестов среза 1).
+
+Итог: error — 0, warn — 10, info — 14. Фаза принимаема после решения по warn; срочно стоит закрыть 1–2 (связь примера с каналом, дыра сканера) и описать допущения канала в JSDoc.
