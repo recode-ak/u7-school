@@ -22,7 +22,7 @@ Spec — [spec.md](./spec.md). Модель — [dmg-ui-design.md](../../roadmap
 - [x] Task: Релиз `dmg-core` v0.5.1 — `visible: true` у UC учебного приложения, которые вызывает человек (согласован Нурболатом 2026-11-16) — `dmg-core` `ff26778`, тег `v0.5.1` локально
     - [x] Red: тест пакета на признак в `graph.json` учебного приложения
     - [x] Правка манифестов todo, `check` и `e2e` пакета зелёные — `dmg-core` `26822fa` (код, вход `dmg-core/testing/example`, D-101), `a644ac6` (документы)
-    - [x] Тег локально; push — после подтверждения Нурболата (**push не сделан — ждёт подтверждения**; после него в `dmg-ui` заменить `file:../dmg-core` на `git+ssh…#v0.5.1`)
+    - [x] Тег локально; push — после подтверждения Нурболата — `main` и тег `v0.5.1` запушены 2026-11-16; `dmg-ui` переведён на тег (`d6483fa`). Репо `dmg-ui` не запушен: промежуточные коммиты, push — с релизом `v0.1.0`
 - [x] Task: Каркас репо `dmg-ui` — `dmg-ui` `59daf0e`
     - [x] Клонировать репо; раскладка монорепо — каталог на пакет (`packages/core`), один устанавливаемый пакет с подпутями; в брифе проверить, как Bun ставит такой пакет по git-тегу
     - [x] `package.json` (peer `dmg-core`, `valibot`; входы `.` и `./testing`), `tsconfig`, `biome.json` по образцу `dmg-core`
@@ -30,7 +30,7 @@ Spec — [spec.md](./spec.md). Модель — [dmg-ui-design.md](../../roadmap
     - [x] Каркас делает тесты зелёными
 - [x] Task: Проверка опоры — учебное приложение `dmg-core` собирается из `dmg-ui` (два пользователя, временный каталог) — `dmg-ui` `aaf9640`
 - [x] Task: Ревью фазы и правки — `error` нет; правки сканеров — `dmg-ui` `5e1c4ea`, README — `dmg-core` `a334e73`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) — подтверждено Нурболатом 2026-11-16
 
 Критерии фазы: `bun run check` пакета зелёный; тест слов канала красный на фикстуре и зелёный на `src`; в `package.json` нет `dependencies`; `dmg-core` v0.5.1 — `check` и `e2e` зелёные.
 
@@ -124,7 +124,7 @@ Spec — [spec.md](./spec.md). Модель — [dmg-ui-design.md](../../roadmap
 
 - [ ] Task: Документы пакета — README, гайд «Сторис, экран, уведомление», гайд «Пакет канала», каталог правил, решения, `llms.txt`
 - [ ] Task: Аудит документов (`documentarian`) и правки
-- [ ] Task: Релиз — версия `0.1.0`, тег; установка по тегу в пустой каталог и импорт обоих входов; push — после подтверждения Нурболата
+- [ ] Task: Релиз — версия `0.1.0`, тег; установка по тегу в пустой каталог вместе с `dmg-core` и импорт обоих входов (правило установки — в README); push — после подтверждения Нурболата
 - [ ] Task: Записи u7-school — `roadmap.md`, `dmg-ui-entry.md`, `CHANGELOG.md`; решения черновика `dmg-ui-design.md` перенесены в документы пакета
 - [ ] Task: Финальный гейт — `bun run check` пакета; проверки u7-school против базовой линии; триаж и `summary.md`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
