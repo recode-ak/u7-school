@@ -1,8 +1,8 @@
 {
   "track_id": "dmg-ui-core_20261116",
   "type": "feature",
-  "status": "in_progress",
+  "status": "completed",
   "created_at": "2026-11-16T07:47:01Z",
-  "updated_at": "2026-11-16T07:47:01Z",
+  "updated_at": "2026-11-16T18:46:05Z",
   "description": "Ядро dmg-ui — способ описать приложение UI и его правила, нейтральный к каналу; учебный пример на двух учебных каналах; тег v0.1.0"
 }
