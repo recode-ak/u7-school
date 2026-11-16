@@ -168,7 +168,7 @@
 
 ## Открытые вопросы
 
-- **В1 (стратегический, задан в herald `q_lgj33s64j6`).** Вход `dmg-ui/testing/fixtures` меняет поверхность пакета и D-UI-32. A (рекомендация): отдельный вход; B: экспорт из `dmg-ui/testing`; C: копии в `chat-ui/testing`. Переиграть дёшево до релиза: перенос шести реэкспортов и правка импортов.
+- **В1 (стратегический) — решён: A, ответ из herald 2026-11-17 (`q_lgj33s64j6`), не таймаут.** Вход `dmg-ui/testing/fixtures` — ровно шесть имён, `dmg-ui/testing` не растёт, запись `D-UI-34`. Отвергнуто: B — экспорт из `dmg-ui/testing`; C — копии в `chat-ui/testing`.
 - **Тактические Т1–Т6** — приняты по рекомендации `dmg-tech-lead`: код диалога в `src/dialog/`; приёмочный тест в `acceptance/`; тестовый вход `dmg-ui/chat-ui/testing`; фикстура ядра `exampleStub` / `dmg-ui-stub`; список слов — параметром сканера; `entities` не запрещается.
 
 ## Критерии приёмки Ф1
@@ -188,3 +188,26 @@
 ## Отчёты
 
 (дополняются по шагам)
+
+### Шаг A — red-тесты (`dmg-test-designer`, Sonnet, 2026-11-17)
+
+Проверено orchestrator: `bun test checks/` — 325 pass, 102 fail (427 тестов, 15 файлов; было 323); `bun test packages` — 560 pass; `bun run lint` зелёный; `tsc` красный только на ещё не существующих входах и `ChannelWordScanner.chatUi`. Тесты лежат незакоммиченными до шага C.
+
+| Файл | Тесты |
+|---|---|
+| `checks/package-directions.test.ts` | +17 (describe «таблица репо»: 8 разрешённых направлений, 9 нарушений) |
+| `checks/channel-word-scanner.chat-ui.test.ts` | новый, 49 |
+| `checks/package-manifest.test.ts` | правка 1 (ключи exports) |
+| `checks/package-manifest.testing.test.ts` | правка 3, +1 |
+| `checks/package-manifest.chat-ui.test.ts` | новый, 12 |
+| `checks/core-import-scanner.chat-ui.test.ts` | `git mv` из `.dialog.test.ts`: 9 перенесено, +3 канала, +12 `chat-ui/testing`, +11 `tg-bot/src`, +8 `acceptance/` |
+| `checks/core-import-scanner.example.test.ts` | +5 перенесённых («помощник рендера»); describe «привязка примера к каналу» (3 теста) переехал в `core-import-scanner.chat-ui.test.ts` как «тестовый вход канала» |
+| `checks/core-import-scanner.page.test.ts` | правка 2 |
+| `checks/core-import-scanner.test.ts` | «на реальном репо» — по 4 каталогам |
+
+Формы API для автора:
+
+1. `ChannelWordScanner.chatUi(): ChannelWordScanner` — статическая фабрика со списком слов `chat-ui`; `new ChannelWordScanner()` — список ядра.
+2. `CoreImportScanner.standard()` — новые зоны по таблице «Сканеры», сигнатура прежняя.
+3. `PackageDirections` — правится только `TABLE`.
+4. Список разрешённых слов `chat-ui` включает `callback_data` и `entities`: поля API ловит только токен `markup`.
