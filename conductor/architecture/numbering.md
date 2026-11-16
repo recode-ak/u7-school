@@ -22,7 +22,9 @@
 | `DEBT-<n>` | dmg-core | `debt.md` |
 | `D-OS-<n>` | u7-school | [decisions.md](./decisions.md) |
 | `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | u7-school | [conductor/debt/](../debt/README.md) |
-| `D-UI-<n>` | dmg-ui | появится в Ф7 трека `dmg-ui-core` |
+| `D-UI-<n>` | dmg-ui | `docs/decisions.md` |
+| `UI-NN`, `PG-NN` | dmg-ui | `docs/reference/rules.md` (`PG` — правила учебного страничного канала) |
+| `DEBT-UI-<n>` | dmg-ui | `debt.md` |
 
 ## 3. Почему без нумератора
 

@@ -10,7 +10,7 @@
 
 | Ось ([layers.md](../../node_modules/dmg-core/docs/reference/layers.md)) | Пакеты u7-school |
 |---|---|
-| Платформа | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61), приложение `@u7-scl/app` (корень сборки `U7App`, `school/`, файловые адаптеры `infra/`); `@u7-scl/core` — только `ui` и `shared`, кандидат на удаление при `dmg-ui` |
+| Платформа | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61), приложение `@u7-scl/app` (корень сборки `U7App`, `school/`, файловые адаптеры `infra/`); `@u7-scl/core` — только `ui` и `shared`, кандидат на удаление при `dmg-ui`; `dmg-ui` v0.1.0 (репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`) в проект пока не подключён — веха `school` |
 | Домен | `@u7-scl/domain` (`domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`; общий домен — `domain/src/shared`: VO, общие для модулей домена и `@u7-scl/app`, импорт `@u7-scl/domain/shared`) |
 | Прикладной слой | `modules/<m>/src` (1:1 с модулем домена) |
 | Входные адаптеры | `runners/*`: бот `u7-bot`, позже web и транспорты; операции — через `appApi` |
@@ -41,7 +41,7 @@
 
 Пакет живёт в своём репо `~/dev/tools/dmg/dmg-core` (GitHub `recode-ak/dmg-core`) и подключён по тегу: `git+ssh://git@github.com/recode-ak/dmg-core.git#vX.Y.Z` (D-61, с релиза v0.3.0); `node_modules/dmg-core` — только для чтения.
 
-Платформа (`dmg-core`, в будущем `dmg-ui`) развивается параллельно с u7-school: что нужно проекту и принадлежит платформе, правится в платформе, а не обходится в проекте. Агенты вправе править репо пакета по этому порядку; коммит в репо пакета делается отдельно, его SHA указывается в коммите u7-school.
+Платформа (`dmg-core`, `dmg-ui`) развивается параллельно с u7-school: что нужно проекту и принадлежит платформе, правится в платформе, а не обходится в проекте. Агенты вправе править репо пакета по этому порядку; коммит в репо пакета делается отдельно, его SHA указывается в коммите u7-school.
 
 1. Правка в репо пакета — по его TDD и документации (`docs/`, решения пакета — `docs/decisions.md`, долг — `debt.md` в корне репо).
 2. В репо пакета зелёные `bun run check` и `bun run e2e`; коммит там.
