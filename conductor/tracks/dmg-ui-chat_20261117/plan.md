@@ -18,10 +18,10 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 
 Цель: два пакета-каталога и перенос без смены поведения. Закрывает ФР-1, ФР-2; критерии 8, 11.
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` пакета `dmg-ui` — числа в `summary.md`
-    - [ ] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
-- [ ] Task: Бриф `f1-scaffold.md`
+- [x] Task: Базовая линия (be385dcd4)
+    - [x] `bun run check` пакета `dmg-ui` — числа в `summary.md`
+    - [x] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
+- [~] Task: Бриф `f1-scaffold.md`
     - [ ] Входы: `dmg-ui/chat-ui`, `dmg-ui/tg-bot` и тестовые; куда переезжает привязка примера
     - [ ] Список «старый тест → новый» по тестам диалога, сторис, превью и снимкам
     - [ ] Сканер слов со списком на пакет; зоны сканера импортов; где лежит приёмочный тест монорепо
