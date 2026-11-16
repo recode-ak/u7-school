@@ -570,3 +570,38 @@ Red-тесты своего коммита не имеют: входят в ко
 - **Решения по месту:** `TASK_BATCH_LIMIT` — в файле Def `complete-tasks.uc.ts`; отказ `completeAll` — `RejectOf<typeof TaskArDef, 'complete'>`; выход `getTaskAssignee` — `v.optional(TaskAssignmentVo.entries.assigneeId)`; повторы id снимает `new Set(taskIds)` с сохранением порядка, первый отсутствующий id — `TASK_NOT_FOUND { taskId }` до Policy.
 - **Авторам `dmg-ui`:** стабильный вход `dmg-core/testing/example` отдаёт `CompleteTasksUcDef`, `ListAssignedTasksUcDef`, `GetTaskAssigneeUcDef` (и прежние Def, `TaskEvents`, `TaskErrors`, `ExampleApp`, `ExampleAppDef`); `TASK_BATCH_LIMIT`, `TaskCompletionDcs`, `TaskBatchCtx` в него не входят. Формы: `completeTasks` — `{ taskIds: uuid[1..10] }` → `{}`, ошибки `TASK_NOT_FOUND`, `TASK_ALREADY_DONE`, `TASK_ARCHIVED`, `ACCESS_DENIED`, событие `todo.task.completed { taskId, ownerId }` на каждую; `listAssignedTasks` — `{}` → `Array<{ uuid, title, status, ownerId }>`; `getTaskAssignee` — `{ taskId }` → `{ assigneeId? }`, человек — `UNAUTHORIZED`.
 - **Push** `main` и тега — вопрос Нурболату `q_92phq9zjf9` (без таймаута).
+
+## Итог red-тестов срезов 2–4 (2026-11-16) — `dmg-ui`, шаг 1б
+
+`dmg-test-designer` (Opus). Прогон оркестратора на полном наборе: 510 pass, 39 fail (31 тест и 8 незагруженных файлов) — красное только по отсутствию кода; нетронутые тесты зелёные. Тесты срезов 3 и 4 вынесены из дерева до своих коммитов (scratchpad сессии, `red-f5/s3`, `red-f5/s4`); на срезе 2 — 503 pass, 5 fail, 1 файл не загружается.
+
+- **Срез 2 (K4):** `src/runtime/screen-refresh.test.ts` (+1, `refreshed`), `src/runtime/screen-instance.test.ts` (+2, `acted`, `local`), `checks/package-manifest.test.ts` (`ScreenPreview` в корне); новый `src/runtime/screen-preview.test.ts` (11 тестов на фикстуре, пример без `state` и не по схеме — на локальном Def).
+- **Срез 3 (K5), новые файлы:** `testing/example/example-graph.test.ts` (3: отчёт без нарушений; у `taskCompleted` `recipients` → `getTaskAssignee`, `reads` → `listAssignedTasks`; `getTaskAssignee` — только на `recipients`), `checks/core-import-scanner.example.test.ts` (17: зоны «учебный пример» и «привязка»).
+- **Срез 4 (K6), новые файлы:** `checks/core-import-scanner.dialog.test.ts` (14), `checks/package-manifest.testing.test.ts` (3), `testing/dialog/dialog.test.ts` (12), `dialog-resume.test.ts` (4), `dialog-delivery.test.ts` (3), `dialog-graph-provider.test.ts` (3), `testing/preview/example-preview.test.ts` (9, из них 7 со снимками), `testing/dialog-story.test.ts` (1 сквозной, шаги 1–10).
+
+**Отклонения (приняты):** тесты канала импортируют его относительным путём (`../index`, `./index`) — `package-directions` запрещает вход из его же каталога; `dialog.test.ts` — на настоящем мире (`ExampleApp`, `UiServer`), а не на `RuntimeKit`: `DialogChannel` принимает `server`; граф примера с `DialogGraphProvider` — в `dialog-graph-provider.test.ts`, `example-graph.test.ts` в K6 не правится.
+
+**Решения оркестратора по эскалациям:**
+1. `dialog/input-draft.test.ts` и `dialog/ref-table.test.ts` пишет автор В по TDD вместе с API `InputDraft` и `RefTable` (порядок нескольких полей, «Пропустить» — на локальном Def).
+2. `new DialogGraphProvider({ app, views })`; сценарий «без представления → UI-06 в отчёте» дописывает автор В.
+3. Контракт, принятый тестами (дополняет разделы 2 и 5): `exampleDialogViews` — значение; `replies` и `inbox` — массивы `DialogReply`; `resume(uuid, json)` действует на тот же `person(uuid)`; неудачный `resume` открывает вход `start`; недоступные действия в варианты реплики не попадают; текст рендерера содержит подписи вариантов; имена `FollowAssignedStoryDef`, `TaskCompletedNotificationDef`; подпись `back` — «К списку».
+
+**Авторам:**
+- Б: `ScreenPreview` бросает `CodeDefect` на отсутствующий пример уведомления и на `state` не по схеме; вид содержит `context` и `primary`; в K5 `screen-preview.test.ts` и `testing/dmg-core-example.test.ts:82-93` переводятся вместе с остальными.
+- В: сквозной тест опирается на порядок записи JSON-репозитория (запись переносит задачу в конец: после шага 7 на первой странице «Сыр» и «Хлеб»); после «Выполнить выбранные» вариант исчезает — код сбрасывает или фильтрует выбор; тексты на вхождение — «Задача создана», «Экран уже закрыт», «Экран обновился», «Действие сейчас недоступно», «Выберите вариант», «Вам назначена задача», «Поручение выполнено»; подписи — «Да», «Нет», «Повторить», «Назначенные мне»; снимки создаёт первый зелёный прогон.
+
+## Итог среза 2 (2026-11-16) — `dmg-ui` `297759c` (K4)
+
+Автор Б (`general-purpose`, Opus). Гейт оркестратора: `bun run check` — biome 197 файлов, `tsc` чистый, 518 pass, 0 fail, 59 файлов. Ожидания red-тестов не менялись, эскалаций нет.
+
+- **Новые** (`packages/core/src/runtime/`): `screen-preview.ts`, `screen-preview.types.ts`, `instance-views.ts` (внутренний `InstanceViews` — сборка вида в одном месте), `example-check.ts` (внутренний `ExampleCheck` — пример по имени и проверка по схеме; им пользуются `ScreenUnit` и `ScreenPreview`).
+- **Изменённые:** `outcome.types.ts` (`ViewChange`, `ScreenViewOf`), `screen-instance.ts`, `screen-unit.ts` (`exampleFrame(name)`), `index.ts`.
+- **Решения по месту:**
+  1. `onChange` — две сигнатуры: `(listener: (change: ViewChange) => void)` и `(listener: () => void)`: тесты передают `resolve` промиса, его параметр с `ViewChange` не совместим.
+  2. `exampleFrame`: `state` примера проверяется по схеме (не по схеме — `CodeDefect`); `state` нет — `initialState`. `restoreState` молча подменил бы испорченное состояние.
+  3. Тексты дефектов: `Экран <name>, пример <ex>: data не по схеме (поля: first)`, `Экран <name>: нет примера <ex>`; для уведомления — `Уведомление <name>…`; только имена полей.
+  4. Загрузчики кода от другого набора — обычный `Error`, как у `ScreenRuntime`.
+- **Сигнатуры для следующих шагов:**
+  - `new ScreenPreview({ set, codes })`; `screen(def, example, context): Promise<InstanceView>` (ошибка — отклонённый промис); `notification(def, example): NotificationPreview` (синхронно), `NotificationPreview = { notification: string; data: unknown }`;
+  - `ViewChange = { cause: 'refreshed' | 'acted' | 'local'; revision: number }` — ревизия после изменения (у `local` — прежняя);
+  - `ScreenViewOf<D> = Omit<InstanceView, 'data' | 'state'> & { data?: DataOf<D>; state?: StateOf<D> }`.
