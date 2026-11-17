@@ -358,3 +358,13 @@
 Новый `tg-bot/testing/example/example-telegram-preview.test.ts` (сценарии 20–24), правка состава входа `tg-bot/testing` в `checks/package-manifest.chat-ui.test.ts`. Orchestrator: файл примера красный на загрузке («нет экспорта `EXAMPLE_MOMENT`»), манифест — 1 fail; прежние зелёные. Сценарий 25 покрыт A1 (`telegram-story.test.ts`), 26 — прогон без `-u`. Снимки (`toMatchSnapshot`) стоят после точечных `toEqual`, `.snap` создаст первый зелёный прогон автора C.
 
 Решения orchestrator: №21 — облегчённо (один код экранов через два реестра, без второго мира — иначе дубль `telegram-story`, TST-08); формы для C — `exampleTelegramViews`, `EXAMPLE_MOMENT: Moment`, `ExampleTelegramPreview(views)` с `screen(def, example)` → `SendMessageParams` и `retired(def, example, label)` → `EditMessageReplyMarkupParams`, экспорт из `tg-bot/testing`; `TelegramSceneSpec.views?` (по умолчанию `exampleDialogViews`). `ScreenComposer` не экспортирован из `chat-ui` — показ через публичный путь (узел бесед или превью), правка `chat-ui` — стоп и эскалация.
+
+### Шаг C — представление под Telegram на учебном примере (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `270e1de`
+
+`tg-bot/testing/example/`: `TaskListTelegramView`, `TaskCardTelegramView` (делегируют общим, `AccentedOutput` ставит `positive` у «Выполнить выбранные» и «Выполнить», открытой карточке дописывает момент), `exampleTelegramViews`, `EXAMPLE_MOMENT = { at: 1795158000, show: 'dateTime' }` (запасной текст «20 ноября 2026, 12:00»), `ExampleTelegramPreview` — вид из `ScreenPreview`, перехват последнего `ViewMessage` через `DialogRenderer(views.over([spy]))` (`ScreenComposer` и `ViewKit` наружу не экспортированы), показ `TelegramMessenger.show`/`retire` на `MemoryBotApi`. `TelegramSceneSpec.views?`. D-UI-67 дописано (перекрытие, сцена теста, сводка §7), `channel-package.md` — абзац «Акцент, момент и перекрытие», README, `llms.txt`.
+
+Новый `.snap` (6): `taskList empty/full` (`success` только у «Выполнить выбранные»), `taskCard done`, `taskCard open` (`success` у «Выполнить», `date_time` `dt`), `assignedTasks two` (общее представление), `retire` (`[[{ text: "Выполнить выбранные", disabled: {} }]]`, без `text`).
+
+Гейт orchestrator: `bun run check` — 2379 pass, 0 fail, 20 снимков (14 прежних без изменений); `smoke` ok; `git diff 78987a3 -- packages/core acceptance packages/chat-ui` — пусто.
+
+К ревью: перехват `ViewMessage` в `ExampleTelegramPreview` и сборка `Message` с ссылками `1..n` повторяют работу беседы — оценить, не дублирует ли это `conversation-replies`.
