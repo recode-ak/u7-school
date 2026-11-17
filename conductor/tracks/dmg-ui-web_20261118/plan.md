@@ -28,10 +28,10 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-web.m
 
 Цель: пакет-каталог `web-ui` и перенос без смены поведения. Закрывает ФР-1, ФР-2; критерии 1, 2, 10.
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` пакета `dmg-ui` — числа в `summary.md`
-    - [ ] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
-- [ ] Task: Бриф `f1-scaffold.md`
+- [x] Task: Базовая линия
+    - [x] `bun run check` пакета `dmg-ui` — числа в `summary.md`
+    - [x] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
+- [~] Task: Бриф `f1-scaffold.md`
     - [ ] Состав входов `dmg-ui/web-ui` и `dmg-ui/web-ui/testing`; куда переезжают привязка примера и провод в памяти
     - [ ] Список «старый тест → новый»: 11 файлов страницы (114 тестов), сторис страницы, граф примера, превью и 7 снимков
     - [ ] Судьба теста превью примеров в ядре после переезда (TST-08); имя канала и слова сканера для `web-ui`
