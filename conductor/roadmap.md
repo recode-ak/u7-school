@@ -30,6 +30,7 @@
      - мессенджеры (общая часть `dmg-ui/chat-ui` и Telegram `dmg-ui/tg-bot`), срез web `dmg-ui/web-ui`, первый контроллер бота (`school`). Срез web идёт до `school`: контракт ядра проверяется двумя настоящими каналами, пока на нём нет кода проекта. До них `v0.1.0` — не заморозка контракта канала (D-UI-5 пакета `dmg-ui`).
 3. **Остальные контроллеры.**
    - Сначала в `dmg-core`: генерация документации из графа, форма по схеме входа UC, генератор кода для сторис.
+   - До перехода контроллера уроков — структурный текст: блоки сообщения и «богатые» сообщения Telegram ([dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md)).
    - Потом переход по контроллерам, анкета — заново ([questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)); в конце удаляются `ui-spec.md` и `@u7-scl/core`.
 4. **Хвосты после UI.** Запросы к графу, diff графа между релизами, `dmg-cli`.
 5. **Дальше — решается на месте.** Новые фичи (тогда процессы и моделирование фич), web-приложение (срез web сделан на этапе 2; тогда `web-svelte`, полный HTTP и проверка контрактов) или agent-ui (тогда MCP).
@@ -77,7 +78,7 @@
 | **Контент** | frozen snapshot защищает потоки; `basedOn`, edit vs fork, Import/Export; история модулей курса | D-64, D-65, D-85 | — | [content-management.md](./roadmap/content-management.md), [course-module-history.md](./roadmap/course-module-history.md) |
 | **Школы** | школа — множественная сущность; связка автор–школа–ментор–поток | D-53, D-54, D-82 | — | [schools-system.md](./roadmap/schools-system.md) |
 
-Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: мессенджеры — общая часть [dmg-ui-chat.md](./roadmap/dmg-ui-chat.md) и Telegram [dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md), затем «богатые» сообщения и вложения — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), срез web — [dmg-ui-web.md](./roadmap/dmg-ui-web.md), веха `school` — [dmg-ui-school.md](./roadmap/dmg-ui-school.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в spec `dmg-ui` — [вход](./roadmap/dmg-ui-entry.md) §4.
+Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: мессенджеры — общая часть [dmg-ui-chat.md](./roadmap/dmg-ui-chat.md) и Telegram [dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md), срез web — [dmg-ui-web.md](./roadmap/dmg-ui-web.md), веха `school` — [dmg-ui-school.md](./roadmap/dmg-ui-school.md), структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в spec `dmg-ui` — [вход](./roadmap/dmg-ui-entry.md) §4.
 
 ## Выполнено
 
