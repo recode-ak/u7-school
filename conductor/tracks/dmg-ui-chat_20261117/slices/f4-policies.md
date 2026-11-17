@@ -655,3 +655,45 @@ packages/chat-ui/testing/
 ## Отчёты
 
 (дополняются по шагам)
+
+### Шаг A1 — red-тесты представлений (`dmg-test-designer`, Opus, 2026-11-17)
+
+Проверено orchestrator: `bun test` репо — 1373 pass, 15 fail (12 тестов отпечатка — новая форма входа; состав `dmg-ui/chat-ui`; два файла `view/` — нет модуля `./chat-views`), 115 файлов, 14 снимков зелёные; `bun run lint` зелёный (388 файлов); прод-код не изменён. Тесты: `view/chat-views.test.ts` 5, `view/screen-composer.test.ts` 18 (сценарий бросков — `test.each` из 9 случаев), `conversation/screen-fingerprint.test.ts` 10 → 12 (переведён на `ViewMessage[]`), состав входа — `ChatViews` вместо `DialogViews`. Тест-дизайнер проверил тесты на черновой реализации (35 из 35) и удалил её. Тесты лежат незакоммиченными до шага B.
+
+Сцена `ScreenComposer`: локальный экран в своём наборе на учебном приложении (действия `save`, `leave`, недоступное `archive`; локальные `tick`, недоступное `fold`); вид — литерал `InstanceView` (готовый и в отказе), контекст — `testRenderContext` с признаками заместителя и «только чтение»; возможности — наборы `editing` и `windowed`.
+
+Толкования — контракт автора, закреплён тестами:
+
+1. Вариант по умолчанию — ровно `{ kind, name, label }`: доступные действия, затем доступные локальные, в порядке вида; «Назад» — `{ kind: 'back', label: 'Назад' }` последним. `kit.options` — тот же список вместе с «Назад».
+2. `kit.message('строка')` — `TextBuilder.of(строка)` и варианты по умолчанию; `kit.message(t, [])` — без вариантов.
+3. Вид в отказе — одно сообщение, варианты по порядку: «Повторить», «Назад» (если `back`), «В начало»; свой текст — только при `refusal.caught === true` и тексте по коду, иначе `refusal.text`; представление не вызывается, ключа истории нет, шапка есть.
+4. Шапка — `(Вы работаете за другого человека)`, `(только чтение)` или обе через запятую; текст первого сообщения — как собрал бы `TextBuilder`: шапка, абзац, фрагменты тела (соседние без стилей склеиваются); остальные сообщения без шапки.
+5. Проверка вывода: вариант сверяется с вариантами по умолчанию по паре «вид и имя»; повтор — та же пара при любой подписи (у «Назад» — по виду); пустая подпись — `''`; 0 и 33 сообщения — бросок, 32 — можно, все сообщения без вариантов — можно; текст броска содержит id экрана и не содержит данных вида и параметров адреса.
+6. Ключ истории: `'address'` — ровно `JSON.stringify(view.address)`; функция — её значение; без `history` — `undefined`.
+7. `kit.capabilities` равны возможностям из конструктора `ScreenComposer`.
+8. `ChatViews`: порядок `presented()` не закреплён, повторов нет; `over` с Def, которого нет в общем слое, добавляет его; `over` возвращает новый объект с тем же `set`, неудачный `over` прежний реестр не меняет; текст броска содержит id (для Def вне набора — имя Def).
+9. Отпечаток — `ScreenFingerprint.of(messages: readonly ViewMessage[])` (массив сообщений, не `ComposedScreen`); граница сообщений входит; лишние поля и ключ истории — нет.
+
+### Шаг B — представления (автор `general-purpose`, Opus, 2026-11-17) — `dmg-ui` `df3cbfd`
+
+Гейт orchestrator: `bun run check` зелёный два прогона подряд — biome 392 файла, `tsc` чистый, 1409 pass, 0 fail, 115 файлов, 14 снимков (без `-u`, «obsolete» нет); `smoke: ok` (`dmg-ui/chat-ui` — 18 экспортов). Red-тесты шага A1 (35) зелёные и не менялись. Снимки, `packages/core`, `tg-bot`, `package.json`, `message/`, `limit/`, `messenger/`, `acceptance/`, `debt.md`, тесты `dialog-delivery`, `dialog-resume`, сторис — без изменений. В существующих тестах — только имена и импорты (`ChatViews.of`, поле спеки `views`): `conversation.test.ts`, `conversation-input.test.ts`, `dialog-steps.test.ts`, `dialog-graph-provider.test.ts`. В `docs/decisions.md` — D-UI-50.
+
+Переезды (`git mv`): `dialog/dialog-views.ts` → `view/screen-presenter.ts`, `dialog/dialog-views.types.ts` → `view/view.types.ts`, `dialog/dialog-replies.ts` → `view/screen-composer.ts`.
+
+Сверх брифа или иначе (принято):
+
+1. Запись ссылки `home` заведена в этом шаге (вид записи, схема снимка, ветка нажатия — вход home): «В начало» у вида в отказе.
+2. `ConversationReplies.screen(composed, view, serial, lead?, page)` — параметр `lead` оставлен: заметка перед видом идёт первым абзацем первого сообщения; абзац собирает `ScreenComposer.lead` (им же ставится шапка).
+3. Текст отказа исхода `refused` даёт `ScreenComposer.refusal`; сборщик передаётся в `ConversationOutcomes`.
+4. `ScreenPresenter.caught` берёт текст через `Object.hasOwn` (код отказа приходит от сервера).
+5. `MAX_HANDLES = MAX_VIEW_MESSAGES` (32 — один источник); подпись «Ещё» — в `VIEW_TEXTS`.
+6. Ветка `back` в `ConversationReplies.target` бросает дефект: путь ещё не ведётся.
+7. `dialog/index.ts` представления больше не реэкспортирует; `REPLY_CAPABILITIES` экспортируется из `reply-messenger.ts` (просторные возможности рендерера по умолчанию).
+
+Что знать шагу C (политики показа):
+
+- Отправка пока целиком в `ConversationScreens`: `show()` (цикл по сообщениям, `handles` до 32), `send()`, `note()`; шаги отправляют `ConversationInput.ask` и `ConversationOutcomes.settle` через `screens.send`.
+- Сборщик строит `Conversation` (`new ScreenComposer(spec.views, spec.messenger.capabilities)`) и кладёт в части `ConversationScreens` и `ConversationOutcomes`.
+- `back` подставляется в два вызова `compose(view, false)` в `conversation-screens.ts` — в `show` и в пробуждении (отпечаток после перезапуска); там же убрать бросок ветки `back`.
+- Ключ истории — в `composed.history` открытым значением; хэшировать и хранить — шаг C.
+- `Message` из `ViewMessage` строит один приватный метод `ConversationReplies.message(text, options)`.
