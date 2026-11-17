@@ -8,11 +8,6 @@
 
 ---
 
-- [x] **Track: Мессенджеры — общая часть `dmg-ui/chat-ui` (беседа, сообщение, порт мессенджера, сообщество) и Telegram `dmg-ui/tg-bot` (порт Bot API); живой пример; тег `v0.2.0`**
-*Link: [./tracks/dmg-ui-chat_20261117/](./tracks/dmg-ui-chat_20261117/)*
-
----
-
 - [?] **Кандидат: срез web `dmg-ui/web-ui` — страничный канал без фреймворка, пример в браузере, решения для web-приложений; после канала Telegram**
 *Заготовка: [./roadmap/dmg-ui-web.md](./roadmap/dmg-ui-web.md)*
 
