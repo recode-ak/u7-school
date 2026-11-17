@@ -338,3 +338,9 @@
 Переписано, не удалено: `retire` с `chosen` (`editMessageText` со строкой → одна отключённая кнопка; «не влезает в 4096» → отката нет), ожидаемые методы в «знаки разметки уходят как есть», `telegram-story` «ушедший экран» (константа `CHOSEN` удалена, клавиатура `[[{ text, disabled: {} }]]`), новая сцена «у ушедшей кнопки нет `callback_data`, старая ссылка → «Экран уже закрыт.»».
 
 Решения orchestrator по замечаниям: построитель — `TextBuilder.moment(text, at, show)` (по образцу `link`); «нажатие мимо отключённой кнопки» — через `TestUpdates` и помощники сторис, правки `MemoryBotApi.press` нет (Т8 снят); ссылки `D-UI-66`/`D-UI-67` в шапки тестов добавляет автор вместе с записями `decisions.md`; `package-manifest.chat-ui.test.ts` — шаги R2 и C.
+
+### Шаг R2 — акцент и момент в `chat-ui` (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `39a046f`
+
+`Accent` (`primary`/`positive`/`danger`), `Moment { at, show }`, `MomentShow`; `MessageOption.accent?`, `TextFragment.moment?`, `ViewOption.accent?` (`action`, `local`); `TextBuilder.moment(text, at, show)` — бросок при `at` не безопасном целом ≥ 0 и `show` вне перечня, фрагмент с моментом не склеивается; перенос — `ConversationReplies.option(label, target, accent?)`; схема снимка — `picklist`/`safeInteger`; отпечаток дописывает поля только при наличии (старые отпечатки не меняются). Наружу — только типы. D-UI-66, README, `llms.txt`. Orchestrator: `chat-ui`+`checks` — 1297 pass, 0 fail, 7 снимков без изменений.
+
+Сверх брифа (принято orchestrator): момент теряется глубже — `MeasuredText.slice` (оборванный фрагмент) и `TextTrimmer.trim` (фрагмент с `…`), значит `TextSplitter` не размножит момент; `ScreenComposer.lead` не приписывает заметку к фрагменту с моментом; `package-manifest.chat-ui.test.ts` не менялся (новые экспорты — только типы).
