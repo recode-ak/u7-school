@@ -245,4 +245,58 @@
 
 ## Отчёты
 
-_Отчёты авторов и ревьюера — ниже, по мере выполнения шагов._
+### Red-тесты — `dmg-test-designer` (Sonnet, 2026-11-18)
+
+Проверено orchestrator: `bun test checks acceptance` — 540 pass, 78 fail, 2 errors.
+
+Статус: готово. Red-тесты написаны, прод-код не тронут. Репо `~/dev/tools/dmg/dmg-ui`, не закоммичено; единственный `git mv`: `checks/core-import-scanner.page.test.ts` → `checks/core-import-scanner.web-ui.test.ts`.
+
+### Сделано
+| Файл | Что | Тестов сейчас | Статус |
+|---|---|---|---|
+| `checks/core-import-scanner.web-ui.test.ts` (после `git mv`) | зоны `web-ui/src/{client,wire,server,graph,*.ts}`, зона `web-ui/testing/`, «пример и привязки не знают друг друга» | 64 (было 43) | 54 red: зон `web-ui` нет; 11 green — позитивные «разрешено» (проходят и без зоны) |
+| `checks/package-directions.test.ts` | +6 разрешённых и +10 нарушений в «таблице репо» | 51 | 6 red (позитивы: `web-ui` нет в таблице); нарушения пока зелёные «не по существу» (пакет вне таблицы, брифом предусмотрено), позитивы их страхуют |
+| `checks/core-import-scanner.layout.test.ts` | `web-ui/{src,testing}` проходят; `web-ui/index.ts` и `web-ui/scripts/x.ts` — нарушения; реальный репо читает `packages/web-ui` | 7 (+2) | 3 red: нет страж-пакета и каталога |
+| `checks/core-import-scanner.test.ts` | в цикле «на реальном …» добавлен `packages/web-ui` + проверка непустоты | 63 (+1) | 1 red (нет каталога) |
+| `checks/package-manifest.test.ts` | ключи `exports` (+`./web-ui`, `./web-ui/testing`), цели, резолв двух входов, тест smoke-скрипта | 19 (+4) | 4 red (ключи, цели, 2 резолва). Тест smoke зелёный, пока `exports` и скрипт совпадают (9=9); покраснеет при добавлении входов в `package.json` и позеленеет после правки скрипта |
+| `checks/package-manifest.web-ui.test.ts` (новый) | точный состав `dmg-ui/web-ui` (12 имён), `PAGE_CHANNEL`, внутренние не экспортируются, состав `dmg-ui/web-ui/testing` (4 имени) | 4 | 4 red: нет входа |
+| `checks/package-manifest.testing.test.ts` | константы `ASSIGNED_ID, CARD_ID, LIST_ID, TASK_A, TASK_B`; «нет страницы» (по именам); каталоги `core/testing/page` и `example/pages` не существуют; в «не экспортируются» +`requestTrace`, `exampleUser` | 7 (+2) | 3 red |
+| `checks/package-manifest.chat-ui.test.ts` | `fixtures` — 10 имён, шапка «десять» | 7 | 1 red |
+| `checks/browser-globals.test.ts` (новый) | все фикстуры «нарушение» и «чисто» из брифа, `Bun`/`process`, реальный репо | ~74 по подсчёту (файл не стартует) | red: нет модуля `./browser-globals` |
+| `checks/tsconfig.test.ts` (новый, п. 11; в брифе имени файла нет) | `lib` без DOM, `types` без dom | 2 | green (страж на будущее, сейчас DOM нет) |
+| `acceptance/channels-story.test.ts` | импорты `dmg-ui/web-ui`, `dmg-ui/web-ui/testing`; `exampleOnly('packages/web-ui/testing/example')` | без изменений | red: нет модулей |
+
+Итог `bun test checks acceptance`: 540 pass, 78 fail, 2 errors (нет модуля `./browser-globals` и входов `dmg-ui/web-ui`). Red по существу, не по опечаткам.
+
+`bunx biome check checks acceptance` чистый. `bunx tsc --noEmit` — только ожидаемое: TS2307 на `dmg-ui/web-ui`, `dmg-ui/web-ui/testing` (acceptance, `package-manifest.test.ts`, `package-manifest.web-ui.test.ts`) и `./browser-globals`; плюс TS7006 (`token`, `story`, `index`) в `acceptance/channels-story.test.ts` как следствие нерезолвимых типов.
+
+### Удалённые и заменённые сценарии (`core-import-scanner.web-ui.test.ts`)
+- Удалён «вход примера (`example/index.ts`) привязку страниц не импортирует» (п. 2.в).
+- «код примера не импортирует привязку страниц» переписан на `dmg-ui/web-ui/testing` из `core/testing/example/todo/…`.
+- «привязка диалога не импортирует привязку страниц»: относительный путь переписан на `web-ui/testing`; добавлен второй сценарий — по имени входа `dmg-ui/web-ui/testing`.
+- Блок «привязка примера к страничному каналу (`example/pages/`)» (1 позитив + 5 нарушений) заменён зоной `web-ui/testing/` по брифу. Заменой не покрыты: `dmg-ui/chat-ui` без `/testing` в привязке (как и раньше нарушение) и путь `'../../../src/address/ui-ids'`, вместо него — `'../../../core/src/address/ui-ids'`.
+- Остальные 43−7 сценариев сохранены, пути изменены на `web-ui`. В клиенте, провод, сервер, граф и корень добавлены нарушения `dmg-ui/chat-ui`, `dmg-ui/tg-bot`, `dmg-ui/web-ui` (+17).
+- `package-manifest.testing.test.ts`: тест «страничный канал и привязка примера к нему» заменён отрицательным; убраны `WirePorts, PageConnection, PageRegions, PageForms` из «не экспортируются» (их проверка теперь в `package-manifest.web-ui.test.ts`).
+- `package-manifest.chat-ui.test.ts`: тест «ровно шесть» заменён на «ровно десять» (то же имя `it`, список расширен).
+
+### API `BrowserGlobalScanner` (`checks/browser-globals.ts`, нужен автору)
+- `export class BrowserGlobalScanner { scan(files: SourceFile[]): Violation[] }`, конструктор без аргументов (`new BrowserGlobalScanner().scan(files)`), `Violation = { file, line, text }`.
+- `text` — совпавшая подстрока: для API-имён — само имя (`'WebSocket'`, `'navigator'`, `'addEventListener'`); для форм использования — `obj.member` (`'window.addEventListener'`, `'document.createElement'`, `'history.pushState'`, `'location.href'`, `'globalThis.document'`); для `Bun` и `process` — `'Bun'` / `'process'`.
+- Одно нарушение на вхождение. `window.addEventListener` даёт одно нарушение `window.addEventListener`: голый `addEventListener` не срабатывает после точки (look-behind). `new WebSocket(location.href)` — два: `WebSocket`, `location.href`.
+- Деструктуризация `const { location } = window;` — одно нарушение, `text` тестом не фиксируется. Нужен шаблон «`{ … } = window|globalThis`».
+- Зона глобалов браузера: файлы `packages/**` и `examples/**`, кроме `*.test.ts`, `packages/web-ui/src/client/` (с вложенными каталогами) и `examples/web/`. `checks/` и `acceptance/` не сканируются.
+- Зона `Bun`/`process`: `packages/web-ui/src/**` (включая `client/`), не `*.test.ts`; `packages/web-ui/testing/`, `examples/web/` и другие пакеты — не ловятся.
+- Чистые фикстуры: `this.history.push(x)`, `view.history`, `'window'`, `'document'` (строки), `const BunDle`, `type WebSocketLike`, `this.process(update)`, `const document = parse(text)`, `this.location`, `reprocess(update)`, `addEventListenerCount`.
+- Реальный репо: `packages` и `examples` без нарушений; скан `packages/web-ui/src/client/` непуст (поэтому тест зелёным станет только после переезда).
+
+### Нюансы для автора переезда
+- `package-manifest.test.ts` проверяет smoke-скрипт регулярным выражением `^import \* as \w+ from '(dmg-ui[^']*)';$` (построчно) плюс подстроку `'<вход>':` в `entries`. Формат строк в `consumer-smoke.sh` сохранять.
+- Тест direction-ов читает реальный `package.json` (`PackageManifest.read`), поэтому `./web-ui`, `./web-ui/testing` в `exports` и `'web-ui': ['core']` в таблице нужны одновременно.
+- Зона `web-ui/testing/`: из файла `testing/example/*.ts` относительный `../../src/…` — нарушение, `../../../core/src/…` — нарушение; из `testing/index.ts` — `../src/…` и `../../core/src/…`. `allowedPaths: [web-ui/testing]`.
+- Позитивный тест зоны `testing/` берёт `dmg-ui/testing/fixtures`, `dmg-core/testing(/example)`, `dmg-core/arch`, `dmg-ui/web-ui`, `dmg-ui/server`, `dmg-ui/graph`, `./task-lines`.
+- `fixtures` — ровно 10 имён (см. п. 8 брифа). Константы примера должны попасть в `dmg-ui/testing` (`arrayContaining`).
+- Состав `dmg-ui/web-ui` — 12 рантайм-имён: `ClientMessage, PAGE_CHANNEL, PageClient, PageGraphProvider, PageHost, PageNotePresenter, PagePresenter, PageRenderer, PageRouteDef, PageViews, PageWire, ServerMessage`.
+- Слов запрещённого списка (бриф, Ф1, conductor/, u7-school) в новых файлах нет.
+
+### Кандидаты в чистку тестов
+Новых нет. Дубль «каталогов страницы в ядре нет» намеренно оставлен один — в `package-manifest.testing.test.ts` (из `core-import-scanner.web-ui.test.ts` я его убрал).
