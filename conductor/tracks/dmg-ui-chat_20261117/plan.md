@@ -194,8 +194,8 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Red-тесты — пример собирается с подставным портом без сети; `grammy` импортируется только из `examples/`
 - [x] Task: Пример и README с чек-листом (dmg-ui dc314be, 62df7ef, 42e701f, 0023ba1)
 - [x] Task: Ревью фазы и правки (dmg-ui 0dedfb5; `error` нет — восемь `warn` и все `note` ревью и аудита закрыты)
-- [~] Task: Ручная проверка на тестовом боте u7-school — Нурболат, по чек-листу; находки — правками до тега
-- [ ] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md)
+- [x] Task: Ручная проверка на тестовом боте u7-school — Нурболат, по чек-листу; находки — правками до тега (2026-11-18; Е2 исправлено — dmg-ui fe0b9c1; итоги — README примера, dmg-ui 39025b3)
+- [x] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md) — пройдена Нурболатом на тестовом боте
 
 Критерии фазы: тест сборки зелёный; токена в репо нет; чек-лист пройден Нурболатом; `check` зелёный.
 
