@@ -179,7 +179,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 
 - [x] Task: Бриф `f10-tg-features.md` — сверка с документацией Bot API на дату брифа; отключённая кнопка, цвет кнопки, дата и время; таблица решений по остальным пунктам заметки (cc31b76b8, 8993b9bc9)
 - [~] Task: Red-тесты — отключённая кнопка у ушедшего экрана; перекрытие общего представления; снимки обоих представлений
-- [ ] Task: Возможности Telegram
+- [x] Task: Возможности Telegram (dmg-ui 39a046f, 78987a3)
 - [ ] Task: Представление под Telegram на учебном примере
 - [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)

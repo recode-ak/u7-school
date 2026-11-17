@@ -344,3 +344,11 @@
 `Accent` (`primary`/`positive`/`danger`), `Moment { at, show }`, `MomentShow`; `MessageOption.accent?`, `TextFragment.moment?`, `ViewOption.accent?` (`action`, `local`); `TextBuilder.moment(text, at, show)` — бросок при `at` не безопасном целом ≥ 0 и `show` вне перечня, фрагмент с моментом не склеивается; перенос — `ConversationReplies.option(label, target, accent?)`; схема снимка — `picklist`/`safeInteger`; отпечаток дописывает поля только при наличии (старые отпечатки не меняются). Наружу — только типы. D-UI-66, README, `llms.txt`. Orchestrator: `chat-ui`+`checks` — 1297 pass, 0 fail, 7 снимков без изменений.
 
 Сверх брифа (принято orchestrator): момент теряется глубже — `MeasuredText.slice` (оборванный фрагмент) и `TextTrimmer.trim` (фрагмент с `…`), значит `TextSplitter` не размножит момент; `ScreenComposer.lead` не приписывает заметку к фрагменту с моментом; `package-manifest.chat-ui.test.ts` не менялся (новые экспорты — только типы).
+
+### Шаг B — возможности Telegram (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `78987a3`
+
+Порт: `ButtonStyle`, `CallbackButton { text, callback_data, style? }`, `DisabledButton { text, disabled: Record<string, never> }` (без `callback_data` и `style` — допущение D-UI-67), `InlineKeyboardButton` — их сумма; `MessageEntity` + `date_time` (`unix_time?`, `date_time_format?`). `ACCENT_STYLES`, `MOMENT_FORMATS` — `Record` по перечню (полнота на этапе компиляции вместо `switch`). `TelegramKeyboard.retired(label)`; `retire` с найденным `chosen` — один `editMessageReplyMarkup`, текст не правится; `withChoice`, `TELEGRAM_TEXTS.chosen`, `CHOSEN_SEPARATOR` удалены; `operation` во всех `caller.call` и `badResult`. `MemoryBotApi` — отпечаток с `disabled`, `style`, `unix_time`, форматом. D-UI-67 (часть B), D-UI-61 уточнено, README, `llms.txt`.
+
+Гейт orchestrator: `bun run check` — 2358 pass, 0 fail, 14 снимков; `tsc` чистый; `smoke git+file://…#78987a3` — ok; `git diff 39a046f -- packages/core acceptance packages/chat-ui` — пусто.
+
+Отклонения (приняты orchestrator): ссылки «Ф11» в коде запрещает проверка `track-references` — в JSDoc «допущения D-UI-67»; фрагмент с моментом и ссылкой, не прошедшей `LINK_SCHEMES`, сохраняет момент (ссылки нет — сочетания нет).
