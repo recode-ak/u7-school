@@ -168,7 +168,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Точки входа и поставщик графа (dmg-ui 5349211)
 - [x] Task: Сигналы и операции группы через порт Bot API (dmg-ui b21d372)
 - [~] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество Telegram
-- [x] Task: Ревью фазы и правки (dmg-ui 2e7b12d)
+- [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
 
 Критерии фазы: тест на каждое правило пакета; точки входа и сообщество проходят на подставном порту; `check` зелёный.
@@ -181,7 +181,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [ ] Task: Red-тесты — отключённая кнопка у ушедшего экрана; перекрытие общего представления; снимки обоих представлений
 - [ ] Task: Возможности Telegram
 - [ ] Task: Представление под Telegram на учебном примере
-- [x] Task: Ревью фазы и правки (dmg-ui 2e7b12d)
+- [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)
 
 Критерии фазы: тест перекрытия и снимки; возможность, которой нет в документации на дату брифа, получает запись «позже», а не реализацию; `check` зелёный.
@@ -193,7 +193,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [ ] Task: Бриф `f11-example.md` — раскладка, `grammy` как зависимость разработки, токен из окружения, чек-лист ручной проверки
 - [ ] Task: Red-тесты — пример собирается с подставным портом без сети; `grammy` импортируется только из `examples/`
 - [ ] Task: Пример и README с чек-листом
-- [x] Task: Ревью фазы и правки (dmg-ui 2e7b12d)
+- [ ] Task: Ревью фазы и правки
 - [ ] Task: Ручная проверка на тестовом боте u7-school — Нурболат, по чек-листу; находки — правками до тега
 - [ ] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md)
 
