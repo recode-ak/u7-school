@@ -447,3 +447,42 @@ TG-05 — человеческая причина: кнопка «Запусти
 Правки тестов A2: канал в `chat_member`/`my_chat_member` — `ignored` (решение orchestrator; канал в `chat_join_request` — отказ `chat`, своя сцена); типизация сравнения `TELEGRAM_ALLOWED_UPDATES`; `brokenResult` — три метода; сцена очереди — «ход» через `crypto.subtle.digest` вместо микрозадач (ключ отсева `Communities` считает WebCrypto; к ревью — сцена зависит от `Sha256` `chat-ui`). Из D-UI-65 убрана ссылка на фазу трека (`TrackReferenceScanner`).
 
 Гейт orchestrator: `bun run check` — 2297 pass, 0 fail, 14 снимков; diff `packages/core acceptance packages/chat-ui` — только `chat-ui/src/index.ts`; `smoke …#b21d372` — ok. К аудиту и ревью: опора эха на «`from` = бот»; `unreadable` в `telegram-signals.ts` (`Object.hasOwn`, приведение к `Record`); `D-UI-N` в JSDoc полей; `Date.now` по умолчанию и ARC-09.
+
+### Аудит безопасности (`dmg-security-auditor`, Opus, 2026-11-17) — диапазон `2e7b12d..b21d372`
+
+Итог: **принять**; `error` нет, одно `warn`, три `note`.
+
+| Уровень | Место | Что | Решение orchestrator |
+|---|---|---|---|
+| warn | `community/telegram-community.ts:44` | `until_date` не проверяется: `now` в секундах или `NaN` даёт срок в прошлом или `null` — при отказе unban бан вечный | шаг F: `Number.isSafeInteger` и нижняя граница (> 1 600 000 000 с), иначе `rejected` без вызова и `error` без данных; тесты `NaN` и секунды |
+| note | `community/telegram-community.const.ts:8` | 60 с — лишь 30 с запаса над порогом «навсегда» при отставании часов сервера | шаг F: срок 300 с (исключённый и так вне группы); синхронность часов — в чек-лист Ф11 |
+| note | `updates/telegram-community-signals.ts:25, 38-53` | неверный `bot` у проекта тихо глушит действия человека; `my_chat_member` не сверяет `new_chat_member.user.id === bot` | шаг F: самопроверка — несовпадение → `error` «id бота не совпадает» без id, сигнала нет; «один токен — один исполнитель операций» — в чек-лист Ф11 |
+| note | `updates/telegram-updates.ts:33` | `signals.of` вне `try`: объект с бросающим геттером бросит из `receive` | шаг F: обернуть, итог — отказ `schema` |
+
+### Ревью фазы (`dmg-reviewer`, Opus, 2026-11-17) — диапазон `2e7b12d..b21d372`
+
+Итог: **принять после правок**; `error` нет, два `warn`, двенадцать `note`; выборочно 547 pass.
+
+| Уровень | Место | Что | Решение orchestrator |
+|---|---|---|---|
+| warn | `telegram-signals.test.ts:257, 304, 340-383` | TST-08: правила таблицы перепроверяются сверх `telegram-entry-table.test.ts` | шаг F: по одной сквозной сцене команды и ссылки |
+| warn | `telegram-community.test.ts:~95-150, 224-258, 215, 408` | TST-08 (повтор Ф8): таблицы «код → причина», «не бросает», «description ≤ 200» дублируют `bot-api-failure.test.ts` | шаг F: по сцене на ветку итога |
+| note | `graph/telegram-graph.types.ts:9` | «в порядке таблицы» — граф отдаёт по `id` | F: исправить фразу |
+| note | `bot-api-failure.ts:29`, `bot-api.types.ts:110`, `telegram-messenger.ts:45` | CODE-04: второй `D-UI-65` в JSDoc | F: убрать |
+| note | `entries/telegram-menu.ts:10-18` | CODE-04: JSDoc 7 строк | F: сократить |
+| note | `bot-api.types.ts` | `BotCommandScope = { type: string }` | F: литерал `'all_private_chats'`, в тесте `as const` |
+| note | `telegram-community.ts:104-108`, `bot-api-caller.ts:36` | две `warn` на один отказ с миграцией | F: одна запись — `migrated` вместо `refused` |
+| note | `updates/telegram-updates.const.ts:7` | `START_PARAM` дублирует `LINK_KEY` (Т12) | F: приёму брать `LINK_KEY` |
+| note | `telegram-community.const.ts:5`, `telegram-community.ts:120`, `telegram-messenger.ts:~291` | `MEMBER_HANDLE` и `integer()` повторяют разбор (Т9) | F: одна функция разбора целого рядом с `telegram.const.ts` |
+| note | `updates/telegram-signals.ts:44, 80` | проверка `bot` — в `TelegramSignals`, нужна `TelegramCommunitySignals`; имя `kind_` | F: перенести; `kind_` → `community` |
+| note | `updates/telegram-updates.const.ts:38`, `.types.ts:48` | три списка видов апдейта сверяются вручную | F: `satisfies readonly RefusedUpdateKind[]` |
+| note | `telegram-community.story.test.ts:254-261` | TST-08: «незнакомая группа» — зона `Communities` | F: убрать |
+| note | `telegram-messenger.test.ts` (сцена `community`) | TST-09: `typeof … === 'function'` | F: убрать |
+| note | `memory-bot-api.test.ts:335, 351, 474`; `telegram-updates.test.ts:355-398, 549` | `failNext`/`throwNext` по каждому методу; повтор разбора в updates | F: по одной сцене; updates — маршрут и лог |
+
+Ответы ревьюера: TG-03 по `id` — приемлемо (ограничение записано); сцена очереди через `crypto.subtle.digest` не ломкая, но чище — `MemoryBotApi.reached(predicate)` (orchestrator: делаем в F, опора на `Sha256` уходит); `BotApiCaller` — зона ясная; `TelegramCommunitySignals` отдельно — граница верная, разбор вида апдейта цепочкой `if` без `never` допустим; лог сверх брифа — ERR-07 соблюдён.
+
+В брифы следующих фаз:
+- **Ф10:** `operation` в вызовах `caller.call` мессенджера (`show`, `update`, `retire`) — `meta` как у сообщества; приложение Telegram в `ExampleDialogArch` — область TG по имени возможностей выдержит.
+- **Ф11:** адаптер `setMyCommands` и `BotCommandScope`; `bot` из `getMe`; `GrammyError` → `parameters.migrate_to_chat_id`. Чек-лист: `from` = бот при ban, unban, approve; бот — администратор; `allowed_updates` = `TELEGRAM_ALLOWED_UPDATES`; часы сервера синхронны; один токен — один исполнитель операций (старый `u7-bot` на том же токене глушится эхом).
+- **Ф12:** гайд «Telegram» — меню (`publish` при старте), TG-03 называет узлы в порядке `id`, `joined`/`left` только при боте-администраторе; `numbering.md` — серии `CH`, `TG`; кандидаты в машинную проверку — CODE-04 (длина JSDoc) и TST-08 (таблица «код → причина» вне `bot-api-failure.test.ts`), оба — повтор Ф8.
