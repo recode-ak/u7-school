@@ -228,3 +228,33 @@ class ConversationNotices {
 ### Черновик брифа (`dmg-tech-lead`, Sonnet, 2026-11-17)
 
 Черновик принят с правками orchestrator: Т3 (ссылки недошедшего снимаются), Т5 (`Conversation.resume` удаляется, сценарии — на боевой путь узла), порядок шагов (фасад и `Conversation.link` живут до шага D), DEBT-UI-22. Расхождения spec и плана с кодом — раздел выше (8 пунктов).
+
+### Шаг A5 — red-тесты (`dmg-test-designer`, Sonnet, 2026-11-17)
+
+Проверено orchestrator: `bun test` — 1527 pass, 47 fail, 1 error (`seen-ids.test.ts` не грузится: нет модуля), 14 снимков; biome чистый. Красные — новые тесты и три прежних теста снимка (в образец добавлено поле `notified`).
+
+| Файл | Тесты |
+|---|---|
+| `packages/core/src/address/ui-ids.test.ts` | 1 red (`findNotification`) |
+| `conversation/conversation-notices.test.ts` (новый) | 13 сценариев × два мессенджера = 26 red |
+| `conversation/conversations.test.ts` | 9 тестов узла (8 red, 1 зелёный до реализации); `test.each` на 2 случая «снимок экрана не восстановлен» — характеризация, зелёные |
+| `conversation/conversation-snapshot.test.ts` | поле `notified` в образце; 3 «не по схеме» red, 3 «на пределе» зелёные |
+| `conversation/seen-ids.test.ts` (новый) | 2 red; автор переносит 4 прежних теста из `seen-signals.test.ts` и удаляет старый файл |
+| `conversation/ref-table.test.ts` | 2 red (`RefTable.drop`) |
+| `testing/conversation-story.test.ts` | сторис на двух мессенджерах: узел бесед — `delivery`, текст уведомления в чате B; 2 red |
+
+Старый тест фасада → где теперь (удаляет шаг D):
+
+| Старый тест | Где теперь |
+|---|---|
+| `dialog-delivery`: реплика у получателя, живой экран не тронут | `conversation-notices.test.ts`: «уведомление идёт порту `notify`…», «уведомление не трогает беседу…» |
+| `dialog-delivery`: повтор `eventId` | `conversation-notices.test.ts`: «повтор по событию-причине отсеян…»; два получателя — `conversations.test.ts` |
+| `dialog-delivery`: ссылка открывает экран | `conversation-notices.test.ts`: «ссылка уведомления: нажатие открывает экран новым сообщением…» |
+| `dialog-delivery`: бросок не ставит отсев | `conversation-notices.test.ts`: «недошедшее — warn без броска, отсев не ставится…» |
+| `dialog-resume`: `suspend → resume` | двойник `conversations.test.ts`: «круг сохранить — перезапуск — восстановить…» |
+| `dialog-resume`: не восстановлен (не объект) | новый `test.each` в `conversations.test.ts` |
+| `dialog-resume`: не восстановлен (неизвестный экран) | двойник `conversations.test.ts`: «экран снимка не восстановлен — заметка и вход start…» |
+| `dialog-resume`: не восстановлен (параметры не по схеме) | новый `test.each` в `conversations.test.ts` |
+| `conversation.test.ts`: «resume поверх экрана снимка…» | аналога на боевом пути нет («поверх» бывает только у `resume`); удаляется с `resume` |
+
+Уточнения к брифу: страж на лишние варианты пишет `error`, а не `warn` (тест уровня не закрепляет); `Conversation.screen()` читают многие тесты беседы — остаётся; `MAX_NOTIFIED` в тесте объявлена локально — автор заменяет импортом.
