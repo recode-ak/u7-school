@@ -368,3 +368,32 @@
 Гейт orchestrator: `bun run check` — 2379 pass, 0 fail, 20 снимков (14 прежних без изменений); `smoke` ok; `git diff 78987a3 -- packages/core acceptance packages/chat-ui` — пусто.
 
 К ревью: перехват `ViewMessage` в `ExampleTelegramPreview` и сборка `Message` с ссылками `1..n` повторяют работу беседы — оценить, не дублирует ли это `conversation-replies`.
+
+### Ревью фазы (`dmg-reviewer`, Opus, 2026-11-17) — диапазон `210bb65..270e1de`
+
+Итог: **принять после правок**; `error` нет, шесть `warn`, двенадцать `note`; выборочно 1177 pass. Аудит безопасности не нужен (см. разбор orchestrator).
+
+| Уровень | Место | Что | Решение orchestrator |
+|---|---|---|---|
+| warn | `conversation-replies.ts:275`, `screen-fingerprint.ts:23`, `example-telegram-preview.ts:105-111` | акцент из `ViewOption` — три способа, а D-UI-66 — «одним методом» | F: один статический метод рядом с `ScreenComposer.target`, звать во всех трёх |
+| warn | `measured-text.ts:97`, `screen-composer.ts:79-83`, `telegram-text.ts:113-135` | отклонения R2/B не закреплены тестами (момент при разрезе `TextSplitter`, `lead` с моментом, момент при отвергнутой ссылке) | F: три точечных теста |
+| warn | `screen-fingerprint.test.ts` | «прежние отпечатки не меняются» не закреплено | F: литерал hex для вида без полей |
+| warn | `example-telegram-preview.ts:85-113` | перехват `ViewMessage` повторяет беседу без шапки, «Ещё», стража | оставить; оговорка в D-UI-67; **DEBT-UI-29** — публичный показ «вид → `Message`» в `chat-ui` |
+| warn | `telegram-messenger.test.ts:576, 616, 920` | TST-08: повторы `:508`, `:653`, `:951` | F: по предложению |
+| warn | `example-telegram-preview.test.ts:227-243` | TST-08: лимиты дублируют CH-01 сцены | F: удалить |
+| note | `telegram-story.test.ts:467-469` | проверка нажатий всегда верна, начало повторяет `:426` | F: оставить только устаревшую ссылку |
+| note | `example-telegram-preview.test.ts:111-117, 189-201` | тавтология `offset`/`length` из результата | F: литералы и ожидаемый текст |
+| note | `memory-messenger.test.ts:597-628` | «деградация» дублирует `plain-text.test.ts` | F: убрать |
+| note | `text-builder.test.ts:335, 340` | шум «верный вход не бросает» | F: убрать |
+| note | `screen-fingerprint.ts:6-14`, `telegram-messenger.ts:34` | CODE-04 | F: сжать |
+| note | `telegram-text.ts:8`, `telegram-keyboard.ts:9` | в шапке D-UI-67 вместо основного D-UI-61 | F: вернуть D-UI-61 |
+| note | D-UI-61 / `telegram-messenger.ts:153` | «каждый вызов порта несёт `operation`», а ответ на нажатие — без | F: уточнить документ |
+| note | D-UI-67, `llms.txt:5` | нет отклонения «момент при отвергнутой ссылке»; вход `tg-bot/testing` без перекрытия | F: дописать |
+| note | `telegram-text.ts:140` | `quote`+`code`: момент снимается, хотя код отброшен | оставить допущением, записать в D-UI-67 (чек-лист Ф11) |
+| note | `tg-bot/src/index.ts:19` | ARC-08: нет экспорта `CallbackButton`, `DisabledButton`, `ButtonStyle` | F: экспортировать (нужны адаптеру Ф11) |
+| note | `measured-text.ts:101`, `text-trimmer.ts:30` | `_moment` при деструктуризации | F: собрать фрагмент явно |
+| note | `example-telegram-preview.ts:17` | `'./../bot-api/...'` | F: `'../bot-api/...'` |
+
+В брифы следующих фаз:
+- **Ф11:** в чек-лист — допущения D-UI-67 (`callback_data` у отключённой кнопки; вид без 10.3; вложение `date_time` в `blockquote`/`text_link`/`code`; клиент без `date_time`); адаптер `grammy` пропускает ли `disabled: {}`, `style`, `date_time` как есть (типы библиотеки могут отставать); сверить живой запрос с превью (шапка, «Ещё», страж).
+- **Ф12:** гайд «Telegram» — таблица §7 и ограничения `ExampleTelegramPreview`; DEBT-UI-29; шапки JSDoc — один основной D-UI; кандидат в машинную проверку — CODE-04 (повтор Ф8, Ф9); в сводку — отклонения (момент при отвергнутой ссылке, `Record` вместо `switch`, Т8 снят).
