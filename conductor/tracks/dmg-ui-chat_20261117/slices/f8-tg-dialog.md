@@ -561,3 +561,40 @@ new TelegramUpdates({
 - Находок для шага R нет.
 - Для аудита и ревью (от автора): бросок `conversations.receive` на нажатии — `error` без страховочного ответа (ERR-01 делает случай теоретическим); `NetworkGlobalScanner` ловит слова и в комментариях, не ловит деструктуризацию и скобки у `globalThis`; отказ личного апдейта без нажатия — `warn` без вида апдейта; D-UI-63 дополнено до тега.
 - Проверка orchestrator: `bun run check` — biome (455 файлов) и `tsc` чистые, 1992 pass, 0 fail, 14 снимков; дифф `packages/core`, `packages/chat-ui` и снимков против `49cab64` пуст; `smoke: ok` на `143f0c6` (автор: `tg-bot` — 3 экспорта, `tg-bot/testing` — 2). Диапазон фазы `49cab64..143f0c6` — 44 файла, +4628 −30.
+
+### Аудит безопасности (`dmg-security-auditor`, Opus, 2026-11-17) — диапазон `49cab64..143f0c6`
+
+Итог: `error` нет, один `warn`, пять `note`. Проверено без нарушений: допуск личного чата и `from.id === chat.id`, чужое нажатие не исполнить (`callback_data` ищется в таблице ссылок своей беседы), ровно один ответ, канонический `peer`, `chat_id` числом, строки без разметки, суррогаты, `callback_data` в байтах, сверка схемой апдейта и ответа порта, лог без данных, id Telegram нет в следе и логе операций, у каждого пути отказа есть тест. Правок контракта `chat-ui` и ядра не требуется.
+
+| Уровень | Где | Суть | Решение orchestrator |
+|---|---|---|---|
+| warn | `telegram-updates.ts:10-18`, D-UI-62 | Личность держится на подлинности апдейта; что проект подаёт только апдейты от Telegram (getUpdates или вебхук с секретом), не записано | править: фраза в D-UI-62 и JSDoc `TelegramUpdates`; в чек-лист Ф11 — тест адаптера «без секрета `receive` не вызывается» |
+| note | `telegram.const.ts:41` | Схема `tg` разрешена целиком: `tg://login`, `tg://proxy`, `tg://join` под подписью — фишинг, если представление сделает ссылкой чужой адрес | править: из `tg` — только `tg://resolve` и `tg://user` (Т8 сужен) |
+| note | `telegram-updates.ts:45-57` | Бросок узла бесед на нажатии — без ответа; лог отказа идёт до ответа | без страховочного ответа (согласно ревью: `Conversations.receive` не бросает, ERR-01) — фраза в D-UI-62; порядок «ответ, затем лог» — править |
+| note | `telegram-signals.ts:175-186` | Любая `/имя` — вход по имени; параметр `start` задаёт кто угодно | в бриф Ф9: параметр — недоверенный ввод, личность и права из него не выводятся |
+| note | `telegram-log.ts:146-151`, `bot-api.types.ts:69` | Т14 подтверждён; риск — адаптер вернёт `String(error)` с URL и токеном как `description` | править: JSDoc `BotApiRefusal.description` — только `description` ответа Telegram, сбой транспорта — бросок; в чек-лист Ф11 |
+| note | `checks/network-globals.ts:17-24` | Ловит `globalThis['fetch']` и деструктуризацию; не ловит `globalThis?.fetch`, псевдоним, склейку, `Worker`, `sendBeacon` | править JSDoc сканера (что ловит, что нет); расширять не нужно |
+
+### Ревью фазы (`dmg-reviewer`, Opus, 2026-11-17) — диапазон `49cab64..143f0c6`
+
+Итог: **принять после правок**; `error` нет, три `warn`, восемь `note`. Ревьюер прогнал тесты `tg-bot` и проверок (255 pass); дифф `packages/core`, `packages/chat-ui`, `acceptance` пуст, зависимости не менялись, следов трека нет. Решения брифа, тактические решения B и C, критерии 1–10, документы — сходятся.
+
+| Уровень | Где | Суть | Решение orchestrator |
+|---|---|---|---|
+| warn | `telegram-messenger.ts:148-153` | `answer(...[, press, text]: Parameters<…>)` — трюк типов в обход `noUnusedFunctionParameters` | править: явная сигнатура `answer(peer, press, text?)` и однострочный `biome-ignore lint/correctness/noUnusedFunctionParameters` с причиной «ответ на нажатие — по его id, собеседник Bot API не нужен»: параметр требует контракт порта, это не мёртвый код |
+| warn | `telegram-messenger.test.ts:327-339, 421-431, 446-454` | TST-08: «код → причина» и регистр «not modified» дублируют `bot-api-failure.test.ts` | править: по одной сцене на ветку итога (403, 429 — вызов один, «not modified» → `edited: true`) |
+| warn | `telegram-log.ts:167-171` | В `meta` отказа апдейта нет вида апдейта | править: `meta.update` — `message` / `callback_query` |
+| note | `telegram-log.types.ts:6` | `'answer'` в `TelegramOperation` не используется | править: убрать, если после правки `answer` не нужно |
+| note | `telegram-messenger.ts:42-51`, `telegram-text.ts:14-22`, `telegram-updates.ts:10-18`, `network-globals.ts:4-13` | CODE-04: JSDoc длиннее 6 строк без `@see` | править: сократить, подробности — в D-UI-61/62 |
+| note | D-UI-61 | Правило вложенности Bot API названо не целиком: ссылка на фрагменте со строчным кодом даст `text_link` и `code` на одном диапазоне | править фразу; в чек-лист Ф11 |
+| note | `decisions.md:99` | Заголовок D-UI-34 «восемь входов», в теле — девять | править |
+| note | `telegram-updates.const.ts:107` | `/Cancel` — вход по имени, а не `cancel` | в бриф Ф9 (регистр — с таблицей команд) |
+| note | `test-updates.ts:16-21` | `message_id` — один счётчик на все чаты | в бриф Ф9 |
+| note | `telegram-story.test.ts:470` | `const Record` затеняет глобальное имя | править: `OplogRecordSchema` |
+| note | `telegram-messenger.test.ts:847-852` | Сцена сборки узла дублирует сцену 5000 UTF-16 и сторис | править: убрать |
+
+В брифы следующих фаз (не правится сейчас):
+- **Ф9:** методы группы в `BotApi` (растут `BotApiMethod`, `BotApiCall`, `MemoryBotApi`, помощник `brokenResult` теста мессенджера); id группы отрицательный — свой разбор целого со знаком для handle сообщества, `community` — прямо на `BotApi`, мимо стража; `chat_member`, `my_chat_member`, `chat_join_request` в схеме апдейта; `SignalOutcome` — вариант с сигналами сообщества массивом (несколько вступивших); порт `communities: { receive }` в `TelegramUpdatesSpec`; таблица команд превратит `TelegramSignals` в экземпляр со спекой (сигнатура `of` меняется), регистр имён команд; параметр `start` — недоверенный ввод (аудит); `TestUpdates` — апдейты участников, сообщения и нажатия группы, `message_id` по чатам.
+- **Ф10:** отключённая кнопка заменит строку выбора (`withChoice`, `CHOSEN_SEPARATOR`, `TELEGRAM_TEXTS.chosen`, сцена сторис), `retire` — `editMessageReplyMarkup` с отключёнными кнопками; `InlineKeyboardButton`, `MessageEntityType` расширяются без слома; у `MessageOption` нет цвета, у `TextFragment` нет даты — выбор формы упрётся в контракт `chat-ui`; перекрытие — уже `ChatViews.over`.
+- **Ф11, чек-лист:** подлинность апдейта (вебхук с секретом), `description` адаптера — только из ответа Telegram, ссылка поверх строчного кода, соседние `pre`, плюс пункты таблицы «Внешние зависимости».
+- Кандидат в машинную проверку: CODE-04 — длина JSDoc без `@see`.
