@@ -205,11 +205,11 @@ Spec — [spec.md](./spec.md). Разбор — заготовки `roadmap/dmg-
 
 - [x] Task: Документы пакета — гайды «Пакет мессенджера» и «Telegram», каталог правил, решения, `llms.txt`, README — `dmg-ui` `15610c2`, `e29f98a`, `2834c54`
 - [x] Task: Долг пакета — закрытые записи удалить, оставшиеся сузить; помощник пути переходов — запись с триггером «срез web» — `82b2b33`
-- [~] Task: Аудит документов (`documentarian`) и правки
-- [ ] Task: Релиз — версия `0.2.0`, тег; установка по тегу и импорт всех входов; push — после подтверждения Нурболата
-- [ ] Task: Записи u7-school — `roadmap.md`, `dmg-ui-entry.md`, `numbering.md`, `CHANGELOG.md`; заготовки трека удалить, решения перенесены в документы пакета
-- [ ] Task: Финальный гейт — `bun run check` пакета; проверки u7-school против базовой линии; триаж и `summary.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 12' (Protocol in workflow.md)
+- [x] Task: Аудит документов (`documentarian`) и правки — `37017aa`
+- [x] Task: Релиз — версия `0.2.0`, тег; установка по тегу и импорт всех входов; push — после подтверждения Нурболата — `70b5ff9`, тег `v0.2.0` запушен
+- [x] Task: Записи u7-school — `roadmap.md`, `dmg-ui-entry.md`, `numbering.md`, `CHANGELOG.md`; заготовки трека удалить, решения перенесены в документы пакета — `952748358`
+- [x] Task: Финальный гейт — `bun run check` пакета; проверки u7-school против базовой линии; триаж и `summary.md`
+- [x] Task: Conductor - User Manual Verification 'Фаза 12' (Protocol in workflow.md)
 
 Критерии фазы: установка из тега работает; в документах нет битых ссылок; `git diff` u7-school вне `conductor/` и `CHANGELOG.md` пуст.
 

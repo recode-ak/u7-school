@@ -1,8 +1,8 @@
 {
   "track_id": "dmg-ui-chat_20261117",
   "type": "feature",
-  "status": "new",
+  "status": "completed",
   "created_at": "2026-11-16T19:40:00Z",
-  "updated_at": "2026-11-16T19:40:00Z",
+  "updated_at": "2026-11-18T00:00:00Z",
   "description": "Мессенджеры: общая часть dmg-ui/chat-ui (беседа, сообщение, порт мессенджера, сигналы и реакции сообщества) и Telegram dmg-ui/tg-bot (порт Bot API); живой пример; тег v0.2.0"
 }
