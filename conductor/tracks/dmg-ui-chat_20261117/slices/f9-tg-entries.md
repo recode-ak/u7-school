@@ -415,3 +415,19 @@ TG-05 — человеческая причина: кнопка «Запусти
 - **Т1–Т13 — приняты;** **Т14** (orchestrator): `restricted` — в группе только с `is_member: true` (п. 5, сцена 20, «Внешние зависимости»).
 - **Bot API 10.4** — выписка orchestrator через web-fetch на 2026-11-17 (scratchpad); неподтверждённое — таблица «Внешние зависимости», проверка — чек-лист Ф11.
 - **Память субагентов:** в заданиях — без больших счётчиков повторов `{0,N}` в sed/grep, обрезка строк — `cut -c1-N`, без фоновых процессов.
+
+### Шаг A1 — red-тесты точек входа, меню, графа и правил TG (`dmg-test-designer`, Sonnet, 2026-11-17)
+
+Сценарии 1–19 и `MemoryBotApi.setMyCommands`. Новые: `entries/telegram-entry-table.test.ts`, `entries/telegram-menu.test.ts`, `graph/telegram-graph-provider.test.ts`, `graph/rules/telegram-{via,key,duplicate,reserved,start,menu}.rule.test.ts`; помощник сцен `testing/telegram-graph-scene.ts` (не экспортируется; в `src/` его не пустил бы `CoreImportScanner`). Правлены: `telegram-signals.test.ts` (11 тестов «вход по имени» заменены таблицей), `telegram-updates.test.ts`, `telegram-messenger.test.ts` (значения возможностей), `memory-bot-api.test.ts`, `telegram-story.test.ts` (мир с `entryPoints`, `bot`), `checks/rule-catalog.test.ts` (TG), `checks/package-manifest.chat-ui.test.ts`. Итог: 1980 pass, 54 fail, 9 файлов не загружаются (нет модулей); `biome` чистый, `tsc` — только отсутствующие модули и члены.
+
+Допущения для B: `TelegramEntryTable(entryPoints)` с `command(name)`/`link(param)` → `string | undefined`; `new TelegramSignals({ entryPoints, bot }).of(update)` — хелпер `signal` прежних ~40 тестов перевести на экземпляр с таблицей `[start command start]`; формат TG-02 — `([a-z0-9_]{1,32})` и `([A-Za-z0-9_-]{1,64})`; id точки `<app>/point-<entry>-<n>`; значения `TELEGRAM_CAPABILITIES` (п. 6) правит B — поле `community` мессенджера остаётся за C; ссылки `D-UI-64` в шапках — на B.
+
+Решения orchestrator по вопросам: точка `menu` на вход, которого нет в Def, — бросок конструктора `TelegramMenu` (как «точка → вход» в графе, Т3 Ф6; `publish` не бросает); бросок сборки при неверном `bot` — сцена A2.
+
+### Шаг B — точки входа, меню, граф и правила TG (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `5349211`
+
+`entries/` (`TelegramEntryTable`, `TelegramMenu`, `TELEGRAM_VIA`, `UNKNOWN_ENTRY`, форматы ключей), `graph/` (`TelegramGraphProvider` `dmg-ui-tg` 0.1.0 с пустыми видами и вкладом — `dmg-core` принял без эскалации; область — `telegram-apps.ts`; правила TG-01…06), `TelegramSignals` экземпляром `{ entryPoints, bot }` (бросок сборки при неверном `bot` — уже здесь), `setMyCommands` в порту и `MemoryBotApi`, общий `BotApiCaller` (вызов порта вынесен из мессенджера для меню), значения `TELEGRAM_CAPABILITIES.community` по п. 6, `TELEGRAM_ALLOWED_UPDATES` (экспорт — по тесту состава; связка со схемой — C), шаг R (`chat-ui/src/index.ts` +5/−1), `RULE_PREFIXES` + `TG`; D-UI-64, уточнён D-UI-62, `rules.md` («Правила Telegram», «Ограничения»), README, `llms.txt`, `channel-package.md`.
+
+Правки тестов A1: порядок id в TG-03 — по id узлов (граф `dmg-core` хранит узлы отсортированными; ограничение — в `rules.md` и JSDoc правила); хелпер `signal` — на экземпляр; в `telegram-story.test.ts` журнал без `setMyCommands` (нет `chat_id`). Отклонение: `BotCommandScope = { type: string }` — под форму тестов (к ревью: литералы видов области).
+
+Гейт orchestrator: `bun run check` — 2099 pass, 0 fail, 14 снимков; `git diff 2e7b12d --stat -- packages/core acceptance packages/chat-ui` — только `chat-ui/src/index.ts`; `smoke git+file://…#5349211` — ok. Промежуточно до C: возможности объявляют сообщество, а поля `community` у мессенджера ещё нет — закрывает шаг C.
