@@ -103,9 +103,9 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Red-тесты — отсев повтора и предел; уведомление не трогает живой экран; недошедшее — запись в лог без броска (dmg-ui afd6d2e, 8726c90; 48 новых тестов, один red-тест исправлен по эскалации автора)
 - [x] Task: Ядро — поиск уведомления по `id`; запись `D-UI-N` (dmg-ui afd6d2e; D-UI-55)
 - [x] Task: Доставка уведомлений беседы (dmg-ui 8726c90, bbb5389; D-UI-56; фасад диалога удалён, DEBT-UI-16 погашен, DEBT-UI-10 сужен, DEBT-UI-21, DEBT-UI-22; smoke — ok, 17 экспортов)
-- [~] Task: Аудит безопасности (`dmg-security-auditor`) — доставка узлом бесед, порт `peers`, личность получателя, поле снимка `notified`, лог (добавлена orchestrator: новый внешний вход и хранение)
-- [~] Task: Ревью фазы и правки
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
+- [x] Task: Аудит безопасности (`dmg-security-auditor`) — доставка узлом бесед, порт `peers`, личность получателя, поле снимка `notified`, лог (добавлена orchestrator: новый внешний вход и хранение) — `error` нет; три `warn` и три `info` разобраны, правки dmg-ui 3ef01ee
+- [x] Task: Ревью фазы и правки (`error` нет; два `warn` и мелочи исправлены — dmg-ui 3ef01ee; smoke — ok)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md) — по инструкции «Автопилот» считается пройденной
 
 Критерии фазы: тесты отсева, предела и недошедшего уведомления; экран после уведомления идёт новым сообщением; `check` зелёный.
 
