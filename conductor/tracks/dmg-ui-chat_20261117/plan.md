@@ -1,6 +1,6 @@
 # План: `dmg-ui-chat` — мессенджеры: `chat-ui` и `tg-bot`
 
-Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/dmg-ui-chat.md), [dmg-ui-tg-bot.md](../../roadmap/dmg-ui-tg-bot.md). Черновик плана дал `dmg-tech-lead`; spec и план утверждены Нурболатом 2026-11-17.
+Spec — [spec.md](./spec.md). Разбор — заготовки `roadmap/dmg-ui-chat.md` и `roadmap/dmg-ui-tg-bot.md` (удалены при завершении трека, 2026-11-18; содержание — в гайдах пакета `docs/guides/messenger-package.md`, `docs/guides/telegram.md` и в [dmg-ui-school.md](../../roadmap/dmg-ui-school.md); последняя версия — `git show e0660f960:conductor/roadmap/dmg-ui-chat.md`). Черновик плана дал `dmg-tech-lead`; spec и план утверждены Нурболатом 2026-11-17.
 
 ## Правила трека
 

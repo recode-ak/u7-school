@@ -10,7 +10,7 @@
 
 | Ось ([layers.md](../../node_modules/dmg-core/docs/reference/layers.md)) | Пакеты u7-school |
 |---|---|
-| Платформа | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61), приложение `@u7-scl/app` (корень сборки `U7App`, `school/`, файловые адаптеры `infra/`); `@u7-scl/core` — только `ui` и `shared`, кандидат на удаление при `dmg-ui`; `dmg-ui` v0.1.0 (репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`) в проект пока не подключён — веха `school` |
+| Платформа | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61), приложение `@u7-scl/app` (корень сборки `U7App`, `school/`, файловые адаптеры `infra/`); `@u7-scl/core` — только `ui` и `shared`, кандидат на удаление при `dmg-ui`; `dmg-ui` v0.2.0 (ядро, мессенджеры `chat-ui` и `tg-bot`, пример; репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`) в проект пока не подключён — веха `school` |
 | Домен | `@u7-scl/domain` (`domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`; общий домен — `domain/src/shared`: VO, общие для модулей домена и `@u7-scl/app`, импорт `@u7-scl/domain/shared`) |
 | Прикладной слой | `modules/<m>/src` (1:1 с модулем домена) |
 | Входные адаптеры | `runners/*`: бот `u7-bot`, позже web и транспорты; операции — через `appApi` |

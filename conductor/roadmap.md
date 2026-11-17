@@ -27,7 +27,8 @@
    - ✅ Сначала в `dmg-core` v0.5.0 (трек `dmg-graph-ext`): граф и проверки архитектуры принимают расширения от соседнего пакета.
    - Потом четыре трека (D-100) — модель в [dmg-ui-design.md](./roadmap/dmg-ui-design.md):
      - ✅ ядро `dmg-ui` — `v0.1.0` (трек `dmg-ui-core`, 2026-11-16; репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`): манифесты, исполнитель экрана, граф и правила `UI-NN`, учебный пример на двух учебных каналах. Под него вышли `dmg-core` v0.5.1, v0.6.0, v0.6.1 (D-101…D-103 пакета). В проект пакет не подключён — это делает веха `school`;
-     - мессенджеры (общая часть `dmg-ui/chat-ui` и Telegram `dmg-ui/tg-bot`), срез web `dmg-ui/web-ui`, первый контроллер бота (`school`). Срез web идёт до `school`: контракт ядра проверяется двумя настоящими каналами, пока на нём нет кода проекта. До них `v0.1.0` — не заморозка контракта канала (D-UI-5 пакета `dmg-ui`).
+     - ✅ мессенджеры — `v0.2.0` (трек `dmg-ui-chat`, 2026-11-18): общая часть `dmg-ui/chat-ui` (беседа, сообщение, порт мессенджера, сообщество) и Telegram `dmg-ui/tg-bot` (порт Bot API), запускаемый пример `examples/tg-bot`; документы — гайды `docs/guides/messenger-package.md` и `docs/guides/telegram.md` репо `~/dev/tools/dmg/dmg-ui`. В проект пакет не подключён;
+     - срез web `dmg-ui/web-ui`, первый контроллер бота (`school`). Срез web идёт до `school`: контракт ядра проверяется настоящими каналами, пока на нём нет кода проекта. До них контракт канала не заморожен (D-UI-5 пакета `dmg-ui`).
 3. **Остальные контроллеры.**
    - Сначала в `dmg-core`: генерация документации из графа, форма по схеме входа UC, генератор кода для сторис.
    - До перехода контроллера уроков — структурный текст: блоки сообщения и «богатые» сообщения Telegram ([dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md)).
@@ -78,12 +79,13 @@
 | **Контент** | frozen snapshot защищает потоки; `basedOn`, edit vs fork, Import/Export; история модулей курса | D-64, D-65, D-85 | — | [content-management.md](./roadmap/content-management.md), [course-module-history.md](./roadmap/course-module-history.md) |
 | **Школы** | школа — множественная сущность; связка автор–школа–ментор–поток | D-53, D-54, D-82 | — | [schools-system.md](./roadmap/schools-system.md) |
 
-Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: мессенджеры — общая часть [dmg-ui-chat.md](./roadmap/dmg-ui-chat.md) и Telegram [dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md), срез web — [dmg-ui-web.md](./roadmap/dmg-ui-web.md), веха `school` — [dmg-ui-school.md](./roadmap/dmg-ui-school.md), структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в spec `dmg-ui` — [вход](./roadmap/dmg-ui-entry.md) §4.
+Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: срез web — [dmg-ui-web.md](./roadmap/dmg-ui-web.md), веха `school` — [dmg-ui-school.md](./roadmap/dmg-ui-school.md), структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в spec `dmg-ui` — [вход](./roadmap/dmg-ui-entry.md) §4.
 
 ## Выполнено
 
 - **Метрики, этап 1**: шина событий, `questionnaire`, `peer-review` с текстовыми отзывами; bot-ui «Диалог и Экран»; уведомления через `user` (этап A задач).
 - **Ядро `dmg-ui` v0.1.0** (`dmg-ui-core`): отдельный пакет (репо `recode-ak/dmg-ui`) — манифесты UI (набор, приложение UI, UI-модуль, сторис, экран, уведомление), исполнитель экрана за границей JSON, поставщик графа и правила UI-01…UI-23, учебный пример на диалоговом и страничном учебных каналах; `dmg-core` v0.5.1–v0.6.1.
+- **Мессенджеры `dmg-ui` v0.2.0** (`dmg-ui-chat`, 2026-11-18): общая часть `chat-ui` — беседа (один живой экран, ссылки, ревизия, снимок, путь «Назад»), сообщение и страж лимитов, порт мессенджера, уведомления через порт `peers`, сообщество (сигналы группы и реакции), правила CH-01…CH-03; Telegram `tg-bot` — порт Bot API из восьми методов, приём апдейтов, меню и точки входа, возможности Telegram (отключённая кнопка, цвет, дата), правила TG-01…TG-06; запускаемый пример на `grammy` с ручной проверкой.
 - **Граф и расширения `dmg-core` v0.5.0** (`dmg-graph-ext`): общий формат графа и `graph.json` (`bun run graph`), `AppDef` школы, правила поставщиков в `arch:check`, `EventSubscriber`, `ErrorText`.
 - **Переход на DMG** (`core-dmg` … `legacy-removal`) и релизы v0.3.0–v0.3.1 (2026-11-14): все модули на `dmg-core`, поведение сверено с v0.2.6 ([CHANGELOG](../CHANGELOG.md)).
 

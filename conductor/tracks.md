@@ -8,9 +8,8 @@
 
 ---
 
-- [~] **Track: Мессенджеры — общая часть `dmg-ui/chat-ui` (беседа, сообщение, порт мессенджера, сообщество) и Telegram `dmg-ui/tg-bot` (порт Bot API); живой пример; тег `v0.2.0`**
+- [x] **Track: Мессенджеры — общая часть `dmg-ui/chat-ui` (беседа, сообщение, порт мессенджера, сообщество) и Telegram `dmg-ui/tg-bot` (порт Bot API); живой пример; тег `v0.2.0`**
 *Link: [./tracks/dmg-ui-chat_20261117/](./tracks/dmg-ui-chat_20261117/)*
-*Заготовка (удаляется при завершении трека): [./roadmap/dmg-ui-chat.md](./roadmap/dmg-ui-chat.md), [./roadmap/dmg-ui-tg-bot.md](./roadmap/dmg-ui-tg-bot.md)*
 
 ---
 
