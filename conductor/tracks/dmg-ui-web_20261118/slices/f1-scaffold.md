@@ -300,3 +300,112 @@
 
 ### Кандидаты в чистку тестов
 Новых нет. Дубль «каталогов страницы в ядре нет» намеренно оставлен один — в `package-manifest.testing.test.ts` (из `core-import-scanner.web-ui.test.ts` я его убрал).
+
+### Переезд — автор (`general-purpose`, Sonnet, 2026-11-18)
+
+Гейт orchestrator: `bun run check` — 2696 pass, 20 снимков, biome — 531 файл; коммит `dmg-ui 4e9a06f`; `smoke` из коммита — 11 входов, ok.
+
+Статус: готово, эскалаций нет. `bun run format` и `bun run check` в `~/dev/tools/dmg/dmg-ui` зелёные: 2696 тестов, 0 падений, 20 снимков (без obsolete), biome — 531 файл, tsc чистый. `smoke` не запускал. Ничего не коммитил.
+
+**Критерии приёмки**
+- `bun test packages/web-ui` даёт 154 теста в 14 файлах и 7 снимков, как в таблице брифа.
+- `grep -rE "PageClient|PageHost|PageWire|PAGE_CHANNEL|ExamplePages|examplePage" packages/core` пуст.
+- Каталоги `packages/core/testing/page` и `packages/core/testing/example/pages` удалены. После `git mv` в них оставались пустые подкаталоги, я убрал их точечным `rmdir`.
+
+**Что сделано по пунктам**
+1. Перенос — только `git mv`, имена прежние (`git diff HEAD -M --stat` читается как перенос, 76 файлов).
+   - Код `page/**` переехал в `packages/web-ui/src/**`, привязки примера — в `packages/web-ui/testing/example/`.
+   - Тест превью и его снимок — в `testing/example/` и `testing/example/__snapshots__/`, `page-story.test.ts` — в `testing/`.
+   - `example/pages/index.ts` стал `web-ui/testing/index.ts` (реэкспорты на `./example/...`).
+   - Импорты правил по таблице брифа: `dmg-ui/testing`, `dmg-ui/testing/fixtures`, `dmg-ui/web-ui`, а из тестов в `src/` — относительно `../testing` или `../../testing`.
+2. `package.json`: в `exports` добавлены `./web-ui` и `./web-ui/testing`.
+3. `checks/package-directions.ts`: `'web-ui': ['core']`.
+4. `checks/core-import-scanner.ts`:
+   - зоны страницы перенесены на `packages/web-ui/src/{client,wire,server,graph,корень}` с теми же белыми списками;
+   - добавлена зона `packages/web-ui/testing/` по образцу `chat-ui/testing`, плюс `dmg-ui/testing/fixtures` и `dmg-ui/web-ui`;
+   - убраны `PAGES_BINDING`, `excludeDirs` и `forbiddenPaths` у зоны примера;
+   - `CHANNEL_PACKAGES` дополнен `web-ui`, JSDoc обновлён.
+5. `checks/browser-globals.ts`: класс `BrowserGlobalScanner` с `scan(files)`, регулярки с look-behind, зоны и тексты нарушений как в отчёте red-тестов. Отдельный файл типов не нужен: типов своих нет, `Violation` берётся из `violation.types`.
+6. `packages/core/testing/index.ts`: убраны блоки страничного канала и `./example/pages`, добавлены `ASSIGNED_ID, CARD_ID, LIST_ID, TASK_A, TASK_B`. `fixtures.ts` растёт до 10 имён (`ExampleStubAppDef`, `UiScene`, `requestTrace`, `exampleUser` добавлены).
+7. `packages/web-ui/src/index.ts` — это бывший `page/index.ts`, состав без изменений. `testing/index.ts` — реэкспорт четырёх имён.
+8. `scripts/consumer-smoke.sh`: два новых импорта и две записи в `entries`, «девяти» заменено на «одиннадцати», `bash -n` проходит.
+9. Документы: `docs/decisions.md` (новая запись `D-UI-69` в разделе «Пакет web-ui», хвосты «Уточнено D-UI-69» у D-UI-32, 33, 34), `docs/guides/channel-package.md`, `docs/guides/story-screen-notification.md`, `docs/reference/rules.md` (направления, зоны `web-ui`, строка `BrowserGlobalScanner`), `README.md`, `llms.txt`, `debt.md` (только поле «Место» и триггер у DEBT-UI-1). Запрещённых слов трека в новых текстах нет.
+
+**Отклонения и правки сверх «только импортов»**
+- `packages/web-ui/testing/page-story.test.ts` (после шапки импортов, примерно строка 24): добавлены два алиаса `type ClientMsg = v.InferOutput<typeof ClientMessage>` и `type ServerMsg = v.InferOutput<typeof ServerMessage>`. Причина: бывшие типы `ClientMessage`/`ServerMessage` из `wire/page-messages.types` не экспортируются из `dmg-ui/web-ui`, потому что имя занято значением-схемой, и `tsc` падал. Импорт из внутреннего файла запрещён зонами, а публичный состав брифом зафиксирован. Использование типов в теле теста не менялось. При желании это можно решить иначе: добавить в публичный вход типы под другими именами, но тогда состав `web-ui` расширится.
+- Других правок, кроме импортов, в перенесённых файлах нет (проверено диффом).
+- В `core-import-scanner.ts` убрана зона привязки в `example/pages`, поэтому «пример не знает привязку» теперь держится на белом списке зоны примера (в нём нет `dmg-ui/web-ui/testing`).
+
+**Не удалось / вне моего шага**
+- `smoke` не запускался, его прогонит вызывающий после коммита.
+- Разведку сборки под браузер (отдельная задача брифа после переезда) я не делал.
+
+### Ревью — `dmg-reviewer` (Sonnet, 2026-11-18)
+
+Ревью f1-scaffold, `70b5ff9..4e9a06f` в `~/dev/tools/dmg/dmg-ui`. Блокеров нет. Есть три замечания уровня warn и два note. `bun run check` не гонял; сканер браузерных глобалов проверил своим скриптом на строках-примерах.
+
+| Пункт | файл:строка | суть | severity |
+|---|---|---|---|
+| 1. Перенос | `packages/web-ui/**` | Дифф читается как перенос. Все `src/**` без тестов — rename 100%. Правки только в импортах: `../../example`, `../ui-*` и т.п. заменены на `dmg-ui/testing`, `dmg-ui/testing/fixtures`, `../../testing`, `dmg-ui/web-ui`. Логика, константы, тексты и ожидания не тронуты. | ok |
+| 1. Алиасы | `testing/page-story.test.ts:34-35` | `type ClientMsg = v.InferOutput<typeof ClientMessage>` (и `ServerMsg`) вместо импорта типов из `page-messages.types`. Типы нужны только как аннотации в тесте, поведение то же. `ClientMessage`/`ServerMessage` — те же схемы, раньше типы считались от них же. Приемлемо; бриф и D-UI-69 про алиасы молчат, отклонение стоит записать в отчёте автора. | note |
+| 1. Порядок импортов | `testing/page-story.test.ts` | `import * as v from 'valibot'` переехал ниже импортов `dmg-ui/*` (сортировка biome). Только форматирование. | note |
+| 2. TST-08 | `checks/core-import-scanner.web-ui.test.ts:236-238` | Случай `dmg-ui/chat-ui` (без `/testing`) в привязке `web-ui/testing` покрыт. Он есть в списке нарушений зоны `WEB_UI_TESTING`. Сканер ловит его по белому списку: `dmg-ui/chat-ui` в `allowed` нет. Замечание в отчёте тест-дизайнера неверно, отдельный тест не нужен. | ok |
+| 2. TST-08 | `checks/core-import-scanner.web-ui.test.ts` | Потерь сверх названного нет. Все 43 сценария перенесены, добавлено +21 (с 43 до 64). Удалены только названные: тест про `example/index.ts` и `./pages` (п. 2.в брифа) и блок зоны `example/pages/`. Блок заменён зоной `web-ui/testing/`. | ok |
+| 2. Манифесты | `checks/package-manifest.testing.test.ts:63-64`, `package-manifest.chat-ui.test.ts` | Не ослаблены: «страничный канал…» стал отрицательным (имена плюс отсутствие каталогов), `fixtures` — ровно 10 имён. | ok |
+| 3. Образец `NetworkGlobalScanner` | `checks/browser-globals.ts:33` (`STANDALONE`) | Образец ловил `globalThis.`/`window.`/`self.` перед именем (look-behind). `BrowserGlobalScanner` — нет: любая точка перед словом считается «членом объекта». Мимо проходят `globalThis.WebSocket`, `self.localStorage`, `self.document.body`, `globalThis.process` (в зоне `Bun`/`process`). Ловит `window.<член>` и `globalThis.(window\|document\|location\|history)`, так что дыра узкая. | warn |
+| 3. Обращение по ключу | `checks/browser-globals.ts:36-42` | Мимо проходят `window['document']` и `globalThis['location']`. Образец (`network-globals.ts`) эту форму тоже упоминал как ловимую только для `fetch`. | note |
+| 3. Деструктуризация | `checks/browser-globals.ts:41` | `const { document } = self;` не ловится: шаблон `{…} = window\|globalThis` не включает `self`. | warn |
+| 3. Неполный список `document` | `checks/browser-globals.ts:38` | Список членов `document` по брифу, но `document.write`, `document.getElementsByTagName/ClassName`, `document.head` проходят мимо. Это сознательное сужение ради отсутствия ложных срабатываний, по брифу допустимо. | note |
+| 3. Комментарии и шаблонные строки | `checks/browser-globals.ts` | Ловится `// window.x` в комментарии и `` `${location.href}` `` в шаблоне. Второе корректно. Первое — ложное срабатывание; `NetworkGlobalScanner` ведёт себя так же и это задокументировано. Вне клиента `web-ui` комментарии с `window.x` придётся переписывать. | note |
+| 3. JSDoc | `checks/browser-globals.ts:21-23` | JSDoc класса нигде не перечисляет непойманное, а у образца есть строка «не ловит…». Для `self.*`, ключей `[..]` и `globalThis.<API>` стоит добавить. | warn |
+| 3. Зоны и направления | `checks/package-directions.ts:14`, `checks/core-import-scanner.ts` | Корректны. `'web-ui': ['core']`; зоны `client`/`wire`/`server`/`graph`/корень/`testing` совпадают с брифом. `web-ui/testing` — белый список `dmg-ui/testing`, `fixtures`, `dmg-core/testing(/example)`, `dmg-core/arch`, `dmg-ui/web-ui`. Страж раскладки включает `packages/web-ui`. Из зоны примера ядра убраны `excludeDirs`/`forbiddenPaths`. | ok |
+| 4. Публичный состав | `packages/core/testing/index.ts`, `fixtures.ts`, `package.json`, `scripts/consumer-smoke.sh` | Соответствуют брифу и D-UI-69. `fixtures` — 10 имён, `index.ts` +5 констант, страничные блоки удалены. `exports` — 11 ключей, `smoke` — 2 импорта и 2 записи в `entries`, комментарий «одиннадцати». Страничные имена в `web-ui/src/index.ts` не менялись. | ok |
+| 4. Шапка `fixtures.ts` | `packages/core/testing/fixtures.ts:2` | Шапка уже называет «десять имён (D-UI-34, D-UI-69)»; при этом тело `docs/decisions.md` D-UI-34 «ровно шесть» не правилось, а добавлен хвост «Уточнено D-UI-69» (проверено: он есть у D-UI-32, 33, 34). | ok |
+| 5. Остатки в документах | `docs/**`, `README.md`, `llms.txt`, `debt.md`, `scripts` | `grep "testing/page\|example/pages"` по md/txt/sh/json пуст. В `.ts` остаются только осознанные строки в `checks/package-manifest.testing.test.ts:63-64` (проверка «каталогов нет»). Ссылки на `page-messages.types.ts` и `page-delivery.ts`, `PAGE_CHANNEL`-пути, `debt.md` («Место» у DEBT-UI-1, 6, 7, 8, 9, 10, 13), `rules.md` (PG, `PackageDirections`, `CoreImportScanner`, `BrowserGlobalScanner`), README (таблица входов, ссылка на `page-host.ts`), `llms.txt` — обновлены и сходятся с кодом. «Девять/шесть» в README/`llms.txt` не осталось (девять только в заголовке D-UI-34 — историческое). | ok |
+| 5. `docs/guides/channel-package.md:231-232` | там же | Тест-раздел ссылается на `page-story.test.ts` по новому пути. Упоминание `dmg-ui/testing` рядом относится к `fixtures` и верно. | ok |
+| 6. Остатки в ядре | `packages/core` | `grep -rE "PageClient\|PageHost\|PageWire\|PAGE_CHANNEL\|ExamplePages\|examplePage" packages/core` — пусто. | ok |
+
+Кандидат в чистку тестов: нет. Новых дублей из диффа не видно.
+Кандидат в машинную проверку: нет (повторяющихся от среза к срезу замечаний нет).
+Не просмотрено: тела `checks/*.test.ts` целиком (смотрел заголовки сценариев и фрагменты), строки `docs/decisions.md` D-UI-32/33/34 только по diff-префиксам.
+
+Вердикт: принять, блокеров и error нет; перед слиянием стоит дописать в JSDoc `BrowserGlobalScanner` непойманные формы (`self.*`, `['…']`, `globalThis.<API>`) или закрыть их регулярным выражением.
+
+### Решение orchestrator по ревью (2026-11-18)
+
+- `error` нет. Три `warn` о `BrowserGlobalScanner` (корни `globalThis.`/`self.`, деструктуризация из `self`, строка «не ловит» в JSDoc) и `note` об обращении по ключу — закрываются правкой сканера: сканер — граница зоны, дыры дешевле закрыть сейчас. Доработка — тому же автору, red → green.
+- `note` об алиасах типов в `page-story.test.ts` — принято: публичный состав `dmg-ui/web-ui` не расширяется ради одного теста; контракт сообщений провода пересматривается в фазе провода.
+- Неполный список членов `document` и срабатывание на комментарий — принято как есть (записано в JSDoc).
+
+### Доработка сканера — автор (Sonnet, 2026-11-18)
+
+Гейт orchestrator: `bun run check` — 2729 pass, 20 снимков; коммит `dmg-ui 1c6ff84`.
+
+Доработка сканера выполнена: `bun run format && bun run check` зелёный (2729 тестов, 0 падений, 20 снимков). Ничего не коммитил.
+
+**Тесты.** В `checks/browser-globals.test.ts` добавлено 33 новых теста, существующие не тронуты. Два блока: корни `globalThis`/`self` и обращение по ключу (24 теста, из них 8 фикстур «чисто» и 1 «разрешено в клиенте»), и `Bun`/`process` через `globalThis` (9 тестов + 1 «вне src не ловится»).
+
+**Что было красным до правки.** 22 из новых:
+- `globalThis.WebSocket`;
+- `self.localStorage`, `self.WebSocket`, `self.navigator`, `self.document`, `self.location`, `self.history`, `self.window`;
+- `window['document']`, `globalThis['location']`, `self['history']`, `globalThis['WebSocket']`;
+- `const { document } = self`;
+- `globalThis.process`, `globalThis.Bun`, `globalThis['process']` в `server/`, `client/` и корне `src/` (по 3 фикстуры на каждую зону).
+
+Остальные новые тесты (`window.WebSocket` и фикстуры «чисто») были зелёными сразу.
+
+**Сканер.** `checks/browser-globals.ts` теперь ловит:
+- `globalThis.<API|window|document|location|history>` и то же для `self`;
+- обращение по ключу `window|globalThis|self['<имя>']` с именами из того же списка;
+- деструктуризацию из `window`/`globalThis` и из `self`;
+- `globalThis.Bun|process` и `globalThis['Bun'|'process']` в `packages/web-ui/src/` (клиент включён).
+
+JSDoc дополнен: что не ловится (члены `document` вне списка, алиасы, вычисляемые ключи) и что комментарий с `window.x` вне клиента считается нарушением.
+
+**Отклонения от задания.**
+- Деструктуризация из `self` ловится только если в скобках есть имя из браузерного списка. Иначе `const { items } = self;` у обычной переменной `self` давал бы ложное срабатывание. Для `window` и `globalThis` деструктуризация по-прежнему ловится с любыми ключами.
+- Деструктуризация теперь не срабатывает, если после корня идёт `.`: `const { a } = self.props` чист. Для `window.<член>` такой случай всё равно ловится отдельной формой `window.<член>`.
+- Ограничение, которое сканер сознательно пропускает: `self.document`, `self.location`, `self.history` ловятся по имени члена. Если в коде обычная переменная `self` ссылается на объект с такими членами, будет ложное срабатывание.
+- В `docs/reference/rules.md` приведена строка `BrowserGlobalScanner` в соответствие (новые формы, что не ловится, `globalThis.process`).
+
+Отклонения автора (деструктуризация из `self` — только с именем из списка браузера; ложное срабатывание на обычную переменную `self` с членом `document|location|history`) приняты: записаны в описании класса.
