@@ -168,7 +168,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Точки входа и поставщик графа (dmg-ui 5349211)
 - [x] Task: Сигналы и операции группы через порт Bot API (dmg-ui b21d372)
 - [x] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество Telegram (`error` нет; одно `warn`, три `note` — в правки)
-- [~] Task: Ревью фазы и правки
+- [x] Task: Ревью фазы и правки (dmg-ui 210bb65; `error` нет — два `warn` и двенадцать `note` ревью, `warn` и три `note` аудита закрыты)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
 
 Критерии фазы: тест на каждое правило пакета; точки входа и сообщество проходят на подставном порту; `check` зелёный.
