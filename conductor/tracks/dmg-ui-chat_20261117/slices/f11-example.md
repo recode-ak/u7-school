@@ -403,3 +403,15 @@ examples/tg-bot/
 - **Аудит `dmg-security-auditor` — нужен** (токен, приём апдейтов, адаптер, трасса); ревью и аудит — параллельно после гейта.
 - **Зависимость `grammy`** покрыта ФР-16 (утверждённая spec): обсуждение не нужно; точная версия — по npm на шаге B.
 - **Память субагентов:** в заданиях — без больших счётчиков повторов `{0,N}` в sed/grep, обрезка строк — `cut -c1-N`, без фоновых процессов.
+
+### Шаг A1 — red-тесты сканеров и окружения (`dmg-test-designer`, Sonnet, 2026-11-17)
+
+Четыре файла, 85 тестов: `checks/example-zone-scanner.test.ts` (39, сц. 1–4), `checks/bot-token-scanner.test.ts` (18, сц. 5), `examples/tg-bot/src/example-env.test.ts` (21, сц. 6–9), `example-people.test.ts` (7, сц. 10). Красные только по отсутствию модулей. Форма: `ExampleZoneScanner.scan(files)`, `BotTokenScanner.scan(files)` + `scanGitignore(file)`, `ExampleEnv.read(vars): Result`, `new ExamplePeople(users, uuids)` с `uuidOf`/`idOf`. Фикстурные токен и имя библиотеки собраны из частей — сами тесты не нарушают сканеры на реальном репо.
+
+Решения orchestrator по замечаниям: `ExampleEnv` и `ExamplePeople` реализуются в шаге B (иначе гейт после B красный); пробелы вокруг id обрезаются, id `0` и отрицательные — отказ, пустые `TRACE`/`DATA` — как не заданные; «`dmg-ui*` только по именам входов» отдельным сканером не проверяется — несуществующий подпуть отсекает `exports` при разрешении в tsc.
+
+### Шаг B — зависимость и сканеры (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `dc314be`
+
+`grammy@1.46.0` (`bun add -d --exact`, только `devDependencies`); скрипты `example:tg`, `example:tg:probe`; `tsconfig` + `examples`; `.gitignore` — `.env`, `.env.*`, `!.env.example`, трасса. `ExampleZoneScanner`, `BotTokenScanner`, `ExampleEnv`, `ExamplePeople`; README-заглушка; `track-references`, `docs-links` знают `examples/`; две строки в `rules.md`. Гейт orchestrator: `check` зелёный, 2381 → 2467, снимков 20; `git diff 34cc51d -- packages acceptance` пуст.
+
+Отклонения: (1) сканер зоны пропускает по пути `checks/core-import-scanner*.test.ts` — там строки-фикстуры с именем библиотеки; **решение orchestrator:** исключение убрать, фикстуры собрать из частей (как в A1) — в шаге C, покрытие то же; (2) ссылка на D-UI-68 в шапках `checks/*.ts` снята до шага D (`rule-catalog.test` требует определения) — вернуть в шаге D.
