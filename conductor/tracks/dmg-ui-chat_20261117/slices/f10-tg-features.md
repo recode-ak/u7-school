@@ -352,3 +352,9 @@
 Гейт orchestrator: `bun run check` — 2358 pass, 0 fail, 14 снимков; `tsc` чистый; `smoke git+file://…#78987a3` — ok; `git diff 39a046f -- packages/core acceptance packages/chat-ui` — пусто.
 
 Отклонения (приняты orchestrator): ссылки «Ф11» в коде запрещает проверка `track-references` — в JSDoc «допущения D-UI-67»; фрагмент с моментом и ссылкой, не прошедшей `LINK_SCHEMES`, сохраняет момент (ссылки нет — сочетания нет).
+
+### Шаг A2 — red-тесты перекрытия и снимков (`dmg-test-designer`, Sonnet, 2026-11-17)
+
+Новый `tg-bot/testing/example/example-telegram-preview.test.ts` (сценарии 20–24), правка состава входа `tg-bot/testing` в `checks/package-manifest.chat-ui.test.ts`. Orchestrator: файл примера красный на загрузке («нет экспорта `EXAMPLE_MOMENT`»), манифест — 1 fail; прежние зелёные. Сценарий 25 покрыт A1 (`telegram-story.test.ts`), 26 — прогон без `-u`. Снимки (`toMatchSnapshot`) стоят после точечных `toEqual`, `.snap` создаст первый зелёный прогон автора C.
+
+Решения orchestrator: №21 — облегчённо (один код экранов через два реестра, без второго мира — иначе дубль `telegram-story`, TST-08); формы для C — `exampleTelegramViews`, `EXAMPLE_MOMENT: Moment`, `ExampleTelegramPreview(views)` с `screen(def, example)` → `SendMessageParams` и `retired(def, example, label)` → `EditMessageReplyMarkupParams`, экспорт из `tg-bot/testing`; `TelegramSceneSpec.views?` (по умолчанию `exampleDialogViews`). `ScreenComposer` не экспортирован из `chat-ui` — показ через публичный путь (узел бесед или превью), правка `chat-ui` — стоп и эскалация.
