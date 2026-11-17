@@ -258,3 +258,18 @@ class ConversationNotices {
 | `conversation.test.ts`: «resume поверх экрана снимка…» | аналога на боевом пути нет («поверх» бывает только у `resume`); удаляется с `resume` |
 
 Уточнения к брифу: страж на лишние варианты пишет `error`, а не `warn` (тест уровня не закрепляет); `Conversation.screen()` читают многие тесты беседы — остаётся; `MAX_NOTIFIED` в тесте объявлена локально — автор заменяет импортом.
+
+### Шаг B — ядро (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `afd6d2e`
+
+`UiIds.findNotification(id)` рядом с `findScreen`: карта уведомлений набора из `claim`, чужой `id` и `id` экрана — `undefined`. Запись D-UI-55; гайд «Пакет канала» §4. Проверка orchestrator: biome чистый; `bun test packages/core checks acceptance` — 964 pass; ошибки `tsc` — только в red-файлах шага C. Отклонений нет.
+
+### Шаг C — доставка уведомлений беседы (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `8726c90`
+
+Сделано: `ConversationNotices` (отсев SHA-256 от `notification + eventId`, предел 128, в снимке; недошедшее снимает ссылки через `RefTable.drop` и пишет `undelivered('notify', reason)`; дошедшее ставит ключ после доставки и зовёт `output.knock()`); `Conversation.notify` в очереди беседы; `Conversations` реализует `NotificationDelivery` (прежний приватный `deliver` сигналов — `handle`); `ConversationReplies.notice`; `SeenSignals` → `SeenIds` с пределом (`git mv`, 4 теста перенесены); поле снимка `notified` и схема; причины лога `noNotification`, `noPeer`, `noticeForeign`; D-UI-56. Проверка orchestrator: `bun run check` — biome и `tsc` чистые, 1575 pass, 0 fail, 14 снимков.
+
+Эскалация автора и решения orchestrator:
+- Red-тест «отсев переживает снимок и новое воплощение беседы» у мессенджера с окном проверял новое уведомление при закрытом окне — тест исправлен: окно открывается (`heard`) до проверки повтора, так что `false` у повтора означает отсев, а не окно.
+- Порт `peers` — обязательный (автор сделал необязательным ради тестов без порта): строка `peers: async () => undefined` добавлена в `acceptance/channels-story.test.ts`, `conversation-path.test.ts`, `conversation-show.test.ts`.
+- Чужая личность в беседе получателя — своя причина лога `noticeForeign`, а не `noPeer`; сбой чтения хранилища пишет `loadFailed`. Тесты узла усилены до текста причины.
+
+Отклонения от брифа (приняты): `notice(text, links: AddressJson[])` — подпись считается внутри по `findScreen`; `ConversationNotices` не держит `ids` — проверка принадлежности набору в узле; константа `MAX_NOTIFIED_KEY = 64` под схему; публичный `SeenIds.has` (проверка ключа до доставки); страж на лишние ссылки пишет `error`.
