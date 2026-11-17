@@ -90,8 +90,8 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Политики — на месте или новым, след в истории, исходы, вид в отказе (dmg-ui 3333b03; D-UI-51, D-UI-52, D-UI-54; smoke — ok)
 - [x] Task: Путь переходов и «Назад» (dmg-ui 2b9593c; D-UI-53, DEBT-UI-20; smoke — ok)
 - [x] Task: Аудит безопасности (`dmg-security-auditor`) — путь, живое место, новые поля снимка, сигнал `back` (добавлена брифом, Т17) — `error` нет, три `warn` и одна `info` исправлены (dmg-ui 15ddd4e; smoke — ok)
-- [ ] Task: Ревью фазы и правки
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: Ревью фазы и правки (`error` нет; одно `warn` и мелочи исправлены, дубли тестов вычищены — dmg-ui c47efaf; smoke — ok)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md) — по инструкции «Автопилот» считается пройденной
 
 Критерии фазы: сторис проходит на обоих подставных мессенджерах одним кодом представлений; именованные тесты критериев 2 и 3; тест на каждый исход действия и локального действия; `check` зелёный.
 
