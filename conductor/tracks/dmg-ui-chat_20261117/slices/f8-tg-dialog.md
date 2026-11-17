@@ -522,3 +522,14 @@ new TelegramUpdates({
 - **DEBT-UI-19** — не гасится, «Погашает» уточнить (шаг C).
 - **Bot API:** версия 10.4 (9 ноября 2026); `disabled` у кнопки — 10.3, `style` — 9.4, `date_time` — 9.5 (для брифа Ф10). Неподтверждённое — таблица «Внешние зависимости», проверка — чек-лист Ф11.
 - **Память субагентов:** в заданиях — без больших счётчиков повторов `{0,N}` в sed/grep, обрезка строк — `cut -c1-N`, без фоновых процессов.
+
+### Шаг A1 — red-тесты текста, клавиатуры, отказов, мессенджера и подставного порта (`dmg-test-designer`, Opus, 2026-11-17)
+
+Файлы (рабочее дерево `dmg-ui`, без коммита — войдут в коммит шага B): новые `src/bot-api/bot-api-failure.test.ts`, `src/messenger/telegram-text.test.ts`, `telegram-keyboard.test.ts`, `telegram-messenger.test.ts`, `testing/bot-api/memory-bot-api.test.ts`; изменены `checks/package-manifest.test.ts` (ключ `./tg-bot/testing`), `checks/package-manifest.chat-ui.test.ts` (составы `tg-bot`, `tg-bot/testing`).
+
+- Сценарии 1–22 покрыты. Сверх брифа: суррогатная пара, склеенная из двух фрагментов, остаётся символом; пустой фрагмент со стилем сущности не даёт; `update` при 403, 429, 5xx и броске — без отката; `retire` неизвестного сообщения — `rejected`; `peer` `9007199254740991` допустим, `'042'`, `'+42'`, `' 42'`, `'1e3'`, `'0x2A'` — нет; `JAVASCRIPT:`, `mailto:`, `data:` — без ссылки.
+- Отклонения (приняты orchestrator): составы входов на шаге B — `dmg-ui/tg-bot`: `TELEGRAM_CAPABILITIES`, `TelegramMessenger`; `dmg-ui/tg-bot/testing`: `MemoryBotApi` — `TelegramUpdates`, `TestUpdates` допишет A2; «`result` не по схеме» — обёрткой над `MemoryBotApi`, а не `failNext` (недоверие транспорту — не отказ Bot API).
+- Не написано, решено orchestrator для автора B: `description` в логе — поле `meta.description`, обрезка до 200 знаков, одна сцена у автора; `retire` с handle не числом — `rejected` без вызова API и `error`; `chosen`, которого нет в `options`, — только снятие клавиатуры.
+- Прогон (проверен orchestrator): 1761 pass, 8 fail, 5 errors (нет модулей), 14 снимков; `tsc` — 22 ошибки, все в новых и изменённых тестах (нет модулей и производные `any`); biome чистый; дифф `packages/core`, `packages/chat-ui` против `49cab64` пуст.
+- Допущения для автора B — в отчёте агента (порт и `MessageEntity` в `bot-api.types.ts`; `new BotApiFailure(failure)` с `.reason()`, `.notModified()`; `TelegramText.of`, `TelegramKeyboard.of`; `TELEGRAM_TEXTS.empty/chosen`; строка выбора `\n` + `chosen` + подпись с сохранением сущностей; `peer` и handle — каноническое десятичное целое > 0; источник лога `'tg-bot'`, один `error` на отказ без вызова API, `meta.method`, у броска `meta.name`; `MemoryBotApi` — `journal`, `failNext`, `throwNext`, `chat()`; вход `dmg-ui/tg-bot` экспортирует и типы параметров порта: `testing/` не импортирует `src/` относительно). Приняты.
+- Находок для шага R нет. Пометка в чек-лист Ф11: обрезка или разбиение текста `chat-ui` посреди суррогатной пары поставит сущность на её середину.
