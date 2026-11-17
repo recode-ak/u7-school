@@ -273,3 +273,11 @@ class ConversationNotices {
 - Чужая личность в беседе получателя — своя причина лога `noticeForeign`, а не `noPeer`; сбой чтения хранилища пишет `loadFailed`. Тесты узла усилены до текста причины.
 
 Отклонения от брифа (приняты): `notice(text, links: AddressJson[])` — подпись считается внутри по `findScreen`; `ConversationNotices` не держит `ids` — проверка принадлежности набору в узле; константа `MAX_NOTIFIED_KEY = 64` под схему; публичный `SeenIds.has` (проверка ключа до доставки); страж на лишние ссылки пишет `error`.
+
+### Шаг D — фасад и документы (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `bbb5389`
+
+Удалено: `dialog.ts`, `dialog-channel.ts`, `dialog-delivery.ts`, `reply-messenger.ts`, `dialog-identity.ts`, `dialog.types.ts`, константы `DIALOG_HOME` и `DIALOG_PLACE`; `Conversation.link`, `Conversation.resume`, `ConversationScreens.resume`; тесты `dialog-delivery.test.ts` (4), `dialog-resume.test.ts` (4), «resume поверх экрана снимка» (1) — сценарии на новых местах по таблице шага A5 (сверено orchestrator по именам тестов). `Conversation.screen()` остался — наблюдение тестов беседы.
+
+Изменено: вход `dmg-ui/chat-ui` — 17 значений (`CHAT_UI` в `checks/package-manifest.chat-ui.test.ts`); `DialogRenderer` держит просторные возможности сам (`ROOMY_CAPABILITIES` вместо `REPLY_CAPABILITIES` удалённого `reply-messenger.ts`); `docs/decisions.md` — D-UI-24, 32, 43, 45, 48, 51; `debt.md` — DEBT-UI-16 удалён, DEBT-UI-10 сужен до `page-inbox.ts`, новые DEBT-UI-21 и DEBT-UI-22, в DEBT-UI-18 имя файла; гайд «Пакет канала» §3, §5, §9–11; `README.md`, `llms.txt`.
+
+Проверка orchestrator: `bun run check` — biome и `tsc` чистые, 1566 pass (1575 − 9 тестов фасада), 0 fail, 14 снимков; снимки примера против `c47efaf` без изменений; `smoke: ok` на `bbb5389` (`dmg-ui/chat-ui` — 17, `dmg-ui/chat-ui/testing` — 4); grep критерия 5 — только строки-фикстуры сканера импортов.
