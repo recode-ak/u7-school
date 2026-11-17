@@ -316,3 +316,18 @@ class ChatExamples {
 Допущения о форме (автору — выполнить или оспорить): спека `{ apps: [{ app, views, capabilities }] }`; `chatMessenger` — `<app>/messenger`, родитель — приложение, `props` равны возможностям; `chatEntry` — `<app>/enter-<вход>`, `props` ровно `{ entry }`; всего 10 рёбер `presents`, все от `dmg-ui-chat`; ошибки бросает конструктор, в тексте — имя приложения и слова «набор» / «возможност…». Подсказка: `MessengerCapabilitiesSchema` типом не подходит под `props` вида в `GraphKinds` — нужна совместимая схема узла в `chat-props.ts`. Ссылку `D-UI-57` в шапку теста вернуть, когда решение записано.
 
 Решение orchestrator по вопросу designer: `examples` остаётся обязательным с шага C; помощники сцен этого файла получают `examples` на шаге A2.
+
+### Шаг B — поставщик графа (автор `general-purpose`, Opus, 2026-11-17) — `dmg-ui` `5db229e`
+
+Сделано: `src/graph/` — `chat-graph-provider.ts` (+ `.types.ts`; спека `{ apps: [{ app, views, capabilities }] }`, три броска сборки, узлы `chatMessenger` и `chatEntry`, рёбра `chatEnters` и `presents`, правил пока нет), `chat-kinds.ts` (`CHAT_PROVIDER`, `CHAT_VERSION`, виды), `chat-props.ts`, `chat-ids.ts` (`ChatIds(set)`: `messenger(app)`, `entry(app, name)`); `dialog-graph-provider*.ts` и `DIALOG_VERSION` удалены; `ExampleWindowedAppDef`, `ExampleDialogArch` с двумя приложениями; `D-UI-57` (в объёме шага B), уточнены D-UI-13, D-UI-50, D-UI-48; `channel-package.md` §5 п. 1, README, `llms.txt`. Red-тесты A1 вошли в коммит без правок (кроме ссылки `D-UI-57` в шапке).
+
+Гейт (проверено orchestrator): `bun run check` зелёный — biome 395 файлов, `tsc` чист, 1587 pass, 0 fail, 14 снимков; дифф снимков и `packages/core` от `3ef01ee` пуст; `grep DialogGraphProvider|DialogGraphSpec|DIALOG_VERSION` пуст; `smoke: ok` (18 и 5 экспортов).
+
+Отклонения (приняты orchestrator):
+1. Схема свойств `chatMessenger` — `v.custom` поверх `v.is(MessengerCapabilitiesSchema)`: `MessengerCapabilitiesSchema` типом не ложится в `props` вида. Возможности идут в граф как есть (поля пакета мессенджера не срезаются); текст ошибки графа общий — прикрыто проверкой в конструкторе.
+2. `ChatIds` — экземпляр, принимает Def приложения (как `UiIds`); строковые `id` из графа — расширить на шаге D, если понадобится CH-02.
+3. Прежние решения не переписаны задним числом: к D-UI-13, D-UI-50 и D-UI-48 добавлены фразы «Уточнено / заменено D-UI-57».
+4. `D-UI-57` пока без CH-01/CH-02, `chatEntryPoint`, `chatOpens` — допишут шаги C и D.
+5. Строка `Co-Authored-By` в коммите — `Claude Opus 5.5` (модель автора шага).
+
+К ревью: `MessengerCapabilitiesSchema` — `v.object` (срезает неизвестные поля на выходе), а комментарий называет схему нестрогой; проверить, как страж (`LimitedMessenger`) берёт возможности.
