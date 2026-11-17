@@ -415,3 +415,13 @@ examples/tg-bot/
 `grammy@1.46.0` (`bun add -d --exact`, только `devDependencies`); скрипты `example:tg`, `example:tg:probe`; `tsconfig` + `examples`; `.gitignore` — `.env`, `.env.*`, `!.env.example`, трасса. `ExampleZoneScanner`, `BotTokenScanner`, `ExampleEnv`, `ExamplePeople`; README-заглушка; `track-references`, `docs-links` знают `examples/`; две строки в `rules.md`. Гейт orchestrator: `check` зелёный, 2381 → 2467, снимков 20; `git diff 34cc51d -- packages acceptance` пуст.
 
 Отклонения: (1) сканер зоны пропускает по пути `checks/core-import-scanner*.test.ts` — там строки-фикстуры с именем библиотеки; **решение orchestrator:** исключение убрать, фикстуры собрать из частей (как в A1) — в шаге C, покрытие то же; (2) ссылка на D-UI-68 в шапках `checks/*.ts` снята до шага D (`rule-catalog.test` требует определения) — вернуть в шаге D.
+
+### Шаг A2 — red-тесты примера (`dmg-test-designer`, Sonnet, 2026-11-17)
+
+63 теста в `examples/tg-bot/src/`: `example-bot` (10, сц. 11–18), `tracing-bot-api` (10, сц. 20), `grammy-bot-api` (20, сц. 21–24, loopback), `grammy-polling` (7, сц. 25–26, loopback), `example-probe` (8, сц. 28–29), `readme` (8, сц. 28, 30); фикстура `fake-bot-api-server.ts` (loopback `Bun.serve`, без библиотеки). Сц. 19, 27, 31 — без тестов (TST-08; README читают `track-references`, `docs-links`, `bot-token-scanner`). Выполнимость проверена одноразовой реализацией в копии репо (scratchpad): 83 из 91 зелёные, 8 — README.
+
+Замечания и решения orchestrator:
+- Страж лимитов режет, а не отвергает (101-я кнопка — отброшена с `error`, 4097 знаков — обрезка с «…» и `warn`): п. 6, Е9, Е13 — «режется стражем»; правка — в README шага D.
+- `/start` постороннего: `warn` от беседы без `reason: 'sender'` (причина `sender` — только у нажатий) — Г1 README: «`warn` без id».
+- `bot` в тесте — литерал `TEST_UPDATES.botId` с комментарием (во входах не экспортирован) — принято.
+- 409 на втором экземпляре тестом не покрыт — пункт А4 чек-листа и понятный выход в `main.ts`.
