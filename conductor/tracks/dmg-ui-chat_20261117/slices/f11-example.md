@@ -433,3 +433,45 @@ C: `ExampleBot`, `TracingBotApi`, `GrammyBotApi`, `GrammyPolling`, `ExampleProbe
 Отклонения (приняты orchestrator): `main.ts`/`probe.ts` не импортируют библиотеку — фабрики `GrammyPolling.connect(token, logger)`, `GrammyBotApi.fromToken(token)` и `GrammyPolling.isConflict(error)` (409 → понятный выход с кодом 1); `.env` — в корне репо (`cp examples/tg-bot/.env.example .env`). Чек-лист сверен прогоном сторис на `MemoryBotApi`: тексты по факту («Вам назначена задача: …», «Такого варианта нет.» после перезапуска, лимит трёх открытых задач); серая кнопка учебными экранами не достигается (только при отказе правки) — пробой Е7; «not modified» — пробой Е12; А3 — в консоли тишина.
 
 Гейт orchestrator: `tsc` падал на тесте A2 (`label` — `string | undefined` при `noUncheckedIndexedAccess`); правка теста `?? ''` — orchestrator, `0023ba1`. Итог: `check` зелёный, 2467 → 2530, снимков 20; `git diff 34cc51d -- packages acceptance` пуст; `smoke: ok` на `0023ba1`.
+
+### Аудит Ф11 (`dmg-security-auditor`, Opus) — диапазон 34cc51d..0023ba1
+
+error — нет.
+
+| уровень | файл:строка | суть | решение orchestrator |
+|---|---|---|---|
+| warn | `checks/bot-token-scanner.ts:13` | шаблон не ловит токен в адресе `…/bot<id>:<секрет>/…` (перед цифрами `t` — `\w`) и id из 11 цифр; именно так токен лежит в `HttpError.error.path` | F: `(?<!\d)\d{8,11}:[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])`; фикстуры — адрес с `bot<токен>`, id из 11 цифр |
+| warn | `checks/example-zone-scanner.ts:95-121` | ложный зелёный: (1) `example-bot.ts` с `./grammy-polling` проходит — транзитивно тянет библиотеку; (2) абсолютный спецификатор `/…/packages/…` из примера не ловится; (3) `examples/<другой>/` вне зоны | F: (1) относительный импорт `./grammy-bot-api`/`./grammy-polling` — только из `main.ts`, `probe.ts`, `*.test.ts` и самих адаптеров; (2) абсолютный путь в `examples/` — нарушение; (3) зона — весь `examples/*` (относительный выход за свой каталог примера); фикстура на каждый случай |
+| warn | `.gitignore:6`, `main.ts:40` | трасса и `EXAMPLE_TG_DATA` пишутся по любому пути; игнорируется только `examples/tg-bot/.trace/`; после `git add .` данные людей уйдут в git | F: `.gitignore` — `.trace/` в любом каталоге и `*.jsonl`; README — строка про `EXAMPLE_TG_DATA` (по умолчанию временный каталог, внутри репо не задавать) |
+| warn | `grammy-polling.test.ts` (нет теста), `grammy-polling.ts:231,252` | без теста: 409/401 из `getUpdates` (`isConflict`), сбой транспорта во время опроса (в `console.*` нет токена), отказ `getMe` | F: тесты на loopback: 409 → `start` отклоняется, `isConflict === true`; 401 → `false`; сервер закрыт во время опроса → шпионы `console.*` без токена |
+| note | `tracing-bot-api.ts:112-113` | трасса 0644, каталог 0755 | F: `mkdir(…, { mode: 0o700 })`, `appendFile(…, { mode: 0o600 })` |
+| note | `examples/tg-bot/README.md:10,47` | не сказано: подтверждённый offset съедает апдейты другого исполнителя; `allowed_updates` остаётся на боте | F: дописать оба последствия в README; страж `getWebhookInfo` — не делаем (README и отдельный тестовый бот достаточно) |
+| note | `checks/bot-token-scanner.test.ts:84-99` | корневые `package.json`, `biome.json`, `tsconfig.json` не сканируются | F: добавить корневые `*.json` |
+
+Проверено и чисто: источник токена (только `main.ts`/`probe.ts`), `.env*` игнорируются, отказ окружения без значения, адаптер (поля только из ответа, транспорт — новый `Error` без `cause`), `bot.catch` — только имя ошибки, только `getUpdates`, слушающих сокетов нет, допущенные — обязательный список, посторонний и группа — тишина, трасса выключена по умолчанию, проба шлёт только в указанный чат и не снимает вебхук, `mkdtemp` 0700, консоль без id.
+
+### Ревью Ф11 (`dmg-reviewer`, Opus) — диапазон 34cc51d..0023ba1
+
+error — нет. Решения orchestrator: F — править в шаге правок.
+
+| уровень | файл:строка | суть | решение orchestrator |
+|---|---|---|---|
+| warn | `checks/track-references.test.ts:95-101` | код `examples` (`.ts`) не в `scanCode` (только README) | F: добавить `TextTree.read(ROOT, 'examples', …)` в проверку кода, поправить имя теста |
+| warn | `checks/bot-token-scanner.ts:87-88` | токен в адресе `bot<токен>` не ловится | F: вместе с аудитом (шаблон, фикстуры) |
+| warn | `examples/tg-bot/README.md:67` (Б4) vs `:74` (Б11) | Б4 недостижим: у ушедшего списка клавиатура снята | F: Б4 — быстрое двойное нажатие «Дальше», ожидаемое «Экран уже закрыт.» или ничего — «сверить на ходу»; или в «Что пример не проверяет», если двойное нажатие ненадёжно |
+| warn | `grammy-polling.test.ts:177-190` | `JSON.stringify` шпионов консоли: `Error` → `{}` — ложный зелёный | F: дамп через `inspect` (как `dumpOf`) или «консоль не вызывалась» |
+| note | `readme.test.ts:16-22, 43-50` | `includes('Е1')` проходит за счёт `Е10…`; `VARIABLES` — копия | F: сравнивать строку таблицы целиком (`\| id. look \| expected \|` по факту формата); имена переменных — из одного места с `ExampleEnv` (экспортируемая константа) |
+| note | `example-probe.ts:43-57, 98-100, 145`; `probe.ts:109` | проба связана с таблицей по позиции | F: исполнители по id пробы; id «ушедшего экрана» — именованная константа |
+| note | `grammy-polling.test.ts:106, 124-136` | TST-09: `offset`, `drop_pending_updates` проверяют библиотеку | F: убрать эти проверки; `deleteWebhook` до опроса и подачу апдейта — оставить |
+| note | `example-probe.test.ts:70-103` | TST-08/09: повтор стража и `meta` лога пакета | F: оставить «есть сообщение ровно в 100 кнопок / 4096 знаков» и `failed === 0`; обрезку и `meta` не утверждать |
+| note | `tracing-bot-api.test.ts:53-75` | имя обещает параметры, сверяются только методы | F: сверять журнал целиком (метод и параметры) |
+| note | `grammy-polling.ts:159-161` | `isConflict` без теста | F: вместе с аудитом |
+| note | `main.ts:44-49, 72` | двойной параллельный `example.close()` (SIGINT и завершение опроса) | F: закрывать в одном месте (сигнал → `polling.stop()`; `close` — только после завершения опроса) |
+| note | `fake-bot-api-server.ts:2-22` | CODE-01: типы в файле класса | F: `fake-bot-api-server.types.ts` |
+| note | `grammy-polling.types.ts:197-200` | `GrammyPollingSpec<B>` — обобщение ради сканера | F: `grammy-polling.types.ts` (и `grammy-bot-api.types.ts`, если появится) — в разрешённые файлы сканера; обобщение убрать; D-UI-68 и `rules.md` — по фразе |
+| note | `checks/example-zone-scanner.ts:6-15` | CODE-04: JSDoc 8 строк | F: ≤ 6 строк |
+| note | `example-bot.const.ts:11` | CODE-04: `D-UI-64` в JSDoc константы | F: убрать номер |
+| note | `README.md:72` (Б9) | название разорвано из-за `DocsLinkChecker` | F: описать название словами (проверку ссылок не трогаем) |
+| note | `docs/decisions.md:165` | «13 сообщений-проб» неточно | F: «13 проб» |
+| note | `bot-token-scanner.ts:90, 109-121` | `scanGitignore` не видит `!.env`; корневые `*.json`, `.jsonl`/`.txt` не сканируются | F: корневые `*.json` и расширения `.jsonl`, `.txt` — в скан; `!.env` — оговорка в JSDoc |
+| note | `probe.ts:85` | проба требует `EXAMPLE_TG_USERS` | F: строка в README (переменная задаётся в том же `.env`); API не меняем |
