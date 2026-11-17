@@ -163,7 +163,7 @@
 
 **Осталось за Нурболатом.**
 - Push u7-school — не делался (только записи `conductor/`, не релиз).
-- ~~Архивация трека~~ — сделана 2026-11-18: в архиве spec и summary; plan, брифы, index и metadata удалены (знание — в документах пакета `dmg-ui`: гайды, D-UI, DEBT-UI; образец вопроса — `conductor/architecture/agents.md` §10). Последняя версия брифов — `git show d3b96a927:conductor/tracks/dmg-ui-chat_20261117/slices/<файл>`.
+- ~~Архивация трека~~ — сделана 2026-11-18: в архиве spec и summary; plan, брифы, index и metadata удалены (знание — в документах пакета `dmg-ui`: гайды, D-UI, DEBT-UI; образец вопроса — `conductor/architecture/questions.md` §4). Последняя версия брифов — `git show d3b96a927:conductor/tracks/dmg-ui-chat_20261117/slices/<файл>`.
 - Выбор следующего трека из кандидатов: срез web, веха `school`, структурный текст.
 - Не проверено на живом Telegram: поведение бота в группе и поручение между двумя аккаунтами — веха `school` (записано в гайде «Telegram» и `dmg-ui-school.md`).
 

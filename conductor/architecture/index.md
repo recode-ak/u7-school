@@ -35,6 +35,7 @@
 | Написать артефакт по образцу | [guides/](../../node_modules/dmg-core/docs/guides/index.md) + эталон `wish` |
 | Работать с ботом | [ui/](./ui/bot-architecture.md) |
 | Работать агентом | [agents.md](./agents.md), [agent-roles.md](./agent-roles.md), скилы `architecture` и `dmg-architecture` |
+| Задать вопрос Нурболату | [questions.md](./questions.md), скил `questions` |
 | Отдать шаг DeepSeek | [deepseek.md](./deepseek.md) |
 
 ## Правка платформы `dmg-core`
