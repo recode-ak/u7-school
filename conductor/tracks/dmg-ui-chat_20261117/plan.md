@@ -181,8 +181,8 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Red-тесты — отключённая кнопка у ушедшего экрана; перекрытие общего представления; снимки обоих представлений
 - [x] Task: Возможности Telegram (dmg-ui 39a046f, 78987a3)
 - [x] Task: Представление под Telegram на учебном примере (dmg-ui 270e1de)
-- [~] Task: Ревью фазы и правки
-- [ ] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)
+- [x] Task: Ревью фазы и правки (dmg-ui 34cc51d; `error` нет — шесть `warn` и двенадцать `note` закрыты)
+- [x] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md) — по инструкции «Автопилот» считается пройденной
 
 Критерии фазы: тест перекрытия и снимки; возможность, которой нет в документации на дату брифа, получает запись «позже», а не реализацию; `check` зелёный.
 
