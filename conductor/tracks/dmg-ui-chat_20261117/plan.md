@@ -89,7 +89,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Представления — реестр, перекрытие, несколько сообщений (dmg-ui df3cbfd; D-UI-50; smoke — ok)
 - [x] Task: Политики — на месте или новым, след в истории, исходы, вид в отказе (dmg-ui 3333b03; D-UI-51, D-UI-52, D-UI-54; smoke — ok)
 - [x] Task: Путь переходов и «Назад» (dmg-ui 2b9593c; D-UI-53, DEBT-UI-20; smoke — ok)
-- [ ] Task: Аудит безопасности (`dmg-security-auditor`) — путь, живое место, новые поля снимка, сигнал `back` (добавлена брифом, Т17)
+- [x] Task: Аудит безопасности (`dmg-security-auditor`) — путь, живое место, новые поля снимка, сигнал `back` (добавлена брифом, Т17) — `error` нет, три `warn` и одна `info` исправлены (dmg-ui 15ddd4e; smoke — ok)
 - [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
@@ -134,7 +134,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [ ] Task: Red-тесты — сигнал вызывает объявленный UC; реакция исполняет операцию порта; оба — узлы графа; реакция в приложении без операции — нарушение; повтор события
 - [ ] Task: Манифесты и исполнитель сообщества; правка ядра — только если её найдут red-тесты
 - [ ] Task: Правило возможностей и узлы графа
-- [ ] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество, личность вступившего, операции над группой
+- [x] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество, личность вступившего, операции над группой — `error` нет, три `warn` и одна `info` исправлены (dmg-ui 15ddd4e; smoke — ok)
 - [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
 
@@ -152,7 +152,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [ ] Task: Порт Bot API, подставной порт, возможности Telegram
 - [ ] Task: Мессенджер Telegram — текст, кнопки, правка, ответ на нажатие, апдейт в сигнал, личность
 - [ ] Task: Возврат в `chat-ui` по находкам — правка контракта с записью в решениях, а не обход
-- [ ] Task: Аудит безопасности (`dmg-security-auditor`) — личность, чужие нажатия, строки собеседника
+- [x] Task: Аудит безопасности (`dmg-security-auditor`) — личность, чужие нажатия, строки собеседника — `error` нет, три `warn` и одна `info` исправлены (dmg-ui 15ddd4e; smoke — ok)
 - [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8' (Protocol in workflow.md)
 
@@ -166,7 +166,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [ ] Task: Red-тесты — точки входа; сообщество на подставном порту; на каждое правило — нарушение в отчёте
 - [ ] Task: Точки входа и поставщик графа
 - [ ] Task: Сигналы и операции группы через порт Bot API
-- [ ] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество Telegram
+- [x] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество Telegram — `error` нет, три `warn` и одна `info` исправлены (dmg-ui 15ddd4e; smoke — ok)
 - [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
 
