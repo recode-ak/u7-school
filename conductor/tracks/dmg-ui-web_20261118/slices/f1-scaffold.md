@@ -1,0 +1,248 @@
+# Бриф Ф1: `f1-scaffold` — каркас `web-ui` и переезд страничного канала
+
+Трек `dmg-ui-web_20261118`, Фаза 1. Черновик — `dmg-tech-lead` (2026-11-18), записал orchestrator. Spec — [spec.md](../spec.md), план — [plan.md](../plan.md).
+
+## Решения orchestrator (2026-11-18)
+
+- **Черновик принят целиком**, включая решение 5 (помощники тестов — публично через `dmg-ui/testing/fixtures`, запись `D-UI-69`): копии помощников отвергнуты ещё D-UI-34, вход — тестовый, переиграть — убрать четыре имени и переписать импорты. Вопросов Нурболату по фазе нет.
+- **Числа плана поправлены по факту:** переезжают 14 тестовых файлов, 154 теста (в каталоге страницы — 11 файлов, 143 теста), 7 снимков; плюс 43 теста сканера зон.
+- **Порядок коммитов:** red-тесты не коммитятся отдельно — один коммит «red + переезд» с зелёным `check` (workflow, шаг 8).
+- **Слова, запрещённые сканером ссылок на трек** (расхождение 7): авторы не пишут в код и документы пакета «Ф1», «бриф», «ФР-N», «фаза N», `conductor/`, `u7-school`.
+
+Репо: `~/dev/tools/dmg/dmg-ui`, база `v0.2.0` (`70b5ff9`). Базовая линия проверена: `bun test` — 2570 pass, 20 снимков (core 7 + chat-ui 7 + tg-bot 6). Дерево чистое.
+
+## Расхождения spec/плана с кодом (поправить в плане до фазы)
+
+1. **«11 файлов страницы, 114 тестов» неверно.** Фактически (`bun test <файл>`): 11 тестовых файлов в `packages/core/testing/page/` дают **143** теста. Рядом лежат ещё три файла: `page-story.test.ts` (1), `example/pages/example-pages-graph.test.ts` (3), `preview/example-preview.test.ts` (7, 7 снимков). Итого переезжают **14 файлов, 154 теста**, плюс 43 теста сканера зон страницы (`checks/core-import-scanner.page.test.ts`).
+2. **Снимки: 7 в одном файле** `packages/core/testing/preview/__snapshots__/example-preview.test.ts.snap` — совпало с планом.
+3. **Тесты страницы не обходятся публичными входами.** Переезжающие тесты берут внутренности ядра, которых нет ни в `dmg-ui/testing`, ни в `dmg-ui/testing/fixtures` (ровно шесть имён, D-UI-34):
+   - `UiScene` — `page-rules.test.ts:4`, `page-views.test.ts:9`;
+   - `requestTrace` — `page-forms.test.ts:15`;
+   - `ExampleStubAppDef` — `page-assembly.test.ts:13`;
+   - `exampleUser` — `page-host.test.ts:22`;
+   - константы `ASSIGNED_ID, CARD_ID, LIST_ID, TASK_A, TASK_B` — `page-client.test.ts:15-19`, `page-story.test.ts`, `page-refusals.test.ts:11`; они есть в `example/index.ts`, но не в `testing/index.ts`.
+
+   Относительный импорт из пакета в `core` запрещён (`PackageDirections`), поэтому нужно решение (ниже, пункт 5 «Решений брифа»).
+4. **Тест превью в ядре нельзя оставить.** `preview/example-preview.test.ts:2,13` импортирует `examplePageViews` и `PageRenderer`, а ядро `web-ui` знать не вправе.
+5. **Номер следующего решения — `D-UI-69`** (последнее — `D-UI-68`). Долг: последний выданный `DEBT-UI-29`; Ф1 новых записей не заводит.
+6. **Сканер слов не ловит «page» в `packages/core/testing`.** `ChannelWordScanner` читает только `packages/core/src` (`channel-word-scanner.test.ts:50`). Слова `page/url/страниц…` (`channel-word-scanner.ts` EXACT/STEMS) переезд не затрагивает.
+7. **Ловушка для документов.** `track-references.test.ts:96-122` сканирует `packages/**`, `checks/**`, `acceptance/**`, `examples/**`, README, docs, llms.txt, debt.md на «Ф1», «бриф», «ФР-N», «фаза N», `conductor/`, `u7-school`. В код, комментарии и документы пакета таких слов писать нельзя. Каждое `D-UI-N` обязано существовать в `decisions.md` (`rule-catalog.test.ts:222`).
+
+## Границы
+
+Правится только репо `~/dev/tools/dmg/dmg-ui`. Код u7-school не трогается.
+
+- **Создаётся:** `packages/web-ui/{src,testing}`, `checks/browser-globals.ts` + тест, `checks/package-manifest.web-ui.test.ts`.
+- **Правится:** `package.json` (exports), `checks/*`, `acceptance/channels-story.test.ts`, `packages/core/testing/{index,fixtures}.ts`, `scripts/consumer-smoke.sh`, документы (раздел «Документы»).
+- **Не трогается:** `packages/chat-ui`, `packages/tg-bot`, `examples/tg-bot`, `packages/core/src`. Поведение кода страницы не меняется: правки в перенесённых файлах — только импорты, выходящие за переносимое дерево.
+- **Вне Ф1:** `examples/web` и `ExampleZoneScanner` (жёстко завязан на `tg-bot`, `example-zone-scanner.ts:15-36`) — Ф10. Гайд «Web-канал» — Ф11.
+
+## Решения брифа
+
+Что принято, как переиграть.
+
+1. **Имя канала, константы и вид рёбер не меняются.** `PAGE_CHANNEL='dmg-ui-pages'`, `PAGE_VERSION='0.1.0'` (`page-channel.const.ts:2,5`), узел `pageRoute`, ребро `opens` (`page-kinds.ts:5,8`). Причина: имя идёт в след и в записи лога (`page-host.ts:63,81`) и закреплено тестом (`page-graph-provider.test.ts:33`); перенос не меняет поведение. Переименование (если нужно) и версия = версии пакета — Ф6. Переиграть: правка констант и тестов.
+2. **Раскладка зеркальна `chat-ui`: `src/` — код канала, `testing/` — привязка примера.** Подкаталог `page/<зона>/…` переезжает в `packages/web-ui/src/<зона>/…` с теми же относительными путями, поэтому внутренние импорты не меняются.
+3. **Провод в памяти (`PageWire`, `wire/page-wire.ts` + `page-wire.const.ts`) остаётся в `src/wire/`** и экспортируется из `dmg-ui/web-ui`. Альтернатива: вынести в `testing/wire/`, но это раскол `page-wire.const.ts` (`MAX_CLIENT_TEXT` нужен клиенту и серверу, `QUIET_TURNS` — только проводу в памяти) и лишний дифф. В Ф3 (DEBT-UI-7/8) бриф решает судьбу: боевой провод рядом, `PageWire` — в `testing`. Переиграть: один `git mv` и раскол константы.
+4. **Слова сканера для `web-ui` в Ф1 не добавляем.** Нужный словарь (названия фреймворков) относится к Ф2, где появляется контракт, к которому привяжется фреймворк; тогда добавить `ChannelWordScanner.webUi()` по образцу `chatUi()` (`channel-word-scanner.ts`).
+5. **Помощники и константы для переехавших тестов — публично, а не копиями.**
+   - `dmg-ui/testing/fixtures` растёт с 6 до 10 имён: `UiScene` (`ui-arch.ts`), `requestTrace` (`ui-runtime-fixture.ts:43`), `exampleUser` (`ui-server-fixture.ts:24`), `ExampleStubAppDef` (`ui-app-fixture.ts:12`).
+   - `dmg-ui/testing` получает константы примера `ASSIGNED_ID, CARD_ID, LIST_ID, TASK_A, TASK_B` (проверка состава там — `arrayContaining`, `package-manifest.testing.test.ts`, не ломается).
+   - Фиксируется новой записью `D-UI-69`; в `D-UI-34` добавляется «*Уточнено D-UI-69*» (так сделано для D-UI-61/63), «ровно шесть» в D-UI-34 текстом не правится задним числом.
+   - Отвергнутое по D-UI-34: копии помощников (расхождение копий).
+   - Альтернатива: локальные копии в тестах `web-ui` (`Trace.fromRequest({requestId}).toJSON()`, `{uuid, hasRole:()=>false}`, `ExampleArch` + `UiGraphProvider` вместо `UiScene.appOf`, локальный `UiAppDef` вместо `ExampleStubAppDef`). Дёшево, но дубли.
+   - Переиграть: убрать четыре имени из `fixtures.ts`, переписать импорты.
+6. **Тесты из `src/` берут привязку примера относительно: `../../testing`** (образец: `chat-ui/src/graph/chat-examples.test.ts:32`). По имени `dmg-ui/web-ui` из файла в `packages/web-ui/src` импортировать нельзя (`PackageDirections`: «не импортируют из его же каталога»). Из `testing/` код канала берётся по имени `dmg-ui/web-ui` (как `chat-ui/testing/conversation-story.test.ts:16`).
+7. **Тест превью переезжает, не удаляется.** `git mv` в `packages/web-ui/testing/example/example-preview.test.ts` + снимок в `testing/example/__snapshots__/`. Причины: рендерер другой (`PageRenderer`), снимки — вид примеров в канале web; у `chat-ui`/`tg-bot` та же схема (по снимку-тесту на канал). `ExamplePreview` остаётся в `core/testing/preview/` без собственного теста: покрыт тестами каналов, дубля нет (TST-08). 7 снимков не убывают (20 всего).
+8. **`core-import-scanner.page.test.ts` переименовывается (`git mv`) в `core-import-scanner.web-ui.test.ts`**, константы путей меняются на `packages/web-ui/…`. Тесты зон (43) не удаляются; три теста «пример и привязки не знают друг друга» (`:175-202`) переписываются на новые пути (см. «Шаги»).
+9. **Глобалы браузера — новый класс `BrowserGlobalScanner`** (`checks/browser-globals.ts`), `NetworkGlobalScanner` (`network-globals.ts`, зона `tg-bot/src`) не трогается. Устройство — в разделе «Зоны». Нужен по спец-варианту: «голые» слова `window/document/history/location` дают ложные срабатывания, так что ловить их надо по форме использования.
+10. **Тесты проверки «в ядре нет страницы» — файловые:** каталоги `packages/core/testing/page` и `packages/core/testing/example/pages` не существуют; `Object.keys(await import('dmg-ui/testing'))` без `Page*`, `PAGE_CHANNEL`, `ClientMessage`, `ServerMessage`, `ExamplePages*`, `examplePage*`. Заменяет тест «страничный канал и привязка примера к нему» (`package-manifest.testing.test.ts:34`), который меняется на отрицательный (по образцу «диалога нет», `:82`).
+11. **`ExampleStubAppDef` и прочие внутренние помощники остаются во внутренних файлах ядра**; в `fixtures` выходят только четыре имени пункта 5.
+12. **`smoke` не запускается в `check`** (сеть/ssh), после коммита Ф1 прогнать вручную: `bun run smoke git+file://$PWD#<sha>` (в скрипте уже есть сверка списка входов с `exports`: расхождение даёт код 1).
+
+## Шаги
+
+### dmg-test-designer (red-тесты до переезда, отдельным коммитом/шагом)
+
+1. **`checks/package-directions.test.ts`** — в «таблице репо» (`:116-190`) добавить: разрешено `packages/web-ui/src/f.ts → dmg-ui`, `dmg-ui/graph`, `dmg-ui/server`, `packages/web-ui/testing/f.ts → dmg-ui/testing`, `dmg-ui/testing/fixtures`, `dmg-ui/web-ui`; нарушения: `web-ui → dmg-ui/chat-ui`, `web-ui → dmg-ui/tg-bot`, `chat-ui → dmg-ui/web-ui`, `tg-bot → dmg-ui/web-ui`, `core → dmg-ui/web-ui`, `core/testing → dmg-ui/web-ui`, `core/testing → dmg-ui/web-ui/testing`, относительные пути из `web-ui` в `../../chat-ui/src/…` и обратно, `web-ui/src → dmg-ui/web-ui` (свой вход из своего каталога). Красные сейчас: пакета `web-ui` нет в `TABLE` (`package-directions.ts:10-14`) — «обнови таблицу».
+2. **`checks/core-import-scanner.web-ui.test.ts`** (после `git mv` из `.page.test.ts`) — константы путей на `packages/web-ui/src/{client,server,wire,graph}` и корень `src/*.ts`. Сохранить все сценарии: клиент не знает сервер, граф, `dmg-core/app`, `dmg-ui/server`, `dmg-ui/graph`, `node:`, `bun:`; провод не знает клиент и сервер; сервер не знает клиент, граф, `dmg-core/app`; граф не знает сервер и провод; корень — публичные входы. Добавить в каждую зону `import … from 'dmg-ui/chat-ui'` и `dmg-ui/tg-bot` — нарушение, `dmg-ui/web-ui` из `src` — вне белого списка. Зона `packages/web-ui/testing/`: разрешены `dmg-ui/testing`, `dmg-ui/testing/fixtures`, `dmg-core/testing`, `dmg-core/testing/example`, `dmg-core/arch`, `dmg-ui/web-ui`; нарушения — `dmg-ui/chat-ui[/testing]`, `dmg-ui/tg-bot`, `node:`, `dmg-core/app`, `../src/…` и `../../core/src/…`. Три теста «пример и привязки не знают друг друга»: (а) код примера ядра (`core/testing/example/todo/…`) импортирует `dmg-ui/web-ui/testing` — нарушение, (б) привязка `chat-ui/testing` импортирует `dmg-ui/web-ui/testing` или относительный путь в `web-ui/testing` — нарушение, (в) старые пути `testing/example/pages` исчезли (тест про `example/index.ts` и `./pages/…` удалить как неактуальный).
+3. **`checks/core-import-scanner.layout.test.ts`** — страж раскладки: файлы `packages/web-ui/{src,testing}` проходят, `packages/web-ui/index.ts` и `packages/web-ui/scripts/x.ts` — нарушение; реальный репо читает ещё `packages/web-ui` (сейчас `CHANNEL_PACKAGES` — только chat-ui и tg-bot, `core-import-scanner.ts:30`).
+4. **`checks/core-import-scanner.test.ts`** (`:272-280`) — в цикле «на реальном …» добавить `packages/web-ui` (красный до появления зон: файл вне любой зоны не проверяется, значит тест зелёный — поэтому критичны фикстуры пунктов 1–3).
+5. **`checks/package-manifest.test.ts`** — список ключей `exports` (`:14-24`) расширить `./web-ui`, `./web-ui/testing`; «цели существуют»; `dmg-ui/web-ui` и `dmg-ui/web-ui/testing` резолвятся. Новый тест: `scripts/consumer-smoke.sh` содержит импорт каждого входа из `exports` (имя входа ↔ `import * as … from 'dmg-ui/…'`), чтобы «smoke видит все входы» была проверкой в `bun test`.
+6. **`checks/package-manifest.web-ui.test.ts`** (новый; образец `package-manifest.chat-ui.test.ts`): состав `dmg-ui/web-ui` — точный список имён из бывшего `page/index.ts` (список ниже), внутренние `WirePorts`, `PageConnection`, `PageRegions`, `PageForms`, `PageTraces`, `PageInbox` не экспортируются (перенос проверки из `package-manifest.testing.test.ts:57-82`); `PAGE_CHANNEL === 'dmg-ui-pages'`; состав `dmg-ui/web-ui/testing` — ровно `ExamplePagesAppDef, ExamplePagesArch, examplePageRoutes, examplePageViews`.
+7. **`checks/package-manifest.testing.test.ts`** — тест «страничный канал…» (`:34`) → отрицательный (п. 10 решений); из списка «не экспортируются» (`:57`) убрать `WirePorts, PageConnection, PageRegions, PageForms` (переехали в п. 6), оставить остальное. Добавить `requestTrace`, `exampleUser` в список не-экспортируемых из `dmg-ui/testing`.
+8. **`checks/package-manifest.chat-ui.test.ts:68`** — состав `dmg-ui/testing/fixtures`: 10 имён (`ArchReport, ExampleStubAppDef, RuntimeKit, StubViewProvider, T0, UiScene, exampleUser, oplogRecords, requestTrace, testRenderContext`); комментарий в шапке (`:7`, «шесть помощников») обновить.
+9. **`checks/browser-globals.test.ts`** (новый) — см. «Зоны». Красный на фикстуре, плюс «на реальном репо — ноль нарушений».
+10. **`acceptance/channels-story.test.ts`** — импорты: `PageClient, PageHost, PageWire` из `dmg-ui/web-ui`; `ExamplePagesAppDef, examplePageRoutes, examplePageViews` из `dmg-ui/web-ui/testing`; остальное — из `dmg-ui/testing`. Путь `exampleOnly('packages/core/testing/example/pages')` (`:250`) → `packages/web-ui/testing/example`. Сценарии не меняются. Проверка зон `acceptance/` (`entriesOnly`) подхватывает новые входы из `exports` сама.
+11. Тест на отсутствие DOM в общем конфиге: `tsconfig.json` — `lib` без `DOM`, `types` без `dom` (дёшево, закрывает риск «типы браузера протекают через общий tsconfig»).
+
+### Автор переезда (general-purpose; выжимка правил — в промпте)
+
+1. `git mv` по таблице ниже; имена файлов прежние. Править только импорты, выходящие за переносимое дерево (см. таблицу импортов).
+2. `package.json`: `"./web-ui": "./packages/web-ui/src/index.ts"`, `"./web-ui/testing": "./packages/web-ui/testing/index.ts"` (в конец `exports`, `package.json:16-25`).
+3. `checks/package-directions.ts:10-14` — `'web-ui': ['core']`.
+4. `checks/core-import-scanner.ts` — зоны страницы и привязки перенести на новые пути с теми же белыми списками; убрать `PAGES_BINDING`/`excludeDirs`/`forbiddenPaths` у зоны примера (`:104,112`); `CHANNEL_PACKAGES` + `packages/web-ui` (`:30`); обновить JSDoc (`:36-59`).
+5. `checks/browser-globals.ts` — по тестам п. 9.
+6. `packages/core/testing/index.ts` — убрать страничный и `./example/pages` блоки; добавить константы примера; `fixtures.ts` — 4 имени.
+7. Новые `packages/web-ui/src/index.ts` (бывший `page/index.ts`) и `testing/index.ts` (реэкспорт бывшего `example/pages/index.ts`).
+8. `scripts/consumer-smoke.sh` — два входа в импорты и в `entries`; «девять» → «одиннадцать» в комментариях (`:2,:4`).
+9. Документы — раздел ниже. `bun run format`, `bun run check`; затем `smoke` вручную (решение 12).
+
+### Разведка сборки под браузер (отдельная задача, после переезда)
+
+Предварительный прогон в Ф1 (до переезда, на старых путях, вне репо, вывод в scratchpad): `Bun.build({target:'browser', metafile})` с входом из `PageClient`, `PageRenderer`, `PageViews`, `examplePageViews`, `examplePageRoutes`, `ExamplePagesAppDef`, `exampleCodes`, `ExampleUiSetDef` — через `packages/core/testing/page/index.ts` и `example/pages/index.ts`, а также через целиком barrel `packages/core/testing/index.ts`:
+- сборка успешна: 132–133 входа, ~200 КБ без минификации;
+- в выходе нет `node:`, `bun:`, `require(`, `Bun.`, `process.`; в метафайле нет `dmg-core/src/app/**`;
+- тянется учебный домен целиком (`dmg-core/src/testing/example/**`: UC, события, модули, правила — Def-манифесты; их тянут `reads: [ListTasksUcDef]` в экранах и `example-ui.set`), отсечь это можно только за счёт `sideEffects:false` (стоит и в `dmg-ui/package.json:10`, и в `dmg-core/package.json:8`) — Ф10 должна закрепить это тестом;
+- глобал среды в клиентском коде один: `crypto.randomUUID()` (`page-client.ts:126`, `page-client.types.ts:40`) — Web Crypto, а в браузере доступен только в secure context (HTTPS/localhost): в README примера Ф10 отметить.
+
+Задача разведки после переезда: повторить прогон на `packages/web-ui/src/index.ts` + `testing/index.ts` (barrel тянет `ExamplePagesArch` → `dmg-core/testing`, `dmg-core/arch`: проверить, что отсекается), записать вывод в бриф Ф10: отдельный вход клиента или тот же barrel; ставить ли `sideEffects` в `web-ui`. Итог — в бриф Ф10, не в Ф1.
+
+## Было → станет
+
+Условное: `P = packages/core/testing/page`, `W = packages/web-ui`. Число тестов — фактическое.
+
+### Код (git mv, без изменений кроме отмеченного)
+
+| Было | Станет | Тестов |
+|---|---|---|
+| `P/index.ts` | `W/src/index.ts` (состав — без изменений) | — |
+| `P/page-channel.const.ts` | `W/src/page-channel.const.ts` | — |
+| `P/page-assembly.test.ts` | `W/src/page-assembly.test.ts` | 2 |
+| `P/page-refusals.test.ts` | `W/src/page-refusals.test.ts` | 2 |
+| `P/client/page-client{,.const,.types}.ts`, `page-forms.ts`, `page-inbox.ts`, `page-regions.ts`, `page-renderer.ts`, `page-traces.ts`, `page-views{,.types}.ts`, `wire-ports.ts` | `W/src/client/…` | — |
+| `P/client/page-client.test.ts` | `W/src/client/page-client.test.ts` | 37 |
+| `P/client/page-forms.test.ts` | `W/src/client/page-forms.test.ts` | 4 |
+| `P/client/page-views.test.ts` | `W/src/client/page-views.test.ts` | 10 |
+| `P/client/wire-ports.test.ts` | `W/src/client/wire-ports.test.ts` | 7 |
+| `P/server/page-connection.ts`, `page-delivery.ts`, `page-host.ts`, `page-server.const.ts`, `page-server.types.ts` | `W/src/server/…` | — |
+| `P/server/page-host.test.ts` | `W/src/server/page-host.test.ts` | 36 |
+| `P/wire/page-messages{,.types}.ts`, `page-wire{,.const,.types}.ts` | `W/src/wire/…` | — |
+| `P/wire/page-wire.test.ts` | `W/src/wire/page-wire.test.ts` | 25 |
+| `P/graph/entry-route.rule.ts`, `route-entry.rule.ts`, `page-graph-provider{,.types}.ts`, `page-kinds.ts`, `page-route-def{,.types}.ts` | `W/src/graph/…` | — |
+| `P/graph/page-graph-provider.test.ts` | `W/src/graph/page-graph-provider.test.ts` | 11 |
+| `P/graph/page-route-def.test.ts` | `W/src/graph/page-route-def.test.ts` | 3 |
+| `P/graph/page-rules.test.ts` | `W/src/graph/page-rules.test.ts` | 6 |
+| `packages/core/testing/page-story.test.ts` | `W/testing/page-story.test.ts` | 1 |
+| `packages/core/testing/example/pages/{example-pages.app,.arch,.routes,.views}.ts`, `assigned-tasks.view.ts`, `task-card.view.ts`, `task-list.view.ts`, `task-notes.view.ts`, `task-lines.ts` | `W/testing/example/…` | — |
+| `…/example/pages/example-pages-graph.test.ts` | `W/testing/example/example-pages-graph.test.ts` (`./index` → `./example-pages.arch`) | 3 |
+| `…/example/pages/index.ts` | содержимое → `W/testing/index.ts`; сам файл удаляется | — |
+| `packages/core/testing/preview/example-preview.test.ts` | `W/testing/example/example-preview.test.ts` | 7 |
+| `…/preview/__snapshots__/example-preview.test.ts.snap` | `W/testing/example/__snapshots__/example-preview.test.ts.snap` | 7 снимков |
+| `checks/core-import-scanner.page.test.ts` | `checks/core-import-scanner.web-ui.test.ts` | 43 |
+
+Итого: 14 прикладных тестовых файлов — **154 теста**, 7 снимков; плюс 43 теста сканера. Тестов в базе (2570) не убывает: удаляются только два «устаревших» сценария по п. 2.в и один — заменой (п. 7 шагов), прирост — красные тесты пунктов 1–11.
+
+`W/src/index.ts` — состав `dmg-ui/web-ui` (без изменений от бывшего `page/index.ts`): `PageClient`, `PageRenderer`, `PagePresenter`, `PageNotePresenter`, `PageViews`, `PageGraphProvider`, `PageRouteDef`, `PAGE_CHANNEL`, `PageHost`, `ClientMessage`, `ServerMessage`, `PageWire` и типы (`PageClientSpec`, `PageConfirm`, `PageFormValues`, `PageInboxEntry`, `PageRegionName`, `PageRegionView`, `PageRoute`, `PageSlotJson`, `PageSnapshot`, `AnyPage*`, `PageScreenRender`, `PageNoteRender`, `PageGraphSpec`, `AnyPageRouteDef`, `NormalizedPageRoute`, `PageRouteSpec`, `PageHostSpec`, `PageLogger`, `PagePlace`, сообщения провода, `PageRefusal`, `ClientEnd`, `PageServerPort`, `ServerLink`).
+`W/testing/index.ts`: `ExamplePagesAppDef`, `ExamplePagesArch`, `examplePageRoutes`, `examplePageViews`.
+
+### Правки импортов в переносимых файлах
+
+| Файл | Было | Станет |
+|---|---|---|
+| все `W/testing/example/*.ts` (бывшие привязки) | `../example-ui.set`, `../todo/*`, `../../page/client/page-views`, `../../page/graph/*`, `../../page/page-channel.const` | `dmg-ui/testing` (набор, экраны, сторис, уведомления, `TaskRow`) и `dmg-ui/web-ui` (`PagePresenter`, `PageNotePresenter`, `PageViews`, `PageRouteDef`, `PageGraphProvider`, `PAGE_CHANNEL`) |
+| тесты `W/src/**` | `../../example`, `../../example/pages`, `../../memory-ui-observer`, `../example`, `../example/pages` | `dmg-ui/testing`, `../../testing` (привязка), по `../..`-глубине файла |
+| тесты `W/src/**` | `../../ui-arch`, `../ui-app-fixture`, `../ui-server-fixture`, `../../ui-runtime-fixture` | `dmg-ui/testing/fixtures` (после решения 5) |
+| `W/testing/page-story.test.ts` | `./page/...`, `./example`, `./example/pages`, `./memory-ui-observer`, `./ui-server-fixture` | `dmg-ui/web-ui`, `dmg-ui/testing`, `./index`, `dmg-ui/testing/fixtures` |
+| `W/testing/example/example-preview.test.ts` | `../example/pages`, `../index`, `../page/client/page-renderer` | `./example-pages.views`, `dmg-ui/testing`, `dmg-ui/web-ui` |
+| `W/testing/example/example-pages-graph.test.ts` | `../../ui-arch` | `dmg-ui/testing/fixtures` |
+
+## Зоны
+
+### Направления пакетов
+- Таблица: `core: []`, `chat-ui: [core]`, `tg-bot: [core, chat-ui]`, **`web-ui: [core]`**. Класс `PackageDirections` (`package-directions.ts:10-14`) читает входы из `exports` корневого `package.json` (`PackageManifest.entries/entryDirs`, `package-manifest.ts`) и режет: относительный выход из каталога пакета, вход из собственного каталога-цели (`:63-70`: `dmg-ui/web-ui` — не из `packages/web-ui/src/`, `dmg-ui/web-ui/testing` — не из `packages/web-ui/testing/`), вход без направления. «web-ui и chat-ui/tg-bot друг друга не знают» следует из таблицы; тест — по п. 1 шагов.
+
+### Зоны импортов внутри пакета (`CoreImportScanner`, `core-import-scanner.ts:55-245`)
+Зона = префикс пути + `forbidden` + `allowed` (белый список спецификаторов) + `allowedPaths`/`forbiddenPaths` (относительные импорты); `.test.ts` вне зоны. Порт зон страницы на новые пути с теми же списками:
+- `W/src/client/`: `valibot`, `dmg-core`, `dmg-ui`; пути — `client/`, `wire/`, `page-channel.const`. Нет `dmg-ui/server`, `dmg-core/app`, `dmg-core/graph`, `dmg-ui/graph`, `server/`, `graph/`.
+- `W/src/wire/`: те же пакеты; пути — только `wire/`.
+- `W/src/server/`: плюс `dmg-ui/server`; пути — `server/`, `wire/`, `page-channel.const`. Нет `client/`, `graph/`, `dmg-core/app`.
+- `W/src/graph/`: плюс `dmg-core/graph`, `dmg-ui/graph`; пути — `graph/`, `client/`, `page-channel.const`.
+- корень `W/src/*.ts`: публичные входы ядра; `allowedPaths: [W/src]`.
+- `W/testing/`: как `chat-ui/testing` (`:171-199`): из общего `forbidden` убрать `dmg-core/testing`, `dmg-core/testing/*`, `dmg-ui/testing`; белый список — `valibot`, `dmg-core`, `dmg-core/graph`, `dmg-core/arch`, `dmg-core/testing`, `dmg-core/testing/example`, `dmg-ui`, `dmg-ui/server`, `dmg-ui/graph`, `dmg-ui/testing`, `dmg-ui/testing/fixtures`, `dmg-ui/web-ui`; `allowedPaths: [W/testing]`.
+- Страж раскладки `scanLayout` (`:290-310`): `packages/web-ui` добавить в `CHANNEL_PACKAGES`.
+- Зона примера ядра (`:104-112`): снять `excludeDirs`/`forbiddenPaths` на `example/pages` (каталога нет).
+
+### Новая зона глобалов: `checks/browser-globals.ts`, `BrowserGlobalScanner`
+Образец — `NetworkGlobalScanner` (`network-globals.ts`): класс с `scan(files: SourceFile[]): Violation[]`, регулярное выражение с look-behind `(?<![\p{L}\p{N}_$.])`, зона по префиксу пути, `.test.ts` исключены, члены объекта и части имён — не нарушение; тест строит `SourceFile.of(path, text)` и дублирует на реальном репо (`network-globals.test.ts:83-86`). Две проверки:
+
+1. **Глобалы браузера** — запрещены везде в `packages/**` и `examples/**` (не `.test.ts`), **кроме** `packages/web-ui/src/client/` и `examples/web/`. Список по форме использования (чтобы не было ложных срабатываний: в `chat-ui` реальные `'window'` в `messenger.types.ts:16,49`, `capabilities-schema.ts:33`, свойство `history` в `screen-composer.ts:60-62`, `view.types.ts:65,82`, строка `'document'` в `message.types.ts:2`, `message.const.ts:14`, `tg-bot/src/updates/telegram-updates.const.ts:12,18`; переменная `document` в `chat-graph-provider.test.ts:264` — тест, исключён, но шаблон не должен ловить и такой код):
+   - безусловно (имена API): `WebSocket`, `XMLHttpRequest`, `EventSource`, `localStorage`, `sessionStorage`, `navigator`, `indexedDB`, `BroadcastChannel`, `HTMLElement`, `requestAnimationFrame`, `addEventListener`;
+   - по обращению к члену: `window.<любой>`, `document.(createElement|createTextNode|getElementById|querySelector(All)?|body|documentElement|cookie|title|addEventListener)`, `history.(pushState|replaceState|back|forward|go|state|scrollRestoration)`, `location.(href|pathname|search|hash|origin|host|hostname|assign|replace|reload)`, и `globalThis.(window|document|location|history)`.
+   - `fetch` не включать (уже ловит `NetworkGlobalScanner` в `tg-bot`; в клиенте `web-ui` он нужен позже и допустим).
+2. **Глобалы среды** `Bun`, `process` — запрещены во всём `packages/web-ui/src/` (не `.test.ts`): сервер говорит с соединением через порт (spec), клиент выполняется в браузере, где их нет. Покрытие `crypto` не вводим — это Web Crypto, есть и в Bun, и в браузере (`page-client.ts:126`).
+
+Фикстуры «красный на подложенном» (в `checks/browser-globals.test.ts`):
+- нарушение: `new WebSocket(url)` в `packages/web-ui/src/server/x.ts`, в `packages/web-ui/src/wire/x.ts`, в `packages/web-ui/testing/x.ts`, в `packages/core/src/x.ts`, `packages/chat-ui/src/x.ts`, `packages/tg-bot/src/x.ts`, `examples/tg-bot/src/x.ts`; `window.addEventListener('x', f)`; `document.createElement('div')`; `history.pushState(s, '', u)`; `location.href`; `globalThis.document`; `const { location } = window;`; `Bun.serve(…)` и `process.env.X` в `packages/web-ui/src/server/x.ts`, `wire/`, `graph/`, `client/`, корне;
+- чисто: те же слова в `packages/web-ui/src/client/x.ts` и в `examples/web/src/main.ts`; `.test.ts` в любой зоне; `this.history.push(x)`, `view.history`, `kind: 'window'`, `'document'` (строка в литерале), `const BunDle = 1`, `type WebSocketLike = unknown`, `this.process(update)` (как `network-globals.test.ts:60-72`);
+- реальный репо: ноль нарушений на `packages` и `examples`; тест, что в реальном `packages/web-ui/src/client/` скан не пуст (после Ф3 там появится код с `WebSocket`).
+
+Лимит: `.test.ts`-файлы Ф3+ с `Bun.serve`/`WebSocket` исключены, привязки примера (Ф10) лежат в `examples/web/`.
+
+## Сохраняемое поведение
+
+- Поведение страничного канала, имена файлов, имена экспортов, `PAGE_CHANNEL`, версия `0.1.0`, `PG-01/PG-02` (`route-entry.rule.ts:11`, `entry-route.rule.ts:11`), тексты нарушений — без изменений.
+- Закрепляют состав и упадут при переезде (все — в этом репо, вне границ нет):
+  - `checks/package-manifest.test.ts:14-24` — точный список ключей `exports`;
+  - `checks/package-manifest.testing.test.ts:34-55, :57-82` — страничные имена в `dmg-ui/testing` и список «не экспортируются»;
+  - `checks/package-manifest.chat-ui.test.ts:68-78` — «ровно шесть» в `fixtures`;
+  - `checks/package-directions.test.ts:116-196` — таблица репо; реальный репо без нарушений;
+  - `checks/core-import-scanner.page.test.ts` (весь, пути `packages/core/testing/page` в `:11-17`, `:151-202`);
+  - `checks/core-import-scanner.layout.test.ts:14-57`, `core-import-scanner.test.ts:272-280`;
+  - `acceptance/channels-story.test.ts:33-41, :250`;
+  - `checks/docs-links.test.ts` (ссылки в `docs/guides/channel-package.md`, README, llms.txt, `rules.md`, `decisions.md`);
+  - `scripts/consumer-smoke.sh` (сверка входов с `exports`, `:77-83`);
+  - `checks/rule-catalog.test.ts:165-171` — правила PG в коде и в `rules.md`: путь-независимы, не упадут (проверить);
+  - `track-references.test.ts` (ловушка из п. 7 расхождений).
+- Не упадёт, проверено: `channel-word-scanner*.test.ts` (читают `core/src` и `chat-ui`), `network-globals.test.ts` (`tg-bot`), `example-zone-scanner.test.ts` (`examples`), `bot-token-scanner.test.ts`.
+- Лишние тесты (TST-08): новых кандидатов нет. Перенос без дублей; тесты превью по `chat-ui` и `web-ui` не дублируют друг друга (разные рендереры). «Кандидат в чистку тестов»: `core-import-scanner.page.test.ts:175-202` — тест (б) «код примера не импортирует привязку страниц» и `example/index.ts` смыкаются с зоной примера после переезда (оставлен в брифе как один переписанный сценарий).
+
+## Внешние зависимости
+
+- Ядро: публичные входы `dmg-ui`, `dmg-ui/server`, `dmg-ui/graph`, `dmg-ui/testing`, `dmg-ui/testing/fixtures`; платформа `dmg-core` (`dmg-core/graph`, `dmg-core/arch`, `dmg-core/testing`, `dmg-core/testing/example`) — только в `testing/` и тестах; `valibot`. Устанавливаемых зависимостей не прибавляется, `dependencies` пусто (`package-manifest.test.ts:98`).
+- `chat-ui`, `tg-bot`, `examples/tg-bot` — не меняются; нейтральность проверяет `acceptance/channels-story.test.ts` (зелёный на каждой фазе).
+- Версия `dmg-core ^0.6.2` не меняется.
+
+## Открытые вопросы
+
+Нурболату вопросов нет: развилки (имя канала, место `PageWire`, расширение `fixtures` и входа `testing`, слова сканера) — тактические или несущие знание, решены в «Решениях брифа» с путём отката. Для orchestrator: если решение 5 (рост `fixtures`) не нравится — вариант «локальные копии» из того же пункта, цена переиграть — низкая.
+
+## Правила
+
+- Каталог правил пакета (`docs/reference/rules.md`): `PG-01`, `PG-02` переезжают, ARC-13 (префикс `PG` остаётся у страничного канала — теперь у `web-ui`); `UI`, `CH`, `TG` не затрагиваются.
+- Платформа: ARC-09 (grit-плагин `arc-09-no-env.grit` работает на `packages/*/src/**`, `biome.json` overrides — подхватит `web-ui` сам), CODE-02 (плагин на `packages/**`), CODE-01 (naming), CODE-04 (комментарии), TST-04, TST-06 (`check` зелёный), TST-07 (зоны), **TST-08** (тесты переезжают, не копируются), **TST-09** (сквозной сценарий на канал — `page-story.test.ts` → `W/testing/`; приёмочный «одна сторис — два канала» — `acceptance/`).
+- Решения/долг пакета: `D-UI-5` (контракт не заморожен), `D-UI-32/33/34` (уточняются), новый `D-UI-69`; долг: DEBT-UI-1, 6, 7, 8, 9, 10, 13 — «Место» перенести на новые пути (погашаются позже).
+
+## Документы
+
+Минимальные правки ссылок и путей (всё — в этом репо; проверяют `docs-links` и `track-references`):
+
+| Документ | Что |
+|---|---|
+| `docs/decisions.md` | новый `D-UI-69` («Пакет web-ui: переезд учебного страничного канала из ядра; два входа; `PageWire` пока в `src/wire`; рост `fixtures` до 10 и константы примера в `dmg-ui/testing`»); хвост «Уточнено D-UI-69» у D-UI-32, D-UI-33 (путь `testing/page/wire/page-messages.types.ts`), D-UI-34; D-UI-32 («канал страницы… в `dmg-ui/testing`») — тоже |
+| `docs/guides/channel-package.md` | ссылки `:164` (`page-messages.types.ts`), `:216` (`page-delivery.ts`) → `../../packages/web-ui/src/wire|server/…` (ломают `docs-links`); текст `:167` (`testing/page/wire/page-messages.ts`), `:144` и `:94` (`ExamplePagesArch` из `dmg-ui/web-ui/testing`), `:131`, `:231` |
+| `docs/guides/story-screen-notification.md:123` | `ExamplePagesArch` из `dmg-ui/testing` → `dmg-ui/web-ui/testing`; `:125` («`ExamplePreview` из `dmg-ui/testing`» — без правки) |
+| `docs/reference/rules.md` | `:5,:53` — «вход `dmg-ui/testing`» → `dmg-ui/web-ui`; «Проверки репо» (`:116-130`): `PackageDirections` (добавить `web-ui → core`), `CoreImportScanner` (зоны `web-ui`), новая строка `BrowserGlobalScanner` |
+| `README.md` | таблица входов (`:44-52`): строка `dmg-ui/testing` без «страничный канал», строка `dmg-ui/testing/fixtures` («десять помощников»), две новые строки `dmg-ui/web-ui`, `dmg-ui/web-ui/testing`; `:61` — ссылка `packages/core/testing/page/` → `packages/web-ui/src/server/page-host.ts` (ломает `docs-links`); `:5, :82` — раскладка |
+| `llms.txt` | `:5` («Девять входов» → одиннадцать, перечень), `:18` (PG-01/02 — страничный канал `web-ui`), `:24` |
+| `debt.md` | «Место» у DEBT-UI-1, 6, 7, 8, 9, 10, 13 на `packages/web-ui/…`; «Последний выданный ID» не меняется |
+| `docs/guides/messenger-package.md`, `telegram.md` | не затронуто, потому что страничных путей нет (`messenger-package.md:102` — только `chat-ui`) |
+| гайд «Web-канал» | не создаётся в Ф1 (Ф11) |
+
+## Критерии приёмки
+
+- `bun run check` зелёный; тестов не меньше 2570 + прирост (красные тесты шагов), снимков 20 (7 из них в `web-ui/testing/example/__snapshots__/`, без «obsolete»).
+- Все 14 файлов тестов из таблицы переехали (`git mv`, дифф читается как перенос; `git log --follow` восстанавливает историю); число тестов по файлам равно таблице: 2+2+37+4+10+7+36+25+11+3+6+1+3+7 = 154.
+- В `packages/core` нет страничного канала: `packages/core/testing/page` и `packages/core/testing/example/pages` отсутствуют; `grep -rE "PageClient|PageHost|PageWire|PAGE_CHANNEL|ExamplePages|examplePage" packages/core` — пусто; `Object.keys(await import('dmg-ui/testing'))` без страничных имён (тест).
+- `package.json` `exports`: ровно 11 ключей, `./web-ui`, `./web-ui/testing` существуют на диске и резолвятся; `scripts/consumer-smoke.sh` перечисляет все 11 (тест) и проходит вручную: `bun run smoke git+file://$PWD#<sha>` (ssh/сеть для `dmg-core`) — «входов 11».
+- Тест направлений: `web-ui → core` зелёный; `web-ui → chat-ui/tg-bot`, `chat-ui/tg-bot → web-ui`, `core → web-ui` красные на фикстурах; на реальном репо — ноль.
+- Зоны `web-ui` (клиент/сервер/провод/граф/корень/testing) и страж раскладки: каждая запретная фикстура даёт ровно одно нарушение; реальный `packages/web-ui` — ноль.
+- `BrowserGlobalScanner`: красный на всех фикстурах «нарушение»; зелёный на фикстурах «чисто» и на реальном репо.
+- Приёмочный `acceptance/channels-story.test.ts` зелёный на `chat-ui` и `web-ui` (импорты `dmg-ui/web-ui`, `dmg-ui/web-ui/testing`), «в привязках каналов нет кода примера» — по новому пути.
+- Поведение страницы не изменено: в переехавших файлах правки только в импортах (дифф сверяется `git diff -M --stat`; логика, константы, тексты — совпадают).
+- `docs-links` и `track-references` зелёные; `D-UI-69` описан; `debt.md` — «Место» на новых путях; «Последний выданный ID» = DEBT-UI-29.
+- Разведка сборки под браузер: итог записан для брифа Ф10 (сборка `Bun.build` browser: успех / отсутствие `node:`, `bun:`, `dmg-core/app`; список запретных путей в метафайле — пусто; замечание про `crypto.randomUUID` и учебный домен в бандле).
+
+## Отчёты
+
+_Отчёты авторов и ревьюера — ниже, по мере выполнения шагов._
