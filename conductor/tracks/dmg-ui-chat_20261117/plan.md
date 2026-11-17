@@ -159,7 +159,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 
 Критерии фазы: сторис проходит на подставном порту; тесты чужого нажатия и `entities`; пакет не импортирует библиотеку и сеть; `check` зелёный.
 
-## Фаза 9. `tg-bot`: точки входа, сообщество, граф — модель: Sonnet
+## Фаза 9. `tg-bot`: точки входа, сообщество, граф — модель: Sonnet [checkpoint: be1193198]
 
 Закрывает ФР-14, ФР-11 (правила `tg-bot`); критерии 6 (Telegram), 7. Зависит от Ф8; образец — Ф6 и Ф7.
 
@@ -169,7 +169,7 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 - [x] Task: Сигналы и операции группы через порт Bot API (dmg-ui b21d372)
 - [x] Task: Аудит безопасности (`dmg-security-auditor`) — сообщество Telegram (`error` нет; одно `warn`, три `note` — в правки)
 - [x] Task: Ревью фазы и правки (dmg-ui 210bb65; `error` нет — два `warn` и двенадцать `note` ревью, `warn` и три `note` аудита закрыты)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md) — по инструкции «Автопилот» считается пройденной
 
 Критерии фазы: тест на каждое правило пакета; точки входа и сообщество проходят на подставном порту; `check` зелёный.
 
