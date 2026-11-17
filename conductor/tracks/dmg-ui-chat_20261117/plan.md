@@ -192,8 +192,8 @@ Spec — [spec.md](./spec.md). Разбор — [dmg-ui-chat.md](../../roadmap/d
 
 - [x] Task: Бриф `f11-example.md` — раскладка, `grammy` как зависимость разработки, токен из окружения, чек-лист ручной проверки
 - [x] Task: Red-тесты — пример собирается с подставным портом без сети; `grammy` импортируется только из `examples/`
-- [~] Task: Пример и README с чек-листом
-- [ ] Task: Ревью фазы и правки
+- [x] Task: Пример и README с чек-листом (dmg-ui dc314be, 62df7ef, 42e701f, 0023ba1)
+- [~] Task: Ревью фазы и правки
 - [ ] Task: Ручная проверка на тестовом боте u7-school — Нурболат, по чек-листу; находки — правками до тега
 - [ ] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md)
 

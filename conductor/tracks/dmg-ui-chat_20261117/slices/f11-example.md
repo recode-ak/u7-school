@@ -425,3 +425,11 @@ examples/tg-bot/
 - `/start` постороннего: `warn` от беседы без `reason: 'sender'` (причина `sender` — только у нажатий) — Г1 README: «`warn` без id».
 - `bot` в тесте — литерал `TEST_UPDATES.botId` с комментарием (во входах не экспортирован) — принято.
 - 409 на втором экземпляре тестом не покрыт — пункт А4 чек-листа и понятный выход в `main.ts`.
+
+### Шаги C и D — код примера, README, документы (автор `general-purpose`, Sonnet, 2026-11-17) — `dmg-ui` `62df7ef`, `42e701f`, `0023ba1`
+
+C: `ExampleBot`, `TracingBotApi`, `GrammyBotApi`, `GrammyPolling`, `ExampleProbe` (+ `PROBE_CASES` с полем `look`), `main.ts`, `probe.ts`, `.env.example`; исключение по пути из сканера зоны убрано, фикстуры `core-import-scanner*.test.ts` собраны из частей. D: README примера (запуск, переменные, id через @userinfobot, трасса с jq, чек-лист 0/А/Б/В/Г/Е с колонкой «Итог», «Что пример не проверяет»), D-UI-68, уточнение D-UI-62, ссылки D-UI-68 в шапках сканеров, строки в `README.md` и `llms.txt`.
+
+Отклонения (приняты orchestrator): `main.ts`/`probe.ts` не импортируют библиотеку — фабрики `GrammyPolling.connect(token, logger)`, `GrammyBotApi.fromToken(token)` и `GrammyPolling.isConflict(error)` (409 → понятный выход с кодом 1); `.env` — в корне репо (`cp examples/tg-bot/.env.example .env`). Чек-лист сверен прогоном сторис на `MemoryBotApi`: тексты по факту («Вам назначена задача: …», «Такого варианта нет.» после перезапуска, лимит трёх открытых задач); серая кнопка учебными экранами не достигается (только при отказе правки) — пробой Е7; «not modified» — пробой Е12; А3 — в консоли тишина.
+
+Гейт orchestrator: `tsc` падал на тесте A2 (`label` — `string | undefined` при `noUncheckedIndexedAccess`); правка теста `?? ''` — orchestrator, `0023ba1`. Итог: `check` зелёный, 2467 → 2530, снимков 20; `git diff 34cc51d -- packages acceptance` пуст; `smoke: ok` на `0023ba1`.
