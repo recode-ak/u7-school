@@ -128,7 +128,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 
 Критерии фазы: тесты моста зелёные на тестовой сборке бота с включённой школой `dmg-ui`; все e2e зелёные без правок (в `main.ts` приём по-прежнему старый); мост записан в долг.
 
-## Фаза 6. Переключение школы — модель: Sonnet (ревью — Opus)
+## Фаза 6. Переключение школы — модель: Sonnet (ревью — Opus) [checkpoint: 4fe7d4540]
 
 Цель: в боте школа работает на `dmg-ui`; старый контроллер удалён. Закрывает ФР-16, часть ФР-10 и ФР-22; критерии 3, 5, 6, 7, 11 (C-DEBT-41).
 
@@ -138,7 +138,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 - [x] Task: Удаление — старые `school/controller.ts`, сторис, их тесты, `ui-spec.md`, `school-controller.ts` — после сверки списка сценариев `7289323`
 - [x] Task: C-DEBT-41 сужен: из кода школы `AsyncLocalStorage` ушёл `7289323`
 - [x] Task: Ревью фазы и правки `849443f`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
 
 Критерии фазы: критерий 6 spec целиком; после перезапуска тестового бота кнопка живого экрана школы работает; `check` зелёный; каталога `runners/u7-bot/src/controllers/school/` нет; события группы сообщества (P1-45…P1-48) зелёные на прежнем пути.
 
