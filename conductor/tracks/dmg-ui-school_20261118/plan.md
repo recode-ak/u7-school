@@ -38,7 +38,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 
 Цель: проект на `dmg-core`, который требует `dmg-ui`; пакет установлен. Закрывает ФР-1, ФР-2; критерий 1.
 
-- [ ] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run arch:check`, `bun run dmg:check`; числа в `summary.md`
+- [~] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run arch:check`, `bun run dmg:check`; числа в `summary.md`
 - [ ] Task: Подъём `dmg-core` `v0.5.0` → `v0.6.2`
     - [ ] Девять `package.json`: корень, `domain`, `runners/u7-bot`, `modules/{dossier,course,questionnaire,stream,user,wish}`
     - [ ] `bun install`, `bun run dmg:sync`; версия в `AGENTS.md`
