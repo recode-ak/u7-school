@@ -147,6 +147,11 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 - Репо пакета `dmg-core` — `~/dev/tools/dmg/dmg-core` (GitHub `recode-ak/dmg-core`); версия у потребителя — тег `#vX.Y.Z` в `package.json`.
 - Лишние тесты (TST-08) — реестр `conductor/debt/tests.md` (каталог признаков `Б-1…Б-19` — `conductor/debt/README.md` §3.1): замеченный вне задачи случай пиши в отчёт строкой «Кандидат в чистку тестов: файл — что дублирует», в реестр его переносит orchestrator.
 
+### Срез UI (`dmg-ui`)
+
+- Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`). Образец — учебный набор UI пакета `packages/core/testing/example`. Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`.
+- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check`, вручную не перепроверяй — сверяй то, чего машина не видит.
+
 ### Данные проекта (dmg-test-designer, dmg-data-keeper)
 
 - Хранилище — JSON-файлы в `data/` (`DB_DIR`). Тесты репозиториев — на `DB_DIR=./data/fixtures` или во временном каталоге; фикстуры формата записей — `data/fixtures/`.
