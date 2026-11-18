@@ -19,7 +19,7 @@ export class TelegramWebhook {
 
   /** Регистрирует адрес у Telegram: с секретом и списком апдейтов пакета. */
   async install(api: WebhookApi): Promise<void> {
-    await StartGuard.run(this.spec.logger, 'setWebhook', () =>
+    await new StartGuard(this.spec.logger).run('setWebhook', () =>
       api.setWebhook(this.spec.url, {
         secret_token: this.spec.secret,
         allowed_updates: [...TELEGRAM_ALLOWED_UPDATES],

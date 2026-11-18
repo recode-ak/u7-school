@@ -23,7 +23,7 @@ export class AppController extends U7BotController {
   readonly #adminTelegramIds?: number[];
 
   /**
-   * @param _schoolGroupUrl — устаревший параметр для совместимости (сообщество перенесено в SchoolController)
+   * @param _schoolGroupUrl — не используется; оставлен ради прежних вызовов (ссылка на сообщество — в хабе школы на dmg-ui)
    * @param adminTelegramIds — tgId администраторов (доступ к /log_level, по умолчанию из resolve)
    */
   constructor(_schoolGroupUrl?: string, adminTelegramIds?: number[]) {
@@ -102,7 +102,7 @@ export class AppController extends U7BotController {
     actor: U7BotActor,
     session: BotSession,
   ): Promise<DialogResponse> {
-    // Делегируем в stories (например, CommunityStory)
+    // Делегируем в stories контроллера по префиксу имени сторис
     for (const story of this.stories) {
       const prefix = `${story.name}:`;
       if (data.startsWith(prefix)) {

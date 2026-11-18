@@ -9,7 +9,7 @@ describe('StartGuard', () => {
   test('успех — результат действия', async () => {
     const logger = new MemoryLogger();
 
-    expect(await StartGuard.run(logger, 'шаг', async () => 42)).toBe(42);
+    expect(await new StartGuard(logger).run('шаг', async () => 42)).toBe(42);
   });
 
   test('сбой — фиксированный бросок без причины и токена; в лог — только имя ошибки', async () => {
@@ -17,9 +17,11 @@ describe('StartGuard', () => {
     const logger = new MemoryLogger();
     const failure = new TypeError(`https://api.telegram.org/bot${TOKEN}/getMe`);
 
-    const thrown = await StartGuard.run(logger, 'getMe', async () => {
-      throw failure;
-    }).catch((e: unknown) => e);
+    const thrown = await new StartGuard(logger)
+      .run('getMe', async () => {
+        throw failure;
+      })
+      .catch((e: unknown) => e);
 
     const err = thrown as Error;
     expect(err).toBeInstanceOf(Error);

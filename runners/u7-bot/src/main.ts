@@ -126,7 +126,7 @@ const transport = new BotTransport(
 
 // ══ Новая половина бота (dmg-ui): сборка без приёма апдейтов ══
 // Беседы и порт Bot API собираются при старте — ошибки сборки видны сразу.
-await StartGuard.run(logger, 'bot.init', () => bot.init());
+await new StartGuard(logger).run('bot.init', () => bot.init());
 const openSchoolApi = new GrammyBotApi(bot.api);
 const openSchoolBot = new OpenSchoolBot({
   app,
