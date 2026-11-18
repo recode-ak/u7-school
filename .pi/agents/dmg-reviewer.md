@@ -125,7 +125,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Срез UI (`dmg-ui`)
 
 - Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет канала», «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`); web-канал (`web-ui`, правила `PG`) проект пока не подключает. Образец — учебный набор UI пакета `packages/core/testing/example`. Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`.
-- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check`, как только поставщики `dmg-ui` есть во входе графа (`scripts/open-school.graph.ts`); тогда вручную не перепроверяй — сверяй то, чего машина не видит. Пока поставщиков во входе нет — сверяй правила по каталогу вручную.
+- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа `scripts/open-school.graph.ts`); вручную не перепроверяй — сверяй то, чего машина не видит. Где лежит код UI и что ему можно импортировать — D-OS-1 (`conductor/architecture/decisions.md`); эталон проекта — пакет `ui/open-school` и канал `runners/u7-bot/src/ui/bot/`.
 
 ### Данные проекта (dmg-test-designer, dmg-data-keeper)
 
