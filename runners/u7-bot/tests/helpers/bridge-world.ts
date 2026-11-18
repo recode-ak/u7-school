@@ -29,7 +29,8 @@ import { createTestApp, type TestApp } from './test-app';
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 
 const BOT_INFO: UserFromGetMe = {
-  id: 7_350_009_000,
+  // Тот же id, что у `TestUpdates` (`botAdded`/`botRemoved`): иначе `my_chat_member` — чужой бот.
+  id: 7_350_007_777,
   is_bot: true,
   first_name: 'Open School',
   username: 'open_school_test_bot',
@@ -318,6 +319,7 @@ export class BridgeWorld {
     bridge.install(bot, {
       legacy: transport,
       openSchool,
+      communityChat: String(TEST_SCHOOL.communityGroup.id),
       logger,
       ...(panel ? { devPanel: panel } : {}),
     });

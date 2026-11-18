@@ -7,6 +7,8 @@ import { GetTelegramAddressesUc } from './user/uc/get-telegram-addresses.uc';
 import { GetUserUc } from './user/uc/get-user.uc';
 import { GetUserByTelegramIdUc } from './user/uc/get-user-by-telegram-id.uc';
 import { GetUsersByIdsUc } from './user/uc/get-users-by-ids.uc';
+import { JoinCommunityUc } from './user/uc/join-community.uc';
+import { LeaveCommunityUc } from './user/uc/leave-community.uc';
 import { ListUsersUc } from './user/uc/list-users.uc';
 import { RegisterGuestUc } from './user/uc/register-guest.uc';
 import { RemoveRoleFromUserUc } from './user/uc/remove-role-from-user.uc';
@@ -28,6 +30,8 @@ export const userModuleMap = {
     getUser: GetUserUc,
     getUserByTelegramId: GetUserByTelegramIdUc,
     getUsersByIds: GetUsersByIdsUc,
+    joinCommunity: JoinCommunityUc,
+    leaveCommunity: LeaveCommunityUc,
     listUsers: ListUsersUc,
     registerGuest: RegisterGuestUc,
     removeRoleFromUser: RemoveRoleFromUserUc,

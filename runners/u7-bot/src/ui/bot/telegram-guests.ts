@@ -23,7 +23,21 @@ const SourceSchema = v.looseObject({
   chat: ChatSchema,
 });
 
+const MemberSchema = v.looseObject({
+  user: SenderSchema,
+  status: v.string(),
+  is_member: v.optional(v.boolean()),
+});
+
+const MemberUpdateSchema = v.looseObject({
+  chat: ChatSchema,
+  from: SenderSchema,
+  new_chat_member: MemberSchema,
+});
+
 const UpdateSchema = v.looseObject({
+  chat_member: v.optional(MemberUpdateSchema),
+  my_chat_member: v.optional(MemberUpdateSchema),
   message: v.optional(SourceSchema),
   callback_query: v.optional(
     v.looseObject({
@@ -33,9 +47,18 @@ const UpdateSchema = v.looseObject({
   ),
 });
 
+/** Статусы «в группе»; `restricted` — только с `is_member`. */
+const IN_GROUP = ['member', 'administrator', 'creator'];
+
+type ParsedUpdate = v.InferOutput<typeof UpdateSchema>;
+type ParsedSender = v.InferOutput<typeof SenderSchema>;
+type ParsedMember = v.InferOutput<typeof MemberSchema>;
+
 /**
- * Регистрация гостя до приёма апдейта: только личный чат (`from.id === chat.id`),
- * не бот. Сырой апдейт разбирается схемой, типам транспорта класс не верит.
+ * Регистрация гостя до приёма апдейта: личный чат (`from.id === chat.id`) и
+ * группа сообщества — вступивший (`chat_member`) и добавивший бота
+ * (`my_chat_member`); бот-участник не регистрируется. Сырой апдейт
+ * разбирается схемой, типам транспорта класс не верит.
  * Не бросает: отказ или сбой — запись без данных человека. Вторая копия
  * правил регистрации (первая — `ensure-registered.ts`): долг моста перехода.
  */
@@ -44,7 +67,7 @@ export class TelegramGuests {
 
   async register(update: unknown): Promise<void> {
     try {
-      const sender = TelegramGuests.senderOf(update);
+      const sender = this.senderOf(update);
       if (sender !== undefined) await this.ensure(sender);
     } catch (error) {
       this.spec.logger.error('TelegramGuests', 'сбой регистрации гостя', {
@@ -53,19 +76,54 @@ export class TelegramGuests {
     }
   }
 
-  private static senderOf(update: unknown): GuestSender | undefined {
+  private senderOf(update: unknown): GuestSender | undefined {
     const parsed = v.safeParse(UpdateSchema, update);
     if (!parsed.success) return undefined;
-    const { message, callback_query: press } = parsed.output;
+    return this.privateSender(parsed.output) ?? this.groupSender(parsed.output);
+  }
+
+  private privateSender(update: ParsedUpdate): GuestSender | undefined {
+    const { message, callback_query: press } = update;
     const from = message?.from ?? press?.from;
     const chat = message?.chat ?? press?.message?.chat;
     if (from === undefined || chat === undefined) return undefined;
     if (chat.type !== 'private' || from.id !== chat.id) return undefined;
-    if (from.is_bot === true) return undefined;
+    return TelegramGuests.guest(from);
+  }
+
+  /** Группа сообщества: вступивший (`chat_member`) или добавивший бота (`my_chat_member`). */
+  private groupSender(update: ParsedUpdate): GuestSender | undefined {
+    const { chat_member: joined, my_chat_member: own } = update;
+    if (joined !== undefined && this.inCommunity(joined.chat.id)) {
+      if (!TelegramGuests.isIn(joined.new_chat_member)) return undefined;
+      return TelegramGuests.guest(joined.new_chat_member.user);
+    }
+    if (own !== undefined && this.inCommunity(own.chat.id)) {
+      if (own.new_chat_member.user.id !== this.spec.bot) return undefined;
+      if (!TelegramGuests.isIn(own.new_chat_member)) return undefined;
+      return TelegramGuests.guest(own.from);
+    }
+    return undefined;
+  }
+
+  private inCommunity(chat: number): boolean {
+    return String(chat) === this.spec.community;
+  }
+
+  private static isIn(member: ParsedMember): boolean {
+    return (
+      IN_GROUP.includes(member.status) ||
+      (member.status === 'restricted' && member.is_member === true)
+    );
+  }
+
+  /** Гость из отправителя; бот — никто. */
+  private static guest(sender: ParsedSender): GuestSender | undefined {
+    if (sender.is_bot === true) return undefined;
     return {
-      id: from.id,
-      name: from.first_name?.trim() || TELEGRAM_GUEST_DEFAULT_NAME,
-      ...(from.username !== undefined ? { username: from.username } : {}),
+      id: sender.id,
+      name: sender.first_name?.trim() || TELEGRAM_GUEST_DEFAULT_NAME,
+      ...(sender.username !== undefined ? { username: sender.username } : {}),
     };
   }
 

@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
 import type { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
 import type { MessengerEvent } from '@u7-scl/core/ui';
@@ -9,8 +8,6 @@ import {
   TestBotTransport,
   type TestBotTransport as Transport,
 } from '@u7-scl/test-helpers/test-bot-transport';
-import { Handoffs } from '../../src/bridge/handoffs';
-import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 
 /**
  * E2E событий групп (`chat_member` / `my_chat_member`) через транспорт —
@@ -20,19 +17,16 @@ import { SchoolBridgeController } from '../../src/bridge/school-bridge-controlle
  * дальше (`pass`). Наблюдаемость `stop`/`pass` даёт контроллер-шпион в конце
  * цепочки: он видит событие только после всех `pass`.
  *
- * Реакции школьной группы: SUBSCRIBER по входу/выходу (FR-7); группы потока:
- * уведомление ментору о неизвестном участнике (FR-7).
+ * Группа потока: уведомление ментору о неизвестном участнике (FR-7).
+ * Группа сообщества школы (SUBSCRIBER, FR-7) — сигналы `dmg-ui`, мимо этой
+ * цепочки: `tests/ui/open-school-community.story.test.ts`.
  */
 
-/** Группа сообщества школы (TEST_SCHOOL.communityGroup). */
-const SCHOOL_GROUP_ID = '-100123456789';
 /** Группа потока «JS Core — Поток 2» (студент f0f0, ментор 1004). */
 const STREAM2_GROUP_ID = '-1002222222222';
 /** Чат, не привязанный ни к школе, ни к потоку. */
 const FOREIGN_CHAT_ID = '-1007777777777';
 
-const GUEST_TG = 1001; // «Гость», без SUBSCRIBER
-const CANDIDATE_TG = 1002; // «Кандидат», уже SUBSCRIBER
 const STUDENT_TG = 1003; // «Андрей», активный студент потока
 const MENTOR_TG = 1004;
 const OUTSIDER_TG = 100000011; // «Дмитрий» — есть в БД, но не студент потока
@@ -58,170 +52,17 @@ interface Stand {
   spy: RecordingController;
 }
 
-async function createGroupStand(
-  tag: string,
-  opts: { botAdminUuid?: string } = {},
-): Promise<Stand> {
+async function createGroupStand(tag: string): Promise<Stand> {
   const app = await createTestApp(tag);
   const spy = new RecordingController();
   const transport = new TestBotTransport(
     app.apiApp,
     (tgId) => app.userByTelegramId(tgId),
-    [new SchoolBridgeController(new Handoffs()), new StreamsController(), spy],
-    {
-      eventBus: app.eventBus,
-      callers: app.callers,
-      ...(opts.botAdminUuid !== undefined
-        ? { botAdminUuid: opts.botAdminUuid }
-        : {}),
-    },
+    [new StreamsController(), spy],
+    { eventBus: app.eventBus, callers: app.callers },
   );
   return { app, transport, spy };
 }
-
-/** Есть ли у пользователя роль (по свежему резолву актора из БД). */
-async function hasRole(
-  app: TestApp,
-  telegramId: number,
-  role: 'SUBSCRIBER',
-): Promise<boolean> {
-  const actor: U7BotActor = await app.userByTelegramId(telegramId);
-  return actor.user.hasRole(role);
-}
-
-describe('E2E: события школьной группы (SUBSCRIBER)', () => {
-  let stand: Stand;
-
-  beforeAll(async () => {
-    stand = await createGroupStand('group-events-school');
-  });
-
-  afterAll(async () => {
-    await stand.app.cleanup();
-  });
-
-  test('P1-45: бот добавлен в группу школы — добавивший получает SUBSCRIBER, stop', async () => {
-    const { app, transport, spy } = stand;
-    expect(await hasRole(app, GUEST_TG, 'SUBSCRIBER')).toBe(false);
-
-    await transport.myChatMember({
-      chatId: SCHOOL_GROUP_ID,
-      from: { id: GUEST_TG, first_name: 'Гость', username: 'guest' },
-      oldStatus: 'left',
-      newStatus: 'member',
-    });
-
-    expect(await hasRole(app, GUEST_TG, 'SUBSCRIBER')).toBe(true);
-    // Событие поглощено школьным контроллером — шпион его не увидел
-    expect(spy.events).toEqual([]);
-    // Никаких сообщений в чат: реакция молчаливая
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-
-  test('P1-46: бот удалён из группы школы — роли не меняются, stop', async () => {
-    const { app, transport, spy } = stand;
-    spy.events.length = 0;
-    transport.reset();
-
-    await transport.myChatMember({
-      chatId: SCHOOL_GROUP_ID,
-      from: { id: CANDIDATE_TG, first_name: 'Кандидат' },
-      oldStatus: 'member',
-      newStatus: 'left',
-    });
-
-    // SUBSCRIBER остаётся: удаление бота роли не снимает
-    expect(await hasRole(app, CANDIDATE_TG, 'SUBSCRIBER')).toBe(true);
-    expect(spy.events).toEqual([]);
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-
-  test('P1-47: событие из чужого чата — pass, роли не трогаются', async () => {
-    const { app, transport, spy } = stand;
-    spy.events.length = 0;
-    transport.reset();
-    const before = await hasRole(app, GUEST_TG, 'SUBSCRIBER');
-
-    await transport.chatMember({
-      chatId: FOREIGN_CHAT_ID,
-      user: { id: OUTSIDER_TG, first_name: 'Дмитрий' },
-      oldStatus: 'left',
-      newStatus: 'member',
-    });
-
-    // Школьный контроллер вернул «чужая группа — pass»: событие дошло до конца
-    expect(spy.events).toHaveLength(1);
-    expect(spy.events[0]?.kind).toBe('member_joined');
-    expect(await hasRole(app, GUEST_TG, 'SUBSCRIBER')).toBe(before);
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-
-  test('P1-47: смена прав member→administrator без смены членства — событие не порождается', async () => {
-    const { app, transport, spy } = stand;
-    spy.events.length = 0;
-    transport.reset();
-    const before = await hasRole(app, CANDIDATE_TG, 'SUBSCRIBER');
-
-    await transport.chatMember({
-      chatId: SCHOOL_GROUP_ID,
-      user: { id: CANDIDATE_TG, first_name: 'Кандидат' },
-      oldStatus: 'member',
-      newStatus: 'administrator',
-    });
-
-    // Оба статуса «в группе» — транспорт не публикует ни входа, ни выхода
-    expect(spy.events).toEqual([]);
-    expect(await hasRole(app, CANDIDATE_TG, 'SUBSCRIBER')).toBe(before);
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-});
-
-describe('E2E: сбой при обработке события школьной группы', () => {
-  let stand: Stand;
-
-  beforeAll(async () => {
-    const app = await createTestApp('group-events-school-fail');
-    const guest = await app.userByTelegramId(GUEST_TG);
-    const spy = new RecordingController();
-    // Отказ UC смены роли: бот действует от имени пользователя без права
-    // управлять ролями (в бою — сбой или недоступность модуля `user`)
-    stand = {
-      app,
-      spy,
-      transport: new TestBotTransport(
-        app.apiApp,
-        (tgId) => app.userByTelegramId(tgId),
-        [new SchoolBridgeController(new Handoffs()), spy],
-        {
-          eventBus: app.eventBus,
-          callers: app.callers,
-          botAdminUuid: guest.user.uuid,
-        },
-      ),
-    };
-  });
-
-  afterAll(async () => {
-    await stand.app.cleanup();
-  });
-
-  test('P1-48: ошибка смены роли — warn-лог, stop, приложение не падает', async () => {
-    const { app, transport, spy } = stand;
-    const outcast = 100000012; // «Иван» — SUBSCRIBER нет, добавит некому
-
-    await transport.myChatMember({
-      chatId: SCHOOL_GROUP_ID,
-      from: { id: outcast, first_name: 'Иван' },
-      oldStatus: 'left',
-      newStatus: 'member',
-    });
-
-    // Роль не выдана: отказ UC проглочен обработчиком (warn в лог)
-    expect(await hasRole(app, outcast, 'SUBSCRIBER')).toBe(false);
-    expect(spy.events).toEqual([]);
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-});
 
 describe('E2E: события группы потока (ментору об участниках)', () => {
   let stand: Stand;

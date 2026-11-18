@@ -14,6 +14,7 @@ import {
 import { UiGraphProvider } from 'dmg-ui/graph';
 import { TELEGRAM_CAPABILITIES, TelegramGraphProvider } from 'dmg-ui/tg-bot';
 import { OpenSchoolBotAppDef } from '../runners/u7-bot/src/ui/bot/open-school-bot.app';
+import { OPEN_SCHOOL_COMMUNITY } from '../runners/u7-bot/src/ui/bot/open-school-bot.community';
 import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from '../runners/u7-bot/src/ui/bot/open-school-bot.const';
 import { openSchoolBotViews } from '../runners/u7-bot/src/ui/bot/open-school-bot.views';
 
@@ -32,7 +33,7 @@ type OpenSchoolUiGraphSpec = {
 export class OpenSchoolUiGraph {
   private constructor() {}
 
-  /** Ядро UI, общая часть мессенджеров (без сообщества) и Telegram. */
+  /** Ядро UI, общая часть мессенджеров (с сообществом школы) и Telegram. */
   static providers({
     entryPoints = OPEN_SCHOOL_BOT_ENTRY_POINTS,
   }: OpenSchoolUiGraphSpec = {}): GraphProvider[] {
@@ -48,6 +49,7 @@ export class OpenSchoolUiGraph {
             views: openSchoolBotViews,
             capabilities: TELEGRAM_CAPABILITIES,
             entryPoints,
+            community: OPEN_SCHOOL_COMMUNITY,
           },
         ],
         examples,

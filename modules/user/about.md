@@ -2,7 +2,7 @@
 
 Модуль «User» (Пользователи) отвечает за учётные записи, роли и идентификацию
 пользователей платформы U7. Модуль живёт на DMG: `UserModuleDef`
-(`@u7-scl/domain/user/contract`) — 8 UC, агрегат `UserAr`, репозиторий сборки
+(`@u7-scl/domain/user/contract`) — 10 UC, агрегат `UserAr`, репозиторий сборки
 `<dbDir>/users/users.json`.
 
 ## Ответственность
@@ -46,6 +46,15 @@ bun run scripts/call-uc.ts getUser '{"uuid":"<uuid>"}'
   (иначе `USER_TELEGRAM_ID_TAKEN`).
 - **`addRoleToUser`** — выдача роли; повторная выдача ничего не меняет.
 - **`removeRoleFromUser`** — снятие роли; последняя роль заменяется на `GUEST`.
+
+### Команды (система)
+
+- **`joinCommunity`** — вступление в сообщество (`community`): выдаёт роль
+  `SUBSCRIBER`; повтор ничего не меняет.
+- **`leaveCommunity`** — выход из сообщества: снимает роль `SUBSCRIBER`.
+
+Вызываются сигналами сообщества (`callers: ['system']`); человеку закрыты,
+`scripts/call-uc` их не вызывает.
 
 ## Ошибки
 

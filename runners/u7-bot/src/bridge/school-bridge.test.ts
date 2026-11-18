@@ -12,6 +12,7 @@ import { SchoolBridge } from './school-bridge';
 // механизма. Ветки — подставные, всё, что они приняли, — в журнале.
 
 const CHAT = 1001;
+const COMMUNITY = '-100999';
 const BOT_INFO: UserFromGetMe = {
   id: 7_350_009_000,
   is_bot: true,
@@ -64,6 +65,7 @@ function rig(devPanel?: DevPanel) {
   new SchoolBridge().install(bot, {
     legacy: transport,
     openSchool,
+    communityChat: COMMUNITY,
     logger: new MemoryLogger(),
     ...(devPanel ? { devPanel } : {}),
   });

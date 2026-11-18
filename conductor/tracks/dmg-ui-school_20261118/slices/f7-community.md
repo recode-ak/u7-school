@@ -215,3 +215,37 @@
 ### Базовая линия (orchestrator)
 
 `bun run check` на `5618703`: 3581 pass, 0 fail, 347 файлов.
+
+### `dmg-test-designer` (Sonnet)
+
+Новые файлы: R1 `domain/src/user/user/user.community.ar.test.ts` (10); R2 `modules/user/src/user/uc/{join,leave}-community.uc.test.ts` (по 6); R3 `runners/u7-bot/tests/ui/telegram-guests.community.test.ts` (26, красных 10); R4 `tests/ui/open-school-community.story.test.ts` (14/9); R5 `src/bridge/{bot-dispatcher,update-routes}.community.test.ts` (13/9, 17/8); R6 `tests/bridge/school-bridge.community.test.ts` (8/1 — «выход незнакомого → записи нет», расхождение 9). Правлен только `user.module.test.ts` (10 UC). Тест приложения не писан — R2 закрывает `UserCaller`/`SystemCaller`.
+
+Формы для автора: `TelegramGuestsSpec` — `community: string` и `bot: number` (id бота для `my_chat_member`); `new UpdateRoutes(dialogs, community)` и статический `UpdateRoutes.chat(update, community)`; выход UC — `{}`; классы `JoinCommunityUc`, `LeaveCommunityUc` как `AddRoleToUserUc`; в R4 `bot: 7_350_007_777` (= `TEST_UPDATES.botId`). Механическая правка спеков (`communityChat`, `community`, `bot`) в пяти старых файлах — автор шага 4.
+
+Кандидаты в чистку: «личный чат при заданной группе» в R3 пересекается с `telegram-guests.test.ts` (оставлен как «работает как раньше»); R6 пересекается с R4 по ролям (оставлен ради ФР-17: R4 идёт мимо диспетчера).
+
+### Автор домена (`dmg-domain-author`, Sonnet)
+
+`user.state.ts`: `UserCommunityName` (`['school']`), тип `UserCommunity`, таблица `COMMUNITY_ROLES` (`school → SUBSCRIBER`), `UserState` без изменений. `user.ar.ts`: `joinCommunity`/`leaveCommunity` делегируют в `addRole`/`removeRole`. Def `join-community.uc.ts`, `leave-community.uc.ts` (`callers: ['system']`, `policy: allowAll`, выход `{}`, `[NOT_FOUND]`) — руками по соседнему образцу, генератор не запускался. Регистрация в `user.module.ts`, экспорт в `contract.ts`. Отклонений нет; `bun test domain` — 1081 pass. Подсказку гейта о `dmg-data-keeper` orchestrator снял: формат записи не меняется (бриф, «Данные»).
+
+### Автор прикладного слоя (`dmg-api-author`, Sonnet)
+
+`modules/user/src/user/uc/{join,leave}-community.uc.ts` по образцу `add-role-to-user.uc.ts`, строки в `useCases`, `about.md` (10 UC, «Команды (система)»). Отклонений нет; `bun test modules/user` — 69 pass. Предупреждение `noStaticOnlyClass` в `src/infra/start-guard.ts` (Ф4 трека, код 0) — в пункты Ф8.
+
+### Автор раннера (`general-purpose`, Sonnet)
+
+Новые: `src/ui/bot/open-school-bot.community.ts` (`OPEN_SCHOOL_COMMUNITY`), `src/ui/bot/open-school-community.ts` (`OpenSchoolCommunity`). Правлены: `open-school-bot.ts` (`Communities` на `ApiAppDispatch` → `TelegramUpdates.communities`), `telegram-guests.ts`/`.types.ts` (Р-4), `scripts/open-school-ui.graph.ts`; мост — `update-routes.ts`, `bot-dispatcher.ts`, `bridge.const.ts`, `bridge.types.ts`, `school-bridge.ts`, `school-bridge-controller.ts` (Р-9), `main.ts`; механика спеков — `bot-dispatcher.test.ts`, `update-routes.test.ts`, `school-bridge.test.ts`, `telegram-guests.test.ts`, `tests/helpers/bridge-world.ts`.
+
+TST-08: `school-bridge-controller.test.ts` — блок группы (8) снят, остался тест меню; `group-events.e2e` — P1-45, 46, 47 (×2), 48 и блок «сбой школьной группы» сняты, P4-63/64/67 без правки утверждений, из стенда убран `SchoolBridgeController`; `guest-registration.e2e` — два сценария группы сняты; `ui-app.test.ts:605` не тронут. Снято 15 (бриф ждал ≈ 13).
+
+Отклонения: (1) в R4 обёртка отказа `refusing()` перехватывает `dispatchByName` (через него идёт `ApiAppDispatch`), а не `dispatch` — подготовка, не утверждения; (2) `BridgeWorld` `BOT_INFO.id` 7_350_009_000 → 7_350_007_777 (= `TestUpdates.botId`), иначе `my_chat_member` читался как чужой бот.
+
+`bun test`: 3670 pass, 0 fail, 355 файлов. `arch:check` — 0 нарушений; `graph` — 195 узлов, три сигнала под `openSchoolBot`. Критерии 5, 6 — grep чист. Красное: `tslint` в тестах R2 (тип `SystemCaller`) — возвращено автору прикладного слоя.
+
+### `dmg-security-auditor` (Sonnet, `high`) — `error` и `warn` нет
+
+Допуск: `joinCommunity`/`leaveCommunity` — только `SystemCaller` (`checkCaller` до загрузки; резолвер и `scripts/call-uc.ts` системного вызывающего не отдают; `Communities` подставляет свой `SystemCaller`). Ключ — точное равенство `chat.id`, схема `picklist(['school'])`, роль из `COMMUNITY_ROLES`. Человек — `new_chat_member.user` для joined/left, `from` для added; чужой бот, бот-участник, незнакомый без регистрации — ничего. Подмена `chat.id` вне вебхука закрыта секретом (`timingSafeEqual`). Диспетчер: развод точный, очередь общая с сообщениями группы, подмена dev и передачи для групп не включаются. Лог — только коды. Info (без правки): `chat_member` не сверяет `old_chat_member` — регистрируется и повышенный участник (уже член группы); повтор `left` после нового вступления теоретически снимет `SUBSCRIBER` — Telegram доставляет по порядку, роль прав не повышает; группа проверяется по id, не по типу чата — id группы отрицательный.
+
+### `dmg-reviewer` (Sonnet) — `error` нет
+
+MAN-11, API-01, DOM-01, ERR-01, ARC-09, D-OS-1 — замечаний нет; порядок очереди (Р-7) соблюдён; TST-08 — 15 снятых совпадают с таблицей, сценарии покрыты R3–R6; отклонения автора раннера допустимы; критерии 4–6, 9 выполнены. Info → правка автором раннера: литерал `'school'` в `open-school-community.ts` типизировать `UserCommunity`; двойное чтение полей в `UpdateRoutes.chat`; двойной `String(school.communityGroup.id)` в `open-school-bot.ts`; JSDoc `TelegramGuests`. Кандидаты в чистку — T-DEBT-19.

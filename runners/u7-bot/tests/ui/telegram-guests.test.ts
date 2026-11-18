@@ -13,6 +13,8 @@ import { createTestApp, type TestApp } from '../helpers/test-app';
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 const NEWCOMER = 424_242;
 const CHANNEL = 'dmg-ui-dialog';
+const COMMUNITY = '-100999';
+const BOT = 7_350_007_777;
 
 /** Сырой апдейт с произвольным отправителем и чатом. */
 const rawMessage = (
@@ -50,6 +52,8 @@ describe('TelegramGuests', () => {
       botAdminUuid: BOT_ADMIN_UUID,
       channel: CHANNEL,
       logger,
+      community: COMMUNITY,
+      bot: BOT,
     });
 
   const found = async (telegramId: number) => {

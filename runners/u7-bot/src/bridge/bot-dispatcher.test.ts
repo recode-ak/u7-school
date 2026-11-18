@@ -12,6 +12,8 @@ const PERSON = 1001;
 const OTHER = 2002;
 const DEV = 999_111;
 const GROUP = -100123;
+/** Группа сообщества: не `GROUP`, чтобы прежние проверки групп не менялись. */
+const COMMUNITY = '-100999';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 
 type RigOptions = {
@@ -49,6 +51,7 @@ const rig = (options: RigOptions = {}) => {
     legacy,
     openSchool,
     handoffs,
+    communityChat: COMMUNITY,
     logger,
     ...(options.substitute ? { substitute: options.substitute } : {}),
   });

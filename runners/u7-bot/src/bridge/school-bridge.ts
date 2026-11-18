@@ -34,10 +34,18 @@ export class SchoolBridge {
    * иначе апдейт беседы достался бы им. Единственная точка установки.
    */
   install(bot: Bot<BotContext>, spec: SchoolBridgeInstallSpec): BotDispatcher {
-    const { legacy, openSchool, logger, routesLogger, devPanel } = spec;
+    const {
+      legacy,
+      openSchool,
+      communityChat,
+      logger,
+      routesLogger,
+      devPanel,
+    } = spec;
     const dispatcher = this.dispatcher({
       legacy,
       openSchool,
+      communityChat,
       logger,
       ...(devPanel
         ? { substitute: (u: unknown) => devPanel.substitute(u) }

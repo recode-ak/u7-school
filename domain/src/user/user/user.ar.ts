@@ -7,7 +7,12 @@ import {
 } from 'dmg-core';
 import type * as v from 'valibot';
 import { UserErrors } from './user.errors';
-import { type UserRole, UserState } from './user.state';
+import {
+  COMMUNITY_ROLES,
+  type UserCommunity,
+  type UserRole,
+  UserState,
+} from './user.state';
 
 /**
  * Def агрегата пользователя: жизненного цикла нет, событий нет (потребителей
@@ -111,5 +116,15 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
       draft.roles = rest.length === 0 ? ['GUEST'] : rest;
       return ok();
     });
+  }
+
+  /** Вход в сообщество: выдаёт его роль (повтор — без изменений). */
+  joinCommunity(community: UserCommunity, at: Timestamp): Result<void, never> {
+    return this.addRole(COMMUNITY_ROLES[community], at);
+  }
+
+  /** Выход из сообщества: снимает его роль (нет роли — без изменений). */
+  leaveCommunity(community: UserCommunity, at: Timestamp): Result<void, never> {
+    return this.removeRole(COMMUNITY_ROLES[community], at);
   }
 }

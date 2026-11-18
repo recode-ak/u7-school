@@ -6,14 +6,22 @@ import type { BridgeDialogs, UpdateOwner } from './bridge.types';
  * Правило моста перехода «чей апдейт»: нажатие решает форма данных (коды
  * старого механизма всегда с двоеточием, ссылки беседы — без), команда
  * идёт старому, текст и вложение личного чата — владельцу живого экрана
- * по старой сессии отправителя. Всё прочее — старому.
+ * по старой сессии отправителя. Участники группы сообщества (вступил, вышел,
+ * статус бота, заявка) — беседе `dmg-ui`. Всё прочее — старому.
  */
 export class UpdateRoutes {
-  constructor(private readonly dialogs: BridgeDialogs) {}
+  constructor(
+    private readonly dialogs: BridgeDialogs,
+    private readonly community: string,
+  ) {}
 
   owner(update: unknown): UpdateOwner {
     const parsed = UpdateRoutes.parse(update);
     if (parsed === undefined) return 'legacy';
+    const member = UpdateRoutes.memberChat(parsed);
+    if (member !== undefined && String(member) === this.community) {
+      return 'openSchool';
+    }
     const press = parsed.callback_query;
     if (press !== undefined) {
       const legacy = typeof press.data === 'string' && press.data.includes(':');
@@ -31,12 +39,27 @@ export class UpdateRoutes {
     return dialog?.path === SCHOOL_BRIDGE.path ? 'openSchool' : 'legacy';
   }
 
-  /** Ключ общей очереди: чат сообщения или нажатия, у нажатия без сообщения — отправитель. */
-  static chat(update: unknown): number | undefined {
+  /**
+   * Ключ общей очереди: чат сообщения или нажатия, у нажатия без сообщения —
+   * отправитель; у апдейта участников группы сообщества — её `chat.id`.
+   */
+  static chat(update: unknown, community: string): number | undefined {
     const parsed = UpdateRoutes.parse(update);
-    const press = parsed?.callback_query;
+    if (parsed === undefined) return undefined;
+    const member = UpdateRoutes.memberChat(parsed);
+    if (member !== undefined && String(member) === community) return member;
+    const press = parsed.callback_query;
+    return parsed.message?.chat.id ?? press?.message?.chat.id ?? press?.from.id;
+  }
+
+  /** `chat.id` апдейта участников группы; других видов — `undefined`. */
+  private static memberChat(
+    parsed: v.InferOutput<typeof BRIDGE_UPDATE_SCHEMA>,
+  ): number | undefined {
     return (
-      parsed?.message?.chat.id ?? press?.message?.chat.id ?? press?.from.id
+      parsed.chat_member?.chat.id ??
+      parsed.my_chat_member?.chat.id ??
+      parsed.chat_join_request?.chat.id
     );
   }
 

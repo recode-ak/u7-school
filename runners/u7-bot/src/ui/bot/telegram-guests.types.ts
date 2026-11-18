@@ -10,6 +10,10 @@ export type TelegramGuestsSpec = {
   readonly botAdminUuid: string;
   readonly channel: string;
   readonly logger: ServerContext['logger'];
+  /** Handle группы сообщества (`String(id)`): из неё регистрируются вступившие и добавившие бота. */
+  readonly community: string;
+  /** id бота проекта: `my_chat_member` читается только про него. */
+  readonly bot: number;
 };
 
 /** Отправитель из сырого апдейта: только поля, нужные регистрации. */

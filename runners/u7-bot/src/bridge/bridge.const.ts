@@ -72,4 +72,7 @@ export const BRIDGE_UPDATE_SCHEMA = v.looseObject({
       message: v.optional(v.looseObject({ chat: BridgeChatSchema })),
     }),
   ),
+  chat_member: v.optional(v.looseObject({ chat: BridgeChatSchema })),
+  my_chat_member: v.optional(v.looseObject({ chat: BridgeChatSchema })),
+  chat_join_request: v.optional(v.looseObject({ chat: BridgeChatSchema })),
 });

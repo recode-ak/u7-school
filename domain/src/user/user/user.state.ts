@@ -11,6 +11,17 @@ export const UserRoleName = F.picklist(
 /** Роль пользователя платформы. */
 export type UserRole = v.InferOutput<typeof UserRoleName>;
 
+/** Сообщество, в которое пользователь входит (ключ канала, Ф7). */
+export const UserCommunityName = F.picklist(['school'], 'Сообщество');
+
+/** Ключ сообщества. */
+export type UserCommunity = v.InferOutput<typeof UserCommunityName>;
+
+/** Роль, которую даёт членство в сообществе. */
+export const COMMUNITY_ROLES: Record<UserCommunity, UserRole> = {
+  school: 'SUBSCRIBER',
+};
+
 /**
  * Текст пользователя: края обрезаются. Описание стоит до преобразования —
  * JSON Schema (`toJsonSchema`) обрывается на первом `transform`.

@@ -22,6 +22,8 @@ export type BotDispatcherSpec = {
   readonly legacy: Pick<BotTransport, 'dialogOf' | 'open'>;
   readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter'>;
   readonly handoffs: Handoffs;
+  /** Handle группы сообщества (`String(id)`): её участники идут беседе `dmg-ui`. */
+  readonly communityChat: string;
   readonly logger: OpenSchoolBotSpec['logger'];
   /** Подмена личности dev-режима; нет — апдейт как есть. */
   readonly substitute?: (update: unknown) => unknown;
@@ -34,6 +36,8 @@ export type SchoolBridgeDispatcherSpec = Omit<BotDispatcherSpec, 'handoffs'>;
 export type SchoolBridgeInstallSpec = {
   readonly legacy: BotTransport;
   readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter'>;
+  /** Handle группы сообщества (`String(id)`). */
+  readonly communityChat: string;
   readonly logger: OpenSchoolBotSpec['logger'];
   /** Журнал маршрутов старого механизма (другой тип логгера); нет — консоль. */
   readonly routesLogger?: Logger;

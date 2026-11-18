@@ -16,12 +16,12 @@ export class BotDispatcher {
   private readonly queues = new ChatQueues();
 
   constructor(private readonly spec: BotDispatcherSpec) {
-    this.routes = new UpdateRoutes(spec.legacy);
+    this.routes = new UpdateRoutes(spec.legacy, spec.communityChat);
   }
 
   /** `legacy` — остаток цепочки grammy; его бросок уходит наружу, сбой передачи — нет. */
   async receive(update: unknown, legacy: () => Promise<void>): Promise<void> {
-    const chat = UpdateRoutes.chat(update);
+    const chat = UpdateRoutes.chat(update, this.spec.communityChat);
     const task = () => this.handle(update, legacy);
     await (chat === undefined ? task() : this.queues.run(chat, task));
   }

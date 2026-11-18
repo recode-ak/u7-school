@@ -200,6 +200,7 @@ logger.info('main', 'Верификация бота пройдена: ADMIN п�
 bridge.install(bot, {
   legacy: transport,
   openSchool: openSchoolBot,
+  communityChat: String(app.school.communityGroup.id),
   logger,
   routesLogger: logger,
   ...(devPanel ? { devPanel } : {}),

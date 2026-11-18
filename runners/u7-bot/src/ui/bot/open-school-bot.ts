@@ -1,15 +1,17 @@
 import { OpenSchoolCodes, OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
-import { Conversations } from 'dmg-ui/chat-ui';
+import { Communities, Conversations } from 'dmg-ui/chat-ui';
 import { ApiAppDispatch, type PersonPlaces, UiServer } from 'dmg-ui/server';
 import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
 import { OpenSchoolBotAppDef } from './open-school-bot.app';
+import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
   OPEN_SCHOOL_BOT_LOCALE,
 } from './open-school-bot.const';
 import type { OpenSchoolBotSpec } from './open-school-bot.types';
 import { openSchoolBotViews } from './open-school-bot.views';
+import { OpenSchoolCommunity } from './open-school-community';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
 
@@ -29,10 +31,12 @@ export class OpenSchoolBot {
     this.logger = logger;
     const channel = OpenSchoolBotAppDef.channel;
     const people = new TelegramPeople(app.callers, channel);
+    const dispatch = new ApiAppDispatch(app.apiApp);
+    const context = { bus: app.eventBus, logger };
     const server = new UiServer({
       set: OpenSchoolUiSetDef,
-      dispatch: new ApiAppDispatch(app.apiApp),
-      context: { bus: app.eventBus, logger },
+      dispatch,
+      context,
     });
     const places: PersonPlaces = {
       place: async () => ({
@@ -61,12 +65,26 @@ export class OpenSchoolBot {
       ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
       ...(spec.exits !== undefined ? { exits: spec.exits } : {}),
     });
+    const handle = String(school.communityGroup.id);
+    const group = new OpenSchoolCommunity(handle, people);
+    const communities = new Communities({
+      app: OpenSchoolBotAppDef,
+      community: OPEN_SCHOOL_COMMUNITY,
+      messenger,
+      dispatch,
+      context,
+      people: (member) => group.people(member),
+      members: (person) => group.members(person),
+      keys: (handle) => group.keyOf(handle),
+      handles: (key) => group.handleOf(key),
+    });
     this.telegram = new TelegramUpdates({
       conversations: this.conversations,
       messenger,
       logger,
       entryPoints: OPEN_SCHOOL_BOT_ENTRY_POINTS,
       bot: spec.bot,
+      communities,
     });
     this.guests = new TelegramGuests({
       api: app.apiApp,
@@ -74,6 +92,8 @@ export class OpenSchoolBot {
       botAdminUuid: spec.botAdminUuid,
       channel,
       logger,
+      community: handle,
+      bot: spec.bot,
     });
   }
 

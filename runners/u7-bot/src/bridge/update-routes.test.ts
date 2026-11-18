@@ -8,6 +8,8 @@ import { UpdateRoutes } from './update-routes';
 
 const PERSON = 1001;
 const GROUP = -100123;
+/** Группа сообщества: не `GROUP`, чтобы прежние проверки групп не менялись. */
+const COMMUNITY = '-100999';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
 const FROM = { id: PERSON, is_bot: false, first_name: 'Тест' };
@@ -17,9 +19,12 @@ const updates = new TestUpdates();
 
 /** Правило над диалогом отправителя `PERSON`; у прочих сессии нет. */
 const routesWith = (dialog?: DialogState) =>
-  new UpdateRoutes({
-    dialogOf: (tgId: number) => (tgId === PERSON ? dialog : undefined),
-  });
+  new UpdateRoutes(
+    {
+      dialogOf: (tgId: number) => (tgId === PERSON ? dialog : undefined),
+    },
+    COMMUNITY,
+  );
 
 /** Нажатие без `data` (кнопка игры, клиент без данных). */
 const pressWithoutData = () => ({
@@ -166,10 +171,10 @@ describe('UpdateRoutes.owner: прочие апдейты', () => {
 describe('UpdateRoutes: ключи очереди и передач', () => {
   test('chat — чат сообщения или нажатия; нажатие без сообщения — отправитель', () => {
     const keys = [
-      UpdateRoutes.chat(updates.text(PERSON, 'привет')),
-      UpdateRoutes.chat(updates.press(PERSON, 'k3f9a1', 1)),
-      UpdateRoutes.chat(inlinePress()),
-      UpdateRoutes.chat(updates.groupText(GROUP, PERSON, 'привет')),
+      UpdateRoutes.chat(updates.text(PERSON, 'привет'), COMMUNITY),
+      UpdateRoutes.chat(updates.press(PERSON, 'k3f9a1', 1), COMMUNITY),
+      UpdateRoutes.chat(inlinePress(), COMMUNITY),
+      UpdateRoutes.chat(updates.groupText(GROUP, PERSON, 'привет'), COMMUNITY),
     ];
 
     expect(keys).toEqual([PERSON, PERSON, PERSON, GROUP]);
