@@ -30,6 +30,7 @@ import {
   type DomainFile,
   domainGraphOf,
 } from './domain-check';
+import { PackageEntries } from './package-entries';
 
 /**
  * Приложения под проверкой по Def и файлам модулей (D-97): состав приложения —
@@ -89,6 +90,11 @@ async function readAppSources(root: string): Promise<DomainFile[]> {
   return files;
 }
 
+/** Файлы без повторов по пути (`src` раннеров есть в обоих наборах). */
+function uniqueByPath(files: readonly DomainFile[]): DomainFile[] {
+  return [...new Map(files.map((f) => [f.path, f])).values()];
+}
+
 /**
  * Раскладка долга для `DebtChecker` (ARC-12): код — как в `readPackageSources`,
  * реестры — `conductor/debt/` (README долга).
@@ -115,9 +121,26 @@ export async function runDebtCheck(root = '.'): Promise<string[]> {
   return DEBT_CHECKER.report(await DebtChecker.read(root, DEBT_LAYOUT));
 }
 
+/** Внешние пакеты, которые код проекта импортирует только по входам: пакет → ID решения. */
+const ENTRY_PACKAGES = { 'dmg-ui': 'D-UI-1' } as const;
+
+/** Импорт внешних пакетов мимо входов (`ENTRY_PACKAGES`) — по всему коду проекта и тестам раннеров. */
+async function runEntriesCheck(
+  root: string,
+  files: readonly DomainFile[],
+): Promise<string[]> {
+  const out: string[] = [];
+  for (const [name, rule] of Object.entries(ENTRY_PACKAGES)) {
+    out.push(
+      ...(await PackageEntries.installed(name, rule, root)).check(files),
+    );
+  }
+  return out;
+}
+
 /**
- * Проверки домена: Def, импорты домена и прикладных пакетов, граф, долг.
- * Возвращает строки нарушений.
+ * Проверки домена: Def, импорты домена и прикладных пакетов, граф, долг;
+ * заодно — импорт внешних пакетов только по входам. Возвращает строки нарушений.
  */
 export async function runDomainCheck(root = '.'): Promise<string[]> {
   const code = await readPackageSources(root);
@@ -137,6 +160,7 @@ export async function runDomainCheck(root = '.'): Promise<string[]> {
     ...checkDomainImports(code, graph),
     ...checkModuleImports(code, await assemblyPackages(root)),
     ...(await runDebtCheck(root)),
+    ...(await runEntriesCheck(root, uniqueByPath([...code, ...appCode]))),
   ];
 }
 

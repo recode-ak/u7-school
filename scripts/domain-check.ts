@@ -31,12 +31,13 @@ const SHARED = 'shared';
 const IMPORT_RE =
   /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
 
-interface ImportRef {
+export interface ImportRef {
   spec: string;
   line: number;
 }
 
-function importsOf(text: string): ImportRef[] {
+/** Импорты и реэкспорты файла (в том числе динамические) с номером строки. */
+export function importsOf(text: string): ImportRef[] {
   const refs: ImportRef[] = [];
   for (const m of text.matchAll(IMPORT_RE)) {
     const at = (m.index ?? 0) + m[0].length;
