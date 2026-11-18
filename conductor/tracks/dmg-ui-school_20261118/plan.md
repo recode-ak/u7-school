@@ -67,7 +67,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 - [x] Task: Граф — поставщики `dmg-ui`, `chat-ui`, `tg-bot` во входе `scripts/open-school.graph.ts` и в `arch:check` `9e042ae`
 - [x] Task: Ревью фазы и правки `9e042ae`
 - [x] Task: Черновик роли `dmg-ui-author` — `.agents-core/roles/dmg-ui-author.md` из брифа, кода и замечаний ревью этой фазы: что читать, применимые ID, правила работы, ловушки, формат отчёта; эталон проекта — UI-модуль `school`; `bun run agents:sync` (в процесс роль встраивается в Ф8) `62345ede1`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
 Критерии фазы: `bun run graph` показывает набор, приложение, модуль, сторис и экраны; `arch:check` исполняет `UI`, `CH`, `TG`; у каждого экрана пример со снимком; проверка «нет `@u7-scl/core/ui`, `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage`» зелёная на коде и красная на фикстуре; список сценариев без потерь; старые тесты школы зелёные (контроллер ещё жив).
 
