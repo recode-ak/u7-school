@@ -34,7 +34,7 @@
 | Понять устройство DMG | [layers.md](../../node_modules/dmg-core/docs/reference/layers.md) → [domain-modeling.md](../../node_modules/dmg-core/docs/reference/domain-modeling.md) |
 | Создать файл / объект | [naming.md пакета](../../node_modules/dmg-core/docs/reference/naming.md), генератор в проекте — [naming.md](./naming.md) → [rules.md](./rules.md) |
 | Написать артефакт по образцу | [guides/](../../node_modules/dmg-core/docs/guides/index.md) + эталон `wish` |
-| Работать с ботом | [ui/](./ui/bot-architecture.md) |
+| Работать с ботом | на `dmg-ui` — [ui/controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md); старый механизм — [ui/](./ui/bot-architecture.md) |
 | Работать агентом | [agents.md](./agents.md), [agent-roles.md](./agent-roles.md), скилы `architecture` и `dmg-architecture` |
 | Задать вопрос Нурболату | [questions.md](./questions.md), скил `questions` |
 | Отдать шаг DeepSeek | [deepseek.md](./deepseek.md) |
@@ -74,8 +74,9 @@
 - [docs-strategy.md](./docs-strategy.md) — доменная и техническая документация
 
 **UI (Telegram-бот)**
-- [ui-manifests.md](./ui-manifests.md) — манифесты UI (концепция): матрёшка, спецификация экранов из кода, граф UI
-- [ui/bot-architecture.md](./ui/bot-architecture.md) — архитектура бота
+- [ui-manifests.md](./ui-manifests.md) — манифесты UI: матрёшка, спецификация экранов из кода, граф UI (реализованы в `dmg-ui`)
+- [ui/controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md) — перенос контроллера на `dmg-ui`: мост, что добавляет переход, идеи нынешнего бота
+- [ui/bot-architecture.md](./ui/bot-architecture.md) — архитектура бота (старый механизм)
 - [ui/bot-ui-story.md](./ui/bot-ui-story.md) — Story
 - [ui/bot-controller.md](./ui/bot-controller.md) — Controller
 - [ui/bot-test.md](./ui/bot-test.md) — тестирование бота; тестовые миры — [../guides/test-worlds.md](../guides/test-worlds.md)

@@ -2,18 +2,21 @@
 
 **Назначение:** концепция манифестов UI-слоя — тот же принцип DMG, что в домене: декларация рядом с кодом, граф, генерируемая документация. Общая картина и последовательность — [vision.md](./vision.md); решения — D-26, D-79, D-80. Реализация — пакет `dmg-ui` (отдельный репо рядом с `dmg-core`), эталон — один контроллер бота; до него UI живёт по [ui/](./ui/bot-architecture.md).
 
-> Статус: **концепция.** Детали API фиксируются на эталонном UI-срезе.
+> Статус: **реализована в пакете `dmg-ui`** (вход — `node_modules/dmg-ui/llms.txt`); эталон проекта — UI-модуль `school` (`ui/open-school`). Здесь — концепция; API и правила — в пакете.
 
 ---
 
 ## 1. Матрёшка
 
-| Уровень | Def | Декларирует | Сейчас в боте |
+| Уровень | Def (`dmg-ui`) | Декларирует | В старом механизме |
 |---|---|---|---|
-| приложение | `defineUiApp` | платформа (bot / web / mobile), состав UI-модулей, меню | `BotUiApp` |
-| UI-модуль | `defineUiModule` | цель пользователя, роли, `load: () => import(...)` — ленивая загрузка | `Controller` |
-| сторис | `defineStory` | цель, `callers`, **ссылки на Def UC**, слушаемые события | `Story` |
-| экран | `defineScreen` | содержимое, действия (кнопки) и их переходы, примеры состояний | `Screen` / `DialogResponse` |
+| набор UI | `UiSetDef.define` | приложение домена, состав UI-модулей — нейтрально к каналу | — |
+| приложение UI | `UiAppDef.define` | канал (бот, страница), точки входа | `BotUiApp` |
+| UI-модуль | `UiModuleDef.define` | цель пользователя, экраны и сторис | `Controller` |
+| сторис | `StoryDef.define` | цель, экраны, выходы | `Story` |
+| экран | `ScreenDef.define` | адрес, чтения (ссылки на Def UC), действия и переходы, примеры | `Screen` / `DialogResponse` |
+
+Образцы: `ui/open-school/src/open-school-ui.set.ts`, `runners/u7-bot/src/ui/bot/open-school-bot.app.ts`, `ui/open-school/src/school/`.
 
 - **Манифест статичен, код ленив:** граф и документация строятся без загрузки реализаций.
 - **UI-модуль ≠ доменный модуль.** UI режется по целям и ролям (learning, mentor, school); связь с доменом — только через ссылки на UC.
@@ -55,4 +58,5 @@
 - [manifests.md](../../node_modules/dmg-core/docs/reference/manifests.md) — доменные манифесты
 - [graph.md](../../node_modules/dmg-core/docs/reference/graph.md) — формат графа и поставщики
 - [docs-strategy.md](./docs-strategy.md) — куда попадает генерируемая документация
-- [ui/bot-architecture.md](./ui/bot-architecture.md) — текущая архитектура бота
+- [ui/controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md) — перенос контроллера на `dmg-ui`
+- [ui/bot-architecture.md](./ui/bot-architecture.md) — старый механизм бота
