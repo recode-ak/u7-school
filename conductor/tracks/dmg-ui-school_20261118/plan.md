@@ -142,7 +142,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 
 Критерии фазы: критерий 6 spec целиком; после перезапуска тестового бота кнопка живого экрана школы работает; `check` зелёный; каталога `runners/u7-bot/src/controllers/school/` нет; события группы сообщества (P1-45…P1-48) зелёные на прежнем пути.
 
-## Фаза 7. Сообщество — модель: Sonnet
+## Фаза 7. Сообщество — модель: Sonnet [checkpoint: 19eb53c00]
 
 Цель: группа сообщества школы — на сигналах `dmg-ui`. Закрывает ФР-15, ФР-17 (группа); критерий 8.
 
@@ -153,7 +153,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 - [x] Task: Перенос сценариев P1-45…P1-48 на новую цепочку (TST-08) `d35006d`
 - [x] Task: Аудит безопасности (`dmg-security-auditor`) — UC от имени системы, ключ ограничен одной группой, лог без данных `d35006d`
 - [x] Task: Ревью фазы и правки (`dmg-reviewer` — срез домена по `rules.md`) `d35006d`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
 
 Критерии фазы: критерий 8 spec; `arch:check` зелёный (ссылки UI, `callers`, `CH-03`); тесты `user` не убывают; `state`, события и данные `user` не изменились (diff схемы пуст).
 
