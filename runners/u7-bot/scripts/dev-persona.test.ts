@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
 import type { Api } from 'grammy';
 import {
   createDevPersonaPanel,
   DEV_PERSONAS,
+  DevPersonaBotApi,
   DevPersonaSwitch,
 } from './dev-persona';
 
@@ -168,5 +170,99 @@ describe('createDevPersonaPanel (точка подключения main.ts)', ()
 
     expect(ctx.from?.id).toBe(123_456); // чужой не подменяется
     expect(nexted).toBe(true); // команда уйдёт в домен как обычный текст
+  });
+});
+
+describe('DevPersonaSwitch.substitute (половина dmg-ui)', () => {
+  const PERSONA_TG = 1004;
+
+  test('message и callback_query от dev — from.id и chat.id персоны', () => {
+    const sw = new DevPersonaSwitch(DEV_TG);
+    const updates = new TestUpdates();
+
+    const text = sw.substitute(updates.text(DEV_TG, '/start')) as ReturnType<
+      TestUpdates['text']
+    >;
+    const press = sw.substitute(updates.press(DEV_TG, 'ab12', 3)) as ReturnType<
+      TestUpdates['press']
+    >;
+
+    expect(text.message.from.id).toBe(PERSONA_TG);
+    expect(text.message.chat.id).toBe(PERSONA_TG);
+    expect(press.callback_query.from.id).toBe(PERSONA_TG);
+    expect(press.callback_query.message.chat.id).toBe(PERSONA_TG);
+  });
+
+  test('чужой отправитель — без изменений, исходный апдейт не изменён', () => {
+    const sw = new DevPersonaSwitch(DEV_TG);
+    const updates = new TestUpdates();
+    const stranger = updates.text(123_456, 'привет');
+    const fromDev = updates.text(DEV_TG, 'привет');
+    const before = structuredClone(fromDev);
+
+    expect(sw.substitute(stranger)).toEqual(stranger);
+    sw.substitute(fromDev);
+
+    expect(fromDev).toEqual(before);
+  });
+
+  test('панель отдаёт substitute и wrapBotApi той же персоны', async () => {
+    const panel = createDevPersonaPanel(DEV_TG);
+    const inner = new MemoryBotApi();
+
+    const text = panel.substitute(
+      new TestUpdates().text(DEV_TG, 'привет'),
+    ) as ReturnType<TestUpdates['text']>;
+    await panel.wrapBotApi(inner).sendMessage({
+      chat_id: text.message.chat.id,
+      text: 'ответ',
+    });
+
+    expect(text.message.chat.id).toBe(PERSONA_TG);
+    expect(inner.journal.map((call) => call.params)).toEqual([
+      { chat_id: DEV_TG, text: 'ответ' },
+    ]);
+  });
+});
+
+describe('DevPersonaBotApi (порт dmg-ui)', () => {
+  const PERSONA_TG = 1007;
+
+  const setup = () => {
+    const inner = new MemoryBotApi();
+    const sw = new DevPersonaSwitch(DEV_TG);
+    return { inner, api: new DevPersonaBotApi(inner, sw.redirects) };
+  };
+
+  test('sendMessage, editMessageText, editMessageReplyMarkup персоне — в dev-чат', async () => {
+    const { inner, api } = setup();
+    await api.sendMessage({ chat_id: PERSONA_TG, text: 'один' });
+    await api.editMessageText({
+      chat_id: PERSONA_TG,
+      message_id: 1,
+      text: 'два',
+    });
+    await api.editMessageReplyMarkup({
+      chat_id: PERSONA_TG,
+      message_id: 1,
+      reply_markup: { inline_keyboard: [] },
+    });
+
+    expect(
+      inner.journal.map(
+        (call) => (call.params as { chat_id?: number }).chat_id,
+      ),
+    ).toEqual([DEV_TG, DEV_TG, DEV_TG]);
+  });
+
+  test('чужой chat_id и answerCallbackQuery — как есть', async () => {
+    const { inner, api } = setup();
+    await api.sendMessage({ chat_id: 777_777, text: 'реальному человеку' });
+    await api.answerCallbackQuery({ callback_query_id: 'cq1' });
+
+    expect(inner.journal.map((call) => call.params)).toEqual([
+      { chat_id: 777_777, text: 'реальному человеку' },
+      { callback_query_id: 'cq1' },
+    ]);
   });
 });

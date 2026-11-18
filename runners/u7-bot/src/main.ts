@@ -9,6 +9,7 @@ import {
   setGlobalLogger,
 } from '@u7-scl/core/shared';
 import { Trace } from 'dmg-core/app';
+import { TELEGRAM_ALLOWED_UPDATES } from 'dmg-ui/tg-bot';
 import { webhookCallback } from 'grammy';
 import type { DevPersonaPanel } from '../scripts/dev-persona';
 import { createBot } from './bot';
@@ -18,6 +19,11 @@ import { createUiApp } from './create-ui-app';
 import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
+import { TelegramWebhook } from './infra/telegram-webhook';
+import { FileConversationStore } from './ui/bot/file-conversation-store';
+import { GrammyBotApi } from './ui/bot/grammy-bot-api';
+import { OpenSchoolBot } from './ui/bot/open-school-bot';
+import { OPEN_SCHOOL_BOT_CONVERSATIONS } from './ui/bot/open-school-bot.const';
 
 const config = loadConfig(process.env);
 
@@ -110,6 +116,23 @@ const transport = new BotTransport(
   devPanel ? devPanel.wrapApi(bot.api) : bot.api,
   botSessionRepo,
 );
+
+// ══ Новая половина бота (dmg-ui): сборка без приёма апдейтов ══
+// Беседы и порт Bot API собираются при старте — ошибки сборки видны сразу.
+// Апдейты в узел пока не подаются: их принимает прежний механизм.
+await bot.init();
+const openSchoolApi = new GrammyBotApi(bot.api);
+const openSchoolBot = new OpenSchoolBot({
+  app,
+  school: app.school,
+  api: devPanel ? devPanel.wrapBotApi(openSchoolApi) : openSchoolApi,
+  bot: bot.botInfo.id,
+  store: new FileConversationStore(
+    `${config.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`,
+  ),
+  logger,
+  botAdminUuid: config.botAdminUuid,
+});
 
 // Персистентность: восстановление ДО запуска polling/webhook.
 // Битый файл — fail-fast (JsonFileRepoError): падение старта с явной
@@ -206,16 +229,6 @@ bot.catch((err) => {
   logger.error('bot', 'Необработанная ошибка бота', { error: String(err) });
 });
 
-// ══ Типы обновлений ══
-// chat_member НЕ входит в дефолтный набор Telegram: без явного allowed_updates
-// бот не получает события входа/выхода участников группы (SUBSCRIBER, FR-7).
-const ALLOWED_UPDATES = [
-  'message',
-  'callback_query',
-  'my_chat_member',
-  'chat_member',
-] as const;
-
 // ══ Запуск: polling или webhook ══
 let server: ReturnType<typeof Bun.serve> | undefined;
 if (config.botMode === 'webhook') {
@@ -224,11 +237,19 @@ if (config.botMode === 'webhook') {
     throw new Error('WEBHOOK_URL обязателен при BOT_MODE=webhook');
   }
 
-  const fullWebhookUrl = `${webhookUrl.replace(/\/+$/, '')}${config.webhookPath}`;
+  const webhookSecret = config.webhookSecret;
+  if (!webhookSecret) {
+    throw new Error('WEBHOOK_SECRET обязателен при BOT_MODE=webhook');
+  }
 
-  await bot.api.setWebhook(fullWebhookUrl, {
-    allowed_updates: [...ALLOWED_UPDATES],
+  const fullWebhookUrl = `${webhookUrl.replace(/\/+$/, '')}${config.webhookPath}`;
+  const webhook = new TelegramWebhook({
+    url: fullWebhookUrl,
+    path: config.webhookPath,
+    secret: webhookSecret,
+    logger,
   });
+  await webhook.install(bot.api);
   logger.info('main', `Webhook установлен: ${fullWebhookUrl}`);
 
   const handler = webhookCallback(bot, 'bun');
@@ -236,13 +257,7 @@ if (config.botMode === 'webhook') {
   server = Bun.serve({
     hostname: '127.0.0.1',
     port: config.webhookPort,
-    async fetch(req) {
-      const url = new URL(req.url);
-      if (req.method === 'POST' && url.pathname === config.webhookPath) {
-        return await handler(req);
-      }
-      return new Response('Not Found', { status: 404 });
-    },
+    fetch: (req) => webhook.fetch(req, handler),
   });
 
   logger.info(
@@ -250,7 +265,7 @@ if (config.botMode === 'webhook') {
     `Бот запущен в режиме webhook на порту ${config.webhookPort}`,
   );
 } else {
-  bot.start({ allowed_updates: [...ALLOWED_UPDATES] });
+  bot.start({ allowed_updates: [...TELEGRAM_ALLOWED_UPDATES] });
   logger.info('main', 'Бот запущен в режиме polling');
 }
 
@@ -294,7 +309,9 @@ async function shutdown(signal: string): Promise<void> {
     uiBundle.uiApp.stop();
     // 2. API: остановка периодических заданий
     app.stop();
-    // 3. Транспорт бота
+    // 3. Беседы новой половины бота
+    await openSchoolBot.close();
+    // 4. Транспорт бота
     if (config.botMode === 'webhook') {
       server?.stop(true);
     } else {

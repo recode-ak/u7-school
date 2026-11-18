@@ -1,0 +1,100 @@
+import { OpenSchoolCodes, OpenSchoolUiSetDef } from '@u7-scl/ui';
+import { type Identified, ok } from 'dmg-core';
+import { Conversations } from 'dmg-ui/chat-ui';
+import { ApiAppDispatch, type PersonPlaces, UiServer } from 'dmg-ui/server';
+import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
+import { OpenSchoolBotAppDef } from './open-school-bot.app';
+import {
+  OPEN_SCHOOL_BOT_ENTRY_POINTS,
+  OPEN_SCHOOL_BOT_LOCALE,
+} from './open-school-bot.const';
+import type { OpenSchoolBotSpec } from './open-school-bot.types';
+import { openSchoolBotViews } from './open-school-bot.views';
+import { TelegramGuests } from './telegram-guests';
+import { TelegramPeople } from './telegram-people';
+
+/**
+ * Узел бота платформы: сервер UI над приложением, беседы мессенджера, приём
+ * апдейтов и регистрация гостя до приёма. Не знает ни сети, ни библиотеки:
+ * порт Bot API приходит параметром.
+ */
+export class OpenSchoolBot {
+  private readonly conversations: Conversations<Identified>;
+  private readonly telegram: TelegramUpdates;
+  private readonly guests: TelegramGuests;
+  private readonly logger: OpenSchoolBotSpec['logger'];
+
+  constructor(spec: OpenSchoolBotSpec) {
+    const { app, school, api, logger } = spec;
+    this.logger = logger;
+    const channel = OpenSchoolBotAppDef.channel;
+    const people = new TelegramPeople(app.callers, channel);
+    const server = new UiServer({
+      set: OpenSchoolUiSetDef,
+      dispatch: new ApiAppDispatch(app.apiApp),
+      context: { bus: app.eventBus, logger },
+    });
+    const places: PersonPlaces = {
+      place: async () => ({
+        locale: OPEN_SCHOOL_BOT_LOCALE,
+        timeZone: school.timeZone,
+      }),
+    };
+    const messenger = new TelegramMessenger({ api, logger });
+    this.conversations = new Conversations({
+      app: OpenSchoolBotAppDef,
+      codes: OpenSchoolCodes.of(school),
+      server,
+      views: openSchoolBotViews,
+      observer: spec.observer ?? { record: () => {} },
+      messenger,
+      store: spec.store,
+      logger,
+      people: (sender) => people.uuidOf(sender),
+      peers: (uuid) => people.peerOf(uuid),
+      callers: {
+        resolve: async (uuid, trace) =>
+          ok(await app.callers.resolve(uuid, trace)),
+      },
+      places,
+      ...(spec.requestIds !== undefined ? { requestIds: spec.requestIds } : {}),
+      ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
+    });
+    this.telegram = new TelegramUpdates({
+      conversations: this.conversations,
+      messenger,
+      logger,
+      entryPoints: OPEN_SCHOOL_BOT_ENTRY_POINTS,
+      bot: spec.bot,
+    });
+    this.guests = new TelegramGuests({
+      api: app.apiApp,
+      callers: app.callers,
+      botAdminUuid: spec.botAdminUuid,
+      channel,
+      logger,
+    });
+  }
+
+  /** Один апдейт Telegram: регистрация гостя, затем приём; не бросает, сбой — запись без данных. */
+  async receive(update: unknown): Promise<void> {
+    try {
+      await this.guests.register(update);
+      await this.telegram.receive(update);
+    } catch (error) {
+      this.logger.error('OpenSchoolBot', 'сбой приёма апдейта', {
+        error: error instanceof Error ? error.name : typeof error,
+      });
+    }
+  }
+
+  /** Разрешается, когда беседы обработали всё принятое. */
+  async settled(): Promise<void> {
+    await this.conversations.settled();
+  }
+
+  /** Закрывает беседы; безопасно повторно. */
+  async close(): Promise<void> {
+    await this.conversations.close();
+  }
+}

@@ -1,0 +1,203 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { TEST_SCHOOL } from '@u7-scl/app';
+import { UserCaller } from 'dmg-core';
+import { MemoryLogger, testTrace } from 'dmg-core/testing';
+import type { BotApi } from 'dmg-ui/tg-bot';
+import {
+  type BotChatLine,
+  MemoryBotApi,
+  TestUpdates,
+} from 'dmg-ui/tg-bot/testing';
+import { DevPersonaBotApi, DevPersonaSwitch } from '../../scripts/dev-persona';
+import { FileConversationStore } from '../../src/ui/bot/file-conversation-store';
+import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
+import { createTestApp, type TestApp } from '../helpers/test-app';
+
+// Сборка `OpenSchoolBot` целиком на подставном порте Bot API и хранилище
+// бесед в файлах: регистрация до приёма, беседа переживает пересборку,
+// битый файл — новая беседа, dev-чат с персоной, лог без данных.
+
+const BOT = 7350009000;
+const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
+const DEV_TG = 999_111;
+const NEWCOMER = 424_242;
+const KNOWN = 1001;
+const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
+
+const fileOf = (dir: string, peer: string) =>
+  join(dir, `${createHash('sha256').update(peer).digest('hex')}.json`);
+
+describe('OpenSchoolBot: беседа в Telegram', () => {
+  let app: TestApp;
+  let dir: string;
+  let logger: MemoryLogger;
+  let updates: TestUpdates;
+  let opened: { bot: OpenSchoolBot; closed: boolean }[];
+
+  const assemble = (api: BotApi) => {
+    let requests = 0;
+    let epochs = 0;
+    const bot = new OpenSchoolBot({
+      app,
+      school: TEST_SCHOOL,
+      api,
+      bot: BOT,
+      store: new FileConversationStore(dir),
+      logger,
+      botAdminUuid: BOT_ADMIN_UUID,
+      requestIds: () => `r-${++requests}`,
+      epochs: () => `e${String(++epochs).padStart(4, '0')}`,
+    });
+    const entry = { bot, closed: false };
+    opened.push(entry);
+    return {
+      bot,
+      close: async () => {
+        entry.closed = true;
+        await bot.close();
+      },
+    };
+  };
+
+  /** Подпись кнопки → её `callback_data` на сообщении. */
+  const button = (line: BotChatLine, label: string) => {
+    const found = line.keyboard
+      .flat()
+      .find((b) => b.text === label && 'callback_data' in b);
+    if (found === undefined || !('callback_data' in found)) {
+      throw new Error(`нет кнопки «${label}»`);
+    }
+    return found.callback_data;
+  };
+
+  const hubOf = (api: MemoryBotApi, chat: number): BotChatLine => {
+    const line = api.chat(chat).at(-1);
+    if (line === undefined) throw new Error('хаба нет');
+    return line;
+  };
+
+  beforeEach(async () => {
+    app = await createTestApp('open-school-bot-story');
+    dir = join(app.fixtures.dbDir, 'conversations', 'open-school-bot');
+    logger = new MemoryLogger();
+    updates = new TestUpdates();
+    opened = [];
+  });
+
+  afterEach(async () => {
+    for (const entry of opened) {
+      if (!entry.closed) await entry.bot.close();
+    }
+    await app.cleanup();
+  });
+
+  test('незнакомый человек зарегистрирован до приёма: хаб приходит в его чат', async () => {
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+
+    await bot.receive(updates.text(NEWCOMER, '/start'));
+    await bot.settled();
+
+    const caller = await app.callers.resolveByTelegramId(NEWCOMER, testTrace());
+    expect(caller).toBeInstanceOf(UserCaller);
+    const sent = api.journal.filter((call) => call.method === 'sendMessage');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.params.chat_id).toBe(NEWCOMER);
+    expect(hubOf(api, NEWCOMER).text).toContain(HUB_TITLE);
+  });
+
+  test('беседа после пересборки на тех же файлах: кнопка прежнего сообщения правит его же', async () => {
+    const api = new MemoryBotApi();
+    const first = assemble(api);
+    await first.bot.receive(updates.text(KNOWN, '/start'));
+    await first.bot.settled();
+    const hub = hubOf(api, KNOWN);
+    await first.close();
+
+    const second = assemble(api);
+    await second.bot.receive(
+      updates.press(KNOWN, button(hub, '💬 Отзывы'), hub.message_id),
+    );
+    await second.bot.settled();
+
+    const edits = api.journal.filter(
+      (call) => call.method === 'editMessageText',
+    );
+    expect(edits).toHaveLength(1);
+    expect(edits[0]?.params).toEqual(
+      expect.objectContaining({ chat_id: KNOWN, message_id: hub.message_id }),
+    );
+    const answers = api.journal.filter(
+      (call) => call.method === 'answerCallbackQuery',
+    );
+    expect(JSON.stringify(answers)).not.toContain('Экран уже закрыт.');
+  });
+
+  test('битый файл беседы: новая беседа, warn без error, файл снова валидный JSON', async () => {
+    await mkdir(dir, { recursive: true });
+    const file = fileOf(dir, String(KNOWN));
+    await writeFile(file, '{ мусор, не json');
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+
+    await bot.receive(updates.text(KNOWN, '/start'));
+    await bot.settled();
+
+    expect(hubOf(api, KNOWN).text).toContain(HUB_TITLE);
+    expect(logger.records.some((r) => r.level === 'warn')).toBe(true);
+    expect(logger.records.filter((r) => r.level === 'error')).toEqual([]);
+    const raw = await readFile(file, 'utf8');
+    expect(() => JSON.parse(raw)).not.toThrow();
+  });
+
+  test('апдейт dev-чата с персоной: ответ и правка — в dev-чате, беседа — по персоне', async () => {
+    const sw = new DevPersonaSwitch(DEV_TG);
+    const persona = sw.current.telegramId;
+    const api = new MemoryBotApi();
+    const { bot } = assemble(new DevPersonaBotApi(api, sw.redirects));
+
+    await bot.receive(sw.substitute(updates.text(DEV_TG, '/start')));
+    await bot.settled();
+
+    const sent = api.journal.filter((call) => call.method === 'sendMessage');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.params.chat_id).toBe(DEV_TG);
+    expect(await readFile(fileOf(dir, String(persona)), 'utf8')).toContain(
+      '"version"',
+    );
+    expect(api.chat(persona)).toEqual([]);
+
+    const hub = hubOf(api, DEV_TG);
+    await bot.receive(
+      sw.substitute(
+        updates.press(DEV_TG, button(hub, '💬 Отзывы'), hub.message_id),
+      ),
+    );
+    await bot.settled();
+
+    const edits = api.journal.filter(
+      (call) => call.method === 'editMessageText',
+    );
+    expect(edits).toHaveLength(1);
+    expect(edits[0]?.params).toEqual(
+      expect.objectContaining({ chat_id: DEV_TG, message_id: hub.message_id }),
+    );
+  });
+
+  test('лог без данных: ни telegramId, ни имени, ни текста хаба', async () => {
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+
+    await bot.receive(updates.text(NEWCOMER, '/start'));
+    await bot.settled();
+
+    const dump = JSON.stringify(logger.records);
+    expect(dump).not.toContain(String(NEWCOMER));
+    expect(dump).not.toContain('Тест');
+    expect(dump).not.toContain(HUB_TITLE);
+    expect(dump).not.toContain('Сообщество школы');
+  });
+});

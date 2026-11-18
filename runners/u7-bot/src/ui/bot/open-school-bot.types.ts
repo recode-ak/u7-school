@@ -1,0 +1,27 @@
+import type { School, U7App } from '@u7-scl/app';
+import type { UiObserver } from 'dmg-ui';
+import type { ConversationStore } from 'dmg-ui/chat-ui';
+import type { ServerContext } from 'dmg-ui/server';
+import type { BotApi } from 'dmg-ui/tg-bot';
+
+/** Что сборка берёт у приложения. */
+export type OpenSchoolBotSource = Pick<
+  U7App,
+  'apiApp' | 'eventBus' | 'callers'
+>;
+
+export type OpenSchoolBotSpec = {
+  readonly app: OpenSchoolBotSource;
+  /** Сведения и часовой пояс школы. */
+  readonly school: School;
+  readonly api: BotApi;
+  /** id бота (`getMe`). */
+  readonly bot: number;
+  readonly store: ConversationStore;
+  readonly logger: ServerContext['logger'];
+  /** От чьего имени бот регистрирует гостей. */
+  readonly botAdminUuid: string;
+  readonly observer?: UiObserver;
+  readonly requestIds?: () => string;
+  readonly epochs?: () => string;
+};

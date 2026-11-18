@@ -1,25 +1,22 @@
 import { TEST_SCHOOL } from '@u7-scl/app';
-import { OpenSchoolCodes, OpenSchoolUiSetDef } from '@u7-scl/ui';
-import { type Identified, ok, UserCaller } from 'dmg-core';
-import { MemoryLogger, testTrace } from 'dmg-core/testing';
-import { Conversations, MemoryConversationStore } from 'dmg-ui/chat-ui';
-import { ApiAppDispatch, type PersonPlaces, UiServer } from 'dmg-ui/server';
+import { MemoryLogger } from 'dmg-core/testing';
+import { MemoryConversationStore } from 'dmg-ui/chat-ui';
 import { MemoryUiObserver } from 'dmg-ui/testing';
-import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
 import {
   type BotApiCall,
   type BotChatLine,
   MemoryBotApi,
   TestUpdates,
 } from 'dmg-ui/tg-bot/testing';
-import { OpenSchoolBotAppDef } from '../../src/ui/bot/open-school-bot.app';
-import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from '../../src/ui/bot/open-school-bot.const';
-import { openSchoolBotViews } from '../../src/ui/bot/open-school-bot.views';
+import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
 import type { WorldDefinition } from '../worlds';
 import { createTestApp, type TestApp } from './test-app';
 
 /** id самого бота (`getMe`): не совпадает с telegramId людей миров. */
 const BOT = 7350009000;
+
+/** Бот-админ мира: от его имени регистрируются гости. */
+const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 
 /**
  * Собеседник беседы мира: его чат в подставном порту Bot API и нажатия
@@ -88,10 +85,8 @@ export class UiChatPerson {
 
 /**
  * Мир сценария UI на порте Bot API: боевая сборка приложения над
- * фикстурами мира (`createTestApp`), сервер UI с `ApiAppDispatch`, узел
- * бесед приложения `openSchoolBot` на `MemoryBotApi` и приём апдейтов
- * `TelegramUpdates`. Личность — telegramId отправителя, человек — боевым
- * резолвером приложения; место — зона школы. `requestId` и эпохи ссылок —
+ * фикстурами мира (`createTestApp`) и боевой узел `OpenSchoolBot` на
+ * `MemoryBotApi` и беседах в памяти. `requestId` и эпохи ссылок —
  * счётчики (channel-package.md §8); остальные порты — тестовые.
  */
 export class UiChatWorld {
@@ -99,41 +94,20 @@ export class UiChatWorld {
   readonly logger = new MemoryLogger();
   readonly observer = new MemoryUiObserver();
   private readonly updates = new TestUpdates();
-  private readonly conversations: Conversations<Identified>;
-  private readonly telegram: TelegramUpdates;
+  private readonly bot: OpenSchoolBot;
   private requests = 0;
   private epochs = 0;
 
   private constructor(readonly app: TestApp) {
-    const context = { bus: app.eventBus, logger: this.logger };
-    const server = new UiServer({
-      set: OpenSchoolUiSetDef,
-      dispatch: new ApiAppDispatch(app.apiApp),
-      context,
-    });
-    const messenger = new TelegramMessenger({
+    this.bot = new OpenSchoolBot({
+      app,
+      school: TEST_SCHOOL,
       api: this.api,
-      logger: this.logger,
-    });
-    const places: PersonPlaces = {
-      place: async () => ({ locale: 'ru-RU', timeZone: TEST_SCHOOL.timeZone }),
-    };
-    this.conversations = new Conversations({
-      app: OpenSchoolBotAppDef,
-      codes: OpenSchoolCodes.of(TEST_SCHOOL),
-      server,
-      views: openSchoolBotViews,
-      observer: this.observer,
-      messenger,
+      bot: BOT,
       store: new MemoryConversationStore(),
       logger: this.logger,
-      people: (sender) => this.personOf(sender),
-      peers: (uuid) => this.peerOf(uuid),
-      callers: {
-        resolve: async (uuid, trace) =>
-          ok(await app.callers.resolve(uuid, trace)),
-      },
-      places,
+      botAdminUuid: BOT_ADMIN_UUID,
+      observer: this.observer,
       requestIds: () => {
         this.requests += 1;
         return `r-${this.requests}`;
@@ -142,13 +116,6 @@ export class UiChatWorld {
         this.epochs += 1;
         return `e${String(this.epochs).padStart(4, '0')}`;
       },
-    });
-    this.telegram = new TelegramUpdates({
-      conversations: this.conversations,
-      messenger,
-      logger: this.logger,
-      entryPoints: OPEN_SCHOOL_BOT_ENTRY_POINTS,
-      bot: BOT,
     });
   }
 
@@ -166,8 +133,8 @@ export class UiChatWorld {
   }
 
   async receiveText(chat: number, text: string): Promise<void> {
-    await this.telegram.receive(this.updates.text(chat, text));
-    await this.conversations.settled();
+    await this.bot.receive(this.updates.text(chat, text));
+    await this.bot.settled();
   }
 
   async receivePress(
@@ -175,29 +142,12 @@ export class UiChatWorld {
     data: string,
     messageId: number,
   ): Promise<void> {
-    await this.telegram.receive(this.updates.press(chat, data, messageId));
-    await this.conversations.settled();
+    await this.bot.receive(this.updates.press(chat, data, messageId));
+    await this.bot.settled();
   }
 
   async cleanup(): Promise<void> {
-    await this.conversations.close();
+    await this.bot.close();
     await this.app.cleanup();
-  }
-
-  /** Отправитель Telegram → uuid человека фикстуры; гость — `undefined`. */
-  private async personOf(sender: string): Promise<string | undefined> {
-    const caller = await this.app.callers.resolveByTelegramId(
-      Number(sender),
-      testTrace(),
-    );
-    return caller instanceof UserCaller ? caller.user.uuid : undefined;
-  }
-
-  /** uuid человека → его личный чат (telegramId). */
-  private async peerOf(uuid: string): Promise<string | undefined> {
-    const caller = await this.app.callers.resolve(uuid, testTrace());
-    return caller instanceof UserCaller
-      ? String(caller.user.view().telegramId)
-      : undefined;
   }
 }

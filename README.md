@@ -80,6 +80,7 @@ u7-school — это современная LMS (Learning Management System), п
    # ══ Опциональные для u7-bot ══
    BOT_MODE=polling              # polling (по умолчанию) или webhook
    WEBHOOK_URL=https://...        # только для webhook
+   WEBHOOK_SECRET=…            # обязателен для webhook
    WEBHOOK_PATH=/webhook          # путь webhook (по умолчанию)
    WEBHOOK_PORT=8443              # порт webhook (по умолчанию)
    DB_DIR=./data                  # директория JSON-хранилищ (по умолчанию)

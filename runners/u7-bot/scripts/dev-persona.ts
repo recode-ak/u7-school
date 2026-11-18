@@ -1,3 +1,15 @@
+import type {
+  AnswerCallbackQueryParams,
+  ApproveChatJoinRequestParams,
+  BanChatMemberParams,
+  BotApi,
+  BotApiResult,
+  EditMessageReplyMarkupParams,
+  EditMessageTextParams,
+  SendMessageParams,
+  SetMyCommandsParams,
+  UnbanChatMemberParams,
+} from 'dmg-ui/tg-bot';
 import type { Api, Composer } from 'grammy';
 import type { BotContext } from '../src/context';
 import { CORE_EDUCATION_WORLD } from '../tests/worlds/core-education';
@@ -95,6 +107,20 @@ export class DevPersonaSwitch {
   }
 
   /**
+   * Копия сырого апдейта для половины `dmg-ui`: у апдейта от dev-чата
+   * автор и чат — текущая персона. Чужие апдейты и исходный объект не меняются.
+   */
+  substitute(update: unknown): unknown {
+    const copy = structuredClone(update) as DevPersonaUpdate;
+    const message = copy.message ?? copy.callback_query?.message;
+    const from = copy.message?.from ?? copy.callback_query?.from;
+    if (from?.id !== this.devTelegramId) return update;
+    from.id = this.#current.telegramId;
+    if (message?.chat) message.chat.id = this.#current.telegramId;
+    return copy;
+  }
+
+  /**
    * Обёртка BotApi: любой вызов с chat_id фикстурной персоны уходит в
    * dev-чат. Первый аргумент всех адресных методов Bot API (sendMessage,
    * editMessageText, sendPhoto, deleteMessage, ...) — chat_id, поэтому
@@ -121,12 +147,86 @@ export class DevPersonaSwitch {
   }
 }
 
+/** Часть сырого апдейта Telegram, которую подменяет `substitute`. */
+type DevPersonaUpdate = {
+  message?: { from?: { id: number }; chat?: { id: number } };
+  callback_query?: {
+    from?: { id: number };
+    message?: { chat?: { id: number } };
+  };
+};
+
+/**
+ * Порт Bot API `dmg-ui` для dev-режима: адресные вызовы с chat_id персоны
+ * уходят в dev-чат, прочие — как есть.
+ */
+export class DevPersonaBotApi implements BotApi {
+  constructor(
+    private readonly api: BotApi,
+    private readonly redirects: ReadonlyMap<number, number>,
+  ) {}
+
+  sendMessage(params: SendMessageParams): Promise<BotApiResult<unknown>> {
+    return this.api.sendMessage(this.redirected(params));
+  }
+
+  editMessageText(
+    params: EditMessageTextParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.editMessageText(this.redirected(params));
+  }
+
+  editMessageReplyMarkup(
+    params: EditMessageReplyMarkupParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.editMessageReplyMarkup(this.redirected(params));
+  }
+
+  answerCallbackQuery(
+    params: AnswerCallbackQueryParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.answerCallbackQuery(params);
+  }
+
+  setMyCommands(params: SetMyCommandsParams): Promise<BotApiResult<unknown>> {
+    return this.api.setMyCommands(params);
+  }
+
+  banChatMember(params: BanChatMemberParams): Promise<BotApiResult<unknown>> {
+    return this.api.banChatMember(params);
+  }
+
+  unbanChatMember(
+    params: UnbanChatMemberParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.unbanChatMember(params);
+  }
+
+  approveChatJoinRequest(
+    params: ApproveChatJoinRequestParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.approveChatJoinRequest(params);
+  }
+
+  private redirected<P extends { chat_id?: unknown }>(params: P): P {
+    const target =
+      typeof params.chat_id === 'number'
+        ? this.redirects.get(params.chat_id)
+        : undefined;
+    return target === undefined ? params : { ...params, chat_id: target };
+  }
+}
+
 /** Панель dev-режима — контракт точки подключения в main.ts. */
 export interface DevPersonaPanel {
   /** Список персон (текущая роль + ключи) — для лога и приветствия. */
   listText(): string;
   /** Обёртка BotApi с редиректом проактивов персонам в dev-чат. */
   wrapApi(api: Api): Api;
+  /** Копия сырого апдейта с подменой автора и чата — для половины `dmg-ui`. */
+  substitute(update: unknown): unknown;
+  /** Порт Bot API `dmg-ui` с редиректом ответов персонам в dev-чат. */
+  wrapBotApi(api: BotApi): BotApi;
   /** Перехватчик /persona + подмена автора ДО транспорта. */
   installCommandInterceptor(bot: Composer<BotContext>): void;
 }
@@ -140,6 +240,8 @@ export function createDevPersonaPanel(devTelegramId: number): DevPersonaPanel {
   return {
     listText: () => sw.listText(),
     wrapApi: (api) => sw.wrapApi(api),
+    substitute: (update) => sw.substitute(update),
+    wrapBotApi: (api) => new DevPersonaBotApi(api, sw.redirects),
     installCommandInterceptor(bot) {
       // Ответы команды — в реальный dev-чат (chat.id не подменяется);
       // прочие пользователи — без изменений.

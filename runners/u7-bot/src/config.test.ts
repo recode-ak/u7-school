@@ -160,3 +160,47 @@ describe('loadConfig', () => {
     expect(config.dbDir).toBe('./data');
   });
 });
+
+describe('loadConfig: WEBHOOK_SECRET', () => {
+  const base = {
+    BOT_TOKEN: 'test-token',
+    COMMUNITY_GROUP_URL: 'https://t.me/+comm',
+    COMMUNITY_GROUP_ID: '-1',
+    STUDENT_GROUP_INVITE: 'https://t.me/+stud',
+    STUDENT_GROUP_ID: '-2',
+    BOT_ADMIN_UUID: '550e8400-e29b-41d4-a716-446655440000',
+    NODE_ENV: 'test',
+  };
+
+  test('секрет читается в webhookSecret', () => {
+    const config = loadConfig({ ...base, WEBHOOK_SECRET: 'abc_DEF-123' });
+
+    expect(config.webhookSecret).toBe('abc_DEF-123');
+  });
+
+  test('неверный формат — бросок, значения нет в сообщении', () => {
+    const bad = 'плохой секрет с пробелом';
+    let message = '';
+    try {
+      loadConfig({ ...base, WEBHOOK_SECRET: bad });
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+
+    expect(message).not.toBe('');
+    expect(message).not.toContain(bad);
+  });
+
+  test('слишком длинный секрет (257 знаков) — бросок', () => {
+    expect(() =>
+      loadConfig({ ...base, WEBHOOK_SECRET: 'a'.repeat(257) }),
+    ).toThrow();
+  });
+
+  test('не задан или пуст — undefined', () => {
+    expect(loadConfig(base).webhookSecret).toBeUndefined();
+    expect(
+      loadConfig({ ...base, WEBHOOK_SECRET: '' }).webhookSecret,
+    ).toBeUndefined();
+  });
+});

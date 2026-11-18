@@ -51,6 +51,15 @@ export const BotConfigSchema = v.object({
     8443,
   ),
   webhookPath: v.optional(v.pipe(v.string(), v.nonEmpty()), '/webhook'),
+  webhookSecret: v.optional(
+    v.pipe(
+      v.string(),
+      v.regex(
+        /^[A-Za-z0-9_-]{1,256}$/,
+        'WEBHOOK_SECRET: 1–256 знаков A–Z, a–z, 0–9, _ и -',
+      ),
+    ),
+  ),
 
   // ══ Токен для TelegramLogger (отдельный бот, чтобы не пересекался с основным) ══
   loggerBotToken: v.optional(v.string(), ''),
@@ -114,6 +123,7 @@ export function loadConfig(env: BotEnv): BotConfig {
     webhookUrl: env.WEBHOOK_URL,
     webhookPort: env.WEBHOOK_PORT ? Number(env.WEBHOOK_PORT) : undefined,
     webhookPath: env.WEBHOOK_PATH,
+    webhookSecret: env.WEBHOOK_SECRET || undefined,
     adminTelegramIds: env.ADMIN_TELEGRAM_IDS,
     loggerBotToken: env.LOGGER_BOT_TOKEN,
     dbDir: env.DB_DIR,
