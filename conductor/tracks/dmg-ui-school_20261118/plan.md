@@ -137,7 +137,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 - [x] Task: E2E соседей — `main-menu`, `pagination` переведены на мост-контроллер; сценарий листания отзывов школы в `pagination` перенесён или снят записью в `conductor/debt/tests.md`; остальные e2e прогнаны, правка — только при изменении UX школы, с записью `db70b78`
 - [x] Task: Удаление — старые `school/controller.ts`, сторис, их тесты, `ui-spec.md`, `school-controller.ts` — после сверки списка сценариев `7289323`
 - [x] Task: C-DEBT-41 сужен: из кода школы `AsyncLocalStorage` ушёл `7289323`
-- [~] Task: Ревью фазы и правки
+- [x] Task: Ревью фазы и правки `849443f`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
 
 Критерии фазы: критерий 6 spec целиком; после перезапуска тестового бота кнопка живого экрана школы работает; `check` зелёный; каталога `runners/u7-bot/src/controllers/school/` нет; события группы сообщества (P1-45…P1-48) зелёные на прежнем пути.
