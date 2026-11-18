@@ -10,7 +10,7 @@
 
 Порядок — по [roadmap.md](./roadmap.md); правит Нурболат. Пункт в очереди — согласие создать трек из кандидата.
 
-1. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — **другой репо** (правило 3)
+1. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после Ф8 вехи `school`**; **другой репо** (правило 3)
 2. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
 3. Контроллер `peer-review` — там же
 4. Контроллер `streams` — там же

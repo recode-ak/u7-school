@@ -15,6 +15,11 @@
 
 ---
 
+- [?] **Кандидат: `dmg-core` — `gen` и `sync` принимают виды и роли от пакетов (первый потребитель — `dmg-ui`: генератор кода UI, роль `dmg-ui-author`); после Ф8 вехи `school`**
+*Заготовка: [./roadmap/dmg-gen-sync-ext.md](./roadmap/dmg-gen-sync-ext.md)*
+
+---
+
 - [?] **Кандидат: переход контроллеров на `dmg-ui` — `courses` → `peer-review` → `streams` → `learning`, затем `mentor`; трек на контроллер, после вехи `school`**
 *Заготовка: [./roadmap/controllers-transition.md](./roadmap/controllers-transition.md)*
 
