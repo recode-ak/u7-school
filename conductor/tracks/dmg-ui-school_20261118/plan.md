@@ -43,8 +43,8 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
     - [x] Одиннадцать `package.json`: корень, `domain`, `platform/{app,core}`, `runners/u7-bot`, `modules/{dossier,course,questionnaire,stream,user,wish}`
     - [x] `bun install`, `bun run dmg:sync`; версия в `AGENTS.md`
     - [x] Тесты на `MemoryLogger` (с 0.6.2 хранит `meta`) — не упали, правок нет
-- [~] Task: Подключение `dmg-ui` — зависимость раннера по тегу `v0.3.0` (`b0f3458`); `valibot` раннера выровнен с peer пакета (`^1.5.0`)
-- [ ] Task: Общий блок проекта (`.agents-core/common.md`, `bun run agents:sync`) — абзац о срезе UI для процессных ролей: вход — `llms.txt` и гайды пакета `dmg-ui`, образец — его учебный набор UI; ревью среза UI — по чеклистам и ловушкам гайдов (правила `UI`/`CH`/`TG` машинные, их гоняет `arch:check`)
+- [x] Task: Подключение `dmg-ui` — зависимость раннера по тегу `v0.3.0` (`b0f3458`); `valibot` раннера выровнен с peer пакета (`^1.5.0`) `5729545`
+- [~] Task: Общий блок проекта (`.agents-core/common.md`, `bun run agents:sync`) — абзац о срезе UI для процессных ролей: вход — `llms.txt` и гайды пакета `dmg-ui`, образец — его учебный набор UI; ревью среза UI — по чеклистам и ловушкам гайдов (правила `UI`/`CH`/`TG` машинные, их гоняет `arch:check`)
 - [ ] Task: Red-тест и проверка «`dmg-ui` импортируется только по входам пакета» — красная на фикстуре
 - [ ] Task: Ревью фазы и правки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
