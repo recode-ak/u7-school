@@ -6,7 +6,7 @@ model:
   claude: opus
 ---
 
-<!-- dmg-core@0.5.0: сгенерировано `dmg-core sync` — не править -->
+<!-- dmg-core@0.6.2: сгенерировано `dmg-core sync` — не править -->
 
 # Роль: dmg-domain-author
 

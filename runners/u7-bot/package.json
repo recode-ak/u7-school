@@ -21,7 +21,7 @@
     "@u7-scl/stream": "workspace:*",
     "@u7-scl/user": "workspace:*",
     "@u7-scl/app": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.5.0",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.2",
     "grammy": "^1.41.1",
     "valibot": "^1.2.0"
   }
