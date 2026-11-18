@@ -38,12 +38,12 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 
 Цель: проект на `dmg-core`, который требует `dmg-ui`; пакет установлен. Закрывает ФР-1, ФР-2; критерий 1.
 
-- [x] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run arch:check`, `bun run dmg:check`; числа в `summary.md` `b4277e411`
-- [~] Task: Подъём `dmg-core` `v0.5.0` → `v0.6.2`
-    - [ ] Девять `package.json`: корень, `domain`, `runners/u7-bot`, `modules/{dossier,course,questionnaire,stream,user,wish}`
-    - [ ] `bun install`, `bun run dmg:sync`; версия в `AGENTS.md`
-    - [ ] Тесты на `MemoryLogger` (с 0.6.2 хранит `meta`) — правятся в проекте, если упадут
-- [ ] Task: Подключение `dmg-ui` — зависимость раннера по тегу `v0.3.0` (`b0f3458`); `valibot` раннера выровнен с peer пакета (`^1.5.0`)
+- [x] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run arch:check`, `bun run dmg:check`; числа в `summary.md` `b4277e4`
+- [x] Task: Подъём `dmg-core` `v0.5.0` → `v0.6.2` `ad7d662`
+    - [x] Одиннадцать `package.json`: корень, `domain`, `platform/{app,core}`, `runners/u7-bot`, `modules/{dossier,course,questionnaire,stream,user,wish}`
+    - [x] `bun install`, `bun run dmg:sync`; версия в `AGENTS.md`
+    - [x] Тесты на `MemoryLogger` (с 0.6.2 хранит `meta`) — не упали, правок нет
+- [~] Task: Подключение `dmg-ui` — зависимость раннера по тегу `v0.3.0` (`b0f3458`); `valibot` раннера выровнен с peer пакета (`^1.5.0`)
 - [ ] Task: Общий блок проекта (`.agents-core/common.md`, `bun run agents:sync`) — абзац о срезе UI для процессных ролей: вход — `llms.txt` и гайды пакета `dmg-ui`, образец — его учебный набор UI; ревью среза UI — по чеклистам и ловушкам гайдов (правила `UI`/`CH`/`TG` машинные, их гоняет `arch:check`)
 - [ ] Task: Red-тест и проверка «`dmg-ui` импортируется только по входам пакета» — красная на фикстуре
 - [ ] Task: Ревью фазы и правки
