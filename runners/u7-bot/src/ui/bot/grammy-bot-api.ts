@@ -11,7 +11,7 @@ import type {
   SetMyCommandsParams,
   UnbanChatMemberParams,
 } from 'dmg-ui/tg-bot';
-import { Api, GrammyError } from 'grammy';
+import { type Api, GrammyError } from 'grammy';
 
 /**
  * Порт Bot API на grammy (D-UI-68) — единственное место адаптера. Метод порта —
@@ -23,11 +23,6 @@ export class GrammyBotApi implements BotApi {
   private static readonly TRANSPORT_FAILURE = 'сбой транспорта Bot API';
 
   constructor(private readonly api: Api) {}
-
-  /** Адаптер по токену: для входов, которые саму библиотеку не импортируют. */
-  static fromToken(token: string): GrammyBotApi {
-    return new GrammyBotApi(new Api(token));
-  }
 
   sendMessage(params: SendMessageParams): Promise<BotApiResult<unknown>> {
     return GrammyBotApi.call(() =>

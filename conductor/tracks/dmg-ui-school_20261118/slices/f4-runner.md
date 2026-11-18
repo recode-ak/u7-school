@@ -283,6 +283,7 @@
 - `exits` (порт Ф3) добавляется в `OpenSchoolBotSpec` и передаётся в `Conversations`; в Ф4 места в спеке нет.
 - Подмена dev: на ветке `dmg-ui` диспетчер подаёт `devPanel.substitute(update)`, старой ветке — исходный апдейт (его подменяет перехватчик grammy). Если диспетчеру для правила «чей апдейт» нужен telegramId персоны (ожидающий ввод старого), он берёт его из подменённой копии.
 - В запись долга моста — двойная регистрация гостя (`ensure-registered.ts` и `TelegramGuests`) и два чтения пользователя на сигнал.
+- Подмена dev: `DevPersonaBotApi` не перенаправляет `banChatMember`, `unbanChatMember`, `approveChatJoinRequest`, `setMyCommands` (`user_id` персоны, `scope.chat_id`) — дополнить, если диспетчер подаёт новой половине апдейты групп (аудит S-8).
 - Риск, не действие Ф4: `requestId` сигнала беседы случайный (`conversations.ts:92-99`), отсев повторов D-56 повторную доставку команды `dmg-ui` не ловит — ловит только `seen` снимка, окно сбоя — DEBT-UI-18 пакета. Экраны школы только читают — влияния нет; важно для следующих контроллеров с командами.
 
 ## Требования к логам (ERR-07)
@@ -332,3 +333,49 @@
 6. Логи по разделу ERR-07 — тесты A7 и G5 зелёные, grep новых файлов чист.
 7. `AGENTS.md` перечисляет `data/conversations/`, `README.md` — `WEBHOOK_SECRET`; `runners/u7-bot/package.json` не менялся.
 8. Аудит безопасности и отчёт `dmg-data-keeper` — без `error`.
+
+## Решения orchestrator
+
+- **Тест регистрации гостя — в `tests/ui/telegram-guests.test.ts`** (эскалация автора 2a): из `src/ui/bot/` он выходил к `tests/helpers/test-app` относительным путём, `UiCodeScanner` (D-OS-1) это запрещает. Сканер не ослаблен.
+- **Тест A2:** значение заголовка «другой длины» — ASCII (`-extra`): кириллица в HTTP-заголовке невалидна, `new Request` бросал до вызова `TelegramWebhook`.
+- **Строка лога вебхука с адресом возвращена:** автор 2b убрал адрес, бриф велел строку не менять; секрета в адресе нет.
+- **Повтор правил регистрации** — запись `T-DEBT-16` в `conductor/debt/tests.md`; в долг моста Ф5 — двойная регистрация (`ensure-registered.ts` и `TelegramGuests`).
+
+## Отчёты
+
+### Автор 2a (`general-purpose`, Sonnet)
+
+Сделаны `FileConversationStore`, `GrammyBotApi`, `TelegramPeople`, `TelegramGuests`, `OpenSchoolBot`, константы, `UiChatWorld` на боевой сборке, строка `AGENTS.md`. Зелёные C, D, E, F, G1–G3, G5, `school-screens.story.test.ts`. Отклонений нет; эскалация — импорт теста гостя за `src/ui/` (решение выше).
+
+### Автор 2b (`general-purpose`, Sonnet)
+
+Сделаны `webhookSecret` в `config.ts`, `TelegramWebhook`, правки `main.ts` (`bot.init()`, `GrammyBotApi` с `wrapBotApi` в dev, сборка `OpenSchoolBot` и `close()`, `TELEGRAM_ALLOWED_UPDATES`, `install`/`fetch` вебхука, обязательный `WEBHOOK_SECRET`), `substitute` и `DevPersonaBotApi` в `scripts/dev-persona.ts`, строка `README.md`. Эскалация — кириллица в тесте A2 (решение выше). Итог фазы до правок: 3552 pass, 0 fail.
+
+### `dmg-data-keeper` (Sonnet) — `warn`
+
+Записи не теряются, миграция не нужна. `json-bot-session-repo`, `bot-transport`, `short-id` не менялись; строки сессий и `restore` в `main.ts` прежние; старый путь подмены dev не менялся. `data/conversations/open-school-bot/` не пересекается с `data/bot/`, в Ф4 на проде не создаётся (`mkdir` только в `save`, `receive` не вызывается); входит в бэкап без правки скрипта. `warn`: при `BOT_MODE=webhook` без `WEBHOOK_SECRET` бот не стартует — задать переменную на сервере до выкатки (расклад релиза). Для Ф5 — тест «снимок беседы старой версии схемы → разбор», когда снимки пойдут на прод.
+
+### `dmg-security-auditor` (Sonnet, `high`) — `error` нет
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| S-1 | `main.ts:123`, `:243-251` | сетевой сбой `getMe`/`setWebhook` на старте печатает адрес с токеном (Bun выводит `HttpError.error`) | warn | исправлено |
+| S-2 | `main.ts:240-244` | webhook без `WEBHOOK_SECRET` не стартует — задать до выкатки | info | расклад релиза |
+| S-3 | `main.ts:257-260` | у `Bun.serve` нет `maxRequestBodySize` (умолчание 128 МБ) | warn | исправлено (1 МБ) |
+| S-4 | `telegram-webhook.ts:43` | поток 401 раздувает лог (`info`, только `reason`) | info | оставлено: содержимое безопасно, сервер за прокси на `127.0.0.1` |
+| S-5 | `file-conversation-store.ts:30-33` | права по `umask`, как у `data/bot/` | info | оставлено: паритет с прочими файлами `data/`, сужение — вместе со всем `data/` |
+| S-6 | `file-conversation-store.ts:31-33` | фиксированное имя `.tmp`, без `fsync` | info | оставлено: пакет сериализует беседу в очереди собеседника; пустой файл после сбоя питания читается как новая беседа |
+| S-7 | `telegram-people.ts:17` | `Number` длинной цифровой строки округляется | info | исправлено (`Number.isSafeInteger`) |
+| S-8 | `dev-persona.ts:190-215` | `DevPersonaBotApi` не перенаправляет `banChatMember`, `unbanChatMember`, `approveChatJoinRequest`, `setMyCommands` | info | в Ф5 (раздел «Для Ф5») |
+
+### `dmg-reviewer` (Sonnet) — `error` нет
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| — | `grammy-bot-api.ts:28` | мёртвый `GrammyBotApi.fromToken` | warn | исправлено |
+| CODE-04 | `main.ts:~121` | комментарий «апдейты пока не подаются» привязан к стадии перехода | info | исправлено (комментарий убран) |
+| — | `dev-persona.ts:~150` | тип `DevPersonaUpdate` не в `*.types.ts` | info | оставлено: файл `scripts/` и прежде держал типы внутри |
+| TST-08 | 3 теста | uuid бота-админа литералом в трёх тестах | info | оставлено: тестовые данные |
+| ERR-07 | `file-conversation-store.ts:30` | `.tmp` остаётся при сбое `writeFile` | info | оставлено: следующий `save` перезапишет, `load` не читает |
+
+Кандидат в чистку тестов — `T-DEBT-16`.

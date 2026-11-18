@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { TELEGRAM_ALLOWED_UPDATES } from 'dmg-ui/tg-bot';
+import { StartGuard } from './start-guard';
 import type { TelegramWebhookSpec, WebhookApi } from './telegram-webhook.types';
 
 /**
@@ -18,10 +19,12 @@ export class TelegramWebhook {
 
   /** Регистрирует адрес у Telegram: с секретом и списком апдейтов пакета. */
   async install(api: WebhookApi): Promise<void> {
-    await api.setWebhook(this.spec.url, {
-      secret_token: this.spec.secret,
-      allowed_updates: [...TELEGRAM_ALLOWED_UPDATES],
-    });
+    await StartGuard.run(this.spec.logger, 'setWebhook', () =>
+      api.setWebhook(this.spec.url, {
+        secret_token: this.spec.secret,
+        allowed_updates: [...TELEGRAM_ALLOWED_UPDATES],
+      }),
+    );
   }
 
   /** Чужой путь и не POST — 404; нет или неверен секрет — 401; иначе ответ приёмника. */

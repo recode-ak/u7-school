@@ -19,11 +19,15 @@ import { createUiApp } from './create-ui-app';
 import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
+import { StartGuard } from './infra/start-guard';
 import { TelegramWebhook } from './infra/telegram-webhook';
 import { FileConversationStore } from './ui/bot/file-conversation-store';
 import { GrammyBotApi } from './ui/bot/grammy-bot-api';
 import { OpenSchoolBot } from './ui/bot/open-school-bot';
 import { OPEN_SCHOOL_BOT_CONVERSATIONS } from './ui/bot/open-school-bot.const';
+
+/** Потолок тела вебхука: апдейт Telegram много меньше. */
+const WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
 
 const config = loadConfig(process.env);
 
@@ -119,8 +123,7 @@ const transport = new BotTransport(
 
 // ══ Новая половина бота (dmg-ui): сборка без приёма апдейтов ══
 // Беседы и порт Bot API собираются при старте — ошибки сборки видны сразу.
-// Апдейты в узел пока не подаются: их принимает прежний механизм.
-await bot.init();
+await StartGuard.run(logger, 'bot.init', () => bot.init());
 const openSchoolApi = new GrammyBotApi(bot.api);
 const openSchoolBot = new OpenSchoolBot({
   app,
@@ -257,6 +260,7 @@ if (config.botMode === 'webhook') {
   server = Bun.serve({
     hostname: '127.0.0.1',
     port: config.webhookPort,
+    maxRequestBodySize: WEBHOOK_MAX_BODY_BYTES,
     fetch: (req) => webhook.fetch(req, handler),
   });
 

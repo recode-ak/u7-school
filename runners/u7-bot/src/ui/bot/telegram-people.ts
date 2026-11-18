@@ -9,11 +9,13 @@ export class TelegramPeople {
     private readonly channel: string,
   ) {}
 
-  /** uuid человека по telegramId отправителя; гость или нецифровой отправитель — `undefined`. */
+  /** uuid человека по telegramId отправителя; гость или нецифровой или не безопасное целое — `undefined`. */
   async uuidOf(sender: string): Promise<string | undefined> {
     if (!/^\d+$/.test(sender)) return undefined;
+    const telegramId = Number(sender);
+    if (!Number.isSafeInteger(telegramId)) return undefined;
     const caller = await this.callers.resolveByTelegramId(
-      Number(sender),
+      telegramId,
       this.trace(),
     );
     return caller instanceof UserCaller ? caller.user.uuid : undefined;

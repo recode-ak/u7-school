@@ -47,6 +47,13 @@ describe('TelegramPeople', () => {
     expect(resolveByTelegramId).not.toHaveBeenCalled();
   });
 
+  test('uuidOf отправителя вне безопасного целого — undefined без вызова резолвера', async () => {
+    const { people, resolveByTelegramId } = setup();
+
+    expect(await people.uuidOf('12345678901234567890')).toBeUndefined();
+    expect(resolveByTelegramId).not.toHaveBeenCalled();
+  });
+
   test('peerOf известного человека — telegramId строкой', async () => {
     const { people } = setup();
 

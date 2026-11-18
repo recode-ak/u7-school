@@ -108,6 +108,31 @@ describe('TelegramWebhook', () => {
     ]);
   });
 
+  test('install: сбой setWebhook — бросок без токена в тексте, строке и inspect', async () => {
+    const TOKEN = '123456:AAH-secret_token';
+    const failure = Object.assign(
+      new Error(
+        `Network request for 'setWebhook' failed: /bot${TOKEN}/setWebhook`,
+      ),
+      { error: new Error(`https://api.telegram.org/bot${TOKEN}/setWebhook`) },
+    );
+    const api = {
+      setWebhook: async () => {
+        throw failure;
+      },
+    };
+
+    const thrown = await webhook.install(api as never).catch((e: unknown) => e);
+
+    expect(thrown).toBeInstanceOf(Error);
+    const err = thrown as Error;
+    expect(err.message).not.toContain(TOKEN);
+    expect(String(err)).not.toContain(TOKEN);
+    expect(Bun.inspect(err)).not.toContain(TOKEN);
+    expect(err.cause).toBeUndefined();
+    expect(JSON.stringify(logger.records)).not.toContain(TOKEN);
+  });
+
   test('пустой секрет — бросок при сборке', () => {
     expect(
       () =>
