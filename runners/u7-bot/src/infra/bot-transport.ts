@@ -13,6 +13,7 @@ import {
   type ChatMemberUser,
   type CommandUpdate,
   type DialogResponse,
+  type DialogState,
   type KeyboardDescription,
   type MessageUpdate,
   type MessengerAction,
@@ -443,6 +444,27 @@ export class BotTransport implements BotUpdateHandler, ProactiveSender {
         byUser: fromUser,
       });
     }
+  }
+
+  /** Вход моста перехода: диалог сессии человека; сессию не создаёт. */
+  dialogOf(tgId: number): Readonly<DialogState> | undefined {
+    return this.sessions.get(tgId)?.dialog;
+  }
+
+  /**
+   * Вход моста перехода: экран по коду без нажатия — как принятая кнопка, но
+   * без сверки штампа и без маркера выбора на прежнем экране. `updateId`
+   * задаёт след вызовов UC апдейта, переданного из другого механизма.
+   */
+  open(tgId: number, code: string, updateId: number): Promise<void> {
+    return BotRequestContext.run(updateId, () =>
+      this.#enqueue(tgId, async () => {
+        const session = this.#session(tgId);
+        const response = await this.uiApp.handleCallback(code, tgId, session);
+        if (response) await this.#render(tgId, session, response);
+        await this.#persistUpdate(tgId, session);
+      }),
+    );
   }
 
   /** Реплика-подсказка на не-наш ввод: вне очереди и сессии (plain-текст). */

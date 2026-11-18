@@ -4,6 +4,7 @@ import {
   BotController,
   BotRequestContext,
   type BotSession,
+  type BotSessionRepo,
   BotUiApp,
   type CommandUpdate,
   type DialogResponse,
@@ -13,6 +14,7 @@ import {
 import { GuestCaller } from 'dmg-core';
 import type { Api } from 'grammy';
 import type { BotContext } from '../context';
+import { requestTrace } from '../core/dispatch-uc';
 import { mockLogger } from '../core/logger.test-kit';
 import type { DialogUiAppPort } from './bot-transport';
 import { BotTransport, parseCommandText } from './bot-transport';
@@ -2033,5 +2035,104 @@ describe('BotTransport — handleMyChatMember', () => {
     await transport.handleMyChatMember(ctx);
 
     expect(handleMessengerEvent).not.toHaveBeenCalled();
+  });
+});
+
+// ── Входы моста перехода: dialogOf и open ──
+
+describe('BotTransport — входы моста перехода', () => {
+  /** Хранилище сессий в памяти: записи — копиями в `saved`. */
+  const memoryRepo = () => {
+    const saved: [number, BotSession][] = [];
+    const repo: BotSessionRepo = {
+      loadAll: async () => new Map(),
+      save: async (tgId, session) => {
+        saved.push([tgId, structuredClone(session)]);
+      },
+      remove: async () => {},
+      loadShortIds: async () => new Map(),
+      saveShortId: async () => {},
+    };
+    return { repo, saved };
+  };
+
+  /** uiApp, где код открывает каталог: диалог сменён, seq + 1. */
+  const catalogUiApp = (onCallback: (tgId: number) => void = () => {}) =>
+    makeUiApp({
+      handleCommand: mock(async (_u: CommandUpdate, _tg, s: BotSession) => {
+        s.dialog = { path: 'school/bridge', seq: 5 };
+        return { screen: { text: mdRaw('Меню'), keyboard: kb('app:menu') } };
+      }),
+      handleCallback: mock(async (_data: string, tgId, s: BotSession) => {
+        onCallback(tgId);
+        s.dialog = { path: 'stream/catalog', seq: (s.dialog?.seq ?? 0) + 1 };
+        return {
+          screen: { text: mdRaw('Каталог'), keyboard: kb('stream:catalog:x') },
+        };
+      }),
+    });
+
+  test('dialogOf — диалог сессии или undefined; чужую сессию не создаёт', async () => {
+    const transport = new BotTransport(catalogUiApp(), makeMockBotApi());
+    await transport.handleCommand(makeCommandCtx('/start'));
+
+    expect(transport.dialogOf(123)).toEqual({ path: 'school/bridge', seq: 5 });
+    expect(transport.dialogOf(456)).toBeUndefined();
+    const sessions = (
+      transport as unknown as { sessions: Map<number, BotSession> }
+    ).sessions;
+    expect(sessions.has(456)).toBe(false);
+  });
+
+  /** Транспорт после `/start` человека 123 (seq 5), сессии — в `saved`. */
+  const openedStand = async (onCallback?: (tgId: number) => void) => {
+    const api = makeMockBotApi();
+    const uiApp = catalogUiApp(onCallback);
+    const { repo, saved } = memoryRepo();
+    const transport = new BotTransport(uiApp, api, repo);
+    await transport.handleCommand(makeCommandCtx('/start'));
+    return { api, uiApp, saved, transport };
+  };
+
+  test('open — экран по коду новым сообщением, прежний гаснет без маркера выбора', async () => {
+    const { api, uiApp, transport } = await openedStand();
+
+    await transport.open(123, 'stream:catalog:list', 777);
+
+    expect(callsOf(uiApp.handleCallback)[0]?.slice(0, 2)).toEqual([
+      'stream:catalog:list',
+      123,
+    ]);
+    expect(callsOf(api.sendMessage).map((c) => c[1])).toEqual([
+      'Меню',
+      'Каталог',
+    ]);
+    expect(callsOf(api.editMessageText)[0]?.[2]).toBe('Меню');
+  });
+
+  test('open — seq вырос и штампует новый экран, сессия записана', async () => {
+    const { api, saved, transport } = await openedStand();
+
+    await transport.open(123, 'stream:catalog:list', 777);
+
+    expect(lastSentCallbackData(api)).toBe('stream:catalog:x:~6');
+    expect(transport.dialogOf(123)?.seq).toBe(6);
+    expect(saved.at(-1)?.[1].dialog).toEqual({
+      path: 'stream/catalog',
+      seq: 6,
+    });
+  });
+
+  test('open — след вызова UC tg:<updateId>#1, без warn о пропущенном requestId', async () => {
+    const warns: string[] = [];
+    let cause: unknown;
+    const { transport } = await openedStand((tgId) => {
+      cause = requestTrace(tgId, (message) => warns.push(message)).cause;
+    });
+
+    await transport.open(123, 'stream:catalog:list', 777);
+
+    expect(cause).toEqual({ kind: 'request', requestId: 'tg:777#1' });
+    expect(warns).toEqual([]);
   });
 });

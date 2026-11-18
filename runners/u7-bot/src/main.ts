@@ -5,7 +5,6 @@ import {
   type Logger,
   LogLevel,
   now,
-  serializeError,
   setGlobalLogger,
 } from '@u7-scl/core/shared';
 import { Trace } from 'dmg-core/app';
@@ -18,6 +17,7 @@ import { VisitorId } from './core/visitor-id';
 import { createUiApp } from './create-ui-app';
 import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
+import { LegacyBotRoutes } from './infra/legacy-bot-routes';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
 import { TelegramWebhook } from './infra/telegram-webhook';
@@ -190,47 +190,13 @@ if (!adminSubject.isAdmin()) {
 }
 logger.info('main', 'Верификация бота пройдена: ADMIN подтверждён');
 
-// ══ Приватные чаты — через filter ══
-const privateBot = bot.filter((ctx) => ctx.chat?.type === 'private');
-
-// ══ Обработчик ошибок — только для приватных обработчиков ══
-privateBot.use(async (ctx, next) => {
-  try {
-    await next();
-  } catch (err) {
-    logger.error('bot', 'Непредвиденная ошибка в обработчике', {
-      ...serializeError(err),
-      updateId: ctx.update.update_id,
-    });
-    await ctx
-      .reply('Произошла внутренняя ошибка. Попробуйте позже.')
-      .catch(() => {});
-  }
-});
-
-// ══ Регистрация обработчиков: единый message:text + callback ══
-// Слэш-команды перехватываются транспортом по `/`-префиксу (ФР-4) и
-// уходят трёхуровневым pipe uiApp: /start — uiApp напрямую (гость →
-// welcome из menuButtons), прочее — pipe контроллеров (активный первым)
-// → дефолты u7 (help/cancel/unknown). /log_level — app-контроллер.
-// Поимённой grammy-регистрации команд нет.
-// ══ Dev-режим: перехват /persona + подмена автора ДО транспорта ══
-// Вся логика — внутри панели (scripts/dev-persona.ts): команда
-// переключает персону и в домен не уходит.
-devPanel?.installCommandInterceptor(privateBot);
-
-privateBot.on('callback_query:data', (ctx) => transport.handleCallback(ctx));
-privateBot.on('message:text', (ctx) => transport.handleMessage(ctx));
-
-// ══ События групп: вход/выход участников и членство бота (Q-01/Q-02) ══
-// Приходят из групп — регистрация на исходный bot, не на privateBot.
-bot.on('chat_member', (ctx) => transport.handleChatMember(ctx));
-bot.on('my_chat_member', (ctx) => transport.handleMyChatMember(ctx));
-
-// ══ Глобальный catch — на исходный бот (ловит ошибки из всех веток) ══
-bot.catch((err) => {
-  logger.error('bot', 'Необработанная ошибка бота', { error: String(err) });
-});
+// ══ Маршруты старого механизма: личные чаты, события групп, catch ══
+// Dev-режим: перехват /persona и подмена автора — до транспорта.
+new LegacyBotRoutes({
+  transport,
+  logger,
+  ...(devPanel ? { devPanel } : {}),
+}).install(bot);
 
 // ══ Запуск: polling или webhook ══
 let server: ReturnType<typeof Bun.serve> | undefined;

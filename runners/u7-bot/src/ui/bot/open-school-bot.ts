@@ -59,6 +59,7 @@ export class OpenSchoolBot {
       places,
       ...(spec.requestIds !== undefined ? { requestIds: spec.requestIds } : {}),
       ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
+      ...(spec.exits !== undefined ? { exits: spec.exits } : {}),
     });
     this.telegram = new TelegramUpdates({
       conversations: this.conversations,
@@ -83,6 +84,27 @@ export class OpenSchoolBot {
       await this.telegram.receive(update);
     } catch (error) {
       this.logger.error('OpenSchoolBot', 'сбой приёма апдейта', {
+        error: error instanceof Error ? error.name : typeof error,
+      });
+    }
+  }
+
+  /**
+   * Вход моста перехода: хаб собеседнику без апдейта (`id` — id сигнала,
+   * повтор отсеивается). Гостя не регистрирует: человек пришёл из старого
+   * механизма. Не бросает, сбой — запись без данных.
+   */
+  async enter(peer: string, id: string): Promise<void> {
+    try {
+      await this.conversations.receive({
+        id,
+        peer,
+        sender: peer,
+        kind: 'enter',
+        entry: 'start',
+      });
+    } catch (error) {
+      this.logger.error('OpenSchoolBot', 'сбой входа в беседу', {
         error: error instanceof Error ? error.name : typeof error,
       });
     }

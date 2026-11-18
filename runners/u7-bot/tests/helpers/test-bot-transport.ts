@@ -293,8 +293,8 @@ export class TestBotTransport {
    * Активный диалог пользователя (path/seq/input) — для e2e-ассертов
    * «диалог переключился в стори», «ввод захвачен».
    */
-  dialogOf(tgId: number): DialogState | undefined {
-    return sessionsOf(this.transport).get(tgId)?.dialog;
+  dialogOf(tgId: number): Readonly<DialogState> | undefined {
+    return this.transport.dialogOf(tgId);
   }
 
   /**
@@ -631,8 +631,8 @@ export function createTestBotTransport(
 // ── Хелперы отштампованных нажатий (integration/e2e) ──
 
 /**
- * Приватная мапа сессий BotTransport — тестовый доступ для dialogOf/
- * dropSession (обход private как в #captureResponses: стенд уже работает
+ * Приватная мапа сессий BotTransport — тестовый доступ для dropSession,
+ * повторной доставки и снимка сессии апдейта (обход private как в #captureResponses: стенд уже работает
  * с внутренностями транспорта через приведение типов).
  */
 function sessionsOf(transport: BotTransport): Map<number, BotSession> {

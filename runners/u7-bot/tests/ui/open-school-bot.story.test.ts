@@ -200,4 +200,30 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     expect(dump).not.toContain(HUB_TITLE);
     expect(dump).not.toContain('Сообщество школы');
   });
+
+  test('enter: вход моста — хаб в чат собеседника', async () => {
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+
+    await bot.enter(String(KNOWN), 'bridge:1');
+    await bot.settled();
+
+    const sent = api.journal.filter((call) => call.method === 'sendMessage');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.params.chat_id).toBe(KNOWN);
+    expect(hubOf(api, KNOWN).text).toContain(HUB_TITLE);
+  });
+
+  test('enter: повтор того же id — ничего', async () => {
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+    await bot.enter(String(KNOWN), 'bridge:1');
+    await bot.settled();
+    const before = api.journal.length;
+
+    await bot.enter(String(KNOWN), 'bridge:1');
+    await bot.settled();
+
+    expect(api.journal).toHaveLength(before);
+  });
 });

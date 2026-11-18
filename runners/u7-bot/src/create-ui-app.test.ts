@@ -2,6 +2,8 @@ import { describe, expect, mock, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/app';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { GuestCaller, UserCaller } from 'dmg-core';
+import { U7BotController } from './core/u7-bot-controller';
+import type { U7BotUiStory } from './core/u7-bot-ui-story';
 import { createUiApp, type UiAppSource } from './create-ui-app';
 
 const BOT_ADMIN_UUID = '99999999-9999-4999-8999-999999999999';
@@ -106,5 +108,26 @@ describe('createUiApp — actorResolver', () => {
     });
 
     expect(await resolve.actorResolver(404)).toBeNull();
+  });
+});
+
+describe('createUiApp — подмена контроллера school', () => {
+  /** Контроллер с именем `school` без сторис — подменяет прежний. */
+  class StubSchoolController extends U7BotController {
+    readonly name = 'school';
+    protected override readonly stories: U7BotUiStory[] = [];
+  }
+
+  test('переданный schoolController стоит в сборке и в uiApp', async () => {
+    const { source } = makeSource();
+    const stub = new StubSchoolController();
+
+    const bundle = await createUiApp(source, {
+      botAdminUuid: BOT_ADMIN_UUID,
+      schoolController: stub,
+    });
+
+    expect(bundle.schoolController).toBe(stub);
+    expect(bundle.uiApp.getController('school')).toBe(stub);
   });
 });

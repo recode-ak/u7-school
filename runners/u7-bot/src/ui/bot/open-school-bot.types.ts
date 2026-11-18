@@ -1,6 +1,6 @@
 import type { School, U7App } from '@u7-scl/app';
 import type { UiObserver } from 'dmg-ui';
-import type { ConversationStore } from 'dmg-ui/chat-ui';
+import type { ConversationExits, ConversationStore } from 'dmg-ui/chat-ui';
 import type { ServerContext } from 'dmg-ui/server';
 import type { BotApi } from 'dmg-ui/tg-bot';
 
@@ -22,6 +22,8 @@ export type OpenSchoolBotSpec = {
   /** От чьего имени бот регистрирует гостей. */
   readonly botAdminUuid: string;
   readonly observer?: UiObserver;
+  /** Приёмник выходов беседы в старый механизм — порт моста перехода; нет — выход ведёт в начало. */
+  readonly exits?: ConversationExits;
   readonly requestIds?: () => string;
   readonly epochs?: () => string;
 };
