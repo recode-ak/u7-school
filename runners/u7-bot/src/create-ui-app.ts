@@ -8,7 +8,6 @@ import { LearningController } from './controllers/learning/controller';
 import { MentorController } from './controllers/mentor/controller';
 import { PeerReviewController } from './controllers/peer-review/controller';
 import { QuestionnaireController } from './controllers/questionnaire/controller';
-import { SchoolController } from './controllers/school/controller';
 import { StreamsController } from './controllers/streams/controller';
 import { requestTrace } from './core/dispatch-uc';
 import type { U7BotActor, U7BotUiAppResolve } from './core/u7-bot-app-meta';
@@ -44,8 +43,8 @@ export interface UiAppBundle {
 export interface CreateUiAppOptions {
   botAdminUuid: string;
   adminTelegramIds?: number[];
-  /** Контроллер `school`; по умолчанию — `SchoolController`, мост перехода подставляет свой. */
-  schoolController?: U7BotController;
+  /** Контроллер `school`: его даёт мост перехода (общие с беседой передачи). */
+  schoolController: U7BotController;
 }
 
 /**
@@ -64,7 +63,7 @@ export async function createUiApp(
   const mentorController = new MentorController();
   const questionnaireController = new QuestionnaireController();
   const peerReviewController = new PeerReviewController();
-  const schoolController = options.schoolController ?? new SchoolController();
+  const schoolController = options.schoolController;
   // Админ-гейт /log_level и сообщество школы — app-контроллер (данные из resolve)
   const appController = new AppController();
 

@@ -8,7 +8,6 @@ import {
 } from 'bun:test';
 import { AppController } from '@u7-scl/bot/app/app-controller';
 import { CoursesController } from '@u7-scl/bot/courses/controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
 import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import {
@@ -21,6 +20,7 @@ import {
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
 import { envelopeOf } from '@u7-scl/test-helpers/envelope-of';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import { Screen } from '@u7-scl/test-helpers/screen';
 import type { TestApp } from '@u7-scl/test-helpers/test-app';
 import { createTestApp } from '@u7-scl/test-helpers/test-app';
@@ -64,7 +64,7 @@ describe('Questionnaire UX (e2e)', () => {
     app = await createTestApp('questionnaire-ux-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new CoursesController(),
       new StreamsController(),
       new QuestionnaireController(),

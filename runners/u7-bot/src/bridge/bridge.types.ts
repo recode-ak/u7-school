@@ -1,4 +1,6 @@
+import type { Logger } from '@u7-scl/core/shared';
 import type { BotTransport } from '../infra/bot-transport';
+import type { LegacyCommandInterceptor } from '../infra/legacy-bot-routes.types';
 import type { OpenSchoolBot } from '../ui/bot/open-school-bot';
 import type { OpenSchoolBotSpec } from '../ui/bot/open-school-bot.types';
 import type { Handoffs } from './handoffs';
@@ -27,3 +29,15 @@ export type BotDispatcherSpec = {
 
 /** Диспетчер сборки моста: передачи сборка даёт свои. */
 export type SchoolBridgeDispatcherSpec = Omit<BotDispatcherSpec, 'handoffs'>;
+
+/** Установка моста в бота: ветки приёма и журнал; личность dev-режима — через `devPanel`. */
+export type SchoolBridgeInstallSpec = {
+  readonly legacy: BotTransport;
+  readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter'>;
+  readonly logger: OpenSchoolBotSpec['logger'];
+  /** Журнал маршрутов старого механизма (другой тип логгера); нет — консоль. */
+  readonly routesLogger?: Logger;
+  readonly devPanel?: LegacyCommandInterceptor & {
+    substitute(update: unknown): unknown;
+  };
+};

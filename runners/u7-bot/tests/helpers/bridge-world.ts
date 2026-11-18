@@ -1,5 +1,4 @@
 import { TEST_SCHOOL } from '@u7-scl/app';
-import { ConsoleLogger } from '@u7-scl/core/shared';
 import type { BotSession, DialogState } from '@u7-scl/core/ui';
 import { MemoryLogger } from 'dmg-core/testing';
 import {
@@ -19,11 +18,11 @@ import type { U7BotUiApp } from '../../src/core/ui-app';
 import { createUiApp } from '../../src/create-ui-app';
 import { BotTransport } from '../../src/infra/bot-transport';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import { LegacyBotRoutes } from '../../src/infra/legacy-bot-routes';
 import { FileConversationStore } from '../../src/ui/bot/file-conversation-store';
 import { GrammyBotApi } from '../../src/ui/bot/grammy-bot-api';
 import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
 import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../src/ui/bot/open-school-bot.const';
+import type { WorldDefinition } from '../worlds';
 import { createTestApp, type TestApp } from './test-app';
 
 /** Бот-админ мира `core-education`: от его имени регистрируются гости. */
@@ -159,13 +158,16 @@ export class BridgeWorld {
     private readonly running: BotProcess,
   ) {}
 
-  /** Мир над временной копией фикстур `core-education`; `dev` — чат подмены личности. */
+  /** Мир над временной копией фикстур (`world` — по умолчанию `core-education`); `dev` — чат подмены личности. */
   static async create(
     tag: string,
-    options: { readonly dev?: number } = {},
+    options: {
+      readonly dev?: number;
+      readonly world?: string | WorldDefinition;
+    } = {},
   ): Promise<BridgeWorld> {
     const parts: WorldParts = {
-      app: await createTestApp(tag),
+      app: await createTestApp(tag, options.world),
       api: new MemoryBotApi(),
       updates: new TestUpdates(),
       logger: new MemoryLogger(),
@@ -313,18 +315,12 @@ export class BridgeWorld {
     await transport.restore();
     bundle.uiApp.init(bundle.resolve, transport);
     bundle.uiApp.start();
-    const dispatcher = bridge.dispatcher({
+    bridge.install(bot, {
       legacy: transport,
       openSchool,
       logger,
-      ...(panel ? { substitute: (u: unknown) => panel.substitute(u) } : {}),
-    });
-    bot.use((ctx, next) => dispatcher.receive(ctx.update, next));
-    new LegacyBotRoutes({
-      transport,
-      logger: new ConsoleLogger(),
       ...(panel ? { devPanel: panel } : {}),
-    }).install(bot);
+    });
     return { bot, transport, openSchool, uiApp: bundle.uiApp };
   }
 

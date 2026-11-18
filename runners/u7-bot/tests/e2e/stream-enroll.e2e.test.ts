@@ -7,13 +7,13 @@ import {
   test,
 } from 'bun:test';
 import { AppController } from '@u7-scl/bot/app/app-controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
 import type { DialogResponse } from '@u7-scl/core/ui';
 import {
   GetStudentByUserUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import { Screen } from '@u7-scl/test-helpers/screen';
 import type { TestApp } from '@u7-scl/test-helpers/test-app';
 import { createTestApp } from '@u7-scl/test-helpers/test-app';
@@ -74,7 +74,7 @@ describe('E2E: запись на поток', () => {
     app = await createTestApp('stream-enroll-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new StreamsController(),
     ]);
   });
@@ -311,7 +311,7 @@ describe('E2E: запись на поток — допуск к модулю', (
     app = await createTestApp('stream-enroll-gate-e2e', WORLD_WITH_GATE_STREAM);
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new StreamsController(),
     ]);
   });

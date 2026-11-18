@@ -12,12 +12,12 @@ import { TELEGRAM_ALLOWED_UPDATES } from 'dmg-ui/tg-bot';
 import { webhookCallback } from 'grammy';
 import type { DevPersonaPanel } from '../scripts/dev-persona';
 import { createBot } from './bot';
+import { SchoolBridge } from './bridge/school-bridge';
 import { loadConfig } from './config';
 import { VisitorId } from './core/visitor-id';
 import { createUiApp } from './create-ui-app';
 import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
-import { LegacyBotRoutes } from './infra/legacy-bot-routes';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
 import { TelegramWebhook } from './infra/telegram-webhook';
@@ -90,9 +90,12 @@ const app = new U7App(
   },
   { logger },
 );
+// Контроллер, выходы и диспетчер — над одними передачами: мост перехода.
+const bridge = new SchoolBridge();
 const uiBundle = await createUiApp(app, {
   botAdminUuid: config.botAdminUuid,
   adminTelegramIds: config.adminTelegramIds,
+  schoolController: bridge.controller,
 });
 
 // ══ BotTransport — единый слой Grammy ↔ UiApp (контракт «Диалог и Экран») ══
@@ -135,6 +138,7 @@ const openSchoolBot = new OpenSchoolBot({
   ),
   logger,
   botAdminUuid: config.botAdminUuid,
+  exits: bridge.exits,
 });
 
 // Персистентность: восстановление ДО запуска polling/webhook.
@@ -190,13 +194,16 @@ if (!adminSubject.isAdmin()) {
 }
 logger.info('main', 'Верификация бота пройдена: ADMIN подтверждён');
 
-// ══ Маршруты старого механизма: личные чаты, события групп, catch ══
-// Dev-режим: перехват /persona и подмена автора — до транспорта.
-new LegacyBotRoutes({
-  transport,
+// ══ Диспетчер апдейтов раньше маршрутов старого механизма (мост перехода) ══
+// Маршруты (личные чаты, события групп, catch) ставит сам мост; dev-режим:
+// перехват /persona и подмена автора — до транспорта.
+bridge.install(bot, {
+  legacy: transport,
+  openSchool: openSchoolBot,
   logger,
+  routesLogger: logger,
   ...(devPanel ? { devPanel } : {}),
-}).install(bot);
+});
 
 // ══ Запуск: polling или webhook ══
 let server: ReturnType<typeof Bun.serve> | undefined;

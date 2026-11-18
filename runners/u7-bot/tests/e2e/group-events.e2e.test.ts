@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
 import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
@@ -10,6 +9,8 @@ import {
   TestBotTransport,
   type TestBotTransport as Transport,
 } from '@u7-scl/test-helpers/test-bot-transport';
+import { Handoffs } from '../../src/bridge/handoffs';
+import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 
 /**
  * E2E событий групп (`chat_member` / `my_chat_member`) через транспорт —
@@ -66,7 +67,7 @@ async function createGroupStand(
   const transport = new TestBotTransport(
     app.apiApp,
     (tgId) => app.userByTelegramId(tgId),
-    [new SchoolController(), new StreamsController(), spy],
+    [new SchoolBridgeController(new Handoffs()), new StreamsController(), spy],
     {
       eventBus: app.eventBus,
       callers: app.callers,
@@ -190,7 +191,7 @@ describe('E2E: сбой при обработке события школьно�
       transport: new TestBotTransport(
         app.apiApp,
         (tgId) => app.userByTelegramId(tgId),
-        [new SchoolController(), spy],
+        [new SchoolBridgeController(new Handoffs()), spy],
         {
           eventBus: app.eventBus,
           callers: app.callers,

@@ -7,8 +7,8 @@ import {
   test,
 } from 'bun:test';
 import { AppController } from '@u7-scl/bot/app/app-controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import type { MessengerEvent } from '@u7-scl/core/ui';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import { createTestApp, type TestApp } from './test-app';
 import {
   createTestBotTransport,
@@ -28,7 +28,7 @@ describe('TestBotTransport: события групп через транспо�
     app = await createTestApp('tbt-chat-member');
     transport = createTestBotTransport(app, [
       new AppController('https://t.me/g'),
-      new SchoolController(),
+      new LegacySchoolHub(),
     ]);
     // перехват границы uiApp: проверяем, что событие дошло ЧЕРЕЗ обработчик транспорта
     transport.uiApp.handleMessengerEvent = async (event) => {
@@ -126,7 +126,7 @@ describe('TestBotTransport: хелперы транспорта (F-03)', () => {
     app = await createTestApp('tbt-helpers');
     transport = createTestBotTransport(app, [
       new AppController('https://t.me/g'),
-      new SchoolController(),
+      new LegacySchoolHub(),
     ]);
   });
 

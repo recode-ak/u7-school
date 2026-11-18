@@ -12,7 +12,7 @@
   - `platform/core/src/ui/ui-event-context.ts` — `UiEventContext` (след события для реакций UI); ставит `UiApp.subscribeEvents`, читает тот же `requestTrace`
 - **Признак:** `AsyncLocalStorage`
 - **Корень:** `{platform,runners}/*/src/**`
-- **Причина:** контракт `handleCallback`/`handleMessage` ядра бота не несёт id запроса, а смена сигнатур затрагивает все stories. Id апдейта передаётся через `AsyncLocalStorage` на время обработки ([D-76](../architecture/decisions.md)): зависимость story от транспорта неявная, вне апдейта `dispatchUc` пишет `warn`.
+- **Причина:** контракт `handleCallback`/`handleMessage` ядра бота не несёт id запроса, а смена сигнатур затрагивает все stories. Id апдейта передаётся через `AsyncLocalStorage` на время обработки ([D-76](../architecture/decisions.md)): зависимость story от транспорта неявная, вне апдейта `dispatchUc` пишет `warn`. Объём сужен: школа на `dmg-ui` (трек `dmg-ui-school_20261118`) контекст не читает; читатели — истории остальных контроллеров и обработка группы сообщества в мост-контроллере `school` (до перевода группы на сигналы `dmg-ui`).
 - **Погашает:** `dmg-ui` (D-26) — контракт story несёт id запроса явно
 - **Критерий снятия:** story получает id запроса (и след события в подписке) аргументом контракта, `BotRequestContext` и `UiEventContext` удалены
 
@@ -96,7 +96,8 @@
   - `runners/u7-bot/src/infra/bot-transport{,.test}.ts` — входы моста `dialogOf`, `open` и их тесты
   - `runners/u7-bot/src/ui/bot/open-school-bot{,.types,.const}.ts` — `enter`, `exits`; точки входа: граф «/start → хаб», а `/start` держит старый механизм
   - `runners/u7-bot/src/ui/bot/telegram-guests.ts` — вторая копия правил регистрации гостя (первая — `runners/u7-bot/src/ensure-registered.ts`)
-  - `runners/u7-bot/src/create-ui-app.ts` — контроллер `school` подменяется мостом
+  - `runners/u7-bot/src/create-ui-app.ts` — контроллер `school` — мост-контроллер (обязательная опция)
+  - `runners/u7-bot/src/main.ts` — сборка моста: `SchoolBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
 - **Признак:** `мост[а-я]* перехода`
 - **Корень:** `runners/u7-bot/src/**`
 - **Причина:** контроллеры бота переходят на `dmg-ui` по одному. Апдейт делит диспетчер, переходы идут через мост-контроллер `school` и приёмник выходов (порт `ConversationsSpec.exits`, DEBT-UI-45 пакета). Проактив старого механизма идёт мимо общей очереди: через неё он заблокировал бы слот апдейта, в котором вызван. Гость регистрируется в двух местах, на сигнал беседы — два чтения пользователя. Чего мост не воспроизводит — `summary.md` трека `dmg-ui-school_20261118`.

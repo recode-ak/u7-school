@@ -1,230 +1,13 @@
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import type { DialogResponse } from '@u7-scl/core/ui';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
-import {
-  createTestBotTransport,
-  type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+import { afterEach, describe, expect, test } from 'bun:test';
+import { BridgeWorld } from '../helpers/bridge-world';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
+// Сквозной путь школы на боевой сборке моста: старое меню → хаб беседы →
+// отзывы → листание → потоки старого → хаб → главное меню. Экраны и ветки
+// школы покрывают `tests/ui/school-screens.story.test.ts` и снимки; здесь —
+// проводка домена и фикстур мира до экрана и переходы между механизмами.
+
 const GUEST_TG = 1001;
-
-/** У школы мира нет сайта (TEST_SCHOOL): экран SH02 показывает заглушку. */
-const SCHOOL_SITE_PLACEHOLDER = 'сайта пока нет, но скоро будет';
-
-/** Сообщество школы из TEST_SCHOOL — URL-кнопка хаба SH01. */
-const SCHOOL_COMMUNITY_URL = 'https://t.me/+communityInvite';
-
-/** Открывает хаб школы: /start → «🏫 Школа» (диалог school/hub). */
-async function openSchool(
-  transport: TestBotTransport,
-  tgId: number,
-): Promise<DialogResponse> {
-  await transport.handleStart(transport.makeBotContext(tgId));
-  return transport.press(tgId, 'Школа');
-}
-
-/**
- * E2E хаба школы (SH01) и его экранов: «Инфо» (SH02), «Отзывы» (SH03),
- * сообщество. Путь — только кнопками: /start → «🏫 Школа» → раздел.
- *
- * Ветки рендера и отказы стори проверены unit-тестами
- * (`school-hub.story.test.ts`, `school-info.story.test.ts`,
- * `school-reviews.story.test.ts`); здесь — что проводка через транспорт,
- * домен и фикстуры мира действительно доводит пользователя до экрана.
- */
-describe('E2E: хаб школы и его разделы (SH01–SH03)', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
-  let guest: U7BotActor;
-  let tgId: number;
-
-  beforeAll(async () => {
-    app = await createTestApp('school-e2e');
-    transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
-    ]);
-    guest = await app.userByTelegramId(GUEST_TG);
-    tgId = guest.user.view().telegramId;
-  });
-
-  beforeEach(() => {
-    transport.reset();
-  });
-
-  afterAll(async () => {
-    await app.cleanup();
-  });
-
-  test('P1-14: хаб → «ℹ️ Инфо» — экран SH02 с названием, адресом, телефоном и сайтом', async () => {
-    const hub = await openSchool(transport, tgId);
-    expect(String(hub.screen?.text)).toContain('U7 School');
-
-    const info = await transport.pressRaw(
-      tgId,
-      Screen.of(hub).button('Инфо').code,
-    );
-    const text = String(info.screen?.text);
-
-    expect(text).toContain('U7 School');
-    expect(text).toContain('Мы учим не программированию');
-    expect(text).toContain('📍 *Адрес:*');
-    expect(text).toContain('Уральск');
-    expect(text).toContain('📞 *Телефон:*');
-    expect(text).toContain('287 8182');
-    expect(text).toContain('🌐 *Сайт:*');
-
-    const back = Screen.of(info)
-      .buttons()
-      .find((b) => b.text.includes('Назад в школу'));
-    expect(back).toBeDefined();
-    expect(back?.code).toBe('school:hub:open');
-  });
-
-  test('P1-15: «Инфо» без заданного сайта — заглушка вместо ссылки', async () => {
-    const info = await transport.pressRaw(
-      tgId,
-      Screen.of(await openSchool(transport, tgId)).button('Инфо').code,
-    );
-
-    expect(String(info.screen?.text)).toContain(SCHOOL_SITE_PLACEHOLDER);
-  });
-
-  test('P1-16: хаб → «💬 Отзывы» — карточка отзыва студента о менторе из потоков школы', async () => {
-    const hub = await openSchool(transport, tgId);
-
-    const reviews = await transport.pressRaw(
-      tgId,
-      Screen.of(hub).button('Отзывы').code,
-    );
-    const text = String(reviews.screen?.text);
-
-    // Заголовок с индикатором карточки: отзывы собраны по всем потокам школы
-    expect(text).toContain('💬 *Отзывы о школе* · 1/');
-    // Карточка: ментор, автор со статусом, поток, дата ДД.ММ.ГГГГ, текст
-    expect(text).toContain('👨‍🏫 Ментор: ');
-    expect(text).toContain('👤 От: ');
-    expect(text).toContain('\\(студент · ');
-    expect(text).toContain('📚 Поток: JS Core');
-    expect(text).toMatch(/📅 Дата: \d{2}\\\.\d{2}\\\.\d{4}/);
-    expect(text).toContain('💬 «');
-
-    const back = Screen.of(reviews)
-      .buttons()
-      .find((b) => b.text.includes('Назад в школу'));
-    expect(back).toBeDefined();
-    expect(back?.code).toBe('school:hub:open');
-  });
-
-  test('P1-17: «Отзывы» — листание ◀️ Пред. / След. ▶️ и границы карточек', async () => {
-    const page0 = await transport.pressRaw(
-      tgId,
-      Screen.of(await openSchool(transport, tgId)).button('Отзывы').code,
-    );
-    // На первой карточке «Пред.» нет, «След.» есть
-    expect(String(page0.screen?.text)).toMatch(/· 1\/\d+/);
-    expect(
-      Screen.of(page0)
-        .buttons()
-        .some((b) => b.text.includes('◀️ Пред.')),
-    ).toBe(false);
-    expect(
-      Screen.of(page0)
-        .buttons()
-        .some((b) => b.text.includes('След. ▶️')),
-    ).toBe(true);
-
-    const page1 = await transport.pressRaw(
-      tgId,
-      Screen.of(page0).button('След. ▶️').code,
-    );
-    expect(String(page1.screen?.text)).toMatch(/· 2\/\d+/);
-    expect(
-      Screen.of(page1)
-        .buttons()
-        .some((b) => b.text.includes('◀️ Пред.')),
-    ).toBe(true);
-
-    // Последняя карточка: «След.» нет, «Пред.» есть
-    const page2 = await transport.pressRaw(
-      tgId,
-      Screen.of(page1).button('След. ▶️').code,
-    );
-    const total = /· (\d+)\/\d+/.exec(String(page2.screen?.text))?.[1];
-    expect(total).toBeDefined();
-    const lastText = String(page2.screen?.text);
-    expect(lastText).toMatch(new RegExp(`· ${total}/\\d+`));
-    expect(
-      Screen.of(page2)
-        .buttons()
-        .some((b) => b.text.includes('След. ▶️')),
-    ).toBe(false);
-
-    // Назад на предыдущую карточку
-    const backPage = await transport.pressRaw(
-      tgId,
-      Screen.of(page2).button('◀️ Пред.').code,
-    );
-    expect(String(backPage.screen?.text)).toMatch(
-      new RegExp(`· ${Number(total) - 1}/\\d+`),
-    );
-  });
-
-  test('P1-17: номер страницы не число — показывается первая карточка', async () => {
-    await transport.handleStart(transport.makeBotContext(tgId));
-
-    const response = await transport.pressRaw(tgId, 'school:reviews:list:abc');
-
-    expect(String(response.screen?.text)).toMatch(/· 1\/\d+/);
-  });
-
-  test('P1-20: хаб → «👥 Сообщество» — URL-кнопка на группу школы, без callback', async () => {
-    const hub = await openSchool(transport, tgId);
-
-    const community = Screen.of(hub)
-      .buttons()
-      .find((b) => b.text.includes('Сообщество'));
-    expect(community).toBeDefined();
-    expect(community?.url).toBe(SCHOOL_COMMUNITY_URL);
-    // Внешний переход: callback_data у кнопки не создаётся
-    expect(community?.code).toBe('');
-    // Экран в Telegram несёт ту же URL-кнопку (без callback_data)
-    const rendered = transport.api.sentMessages
-      .filter((m) => m.telegramId === tgId)
-      .reverse()
-      .flatMap((m) => m.keyboard?.rows.flat() ?? [])
-      .find((b) => b.text.includes('Сообщество'));
-    expect(rendered?.url).toBe(SCHOOL_COMMUNITY_URL);
-    expect(rendered?.code).toBe('');
-  });
-
-  test('P1-22: неизвестное действие внутри стори school — экран «⚠️ Неизвестная команда»', async () => {
-    for (const raw of [
-      'school:hub:xyz',
-      'school:info:xyz',
-      'school:community:xyz',
-    ]) {
-      // Свежий экран меню: /start двигает seq, старый штамп мёртв
-      await transport.handleStart(transport.makeBotContext(tgId));
-      const response = await transport.pressRaw(tgId, raw);
-      expect(String(response.screen?.text)).toContain('Неизвестная команда');
-    }
-  });
-});
 
 /** Мир без отзывов: потоки школы есть, кампаний и отзывов нет. */
 const WORLD_WITHOUT_REVIEWS: WorldDefinition = {
@@ -233,45 +16,6 @@ const WORLD_WITHOUT_REVIEWS: WorldDefinition = {
   campaigns: [],
   reviews: [],
 };
-
-describe('E2E: «Отзывы» без данных (SH03)', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
-
-  beforeAll(async () => {
-    app = await createTestApp('school-empty-e2e', WORLD_WITHOUT_REVIEWS);
-    transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
-    ]);
-  });
-
-  beforeEach(() => {
-    transport.reset();
-  });
-
-  afterAll(async () => {
-    await app.cleanup();
-  });
-
-  test('P1-18: у школы нет отзывов — заглушка с кнопкой «Назад в школу»', async () => {
-    const hub = await openSchool(transport, GUEST_TG);
-    // Хаб школы открывается и при пустом срезе отзывов
-    expect(String(hub.screen?.text)).toContain('U7 School');
-
-    const reviews = await transport.pressRaw(
-      GUEST_TG,
-      Screen.of(hub).button('Отзывы').code,
-    );
-
-    expect(String(reviews.screen?.text)).toContain('Пока нет отзывов о школе');
-    const back = Screen.of(reviews)
-      .buttons()
-      .find((b) => b.text.includes('Назад в школу'));
-    expect(back).toBeDefined();
-    expect(back?.code).toBe('school:hub:open');
-  });
-});
 
 /**
  * Мир, где у отзыва нет имён: кампания ссылается на несуществующего
@@ -313,39 +57,95 @@ const WORLD_WITH_UNKNOWN_NAMES: WorldDefinition = {
   ],
 };
 
-describe('E2E: «Отзывы» с неизвестными именами (SH03)', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
+describe('E2E: школа на мосте перехода', () => {
+  let world: BridgeWorld;
 
-  beforeAll(async () => {
-    app = await createTestApp(
-      'school-unknown-names-e2e',
-      WORLD_WITH_UNKNOWN_NAMES,
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('сквозной: меню → хаб → отзывы → листание → потоки → хаб → главное меню', async () => {
+    world = await BridgeWorld.create('school-e2e');
+    const guest = world.person(GUEST_TG);
+
+    await guest.say('/start');
+    const menu = await guest.press('🏫 Школа');
+    expect(
+      guest.lines().find((l) => l.message_id === menu.message_id)?.keyboard,
+    ).toEqual([]);
+    expect(guest.last().text).toContain('U7 School');
+
+    const hub = await guest.press('💬 Отзывы');
+    const first = guest.lines().find((l) => l.message_id === hub.message_id);
+    const card = first?.text ?? '';
+    expect(card).toMatch(/1\/\d+/);
+    expect(card).toContain('👨‍🏫 Ментор: ');
+    expect(card).toContain('👤 От: ');
+    expect(card).toContain('(студент · ');
+    expect(card).toContain('📚 Поток: JS Core');
+    expect(card).toMatch(/\d{2}\.\d{2}\.\d{4}/);
+    expect(card).toContain('💬 «');
+
+    const reviewsId = hub.message_id;
+    await guest.press('След. ▶️');
+    expect(guest.lines().find((l) => l.message_id === reviewsId)?.text).toMatch(
+      /2\/\d+/,
     );
-    transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
-    ]);
+
+    await guest.press('⬅️ Назад в школу');
+    const school = guest.last();
+    await guest.press('📚 Потоки');
+    expect(
+      guest.lines().find((l) => l.message_id === school.message_id)?.keyboard,
+    ).toEqual([[{ text: '📚 Потоки', disabled: {} }]]);
+    expect(guest.last().text).toContain('Потоки курсов');
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('stream/catalog');
+
+    const catalog = await guest.press('⬅️ Назад в школу');
+    expect(guest.last().message_id).toBeGreaterThan(catalog.message_id);
+    expect(guest.last().text).toContain('U7 School');
+
+    const lastHub = await guest.press('↩️ Главное меню');
+    expect(
+      guest.lines().find((l) => l.message_id === lastHub.message_id)?.keyboard,
+    ).toEqual([[{ text: '↩️ Главное меню', disabled: {} }]]);
+    expect(guest.last().text).toContain('Главное меню');
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
   });
 
-  beforeEach(() => {
-    transport.reset();
-  });
+  test('P1-18: у школы нет отзывов — заглушка с кнопкой «Назад в школу»', async () => {
+    world = await BridgeWorld.create('school-empty-e2e', {
+      world: WORLD_WITHOUT_REVIEWS,
+    });
+    const guest = world.person(GUEST_TG);
+    await guest.say('/start');
+    await guest.press('🏫 Школа');
+    expect(guest.last().text).toContain('U7 School');
 
-  afterAll(async () => {
-    await app.cleanup();
+    await guest.press('💬 Отзывы');
+
+    expect(guest.last().text).toContain('💬 Пока нет отзывов о школе.');
+    expect(
+      guest
+        .last()
+        .keyboard.flat()
+        .some((b) => b.text === '⬅️ Назад в школу'),
+    ).toBe(true);
   });
 
   test('P1-19: имя ментора и автора не нашлось — подставляется «неизвестно»', async () => {
-    const reviews = await transport.pressRaw(
-      GUEST_TG,
-      Screen.of(await openSchool(transport, GUEST_TG)).button('Отзывы').code,
-    );
+    world = await BridgeWorld.create('school-unknown-names-e2e', {
+      world: WORLD_WITH_UNKNOWN_NAMES,
+    });
+    const guest = world.person(GUEST_TG);
+    await guest.say('/start');
+    await guest.press('🏫 Школа');
 
-    const text = String(reviews.screen?.text);
+    await guest.press('💬 Отзывы');
+
+    const text = guest.last().text;
     expect(text).toContain('👨‍🏫 Ментор: неизвестно');
     expect(text).toContain('👤 От: неизвестно');
-    // Поток отзыва — реальный поток школы, его имя находится
     expect(text).toContain('📚 Поток: JS Core');
     expect(text).toContain('Отзыв без имён');
   });

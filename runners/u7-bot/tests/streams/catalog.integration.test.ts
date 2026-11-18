@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { AppController } from '@u7-scl/bot/app/app-controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
 import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import type { TestApp } from '@u7-scl/test-helpers/test-app';
 import { createTestApp } from '@u7-scl/test-helpers/test-app';
 import {
@@ -34,7 +34,7 @@ describe('CatalogStory (интеграционный)', () => {
     app = await createTestApp('streams-catalog-int');
     const streamController = new StreamsController();
     const appController = new AppController(SCHOOL_GROUP_URL);
-    const schoolController = new SchoolController();
+    const schoolController = new LegacySchoolHub();
     transport = createTestBotTransport(app, [
       appController,
       streamController,

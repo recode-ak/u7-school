@@ -1,5 +1,12 @@
+import { ConsoleLogger } from '@u7-scl/core/shared';
+import type { Bot } from 'grammy';
+import type { BotContext } from '../context';
+import { LegacyBotRoutes } from '../infra/legacy-bot-routes';
 import { BotDispatcher } from './bot-dispatcher';
-import type { SchoolBridgeDispatcherSpec } from './bridge.types';
+import type {
+  SchoolBridgeDispatcherSpec,
+  SchoolBridgeInstallSpec,
+} from './bridge.types';
 import { Handoffs } from './handoffs';
 import { LegacyExits } from './legacy-exits';
 import { SchoolBridgeController } from './school-bridge-controller';
@@ -20,5 +27,28 @@ export class SchoolBridge {
 
   dispatcher(spec: SchoolBridgeDispatcherSpec): BotDispatcher {
     return new BotDispatcher({ ...spec, handoffs: this.handoffs });
+  }
+
+  /**
+   * Ставит мост в бота: диспетчер — раньше маршрутов старого механизма,
+   * иначе апдейт беседы достался бы им. Единственная точка установки.
+   */
+  install(bot: Bot<BotContext>, spec: SchoolBridgeInstallSpec): BotDispatcher {
+    const { legacy, openSchool, logger, routesLogger, devPanel } = spec;
+    const dispatcher = this.dispatcher({
+      legacy,
+      openSchool,
+      logger,
+      ...(devPanel
+        ? { substitute: (u: unknown) => devPanel.substitute(u) }
+        : {}),
+    });
+    bot.use((ctx, next) => dispatcher.receive(ctx.update, next));
+    new LegacyBotRoutes({
+      transport: legacy,
+      logger: routesLogger ?? new ConsoleLogger(),
+      ...(devPanel ? { devPanel } : {}),
+    }).install(bot);
+    return dispatcher;
   }
 }

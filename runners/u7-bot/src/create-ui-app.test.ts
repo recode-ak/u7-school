@@ -2,6 +2,7 @@ import { describe, expect, mock, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/app';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { GuestCaller, UserCaller } from 'dmg-core';
+import { SchoolBridge } from './bridge/school-bridge';
 import { U7BotController } from './core/u7-bot-controller';
 import type { U7BotUiStory } from './core/u7-bot-ui-story';
 import { createUiApp, type UiAppSource } from './create-ui-app';
@@ -56,6 +57,7 @@ describe('createUiApp — регистрация SchoolController', () => {
     const { source } = makeSource();
     const uiBundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
+      schoolController: new SchoolBridge().controller,
     });
 
     expect(uiBundle.schoolController).toBeDefined();
@@ -68,6 +70,7 @@ describe('createUiApp — регистрация SchoolController', () => {
     const { source } = makeSource();
     const { resolve } = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
+      schoolController: new SchoolBridge().controller,
     });
 
     expect(resolve.botAdminUuid).toBe(BOT_ADMIN_UUID);
@@ -79,7 +82,10 @@ describe('createUiApp — админ бота', () => {
     const { source } = makeSource({ unresolvable: [BOT_ADMIN_UUID] });
 
     await expect(
-      createUiApp(source, { botAdminUuid: BOT_ADMIN_UUID }),
+      createUiApp(source, {
+        botAdminUuid: BOT_ADMIN_UUID,
+        schoolController: new SchoolBridge().controller,
+      }),
     ).rejects.toThrow(
       `BOT_ADMIN_UUID не найден: пользователь ${BOT_ADMIN_UUID} не существует`,
     );
@@ -91,6 +97,7 @@ describe('createUiApp — actorResolver', () => {
     const { source, resolveByTelegramId } = makeSource();
     const { resolve: uiResolve } = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
+      schoolController: new SchoolBridge().controller,
     });
 
     const actor = await uiResolve.actorResolver(555);
@@ -105,6 +112,7 @@ describe('createUiApp — actorResolver', () => {
     const { source } = makeSource();
     const { resolve } = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
+      schoolController: new SchoolBridge().controller,
     });
 
     expect(await resolve.actorResolver(404)).toBeNull();

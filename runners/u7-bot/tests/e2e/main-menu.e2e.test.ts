@@ -9,16 +9,18 @@ import {
 import { AppController } from '@u7-scl/bot/app/app-controller';
 import { CoursesController } from '@u7-scl/bot/courses/controller';
 import { LearningController } from '@u7-scl/bot/learning/controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
 import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import type { DialogResponse } from '@u7-scl/core/ui';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import type { TestApp } from '@u7-scl/test-helpers/test-app';
 import { createTestApp } from '@u7-scl/test-helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
 } from '@u7-scl/test-helpers/test-bot-transport';
+import { Handoffs } from '../../src/bridge/handoffs';
+import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
@@ -38,6 +40,7 @@ const ADMIN_TELEGRAM_ID = 1005;
 describe('Главное меню (интеграционные)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
+  let bridgeTransport: TestBotTransport;
   let guest: U7BotActor;
   let student: U7BotActor;
   let mentor: U7BotActor;
@@ -47,14 +50,21 @@ describe('Главное меню (интеграционные)', () => {
     const streamController = new StreamsController();
     const courseController = new CoursesController();
     const appController = new AppController(SCHOOL_GROUP_URL);
-    const schoolController = new SchoolController();
     const learningController = new LearningController();
     transport = createTestBotTransport(app, [
       appController,
-      schoolController,
+      new LegacySchoolHub(),
       streamController,
       courseController,
       learningController,
+    ]);
+    // Вход школы — мост-контроллер: состав меню гостя проверяется на нём.
+    bridgeTransport = createTestBotTransport(app, [
+      new AppController(SCHOOL_GROUP_URL),
+      new SchoolBridgeController(new Handoffs()),
+      new StreamsController(),
+      new CoursesController(),
+      new LearningController(),
     ]);
     guest = await app.userByTelegramId(1001);
     student = await app.userByTelegramId(1003);
@@ -70,7 +80,7 @@ describe('Главное меню (интеграционные)', () => {
   });
 
   test('состав меню гостя: «🏫 Школа» (10), «📖 Курсы» (12), нет «📚 Потоки курсов» и «💬 Сообщество школы»', async () => {
-    const menu = await transport.collectMainMenu(guest);
+    const menu = await bridgeTransport.collectMainMenu(guest);
 
     const schoolBtn = menu.find((i) => i.text === '🏫 Школа');
     expect(schoolBtn).toBeDefined();
@@ -374,8 +384,10 @@ describe('E2E: системные команды приложения (app)', ()
     const appController = new AppController(SCHOOL_GROUP_URL, [
       ADMIN_TELEGRAM_ID,
     ]);
-    const schoolController = new SchoolController();
-    transport = createTestBotTransport(app, [appController, schoolController]);
+    transport = createTestBotTransport(app, [
+      appController,
+      new LegacySchoolHub(),
+    ]);
     guest = await app.userByTelegramId(1001);
     student = await app.userByTelegramId(1003);
     admin = await app.userByTelegramId(ADMIN_TELEGRAM_ID);

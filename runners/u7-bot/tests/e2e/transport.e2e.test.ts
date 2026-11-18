@@ -9,10 +9,10 @@ import {
 import { AppController } from '@u7-scl/bot/app/app-controller';
 import { CoursesController } from '@u7-scl/bot/courses/controller';
 import { MentorController } from '@u7-scl/bot/mentor/controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import { md, mdRaw } from '@u7-scl/core/shared';
 import type { DialogResponse } from '@u7-scl/core/ui';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import { TempDir } from 'dmg-core/testing';
 import type { Api } from 'grammy';
 import type { BotContext } from '../../src/context';
@@ -74,7 +74,7 @@ describe('E2E: транспорт — нажатия и ввод', () => {
     app = await createTestApp('transport-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new CoursesController(),
       new MentorController(),
     ]);
@@ -200,7 +200,7 @@ describe('E2E: транспорт — рендер-политика §5', () => 
     app = await createTestApp('transport-render-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new CoursesController(),
     ]);
     guest = await app.userByTelegramId(GUEST_TG);
@@ -309,7 +309,7 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
     app = await createTestApp('transport-failures-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new CoursesController(),
       new MentorController(),
     ]);
@@ -579,7 +579,7 @@ describe('E2E: транспорт — команда без записи пол�
       async (tgId) => (tgId === GHOST_TG ? null : app.userByTelegramId(tgId)),
       [
         new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
-        new SchoolController(),
+        new LegacySchoolHub(),
         new CoursesController(),
         new MentorController(),
       ],

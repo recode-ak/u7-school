@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/app';
 import { AppController } from '@u7-scl/bot/app/app-controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import type { TestApp } from '@u7-scl/test-helpers/test-app';
 import { createTestApp } from '@u7-scl/test-helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
 } from '@u7-scl/test-helpers/test-bot-transport';
+import { Handoffs } from '../../src/bridge/handoffs';
+import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 const NEW_TG = 9001;
@@ -26,7 +27,7 @@ describe('E2E: гост-регистрация и подписка сообще�
     app = await createTestApp('guest-registration-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new SchoolBridgeController(new Handoffs()),
     ]);
   });
 

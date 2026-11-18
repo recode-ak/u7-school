@@ -10,11 +10,11 @@ import { AppController } from '@u7-scl/bot/app/app-controller';
 import { CoursesController } from '@u7-scl/bot/courses/controller';
 import { LearningController } from '@u7-scl/bot/learning/controller';
 import { MentorController } from '@u7-scl/bot/mentor/controller';
-import { SchoolController } from '@u7-scl/bot/school/controller';
 import { StreamsController } from '@u7-scl/bot/streams/controller';
 import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import type { DialogResponse } from '@u7-scl/core/ui';
 import { Role } from '@u7-scl/domain/user/testing';
+import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import { Screen } from '@u7-scl/test-helpers/screen';
 import type { TestApp } from '@u7-scl/test-helpers/test-app';
 import { createTestApp } from '@u7-scl/test-helpers/test-app';
@@ -65,7 +65,7 @@ describe('E2E: Витрина для любопытного', () => {
     const streamController = new StreamsController();
     const courseController = new CoursesController();
     const appController = new AppController(SCHOOL_GROUP_URL);
-    const schoolController = new SchoolController();
+    const schoolController = new LegacySchoolHub();
     const learningController = new LearningController();
     const mentorController = new MentorController();
     transport = createTestBotTransport(app, [
@@ -412,7 +412,7 @@ describe('E2E: Витрина — только завершённые поток
     app = await createTestApp('curious-only-finished', WORLD_ONLY_FINISHED);
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new StreamsController(),
       new CoursesController(),
     ]);
@@ -463,7 +463,7 @@ describe('E2E: Витрина — потоков нет совсем', () => {
     app = await createTestApp('curious-no-streams', WORLD_WITHOUT_STREAMS);
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new StreamsController(),
       new CoursesController(),
     ]);
@@ -574,7 +574,7 @@ describe('E2E: Витрина — пустая программа и пропа�
     app = await createTestApp('curious-empty-program', WORLD_EMPTY_PROGRAM);
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new SchoolController(),
+      new LegacySchoolHub(),
       new StreamsController(),
       new CoursesController(),
     ]);
