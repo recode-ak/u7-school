@@ -47,7 +47,7 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 - [x] Task: Общий блок проекта (`.agents-core/common.md`, `bun run agents:sync`) — абзац о срезе UI для процессных ролей: вход — `llms.txt` и гайды пакета `dmg-ui`, образец — его учебный набор UI; ревью среза UI — по чеклистам и ловушкам гайдов (правила `UI`/`CH`/`TG` машинные, их гоняет `arch:check`) `aefa2b1`
 - [x] Task: Red-тест и проверка «`dmg-ui` импортируется только по входам пакета» — красная на фикстуре `fc7bd2c`
 - [x] Task: Ревью фазы и правки `c1eefd2`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 Критерии фазы: `check` зелёный, число тестов и итог `arch:check` — как в базовой линии; `dmg:check` и `agents:check` зелёные; `AGENTS.md` показывает новую версию; все входы `dmg-ui` импортируются из раннера.
 
