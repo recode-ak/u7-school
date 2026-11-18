@@ -15,6 +15,11 @@
 
 ---
 
+- [?] **Кандидат: переход контроллеров на `dmg-ui` — `courses` → `peer-review` → `streams` → `learning`, затем `mentor`; трек на контроллер, после вехи `school`**
+*Заготовка: [./roadmap/controllers-transition.md](./roadmap/controllers-transition.md)*
+
+---
+
 - [?] **Кандидат: структурный текст — блоки сообщения в `chat-ui` (заголовок, список, таблица, код), разбор markdown контента, «богатые» сообщения Telegram; отложен надолго (вне этапа 3, [roadmap.md](./roadmap.md)). Медиа и вложения — не входят**
 *Заготовка: [./roadmap/dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md)*
 

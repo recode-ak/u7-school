@@ -11,11 +11,14 @@
 Порядок — по [roadmap.md](./roadmap.md); правит Нурболат. Пункт в очереди — согласие создать трек из кандидата.
 
 1. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — **другой репо** (правило 3)
-2. Переход контроллеров по образцу, включая уроки — заготовки нет: spec по [roadmap.md](./roadmap.md) этап 3 п. 2
-3. `dmg-core`: форма по схеме входа UC — **другой репо**
-4. Контроллер `mentor`
-5. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
-6. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление `ui-spec.md` и `@u7-scl/core`
+2. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
+3. Контроллер `peer-review` — там же
+4. Контроллер `streams` — там же
+5. Контроллер `learning` — там же
+6. `dmg-core`: форма по схеме входа UC — **другой репо**
+7. Контроллер `mentor` — там же
+8. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
+9. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление `@u7-scl/core`
 
 ## Правила
 
