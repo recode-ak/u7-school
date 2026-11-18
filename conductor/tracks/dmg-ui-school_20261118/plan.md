@@ -1,6 +1,6 @@
 # План: `dmg-ui-school` — веха `school`: первый контроллер на `dmg-ui`
 
-Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-school.md](../../roadmap/dmg-ui-school.md) (удаляется при завершении трека). Черновик плана дал `dmg-tech-lead`; spec утверждена Нурболатом 2026-11-18. Постоянные вводные перехода — [agents.md](../../architecture/agents.md) §9.1.
+Spec — [spec.md](./spec.md). Разбор — заготовка `roadmap/dmg-ui-school.md` (удалена в Ф8; таблица «Идеи нынешнего бота» и «не проверено» — в [controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md)). Черновик плана дал `dmg-tech-lead`; spec утверждена Нурболатом 2026-11-18. Постоянные вводные перехода — [agents.md](../../architecture/agents.md) §9.1.
 
 ## Порядок простым списком
 
@@ -165,8 +165,8 @@ Spec — [spec.md](./spec.md). Разбор — заготовка [dmg-ui-schoo
 - [~] Task: Ручная проверка — Нурболат, по чек-листу; находки — правками до закрытия трека
 - [ ] Task: Роль `dmg-ui-author` — встраивание в процесс по [agent-roles.md](../../architecture/agent-roles.md) §4.1: текст сверен с итогом трека (мост, включение в боте); гейт после роли (`GATED_AGENTS` в `scripts/subagent-gate.ts`, `matcher` хука в `.claude/settings.json`); таблица «шаг → роль» скила `conductor-implement`; конвейер [agents.md](../../architecture/agents.md) §3; режим UI скила `architecture` ведёт в документы `dmg-ui`
 - [ ] Task: «Пилот ролей» в `summary.md` — строка на каждый вызов роли за трек; итог по `dmg-security-auditor` (критерии [agent-roles.md](../../architecture/agent-roles.md) §5)
-- [ ] Task: Запись в решениях пакета о заморозке контракта канала (D-UI-5) — заморожен или что мешает; кандидаты в долг пакета (кнопка-ссылка у вида, имена в сигнале сообщества, хранилище бесед в пакете); триггеры «веха школы» у DEBT-UI-25, 27, 28 (ссылка-приглашение, миграция группы, отклонить заявку) переписаны: веха их не гасит — контроллер потоков
-- [ ] Task: Записи u7-school — `roadmap.md`, `dmg-ui-entry.md`, режим UI скила `architecture`, `conductor/architecture/ui/` (таблица «Идеи нынешнего бота»), `ui-manifests.md` (имена манифестов — как в пакете), долг, `AGENTS.md`, `CHANGELOG.md`; заготовка `dmg-ui-school.md` удаляется
+- [x] Task: Запись в решениях пакета о заморозке контракта канала (D-UI-5) — заморожен или что мешает; кандидаты в долг пакета (кнопка-ссылка у вида, имена в сигнале сообщества, хранилище бесед в пакете); триггеры «веха школы» у DEBT-UI-25, 27, 28 (ссылка-приглашение, миграция группы, отклонить заявку) переписаны: веха их не гасит — контроллер потоков — не заморожен, D-UI-91; долг DEBT-UI-46 (кнопка-ссылка), 47 (сведения о человеке в сигнале), 48 (хранилище бесед) `dmg-ui d314391`
+- [x] Task: Записи u7-school — `roadmap.md`, `dmg-ui-entry.md`, режим UI скила `architecture`, `conductor/architecture/ui/` (таблица «Идеи нынешнего бота»), `ui-manifests.md` (имена манифестов — как в пакете), долг, `AGENTS.md`, `CHANGELOG.md`; заготовка `dmg-ui-school.md` удаляется; таблица «Идеи» — в [controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md); `AGENTS.md` без правок (внесено в Ф1–Ф4) `a448345`
 - [ ] Task: Финальный гейт — `bun run check`, сравнение с базовой линией; триаж и `summary.md`: «было → стало», «чего мост не воспроизводит», расклад для релиза (сессии `data/bot`, каталог бесед, `WEBHOOK_SECRET`, непроверенное на живом Telegram)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8' (Protocol in workflow.md)
 
