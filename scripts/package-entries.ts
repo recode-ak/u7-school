@@ -7,7 +7,13 @@
  */
 import { type DomainFile, importsOf } from './domain-check';
 
-/** Входы одного пакета и проверка импортов кода проекта по ним. */
+/**
+ * Входы одного пакета и проверка импортов кода проекта по ним.
+ *
+ * Ограничения: разбор текстовый (`importsOf`) — `require(…)` не виден, импорт в
+ * комментарии или строке считается импортом; путь через `node_modules/.bun/…`
+ * не ловится; вход-шаблон (`./*`) не поддержан — `fromExports` отказывает.
+ */
 export class PackageEntries {
   private readonly entries: ReadonlySet<string>;
 
@@ -28,7 +34,11 @@ export class PackageEntries {
     rule: string,
     exports: Readonly<Record<string, unknown>>,
   ): PackageEntries {
-    const entries = Object.keys(exports).map((key) =>
+    const keys = Object.keys(exports);
+    if (keys.some((key) => key.includes('*'))) {
+      throw new Error(`${name}: вход-шаблон в exports не поддержан`);
+    }
+    const entries = keys.map((key) =>
       key === '.' ? name : `${name}/${key.slice(2)}`,
     );
     return new PackageEntries(name, rule, entries);

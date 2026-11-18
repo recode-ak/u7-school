@@ -124,7 +124,10 @@ export async function runDebtCheck(root = '.'): Promise<string[]> {
 /** Внешние пакеты, которые код проекта импортирует только по входам: пакет → ID решения. */
 const ENTRY_PACKAGES = { 'dmg-ui': 'D-UI-1' } as const;
 
-/** Импорт внешних пакетов мимо входов (`ENTRY_PACKAGES`) — по всему коду проекта и тестам раннеров. */
+/**
+ * Импорт внешних пакетов мимо входов (`ENTRY_PACKAGES`): исходники `SOURCE_GLOBS`
+ * (тесты рядом с кодом в `src` — тоже) и `src`/`tests` раннеров.
+ */
 async function runEntriesCheck(
   root: string,
   files: readonly DomainFile[],

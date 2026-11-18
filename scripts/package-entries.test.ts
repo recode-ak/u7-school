@@ -46,6 +46,24 @@ describe('PackageEntries: импорт пакета только по входа
     ]);
   });
 
+  it('import type, реэкспорт всего и импорт ради побочного эффекта — по входу без нарушений, мимо входа — нарушение', () => {
+    const files = [
+      file(
+        'runners/u7-bot/src/c.ts',
+        "import type { A } from 'dmg-ui/chat-ui';\nexport * from 'dmg-ui';\nimport 'dmg-ui/tg-bot/testing';\nimport type { B } from 'dmg-ui/';",
+      ),
+    ];
+    expect(DMG_UI.check(files)).toEqual([
+      "D-UI-1: runners/u7-bot/src/c.ts:4: dmg-ui — только по входам пакета (import 'dmg-ui/')",
+    ]);
+  });
+
+  it('вход-шаблон в exports — отказ', () => {
+    expect(() =>
+      PackageEntries.fromExports('x', 'R', { './*': './src/*.ts' }),
+    ).toThrow('x: вход-шаблон в exports не поддержан');
+  });
+
   it('пакет с похожим именем не считается', () => {
     const files = [
       file('runners/u7-bot/src/a.ts', "import { B } from 'dmg-ui-extra/x';"),

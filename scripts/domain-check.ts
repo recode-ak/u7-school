@@ -31,6 +31,7 @@ const SHARED = 'shared';
 const IMPORT_RE =
   /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
 
+/** Импорт в файле: строка спецификатора и номер строки. */
 export interface ImportRef {
   spec: string;
   line: number;
