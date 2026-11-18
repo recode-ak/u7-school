@@ -284,3 +284,39 @@ Id в графе: `openSchoolUi`, `openSchoolUi/school`, `openSchoolUi/school/{e
 Opus, `high`. Отклонений и эскалаций нет; Q1 — стратегический, дёшево переиграть. Кандидат в чистку тестов: `runners/u7-bot/tests/e2e/pagination.e2e.test.ts:237` (P8-44) может дублировать `platform/core/src/ui/bot/dialog-cache.test.ts` по эпохе кэша — решить в Ф6.
 
 Второй проход (после ответа на Q1 = B, Opus): разделы под пакет `ui/open-school`; отступления от вводных orchestrator — п. 12 «Решений orchestrator»; новых вопросов Нурболату нет; риск п. 10 закрывается гейтом шага 1.
+
+### `dmg-test-designer` (red-тесты)
+
+Opus, `high`. Восемь файлов, все красные по делу (семь — нет модуля или экспорта, граф — поведение); прежние зелёные (подпроцесс графа, 5 тестов `arch-check.test.ts`, 36 старых тестов школы) — зелёные. Файлы: тесты кода `ui/open-school/src/school/school-{hub,info,reviews}.code.test.ts` (10 + 4 + 20) и `school-facts.test-kit.ts`; снимки и точечные проверки `runners/u7-bot/src/ui/bot/open-school-bot.preview.test.ts` (20, 8 снимков); мир `runners/u7-bot/tests/helpers/ui-chat-world.ts` (`UiChatWorld`, `UiChatPerson`) и сценарий `runners/u7-bot/tests/ui/school-screens.story.test.ts` (4, мир `core-education`, 3 отзыва); граф `scripts/open-school.graph.test.ts` (+3); сцены `scripts/arch-check.test.ts` (+2: CH-02/TG-05, UI-05); `scripts/ui-code-scanner.test.ts` (8; контракт `new UiCodeScanner().check(files: {path,text}[]): string[]`).
+
+Отступления: модули UI в сценах `arch-check.test.ts` грузятся `await import` (статический импорт уронил бы зелёные тесты файла); сцена UI-* собрана через `UiAppDef.define` + `UiGraphProvider` и проверяет только UI-05; тесты фиксируют решения, которых бриф не называл, — пустые отзывы `{ index: 0, total: 0 }`, порядок id `getUsersByIds` `[ментор, автор]`, выход без данных `{ kind: 'exited', exit }`. Bun 1.4.4: при `CI=true` без файла снимка тест падает, но создаёт `.snap` из одной шапки — первый зелёный прогон без `CI`, пустой `.snap` удалить. Кандидатов в чистку нет.
+
+### Автор (`general-purpose`, Opus)
+
+Все red-тесты зелёные. Пакет `ui/open-school/src`: `index.ts` (Def набора, модуля, сторис, трёх экранов, `OpenSchoolCodes`, `SchoolFacts`; реэкспорт `OpenSchoolAppDef` из заготовки убран), `open-school-ui.set.ts`, `open-school-codes.ts` (ленивый `import()`), `school/` — тип, сторис, UI-модуль, три экрана и код. Раннер `runners/u7-bot/src/ui/bot/`: приложение, точки входа, `ChatViews`, три представления, 8 снимков. `visible: true` — три строки домена. `scripts/`: `open-school-ui.graph.ts`, `ui-code-scanner.ts`, `providers` в графе, `SOURCE_GLOBS` с `ui`, сканер в `runDomainCheck`. `biome.json`: CODE-02 на `ui/*/src/**` и `runners/*/src/ui/**`, ARC-09 на `ui/*/src/**`, `noRestrictedImports` с белым списком (код и отдельно тесты с `*.test-kit.ts`).
+
+Отступления: `scripts/ui-code-scanner.ts` — в `DEBT_LAYOUT.exclude` (`C-DEBT-41` в строке нарушения иначе ловит `DebtChecker`); `@u7-scl/domain/<m>/testing` разрешён всему коду пакета (как в списке Р-11). Решения сверх брифа: подписи с эмодзи — в `label` действий ScreenDef (один источник текста); метки сведений жирные, строки через абзац; заголовок отзывов жирный, « · i/N» — обычным; поток не среди потоков школы → «неизвестно»; ментор и автор — один человек → один id; пустые имена менторов отбрасываются, пустой сайт = нет сайта; подписи выходов «К потокам», «В главное меню». Правка red-теста: импорты сцен `arch-check.test.ts` подняты наверх, проверки те же. Кандидат в чистку: `school-hub.code.test.ts` «все четыре действия доступны» — умолчание платформы (TST-09).
+
+Гейт orchestrator: `check` корня — 3514 pass, 0 fail (база Ф1 — 3443); `ui/open-school` — 34 pass; `arch:check` — 0; `graph` — 190 узлов, 248 рёбер (база 172/230).
+
+### `dmg-reviewer` (ревью фазы)
+
+Opus, `high`. `error` нет; 2 `warn`, 13 `info`. Проверено без расхождений: `dependencies` пакета = импорты; `index.ts` не отдаёт код экранов; белый список `biome.json` = `UiCodeScanner` = D-OS-1 (`../runners` ловит только сканер — для раннего сигнала допустимо); `visible` — три строки; «Старый тест → новый» покрыт; тексты и подписи совпадают с прежним кодом; `controllers/school/**`, e2e не тронуты, `TelegramMenu.publish` нет.
+
+| ID | Место | Суть | Severity | Решение orchestrator |
+|---|---|---|---|---|
+| CODE-04 | комментарии `ui/open-school/src/**`, `runners/u7-bot/src/ui/**`, `scripts/open-school-ui.graph.ts`, мир, шапки тестов | ссылки на бриф трека (`Р-N`, «red-тест брифа», «Ф4») — повиснут после архива; эталон их размножит | warn | исправить: суть словами или постоянные ID |
+| TST-08 | `open-school-bot.preview.test.ts:106-191` | точечные проверки повторяют снимок | warn | убрать повторы, оставить `link`, жирный, нет `back`, нет индикатора, «неизвестно» |
+| TST-09 | `school-hub.code.test.ts:154`; `school-screens.story.test.ts:339`; `open-school-bot.preview.test.ts:92` | проверяют умолчания платформы и фикстуру | info | удалить |
+| TST-08/TST-04 | `school-screens.story.test.ts:273-315` | 43 строки, поля карточки повторяют код и снимок | info | сократить до проводки |
+| TST-09 | `school-info.code.test.ts:218`, `school-reviews.code.test.ts:231-232` | `toBeUndefined` после `toEqual` не различает отсутствие ключа | info | `toStrictEqual` / `'x' in` |
+| TST-09 | `open-school.graph.test.ts` (`reads`) | пересказывает `reads` манифеста | info | оставить: критерий брифа (рёбра `presents` и `reads`) |
+| ERR-07 | `school-hub.code.ts:50` | отказ `getUsersByIds` без следа | info | без правки: непредвиденный сбой пишет сервер UC, бизнес-отказа у UC нет |
+| D-OS-1 | `scripts/ui-code-scanner.ts:101-109` | канал пропускает прежний UI раннера (`@u7-scl/bot/*`, `../../core`, `../../controllers`) | info | расширить запрет канала; D-OS-1 в `rules.md` и `decisions.md` уточнён |
+| — | `school-reviews.screen.ts:12-20` | `picklist` — ручная копия `StudentOutcome` | info | `satisfies readonly StudentOutcome[]` |
+| ARC-12/CODE-04 | `open-school-bot.const.ts:5-6` | «долг моста» без ID | info | вписать ID в Ф5 (запись долга моста) |
+| — | `school-reviews.view.ts:30` | `data === undefined` слит с «нет отзывов» | info | как у хаба и сведений — `label` |
+| — | `school-info.code.ts:27` | ветка `site === ''` мёртвая (`createSchool` отбрасывает пустой сайт) | info | удалить |
+| проект | `scripts/domain-arch.ts:16` | свободная функция `srcDirs` | info | одно выражение |
+
+Исключение сканера из `DEBT_LAYOUT`: оправдано, но честнее причина без ID долга — исключение снять, причина `AsyncLocalStorage` — «скрытое состояние вызова старого механизма (D-76)». Решение orchestrator — так. Кандидаты в чистку закрываются правками этой фазы, записей T-DEBT нет. Кандидат в машинную проверку (ratchet): ссылки `Р-\d+`/«брифа» в комментариях `src` — если повторится в следующем срезе UI.
