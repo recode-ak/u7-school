@@ -5,7 +5,6 @@ import {
   authorLabel,
   OUTCOME_LABELS,
   renderReviewCard,
-  renderSchoolReviewCard,
   reviewDate,
   rolesOf,
 } from './review-render';
@@ -77,19 +76,5 @@ describe('рендер карточек (MarkdownV2)', () => {
     expect(s).toContain('📚 Поток: JS Core \\(поток 1\\)');
     expect(s).toContain('📅 Дата: 21\\.09\\.2026');
     expect(s).toContain('\\*супер\\*');
-  });
-
-  test('renderSchoolReviewCard: дата — в зоне школы (19:00Z — уже следующие сутки)', () => {
-    const text = renderSchoolReviewCard({
-      mentorName: 'Ментор',
-      authorName: 'Анна',
-      direction: 'student_mentor',
-      streamTitle: 'JS',
-      createdAt: Date.parse('2026-09-21T19:00:00Z'),
-      zone: ZONE,
-      text: 'Хорошо',
-    });
-    assertMarkdownV2Safe(text);
-    expect(String(text)).toContain('📅 Дата: 22\\.09\\.2026');
   });
 });

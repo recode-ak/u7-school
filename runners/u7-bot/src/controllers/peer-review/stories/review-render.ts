@@ -64,22 +64,3 @@ export function renderReviewCard(args: {
 
 💬 «${args.text}»`;
 }
-
-/** Карточка одного отзыва для SH03 «Отзывы по потокам школы». */
-export function renderSchoolReviewCard(args: {
-  mentorName: string;
-  authorName: string;
-  direction: ReviewDirection;
-  authorOutcome?: StudentOutcome;
-  streamTitle: string;
-  createdAt: number;
-  text: string;
-  zone: LocalZone;
-}): MdText {
-  return md`👨‍🏫 Ментор: ${args.mentorName}
-👤 От: ${args.authorName} \\(${authorLabel(args)}\\)
-📚 Поток: ${args.streamTitle}
-📅 Дата: ${reviewDate(args.createdAt, args.zone)}
-
-💬 «${args.text}»`;
-}

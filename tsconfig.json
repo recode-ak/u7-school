@@ -49,7 +49,6 @@
       "@u7-scl/bot/app/*": ["./runners/u7-bot/src/controllers/app/*"],
       "@u7-scl/bot/courses/*": ["./runners/u7-bot/src/controllers/courses/*"],
       "@u7-scl/bot/streams/*": ["./runners/u7-bot/src/controllers/streams/*"],
-      "@u7-scl/bot/school/*": ["./runners/u7-bot/src/controllers/school/*"],
       "@u7-scl/bot/learning/*": ["./runners/u7-bot/src/controllers/learning/*"],
       "@u7-scl/bot/mentor/*": ["./runners/u7-bot/src/controllers/mentor/*"],
       "@u7-scl/test-helpers/*": ["./runners/u7-bot/tests/helpers/*"]
