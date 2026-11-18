@@ -42,9 +42,6 @@ class LegacySchoolHubStory extends U7BotUiStory {
         ]),
       );
     }
-    if (action === 'streams') {
-      return { delegate: { path: Routes.stream.catalogList } };
-    }
     return this.unknownCommand(action, actor, session);
   }
 }

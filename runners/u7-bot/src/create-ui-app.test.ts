@@ -52,7 +52,7 @@ function makeSource(opts: { unresolvable?: string[] } = {}) {
   return { source, resolve, resolveByTelegramId };
 }
 
-describe('createUiApp — регистрация SchoolController', () => {
+describe('createUiApp — контроллер school (мост)', () => {
   test('собирает UiAppBundle с schoolController и school в resolve', async () => {
     const { source } = makeSource();
     const uiBundle = await createUiApp(source, {
@@ -121,14 +121,14 @@ describe('createUiApp — actorResolver', () => {
 
 describe('createUiApp — подмена контроллера school', () => {
   /** Контроллер с именем `school` без сторис — подменяет прежний. */
-  class StubSchoolController extends U7BotController {
+  class StubSchoolSlot extends U7BotController {
     readonly name = 'school';
     protected override readonly stories: U7BotUiStory[] = [];
   }
 
   test('переданный schoolController стоит в сборке и в uiApp', async () => {
     const { source } = makeSource();
-    const stub = new StubSchoolController();
+    const stub = new StubSchoolSlot();
 
     const bundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,

@@ -198,3 +198,19 @@ Orchestrator принял все восемь без правок (2026-11-19).
 - `runners/u7-bot/tests/helpers/test-bot-transport.ts:296-298,637-641` — закрывается вместе с T-DEBT-17.
 
 ## Отчёты
+
+### `dmg-test-designer` (Sonnet, `low`)
+
+R1 (4 теста `install`) и R2 (7 тестов группы в мост-контроллере, P1-45/46/48 и «вступление незнакомого в группу школы» в e2e) — 15 red по делу; прочее зелёное сразу: новый `school.e2e` (3 теста), заглушка `LegacySchoolHub`, перевод соседей, P8-44 снят. Отклонения: второй стенд `bridgeTransport` в `main-menu.e2e` для состава меню гостя; `guest-registration.e2e` на мост-контроллере (проверяет группу); тест «группа → pass» снят (покрыт «чужая группа → pass»); `afterEach` с возвратом глобального логгера в блоке группы.
+
+### Автор 2a (`migrator`, Sonnet, `low`)
+
+`SchoolBridge.install`, `SchoolBridgeInstallSpec`, `main.ts`, обязательный `schoolController`, группа сообщества дословно, хвост `BridgeWorld` → `install`. Зелёный с первого гейта: 3618 pass. Отклонение: `routesLogger?` — у `LegacyBotRoutes` логгер `@u7-scl/core/shared`, у диспетчера — `dmg-core`; `main.ts` передаёт явно.
+
+### Автор 2b (`migrator`, Sonnet, `low`)
+
+Сверка таблицы «Было → станет» — все строки закрыты; удалён каталог `controllers/school/`, `renderSchoolReviewCard`, `Routes.school.info/reviews`, алиас `tsconfig.json`. Зелёный с первого гейта: 3581 pass, граф 190/248. Проверка Р-9: в `ui/open-school/src`, `src/ui`, `src/bridge` из признаков C-DEBT-41 — только `BotRequestContext.run` в тестах ошибок группы мост-контроллера.
+
+### `dmg-reviewer` (Sonnet) — `error` нет
+
+Таблица «Было → станет» выполнена, сценарии не потеряны; критерии 3, 4, 7, 9 сверены; перенос группы дословный; правила без нарушений. Minor: (1) grep `controllers/school` попадает в строку-фикстуру `scripts/ui-code-scanner.test.ts:162` — оставлено (не код); (2) мёртвая ветка `streams` заглушки — удалена. Question: `routesLogger?` — оставлено (`main.ts` передаёт явно). Остатки имён старой школы в `create-ui-app.test.ts` — исправлены; `app-controller.ts:26,105` — Ф8. Кандидат в чистку: `group-events.e2e` P1-45…P1-48 частично дублирует тесты мост-контроллера — уходит в Ф7 (перенос на сигналы).
