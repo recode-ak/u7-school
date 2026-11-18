@@ -31,6 +31,7 @@ import {
   domainGraphOf,
 } from './domain-check';
 import { PackageEntries } from './package-entries';
+import { UiCodeScanner } from './ui-code-scanner';
 
 /**
  * Приложения под проверкой по Def и файлам модулей (D-97): состав приложения —
@@ -44,7 +45,7 @@ export const ARCH_APPS: readonly ArchApp[] = [ExampleArch, DomainArch];
  * скриптов — в них маркеры долга встречаются как данные).
  */
 const SOURCE_GLOBS = [
-  '{platform,modules,authoring,runners}/*/src/**/*.ts',
+  '{platform,modules,authoring,runners,ui}/*/src/**/*.ts',
   'domain/src/**/*.ts',
   'scripts/**/*.ts',
 ];
@@ -143,7 +144,8 @@ async function runEntriesCheck(
 
 /**
  * Проверки домена: Def, импорты домена и прикладных пакетов, граф, долг;
- * заодно — импорт внешних пакетов только по входам. Возвращает строки нарушений.
+ * заодно — импорт внешних пакетов только по входам и код UI (D-OS-1).
+ * Возвращает строки нарушений.
  */
 export async function runDomainCheck(root = '.'): Promise<string[]> {
   const code = await readPackageSources(root);
@@ -164,6 +166,7 @@ export async function runDomainCheck(root = '.'): Promise<string[]> {
     ...checkModuleImports(code, await assemblyPackages(root)),
     ...(await runDebtCheck(root)),
     ...(await runEntriesCheck(root, uniqueByPath([...code, ...appCode]))),
+    ...new UiCodeScanner().check(code),
   ];
 }
 

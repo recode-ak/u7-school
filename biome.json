@@ -175,6 +175,74 @@
       }
     },
     {
+      "includes": ["ui/*/src/**", "!**/*.test.ts", "!**/*.test-kit.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!dmg-ui",
+                      "!dmg-core",
+                      "!valibot",
+                      "!@u7-scl/domain",
+                      "!@u7-scl/domain/*/contract",
+                      "!@u7-scl/domain/*/testing",
+                      "!@u7-scl/domain/shared",
+                      "!.",
+                      "!./**",
+                      "!../**"
+                    ],
+                    "message": "D-OS-1: пакет набора UI импортирует только dmg-ui, dmg-core, valibot, домен по входам и свой пакет"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["ui/*/src/**/*.test.ts", "ui/*/src/**/*.test-kit.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!dmg-ui",
+                      "!dmg-core",
+                      "!valibot",
+                      "!@u7-scl/domain",
+                      "!@u7-scl/domain/*/contract",
+                      "!@u7-scl/domain/*/testing",
+                      "!@u7-scl/domain/shared",
+                      "!.",
+                      "!./**",
+                      "!../**",
+                      "!bun:test",
+                      "!dmg-ui/testing",
+                      "!dmg-ui/testing/fixtures",
+                      "!dmg-core/testing"
+                    ],
+                    "message": "D-OS-1: тесты пакета набора UI добавляют к белому списку только тестовые входы"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "domain/**/*.policy.ts",
         "domain/**/*.rules.ts",
@@ -595,7 +663,12 @@
       "plugins": ["./node_modules/dmg-core/biome-plugins/dom-14-no-clock.grit"]
     },
     {
-      "includes": ["domain/**", "!**/*.test.ts"],
+      "includes": [
+        "domain/**",
+        "ui/*/src/**",
+        "runners/*/src/ui/**",
+        "!**/*.test.ts"
+      ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/code-02-class-members.grit"
       ]
@@ -605,6 +678,7 @@
         "domain/**",
         "platform/*/src/**",
         "modules/*/src/**",
+        "ui/*/src/**",
         "runners/*/src/**",
         "!runners/*/src/main.ts",
         "!**/*.test.ts"

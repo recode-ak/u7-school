@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import { OpenSchoolAppDef } from '@u7-scl/domain';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
+import { UiAppDef } from 'dmg-ui';
+import { UiGraphProvider } from 'dmg-ui/graph';
+import { OpenSchoolBotAppDef as app } from '../runners/u7-bot/src/ui/bot/open-school-bot.app';
 import { ARCH_APPS, assemblyPackages, runDomainCheck } from './arch-check';
+import { DomainArch } from './domain-arch';
 import { domainGraphOf } from './domain-check';
+import { OpenSchoolUiGraph } from './open-school-ui.graph';
 
 function run(apps: readonly ArchApp[]) {
   const lines: string[] = [];
@@ -53,5 +59,52 @@ describe('arch:check domain', () => {
 
   it('репозиторий — без нарушений домена и долга', async () => {
     expect(await runDomainCheck()).toEqual([]);
+  });
+});
+
+// Сцены на подложенном нарушении: проверяется
+// подключение правил `UI`, `CH`, `TG` к `arch:check`, а не сами правила.
+describe('arch:check open-school: правила UI на подложенном нарушении', () => {
+  it('точек входа нет — CH-02 и TG-05, код 1', () => {
+    const { code, lines } = run([
+      {
+        ...DomainArch,
+        providers: OpenSchoolUiGraph.providers({ entryPoints: [] }),
+      },
+    ]);
+
+    expect(code).toBe(1);
+    expect(lines).toContain(
+      'CH-02: вход start приложения openSchoolBot: нет точки входа',
+    );
+    expect(lines).toContain(
+      'TG-05: приложение openSchoolBot: нет точки входа для /start',
+    );
+  });
+
+  it('приложение без сторис — вход ведёт мимо его сторис, UI-05, код 1', () => {
+    const empty = UiAppDef.define({
+      name: app.name,
+      label: app.label,
+      description: app.description,
+      set: app.set,
+      channel: app.channel,
+      stories: [],
+      entries: app.entries,
+    });
+
+    const { code, lines } = run([
+      {
+        ...DomainArch,
+        providers: [
+          new UiGraphProvider({ set: OpenSchoolUiSetDef, apps: [empty] }),
+        ],
+      },
+    ]);
+
+    expect(code).toBe(1);
+    expect(lines).toContain(
+      'UI-05: приложение openSchoolBot: вход ведёт на openSchoolUi/school/schoolHub, которого нет в его сторис',
+    );
   });
 });

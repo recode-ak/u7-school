@@ -1,0 +1,23 @@
+{
+  "name": "@u7-scl/ui",
+  "version": "0.1.0",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "bun test",
+    "lint": "bunx biome check .",
+    "tslint": "tsc --noEmit",
+    "format": "bunx biome check . --write",
+    "check": "bun run lint && bun run tslint && bun test"
+  },
+  "dependencies": {
+    "@u7-scl/domain": "workspace:*",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.2",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.3.0",
+    "valibot": "^1.5.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

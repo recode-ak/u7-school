@@ -19,6 +19,7 @@ export const ListScopeReviewsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ReviewArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     scopeIds: v.pipe(

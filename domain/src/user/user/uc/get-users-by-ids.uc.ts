@@ -19,6 +19,7 @@ export const GetUsersByIdsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: UserArDef,
   callers: ['guest', 'user', 'system'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     userIds: v.pipe(

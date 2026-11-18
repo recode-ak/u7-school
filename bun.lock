@@ -17,6 +17,7 @@
         "@types/bun": "latest",
         "@types/markdown-it": "^14.2.0",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.2",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.3.0",
       },
     },
     "authoring/video-summarizer": {
@@ -138,11 +139,22 @@
         "@u7-scl/peer-review": "workspace:*",
         "@u7-scl/questionnaire": "workspace:*",
         "@u7-scl/stream": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
         "@u7-scl/user": "workspace:*",
         "@u7-scl/wish": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.2",
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.3.0",
         "grammy": "^1.41.1",
+        "valibot": "^1.5.0",
+      },
+    },
+    "ui/open-school": {
+      "name": "@u7-scl/ui",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.2",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.3.0",
         "valibot": "^1.5.0",
       },
     },
@@ -267,6 +279,8 @@
     "@u7-scl/questionnaire": ["@u7-scl/questionnaire@workspace:modules/questionnaire"],
 
     "@u7-scl/stream": ["@u7-scl/stream@workspace:modules/stream"],
+
+    "@u7-scl/ui": ["@u7-scl/ui@workspace:ui/open-school"],
 
     "@u7-scl/user": ["@u7-scl/user@workspace:modules/user"],
 

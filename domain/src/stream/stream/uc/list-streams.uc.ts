@@ -13,6 +13,7 @@ export const ListStreamsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     status: v.pipe(

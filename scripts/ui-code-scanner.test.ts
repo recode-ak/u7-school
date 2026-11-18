@@ -1,0 +1,168 @@
+import { describe, expect, it } from 'bun:test';
+import { UiCodeScanner } from './ui-code-scanner';
+
+// Проверка кода UI (D-OS-1) на файлах в памяти: пакет набора UI `ui/*/src` —
+// белый список импортов, канал `runners/*/src/ui` — запрет прежнего UI
+// (`@u7-scl/core`, `@u7-scl/bot`) и выхода относительным путём за свой
+// каталог; в обеих зонах — запреты текста. Формулировку «почему»
+// тест не фиксирует: строка — `<файл>:<строка>: …`, с ID там, где он задан.
+
+const file = (path: string, text: string) => ({ path, text });
+
+const PKG = 'ui/open-school/src/school/a.ts';
+const PKG_TEST = 'ui/open-school/src/school/a.test.ts';
+const PKG_KIT = 'ui/open-school/src/school/a.test-kit.ts';
+const CHANNEL = 'runners/u7-bot/src/ui/bot/school/a.view.ts';
+
+const scan = (...files: { path: string; text: string }[]) =>
+  new UiCodeScanner().check(files);
+
+/** Строки нарушений одного места `path:line`. */
+const at = (lines: readonly string[], path: string, line: number) =>
+  lines.filter((entry) => entry.includes(`${path}:${line}: `));
+
+describe('UiCodeScanner: пакет набора UI — белый список импортов (D-OS-1)', () => {
+  const FORBIDDEN = [
+    "import { TEST_SCHOOL } from '@u7-scl/app';",
+    "import { md } from '@u7-scl/core/shared';",
+    "import { Routes } from '@u7-scl/bot/shared/routes';",
+    "import { WishJsonRepo } from '@u7-scl/wish';",
+    "import { ChatViews } from 'dmg-ui/chat-ui';",
+    "import { Bot } from 'grammy';",
+    "import { readFileSync } from 'node:fs';",
+    "import { X } from '../../../../runners/u7-bot/src/x';",
+    "import { RuntimeKit } from 'dmg-ui/testing/fixtures';",
+  ];
+
+  it('каждый запрещённый импорт — своя строка с D-OS-1 и спецификатором', () => {
+    const lines = scan(file(PKG, FORBIDDEN.join('\n')));
+
+    expect(lines).toHaveLength(FORBIDDEN.length);
+    FORBIDDEN.forEach((source, i) => {
+      const spec = /from '([^']+)'/.exec(source)?.[1] ?? '';
+      const found = at(lines, PKG, i + 1);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain('D-OS-1');
+      expect(found[0]).toContain(spec);
+    });
+  });
+
+  it('разрешённые импорты — без нарушений', () => {
+    const text = [
+      "import { ScreenDef } from 'dmg-ui';",
+      "import { ok } from 'dmg-core';",
+      "import * as v from 'valibot';",
+      "import { OpenSchoolAppDef } from '@u7-scl/domain';",
+      "import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';",
+      "import type { TimeZoneVo } from '@u7-scl/domain/shared';",
+      "import { SchoolHubScreenDef } from './school-hub.screen';",
+      "import { OpenSchoolUiSetDef } from '../open-school-ui.set';",
+    ].join('\n');
+
+    expect(scan(file(PKG, text))).toEqual([]);
+  });
+
+  it('тестовые входы — только в *.test.ts и *.test-kit.ts', () => {
+    const text = [
+      "import { expect } from 'bun:test';",
+      "import { RuntimeKit } from 'dmg-ui/testing/fixtures';",
+      "import { ExamplePreview } from 'dmg-ui/testing';",
+      "import { testUuid } from 'dmg-core/testing';",
+      "import { X } from '@u7-scl/domain/stream/testing';",
+    ].join('\n');
+
+    expect(scan(file(PKG_TEST, text), file(PKG_KIT, text))).toEqual([]);
+  });
+});
+
+describe('UiCodeScanner: канал — запрет прежнего UI и выхода за каталог', () => {
+  it('@u7-scl/core/ui — нарушение', () => {
+    const lines = scan(
+      file(CHANNEL, "import type { BotSession } from '@u7-scl/core/ui';"),
+    );
+
+    expect(lines).toHaveLength(1);
+    expect(at(lines, CHANNEL, 1)).toHaveLength(1);
+    expect(lines[0]).toContain('@u7-scl/core/ui');
+  });
+
+  it('@u7-scl/app и dmg-ui/tg-bot — без нарушений', () => {
+    const text = [
+      "import { LocalZone } from '@u7-scl/app';",
+      "import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';",
+      "import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';",
+    ].join('\n');
+
+    expect(scan(file(CHANNEL, text))).toEqual([]);
+  });
+
+  it('прежний UI раннера @u7-scl/bot и выход относительным путём за каталог канала — нарушения', () => {
+    const imports = [
+      "import { Routes } from '@u7-scl/bot/shared/routes';",
+      "import { U7BotUiStory } from '../../../core/u7-bot-ui-story';",
+      "import { buttons } from '../../../controllers/shared/buttons';",
+    ];
+    const lines = scan(file(CHANNEL, imports.join('\n')));
+
+    expect(lines).toHaveLength(imports.length);
+    imports.forEach((source, i) => {
+      const spec = /from '([^']+)'/.exec(source)?.[1] ?? '';
+      const found = at(lines, CHANNEL, i + 1);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain('D-OS-1');
+      expect(found[0]).toContain(spec);
+    });
+  });
+
+  it('@u7-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
+    const text = [
+      "import { OpenSchoolUiSetDef } from '@u7-scl/ui';",
+      "import { SchoolHubView } from './school-hub.view';",
+      "import { openSchoolBotViews } from '../open-school-bot.views';",
+    ].join('\n');
+
+    expect(scan(file(CHANNEL, text))).toEqual([]);
+  });
+});
+
+describe('UiCodeScanner: запреты текста в обеих зонах', () => {
+  const TEXT = [
+    'const a = 1;',
+    'type T = MdText;',
+    'story.init(resolve);',
+    'class A {',
+    '  private x!: number;',
+    '}',
+    'const store = new AsyncLocalStorage();',
+  ].join('\n');
+
+  for (const path of [PKG, CHANNEL]) {
+    it(`${path}: MdText, init(resolve, поле x!:, AsyncLocalStorage — по строке`, () => {
+      const lines = scan(file(path, TEXT));
+
+      expect(lines).toHaveLength(4);
+      expect(at(lines, path, 2)[0]).toContain('MdText');
+      expect(at(lines, path, 3)[0]).toContain('init(resolve');
+      expect(at(lines, path, 5)).toHaveLength(1);
+      expect(at(lines, path, 7)[0]).toContain('AsyncLocalStorage');
+      expect(at(lines, path, 7)[0]).toContain('D-76');
+    });
+  }
+});
+
+describe('UiCodeScanner: охват', () => {
+  it('файл вне зон не проверяется', () => {
+    const text = [
+      "import { md, type MdText } from '@u7-scl/core/shared';",
+      'const store = new AsyncLocalStorage();',
+    ].join('\n');
+
+    expect(
+      scan(
+        file('runners/u7-bot/src/controllers/school/a.ts', text),
+        file('modules/wish/src/a.ts', text),
+        file('scripts/a.ts', text),
+      ),
+    ).toEqual([]);
+  });
+});

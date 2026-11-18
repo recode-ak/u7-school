@@ -25,7 +25,7 @@
 | ARC-07 | приложение (корень сборки) — `@u7-scl/app` (`platform/app/src`, `DomainArch.root`): домен — только `contract`, прикладной пакет модуля — только вход (`index`). Lint дублирует для раннего сигнала: маска прикладных пакетов в `biome.json` пополняется с новым модулем |
 | ARC-08 | входные адаптеры — `runners/*` (`src`) и пакеты набора UI `ui/*` (`src`); оба — в `DomainArch.runners`; вызов операций — через приложение; тесты вне `src` не проверяются |
 | ARC-09 | окружение читает только `runners/*/src/main.ts` (lint на `domain`, `platform/*/src`, `modules/*/src`, `runners/*/src`, `ui/*/src`); `authoring/*` и `scripts/` — отдельные утилиты, вне правила; данные школы — через резолвер (`resolve.school`) или, в коде на `dmg-ui`, данными при сборке кода экранов |
-| D-OS-1 | пакет набора UI `ui/*` импортирует только `dmg-ui` (корень; тестовые входы — в тестах), `dmg-core`, `valibot`, домен (корень, `contract`, `testing`, `shared`) и свои файлы; канал на `dmg-ui` (`runners/*/src/ui/`) не импортирует `@u7-scl/core`; оба — без `MdText`, `init(resolve)`, полей с `!` и `AsyncLocalStorage` — lint (белый список пакета) и `arch:check` (`UiCodeScanner`) |
+| D-OS-1 | пакет набора UI `ui/*` импортирует только `dmg-ui` (корень; тестовые входы — в тестах), `dmg-core`, `valibot`, домен (корень, `contract`, `testing`, `shared`) и свои файлы; канал на `dmg-ui` (`runners/*/src/ui/`) не импортирует `@u7-scl/core`, прежний UI раннера (`@u7-scl/bot`) и файлы раннера вне `src/ui/`; оба — без `MdText`, `init(resolve)`, полей с `!` и `AsyncLocalStorage` — lint (белый список пакета) и `arch:check` (`UiCodeScanner`) |
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
 

@@ -1,0 +1,24 @@
+import {
+  ExploreSchoolStoryDef,
+  OpenSchoolUiSetDef,
+  SchoolHubScreenDef,
+} from '@u7-scl/ui';
+import { UiAppDef } from 'dmg-ui';
+import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
+
+/** Приложение UI платформы в Telegram-боте: беседа мессенджера, вход — хаб школы. */
+export const OpenSchoolBotAppDef = UiAppDef.define({
+  name: 'openSchoolBot',
+  label: 'Бот платформы',
+  description: 'Приложение UI платформы в беседе Telegram-бота.',
+  set: OpenSchoolUiSetDef,
+  channel: DIALOG_CHANNEL,
+  stories: [ExploreSchoolStoryDef],
+  entries: {
+    start: {
+      label: 'Школа',
+      description: 'Визитная карточка школы с начала.',
+      address: SchoolHubScreenDef.at({}),
+    },
+  },
+});
