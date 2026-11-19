@@ -62,10 +62,10 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Цель: проверка примера страницы в настоящем Chrome без npm-зависимостей, отдельной командой. Закрывает ФР-11, часть ФР-12; критерий 7.
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` пакета `dmg-ui` — числа тестов и снимков в `summary.md`
-    - [ ] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
-- [ ] Task: Бриф `f1-browser.md` — клиент DevTools на WebSocket Bun, запуск headless Chrome с временным профилем, исключение из `bun test`, сообщение без Chrome, `engines.bun`, место каталога в `tsconfig`, biome и проверках репо
+- [x] Task: Базовая линия
+    - [x] `bun run check` пакета `dmg-ui` — числа тестов и снимков в `summary.md`
+    - [x] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
+- [~] Task: Бриф `f1-browser.md` — клиент DevTools на WebSocket Bun, запуск headless Chrome с временным профилем, исключение из `bun test`, сообщение без Chrome, `engines.bun`, место каталога в `tsconfig`, biome и проверках репо
 - [ ] Task: Red-тесты — поиск Chrome и порт из `DevToolsActivePort`; падение с сообщением без Chrome; подложенный `.browser.test.ts` не запускается в `check`
 - [ ] Task: Реализация — клиент, `bunfig.toml`, `bun run browser`, smoke-сценарий «страница примера открылась»
 - [ ] Task: Ревью фазы и правки
