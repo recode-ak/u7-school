@@ -321,4 +321,13 @@ dmg-ui: UI-03, UI-13, UI-24 (связь `viewUser → planTasks`), CH-01 (под
 
 ## Отчёты
 
-*(пусто — заполняется по ходу фазы)*
+### Red-тесты — `dmg-test-designer` (Sonnet)
+
+- В репо `bun test` 5399 / 30 красных из 5429 (256 файлов, 22 снимка); `biome` чисто; `tsc` — 5 TS2339 «нет `tasks` у `userCard`» (уйдут с Def). Проверено orchestrator.
+- Прототип вне репо (`scratchpad/f6-red-proto`: спайк S1 + тесты + README группы Ж): 5429 / 0, изменено ровно 5 снимков (только подпись листания), `tsc` и `biome` чисто.
+- Изменены: `acceptance/channels-story.test.ts` (сценарии 2 и 6, `describe` подписей), `acceptance/support/dialog-person.ts` (`back()`), `examples/tg-bot/src/example-bot.test.ts` (+5 по ФР-14), `examples/tg-bot/src/readme.test.ts` (+13, группа Ж и Б3), `ui-graph-provider.test.ts` (6), `story-tree.test.ts` (2), `screen-def.test.ts`, `user-card.test.ts` (+1), `conversation-story.test.ts`, `telegram-story.test.ts`; новый — `packages/tg-bot/testing/telegram-back.story.test.ts` (6).
+- Красные: приёмка 5 (в т. ч. подписи), README 12, `example-bot` 1, Telegram 3, граф 6, `story-tree` 2, `user-card` 1. Переписанные тесты переименования зелёные и на базе (подписи из Def) — брифовые «13 красных» красными не стали.
+- Тест подписей без повторов красный на базе (прототип с «Назад» в `prev.label`).
+- Найдено прототипом и исправлено: у `viewUser` ребёнок `planTasks` с `again: true`; `/back` в Telegram — `editMessageReplyMarkup` + новый `sendMessage`; вопрос поля — правкой `editMessageText`; два мира делили `dataDir`.
+- Отклонения: причина «Задач нет» — из кода экрана (`task-list.code.ts`), в тесте константой; `VIEW_TEXTS` не экспортируется — «Назад» автокнопки литералом.
+- Кандидатов в чистку нет.
