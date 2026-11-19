@@ -80,6 +80,17 @@ Spec — [spec.md](./spec.md). Источник требований — `discus
 
 **Если список не пуст** — срез «патч `dmg-core`» до Ф2: правка в репо пакета, тег и подъём зависимости в `dmg-ui` с подтверждения Нурболата.
 
+## Срез между Ф1 и Ф2: патч `dmg-core` `v0.6.3` — модель: Opus
+
+Список «нужно от `dmg-core`» — D-UI-93 пакета `dmg-ui` (`docs/decisions.md`, абзац «Нужно от `dmg-core`», п. 1–4); бриф Ф1 — [slices/f1-client-domain.md](./slices/f1-client-domain.md). Порядок — «Правка платформы `dmg-core`» ([index.md](../../architecture/index.md)). Репо `~/dev/tools/dmg/dmg-core`, база `cdeca97` (`v0.6.2`).
+
+- [ ] Task: Бриф `p1-dmg-core-patch.md` (`dmg-tech-lead`, Sonnet): стабильный вход учебного набора (Ar, Policy, Rules, типы контекстов, `OPEN_TASKS_LIMIT`; state — внутри); выходы `listTasks` и `listAssignedTasks` — state задачи, выборка по субъекту; `getUser` для пользователя с Policy (не `allowAll`); D-104; потребители выхода `listTasks` в тестах `dmg-core` и фикстурах `dmg-ui`
+- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet) — состав входа, выходы-state, «чужие state не отдаются», матрица Policy `getUser`
+- [ ] Task: Реализация (`dmg-domain-author`, Opus) — `bun run check` и `bun run e2e` пакета зелёные; ревью (`dmg-reviewer`, Opus); коммит в `dmg-core`
+- [ ] Task: Релиз — `version` → `0.6.3`, тег, push `main` и тега **с подтверждения Нурболата** (вопрос herald без таймаута)
+- [ ] Task: Подъём в `dmg-ui` — `#v0.6.3`, `bun install`, глубокий путь в `client-domain.test.ts` → стабильный вход, правка фикстур `listTasks`; `check` пакета зелёный; коммит в `dmg-ui` с тегом и SHA `dmg-core`
+- [ ] Task: u7-school — сверить, затрагивает ли `v0.6.3` u7-school (учебный набор в проекте не используется — подъём тега u7-school не обязателен; решение — строкой в `summary.md`)
+
 ## Фаза 2. Связи, доступ и состав канала — модель: Opus
 
 Цель: сторис связываются и несут «кому и когда»; ветка вне приложения отрезается составом. Закрывает ФР-3, ФР-4, ФР-7; критерии 3, 4 (часть), 6 (часть). Сценарий 3 и ход вперёд сценария 2.
