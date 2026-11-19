@@ -179,12 +179,14 @@
 
 ### Red-тесты (`dmg-test-designer`, Sonnet)
 
-_Пусто._
+Файлы: `testing/ui-app-fixture.ts` (`ExampleMenuStubAppDef`, `ExampleMenuTrimmedStubAppDef`; в графе — `exampleMenuStub`, `exampleMenuTrimmedStub`), новые `CS/manifest/story-tree.test.ts` (18), `CS/graph/rules/sensitive-examples.rule.test.ts` (11), `CS/graph/rules/unsupported-field-kind.rule.test.ts` (10); правлены `ui-graph-provider.test.ts` (блок «дерево приложения», вид поля из JSON Schema), `ui-rules.test.ts`, `checks/package-manifest.test.ts`. Orchestrator сверил: 4931 pass, 17 fail, 2 errors — по делу (нет модуля `story-tree` — 2 errors, гасят весь `ui-graph-provider.test.ts`; 13 — правила `UI-26`/`UI-27`; 1 — состав `UI-01…UI-27`; 1 — `StoryTree` во входе). Переписаны: props приложения (+ `roots`), `ui-rules.test.ts`, `package-manifest.test.ts`. П. 8: `example-graph.test.ts` лежит в `chat-ui/testing/example/`, не менялся — должен остаться зелёным; учебный набор ядра проверяется тестами «учебный набор» в файлах правил. Кандидатов в чистку нет.
+
+Допущения — решены orchestrator: типы `StoryBranch`, `OmittedStory` — в `story-tree.types.ts`; у `again: true` — `children: []`; `optional(array)` — нарушение `UI-27`; пункт «вложенный объект внутри верхнего поля» снят (противоречит Р6); путь `UI-26` — `filter.pin`, `pins[]`. Самоссылка `a → a` не считается входящим `leads` от другой сторис — `a` корень, повтор — `again`; отрезанная сторис из двух мест — одна запись `omitted` (по ребру `omits`), `from` — первая по обходу.
 
 ### Автор (`general-purpose`, Sonnet)
 
-_Пусто._
+Зелёный с первого раза; orchestrator сверил `bun run check`: 5024 теста, 22 снимка; `git diff` по каналам, `examples/*`, `EX/` пуст. Новые: `CS/manifest/story-tree.ts`, `story-tree.types.ts`, `CS/graph/json-schema-view.types.ts` (`UnsupportedField`), `CS/graph/rules/{sensitive-examples,unsupported-field-kind}.rule.ts`. Правлены: `index.ts` (`StoryTree`, `StoryBranch`, `OmittedStory`), `json-schema-view.ts`, `ui-nodes.ts`, `ui-props.ts`, `ui-props.types.ts` (`roots` между `channel` и `entries`), `ui-rules.ts`; документы — `decisions.md` (D-UI-101, пометки у D-UI-94 и D-UI-100), `rules.md`, `debt.md` (DEBT-UI-53 переписана), `discussion.md`, `llms.txt`, два гайда. Тесты не правились и не убраны. Отступления: у пакета нет скрипта `arch:check` — критерий 6 закрывается тестами правил на учебном наборе и `chat-ui/testing/example/example-graph.test.ts` (зелёный); `omitted().id` — `UiIds.target` (сторис вне набора получает внешний id без броска). Кандидатов в чистку нет; `DEBT-UI-55` не выдан.
 
-### Ревью фазы (`dmg-reviewer`, Sonnet)
+### Ревью фазы (`dmg-reviewer`, Sonnet) — `dmg-ui 1897dc6`
 
-_Пусто._
+`error` нет. 2 warning — исправлены (`dmg-test-designer`): тест самоссылки `a → a` (сцена `[a, b]`, порядок корней ловит снятие условия `lead !== story` — проверено мутацией) и тест одной записи `omitted` для сторис вне приложения из двух мест (`from` — первая по обходу). 2 info — приняты: общий каркас обхода схем в `UI-26`/`UI-27` выносится в `UiGraphReader` при третьем правиле над схемами полей; `omitted().id` через `UiIds.target` — по отчёту автора. Итог: 5026 тестов, 22 снимка. Кандидатов в чистку нет.
