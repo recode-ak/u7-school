@@ -2,7 +2,7 @@
 
 **Назначение:** найденные, но ещё не почищенные лишние тесты и повторы в тестовом коде. Правила, формат и каталог признаков (Б-1…Б-19) — [README.md](./README.md) §1, §3.
 
-**Последний выданный ID:** T-DEBT-21
+**Последний выданный ID:** T-DEBT-22
 
 ---
 
@@ -57,3 +57,16 @@
 - **Дублирует:** Б-1 — пустые `reads` экрана уже закреплены графом; тест кода повторяет объявление манифеста (TST-09).
 - **Решение:** удалить тест кода, если у экрана не появится чтений.
 - **Триггер:** следующая правка экрана «Сообщество».
+
+### T-DEBT-22: доступность действия в `dmg-ui` — повторы уровней
+- **Файлы** (репо `~/dev/tools/dmg/dmg-ui`):
+  - `packages/core/testing/client-domain.test.ts` — «state с сервера после JSON восстанавливается в Ar» ↔ соседний «строка выхода listTasks — state»;
+  - `packages/core/src/screen/availability.test.ts` — «основание «своё условие»» и «признак из ответа query UC» ↔ тесты `when` на литералах; настоящий тест основания — `FlagCode` в `screen-instance.test.ts`;
+  - `packages/core/src/runtime/screen-instance.test.ts` — «отключённое доступностью действие — unavailable/disabled» ↔ `test.each` «act по действию: отключённое»;
+  - `packages/web-ui/src/client/page-client.test.ts` — блок «причина отключённого действия в форме» на `ExampleUiSetDef` ↔ приёмка страницы и `page-form-model.test.ts` (свой у клиента — только сценарий доски `BoardSetDef`);
+  - `packages/web-ui/src/view/page-form-model.test.ts` — «Выполнить выбранные» без выбора и блоки «available — по данным / по состоянию экрана» ↔ `testing/example/todo/task-list.test.ts`;
+  - `packages/tg-bot/testing/telegram-story.test.ts` — четыре сцены доступности ↔ `chat-ui` `conversation-disabled.test.ts` и приёмка беседы (кода доступности в `tg-bot` нет);
+  - два сборщика state: `packages/core/testing/task-state.ts` и `exampleTask` в `testing/example/todo/example-tasks.ts` (слить мешает цикл импорта).
+- **Дублирует:** Б-1, Б-4, Б-6 — одно правило доступности проверено на двух уровнях; найдено ревью Ф4 трека `dmg-ui-stories-core_20261119`.
+- **Решение:** удалить повтор верхнего уровня, оставив по одному проверяющему свой уровень; сборщики state — свести в один при снятии цикла.
+- **Триггер:** Ф7 трека `dmg-ui-stories-core_20261119` (сведение приёмки) или следующая правка этих файлов.

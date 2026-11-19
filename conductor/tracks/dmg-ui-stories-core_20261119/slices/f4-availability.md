@@ -221,3 +221,50 @@ UI-блок `rules.md`, D-UI-11/29/41/93/94/98/99, ФР-10, ФР-11, TST-08, `tg
 - Переписаны (TST-08): `screen-logic` (тип `logicOf`, `params` через `v.parse`), `screen-runtime` (`BadData`), `region-frame` (две задачи — три открытых отключают `create`), `example-web*` (`reviveSubject`), `example-telegram-preview` (`context`).
 - **Отступления (приняты orchestrator):** (1) `DEFAULT_CONTEXT` в `example-preview.ts` без субъекта — `CoreImportScanner` запрещает зоне `testing/preview` импорт учебного набора (TST-07); субъект кладут контексты превью проекта (уточнение Р12). (2) `ScreenCode` контравариантен по `S` — подмены кода в наборе типизированы `ExampleUser`. (3) D-UI-98 не ссылается на D-UI-99 — номер ещё не определён; ссылка — в 4б.
 - Кандидаты в чистку: те же плюс два сборщика state (`core/testing/task-state.ts` и `exampleTask`) — слить нельзя (цикл импорта).
+
+### 4б — red-тесты (`dmg-test-designer`, Sonnet, `high`)
+
+- До реализации: 4705 pass, 10 fail (нет `PageForm.reason`), 1 error (нет `checks/channel-decision-scanner.ts`); 22 снимка прежние. +23 новых, −4 убранных.
+- Тесты: `page-form-model` (`reason` у действия и локального, `offline`/`expecting`), `page-client` (форма `completeSelected` до и после выделения, предел, условие кода экрана), приёмка страницы в `acceptance/channels-availability.test.ts` (сценарий 1 со счётчиком, V1 для B и C, сценарий 4, прямой `call` → `ACCESS_DENIED`, смена роли — новое соединение), `checks/channel-decision-scanner.test.ts` (класс `ChannelDecisionScanner`), характеризация `examples/web` (`enabled: false`) и `tg-bot` (отключённое и скрытое не кнопки, причина на свободный текст).
+- Убрано (TST-08, закрывает DEBT-UI-49) из `core/testing/client-domain.test.ts`: `canManage` на три субъекта, `withinOpenLimit`, смена роли, «сервер перепроверяет» — покрыты `availability.test.ts`, `task-card`, `task-list`, приёмкой беседы и страницы, тестами Policy и правил `dmg-core`.
+- **Отступление (принято):** DOM-причина в `examples/web` не тестируется — по брифу это Ф7; моя формулировка промпта ошибочно просила обратное. Смена роли — «B получил `admin`, новое соединение», а не «C вместо B».
+- Находка: единственное слово Р14 в коде каналов — комментарий `web-ui/src/client/page-client.types.ts:79`; исключение для `revive` не нужно.
+- Кандидат в чистку тестов: `client-domain.test.ts` «state с сервера после JSON восстанавливается в Ar» входит в «строка выхода listTasks — state: Ar.readonly её восстанавливает».
+
+### 4б — автор (`general-purpose`, Opus, `high`)
+
+- `bun run check` зелёный с первого раза (проверено orchestrator): 4763 теста, 22 снимка, 224 файла; снимки не менялись.
+- Код: `PageForm.reason?` и `PageFormModel.availability(view, paused)` (для локальных `paused` — только `offline`); `checks/channel-decision-scanner.ts` (`ChannelDecisionScanner`, по образцу `DomSinkScanner`); комментарий `page-client.types.ts:77-80` переписан без слова `Policy`; ссылки провода в комментариях → D-UI-99.
+- Документы: **D-UI-99**; в D-UI-98 — ссылка на D-UI-99, `PageForm.reason`, сканер; пометки D-UI-79, D-UI-93; строка сканера в `docs/reference/rules.md`; `debt.md` — DEBT-UI-49 удалён, DEBT-UI-44 дополнен; `discussion.md` п. 3 — «решено D-UI-98», п. 2 — «смена роли на странице — новое соединение, D-UI-99» (сверх задачи, принято).
+- Отступления: ФР-10 не упоминается в коде и документах пакета (`checks/track-references`), вместо — D-UI-98; исключение для `revive` не нужно.
+- Находка: строка «Место» DEBT-UI-44 («`hello.context` без личности») устарела — к правкам по ревью.
+
+### Аудит (`dmg-security-auditor`, Sonnet)
+
+`error` нет; злоупотребления нет: серверный `Caller` строится из токена, пути «субъект из `hello` на сервер» нет; `denyMessage` Policy не уходит; скрытое не в виде; `revive` — отказ закрыт; state в браузере — только выданное UC вызывающему.
+
+- **warning** `web-ui/src/server/page-host.ts:69-70` — бросок `subjectToWire` проекта после `delivery.attach`: соединение остаётся в `delivery` и занимает слот `CONNECTION_LIMIT`; теста нет.
+- **warning** `core/src/screen/availability.ts:56` — `ErrorText.summary` для ошибки вида `access` возвращает `payload.denyMessage`: доменное правило с такой ошибкой отдало бы его в `reason`; держится на соглашении.
+- **warning** `core/src/runtime/screen-instance.ts:238` — утечки субъекта в `snapshot()` и записи наблюдателя нет по коду, но теста нет.
+- **info** `readOnly` + `uc` даёт «отключено: Только чтение» и скрытому по Policy действию — права на данные не раскрывает; записать в D-UI-98.
+- **info** `openAssignee` берёт `userId` из субъекта клиента — защита на сервере (UC и Policy `userCard`), для примера допустимо.
+
+### Ревью (`dmg-reviewer`, Opus, `high`)
+
+Ядро, провод, каналы и набор сходятся с брифом и D-UI-98/99; «типы ведут» проверены `tsc` (`policy`/`rule` отвергают `X | undefined`); критерии 1–9 выполнены, кроме `error`.
+
+- **error** `chat-ui/testing/example/example-dialog.arch.ts:13`, `tg-bot/testing/telegram-graph-scene.ts:38` — `ChatExamples.collect` без субъекта: граф и CH-01 считают урезанные виды.
+- **warning:** D-UI-93 — текст прототипа устарел; D-UI-94 — висит ссылка на DEBT-UI-50; DEBT-UI-44 — «Место» и формат; `TaskSelection` сравнивает `status` строкой — копия вопроса Ar `isOpen` (D-UI-93); `as any` в `page-messages.test.ts`; вход трека 2 Ф4 не записан в `summary.md`; кандидаты TST-08 не в реестре.
+- **info:** приведение `ScreenCode<D, never>` оправдано; субъект дважды в `AvailabilityContext`; тип контекста записан на месте трижды, `HelloMessage.context` — `RenderContext`; `openAssignee` без субъекта — дефект; CODE-04 (4 места); имена и точность четырёх тестов; «Место» DEBT-UI-53; формулировка п. 3 `discussion.md`; гайд `story-screen-notification.md` — Ф8.
+
+**Решения orchestrator:** все `error`, `warning` и `info` аудита и ревью — автору 4б одним заходом, кроме гайда (Ф8) и чистки кандидатов. `Availability.rule` с ошибкой вида `access` → скрыто (это «нет прав»; `denyMessage` не уходит). Субъект в `AvailabilityContext` — оба пути остаются, причина — в D-UI-98. Кандидаты в чистку — T-DEBT-22 в `conductor/debt/tests.md`; вход трека 2 Ф4 — в `summary.md`.
+
+### Правки по ревью и аудиту (автор 4б)
+
+Все 15 пунктов; `bun run check` зелёный (orchestrator): 4768 тестов, 22 снимка, тестов не удалено. После п. 1 CH-01 и граф видят полные виды примеров (`taskList/full` — `completeSelected`, `taskCard/open|done` — `complete`, `assign`), нарушений нет. Новое: `HOST_LOGS.subject`, `CallerContext<U>` (`dmg-ui/server`), `HelloContext` (`dmg-ui/web-ui`); `openAssignee` без субъекта — скрыто; `Availability.rule` с ошибкой `access` — скрыто.
+
+**Отступление от Р4:** `Availability.rule` — ошибка вида `access` даёт «скрыто», а не «отключено» (аудит: `ErrorText.summary` такой ошибки — `denyMessage`); записано в D-UI-98.
+
+### Повторное ревью (`dmg-reviewer`, Opus, `high`)
+
+Все 15 пунктов закрыты, `error` нет. **warning** — шапка `web-ui/src/wire/page-messages.types.ts` («ни `uuid` личности») противоречит D-UI-99; **info** — проверка «без субъекта» в `page-messages.test.ts` вхолостую без `kind` — обе автору. Оставлены (orchestrator): `EXAMPLES_CONTEXT` — четвёртая копия контекста превью с субъектом (вынести в `dmg-ui/testing` при случае — Ф7); тесты правил `chat-ui` (`example-limits`, `chat-graph-provider`, `community-manifest`, `entry-point`, `community-capabilities`) собирают примеры без субъекта — логику правил проверяют верно, полный вид проверяет граф примера.
