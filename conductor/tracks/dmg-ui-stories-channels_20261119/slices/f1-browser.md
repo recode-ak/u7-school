@@ -92,3 +92,30 @@ TST-02, TST-04, TST-05, TST-07, TST-08, CODE-02, CODE-04, ARC-09 (окружен
 ## Уточнение spec
 
 ФР-11 «`bun run browser` запускает только браузерные тесты» — через `browser/bunfig.toml` и `--config` (при `pathIgnorePatterns` фильтр файлы не видит). Утверждённого не меняет — запись в `summary.md`.
+
+## Отчёт автора (general-purpose, Sonnet `high`)
+
+- Создано: корневой `bunfig.toml`; `browser/` — `bunfig.toml`, `active-port.ts` (+ `.types.ts`), `chrome-locator.ts` (`ChromeNotFoundError`), `chrome-process.ts`, `cdp-connection.ts` (+ `.types.ts`), `browser-page.ts`, `browser.ts`, `example-web-fixture.ts`, `run.ts`.
+- Изменено: `package.json` (скрипт `browser`, `engines.bun >=1.4.4`), `tsconfig.json`, `biome.json` (CODE-02 + `browser/**`), `checks/core-import-scanner.ts`, `docs/decisions.md` (D-UI-103), `docs/guides/web-channel.md` §15, `README.md`, `llms.txt`.
+- Гейт: `check` 5058 / 22 снимка / 235 файлов; `browser` 7 / 0, 2 файла (~12 прогонов подряд стабильно); утечек нет; без Chrome — код 1.
+- Отступления: `BrowserPage.clickToLoad` (подписка на загрузку до клика — гонка навигации после POST `/_enter`); `ActivePort`, `ChromeLocator` — `protected constructor` + статический фасад (biome `noStaticOnlyClass`); Chrome `detached: true`, после выхода — `SIGKILL` группе (иначе дочерний процесс дописывал профиль после удаления); ключ `/_enter/<ключ>` литералом (зона `browser/` не видит `common/` примера); `Browser.close()` не закрывает вкладки отдельно; номер ФР из документов убран (сканер `track-references`); `engines.bun >=1.4.4` — точная версия фичи `pathIgnorePatterns` не найдена.
+- Правок red-тестов нет.
+
+## Отчёт ревьюера (`dmg-reviewer`, Sonnet)
+
+Без `error`.
+
+| ID | файл | суть | severity |
+|---|---|---|---|
+| — | `browser/browser-page.ts` | висящее обещание `once('Page.loadEventFired')` при броске действия → unhandled rejection | warn |
+| — | `browser/browser.ts` | `chrome.close()` после `connection.close()` без `finally` | warn |
+| TST-08 | `browser/browser.browser.test.ts` | `close()` без `try/finally` в тесте профиля | warn |
+| — | `browser/cdp-connection.ts` | `send`: запись `pending` при броске `socket.send` | info |
+| — | `browser/cdp-connection.ts` | `JSON.parse` без защиты | info |
+| — | `browser/chrome-process.ts` | `detached` — сигналы раннера не доходят до группы | info |
+| TST-04 | `browser/example-web.browser.test.ts` | `waitFor` несуществующего ждёт 5 с | info |
+| — | `llms.txt` | ссылка «Браузерные тесты» без якоря | info |
+
+Кандидаты в чистку тестов: два теста порядка имён `chrome-locator.test.ts`; 5-секундный `waitFor` — оба взяты в правки фазы.
+
+Решение orchestrator: правятся все `warn` и info `send`, `waitFor`, `llms.txt`, дубль `chrome-locator`; `detached` без обработчика сигналов и `JSON.parse` — приняты как есть.
