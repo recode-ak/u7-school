@@ -2,7 +2,7 @@
 
 **Назначение:** что spec треков `dmg-ui` (пакет UI поверх `dmg-core`, D-26, D-79, D-80) обязана учесть: задачи из долга и бэклога, которые решаются только вместе с новым контрактом story, и судьба текущего UI-кода проекта. Это вход, а не план: решения по пунктам принимает spec `dmg-ui`.
 
-Модель слоя — [dmg-ui-design.md](./dmg-ui-design.md). Выпущено: ядро `dmg-ui` v0.1.0 (трек `dmg-ui-core`, 2026-11-16) и мессенджеры v0.2.0 — общая часть `chat-ui`, Telegram `tg-bot`, запускаемый пример (трек `dmg-ui-chat`, 2026-11-18; репо `~/dev/tools/dmg/dmg-ui`, решения — `D-UI-<n>` в его `docs/decisions.md`, долг — `DEBT-UI-<n>` в `debt.md`). Веха `school` (трек `dmg-ui-school`, 2026-11-19) подключила пакет `v0.3.1`: контроллер `school` на `dmg-ui` рядом со старым механизмом через мост — [ui/controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md).
+Модель слоя — [dmg-ui-design.md](./dmg-ui-design.md). Выпущено: ядро `dmg-ui` v0.1.0 (трек `dmg-ui-core`, 2026-11-16) и мессенджеры v0.2.0 — общая часть `chat-ui`, Telegram `tg-bot`, запускаемый пример (трек `dmg-ui-chat`, 2026-11-18; репо `~/dev/tools/dmg/dmg-ui`, решения — `D-UI-<n>` в его `docs/decisions.md`, долг — `DEBT-UI-<n>` в `debt.md`). Веха `school` (трек `dmg-ui-school`, 2026-11-19) подключила пакет `v0.3.2`: контроллер `school` на `dmg-ui` рядом со старым механизмом через мост — [ui/controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md).
 
 **Что закрыто ядром и что остаётся:**
 
