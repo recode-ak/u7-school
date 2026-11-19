@@ -84,17 +84,18 @@ Spec — [spec.md](./spec.md). Источник требований — `discus
 
 Список «нужно от `dmg-core`» — D-UI-93 пакета `dmg-ui` (`docs/decisions.md`, абзац «Нужно от `dmg-core`», п. 1–4); бриф Ф1 — [slices/f1-client-domain.md](./slices/f1-client-domain.md). Порядок — «Правка платформы `dmg-core`» ([index.md](../../architecture/index.md)). Репо `~/dev/tools/dmg/dmg-core`, база `cdeca97` (`v0.6.2`).
 
-- [ ] Task: Бриф `p1-dmg-core-patch.md` (`dmg-tech-lead`, Sonnet): стабильный вход учебного набора (Ar, Policy, Rules, типы контекстов, `OPEN_TASKS_LIMIT`; state — внутри); выходы `listTasks` и `listAssignedTasks` — state задачи, выборка по субъекту; `getUser` для пользователя с Policy (не `allowAll`); D-104; потребители выхода `listTasks` в тестах `dmg-core` и фикстурах `dmg-ui`
+- [x] Task: Бриф [`p1-dmg-core-patch.md`](./slices/p1-dmg-core-patch.md) (`dmg-tech-lead`, Sonnet): стабильный вход учебного набора (Ar, Policy, Rules, типы контекстов, `OPEN_TASKS_LIMIT`; state — внутри); выходы `listTasks` и `listAssignedTasks` — state задачи, выборка по субъекту; `getUser` для пользователя с Policy (не `allowAll`); D-104; потребители выхода `listTasks` в тестах `dmg-core` и фикстурах `dmg-ui`
 - [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet) — состав входа, выходы-state, «чужие state не отдаются», матрица Policy `getUser`
 - [ ] Task: Реализация (`dmg-domain-author`, Opus) — `bun run check` и `bun run e2e` пакета зелёные; ревью (`dmg-reviewer`, Opus); коммит в `dmg-core`
-- [ ] Task: Релиз — `version` → `0.6.3`, тег, push `main` и тега **с подтверждения Нурболата** (вопрос herald без таймаута)
-- [ ] Task: Подъём в `dmg-ui` — `#v0.6.3`, `bun install`, глубокий путь в `client-domain.test.ts` → стабильный вход, правка фикстур `listTasks`; `check` пакета зелёный; коммит в `dmg-ui` с тегом и SHA `dmg-core`
+- [ ] Task: Релиз — `version` → `0.6.3`, тег, push `main` и тега **с подтверждения Нурболата** (`q_4j75sebiwc` → A: после зелёных `check` и `e2e`; форма права `getUser` — `q_twtfktwvth`)
+- Подъём в `dmg-ui` перенесён в начало Ф2 (бриф среза, Т-1): `visible: true` у `getUser` без экрана нарушает UI-11 в графе примера, первый экран `getUser` — UI-модуль `users` Ф2
 - [ ] Task: u7-school — сверить, затрагивает ли `v0.6.3` u7-school (учебный набор в проекте не используется — подъём тега u7-school не обязателен; решение — строкой в `summary.md`)
 
 ## Фаза 2. Связи, доступ и состав канала — модель: Opus
 
 Цель: сторис связываются и несут «кому и когда»; ветка вне приложения отрезается составом. Закрывает ФР-3, ФР-4, ФР-7; критерии 3, 4 (часть), 6 (часть). Сценарий 3 и ход вперёд сценария 2.
 
+- [ ] Task: Подъём в `dmg-ui` — `#v0.6.3`, `bun install`, глубокий путь в `client-domain.test.ts` → стабильный вход, правка фикстур `listTasks` (перечень — бриф [p1-dmg-core-patch.md](./slices/p1-dmg-core-patch.md), «Потребители выхода»); вместе с первым экраном UI-модуля `users` (UI-11); коммит в `dmg-ui` с тегом и SHA `dmg-core`
 - [ ] Task: Бриф `f2-story-links.md`
     - [ ] Форма `StoryDef`: связи, `access`, `rules`; судьба `callers`
     - [ ] Правила UI-01, UI-03, UI-05, UI-07 и новое правило сверки связей с переходами
