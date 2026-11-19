@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TempDir } from 'dmg-core/testing';
 import {
+  GATED_AGENTS,
   type GateRun,
   needsGate,
   runAgentGate,
@@ -14,6 +15,16 @@ describe('needsGate', () => {
     expect(needsGate(['migrator'])).toBe(true);
     expect(needsGate(['dmg-domain-author'])).toBe(true);
     expect(needsGate(['dmg-reviewer', 'dmg-api-author'])).toBe(true);
+    expect(needsGate(['dmg-ui-author'])).toBe(true);
+  });
+
+  test('matcher хука SubagentStop в .claude/settings.json — те же роли', async () => {
+    const settings = await Bun.file(
+      join(import.meta.dir, '..', '.claude', 'settings.json'),
+    ).json();
+    const matcher: string = settings.hooks.SubagentStop[0].matcher;
+
+    expect(matcher).toBe(`^(${GATED_AGENTS.join('|')})$`);
   });
 
   test('только dmg-reviewer или чужие агенты — гейт не нужен', () => {

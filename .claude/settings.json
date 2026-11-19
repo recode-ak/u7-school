@@ -5,7 +5,7 @@
   "hooks": {
     "SubagentStop": [
       {
-        "matcher": "^(migrator|dmg-domain-author|dmg-api-author)$",
+        "matcher": "^(migrator|dmg-domain-author|dmg-api-author|dmg-ui-author)$",
         "hooks": [
           {
             "type": "command",
