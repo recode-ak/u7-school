@@ -10,15 +10,18 @@
 
 Порядок — по [roadmap.md](./roadmap.md); правит Нурболат. Пункт в очереди — согласие создать трек из кандидата.
 
-1. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после Ф8 вехи `school`**; **другой репо** (правило 3)
-2. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
-3. Контроллер `peer-review` — там же
-4. Контроллер `streams` — там же
-5. Контроллер `learning` — там же
-6. `dmg-core`: форма по схеме входа UC — **другой репо**
-7. Контроллер `mentor` — там же
-8. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
-9. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление `@u7-scl/core`
+1. `dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф) — [заготовка](./roadmap/dmg-ui-stories.md), трек 1; ведётся здесь, код — в репо пакета
+2. `dmg-ui`: сторис — каналы и гайд «Задачи фронта» — там же, трек 2; ведётся здесь
+3. `school` на новую форму сторис — там же, трек 3
+4. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после трека 3**: шаблоны снимаются с новой формы; **другой репо** (правило 3)
+5. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
+6. Контроллер `peer-review` — там же
+7. Контроллер `streams` — там же
+8. Контроллер `learning` — там же
+9. `dmg-core`: форма по схеме входа UC — **другой репо**
+10. Контроллер `mentor` — там же
+11. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
+12. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление `@u7-scl/core`
 
 ## Правила
 

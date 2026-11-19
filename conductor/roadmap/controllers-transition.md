@@ -1,6 +1,6 @@
 # Вход для треков «Переход контроллеров на `dmg-ui`»
 
-**Назначение:** порядок перехода оставшихся контроллеров бота после вехи `school` и что обязана учесть spec каждого. Этап 3, п. 2 [roadmap.md](../roadmap.md). Образец — веха `school`: [ui/controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md) и итог трека `dmg-ui-school` (`summary.md`).
+**Назначение:** порядок перехода оставшихся контроллеров бота после вехи `school` и что обязана учесть spec каждого. Контроллеры идут после треков [dmg-ui-stories.md](./dmg-ui-stories.md): образец — `school` на новой форме сторис. Этап 3, п. 2 [roadmap.md](../roadmap.md). Образец — веха `school`: [ui/controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md) и итог трека `dmg-ui-school` (`summary.md`).
 
 > Статус: **заготовка**. Один контроллер — один трек. Размеры — строки кода без тестов на 2026-11-18.
 
