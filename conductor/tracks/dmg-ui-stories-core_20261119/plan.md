@@ -59,10 +59,10 @@ Spec — [spec.md](./spec.md). Источник требований — `discus
 
 Цель: ответить на открытые п. 1–2 источника и выяснить, что нужно от `dmg-core`. Закрывает ФР-1, ФР-2; критерии 7 (часть), 9 (п. 1–2).
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` пакета `dmg-ui` — числа тестов и снимков в `summary.md`
-    - [ ] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
-- [ ] Task: Бриф `f1-client-domain.md`
+- [x] Task: Базовая линия
+    - [x] `bun run check` пакета `dmg-ui` — числа тестов и снимков в `summary.md`
+    - [x] `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school — числа в `summary.md`
+- [~] Task: Бриф `f1-client-domain.md`
     - [ ] Сборка: вход с `TaskPolicy`, `TaskRules`, `TaskAr` и кодом экранов учебного набора — что попадает в сборку браузера; стабильный вход `dmg-core/testing/example` тянет `ExampleApp`
     - [ ] Восстановление объектов домена на клиенте: `listTasks` отдаёт `uuid`, `title`, `status`, а `TaskAr.restore` требует полный state — варианты и цена каждого
     - [ ] Субъект: кто выдаёт «кто я» браузеру и беседе, что уходит в браузер, что происходит при смене роли
