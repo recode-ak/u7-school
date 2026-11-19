@@ -8,6 +8,7 @@ import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
   OPEN_SCHOOL_BOT_LOCALE,
+  OPEN_SCHOOL_BOT_TEXTS,
 } from './open-school-bot.const';
 import type { OpenSchoolBotSpec } from './open-school-bot.types';
 import { openSchoolBotViews } from './open-school-bot.views';
@@ -61,6 +62,7 @@ export class OpenSchoolBot {
           ok(await app.callers.resolve(uuid, trace)),
       },
       places,
+      texts: OPEN_SCHOOL_BOT_TEXTS,
       ...(spec.requestIds !== undefined ? { requestIds: spec.requestIds } : {}),
       ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
       ...(spec.exits !== undefined ? { exits: spec.exits } : {}),

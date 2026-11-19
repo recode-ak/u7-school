@@ -95,9 +95,11 @@ describe('E2E: школа на мосте перехода', () => {
     await guest.press('⬅️ Назад в школу');
     const school = guest.last();
     await guest.press('📚 Потоки');
-    expect(
-      guest.lines().find((l) => l.message_id === school.message_id)?.keyboard,
-    ).toEqual([[{ text: '📚 Потоки', disabled: {} }]]);
+    const retired = guest
+      .lines()
+      .find((l) => l.message_id === school.message_id);
+    expect(retired?.text.endsWith('Вы выбрали: 📚 Потоки')).toBe(true);
+    expect(retired?.keyboard).toEqual([]);
     expect(guest.last().text).toContain('Потоки курсов');
     expect(world.dialogOf(GUEST_TG)?.path).toBe('stream/catalog');
 
@@ -106,9 +108,11 @@ describe('E2E: школа на мосте перехода', () => {
     expect(guest.last().text).toContain('U7 School');
 
     const lastHub = await guest.press('↩️ Главное меню');
-    expect(
-      guest.lines().find((l) => l.message_id === lastHub.message_id)?.keyboard,
-    ).toEqual([[{ text: '↩️ Главное меню', disabled: {} }]]);
+    const lastRetired = guest
+      .lines()
+      .find((l) => l.message_id === lastHub.message_id);
+    expect(lastRetired?.text.endsWith('Вы выбрали: ↩️ Главное меню')).toBe(true);
+    expect(lastRetired?.keyboard).toEqual([]);
     expect(guest.last().text).toContain('Главное меню');
     expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
   });

@@ -1,4 +1,7 @@
-import type { ChatEntryPointSpec } from 'dmg-ui/chat-ui';
+import type {
+  ChatEntryPointSpec,
+  ConversationTextOverrides,
+} from 'dmg-ui/chat-ui';
 
 /**
  * Точки входа `openSchoolBot` — один массив для графа и приёма апдейтов
@@ -18,3 +21,13 @@ export const OPEN_SCHOOL_BOT_CONVERSATIONS = 'conversations/open-school-bot';
 
 /** Имя гостя, когда Telegram не дал пригодного (`first_name` пуст или из пробелов). */
 export const TELEGRAM_GUEST_DEFAULT_NAME = 'друг';
+
+/** Ответ на кнопку ушедшего экрана: `/start` открывает главное меню старого механизма. */
+const STALE_BUTTON =
+  'Эта кнопка устарела. Наберите /start — откроется главное меню.';
+
+/** Тексты беседы, которые приложение заменяет (D-UI-92 пакета). */
+export const OPEN_SCHOOL_BOT_TEXTS: ConversationTextOverrides = {
+  closed: STALE_BUTTON,
+  unknownRef: STALE_BUTTON,
+};
