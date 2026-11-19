@@ -11,7 +11,7 @@
 Порядок — по [roadmap.md](./roadmap.md); правит Нурболат. Пункт в очереди — согласие создать трек из кандидата.
 
 1. ~~`dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф)~~ — трек завершён 2026-11-19, [итог](./archive/dmg-ui-stories-core_20261119/summary.md)
-2. `dmg-ui`: сторис — каналы и гайд «Задачи фронта» — [заготовка](./roadmap/dmg-ui-stories.md), трек 2; ведётся здесь
+2. ~~`dmg-ui`: сторис — каналы и гайд «Задачи фронта»~~ — трек создан 2026-11-19, [dmg-ui-stories-channels_20261119](./tracks/dmg-ui-stories-channels_20261119/plan.md)
 3. `school` на новую форму сторис — там же, трек 3
 4. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после трека 3**: шаблоны снимаются с новой формы; **другой репо** (правило 3)
 5. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
