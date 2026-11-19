@@ -135,7 +135,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Критерии фазы: справка в трёх каналах под тестами; скрытого нет (тест); изменённые тесты состава сверены списком; резерв `/help` — в списке «что сломано в `0.4.0`»; `check` зелёный.
 
-## Фаза 6. «Назад» и структурный переход в беседе и Telegram, `examples/tg-bot` — модель: Sonnet
+## Фаза 6. «Назад» и структурный переход в беседе и Telegram, `examples/tg-bot` — модель: Sonnet [checkpoint: 4666cb6c4]
 
 Цель: «Назад» в беседе и Telegram закреплён как на странице, рядом — структурный переход; пример бота показывает всё трека. Закрывает ФР-8, ФР-14, часть ФР-15; критерий 5.
 
@@ -143,7 +143,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 - [x] Task: Red-тесты — «Назад» и «К моим задачам» в беседе и Telegram (шаг, возврат); одноимённых кнопок нет; пример `tg-bot`: отключённое с ответом, подсказка поля, `/help`
 - [x] Task: Реализация — учебный набор, `examples/tg-bot`, README с чек-листом `dmg-ui 2d851c4`
 - [x] Task: Ревью фазы и правки `dmg-ui 2d851c4`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
 
 Критерии фазы: структурный переход на примере и в тестах; пример `tg-bot` собирается и запускается; чек-лист Telegram в README, тест README обновлён; `check` зелёный.
 
