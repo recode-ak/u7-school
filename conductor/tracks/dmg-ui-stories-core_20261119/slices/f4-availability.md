@@ -257,7 +257,7 @@ UI-блок `rules.md`, D-UI-11/29/41/93/94/98/99, ФР-10, ФР-11, TST-08, `tg
 - **warning:** D-UI-93 — текст прототипа устарел; D-UI-94 — висит ссылка на DEBT-UI-50; DEBT-UI-44 — «Место» и формат; `TaskSelection` сравнивает `status` строкой — копия вопроса Ar `isOpen` (D-UI-93); `as any` в `page-messages.test.ts`; вход трека 2 Ф4 не записан в `summary.md`; кандидаты TST-08 не в реестре.
 - **info:** приведение `ScreenCode<D, never>` оправдано; субъект дважды в `AvailabilityContext`; тип контекста записан на месте трижды, `HelloMessage.context` — `RenderContext`; `openAssignee` без субъекта — дефект; CODE-04 (4 места); имена и точность четырёх тестов; «Место» DEBT-UI-53; формулировка п. 3 `discussion.md`; гайд `story-screen-notification.md` — Ф8.
 
-**Решения orchestrator:** все `error`, `warning` и `info` аудита и ревью — автору 4б одним заходом, кроме гайда (Ф8) и чистки кандидатов. `Availability.rule` с ошибкой вида `access` → скрыто (это «нет прав»; `denyMessage` не уходит). Субъект в `AvailabilityContext` — оба пути остаются, причина — в D-UI-98. Кандидаты в чистку — T-DEBT-22 в `conductor/debt/tests.md`; вход трека 2 Ф4 — в `summary.md`.
+**Решения orchestrator:** все `error`, `warning` и `info` аудита и ревью — автору 4б одним заходом, кроме гайда (Ф8) и чистки кандидатов. `Availability.rule` с ошибкой вида `access` → скрыто (это «нет прав»; `denyMessage` не уходит). Субъект в `AvailabilityContext` — оба пути остаются, причина — в D-UI-98. Кандидаты в чистку — T-DEBT-22 в `conductor/debt/tests.md` (в Ф5 перенесены в DEBT-UI-54 пакета: реестр u7-school сверяет пути только своего репо); вход трека 2 Ф4 — в `summary.md`.
 
 ### Правки по ревью и аудиту (автор 4б)
 
