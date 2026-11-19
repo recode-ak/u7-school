@@ -1,9 +1,10 @@
 import { StoryDef } from 'dmg-ui';
+import { SchoolCommunityScreenDef } from './school-community.screen';
 import { SchoolHubScreenDef } from './school-hub.screen';
 import { SchoolInfoScreenDef } from './school-info.screen';
 import { SchoolReviewsScreenDef } from './school-reviews.screen';
 
-/** Сторис «Знакомство со школой»: хаб, сведения и отзывы; исходы — потоки и главное меню. */
+/** Сторис «Знакомство со школой»: хаб, сведения, отзывы и сообщество; исходы — потоки и главное меню. */
 export const ExploreSchoolStoryDef = StoryDef.define({
   name: 'exploreSchool',
   label: 'Знакомство со школой',
@@ -12,7 +13,12 @@ export const ExploreSchoolStoryDef = StoryDef.define({
   callers: ['user'],
   goal: 'чтобы узнать школу и решить, где учиться',
   start: SchoolHubScreenDef,
-  screens: [SchoolHubScreenDef, SchoolInfoScreenDef, SchoolReviewsScreenDef],
+  screens: [
+    SchoolHubScreenDef,
+    SchoolInfoScreenDef,
+    SchoolReviewsScreenDef,
+    SchoolCommunityScreenDef,
+  ],
   outcomes: {
     streams: {
       label: 'К потокам',

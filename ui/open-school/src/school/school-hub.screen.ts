@@ -1,28 +1,28 @@
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { SchoolCommunityScreenDef } from './school-community.screen';
 import { SchoolInfoScreenDef } from './school-info.screen';
 import { SchoolReviewsScreenDef } from './school-reviews.screen';
 
 // Взаимные thunk `to` хаба, сведений и отзывов аннотированы: без типа
 // возврата TS выводит `any` (TS7022, цикл вывода, D-UI-8).
 
-/** Пример хаба: школа с описанием и ссылкой на сообщество. */
+/** Пример хаба: школа с описанием. */
 const HUB_EXAMPLE = {
   name: 'U7 School',
   description:
     'Мы учим не программированию. Мы учим быть программистом и работать в команде.',
-  communityUrl: 'https://t.me/+communityInvite',
 };
 
 /**
- * Хаб школы: визитная карточка, имена менторов, ссылка на сообщество;
- * переходы на сведения и отзывы, выходы к потокам и в главное меню.
+ * Хаб школы: визитная карточка, имена менторов;
+ * переходы на сведения, отзывы и сообщество, выходы к потокам и в главное меню.
  */
 export const SchoolHubScreenDef = ScreenDef.define({
   name: 'schoolHub',
   label: 'Школа',
-  description: 'Визитная карточка школы: описание, менторы и сообщество.',
+  description: 'Визитная карточка школы: описание, менторы; вход в сообщество.',
   params: v.strictObject({}),
   reads: [GetUsersByIdsUcDef],
   data: v.object({
@@ -31,11 +31,6 @@ export const SchoolHubScreenDef = ScreenDef.define({
     mentors: v.pipe(
       v.array(v.string()),
       v.description('Имена менторов школы; пусто — строки менторов нет'),
-    ),
-    communityUrl: v.pipe(
-      v.string(),
-      v.url(),
-      v.description('Ссылка на сообщество школы'),
     ),
   }),
   actions: {
@@ -47,6 +42,11 @@ export const SchoolHubScreenDef = ScreenDef.define({
       label: '💬 Отзывы',
       description: 'Отзывы студентов о менторах школы.',
       to: (): readonly AnyScreenDef[] => [SchoolReviewsScreenDef],
+    },
+    community: {
+      label: '👥 Сообщество',
+      description: 'Что даёт сообщество школы и ссылка на группу.',
+      to: (): readonly AnyScreenDef[] => [SchoolCommunityScreenDef],
     },
     info: {
       label: 'ℹ️ Инфо',

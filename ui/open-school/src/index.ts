@@ -6,6 +6,7 @@ export { OpenSchoolCodes } from './open-school-codes';
 export { OpenSchoolUiSetDef } from './open-school-ui.set';
 export { ExploreSchoolStoryDef } from './school/explore-school.story';
 export { SchoolUiModuleDef } from './school/school.ui-module';
+export { SchoolCommunityScreenDef } from './school/school-community.screen';
 export type { SchoolFacts } from './school/school-facts.types';
 export { SchoolHubScreenDef } from './school/school-hub.screen';
 export { SchoolInfoScreenDef } from './school/school-info.screen';

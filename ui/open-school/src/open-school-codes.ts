@@ -1,5 +1,6 @@
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import { OpenSchoolUiSetDef } from './open-school-ui.set';
+import { SchoolCommunityScreenDef } from './school/school-community.screen';
 import type { SchoolFacts } from './school/school-facts.types';
 import { SchoolHubScreenDef } from './school/school-hub.screen';
 import { SchoolInfoScreenDef } from './school/school-info.screen';
@@ -28,6 +29,13 @@ export class OpenSchoolCodes {
           new (await import('./school/school-info.code')).SchoolInfoScreenCode(
             facts,
           ),
+      ),
+      CodeLoader.screen(
+        SchoolCommunityScreenDef,
+        async () =>
+          new (
+            await import('./school/school-community.code')
+          ).SchoolCommunityScreenCode(facts),
       ),
       CodeLoader.screen(
         SchoolReviewsScreenDef,

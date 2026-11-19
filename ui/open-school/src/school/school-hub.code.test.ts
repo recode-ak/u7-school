@@ -13,6 +13,7 @@ import { SchoolHubScreenDef } from './school-hub.screen';
 // отзывы, выходы `streams` и `mainMenu` закрывают сторис.
 
 const INFO_ID = 'openSchoolUi/school/schoolInfo';
+const COMMUNITY_ID = 'openSchoolUi/school/schoolCommunity';
 const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
 const trace = requestTrace('r-act');
 
@@ -46,7 +47,6 @@ describe('хаб школы — открытие', () => {
       name: SCHOOL_FACTS.name,
       description: SCHOOL_FACTS.description,
       mentors: ['Алиса', 'Боб'],
-      communityUrl: SCHOOL_FACTS.communityGroup.url,
     });
   });
 
@@ -77,7 +77,6 @@ describe('хаб школы — открытие', () => {
       name: SCHOOL_FACTS.name,
       description: SCHOOL_FACTS.description,
       mentors: [],
-      communityUrl: SCHOOL_FACTS.communityGroup.url,
     });
   });
 
@@ -132,6 +131,17 @@ describe('хаб школы — действия', () => {
     expect(outcome).toEqual({
       kind: 'moved',
       address: { screen: REVIEWS_ID, params: { page: 0 } },
+    });
+  });
+
+  test('«Сообщество» — moved на экран сообщества', async () => {
+    const hub = await readyHub();
+
+    const outcome = await hub.act({ action: 'community', revision: 1, trace });
+
+    expect(outcome).toEqual({
+      kind: 'moved',
+      address: { screen: COMMUNITY_ID, params: {} },
     });
   });
 

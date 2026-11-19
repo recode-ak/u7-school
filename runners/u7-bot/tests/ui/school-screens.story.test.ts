@@ -31,7 +31,7 @@ describe('экраны школы на Telegram', () => {
     await world.cleanup();
   });
 
-  test('/start — хаб: sendMessage с text_link на сообщество и кнопками разделов', async () => {
+  test('/start — хаб: sendMessage без ссылки на сообщество, кнопка «Сообщество» и кнопки разделов', async () => {
     const person = world.person(PERSON_TG);
 
     await person.say('/start');
@@ -41,18 +41,14 @@ describe('экраны школы на Telegram', () => {
     const [hub] = sent;
     if (hub?.method !== 'sendMessage') throw new Error('нет sendMessage');
     expect(hub.params.text).toContain(HUB_TITLE);
-    expect(hub.params.text).toContain('Сообщество школы');
-    expect(hub.params.entities ?? []).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          type: 'text_link',
-          url: TEST_SCHOOL.communityGroup.url,
-        }),
-      ]),
-    );
+    expect(hub.params.text).not.toContain('Сообщество школы');
+    expect(hub.params.entities ?? []).toEqual([
+      expect.objectContaining({ type: 'bold' }),
+    ]);
     expect(person.labels()).toEqual(
       expect.arrayContaining([
         '📚 Потоки',
+        '👥 Сообщество',
         '💬 Отзывы',
         'ℹ️ Инфо',
         '↩️ Главное меню',

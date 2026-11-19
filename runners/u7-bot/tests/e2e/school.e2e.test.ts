@@ -113,6 +113,33 @@ describe('E2E: школа на мосте перехода', () => {
     expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
   });
 
+  test('хаб → Сообщество → Назад в школу — возврат в хаб', async () => {
+    world = await BridgeWorld.create('school-community-e2e');
+    const guest = world.person(GUEST_TG);
+    await guest.say('/start');
+    await guest.press('🏫 Школа');
+    expect(guest.last().text).toContain('U7 School');
+
+    await guest.press('👥 Сообщество');
+
+    expect(guest.last().text).toContain('👥 Сообщество школы');
+    const back = guest
+      .last()
+      .keyboard.flat()
+      .some((b) => b.text === '⬅️ Назад в школу');
+    expect(back).toBe(true);
+
+    await guest.press('⬅️ Назад в школу');
+
+    expect(guest.last().text).toContain('U7 School');
+    expect(
+      guest
+        .last()
+        .keyboard.flat()
+        .some((b) => b.text === '👥 Сообщество'),
+    ).toBe(true);
+  });
+
   test('P1-18: у школы нет отзывов — заглушка с кнопкой «Назад в школу»', async () => {
     world = await BridgeWorld.create('school-empty-e2e', {
       world: WORLD_WITHOUT_REVIEWS,

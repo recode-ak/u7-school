@@ -7,6 +7,7 @@ import {
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
+import { SchoolCommunityScreenDef } from './school-community.screen';
 import type { SchoolFacts } from './school-facts.types';
 import { SchoolHubScreenDef } from './school-hub.screen';
 import { SchoolInfoScreenDef } from './school-info.screen';
@@ -17,6 +18,7 @@ type Hub = typeof SchoolHubScreenDef;
 /** Код хаба школы: сведения — из `SchoolFacts`, имена менторов — `getUsersByIds`. */
 export class SchoolHubScreenCode extends ScreenCode<Hub> {
   override readonly actions: Partial<ActionSteps<Hub>> = {
+    community: { done: () => SchoolCommunityScreenDef.at({}) },
     info: { done: () => SchoolInfoScreenDef.at({}) },
     reviews: { done: () => SchoolReviewsScreenDef.at({ page: 0 }) },
     streams: { done: () => SchoolHubScreenDef.exits.streams.with() },
@@ -34,7 +36,6 @@ export class SchoolHubScreenCode extends ScreenCode<Hub> {
       name: this.facts.name,
       description: this.facts.description,
       mentors: await this.mentorNames(read),
-      communityUrl: this.facts.communityGroup.url,
     });
   }
 

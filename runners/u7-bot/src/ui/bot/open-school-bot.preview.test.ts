@@ -3,6 +3,7 @@ import { TEST_SCHOOL } from '@u7-scl/app';
 import {
   OpenSchoolCodes,
   OpenSchoolUiSetDef,
+  SchoolCommunityScreenDef,
   SchoolHubScreenDef,
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
@@ -65,6 +66,7 @@ describe('снимки примеров экранов школы', () => {
   const cases: readonly [AnyScreenDef, string][] = [
     [SchoolHubScreenDef, 'full'],
     [SchoolHubScreenDef, 'noMentors'],
+    [SchoolCommunityScreenDef, 'full'],
     [SchoolInfoScreenDef, 'withSite'],
     [SchoolInfoScreenDef, 'noSite'],
     [SchoolReviewsScreenDef, 'empty'],
@@ -80,16 +82,6 @@ describe('снимки примеров экранов школы', () => {
 });
 
 describe('хаб школы — представление', () => {
-  test('ссылка «Сообщество школы» — фрагмент link на communityUrl примера', async () => {
-    const { communityUrl } = (await viewOf(SchoolHubScreenDef, 'full'))
-      .data as { communityUrl: string };
-    const [message] = await composed(SchoolHubScreenDef, 'full');
-    const link = message?.text.find((fragment) => fragment.link !== undefined);
-
-    expect(link?.link).toBe(communityUrl);
-    expect(link?.text).toContain('Сообщество школы');
-  });
-
   test('заголовок «🏫 {name}» — жирным', async () => {
     const [message] = await composed(SchoolHubScreenDef, 'full');
     const title = message?.text.find((fragment) =>
@@ -100,8 +92,34 @@ describe('хаб школы — представление', () => {
   });
 });
 
+describe('хаб школы — вариант «Сообщество»', () => {
+  test('вариант «👥 Сообщество» есть, ссылки на сообщество в тексте нет', async () => {
+    const messages = await composed(SchoolHubScreenDef, 'full');
+    const [message] = messages;
+
+    expect(optionsOf(messages).map((option) => option.label)).toContain(
+      '👥 Сообщество',
+    );
+    expect(message?.text.some((fragment) => fragment.link !== undefined)).toBe(
+      false,
+    );
+  });
+});
+
+describe('сообщество школы — представление', () => {
+  test('ссылка на группу — фрагмент link на communityUrl примера', async () => {
+    const { communityUrl } = (await viewOf(SchoolCommunityScreenDef, 'full'))
+      .data as { communityUrl: string };
+    const [message] = await composed(SchoolCommunityScreenDef, 'full');
+    const link = message?.text.find((fragment) => fragment.link !== undefined);
+
+    expect(link?.link).toBe(communityUrl);
+  });
+});
+
 describe('сведения и отзывы — без варианта back', () => {
   const cases: readonly [AnyScreenDef, string][] = [
+    [SchoolCommunityScreenDef, 'full'],
     [SchoolInfoScreenDef, 'withSite'],
     [SchoolReviewsScreenDef, 'middle'],
   ];
