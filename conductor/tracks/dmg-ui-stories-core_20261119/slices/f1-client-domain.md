@@ -143,4 +143,32 @@ D-UI-93 (следующий свободный; в `dmg-core` следующий
 
 ## Отчёты
 
-_Добавляются по шагам._
+### `dmg-test-designer` (Sonnet)
+
+- Файлы: `examples/web/src/server/client-domain.test.ts` (3 теста), `packages/core/testing/client-domain.test.ts` (6 тестов); 9 pass по отдельности, biome и tsc чисты.
+- «Краснота» проверена временной поломкой: без проверки `node:*` падают красные 1 и 2; без запретных сегментов — красный 2; без роли admin в wire — сценарии 2 и 4; `completeTask` от владельца — сценарий 6; две задачи вместо трёх — сценарий 3.
+- Расхождения с брифом:
+  1. `getTask` от голого `SystemCaller` → `ACCESS_DENIED`: `canManage` требует субъекта; нужен `new SystemCaller(ref, ownerCaller)`. Чтение в обход субъекта невозможно.
+  2. `violations` печатает regex-источник (`Bun\.`, `process\.`), проверка — по этим подстрокам.
+  3. `ExampleApp` ловится уже сегментом `dmg-core/src/app/`; сегменты `testing/example/{app,runner}/` — ради явного имени в нарушении.
+- Гейт orchestrator: 4372 pass, 2 fail — `track-references` (упоминание «Ф1» в коде) и `rule-catalog` (ссылка на ещё не записанное D-UI-93). Переданы автору.
+
+### Автор (`general-purpose`, Opus, `high`)
+
+- Убраны ссылки на трек из тестов; D-UI-93 в `docs/decisions.md` (раздел «Граница с клиентом»); пометки п. 1–2 в `discussion.md`; сегменты `dmg-core/src/testing/example/app/` и `/runner/` в `FORBIDDEN_SEGMENTS` + 4 теста в цикле `segments`. `check`: 4378 pass.
+
+### Аудит (`dmg-security-auditor`, Sonnet)
+
+`error` нет. Warning: предупреждение про `F.sensitive` (уходит в браузер, `title`); выход query для клиента — выборка по субъекту; нет теста «`getTask` без человека — `ACCESS_DENIED`». Info: `denyMessage` и `payload` лишнего не раскрывают — принцип записать; тест «`toWire` не отдаёт лишнего» — Ф4; тест сборки прогонять при подъёме тега `dmg-core`.
+
+### Ревью (`dmg-reviewer`, Opus)
+
+- `error`: в перечне п. 1 экспорт схемы и типа `TaskState` противоречит D-69 → убран.
+- `warning`: уточнение D-UI-11 (субъект — да, вызывающий — нет); D-UI-72, D-UI-88 и DEBT-UI-44 (личность в `hello`); формат (*Почему*, «Уточняет»); `person()` → `actor` у заместителя; «система читает от имени человека» — только учебный `getTask`; `GetUserUcDef` с `allowAll` даёт перебор uuid; слабая проверка текста отказа.
+- Вопрос: `listAssignedTasks` тоже не восстанавливается → orchestrator: включить в тот же патч.
+- Кандидат в чистку: сценарии правил в прототипе дублируют тесты `dmg-core` → T-DEBT-21.
+
+### Правки (автор, Opus)
+
+Все 15 пунктов ревью и аудита сделаны: перечень без `TaskState`, `listAssignedTasks` в п. 2, Policy для `getUser`, принцип о тексте отказа, `F.sensitive`; пометки у D-UI-11, 72, 88; DEBT-UI-44 — погашен частично; тест «`getTask` без человека»; текст отказа — литералом. `check` orchestrator: 4379 pass, 0 fail, 20 снимков. Коммит `dmg-ui` `d952dfa`.
+
