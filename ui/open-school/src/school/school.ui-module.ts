@@ -9,7 +9,8 @@ import { SchoolReviewsScreenDef } from './school-reviews.screen';
 export const SchoolUiModuleDef = UiModuleDef.define({
   name: 'school',
   label: 'Школа',
-  description: 'Визитная карточка школы, её контакты и отзывы о менторах.',
+  description:
+    'Визитная карточка школы: контакты, отзывы о менторах и сообщество.',
   screens: [
     SchoolHubScreenDef,
     SchoolInfoScreenDef,
