@@ -41,3 +41,6 @@ _Копится по фазам._
 | Ф1 | аудит | `dmg-security-auditor` | Sonnet | `error` нет, 3 warning — исправлены |
 | Ф1 | ревью | `dmg-reviewer` | Opus | 1 `error` (D-69), 7 warning — исправлены |
 | Патч | бриф | `dmg-tech-lead` | Sonnet, `high` | принят; С-1 — вопрос Нурболату, С-2 и Т-1 — решены orchestrator |
+| Патч | тесты | `dmg-test-designer` | Sonnet | 25 red + 1 error по делу, ничего не удалено |
+| Патч | автор | `dmg-domain-author` | Opus | 2092 теста, `e2e` зелёный; одна доработка по ревью |
+| Патч | ревью | `dmg-reviewer` | Opus | `error` нет, 4 warning — исправлены; дубли тестов убраны |

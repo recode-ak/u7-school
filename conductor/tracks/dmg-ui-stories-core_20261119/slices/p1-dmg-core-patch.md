@@ -184,3 +184,11 @@ D-69, D-72, D-45, D-74, D-58, D-43, D-101, D-103, D-57; ARC-04, ARC-05, DOM-01, 
 - **С-1** меняет форму Policy `getUser`; до ответа релиз не выполняется.
 - **Выход query без `v.pick`:** безопасность держится только на выборке; тест «чужие state не отдаются» обязателен.
 - **Состав стабильного входа:** `export *` двух контрактов — конфликт имён при росте; сейчас пересечений нет.
+
+## Отчёты
+
+**Тесты (`dmg-test-designer`, Sonnet).** Red: 2063 pass, 25 fail, 1 error (нет модуля `user.policy`); `tsc` — 7 ошибок от отсутствующей реализации. Переписаны: `app/todo/task/uc/list-tasks.uc.test.ts`, `list-assigned-tasks.uc.test.ts` (полный `view()`), `app/todo/todo.module.test.ts` (smoke — `toMatchObject` с `ownerId`, «чужие state не отдаются» на `TaskJsonRepo`), `screen/screen.test.ts`, `runner/example-cli.test.ts`, `users/user/uc/get-user.uc.test.ts`, `app/users/user/uc/get-user.uc.test.ts` (матрица из 10 строк); новые — Def-тесты двух query, `user.policy.test.ts`, сценарии `example-entry.test.ts` и `example-app.test.ts`. Ничего не удалено.
+
+**Автор (`dmg-domain-author`, Opus).** Зелёный: `check` — 2092 pass, `e2e: ok`. Отступления (приняты ревью): `src/graph/domain/app-graph.test.ts` — «visible у семи UC»; JSDoc `GetUserUcDef` в `users/contract.ts` и комментарий `app/example-caller-resolver.ts:28` — прежние тексты стали бы ложью; в `GetUserUc` — четвёртый параметр типа `ExampleUser`.
+
+**Ревью (`dmg-reviewer`, Opus).** `error` нет. Выборка по субъекту и обход `checkPolicy` проверены тестами по-настоящему. Warning: D-104 не упоминает расширение D-43; `docs/reference/caller.md:38` не обновлён; CODE-04 — позиция `D-NN` в двух JSDoc. Info: пересказ кода в JSDoc `GetUserUc`, `UserCtx` без потребителя. Кандидаты в чистку убраны в срезе: у `dmg-core` нет реестра долга тестов, а реестр u7-school сверяет только файлы проекта (ARC-12). Кандидат в машинную проверку: позиция `D-NN` в JSDoc (CODE-04), повторилось трижды.
