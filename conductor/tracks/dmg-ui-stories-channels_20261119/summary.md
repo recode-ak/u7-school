@@ -40,3 +40,4 @@
 | Ф2 | автор | `general-purpose` | Opus, `high` | гейт зелёный с первого раза: `check` 5098 / 22 / 240, `browser` 12/0 (5 прогонов автора); старые тесты не правлены |
 | Ф2 | ревью | `dmg-reviewer` | Opus, `high` | без `error`; 1 warn, 8 info — 7 в правки, 2 приняты как есть; кандидат в чистку (дубль в `page-history-async.test.ts`) снят в фазе |
 | Ф2 | правки по ревью | `general-purpose` (тот же) | Opus, `high` | гейт зелёный: `check` 5098 / 22 / 240, `browser` 12/0 ×5; `dmg-ui 6f81a95` |
+| Ф3 | бриф | `dmg-tech-lead` | Sonnet, `high` | принят; спайк в копии репо: 20 красных в 9 файлах, 9 снимков; ядро не меняется, вид `disabled` в `chat-ui`, в `tg-bot/src` кода нет; лимит подписи `windowed` 20 → 24; D-UI-105; автор — Opus `high` по плану (черновик предлагал Sonnet) |
