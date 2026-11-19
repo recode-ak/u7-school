@@ -90,3 +90,4 @@
 | Ф5 | аудит | `dmg-security-auditor` | Sonnet | без `error`, 2 info |
 | Ф5 | ревью | `dmg-reviewer` | Opus, `high` | без `error`; 9 warn, 3 info — в правки (кроме класса `.help`); кандидаты в чистку сняты в фазе |
 | Ф5 | правки по ревью и аудиту | `general-purpose` (те же А и Б) | Opus / Sonnet, `high` | ссылки D-UI-107, тесты броска `ScreenHelp.of`, `HelpLines` — класс, одно приложение у `RegionFrame` и `PageClient`, пометки D-UI-31/102, браузерный сценарий разбит; удалено 11 тестов-повторов, слито 2; гейт: `check` 5395 / 22 / 255, `browser` 38/0 ×3; `dmg-ui 4f087fc` |
+| Ф6 | бриф | `dmg-tech-lead` | Sonnet | принят; спайк S1: 21 красный в 8 файлах, 5 снимков; `packages/*/src` и код `examples/tg-bot` не меняются; переименован только `prev` («Дальше» прежнее); «К моим задачам» — `userCard.tasks` + `viewUser.leads = [planTasks]`; тест подписей вместо правила графа; D-UI-108 |
