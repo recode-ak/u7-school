@@ -16,6 +16,7 @@ import { SchoolBridge } from './bridge/school-bridge';
 import { loadConfig } from './config';
 import { VisitorId } from './core/visitor-id';
 import { createUiApp } from './create-ui-app';
+import { BotCommandMenu } from './infra/bot-command-menu';
 import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
@@ -127,6 +128,8 @@ const transport = new BotTransport(
 // ══ Новая половина бота (dmg-ui): сборка без приёма апдейтов ══
 // Беседы и порт Bot API собираются при старте — ошибки сборки видны сразу.
 await new StartGuard(logger).run('bot.init', () => bot.init());
+// Меню команд: прежние списки снимаются, ставится список бота.
+await new BotCommandMenu(bot.api, logger).publish();
 const openSchoolApi = new GrammyBotApi(bot.api);
 const openSchoolBot = new OpenSchoolBot({
   app,
