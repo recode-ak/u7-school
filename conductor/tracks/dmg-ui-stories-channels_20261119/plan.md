@@ -141,8 +141,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 - [x] Task: Бриф `f6-chat-back.md` — соответствие шага и замены D-UI-97, «К моим задачам» из карточки исполнителя, переименование листания, пример `tg-bot`, чек-лист Telegram
 - [x] Task: Red-тесты — «Назад» и «К моим задачам» в беседе и Telegram (шаг, возврат); одноимённых кнопок нет; пример `tg-bot`: отключённое с ответом, подсказка поля, `/help`
-- [~] Task: Реализация — учебный набор, `examples/tg-bot`, README с чек-листом
-- [ ] Task: Ревью фазы и правки
+- [x] Task: Реализация — учебный набор, `examples/tg-bot`, README с чек-листом `dmg-ui 2d851c4`
+- [x] Task: Ревью фазы и правки `dmg-ui 2d851c4`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
 
 Критерии фазы: структурный переход на примере и в тестах; пример `tg-bot` собирается и запускается; чек-лист Telegram в README, тест README обновлён; `check` зелёный.

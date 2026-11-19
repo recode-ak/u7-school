@@ -331,3 +331,24 @@ dmg-ui: UI-03, UI-13, UI-24 (связь `viewUser → planTasks`), CH-01 (под
 - Найдено прототипом и исправлено: у `viewUser` ребёнок `planTasks` с `again: true`; `/back` в Telegram — `editMessageReplyMarkup` + новый `sendMessage`; вопрос поля — правкой `editMessageText`; два мира делили `dataDir`.
 - Отклонения: причина «Задач нет» — из кода экрана (`task-list.code.ts`), в тесте константой; `VIEW_TEXTS` не экспортируется — «Назад» автокнопки литералом.
 - Кандидатов в чистку нет.
+
+### Автор — `general-purpose` (Sonnet)
+
+- Учебный набор: `task-list.screen.ts` (`prev` — «Предыдущая страница»), `user-card.screen.ts` (`tasks` «К моим задачам»), `user-card.code.ts` (`done`), `view-user.story.ts` (`leads`); ровно 5 снимков, diff — только подпись листания.
+- README `tg-bot` (группа «Ж» Ж1–Ж8 после «Е», Б1, Б3, абзац про серую кнопку), README `web` (листание в 5 местах, строка правил о панели); D-UI-108 (после D-UI-105), пометки D-UI-53 и D-UI-97; гайды `channel-package.md`, `telegram.md` (§10, §11), `story-screen-notification.md`, `web-channel.md`.
+- Тесты не правились; `packages/*/src`, `exports`, `package.json`, `bun.lock`, `browser/`, `examples/web/src`, `checks/` не тронуты.
+- Гейт orchestrator: `check` 5429 / 0 / 22 / 256, `browser` 38/0 ×3.
+- **Окружение.** `bun run example:tg` в репо пакета подхватывает `.env.development` (тестовый бот из u7-school) и стартует живой опрос: автор запустил его так, процесс работал ≈3 мин и был убит. Не прод; апдейты тестового бота за эти минуты могли быть прочитаны. Критерий 7 проверяется `bun --no-env-file examples/tg-bot/src/main.ts` (код 1, «EXAMPLE_TG_TOKEN: не задана»); строка об этом — в README примера.
+
+### Ревью — `dmg-reviewer` (Sonnet)
+
+Без `error`; 3 warn, 4 info.
+- warn: Ж7 «`/back` без пути» не закреплён → тонкий тест в `example-bot.test.ts`.
+- warn (TST-08): «сигнал back равен нажатию» и листание беседы в приёмке повторяют `conversation-path.test.ts:696, :770-790` → удалены, `DialogPerson.back()` удалён.
+- warn (TST-08): E4/E5 `example-bot.test.ts` повторяют `telegram-back.story.test.ts` → сведены к достижимости.
+- info: Ж3 («Срочно» без примера) — уточнено; `telegram-back.story.test.ts` — в «Сцены» `telegram.md`; `readme.test.ts` — `/help`/`show_alert` в строках Ж4/Ж1, проверка «Итог» Б1; фраза про `.env.development` в README — исправлена.
+- Кандидаты в чистку — сняты в фазе (выше).
+
+### Правки по ревью — автор (тот же, Sonnet)
+
+`check` 5430 / 0 / 22 / 256 (+3 `example-bot`, +1 `readme`, −2 приёмка), `browser` 38/0 ×3, отказ без окружения — код 1; тест отказа `ExampleEnv` уже был (`example-env.test.ts`). `dmg-ui 2d851c4`.
