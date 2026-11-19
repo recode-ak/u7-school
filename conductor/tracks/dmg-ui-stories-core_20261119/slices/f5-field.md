@@ -214,3 +214,28 @@
 - **Кандидаты в чистку тестов:** сценарии приведения в `page-form-model` / `page-forms` переносятся в `field-input.test.ts` (TST-08).
 
 ## Отчёты
+
+### 5а. Red-тесты (`dmg-test-designer`, Sonnet)
+
+Готово; прод-код не тронут. `bun test`: 4758 pass, 49 fail из 4807 (226 файлов) — все красные по делу (нет модулей `field-description`, `field-input`, `field-hint`; нет `hint`, `kind`, `goToPage`). `biome` чисто, `tsc` — только отсутствующий API.
+
+- Новые: `core/src/schema/field-description.test.ts` (подпись по цепочке, обязательность, виды и откат на `string`, пределы, `fieldHint`, пример, `F.*`), `field-input.test.ts` (приведение числа — 19 случаев, прочие виды, `limitsText`).
+- Дополнены: `core/src/screen/{action-input,screen-logic}.test.ts`, `core/src/manifest/{screen-def,story-def}.test.ts`, `core/src/runtime/screen-preview.test.ts`, `core/src/graph/ui-graph-provider.test.ts`, `core/testing/example/todo/task-list.test.ts`, `chat-ui/src/conversation/conversation-snapshot.test.ts` (≈27 случаев схемы `Field`).
+- Три теста «нет подсказки — нет ключа» в `screen-def` и `story-def` зелёные вхолостую до реализации.
+- Ожидаемые к переписке: литералы `ActionField` без `kind`, круг снимка беседы, `normalize()` `taskList`, счёт узлов и рёбер графа, тексты «Введите: Название задачи», списки действий `taskList` — автор по красным.
+- Кандидатов в чистку нет.
+
+Решения orchestrator по вопросам designer: сигнатуры `new FieldDescription(name, entry).describe()`, `new FieldInput({ kind, limits? })`; подпись title(поле) → title(обёрнутое) → description(поле) → description(обёрнутое) → имя; `options` — только у picklist; лимит `hint` и `example` в схеме снимка — `MAX_LABEL_LENGTH` (подсказка длиннее 1024 в коде экрана сделает снимок невосстановимым — допущено, такой подсказки не бывает; переиграть — проверка длины в `fieldHint` и `normalize`); `limitsText` для длины строки — тесты пишет автор до кода («от 1 до 100 символов», «не короче 3 символов», «не длиннее 100 символов»).
+
+### 5а. Автор (`general-purpose`, Sonnet, `high`) — `dmg-ui 82000a1`
+
+Готово; гейт orchestrator зелёный: 4922 теста, 22 снимка. Прод-код: `schema/{field-description,field-description.types,field-description.const,field-input,field-hint}.ts`; `ActionInput.fields()` на `FieldDescription`; `hint` в спеках, Def, `Normalized*`, видах и `props` графа (включая `graph/ui-props.ts` — схемы `props`, в брифе не значились); схема `Field` снимка беседы; учебный набор.
+
+Отступления (приняты orchestrator):
+1. `FIELD_KINDS` — отдельный `schema/field-description.const.ts`, `FieldKind` выведен из него (picklist схемы снимка без дубля литералов).
+2. **Действие учебного набора — `jumpTo` с полем `part`, не `goToPage` / `page` из Р13:** сканер слов канала (`checks/channel-word-scanner.test.ts`) запрещает «page», «страниц-» в `core/src`. Первая версия автора прятала имя за константой `LIST_JUMP` — отвергнуто orchestrator как обход проверки; тексты — «К части», «Часть». Параметр экрана `page` прежний.
+3. Изменился и снимок `tg-bot` (кнопка «К части» сдвинула `callback_data`).
+4. `limitsText` — плюс «ровно N символов» при равных пределах.
+5. **Пустая подсказка** ловится правилом графа UI-13 (`filled-texts.rule.ts`: пусто, пробелы, «TODO»), как `label` и `description` — Def пакета пустых текстов не отвергают; `fieldHint('')` бросает сразу (у поля нет узла графа). Формулировка UI-13 в `docs/reference/rules.md` — в 5б.
+
+Переписанные тесты (смысл сохранён, удалённых нет): `checks/package-manifest`, `core/src/screen/{action-input,screen-logic}`, `core/src/manifest/{screen-def,story-def}`, `core/src/graph/ui-graph-provider` (33 узла, 17 действий), `core/src/runtime/{screen-preview,screen-instance}`, `chat-ui/src/conversation/{conversation-snapshot,input-draft}`, `web-ui/src/view/page-form-model`, `examples/web/src/view/example-views`, `examples/tg-bot/src/example-bot`, `core/testing/example/todo/task-list`. Снимки: `chat-ui`, `web-ui`, `tg-bot` `example-preview` — новая кнопка и форма «Часть: ____ [К части]».
