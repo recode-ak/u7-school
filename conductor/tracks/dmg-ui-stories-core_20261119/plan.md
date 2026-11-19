@@ -74,7 +74,7 @@ Spec — [spec.md](./spec.md). Источник требований — `discus
 - [x] Task: Аудит — что из субъекта и домена уходит в браузер `dmg-ui d952dfa`
 - [x] Task: Решение `D-UI-N` и список «нужно от `dmg-core`»; пометка п. 1–2 в `discussion.md`; итог по ФР-2 — в п. 9 [очереди](../../queue.md) `dmg-ui d952dfa` (D-UI-93)
 - [x] Task: Ревью фазы и правки `dmg-ui d952dfa`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) — Автопилот: пройдена автоматически
 
 Критерии фазы: тест сборки зелёный и красный на запретном импорте; запись `D-UI-N` отвечает на п. 1–2 источника; список «нужно от `dmg-core`» пуст или содержит точные имена экспортов и полей; `check` зелёный.
 
