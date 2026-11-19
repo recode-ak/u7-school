@@ -122,7 +122,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 При нехватке сессии — 4а (модели, учебный набор, `h()`) и 4б (DOM примера, браузерные сценарии).
 
-## Фаза 5. Справка и подсказки сторис — модель: Opus
+## Фаза 5. Справка и подсказки сторис — модель: Opus [checkpoint: 1db086b86]
 
 Цель: `/help` объясняет текущий экран и что дальше; подсказка сторис видна на двери. Закрывает ФР-4, ФР-6, ФР-7; критерии 2, 4.
 
@@ -131,7 +131,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 - [x] Task: Реализация — ядро, `chat-ui`, `tg-bot`, `examples/web`, учебный набор `dmg-ui 4f087fc`
 - [x] Task: Аудит — справка не показывает скрытое, текст из `hint`
 - [x] Task: Ревью фазы и правки `dmg-ui 4f087fc`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
 
 Критерии фазы: справка в трёх каналах под тестами; скрытого нет (тест); изменённые тесты состава сверены списком; резерв `/help` — в списке «что сломано в `0.4.0`»; `check` зелёный.
 
