@@ -202,3 +202,19 @@ CODE-04, TST-08, TST-09, ERR-06, MAN-03; `dmg-ui`: UI-13, CH-02, D-UI-29, D-UI-3
 - **Д3 может вскрыть поведение, не обсуждавшееся для человека** — запись во вход трека 2, не правка.
 
 ## Отчёты
+
+### Red-тесты (`dmg-test-designer`, Sonnet)
+
+Сведение: новые `acceptance/support/{acceptance-world,dialog-person,page-tab,liar-assigned.code}.ts`; `channels-story.test.ts` переписан на шесть `describe` сценариев + нейтральность + состав приёмки; `channels-availability.test.ts` удалён. 40 тестов переехали, имена сверены автоматически. Р7 — два новых теста (определения `*.define` и `extends ScreenCode` только в `support/liar-assigned.code.ts`), исходный тест состава не менялся. Дыры Д1…Д5 — 6 тестов, все зелёные сразу; Д3 без неожиданностей (через меню у «Назначенные мне» есть «Назад», он ведёт в меню); Д4 — проверка `omits` уже есть (`example-graph.test.ts:28`, `ui-graph-provider.test.ts:465`), дописано только равенство наборов двух приложений беседы. Слияние миров: три человека и мессенджер с `peers` для всех; `PageTab.titles()` требует в схеме только `title` (было `title` и `status`). Тесты «приложения каналов делят сторис и набор» и «порт выхода» — в нейтральности. Red примеров — 3 (меню, `openAssignee`/`close`, точка `menu`), `'actions' in body` — без ошибок tsc до правки. Orchestrator сверил: 5034 pass, 3 fail по делу. Кандидатов в чистку нет.
+
+### Автор (`general-purpose`, Sonnet)
+
+`examples/web`: `MenuBody` — `ScreenControls`; `AssignedBody.actions` (только `openAssignee`, `close`, отбор по имени в представлении); `body-dom.ts` рисует кнопки через `actions(...)`. `examples/tg-bot`: точка `menu` в `ENTRY_POINTS`; README не менялись. Документы: D-UI-102, пометки у D-UI-31 и D-UI-34, `README.md`, `story-screen-notification.md`. Доработка orchestrator: тип `AssignedBody` как объединение с `object` (ради неизменных фикстур) отвергнут — `actions` обязательное, фикстуры `BODY` в `example-views.test.ts` и `example-web-graph.test.ts` дописаны `actions: []`. Итог: 5037 pass, 22 снимка; `packages/*/src` и `EX/` не тронуты.
+
+### Чистка DEBT-UI-54 (`dmg-test-designer`, Sonnet)
+
+Убраны все 12 по списку, «не дублей» нет; каждый покрыт тестом того же уровня или приёмкой (Д5 закрыл возврат доступности на обоих каналах). Мёртвые `limited`, `LIMIT` в `telegram-story.test.ts` убраны. Оставлена сцена «предел открытых: «Создать задачу» среди кнопок нет» — единственная проверка `tg-bot`. Переименованы (только имя): «основание «домен на клиенте»…», два теста «основание «своё условие»…» в `availability.test.ts`, «основание «своё условие экрана»…» в `page-client.test.ts`; признак из ответа query UC — блок `FlagCode` в `screen-instance.test.ts`. DEBT-UI-54 переписана: два сборщика state учебной задачи, номер прежний. Orchestrator сверил: 5025 pass, 22 снимка (5026 − 12 + 11).
+
+### Ревью фазы (`dmg-reviewer`, Sonnet) — `dmg-ui 1466faa`
+
+`error` нет. 2 warning — исправлены orchestrator в `docs/decisions.md`: пометка «Уточнено D-UI-102» у D-UI-34; в D-UI-102 разведены «нейтральность» (`describe` нейтральности) и «состав» (нет `*.define` и наследников `ScreenCode` в приёмке), дописан итог сведения повторов уровней. 4 info приняты: тесты состава не ловят `NotificationCode` и подкласс через алиас; `PageTab.titles()` мягче прежнего (статусы проверяются через `tasksOf()` и формы); `peers` мессенджера определён для всех людей мира; `MenuBody` несёт ненужное меню поле `forms`. Убранные 12 тестов подтверждены дублями; на каждый источник основания и каждый ответ доступности остаётся именованный тест. Итог: 5025 тестов, 22 снимка. Кандидатов в чистку нет.
