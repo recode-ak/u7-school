@@ -135,6 +135,19 @@
 - **UI-11:** `visible: true` у `getUser` без экрана даёт нарушение в графе примера (`packages/chat-ui/testing/example/example-graph.test.ts:17-24`, `examples/web/src/server/example-web-graph.test.ts:35`, `chat-graph-provider.test.ts:119`, `page-graph-provider.test.ts`) — поэтому подъём идёт вместе с UI-модулем `users` в Ф2.
 - `getUser` в `chat-ui/src/community/communities.test.ts:1443` — `system` остаётся в `callers`, поведение не меняется.
 
+### Задача подъёма (Ф2, первая задача; решения orchestrator)
+
+Репо `~/dev/tools/dmg/dmg-ui`, база `4a001bb`. Автор — `general-purpose` (Sonnet, `high`), по образцу; TDD: сначала переписанные и новые тесты красные, затем реализация.
+
+1. **Зависимость:** peer `^0.6.3`, dev `#v0.6.3`, `bun install` (обновлённый `bun.lock`).
+2. **Глубокий путь → стабильный вход** `dmg-core/testing/example` в двух `client-domain.test.ts`; тест «строка выхода `listTasks` — не state» **инвертируется** в «строка выхода `listTasks` восстанавливается `TaskAr.readonly`»; `rowsOnWire` — по возможности через настоящий `listTasks`.
+3. **Фикстуры:** общий `TASKS` в `packages/core/testing/ui-runtime-fixture.ts` — полный state задачи. Прочие подставные ответы не трогаются (Ф4).
+4. **UI-модуль `users` — минимальный, только в наборе** `ExampleUiSetDef` (в приложения UI беседы, страницы и Telegram не входит — UI-06, UI-07 его не видят; ссылку из «Назначенных мне» и место в приложениях даёт бриф Ф2): экран `userCard` (`params: { userId }`, `reads: [GetUserUcDef]`, данные — выход `getUser`, действие `close` → выход `closed`, пример), код экрана `UserCardScreenCode` (загрузка `getUser` по `params.userId`), сторис `viewUser` (`callers: ['user']`, `start` и единственный экран — `userCard`, исход по выходу `closed`), `UiModuleDef` `users`, загрузчик в `exampleCodes` и поле подмены в `ExampleCodeOverrides`, экспорт из `testing/example/index.ts`. Раскладка — как `todo/`: `packages/core/testing/example/users/`.
+5. **Ожидания «visible у шести UC»** → семь (`getUser`): `packages/core/testing/dmg-core-example.test.ts`, текст DEBT-UI-14 в `debt.md`. Снимки графа, затронутые новым модулем, — обновить осознанно (сверить diff снимка: только узлы `users`).
+6. **Гейт:** `bun run check` пакета зелёный; тестов не меньше 4365 + новые; изменённые и инвертированные — списком в отчёте.
+
+Правила: UI-01, UI-02, UI-04, UI-11, UI-12, UI-13, UI-14, UI-19, UI-20, UI-23; TST-08.
+
 ## Внешние зависимости
 
 Нет: чужих Def, inbound-событий, новых `dependsOn` и npm-пакетов. `users → todo` недопустима (цикл, ARC-05).
@@ -190,5 +203,7 @@ D-69, D-72, D-45, D-74, D-58, D-43, D-101, D-103, D-57; ARC-04, ARC-05, DOM-01, 
 **Тесты (`dmg-test-designer`, Sonnet).** Red: 2063 pass, 25 fail, 1 error (нет модуля `user.policy`); `tsc` — 7 ошибок от отсутствующей реализации. Переписаны: `app/todo/task/uc/list-tasks.uc.test.ts`, `list-assigned-tasks.uc.test.ts` (полный `view()`), `app/todo/todo.module.test.ts` (smoke — `toMatchObject` с `ownerId`, «чужие state не отдаются» на `TaskJsonRepo`), `screen/screen.test.ts`, `runner/example-cli.test.ts`, `users/user/uc/get-user.uc.test.ts`, `app/users/user/uc/get-user.uc.test.ts` (матрица из 10 строк); новые — Def-тесты двух query, `user.policy.test.ts`, сценарии `example-entry.test.ts` и `example-app.test.ts`. Ничего не удалено.
 
 **Автор (`dmg-domain-author`, Opus).** Зелёный: `check` — 2092 pass, `e2e: ok`. Отступления (приняты ревью): `src/graph/domain/app-graph.test.ts` — «visible у семи UC»; JSDoc `GetUserUcDef` в `users/contract.ts` и комментарий `app/example-caller-resolver.ts:28` — прежние тексты стали бы ложью; в `GetUserUc` — четвёртый параметр типа `ExampleUser`.
+
+**Подъём `dmg-ui` (`general-purpose`, Sonnet, `high`) — `dmg-ui bbe3929`.** `check` — 4383 pass, 20 снимков, 205 файлов (+18). Модуль `users` (`userCard`, `viewUser`) — только в наборе. Инвертирован тест «строка `listTasks` — не state»; `rowsOnWire` — через `listTasks`. Ожидания состава набора правлены в 7 файлах вне перечня (граф ядра, UI-11, `ui-set-def`, `code-loaders`, `chat-examples`, `page-urls`, PG-06). Отступление: фикстура `TASKS` не тронута — `TaskRows` читает три поля (принято orchestrator). Снимки не менялись. Кандидаты в чистку (в Ф2 — автору): `packages/core/testing/example/users/user-card.test.ts`, тест «пример Def подходит под схему» — повтор UI-20; `client-domain.test.ts:93-132` — DEBT-UI-49; `dmg-core-example.test.ts:82-102` — DEBT-UI-14. Ревью — в ревью фазы 2.
 
 **Ревью (`dmg-reviewer`, Opus).** `error` нет. Выборка по субъекту и обход `checkPolicy` проверены тестами по-настоящему. Warning: D-104 не упоминает расширение D-43; `docs/reference/caller.md:38` не обновлён; CODE-04 — позиция `D-NN` в двух JSDoc. Info: пересказ кода в JSDoc `GetUserUc`, `UserCtx` без потребителя. Кандидаты в чистку убраны в срезе: у `dmg-core` нет реестра долга тестов, а реестр u7-school сверяет только файлы проекта (ARC-12). Кандидат в машинную проверку: позиция `D-NN` в JSDoc (CODE-04), повторилось трижды.
