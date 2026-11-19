@@ -104,7 +104,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 При нехватке сессии — 3а (ядро, беседа) и 3б (Telegram).
 
-## Фаза 4. Страница и `examples/web` — модель: Sonnet
+## Фаза 4. Страница и `examples/web` — модель: Sonnet [checkpoint: a49bef59c]
 
 Цель: на странице видна причина отключённого, поле по виду, подсказка и пример; в примере есть выбор строк. Закрывает ФР-3, ФР-5, ФР-13, часть ФР-12 и ФР-15; критерии 1 (страница), 3, 8.
 
@@ -116,7 +116,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 - [x] Task: Реализация — `web-ui` (`h()`), учебный набор, `examples/web`, README с чек-листом `dmg-ui 83d56a3`
 - [x] Task: Аудит — причина выводится текстом, источник — вид
 - [x] Task: Ревью фазы и правки `dmg-ui 83d56a3`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
 Критерии фазы: браузерные сценарии и модели зелёные; DOM-тела тонкие — решений в них нет; пример собирается и запускается; чек-лист страницы — только внешний вид; `check` и `browser` зелёные.
 
