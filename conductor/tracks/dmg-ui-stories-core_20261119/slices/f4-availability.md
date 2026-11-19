@@ -202,4 +202,22 @@ UI-блок `rules.md`, D-UI-11/29/41/93/94/98/99, ФР-10, ФР-11, TST-08, `tg
 
 ## Отчёты
 
-_(заполняются по ходу фазы)_
+### 4а — red-тесты (`dmg-test-designer`, Sonnet, `high`)
+
+- До реализации: 4458 pass, 81 fail, 13 errors (все errors — нет модуля или экспорта `Availability`, `exampleSubject`, `exampleSubjectWire`); выполнимость сверена прототипом вне репо.
+- Новые файлы: `core/src/screen/availability.test.ts`, `EX/todo/{task-list,task-card}.test.ts`, `EX/example-subject.test.ts`, `chat-ui/.../conversation-disabled.test.ts`, `acceptance/channels-availability.test.ts`, `web-ui/src/wire/page-messages.test.ts`, `web-ui/src/server/page-host-subject.test.ts`, `web-ui/src/client/page-client-subject.test.ts`, `web-ui/testing/example/example-subject.wire.test.ts`; центральный сборщик `core/testing/task-state.ts`.
+- Переписаны: `screen-logic` (блок `available` → `availability`; сценарии `next`/`prev`/`completeSelected` переехали в `task-list.test.ts`), `screen-instance`, `screen-preview`, `assigned-tasks` (целиком), `render-contexts` (4 `toEqual`), `screen-runtime`, `screen-composer`, `conversation-outcomes`, `page-overlay`, `page-client` (state-строки, субъект, `looseObject` у ожидаемых строк), `page-form-model`, `page-text`, `page-socket`, `page-story`, `channels-story` (проводка субъекта), `example-preview` (chat-ui, web-ui), манифесты пакета, `ui-graph-provider` (состав графа с V1: 32 узла, 16 действий, 48 рёбер).
+- **Отступление:** приёмка беседы — в новом файле `acceptance/channels-availability.test.ts` (трое людей, счётчик `dispatch`, `callers` администратора); `channels-story.test.ts` — только проводка субъекта. Сведение — Ф7.
+- **Находка → решение orchestrator:** фикстуры `tg-bot` (`EXAMPLE_CONTEXT`) и `examples/web` ломаются от 4а по построению — их механическая правка перенесена в 4а (гейт до промежуточного коммита).
+- Кандидаты в чистку: `core/testing/client-domain.test.ts` (`canManage`, `withinOpenLimit`, смена роли, «сервер перепроверяет»); `page-form-model.test.ts` «available — по данным / по состоянию экрана»; `screen-instance.test.ts` «отключённое доступностью действие — unavailable/disabled» (пересекается с «act по действию: отключённое»).
+
+### 4а — автор (`general-purpose`, Opus, `high`) — `dmg-ui d64beea`
+
+- `bun run check` зелёный с первого раза (проверено orchestrator): 4696 тестов, 22 снимка, 223 файла; тесты не удалялись.
+- Ядро: `screen/availability.ts` (+ `.types.ts`), `ActionContext<S>`, `ViewContext`, `ScreenCode<D, S>` с картой `availability` (метод `available` удалён), `ScreenLogic.availability`, `ScreenUnit.present` (порядок `readOnly` → доступность → отсев скрытого; текст `ScreenUnit.READ_ONLY_TEXT`), `RenderContexts.of` с `caller.subject()`; единственное приведение `ScreenCode<D, never>` → `<D, unknown>` — в `ScreenUnit`.
+- Набор: `exampleSubject`, `taskRow = ListTasksUcDef.output.item`, класс `TaskSelection` (общий для списка и «Назначенных мне»), `ASSIGNEE` → `ASSIGNER`; V1 на `assignedTasks`; мост `assigneeId` снят.
+- Каналы: `chat-ui` — вариант только доступное, заметка с причиной; `web-ui` — `hello.subject`, `subjectToWire`, `reviveSubject` (контекст один раз на соединение, сбой — `PAGE_FAULTS.subject`), `exampleSubjectWire`; `tg-bot/src` не тронут.
+- Снимки: изменились три `assignedTasks two` (кнопка «Отметить задачу»; на странице — поле «Идентификатор задачи»); «Выполнить выбранные» нет — без выбора `given` отключает.
+- Переписаны (TST-08): `screen-logic` (тип `logicOf`, `params` через `v.parse`), `screen-runtime` (`BadData`), `region-frame` (две задачи — три открытых отключают `create`), `example-web*` (`reviveSubject`), `example-telegram-preview` (`context`).
+- **Отступления (приняты orchestrator):** (1) `DEFAULT_CONTEXT` в `example-preview.ts` без субъекта — `CoreImportScanner` запрещает зоне `testing/preview` импорт учебного набора (TST-07); субъект кладут контексты превью проекта (уточнение Р12). (2) `ScreenCode` контравариантен по `S` — подмены кода в наборе типизированы `ExampleUser`. (3) D-UI-98 не ссылается на D-UI-99 — номер ещё не определён; ссылка — в 4б.
+- Кандидаты в чистку: те же плюс два сборщика state (`core/testing/task-state.ts` и `exampleTask`) — слить нельзя (цикл импорта).
