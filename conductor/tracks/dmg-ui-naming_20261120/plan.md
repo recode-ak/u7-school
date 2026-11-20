@@ -60,9 +60,9 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Бриф `f1-test-value.md` — тексты `testing.md` §5, TST-08, `D-NN`; полный список защитных формулировок поиском по `dmg-core` (`docs/`, `agents/`, `skills/`), `dmg-ui` (`docs/`) и u7-school (`conductor/workflow.md`, `.agents-core/`, `conductor/debt/`); судьба `debt/tests.md` и Б-n
 - [x] Task: `dmg-core` — `docs/reference/testing.md` §5, `rules.md` TST-08, `decisions.md` (`D-NN`), `agents/roles/{dmg-test-designer,dmg-reviewer,dmg-tech-lead}.md`, `agents/common.md`, `skills/dmg-architecture` (где есть формулировки), признаки Б-n; `bun run docs:impact`, `check`; отдельный коммит (`dmg-core` `eabeaa5`)
 - [x] Task: Ревью правок `dmg-core` — до работы в u7-school (правки — `dmg-core` `90f8f43`)
-- [~] Task: u7-school — `workflow.md` (принцип 7, гейт п. 2), `.agents-core/roles/{migrator,dmg-ui-author}.md`, `.agents-core/common.md`, `conductor/debt/README.md` §3.1 и `tests.md`; `bun run agents:sync`; `dmg:sync` — не выполнять (трек 3), запись в `summary.md`
+- [x] Task: u7-school — `workflow.md` (принцип 7, гейт п. 2), `.agents-core/roles/{migrator,dmg-ui-author}.md`, `.agents-core/common.md`, `conductor/debt/README.md` §3.1 и `tests.md`; `bun run agents:sync`; `dmg:sync` — не выполнять (трек 3), запись в `summary.md` `7e8fa1e`
 - [x] Task: `dmg-ui` — сверка гайдов и `rules.md`: защитных формулировок нет, ссылки — на TST-08 (`dmg-ui` `553ca2e`: строка в `story-screen-notification.md` §9)
-- [ ] Task: Ревью правок u7-school; `bun run check` u7-school
+- [~] Task: Ревью правок u7-school; `bun run check` u7-school
 - [ ] Task: Conductor - User Manual Verification 'Принцип «польза на тест»' (Protocol in workflow.md)
 
 **Критерии приёмки:** в `dmg-core` (`docs/`, `agents/`, `skills/`), `dmg-ui/docs` и проектных файлах u7-school нет формулировок «не удаляй и не меняй», «не исчезают», «не удаляются»; принцип содержит «тесты модуля пересматриваются целиком», «дубль удаляется сразу, без записи в долг», «каждое удаление — строкой "что защищал → где покрыто / почему не нужно"»; `dmg-core` `check` и `docs:impact` зелёные, коммит отдельный; `bun run check` u7-school — как в базе.
