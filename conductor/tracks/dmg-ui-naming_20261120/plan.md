@@ -100,7 +100,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Red-тесты — подложенные нарушения: неверный суффикс, имя не `<Имя><Вид>Def`, файл не в папке UI-модуля, тест не рядом, два вида под одним суффиксом
 - [x] Task: Проверка и правило в `rules.md` + строка в `numbering.md`; перенос учебного набора ядра (`git mv`), ссылки в README и гайдах, `exports` (`dmg-ui` `631325d`, D-UI-112; `dmg-core` `5cc1516`, DEBT-4; `exports` не менялись — Q1 A)
 - [x] Task: Ревью; orchestrator подкладывает нарушение (красно) и убирает (зелено); гейт (5275 pass, browser 38, `check` 10,10 с)
-- [ ] Task: Conductor - User Manual Verification 'Правило и проверка имён; учебный набор ядра' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Правило и проверка имён; учебный набор ядра' (Protocol in workflow.md) — по Автопилоту
 
 **Критерии приёмки:** каждое подложенное нарушение — красный тест с понятным сообщением, на пакете — зелёный; пример вызова для потребителя в `naming.md`; учебный набор ядра — по соглашениям; переименованные экспорты — в «что сломано»; `.browser.test.ts` по-прежнему вне `bun test`; `check` и `browser` зелёные.
 
