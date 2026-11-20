@@ -50,7 +50,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 | Скорость `check` | Медиана трёх прогонов по шагам, допуск ±10 %; рычаг слабый (≈10 с, проверки репо — 0,7 с) — выигрыша не обещаем | Абсолютное число |
 | Расхождение, где `dmg-ui` лучше `dmg-core` | Берём решение `dmg-ui`, в `dmg-core/debt.md` — запись | Правка `dmg-core` — по решению Нурболата |
 
-## Фаза 1. Принцип «польза на тест» — `dmg-core`, затем u7-school
+## Фаза 1. Принцип «польза на тест» — `dmg-core`, затем u7-school [checkpoint: 85def99]
 
 Цель: принцип сформулирован один раз в `dmg-core` и привязан в проекте до ревизии Ф3. Закрывает ФР-10, критерий 10 (копии ролей — после подъёма в треке 3).
 
@@ -63,7 +63,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: u7-school — `workflow.md` (принцип 7, гейт п. 2), `.agents-core/roles/{migrator,dmg-ui-author}.md`, `.agents-core/common.md`, `conductor/debt/README.md` §3.1 и `tests.md`; `bun run agents:sync`; `dmg:sync` — не выполнять (трек 3), запись в `summary.md` `7e8fa1e`
 - [x] Task: `dmg-ui` — сверка гайдов и `rules.md`: защитных формулировок нет, ссылки — на TST-08 (`dmg-ui` `553ca2e`: строка в `story-screen-notification.md` §9)
 - [x] Task: Ревью правок u7-school; `bun run check` u7-school
-- [ ] Task: Conductor - User Manual Verification 'Принцип «польза на тест»' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Принцип «польза на тест»' (Protocol in workflow.md) — по Автопилоту
 
 **Критерии приёмки:** в `dmg-core` (`docs/`, `agents/`, `skills/`), `dmg-ui/docs` и проектных файлах u7-school нет формулировок «не удаляй и не меняй», «не исчезают», «не удаляются»; принцип содержит «тесты модуля пересматриваются целиком», «дубль удаляется сразу, без записи в долг», «каждое удаление — строкой "что защищал → где покрыто / почему не нужно"»; `dmg-core` `check` и `docs:impact` зелёные, коммит отдельный; `bun run check` u7-school — как в базе.
 
