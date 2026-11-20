@@ -57,8 +57,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Базовая линия
     - [x] `dmg-ui`: `bun run check` — три прогона, медиана по шагам (`lint`, `tslint`, `test`); `bun run browser`; числа тестов и снимков — в `summary.md`
     - [x] u7-school: `bun run check`, `CI=true bun test`, `bun run arch:check` — числа в `summary.md`
-- [~] Task: Бриф `f1-test-value.md` — тексты `testing.md` §5, TST-08, `D-NN`; полный список защитных формулировок поиском по `dmg-core` (`docs/`, `agents/`, `skills/`), `dmg-ui` (`docs/`) и u7-school (`conductor/workflow.md`, `.agents-core/`, `conductor/debt/`); судьба `debt/tests.md` и Б-n
-- [ ] Task: `dmg-core` — `docs/reference/testing.md` §5, `rules.md` TST-08, `decisions.md` (`D-NN`), `agents/roles/{dmg-test-designer,dmg-reviewer,dmg-tech-lead}.md`, `agents/common.md`, `skills/dmg-architecture` (где есть формулировки), признаки Б-n; `bun run docs:impact`, `check`; отдельный коммит
+- [x] Task: Бриф `f1-test-value.md` — тексты `testing.md` §5, TST-08, `D-NN`; полный список защитных формулировок поиском по `dmg-core` (`docs/`, `agents/`, `skills/`), `dmg-ui` (`docs/`) и u7-school (`conductor/workflow.md`, `.agents-core/`, `conductor/debt/`); судьба `debt/tests.md` и Б-n
+- [~] Task: `dmg-core` — `docs/reference/testing.md` §5, `rules.md` TST-08, `decisions.md` (`D-NN`), `agents/roles/{dmg-test-designer,dmg-reviewer,dmg-tech-lead}.md`, `agents/common.md`, `skills/dmg-architecture` (где есть формулировки), признаки Б-n; `bun run docs:impact`, `check`; отдельный коммит
 - [ ] Task: Ревью правок `dmg-core` — до работы в u7-school
 - [ ] Task: u7-school — `workflow.md` (принцип 7, гейт п. 2), `.agents-core/roles/{migrator,dmg-ui-author}.md`, `.agents-core/common.md`, `conductor/debt/README.md` §3.1 и `tests.md`; `bun run agents:sync`; `dmg:sync` — не выполнять (трек 3), запись в `summary.md`
 - [ ] Task: `dmg-ui` — сверка гайдов и `rules.md`: защитных формулировок нет, ссылки — на TST-08
