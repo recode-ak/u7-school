@@ -88,7 +88,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Удаления и слияния; каждое — строка «что защищал → где покрыто / почему не нужно»
 - [x] Task: Ревью — каждое удаление на «поведение не теряется»
 - [x] Task: Гейт и замер скорости (`dmg-ui` `b2dd1cb`: 5231 pass, browser 38, `check` 9,90 с)
-- [ ] Task: Conductor - User Manual Verification 'Ревизия правил, проверок и тестов dmg-ui' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Ревизия правил, проверок и тестов dmg-ui' (Protocol in workflow.md) — по Автопилоту
 
 **Критерии приёмки:** у каждого удалённого — строка причины в `summary.md`; всё в `rules.md` проверяется или явно отдано ревью; разовых исключений нет, кроме обоснованных записью; `check` и `browser` зелёные; время `check` — не хуже базы.
 
