@@ -353,3 +353,27 @@ R3 — `checks/package-manifest.testing.test.ts`: `'UiFileNames'` в точны�
 - Отступления 1–4 приняты; толкование головы T3 (любой `<тема>.<что-то>.ts`, кроме `.types`/`.const`) — записать в `naming.md` §5 и D-UI-112.
 - 4 дубля `task-list.test.ts` — удалить (строки — в `summary.md`).
 - Имена тестов — по содержимому: `screen-instance.refresh`, наблюдатель — по классу, который делает записи; `ucs-dispatch` — разнести.
+
+## Отчёт автора (`general-purpose`, Opus) — первый проход
+
+Автор оборвался сбоем сети на финальном прогоне; отчёта нет, картину восстановили orchestrator и ревью по diff. Сделано по шагу 3 (а)–(ж): `UiFileNames` (`ui-file-names.ts`, `.types.ts`, `.const.ts` — вместо `.kinds.ts`, принято), `RULE_PREFIXES` + R1, перенос учебного набора, 5 тестов `.scode.test.ts`, тесты ядра: `screen-runtime.json`, `screen-runtime.door-hint`, `screen-instance.refresh`, `ui-observer` → `instance-records.test.ts` (голова — `instance-records.ts`, класс `InstanceRecords`), `ucs-dispatch` → `api-app-dispatch` (2) + `module-api-dispatch` (1); 4 дубля `task-list` удалены; документы; `DEBT-4`.
+
+## Гейт orchestrator
+
+- `dmg-ui`: `check` 5274 pass (5231 + 45 + 2 + 2 (`rule-catalog`, цикл по префиксам) − 6), `browser` 38 pass. `*.snap`, `package.json`, `scanLayout` не тронуты.
+- `dmg-core`: `check` — первый прогон 1 fail (лог не сохранён), два повтора зелёные — нестабильный тест; `docs:impact debt.md` — документов нет.
+- Мутации (все красные, после отката зелено): `.code` вместо `.scode` → `NM-01 суффикс`; `TaskCardScreenDef` → `TaskCardScreen` во всех импортах → `NM-01 имя`; новый `stray.screen.ts` в корне набора → `NM-01 место` (перенос существующего ломает импорты раньше проверки); тест в чужую папку → `NM-01 тест`; `.ncode` под `.scode` → `NM-01 суффикс`; `NM` из `RULE_PREFIXES` → R1.
+
+## Ревью (`dmg-reviewer`, Opus, `high`)
+
+0 `error`, 2 `warning`, 11 `nit`, 2 `question`. Решения orchestrator (все — автору, второй проход):
+- warning: путь в `debt.md:19` (DEBT-UI-1) — исправить; пример потребителя без `tests` не проверял тесты — `sets` и `channels` включают проверку тестов сами, `tests` — дополнительные каталоги.
+- nit: аннотация типа в объявлении — поддержать; остальные слепые пятна — в «Ограничения»; тексты грани, T3, «объявлений: N», «экспортов нет»; `.fixture`/`.test-kit` не голова; тест `withoutComments`; удалить тест `id` (держит R1) и «каждый каталог содержит файлы» (держит Q1); «по фазам» → «по каталогам»; `rules.md:104` — два объявления одного вида; класс 366 строк — вынести разбор текста и форму теста во внутренние файлы.
+- question T3: `<m>.ui-module.ts` и `.set.ts` головой не служат (иначе любой `<m>-*.test.ts` проходит).
+- question `task-list:229` (ActionView.hint) — дубль `screen-preview.test.ts:388`, удалить.
+
+## Отчёт автора — второй проход (правки по ревью), `dmg-ui` `631325d`
+
+Правки 1–10 внесены. `UiFileNames` (242 строки) — сводка, суффикс, имя, место; внутренние `UiDeclarations` (`ui-declarations.ts`, снятие комментариев разбором по символам, объявления, экспорты, строка) и `UiTestPlace` (`ui-test-place.ts`, `.const.ts` — `THROUGH_TEST_DIRS`, `NOT_TOPIC_HEAD`). Удалено: «идентификатор NM-01», «каждый каталог содержит файлы», `task-list` «jumpTo несёт подсказку действия»; добавлено 4 сценария (аннотация типа, `'**/*.ts'` в строке, `cart.ui-module.ts` не голова, `{ sets }` без `tests`). Отступления: S6 — фрагмент `'объявлений ScreenDef: 2'`; перенос `ScreenDef\n.define(` и `export default class` — слепые пятна в `rules.md` (поддержка — одной правкой регэкспа, не нужна сейчас); регулярные выражения `/…/` разбор комментариев не распознаёт.
+
+Гейт orchestrator: `check` ×3 — 5275 pass, 10,09 / 10,10 / 10,18 с (медиана 10,10, база 9,90, +2 %); `browser` 38; мутации на диске после рефакторинга — суффикс, тест-сирота `todo-anything.test.ts` при `todo.ui-module.ts`, экран в корне — красные с понятным текстом. Повторное ревью не нужно: `error` не было, правки — по списку.

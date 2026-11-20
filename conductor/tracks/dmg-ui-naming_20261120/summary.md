@@ -56,6 +56,29 @@
 
 **Скорость `check`** (медиана трёх, `b2dd1cb`): `lint` 0,95 с, `tslint` 1,90 с, `test` 7,05 с — **9,90 с** (база 10,49 с, −6 %, в пределах шума).
 
+### Ф4 — проверка имён `NM-01` и учебный набор ядра (`dmg-ui` `631325d`, D-UI-112; `dmg-core` `5cc1516`, DEBT-4)
+
+Итог: 5231 → **5275** тестов (+48 `ui-file-names` — 49 написано, 1 удалён; +1 `repo-file-names` — 2 написано, 1 удалён; +2 `rule-catalog` — цикл по `RULE_PREFIXES` получил `NM`; −7 кейсов базы в `task-list`). Переименовано без потери (содержимое как есть): 7 `.code.ts` → `.scode`/`.ncode`, `liar-assigned.scode.ts` (`LiarAssignedScreenCode`), 5 тестов кода → `.scode.test.ts`, `json-boundary` → `screen-runtime.json`, `door-hint` → `screen-runtime.door-hint`, `screen-refresh` → `screen-instance.refresh`, `ui-observer` → `instance-records`, `ucs-dispatch` → `api-app-dispatch` + `module-api-dispatch`.
+
+| Что удалено (тестов) | Что защищало | Где покрыто / почему не нужно |
+|---|---|---|
+| `task-list` «create.title — поле строки с подсказкой, примером, пределом» (1) | вид поля `create.title` | `screen-logic.test.ts:354` (тот же `toStrictEqual`) |
+| `task-list` `test.each` «номер 0/100/'abc' — rejected с текстом схемы» (3) | тексты схемы `jumpTo.part` | `screen-logic.test.ts:383-396`; путь «вход не по схеме → rejected» — `screen-instance.test.ts:361`; дробный номер оставлен |
+| `task-list` «подсказка экрана — `InstanceView.hint`» (1) | подсказка экрана в виде | `screen-preview.test.ts:384`, `:419` |
+| `task-list` «open.taskId — поле выбора, подсказки нет» (1) | вид `choice` | `screen-preview.test.ts:143`, `screen-logic.test.ts:327-333` |
+| `task-list` «действие jumpTo несёт подсказку действия» (1) | `ActionView.hint` | `screen-preview.test.ts:388` |
+| `ui-file-names` «идентификатор NM-01» (1, новый) | константа `id` | R1 `rule-catalog.test.ts` (префикс в коде `packages/` ↔ `rules.md`) |
+| `repo-file-names` «каждый каталог содержит файлы» (1, новый) | непустота зон гейта | Q1 «пустая зона — нарушение» + `toEqual([])` гейта |
+
+
+**Скорость `check`** (медиана трёх, `631325d`, полное время): **10,10 с** (10,09 / 10,10 / 10,18; база Ф3 9,90 с, +2 %, в допуске ±10 %). `browser` — 38 pass.
+
+`dmg-core` `check`: первый прогон после правки `debt.md` — 1 fail (лог не сохранён), два повтора зелёные — нестабильный тест, к срезу не относится (менялся только `debt.md`).
+
+## Что сломано в `0.5.0`
+
+- Ф4 — ничего: имена экспортов `dmg-ui/testing` не менялись, добавлены `UiFileNames` и типы `UiNamesLayout`, `UiNamesSource`, `UiNamesViolation`. Пути файлов учебного набора (`.code.ts` → `.scode.ts`/`.ncode.ts`) — не публичный API.
+
 ## Решения без ответа Нурболата
 
 Тактические (orchestrator по брифу Ф1, `slices/f1-test-value.md` «Решения брифа»):
@@ -76,6 +99,10 @@
 Тактические Ф2 (бриф `slices/f2-naming.md`, «Отклонения от плана», «Решения брифа»): `.guard.test.ts` закрепляется как грань теста `<файл>.<грань>.test.ts` (план: переименовать); `tg-bot` `*.story.test.ts` → `*-story.test.ts` (план: закрепить); `.schema.ts` → `-schema.ts`; `ui-*-fixture.ts` → `.fixture.ts` (TST-07). Переиграть — правкой брифа до Ф4–Ф5.
 
 Тактические Ф3 (бриф `slices/f3-audit.md`, «Решения orchestrator»): `PG-01…07` оставлены (ждёт срез web); табличные тесты словарей (`channel-word`, `dom-sink`, `channel-decision`, `readme` «пункт N») не сливаются — не дубли; `grammy-*.types` из не-клиента — нарушение (строже, осознанно). Переиграть — правкой `checks/` отдельной задачей.
+
+Ф4 (herald `q_gsglicyx6w`, по таймауту): **проверка имён для потребителя** — A: класс `UiFileNames` в `dmg-ui/testing`, диск не читает, потребитель читает файлы в своём тесте (B — вход `dmg-ui/testing/names` с обходом каталогов; C — `dmg-ui/arch`). Почему A: новых входов нет, вход собирается в браузер — `node:fs` ломает клиент примера. Переиграть: вход B поверх того же класса — дёшево.
+
+Тактические Ф4 (бриф `slices/f4-name-check.md`, «Решения orchestrator», ревью): одно правило `NM-01` с пятью проверками; вид — из текста регэкспом (слепые пятна — в `rules.md`); строгая тема теста — голова `<тема>.ts` или `<тема>.<вид>.ts`, кроме `.types`, `.const`, `.fixture`, `.test-kit`, `.ui-module`, `.set`; `sets` и `channels` сами включают проверку тестов; таблица видов — `ui-file-names.const.ts` (бриф: `.kinds.ts`); разбор текста и форма теста — внутренние `UiDeclarations`, `UiTestPlace`. Переиграть — правкой класса.
 
 ## Что дописать в `naming.md` `dmg-core` (отдельный трек)
 
@@ -101,3 +128,7 @@
 | Ф3 | red-тесты и сверка | `dmg-test-designer` | Sonnet, `high` | R1–R3; 5 поправок брифа мутациями, 9 новых кандидатов |
 | Ф3 | автор | `general-purpose` | Sonnet, `high` | −256 / +4, 2 прохода, `dmg-ui` `b2dd1cb` |
 | Ф3 | ревью | `dmg-reviewer` | Opus, `high` | 0 error, 3 warning (2 выживших мутации), 11 nit — исправлены |
+| Ф4 | бриф `f4-name-check` | `dmg-tech-lead` | Sonnet, `high` | принят; 8 расхождений плана с кодом, Q1 → A по таймауту |
+| Ф4 | red-тесты и таблица TST-08 | `dmg-test-designer` | Sonnet, `high` | 45 + 2 + R3; прототип — ровно 18 нарушений; 4 дубля `task-list` |
+| Ф4 | автор | `general-purpose` | Opus | 2 прохода (первый оборван сбоем сети на финальном прогоне), `dmg-ui` `631325d`, `dmg-core` `5cc1516` |
+| Ф4 | ревью | `dmg-reviewer` | Opus, `high` | 0 error, 2 warning, 11 nit, 2 question — исправлены во втором проходе |

@@ -23,7 +23,7 @@
 | `D-OS-<n>` | u7-school | [decisions.md](./decisions.md) |
 | `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | u7-school | [conductor/debt/](../debt/README.md) |
 | `D-UI-<n>` | dmg-ui | `docs/decisions.md` |
-| `UI-NN`, `PG-NN`, `CH-NN`, `TG-NN` | dmg-ui | `docs/reference/rules.md` (`PG` — правила страничного канала `web-ui`, `CH` — общей части мессенджеров, `TG` — Telegram) |
+| `UI-NN`, `PG-NN`, `CH-NN`, `TG-NN`, `NM-NN` | dmg-ui | `docs/reference/rules.md` (`PG` — правила страничного канала `web-ui`, `CH` — общей части мессенджеров, `TG` — Telegram, `NM` — имена файлов UI, тестовая проверка потребителя `UiFileNames`) |
 | `DEBT-UI-<n>` | dmg-ui | `debt.md` |
 
 ## 3. Почему без нумератора
