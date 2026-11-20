@@ -61,7 +61,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: `dmg-core` — `docs/reference/testing.md` §5, `rules.md` TST-08, `decisions.md` (`D-NN`), `agents/roles/{dmg-test-designer,dmg-reviewer,dmg-tech-lead}.md`, `agents/common.md`, `skills/dmg-architecture` (где есть формулировки), признаки Б-n; `bun run docs:impact`, `check`; отдельный коммит (`dmg-core` `eabeaa5`)
 - [x] Task: Ревью правок `dmg-core` — до работы в u7-school (правки — `dmg-core` `90f8f43`)
 - [~] Task: u7-school — `workflow.md` (принцип 7, гейт п. 2), `.agents-core/roles/{migrator,dmg-ui-author}.md`, `.agents-core/common.md`, `conductor/debt/README.md` §3.1 и `tests.md`; `bun run agents:sync`; `dmg:sync` — не выполнять (трек 3), запись в `summary.md`
-- [ ] Task: `dmg-ui` — сверка гайдов и `rules.md`: защитных формулировок нет, ссылки — на TST-08
+- [x] Task: `dmg-ui` — сверка гайдов и `rules.md`: защитных формулировок нет, ссылки — на TST-08 (`dmg-ui` `553ca2e`: строка в `story-screen-notification.md` §9)
 - [ ] Task: Ревью правок u7-school; `bun run check` u7-school
 - [ ] Task: Conductor - User Manual Verification 'Принцип «польза на тест»' (Protocol in workflow.md)
 
