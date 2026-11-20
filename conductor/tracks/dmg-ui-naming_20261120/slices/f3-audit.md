@@ -319,3 +319,85 @@
 7. R1 и R2 были красными до правки, R3 проверен подложенным экспортом.
 8. Медиана трёх `bun run check` по шагам не хуже базы 10,49 с (до 11,54 с).
 9. Ревью (`dmg-reviewer`, Opus): без `error`; каждое удаление сверено на «поведение не теряется»; сужения 3–5 корректны (`tsc` флагует названные имена; реальный скан `ExampleZoneScanner` не пуст — `files.length > 0`).
+
+## Отчёт `dmg-test-designer` (Sonnet, `high`)
+
+**R1–R3 написаны** (не закоммичены, в рабочем дереве `dmg-ui`): R1 — `rule-catalog.test.ts`, `describe('RuleCatalog.checkRules — все префиксы репо')`, 9 тестов (цикл по `RULE_PREFIXES` × 2 + «префиксы в id правил кода — ровно `RULE_PREFIXES`» по реальным `*.rule.ts`; без последнего удаление `TG` из списка не краснеет); красный на подложенном удалении `TG`. R2 — `example-zone-scanner.test.ts`, `describe('ExampleZoneScanner — адаптер определяется шаблоном grammy-*')`, 8 тестов, 4 красных на текущем коде. R3 — `package-manifest.testing.test.ts`, первый `it('состав входа — точный список имён')`, 24 имени; красный на подложенном экспорте. Гейт: 5477 pass / 4 fail (R2).
+
+Сдвиг строк в рабочем дереве: `rule-catalog.test.ts` после HEAD `:82` — +36; `example-zone-scanner.test.ts` после HEAD `:129` — +40; `package-manifest.testing.test.ts` — +29. Номера ниже — по HEAD `5e0eb5f`.
+
+**Поправки к брифу (проверено мутациями):**
+1. **Решение 3 уже:** `tsc` ловит `window`, `document`, `history`, `location`, `self`, `globalThis.document|window|location|history`, но **не** ловит `globalThis.WebSocket|EventSource|navigator|sessionStorage|localStorage|BroadcastChannel`, `globalThis['…']`, `{ localStorage } = globalThis`, `globalThis.addEventListener`. В `browser-globals.ts` оставить `globalThis.<API>`, `globalThis['<API>']` и деструктуризацию из `globalThis` для имён API; снимаются `window.*`, `self.*`, `document.*`, `history.*`, `location.*`, `globalThis.<DOM-корень>` и вынесенные имена. Тесты `:274`, `:286` остаются; теста на деструктуризацию из `globalThis` нет — добавить.
+2. **U-12: 10 → 6, не 4.** Удалить `:43`, `:51`, `:56`, `:65` (их ловит `tsc`); оставить `:72` (`exclude: []` примера — без него клиент тихо выпадает), `:76`, `:87`, `:91`.
+3. **U-18:** тест на `packages/tg-bot/src` в `browser-globals.test.ts` — элемент `:35` (не `:36`), его не удалять при сжатии зон. `network-globals.test.ts:38` («фикстура со всеми глобалами») — переписать, не удалять; `:65` (`type WebSocketLike`) — удалить.
+4. **U-16:** «после смены экрана» покрыто `conversation-help.test.ts:519` и `acceptance :1234` (не `:430`).
+5. `BROWSER_ADAPTERS` после сужения не фантомы: `:397` зелёный, пока в шаблоне `WebSocket` и `addEventListener`.
+
+**Вердикты по U-n:** U-1…U-11, U-13…U-19, U-21 — подтверждены; U-12 — частично (п. 2). U-5: потеря `exclude` краснит реальный скан в 18 из 22 зон; зоны `common`, `client`, `testing` примера и `preview` реальным сканом не защищены, но появление там `.test.ts` с запрещённым импортом сразу краснит «на examples/web».
+
+**Транзит (раздел 7):** владельцы — `core` (`availability`, `screen-logic`, `task-card`, `screen-def`/`screen-instance`, `action-input`, `screen-help`); остальные файлы — «специфично слою», кроме кандидатов ниже.
+
+## Решения orchestrator по отчёту дизайнера
+
+| Пункт | Решение |
+|---|---|
+| Поправки 1–5 | принять |
+| `examples/web/src/readme.test.ts`: 43 «пункт N» и 10 «группа» — слить в один | **нет** (как U-20: таблица случаев, не дубли) |
+| `examples/tg-bot/src/readme.test.ts` «Е10 не засчитывается за Е1» | удалить (U-22): тавтология — `hasRow` ищет `\| Е1. ` с точкой |
+| `examples/web/src/view/example-views.test.ts:288` — ожидание литерала | удалить строку-ожидание (U-23): транзит, покрыто `acceptance :661`, `region-controls.test.ts:81` |
+| `examples/tg-bot/src/example-bot.test.ts:401` | удалить тест (U-24): транзит, покрыто `conversation-field-texts.test.ts:262, 351`, `acceptance :743, :762` |
+| `packages/core/testing/example/todo/task-list.test.ts:267` | удалить (U-25): слово в слово `screen-logic.test.ts:369` |
+| `packages/web-ui/src/client/page-client.test.ts:645` | удалить (U-26): дубль `:3002` + `:3021` |
+| `core-import-scanner.test.ts :21, :22, :23, :35` | удалить (U-27): формы спецификаторов — `module-specifiers.test.ts`; встроенный — `:20` |
+| `web-ui.test.ts :368-370`, `:400-424` (3), `chat-ui.test.ts :66, :67, :99` | удалить (U-28): по причине U-4 — `package-directions.test.ts` |
+| `grammy` в зонах `CoreImportScanner` (`chat-ui.test.ts :139, :235`, `core-import-scanner.test.ts :29, :100`, `example-web.test.ts :34`) | удалить тесты **и** запрет `grammy` из конфигурации зон `CoreImportScanner` (U-29): поведение «`grammy` только в адаптере» держит `ExampleZoneScanner` на всём репо. Условие — реальный скан `ExampleZoneScanner` читает `packages` и `examples`; если нет — тесты и конфигурацию оставить, строкой в отчёте |
+| `example-web.test.ts :167` | удалить (в U-5): та же причина, единообразие |
+| `browser-globals.test.ts :155` (`encodeURIComponent`, `URLSearchParams` — не нарушения) | оставить: защита от ложного срабатывания шаблона |
+
+## Перечень к удалению для автора (номера — HEAD `5e0eb5f`)
+
+- **`rule-catalog.test.ts`**: `:54`; `:58`, `:63`, `:70`; `:173`, `:190`, `:205` (U-1…U-3).
+- **`core-import-scanner.web-ui.test.ts`**: U-4 — 6 циклов `NEIGHBOURS` `:120, :164, :204, :249, :286, :337` (18 тестов), цикл `:88` оставить; U-5 — `:82`, `:210`, `:292`, `:391`; U-8 — `:72`, `:186`, `:197`, `:372`, `:383`, `:384`; U-28 — `:368-370`, `:400-424`.
+- **`core-import-scanner.chat-ui.test.ts`**: U-5 — `:49`, `:111`, `:154`, `:245`; U-8 — `:39`, `:98`, `:141`, `:188`, `:189` (оставить `:187`); U-28 — `:66`, `:67`, `:99`; U-29 — `:139`, `:235`.
+- **`core-import-scanner.example.test.ts`**: U-5 `:55`; U-8 `:24`.
+- **`core-import-scanner.example-web.test.ts`**: U-5 `:111`, `:167`; U-7 `:193`; U-8 — `bun:test` в цикле `:45` (3 теста) и `node:path` `:123`; U-29 — `:34`.
+- **`core-import-scanner.layout.test.ts`**: U-6 `:43`, `:59` (оставить `:33`, `:53`, `:65`).
+- **`core-import-scanner.test.ts`**: U-8 `:96`; U-27 `:21`, `:22`, `:23`, `:35`; U-29 `:29`, `:100`; обход `['gram','my']` (`:7`) — снять.
+- **`package-manifest.test.ts`** (U-9): `:34`, `:43`, `:47`, `:71`, `:110`, `:120`, `:127`, `:144`.
+- **`package-manifest.web-ui.test.ts`**: U-10 `:89`.
+- **`package-manifest.testing.test.ts`**: U-11 — все 7 старых тестов, остаётся R3; лишние импорты убрать.
+- **`tsconfig.test.ts`**: U-12 `:43`, `:51`, `:56`, `:65`.
+- **`browser-split.test.ts`**: U-13 `:174`, `:194`.
+- **`packages/tg-bot/testing/telegram-back.story.test.ts`**: U-14 `:278`, `:296`, `:314`.
+- **`telegram-fields.story.test.ts`**: U-15 `:209`, `:232`, `:242`, `:274`, `:280`; неиспользуемые константы убрать.
+- **`telegram-help.story.test.ts`**: U-16 `:340`, `:358`, `:376`.
+- **`page-url-rules.test.ts`**: U-17 — 3 теста в «Два приложения web в одном поставщике» (узлы + `opens`, `presents`, «три поставщика»); «граф собирается: код 0» (`:767`) оставить.
+- **`network-globals.test.ts`**: U-18 `:22`, `:23`, `:24`; переписать `:38`; удалить `:65`.
+- **`browser-globals.test.ts`** (U-19 и сжатие зон, с поправкой 1): A — `:28`–`:34` (оставить `:27`, `:35`, `:36`); B — `:48`, `:53`, `:55`, `:56`, `:58`–`:74` (оставить `:49`–`:52`, `:54`, `:57`); C — `:85`; D — `:92` переписать; E — `:108`, `:109` во всех 3 каталогах, `WebSocket` `:110` — только `server`; F — `:131`–`:133`; G — `:146`; H — `:173`, `:175`, `:176`, `:187` (оставить `:172`, `:174`); I — `:251`–`:255`, `:259`, `:260`; J — `:275`–`:285`, `:295`, `:303`–`:310` (оставить `:274`, `:286`, `:317` — переписать на остающиеся имена); K — `:330`–`:333` × 2, `:364`, `:365` × 3. Добавить тест «деструктуризация API из `globalThis` — нарушение».
+- **`example-zone-scanner.test.ts`** (U-21, ≈50): места × спецификаторы `:27`–`:30` (12; остаётся `packages/tg-bot/src` × 3); «разрешена» `:64`–`:67`, «запрещена» `:77`, `:79`; «адаптеры видны не всем» — 9 (остаются `example-bot.ts × ./grammy-polling.ts`, `example-probe.ts × ./grammy-bot-api`, `tracing-bot-api.ts × ./grammy-bot-api`, R2в); «чисто» `:110`, `:112`, `:115`, цикл `:124-128` (остаются `probe.ts`, `grammy-polling.ts`, `grammy-polling.types.ts`); «не выходит из каталога» `:156`, `:178`, `:181`, `:182`; пример для браузера — циклы `:199-:219` только `server`, `:221`, `:232`, положительные `:239`, `:240`, `:242`–`:245`. Обход `['gram','my']` (`:12`) — снять, `LIB` в R2 — тоже.
+- **U-22…U-26** — таблица решений выше.
+
+## Отчёт автора (`general-purpose`, Sonnet, `high`)
+
+- **`checks/*.ts`:** `browser-globals.ts` — `API` = `WebSocket|EventSource|localStorage|sessionStorage|navigator|BroadcastChannel|addEventListener`; формы: голое имя, `globalThis.<API>`, `globalThis['<API>']`, деструктуризация из `globalThis`; `ENV`, `BROWSER_ALLOWED`, `BROWSER_ADAPTERS` без изменений. `network-globals.ts` — `fetch|Bun|process`. `example-zone-scanner.ts` — `ADAPTER_FILE = /^grammy-[^/]+\.ts$/`, `ADAPTER_MODULE = /^grammy-[^/]+$/`, `ADAPTER_CLIENTS` остался; реальный скан без `checks` с проверкой «есть файлы из `packages/` и `examples/`»; побочно ловится `./grammy-x.types` из `example-bot.ts`. `CoreImportScanner` не менялся: явного `grammy` в зонах нет, запрет — из белых списков; удалены только тесты U-29.
+- **Удалено 256 тестов:** `browser-globals` 84, `example-zone-scanner` 50, `core-import-scanner*` 71 (web-ui 34, chat-ui 14, example-web 12, основной 7, example 2, layout 2), `package-manifest*` 16, `tg-bot` 11, `rule-catalog` 7, `network-globals` 4, `tsconfig` 4, `page-url-rules` 3, `browser-split` 2, U-22, U-24, U-25, U-26 — по 1; U-23 — строка-ожидание.
+- **Добавлено 4:** «деструктуризация API из `globalThis` — нарушение»; «исключение не фантом» ×3 (клиент `examples/web/src/client/` не пуст; `main.ts`/`probe.ts` без исключения берут адаптер; `page-channel.const.ts` существует). R1 (+9), R2 (+8), R3 (+1) — дизайнер.
+- **Переписано ≈6:** фикстура «со всеми глобалами» и «несколько глобалов в строке» (`network-globals`); `lines` разрешённых зон и «разрешены в клиенте примера» (`browser-globals`, иначе холостые); «WebSocket в `examples/web/src/server`» вместо 3×3; два «не глобал» с `self` → `globalThis`.
+- **Отклонения:** секция J — оставлены «не глобал» `options.globalThis` и `{ items } = globalThis` (защита суженного шаблона от расширения); секция F — снят весь describe `view/` включая `Bun.serve` (зона `web-ui/src/` по `startsWith` покрыта остальными); `docs/guides/frontend-tasks.md` — 4 ссылки «Проверено:» на удалённые тесты переведены на оставшиеся (`guide-tasks.test.ts`).
+- **Документы:** `rules.md` («Проверки репо»: три сканера, `GuideTaskChecker`, «Исключения проверок» → D-UI-111); `decisions.md` (D-UI-111; «Уточнено D-UI-111» в D-UI-61, D-UI-68). `README.md`, `llms.txt`, `debt.md` — упоминаний нет.
+- **Итог:** 5481 (с R1–R3) − 256 + 4 = **5229 pass**, 257 файлов, 22 снимка, 17 039 `expect()`; diff — 30 файлов, +289 / −1242.
+
+## Гейт orchestrator
+
+`bun run check` ×3, медиана по шагам: `lint` 0,95 с (0,95 / 0,95 / 0,94), `tslint` 1,87 с (1,80 / 1,87 / 1,96), `test` 7,11 с (7,11 / 7,07 / 7,19) — итого **9,93 с** (база 10,49 с, −5 %, в пределах шума). 5229 pass / 0 fail. `bun run browser` — 38 pass. Границы: нет правок `*.rule.ts`, `*.snap`, конфигов, `browser/`, `packages/*/src` вне `*.test.ts`; `rg "ADAPTER_FILES|ADAPTER_MODULES|\['gram'" checks` — пусто.
+
+## Ревью (`dmg-reviewer`, Opus, `high`)
+
+0 `error`, 3 `warning`, 11 `nit`; сверено мутациями (прод-файлы возвращены).
+
+- **warning:** (1) `Bun`/`process` в `web-ui/src` проверяются только в `server/` — мутация `ENV_ZONE` выживает; удаление F + K теряет поведение (D-UI-86 (4)) → тест `Bun` в `view/`. (2) зоны `BROWSER_ZONES` без ядра, `chat-ui`, `testing/` — мутация выживает → пример `packages/core/testing/x.ts`. (3) JSDoc `browser-globals.ts:40` «строка в литерале — не нарушение» неверен (CODE-04).
+- **nit:** альтернативы «по ключу» и «деструктуризация» в `browser-globals.ts` лишние (ловит голое имя) — снять; `./grammy-*.types` из не-клиента стал нарушением — осознанно, в D-UI-111; `reachesAdapter` — через `isAdapter(path)`; комментарий скана `example-zone-scanner.ts:11`; JSDoc > 6 строк без `@see` в трёх сканерах; D-UI-111 — честно о `grammy` в `checks/*.ts` (больше не ловится, осознанно) и ссылка на D-UI-86; `rules.md:159` «исключения и разрешённые зоны»; `frontend-tasks.md` «Мастер из шагов» — ссылка на конкретный тест; `example-zone-scanner.test.ts:218` — проверять текст; перенос строки `browser-globals.test.ts:13`.
+- **question → вход Ф4:** R1 «префиксы в id — ровно `RULE_PREFIXES`» читает только `packages/**/*.rule.ts`; если правила `NM` не будут `*.rule.ts` в `packages`, тест покраснеет — учесть в брифе `f4-name-check.md`.
+- Сверено без замечаний: `tsc` ловит все снятые формы (временный файл, TS2304/2584/7017/7053/2339); `NetworkGlobalScanner`; `ExampleZoneScanner` (скан не пуст); `CoreImportScanner` не менялся; выборочно U-4, U-5, U-12…U-17, U-25…U-28; счёт 5463 + 18 + 4 − 256 = 5229; границы и опоры Ф4; документы. Дубль вне границ — нет.
+
+Решение orchestrator: все замечания — автору; альтернативы «по ключу» и «деструктуризация» снять, тесты форм оставить.

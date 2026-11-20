@@ -25,6 +25,37 @@
 
 Строка: что → что защищало → где покрыто / почему не нужно.
 
+### Ф3 — ревизия `dmg-ui` (`b2dd1cb`, D-UI-111)
+
+Итог: 5463 → **5231** тестов (−256 удалено, +18 red R1–R3, +6 закрывающих мутации), `expect()` 17 480 → 17 043; правил графа удалено 0 из 43 (у каждого свой тест, `UI`/`CH`/`TG` ждёт `arch:check` u7-school, `PG` — срез web). Детали по строкам — `slices/f3-audit.md`, «Перечень к удалению» и «Отчёт автора».
+
+| ID | Что удалено (тестов) | Что защищало | Где покрыто / почему не нужно |
+|---|---|---|---|
+| U-1…U-3 | `rule-catalog.test.ts` (7) | копия `RULE_PREFIXES`; CH/TG-версии сценариев каталога | R1: цикл по всем префиксам + «префиксы в id правил кода — ровно `RULE_PREFIXES`» |
+| U-4, U-28 | `core-import-scanner.{web-ui,chat-ui}.test.ts` (18 + 9) | соседи `chat-ui`/`tg-bot`/`web-ui` в зонах | `package-directions.test.ts` «таблица репо» |
+| U-5 | `core-import-scanner.*` «`*.test.ts` вне зоны» (11) | `exclude: ['.test.ts']` | механика — `core-import-scanner.test.ts`; потеря `exclude` краснит «на реальном …» (мутация) |
+| U-6 | `layout.test.ts` (2) | корень и подкаталог `web-ui` | те же ветки на `chat-ui`, `web-ui` (мутация по `CHANNEL_PACKAGES`) |
+| U-7 | `example-web.test.ts` (1) | входов примера нет в `exports` | `package-manifest.test.ts` «ключи exports»; `entries()` бросает |
+| U-8 | строки зон `core-import-scanner.*` (17) | тот же запрет другим спецификатором | один тест на строку конфигурации зоны |
+| U-9…U-11 | `package-manifest*.test.ts` (16) | «резолвится», граф не в корне, помощники не экспортируются, состав `testing` | точные `toEqual` состава; R3 — точный список `dmg-ui/testing` |
+| U-12, U-13 | `tsconfig.test.ts` (4), `browser-split.test.ts` (2) | `exclude`, `extends`, `lib`, `types`; шаблон bunfig; `include` | `tsc` (мутации); реальный запуск `bun test` с копией bunfig; `tsconfig.test.ts` |
+| U-14…U-16 | `tg-bot` `telegram-{back,fields,help}.story.test.ts` (11) | содержание экрана в Telegram | `acceptance/channels-story.test.ts` сц. 2, 5, 6, 7; `chat-ui` `conversation-{field-texts,help}.test.ts`. Проводка Telegram (формы Bot API, 4096, ERR-07) осталась |
+| U-17 | `page-url-rules.test.ts` (3) | два приложения web в одном поставщике | `page-graph-provider.test.ts` contribute и поставщики документа |
+| U-18 | `network-globals.test.ts` (4) | `WebSocket`, `XMLHttpRequest`, `EventSource`, `type WebSocketLike` | `browser-globals.test.ts` (зона `tg-bot/src`); `tsc` |
+| U-19 | `browser-globals.test.ts` (84) | DOM-корни, вынесенные имена, зоны × `WebSocket`, `Bun` по подкаталогам | `tsc` (TS2304/7017, проверено временным файлом) + `tsconfig.test.ts` «lib без DOM»; по одному представителю зоны (+ `core/testing`, `view/` по ревью) |
+| U-21 | `example-zone-scanner.test.ts` (50) | перекрёстные произведения; фантом `grammy-bot-api.types.ts` | один представитель на класс; R2 (шаблон `grammy-*`) |
+| U-22 | `examples/tg-bot/src/readme.test.ts` (1) | «Е10 не засчитывается за Е1» | тавтология: `hasRow` ищет с точкой |
+| U-23 | `example-views.test.ts` (строка-ожидание) | литерал `reason` | транзит: `acceptance`, `region-controls.test.ts` |
+| U-24 | `example-bot.test.ts` (1) | подсказка поля «К части» | транзит: `conversation-field-texts.test.ts`, `acceptance` |
+| U-25 | `core/testing/example/todo/task-list.test.ts` (1) | описание поля `jumpTo.part` | слово в слово `screen-logic.test.ts` |
+| U-26 | `page-client.test.ts` (1) | замечания по полям при `rejected` | дубль двух тестов того же файла |
+| U-27 | `core-import-scanner.test.ts` (4) | формы спецификаторов, голый `path` | `module-specifiers.test.ts`; встроенный — `fs` |
+| U-29 | `grammy` в зонах `CoreImportScanner` (9) | библиотека Telegram вне адаптера | `ExampleZoneScanner` на всём репо + белые списки зон |
+
+Проверки: `BrowserGlobalScanner` и `NetworkGlobalScanner` сужены (дубли `tsc` и друг друга); `ExampleZoneScanner` — шаблон вместо списка (стал строже: `./grammy-*.types` из не-клиента — нарушение). Осознанная потеря: импорт `grammy` в не-тестовом `checks/*.ts` больше не ловится (реальный скан без `checks`). Исключения `BROWSER_ALLOWED`, `BROWSER_ADAPTERS`, `ADAPTER_CLIENTS`, `page-channel.const` — записаны в D-UI-111 и `rules.md`, у каждого тест «не фантом».
+
+**Скорость `check`** (медиана трёх, `b2dd1cb`): `lint` 0,95 с, `tslint` 1,90 с, `test` 7,05 с — **9,90 с** (база 10,49 с, −6 %, в пределах шума).
+
 ## Решения без ответа Нурболата
 
 Тактические (orchestrator по брифу Ф1, `slices/f1-test-value.md` «Решения брифа»):
@@ -43,6 +74,8 @@
 - Расхождения документов без кода → A: долг `dmg-core` только по коду (`DEBT-4`, Ф4); список «что дописать в `naming.md` `dmg-core`» (`.fixture.ts`, грань теста, тесты темы, `.const.ts`) — здесь, правка отдельным треком (B — дописать сейчас).
 
 Тактические Ф2 (бриф `slices/f2-naming.md`, «Отклонения от плана», «Решения брифа»): `.guard.test.ts` закрепляется как грань теста `<файл>.<грань>.test.ts` (план: переименовать); `tg-bot` `*.story.test.ts` → `*-story.test.ts` (план: закрепить); `.schema.ts` → `-schema.ts`; `ui-*-fixture.ts` → `.fixture.ts` (TST-07). Переиграть — правкой брифа до Ф4–Ф5.
+
+Тактические Ф3 (бриф `slices/f3-audit.md`, «Решения orchestrator»): `PG-01…07` оставлены (ждёт срез web); табличные тесты словарей (`channel-word`, `dom-sink`, `channel-decision`, `readme` «пункт N») не сливаются — не дубли; `grammy-*.types` из не-клиента — нарушение (строже, осознанно). Переиграть — правкой `checks/` отдельной задачей.
 
 ## Что дописать в `naming.md` `dmg-core` (отдельный трек)
 
@@ -64,3 +97,7 @@
 | Ф2 | автор `dmg-ui` | `general-purpose` | Opus | 2 прохода, `dmg-ui` `5e0eb5f` |
 | Ф2 | ревью `dmg-ui` | `dmg-reviewer` | Opus, `high` | 0 error, 7 warning, 9 nit — исправлены во втором проходе |
 | Ф2 | аудит ссылок | `documentarian` | Sonnet | 1 medium (в Ф5), 3 low — исправлены |
+| Ф3 | бриф `f3-audit` | `dmg-tech-lead` | Sonnet, `high` | принят; 2 решения orchestrator, вопрос PG снят |
+| Ф3 | red-тесты и сверка | `dmg-test-designer` | Sonnet, `high` | R1–R3; 5 поправок брифа мутациями, 9 новых кандидатов |
+| Ф3 | автор | `general-purpose` | Sonnet, `high` | −256 / +4, 2 прохода, `dmg-ui` `b2dd1cb` |
+| Ф3 | ревью | `dmg-reviewer` | Opus, `high` | 0 error, 3 warning (2 выживших мутации), 11 nit — исправлены |
