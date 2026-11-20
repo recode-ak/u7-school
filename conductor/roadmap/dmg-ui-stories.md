@@ -81,6 +81,20 @@
 - Экраны с `Availability.when/disabled/rule` получат серые варианты — решить «скрыто» или «отключено» осознанно (D-UI-105).
 - Что сломано при подъёме пакета — D-UI-109.
 
+**Имена `school` по `naming.md` пакета** (трек [`dmg-ui-naming`](../tracks/dmg-ui-naming_20261120/summary.md), `dmg-ui` `0.5.0`; прогон `UiFileNames` по коду школы: сейчас — 5 нарушений, после переименования — 0):
+
+| Было | Станет | Кто импортирует |
+|---|---|---|
+| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.ts` | `….scode.ts` (классы `…ScreenCode` — как есть) | `open-school-codes.ts` |
+| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.test.ts` | `….scode.test.ts` | — |
+| `runners/u7-bot/src/ui/bot/open-school-bot.app.ts`, `OpenSchoolBotAppDef` | `open-school-bot.ui-app.ts`, `OpenSchoolBotUiAppDef` | `open-school-bot.ts`, `scripts/open-school-ui.graph.ts`, `scripts/arch-check.test.ts` |
+
+- Остаются как есть: `.set`, `.ui-module`, `.story`, `.screen`, `.view`, `.views`, `.const`, `.types`, `.test-kit`, `open-school-codes.ts`, `open-school-bot.community.ts` (словарь открыт), `open-school-bot.preview.test.ts` (грань теста). Экспорты `dmg-ui`, переименованные в `0.5.0`, школа не использует.
+- Включить тест `NM-01` по образцу `naming.md` §7 пакета: `sets: ['ui/open-school/src']`, `channels: ['runners/u7-bot/src/ui']`.
+- Вход графа UI — `scripts/open-school-ui.graph.ts`, а `naming.md` §1 кладёт `.graph.ts` на сторону канала; `NM-01` `scripts/` не проверяет. Решить в треке 3: оставить рядом с доменным `scripts/open-school.graph.ts` или перенести в `runners/u7-bot/src/ui/`.
+- После подъёма `dmg-ui` снять оговорку «до подъёма — в репо пакета» про `naming.md`: `.agents-core/common.md` («Срез UI»), скил `architecture` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); затем `bun run agents:sync`.
+- После подъёма `dmg-core` и `dmg:sync` убрать мост принципа «польза на тест»: абзац-приоритет в `.agents-core/common.md` (копии ролей пакета) и оговорку «Кандидат в чистку тестов» в `conductor-implement` §4.0 п. 6.
+
 ## 6. Связанные файлы
 
 - [dmg-ui-design.md](./dmg-ui-design.md) — модель `dmg-ui` до рефакторинга
