@@ -108,8 +108,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 
 Цель: остальные учебные файлы по соглашениям, проверка — на всё дерево. Закрывает ФР-5; критерий 3. При нехватке сессии — 5а (`chat-ui`, `tg-bot`), 5б (`web-ui`, `examples/tg-bot`, `examples/web`).
 
-- [ ] Task: Бриф `f5-transfer.md` — таблица «было → станет»; сканеры с путями (`ExampleZoneScanner`, `BrowserGlobalScanner`, `DomSinkScanner`, зоны `CoreImportScanner`) — сканер после переноса не сканирует пустое множество; README и их тесты, гайды, `decisions.md`
-- [ ] Task: Характеризация путей, от которых зависят проверки
+- [x] Task: Бриф `f5-transfer.md` — таблица «было → станет»; сканеры с путями (`ExampleZoneScanner`, `BrowserGlobalScanner`, `DomSinkScanner`, зоны `CoreImportScanner`) — сканер после переноса не сканирует пустое множество; README и их тесты, гайды, `decisions.md`
+- [x] Task: Характеризация путей, от которых зависят проверки
 - [ ] Task: Перенос по таблице (`git mv`), ссылки, снимки с новыми путями
 - [ ] Task: Ревью по таблице брифа; гейт; запуск примеров в пределах гейта
 - [ ] Task: Conductor - User Manual Verification 'Перенос примеров каналов и examples' (Protocol in workflow.md)
