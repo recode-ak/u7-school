@@ -369,3 +369,11 @@ TST-05 (границы правок; в `dmg-test-designer.md:28` ссылка �
 9 проектных файлов (`conductor/workflow.md`, `.pi/skills/conductor-setup/{SKILL.md,templates/workflow.md}`, `.pi/skills/conductor-implement/SKILL.md`, `.agents-core/common.md`, `.agents-core/roles/{migrator,dmg-ui-author}.md`, `conductor/debt/{README,tests}.md`) + перегенерация `.claude/agents/*`, `.pi/agents/*` (`agents:sync`). `check` 3681/0/357, 9 снимков — как в базе; `agents:check`, `dmg:check`, `arch:check` чистые; rg — пусто (orchestrator перепроверил).
 
 Отступления: (1) правлен и `conductor-setup/SKILL.md` (две строки «>80%»; вопрос о пороге — «по умолчанию порога нет»); (2) мост в `common.md` без цитаты «Кандидат в чистку тестов»; (3) в T-DEBT-24 ссылки на T-DEBT-23 → T-DEBT-15; (4) «Файлы» T-DEBT-15 — только находящие glob-ы, группа `modules/*/src/**/uc/*.uc.test.ts`; `dmg-ui` — в «Решении» (T-DEBT-24, Ф3); (5) строки 12 и 21 `workflow.md` — «потеря защиты доменной функции».
+
+## Ревью u7-school (`dmg-reviewer`, Sonnet, `high`) — `7e8fa1e` и `dmg-ui` `553ca2e`
+
+`error` нет; таблица 2.1 закрыта, отступления автора 1–5 приемлемы, висячих T-DEBT-20/23 нет. Правки orchestrator (все приняты):
+
+- W-1 `conductor-setup/SKILL.md` — подтверждение «Покрытие тестами: <Ответ 1>%» → «Порог покрытия: <Ответ 1 или «нет»>».
+- W-2 `conductor-implement` §4.0 п.6 — старая форма «Кандидат в чистку тестов» из копий ролей пакета разбирается как «Дубль вне границ» (до `dmg:sync`, трек 3; затем убрать оговорку).
+- N «Нового реестра дублей нет» → «В `tests.md` дубли не заводятся»; «область трека» = пакеты и модули из spec и плана трека (`conductor-implement`, `debt/README.md` §3, `common.md`); `controller-to-dmg-ui.md:31` — к формуле «что защищал → где покрыто / почему не нужно»; T-DEBT-15 «Решение» — без ссылки на удаляемую T-DEBT-24.
