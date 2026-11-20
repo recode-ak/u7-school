@@ -120,8 +120,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 
 Цель: роли и скилы ведут на `naming.md` пакета. Закрывает ФР-8; критерий 11.
 
-- [ ] Task: Бриф `f6-agents.md` — проектные файлы (`.agents-core/roles/dmg-ui-author.md`, `common.md`, `.claude/skills/architecture/SKILL.md`); роли и скил `dmg-core` — только если без правки роль не находит `naming.md` (скил уже ведёт на `llms.txt` `dmg-ui`); ссылка и ID правила без пересказа таблиц; сценарий проверки роли
-- [ ] Task: Правки; `bun run agents:sync`, `bun run agents:check`
+- [x] Task: Бриф `f6-agents.md` — проектные файлы (`.agents-core/roles/dmg-ui-author.md`, `common.md`, `.claude/skills/architecture/SKILL.md`); роли и скил `dmg-core` — только если без правки роль не находит `naming.md` (скил уже ведёт на `llms.txt` `dmg-ui`); ссылка и ID правила без пересказа таблиц; сценарий проверки роли
+- [x] Task: Правки; `bun run agents:sync`, `bun run agents:check` (+ «Пакет набора UI» в проектном `naming.md` — ссылкой на §2–§3 пакета)
 - [ ] Task: Проверка роли — `dmg-ui-author` без подсказки по именам добавляет срез учебного набора (экран + уведомление) во временной ветке `dmg-ui` без коммита; проверка имён зелёная; итог — в `summary.md`, пробелы `naming.md` — исправлены; ветка удалена
 - [ ] Task: Ревью; `bun run check` u7-school
 - [ ] Task: Conductor - User Manual Verification 'Агенты' (Protocol in workflow.md)

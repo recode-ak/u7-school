@@ -12,7 +12,7 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или ре
 | Ситуация | Режим | Читай |
 |---|---|---|
 | Модуль домена (существующий или новый) | **DMG** | скил `dmg-architecture`, затем §2 ниже |
-| UI на `dmg-ui` (набор UI `ui/<приложение>`, канал `runners/<r>/src/ui/`, мост `src/bridge/`) | **UI** | `node_modules/dmg-ui/llms.txt` (вход: модель, гайды, правила `UI`/`CH`/`TG`); раскладка и импорты — D-OS-1 в `conductor/architecture/decisions.md`; эталон — UI-модуль `school` (`ui/open-school`, `runners/u7-bot/src/ui/bot/`); роль — `dmg-ui-author` |
+| UI на `dmg-ui` (набор UI `ui/<приложение>`, канал `runners/<r>/src/ui/`, мост `src/bridge/`) | **UI** | `node_modules/dmg-ui/llms.txt` (вход: модель, гайды, правила `UI`/`CH`/`TG`/`NM`); имена и раскладка файлов — `node_modules/dmg-ui/docs/reference/naming.md`, `NM-01` — тест, не `arch:check`; пакет и импорты — D-OS-1 в `conductor/architecture/decisions.md`; эталон — UI-модуль `school` (`ui/open-school`, `runners/u7-bot/src/ui/bot/`); роль — `dmg-ui-author` |
 | Старый механизм бота (`@u7-scl/core/ui`: stories, controllers) — до перехода контроллера | **UI (старый)** | `conductor/architecture/ui/bot-architecture.md`, `ui/bot-ui-story.md`, `ui/bot-controller.md`, `ui/bot-test.md`; новые экраны здесь не пишутся |
 
 ## 2. DMG в этом проекте

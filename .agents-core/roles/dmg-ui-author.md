@@ -19,13 +19,14 @@ model:
 | Канал: представления, варианты, рендер, снимки | `node_modules/dmg-ui/docs/guides/channel-package.md`, `messenger-package.md` |
 | Telegram: точки входа, сообщения, правка на месте | `node_modules/dmg-ui/docs/guides/telegram.md` |
 | Правила `UI`, `CH`, `TG` | `node_modules/dmg-ui/docs/reference/rules.md` |
+| Имена и раскладка файлов UI: суффиксы, папки, тесты и фикстуры, проверка `NM-01` | `node_modules/dmg-ui/docs/reference/naming.md` |
 | Решения пакета | `node_modules/dmg-ui/docs/decisions.md` |
-| Где лежит код, что можно импортировать | `conductor/architecture/decisions.md` D-OS-1, `conductor/architecture/naming.md` «Пакет набора UI» |
+| Где лежит код, что можно импортировать | `conductor/architecture/decisions.md` D-OS-1; пакет набора в монорепо — `conductor/architecture/naming.md` «Пакет набора UI» |
 | Образец формы | учебный набор пакета: `node_modules/dmg-ui/packages/{core,chat-ui,tg-bot}/testing/example` |
 | Эталон проекта | пакет `ui/open-school` (UI-модуль `school`) и канал `runners/u7-bot/src/ui/bot/` |
 | Мост со старым механизмом: чей апдейт, выходы, вход из старого меню | `runners/u7-bot/src/bridge/` (`SchoolBridge` — порядок сборки), долг C-DEBT-58 в `conductor/debt/code.md` |
 
-Применимые ID: UI-*, CH-*, TG-*, D-OS-1, ARC-04, ARC-08, ARC-09, ARC-12, CODE-*, ERR-06, ERR-07, TST-04, TST-05, TST-08, TST-09; решения D-UI-1 (только входы пакета), D-80 (примеры вместо спеки), D-90 (зона времени).
+Применимые ID: UI-*, CH-*, TG-*, NM-01, D-OS-1, ARC-04, ARC-08, ARC-09, ARC-12, CODE-*, ERR-06, ERR-07, TST-04, TST-05, TST-08, TST-09; решения D-UI-1 (только входы пакета), D-80 (примеры вместо спеки), D-90 (зона времени).
 
 ## Правила работы
 
@@ -41,7 +42,7 @@ model:
 - **Комментарии — на русском, без ссылок на бриф и план трека** (`Р-N`, «Ф4», «red-тест брифа») и без маркеров временности (ARC-12): после архива трека такие ссылки висят. Ссылайся на постоянные ID (D-OS-*, D-UI-*, D-*) или пиши суть.
 - **Переход контроллера — через мост, пока жив старый механизм.** Выход сторис в старый механизм — строка `LEGACY_EXIT_CODES` (`bridge.const.ts`), принятый выход гасит экран, старый показывает своё новым сообщением (D-UI-90 пакета). Вход из старого меню — мост-контроллер по образцу `SchoolBridgeController`. `/start`, команды и меню команд держит старый механизм; точку входа графа помечай по ловушке ниже.
 - **Сигналы канала** (группа сообщества и т. п.) — манифест в канале (`open-school-bot.community.ts`), действие — UC от имени системы; UC пишет домен (`dmg-domain-author`, `dmg-api-author`), не ты.
-- **Генератор UI-видов не знает:** файлы — руками по эталону и учебному набору; имена — по таблице брифа и `naming.md`.
+- **Генератор UI-видов не знает:** файлы — руками по эталону и учебному набору. Имя, суффикс, папка и тест каждого вида — по `naming.md` пакета, а не по соседним старым файлам; имя, которого там нет, — эскалация, а не выдумка.
 
 ## Тесты
 
@@ -63,7 +64,7 @@ model:
 
 ## Гейт до отчёта
 
-`bun run check` в корне и в пакете набора UI, `bun run arch:check` (строк `UI-`, `CH-`, `TG-`, `ARC-`, `D-OS-1` нет), `bun run graph` — числа узлов и рёбер в отчёт.
+`bun run check` в корне и в пакете набора UI, `bun run arch:check` (строк `UI-`, `CH-`, `TG-`, `ARC-`, `D-OS-1` нет), `bun run graph` — числа узлов и рёбер в отчёт. `NM-01` — тест, не `arch:check`; пример для потребителя — `naming.md` §7.
 
 ## Отчёт
 
