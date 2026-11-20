@@ -1,6 +1,16 @@
 # Итог: `dmg-ui-naming` — `dmg-ui`: структура и именование
 
-> Ведётся по ходу трека; финальная сводка — Ф7.
+**Цель:** `dmg-ui` организован как `dmg-core` — словарь видов UI, общие правила кода, проверка имён тестом; попутно ревизия правил и тестов пакета и принцип «польза на тест». Трек завершён 2026-11-20: `dmg-ui` `0.5.0` (`3cbcd1e`, без тега), `dmg-core` `5cc1516` (документы, `agents/`, `skills/`, `DEBT-4`; без тега). Код u7-school не менялся.
+
+## Сводка
+
+- **Принцип «польза на тест»** — `testing.md` §5, TST-08 и D-105 `dmg-core`; привязка в `workflow.md`, проектных ролях, `common.md` (Ф1).
+- **`naming.md` пакета `dmg-ui`** — виды и суффиксы (`.scode`/`.ncode`, `.ui-app`, `.view`), дерево набора и канала, тесты и фикстуры, отличия от `dmg-core` (Ф2, D-UI-110).
+- **Ревизия** — −256 тестов без потери поведения, сужены `BrowserGlobalScanner` и `NetworkGlobalScanner`, правила графа все на месте (Ф3, D-UI-111).
+- **`NM-01` и `UiFileNames`** в `dmg-ui/testing` — проверка тестом для пакета и потребителя; учебный набор ядра на соглашениях (Ф4, D-UI-112; `DEBT-4` `dmg-core`).
+- **Перенос** примеров каналов и `examples/*`, `NM-01` на всё дерево (Ф5, D-UI-113).
+- **Агенты** ведут на `naming.md` и `NM-01`; роль `dmg-ui-author` проверена на срезе (Ф6).
+- **Выпуск** `0.5.0`, «что сломано» — D-UI-114; список по `school` — вход трека 3 (Ф7).
 
 ## Базовая линия (2026-11-20)
 
@@ -98,6 +108,54 @@
 - Расширение учебного набора ломает чужие тесты, точки подключения вне колонки «Точка регистрации» §1, дешёвая достижимость (UI-07) не описана → `DEBT-UI-58` (не про имена; триггер — следующее расширение набора).
 - Роль один раз выполнила `git checkout` своего `.snap` во временном worktree (потерь нет); в роли запрет есть — правка не нужна.
 
+## Ф7 — сверка `school` и выпуск (u7-school `6a87ef0`, `402bc67`; `dmg-ui` `603a016`, `3cbcd1e`)
+
+- **Список по `school`** — [dmg-ui-stories.md](../../roadmap/dmg-ui-stories.md) §5, «Имена `school`»: прогон `UiFileNames` (`dmg-ui` `615293b`, скрипт в scratchpad, только чтение) по `ui/open-school/src` и `runners/u7-bot/src/ui` — 5 нарушений (4 `.code.ts`, 1 `.app.ts`), после переименования в памяти — 0. Превью Ф2 подтвердилось. Новое: вход графа UI `scripts/open-school-ui.graph.ts` лежит вне стороны канала (`naming.md` §1) — решить в треке 3. Туда же — снятие оговорок «до подъёма `dmg-ui`» (`common.md`, скил `architecture`, проектный `naming.md`) и моста принципа после `dmg:sync`.
+- **Версия `0.5.0`** — `package.json`, версии поставщиков графа, README; D-UI-114.
+- **Аудит документов** (`documentarian`, Sonnet): 0 error, 1 warning, 4 nit — исправлены (`3cbcd1e`). Warning: в D-UI-113/114 две внутренние фикстуры (`ExampleMenuStubUiAppDef`, `ExampleMenuTrimmedStubUiAppDef`) были названы публичными. Nit: пример `.graph.ts` в §1 — пометка «в наборе нет»; каталог подставных портов в дереве §3; пометка «Уточнено D-UI-113» у D-UI-112; README — `CH-NN`, `TG-NN` в строке каталога правил (старое).
+
+## Замер «до / после»
+
+| | База (`452fc00`) | Финал (`3cbcd1e`) | Изменение |
+|---|---|---|---|
+| `lint`, медиана | 0,99 с | 0,93 с | −6 % |
+| `tslint`, медиана | 2,01 с | 1,75 с | −13 % |
+| `test`, медиана | 7,52 с | 6,91 с | −8 % |
+| `check` полностью, медиана | 10,49 с | 9,73 с (9,69 / 9,73 / 9,79) | −7 % |
+| `bun test` | 5462 pass, 22 снимка, 257 файлов | 5274 pass, 22 снимка, 260 файлов | −188 (−256 ревизия, +68 проверки имён и red) |
+| `browser` | 38 pass | 38 pass | — |
+
+u7-school: `check` зелёный, `CI=true bun test` — 3681 pass / 0 fail, 9 снимков, 357 файлов; `arch:check` — 0 нарушений. Совпадает с базой (`ceef525`).
+
+## Таблица сверки `dmg-ui` ↔ `dmg-core` — итог
+
+Строки — по брифу Ф2 (`slices/f2-naming.md` §5).
+
+| Пункт `dmg-core` | Итог |
+|---|---|
+| §1 сокращения | дополнение — виды UI в `naming.md` §1, §8 |
+| §1 «в тексте заглавными, в коде как слово» | совпадает |
+| §2–§3 пара «контракт ↔ реализация» (MAN-10) | дополнение — пара по `<имя>` между набором и каналом (§1, §8); `NM-01` пару между пакетами не проверяет — отдано ревью |
+| §4 kebab-case файлов | совпадает |
+| §4 тест рядом | устранено — формы §5, проверка `NM-01 тест` |
+| §4 `<file>.types.ts` (`.rule.types.ts`) | устранено (Ф5, `example-limits.types.ts`) |
+| §4 Def `<Имя><Вид>Def` | устранено — проверка `NM-01 имя` (Ф4–Ф5) |
+| §4 `AppDef` — `.app.ts` | устранено — приложение UI `.ui-app.ts` (Ф5) |
+| §4 группы `<Агрегат>Events…` | дополнение — коллекции канала camelCase (§1, §8) |
+| §4 константы UPPER_SNAKE | дополнение — `.const.ts` (§4) |
+| §4 `private`, без `#private` | совпадает |
+| §4 `undefined`, не `null` | совпадает |
+| §5 генератор | не расхождение — форма §6 |
+| CODE-01 (`FileChecker`, MAN-10) | `dmg-ui` лучше → `DEBT-4` `dmg-core` (`5cc1516`) |
+| `.fixture.ts` / TST-07 | устранено (Ф5) |
+| грань теста `.<грань>.test.ts` | дополнение; в `dmg-core` — список «Что дописать в `naming.md` `dmg-core`» ниже |
+
+## Что осталось за Нурболатом
+
+- **Теги** `dmg-ui`: `v0.4.0` на `452fc00` (после чек-листов трека 2), `v0.5.0` на `3cbcd1e`; `dmg-core` — нужен ли тег для `5cc1516` (только документы, `agents/`, `skills/`, `DEBT-4`).
+- **Push** репо `dmg-ui` и `dmg-core`; u7-school — с релизом.
+- **Трек 3** (п. 4 очереди): подъём `dmg-core` и `dmg-ui`, `dmg:sync`, переименования `school` по списку, тест `NM-01` потребителя, снятие оговорок и моста.
+
 ## Что сломано в `0.5.0`
 
 Запись для потребителя — D-UI-114 пакета (`dmg-ui` `603a016`: `package.json` и версии поставщиков графа `ui`, `chat`, `telegram`, `page` — `0.5.0`; README — установка `v0.5.0`).
@@ -106,7 +164,7 @@
 - Ф5 — переименованы публичные экспорты (`package.json` `exports` не менялся):
   - `dmg-ui/chat-ui/testing`: `ExampleDialogAppDef` → `ExampleDialogUiAppDef`, `ExampleTrimmedDialogAppDef` → `ExampleTrimmedUiAppDef`, `ExampleWindowedAppDef` → `ExampleWindowedUiAppDef`;
   - `dmg-ui/web-ui/testing`: `ExamplePagesAppDef` → `ExamplePagesUiAppDef`, `examplePageRoutes` → `examplePagesRoutes`, `examplePageViews` → `examplePagesViews`;
-  - `dmg-ui/testing/fixtures`: `ExampleStubAppDef` → `ExampleStubUiAppDef`, `ExampleMenuStubAppDef` → `ExampleMenuStubUiAppDef`, `ExampleMenuTrimmedStubAppDef` → `ExampleMenuTrimmedStubUiAppDef`;
+  - `dmg-ui/testing/fixtures`: `ExampleStubAppDef` → `ExampleStubUiAppDef` (`ExampleMenuStubUiAppDef`, `ExampleMenuTrimmedStubUiAppDef` — внутренние, во вход не выходят; поправлено по аудиту Ф7);
   - u7-school ни одно из этих имён не использует (`rg` вне `node_modules` и `conductor/` пуст).
 
 ## Решения без ответа Нурболата
@@ -170,3 +228,5 @@
 | Ф6 | правки агентов | orchestrator | Opus | документы, режим текущей сессии (план: Sonnet-автор) — `c69d8f0` |
 | Ф6 | проверка роли | `dmg-ui-author` | Sonnet | имена верны без подсказок; 2 пробела → `naming.md` §5, `DEBT-UI-58` |
 | Ф6 | ревью | `dmg-reviewer` | Sonnet | 0 error, 0 warning, 4 nit — исправлены (оговорка `node_modules` в скиле и проектном `naming.md`) |
+| Ф7 | список по `school`, выпуск | orchestrator | Opus | прогон `UiFileNames` по школе, `0.5.0`, D-UI-114 (план: Sonnet-автор — документы, режим текущей сессии) |
+| Ф7 | аудит документов | `documentarian` | Sonnet | 0 error, 1 warning, 4 nit — исправлены (`3cbcd1e`) |
