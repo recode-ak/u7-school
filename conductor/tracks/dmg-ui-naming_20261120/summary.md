@@ -167,3 +167,4 @@
 | Ф6 | бриф `f6-agents` | `dmg-tech-lead` | Sonnet | принят; +проектный `naming.md`, оговорка `node_modules` 0.3.2, worktree |
 | Ф6 | правки агентов | orchestrator | Opus | документы, режим текущей сессии (план: Sonnet-автор) — `c69d8f0` |
 | Ф6 | проверка роли | `dmg-ui-author` | Sonnet | имена верны без подсказок; 2 пробела → `naming.md` §5, `DEBT-UI-58` |
+| Ф6 | ревью | `dmg-reviewer` | Sonnet | 0 error, 0 warning, 4 nit — исправлены (оговорка `node_modules` в скиле и проектном `naming.md`) |

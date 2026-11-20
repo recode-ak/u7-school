@@ -123,8 +123,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Бриф `f6-agents.md` — проектные файлы (`.agents-core/roles/dmg-ui-author.md`, `common.md`, `.claude/skills/architecture/SKILL.md`); роли и скил `dmg-core` — только если без правки роль не находит `naming.md` (скил уже ведёт на `llms.txt` `dmg-ui`); ссылка и ID правила без пересказа таблиц; сценарий проверки роли
 - [x] Task: Правки; `bun run agents:sync`, `bun run agents:check` (+ «Пакет набора UI» в проектном `naming.md` — ссылкой на §2–§3 пакета)
 - [x] Task: Проверка роли — `dmg-ui-author` без подсказки по именам добавляет срез учебного набора (экран + уведомление) во временной ветке `dmg-ui` без коммита; проверка имён зелёная; итог — в `summary.md`, пробелы `naming.md` — исправлены; ветка удалена (`dmg-ui` `c23668a`: §5, DEBT-UI-58)
-- [ ] Task: Ревью; `bun run check` u7-school
-- [ ] Task: Conductor - User Manual Verification 'Агенты' (Protocol in workflow.md)
+- [x] Task: Ревью; `bun run check` u7-school (0 error, 0 warning, 4 nit — исправлены; `dmg-ui` `615293b`)
+- [x] Task: Conductor - User Manual Verification 'Агенты' (Protocol in workflow.md) — по Автопилоту
 
 **Критерии приёмки:** в ролях и скилах — ссылка на `naming.md` и ID правила, таблиц имён нет; `agents:check` и `check` u7-school зелёные; проверка роли пройдена.
 
