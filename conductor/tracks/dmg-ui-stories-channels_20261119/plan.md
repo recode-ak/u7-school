@@ -161,8 +161,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 - [~] Task: Версия `0.4.0` в `package.json`; тег и push — вопрос Нурболату без таймаута
     - [x] `0.4.0` в `package.json` и константах версии графа `dmg-ui 452fc00`
     - [ ] тег `v0.4.0` и push — по ответу Нурболата
-- [ ] Task: Записи u7-school — `dmg-ui-stories.md` (итог трека 2, вход трека 3: ручные «Назад» бота школы, `/help` в e2e школы, что сломано), `queue.md`, `roadmap.md`
-- [ ] Task: Финальный гейт — `bun run check` и `bun run browser` пакета, `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school против базовой линии; триаж и сверка убранных тестов в `summary.md`
+- [x] Task: Записи u7-school — `dmg-ui-stories.md` (итог трека 2, вход трека 3: ручные «Назад» бота школы, `/help` в e2e школы, что сломано), `queue.md`, `roadmap.md`
+- [x] Task: Финальный гейт — `bun run check` и `bun run browser` пакета, `bun run check`, `CI=true bun test`, `bun run arch:check` u7-school против базовой линии; триаж и сверка убранных тестов в `summary.md`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
 
 Критерии фазы: гайд есть, его примеры исполняемы; в `discussion.md` нет решённых пунктов; DEBT-UI-44 и DEBT-UI-52 сняты; аудит `documentarian` без `error`; `0.4.0` в `package.json`; все проверки зелёные против базовой линии.
