@@ -86,6 +86,18 @@
 
 **Скорость `check`** (медиана трёх, полное время): **9,46 с** (9,46 / 9,59 / 9,43; база Ф4 10,10 с, −6 %). `browser` — 38 pass. Мутации (суффикс, имя, место, тест-сирота, вид файла) — красные с текстом `NM-01 <проверка>`, после отката — зелено.
 
+## Ф6 — агенты и проверка роли (u7-school `c69d8f0`, `dmg-ui` `c23668a`)
+
+Правки: `dmg-ui-author.md`, `common.md`, скил `architecture` — ссылка на `naming.md` пакета и `NM-01` («тест, не `arch:check`; пример — `naming.md` §7»), таблиц имён нет; проектный `naming.md` «Пакет набора UI» — ссылкой на §2–§3 пакета (было: `*.code.ts`, `.app.ts`, `.const.ts`). Роли и скил `dmg-core` не правились: `dmg-architecture` ведёт только по DMG, к UI путь идёт через проектный скил → `llms.txt` `dmg-ui`. `node_modules/dmg-ui` — `0.3.2`, без `naming.md`: оговорка в `common.md` «Срез UI» ведёт в репо пакета — **убрать при подъёме `dmg-ui` в треке 3**.
+
+**Проверка роли** (worktree `dmg-ui` от `fffaaf3`, без коммита; `dmg-ui-author`, Sonnet): экран «Выполненные задачи» + уведомление «Исполнитель снят» в `todo`, сторис «Итоги», представления `chat-ui` (гейт потянул `web-ui` и `examples/web`). Все имена, суффиксы, папки и места тестов выбраны по `naming.md` §1–§5 без подсказок: `finished-tasks.{screen,scode,scode.test}.ts`, `review-finished.story.ts`, `task-unassigned.{notification,ncode,ncode.test}.ts`, `*.view.ts`. Гейт: `bun run check` — 5283 pass, `NM-01` зелёный. Цена — 49 файлов (+545/−42): 14 тестов с жёсткими числами графа и ручными списками. Патч — в scratchpad сессии; worktree и ветка `tmp/f6-role-check` удалены, HEAD `dmg-ui` — `fffaaf3` → `c23668a`.
+
+Пробелы и исправления:
+
+- `naming.md` §5 не говорил, обязателен ли тест рядом → «наличие теста `NM-01` не требует — только место и форму» (`c23668a`).
+- Расширение учебного набора ломает чужие тесты, точки подключения вне колонки «Точка регистрации» §1, дешёвая достижимость (UI-07) не описана → `DEBT-UI-58` (не про имена; триггер — следующее расширение набора).
+- Роль один раз выполнила `git checkout` своего `.snap` во временном worktree (потерь нет); в роли запрет есть — правка не нужна.
+
 ## Что сломано в `0.5.0`
 
 - Ф4 — ничего: имена экспортов `dmg-ui/testing` не менялись, добавлены `UiFileNames` и типы `UiNamesLayout`, `UiNamesSource`, `UiNamesViolation`. Пути файлов учебного набора (`.code.ts` → `.scode.ts`/`.ncode.ts`) — не публичный API.
@@ -152,3 +164,6 @@
 | Ф5 | red-тесты и таблица TST-08 | `dmg-test-designer` | Sonnet | R1 (27), R2 ×2, C1; удалить только `messengers-boundary`, `page-assembly` — разделить |
 | Ф5 | автор | `general-purpose` | Sonnet | 1 проход + правки по ревью, `dmg-ui` `fffaaf3` |
 | Ф5 | ревью | `dmg-reviewer` | Sonnet, `high` | 0 error, 0 warning, 2 nit, 1 question — исправлены (фикстуры `…UiAppDef`) |
+| Ф6 | бриф `f6-agents` | `dmg-tech-lead` | Sonnet | принят; +проектный `naming.md`, оговорка `node_modules` 0.3.2, worktree |
+| Ф6 | правки агентов | orchestrator | Opus | документы, режим текущей сессии (план: Sonnet-автор) — `c69d8f0` |
+| Ф6 | проверка роли | `dmg-ui-author` | Sonnet | имена верны без подсказок; 2 пробела → `naming.md` §5, `DEBT-UI-58` |
