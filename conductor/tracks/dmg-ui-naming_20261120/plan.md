@@ -132,8 +132,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 
 Цель: вход трека 3 и итог. Закрывает ФР-6; критерии 5–9 (итог).
 
-- [ ] Task: Список `ui/open-school` и `runners/u7-bot/src/ui` «было → станет» по `naming.md` — в [dmg-ui-stories.md](../../roadmap/dmg-ui-stories.md) §5 (код не правим)
-- [ ] Task: Версия `dmg-ui` `0.5.0`; «что сломано в `0.5.0`»; записи в `queue.md`, `roadmap.md`, `tracks.md`
+- [x] Task: Список `ui/open-school` и `runners/u7-bot/src/ui` «было → станет» по `naming.md` — в [dmg-ui-stories.md](../../roadmap/dmg-ui-stories.md) §5 (код не правим) `6a87ef0` (прогон `UiFileNames`: 5 → 0; + снятие оговорок и моста в треке 3)
+- [x] Task: Версия `dmg-ui` `0.5.0`; «что сломано в `0.5.0`»; записи в `queue.md`, `roadmap.md`, `tracks.md` (`dmg-ui` `603a016`, D-UI-114; `tracks.md` — `[x]` при завершении трека)
 - [ ] Task: Аудит документов (`documentarian`)
 - [ ] Task: Финальный гейт — `dmg-ui` `check` (три прогона) и `browser`; u7-school `check`, `CI=true bun test`, `arch:check`; сравнение с базовой линией
 - [ ] Task: `summary.md` — удалённое с причинами, замер «до / после», таблица сверки, решения без ответа, роли и модели; вопрос о тегах и push

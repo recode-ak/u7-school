@@ -100,6 +100,8 @@
 
 ## Что сломано в `0.5.0`
 
+Запись для потребителя — D-UI-114 пакета (`dmg-ui` `603a016`: `package.json` и версии поставщиков графа `ui`, `chat`, `telegram`, `page` — `0.5.0`; README — установка `v0.5.0`).
+
 - Ф4 — ничего: имена экспортов `dmg-ui/testing` не менялись, добавлены `UiFileNames` и типы `UiNamesLayout`, `UiNamesSource`, `UiNamesViolation`. Пути файлов учебного набора (`.code.ts` → `.scode.ts`/`.ncode.ts`) — не публичный API.
 - Ф5 — переименованы публичные экспорты (`package.json` `exports` не менялся):
   - `dmg-ui/chat-ui/testing`: `ExampleDialogAppDef` → `ExampleDialogUiAppDef`, `ExampleTrimmedDialogAppDef` → `ExampleTrimmedUiAppDef`, `ExampleWindowedAppDef` → `ExampleWindowedUiAppDef`;
