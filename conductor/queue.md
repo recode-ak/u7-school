@@ -12,16 +12,17 @@
 
 1. ~~`dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф)~~ — трек завершён 2026-11-19, [итог](./archive/dmg-ui-stories-core_20261119/summary.md)
 2. ~~`dmg-ui`: сторис — каналы и гайд «Задачи фронта»~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-stories-channels_20261119/summary.md)
-3. `school` на новую форму сторис — там же, трек 3; вход — D-UI-109 («что сломано» в `0.4.0`) и ручные «Назад в меню» школы (D-UI-108)
-4. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после трека 3**: шаблоны снимаются с новой формы; **другой репо** (правило 3)
-5. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
-6. Контроллер `peer-review` — там же
-7. Контроллер `streams` — там же
-8. Контроллер `learning` — там же
-9. `dmg-core`: форма по схеме входа UC — **другой репо**; по итогу трека 1 сторис (D-UI-93, D-UI-100 `dmg-ui`) пункт сжат до переноса описания поля в `dmg-core`: классы `FieldDescription`, `FieldInput` и подсказка `fieldHint` (`packages/core/src/schema/` пакета `dmg-ui`, читают valibot напрямую). Триггер — второй потребитель (`dmg-cli`)
-10. Контроллер `mentor` — там же
-11. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
-12. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление `@u7-scl/core`
+3. ~~`dmg-ui`: структура и именование~~ — трек создан 2026-11-20, [план](./tracks/dmg-ui-naming_20261120/plan.md); **до п. 4**: `school` переписывается уже по соглашениям
+4. `school` на новую форму сторис — [dmg-ui-stories.md](./roadmap/dmg-ui-stories.md), трек 3; вход — D-UI-109 («что сломано» в `0.4.0`) и ручные «Назад в меню» школы (D-UI-108)
+5. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после п. 4** (трек 3 сторис): шаблоны снимаются с новой формы; **другой репо** (правило 3)
+6. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
+7. Контроллер `peer-review` — там же
+8. Контроллер `streams` — там же
+9. Контроллер `learning` — там же
+10. `dmg-core`: форма по схеме входа UC — **другой репо**; по итогу трека 1 сторис (D-UI-93, D-UI-100 `dmg-ui`) пункт сжат до переноса описания поля в `dmg-core`: классы `FieldDescription`, `FieldInput` и подсказка `fieldHint` (`packages/core/src/schema/` пакета `dmg-ui`, читают valibot напрямую). Триггер — второй потребитель (`dmg-cli`)
+11. Контроллер `mentor` — там же
+12. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
+13. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление `@u7-scl/core`
 
 ## Правила
 
