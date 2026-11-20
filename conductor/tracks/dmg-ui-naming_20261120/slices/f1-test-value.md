@@ -342,3 +342,15 @@ TST-05 (границы правок; в `dmg-test-designer.md:28` ссылка �
 - `dmg-ui`: `bun run check` зелёный.
 
 Файлы, которые читал, — те, что названы выше (пути абсолютные в репо `dmg-core`/`dmg-ui`/u7-school); рабочий каталог не менялся.
+
+---
+
+## Отчёт автора `dmg-core` (Opus) — `dmg-core` `eabeaa5`
+
+11 файлов (`docs/reference/{testing,rules}.md`, `docs/decisions.md`, `docs/process.md`, `llms.txt`, `debt.md`, `agents/common.md`, `agents/roles/{dmg-test-designer,dmg-reviewer,dmg-tech-lead}.md`, `skills/dmg-architecture/SKILL.md`), +42/−25. `check` зелёный (2082/0, 176 файлов), `docs:impact` → только `docs/process.md` (обновлён), rg защитных формулировок — пусто (orchestrator перепроверил).
+
+Отступления от брифа:
+1. D-105 — снятые формулировки описаны своими словами, без цитат (иначе rg по `docs/` не пуст).
+2. D-105 «Почему» — без «выросло на 15 %»: +15 % в `dmg-ui-stories-core` объяснено новыми тестами фаз; вместо числа — дубли убирались ревью и чисткой после шагов (Ф4 −4 DEBT-UI-49, Ф7 −12 DEBT-UI-54), реестры копили удаляемое в срезе.
+3. `dmg-reviewer.md` сверх брифа: `blocker` «теряет данные или тесты» → «теряет данные или защиту поведения (удалённый тест без покрытия)».
+4. Строка исключения в `dmg-reviewer.md` — :15, а не :12.
