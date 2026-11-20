@@ -75,7 +75,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Вопрос Нурболату — таблица суффиксов (С-2), пачкой по брифу
 - [x] Task: `docs/reference/naming.md`; ссылки из `docs/`, `llms.txt`, README; `D-UI-110+`; таблица сверки — расхождения устранены или записью в `dmg-core/debt.md` (отдельный коммит); ссылка в [dmg-gen-sync-ext.md](../../roadmap/dmg-gen-sync-ext.md) (`dmg-ui` `5e0eb5f`; `DEBT-4` `dmg-core` — Ф4, вопрос 4-A)
 - [x] Task: Ревью — документ против `dmg-core/naming.md`; аудит ссылок (`documentarian`)
-- [ ] Task: Conductor - User Manual Verification 'Соглашения: naming.md пакета dmg-ui' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Соглашения: naming.md пакета dmg-ui' (Protocol in workflow.md) — по Автопилоту
 
 **Критерии приёмки:** в `naming.md` — сокращения, дерево, имена, место тестов и фикстур; общие правила — ссылкой на §4 `dmg-core`; каждая строка таблицы сверки — «устранено» или «DEBT-N в `dmg-core`»; `docs-links.test.ts` и `bun run check` зелёные.
 
