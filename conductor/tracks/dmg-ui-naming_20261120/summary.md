@@ -75,9 +75,25 @@
 
 `dmg-core` `check`: первый прогон после правки `debt.md` — 1 fail (лог не сохранён), два повтора зелёные — нестабильный тест, к срезу не относится (менялся только `debt.md`).
 
+### Ф5 — примеры каналов и `examples/*` (`dmg-ui` `fffaaf3`, D-UI-113)
+
+Итог: 5275 → **5274** тестов (−1 `messengers-boundary`, −1 `acceptance` «в привязках каналов нет кода…», +1 характеризация зон `CoreImportScanner`). `repo-file-names` — на всё дерево (`sets`, `channels`, `others`, `tests`): 27 нарушений → 0. Переименовано без потери (содержимое как есть): `.app.ts` → `.ui-app.ts` ×5, `ui-*-fixture.ts` → `ui-*.fixture.ts` ×4 и `browser/example-web.fixture.ts`, `.telegram-view.ts` → `.view.ts` ×2, `.schema.ts` → `-schema.ts` ×2, `example-limits.types.ts`, 7 `*.rule.ts` `web-ui` → `src/graph/rules/`, `example-window.placements.ts`, `example-web.placements.ts`, `task-notes.view.ts` ×3 → `task-assigned` + `task-completed`, `exampleWebViews` → `example-web.views.ts`; тесты: `telegram-*-story` ×5, `example-{dialog,pages,web}.arch.test.ts`, `example-{dialog,pages}.views.test.ts` (+ `.snap`, R100), `page-graph-provider.{rules,url-rules}.test.ts`, `page-{client,host}.assembly.test.ts` (деление `page-assembly`), `testing/page-{refusals,socket}-story.test.ts`, `client-bundle.domain.test.ts`.
+
+| Что удалено (тестов) | Что защищало | Где покрыто / почему не нужно |
+|---|---|---|
+| `chat-ui/testing/messengers/messengers-boundary.test.ts` (1) | подставные мессенджеры различимы возможностями | `memory-messenger.test.ts:44`, `:73` — точные `toStrictEqual` обоих наборов |
+| `acceptance/channels-story.test.ts` «в привязках каналов нет кода, экранов и сторис примера» (1) с помощником `exampleOnly` | в `testing/example` каналов нет видов набора UI | `NM-01` «место» на `channels` (`chat-ui/testing`, `web-ui/testing`, рекурсивно); мутация «`stray.screen.ts` в канале» — красная |
+
+**Скорость `check`** (медиана трёх, полное время): **9,46 с** (9,46 / 9,59 / 9,43; база Ф4 10,10 с, −6 %). `browser` — 38 pass. Мутации (суффикс, имя, место, тест-сирота, вид файла) — красные с текстом `NM-01 <проверка>`, после отката — зелено.
+
 ## Что сломано в `0.5.0`
 
 - Ф4 — ничего: имена экспортов `dmg-ui/testing` не менялись, добавлены `UiFileNames` и типы `UiNamesLayout`, `UiNamesSource`, `UiNamesViolation`. Пути файлов учебного набора (`.code.ts` → `.scode.ts`/`.ncode.ts`) — не публичный API.
+- Ф5 — переименованы публичные экспорты (`package.json` `exports` не менялся):
+  - `dmg-ui/chat-ui/testing`: `ExampleDialogAppDef` → `ExampleDialogUiAppDef`, `ExampleTrimmedDialogAppDef` → `ExampleTrimmedUiAppDef`, `ExampleWindowedAppDef` → `ExampleWindowedUiAppDef`;
+  - `dmg-ui/web-ui/testing`: `ExamplePagesAppDef` → `ExamplePagesUiAppDef`, `examplePageRoutes` → `examplePagesRoutes`, `examplePageViews` → `examplePagesViews`;
+  - `dmg-ui/testing/fixtures`: `ExampleStubAppDef` → `ExampleStubUiAppDef`, `ExampleMenuStubAppDef` → `ExampleMenuStubUiAppDef`, `ExampleMenuTrimmedStubAppDef` → `ExampleMenuTrimmedStubUiAppDef`;
+  - u7-school ни одно из этих имён не использует (`rg` вне `node_modules` и `conductor/` пуст).
 
 ## Решения без ответа Нурболата
 
@@ -132,3 +148,7 @@
 | Ф4 | red-тесты и таблица TST-08 | `dmg-test-designer` | Sonnet, `high` | 45 + 2 + R3; прототип — ровно 18 нарушений; 4 дубля `task-list` |
 | Ф4 | автор | `general-purpose` | Opus | 2 прохода (первый оборван сбоем сети на финальном прогоне), `dmg-ui` `631325d`, `dmg-core` `5cc1516` |
 | Ф4 | ревью | `dmg-reviewer` | Opus, `high` | 0 error, 2 warning, 11 nit, 2 question — исправлены во втором проходе |
+| Ф5 | бриф `f5-transfer` | `dmg-tech-lead` | Sonnet | принят; 9 расхождений, вопросов нет; прогон `UiFileNames` на копии дерева — 27 → 0 |
+| Ф5 | red-тесты и таблица TST-08 | `dmg-test-designer` | Sonnet | R1 (27), R2 ×2, C1; удалить только `messengers-boundary`, `page-assembly` — разделить |
+| Ф5 | автор | `general-purpose` | Sonnet | 1 проход + правки по ревью, `dmg-ui` `fffaaf3` |
+| Ф5 | ревью | `dmg-reviewer` | Sonnet, `high` | 0 error, 0 warning, 2 nit, 1 question — исправлены (фикстуры `…UiAppDef`) |

@@ -272,3 +272,20 @@
 | C1 зоны `CoreImportScanner.standard()` не пусты | `core-import-scanner.test.ts` | зелёный; подкласс `Probe`, `Reflect.get(…, 'zones')`; число зон не зашито |
 
 Пересмотр по TST-08: удалить только Т6 `messengers-boundary` (покрыто `memory-messenger.test.ts:44`, `:73`); Т13 `page-assembly` — разделить (ветка «бросок с именем канала» больше нигде); Т14 `page-refusals`, Т15 `page-socket`, Т16 `client-domain`, `page-rules`, `page-url-rules` — оставить и перенести/переименовать: уникальное поведение (снимок под чужим токеном, `SERVER_INTERNAL` на клиенте; живой сокет; сборка домена; строки PG-01…PG-07 из отчёта графа; перекрёстная таблица «правило ⇔ бросок»). Дублей вне границ нет. Отступлений нет.
+
+## Отчёт автора (`general-purpose`, Sonnet)
+
+Сделано по порядку (1)–(7) без остатка, отступлений от таблиц нет. Удалены: Т6 `messengers-boundary`; `acceptance` помощник `exampleOnly` и тест «в привязках каналов нет кода, экранов и сторис примера» (строки по факту — как в брифе). `example-pages-graph.test.ts` в таблице не значился — оставлен, переименован во втором проходе. Ловушка: `bun test` не видит потерянный импорт типа (`example-limits.rule.types`), поймал `tsc`.
+
+## Гейт orchestrator
+
+`check` ×3 — 5274 pass, 9,46 / 9,59 / 9,43 с (медиана 9,46, база 10,10); `browser` 38; `.snap` — 3, оба переименования R100, `??` нет; `package.json`, `bunfig.toml`, `browser/run.ts`, `ui-file-names*` не тронуты. Мутации: `.ui-app` → `.app` — `NM-01 суффикс`; `TaskCompletedView` → `TaskDoneView` — `NM-01 имя`; `stray.screen.ts` в `chat-ui/testing/example` — `NM-01 место`; `page-lost.test.ts` — `NM-01 тест`; `ui-app.fixture.ts` → `ui-app-fixture.ts` — `NM-01 вид файла`; откат — зелено.
+
+## Ревью (`dmg-reviewer`, Sonnet, `high`)
+
+0 `error`, 0 `warning`, 2 `nit`, 1 `question`; дублей вне границ нет. Решения orchestrator (все — автору, второй проход):
+- nit: `example-pages-graph.test.ts`, `example-web-graph.test.ts` → `.arch.test.ts` (симметрия с `chat-ui`);
+- nit: `debt.md:183` — два полных пути вместо `{…}`;
+- question: публичные `…AppDef` в `dmg-ui/testing/fixtures` → `<Имя>UiAppDef` сейчас, а не позже: `0.5.0` и так ломает экспорты, второй перелом не нужен; локальные имена в тестах не трогаются.
+
+Второй проход: всё внесено, `check` 5274 / `browser` 38 (повтор orchestrator — 9,56 с); `dmg-ui` `fffaaf3`.

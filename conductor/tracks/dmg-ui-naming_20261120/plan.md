@@ -110,8 +110,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 
 - [x] Task: Бриф `f5-transfer.md` — таблица «было → станет»; сканеры с путями (`ExampleZoneScanner`, `BrowserGlobalScanner`, `DomSinkScanner`, зоны `CoreImportScanner`) — сканер после переноса не сканирует пустое множество; README и их тесты, гайды, `decisions.md`
 - [x] Task: Характеризация путей, от которых зависят проверки
-- [ ] Task: Перенос по таблице (`git mv`), ссылки, снимки с новыми путями
-- [ ] Task: Ревью по таблице брифа; гейт; запуск примеров в пределах гейта
+- [x] Task: Перенос по таблице (`git mv`), ссылки, снимки с новыми путями (`dmg-ui` `fffaaf3`, D-UI-113)
+- [x] Task: Ревью по таблице брифа; гейт; запуск примеров в пределах гейта (5274 pass, browser 38, `check` 9,46 с)
 - [ ] Task: Conductor - User Manual Verification 'Перенос примеров каналов и examples' (Protocol in workflow.md)
 
 **Критерии приёмки:** проверка имён покрывает набор, каналы и `examples/*`; `.snap` — изменились только пути; ссылки ведут (`docs-links.test.ts`); «что сломано» дополнен; `check` и `browser` зелёные.
