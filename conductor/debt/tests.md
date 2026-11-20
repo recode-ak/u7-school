@@ -1,6 +1,6 @@
 # Долг тестов (`T-DEBT-<n>`)
 
-**Назначение:** найденные, но ещё не почищенные лишние тесты и повторы в тестовом коде. Правила, формат и каталог признаков (Б-1…Б-20) — [README.md](./README.md) §1, §3.
+**Назначение:** тесты, которые нельзя удалить сразу: уходят вместе с временным кодом (`C-DEBT-<n>`), ждут общего набора или аудита, который ещё не проведён. Лишние и дублирующие тесты в реестр не идут: они удаляются в срезе (TST-08, `testing.md` пакета §5). Формат — [README.md](./README.md) §3, признаки — §3.1.
 
 **Последний выданный ID:** T-DEBT-24
 
@@ -18,15 +18,11 @@
 - **Решение:** при работе над модулем `dossier` — либо схемы получают потребителя (тесты остаются), либо удаляются вместе с тестами.
 - **Погашает:** трек модуля `dossier` (кандидат в [roadmap.md](../roadmap.md)).
 
-### T-DEBT-15: группа «А» (дубли уровней) и сплошное чтение `runners/` не пройдены
-- **Файлы:** `**/*.test.ts` — найденные по пути случаи `А?`:
-  - `platform/app/src/zone/local-zone.test.ts`, `platform/app/tests/u7-app.test.ts`, `platform/app/src/u7-caller-resolver.test.ts` — дубль соседнего теста или дымового вызова;
-  - `domain/src/course/step/step.state.test.ts`, `domain/src/user/user/user.state.test.ts`, `domain/src/stream/snapshot-diff.dqs.test.ts` — копия соседнего теста без нового класса входа (Б-6);
-  - `modules/course/src/lesson/uc/get-lesson.uc.test.ts`, `modules/course/src/step/uc/get-step.uc.test.ts`, `modules/stream/src/stream/uc/*.uc.test.ts`, `modules/peer-review/src/**/uc/*.uc.test.ts`, `modules/questionnaire/src/questionnaire/uc/*.uc.test.ts`, `modules/wish/src/wish/uc/cancel-wish.uc.test.ts` — матрица ролей Policy и решения Ar повторены в UC (Б-1);
-  - `runners/u7-bot/tests/e2e/*.e2e.test.ts`, `runners/u7-bot/tests/**/*.integration.test.ts`, `runners/u7-bot/src/infra/bot-transport.test.ts` — story ↔ integration ↔ e2e (Б-4): сжатие UUID, тело шага на уровне урока, `/help`
-- **Дублирует:** правила, проверенные уровнем ниже (Ar/Policy/DQS, unit story, транспорт), повторены выше. Трек `test-audit_20261116` проходил только группы «Б» и «В»; `runners/` без маркеров (56 из 112 файлов) не читался.
-- **Решение:** отдельный аудит группы «А» парной сверкой уровней (UC ↔ домен, story ↔ integration ↔ e2e) с чтением `runners/` целиком.
-- **Триггер:** после трека `dmg-ui` (он перепишет стори и их тесты) или рост `CI=true bun test` выше 20 с.
+### T-DEBT-15: аудит тестов по принципу «польза на тест» не проведён (u7-school, `dmg-core`)
+- **Файлы:** `platform/app/src/zone/local-zone.test.ts`, `platform/app/tests/u7-app.test.ts`, `platform/app/src/u7-caller-resolver.test.ts`, `domain/src/course/step/step.state.test.ts`, `domain/src/user/user/user.state.test.ts`, `domain/src/stream/snapshot-diff.dqs.test.ts`, `modules/*/src/**/uc/*.uc.test.ts`, `runners/u7-bot/tests/e2e/*.e2e.test.ts`, `runners/u7-bot/tests/**/*.integration.test.ts`, `runners/u7-bot/src/infra/bot-transport.test.ts`, `ui/open-school/src/school/school-community.code.test.ts`; вне репо (пути не проверяются ARC-12) — `~/dev/tools/dmg/dmg-core/**/*.test.ts`. База 2026-11-19: u7-school 3681, `dmg-core` 2082.
+- **Дублирует:** известные случаи u7-school — дубль соседнего теста или дымового вызова (`platform/app`); копия соседнего теста без нового класса входа (`step.state`, `user.state`, `snapshot-diff.dqs`, Б-6); матрица ролей Policy и решения Ar, повторённые в UC (`modules/course`, `modules/stream`, `modules/peer-review`, `modules/questionnaire`, `modules/wish/src/wish/uc/cancel-wish.uc.test.ts`, Б-1); story ↔ integration ↔ e2e в `runners/u7-bot` (Б-4); «UC при открытии не вызываются» в `school-community.code.test.ts` повторяет `reads` в `scripts/open-school.graph.test.ts` (Б-1). `runners/` без маркеров (56 из 112 файлов) не читался: трек `test-audit_20261116` прошёл только группы «Б» и «В».
+- **Решение:** аудит модуль за модулем по каталогу §3.1 с вопросом «какая ошибка уронит только этот тест»: дубль удаляется сразу, каждое удаление — строкой «что защищал → где покрыто / почему не нужно» в `summary.md`; тесты `dmg-core` — в репо пакета. Новых дублей в запись не добавляют: они удаляются в срезе. Часть `dmg-ui` — в `T-DEBT-24` и фазе 3 трека `dmg-ui-naming`.
+- **Триггер:** погашение `C-DEBT-58` (конец перехода на `dmg-ui`) или рост `CI=true bun test` выше 20 с.
 
 ### T-DEBT-16: регистрация гостя проверена дважды — старый механизм и половина `dmg-ui`
 - **Файлы:** `runners/u7-bot/tests/ui/telegram-guests.test.ts` (`TelegramGuests`), `runners/u7-bot/src/ensure-registered.test.ts` (`ensureRegisteredGuest`); сценарий «незнакомый зарегистрирован до приёма» в `runners/u7-bot/tests/ui/open-school-bot.story.test.ts` — тот же путь уровнем сборки.
@@ -52,21 +48,9 @@
 - **Решение:** при снятии моста оставить R4 и тест развода групп диспетчера, тест моста удалить; «личный чат при заданной группе» удалить при следующей правке `TelegramGuests`.
 - **Триггер:** погашение долга моста C-DEBT-58.
 
-### T-DEBT-20: экран «Сообщество» — «UC не вызываются» повторяет граф
-- **Файлы:** `ui/open-school/src/school/school-community.code.test.ts` («UC при открытии не вызываются») ↔ `scripts/open-school.graph.test.ts` (`reads` экрана `schoolCommunity` пуст).
-- **Дублирует:** Б-1 — пустые `reads` экрана уже закреплены графом; тест кода повторяет объявление манифеста (TST-09).
-- **Решение:** удалить тест кода, если у экрана не появится чтений.
-- **Триггер:** следующая правка экрана «Сообщество».
-
-### T-DEBT-23: польза тестов всех пакетов после переезда — число против качества
-- **Файлы:** `**/*.test.ts` — все тесты u7-school; вне репо (пути не проверяются ARC-12) — `~/dev/tools/dmg/dmg-core/**/*.test.ts`, `~/dev/tools/dmg/dmg-ui/**/*.test.ts`. База 2026-11-19: u7-school 3681, `dmg-core` 2082, `dmg-ui` 5025 (рост с 4365 за рефакторинг сторис — +15 %, при заметно меньшем росте поведения).
-- **Дублирует:** повторы уровней копятся между фазами: ревью фазы видит diff одной фазы, а транзитная проверка (Б-20) и повтор приёмки (Б-4) складываются из тестов разных фаз. Пример — описание поля `jumpTo.part` с одним ожиданием в `packages/core/src/screen/screen-logic.test.ts` и `packages/core/testing/example/todo/task-list.test.ts` пакета `dmg-ui`; правило предела открытых задач — помощник `Availability.rule`, экран примера, приёмка и `telegram-story`. Частичные чистки — DEBT-UI-54 пакета (−12), T-DEBT-15 (группа «А» u7-school).
-- **Решение:** сквозной аудит трёх репо по каталогу §3.1 [README.md](./README.md) с вопросом «какая ошибка уронит только этот тест»: на каждое свойство — тест владельца и один сквозной; итог — число убранных и их список по репо, новые признаки — в каталог. T-DEBT-15 и DEBT-UI-54 входят в аудит.
-- **Триггер:** переход последнего контроллера на `dmg-ui` (погашение C-DEBT-58) — конец переезда.
-
 ### T-DEBT-24: отключённый вариант беседы — повторы схемы, стража и снимков (`dmg-ui`)
 - **Файлы:** вне репо (пути не проверяются ARC-12), `~/dev/tools/dmg/dmg-ui`: `packages/chat-ui/src/conversation/conversation-snapshot-disabled.test.ts` (мусорные записи `disabled`: отрицательный `screen`, `name` не строка, нет `name`/`screen`, `ref` не по шаблону) ↔ `conversation-snapshot.test.ts` (атомы `Count`, `Ref`, `Name`); `packages/tg-bot/testing/telegram-disabled.story.test.ts` (длинная причина ≤ 200) ↔ `conversation-press-disabled.test.ts` (тот же страж `LimitedMessenger`); `packages/tg-bot/testing/example/example-telegram-preview.test.ts` («`callback_data` есть, `disabled` нет») ↔ `telegram-disabled.story.test.ts` и снимки тех же экранов.
 - **Дублирует:** Б-1 — атомы схемы и страж ответа уже закреплены у владельца; проверки кнопки — снимком и сценарием. Мусорные записи оставлены по аудиту безопасности (путь отказа на виде `disabled`).
-- **Решение:** в аудите T-DEBT-23 — по одному тесту владельца на свойство; мусорные записи свести к одному параметризованному тесту.
-- **Триггер:** аудит T-DEBT-23 или следующая правка этих файлов.
+- **Решение:** в аудите T-DEBT-15 — по одному тесту владельца на свойство; мусорные записи свести к одному параметризованному тесту.
+- **Триггер:** аудит T-DEBT-15 или следующая правка этих файлов.
 

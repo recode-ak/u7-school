@@ -42,3 +42,4 @@
 | Ф1 | бриф `f1-test-value` | `dmg-tech-lead` | Sonnet, `high` | принят без правок |
 | Ф1 | автор `dmg-core` | `general-purpose` | Opus | `eabeaa5`, 4 отступления от брифа (в брифе) |
 | Ф1 | ревью `dmg-core` | `dmg-reviewer` | Sonnet, `high` | 1 warning + 6 nit, исправлены (`90f8f43`) |
+| Ф1 | автор u7-school | `general-purpose` | Sonnet | 9 файлов + `agents:sync`, гейт зелёный |

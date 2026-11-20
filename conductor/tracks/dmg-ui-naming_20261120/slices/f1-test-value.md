@@ -363,3 +363,9 @@ TST-05 (границы правок; в `dmg-test-designer.md:28` ссылка �
 - N-1 D-66 — формула заменена на «что защищал → где покрыто / почему не нужно»; N-2 D-105 — без цитаты; N-3 перечни ответственности UC — к одному виду; N-4 один термин «затронутый модуль» (определён в §5: «в срезе — модуль среза»); N-5, N-6 — формулировки.
 
 Правки — `dmg-core` `90f8f43`; `check` 2082/0 и rg — зелёные (перепроверено orchestrator). Для u7-school: в проектных текстах — термин «затронутый модуль».
+
+## Отчёт автора u7-school (Sonnet)
+
+9 проектных файлов (`conductor/workflow.md`, `.pi/skills/conductor-setup/{SKILL.md,templates/workflow.md}`, `.pi/skills/conductor-implement/SKILL.md`, `.agents-core/common.md`, `.agents-core/roles/{migrator,dmg-ui-author}.md`, `conductor/debt/{README,tests}.md`) + перегенерация `.claude/agents/*`, `.pi/agents/*` (`agents:sync`). `check` 3681/0/357, 9 снимков — как в базе; `agents:check`, `dmg:check`, `arch:check` чистые; rg — пусто (orchestrator перепроверил).
+
+Отступления: (1) правлен и `conductor-setup/SKILL.md` (две строки «>80%»; вопрос о пороге — «по умолчанию порога нет»); (2) мост в `common.md` без цитаты «Кандидат в чистку тестов»; (3) в T-DEBT-24 ссылки на T-DEBT-23 → T-DEBT-15; (4) «Файлы» T-DEBT-15 — только находящие glob-ы, группа `modules/*/src/**/uc/*.uc.test.ts`; `dmg-ui` — в «Решении» (T-DEBT-24, Ф3); (5) строки 12 и 21 `workflow.md` — «потеря защиты доменной функции».
