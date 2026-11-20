@@ -128,7 +128,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 
 **Критерии приёмки:** в ролях и скилах — ссылка на `naming.md` и ID правила, таблиц имён нет; `agents:check` и `check` u7-school зелёные; проверка роли пройдена.
 
-## Фаза 7. Сверка `school`, выпуск и итог
+## Фаза 7. Сверка `school`, выпуск и итог [checkpoint: fc0ebdb70]
 
 Цель: вход трека 3 и итог. Закрывает ФР-6; критерии 5–9 (итог).
 
@@ -136,8 +136,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-naming.md](../../roadmap/dmg
 - [x] Task: Версия `dmg-ui` `0.5.0`; «что сломано в `0.5.0`»; записи в `queue.md`, `roadmap.md`, `tracks.md` (`dmg-ui` `603a016`, D-UI-114; `tracks.md` — `[x]` при завершении трека)
 - [x] Task: Аудит документов (`documentarian`) — 0 error, 1 warning, 4 nit, исправлены (`dmg-ui` `3cbcd1e`)
 - [x] Task: Финальный гейт — `dmg-ui` `check` (три прогона) и `browser`; u7-school `check`, `CI=true bun test`, `arch:check`; сравнение с базовой линией (5274 pass, `check` 9,73 с против 10,49; browser 38; u7-school 3681 pass, `arch:check` 0 — как в базе)
-- [~] Task: `summary.md` — удалённое с причинами, замер «до / после», таблица сверки, решения без ответа, роли и модели; вопрос о тегах и push
-- [ ] Task: Conductor - User Manual Verification 'Сверка school, выпуск и итог' (Protocol in workflow.md)
+- [x] Task: `summary.md` — удалённое с причинами, замер «до / после», таблица сверки, решения без ответа, роли и модели; вопрос о тегах и push `fc0ebdb` (herald `q_ga2qrysvf3` — все A: теги `dmg-ui` `v0.4.0`, `v0.5.0`, `dmg-core` `v0.6.4` `3c7234b`, push обоих; `smoke` `v0.5.0` — ok)
+- [x] Task: Conductor - User Manual Verification 'Сверка school, выпуск и итог' (Protocol in workflow.md) — по Автопилоту
 
 **Критерии приёмки:** список по `school` — во входе трека 3; u7-school `check` и `arch:check` — как в базе; время `check` пакета не хуже базы; `summary.md` полный; `check` и `browser` пакета зелёные.
 
