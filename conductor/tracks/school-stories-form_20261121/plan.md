@@ -82,21 +82,21 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Цель: ручного «⬅️ Назад в школу» нет; возврат — автокнопка «Назад» и `/back` (D-UI-108). Закрывает ФР-6, ФР-7, ФР-10, КП-4, часть КП-5.
 
-- [ ] Task: Бриф `f3-back.md` (`dmg-tech-lead`) — по шагам ниже и текущему коду: точные строки, «было → стало» видимого поведения, список удаляемых тестов
-- [ ] Task: Red-тесты (`dmg-test-designer`)
-    - [ ] `runners/u7-bot/tests/ui/school-screens.story.test.ts`: «⬅️ Назад в школу» → «Назад»; новые — «Отзывы → След. → Назад → хаб» (листание — замена) и «хаб → Сообщество → `/back` → хаб» (беседа напрямую, без моста)
-    - [ ] `runners/u7-bot/tests/e2e/school.e2e.test.ts`: «⬅️ Назад в школу» → «Назад»
-    - [ ] Удалить проверки ручного возврата: блоки действия `hub` в `school-{info,community,reviews}.scode.test.ts`; ожидания списков действий — без `hub`. Каждое удаление — строка для `summary.md`
-    - [ ] `open-school-bot.preview.test.ts` — проверку «варианта `back` нет» переписать на «путь пуст → варианта `back` нет», не удалять
-- [ ] Task: Реализация (`dmg-ui-author`)
-    - [ ] Def: снять `actions.hub` у `school-info.screen.ts`, `school-reviews.screen.ts`, `school-community.screen.ts` (+ ставший лишним импорт `SchoolHubScreenDef`)
-    - [ ] Код экранов: снять шаг `hub` в `school-{info,reviews,community}.scode.ts`
-    - [ ] Представления: `options: kit.options` вместо фильтра `kind !== 'back'` в `school/school-{info,reviews,community}.view.ts`; комментарии о «втором Назад» убрать
-    - [ ] Снимки: прогон без обновления, дифф — только ушедшая строка `[⬅️ Назад в школу]` (в примерах путь пуст — «Назад» не появляется); затем обновить
-- [ ] Task: Гейт, ревью фазы, правки, коммит; в `summary.md` — «было → стало» и «`back` экрана вне пути — без ответа» (ФР-10)
+- [x] Task: Бриф `f3-back.md` (`dmg-tech-lead`) — по шагам ниже и текущему коду: точные строки, «было → стало» видимого поведения, список удаляемых тестов — `slices/f3-back.md`
+- [x] Task: Red-тесты (`dmg-test-designer`)
+    - [x] `runners/u7-bot/src/ui/bot/open-school-bot-screens.test.ts` (переехал в Ф2): «⬅️ Назад в школу» → «Назад»; новые — «Отзывы → След. → Назад → хаб» (листание — замена) и «хаб → Сообщество → `/back` → хаб» (беседа напрямую, без моста)
+    - [x] `runners/u7-bot/tests/e2e/school.e2e.test.ts`: «⬅️ Назад в школу» → «Назад»
+    - [x] Удалить проверки ручного возврата: блоки действия `hub` в `school-{info,community,reviews}.scode.test.ts`; ожидания списков действий — без `hub`. Каждое удаление — строка для `summary.md`
+    - [x] `open-school-bot.preview.test.ts` — проверку «варианта `back` нет» переписать, не удалять: после ревью — по тесту «путь не пуст — ровно один «Назад»» на экран (TST-08: отрицание удалённого имени и плечо «путь пуст» сняты)
+- [x] Task: Реализация (`dmg-ui-author`)
+    - [x] Def: снять `actions.hub` у `school-info.screen.ts`, `school-reviews.screen.ts`, `school-community.screen.ts` (+ ставший лишним импорт `SchoolHubScreenDef`)
+    - [x] Код экранов: снять шаг `hub` в `school-{info,reviews,community}.scode.ts`
+    - [x] Представления: `kit.message(...)` без своей карты вариантов (дефолт `ViewKit` — `this.options`) в `school/school-{info,reviews,community}.view.ts`; комментарии о «втором Назад» убрать
+    - [x] Снимки: прогон без обновления, дифф — только ушедшая строка `[⬅️ Назад в школу]` (в примерах путь пуст — «Назад» не появляется); затем обновить
+- [x] Task: Гейт, ревью фазы, правки, коммит — 13d5d3942; ревью `dmg-reviewer`: 1 error (тест-некролог) + 2 warn + 2 note, error и notes закрыты правками оркестратора; в `summary.md` — «было → стало» и «`back` экрана вне пути — без ответа» (ФР-10)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
 
-Критерии фазы: `grep -rn "Назад в школу" ui/ runners/u7-bot/src` — пусто; `grep -rn "kind !== 'back'" runners/u7-bot/src` — пусто; тесты «Назад» и `/back` зелёные; `OPEN_SCHOOL_BOT_TEXTS` без изменений; `check`, `arch:check` (CH-01) — 0.
+Критерии фазы: `grep -rn "Назад в школу" ui/ runners/u7-bot/src/ui` — пусто (прочие вхождения — «⬅️ Назад в школу» **старого** каталога потоков, Р-1: `controllers/`, `tests/e2e/main-menu`, `curious-showcase`); `grep -rn "kind !== 'back'" runners/u7-bot/src` — пусто; тесты «Назад» и `/back` зелёные; `OPEN_SCHOOL_BOT_TEXTS` без изменений; `check`, `arch:check` (CH-01) — 0.
 
 ## Фаза 4. Сторис и исходы — модель: flash
 
@@ -104,7 +104,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 - [ ] Task: Red-тест (`dmg-test-designer`) — `runners/u7-bot/src/ui/bot/open-school-bot.graph.test.ts`: `StoryTree.of(OpenSchoolBotUiAppDef).roots()` — одна сторис `exploreSchool`, `children` пуст; исходы `ExploreSchoolStoryDef` — `['streams', 'mainMenu']`, их выходы совпадают с ключами `LEGACY_EXIT_CODES`, `after` не задан (Р-1, Р-2). Имя и место файла проверить по `naming.md` пакета
 - [ ] Task: Реализация (`dmg-ui-author`) — `explore-school.story.ts` и `school-hub.screen.ts`: `hint` у сторис и действий хаба там, где текст для человека отличается от `description` (D-UI-100); `goal` — в форме «чтобы…» (уже так — проверить); `leads` не добавлять (в приложении одна сторис)
-- [ ] Task: Долг (`documentarian`) — C-DEBT-58 в `conductor/debt/code.md`: в «Место» — путь графа `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`; в решение — «при снятии моста `/help` идёт беседе (справка D-UI-107); тест моста „/help при живом экране школы“ переписать на неё»; к этому тесту в `tests/bridge/school-bridge.story.test.ts` — комментарий CODE-04 со ссылкой на долг моста (ARC-12: ID долга — только в `biome-ignore` или комментарии по правилу)
+- [ ] Task: Долг (`documentarian`) — C-DEBT-58 в `conductor/debt/code.md`: в «Место» — путь графа `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`; в решение — «при снятии моста `/help` идёт беседе (справка D-UI-107); тест моста „/help при живом экране школы“ переписать на неё», и вторым пунктом — «`/back` и `/cancel` — сигналы беседы (TG-04), а `update-routes.ts` отдаёт любую команду старому механизму: до снятия моста `/back` на экране школы не работает (Ф3)»; к этому тесту в `tests/bridge/school-bridge.story.test.ts` — комментарий CODE-04 со ссылкой на долг моста (ARC-12: ID долга — только в `biome-ignore` или комментарии по правилу)
 - [ ] Task: Гейт, `bun run graph` — узлы и рёбра в `summary.md`; ревью фазы, правки, коммит
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
