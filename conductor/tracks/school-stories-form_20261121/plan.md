@@ -72,7 +72,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
     - [x] `runners/u7-bot/src/ui/bot/open-school-bot.app.ts` → `open-school-bot.ui-app.ts`, `OpenSchoolBotAppDef` → `OpenSchoolBotUiAppDef` (файл, `open-school-bot.ts`, граф, `scripts/arch-check.test.ts`)
     - [x] `scripts/open-school-ui.graph.ts` → `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`, класс `OpenSchoolUiGraph` → `OpenSchoolBotGraph`; импорты внутри — `./…`; потребители — `scripts/open-school.graph.ts`, `scripts/arch-check.test.ts`; скрипт `graph` в `package.json` не меняется
     - [x] Тесты — по таблице ФР-4 spec (`git mv` 7 файлов из `runners/u7-bot/tests/{ui,bridge}` в `runners/u7-bot/src/{ui/bot,bridge}`), поправить только пути импорта; `tests/ui` и `tests/bridge` пусты; ссылки на старые пути — `grep -rn "tests/ui/\|tests/bridge/" --include=*.ts --include=*.md . --exclude-dir=node_modules --exclude-dir=archive`, поправить (кроме `conductor/archive/`)
-- [ ] Task: Гейт (`bun run graph`, `arch:check` — канал теперь под `UiCodeScanner`), ревью фазы, правки, коммит
+- [~] Task: Гейт (`bun run graph`, `arch:check` — канал теперь под `UiCodeScanner`), ревью фазы, правки, коммит
     - Решение Нурболата 2026-11-21 (herald `q_sz1gvy6epv`, вариант B): `UiCodeScanner` уточняется — `*.test.ts` канала может выходить относительным путём только в `runners/<r>/tests/` (вместо эскалации «импорт `tests/helpers` запрещён»); правка проверки + тест `scripts/ui-code-scanner.test.ts`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
