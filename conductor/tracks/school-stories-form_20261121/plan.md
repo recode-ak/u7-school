@@ -98,15 +98,17 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Критерии фазы: `grep -rn "Назад в школу" ui/ runners/u7-bot/src/ui` — пусто (прочие вхождения — «⬅️ Назад в школу» **старого** каталога потоков, Р-1: `controllers/`, `tests/e2e/main-menu`, `curious-showcase`); `grep -rn "kind !== 'back'" runners/u7-bot/src` — пусто; тесты «Назад» и `/back` зелёные; `OPEN_SCHOOL_BOT_TEXTS` без изменений; `check`, `arch:check` (CH-01) — 0.
 
-## Фаза 4. Сторис и исходы — модель: flash
+## Фаза 4. Сторис и исходы — модель: flash [checkpoint: fd7930e]
 
 Цель: форма сторис школы закреплена тестом; запись долга моста про `/help`. Закрывает ФР-8, ФР-9, КП-6, часть КП-5.
 
-- [ ] Task: Red-тест (`dmg-test-designer`) — `runners/u7-bot/src/ui/bot/open-school-bot.graph.test.ts`: `StoryTree.of(OpenSchoolBotUiAppDef).roots()` — одна сторис `exploreSchool`, `children` пуст; исходы `ExploreSchoolStoryDef` — `['streams', 'mainMenu']`, их выходы совпадают с ключами `LEGACY_EXIT_CODES`, `after` не задан (Р-1, Р-2). Имя и место файла проверить по `naming.md` пакета
-- [ ] Task: Реализация (`dmg-ui-author`) — `explore-school.story.ts` и `school-hub.screen.ts`: `hint` у сторис и действий хаба там, где текст для человека отличается от `description` (D-UI-100); `goal` — в форме «чтобы…» (уже так — проверить); `leads` не добавлять (в приложении одна сторис)
-- [ ] Task: Долг (`documentarian`) — C-DEBT-58 в `conductor/debt/code.md`: в «Место» — путь графа `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`; в решение — «при снятии моста `/help` идёт беседе (справка D-UI-107); тест моста „/help при живом экране школы“ переписать на неё», и вторым пунктом — «`/back` и `/cancel` — сигналы беседы (TG-04), а `update-routes.ts` отдаёт любую команду старому механизму: до снятия моста `/back` на экране школы не работает (Ф3)»; к этому тесту в `tests/bridge/school-bridge.story.test.ts` — комментарий CODE-04 со ссылкой на долг моста (ARC-12: ID долга — только в `biome-ignore` или комментарии по правилу)
-- [ ] Task: Гейт, `bun run graph` — узлы и рёбра в `summary.md`; ревью фазы, правки, коммит
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: Red-тесты (`dmg-test-designer`) — 96fe226
+    - [x] `runners/u7-bot/src/ui/bot/open-school-bot.ui-app.test.ts` (план называл `.graph.test.ts`): `StoryTree.of(OpenSchoolBotUiAppDef).roots()` — одна сторис `exploreSchool`, `children` пуст, `omitted()` пуст; исходы `ExploreSchoolStoryDef` — `['streams', 'mainMenu']` в порядке объявления, выходы — с хаба, `after` не задан (Р-1, Р-2); подсказки сторис и действий-переходов хаба (D-UI-100). Имя — по предмету: тест проверяет приложение UI, а не вход графа (`naming.md` §5)
+    - [x] `runners/u7-bot/src/bridge/bridge.const.test.ts` — экраны и имена выходов исходов против ключей `LEGACY_EXIT_CODES`. Вынесено из теста графа: `UiCodeScanner` (D-OS-1) закрывает каналу `ui/` относительный выход за свой каталог, а мост — вторая половина раннера; правило не правилось (эскалация `dmg-test-designer`, решение оркестратора)
+- [x] Task: Реализация (`dmg-ui-author`) — 96fe226 — `explore-school.story.ts` и `school-hub.screen.ts`: `hint` сторис и трёх действий-переходов хаба (`reviews`, `community`, `info`), текст для человека, не пересказ `description` и `label` (D-UI-100); `goal` в форме «чтобы…» (проверено, не менялось); `leads` не добавлены (в приложении одна сторис); у выходов `streams` и `mainMenu` подсказки нет
+- [x] Task: Долг — b9d392e — C-DEBT-58 в `conductor/debt/code.md`: «Место» — вход графа `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`; «Причина» — `/back` и `/cancel` — сигналы беседы (TG-04), `update-routes.ts` отдаёт любую команду старому механизму, `/help` — общая справка старого; «Критерий снятия» — `/help` идёт беседе (D-UI-107), тест моста переписать на неё. Комментарий CODE-04 — у теста «/help при живом экране школы» в `runners/u7-bot/src/bridge/school-bridge-story.test.ts`, без ID долга (ARC-12). Запись сделал оркестратор: роль `documentarian` в проекте только читает
+- [x] Task: Гейт, `bun run graph` — узлы (195) и рёбра (256) в `summary.md`; ревью фазы (0 error; 4 warn и 8 note — все закрыты правками оркестратора, кроме предложения пакету про `NM-01`), коммиты — 96fe226, b9d392e, e39e6c7
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md) — верификация оркестратора в git-notes коммита fd7930e (ручные проверки считаются пройденными — Автопилот п. 2)
 
 Критерии фазы: тест дерева зелёный; `bun run graph` — код 0; `grep -A25 "C-DEBT-58" conductor/debt/code.md | grep -c help` ≥ 1; `check`, `arch:check` — 0.
 
