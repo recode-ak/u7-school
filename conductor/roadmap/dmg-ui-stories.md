@@ -2,7 +2,7 @@
 
 **Назначение:** что обязаны учесть spec треков рефакторинга `dmg-ui` после первого контроллера (`school`) и в каком порядке они идут. Пункты 1–3 [очереди](../queue.md).
 
-> Статус: **трек 1 завершён** (2026-11-19), **трек 2 завершён** (2026-11-20; пакет `0.4.0`, тег — после чек-листов), трек 3 — заготовка. Источник знаний — решения D-UI-93…D-UI-109 и долг `debt.md` репо `~/dev/tools/dmg/dmg-ui` (пакет установлен — `node_modules/dmg-ui/` отстаёт до тега); нерешённое — его `discussion.md`: «Показ отключённого действия в беседе и Telegram», «Отложено по сторис» (с триггерами), «Справка по живому экрану», «Виды каналов». Пункт «Сторис: связи, доступность и дерево возможностей» решён и из `discussion.md` снят. Здесь источник не пересказывается.
+> Статус: **трек 1 завершён** (2026-11-19), **трек 2 завершён** (2026-11-20; пакет `0.4.0`, тег — после чек-листов), **трек 3 завершён** (2026-11-21, `dmg-ui` `v0.5.1`; итог — [summary.md](../archive/school-stories-form_20261121/summary.md)). Источник знаний — решения D-UI-93…D-UI-109 и долг `debt.md` репо `~/dev/tools/dmg/dmg-ui` (пакет установлен — `node_modules/dmg-ui/` отстаёт до тега); нерешённое — его `discussion.md`: «Показ отключённого действия в беседе и Telegram», «Отложено по сторис» (с триггерами), «Справка по живому экрану», «Виды каналов». Пункт «Сторис: связи, доступность и дерево возможностей» решён и из `discussion.md` снят. Здесь источник не пересказывается.
 
 ---
 
@@ -74,25 +74,20 @@
 
 **Итог трека 2** (2026-11-20; `dmg-ui` `v0.4.0`, правки ручной проверки web — `v0.5.1`, D-UI-115; `dmg-core` `v0.6.3`). Подробности — [summary.md](../archive/dmg-ui-stories-channels_20261119/summary.md) (D-UI-103…D-UI-109): отключённое с причиной в беседе и Telegram (D-UI-105), вид поля (D-UI-106), справка (D-UI-107), «Назад» и структурный переход (D-UI-104, D-UI-108), браузерные тесты страницы, гайд «Задачи фронта» — `docs/guides/frontend-tasks.md` пакета, «что сломано» — D-UI-109.
 
-**Вход трека 3** (`school` на новую форму):
+**Итог трека 3** (2026-11-21; `dmg-ui` `v0.5.1`, `dmg-core` `v0.6.4`). Подробности — [summary.md](../archive/school-stories-form_20261121/summary.md): одна сторис `exploreSchool`, хаб `start` с исходами `streams`/`mainMenu` (мост), автокнопка «Назад» (D-UI-108) вместо ручной, подсказки `hint` (D-UI-100), скрытие через `Availability.hidden()` (D-UI-105), роль `dmg-ui-author` и документы формы — образец для `courses`. Из входа трека выполнено всё: ручные «Назад в меню» сняты, `/help` покрыт тестом моста, экранов с `when/disabled` не осталось (решение — «скрыто»), подъём пакета `0.5.1` пройден (что ломается — D-UI-109, D-UI-114).
 
-- «Назад в меню» бота школы, набранные вручную, заменить автокнопкой и структурным переходом (D-UI-108).
-- `/help` добавить в e2e школы (D-UI-107); `/help` в меню команд Telegram — вариант A по таймауту, проверить на живом клиенте.
-- Экраны с `Availability.when/disabled/rule` получат серые варианты — решить «скрыто» или «отключено» осознанно (D-UI-105).
-- Что сломано при подъёме пакета — D-UI-109 (`0.4.0`) и D-UI-114 (`0.5.0`).
-
-**Имена `school` по `naming.md` пакета** (трек [`dmg-ui-naming`](../archive/dmg-ui-naming_20261120/summary.md), `dmg-ui` `0.5.0`; прогон `UiFileNames` по коду школы: сейчас — 5 нарушений, после переименования — 0):
+**Имена `school` по `naming.md` пакета** (трек [`dmg-ui-naming`](../archive/dmg-ui-naming_20261120/summary.md), `dmg-ui` `0.5.0`; прогон `UiFileNames` по коду школы: сейчас — 5 нарушений, после переименования — 0; ✅ выполнено в треке 3):
 
 | Было | Станет | Кто импортирует |
 |---|---|---|
-| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.ts` | `….scode.ts` (классы `…ScreenCode` — как есть) | `open-school-codes.ts` |
-| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.test.ts` | `….scode.test.ts` | — |
-| `runners/u7-bot/src/ui/bot/open-school-bot.app.ts`, `OpenSchoolBotAppDef` | `open-school-bot.ui-app.ts`, `OpenSchoolBotUiAppDef` | `open-school-bot.ts`, `scripts/open-school-ui.graph.ts`, `scripts/arch-check.test.ts` |
+| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.ts` | ✅ `….scode.ts` (классы `…ScreenCode` — как есть) | `open-school-codes.ts` |
+| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.test.ts` | ✅ `….scode.test.ts` | — |
+| `runners/u7-bot/src/ui/bot/open-school-bot.app.ts`, `OpenSchoolBotAppDef` | ✅ `open-school-bot.ui-app.ts`, `OpenSchoolBotUiAppDef` | `open-school-bot.ts`, `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`, `scripts/arch-check.test.ts` |
 
 - Остаются как есть: `.set`, `.ui-module`, `.story`, `.screen`, `.view`, `.views`, `.const`, `.types`, `.test-kit`, `open-school-codes.ts`, `open-school-bot.community.ts` (словарь открыт), `open-school-bot.preview.test.ts` (грань теста). Экспорты `dmg-ui`, переименованные в `0.5.0`, школа не использует.
-- Включить тест `NM-01` по образцу `naming.md` §7 пакета: `sets: ['ui/open-school/src']`, `channels: ['runners/u7-bot/src/ui']`.
-- Вход графа UI — `scripts/open-school-ui.graph.ts`, а `naming.md` §1 кладёт `.graph.ts` на сторону канала; `NM-01` `scripts/` не проверяет. Решить в треке 3: оставить рядом с доменным `scripts/open-school.graph.ts` или перенести в `runners/u7-bot/src/ui/`.
-- После подъёма `dmg-ui` снять оговорку «до подъёма — в репо пакета» про `naming.md`: `.agents-core/common.md` («Срез UI»), скил `architecture` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); затем `bun run agents:sync`.
+- ✅ Включить тест `NM-01` по образцу `naming.md` §7 пакета: `sets: ['ui/open-school/src']`, `channels: ['runners/u7-bot/src/ui', 'runners/u7-bot/src/bridge']` — `scripts/ui-file-names.test.ts` (трек 3).
+- ✅ Вход графа UI — `scripts/open-school-ui.graph.ts`, а `naming.md` §1 кладёт `.graph.ts` на сторону канала; `NM-01` `scripts/` не проверяет. Решено в треке 3: `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`; в `scripts/` остался доменный `scripts/open-school.graph.ts` (форма канального `.graph.ts` — вопрос пакету, см. итог трека).
+- ✅ После подъёма `dmg-ui` снять оговорку «до подъёма — в репо пакета» про `naming.md`: `.agents-core/common.md` («Срез UI»), скил `architecture` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); затем `bun run agents:sync` — снято в треке 3 (Ф1).
 - После подъёма `dmg-core` и `dmg:sync` убрать мост принципа «польза на тест»: абзац-приоритет в `.agents-core/common.md` (копии ролей пакета) и оговорку «Кандидат в чистку тестов» в `conductor-implement` §4.0 п. 6.
 
 ## 6. Связанные файлы
