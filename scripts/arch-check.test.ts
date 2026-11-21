@@ -4,11 +4,11 @@ import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
 import { UiAppDef } from 'dmg-ui';
 import { UiGraphProvider } from 'dmg-ui/graph';
-import { OpenSchoolBotAppDef as app } from '../runners/u7-bot/src/ui/bot/open-school-bot.app';
+import { OpenSchoolBotGraph } from '../runners/u7-bot/src/ui/bot/open-school-bot.graph';
+import { OpenSchoolBotUiAppDef as app } from '../runners/u7-bot/src/ui/bot/open-school-bot.ui-app';
 import { ARCH_APPS, assemblyPackages, runDomainCheck } from './arch-check';
 import { DomainArch } from './domain-arch';
 import { domainGraphOf } from './domain-check';
-import { OpenSchoolUiGraph } from './open-school-ui.graph';
 
 function run(apps: readonly ArchApp[]) {
   const lines: string[] = [];
@@ -69,7 +69,7 @@ describe('arch:check open-school: правила UI на подложенном 
     const { code, lines } = run([
       {
         ...DomainArch,
-        providers: OpenSchoolUiGraph.providers({ entryPoints: [] }),
+        providers: OpenSchoolBotGraph.providers({ entryPoints: [] }),
       },
     ]);
 

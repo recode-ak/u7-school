@@ -3,7 +3,6 @@ import { type Identified, ok } from 'dmg-core';
 import { Communities, Conversations } from 'dmg-ui/chat-ui';
 import { ApiAppDispatch, type PersonPlaces, UiServer } from 'dmg-ui/server';
 import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
-import { OpenSchoolBotAppDef } from './open-school-bot.app';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
@@ -11,6 +10,7 @@ import {
   OPEN_SCHOOL_BOT_TEXTS,
 } from './open-school-bot.const';
 import type { OpenSchoolBotSpec } from './open-school-bot.types';
+import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 import { openSchoolBotViews } from './open-school-bot.views';
 import { OpenSchoolCommunity } from './open-school-community';
 import { TelegramGuests } from './telegram-guests';
@@ -30,7 +30,7 @@ export class OpenSchoolBot {
   constructor(spec: OpenSchoolBotSpec) {
     const { app, school, api, logger } = spec;
     this.logger = logger;
-    const channel = OpenSchoolBotAppDef.channel;
+    const channel = OpenSchoolBotUiAppDef.channel;
     const people = new TelegramPeople(app.callers, channel);
     const dispatch = new ApiAppDispatch(app.apiApp);
     const context = { bus: app.eventBus, logger };
@@ -47,7 +47,7 @@ export class OpenSchoolBot {
     };
     const messenger = new TelegramMessenger({ api, logger });
     this.conversations = new Conversations({
-      app: OpenSchoolBotAppDef,
+      app: OpenSchoolBotUiAppDef,
       codes: OpenSchoolCodes.of(school),
       server,
       views: openSchoolBotViews,
@@ -70,7 +70,7 @@ export class OpenSchoolBot {
     const handle = String(school.communityGroup.id);
     const group = new OpenSchoolCommunity(handle, people);
     const communities = new Communities({
-      app: OpenSchoolBotAppDef,
+      app: OpenSchoolBotUiAppDef,
       community: OPEN_SCHOOL_COMMUNITY,
       messenger,
       dispatch,

@@ -11,10 +11,13 @@ import {
   MemoryBotApi,
   TestUpdates,
 } from 'dmg-ui/tg-bot/testing';
-import { DevPersonaBotApi, DevPersonaSwitch } from '../../scripts/dev-persona';
-import { FileConversationStore } from '../../src/ui/bot/file-conversation-store';
-import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
-import { createTestApp, type TestApp } from '../helpers/test-app';
+import {
+  DevPersonaBotApi,
+  DevPersonaSwitch,
+} from '../../../tests/helpers/dev-persona';
+import { createTestApp, type TestApp } from '../../../tests/helpers/test-app';
+import { FileConversationStore } from './file-conversation-store';
+import { OpenSchoolBot } from './open-school-bot';
 
 // Сборка `OpenSchoolBot` целиком на подставном порте Bot API и хранилище
 // бесед в файлах: регистрация до приёма, беседа переживает пересборку,

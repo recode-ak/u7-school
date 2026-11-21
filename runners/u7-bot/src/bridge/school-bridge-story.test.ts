@@ -9,7 +9,7 @@ import {
   type BridgePerson,
   BridgeWorld,
   buttonData,
-} from '../helpers/bridge-world';
+} from '../../tests/helpers/bridge-world';
 
 /** Текст проекта на кнопку ушедшего экрана `dmg-ui` (замена текстов беседы). */
 const STALE_BUTTON =

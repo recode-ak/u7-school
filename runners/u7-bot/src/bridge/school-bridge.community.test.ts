@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { TEST_SCHOOL } from '@u7-scl/app';
-import { BridgeWorld } from '../helpers/bridge-world';
-import { waitUntil } from '../helpers/wait-until';
+import { BridgeWorld } from '../../tests/helpers/bridge-world';
+import { waitUntil } from '../../tests/helpers/wait-until';
 
 // Мост на боевой сборке: группа сообщества — беседе `dmg-ui` (роль меняет
 // сигнал), группа потока — старому (предупреждение ментору, роль не

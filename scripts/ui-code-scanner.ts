@@ -1,8 +1,9 @@
 /**
  * Проверка кода UI (D-OS-1): пакет набора UI `ui/<p>/src` импортирует только
  * белый список, канал `runners/<r>/src/ui` не импортирует прежний UI и не
- * выходит относительным путём за свой каталог; в обеих зонах — запреты
- * текста прежнего UI. Исполняет `bun run arch:check`.
+ * выходит относительным путём за свой каталог; тесту канала (`*.test.ts`,
+ * `*.test-kit.ts`) открыты ещё и общие тесты раннера `runners/<r>/tests/`.
+ * В обеих зонах — запреты текста прежнего UI. Исполняет `bun run arch:check`.
  */
 import { posix } from 'node:path';
 import { type DomainFile, importsOf } from './domain-check';
@@ -13,6 +14,10 @@ const PACKAGE_ZONE = /^(ui\/[^/]+\/)src\/.+\.ts$/;
 const CHANNEL_ZONE = /^(runners\/[^/]+\/src\/ui\/).+\.ts$/;
 /** Файл тестов или тестовых данных: ему открыты тестовые входы. */
 const TEST_FILE = /\.test(-kit)?\.ts$/;
+
+/** Каталог общих тестов раннера канала `runners/<r>/src/ui/…`: `runners/<r>/tests/`. */
+const runnerTests = (channel: string): string =>
+  `${channel.split('/', 2).join('/')}/tests/`;
 
 /** Входы, открытые всему коду пакета набора UI. */
 const PACKAGE_ENTRIES = new Set([
@@ -100,23 +105,22 @@ export class UiCodeScanner {
 
   /**
    * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI и не
-   * выходит относительным путём за свой каталог: беседа и представления — `dmg-ui`.
+   * выходит относительным путём за свой каталог: беседа и представления —
+   * `dmg-ui`. Исключение — тест канала: помощники из `runners/<r>/tests/` не
+   * выход за канал, а общий тестовый вход (решение 2026-11-21).
    */
   private channelImports(file: DomainFile, channel: string): string[] {
+    const isTest = TEST_FILE.test(file.path);
+    const tests = runnerTests(channel);
     return importsOf(file.text).flatMap(({ spec, line }) => {
       const at = `${file.path}:${line}: import '${spec}' — D-OS-1:`;
       if (LEGACY_UI.test(spec)) {
         return [`${at} канал UI не импортирует прежний UI`];
       }
-      if (
-        spec.startsWith('.') &&
-        !UiCodeScanner.inside(file.path, spec, channel)
-      ) {
-        return [
-          `${at} канал UI не выходит относительным путём за свой каталог`,
-        ];
-      }
-      return [];
+      if (!spec.startsWith('.')) return [];
+      if (UiCodeScanner.inside(file.path, spec, channel)) return [];
+      if (isTest && UiCodeScanner.inside(file.path, spec, tests)) return [];
+      return [`${at} канал UI не выходит относительным путём за свой каталог`];
     });
   }
 

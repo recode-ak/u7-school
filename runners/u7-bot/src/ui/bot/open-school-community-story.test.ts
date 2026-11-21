@@ -4,9 +4,9 @@ import { TEST_SCHOOL } from '@u7-scl/app';
 import { UserCaller } from 'dmg-core';
 import { MemoryLogger, testTrace } from 'dmg-core/testing';
 import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
-import { FileConversationStore } from '../../src/ui/bot/file-conversation-store';
-import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
-import { createTestApp, type TestApp } from '../helpers/test-app';
+import { createTestApp, type TestApp } from '../../../tests/helpers/test-app';
+import { FileConversationStore } from './file-conversation-store';
+import { OpenSchoolBot } from './open-school-bot';
 
 // Сигналы сообщества на сборке `OpenSchoolBot`: вступил, вышел, бота добавили
 // и убрали, заявка, чужая группа, повтор на новой сборке, отказ UC, лог без

@@ -123,6 +123,62 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
 
     expect(scan(file(CHANNEL, text))).toEqual([]);
   });
+
+  // Тест канала и общие тесты раннера: `runners/<r>/tests/`.
+  const BOT_TEST = 'runners/u7-bot/src/ui/bot/a.test.ts';
+  const BOT_KIT = 'runners/u7-bot/src/ui/bot/a.test-kit.ts';
+  const BOT_SCHOOL_TEST = 'runners/u7-bot/src/ui/bot/school/a.test.ts';
+  const OTHER_TEST = 'runners/other/src/ui/bot/a.test.ts';
+  const APP =
+    "import { createTestApp } from '../../../tests/helpers/test-app';";
+
+  it('*.test.ts канала — помощник из своего runners/<r>/tests/ без нарушений', () => {
+    const lines = scan(
+      file(BOT_TEST, APP),
+      file(BOT_KIT, APP),
+      file(
+        BOT_SCHOOL_TEST,
+        "import { createTestApp } from '../../../../tests/helpers/test-app';",
+      ),
+      file(OTHER_TEST, APP),
+    );
+
+    expect(lines).toEqual([]);
+  });
+
+  it('*.test.ts канала — выход за каталог не в свой tests/ и в чужой tests/ — нарушения', () => {
+    const cases = [
+      {
+        path: BOT_SCHOOL_TEST,
+        text: "import { devPersona } from '../../../scripts/dev-persona';",
+      },
+      {
+        path: BOT_TEST,
+        text: "import { createTestApp } from '../../../../other/tests/helpers/test-app';",
+      },
+    ];
+    const lines = scan(...cases.map(({ path, text }) => file(path, text)));
+
+    expect(lines).toHaveLength(cases.length);
+    for (const { path, text } of cases) {
+      const found = at(lines, path, 1);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain(
+        'не выходит относительным путём за свой каталог',
+      );
+      expect(found[0]).toContain(/from '([^']+)'/.exec(text)?.[1] ?? '');
+    }
+  });
+
+  it('не тест канала — импорт из tests/ по-прежнему нарушение', () => {
+    const lines = scan(file(CHANNEL, APP));
+
+    expect(lines).toHaveLength(1);
+    expect(at(lines, CHANNEL, 1)).toHaveLength(1);
+    expect(lines[0]).toContain(
+      'не выходит относительным путём за свой каталог',
+    );
+  });
 });
 
 describe('UiCodeScanner: запреты текста в обеих зонах', () => {

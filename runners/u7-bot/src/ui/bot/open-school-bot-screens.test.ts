@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/app';
-import { UiChatWorld } from '../helpers/ui-chat-world';
+import { UiChatWorld } from '../../../tests/helpers/ui-chat-world';
 
 // Сценарий экранов школы на порте Bot API: апдейты
 // Telegram через `TelegramUpdates` в узел бесед `openSchoolBot` на

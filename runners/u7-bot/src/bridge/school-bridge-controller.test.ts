@@ -5,8 +5,8 @@ import { Handoffs } from './handoffs';
 import { SchoolBridgeController } from './school-bridge-controller';
 
 // Мост-контроллер `school`: меню — прежняя кнопка «🏫 Школа». Группа
-// сообщества — сигналы `dmg-ui` (`tests/ui/open-school-community.story.test.ts`).
-// Переходы через якорь проверяет мир моста (school-bridge.story.test.ts).
+// сообщества — сигналы `dmg-ui` (`src/ui/bot/open-school-community-story.test.ts`).
+// Переходы через якорь проверяет мир моста (school-bridge-story.test.ts).
 
 /** Мост-контроллер через контракт контроллера: так его зовёт uiApp. */
 const bridgeController = (): U7BotController =>

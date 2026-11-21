@@ -19,14 +19,14 @@ export class OpenSchoolCodes {
       CodeLoader.screen(
         SchoolHubScreenDef,
         async () =>
-          new (await import('./school/school-hub.code')).SchoolHubScreenCode(
+          new (await import('./school/school-hub.scode')).SchoolHubScreenCode(
             facts,
           ),
       ),
       CodeLoader.screen(
         SchoolInfoScreenDef,
         async () =>
-          new (await import('./school/school-info.code')).SchoolInfoScreenCode(
+          new (await import('./school/school-info.scode')).SchoolInfoScreenCode(
             facts,
           ),
       ),
@@ -34,14 +34,14 @@ export class OpenSchoolCodes {
         SchoolCommunityScreenDef,
         async () =>
           new (
-            await import('./school/school-community.code')
+            await import('./school/school-community.scode')
           ).SchoolCommunityScreenCode(facts),
       ),
       CodeLoader.screen(
         SchoolReviewsScreenDef,
         async () =>
           new (
-            await import('./school/school-reviews.code')
+            await import('./school/school-reviews.scode')
           ).SchoolReviewsScreenCode(facts),
       ),
     ]);

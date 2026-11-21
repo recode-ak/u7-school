@@ -9,7 +9,7 @@ import { UpdateRoutes } from './update-routes';
  * собеседника этого апдейта другому механизму — так экран покидаемого
  * механизма гаснет раньше, чем показан новый. Старому — исходный апдейт
  * (подменяет его перехватчик dev), беседе — подменённая копия.
- * @see runners/u7-bot/tests/bridge/school-bridge.story.test.ts
+ * @see runners/u7-bot/src/bridge/school-bridge-story.test.ts
  */
 export class BotDispatcher {
   private readonly routes: UpdateRoutes;

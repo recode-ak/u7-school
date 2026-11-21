@@ -7,7 +7,7 @@ import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
 
 /** Приложение UI платформы в Telegram-боте: беседа мессенджера, вход — хаб школы. */
-export const OpenSchoolBotAppDef = UiAppDef.define({
+export const OpenSchoolBotUiAppDef = UiAppDef.define({
   name: 'openSchoolBot',
   label: 'Бот платформы',
   description: 'Приложение UI платформы в беседе Telegram-бота.',
