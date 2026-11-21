@@ -13,9 +13,9 @@ import { SchoolReviewsScreenDef } from './school-reviews.screen';
 // Код отзывов о школе: каждая страница читает потоки школы, отзывы
 // студентов о менторах и имена двух людей показанной карточки; `page` —
 // параметр адреса, больше последней — последняя; отказ любого чтения —
-// отказ экрана (своих `catches` нет).
+// отказ экрана (своих `catches` нет). Листание — `prev`/`next`, возврат в
+// хаб — автокнопка «Назад» беседы (D-UI-108), своего действия у экрана нет.
 
-const HUB_ID = 'openSchoolUi/school/schoolHub';
 const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
 const trace = requestTrace('r-act');
 
@@ -272,33 +272,29 @@ describe('отзывы о школе — отказ чтения', () => {
   }
 });
 
-describe('отзывы о школе — листание и возврат', () => {
-  test('одна карточка — «Пред.» и «След.» недоступны, «Назад в школу» доступно', async () => {
+describe('отзывы о школе — листание', () => {
+  test('одна карточка — «Пред.» и «След.» недоступны, доступных действий нет', async () => {
     const kit = kitOf([
       { recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] },
     ]);
 
-    expect(available(await openPage(kit, 0))).toEqual(['hub']);
+    expect(available(await openPage(kit, 0))).toEqual([]);
   });
 
-  test('отзывов нет — доступно только «Назад в школу»', async () => {
-    expect(available(await openPage(kitOf([]), 0))).toEqual(['hub']);
+  test('отзывов нет — доступных действий нет', async () => {
+    expect(available(await openPage(kitOf([]), 0))).toEqual([]);
   });
 
   test('первая из трёх — «След.» доступно, «Пред.» нет', async () => {
-    expect(available(await openPage(kitOf(), 0))).toEqual(['hub', 'next']);
+    expect(available(await openPage(kitOf(), 0))).toEqual(['next']);
   });
 
   test('средняя из трёх — доступны «Пред.» и «След.»', async () => {
-    expect(available(await openPage(kitOf(), 1))).toEqual([
-      'hub',
-      'next',
-      'prev',
-    ]);
+    expect(available(await openPage(kitOf(), 1))).toEqual(['next', 'prev']);
   });
 
   test('последняя из трёх — «Пред.» доступно, «След.» нет', async () => {
-    expect(available(await openPage(kitOf(), 2))).toEqual(['hub', 'prev']);
+    expect(available(await openPage(kitOf(), 2))).toEqual(['prev']);
   });
 
   test('«След.» — moved на страницу + 1', async () => {
@@ -331,17 +327,6 @@ describe('отзывы о школе — листание и возврат', ()
     expect(outcome).toEqual({
       kind: 'moved',
       address: { screen: REVIEWS_ID, params: { page: 1 } },
-    });
-  });
-
-  test('«Назад в школу» — moved на хаб', async () => {
-    const reviews = await openPage(kitOf(), 0);
-
-    const outcome = await reviews.act({ action: 'hub', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: HUB_ID, params: {} },
     });
   });
 });

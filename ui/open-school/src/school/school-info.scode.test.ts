@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { OpenSchoolCodes } from '../open-school-codes';
 import { OpenSchoolUiSetDef } from '../open-school-ui.set';
 import { SCHOOL_FACTS } from './school-facts.test-kit';
@@ -7,11 +7,10 @@ import type { SchoolFacts } from './school-facts.types';
 import { SchoolInfoScreenDef } from './school-info.screen';
 
 // Код сведений о школе: данные — из сведений при сборке, UC не
-// вызываются; сайта нет — поля нет; «Назад в школу» — явное действие `hub`.
+// вызываются; сайта нет — поля нет; возврат в хаб — автокнопка «Назад»
+// беседы (D-UI-108), своего действия у экрана нет.
 
-const HUB_ID = 'openSchoolUi/school/schoolHub';
 const SITE = 'https://u7.school';
-const trace = requestTrace('r-act');
 
 const openInfo = (facts: SchoolFacts = SCHOOL_FACTS) => {
   const kit = new RuntimeKit(OpenSchoolCodes.of(facts), OpenSchoolUiSetDef);
@@ -58,18 +57,5 @@ describe('сведения о школе — открытие', () => {
     await open();
 
     expect(kit.ucs.calls).toEqual([]);
-  });
-});
-
-describe('сведения о школе — действия', () => {
-  test('«Назад в школу» — moved на хаб', async () => {
-    const info = await openInfo().open();
-
-    const outcome = await info.act({ action: 'hub', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: HUB_ID, params: {} },
-    });
   });
 });

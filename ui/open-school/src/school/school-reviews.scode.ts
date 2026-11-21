@@ -15,7 +15,6 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { SchoolFacts } from './school-facts.types';
-import { SchoolHubScreenDef } from './school-hub.screen';
 import { SchoolReviewsScreenDef } from './school-reviews.screen';
 
 type Reviews = typeof SchoolReviewsScreenDef;
@@ -43,7 +42,6 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
     next: {
       done: ({ data }) => SchoolReviewsScreenDef.at({ page: data.index + 1 }),
     },
-    hub: { done: () => SchoolHubScreenDef.at({}) },
   };
 
   override readonly availability: Partial<AvailabilityFns<Reviews>> = {

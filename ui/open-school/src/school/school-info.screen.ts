@@ -1,6 +1,5 @@
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { SchoolHubScreenDef } from './school-hub.screen';
 
 /** Пример сведений: школа без сайта. */
 const INFO_EXAMPLE = {
@@ -13,7 +12,8 @@ const INFO_EXAMPLE = {
 
 /**
  * Сведения о школе: адрес и контакты из сведений при сборке, UC не
- * читает; сайта нет — поля нет. Возврат в хаб — явное действие.
+ * читает; сайта нет — поля нет. Возврат в хаб — автокнопка «Назад»
+ * беседы (D-UI-108).
  */
 export const SchoolInfoScreenDef = ScreenDef.define({
   name: 'schoolInfo',
@@ -30,13 +30,6 @@ export const SchoolInfoScreenDef = ScreenDef.define({
       v.pipe(v.string(), v.url(), v.description('Сайт школы, если есть')),
     ),
   }),
-  actions: {
-    hub: {
-      label: '⬅️ Назад в школу',
-      description: 'Возврат в хаб школы.',
-      to: (): readonly AnyScreenDef[] => [SchoolHubScreenDef],
-    },
-  },
   examples: {
     withSite: {
       label: 'Школа с сайтом',

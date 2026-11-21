@@ -1,10 +1,9 @@
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { SchoolHubScreenDef } from './school-hub.screen';
 
 /**
  * Сообщество школы: ссылка на группу из сведений при сборке, UC не
- * читает. Возврат в хаб — явное действие.
+ * читает. Возврат в хаб — автокнопка «Назад» беседы (D-UI-108).
  */
 export const SchoolCommunityScreenDef = ScreenDef.define({
   name: 'schoolCommunity',
@@ -19,13 +18,6 @@ export const SchoolCommunityScreenDef = ScreenDef.define({
       v.description('Ссылка на группу сообщества школы'),
     ),
   }),
-  actions: {
-    hub: {
-      label: '⬅️ Назад в школу',
-      description: 'Возврат в хаб школы.',
-      to: (): readonly AnyScreenDef[] => [SchoolHubScreenDef],
-    },
-  },
   examples: {
     full: {
       label: 'Сообщество школы',

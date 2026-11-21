@@ -21,8 +21,9 @@ import { openSchoolBotViews } from './open-school-bot.views';
 // Снимки примеров экранов школы через представления беседы (D-80): текст и
 // подписи вариантов в возможностях Telegram. Точечные проверки — то, чего
 // снимок текста не различает или что легко потерять при его обновлении:
-// ссылка и жирный заголовок хаба, нет варианта `back` у сведений и отзывов,
-// нет индикатора у одного отзыва, «неизвестно» вместо имени.
+// ссылка и жирный заголовок хаба, «Назад» у экранов школы — автокнопка
+// беседы при непустом пути (D-UI-108), нет индикатора у одного отзыва,
+// «неизвестно» вместо имени.
 
 const context: RenderContext = {
   locale: 'ru-RU',
@@ -49,7 +50,7 @@ const viewOf = (def: AnyScreenDef, example: string) =>
     context,
   );
 
-/** Сообщения показа примера при непустом пути беседы: вариант `back` предложен. */
+/** Сообщения показа примера при непустом пути беседы: «Назад» предложен. */
 const composed = async (
   def: AnyScreenDef,
   example: string,
@@ -117,19 +118,21 @@ describe('сообщество школы — представление', () =>
   });
 });
 
-describe('сведения и отзывы — без варианта back', () => {
+describe('экраны школы — «Назад» беседы', () => {
   const cases: readonly [AnyScreenDef, string][] = [
     [SchoolCommunityScreenDef, 'full'],
     [SchoolInfoScreenDef, 'withSite'],
     [SchoolReviewsScreenDef, 'middle'],
   ];
   for (const [def, example] of cases) {
-    test(`${def.name}: «Назад» одно — «⬅️ Назад в школу»`, async () => {
+    test(`${def.name}: путь не пуст — ровно один «Назад»`, async () => {
       const options = optionsOf(await composed(def, example));
 
-      expect(options.filter((option) => option.kind === 'back')).toEqual([]);
-      expect(options.map((option) => option.label)).toContain(
-        '⬅️ Назад в школу',
+      expect(options.filter((option) => option.kind === 'back')).toHaveLength(
+        1,
+      );
+      expect(options.filter((option) => option.label === 'Назад')).toHaveLength(
+        1,
       );
     });
   }

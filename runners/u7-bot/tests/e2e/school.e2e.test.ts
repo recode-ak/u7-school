@@ -92,7 +92,7 @@ describe('E2E: школа на мосте перехода', () => {
       /2\/\d+/,
     );
 
-    await guest.press('⬅️ Назад в школу');
+    await guest.press('Назад');
     const school = guest.last();
     await guest.press('📚 Потоки');
     const retired = guest
@@ -117,7 +117,7 @@ describe('E2E: школа на мосте перехода', () => {
     expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
   });
 
-  test('хаб → Сообщество → Назад в школу — возврат в хаб', async () => {
+  test('хаб → Сообщество → Назад — возврат в хаб', async () => {
     world = await BridgeWorld.create('school-community-e2e');
     const guest = world.person(GUEST_TG);
     await guest.say('/start');
@@ -130,10 +130,10 @@ describe('E2E: школа на мосте перехода', () => {
     const back = guest
       .last()
       .keyboard.flat()
-      .some((b) => b.text === '⬅️ Назад в школу');
+      .some((b) => b.text === 'Назад');
     expect(back).toBe(true);
 
-    await guest.press('⬅️ Назад в школу');
+    await guest.press('Назад');
 
     expect(guest.last().text).toContain('U7 School');
     expect(
@@ -144,7 +144,7 @@ describe('E2E: школа на мосте перехода', () => {
     ).toBe(true);
   });
 
-  test('P1-18: у школы нет отзывов — заглушка с кнопкой «Назад в школу»', async () => {
+  test('P1-18: у школы нет отзывов — заглушка с кнопкой «Назад»', async () => {
     world = await BridgeWorld.create('school-empty-e2e', {
       world: WORLD_WITHOUT_REVIEWS,
     });
@@ -160,7 +160,7 @@ describe('E2E: школа на мосте перехода', () => {
       guest
         .last()
         .keyboard.flat()
-        .some((b) => b.text === '⬅️ Назад в школу'),
+        .some((b) => b.text === 'Назад'),
     ).toBe(true);
   });
 

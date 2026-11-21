@@ -4,9 +4,8 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { SchoolHubScreenDef } from './school-hub.screen';
 
 /**
  * Исход автора-студента — значения `StudentOutcome` контракта peer-review:
@@ -52,7 +51,8 @@ const CARD = {
 /**
  * Отзывы студентов о менторах школы, по одной карточке: номер карточки —
  * параметр адреса, каждая страница читает свежие данные; номер больше
- * последней — последняя карточка.
+ * последней — последняя карточка. Возврат в хаб — автокнопка «Назад»
+ * беседы (D-UI-108).
  */
 export const SchoolReviewsScreenDef = ScreenDef.define({
   name: 'schoolReviews',
@@ -90,11 +90,6 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
     next: {
       label: 'След. ▶️',
       description: 'Следующий отзыв.',
-    },
-    hub: {
-      label: '⬅️ Назад в школу',
-      description: 'Возврат в хаб школы.',
-      to: (): readonly AnyScreenDef[] => [SchoolHubScreenDef],
     },
   },
   examples: {

@@ -92,12 +92,12 @@ describe('экраны школы на Telegram', () => {
     });
   });
 
-  test('«⬅️ Назад в школу» из отзывов — хаб, «ℹ️ Инфо» — сведения, оттуда снова хаб', async () => {
+  test('«Назад» из отзывов — хаб, «ℹ️ Инфо» — сведения, оттуда снова хаб', async () => {
     const person = world.person(PERSON_TG);
     await person.say('/start');
     await person.press('💬 Отзывы');
 
-    await person.press('⬅️ Назад в школу');
+    await person.press('Назад');
     expect(person.place().text).toContain(HUB_TITLE);
 
     await person.press('ℹ️ Инфо');
@@ -108,9 +108,36 @@ describe('экраны школы на Telegram', () => {
     expect(info).toContain(TEST_SCHOOL.contacts.phone);
     // У школы мира сайта нет — строки «Сайт» нет.
     expect(info).not.toContain('Сайт');
-    expect(person.labels()).toContain('⬅️ Назад в школу');
+    // «Назад» — автокнопка беседы при непустом пути (D-UI-108).
+    expect(person.labels()).toContain('Назад');
 
-    await person.press('⬅️ Назад в школу');
+    await person.press('Назад');
+    expect(person.place().text).toContain(HUB_TITLE);
+  });
+
+  test('отзывы: «След.» → «Назад» → хаб — замена страницы, а не возврат на предыдущую', async () => {
+    const person = world.person(PERSON_TG);
+    await person.say('/start');
+    await person.press('💬 Отзывы');
+    await person.press('След. ▶️');
+    expect(counterOf(person.place().text)).toEqual({ index: 2, total: 3 });
+
+    await person.press('Назад');
+
+    const hub = person.place().text;
+    expect(hub).toContain(HUB_TITLE);
+    expect(hub).not.toMatch(/· \d+\/\d+/);
+  });
+
+  test('хаб → Сообщество → /back → хаб', async () => {
+    const person = world.person(PERSON_TG);
+    await person.say('/start');
+    await person.press('👥 Сообщество');
+    expect(person.place().text).toContain('👥 Сообщество школы');
+    expect(person.labels()).toContain('Назад');
+
+    await person.say('/back');
+
     expect(person.place().text).toContain(HUB_TITLE);
   });
 });

@@ -20,18 +20,17 @@ const UNKNOWN = 'неизвестно';
 
 /**
  * Отзывы о школе в беседе: заголовок с «· i/N» при нескольких отзывах и
- * карточка; дата — в зоне места собеседника (D-90). Вариант `back` убран:
- * возврат — «⬅️ Назад в школу».
+ * карточка; дата — в зоне места собеседника (D-90). Возврат в хаб —
+ * автокнопка «Назад» беседы (D-UI-108).
  */
 export const SchoolReviewsView = ScreenPresenter.of(SchoolReviewsScreenDef, {
   render: ({ data, context }, kit) => {
-    const options = kit.options.filter((option) => option.kind !== 'back');
     if (data === undefined) {
-      return kit.message(SchoolReviewsScreenDef.label, options);
+      return kit.message(SchoolReviewsScreenDef.label);
     }
     const review = data.review;
     if (review === undefined) {
-      return kit.message('💬 Пока нет отзывов о школе.', options);
+      return kit.message('💬 Пока нет отзывов о школе.');
     }
     const outcome =
       review.authorOutcome === undefined
@@ -51,6 +50,6 @@ export const SchoolReviewsView = ScreenPresenter.of(SchoolReviewsScreenDef, {
       .text(`📅 Дата: ${date}`)
       .paragraph()
       .text(`💬 «${review.text}»`);
-    return kit.message(text.build(), options);
+    return kit.message(text.build());
   },
 });
