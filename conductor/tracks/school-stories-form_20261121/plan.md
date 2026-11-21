@@ -57,8 +57,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 - [x] Task: Записи (`documentarian`) — 971365e
     - [x] `summary.md`, раздел «Что пакет сломал фактически»: по пунктам D-UI-109 и D-UI-114 — касается / не касается и почему
     - [x] ФР-13: снять «до подъёма — в репо пакета» — `.agents-core/common.md` («Срез UI»), `.pi/skills/architecture/SKILL.md` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); убрать мост «польза на тест» — абзац-приоритет в `.agents-core/common.md`, оговорку «Кандидат в чистку тестов» в `.pi/skills/conductor-implement/SKILL.md` §4.0 п. 6; `bun run agents:sync`; `grep -c "TST-08" .agents-core/dmg-core-common.md` ≥ 1
-- [~] Task: Гейт, ревью фазы (`dmg-reviewer`), правки, коммит
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Гейт, ревью фазы (`dmg-reviewer`), правки, коммит — aac2ac0
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md) — aac2ac0
 
 Критерии фазы: `grep -rn "v0.3.2\|v0.6.2" --include=package.json . --exclude-dir=node_modules` — пусто; `node_modules/dmg-ui/package.json` — `0.5.1`; `bun run check` и `arch:check` — код 0; `CI=true bun test` — 0 fail; снимки не изменились; `bun run graph` строится; в диффе нет переименований и удалённых действий.
 
