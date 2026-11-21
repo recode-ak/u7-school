@@ -10,6 +10,7 @@ export const ExploreSchoolStoryDef = StoryDef.define({
   label: 'Знакомство со школой',
   description:
     'Человек смотрит визитную карточку школы, её контакты и отзывы о менторах.',
+  hint: 'Кто мы, где учим и что говорят выпускники',
   callers: ['user'],
   goal: 'чтобы узнать школу и решить, где учиться',
   start: SchoolHubScreenDef,

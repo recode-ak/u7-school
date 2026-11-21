@@ -41,16 +41,19 @@ export const SchoolHubScreenDef = ScreenDef.define({
     reviews: {
       label: '💬 Отзывы',
       description: 'Отзывы студентов о менторах школы.',
+      hint: 'Что студенты думают о менторах и учёбе',
       to: (): readonly AnyScreenDef[] => [SchoolReviewsScreenDef],
     },
     community: {
       label: '👥 Сообщество',
       description: 'Что даёт сообщество школы и ссылка на группу.',
+      hint: 'Что даёт сообщество и как вступить в группу',
       to: (): readonly AnyScreenDef[] => [SchoolCommunityScreenDef],
     },
     info: {
       label: 'ℹ️ Инфо',
       description: 'Адрес и контакты школы.',
+      hint: 'Как нас найти и куда написать',
       to: (): readonly AnyScreenDef[] => [SchoolInfoScreenDef],
     },
     mainMenu: {
