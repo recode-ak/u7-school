@@ -33,3 +33,7 @@
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
 
+---
+
+- [ ] **Track: `school` на новую форму сторис `dmg-ui` (трек 3 заготовки сторис): подъём `dmg-ui` 0.5.1 и `dmg-core` 0.6.4, имена по `naming.md`, автокнопка «Назад», образец для `courses`; исполнение — DeepSeek flash**
+*Link: [./tracks/school-stories-form_20261121/](./tracks/school-stories-form_20261121/)*

@@ -13,7 +13,7 @@
 1. ~~`dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф)~~ — трек завершён 2026-11-19, [итог](./archive/dmg-ui-stories-core_20261119/summary.md)
 2. ~~`dmg-ui`: сторис — каналы и гайд «Задачи фронта»~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-stories-channels_20261119/summary.md)
 3. ~~`dmg-ui`: структура и именование~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-naming_20261120/summary.md); имена `school` — вход п. 4 ([dmg-ui-stories.md](./roadmap/dmg-ui-stories.md) §5)
-4. `school` на новую форму сторис — [dmg-ui-stories.md](./roadmap/dmg-ui-stories.md), трек 3; вход — D-UI-109 и D-UI-114 («что сломано» в `0.4.0` и `0.5.0`), ручные «Назад в меню» школы (D-UI-108), имена файлов по `naming.md` пакета
+4. ~~`school` на новую форму сторис — [dmg-ui-stories.md](./roadmap/dmg-ui-stories.md), трек 3~~ — трек создан 2026-11-21, [план](./tracks/school-stories-form_20261121/plan.md); исполнение — DeepSeek flash
 5. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после п. 4** (трек 3 сторис): шаблоны снимаются с новой формы; **другой репо** (правило 3)
 6. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
 7. Контроллер `peer-review` — там же
