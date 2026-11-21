@@ -45,7 +45,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Цель: `dmg-ui#v0.5.1`, `dmg-core#v0.6.4`; код компилируется, видимое поведение прежнее. Форма и имена не меняются. Закрывает ФР-1, ФР-2, ФР-3 (начало), ФР-13, ФР-14, КП-1.
 
-- [ ] Task: Базовая линия (оркестратор) — по шагам `dmg:check`, `agents:check`, `lint`, `tslint`, `arch:check`, `gen:e2e`, `CI=true bun test`, `bun run graph` (узлы и рёбра); числа — `summary.md`, раздел «Базовая линия»
+- [x] Task: Базовая линия (оркестратор) — по шагам `dmg:check`, `agents:check`, `lint`, `tslint`, `arch:check`, `gen:e2e`, `CI=true bun test`, `bun run graph` (узлы и рёбра); числа — `summary.md`, раздел «Базовая линия»
 - [ ] Task: Версии (`migrator`)
     - [ ] `dmg-core` → `#v0.6.4` в 12 `package.json`: корень, `platform/app`, `platform/core`, `domain`, `modules/{course,dossier,questionnaire,stream,user,wish}`, `ui/open-school`, `runners/u7-bot`
     - [ ] `dmg-ui` → `#v0.5.1` в 3: корень, `ui/open-school`, `runners/u7-bot`
