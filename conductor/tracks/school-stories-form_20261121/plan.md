@@ -46,11 +46,11 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 Цель: `dmg-ui#v0.5.1`, `dmg-core#v0.6.4`; код компилируется, видимое поведение прежнее. Форма и имена не меняются. Закрывает ФР-1, ФР-2, ФР-3 (начало), ФР-13, ФР-14, КП-1.
 
 - [x] Task: Базовая линия (оркестратор) — по шагам `dmg:check`, `agents:check`, `lint`, `tslint`, `arch:check`, `gen:e2e`, `CI=true bun test`, `bun run graph` (узлы и рёбра); числа — `summary.md`, раздел «Базовая линия»
-- [ ] Task: Версии (`migrator`)
+- [x] Task: Версии (`migrator`) — b0f0786
     - [ ] `dmg-core` → `#v0.6.4` в 12 `package.json`: корень, `platform/app`, `platform/core`, `domain`, `modules/{course,dossier,questionnaire,stream,user,wish}`, `ui/open-school`, `runners/u7-bot`
     - [ ] `dmg-ui` → `#v0.5.1` в 3: корень, `ui/open-school`, `runners/u7-bot`
     - [ ] `bun install`, `bun run dmg:sync`, `bun run agents:sync`; `conductor/tech-stack.md` — версии текстом; `AGENTS.md` и `.agents-core/dmg-core-common.md` руками не править (пишет `dmg:sync`)
-- [ ] Task: Компиляция (`migrator`)
+- [x] Task: Компиляция (`migrator`) — b0f0786
     - [ ] `ui/open-school/src/school/school-reviews.code.ts`: `override available(name, data)` → `override readonly availability: Partial<AvailabilityFns<Reviews>>` — `prev`: `data.index > 0 ? Availability.yes() : Availability.hidden()`, `next`: `data.index < data.total - 1 ? Availability.yes() : Availability.hidden()`; импорт `Availability`, `type AvailabilityFns` из `dmg-ui`. **Именно `hidden()`, не `when()`** (Р-5)
     - [ ] `school-reviews.code.test.ts`: `action.available` → `action.availability.kind === 'available'`; ожидаемые списки действий не менять — они и есть проверка «скрыто»
     - [ ] Поиском подтвердить (без правок): нет `switch` по `option.kind` / `signal.kind` в `runners/u7-bot/src`; нет экспортов, переименованных в `0.5.0` (`Example*AppDef`, `examplePageRoutes`, `examplePageViews`, `ExampleStubAppDef`); фильтры `kind !== 'back'` остаются до Ф3
