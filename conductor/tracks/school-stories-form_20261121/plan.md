@@ -64,17 +64,18 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 ## Фаза 2. Имена по `naming.md` и `NM-01` — модель: flash
 
-Цель: 0 нарушений `NM-01`; вход графа — на стороне канала. Закрывает ФР-4, ФР-5, Р-6, КП-3.
+Цель: 0 нарушений `NM-01` по коду и тестам школы; вход графа — на стороне канала. Закрывает ФР-4, ФР-5, Р-6, Р-9, КП-3.
 
-- [ ] Task: Red-тест `NM-01` (`dmg-test-designer`) — `scripts/ui-file-names.test.ts` по образцу `naming.md` §7 пакета: `new UiFileNames({ sets: ['ui/open-school/src'], channels: ['runners/u7-bot/src/ui'] })` по файлам `.ts` зон → `[]`. Красный: 5 нарушений (4 × `.code.ts`, `open-school-bot.app.ts`). Ключ `tests:` в конфиг **не** добавлять
+- [ ] Task: Red-тест `NM-01` (`dmg-test-designer`) — `scripts/ui-file-names.test.ts` по образцу `naming.md` §7 пакета: `new UiFileNames({ sets: ['ui/open-school/src'], channels: ['runners/u7-bot/src/ui'] })` по файлам `.ts` зон → `[]`; зона `tests` — по Р-9 spec (каталоги тестов на их итоговом месте; зона без файлов — нарушение «зона»). Красный до правок: 12 нарушений (4 × `.code.ts`, `open-school-bot.app.ts`, 7 тестов «без файла рядом»)
 - [ ] Task: Переименования (`migrator`, `git mv`)
     - [ ] `ui/open-school/src/school/school-{hub,info,community,reviews}.code{,.test}.ts` → `.scode{,.test}.ts`; импорты — `ui/open-school/src/open-school-codes.ts`
     - [ ] `runners/u7-bot/src/ui/bot/open-school-bot.app.ts` → `open-school-bot.ui-app.ts`, `OpenSchoolBotAppDef` → `OpenSchoolBotUiAppDef` (файл, `open-school-bot.ts`, граф, `scripts/arch-check.test.ts`)
     - [ ] `scripts/open-school-ui.graph.ts` → `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`, класс `OpenSchoolUiGraph` → `OpenSchoolBotGraph`; импорты внутри — `./…`; потребители — `scripts/open-school.graph.ts`, `scripts/arch-check.test.ts`; скрипт `graph` в `package.json` не меняется
-- [ ] Task: Гейт (`bun run graph`, `arch:check` — канал теперь под `UiCodeScanner`), ревью фазы, правки, коммит
+    - [ ] Тесты — по таблице ФР-4 spec (`git mv` 7 файлов из `runners/u7-bot/tests/{ui,bridge}` в `runners/u7-bot/src/{ui/bot,bridge}`), поправить только пути импорта; `tests/ui` и `tests/bridge` пусты; ссылки на старые пути — `grep -rn "tests/ui/\|tests/bridge/" --include=*.ts --include=*.md . --exclude-dir=node_modules --exclude-dir=archive`, поправить (кроме `conductor/archive/`)
+- [ ] Task: Гейт (`bun run graph`, `arch:check` — канал теперь под `UiCodeScanner`; `UiCodeScanner` отверг импорт `tests/helpers` — эскалация), ревью фазы, правки, коммит
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
-Критерии фазы: тест `NM-01` зелёный; `find ui/open-school/src runners/u7-bot/src/ui \( -name "*.code.ts" -o -name "*.app.ts" \)` — пусто; `grep -rn "open-school-ui.graph\|OpenSchoolUiGraph\|OpenSchoolBotAppDef" --include=*.ts . --exclude-dir=node_modules` — пусто; `check`, `arch:check` — 0; число узлов и рёбер графа — как в базе.
+Критерии фазы: тест `NM-01` зелёный; `find ui/open-school/src runners/u7-bot/src/ui \( -name "*.code.ts" -o -name "*.app.ts" \)` — пусто; `find runners/u7-bot/tests/ui runners/u7-bot/tests/bridge -name "*.ts"` — пусто; число тестов `CI=true bun test` — как до переезда; `grep -rn "open-school-ui.graph\|OpenSchoolUiGraph\|OpenSchoolBotAppDef" --include=*.ts . --exclude-dir=node_modules` — пусто; `check`, `arch:check` — 0; число узлов и рёбер графа — как в базе.
 
 ## Фаза 3. «Назад» — автокнопка беседы — модель: flash
 
@@ -110,14 +111,15 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 ## Фаза 5. Роль и документы — образец для `courses` — модель: flash
 
-Цель: роль и документы описывают новую форму. Закрывает ФР-11, ФР-12, КП-7.
+Цель: роль и документы описывают новую форму и критерии «сторис или экран». Закрывает ФР-11а, ФР-11, ФР-12, КП-7.
 
 - [ ] Task: Роль (оркестратор) — `.agents-core/roles/dmg-ui-author.md`:
+    - [ ] в правило «Структура — от модели `dmg-ui`» — критерии «сторис или экран» из spec (раздел «Сторис или экран», Р-8) дословно по смыслу, со ссылкой на школу как пример «экраны»
     - [ ] правило «Переходы — явные действия… Лишний вариант `back` представление убирает» → Р-2 и ФР-6: переход между сторис `dmg-ui` — действие `to` + связь `leads`; выход — только в старый механизм через мост; «Назад» — автокнопка беседы, представление вариант `back` не убирает; подсказки `hint` (D-UI-100); отключённое показывается с причиной (D-UI-105), скрытое — `Availability.hidden()`
     - [ ] «Переход контроллера — через мост»: `/start`, команды и меню команд держит старый механизм, `/help` беседы до снятия моста недостижим (Р-3)
     - [ ] образцы — файлы школы с новыми именами (`.scode.ts`, `.ui-app.ts`, `open-school-bot.graph.ts`)
     - [ ] `bun run agents:sync`
-- [ ] Task: Документы (`documentarian`) — `conductor/architecture/ui-manifests.md` (образцы — новые имена); `conductor/architecture/ui/controller-to-dmg-ui.md` (§2 — что добавляет переход: `to` + `leads`, без ручного «Назад»; §1 «Мост» — `/help`); `conductor/roadmap/dmg-ui-design.md` — пометка «модель до рефакторинга сторис, текущая — пакет `dmg-ui` `0.5.1`»
+- [ ] Task: Документы (`documentarian`) — `conductor/architecture/ui-manifests.md` (образцы — новые имена); `conductor/architecture/ui/controller-to-dmg-ui.md` (§2 — критерии «сторис или экран» (Р-8) с разбором школы; что добавляет переход: `to` + `leads`, без ручного «Назад»; тесты UI — рядом с файлом по `naming.md` §5 (Р-9); §1 «Мост» — `/help`); `conductor/roadmap/dmg-ui-design.md` — пометка «модель до рефакторинга сторис, текущая — пакет `dmg-ui` `0.5.1`»
 - [ ] Task: Сверка (`documentarian`) — документы и роль против кода фазы 1–4; `error` — в правки
 - [ ] Task: Гейт, коммит
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
@@ -130,7 +132,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 - [ ] Task: Ревью всего трека (`dmg-reviewer`) по диффу от базовой линии; правки
 - [ ] Task: Финальный гейт — `bun run check`, `CI=true bun test`, `arch:check`, `bun run graph`; числа против базовой линии
-- [ ] Task: `summary.md` — базовая линия и итог; «было → стало» (ФР-3); удалённые тесты «что защищал → где покрыто» (НФР-3); узлы и рёбра графа (КП-6); роли и модели с $; «что осталось за Нурболатом»: push и выкатка (НФР-4), откат пакета сбросит беседы с записью `disabled` (НФР-2), кандидат в очередь «главное меню на `dmg-ui`» (Р-1)
+- [ ] Task: `summary.md` — базовая линия и итог; «было → стало» (ФР-3); удалённые тесты «что защищал → где покрыто» (НФР-3); узлы и рёбра графа (КП-6); роли и модели с $; «что осталось за Нурболатом»: push и выкатка (НФР-4), откат пакета сбросит беседы с записью `disabled` (НФР-2), кандидат в очередь «главное меню на `dmg-ui`» (Р-1), предложение критериев Р-8 в `discussion.md` пакета `dmg-ui`
 - [ ] Task: Чек-лист ручной проверки на тестовом мире (`bun run dev:fixtures`, agents.md §9.1) — в `summary.md`: хаб → Инфо/Отзывы/Сообщество → «Назад»; листание отзывов (крайние кнопки скрыты); `/back`; `/help` на экране школы — справка старого; «Потоки» и «Главное меню» — экраны старого новым сообщением; старая кнопка — текст «Наберите /start»
 - [ ] Task: Завершение трека по [workflow.md](../../workflow.md) «Завершение трека», `herald notify` со сводкой
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
@@ -147,7 +149,8 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 | ФР-6, ФР-7, ФР-10, КП-4 | Ф3 |
 | ФР-8, ФР-9, КП-6 | Ф4 |
 | КП-5 | Ф3 (беседа: «Назад», `/back`) + Ф4 и существующие тесты моста (`/help`, `/start`) |
-| ФР-11, ФР-12, КП-7 | Ф5 |
+| ФР-11а, ФР-11, ФР-12, КП-7 | Ф5 |
+| Р-8 (школа — одна сторис) | Ф4 (тест дерева) + Ф5 (критерии) |
 | КП-2, КП-8 | Ф6 (база — Ф1) |
 | НФР-1 | каждая фаза (гейт перед коммитом) |
 | НФР-2, НФР-4 | Ф6 («что осталось за Нурболатом») |
@@ -165,3 +168,5 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 | «починка» `UiCodeScanner` после переезда графа | правило трека: эскалация |
 | правка «Назад в школу» старого каталога потоков | правило трека «Не трогать» |
 | коммит `graph.json` | не в git — числа только в `summary.md` |
+| переезд тестов с правкой их содержимого | Ф2: только `git mv` и пути импорта; число тестов до и после равно |
+| разбиение школы на сторис «для образца» | Р-8: критерии не выполнены — одна сторис |

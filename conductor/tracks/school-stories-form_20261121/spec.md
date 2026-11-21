@@ -20,7 +20,20 @@
 | Р-4 | Меню команд Telegram | Как есть: публикует раннер (`BotCommandMenu`: `start`, `help`, `cancel`), `TelegramMenu` пакета не включается (вариант A трека 2). | Команды держит старый механизм до конца моста. | После моста — `TelegramMenu`. |
 | Р-5 | Скрыто или отключено (D-UI-105) | Крайние кнопки листания отзывов — **скрыты**, как сейчас: старый `ScreenCode.available` (удалён в `0.4.0`, D-UI-98) переводится на `availability` с `Availability.hidden()` / `Availability.yes()`, не `when`. Других доступностей в школе нет. | Поведение без изменений; `when(false, …)` дал бы «🚫 ◀️ Пред.». | `Availability.when(cond, причина)` — серые кнопки с причиной. |
 | Р-6 | Вход графа UI | `scripts/open-school-ui.graph.ts` переезжает на сторону канала: `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts` (`naming.md` §1 пакета), класс `OpenSchoolUiGraph` → `OpenSchoolBotGraph` (`NM-01` выводит имя экспорта из имени файла); `scripts/open-school.graph.ts` и `scripts/arch-check.test.ts` импортируют оттуда. | Файл попадает под `NM-01` и `UiCodeScanner`. | Вернуть в `scripts/` и исключение в тесте. |
+| Р-8 | Сторис или экраны | Критерии ниже («Сторис или экран»). По ним школа — **одна сторис** `exploreSchool`: «Инфо», «Отзывы», «Сообщество» — экраны (только чтение, вход только из хаба, своих исходов и доступа нет). Критерии записываются в роль `dmg-ui-author` и `controller-to-dmg-ui.md` (Ф5) — для `courses` и далее. | Нурболат, 2026-11-21: «разбивать только если нужно; должны быть явные критерии». В пакете (`story-screen-notification.md`) критериев нет. | Экран, попавший под критерий (второй вход, свой исход), — отдельная сторис с `leads` от родителя. |
+| Р-9 | Тесты под `NM-01` | Зона `tests` в `NM-01`: `runners/u7-bot/tests/ui`, `runners/u7-bot/tests/bridge`. Тест — рядом со своим файлом (`naming.md` §5), поэтому 7 тестов переезжают в `src/` (таблица ФР-4). Импорт `tests/helpers` из тестов `src/` — как уже принято в раннере. | Нурболат, 2026-11-21: «включить `tests:` и переименовать». | Зона `tests` без этих каталогов — тесты на прежних местах. |
 | Р-7 | Модели | Всё — `deepseek-flash`, включая ревью (Нурболат, 2026-11-21). | Квота Claude исчерпана; качество держат решения spec, red-тесты и гейт. | Таблица «Модели» в `plan.md`; `pro` — шагу, дважды упавшему на гейте. |
+
+## Сторис или экран (Р-8)
+
+Отдельная сторис — если выполнено **хотя бы одно**:
+
+1. **Своя цель человека,** с которой он приходит прямо сюда: «чтобы …» не сводится к цели родителя, и у пути есть свой вход — из меню, из другой сторис, из уведомления.
+2. **Свой исход:** путь заканчивается результатом — запись UC, выход в другое место — или у него свой доступ (`access`) или свои правила (`rules`).
+3. **Больше одного входа:** в путь ведут две и более сторис или канала — сторис связывается с каждой через `leads`.
+4. **Многошаговый путь** (мастер из двух и более экранов) со своим началом и концом.
+
+Остаётся **экраном родительской сторис**, если ни одно не выполнено: только чтение, попадают из одного места, цель — часть родительской, доступ тот же. Сомнение — экран: разделить позже дёшево (новый `StoryDef` + `leads`), слить — дороже.
 
 ## Функциональные требования
 
@@ -41,8 +54,22 @@
   | `runners/u7-bot/src/ui/bot/open-school-bot.app.ts`, `OpenSchoolBotAppDef` | `open-school-bot.ui-app.ts`, `OpenSchoolBotUiAppDef` |
   | `scripts/open-school-ui.graph.ts` | `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts` (Р-6) |
 
+  Тесты (Р-9; все — `git mv`, содержимое не меняется, кроме путей импорта):
+
+  | Было (`runners/u7-bot/tests/`) | Станет (`runners/u7-bot/src/`) | Форма §5 |
+  |---|---|---|
+  | `ui/telegram-guests.test.ts` | `ui/bot/telegram-guests.test.ts` | тест файла |
+  | `ui/telegram-guests.community.test.ts` | `ui/bot/telegram-guests.community.test.ts` | грань |
+  | `ui/open-school-bot.story.test.ts` | `ui/bot/open-school-bot-story.test.ts` | тема, голова `open-school-bot.ts` |
+  | `ui/school-screens.story.test.ts` | `ui/bot/open-school-bot-screens.test.ts` | тема, голова `open-school-bot.ts` |
+  | `ui/open-school-community.story.test.ts` | `ui/bot/open-school-community-story.test.ts` | тема, голова `open-school-community.ts` |
+  | `bridge/school-bridge.story.test.ts` | `bridge/school-bridge-story.test.ts` | тема, голова `school-bridge.ts` |
+  | `bridge/school-bridge.community.test.ts` | `bridge/school-bridge.community.test.ts` | грань |
+
+  Каталоги `tests/ui` и `tests/bridge` после переезда пусты — зона `tests` указывает на каталоги, где тесты есть (`runners/u7-bot/src/bridge`); итоговую конфигурацию `NM-01` подбирает Ф2 так, чтобы зона без файлов не давала нарушения. Если `UiCodeScanner` отвергнет импорт `tests/helpers` из `src/ui/` — эскалация, сканер не править.
+
   Остаются: `.set`, `.ui-module`, `.story`, `.screen`, `.view`, `.views`, `.const`, `.types`, `.test-kit`, `open-school-codes.ts`, `open-school-bot.community.ts`, `open-school-bot.preview.test.ts`.
-- **ФР-5.** Тест `NM-01` по образцу `naming.md` §7 пакета: `sets: ['ui/open-school/src']`, `channels: ['runners/u7-bot/src/ui']`; нарушений 0 (до переименования — 5).
+- **ФР-5.** Тест `NM-01` по образцу `naming.md` §7 пакета: `sets: ['ui/open-school/src']`, `channels: ['runners/u7-bot/src/ui']`, `tests` — по Р-9; нарушений 0 (до правок — 12: 5 имён кода, 7 тестов; замер 2026-11-21 `UiFileNames` `v0.5.1`).
 
 **Новая форма сторис**
 
@@ -54,6 +81,7 @@
 
 **Образец для `courses`**
 
+- **ФР-11а. Критерии «сторис или экран»** (Р-8) — в роль `dmg-ui-author` (правило «Структура — от модели») и в `controller-to-dmg-ui.md` §2, с разбором школы как примером «экраны».
 - **ФР-11. Роль `dmg-ui-author`** (`.agents-core/roles/dmg-ui-author.md`, затем `bun run agents:sync`): правила «Переходы» и «Лишний вариант `back`» заменены на Р-2 и ФР-6 (автокнопка, `to` + `leads`, `hint`, показ отключённого D-UI-105); ловушка «команды держит старый механизм» — с пометкой, что `/help` беседы недостижим до снятия моста; образец — файлы школы с новыми именами.
 - **ФР-12. Документы проекта** сверены с новой формой: [ui-manifests.md](../../architecture/ui-manifests.md), [controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md) (§2 — что добавляет переход: связи `leads`, без ручного «Назад»), [dmg-ui-design.md](../../roadmap/dmg-ui-design.md) — пометка «до рефакторинга», запись C-DEBT-58 (места моста: путь файла графа; решение — `/help` по ФР-9).
 - **ФР-13. Оговорки «до подъёма».** Снять «до подъёма — в репо пакета» про `naming.md`: `.agents-core/common.md` («Срез UI»), скил `architecture` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»). После `dmg:sync` (`v0.6.4` несёт TST-08 в ролях и скиле пакета) убрать мост «польза на тест»: абзац-приоритет в `.agents-core/common.md` и оговорку «Кандидат в чистку тестов» в `conductor-implement` §4.0 п. 6. Затем `bun run agents:sync`.
@@ -70,15 +98,16 @@
 
 - **КП-1.** `package.json` — `dmg-ui#v0.5.1`, `dmg-core#v0.6.4`; `dmg:check` и `agents:check` зелёные.
 - **КП-2.** `bun run check`, `CI=true bun test`, `bun run arch:check` зелёные; числа против базовой линии — в `summary.md`.
-- **КП-3.** Тест `NM-01` зелёный, 0 нарушений; файлов `*.code.ts` и `*.app.ts` в `ui/open-school/src` и `runners/u7-bot/src/ui` нет.
+- **КП-3.** Тест `NM-01` зелёный, 0 нарушений, зоны — Р-9; файлов `*.code.ts` и `*.app.ts` в `ui/open-school/src` и `runners/u7-bot/src/ui` нет; в `runners/u7-bot/tests/{ui,bridge}` нет `.ts`.
 - **КП-4.** Поиск `Назад в школу` по `ui/` и `runners/u7-bot/src/` — пусто; ни одно представление школы не фильтрует `kind === 'back'`.
 - **КП-5.** Сценарии: беседа (`tests/ui/school-screens.story.test.ts`) — хаб → «Инфо» → «Назад» → хаб; хаб → «Отзывы» → «След.» → «Назад» → хаб; хаб → «Сообщество» → `/back` → хаб (на мосту команды уходят старому); e2e школы — «Назад» вместо «⬅️ Назад в школу»; мост (существующие тесты) — `/help` на экране школы — общая справка старого (Р-3), `/start` — главное меню старого.
 - **КП-6.** `bun run graph` строится; `StoryTree.roots()` приложения — `[exploreSchool]`; числа узлов и рёбер — в `summary.md`.
-- **КП-7.** Роль `dmg-ui-author` и документы ФР-12 не упоминают ручное «Назад» и `filter(… 'back')` как образец; `documentarian` без `error`.
+- **КП-7.** Критерии Р-8 — в роли и `controller-to-dmg-ui.md`. Роль `dmg-ui-author` и документы ФР-12 не упоминают ручное «Назад» и `filter(… 'back')` как образец; `documentarian` без `error`.
 - **КП-8.** Чек-лист ручной проверки на тестовом мире (`bun run dev:fixtures`) — в `summary.md` для Нурболата (agents.md §9.1).
 
 ## За рамками
 
+- Критерии «сторис или экран» в гайде пакета `dmg-ui` — предложение в `discussion.md` пакета после трека.
 - Перенос главного меню и `/start` на `dmg-ui` (Р-1), `TelegramMenu` пакета (Р-4), `/help` беседы (Р-3).
 - Контроллер `courses` и прочие — п. 6+ очереди; `gen` и `sync` `dmg-core` для UI — п. 5.
 - Правки репо `dmg-ui` и `dmg-core`: нужна — эскалация, стоп.
