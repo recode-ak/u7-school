@@ -66,7 +66,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Цель: 0 нарушений `NM-01` по коду и тестам школы; вход графа — на стороне канала. Закрывает ФР-4, ФР-5, Р-6, Р-9, КП-3.
 
-- [ ] Task: Red-тест `NM-01` (`dmg-test-designer`) — `scripts/ui-file-names.test.ts` по образцу `naming.md` §7 пакета: `new UiFileNames({ sets: ['ui/open-school/src'], channels: ['runners/u7-bot/src/ui'] })` по файлам `.ts` зон → `[]`; зона `tests` — по Р-9 spec (каталоги тестов на их итоговом месте; зона без файлов — нарушение «зона»). Красный до правок: 12 нарушений (4 × `.code.ts`, `open-school-bot.app.ts`, 7 тестов «без файла рядом»)
+- [~] Task: Red-тест `NM-01` (`dmg-test-designer`) — `scripts/ui-file-names.test.ts` по образцу `naming.md` §7 пакета: `new UiFileNames({ sets: ['ui/open-school/src'], channels: ['runners/u7-bot/src/ui'] })` по файлам `.ts` зон → `[]`; зона `tests` — по Р-9 spec (каталоги тестов на их итоговом месте; зона без файлов — нарушение «зона»). Красный до правок: 12 нарушений (4 × `.code.ts`, `open-school-bot.app.ts`, 7 тестов «без файла рядом»)
 - [ ] Task: Переименования (`migrator`, `git mv`)
     - [ ] `ui/open-school/src/school/school-{hub,info,community,reviews}.code{,.test}.ts` → `.scode{,.test}.ts`; импорты — `ui/open-school/src/open-school-codes.ts`
     - [ ] `runners/u7-bot/src/ui/bot/open-school-bot.app.ts` → `open-school-bot.ui-app.ts`, `OpenSchoolBotAppDef` → `OpenSchoolBotUiAppDef` (файл, `open-school-bot.ts`, граф, `scripts/arch-check.test.ts`)
