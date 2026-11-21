@@ -15,6 +15,6 @@
     "./shared": "./src/shared/index.ts"
   },
   "dependencies": {
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.2"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4"
   }
 }

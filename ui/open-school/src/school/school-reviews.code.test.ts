@@ -106,7 +106,7 @@ const refuse = (kit: RuntimeKit, uc: AnyUseCaseDef) => {
 const available = (instance: ScreenInstance) =>
   instance
     .view()
-    .actions.filter((action) => action.available)
+    .actions.filter((action) => action.availability.kind === 'available')
     .map((action) => action.name)
     .sort();
 

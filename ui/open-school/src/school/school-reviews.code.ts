@@ -8,6 +8,8 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
+  Availability,
+  type AvailabilityFns,
   type DataOf,
   type LoadContext,
   ScreenCode,
@@ -42,6 +44,13 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
       done: ({ data }) => SchoolReviewsScreenDef.at({ page: data.index + 1 }),
     },
     hub: { done: () => SchoolHubScreenDef.at({}) },
+  };
+
+  override readonly availability: Partial<AvailabilityFns<Reviews>> = {
+    prev: ({ data }) =>
+      data.index > 0 ? Availability.yes() : Availability.hidden(),
+    next: ({ data }) =>
+      data.index < data.total - 1 ? Availability.yes() : Availability.hidden(),
   };
 
   constructor(private readonly facts: SchoolFacts) {
@@ -90,12 +99,6 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
       index,
       total: all.length,
     });
-  }
-
-  override available(name: string, data: ReviewsData): boolean {
-    if (name === 'prev') return data.index > 0;
-    if (name === 'next') return data.index < data.total - 1;
-    return true;
   }
 
   /** Порядок карточек — как в выходе UC: группы по адресатам, внутри — по времени. */
