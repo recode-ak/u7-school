@@ -54,20 +54,31 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Фаза | Было → стало |
 |---|---|
 | Ф1. Подъём пакетов | Видимое поведение школы не изменилось: снимков 9 до подъёма и 9 после, ни один не переписан. Видимое изменение — только версии поставщиков в графе (`dmg-core 0.6.4`, `dmg-ui 0.5.1`); структура графа прежняя — 198 узлов, 259 рёбер (база — те же). |
+| Ф2. Имена и вход графа | Поведение не изменилось: ни один тест не удалён и не переписан по смыслу (7 файлов переехали, similarity 96–99 %, изменились только строки импорта и относительные пути), снимков по-прежнему 9, граф — 198/259. Имена: код экранов пакета — `school-*.scode.ts`, приложение канала — `open-school-bot.ui-app.ts` (`OpenSchoolBotUiAppDef`), вход графа — `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts` (`OpenSchoolBotGraph`, у скрипта `bun run graph` вход прежний — `scripts/open-school.graph.ts`), тесты школы — рядом с кодом (`src/ui/bot`, `src/bridge`) по `naming.md` §5. Новый тест `scripts/ui-file-names.test.ts` (`NM-01`) — 0 нарушений по коду и тестам школы. `UiCodeScanner` уточнён: тесту канала (`*.test.ts`, `*.test-kit.ts`) открыты `runners/<r>/tests/` своего раннера (решение Нурболата, вариант B; запись в `decisions.md`, D-OS-1). `bun run check` — 3685 pass / 0 fail (база 3681 + 1 `NM-01` + 3 кейса сканера). |
 
 ## Удалённые и переписанные тесты
 
 «Что защищал → где покрыто / почему не нужно» (НФР-3):
 
-_(заполняется по фазам)_
+- Ф2: удалённых тестов нет. 7 тестовых файлов переехали (`git mv`, содержимое и проверки те же): `tests/ui/telegram-guests{,.community}.test.ts`, `tests/ui/{open-school-bot.story,school-screens.story,open-school-community.story}.test.ts` → `runners/u7-bot/src/ui/bot/`; `tests/bridge/school-bridge{,.story}.test.ts` → `runners/u7-bot/src/bridge/`. Новые тесты: `scripts/ui-file-names.test.ts` (`NM-01`, 1), `scripts/ui-code-scanner.test.ts` (+3 кейса уточнения D-OS-1).
+- Ф3–Ф6: _(заполняется по фазам)_
 
 ## Роли и модели
 
 | Фаза | Шаг | Роль | Модель | $ | Круги доработки | Итог |
 |---|---|---|---|---|---|---|
+| Ф1 | подъём пакетов | orchestrator | deepseek-flash | — | 0 | закрыта |
+| Ф2 | red-тест `NM-01` | orchestrator (роль `dmg-test-designer` не звалась — тест простой) | deepseek-flash | — | 0 | закрыта |
+| Ф2 | переименования | `migrator` | deepseek-flash | — | 1 (эскалация: `tests/helpers` в канале) | закрыта |
+| Ф2 | уточнение `UiCodeScanner` | `migrator` | deepseek-flash | — | 1 (эскалация: `scripts/dev-persona`) | закрыта |
+| Ф2 | ревью | `dmg-reviewer` | deepseek-flash | — | 0 (2 warn, 1 note — закрыты правками оркестратора) | закрыта |
 
 Расход — `.cache/pi-runs/usage.jsonl`.
 
 ## Что осталось за Нурболатом
 
 _(заполняется в фазе 6)_
+
+Вопросы к пакету `dmg-ui` (не блокируют трек, Ф5/`discussion.md` пакета):
+
+- форма `.graph.ts` в канале: по `naming.md` пакета §1 `.graph.ts` — вход графа `GraphApp` (`{ def, providers }`, экспорт по имени и по умолчанию), а канальный `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts` держит класс со `static providers()` без `def`; `NM-01` форму не проверяет. Предложение пакету — либо вид «сборщик поставщиков» в `naming.md`, либо требование `GraphApp` и для канала.
