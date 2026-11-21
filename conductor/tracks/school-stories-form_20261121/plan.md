@@ -62,7 +62,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Критерии фазы: `grep -rn "v0.3.2\|v0.6.2" --include=package.json . --exclude-dir=node_modules` — пусто; `node_modules/dmg-ui/package.json` — `0.5.1`; `bun run check` и `arch:check` — код 0; `CI=true bun test` — 0 fail; снимки не изменились; `bun run graph` строится; в диффе нет переименований и удалённых действий.
 
-## Фаза 2. Имена по `naming.md` и `NM-01` — модель: flash
+## Фаза 2. Имена по `naming.md` и `NM-01` — модель: flash [checkpoint: bf2cf89]
 
 Цель: 0 нарушений `NM-01` по коду и тестам школы; вход графа — на стороне канала. Закрывает ФР-4, ФР-5, Р-6, Р-9, КП-3.
 
@@ -72,9 +72,9 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
     - [x] `runners/u7-bot/src/ui/bot/open-school-bot.app.ts` → `open-school-bot.ui-app.ts`, `OpenSchoolBotAppDef` → `OpenSchoolBotUiAppDef` (файл, `open-school-bot.ts`, граф, `scripts/arch-check.test.ts`)
     - [x] `scripts/open-school-ui.graph.ts` → `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`, класс `OpenSchoolUiGraph` → `OpenSchoolBotGraph`; импорты внутри — `./…`; потребители — `scripts/open-school.graph.ts`, `scripts/arch-check.test.ts`; скрипт `graph` в `package.json` не меняется
     - [x] Тесты — по таблице ФР-4 spec (`git mv` 7 файлов из `runners/u7-bot/tests/{ui,bridge}` в `runners/u7-bot/src/{ui/bot,bridge}`), поправить только пути импорта; `tests/ui` и `tests/bridge` пусты; ссылки на старые пути — `grep -rn "tests/ui/\|tests/bridge/" --include=*.ts --include=*.md . --exclude-dir=node_modules --exclude-dir=archive`, поправить (кроме `conductor/archive/`)
-- [~] Task: Гейт (`bun run graph`, `arch:check` — канал теперь под `UiCodeScanner`), ревью фазы, правки, коммит
+- [x] Task: Гейт (`bun run graph`, `arch:check` — канал теперь под `UiCodeScanner`), ревью фазы, правки, коммит — bf2cf89
     - Решение Нурболата 2026-11-21 (herald `q_sz1gvy6epv`, вариант B): `UiCodeScanner` уточняется — `*.test.ts` канала может выходить относительным путём только в `runners/<r>/tests/` (вместо эскалации «импорт `tests/helpers` запрещён»); правка проверки + тест `scripts/ui-code-scanner.test.ts`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md) — верификация оркестратора в git-notes коммита bf2cf89 (ручные проверки считаются пройденными — Автопилот п. 2)
 
 Критерии фазы: тест `NM-01` зелёный; `find ui/open-school/src runners/u7-bot/src/ui \( -name "*.code.ts" -o -name "*.app.ts" \)` — пусто; `find runners/u7-bot/tests/ui runners/u7-bot/tests/bridge -name "*.ts"` — пусто; число тестов `CI=true bun test` — как до переезда; `grep -rn "open-school-ui.graph\|OpenSchoolUiGraph\|OpenSchoolBotAppDef" --include=*.ts . --exclude-dir=node_modules` — пусто; `check`, `arch:check` — 0; число узлов и рёбер графа — как в базе.
 
