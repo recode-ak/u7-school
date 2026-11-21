@@ -54,10 +54,10 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
     - [ ] `ui/open-school/src/school/school-reviews.code.ts`: `override available(name, data)` → `override readonly availability: Partial<AvailabilityFns<Reviews>>` — `prev`: `data.index > 0 ? Availability.yes() : Availability.hidden()`, `next`: `data.index < data.total - 1 ? Availability.yes() : Availability.hidden()`; импорт `Availability`, `type AvailabilityFns` из `dmg-ui`. **Именно `hidden()`, не `when()`** (Р-5)
     - [ ] `school-reviews.code.test.ts`: `action.available` → `action.availability.kind === 'available'`; ожидаемые списки действий не менять — они и есть проверка «скрыто»
     - [ ] Поиском подтвердить (без правок): нет `switch` по `option.kind` / `signal.kind` в `runners/u7-bot/src`; нет экспортов, переименованных в `0.5.0` (`Example*AppDef`, `examplePageRoutes`, `examplePageViews`, `ExampleStubAppDef`); фильтры `kind !== 'back'` остаются до Ф3
-- [ ] Task: Записи (`documentarian`)
+- [x] Task: Записи (`documentarian`) — 971365e
     - [ ] `summary.md`, раздел «Что пакет сломал фактически»: по пунктам D-UI-109 и D-UI-114 — касается / не касается и почему
     - [ ] ФР-13: снять «до подъёма — в репо пакета» — `.agents-core/common.md` («Срез UI»), `.pi/skills/architecture/SKILL.md` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); убрать мост «польза на тест» — абзац-приоритет в `.agents-core/common.md`, оговорку «Кандидат в чистку тестов» в `.pi/skills/conductor-implement/SKILL.md` §4.0 п. 6; `bun run agents:sync`; `grep -c "TST-08" .agents-core/dmg-core-common.md` ≥ 1
-- [ ] Task: Гейт, ревью фазы (`dmg-reviewer`), правки, коммит
+- [~] Task: Гейт, ревью фазы (`dmg-reviewer`), правки, коммит
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 Критерии фазы: `grep -rn "v0.3.2\|v0.6.2" --include=package.json . --exclude-dir=node_modules` — пусто; `node_modules/dmg-ui/package.json` — `0.5.1`; `bun run check` и `arch:check` — код 0; `CI=true bun test` — 0 fail; снимки не изменились; `bun run graph` строится; в диффе нет переименований и удалённых действий.
