@@ -19,7 +19,7 @@ import {
  *
  * Группа потока: уведомление ментору о неизвестном участнике (FR-7).
  * Группа сообщества школы (SUBSCRIBER, FR-7) — сигналы `dmg-ui`, мимо этой
- * цепочки: `tests/ui/open-school-community.story.test.ts`.
+ * цепочки: `runners/u7-bot/src/ui/bot/open-school-community-story.test.ts`.
  */
 
 /** Группа потока «JS Core — Поток 2» (студент f0f0, ментор 1004). */

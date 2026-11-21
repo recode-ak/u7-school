@@ -27,7 +27,7 @@
 ## 3. Тестирование
 
 - Код экранов — `RuntimeKit` в пакете набора; снимки — `ExamplePreview` в канале.
-- Мост — `runners/u7-bot/tests/bridge/` (мир `BridgeWorld`); e2e контроллера — на мост-контроллере (`tests/e2e/school.e2e.test.ts`).
+- Мост — `runners/u7-bot/src/bridge/` (тесты рядом, мир `BridgeWorld` — `runners/u7-bot/tests/helpers/bridge-world.ts`); e2e контроллера — на мост-контроллере (`tests/e2e/school.e2e.test.ts`).
 - Тесты затронутого модуля пересматриваются целиком (TST-08): каждое удаление или замена — строкой «что защищал → где покрыто / почему не нужно».
 
 ## 4. Идеи нынешнего бота

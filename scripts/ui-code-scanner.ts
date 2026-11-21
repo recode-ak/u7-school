@@ -107,7 +107,8 @@ export class UiCodeScanner {
    * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI и не
    * выходит относительным путём за свой каталог: беседа и представления —
    * `dmg-ui`. Исключение — тест канала: помощники из `runners/<r>/tests/` не
-   * выход за канал, а общий тестовый вход (решение 2026-11-21).
+   * выход за канал, а общий тестовый вход (D-OS-1, уточнение
+   * 2026-11-21 — `conductor/architecture/decisions.md`).
    */
   private channelImports(file: DomainFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);

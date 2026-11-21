@@ -4,7 +4,7 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 // Сквозной путь школы на боевой сборке моста: старое меню → хаб беседы →
 // отзывы → листание → потоки старого → хаб → главное меню. Экраны и ветки
-// школы покрывают `tests/ui/school-screens.story.test.ts` и снимки; здесь —
+// школы покрывают `runners/u7-bot/src/ui/bot/open-school-bot-screens.test.ts` и снимки; здесь —
 // проводка домена и фикстур мира до экрана и переходы между механизмами.
 
 const GUEST_TG = 1001;
