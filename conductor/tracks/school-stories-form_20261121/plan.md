@@ -78,7 +78,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 Критерии фазы: тест `NM-01` зелёный; `find ui/open-school/src runners/u7-bot/src/ui \( -name "*.code.ts" -o -name "*.app.ts" \)` — пусто; `find runners/u7-bot/tests/ui runners/u7-bot/tests/bridge -name "*.ts"` — пусто; число тестов `CI=true bun test` — как до переезда; `grep -rn "open-school-ui.graph\|OpenSchoolUiGraph\|OpenSchoolBotAppDef" --include=*.ts . --exclude-dir=node_modules` — пусто; `check`, `arch:check` — 0; число узлов и рёбер графа — как в базе.
 
-## Фаза 3. «Назад» — автокнопка беседы — модель: flash
+## Фаза 3. «Назад» — автокнопка беседы — модель: flash [checkpoint: ea354c2]
 
 Цель: ручного «⬅️ Назад в школу» нет; возврат — автокнопка «Назад» и `/back` (D-UI-108). Закрывает ФР-6, ФР-7, ФР-10, КП-4, часть КП-5.
 
@@ -94,7 +94,7 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
     - [x] Представления: `kit.message(...)` без своей карты вариантов (дефолт `ViewKit` — `this.options`) в `school/school-{info,reviews,community}.view.ts`; комментарии о «втором Назад» убрать
     - [x] Снимки: прогон без обновления, дифф — только ушедшая строка `[⬅️ Назад в школу]` (в примерах путь пуст — «Назад» не появляется); затем обновить
 - [x] Task: Гейт, ревью фазы, правки, коммит — 13d5d3942; ревью `dmg-reviewer`: 1 error (тест-некролог) + 2 warn + 2 note, error и notes закрыты правками оркестратора; в `summary.md` — «было → стало» и «`back` экрана вне пути — без ответа» (ФР-10)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md) — верификация оркестратора в git-notes коммита ea354c2 (ручные проверки считаются пройденными — Автопилот п. 2)
 
 Критерии фазы: `grep -rn "Назад в школу" ui/ runners/u7-bot/src/ui` — пусто (прочие вхождения — «⬅️ Назад в школу» **старого** каталога потоков, Р-1: `controllers/`, `tests/e2e/main-menu`, `curious-showcase`); `grep -rn "kind !== 'back'" runners/u7-bot/src` — пусто; тесты «Назад» и `/back` зелёные; `OPEN_SCHOOL_BOT_TEXTS` без изменений; `check`, `arch:check` (CH-01) — 0.
 
