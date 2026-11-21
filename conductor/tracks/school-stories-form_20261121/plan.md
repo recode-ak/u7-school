@@ -47,16 +47,16 @@ Spec — [spec.md](./spec.md). Вход — [dmg-ui-stories.md](../../roadmap/dm
 
 - [x] Task: Базовая линия (оркестратор) — по шагам `dmg:check`, `agents:check`, `lint`, `tslint`, `arch:check`, `gen:e2e`, `CI=true bun test`, `bun run graph` (узлы и рёбра); числа — `summary.md`, раздел «Базовая линия»
 - [x] Task: Версии (`migrator`) — b0f0786
-    - [ ] `dmg-core` → `#v0.6.4` в 12 `package.json`: корень, `platform/app`, `platform/core`, `domain`, `modules/{course,dossier,questionnaire,stream,user,wish}`, `ui/open-school`, `runners/u7-bot`
-    - [ ] `dmg-ui` → `#v0.5.1` в 3: корень, `ui/open-school`, `runners/u7-bot`
-    - [ ] `bun install`, `bun run dmg:sync`, `bun run agents:sync`; `conductor/tech-stack.md` — версии текстом; `AGENTS.md` и `.agents-core/dmg-core-common.md` руками не править (пишет `dmg:sync`)
+    - [x] `dmg-core` → `#v0.6.4` в 12 `package.json`: корень, `platform/app`, `platform/core`, `domain`, `modules/{course,dossier,questionnaire,stream,user,wish}`, `ui/open-school`, `runners/u7-bot`
+    - [x] `dmg-ui` → `#v0.5.1` в 3: корень, `ui/open-school`, `runners/u7-bot`
+    - [x] `bun install`, `bun run dmg:sync`, `bun run agents:sync`; `conductor/tech-stack.md` — версии текстом; `AGENTS.md` и `.agents-core/dmg-core-common.md` руками не править (пишет `dmg:sync`)
 - [x] Task: Компиляция (`migrator`) — b0f0786
-    - [ ] `ui/open-school/src/school/school-reviews.code.ts`: `override available(name, data)` → `override readonly availability: Partial<AvailabilityFns<Reviews>>` — `prev`: `data.index > 0 ? Availability.yes() : Availability.hidden()`, `next`: `data.index < data.total - 1 ? Availability.yes() : Availability.hidden()`; импорт `Availability`, `type AvailabilityFns` из `dmg-ui`. **Именно `hidden()`, не `when()`** (Р-5)
-    - [ ] `school-reviews.code.test.ts`: `action.available` → `action.availability.kind === 'available'`; ожидаемые списки действий не менять — они и есть проверка «скрыто»
-    - [ ] Поиском подтвердить (без правок): нет `switch` по `option.kind` / `signal.kind` в `runners/u7-bot/src`; нет экспортов, переименованных в `0.5.0` (`Example*AppDef`, `examplePageRoutes`, `examplePageViews`, `ExampleStubAppDef`); фильтры `kind !== 'back'` остаются до Ф3
+    - [x] `ui/open-school/src/school/school-reviews.code.ts`: `override available(name, data)` → `override readonly availability: Partial<AvailabilityFns<Reviews>>` — `prev`: `data.index > 0 ? Availability.yes() : Availability.hidden()`, `next`: `data.index < data.total - 1 ? Availability.yes() : Availability.hidden()`; импорт `Availability`, `type AvailabilityFns` из `dmg-ui`. **Именно `hidden()`, не `when()`** (Р-5)
+    - [x] `school-reviews.code.test.ts`: `action.available` → `action.availability.kind === 'available'`; ожидаемые списки действий не менять — они и есть проверка «скрыто»
+    - [x] Поиском подтвердить (без правок): нет `switch` по `option.kind` / `signal.kind` в `runners/u7-bot/src`; нет экспортов, переименованных в `0.5.0` (`Example*AppDef`, `examplePageRoutes`, `examplePageViews`, `ExampleStubAppDef`); фильтры `kind !== 'back'` остаются до Ф3
 - [x] Task: Записи (`documentarian`) — 971365e
-    - [ ] `summary.md`, раздел «Что пакет сломал фактически»: по пунктам D-UI-109 и D-UI-114 — касается / не касается и почему
-    - [ ] ФР-13: снять «до подъёма — в репо пакета» — `.agents-core/common.md` («Срез UI»), `.pi/skills/architecture/SKILL.md` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); убрать мост «польза на тест» — абзац-приоритет в `.agents-core/common.md`, оговорку «Кандидат в чистку тестов» в `.pi/skills/conductor-implement/SKILL.md` §4.0 п. 6; `bun run agents:sync`; `grep -c "TST-08" .agents-core/dmg-core-common.md` ≥ 1
+    - [x] `summary.md`, раздел «Что пакет сломал фактически»: по пунктам D-UI-109 и D-UI-114 — касается / не касается и почему
+    - [x] ФР-13: снять «до подъёма — в репо пакета» — `.agents-core/common.md` («Срез UI»), `.pi/skills/architecture/SKILL.md` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); убрать мост «польза на тест» — абзац-приоритет в `.agents-core/common.md`, оговорку «Кандидат в чистку тестов» в `.pi/skills/conductor-implement/SKILL.md` §4.0 п. 6; `bun run agents:sync`; `grep -c "TST-08" .agents-core/dmg-core-common.md` ≥ 1
 - [~] Task: Гейт, ревью фазы (`dmg-reviewer`), правки, коммит
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
