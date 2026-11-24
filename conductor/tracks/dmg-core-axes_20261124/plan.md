@@ -130,26 +130,27 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Слои фреймворка из `GenLayout`; слой поставщика по Р-15
     - [x] Таблица судьбы тестов `assembly-checker.test.ts` и `file-checker.test.ts`
     - Сверх плана: `graphEntry` — Ф6; учебное приложение правится шире (`example.app.ts` → `contract`, 14 импортов реализаций мимо `index`, `screen.arch`/`screen.test` → `example/`, решение 14 «а»)
-- [~] Task: Red-тесты по таблице видимости spec (`dmg-test-designer`) — на каждую строку разрешённый и запрещённый импорт
+- [x] Task: Red-тесты по таблице видимости spec (`dmg-test-designer`) — на каждую строку разрешённый и запрещённый импорт
     - 5a: 76 тестов (`layer-checker.test` 67, `provider-rule-checker.test` +5, `layout.test` +4) — коммит вместе с реализацией `dmg-core@ec9dc13`
     - 5b: TST-08 −30 (`assembly-checker.test` 17, импортные `file-checker.test` 13), +1 ARC-13 в `of()`; переписаны arch-checker, arch-report, project-scaffold{,.monorepo,.e2e}, gen/e2e; перенос `screen.test.ts` — коммит вместе с реализацией `dmg-core@bea5bea`
     - 5c: `lint-map.test` переписан (одна секция домена), +1 `validate` (`gen module app`), −4 e2e выхода домена (TST-08) — коммит вместе с реализацией `dmg-core@b1d3f9a`
-    - [ ] Раннер-процесс → реализация (ARC-08); реализация → сборка, раннер, чужая реализация (ARC-06); сборка → реализация мимо входа (ARC-07)
-    - [ ] Домен и `kernel` → реализация; `backend/app` → реализация модуля, раннер-процесс → `backend/app` — нарушения; реализация → `backend/app` разрешено; каталога `backend/app` нет — проверки молчат; `gen module app` — отказ; чужой модуль мимо `contract` и вне `dependsOn` (ARC-04); `testing` в рабочем коде (TST-07)
-    - [ ] Внешний модуль; самый глубокий каталог; слой поставщика на `screen` (`SCR-02`); объявленный слой без каталога
-    - [ ] Имя слоя поставщика совпадает со слоем фреймворка или другого поставщика — отказ; ребро слоя поставщика с осью реализаций (`sees`/`seenBy`) — отказ; `seenBy` только на слои фреймворка (ARC-13, D-107)
-    - [ ] Пакет workspaces — по разрешённому каталогу (`@<scope>/be-<m>` из раннера → ARC-08); файл вне слоёв → слой модуля мимо `contract` (ARC-04); слой → файл проекта вне слоёв — нарушение слоя-импортёра
-- [~] Task: Реализация (автор пакета)
+    - [x] Раннер-процесс → реализация (ARC-08); реализация → сборка, раннер, чужая реализация (ARC-06); сборка → реализация мимо входа (ARC-07)
+    - [x] Домен и `kernel` → реализация; `backend/app` → реализация модуля, раннер-процесс → `backend/app` — нарушения; реализация → `backend/app` разрешено; каталога `backend/app` нет — проверки молчат; `gen module app` — отказ; чужой модуль мимо `contract` и вне `dependsOn` (ARC-04); `testing` в рабочем коде (TST-07)
+    - [x] Внешний модуль; самый глубокий каталог; слой поставщика на `screen` (`SCR-02`); объявленный слой без каталога
+    - [x] Имя слоя поставщика совпадает со слоем фреймворка или другого поставщика — отказ; ребро слоя поставщика с осью реализаций (`sees`/`seenBy`) — отказ; `seenBy` только на слои фреймворка (ARC-13, D-107)
+    - [x] Пакет workspaces — по разрешённому каталогу (`@<scope>/be-<m>` из раннера → ARC-08); файл вне слоёв → слой модуля мимо `contract` (ARC-04); слой → файл проекта вне слоёв — нарушение слоя-импортёра
+- [x] Task: Реализация (автор пакета) `dmg-core@ec9dc13`, `bea5bea`, `b1d3f9a`, `verified:` — `068c795`
     - 5a `dmg-core@ec9dc13` — проверяющий слоёв, не подключён; `check` 2169/0, `e2e` ok
     - 5b `dmg-core@bea5bea` — проверяющий слоёв подключён, `ArchApp = GraphApp & LayerPlaces`, AssemblyChecker и импорты FileChecker удалены, шаблон arch-check по новой форме; `check` 2140/0, `e2e` ok
     - 5c `dmg-core@b1d3f9a` — линтер без группы выходов и резерва, отказ `gen module app`, rules.md/project.md/naming.md/D-107; `verified:` project.md — `dmg-core@068c795`; `check` 2137/0, `e2e` ok
-    - [ ] Проверяющий слоёв в `src/arch`; удалить `assembly-checker*.ts`, импортную часть `FileChecker`, `DomainEntries` — по брифу
-    - [ ] Новый `ArchApp`: каталоги из `GenLayout`, корень проекта, явный список раннеров, каталоги слоёв поставщиков
-    - [ ] `example.arch.ts`, `screen.arch.ts`, слой в `screen-provider.ts`; шаблон `arch-check` каркаса
-    - [ ] Снять группу выходов ARC-02 и зарезервированные имена модулей (`lint-map.ts`, `rules.md`)
-    - [ ] `rules.md` (ARC-02/04/06/07/08, столбец «Проверка»); `guides/graph-extension.md` — слой поставщика
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Проверяющий слоёв' (Protocol in workflow.md)
+    - [x] Проверяющий слоёв в `src/arch`; удалить `assembly-checker*.ts`, импортную часть `FileChecker`, `DomainEntries` — по брифу
+    - [x] Новый `ArchApp`: каталоги из `GenLayout`, корень проекта, явный список раннеров, каталоги слоёв поставщиков
+    - [x] `example.arch.ts`, `screen.arch.ts`, слой в `screen-provider.ts`; шаблон `arch-check` каркаса
+    - [x] Снять группу выходов ARC-02 и зарезервированные имена модулей (`lint-map.ts`, `rules.md`)
+    - [x] `rules.md` (ARC-02/04/06/07/08, столбец «Проверка»); `guides/graph-extension.md` — слой поставщика
+- [x] Task: Ревью (`dmg-reviewer`) — правки `dmg-core@056ffd0`; `check` 2144/0, `e2e` ok
+    - 1 error (ненормализованный `project` — слои молча не проверялись), 4 warn, 5 note; повторное ревью — закрыто; таблица решений — бриф «Ревью»
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: Проверяющий слоёв' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные; `ArchChecker.of(ExampleArch|ScreenArch)` чист;
@@ -187,6 +188,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] `DEBT-5` в `debt.md`; цель пакета в `README.md`
 - [ ] Task: Проверка ID сценариев (автор пакета, TDD): `GR-NN` из документов объявлены в «Сценариях роста»
 - [ ] Task: Сверка `verified:` у документов, устаревших после фаз 2–6
+    - Хвосты Ф5 (ревью): `concepts/layers.md:50` («импорты корня сборки и раннеров» — теперь все слои), `reference/layers.md` без таблицы видимости (D-107 ссылается), D-107 (6) — пустой список каталогов тоже ARC-13, `graph-extension.md:52` — `entries` и у слоя не по модулям; ARC-08 раннер → другой раннер-процесс свободен — решить (GR-01) или строка в D-107; несуществующий `project` — пустой обход без сигнала; `docs:covers`: `concepts/{layers,manifests,reading-a-module,rule-placement}.md`, `reference/testing.md`
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7: Документы' (Protocol in workflow.md)
 
