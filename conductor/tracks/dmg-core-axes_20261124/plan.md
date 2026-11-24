@@ -163,12 +163,14 @@ Sonnet дважды упал на гейте по одной причине — 
 - [x] Task: Бриф (`dmg-tech-lead`): классификация спецификаторов; поле пути входа графа; ось слоя для ARC-16; фикстуры на настоящей установке workspaces — [slices/phase-6.md](./slices/phase-6.md)
     - Части: 6a проверяющий единиц (не подключён), 6b подключение и `ArchApp.graphEntry`; ревью — после 6b
     - Фикстура — `bun install --offline --linker isolated`, зависимости `workspace:*` и `file:` (сеть не нужна, ~5 мс); `consumer-e2e.sh` — линкер явно
-- [ ] Task: Red-тесты на мини-монорепо во временном каталоге (`dmg-test-designer`)
+- [~] Task: Red-тесты на мини-монорепо во временном каталоге (`dmg-test-designer`)
+    - 6a: 44 теста (`unit-checker` 35, `unit-map` 7, `import-specifier` 2), фикстура `Monorepo` на изолированной установке — коммит вместе с реализацией `dmg-core@476092d`
     - [ ] ARC-14: необъявленная зависимость; `devDependencies` в рабочем коде
     - [ ] ARC-15: относительный путь за границу пакета (рабочий и тестовый код); импорт мимо `exports`; помощник теста не через `/testing`
     - [ ] ARC-16: `package.json` платформы объявляет реализацию; вход графа тянет реализацию
     - [ ] Без нарушений: встроенные модули, `#imports`, собственное имя пакета, `import type`; `single` — проверки молчат
-- [ ] Task: Реализация (автор пакета)
+- [~] Task: Реализация (автор пакета)
+    - 6a `dmg-core@476092d` — `ImportSpecifier`, `UnitMap`, `UnitChecker`, `SourceScan.specifiers`, `LayerMap.axesIn`, не подключён; `check` 2188/0, `e2e` ok
     - [ ] Проверяющий единиц в `src/arch`, подключение в `ArchChecker`; шаблон `arch-check` каркаса
     - [ ] `rules.md` — столбец «Проверка»
 - [ ] Task: Ревью (`dmg-reviewer`)

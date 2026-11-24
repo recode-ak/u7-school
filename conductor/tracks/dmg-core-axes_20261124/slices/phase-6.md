@@ -354,3 +354,19 @@ ARC-14, ARC-15, ARC-16; ARC-13 (отказы `LayerMap` — без измене�
 - `docs:covers` без новых предупреждений у `guides/project.md` и `guides/graph-extension.md`.
 - Итог `pass` и разница с 2144 — в отчёт (около +30).
 
+
+## Отчёты
+
+### 6a — `dmg-core@476092d`
+
+**Red-тесты** (`dmg-test-designer`, Opus high): 44 теста — `import-specifier` 2, `unit-map` 7, `unit-checker` 35; фикстура `Monorepo` (`root`, `unit`, `vendor`, `write`, `file`, `install`, `dispose`; запись после `install()` — `Error`; окружение установки — только `BUN_INSTALL_CACHE_DIR`, ARC-09 запрещает `process.env` в `.fixture.ts`). Сверх таблицы: «раннеры проходятся», «относительный путь внутри своей единицы», «порядок» — каждый ловит мутацию. Отказ «единица без `name`» — в `unit-map.test` (владелец — `UnitMap`). Корень фикстуры объявляет `@t/domain`, `@t/be-alpha` в `devDependencies` — иначе вход графа их не разрешит. Тексты отказов: `ArchApp.graphEntry — файл вне ArchApp.project: <путь>`, `ArchApp.graphEntry — нет файла: <путь>`, `<dir>/package.json пакета workspaces без name`.
+
+**Реализация** (автор, Opus high): `check` 2188/0 (+44 к 2144), `e2e` ok; критерии «не подключён» выполнены. Решения сверх брифа:
+1. ARC-15 по относительному пути — `units.unitOf(target) !== unit` (ловит и уход во вложенную единицу и абсолютный `/…`); цель — `resolve(dirname, spec)` без резолвера.
+2. `devDependencies` в рабочем коде + неразрешённая единица — два нарушения (ARC-14 и ARC-15); тестом не покрыто — ревью.
+3. ARC-16 (а): объявления из `working ∪ dev`, имена по порядку, себя пропускает; единица на осях реализаций и раннеров — реализация.
+4. ARC-16 (б): цель без расширения — `<цель>.ts`, затем `<цель>/index.ts`; `inProject` продублирован из `LayerChecker` (в 6a его не трогать) — в 6b перенести в `SourceScan`.
+5. `graphEntry` проверяется в `check()`, только при единицах; каталог — «нет файла».
+6. `UnitMap`: шаблоны без `./` и `/` в конце, не-строки отбрасываются, единицы по `dir`.
+7. `SpecifierKind` — приватный алиас (`naming.md`: экспортируемые типы — в `*.types.ts`).
+8. Файлы внешних модулей (`foreign`, D-37) `UnitChecker` не пропускает, в отличие от `LayerChecker`; бриф молчит — ревью.
