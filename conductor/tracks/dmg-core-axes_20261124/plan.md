@@ -80,7 +80,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - `rg 'testing/example/(app|runner|shared|todo|users)/' src docs skills agents llms.txt README.md biome.json` пуст;
 - число тестов равно базовой линии; `ExampleArch` и `ScreenArch` чисты.
 
-## Фаза 3: Ключи `gen` [checkpoint: <cp>]
+## Фаза 3: Ключи `gen` [checkpoint: 15b8c0896]
 
 - [x] Task: Бриф фазы (`dmg-tech-lead`, Sonnet) — [slices/phase-3.md](./slices/phase-3.md)
 - [x] Task: Red-тесты `src/gen/layout.test.ts` (автор пакета) — 30 тестов, 24 red; коммит вместе с реализацией
