@@ -249,13 +249,14 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `bun run check`, `bun run e2e`, `bun run docs:covers --strict`; числа тестов до и после, убыль — по списку
     - Итог (`957c2e5`): `check` 2193 pass / 0 fail / 179 файлов (база 2082 / 176), `e2e` ok, `covers --strict` чист; убыль — таблицы TST-08 брифов Ф3, Ф4, Ф5, Ф6, Ф8, Ф9 → `summary.md`
     - ~~Хвост Ф6: флак `covers-check.test.ts:215`~~ — закрыт в Ф8: тест удалён как дубль шага `docs:covers` (`dmg-core@f93e2ed`); строка «удалённые тесты» в `summary.md` — из брифа Ф8
-- [ ] Task: Релиз
-    - [ ] `version` `0.7.0`, чек-лист `RELEASING.md`
-    - [ ] Тег `v0.7.0` и push — вопрос Нурболату без таймаута; до ответа не выполнять
-- [ ] Task: Итог трека
-    - [ ] `summary.md`: сделанное, «что сломано» для треков 2 и 3, решения без ответа, удалённые тесты, «Пилот ролей»
-    - [ ] Заготовка `roadmap/project-layout.md`: отметка трека 1 и отступлений; `tracks.md`, `queue.md`; архив
-- [ ] Task: Conductor - User Manual Verification 'Фаза 9: Релиз и приёмка документации' (Protocol in workflow.md)
+- [x] Task: Релиз (Sonnet low) `dmg-core@0d16cd6`, тег `v0.7.0`
+    - [x] `version` `0.7.0`, чек-лист `RELEASING.md` п. 1; п. 4 — установка из git в пустой каталог → `init --profile single` → `check` 28/0, своей копии `valibot` нет
+    - [x] Тег `v0.7.0` и push — вопрос Нурболату без таймаута (`q_ah7xkqj5hj`, A); `main` `3c7234b..0d16cd6` и тег в `origin`
+- [x] Task: Итог трека
+    - [x] `summary.md`: сделанное, «что сломано» для треков 2 и 3, решения без ответа, удалённые тесты, «Пилот ролей»
+    - [x] Заготовка `roadmap/project-layout.md`: отметка трека 1 и отступлений; `tracks.md`, `queue.md`; архив
+- [x] Task: Conductor - User Manual Verification 'Фаза 9: Релиз и приёмка документации' (Protocol in workflow.md)
+    - Итог: `check` 2193/0, `e2e` ok, `covers --strict` чист; ответы читателя ведут к `concepts/layers.md`, `guides/extract-module.md`, D-106, D-108; `version` 0.7.0, тег после ответа Нурболата
 
 **Критерии приёмки:**
 - `bun run check`, `bun run e2e`, `docs:covers --strict` зелёные;
