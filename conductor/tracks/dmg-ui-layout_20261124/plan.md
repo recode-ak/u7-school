@@ -22,16 +22,22 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 |---|---|---|---|---|
 | 1. `dmg-core`: слой по модулям | Opus, high | Opus, high | Opus, high | Opus |
 | 2. `dmg-core`: отступление, проект без домена | Opus, high | Opus, high | Opus, high; документы — Opus | Opus |
-| 3. `dmg-ui`: переход и решения | Opus, high (3b) | — | 3a — Sonnet, low; 3b — Opus, high | Opus |
+| 3. `dmg-ui`: переход и решения | Opus, high (3b) | — | 3a — flash; 3b — Opus, high | Opus |
 | 4. Слои фронта | Opus, high | Opus, high | 4a — Opus; 4b — Opus, high | Opus, high |
 | 5. Реестры на модуль | Opus | Opus | Opus (5a, 5b) | Opus |
 | 6. Граф без реализаций, единица выноса | Opus | Opus; 6b — high | Opus | Opus |
-| 7. Перекладка и `NM-01` | Opus, high (таблица путей) | Opus | `migrator` — Sonnet; `NM-01` — Opus | Opus, только diff и чек-лист |
+| 7. Перекладка и `NM-01` | Opus, high (таблица путей) | Opus | `migrator` — flash; `NM-01` — Opus | Opus, только diff и чек-лист |
 | 8. Расширение и граница модулей | Opus | Opus | Opus; файлы UI — Sonnet (`dmg-ui-author`) | Opus |
-| 9. Документы | — | автор | Opus (гайды выноса — high) | Opus |
-| 10. Сверка, приёмка, релиз | — | — | сверка и приёмка — Fable; правки — Opus; релиз — Sonnet, low | — |
+| 9. Документы | — | автор | Opus (гайды выноса — high); 9b, пути и ссылки в существующих гайдах — flash | Opus |
+| 10. Сверка, приёмка, релиз | — | — | сверка и приёмка — Fable; правки — Opus; релиз — оркестратор | — |
 
 Sonnet дважды упал на гейте по одной причине — шаг перезапускается на Opus. Отступления от таблицы — строкой в «Пилот ролей» `summary.md`.
+
+**DeepSeek (с фазы 2; Нурболат, 2026-11-24: квоты Claude уходят быстро).** `flash` — DeepSeek через `scripts/pi-role.ts`, правила — [deepseek.md](../../architecture/deepseek.md). На flash идёт только механика по готовой таблице или тестам: переход на SHA (3a), перекладка файлов (7), пути и ссылки в документах (9b). Бриф, red-тесты, код платформы, решения, документы по смыслу и ревью остаются на Opus; файлы UI (8) — на Sonnet (у flash были регрессии видимого поведения, deepseek.md §2). Релиз (10) делает сам оркестратор: промпт дороже работы, а теги и push — по ответу Нурболата.
+- **Запуск в репо пакета:** `--cwd ~/dev/tools/dmg/dmg-ui`. Роль `pi-role.ts` берёт из `<cwd>/.pi/agents/`, а у пакетов этого каталога нет — до первого запуска (фаза 3) поправить скрипт, чтобы роль бралась из u7-school, тестом.
+- **Гейт после запуска** — `bun run check` пакета (не `agent-gate.ts` u7-school), `git diff --numstat` (нет ли удалённых проверок), grep-критерии брифа.
+- **Эскалация:** flash дважды красный по одной причине — шаг уходит на Sonnet, затем на Opus.
+- **Учёт:** после фазы со flash — строка в `summary.md` (шаги, $, круги доработок, замечания ревью) и сверка с deepseek.md §5.
 
 ## Порядок
 
@@ -103,7 +109,8 @@ Sonnet дважды упал на гейте по одной причине — 
 
 - [ ] Task: Базовая линия `dmg-ui`
     - [ ] `bun run check`, `bun run browser`, `bun run smoke` на `b0a3f9c`; числа — в этот план
-- [ ] Task: 3a — переход (механик)
+- [ ] Task: `pi-role.ts`: роль из u7-school при `--cwd` в чужом репо (TDD; до первого запуска flash)
+- [ ] Task: 3a — переход (механик, flash)
     - [ ] `devDependencies` → `git+file:///…/dmg-core#<SHA фазы 2>`, `peerDependencies` → `^0.8.0`
     - [ ] Глубокие импорты образца `screen` (`ui-graph-provider.test.ts`); текст о `todo/contract.ts` в `decisions.md`
 - [ ] Task: 3b — бриф (`dmg-tech-lead`) — `slices/phase-3.md`
@@ -200,7 +207,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] Таблица «старый путь → новый» по всем файлам (около 200); `ArchApp` проекта со слоями и `graphEntry`
     - [ ] `tsconfig` (DOM для web), скрипты `example:*`, `browser/`
     - [ ] Зоны `checks/` (`PackageManifest`, `PackageDirections`, `CoreImportScanner`, `ExampleZoneScanner`, `BrowserGlobals`, `DomSink`): что снимается со строкой «где покрыто», что остаётся; `guide-tasks`, `docs-links`
-- [ ] Task: Перекладка (`migrator`, два вызова: набор и привязки; запускаемые примеры → раннеры)
+- [ ] Task: Перекладка (`migrator`, flash, два вызова: набор и привязки; запускаемые примеры → раннеры)
     - [ ] `git mv` по таблице; импорты потребителей (около 130 файлов); снимки; ссылки в документах
 - [ ] Task: Red-тесты `UiFileNames` (`dmg-test-designer`)
     - [ ] Новые зоны; общий экран и экран одной сторис — по импортам `.story`; глубина; `.scode` в описании; зеркало дерева в `logic` и канале
@@ -250,7 +257,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] `guides/extract-frontend-module.md`, `guides/shared-brick.md`: шапка «вживую не проверено», по шагам «держит проверка структуры / пишется руками»
 - [ ] Task: Проверка ID `GR-UI-NN` в `RuleCatalog` (TDD)
 - [ ] Task: 9b — существующие гайды и вход
-    - [ ] Шесть гайдов — новые пути и API; уточнения заготовки §3.7 (уведомление, `refresh`, области; MCP и документация по графу)
+    - [ ] Шесть гайдов — новые пути (flash, по таблице фазы 7) и API (оркестратор); уточнения заготовки §3.7 (уведомление, `refresh`, области; MCP и документация по графу)
     - [ ] `README.md`, `llms.txt`, `debt.md`; «Что сломано в `0.6.0`»; пометки решений
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9: dmg-ui — документы' (Protocol in workflow.md)
@@ -271,7 +278,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] `dmg-core`: `check`, `e2e`, `docs:covers --strict`; `version` `0.8.0`
     - [ ] `dmg-ui`: `check`, `browser`; `version` `0.6.0`
     - [ ] Число тестов до и после; удалённые тесты — списком в `summary.md`
-- [ ] Task: Релиз (Sonnet, low) — по ответу Нурболата, вопрос без таймаута
+- [ ] Task: Релиз (оркестратор) — по ответу Нурболата, вопрос без таймаута
     - [ ] Тег `dmg-core` `v0.8.0` и push
     - [ ] `dmg-ui`: `devDependencies` на `#v0.8.0`, `bun install`, `check`, `smoke`; тег `v0.6.0` и push
 - [ ] Task: Итог трека
