@@ -15,7 +15,12 @@
 
 ---
 
-- [?] **Кандидат: `dmg-core` — `gen` и `sync` принимают виды и роли от пакетов (первый потребитель — `dmg-ui`: генератор кода UI, роль `dmg-ui-author`); после трека `school` на новую форму сторис**
+- [?] **Кандидат: раскладка проекта — четыре трека (`dmg-core` → `dmg-ui` → бэк u7-school → фронт u7-school), п. 5–8 очереди; до `gen`/`sync` и `courses`**
+*Заготовка: [./roadmap/project-layout.md](./roadmap/project-layout.md)*
+
+---
+
+- [?] **Кандидат: `dmg-core` — `gen` и `sync` принимают виды и роли от пакетов (первый потребитель — `dmg-ui`: генератор кода UI, роль `dmg-ui-author`); после раскладки проекта (п. 8 очереди)**
 *Заготовка: [./roadmap/dmg-gen-sync-ext.md](./roadmap/dmg-gen-sync-ext.md)*
 
 ---
