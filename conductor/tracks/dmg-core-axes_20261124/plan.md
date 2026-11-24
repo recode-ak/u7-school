@@ -104,20 +104,20 @@ Sonnet дважды упал на гейте по одной причине — 
 
 - [x] Task: Бриф (`dmg-tech-lead`): файлы каркаса обоих профилей по таблице раскладки spec; карта линтера — [slices/phase-4.md](./slices/phase-4.md)
     - Части: 4a `single` (значения по умолчанию, каркас), 4b `monorepo` и карта линтера; ревью — после 4b
-- [ ] Task: Red-тесты каркаса и линтера (автор пакета)
-    - [ ] `project-scaffold.test`, `.monorepo.test`: пути, workspaces `platform/*`, `backend/*`, `runners/*`, пакеты `@<scope>/{kernel,domain,assembly,cli}`, `be-<m>`
-    - [ ] `lint-map.test`: ARC-02 для `kernel` и для домена (пропускает `kernel`)
-- [ ] Task: Реализация (автор пакета)
-    - [ ] `GenLayout.defaults`; `scaffold-layout.ts`; `app-sources.ts` (`kernel` с типом субъекта и входом, сборка, раннер CLI); `project-files.ts`
-    - [ ] Карта линтера со scope для `monorepo`; группа выходов пока остаётся
-    - [ ] `gen module`: пакет `backend/<m>` (`@<scope>/be-<m>`), зависимость в `package.json` сборки
-    - [ ] `scripts/consumer-e2e.sh`; `naming.md` §1 (`be`), §5; пути в `guides/project.md`
+- [x] Task: Red-тесты каркаса и линтера (автор пакета) — 4a: 41 red, 4b: 54 red; коммит вместе с реализацией
+    - [x] `project-scaffold.test`, `.monorepo.test`: пути, workspaces `platform/*`, `backend/*`, `runners/*`, пакеты `@<scope>/{kernel,domain,assembly,cli}`, `be-<m>`
+    - [x] `lint-map.test`: ARC-02 для `kernel` и для домена (пропускает `kernel`)
+- [x] Task: Реализация (автор пакета) — 4a `dmg-core@8a85b5d`, 4b `dmg-core@eac4528`, `verified:` — `8d0770c`
+    - [x] `GenLayout.defaults`; `scaffold-layout.ts`; `app-sources.ts` (`kernel` с типом субъекта и входом, сборка, раннер CLI); `project-files.ts`
+    - [x] Карта линтера со scope для `monorepo`; группа выходов пока остаётся
+    - [x] `gen module`: пакет `backend/<m>` (`@<scope>/be-<m>`), зависимость в `package.json` сборки
+    - [x] `scripts/consumer-e2e.sh`; `naming.md` §1 (`be`), §5; пути в `guides/project.md`
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Каркас и генератор по новой раскладке' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные: оба профиля, `init` → `gen module|aggregate|uc` → `call` → `check` проекта;
-- `rg "src/runner/|src/app/|domain/shared|modules/\*" src/cli src/gen scripts -g '!scripts/*-check.test.ts'` пуст (в `*-check.test.ts` `src/app/` — исходники пакета, бриф, расхождение 1); `rg "app/src|modules/|domain/src|src/domain/|@acme/app\b|src/runner\b" src/cli/scaffold scripts/consumer-e2e.sh` пуст;
+- `rg "src/runner/|src/app/|domain/shared|modules/\*" src/cli src/gen scripts -g '!scripts/*-check.test.ts'` пуст (в `*-check.test.ts` `src/app/` — исходники пакета, бриф, расхождение 1); `rg -nP "(?<!platform/)domain/src|(?<![\w-])app/src|(?<!node_)modules/|src/domain/|@acme/app\b|src/runner(?![s-])" src/cli/scaffold scripts/consumer-e2e.sh` пуст (границы слов: новые пути содержат старые подстроками);
 - удаления тестов — строками «что защищал → где покрыто».
 
 ## Фаза 5: Проверяющий слоёв

@@ -349,3 +349,11 @@ ARC-02 (линтер kernel и домена), ARC-07/ARC-08 (пути шабло
 - Критерии 4a: diff `.monorepo.test.ts` пуст; в e2e изменён только `SINGLE_VIOLATIONS`; `rg` 4a пуст (строже: в `monorepo()` путь — шаблон `${domain}/shared`); `src/arch`, `src/testing`, `kinds/*.ts` не менялись.
 - Удалён (TST-08): `project-scaffold.test.ts` «CallerResolver — результат с отказом делегирования».
 - Отступления: JSDoc `appUser()` — D-53, D-106 в первом предложении (CODE-04), шаблон общий — JSDoc `app-user.ts` monorepo тоже изменился; `README.md:73` (пути `gen module` по умолчанию); `layout.test.ts:80-85,106,123-132,147` — под новые значения и критерий; JSDoc `GenLayout` сжат (CODE-04); проверка порядка ключей `gen` в тесте `dmg-core.json`.
+
+### Автор пакета (Opus), 4b — `dmg-core@eac4528`, `verified:` — `8d0770c`
+
+- Red: 54 (24 unit — `monorepo.test` 18, `lint-map.test` 5, `project-init.test` 1; 30 случаев e2e — каркас monorepo, kernel, карта линтера, ArchChecker, срез `gen`). `module-package.test` с явной раскладкой прошёл сразу.
+- Green (гейт оркестратора): `check` 2093 pass / 0 fail (2085 + 8: lint-map +5 −1, monorepo.test +1 −4, e2e +8 −1); `e2e` ok, оба профиля.
+- Критерии: первый `rg` пуст; `git diff 8a85b5d -- src/arch src/testing` пуст; `ArchApp` в шаблоне — прежняя форма. Второй `rg` буквально не пуст: `domain/src` — подстрока `platform/domain/src`, `modules/` — `node_modules/`, `src/runner\b` ловит `runner-cli`. Пуст вариант с границами: `rg -nP "(?<!platform/)domain/src|(?<![\w-])app/src|(?<!node_)modules/|src/domain/|@acme/app\b|src/runner(?![s-])" src/cli/scaffold scripts/consumer-e2e.sh` — принят как критерий.
+- Удалены (TST-08) — по строкам 4b таблицы; `arch-check.ts` сужен до `root`/`runners`.
+- Отступления: `lint-map.test` +5 (отдельный тест сообщения и белого списка домена); тест CLI — `peerDependencies.valibot` вместо `expect.any`; JSDoc входов домена (D-93) и kernel (D-53, D-106), сжат JSDoc `ScaffoldLayout.monorepo` (CODE-04); белый список kernel и домена — константа `PLATFORM_ONLY`; в пример `naming.md` §5 добавлен `appDef`.
