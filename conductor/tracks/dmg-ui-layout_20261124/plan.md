@@ -213,9 +213,10 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ФР-5, ФР-9. Части: 6a — граф, 6b — тест единицы выноса.
 
-- [ ] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-6.md`
-    - [ ] Судьба тестов UI-06 и CH-01; класс проверки CH-01 в `dmg-ui/chat-ui/testing`
-    - [ ] Фикстура единицы выноса: `Monorepo` из `dmg-core/testing`, `dmg-ui` — заглушка с `exports`
+- [x] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-6.md`
+    - [x] Судьба тестов UI-06 и CH-01; класс проверки CH-01 в `dmg-ui/chat-ui/testing`
+    - [x] Фикстура единицы выноса: `Monorepo` из `dmg-core/testing`, `dmg-ui` — заглушка с `exports`
+    - Итог: CH-01 — класс `ExampleLimits` (`testing/limits/`, вход `dmg-ui/chat-ui/testing`) на `AppChatViews` и `ChatExamples`, вызов — E-01, E-02; `ChatExamples` — во вход `testing`; `StubViewProvider` удаляется; строки UI-06 и CH-01 — раздел «Проверки единицы» `rules.md`; 6b — `ui-layers.units.test.ts` на `Monorepo`, U-01…U-06, `dmg-core` без правок; В-1 → A по таймауту (DEBT-UI-60), Т-1…Т-8 → A
 - [ ] Task: 6a — red-тесты и реализация (`dmg-test-designer`, автор пакета)
     - [ ] `ChatGraphProvider` и `PageGraphProvider` без `views` и `examples`; `presents` удалён из видов, поставщиков и `UiGraphReader`; правило графа UI-06 удалено
     - [ ] CH-01 — класс проверки, вызов в тесте единицы
