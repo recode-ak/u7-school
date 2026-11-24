@@ -37,3 +37,8 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
+
+---
+
+- [ ] **Track: `dmg-ui`: раскладка фронта — описание `platform/ui`, реализации `frontend/<m>/{logic,<канал>}`, оболочка в раннере; слои фронта и отступление через долг, реестры на модуль, граф без реализаций, папки сторис и `NM-01`, учебный проект `packages/example`; `dmg-ui` `v0.6.0`, `dmg-core` `v0.8.0` (трек 2 раскладки проекта, репо `dmg-ui` и `dmg-core`)**
+*Link: [./tracks/dmg-ui-layout_20261124/](./tracks/dmg-ui-layout_20261124/)*
