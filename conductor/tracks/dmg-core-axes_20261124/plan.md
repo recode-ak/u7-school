@@ -160,6 +160,8 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ## Фаза 6: Единица выноса — ARC-14…ARC-16
 
+Делится на две части: 6a проверяющий единиц (не подключён), 6b подключение и `ArchApp.graphEntry`. Ревью — после 6b.
+
 - [x] Task: Бриф (`dmg-tech-lead`): классификация спецификаторов; поле пути входа графа; ось слоя для ARC-16; фикстуры на настоящей установке workspaces — [slices/phase-6.md](./slices/phase-6.md)
     - Части: 6a проверяющий единиц (не подключён), 6b подключение и `ArchApp.graphEntry`; ревью — после 6b
     - Фикстура — `bun install --offline --linker isolated`, зависимости `workspace:*` и `file:` (сеть не нужна, ~5 мс); `consumer-e2e.sh` — линкер явно
@@ -175,8 +177,10 @@ Sonnet дважды упал на гейте по одной причине — 
     - 6b `dmg-core@f13ce53` — подключён, `ArchApp.graphEntry`, один `LayerMap`, `consumer-e2e.sh` на изолированной установке со стражем; `verified:` project.md — `dmg-core@82051a4`; `check` 2188/0, `e2e` ok
     - [x] Проверяющий единиц в `src/arch`, подключение в `ArchChecker`; шаблон `arch-check` каркаса
     - [x] `rules.md` — столбец «Проверка»
-- [~] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Единица выноса' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`) — правки `dmg-core@0db67fb`; `check` 2190/0, `e2e` ok
+    - блокеров нет; 1 major (непокрытые ветки `exported`), 6 minor, 2 question; повторное ревью — закрыто; таблица решений — бриф «Ревью»
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Единица выноса' (Protocol in workflow.md)
+    - Итог: `check` — 2190 pass / 0 fail, `e2e` ok (оба профиля; `monorepo` — изолированная установка со стражем); каркас `monorepo` чист без правок шаблонов; `single` молчит
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные: каркас `monorepo` проходит ARC-14…16 без правок;
@@ -210,6 +214,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] Файлы: остальные документы, JSDoc, сообщения проверок и CLI, `package.json.description`, `llms.txt`, скил, роли, `process.md`, `index.md`, шаблоны каркаса
 - [ ] Task: Замены и тесты, которые сверяют тексты сообщений (механик)
     - Хвост ревью Ф4: `docs/reference/naming.md:56,70` — заполнитель `<app>/<m>/` → `<backend>/<m>/`
+    - Хвост ревью Ф6: «платформа», «единица платформы» в `src/arch/unit-checker.ts:26,64` и `unit-checker.test.ts` → «платформа приложения»
 - [ ] Task: Ревью (`dmg-reviewer`): только diff
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8: Словарь' (Protocol in workflow.md)
 
@@ -226,6 +231,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - [ ] Task: Правки по расхождениям; итоговый «что сломано» в D-106…D-109 (автор пакета)
 - [ ] Task: Финальный гейт и сравнение с базовой линией
     - [ ] `bun run check`, `bun run e2e`, `bun run docs:covers --strict`; числа тестов до и после, убыль — по списку
+    - Хвост Ф6: флак `scripts/covers-check.test.ts:215` (таймаут 5 с под нагрузкой полного `bun test`, читает историю git) — решить: таймаут или кэш истории
 - [ ] Task: Релиз
     - [ ] `version` `0.7.0`, чек-лист `RELEASING.md`
     - [ ] Тег `v0.7.0` и push — вопрос Нурболату без таймаута; до ответа не выполнять
