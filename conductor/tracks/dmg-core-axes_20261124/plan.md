@@ -64,9 +64,10 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ## Фаза 2: Учебное приложение в форме `single`
 
-- [ ] Task: Бриф (`dmg-tech-lead`): таблица «старый путь → новый» по всем файлам `src/testing/example`
-    - [ ] `shared` → `platform/kernel`; `todo`, `users`, `example.app.ts` → `platform/domain/…`; `app/<m>` → `backend/<m>`; `app/*.ts` → `runners/assembly`; `runner` → `runners/cli`; `screen/`, `example.{arch,graph}.ts`, `index.ts` — на месте
-    - [ ] Пути в фигурных скобках, которые не ловит `rg` критерия: ARC-11 (`rules.md`, `testing/example/{todo,users}`), override учебного домена в `biome.json`; DOM-11 (`F.*` / `shared` → `kernel`) — бриф фазы 1, вопрос 4 и ревью
+- [x] Task: Бриф (`dmg-tech-lead`): таблица «старый путь → новый» по всем файлам `src/testing/example` — [slices/phase-2.md](./slices/phase-2.md)
+    - [x] `shared` → `platform/kernel`; `todo`, `users`, `example.app.ts` → `platform/domain/…`; `app/<m>` → `backend/<m>`; `app/*.ts` → `runners/assembly`; `runner` → `runners/cli`; `screen/`, `example.{arch,graph}.ts`, `index.ts` — на месте
+    - [x] Пути в фигурных скобках, которые не ловит `rg` критерия: ARC-11 (`rules.md`, `testing/example/{todo,users}`), override учебного домена в `biome.json`; DOM-11 (`F.*` / `shared` → `kernel`) — бриф фазы 1, вопрос 4 и ревью
+    - Сверх плана: `lint-fixtures` (21 файл), исключение ARC-09 в `biome.json`, расширенный `rg` в критериях брифа; `screen → runners/assembly` — передано фазе 5
 - [ ] Task: Перекладка (`migrator`)
     - [ ] `git mv` по таблице; импорты внутри примера и в 29 исходниках вне его; `src/testing/index.ts`; `example.arch.ts` — каталоги в текущем API
     - [ ] Ссылки в документах, скиле, ролях, `llms.txt`, `README.md` (≈180 в 39 файлах); `covers:`; `@see`; `biome.json` пакета; заголовок `app-sources.ts`
