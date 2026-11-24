@@ -1,7 +1,8 @@
 /**
  * Запуск роли агента через pi на DeepSeek с учётом расхода.
  *
- * Роль — `.pi/agents/<role>.md` (дописывается к системному промпту), задание —
+ * Роль — `.pi/agents/<role>.md` этого репо (дописывается к системному промпту;
+ * берётся отсюда и при `--cwd` в репо пакета без своих ролей), задание —
  * файл промпта. Расширения pi включены (`pi-dcp` после обновления не ломает
  * префиксный кэш); `--no-ext` отключает их — для сравнения hitRate.
  * Повторный запуск с тем же `--label` продолжает сессию (доработка
@@ -92,7 +93,7 @@ interface PiEvent {
 }
 
 /** Один запуск роли: собирает команду pi, пишет вывод и строку расхода. */
-class PiRoleRun {
+export class PiRoleRun {
   readonly #root = resolve(import.meta.dir, '..');
   readonly #runs = join(this.#root, '.cache/pi-runs');
 
@@ -105,7 +106,14 @@ class PiRoleRun {
     private readonly extensions: boolean,
   ) {}
 
+  /** Файл роли — всегда из u7-school, а не из `cwd` (репо пакета ролей не держит) */
+  get roleFile(): string {
+    return join(this.#root, '.pi/agents', `${this.role}.md`);
+  }
+
   async run(): Promise<PiUsage> {
+    if (!(await Bun.file(this.roleFile).exists()))
+      throw new Error(`Роль не найдена: ${this.role} (${this.roleFile})`);
     await mkdir(join(this.#runs, 'sessions'), { recursive: true });
     const out = join(
       this.#runs,
@@ -128,7 +136,7 @@ class PiRoleRun {
         '--session-id',
         this.label,
         '--append-system-prompt',
-        join(this.cwd, '.pi/agents', `${this.role}.md`),
+        this.roleFile,
         await readFile(this.promptFile, 'utf8'),
       ],
       { cwd: this.cwd, stdout: Bun.file(out), stderr: 'pipe' },

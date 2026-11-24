@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { PiUsage } from './pi-role';
+import { join, resolve } from 'node:path';
+import { PiRoleRun, PiUsage } from './pi-role';
 
 const assistant = (usage: object, text = '', stopReason = 'stop') =>
   JSON.stringify({
@@ -85,5 +86,21 @@ describe('PiUsage.fromJsonl', () => {
     expect(u.turns).toBe(0);
     expect(u.hitRate).toBe(0);
     expect(u.answer).toBe('');
+  });
+});
+
+describe('PiRoleRun.roleFile', () => {
+  const root = resolve(import.meta.dir, '..');
+  const run = (role: string, cwd: string) =>
+    new PiRoleRun(role, 'prompt.md', 'deepseek/deepseek-flash', 'l', cwd, true);
+
+  it('роль — из u7-school, даже если --cwd в чужом репо', () => {
+    expect(run('migrator', '/home/nur/dev/tools/dmg/dmg-ui').roleFile).toBe(
+      join(root, '.pi/agents/migrator.md'),
+    );
+  });
+
+  it('неизвестная роль — отказ до запуска pi', async () => {
+    await expect(run('нет-такой', root).run()).rejects.toThrow('нет-такой');
   });
 });

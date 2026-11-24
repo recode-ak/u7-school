@@ -117,9 +117,12 @@ Sonnet дважды упал на гейте по одной причине — 
 
 `dmg-ui` зелёный на новом `dmg-core`; решения и каталог правил — контракт для фаз 4–9.
 
-- [ ] Task: Базовая линия `dmg-ui`
-    - [ ] `bun run check`, `bun run browser`, `bun run smoke` на `b0a3f9c`; числа — в этот план
-- [ ] Task: `pi-role.ts`: роль из u7-school при `--cwd` в чужом репо (TDD; до первого запуска flash)
+- [x] Task: Базовая линия `dmg-ui`
+    - [x] `bun run check`, `bun run browser`, `bun run smoke` на `b0a3f9c`; числа — в этот план
+    - Итог (2026-11-25): `check` — зелёный, 5294 pass / 0 fail / 261 файл, 17081 `expect`, 22 снимка, 12 с (тесты 8,4 с); `browser` — 43 pass / 9 файлов, 24 с; `smoke git+file:///…/dmg-ui#v0.5.1` — ok, 11 входов, 5 с
+    - Ловушка для фазы 10: `smoke` требует у `devDependencies.dmg-core` адрес `git+…#v*` — на SHA из 3a он откажет до тега `dmg-core` `v0.8.0`
+- [x] Task: `pi-role.ts`: роль из u7-school при `--cwd` в чужом репо (TDD; до первого запуска flash)
+    - Роль — всегда `.pi/agents/` u7-school (`PiRoleRun.roleFile`); неизвестная роль — отказ до запуска pi; +2 теста
 - [ ] Task: 3a — переход (механик, flash)
     - [ ] `devDependencies` → `git+file:///…/dmg-core#<SHA фазы 2>`, `peerDependencies` → `^0.8.0`
     - [ ] Глубокие импорты образца `screen` (`ui-graph-provider.test.ts`); текст о `todo/contract.ts` в `decisions.md`
