@@ -81,7 +81,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - `ArchChecker.of(ScreenArch)` чист со слоями по модулям `screen`;
 - новых упоминаний `dmg-ui` нет: `git diff 0d16cd6 | rg '^\+.*dmg-ui'` пуст.
 
-## Фаза 2: `dmg-core` — отступление через долг, проект без каталогов фреймворка, документы
+## Фаза 2: `dmg-core` — отступление через долг, проект без каталогов фреймворка, документы [checkpoint: 9d66ddaa1]
 
 Р-3 в, г, д, е. Части: 2a — код, 2b — документы.
 
@@ -104,7 +104,8 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Из ревью фазы 1: `graph-extension.md` §4 «Образец» (`:62-63` — два слоя `screen`/`screen-code`), шаг 5 и ловушки; `covers` + `src/testing/example/screen-code/**`; `guides/index.md:5`, `llms.txt:37`, `README.md:105` — `screen-code/`
     - Итог: `check` (2235 pass), `docs:covers --strict`, `e2e` зелёные; D-111 уточнён под код; «реализаций» → «реализаций фреймворка» в ARC-13
 - [x] Task: Ревью (`dmg-reviewer`) — без `error`; правки — `dmg-core@4fb9e13`: тест R42 (`others: 'none'` с `debt`), CODE-04 ×3, ловушка `debt` в `graph-extension.md` §6, устаревший glob в ARC-12, `DEBT-6` (`DebtChecker` не сверяет `idPrefix`, было до фазы); итог 2236 pass
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — отступление через долг и проект без домена' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — отступление через долг и проект без домена' (Protocol in workflow.md)
+    - SHA фазы: `dmg-core@4fb9e13` (2a `4ab3899`, 2b `eaa30f2`, ревью `4fb9e13`) — для 3a
 
 **Критерии приёмки:**
 - `check`, `e2e`, `docs:covers --strict` `dmg-core` зелёные;
