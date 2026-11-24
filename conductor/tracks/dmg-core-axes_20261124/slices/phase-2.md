@@ -209,3 +209,12 @@ ARC-11 (текст, override, фикстура), DOM-11 (текст), ARC-09 (и
 ---
 
 ## Отчёты
+
+**Перекладка** (`migrator`, Sonnet). Шаги 1–10 по брифу; `check` — 2082 pass / 176 файлов, `e2e` ok; `biome` на `example.app.ts` под override домена чист. Отступления (приняты ревьюером):
+- правила шага 2 задевали id модулей графа (`'example/todo/createTask'` в `src/graph/domain/*.test.ts`, `screen.test.ts`, `graph-extension.md:66`, `graph.md:28`) — id возвращены, переписаны только пути;
+- `backend/{todo,users}/*.module.ts`: `../../shared/app-user` → `../../platform/kernel/app-user` — бриф пропустил;
+- `lint-fixtures` — 26 файлов, а не 21 (ошибка счёта брифа); 2 из них git видит как D+A — изменился только импорт.
+
+**Ревью** (`dmg-reviewer`, Opus): error и major нет; переезды и цели импортов сверены скриптом по таблице A — 0 расхождений. Minor исправлены исполнителем: JSDoc `example.arch.ts` (вернуть фразу о составе, единая форма путей), `guides/app.md:29` (`backend/<m>/index.ts`), `guides/index.md:5` и `llms.txt:47` (путь `platform/domain/example.app.ts`). Вхождение `app-sources.ts:20` в расширенном `rg` — исключение наравне с `decisions.md:38` (форма из раздела B брифа). Оставлены верно: `guides/app.md:47` (раскладка каркаса, фаза 4), `decisions.md:496` (путь от корня домена).
+
+**Вне границ — треку 3 (u7-school):** `platform/core/src/ui/ui-app.test.ts:4` и `ui-controller.test.ts:2` импортируют `dmg-core/testing/example/todo/contract` — при подъёме тега перейти на вход `dmg-core/testing/example` (D-101). Покрыто D-106 «Что сломано» (6). Дублей вне границ нет.

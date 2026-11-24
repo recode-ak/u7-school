@@ -68,11 +68,12 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `shared` → `platform/kernel`; `todo`, `users`, `example.app.ts` → `platform/domain/…`; `app/<m>` → `backend/<m>`; `app/*.ts` → `runners/assembly`; `runner` → `runners/cli`; `screen/`, `example.{arch,graph}.ts`, `index.ts` — на месте
     - [x] Пути в фигурных скобках, которые не ловит `rg` критерия: ARC-11 (`rules.md`, `testing/example/{todo,users}`), override учебного домена в `biome.json`; DOM-11 (`F.*` / `shared` → `kernel`) — бриф фазы 1, вопрос 4 и ревью
     - Сверх плана: `lint-fixtures` (21 файл), исключение ARC-09 в `biome.json`, расширенный `rg` в критериях брифа; `screen → runners/assembly` — передано фазе 5
-- [ ] Task: Перекладка (`migrator`)
-    - [ ] `git mv` по таблице; импорты внутри примера и в 29 исходниках вне его; `src/testing/index.ts`; `example.arch.ts` — каталоги в текущем API
-    - [ ] Ссылки в документах, скиле, ролях, `llms.txt`, `README.md` (≈180 в 39 файлах); `covers:`; `@see`; `biome.json` пакета; заголовок `app-sources.ts`
-- [ ] Task: Ревью (`dmg-reviewer`): только diff, по чек-листу «путь ↔ таблица»
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Учебное приложение в форме single' (Protocol in workflow.md)
+- [x] Task: Перекладка (`migrator`) `dmg-core@23ba554`
+    - [x] `git mv` по таблице; импорты внутри примера и в 30 исходниках вне его; `src/testing/index.ts`; `example.arch.ts` — каталоги в текущем API
+    - [x] Ссылки в документах и `llms.txt` (скил, роли, `README.md` правок не требовали — бриф); `covers:`; `@see`; `biome.json` пакета; `lint-fixtures`; заголовок `app-sources.ts`
+- [x] Task: Ревью (`dmg-reviewer`): только diff, по чек-листу «путь ↔ таблица» — error/major нет, minor исправлены (бриф, «Отчёты»)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Учебное приложение в форме single' (Protocol in workflow.md)
+    - Итог: `check` — 2082 pass / 0 fail / 176 файлов, `e2e` ok, критерий `rg` пуст; `ExampleArch`, `ScreenArch` чисты
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные;
