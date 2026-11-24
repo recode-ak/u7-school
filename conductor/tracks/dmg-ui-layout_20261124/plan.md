@@ -98,11 +98,12 @@ Sonnet дважды упал на гейте по одной причине — 
     - Red: 2212 pass / 15 fail / 2227 тестов — R19–R40 (R39 охранный, зелёный), R34/R35 переписаны, ожидания `layer-checker.test.ts:1194`, `:1317`; R41 — шаг `e2e`
 - [x] Task: 2a — реализация (автор пакета) — `dmg-core@4ab3899`
     - Итог: 2235 pass / 0 fail / 181 файл, удалений нет; `check`, `e2e` зелёные; R22 — правка фикстуры тест-дизайнером (`undefined` → значение по умолчанию)
-- [~] Task: 2b — документы (автор пакета)
-    - [ ] `rules.md` (ARC-12, ARC-13, ARC-16), `guides/graph-extension.md` (слой по модулям, вход, отступление, проект без домена), `reference/layers.md`, `concepts/layers.md` («Почему так»)
-    - [ ] `D-111` (Р-3 в–е) с «Что сломано»; `verified:` у затронутых документов
-    - [ ] Из ревью фазы 1: `graph-extension.md` §4 «Образец» (`:62-63` — два слоя `screen`/`screen-code`), шаг 5 и ловушки; `covers` + `src/testing/example/screen-code/**`; `guides/index.md:5`, `llms.txt:37`, `README.md:105` — `screen-code/`
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: 2b — документы (автор пакета) — `dmg-core@eaa30f2`
+    - [x] `rules.md` (ARC-12, ARC-13, ARC-16), `guides/graph-extension.md` (слой по модулям, вход, отступление, проект без домена), `reference/layers.md`, `concepts/layers.md` («Почему так»)
+    - [x] `D-111` (Р-3 в–е) с «Что сломано»; `verified:` у затронутых документов
+    - [x] Из ревью фазы 1: `graph-extension.md` §4 «Образец» (`:62-63` — два слоя `screen`/`screen-code`), шаг 5 и ловушки; `covers` + `src/testing/example/screen-code/**`; `guides/index.md:5`, `llms.txt:37`, `README.md:105` — `screen-code/`
+    - Итог: `check` (2235 pass), `docs:covers --strict`, `e2e` зелёные; D-111 уточнён под код; «реализаций» → «реализаций фреймворка» в ARC-13
+- [~] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — отступление через долг и проект без домена' (Protocol in workflow.md)
 
 **Критерии приёмки:**
