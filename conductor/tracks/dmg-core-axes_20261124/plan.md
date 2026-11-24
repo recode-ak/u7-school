@@ -189,6 +189,8 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ## Фаза 7: Документы — оси, сценарии роста, гайды
 
+Бриф и итог — [slices/phase-7.md](./slices/phase-7.md).
+
 - [x] Task: Concept и reference (автор пакета) `dmg-core@d073fcc`
     - [x] `concepts/layers.md`: схема, «Как это работает», «Сценарии роста» (правило Р-10, статусы `GR-01`, `GR-02`), «Почему так» строками «правило → сценарий → `D-NN`»
     - [x] `reference/layers.md` §1, §2 (таблица видимости слоёв), §5, §6
@@ -200,8 +202,10 @@ Sonnet дважды упал на гейте по одной причине — 
 - [x] Task: Сверка `verified:` у документов, устаревших после фаз 2–6 — `dmg-core@269f105`, `b879272`
     - Хвосты Ф5 (ревью): `concepts/layers.md:50` («импорты корня сборки и раннеров» — теперь все слои), `reference/layers.md` без таблицы видимости (D-107 ссылается), D-107 (6) — пустой список каталогов тоже ARC-13, `graph-extension.md:52` — `entries` и у слоя не по модулям; ARC-08 раннер → другой раннер-процесс свободен — решить (GR-01) или строка в D-107; несуществующий `project` — пустой обход без сигнала; `docs:covers`: `concepts/{layers,manifests,reading-a-module,rule-placement}.md`, `reference/testing.md`
     - Итог: все закрыты. Раннер → раннер — строка в D-107 и `reference/layers.md` §2 (раннеры — один слой; границу пакетов держат ARC-14/15; GR-01 — о модулях). Несуществующий `project` — исключение `LayerMap` (`269f105`, +1 тест; три теста на «пустом проекте» `/нет` — во временном каталоге), строка в «Что сломано» D-107. `docs:covers --strict` чист; `check` 2195/0
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Документы' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`) — правки `dmg-core@cb7599f`; `check` 2195/0, `e2e` ok
+    - error нет; 3 major (`transport.md` обещал удалённый модуль, ARC-16 «без раннеров» ×2), 8 minor; повторное ревью — закрыто; таблица — бриф
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: Документы' (Protocol in workflow.md)
+    - Итог: `check` — 2195 pass / 0 fail, `e2e` ok, `docs:covers --strict` чист, `rg 'пакет приложения'` пуст, `GR-99` ловится
 
 **Критерии приёмки:**
 - `bun run check` зелёный; `bun run docs:covers --strict` без предупреждений;
@@ -216,6 +220,8 @@ Sonnet дважды упал на гейте по одной причине — 
 - [ ] Task: Замены и тесты, которые сверяют тексты сообщений (механик)
     - Хвост ревью Ф4: `docs/reference/naming.md:56,70` — заполнитель `<app>/<m>/` → `<backend>/<m>/`
     - Хвост ревью Ф6: «платформа», «единица платформы» в `src/arch/unit-checker.ts:26,64` и `unit-checker.test.ts` → «платформа приложения»
+    - Хвост ревью Ф7: `DEBT-5` упомянут в `transport.md` и `extract-module.md`, а `debt.md` не входит в tarball — «шов не реализован (реестр долга пакета, DEBT-5)» или оставить
+    - Хвост ревью Ф7 (Р-10): «модуль можно вынести, меняется только транспорт», «готов к выносу» — `docs/guides/facade.md:25`, `docs/concepts/uc-path.md:52`, `docs/concepts/transport.md:58`, `docs/concepts/domain.md:77`, `README.md:27` → «предусмотрено (D-28), шва нет — `DEBT-5`»
 - [ ] Task: Ревью (`dmg-reviewer`): только diff
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8: Словарь' (Protocol in workflow.md)
 
