@@ -185,9 +185,10 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ФР-4. Части: 5a — код экранов и исполнитель, 5b — представления и каналы.
 
-- [ ] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-5.md`
-    - [ ] Классы реестра модуля и сборки; ключ — Def, идентификаторы — в сборке; перекрытие `over` у модуля
-    - [ ] Таблица судьбы тестов полноты (`code-loaders`, UI-06)
+- [x] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-5.md`
+    - [x] Классы реестра модуля и сборки; ключ — Def, идентификаторы — в сборке; перекрытие `over` у модуля
+    - [x] Таблица судьбы тестов полноты (`code-loaders`, UI-06)
+    - Итог: сборки `AppCodeLoaders`/`AppChatViews`/`AppPageViews`/`AppExampleViews` на `ModuleRegistries`, проверка — `UiCompleteness` (UI-06); модули приложения — хозяева сторис, их экранов, уведомлений и экранов входов (Б-4); мост графа до фазы 6 — `presented()` у сборок (Б-8); `PageClient`, `ChatExamples` — в 5a (потребители кода); `UiServer` кода не берёт — `UiNotifier`; D-UI-118 правится на месте (Б-13); Т-1…Т-8 → A, стратегических нет
 - [ ] Task: 5a — red-тесты и реализация (`dmg-test-designer`, автор пакета)
     - [ ] `CodeLoaders` модуля; сборка: нет реестра, лишний, два реестра одного модуля — отказ с именами
     - [ ] `ScreenRuntime`, `UiServer`, `ScreenPreview`, `ExamplePreview`, `RuntimeKit`, `ui-cut-scene`
