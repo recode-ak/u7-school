@@ -341,3 +341,11 @@ ARC-02 (линтер kernel и домена), ARC-07/ARC-08 (пути шабло
 Стратегических нет. Тактика решена: решения 2, 4, 5 (вариант «а»), 7, 9. Для ревью: если `kernel` в `single` должен иметь `index.ts` (вариант «б»), правка — один файл шаблона, импорт `kernel` в `single` и, за границами, учебное приложение (Ф2).
 
 ## Отчёты
+
+### Автор пакета (Opus), 4a — `dmg-core@8a85b5d`
+
+- Red: 41 (28 unit — старые значения и пути; 13 случаев e2e карты линтера `single`). Тесты `main.test.ts` с явной раскладкой «как у single» прошли сразу.
+- Green (гейт оркестратора): `check` 2085 pass / 0 fail / 176 файлов (2084 − 1 TST-08 + 1 «сборка импортирует AppUser из kernel» + 1 e2e `wire.ts` → TST-07); `e2e` ok. Предупреждения `docs:covers` — прежний хвост Ф2.
+- Критерии 4a: diff `.monorepo.test.ts` пуст; в e2e изменён только `SINGLE_VIOLATIONS`; `rg` 4a пуст (строже: в `monorepo()` путь — шаблон `${domain}/shared`); `src/arch`, `src/testing`, `kinds/*.ts` не менялись.
+- Удалён (TST-08): `project-scaffold.test.ts` «CallerResolver — результат с отказом делегирования».
+- Отступления: JSDoc `appUser()` — D-53, D-106 в первом предложении (CODE-04), шаблон общий — JSDoc `app-user.ts` monorepo тоже изменился; `README.md:73` (пути `gen module` по умолчанию); `layout.test.ts:80-85,106,123-132,147` — под новые значения и критерий; JSDoc `GenLayout` сжат (CODE-04); проверка порядка ключей `gen` в тесте `dmg-core.json`.
