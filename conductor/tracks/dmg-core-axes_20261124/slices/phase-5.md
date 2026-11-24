@@ -596,3 +596,15 @@ ARC-02, ARC-04, ARC-06, ARC-07, ARC-08, ARC-13, TST-07, MAN-01, MAN-06, MAN-10 (
 - Критерии: `rg "AssemblyChecker|AssemblyPlaces|DomainEntries" src docs -g '!docs/decisions.md'` пуст; `rg "imports\(" src/arch/file-checker.ts` пуст; `rg "layout\.module\(m\)|root: join"` находит только проверки отсутствия в `project-scaffold{,.monorepo}.test.ts`.
 - Доопределено (тестами не закреплено): `ProviderRuleChecker` строится раньше `LayerChecker` (неверный ID — отказ до разбора мест слоёв); шаблон `layout` → `ModuleLayout` для `FileChecker` — приватный статический `ArchChecker.modules(dirs)`; наружу из `dmg-core/arch` — только тип `FrameworkDirs`, `LayerPlaces` не экспортируется; слитые импорты из одного модуля (`{ TaskAr, type TaskState }`).
 - `decisions.md` (D-107, в т. ч. пункт о глубоком пути `screen.arch`) — в 5c.
+
+### Red-тесты 5c (`dmg-test-designer`, Opus high)
+
+- Файлы: `lint-map.test.ts` — тест «домен: сообщение называет kernel приложения» переписан в «домен: одна секция — белый список с kernel приложения, без группы выходов» (`toEqual` строки ARC-02; +0 вместо +1 брифа — без дубля); `validate.test.ts` — «module: имя app зарезервировано — отказ, и с --adopt» (`toBe` текста решения 18); `project-scaffold.e2e.test.ts` — удалены `escape-runners.ts`, `escape-backend.ts` в `SINGLE_VIOLATIONS` и `MONOREPO_VIOLATIONS` (−4, покрыто `layer-checker.test` «домен → реализация, сборка, раннер — ARC-02» и e2e `escape.ts` 5b).
+- Red (гейт оркестратора): `bun test` — 2135 pass / 2 fail (оба red по существу: вторая секция `escapes`; нет отказа). После реализации ожидается 2137 pass.
+
+### Автор пакета (Opus high), 5c — `dmg-core@b1d3f9a`, `verified:` — `068c795`
+
+- Green (гейт оркестратора): `check` 2137 pass / 0 fail / 176 файлов; `e2e` ok. Итог фазы: 2093 → 2137 (5a +76, 5b −29, 5c −3). Red-тесты не менялись.
+- `docs:covers`: пять прежних предупреждений на Ф7 (`concepts/manifests.md` ×2, `concepts/reading-a-module.md`, `concepts/rule-placement.md`, `reference/testing.md`); у `guides/project.md` — нет.
+- Критерии: `rg "escapes|escapesTitle" src` пуст; «зарезервирован» в `rules.md`/`project.md` — только `project.md:116` про `app`; остатков «относительного выхода» и резерва `backend`, `runners` вне `decisions.md` нет.
+- Сверх брифа: `reference/naming.md:102` — отказ `gen module app` в справочнике генератора; D-107 (9) упоминает и перенос `screen.test.ts` (входит в tarball); D-107 (4) дополнен новыми нарушениями ARC-07/08/04/TST-07.
