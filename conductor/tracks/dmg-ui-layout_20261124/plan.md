@@ -123,9 +123,10 @@ Sonnet дважды упал на гейте по одной причине — 
     - Ловушка для фазы 10: `smoke` требует у `devDependencies.dmg-core` адрес `git+…#v*` — на SHA из 3a он откажет до тега `dmg-core` `v0.8.0`
 - [x] Task: `pi-role.ts`: роль из u7-school при `--cwd` в чужом репо (TDD; до первого запуска flash)
     - Роль — всегда `.pi/agents/` u7-school (`PiRoleRun.roleFile`); неизвестная роль — отказ до запуска pi; +2 теста
-- [ ] Task: 3a — переход (механик, flash)
-    - [ ] `devDependencies` → `git+file:///…/dmg-core#<SHA фазы 2>`, `peerDependencies` → `^0.8.0`
-    - [ ] Глубокие импорты образца `screen` (`ui-graph-provider.test.ts`); текст о `todo/contract.ts` в `decisions.md`
+- [x] Task: 3a — переход (механик, flash) — `dmg-ui@1d59f6c`
+    - [x] `devDependencies` → `git+file:///…/dmg-core#<SHA фазы 2>`, `peerDependencies` → `^0.8.0`
+    - [x] Глубокие импорты образца `screen` (`ui-graph-provider.test.ts`); текст о `todo/contract.ts` в `decisions.md`
+    - Итог: база была `dmg-core` `v0.6.3` (не 0.7.0); импорты `screen` не менялись (файлы на месте); правки — запретные сегменты клиентской сборки `examples/web` (`app/` → `backend/`, `runner/` → `runners/`) и их тесты (+1 `expect`), пути в D-UI-93 (оркестратор) и в «Нужно от `dmg-core`». `check` 5294 pass / 261 файл, `browser` 43 pass; flash — 33 хода, $0.04, 1 круг
 - [ ] Task: 3b — бриф (`dmg-tech-lead`) — `slices/phase-3.md`
     - [ ] Тексты `D-UI-116…`: оси и слои фронта; реестры на модуль и граф без реализаций; папки сторис, граница модулей, вспомогательный модуль, `NM-01`; переиспользование и отступление; `GR-UI` и форма решения
     - [ ] Пометки «Заменено» и «Уточнено»: D-UI-1, 6, 32, 50, 58, 110, 112, 113 и решения о `presents`, UI-06, CH-01
