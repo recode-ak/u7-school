@@ -370,3 +370,13 @@ ARC-14, ARC-15, ARC-16; ARC-13 (отказы `LayerMap` — без измене�
 6. `UnitMap`: шаблоны без `./` и `/` в конце, не-строки отбрасываются, единицы по `dir`.
 7. `SpecifierKind` — приватный алиас (`naming.md`: экспортируемые типы — в `*.types.ts`).
 8. Файлы внешних модулей (`foreign`, D-37) `UnitChecker` не пропускает, в отличие от `LayerChecker`; бриф молчит — ревью.
+
+### 6b — `dmg-core@f13ce53`, `verified:` `guides/project.md` — `82051a4`
+
+**Red-тесты** (`dmg-test-designer`, Opus high): новых тестов нет (2188). Переписаны: e2e `ArchChecker на monorepo` — точный список из шести (+ARC-15 `escape.ts`, +ARC-14 `probe-runner-be.ts`); ожидание строки `graphEntry` в шаблоне `arch-check` обоих профилей; помощник `layer-checker.test` — `new LayerChecker(map, at)`; литералы `ArchApp` — поле. E2e каркаса остаётся на ссылках: ARC-14 по спецификатору и ARC-15 по пути возникают и так; «мимо `exports`» держат `unit-checker.test` и `consumer-e2e.sh`. Шапка e2e уточнена (ссылки = hoisted).
+
+**Реализация** (автор, Opus high): `check` 2188/0, `e2e` ok; мутация стража (`--linker hoisted`) — выход 1 «e2e: monorepo — установка не изолированная». Решения сверх брифа:
+1. `LayerChecker(map, Pick<LayerPlaces, 'entry' | 'testing'>)`; `inProject` — одно место, `SourceScan.inProject` (дубль 6a снят).
+2. D-108 «Что сломано»: «общий `node_modules`» → «hoisted или зависимости корня»; «`single` не затронут» → «в `single` новых нарушений нет — только поле `graphEntry`».
+
+**Отклонение:** в `consumer-e2e.sh` второй `bun install` — сразу после `gen` (иначе ARC-15 на `@acme/be-todo`: `gen` вписывает зависимость, установка шла после `arch:check`). E2e повторяет порядок гайда (`guides/project.md`: `bun install` после `gen module`). Для пользователя: в `monorepo` после `gen module` без `bun install` красный и `arch:check` (с подсказкой `bun install`).

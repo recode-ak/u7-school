@@ -163,17 +163,19 @@ Sonnet дважды упал на гейте по одной причине — 
 - [x] Task: Бриф (`dmg-tech-lead`): классификация спецификаторов; поле пути входа графа; ось слоя для ARC-16; фикстуры на настоящей установке workspaces — [slices/phase-6.md](./slices/phase-6.md)
     - Части: 6a проверяющий единиц (не подключён), 6b подключение и `ArchApp.graphEntry`; ревью — после 6b
     - Фикстура — `bun install --offline --linker isolated`, зависимости `workspace:*` и `file:` (сеть не нужна, ~5 мс); `consumer-e2e.sh` — линкер явно
-- [~] Task: Red-тесты на мини-монорепо во временном каталоге (`dmg-test-designer`)
+- [x] Task: Red-тесты на мини-монорепо во временном каталоге (`dmg-test-designer`)
     - 6a: 44 теста (`unit-checker` 35, `unit-map` 7, `import-specifier` 2), фикстура `Monorepo` на изолированной установке — коммит вместе с реализацией `dmg-core@476092d`
-    - [ ] ARC-14: необъявленная зависимость; `devDependencies` в рабочем коде
-    - [ ] ARC-15: относительный путь за границу пакета (рабочий и тестовый код); импорт мимо `exports`; помощник теста не через `/testing`
-    - [ ] ARC-16: `package.json` платформы объявляет реализацию; вход графа тянет реализацию
-    - [ ] Без нарушений: встроенные модули, `#imports`, собственное имя пакета, `import type`; `single` — проверки молчат
-- [~] Task: Реализация (автор пакета)
+    - 6b: новых нет; переписаны e2e `ArchChecker на monorepo` (список из шести), шаблон `arch-check`, помощник `layer-checker.test`, литералы `ArchApp` — коммит вместе с реализацией `dmg-core@f13ce53`
+    - [x] ARC-14: необъявленная зависимость; `devDependencies` в рабочем коде
+    - [x] ARC-15: относительный путь за границу пакета (рабочий и тестовый код); импорт мимо `exports`; помощник теста не через `/testing`
+    - [x] ARC-16: `package.json` платформы объявляет реализацию; вход графа тянет реализацию
+    - [x] Без нарушений: встроенные модули, `#imports`, собственное имя пакета, `import type`; `single` — проверки молчат
+- [x] Task: Реализация (автор пакета)
     - 6a `dmg-core@476092d` — `ImportSpecifier`, `UnitMap`, `UnitChecker`, `SourceScan.specifiers`, `LayerMap.axesIn`, не подключён; `check` 2188/0, `e2e` ok
-    - [ ] Проверяющий единиц в `src/arch`, подключение в `ArchChecker`; шаблон `arch-check` каркаса
-    - [ ] `rules.md` — столбец «Проверка»
-- [ ] Task: Ревью (`dmg-reviewer`)
+    - 6b `dmg-core@f13ce53` — подключён, `ArchApp.graphEntry`, один `LayerMap`, `consumer-e2e.sh` на изолированной установке со стражем; `verified:` project.md — `dmg-core@82051a4`; `check` 2188/0, `e2e` ok
+    - [x] Проверяющий единиц в `src/arch`, подключение в `ArchChecker`; шаблон `arch-check` каркаса
+    - [x] `rules.md` — столбец «Проверка»
+- [~] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: Единица выноса' (Protocol in workflow.md)
 
 **Критерии приёмки:**
