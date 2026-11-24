@@ -398,3 +398,11 @@
 ## Отчёты
 
 <!-- отчёты авторов и ревьюера — сюда по ходу фазы -->
+
+### 4a — автор пакета (Opus), `dmg-ui@3a17420`
+
+- 13 мест `...ExampleArch` → `UiScene.appOf` / `{ def: ExampleAppDef, providers }`; новый `packages/core/testing/scene/scene-entry.ts`; `SCENE_DIR` из `import.meta.dir`, без `node:path`.
+- Три `.arch.ts` по Б-7 без `channels`/`layers`.
+- Сверх брифа: комментарий шапки `example-dialog.arch.test.ts:6`.
+- Замечено: комментарий «Привязке нужны `ExampleArch`» в `checks/core-import-scanner.ts:235`, `:367` устарел — поправить в 4b; `ui-server.fixture.ts` с `node:*` — до фазы, зона `core/testing` не под запретом.
+- Гейт оркестратора: `check` 5294 pass / 0 fail / 261 файл; `rg '\.\.\.ExampleArch'` пусто.
