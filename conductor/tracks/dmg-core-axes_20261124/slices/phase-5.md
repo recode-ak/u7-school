@@ -566,3 +566,18 @@ ARC-02, ARC-04, ARC-06, ARC-07, ARC-08, ARC-13, TST-07, MAN-01, MAN-06, MAN-10 (
 - Удаления — по таблице TST-08; итог `pass` и разница с базой 2093 — в отчёт.
 
 ## Отчёты
+
+### Red-тесты 5a (`dmg-test-designer`, Opus high)
+
+- Файлы: `src/arch/layer-checker.test.ts` (новый, 67), `provider-rule-checker.test.ts` (+5, один — страж SCR-01 + SCR-02, зелёный сразу), `src/gen/layout.test.ts` (+4 `dirs()`), `arch.fixture.ts` — `LayerProvider(name, layers, rules?)`.
+- Red (гейт оркестратора): `bun test src/arch src/gen` — 443 pass, 9 fail, 1 error (`layer-checker.test.ts` — нет модулей). После реализации ожидается 2169 pass.
+- Порядок нарушений: по пути файла от `project`, внутри файла — по импортам, у одного импорта вход раньше `dependsOn`. Импортёр вне слоёв — метка `(вне слоёв)`.
+- Сверх брифа (по его решениям): раннер → реализация внешнего — ARC-08; реализация → реализация внешнего — ARC-06; отказ «раннер = сборка»; `entries` к слою не по модулям; `sees` к слою другого поставщика; состав `FRAMEWORK_LAYERS`. `LayerMap` напрямую не тестируется — отказы через `LayerChecker`.
+- Точные тексты нарушений и отказов — в тестах (решение 12 зафиксировано тестами).
+
+### Автор пакета (Opus high), 5a — `dmg-core@ec9dc13`
+
+- Green (гейт оркестратора): `check` 2169 pass / 0 fail / 177 файлов (2093 + 76); `e2e` ok. `docs:covers` — два прежних предупреждения (`graph-extension.md` — 5b, `reference/graph.md` — Ф7).
+- Критерий «не подключён»: `rg "LayerChecker|LayerMap" src -g '!src/arch/layer-*'` пуст; diff по `arch-checker.ts`, `assembly-checker.ts`, `file-checker.ts`, `src/cli`, `example.arch.ts`, `screen.arch.ts` пуст.
+- Red-тесты не менялись.
+- Доопределено (тестами не закреплено): ARC-13 из `LayerMap.issues` идут в отчёте первыми; `OUTSIDE_ACCESS` (решение 5) и `IMPLEMENTATION_LAYERS` (решение 7) — данные в `framework-layers.ts`; лишние отказы `LayerMap` — слой объявлен поставщиком дважды, `{m}` у слоя поставщика не по модулям; у слоя поставщика по модулям корня нет (корень только у домена); сверка ID — внутренний класс `ProviderIds` в `provider-rule-checker.ts`.
