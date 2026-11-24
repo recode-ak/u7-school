@@ -102,7 +102,8 @@ Sonnet дважды упал на гейте по одной причине — 
 
 Большая фаза (`app-sources.ts` — 1037 строк шаблонов): не уложилась в сессию — делится на `single` и `monorepo`.
 
-- [ ] Task: Бриф (`dmg-tech-lead`): файлы каркаса обоих профилей по таблице раскладки spec; карта линтера
+- [x] Task: Бриф (`dmg-tech-lead`): файлы каркаса обоих профилей по таблице раскладки spec; карта линтера — [slices/phase-4.md](./slices/phase-4.md)
+    - Части: 4a `single` (значения по умолчанию, каркас), 4b `monorepo` и карта линтера; ревью — после 4b
 - [ ] Task: Red-тесты каркаса и линтера (автор пакета)
     - [ ] `project-scaffold.test`, `.monorepo.test`: пути, workspaces `platform/*`, `backend/*`, `runners/*`, пакеты `@<scope>/{kernel,domain,assembly,cli}`, `be-<m>`
     - [ ] `lint-map.test`: ARC-02 для `kernel` и для домена (пропускает `kernel`)
@@ -116,7 +117,7 @@ Sonnet дважды упал на гейте по одной причине — 
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные: оба профиля, `init` → `gen module|aggregate|uc` → `call` → `check` проекта;
-- `rg "src/runner/|src/app/|domain/shared|modules/\*" src/cli src/gen scripts` пуст;
+- `rg "src/runner/|src/app/|domain/shared|modules/\*" src/cli src/gen scripts -g '!scripts/*-check.test.ts'` пуст (в `*-check.test.ts` `src/app/` — исходники пакета, бриф, расхождение 1); `rg "app/src|modules/|domain/src|src/domain/|@acme/app\b|src/runner\b" src/cli/scaffold scripts/consumer-e2e.sh` пуст;
 - удаления тестов — строками «что защищал → где покрыто».
 
 ## Фаза 5: Проверяющий слоёв
