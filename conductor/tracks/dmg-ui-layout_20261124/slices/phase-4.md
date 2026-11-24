@@ -406,3 +406,12 @@
 - Сверх брифа: комментарий шапки `example-dialog.arch.test.ts:6`.
 - Замечено: комментарий «Привязке нужны `ExampleArch`» в `checks/core-import-scanner.ts:235`, `:367` устарел — поправить в 4b; `ui-server.fixture.ts` с `node:*` — до фазы, зона `core/testing` не под запретом.
 - Гейт оркестратора: `check` 5294 pass / 0 fail / 261 файл; `rg '\.\.\.ExampleArch'` пусто.
+
+### 4b — red-тесты (`dmg-test-designer`, Opus, high)
+
+- +30 тестов (C-01 и C-03 разделены надвое): `ui-layers.test.ts` (V-01…V-16, D-01, D-02, S-01), `ui-graph-provider.test.ts` (N-01…N-04, C-01…C-03), `rule-catalog.test.ts` (R-01, R-02). Red: 24 по сути + NM-01 (нет `ui-layers.ts`); зелёные охранные V-01, V-03, V-05, V-07, V-10, N-03.
+- Ожидания мини-проекта проверены на временной копии с поддельным `layers()` по Б-1 — 18/18 зелёные (тексты совпадают с `LayerChecker`).
+- Отступления (приняты оркестратором):
+  - каналы в тестах — `dialog`, `voice` на базе `dialog`, `site` (не `chat`/`telegram`/`web`): `ChannelWordScanner` запрещает слова канала в `packages/core/src` (D-100); то же — для `ui-layers.ts`;
+  - V-12 красный до реализации: строки по импортёру без фильтра ID — ловит ARC-08 при забытом `seenBy: runner`;
+  - S-01 требует ключи `ui`, `fe-app`, `fe-logic` в `app.layers` сцены; N-04 — `perModule` `fe-logic` без повтора.
