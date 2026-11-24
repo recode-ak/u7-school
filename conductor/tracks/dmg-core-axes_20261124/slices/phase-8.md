@@ -132,4 +132,12 @@
 
 ## Отчёты
 
-(механик, ревью — ниже)
+### Механик (Sonnet) — `dmg-core@55ea74c`
+
+- 56 файлов, 116+/116−. Все замены брифа; сверх таблицы по тому же словарю: `caller.md:34`, `guides/_template.md:10`, `module.md:19, 56`, `<app>/<m>` → `<backend>/<m>` в `guides/{module,job,use-case,event-reaction}.md`, `decisions.md:262` D-… «Фреймворк безопасен по умолчанию».
+- По контексту: `api-app.types.ts:8` — «по резолверу фреймворка»; `context.ts:29` — «Зависимости фреймворка в приложении»; `decisions.md:431` — без правки (`<app>` — id приложения в тексте ошибки ARC-13).
+- Остались (исключения брифа): `decisions.md:19` (D-02), `:23` (D-04), `:33`, `:40` (D-106), `:217` (цитата прежнего ARC-07); `<app>/<m>` — id графа (`reference/graph.md:67–72`, `decisions.md:408`).
+- Гейт оркестратора: `check` 2195/0, `e2e` ok, `covers --strict` после коммита — устарел `concepts/reading-a-module.md` (строки шаблонов `src/gen/kinds`), сверен, `verified:` → `6d8d208`.
+- Флак `scripts/covers-check.test.ts` «каждый путь covers находит файлы» стал стабильным (5,1–5,9 с, и в одиночном прогоне) — свой таймаут 30 с, `dmg-core@10badcd`.
+
+(ревью — ниже)
