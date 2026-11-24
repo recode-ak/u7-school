@@ -581,3 +581,18 @@ ARC-02, ARC-04, ARC-06, ARC-07, ARC-08, ARC-13, TST-07, MAN-01, MAN-06, MAN-10 (
 - Критерий «не подключён»: `rg "LayerChecker|LayerMap" src -g '!src/arch/layer-*'` пуст; diff по `arch-checker.ts`, `assembly-checker.ts`, `file-checker.ts`, `src/cli`, `example.arch.ts`, `screen.arch.ts` пуст.
 - Red-тесты не менялись.
 - Доопределено (тестами не закреплено): ARC-13 из `LayerMap.issues` идут в отчёте первыми; `OUTSIDE_ACCESS` (решение 5) и `IMPLEMENTATION_LAYERS` (решение 7) — данные в `framework-layers.ts`; лишние отказы `LayerMap` — слой объявлен поставщиком дважды, `{m}` у слоя поставщика не по модулям; у слоя поставщика по модулям корня нет (корень только у домена); сверка ID — внутренний класс `ProviderIds` в `provider-rule-checker.ts`.
+
+### Red-тесты 5b (`dmg-test-designer`, Opus high)
+
+- Файлы: удалён `assembly-checker.test.ts` (−17); переписаны `file-checker.test.ts` (−13 импортных, по строкам TST-08 → `layer-checker.test`), `arch-checker.test.ts` (+1 ARC-13 в `of()`), `arch-report.test.ts`, `project-scaffold{,.monorepo,.e2e}.test.ts`, `gen/e2e.test.ts`; перенос `example/screen/screen.test.ts` → `example/screen.test.ts`; `consumer-e2e.sh:70` → `dmg-core/testing/example/screen.arch`.
+- Red (гейт оркестратора): `bun test` — 2116 pass / 15 fail / 1 error (нет `./screen.arch`); падения — старая форма `ArchApp` (`this.layout` — функция), старый шаблон arch-check, `@see` на удалённый тест и ссылка `graph-extension.md` на старый путь. Ожидания проверены на копии с наброском реализации (`tsc` чист, 2137 + 3 теста документов). После реализации ожидается 2140 pass.
+- Отклонения от брифа: «пустой домен» — каталоги `/нет/…` из фикстуры `nowhere`, а не поля `ExampleArch` (иначе реализации todo/users вне слоёв → ARC-07); пути ARC-06 в отчётах — из шаблона `layout` (`/нет/домена/broken/broken.module.ts`); 14 импортов расхождения 7 оставлены автору (решение 13, одним куском); e2e на monorepo — точный список из четырёх, `@acme/be-probe` — ссылкой `node_modules/@acme/be-probe` → `backend/probe`.
+- Страж `ArchChecker.of(ExampleArch)` чист сейчас; при подключении без решения 13 — 16 нарушений (14 импортов + 2 из `example.app.ts`).
+
+### Автор пакета (Opus high), 5b — `dmg-core@bea5bea`
+
+- Green (гейт оркестратора): `check` 2140 pass / 0 fail / 176 файлов; `e2e` ok (смоук через `dmg-core/testing/example/screen.arch`). Red-тесты не менялись.
+- `docs:covers` после коммита: предупреждения `graph-extension.md` и `reference/graph.md` сняты; новые — `concepts/reading-a-module.md`, `concepts/rule-placement.md` (задеты 14 правок импортов `backend/todo/**`, текст сверен — импортов не описывает); прежние — `concepts/manifests.md`, `reference/testing.md`. Всё `concepts/*` и `testing.md` — на сверку `verified:` в Ф7.
+- Критерии: `rg "AssemblyChecker|AssemblyPlaces|DomainEntries" src docs -g '!docs/decisions.md'` пуст; `rg "imports\(" src/arch/file-checker.ts` пуст; `rg "layout\.module\(m\)|root: join"` находит только проверки отсутствия в `project-scaffold{,.monorepo}.test.ts`.
+- Доопределено (тестами не закреплено): `ProviderRuleChecker` строится раньше `LayerChecker` (неверный ID — отказ до разбора мест слоёв); шаблон `layout` → `ModuleLayout` для `FileChecker` — приватный статический `ArchChecker.modules(dirs)`; наружу из `dmg-core/arch` — только тип `FrameworkDirs`, `LayerPlaces` не экспортируется; слитые импорты из одного модуля (`{ TaskAr, type TaskState }`).
+- `decisions.md` (D-107, в т. ч. пункт о глубоком пути `screen.arch`) — в 5c.

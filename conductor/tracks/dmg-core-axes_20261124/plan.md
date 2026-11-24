@@ -132,6 +132,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - Сверх плана: `graphEntry` — Ф6; учебное приложение правится шире (`example.app.ts` → `contract`, 14 импортов реализаций мимо `index`, `screen.arch`/`screen.test` → `example/`, решение 14 «а»)
 - [~] Task: Red-тесты по таблице видимости spec (`dmg-test-designer`) — на каждую строку разрешённый и запрещённый импорт
     - 5a: 76 тестов (`layer-checker.test` 67, `provider-rule-checker.test` +5, `layout.test` +4) — коммит вместе с реализацией `dmg-core@ec9dc13`
+    - 5b: TST-08 −30 (`assembly-checker.test` 17, импортные `file-checker.test` 13), +1 ARC-13 в `of()`; переписаны arch-checker, arch-report, project-scaffold{,.monorepo,.e2e}, gen/e2e; перенос `screen.test.ts` — коммит вместе с реализацией `dmg-core@bea5bea`
     - [ ] Раннер-процесс → реализация (ARC-08); реализация → сборка, раннер, чужая реализация (ARC-06); сборка → реализация мимо входа (ARC-07)
     - [ ] Домен и `kernel` → реализация; `backend/app` → реализация модуля, раннер-процесс → `backend/app` — нарушения; реализация → `backend/app` разрешено; каталога `backend/app` нет — проверки молчат; `gen module app` — отказ; чужой модуль мимо `contract` и вне `dependsOn` (ARC-04); `testing` в рабочем коде (TST-07)
     - [ ] Внешний модуль; самый глубокий каталог; слой поставщика на `screen` (`SCR-02`); объявленный слой без каталога
@@ -139,6 +140,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] Пакет workspaces — по разрешённому каталогу (`@<scope>/be-<m>` из раннера → ARC-08); файл вне слоёв → слой модуля мимо `contract` (ARC-04); слой → файл проекта вне слоёв — нарушение слоя-импортёра
 - [~] Task: Реализация (автор пакета)
     - 5a `dmg-core@ec9dc13` — проверяющий слоёв, не подключён; `check` 2169/0, `e2e` ok
+    - 5b `dmg-core@bea5bea` — проверяющий слоёв подключён, `ArchApp = GraphApp & LayerPlaces`, AssemblyChecker и импорты FileChecker удалены, шаблон arch-check по новой форме; `check` 2140/0, `e2e` ok
     - [ ] Проверяющий слоёв в `src/arch`; удалить `assembly-checker*.ts`, импортную часть `FileChecker`, `DomainEntries` — по брифу
     - [ ] Новый `ArchApp`: каталоги из `GenLayout`, корень проекта, явный список раннеров, каталоги слоёв поставщиков
     - [ ] `example.arch.ts`, `screen.arch.ts`, слой в `screen-provider.ts`; шаблон `arch-check` каркаса
