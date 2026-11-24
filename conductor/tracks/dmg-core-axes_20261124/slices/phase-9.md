@@ -53,3 +53,15 @@ error нет; 3 major, 9 minor, 7 пробелов «Что сломано». `d
 - D-106: (а) статические поля `GenLayout`: `defaultCompositionRoot` → `defaultAssembly`, новое `defaultKernel`; (б) тип `GenLayoutSettings` (`dmg-core/gen`): `app` → `backend`, `compositionRoot` → `assembly`, новое `kernel`; (в) модуль `app` в `AppDef` — исключение `arch:check` (`layer-map.ts:146-150`); (г) пути учебного приложения: `example.app` → `platform/domain/example.app`, `users/*` → `platform/domain/users/*`; (д) удалён `GenLayout.module()` (Д3).
 - D-107: (е) исключения `LayerMap`: каталог слоя вне `ArchApp.project`, два слоя с одним каталогом, `layout.domain`/`layout.backend` без `{m}`; (ж) `kernel` → домен — новое нарушение ARC-02.
 - D-108: (з) пакет `workspaces` без `name` — исключение `arch:check`.
+
+## Отчёт автора (Opus) — `dmg-core@ee04f80`, `4b7733c`
+
+Все пункты, кроме Ч1/Ч2, закрыты (`4b7733c`; Д3 — `ee04f80`). `check` 2193/0 (−1, TST-08 ниже), `e2e` ok, `docs:covers --strict` чист — гейт оркестратора. Сверх брифа: Ч5 — «или объявляет их `external`» не взято: `ApiApp.ordered()` требует фабрику и у внешнего модуля (`api-app.ts:184-188`), флаг `external` в `src/app` не читается; `transport.md` §2 — «HTTP-транспорта в пакете нет: раздел — контракт»; `reference/layers.md` §6 — CLI не генерируется (D-54), отделён от http и mcp.
+
+**Эскалация Ч1/Ч2 — шов есть, `DEBT-5` неверен.** Фабрика внешнего модуля (`api-app.types.ts:10,14` — «внешний модуль — такая же фабрика») может вернуть прокси: реализация UC в `ModuleMap` — структурный тип `{ def, handle }` (`module-from-def.ts:26,32`), `handle` зовёт `ModuleApi.dispatch` (`module-api.ts:46`); `ApiApp` оборачивает его в `ModuleFacade` (`api-app.ts:124,127`) — зависимые модули не меняются. Проверено временным тестом вне репо: два `ApiApp`, транспорт `JSON.parse(JSON.stringify())`, `CreateTask`/`AssignTask` через фасад к удалённому users, отказ `USER_NOT_FOUND` восстановлен по Def. Чего нет: готового адаптера, теста, гайда, HTTP, событий между процессами; вызовы через фасад идут от `SystemCaller` — локальный `CommandReplay` повторы не отсеивает. Расходятся с кодом: `debt.md:45`, `extract-module.md` §3.4/§3.6/§4/§7, `facade.md:25`, `reference/transport.md` §4, `concepts/transport.md:58`, `README.md:27`, `llms.txt:3`. Совпадают: D-42:162, D-49:193, D-50:200, `facade.md:21`. Вопрос Нурболату — `q_99t0hwfjk8`.
+
+**Удалённые тесты (TST-08):**
+
+| Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+| `src/gen/layout.test.ts` «module — домен и реализация модуля для ArchApp.layout» | удалённый `GenLayout.module()` | метода нет; каталоги модуля — тесты `domainDir`/`backendDir` («каталоги модуля — шаблоны с {m}…», «абсолютный шаблон…», «корень «.»…»). «read — раскладка из секции gen…» переписан на `domainDir`/`backendDir` |
