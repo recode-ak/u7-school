@@ -591,3 +591,22 @@
 - ~50 тестовых файлов — механика перевода на сборку; удалений нет.
 - Гейт оркестратора: `check` 5354 pass / 0 fail / 263 файла; `browser` 43 / 9; критерии 3 (`CodeLoaders`), 4, 7, 8 — сходятся.
 - Для 5b: слово «представления» — статическим полем реестра, как `CodeLoaders.completeness`; `part()` — для `over`; сверка `views.app === app` в `Conversations` — рядом с `codes.app`.
+
+### 5b — red-тесты (`dmg-test-designer`, Opus)
+
+- Файлы: `chat-views.test.ts`, `app-chat-views.test.ts` (новый), `page-views.test.ts`, `app-page-views.test.ts` (новый), `examples/web/src/view/example-views.test.ts`, `conversations.test.ts` (V-08), `chat-graph-provider.test.ts` (G-01), `example-limits.rule.test.ts` (G-02), `example-telegram-preview.test.ts`, `example-web.arch.test.ts`.
+- +16 тестов вместо ~0 (принято): один сценарий — один тест; сверх таблицы — поиск Def вне модуля у трёх реестров, `set`/`app` сборок, `registry`/`registries`, перекрытый и двойной «база + over» реестр в сборке (Б-11), UI-06 сборки у `AppExampleViews`.
+- Удалены (TST-08): `chat-views` «presented после over» → `chat-graph-provider.test.ts:180`, G-01; `chat-graph-provider` «нет представления карточки — UI-06 в отчёте» → V-02, правило графа — `screen-without-presentation.rule.test.ts`; `example-limits` «экран без представления — CH-01 молчит» → V-02; `page-views` `presented` (2) → `page-graph-provider.test.ts:195`, `:338` / отменено; `example-telegram-preview` `presented` → V-05; `example-views` `presented` (2) → V-02, E-02, E-01; `example-web.arch` «нет представления карточки» → E-02.
+- Сверх файлов таблицы: `example-views.test.ts` — `exampleWebViews` → `exampleWebViews()` (5 мест); фикстура `node` в `conversations.test.ts` — опция `views` по области приложения.
+- `tsc`: 61 ошибка — только от ненаписанного API.
+
+### 5b — реализация (автор пакета, Opus), `dmg-ui@3abf090`
+
+- По Б-1…Б-3, Б-5, Б-6, Б-8…Б-12, Б-14, Б-15; red-тесты не правились.
+- Отступления (приняты оркестратором):
+  1. `ExampleTelegramPreview` пересобирает сборку в той же области (`of(app)` или `ofSet`), а не только `ofSet`;
+  2. `RegionFrame` держит сборку `exampleWebViews()` полем экземпляра, `titleOf` — метод;
+  3. критерий 5: `presented(` ещё в `page-graph-provider.types.ts` — тип `PagePresentedViews` (мост до фазы 6);
+  4. фильтр `ModuleRegistries.required(app)` повторён в пяти учебных функциях — кандидат на общий помощник в фазе 7;
+  5. `Conversations`: сверка `views.app !== app` вместо `views.set !== app.set`.
+- Гейт оркестратора: `check` 5370 pass / 0 fail / 265 файлов; `browser` 43 / 9; критерии 3, 4, 5, 7, 8 — сходятся; снимков в diff нет.

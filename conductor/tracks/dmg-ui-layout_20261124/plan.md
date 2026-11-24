@@ -193,10 +193,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `CodeLoaders` модуля; сборка: нет реестра, лишний, два реестра одного модуля — отказ с именами
     - [x] `ScreenRuntime`, `UiServer`, `ScreenPreview`, `ExamplePreview`, `RuntimeKit`, `ui-cut-scene`
     - Итог: `UiCompleteness`, `ModuleRegistries`, `AppCodeLoaders`; сверка области у `ScreenRuntime`, `ScreenPreview`, `UiNotifier`, `Conversations`; `PageClient`, `ChatExamples` — тип сборки; `check` 5354 pass / 263 файла (+29 тестов, удалений нет), `browser` 43/9; D-UI-118 правлен на месте
-- [~] Task: 5b — red-тесты и реализация (`dmg-test-designer`, автор пакета)
-    - [ ] `ChatViews` (`of`, `over`), `PageViews`; беседа, `PageClient`, `ChatExamples`, рендереры
-    - [ ] Привязки примера — реестры по модулям, на старых местах
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: 5b — red-тесты и реализация (`dmg-test-designer`, автор пакета) — `dmg-ui@3abf090`
+    - [x] `ChatViews` (`of`, `over`), `PageViews`; беседа, `PageClient`, `ChatExamples`, рендереры
+    - [x] Привязки примера — реестры по модулям, на старых местах
+    - Итог: `AppChatViews`, `AppPageViews`, `AppExampleViews`; `ExampleViews` по модулю; мост графа — `presented()` у сборок до фазы 6; `check` 5370 pass / 265 файлов (+16, удалено 9 по TST-08 — бриф, «Отчёты»), `browser` 43/9, снимки без изменений
+- [~] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: dmg-ui — реестры на модуль' (Protocol in workflow.md)
 
 **Критерии приёмки:**
