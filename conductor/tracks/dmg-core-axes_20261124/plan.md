@@ -62,7 +62,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - серия `GR` — в `numbering.md`;
 - код пакета не менялся: `git diff --stat 3c7234b -- src` пуст.
 
-## Фаза 2: Учебное приложение в форме `single`
+## Фаза 2: Учебное приложение в форме `single` [checkpoint: c927dac8c]
 
 - [x] Task: Бриф (`dmg-tech-lead`): таблица «старый путь → новый» по всем файлам `src/testing/example` — [slices/phase-2.md](./slices/phase-2.md)
     - [x] `shared` → `platform/kernel`; `todo`, `users`, `example.app.ts` → `platform/domain/…`; `app/<m>` → `backend/<m>`; `app/*.ts` → `runners/assembly`; `runner` → `runners/cli`; `screen/`, `example.{arch,graph}.ts`, `index.ts` — на месте
