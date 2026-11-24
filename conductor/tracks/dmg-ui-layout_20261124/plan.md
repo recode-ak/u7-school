@@ -68,10 +68,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Свой модуль — любой файл, чужой — нарушение; чужой модуль того же слоя — только через вход слоя (ссылка слоя на себя в `sees`)
     - [x] `dependsOn` к слою по модулям поставщика не применяется; префикс ID у доступа
     - Red: 549 pass / 19 fail (`src/arch`, `src/testing/example`) — R1–R17, переписанный `:870`, загрузка `screen.test.ts`; R18 — разрешающий, зелёный
-- [~] Task: Реализация (автор пакета)
-    - [ ] Тип слоя, `LayerMap`, `LayerChecker`; образец `screen`, `ScreenArch`
-    - [ ] `D-110` в `docs/decisions.md`
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Реализация (автор пакета) — `dmg-core@41f0623`
+    - [x] Тип слоя, `LayerMap`, `LayerChecker`; образец `screen`, `ScreenArch`
+    - [x] `D-110` в `docs/decisions.md`
+    - Итог: 2215 pass / 0 fail / 179 файлов (2193 + R1–R18 + 4: описание не видит сборку; `'none'` с `entries` — отказ; `'none'` с `own`; корень слоя при `'none'`), удалений нет; `check`, `e2e` зелёные
+- [x] Task: Ревью (`dmg-reviewer`) — без `error`; 2 warning, вопрос и 3 nit внесены в `41f0623`; R15 оставлен (ловит конфликт префикса только через ID доступа)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: dmg-core — слой по модулям поставщика' (Protocol in workflow.md)
 
 **Критерии приёмки:**
@@ -97,6 +98,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - [ ] Task: 2b — документы (автор пакета)
     - [ ] `rules.md` (ARC-12, ARC-13, ARC-16), `guides/graph-extension.md` (слой по модулям, вход, отступление, проект без домена), `reference/layers.md`, `concepts/layers.md` («Почему так»)
     - [ ] `D-111` (Р-3 в–е) с «Что сломано»; `verified:` у затронутых документов
+    - [ ] Из ревью фазы 1: `graph-extension.md` §4 «Образец» (`:62-63` — два слоя `screen`/`screen-code`), шаг 5 и ловушки; `covers` + `src/testing/example/screen-code/**`; `guides/index.md:5`, `llms.txt:37`, `README.md:105` — `screen-code/`
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — отступление через долг и проект без домена' (Protocol in workflow.md)
 
