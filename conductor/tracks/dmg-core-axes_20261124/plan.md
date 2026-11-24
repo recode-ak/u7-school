@@ -212,7 +212,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - `rg -n 'пакет приложения' docs/reference/layers.md docs/concepts/layers.md` пуст;
 - тест проверки документов ловит необъявленный `GR-99`.
 
-## Фаза 8: Словарь
+## Фаза 8: Словарь [checkpoint: 47249194b]
 
 Бриф и итог — [slices/phase-8.md](./slices/phase-8.md).
 
