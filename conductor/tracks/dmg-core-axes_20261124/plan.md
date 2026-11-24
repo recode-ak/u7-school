@@ -36,7 +36,7 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ---
 
-## Фаза 1: Решения и каталог правил
+## Фаза 1: Решения и каталог правил [checkpoint: b70f18abe]
 
 Только документы: решения — контракт для остальных фаз.
 
@@ -54,7 +54,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Строки ARC-14…ARC-16; новые формулировки ARC-02/06/07/08 — целевое состояние, новая лексика
 - [x] Task: Серия `GR` в `conductor/architecture/numbering.md` (u7-school)
 - [x] Task: Ревью (`dmg-reviewer`): решения против мандата — нет костылей, у каждого усложнения есть сценарий — замечаний error нет, major/minor исправлены, вопросы решены (бриф, «Ревью»)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Решения и каталог правил' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: Решения и каталог правил' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `bun run check` пакета зелёный (ID ARC-14…16 есть в `rules.md`);
