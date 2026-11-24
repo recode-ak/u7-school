@@ -189,10 +189,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Классы реестра модуля и сборки; ключ — Def, идентификаторы — в сборке; перекрытие `over` у модуля
     - [x] Таблица судьбы тестов полноты (`code-loaders`, UI-06)
     - Итог: сборки `AppCodeLoaders`/`AppChatViews`/`AppPageViews`/`AppExampleViews` на `ModuleRegistries`, проверка — `UiCompleteness` (UI-06); модули приложения — хозяева сторис, их экранов, уведомлений и экранов входов (Б-4); мост графа до фазы 6 — `presented()` у сборок (Б-8); `PageClient`, `ChatExamples` — в 5a (потребители кода); `UiServer` кода не берёт — `UiNotifier`; D-UI-118 правится на месте (Б-13); Т-1…Т-8 → A, стратегических нет
-- [ ] Task: 5a — red-тесты и реализация (`dmg-test-designer`, автор пакета)
-    - [ ] `CodeLoaders` модуля; сборка: нет реестра, лишний, два реестра одного модуля — отказ с именами
-    - [ ] `ScreenRuntime`, `UiServer`, `ScreenPreview`, `ExamplePreview`, `RuntimeKit`, `ui-cut-scene`
-- [ ] Task: 5b — red-тесты и реализация (`dmg-test-designer`, автор пакета)
+- [x] Task: 5a — red-тесты и реализация (`dmg-test-designer`, автор пакета) — `dmg-ui@0b85398`
+    - [x] `CodeLoaders` модуля; сборка: нет реестра, лишний, два реестра одного модуля — отказ с именами
+    - [x] `ScreenRuntime`, `UiServer`, `ScreenPreview`, `ExamplePreview`, `RuntimeKit`, `ui-cut-scene`
+    - Итог: `UiCompleteness`, `ModuleRegistries`, `AppCodeLoaders`; сверка области у `ScreenRuntime`, `ScreenPreview`, `UiNotifier`, `Conversations`; `PageClient`, `ChatExamples` — тип сборки; `check` 5354 pass / 263 файла (+29 тестов, удалений нет), `browser` 43/9; D-UI-118 правлен на месте
+- [~] Task: 5b — red-тесты и реализация (`dmg-test-designer`, автор пакета)
     - [ ] `ChatViews` (`of`, `over`), `PageViews`; беседа, `PageClient`, `ChatExamples`, рендереры
     - [ ] Привязки примера — реестры по модулям, на старых местах
 - [ ] Task: Ревью (`dmg-reviewer`)

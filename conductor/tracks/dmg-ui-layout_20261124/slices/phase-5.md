@@ -570,3 +570,24 @@
 ## Отчёты
 
 <!-- отчёты авторов и ревьюера — сюда по ходу фазы -->
+
+### 5a — red-тесты (`dmg-test-designer`, Opus)
+
+- Файлы: `code-loaders.test.ts` (переписан), `app-code-loaders.test.ts` (новый), `screen-runtime.test.ts`, `screen-preview.test.ts`, `ui-notifier.test.ts`, `chat-ui/.../conversations.test.ts` (R-05 — дописан в существующий файл).
+- +29 тестов вместо ~10 (принято оркестратором): один сценарий — один тест; сверх таблицы — позитивный реестр модуля, поиск вне модуля (Б-2), «вне набора» и сводный отказ сборки набора (Б-5), поля `set`/`app` сборки, пять случаев `required` (Б-4), «сборка другого приложения» у `ScreenRuntime`.
+- Red по сути: нет модулей `app-code-loaders`, `module-registries`, `todo-codes`, `users-codes`; сверки области нет. Зелёные охранные: R-01 «другой набор», R-02 «другой набор» (теперь по тексту).
+- Удалений нет; переписаны → L-01…L-03, R-01…R-03 (таблица TST-08 брифа).
+- `tsc`: 24 ошибки — только от ненаписанного API.
+
+### 5a — реализация (автор пакета, Opus), `dmg-ui@0b85398`
+
+- Классы по Б-1…Б-3: `UiCompleteness` (`readonly id = 'UI-06'`, `module`/`part`/`scope`), `ModuleRegistries<R>` (`of`/`ofSet`, `registry`/`find`/`registries`, `scopeName`, `required`), `AppCodeLoaders`, `CodeLoaders.of(module, …)` со статическим `CodeLoaders.completeness`.
+- Отступления (приняты оркестратором, тактика):
+  1. первый аргумент `ModuleRegistries.of`/`ofSet` — объект `UiCompleteness`, а не строка имени: одна проверка на вид реестра служит и модулю, и сборке;
+  2. `UiCompleteness.scope(scope, required, given)` — модули области параметром, без цикла импортов с `ModuleRegistries`;
+  3. `AppCodeLoaders.scopeName()` — текст области для бросков потребителей;
+  4. `acceptance-world.ts`: `WorldOptions.codes` — `ExampleCodeOverrides`, сборку мир строит на каждое приложение (одна сборка на два канала не проходит сверку области); в `channels-story.test.ts` — только аргументы двух вызовов;
+  5. фикстура `RosterAppDef` (`page-client.test.ts`) получила вход `profile`: без него модуль `cards` вне области по Б-4.
+- ~50 тестовых файлов — механика перевода на сборку; удалений нет.
+- Гейт оркестратора: `check` 5354 pass / 0 fail / 263 файла; `browser` 43 / 9; критерии 3 (`CodeLoaders`), 4, 7, 8 — сходятся.
+- Для 5b: слово «представления» — статическим полем реестра, как `CodeLoaders.completeness`; `part()` — для `over`; сверка `views.app === app` в `Conversations` — рядом с `codes.app`.
