@@ -225,8 +225,10 @@ Sonnet дважды упал на гейте по одной причине — 
     - Хвост ревью Ф6: «платформа», «единица платформы» в `src/arch/unit-checker.ts:26,64` и `unit-checker.test.ts` → «платформа приложения»
     - Хвост ревью Ф7: `DEBT-5` упомянут в `transport.md` и `extract-module.md`, а `debt.md` не входит в tarball — «шов не реализован (реестр долга пакета, DEBT-5)» или оставить
     - Хвост ревью Ф7 (Р-10): «модуль можно вынести, меняется только транспорт», «готов к выносу» — `docs/guides/facade.md:25`, `docs/concepts/uc-path.md:52`, `docs/concepts/transport.md:58`, `docs/concepts/domain.md:77`, `README.md:27` → «предусмотрено (D-28), шва нет — `DEBT-5`»
-- [ ] Task: Ревью (`dmg-reviewer`): только diff
-- [ ] Task: Conductor - User Manual Verification 'Фаза 8: Словарь' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`): только diff — правки `dmg-core@f93e2ed`, `791343a`; `check` 2194/0, `e2e` ok
+    - 2 major (`facade.md` обещал подключаемый транспорт; контрактный тест covers — дубль `docs:covers`, удалён по TST-08), 9 minor, 1 question («адаптер входа» → «раннер»); повторное ревью — закрыто; таблица — бриф
+- [x] Task: Conductor - User Manual Verification 'Фаза 8: Словарь' (Protocol in workflow.md)
+    - Итог: `check` — 2194 pass / 0 fail (−1: контрактный тест covers, TST-08), `e2e` ok, `docs:covers --strict` чист; `rg 'платформ'` — только «платформа приложения», D-02, D-04, D-106 стр. 33/40, цитата прежнего ARC-07 (D-52, стр. 217); `прикладной пакет|входной адаптер|адаптер входа` — только D-02, D-106:33; `dmg-ui` новых нет
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные;
@@ -241,7 +243,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - [ ] Task: Правки по расхождениям; итоговый «что сломано» в D-106…D-109 (автор пакета)
 - [ ] Task: Финальный гейт и сравнение с базовой линией
     - [ ] `bun run check`, `bun run e2e`, `bun run docs:covers --strict`; числа тестов до и после, убыль — по списку
-    - Хвост Ф6: флак `scripts/covers-check.test.ts:215` (таймаут 5 с под нагрузкой полного `bun test`, читает историю git) — решить: таймаут или кэш истории
+    - ~~Хвост Ф6: флак `covers-check.test.ts:215`~~ — закрыт в Ф8: тест удалён как дубль шага `docs:covers` (`dmg-core@f93e2ed`); строка «удалённые тесты» в `summary.md` — из брифа Ф8
 - [ ] Task: Релиз
     - [ ] `version` `0.7.0`, чек-лист `RELEASING.md`
     - [ ] Тег `v0.7.0` и push — вопрос Нурболату без таймаута; до ответа не выполнять

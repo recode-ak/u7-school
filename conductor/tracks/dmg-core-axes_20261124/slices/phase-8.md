@@ -137,7 +137,36 @@
 - 56 файлов, 116+/116−. Все замены брифа; сверх таблицы по тому же словарю: `caller.md:34`, `guides/_template.md:10`, `module.md:19, 56`, `<app>/<m>` → `<backend>/<m>` в `guides/{module,job,use-case,event-reaction}.md`, `decisions.md:262` D-… «Фреймворк безопасен по умолчанию».
 - По контексту: `api-app.types.ts:8` — «по резолверу фреймворка»; `context.ts:29` — «Зависимости фреймворка в приложении»; `decisions.md:431` — без правки (`<app>` — id приложения в тексте ошибки ARC-13).
 - Остались (исключения брифа): `decisions.md:19` (D-02), `:23` (D-04), `:33`, `:40` (D-106), `:217` (цитата прежнего ARC-07); `<app>/<m>` — id графа (`reference/graph.md:67–72`, `decisions.md:408`).
-- Гейт оркестратора: `check` 2195/0, `e2e` ok, `covers --strict` после коммита — устарел `concepts/reading-a-module.md` (строки шаблонов `src/gen/kinds`), сверен, `verified:` → `6d8d208`.
+- Гейт оркестратора: `check` 2195/0, `e2e` ok, `covers --strict` после коммита — устарел `concepts/reading-a-module.md` (строки шаблонов `src/gen/kinds`), сверен, `verified: 55ea74c` (коммит `6d8d208`).
 - Флак `scripts/covers-check.test.ts` «каждый путь covers находит файлы» стал стабильным (5,1–5,9 с, и в одиночном прогоне) — свой таймаут 30 с, `dmg-core@10badcd`.
 
-(ревью — ниже)
+### Ревью (`dmg-reviewer`, Opus) — правки `dmg-core@f93e2ed`, `791343a`
+
+| Замечание | Severity | Решение |
+|---|---|---|
+| `guides/facade.md:25` «транспорт `dispatch` придётся подключить» — фасада к модулю в другом процессе нет | major | переписано: «фасада к модулю в другом процессе нет, до шва — `ModuleApi` из раннера или событие (`extract-module.md` §4)» |
+| `scripts/covers-check.test.ts` контрактный тест `missing === []` на реальных документах — дубль шага `docs:covers` в `check`, долгий (`git log -p`) | major | удалён (TST-08); таймаут `10badcd` ушёл вместе с ним |
+| `DEBT-5` без сути (`domain.md`, `uc-path.md`, `concepts/transport.md`, `llms.txt`, `README.md`) | minor | «(нет фасада к модулю в другом процессе)»; в README — отдельным предложением |
+| `README.md:27` двоеточие цепляло перечисление к долгу | minor | исправлено |
+| `reference/testing.md:37` «держит» | minor | «держат» |
+| образцы `platform/domain/{todo,users}/index.ts` — «прикладного слоя» в значении пакета | minor | «пакета реализации» |
+| «прикладной слой/модуль» в значении пакета: `module-package.ts`, `layout.types.ts`, `app-wiring.ts`, `naming.md:107`, имя теста `operation.test.ts` | minor | «пакет реализации» |
+| «адаптер входа» — синоним прежнего термина | question | → «раннер» (бот, CLI, HTTP, строящие `Caller`): `concepts/{transport,caller,domain}.md`, `reference/transport.md`, D-49 стр. 192 |
+| резолвер «фреймворк + репозитории» | minor | «зависимости фреймворка (`ModuleDeps`) + репозитории» |
+| ширина JSDoc (`framework-layers`, `unit-checker{,.test}`) | minor | перенесено |
+| `app-user.ts` — ссылка на заменённое D-04 | minor | D-106, «`kernel` примера» |
+| бриф: `verified:` → `6d8d208` | вне границ | исправлено: `verified: 55ea74c` (коммит `6d8d208`) |
+
+Повторное ревью — закрыто; два остатка (ширина `unit-checker.ts:27`, экранированные кавычки `ModuleDeps` в шаблоне) — `791343a`.
+
+Кандидат в машинную проверку словаря (от ревьюера): `rg` критерия с синонимами («адаптер входа», «прикладн\w* модул»). Не делается: словарь — разовая правка, проверка слов в `docs-check` — второй механизм ради редкой ошибки.
+
+## Удалённые тесты
+
+| Тест | Что защищал | Где покрыто |
+|---|---|---|
+| `scripts/covers-check.test.ts` «covers пакета (контракт) > каждый путь covers находит файлы» | у каждого `covers:` реальных документов есть файлы, `verified:` — существующий коммит | шаг `docs:covers` в `bun run check` (`exitCode`: `missing` → 1); логика `checkCovers` — юнит-тесты того же файла |
+
+## Итог
+
+`check` 2194/0 (−1, см. выше), `e2e` ok, `docs:covers --strict` чист. Пакет: `10badcd`, `55ea74c`, `6d8d208`, `f93e2ed`, `791343a`.
