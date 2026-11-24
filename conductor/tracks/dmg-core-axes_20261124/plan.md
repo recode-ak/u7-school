@@ -121,7 +121,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - `rg "src/runner/|src/app/|domain/shared|modules/\*" src/cli src/gen scripts -g '!scripts/*-check.test.ts'` пуст (в `*-check.test.ts` `src/app/` — исходники пакета, бриф, расхождение 1); `rg -nP "(?<!platform/)domain/src|(?<![\w-])app/src|(?<!node_)modules/|src/domain/|@acme/app\b|src/runner(?![s-])" src/cli/scaffold scripts/consumer-e2e.sh` пуст (границы слов: новые пути содержат старые подстроками);
 - удаления тестов — строками «что защищал → где покрыто».
 
-## Фаза 5: Проверяющий слоёв
+## Фаза 5: Проверяющий слоёв [checkpoint: 38e83980d]
 
 Большая фаза: делится на три части со своим циклом red → реализация → `check` + `e2e` → коммит — 5a проверяющий слоёв (не подключён), 5b подключение и слом `ArchApp`, 5c линтер, `gen module app`, `rules.md`. Ревью — после 5c.
 
