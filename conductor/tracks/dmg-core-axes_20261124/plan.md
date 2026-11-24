@@ -80,16 +80,18 @@ Sonnet дважды упал на гейте по одной причине — 
 - `rg 'testing/example/(app|runner|shared|todo|users)/' src docs skills agents llms.txt README.md biome.json` пуст;
 - число тестов равно базовой линии; `ExampleArch` и `ScreenArch` чисты.
 
-## Фаза 3: Ключи `gen`
+## Фаза 3: Ключи `gen` [checkpoint: <cp>]
 
-- [ ] Task: Red-тесты `src/gen/layout.test.ts` (автор пакета)
-    - [ ] Ключи `backend`, `assembly`, `kernel`; старые `app` и `compositionRoot` — ошибка с новым именем; `package` требует `backend`, оканчивающийся на `/src`
-- [ ] Task: Реализация (автор пакета)
-    - [ ] `GenLayout`: каталоги реализации, сборки, `kernel`; `describe`; значения по умолчанию пока прежние
-    - [ ] `ModuleLayout { domain, backend }`; потребители в `src/gen/kinds`, `src/arch`, `scaffold-layout.ts`, `project-files.ts`
-    - [ ] `naming.md` §5; тесты затронутых файлов пересмотрены целиком
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: Ключи gen' (Protocol in workflow.md)
+- [x] Task: Бриф фазы (`dmg-tech-lead`, Sonnet) — [slices/phase-3.md](./slices/phase-3.md)
+- [x] Task: Red-тесты `src/gen/layout.test.ts` (автор пакета) — 30 тестов, 24 red; коммит вместе с реализацией
+    - [x] Ключи `backend`, `assembly`, `kernel`; старые `app` и `compositionRoot` — ошибка с новым именем; `package` требует `backend`, оканчивающийся на `/src`
+- [x] Task: Реализация (автор пакета) `dmg-core@06429f5`, `verified:` — `c45ae41`
+    - [x] `GenLayout`: каталоги реализации, сборки, `kernel`; `describe`; значения по умолчанию пока прежние (`kernel` — `src/domain/shared`)
+    - [x] `ModuleLayout { domain, backend }`; потребители в `src/gen/kinds`, `src/arch`, `scaffold-layout.ts` (`project-files.ts` правок не требовал — бриф)
+    - [x] `naming.md` §5; тесты затронутых файлов пересмотрены целиком
+- [x] Task: Ревью (`dmg-reviewer`): error/major нет, minor исправлены; два дубля `app-module.test` перенесены к `AppWiring` — `dmg-core@0926295` (бриф, «Удалённые тесты»)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: Ключи gen' (Protocol in workflow.md)
+    - Итог: `check` — 2084 pass / 0 fail / 176 файлов, `e2e` ok; `rg "compositionRoot|dir\.app\b" src` — только `RENAMED` и тест на него
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные;
