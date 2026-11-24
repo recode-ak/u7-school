@@ -197,8 +197,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `ChatViews` (`of`, `over`), `PageViews`; беседа, `PageClient`, `ChatExamples`, рендереры
     - [x] Привязки примера — реестры по модулям, на старых местах
     - Итог: `AppChatViews`, `AppPageViews`, `AppExampleViews`; `ExampleViews` по модулю; мост графа — `presented()` у сборок до фазы 6; `check` 5370 pass / 265 файлов (+16, удалено 9 по TST-08 — бриф, «Отчёты»), `browser` 43/9, снимки без изменений
-- [~] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: dmg-ui — реестры на модуль' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`) — `dmg-ui@bfe38bc`
+    - 0 error, 1 warning, 5 nit; принято: дубль-тест «AppChatViews: вне приложения» удалён (→ A-02), помощник `withTodo`, перенос JSDoc; `check` 5369 pass / 265 файлов
+    - В фазу 7: правила «вне модуля»/«два для» — в одном месте (L-02, L-03), у остальных реестров — тест на связку; общий помощник фильтра `required(app)` — только в `testing`
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: dmg-ui — реестры на модуль' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@bfe38bc` (5a `0b85398`, 5b `3abf090`, ревью `bfe38bc`); `dmg-core@4fb9e13` без изменений; Автопилот — проверка оркестратором
 
 **Критерии приёмки:**
 - `bun run check` `dmg-ui` зелёный;
