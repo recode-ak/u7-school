@@ -51,7 +51,7 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ---
 
-## Фаза 1: `dmg-core` — слой по модулям поставщика и свой вход слоя
+## Фаза 1: `dmg-core` — слой по модулям поставщика и свой вход слоя [checkpoint: 83c5af4]
 
 Р-3 а, б. Поставщик объявляет слой по своим модулям со своим входом и доступом «только свой модуль».
 
@@ -73,7 +73,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `D-110` в `docs/decisions.md`
     - Итог: 2215 pass / 0 fail / 179 файлов (2193 + R1–R18 + 4: описание не видит сборку; `'none'` с `entries` — отказ; `'none'` с `own`; корень слоя при `'none'`), удалений нет; `check`, `e2e` зелёные
 - [x] Task: Ревью (`dmg-reviewer`) — без `error`; 2 warning, вопрос и 3 nit внесены в `41f0623`; R15 оставлен (ловит конфликт префикса только через ID доступа)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: dmg-core — слой по модулям поставщика' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: dmg-core — слой по модулям поставщика' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` `dmg-core` зелёные;
