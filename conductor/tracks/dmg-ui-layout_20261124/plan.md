@@ -157,6 +157,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - [ ] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-4.md`
     - [ ] Имена слоёв, оси, `sees` и `seenBy` по таблице видимости spec; канал поверх канала (`telegram` над `chat`); отказ имён `app` и `<канал>-kit`
     - [ ] Форма сцен `ArchApp` без домена; `RuleCatalog` по `rule: 'UI-NN'`
+    - [ ] Учесть: `ArchApp.debt` принимает только префикс `DEBT` или `<X>-DEBT`, а `DebtChecker` не сверяет `idPrefix` (DEBT-6 `dmg-core`) — серия `DEBT-UI` молча пропадёт; реестр долга мини-проекта UI-32 — с допустимым префиксом (бриф фазы 3, расхождение 7)
 - [ ] Task: 4a — сцены без домена (автор пакета)
     - [ ] `ui-arch.ts`, `telegram-graph-scene.ts`, четыре `sceneOf`, три учебных `.arch.ts`; без слоёв, гейт зелёный
 - [ ] Task: 4b — red-тесты на мини-проекте во временном каталоге (`dmg-test-designer`)
