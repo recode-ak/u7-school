@@ -170,8 +170,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `UiGraphProvider.layers()`, параметр каналов, правила; `RuleCatalog`
     - [x] Каталоги слоёв у сцен и учебных `.arch.ts`
     - Итог: `UiLayers`, `UiGraphSpec.channels` обязателен; `check` 5324 pass / 262 файла; тесты не правились; `rules.md` — раздел «Слои фронта»
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: dmg-ui — слои фронта' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`)
+    - 0 error, 3 warning, 4 nit — все приняты, правки `dmg-ui@62b30ac` (5325 pass / 262 файла); цикл баз каналов — в фазу 9 (D-UI-117)
+    - Удалён тест (TST-08, для `summary.md` фазы 10): «ui: импорт своего каталога — без нарушений» — защищал «ui видит разрешённое» → покрыт тестом «ui, fe-app, канал модуля и kit видят kernel и contract.ts» (`ui-layers.test.ts`); был слепым: свой каталог слоя свободен в `LayerChecker.sameLayer`
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: dmg-ui — слои фронта' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@62b30ac` (4a `3a17420`, 4b `d62bb72`, ревью `62b30ac`); `dmg-core@4fb9e13` без изменений; Автопилот — проверка оркестратором
 
 **Критерии приёмки:**
 - `bun run check` `dmg-ui` зелёный;
