@@ -139,8 +139,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Цель пакета в `README.md`
     - Итог: тексты брифа без отклонений; `check` 5294 pass / 261 файл; критерии брифа 2–8 сходятся; к фазе 9 — `README.md:5` (учебный набор в `packages/core/testing/example`) станет неверной после D-UI-121
 - [x] Task: Строка реестра `GR-UI` в `conductor/architecture/numbering.md` (u7-school)
-- [ ] Task: Ревью (`dmg-reviewer`): решения против мандата — нет костылей, у каждого усложнения есть сценарий
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: dmg-ui — переход и решения' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`): решения против мандата — нет костылей, у каждого усложнения есть сценарий
+    - 1 error (ARC-14 не держит npm-подпути — и в spec), 6 warning, 8 nit — правки `dmg-ui@cc4fe90`; В-С1 «UI-37 и меню» → A по таймауту (`q_gm5ehmt6uk`): переходы из корневых сторис набора не учитываются; строка UI-37 для фазы 8 в брифе поправлена
+    - Разовый 1 fail в одном прогоне автора, далее 11 прогонов зелёные — нестабильный тест, не пойман
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: dmg-ui — переход и решения' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@cc4fe90` (3a `1d59f6c`, решения `715af54`, ревью `cc4fe90`); `dmg-core@4fb9e13` без изменений
 
 **Критерии приёмки:**
 - `bun run check` `dmg-ui` зелёный, число тестов равно базовой линии;
