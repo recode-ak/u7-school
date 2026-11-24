@@ -415,3 +415,11 @@
   - каналы в тестах — `dialog`, `voice` на базе `dialog`, `site` (не `chat`/`telegram`/`web`): `ChannelWordScanner` запрещает слова канала в `packages/core/src` (D-100); то же — для `ui-layers.ts`;
   - V-12 красный до реализации: строки по импортёру без фильтра ID — ловит ARC-08 при забытом `seenBy: runner`;
   - S-01 требует ключи `ui`, `fe-app`, `fe-logic` в `app.layers` сцены; N-04 — `perModule` `fe-logic` без повтора.
+
+### 4b — реализация (автор пакета, Opus, high), `dmg-ui@d62bb72`
+
+- `UiLayers` (`packages/core/src/graph/ui-layers.ts`): константы доступов `PLATFORM`, `SHELL`, `SHELL_ENTRY` (UI-34 — один литерал); отказы Б-3 — в конструкторе, текст «слои фронта: …».
+- `channels` — `[]` в вызовах ради `AppGraph`; учебные: `example-dialog` — `chat`, `example-pages`/`example-web` — `web`; `telegramScene` — через `UiScene.appOf`.
+- `RuleCatalog.CODE_ID` по Б-8; комментарии `core-import-scanner.ts` → `ExampleAppDef`; `rules.md` по Б-9, сверено с `LayerChecker`.
+- Тесты не правились; все 30 red зелёные с первого прогона.
+- Гейт оркестратора: `check` 5324 pass / 0 fail / 262 файла; критерии 2, 4 (7 ID / 7 строк), 8, 9 — сходятся.

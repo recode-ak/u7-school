@@ -162,12 +162,14 @@ Sonnet дважды упал на гейте по одной причине — 
 - [x] Task: 4a — сцены без домена (автор пакета) — `dmg-ui@3a17420`
     - [x] `ui-arch.ts`, `telegram-graph-scene.ts`, четыре `sceneOf`, три учебных `.arch.ts`; без слоёв, гейт зелёный
     - Итог: 13 мест, `scene/scene-entry.ts`; `check` 5294 pass / 261 файл; сверх брифа — комментарий `example-dialog.arch.test.ts:6`; устаревший комментарий «`ExampleArch`» в `checks/core-import-scanner.ts:235`, `:367` — в 4b
-- [ ] Task: 4b — red-тесты на мини-проекте во временном каталоге (`dmg-test-designer`)
-    - [ ] Каждая строка таблицы видимости — разрешённый и запрещённый импорт
-    - [ ] Импорт между модулями с записью долга и без; отказ имён модулей
-- [ ] Task: 4b — реализация (автор пакета)
-    - [ ] `UiGraphProvider.layers()`, параметр каналов, правила; `RuleCatalog`
-    - [ ] Каталоги слоёв у сцен и учебных `.arch.ts`
+- [x] Task: 4b — red-тесты на мини-проекте во временном каталоге (`dmg-test-designer`)
+    - [x] Каждая строка таблицы видимости — разрешённый и запрещённый импорт
+    - [x] Импорт между модулями с записью долга и без; отказ имён модулей
+    - Итог: +30 тестов, 24 red по сути; каналы в тестах ядра — `dialog`/`voice`/`site` (`ChannelWordScanner`, D-100)
+- [x] Task: 4b — реализация (автор пакета) — `dmg-ui@d62bb72`
+    - [x] `UiGraphProvider.layers()`, параметр каналов, правила; `RuleCatalog`
+    - [x] Каталоги слоёв у сцен и учебных `.arch.ts`
+    - Итог: `UiLayers`, `UiGraphSpec.channels` обязателен; `check` 5324 pass / 262 файла; тесты не правились; `rules.md` — раздел «Слои фронта»
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: dmg-ui — слои фронта' (Protocol in workflow.md)
 
