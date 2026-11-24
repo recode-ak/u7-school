@@ -357,3 +357,25 @@ ARC-02 (линтер kernel и домена), ARC-07/ARC-08 (пути шабло
 - Критерии: первый `rg` пуст; `git diff 8a85b5d -- src/arch src/testing` пуст; `ArchApp` в шаблоне — прежняя форма. Второй `rg` буквально не пуст: `domain/src` — подстрока `platform/domain/src`, `modules/` — `node_modules/`, `src/runner\b` ловит `runner-cli`. Пуст вариант с границами: `rg -nP "(?<!platform/)domain/src|(?<![\w-])app/src|(?<!node_)modules/|src/domain/|@acme/app\b|src/runner(?![s-])" src/cli/scaffold scripts/consumer-e2e.sh` — принят как критерий.
 - Удалены (TST-08) — по строкам 4b таблицы; `arch-check.ts` сужен до `root`/`runners`.
 - Отступления: `lint-map.test` +5 (отдельный тест сообщения и белого списка домена); тест CLI — `peerDependencies.valibot` вместо `expect.any`; JSDoc входов домена (D-93) и kernel (D-53, D-106), сжат JSDoc `ScaffoldLayout.monorepo` (CODE-04); белый список kernel и домена — константа `PLATFORM_ONLY`; в пример `naming.md` §5 добавлен `appDef`.
+
+### Ревью (`dmg-reviewer`, Opus) — diff `0926295..8d0770c`
+
+error и major нет; утечек в Ф5/Ф6/Ф8 нет; раскладка и пакеты совпадают со spec и решением 4; карта линтера совпадает с `rules.md`. 9 minor исправлены — `dmg-core@a32db36` (`check` 2093 pass, `e2e` ok): дубли `lint-map.test` удалены (вопрос ревью — решено удалить); e2e — `b.policy.ts` с импортом kernel (`[]`), выходы `single` по файлам на группу; CODE-04 в JSDoc (`D-04` убран, `D-106` скобкой); `README.md:88`; строка `be` в `naming.md` §1 — по форме таблицы, описание абзацем. Вне границ: `naming.md:56,70` (`<app>/<m>/`) — Ф8, словарь.
+
+Дубли вне границ: не найдены.
+
+### Удалённые тесты (для `summary.md`)
+
+| Тест | Что защищал → где покрыто |
+|---|---|
+| `project-scaffold.test.ts` «CallerResolver — результат с отказом делегирования» | сигнатура в `app.types.ts` → e2e «tsc чист» и «тесты каркаса зелёные» (`app.test.ts` «заявка на делегирование — DELEGATION_DENIED») |
+| `.monorepo.test.ts` «пути — от переданного root» | `join(root, …)` не зависит от профиля → `project-scaffold.test.ts` |
+| `.monorepo.test.ts` «.gitignore содержит graph.json» | `ProjectFiles.root()` один → `project-scaffold.test.ts` |
+| `.monorepo.test.ts` «acme.app.ts — маркеры» | шаблон `appDef()` один → `project-scaffold.test.ts`; имя со scope — `.monorepo.test.ts` |
+| `.monorepo.test.ts` «app.ts — маркеры» | шаблон `app()` один → `project-scaffold.test.ts`; маркеры в monorepo — e2e срез `gen` |
+| `.monorepo.test.ts` «domain/src/index.ts экспортирует AppDef» | слит → «вход домена — только AppDef приложения, без AppUser» |
+| `.monorepo.test.ts` «arch-check.ts» | сужен до `root`/`runners`; остальное → `project-scaffold.test.ts` |
+| e2e `domain/src/v/escape-app.ts` | выход домена в сборку → `escape-runners.ts` (группа `runners`) |
+| `lint-map.test.ts` итерация `monorepo` в «каждый плагин» | строки-плагины не зависят от каталогов → итерация `single` |
+| `lint-map.test.ts` «monorepo: kernel не видит домен» | → e2e `platform/kernel/src/domain.ts` → ARC-02; форма списка — «single: строка kernel первой» |
+| `lint-map.test.ts` «monorepo: домен видит вход @<scope>/kernel, но не подпути» | → e2e `platform/domain/src/v/kernel.ts` (нет нарушения), `kernel-deep.ts` → ARC-02 |

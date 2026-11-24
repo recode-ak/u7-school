@@ -112,8 +112,9 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Карта линтера со scope для `monorepo`; группа выходов пока остаётся
     - [x] `gen module`: пакет `backend/<m>` (`@<scope>/be-<m>`), зависимость в `package.json` сборки
     - [x] `scripts/consumer-e2e.sh`; `naming.md` §1 (`be`), §5; пути в `guides/project.md`
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Каркас и генератор по новой раскладке' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`): error/major нет, 9 minor исправлены — `dmg-core@a32db36` (бриф, «Ревью»)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: Каркас и генератор по новой раскладке' (Protocol in workflow.md)
+    - Итог: `check` — 2093 pass / 0 fail / 176 файлов, `e2e` ok (оба профиля); оба `rg` критерия пусты; `src/arch`, `src/testing` не менялись
 
 **Критерии приёмки:**
 - `bun run check` и `bun run e2e` зелёные: оба профиля, `init` → `gen module|aggregate|uc` → `call` → `check` проекта;
@@ -191,6 +192,7 @@ Sonnet дважды упал на гейте по одной причине — 
     - [ ] «платформа» → «фреймворк» или «платформа приложения»; «прикладной пакет модуля» → «пакет реализации модуля»; «входные адаптеры» → «раннеры»
     - [ ] Файлы: остальные документы, JSDoc, сообщения проверок и CLI, `package.json.description`, `llms.txt`, скил, роли, `process.md`, `index.md`, шаблоны каркаса
 - [ ] Task: Замены и тесты, которые сверяют тексты сообщений (механик)
+    - Хвост ревью Ф4: `docs/reference/naming.md:56,70` — заполнитель `<app>/<m>/` → `<backend>/<m>/`
 - [ ] Task: Ревью (`dmg-reviewer`): только diff
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8: Словарь' (Protocol in workflow.md)
 
