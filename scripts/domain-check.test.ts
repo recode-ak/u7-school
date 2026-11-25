@@ -160,6 +160,19 @@ describe('checkDomainImports: ARC-04 / ARC-06', () => {
     expect(checkDomainImports(files, DEPENDS)).toEqual([]);
   });
 
+  it('подпуть kernel — ARC-06 с понятным сообщением', () => {
+    const files = [
+      file(
+        'platform/domain/src/user/user/a.ts',
+        "import { x } from '@u7-scl/kernel/zone';",
+      ),
+    ];
+    const v = checkDomainImports(files, DEPENDS);
+    expect(v).toHaveLength(1);
+    expect(v[0]).toContain('ARC-06');
+    expect(v[0]).toContain('только через вход');
+  });
+
   it('файлы вне platform/domain/src/<m>/ игнорируются', () => {
     const files = [file('modules/user/src/a.ts', "import '@u7-scl/core';")];
     expect(checkDomainImports(files, DEPENDS)).toEqual([]);

@@ -10,10 +10,10 @@
 
 | Поле | Значение в проекте |
 |---|---|
-| `domain` | `domain/src/{m}` |
+| `domain` | `platform/domain/src/{m}` |
 | `app` | `modules/{m}/src` |
 | `domainImport` | `@u7-scl/domain/{m}` |
-| `appDef` | `domain/src/open-school.app.ts` — генератор вставляет новый модуль в `modules` |
+| `appDef` | `platform/domain/src/open-school.app.ts` — генератор вставляет новый модуль в `modules` |
 
 **Имя приложения — `open-school`** (`AppDef`, корневой сегмент `id` графа): так будет называться платформа. Репозиторий, корневой пакет (`u7-school`) и scope (`@u7-scl`) переименуют позже — до тех пор имя приложения расходится с именем пакета (правило пакета: имя приложения — имя пакета без scope). «U7 School» — физическая школа, объект в данных, а не приложение.
 
@@ -38,4 +38,4 @@
 
 Затем `bun install` и `bun run gen module <m> --write`.
 
-Вход модуля домена для других — `contract.ts` (D-45): генератор создаёт заготовку `contract.ts`, дальше он пишется по образцу `domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `domain/src/user/testing.ts`.
+Вход модуля домена для других — `contract.ts` (D-45): генератор создаёт заготовку `contract.ts`, дальше он пишется по образцу `platform/domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `platform/domain/src/user/testing.ts`.

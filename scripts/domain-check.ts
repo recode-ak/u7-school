@@ -23,7 +23,7 @@ const DOMAIN_SRC = 'platform/domain/src/';
 const PLATFORM = /^@u7-scl\/core(\/|$)/;
 const DOMAIN_PKG = /^@u7-scl\/domain(?:\/([^/]+)(?:\/(.+))?)?$/;
 const PUBLIC_SUBPATHS = new Set(['contract', 'testing']);
-// Общие VO приложения — пакет под доменом, не модуль: любому модулю без `dependsOn` (D-106).
+// Общее ядро приложения (VO и чистый сервис зоны) — пакет под доменом, не модуль: любому модулю без `dependsOn` (D-106).
 const KERNEL = '@u7-scl/kernel';
 const IMPORT_RE =
   /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
@@ -115,7 +115,12 @@ export function checkDomainImports(
             `модуль ${own} не импортирует корень пакета домена (import '${spec}')`,
           );
       } else if (spec === KERNEL) {
-        // ARC-02: kernel под доменом (D-106)
+        // kernel под доменом, не модуль: dependsOn не нужен
+      } else if (spec.startsWith(`${KERNEL}/`)) {
+        fail(
+          'ARC-06',
+          `kernel — только через вход '${KERNEL}' (import '${spec}')`,
+        );
       } else if (spec.startsWith('@u7-scl/')) {
         fail(
           'ARC-06',
