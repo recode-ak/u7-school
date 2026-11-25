@@ -80,17 +80,17 @@ course:course-catalog:list           — CourseCatalogStory
 
 | Функция (`runners/u7-bot/src/legacy-ui`) | Проверяет | Где использовать |
 |---|---|---|
-| `assertResponseMarkdownSafe` | Только MarkdownV2 | Unit (стори без контроллера) |
-| `assertBotResponseValid` | MarkdownV2 **+** длина `code` ≤ 64 байт | Integration, E2E |
+| `assertDialogResponseMarkdownSafe` | MarkdownV2 всех текстов `DialogResponse` | стори, контроллеры, e2e |
+
+Длину `callback_data` (≤ 64 байт) проверяет сам транспорт (`BotTransport`, fail-fast): битая кнопка не уходит.
 
 ```typescript
-const response = await transport.handleCallback(ctx);
-assertBotResponseValid(response);
+assertDialogResponseMarkdownSafe(response);
 ```
 
 ### 4.1 Экранирование MarkdownV2
 
-Любое сообщение с `parseMode: 'MarkdownV2'` обязано проходить `assertResponseMarkdownSafe()`.
+Любое сообщение с `parseMode: 'MarkdownV2'` обязано проходить `assertDialogResponseMarkdownSafe()`.
 
 Telegram резервирует: `` _ * [ ] ( ) ~ ` > # + - = | { } . ! ``
 
@@ -102,7 +102,7 @@ Telegram резервирует: `` _ * [ ] ( ) ~ ` > # + - = | { } . ! ``
 - **Статические строки** — ручное экранирование.
 - **Динамические значения** — `escapeMarkdown` из `runners/u7-bot/src/shared/markdown.ts`. Нельзя применять к строке с готовой разметкой — только к отдельным значениям.
 
-Функции: `validateMarkdownV2` (dev-assert), `assertMarkdownV2Safe` (низкоуровневые тесты), `assertResponseMarkdownSafe` (стори/контроллеры/e2e). Код: `runners/u7-bot/src/shared/markdown.ts`, `markdown-validator.ts`, `runners/u7-bot/src/legacy-ui/bot/response-assert.ts`.
+Функции: `validateMarkdownV2` (dev-assert), `assertMarkdownV2Safe` (низкоуровневые тесты), `assertDialogResponseMarkdownSafe` (стори/контроллеры/e2e). Код: `runners/u7-bot/src/shared/markdown.ts`, `markdown-validator.ts`, `runners/u7-bot/src/legacy-ui/bot/response-assert.ts`.
 
 ---
 
@@ -128,7 +128,7 @@ function findButton(response: BotResponse, textContains: string): { text: string
 bun test runners/u7-bot/                                  # все тесты бота
 bun test runners/u7-bot/tests/<module>/                   # интеграционные модуля
 bun test runners/u7-bot/tests/e2e/                        # e2e
-bun test runners/u7-bot/src/legacy-ui/bot/                     # unit (core)
+bun test runners/u7-bot/src/legacy-ui/bot/                     # unit (legacy-ui)
 
 KEEP_FIXTURES=1 bun test runners/u7-bot/tests/streams/catalog.integration.test.ts  # не удалять фикстуры
 ```

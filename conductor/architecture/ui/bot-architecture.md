@@ -22,7 +22,7 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 |---|---|---|---|
 | Адаптер | `createBot`, `BotContext` | `runners/u7-bot/src/bot.ts`, `context.ts` | Grammy-бот; `Context` без сессий (Grammy-session нет) |
 | Транспорт | `BotTransport` | `runners/u7-bot/src/infra/bot-transport.ts` | Сессии `BotSession`, штампы `:~seq`, shortId-сжатие, рендер `DialogResponse` (§3.3), per-chat очередь, `ProactiveSender` |
-| Хаб | `BotUiApp` / `U7BotUiApp` | `runners/u7-bot/src/legacy-ui/bot/ui-app.ts`, `runners/u7-bot/src/core/ui-app.ts` | Core: `dialog.path/seq`, `enterDialog`, `dispatch`, delegate-склейка, pipe команд (ФР-4). U7: `/start`, `/help`, `/cancel`, системные коды `app:*`, меню из `menuButtons` |
+| Хаб | `BotUiApp` / `U7BotUiApp` | `runners/u7-bot/src/legacy-ui/bot/ui-app.ts`, `runners/u7-bot/src/core/ui-app.ts` | legacy-ui: `dialog.path/seq`, `enterDialog`, `dispatch`, delegate-склейка, pipe команд (ФР-4). U7: `/start`, `/help`, `/cancel`, системные коды `app:*`, меню из `menuButtons` |
 | Диспетчер | `BotController` / `U7BotController` | `runners/u7-bot/src/legacy-ui/bot/bot-controller.ts`, `runners/u7-bot/src/core/u7-bot-controller.ts` | Реестр сторис, префиксация кодов `name:`, `handleError`, `errorExitRows` |
 | Сценарий | `BotUiStory` / `U7BotUiStory` | `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`, `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Логика экрана: UC → `DialogResponse`; `awaitInput`-ввод, `contextHelp`, `menuButtons`, `/cancel` в pipe |
 | Данные | `DialogResponse` / `Screen` / `BotSession` / `ProactiveSender` | `runners/u7-bot/src/legacy-ui/bot/types.ts` | Типы между слоями |
@@ -57,7 +57,7 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 
 ### 2.2. `BotUiApp` / `U7BotUiApp` (хаб)
 
-`runners/u7-bot/src/legacy-ui/bot/ui-app.ts`. Core-механика:
+`runners/u7-bot/src/legacy-ui/bot/ui-app.ts`. Механика `legacy-ui`:
 
 - **`enterDialog(session, path, mode)`** — единственная точка инкремента `seq`
   (ФР-2): `switch` (кнопки/мосты/delegate) — смена пути растит seq и сбрасывает

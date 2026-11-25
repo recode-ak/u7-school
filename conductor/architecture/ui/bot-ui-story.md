@@ -10,7 +10,7 @@
 |---|---|---|
 | `UiStory` | `runners/u7-bot/src/legacy-ui` | Канально-независимая базовая стори; объявляет подписки на доменные события (`getEventSubscriptions()`) |
 | `BotUiStory<TAppMeta, TActor>` | `runners/u7-bot/src/legacy-ui` | Абстрактный сценарий бота (extends `UiStory`) |
-| `U7BotUiStory` | `@u7-scl/bot/u7-bot-ui-story` | Специализация для U7-бота: `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller<ReadonlyAr<UserAr>>`), добавляет `menuButtons` (кнопка меню), `contextHelp`, `/cancel` в pipe |
+| `U7BotUiStory` | `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Специализация для U7-бота: `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller<ReadonlyAr<UserAr>>`), добавляет `menuButtons` (кнопка меню), `contextHelp`, `/cancel` в pipe |
 
 Контроллер, в котором живёт стори — см. [bot-controller.md](./bot-controller.md).
 

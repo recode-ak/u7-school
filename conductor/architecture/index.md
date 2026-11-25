@@ -8,7 +8,7 @@
 
 ## Раскладка монорепо
 
-Форма `monorepo` (D-OS-2): каталог оси — пакет `workspaces` со своим `src/`; каждый импорт объявлен (ARC-14), между пакетами — только `exports` (ARC-15). Каталоги задаёт секция `gen` в `dmg-core.json` ([naming.md](./naming.md)), слои фронта — поставщики графа `dmg-ui`.
+Форма `monorepo` (D-OS-2): каталог оси — пакет `workspaces` со своим `src/`; каждый импорт объявлен (ARC-14), между пакетами — только `exports` (ARC-15). Каталоги задаёт секция `gen` в `dmg-core.json` ([naming.md](./naming.md)), слои фронта — поставщики графа `dmg-ui` (имена слоёв), каталоги им назначает проект (`OpenSchoolArch` в `scripts/domain-arch.ts`).
 
 | Ось ([layers.md](../../node_modules/dmg-core/docs/reference/layers.md)) | Пакеты u7-school |
 |---|---|

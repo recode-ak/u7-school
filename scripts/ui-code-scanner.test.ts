@@ -58,7 +58,7 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     for (const { path, text } of cases) {
       const found = at(lines, path, 1);
       expect(found).toHaveLength(1);
-      expect(found[0]).toContain('D-OS-1');
+      expect(found[0]).toContain('D-OS-7');
       expect(found[0]).toContain('не импортирует прежний UI');
       expect(found[0]).toContain(/from '([^']+)'/.exec(text)?.[1] ?? '');
     }
@@ -87,7 +87,7 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
       const spec = /from '([^']+)'/.exec(source)?.[1] ?? '';
       const found = at(lines, CHANNEL, i + 1);
       expect(found).toHaveLength(1);
-      expect(found[0]).toContain('D-OS-1');
+      expect(found[0]).toContain('D-OS-7');
       expect(found[0]).toContain(spec);
     });
   });

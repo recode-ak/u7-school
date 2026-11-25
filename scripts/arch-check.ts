@@ -42,10 +42,10 @@ const DEBT_CHECKER = new DebtChecker({
   registryPaths: DEBT_LAYOUT.registries,
 });
 
-/** Сборка: её вход `@u7-scl/assembly` каналу UI открыт (D-OS-1). */
+/** Сборка: её вход `@u7-scl/assembly` каналу UI открыт (D-OS-7). */
 const ASSEMBLY_DIR = 'runners/assembly/';
 
-/** Имя пакета раннера по каталогу `runners/<r>/`, без сборки — каналу UI закрыты по имени (D-OS-1). */
+/** Имя пакета раннера по каталогу `runners/<r>/`, без сборки — каналу UI закрыты по имени (D-OS-7). */
 async function runnerPackages(root: string): Promise<Record<string, string>> {
   const byDir: Record<string, string> = {};
   for await (const path of new Glob('runners/*/package.json').scan(root)) {
@@ -57,7 +57,7 @@ async function runnerPackages(root: string): Promise<Record<string, string>> {
 }
 
 /**
- * Проверки проекта сверх `ArchChecker`: поля записей долга и код UI (D-OS-1)
+ * Проверки проекта сверх `ArchChecker`: поля записей долга и код UI (D-OS-7)
  * по исходникам раскладки долга. Возвращает строки нарушений.
  */
 export async function runProjectChecks(root = '.'): Promise<string[]> {

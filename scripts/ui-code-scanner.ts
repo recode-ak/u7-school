@@ -1,7 +1,7 @@
 /**
  * Код UI сверх слоёв фронта: канал бота `runners/<r>/src/ui` не импортирует
  * прежний UI (`src/legacy-ui/`, D-OS-5) и не выходит за свой каталог (тесту
- * канала открыт `runners/<r>/tests/`, D-OS-1); в канале, описании и пакетах
+ * канала открыт `runners/<r>/tests/`, D-OS-7); в канале, описании и пакетах
  * фронта — запреты текста прежнего UI (D-OS-7). Исполняет `arch:check`.
  * @see ./ui-code-scanner.test.ts
  */
@@ -89,8 +89,7 @@ export class UiCodeScanner {
    * относительным путём или по имени пакета раннера (`<имя>/src/…`
    * разрешается через ссылку workspace): беседа и представления — `dmg-ui`.
    * Исключение — тест канала: относительный путь в `runners/<r>/tests/` не
-   * выход за канал, а общий тестовый вход (D-OS-1, уточнение 2026-11-21 —
-   * `conductor/architecture/decisions.md`).
+   * выход за канал, а общий тестовый вход (D-OS-7, `conductor/architecture/rules.md`).
    */
   private channelImports(file: SourceFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);
@@ -101,7 +100,7 @@ export class UiCodeScanner {
         byName ??
         (spec.startsWith('.') ? UiCodeScanner.resolve(file.path, spec) : null);
       if (target === null) return [];
-      const at = `${file.path}:${line}: import '${spec}' — D-OS-1:`;
+      const at = `${file.path}:${line}: import '${spec}' — D-OS-7:`;
       if (LEGACY_UI_DIR.test(`${target}/`)) {
         return [`${at} канал UI не импортирует прежний UI`];
       }

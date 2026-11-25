@@ -205,7 +205,8 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] Роль `.agents-core/roles/dmg-ui-author.md` (три дерева D-OS-7, оболочка, импорты по слоям UI-28…UI-34), `.agents-core/common.md`, `.pi/skills/architecture/SKILL.md`; `agents:sync`
 - [x] Task: Пути и ссылки — скриптами оркестратора, flash не вызывался `9ee9208`
     - `sed` по таблице путей (старый UI, `platform/app`, `domain/src`, `modules/peer-review`); проверка существования путей в обратных кавычках (scratchpad `paths.ts`) — остаток только история (`decisions.md`, `project-layout.md`, `dmg-ui-stories.md`) и пути пакетов `docs/…`; проверка относительных ссылок (`links.ts`) — 0 битых, кроме шаблонов скилов conductor; имена снятых файлов и проверок из брифов Ф1–Ф5 — `DomainArch` в `dmg-ui-entry.md`
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Ревью (`dmg-reviewer`, Opus)
+    - D-OS-3, D-OS-4 и критерий rg — верны. 2 error: образец `dmg-ui` в роли и `common.md` — несуществующий `packages/*/testing/example` → `packages/example/src` (вход `dmg-ui/example`). 8 warn: `@u7-scl/bot/<подпуть>` в `ui/bot-{ui-story,controller}.md`, `modules/dossier` в `roadmap.md`, скил `conductor-implement`, гейт роли по префиксам → «`arch:check` код 0», несуществующие `assertResponseMarkdownSafe`/`assertBotResponseValid` в `bot-test.md`, «legacy-кода нет» в `AGENTS.md`, `D-OS-1` в коде проверок — сообщение `UiCodeScanner` и комментарии → `D-OS-7` (тест сканера red → green, оркестратор: замена строки). info сняты: импорты и новые документы `dmg-ui` 0.6 в роли, «оболочка» вместо «канала», реестры модуля и сборки приложения, каталоги слоёв назначает проект, `SchoolCodes.of(facts)` — отступление от `naming.md` §1 `dmg-ui` записано в `naming.md` «Фронт»; вне ФР-11 оставлены исторические `backend/stream/src/analysis.md`, `metrics/digital-passport.md`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: документы проекта' (Protocol in workflow.md)
 
 **Критерии приёмки:**
