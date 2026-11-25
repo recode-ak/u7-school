@@ -197,7 +197,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - `graph-diff --without presents` против Ф0 — 0;
 - `NM-01` и UI-28…UI-37 без нарушений; тесты бота и капсула зелёные без изменения утверждений.
 
-## Фаза 6: документы проекта
+## Фаза 6: документы проекта [checkpoint: d56db7861]
 
 - [x] Task: Документы по смыслу (оркестратор, Opus) `9524394`
     - [x] ФР-11: `AGENTS.md` (оси и пути), `architecture/*`, `ui/*`, `tech-stack.md`, `README.md`, `runners/u7-bot/README.md`, `docs/backup.md`, заготовки `dmg-gen-sync-ext.md`, `controllers-transition.md`; заодно `debt/README.md` (раскладка `DebtChecker`), `backend/dossier/README.md`, комментарии D-OS-1 → D-OS-7 в оболочке и мосте
@@ -207,7 +207,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - `sed` по таблице путей (старый UI, `platform/app`, `domain/src`, `modules/peer-review`); проверка существования путей в обратных кавычках (scratchpad `paths.ts`) — остаток только история (`decisions.md`, `project-layout.md`, `dmg-ui-stories.md`) и пути пакетов `docs/…`; проверка относительных ссылок (`links.ts`) — 0 битых, кроме шаблонов скилов conductor; имена снятых файлов и проверок из брифов Ф1–Ф5 — `DomainArch` в `dmg-ui-entry.md`
 - [x] Task: Ревью (`dmg-reviewer`, Opus)
     - D-OS-3, D-OS-4 и критерий rg — верны. 2 error: образец `dmg-ui` в роли и `common.md` — несуществующий `packages/*/testing/example` → `packages/example/src` (вход `dmg-ui/example`). 8 warn: `@u7-scl/bot/<подпуть>` в `ui/bot-{ui-story,controller}.md`, `modules/dossier` в `roadmap.md`, скил `conductor-implement`, гейт роли по префиксам → «`arch:check` код 0», несуществующие `assertResponseMarkdownSafe`/`assertBotResponseValid` в `bot-test.md`, «legacy-кода нет» в `AGENTS.md`, `D-OS-1` в коде проверок — сообщение `UiCodeScanner` и комментарии → `D-OS-7` (тест сканера red → green, оркестратор: замена строки). info сняты: импорты и новые документы `dmg-ui` 0.6 в роли, «оболочка» вместо «канала», реестры модуля и сборки приложения, каталоги слоёв назначает проект, `SchoolCodes.of(facts)` — отступление от `naming.md` §1 `dmg-ui` записано в `naming.md` «Фронт»; вне ФР-11 оставлены исторические `backend/stream/src/analysis.md`, `metrics/digital-passport.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: документы проекта' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: документы проекта' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный (`agents:check`);
