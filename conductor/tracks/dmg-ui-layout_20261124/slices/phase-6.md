@@ -620,3 +620,10 @@
 - По Б-1…Б-11; `check` 5358 pass / 265 файлов, `browser` 43/9 (прогон оркестратора); grep-критерии 2, 3, 5–8 выполнены; red-тесты не правились.
 - Отклонения: `ExampleLimits.check` → `string[]` (red-тест `chat-examples.test.ts:382` не проходит tsc с `readonly`); путь импорта `ScreenLimits` в `src/view/screen-composer-disabled.test.ts:14` (потребитель вне списка); подпись ссылки `channel-package.md:247`; `rules.md:3` — текстом, без якоря.
 - В фазу 9: `messenger-package.md:75` (`examples` у спеки, DEBT-UI-23), упоминание DEBT-UI-23 в D-UI-58, абзац CH-01 в `channel-package.md:247`.
+
+### 6b — тест (`dmg-test-designer`, Opus, high), `dmg-ui@38b0bac`
+
+- `ui-layers.units.test.ts`, U-01…U-06 зелёные с первого прогона; `check` 5364 pass / 266 файлов (прогон оркестратора). U-01 проверен временными нарушениями (UI-32, UI-34, ARC-14 сработали), проверочный файл удалён.
+- U-04 даёт пять строк ARC-16 (все реализации из `main.ts`), тест сверяет список целиком.
+- Отклонения: у нарушений ARC-14…16 из `UnitChecker` поле `Violation.file` пусто — отбор по `rule` и префиксу строки; `describe` без «Р-11» (ссылка на spec); пустые `src/index.ts` у пакетов без файлов в Б-12 и `card.ts` для U-05.
+- Находка `dmg-core` (`Violation.file` у ARC-14…16) — в сверку фазы 10.
