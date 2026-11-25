@@ -7,9 +7,7 @@
 ## Фреймворки и библиотеки
 - **Платформа DMG:** пакет `dmg-core` — отдельный репо `~/dev/tools/dmg/dmg-core`, подключён по git-тегу (`git+ssh…#v0.8.1`, D-61); весь код — на нём, форма проекта — `monorepo` (D-OS-2), проверки — `dmg-core/arch` (слои, единицы `workspaces` ARC-14…16, реестры долга `conductor/debt/`), тестовые хелперы — `dmg-core/testing`; старый механизм UI контроллеров — каталог раннера `runners/u7-bot/src/legacy-ui` (D-OS-5), уходит с переходом контроллеров на `dmg-ui` ([порядок](./roadmap/controllers-transition.md))
 - **UI на манифестах:** пакет `dmg-ui` — отдельный репо `~/dev/tools/dmg/dmg-ui`, по git-тегу (`#v0.6.0`) у корня, раннера, описания фронта `platform/ui` и пакетов `frontend/*/*` (D-OS-7); входы `dmg-ui`, `dmg-ui/chat-ui`, `dmg-ui/tg-bot`, `dmg-ui/server`; правила `UI`, `CH`, `TG` — в `arch:check`; рядом со старым механизмом — через мост ([перенос контроллера](./architecture/ui/controller-to-dmg-ui.md))
-- **Web API / Бэкенд:** Elysia
 - **Telegram Bot:** Grammy
-- **Telegram Conversations:** @grammyjs/conversations
 - **Валидация данных:** Valibot
 - **Интеграция ИИ:** Google GenAI / Gemini
 - **Линтинг и форматирование:** Biome; архитектурные правила — `noRestrictedImports` и GritQL-плагины пакета `dmg-core` (`node_modules/dmg-core/biome-plugins/*.grit`)

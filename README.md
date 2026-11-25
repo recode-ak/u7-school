@@ -16,14 +16,16 @@ u7-school — это современная LMS (Learning Management System), п
     -   [Определение продукта](./conductor/product.md).
     -   [Технологический стек](./conductor/tech-stack.md).
     -   [Рабочий процесс (Workflow)](./conductor/workflow.md).
-3.  **Styleguides (`./conductor/architecture/`)**: Подробные руководства по реализации различных слоев системы (Aggregate, UseCase, Repo и др.).
+3.  **Архитектура (`./conductor/architecture/`)**: раскладка, решения и правила проекта ([index.md](./conductor/architecture/index.md)); гайды по видам артефактов (Aggregate, UseCase, Repo и др.) — в пакете: `node_modules/dmg-core/docs/guides/`.
 
 ## Модули проекта
 
 Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [conductor/architecture/index.md](./conductor/architecture/index.md), «Раскладка монорепо».
 
-### Платформа приложения (`platform/`)
+### Фреймворк
 - **dmg-core**, **dmg-ui** (внешние пакеты, репо `~/dev/tools/dmg/`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).
+
+### Платформа приложения (`platform/`)
 - **[kernel](./platform/kernel/)** (`@u7-scl/kernel`): общее под доменом — `TimeZoneVo`, `LocalZone` (D-OS-3).
 - **[domain](./platform/domain/)** (`@u7-scl/domain`): чистый синхронный домен всех модулей и их контракты (`@u7-scl/domain/<m>/contract`).
 - **[ui](./platform/ui/)** (`@u7-scl/ui`): описание фронта — набор UI, UI-модули, сторис и экраны без кода (D-OS-7).
@@ -73,7 +75,10 @@ u7-school — это современная LMS (Learning Management System), п
    # ══ Обязательные для u7-bot ══
    BOT_TOKEN=your_telegram_bot_token
    BOT_ADMIN_UUID=uuid_бота_пользователя
-   NEWS_GROUP_URL=https://t.me/your_school_group
+   COMMUNITY_GROUP_URL=https://t.me/your_school_group   # ссылка на сообщество
+   COMMUNITY_GROUP_ID=-1001234567890                    # id группы сообщества
+   STUDENT_GROUP_ID=-1001234567891                      # id группы студентов
+   STUDENT_GROUP_INVITE=https://t.me/+invite            # приглашение в группу студентов
 
    # ══ Опциональные для u7-bot ══
    BOT_MODE=polling              # polling (по умолчанию) или webhook
@@ -84,6 +89,8 @@ u7-school — это современная LMS (Learning Management System), п
    DB_DIR=./data                  # директория JSON-хранилищ (по умолчанию)
    ADMIN_TELEGRAM_IDS=123,456     # ID админов для логов в Telegram
    LOGGER_BOT_TOKEN=...           # токен отдельного бота для логов
+   SCHOOL_MENTOR_IDS=uuid1,uuid2  # UUID менторов школы
+   DEV_TELEGRAM_ID=123456789      # только для разработки
 
    # ══ API ключи для ИИ (если используется w3school) ══
    GEMINI_API_KEY=your_gemini_key
@@ -98,20 +105,20 @@ u7-school — это современная LMS (Learning Management System), п
         "name": "Никита",
         "telegramId": 123456789,
         "roles": ["ADMIN", "MENTOR"],
-        "createdAt": "2026-05-13T12:56:00Z"
+        "createdAt": 1778676960000
       },
       {
         "uuid": "550e8400-e29b-41d4-a716-446655440002",
         "name": "U7 Bot",
-        "telegramId": 0,
+        "telegramId": 1,
         "roles": ["ADMIN"],
-        "createdAt": "2026-05-13T12:56:00Z"
+        "createdAt": 1778676960000
       }
     ]
     ```
     - **Первый** — живой администратор (вы). Используется для CLI и ручных операций.
     - **Второй** — системный бот-пользователь. Бот выполняет операции от его имени, что даёт чистый аудит: видно, сделал операцию человек или бот.
-    - Замените `uuid`, `name`, `telegramId` на свои.
+    - Замените `uuid`, `name`, `telegramId` на свои; `createdAt` — миллисекунды UTC (D-16 `dmg-core`), `telegramId` — целое ≥ 1 (у бот-пользователя — любое, Telegram его не знает). Для разработки проще фикстуры: `bun run seed:fixtures` и `DB_DIR=./data/fixtures`.
     - `BOT_ADMIN_UUID` в `.env` должен указывать на **UUID бот-пользователя** (второй записи).
 
 ## Развертывание и работа
@@ -231,6 +238,6 @@ bun test           # Запуск всех тестов
 bun test:bot       # Тесты бота
 bun run lint       # Проверка линтером (Biome)
 bun run tslint     # Проверка типов (TSC)
-bun run check      # Полная проверка (lint + tslint + test)
+bun run check      # Полная проверка: dmg:check, agents:check, lint, tslint, arch:check, gen:e2e, test
 bun run graph      # Граф приложения (AppDef школы) → graph.json в корне; файл в git не попадает
 ```

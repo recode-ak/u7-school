@@ -30,17 +30,18 @@ runners/u7-bot/
       learning/                   # «Моя учёба»: хаб, дерево уроков, шаги, прогресс
       mentor/                     # Инструменты ментора: мои потоки, monitor, wizard создания, активация
       questionnaire/              # Анкета: invite/fill стори, render
-      user/                       # Пользовательские уведомления
+      peer-review/                # Взаимная проверка работ
       shared/
         routes.ts                 # Канонические кросс-контроллерные маршруты
         buttons.ts                # Готовые кнопки (buttons.mainMenu и др.)
     infra/
-      bot-transport.ts            # BotTransport — сессии, штампы, сжатие UUID, рендер §5, notify/invite, execute, messenger-events
+      bot-transport.ts            # BotTransport — сессии, штампы, сжатие UUID, рендер §3.3, notify/invite, execute, messenger-events
       short-id.ts                 # Сжатие UUID ↔ короткие id для callback_data
       logger/                     # TelegramLogger
     shared/
       app-codes.ts                # Якоря диалогов приложения (app:main-menu, app/invite, ...)
-      markdown.ts                 # MdText, md/mdRaw, escapeMarkdown, валидатор MarkdownV2 (D-OS-5)
+      markdown.ts                 # MdText, md/mdRaw, escapeMarkdown (D-OS-5)
+      markdown-validator.ts       # Валидатор MarkdownV2
     legacy-ui/                    # Старый механизм UI контроллеров: BotController, BotUiStory, сессии (D-OS-5, C-DEBT-58)
     ui/                           # Оболочка канала dmg-ui: приложение UI, точки входа, сборки реестров, вход графа (D-OS-7)
     bridge/                       # Мост: школа на dmg-ui рядом со старыми контроллерами (C-DEBT-58)
@@ -60,7 +61,7 @@ runners/u7-bot/
 ```
 Grammy → BotTransport (сессии, штампы, shortId, per-chat очередь)
        → U7BotUiApp → Controller → Story → appApi (доменные UseCase)
-       ← DialogResponse ← ...       ← BotTransport рендерит по §5
+       ← DialogResponse ← ...       ← BotTransport рендерит по §3.3
 ```
 
 - **BotTransport** владеет `BotSession` (диалог + активный экран), ставит штампы

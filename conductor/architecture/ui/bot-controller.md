@@ -17,7 +17,7 @@ BotController<TAppMeta, TActor>                        (legacy-ui, абстра�
        ├─ LearningController                           (runners/u7-bot) — реестр доменных сторис
        ├─ MentorController                             (runners/u7-bot) — реестр доменных сторис
        ├─ QuestionnaireController                      (runners/u7-bot) — реестр стори анкеты
-       ├─ OnboardingController                         (runners/u7-bot) — логика без сторис
+       ├─ PeerReviewController                         (runners/u7-bot) — реестр сторис взаимной проверки
        └─ AppController                                (runners/u7-bot) — системные сценарии (/start, /help, сообщество)
 ```
 
@@ -87,13 +87,7 @@ reset(): void                  // сброс временного состоян
 
 ## 6. handleError
 
-Универсальный обработчик ошибок. Различает типы через `fromError()` из `domain/errors/error-helpers.ts`:
-
-| kind | Действие |
-|---|---|
-| `validation` | Перечисляет поля из `payload.issues[].path` |
-| `not-found`, `conflict`, `access-denied`, `bad-request` | Текст ошибки |
-| `internal`, `unauthorized`, default | Логирует через `logger.error` + общее сообщение |
+Универсальный обработчик ошибок: ошибка — экран. Любое исключение контроллера или стори — internal: `logger.error` с `serializeError(err)` (`runners/u7-bot/src/shared/serialize-error.ts`) и общее сообщение «Произошла внутренняя ошибка» с клавиатурой `errorExitRows()`. Штатные отказы UC (`Result` с `AppError`) до `handleError` не доходят — их разбирает стори.
 
 `handleError` возвращает `DialogResponse`-экран; тексты — `MdText` через `md` (см. [bot-ui-story.md](./bot-ui-story.md), §4). См. [errors.md](../../../node_modules/dmg-core/docs/reference/errors-result.md) для контракта `AppError`.
 

@@ -25,10 +25,10 @@
 ## Состояние
 
 - **Модули на Def (DMG):** `wish` (эталон), `peer-review`, `stream`, `questionnaire`, `course`, `user`, `dossier` (пустой модуль без поведения — `backend/dossier/README.md`). Legacy-кода нет; история перехода — `summary.md` трека `legacy-removal` в `conductor/archive/`.
-- **Корень сборки (D-50, D-52, D-OS-4):** `@u7-scl/assembly` (`runners/assembly`) — `U7App` по `AppEnv`: `AppContext` DMG, модули через `ApiApp` пакета, одна шина, планировщик Job пакета (D-71), резолвер `Caller` (`U7CallerResolver`, субъект `UserAr`); `school/` — конфигурация школы (с зоной `timeZone`; данные в коде — `C-DEBT-59`), `infra/` — файловые адаптеры портов пакета. Раннер `u7-bot` и `scripts/` получают приложение из `U7App` (`@u7-scl/assembly`). `LocalZone` (перевод времени в зону и обратно, D-90) — в `@u7-scl/kernel` (D-OS-3).
-- **Лог операций** (D-43, D-86 пакета): `data/oplog`, патч полей в `writes`, персональные поля помечены `F.sensitive` в state, VO и схемах операций (в логе — `[redacted]`), Telegram ID в `trace` — непрозрачный `VisitorId` (`runners/u7-bot/src/core/visitor-id.ts`), срок 90 дней; чтение — `bun run oplog` ([oplog.md](../../node_modules/dmg-core/docs/reference/oplog.md)). Новое поле с ПД — сразу `F.sensitive`; схема операции, написанная не из полей state/VO, помечается сама.
-- **Состав приложения** — `AppDef` (`platform/domain/src/open-school.app.ts`, [graph.md](../../node_modules/dmg-core/docs/reference/graph.md)); граф приложения — `bun run graph` (вход `scripts/open-school.graph.ts`, файл `graph.json` не коммитится); `arch:check` берёт состав из входа графа (`scripts/domain-arch.ts`, D-97 пакета) и сверяет код с реестром [code.md](../debt/code.md).
-- **Остаток** (владельцы — в [реестрах долга](../debt/README.md) и [roadmap.md](../roadmap.md)): схемы с `F.timestamp` читают ISO-строку и число, пишут число — данные мигрируют лениво до трека `timestamp-data` (комментарии «legacy-запись» в репозиториях — про формат данных); старый UI в раннере (`runners/u7-bot/src/legacy-ui`) — до снятия моста, C-DEBT-58; `call-uc` — ручной вход до `dmg-cli` (C-DEBT-42).
+- **Корень сборки (D-50, D-52, D-OS-4):** `@u7-scl/assembly` (`runners/assembly`) — `U7App` по `U7AppEnv`: `AppContext` DMG, модули через `ApiApp` пакета, одна шина, планировщик Job пакета (D-71), резолвер `Caller` (`U7CallerResolver`, субъект `UserAr`); `school/` — конфигурация школы (с зоной `timeZone`; данные в коде — `C-DEBT-59`), `infra/` — файловые адаптеры портов пакета. Раннер `u7-bot` и `scripts/` получают приложение из `U7App` (`@u7-scl/assembly`). `LocalZone` (перевод времени в зону и обратно, D-90) — в `@u7-scl/kernel` (D-OS-3).
+- **Лог операций** (D-86 пакета): `data/oplog`, патч полей в `writes`, персональные поля помечены `F.sensitive` в state, VO и схемах операций (в логе — `[redacted]`), Telegram ID в `trace` — непрозрачный `VisitorId` (`runners/u7-bot/src/core/visitor-id.ts`), срок 90 дней; чтение — `bun run oplog` ([oplog.md](../../node_modules/dmg-core/docs/reference/oplog.md)). Новое поле с ПД — сразу `F.sensitive`; схема операции, написанная не из полей state/VO, помечается сама.
+- **Состав приложения** — `AppDef` (`platform/domain/src/open-school.app.ts`, [graph.md](../../node_modules/dmg-core/docs/reference/graph.md)); граф приложения — `bun run graph` (вход `scripts/open-school.graph.ts` — обёртка над входом оболочки `runners/u7-bot/src/ui/open-school-bot.graph.ts`, файл `graph.json` не коммитится); `arch:check` берёт состав из входа графа (`scripts/domain-arch.ts`, D-97 пакета) и сверяет код с реестром [code.md](../debt/code.md).
+- **Остаток** (владельцы — в [реестрах долга](../debt/README.md) и [roadmap.md](../roadmap.md)): старый UI в раннере (`runners/u7-bot/src/legacy-ui`) — до снятия моста, C-DEBT-58; `call-uc` — ручной вход до `dmg-cli` (C-DEBT-42).
 - **Деплой и релиз** — README, раздел «Деплой»; релиз с миграцией данных — по своему документу выкатки, каждый шаг с данными — с подтверждения Нурболата.
 
 ## Начни отсюда
@@ -42,6 +42,16 @@
 | Работать агентом | [agents.md](./agents.md), [agent-roles.md](./agent-roles.md), скилы `architecture` и `dmg-architecture` |
 | Задать вопрос Нурболату | [questions.md](./questions.md), скил `questions` |
 | Отдать шаг DeepSeek | [deepseek.md](./deepseek.md) |
+| Вынести модуль бэка, фронт-модуль канала, общий кирпич | раздел «Вынос единицы в проекте» ниже |
+
+## Вынос единицы в проекте
+
+Путь выноса — гайды пакетов: модуль бэка в сервис или на другой язык — [extract-module.md](../../node_modules/dmg-core/docs/guides/extract-module.md) (GR-01, GR-02); фронт-модуль канала или канал целиком — [extract-frontend-module.md](../../node_modules/dmg-ui/docs/guides/extract-frontend-module.md) (GR-UI-01, GR-UI-02); кирпич для разделов на разных фреймворках — [shared-brick.md](../../node_modules/dmg-ui/docs/guides/shared-brick.md) (GR-UI-04). Все три — «вживую не проверено». Здесь — только то, что добавляет проект.
+
+- **Проверки в корне монорепо** — при выносе переписываются в репо единицы руками: `biome.json` (карта линтера с шаблонами фронта, npm-список D-OS-7), `scripts/ui-file-names.test.ts` (NM-01, зоны), `scripts/arch-check.ts` и `scripts/domain-arch.ts` (`arch:check`, раскладка долга), `scripts/ui-code-scanner.ts` (только оболочке раннера), `tsconfig.json` (`extends` к корню).
+- **Бэк.** Репозитории модуля — `backend/<m>/src/infra` — уходят с ним; общие адаптеры портов пакета (`runners/assembly/src/infra`: отсев повторов, прогоны Job) и раскладка `DB_DIR` (`data-layout.ts`) — у сборки: сервис объявляет свою сборку (D-OS-4). Домен — один пакет `@u7-scl/domain`: сервису нужны только `contract` зависимостей (D-28 пакета), но публикуется пакет целиком (цена D-OS-2).
+- **Фронт.** «Школа для бота» — пара `frontend/school/chat` (`@u7-scl/fe-school-chat`; канал проекта — `chat`, а не `telegram` примера гайда, D-OS-2). Факты школы код получает при сборке (`SchoolCodes.of(facts)`), тестовые — `TEST_SCHOOL` сборки в тестах оболочки (D-OS-7): оболочке разработки пары нужны свои. Тестов в `frontend/school/chat/src` нет — CH-01 и превью живут в оболочке (`runners/u7-bot/src/ui/open-school-bot-views.test.ts`, `open-school-bot.preview.test.ts`).
+
 
 ## Правка платформы `dmg-core`
 

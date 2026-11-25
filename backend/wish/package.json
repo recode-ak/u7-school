@@ -17,8 +17,6 @@
     "valibot": "^1.0.0"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./wish": "./src/wish/index.ts",
-    "./infra": "./src/infra/index.ts"
+    ".": "./src/index.ts"
   }
 }

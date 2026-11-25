@@ -1,6 +1,6 @@
 # Правила в проекте
 
-**Назначение:** как каталог правил платформы применяется в u7-school. Сам каталог с ID (ARC, DOM, MAN, ERR, API, CODE, TST) — в пакете: [rules.md](../../node_modules/dmg-core/docs/reference/rules.md). Своих ID у проекта нет; правило меняется через решение D-NN ([decisions.md](./decisions.md) проекта или пакета).
+**Назначение:** как каталог правил платформы применяется в u7-school. Сам каталог с ID (ARC, DOM, MAN, ERR, API, CODE, TST) — в пакете: [rules.md](../../node_modules/dmg-core/docs/reference/rules.md). Своих ID правил у проекта нет: строка с ID решения (`D-OS-N`) — проверка проекта по этому решению; правило меняется через решение D-NN ([decisions.md](./decisions.md) проекта или пакета).
 
 ---
 
@@ -23,10 +23,10 @@
 | ARC-04 | контракт модуля — `@u7-scl/domain/<m>/contract` (публичны только `contract` и `testing`); фронту (`platform/ui`, `frontend/*/*`) — тоже, плюс корень `@u7-scl/domain` (`AppDef`); файлы вне слоёв (`scripts/`, вход графа) — тоже только `contract`: отступлений у правил фреймворка нет (D-111 пакета); модуль домена не импортирует корень `@u7-scl/domain` — ARC-04, `LayerChecker` `dmg-core` 0.8.1 (D-112) |
 | ARC-06 | прикладной пакет модуля — `backend/<m>` (`@u7-scl/be-<m>`); чужие пакеты, сборка и раннеры — `arch:check` (`LayerChecker`, каталоги слоёв — `gen` в `dmg-core.json`, `OpenSchoolArch` в `scripts/domain-arch.ts`) |
 | ARC-07 | сборка — `@u7-scl/assembly` (`runners/assembly/src`, `gen.assembly`; ARC-08 к ней не применяется, D-OS-4): домен — только `contract`, прикладной пакет модуля — только вход `@u7-scl/be-<m>` (`index`); `arch:check`, без масок lint |
-| ARC-08 | раннеры-процессы — единицы `workspaces` под `runners/` и `authoring/` целиком (код, тесты, скрипты; `OpenSchoolArch.runners`, D-OS-6, D-OS-7); единица без оси — отказ `arch:check`; вызов операций — через приложение |
+| ARC-08 | раннеры-процессы — единицы `workspaces` под `runners/` и `authoring/` целиком (код, тесты, скрипты; `runners` в `OpenSchoolArch.at`, D-OS-6, D-OS-7); единица без оси — отказ `arch:check`; вызов операций — через приложение |
 | ARC-13 | каталог на месте `{m}` шаблона `gen` без модуля в `AppDef` — нарушение (общее под доменом — `platform/kernel`, D-OS-3) |
 | ARC-14…16 | единицы — пакеты `workspaces`: каждый импорт объявлен в `package.json` единицы (ARC-14), между пакетами — только `exports` (ARC-15; раннер бота без поверхности — `"exports": {}`), вход графа `scripts/open-school.graph.ts` не доходит до реализаций и сборки (ARC-16; вход графа видит описание `@u7-scl/ui` и оболочку, сборок представлений нет — D-UI-118) |
-| ARC-09 | окружение читает только `runners/*/src/main.ts` (lint на `platform/*/src` — в том числе домен и `kernel`, `backend/*/src`, `runners/*/src`, `frontend/*/*/src`); `authoring/*` и `scripts/` — отдельные утилиты, вне правила; данные школы — через резолвер (`resolve.school`) или, в коде на `dmg-ui`, данными при сборке кода экранов |
+| ARC-09 | окружение читает только `runners/*/src/main.ts` (lint на `platform/*/src` — в том числе домен и `kernel`, `backend/*/src`, `runners/*/src`, `frontend/*/*/src`); `authoring/*` и `scripts/` — отдельные утилиты, вне правила (на `authoring/*/src` из карты линтера включён только DOM-17: CODE-02, DOM-12, API-05 там не стоят — инструменты авторов без модулей DMG); данные школы — через резолвер (`resolve.school`) или, в коде на `dmg-ui`, данными при сборке кода экранов |
 | D-OS-7 | описание и код модуля фронта импортируют из npm только `dmg-ui` (корень), `dmg-core`, `valibot`; канал — ещё `dmg-ui/chat-ui`; тесты — ещё `bun:test`, `dmg-ui/chat-ui` и тестовые входы — lint; пакеты проекта — слои UI-28…UI-34; канал оболочки (`runners/*/src/ui/`) не импортирует прежний UI (`src/legacy-ui/`) и файлы раннера вне `src/ui/` (тесту — открыт `runners/<r>/tests/`); фронт и оболочка — без `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage` — `UiCodeScanner` |
 | NM-01 | имена и места файлов UI — `scripts/ui-file-names.test.ts` (`UiNamesLayout`: описание, код, канал `chat`, оболочка `runners/u7-bot/src/{ui,bridge}`) |
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |

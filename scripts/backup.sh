@@ -51,7 +51,7 @@ PROTECTED=0
 EXCLUDE=(
   "backup"        # сами снимки
   "backup-adhoc"  # ручные копии (docs/backup.md)
-  "oplog"         # лог операций DMG, в бэкап не входит (D-43)
+  "oplog"         # лог операций DMG, в бэкап не входит (docs/backup.md)
   "replay"        # отсев повторов команд DMG, TTL 24 ч (D-56 dmg-core)
   "fixtures"      # тестовые фикстуры (seed:fixtures), не живые данные
   "sources"       # контент курсов, защищён git

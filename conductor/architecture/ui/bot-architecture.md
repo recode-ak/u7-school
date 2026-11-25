@@ -128,7 +128,7 @@ CommandReaction // pass | continue{notice} | stop{response}   (pipe команд
 транспортом по `/`-префиксу и уходят в pipe uiApp; `/start` — приветствие +
 меню (reopen), `/help` — справка, `/cancel` — сброс + короткое меню. Прочие
 тексты — ввод только при живом `dialog.input`, иначе подсказка. Групповые
-события (`chat_member`, FR-7) — отдельные обработчики `handlers/group-handler.ts`.
+события (`chat_member`, FR-7) — обработчики `BotTransport.handleChatMember`/`handleMyChatMember` (регистрация — `runners/u7-bot/src/infra/legacy-bot-routes.ts`).
 
 ### 3.2. Нажатие кнопки
 
