@@ -26,7 +26,7 @@
 14. `dmg-core`: форма по схеме входа UC — **другой репо**; по итогу трека 1 сторис (D-UI-93, D-UI-100 `dmg-ui`) пункт сжат до переноса описания поля в `dmg-core`: классы `FieldDescription`, `FieldInput` и подсказка `fieldHint` (`packages/core/src/schema/` пакета `dmg-ui`, читают valibot напрямую). Триггер — второй потребитель (`dmg-cli`)
 15. Контроллер `mentor` — там же
 16. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
-17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`@u7-scl/core/ui`; после п. 7 — внутри `runners/u7-bot`, [project-layout.md](./roadmap/project-layout.md) §4)
+17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`runners/u7-bot/src/legacy-ui`, D-OS-5)
 
 ## Правила
 

@@ -25,5 +25,6 @@
 - **Общий код, не UI:** `learning/shared.ts` (`getStudent`, `buildStepList`, тип `StreamDispatch`) берут `streams`, `mentor` и `shared/student-rows.ts`. В треке `streams` — читать как есть; переезд — в треке `learning`, по слоям (`architecture`).
 - **`ui-spec.md`** контроллера удаляется в его треке, как в `school`: правда — примеры экранов и snapshot-тесты (D-80).
 - **Сценарии**, а не структура: нынешние сторис — источник сценариев (как в `school`); UX и тексты менять можно, серьёзное — согласовать.
-- **Чистота** — критерии `school`: без `@u7-scl/core/ui`, `init(resolve)`, полей с `!`, `AsyncLocalStorage`.
+- **Раскладка** — по D-OS-7, как `school`: описание — `platform/ui/src/<m>/`, код экранов — пакет `frontend/<m>/logic` (`@u7-scl/fe-<m>`), представления — `frontend/<m>/chat` (`@u7-scl/fe-<m>-chat`), реестры — в сборках оболочки `runners/u7-bot/src/ui/`; заведение пакетов — [naming.md](../architecture/naming.md), «Фронт». Модуль UI получает имя по цели, а не по каталогу контроллера.
+- **Чистота** — критерии `school`: без старого UI (`runners/u7-bot/src/legacy-ui`), `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage` (`UiCodeScanner`).
 - **Живые данные:** сессии бесед (`data/bot`) и снимки — проверка `dmg-data-keeper`, если трек их меняет.

@@ -12,7 +12,7 @@
 | 2 | экран отказа | закрыто: отказ UC — исход с `ErrorText`, экран перехватывает только объявленные коды (D-UI-20) | представление отказа — канал; замена `ucErrorScreen` — веха `school` и следующие контроллеры |
 | 3 | сборка без `init` | закрыто: манифест без кода, `CodeLoaders`, сборка в один проход (D-UI-7) | закрыто вехой `school`: сборка в один проход в `main.ts` |
 | 4 | путь данных экранов `stream` | гайд пакета описывает оба пути D-72 | разбор сценариев — контроллер `stream` (этап 3) |
-| 5 | `@u7-scl/core` | веха `school`: код `school` без `@u7-scl/core/ui` (проверка сканера) | этап 3 — остальные контроллеры |
+| 5 | старый механизм UI | веха `school`: код `school` без старого UI (проверка сканера) | этап 3 — остальные контроллеры |
 | 6 | автоподключение к группе | закрыто (`v0.2.0`): сигналы сообщества от мессенджера и исполнитель реакций `Communities` (D-UI-59, D-UI-65) | закрыто вехой `school` для группы сообщества: UC `joinCommunity`/`leaveCommunity` от имени системы; связка поток ↔ группа, заявка, ссылка — контроллер потоков (DEBT-UI-25, 27, 28 пакета) |
 | 7 | долг | след строит серверная часть из идентификатора запроса или события (D-UI-26); мессенджер даёт явный идентификатор запроса (`update_id` Telegram, `v0.2.0`) | C-DEBT-41 сужен вехой `school` (школа и группа сообщества — без контекста); остальное — контроллеры |
 | 8 | контракт бота | ревизия экземпляра и очередь действий (D-UI-19); закрыто (`v0.2.0`): беседа `chat-ui` — один живой экран, ссылки, ревизия, снимок, путь (D-UI-43…54) | закрыто вехой `school`: беседы на диске (`data/conversations/`), диспетчер и мост (C-DEBT-58) |
@@ -36,7 +36,7 @@
 
 ## 3. Сборка UI: каскад `init` vs конструктор
 
-Бэкенд собирает зависимости конструктором (DMG: модуль, UoW, репозитории; `init/start/stop` по слоям закрыт). UI собирается в два шага: объекты создаются без зависимостей, затем `uiApp.init(resolve, transport)` каскадно раздаёт `eventBus`, `appApi`, `uiApp`, `dialogCache` контроллерам и стори (`platform/core/src/ui/{ui-app,ui-controller,ui-story}.ts`, `ui/bot/{ui-app,bot-controller,bot-ui-story}.ts`; порядок — [bot-architecture.md](../architecture/ui/bot-architecture.md) §5). Причина — цикл: транспорту нужен `uiApp`, стори — транспорт и `uiApp` (меню, переходы между контроллерами).
+Бэкенд собирает зависимости конструктором (DMG: модуль, UoW, репозитории; `init/start/stop` по слоям закрыт). UI собирается в два шага: объекты создаются без зависимостей, затем `uiApp.init(resolve, transport)` каскадно раздаёт `eventBus`, `appApi`, `uiApp`, `dialogCache` контроллерам и стори (`runners/u7-bot/src/legacy-ui/{ui-app,ui-controller,ui-story}.ts`, `bot/{ui-app,bot-controller,bot-ui-story}.ts`; порядок — [bot-architecture.md](../architecture/ui/bot-architecture.md) §5). Причина — цикл: транспорту нужен `uiApp`, стори — транспорт и `uiApp` (меню, переходы между контроллерами).
 
 Цена каскада: стори до `init` — полуобъект (поля `!`, проверка «не инициализирован» в рантайме), тесты повторяют двухшаговую сборку. Для spec `dmg-ui`:
 
@@ -49,9 +49,9 @@
 Решается в spec `dmg-ui`, отдельного трека нет (Нурболат, 2026-11-15): переход до `dmg-ui` переписал бы файлы раннера, которые `dmg-ui` перепишет снова.
 
 **Что сейчас.** Экраны потока читают проекции из query UC:
-- `getStudentProgress` (`domain/src/stream/student/uc/get-student-progress.uc.ts`) отдаёт готовую карточку, дерево, прогресс и позицию — 7 файлов раннера;
+- `getStudentProgress` (`platform/domain/src/stream/student/uc/get-student-progress.uc.ts`) отдаёт готовую карточку, дерево, прогресс и позицию — 7 файлов раннера;
 - `getStreamMembers` (`get-stream-members.uc.ts`) отдаёт `roster`, `neverStarted`, `inProgress` — 4 файла раннера; `peer-review` берёт только `students`;
-- типы проекций раздувают `domain/src/stream/contract.ts`.
+- типы проекций раздувают `platform/domain/src/stream/contract.ts`.
 
 Оба пути D-72 равноправны: это не долг, а выбор под сценарий. Переход оправдан, если проекции дублируют логику Ar/DQS или ответы растут под каждый экран.
 
@@ -61,16 +61,17 @@
 - манифест экрана объявляет, откуда берётся основание решения, — и это видно в графе;
 - видимое поведение не меняется; регресс навигации держат e2e `runners/u7-bot/tests/e2e/stream-*`.
 
-## 5. Пакет `@u7-scl/core` (`platform/core`)
+## 5. Старый механизм UI
 
-Что в нём и куда уходит:
+Пакета ядра прежнего UI больше нет (трек `u7-layout`, D-OS-3, D-OS-5); что было в нём и где теперь:
 
-| Подпуть | Содержимое | Потребители | Судьба |
+| Было | Содержимое | Где теперь | Судьба |
 |---|---|---|---|
-| `./ui` | `UiApp`/`UiController`/`UiStory`, бот: `U7BotUiApp`, `BotController`, `U7BotUiStory`, сессии и `DialogCache`, `BotRequestContext`, построители ответов; `content-nav`, `pagination`, `UiEventContext` | `runners/u7-bot` (≈130 импортов) | заменяется `dmg-ui`; `content-nav` и `pagination` — проектные рендереры, в `runners/u7-bot` или в манифесты представлений (D-80) |
-| `./shared` | `Logger`/`ConsoleLogger`, `MdText` и `md*`, валидатор MarkdownV2, `now`, `serializeError`, `truncateByWords` | бот, `platform/app`, `scripts/` (≈80 импортов) | `MdText` и валидатор — в рендер бота `dmg-ui`; логгер и `serializeError` — сверить с `dmg-core/app`; остаток — в `platform/app` или раннер |
+| `./ui` | `UiApp`/`UiController`/`UiStory`, бот: `BotController`, `BotUiStory`, сессии и `DialogCache`, `BotRequestContext`, построители ответов; `content-nav`, `pagination`, `UiEventContext` | `runners/u7-bot/src/legacy-ui/` (D-OS-5, C-DEBT-58) | заменяется `dmg-ui` по контроллерам ([controllers-transition.md](./controllers-transition.md)); `content-nav` и `pagination` — в манифесты представлений (D-80) |
+| `./shared` | `Logger`/`ConsoleLogger`, `now` | `runners/assembly/src` (`@u7-scl/assembly`, D-OS-3) | сверить с `dmg-core/app` |
+| `./shared` | `MdText` и `md*`, валидатор MarkdownV2, `serializeError`, `truncateByWords` | `runners/u7-bot/src/shared/` (D-OS-5) | `MdText` и валидатор уходят со старым механизмом: в `dmg-ui` тексты — `TextBuilder` |
 
-Цель (roadmap, п. 4): после `dmg-ui` пакета `@u7-scl/core` нет. Порядок — по контроллерам: эталонный переходит, остальные следуют; пока идёт переход, `./ui` живёт рядом с `dmg-ui`.
+Порядок — по контроллерам: эталонный (`school`) перешёл, остальные следуют; пока идёт переход, старый механизм живёт рядом с `dmg-ui` через мост.
 
 ## 6. Автоподключение к группе потока
 

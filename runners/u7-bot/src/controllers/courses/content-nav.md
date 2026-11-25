@@ -72,7 +72,7 @@
 - **Права** — через `Policy`-объекты, не в presenter и не ручными проверками ролей.
 
 **Размещение кода (вариант A):**
-- `platform/core/src/ui/content-nav/` — `NavLevel`/`NavChild`, presenter (транспорт-независимо,
+- `runners/u7-bot/src/legacy-ui/content-nav/` — `NavLevel`/`NavChild`, presenter (транспорт-независимо,
   `core` не знает доменов);
 - `runners/u7-bot/src/` — резолверы контекста и стори.
 

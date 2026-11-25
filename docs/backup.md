@@ -36,7 +36,7 @@ data/backup/
 
 - `data/backup/`, `data/backup-adhoc/` — сами снимки и ручные копии;
 - `data/oplog/` — лог операций DMG (D-43, D-86 пакета): файл на день UTC,
-  хранится 90 дней (`retainDays: 90` в `platform/app/src/u7-app.ts`).
+  хранится 90 дней (`retainDays: 90` в `runners/assembly/src/u7-app.ts`).
   **Удаление автоматическое:** при первой записи нового дня бот стирает файлы
   старше срока — нужный для расследования день скопировать заранее
   (`bun run backup:adhoc <причина> data/oplog/<день>.jsonl`). Персональные

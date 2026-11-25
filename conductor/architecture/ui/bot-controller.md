@@ -1,6 +1,6 @@
 # BotController — Styleguide
 
-**Назначение:** контроллер Telegram-бота — реестр сторис, диспетчер callback/message, владелец префиксации кнопок и обработки ошибок. Базовый класс: `platform/core/src/ui/bot/controller/bot-controller.ts`.
+**Назначение:** контроллер Telegram-бота — реестр сторис, диспетчер callback/message, владелец префиксации кнопок и обработки ошибок. Базовый класс: `runners/u7-bot/src/legacy-ui/bot/bot-controller.ts`.
 
 > Сжатие/разжатие UUID живёт не здесь, а в `BotTransport`. Общий разрез слоёв —
 > см. [bot-architecture.md](./bot-architecture.md).
@@ -21,7 +21,7 @@ BotController<TAppMeta, TActor>                        (core, абстрактн
        └─ AppController                                (runners/u7-bot) — системные сценарии (/start, /help, сообщество)
 ```
 
-- **`BotController`** (`@u7-scl/core/ui`) — базовый класс. Общие механизмы: префиксация кнопок, диспетчеризация в сторис, `handleError`.
+- **`BotController`** (`runners/u7-bot/src/legacy-ui`) — базовый класс. Общие механизмы: префиксация кнопок, диспетчеризация в сторис, `handleError`.
 - **`U7BotController`** (`@u7-scl/bot/u7-bot-controller`) — специализация для U7-бота: фиксирует `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller`, см. [bot-ui-story.md](./bot-ui-story.md) §2 п. 5), добавляет систему меню (`menuButtons`, `errorExitRows`), `uiApp`.
 - **Доменные контроллеры** (`StreamsController` и т.п.) — тонкий реестр: объявляют `name` и массив `stories`, делегируют всю логику в `U7BotUiStory`.
 - **`AppController`** (`runners/u7-bot/src/controllers/app/app-controller.ts`) — контроллер уровня приложения для сценариев, не привязанных к доменному модулю: кнопка «❓ Помощь», скрытая админ-команда `/log_level` (override `handleCommand`); сторис нет. Сообщество школы — экран на `dmg-ui` ([controller-to-dmg-ui.md](./controller-to-dmg-ui.md)). Системные коды `app:main-menu`/`app:help` перехватывает `U7BotUiApp.dispatch` — до контроллера они не доезжают.

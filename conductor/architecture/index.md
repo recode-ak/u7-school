@@ -2,19 +2,23 @@
 
 **Назначение:** вход в техническую документацию u7-school. Платформа DMG (Domain Manifest Graph) документирована в пакете `dmg-core` — [node_modules/dmg-core/docs/index.md](../../node_modules/dmg-core/docs/index.md). Здесь — проектное: раскладка монорепо, переход, UI, процесс агентов, решения проекта.
 
-> Статус: **переход на DMG завершён**, релизы v0.3.0–v0.3.1 на prod (2026-11-14); состояние — раздел «Состояние» ниже. Эталон проекта — модуль `wish`; гайды по видам артефактов — в пакете ([guides/](../../node_modules/dmg-core/docs/guides/index.md)), образец — учебный модуль пакета. UI-слой — концепция в [ui-manifests.md](./ui-manifests.md), реализация позже.
+> Статус: **переход на DMG завершён**, раскладка — по осям `dmg-core` 0.8 и `dmg-ui` 0.6 (трек `u7-layout`, 2026-11-25); состояние — раздел «Состояние» ниже. Эталон проекта — модуль `wish`; гайды по видам артефактов — в пакете ([guides/](../../node_modules/dmg-core/docs/guides/index.md)), образец — учебный модуль пакета. UI — на `dmg-ui` ([ui-manifests.md](./ui-manifests.md)); эталон — UI-модуль `school`, остальные контроллеры — на старом механизме до перехода.
 
 ---
 
 ## Раскладка монорепо
 
+Форма `monorepo` (D-OS-2): каталог оси — пакет `workspaces` со своим `src/`; каждый импорт объявлен (ARC-14), между пакетами — только `exports` (ARC-15). Каталоги задаёт секция `gen` в `dmg-core.json` ([naming.md](./naming.md)), слои фронта — поставщики графа `dmg-ui`.
+
 | Ось ([layers.md](../../node_modules/dmg-core/docs/reference/layers.md)) | Пакеты u7-school |
 |---|---|
-| Платформа | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61), сборка `@u7-scl/assembly` (`runners/assembly`: корень сборки `U7App`, `school/`, файловые адаптеры `infra/`; D-OS-4); старый UI — `runners/u7-bot/src/legacy-ui` (D-OS-5), логгер и часы — `@u7-scl/assembly`; `dmg-ui` v0.3.0 (ядро, мессенджеры `chat-ui` и `tg-bot`, страничный `web-ui`, пример; репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`) подключён по тегу к раннеру и пакету набора UI |
-| Домен | `@u7-scl/domain` (`platform/domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`); общее под доменом — `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; D-OS-3) |
-| Прикладной слой | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
-| Входные адаптеры: набор UI | `ui/open-school` (`@u7-scl/ui`) — набор UI на `dmg-ui`, нейтральный к каналу (D-OS-1); канал — в раннере (`runners/u7-bot/src/ui/`) |
-| Входные адаптеры | `runners/*` без сборки `runners/assembly`: бот `u7-bot`, позже web и транспорты; операции — через `appApi` |
+| Фреймворк | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61); `dmg-ui` (ядро, мессенджеры `chat-ui` и `tg-bot`, страничный `web-ui`, пример; репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`) |
+| Платформа приложения | `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; D-OS-3); `@u7-scl/domain` (`platform/domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`); описание фронта `@u7-scl/ui` (`platform/ui/src`: набор, UI-модули, сторис, экраны; D-OS-7) |
+| Реализации: бэк | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
+| Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`: код экранов, реестр кода) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`: представления); сейчас `frontend/school/{logic,chat}` (D-OS-7) |
+| Раннеры | сборка `@u7-scl/assembly` (`runners/assembly`: `U7App`, резолвер `Caller`, `school/`, файловые адаптеры `infra/`, логгер, часы; D-OS-4); процесс бота `@u7-scl/bot` (`runners/u7-bot`: оболочка канала `src/ui/`, мост `src/bridge/`, старый UI `src/legacy-ui/` — D-OS-5, `C-DEBT-58`); операции — через `appApi` |
+
+`authoring/*` — инструменты авторов контента вне осей (проверяются как раннеры, ARC-08).
 
 Правила с ID и их привязка к пакетам проекта — [rules.md](./rules.md).
 

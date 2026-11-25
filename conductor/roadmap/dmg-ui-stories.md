@@ -80,13 +80,13 @@
 
 | Было | Станет | Кто импортирует |
 |---|---|---|
-| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.ts` | ✅ `….scode.ts` (классы `…ScreenCode` — как есть) | `open-school-codes.ts` |
-| `ui/open-school/src/school/school-{hub,info,community,reviews}.code.test.ts` | ✅ `….scode.test.ts` | — |
-| `runners/u7-bot/src/ui/bot/open-school-bot.app.ts`, `OpenSchoolBotAppDef` | ✅ `open-school-bot.ui-app.ts`, `OpenSchoolBotUiAppDef` | `open-school-bot.ts`, `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`, `scripts/arch-check.test.ts` |
+| `school-{hub,info,community,reviews}.code.ts` пакета набора UI | ✅ `….scode.ts` (классы `…ScreenCode` — как есть) | `open-school-codes.ts` |
+| `school-{hub,info,community,reviews}.code.test.ts` пакета набора UI | ✅ `….scode.test.ts` | — |
+| `open-school-bot.app.ts` канала, `OpenSchoolBotAppDef` | ✅ `open-school-bot.ui-app.ts`, `OpenSchoolBotUiAppDef` | `open-school-bot.ts`, `open-school-bot.graph.ts`, `scripts/arch-check.test.ts` |
 
 - Остаются как есть: `.set`, `.ui-module`, `.story`, `.screen`, `.view`, `.views`, `.const`, `.types`, `.test-kit`, `open-school-codes.ts`, `open-school-bot.community.ts` (словарь открыт), `open-school-bot.preview.test.ts` (грань теста). Экспорты `dmg-ui`, переименованные в `0.5.0`, школа не использует.
-- ✅ Включить тест `NM-01` по образцу `naming.md` §7 пакета: `sets: ['ui/open-school/src']`, `channels: ['runners/u7-bot/src/ui', 'runners/u7-bot/src/bridge']` — `scripts/ui-file-names.test.ts` (трек 3).
-- ✅ Вход графа UI — `scripts/open-school-ui.graph.ts`, а `naming.md` §1 кладёт `.graph.ts` на сторону канала; `NM-01` `scripts/` не проверяет. Решено в треке 3: `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`; в `scripts/` остался доменный `scripts/open-school.graph.ts` (форма канального `.graph.ts` — вопрос пакету, см. итог трека).
+- ✅ Включить тест `NM-01` по образцу `naming.md` §7 пакета: `scripts/ui-file-names.test.ts` (трек 3; зоны — по раскладке фронта, D-OS-7).
+- ✅ Вход графа UI — `scripts/open-school-ui.graph.ts`, а `naming.md` §1 кладёт `.graph.ts` на сторону канала; `NM-01` `scripts/` не проверяет. Решено в треке 3: вход графа — в канале (ныне `runners/u7-bot/src/ui/open-school-bot.graph.ts`); в `scripts/` остался доменный `scripts/open-school.graph.ts` (форма канального `.graph.ts` — вопрос пакету, см. итог трека).
 - ✅ После подъёма `dmg-ui` снять оговорку «до подъёма — в репо пакета» про `naming.md`: `.agents-core/common.md` («Срез UI»), скил `architecture` (строка режима UI), `conductor/architecture/naming.md` («Пакет набора UI»); затем `bun run agents:sync` — снято в треке 3 (Ф1).
 - После подъёма `dmg-core` и `dmg:sync` убрать мост принципа «польза на тест»: абзац-приоритет в `.agents-core/common.md` (копии ролей пакета) и оговорку «Кандидат в чистку тестов» в `conductor-implement` §4.0 п. 6.
 

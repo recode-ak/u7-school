@@ -1,12 +1,12 @@
 # Перенос контроллера бота на `dmg-ui` — Styleguide
 
-**Назначение:** как контроллер старого механизма (`@u7-scl/core/ui`) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
+**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
 
 ---
 
 ## 1. Ключевые правила
 
-- **Структура — от модели `dmg-ui`**, нынешние сторис — источник сценариев и текстов, а не структуры. Вход в документы пакета — `node_modules/dmg-ui/llms.txt`; раскладка и импорты — D-OS-1 ([decisions.md](../decisions.md)); роль автора — `dmg-ui-author`.
+- **Структура — от модели `dmg-ui`**, нынешние сторис — источник сценариев и текстов, а не структуры. Вход в документы пакета — `node_modules/dmg-ui/llms.txt`; раскладка и импорты — D-OS-7 ([decisions.md](../decisions.md), [naming.md](../naming.md), «Фронт»); роль автора — `dmg-ui-author`.
 - **Одна точка приёма — диспетчер.** Апдейт идёт одному механизму: нажатие — по форме данных кнопки, команды — старому, текст — ожидающему вводу старого, иначе живому экрану беседы; группа сообщества — по id. Мост тонкий: старые контроллеры под него не дорабатываются.
 - **Мост — долг C-DEBT-58** ([debt/code.md](../../debt/code.md)), погашение — переход последнего контроллера вместе с портом выхода пакета (DEBT-UI-45 `dmg-ui`).
 - **Команды — старому механизму, пока жив мост.** Правило «чей апдейт» отдаёт старому любую команду: `/start`, `/cancel` и `/back` (сигналы беседы) на живом экране до беседы не доходят, а `/help` показывает общую справку старого — справка беседы (`ScreenHelp`, D-UI-107) включается вместе со снятием моста.
@@ -21,9 +21,10 @@
 
 | Что | Где | Образец |
 |---|---|---|
-| сторис, экраны, код экранов | `ui/open-school/src/<модуль>/` | `school/`: `explore-school.story.ts`, `school-*.screen.ts`, `school-*.scode.ts` |
-| представления, снимки примеров, манифест сигналов | `runners/u7-bot/src/ui/bot/` | `open-school-bot.views.ts`, `open-school-bot.community.ts` |
-| приложение канала и вход графа | там же | `open-school-bot.ui-app.ts`, `open-school-bot.graph.ts` |
+| UI-модуль, сторис, экраны (описание) | `platform/ui/src/<модуль>/` | `school/`: `school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts` |
+| код экранов и реестр кода | `frontend/<модуль>/logic/src/` | `explore-school/school-*.scode.ts`, `school-codes.ts` (`SchoolCodes.of(facts)`) |
+| представления канала и реестр | `frontend/<модуль>/chat/src/` | `explore-school/school-*.view.ts`, `school-chat.views.ts` (`schoolChatViews`) |
+| приложение канала, сборки реестров, снимки примеров, манифест сигналов, вход графа | `runners/u7-bot/src/ui/` | `open-school-bot.ui-app.ts`, `open-school-bot-codes.ts`, `open-school-bot-views.ts`, `open-school-bot.preview.test.ts`, `open-school-bot.community.ts`, `open-school-bot.graph.ts` |
 | выход экрана в старый механизм | `LEGACY_EXIT_CODES` в `runners/u7-bot/src/bridge/bridge.const.ts` | выходы хаба школы |
 | вход из старого меню и чужих экранов | мост-контроллер | `SchoolBridgeController` |
 | правило «чей апдейт» | `runners/u7-bot/src/bridge/update-routes.ts` | — |
@@ -35,14 +36,14 @@
 - ручного «Назад» нет: при непустом пути вариант даёт автокнопка беседы (D-UI-108), представление его не убирает и не подменяет своим; листание — замена, подпись листания не совпадает со словом «Назад» (CH-01);
 - подсказки — `hint` (D-UI-100), текст для человека: `description` и `goal` пишутся для программиста; у исходов и выходов подсказки нет;
 - доступность — `availability`: скрыто `Availability.hidden()`, отключено `Availability.when(cond, причина)` с пометкой `🚫` и ответом-причиной (D-UI-105);
-- вход графа — в канале (`open-school-bot.graph.ts`), не в `scripts/`: попадает под `NM-01` и `UiCodeScanner` (D-OS-1).
+- вход графа — в канале (`open-school-bot.graph.ts`), не в `scripts/`: попадает под `NM-01` и `UiCodeScanner`; видит описание и оболочку, но не реализации (ARC-16, D-OS-7).
 
 Первый экран `dmg-ui` с вводом текста требует правки правила «чей апдейт» и гашения экрана извне (сейчас `/start` экран `dmg-ui` не гасит) — решение в брифе трека.
 
 ## 3. Тестирование
 
-- Код экранов — `RuntimeKit` в пакете набора; снимки — `ExamplePreview` в канале.
-- Тест лежит рядом со своим файлом (`naming.md` пакета §5): тесты канала и моста — рядом с их кодом (`runners/u7-bot/src/ui/bot/`, `runners/u7-bot/src/bridge/`). Каталог `tests/` (e2e-сценарии без одного файла) — соглашение проекта вне зон `NM-01`: проверка смотрит только `sets` и `channels`.
+- Код экранов — `RuntimeKit` в пакете кода модуля (`frontend/<m>/logic`); снимки — `ExamplePreview` в оболочке канала (сборка кода и представлений приложения).
+- Тест лежит рядом со своим файлом (`naming.md` пакета §5): тесты фронт-модуля, оболочки и моста — рядом с их кодом (`frontend/<m>/*/src/`, `runners/u7-bot/src/ui/`, `runners/u7-bot/src/bridge/`). Каталог `tests/` (e2e-сценарии без одного файла) — соглашение проекта вне зон `NM-01`: проверка смотрит только зоны `UiNamesLayout` (описание, код, канал, оболочка).
 - Мост — `runners/u7-bot/src/bridge/` (тесты рядом, мир `BridgeWorld` — `runners/u7-bot/tests/helpers/bridge-world.ts`); e2e контроллера — на мост-контроллере (`tests/e2e/school.e2e.test.ts`).
 - Тесты затронутого модуля пересматриваются целиком (TST-08): каждое удаление или замена — строкой «что защищал → где покрыто / почему не нужно».
 

@@ -108,7 +108,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Документы и эталоны проекта
 
 - Spec и план трека — `conductor/tracks/<track>/{spec,plan}.md`, бриф среза — `conductor/tracks/<track>/slices/<slice>.md`. План готовится в `conductor-newtrack`, брифы — в `conductor-implement` в начале фазы; конвейер ролей — `conductor/architecture/agents.md` §3, стратегические вопросы — §9.
-- Проектные документы — `conductor/architecture/`: `index.md` (раскладка монорепо и состояние), `naming.md` (генератор и раскладка монорепо; имена файлов UI — `naming.md` пакета `dmg-ui`); долг — `conductor/debt/` (`README.md` — правила и форматы реестров, `code.md` — `C-DEBT-<n>`: Место, Признак, Корень).
+- Проектные документы — `conductor/architecture/`: `index.md` (раскладка монорепо и состояние), `naming.md` (генератор, новый прикладной пакет и пакеты фронта; имена файлов UI — `naming.md` пакета `dmg-ui`); долг — `conductor/debt/` (`README.md` — правила и форматы реестров, `code.md` — `C-DEBT-<n>`: Место, Признак, Корень).
 - Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); формат брифа — `conductor/architecture/agents.md` §5, свежие образцы — `slices/` текущих треков.
 - Открытые вопросы к Нурболату (в брифе, плане, эскалации) — по `conductor/architecture/questions.md`: что выносить, отсев очевидного, вопрос — через тех, для кого он важен (пользователь, программист, продукт и аналитик, devops, платформа), глубина — по месту.
 - Эталон поведения при переносе — релиз в worktree `../u7-school-v0.2.6` (только чтение).
@@ -118,7 +118,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Срез UI (`dmg-ui`)
 
 - Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет канала», «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`); web-канал (`web-ui`, правила `PG`) проект пока не подключает. Образец — учебный набор UI пакета `packages/core/testing/example`. Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`. Имена и раскладка файлов UI — `node_modules/dmg-ui/docs/reference/naming.md`.
-- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа `scripts/open-school.graph.ts`); вручную не перепроверяй — сверяй то, чего машина не видит. `NM-01` (имена файлов) — тест, не `arch:check`; пример для потребителя — `naming.md` §7. Где лежит код UI и что ему можно импортировать — D-OS-1 (`conductor/architecture/decisions.md`); эталон проекта — пакет `ui/open-school` и канал `runners/u7-bot/src/ui/bot/`.
+- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа `scripts/open-school.graph.ts`); вручную не перепроверяй — сверяй то, чего машина не видит. `NM-01` (имена файлов) — тест, не `arch:check`; пример для потребителя — `naming.md` §7. Где лежит код UI и что ему можно импортировать — D-OS-7 (`conductor/architecture/decisions.md`; новый фронт-модуль или канал — `conductor/architecture/naming.md`, «Фронт»); эталон проекта — UI-модуль `school`: описание `platform/ui/src/school`, код `frontend/school/logic`, канал `frontend/school/chat`, оболочка `runners/u7-bot/src/ui/`.
 
 ### Данные проекта (dmg-test-designer, dmg-data-keeper)
 

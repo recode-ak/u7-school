@@ -20,23 +20,21 @@ u7-school — это современная LMS (Learning Management System), п
 
 ## Модули проекта
 
-Проект организован как монорепозиторий на базе Bun Workspaces; каталоги верхнего уровня — оси архитектуры:
+Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [conductor/architecture/index.md](./conductor/architecture/index.md), «Раскладка монорепо».
 
-### Платформа (`platform/`)
-- **dmg-core** (внешний пакет, репо `~/dev/tools/dmg/dmg-core`, D-61): Платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор и проверки архитектуры (документация — `node_modules/dmg-core/docs/index.md`).
-- **[core](./platform/core/)**: Ядро платформы. Содержит UI-компоненты для ботов (`BotController`, `BotUserStory`, `BotRouter`) и общие утилиты (логирование, markdown, время).
+### Платформа приложения (`platform/`)
+- **dmg-core**, **dmg-ui** (внешние пакеты, репо `~/dev/tools/dmg/`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).
+- **[kernel](./platform/kernel/)** (`@u7-scl/kernel`): общее под доменом — `TimeZoneVo`, `LocalZone` (D-OS-3).
+- **[domain](./platform/domain/)** (`@u7-scl/domain`): чистый синхронный домен всех модулей и их контракты (`@u7-scl/domain/<m>/contract`).
+- **[ui](./platform/ui/)** (`@u7-scl/ui`): описание фронта — набор UI, UI-модули, сторис и экраны без кода (D-OS-7).
 
-### Домен (`domain/`)
-- **[domain](./domain/)**: Чистый синхронный домен всех модулей и их контракты (`@u7-scl/domain/<m>`).
+### Реализации (`backend/`, `frontend/`)
+- **`backend/<m>`** (`@u7-scl/be-<m>`, 1:1 с модулем домена): `user`, `wish`, `course`, `stream`, `questionnaire`, `peer-review`, `dossier`.
+- **`frontend/school/logic`** (`@u7-scl/fe-school`) — код экранов школы; **`frontend/school/chat`** (`@u7-scl/fe-school-chat`) — представления мессенджера (D-OS-7).
 
-### Прикладной слой (`modules/`)
-- **[user](./modules/user/)**: Модуль управления пользователями (роли, авторизация, профили, `UserFacade` для других модулей).
-- **[wish](./modules/wish/)**: Модуль желаний. Универсальная цель `WishTargetVo` (сейчас — курс), полный жизненный цикл: мгновенная фиксация (`expressed`) или через анкету (`pending → confirmed | abandoned`), отмена (`cancelled`), реализация при зачислении (`fulfilled`, трек C2).
-- **[course](./modules/course/)**: Конструктор учебного контента. Управление модулями, проектами, уроками и шагами. Предоставляет `CourseFacade` для получения снимков контента.
-- **[stream](./modules/stream/)**: Жизненный цикл потоков обучения. Запись на потоки, выдача шагов, отслеживание прогресса студентов, мониторинг группы ментором.
-
-### Входные адаптеры (`runners/`)
-- **[u7-bot](./runners/u7-bot/)**: Telegram-бот для студентов и менторов. Реализует витрину потоков, запись, прохождение обучения, панель ментора.
+### Раннеры (`runners/`)
+- **[assembly](./runners/assembly/)** (`@u7-scl/assembly`): сборка приложения — `U7App`, резолвер `Caller`, файловые адаптеры, логгер, часы, сведения школы (D-OS-4).
+- **[u7-bot](./runners/u7-bot/)** (`@u7-scl/bot`): Telegram-бот для студентов и менторов — оболочка канала `dmg-ui` (`src/ui/`), старый механизм UI контроллеров (`src/legacy-ui/`, D-OS-5) и мост между ними (`src/bridge/`).
 
 ### Авторинг контента (`authoring/`)
 - **[w3school](./authoring/w3school/)**: Контент курсов и уроков из ресурса W3Schools. Позволяет планировать уроки ведущие на этот ресурс, все данные находятся в папке `output`.

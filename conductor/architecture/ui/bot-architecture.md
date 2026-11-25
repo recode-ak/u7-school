@@ -5,7 +5,7 @@
 из чего собран UI, кто чем владеет, как течёт апдейт от Telegram до домена и обратно.
 
 Живой код:
-- базовые классы/типы — `platform/core/src/ui/bot/`;
+- базовые классы/типы — `runners/u7-bot/src/legacy-ui/bot/`;
 - приложение бота — `runners/u7-bot/src/`;
 - транспорт — `runners/u7-bot/src/infra/bot-transport.ts`.
 
@@ -22,11 +22,11 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 |---|---|---|---|
 | Адаптер | `createBot`, `BotContext` | `runners/u7-bot/src/bot.ts`, `context.ts` | Grammy-бот; `Context` без сессий (Grammy-session нет) |
 | Транспорт | `BotTransport` | `runners/u7-bot/src/infra/bot-transport.ts` | Сессии `BotSession`, штампы `:~seq`, shortId-сжатие, рендер `DialogResponse` (§3.3), per-chat очередь, `ProactiveSender` |
-| Хаб | `BotUiApp` / `U7BotUiApp` | `platform/core/src/ui/bot/ui-app.ts`, `runners/u7-bot/src/core/ui-app.ts` | Core: `dialog.path/seq`, `enterDialog`, `dispatch`, delegate-склейка, pipe команд (ФР-4). U7: `/start`, `/help`, `/cancel`, системные коды `app:*`, меню из `menuButtons` |
-| Диспетчер | `BotController` / `U7BotController` | `platform/core/src/ui/bot/bot-controller.ts`, `runners/u7-bot/src/core/u7-bot-controller.ts` | Реестр сторис, префиксация кодов `name:`, `handleError`, `errorExitRows` |
-| Сценарий | `BotUiStory` / `U7BotUiStory` | `platform/core/src/ui/bot/bot-ui-story.ts`, `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Логика экрана: UC → `DialogResponse`; `awaitInput`-ввод, `contextHelp`, `menuButtons`, `/cancel` в pipe |
-| Данные | `DialogResponse` / `Screen` / `BotSession` / `ProactiveSender` | `platform/core/src/ui/bot/types.ts` | Типы между слоями |
-| Домен | `ApiApp.execute()` | `platform/core/src/api/` | UseCase'ы доменных модулей |
+| Хаб | `BotUiApp` / `U7BotUiApp` | `runners/u7-bot/src/legacy-ui/bot/ui-app.ts`, `runners/u7-bot/src/core/ui-app.ts` | Core: `dialog.path/seq`, `enterDialog`, `dispatch`, delegate-склейка, pipe команд (ФР-4). U7: `/start`, `/help`, `/cancel`, системные коды `app:*`, меню из `menuButtons` |
+| Диспетчер | `BotController` / `U7BotController` | `runners/u7-bot/src/legacy-ui/bot/bot-controller.ts`, `runners/u7-bot/src/core/u7-bot-controller.ts` | Реестр сторис, префиксация кодов `name:`, `handleError`, `errorExitRows` |
+| Сценарий | `BotUiStory` / `U7BotUiStory` | `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`, `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Логика экрана: UC → `DialogResponse`; `awaitInput`-ввод, `contextHelp`, `menuButtons`, `/cancel` в pipe |
+| Данные | `DialogResponse` / `Screen` / `BotSession` / `ProactiveSender` | `runners/u7-bot/src/legacy-ui/bot/types.ts` | Типы между слоями |
+| Домен | `ApiApp.execute()` | `dmg-core/app` (`ApiApp`) | UseCase'ы доменных модулей |
 
 **Разделение владения:** сессиями и экраном владеет транспорт; диалогом
 (`path`/`seq`) — uiApp; логикой сценария — стори; домен никогда не знает о Telegram.
@@ -53,11 +53,11 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
   fail-fast лимит `callback_data ≤ 64 байта`;
 - **per-chat очередью** на все апдейты и проактивы (строгий порядок на чат).
 
-**Персистентность.** `BotSession` и shortId-мапа переживают рестарт: порт `BotSessionRepo` (`platform/core/src/ui/bot/bot-session-repo.ts`), реализация `JsonBotSessionRepo` (`runners/u7-bot/src/infra/json-bot-session-repo.ts`, `data/bot/`). Запись синхронная после каждого апдейта, восстановление — до старта polling/webhook; старые кнопки остаются нажимаемыми. Повреждённый файл — fail-fast, ошибка записи — warn и работа из памяти.
+**Персистентность.** `BotSession` и shortId-мапа переживают рестарт: порт `BotSessionRepo` (`runners/u7-bot/src/legacy-ui/bot/bot-session-repo.ts`), реализация `JsonBotSessionRepo` (`runners/u7-bot/src/infra/json-bot-session-repo.ts`, `data/bot/`). Запись синхронная после каждого апдейта, восстановление — до старта polling/webhook; старые кнопки остаются нажимаемыми. Повреждённый файл — fail-fast, ошибка записи — warn и работа из памяти.
 
 ### 2.2. `BotUiApp` / `U7BotUiApp` (хаб)
 
-`platform/core/src/ui/bot/ui-app.ts`. Core-механика:
+`runners/u7-bot/src/legacy-ui/bot/ui-app.ts`. Core-механика:
 
 - **`enterDialog(session, path, mode)`** — единственная точка инкремента `seq`
   (ФР-2): `switch` (кнопки/мосты/delegate) — смена пути растит seq и сбрасывает
@@ -103,7 +103,7 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 (кнопка главного меню), `errorExitRows` — «⬅️ Меню» на экранах ошибок,
 `zone`/`formatDate`/`formatTime` — время в зоне школы с подписью (D-90).
 
-### 2.5. Типы (`platform/core/src/ui/bot/types.ts`)
+### 2.5. Типы (`runners/u7-bot/src/legacy-ui/bot/types.ts`)
 
 ```ts
 DialogResponse  // screen? / finalize? / notify? / awaitInput? / release? / delegate?

@@ -10,7 +10,7 @@
 
 | Уровень | Расположение | Что проверяет | Моки |
 |---|---|---|:---:|
-| **Unit** | `runners/u7-bot/src/controllers/**/*.test.ts`, `platform/core/src/ui/bot/*.test.ts` | Логика одной стори/контроллера в изоляции | ✅ `moduleApi`, `appApi` |
+| **Unit** | `runners/u7-bot/src/controllers/**/*.test.ts`, `runners/u7-bot/src/legacy-ui/bot/*.test.ts` | Логика одной стори/контроллера в изоляции | ✅ `moduleApi`, `appApi` |
 | **Интеграционный** | `runners/u7-bot/tests/<module>/*.integration.test.ts` | Стори + контроллер + BotTransport + реальные JSON-репозитории | ❌ |
 | **E2E** | `runners/u7-bot/tests/e2e/*.e2e.test.ts` | Полные пользовательские цепочки через `code` кнопок | ❌ |
 
@@ -78,7 +78,7 @@ course:course-catalog:list           — CourseCatalogStory
 
 ## 4. Валидация BotResponse
 
-| Функция (`@u7-scl/core/ui`) | Проверяет | Где использовать |
+| Функция (`runners/u7-bot/src/legacy-ui`) | Проверяет | Где использовать |
 |---|---|---|
 | `assertResponseMarkdownSafe` | Только MarkdownV2 | Unit (стори без контроллера) |
 | `assertBotResponseValid` | MarkdownV2 **+** длина `code` ≤ 64 байт | Integration, E2E |
@@ -100,9 +100,9 @@ Telegram резервирует: `` _ * [ ] ( ) ~ ` > # + - = | { } . ! ``
 | Форматирующие | `* _ ~ \`` | Парные (чётное количество) |
 
 - **Статические строки** — ручное экранирование.
-- **Динамические значения** — `escapeMarkdown` из `@u7-scl/core/shared`. Нельзя применять к строке с готовой разметкой — только к отдельным значениям.
+- **Динамические значения** — `escapeMarkdown` из `runners/u7-bot/src/shared/markdown.ts`. Нельзя применять к строке с готовой разметкой — только к отдельным значениям.
 
-Функции: `validateMarkdownV2` (dev-assert), `assertMarkdownV2Safe` (низкоуровневые тесты), `assertResponseMarkdownSafe` (стори/контроллеры/e2e). Код: `platform/core/src/shared/markdown.ts`, `markdown-validator.ts`, `platform/core/src/ui/bot/response-assert.ts`.
+Функции: `validateMarkdownV2` (dev-assert), `assertMarkdownV2Safe` (низкоуровневые тесты), `assertResponseMarkdownSafe` (стори/контроллеры/e2e). Код: `runners/u7-bot/src/shared/markdown.ts`, `markdown-validator.ts`, `runners/u7-bot/src/legacy-ui/bot/response-assert.ts`.
 
 ---
 
@@ -128,7 +128,7 @@ function findButton(response: BotResponse, textContains: string): { text: string
 bun test runners/u7-bot/                                  # все тесты бота
 bun test runners/u7-bot/tests/<module>/                   # интеграционные модуля
 bun test runners/u7-bot/tests/e2e/                        # e2e
-bun test platform/core/src/ui/bot/                     # unit (core)
+bun test runners/u7-bot/src/legacy-ui/bot/                     # unit (core)
 
 KEEP_FIXTURES=1 bun test runners/u7-bot/tests/streams/catalog.integration.test.ts  # не удалять фикстуры
 ```

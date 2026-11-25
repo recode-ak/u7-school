@@ -8,8 +8,8 @@
 
 | Класс | Пакет | Назначение |
 |---|---|---|
-| `UiStory` | `@u7-scl/core/ui` | Канально-независимая базовая стори; объявляет подписки на доменные события (`getEventSubscriptions()`) |
-| `BotUiStory<TAppMeta, TActor>` | `@u7-scl/core/ui` | Абстрактный сценарий бота (extends `UiStory`) |
+| `UiStory` | `runners/u7-bot/src/legacy-ui` | Канально-независимая базовая стори; объявляет подписки на доменные события (`getEventSubscriptions()`) |
+| `BotUiStory<TAppMeta, TActor>` | `runners/u7-bot/src/legacy-ui` | Абстрактный сценарий бота (extends `UiStory`) |
 | `U7BotUiStory` | `@u7-scl/bot/u7-bot-ui-story` | Специализация для U7-бота: `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller<ReadonlyAr<UserAr>>`), добавляет `menuButtons` (кнопка меню), `contextHelp`, `/cancel` в pipe |
 
 Контроллер, в котором живёт стори — см. [bot-controller.md](./bot-controller.md).
@@ -26,14 +26,14 @@
 2. **`this.appApi`** — доменных модулей.
 3. **Запрещено `as unknown as`** для результатов `dispatch` (legacy — `execute()`) и **`as any`** в моках — строгая типизация. Если TS ругается — проблема в типах команд/меты.
 4. **Не дублируй UC** в своём модуле для фасадов других модулей — вызывай модуль на Def через `dispatchUc` (Def UC, актор — `caller`), немигрированный — через legacy `this.appApi.execute(...)`.
-5. **Актор — `Caller`.** Абстрактный уровень (`@u7-scl/core/ui`): `TActor extends PersonCaller` (гость, пользователь, заместитель — на вырост). Бот: `U7BotActor = UserCaller<ReadonlyAr<UserAr>>` — регистрация гарантирована (`ensureRegisteredGuest`), нет пользователя — исключение `actorResolver`. Поля — `actor.user.uuid`, `actor.user.view().name`; актор уходит в `dispatch` как `caller` без повторного резолва. Чтение других пользователей — `findUser`/`findUsers` (`U7BotUiStory`).
+5. **Актор — `Caller`.** Абстрактный уровень (`runners/u7-bot/src/legacy-ui`): `TActor extends PersonCaller` (гость, пользователь, заместитель — на вырост). Бот: `U7BotActor = UserCaller<ReadonlyAr<UserAr>>` — регистрация гарантирована (`ensureRegisteredGuest`), нет пользователя — исключение `actorResolver`. Поля — `actor.user.uuid`, `actor.user.view().name`; актор уходит в `dispatch` как `caller` без повторного резолва. Чтение других пользователей — `findUser`/`findUsers` (`U7BotUiStory`).
 6. **Права — через API субъекта и Policy домена** (`actor.user.isMentor()`, `XPolicy.canY(actor.subject(), …)`) — та же логика, что в UC; не `roles.includes(...)`.
 7. **Кросс-стори вызовы — через `this.cbFor(storyName, action, ...args)`**. Стори не импортируют другие стори напрямую. **Только в пределах одного контроллера** — `storyName` должен быть зарегистрирован в том же контроллере, что и текущая стори.
 8. **Кросс-контроллерные переходы — через реестр `Routes` и готовые кнопки `buttons`.** `cbFor` работает только для стори того же контроллера. Чужие адреса бери из `Routes` (`runners/u7-bot/src/controllers/shared/routes.ts`), готовые кнопки — из `buttons` (`runners/u7-bot/src/controllers/shared/buttons.ts`): `buttons.mainMenu(text?)` возвращает `{ text, code }` (текст по умолчанию «↩️ Главное меню», можно переопределить), `Routes.app.mainMenu` — только адрес. `delegate.path` — всегда полный маршрут: относительный путь (`this.cb`/`this.cbFor`) префиксуется контроллером.
 
 9. **Время — через зону** (правило выбора — D-90): `this.formatDate`/`this.formatTime`/`this.zone` из `U7BotUiStory` — зона школы; показа в личной зоне пользователя пока нет ([dmg-ui-entry.md](../../roadmap/dmg-ui-entry.md) §14). Время — с подписью (`18:00 (UTC+5)`), дата — без. Локальные геттеры `Date` и `toISOString` для показа и разбора ввода не используются.
 
-Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/app/stories/community.story.ts`; базовый класс с докой — `platform/core/src/ui/bot/bot-ui-story.ts`.
+Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/courses/stories/course-catalog.story.ts`; базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
 
 ---
 
@@ -47,22 +47,22 @@
 
 ## 4. Тексты: `MdText` через `md`/`mdRaw`
 
-Ответ стори — `DialogResponse` (`platform/core/src/ui/bot/types.ts`): семь декларативных полей — `screen`/`finalize`/`notify`/`newMessage` (влияние на чат), `awaitInput`/`release` (ввод), `delegate` (маршрут). Механика рендера принадлежит транспорту. Строится хелперами (§5), не литералами.
+Ответ стори — `DialogResponse` (`runners/u7-bot/src/legacy-ui/bot/types.ts`): семь декларативных полей — `screen`/`finalize`/`notify`/`newMessage` (влияние на чат), `awaitInput`/`release` (ввод), `delegate` (маршрут). Механика рендера принадлежит транспорту. Строится хелперами (§5), не литералами.
 
 Все тексты (`screen.text`, `notify.text`, `finalize.text`) — тип `MdText`:
 
 - **`md\`…${data}…\``** — интерполяция доменных данных экранируется автоматически. Точка в литеральной части пишется `\\.` (`\.` — невалидный JS-escape, backslash отбрасывается).
 - **`mdRaw\`…\``** — только для полностью статичных литералов (весь текст пишется в MarkdownV2-нотации вручную).
-- **Композиция** готовых `MdText` — только через `mdConcat`/`mdJoin` из `@u7-scl/core/shared`: вложенная интерполяция `${fragment}` в `md`-шаблон экранирует уже-безопасный текст повторно.
+- **Композиция** готовых `MdText` — только через `mdConcat`/`mdJoin` из `runners/u7-bot/src/shared/markdown.ts`: вложенная интерполяция `${fragment}` в `md`-шаблон экранирует уже-безопасный текст повторно.
 - `confirm(text: MdText)` — confirm-хелпер принимает уже готовый текст.
 
-Fail-fast: `assertDialogResponseMarkdownSafe(response)` (тесты, транспорт) роняет невалидный MarkdownV2. Живой образец: `platform/core/src/shared/markdown.ts` (+ тесты там же).
+Fail-fast: `assertDialogResponseMarkdownSafe(response)` (тесты, транспорт) роняет невалидный MarkdownV2. Живой образец: `runners/u7-bot/src/shared/markdown.ts` (+ тесты там же).
 
 ---
 
 ## 5. Хелперы ответов: `screen`/`ask`/`notify`/`warn`/`note`/`go`/`kb`/`btn`
 
-Ответ стори — доменный язык («показать экран», «спросить», «предупредить», «уйти»), а не транспортные поля `DialogResponse`. Чистые билдеры живут в `platform/core/src/ui/bot/response-builders.ts` (экспорт `@u7-scl/core/ui`), на `BotUiStory` — тонкие `protected`-делегаты `this.screen(...)` и т.д. Возвращают те же структуры — контракт и транспорт не меняются.
+Ответ стори — доменный язык («показать экран», «спросить», «предупредить», «уйти»), а не транспортные поля `DialogResponse`. Чистые билдеры живут в `runners/u7-bot/src/legacy-ui/bot/response-builders.ts` (экспорт `runners/u7-bot/src/legacy-ui`), на `BotUiStory` — тонкие `protected`-делегаты `this.screen(...)` и т.д. Возвращают те же структуры — контракт и транспорт не меняются.
 
 | Хелпер | Возвращает | Назначение |
 |---|---|---|
@@ -83,7 +83,7 @@ Fail-fast: `assertDialogResponseMarkdownSafe(response)` (тесты, транс�
 - **Комбинации-редкости — спредом поверх хелпера:** `{ ...this.notify(текст), release: true }`, `{ release: true, ...this.screen(...) }`, `{ ...this.ask(...), release: true }`.
 - **Новым сообщением — `newMessage: true` поверх `screen`:** `{ ...this.screen(текст, kb), newMessage: true }`. Транспорт не редактирует активный экран, а гасит его (текст сохраняется, клавиатура снимается, маркер «Вы выбрали: …» — чтобы по старому сообщению был виден ведущий к новому клик) и присылает новый — для пошаговой выдачи, где история сообщений часть UX (шаги обучения). Для просмотра пройденного (◀️/▶️ листание) — обычный `screen` (edit на месте).
 - **Литерал `KeyboardDescription`** — только если клавиатура строится по частям доменной логикой с нетривиальным `isMultiple`-режимом (с комментарием почему не `kb(...)`).
-- Билдеры чистые (аргументы → структура, без сессии/транспорта) — можно использовать вне наследников `BotUiStory` (контроллеры, ui-app) прямым импортом из `@u7-scl/core/ui`.
+- Билдеры чистые (аргументы → структура, без сессии/транспорта) — можно использовать вне наследников `BotUiStory` (контроллеры, ui-app) прямым импортом из `runners/u7-bot/src/legacy-ui`.
 
 **Живые образцы** (мигрированные стори):
 
@@ -145,7 +145,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - **Без вызовов API** (например, `menuButtons`) — `init()` не нужен.
 - **MarkdownV2:** `assertDialogResponseMarkdownSafe(response)` после каждого `handle*`.
 
-Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/app/stories/community.story.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `platform/core/src/ui/bot/ui-app.test.ts`.
+Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/courses/stories/course-catalog.story.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
 
 ---
 

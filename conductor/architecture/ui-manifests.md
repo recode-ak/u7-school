@@ -2,7 +2,7 @@
 
 **Назначение:** концепция манифестов UI-слоя — тот же принцип DMG, что в домене: декларация рядом с кодом, граф, генерируемая документация. Общая картина и последовательность — [vision.md](./vision.md); решения — D-26, D-79, D-80. Реализация — пакет `dmg-ui` (отдельный репо рядом с `dmg-core`), эталон — один контроллер бота; до него UI живёт по [ui/](./ui/bot-architecture.md).
 
-> Статус: **реализована в пакете `dmg-ui`** (вход — `node_modules/dmg-ui/llms.txt`); эталон проекта — UI-модуль `school` (`ui/open-school`). Здесь — концепция; API и правила — в пакете.
+> Статус: **реализована в пакете `dmg-ui`** (вход — `node_modules/dmg-ui/llms.txt`); эталон проекта — UI-модуль `school` (описание `platform/ui/src/school`, код `frontend/school/logic`, канал `frontend/school/chat`; D-OS-7). Здесь — концепция; API и правила — в пакете.
 
 ---
 
@@ -16,11 +16,11 @@
 | сторис | `StoryDef.define` | цель (`goal`), экраны, исходы, связи (`leads`), подсказка (`hint`) | `Story` |
 | экран | `ScreenDef.define` | адрес, чтения (ссылки на Def UC), действия и переходы, примеры | `Screen` / `DialogResponse` |
 
-Образцы: `ui/open-school/src/open-school-ui.set.ts`, `runners/u7-bot/src/ui/bot/open-school-bot.ui-app.ts`, `ui/open-school/src/school/` (`explore-school.story.ts`, `school-*.screen.ts`, `school-*.scode.ts`), вход графа канала — `runners/u7-bot/src/ui/bot/open-school-bot.graph.ts`.
+Образцы: набор — `platform/ui/src/open-school-ui.set.ts`, UI-модуль — `platform/ui/src/school/` (`school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts`), код экранов — `frontend/school/logic/src/explore-school/school-*.scode.ts`, представления — `frontend/school/chat/src/explore-school/school-*.view.ts`; оболочка канала — `runners/u7-bot/src/ui/open-school-bot.ui-app.ts`, вход графа — `runners/u7-bot/src/ui/open-school-bot.graph.ts`.
 
 - **Манифест статичен, код ленив:** граф и документация строятся без загрузки реализаций.
 - **UI-модуль ≠ доменный модуль.** UI режется по целям и ролям (learning, mentor, school); связь с доменом — только через ссылки на UC.
-- **Сторис и экраны общие, на канал — представление.** Логика и адреса — в наборе UI; канал пишет только представления, а в приложении объявляет сторис и входы.
+- **Сторис и экраны общие, на канал — представление.** Адреса и сторис — в описании (`platform/ui`), логика — в коде модуля (`frontend/<m>/logic`); канал пишет только представления (`frontend/<m>/<канал>`), а в приложении объявляет сторис и входы.
 - **Карточка** — представление схемы домена (выход UC или `view()` агрегата), а не часть сторис: её переиспользуют ручные экраны и автогенерируемый UI. Свой манифест карточки (`defineCard`: схема, примеры, рендереры по платформам) — запланирован, этап 3 (D-80); пока экран с одноразовым представлением обходится своим рендером.
 - **Матрёшка — только для ручных сторис** (bot-ui, web-ui). cli-ui генерируется из графа, agent-ui — транспорт; [vision.md](./vision.md) §3.
 

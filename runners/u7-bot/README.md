@@ -11,16 +11,16 @@ Grammy-слой — тонкий адаптер апдейтов, состоян
 ```
 runners/u7-bot/
   src/
-    main.ts                       # Точка входа: config → U7AppEnv → U7App (@u7-scl/app) → UiApp → BotTransport → jobs
+    main.ts                       # Точка входа: config → U7AppEnv → U7App (@u7-scl/assembly) → UiApp → BotTransport → jobs
     bot.ts                        # createBot(token) — Grammy-бот без сессий (диалогами владеет транспорт)
-    context.ts                    # BotContext = Context (реэкспорт BotSession из core)
+    context.ts                    # BotContext = Context (реэкспорт BotSession из legacy-ui)
     config.ts                     # BotConfig (токены, группа школы, админы)
     create-ui-app.ts              # Фабрика U7BotUiApp (контроллеры + actorResolver + transport)
     ensure-registered.ts          # Гост-регистрация пользователя по telegramId
     core/
       u7-bot-controller.ts        # U7BotController — базовый контроллер (префиксация кодов)
       u7-bot-ui-story.ts          # U7BotUiStory — базовая стори (контракт команд ФР-4)
-      u7-bot-app-meta.ts          # UI-типы бота; U7BotAppMeta — переэкспорт из @u7-scl/app
+      u7-bot-app-meta.ts          # UI-типы бота: U7BotActor, U7BotUiAppResolve (над School, U7CallerResolver сборки)
       ui-app.ts                   # U7BotUiApp — специализация BotUiApp (init/start)
       u7-menu.ts                  # Декларативные кнопки главного меню
     controllers/
@@ -40,9 +40,14 @@ runners/u7-bot/
       logger/                     # TelegramLogger
     shared/
       app-codes.ts                # Якоря диалогов приложения (app:main-menu, app/invite, ...)
+      markdown.ts                 # MdText, md/mdRaw, escapeMarkdown, валидатор MarkdownV2 (D-OS-5)
+    legacy-ui/                    # Старый механизм UI контроллеров: BotController, BotUiStory, сессии (D-OS-5, C-DEBT-58)
+    ui/                           # Оболочка канала dmg-ui: приложение UI, точки входа, сборки реестров, вход графа (D-OS-7)
+    bridge/                       # Мост: школа на dmg-ui рядом со старыми контроллерами (C-DEBT-58)
+  scripts/                        # dev-persona, seed-fixtures, world-check/list — инструменты фикстурного мира
   tests/
     helpers/
-      test-app.ts                 # createTestApp() — ApiApp на временных репозиториях
+      test-app.ts                 # createTestApp() — мир бота над TestU7App (@u7-scl/assembly/testing, D-OS-6)
       test-bot-transport.ts       # TestBotTransport (обёртка реального BotTransport), RecordingBotApi
       fixture-loader.ts           # copy-on-write фикстуры
     fixtures/templates/           # Эталонные JSON-фикстуры
@@ -69,7 +74,7 @@ Grammy → BotTransport (сессии, штампы, shortId, per-chat очер�
 
 - **Ответы стори** — только `DialogResponse`: `screen` / `finalize` / `notify` /
   `awaitInput` / `release` / `delegate` / `pass`. Ошибки валидации — `errorNotify`.
-- **MarkdownV2:** тексты — `MdText`-литералы (`md` / `mdRaw` из `@u7-scl/core/shared`);
+- **MarkdownV2:** тексты — `MdText`-литералы (`md` / `mdRaw` из `src/shared/markdown.ts`);
   динамические вставки экранируются `escapeMarkdown`. Текст кнопок — всегда plain.
 - **Проактивы:** `notify` (без кнопок, вид-заголовок 🔔/ℹ️/⚠️); `invite` — временный
   канал с кнопками (удаляется с tasks-system).
