@@ -663,3 +663,11 @@
 - Отклонения (приняты): у `AppCodeLoaders` и `AppPageViews` нет `registries()` — сцена `PairUiSetDef` и сами сборки примера; `ui-app.fixture.ts` без правки (`ExampleMenuStubUiAppDef` будет отрезать `checkProfile`); остаток критерия 4 — `page-host.test.ts:610` (отказы подписок), `app-code-loaders.test.ts:208,227` (фиксированные приложения); перечень Б-5 — 12 файлов, не 13.
 - Шагу 2: JSDoc `runners/web/example-pages.ui-app.ts` («те же сторис, что в диалоге») станет неверным.
 - Гейт оркестратора: `check` 5387 / 0 / 266 (−2 — слияние и удаление).
+
+### Шаг 2 — расширение (`dmg-ui-author`, Sonnet) — коммит B `dmg-ui@2154ecf`
+
+- Проба DEBT-UI-58 пройдена: красных вне «Разрешённых правок» нет; тесты в diff — `package-manifest.example.test.ts`, `main-menu.scode.test.ts` (+2), импорты `help-lines.test.ts`, `region-controls.test.ts`; снимки — два, только `mainMenu start`.
+- Решение автора (принято): профиль `params: {}`, субъект в `load` (без субъекта — дефект); действие `profile` у меню скрыто без субъекта → `MainMenuScreenCode` = `ScreenCode<Menu, ExampleUser>`.
+- Точки регистрации (вход памятки Б-14): описание — `profile/{profile.ui-module, check-profile/*}`, `example-ui.set.ts`, `main-menu.screen.ts`, `start-work.story.ts`, `platform/ui/index.ts`; код — `profile/logic/{index, profile-codes(.types), check-profile/profile-summary.scode(+test)}`, `main-menu.scode.ts`; каналы — `profile/{chat,web}/{index, profile-*.views, check-profile/profile-summary.view}`, `users/chat/{public.ts, shared/account-status.ts}`; kit — 12 файлов `git mv` в `web-kit`; сборки — `example-codes.ts(.types)`, `dialog/example-dialog-views.ts`, `tg-bot/example-telegram-views.ts`, `web/example-web-views.ts`, `TV/example-pages.views.ts`; `TV/profile-{pages.views,summary.view}.ts`; приложения — `example-dialog.ui-app.ts`, JSDoc `example-pages.ui-app.ts`; вход `packages/example/index.ts`.
+- Отклонения: README web и `debt.md` — в шаг 4; синтетический путь `ui-file-names.test.ts:227` не менялся.
+- Гейт оркестратора: `check` 5394 / 0 / 267 (+7, +1 файл — новый код); `browser` 43/9; `example:tg:probe` — строка использования, код 1; `example:web` — «Готов:».
