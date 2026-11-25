@@ -249,8 +249,9 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `tsconfig` (DOM для web), скрипты `example:*`, `browser/`
     - [x] Зоны `checks/` (`PackageManifest`, `PackageDirections`, `CoreImportScanner`, `ExampleZoneScanner`, `BrowserGlobals`, `DomSink`): что снимается со строкой «где покрыто», что остаётся; `guide-tasks`, `docs-links`
     - Итог: 225 файлов в таблице путей (вызовы 1, 2a–2c); `packages/example/src/{platform/ui,frontend,runners}`, раннеры `dialog`, `tg-bot`, `web`; приёмка — в корне репо; два `ArchApp` (`dialog`, `web`) с общими местами и `<имя>.graph.ts`; `web-kit` и `telegram-kit` — уже в Ф7 (замыкание видов); `UiNamesLayout` — поля `ui`/`logic`/`channels`/`kits`/`shells` (Б-21); коммиты A (шаг 0 + вызов 1), B (вызов 2 + проверки репо), C (`NM-01`); стратегических вопросов нет, Т-1…Т-12 → A
-- [ ] Task: Перекладка (`migrator`, flash, два вызова: набор и привязки; запускаемые примеры → раннеры)
-    - [ ] `git mv` по таблице; импорты потребителей (около 130 файлов); снимки; ссылки в документах
+- [x] Task: Перекладка (`migrator`, flash, два вызова: набор и привязки; запускаемые примеры → раннеры) — `dmg-ui@9560c36`, `8c8eb7c`
+    - [x] `git mv` по таблице; импорты потребителей (около 130 файлов); снимки; ссылки в документах
+    - Итог: A `9560c36` — шаг 0 `PackageDirections` (Opus) + вызов 1 flash ($0.18, 0 кругов), `check` 5387/266; B `8c8eb7c` — вызов 2 flash (186 переносов) + шаг 3 проверки репо и TST-08 (Opus): `*` в зонах CoreImportScanner, зоны слоёв фронта и раннеров, `staysInZone` снят, V-03/P-03/E-03 удалены; `check` 5368/266, `browser` 43/9, проба и `example:web` стартуют, снимки R100; отчёты — бриф, «Отчёты»
 - [ ] Task: Red-тесты `UiFileNames` (`dmg-test-designer`)
     - [ ] Новые зоны; общий экран и экран одной сторис — по импортам `.story`; глубина; `.scode` в описании; зеркало дерева в `logic` и канале
 - [ ] Task: `NM-01` и гейт репо (автор пакета)

@@ -788,3 +788,33 @@ E:web/src/view/user-card.view.ts → P:frontend/users/web/view-user/user-card.vi
 8. Удаления по «Судьбе тестов» — у каждого строка «что защищал → где покрыто». Числа объяснены относительно 5365/266.
 9. Коммиты: A (вызов 1 + шаг 0), B (вызов 2 + шаг 3), C (`NM-01`) — раздельно; коммиты u7-school — с SHA `dmg-ui`.
 10. Документы — по разделу «Документы»; `docs-links`, `guide-tasks`, `track-references` зелёные.
+## Отчёты
+
+### Шаг 0 (автор пакета, Opus) — в коммите A `dmg-ui@9560c36`
+
+- `PackageDirections`: строка `example` → `core`, `chat-ui`, `tg-bot`, `web-ui`; `TEST_TABLE` — пакеты видят `example` только из `testing/` и `*.test.ts`; +23 теста (red — 17 по нужным причинам).
+- Замечание оркестратора для ревью: 8 тестов «example видит X» — кандидат на один табличный тест (польза на тест).
+
+### Вызов 1 (migrator, flash) — коммит A `dmg-ui@9560c36`
+
+- 89 ходов, $0.18, hitRate 99%, misses 1; круг доработок — 0.
+- 37 переносов `git mv`, 5 новых файлов, 39 потребителей; мост Б-4 (реэкспорт, временный LAYOUT, временная зона `packages/example/src`).
+- Отклонения (приняты): `TaskStateRow` тестам `scode` — из файла `task-state`; `story-screen-notification.md:3` — битая ссылка поправлена; фикстура `core-import-scanner.web-ui.test.ts:286` — новый путь; `todo.ui-module.ts` — 47% сходства из-за `organizeImports`.
+- Гейт оркестратора: `check` 5387 / 0 / 266.
+
+### Вызов 2 (migrator, flash) и шаг 3 (автор пакета, Opus) — коммит B `dmg-ui@8c8eb7c`
+
+- Вызов 2: 186 переносов, 9 новых, 2 удалённых, 73 правленых; красные после него — ровно 21 тест зон `checks/` (таблица Б-18); `browser` 43/9, проба и `example:web` стартуют.
+- Отклонения вызова 2 (приняты): пара «код 0» / «нет нарушений» в `example-web.arch.test.ts` слита (−3, а не −2); временный LAYOUT подогнан под новое дерево; `runners/example-codes.types.ts` берёт переопределения через `index` `logic` (UI-34); `client-bundle.const.ts` — новые пути; README web «Раскладка каталога» переписан уже вызовом 2.
+- Шаг 3: сегмент `*` в зонах CoreImportScanner (red 52 → зелёный, мутация без `*` — 15 падений); зоны слоёв фронта, раннеров, файлов `ArchApp` по суффиксам (`.arch.ts`, `.graph.ts`, `-arch.const.ts`), зона графа `chat-ui`; мост Б-4 (зона) снят; ExampleZoneScanner без `staysInZone`; составы входов `testing` по Б-6, `checks/package-manifest.example.test.ts` (50 имён).
+- Отклонения шага 3 (приняты): белые списки слоёв фронта и kit уже прежних зон-источников (только описание, ядро, вход своего канала); зона по суффиксам для файлов `ArchApp`; тест web «экран и уведомление по Def — то же представление» стал тавтологией после R4 → переписан на свежий `ExampleViews.of(…)`; фикстура `ui-file-names.test.ts:513` → `pkg/testing/limits/`.
+- Удалённые тесты (TST-08):
+  - V-03 (4), P-03 (2), E-03 (2) — «вне модуля», «два для» → L-02/L-03 `code-loaders.test.ts` (`UiCompleteness.module`); связка реестра — V-02, P-02, E-02 (UI-06 с именем реестра);
+  - `example-pages.arch.test.ts` `:15`, `:25` → `example-web.arch.test.ts`;
+  - `main-menu.scode.test.ts` «примеры показываются готовым видом» → снимок `mainMenu start`;
+  - ExampleZoneScanner `staysInZone` (выход относительным путём) → PackageDirections «выходит из каталога пакета», `LayerChecker` в `example-*.arch.test.ts`;
+  - CoreImportScanner «заглушки тестов ядра в проекте» → PackageDirections; старые зоны `.example`/`.example-web` — относительные выходы → PackageDirections и слои, «вход примера не берёт привязку» → белый список описания.
+- E-01, E-02 не вырождены (временная правка: без реестра `users` и без `MainMenuView` — падают).
+- Критерий 3 уточнён: `(?!-world)` — `runners/web/testing/example-world.ts` из таблицы Б-1 совпадает с `/testing/example`.
+- Гейт оркестратора: `check` 5368 / 0 / 266; `browser` 43 / 9; `example:tg:probe` — строка использования, код 1; `example:web` — «Готов:»; снимки — три R100, новых нет.
+- Шагу 5: строка `UiFileNames` в `rules.md:195` (`sets`, `examples/*`).
