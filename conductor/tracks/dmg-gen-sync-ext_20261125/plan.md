@@ -43,9 +43,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 1: `dmg-core` — `.dmg/` и читалка конфига
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` и `bun run e2e` в `dmg-core` на `HEAD`; `bun run check` в `dmg-ui` и в u7-school; числа `bun test` (pass, fail, файлы) трёх репо — в этот план
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
+- [x] Task: Базовая линия
+    - [x] `bun run check` и `bun run e2e` в `dmg-core` на `HEAD`; `bun run check` в `dmg-ui` и в u7-school; числа `bun test` (pass, fail, файлы) трёх репо — в этот план
+    - База (2026-11-25): `dmg-core` `038fe42` — 2239 pass / 0 fail / 181 файл, `e2e: ok`; `dmg-ui` `a367033` — 5433 / 0 / 272; u7-school `071308a` — 3683 / 0 / 361.
+    - Наблюдение: `dmg-ui` `packages/tg-bot/testing/telegram-community-story.test.ts` («две реакции exclude одной группы идут по очереди…») упал один раз при трёх `check` параллельно; отдельно 3/3 и повторный `check` — зелёные. Флейк под нагрузкой — не трогаем, при повторе — в долг `dmg-ui`.
+- [~] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
     - [ ] Границы: `src/gen/layout*`, `src/cli/{cli-config,dmg-core-cli,graph-command,main}*`, `src/cli/scaffold/*`, `scripts/consumer-check*`; полный список `rg "dmg-core\.json"`
     - [ ] Класс чтения конфига (Р-13): `providers`, `layers` (Р-12), отказ на `dmg-core.json`; `init` — `mkdir` `.dmg/`; каркас `init --profile` и скрипт `graph`
 - [ ] Task: Red-тесты (`dmg-test-designer`)
