@@ -214,7 +214,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - `rg -nP "(?<!src/)ui/open-school|(?<!node_)modules/[a-z-]+/src|platform/(app|core)|(?<!platform/)domain/src|@u7-scl/(core|app|test-helpers)|runners/u7-bot/src/ui/bot" AGENTS.md README.md docs conductor .agents-core .pi/skills runners/u7-bot/README.md -g '!conductor/{archive,research,tracks}/**' -g '!conductor/architecture/decisions.md' -g '!conductor/roadmap/project-layout.md'` пуст (D-OS-2…D-OS-6 называют прежние места как историю; заготовка `project-layout.md` — «откуда», снимается в Ф8). Уточнено в Ф6: прежняя строка ловила новые пути (`platform/domain/src`, `node_modules/dmg-core/src`, `src/ui/open-school-bot`) и живой `runners/u7-bot/tests/helpers`, а `runners/u7-bot/src/ui/bot` пропускала;
 - у D-OS-2…D-OS-7 есть «Сценарии» (`GR-NN`, `GR-UI-NN`) и «Цена».
 
-## Фаза 7: приёмка документации
+## Фаза 7: приёмка документации [checkpoint: 9ccd12ff9]
 
 - [x] Task: Сверка документов проекта с кодом (`documentarian`, Fable) `8a2f260`
     - 34 расхождения (2 — документы пакетов, 1 — код: лишние `exports` `be-wish`, `be-questionnaire`); отчёт — [slices/phase-7.md](./slices/phase-7.md)
@@ -224,7 +224,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - проект — скриптом замен (22 файла); Д-2 — `dmg-ui` `a367033` (`naming.md` «Линтер»), карта линтера — `dmg-core` `038fe42`; теги — нет (`q_t3wgwcc19g` = A, со следующим релизом пакетов); `packageRepo` в `agent-gate.ts` (мёртвая ветка `file:` с D-61) — вне трека, Нурболату
 - [x] Task: Таблица трассировки «сценарий → решение → документ → проверка» — в `summary.md`
     - СР-1…СР-9 → GR/GR-UI, решения пакетов и D-OS, документы, проверки — без пустых клеток; затраты Ф7, вывод — agents.md §10
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: приёмка документации' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: приёмка документации' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - 12 из 12 ответов сходятся с §3 заготовки и ведут к документу и решению;
