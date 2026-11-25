@@ -64,7 +64,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - `dmg-core graph` создаёт `.dmg/graph.json`; `init` и каркас пишут `.dmg/config.json`;
 - `rg "dmg-core\.json" src scripts` — только текст отказа.
 
-## Фаза 2: `dmg-core` — `sync` от поставщиков
+## Фаза 2: `dmg-core` — `sync` от поставщиков [checkpoint: 9d6beaaea]
 
 - [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-2.md`
     - [x] Границы: `src/cli/{marker,package-source,delivery,cli-config,dmg-core-cli,main}*`, экспорты `src/cli/index.ts`; место фикстуры-поставщика
@@ -75,7 +75,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Запуск: красные по существу (`src/cli`: 211 pass / 21 fail / 5 файлов не собираются — нет `provider-package`, `package-set`); ориентир после реализации — 2327 тестов
 - [x] Task: Реализация (автор, Opus) — до зелёного `check` (`dmg-core` `3440ca7`)
 - [x] Task: Ревью (`dmg-reviewer`) — 0 error; major (CODE-04, TST-08) и minor закрыты в `3440ca7`, повтор — чисто
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: `dmg-core` — `sync` от поставщиков' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: `dmg-core` — `sync` от поставщиков' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный; тесты `delivery`, `marker`, `package-source` — без смены прежнего поведения;
