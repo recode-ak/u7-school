@@ -1,0 +1,272 @@
+# План: `u7-layout` — раскладка u7-school: бэк и фронт
+
+Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по spec и коду, 2026-11-25; расхождения spec с кодом внесены в spec (С-1, Р-3, Р-8, Р-9, Р-10, ФР-1, ФР-2, ФР-10, ФР-11).
+
+## Рамка
+
+- **Где работаем.** u7-school; пакеты `dmg-core` и `dmg-ui` — только при найденном дефекте: правка в репо пакета, новый SHA, патч-релиз по ответу Нурболата ([index.md](../../architecture/index.md), «Правка платформы `dmg-core`»).
+- **Гейт фазы** — `bun run check` в корне; на фазе фронта и в финале — `CI=true bun run check` (`bun test` молча создаёт отсутствующий снимок) и проверка, что новых `.snap` нет. Запускает оркестратор, отчёту исполнителя не верит.
+- **Перенос файлов.** `git mv` по таблице брифа делает скрипт оркестратора, отдельным коммитом от правок (история файла: `git diff -M --stat` — R100). Игнорируемые каталоги в старых местах (`node_modules`, `coverage`) удаляются после переноса.
+- **Сравнение графа.** `scripts/graph-diff.ts` (Ф0) — после каждой фазы против базы Ф0: идентификаторы узлов и рёбра те же (на Ф5 — без `presents`).
+- **Данные.** `data/` не трогается. Капсула данных (Ф0) — снимок беседы, сессия бота, строка oplog, прогон Job, записанные текущим кодом, — читается после каждой фазы.
+- **Одна фаза — одна сессия**; на границе фазы — сброс (Автопилот, п. 5). Бриф фазы — `slices/phase-<N>.md`, в начале фазы.
+- **TDD** — для нового кода (`graph-diff`, капсула, проверки проекта). Переезд тестов — только пути и импорты; изменение утверждения или удаление — строкой «что защищал → где покрыто / почему не нужно» (TST-08).
+- **Коммиты** — по шагам после зелёного гейта; push и деплой — только Ф8, по ответу Нурболата (вопрос без таймаута).
+- **Мандат:** требование не ложится на решение пакета — пересмотреть решение, не обходить (заготовка §0).
+
+## Модели и усилие
+
+| Фаза | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|
+| 0. База | — | Opus (`graph-diff`, капсула) | оркестратор; капсула — `dmg-data-keeper`, Opus | Opus |
+| 1. kernel, домен | Opus | — | `git mv` — скрипт; импорты, конфиги, `biome`, фикстуры линтера, долг — flash | Opus, diff `-M` |
+| 2. backend, assembly | Opus, high | — | `git mv` — скрипт; импорты и пакеты — flash; данные школы и `C-DEBT-59` — Opus | Opus |
+| 3. Старый UI, помощники тестов | Opus | — | `git mv` — скрипт; около 530 импортов — flash (два вызова); `UiCodeScanner` — Opus | Opus |
+| 4. `dmg-core` 0.8.0, `arch:check` | Opus, high | Opus, high (Р-7, TST-08) | версии и `dmg:sync` — flash; `ArchApp`, `biome`, ARC-14…16, `gen:e2e` — Opus, high | Opus, high |
+| 5. Фронт, `dmg-ui` 0.6.0 | Opus, high | Opus (`NM-01`, CH-01) | 5a API — Opus; файлы UI — Sonnet (`dmg-ui-author`); 5b `git mv` — скрипт; 5c импорты — flash, слои и `NM-01` — Opus | Opus |
+| 6. Документы | — | — | по смыслу — Opus; пути и ссылки — flash | Opus |
+| 7. Приёмка документации | — | — | сверка `documentarian` — Fable; свежий читатель — Fable; правки — Opus | — |
+| 8. Релиз | — | — | оркестратор | — |
+
+- **flash** — DeepSeek через `bun run scripts/pi-role.ts migrator <prompt> --label F<N>-…` ([deepseek.md](../../architecture/deepseek.md)). После каждого запуска: `bun run check`, `git diff --numstat` (не удалены ли проверки), `git diff -M --stat`, grep-критерии брифа. Таблицы путей и списки импортов готовит скрипт брифа, а не LLM (deepseek.md §4.1).
+- `dmg-data-keeper` на повторных сверках (Ф2, Ф5) — flash; спорный вердикт — Opus.
+- flash дважды красный по одной причине — шаг уходит на Sonnet, затем на Opus. Отступления от таблицы — строкой в «Пилот ролей» `summary.md`; после фазы со flash — строка учёта (шаги, $, круги, замечания ревью; deepseek.md §5).
+
+## Порядок
+
+1. Ф0 — база, сравнение графа, капсула данных.
+2. Ф1–Ф3 — бэк на `dmg-core` 0.6.4: kernel и домен → реализации и сборка → старый UI и помощники тестов.
+3. Ф4 — `dmg-core` 0.8.0 при `dmg-ui` 0.5.1, `arch:check` формы `monorepo`.
+4. Ф5 — фронт и `dmg-ui` 0.6.0.
+5. Ф6–Ф8 — документы, приёмка документации, релиз и выкатка.
+
+Ф1–Ф3 — на 0.6.4: на 0.8.0 старое дерево не позеленеть (С-1). Ф4 — после всех переносов бэка: ARC-13, ARC-14/15, ARC-07/08 требуют, чтобы `platform/core` уже был в раннере, а помощники тестов — без псевдонима. Ф5 — последней из кода: «API на старых каталогах (5a) → перенос (5b) → слои (5c)» сужает промежуток красного гейта до одного теста `NM-01`. Параллельно ничего: одно рабочее дерево, flash — по одному исполнителю.
+
+---
+
+## Фаза 0: базовая линия и инструменты сравнения
+
+- [ ] Task: Базовая линия
+    - [ ] `bun run check` на `HEAD`; числа `bun test` (pass, fail, файлы) и время — в этот план
+    - [ ] `bun run arch:check`; `bun run graph` → `<scratchpad>/graph-0.json` (`graph.json` не в git и устарел)
+    - [ ] В план — проба С-1 (0.8.0 + 0.5.1 ставится, `tsc` чист)
+- [ ] Task: `scripts/graph-diff.ts` (`dmg-test-designer`, Opus — red; автор, Opus)
+    - [ ] Множество ID узлов и рёбер `(kind, from, to)`; флаг снятия `presents`; версии поставщиков и `props` не сравниваются
+- [ ] Task: Капсула данных (`dmg-data-keeper`, Opus)
+    - [ ] Текущим кодом во временном каталоге: снимок беседы (`FileConversationStore`), сессия бота (`JsonBotSessionRepo`), строка oplog, прогон Job → фикстура `runners/u7-bot/tests/fixtures/data-capsule/`
+    - [ ] Тест «капсула 0.5.0 читается, диалог продолжается»; `data/` не трогать
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 0: базовая линия и инструменты сравнения' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный; число тестов = база + тесты `graph-diff` и капсулы;
+- `graph-diff graph-0.json graph-0.json` → 0, на изменённом ID → 1;
+- тест капсулы зелёный.
+
+## Фаза 1: `platform/kernel` и `platform/domain` (на `dmg-core` 0.6.4)
+
+- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
+    - [ ] Таблица переносов; состав `kernel` (ФР-2); правки `scripts/domain-check.ts` (`DOMAIN_SRC`, `SHARED`, `@u7-scl/kernel`)
+    - [ ] Места реестров долга; тексты D-OS-2 (форма и имена пакетов) и D-OS-5 (состав `kernel`) с «Сценариями» и «Ценой»
+- [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
+    - [ ] `domain/` → `platform/domain`; `domain/src/shared/time-zone*`, `platform/app/src/zone/*` → `platform/kernel/src`
+- [ ] Task: Правки (flash)
+    - [ ] Импорты `@u7-scl/domain/shared` и белые списки (`ui-code-scanner.ts`, `biome.json`) → `@u7-scl/kernel`; пакет `@u7-scl/kernel` (`dmg-core`, `valibot`)
+    - [ ] `tsconfig` новой глубины, `workspaces`, `dmg-core.json` (`gen.domain`, `appDef`), `paths` домена сняты
+    - [ ] `biome.json` и `lint-fixtures/domain` → `platform/domain/src/m`; пулы желаний → `@u7-scl/domain/wish/testing` (`create-course-wish.uc.test.ts:34` — ARC-15); globs `conductor/debt/*`
+- [ ] Task: D-OS-2, D-OS-5 в [decisions.md](../../architecture/decisions.md)
+- [ ] Task: Ревью (`dmg-reviewer`): diff `-M`
+- [ ] Task: Conductor - User Manual Verification 'Фаза 1: kernel и домен' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный, число тестов = Ф0; `lint-rules.test.ts` зелёный на новых путях;
+- каталога `domain/` в корне нет; `rg "domain/src/shared|'@u7-scl/domain/shared'" -g '!conductor/{archive,research}/**'` пуст;
+- `graph-diff` против Ф0 — 0; капсула зелёная.
+
+## Фаза 2: `backend/<m>` и `runners/assembly`
+
+- [ ] Task: Бриф (`dmg-tech-lead`, high) — `slices/phase-2.md`
+    - [ ] Таблица: `modules/<m>` → `backend/<m>` (`@u7-scl/be-<m>`), `platform/app` (с `tests/`) → `runners/assembly`; логгер и часы из `platform/core/src/shared` — в сборку
+    - [ ] Данные школы (`U7_SCHOOL_STATIC`, `TEST_SCHOOL`) — в сборке, текст `C-DEBT-59` с триггером; D-OS-4
+    - [ ] `dependencies` по ARC-14 (необъявленные `@u7-scl/domain`, `dmg-core`, `valibot`, `openai` у `authoring/w3school`); снять неиспользуемые `be-*`
+- [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
+- [ ] Task: Правки (flash)
+    - [ ] `@u7-scl/app` → `@u7-scl/assembly` (40 и скрипты `_app`, `call-uc`, `data-audit`, `distribute-*`, `update-stream-snapshot`, `list-lessons`); `@u7-scl/<m>` → `@u7-scl/be-<m>`
+    - [ ] `gen.app` → `backend/{m}/src`; `domain-arch.ts` (`root`), `domain-check.ts`; `biome` `modules/*` → `backend/*`; `lint-fixtures`; globs долга
+    - [ ] Удалить игнорируемые каталоги в старых местах
+- [ ] Task: `C-DEBT-59` в `conductor/debt/code.md`; D-OS-4
+- [ ] Task: Сверка данных (`dmg-data-keeper`, flash): `data-layout.ts`, `DB_DIR`, капсула
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 2: реализации и сборка' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный, число тестов = Ф0;
+- каталогов `modules/`, `platform/app` нет; `rg "@u7-scl/app['/]" -g '*.ts'` пуст;
+- `C-DEBT-59` в реестре, `DebtChecker` чист; `graph-diff` — 0; капсула зелёная.
+
+## Фаза 3: старый UI и общее — в раннер; помощники тестов
+
+- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
+    - [ ] `platform/core/src/ui` → `runners/u7-bot/src/legacy-ui/`; markdown, строки, ошибки из `core/shared` — в раннер; `@u7-scl/core` удалён; новые Места `C-DEBT-58`
+    - [ ] `UiCodeScanner`: старый UI — по пути, а не по имени пакета
+    - [ ] Помощники тестов (Р-9); все `paths` корневого `tsconfig.json` сняты; `dmg-core/testing/example/todo/contract` → `…/platform/domain/todo/contract`
+    - [ ] D-OS-3 (старый UI), D-OS-6 (помощники тестов)
+- [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
+- [ ] Task: Правки, вызов 1 (flash): `@u7-scl/core/ui` (129), `@u7-scl/core/shared` (98) → относительные пути, `@u7-scl/assembly`, `@u7-scl/kernel`; скрипты `test-preload`, `distribute-lesson`, `_course-client`
+- [ ] Task: Правки, вызов 2 (flash): `@u7-scl/test-helpers/*` (125), `@u7-scl/bot/*` (около 176) → относительные пути; `test-app.ts` → `@u7-scl/assembly/testing`; `dependencies` раннера (снять `be-*` и `core`, добавить `markdown-to-telegram`); `preload` — только раннер и сборка
+- [ ] Task: `UiCodeScanner` по путям (автор, Opus; TDD); D-OS-3, D-OS-6
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный; `git diff -M` по `runners/u7-bot/tests/**` — только строки `import`;
+- `rg '"paths"' tsconfig.json` пуст; каталога `platform/core` нет; `rg "@u7-scl/(core|test-helpers)" -g '*.ts'` пуст;
+- `graph-diff` — 0; капсула зелёная.
+
+## Фаза 4: `dmg-core` 0.8.0 и `arch:check` формы `monorepo` (`dmg-ui` 0.5.1 остаётся)
+
+- [ ] Task: Бриф (`dmg-tech-lead`, high) — `slices/phase-4.md`
+    - [ ] `ArchApp` проекта: `project`, `layout: GenLayout.dirs()`, `runners` (`runners/u7-bot` целиком и пока `ui/open-school/src`), `graphEntry`, `debt`; секция `gen` (Р-8)
+    - [ ] Разбор Р-7 с таблицей TST-08: снимаются `checkDomainImports`, `checkModuleImports`, `checkContractImports`, `checkDomainDirs`, `checkDomainGraph`, `assemblyPackages`, `readAppSources`, переопределения ARC-06 в `biome`; остаются `PackageEntries`, `DebtChecker`, `UiCodeScanner`
+    - [ ] `biome` по карте линтера `monorepo`; `gen:e2e` на фикстуре `Monorepo` `dmg-core/testing`
+    - [ ] Мост ARC-16: `TEST_SCHOOL` во входе графа (`open-school-bot.graph.ts:5`) — вход `@u7-scl/assembly/school` до Ф5
+- [ ] Task: Версия (flash): `#v0.8.0` во всех `package.json`, `bun install`, `bun run dmg:sync`, `bun run agents:sync`, ключи `gen`
+- [ ] Task: Red-тесты (`dmg-test-designer`, Opus high): на проекте ловятся ARC-14 (необъявленный импорт), ARC-15 (путь за границу), ARC-16 (`be-*` во входе графа); тесты снятых проверок — удаление со строкой TST-08
+- [ ] Task: Реализация (автор, Opus high): `domain-arch.ts`, `arch-check.ts`, `biome.json`, `lint-fixtures`, `gen-e2e.e2e.ts`; ARC-14 по списку брифа; мост ARC-16
+- [ ] Task: Ревью (`dmg-reviewer`, high)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 4: dmg-core 0.8.0 и arch:check' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный на `dmg-core` 0.8.0; `arch:check` без нарушений; `dmg:check` чист;
+- мутации дают ARC-14, ARC-15, ARC-16;
+- `graph-diff` против Ф0 — 0 (кроме версии поставщика); убыль тестов — таблицей TST-08; капсула зелёная.
+
+## Фаза 5: фронт — `dmg-ui` 0.6.0 и раскладка
+
+**Промежуток красного гейта:** от коммита 5a до конца 5c, в одной сессии; красный только тест `NM-01` (`scripts/ui-file-names.test.ts`) — red-тест целевой раскладки. Push запрещён.
+
+- [ ] Task: Бриф (`dmg-tech-lead`, high) — `slices/phase-5.md`
+    - [ ] Таблица путей: `platform/ui/src/school/{school.ui-module.ts, explore-school/}` (сторис и 4 экрана — Р-8 не выполнен ни у одного); `frontend/school/logic/src` (`.scode`, `school-codes.ts`, `school-facts.types.ts`, `testing`); `frontend/school/chat/src` (`.view.ts`, реестр, `index.ts`); оболочка — `runners/u7-bot/src/ui`
+    - [ ] Каналы `[{ name: 'chat' }]`; каталоги `fe-app`, `chat-kit` в `ArchApp.layers` — названы, пусты
+    - [ ] CH-01 — `ExampleLimits` в тесте оболочки; формат `ConversationSnapshot` 0.6.0 — сверка
+    - [ ] D-OS-7 (фронт; D-OS-1 — «Заменено»)
+- [ ] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
+    - [ ] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`
+    - [ ] `ChatGraphProvider` без `views` и `examples`; вход графа — описание и оболочка (Р-4), мост `@u7-scl/assembly/school` снят
+    - [ ] `RuntimeKit`, `ExamplePreview` на сборке; новый тест `NM-01` (`UiNamesLayout`) — red
+- [ ] Task: 5b — перенос: `git mv` скриптом вместе с `__snapshots__`, отдельный коммит
+- [ ] Task: 5c — пакеты и слои
+    - [ ] flash: импорты и пакеты `@u7-scl/ui`, `@u7-scl/fe-school`, `@u7-scl/fe-school-chat`; `workspaces` `frontend/*/*`
+    - [ ] автор (Opus): `ArchApp.layers`, `UiGraphProvider({ set, apps, channels })`; белый список набора в `biome` и `UiCodeScanner` снят (покрывают UI-28…UI-34, строка TST-08); пересмотр `open-school.graph.test.ts` (`presents`) и `arch-check.test.ts`
+- [ ] Task: Сверка данных (`dmg-data-keeper`, flash): капсула — снимок беседы 0.5.x читается в 0.6.0
+- [ ] Task: Ревью (`dmg-reviewer`): diff `-M`, чек-лист «путь ↔ таблица»
+- [ ] Task: Conductor - User Manual Verification 'Фаза 5: фронт и dmg-ui 0.6.0' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `CI=true bun run check` зелёный, новых `.snap` нет;
+- каталога `ui/` нет; `rg "open-school-bot.views|OpenSchoolCodes" scripts runners/u7-bot/src/ui/*.graph.ts` пуст;
+- `graph-diff --without presents` против Ф0 — 0;
+- `NM-01` и UI-28…UI-37 без нарушений; тесты бота и капсула зелёные без изменения утверждений.
+
+## Фаза 6: документы проекта
+
+- [ ] Task: Документы по смыслу (автор, Opus)
+    - [ ] ФР-11: `AGENTS.md` (оси и пути), `architecture/*`, `ui/*`, `tech-stack.md`, `README.md`, `runners/u7-bot/README.md`, `docs/backup.md`, заготовки `dmg-gen-sync-ext.md`, `controllers-transition.md`
+    - [ ] D-OS-2…D-OS-7 сверить с кодом; `C-DEBT-58` — Место и триггер
+    - [ ] Роль `.agents-core/roles/dmg-ui-author.md`, `.agents-core/common.md`, `.pi/skills/architecture/SKILL.md`; `agents:sync`
+- [ ] Task: Пути и ссылки (flash) по таблицам Ф1–Ф5
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 6: документы проекта' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный (`agents:check`);
+- `rg "(ui/open-school|modules/[a-z-]+/src|platform/(app|core)|domain/src|@u7-scl/(core|app|test-helpers)|tests/helpers)" AGENTS.md README.md docs conductor .agents-core .pi/skills runners/u7-bot/README.md -g '!conductor/{archive,research,tracks}/**'` пуст, кроме пометок «Заменено» в `decisions.md`;
+- у D-OS-2…D-OS-7 есть «Сценарии» (`GR-NN`, `GR-UI-NN`) и «Цена».
+
+## Фаза 7: приёмка документации
+
+- [ ] Task: Сверка документов проекта с кодом (`documentarian`, Fable)
+- [ ] Task: Свежий читатель (Fable, не модель-автор; без заготовки и сессии) — 12 вопросов заготовки §6 по документам `dmg-core`, `dmg-ui` и проекта; ответы — `slices/phase-7.md`
+- [ ] Task: Правки по расхождениям (Opus); правки пакетов — только дефекты, через их репо и SHA
+- [ ] Task: Таблица трассировки «сценарий → решение → документ → проверка» — в `summary.md`
+- [ ] Task: Conductor - User Manual Verification 'Фаза 7: приёмка документации' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- 12 из 12 ответов сходятся с §3 заготовки и ведут к документу и решению;
+- в таблице трассировки нет пустых клеток.
+
+## Фаза 8: релиз и выкатка
+
+- [ ] Task: Финальный гейт и сравнение с базовой линией
+    - [ ] `CI=true bun run check`; `graph-diff` против Ф0; капсула
+    - [ ] Число тестов Ф0 → итог; удалённые тесты — списком в `summary.md`
+- [ ] Task: Вопрос Нурболату без таймаута: тег, push, деплой
+- [ ] Task: Релиз (оркестратор): `CHANGELOG.md` `[0.6.0]`, `bash scripts/release.sh 0.6.0 …`
+- [ ] Task: Выкатка по ответу: `bash scripts/deploy.sh 0.6.0` (бэкап `before-deploy` — сам скрипт)
+- [ ] Task: Smoke: `pm2 status` и логи — агент; экран школы, старый контроллер (курсы), продолжение диалога после рестарта — Нурболат в Telegram
+- [ ] Task: Итог трека
+    - [ ] [project-layout.md](../../roadmap/project-layout.md) — отметка треков 3–4 и отступления; снятие заготовки по [workflow.md](../../workflow.md)
+    - [ ] `summary.md` (сделано, за Нурболатом, решённое без ответа, пилот ролей, учёт flash); `tracks.md`, `queue.md`; архив
+- [ ] Task: Conductor - User Manual Verification 'Фаза 8: релиз и выкатка' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- все гейты зелёные; убыль тестов объяснена списком;
+- тег и деплой — после ответа Нурболата; smoke пройден.
+
+---
+
+## Покрытие spec
+
+| Требование | Фаза |
+|---|---|
+| ФР-1 | 4 (`dmg-core`), 5 (`dmg-ui`, промежуток) |
+| ФР-2 | 1 |
+| ФР-3 | 2 |
+| ФР-4 | 2; 3 (`_course-client`, `test-preload`, `distribute-lesson`) |
+| ФР-5 | 3 |
+| ФР-6, ФР-7 | 5 |
+| ФР-8 | 0 (`graph-diff`), 4 (ARC-14…16, долг), 5 (слои, `NM-01`, Р-4) |
+| ФР-9 | 3, 5 (`testing` у `logic`) |
+| ФР-10 | 1–5 (`biome`, фикстуры, долг), 4 (Р-7), 5 (белый список набора) |
+| ФР-11 | 1–5 (D-OS по месту), 6 |
+| ФР-12 | 7 |
+| ФР-13 | 8 |
+| ФР-14 | 8 |
+| Критерий 1 | 1, 2, 3, 5 |
+| Критерий 2 | 5, 8 |
+| Критерий 3 | 4, 5 |
+| Критерий 4 | 3, 4 |
+| Критерий 5 | 4 (мост), 5 |
+| Критерий 6 | каждая фаза; капсула — 0, 2, 5 |
+| Критерий 7 | 2 (`C-DEBT-59`), 3 (`C-DEBT-58`), 6 |
+| Критерий 8 | 7 |
+| Критерий 9 | 8 |
+
+## Риски
+
+- **Молчаливая потеря линтера.** Шаблоны `biome` не находят новых путей — ошибки нет; держится фикстурами `lint-fixtures/` на каждом новом корне.
+- **Устаревшие globs долга** роняют ARC-12 в каждой фазе с переносами — правка `conductor/debt/*` входит в шаг flash.
+- **`gen:e2e` в `monorepo`:** `gen module` создаёт пакет, которому нужен `bun install` — e2e на изолированной установке (`Monorepo` из `dmg-core/testing`).
+- **`ConversationSnapshot` в 0.6.0** не описан в D-UI-122 — капсула ловит расхождение до выкатки.
+- **Потеря истории файлов:** перенос и правка в одном коммите → R < 100; критерий ревью — `git diff -M --stat`.
+- **Объём Ф3** (около 530 импортов) — два вызова flash; утверждения тестов не меняются — проверка по `git diff`.
+- **Сервер:** после `checkout` остаются игнорируемые `node_modules` в старых каталогах; `bun install --frozen-lockfile` перестраивает ссылки `@u7-scl/*`.
+- **Дефект пакета** (форма `monorepo` у потребителя проверяется впервые): правка в репо пакета, новый SHA, патч по ответу Нурболата — до Ф8.
+
+## Решено без вопроса
+
+Вопрос → выбор → как переиграть.
+
+1. Порядок версий → бэк на 0.6.4, затем `dmg-core` 0.8.0 при `dmg-ui` 0.5.1, затем `dmg-ui` 0.6.0 с фронтом (проба С-1) → если на Ф4 0.5.1 сломается, Ф4 и Ф5 объединяются с промежутком.
+2. Канал фронт-модуля → `chat` (`frontend/school/chat`, `@u7-scl/fe-school-chat`) → переименовать каталог и пакет, добавить канал `telegram` с перекрытием.
+3. `kernel` → `TimeZoneVo` + `LocalZone`; логгер и часы — сборка; markdown, строки, ошибки — раннер → перенос файла и `exports`.
+4. Старый UI → `runners/u7-bot/src/legacy-ui/` → переименовать каталог.
+5. Помощники бота → относительные импорты внутри раннера; `test-app` → `@u7-scl/assembly/testing` → `exports` бота `./testing/*`.
+6. Мост ARC-16 в Ф4 → вход `@u7-scl/assembly/school`, снимается в Ф5 → фикстура фактов в описании.
+7. Капсула данных → тест характеризации в раннере → сверка `dmg-data-keeper` чтением без теста.
+8. `graph-diff` → ID и рёбра; версии и `props` (в том числе `section`) — нет → флаг сравнения `props`.
+9. Р-7 → состав «снимается / остаётся» — по Ф4 → вернуть проверку из истории git.
+10. `ArchApp.runners` → `runners/u7-bot` целиком (ARC-08 и для тестов раннера) → только `src`.
+11. Неиспользуемые зависимости `be-*` и `preload` вне раннера и сборки → удаляются → вернуть строки `package.json` и `bunfig`.
+12. `git mv` → скриптом оркестратора по таблице, не LLM → —.
+13. `gen:e2e` → изолированная установка на фикстуре `Monorepo` → e2e только `gen aggregate`/`gen uc` на существующем модуле.

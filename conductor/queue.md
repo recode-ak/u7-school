@@ -16,8 +16,8 @@
 4. ~~`school` на новую форму сторис — [dmg-ui-stories.md](./roadmap/dmg-ui-stories.md), трек 3~~ — трек завершён 2026-11-21, [итог](./archive/school-stories-form_20261121/summary.md); исполнение — DeepSeek flash
 5. ~~`dmg-core`: оси и единица выноса — [заготовка](./roadmap/project-layout.md), трек 1~~ — трек завершён 2026-11-24, [итог](./archive/dmg-core-axes_20261124/summary.md); `dmg-core` `v0.7.0`
 6. ~~`dmg-ui`: раскладка фронта — там же, трек 2~~ — трек завершён 2026-11-25, [итог](./archive/dmg-ui-layout_20261124/summary.md); `dmg-ui` `v0.6.0`, `dmg-core` `v0.8.0`
-7. Раскладка бэка u7-school — там же, трек 3, **после п. 6**
-8. Раскладка фронта u7-school и приёмка документации — там же, трек 4, **после п. 7**
+7. ~~Раскладка бэка u7-school — там же, трек 3~~ — слит с п. 8 в один трек (Нурболат, 2026-11-25): [u7-layout](./tracks/u7-layout_20261125/), создан 2026-11-25
+8. ~~Раскладка фронта u7-school и приёмка документации — там же, трек 4~~ — в треке п. 7
 9. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после п. 8**: шаблоны снимаются с новой формы и новой раскладки; **другой репо** (правило 3)
 10. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
 11. Контроллер `peer-review` — там же
