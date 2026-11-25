@@ -89,10 +89,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 ## Фаза 2: `backend/<m>` и `runners/assembly`
 
-- [ ] Task: Бриф (`dmg-tech-lead`, high) — `slices/phase-2.md`
-    - [ ] Таблица: `modules/<m>` → `backend/<m>` (`@u7-scl/be-<m>`), `platform/app` (с `tests/`) → `runners/assembly`; логгер и часы из `platform/core/src/shared` — в сборку
-    - [ ] Данные школы (`U7_SCHOOL_STATIC`, `TEST_SCHOOL`) — в сборке, текст `C-DEBT-59` с триггером; D-OS-4
-    - [ ] `dependencies` по ARC-14 (необъявленные `@u7-scl/domain`, `dmg-core`, `valibot`, `openai` у `authoring/w3school`); снять неиспользуемые `be-*`
+- [x] Task: Бриф (`dmg-tech-lead`, high) — [slices/phase-2.md](./slices/phase-2.md)
+    - [x] Таблица: `modules/<m>` → `backend/<m>` (`@u7-scl/be-<m>`), `platform/app` (с `tests/`) → `runners/assembly`; `app-clock` — в сборку; логгер и `now` — Ф3 (ARC-01, Т-1 брифа)
+    - [x] Данные школы (`U7_SCHOOL_STATIC`, `TEST_SCHOOL`) — в сборке, текст `C-DEBT-59` с триггером; D-OS-4
+    - [x] `dependencies` по ARC-14 (необъявленные `@u7-scl/domain`, `dmg-core`, `valibot`, `openai` у `authoring/w3school`); снять неиспользуемые `be-*`
 - [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
 - [ ] Task: Правки (flash)
     - [ ] `@u7-scl/app` → `@u7-scl/assembly` (40 и скрипты `_app`, `call-uc`, `data-audit`, `distribute-*`, `update-stream-snapshot`, `list-lessons`); `@u7-scl/<m>` → `@u7-scl/be-<m>`
@@ -104,7 +104,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: реализации и сборка' (Protocol in workflow.md)
 
 **Критерии приёмки:**
-- `check` зелёный, число тестов = Ф0;
+- `check` зелёный, тестов 3726 (= конец Ф1; удалений и новых нет);
 - каталогов `modules/`, `platform/app` нет; `rg "@u7-scl/app['/]" -g '*.ts'` пуст;
 - `C-DEBT-59` в реестре, `DebtChecker` чист; `graph-diff` — 0; капсула зелёная.
 
@@ -112,6 +112,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 - [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
     - [ ] `platform/core/src/ui` → `runners/u7-bot/src/legacy-ui/`; markdown, строки, ошибки из `core/shared` — в раннер; `@u7-scl/core` удалён; новые Места `C-DEBT-58`
+    - [ ] `logger.ts`, `console-logger.ts`, `now.ts` с тестами → `runners/assembly/src`, вход `@u7-scl/assembly`; импорты `Logger`, `ConsoleLogger`, `LogLevel`, `get/setGlobalLogger`, `parseLogLevel`, `now` и `spyOn(Shared, 'now')` → `@u7-scl/assembly` (перенесено из Ф2, Т-1 брифа Ф2)
     - [ ] `UiCodeScanner`: старый UI — по пути, а не по имени пакета
     - [ ] Помощники тестов (Р-9); все `paths` корневого `tsconfig.json` сняты; `dmg-core/testing/example/todo/contract` → `…/platform/domain/todo/contract`
     - [ ] D-OS-5 (старый UI), D-OS-6 (помощники тестов)
