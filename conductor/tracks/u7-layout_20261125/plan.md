@@ -93,14 +93,19 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] Таблица: `modules/<m>` → `backend/<m>` (`@u7-scl/be-<m>`), `platform/app` (с `tests/`) → `runners/assembly`; `app-clock` — в сборку; логгер и `now` — Ф3 (ARC-01, Т-1 брифа)
     - [x] Данные школы (`U7_SCHOOL_STATIC`, `TEST_SCHOOL`) — в сборке, текст `C-DEBT-59` с триггером; D-OS-4
     - [x] `dependencies` по ARC-14 (необъявленные `@u7-scl/domain`, `dmg-core`, `valibot`, `openai` у `authoring/w3school`); снять неиспользуемые `be-*`
-- [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
-- [ ] Task: Правки (flash)
-    - [ ] `@u7-scl/app` → `@u7-scl/assembly` (40 и скрипты `_app`, `call-uc`, `data-audit`, `distribute-*`, `update-stream-snapshot`, `list-lessons`); `@u7-scl/<m>` → `@u7-scl/be-<m>`
-    - [ ] `gen.app` → `backend/{m}/src`; `domain-arch.ts` (`root`), `domain-check.ts`; `biome` `modules/*` → `backend/*`; `lint-fixtures`; globs долга
-    - [ ] Удалить игнорируемые каталоги в старых местах
-- [ ] Task: `C-DEBT-59` в `conductor/debt/code.md`; D-OS-4
-- [ ] Task: Сверка данных (`dmg-data-keeper`, flash): `data-layout.ts`, `DB_DIR`, капсула
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Перенос — `git mv` скриптом, отдельный коммит `cd261db`
+    - 286 R100 (7 реализаций, сборка с `tests/`, 10 фикстур линтера); игнорируемые `node_modules`, `coverage` удалены до переноса
+- [x] Task: Правки — Скрипт 1 брифа (оркестратор), flash (F-1…F-5), О-1 (оркестратор) `f47e48d`
+    - [x] `@u7-scl/app` → `@u7-scl/assembly` (40 и скрипты `_app`, `call-uc`, `data-audit`, `distribute-*`, `update-stream-snapshot`, `list-lessons`); `@u7-scl/<m>` → `@u7-scl/be-<m>`
+    - [x] `gen.app` → `backend/{m}/src`; `domain-arch.ts` (`root`), `domain-check.ts`; `biome` `modules/*` → `backend/*`; `lint-fixtures`; globs долга
+    - [x] Удалить игнорируемые каталоги в старых местах (Скрипт 0)
+    - [x] `dependencies` по таблице ARC-14 брифа; `DomainArch.runners` без сборки (ARC-08/ARC-07, Т-2)
+- [x] Task: `C-DEBT-59` в `conductor/debt/code.md`; D-OS-4; документы Т-9 `53360fd`
+    - flash: 1 круг, 19 ходов, $0,03; не добавил `valibot` сборке при отчёте «добавлен» — поправил оркестратор; тестов 3726, `graph-diff` 0, капсула 8/8, override `biome` — 0 расхождений на 248 файлах, мутации ARC-07 и ARC-06 ловятся
+- [x] Task: Сверка данных (`dmg-data-keeper`, flash): `data-layout.ts`, `DB_DIR`, капсула
+    - «чтение данных не изменилось»: `data-layout`, `infra/*`, домен — R100; `DB_DIR` — только `import`; капсула 8/8; `backend` и сборка — 698/0; 30 ходов, $0,04
+- [x] Task: Ревью (`dmg-reviewer`)
+    - error и major нет; 7 minor и 2 вопроса сняты (тексты долга и решения, ARC-09/ARC-08 в `rules`/`index`, эталон в `agents.md`, комментарии `infra`, маска ARC-07 `be-dossier`, `naming.md` «Новый прикладной пакет»); отчёты — в конце брифа
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: реализации и сборка' (Protocol in workflow.md)
 
 **Критерии приёмки:**

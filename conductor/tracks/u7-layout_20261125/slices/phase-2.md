@@ -496,3 +496,30 @@ for (const f of files) {
 console.log(`файлов: ${files.length}, расхождений: ${diff}`);
 process.exit(diff === 0 ? 0 : 1);
 ```
+
+---
+
+## Отчёты
+
+**Скрипты оркестратора.** Скрипт 0 → `cd261db` (286 R100, 0 прочих; игнорируемые `node_modules`, `coverage` удалены до переноса). Скрипт 1 — 66 файлов, без отклонений.
+
+**flash (F-1…F-5), `--label F2-backend`.** 1 круг, 19 ходов, $0,03 (кэш 95 %). Отклонение, не названное в отчёте: строка `valibot` у `runners/assembly` в отчёте «добавлена», в файле — нет; поймал `f2-deps.ts`, исправил оркестратор (одна строка, `bun install` без изменений lockfile). Прочие проверки после шага — чистые.
+
+**О-1…О-5 — оркестратор** (одна строка фильтра и тексты брифа; red — существующий `arch-check.test.ts:22`, ARC-08 ×7). `check` 3726/0, `arch:check` 0, `gen:e2e` зелёный, `graph-diff` 0, капсула 8/8, `f2-biome-map.ts` — 0 расхождений на 248 файлах, мутации ARC-07 (сборка) и ARC-06 (`be-user` → сборка) ловятся. Коммиты `f47e48d`, `53360fd`.
+
+**Сверка данных (`dmg-data-keeper`, flash, `--label F2-data`).** 30 ходов, $0,04. Вердикт — «чтение данных не изменилось»: `data-layout.ts`, `infra/*`, репозитории `backend/*` — R100 или только `import`; `DB_DIR` — без изменений; `import.meta.dir` — одно вхождение, глубина та же; капсула 8/8; `backend` и сборка — 698/0. Путь миграции и бэкап не нужны.
+
+**Ревью (`dmg-reviewer`, Opus).** error и major — 0; проверки не ослаблены; дублей вне границ нет.
+
+| ID | файл | суть | severity | решение |
+|---|---|---|---|---|
+| — | `debt/code.md` C-DEBT-59, `decisions.md` D-OS-4 | «из окружения — … сайт»: в `U7AppEnv` сайта нет | minor | «сайт» снят |
+| — | `rules.md:27` (ARC-09) | `modules/*/src` | minor | `backend/*/src` |
+| — | `agents.md:82` | эталон — `modules/wish/src` | minor | `backend/wish/src` |
+| — | `index.md:17` | «входные адаптеры — `runners/*`» без исключения сборки | minor | «без сборки `runners/assembly`» |
+| CODE-04 | `backend/{user,course}/src/infra/index.ts:1` | старые имена пакетов в комментарии | minor | `@u7-scl/be-*` |
+| CODE-04 | `scripts/domain-arch.ts:15` | `D-OS-4` в JSDoc константы | minor | оставлено: так устроен весь файл (D-OS-1, D-45/52) |
+| — | `scripts/domain-arch.ts:38` | длинная строка JSDoc | minor | перенесена |
+| ARC-07 | `biome.json` | нет группы `@u7-scl/be-dossier/**` (так было и до среза) | question | добавлена; мутация `be-dossier/dossier.module` ловится |
+| ARC-14 | `naming.md` «Новый прикладной пакет» | не сказано объявить `be-<m>` у сборки и пополнить маски ARC-06/07 | question | дописано |
+| вне границ | `workflow.md:356` | `modules/stream/src/ui/bot/ui-spec.md` — устарел до среза | — | Ф6 (критерий `rg` Ф6 его ловит) |

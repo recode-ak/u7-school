@@ -36,6 +36,6 @@
 - `tsconfig.json`: `{ "extends": "../../tsconfig.json", "compilerOptions": {} }`;
 - `src/index.ts`: `export { create<M>Module, type <M>Deps } from './<m>.module';`.
 
-Затем `bun install` и `bun run gen module <m> --write`.
+Затем `bun install` и `bun run gen module <m> --write`. После — объявить `@u7-scl/be-<m>` в `runners/assembly/package.json` и пополнить маски ARC-06 и ARC-07 в `biome.json`: Bun связывает все workspaces, и пропуск объявления `tsc` и `check` не поймают (до ARC-14 `dmg-core` 0.8.0).
 
 Вход модуля домена для других — `contract.ts` (D-45): генератор создаёт заготовку `contract.ts`, дальше он пишется по образцу `platform/domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `platform/domain/src/user/testing.ts`.

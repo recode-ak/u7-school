@@ -34,8 +34,8 @@ const RUNNERS = ['runners', 'ui'].flatMap((base) =>
  * Приложение домена проекта (D-97, D-45, D-52): состав — из входа графа
  * (`AppDef`), пути модулей — из `gen` `dmg-core.json` через `GenLayout`.
  * Вход модуля для других — `contract.ts`. Корень сборки — `@u7-scl/assembly`
- * (ARC-07), входные адаптеры — `runners/*` без сборки и `ui/*` (ARC-08); тесты вне `src`
- * не проверяются.
+ * (ARC-07), входные адаптеры — `runners/*` без сборки и `ui/*` (ARC-08);
+ * тесты вне `src` не проверяются.
  * Каталог домена без модуля в `AppDef` — ARC-05 (`checkDomainDirs`).
  */
 export const DomainArch: ArchApp = {

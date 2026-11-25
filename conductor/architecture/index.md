@@ -14,7 +14,7 @@
 | Домен | `@u7-scl/domain` (`platform/domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`); общее под доменом — `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; D-OS-3) |
 | Прикладной слой | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
 | Входные адаптеры: набор UI | `ui/open-school` (`@u7-scl/ui`) — набор UI на `dmg-ui`, нейтральный к каналу (D-OS-1); канал — в раннере (`runners/u7-bot/src/ui/`) |
-| Входные адаптеры | `runners/*`: бот `u7-bot`, позже web и транспорты; операции — через `appApi` |
+| Входные адаптеры | `runners/*` без сборки `runners/assembly`: бот `u7-bot`, позже web и транспорты; операции — через `appApi` |
 
 Правила с ID и их привязка к пакетам проекта — [rules.md](./rules.md).
 
