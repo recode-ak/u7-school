@@ -137,7 +137,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - `rg '"paths"' tsconfig.json` пуст; каталога `platform/core` нет; `rg "@u7-scl/(core|test-helpers)" -g '*.ts'` пуст, кроме имён-примеров `scripts/{agent-gate,domain-check}.test.ts` (`domain-check` снят в Ф4; `agent-gate.test.ts` — бессрочно, Т-10 брифа Ф4);
 - `graph-diff` — 0; капсула зелёная.
 
-## Фаза 4: `dmg-core` 0.8.0 и `arch:check` формы `monorepo` (`dmg-ui` 0.5.1 остаётся)
+## Фаза 4: `dmg-core` 0.8.0 и `arch:check` формы `monorepo` (`dmg-ui` 0.5.1 остаётся) [checkpoint: 01beb6d43]
 
 - [x] Task: Бриф (`dmg-tech-lead`, high) — [slices/phase-4.md](./slices/phase-4.md)
     - [x] `ArchApp` проекта: `project`, `layout: GenLayout.dirs()`, `runners` (`runners/u7-bot` целиком и пока `ui/open-school/src`), `graphEntry`, `debt`; секция `gen` (Р-8)
