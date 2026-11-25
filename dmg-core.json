@@ -13,9 +13,12 @@
   },
   "instructions": "AGENTS.md",
   "gen": {
+    "kernel": "platform/kernel/src",
     "domain": "platform/domain/src/{m}",
-    "app": "backend/{m}/src",
+    "backend": "backend/{m}/src",
+    "assembly": "runners/assembly/src",
     "domainImport": "@u7-scl/domain/{m}",
+    "package": "@u7-scl/be-{m}",
     "appDef": "platform/domain/src/open-school.app.ts"
   }
 }

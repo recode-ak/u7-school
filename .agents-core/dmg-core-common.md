@@ -1,4 +1,4 @@
-<!-- dmg-core@0.6.4: сгенерировано `dmg-core sync` — не править -->
+<!-- dmg-core@0.8.0: сгенерировано `dmg-core sync` — не править -->
 
 ## Общие правила роли (dmg-core)
 
@@ -6,7 +6,7 @@
 
 ### Перед началом
 
-- Прочитай скил `dmg-architecture` и документы платформы, на которые он ведёт для твоей задачи (`node_modules/dmg-core/docs/`).
+- Прочитай скил `dmg-architecture` и документы фреймворка, на которые он ведёт для твоей задачи (`node_modules/dmg-core/docs/`).
 - Прочитай бриф целиком: границы, критерии приёмки, применимые ID из `node_modules/dmg-core/docs/reference/rules.md`.
 - Образец любого артефакта — учебный модуль `node_modules/dmg-core/src/testing/example` и гайд вида `docs/guides/<вид>.md`.
 

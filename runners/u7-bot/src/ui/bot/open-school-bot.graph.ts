@@ -2,7 +2,7 @@
  * Поставщики графа UI платформы: набор `openSchoolUi`, приложение
  * `openSchoolBot` в беседе Telegram и правила Telegram.
  */
-import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { TEST_SCHOOL } from '@u7-scl/assembly/school';
 import { OpenSchoolCodes, OpenSchoolUiSetDef } from '@u7-scl/ui';
 import type { GraphProvider } from 'dmg-core/graph';
 import {

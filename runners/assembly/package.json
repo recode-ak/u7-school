@@ -13,6 +13,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./school": "./src/school/index.ts",
     "./testing": "./src/testing/index.ts"
   },
   "dependencies": {
@@ -25,7 +26,7 @@
     "@u7-scl/be-wish": "workspace:*",
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.8.0",
     "valibot": "^1.0.0"
   }
 }

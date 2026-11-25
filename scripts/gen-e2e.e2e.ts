@@ -1,52 +1,54 @@
 /**
- * Приёмка генераторов на раскладке проекта (`dmg-core.json`, `gen`): срез
- * module → aggregate → uc → er → job → dcs → dqs создаётся командой
- * `bun run gen` в настоящих каталогах репозитория (иначе не разрешаются
- * `@u7-scl/domain` и `dmg-core`) и проходит biome, tsc, bun test и
- * arch:check без ручных правок. Каталоги среза удаляются в конце.
+ * Приёмка генераторов на раскладке проекта (`gen` `dmg-core.json`): срез
+ * module → aggregate → uc → er → job → dcs → dqs создаётся во временной копии
+ * проекта и проходит biome, tsc, bun test и arch:check без ручных правок.
  *
- * Сами генераторы и их тесты — в пакете (`dmg-core/src/gen`); здесь — только
- * проверка, что настройки проекта дают рабочий код.
+ * Копия — конфиги корня (`package.json`, `tsconfig.json`, `biome.json`,
+ * `dmg-core.json`), `platform/*`, `backend/*` и `package.json` сборки;
+ * `node_modules` — ссылки, как после `bun install`: внешние пакеты — на
+ * установку репо, `@u7-scl/*` — на каталоги копии, пакет среза — после
+ * `gen module`. Рабочее дерево не меняется.
  *
  * Имя без `.test`: корневой `bun test` файл не находит, запуск — отдельным
- * шагом `bun run gen:e2e` в `check`. Срез живёт в каталогах репозитория,
- * и параллельный `bun test` подхватывал его файлы, удалённые в `afterAll`
- * (плавающий `ENOENT reading …/genprobe/…test.ts`).
+ * шагом `bun run gen:e2e` в `check` (прогон долгий: tsc всей копии).
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { AppDef } from 'dmg-core';
-import { type ArchApp, ArchChecker } from 'dmg-core/arch';
-import { GenLayout } from 'dmg-core/gen';
-import { DomainArch } from './domain-arch';
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
+import { Glob } from 'bun';
+import { ArchChecker } from 'dmg-core/arch';
+import { TempDir } from 'dmg-core/testing';
+import { OpenSchoolArch } from './domain-arch';
 
 const REPO = join(import.meta.dir, '..');
 const MODULE = 'genprobe';
-const LAYOUT = await GenLayout.read(REPO);
-const { domain: DOMAIN, app: APP_SRC } = LAYOUT.module(MODULE);
-// Пакет модуля прикладного слоя — каталог над `src`.
-const APP = join(APP_SRC, '..');
-// `gen module` дописывает Def среза в `AppDef` (`gen.appDef` в `dmg-core.json`).
-const APP_DEF = LAYOUT.appDefFile();
-if (APP_DEF === undefined)
-  throw new Error('dmg-core.json: не задан gen.appDef');
-const PROBE_DEF = 'GenprobeModuleDef';
+const DOMAIN = `platform/domain/src/${MODULE}`;
+const PACKAGE = `backend/${MODULE}`;
+const APP_DEF = 'platform/domain/src/open-school.app.ts';
+/** Каталоги пакетов, которые копируются целиком: платформа и реализации. */
+const COPIED = ['platform/*', 'backend/*'];
+/** Внешние пакеты кода и тестов среза — ссылки на установку репо. */
+const VENDORS = [
+  'dmg-core',
+  'valibot',
+  '@valibot/to-json-schema',
+  '@types/bun',
+  '@types/node',
+];
+const BIOME = join(REPO, 'node_modules/.bin/biome');
+const TSC = join(REPO, 'node_modules/.bin/tsc');
 
-/** Убирает срез: каталоги и строки Def среза в `AppDef` (и после упавшего прогона). */
-const cleanup = () => {
-  rmSync(DOMAIN, { recursive: true, force: true });
-  rmSync(APP, { recursive: true, force: true });
-  const text = readFileSync(APP_DEF, 'utf8');
-  const kept = text
-    .split('\n')
-    .filter((line) => !line.includes(PROBE_DEF))
-    .join('\n');
-  if (kept !== text) writeFileSync(APP_DEF, kept);
-};
+let tmp: TempDir;
+let project: string;
 
 async function sh(cmd: string[]): Promise<{ code: number; text: string }> {
-  const proc = Bun.spawn(cmd, { cwd: REPO, stdout: 'pipe', stderr: 'pipe' });
+  const proc = Bun.spawn(cmd, { cwd: project, stdout: 'pipe', stderr: 'pipe' });
   const [out, err] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
@@ -54,28 +56,89 @@ async function sh(cmd: string[]): Promise<{ code: number; text: string }> {
   return { code: await proc.exited, text: out + err };
 }
 
+/** Копия проекта: конфиги, платформа, манифест сборки, места `ArchApp` и ссылки. */
+function copyProject(): void {
+  for (const file of [
+    'package.json',
+    'tsconfig.json',
+    'dmg-core.json',
+    'conductor/debt/code.md',
+  ]) {
+    mkdirSync(dirname(join(project, file)), { recursive: true });
+    cpSync(join(REPO, file), join(project, file));
+  }
+  // vcs biome — по git репо; в копии git нет
+  const biome = JSON.parse(readFileSync(join(REPO, 'biome.json'), 'utf8'));
+  biome.vcs = undefined;
+  writeFileSync(join(project, 'biome.json'), JSON.stringify(biome));
+  const units = COPIED.flatMap((p) => [
+    ...new Glob(`${p}/package.json`).scanSync(REPO),
+  ]).map(dirname);
+  for (const dir of units) {
+    cpSync(join(REPO, dir), join(project, dir), {
+      recursive: true,
+      filter: (src) => !src.includes('/node_modules'),
+    });
+  }
+  units.push('runners/assembly');
+  mkdirSync(join(project, 'runners/assembly/src'), { recursive: true });
+  cpSync(
+    join(REPO, 'runners/assembly/package.json'),
+    join(project, 'runners/assembly/package.json'),
+  );
+  // Места `OpenSchoolArch`: раннеры и вход графа (без поставщиков UI — пустой файл)
+  for (const dir of ['runners/u7-bot', 'ui/open-school/src', 'scripts']) {
+    mkdirSync(join(project, dir), { recursive: true });
+  }
+  writeFileSync(join(project, 'scripts/open-school.graph.ts'), 'export {};\n');
+  const modules = join(project, 'node_modules');
+  mkdirSync(join(modules, '@u7-scl'), { recursive: true });
+  mkdirSync(join(modules, '@types'), { recursive: true });
+  mkdirSync(join(modules, '@valibot'), { recursive: true });
+  for (const dep of VENDORS) {
+    symlinkSync(
+      dirname(Bun.resolveSync(`${dep}/package.json`, REPO)),
+      join(modules, dep),
+    );
+  }
+  for (const dir of units) {
+    const { name } = JSON.parse(
+      readFileSync(join(project, dir, 'package.json'), 'utf8'),
+    );
+    symlinkSync(join(project, dir), join(modules, name));
+  }
+}
+
 beforeAll(async () => {
-  cleanup();
+  tmp = TempDir.create('u7-gen-e2e-');
+  project = tmp.path;
+  copyProject();
+  const cli = join(project, 'node_modules/dmg-core/src/cli/main.ts');
   const steps = [
     ['module', MODULE],
-    ['aggregate', `${MODULE}.student`],
-    // Создание публикует `created` (MAN-06), операция — над существующим.
-    ['uc', `${MODULE}.student`, 'create-student'],
-    ['uc', `${MODULE}.student`, 'complete-student'],
-    ['er', `${MODULE}.student`, 'react-student'],
-    ['job', `${MODULE}.student`, 'sweep-students'],
+    ['aggregate', `${MODULE}.probe`],
+    // Агрегат с именем, которого нет в домене (код ошибки уникален, ERR-04); создание публикует `created` (MAN-06).
+    ['uc', `${MODULE}.probe`, 'create-probe'],
+    ['uc', `${MODULE}.probe`, 'complete-probe'],
+    ['er', `${MODULE}.probe`, 'react-probe'],
+    ['job', `${MODULE}.probe`, 'sweep-probes'],
     ['dcs', MODULE, 'progress'],
     ['dqs', MODULE, 'navigation'],
   ];
   for (const step of steps) {
-    const res = await sh(['bun', 'run', 'gen', ...step, '--write']);
+    const res = await sh(['bun', cli, 'gen', ...step, '--write']);
     if (res.code !== 0) throw new Error(`gen ${step.join(' ')}: ${res.text}`);
   }
+  // Как после `bun install`: пакет среза — ссылка в node_modules.
+  symlinkSync(
+    join(project, PACKAGE),
+    join(project, 'node_modules/@u7-scl/be-genprobe'),
+  );
 }, 60_000);
-afterAll(cleanup);
+afterAll(() => tmp.dispose());
 
 test('biome чист', async () => {
-  const res = await sh(['bunx', 'biome', 'check', DOMAIN, APP]);
+  const res = await sh([BIOME, 'check', DOMAIN, PACKAGE]);
   expect(res).toMatchObject({
     code: 0,
     text: expect.stringContaining('No fixes'),
@@ -83,29 +146,25 @@ test('biome чист', async () => {
 }, 60_000);
 
 test('tsc чист', async () => {
-  const res = await sh(['bunx', 'tsc', '--noEmit']);
+  const res = await sh([TSC, '--noEmit']);
   expect(res).toEqual({ code: 0, text: '' });
 }, 300_000);
 
 test('тесты заготовок зелёные', async () => {
-  const res = await sh(['bun', 'test', DOMAIN, APP]);
+  const res = await sh(['bun', 'test', DOMAIN, PACKAGE]);
   expect(res).toMatchObject({
     code: 0,
     text: expect.stringContaining(' 0 fail'),
   });
 }, 120_000);
 
-test('arch:check без нарушений (раскладка приложения домена)', async () => {
-  const domain = await import(`@u7-scl/domain/${MODULE}`);
-  // `OpenSchoolAppDef` загружен до `gen` и срез не видит — своё приложение.
-  const app: ArchApp = {
-    ...DomainArch,
-    def: AppDef.define({
-      name: MODULE,
-      label: 'Проба генератора',
-      description: 'Срез genprobe для приёмки генератора.',
-      modules: [domain.GenprobeModuleDef],
-    }),
+test('arch:check без нарушений (слои, единицы выноса)', async () => {
+  // `AppDef` копии — после `gen module`, со срезом; поставщики UI — в раннере, его в копии нет.
+  const { OpenSchoolAppDef } = await import(join(project, APP_DEF));
+  const app = {
+    ...(await OpenSchoolArch.at(project)),
+    def: OpenSchoolAppDef,
+    providers: [],
   };
   expect(
     ArchChecker.of(app)
@@ -114,10 +173,14 @@ test('arch:check без нарушений (раскладка приложен�
   ).toEqual([]);
 });
 
-test('gen module дописал модуль в AppDef приложения', async () => {
-  const text = await Bun.file(APP_DEF).text();
+test('gen module: Def — в AppDef, пакет среза — в зависимостях сборки', async () => {
+  const text = readFileSync(join(project, APP_DEF), 'utf8');
   expect(text).toContain('    GenprobeModuleDef,');
   expect(text).toContain(
     "import { GenprobeModuleDef } from './genprobe/contract';",
   );
+  const assembly = JSON.parse(
+    readFileSync(join(project, 'runners/assembly/package.json'), 'utf8'),
+  );
+  expect(assembly.dependencies['@u7-scl/be-genprobe']).toBe('workspace:*');
 });

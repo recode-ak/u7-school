@@ -114,62 +114,6 @@
       }
     },
     {
-      "includes": ["platform/domain/**", "!**/*.test.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "**",
-                      "!@u7-scl/domain/**",
-                      "!@u7-scl/kernel",
-                      "!valibot",
-                      "!.",
-                      "!./**",
-                      "!../**",
-                      "!dmg-core"
-                    ],
-                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel и valibot"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/domain/*/state",
-                      "@u7-scl/domain/**/*.state"
-                    ],
-                    "message": "DOM-01: state чужого модуля не импортируется — только его contract (D-39, D-45)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["platform/kernel/**", "!**/*.test.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["**", "!dmg-core", "!valibot", "!.", "!./**"],
-                    "message": "ARC-02: kernel импортирует только корень dmg-core и valibot; домен и реализации не видит (D-106)"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "includes": ["ui/*/src/**", "!**/*.test.ts", "!**/*.test-kit.ts"],
       "linter": {
         "rules": {
@@ -238,10 +182,68 @@
       }
     },
     {
+      "includes": ["platform/kernel/src/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!dmg-core",
+                      "!valibot",
+                      "!.",
+                      "!..",
+                      "!./**",
+                      "!../**"
+                    ],
+                    "message": "ARC-02: kernel приложения импортирует только корень dmg-core (ядро и Def-классы) и valibot"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["platform/domain/src/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!dmg-core",
+                      "!valibot",
+                      "!.",
+                      "!..",
+                      "!./**",
+                      "!../**",
+                      "!@u7-scl/kernel",
+                      "!@u7-scl/domain/**"
+                    ],
+                    "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot и kernel приложения"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": [
-        "platform/domain/**/*.policy.ts",
-        "platform/domain/**/*.rules.ts",
-        "platform/domain/**/*.dcs.ts",
+        "platform/domain/src/**/*.policy.ts",
+        "platform/domain/src/**/*.rules.ts",
+        "platform/domain/src/**/*.dcs.ts",
         "!**/*.test.ts"
       ],
       "linter": {
@@ -254,19 +256,20 @@
                   {
                     "group": [
                       "**",
-                      "!@u7-scl/domain/**",
-                      "!@u7-scl/kernel",
+                      "!dmg-core",
                       "!valibot",
                       "!.",
+                      "!..",
                       "!./**",
                       "!../**",
-                      "!dmg-core"
+                      "!@u7-scl/kernel",
+                      "!@u7-scl/domain/**"
                     ],
-                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel и valibot"
+                    "message": "ARC-02: домен импортирует только корень dmg-core (ядро и Def-классы), valibot и kernel приложения"
                   },
                   {
                     "group": ["**/*.state", "**/state"],
-                    "message": "DOM-01: entity видят только Ar своего агрегата, Def контрактов своего модуля и рендереры UI (D-39); используй доменный API"
+                    "message": "DOM-01: Policy, правила и DCS не видят entity — только API Ar и контракты (D-39)"
                   }
                 ]
               }
@@ -276,323 +279,26 @@
       }
     },
     {
-      "includes": ["backend/course/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
-                    "message": "ARC-06: пакет course не импортирует пакет dossier; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-peer-review",
-                      "@u7-scl/be-peer-review/**"
-                    ],
-                    "message": "ARC-06: пакет course не импортирует пакет peer-review; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-questionnaire",
-                      "@u7-scl/be-questionnaire/**"
-                    ],
-                    "message": "ARC-06: пакет course не импортирует пакет questionnaire; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
-                    "message": "ARC-06: пакет course не импортирует пакет stream; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
-                    "message": "ARC-06: пакет course не импортирует пакет user; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
-                    "message": "ARC-06: пакет course не импортирует пакет wish; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
+      "includes": [
+        "platform/domain/src/**",
+        "platform/kernel/src/**",
+        "!**/*.test.ts"
+      ],
+      "plugins": ["./node_modules/dmg-core/biome-plugins/dom-14-no-clock.grit"]
     },
     {
-      "includes": ["backend/dossier/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
-                    "message": "ARC-06: пакет dossier не импортирует пакет course; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-peer-review",
-                      "@u7-scl/be-peer-review/**"
-                    ],
-                    "message": "ARC-06: пакет dossier не импортирует пакет peer-review; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-questionnaire",
-                      "@u7-scl/be-questionnaire/**"
-                    ],
-                    "message": "ARC-06: пакет dossier не импортирует пакет questionnaire; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
-                    "message": "ARC-06: пакет dossier не импортирует пакет stream; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
-                    "message": "ARC-06: пакет dossier не импортирует пакет user; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
-                    "message": "ARC-06: пакет dossier не импортирует пакет wish; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
+      "includes": ["platform/domain/src/**/*.state.ts", "!**/*.test.ts"],
+      "plugins": [
+        "./node_modules/dmg-core/biome-plugins/dom-11-base-fields.grit"
+      ]
     },
     {
-      "includes": ["backend/peer-review/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
-                    "message": "ARC-06: пакет peer-review не импортирует пакет course; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
-                    "message": "ARC-06: пакет peer-review не импортирует пакет dossier; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-questionnaire",
-                      "@u7-scl/be-questionnaire/**"
-                    ],
-                    "message": "ARC-06: пакет peer-review не импортирует пакет questionnaire; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
-                    "message": "ARC-06: пакет peer-review не импортирует пакет stream; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
-                    "message": "ARC-06: пакет peer-review не импортирует пакет user; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
-                    "message": "ARC-06: пакет peer-review не импортирует пакет wish; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["backend/questionnaire/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
-                    "message": "ARC-06: пакет questionnaire не импортирует пакет course; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
-                    "message": "ARC-06: пакет questionnaire не импортирует пакет dossier; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-peer-review",
-                      "@u7-scl/be-peer-review/**"
-                    ],
-                    "message": "ARC-06: пакет questionnaire не импортирует пакет peer-review; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
-                    "message": "ARC-06: пакет questionnaire не импортирует пакет stream; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
-                    "message": "ARC-06: пакет questionnaire не импортирует пакет user; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
-                    "message": "ARC-06: пакет questionnaire не импортирует пакет wish; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["backend/stream/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
-                    "message": "ARC-06: пакет stream не импортирует пакет course; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
-                    "message": "ARC-06: пакет stream не импортирует пакет dossier; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-peer-review",
-                      "@u7-scl/be-peer-review/**"
-                    ],
-                    "message": "ARC-06: пакет stream не импортирует пакет peer-review; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-questionnaire",
-                      "@u7-scl/be-questionnaire/**"
-                    ],
-                    "message": "ARC-06: пакет stream не импортирует пакет questionnaire; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
-                    "message": "ARC-06: пакет stream не импортирует пакет user; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
-                    "message": "ARC-06: пакет stream не импортирует пакет wish; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["backend/user/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
-                    "message": "ARC-06: пакет user не импортирует пакет course; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
-                    "message": "ARC-06: пакет user не импортирует пакет dossier; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-peer-review",
-                      "@u7-scl/be-peer-review/**"
-                    ],
-                    "message": "ARC-06: пакет user не импортирует пакет peer-review; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-questionnaire",
-                      "@u7-scl/be-questionnaire/**"
-                    ],
-                    "message": "ARC-06: пакет user не импортирует пакет questionnaire; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
-                    "message": "ARC-06: пакет user не импортирует пакет stream; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
-                    "message": "ARC-06: пакет user не импортирует пакет wish; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["backend/wish/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "warn",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
-                    "message": "ARC-06: пакет wish не импортирует пакет course; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
-                    "message": "ARC-06: пакет wish не импортирует пакет dossier; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-peer-review",
-                      "@u7-scl/be-peer-review/**"
-                    ],
-                    "message": "ARC-06: пакет wish не импортирует пакет peer-review; связь — через фасад домена"
-                  },
-                  {
-                    "group": [
-                      "@u7-scl/be-questionnaire",
-                      "@u7-scl/be-questionnaire/**"
-                    ],
-                    "message": "ARC-06: пакет wish не импортирует пакет questionnaire; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
-                    "message": "ARC-06: пакет wish не импортирует пакет stream; связь — через фасад домена"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
-                    "message": "ARC-06: пакет wish не импортирует пакет user; связь — через фасад домена"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["runners/assembly/src/**"],
+      "includes": [
+        "backend/*/src/**",
+        "runners/assembly/src/**",
+        "!**/infra/**",
+        "!**/*.test.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -601,40 +307,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@u7-scl/domain",
-                      "@u7-scl/domain/**",
-                      "!@u7-scl/domain/*/contract"
-                    ],
-                    "message": "ARC-07: корень сборки берёт домен модуля только через контракт (@u7-scl/domain/<m>/contract) (D-53)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-peer-review/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет peer-review только через вход @u7-scl/be-peer-review (фабрика, репозитории)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-questionnaire/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет questionnaire только через вход @u7-scl/be-questionnaire (фабрика, репозитории)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-stream/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет stream только через вход @u7-scl/be-stream (фабрика, репозитории)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-wish/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет wish только через вход @u7-scl/be-wish (фабрика, репозитории)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-course/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет course только через вход @u7-scl/be-course (фабрика, репозитории)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-user/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет user только через вход @u7-scl/be-user (фабрика, репозитории)"
-                  },
-                  {
-                    "group": ["@u7-scl/be-dossier/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет dossier только через вход @u7-scl/be-dossier (фабрика, репозитории)"
+                    "group": ["**/*.state", "**/state"],
+                    "message": "DOM-01: entity видят только Ar своего агрегата и рендереры UI; используй доменный API"
                   }
                 ]
               }
@@ -644,24 +318,33 @@
       }
     },
     {
-      "includes": ["runners/**", "!runners/assembly/**"],
+      "includes": [
+        "backend/*/src/**",
+        "runners/assembly/src/**",
+        "!**/infra/**",
+        "!**/*.repo.fake.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts",
+        "!**/*.test.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
             "noRestrictedImports": {
-              "level": "warn",
+              "level": "error",
               "options": {
                 "patterns": [
                   {
+                    "group": ["**/*.state", "**/state"],
+                    "message": "DOM-01: entity видят только Ar своего агрегата и рендереры UI; используй доменный API"
+                  },
+                  {
                     "group": [
-                      "@u7-scl/*/infra",
-                      "@u7-scl/*/infra/**",
-                      "**/*.repo",
-                      "**/*-repo",
-                      "!./**",
-                      "!../**"
+                      "**/*.repo.fake",
+                      "dmg-core/testing",
+                      "dmg-core/testing/**"
                     ],
-                    "message": "ARC-08: apps работают через appApi; репозитории и реализации модулей не импортируют"
+                    "message": "TST-07: фейки (*.repo.fake) и dmg-core/testing видят только тесты и сами фейки; в рабочем коде — настоящий порт"
                   }
                 ]
               }
@@ -671,15 +354,27 @@
       }
     },
     {
-      "includes": ["platform/domain/**", "platform/kernel/**", "!**/*.test.ts"],
-      "plugins": ["./node_modules/dmg-core/biome-plugins/dom-14-no-clock.grit"]
+      "includes": [
+        "platform/*/src/**",
+        "backend/*/src/**",
+        "runners/*/src/**",
+        "!runners/*/src/main.ts",
+        "ui/*/src/**",
+        "!**/*.test.ts"
+      ],
+      "plugins": ["./node_modules/dmg-core/biome-plugins/arc-09-no-env.grit"]
     },
     {
       "includes": [
-        "platform/domain/**",
-        "platform/kernel/**",
+        "platform/*/src/**",
+        "backend/*/src/**",
+        "runners/*/src/**",
         "ui/*/src/**",
-        "runners/*/src/ui/**",
+        "!runners/u7-bot/src/controllers/**",
+        "!runners/u7-bot/src/core/**",
+        "!runners/u7-bot/src/infra/**",
+        "!runners/u7-bot/src/legacy-ui/**",
+        "!runners/assembly/src/**",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -690,15 +385,9 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
-        "ui/*/src/**",
         "runners/*/src/**",
-        "!runners/*/src/main.ts",
         "!**/*.test.ts"
       ],
-      "plugins": ["./node_modules/dmg-core/biome-plugins/arc-09-no-env.grit"]
-    },
-    {
-      "includes": ["platform/domain/**", "platform/kernel/**", "!**/*.test.ts"],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-12-no-iso-dates.grit"
       ]
@@ -707,13 +396,13 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
-        "authoring/*/src/**",
-        "runners/**",
-        "!**/*.test.ts",
+        "runners/*/src/**",
         "!**/*.repo.ts",
         "!**/*-repo.ts",
         "!**/*.json-repo.ts",
-        "!**/*.memory-repo.ts"
+        "!**/*.memory-repo.ts",
+        "authoring/*/src/**",
+        "!**/*.test.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-17-snapshot-repo-only.grit"
@@ -723,8 +412,8 @@
       "includes": [
         "platform/*/src/**",
         "backend/*/src/**",
+        "runners/*/src/**",
         "authoring/*/src/**",
-        "runners/**",
         "scripts/**",
         "!**/*.test.ts"
       ],
@@ -733,37 +422,46 @@
       ]
     },
     {
-      "includes": ["platform/domain/**/*.state.ts"],
-      "plugins": [
-        "./node_modules/dmg-core/biome-plugins/dom-11-base-fields.grit"
-      ]
-    },
-    {
       "includes": [
-        "platform/domain/**/*.ar.ts",
-        "platform/domain/**/*.dcs.ts",
-        "platform/domain/**/*.facade.ts",
-        "platform/domain/**/*.uc.ts",
-        "platform/domain/**/*.er.ts",
-        "backend/**/*.facade.ts",
-        "backend/**/*.uc.ts",
-        "backend/**/*.er.ts",
+        "platform/*/src/**/*.ar.ts",
+        "backend/*/src/**/*.ar.ts",
+        "runners/*/src/**/*.ar.ts",
+        "platform/*/src/**/*.dcs.ts",
+        "backend/*/src/**/*.dcs.ts",
+        "runners/*/src/**/*.dcs.ts",
+        "platform/*/src/**/*.facade.ts",
+        "backend/*/src/**/*.facade.ts",
+        "runners/*/src/**/*.facade.ts",
+        "platform/*/src/**/*.uc.ts",
+        "backend/*/src/**/*.uc.ts",
+        "runners/*/src/**/*.uc.ts",
+        "platform/*/src/**/*.er.ts",
+        "backend/*/src/**/*.er.ts",
+        "runners/*/src/**/*.er.ts",
         "!**/*.test.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/err-01-no-throw.grit"]
     },
     {
       "includes": [
-        "platform/domain/**/*.ar.ts",
-        "platform/domain/**/*.dcs.ts",
-        "platform/domain/**/*.facade.ts",
-        "platform/domain/**/*.uc.ts",
-        "platform/domain/**/*.er.ts",
-        "platform/domain/**/*.job.ts",
-        "backend/**/*.facade.ts",
-        "backend/**/*.uc.ts",
-        "backend/**/*.er.ts",
-        "backend/**/*.job.ts",
+        "platform/*/src/**/*.ar.ts",
+        "backend/*/src/**/*.ar.ts",
+        "runners/*/src/**/*.ar.ts",
+        "platform/*/src/**/*.dcs.ts",
+        "backend/*/src/**/*.dcs.ts",
+        "runners/*/src/**/*.dcs.ts",
+        "platform/*/src/**/*.facade.ts",
+        "backend/*/src/**/*.facade.ts",
+        "runners/*/src/**/*.facade.ts",
+        "platform/*/src/**/*.uc.ts",
+        "backend/*/src/**/*.uc.ts",
+        "runners/*/src/**/*.uc.ts",
+        "platform/*/src/**/*.er.ts",
+        "backend/*/src/**/*.er.ts",
+        "runners/*/src/**/*.er.ts",
+        "platform/*/src/**/*.job.ts",
+        "backend/*/src/**/*.job.ts",
+        "runners/*/src/**/*.job.ts",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -771,13 +469,23 @@
       ]
     },
     {
-      "includes": ["backend/*/src/**/*.uc.ts", "!**/*.test.ts"],
+      "includes": [
+        "platform/*/src/**/*.uc.ts",
+        "backend/*/src/**/*.uc.ts",
+        "runners/*/src/**/*.uc.ts",
+        "!**/*.test.ts"
+      ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-07-no-call-in-load.grit"
       ]
     },
     {
-      "includes": ["backend/**", "platform/**", "runners/**"],
+      "includes": [
+        "platform/*/src/**",
+        "backend/*/src/**",
+        "runners/*/src/**",
+        "!**/*.test.ts"
+      ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-05-step-methods.grit"
       ]

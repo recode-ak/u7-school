@@ -9,7 +9,18 @@
  */
 
 import { posix } from 'node:path';
-import { type DomainFile, importsOf } from './domain-check';
+import type { SourceFile } from 'dmg-core/arch';
+
+const IMPORT_RE =
+  /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
+
+/** Импорты и реэкспорты файла (в том числе динамические и многострочные) с номером строки. */
+function importsOf(text: string): { spec: string; line: number }[] {
+  return [...text.matchAll(IMPORT_RE)].map((m) => ({
+    spec: m[2] ?? '',
+    line: text.slice(0, (m.index ?? 0) + m[0].length).split('\n').length,
+  }));
+}
 
 /** Пакет набора UI: группа — каталог пакета `ui/<p>/`. */
 const PACKAGE_ZONE = /^(ui\/[^/]+\/)src\/.+\.ts$/;
@@ -79,11 +90,11 @@ export class UiCodeScanner {
   ) {}
 
   /** Строки нарушений `<файл>:<строка>: <что> — <почему>`. */
-  check(files: readonly DomainFile[]): string[] {
+  check(files: readonly SourceFile[]): string[] {
     return files.flatMap((file) => this.fileLines(file));
   }
 
-  private fileLines(file: DomainFile): string[] {
+  private fileLines(file: SourceFile): string[] {
     const pkg = PACKAGE_ZONE.exec(file.path)?.[1];
     if (pkg !== undefined) {
       return [...this.packageImports(file, pkg), ...this.textBans(file)];
@@ -96,7 +107,7 @@ export class UiCodeScanner {
   }
 
   /** Белый список пакета `pkg` (`ui/<p>/`). */
-  private packageImports(file: DomainFile, pkg: string): string[] {
+  private packageImports(file: SourceFile, pkg: string): string[] {
     const isTest = TEST_FILE.test(file.path);
     return importsOf(file.text).flatMap(({ spec, line }) => {
       if (this.packageAllows(file.path, pkg, spec)) return [];
@@ -124,7 +135,7 @@ export class UiCodeScanner {
    * выход за канал, а общий тестовый вход (D-OS-1, уточнение 2026-11-21 —
    * `conductor/architecture/decisions.md`).
    */
-  private channelImports(file: DomainFile, channel: string): string[] {
+  private channelImports(file: SourceFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);
     const runner = runnerOf(channel);
     return importsOf(file.text).flatMap(({ spec, line }) => {
@@ -173,7 +184,7 @@ export class UiCodeScanner {
     return `${target}/`.startsWith(dir);
   }
 
-  private textBans(file: DomainFile): string[] {
+  private textBans(file: SourceFile): string[] {
     return file.text
       .split('\n')
       .flatMap((text, i) =>

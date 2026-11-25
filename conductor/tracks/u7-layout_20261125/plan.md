@@ -166,6 +166,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [ ] CH-01 — `ExampleLimits` в тесте оболочки; формат `ConversationSnapshot` 0.6.0 — сверка
     - [ ] D-OS-7 (фронт; D-OS-1 — «Заменено»)
     - [ ] Снять мост ARC-16 (`exports["./school"]` сборки, импорт графа), `ui/open-school/src` из `OpenSchoolArch.runners`, `ui/*/src` из override ARC-09/CODE-02 (бриф Ф4, «Риски»)
+- [ ] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
 - [ ] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
     - [ ] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`
     - [ ] `ChatGraphProvider` без `views` и `examples`; вход графа — описание и оболочка (Р-4), мост `@u7-scl/assembly/school` снят

@@ -1,0 +1,4 @@
+// expect: TST-07 error
+import { MemoryRepo } from 'dmg-core/testing';
+
+export const a = MemoryRepo;

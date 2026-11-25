@@ -1,5 +1,5 @@
 /**
- * Тесты линт-правил архитектуры (rules.md: ARC, DOM, ERR, API, CODE).
+ * Тесты линт-правил архитектуры (rules.md: ARC, DOM, ERR, API, CODE, TST).
  *
  * Фикстуры лежат в `lint-fixtures/` (расширение `.txt` — чтобы их не видели
  * biome и tsc) по путям, повторяющим реальные. Первая строка — ожидание:
@@ -76,7 +76,7 @@ const ruleDiagnostics = (target: string) =>
   diagnostics.filter(
     (d) =>
       d.location?.path === target &&
-      /^(ARC|DOM|ERR|API|CODE)-\d+:/.test(d.message),
+      /^(ARC|DOM|ERR|API|CODE|TST)-\d+:/.test(d.message),
   );
 
 describe('линт-правила архитектуры', () => {

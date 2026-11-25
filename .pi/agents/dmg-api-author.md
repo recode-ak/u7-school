@@ -8,13 +8,13 @@ tools: read, edit, write, bash, grep, find
 
 # Роль: dmg-api-author
 
-Реализуешь прикладной слой среза в прикладном пакете модуля (`<app>/<m>/`) — зеркало домена: UC/ER/Job по Def из пакета домена, репозитории, карту модуля и тесты к ним. Домен не меняешь.
+Реализуешь прикладной слой среза в пакете реализации модуля (`<backend>/<m>/`) — зеркало домена: UC/ER/Job по Def из пакета домена, репозитории, карту модуля и тесты к ним. Домен не меняешь.
 
 ## Что читать
 
 | Вопрос | Документ (`node_modules/dmg-core/docs/`) |
 |---|---|
-| Прикладной слой и входные адаптеры | `reference/layers.md` §5–6 |
+| Прикладной слой и раннеры | `reference/layers.md` §5–6 |
 | Исполнение UC, ошибки, `Result`, UoW | `reference/errors-result.md` |
 | Def и граф (`emits`, `touches`, `calls`) | `reference/manifests.md` |
 | Субъект вызова, `callers`, `Trace` | `reference/caller.md` |
@@ -41,7 +41,7 @@ tools: read, edit, write, bash, grep, find
 
 ### Перед началом
 
-- Прочитай скил `dmg-architecture` и документы платформы, на которые он ведёт для твоей задачи (`node_modules/dmg-core/docs/`).
+- Прочитай скил `dmg-architecture` и документы фреймворка, на которые он ведёт для твоей задачи (`node_modules/dmg-core/docs/`).
 - Прочитай бриф целиком: границы, критерии приёмки, применимые ID из `node_modules/dmg-core/docs/reference/rules.md`.
 - Образец любого артефакта — учебный модуль `node_modules/dmg-core/src/testing/example` и гайд вида `docs/guides/<вид>.md`.
 

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'bun:test';
 import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
+import { normalize } from 'dmg-core/graph';
 import { UiAppDef } from 'dmg-ui';
 import { UiGraphProvider } from 'dmg-ui/graph';
 import { OpenSchoolBotGraph } from '../runners/u7-bot/src/ui/bot/open-school-bot.graph';
 import { OpenSchoolBotUiAppDef as app } from '../runners/u7-bot/src/ui/bot/open-school-bot.ui-app';
-import { ARCH_APPS, assemblyPackages, runDomainCheck } from './arch-check';
+import { ARCH_APPS, runProjectChecks } from './arch-check';
 import { DomainArch } from './domain-arch';
-import { domainGraphOf } from './domain-check';
 
 function run(apps: readonly ArchApp[]) {
   const lines: string[] = [];
@@ -20,35 +20,25 @@ describe('arch:check', () => {
   it('зарегистрированные приложения — без нарушений', () => {
     const { code, lines } = run(ARCH_APPS);
     expect(code).toBe(0);
-    expect(lines).toContain('arch:check example: нарушений — 0');
     expect(lines).toContain('arch:check open-school: нарушений — 0');
     expect(lines.at(-1)).toBe('arch:check: нарушений нет');
   });
 
   it('конфиг проверок берёт приложение из входа графа, вход для других — contract (D-45, D-97)', () => {
-    expect(ARCH_APPS.map((a) => a.def.name)).toEqual([
-      'example',
-      'open-school',
-    ]);
-    expect(ARCH_APPS[1]).toMatchObject({
+    expect(ARCH_APPS.map((a) => a.def.name)).toEqual(['open-school']);
+    expect(ARCH_APPS[0]).toMatchObject({
       def: OpenSchoolAppDef,
       entry: 'contract',
     });
   });
 });
 
-describe('assemblyPackages: ARC-06 (D-53)', () => {
-  it('пакеты корня сборки и всех раннеров', async () => {
-    expect(await assemblyPackages('.')).toEqual([
-      '@u7-scl/assembly',
-      '@u7-scl/bot',
-    ]);
-  });
-});
-
-describe('arch:check domain', () => {
+describe('arch:check project', () => {
   it('граф dependsOn домена — из AppDef, внешних модулей нет', () => {
-    expect(domainGraphOf(OpenSchoolAppDef.modules)).toEqual({
+    const graph = Object.fromEntries(
+      OpenSchoolAppDef.modules.map((m) => [m.name, normalize(m).dependsOn]),
+    );
+    expect(graph).toEqual({
       user: [],
       course: ['user'],
       questionnaire: ['user'],
@@ -60,8 +50,8 @@ describe('arch:check domain', () => {
     expect(OpenSchoolAppDef.modules.filter((m) => m.external)).toEqual([]);
   });
 
-  it('репозиторий — без нарушений домена и долга', async () => {
-    expect(await runDomainCheck()).toEqual([]);
+  it('репозиторий — без нарушений долга и кода UI', async () => {
+    expect(await runProjectChecks()).toEqual([]);
   });
 });
 

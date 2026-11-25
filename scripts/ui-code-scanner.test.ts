@@ -78,6 +78,18 @@ describe('UiCodeScanner: пакет набора UI — белый список 
 
     expect(scan(file(PKG_TEST, text), file(PKG_KIT, text))).toEqual([]);
   });
+
+  it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
+    const text =
+      "import {\n  A,\n  B,\n} from '@u7-scl/assembly';\nexport * from 'grammy';";
+    const lines = scan(file(PKG, text));
+
+    expect(lines).toHaveLength(2);
+    expect(at(lines, PKG, 4)).toEqual([
+      expect.stringContaining("'@u7-scl/assembly'"),
+    ]);
+    expect(at(lines, PKG, 5)).toEqual([expect.stringContaining("'grammy'")]);
+  });
 });
 
 describe('UiCodeScanner: канал — запрет прежнего UI и выхода за каталог', () => {
