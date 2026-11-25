@@ -84,8 +84,9 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 3: `dmg-core` — `gen` от поставщиков
 
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
-    - [ ] Форма вида и поставщика, экспорты `dmg-core/gen` (ФР-1); разбор сырых аргументов видом, общие флаги — ядро; передача `layout` и `layers` планировщику; необязательность `gen.kernel`, `gen.assembly` для видов поставщика
+- [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
+    - [x] Форма вида и поставщика, экспорты `dmg-core/gen` (ФР-1); разбор сырых аргументов видом, общие флаги — ядро; передача `layout` и `layers` планировщику; необязательность `gen.kernel`, `gen.assembly` для видов поставщика
+    - Итог: `export const gen: GenProvider` во входе; вид — `{ name, usage, plan(args, { layout }) }`; новые `GenKinds`, `GenFlags`, `GenError.is`, `GenLayout.layer*`, `ProviderPackage.kinds()`; вход импортирует только `gen`; фикстура — вид `example-unit`
 - [ ] Task: Red-тесты (`dmg-test-designer`) на фикстуре
     - [ ] Вид поставщика в dry-run и с `--write`; неизвестный вид — список видов с владельцами; конфликт «вид поставщика = свой вид» и «вид A = вид B» — отказ; план идёт через `applyPlan`
     - [ ] Запуск: красные по существу

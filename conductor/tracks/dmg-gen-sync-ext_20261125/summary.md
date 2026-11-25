@@ -16,6 +16,9 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф2 | Ревью: `catch` вокруг ролей поставщика, нет `version` | `ProviderError` — только ошибка `Role.parse`; `package.json без version` — отказ | дёшево |
 | Ф2 | `PackageSource.scan` ≈ `Delivery.scan` | один класс `DirScan` (глушит только ENOENT) | дёшево |
 | Ф2 | `*.test-kit.ts` в tarball | исключён в `files` `package.json` | дёшево |
+| Ф3 | Форма экспорта входа | именованный `export const gen: GenProvider` (не `default`): вход открыт для будущих точек расширения | дёшево до `v0.9.0` |
+| Ф3 | Разбор аргументов и план | один метод `plan(args, ctx)` (не `parse` + `plan`): без параметр-типа в массиве видов | дёшево до `v0.9.0` |
+| Ф3 | Где импортировать вход | только в `gen`; `sync`/`check` чужой код не исполняют | дёшево: перенос в `load` |
 | Ф2 | Утверждение `toContain('dmg-core@1.2.3')` в прежнем тесте `marker` | снято: перекрыто точной строкой — согласованное отступление от критерия «без смены утверждений» | дёшево |
 
 ## Пилот ролей
@@ -30,6 +33,7 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф2 | red | `dmg-test-designer` Sonnet high | ≈102k, 4 мин; 41 новый тест, прототип реализации в scratchpad для проверки выполнимости; доработка по ревью ≈76k |
 | Ф2 | реализация | `general-purpose` Opus | ≈115k, 5 мин (по прототипу); две доработки по ревью ≈20k |
 | Ф2 | ревью | `dmg-reviewer` Opus | ≈102k, 5 мин; 0 error, 5 major (CODE-04 `Р-NN` в коде, TST-08 дубли) — закрыты; повтор — 2 minor закрыты |
+| Ф3 | бриф | `dmg-tech-lead` Opus high | ≈192k, 12 мин; +3 новых файла `src/gen` (`gen-kinds`, `gen-flags`, `gen-provider.types`), 25 red-сценариев, удалений нет |
 
 ## Удалённые и переписанные тесты (TST-08)
 
