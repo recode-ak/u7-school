@@ -240,8 +240,8 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - найдено на проде (чтение): `BOT_MODE=webhook` без `WEBHOOK_SECRET` — новый код не стартовал бы; `COMMUNITY_GROUP_ID` ≠ `STUDENT_GROUP_ID`; `data/conversations/` нет; доступ к GitHub по ssh есть
 - [x] Task: Релиз (оркестратор): `CHANGELOG.md` `[0.6.0]` `c78649d`, `bash scripts/release.sh 0.6.0 …` — `e04e02d`, тег `v0.6.0`, push `a618af8..e04e02d` (check в скрипте 3690/0)
     - [x] `WEBHOOK_SECRET` (`openssl rand -hex 32`) дописан в `/srv/u7-school/.env.production`; значение не выводилось, временная копия файла удалена; бот 0.5.0 не перезапускался
-- [ ] Task: Выкатка по ответу: `bash scripts/deploy.sh 0.6.0` (бэкап `before-deploy` — сам скрипт)
-    - ждёт: Нурболат — «деплоить будем потом, ночью»; запуск — по его слову (агент по ssh или сам)
+- [x] Task: Выкатка по ответу: `bash scripts/deploy.sh 0.6.0` (бэкап `before-deploy` — сам скрипт)
+    - по слову Нурболата («деплой сейчас», 2026-11-25), агент по ssh: бэкап `data/backup/2026-11-25T144142Z-before-deploy` (14/14), `v0.6.0`, `bun install --frozen-lockfile` — 175 пакетов; старт 14:41:48 UTC — `Webhook установлен`, режим webhook; через 25 с — online, 0 рестартов, новых ошибок нет; `getWebhookInfo` — 0 в очереди, ошибок нет
 - [ ] Task: Smoke: `pm2 status` и логи — агент; экран школы, старый контроллер (курсы), продолжение диалога после рестарта — Нурболат в Telegram
     - в логах старта: `Webhook установлен: …`, `Бот запущен в режиме webhook`; нет `WEBHOOK_SECRET обязателен`
 - [~] Task: Итог трека
