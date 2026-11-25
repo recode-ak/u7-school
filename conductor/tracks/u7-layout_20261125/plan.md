@@ -7,7 +7,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - **Где работаем.** u7-school; пакеты `dmg-core` и `dmg-ui` — только при найденном дефекте: правка в репо пакета, новый SHA, патч-релиз по ответу Нурболата ([index.md](../../architecture/index.md), «Правка платформы `dmg-core`»).
 - **Гейт фазы** — `bun run check` в корне; на фазе фронта и в финале — `CI=true bun run check` (`bun test` молча создаёт отсутствующий снимок) и проверка, что новых `.snap` нет. Запускает оркестратор, отчёту исполнителя не верит.
 - **Перенос файлов.** `git mv` по таблице брифа делает скрипт оркестратора, отдельным коммитом от правок (история файла: `git diff -M --stat` — R100). Игнорируемые каталоги в старых местах (`node_modules`, `coverage`) удаляются после переноса.
-- **Сравнение графа.** `scripts/graph-diff.ts` (Ф0) — после каждой фазы против базы Ф0: идентификаторы узлов и рёбра те же (на Ф5 — без `presents`).
+- **Сравнение графа.** `scripts/graph-diff.ts` (Ф0) — после каждой фазы против базы Ф0: идентификаторы узлов и рёбра те же (на Ф5 — без `presents`). База — `graph-0.json.gz` в папке трека (scratchpad сессионный): `gunzip -c conductor/tracks/u7-layout_20261125/graph-0.json.gz > <scratchpad>/graph-0.json && bun run graph && bun run scripts/graph-diff.ts <scratchpad>/graph-0.json graph.json`; при архиве трека файл удаляется.
 - **Данные.** `data/` не трогается. Капсула данных (Ф0) — снимок беседы, сессия бота, строка oplog, прогон Job, записанные текущим кодом, — читается после каждой фазы.
 - **Одна фаза — одна сессия**; на границе фазы — сброс (Автопилот, п. 5). Бриф фазы — `slices/phase-<N>.md`, в начале фазы.
 - **TDD** — для нового кода (`graph-diff`, капсула, проверки проекта). Переезд тестов — только пути и импорты; изменение утверждения или удаление — строкой «что защищал → где покрыто / почему не нужно» (TST-08).
@@ -48,7 +48,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 - [x] Task: Базовая линия
     - [x] `bun run check` на `HEAD` (`ea924d2`): 3693 pass, 0 fail, 360 файлов, 9 снимков, 10109 `expect`; `bun test` — 16,9 с, весь `check` — 26 с
-    - [x] `bun run arch:check`: example, open-school, domain — 0 нарушений; `bun run graph`: 195 узлов, 256 рёбер → `<scratchpad>/graph-0.json`
+    - [x] `bun run arch:check`: example, open-school, domain — 0 нарушений; `bun run graph`: 195 узлов, 256 рёбер → `graph-0.json.gz` в папке трека
     - [x] Проба С-1 (`dmg-tech-lead`, 2026-11-25): `dmg-core#v0.8.0` + `dmg-ui#v0.5.1` — `bun install` и `tsc` чисты (spec, С-1)
 - [x] Task: `scripts/graph-diff.ts` (`dmg-test-designer`, Opus — red; автор, Opus) `15719a8`
     - [x] Множество ID узлов и рёбер `(kind, from, to)`; флаг снятия `presents`; версии поставщиков и `props` не сравниваются
