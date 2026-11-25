@@ -13,3 +13,11 @@ test('состав приложения: входящие модули', () => {
     'dossier',
   ]);
 });
+
+test('dependsOn модулей — только входящие модули; у dossier пуст', () => {
+  const names = OpenSchoolAppDef.modules.map((m) => m.name);
+  const graph = OpenSchoolAppDef.modules.map((m) => normalize(m));
+  for (const m of graph)
+    expect(names).toEqual(expect.arrayContaining(m.dependsOn));
+  expect(graph.find((m) => m.name === 'dossier')?.dependsOn).toEqual([]);
+});

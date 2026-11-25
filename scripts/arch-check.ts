@@ -1,12 +1,7 @@
 /**
- * Контрактные проверки архитектуры (TST-06): граф Def, слои и единицы выноса.
- *
- *   bun run arch:check
- *
- * Приложение — `DomainArch` (`ArchChecker` пакета: Def, слои, ARC-12…16);
- * отчёт — `reportArchCheck`. Проверки проекта сверх пакета — `runProjectChecks`:
- * поля записей долга (`DebtChecker`) и код UI (`UiCodeScanner`, D-OS-1).
- * Код выхода 1, если нарушения есть.
+ * Контрактные проверки архитектуры (TST-06): граф Def, слои, единицы выноса,
+ * долг и код UI. Запуск — `bun run arch:check`, код выхода 1 при нарушениях.
+ * @see conductor/architecture/naming.md
  */
 import { Glob } from 'bun';
 import {

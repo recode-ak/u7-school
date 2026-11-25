@@ -65,6 +65,7 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
         name: '@u7-scl/bot',
         dependencies: ['@u7-scl/assembly'],
         devDependencies: ['@u7-scl/be-wish'],
+        exports: {},
       })
       .unit('ui/open-school', { name: '@u7-scl/ui' })
       .write('platform/kernel/src/index.ts')

@@ -165,6 +165,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [ ] Каналы `[{ name: 'chat' }]`; каталоги `fe-app`, `chat-kit` в `ArchApp.layers` — названы, пусты
     - [ ] CH-01 — `ExampleLimits` в тесте оболочки; формат `ConversationSnapshot` 0.6.0 — сверка
     - [ ] D-OS-7 (фронт; D-OS-1 — «Заменено»)
+    - [ ] `OpenSchoolArch.runners` — из `workspaces`, единица без оси — ошибка; мутация «kernel → домен относительным путём» (ревью Ф4, «Риски» брифа)
     - [ ] Снять мост ARC-16 (`exports["./school"]` сборки, импорт графа), `ui/open-school/src` из `OpenSchoolArch.runners`, `ui/*/src` из override ARC-09/CODE-02 (бриф Ф4, «Риски»)
 - [ ] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
 - [ ] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)

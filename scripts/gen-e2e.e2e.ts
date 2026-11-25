@@ -1,16 +1,8 @@
 /**
- * Приёмка генераторов на раскладке проекта (`gen` `dmg-core.json`): срез
- * module → aggregate → uc → er → job → dcs → dqs создаётся во временной копии
- * проекта и проходит biome, tsc, bun test и arch:check без ручных правок.
- *
- * Копия — конфиги корня (`package.json`, `tsconfig.json`, `biome.json`,
- * `dmg-core.json`), `platform/*`, `backend/*` и `package.json` сборки;
- * `node_modules` — ссылки, как после `bun install`: внешние пакеты — на
- * установку репо, `@u7-scl/*` — на каталоги копии, пакет среза — после
- * `gen module`. Рабочее дерево не меняется.
- *
- * Имя без `.test`: корневой `bun test` файл не находит, запуск — отдельным
- * шагом `bun run gen:e2e` в `check` (прогон долгий: tsc всей копии).
+ * Приёмка генераторов на раскладке проекта: срез module → … → dqs во временной
+ * копии проходит biome, tsc, bun test и arch:check без ручных правок.
+ * Имя без `.test` — запуск отдельным шагом `bun run gen:e2e` (долгий).
+ * @see conductor/architecture/naming.md
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import {
@@ -20,17 +12,20 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { Glob } from 'bun';
 import { ArchChecker } from 'dmg-core/arch';
+import { GenLayout } from 'dmg-core/gen';
 import { TempDir } from 'dmg-core/testing';
 import { OpenSchoolArch } from './domain-arch';
 
 const REPO = join(import.meta.dir, '..');
 const MODULE = 'genprobe';
-const DOMAIN = `platform/domain/src/${MODULE}`;
-const PACKAGE = `backend/${MODULE}`;
-const APP_DEF = 'platform/domain/src/open-school.app.ts';
+const LAYOUT = await GenLayout.read(REPO);
+/** Пути среза от корня проекта — из `gen` `dmg-core.json`. */
+const DOMAIN = relative(REPO, LAYOUT.domainDir(MODULE));
+const PACKAGE = relative(REPO, LAYOUT.package(MODULE)?.dir ?? '');
+const APP_DEF = relative(REPO, LAYOUT.appDefFile() ?? '');
 /** Каталоги пакетов, которые копируются целиком: платформа и реализации. */
 const COPIED = ['platform/*', 'backend/*'];
 /** Внешние пакеты кода и тестов среза — ссылки на установку репо. */

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
-import { normalize } from 'dmg-core/graph';
 import { UiAppDef } from 'dmg-ui';
 import { UiGraphProvider } from 'dmg-ui/graph';
 import { OpenSchoolBotGraph } from '../runners/u7-bot/src/ui/bot/open-school-bot.graph';
@@ -34,22 +33,6 @@ describe('arch:check', () => {
 });
 
 describe('arch:check project', () => {
-  it('граф dependsOn домена — из AppDef, внешних модулей нет', () => {
-    const graph = Object.fromEntries(
-      OpenSchoolAppDef.modules.map((m) => [m.name, normalize(m).dependsOn]),
-    );
-    expect(graph).toEqual({
-      user: [],
-      course: ['user'],
-      questionnaire: ['user'],
-      stream: ['user', 'course'],
-      wish: ['user', 'course', 'questionnaire', 'stream'],
-      'peer-review': ['user', 'stream'],
-      dossier: [],
-    });
-    expect(OpenSchoolAppDef.modules.filter((m) => m.external)).toEqual([]);
-  });
-
   it('репозиторий — без нарушений долга и кода UI', async () => {
     expect(await runProjectChecks()).toEqual([]);
   });

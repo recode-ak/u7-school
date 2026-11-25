@@ -10,14 +10,17 @@
 
 | Поле | Значение в проекте |
 |---|---|
+| `kernel` | `platform/kernel/src` |
 | `domain` | `platform/domain/src/{m}` |
-| `app` | `backend/{m}/src` |
+| `backend` | `backend/{m}/src` (до 0.8.0 — `app`; старый ключ — ошибка, D-106 пакета) |
+| `assembly` | `runners/assembly/src` — сборка (D-OS-4) |
 | `domainImport` | `@u7-scl/domain/{m}` |
+| `package` | `@u7-scl/be-{m}` — имя прикладного пакета; `gen module` объявляет его в `runners/assembly/package.json` |
 | `appDef` | `platform/domain/src/open-school.app.ts` — генератор вставляет новый модуль в `modules` |
 
 **Имя приложения — `open-school`** (`AppDef`, корневой сегмент `id` графа): так будет называться платформа. Репозиторий, корневой пакет (`u7-school`) и scope (`@u7-scl`) переименуют позже — до тех пор имя приложения расходится с именем пакета (правило пакета: имя приложения — имя пакета без scope). «U7 School» — физическая школа, объект в данных, а не приложение.
 
-Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`): конфиг проверок собран из входа графа (`{ ...OpenSchoolGraph, layout, … }`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`): срез `genprobe` во временной копии проекта со ссылками `node_modules` → biome, tsc, тесты, `ArchChecker`; рабочее дерево не меняется.
+Из неё же `arch:check` берёт каталоги слоёв (`OpenSchoolArch` в `scripts/domain-arch.ts`: `layout` — `GenLayout.dirs()`), поэтому генератор и проверка не расходятся. Сквозную приёмку делает `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`): срез `genprobe` во временной копии проекта со ссылками `node_modules` → biome, tsc, тесты, `ArchChecker`; рабочее дерево не меняется.
 
 ## Пакет набора UI
 

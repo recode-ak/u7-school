@@ -397,11 +397,11 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "authoring/*/src/**",
         "!**/*.repo.ts",
         "!**/*-repo.ts",
         "!**/*.json-repo.ts",
         "!**/*.memory-repo.ts",
-        "authoring/*/src/**",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -415,6 +415,7 @@
         "runners/*/src/**",
         "authoring/*/src/**",
         "scripts/**",
+        "runners/u7-bot/scripts/**",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -484,6 +485,7 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "runners/u7-bot/scripts/**",
         "!**/*.test.ts"
       ],
       "plugins": [
