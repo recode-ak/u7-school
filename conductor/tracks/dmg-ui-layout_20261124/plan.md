@@ -287,8 +287,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Правила, свойство узла; расширение проекта
     - [x] Тесты состава — на свойства; `DEBT-UI-13` и `DEBT-UI-58` сняты из `debt.md`
     - Итог: B (Sonnet) — раздел `profile` (`checkProfile` → `viewUser`, только `exampleDialog`), кирпич `AccountStatus` через `users/chat/public.ts`, `TaskLines` → `todo/logic/shared`, 12 DOM-помощников → `web-kit`, реестры в пяти сборках; `check` 5394/267, `browser` 43/9, снимки — только `mainMenu start`; C (Opus) — `UiSections`, `section`, UI-35…37, отказ сторис `shared`, `rules.md`, памятка §10 `story-screen-notification.md`, `debt.md`; `check` 5423/272, `browser` 43/9
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 8: dmg-ui — расширение учебного проекта' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`) — `dmg-ui@20782bf`
+    - 0 error, 3 warning, 7 nit — приняты все: определение раздела (вопрос `q_uhfueaff6u` → A, Нурболат: раздел — сторис, в которую ведут только корневые или никто; D-UI-119 уточнён, S-05, S-09); `DEBT-UI-61` (`ModuleSpecifiers` берёт спецификаторы из комментариев); памятка; `SHARED_FOLDER` в `core/src`; `check` 5424/272, `browser` 43/9
+    - В фазу 9: `decisions.md:166` (D-UI-13 «27 правил»); устаревший §9 `story-screen-notification.md`; «Что сломано» — UI-35…37, `section`, сторис `shared`, пути `web-kit` и `TaskLines`; кто читает `section` (MCP, документация по графу)
+- [x] Task: Conductor - User Manual Verification 'Фаза 8: dmg-ui — расширение учебного проекта' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@20782bf` (A `ce9db6f`, B `2154ecf`, C `502bb48`, ревью `20782bf`); `dmg-core@4fb9e13` без изменений; критерии приёмки — `check` и `browser` зелёные, `example:tg:probe` и `example:web` стартуют (B), тесты критериев 2, 3, 6, 8 (K-01…K-08, S/R35–37/P-01/P-02, `section` на учебном проекте), чисел состава в тестах нет; Автопилот — проверка оркестратором
 
 **Критерии приёмки:**
 - `bun run check` и `bun run browser` `dmg-ui` зелёные;
