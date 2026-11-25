@@ -230,7 +230,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - 12 из 12 ответов сходятся с §3 заготовки и ведут к документу и решению;
 - в таблице трассировки нет пустых клеток.
 
-## Фаза 8: релиз и выкатка
+## Фаза 8: релиз и выкатка [checkpoint: см. коммит архива]
 
 - [x] Task: Финальный гейт и сравнение с базовой линией
     - [x] `CI=true bun run check` на `31e3906`: 3690 pass, 0 fail, 361 файл, 9 снимков, новых `.snap` нет; `graph-diff` против Ф0 без `presents` — 0 (195 узлов, 252 ребра; −4 `presents`, D-UI-118); капсула 8/8
@@ -242,13 +242,13 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] `WEBHOOK_SECRET` (`openssl rand -hex 32`) дописан в `/srv/u7-school/.env.production`; значение не выводилось, временная копия файла удалена; бот 0.5.0 не перезапускался
 - [x] Task: Выкатка по ответу: `bash scripts/deploy.sh 0.6.0` (бэкап `before-deploy` — сам скрипт)
     - по слову Нурболата («деплой сейчас», 2026-11-25), агент по ssh: бэкап `data/backup/2026-11-25T144142Z-before-deploy` (14/14), `v0.6.0`, `bun install --frozen-lockfile` — 175 пакетов; старт 14:41:48 UTC — `Webhook установлен`, режим webhook; через 25 с — online, 0 рестартов, новых ошибок нет; `getWebhookInfo` — 0 в очереди, ошибок нет
-- [ ] Task: Smoke: `pm2 status` и логи — агент; экран школы, старый контроллер (курсы), продолжение диалога после рестарта — Нурболат в Telegram
-    - в логах старта: `Webhook установлен: …`, `Бот запущен в режиме webhook`; нет `WEBHOOK_SECRET обязателен`
-- [~] Task: Итог трека
-    - сделано: `summary.md` — «Итог трека» (кроме строки выкатки и smoke); осталось после smoke — строка выкатки в `summary.md`, отметки ниже, архив
-    - [ ] [project-layout.md](../../roadmap/project-layout.md) — отметка треков 3–4 и отступления; снятие заготовки по [workflow.md](../../workflow.md)
-    - [ ] `summary.md` (сделано, за Нурболатом, решённое без ответа, пилот ролей, учёт flash); `tracks.md`, `queue.md`; архив
-- [ ] Task: Conductor - User Manual Verification 'Фаза 8: релиз и выкатка' (Protocol in workflow.md)
+- [x] Task: Smoke: `pm2 status` и логи — агент; экран школы, старый контроллер (курсы), продолжение диалога после рестарта — Нурболат в Telegram
+    - агент: `Webhook установлен`, режим webhook, online, 0 рестартов, ошибок нет; Нурболат — «smoke пройден» (2026-11-25)
+    - после выкатки (по указанию): `UW_AUDIT_IGNORE_u7_school` снят из server-ops `common.env` (`bun audit --production` — 0), `chmod 600` `.env.production` и `.env.development`
+- [x] Task: Итог трека
+    - [x] заготовка `project-layout.md` снята (правило [tracks.md](../../tracks.md): завершение трека-наследника — заготовка удаляется): §3 — в документах пакетов и проекта (приёмка Ф7, 12/12), отступления треков 3–4 — spec, «Отступления»; ссылки — на итоги в архиве
+    - [x] `summary.md` (сделано, за Нурболатом, решённое без ответа, пилот ролей, учёт flash, затраты Ф8); `tracks.md`, `queue.md`, `roadmap.md`; архив
+- [x] Task: Conductor - User Manual Verification 'Фаза 8: релиз и выкатка' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - все гейты зелёные; убыль тестов объяснена списком;
