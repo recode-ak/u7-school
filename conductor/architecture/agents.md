@@ -9,9 +9,9 @@
 | Роль | Делает | Пишет в |
 |---|---|---|
 | **orchestrator** (основная сессия с Нурболатом) | декомпозиция, брифы срезов, вызов агентов, гейт, решения, план, коммиты | `conductor/`, коммиты |
-| **dmg-domain-author** | state, Ar, Policy, события, ошибки, DCS/DQS, все Def, unit-тесты домена | `domain` |
-| **dmg-api-author** | реализации UC/ER/Job, репозитории, фасады, wiring, тесты | `modules/<m>` |
-| **migrator** | перевод существующего кода с сохранением поведения | `domain`, `modules/<m>`, точечно вызывающие stories |
+| **dmg-domain-author** | state, Ar, Policy, события, ошибки, DCS/DQS, все Def, unit-тесты домена | `platform/domain` |
+| **dmg-api-author** | реализации UC/ER/Job, репозитории, фасады, wiring, тесты | `backend/<m>` |
+| **migrator** | перевод существующего кода с сохранением поведения | `platform/domain`, `backend/<m>`, точечно вызывающие stories |
 | **dmg-reviewer** | проверка по [rules.md](./rules.md), отчёт с ID | только чтение |
 | **dmg-tech-lead** | черновик брифа среза по готовой spec: границы, Def, «было → станет», ID правил | только чтение, бриф пишет orchestrator |
 | **dmg-test-designer** | характеризация поведения и red-тесты до реализации | `*.test.ts` среза |

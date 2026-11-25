@@ -11,7 +11,7 @@
 | Поле | Значение в проекте |
 |---|---|
 | `domain` | `platform/domain/src/{m}` |
-| `app` | `modules/{m}/src` |
+| `app` | `backend/{m}/src` |
 | `domainImport` | `@u7-scl/domain/{m}` |
 | `appDef` | `platform/domain/src/open-school.app.ts` — генератор вставляет новый модуль в `modules` |
 
@@ -23,16 +23,16 @@
 
 Набор UI приложения — пакет `ui/<приложение>` (сейчас `ui/open-school`, имя `@u7-scl/ui`; при втором наборе — `@u7-scl/ui-<приложение>`), D-OS-1. Генератор UI-видов не знает: файлы пишутся по образцу учебного набора `dmg-ui`. Виды, суффиксы, дерево набора и канала, место тестов — `node_modules/dmg-ui/docs/reference/naming.md` §1–§5 (проверка `NM-01`); здесь — только привязка к монорепо.
 
-- `package.json`, `tsconfig.json`, скрипты — как у `modules/*`; `exports` — только `"."` (`src/index.ts`: Def набора, модулей, сторис, экранов, реестр кода, типы данных сборки; код экранов не отдаётся).
+- `package.json`, `tsconfig.json`, скрипты — как у `backend/*`; `exports` — только `"."` (`src/index.ts`: Def набора, модулей, сторис, экранов, реестр кода, типы данных сборки; код экранов не отдаётся).
 - `src/` — дерево набора по `naming.md` §2 пакета; тип данных сборки — `*.types.ts`, данные для тестов — `*.test-kit.ts`.
 - Канал — в раннере: `runners/<r>/src/ui/<канал>/`, дерево — по `naming.md` §3 пакета.
 - Новый пакет набора — запись в `workspaces` уже есть (`ui/*`); добавить зависимость раннера и `bun install`.
 
 ## Новый прикладной пакет
 
-Генератор пишет только исходники. Для нового модуля пакет `modules/<m>/` заводится руками до `gen module`:
+Генератор пишет только исходники. Для нового модуля пакет `backend/<m>/` заводится руками до `gen module`:
 
-- `package.json`: `name` — `@u7-scl/<m>`, `private: true`, `type: module`, `module`/`exports` — `src/index.ts`, `scripts` как у соседних пакетов (`test`, `lint`, `tslint`, `format`, `check`), зависимости `@u7-scl/domain` и `dmg-core` — `workspace:*`;
+- `package.json`: `name` — `@u7-scl/be-<m>`, `private: true`, `type: module`, `module` и `exports` `"."` — `src/index.ts`, `scripts` как у соседних пакетов (`test`, `lint`, `tslint`, `format`, `check`); зависимости — ровно то, что пакет импортирует (ARC-14, D-OS-4): `@u7-scl/domain` — `workspace:*`, `dmg-core` — git-тег, `valibot` — при схемах; другие `be-*` не объявляются (ARC-06);
 - `tsconfig.json`: `{ "extends": "../../tsconfig.json", "compilerOptions": {} }`;
 - `src/index.ts`: `export { create<M>Module, type <M>Deps } from './<m>.module';`.
 

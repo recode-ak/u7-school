@@ -126,7 +126,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 
 - Spec и план трека — `conductor/tracks/<track>/{spec,plan}.md`, бриф среза — `conductor/tracks/<track>/slices/<slice>.md`. План готовится в `conductor-newtrack`, брифы — в `conductor-implement` в начале фазы; конвейер ролей — `conductor/architecture/agents.md` §3, стратегические вопросы — §9.
 - Проектные документы — `conductor/architecture/`: `index.md` (раскладка монорепо и состояние), `naming.md` (генератор и раскладка монорепо; имена файлов UI — `naming.md` пакета `dmg-ui`); долг — `conductor/debt/` (`README.md` — правила и форматы реестров, `code.md` — `C-DEBT-<n>`: Место, Признак, Корень).
-- Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `modules/wish/src`); формат брифа — `conductor/architecture/agents.md` §5, свежие образцы — `slices/` текущих треков.
+- Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); формат брифа — `conductor/architecture/agents.md` §5, свежие образцы — `slices/` текущих треков.
 - Открытые вопросы к Нурболату (в брифе, плане, эскалации) — по `conductor/architecture/questions.md`: что выносить, отсев очевидного, вопрос — через тех, для кого он важен (пользователь, программист, продукт и аналитик, devops, платформа), глубина — по месту.
 - Эталон поведения при переносе — релиз в worktree `../u7-school-v0.2.6` (только чтение).
 - Репо пакета `dmg-core` — `~/dev/tools/dmg/dmg-core` (GitHub `recode-ak/dmg-core`); версия у потребителя — тег `#vX.Y.Z` в `package.json`.
