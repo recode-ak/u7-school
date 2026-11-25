@@ -252,11 +252,13 @@ Sonnet дважды упал на гейте по одной причине — 
 - [x] Task: Перекладка (`migrator`, flash, два вызова: набор и привязки; запускаемые примеры → раннеры) — `dmg-ui@9560c36`, `8c8eb7c`
     - [x] `git mv` по таблице; импорты потребителей (около 130 файлов); снимки; ссылки в документах
     - Итог: A `9560c36` — шаг 0 `PackageDirections` (Opus) + вызов 1 flash ($0.18, 0 кругов), `check` 5387/266; B `8c8eb7c` — вызов 2 flash (186 переносов) + шаг 3 проверки репо и TST-08 (Opus): `*` в зонах CoreImportScanner, зоны слоёв фронта и раннеров, `staysInZone` снят, V-03/P-03/E-03 удалены; `check` 5368/266, `browser` 43/9, проба и `example:web` стартуют, снимки R100; отчёты — бриф, «Отчёты»
-- [ ] Task: Red-тесты `UiFileNames` (`dmg-test-designer`)
-    - [ ] Новые зоны; общий экран и экран одной сторис — по импортам `.story`; глубина; `.scode` в описании; зеркало дерева в `logic` и канале
-- [ ] Task: `NM-01` и гейт репо (автор пакета)
-    - [ ] `UiFileNames`; проверка репо на новых зонах; `arch:check` проекта — в `check`
-    - [ ] Пример теста потребителя в `naming.md` §7
+- [x] Task: Red-тесты `UiFileNames` (`dmg-test-designer`) — в коммите `dmg-ui@00a21a6`
+    - [x] Новые зоны; общий экран и экран одной сторис — по импортам `.story`; глубина; `.scode` в описании; зеркало дерева в `logic` и канале
+    - Итог: `ui-file-names.test.ts` пересмотрен целиком, 48 → 75 (сценарии 1–24 брифа, удалённых без замены нет); ARC-16 на сборке видов — характеризация, зелёный сразу
+- [x] Task: `NM-01` и гейт репо (автор пакета) — `dmg-ui@00a21a6`
+    - [x] `UiFileNames`; проверка репо на новых зонах; `arch:check` проекта — в `check`
+    - [x] Пример теста потребителя в `naming.md` §7
+    - Итог: `UiNamesLayout` Б-21; классы `UiNamesZones`, `UiScreenStories`, `UiFilePlace`; LAYOUT репо — 0 нарушений; `arch:check` проекта — `example-*.arch.test.ts` в `bun test`; `check` 5396/266, `browser` 43/9
 - [ ] Task: Ревью (`dmg-reviewer`): diff с `-M`, чек-лист «путь ↔ таблица»
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7: dmg-ui — перекладка учебного проекта' (Protocol in workflow.md)
 

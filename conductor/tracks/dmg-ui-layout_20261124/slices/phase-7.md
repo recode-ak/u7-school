@@ -818,3 +818,20 @@ E:web/src/view/user-card.view.ts → P:frontend/users/web/view-user/user-card.vi
 - Критерий 3 уточнён: `(?!-world)` — `runners/web/testing/example-world.ts` из таблицы Б-1 совпадает с `/testing/example`.
 - Гейт оркестратора: `check` 5368 / 0 / 266; `browser` 43 / 9; `example:tg:probe` — строка использования, код 1; `example:web` — «Готов:»; снимки — три R100, новых нет.
 - Шагу 5: строка `UiFileNames` в `rules.md:195` (`sets`, `examples/*`).
+
+### Шаг 4 — red-тесты `UiFileNames` (`dmg-test-designer`, Opus) — в коммите C
+
+- `packages/core/testing/ui-file-names.test.ts` пересмотрен целиком: 48 → 73 теста на виртуальных файлах (модуль `shop`: сторис `buy`, `browse`, общий `cart` в `shared/`); red — тип `UiNamesLayout` старый (TS2353, рантайм — `...this.layout.sets`); по смыслу проверено черновым прототипом (73/73, мутации #6–#8, #15, #23, #24 ловятся; реальное дерево с LAYOUT Б-21 — 0 нарушений).
+- Сценарий 1 — существующий тест репо `checks/repo-file-names.test.ts` с LAYOUT Б-21 (шаг 5).
+- ARC-16: «нет нарушений» у `ExampleDialogArch` и `ExampleWebArch` уже был (не дублировался); новый — вход графа на `example-dialog-views.ts` → ARC-16 «доходит до реализации» (`fe-chat todo`, `fe-chat users`), зелёный сразу (характеризация, критерий 4).
+- TST-08: удалённых без замены нет; влиты Z2 → #22, P2 → #11, P5 «`.view` в наборе» → #14, Q1 → #24 ×5; T1–T6 — в `logic/shared` и папки сторис (строгий корень модуля).
+- Добор после шага 5: +2 теста — бросок конструктора на неверный `{m}` (таблица из трёх раскладок), сторис `shared` в описании; ветка «`.views` не в корне `logic`» недостижима (перехватывает «вид чужой зоны»), держит #20 — мёртвый код `!kind.pairs` для `logic` → ревью.
+
+### Шаг 5 — `UiFileNames` и NM-01 (автор пакета, Opus) — коммит C `dmg-ui@00a21a6`
+
+- `UiFileNames` собирает проверки; место — `UiFilePlace`, зоны — `UiNamesZones` (`{m}` — один сегмент), вывод места экрана — `UiScreenStories` (относительные импорты `.story`), `UiDeclarations.imports()`; словарь видов: `side` → `zone`, `pairs`.
+- LAYOUT репо по Б-21, файлы — весь `packages/example/src` плюс `others`, `tests`; 0 нарушений.
+- `arch:check` проекта в `check`: оба `example-*.arch.test.ts` идут в `bun test` (`ArchReport.of` → `ArchChecker`), отдельный скрипт не нужен.
+- Отклонения (приняты): бросок конструктора на неверный `{m}`; порядок разбора пересекающихся зон `ui`, `kits`, `shells`, `logic`, `channels`, `others` — в `naming.md`; сверх тестов — сторис `shared`, `.views` не в корне; корень зоны кода и канала по составу не проверяется — ограничение в `rules.md`; экран, перенесённый без правки импорта сторис, не ловится (ловит `tsc`).
+- D-UI-119 сверен — правка не нужна.
+- Гейт оркестратора: `check` 5396 / 0 / 266; `browser` 43 / 9.
