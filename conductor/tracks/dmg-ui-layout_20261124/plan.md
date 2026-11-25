@@ -259,8 +259,10 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `UiFileNames`; проверка репо на новых зонах; `arch:check` проекта — в `check`
     - [x] Пример теста потребителя в `naming.md` §7
     - Итог: `UiNamesLayout` Б-21; классы `UiNamesZones`, `UiScreenStories`, `UiFilePlace`; LAYOUT репо — 0 нарушений; `arch:check` проекта — `example-*.arch.test.ts` в `bun test`; `check` 5396/266, `browser` 43/9
-- [ ] Task: Ревью (`dmg-reviewer`): diff с `-M`, чек-лист «путь ↔ таблица»
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: dmg-ui — перекладка учебного проекта' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`): diff с `-M`, чек-лист «путь ↔ таблица» — `dmg-ui@2a2da7a`
+    - 0 error, 3 warning, 4 nit: браузерные зоны web — `forbiddenPaths` на чужие каналы и раннеры (`*` в путях зон), тест web-графа на узлы `dialog`, причина исключений ARC-09 в `rules.md`; слияние тестов `PackageDirections` (−11), лишний `ArchChecker` убран; `check` 5389/266, `browser` 43/9
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: dmg-ui — перекладка учебного проекта' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@2a2da7a` (A `9560c36`, B `8c8eb7c`, C `00a21a6`, ревью `2a2da7a`); `dmg-core@4fb9e13` без изменений; критерии приёмки — `check` и `browser` зелёные, `example:tg:probe` и `example:web` стартуют, grep старых путей (с `(?!-world)`) — только история `decisions.md` и проза `naming.md`, NM-01 на проекте — 0 нарушений, `arch:check` проекта в `check`, перекладка и `NM-01` — разные коммиты; Автопилот — проверка оркестратором
 
 **Критерии приёмки:**
 - `bun run check` и `bun run browser` `dmg-ui` зелёные; `example:tg:probe` и `example:web` стартуют;
