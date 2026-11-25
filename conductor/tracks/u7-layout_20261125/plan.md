@@ -21,7 +21,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 | 0. База | — | Opus (`graph-diff`, капсула) | оркестратор; капсула — `dmg-data-keeper`, Opus | Opus |
 | 1. kernel, домен | Opus | — | `git mv` — скрипт; импорты, конфиги, `biome`, фикстуры линтера, долг — flash | Opus, diff `-M` |
 | 2. backend, assembly | Opus, high | — | `git mv` — скрипт; импорты и пакеты — flash; данные школы и `C-DEBT-59` — Opus | Opus |
-| 3. Старый UI, помощники тестов | Opus | — | `git mv` — скрипт; около 530 импортов — flash (два вызова); `UiCodeScanner` — Opus | Opus |
+| 3. Старый UI, помощники тестов | Opus | — | `git mv` и около 530 импортов — скрипты оркестратора (`f3-imports.ts`, Т-13 брифа), flash не вызывается; `UiCodeScanner`, `TestU7App` — Opus | Opus |
 | 4. `dmg-core` 0.8.0, `arch:check` | Opus, high | Opus, high (Р-7, TST-08) | версии и `dmg:sync` — flash; `ArchApp`, `biome`, ARC-14…16, `gen:e2e` — Opus, high | Opus, high |
 | 5. Фронт, `dmg-ui` 0.6.0 | Opus, high | Opus (`NM-01`, CH-01) | 5a API — Opus; файлы UI — Sonnet (`dmg-ui-author`); 5b `git mv` — скрипт; 5c импорты — flash, слои и `NM-01` — Opus | Opus |
 | 6. Документы | — | — | по смыслу — Opus; пути и ссылки — flash | Opus |
@@ -115,22 +115,23 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 ## Фаза 3: старый UI и общее — в раннер; помощники тестов
 
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
-    - [ ] `platform/core/src/ui` → `runners/u7-bot/src/legacy-ui/`; markdown, строки, ошибки из `core/shared` — в раннер; `@u7-scl/core` удалён; новые Места `C-DEBT-58`
-    - [ ] `logger.ts`, `console-logger.ts`, `now.ts` с тестами → `runners/assembly/src`, вход `@u7-scl/assembly`; импорты `Logger`, `ConsoleLogger`, `LogLevel`, `get/setGlobalLogger`, `parseLogLevel`, `now` и `spyOn(Shared, 'now')` → `@u7-scl/assembly` (перенесено из Ф2, Т-1 брифа Ф2)
-    - [ ] `UiCodeScanner`: старый UI — по пути, а не по имени пакета
-    - [ ] Помощники тестов (Р-9); все `paths` корневого `tsconfig.json` сняты; `dmg-core/testing/example/todo/contract` → `…/platform/domain/todo/contract`
-    - [ ] D-OS-5 (старый UI), D-OS-6 (помощники тестов)
+- [x] Task: Бриф (`dmg-tech-lead`) — [slices/phase-3.md](./slices/phase-3.md)
+    - [x] `platform/core/src/ui` → `runners/u7-bot/src/legacy-ui/`; markdown, строки, ошибки из `core/shared` — в раннер; `@u7-scl/core` удалён; новые Места `C-DEBT-58`
+    - [x] `logger.ts`, `console-logger.ts`, `now.ts` с тестами → `runners/assembly/src`, вход `@u7-scl/assembly`; импорты `Logger`, `ConsoleLogger`, `LogLevel`, `get/setGlobalLogger`, `parseLogLevel`, `now` и `spyOn(Shared, 'now')` → `@u7-scl/assembly` (перенесено из Ф2, Т-1 брифа Ф2)
+    - [x] `UiCodeScanner`: старый UI — по пути, а не по имени пакета
+    - [x] Помощники тестов (Р-9); все `paths` корневого `tsconfig.json` сняты; `dmg-core/testing/example/todo/contract` → `dmg-core/testing/example` (стабильный вход 0.6.4 и 0.8.0; глубокий путь — только 0.8.0, Т-3 брифа)
+    - [x] D-OS-5 (старый UI), D-OS-6 (помощники тестов)
 - [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
-- [ ] Task: Правки, вызов 1 (flash): `@u7-scl/core/ui` (129), `@u7-scl/core/shared` (98) → относительные пути, `@u7-scl/assembly`, `@u7-scl/kernel`; скрипты `test-preload`, `distribute-lesson`, `_course-client`
-- [ ] Task: Правки, вызов 2 (flash): `@u7-scl/test-helpers/*` (125), `@u7-scl/bot/*` (около 176) → относительные пути; `test-app.ts` → `@u7-scl/assembly/testing`; `dependencies` раннера (снять `be-*` и `core`, добавить `markdown-to-telegram`); `preload` — только раннер и сборка
-- [ ] Task: `UiCodeScanner` по путям (автор, Opus; TDD); D-OS-5, D-OS-6
+- [ ] Task: Правки — Скрипт 1 брифа (оркестратор; flash не вызывается, Т-13)
+    - [ ] `@u7-scl/core/ui` (128), `@u7-scl/core/shared` (98), `@u7-scl/bot/*` (174), `@u7-scl/test-helpers/*` (125) → относительные пути и `@u7-scl/assembly`; скрипты `test-preload`, `distribute-lesson`, `_course-client`, `_app`, `call-uc`
+    - [ ] `paths` сняты; `dependencies` раннера (без `be-*` и `core`, с `markdown-to-telegram`) и сборки; `preload` — корень, раннер и сборка; `biome` (ARC-01 `core` снят); пути долга C-DEBT-41, -45, -56
+- [ ] Task: Автор (Opus): `UiCodeScanner` по путям (TDD); `TestU7App` → `@u7-scl/assembly/testing`; геттер `BridgeWorld.dbDir`; C-DEBT-58; D-OS-5, D-OS-6; документы Т-15
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
 
 **Критерии приёмки:**
-- `check` зелёный; `git diff -M` по `runners/u7-bot/tests/**` — только строки `import`;
-- `rg '"paths"' tsconfig.json` пуст; каталога `platform/core` нет; `rg "@u7-scl/(core|test-helpers)" -g '*.ts'` пуст;
+- `check` зелёный, тестов 3725 (= Ф2 − 1 фикстура линтера `platform/core`, TST-08); `git diff -M` по `runners/u7-bot/tests/**` — только строки `import`, кроме `helpers/{test-app,bridge-world}.ts`, `data-capsule.test.ts`, `fixtures/data-capsule/generate.ts` (утверждения не меняются);
+- `rg '"paths"' tsconfig.json` пуст; каталога `platform/core` нет; `rg "@u7-scl/(core|test-helpers)" -g '*.ts'` пуст, кроме имён-примеров `scripts/{agent-gate,domain-check}.test.ts` (Ф4, Р-7);
 - `graph-diff` — 0; капсула зелёная.
 
 ## Фаза 4: `dmg-core` 0.8.0 и `arch:check` формы `monorepo` (`dmg-ui` 0.5.1 остаётся)
@@ -190,7 +191,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 **Критерии приёмки:**
 - `check` зелёный (`agents:check`);
-- `rg "(ui/open-school|modules/[a-z-]+/src|platform/(app|core)|domain/src|@u7-scl/(core|app|test-helpers)|tests/helpers)" AGENTS.md README.md docs conductor .agents-core .pi/skills runners/u7-bot/README.md -g '!conductor/{archive,research,tracks}/**'` пуст, кроме пометок «Заменено» в `decisions.md`;
+- `rg "(ui/open-school|modules/[a-z-]+/src|platform/(app|core)|domain/src|@u7-scl/(core|app|test-helpers)|tests/helpers)" AGENTS.md README.md docs conductor .agents-core .pi/skills runners/u7-bot/README.md -g '!conductor/{archive,research,tracks}/**' -g '!conductor/architecture/decisions.md'` пуст (D-OS-2…D-OS-6 называют прежние места как историю);
 - у D-OS-2…D-OS-7 есть «Сценарии» (`GR-NN`, `GR-UI-NN`) и «Цена».
 
 ## Фаза 7: приёмка документации
@@ -271,7 +272,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 2. Канал фронт-модуля → `chat` (`frontend/school/chat`, `@u7-scl/fe-school-chat`) → переименовать каталог и пакет, добавить канал `telegram` с перекрытием.
 3. `kernel` → `TimeZoneVo` + `LocalZone`; логгер и часы — сборка; markdown, строки, ошибки — раннер → перенос файла и `exports`.
 4. Старый UI → `runners/u7-bot/src/legacy-ui/` → переименовать каталог.
-5. Помощники бота → относительные импорты внутри раннера; `test-app` → `@u7-scl/assembly/testing` → `exports` бота `./testing/*`.
+5. Помощники бота → относительные импорты внутри раннера; `TestU7App` (сборка и репозитории проверки) → `@u7-scl/assembly/testing`, `createTestApp` (мир, часы, актор бота) — в раннере → `exports` бота `./testing/*`.
 6. Мост ARC-16 в Ф4 → вход `@u7-scl/assembly/school`, снимается в Ф5 → фикстура фактов в описании.
 7. Капсула данных → тест характеризации в раннере → сверка `dmg-data-keeper` чтением без теста.
 8. `graph-diff` → ID и рёбра; версии и `props` (в том числе `section`) — нет → флаг сравнения `props`.
