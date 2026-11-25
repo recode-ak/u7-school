@@ -55,8 +55,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - [x] Task: Капсула данных (`dmg-test-designer`, Opus — роль `dmg-data-keeper` только читает) `98316b8`
     - [x] Текущим кодом во временном каталоге: снимок беседы (`FileConversationStore`), сессия бота (`JsonBotSessionRepo`), строка oplog, прогон Job → фикстура `runners/u7-bot/tests/fixtures/data-capsule/`
     - [x] Тест «капсула 0.5.0 читается, диалог продолжается» (8 сценариев); `data/` не тронут; после Ф0 капсула не перегенерируется (README)
-- [~] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 0: базовая линия и инструменты сравнения' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`, Opus) `be80a76`
+    - error нет; 3 warn исправлены (Sonnet): дубли `graph-diff` сняты — 30 → 27 (TST-08, в `summary.md`: лишний/пропавший узел → «изменённый ID»; «несколько различий»; «снимается только названный вид» → «несколько видов»; CLI `props` → 0 → юнит + CLI «сам с собой»; CLI «лишний узел» → CLI «изменённый ID»); стенд капсулы сверяет `message_id`; генератор — только с `--overwrite`
+    - Отложено (info): `externals` в `graph-diff` не сравниваются; геттер `dbDir` у `BridgeWorld` вместо среза строки (тест и генератор капсулы) — в Ф3 с переездом помощников
+- [x] Task: Conductor - User Manual Verification 'Фаза 0: базовая линия и инструменты сравнения' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный; число тестов = база + тесты `graph-diff` и капсулы;
