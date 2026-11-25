@@ -173,3 +173,47 @@ u7-school: `scripts/domain-arch.ts:33` (`GenLayout.read`), `scripts/gen-e2e.e2e.
 - Строже `GenLayout.read`: `arch:check` потребителя падает на ошибке в `skills`/`roles` — у u7-school конфиг валиден, регрессия есть.
 - u7-school на `v0.9.0` без переноса конфига — красный гейт; перенос с подъёмом (Ф8).
 - `.dmg/graph.json` под `biome check` каркаса (`vcs.enabled: false`) — как и прежний `graph.json`.
+
+---
+
+## Отчёт `dmg-test-designer` (Sonnet, high)
+
+- Новый `src/gen/project-config.test.ts` (49 тестов, из них 8 перенесены из `layout.test.ts`); правлены `layout`, `gen/cli`, `app-wiring`, `dmg-core-cli`, `main`, `main-graph`, `project-init`, `project-scaffold(.monorepo)`, `consumer-check`. Новых ≈55, переписанных ≈40 (путь/префикс), удалённых — 8 тестов `settingsFrom` (перенос).
+- Red (оркестратор проверил): `bun test src/gen src/cli scripts/consumer-check.test.ts` — 386 pass / 34 fail, четыре файла — «Cannot find module project-config».
+- TST-08:
+
+  | Что | Защищал | Где покрыто |
+  |---|---|---|
+  | `layout.test.ts`: 8 тестов `settingsFrom` | форма и ошибки `gen` | перенос в `project-config.test.ts`, «parse: gen», префикс `.dmg/config.json:` |
+  | `layout.test.ts`: 3 теста `read` (`:116–144`) | чтение `gen` и ошибка старого ключа | переписаны на `.dmg/config.json`; + legacy-отказ, строгость `read` |
+  | `main.test.ts:104–111`, `project-init.test.ts:105–125` (коллизия `dmg-core.json`) | каркас не затирает конфиг | коллизия `.dmg/config.json`; legacy-отказ `DmgCoreCli.init` до `ProjectInit` |
+  | тесты формы `skills`/`roles` через `CliConfig` | форма секций | `ProjectConfig`; в CLI — `format`, `common`, `extra`, «нет скила/роли» |
+
+- Замечания: тест `init --profile` при legacy на старом коде падает на `peerDependencies … @valibot/to-json-schema` (доходит до каркаса) — позеленеет при legacy-проверке до `ProjectInit`. Тексты ошибок `providers`, `layers.<имя>.dir/package` — `toStartWith` префикса, формулировка за автором. Шаблон `arch-check.ts`: проверяются `layout: layout.dirs(),` и `layers: layout.layerDirs(),` — обе строки. `consumer-e2e.sh` — автору. Дубль вне границ — нет.
+
+## Решение оркестратора после реализации
+
+Автор: при `ProjectConfig.layout()` цикл `layout ↔ project-config` неизбежен. Решение — метода нет, раскладку строит `GenLayout.from(config, root)`; тест `from` перенесён в `layout.test.ts`.
+
+## Отчёт автора (Opus)
+
+`project-config(.types).ts` — `ProjectConfig`, `ProjectConfigError`, `RoleTarget`, `LayerPlace`, секции; `layout.ts` — `from`, `read` через `ProjectConfig`, `layerDirs()`, `defaults` → `ProjectConfig.genDefaults` (копия при передаче); `CliConfig.parse(config)`; `DmgCoreCli.load()` (был `settings()`), legacy-отказ до записи в `init`/`init --profile`/`gen`/`sync`/`check`; `graph` → `.dmg/graph.json`; каркас; `consumer-check`, `consumer-e2e.sh`. Тексты отказов `providers`, `layers.<имя>.*` — свои (префиксные тесты).
+
+## Отчёт ревьюера (Opus)
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| TST-08 | `dmg-core-cli.test.ts:293` | `format`, `common` формы — только через CLI; `extra` — дубль | warn → закрыто (перенос) |
+| TST-08 | `dmg-core-cli.test.ts:403` | три правила `gen` у вызывающего | warn → закрыто (один сквозной) |
+| TST-08 | `layout.test.ts:105, :121` | два теста проброса отказа | warn → закрыто (один) |
+| TST-08 | `project-config.test.ts:102` | дубль `parse` | warn → удалён |
+| TST-09 | `project-config.test.ts:41` | константы — тавтология | warn → удалён |
+| TST-09 | `layout.test.ts:138` | `toBe` ссылок — деталь реализации | warn → удалён |
+| CODE-04 | `project-config.ts:17, :27`, `layout.ts:50` | комментарии пересказывают код | info → закрыто |
+| CODE-01 | `dmg-core-cli.ts:186` | `settings()` возвращает `Loaded` | info → `load()` |
+| — | `layout.ts:66`, `dmg-core-cli.ts:145` | общий изменяемый `genDefaults` | info → копия |
+| — | scaffold-тесты `:205`, `:261` | поглощённое утверждение | info → удалено |
+
+Подтверждено: сохраняемое поведение, legacy-отказ во всех читающих командах, цикла нет, конфиг u7-school разбирается, перенос `settingsFrom` — не копия. Дубль вне границ — нет.
+
+**Итог Ф1:** `dmg-core` `42a899b`; `check` 2288 / 0 / 182 (база 2239 + 49), `e2e: ok`.

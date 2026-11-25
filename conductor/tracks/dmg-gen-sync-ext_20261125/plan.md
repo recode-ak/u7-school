@@ -51,11 +51,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Границы: `src/gen/layout*`, `src/cli/{cli-config,dmg-core-cli,graph-command,main}*`, `src/cli/scaffold/*`, `scripts/consumer-check*`; полный список `rg "dmg-core\.json"`
     - [x] Класс чтения конфига (Р-13): `providers`, `layers` (Р-12), отказ на `dmg-core.json`; `init` — `mkdir` `.dmg/`; каркас `init --profile` и скрипт `graph`
     - Итог: `ProjectConfig` в `dmg-core/gen`; `settingsFrom`, `CliConfig.file`, `GenLayout.configFile` удаляются; `graph` конфиг не читает — legacy-отказа нет
-- [~] Task: Red-тесты (`dmg-test-designer`)
-    - [ ] Читалка: новый путь, отказ на `dmg-core.json` (`gen`, `sync`, `init`, читалка), `layers` с `{m}` и `package`, неизвестное поле — отказ; `graph` по умолчанию — `.dmg/graph.json`; `init` пишет `.dmg/config.json`
-    - [ ] Запуск: красные по существу
-- [ ] Task: Реализация (автор, Opus) — до зелёного `check`
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Red-тесты (`dmg-test-designer`)
+    - [x] Читалка: новый путь, отказ на `dmg-core.json` (`gen`, `sync`, `init`, читалка), `layers` с `{m}` и `package`, неизвестное поле — отказ; `graph` по умолчанию — `.dmg/graph.json`; `init` пишет `.dmg/config.json`
+    - [x] Запуск: красные по существу (386 pass / 34 fail, нет модуля `project-config`)
+- [x] Task: Реализация (автор, Opus) — до зелёного `check` (`dmg-core` `42a899b`)
+- [x] Task: Ревью (`dmg-reviewer`) — 0 error; warn/info закрыты в `42a899b`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — `.dmg/` и читалка конфига' (Protocol in workflow.md)
 
 **Критерии приёмки:**
