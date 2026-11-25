@@ -50,12 +50,12 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] `bun run check` на `HEAD` (`ea924d2`): 3693 pass, 0 fail, 360 файлов, 9 снимков, 10109 `expect`; `bun test` — 16,9 с, весь `check` — 26 с
     - [x] `bun run arch:check`: example, open-school, domain — 0 нарушений; `bun run graph`: 195 узлов, 256 рёбер → `<scratchpad>/graph-0.json`
     - [x] Проба С-1 (`dmg-tech-lead`, 2026-11-25): `dmg-core#v0.8.0` + `dmg-ui#v0.5.1` — `bun install` и `tsc` чисты (spec, С-1)
-- [ ] Task: `scripts/graph-diff.ts` (`dmg-test-designer`, Opus — red; автор, Opus)
-    - [ ] Множество ID узлов и рёбер `(kind, from, to)`; флаг снятия `presents`; версии поставщиков и `props` не сравниваются
-- [ ] Task: Капсула данных (`dmg-data-keeper`, Opus)
-    - [ ] Текущим кодом во временном каталоге: снимок беседы (`FileConversationStore`), сессия бота (`JsonBotSessionRepo`), строка oplog, прогон Job → фикстура `runners/u7-bot/tests/fixtures/data-capsule/`
-    - [ ] Тест «капсула 0.5.0 читается, диалог продолжается»; `data/` не трогать
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: `scripts/graph-diff.ts` (`dmg-test-designer`, Opus — red; автор, Opus) `15719a8`
+    - [x] Множество ID узлов и рёбер `(kind, from, to)`; флаг снятия `presents`; версии поставщиков и `props` не сравниваются
+- [x] Task: Капсула данных (`dmg-test-designer`, Opus — роль `dmg-data-keeper` только читает) `98316b8`
+    - [x] Текущим кодом во временном каталоге: снимок беседы (`FileConversationStore`), сессия бота (`JsonBotSessionRepo`), строка oplog, прогон Job → фикстура `runners/u7-bot/tests/fixtures/data-capsule/`
+    - [x] Тест «капсула 0.5.0 читается, диалог продолжается» (8 сценариев); `data/` не тронут; после Ф0 капсула не перегенерируется (README)
+- [~] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 0: базовая линия и инструменты сравнения' (Protocol in workflow.md)
 
 **Критерии приёмки:**
