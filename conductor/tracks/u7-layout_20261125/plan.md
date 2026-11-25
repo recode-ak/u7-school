@@ -46,10 +46,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 ## Фаза 0: базовая линия и инструменты сравнения
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` на `HEAD`; числа `bun test` (pass, fail, файлы) и время — в этот план
-    - [ ] `bun run arch:check`; `bun run graph` → `<scratchpad>/graph-0.json` (`graph.json` не в git и устарел)
-    - [ ] В план — проба С-1 (0.8.0 + 0.5.1 ставится, `tsc` чист)
+- [x] Task: Базовая линия
+    - [x] `bun run check` на `HEAD` (`ea924d2`): 3693 pass, 0 fail, 360 файлов, 9 снимков, 10109 `expect`; `bun test` — 16,9 с, весь `check` — 26 с
+    - [x] `bun run arch:check`: example, open-school, domain — 0 нарушений; `bun run graph`: 195 узлов, 256 рёбер → `<scratchpad>/graph-0.json`
+    - [x] Проба С-1 (`dmg-tech-lead`, 2026-11-25): `dmg-core#v0.8.0` + `dmg-ui#v0.5.1` — `bun install` и `tsc` чисты (spec, С-1)
 - [ ] Task: `scripts/graph-diff.ts` (`dmg-test-designer`, Opus — red; автор, Opus)
     - [ ] Множество ID узлов и рёбер `(kind, from, to)`; флаг снятия `presents`; версии поставщиков и `props` не сравниваются
 - [ ] Task: Капсула данных (`dmg-data-keeper`, Opus)

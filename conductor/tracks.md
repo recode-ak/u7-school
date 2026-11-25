@@ -40,5 +40,5 @@
 
 ---
 
-- [ ] **Track: Раскладка u7-school — бэк и фронт: `platform/{kernel,domain,ui}`, `backend/<m>`, `frontend/school/{logic,chat}`, `runners/{assembly,u7-bot}`; форма `monorepo`, `dmg-core` `0.8.0`, `dmg-ui` `0.6.0`; старый UI — в раннер; приёмка документации, выкатка (треки 3 и 4 раскладки проекта, п. 7–8 очереди)**
+- [~] **Track: Раскладка u7-school — бэк и фронт: `platform/{kernel,domain,ui}`, `backend/<m>`, `frontend/school/{logic,chat}`, `runners/{assembly,u7-bot}`; форма `monorepo`, `dmg-core` `0.8.0`, `dmg-ui` `0.6.0`; старый UI — в раннер; приёмка документации, выкатка (треки 3 и 4 раскладки проекта, п. 7–8 очереди)**
 *Link: [./tracks/u7-layout_20261125/](./tracks/u7-layout_20261125/)*
