@@ -671,3 +671,11 @@
 - Точки регистрации (вход памятки Б-14): описание — `profile/{profile.ui-module, check-profile/*}`, `example-ui.set.ts`, `main-menu.screen.ts`, `start-work.story.ts`, `platform/ui/index.ts`; код — `profile/logic/{index, profile-codes(.types), check-profile/profile-summary.scode(+test)}`, `main-menu.scode.ts`; каналы — `profile/{chat,web}/{index, profile-*.views, check-profile/profile-summary.view}`, `users/chat/{public.ts, shared/account-status.ts}`; kit — 12 файлов `git mv` в `web-kit`; сборки — `example-codes.ts(.types)`, `dialog/example-dialog-views.ts`, `tg-bot/example-telegram-views.ts`, `web/example-web-views.ts`, `TV/example-pages.views.ts`; `TV/profile-{pages.views,summary.view}.ts`; приложения — `example-dialog.ui-app.ts`, JSDoc `example-pages.ui-app.ts`; вход `packages/example/index.ts`.
 - Отклонения: README web и `debt.md` — в шаг 4; синтетический путь `ui-file-names.test.ts:227` не менялся.
 - Гейт оркестратора: `check` 5394 / 0 / 267 (+7, +1 файл — новый код); `browser` 43/9; `example:tg:probe` — строка использования, код 1; `example:web` — «Готов:».
+
+### Шаг 3 — red-тесты UI-35…37 (`dmg-test-designer`, Opus) — в коммите C
+
+- Новые: `G/ui-sections.test.ts` (S-01…S-08), `G/rules/{module-screens,foreign-target,auxiliary-module}.rule.test.ts` (R35-1…2, R36-1…6, R37-1…3), `R/dialog/example-dialog.arch.layers.test.ts` (K-01…K-08); правлены `ui-rules.test.ts`, `ui-graph-provider.test.ts` (P-01, P-02; ожидание `{}` у модуля снято → P-01); помощник сцены `UiSetScene` (`packages/core/testing/ui-arch.ts`, 4 файла, 13 сцен).
+- Red (оркестратор): 5406 pass / 10 fail / 272 файла — NM-01 (нет файлов рядом), P-01, P-02, загрузка `ui-sections.test.ts`, UiRules, R35-1, R36-1, R36-3, R37-1, R37-3; отрицательные — зелёные вхолостую, держат мутации; 8 мутаций `UiSections` на черновике — каждая роняет свой тест.
+- K-01…K-08 зелёные сразу (характеризация); K-08 не вхолостую (K-03 без реестра — UI-32).
+- Отклонения (приняты): K-01 — путь `../../../../frontend/profile/logic` (в брифе на уровень меньше); `TempDir.create`/`dispose` в `beforeAll`/`afterAll` вместо `useTempDir` (копия одна на файл, Т-11); `report.code` не проверяется — UI-11 горит в любой сцене.
+- Удалённых тестов нет; ожидание после реализации — 5423 / 272.
