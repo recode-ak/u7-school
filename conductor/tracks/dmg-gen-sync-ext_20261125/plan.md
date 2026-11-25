@@ -47,10 +47,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] `bun run check` и `bun run e2e` в `dmg-core` на `HEAD`; `bun run check` в `dmg-ui` и в u7-school; числа `bun test` (pass, fail, файлы) трёх репо — в этот план
     - База (2026-11-25): `dmg-core` `038fe42` — 2239 pass / 0 fail / 181 файл, `e2e: ok`; `dmg-ui` `a367033` — 5433 / 0 / 272; u7-school `071308a` — 3683 / 0 / 361.
     - Наблюдение: `dmg-ui` `packages/tg-bot/testing/telegram-community-story.test.ts` («две реакции exclude одной группы идут по очереди…») упал один раз при трёх `check` параллельно; отдельно 3/3 и повторный `check` — зелёные. Флейк под нагрузкой — не трогаем, при повторе — в долг `dmg-ui`.
-- [~] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
-    - [ ] Границы: `src/gen/layout*`, `src/cli/{cli-config,dmg-core-cli,graph-command,main}*`, `src/cli/scaffold/*`, `scripts/consumer-check*`; полный список `rg "dmg-core\.json"`
-    - [ ] Класс чтения конфига (Р-13): `providers`, `layers` (Р-12), отказ на `dmg-core.json`; `init` — `mkdir` `.dmg/`; каркас `init --profile` и скрипт `graph`
-- [ ] Task: Red-тесты (`dmg-test-designer`)
+- [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
+    - [x] Границы: `src/gen/layout*`, `src/cli/{cli-config,dmg-core-cli,graph-command,main}*`, `src/cli/scaffold/*`, `scripts/consumer-check*`; полный список `rg "dmg-core\.json"`
+    - [x] Класс чтения конфига (Р-13): `providers`, `layers` (Р-12), отказ на `dmg-core.json`; `init` — `mkdir` `.dmg/`; каркас `init --profile` и скрипт `graph`
+    - Итог: `ProjectConfig` в `dmg-core/gen`; `settingsFrom`, `CliConfig.file`, `GenLayout.configFile` удаляются; `graph` конфиг не читает — legacy-отказа нет
+- [~] Task: Red-тесты (`dmg-test-designer`)
     - [ ] Читалка: новый путь, отказ на `dmg-core.json` (`gen`, `sync`, `init`, читалка), `layers` с `{m}` и `package`, неизвестное поле — отказ; `graph` по умолчанию — `.dmg/graph.json`; `init` пишет `.dmg/config.json`
     - [ ] Запуск: красные по существу
 - [ ] Task: Реализация (автор, Opus) — до зелёного `check`
@@ -101,13 +102,14 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - [ ] Task: Документы (`documentarian`)
     - [ ] Гайд расширения `gen`/`sync` рядом с `graph-extension.md`: `providers`, вход `<пакет>/dmg-core`, `skills/`, `agents/roles/`, `layers`, метка, конфликты, `stale`; образец — фикстура
     - [ ] `docs/guides/{project,index}.md`, `docs/reference/{layers,naming}.md`, `docs/concepts/layers.md`, `agents/README.md`, `skills/dmg-architecture/SKILL.md`, `README.md`, `llms.txt` — `.dmg/config.json`; `covers:`, `verified`
+    - [ ] `graph.json` → `.dmg/graph.json` — перечень мест в `slices/phase-1.md`, «Документы для Ф4»; `project-config.ts` — в `covers:`
 - [ ] Task: Решение `D-113` в `docs/decisions.md` (со «Сценариями» и «Ценой»)
 - [ ] Task: Версия `0.9.0`, `check`, `e2e`, коммит; тег и push — вопрос Нурболату без таймаута
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` (с `docs:covers`, `docs:jsdoc`) и `e2e` зелёные;
-- `rg "dmg-core\.json" docs agents skills README.md llms.txt` — только `decisions.md`;
+- `rg "dmg-core\.json" docs agents skills README.md llms.txt` — только `decisions.md`; `rg "[^/]graph\.json"` там же — только история;
 - `D-113` записано; тег `v0.9.0` — по ответу Нурболата.
 
 ## Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`
