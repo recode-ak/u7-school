@@ -235,11 +235,17 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - [x] Task: Финальный гейт и сравнение с базовой линией
     - [x] `CI=true bun run check` на `31e3906`: 3690 pass, 0 fail, 361 файл, 9 снимков, новых `.snap` нет; `graph-diff` против Ф0 без `presents` — 0 (195 узлов, 252 ребра; −4 `presents`, D-UI-118); капсула 8/8
     - [x] Число тестов Ф0 3693 → итог 3690; удалённые тесты — таблица TST-08 в `summary.md`
-- [ ] Task: Вопрос Нурболату без таймаута: тег, push, деплой
-- [ ] Task: Релиз (оркестратор): `CHANGELOG.md` `[0.6.0]`, `bash scripts/release.sh 0.6.0 …`
+- [x] Task: Вопрос Нурболату без таймаута: тег, push, деплой
+    - `q_wez1kfd470` (Нурболат, 2026-11-25): тег и push — A; `WEBHOOK_SECRET` — A, агент по ssh; деплой — «потом, ночью»
+    - найдено на проде (чтение): `BOT_MODE=webhook` без `WEBHOOK_SECRET` — новый код не стартовал бы; `COMMUNITY_GROUP_ID` ≠ `STUDENT_GROUP_ID`; `data/conversations/` нет; доступ к GitHub по ssh есть
+- [x] Task: Релиз (оркестратор): `CHANGELOG.md` `[0.6.0]` `c78649d`, `bash scripts/release.sh 0.6.0 …` — `e04e02d`, тег `v0.6.0`, push `a618af8..e04e02d` (check в скрипте 3690/0)
+    - [x] `WEBHOOK_SECRET` (`openssl rand -hex 32`) дописан в `/srv/u7-school/.env.production`; значение не выводилось, временная копия файла удалена; бот 0.5.0 не перезапускался
 - [ ] Task: Выкатка по ответу: `bash scripts/deploy.sh 0.6.0` (бэкап `before-deploy` — сам скрипт)
+    - ждёт: Нурболат — «деплоить будем потом, ночью»; запуск — по его слову (агент по ssh или сам)
 - [ ] Task: Smoke: `pm2 status` и логи — агент; экран школы, старый контроллер (курсы), продолжение диалога после рестарта — Нурболат в Telegram
-- [ ] Task: Итог трека
+    - в логах старта: `Webhook установлен: …`, `Бот запущен в режиме webhook`; нет `WEBHOOK_SECRET обязателен`
+- [~] Task: Итог трека
+    - сделано: `summary.md` — «Итог трека» (кроме строки выкатки и smoke); осталось после smoke — строка выкатки в `summary.md`, отметки ниже, архив
     - [ ] [project-layout.md](../../roadmap/project-layout.md) — отметка треков 3–4 и отступления; снятие заготовки по [workflow.md](../../workflow.md)
     - [ ] `summary.md` (сделано, за Нурболатом, решённое без ответа, пилот ролей, учёт flash); `tracks.md`, `queue.md`; архив
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8: релиз и выкатка' (Protocol in workflow.md)
