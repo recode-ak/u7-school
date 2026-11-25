@@ -15,7 +15,7 @@
 3. ~~`dmg-ui`: структура и именование~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-naming_20261120/summary.md); имена `school` — вход п. 4 ([dmg-ui-stories.md](./roadmap/dmg-ui-stories.md) §5)
 4. ~~`school` на новую форму сторис — [dmg-ui-stories.md](./roadmap/dmg-ui-stories.md), трек 3~~ — трек завершён 2026-11-21, [итог](./archive/school-stories-form_20261121/summary.md); исполнение — DeepSeek flash
 5. ~~`dmg-core`: оси и единица выноса — [заготовка](./roadmap/project-layout.md), трек 1~~ — трек завершён 2026-11-24, [итог](./archive/dmg-core-axes_20261124/summary.md); `dmg-core` `v0.7.0`
-6. ~~`dmg-ui`: раскладка фронта — там же, трек 2~~ — трек создан 2026-11-24 (Нурболат, в терминале), [план](./tracks/dmg-ui-layout_20261124/plan.md); **другой репо** (`dmg-ui` и доработка `dmg-core`), реализация — Opus
+6. ~~`dmg-ui`: раскладка фронта — там же, трек 2~~ — трек завершён 2026-11-25, [итог](./archive/dmg-ui-layout_20261124/summary.md); `dmg-ui` `v0.6.0`, `dmg-core` `v0.8.0`
 7. Раскладка бэка u7-school — там же, трек 3, **после п. 6**
 8. Раскладка фронта u7-school и приёмка документации — там же, трек 4, **после п. 7**
 9. `dmg-core`: `gen` и `sync` принимают виды и роли от пакетов — [заготовка](./roadmap/dmg-gen-sync-ext.md), **после п. 8**: шаблоны снимаются с новой формы и новой раскладки; **другой репо** (правило 3)

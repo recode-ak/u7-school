@@ -326,7 +326,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - необъявленный `GR-UI-99` ловится;
 - у `D-UI-116…` есть «Сценарии» и «Цена»; «Что сломано в `0.6.0`» — по образцу D-UI-114.
 
-## Фаза 10: сверка, приёмка, релиз
+## Фаза 10: сверка, приёмка, релиз [checkpoint: см. summary.md]
 
 ФР-14, ФР-15.
 
@@ -337,13 +337,13 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] `dmg-core`: `check`, `e2e`, `docs:covers --strict`; `version` `0.8.0` — `dmg-core@79c0e7e`: `check` 2236 / 0 / 181 файл, `e2e` ok, `docs:covers --strict` зелёный
     - [x] `dmg-ui`: `check`, `browser`; `version` `0.6.0`; версии поставщиков графа `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` — `0.6.0` — `dmg-ui@7253784`: `check` 5433 / 0 / 272, `browser` 43 / 0 / 9
     - [x] Число тестов до и после: `dmg-core` 2193 / 179 → 2236 / 181 (+43); `dmg-ui` 5294 / 261 → 5433 / 272 (+139), `browser` 43 / 9 → 43 / 9; удалённые тесты — списком в `summary.md`
-- [ ] Task: Релиз (оркестратор) — по ответу Нурболата, вопрос без таймаута
-    - [ ] Тег `dmg-core` `v0.8.0` и push
-    - [ ] `dmg-ui`: `devDependencies` на `#v0.8.0`, `bun install`, `check`, `smoke`; тег `v0.6.0` и push
-- [ ] Task: Итог трека
-    - [ ] Заготовка [project-layout.md](../../roadmap/project-layout.md): отметка трека 2, отступления, «Что сломано» для треков 3 и 4
-    - [ ] `summary.md`; `tracks.md`, `queue.md`; архив
-- [ ] Task: Conductor - User Manual Verification 'Фаза 10: сверка, приёмка, релиз' (Protocol in workflow.md)
+- [x] Task: Релиз (оркестратор) — по ответу Нурболата, вопрос без таймаута (`q_89yrx57yhr` → A, 2026-11-25)
+    - [x] Тег `dmg-core` `v0.8.0` и push — `main` `0d16cd6..79c0e7e`
+    - [x] `dmg-ui`: `devDependencies` на `#v0.8.0`, `bun install`, `check`, `smoke`; тег `v0.6.0` и push — `dmg-ui@9577e0a`, `main` `b0a3f9c..9577e0a`; `check` 5433 / 0 / 272; `smoke` ok на локальном клоне и из GitHub по тегу (12 входов, `dmg-ui` 0.6.0, `tsc`)
+- [x] Task: Итог трека
+    - [x] Заготовка [project-layout.md](../../roadmap/project-layout.md): отметка трека 2, отступления, «Что сломано» для треков 3 и 4
+    - [x] `summary.md`; `tracks.md`, `queue.md`; архив
+- [x] Task: Conductor - User Manual Verification 'Фаза 10: сверка, приёмка, релиз' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - все гейты зелёные; убыль тестов объяснена списком;
