@@ -371,3 +371,28 @@ orchestrator (plan, «Решено без вопроса» п. 3), 2026-11-25, �
 8. `graph-diff` против Ф0 — 0 (команда — «Рамка» плана); `bun test runners/u7-bot/tests/data-capsule.test.ts` — зелёный.
 9. D-OS-2 и D-OS-3 в `decisions.md` с полями «Сценарии» (GR-01, GR-02, GR-UI-01, GR-UI-02) и «Цена»; в D-90 — пометка об уточнении.
 10. После шага flash `git diff --numstat` не показывает удалённых проверок: удаления в `*.test.ts` — только строки импорта, путей и 4 теста из таблицы TST-08.
+
+---
+
+## Отчёты
+
+**Скрипты оркестратора.** Скрипт 0 → `864dfcd` (334 R100 + `D platform/app/src/zone/index.ts`). Скрипт 1 — 31 файл, `biome check .` чист.
+
+**flash (F-1…F-6), `--label F1-kernel`.** Готово, 1 круг, 19 ходов, $0,02 (кэш 95 %). Отклонения: `biome --write` поставил `coursePools` первой строкой `wish/testing.ts` (сортировка реэкспортов); проверочный `rg` дал третье попадание — комментарий с `platform/domain/src/wish/wish/pools` (критерий 4 его не ловит). `bun test`: 3726 pass, 2 ожидаемых fail (О-1, О-3). Проверки оркестратора после шага — чистые.
+
+**Автор (Opus), О-1 и О-2.** Red: переписанный тест `kernel` — ARC-06; фикстура `kernel` — Received `undefined`. Green: ветка `KERNEL`, `ownerOf` по `DOMAIN_SRC`, `SHARED` снят, 4 теста удалены; override ARC-02 `platform/kernel/**`, плагины DOM-14, CODE-02, DOM-12. `bun test` — 3725 pass. О-3…О-5 (долг, D-OS, документы) — оркестратор. Коммиты `412402b`, `156d23e`.
+
+**Ревью (`dmg-reviewer`, Opus).** error — 0, warn — 0, info — 8; дублей вне границ нет. Все пункты чек-листа «путь ↔ таблица» выполнены, перенос — чистый R100, проверки `domain-check` не ослаблены (после снятия `SHARED` — строже), `leadingTicks` `DebtChecker` берёт Признак C-DEBT-45 без пояснения.
+
+| ID | файл | суть | severity | решение |
+|---|---|---|---|---|
+| — (D-109) | `decisions.md` D-OS-2, D-OS-3 | нет поля *Почему* | info | добавлено |
+| — | `decisions.md` D-OS-1 | нет пометки «уточнено D-OS-3» | info | добавлена |
+| — | `decisions.md` D-OS-3 | в «чистоте» пропущен CODE-02 | info | добавлен |
+| CODE-04 | `platform/domain/src/wish/testing.ts:1-5` | шапка без `coursePools` | info | исправлено (Sonnet) |
+| CODE-04 | `scripts/domain-check.ts:26,118` | неточный комментарий, D-106 дважды | info | исправлено (Sonnet) |
+| ARC-06 | `scripts/domain-check.ts:117-123` | подпуть `kernel` — текст о прикладном слое | info | своё сообщение, тест (red проверен оркестратором) |
+| — | `rules.md:27` (ARC-09) | «lint на `domain`» | info | исправлено |
+| — | `debt/README.md:46,107` | нет `ui` в «Проверяемом коде»; Б-18 — старый путь | info | исправлено |
+
+Вне границ, поднято из Ф6 (читают агенты Ф2–Ф5 при `bun run gen`): `index.md:26`, `naming.md:13,16,41`, `agents.md:82` — исправлено.

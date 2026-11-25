@@ -78,11 +78,12 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] `biome.json` и `lint-fixtures/domain` → `platform/domain/src/m`; пулы желаний → `@u7-scl/domain/wish/testing` (`create-course-wish.uc.test.ts:34` — ARC-15); globs `conductor/debt/*`
 - [x] Task: D-OS-2, D-OS-3 в [decisions.md](../../architecture/decisions.md) `156d23e`
     - flash: 1 круг, 19 ходов, $0,02 (95 % кэша); автор Opus — `domain-check` (TDD), ARC-02 `kernel`; тестов 3725, `graph-diff` 0, капсула 8/8
-- [~] Task: Ревью (`dmg-reviewer`): diff `-M`
+- [x] Task: Ревью (`dmg-reviewer`): diff `-M` `15e3ae3`
+    - error и warn нет; 8 info сняты (D-OS «Почему», пометка D-OS-1, сообщение ARC-06 для подпути `kernel` + тест, комментарии, пути в `rules`/`debt/README`/`index`/`naming`/`agents`); отчёты — в конце брифа
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: kernel и домен' (Protocol in workflow.md)
 
 **Критерии приёмки:**
-- `check` зелёный, тестов 3725 (= Ф0 − 4 TST-08 + 1 фикстура `kernel`; бриф, «Судьба тестов»); `lint-rules.test.ts` зелёный на новых путях;
+- `check` зелёный, тестов 3726 (= Ф0 − 4 TST-08 + 1 фикстура `kernel` + 1 тест по ревью; [summary.md](./summary.md)); `lint-rules.test.ts` зелёный на новых путях;
 - каталога `domain/` в корне нет; `rg -nP "(?<!platform/)domain/src|@u7-scl/domain/shared|app/src/zone" -g '!node_modules' -g '!conductor/{archive,research,tracks}/**' -g '!*.md' .` пуст (критерии 1–10 брифа);
 - `graph-diff` против Ф0 — 0; капсула зелёная.
 
