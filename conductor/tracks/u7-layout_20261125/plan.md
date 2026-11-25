@@ -65,7 +65,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - `graph-diff graph-0.json graph-0.json` → 0, на изменённом ID → 1;
 - тест капсулы зелёный.
 
-## Фаза 1: `platform/kernel` и `platform/domain` (на `dmg-core` 0.6.4)
+## Фаза 1: `platform/kernel` и `platform/domain` (на `dmg-core` 0.6.4) [checkpoint: 542db4890]
 
 - [x] Task: Бриф (`dmg-tech-lead`) — [slices/phase-1.md](./slices/phase-1.md)
     - [x] Таблица переносов, скрипты переноса и замен (прогнаны на копии); состав `kernel` (ФР-2); правки `scripts/domain-check.ts` (`DOMAIN_SRC`, `SHARED`, `@u7-scl/kernel`)
@@ -80,7 +80,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - flash: 1 круг, 19 ходов, $0,02 (95 % кэша); автор Opus — `domain-check` (TDD), ARC-02 `kernel`; тестов 3725, `graph-diff` 0, капсула 8/8
 - [x] Task: Ревью (`dmg-reviewer`): diff `-M` `15e3ae3`
     - error и warn нет; 8 info сняты (D-OS «Почему», пометка D-OS-1, сообщение ARC-06 для подпути `kernel` + тест, комментарии, пути в `rules`/`debt/README`/`index`/`naming`/`agents`); отчёты — в конце брифа
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: kernel и домен' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: kernel и домен' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный, тестов 3726 (= Ф0 − 4 TST-08 + 1 фикстура `kernel` + 1 тест по ревью; [summary.md](./summary.md)); `lint-rules.test.ts` зелёный на новых путях;
