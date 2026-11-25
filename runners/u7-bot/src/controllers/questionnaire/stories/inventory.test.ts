@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
 import { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { FillStory } from './fill.story';
 import { InviteStory } from './invite.story';
 import { initStory, invitedView } from './questionnaire-dmg.test-kit';

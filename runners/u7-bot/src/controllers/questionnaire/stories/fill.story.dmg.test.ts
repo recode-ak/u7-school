@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { BotSession } from '@u7-scl/core/ui';
 import { AbandonUcDef } from '@u7-scl/domain/questionnaire/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession } from '../../../legacy-ui';
 import { FillStory } from './fill.story';
 import {
   buttonsOf,

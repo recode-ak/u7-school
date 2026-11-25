@@ -6,7 +6,7 @@
  * для отладки — `LOG_LEVEL=debug bun test …`.
  */
 
-import { ConsoleLogger, LogLevel, parseLogLevel } from '@u7-scl/core/shared';
+import { ConsoleLogger, LogLevel, parseLogLevel } from '@u7-scl/assembly';
 import { VisitorId } from '../runners/u7-bot/src/core/visitor-id';
 
 ConsoleLogger.defaultLevel =

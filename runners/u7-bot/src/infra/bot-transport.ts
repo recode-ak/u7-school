@@ -1,10 +1,6 @@
-import {
-  assertMarkdownV2Safe,
-  escapeMarkdown,
-  getGlobalLogger,
-  type MdText,
-  now,
-} from '@u7-scl/core/shared';
+import { getGlobalLogger, now } from '@u7-scl/assembly';
+import type { Api } from 'grammy';
+import type { BotContext } from '../context';
 import {
   assertDialogResponseMarkdownSafe,
   BotRequestContext,
@@ -22,10 +18,10 @@ import {
   type NoticeKind,
   type NotificationPayload,
   type ProactiveSender,
-} from '@u7-scl/core/ui';
-import type { Api } from 'grammy';
-import type { BotContext } from '../context';
+} from '../legacy-ui';
 import { APP_CODE_PREFIX, APP_DIALOG_PATHS } from '../shared/app-codes';
+import { escapeMarkdown, type MdText } from '../shared/markdown';
+import { assertMarkdownV2Safe } from '../shared/markdown-validator';
 import { decodeShortId, encodeShortId, isShortId } from './short-id';
 
 /** Узкий тип reply_markup для editMessageText (грамми сужает его до inline).

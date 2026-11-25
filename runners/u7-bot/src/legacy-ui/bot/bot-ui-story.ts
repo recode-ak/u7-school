@@ -1,7 +1,7 @@
+import type { Logger } from '@u7-scl/assembly';
+import { getGlobalLogger } from '@u7-scl/assembly';
 import type { DomainError, Identified, PersonCaller } from 'dmg-core';
 import type { ApiApp } from 'dmg-core/app';
-import type { Logger } from '../../shared/logger';
-import { getGlobalLogger } from '../../shared/logger';
 import { type MdText, md, mdConcat, mdJoin } from '../../shared/markdown';
 import { serializeError } from '../../shared/serialize-error';
 import { UiStory } from '../ui-story';

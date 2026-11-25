@@ -1,5 +1,4 @@
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import type { BotSession, DialogState } from '@u7-scl/core/ui';
 import { MemoryLogger } from 'dmg-core/testing';
 import {
   type BotChatLine,
@@ -18,6 +17,7 @@ import type { U7BotUiApp } from '../../src/core/ui-app';
 import { createUiApp } from '../../src/create-ui-app';
 import { BotTransport } from '../../src/infra/bot-transport';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
+import type { BotSession, DialogState } from '../../src/legacy-ui';
 import { FileConversationStore } from '../../src/ui/bot/file-conversation-store';
 import { GrammyBotApi } from '../../src/ui/bot/grammy-bot-api';
 import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
@@ -189,9 +189,14 @@ export class BridgeWorld {
     return this.parts.logger;
   }
 
+  /** Каталог данных мира (`DB_DIR` бота). */
+  get dbDir(): string {
+    return this.parts.app.fixtures.dbDir;
+  }
+
   /** Каталог снимков бесед. */
   get conversations(): string {
-    return `${this.parts.app.fixtures.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`;
+    return `${this.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`;
   }
 
   person(chat: number): BridgePerson {

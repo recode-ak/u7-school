@@ -1,21 +1,21 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { MentorController } from '@u7-scl/bot/mentor/controller';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
 import {
   CreateReviewUcDef,
   ListScopeReviewsUcDef,
   PeerReviewModuleDef,
 } from '@u7-scl/domain/peer-review/contract';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { testTrace } from 'dmg-core/testing';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
+import { PeerReviewController } from '../../src/controllers/peer-review/controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import { completeStudent } from '../helpers/student-fate';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { testTrace } from 'dmg-core/testing';
-import { PeerReviewController } from '../../src/controllers/peer-review/controller';
-import { completeStudent } from '../helpers/student-fate';
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E «Просмотр S07 из карточки потока» (Фаза 6, задача 4):

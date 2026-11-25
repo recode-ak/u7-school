@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import { LogLevel } from '@u7-scl/core/shared';
+import { LogLevel } from '@u7-scl/assembly';
 import { FileLogger } from './file-logger';
 
 describe('FileLogger', () => {

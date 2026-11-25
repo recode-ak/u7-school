@@ -1,11 +1,3 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import { type MdText, md, mdJoin } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  MessageUpdate,
-} from '@u7-scl/core/ui';
 import {
   CreateReviewUcDef,
   GetCampaignRecipientsUcDef,
@@ -23,6 +15,14 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { UserErrors } from '@u7-scl/domain/user/contract';
 import type { DomainError } from 'dmg-core';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type {
+  BotSession,
+  DialogResponse,
+  MessageUpdate,
+} from '../../../legacy-ui';
+import { type MdText, md, mdJoin } from '../../../shared/markdown';
 import { campaignProfileOf } from './campaign-profiles';
 import type { MyReviewsStory } from './my-reviews.story';
 

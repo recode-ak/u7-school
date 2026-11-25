@@ -1,5 +1,5 @@
 import { spyOn } from 'bun:test';
-import * as Shared from '@u7-scl/core/shared';
+import * as Shared from '@u7-scl/assembly';
 
 /**
  * Управляемые часы стенда. Приложение берёт «сейчас» из `now()`

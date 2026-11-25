@@ -1,12 +1,3 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import { md, mdJoin } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  KbButton,
-  KeyboardDescription,
-} from '@u7-scl/core/ui';
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
   CompleteStepUcDef,
@@ -15,6 +6,15 @@ import {
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type {
+  BotSession,
+  DialogResponse,
+  KbButton,
+  KeyboardDescription,
+} from '../../../legacy-ui';
+import { md, mdJoin } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 import {
   buildStepList,

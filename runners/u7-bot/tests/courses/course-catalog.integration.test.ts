@@ -6,17 +6,17 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { CoursesController } from '@u7-scl/bot/courses/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import type { DialogResponse } from '@u7-scl/core/ui';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { Screen } from '../helpers/screen';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 import type { WorldDefinition } from '../worlds';
 
 /**

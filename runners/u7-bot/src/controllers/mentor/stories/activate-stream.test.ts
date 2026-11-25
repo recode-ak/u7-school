@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import {
   ActivateStreamUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import { dmgDispatch, refuse } from '../../streams/stories/stream-dmg.test-kit';
 import { ActivateStreamStory } from './activate-stream';

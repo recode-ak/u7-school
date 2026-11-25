@@ -6,31 +6,31 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import { md } from '@u7-scl/core/shared';
-import {
-  assertDialogResponseMarkdownSafe,
-  type DialogResponse,
-} from '@u7-scl/core/ui';
 import {
   GetQuestionnairesByUserUcDef,
   QuestionnaireModuleDef,
   QuestionnairePoolSchema,
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
-import {
-  createTestBotTransport,
-  type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
 import { type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
+import { AppController } from '../../src/controllers/app/app-controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { U7BotController } from '../../src/core/u7-bot-controller';
+import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
+import {
+  assertDialogResponseMarkdownSafe,
+  type DialogResponse,
+} from '../../src/legacy-ui';
+import { md } from '../../src/shared/markdown';
+import { Screen } from '../helpers/screen';
+import { createTestApp, type TestApp } from '../helpers/test-app';
+import {
+  createTestBotTransport,
+  type TestBotTransport,
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E контракта ошибок UI-слоя (`bot-controller`, `bot-ui-story`):

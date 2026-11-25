@@ -1,8 +1,8 @@
-import { type MdText, md, mdJoin } from '@u7-scl/core/shared';
 import type {
   MyCampaignCard,
   StudentOutcome,
 } from '@u7-scl/domain/peer-review/contract';
+import { type MdText, md, mdJoin } from '../../../shared/markdown';
 
 /** Роль автора в кампании (из карточки «моей кампании»). */
 type AuthorRole = MyCampaignCard['myRole'];

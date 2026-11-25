@@ -3,7 +3,7 @@ import { UiCodeScanner } from './ui-code-scanner';
 
 // Проверка кода UI (D-OS-1) на файлах в памяти: пакет набора UI `ui/*/src` —
 // белый список импортов, канал `runners/*/src/ui` — запрет прежнего UI
-// (`@u7-scl/core`, `@u7-scl/bot`) и выхода относительным путём за свой
+// (`runners/<r>/src/legacy-ui/`, D-OS-5) и выхода относительным путём за свой
 // каталог; в обеих зонах — запреты текста. Формулировку «почему»
 // тест не фиксирует: строка — `<файл>:<строка>: …`, с ID там, где он задан.
 
@@ -24,7 +24,6 @@ const at = (lines: readonly string[], path: string, line: number) =>
 describe('UiCodeScanner: пакет набора UI — белый список импортов (D-OS-1)', () => {
   const FORBIDDEN = [
     "import { TEST_SCHOOL } from '@u7-scl/assembly';",
-    "import { md } from '@u7-scl/core/shared';",
     "import { Routes } from '@u7-scl/bot/shared/routes';",
     "import { WishJsonRepo } from '@u7-scl/be-wish';",
     "import { ChatViews } from 'dmg-ui/chat-ui';",
@@ -76,14 +75,31 @@ describe('UiCodeScanner: пакет набора UI — белый список 
 });
 
 describe('UiCodeScanner: канал — запрет прежнего UI и выхода за каталог', () => {
-  it('@u7-scl/core/ui — нарушение', () => {
-    const lines = scan(
-      file(CHANNEL, "import type { BotSession } from '@u7-scl/core/ui';"),
-    );
+  it('прежний UI раннера src/legacy-ui/ — нарушение «прежний UI», и в тесте канала', () => {
+    const cases = [
+      {
+        path: CHANNEL,
+        text: "import type { BotSession } from '../../../legacy-ui';",
+      },
+      {
+        path: 'runners/u7-bot/src/ui/bot/school/b.view.ts',
+        text: "import type { DialogState } from '../../../legacy-ui/bot/types';",
+      },
+      {
+        path: 'runners/u7-bot/src/ui/bot/a.test.ts',
+        text: "import { UiApp } from '../../legacy-ui/ui-app';",
+      },
+    ];
+    const lines = scan(...cases.map(({ path, text }) => file(path, text)));
 
-    expect(lines).toHaveLength(1);
-    expect(at(lines, CHANNEL, 1)).toHaveLength(1);
-    expect(lines[0]).toContain('@u7-scl/core/ui');
+    expect(lines).toHaveLength(cases.length);
+    for (const { path, text } of cases) {
+      const found = at(lines, path, 1);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain('D-OS-1');
+      expect(found[0]).toContain('не импортирует прежний UI');
+      expect(found[0]).toContain(/from '([^']+)'/.exec(text)?.[1] ?? '');
+    }
   });
 
   it('@u7-scl/assembly и dmg-ui/tg-bot — без нарушений', () => {
@@ -96,9 +112,8 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     expect(scan(file(CHANNEL, text))).toEqual([]);
   });
 
-  it('прежний UI раннера @u7-scl/bot и выход относительным путём за каталог канала — нарушения', () => {
+  it('выход относительным путём за каталог канала (core/, controllers/ раннера) — нарушения', () => {
     const imports = [
-      "import { Routes } from '@u7-scl/bot/shared/routes';",
       "import { U7BotUiStory } from '../../../core/u7-bot-ui-story';",
       "import { buttons } from '../../../controllers/shared/buttons';",
     ];
@@ -209,7 +224,7 @@ describe('UiCodeScanner: запреты текста в обеих зонах', 
 describe('UiCodeScanner: охват', () => {
   it('файл вне зон не проверяется', () => {
     const text = [
-      "import { md, type MdText } from '@u7-scl/core/shared';",
+      "import { md, type MdText } from '../../shared/markdown';",
       'const store = new AsyncLocalStorage();',
     ].join('\n');
 

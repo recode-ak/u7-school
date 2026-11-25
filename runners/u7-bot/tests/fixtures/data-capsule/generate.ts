@@ -8,8 +8,7 @@
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import { ConsoleLogger, LogLevel } from '@u7-scl/core/shared';
+import { ConsoleLogger, LogLevel, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { VisitorId } from '../../../src/core/visitor-id';
 import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../../src/ui/bot/open-school-bot.const';
 import { BridgeWorld, buttonData } from '../../helpers/bridge-world';
@@ -74,10 +73,7 @@ try {
   await legacy.say('/start');
   await legacy.press('📖 Курсы');
 
-  const dbDir = world.conversations.slice(
-    0,
-    -OPEN_SCHOOL_BOT_CONVERSATIONS.length - 1,
-  );
+  const dbDir = world.dbDir;
 
   // Прогон Job планировщиком приложения, как в `main.ts`: `app.start()`.
   clock.set(JOB_AT);

@@ -1,8 +1,8 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import type { MenuButton } from '@u7-scl/bot/u7-menu';
-import { md } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type { MenuButton } from '../../../core/u7-menu';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
+import { md } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 
 /**

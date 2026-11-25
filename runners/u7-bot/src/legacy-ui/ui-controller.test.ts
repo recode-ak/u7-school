@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { TaskEvents } from 'dmg-core/testing/example/todo/contract';
+import { TaskEvents } from 'dmg-core/testing/example';
 import type { UiEventSubscription } from './event-subscription';
 import { eventSubscription } from './event-subscription';
 import { UiController } from './ui-controller';

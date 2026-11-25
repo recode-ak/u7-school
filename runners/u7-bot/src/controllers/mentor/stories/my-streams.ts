@@ -1,13 +1,13 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import { md, mdJoin, mdRaw } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse, KbButton } from '@u7-scl/core/ui';
 import {
   ListStreamsUcDef,
   StreamModuleDef,
   StreamStatus,
   type StreamView,
 } from '@u7-scl/domain/stream/contract';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
+import { md, mdJoin, mdRaw } from '../../../shared/markdown';
 
 const STATUS_EMOJI: Record<string, string> = {
   enrollment: '🟡',

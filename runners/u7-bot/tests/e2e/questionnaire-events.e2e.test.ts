@@ -7,8 +7,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import {
   GetQuestionnairesByUserUcDef,
   GetQuestionnaireUcDef,
@@ -20,20 +18,22 @@ import {
   StartQuestionnaireUcDef,
   SweepAbandonedQuestionnairesJobDef,
 } from '@u7-scl/domain/questionnaire/contract';
-import { envelopeOf } from '@u7-scl/test-helpers/envelope-of';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
-import type {
-  SentMessage,
-  TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { createTestBotTransport } from '@u7-scl/test-helpers/test-bot-transport';
-import type { TestClock } from '@u7-scl/test-helpers/test-clock';
 import { type AnyEventDef, type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
+import { AppController } from '../../src/controllers/app/app-controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { userActor } from '../../src/core/user-actor.test-kit';
+import { envelopeOf } from '../helpers/envelope-of';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
+import type {
+  SentMessage,
+  TestBotTransport,
+} from '../helpers/test-bot-transport';
+import { createTestBotTransport } from '../helpers/test-bot-transport';
+import type { TestClock } from '../helpers/test-clock';
 import { CORE_EDUCATION_WORLD } from '../worlds';
 
 /**

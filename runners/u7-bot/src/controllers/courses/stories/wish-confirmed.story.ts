@@ -1,10 +1,3 @@
-import { md, mdJoin } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  UiEventSubscription,
-} from '@u7-scl/core/ui';
-import { eventSubscription } from '@u7-scl/core/ui';
 import {
   CourseModuleDef,
   GetCourseByModuleUcDef,
@@ -19,6 +12,13 @@ import { WishEvents } from '@u7-scl/domain/wish/contract';
 import type { EnvelopeOf } from 'dmg-core/app';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type {
+  BotSession,
+  DialogResponse,
+  UiEventSubscription,
+} from '../../../legacy-ui';
+import { eventSubscription } from '../../../legacy-ui';
+import { md, mdJoin } from '../../../shared/markdown';
 
 /**
  * Подтверждение желания — конверт DMG, `payload` — по схеме Def.

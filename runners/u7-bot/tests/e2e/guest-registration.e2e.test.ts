@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 const NEW_TG = 9001;

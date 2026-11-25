@@ -1,11 +1,3 @@
-import { md } from '@u7-scl/core/shared';
-import {
-  type BotSession,
-  type DialogResponse,
-  eventSubscription,
-  type KbButton,
-  type UiEventSubscription,
-} from '@u7-scl/core/ui';
 import {
   DeclineInviteUcDef,
   GetCurrentUcDef,
@@ -16,6 +8,14 @@ import {
 import type { EnvelopeOf } from 'dmg-core/app';
 import { dispatchModuleUc } from '../../../core/dispatch-uc';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import {
+  type BotSession,
+  type DialogResponse,
+  eventSubscription,
+  type KbButton,
+  type UiEventSubscription,
+} from '../../../legacy-ui';
+import { md } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 import { Routes } from '../../shared/routes';
 import { QuestionnaireStory } from './questionnaire-story';

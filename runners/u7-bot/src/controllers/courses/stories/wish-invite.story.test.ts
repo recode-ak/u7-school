@@ -1,6 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import type { MdText } from '@u7-scl/core/shared';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import type { UserView } from '@u7-scl/domain/user/contract';
@@ -8,6 +7,7 @@ import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { WishEvents } from '@u7-scl/domain/wish/contract';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import { subscriptionOf } from '../../../core/story.test-kit';
+import type { MdText } from '../../../shared/markdown';
 import { dmgDispatch, refuse } from '../../courses/stories/course-dmg.test-kit';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import {

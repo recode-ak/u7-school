@@ -1,6 +1,6 @@
-import { serializeError } from '@u7-scl/core/shared';
 import type { Bot } from 'grammy';
 import type { BotContext } from '../context';
+import { serializeError } from '../shared/serialize-error';
 import type { LegacyBotRoutesSpec } from './legacy-bot-routes.types';
 
 /**

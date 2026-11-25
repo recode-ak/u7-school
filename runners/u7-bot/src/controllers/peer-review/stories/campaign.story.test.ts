@@ -1,10 +1,4 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { md } from '@u7-scl/core/shared';
-import {
-  assertDialogResponseMarkdownSafe,
-  type BotSession,
-  type DialogResponse,
-} from '@u7-scl/core/ui';
 import {
   CreateReviewUcDef,
   ReviewCampaignErrors,
@@ -12,6 +6,12 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import { err } from 'dmg-core';
 import { userActor } from '../../../core/user-actor.test-kit';
+import {
+  assertDialogResponseMarkdownSafe,
+  type BotSession,
+  type DialogResponse,
+} from '../../../legacy-ui';
+import { md } from '../../../shared/markdown';
 import { streamView } from '../../streams/stories/stream-dmg.test-kit';
 import { CampaignStory } from './campaign.story';
 import { MyReviewsStory } from './my-reviews.story';

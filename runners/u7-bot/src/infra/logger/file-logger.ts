@@ -1,5 +1,5 @@
 import { appendFileSync, writeFileSync } from 'node:fs';
-import { type Logger, LogLevel, now } from '@u7-scl/core/shared';
+import { type Logger, LogLevel, now } from '@u7-scl/assembly';
 
 const LEVEL_LABELS: Record<LogLevel, string> = {
   [LogLevel.DEBUG]: 'DEBUG',

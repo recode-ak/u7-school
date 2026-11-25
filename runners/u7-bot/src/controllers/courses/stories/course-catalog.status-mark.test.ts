@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { BotSession } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import {
   GetCourseByModuleUcDef,
   GetCourseUcDef,
@@ -12,6 +10,8 @@ import {
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import { UserCaller } from 'dmg-core';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { CourseCatalogStory } from './course-catalog.story';
 import {
   courseView,

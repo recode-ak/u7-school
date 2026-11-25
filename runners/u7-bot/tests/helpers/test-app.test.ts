@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { now } from '@u7-scl/core/shared';
+import { now } from '@u7-scl/assembly';
 import {
   INVITE_AFTER_IDLE_MS,
   QuestionnaireEvents,

@@ -11,7 +11,7 @@
  * const modules = await course.listModules();
  * ```
  */
-import { type Logger, LogLevel } from '@u7-scl/core/shared';
+import { type Logger, LogLevel } from '@u7-scl/assembly';
 import {
   type ContentSnapshot,
   CourseModuleDef,

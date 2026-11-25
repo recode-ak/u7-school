@@ -1,3 +1,5 @@
+import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
+import type { NavigationTree } from '@u7-scl/domain/stream/contract';
 import {
   formatNavAddress,
   formatStepBody,
@@ -5,9 +7,7 @@ import {
   type NavLevel,
   type NavNodeStatus,
   type StepContentData,
-} from '@u7-scl/core/ui';
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
-import type { NavigationTree } from '@u7-scl/domain/stream/contract';
+} from '../../legacy-ui';
 
 export interface StudentNavAddress {
   level: 'root' | 'project' | 'lesson' | 'step';

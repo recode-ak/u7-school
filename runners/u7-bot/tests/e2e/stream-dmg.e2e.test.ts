@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { CoursesController } from '../../src/controllers/courses/controller';
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E шины бота на DMG: событие «ушёл из группы» → контроллер потоков →

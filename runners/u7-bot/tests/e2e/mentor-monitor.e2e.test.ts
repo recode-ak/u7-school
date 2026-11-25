@@ -6,16 +6,16 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { MentorController } from '@u7-scl/bot/mentor/controller';
-import type { DialogResponse } from '@u7-scl/core/ui';
 import { Role } from '@u7-scl/domain/user/testing';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
+import type { DialogResponse } from '../../src/legacy-ui';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 import type {
   PersonDef,
   StreamDef,

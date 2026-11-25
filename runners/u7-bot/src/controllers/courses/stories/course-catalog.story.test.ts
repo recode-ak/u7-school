@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { BotSession } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import {
   type ContentSnapshot,
   type CourseView,
@@ -28,6 +26,8 @@ import {
   UserCaller,
 } from 'dmg-core';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { Routes } from '../../shared/routes';
 import { CourseCatalogStory } from './course-catalog.story';
 import {

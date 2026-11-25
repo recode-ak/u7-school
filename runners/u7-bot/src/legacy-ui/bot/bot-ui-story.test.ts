@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import type { Logger } from '@u7-scl/assembly';
+import { setGlobalLogger } from '@u7-scl/assembly';
 import {
   CoreErrors,
   type DomainError,
@@ -7,8 +9,6 @@ import {
   type PersonCaller,
   UserCaller,
 } from 'dmg-core';
-import type { Logger } from '../../shared/logger';
-import { setGlobalLogger } from '../../shared/logger';
 import { md, type mdRaw } from '../../shared/markdown';
 import { assertMarkdownV2Safe } from '../../shared/markdown-validator';
 import { BotUiStory } from './bot-ui-story';

@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
 import {
@@ -13,6 +11,8 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { dmgDispatch } from '../../courses/stories/course-dmg.test-kit';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import { refuse, streamView } from '../../streams/stories/stream-dmg.test-kit';

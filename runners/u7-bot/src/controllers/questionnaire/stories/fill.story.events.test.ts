@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMarkdownV2Safe } from '@u7-scl/core/shared';
 import { QuestionnaireEvents } from '@u7-scl/domain/questionnaire/contract';
 import { subscriptionOf } from '../../../core/story.test-kit';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import { FillStory } from './fill.story';
 import {
   abandonedEvent,

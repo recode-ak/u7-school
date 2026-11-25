@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { type EnvelopeOf, type EventBus, InProcEventBus } from 'dmg-core/app';
 import { MemoryLogger } from 'dmg-core/testing';
-import { TaskEvents } from 'dmg-core/testing/example/todo/contract';
+import { TaskEvents } from 'dmg-core/testing/example';
 import type { UiEventSubscription } from './event-subscription';
 import { eventSubscription } from './event-subscription';
 import { UiApp } from './ui-app';

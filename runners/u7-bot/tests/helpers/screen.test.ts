@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { mdRaw } from '@u7-scl/core/shared';
-import type { DialogResponse } from '@u7-scl/core/ui';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { mdRaw } from '../../src/shared/markdown';
 import { Screen } from './screen';
 
 const response: DialogResponse = {

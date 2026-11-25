@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { BotSession } from '@u7-scl/core/ui';
 import { useTempDir } from 'dmg-core/testing';
+import type { BotSession } from '../legacy-ui';
 import { JsonBotSessionRepo } from './json-bot-session-repo';
 import { JsonFileRepoError } from './json-file-repo';
 

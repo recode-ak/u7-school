@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import type { UserView } from '@u7-scl/domain/user/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { SubmenuStory } from './submenu';
 
 // Доступ к подменю решают роли актора: актор бота — `UserCaller` над `UserAr`

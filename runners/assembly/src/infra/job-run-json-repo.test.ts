@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { type Logger, LogLevel } from '@u7-scl/core/shared';
 import { TempDir } from 'dmg-core/testing';
+import { type Logger, LogLevel } from '../logger';
 import { JobRunJsonRepo } from './job-run-json-repo';
 
 /** Логгер-заглушка: помнит предупреждения (`источник: сообщение`). */

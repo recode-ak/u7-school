@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { Logger } from '@u7-scl/core/shared';
 import type { Timestamp } from 'dmg-core';
 import type { JobRunRepo } from 'dmg-core/app';
+import type { Logger } from '../logger';
 
 /** Источник записей хранилища в логгере. */
 const SOURCE = 'job-run-repo';

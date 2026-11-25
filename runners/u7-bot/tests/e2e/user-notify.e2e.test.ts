@@ -1,10 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { LearningController } from '@u7-scl/bot/learning/controller';
-import { MentorController } from '@u7-scl/bot/mentor/controller';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { md } from '@u7-scl/core/shared';
 import {
   ActivateStreamUcDef,
   CompleteStudentUcDef,
@@ -18,18 +12,24 @@ import {
   CreateCourseWishUcDef,
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
-import { envelopeOf } from '@u7-scl/test-helpers/envelope-of';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import type { AnyEventDef } from 'dmg-core';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import * as v from 'valibot';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import { LearningController } from '../../src/controllers/learning/controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { md } from '../../src/shared/markdown';
+import { envelopeOf } from '../helpers/envelope-of';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   pressedCode,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import type { AnyEventDef } from 'dmg-core';
-import { expectOk, testTrace } from 'dmg-core/testing';
-import * as v from 'valibot';
-import { CoursesController } from '../../src/controllers/courses/controller';
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E механизма уведомлений:

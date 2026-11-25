@@ -1,8 +1,8 @@
-import type { MenuButton } from '@u7-scl/bot/u7-menu';
 import { OpenSchoolUiSetDef, SchoolHubScreenDef } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
+import type { MenuButton } from '../core/u7-menu';
 import { APP_CODES } from '../shared/app-codes';
 
 // Константы моста перехода: бот на двух механизмах UI.

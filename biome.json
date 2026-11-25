@@ -114,30 +114,6 @@
       }
     },
     {
-      "includes": ["platform/core/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "@u7-scl/**",
-                      "!@u7-scl/core",
-                      "!@u7-scl/core/**"
-                    ],
-                    "message": "ARC-01: core не импортирует domain, app и модули"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "includes": ["platform/domain/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
@@ -149,8 +125,6 @@
                   {
                     "group": [
                       "**",
-                      "!@u7-scl/core",
-                      "!@u7-scl/core/**",
                       "!@u7-scl/domain/**",
                       "!@u7-scl/kernel",
                       "!valibot",
@@ -159,7 +133,7 @@
                       "!../**",
                       "!dmg-core"
                     ],
-                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel, core по долгу и valibot"
+                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel и valibot"
                   },
                   {
                     "group": [
@@ -280,8 +254,6 @@
                   {
                     "group": [
                       "**",
-                      "!@u7-scl/core",
-                      "!@u7-scl/core/**",
                       "!@u7-scl/domain/**",
                       "!@u7-scl/kernel",
                       "!valibot",
@@ -290,7 +262,7 @@
                       "!../**",
                       "!dmg-core"
                     ],
-                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel, core по долгу и valibot"
+                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel и valibot"
                   },
                   {
                     "group": ["**/*.state", "**/state"],
@@ -686,8 +658,6 @@
                       "@u7-scl/*/infra/**",
                       "**/*.repo",
                       "**/*-repo",
-                      "!@u7-scl/core",
-                      "!@u7-scl/core/**",
                       "!./**",
                       "!../**"
                     ],

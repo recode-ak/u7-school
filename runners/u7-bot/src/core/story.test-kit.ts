@@ -1,4 +1,4 @@
-import type { UiEventSubscription } from '@u7-scl/core/ui';
+import type { UiEventSubscription } from '../legacy-ui';
 
 /** Подписка story на событие по FQN Def; нет подписки — ошибка теста. */
 export function subscriptionOf(

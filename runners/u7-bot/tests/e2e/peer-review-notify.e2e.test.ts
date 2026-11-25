@@ -4,19 +4,19 @@ import {
   PeerReviewModuleDef,
   ReviewEvents,
 } from '@u7-scl/domain/peer-review/contract';
-import { envelopeOf } from '@u7-scl/test-helpers/envelope-of';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
-import {
-  createTestBotTransport,
-  type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { waitUntil } from '@u7-scl/test-helpers/wait-until';
 import type { AnyEventDef } from 'dmg-core';
 import type { EventBus } from 'dmg-core/app';
 import { testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { PeerReviewController } from '../../src/controllers/peer-review/controller';
+import { envelopeOf } from '../helpers/envelope-of';
 import { completeStudent } from '../helpers/student-fate';
+import { createTestApp, type TestApp } from '../helpers/test-app';
+import {
+  createTestBotTransport,
+  type TestBotTransport,
+} from '../helpers/test-bot-transport';
+import { waitUntil } from '../helpers/wait-until';
 
 /**
  * E2E уведомления адресата: первая запись отзыва через `dispatch` →

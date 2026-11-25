@@ -1,4 +1,4 @@
-import { getGlobalLogger } from '@u7-scl/core/shared';
+import { getGlobalLogger } from '@u7-scl/assembly';
 import {
   GetUserByTelegramIdUcDef,
   RegisterGuestUcDef,

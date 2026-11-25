@@ -1,8 +1,8 @@
-import type { KbButton, NavChild, NavLevel } from '@u7-scl/core/ui';
 import type {
   ContentSnapshot,
   CourseView,
 } from '@u7-scl/domain/course/contract';
+import type { KbButton, NavChild, NavLevel } from '../../legacy-ui';
 import { Routes } from '../shared/routes';
 
 export interface ModuleNavInfo {

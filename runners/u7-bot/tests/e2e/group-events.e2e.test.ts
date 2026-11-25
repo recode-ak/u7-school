@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import type { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import type { MessengerEvent } from '@u7-scl/core/ui';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import { U7BotController } from '../../src/core/u7-bot-controller';
+import type { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
+import type { MessengerEvent } from '../../src/legacy-ui';
+import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   TestBotTransport,
   type TestBotTransport as Transport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E событий групп (`chat_member` / `my_chat_member`) через транспорт —

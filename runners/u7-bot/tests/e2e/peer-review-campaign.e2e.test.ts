@@ -6,7 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
 import {
   GetMyReviewUcDef,
   PeerReviewModuleDef,
@@ -14,24 +13,25 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import { StudentEvents } from '@u7-scl/domain/stream/contract';
 import { Role } from '@u7-scl/domain/user/testing';
-import { envelopeOf } from '@u7-scl/test-helpers/envelope-of';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
-import {
-  createTestBotTransport,
-  pressedCode,
-  type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { waitUntil } from '@u7-scl/test-helpers/wait-until';
 import type { AnyEventDef } from 'dmg-core';
 import type { EventBus } from 'dmg-core/app';
 import { testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
+import { AppController } from '../../src/controllers/app/app-controller';
 import { PeerReviewController } from '../../src/controllers/peer-review/controller';
+import { envelopeOf } from '../helpers/envelope-of';
 import {
   completeStudent,
   dropStudent,
   makeStudentActive,
 } from '../helpers/student-fate';
+import { createTestApp, type TestApp } from '../helpers/test-app';
+import {
+  createTestBotTransport,
+  pressedCode,
+  type TestBotTransport,
+} from '../helpers/test-bot-transport';
+import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 /**

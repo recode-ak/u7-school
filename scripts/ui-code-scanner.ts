@@ -1,8 +1,9 @@
 /**
  * Проверка кода UI (D-OS-1): пакет набора UI `ui/<p>/src` импортирует только
- * белый список, канал `runners/<r>/src/ui` не импортирует прежний UI и не
- * выходит относительным путём за свой каталог; тесту канала (`*.test.ts`,
- * `*.test-kit.ts`) открыты ещё и общие тесты раннера `runners/<r>/tests/`.
+ * белый список, канал `runners/<r>/src/ui` не импортирует прежний UI
+ * (`runners/<r>/src/legacy-ui/`, D-OS-5) и не выходит относительным путём за
+ * свой каталог; тесту канала (`*.test.ts`, `*.test-kit.ts`) открыты ещё и
+ * общие тесты раннера `runners/<r>/tests/`.
  * В обеих зонах — запреты текста прежнего UI. Исполняет `bun run arch:check`.
  */
 import { posix } from 'node:path';
@@ -15,9 +16,9 @@ const CHANNEL_ZONE = /^(runners\/[^/]+\/src\/ui\/).+\.ts$/;
 /** Файл тестов или тестовых данных: ему открыты тестовые входы. */
 const TEST_FILE = /\.test(-kit)?\.ts$/;
 
-/** Каталог общих тестов раннера канала `runners/<r>/src/ui/…`: `runners/<r>/tests/`. */
-const runnerTests = (channel: string): string =>
-  `${channel.split('/', 2).join('/')}/tests/`;
+/** Каталог раннера канала `runners/<r>/src/ui/`: `runners/<r>/`. */
+const runnerOf = (channel: string): string =>
+  `${channel.split('/', 2).join('/')}/`;
 
 /** Входы, открытые всему коду пакета набора UI. */
 const PACKAGE_ENTRIES = new Set([
@@ -36,8 +37,6 @@ const TEST_ENTRIES = new Set([
   'dmg-ui/testing/fixtures',
   'dmg-core/testing',
 ]);
-/** Прежний UI — платформа бота и UI раннера: каналу закрыт. */
-const LEGACY_UI = /^@u7-scl\/(core|bot)(\/|$)/;
 
 /** Запрет строки текста: шаблон и пояснение «что — почему». */
 type TextBan = { readonly pattern: RegExp; readonly reason: string };
@@ -104,32 +103,38 @@ export class UiCodeScanner {
   }
 
   /**
-   * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI и не
-   * выходит относительным путём за свой каталог: беседа и представления —
-   * `dmg-ui`. Исключение — тест канала: помощники из `runners/<r>/tests/` не
-   * выход за канал, а общий тестовый вход (D-OS-1, уточнение
-   * 2026-11-21 — `conductor/architecture/decisions.md`).
+   * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI раннера
+   * (`runners/<r>/src/legacy-ui/`, D-OS-5) и не выходит относительным путём
+   * за свой каталог: беседа и представления — `dmg-ui`. Исключение — тест
+   * канала: помощники из `runners/<r>/tests/` не выход за канал, а общий
+   * тестовый вход (D-OS-1, уточнение 2026-11-21 —
+   * `conductor/architecture/decisions.md`).
    */
   private channelImports(file: DomainFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);
-    const tests = runnerTests(channel);
+    const runner = runnerOf(channel);
     return importsOf(file.text).flatMap(({ spec, line }) => {
+      if (!spec.startsWith('.')) return [];
       const at = `${file.path}:${line}: import '${spec}' — D-OS-1:`;
-      if (LEGACY_UI.test(spec)) {
+      if (UiCodeScanner.inside(file.path, spec, `${runner}src/legacy-ui/`)) {
         return [`${at} канал UI не импортирует прежний UI`];
       }
-      if (!spec.startsWith('.')) return [];
       if (UiCodeScanner.inside(file.path, spec, channel)) return [];
-      if (isTest && UiCodeScanner.inside(file.path, spec, tests)) return [];
+      if (isTest && UiCodeScanner.inside(file.path, spec, `${runner}tests/`)) {
+        return [];
+      }
       return [`${at} канал UI не выходит относительным путём за свой каталог`];
     });
   }
 
-  /** Относительный `spec` из файла `path` ведёт внутрь каталога `dir`; не относительный — нет. */
+  /**
+   * Относительный `spec` из файла `path` ведёт в каталог `dir` (`…/`) или
+   * внутрь него (`../legacy-ui` — вход `index`); не относительный — нет.
+   */
   private static inside(path: string, spec: string, dir: string): boolean {
     if (!spec.startsWith('.')) return false;
     const target = posix.normalize(posix.join(posix.dirname(path), spec));
-    return target.startsWith(dir);
+    return `${target}/`.startsWith(dir);
   }
 
   private textBans(file: DomainFile): string[] {

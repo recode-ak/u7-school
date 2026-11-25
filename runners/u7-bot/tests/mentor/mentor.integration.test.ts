@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import {
   ListStreamsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import type { Command } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { TestApp } from '../helpers/test-app';
 import { createTestApp } from '../helpers/test-app';
 

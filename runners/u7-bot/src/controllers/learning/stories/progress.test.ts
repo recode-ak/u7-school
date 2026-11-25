@@ -1,9 +1,9 @@
 import { describe, expect, spyOn, test } from 'bun:test';
+import * as Shared from '@u7-scl/assembly';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import * as Shared from '@u7-scl/core/shared';
-import type { BotSession } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import {
   dmgDispatch,

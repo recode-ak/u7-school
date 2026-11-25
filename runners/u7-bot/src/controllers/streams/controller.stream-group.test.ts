@@ -1,5 +1,5 @@
 import { describe, expect, mock, spyOn, test } from 'bun:test';
-import * as Shared from '@u7-scl/core/shared';
+import * as Shared from '@u7-scl/assembly';
 import {
   FindStreamByTelegramGroupUcDef,
   GetStreamMembersUcDef,

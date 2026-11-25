@@ -3,10 +3,8 @@ import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import { ConsoleLogger } from '@u7-scl/core/shared';
+import { ConsoleLogger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../src/ui/bot/open-school-bot.const';
 import { type BridgePerson, BridgeWorld } from './helpers/bridge-world';
 import { createTestApp, type TestApp } from './helpers/test-app';
 import { waitUntil } from './helpers/wait-until';
@@ -36,10 +34,6 @@ type TelegramSide = {
   readonly chats: Readonly<Record<string, readonly BotChatLine[]>>;
 };
 
-/** Каталог данных мира: каталог бесед без `conversations/open-school-bot`. */
-const dbDirOf = (world: BridgeWorld) =>
-  world.conversations.slice(0, -OPEN_SCHOOL_BOT_CONVERSATIONS.length - 1);
-
 const lineOf = (person: BridgePerson, messageId: number) =>
   person.lines().find((line) => line.message_id === messageId);
 
@@ -51,7 +45,7 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     await cp(join(DB, CAPSULE_CONVERSATIONS), world.conversations, {
       recursive: true,
     });
-    await cp(join(DB, 'bot'), join(dbDirOf(world), 'bot'), {
+    await cp(join(DB, 'bot'), join(world.dbDir, 'bot'), {
       recursive: true,
     });
     // Telegram помнит сообщения прошлой жизни бота: те же id, текст и кнопки.

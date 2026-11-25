@@ -1,11 +1,8 @@
+import { getGlobalLogger, type Logger } from '@u7-scl/assembly';
 import {
-  getGlobalLogger,
-  type Logger,
-  type MdText,
-  md,
-  mdConcat,
-  mdJoin,
-} from '@u7-scl/core/shared';
+  DEFAULT_GUEST_NAME,
+  ensureRegisteredGuest,
+} from '../ensure-registered';
 import {
   type BotSession,
   BotUiApp,
@@ -18,12 +15,9 @@ import {
   type ProactiveSender,
   type Screen,
   screen,
-} from '@u7-scl/core/ui';
-import {
-  DEFAULT_GUEST_NAME,
-  ensureRegisteredGuest,
-} from '../ensure-registered';
+} from '../legacy-ui';
 import { APP_CODES, APP_DIALOG_PATHS } from '../shared/app-codes';
+import { type MdText, md, mdConcat, mdJoin } from '../shared/markdown';
 import type { U7BotActor, U7BotUiAppResolve } from './u7-bot-app-meta';
 import type { U7BotController } from './u7-bot-controller';
 import { U7BotUiStory } from './u7-bot-ui-story';

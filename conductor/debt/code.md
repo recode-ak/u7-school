@@ -8,8 +8,8 @@
 
 ### C-DEBT-41: id апдейта Telegram до story — неявным контекстом
 - **Место:**
-  - `platform/core/src/ui/bot/bot-request-context.ts` — `BotRequestContext`; читает `U7BotUiStory.dispatchUc`, ставит `BotTransport`
-  - `platform/core/src/ui/ui-event-context.ts` — `UiEventContext` (след события для реакций UI); ставит `UiApp.subscribeEvents`, читает тот же `requestTrace`
+  - `runners/u7-bot/src/legacy-ui/bot/bot-request-context.ts` — `BotRequestContext`; читает `U7BotUiStory.dispatchUc`, ставит `BotTransport`
+  - `runners/u7-bot/src/legacy-ui/ui-event-context.ts` — `UiEventContext` (след события для реакций UI); ставит `UiApp.subscribeEvents`, читает тот же `requestTrace`
 - **Признак:** `AsyncLocalStorage`
 - **Корень:** `{platform,runners}/*/src/**`
 - **Причина:** контракт `handleCallback`/`handleMessage` ядра бота не несёт id запроса, а смена сигнатур затрагивает все stories. Id апдейта передаётся через `AsyncLocalStorage` на время обработки ([D-76](../architecture/decisions.md)): зависимость story от транспорта неявная, вне апдейта `dispatchUc` пишет `warn`. Объём сужен: школа на `dmg-ui` (трек `dmg-ui-school_20261118`) контекст не читает; группа сообщества (там же, Ф7) — тоже; читатели — истории остальных контроллеров.
@@ -25,7 +25,7 @@
 - **Критерий снятия:** один инструмент (или пара с общим ядром) вызывает любой UC по имени (D-54) через корень сборки, `Caller` — через резолвер приложения, каталог данных — из окружения; есть тесты старта и вызова; документ — что это, когда что использовать, как работать с живыми данными безопасно; `scripts/call-uc.ts` удалён или переведён на него
 
 ### C-DEBT-45: проактив с кнопками `invite` (маркер `ФР-6`)
-- **Место:** `platform/core/src/ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{peer-review/stories/invite.story,courses/stories/wish-invite.story,learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
+- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{peer-review/stories/invite.story,courses/stories/wish-invite.story,learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
 - **Признак:** `ФР-6(?![а-яё])` (без суффикса: «ФР-6а» трека `stream` в `platform/domain/src` — другое требование)
 - **Корень:** `{platform,runners}/*/src/**`
 - **Причина:** кнопочные приглашения идут каналом `invite` в обход `enterDialog`: у проактива нет сессии-аргумента, получателю без диалога транспорт создаёт диалог-якорь (seq = 1). Модуля `tasks-system` ещё нет. Маркер `ФР-6` — имя требования трека, который ввёл канал; с требованиями текущих треков не связан.
@@ -73,9 +73,9 @@
 - **Критерий снятия:** одно объявление — `UserRoleName`; `Role` и `RoleSchema` удалены или выведены из него
 
 ### C-DEBT-56: презентер навигации знает значки статуса контента
-- **Место:** `platform/core/src/ui/content-nav/presenter.ts` — `cleanChildButtonTitle` сохраняет ведущие `🚧`/`🗄`, остальные эмодзи срезает
+- **Место:** `runners/u7-bot/src/legacy-ui/content-nav/presenter.ts` — `cleanChildButtonTitle` сохраняет ведущие `🚧`/`🗄`, остальные эмодзи срезает
 - **Признак:** `\(🚧\|🗄\)`
-- **Корень:** `platform/core/src/**`
+- **Корень:** `runners/u7-bot/src/legacy-ui/**`
 - **Причина:** метка статуса (Ф4а `pre-dmg-ui-cleanup`) приходит в презентер склеенной с названием, отдельного поля отметки у узла нет; презентер срезал её как декор.
 - **Погашает:** `dmg-ui` — узел навигации с явным полем отметки статуса
 - **Критерий снятия:** отметка — поле узла, презентер не разбирает эмодзи в названии; признака нет
@@ -99,11 +99,12 @@
   - `runners/u7-bot/src/create-ui-app.ts` — контроллер `school` — мост-контроллер (обязательная опция)
   - `runners/u7-bot/src/main.ts` — сборка моста: `SchoolBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
   - `runners/u7-bot/src/infra/bot-command-menu{,.types}.ts` — меню команд старого механизма (`/start`, `/help`, `/cancel`) публикует раннер, а не `TelegramMenu` пакета
+  - `runners/u7-bot/src/legacy-ui/**` — сам старый механизм (бывший пакет `@u7-scl/core`, D-OS-5): контроллер, story, сессии, навигация; признак — в шапке `index.ts`
 - **Признак:** `мост[а-я]* перехода`
 - **Корень:** `runners/u7-bot/src/**`
 - **Причина:** контроллеры бота переходят на `dmg-ui` по одному. Апдейт делит диспетчер, переходы идут через мост-контроллер `school` и приёмник выходов (порт `ConversationsSpec.exits`, DEBT-UI-45 пакета). Проактив старого механизма идёт мимо общей очереди: через неё он заблокировал бы слот апдейта, в котором вызван. Гость регистрируется в двух местах: личный чат и группа сообщества — `TelegramGuests`, событие любой другой группы (в том числе чужой) — старый механизм (`src/core/ui-app.ts`, `handleMessengerEvent`); на сигнал беседы — два чтения пользователя. Диспетчер разводит группы по id: участники группы сообщества — `dmg-ui`, остальные группы — старому. Команды беседы на живом мосту недостижимы: `UpdateRoutes` (`bridge/update-routes.ts`) отдаёт старому механизму любую команду — сигналы беседы `/back` и `/cancel` (TG-04) на экране школы до снятия моста не работают, а `/help` показывает общую справку старого, не справку экрана (D-UI-107). Чего мост не воспроизводит — `summary.md` трека `dmg-ui-school_20261118`.
-- **Погашает:** этап 3 перехода на `dmg-ui` — трек последнего переводимого контроллера бота ([roadmap.md](../roadmap.md))
-- **Критерий снятия:** апдейты принимает только `dmg-ui`; `src/bridge/`, `dialogOf`, `open`, `OpenSchoolBot.enter`, `ensure-registered.ts` удалены; `/start` — точка входа приложения UI, меню команд публикует `TelegramMenu` (`bot-command-menu.ts` удалён); `/help` идёт беседе — справка экрана `ScreenHelp` (D-UI-107), тест моста «/help при живом экране школы» переписан на неё; в пакете закрыт DEBT-UI-45 (порт `exits` удалён, если второго потребителя нет); признака нет
+- **Погашает:** этап 3 перехода на `dmg-ui` — трек последнего переводимого контроллера бота (`mentor`, [controllers-transition.md](../roadmap/controllers-transition.md))
+- **Критерий снятия:** апдейты принимает только `dmg-ui`; каталога `runners/u7-bot/src/legacy-ui/` нет; `src/bridge/`, `dialogOf`, `open`, `OpenSchoolBot.enter`, `ensure-registered.ts` удалены; `/start` — точка входа приложения UI, меню команд публикует `TelegramMenu` (`bot-command-menu.ts` удалён); `/help` идёт беседе — справка экрана `ScreenHelp` (D-UI-107), тест моста «/help при живом экране школы» переписан на неё; в пакете закрыт DEBT-UI-45 (порт `exits` удалён, если второго потребителя нет); признака нет
 
 ### C-DEBT-59: данные школы U7 — в коде сборки
 - **Место:** `runners/assembly/src/school/*.ts` — `U7_SCHOOL_STATIC` (название, зона, описание, адрес, телефон, менторы школы U7), фабрика `createSchool` и `TEST_SCHOOL` поверх неё, реэкспорт и тест

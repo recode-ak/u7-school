@@ -1,13 +1,13 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import type { MenuButton } from '@u7-scl/bot/u7-menu';
-import { type MdText, md, mdConcat } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse, KbButton } from '@u7-scl/core/ui';
 import {
   ListStreamsUcDef,
   StreamModuleDef,
   StreamStatus,
 } from '@u7-scl/domain/stream/contract';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type { MenuButton } from '../../../core/u7-menu';
+import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
+import { type MdText, md, mdConcat } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 
 const STATUS_EMOJI: Record<string, string> = {

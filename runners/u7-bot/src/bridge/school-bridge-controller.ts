@@ -1,8 +1,8 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import type { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import type { MenuButton } from '@u7-scl/bot/u7-menu';
-import type { DialogResponse } from '@u7-scl/core/ui';
+import type { U7BotActor } from '../core/u7-bot-app-meta';
+import { U7BotController } from '../core/u7-bot-controller';
+import type { U7BotUiStory } from '../core/u7-bot-ui-story';
+import type { MenuButton } from '../core/u7-menu';
+import type { DialogResponse } from '../legacy-ui';
 import { SCHOOL_BRIDGE, SCHOOL_BRIDGE_MENU_BUTTON } from './bridge.const';
 import type { Handoffs } from './handoffs';
 

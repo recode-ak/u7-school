@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { DialogState } from '@u7-scl/core/ui';
 import { MemoryLogger } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
+import type { DialogState } from '../legacy-ui';
 import { BotDispatcher } from './bot-dispatcher';
 import { Handoffs } from './handoffs';
 

@@ -1,4 +1,4 @@
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
+import { U7BotController } from '../../core/u7-bot-controller';
 import { CampaignStory } from './stories/campaign.story';
 import { InviteStory } from './stories/invite.story';
 import { MyReviewsStory } from './stories/my-reviews.story';

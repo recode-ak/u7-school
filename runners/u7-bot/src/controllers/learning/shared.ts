@@ -1,11 +1,3 @@
-import { type MdText, md, mdConcat, mdJoin, mdRaw } from '@u7-scl/core/shared';
-import type { DialogResponse, NavNodeStatus } from '@u7-scl/core/ui';
-import {
-  formatBreadcrumbs,
-  formatStepBody,
-  STATUS_ICONS,
-  screen,
-} from '@u7-scl/core/ui';
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
   GetStreamLessonStepsUcDef,
@@ -17,6 +9,20 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import type { Command, OutputOf, Result, UseCaseErrorOf } from 'dmg-core';
 import type { U7BotActor } from '../../core/u7-bot-app-meta';
+import type { DialogResponse, NavNodeStatus } from '../../legacy-ui';
+import {
+  formatBreadcrumbs,
+  formatStepBody,
+  STATUS_ICONS,
+  screen,
+} from '../../legacy-ui';
+import {
+  type MdText,
+  md,
+  mdConcat,
+  mdJoin,
+  mdRaw,
+} from '../../shared/markdown';
 
 /** Студент в представлении контракта `stream`. */
 export type Student = StudentView;

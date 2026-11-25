@@ -1,11 +1,11 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import type { MenuButton } from '@u7-scl/bot/u7-menu';
-import { md } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
 import { buttons } from '../../src/controllers/shared/buttons';
 import { Routes } from '../../src/controllers/shared/routes';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { U7BotController } from '../../src/core/u7-bot-controller';
+import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
+import type { MenuButton } from '../../src/core/u7-menu';
+import type { BotSession, DialogResponse } from '../../src/legacy-ui';
+import { md } from '../../src/shared/markdown';
 
 /**
  * Минимум старого хаба «Школа» для тестов механизма старого транспорта:

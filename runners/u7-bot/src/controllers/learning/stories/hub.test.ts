@@ -1,11 +1,11 @@
 import { describe, expect, mock, test } from 'bun:test';
-import type { BotSession } from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { StreamModuleDef, StudentEvents } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession } from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import {
   dmgDispatch,
   moduleNotFound,

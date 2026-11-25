@@ -1,20 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
-import {
-  assertMarkdownV2Safe,
-  type Logger,
-  LogLevel,
-  type MdText,
-  md,
-  setGlobalLogger,
-} from '@u7-scl/core/shared';
-import {
-  BotRequestContext,
-  type BotSession,
-  type BotUpdate,
-  type CommandUpdate,
-  type DialogResponse,
-  UiEventContext,
-} from '@u7-scl/core/ui';
+import { type Logger, LogLevel, setGlobalLogger } from '@u7-scl/assembly';
 import {
   GetUsersByIdsUcDef,
   GetUserUcDef,
@@ -36,7 +21,17 @@ import {
   type Result,
 } from 'dmg-core';
 import type { Trace } from 'dmg-core/app';
+import {
+  BotRequestContext,
+  type BotSession,
+  type BotUpdate,
+  type CommandUpdate,
+  type DialogResponse,
+  UiEventContext,
+} from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
+import { type MdText, md } from '../shared/markdown';
+import { assertMarkdownV2Safe } from '../shared/markdown-validator';
 import type { U7BotActor } from './u7-bot-app-meta';
 import { U7BotController } from './u7-bot-controller';
 import { U7BotUiStory } from './u7-bot-ui-story';

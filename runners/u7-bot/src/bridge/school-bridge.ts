@@ -1,4 +1,4 @@
-import { ConsoleLogger } from '@u7-scl/core/shared';
+import { ConsoleLogger } from '@u7-scl/assembly';
 import type { Bot } from 'grammy';
 import type { BotContext } from '../context';
 import { LegacyBotRoutes } from '../infra/legacy-bot-routes';

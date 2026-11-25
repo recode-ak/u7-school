@@ -1,16 +1,16 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import type { DialogResponse } from '@u7-scl/core/ui';
 import { Role } from '@u7-scl/domain/user/testing';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { PeerReviewController } from '../../src/controllers/peer-review/controller';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { completeStudent } from '../helpers/student-fate';
+import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   stampedCode,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { waitUntil } from '@u7-scl/test-helpers/wait-until';
-import { PeerReviewController } from '../../src/controllers/peer-review/controller';
-import { completeStudent } from '../helpers/student-fate';
+} from '../helpers/test-bot-transport';
+import { waitUntil } from '../helpers/wait-until';
 import {
   type CampaignDef,
   CORE_EDUCATION_WORLD,

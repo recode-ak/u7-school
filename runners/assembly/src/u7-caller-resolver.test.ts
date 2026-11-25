@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ConsoleLogger } from '@u7-scl/core/shared';
 import {
   GetUserByTelegramIdUcDef,
   GetUserUcDef,
@@ -11,6 +10,7 @@ import {
 } from '@u7-scl/domain/user/contract';
 import { err, GuestCaller, ok, SystemCaller, UserCaller } from 'dmg-core';
 import { TempDir, testTrace } from 'dmg-core/testing';
+import { ConsoleLogger } from './console-logger';
 import { U7App } from './u7-app';
 import { U7CallerResolver } from './u7-caller-resolver';
 

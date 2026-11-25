@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { BotRequestContext } from '@u7-scl/core/ui';
 import {
   GetUserByTelegramIdUcDef,
   RegisterGuestUcDef,
@@ -12,6 +11,7 @@ import {
   userView,
 } from './core/user-api.test-kit';
 import { ensureRegisteredGuest } from './ensure-registered';
+import { BotRequestContext } from './legacy-ui';
 
 describe('ensureRegisteredGuest', () => {
   test('новый пользователь → registerGuest от botAdminUuid (first_name + username)', async () => {

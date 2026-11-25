@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { DialogState } from '@u7-scl/core/ui';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
+import type { DialogState } from '../legacy-ui';
 import { UpdateRoutes } from './update-routes';
 
 // Правило «чей апдейт»: нажатие решает форма данных, команда — всегда

@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { getGlobalLogger, now } from '@u7-scl/core/shared';
+import { getGlobalLogger, now } from '@u7-scl/assembly';
 import type { GenericSchema } from 'valibot';
 import * as v from 'valibot';
 

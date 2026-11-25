@@ -1,4 +1,4 @@
-import type { Logger } from '@u7-scl/core/shared';
+import type { Logger } from '@u7-scl/assembly';
 import type { BotTransport } from '../infra/bot-transport';
 import type { LegacyCommandInterceptor } from '../infra/legacy-bot-routes.types';
 import type { OpenSchoolBot } from '../ui/bot/open-school-bot';

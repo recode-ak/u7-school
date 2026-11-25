@@ -1,7 +1,7 @@
 // expect: none
 import * as v from 'valibot';
 import { TaskState } from './task.state';
-import { Err, Ok } from '@u7-scl/core/dmg';
+import { Err, Ok } from 'dmg-core';
 
 export class TaskAr {
   private constructor(private readonly state: v.InferOutput<typeof TaskState>) {}

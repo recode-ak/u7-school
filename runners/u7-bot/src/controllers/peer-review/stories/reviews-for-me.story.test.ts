@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import {
-  assertDialogResponseMarkdownSafe,
-  type BotSession,
-  type DialogResponse,
-} from '@u7-scl/core/ui';
 import { ListMyReviewsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import {
+  assertDialogResponseMarkdownSafe,
+  type BotSession,
+  type DialogResponse,
+} from '../../../legacy-ui';
 import { Routes } from '../../shared/routes';
 import {
   streamNotFound,

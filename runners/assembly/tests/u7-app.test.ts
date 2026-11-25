@@ -9,8 +9,6 @@ import {
 } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import * as Shared from '@u7-scl/core/shared';
-import { ConsoleLogger } from '@u7-scl/core/shared';
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
   CourseModuleDef,
@@ -62,6 +60,8 @@ import {
   Trace,
 } from 'dmg-core/app';
 import { TempDir, testTrace } from 'dmg-core/testing';
+import * as Shared from '../src';
+import { ConsoleLogger } from '../src/console-logger';
 import { U7App } from '../src/u7-app';
 import type { U7AppEnv } from '../src/u7-app.types';
 

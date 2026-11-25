@@ -1,12 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import { appClock, FileReplayStore, U7App } from '@u7-scl/assembly';
 import {
+  appClock,
   ConsoleLogger,
+  FileReplayStore,
   type Logger,
   LogLevel,
   now,
   setGlobalLogger,
-} from '@u7-scl/core/shared';
+  U7App,
+} from '@u7-scl/assembly';
 import { Trace } from 'dmg-core/app';
 import { TELEGRAM_ALLOWED_UPDATES } from 'dmg-ui/tg-bot';
 import { webhookCallback } from 'grammy';

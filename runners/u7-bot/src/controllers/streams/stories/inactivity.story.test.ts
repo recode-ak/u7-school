@@ -1,17 +1,18 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { assertMarkdownV2Safe, type MdText } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  NotificationPayload,
-} from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import { StudentEvents } from '@u7-scl/domain/stream/contract';
 import type { UserView } from '@u7-scl/domain/user/contract';
 import type { EventOf } from 'dmg-core';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import { subscriptionOf } from '../../../core/story.test-kit';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type {
+  BotSession,
+  DialogResponse,
+  NotificationPayload,
+} from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
+import type { MdText } from '../../../shared/markdown';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import { InactivityStory } from './inactivity.story';
 import {

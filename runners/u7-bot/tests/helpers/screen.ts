@@ -1,4 +1,4 @@
-import type { DialogResponse } from '@u7-scl/core/ui';
+import type { DialogResponse } from '../../src/legacy-ui';
 
 /** Кнопка клавиатуры экрана. */
 export type Button = {

@@ -1,14 +1,3 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import type { MenuButton } from '@u7-scl/bot/u7-menu';
-import { md, mdRaw, safeConvert } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  KbButton,
-  UiEventSubscription,
-} from '@u7-scl/core/ui';
-import { eventSubscription } from '@u7-scl/core/ui';
 import {
   CourseModuleDef,
   GetModulePlaceUcDef,
@@ -20,6 +9,17 @@ import {
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import type { EnvelopeOf } from 'dmg-core/app';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type { MenuButton } from '../../../core/u7-menu';
+import type {
+  BotSession,
+  DialogResponse,
+  KbButton,
+  UiEventSubscription,
+} from '../../../legacy-ui';
+import { eventSubscription } from '../../../legacy-ui';
+import { md, mdRaw, safeConvert } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 import { getStudent, type StreamDispatch } from '../shared';
 

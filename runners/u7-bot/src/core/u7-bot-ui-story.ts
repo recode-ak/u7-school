@@ -1,16 +1,3 @@
-import { type MdText, md, mdConcat, mdRaw } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  CommandReaction,
-  CommandUpdate,
-  DialogCache,
-  DialogResponse,
-  KbButton,
-  Page,
-  Paged,
-  ProactiveSender,
-} from '@u7-scl/core/ui';
-import { BotPaginator, BotUiStory } from '@u7-scl/core/ui';
 import {
   GetUsersByIdsUcDef,
   GetUserUcDef,
@@ -27,7 +14,20 @@ import type {
   Timestamp,
   UseCaseErrorOf,
 } from 'dmg-core';
+import type {
+  BotSession,
+  CommandReaction,
+  CommandUpdate,
+  DialogCache,
+  DialogResponse,
+  KbButton,
+  Page,
+  Paged,
+  ProactiveSender,
+} from '../legacy-ui';
+import { BotPaginator, BotUiStory } from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
+import { type MdText, md, mdConcat, mdRaw } from '../shared/markdown';
 import { dispatchModuleUc } from './dispatch-uc';
 import type { U7BotActor, U7BotUiAppResolve } from './u7-bot-app-meta';
 import type { MenuButton } from './u7-menu';

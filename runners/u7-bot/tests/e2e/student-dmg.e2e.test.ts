@@ -1,8 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { LearningController } from '@u7-scl/bot/learning/controller';
-import { MentorController } from '@u7-scl/bot/mentor/controller';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import {
   CompleteStudentUcDef,
   DropStudentUcDef,
@@ -10,13 +6,17 @@ import {
   MarkAbandonedUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import { LearningController } from '../../src/controllers/learning/controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { expectOk, testTrace } from 'dmg-core/testing';
-import { CoursesController } from '../../src/controllers/courses/controller';
+} from '../helpers/test-bot-transport';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 /**

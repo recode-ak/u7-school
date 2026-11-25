@@ -1,4 +1,4 @@
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
+import { U7BotController } from '../../core/u7-bot-controller';
 import { ActivateStreamStory } from './stories/activate-stream';
 import { CreateStreamStory } from './stories/create-stream';
 import { MonitorStory } from './stories/monitor';

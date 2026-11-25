@@ -1,4 +1,5 @@
 export { appClock } from './app-clock';
+export { ConsoleLogger } from './console-logger';
 export type {
   AuditFile,
   AuditIssue,
@@ -6,6 +7,14 @@ export type {
 } from './infra/data-dir-audit';
 export { DataDirAudit } from './infra/data-dir-audit';
 export { FileReplayStore } from './infra/file-replay-store';
+export type { Logger } from './logger';
+export {
+  getGlobalLogger,
+  LogLevel,
+  parseLogLevel,
+  setGlobalLogger,
+} from './logger';
+export { now } from './now';
 export type { School } from './school';
 export {
   createSchool,

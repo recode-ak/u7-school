@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMarkdownV2Safe } from '@u7-scl/core/shared';
 import type { DomainError } from 'dmg-core';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import { buttonsOf, useMockLogger } from './questionnaire-dmg.test-kit';
 import { ucErrorScreen } from './render';
 

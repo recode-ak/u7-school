@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  assertDialogResponseMarkdownSafe,
-  type BotSession,
-  type DialogResponse,
-} from '@u7-scl/core/ui';
-import {
   GetMyCampaignsUcDef,
   ListMyReviewsUcDef,
 } from '@u7-scl/domain/peer-review/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import {
+  assertDialogResponseMarkdownSafe,
+  type BotSession,
+  type DialogResponse,
+} from '../../../legacy-ui';
 import { Routes } from '../../shared/routes';
 import { streamView } from '../../streams/stories/stream-dmg.test-kit';
 import { MyReviewsStory } from './my-reviews.story';

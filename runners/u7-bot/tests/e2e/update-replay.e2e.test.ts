@@ -8,24 +8,24 @@ import {
 } from 'bun:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { CoursesController } from '@u7-scl/bot/courses/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import { md } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
 import {
   ListUserWishesUcDef,
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import type { OperationRecord } from 'dmg-core/app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { U7BotController } from '../../src/core/u7-bot-controller';
+import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
+import type { BotSession, DialogResponse } from '../../src/legacy-ui';
+import { md } from '../../src/shared/markdown';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import type { OperationRecord } from 'dmg-core/app';
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E: `requestId` вызова UC из `update_id` Telegram (D-56 пакета).

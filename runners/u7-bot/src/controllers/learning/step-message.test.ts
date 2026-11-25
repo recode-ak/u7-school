@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { validateMarkdownV2 } from '@u7-scl/core/shared';
+import { validateMarkdownV2 } from '../../shared/markdown-validator';
 import { formatStepMessage } from './shared';
 
 describe('formatStepMessage — режимы student / readOnly / study (TDD)', () => {

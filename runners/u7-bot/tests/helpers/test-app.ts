@@ -1,7 +1,5 @@
-import { TEST_SCHOOL, U7App, type U7CallerResolver } from '@u7-scl/assembly';
-import { ReviewCampaignJsonRepo, ReviewJsonRepo } from '@u7-scl/be-peer-review';
-import { WishJsonRepo } from '@u7-scl/be-wish';
-import { ConsoleLogger } from '@u7-scl/core/shared';
+import type { U7App, U7CallerResolver } from '@u7-scl/assembly';
+import { TestU7App } from '@u7-scl/assembly/testing';
 import {
   type AnyModuleDef,
   type DomainError,
@@ -24,11 +22,11 @@ export interface TestApp {
   /** Резолвер `Caller` приложения — субъект команд DMG из stories */
   callers: U7CallerResolver;
   /** Репозиторий желаний — для проверки статусов в тестах */
-  wishRepo: WishJsonRepo;
+  wishRepo: TestU7App['wishRepo'];
   /** Репозиторий кампаний peer-review — проверка создания кампаний ER */
-  reviewCampaignRepo: ReviewCampaignJsonRepo;
+  reviewCampaignRepo: TestU7App['reviewCampaignRepo'];
   /** Репозиторий отзывов peer-review — проверка сохранённых отзывов UC */
-  reviewRepo: ReviewJsonRepo;
+  reviewRepo: TestU7App['reviewRepo'];
   /** Разовый прогон Job модуля DMG вне расписания */
   runJob<M extends AnyModuleDef>(
     module: M,
@@ -85,15 +83,8 @@ export async function createTestApp(
   const clock = opts.clock
     ? new TestClock(opts.clock.startAt ?? worldAnchor(world))
     : undefined;
-  const app = new U7App(
-    {
-      mode: 'test',
-      dbDir: fixtures.dbDir,
-      communityGroup: TEST_SCHOOL.communityGroup,
-      studentGroup: TEST_SCHOOL.studentGroup,
-      mentors: [...TEST_SCHOOL.mentors],
-    },
-    { logger: new ConsoleLogger() },
+  const { app, wishRepo, reviewCampaignRepo, reviewRepo } = new TestU7App(
+    fixtures.dbDir,
   );
 
   return {
@@ -101,11 +92,9 @@ export async function createTestApp(
     eventBus: app.eventBus,
     callers: app.callers,
     runJob: (module, job) => app.apiApp.runJob(module, job, Trace.forJob(job)),
-    wishRepo: new WishJsonRepo(`${fixtures.dbDir}/wish/wishes.json`),
-    reviewCampaignRepo: new ReviewCampaignJsonRepo(
-      fixtures.peerReview.campaigns,
-    ),
-    reviewRepo: new ReviewJsonRepo(fixtures.peerReview.reviews),
+    wishRepo,
+    reviewCampaignRepo,
+    reviewRepo,
     userByTelegramId: async (telegramId) => {
       const trace = testTrace();
       const caller = await app.callers.resolveByTelegramId(telegramId, trace);

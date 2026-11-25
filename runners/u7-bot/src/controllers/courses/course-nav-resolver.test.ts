@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { presentNavLevel } from '@u7-scl/core/ui';
 import type {
   ContentSnapshot,
   CourseView,
 } from '@u7-scl/domain/course/contract';
+import { presentNavLevel } from '../../legacy-ui';
 import { Routes } from '../shared/routes';
 import {
   type ModuleNavInfo,

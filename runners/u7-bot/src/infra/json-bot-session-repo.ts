@@ -1,5 +1,5 @@
-import type { BotSession, BotSessionRepo } from '@u7-scl/core/ui';
 import * as v from 'valibot';
+import type { BotSession, BotSessionRepo } from '../legacy-ui';
 import { JsonFileRepo } from './json-file-repo';
 
 /**

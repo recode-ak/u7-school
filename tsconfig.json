@@ -18,28 +18,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false,
-    "types": ["bun", "node"],
-    "paths": {
-      "@u7-scl/core/ui": ["./platform/core/src/ui/index.ts"],
-      "@u7-scl/core/shared": ["./platform/core/src/shared/index.ts"],
-      "@u7-scl/bot/u7-bot-controller": [
-        "./runners/u7-bot/src/core/u7-bot-controller.ts"
-      ],
-      "@u7-scl/bot/u7-bot-ui-story": [
-        "./runners/u7-bot/src/core/u7-bot-ui-story.ts"
-      ],
-      "@u7-scl/bot/u7-bot-app-meta": [
-        "./runners/u7-bot/src/core/u7-bot-app-meta.ts"
-      ],
-      "@u7-scl/bot/dispatch-uc": ["./runners/u7-bot/src/core/dispatch-uc.ts"],
-      "@u7-scl/bot/u7-menu": ["./runners/u7-bot/src/core/u7-menu.ts"],
-      "@u7-scl/bot/app/*": ["./runners/u7-bot/src/controllers/app/*"],
-      "@u7-scl/bot/courses/*": ["./runners/u7-bot/src/controllers/courses/*"],
-      "@u7-scl/bot/streams/*": ["./runners/u7-bot/src/controllers/streams/*"],
-      "@u7-scl/bot/learning/*": ["./runners/u7-bot/src/controllers/learning/*"],
-      "@u7-scl/bot/mentor/*": ["./runners/u7-bot/src/controllers/mentor/*"],
-      "@u7-scl/test-helpers/*": ["./runners/u7-bot/tests/helpers/*"]
-    }
+    "types": ["bun", "node"]
   },
   "exclude": ["data/deploy/archive"]
 }

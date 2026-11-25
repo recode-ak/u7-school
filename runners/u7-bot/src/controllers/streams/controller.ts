@@ -1,7 +1,4 @@
-import { dispatchModuleUc } from '@u7-scl/bot/dispatch-uc';
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import { getGlobalLogger, md } from '@u7-scl/core/shared';
-import type { MessengerEvent, MessengerEventReaction } from '@u7-scl/core/ui';
+import { getGlobalLogger } from '@u7-scl/assembly';
 import {
   FindStreamByTelegramGroupUcDef,
   GetStreamMembersUcDef,
@@ -15,6 +12,10 @@ import {
   type UserView,
 } from '@u7-scl/domain/user/contract';
 import type { Command } from 'dmg-core';
+import { dispatchModuleUc } from '../../core/dispatch-uc';
+import { U7BotController } from '../../core/u7-bot-controller';
+import type { MessengerEvent, MessengerEventReaction } from '../../legacy-ui';
+import { md } from '../../shared/markdown';
 import { InactivityStory } from './stories/inactivity.story';
 import { CatalogStory } from './stories/stream-catalog.story';
 import { ViewStreamStory } from './stories/view-stream.story';

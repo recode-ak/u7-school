@@ -1,19 +1,19 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { LearningController } from '@u7-scl/bot/learning/controller';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import {
   GetStudentByUserUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { LearningController } from '../../src/controllers/learning/controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { expectOk, testTrace } from 'dmg-core/testing';
+} from '../helpers/test-bot-transport';
 
 /**
  * E2E самовыхода из учёбы (FR-4, восстановление интерактивности после

@@ -1,4 +1,3 @@
-import { BotRequestContext, UiEventContext } from '@u7-scl/core/ui';
 import type {
   AnyModuleDef,
   Caller,
@@ -8,6 +7,7 @@ import type {
   UseCaseErrorOf,
 } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
+import { BotRequestContext, UiEventContext } from '../legacy-ui';
 import type { U7BotUiAppResolve } from './u7-bot-app-meta';
 import { VisitorId } from './visitor-id';
 

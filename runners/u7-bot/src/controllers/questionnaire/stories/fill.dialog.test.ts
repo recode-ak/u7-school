@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMarkdownV2Safe } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse } from '@u7-scl/core/ui';
 import {
   AbandonUcDef,
   QuestionnaireErrors,
@@ -8,6 +6,8 @@ import {
 } from '@u7-scl/domain/questionnaire/contract';
 import { subscriptionOf } from '../../../core/story.test-kit';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import { FillStory } from './fill.story';
 import {
   buttonsOf,

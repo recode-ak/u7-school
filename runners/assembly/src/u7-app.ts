@@ -30,8 +30,6 @@ import {
 } from '@u7-scl/be-stream';
 import { createUserModule, UserJsonRepo, type UserRepo } from '@u7-scl/be-user';
 import { createWishModule, WishJsonRepo, type WishRepo } from '@u7-scl/be-wish';
-import type { Logger } from '@u7-scl/core/shared';
-import { ConsoleLogger } from '@u7-scl/core/shared';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
@@ -54,8 +52,10 @@ import {
   type ModuleFactory,
 } from 'dmg-core/app';
 import { appClock } from './app-clock';
+import { ConsoleLogger } from './console-logger';
 import { DATA_FILES, JOB_RUNS_FILE, OPLOG_DIR } from './data-layout';
 import { JobRunJsonRepo } from './infra/job-run-json-repo';
+import type { Logger } from './logger';
 import { createSchool, type School, TEST_SCHOOL } from './school';
 import type { U7AppEnv, U7AppPorts, U7AppResolver } from './u7-app.types';
 import { U7CallerResolver } from './u7-caller-resolver';

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateMarkdownV2 } from '@u7-scl/core/shared';
 import { formatStepMessage } from '../../src/controllers/learning/shared';
+import { validateMarkdownV2 } from '../../src/shared/markdown-validator';
 
 /**
  * Регресс-защита контента: каждый шаг курса должен рендериться в валидный

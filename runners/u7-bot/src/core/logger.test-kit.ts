@@ -1,5 +1,5 @@
 import { mock } from 'bun:test';
-import type { Logger } from '@u7-scl/core/shared';
+import type { Logger } from '@u7-scl/assembly';
 
 /** `Logger` из `mock`-функций: тесты проверяют `toHaveBeenCalled*`. */
 export function mockLogger(): Logger & {

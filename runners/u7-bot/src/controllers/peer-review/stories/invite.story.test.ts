@@ -1,5 +1,4 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { assertMarkdownV2Safe, type MdText } from '@u7-scl/core/shared';
 import { ReviewCampaignEvents } from '@u7-scl/domain/peer-review/contract';
 import {
   GetUsersByIdsUcDef,
@@ -7,6 +6,8 @@ import {
   type UserView,
 } from '@u7-scl/domain/user/contract';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
+import type { MdText } from '../../../shared/markdown';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import {
   dmgDispatch,
   streamNotFound,

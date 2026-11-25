@@ -1,9 +1,9 @@
-import { type MdText, md } from '@u7-scl/core/shared';
 import type {
   ReviewDirection,
   StudentOutcome,
 } from '@u7-scl/domain/peer-review/contract';
 import type { LocalZone } from '@u7-scl/kernel';
+import { type MdText, md } from '../../../shared/markdown';
 
 /** Общий рендер отзыва для сторей чтения (S07 «Отзывы потока», S08 «Отзывы мне»). */
 

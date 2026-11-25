@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import type { BotSession } from '@u7-scl/core/ui';
 import { userActor } from '../../core/user-actor.test-kit';
+import type { BotSession } from '../../legacy-ui';
 import { testCallers } from '../peer-review/stories/peer-review-dmg.test-kit';
 import { StreamsController } from './controller';
 import { dmgDispatch, streamView } from './stories/stream-dmg.test-kit';

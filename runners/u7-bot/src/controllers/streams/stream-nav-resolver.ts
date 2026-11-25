@@ -1,3 +1,4 @@
+import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
   formatNavAddress,
   formatStepBody,
@@ -5,8 +6,7 @@ import {
   type NavLevel,
   parseNavAddress,
   type StepContentData,
-} from '@u7-scl/core/ui';
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
+} from '../../legacy-ui';
 
 export type StreamNavMode = 'mentor' | 'viewer';
 

@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import { LegacySchoolHub } from '../helpers/legacy-school-hub';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 
 /**
  * Интеграционный тест S01: витрина потоков (CatalogStory).

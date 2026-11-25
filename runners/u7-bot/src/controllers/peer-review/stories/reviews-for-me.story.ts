@@ -1,7 +1,3 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import { type MdText, md } from '@u7-scl/core/shared';
-import type { BotSession, DialogResponse, KbButton } from '@u7-scl/core/ui';
 import {
   ListMyReviewsUcDef,
   PeerReviewModuleDef,
@@ -10,6 +6,10 @@ import {
   GetStreamUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
+import { type MdText, md } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 import { renderReviewCard } from './review-render';
 

@@ -1,21 +1,4 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { U7BotUiStory } from '@u7-scl/bot/u7-bot-ui-story';
-import {
-  type MdText,
-  md,
-  mdConcat,
-  mdInlineCode,
-  mdJoin,
-  now,
-} from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  CommandReaction,
-  CommandUpdate,
-  DialogResponse,
-  KbButton,
-  MessageUpdate,
-} from '@u7-scl/core/ui';
+import { now } from '@u7-scl/assembly';
 import {
   CourseModuleDef,
   GetModuleUcDef,
@@ -27,6 +10,23 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import type { InputOf } from 'dmg-core';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
+import type {
+  BotSession,
+  CommandReaction,
+  CommandUpdate,
+  DialogResponse,
+  KbButton,
+  MessageUpdate,
+} from '../../../legacy-ui';
+import {
+  type MdText,
+  md,
+  mdConcat,
+  mdInlineCode,
+  mdJoin,
+} from '../../../shared/markdown';
 
 /** Контекст wizard-а создания потока (живёт в dialog.input.context) */
 interface CreateStreamWizardContext {

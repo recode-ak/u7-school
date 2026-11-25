@@ -1,4 +1,4 @@
-import type { Logger } from '@u7-scl/core/shared';
+import type { Logger } from '@u7-scl/assembly';
 import type { Composer } from 'grammy';
 import type { BotContext } from '../context';
 import type { BotTransport } from './bot-transport';

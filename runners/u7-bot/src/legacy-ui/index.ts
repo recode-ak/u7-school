@@ -1,3 +1,8 @@
+/**
+ * Старый механизм UI бота (D-OS-5): контроллеры, story, сессии, навигация
+ * по контенту. Живёт в раннере, пока на нём есть контроллеры; уходит со
+ * снятием моста перехода на `dmg-ui`.
+ */
 export * from './bot/app-types';
 export * from './bot/bot-controller';
 export * from './bot/bot-request-context';

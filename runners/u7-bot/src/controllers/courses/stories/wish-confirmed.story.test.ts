@@ -1,11 +1,12 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { assertMarkdownV2Safe, type MdText } from '@u7-scl/core/shared';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef, type UserView } from '@u7-scl/domain/user/contract';
 import { WishEvents } from '@u7-scl/domain/wish/contract';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import { subscriptionOf } from '../../../core/story.test-kit';
+import type { MdText } from '../../../shared/markdown';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import {
   courseNotFound,
   dmgDispatch,

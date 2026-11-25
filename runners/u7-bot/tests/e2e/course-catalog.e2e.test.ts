@@ -6,16 +6,16 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { CoursesController } from '@u7-scl/bot/courses/controller';
-import type { DialogResponse } from '@u7-scl/core/ui';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { Screen } from '../helpers/screen';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';

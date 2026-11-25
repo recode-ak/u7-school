@@ -1,19 +1,19 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
 import {
   CreateReviewUcDef,
   PeerReviewModuleDef,
 } from '@u7-scl/domain/peer-review/contract';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
+import { testTrace } from 'dmg-core/testing';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { PeerReviewController } from '../../src/controllers/peer-review/controller';
+import { completeStudent } from '../helpers/student-fate';
+import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   pressedCode,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { waitUntil } from '@u7-scl/test-helpers/wait-until';
-import { testTrace } from 'dmg-core/testing';
-import { PeerReviewController } from '../../src/controllers/peer-review/controller';
-import { completeStudent } from '../helpers/student-fate';
+} from '../helpers/test-bot-transport';
+import { waitUntil } from '../helpers/wait-until';
 
 /**
  * E2E «Отзывы мне» (S08):

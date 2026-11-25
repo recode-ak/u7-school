@@ -6,18 +6,18 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { CoursesController } from '@u7-scl/bot/courses/controller';
-import { MentorController } from '@u7-scl/bot/mentor/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { md, mdRaw } from '@u7-scl/core/shared';
-import type { DialogResponse } from '@u7-scl/core/ui';
-import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
 import { TempDir } from 'dmg-core/testing';
 import type { Api } from 'grammy';
 import type { BotContext } from '../../src/context';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { BotTransport } from '../../src/infra/bot-transport';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { md, mdRaw } from '../../src/shared/markdown';
+import { LegacySchoolHub } from '../helpers/legacy-school-hub';
 import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,

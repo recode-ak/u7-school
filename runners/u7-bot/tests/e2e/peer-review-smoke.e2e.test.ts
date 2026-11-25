@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import * as Shared from '@u7-scl/core/shared';
+import * as Shared from '@u7-scl/assembly';
 import {
   GetMyCampaignsUcDef,
   PeerReviewModuleDef,
 } from '@u7-scl/domain/peer-review/contract';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
-import { waitUntil } from '@u7-scl/test-helpers/wait-until';
 import { testTrace } from 'dmg-core/testing';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { completeStudent } from '../helpers/student-fate';
+import { createTestApp, type TestApp } from '../helpers/test-app';
+import { waitUntil } from '../helpers/wait-until';
 
 /**
  * Smoke сквозной склейки peer-review на тестовом стенде (Фаза 6, задача 1):

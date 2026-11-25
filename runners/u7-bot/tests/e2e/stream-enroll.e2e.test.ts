@@ -6,23 +6,23 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { StreamsController } from '@u7-scl/bot/streams/controller';
-import type { DialogResponse } from '@u7-scl/core/ui';
 import {
   GetStudentByUserUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import { testTrace } from 'dmg-core/testing';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { StreamsController } from '../../src/controllers/streams/controller';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { LegacySchoolHub } from '../helpers/legacy-school-hub';
+import { Screen } from '../helpers/screen';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   screensNewFirst,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { testTrace } from 'dmg-core/testing';
+} from '../helpers/test-bot-transport';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';

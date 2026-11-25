@@ -6,9 +6,9 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import type { MessengerEvent } from '@u7-scl/core/ui';
-import { LegacySchoolHub } from '@u7-scl/test-helpers/legacy-school-hub';
+import { AppController } from '../../src/controllers/app/app-controller';
+import type { MessengerEvent } from '../../src/legacy-ui';
+import { LegacySchoolHub } from './legacy-school-hub';
 import { createTestApp, type TestApp } from './test-app';
 import {
   createTestBotTransport,

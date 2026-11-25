@@ -1,13 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { TEST_SCHOOL, type U7App } from '@u7-scl/assembly';
-import type { U7BotController } from '@u7-scl/bot/u7-bot-controller';
-import { ConsoleLogger } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  DialogState,
-  KeyboardDescription,
-} from '@u7-scl/core/ui';
+import { ConsoleLogger, TEST_SCHOOL, type U7App } from '@u7-scl/assembly';
 import { InProcEventBus } from 'dmg-core/app';
 import type { Api } from 'grammy';
 import type { BotContext } from '../../src/context';
@@ -15,8 +7,15 @@ import type {
   U7BotActor,
   U7BotUiAppResolve,
 } from '../../src/core/u7-bot-app-meta';
+import type { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiApp } from '../../src/core/ui-app';
 import { BotTransport } from '../../src/infra/bot-transport';
+import type {
+  BotSession,
+  DialogResponse,
+  DialogState,
+  KeyboardDescription,
+} from '../../src/legacy-ui';
 import type { TestApp } from './test-app';
 import { waitUntil } from './wait-until';
 

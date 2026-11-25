@@ -1,9 +1,9 @@
-import { getGlobalLogger, type Logger } from '@u7-scl/core/shared';
+import { getGlobalLogger, type Logger } from '@u7-scl/assembly';
 import {
   BotController,
   type DialogCache,
   type ProactiveSender,
-} from '@u7-scl/core/ui';
+} from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
 import type { U7BotActor, U7BotUiAppResolve } from './u7-bot-app-meta';
 import type { U7BotUiStory } from './u7-bot-ui-story';

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { LogLevel, setGlobalLogger } from '@u7-scl/core/shared';
-import type { CommandReaction, CommandUpdate } from '@u7-scl/core/ui';
+import { LogLevel, setGlobalLogger } from '@u7-scl/assembly';
 import { mockLogger } from '../../core/logger.test-kit';
 import { userActor } from '../../core/user-actor.test-kit';
+import type { CommandReaction, CommandUpdate } from '../../legacy-ui';
+import { AppController } from './app-controller';
 
 const SCHOOL_URL = 'https://t.me/u7_school_group';
 

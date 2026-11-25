@@ -1,14 +1,3 @@
-import { md } from '@u7-scl/core/shared';
-import {
-  type BotSession,
-  type CommandReaction,
-  type CommandUpdate,
-  type DialogResponse,
-  eventSubscription,
-  type KbButton,
-  type MessageUpdate,
-  type UiEventSubscription,
-} from '@u7-scl/core/ui';
 import {
   AbandonUcDef,
   GetCurrentUcDef,
@@ -21,6 +10,17 @@ import {
 import type { DomainError } from 'dmg-core';
 import type { EnvelopeOf } from 'dmg-core/app';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import {
+  type BotSession,
+  type CommandReaction,
+  type CommandUpdate,
+  type DialogResponse,
+  eventSubscription,
+  type KbButton,
+  type MessageUpdate,
+  type UiEventSubscription,
+} from '../../../legacy-ui';
+import { md } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 import { Routes } from '../../shared/routes';
 import { QuestionnaireStory } from './questionnaire-story';

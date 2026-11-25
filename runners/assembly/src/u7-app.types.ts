@@ -1,5 +1,5 @@
-import type { Logger } from '@u7-scl/core/shared';
 import type { AppMode, EventBus, ReplayStore } from 'dmg-core/app';
+import type { Logger } from './logger';
 import type { School } from './school';
 
 /**

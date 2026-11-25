@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
 import {
   CancelWishUcDef,
   ListUserWishesUcDef,
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
 import { expectOk, testTrace } from 'dmg-core/testing';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 
 /**
  * Интеграционный тест чтения и перезаписи записей желаний без `updatedAt` и

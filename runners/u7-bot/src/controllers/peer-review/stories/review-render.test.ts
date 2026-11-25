@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMarkdownV2Safe } from '@u7-scl/core/shared';
 import { LocalZone } from '@u7-scl/kernel';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import {
   authorLabel,
   OUTCOME_LABELS,

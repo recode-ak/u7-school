@@ -1,5 +1,10 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { mdRaw, setGlobalLogger } from '@u7-scl/core/shared';
+import { setGlobalLogger } from '@u7-scl/assembly';
+import { GuestCaller } from 'dmg-core';
+import type { Api } from 'grammy';
+import type { BotContext } from '../context';
+import { requestTrace } from '../core/dispatch-uc';
+import { mockLogger } from '../core/logger.test-kit';
 import {
   BotController,
   BotRequestContext,
@@ -10,12 +15,8 @@ import {
   type DialogResponse,
   type KeyboardDescription,
   type Screen,
-} from '@u7-scl/core/ui';
-import { GuestCaller } from 'dmg-core';
-import type { Api } from 'grammy';
-import type { BotContext } from '../context';
-import { requestTrace } from '../core/dispatch-uc';
-import { mockLogger } from '../core/logger.test-kit';
+} from '../legacy-ui';
+import { mdRaw } from '../shared/markdown';
 import type { DialogUiAppPort } from './bot-transport';
 import { BotTransport, parseCommandText } from './bot-transport';
 import { kb, makeCtx, makeUiApp } from './bot-transport.test-kit';

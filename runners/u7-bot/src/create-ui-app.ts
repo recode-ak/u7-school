@@ -1,8 +1,8 @@
 import type { U7App } from '@u7-scl/assembly';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { getGlobalLogger } from '@u7-scl/core/shared';
+import { getGlobalLogger } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
+import { AppController } from './controllers/app/app-controller';
 import { CoursesController } from './controllers/courses/controller';
 import { LearningController } from './controllers/learning/controller';
 import { MentorController } from './controllers/mentor/controller';

@@ -1,4 +1,4 @@
-import { U7BotController } from '@u7-scl/bot/u7-bot-controller';
+import { U7BotController } from '../../core/u7-bot-controller';
 import { CourseCatalogStory } from './stories/course-catalog.story';
 import { WishConfirmedStory } from './stories/wish-confirmed.story';
 import { WishInviteStory } from './stories/wish-invite.story';

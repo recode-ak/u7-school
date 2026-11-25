@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import type {
-  BotSession,
-  CommandUpdate,
-  DialogResponse,
-} from '@u7-scl/core/ui';
-import { assertDialogResponseMarkdownSafe } from '@u7-scl/core/ui';
 import { CourseModuleDef, ModuleErrors } from '@u7-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type {
+  BotSession,
+  CommandUpdate,
+  DialogResponse,
+} from '../../../legacy-ui';
+import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import {
   dmgDispatch,
   type Refusal,

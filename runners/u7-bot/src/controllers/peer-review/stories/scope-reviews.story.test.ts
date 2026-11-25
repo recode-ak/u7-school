@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { userActor } from '../../../core/user-actor.test-kit';
 import {
   assertDialogResponseMarkdownSafe,
   type BotSession,
   type DialogResponse,
-} from '@u7-scl/core/ui';
-import { userActor } from '../../../core/user-actor.test-kit';
+} from '../../../legacy-ui';
 import { streamView } from '../../streams/stories/stream-dmg.test-kit';
 import {
   peerReviewDispatch,

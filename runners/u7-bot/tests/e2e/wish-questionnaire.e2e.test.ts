@@ -6,11 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { CoursesController } from '@u7-scl/bot/courses/controller';
-import { LearningController } from '@u7-scl/bot/learning/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import type { DialogResponse } from '@u7-scl/core/ui';
 import {
   GetQuestionnairesByUserUcDef,
   QuestionnaireModuleDef,
@@ -19,23 +14,28 @@ import {
 import { StreamEvents, StudentEvents } from '@u7-scl/domain/stream/contract';
 import { WishEvents } from '@u7-scl/domain/wish/contract';
 import type { WishStatus } from '@u7-scl/domain/wish/testing';
-import { envelopeOf } from '@u7-scl/test-helpers/envelope-of';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import type { TestApp } from '@u7-scl/test-helpers/test-app';
-import { createTestApp } from '@u7-scl/test-helpers/test-app';
+import type { AnyEventDef } from 'dmg-core';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import * as v from 'valibot';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { CoursesController } from '../../src/controllers/courses/controller';
+import { LearningController } from '../../src/controllers/learning/controller';
+import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { envelopeOf } from '../helpers/envelope-of';
+import { Screen } from '../helpers/screen';
+import type { TestApp } from '../helpers/test-app';
+import { createTestApp } from '../helpers/test-app';
 import type {
   SentMessage,
   TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
+} from '../helpers/test-bot-transport';
 import {
   createTestBotTransport,
   pressedCode,
   screensNewFirst,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import type { AnyEventDef } from 'dmg-core';
-import { expectOk, testTrace } from 'dmg-core/testing';
-import * as v from 'valibot';
-import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
+} from '../helpers/test-bot-transport';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 /**

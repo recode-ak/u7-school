@@ -1,6 +1,6 @@
 import { mock } from 'bun:test';
-import { mdRaw } from '@u7-scl/core/shared';
 import type { BotContext } from '../context';
+import { mdRaw } from '../shared/markdown';
 import type { DialogUiAppPort } from './bot-transport';
 
 /** Мок uiApp-порта транспорта: по умолчанию handle* отвечают простым экраном. */

@@ -6,23 +6,23 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { AppController } from '@u7-scl/bot/app/app-controller';
-import { MentorController } from '@u7-scl/bot/mentor/controller';
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import type { DialogResponse } from '@u7-scl/core/ui';
 import {
   GetStreamUcDef,
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { Role } from '@u7-scl/domain/user/testing';
-import { Screen } from '@u7-scl/test-helpers/screen';
-import { createTestApp, type TestApp } from '@u7-scl/test-helpers/test-app';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import { AppController } from '../../src/controllers/app/app-controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
+import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
+import type { DialogResponse } from '../../src/legacy-ui';
+import { Screen } from '../helpers/screen';
+import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
-} from '@u7-scl/test-helpers/test-bot-transport';
-import { expectOk, testTrace } from 'dmg-core/testing';
+} from '../helpers/test-bot-transport';
 import type {
   PersonDef,
   StreamDef,

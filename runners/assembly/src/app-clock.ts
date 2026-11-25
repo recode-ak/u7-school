@@ -1,5 +1,5 @@
-import { now } from '@u7-scl/core/shared';
 import type { Clock } from 'dmg-core/app';
+import { now } from './now';
 
 /**
  * Часы корня сборки (D-34): единственная точка чтения системных часов —

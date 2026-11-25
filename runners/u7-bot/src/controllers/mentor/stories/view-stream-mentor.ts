@@ -1,11 +1,3 @@
-import type { U7BotActor } from '@u7-scl/bot/u7-bot-app-meta';
-import { md } from '@u7-scl/core/shared';
-import type {
-  BotSession,
-  DialogResponse,
-  KbButton,
-  KeyboardDescription,
-} from '@u7-scl/core/ui';
 import {
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
@@ -15,6 +7,14 @@ import {
   StreamModuleDef,
   type StreamWithRights,
 } from '@u7-scl/domain/stream/contract';
+import type { U7BotActor } from '../../../core/u7-bot-app-meta';
+import type {
+  BotSession,
+  DialogResponse,
+  KbButton,
+  KeyboardDescription,
+} from '../../../legacy-ui';
+import { md } from '../../../shared/markdown';
 import { ViewStreamStory } from '../../streams/stories/view-stream.story';
 
 /**

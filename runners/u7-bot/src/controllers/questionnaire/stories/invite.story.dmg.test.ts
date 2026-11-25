@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMarkdownV2Safe } from '@u7-scl/core/shared';
-import type { BotSession } from '@u7-scl/core/ui';
 import {
   QuestionnaireErrors,
   QuestionnaireEvents,
 } from '@u7-scl/domain/questionnaire/contract';
 import { subscriptionOf } from '../../../core/story.test-kit';
 import { userActor } from '../../../core/user-actor.test-kit';
+import type { BotSession } from '../../../legacy-ui';
+import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import { InviteStory } from './invite.story';
 import {
   buttonsOf,

@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ConsoleLogger } from '@u7-scl/core/shared';
 import {
   CreateReviewUcDef,
   PeerReviewModuleDef,
@@ -25,6 +24,7 @@ import { userSubject } from '@u7-scl/domain/user/testing';
 import { type OperationRef, SystemCaller, UserCaller } from 'dmg-core';
 import type { OperationRecord } from 'dmg-core/app';
 import { TempDir, testTrace } from 'dmg-core/testing';
+import { ConsoleLogger } from '../src/console-logger';
 import { U7App } from '../src/u7-app';
 import type { U7AppEnv } from '../src/u7-app.types';
 

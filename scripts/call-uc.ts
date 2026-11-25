@@ -36,8 +36,7 @@
  * actorId можно переопределить третьим аргументом.
  */
 
-import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import { ConsoleLogger } from '@u7-scl/core/shared';
+import { ConsoleLogger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';

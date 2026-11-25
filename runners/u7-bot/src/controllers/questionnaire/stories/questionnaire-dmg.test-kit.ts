@@ -1,11 +1,5 @@
 import { afterEach, beforeEach, mock } from 'bun:test';
-import {
-  type Logger,
-  LogLevel,
-  type MdText,
-  setGlobalLogger,
-} from '@u7-scl/core/shared';
-import type { DialogResponse } from '@u7-scl/core/ui';
+import { type Logger, LogLevel, setGlobalLogger } from '@u7-scl/assembly';
 import {
   type QuestionnaireActionResponse,
   QuestionnaireEvents,
@@ -18,6 +12,8 @@ import {
 } from '@u7-scl/domain/user/contract';
 import type { AnyEventDef, EventOf } from 'dmg-core';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
+import type { DialogResponse } from '../../../legacy-ui';
+import type { MdText } from '../../../shared/markdown';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import {
   dmgDispatch as baseDmgDispatch,

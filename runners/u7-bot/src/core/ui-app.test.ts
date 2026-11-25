@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { LogLevel, setGlobalLogger, TEST_SCHOOL } from '@u7-scl/assembly';
 import {
-  LogLevel,
-  type MdText,
-  md,
-  setGlobalLogger,
-} from '@u7-scl/core/shared';
+  GetUserByTelegramIdUcDef,
+  RegisterGuestUcDef,
+} from '@u7-scl/domain/user/contract';
+import { AppController } from '../controllers/app/app-controller';
 import {
   assertDialogResponseMarkdownSafe,
   type BotSession,
@@ -13,13 +12,9 @@ import {
   type CommandUpdate,
   type DialogResponse,
   type MessengerEvent,
-} from '@u7-scl/core/ui';
-import {
-  GetUserByTelegramIdUcDef,
-  RegisterGuestUcDef,
-} from '@u7-scl/domain/user/contract';
-import { AppController } from '../controllers/app/app-controller';
+} from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
+import { type MdText, md } from '../shared/markdown';
 import { mockLogger } from './logger.test-kit';
 import type { U7BotActor } from './u7-bot-app-meta';
 import { U7BotController } from './u7-bot-controller';

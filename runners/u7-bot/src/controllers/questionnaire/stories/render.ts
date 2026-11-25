@@ -1,12 +1,9 @@
-import {
-  escapeMarkdown,
-  getGlobalLogger,
-  type MdText,
-  md,
-  mdConcat,
-  mdJoin,
-  mdRaw,
-} from '@u7-scl/core/shared';
+import { getGlobalLogger } from '@u7-scl/assembly';
+import type {
+  Question,
+  QuestionnaireActionResponse,
+} from '@u7-scl/domain/questionnaire/contract';
+import type { DomainError } from 'dmg-core';
 import {
   btn,
   type DialogResponse,
@@ -15,12 +12,15 @@ import {
   kb,
   screen,
   warn,
-} from '@u7-scl/core/ui';
-import type {
-  Question,
-  QuestionnaireActionResponse,
-} from '@u7-scl/domain/questionnaire/contract';
-import type { DomainError } from 'dmg-core';
+} from '../../../legacy-ui';
+import {
+  escapeMarkdown,
+  type MdText,
+  md,
+  mdConcat,
+  mdJoin,
+  mdRaw,
+} from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
 
 /**
