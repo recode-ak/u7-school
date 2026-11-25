@@ -19,6 +19,8 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф3 | Форма экспорта входа | именованный `export const gen: GenProvider` (не `default`): вход открыт для будущих точек расширения | дёшево до `v0.9.0` |
 | Ф3 | Разбор аргументов и план | один метод `plan(args, ctx)` (не `parse` + `plan`): без параметр-типа в массиве видов | дёшево до `v0.9.0` |
 | Ф3 | Где импортировать вход | только в `gen`; `sync`/`check` чужой код не исполняют | дёшево: перенос в `load` |
+| Ф3 | `GenError` в отдельном файле (отступление автора) | `src/gen/gen-error.ts`, реэкспорт из `cli.ts`: без цикла значений `cli` ↔ `gen-flags` | дёшево |
+| Ф3 | Ревью: асинхронный `plan` поставщика — необработанное отклонение | принято как дефект поставщика; в гайде Ф4 — «`plan` синхронный» | дёшево: гасить `then` |
 | Ф2 | Утверждение `toContain('dmg-core@1.2.3')` в прежнем тесте `marker` | снято: перекрыто точной строкой — согласованное отступление от критерия «без смены утверждений» | дёшево |
 
 ## Пилот ролей
@@ -34,6 +36,9 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф2 | реализация | `general-purpose` Opus | ≈115k, 5 мин (по прототипу); две доработки по ревью ≈20k |
 | Ф2 | ревью | `dmg-reviewer` Opus | ≈102k, 5 мин; 0 error, 5 major (CODE-04 `Р-NN` в коде, TST-08 дубли) — закрыты; повтор — 2 minor закрыты |
 | Ф3 | бриф | `dmg-tech-lead` Opus high | ≈192k, 12 мин; +3 новых файла `src/gen` (`gen-kinds`, `gen-flags`, `gen-provider.types`), 25 red-сценариев, удалений нет |
+| Ф3 | red | `dmg-test-designer` Sonnet high | ≈108k, 4 мин; сценарии 1–25 + `gen-flags.test.ts`; прототип в scratchpad — 605 / 0 |
+| Ф3 | реализация | `general-purpose` Opus | ≈122k, 6 мин; без эскалаций; +2 файла (`gen-error.ts`, `gen-kinds.types.ts`); правка JSDoc по ревью |
+| Ф3 | ревью | `dmg-reviewer` Opus | ≈105k, 5 мин; 0 error, 1 major (TST-08), 4 minor — закрыты `dmg-test-designer` (≈7k) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -51,3 +56,8 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф2 | `dmg-core-cli.test.ts`: `describe('PackageSource')` (2 теста) | перенос | разбор поставки пакета → `package-source.test.ts`, «пакет dmg-core» |
 | Ф2 | `marker.test.ts`: `toContain('dmg-core@1.2.3')` | снято | → точная строка `comment` в «метка dmg-core — строка прежняя целиком» |
 | Ф2 | новые red: CLI «скил поставщика = скил dmg-core», «scoped-поставщик», «agents/common.md» (CLI); `package-set` «две роли у поставщиков», «общий блок»; `provider-package` «пакет без входа»; `package-source` «нет обоих каталогов» | удалены по ревью | → `package-set.test.ts` (конфликты), `marker.test.ts` и `provider-package.test.ts` (scoped), unit `package-source.test.ts` (`common.md`, каталоги), «пакета нет» (тот же отказ резолвера), сквозной CLI (общий блок) |
+| Ф3 | `gen-flags.test.ts`: «позиционные в порядке ввода», «неизвестная опция» (новые, сверх брифа) | удалены по ревью | → `cli.test.ts` («опции», «uc: …», «ошибки на русском»), `main.test.ts` (позиционные вида поставщика, неизвестная опция с поставщиком) |
+| Ф3 | `main.test.ts`: «вид поставщика, --write» (новый) | удалён по ревью | запись и зависимость корня → CLI «вид фикстуры с --write»; вывод «Изменён» → тесты своих видов того же файла |
+| Ф3 | `main.test.ts`: `toContain(block)`, предусловие `not.toBeInstanceOf(GenError)` | сняты по ревью | блок → `gen-kinds.test.ts`; предусловие — свойство самого теста |
+| Ф3 | `dmg-core-cli.providers.test.ts`: «неизвестный вид с фикстурой — подсказка» (новый) | удалён по ревью | транзит по слоям → `gen-kinds.test.ts` (USAGE), `main.test.ts` (usage с поставщиком), CLI «--write» (каталог доходит до `runGen`) |
+| Ф3 | `layout.test.ts`: «root — корень проекта» (новый) | удалён по ревью | тавтология → путь `package.json` корня в `main.test.ts` «dry-run» |
