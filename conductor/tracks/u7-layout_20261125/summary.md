@@ -30,6 +30,7 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md). Итог тр�
 | Ф4 | `arch-check` (4), `domain-arch` (2) | переписаны | `ARCH_APPS` без `ExampleArch` (дубль теста пакета), граф через `normalize`, `runProjectChecks`; `layout` из `gen`; ARC-08 раннера — на мини-монорепо |
 | Ф4 | `lint-rules`: `backend/user/src/arc-06`, `runners/assembly/src/arc-07-{app,domain,entry}`, `runners/u7-bot/src/arc-08` | удалены | override сняты; ARC-06/07/08 — `LayerChecker` (мутация 14); позитивный `arc-07-entry` — настоящий `u7-app.ts` |
 | Ф4 | `lint-rules`: `platform/domain/src/m/task.events` (DOM-01 `…/state`) | удалён | недостижимый запрет: входа нет (TS2307) |
+| Ф4 | `arch-check`: «граф dependsOn домена» | перенесён | дубль `*.module.test.ts` домена (ревью); своё — `dossier: []` и «`dependsOn` в составе» → `platform/domain/src/open-school.app.test.ts` |
 | Ф4 | — | новые | `lint-rules`: `backend/wish/src/tst-07`, `platform/kernel/src/dom-14`; `domain-arch`: ARC-14, ARC-15, ARC-16 (мост), ARC-08 на `Monorepo` |
 
 Число тестов: Ф0 — 3693 → 3728; Ф1 — 3728 → 3726 (−4 + 1 фикстура + 1 тест по ревью); Ф2 — 3726 (удалений и новых нет). Ф3 — 3726 → 3725 (−1 фикстура линтера `platform/core`). Ф4 — 3725 → 3680 (−37 `domain-check`, −7 `package-entries`, −1 `assemblyPackages`, −6 фикстур; +2 фикстуры, +3 `domain-arch`, +1 перенос в сканер).

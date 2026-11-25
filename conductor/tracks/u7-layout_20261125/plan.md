@@ -144,12 +144,15 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] Разбор Р-7 с таблицей TST-08: снимаются `checkDomainImports`, `checkModuleImports`, `checkContractImports`, `checkDomainDirs`, `checkDomainGraph`, `assemblyPackages`, `readAppSources`, `PackageEntries` (дубль `tsc` и ARC-15, Т-3), `ExampleArch`, переопределения ARC-06/07/08 в `biome`; остаются `DebtChecker`, `UiCodeScanner`; тестов 3725 → 3680
     - [x] `biome` по карте линтера `monorepo` (+ расширения, `C-DEBT-60`); `gen:e2e` — во временной копии со ссылками `node_modules`, `Monorepo` — в red-тестах (Т-6)
     - [x] Мост ARC-16: `TEST_SCHOOL` во входе графа (`open-school-bot.graph.ts:5`) — вход `@u7-scl/assembly/school` до Ф5
-- [ ] Task: Версия (Скрипт 1 брифа, оркестратор; flash не нужен): `#v0.8.0` во всех `package.json`, `bun install`, `bun run dmg:sync`, `bun run agents:sync`, ключи `gen`
-- [ ] Task: Red-тесты (`dmg-test-designer`, Opus high): на проекте ловятся ARC-14 (необъявленный импорт), ARC-15 (путь за границу), ARC-16 (`be-*` во входе графа); тесты снятых проверок — удаление со строкой TST-08
-- [ ] Task: Правки (Скрипт 2 брифа, оркестратор): `biome.json`, `lint-fixtures`, снятие `domain-check`/`package-entries`, мост ARC-16, `exports: {}` бота, `C-DEBT-60`
-- [ ] Task: Реализация (автор, Opus high): `domain-arch.ts` (`OpenSchoolArch`), `arch-check.ts` (`runProjectChecks`), `ui-code-scanner.ts`, `gen-e2e.e2e.ts`; документы О-5 (список ARC-14 пуст — расхождение 2 брифа)
-- [ ] Task: Ревью (`dmg-reviewer`, high)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: dmg-core 0.8.0 и arch:check' (Protocol in workflow.md)
+- [x] Task: Версия (Скрипт 1 брифа, оркестратор; flash не нужен): `#v0.8.0` во всех `package.json`, `bun install`, `bun run dmg:sync`, `bun run agents:sync`, ключи `gen` `8b51fb8`
+- [x] Task: Red-тесты (`dmg-test-designer`, Opus high): на проекте ловятся ARC-14 (необъявленный импорт), ARC-15 (путь за границу), ARC-16 (`be-*` во входе графа); тесты снятых проверок — удаление со строкой TST-08 `8b51fb8`
+    - red 0/3 (нет `OpenSchoolArch`, `./domain-check`); патч прототипа не читал; Т-4 — все снятые тесты в таблице
+- [x] Task: Правки (Скрипт 2 брифа, оркестратор): `biome.json`, `lint-fixtures`, снятие `domain-check`/`package-entries`, мост ARC-16, `exports: {}` бота, `C-DEBT-60` `8b51fb8`
+- [x] Task: Реализация (вариант «прототип брифа как реализация», `agents.md` §10; автор не вызывался): `domain-arch.ts` (`OpenSchoolArch`), `arch-check.ts` (`runProjectChecks`), `ui-code-scanner.ts`, `gen-e2e.e2e.ts`; документы О-5 (список ARC-14 пуст — расхождение 2 брифа) `8b51fb8`, `c9c4a66`
+    - код — 4 прод-файла `reference-author.patch` поверх независимых тестов: 25/0; 3680/0, `graph-diff` 0, капсула 8/8, мутации 17 × ок + 9 пробел (В-1, `q_910v7jb6lk` → патч 0.8.1 в Ф5)
+- [x] Task: Ревью (`dmg-reviewer`, high) `379674d`
+    - error нет; major — таблица `gen` в `naming.md`; minor — `biome` (скрипты бота, порядок), JSDoc, `gen:e2e` из `GenLayout`, фикстура; вопросы: `runners` списком → Ф5, граф `dependsOn` → тест домена; отчёты — в конце брифа
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: dmg-core 0.8.0 и arch:check' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный на `dmg-core` 0.8.0; `arch:check` без нарушений; `dmg:check` чист;
