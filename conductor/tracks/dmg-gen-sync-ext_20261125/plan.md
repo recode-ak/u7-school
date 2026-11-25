@@ -82,7 +82,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - критерий 1 spec в части `sync`: скил и роль фикстуры доставлены с её меткой, конфликт — отказ, убранный пакет — `stale`;
 - формат метки `dmg-core@…` не изменился.
 
-## Фаза 3: `dmg-core` — `gen` от поставщиков
+## Фаза 3: `dmg-core` — `gen` от поставщиков [checkpoint: d96043419]
 
 - [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
     - [x] Форма вида и поставщика, экспорты `dmg-core/gen` (ФР-1); разбор сырых аргументов видом, общие флаги — ядро; передача `layout` и `layers` планировщику; необязательность `gen.kernel`, `gen.assembly` для видов поставщика
@@ -92,7 +92,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Запуск: красные по существу (`src/gen src/cli`: 547 pass / 21 fail / 3 файла не собираются — нет `gen-flags`, `gen-kinds`); сверх брифа — `gen-flags.test.ts` (3 теста)
 - [x] Task: Реализация (автор, Opus) — до зелёного `check` (`dmg-core` `9665ad5`)
 - [x] Task: Ревью (`dmg-reviewer`) — 0 error; major (TST-08 `gen-flags.test.ts`) и minor закрыты в `9665ad5`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: `dmg-core` — `gen` от поставщиков' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: `dmg-core` — `gen` от поставщиков' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` и `bun run e2e` зелёные; прежние тесты `gen` — без смены поведения (изменённые тексты подсказки перечислены в брифе);
