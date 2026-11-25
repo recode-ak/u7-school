@@ -217,10 +217,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Судьба тестов UI-06 и CH-01; класс проверки CH-01 в `dmg-ui/chat-ui/testing`
     - [x] Фикстура единицы выноса: `Monorepo` из `dmg-core/testing`, `dmg-ui` — заглушка с `exports`
     - Итог: CH-01 — класс `ExampleLimits` (`testing/limits/`, вход `dmg-ui/chat-ui/testing`) на `AppChatViews` и `ChatExamples`, вызов — E-01, E-02; `ChatExamples` — во вход `testing`; `StubViewProvider` удаляется; строки UI-06 и CH-01 — раздел «Проверки единицы» `rules.md`; 6b — `ui-layers.units.test.ts` на `Monorepo`, U-01…U-06, `dmg-core` без правок; В-1 → A по таймауту (DEBT-UI-60), Т-1…Т-8 → A
-- [ ] Task: 6a — red-тесты и реализация (`dmg-test-designer`, автор пакета)
-    - [ ] `ChatGraphProvider` и `PageGraphProvider` без `views` и `examples`; `presents` удалён из видов, поставщиков и `UiGraphReader`; правило графа UI-06 удалено
-    - [ ] CH-01 — класс проверки, вызов в тесте единицы
-    - [ ] DEBT-UI-23 снят из `debt.md` строкой «где покрыто» (асинхронная сборка `ArchApp` нужна была только CH-01 в графе; бриф фазы 3, расхождение 8)
+- [x] Task: 6a — red-тесты и реализация (`dmg-test-designer`, автор пакета) — `dmg-ui@6f28acf`
+    - [x] `ChatGraphProvider` и `PageGraphProvider` без `views` и `examples`; `presents` удалён из видов, поставщиков и `UiGraphReader`; правило графа UI-06 удалено
+    - [x] CH-01 — класс проверки, вызов в тесте единицы
+    - [x] DEBT-UI-23 снят из `debt.md` строкой «где покрыто» (асинхронная сборка `ArchApp` нужна была только CH-01 в графе; бриф фазы 3, расхождение 8)
+    - Итог: `ExampleLimits` (`readonly id = 'CH-01'`) и `ChatExamples` — `chat-ui/testing/limits/`, вызов — E-01, E-02; `StubViewProvider` удалён; `rules.md` — раздел «Проверки единицы»; D-UI-118 правлен на месте, DEBT-UI-60 (В-1 → A); `check` 5358 pass / 265 файлов (−15 по TST-08, +4), `browser` 43/9; DEBT-UI-23 → сборка `ArchApp` синхронна, `await` верхнего уровня — только `main.ts` примеров
 - [ ] Task: 6b — тест единицы выноса (`dmg-test-designer`)
     - [ ] Пакеты Р-11 проходят ARC-14…16
     - [ ] Ловится: описание объявляет реализацию фронта; вход графа доходит до представления; канал модуля → чужой модуль мимо `exports`; необъявленная зависимость
