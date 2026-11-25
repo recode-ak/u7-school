@@ -41,7 +41,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ---
 
-## Фаза 1: `dmg-core` — `.dmg/` и читалка конфига
+## Фаза 1: `dmg-core` — `.dmg/` и читалка конфига [checkpoint: 78b8148]
 
 - [x] Task: Базовая линия
     - [x] `bun run check` и `bun run e2e` в `dmg-core` на `HEAD`; `bun run check` в `dmg-ui` и в u7-school; числа `bun test` (pass, fail, файлы) трёх репо — в этот план
@@ -56,7 +56,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Запуск: красные по существу (386 pass / 34 fail, нет модуля `project-config`)
 - [x] Task: Реализация (автор, Opus) — до зелёного `check` (`dmg-core` `42a899b`)
 - [x] Task: Ревью (`dmg-reviewer`) — 0 error; warn/info закрыты в `42a899b`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — `.dmg/` и читалка конфига' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — `.dmg/` и читалка конфига' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` пакета зелёный; число тестов = база + новые кейсы;
