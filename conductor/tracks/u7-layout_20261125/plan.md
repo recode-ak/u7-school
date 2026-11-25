@@ -121,11 +121,13 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] `UiCodeScanner`: старый UI — по пути, а не по имени пакета
     - [x] Помощники тестов (Р-9); все `paths` корневого `tsconfig.json` сняты; `dmg-core/testing/example/todo/contract` → `dmg-core/testing/example` (стабильный вход 0.6.4 и 0.8.0; глубокий путь — только 0.8.0, Т-3 брифа)
     - [x] D-OS-5 (старый UI), D-OS-6 (помощники тестов)
-- [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
-- [ ] Task: Правки — Скрипт 1 брифа (оркестратор; flash не вызывается, Т-13)
-    - [ ] `@u7-scl/core/ui` (128), `@u7-scl/core/shared` (98), `@u7-scl/bot/*` (174), `@u7-scl/test-helpers/*` (125) → относительные пути и `@u7-scl/assembly`; скрипты `test-preload`, `distribute-lesson`, `_course-client`, `_app`, `call-uc`
-    - [ ] `paths` сняты; `dependencies` раннера (без `be-*` и `core`, с `markdown-to-telegram`) и сборки; `preload` — корень, раннер и сборка; `biome` (ARC-01 `core` снят); пути долга C-DEBT-41, -45, -56
-- [ ] Task: Автор (Opus): `UiCodeScanner` по путям (TDD); `TestU7App` → `@u7-scl/assembly/testing`; геттер `BridgeWorld.dbDir`; C-DEBT-58; D-OS-5, D-OS-6; документы Т-15
+- [x] Task: Перенос — `git mv` скриптом, отдельный коммит `b2aeec9`
+    - 48 R100 + 5 D (вход `core/shared`, конфиги пакета, фикстура `platform/core/arc-09`); игнорируемые `node_modules` удалены до переноса
+- [x] Task: Правки — Скрипт 1 брифа (оркестратор; flash не вызывается, Т-13)
+    - [x] `@u7-scl/core/ui` (128), `@u7-scl/core/shared` (98), `@u7-scl/bot/*` (174), `@u7-scl/test-helpers/*` (125) → относительные пути и `@u7-scl/assembly`; скрипты `test-preload`, `distribute-lesson`, `_course-client`, `_app`, `call-uc`
+    - [x] `paths` сняты; `dependencies` раннера (без `be-*` и `core`, с `markdown-to-telegram`) и сборки; `preload` — корень, раннер и сборка; `biome` (ARC-01 `core` снят); пути долга C-DEBT-41, -45, -56
+- [x] Task: Автор (Opus): `UiCodeScanner` по путям (TDD); `TestU7App` → `@u7-scl/assembly/testing`; геттер `BridgeWorld.dbDir`; C-DEBT-58; D-OS-5, D-OS-6; документы Т-15 `be57fe1`, `66ce3df`
+    - код О-1…О-3 — автор Opus (red О-1 показан); долг, D-OS, документы — оркестратор по текстам брифа; 3725/0, `graph-diff` 0, капсула 8/8, `f3-deps` 14 × ок, `f3-biome-map` 48/0, мутации 8(а)–(г) ловятся
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
 
