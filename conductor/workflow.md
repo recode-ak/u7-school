@@ -216,7 +216,7 @@ bun run check
 ### Проверки качества — конкретный пакет workspace
 Путь — каталог пакета: `platform/<p>`, `backend/<m>`, `runners/<r>`, `authoring/<p>`.
 ```bash
-# Тесты пакета (например: backend/wish, platform/core, runners/u7-bot)
+# Тесты пакета (например: backend/wish, runners/assembly, runners/u7-bot)
 bun run test:w <путь>
 
 # Линтер + форматтер для пакета

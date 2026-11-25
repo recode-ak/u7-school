@@ -18,14 +18,14 @@
 
 | ID | В проекте |
 |---|---|
-| ARC-01 | платформа — `dmg-core` и `@u7-scl/core` (только `ui` и `shared`, кандидат на удаление при `dmg-ui`) |
-| ARC-02 | домен — `@u7-scl/domain` (`platform/domain`), под ним `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; видит только корень `dmg-core` и `valibot` — lint, D-OS-3); импорт `@u7-scl/core` — только в Месте открытой записи долга ([code.md](../debt/code.md), поля Место/Признак/Корень), без маркера в коде |
+| ARC-01 | платформа — `dmg-core`; общего пакета приложения нет: логгер и часы — сборка `@u7-scl/assembly`, markdown — раннер (D-OS-3, D-OS-5); старый UI — `runners/u7-bot/src/legacy-ui` (D-OS-5) |
+| ARC-02 | домен — `@u7-scl/domain` (`platform/domain`), под ним `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; видит только корень `dmg-core` и `valibot` — lint, D-OS-3) |
 | ARC-04 | контракт модуля — `@u7-scl/domain/<m>/contract` (публичны только `contract` и `testing`); пакету набора UI `ui/*` — тоже, плюс корень `@u7-scl/domain` (`AppDef`); в `scripts/` полный вход модуля — только в Месте записи долга (`DebtChecker`, ARC-12) |
 | ARC-06 | прикладной пакет модуля — `backend/<m>` (`@u7-scl/be-<m>`); чужие пакеты — lint `warn` по модулю; корень сборки и раннеры — `arch:check` для всех пакетов (`checkModuleImports`, D-53) |
 | ARC-07 | приложение (корень сборки) — `@u7-scl/assembly` (`runners/assembly/src`, `DomainArch.root`; ARC-08 к нему не применяется, D-OS-4): домен — только `contract`, прикладной пакет модуля — только вход `@u7-scl/be-<m>` (`index`). Lint дублирует для раннего сигнала: маска прикладных пакетов в `biome.json` пополняется с новым модулем |
 | ARC-08 | входные адаптеры — `runners/*` (`src`) без сборки `runners/assembly` и пакеты набора UI `ui/*` (`src`); оба — в `DomainArch.runners`; вызов операций — через приложение; тесты вне `src` не проверяются |
 | ARC-09 | окружение читает только `runners/*/src/main.ts` (lint на `platform/*/src` — в том числе домен и `kernel`, `backend/*/src`, `runners/*/src`, `ui/*/src`); `authoring/*` и `scripts/` — отдельные утилиты, вне правила; данные школы — через резолвер (`resolve.school`) или, в коде на `dmg-ui`, данными при сборке кода экранов |
-| D-OS-1 | пакет набора UI `ui/*` импортирует только `dmg-ui` (корень; тестовые входы — в тестах), `dmg-core`, `valibot`, домен (корень, `contract`, `testing`), `@u7-scl/kernel` и свои файлы; канал на `dmg-ui` (`runners/*/src/ui/`) не импортирует `@u7-scl/core`, прежний UI раннера (`@u7-scl/bot`) и файлы раннера вне `src/ui/` (тесту канала — `*.test.ts`, `*.test-kit.ts` — открыты ещё файлы `runners/<r>/tests/` своего раннера); оба — без `MdText`, `init(resolve)`, полей с `!` и `AsyncLocalStorage` — lint (белый список пакета) и `arch:check` (`UiCodeScanner`) |
+| D-OS-1 | пакет набора UI `ui/*` импортирует только `dmg-ui` (корень; тестовые входы — в тестах), `dmg-core`, `valibot`, домен (корень, `contract`, `testing`), `@u7-scl/kernel` и свои файлы; канал на `dmg-ui` (`runners/*/src/ui/`) не импортирует прежний UI раннера (`runners/<r>/src/legacy-ui/`, по пути, D-OS-5) и файлы раннера вне `src/ui/` (тесту канала — `*.test.ts`, `*.test-kit.ts` — открыты ещё файлы `runners/<r>/tests/` своего раннера); оба — без `MdText`, `init(resolve)`, полей с `!` и `AsyncLocalStorage` — lint (белый список пакета) и `arch:check` (`UiCodeScanner`) |
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
 
