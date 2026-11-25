@@ -1,27 +1,20 @@
 /**
  * Поставщики графа UI платформы: набор `openSchoolUi`, приложение
- * `openSchoolBot` в беседе Telegram и правила Telegram.
+ * `openSchoolBot` в беседе Telegram и правила Telegram. Вход графа — описание
+ * и файлы оболочки без реестров (ARC-16): лимиты примеров (CH-01) меряет
+ * `open-school-bot-views.test.ts`, не граф.
  */
-import { TEST_SCHOOL } from '@u7-scl/assembly/school';
-import { OpenSchoolCodes, OpenSchoolUiSetDef } from '@u7-scl/ui';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import type { GraphProvider } from 'dmg-core/graph';
-import {
-  type ChatEntryPointSpec,
-  ChatExamples,
-  ChatGraphProvider,
-} from 'dmg-ui/chat-ui';
+import { type ChatEntryPointSpec, ChatGraphProvider } from 'dmg-ui/chat-ui';
 import { UiGraphProvider } from 'dmg-ui/graph';
 import { TELEGRAM_CAPABILITIES, TelegramGraphProvider } from 'dmg-ui/tg-bot';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
-import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from './open-school-bot.const';
+import {
+  OPEN_SCHOOL_BOT_ENTRY_POINTS,
+  OPEN_SCHOOL_CHANNELS,
+} from './open-school-bot.const';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
-import { openSchoolBotViews } from './open-school-bot.views';
-
-/** Примеры набора для CH-01: собираются до графа, `load` не зовут (D-UI-58). */
-const examples = await ChatExamples.collect({
-  set: OpenSchoolUiSetDef,
-  codes: OpenSchoolCodes.of(TEST_SCHOOL),
-});
 
 /** Сборка поставщиков; точки входа подменяет сцена правил в тестах. */
 type OpenSchoolBotGraphSpec = {
@@ -32,7 +25,7 @@ type OpenSchoolBotGraphSpec = {
 export class OpenSchoolBotGraph {
   private constructor() {}
 
-  /** Ядро UI, общая часть мессенджеров (с сообществом школы) и Telegram. */
+  /** Ядро UI (со слоями фронта), общая часть мессенджеров (с сообществом школы) и Telegram. */
   static providers({
     entryPoints = OPEN_SCHOOL_BOT_ENTRY_POINTS,
   }: OpenSchoolBotGraphSpec = {}): GraphProvider[] {
@@ -40,18 +33,17 @@ export class OpenSchoolBotGraph {
       new UiGraphProvider({
         set: OpenSchoolUiSetDef,
         apps: [OpenSchoolBotUiAppDef],
+        channels: OPEN_SCHOOL_CHANNELS,
       }),
       new ChatGraphProvider({
         apps: [
           {
             app: OpenSchoolBotUiAppDef,
-            views: openSchoolBotViews,
             capabilities: TELEGRAM_CAPABILITIES,
             entryPoints,
             community: OPEN_SCHOOL_COMMUNITY,
           },
         ],
-        examples,
       }),
       new TelegramGraphProvider(),
     ];

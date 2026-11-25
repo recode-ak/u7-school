@@ -27,8 +27,9 @@ describe('bun run graph', () => {
 
 // Узлы и рёбра UI школы во входе графа: поставщики `dmg-ui`,
 // `dmg-ui-chat` и Telegram дают набор, модуль, сторис, четыре экрана,
-// приложение и точку входа; `presents` — от приложения к экранам, `reads` —
-// от экранов к трём query UC домена.
+// приложение и точку входа; `reads` — от экранов к трём query UC домена.
+// Ребра `presents` в `dmg-ui` 0.6.0 нет (D-UI-118): полноту представлений
+// держит `ChatViews.of` модуля (UI-06).
 
 const HUB = 'openSchoolUi/school/schoolHub';
 const INFO = 'openSchoolUi/school/schoolInfo';
@@ -69,15 +70,6 @@ describe('граф open-school: UI школы', () => {
       [APP]: 'uiApp',
       [`${APP}/point-start-1`]: 'chatEntryPoint',
     });
-  });
-
-  test('presents — от приложения openSchoolBot к четырём экранам', () => {
-    const targets = graph()
-      .outgoing(APP, 'presents')
-      .map((edge) => edge.to)
-      .sort();
-
-    expect(targets).toEqual([COMMUNITY, HUB, INFO, REVIEWS]);
   });
 
   test('reads — хаб к getUsersByIds, сведения — ни к чему, отзывы — к трём UC', () => {

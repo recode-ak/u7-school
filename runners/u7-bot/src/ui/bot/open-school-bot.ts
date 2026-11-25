@@ -1,4 +1,4 @@
-import { OpenSchoolCodes, OpenSchoolUiSetDef } from '@u7-scl/ui';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
 import { Communities, Conversations } from 'dmg-ui/chat-ui';
 import { ApiAppDispatch, type PersonPlaces, UiServer } from 'dmg-ui/server';
@@ -11,7 +11,8 @@ import {
 } from './open-school-bot.const';
 import type { OpenSchoolBotSpec } from './open-school-bot.types';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
-import { openSchoolBotViews } from './open-school-bot.views';
+import { OpenSchoolBotCodes } from './open-school-bot-codes';
+import { openSchoolBotViews } from './open-school-bot-views';
 import { OpenSchoolCommunity } from './open-school-community';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
@@ -48,7 +49,7 @@ export class OpenSchoolBot {
     const messenger = new TelegramMessenger({ api, logger });
     this.conversations = new Conversations({
       app: OpenSchoolBotUiAppDef,
-      codes: OpenSchoolCodes.of(school),
+      codes: OpenSchoolBotCodes.of(school),
       server,
       views: openSchoolBotViews,
       observer: spec.observer ?? { record: () => {} },

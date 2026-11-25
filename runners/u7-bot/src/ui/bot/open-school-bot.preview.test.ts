@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
-  OpenSchoolCodes,
   OpenSchoolUiSetDef,
   SchoolCommunityScreenDef,
   SchoolHubScreenDef,
@@ -16,7 +15,8 @@ import {
 } from 'dmg-ui/chat-ui';
 import { ExamplePreview } from 'dmg-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
-import { openSchoolBotViews } from './open-school-bot.views';
+import { OpenSchoolBotCodes } from './open-school-bot-codes';
+import { openSchoolBotViews } from './open-school-bot-views';
 
 // Снимки примеров экранов школы через представления беседы (D-80): текст и
 // подписи вариантов в возможностях Telegram. Точечные проверки — то, чего
@@ -32,7 +32,7 @@ const context: RenderContext = {
   readOnly: false,
 };
 
-const codes = () => OpenSchoolCodes.of(TEST_SCHOOL);
+const codes = () => OpenSchoolBotCodes.ofSet(TEST_SCHOOL);
 
 const preview = () =>
   new ExamplePreview({

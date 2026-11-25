@@ -1,8 +1,8 @@
 // Вход пакета набора UI (D-OS-1): Def набора, UI-модулей, сторис и экранов,
-// реестр кода, типы данных сборки. Код экранов не отдаётся — его лениво
-// грузит `OpenSchoolCodes`.
+// реестр кода модуля, типы данных сборки. Код экранов не отдаётся — его лениво
+// грузит `SchoolCodes`.
 
-export { OpenSchoolCodes } from './open-school-codes';
+export { SchoolCodes } from './open-school-codes';
 export { OpenSchoolUiSetDef } from './open-school-ui.set';
 export { ExploreSchoolStoryDef } from './school/explore-school.story';
 export { SchoolUiModuleDef } from './school/school.ui-module';

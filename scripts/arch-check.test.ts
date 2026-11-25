@@ -73,7 +73,11 @@ describe('arch:check open-school: правила UI на подложенном 
       {
         ...DomainArch,
         providers: [
-          new UiGraphProvider({ set: OpenSchoolUiSetDef, apps: [empty] }),
+          new UiGraphProvider({
+            set: OpenSchoolUiSetDef,
+            apps: [empty],
+            channels: [{ name: 'chat' }],
+          }),
         ],
       },
     ]);

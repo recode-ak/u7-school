@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
+import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { ArchChecker } from 'dmg-core/arch';
+import type { GraphProvider } from 'dmg-core/graph';
 import { Monorepo } from 'dmg-core/testing';
 import { DomainArch, OpenSchoolArch } from './domain-arch';
 
@@ -14,6 +16,37 @@ describe('DomainArch.layout', () => {
       backend: join(ROOT, 'backend/{m}/src'),
       assembly: join(ROOT, 'runners/assembly/src'),
     });
+  });
+});
+
+// Слои поставщиков графа (`layers()`, D-107 `dmg-core`) получают каталоги по
+// имени: `ui` — описание, `fe-*` и `<канал>-kit` — фронт `monorepo` (`naming.md`
+// §2 `dmg-ui`); каналы `chat` — из `UiGraphProvider` входа графа.
+describe('DomainArch.layers', () => {
+  it('каталоги слоёв фронта — по именам слоёв поставщиков', () => {
+    expect(DomainArch.layers).toEqual({
+      ui: [join(ROOT, 'platform/ui/src')],
+      'fe-app': [join(ROOT, 'frontend/app/src')],
+      'fe-logic': [join(ROOT, 'frontend/{m}/logic/src')],
+      'fe-chat': [join(ROOT, 'frontend/{m}/chat/src')],
+      'chat-kit': [join(ROOT, 'frontend/chat-kit/src')],
+    });
+  });
+
+  it('слой поставщика с именем вне раскладки фронта — отказ «место слоя … не известно»', async () => {
+    const stranger: GraphProvider = {
+      name: 'stranger',
+      version: '1.0.0',
+      kinds: () => ({ nodes: [], edges: [] }),
+      contribute: () => ({ nodes: [], edges: [] }),
+      layers: () => [
+        { name: 'zz', axis: 'implementation', rule: 'ZZ-01', sees: [] },
+      ],
+    };
+
+    await expect(
+      OpenSchoolArch.at(ROOT, { def: OpenSchoolAppDef, providers: [stranger] }),
+    ).rejects.toThrow(/место слоя.*zz.*не известно/);
   });
 });
 

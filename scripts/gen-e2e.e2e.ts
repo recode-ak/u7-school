@@ -156,11 +156,10 @@ test('тесты заготовок зелёные', async () => {
 test('arch:check без нарушений (слои, единицы выноса)', async () => {
   // `AppDef` копии — после `gen module`, со срезом; поставщики UI — в раннере, его в копии нет.
   const { OpenSchoolAppDef } = await import(join(project, APP_DEF));
-  const app = {
-    ...(await OpenSchoolArch.at(project)),
+  const app = await OpenSchoolArch.at(project, {
     def: OpenSchoolAppDef,
     providers: [],
-  };
+  });
   expect(
     ArchChecker.of(app)
       .check()

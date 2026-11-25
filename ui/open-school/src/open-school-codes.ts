@@ -1,5 +1,5 @@
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
-import { OpenSchoolUiSetDef } from './open-school-ui.set';
+import { SchoolUiModuleDef } from './school/school.ui-module';
 import { SchoolCommunityScreenDef } from './school/school-community.screen';
 import type { SchoolFacts } from './school/school-facts.types';
 import { SchoolHubScreenDef } from './school/school-hub.screen';
@@ -7,15 +7,15 @@ import { SchoolInfoScreenDef } from './school/school-info.screen';
 import { SchoolReviewsScreenDef } from './school/school-reviews.screen';
 
 /**
- * Реестр кода набора UI: код экранов грузится лениво (`import()`) и
+ * Реестр кода UI-модуля `school`: код экранов грузится лениво (`import()`) и
  * получает сведения о школе при сборке.
  */
-export class OpenSchoolCodes {
+export class SchoolCodes {
   private constructor() {}
 
-  /** Загрузчики кода всех экранов набора над сведениями `facts`. */
+  /** Загрузчики кода всех экранов модуля над сведениями `facts`. */
   static of(facts: SchoolFacts): CodeLoaders {
-    return CodeLoaders.of(OpenSchoolUiSetDef, [
+    return CodeLoaders.of(SchoolUiModuleDef, [
       CodeLoader.screen(
         SchoolHubScreenDef,
         async () =>

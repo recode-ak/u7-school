@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
+import { AppCodeLoaders } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { OpenSchoolCodes } from '../open-school-codes';
+import { SchoolCodes } from '../open-school-codes';
 import { OpenSchoolUiSetDef } from '../open-school-ui.set';
 import { MENTOR_1, MENTOR_2, SCHOOL_FACTS } from './school-facts.test-kit';
 import type { SchoolFacts } from './school-facts.types';
@@ -18,7 +19,9 @@ const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
 const trace = requestTrace('r-act');
 
 const kitOf = (facts: SchoolFacts = SCHOOL_FACTS) =>
-  new RuntimeKit(OpenSchoolCodes.of(facts), OpenSchoolUiSetDef);
+  new RuntimeKit(
+    AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [SchoolCodes.of(facts)]),
+  );
 
 const openHub = (kit: RuntimeKit) =>
   kit.runtime.open(SchoolHubScreenDef.at({}), RuntimeKit.options());

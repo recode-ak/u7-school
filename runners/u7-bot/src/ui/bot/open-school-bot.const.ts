@@ -2,6 +2,16 @@ import type {
   ChatEntryPointSpec,
   ConversationTextOverrides,
 } from 'dmg-ui/chat-ui';
+import type { UiChannelSpec } from 'dmg-ui/graph';
+
+/**
+ * Каналы проекта для слоёв фронта (D-UI-117): представления школы — общие
+ * представления мессенджера `chat`; Telegram даёт оболочка раннера, своих
+ * перекрытий у канала нет.
+ */
+export const OPEN_SCHOOL_CHANNELS: readonly UiChannelSpec[] = [
+  { name: 'chat' },
+];
 
 /**
  * Точки входа `openSchoolBot` — один массив для графа и приёма апдейтов

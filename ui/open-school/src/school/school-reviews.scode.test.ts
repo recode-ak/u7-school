@@ -3,9 +3,9 @@ import { ListScopeReviewsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { type AnyUseCaseDef, CoreErrors, ErrorDef, err, ok } from 'dmg-core';
-import type { ScreenInstance } from 'dmg-ui';
+import { AppCodeLoaders, type ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { OpenSchoolCodes } from '../open-school-codes';
+import { SchoolCodes } from '../open-school-codes';
 import { OpenSchoolUiSetDef } from '../open-school-ui.set';
 import { SCHOOL_FACTS } from './school-facts.test-kit';
 import { SchoolReviewsScreenDef } from './school-reviews.screen';
@@ -70,8 +70,7 @@ const kitOf = (
   opts: { streams?: typeof STREAMS; names?: Record<string, string> } = {},
 ) => {
   const kit = new RuntimeKit(
-    OpenSchoolCodes.of(SCHOOL_FACTS),
-    OpenSchoolUiSetDef,
+    AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [SchoolCodes.of(SCHOOL_FACTS)]),
   );
   const names = opts.names ?? NAMES;
   kit.ucs

@@ -1,0 +1,28 @@
+import { OpenSchoolUiSetDef, SchoolCodes, type SchoolFacts } from '@u7-scl/ui';
+import { AppCodeLoaders, type CodeLoaders } from 'dmg-ui';
+import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
+
+/** Сборки кода UI платформы из реестров модулей над сведениями школы (UI-06). */
+export class OpenSchoolBotCodes {
+  private constructor() {}
+
+  /** Приложение `openSchoolBot` — исполнитель беседы. */
+  static of(facts: SchoolFacts): AppCodeLoaders {
+    return AppCodeLoaders.of(
+      OpenSchoolBotUiAppDef,
+      OpenSchoolBotCodes.modules(facts),
+    );
+  }
+
+  /** Набор целиком — превью и примеры CH-01. */
+  static ofSet(facts: SchoolFacts): AppCodeLoaders {
+    return AppCodeLoaders.ofSet(
+      OpenSchoolUiSetDef,
+      OpenSchoolBotCodes.modules(facts),
+    );
+  }
+
+  private static modules(facts: SchoolFacts): readonly CodeLoaders[] {
+    return [SchoolCodes.of(facts)];
+  }
+}
