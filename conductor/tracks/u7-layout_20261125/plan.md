@@ -187,8 +187,9 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] автор (Opus): `ArchApp.layers`, `UiGraphProvider({ set, apps, channels })`; белый список набора в `biome` и `UiCodeScanner` снят (покрывают UI-28…UI-34, строка TST-08); пересмотр `open-school.graph.test.ts` (`presents`) и `arch-check.test.ts`
 - [x] Task: Сверка данных — критерием 6 брифа (выполнен): формат `ConversationSnapshot` 0.5.1 → 0.6.0 не менялся (`git diff` в репо `dmg-ui` пуст), капсула 8/8; роль не вызывается (расхождение 14)
 - [x] Task: Документы О-Д (шаг 9 брифа, оркестратор): D-OS-7 в `decisions.md` (D-OS-1 — «Заменено», D-OS-6 — факты школы), `rules.md` (D-OS-7, NM-01, ARC-04/08/09/14…16), `naming.md` «Фронт»; ARC-04 «пробел» — до шага 8
-- [ ] Task: Ревью (`dmg-reviewer`): diff `-M`, чек-лист «путь ↔ таблица»
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: фронт и dmg-ui 0.6.0' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`): diff `-M`, чек-лист «путь ↔ таблица» `2e44c70`
+    - error нет; 5 warn (npm-список D-OS-7 и новый канал → `naming.md`; TST-08 «тестовые входы», override (а), мутация 15 → 4 фикстуры Sonnet, каждая доказана поломкой) и 7 info (текст D-OS-7, CODE-04, данные сканера; `rootViolation` и `project-files.ts:202` — оставлено) — отчёты в конце брифа
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: фронт и dmg-ui 0.6.0' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `CI=true bun run check` зелёный, новых `.snap` нет;
