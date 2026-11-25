@@ -1,13 +1,10 @@
-// Вход пакета набора UI (D-OS-1): Def набора, UI-модулей, сторис и экранов,
-// реестр кода модуля, типы данных сборки. Код экранов не отдаётся — его лениво
-// грузит `SchoolCodes`.
+// Описание фронта платформы (D-UI-117): Def набора, UI-модулей, сторис и
+// экранов. Код экранов и представления — пакеты фронта `@u7-scl/fe-*`.
 
-export { SchoolCodes } from './open-school-codes';
 export { OpenSchoolUiSetDef } from './open-school-ui.set';
-export { ExploreSchoolStoryDef } from './school/explore-school.story';
+export { ExploreSchoolStoryDef } from './school/explore-school/explore-school.story';
+export { SchoolCommunityScreenDef } from './school/explore-school/school-community.screen';
+export { SchoolHubScreenDef } from './school/explore-school/school-hub.screen';
+export { SchoolInfoScreenDef } from './school/explore-school/school-info.screen';
+export { SchoolReviewsScreenDef } from './school/explore-school/school-reviews.screen';
 export { SchoolUiModuleDef } from './school/school.ui-module';
-export { SchoolCommunityScreenDef } from './school/school-community.screen';
-export type { SchoolFacts } from './school/school-facts.types';
-export { SchoolHubScreenDef } from './school/school-hub.screen';
-export { SchoolInfoScreenDef } from './school/school-info.screen';
-export { SchoolReviewsScreenDef } from './school/school-reviews.screen';

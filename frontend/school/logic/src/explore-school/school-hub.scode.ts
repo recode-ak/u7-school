@@ -1,4 +1,10 @@
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import {
+  SchoolCommunityScreenDef,
+  SchoolHubScreenDef,
+  SchoolInfoScreenDef,
+  SchoolReviewsScreenDef,
+} from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -7,11 +13,7 @@ import {
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
-import { SchoolCommunityScreenDef } from './school-community.screen';
-import type { SchoolFacts } from './school-facts.types';
-import { SchoolHubScreenDef } from './school-hub.screen';
-import { SchoolInfoScreenDef } from './school-info.screen';
-import { SchoolReviewsScreenDef } from './school-reviews.screen';
+import type { SchoolFacts } from '../school-facts.types';
 
 type Hub = typeof SchoolHubScreenDef;
 

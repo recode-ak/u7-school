@@ -10,7 +10,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ConsoleLogger, LogLevel, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { VisitorId } from '../../../src/core/visitor-id';
-import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../../src/ui/bot/open-school-bot.const';
+import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../../src/ui/open-school-bot.const';
 import { BridgeWorld, buttonData } from '../../helpers/bridge-world';
 import { TestClock } from '../../helpers/test-clock';
 

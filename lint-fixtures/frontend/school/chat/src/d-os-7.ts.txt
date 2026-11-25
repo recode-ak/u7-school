@@ -1,0 +1,4 @@
+// expect: D-OS-7 error
+import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
+
+export const a = TELEGRAM_CAPABILITIES;

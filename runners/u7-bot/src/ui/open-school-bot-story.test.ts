@@ -14,8 +14,8 @@ import {
 import {
   DevPersonaBotApi,
   DevPersonaSwitch,
-} from '../../../tests/helpers/dev-persona';
-import { createTestApp, type TestApp } from '../../../tests/helpers/test-app';
+} from '../../tests/helpers/dev-persona';
+import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { FileConversationStore } from './file-conversation-store';
 import { OpenSchoolBot } from './open-school-bot';
 

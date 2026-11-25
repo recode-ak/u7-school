@@ -8,7 +8,7 @@ import {
   MemoryBotApi,
   TestUpdates,
 } from 'dmg-ui/tg-bot/testing';
-import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
+import { OpenSchoolBot } from '../../src/ui/open-school-bot';
 import type { WorldDefinition } from '../worlds';
 import { createTestApp, type TestApp } from './test-app';
 

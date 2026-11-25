@@ -2,13 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { ListScopeReviewsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { OpenSchoolUiSetDef, SchoolReviewsScreenDef } from '@u7-scl/ui';
 import { type AnyUseCaseDef, CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { AppCodeLoaders, type ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../open-school-codes';
-import { OpenSchoolUiSetDef } from '../open-school-ui.set';
-import { SCHOOL_FACTS } from './school-facts.test-kit';
-import { SchoolReviewsScreenDef } from './school-reviews.screen';
+import { SchoolCodes } from '../school-codes';
+import { SCHOOL_FACTS } from '../school-facts.test-kit';
 
 // Код отзывов о школе: каждая страница читает потоки школы, отзывы
 // студентов о менторах и имена двух людей показанной карточки; `page` —

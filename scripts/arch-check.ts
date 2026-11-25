@@ -23,7 +23,8 @@ export const ARCH_APPS: readonly ArchApp[] = [DomainArch];
  */
 const DEBT_LAYOUT: DebtLayout = {
   code: [
-    '{platform,backend,authoring,runners,ui}/*/src/**/*.ts',
+    '{platform,backend,authoring,runners}/*/src/**/*.ts',
+    'frontend/*/*/src/**/*.ts',
     'scripts/**/*.ts',
   ],
   exclude: ['scripts/**/*.test.ts'],

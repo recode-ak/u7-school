@@ -24,10 +24,10 @@ import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
 import { TelegramWebhook } from './infra/telegram-webhook';
-import { FileConversationStore } from './ui/bot/file-conversation-store';
-import { GrammyBotApi } from './ui/bot/grammy-bot-api';
-import { OpenSchoolBot } from './ui/bot/open-school-bot';
-import { OPEN_SCHOOL_BOT_CONVERSATIONS } from './ui/bot/open-school-bot.const';
+import { FileConversationStore } from './ui/file-conversation-store';
+import { GrammyBotApi } from './ui/grammy-bot-api';
+import { OpenSchoolBot } from './ui/open-school-bot';
+import { OPEN_SCHOOL_BOT_CONVERSATIONS } from './ui/open-school-bot.const';
 
 /** Потолок тела вебхука: апдейт Telegram много меньше. */
 const WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;

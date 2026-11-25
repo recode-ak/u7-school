@@ -1,4 +1,5 @@
-import { OpenSchoolUiSetDef, SchoolCodes, type SchoolFacts } from '@u7-scl/ui';
+import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppCodeLoaders, type CodeLoaders } from 'dmg-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 

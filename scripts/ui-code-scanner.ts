@@ -1,11 +1,9 @@
 /**
- * Проверка кода UI (D-OS-1): пакет набора UI `ui/<p>/src` импортирует только
- * белый список, канал `runners/<r>/src/ui` не импортирует прежний UI
- * (`src/legacy-ui/` любого раннера, D-OS-5) и не выходит за свой каталог
- * относительным путём или по имени пакета раннера; тесту канала
- * (`*.test.ts`, `*.test-kit.ts`) открыты ещё и общие тесты раннера
- * `runners/<r>/tests/`.
- * В обеих зонах — запреты текста прежнего UI. Исполняет `bun run arch:check`.
+ * Код UI сверх слоёв фронта: канал бота `runners/<r>/src/ui` не импортирует
+ * прежний UI (`src/legacy-ui/`, D-OS-5) и не выходит за свой каталог (тесту
+ * канала открыт `runners/<r>/tests/`, D-OS-1); в канале, описании и пакетах
+ * фронта — запреты текста прежнего UI (D-OS-7). Исполняет `arch:check`.
+ * @see ./ui-code-scanner.test.ts
  */
 
 import { posix } from 'node:path';
@@ -22,8 +20,8 @@ function importsOf(text: string): { spec: string; line: number }[] {
   }));
 }
 
-/** Пакет набора UI: группа — каталог пакета `ui/<p>/`. */
-const PACKAGE_ZONE = /^(ui\/[^/]+\/)src\/.+\.ts$/;
+/** Описание и пакеты фронта: только запреты текста. */
+const FRONT_ZONE = /^(platform\/ui|frontend\/[^/]+\/[^/]+)\/src\/.+\.ts$/;
 /** Канал раннера: группа — каталог канала `runners/<r>/src/ui/`. */
 const CHANNEL_ZONE = /^(runners\/[^/]+\/src\/ui\/).+\.ts$/;
 /** Файл тестов или тестовых данных: ему открыты тестовые входы. */
@@ -35,24 +33,6 @@ const runnerOf = (channel: string): string =>
 
 /** Прежний UI любого раннера (D-OS-5). */
 const LEGACY_UI_DIR = /^runners\/[^/]+\/src\/legacy-ui\//;
-
-/** Входы, открытые всему коду пакета набора UI. */
-const PACKAGE_ENTRIES = new Set([
-  'dmg-ui',
-  'dmg-core',
-  'valibot',
-  '@u7-scl/domain',
-  '@u7-scl/kernel',
-]);
-/** Публичные входы модуля домена: контракт и тестовые данные. */
-const DOMAIN_MODULE_ENTRY = /^@u7-scl\/domain\/[^/]+\/(contract|testing)$/;
-/** Тестовые входы — только в `*.test.ts` и `*.test-kit.ts`. */
-const TEST_ENTRIES = new Set([
-  'bun:test',
-  'dmg-ui/testing',
-  'dmg-ui/testing/fixtures',
-  'dmg-core/testing',
-]);
 
 /** Запрет строки текста: шаблон и пояснение «что — почему». */
 type TextBan = { readonly pattern: RegExp; readonly reason: string };
@@ -95,35 +75,12 @@ export class UiCodeScanner {
   }
 
   private fileLines(file: SourceFile): string[] {
-    const pkg = PACKAGE_ZONE.exec(file.path)?.[1];
-    if (pkg !== undefined) {
-      return [...this.packageImports(file, pkg), ...this.textBans(file)];
-    }
+    if (FRONT_ZONE.test(file.path)) return this.textBans(file);
     const channel = CHANNEL_ZONE.exec(file.path)?.[1];
     if (channel !== undefined) {
       return [...this.channelImports(file, channel), ...this.textBans(file)];
     }
     return [];
-  }
-
-  /** Белый список пакета `pkg` (`ui/<p>/`). */
-  private packageImports(file: SourceFile, pkg: string): string[] {
-    const isTest = TEST_FILE.test(file.path);
-    return importsOf(file.text).flatMap(({ spec, line }) => {
-      if (this.packageAllows(file.path, pkg, spec)) return [];
-      if (TEST_ENTRIES.has(spec) && isTest) return [];
-      const why = TEST_ENTRIES.has(spec)
-        ? 'D-OS-1: тестовый вход — только в *.test.ts и *.test-kit.ts'
-        : 'D-OS-1: пакет набора UI импортирует только dmg-ui, dmg-core, valibot, домен по входам и свой пакет';
-      return [`${file.path}:${line}: import '${spec}' — ${why}`];
-    });
-  }
-
-  private packageAllows(path: string, pkg: string, spec: string): boolean {
-    if (PACKAGE_ENTRIES.has(spec) || DOMAIN_MODULE_ENTRY.test(spec)) {
-      return true;
-    }
-    return UiCodeScanner.inside(path, spec, pkg);
   }
 
   /**
@@ -167,12 +124,6 @@ export class UiCodeScanner {
       }
     }
     return null;
-  }
-
-  /** Относительный `spec` из файла `path` ведёт внутрь каталога `dir`; не относительный — нет. */
-  private static inside(path: string, spec: string, dir: string): boolean {
-    if (!spec.startsWith('.')) return false;
-    return UiCodeScanner.within(UiCodeScanner.resolve(path, spec), dir);
   }
 
   private static resolve(path: string, spec: string): string {

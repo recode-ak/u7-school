@@ -4,8 +4,8 @@ import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type ArchApp, reportArchCheck } from 'dmg-core/arch';
 import { UiAppDef } from 'dmg-ui';
 import { UiGraphProvider } from 'dmg-ui/graph';
-import { OpenSchoolBotGraph } from '../runners/u7-bot/src/ui/bot/open-school-bot.graph';
-import { OpenSchoolBotUiAppDef as app } from '../runners/u7-bot/src/ui/bot/open-school-bot.ui-app';
+import { OpenSchoolBotGraph } from '../runners/u7-bot/src/ui/open-school-bot.graph';
+import { OpenSchoolBotUiAppDef as app } from '../runners/u7-bot/src/ui/open-school-bot.ui-app';
 import { ARCH_APPS, runProjectChecks } from './arch-check';
 import { DomainArch } from './domain-arch';
 

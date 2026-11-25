@@ -1,7 +1,7 @@
+import type { SchoolInfoScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import { type DataOf, ScreenCode } from 'dmg-ui';
-import type { SchoolFacts } from './school-facts.types';
-import type { SchoolInfoScreenDef } from './school-info.screen';
+import type { SchoolFacts } from '../school-facts.types';
 
 type Info = typeof SchoolInfoScreenDef;
 

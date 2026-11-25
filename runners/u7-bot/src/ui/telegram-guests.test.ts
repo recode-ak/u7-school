@@ -3,7 +3,7 @@ import { UserErrors } from '@u7-scl/domain/user/contract';
 import { UserCaller } from 'dmg-core';
 import { MemoryLogger, testTrace } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
-import { createTestApp, type TestApp } from '../../../tests/helpers/test-app';
+import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { TelegramGuests } from './telegram-guests';
 
 // Регистрация гостя до приёма апдейта: личный чат, не бот, от имени

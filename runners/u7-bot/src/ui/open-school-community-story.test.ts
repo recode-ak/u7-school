@@ -4,7 +4,7 @@ import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { MemoryLogger, testTrace } from 'dmg-core/testing';
 import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
-import { createTestApp, type TestApp } from '../../../tests/helpers/test-app';
+import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { FileConversationStore } from './file-conversation-store';
 import { OpenSchoolBot } from './open-school-bot';
 

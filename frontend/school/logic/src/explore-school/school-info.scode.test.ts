@@ -1,11 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { OpenSchoolUiSetDef, SchoolInfoScreenDef } from '@u7-scl/ui';
 import { AppCodeLoaders } from 'dmg-ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../open-school-codes';
-import { OpenSchoolUiSetDef } from '../open-school-ui.set';
-import { SCHOOL_FACTS } from './school-facts.test-kit';
-import type { SchoolFacts } from './school-facts.types';
-import { SchoolInfoScreenDef } from './school-info.screen';
+import { SchoolCodes } from '../school-codes';
+import { SCHOOL_FACTS } from '../school-facts.test-kit';
+import type { SchoolFacts } from '../school-facts.types';
 
 // Код сведений о школе: данные — из сведений при сборке, UC не
 // вызываются; сайта нет — поля нет; возврат в хаб — автокнопка «Назад»

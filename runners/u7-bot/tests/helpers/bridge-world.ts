@@ -18,10 +18,10 @@ import { createUiApp } from '../../src/create-ui-app';
 import { BotTransport } from '../../src/infra/bot-transport';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import type { BotSession, DialogState } from '../../src/legacy-ui';
-import { FileConversationStore } from '../../src/ui/bot/file-conversation-store';
-import { GrammyBotApi } from '../../src/ui/bot/grammy-bot-api';
-import { OpenSchoolBot } from '../../src/ui/bot/open-school-bot';
-import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../src/ui/bot/open-school-bot.const';
+import { FileConversationStore } from '../../src/ui/file-conversation-store';
+import { GrammyBotApi } from '../../src/ui/grammy-bot-api';
+import { OpenSchoolBot } from '../../src/ui/open-school-bot';
+import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../src/ui/open-school-bot.const';
 import type { WorldDefinition } from '../worlds';
 import { createTestApp, type TestApp } from './test-app';
 

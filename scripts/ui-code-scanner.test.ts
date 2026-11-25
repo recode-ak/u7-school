@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'bun:test';
 import { UiCodeScanner } from './ui-code-scanner';
 
-// Проверка кода UI (D-OS-1) на файлах в памяти: пакет набора UI `ui/*/src` —
-// белый список импортов, канал `runners/*/src/ui` — запрет прежнего UI
-// (`runners/<r>/src/legacy-ui/`, D-OS-5) и выхода относительным путём за свой
-// каталог; в обеих зонах — запреты текста. Формулировку «почему»
-// тест не фиксирует: строка — `<файл>:<строка>: …`, с ID там, где он задан.
+// Проверка кода UI на файлах в памяти: канал оболочки `runners/*/src/ui` —
+// запрет прежнего UI (`runners/<r>/src/legacy-ui/`, D-OS-5) и выхода
+// относительным путём за свой каталог; описание `platform/ui/src` и фронт
+// `frontend/<m>/<зона>/src` — только запреты текста (импорты фронта держат
+// слои `dmg-ui` и lint D-OS-7); во всех трёх зонах — запреты текста.
+// Формулировку «почему» тест не фиксирует: строка — `<файл>:<строка>: …`, с ID
+// там, где он задан.
 
 const file = (path: string, text: string) => ({ path, text });
 
-const PKG = 'ui/open-school/src/school/a.ts';
-const PKG_TEST = 'ui/open-school/src/school/a.test.ts';
-const PKG_KIT = 'ui/open-school/src/school/a.test-kit.ts';
 const CHANNEL = 'runners/u7-bot/src/ui/bot/school/a.view.ts';
+const UI = 'platform/ui/src/school/explore-school/a.ts';
+const FRONT = 'frontend/school/chat/src/explore-school/a.view.ts';
 
 /** Пакеты раннеров по каталогу (имя из `runners/<r>/package.json`); `wa-bot` — вымышленный. */
 const RUNNER_PACKAGES = {
@@ -26,71 +27,6 @@ const scan = (...files: { path: string; text: string }[]) =>
 /** Строки нарушений одного места `path:line`. */
 const at = (lines: readonly string[], path: string, line: number) =>
   lines.filter((entry) => entry.includes(`${path}:${line}: `));
-
-describe('UiCodeScanner: пакет набора UI — белый список импортов (D-OS-1)', () => {
-  const FORBIDDEN = [
-    "import { TEST_SCHOOL } from '@u7-scl/assembly';",
-    "import { Routes } from '@u7-scl/bot/shared/routes';",
-    "import { WishJsonRepo } from '@u7-scl/be-wish';",
-    "import { ChatViews } from 'dmg-ui/chat-ui';",
-    "import { Bot } from 'grammy';",
-    "import { readFileSync } from 'node:fs';",
-    "import { X } from '../../../../runners/u7-bot/src/x';",
-    "import { RuntimeKit } from 'dmg-ui/testing/fixtures';",
-  ];
-
-  it('каждый запрещённый импорт — своя строка с D-OS-1 и спецификатором', () => {
-    const lines = scan(file(PKG, FORBIDDEN.join('\n')));
-
-    expect(lines).toHaveLength(FORBIDDEN.length);
-    FORBIDDEN.forEach((source, i) => {
-      const spec = /from '([^']+)'/.exec(source)?.[1] ?? '';
-      const found = at(lines, PKG, i + 1);
-      expect(found).toHaveLength(1);
-      expect(found[0]).toContain('D-OS-1');
-      expect(found[0]).toContain(spec);
-    });
-  });
-
-  it('разрешённые импорты — без нарушений', () => {
-    const text = [
-      "import { ScreenDef } from 'dmg-ui';",
-      "import { ok } from 'dmg-core';",
-      "import * as v from 'valibot';",
-      "import { OpenSchoolAppDef } from '@u7-scl/domain';",
-      "import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';",
-      "import type { TimeZoneVo } from '@u7-scl/kernel';",
-      "import { SchoolHubScreenDef } from './school-hub.screen';",
-      "import { OpenSchoolUiSetDef } from '../open-school-ui.set';",
-    ].join('\n');
-
-    expect(scan(file(PKG, text))).toEqual([]);
-  });
-
-  it('тестовые входы — только в *.test.ts и *.test-kit.ts', () => {
-    const text = [
-      "import { expect } from 'bun:test';",
-      "import { RuntimeKit } from 'dmg-ui/testing/fixtures';",
-      "import { ExamplePreview } from 'dmg-ui/testing';",
-      "import { testUuid } from 'dmg-core/testing';",
-      "import { X } from '@u7-scl/domain/stream/testing';",
-    ].join('\n');
-
-    expect(scan(file(PKG_TEST, text), file(PKG_KIT, text))).toEqual([]);
-  });
-
-  it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
-    const text =
-      "import {\n  A,\n  B,\n} from '@u7-scl/assembly';\nexport * from 'grammy';";
-    const lines = scan(file(PKG, text));
-
-    expect(lines).toHaveLength(2);
-    expect(at(lines, PKG, 4)).toEqual([
-      expect.stringContaining("'@u7-scl/assembly'"),
-    ]);
-    expect(at(lines, PKG, 5)).toEqual([expect.stringContaining("'grammy'")]);
-  });
-});
 
 describe('UiCodeScanner: канал — запрет прежнего UI и выхода за каталог', () => {
   it('прежний UI раннера src/legacy-ui/ — нарушение «прежний UI», и в тесте канала', () => {
@@ -156,11 +92,25 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     });
   });
 
+  it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
+    const text =
+      "import {\n  A,\n  B,\n} from '../../../core/x';\nexport * from '../../../controllers/y';";
+    const lines = scan(file(CHANNEL, text));
+
+    expect(lines).toHaveLength(2);
+    expect(at(lines, CHANNEL, 4)).toEqual([
+      expect.stringContaining("'../../../core/x'"),
+    ]);
+    expect(at(lines, CHANNEL, 5)).toEqual([
+      expect.stringContaining("'../../../controllers/y'"),
+    ]);
+  });
+
   it('@u7-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
     const text = [
       "import { OpenSchoolUiSetDef } from '@u7-scl/ui';",
       "import { SchoolHubView } from './school-hub.view';",
-      "import { openSchoolBotViews } from '../open-school-bot.views';",
+      "import { openSchoolBotViews } from '../open-school-bot-views';",
     ].join('\n');
 
     expect(scan(file(CHANNEL, text))).toEqual([]);
@@ -223,7 +173,7 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
   });
 });
 
-describe('UiCodeScanner: запреты текста в обеих зонах', () => {
+describe('UiCodeScanner: запреты текста — канал, описание, фронт', () => {
   const TEXT = [
     'const a = 1;',
     'type T = MdText;',
@@ -234,7 +184,7 @@ describe('UiCodeScanner: запреты текста в обеих зонах', 
     'const store = new AsyncLocalStorage();',
   ].join('\n');
 
-  for (const path of [PKG, CHANNEL]) {
+  for (const path of [CHANNEL, UI, FRONT]) {
     it(`${path}: MdText, init(resolve, поле x!:, AsyncLocalStorage — по строке`, () => {
       const lines = scan(file(path, TEXT));
 

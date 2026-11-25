@@ -114,7 +114,12 @@
       }
     },
     {
-      "includes": ["ui/*/src/**", "!**/*.test.ts", "!**/*.test-kit.ts"],
+      "includes": [
+        "platform/ui/src/**",
+        "frontend/*/logic/src/**",
+        "!**/*.test.ts",
+        "!**/*.test-kit.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -128,15 +133,12 @@
                       "!dmg-ui",
                       "!dmg-core",
                       "!valibot",
-                      "!@u7-scl/domain",
-                      "!@u7-scl/domain/*/contract",
-                      "!@u7-scl/domain/*/testing",
-                      "!@u7-scl/kernel",
+                      "!@u7-scl/**",
                       "!.",
                       "!./**",
                       "!../**"
                     ],
-                    "message": "D-OS-1: пакет набора UI импортирует только dmg-ui, dmg-core, valibot, домен по входам и свой пакет"
+                    "message": "D-OS-7: описание и код модуля фронта берут из npm только dmg-ui, dmg-core, valibot; пакеты проекта — по слоям фронта"
                   }
                 ]
               }
@@ -146,7 +148,11 @@
       }
     },
     {
-      "includes": ["ui/*/src/**/*.test.ts", "ui/*/src/**/*.test-kit.ts"],
+      "includes": [
+        "frontend/*/chat/src/**",
+        "!**/*.test.ts",
+        "!**/*.test-kit.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -160,19 +166,53 @@
                       "!dmg-ui",
                       "!dmg-core",
                       "!valibot",
-                      "!@u7-scl/domain",
-                      "!@u7-scl/domain/*/contract",
-                      "!@u7-scl/domain/*/testing",
-                      "!@u7-scl/kernel",
+                      "!@u7-scl/**",
+                      "!.",
+                      "!./**",
+                      "!../**",
+                      "!dmg-ui/chat-ui"
+                    ],
+                    "message": "D-OS-7: канал chat модуля берёт из npm только dmg-ui, dmg-ui/chat-ui, dmg-core, valibot; пакеты проекта — по слоям фронта"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "platform/ui/src/**/*.test.ts",
+        "platform/ui/src/**/*.test-kit.ts",
+        "frontend/*/*/src/**/*.test.ts",
+        "frontend/*/*/src/**/*.test-kit.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**",
+                      "!dmg-ui",
+                      "!dmg-core",
+                      "!valibot",
+                      "!@u7-scl/**",
                       "!.",
                       "!./**",
                       "!../**",
                       "!bun:test",
                       "!dmg-ui/testing",
                       "!dmg-ui/testing/fixtures",
+                      "!dmg-ui/chat-ui",
+                      "!dmg-ui/chat-ui/testing",
                       "!dmg-core/testing"
                     ],
-                    "message": "D-OS-1: тесты пакета набора UI добавляют к белому списку только тестовые входы"
+                    "message": "D-OS-7: тесты фронта добавляют к npm-списку только тестовые входы"
                   }
                 ]
               }
@@ -358,8 +398,8 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "frontend/*/*/src/**",
         "!runners/*/src/main.ts",
-        "ui/*/src/**",
         "!**/*.test.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/arc-09-no-env.grit"]
@@ -369,7 +409,7 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
-        "ui/*/src/**",
+        "frontend/*/*/src/**",
         "!runners/u7-bot/src/controllers/**",
         "!runners/u7-bot/src/core/**",
         "!runners/u7-bot/src/infra/**",
@@ -386,6 +426,7 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "frontend/*/*/src/**",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -397,6 +438,7 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "frontend/*/*/src/**",
         "authoring/*/src/**",
         "!**/*.repo.ts",
         "!**/*-repo.ts",
@@ -413,6 +455,7 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "frontend/*/*/src/**",
         "authoring/*/src/**",
         "scripts/**",
         "runners/u7-bot/scripts/**",
@@ -427,18 +470,23 @@
         "platform/*/src/**/*.ar.ts",
         "backend/*/src/**/*.ar.ts",
         "runners/*/src/**/*.ar.ts",
+        "frontend/*/*/src/**/*.ar.ts",
         "platform/*/src/**/*.dcs.ts",
         "backend/*/src/**/*.dcs.ts",
         "runners/*/src/**/*.dcs.ts",
+        "frontend/*/*/src/**/*.dcs.ts",
         "platform/*/src/**/*.facade.ts",
         "backend/*/src/**/*.facade.ts",
         "runners/*/src/**/*.facade.ts",
+        "frontend/*/*/src/**/*.facade.ts",
         "platform/*/src/**/*.uc.ts",
         "backend/*/src/**/*.uc.ts",
         "runners/*/src/**/*.uc.ts",
+        "frontend/*/*/src/**/*.uc.ts",
         "platform/*/src/**/*.er.ts",
         "backend/*/src/**/*.er.ts",
         "runners/*/src/**/*.er.ts",
+        "frontend/*/*/src/**/*.er.ts",
         "!**/*.test.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/err-01-no-throw.grit"]
@@ -448,21 +496,27 @@
         "platform/*/src/**/*.ar.ts",
         "backend/*/src/**/*.ar.ts",
         "runners/*/src/**/*.ar.ts",
+        "frontend/*/*/src/**/*.ar.ts",
         "platform/*/src/**/*.dcs.ts",
         "backend/*/src/**/*.dcs.ts",
         "runners/*/src/**/*.dcs.ts",
+        "frontend/*/*/src/**/*.dcs.ts",
         "platform/*/src/**/*.facade.ts",
         "backend/*/src/**/*.facade.ts",
         "runners/*/src/**/*.facade.ts",
+        "frontend/*/*/src/**/*.facade.ts",
         "platform/*/src/**/*.uc.ts",
         "backend/*/src/**/*.uc.ts",
         "runners/*/src/**/*.uc.ts",
+        "frontend/*/*/src/**/*.uc.ts",
         "platform/*/src/**/*.er.ts",
         "backend/*/src/**/*.er.ts",
         "runners/*/src/**/*.er.ts",
+        "frontend/*/*/src/**/*.er.ts",
         "platform/*/src/**/*.job.ts",
         "backend/*/src/**/*.job.ts",
         "runners/*/src/**/*.job.ts",
+        "frontend/*/*/src/**/*.job.ts",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -474,6 +528,7 @@
         "platform/*/src/**/*.uc.ts",
         "backend/*/src/**/*.uc.ts",
         "runners/*/src/**/*.uc.ts",
+        "frontend/*/*/src/**/*.uc.ts",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -485,6 +540,7 @@
         "platform/*/src/**",
         "backend/*/src/**",
         "runners/*/src/**",
+        "frontend/*/*/src/**",
         "runners/u7-bot/scripts/**",
         "!**/*.test.ts"
       ],

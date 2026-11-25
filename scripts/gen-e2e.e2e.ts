@@ -26,8 +26,8 @@ const LAYOUT = await GenLayout.read(REPO);
 const DOMAIN = relative(REPO, LAYOUT.domainDir(MODULE));
 const PACKAGE = relative(REPO, LAYOUT.package(MODULE)?.dir ?? '');
 const APP_DEF = relative(REPO, LAYOUT.appDefFile() ?? '');
-/** Каталоги пакетов, которые копируются целиком: платформа и реализации. */
-const COPIED = ['platform/*', 'backend/*'];
+/** Каталоги пакетов, которые копируются целиком: kernel, домен и реализации бэка (описания фронта генератор не трогает). */
+const COPIED = ['platform/kernel', 'platform/domain', 'backend/*'];
 /** Внешние пакеты кода и тестов среза — ссылки на установку репо. */
 const VENDORS = [
   'dmg-core',
@@ -81,10 +81,8 @@ function copyProject(): void {
     join(REPO, 'runners/assembly/package.json'),
     join(project, 'runners/assembly/package.json'),
   );
-  // Места `OpenSchoolArch`: раннеры и вход графа (без поставщиков UI — пустой файл)
-  for (const dir of ['runners/u7-bot', 'ui/open-school/src', 'scripts']) {
-    mkdirSync(join(project, dir), { recursive: true });
-  }
+  // Вход графа `OpenSchoolArch` (без поставщиков UI — пустой файл)
+  mkdirSync(join(project, 'scripts'), { recursive: true });
   writeFileSync(join(project, 'scripts/open-school.graph.ts'), 'export {};\n');
   const modules = join(project, 'node_modules');
   mkdirSync(join(modules, '@u7-scl'), { recursive: true });

@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { OpenSchoolUiSetDef, SchoolHubScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { AppCodeLoaders } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../open-school-codes';
-import { OpenSchoolUiSetDef } from '../open-school-ui.set';
-import { MENTOR_1, MENTOR_2, SCHOOL_FACTS } from './school-facts.test-kit';
-import type { SchoolFacts } from './school-facts.types';
-import { SchoolHubScreenDef } from './school-hub.screen';
+import { SchoolCodes } from '../school-codes';
+import { MENTOR_1, MENTOR_2, SCHOOL_FACTS } from '../school-facts.test-kit';
+import type { SchoolFacts } from '../school-facts.types';
 
 // Код хаба школы: имена менторов — декоративная строка, её
 // отсутствие или отказ чтения хаб не закрывают; действия ведут на сведения и

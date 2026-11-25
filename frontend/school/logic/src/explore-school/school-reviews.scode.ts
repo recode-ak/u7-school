@@ -5,6 +5,7 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { SchoolReviewsScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -14,8 +15,7 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { SchoolFacts } from './school-facts.types';
-import { SchoolReviewsScreenDef } from './school-reviews.screen';
+import type { SchoolFacts } from '../school-facts.types';
 
 type Reviews = typeof SchoolReviewsScreenDef;
 type ReviewsData = DataOf<Reviews>;

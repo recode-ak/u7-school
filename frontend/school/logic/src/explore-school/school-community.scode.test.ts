@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { OpenSchoolUiSetDef, SchoolCommunityScreenDef } from '@u7-scl/ui';
 import { AppCodeLoaders } from 'dmg-ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../open-school-codes';
-import { OpenSchoolUiSetDef } from '../open-school-ui.set';
-import { SchoolCommunityScreenDef } from './school-community.screen';
-import { SCHOOL_FACTS } from './school-facts.test-kit';
+import { SchoolCodes } from '../school-codes';
+import { SCHOOL_FACTS } from '../school-facts.test-kit';
 
 // Код экрана «Сообщество»: ссылка на группу — из сведений школы при
 // сборке, UC не вызываются; возврат в хаб — автокнопка «Назад» беседы

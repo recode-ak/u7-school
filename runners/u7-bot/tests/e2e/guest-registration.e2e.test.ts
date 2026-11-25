@@ -13,7 +13,7 @@ const NEW_TG = 9001;
 /**
  * E2E гост-регистрации через настоящий модуль `user` (без заглушки): бот
  * регистрирует незнакомого отправителя от имени админа мира. Группа школы
- * (SUBSCRIBER, FR-7) — сигналы `dmg-ui`: `runners/u7-bot/src/ui/bot/open-school-community-story.test.ts`.
+ * (SUBSCRIBER, FR-7) — сигналы `dmg-ui`: `runners/u7-bot/src/ui/open-school-community-story.test.ts`.
  */
 describe('E2E: гост-регистрация', () => {
   let app: TestApp;

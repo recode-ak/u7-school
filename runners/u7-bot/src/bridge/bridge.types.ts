@@ -1,8 +1,8 @@
 import type { Logger } from '@u7-scl/assembly';
 import type { BotTransport } from '../infra/bot-transport';
 import type { LegacyCommandInterceptor } from '../infra/legacy-bot-routes.types';
-import type { OpenSchoolBot } from '../ui/bot/open-school-bot';
-import type { OpenSchoolBotSpec } from '../ui/bot/open-school-bot.types';
+import type { OpenSchoolBot } from '../ui/open-school-bot';
+import type { OpenSchoolBotSpec } from '../ui/open-school-bot.types';
 import type { Handoffs } from './handoffs';
 
 // Типы моста перехода: бот на двух механизмах UI.

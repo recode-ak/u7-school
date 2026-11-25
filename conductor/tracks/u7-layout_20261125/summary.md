@@ -32,8 +32,16 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md). Итог тр�
 | Ф4 | `lint-rules`: `platform/domain/src/m/task.events` (DOM-01 `…/state`) | удалён | недостижимый запрет: входа нет (TS2307) |
 | Ф4 | `arch-check`: «граф dependsOn домена» | перенесён | дубль `*.module.test.ts` домена (ревью); своё — `dossier: []` и «`dependsOn` в составе» → `platform/domain/src/open-school.app.test.ts` |
 | Ф4 | — | новые | `lint-rules`: `backend/wish/src/tst-07`, `platform/kernel/src/dom-14`; `domain-arch`: ARC-14, ARC-15, ARC-16 (мост), ARC-08 на `Monorepo` |
+| Ф5 | `open-school.graph`: «presents — от приложения openSchoolBot к четырём экранам» | удалён | ребра `presents` в `dmg-ui` 0.6.0 нет (D-UI-118); полнота представлений — конструктор `ChatViews.of` (UI-06, мутация 27); CH-01 → `open-school-bot-views.test.ts` |
+| Ф5 | `ui-code-scanner`: «каждый запрещённый импорт — своя строка с D-OS-1» | удалён | пакеты проекта — UI-28/30/31/34 и ARC-14 (мутации 20–23); выход за единицу — ARC-15; npm-пакеты в нетестовом коде фронта — lint D-OS-7 (фикстура `logic/d-os-7`) |
+| Ф5 | `ui-code-scanner`: «разрешённые импорты — без нарушений» | удалён | настоящий код фронта чист по `arch:check` и `lint` |
+| Ф5 | `ui-code-scanner`: «тестовые входы — только в *.test.ts и *.test-kit.ts» | удалён | override тестов D-OS-7 (фикстура `platform/ui/src/d-os-7.test.ts`); тестовый вход в нетестовом коде — override (а) и TST-07 |
+| Ф5 | `ui-code-scanner`: многострочный разбор; запреты текста | переписаны | разбор — на файле канала; запреты — циклом по каналу, описанию и фронту (+1) |
+| Ф5 | 4 × `*.scode.test.ts`, `open-school-bot.preview`, `arch-check` (сцена UI-05), `ui-file-names` (NM-01) | переписаны | только API 0.6.0 (`RuntimeKit` одним аргументом, `ofSet`, `channels`, `UiNamesLayout`); утверждения прежние |
+| Ф5 | `domain-arch`: мини-монорепо, ARC-16 | переписаны | `platform/ui` вместо `ui/open-school`, мост `assembly/school` снят |
+| Ф5 | — | новые | CH-01 (`open-school-bot-views.test.ts`); `domain-arch`: слои фронта по поставщикам, отказ «место слоя … не известно» (сверх брифа — ветка отказа решения 3), раннеры из `workspaces` (с `authoring/`), «единица без оси»; `lint-rules`: D-OS-7 × 3, ARC-09 на `frontend/*/*/src` |
 
-Число тестов: Ф0 — 3693 → 3728; Ф1 — 3728 → 3726 (−4 + 1 фикстура + 1 тест по ревью); Ф2 — 3726 (удалений и новых нет). Ф3 — 3726 → 3725 (−1 фикстура линтера `platform/core`). Ф4 — 3725 → 3680 (−37 `domain-check`, −7 `package-entries`, −1 `assemblyPackages`, −6 фикстур; +2 фикстуры, +3 `domain-arch`, +1 перенос в сканер).
+Число тестов: Ф0 — 3693 → 3728; Ф1 — 3728 → 3726 (−4 + 1 фикстура + 1 тест по ревью); Ф2 — 3726 (удалений и новых нет). Ф3 — 3726 → 3725 (−1 фикстура линтера `platform/core`). Ф4 — 3725 → 3680 (−37 `domain-check`, −7 `package-entries`, −1 `assemblyPackages`, −6 фикстур; +2 фикстуры, +3 `domain-arch`, +1 перенос в сканер). Ф5 — 3680 → 3686 (−1 `presents`, −3 белого списка сканера; +1 CH-01, +1 запреты текста, +4 `domain-arch`, +4 фикстуры линтера; бриф — 3685, +1 тест отказа сверх брифа).
 
 ## Решено без ответа (стратегическое)
 
