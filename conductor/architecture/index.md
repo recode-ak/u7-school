@@ -11,7 +11,7 @@
 | Ось ([layers.md](../../node_modules/dmg-core/docs/reference/layers.md)) | Пакеты u7-school |
 |---|---|
 | Платформа | `dmg-core` (репо `~/dev/tools/dmg/dmg-core`, в проекте — `node_modules/dmg-core`, D-61), приложение `@u7-scl/app` (корень сборки `U7App`, `school/`, файловые адаптеры `infra/`); `@u7-scl/core` — только `ui` и `shared`, кандидат на удаление при `dmg-ui`; `dmg-ui` v0.3.0 (ядро, мессенджеры `chat-ui` и `tg-bot`, страничный `web-ui`, пример; репо `~/dev/tools/dmg/dmg-ui`, вход в документы — его `README.md` и `llms.txt`) подключён по тегу к раннеру и пакету набора UI |
-| Домен | `@u7-scl/domain` (`domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`; общий домен — `domain/src/shared`: VO, общие для модулей домена и `@u7-scl/app`, импорт `@u7-scl/domain/shared`) |
+| Домен | `@u7-scl/domain` (`platform/domain/src/<m>`; вход модуля — `@u7-scl/domain/<m>/contract`); общее под доменом — `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; D-OS-3) |
 | Прикладной слой | `modules/<m>/src` (1:1 с модулем домена) |
 | Входные адаптеры: набор UI | `ui/open-school` (`@u7-scl/ui`) — набор UI на `dmg-ui`, нейтральный к каналу (D-OS-1); канал — в раннере (`runners/u7-bot/src/ui/`) |
 | Входные адаптеры | `runners/*`: бот `u7-bot`, позже web и транспорты; операции — через `appApi` |

@@ -19,7 +19,7 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или ре
 
 Скил `dmg-architecture` ведёт по документации пакета; здесь — привязка к монорепо:
 
-- Раскладка: домен — `domain/src/<m>` (`@u7-scl/domain/<m>`, контракт — `@u7-scl/domain/<m>/contract`), прикладной слой — `modules/<m>/src`, приложение — `@u7-scl/app`, входные адаптеры — `runners/*` (вызов операций — `appApi`). Как правила ложатся на пакеты — `conductor/architecture/rules.md`.
+- Раскладка: домен — `platform/domain/src/<m>` (`@u7-scl/domain/<m>`, контракт — `@u7-scl/domain/<m>/contract`), прикладной слой — `modules/<m>/src`, приложение — `@u7-scl/app`, входные адаптеры — `runners/*` (вызов операций — `appApi`). Как правила ложатся на пакеты — `conductor/architecture/rules.md`.
 - Генератор — `bun run gen …` = `dmg-core gen …` пакета (`naming.md` §5 пакета `dmg-core`); раскладка проекта — `conductor/architecture/naming.md`.
 - Образцы: учебный модуль пакета (гайды `node_modules/dmg-core/docs/guides/`) и эталон проекта — модуль `wish` (межмодульный побочный эффект).
 
