@@ -174,15 +174,19 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - [~] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
     - [x] D-112 в репо пакета без тега: red Т-П1, Т-П2 (`dmg-test-designer`, Opus high — 4 падения по существу), код и документы из прототипа; `check` 2239/0, `e2e` ok, `covers --strict` чист — `0237dac`, `b307667` (`dmg-core`)
     - [ ] тег `v0.8.1` и push — по ответу В-1 (`q_xv9e2o6tsn`); подъём `f5-core081.sh` — шаг 8 брифа
-- [ ] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
-    - [ ] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`
-    - [ ] `ChatGraphProvider` без `views` и `examples`; вход графа — описание и оболочка (Р-4), мост `@u7-scl/assembly/school` снят
-    - [ ] `RuntimeKit`, `ExamplePreview` на сборке; новый тест `NM-01` (`UiNamesLayout`) — red
-- [ ] Task: 5b — перенос: `git mv` скриптом вместе с `__snapshots__`, отдельный коммит
-- [ ] Task: 5c — пакеты и слои
-    - [ ] flash: импорты и пакеты `@u7-scl/ui`, `@u7-scl/fe-school`, `@u7-scl/fe-school-chat`; `workspaces` `frontend/*/*`
-    - [ ] автор (Opus): `ArchApp.layers`, `UiGraphProvider({ set, apps, channels })`; белый список набора в `biome` и `UiCodeScanner` снят (покрывают UI-28…UI-34, строка TST-08); пересмотр `open-school.graph.test.ts` (`presents`) и `arch-check.test.ts`
-- [ ] Task: Сверка данных — критерием 6 брифа: формат `ConversationSnapshot` 0.5.1 → 0.6.0 не менялся (`git diff` в репо `dmg-ui` пуст), капсула 8/8; роль не вызывается (расхождение 14)
+- [x] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
+    - red Т-1…Т-5 (`dmg-test-designer`, Opus high; +1 тест отказа сверх брифа); код — `f5a-code.patch` прототипа; 3681/1 (только `NM-01`) `5c5e4f0`
+    - [x] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`
+    - [x] `ChatGraphProvider` без `views` и `examples`; вход графа — описание и оболочка (Р-4), мост `@u7-scl/assembly/school` снят
+    - [x] `RuntimeKit`, `ExamplePreview` на сборке; новый тест `NM-01` (`UiNamesLayout`) — red
+- [x] Task: 5b — перенос: `git mv` скриптом вместе с `__snapshots__`, отдельный коммит `f9d1ea6`
+    - 53 R100, прочих 0; гейт не гоняется (бриф, расхождение 15)
+- [x] Task: 5c — пакеты и слои `f64892b`
+    - `f5-edit.sh` (44 файла, flash не вызывался); red Т-6…Т-9 (`dmg-test-designer`, Opus high); код — `f5c-code.patch`; `CI=true check` 3686/0, `.snap` новых нет, `arch:check` 0, `graph-diff --without presents` 0, капсула 8/8, мутации без промаха (9 — пробел), `biome-map` 50/0, `f3-deps` 16 × ок; TST-08 — `summary.md`
+    - [x] flash: импорты и пакеты `@u7-scl/ui`, `@u7-scl/fe-school`, `@u7-scl/fe-school-chat`; `workspaces` `frontend/*/*`
+    - [x] автор (Opus): `ArchApp.layers`, `UiGraphProvider({ set, apps, channels })`; белый список набора в `biome` и `UiCodeScanner` снят (покрывают UI-28…UI-34, строка TST-08); пересмотр `open-school.graph.test.ts` (`presents`) и `arch-check.test.ts`
+- [x] Task: Сверка данных — критерием 6 брифа (выполнен): формат `ConversationSnapshot` 0.5.1 → 0.6.0 не менялся (`git diff` в репо `dmg-ui` пуст), капсула 8/8; роль не вызывается (расхождение 14)
+- [x] Task: Документы О-Д (шаг 9 брифа, оркестратор): D-OS-7 в `decisions.md` (D-OS-1 — «Заменено», D-OS-6 — факты школы), `rules.md` (D-OS-7, NM-01, ARC-04/08/09/14…16), `naming.md` «Фронт»; ARC-04 «пробел» — до шага 8
 - [ ] Task: Ревью (`dmg-reviewer`): diff `-M`, чек-лист «путь ↔ таблица»
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: фронт и dmg-ui 0.6.0' (Protocol in workflow.md)
 
