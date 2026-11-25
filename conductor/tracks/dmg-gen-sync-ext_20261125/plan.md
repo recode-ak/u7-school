@@ -1,0 +1,207 @@
+# План: `dmg-gen-sync-ext` — `gen` и `sync` принимают виды и роли от пакетов
+
+Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и коду, 2026-11-25; расхождения spec с кодом внесены в spec (Р-12…Р-15, ФР-1, ФР-2, ФР-4, ФР-7, ФР-9).
+
+## Рамка
+
+- **Где работаем.** Ф1–Ф4 — репо `~/dev/tools/dmg/dmg-core` (база `v0.8.1`, `038fe42`); Ф5–Ф7 — `~/dev/tools/dmg/dmg-ui` (база `v0.6.0`); Ф8–Ф9 — u7-school. В u7-school до Ф8 — только `conductor/`. Порядок правки платформы — [index.md](../../architecture/index.md), «Правка платформы `dmg-core`».
+- **Гейт фазы** — `bun run check` репо фазы; запускает оркестратор, отчёту исполнителя не верит. В `dmg-core` перед тегом — ещё `bun run e2e`; в u7-school — `CI=true bun run check` и `bun run arch:check`.
+- **TDD** — red → green по шагам: тесты и их запуск до реализации. Тесты затронутых модулей пересматриваются целиком (TST-08); удаление или смена утверждения — строкой «что защищал → где покрыто / почему не нужно» в `summary.md`.
+- **Фикстура-поставщик** (Ф2) — реальный каталог рядом с тестами `dmg-core` (`package.json`, вход `dmg-core.ts`, `skills/`, `agents/roles/`): на ней проверяются и `sync`, и `gen`.
+- **Теги и push** `dmg-core` (Ф4) и `dmg-ui` (Ф7) — только с подтверждения Нурболата, вопрос без таймаута. Ф5 ждёт тега `dmg-core`, Ф8 — тега `dmg-ui`; до тега допустима локальная ссылка в scratchpad, без коммита.
+- **Данные.** `data/` не трогается; проба на `courses` (Ф9) — только dry-run.
+- **Коммиты** — по шагам после зелёного гейта, в репо шага; SHA коммитов пакетов — в коммитах u7-school. Промежуточное не пушится.
+- **Одна фаза — одна сессия**; Ф1–Ф3 (одна подсистема) и Ф6–Ф7 можно вести в одной сессии, если фазы выйдут маленькими. Бриф фазы — `slices/phase-<N>.md`, в начале фазы.
+
+## Модели и усилие
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| 1. `.dmg/` и читалка конфига | Стандарт — API пакета, единая точка чтения конфига | Opus, high | Sonnet, high | Opus | Opus |
+| 2. `sync` от поставщиков | Стандарт — контракт доставки и метка, новая логика платформы | Opus, high | Sonnet, high | Opus | Opus |
+| 3. `gen` от поставщиков | Стандарт — новый API поставщика, форма вида без образца | Opus, high | Sonnet, high | Opus | Opus |
+| 4. Документы и `v0.9.0` | По образцу — гайд по образцу `graph-extension.md`, версия | — | — | `documentarian` — Sonnet; версия — оркестратор | Sonnet (сверка с кодом, `docs:impact`) |
+| 5. Вид `ui-module` | Стандарт — первое воплощение вида UI, эталон для Ф6 | Opus, high | Sonnet, high | Opus | Opus |
+| 6. Виды `story`, `screen`, `notification` | По образцу — три вида по эталону Ф5, один круг автора | оркестратор | Sonnet | Sonnet | Sonnet |
+| 7. Роль и `v0.7.0` | По образцу — перенос роли и документы | оркестратор | — | Sonnet | Sonnet |
+| 8. u7-school: подъём и конфиг | По образцу — механика: версии, перенос конфига, удаление `placeOf` | оркестратор | Sonnet (`domain-arch.test.ts`) | Sonnet; подъём версий — low | Sonnet |
+| 9. Проба, документы, приёмка | По образцу — dry-run и документы | — | — | оркестратор; приёмка — `documentarian` и свежий читатель, Fable | — |
+
+- Sonnet дважды красный на гейте по одной причине — шаг уходит на Opus. Отступления от таблицы и смена режима — строкой в «Пилот ролей» `summary.md`.
+
+## Порядок
+
+1. Ф1–Ф3 — `dmg-core`: конфиг в `.dmg/` → `sync` от поставщиков → `gen` от поставщиков.
+2. Ф4 — документы `dmg-core`, `D-113`, тег `v0.9.0`.
+3. Ф5–Ф7 — `dmg-ui`: эталонный вид → остальные виды → роль, `D-UI-N`, тег `v0.7.0`.
+4. Ф8 — u7-school на новых версиях: `.dmg/config.json`, `layers`, роль из поставки.
+5. Ф9 — проба на `courses`, документы проекта, приёмка, снятие заготовки.
+
+Ф1 → Ф2 → Ф3 строго: Ф2 читает `providers` через читалку Ф1, Ф3 — `layers` и фикстуру Ф2. Параллельно ничего: одно рабочее дерево на репо.
+
+---
+
+## Фаза 1: `dmg-core` — `.dmg/` и читалка конфига
+
+- [ ] Task: Базовая линия
+    - [ ] `bun run check` и `bun run e2e` в `dmg-core` на `HEAD`; `bun run check` в `dmg-ui` и в u7-school; числа `bun test` (pass, fail, файлы) трёх репо — в этот план
+- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
+    - [ ] Границы: `src/gen/layout*`, `src/cli/{cli-config,dmg-core-cli,graph-command,main}*`, `src/cli/scaffold/*`, `scripts/consumer-check*`; полный список `rg "dmg-core\.json"`
+    - [ ] Класс чтения конфига (Р-13): `providers`, `layers` (Р-12), отказ на `dmg-core.json`; `init` — `mkdir` `.dmg/`; каркас `init --profile` и скрипт `graph`
+- [ ] Task: Red-тесты (`dmg-test-designer`)
+    - [ ] Читалка: новый путь, отказ на `dmg-core.json` (`gen`, `sync`, `init`, читалка), `layers` с `{m}` и `package`, неизвестное поле — отказ; `graph` по умолчанию — `.dmg/graph.json`; `init` пишет `.dmg/config.json`
+    - [ ] Запуск: красные по существу
+- [ ] Task: Реализация (автор, Opus) — до зелёного `check`
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — `.dmg/` и читалка конфига' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` пакета зелёный; число тестов = база + новые кейсы;
+- проект с `dmg-core.json` — отказ с новым путём в каждой команде; проект без `providers` и `layers` ведёт себя как до трека;
+- `dmg-core graph` создаёт `.dmg/graph.json`; `init` и каркас пишут `.dmg/config.json`;
+- `rg "dmg-core\.json" src scripts` — только текст отказа.
+
+## Фаза 2: `dmg-core` — `sync` от поставщиков
+
+- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-2.md`
+    - [ ] Границы: `src/cli/{marker,package-source,delivery,cli-config,dmg-core-cli,main}*`, экспорты `src/cli/index.ts`; место фикстуры-поставщика
+    - [ ] `Marker` с именем пакета (Р-15), `PackageSource` поставщика без общего блока и зависимостей каркаса (Р-7, Р-14), `Delivery` по объединению пакетов, `stale` по пакету; разбор `skills.names`, `roles.names` после загрузки поставщиков
+- [ ] Task: Red-тесты (`dmg-test-designer`) на фикстуре
+    - [ ] Доставка с меткой `<фикстура>@<версия>`; конфликт скила и роли — между поставщиками и с `dmg-core` — отказ с обоими владельцами; пакет убран из `providers` — `stale`; фильтры `names`; `agents/common.md` у поставщика — ошибка; без `providers` — как раньше; `Marker.strip` и `new Marker(version)` совместимы
+    - [ ] Запуск: красные по существу
+- [ ] Task: Реализация (автор, Opus)
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 2: `dmg-core` — `sync` от поставщиков' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный; тесты `delivery`, `marker`, `package-source` — без смены прежнего поведения;
+- критерий 1 spec в части `sync`: скил и роль фикстуры доставлены с её меткой, конфликт — отказ, убранный пакет — `stale`;
+- формат метки `dmg-core@…` не изменился.
+
+## Фаза 3: `dmg-core` — `gen` от поставщиков
+
+- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-3.md`
+    - [ ] Форма вида и поставщика, экспорты `dmg-core/gen` (ФР-1); разбор сырых аргументов видом, общие флаги — ядро; передача `layout` и `layers` планировщику; необязательность `gen.kernel`, `gen.assembly` для видов поставщика
+- [ ] Task: Red-тесты (`dmg-test-designer`) на фикстуре
+    - [ ] Вид поставщика в dry-run и с `--write`; неизвестный вид — список видов с владельцами; конфликт «вид поставщика = свой вид» и «вид A = вид B» — отказ; план идёт через `applyPlan`
+    - [ ] Запуск: красные по существу
+- [ ] Task: Реализация (автор, Opus)
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 3: `dmg-core` — `gen` от поставщиков' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` и `bun run e2e` зелёные; прежние тесты `gen` — без смены поведения (изменённые тексты подсказки перечислены в брифе);
+- критерий 1 spec в части `gen`: вид фикстуры генерирует файлы, конфликт имени — отказ;
+- ядро `gen` не содержит имён видов `dmg-ui` (`rg`).
+
+## Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`
+
+- [ ] Task: Документы (`documentarian`)
+    - [ ] Гайд расширения `gen`/`sync` рядом с `graph-extension.md`: `providers`, вход `<пакет>/dmg-core`, `skills/`, `agents/roles/`, `layers`, метка, конфликты, `stale`; образец — фикстура
+    - [ ] `docs/guides/{project,index}.md`, `docs/reference/{layers,naming}.md`, `docs/concepts/layers.md`, `agents/README.md`, `skills/dmg-architecture/SKILL.md`, `README.md`, `llms.txt` — `.dmg/config.json`; `covers:`, `verified`
+- [ ] Task: Решение `D-113` в `docs/decisions.md` (со «Сценариями» и «Ценой»)
+- [ ] Task: Версия `0.9.0`, `check`, `e2e`, коммит; тег и push — вопрос Нурболату без таймаута
+- [ ] Task: Conductor - User Manual Verification 'Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` (с `docs:covers`, `docs:jsdoc`) и `e2e` зелёные;
+- `rg "dmg-core\.json" docs agents skills README.md llms.txt` — только `decisions.md`;
+- `D-113` записано; тег `v0.9.0` — по ответу Нурболата.
+
+## Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`
+
+- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-5.md`
+    - [ ] Peer и dev `dmg-core` `0.9.0`; `exports["./dmg-core"]`; форма вида `ui-module` по таблице `naming.md` (D-UI-110) и учебному набору: описание, `logic`, каналы, `package.json` единиц (`layers.*.package`), зависимость раннера; как тест собирает план для `UiFileNames` без пустых зон
+- [ ] Task: Red-тесты (`dmg-test-designer`)
+    - [ ] План `ui-module` совпадает с образцом учебного набора; `UiFileNames` по плану — без нарушений; состав `exports` (`checks/package-manifest.testing.test.ts`)
+    - [ ] Запуск: красные по существу
+- [ ] Task: Реализация (автор, Opus)
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` пакета зелёный на `dmg-core` `v0.9.0`;
+- `dmg-ui/dmg-core` резолвится потребителем; `ui-module` в dry-run даёт раскладку `naming.md`;
+- `UiFileNames` по плану — пусто.
+
+## Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification`
+
+- [ ] Task: Постановка среза (оркестратор) — по эталону Ф5, `slices/phase-6.md`
+- [ ] Task: Red-тесты (`dmg-test-designer`): план каждого вида = образец учебного набора; `UiFileNames` — пусто; парные `.screen` + `.scode` + `.view`, `.notification` + `.ncode` + `.view`
+- [ ] Task: Реализация (автор, Sonnet)
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification`' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный; критерий 3 spec — все виды Р-8 генерируют файлы без нарушений `NM-01`.
+
+## Фаза 7: `dmg-ui` — роль, документы, `D-UI-N`, `v0.7.0`
+
+- [ ] Task: Роль `agents/roles/dmg-ui-author.md` — нейтральная к проекту (Р-9); проектное — список для Ф8
+- [ ] Task: Документы (`documentarian`): снять «генератора видов UI пока нет» (`naming.md` §1), гайд видов генератора, `llms.txt`
+- [ ] Task: Решение `D-UI-N` (номер — по `numbering.md`)
+- [ ] Task: Версия `0.7.0`, `check`, коммит; тег и push — вопрос Нурболату без таймаута
+- [ ] Task: Conductor - User Manual Verification 'Фаза 7: `dmg-ui` — роль, документы, `D-UI-N`, `v0.7.0`' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `check` зелёный; в роли нет `legacy-ui`, `conductor/`, u7-school (`rg`);
+- «пока нет» в `naming.md` снято; `D-UI-N` записано; тег `v0.7.0` — по ответу Нурболата.
+
+## Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки
+
+- [ ] Task: Подъём `dmg-core` `#v0.9.0`, `dmg-ui` `#v0.7.0` во всех `package.json`, `bun install`
+- [ ] Task: Конфиг (оркестратор)
+    - [ ] `git mv dmg-core.json .dmg/config.json`; `providers: ["dmg-ui"]`; `layers` — `ui`, `fe-app`, `fe-logic`, `fe-chat` с местами строго как в `placeOf` и `package`
+    - [ ] `.gitignore`: `/graph.json` → `/.dmg/graph.json`; `scripts/agents-sync.ts`, `scripts/gen-e2e.e2e.ts`, `.agents-core/README.md` — новый путь
+- [ ] Task: Red-тесты (`dmg-test-designer`): `scripts/domain-arch.test.ts` — мини-монорепо с `.dmg/config.json`, слой без места — отказ
+- [ ] Task: `scripts/domain-arch.ts` берёт `layers` через читалку; `frontLayers`, `placeOf` удалены (Sonnet)
+- [ ] Task: Роль из поставки
+    - [ ] Специфика u7-school из `dmg-ui-author` — в `.agents-core/common.md`
+    - [ ] `git rm .agents-core/roles/dmg-ui-author.md` в одном шаге с `dmg:sync` и `agents:sync`; `git diff` перед коммитом
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- `CI=true bun run check` и `arch:check` зелёные; места слоёв `fe-*` — те же, что до фазы;
+- `dmg-core.json` нет; `rg placeOf scripts` — пусто;
+- `.agents-core/roles/dmg-ui-author.md` — копия с меткой `dmg-ui@0.7.0`.
+
+## Фаза 9: u7-school — проба на `courses`, документы, приёмка
+
+- [ ] Task: Проба (оркестратор): dry-run `gen ui-module courses`, `gen screen …`; вывод — в `summary.md`; `--write` нет (Р-10)
+- [ ] Task: Документы проекта (оркестратор): `conductor/architecture/{naming,index,agents,agent-roles,decisions,rules}.md`, `tech-stack.md`, `AGENTS.md`, `.agents-core/README.md`; `D-OS-N` — при необходимости
+- [ ] Task: Приёмка документации — `documentarian` и свежий читатель параллельно (Fable, [agents.md](../../architecture/agents.md) §10); правки — оркестратор
+- [ ] Task: Финальный гейт — `CI=true bun run check` трёх репо, сравнение чисел тестов с базовой линией Ф1, триаж — в `summary.md`
+- [ ] Task: Снять заготовку `conductor/roadmap/dmg-gen-sync-ext.md` и кандидата в `tracks.md`; `queue.md`, `roadmap.md`
+- [ ] Task: Conductor - User Manual Verification 'Фаза 9: u7-school — проба на `courses`, документы, приёмка' (Protocol in workflow.md)
+
+**Критерии приёмки:**
+- план dry-run: `platform/ui/src/courses`, `frontend/courses/logic/src`, `frontend/courses/chat/src`, `package.json` единиц, зависимость раннера — по `naming.md` (критерий 5 spec);
+- `rg "dmg-core\.json" conductor/architecture AGENTS.md scripts .agents-core` — пусто;
+- финальный гейт зелёный; убыль тестов — только по списку TST-08; заготовка снята (критерий 6).
+
+## Покрытие spec
+
+| Требование | Фаза |
+|---|---|
+| ФР-1, ФР-2 | 3 |
+| ФР-3 | 2 |
+| ФР-4 | 1 (читалка), 8 (проект) |
+| ФР-5 | 1, 8 |
+| ФР-6 | 2, 3 |
+| ФР-7 | 5, 6, 7 |
+| ФР-8 | 8, 9 |
+| ФР-9 | 4, 7, 9 |
+| Критерии 1–2 | 1–3 |
+| Критерий 3 | 5–7 |
+| Критерий 4 | 8 |
+| Критерий 5 | 9 |
+| Критерий 6 | 4, 7, 9 |
+
+## Риски
+
+- **Метка.** Смена формата `dmg-core@…` покраснила бы `dmg:check` потребителей — формат не меняется, тест совместимости (Р-15).
+- **Две копии `dmg-core`.** Вход поставщика и `dmg-core` могут разрешиться в разные экземпляры — форма по признакам, не `instanceof`.
+- **Пустые зоны `UiFileNames`.** Тест вида собирает план со всеми зонами (бриф Ф5).
+- **Тег — ожидание.** Ф5 и Ф8 стоят до ответа на push; вопрос — сразу по готовности Ф4 и Ф7.
+- **Роль в Ф8.** Проектная копия без метки — «foreign» для `sync`; удаление и `sync` — одним шагом, `git checkout` для возврата запрещён.
