@@ -10,6 +10,9 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф1 | `GenLayout.settingsFrom`, `CliConfig.file`, `GenLayout.configFile` | удалены — один вход разбора и один источник пути | дёшево |
 | Ф1 | Legacy-отказ у `graph` | нет: `graph` конфиг не читает (как `oplog`); «любая команда» Р-13 = читающая конфиг | дёшево |
 | Ф1 | Цикл `layout ↔ project-config` (бриф давал `ProjectConfig.layout()`) | `GenLayout.from(config, root)`; `project-config.ts` импортирует из `layout.ts` только тип | дёшево |
+| Ф2 | Сигнатура `CliConfig` | `CliConfig(packages: PackageSet)`, `PackageSet` в `dmg-core/cli`; внешних потребителей нет, запись — в `D-113` | дёшево: перегрузка `(core, providers)` |
+| Ф2 | Поиск корня поставщика | через код-вход `<пакет>/dmg-core` (`Bun.resolveSync`) + подъём до `package.json` с тем же `name`; код в Ф2 не импортируется | дёшево |
+| Ф2 | Явные `names` после `init` скрывают нового поставщика | без предупреждения; строка в гайд Ф4 | дёшево |
 
 ## Пилот ролей
 
@@ -19,6 +22,7 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф1 | red | `dmg-test-designer` Sonnet high | ≈113k, 3 мин; две доработки (типы `RoleTarget`, тест `from`; чистка по ревью) |
 | Ф1 | реализация | `general-purpose` Opus | ≈184k, 11 мин; эскалация — цикл импортов и запрет править тест; доработка по решению оркестратора |
 | Ф1 | ревью | `dmg-reviewer` Opus | ≈92k, 3 мин; 0 error, 6 warn (TST-08/09), 6 info — закрыты |
+| Ф2 | бриф | `dmg-tech-lead` Opus high | ≈168k, 12 мин; расширил границы (+2 класса, фикстура, сборка в 2 тестах каркаса) |
 
 ## Удалённые и переписанные тесты (TST-08)
 

@@ -66,9 +66,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 2: `dmg-core` — `sync` от поставщиков
 
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-2.md`
-    - [ ] Границы: `src/cli/{marker,package-source,delivery,cli-config,dmg-core-cli,main}*`, экспорты `src/cli/index.ts`; место фикстуры-поставщика
-    - [ ] `Marker` с именем пакета (Р-15), `PackageSource` поставщика без общего блока и зависимостей каркаса (Р-7, Р-14), `Delivery` по объединению пакетов, `stale` по пакету; разбор `skills.names`, `roles.names` после загрузки поставщиков
+- [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-2.md`
+    - [x] Границы: `src/cli/{marker,package-source,delivery,cli-config,dmg-core-cli,main}*`, экспорты `src/cli/index.ts`; место фикстуры-поставщика
+    - [x] `Marker` с именем пакета (Р-15), `PackageSource` поставщика без общего блока и зависимостей каркаса (Р-7, Р-14), `Delivery` по объединению пакетов, `stale` по пакету; разбор `skills.names`, `roles.names` после загрузки поставщиков
+    - Итог: новые `ProviderPackage` (поиск через вход `<пакет>/dmg-core`), `PackageSet` (владельцы, конфликты); `CliConfig(PackageSet)`; фикстура `src/testing/example-provider/`; `main.ts` без правок
 - [ ] Task: Red-тесты (`dmg-test-designer`) на фикстуре
     - [ ] Доставка с меткой `<фикстура>@<версия>`; конфликт скила и роли — между поставщиками и с `dmg-core` — отказ с обоими владельцами; пакет убран из `providers` — `stale`; фильтры `names`; `agents/common.md` у поставщика — ошибка; без `providers` — как раньше; `Marker.strip` и `new Marker(version)` совместимы
     - [ ] Запуск: красные по существу
