@@ -199,11 +199,12 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 ## Фаза 6: документы проекта
 
-- [ ] Task: Документы по смыслу (автор, Opus)
-    - [ ] ФР-11: `AGENTS.md` (оси и пути), `architecture/*`, `ui/*`, `tech-stack.md`, `README.md`, `runners/u7-bot/README.md`, `docs/backup.md`, заготовки `dmg-gen-sync-ext.md`, `controllers-transition.md`
-    - [ ] D-OS-2…D-OS-7 сверить с кодом; `C-DEBT-58` — Место и триггер
-    - [ ] Роль `.agents-core/roles/dmg-ui-author.md`, `.agents-core/common.md`, `.pi/skills/architecture/SKILL.md`; `agents:sync`
-- [ ] Task: Пути и ссылки (flash) по таблицам Ф1–Ф5
+- [x] Task: Документы по смыслу (оркестратор, Opus) `9524394`
+    - [x] ФР-11: `AGENTS.md` (оси и пути), `architecture/*`, `ui/*`, `tech-stack.md`, `README.md`, `runners/u7-bot/README.md`, `docs/backup.md`, заготовки `dmg-gen-sync-ext.md`, `controllers-transition.md`; заодно `debt/README.md` (раскладка `DebtChecker`), `backend/dossier/README.md`, комментарии D-OS-1 → D-OS-7 в оболочке и мосте
+    - [x] D-OS-2…D-OS-7 сверены с кодом: в D-OS-3, D-OS-4 ссылки на снятые проверки (`checkDomainDirs`, `AssemblyChecker`, `DomainArch.root`, мост `TEST_SCHOOL`, `be-*` у раннера) заменены на `LayerChecker`, `OpenSchoolArch`, ARC-16; у всех — «Сценарии» и «Цена». `C-DEBT-58` — Место (с `legacy-ui`, Ф3) и «Погашает» (`controllers-transition.md`) уже верны, пути Места существуют
+    - [x] Роль `.agents-core/roles/dmg-ui-author.md` (три дерева D-OS-7, оболочка, импорты по слоям UI-28…UI-34), `.agents-core/common.md`, `.pi/skills/architecture/SKILL.md`; `agents:sync`
+- [x] Task: Пути и ссылки — скриптами оркестратора, flash не вызывался `9ee9208`
+    - `sed` по таблице путей (старый UI, `platform/app`, `domain/src`, `modules/peer-review`); проверка существования путей в обратных кавычках (scratchpad `paths.ts`) — остаток только история (`decisions.md`, `project-layout.md`, `dmg-ui-stories.md`) и пути пакетов `docs/…`; проверка относительных ссылок (`links.ts`) — 0 битых, кроме шаблонов скилов conductor; имена снятых файлов и проверок из брифов Ф1–Ф5 — `DomainArch` в `dmg-ui-entry.md`
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: документы проекта' (Protocol in workflow.md)
 
