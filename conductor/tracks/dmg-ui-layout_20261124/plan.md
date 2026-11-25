@@ -318,7 +318,8 @@ Sonnet дважды упал на гейте по одной причине — 
     - Итог: flash не нужен — пути перевела фаза 7, остаток — API (Opus); гайды на реестрах модуля и графе без `presents`; цикл баз каналов — отказ поставщика (TDD); D-UI-122 «Что сломано в `0.6.0`»; README/llms.txt под `0.6.0`; DEBT-UI-5 → DEBT-UI-61; `check` 5432/272
 - [x] Task: Ревью (`dmg-reviewer`) — `dmg-ui@070ffae`
     - 2 error (`views` у `ChatAppSpec` в `messenger-package.md`, состав `dmg-ui/web-ui/testing` в `web-channel.md`), 4 warning, 9 nit — приняты все; версии поставщиков графа — в фазу 10; ветка хвоста цикла баз — тест (+1); spec: видимость `<канал>-kit`; ответы на вопросы 2–7, 9, 10, 12 заготовки §6 найдены в документах; `check` 5433/272
-- [ ] Task: Conductor - User Manual Verification 'Фаза 9: dmg-ui — документы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 9: dmg-ui — документы' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@070ffae` (9a `76cbe05`, `645a595`; проверка `a12924b`; 9b `3f9b9d1`, `f9679d1`, `2d64c87`; ревью `070ffae`); `dmg-core@4fb9e13` без изменений; критерии приёмки — `check` 5433/272 зелёный (`docs-links`, `guide-tasks`, `track-references`, `rule-catalog`), `browser` 43/9, `GR-UI-99` ловится (`checkScenarios`, мутация), у D-UI-116…121 «Сценарии» и «Цена», D-UI-122 по образцу D-UI-114; Автопилот — проверка оркестратором
 
 **Критерии приёмки:**
 - `bun run check` `dmg-ui` зелёный (`docs-links`, `guide-tasks`, `track-references`, `rule-catalog`);
