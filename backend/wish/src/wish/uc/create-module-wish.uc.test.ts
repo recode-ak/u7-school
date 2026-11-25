@@ -30,7 +30,7 @@ import { WishRepoFake } from '../wish.repo.fake';
 import { CreateModuleWishUc } from './create-module-wish.uc';
 
 // Фасад курсов — `StubFacade` по Def из домена (ARC-06). Перевод «нет места
-// в программе» в `enrollable: false` проверяет `modules/course`.
+// в программе» в `enrollable: false` проверяет `backend/course`.
 
 const moduleId = '33333333-3333-4333-8333-333333333333';
 

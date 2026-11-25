@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import type { MdText } from '@u7-scl/core/shared';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';

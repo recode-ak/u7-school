@@ -1,6 +1,6 @@
 // expect: none
 import { WishModuleDef } from '@u7-scl/domain/wish/contract';
 import { TimeZoneVo } from '@u7-scl/kernel';
-import { createWishModule } from '@u7-scl/wish';
+import { createWishModule } from '@u7-scl/be-wish';
 
 export const a = [WishModuleDef, createWishModule, TimeZoneVo];

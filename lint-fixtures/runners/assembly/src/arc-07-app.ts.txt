@@ -1,4 +1,4 @@
 // expect: ARC-07 error
-import { WishJsonRepo } from '@u7-scl/wish/infra';
+import { WishJsonRepo } from '@u7-scl/be-wish/infra';
 
 export const a = WishJsonRepo;

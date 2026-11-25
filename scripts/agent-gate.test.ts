@@ -25,27 +25,27 @@ function ws(name: string, dir: string, deps: string[] = []): Workspace {
 
 const WORKSPACES: Workspace[] = [
   ws('core', 'platform/core'),
-  ws('user', 'modules/user', ['@u7-scl/core']),
-  ws('course', 'modules/course', ['@u7-scl/core', '@u7-scl/user']),
-  ws('stream', 'modules/stream', ['@u7-scl/user', '@u7-scl/course']),
+  ws('user', 'backend/user', ['@u7-scl/core']),
+  ws('course', 'backend/course', ['@u7-scl/core', '@u7-scl/user']),
+  ws('stream', 'backend/stream', ['@u7-scl/user', '@u7-scl/course']),
   ws('w3school', 'authoring/w3school'),
   ws('bot', 'runners/u7-bot', ['@u7-scl/stream']),
 ];
 
 describe('parseStatus', () => {
   test('пути из git status -z, включая новые и удалённые', () => {
-    const out = ' M modules/user/a.ts\0?? platform/core/b.ts\0 D x.md\0';
+    const out = ' M backend/user/a.ts\0?? platform/core/b.ts\0 D x.md\0';
     expect(parseStatus(out)).toEqual([
-      'modules/user/a.ts',
+      'backend/user/a.ts',
       'platform/core/b.ts',
       'x.md',
     ]);
   });
 
   test('переименование даёт оба пути', () => {
-    const out = 'R  modules/user/new.ts\0platform/core/old.ts\0';
+    const out = 'R  backend/user/new.ts\0platform/core/old.ts\0';
     expect(parseStatus(out)).toEqual([
-      'modules/user/new.ts',
+      'backend/user/new.ts',
       'platform/core/old.ts',
     ]);
   });
@@ -62,7 +62,7 @@ describe('planGate', () => {
 
   test('только .md — пропуск', () => {
     const plan = planGate(
-      ['conductor/tracks/x/plan.md', 'modules/user/README.md'],
+      ['conductor/tracks/x/plan.md', 'backend/user/README.md'],
       WORKSPACES,
     );
     expect(plan.kind).toBe('skip');
@@ -74,13 +74,13 @@ describe('planGate', () => {
   });
 
   test('пакет и транзитивно зависимые', () => {
-    const plan = planGate(['modules/user/src/a.ts'], WORKSPACES);
+    const plan = planGate(['backend/user/src/a.ts'], WORKSPACES);
     expect(plan).toEqual({
       kind: 'packages',
       dirs: [
-        'modules/course',
-        'modules/stream',
-        'modules/user',
+        'backend/course',
+        'backend/stream',
+        'backend/user',
         'runners/u7-bot',
       ],
     });
@@ -88,12 +88,12 @@ describe('planGate', () => {
 
   test('несколько пакетов — объединение без повторов', () => {
     const plan = planGate(
-      ['modules/stream/a.ts', 'modules/course/b.ts', 'modules/stream/c.ts'],
+      ['backend/stream/a.ts', 'backend/course/b.ts', 'backend/stream/c.ts'],
       WORKSPACES,
     );
     expect(plan).toEqual({
       kind: 'packages',
-      dirs: ['modules/course', 'modules/stream', 'runners/u7-bot'],
+      dirs: ['backend/course', 'backend/stream', 'runners/u7-bot'],
     });
   });
 
@@ -122,8 +122,8 @@ describe('planGate', () => {
 
   test('пакет без скрипта check — полный check', () => {
     const plan = planGate(
-      ['modules/tool/a.ts'],
-      [{ ...ws('tool', 'modules/tool'), hasCheck: false }],
+      ['backend/tool/a.ts'],
+      [{ ...ws('tool', 'backend/tool'), hasCheck: false }],
     );
     expect(plan.kind).toBe('full');
   });
@@ -133,7 +133,7 @@ describe('planGate', () => {
       ['platform/core/a.ts'],
       [
         ws('core', 'platform/core'),
-        { ...ws('tool', 'modules/tool', ['@u7-scl/core']), hasCheck: false },
+        { ...ws('tool', 'backend/tool', ['@u7-scl/core']), hasCheck: false },
       ],
     );
     expect(plan.kind).toBe('full');
@@ -141,8 +141,8 @@ describe('planGate', () => {
 
   test('префикс имени пакета не путается с другим пакетом', () => {
     const plan = planGate(
-      ['modules/user-extra/a.ts'],
-      [ws('user', 'modules/user')],
+      ['backend/user-extra/a.ts'],
+      [ws('user', 'backend/user')],
     );
     expect(plan.kind).toBe('full');
   });
@@ -191,24 +191,24 @@ describe('runGate', () => {
     const { run, calls } = fakeRunner();
     const plan: GatePlan = {
       kind: 'packages',
-      dirs: ['platform/core', 'modules/user'],
+      dirs: ['platform/core', 'backend/user'],
     };
     const res = await runGate(plan, run);
     expect(res.code).toBe(0);
-    expect(calls.sort()).toEqual(['modules/user', 'platform/core']);
+    expect(calls.sort()).toEqual(['backend/user', 'platform/core']);
     expect(res.stderr).toBe('');
   });
 
   test('красный пакет — exit 2, в stderr имя и хвост вывода', async () => {
-    const { run } = fakeRunner(['modules/user']);
+    const { run } = fakeRunner(['backend/user']);
     const plan: GatePlan = {
       kind: 'packages',
-      dirs: ['platform/core', 'modules/user'],
+      dirs: ['platform/core', 'backend/user'],
     };
     const res = await runGate(plan, run);
     expect(res.code).toBe(2);
-    expect(res.stderr).toContain('modules/user');
-    expect(res.stderr).toContain('ошибка в modules/user');
+    expect(res.stderr).toContain('backend/user');
+    expect(res.stderr).toContain('ошибка в backend/user');
     expect(res.stderr).not.toContain('ошибка в platform/core');
   });
 });
@@ -232,9 +232,9 @@ describe('changedPaths', () => {
     const root = tmp.path;
     await exec(['git', 'init', '-q'], root);
     expect(changedPaths(root)).toEqual([]);
-    await mkdir(join(root, 'modules/a'), { recursive: true });
-    await writeFile(join(root, 'modules/a/x.ts'), '');
-    expect(changedPaths(root)).toEqual(['modules/a/x.ts']);
+    await mkdir(join(root, 'backend/a'), { recursive: true });
+    await writeFile(join(root, 'backend/a/x.ts'), '');
+    expect(changedPaths(root)).toEqual(['backend/a/x.ts']);
   });
 });
 
@@ -316,9 +316,9 @@ describe('dataKeeperHint', () => {
   test.each([
     'platform/domain/src/stream/stream.state.ts',
     'platform/domain/src/wish/state.ts',
-    'modules/wish/src/wish.repo.ts',
-    'modules/wish/src/wish.json-repo.ts',
-    'modules/user/src/user-json-repo.ts',
+    'backend/wish/src/wish.repo.ts',
+    'backend/wish/src/wish.json-repo.ts',
+    'backend/user/src/user-json-repo.ts',
     'platform/domain/src/stream/content-snapshot.ts',
   ])('%s — подсказка про dmg-data-keeper', (path) => {
     expect(dataKeeperHint([path])).toContain('dmg-data-keeper');
@@ -326,10 +326,10 @@ describe('dataKeeperHint', () => {
 
   test.each([
     'platform/domain/src/stream/stream.state.test.ts',
-    'modules/wish/src/wish.json-repo.test.ts',
+    'backend/wish/src/wish.json-repo.test.ts',
     'conductor/architecture/state.md',
-    'modules/stream/src/get-module-snapshot.uc.ts',
-    'modules/stream/src/create-stream.uc.ts',
+    'backend/stream/src/get-module-snapshot.uc.ts',
+    'backend/stream/src/create-stream.uc.ts',
   ])('%s — без подсказки', (path) => {
     expect(dataKeeperHint([path])).toBeUndefined();
   });

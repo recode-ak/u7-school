@@ -1,4 +1,4 @@
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import type { BotSession, DialogState } from '@u7-scl/core/ui';
 import { MemoryLogger } from 'dmg-core/testing';
 import {

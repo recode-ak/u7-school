@@ -3,7 +3,7 @@
  * Ручной вход до готовности `dmg-cli` (долг — `conductor/debt/code.md`).
  *
  * Собирает то же приложение, что и бот — корень сборки `U7App`
- * (`@u7-scl/app`, D-50) над `data/`, — но без Telegram-интерфейса.
+ * (`@u7-scl/assembly`, D-50) над `data/`, — но без Telegram-интерфейса.
  *
  * Использование:
  *   bun run scripts/call-uc.ts <usecase> '<json-params>' [actorId]
@@ -36,7 +36,7 @@
  * actorId можно переопределить третьим аргументом.
  */
 
-import { TEST_SCHOOL, U7App } from '@u7-scl/app';
+import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { ConsoleLogger } from '@u7-scl/core/shared';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';

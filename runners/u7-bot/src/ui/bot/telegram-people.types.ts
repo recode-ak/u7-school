@@ -1,4 +1,4 @@
-import type { U7CallerResolver } from '@u7-scl/app';
+import type { U7CallerResolver } from '@u7-scl/assembly';
 
 /** Что `TelegramPeople` берёт у резолвера вызывающего. */
 export type PeopleCallers = Pick<

@@ -1,4 +1,4 @@
-import type { U7App } from '@u7-scl/app';
+import type { U7App } from '@u7-scl/assembly';
 import { AppController } from '@u7-scl/bot/app/app-controller';
 import { getGlobalLogger } from '@u7-scl/core/shared';
 import { UserCaller } from 'dmg-core';

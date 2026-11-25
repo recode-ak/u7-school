@@ -45,7 +45,7 @@ export const ARCH_APPS: readonly ArchApp[] = [ExampleArch, DomainArch];
  * скриптов — в них маркеры долга встречаются как данные).
  */
 const SOURCE_GLOBS = [
-  '{platform,modules,authoring,runners,ui}/*/src/**/*.ts',
+  '{platform,backend,authoring,runners,ui}/*/src/**/*.ts',
   'scripts/**/*.ts',
 ];
 const SOURCE_EXCLUDE = 'scripts/**/*.test.ts';
@@ -63,10 +63,9 @@ export async function readPackageSources(root = '.'): Promise<DomainFile[]> {
   return files;
 }
 
-/** Имена пакетов корня сборки и раннеров (`platform/app`, `runners/*`) — ARC-06. */
+/** Имена пакетов корня сборки и раннеров (`runners/*`, сборка — `runners/assembly`) — ARC-06. */
 export async function assemblyPackages(root: string): Promise<string[]> {
-  // Glob Bun не разворачивает `/` внутри `{…}` — корень и раннеры отдельно.
-  const paths = ['platform/app/package.json'];
+  const paths: string[] = [];
   for await (const path of new Glob('runners/*/package.json').scan(root)) {
     paths.push(path);
   }

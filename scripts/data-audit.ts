@@ -3,7 +3,7 @@
  * схемами state (`DataDirAudit`); только читает. Запуск перед выкаткой и после
  * правки данных: `DB_DIR=./data bun run data:audit`; код 1 — есть ошибки.
  */
-import { DataDirAudit } from '@u7-scl/app';
+import { DataDirAudit } from '@u7-scl/assembly';
 
 const dbDir = process.env.DB_DIR ?? 'data';
 const report = await new DataDirAudit(dbDir).run();

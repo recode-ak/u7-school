@@ -1,5 +1,5 @@
 {
-  "name": "@u7-scl/app",
+  "name": "@u7-scl/assembly",
   "version": "0.1.0",
   "module": "./src/index.ts",
   "type": "module",
@@ -15,16 +15,17 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@u7-scl/be-course": "workspace:*",
+    "@u7-scl/be-dossier": "workspace:*",
+    "@u7-scl/be-peer-review": "workspace:*",
+    "@u7-scl/be-questionnaire": "workspace:*",
+    "@u7-scl/be-stream": "workspace:*",
+    "@u7-scl/be-user": "workspace:*",
+    "@u7-scl/be-wish": "workspace:*",
     "@u7-scl/core": "workspace:*",
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
-    "@u7-scl/course": "workspace:*",
-    "@u7-scl/dossier": "workspace:*",
-    "@u7-scl/questionnaire": "workspace:*",
-    "@u7-scl/wish": "workspace:*",
-    "@u7-scl/peer-review": "workspace:*",
-    "@u7-scl/stream": "workspace:*",
-    "@u7-scl/user": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+    "valibot": "^1.0.0"
   }
 }

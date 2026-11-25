@@ -37,7 +37,7 @@ import { CreateCourseWishUc } from './create-course-wish.uc';
 
 // Фасады курсов и анкет — `StubFacade` по Def из домена (ARC-06: пакеты
 // модулей друг друга не импортируют); случаи «не опубликован» и «без
-// стартового модуля» сводятся к `enrollable: false` в `modules/course`.
+// стартового модуля» сводятся к `enrollable: false` в `backend/course`.
 
 const START_MODULE = '11111111-1111-4111-8111-111111111111';
 const ACTOR_ID = crypto.randomUUID();

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { MemoryLogger, testTrace } from 'dmg-core/testing';
 import type { BotApi } from 'dmg-ui/tg-bot';

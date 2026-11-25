@@ -1,4 +1,4 @@
-import type { School, U7App } from '@u7-scl/app';
+import type { School, U7App } from '@u7-scl/assembly';
 import type { UiObserver } from 'dmg-ui';
 import type { ConversationExits, ConversationStore } from 'dmg-ui/chat-ui';
 import type { ServerContext } from 'dmg-ui/server';

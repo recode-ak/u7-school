@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { appClock, FileReplayStore, U7App } from '@u7-scl/app';
+import { appClock, FileReplayStore, U7App } from '@u7-scl/assembly';
 import {
   ConsoleLogger,
   type Logger,

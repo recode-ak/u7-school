@@ -22,16 +22,6 @@
     "paths": {
       "@u7-scl/core/ui": ["./platform/core/src/ui/index.ts"],
       "@u7-scl/core/shared": ["./platform/core/src/shared/index.ts"],
-      "@u7-scl/course": ["./modules/course/src/index.ts"],
-      "@u7-scl/stream": ["./modules/stream/src/index.ts"],
-      "@u7-scl/wish": ["./modules/wish/src/index.ts"],
-      "@u7-scl/wish/infra": ["./modules/wish/src/infra/index.ts"],
-      "@u7-scl/questionnaire": ["./modules/questionnaire/src/index.ts"],
-      "@u7-scl/questionnaire/api": ["./modules/questionnaire/src/api/index.ts"],
-      "@u7-scl/questionnaire/infra": [
-        "./modules/questionnaire/src/infra/index.ts"
-      ],
-      "@u7-scl/app": ["./platform/app/src/index.ts"],
       "@u7-scl/bot/u7-bot-controller": [
         "./runners/u7-bot/src/core/u7-bot-controller.ts"
       ],

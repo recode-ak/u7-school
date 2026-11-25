@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { TEST_SCHOOL, type U7App } from '@u7-scl/app';
+import { TEST_SCHOOL, type U7App } from '@u7-scl/assembly';
 import type { U7BotController } from '@u7-scl/bot/u7-bot-controller';
 import { ConsoleLogger } from '@u7-scl/core/shared';
 import type {

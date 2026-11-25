@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { DEV_PERSONAS } from '../../scripts/dev-persona';
 import {

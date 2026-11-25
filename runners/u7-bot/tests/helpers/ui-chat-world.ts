@@ -1,4 +1,4 @@
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { MemoryLogger } from 'dmg-core/testing';
 import { MemoryConversationStore } from 'dmg-ui/chat-ui';
 import { MemoryUiObserver } from 'dmg-ui/testing';

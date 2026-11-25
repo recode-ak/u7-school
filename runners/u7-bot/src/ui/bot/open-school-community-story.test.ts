@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { MemoryLogger, testTrace } from 'dmg-core/testing';
 import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';

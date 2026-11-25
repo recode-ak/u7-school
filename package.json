@@ -54,7 +54,7 @@
   "type": "module",
   "workspaces": [
     "platform/*",
-    "modules/*",
+    "backend/*",
     "ui/*",
     "runners/*",
     "authoring/*"

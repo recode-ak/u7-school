@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { BridgeWorld } from '../../tests/helpers/bridge-world';
 import { waitUntil } from '../../tests/helpers/wait-until';
 

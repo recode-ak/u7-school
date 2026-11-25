@@ -1,4 +1,4 @@
-import type { U7CallerResolver } from '@u7-scl/app';
+import type { U7CallerResolver } from '@u7-scl/assembly';
 import type { Identified } from 'dmg-core';
 import type { ApiApp } from 'dmg-core/app';
 import type { ServerContext } from 'dmg-ui/server';

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TEST_SCHOOL, U7App } from '@u7-scl/app';
+import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { ConsoleLogger } from '@u7-scl/core/shared';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../src/ui/bot/open-school-bot.const';

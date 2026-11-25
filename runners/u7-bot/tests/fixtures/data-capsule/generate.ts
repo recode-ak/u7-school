@@ -8,7 +8,7 @@
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { TEST_SCHOOL, U7App } from '@u7-scl/app';
+import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { ConsoleLogger, LogLevel } from '@u7-scl/core/shared';
 import { VisitorId } from '../../../src/core/visitor-id';
 import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../../src/ui/bot/open-school-bot.const';

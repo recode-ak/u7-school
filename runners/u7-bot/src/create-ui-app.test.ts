@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { TEST_SCHOOL } from '@u7-scl/app';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { GuestCaller, UserCaller } from 'dmg-core';
 import { SchoolBridge } from './bridge/school-bridge';

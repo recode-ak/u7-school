@@ -97,11 +97,11 @@ describe('checkDomainImports: ARC-04 / ARC-06', () => {
     const files = [
       file(
         'platform/domain/src/user/a.ts',
-        "import { X } from '@u7-scl/user';",
+        "import { X } from '@u7-scl/be-user';",
       ),
     ];
     expect(checkDomainImports(files, DEPENDS)).toEqual([
-      "ARC-06: platform/domain/src/user/a.ts: домен не импортирует прикладной слой (import '@u7-scl/user')",
+      "ARC-06: platform/domain/src/user/a.ts: домен не импортирует прикладной слой (import '@u7-scl/be-user')",
     ]);
   });
 
@@ -118,15 +118,15 @@ describe('checkDomainImports: ARC-04 / ARC-06', () => {
     ]);
   });
 
-  it('корень сборки @u7-scl/app — ARC-06, маркер DEBT не спасает', () => {
+  it('корень сборки @u7-scl/assembly — ARC-06, маркер DEBT не спасает', () => {
     const files = [
       file(
         'platform/domain/src/user/a.ts',
-        "import { A } from '@u7-scl/app'; // C-DEBT-1",
+        "import { A } from '@u7-scl/assembly'; // C-DEBT-1",
       ),
     ];
     expect(checkDomainImports(files, DEPENDS)).toEqual([
-      "ARC-06: platform/domain/src/user/a.ts: домен не импортирует прикладной слой (import '@u7-scl/app')",
+      "ARC-06: platform/domain/src/user/a.ts: домен не импортирует прикладной слой (import '@u7-scl/assembly')",
     ]);
   });
 
@@ -174,7 +174,7 @@ describe('checkDomainImports: ARC-04 / ARC-06', () => {
   });
 
   it('файлы вне platform/domain/src/<m>/ игнорируются', () => {
-    const files = [file('modules/user/src/a.ts', "import '@u7-scl/core';")];
+    const files = [file('backend/user/src/a.ts', "import '@u7-scl/core';")];
     expect(checkDomainImports(files, DEPENDS)).toEqual([]);
   });
 });
@@ -191,7 +191,7 @@ describe('подпуть @u7-scl/domain/<m>/testing: публичный, но т
 
   it('checkContractImports: testing модуля на Def — не ARC-04', () => {
     const files = [
-      file('modules/course/src/module/uc/module-uc.fixture.ts', TESTING),
+      file('backend/course/src/module/uc/module-uc.fixture.ts', TESTING),
     ];
     expect(checkContractImports(files, ['user', 'course'])).toEqual([]);
   });
@@ -199,57 +199,57 @@ describe('подпуть @u7-scl/domain/<m>/testing: публичный, но т
 
 describe('checkModuleImports: ARC-06 (D-53)', () => {
   // Пакеты корня сборки и раннеров — из package.json (`assemblyPackages`).
-  const ASSEMBLY = ['@u7-scl/app', '@u7-scl/bot'];
+  const ASSEMBLY = ['@u7-scl/assembly', '@u7-scl/bot'];
 
   it('пакет нового раннера из списка — ARC-06', () => {
     const files = [
-      file('modules/user/src/a.ts', "import { W } from '@u7-scl/web/x';"),
+      file('backend/user/src/a.ts', "import { W } from '@u7-scl/web/x';"),
     ];
     expect(checkModuleImports(files, [...ASSEMBLY, '@u7-scl/web'])).toEqual([
-      "ARC-06: modules/user/src/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/web/x')",
+      "ARC-06: backend/user/src/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/web/x')",
     ]);
   });
 
   it('платформа, домен и пакеты модулей — без нарушений', () => {
     const files = [
       file(
-        'modules/wish/src/a.ts',
+        'backend/wish/src/a.ts',
         "import { C } from '@u7-scl/core';\nimport { W } from '@u7-scl/domain/wish';\nimport { R } from './wish/wish.repo';",
       ),
     ];
     expect(checkModuleImports(files, ASSEMBLY)).toEqual([]);
   });
 
-  it('корень сборки @u7-scl/app — ARC-06, маркер DEBT не спасает', () => {
+  it('корень сборки @u7-scl/assembly — ARC-06, маркер DEBT не спасает', () => {
     const files = [
       file(
-        'modules/user/src/a.ts',
-        "import { A } from '@u7-scl/app'; // C-DEBT-1\nimport { B } from '@u7-scl/app/u7-app';",
+        'backend/user/src/a.ts',
+        "import { A } from '@u7-scl/assembly'; // C-DEBT-1\nimport { B } from '@u7-scl/assembly/u7-app';",
       ),
     ];
     expect(checkModuleImports(files, ASSEMBLY)).toEqual([
-      "ARC-06: modules/user/src/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/app')",
-      "ARC-06: modules/user/src/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/app/u7-app')",
+      "ARC-06: backend/user/src/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/assembly')",
+      "ARC-06: backend/user/src/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/assembly/u7-app')",
     ]);
   });
 
   it('раннеры пакетом и относительным путём — ARC-06', () => {
     const files = [
       file(
-        'modules/user/src/infra/a.ts',
-        "import { B } from '@u7-scl/bot';\nimport { M } from '../../../../runners/u7-bot/src/main';\nimport { U } from '../../../../platform/app/src/u7-app';",
+        'backend/user/src/infra/a.ts',
+        "import { B } from '@u7-scl/bot';\nimport { M } from '../../../../runners/u7-bot/src/main';\nimport { U } from '../../../../runners/assembly/src/u7-app';",
       ),
     ];
     expect(checkModuleImports(files, ASSEMBLY)).toEqual([
-      "ARC-06: modules/user/src/infra/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/bot')",
-      "ARC-06: modules/user/src/infra/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '../../../../runners/u7-bot/src/main')",
-      "ARC-06: modules/user/src/infra/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '../../../../platform/app/src/u7-app')",
+      "ARC-06: backend/user/src/infra/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '@u7-scl/bot')",
+      "ARC-06: backend/user/src/infra/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '../../../../runners/u7-bot/src/main')",
+      "ARC-06: backend/user/src/infra/a.ts: прикладной пакет не импортирует корень сборки и раннеры (import '../../../../runners/assembly/src/u7-app')",
     ]);
   });
 
-  it('файлы вне modules/ не проверяются', () => {
+  it('файлы вне backend/ не проверяются', () => {
     const files = [
-      file('runners/u7-bot/src/a.ts', "import { A } from '@u7-scl/app';"),
+      file('runners/u7-bot/src/a.ts', "import { A } from '@u7-scl/assembly';"),
     ];
     expect(checkModuleImports(files, ASSEMBLY)).toEqual([]);
   });
@@ -333,7 +333,7 @@ describe('checkContractImports: ARC-04 (D-45)', () => {
 
   it('свой домен и свой прикладной пакет — через index', () => {
     expect(
-      run('modules/wish/src/a.ts', "import { A } from '@u7-scl/domain/wish';"),
+      run('backend/wish/src/a.ts', "import { A } from '@u7-scl/domain/wish';"),
     ).toEqual([]);
     expect(
       run(
@@ -361,9 +361,9 @@ describe('checkContractImports: ARC-04 (D-45)', () => {
       run('scripts/x.ts', "import { S } from '@u7-scl/domain/wish';"),
     ).toEqual([]);
     expect(
-      run('modules/user/src/a.ts', "import { S } from '@u7-scl/domain/wish';"),
+      run('backend/user/src/a.ts', "import { S } from '@u7-scl/domain/wish';"),
     ).toEqual([
-      "ARC-04: modules/user/src/a.ts: модуль wish — только через contract (import '@u7-scl/domain/wish')",
+      "ARC-04: backend/user/src/a.ts: модуль wish — только через contract (import '@u7-scl/domain/wish')",
     ]);
   });
 });
@@ -418,7 +418,7 @@ describe('checkDomainImports: файлы приложения домена (ARC-
     const files = [
       file('platform/domain/src/index.ts', text),
       file('scripts/graph.ts', text),
-      file('modules/user/src/a.ts', text),
+      file('backend/user/src/a.ts', text),
     ];
     expect(checkDomainImports(files, DEPENDS)).toEqual([]);
     expect(checkContractImports(files, ['user', 'course'])).toEqual([]);

@@ -1,4 +1,4 @@
-import type { School, U7CallerResolver } from '@u7-scl/app';
+import type { School, U7CallerResolver } from '@u7-scl/assembly';
 import type { BotUiAppResolve } from '@u7-scl/core/ui';
 import type { UserAr } from '@u7-scl/domain/user/contract';
 import type { ReadonlyAr, UserCaller } from 'dmg-core';

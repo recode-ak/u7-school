@@ -1,5 +1,3 @@
-import type { Logger } from '@u7-scl/core/shared';
-import { ConsoleLogger } from '@u7-scl/core/shared';
 import {
   CourseJsonRepo,
   type CourseRepo,
@@ -10,7 +8,30 @@ import {
   type ModuleRepo,
   StepJsonRepo,
   type StepRepo,
-} from '@u7-scl/course';
+} from '@u7-scl/be-course';
+import { createDossierModule } from '@u7-scl/be-dossier';
+import {
+  createPeerReviewModule,
+  ReviewCampaignJsonRepo,
+  type ReviewCampaignRepo,
+  ReviewJsonRepo,
+  type ReviewRepo,
+} from '@u7-scl/be-peer-review';
+import {
+  createQuestionnaireModule,
+  QuestionnaireJsonRepo,
+  type QuestionnaireRepo,
+} from '@u7-scl/be-questionnaire';
+import {
+  createStreamModule,
+  type StreamDeps,
+  StreamJsonRepo,
+  StudentJsonRepo,
+} from '@u7-scl/be-stream';
+import { createUserModule, UserJsonRepo, type UserRepo } from '@u7-scl/be-user';
+import { createWishModule, WishJsonRepo, type WishRepo } from '@u7-scl/be-wish';
+import type { Logger } from '@u7-scl/core/shared';
+import { ConsoleLogger } from '@u7-scl/core/shared';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { DossierModuleDef } from '@u7-scl/domain/dossier/contract';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
@@ -18,27 +39,6 @@ import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { WishModuleDef } from '@u7-scl/domain/wish/contract';
-import { createDossierModule } from '@u7-scl/dossier';
-import {
-  createPeerReviewModule,
-  ReviewCampaignJsonRepo,
-  type ReviewCampaignRepo,
-  ReviewJsonRepo,
-  type ReviewRepo,
-} from '@u7-scl/peer-review';
-import {
-  createQuestionnaireModule,
-  QuestionnaireJsonRepo,
-  type QuestionnaireRepo,
-} from '@u7-scl/questionnaire';
-import {
-  createStreamModule,
-  type StreamDeps,
-  StreamJsonRepo,
-  StudentJsonRepo,
-} from '@u7-scl/stream';
-import { createUserModule, UserJsonRepo, type UserRepo } from '@u7-scl/user';
-import { createWishModule, WishJsonRepo, type WishRepo } from '@u7-scl/wish';
 import type { Identified } from 'dmg-core';
 import {
   ApiApp,

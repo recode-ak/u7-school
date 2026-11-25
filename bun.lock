@@ -32,11 +32,12 @@
       },
       "dependencies": {
         "cheerio": "^1.2.0",
+        "openai": "^6.49.0",
         "turndown": "^7.2.4",
       },
     },
-    "modules/course": {
-      "name": "@u7-scl/course",
+    "backend/course": {
+      "name": "@u7-scl/be-course",
       "version": "0.1.0",
       "dependencies": {
         "@u7-scl/domain": "workspace:*",
@@ -44,74 +45,57 @@
         "valibot": "^1.0.0",
       },
     },
-    "modules/dossier": {
-      "name": "@u7-scl/dossier",
-      "version": "0.1.0",
-      "dependencies": {
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
-      },
-    },
-    "modules/peer-review": {
-      "name": "@u7-scl/peer-review",
-      "version": "0.1.0",
-      "dependencies": {
-        "@u7-scl/stream": "workspace:*",
-        "valibot": "^1.0.0",
-      },
-    },
-    "modules/questionnaire": {
-      "name": "@u7-scl/questionnaire",
+    "backend/dossier": {
+      "name": "@u7-scl/be-dossier",
       "version": "0.1.0",
       "dependencies": {
         "@u7-scl/domain": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
       },
     },
-    "modules/stream": {
-      "name": "@u7-scl/stream",
+    "backend/peer-review": {
+      "name": "@u7-scl/be-peer-review",
       "version": "0.1.0",
       "dependencies": {
-        "@u7-scl/course": "workspace:*",
         "@u7-scl/domain": "workspace:*",
-        "@u7-scl/user": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
         "valibot": "^1.0.0",
       },
     },
-    "modules/user": {
-      "name": "@u7-scl/user",
+    "backend/questionnaire": {
+      "name": "@u7-scl/be-questionnaire",
       "version": "0.1.0",
       "dependencies": {
         "@u7-scl/domain": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
       },
     },
-    "modules/wish": {
-      "name": "@u7-scl/wish",
+    "backend/stream": {
+      "name": "@u7-scl/be-stream",
       "version": "0.1.0",
       "dependencies": {
-        "@u7-scl/course": "workspace:*",
-        "@u7-scl/questionnaire": "workspace:*",
-        "@u7-scl/stream": "workspace:*",
-        "@u7-scl/user": "workspace:*",
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
-      },
-    },
-    "platform/app": {
-      "name": "@u7-scl/app",
-      "version": "0.1.0",
-      "dependencies": {
-        "@u7-scl/core": "workspace:*",
-        "@u7-scl/course": "workspace:*",
         "@u7-scl/domain": "workspace:*",
-        "@u7-scl/dossier": "workspace:*",
-        "@u7-scl/kernel": "workspace:*",
-        "@u7-scl/peer-review": "workspace:*",
-        "@u7-scl/questionnaire": "workspace:*",
-        "@u7-scl/stream": "workspace:*",
-        "@u7-scl/user": "workspace:*",
-        "@u7-scl/wish": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
+      },
+    },
+    "backend/user": {
+      "name": "@u7-scl/be-user",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
+      },
+    },
+    "backend/wish": {
+      "name": "@u7-scl/be-wish",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
       },
     },
     "platform/core": {
@@ -138,21 +122,35 @@
         "valibot": "^1.0.0",
       },
     },
+    "runners/assembly": {
+      "name": "@u7-scl/assembly",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/be-course": "workspace:*",
+        "@u7-scl/be-dossier": "workspace:*",
+        "@u7-scl/be-peer-review": "workspace:*",
+        "@u7-scl/be-questionnaire": "workspace:*",
+        "@u7-scl/be-stream": "workspace:*",
+        "@u7-scl/be-user": "workspace:*",
+        "@u7-scl/be-wish": "workspace:*",
+        "@u7-scl/core": "workspace:*",
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
+      },
+    },
     "runners/u7-bot": {
       "name": "@u7-scl/bot",
       "version": "0.1.0",
       "dependencies": {
-        "@u7-scl/app": "workspace:*",
+        "@u7-scl/assembly": "workspace:*",
+        "@u7-scl/be-peer-review": "workspace:*",
+        "@u7-scl/be-wish": "workspace:*",
         "@u7-scl/core": "workspace:*",
-        "@u7-scl/course": "workspace:*",
         "@u7-scl/domain": "workspace:*",
         "@u7-scl/kernel": "workspace:*",
-        "@u7-scl/peer-review": "workspace:*",
-        "@u7-scl/questionnaire": "workspace:*",
-        "@u7-scl/stream": "workspace:*",
         "@u7-scl/ui": "workspace:*",
-        "@u7-scl/user": "workspace:*",
-        "@u7-scl/wish": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.5.1",
         "grammy": "^1.41.1",
@@ -273,35 +271,35 @@
 
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
-    "@u7-scl/app": ["@u7-scl/app@workspace:platform/app"],
+    "@u7-scl/assembly": ["@u7-scl/assembly@workspace:runners/assembly"],
+
+    "@u7-scl/be-course": ["@u7-scl/be-course@workspace:backend/course"],
+
+    "@u7-scl/be-dossier": ["@u7-scl/be-dossier@workspace:backend/dossier"],
+
+    "@u7-scl/be-peer-review": ["@u7-scl/be-peer-review@workspace:backend/peer-review"],
+
+    "@u7-scl/be-questionnaire": ["@u7-scl/be-questionnaire@workspace:backend/questionnaire"],
+
+    "@u7-scl/be-stream": ["@u7-scl/be-stream@workspace:backend/stream"],
+
+    "@u7-scl/be-user": ["@u7-scl/be-user@workspace:backend/user"],
+
+    "@u7-scl/be-wish": ["@u7-scl/be-wish@workspace:backend/wish"],
 
     "@u7-scl/bot": ["@u7-scl/bot@workspace:runners/u7-bot"],
 
     "@u7-scl/core": ["@u7-scl/core@workspace:platform/core"],
 
-    "@u7-scl/course": ["@u7-scl/course@workspace:modules/course"],
-
     "@u7-scl/domain": ["@u7-scl/domain@workspace:platform/domain"],
-
-    "@u7-scl/dossier": ["@u7-scl/dossier@workspace:modules/dossier"],
 
     "@u7-scl/kernel": ["@u7-scl/kernel@workspace:platform/kernel"],
 
-    "@u7-scl/peer-review": ["@u7-scl/peer-review@workspace:modules/peer-review"],
-
-    "@u7-scl/questionnaire": ["@u7-scl/questionnaire@workspace:modules/questionnaire"],
-
-    "@u7-scl/stream": ["@u7-scl/stream@workspace:modules/stream"],
-
     "@u7-scl/ui": ["@u7-scl/ui@workspace:ui/open-school"],
-
-    "@u7-scl/user": ["@u7-scl/user@workspace:modules/user"],
 
     "@u7-scl/video-summarizer": ["@u7-scl/video-summarizer@workspace:authoring/video-summarizer"],
 
     "@u7-scl/w3school": ["@u7-scl/w3school@workspace:authoring/w3school"],
-
-    "@u7-scl/wish": ["@u7-scl/wish@workspace:modules/wish"],
 
     "@valibot/to-json-schema": ["@valibot/to-json-schema@1.7.1", "", { "peerDependencies": { "valibot": "^1.4.0" } }, "sha512-3qkmU6KXWh8GIThEAW3kuRHPQBMjWkKy+Ppz3WkUucx53DTpOa6siMn4xDGSOhlVyMrDaJTCTMLYPZVAIk1P0A=="],
 

@@ -19,7 +19,7 @@ export interface DomainFile {
 export type DomainGraph = Readonly<Record<string, readonly string[]>>;
 
 const DOMAIN_SRC = 'platform/domain/src/';
-// Корень сборки `@u7-scl/app` — не платформа: домену запрещён (ARC-06).
+// Корень сборки `@u7-scl/assembly` — не платформа: домену запрещён (ARC-06).
 const PLATFORM = /^@u7-scl\/core(\/|$)/;
 const DOMAIN_PKG = /^@u7-scl\/domain(?:\/([^/]+)(?:\/(.+))?)?$/;
 const PUBLIC_SUBPATHS = new Set(['contract', 'testing']);
@@ -132,13 +132,13 @@ export function checkDomainImports(
   return out;
 }
 
-const MODULES_DIR = 'modules/';
+const BACKEND_DIR = 'backend/';
 const SCRIPTS_DIR = 'scripts/';
 // Каталоги корня сборки и раннеров — для относительных импортов.
-const ASSEMBLY_DIR = /^(platform\/app|runners)\//;
+const ASSEMBLY_DIR = /^runners\//;
 
 /**
- * ARC-06 (D-53): прикладные пакеты `modules/<m>/**` не импортируют корень
+ * ARC-06 (D-53): прикладные пакеты `backend/<m>/**` не импортируют корень
  * сборки и раннеры — пакетом из `packages` (имена — из `package.json`
  * корня и раннеров, `assemblyPackages`) или относительным путём в их
  * каталоги. Для модулей на Def то же ловит `AssemblyChecker`
@@ -151,7 +151,7 @@ export function checkModuleImports(
 ): string[] {
   const out: string[] = [];
   for (const f of files) {
-    if (!f.path.startsWith(MODULES_DIR)) continue;
+    if (!f.path.startsWith(BACKEND_DIR)) continue;
     for (const { spec } of importsOf(f.text)) {
       const banned = spec.startsWith('.')
         ? ASSEMBLY_DIR.test(posix.join(posix.dirname(f.path), spec))
@@ -166,12 +166,12 @@ export function checkModuleImports(
   return out;
 }
 
-/** Модуль, которому принадлежит файл: домен `platform/domain/src/<m>` или пакет `modules/<m>`. */
+/** Модуль, которому принадлежит файл: домен `platform/domain/src/<m>` или пакет `backend/<m>`. */
 function ownerOf(path: string, all: readonly string[]): string | undefined {
   const m = path.startsWith(DOMAIN_SRC)
     ? path.slice(DOMAIN_SRC.length).split('/')[0]
-    : path.startsWith(MODULES_DIR)
-      ? path.slice(MODULES_DIR.length).split('/')[0]
+    : path.startsWith(BACKEND_DIR)
+      ? path.slice(BACKEND_DIR.length).split('/')[0]
       : undefined;
   return m && all.includes(m) ? m : undefined;
 }

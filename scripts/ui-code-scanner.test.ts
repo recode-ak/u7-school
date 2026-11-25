@@ -23,10 +23,10 @@ const at = (lines: readonly string[], path: string, line: number) =>
 
 describe('UiCodeScanner: пакет набора UI — белый список импортов (D-OS-1)', () => {
   const FORBIDDEN = [
-    "import { TEST_SCHOOL } from '@u7-scl/app';",
+    "import { TEST_SCHOOL } from '@u7-scl/assembly';",
     "import { md } from '@u7-scl/core/shared';",
     "import { Routes } from '@u7-scl/bot/shared/routes';",
-    "import { WishJsonRepo } from '@u7-scl/wish';",
+    "import { WishJsonRepo } from '@u7-scl/be-wish';",
     "import { ChatViews } from 'dmg-ui/chat-ui';",
     "import { Bot } from 'grammy';",
     "import { readFileSync } from 'node:fs';",
@@ -86,9 +86,9 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     expect(lines[0]).toContain('@u7-scl/core/ui');
   });
 
-  it('@u7-scl/app и dmg-ui/tg-bot — без нарушений', () => {
+  it('@u7-scl/assembly и dmg-ui/tg-bot — без нарушений', () => {
     const text = [
-      "import { U7App } from '@u7-scl/app';",
+      "import { U7App } from '@u7-scl/assembly';",
       "import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';",
       "import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';",
     ].join('\n');
@@ -216,7 +216,7 @@ describe('UiCodeScanner: охват', () => {
     expect(
       scan(
         file('runners/u7-bot/src/controllers/school/a.ts', text),
-        file('modules/wish/src/a.ts', text),
+        file('backend/wish/src/a.ts', text),
         file('scripts/a.ts', text),
       ),
     ).toEqual([]);

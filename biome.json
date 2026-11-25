@@ -304,7 +304,7 @@
       }
     },
     {
-      "includes": ["modules/course/**"],
+      "includes": ["backend/course/**"],
       "linter": {
         "rules": {
           "style": {
@@ -313,30 +313,33 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/dossier", "@u7-scl/dossier/**"],
+                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
                     "message": "ARC-06: пакет course не импортирует пакет dossier; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/peer-review", "@u7-scl/peer-review/**"],
+                    "group": [
+                      "@u7-scl/be-peer-review",
+                      "@u7-scl/be-peer-review/**"
+                    ],
                     "message": "ARC-06: пакет course не импортирует пакет peer-review; связь — через фасад домена"
                   },
                   {
                     "group": [
-                      "@u7-scl/questionnaire",
-                      "@u7-scl/questionnaire/**"
+                      "@u7-scl/be-questionnaire",
+                      "@u7-scl/be-questionnaire/**"
                     ],
                     "message": "ARC-06: пакет course не импортирует пакет questionnaire; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/stream", "@u7-scl/stream/**"],
+                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
                     "message": "ARC-06: пакет course не импортирует пакет stream; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/user", "@u7-scl/user/**"],
+                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
                     "message": "ARC-06: пакет course не импортирует пакет user; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/wish", "@u7-scl/wish/**"],
+                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
                     "message": "ARC-06: пакет course не импортирует пакет wish; связь — через фасад домена"
                   }
                 ]
@@ -347,7 +350,7 @@
       }
     },
     {
-      "includes": ["modules/dossier/**"],
+      "includes": ["backend/dossier/**"],
       "linter": {
         "rules": {
           "style": {
@@ -356,30 +359,33 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/course", "@u7-scl/course/**"],
+                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
                     "message": "ARC-06: пакет dossier не импортирует пакет course; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/peer-review", "@u7-scl/peer-review/**"],
+                    "group": [
+                      "@u7-scl/be-peer-review",
+                      "@u7-scl/be-peer-review/**"
+                    ],
                     "message": "ARC-06: пакет dossier не импортирует пакет peer-review; связь — через фасад домена"
                   },
                   {
                     "group": [
-                      "@u7-scl/questionnaire",
-                      "@u7-scl/questionnaire/**"
+                      "@u7-scl/be-questionnaire",
+                      "@u7-scl/be-questionnaire/**"
                     ],
                     "message": "ARC-06: пакет dossier не импортирует пакет questionnaire; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/stream", "@u7-scl/stream/**"],
+                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
                     "message": "ARC-06: пакет dossier не импортирует пакет stream; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/user", "@u7-scl/user/**"],
+                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
                     "message": "ARC-06: пакет dossier не импортирует пакет user; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/wish", "@u7-scl/wish/**"],
+                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
                     "message": "ARC-06: пакет dossier не импортирует пакет wish; связь — через фасад домена"
                   }
                 ]
@@ -390,7 +396,7 @@
       }
     },
     {
-      "includes": ["modules/peer-review/**"],
+      "includes": ["backend/peer-review/**"],
       "linter": {
         "rules": {
           "style": {
@@ -399,30 +405,30 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/course", "@u7-scl/course/**"],
+                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
                     "message": "ARC-06: пакет peer-review не импортирует пакет course; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/dossier", "@u7-scl/dossier/**"],
+                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
                     "message": "ARC-06: пакет peer-review не импортирует пакет dossier; связь — через фасад домена"
                   },
                   {
                     "group": [
-                      "@u7-scl/questionnaire",
-                      "@u7-scl/questionnaire/**"
+                      "@u7-scl/be-questionnaire",
+                      "@u7-scl/be-questionnaire/**"
                     ],
                     "message": "ARC-06: пакет peer-review не импортирует пакет questionnaire; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/stream", "@u7-scl/stream/**"],
+                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
                     "message": "ARC-06: пакет peer-review не импортирует пакет stream; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/user", "@u7-scl/user/**"],
+                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
                     "message": "ARC-06: пакет peer-review не импортирует пакет user; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/wish", "@u7-scl/wish/**"],
+                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
                     "message": "ARC-06: пакет peer-review не импортирует пакет wish; связь — через фасад домена"
                   }
                 ]
@@ -433,7 +439,7 @@
       }
     },
     {
-      "includes": ["modules/questionnaire/**"],
+      "includes": ["backend/questionnaire/**"],
       "linter": {
         "rules": {
           "style": {
@@ -442,27 +448,30 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/course", "@u7-scl/course/**"],
+                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
                     "message": "ARC-06: пакет questionnaire не импортирует пакет course; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/dossier", "@u7-scl/dossier/**"],
+                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
                     "message": "ARC-06: пакет questionnaire не импортирует пакет dossier; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/peer-review", "@u7-scl/peer-review/**"],
+                    "group": [
+                      "@u7-scl/be-peer-review",
+                      "@u7-scl/be-peer-review/**"
+                    ],
                     "message": "ARC-06: пакет questionnaire не импортирует пакет peer-review; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/stream", "@u7-scl/stream/**"],
+                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
                     "message": "ARC-06: пакет questionnaire не импортирует пакет stream; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/user", "@u7-scl/user/**"],
+                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
                     "message": "ARC-06: пакет questionnaire не импортирует пакет user; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/wish", "@u7-scl/wish/**"],
+                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
                     "message": "ARC-06: пакет questionnaire не импортирует пакет wish; связь — через фасад домена"
                   }
                 ]
@@ -473,7 +482,7 @@
       }
     },
     {
-      "includes": ["modules/stream/**"],
+      "includes": ["backend/stream/**"],
       "linter": {
         "rules": {
           "style": {
@@ -482,30 +491,33 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/course", "@u7-scl/course/**"],
+                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
                     "message": "ARC-06: пакет stream не импортирует пакет course; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/dossier", "@u7-scl/dossier/**"],
+                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
                     "message": "ARC-06: пакет stream не импортирует пакет dossier; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/peer-review", "@u7-scl/peer-review/**"],
+                    "group": [
+                      "@u7-scl/be-peer-review",
+                      "@u7-scl/be-peer-review/**"
+                    ],
                     "message": "ARC-06: пакет stream не импортирует пакет peer-review; связь — через фасад домена"
                   },
                   {
                     "group": [
-                      "@u7-scl/questionnaire",
-                      "@u7-scl/questionnaire/**"
+                      "@u7-scl/be-questionnaire",
+                      "@u7-scl/be-questionnaire/**"
                     ],
                     "message": "ARC-06: пакет stream не импортирует пакет questionnaire; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/user", "@u7-scl/user/**"],
+                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
                     "message": "ARC-06: пакет stream не импортирует пакет user; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/wish", "@u7-scl/wish/**"],
+                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
                     "message": "ARC-06: пакет stream не импортирует пакет wish; связь — через фасад домена"
                   }
                 ]
@@ -516,7 +528,7 @@
       }
     },
     {
-      "includes": ["modules/user/**"],
+      "includes": ["backend/user/**"],
       "linter": {
         "rules": {
           "style": {
@@ -525,30 +537,33 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/course", "@u7-scl/course/**"],
+                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
                     "message": "ARC-06: пакет user не импортирует пакет course; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/dossier", "@u7-scl/dossier/**"],
+                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
                     "message": "ARC-06: пакет user не импортирует пакет dossier; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/peer-review", "@u7-scl/peer-review/**"],
+                    "group": [
+                      "@u7-scl/be-peer-review",
+                      "@u7-scl/be-peer-review/**"
+                    ],
                     "message": "ARC-06: пакет user не импортирует пакет peer-review; связь — через фасад домена"
                   },
                   {
                     "group": [
-                      "@u7-scl/questionnaire",
-                      "@u7-scl/questionnaire/**"
+                      "@u7-scl/be-questionnaire",
+                      "@u7-scl/be-questionnaire/**"
                     ],
                     "message": "ARC-06: пакет user не импортирует пакет questionnaire; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/stream", "@u7-scl/stream/**"],
+                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
                     "message": "ARC-06: пакет user не импортирует пакет stream; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/wish", "@u7-scl/wish/**"],
+                    "group": ["@u7-scl/be-wish", "@u7-scl/be-wish/**"],
                     "message": "ARC-06: пакет user не импортирует пакет wish; связь — через фасад домена"
                   }
                 ]
@@ -559,7 +574,7 @@
       }
     },
     {
-      "includes": ["modules/wish/**"],
+      "includes": ["backend/wish/**"],
       "linter": {
         "rules": {
           "style": {
@@ -568,30 +583,33 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@u7-scl/course", "@u7-scl/course/**"],
+                    "group": ["@u7-scl/be-course", "@u7-scl/be-course/**"],
                     "message": "ARC-06: пакет wish не импортирует пакет course; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/dossier", "@u7-scl/dossier/**"],
+                    "group": ["@u7-scl/be-dossier", "@u7-scl/be-dossier/**"],
                     "message": "ARC-06: пакет wish не импортирует пакет dossier; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/peer-review", "@u7-scl/peer-review/**"],
+                    "group": [
+                      "@u7-scl/be-peer-review",
+                      "@u7-scl/be-peer-review/**"
+                    ],
                     "message": "ARC-06: пакет wish не импортирует пакет peer-review; связь — через фасад домена"
                   },
                   {
                     "group": [
-                      "@u7-scl/questionnaire",
-                      "@u7-scl/questionnaire/**"
+                      "@u7-scl/be-questionnaire",
+                      "@u7-scl/be-questionnaire/**"
                     ],
                     "message": "ARC-06: пакет wish не импортирует пакет questionnaire; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/stream", "@u7-scl/stream/**"],
+                    "group": ["@u7-scl/be-stream", "@u7-scl/be-stream/**"],
                     "message": "ARC-06: пакет wish не импортирует пакет stream; связь — через фасад домена"
                   },
                   {
-                    "group": ["@u7-scl/user", "@u7-scl/user/**"],
+                    "group": ["@u7-scl/be-user", "@u7-scl/be-user/**"],
                     "message": "ARC-06: пакет wish не импортирует пакет user; связь — через фасад домена"
                   }
                 ]
@@ -602,7 +620,7 @@
       }
     },
     {
-      "includes": ["platform/app/src/**"],
+      "includes": ["runners/assembly/src/**"],
       "linter": {
         "rules": {
           "style": {
@@ -619,28 +637,28 @@
                     "message": "ARC-07: корень сборки берёт домен модуля только через контракт (@u7-scl/domain/<m>/contract) (D-53)"
                   },
                   {
-                    "group": ["@u7-scl/peer-review/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет peer-review только через вход @u7-scl/peer-review (фабрика, репозитории)"
+                    "group": ["@u7-scl/be-peer-review/**"],
+                    "message": "ARC-07: корень сборки берёт прикладной пакет peer-review только через вход @u7-scl/be-peer-review (фабрика, репозитории)"
                   },
                   {
-                    "group": ["@u7-scl/questionnaire/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет questionnaire только через вход @u7-scl/questionnaire (фабрика, репозитории)"
+                    "group": ["@u7-scl/be-questionnaire/**"],
+                    "message": "ARC-07: корень сборки берёт прикладной пакет questionnaire только через вход @u7-scl/be-questionnaire (фабрика, репозитории)"
                   },
                   {
-                    "group": ["@u7-scl/stream/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет stream только через вход @u7-scl/stream (фабрика, репозитории)"
+                    "group": ["@u7-scl/be-stream/**"],
+                    "message": "ARC-07: корень сборки берёт прикладной пакет stream только через вход @u7-scl/be-stream (фабрика, репозитории)"
                   },
                   {
-                    "group": ["@u7-scl/wish/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет wish только через вход @u7-scl/wish (фабрика, репозитории)"
+                    "group": ["@u7-scl/be-wish/**"],
+                    "message": "ARC-07: корень сборки берёт прикладной пакет wish только через вход @u7-scl/be-wish (фабрика, репозитории)"
                   },
                   {
-                    "group": ["@u7-scl/course/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет course только через вход @u7-scl/course (фабрика, репозитории)"
+                    "group": ["@u7-scl/be-course/**"],
+                    "message": "ARC-07: корень сборки берёт прикладной пакет course только через вход @u7-scl/be-course (фабрика, репозитории)"
                   },
                   {
-                    "group": ["@u7-scl/user/**"],
-                    "message": "ARC-07: корень сборки берёт прикладной пакет user только через вход @u7-scl/user (фабрика, репозитории)"
+                    "group": ["@u7-scl/be-user/**"],
+                    "message": "ARC-07: корень сборки берёт прикладной пакет user только через вход @u7-scl/be-user (фабрика, репозитории)"
                   }
                 ]
               }
@@ -650,7 +668,7 @@
       }
     },
     {
-      "includes": ["runners/**"],
+      "includes": ["runners/**", "!runners/assembly/**"],
       "linter": {
         "rules": {
           "style": {
@@ -697,7 +715,7 @@
     {
       "includes": [
         "platform/*/src/**",
-        "modules/*/src/**",
+        "backend/*/src/**",
         "ui/*/src/**",
         "runners/*/src/**",
         "!runners/*/src/main.ts",
@@ -714,7 +732,7 @@
     {
       "includes": [
         "platform/*/src/**",
-        "modules/*/src/**",
+        "backend/*/src/**",
         "authoring/*/src/**",
         "runners/**",
         "!**/*.test.ts",
@@ -730,7 +748,7 @@
     {
       "includes": [
         "platform/*/src/**",
-        "modules/*/src/**",
+        "backend/*/src/**",
         "authoring/*/src/**",
         "runners/**",
         "scripts/**",
@@ -753,9 +771,9 @@
         "platform/domain/**/*.facade.ts",
         "platform/domain/**/*.uc.ts",
         "platform/domain/**/*.er.ts",
-        "modules/**/*.facade.ts",
-        "modules/**/*.uc.ts",
-        "modules/**/*.er.ts",
+        "backend/**/*.facade.ts",
+        "backend/**/*.uc.ts",
+        "backend/**/*.er.ts",
         "!**/*.test.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/err-01-no-throw.grit"]
@@ -768,10 +786,10 @@
         "platform/domain/**/*.uc.ts",
         "platform/domain/**/*.er.ts",
         "platform/domain/**/*.job.ts",
-        "modules/**/*.facade.ts",
-        "modules/**/*.uc.ts",
-        "modules/**/*.er.ts",
-        "modules/**/*.job.ts",
+        "backend/**/*.facade.ts",
+        "backend/**/*.uc.ts",
+        "backend/**/*.er.ts",
+        "backend/**/*.job.ts",
         "!**/*.test.ts"
       ],
       "plugins": [
@@ -779,13 +797,13 @@
       ]
     },
     {
-      "includes": ["modules/*/src/**/*.uc.ts", "!**/*.test.ts"],
+      "includes": ["backend/*/src/**/*.uc.ts", "!**/*.test.ts"],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-07-no-call-in-load.grit"
       ]
     },
     {
-      "includes": ["modules/**", "platform/**", "runners/**"],
+      "includes": ["backend/**", "platform/**", "runners/**"],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-05-step-methods.grit"
       ]

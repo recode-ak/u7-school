@@ -8,10 +8,10 @@ import { DomainArch } from './domain-arch';
 const ROOT = join(import.meta.dir, '..');
 
 describe('DomainArch.layout', () => {
-  it('раскладка проекта: домен — platform/domain/src, прикладной слой — modules', () => {
+  it('раскладка проекта: домен — platform/domain/src, прикладной слой — backend', () => {
     expect(DomainArch.layout('wish')).toEqual({
       domain: join(ROOT, 'platform/domain/src/wish'),
-      app: join(ROOT, 'modules/wish/src'),
+      app: join(ROOT, 'backend/wish/src'),
     });
   });
 });
@@ -26,7 +26,7 @@ describe('DomainArch: корень сборки и раннеры (D-52)', () =>
       runner = tmp.path;
       await writeFile(
         join(runner, 'main.ts'),
-        `import { WishJsonRepo } from '${join(ROOT, 'modules/wish/src/index')}';\n`,
+        `import { WishJsonRepo } from '${join(ROOT, 'backend/wish/src/index')}';\n`,
       );
     });
 
