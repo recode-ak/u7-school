@@ -106,7 +106,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - «чтение данных не изменилось»: `data-layout`, `infra/*`, домен — R100; `DB_DIR` — только `import`; капсула 8/8; `backend` и сборка — 698/0; 30 ходов, $0,04
 - [x] Task: Ревью (`dmg-reviewer`)
     - error и major нет; 7 minor и 2 вопроса сняты (тексты долга и решения, ARC-09/ARC-08 в `rules`/`index`, эталон в `agents.md`, комментарии `infra`, маска ARC-07 `be-dossier`, `naming.md` «Новый прикладной пакет»); отчёты — в конце брифа
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: реализации и сборка' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: реализации и сборка' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный, тестов 3726 (= конец Ф1; удалений и новых нет);
