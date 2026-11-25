@@ -316,7 +316,8 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Шесть гайдов — новые пути (flash, по таблице фазы 7) и API (оркестратор); уточнения заготовки §3.7 (уведомление, `refresh`, области; MCP и документация по графу)
     - [x] `README.md`, `llms.txt`, `debt.md`; «Что сломано в `0.6.0`»; пометки решений
     - Итог: flash не нужен — пути перевела фаза 7, остаток — API (Opus); гайды на реестрах модуля и графе без `presents`; цикл баз каналов — отказ поставщика (TDD); D-UI-122 «Что сломано в `0.6.0`»; README/llms.txt под `0.6.0`; DEBT-UI-5 → DEBT-UI-61; `check` 5432/272
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Ревью (`dmg-reviewer`) — `dmg-ui@070ffae`
+    - 2 error (`views` у `ChatAppSpec` в `messenger-package.md`, состав `dmg-ui/web-ui/testing` в `web-channel.md`), 4 warning, 9 nit — приняты все; версии поставщиков графа — в фазу 10; ветка хвоста цикла баз — тест (+1); spec: видимость `<канал>-kit`; ответы на вопросы 2–7, 9, 10, 12 заготовки §6 найдены в документах; `check` 5433/272
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9: dmg-ui — документы' (Protocol in workflow.md)
 
 **Критерии приёмки:**
@@ -333,7 +334,7 @@ Sonnet дважды упал на гейте по одной причине — 
 - [ ] Task: Правки по расхождениям (автор пакета, Opus)
 - [ ] Task: Финальный гейт и сравнение с базовой линией
     - [ ] `dmg-core`: `check`, `e2e`, `docs:covers --strict`; `version` `0.8.0`
-    - [ ] `dmg-ui`: `check`, `browser`; `version` `0.6.0`
+    - [ ] `dmg-ui`: `check`, `browser`; `version` `0.6.0`; версии поставщиков графа `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` — `0.6.0` (сейчас `0.5.1`; D-UI-118, D-UI-122 обещают `0.6.0`; ревью Ф9)
     - [ ] Число тестов до и после; удалённые тесты — списком в `summary.md`
 - [ ] Task: Релиз (оркестратор) — по ответу Нурболата, вопрос без таймаута
     - [ ] Тег `dmg-core` `v0.8.0` и push
