@@ -23,7 +23,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 | 2. backend, assembly | Opus, high | — | `git mv` — скрипт; импорты и пакеты — flash; данные школы и `C-DEBT-59` — Opus | Opus |
 | 3. Старый UI, помощники тестов | Opus | — | `git mv` и около 530 импортов — скрипты оркестратора (`f3-imports.ts`, Т-13 брифа), flash не вызывается; `UiCodeScanner`, `TestU7App` — Opus | Opus |
 | 4. `dmg-core` 0.8.0, `arch:check` | Opus, high | Opus, high (Р-7, TST-08) | версия, `gen`, `dmg:sync`, `biome`, фикстуры, мост, долг — скрипты оркестратора (Скрипты 1–2 брифа), flash не вызывается; `OpenSchoolArch`, `arch-check`, `gen:e2e` — Opus, high | Opus, high |
-| 5. Фронт, `dmg-ui` 0.6.0 | Opus, high | Opus (`NM-01`, CH-01) | 5a API — Opus; файлы UI — Sonnet (`dmg-ui-author`); 5b `git mv` — скрипт; 5c импорты — flash, слои и `NM-01` — Opus | Opus |
+| 5. Фронт, `dmg-ui` 0.6.0 | Opus, high | Opus, high (`NM-01`, CH-01, патч `dmg-core`) | патч `dmg-core` 0.8.1 — код из прототипа (автор Sonnet — при расхождении); 5a, 5c — код из прототипа брифа (`agents.md` §10), автор Sonnet — при расхождении; 5b `git mv`, 5c импорты и пакеты — скрипты оркестратора; flash, `dmg-ui-author`, `dmg-data-keeper` не вызываются (бриф, расхождения 2, 3, 14) | Opus, high |
 | 6. Документы | — | — | по смыслу — Opus; пути и ссылки — flash | Opus |
 | 7. Приёмка документации | — | — | сверка `documentarian` — Fable; свежий читатель — Fable; правки — Opus | — |
 | 8. Релиз | — | — | оркестратор | — |
@@ -163,13 +163,14 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 **Промежуток красного гейта:** от коммита 5a до конца 5c, в одной сессии; красный только тест `NM-01` (`scripts/ui-file-names.test.ts`) — red-тест целевой раскладки. Push запрещён.
 
-- [ ] Task: Бриф (`dmg-tech-lead`, high) — `slices/phase-5.md`
-    - [ ] Таблица путей: `platform/ui/src/school/{school.ui-module.ts, explore-school/}` (сторис и 4 экрана — Р-8 не выполнен ни у одного); `frontend/school/logic/src` (`.scode`, `school-codes.ts`, `school-facts.types.ts`, `testing`); `frontend/school/chat/src` (`.view.ts`, реестр, `index.ts`); оболочка — `runners/u7-bot/src/ui`
-    - [ ] Каналы `[{ name: 'chat' }]`; каталоги `fe-app`, `chat-kit` в `ArchApp.layers` — названы, пусты
-    - [ ] CH-01 — `ExampleLimits` в тесте оболочки; формат `ConversationSnapshot` 0.6.0 — сверка
-    - [ ] D-OS-7 (фронт; D-OS-1 — «Заменено»)
-    - [ ] `OpenSchoolArch.runners` — из `workspaces`, единица без оси — ошибка; мутация «kernel → домен относительным путём» (ревью Ф4, «Риски» брифа)
-    - [ ] Снять мост ARC-16 (`exports["./school"]` сборки, импорт графа), `ui/open-school/src` из `OpenSchoolArch.runners`, `ui/*/src` из override ARC-09/CODE-02 (бриф Ф4, «Риски»)
+- [x] Task: Бриф (`dmg-tech-lead`, high) — [slices/phase-5.md](./slices/phase-5.md)
+    - прототип на трёх клонах: 5a — красный только `NM-01`; 5c — `CI=true check` 3685/0, `graph-diff --without presents` 0, капсула 8/8, мутации 28 (9 — пробел до 0.8.1); 0.8.1 — копия `dmg-core` одна; вопрос В-1 (`q_xv9e2o6tsn`, без таймаута); Д-2 (документ `dmg-ui`) — Ф7
+    - [x] Таблица путей: `platform/ui/src/school/{school.ui-module.ts, explore-school/}` (сторис и 4 экрана — Р-8 не выполнен ни у одного); `frontend/school/logic/src` (`.scode`, `school-codes.ts`, `school-facts.types.ts`, `testing`); `frontend/school/chat/src` (`.view.ts`, реестр, `index.ts`); оболочка — `runners/u7-bot/src/ui`
+    - [x] Каналы `[{ name: 'chat' }]`; каталоги `fe-app`, `chat-kit` в `ArchApp.layers` — названы, пусты
+    - [x] CH-01 — `ExampleLimits` в тесте оболочки; формат `ConversationSnapshot` 0.6.0 — сверка
+    - [x] D-OS-7 (фронт; D-OS-1 — «Заменено»)
+    - [x] `OpenSchoolArch.runners` — из `workspaces`, единица без оси — ошибка; мутация «kernel → домен относительным путём» (ревью Ф4, «Риски» брифа)
+    - [x] Снять мост ARC-16 (`exports["./school"]` сборки, импорт графа), `ui/open-school/src` из `OpenSchoolArch.runners`, `ui/*/src` из override ARC-09/CODE-02 (бриф Ф4, «Риски»)
 - [ ] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
 - [ ] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
     - [ ] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`
@@ -179,13 +180,13 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - [ ] Task: 5c — пакеты и слои
     - [ ] flash: импорты и пакеты `@u7-scl/ui`, `@u7-scl/fe-school`, `@u7-scl/fe-school-chat`; `workspaces` `frontend/*/*`
     - [ ] автор (Opus): `ArchApp.layers`, `UiGraphProvider({ set, apps, channels })`; белый список набора в `biome` и `UiCodeScanner` снят (покрывают UI-28…UI-34, строка TST-08); пересмотр `open-school.graph.test.ts` (`presents`) и `arch-check.test.ts`
-- [ ] Task: Сверка данных (`dmg-data-keeper`, flash): капсула — снимок беседы 0.5.x читается в 0.6.0
+- [ ] Task: Сверка данных — критерием 6 брифа: формат `ConversationSnapshot` 0.5.1 → 0.6.0 не менялся (`git diff` в репо `dmg-ui` пуст), капсула 8/8; роль не вызывается (расхождение 14)
 - [ ] Task: Ревью (`dmg-reviewer`): diff `-M`, чек-лист «путь ↔ таблица»
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: фронт и dmg-ui 0.6.0' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `CI=true bun run check` зелёный, новых `.snap` нет;
-- каталога `ui/` нет; `rg "open-school-bot.views|OpenSchoolCodes" scripts runners/u7-bot/src/ui/*.graph.ts` пуст;
+- каталога `ui/` нет; критерий 3 брифа (`rg -n "OpenSchoolCodes|open-school-bot\.views|assembly/school" …`) пуст, мутация 4 ловится;
 - `graph-diff --without presents` против Ф0 — 0;
 - `NM-01` и UI-28…UI-37 без нарушений; тесты бота и капсула зелёные без изменения утверждений.
 
@@ -247,7 +248,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 | ФР-5 | 3 |
 | ФР-6, ФР-7 | 5 |
 | ФР-8 | 0 (`graph-diff`), 4 (ARC-14…16, долг), 5 (слои, `NM-01`, Р-4) |
-| ФР-9 | 3, 5 (`testing` у `logic`) |
+| ФР-9 | 3, 5 (факты школы — в `logic`, без `/testing`) |
 | ФР-10 | 1–5 (`biome`, фикстуры, долг), 4 (Р-7), 5 (белый список набора) |
 | ФР-11 | 1–5 (D-OS по месту), 6 |
 | ФР-12 | 7 |
@@ -283,7 +284,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 3. `kernel` → `TimeZoneVo` + `LocalZone`; логгер и часы — сборка; markdown, строки, ошибки — раннер → перенос файла и `exports`.
 4. Старый UI → `runners/u7-bot/src/legacy-ui/` → переименовать каталог.
 5. Помощники бота → относительные импорты внутри раннера; `TestU7App` (сборка и репозитории проверки) → `@u7-scl/assembly/testing`, `createTestApp` (мир, часы, актор бота) — в раннере → `exports` бота `./testing/*`.
-6. Мост ARC-16 в Ф4 → вход `@u7-scl/assembly/school`, снимается в Ф5 → фикстура фактов в описании.
+6. Мост ARC-16 в Ф4 → вход `@u7-scl/assembly/school`, снят в Ф5a без фикстуры: граф 0.6.0 примеров не собирает (бриф Ф5, расхождение 9) → фикстура фактов в описании.
 7. Капсула данных → тест характеризации в раннере → сверка `dmg-data-keeper` чтением без теста.
 8. `graph-diff` → ID и рёбра; версии и `props` (в том числе `section`) — нет → флаг сравнения `props`.
 9. Р-7 → состав «снимается / остаётся» — по Ф4: остаются `DebtChecker`, `UiCodeScanner`; `PackageEntries` и `ExampleArch` сняты (бриф Ф4, Т-3, Т-4) → вернуть проверку из истории git.
