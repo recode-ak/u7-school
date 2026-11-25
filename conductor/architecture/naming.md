@@ -29,6 +29,7 @@
 - `package.json` и `tsconfig.json` нового пакета фронта — как у `frontend/school/*` (`extends: ../../../tsconfig.json`); `exports` — только `"."` (`src/index.ts`); запись `workspaces` (`frontend/*/*`) уже есть — добавить зависимость раннера и `bun install`.
 - Папка сторис — в каждом из трёх деревьев; тип данных сборки — `*.types.ts`, данные для тестов — `*.test-kit.ts`.
 - Оболочка канала — в раннере: `runners/<r>/src/ui/` (приложение UI, точки входа, сборки `AppCodeLoaders`/`AppChatViews`, вход графа).
+- **Новый канал модуля** (`frontend/<m>/<канал>`, например `web`) — кроме пакета: канал в `OPEN_SCHOOL_CHANNELS` (`runners/<r>/src/ui/open-school-bot.const.ts`), override D-OS-7 на `frontend/*/<канал>/src/**` и его тесты в `biome.json`, зона в `LAYOUT.channels` (`scripts/ui-file-names.test.ts`). Без override npm-импорты канала молча не проверяются; карта линтера (`frontend/*/*/src`) и `UiCodeScanner` новый канал видят сами. `frontend/app`, `frontend/<канал>-kit` — места слоёв объявлены в `OpenSchoolArch`, а карта линтера, сканер, `workspaces` и NM-01 их не знают: первый такой пакет добавляет их во все четыре.
 
 ## Новый прикладной пакет
 

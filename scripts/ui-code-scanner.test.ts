@@ -11,7 +11,7 @@ import { UiCodeScanner } from './ui-code-scanner';
 
 const file = (path: string, text: string) => ({ path, text });
 
-const CHANNEL = 'runners/u7-bot/src/ui/bot/school/a.view.ts';
+const CHANNEL = 'runners/u7-bot/src/ui/school/a.view.ts';
 const UI = 'platform/ui/src/school/explore-school/a.ts';
 const FRONT = 'frontend/school/chat/src/explore-school/a.view.ts';
 
@@ -33,18 +33,18 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     const cases = [
       {
         path: CHANNEL,
-        text: "import type { BotSession } from '../../../legacy-ui';",
+        text: "import type { BotSession } from '../../legacy-ui';",
       },
       {
-        path: 'runners/u7-bot/src/ui/bot/school/b.view.ts',
-        text: "import type { DialogState } from '../../../legacy-ui/bot/types';",
+        path: 'runners/u7-bot/src/ui/school/b.view.ts',
+        text: "import type { DialogState } from '../../legacy-ui/bot/types';",
       },
       {
-        path: 'runners/u7-bot/src/ui/bot/a.test.ts',
-        text: "import { UiApp } from '../../legacy-ui/ui-app';",
+        path: 'runners/u7-bot/src/ui/a.test.ts',
+        text: "import { UiApp } from '../legacy-ui/ui-app';",
       },
       {
-        path: 'runners/u7-bot/src/ui/bot/c.view.ts',
+        path: 'runners/u7-bot/src/ui/c.view.ts',
         text: "import type { DialogState } from '@u7-scl/bot/src/legacy-ui/bot/types';",
       },
       {
@@ -76,8 +76,8 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
 
   it('выход за каталог канала (core/, controllers/ раннера) относительным путём и по имени пакета раннера — нарушения', () => {
     const imports = [
-      "import { U7BotUiStory } from '../../../core/u7-bot-ui-story';",
-      "import { buttons } from '../../../controllers/shared/buttons';",
+      "import { U7BotUiStory } from '../../core/u7-bot-ui-story';",
+      "import { buttons } from '../../controllers/shared/buttons';",
       "import type { U7BotActor } from '@u7-scl/bot/src/core/u7-bot-app-meta';",
     ];
     const lines = scan(file(CHANNEL, imports.join('\n')));
@@ -94,15 +94,15 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
 
   it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
     const text =
-      "import {\n  A,\n  B,\n} from '../../../core/x';\nexport * from '../../../controllers/y';";
+      "import {\n  A,\n  B,\n} from '../../core/x';\nexport * from '../../controllers/y';";
     const lines = scan(file(CHANNEL, text));
 
     expect(lines).toHaveLength(2);
     expect(at(lines, CHANNEL, 4)).toEqual([
-      expect.stringContaining("'../../../core/x'"),
+      expect.stringContaining("'../../core/x'"),
     ]);
     expect(at(lines, CHANNEL, 5)).toEqual([
-      expect.stringContaining("'../../../controllers/y'"),
+      expect.stringContaining("'../../controllers/y'"),
     ]);
   });
 
@@ -117,12 +117,11 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
   });
 
   // Тест канала и общие тесты раннера: `runners/<r>/tests/`.
-  const BOT_TEST = 'runners/u7-bot/src/ui/bot/a.test.ts';
-  const BOT_KIT = 'runners/u7-bot/src/ui/bot/a.test-kit.ts';
-  const BOT_SCHOOL_TEST = 'runners/u7-bot/src/ui/bot/school/a.test.ts';
-  const OTHER_TEST = 'runners/other/src/ui/bot/a.test.ts';
-  const APP =
-    "import { createTestApp } from '../../../tests/helpers/test-app';";
+  const BOT_TEST = 'runners/u7-bot/src/ui/a.test.ts';
+  const BOT_KIT = 'runners/u7-bot/src/ui/a.test-kit.ts';
+  const BOT_SCHOOL_TEST = 'runners/u7-bot/src/ui/school/a.test.ts';
+  const OTHER_TEST = 'runners/other/src/ui/a.test.ts';
+  const APP = "import { createTestApp } from '../../tests/helpers/test-app';";
 
   it('*.test.ts канала — помощник из своего runners/<r>/tests/ без нарушений', () => {
     const lines = scan(
@@ -130,7 +129,7 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
       file(BOT_KIT, APP),
       file(
         BOT_SCHOOL_TEST,
-        "import { createTestApp } from '../../../../tests/helpers/test-app';",
+        "import { createTestApp } from '../../../tests/helpers/test-app';",
       ),
       file(OTHER_TEST, APP),
     );
@@ -142,11 +141,11 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     const cases = [
       {
         path: BOT_SCHOOL_TEST,
-        text: "import { devPersona } from '../../../scripts/dev-persona';",
+        text: "import { devPersona } from '../../scripts/dev-persona';",
       },
       {
         path: BOT_TEST,
-        text: "import { createTestApp } from '../../../../other/tests/helpers/test-app';",
+        text: "import { createTestApp } from '../../../other/tests/helpers/test-app';",
       },
     ];
     const lines = scan(...cases.map(({ path, text }) => file(path, text)));

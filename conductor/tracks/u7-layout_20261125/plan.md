@@ -173,7 +173,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] Снять мост ARC-16 (`exports["./school"]` сборки, импорт графа), `ui/open-school/src` из `OpenSchoolArch.runners`, `ui/*/src` из override ARC-09/CODE-02 (бриф Ф4, «Риски»)
 - [~] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
     - [x] D-112 в репо пакета без тега: red Т-П1, Т-П2 (`dmg-test-designer`, Opus high — 4 падения по существу), код и документы из прототипа; `check` 2239/0, `e2e` ok, `covers --strict` чист — `0237dac`, `b307667` (`dmg-core`)
-    - [ ] тег `v0.8.1` и push — по ответу В-1 (`q_xv9e2o6tsn`); подъём `f5-core081.sh` — шаг 8 брифа
+    - [ ] тег `v0.8.1` и push — В-1 = A (Нурболат, 2026-11-25, `q_xv9e2o6tsn`), после ревью; подъём `f5-core081.sh` — шаг 8 брифа
 - [x] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
     - red Т-1…Т-5 (`dmg-test-designer`, Opus high; +1 тест отказа сверх брифа); код — `f5a-code.patch` прототипа; 3681/1 (только `NM-01`) `5c5e4f0`
     - [x] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`

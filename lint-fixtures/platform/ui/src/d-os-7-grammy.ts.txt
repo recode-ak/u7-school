@@ -1,0 +1,4 @@
+// expect: D-OS-7 error
+import { Bot } from 'grammy';
+
+export const a = Bot;

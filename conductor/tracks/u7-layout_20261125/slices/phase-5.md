@@ -929,3 +929,18 @@ echo "dmg-core 0.8.1: $(git status --porcelain | wc -l) файлов"
 ```
 
 `f3-deps.ts` — приложение брифа Ф3 без изменений (копия — `scripts/f3-deps.ts`).
+
+---
+
+## Отчёты (вписаны оркестратором)
+
+**Шаг 0.1 (`dmg-test-designer`, Opus high).** Т-П1 — `layer-checker.test.ts` («модуль → корень домена — ARC-04 (D-112), корень → модуль — без нарушения»); Т-П2 — `project-scaffold.e2e.test.ts` (`do-uc.fixture.ts`, `a.test-kit.ts` → `[]`), `project-scaffold.monorepo.test.ts` (`includes` с двумя исключениями). Red 4/193 по существу. Код и документы `0001-…patch` наложены без тестов; `verified:` — `0237dac` (SHA прототипа `87c59de` заменён). `dmg-core`: `0237dac`, `b307667`.
+
+**Шаг 2 (`dmg-test-designer`, Opus high).** Т-1…Т-5 по брифу; сверх брифа — отказ `OpenSchoolArch.at` «место слоя … не известно» (ветка решения 3). Red 10 файлов: нет `SchoolCodes`, `./open-school-bot-codes`, `ChatExamples` у графа; NM-01 — по существу. После `f5a-code.patch` — 3681/1 (только NM-01), `5c5e4f0`.
+
+**Шаг 6 (`dmg-test-designer`, Opus high).** Т-6…Т-9 по брифу; в тест раннеров добавлена единица `authoring/tool` (ветка `authoring/` решения 4). Red 4 по существу (+3 фикстуры — шаблон `D-OS`). После `f5c-code.patch` — `CI=true check` 3686/0, `f64892b`.
+
+**Шаг 10 (`dmg-reviewer`, Opus high).** error нет. 5b — 53 R100; критерии 3, 11 — ок; `biome.json` — ни одно правило не выпало; подгонки тестов под код не найдено (оговорка: бриф писан по прототипу); тест сверх брифа оправдан; D-OS-7 сходится с кодом; патч `dmg-core` — `toOwnRoot` до `sameLayer`, положительные TST-07 в e2e остались.
+- warn: npm-список D-OS-7 только на `logic`/`chat` — новый канал и `frontend/{app,<канал>-kit}` молча без запретов → `naming.md` «Фронт», список «Новый канал модуля» (оркестратор); машинная сверка «слой `fe-*` ↔ override» — кандидат, не заведён (канал один);
+- warn: TST-08 «тестовые входы» — разрешение `*.test-kit.ts` не держало ничего, «TST-07» неверно → фикстура `expect: none`, строка исправлена; override (а) — фикстура только на `logic` → `platform/ui/src/d-os-7-grammy`; `node:fs`, `dmg-ui/testing/fixtures` — фикстуры (`dmg-test-designer`, Sonnet; каждая доказана поломкой `biome.json`); мутация 15 и UI-28 описание → сборка — в строке TST-08;
+- info: `chat-ui` в тестах описания и кода — текст D-OS-7 и `rules.md` дополнены (override не сужен: проще); `*.fixture.ts` фронта строже D-70 — оставлено (дыры нет); `unitPattern` без `/src` — громкий отказ, оставлено; CODE-04 — ссылки на бриф в `domain-arch.test.ts` и D-OS-7 → D-OS-7 / Ф7; данные сканера без `bot/`; `dmg-core` `rootViolation` — ветка «без dependsOn» недостижима (корень без модуля в `LayerMap` — только у `domain`), это обобщение на слой по модулям, а не мёртвый код — оставлено; `project-files.ts:202` (ослабление стиля тестов) — `*.fixture.ts`/`*.test-kit.ts` не добавлять (D-112 — о карте, не о стиле).

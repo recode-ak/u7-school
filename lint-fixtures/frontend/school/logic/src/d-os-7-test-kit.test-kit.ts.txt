@@ -1,0 +1,4 @@
+// expect: none
+import { UiTester } from 'dmg-ui/testing';
+
+export const a = UiTester;
