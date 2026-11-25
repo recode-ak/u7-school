@@ -113,7 +113,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - каталогов `modules/`, `platform/app` нет; `rg "@u7-scl/app['/]" -g '*.ts'` пуст;
 - `C-DEBT-59` в реестре, `DebtChecker` чист; `graph-diff` — 0; капсула зелёная.
 
-## Фаза 3: старый UI и общее — в раннер; помощники тестов
+## Фаза 3: старый UI и общее — в раннер; помощники тестов [checkpoint: bdda31bc6]
 
 - [x] Task: Бриф (`dmg-tech-lead`) — [slices/phase-3.md](./slices/phase-3.md)
     - [x] `platform/core/src/ui` → `runners/u7-bot/src/legacy-ui/`; markdown, строки, ошибки из `core/shared` — в раннер; `@u7-scl/core` удалён; новые Места `C-DEBT-58`
@@ -130,7 +130,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - код О-1…О-3 — автор Opus (red О-1 показан); долг, D-OS, документы — оркестратор по текстам брифа; 3725/0, `graph-diff` 0, капсула 8/8, `f3-deps` 14 × ок, `f3-biome-map` 48/0, мутации 8(а)–(г) ловятся
 - [x] Task: Ревью (`dmg-reviewer`)
     - error: канал импортировал старый UI по имени пакета раннера (`@u7-scl/bot/src/legacy-ui/…` разрешается workspace-ссылкой) → сканер запрещает имена всех раннеров, кроме сборки (TDD, 2 круга с повторным ревью); warn: Место C-DEBT-58 называло прежний пакет; info: «Цена» D-OS-5, импорты `_app.ts`; отчёты — в конце брифа
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный, тестов 3725 (= Ф2 − 1 фикстура линтера `platform/core`, TST-08); `git diff -M` по `runners/u7-bot/tests/**` — только строки `import`, кроме `helpers/{test-app,bridge-world}.ts`, `data-capsule.test.ts`, `fixtures/data-capsule/generate.ts` (утверждения не меняются);
