@@ -67,22 +67,22 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 
 ## Фаза 1: `platform/kernel` и `platform/domain` (на `dmg-core` 0.6.4)
 
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
-    - [ ] Таблица переносов; состав `kernel` (ФР-2); правки `scripts/domain-check.ts` (`DOMAIN_SRC`, `SHARED`, `@u7-scl/kernel`)
-    - [ ] Места реестров долга; тексты D-OS-2 (форма и имена пакетов) и D-OS-5 (состав `kernel`) с «Сценариями» и «Ценой»
+- [x] Task: Бриф (`dmg-tech-lead`) — [slices/phase-1.md](./slices/phase-1.md)
+    - [x] Таблица переносов, скрипты переноса и замен (прогнаны на копии); состав `kernel` (ФР-2); правки `scripts/domain-check.ts` (`DOMAIN_SRC`, `SHARED`, `@u7-scl/kernel`)
+    - [x] Места реестров долга (и дефект C-DEBT-45); тексты D-OS-2 (форма и имена пакетов) и D-OS-3 (состав `kernel`; номер — по `numbering.md` §1, Т-1 брифа) с «Сценариями» и «Ценой»
 - [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
     - [ ] `domain/` → `platform/domain`; `domain/src/shared/time-zone*`, `platform/app/src/zone/*` → `platform/kernel/src`
-- [ ] Task: Правки (flash)
+- [ ] Task: Правки — Скрипт 1 брифа (оркестратор), затем flash (F-1…F-6), затем автор Opus (О-1…О-5)
     - [ ] Импорты `@u7-scl/domain/shared` и белые списки (`ui-code-scanner.ts`, `biome.json`) → `@u7-scl/kernel`; пакет `@u7-scl/kernel` (`dmg-core`, `valibot`)
     - [ ] `tsconfig` новой глубины, `workspaces`, `dmg-core.json` (`gen.domain`, `appDef`), `paths` домена сняты
     - [ ] `biome.json` и `lint-fixtures/domain` → `platform/domain/src/m`; пулы желаний → `@u7-scl/domain/wish/testing` (`create-course-wish.uc.test.ts:34` — ARC-15); globs `conductor/debt/*`
-- [ ] Task: D-OS-2, D-OS-5 в [decisions.md](../../architecture/decisions.md)
+- [ ] Task: D-OS-2, D-OS-3 в [decisions.md](../../architecture/decisions.md)
 - [ ] Task: Ревью (`dmg-reviewer`): diff `-M`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: kernel и домен' (Protocol in workflow.md)
 
 **Критерии приёмки:**
-- `check` зелёный, число тестов = Ф0; `lint-rules.test.ts` зелёный на новых путях;
-- каталога `domain/` в корне нет; `rg "domain/src/shared|'@u7-scl/domain/shared'" -g '!conductor/{archive,research}/**'` пуст;
+- `check` зелёный, тестов 3725 (= Ф0 − 4 TST-08 + 1 фикстура `kernel`; бриф, «Судьба тестов»); `lint-rules.test.ts` зелёный на новых путях;
+- каталога `domain/` в корне нет; `rg -nP "(?<!platform/)domain/src|@u7-scl/domain/shared|app/src/zone" -g '!node_modules' -g '!conductor/{archive,research,tracks}/**' -g '!*.md' .` пуст (критерии 1–10 брифа);
 - `graph-diff` против Ф0 — 0; капсула зелёная.
 
 ## Фаза 2: `backend/<m>` и `runners/assembly`
@@ -112,11 +112,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [ ] `platform/core/src/ui` → `runners/u7-bot/src/legacy-ui/`; markdown, строки, ошибки из `core/shared` — в раннер; `@u7-scl/core` удалён; новые Места `C-DEBT-58`
     - [ ] `UiCodeScanner`: старый UI — по пути, а не по имени пакета
     - [ ] Помощники тестов (Р-9); все `paths` корневого `tsconfig.json` сняты; `dmg-core/testing/example/todo/contract` → `…/platform/domain/todo/contract`
-    - [ ] D-OS-3 (старый UI), D-OS-6 (помощники тестов)
+    - [ ] D-OS-5 (старый UI), D-OS-6 (помощники тестов)
 - [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
 - [ ] Task: Правки, вызов 1 (flash): `@u7-scl/core/ui` (129), `@u7-scl/core/shared` (98) → относительные пути, `@u7-scl/assembly`, `@u7-scl/kernel`; скрипты `test-preload`, `distribute-lesson`, `_course-client`
 - [ ] Task: Правки, вызов 2 (flash): `@u7-scl/test-helpers/*` (125), `@u7-scl/bot/*` (около 176) → относительные пути; `test-app.ts` → `@u7-scl/assembly/testing`; `dependencies` раннера (снять `be-*` и `core`, добавить `markdown-to-telegram`); `preload` — только раннер и сборка
-- [ ] Task: `UiCodeScanner` по путям (автор, Opus; TDD); D-OS-3, D-OS-6
+- [ ] Task: `UiCodeScanner` по путям (автор, Opus; TDD); D-OS-5, D-OS-6
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
 
