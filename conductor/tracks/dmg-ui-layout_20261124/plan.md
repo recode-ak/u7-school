@@ -242,12 +242,13 @@ Sonnet дважды упал на гейте по одной причине — 
 
 ФР-7, ФР-8 (перекладка). Один гейт в конце. В-1 и В-2 spec решены: web в проекте один — DOM, проект — `packages/example/`.
 
-- [ ] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-7.md`
-    - [ ] `packages/example/`, вход `dmg-ui/example`, направление «тестовый код пакетов → `example`» — по D-UI-121 (уточнение, если таблица путей разойдётся); `dmg-ui/testing` без набора, `RuntimeKit` — на `dmg-ui/example` (В-2)
-    - [ ] Каналы `chat`, `telegram`, `web` (DOM); текстовый набор web — внутренняя фикстура тестов `web-ui`, `DEBT-UI-42` — новое место (В-1); раннеры Telegram, web, приёмка
-    - [ ] Таблица «старый путь → новый» по всем файлам (около 200); `ArchApp` проекта со слоями и `graphEntry`
-    - [ ] `tsconfig` (DOM для web), скрипты `example:*`, `browser/`
-    - [ ] Зоны `checks/` (`PackageManifest`, `PackageDirections`, `CoreImportScanner`, `ExampleZoneScanner`, `BrowserGlobals`, `DomSink`): что снимается со строкой «где покрыто», что остаётся; `guide-tasks`, `docs-links`
+- [x] Task: Бриф фазы (`dmg-tech-lead`) — `slices/phase-7.md`
+    - [x] `packages/example/`, вход `dmg-ui/example`, направление «тестовый код пакетов → `example`» — по D-UI-121 (уточнение, если таблица путей разойдётся); `dmg-ui/testing` без набора, `RuntimeKit` — на `dmg-ui/example` (В-2)
+    - [x] Каналы `chat`, `telegram`, `web` (DOM); текстовый набор web — внутренняя фикстура тестов `web-ui`, `DEBT-UI-42` — новое место (В-1); раннеры Telegram, web, приёмка
+    - [x] Таблица «старый путь → новый» по всем файлам (около 200); `ArchApp` проекта со слоями и `graphEntry`
+    - [x] `tsconfig` (DOM для web), скрипты `example:*`, `browser/`
+    - [x] Зоны `checks/` (`PackageManifest`, `PackageDirections`, `CoreImportScanner`, `ExampleZoneScanner`, `BrowserGlobals`, `DomSink`): что снимается со строкой «где покрыто», что остаётся; `guide-tasks`, `docs-links`
+    - Итог: 225 файлов в таблице путей (вызовы 1, 2a–2c); `packages/example/src/{platform/ui,frontend,runners}`, раннеры `dialog`, `tg-bot`, `web`; приёмка — в корне репо; два `ArchApp` (`dialog`, `web`) с общими местами и `<имя>.graph.ts`; `web-kit` и `telegram-kit` — уже в Ф7 (замыкание видов); `UiNamesLayout` — поля `ui`/`logic`/`channels`/`kits`/`shells` (Б-21); коммиты A (шаг 0 + вызов 1), B (вызов 2 + проверки репо), C (`NM-01`); стратегических вопросов нет, Т-1…Т-12 → A
 - [ ] Task: Перекладка (`migrator`, flash, два вызова: набор и привязки; запускаемые примеры → раннеры)
     - [ ] `git mv` по таблице; импорты потребителей (около 130 файлов); снимки; ссылки в документах
 - [ ] Task: Red-тесты `UiFileNames` (`dmg-test-designer`)
