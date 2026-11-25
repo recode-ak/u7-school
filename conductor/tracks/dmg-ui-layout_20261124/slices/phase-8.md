@@ -679,3 +679,11 @@
 - K-01…K-08 зелёные сразу (характеризация); K-08 не вхолостую (K-03 без реестра — UI-32).
 - Отклонения (приняты): K-01 — путь `../../../../frontend/profile/logic` (в брифе на уровень меньше); `TempDir.create`/`dispose` в `beforeAll`/`afterAll` вместо `useTempDir` (копия одна на файл, Т-11); `report.code` не проверяется — UI-11 горит в любой сцене.
 - Удалённых тестов нет; ожидание после реализации — 5423 / 272.
+
+### Шаг 4 — реализация (автор пакета, Opus) — коммит C `dmg-ui@502bb48`
+
+- `UiSections` (`ui-sections.ts(.types)`) — одно место алгоритма, `ofSet`/`ofGraph`; помощники `UiGraphReader.moduleOf`, `moduleStarts`, `sectionStories`; `section` — схема, тип `UiModuleProps`, `UiNodes`, описание вида; правила `ModuleScreensRule` (UI-35), `ForeignTargetRule` (UI-36), `AuxiliaryModuleRule` (UI-37) в `UiRules` после `UnsupportedFieldKindRule`; `UiGraphProvider.verifyStoryNames` — отказ сторис `shared`.
+- Документы: `rules.md` (UI-35…37, ограничения, UI-03), `story-screen-notification.md` §7 и §10 (памятка, точки регистрации сверены с деревом), README web, `debt.md` (DEBT-UI-13, -58 удалены; пути -42, -56, -59).
+- Отклонения (приняты): у `UiSections` нет входа «id модулей» (не нужен алгоритму); строки UI-35…37 в `rules.md` — после UI-25 (порядок ID); UI-36 читает исходы из `props.outcomes[].after` (даёт имя исхода); фраза JSDoc переписана из-за ложного срабатывания CoreImportScanner (текст `` `from` … `start` `` в комментарии принят за импорт) — находка для ревью.
+- В фазу 9: `decisions.md:166` (D-UI-13) — «27 правил, UI-01…UI-27».
+- Гейт оркестратора: `check` 5423 / 0 / 272 (+29, +5 файлов — сценарии шага 3); `browser` 43/9.
