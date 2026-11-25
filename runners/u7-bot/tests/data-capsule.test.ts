@@ -11,13 +11,14 @@ import { type BridgePerson, BridgeWorld } from './helpers/bridge-world';
 import { createTestApp, type TestApp } from './helpers/test-app';
 import { waitUntil } from './helpers/wait-until';
 
-// Капсула данных (трек `u7-layout`, Р-11): файлы `DB_DIR`, записанные кодом
-// релиза 0.5.0, читаются текущим кодом — беседа и старый сценарий
-// продолжаются, лог операций и история прогонов Job читаются.
-// Утверждения не меняются при переезде; капсулу не перегенерировать (README).
+// Капсула данных: записи релиза 0.5.0 читаются текущим кодом, диалог
+// продолжается. Утверждения не меняются при переездах; капсулу не
+// перегенерировать (README).
 
 const CAPSULE = join(import.meta.dir, 'fixtures', 'data-capsule');
 const DB = join(CAPSULE, 'db');
+/** Каталог бесед в раскладке 0.5.0: капсула хранит именно её. */
+const CAPSULE_CONVERSATIONS = 'conversations/open-school-bot';
 const OPLOG_SCRIPT = join(import.meta.dir, '../../../scripts/oplog.ts');
 
 /** Гость: беседа школы открыта на отзывах (1/3). */
@@ -47,7 +48,7 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
 
   beforeEach(async () => {
     world = await BridgeWorld.create('data-capsule');
-    await cp(join(DB, OPEN_SCHOOL_BOT_CONVERSATIONS), world.conversations, {
+    await cp(join(DB, CAPSULE_CONVERSATIONS), world.conversations, {
       recursive: true,
     });
     await cp(join(DB, 'bot'), join(dbDirOf(world), 'bot'), {
@@ -59,12 +60,21 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     ).json()) as TelegramSide;
     for (const [chat, lines] of Object.entries(telegram.chats)) {
       for (const line of lines) {
-        await world.api.sendMessage({
+        const sent = await world.api.sendMessage({
           chat_id: Number(chat),
           text: line.text,
           entities: line.entities,
           reply_markup: { inline_keyboard: line.keyboard },
         });
+        // Ломается стенд, а не капсула: нумерация message_id в подставном
+        // Telegram изменилась, и ссылки беседы из капсулы указывают мимо.
+        const issued = sent.ok
+          ? (sent.result as { message_id?: number }).message_id
+          : undefined;
+        expect(
+          issued,
+          `СТЕНД СЛОМАН, не капсула: подставной Telegram выдал message_id ${issued}, а в telegram.json у чата ${chat} — ${line.message_id}`,
+        ).toBe(line.message_id);
       }
     }
     world = await world.restart();
@@ -130,9 +140,12 @@ describe('Капсула 0.5.0: лог операций читается `bun ru
   afterEach(() => rm(dbDir, { recursive: true, force: true }));
 
   const oplog = (args: string[]) => {
-    const proc = Bun.spawnSync(['bun', 'run', OPLOG_SCRIPT, ...args], {
-      env: { ...process.env, DB_DIR: dbDir },
-    });
+    const proc = Bun.spawnSync(
+      [process.execPath, 'run', OPLOG_SCRIPT, ...args],
+      {
+        env: { ...process.env, DB_DIR: dbDir },
+      },
+    );
     return { code: proc.exitCode, stdout: proc.stdout.toString() };
   };
 

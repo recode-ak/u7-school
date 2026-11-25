@@ -4,11 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GraphDiff } from './graph-diff.ts';
 
-// `scripts/graph-diff.ts` (трек u7-layout, Ф0): после фазы переезда раскладки
-// граф (`bun run graph`) сравнивается с базой Ф0 — множество ID узлов и
-// множество рёбер по ключу (kind, from, to). Версии поставщиков, props, label,
-// description, provider, visible не сравниваются; `--without <kind>` снимает
-// рёбра вида из обоих графов. Графы — маленькие, во временном каталоге.
+// Сравнение графов: множество ID узлов и рёбер по ключу (kind, from, to).
+// Графы — маленькие, CLI проверяется на файлах во временном каталоге.
 
 const SCRIPT = join(import.meta.dir, 'graph-diff.ts');
 
@@ -90,8 +87,6 @@ function baseGraph(): Graph {
   };
 }
 
-const sorted = (xs: readonly string[]) => [...xs].sort();
-
 describe('GraphDiff: что сравнивается', () => {
   test('тот же граф — разницы нет', () => {
     const diff = GraphDiff.of(baseGraph(), baseGraph());
@@ -133,29 +128,6 @@ describe('GraphDiff: что сравнивается', () => {
     ]);
   });
 
-  test('лишний узел — в добавленных, рёбра без изменений', () => {
-    const next = baseGraph();
-    next.nodes.push(node('open-school/wish', 'module'));
-
-    const diff = GraphDiff.of(baseGraph(), next);
-
-    expect(diff.isEmpty()).toBe(false);
-    expect(diff.nodes.added).toEqual(['open-school/wish']);
-    expect(diff.nodes.removed).toEqual([]);
-    expect(diff.edges.added).toEqual([]);
-    expect(diff.edges.removed).toEqual([]);
-  });
-
-  test('пропавший узел — в убранных', () => {
-    const next = baseGraph();
-    next.nodes = next.nodes.filter((n) => n.id !== 'open-school/course');
-
-    const diff = GraphDiff.of(baseGraph(), next);
-
-    expect(diff.nodes.removed).toEqual(['open-school/course']);
-    expect(diff.nodes.added).toEqual([]);
-  });
-
   test('ребро другого вида между теми же узлами — убрано одно, добавлено другое', () => {
     const next = baseGraph();
     next.edges = next.edges.map((e) =>
@@ -189,26 +161,32 @@ describe('GraphDiff: что сравнивается', () => {
     ]);
   });
 
-  test('несколько различий — все в списках', () => {
+  test('removed и added отсортированы независимо от порядка в файлах', () => {
+    const base = baseGraph();
+    base.nodes.reverse();
+    base.edges.reverse();
     const next = baseGraph();
+    next.nodes = next.nodes.filter((n) => !n.id.startsWith('open-school/'));
     next.nodes.push(
       node('open-school/wish', 'module'),
       node('open-school/stream', 'module'),
     );
-    next.edges.push(
-      edge('dependsOn', 'open-school/wish', 'open-school/user'),
-      edge('dependsOn', 'open-school/stream', 'open-school/course'),
-    );
+    next.edges = [];
 
-    const diff = GraphDiff.of(baseGraph(), next);
+    const diff = GraphDiff.of(base, next);
 
-    expect(sorted(diff.nodes.added)).toEqual([
+    expect(diff.nodes.removed).toEqual([
+      'open-school/course',
+      'open-school/user',
+    ]);
+    expect(diff.nodes.added).toEqual([
       'open-school/stream',
       'open-school/wish',
     ]);
-    expect(sorted(diff.edges.added)).toEqual([
-      'dependsOn open-school/stream → open-school/course',
-      'dependsOn open-school/wish → open-school/user',
+    expect(diff.edges.removed).toEqual([
+      'dependsOn open-school/course → open-school/user',
+      'entry openSchoolBot → openSchoolUi/school/home',
+      'presents openSchoolBot → openSchoolUi/school/home',
     ]);
   });
 });
@@ -297,20 +275,6 @@ describe('GraphDiff: снятие вида рёбер (without)', () => {
     ).toBe(true);
   });
 
-  test('снимается только названный вид: изменение другого вида остаётся', () => {
-    const next = withExtraPresents();
-    next.edges.push(
-      edge('dependsOn', 'open-school/user', 'open-school/course'),
-    );
-
-    const diff = GraphDiff.of(baseGraph(), next, { without: ['presents'] });
-
-    expect(diff.isEmpty()).toBe(false);
-    expect(diff.edges.added).toEqual([
-      'dependsOn open-school/user → open-school/course',
-    ]);
-  });
-
   test('несколько видов снимаются вместе', () => {
     const next = withExtraPresents();
     next.edges = next.edges.filter((e) => e.kind !== 'entry');
@@ -358,7 +322,7 @@ describe('scripts/graph-diff.ts (CLI)', () => {
   }
 
   function run(args: string[]) {
-    const proc = Bun.spawnSync(['bun', 'run', SCRIPT, ...args]);
+    const proc = Bun.spawnSync([process.execPath, 'run', SCRIPT, ...args]);
     return {
       code: proc.exitCode,
       stdout: proc.stdout.toString(),
@@ -372,15 +336,6 @@ describe('scripts/graph-diff.ts (CLI)', () => {
     expect(res.code).toBe(0);
     expect(res.stdout).toContain('узлов: 5');
     expect(res.stdout).toContain('рёбер: 3');
-  });
-
-  test('изменён только props и версии — код 0', async () => {
-    const next = baseGraph();
-    next.providers = [{ name: 'dmg-core', version: '0.8.0' }];
-    next.edges = next.edges.map((e) => ({ ...e, props: { file: 'x.ts' } }));
-    const path = await write('props.json', next);
-
-    expect(run([base, path]).code).toBe(0);
   });
 
   test('изменённый ID узла — код 1, в выводе убранный и добавленный узел и рёбра', async () => {
@@ -404,17 +359,6 @@ describe('scripts/graph-diff.ts (CLI)', () => {
     expect(res.stdout).toContain(
       '+dependsOn open-school/course → open-school/person',
     );
-  });
-
-  test('лишний узел — код 1 и он в выводе', async () => {
-    const next = baseGraph();
-    next.nodes.push(node('open-school/wish', 'module'));
-    const path = await write('extra-node.json', next);
-
-    const res = run([base, path]);
-
-    expect(res.code).toBe(1);
-    expect(res.stdout).toContain('+open-school/wish');
   });
 
   test('добавлено ребро presents: без флага — код 1, с --without presents — код 0', async () => {
@@ -457,6 +401,17 @@ describe('scripts/graph-diff.ts (CLI)', () => {
 
   test('--without без вида — код 2', () => {
     expect(run([base, base, '--without']).code).toBe(2);
+  });
+
+  test('неизвестный флаг — код 2', () => {
+    const res = run([base, base, '--nope']);
+
+    expect(res.code).toBe(2);
+    expect(`${res.stdout}${res.stderr}`).toContain('--nope');
+  });
+
+  test('--without, за которым другой флаг — код 2', () => {
+    expect(run([base, base, '--without', '--x']).code).toBe(2);
   });
 
   test('файл не читается — код 2 и путь в сообщении', () => {

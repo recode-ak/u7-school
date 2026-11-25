@@ -1,9 +1,9 @@
 /**
- * Генератор капсулы данных (трек `u7-layout`, Ф0): боевой сборкой бота
- * (`BridgeWorld`) во временном `DB_DIR` пишет беседу школы, сессию старого
- * механизма, лог операций и историю прогона Job — и копирует их в `db/`.
- * Запуск вручную: `bun runners/u7-bot/tests/fixtures/data-capsule/generate.ts`.
- * После Ф0 не перегенерировать: капсула — формат кода релиза 0.5.0 (README.md).
+ * Генератор капсулы данных: боевой сборкой бота (`BridgeWorld`) во временном
+ * `DB_DIR` пишет беседу школы, сессию старого механизма, лог операций и историю
+ * прогона Job — и копирует их в `db/`.
+ * Запуск: `bun runners/u7-bot/tests/fixtures/data-capsule/generate.ts`; если
+ * капсула уже есть — отказ, перезапись только с `--overwrite` (README.md).
  */
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -26,6 +26,20 @@ const JOB_RUNS = 'jobs/last-runs.json';
 const JOB_WAIT_MS = 5000;
 
 const OUT = join(import.meta.dir, 'db');
+const TELEGRAM_FILE = join(import.meta.dir, 'telegram.json');
+
+if (
+  (existsSync(OUT) || existsSync(TELEGRAM_FILE)) &&
+  !process.argv.includes('--overwrite')
+) {
+  console.error(
+    'Капсула уже есть (db/ или telegram.json) — это снимок формата кода 0.5.0, ' +
+      'генератор её не перезаписывает.\n' +
+      'Если капсула не читается, исправляют код, а не капсулу (README.md). ' +
+      'Перезапись — только решением человека: добавь флаг --overwrite.',
+  );
+  process.exit(1);
+}
 
 // Как `scripts/test-preload.ts`: тихий лог, ключ посетителя тестов.
 ConsoleLogger.defaultLevel = LogLevel.WARN;
@@ -48,6 +62,7 @@ crypto.getRandomValues = <T extends ArrayBufferView | null>(array: T): T => {
 
 const clock = new TestClock(DIALOGS_AT);
 const world = await BridgeWorld.create('data-capsule');
+let app: U7App | undefined;
 try {
   const school = world.person(SCHOOL_TG);
   await school.say('/start');
@@ -66,7 +81,7 @@ try {
 
   // Прогон Job планировщиком приложения, как в `main.ts`: `app.start()`.
   clock.set(JOB_AT);
-  const app = new U7App(
+  app = new U7App(
     {
       mode: 'test',
       dbDir,
@@ -82,7 +97,6 @@ try {
     if (Date.now() > deadline) throw new Error('Job не прогнался');
     await Bun.sleep(10);
   }
-  app.stop();
 
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
@@ -99,10 +113,7 @@ try {
   const chats = Object.fromEntries(
     [SCHOOL_TG, LEGACY_TG].map((tg) => [tg, world.person(tg).lines()]),
   );
-  await writeFile(
-    join(import.meta.dir, 'telegram.json'),
-    `${JSON.stringify({ chats }, null, 2)}\n`,
-  );
+  await writeFile(TELEGRAM_FILE, `${JSON.stringify({ chats }, null, 2)}\n`);
 
   // Отступы JSON — под `biome`: читатели разбирают JSON, пробелы не формат.
   Bun.spawnSync(['bunx', 'biome', 'format', '--write', OUT]);
@@ -110,6 +121,7 @@ try {
   const runs = await readFile(join(OUT, JOB_RUNS), 'utf8');
   console.log(`Капсула записана в ${OUT}; прогоны: ${runs.trim()}`);
 } finally {
+  app?.stop();
   await world.cleanup();
   clock.restore();
 }

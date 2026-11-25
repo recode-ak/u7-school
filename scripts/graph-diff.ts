@@ -1,7 +1,6 @@
 /**
- * graph-diff — сравнение графа (`graph.json`, выход `dmg-core graph`) с базой.
- * Сравниваются множество ID узлов и множество рёбер по ключу (kind, from, to);
- * версии, props, label, description, provider, visible и kind узла — нет.
+ * graph-diff — сравнение `graph.json` (выход `dmg-core graph`) с базой по ID узлов
+ * и рёбрам (kind, from, to); остальные поля не сравниваются.
  * `--without <kind>` (повторяемый) снимает рёбра вида из обоих графов.
  *
  *   bun run scripts/graph-diff.ts <база.json> <новый.json> [--without <kind>]…
