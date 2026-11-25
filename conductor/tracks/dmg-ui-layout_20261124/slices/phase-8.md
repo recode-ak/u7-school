@@ -653,3 +653,13 @@
 - Фазе 9 — дополнительно: устаревший §9 `story-screen-notification.md`, «Что сломано» для UI-35…37, `section`, сторис `shared`, кто читает `section`.
 
 ## Отчёты
+
+### Шаг 1 — тесты состава на свойства (`dmg-test-designer`, Opus) — коммит A `dmg-ui@ce9db6f`
+
+- 15 файлов: таблица Б-11 + сверх неё `acceptance/channels-story.test.ts` (подписи меню из Def; справка — по беседе `ExampleTrimmedUiAppDef`), `conversation-show.test.ts`, `telegram-messenger.test.ts:1069`, `page-graph-provider.url-rules.test.ts:546,558`, `main-menu.scode.test.ts:18`.
+- Проба шага 2 в копии (модуль `profile`, действие меню, `leads`, пять сборок): без правки — 54 красных, с правкой — 3, все разрешённые (`package-manifest.example.test.ts`, два снимка `mainMenu start`).
+- TST-08: `ui-graph-provider` `:65` + `:105` слиты (−1; порядок → `GraphId.compare` `dmg-core`); `:436` «50 рёбер» удалён (−1; повтор → `UiEdges.list()`, `:579`, `:599`, `duplicate-edge` `dmg-core`; лишние → точные `includes`/`leads`/`entry`/`omits` из Def); `:664` переписан; `:323` оставлен до P-01. Свойство «рёбра уникальны» не добавлено: мутация его не ловит (повтор отсекают раньше).
+- Мутации отрицательных проверок — 10, каждая роняет свой тест.
+- Отклонения (приняты): у `AppCodeLoaders` и `AppPageViews` нет `registries()` — сцена `PairUiSetDef` и сами сборки примера; `ui-app.fixture.ts` без правки (`ExampleMenuStubUiAppDef` будет отрезать `checkProfile`); остаток критерия 4 — `page-host.test.ts:610` (отказы подписок), `app-code-loaders.test.ts:208,227` (фиксированные приложения); перечень Б-5 — 12 файлов, не 13.
+- Шагу 2: JSDoc `runners/web/example-pages.ui-app.ts` («те же сторис, что в диалоге») станет неверным.
+- Гейт оркестратора: `check` 5387 / 0 / 266 (−2 — слияние и удаление).
