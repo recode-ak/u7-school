@@ -46,7 +46,6 @@ export const ARCH_APPS: readonly ArchApp[] = [ExampleArch, DomainArch];
  */
 const SOURCE_GLOBS = [
   '{platform,modules,authoring,runners,ui}/*/src/**/*.ts',
-  'domain/src/**/*.ts',
   'scripts/**/*.ts',
 ];
 const SOURCE_EXCLUDE = 'scripts/**/*.test.ts';
@@ -151,7 +150,7 @@ export async function runDomainCheck(root = '.'): Promise<string[]> {
   const code = await readPackageSources(root);
   const appCode = await readAppSources(root);
   const graph = domainGraphOf(OpenSchoolAppDef.modules);
-  const dirs = readdirSync(`${root}/domain/src`, {
+  const dirs = readdirSync(`${root}/platform/domain/src`, {
     withFileTypes: true,
   })
     .filter((d) => d.isDirectory())

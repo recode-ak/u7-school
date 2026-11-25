@@ -1,0 +1,4 @@
+// expect: ARC-02 error
+import { UserModuleDef } from '@u7-scl/domain/user/contract';
+
+export const a = UserModuleDef;

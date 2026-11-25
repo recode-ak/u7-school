@@ -314,18 +314,18 @@ describe('packageRepo', () => {
 
 describe('dataKeeperHint', () => {
   test.each([
-    'domain/src/stream/stream.state.ts',
-    'domain/src/wish/state.ts',
+    'platform/domain/src/stream/stream.state.ts',
+    'platform/domain/src/wish/state.ts',
     'modules/wish/src/wish.repo.ts',
     'modules/wish/src/wish.json-repo.ts',
     'modules/user/src/user-json-repo.ts',
-    'domain/src/stream/content-snapshot.ts',
+    'platform/domain/src/stream/content-snapshot.ts',
   ])('%s — подсказка про dmg-data-keeper', (path) => {
     expect(dataKeeperHint([path])).toContain('dmg-data-keeper');
   });
 
   test.each([
-    'domain/src/stream/stream.state.test.ts',
+    'platform/domain/src/stream/stream.state.test.ts',
     'modules/wish/src/wish.json-repo.test.ts',
     'conductor/architecture/state.md',
     'modules/stream/src/get-module-snapshot.uc.ts',

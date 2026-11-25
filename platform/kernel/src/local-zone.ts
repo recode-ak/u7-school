@@ -1,6 +1,6 @@
-import { TimeZoneVo } from '@u7-scl/domain/shared';
 import type { Timestamp } from 'dmg-core';
 import * as v from 'valibot';
+import { TimeZoneVo } from './time-zone';
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;

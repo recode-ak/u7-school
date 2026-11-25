@@ -54,7 +54,6 @@
   "type": "module",
   "workspaces": [
     "platform/*",
-    "domain",
     "modules/*",
     "ui/*",
     "runners/*",

@@ -138,7 +138,7 @@
       }
     },
     {
-      "includes": ["domain/**", "!**/*.test.ts"],
+      "includes": ["platform/domain/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -152,13 +152,14 @@
                       "!@u7-scl/core",
                       "!@u7-scl/core/**",
                       "!@u7-scl/domain/**",
+                      "!@u7-scl/kernel",
                       "!valibot",
                       "!.",
                       "!./**",
                       "!../**",
                       "!dmg-core"
                     ],
-                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), core по долгу и valibot"
+                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel, core по долгу и valibot"
                   },
                   {
                     "group": [
@@ -166,6 +167,26 @@
                       "@u7-scl/domain/**/*.state"
                     ],
                     "message": "DOM-01: state чужого модуля не импортируется — только его contract (D-39, D-45)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["platform/kernel/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!dmg-core", "!valibot", "!.", "!./**"],
+                    "message": "ARC-02: kernel импортирует только корень dmg-core и valibot; домен и реализации не видит (D-106)"
                   }
                 ]
               }
@@ -192,7 +213,7 @@
                       "!@u7-scl/domain",
                       "!@u7-scl/domain/*/contract",
                       "!@u7-scl/domain/*/testing",
-                      "!@u7-scl/domain/shared",
+                      "!@u7-scl/kernel",
                       "!.",
                       "!./**",
                       "!../**"
@@ -224,7 +245,7 @@
                       "!@u7-scl/domain",
                       "!@u7-scl/domain/*/contract",
                       "!@u7-scl/domain/*/testing",
-                      "!@u7-scl/domain/shared",
+                      "!@u7-scl/kernel",
                       "!.",
                       "!./**",
                       "!../**",
@@ -244,9 +265,9 @@
     },
     {
       "includes": [
-        "domain/**/*.policy.ts",
-        "domain/**/*.rules.ts",
-        "domain/**/*.dcs.ts",
+        "platform/domain/**/*.policy.ts",
+        "platform/domain/**/*.rules.ts",
+        "platform/domain/**/*.dcs.ts",
         "!**/*.test.ts"
       ],
       "linter": {
@@ -262,13 +283,14 @@
                       "!@u7-scl/core",
                       "!@u7-scl/core/**",
                       "!@u7-scl/domain/**",
+                      "!@u7-scl/kernel",
                       "!valibot",
                       "!.",
                       "!./**",
                       "!../**",
                       "!dmg-core"
                     ],
-                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), core по долгу и valibot"
+                    "message": "ARC-02: domain импортирует только корень dmg-core (ядро и define*), @u7-scl/kernel, core по долгу и valibot"
                   },
                   {
                     "group": ["**/*.state", "**/state"],
@@ -592,11 +614,9 @@
                     "group": [
                       "@u7-scl/domain",
                       "@u7-scl/domain/**",
-                      "!@u7-scl/domain/*/contract",
-                      "!@u7-scl/domain/shared",
-                      "!@u7-scl/domain/shared/**"
+                      "!@u7-scl/domain/*/contract"
                     ],
-                    "message": "ARC-07: корень сборки берёт домен модуля только через контракт (@u7-scl/domain/<m>/contract), общий домен — shared (D-53)"
+                    "message": "ARC-07: корень сборки берёт домен модуля только через контракт (@u7-scl/domain/<m>/contract) (D-53)"
                   },
                   {
                     "group": ["@u7-scl/peer-review/**"],
@@ -659,12 +679,13 @@
       }
     },
     {
-      "includes": ["domain/**", "!**/*.test.ts"],
+      "includes": ["platform/domain/**", "platform/kernel/**", "!**/*.test.ts"],
       "plugins": ["./node_modules/dmg-core/biome-plugins/dom-14-no-clock.grit"]
     },
     {
       "includes": [
-        "domain/**",
+        "platform/domain/**",
+        "platform/kernel/**",
         "ui/*/src/**",
         "runners/*/src/ui/**",
         "!**/*.test.ts"
@@ -675,7 +696,6 @@
     },
     {
       "includes": [
-        "domain/**",
         "platform/*/src/**",
         "modules/*/src/**",
         "ui/*/src/**",
@@ -686,7 +706,7 @@
       "plugins": ["./node_modules/dmg-core/biome-plugins/arc-09-no-env.grit"]
     },
     {
-      "includes": ["domain/**", "!**/*.test.ts"],
+      "includes": ["platform/domain/**", "platform/kernel/**", "!**/*.test.ts"],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-12-no-iso-dates.grit"
       ]
@@ -694,7 +714,6 @@
     {
       "includes": [
         "platform/*/src/**",
-        "domain/src/**",
         "modules/*/src/**",
         "authoring/*/src/**",
         "runners/**",
@@ -711,7 +730,6 @@
     {
       "includes": [
         "platform/*/src/**",
-        "domain/src/**",
         "modules/*/src/**",
         "authoring/*/src/**",
         "runners/**",
@@ -723,18 +741,18 @@
       ]
     },
     {
-      "includes": ["domain/**/*.state.ts"],
+      "includes": ["platform/domain/**/*.state.ts"],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-11-base-fields.grit"
       ]
     },
     {
       "includes": [
-        "domain/**/*.ar.ts",
-        "domain/**/*.dcs.ts",
-        "domain/**/*.facade.ts",
-        "domain/**/*.uc.ts",
-        "domain/**/*.er.ts",
+        "platform/domain/**/*.ar.ts",
+        "platform/domain/**/*.dcs.ts",
+        "platform/domain/**/*.facade.ts",
+        "platform/domain/**/*.uc.ts",
+        "platform/domain/**/*.er.ts",
         "modules/**/*.facade.ts",
         "modules/**/*.uc.ts",
         "modules/**/*.er.ts",
@@ -744,12 +762,12 @@
     },
     {
       "includes": [
-        "domain/**/*.ar.ts",
-        "domain/**/*.dcs.ts",
-        "domain/**/*.facade.ts",
-        "domain/**/*.uc.ts",
-        "domain/**/*.er.ts",
-        "domain/**/*.job.ts",
+        "platform/domain/**/*.ar.ts",
+        "platform/domain/**/*.dcs.ts",
+        "platform/domain/**/*.facade.ts",
+        "platform/domain/**/*.uc.ts",
+        "platform/domain/**/*.er.ts",
+        "platform/domain/**/*.job.ts",
         "modules/**/*.facade.ts",
         "modules/**/*.uc.ts",
         "modules/**/*.er.ts",
@@ -767,7 +785,7 @@
       ]
     },
     {
-      "includes": ["domain/**", "modules/**", "platform/**", "runners/**"],
+      "includes": ["modules/**", "platform/**", "runners/**"],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-05-step-methods.grit"
       ]

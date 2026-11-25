@@ -12,6 +12,7 @@
     "check": "bun run lint && bun run tslint && bun test"
   },
   "dependencies": {
+    "@u7-scl/kernel": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
     "valibot": "^1.0.0"
   },

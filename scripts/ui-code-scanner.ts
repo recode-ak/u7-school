@@ -25,7 +25,7 @@ const PACKAGE_ENTRIES = new Set([
   'dmg-core',
   'valibot',
   '@u7-scl/domain',
-  '@u7-scl/domain/shared',
+  '@u7-scl/kernel',
 ]);
 /** Публичные входы модуля домена: контракт и тестовые данные. */
 const DOMAIN_MODULE_ENTRY = /^@u7-scl\/domain\/[^/]+\/(contract|testing)$/;

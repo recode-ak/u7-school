@@ -54,7 +54,7 @@ describe('UiCodeScanner: пакет набора UI — белый список 
       "import * as v from 'valibot';",
       "import { OpenSchoolAppDef } from '@u7-scl/domain';",
       "import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';",
-      "import type { TimeZoneVo } from '@u7-scl/domain/shared';",
+      "import type { TimeZoneVo } from '@u7-scl/kernel';",
       "import { SchoolHubScreenDef } from './school-hub.screen';",
       "import { OpenSchoolUiSetDef } from '../open-school-ui.set';",
     ].join('\n');
@@ -88,7 +88,7 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
 
   it('@u7-scl/app и dmg-ui/tg-bot — без нарушений', () => {
     const text = [
-      "import { LocalZone } from '@u7-scl/app';",
+      "import { U7App } from '@u7-scl/app';",
       "import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';",
       "import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';",
     ].join('\n');

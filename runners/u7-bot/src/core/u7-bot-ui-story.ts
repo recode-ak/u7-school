@@ -1,4 +1,3 @@
-import { LocalZone } from '@u7-scl/app';
 import { type MdText, md, mdConcat, mdRaw } from '@u7-scl/core/shared';
 import type {
   BotSession,
@@ -19,6 +18,7 @@ import {
   UserModuleDef,
   type UserView,
 } from '@u7-scl/domain/user/contract';
+import { LocalZone } from '@u7-scl/kernel';
 import type {
   AnyModuleDef,
   Command,

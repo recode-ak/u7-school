@@ -13,9 +13,9 @@
   },
   "instructions": "AGENTS.md",
   "gen": {
-    "domain": "domain/src/{m}",
+    "domain": "platform/domain/src/{m}",
     "app": "modules/{m}/src",
     "domainImport": "@u7-scl/domain/{m}",
-    "appDef": "domain/src/open-school.app.ts"
+    "appDef": "platform/domain/src/open-school.app.ts"
   }
 }

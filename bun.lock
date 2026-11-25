@@ -35,14 +35,6 @@
         "turndown": "^7.2.4",
       },
     },
-    "domain": {
-      "name": "@u7-scl/domain",
-      "version": "0.1.0",
-      "dependencies": {
-        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
-        "valibot": "^1.0.0",
-      },
-    },
     "modules/course": {
       "name": "@u7-scl/course",
       "version": "0.1.0",
@@ -113,6 +105,7 @@
         "@u7-scl/course": "workspace:*",
         "@u7-scl/domain": "workspace:*",
         "@u7-scl/dossier": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
         "@u7-scl/peer-review": "workspace:*",
         "@u7-scl/questionnaire": "workspace:*",
         "@u7-scl/stream": "workspace:*",
@@ -128,6 +121,23 @@
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
       },
     },
+    "platform/domain": {
+      "name": "@u7-scl/domain",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/kernel": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
+      },
+    },
+    "platform/kernel": {
+      "name": "@u7-scl/kernel",
+      "version": "0.1.0",
+      "dependencies": {
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.6.4",
+        "valibot": "^1.0.0",
+      },
+    },
     "runners/u7-bot": {
       "name": "@u7-scl/bot",
       "version": "0.1.0",
@@ -136,6 +146,7 @@
         "@u7-scl/core": "workspace:*",
         "@u7-scl/course": "workspace:*",
         "@u7-scl/domain": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
         "@u7-scl/peer-review": "workspace:*",
         "@u7-scl/questionnaire": "workspace:*",
         "@u7-scl/stream": "workspace:*",
@@ -270,9 +281,11 @@
 
     "@u7-scl/course": ["@u7-scl/course@workspace:modules/course"],
 
-    "@u7-scl/domain": ["@u7-scl/domain@workspace:domain"],
+    "@u7-scl/domain": ["@u7-scl/domain@workspace:platform/domain"],
 
     "@u7-scl/dossier": ["@u7-scl/dossier@workspace:modules/dossier"],
+
+    "@u7-scl/kernel": ["@u7-scl/kernel@workspace:platform/kernel"],
 
     "@u7-scl/peer-review": ["@u7-scl/peer-review@workspace:modules/peer-review"],
 

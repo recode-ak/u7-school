@@ -18,16 +18,13 @@ export interface DomainFile {
 /** Граф `dependsOn` модулей домена (прямые зависимости). */
 export type DomainGraph = Readonly<Record<string, readonly string[]>>;
 
-const DOMAIN_SRC = 'domain/src/';
+const DOMAIN_SRC = 'platform/domain/src/';
 // Корень сборки `@u7-scl/app` — не платформа: домену запрещён (ARC-06).
 const PLATFORM = /^@u7-scl\/core(\/|$)/;
 const DOMAIN_PKG = /^@u7-scl\/domain(?:\/([^/]+)(?:\/(.+))?)?$/;
 const PUBLIC_SUBPATHS = new Set(['contract', 'testing']);
-/**
- * Общий домен `domain/src/shared/` — поля и VO приложения, общие для модулей
- * (`naming.md` §2 пакета). Не модуль: `ModuleDef` нет, импорт — напрямую.
- */
-const SHARED = 'shared';
+// Общие VO приложения — пакет под доменом, не модуль: любому модулю без `dependsOn` (D-106).
+const KERNEL = '@u7-scl/kernel';
 const IMPORT_RE =
   /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
 
@@ -49,7 +46,7 @@ export function importsOf(text: string): ImportRef[] {
 }
 
 /**
- * ARC-02/04/06: импорты файлов `domain/src/**`. Файл корня домена (`index.ts`,
+ * ARC-02/04/06: импорты файлов `platform/domain/src/**`. Файл корня домена (`index.ts`,
  * `<имя>.app.ts`) — уровень приложения: зависит от всех модулей графа, другой
  * файл корня — не модуль; чужой модуль — по-прежнему только через `contract`.
  */
@@ -73,7 +70,7 @@ export function checkDomainImports(
       spec: string,
       viaPackage: boolean,
     ) => {
-      if (other === own || other === SHARED) return;
+      if (other === own) return;
       if (appLevel && !(other in graph)) {
         // `./<файл>` в корне домена — не каталог; остальное — неизвестный модуль
         if (viaPackage || sub !== '')
@@ -107,7 +104,7 @@ export function checkDomainImports(
         crossModule(first ?? '', rest.join('/'), spec, false);
       } else if (PLATFORM.test(spec)) {
         // ARC-02: допустим только как учтённый долг — проверяет `DebtChecker` (ARC-12)
-        // (записи с Корнем `domain/src/**`)
+        // (записи с Корнем `platform/domain/src/**`)
       } else if (DOMAIN_PKG.test(spec)) {
         const m = DOMAIN_PKG.exec(spec);
         if (m?.[1]) crossModule(m[1], m[2] ?? '', spec, true);
@@ -117,6 +114,8 @@ export function checkDomainImports(
             'ARC-04',
             `модуль ${own} не импортирует корень пакета домена (import '${spec}')`,
           );
+      } else if (spec === KERNEL) {
+        // ARC-02: kernel под доменом (D-106)
       } else if (spec.startsWith('@u7-scl/')) {
         fail(
           'ARC-06',
@@ -162,15 +161,13 @@ export function checkModuleImports(
   return out;
 }
 
-/** Модуль, которому принадлежит файл: домен `domain/src/<m>` или пакет `modules/<m>`. */
+/** Модуль, которому принадлежит файл: домен `platform/domain/src/<m>` или пакет `modules/<m>`. */
 function ownerOf(path: string, all: readonly string[]): string | undefined {
-  const parts = path.split('/');
-  const m =
-    parts[0] === 'domain'
-      ? parts[2]
-      : parts[0] === 'modules'
-        ? parts[1]
-        : undefined;
+  const m = path.startsWith(DOMAIN_SRC)
+    ? path.slice(DOMAIN_SRC.length).split('/')[0]
+    : path.startsWith(MODULES_DIR)
+      ? path.slice(MODULES_DIR.length).split('/')[0]
+      : undefined;
   return m && all.includes(m) ? m : undefined;
 }
 
@@ -190,7 +187,7 @@ export function checkContractImports(
     for (const { spec } of importsOf(f.text)) {
       const m = DOMAIN_PKG.exec(spec);
       const other = m?.[1];
-      if (!other || other === own || other === SHARED) continue;
+      if (!other || other === own) continue;
       if (m?.[2] === 'contract' || m?.[2] === 'testing') continue;
       out.push(
         `ARC-04: ${f.path}: модуль ${other} — только через contract (import '${spec}')`,
@@ -207,13 +204,13 @@ export function domainGraphOf(modules: readonly AnyModuleDef[]): DomainGraph {
   );
 }
 
-/** ARC-05: каждый каталог `domain/src/<m>/`, кроме общего `shared`, — модуль графа. */
+/** ARC-05: каждый каталог `platform/domain/src/<m>/` — модуль графа. */
 export function checkDomainDirs(
   dirs: readonly string[],
   graph: DomainGraph,
 ): string[] {
   return dirs
-    .filter((d) => d !== SHARED && !(d in graph))
+    .filter((d) => !(d in graph))
     .map((d) => `ARC-05: ${DOMAIN_SRC}${d}: нет ModuleDef в графе домена`);
 }
 

@@ -14,7 +14,7 @@ import {
 // Перенос `api/module/list-modules-uc.test.ts` (3) + фильтры, сортировка,
 // `limit` до отбора видимых (особенность v0.2.6, Т6). Выборку и сортировку
 // делает репозиторий; отбор по видимости — `ModulePolicy.canSeeUnpublished`
-// (`domain/src/module/module.policy.test.ts`), форма `ModuleSummary` —
+// (`platform/domain/src/module/module.policy.test.ts`), форма `ModuleSummary` —
 // `module.ar.test.ts` (TST-08).
 
 let env: ReturnType<typeof makeEnv>;

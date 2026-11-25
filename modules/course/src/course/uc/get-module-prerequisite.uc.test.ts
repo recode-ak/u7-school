@@ -18,7 +18,7 @@ import { GetModulePrerequisiteUc } from './get-module-prerequisite.uc';
 // Загрузка читает все курсы (без фильтра) и модули, вердикт считает
 // `ModulePrerequisiteDqs` в `execute`. Правила вердикта — допуск,
 // previous-not-passed, closed, выбор курса, фикстурные случаи — в
-// `domain/src/course/module-prerequisite.dqs.test.ts` (TST-08).
+// `platform/domain/src/course/module-prerequisite.dqs.test.ts` (TST-08).
 
 const C1 = '44444444-4444-4444-8444-444444444441';
 

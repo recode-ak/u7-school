@@ -1,5 +1,5 @@
-import { LocalZone } from '@u7-scl/app';
 import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
+import { LocalZone } from '@u7-scl/kernel';
 import { SchoolReviewsScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 

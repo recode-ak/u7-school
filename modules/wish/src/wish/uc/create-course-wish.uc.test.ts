@@ -15,6 +15,7 @@ import {
   type WishState,
   type WishStatus,
 } from '@u7-scl/domain/wish';
+import { coursePools } from '@u7-scl/domain/wish/testing';
 import {
   CoreErrors,
   GuestCaller,
@@ -31,7 +32,6 @@ import {
   TEST_TRACE,
   testAppContext,
 } from 'dmg-core/testing';
-import coursePools from '../../../../../domain/src/wish/wish/pools/course.json';
 import { WishRepoFake } from '../wish.repo.fake';
 import { CreateCourseWishUc } from './create-course-wish.uc';
 

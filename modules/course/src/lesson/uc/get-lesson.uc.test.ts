@@ -21,7 +21,7 @@ import { GetLessonUc } from './get-lesson.uc';
 // считает `ModulePolicy.canSeeUnpublished` с модулем-владельцем: автор и
 // администратор видят любой статус, остальные — только `published`. Отказ —
 // базовый ACCESS_DENIED (не LESSON_ACCESS_DENIED). Правила видимости —
-// `domain/src/module/module.policy.test.ts`, представление урока —
+// `platform/domain/src/module/module.policy.test.ts`, представление урока —
 // `lesson.ar.test.ts` (TST-08).
 
 let env: ReturnType<typeof makeContentEnv>;

@@ -26,7 +26,7 @@
 
 ### C-DEBT-45: проактив с кнопками `invite` (маркер `ФР-6`)
 - **Место:** `platform/core/src/ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{peer-review/stories/invite.story,courses/stories/wish-invite.story,learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
-- **Признак:** `ФР-6`
+- **Признак:** `ФР-6(?![а-яё])` (без суффикса: «ФР-6а» трека `stream` в `platform/domain/src` — другое требование)
 - **Корень:** `{platform,runners}/*/src/**`
 - **Причина:** кнопочные приглашения идут каналом `invite` в обход `enterDialog`: у проактива нет сессии-аргумента, получателю без диалога транспорт создаёт диалог-якорь (seq = 1). Модуля `tasks-system` ещё нет. Маркер `ФР-6` — имя требования трека, который ввёл канал; с требованиями текущих треков не связан.
 - **Погашает:** трек `tasks-system`
@@ -41,9 +41,9 @@
 - **Критерий снятия:** скрипты получают менторские файлы через `get-step` (`kind: 'file'`) по `mentorStepIds`, чтений `manifest.json` с диска нет
 
 ### C-DEBT-50: правило «курс модуля» — две ветки по статусу и порядок файла
-- **Место:** `domain/src/course/module-courses.dqs.ts` — `firstIncluding` (любой статус) и `firstPublishedIncluding` (опубликованный), выбор первого курса в порядке файла, стартовый модуль — по одному курсу
+- **Место:** `platform/domain/src/course/module-courses.dqs.ts` — `firstIncluding` (любой статус) и `firstPublishedIncluding` (опубликованный), выбор первого курса в порядке файла, стартовый модуль — по одному курсу
 - **Признак:** `^\s+first(Published)?Including\(`
-- **Корень:** `domain/src/course/**`
+- **Корень:** `platform/domain/src/course/**`
 - **Причина:** поведение v0.2.6 сохранено: UC курса выбирают курс модуля по разным правилам, `getCoursesStartingWithModule` смотрит место модуля в одном курсе, а не в кандидате; расходится только при двух и более курсах с общим модулем (в данных курс один). Единое правило зависит от архивации курсов и истории модулей.
 - **Погашает:** трек «История модулей курса» ([course-module-history.md](../roadmap/course-module-history.md))
 - **Критерий снятия:** одно правило выбора курса модуля, `getCoursesStartingWithModule` — по кандидату; методов `firstIncluding`/`firstPublishedIncluding` нет
@@ -65,9 +65,9 @@
 - **Критерий снятия:** чтение `students.json` один раз на UoW либо пакетный запрос прогресса по потоку; `lagById` в `loadStudentRows` не нужен
 
 ### C-DEBT-55: список ролей объявлен дважды
-- **Место:** `domain/src/user/user/roles.ts` — enum `Role` и `RoleSchema` рядом с picklist `UserRoleName` в `user.state.ts`
+- **Место:** `platform/domain/src/user/user/roles.ts` — enum `Role` и `RoleSchema` рядом с picklist `UserRoleName` в `user.state.ts`
 - **Признак:** `export enum Role\b`
-- **Корень:** `domain/src/**`
+- **Корень:** `platform/domain/src/**`
 - **Причина:** `Role` — наследие legacy (enum и своя схема), `UserRoleName` — поле state по D-нотации `F.picklist`. Значения совпадают, но новую роль надо добавить в оба места; enum используют политики и бот (`Role.ADMIN` и др.).
 - **Триггер:** добавление или удаление роли
 - **Критерий снятия:** одно объявление — `UserRoleName`; `Role` и `RoleSchema` удалены или выведены из него
