@@ -12,8 +12,8 @@
 
 1. ~~`dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф)~~ — трек завершён 2026-11-19, [итог](./archive/dmg-ui-stories-core_20261119/summary.md)
 2. ~~`dmg-ui`: сторис — каналы и гайд «Задачи фронта»~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-stories-channels_20261119/summary.md)
-3. ~~`dmg-ui`: структура и именование~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-naming_20261120/summary.md); имена `school` — вход п. 4 ([dmg-ui-stories.md](./roadmap/dmg-ui-stories.md) §5)
-4. ~~`school` на новую форму сторис — [dmg-ui-stories.md](./roadmap/dmg-ui-stories.md), трек 3~~ — трек завершён 2026-11-21, [итог](./archive/school-stories-form_20261121/summary.md); исполнение — DeepSeek flash
+3. ~~`dmg-ui`: структура и именование~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-naming_20261120/summary.md)
+4. ~~`school` на новую форму сторис — трек 3~~ — трек завершён 2026-11-21, [итог](./archive/school-stories-form_20261121/summary.md); исполнение — DeepSeek flash
 5. ~~`dmg-core`: оси и единица выноса — заготовка раскладки проекта, трек 1~~ — трек завершён 2026-11-24, [итог](./archive/dmg-core-axes_20261124/summary.md); `dmg-core` `v0.7.0`
 6. ~~`dmg-ui`: раскладка фронта — там же, трек 2~~ — трек завершён 2026-11-25, [итог](./archive/dmg-ui-layout_20261124/summary.md); `dmg-ui` `v0.6.0`, `dmg-core` `v0.8.0`
 7. ~~Раскладка бэка u7-school — там же, трек 3~~ — слит с п. 8 в один трек (Нурболат, 2026-11-25): `u7-layout` — трек завершён 2026-11-25, [итог](./archive/u7-layout_20261125/summary.md); u7-school `v0.6.0` на проде

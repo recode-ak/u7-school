@@ -5,12 +5,9 @@ import { TempDir } from 'dmg-core/testing';
 import {
   changedPaths,
   dataKeeperHint,
-  docsWarning,
   exec,
   type GatePlan,
   loadWorkspaces,
-  packageDocsWarning,
-  packageRepo,
   parseStatus,
   planGate,
   type Runner,
@@ -238,80 +235,6 @@ describe('changedPaths', () => {
   });
 });
 
-describe('docsWarning: правка платформы без документов', () => {
-  const impact = (paths: string[]) =>
-    paths.some((p) => p.startsWith('src/app/'))
-      ? ['docs/guides/use-case.md']
-      : [];
-
-  test('src/app без docs/ — предупреждение с документами из docs:impact', () => {
-    const warning = docsWarning(
-      ['src/app/use-case/use-case-from-def.ts', 'scripts/x.ts'],
-      impact,
-    );
-    expect(warning).toContain('без правки docs/');
-    expect(warning).toContain('docs/guides/use-case.md');
-  });
-
-  test('covers не совпали — предупреждение без списка', () => {
-    const warning = docsWarning(['src/kernel/result/result.ts'], impact);
-    expect(warning).toContain('без правки docs/');
-    expect(warning).toContain('covers не совпали');
-  });
-
-  test('правка docs/ в том же diff — тихо', () => {
-    expect(
-      docsWarning(
-        ['src/domain/aggregate/aggregate.ts', 'docs/decisions.md'],
-        impact,
-      ),
-    ).toBeUndefined();
-  });
-
-  test('вне src/{app,kernel,domain} и только тесты — тихо', () => {
-    expect(
-      docsWarning(
-        ['src/gen/kinds/module.ts', 'src/app/uow/lock.test.ts'],
-        impact,
-      ),
-    ).toBeUndefined();
-  });
-});
-
-describe('packageRepo', () => {
-  test('file: в dependencies или devDependencies корня — абсолютный путь репо dmg-core', async () => {
-    using tmp = TempDir.create('agent-gate-pkg-');
-    const root = tmp.path;
-    await writeFile(
-      join(root, 'package.json'),
-      JSON.stringify({
-        dependencies: { 'dmg-core': 'file:../tools/dmg-core' },
-      }),
-    );
-    expect(await packageRepo(root)).toBe(join(root, '../tools/dmg-core'));
-    await writeFile(
-      join(root, 'package.json'),
-      JSON.stringify({ devDependencies: { 'dmg-core': 'file:../dmg' } }),
-    );
-    expect(await packageRepo(root)).toBe(join(root, '../dmg'));
-    await writeFile(
-      join(root, 'package.json'),
-      JSON.stringify({ dependencies: { 'dmg-core': '^0.1.0' } }),
-    );
-    expect(await packageRepo(root)).toBeUndefined();
-  });
-
-  test('абсолютный file: — как есть', async () => {
-    using tmp = TempDir.create('agent-gate-pkg-');
-    const root = tmp.path;
-    await writeFile(
-      join(root, 'package.json'),
-      JSON.stringify({ dependencies: { 'dmg-core': 'file:/opt/dmg-core' } }),
-    );
-    expect(await packageRepo(root)).toBe('/opt/dmg-core');
-  });
-});
-
 describe('dataKeeperHint', () => {
   test.each([
     'platform/domain/src/stream/stream.state.ts',
@@ -339,18 +262,6 @@ describe('dataKeeperHint', () => {
     expect(
       dataKeeperHint(['a/x.state.ts', 'b/y.repo.ts', 'c/z.uc.ts']),
     ).toMatch(/a\/x\.state\.ts.*b\/y\.repo\.ts/);
-  });
-});
-
-describe('packageDocsWarning', () => {
-  test('репо пакета нет или это не git — без предупреждения и без исключения', async () => {
-    using tmp = TempDir.create('agent-gate-pkg-');
-    const root = tmp.path;
-    await writeFile(
-      join(root, 'package.json'),
-      JSON.stringify({ dependencies: { 'dmg-core': 'file:./missing' } }),
-    );
-    expect(await packageDocsWarning(root)).toBeUndefined();
   });
 });
 

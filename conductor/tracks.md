@@ -10,11 +10,6 @@
 ---
 
 
-- [?] **Кандидат: сторис `dmg-ui` — трек 3 (`school` на новую форму), до контроллера `courses`; треки 1 (ядро) и 2 (каналы) завершены**
-*Заготовка: [./roadmap/dmg-ui-stories.md](./roadmap/dmg-ui-stories.md)*
-
----
-
 - [?] **Кандидат: `dmg-core` — `gen` и `sync` принимают виды и роли от пакетов (первый потребитель — `dmg-ui`: генератор кода UI, роль `dmg-ui-author`); после раскладки проекта (п. 8 очереди)**
 *Заготовка: [./roadmap/dmg-gen-sync-ext.md](./roadmap/dmg-gen-sync-ext.md)*
 

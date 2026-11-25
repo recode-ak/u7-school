@@ -5,15 +5,13 @@
  * `bun run check` в каждом. Корневые конфиги и файлы вне пакетов → полный
  * `bun run check`. Только `.md` → пропуск. Красный гейт — exit 2 и хвост
  * вывода в stderr (так Claude Code возвращает ошибку субагенту). Правка
- * исходников платформы в репо `dmg-core` без `docs/` — предупреждение в stdout
- * (D-59 пакета). Правка `state`, репозиториев и снимков — подсказка про
- * `dmg-data-keeper`.
+ * `state`, репозиториев и снимков — подсказка про `dmg-data-keeper`.
  *
  * Запуск: `bun run scripts/agent-gate.ts`.
  */
 
 import { readFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export interface Workspace {
   /** Имя пакета из package.json */
@@ -208,29 +206,6 @@ export async function exec(cmd: string[], cwd: string): Promise<RunOutput> {
   return { ok: code === 0, output: `${stdout}\n${stderr}` };
 }
 
-/** Исходники платформы, правка которых обычно меняет поток или контракт */
-const PLATFORM_SRC_RE = /^src\/(?:app|kernel|domain)\/.+(?<!\.test)\.ts$/;
-
-/**
- * Предупреждение: в репо `dmg-core` правка `src/{app,kernel,domain}` без
- * правки `docs/`. `impact` — документы по `docs:impact` пакета.
- */
-export function docsWarning(
-  paths: string[],
-  impact: (paths: string[]) => string[],
-): string | undefined {
-  const sources = paths.filter((p) => PLATFORM_SRC_RE.test(p));
-  if (sources.length === 0 || paths.some((p) => p.startsWith('docs/'))) {
-    return undefined;
-  }
-  const docs = impact(sources);
-  const hint =
-    docs.length > 0
-      ? `проверь документы: ${docs.join(', ')}`
-      : 'covers не совпали — проверь concepts и decisions.md';
-  return `agent-gate: предупреждение — dmg-core: правка src/{app,kernel,domain} без правки docs/; ${hint} (D-59)`;
-}
-
 /** Файлы формата хранения: `state`, репозитории, снимки контента (не тесты) */
 const DATA_FILE_RE =
   /(?:(?:^|[/.-])(?:state|repo)(?:\.fake)?\.ts|-repo\.ts|content-snapshot[^/]*\.ts)$/;
@@ -245,41 +220,6 @@ export function dataKeeperHint(paths: string[]): string | undefined {
   );
   if (files.length === 0) return undefined;
   return `agent-gate: подсказка — затронут формат хранения (${files.join(', ')}); вызови dmg-data-keeper`;
-}
-
-/** Репо `dmg-core`, если корневой package.json подключает его как `file:` */
-export async function packageRepo(root: string): Promise<string | undefined> {
-  const pkg = await readJson(join(root, 'package.json'));
-  const deps = {
-    ...(pkg.dependencies as Record<string, string> | undefined),
-    ...(pkg.devDependencies as Record<string, string> | undefined),
-  };
-  const spec = deps['dmg-core'];
-  return spec?.startsWith('file:') ? resolve(root, spec.slice(5)) : undefined;
-}
-
-/**
- * Предупреждение по незакоммиченным правкам репо пакета: гейт идёт до
- * коммита (субагенты не коммитят). Нет репо или git упал — без
- * предупреждения: побочный канал не меняет исход гейта.
- */
-export async function packageDocsWarning(
-  root: string,
-): Promise<string | undefined> {
-  try {
-    const repo = await packageRepo(root);
-    if (repo === undefined) return undefined;
-    return docsWarning(changedPaths(repo), (paths) =>
-      Bun.spawnSync(['bun', 'run', 'scripts/docs-impact.ts', ...paths], {
-        cwd: repo,
-      })
-        .stdout.toString()
-        .split('\n')
-        .filter((line) => line !== ''),
-    );
-  } catch {
-    return undefined;
-  }
 }
 
 /** Изменённые пути рабочего дерева; разбирается только stdout git */
@@ -303,8 +243,6 @@ if (import.meta.main) {
   );
   if (result.stdout) console.log(result.stdout);
   if (result.stderr) console.error(result.stderr);
-  const warning = await packageDocsWarning(root);
-  if (warning) console.log(warning);
   const hint = dataKeeperHint(paths);
   if (hint) console.log(hint);
   process.exit(result.code);
