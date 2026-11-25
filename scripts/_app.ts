@@ -5,9 +5,7 @@
  * Nur из резолвера приложения (гость недопустим: он видел бы не то, что
  * администратор), вызов — `dispatch` (D-49). Таймеры job'ов не запускаются.
  */
-
-import type { Logger } from '@u7-scl/assembly';
-import { TEST_SCHOOL, U7App } from '@u7-scl/assembly';
+import { type Logger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import {
   type AnyModuleDef,
   type AnyUseCaseDef,

@@ -20,7 +20,7 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md). Итог тр�
 | Ф1 | `domain-check`: «подпуть kernel — ARC-06 с понятным сообщением» | новый | по ревью: подпуть `@u7-scl/kernel/…` давал ARC-06 с текстом о прикладном слое |
 | Ф3 | `lint-rules`: `platform/core/src/arc-09.ts` | удалён | корня `platform/core` нет; старый UI под `runners/*/src/**` — `lint-fixtures/runners/u7-bot/src/arc-09.ts.txt` |
 | Ф3 | `ui-code-scanner`: «`@u7-scl/core/ui` — нарушение» | переписан | → «прежний UI раннера `src/legacy-ui/` — нарушение, и в тесте канала» (запрет по пути, D-OS-5) |
-| Ф3 | `ui-code-scanner`: случай `@u7-scl/bot/shared/routes` | случай снят | псевдонима `@u7-scl/bot/*` нет (`paths` сняты, TS2307; в Ф4 — ARC-15); выходы в `core/`, `controllers/` — тот же тест |
+| Ф3 | `ui-code-scanner`: случай `@u7-scl/bot/shared/routes` | заменён | псевдонима `@u7-scl/bot/*` нет (`paths` сняты, TS2307), но имя пакета раннера разрешается workspace-ссылкой (у раннера нет `exports`) → случаи `@u7-scl/bot/src/core/…` и `@u7-scl/bot/src/legacy-ui/…` (по ревью Ф3); выходы в `core/`, `controllers/` — тот же тест |
 | Ф3 | `ui-code-scanner`: «каждый запрещённый импорт…» — случай `@u7-scl/core/shared` | случай снят | пакета нет; импорт не из белого списка покрыт остальными 8 случаями |
 | Ф3 | `data-capsule.test.ts` — помощник `dbDirOf` | снят | → геттер `BridgeWorld.dbDir` (ревью Ф0); утверждения прежние |
 

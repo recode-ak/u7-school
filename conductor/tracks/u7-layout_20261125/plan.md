@@ -128,7 +128,8 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] `paths` сняты; `dependencies` раннера (без `be-*` и `core`, с `markdown-to-telegram`) и сборки; `preload` — корень, раннер и сборка; `biome` (ARC-01 `core` снят); пути долга C-DEBT-41, -45, -56
 - [x] Task: Автор (Opus): `UiCodeScanner` по путям (TDD); `TestU7App` → `@u7-scl/assembly/testing`; геттер `BridgeWorld.dbDir`; C-DEBT-58; D-OS-5, D-OS-6; документы Т-15 `be57fe1`, `66ce3df`
     - код О-1…О-3 — автор Opus (red О-1 показан); долг, D-OS, документы — оркестратор по текстам брифа; 3725/0, `graph-diff` 0, капсула 8/8, `f3-deps` 14 × ок, `f3-biome-map` 48/0, мутации 8(а)–(г) ловятся
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Ревью (`dmg-reviewer`)
+    - error: канал импортировал старый UI по имени пакета раннера (`@u7-scl/bot/src/legacy-ui/…` разрешается workspace-ссылкой) → сканер запрещает имена всех раннеров, кроме сборки (TDD, 2 круга с повторным ревью); warn: Место C-DEBT-58 называло прежний пакет; info: «Цена» D-OS-5, импорты `_app.ts`; отчёты — в конце брифа
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: старый UI и помощники тестов' (Protocol in workflow.md)
 
 **Критерии приёмки:**

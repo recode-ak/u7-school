@@ -1,11 +1,13 @@
 /**
  * Проверка кода UI (D-OS-1): пакет набора UI `ui/<p>/src` импортирует только
  * белый список, канал `runners/<r>/src/ui` не импортирует прежний UI
- * (`runners/<r>/src/legacy-ui/`, D-OS-5) и не выходит относительным путём за
- * свой каталог; тесту канала (`*.test.ts`, `*.test-kit.ts`) открыты ещё и
- * общие тесты раннера `runners/<r>/tests/`.
+ * (`src/legacy-ui/` любого раннера, D-OS-5) и не выходит за свой каталог
+ * относительным путём или по имени пакета раннера; тесту канала
+ * (`*.test.ts`, `*.test-kit.ts`) открыты ещё и общие тесты раннера
+ * `runners/<r>/tests/`.
  * В обеих зонах — запреты текста прежнего UI. Исполняет `bun run arch:check`.
  */
+
 import { posix } from 'node:path';
 import { type DomainFile, importsOf } from './domain-check';
 
@@ -19,6 +21,9 @@ const TEST_FILE = /\.test(-kit)?\.ts$/;
 /** Каталог раннера канала `runners/<r>/src/ui/`: `runners/<r>/`. */
 const runnerOf = (channel: string): string =>
   `${channel.split('/', 2).join('/')}/`;
+
+/** Прежний UI любого раннера (D-OS-5). */
+const LEGACY_UI_DIR = /^runners\/[^/]+\/src\/legacy-ui\//;
 
 /** Входы, открытые всему коду пакета набора UI. */
 const PACKAGE_ENTRIES = new Set([
@@ -65,6 +70,14 @@ const TEXT_BANS: readonly TextBan[] = [
 
 /** Сканер импортов и текста зон UI; файлы вне зон не проверяются. */
 export class UiCodeScanner {
+  /**
+   * @param runnerPackages — пакеты раннеров, закрытые каналу по имени: имя по
+   *   каталогу `runners/<r>/` (без сборки — её вход каналу открыт).
+   */
+  constructor(
+    private readonly runnerPackages: Readonly<Record<string, string>>,
+  ) {}
+
   /** Строки нарушений `<файл>:<строка>: <что> — <почему>`. */
   check(files: readonly DomainFile[]): string[] {
     return files.flatMap((file) => this.fileLines(file));
@@ -103,37 +116,60 @@ export class UiCodeScanner {
   }
 
   /**
-   * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI раннера
-   * (`runners/<r>/src/legacy-ui/`, D-OS-5) и не выходит относительным путём
-   * за свой каталог: беседа и представления — `dmg-ui`. Исключение — тест
-   * канала: помощники из `runners/<r>/tests/` не выход за канал, а общий
-   * тестовый вход (D-OS-1, уточнение 2026-11-21 —
+   * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI
+   * (`src/legacy-ui/` любого раннера, D-OS-5) и не выходит за свой каталог —
+   * относительным путём или по имени пакета раннера (`<имя>/src/…`
+   * разрешается через ссылку workspace): беседа и представления — `dmg-ui`.
+   * Исключение — тест канала: относительный путь в `runners/<r>/tests/` не
+   * выход за канал, а общий тестовый вход (D-OS-1, уточнение 2026-11-21 —
    * `conductor/architecture/decisions.md`).
    */
   private channelImports(file: DomainFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);
     const runner = runnerOf(channel);
     return importsOf(file.text).flatMap(({ spec, line }) => {
-      if (!spec.startsWith('.')) return [];
+      const byName = this.packageTarget(spec);
+      const target =
+        byName ??
+        (spec.startsWith('.') ? UiCodeScanner.resolve(file.path, spec) : null);
+      if (target === null) return [];
       const at = `${file.path}:${line}: import '${spec}' — D-OS-1:`;
-      if (UiCodeScanner.inside(file.path, spec, `${runner}src/legacy-ui/`)) {
+      if (LEGACY_UI_DIR.test(`${target}/`)) {
         return [`${at} канал UI не импортирует прежний UI`];
       }
-      if (UiCodeScanner.inside(file.path, spec, channel)) return [];
-      if (isTest && UiCodeScanner.inside(file.path, spec, `${runner}tests/`)) {
-        return [];
+      if (byName === null) {
+        if (UiCodeScanner.within(target, channel)) return [];
+        if (isTest && UiCodeScanner.within(target, `${runner}tests/`)) {
+          return [];
+        }
       }
       return [`${at} канал UI не выходит относительным путём за свой каталог`];
     });
   }
 
-  /**
-   * Относительный `spec` из файла `path` ведёт в каталог `dir` (`…/`) или
-   * внутрь него (`../legacy-ui` — вход `index`); не относительный — нет.
-   */
+  /** Путь в раннере по импорту его пакета (`<имя>`, `<имя>/…`); прочий спецификатор — `null`. */
+  private packageTarget(spec: string): string | null {
+    for (const [dir, name] of Object.entries(this.runnerPackages)) {
+      if (spec === name) return dir;
+      if (spec.startsWith(`${name}/`)) {
+        return posix.normalize(`${dir}${spec.slice(name.length + 1)}`);
+      }
+    }
+    return null;
+  }
+
+  /** Относительный `spec` из файла `path` ведёт внутрь каталога `dir`; не относительный — нет. */
   private static inside(path: string, spec: string, dir: string): boolean {
     if (!spec.startsWith('.')) return false;
-    const target = posix.normalize(posix.join(posix.dirname(path), spec));
+    return UiCodeScanner.within(UiCodeScanner.resolve(path, spec), dir);
+  }
+
+  private static resolve(path: string, spec: string): string {
+    return posix.normalize(posix.join(posix.dirname(path), spec));
+  }
+
+  /** Путь `target` — каталог `dir` (`…/`) или внутри него (`../legacy-ui` — вход `index`). */
+  private static within(target: string, dir: string): boolean {
     return `${target}/`.startsWith(dir);
   }
 

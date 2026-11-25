@@ -75,6 +75,20 @@ export async function assemblyPackages(root: string): Promise<string[]> {
   return names.sort();
 }
 
+/** Сборка: её вход `@u7-scl/assembly` каналу UI открыт (D-OS-1). */
+const ASSEMBLY_DIR = 'runners/assembly/';
+
+/** Имя пакета раннера по каталогу `runners/<r>/`, без сборки — каналу UI закрыты по имени (D-OS-1). */
+async function runnerPackages(root: string): Promise<Record<string, string>> {
+  const byDir: Record<string, string> = {};
+  for await (const path of new Glob('runners/*/package.json').scan(root)) {
+    const dir = path.slice(0, -'package.json'.length);
+    if (dir === ASSEMBLY_DIR) continue;
+    byDir[dir] = (await Bun.file(`${root}/${path}`).json()).name;
+  }
+  return byDir;
+}
+
 /** Исходники приложений для ARC-04 (D-45): код и тесты `runners/*`. */
 async function readAppSources(root: string): Promise<DomainFile[]> {
   const files: DomainFile[] = [];
@@ -164,7 +178,7 @@ export async function runDomainCheck(root = '.'): Promise<string[]> {
     ...checkModuleImports(code, await assemblyPackages(root)),
     ...(await runDebtCheck(root)),
     ...(await runEntriesCheck(root, uniqueByPath([...code, ...appCode]))),
-    ...new UiCodeScanner().check(code),
+    ...new UiCodeScanner(await runnerPackages(root)).check(code),
   ];
 }
 

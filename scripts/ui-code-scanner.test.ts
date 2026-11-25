@@ -14,8 +14,14 @@ const PKG_TEST = 'ui/open-school/src/school/a.test.ts';
 const PKG_KIT = 'ui/open-school/src/school/a.test-kit.ts';
 const CHANNEL = 'runners/u7-bot/src/ui/bot/school/a.view.ts';
 
+/** Пакеты раннеров по каталогу (имя из `runners/<r>/package.json`); `wa-bot` — вымышленный. */
+const RUNNER_PACKAGES = {
+  'runners/u7-bot/': '@u7-scl/bot',
+  'runners/wa-bot/': '@u7-scl/wa-bot',
+};
+
 const scan = (...files: { path: string; text: string }[]) =>
-  new UiCodeScanner().check(files);
+  new UiCodeScanner(RUNNER_PACKAGES).check(files);
 
 /** Строки нарушений одного места `path:line`. */
 const at = (lines: readonly string[], path: string, line: number) =>
@@ -89,6 +95,14 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
         path: 'runners/u7-bot/src/ui/bot/a.test.ts',
         text: "import { UiApp } from '../../legacy-ui/ui-app';",
       },
+      {
+        path: 'runners/u7-bot/src/ui/bot/c.view.ts',
+        text: "import type { DialogState } from '@u7-scl/bot/src/legacy-ui/bot/types';",
+      },
+      {
+        path: 'runners/wa-bot/src/ui/wa/a.view.ts',
+        text: "import type { DialogState } from '@u7-scl/bot/src/legacy-ui/bot/types';",
+      },
     ];
     const lines = scan(...cases.map(({ path, text }) => file(path, text)));
 
@@ -112,10 +126,11 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     expect(scan(file(CHANNEL, text))).toEqual([]);
   });
 
-  it('выход относительным путём за каталог канала (core/, controllers/ раннера) — нарушения', () => {
+  it('выход за каталог канала (core/, controllers/ раннера) относительным путём и по имени пакета раннера — нарушения', () => {
     const imports = [
       "import { U7BotUiStory } from '../../../core/u7-bot-ui-story';",
       "import { buttons } from '../../../controllers/shared/buttons';",
+      "import type { U7BotActor } from '@u7-scl/bot/src/core/u7-bot-app-meta';",
     ];
     const lines = scan(file(CHANNEL, imports.join('\n')));
 
