@@ -1,0 +1,65 @@
+[
+  {
+    "tgId": 1001,
+    "session": {
+      "dialog": {
+        "path": "school/bridge",
+        "seq": 3
+      },
+      "screen": {
+        "messageId": 1,
+        "ownerSeq": 1,
+        "text": "Привет, Гость\\! 👋\n\nЯ бот\\-помощник школы «u7 schools» 🎓\nЯ проведу тебя от знакомства до обучения на курсах\\.\n\nЕсли ты здесь впервые — начни с кнопки «❓ Помощь», расскажу как всё устроено\\.\nЕсли уже знаком — выбирай нужный раздел:"
+      }
+    }
+  },
+  {
+    "tgId": 1002,
+    "session": {
+      "dialog": {
+        "path": "course/course-catalog",
+        "seq": 2
+      },
+      "screen": {
+        "messageId": 2,
+        "ownerSeq": 2,
+        "text": "📖 *Курсы*\n› *Курс 1/6: Основы программирования*\n\n*Этапы курса:*\n1\\. Синтаксис \\(1 модуль\\)\n2\\. Алгоритмика \\(1 модуль\\)",
+        "keyboard": {
+          "rows": [
+            [
+              {
+                "text": "1. Синтаксис",
+                "code": "course:course-catalog:phase:fafafafa-baba-4aba-8aba-babababababa:0"
+              }
+            ],
+            [
+              {
+                "text": "2. Алгоритмика",
+                "code": "course:course-catalog:phase:fafafafa-baba-4aba-8aba-babababababa:1"
+              }
+            ],
+            [
+              {
+                "text": "След. курс ▶️",
+                "code": "course:course-catalog:course:cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+              }
+            ],
+            [
+              {
+                "text": "🎓 Хочу пройти курс",
+                "code": "course:course-catalog:apply:fafafafa-baba-4aba-8aba-babababababa"
+              }
+            ],
+            [
+              {
+                "text": "↩️ Главное меню",
+                "code": "app:main-menu"
+              }
+            ]
+          ],
+          "isMultiple": false
+        }
+      }
+    }
+  }
+]
