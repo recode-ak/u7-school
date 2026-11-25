@@ -70,14 +70,15 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - [x] Task: Бриф (`dmg-tech-lead`) — [slices/phase-1.md](./slices/phase-1.md)
     - [x] Таблица переносов, скрипты переноса и замен (прогнаны на копии); состав `kernel` (ФР-2); правки `scripts/domain-check.ts` (`DOMAIN_SRC`, `SHARED`, `@u7-scl/kernel`)
     - [x] Места реестров долга (и дефект C-DEBT-45); тексты D-OS-2 (форма и имена пакетов) и D-OS-3 (состав `kernel`; номер — по `numbering.md` §1, Т-1 брифа) с «Сценариями» и «Ценой»
-- [ ] Task: Перенос — `git mv` скриптом, отдельный коммит
-    - [ ] `domain/` → `platform/domain`; `domain/src/shared/time-zone*`, `platform/app/src/zone/*` → `platform/kernel/src`
-- [ ] Task: Правки — Скрипт 1 брифа (оркестратор), затем flash (F-1…F-6), затем автор Opus (О-1…О-5)
-    - [ ] Импорты `@u7-scl/domain/shared` и белые списки (`ui-code-scanner.ts`, `biome.json`) → `@u7-scl/kernel`; пакет `@u7-scl/kernel` (`dmg-core`, `valibot`)
-    - [ ] `tsconfig` новой глубины, `workspaces`, `dmg-core.json` (`gen.domain`, `appDef`), `paths` домена сняты
-    - [ ] `biome.json` и `lint-fixtures/domain` → `platform/domain/src/m`; пулы желаний → `@u7-scl/domain/wish/testing` (`create-course-wish.uc.test.ts:34` — ARC-15); globs `conductor/debt/*`
-- [ ] Task: D-OS-2, D-OS-3 в [decisions.md](../../architecture/decisions.md)
-- [ ] Task: Ревью (`dmg-reviewer`): diff `-M`
+- [x] Task: Перенос — `git mv` скриптом, отдельный коммит `864dfcd`
+    - [x] `domain/` → `platform/domain` (334 R100, удалён `zone/index.ts`); `domain/src/shared/time-zone*`, `platform/app/src/zone/*` → `platform/kernel/src`
+- [x] Task: Правки — Скрипт 1 брифа (оркестратор), затем flash (F-1…F-6), затем автор Opus (О-1…О-5) `412402b`
+    - [x] Импорты `@u7-scl/domain/shared` и белые списки (`ui-code-scanner.ts`, `biome.json`) → `@u7-scl/kernel`; пакет `@u7-scl/kernel` (`dmg-core`, `valibot`)
+    - [x] `tsconfig` новой глубины, `workspaces`, `dmg-core.json` (`gen.domain`, `appDef`), `paths` домена сняты
+    - [x] `biome.json` и `lint-fixtures/domain` → `platform/domain/src/m`; пулы желаний → `@u7-scl/domain/wish/testing` (`create-course-wish.uc.test.ts:34` — ARC-15); globs `conductor/debt/*`
+- [x] Task: D-OS-2, D-OS-3 в [decisions.md](../../architecture/decisions.md) `156d23e`
+    - flash: 1 круг, 19 ходов, $0,02 (95 % кэша); автор Opus — `domain-check` (TDD), ARC-02 `kernel`; тестов 3725, `graph-diff` 0, капсула 8/8
+- [~] Task: Ревью (`dmg-reviewer`): diff `-M`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: kernel и домен' (Protocol in workflow.md)
 
 **Критерии приёмки:**
