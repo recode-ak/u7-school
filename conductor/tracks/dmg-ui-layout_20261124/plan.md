@@ -333,10 +333,10 @@ Sonnet дважды упал на гейте по одной причине — 
 - [x] Task: Сверка документов обоих пакетов с кодом (`documentarian`, Fable) — отчёты в [phase-10.md](slices/phase-10.md)
 - [x] Task: Приёмка документации — свежий читатель (Fable, не модель-автор) только по документам `dmg-ui` и `dmg-core` отвечает на вопросы 2–7, 9, 10, 12 заготовки §6; ответы сверяются с §3 — 9 из 9 сходятся, замечания Ч-1…Ч-13 в [phase-10.md](slices/phase-10.md)
 - [x] Task: Правки по расхождениям (автор пакета, Opus) — `dmg-core@9188330`, `dmg-ui@27c6703`
-- [ ] Task: Финальный гейт и сравнение с базовой линией
-    - [ ] `dmg-core`: `check`, `e2e`, `docs:covers --strict`; `version` `0.8.0`
-    - [ ] `dmg-ui`: `check`, `browser`; `version` `0.6.0`; версии поставщиков графа `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` — `0.6.0` (сейчас `0.5.1`; D-UI-118, D-UI-122 обещают `0.6.0`; ревью Ф9)
-    - [ ] Число тестов до и после; удалённые тесты — списком в `summary.md`
+- [x] Task: Финальный гейт и сравнение с базовой линией
+    - [x] `dmg-core`: `check`, `e2e`, `docs:covers --strict`; `version` `0.8.0` — `dmg-core@79c0e7e`: `check` 2236 / 0 / 181 файл, `e2e` ok, `docs:covers --strict` зелёный
+    - [x] `dmg-ui`: `check`, `browser`; `version` `0.6.0`; версии поставщиков графа `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` — `0.6.0` — `dmg-ui@7253784`: `check` 5433 / 0 / 272, `browser` 43 / 0 / 9
+    - [x] Число тестов до и после: `dmg-core` 2193 / 179 → 2236 / 181 (+43); `dmg-ui` 5294 / 261 → 5433 / 272 (+139), `browser` 43 / 9 → 43 / 9; удалённые тесты — списком в `summary.md`
 - [ ] Task: Релиз (оркестратор) — по ответу Нурболата, вопрос без таймаута
     - [ ] Тег `dmg-core` `v0.8.0` и push
     - [ ] `dmg-ui`: `devDependencies` на `#v0.8.0`, `bun install`, `check`, `smoke`; тег `v0.6.0` и push

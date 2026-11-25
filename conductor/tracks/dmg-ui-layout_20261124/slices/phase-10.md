@@ -12,7 +12,7 @@
 - [x] Сверка `documentarian` × 2 (Fable) — расхождения в «Отчёты».
 - [x] Приёмка: свежий читатель (Fable) — вопросы 2–7, 9, 10, 12 заготовки §6; сверка ответов с §3 — оркестратор.
 - [x] Правки по расхождениям.
-- [ ] Версии: `dmg-core` `0.8.0`; `dmg-ui` `0.6.0`, `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` — `0.6.0`.
+- [x] Версии: `dmg-core` `0.8.0`; `dmg-ui` `0.6.0`, `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` — `0.6.0`.
 
 ## Отчёты
 
