@@ -226,8 +226,11 @@ Sonnet дважды упал на гейте по одной причине — 
     - [x] Пакеты Р-11 проходят ARC-14…16
     - [x] Ловится: описание объявляет реализацию фронта; вход графа доходит до представления; канал модуля → чужой модуль мимо `exports`; необъявленная зависимость
     - Итог: `packages/core/src/graph/ui-layers.units.test.ts`, U-01…U-06 на `Monorepo` из `dmg-core/testing`, зелёные сразу (характеризация); `dmg-core` без правок; `check` 5364 pass / 266 файлов; находка — у нарушений ARC-14…16 `Violation.file` пуст (отбор по тексту строки), в фазу 10
-- [~] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: dmg-ui — граф без реализаций' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`) — `dmg-ui@4e73407`
+    - 0 error, 1 warning, 4 nit — приняты все: плейсхолдеры и якорь `rules.md`, `readonly` у `ExampleLimits.check`, `fileLinesOf`, U-07 (UI-32 по имени пакета); `check` 5365 pass / 266 файлов
+    - В фазу 9: устаревшие места гайдов (`channel-package.md`, `messenger-package.md`, `web-channel.md`, D-UI-58) — бриф, «Что берут следующие фазы»; в фазу 10: `Violation.file` у ARC-14…16 в `dmg-core`
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: dmg-ui — граф без реализаций' (Protocol in workflow.md)
+    - SHA фазы: `dmg-ui@4e73407` (6a `6f28acf`, 6b `38b0bac`, ревью `4e73407`); `dmg-core@4fb9e13` без изменений; критерии приёмки — `check` зелёный, `rg presents|presentedBy|presented()` пуст, CH-01 ловит превышение (C-01, C-03, C-07), тест единицы зелёный; Автопилот — проверка оркестратором
 
 **Критерии приёмки:**
 - `bun run check` `dmg-ui` зелёный;

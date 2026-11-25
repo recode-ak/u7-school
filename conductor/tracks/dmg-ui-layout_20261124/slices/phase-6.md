@@ -520,8 +520,9 @@
   - `README.md:54` («десять» → «девять»);
   - `concepts/frontend-layers.md:13` (GR-UI-01: «единица проверяет себя тестом (UI-06, CH-01, NM-01) без оболочки» — при В-1 → A уточнить по DEBT-UI-60);
   - пометки D-UI-34, D-UI-69 о составе `fixtures`;
-  - «Что сломано в `0.6.0`» — `StubViewProvider`, перенос `ChatExamples`, `ExampleLimits`.
-- **10:** удалённые тесты фазы — списком в `summary.md` (таблица «Судьба»).
+  - «Что сломано в `0.6.0`» — `StubViewProvider`, перенос `ChatExamples`, `ExampleLimits`;
+  - найдено в 6a и ревью: `channel-package.md:35`, `:118-122`, `:139`, `:151`, `:167`, `:236`, `:247` (абзац CH-01: «сцена меняет одно поле `ChatAppSpec`»); `messenger-package.md:26`, `:75` (DEBT-UI-23); `web-channel.md:197`; D-UI-58 (`decisions.md:301`, DEBT-UI-23).
+- **10:** удалённые тесты фазы — списком в `summary.md` (таблица «Судьба»); `dmg-core`: у нарушений ARC-14…16 `Violation.file` пуст (`unit-checker.ts`, `new Violation(rule, message)`).
 
 ## Вопросы
 
@@ -627,3 +628,9 @@
 - U-04 даёт пять строк ARC-16 (все реализации из `main.ts`), тест сверяет список целиком.
 - Отклонения: у нарушений ARC-14…16 из `UnitChecker` поле `Violation.file` пусто — отбор по `rule` и префиксу строки; `describe` без «Р-11» (ссылка на spec); пустые `src/index.ts` у пакетов без файлов в Б-12 и `card.ts` для U-05.
 - Находка `dmg-core` (`Violation.file` у ARC-14…16) — в сверку фазы 10.
+
+### Ревью (`dmg-reviewer`, Opus), `bfe38bc..38b0bac`
+
+- 0 error, 1 warning, 4 nit. Снятое по Б-1 — целиком, второго механизма показа нет; тексты CH-01 и UI-06 совпадают с кодом; 15 удалений сверены с «где покрыто» (сдвиги: бросок «не по схеме» — `chat-graph-provider.test.ts:335`, сверка области — `conversations.test.ts:1191`, `:1199`); импорт src-теста из `testing` допустим.
+- Принято к правке: warning — плейсхолдер `<m>` занят дважды и неопределённые `<длина>`, `<предел>`, `<единица>`, `<max>` в `rules.md`; nit — якорь `rules.md:3`, `readonly` у `ExampleLimits.check`, `linesOf` (файл — только с правилом), закреплённый красный случай UI-32 в 6b (U-07).
+- Вне границ → фаза 9 (раздел «Что берут следующие фазы»). Дублей вне границ нет.
