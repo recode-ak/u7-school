@@ -101,12 +101,14 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`
 
-- [ ] Task: Документы (`documentarian`)
-    - [ ] Гайд расширения `gen`/`sync` рядом с `graph-extension.md`: `providers`, вход `<пакет>/dmg-core`, `skills/`, `agents/roles/`, `layers`, метка, конфликты, `stale`; образец — фикстура
-    - [ ] `docs/guides/{project,index}.md`, `docs/reference/{layers,naming}.md`, `docs/concepts/layers.md`, `agents/README.md`, `skills/dmg-architecture/SKILL.md`, `README.md`, `llms.txt` — `.dmg/config.json`; `covers:`, `verified`
-    - [ ] `graph.json` → `.dmg/graph.json` — перечень мест в `slices/phase-1.md`, «Документы для Ф4»; `project-config.ts` — в `covers:`
-- [ ] Task: Решение `D-113` в `docs/decisions.md` (со «Сценариями» и «Ценой»)
-- [ ] Task: Версия `0.9.0`, `check`, `e2e`, коммит; тег и push — вопрос Нурболату без таймаута
+- [x] Task: Документы (`documentarian`) (`dmg-core` `1822e40`, `da78709`)
+    - [x] Гайд расширения `gen`/`sync` рядом с `graph-extension.md`: `providers`, вход `<пакет>/dmg-core`, `skills/`, `agents/roles/`, `layers`, метка, конфликты, `stale`; образец — фикстура
+    - [x] `docs/guides/{project,index}.md`, `docs/reference/{layers,naming}.md`, `docs/concepts/layers.md`, `agents/README.md`, `skills/dmg-architecture/SKILL.md`, `README.md`, `llms.txt` — `.dmg/config.json`; `covers:`, `verified`
+    - [x] `graph.json` → `.dmg/graph.json` — перечень мест в `slices/phase-1.md`, «Документы для Ф4»; `project-config.ts` — в `covers:`
+    - Итог: гайд `docs/guides/provider-extension.md`; автор — `general-purpose` Sonnet (`documentarian` только читает), сверка — `documentarian` Sonnet: 1 error (`ProviderPackage` — только тип), 3 warn — закрыты оркестратором. `dmg-core.json` вне `decisions.md` — только как «прежний путь» в тексте отказа (`README.md`, `agents/README.md`, `guides/project.md`, `reference/naming.md`) — отступление от критерия, принято.
+- [x] Task: Решение `D-113` в `docs/decisions.md` (со «Сценариями» и «Ценой») (`dmg-core` `fe2aaac`)
+- [~] Task: Версия `0.9.0`, `check`, `e2e`, коммит; тег и push — вопрос Нурболату без таймаута
+    - Версия — `dmg-core` `834e52e`; `check` 2359 / 0 / 187, `e2e: ok`; тег и push — ждут ответа
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`' (Protocol in workflow.md)
 
 **Критерии приёмки:**
