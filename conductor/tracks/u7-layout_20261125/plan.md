@@ -171,7 +171,9 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
     - [x] D-OS-7 (фронт; D-OS-1 — «Заменено»)
     - [x] `OpenSchoolArch.runners` — из `workspaces`, единица без оси — ошибка; мутация «kernel → домен относительным путём» (ревью Ф4, «Риски» брифа)
     - [x] Снять мост ARC-16 (`exports["./school"]` сборки, импорт графа), `ui/open-school/src` из `OpenSchoolArch.runners`, `ui/*/src` из override ARC-09/CODE-02 (бриф Ф4, «Риски»)
-- [ ] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
+- [~] Task: Патч `dmg-core` 0.8.1 (В-1 брифа Ф4: модуль домена не импортирует корень домена — `LayerChecker`; Д-1: карта линтера исключает `*.fixture.ts`, `*.test-kit.ts`) в репо пакета; тег и push — вопрос Нурболату без таймаута; затем снять обход TST-07 в `biome.json` и пометку `gap` мутации 9
+    - [x] D-112 в репо пакета без тега: red Т-П1, Т-П2 (`dmg-test-designer`, Opus high — 4 падения по существу), код и документы из прототипа; `check` 2239/0, `e2e` ok, `covers --strict` чист — `0237dac`, `b307667` (`dmg-core`)
+    - [ ] тег `v0.8.1` и push — по ответу В-1 (`q_xv9e2o6tsn`); подъём `f5-core081.sh` — шаг 8 брифа
 - [ ] Task: 5a — API (автор, Opus; файлы UI — Sonnet, `dmg-ui-author`)
     - [ ] `#v0.6.0`; `CodeLoaders.of(SchoolUiModuleDef)`, `ChatViews.of(SchoolUiModuleDef)`, сборки `AppCodeLoaders`, `AppChatViews`
     - [ ] `ChatGraphProvider` без `views` и `examples`; вход графа — описание и оболочка (Р-4), мост `@u7-scl/assembly/school` снят
