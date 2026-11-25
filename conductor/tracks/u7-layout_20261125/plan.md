@@ -87,7 +87,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` (Opus) по 
 - каталога `domain/` в корне нет; `rg -nP "(?<!platform/)domain/src|@u7-scl/domain/shared|app/src/zone" -g '!node_modules' -g '!conductor/{archive,research,tracks}/**' -g '!*.md' .` пуст (критерии 1–10 брифа);
 - `graph-diff` против Ф0 — 0; капсула зелёная.
 
-## Фаза 2: `backend/<m>` и `runners/assembly`
+## Фаза 2: `backend/<m>` и `runners/assembly` [checkpoint: 8c943407f]
 
 - [x] Task: Бриф (`dmg-tech-lead`, high) — [slices/phase-2.md](./slices/phase-2.md)
     - [x] Таблица: `modules/<m>` → `backend/<m>` (`@u7-scl/be-<m>`), `platform/app` (с `tests/`) → `runners/assembly`; `app-clock` — в сборку; логгер и `now` — Ф3 (ARC-01, Т-1 брифа)
