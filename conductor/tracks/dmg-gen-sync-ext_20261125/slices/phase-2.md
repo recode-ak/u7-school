@@ -177,3 +177,34 @@
 - **Кэш резолвера Bun:** промах `Bun.resolveSync` в каталоге кэшируется на процесс — пакет, поставленный в `node_modules` после первого промаха, не находится (проверено). В тестах `node_modules` проекта собирается до первого вызова; «поставили после» в одном корне не моделировать.
 - Свой `package.json` фикстуры в `src/` — проверить `bun pm pack` (`e2e`) и `tsc` (фикстура в `include: src`).
 - Явные `names` после `init` скрывают роли нового поставщика — п. 10, в гайд.
+
+## Отчёты (сводка оркестратора)
+
+**Red (`dmg-test-designer`).** Сценарии 1–27 покрыты, сверх брифа добавлено 5 тестов, перенос `describe('PackageSource')` сделан. Выполнимость проверена прототипом в scratchpad. Запуск: `src/cli` — 211 pass / 21 fail / 5 файлов не собираются.
+
+**Реализация (Opus).** Сделано по решениям 1–10. Отступления от брифа:
+- `package-set.types.ts` (CODE-01);
+- фабрики `ProviderError.supply/config`;
+- `DirScan` (`dir-scan.ts`) вместо двух `scan` — по ревью;
+- типы `ProviderManifest`/`CoreManifest` — по ревью.
+
+`check` 2327 / 0, `e2e` ok.
+
+**Ревью (`dmg-reviewer`, Opus), круг 1.** 0 error, 5 major:
+- CODE-04 — `Р-NN` в коде пакета;
+- TST-08 — четыре дубля тестов.
+
+Также minor: имя `Copy.owner`, дубль `scan`, экспорт типов, широкий `catch`, нет проверки `version`. Всё принято и закрыто, в том числе вынос хелперов в `cli.test-kit.ts`.
+
+**Ревью, круг 2.** 2 minor:
+- тип `Manifest` против проверки `version`;
+- `*.test-kit.ts` попадал в tarball — исключён в `files`.
+
+Оба закрыты. Info: снято утверждение `toContain` в прежнем тесте `marker`, это согласованное отступление (`summary.md`).
+
+**Итог.** `dmg-core` `3440ca7`: `check` 2327 / 0 / 185 файлов, `e2e` ok, `docs:jsdoc` чисто. `docs:covers` warn `docs/guides/project.md` — на Ф4. Дублей вне границ нет.
+
+**Для Ф3 и Ф4.**
+- Вход фикстуры импортирует `dmg-core` относительными путями.
+- Кэш промахов `Bun.resolveSync`: `node_modules` ставить до первого вызова.
+- Перечень документов для Ф4 — раздел «Документы» выше. В `D-113` записать: `CliConfig(PackageSet)`, экспорт `PackageSet`, `OwnedSkill`, `OwnedRole`, `ProviderPackage`.

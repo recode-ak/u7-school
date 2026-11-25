@@ -70,11 +70,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Границы: `src/cli/{marker,package-source,delivery,cli-config,dmg-core-cli,main}*`, экспорты `src/cli/index.ts`; место фикстуры-поставщика
     - [x] `Marker` с именем пакета (Р-15), `PackageSource` поставщика без общего блока и зависимостей каркаса (Р-7, Р-14), `Delivery` по объединению пакетов, `stale` по пакету; разбор `skills.names`, `roles.names` после загрузки поставщиков
     - Итог: новые `ProviderPackage` (поиск через вход `<пакет>/dmg-core`), `PackageSet` (владельцы, конфликты); `CliConfig(PackageSet)`; фикстура `src/testing/example-provider/`; `main.ts` без правок
-- [ ] Task: Red-тесты (`dmg-test-designer`) на фикстуре
-    - [ ] Доставка с меткой `<фикстура>@<версия>`; конфликт скила и роли — между поставщиками и с `dmg-core` — отказ с обоими владельцами; пакет убран из `providers` — `stale`; фильтры `names`; `agents/common.md` у поставщика — ошибка; без `providers` — как раньше; `Marker.strip` и `new Marker(version)` совместимы
-    - [ ] Запуск: красные по существу
-- [ ] Task: Реализация (автор, Opus)
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Red-тесты (`dmg-test-designer`) на фикстуре
+    - [x] Доставка с меткой `<фикстура>@<версия>`; конфликт скила и роли — между поставщиками и с `dmg-core` — отказ с обоими владельцами; пакет убран из `providers` — `stale`; фильтры `names`; `agents/common.md` у поставщика — ошибка; без `providers` — как раньше; `Marker.strip` и `new Marker(version)` совместимы
+    - [x] Запуск: красные по существу (`src/cli`: 211 pass / 21 fail / 5 файлов не собираются — нет `provider-package`, `package-set`); ориентир после реализации — 2327 тестов
+- [x] Task: Реализация (автор, Opus) — до зелёного `check` (`dmg-core` `3440ca7`)
+- [x] Task: Ревью (`dmg-reviewer`) — 0 error; major (CODE-04, TST-08) и minor закрыты в `3440ca7`, повтор — чисто
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: `dmg-core` — `sync` от поставщиков' (Protocol in workflow.md)
 
 **Критерии приёмки:**

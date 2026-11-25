@@ -13,6 +13,10 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф2 | Сигнатура `CliConfig` | `CliConfig(packages: PackageSet)`, `PackageSet` в `dmg-core/cli`; внешних потребителей нет, запись — в `D-113` | дёшево: перегрузка `(core, providers)` |
 | Ф2 | Поиск корня поставщика | через код-вход `<пакет>/dmg-core` (`Bun.resolveSync`) + подъём до `package.json` с тем же `name`; код в Ф2 не импортируется | дёшево |
 | Ф2 | Явные `names` после `init` скрывают нового поставщика | без предупреждения; строка в гайд Ф4 | дёшево |
+| Ф2 | Ревью: `catch` вокруг ролей поставщика, нет `version` | `ProviderError` — только ошибка `Role.parse`; `package.json без version` — отказ | дёшево |
+| Ф2 | `PackageSource.scan` ≈ `Delivery.scan` | один класс `DirScan` (глушит только ENOENT) | дёшево |
+| Ф2 | `*.test-kit.ts` в tarball | исключён в `files` `package.json` | дёшево |
+| Ф2 | Утверждение `toContain('dmg-core@1.2.3')` в прежнем тесте `marker` | снято: перекрыто точной строкой — согласованное отступление от критерия «без смены утверждений» | дёшево |
 
 ## Пилот ролей
 
@@ -23,6 +27,9 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф1 | реализация | `general-purpose` Opus | ≈184k, 11 мин; эскалация — цикл импортов и запрет править тест; доработка по решению оркестратора |
 | Ф1 | ревью | `dmg-reviewer` Opus | ≈92k, 3 мин; 0 error, 6 warn (TST-08/09), 6 info — закрыты |
 | Ф2 | бриф | `dmg-tech-lead` Opus high | ≈168k, 12 мин; расширил границы (+2 класса, фикстура, сборка в 2 тестах каркаса) |
+| Ф2 | red | `dmg-test-designer` Sonnet high | ≈102k, 4 мин; 41 новый тест, прототип реализации в scratchpad для проверки выполнимости; доработка по ревью ≈76k |
+| Ф2 | реализация | `general-purpose` Opus | ≈115k, 5 мин (по прототипу); две доработки по ревью ≈20k |
+| Ф2 | ревью | `dmg-reviewer` Opus | ≈102k, 5 мин; 0 error, 5 major (CODE-04 `Р-NN` в коде, TST-08 дубли) — закрыты; повтор — 2 minor закрыты |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -37,3 +44,6 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф1 | `dmg-core-cli.test.ts`: «ошибки конфига gen — с полем» (3 случая) | сведён к 1 | тексты `gen` → «parse: gen»; в CLI — сквозной: префикс, ничего не записано |
 | Ф1 | `project-config.test.ts`: «read — ошибка формы», «константы пути» (новые, red) | удалены | дубль `parse` / тавтология → пути закреплены поведением `init`, `graph`, legacy-текстом |
 | Ф1 | `project-scaffold(.monorepo).test.ts`: утверждение `ProjectConfig.parse(data).gen` | удалено | поглощено `config.parse(ProjectConfig.parse(data)).gen` |
+| Ф2 | `dmg-core-cli.test.ts`: `describe('PackageSource')` (2 теста) | перенос | разбор поставки пакета → `package-source.test.ts`, «пакет dmg-core» |
+| Ф2 | `marker.test.ts`: `toContain('dmg-core@1.2.3')` | снято | → точная строка `comment` в «метка dmg-core — строка прежняя целиком» |
+| Ф2 | новые red: CLI «скил поставщика = скил dmg-core», «scoped-поставщик», «agents/common.md» (CLI); `package-set` «две роли у поставщиков», «общий блок»; `provider-package` «пакет без входа»; `package-source` «нет обоих каталогов» | удалены по ревью | → `package-set.test.ts` (конфликты), `marker.test.ts` и `provider-package.test.ts` (scoped), unit `package-source.test.ts` (`common.md`, каталоги), «пакета нет» (тот же отказ резолвера), сквозной CLI (общий блок) |
