@@ -222,7 +222,12 @@
       }
     },
     {
-      "includes": ["platform/kernel/src/**", "!**/*.test.ts"],
+      "includes": [
+        "platform/kernel/src/**",
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -250,7 +255,12 @@
       }
     },
     {
-      "includes": ["platform/domain/src/**", "!**/*.test.ts"],
+      "includes": [
+        "platform/domain/src/**",
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -284,7 +294,9 @@
         "platform/domain/src/**/*.policy.ts",
         "platform/domain/src/**/*.rules.ts",
         "platform/domain/src/**/*.dcs.ts",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "linter": {
         "rules": {
@@ -322,12 +334,19 @@
       "includes": [
         "platform/domain/src/**",
         "platform/kernel/src/**",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/dom-14-no-clock.grit"]
     },
     {
-      "includes": ["platform/domain/src/**/*.state.ts", "!**/*.test.ts"],
+      "includes": [
+        "platform/domain/src/**/*.state.ts",
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
+      ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-11-base-fields.grit"
       ]
@@ -337,7 +356,9 @@
         "backend/*/src/**",
         "runners/assembly/src/**",
         "!**/infra/**",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "linter": {
         "rules": {
@@ -363,9 +384,9 @@
         "runners/assembly/src/**",
         "!**/infra/**",
         "!**/*.repo.fake.ts",
+        "!**/*.test.ts",
         "!**/*.fixture.ts",
-        "!**/*.test-kit.ts",
-        "!**/*.test.ts"
+        "!**/*.test-kit.ts"
       ],
       "linter": {
         "rules": {
@@ -400,7 +421,9 @@
         "runners/*/src/**",
         "frontend/*/*/src/**",
         "!runners/*/src/main.ts",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/arc-09-no-env.grit"]
     },
@@ -415,7 +438,9 @@
         "!runners/u7-bot/src/infra/**",
         "!runners/u7-bot/src/legacy-ui/**",
         "!runners/assembly/src/**",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/code-02-class-members.grit"
@@ -427,7 +452,9 @@
         "backend/*/src/**",
         "runners/*/src/**",
         "frontend/*/*/src/**",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-12-no-iso-dates.grit"
@@ -444,7 +471,9 @@
         "!**/*-repo.ts",
         "!**/*.json-repo.ts",
         "!**/*.memory-repo.ts",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-17-snapshot-repo-only.grit"
@@ -459,7 +488,9 @@
         "authoring/*/src/**",
         "scripts/**",
         "runners/u7-bot/scripts/**",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/dom-17-state-uow-only.grit"
@@ -487,7 +518,9 @@
         "backend/*/src/**/*.er.ts",
         "runners/*/src/**/*.er.ts",
         "frontend/*/*/src/**/*.er.ts",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": ["./node_modules/dmg-core/biome-plugins/err-01-no-throw.grit"]
     },
@@ -517,7 +550,9 @@
         "backend/*/src/**/*.job.ts",
         "runners/*/src/**/*.job.ts",
         "frontend/*/*/src/**/*.job.ts",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-02-no-manual-publish.grit"
@@ -529,7 +564,9 @@
         "backend/*/src/**/*.uc.ts",
         "runners/*/src/**/*.uc.ts",
         "frontend/*/*/src/**/*.uc.ts",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-07-no-call-in-load.grit"
@@ -542,7 +579,9 @@
         "runners/*/src/**",
         "frontend/*/*/src/**",
         "runners/u7-bot/scripts/**",
-        "!**/*.test.ts"
+        "!**/*.test.ts",
+        "!**/*.fixture.ts",
+        "!**/*.test-kit.ts"
       ],
       "plugins": [
         "./node_modules/dmg-core/biome-plugins/api-05-step-methods.grit"
