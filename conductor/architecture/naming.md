@@ -17,7 +17,7 @@
 
 **Имя приложения — `open-school`** (`AppDef`, корневой сегмент `id` графа): так будет называться платформа. Репозиторий, корневой пакет (`u7-school`) и scope (`@u7-scl`) переименуют позже — до тех пор имя приложения расходится с именем пакета (правило пакета: имя приложения — имя пакета без scope). «U7 School» — физическая школа, объект в данных, а не приложение.
 
-Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`): конфиг проверок собран из входа графа (`{ ...OpenSchoolGraph, layout, … }`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`; срез `genprobe` в настоящих каталогах → biome, tsc, тесты, `ArchChecker`).
+Она совпадает с `layout` приложения домена `DomainArch` (`scripts/domain-arch.ts`): конфиг проверок собран из входа графа (`{ ...OpenSchoolGraph, layout, … }`). Меняешь одно — меняй и другое; расхождение ловит приёмка `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`): срез `genprobe` во временной копии проекта со ссылками `node_modules` → biome, tsc, тесты, `ArchChecker`; рабочее дерево не меняется.
 
 ## Пакет набора UI
 
@@ -36,6 +36,6 @@
 - `tsconfig.json`: `{ "extends": "../../tsconfig.json", "compilerOptions": {} }`;
 - `src/index.ts`: `export { create<M>Module, type <M>Deps } from './<m>.module';`.
 
-Затем `bun install` и `bun run gen module <m> --write`. После — объявить `@u7-scl/be-<m>` в `runners/assembly/package.json` и пополнить маски ARC-06 и ARC-07 в `biome.json`: Bun связывает все workspaces, и пропуск объявления `tsc` и `check` не поймают (до ARC-14 `dmg-core` 0.8.0).
+Затем `bun install` и `bun run gen module <m> --write`. `gen module` при `gen.package` сам пишет `@u7-scl/be-<m>` в `runners/assembly/package.json`; фабрику модуля в `U7App` (`runners/assembly/src/u7-app.ts`) вставь руками — маркеров генератора в файле нет. Маски ARC-06/07 в `biome.json` больше не пополняются: объявление держит ARC-14, границы — `LayerChecker`.
 
 Вход модуля домена для других — `contract.ts` (D-45): генератор создаёт заготовку `contract.ts`, дальше он пишется по образцу `platform/domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `platform/domain/src/user/testing.ts`.

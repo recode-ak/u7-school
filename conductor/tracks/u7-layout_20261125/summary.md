@@ -23,8 +23,16 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md). Итог тр�
 | Ф3 | `ui-code-scanner`: случай `@u7-scl/bot/shared/routes` | заменён | псевдонима `@u7-scl/bot/*` нет (`paths` сняты, TS2307), но имя пакета раннера разрешается workspace-ссылкой (у раннера нет `exports`) → случаи `@u7-scl/bot/src/core/…` и `@u7-scl/bot/src/legacy-ui/…` (по ревью Ф3); выходы в `core/`, `controllers/` — тот же тест |
 | Ф3 | `ui-code-scanner`: «каждый запрещённый импорт…» — случай `@u7-scl/core/shared` | случай снят | пакета нет; импорт не из белого списка покрыт остальными 8 случаями |
 | Ф3 | `data-capsule.test.ts` — помощник `dbDirOf` | снят | → геттер `BridgeWorld.dbDir` (ревью Ф0); утверждения прежние |
+| Ф4 | `domain-check` (37): импорты домена, прикладных пакетов, `contract`, каталоги, граф `dependsOn`, файлы приложения | удалены | → `LayerChecker` ARC-04/06/07/08, ARC-13, `DefChecker` ARC-05, `AppDefChecker`, ARC-14/15, lint ARC-02; мутации 1–18 `f4-mutations.ts`; построчно — бриф Ф4, «Судьба тестов (TST-08)». **Не покрыто:** `:404` «модуль → корень домена» — В-1, патч `dmg-core` 0.8.1 (Ф5) |
+| Ф4 | `domain-check`: «многострочный import и export from» | перенесён | → `ui-code-scanner.test.ts` (разбор переехал в сканер) |
+| Ф4 | `package-entries` (7) | удалены | подпуть `dmg-ui` мимо `exports` — `tsc` TS2307; относительный путь в пакет из единицы — ARC-15; из `scripts/` — не покрыто (путь ломается громко) |
+| Ф4 | `arch-check`: `assemblyPackages` | удалён | ARC-06 по каталогу цели (мутация 10) |
+| Ф4 | `arch-check` (4), `domain-arch` (2) | переписаны | `ARCH_APPS` без `ExampleArch` (дубль теста пакета), граф через `normalize`, `runProjectChecks`; `layout` из `gen`; ARC-08 раннера — на мини-монорепо |
+| Ф4 | `lint-rules`: `backend/user/src/arc-06`, `runners/assembly/src/arc-07-{app,domain,entry}`, `runners/u7-bot/src/arc-08` | удалены | override сняты; ARC-06/07/08 — `LayerChecker` (мутация 14); позитивный `arc-07-entry` — настоящий `u7-app.ts` |
+| Ф4 | `lint-rules`: `platform/domain/src/m/task.events` (DOM-01 `…/state`) | удалён | недостижимый запрет: входа нет (TS2307) |
+| Ф4 | — | новые | `lint-rules`: `backend/wish/src/tst-07`, `platform/kernel/src/dom-14`; `domain-arch`: ARC-14, ARC-15, ARC-16 (мост), ARC-08 на `Monorepo` |
 
-Число тестов: Ф0 — 3693 → 3728; Ф1 — 3728 → 3726 (−4 + 1 фикстура + 1 тест по ревью); Ф2 — 3726 (удалений и новых нет). Ф3 — 3726 → 3725 (−1 фикстура линтера `platform/core`).
+Число тестов: Ф0 — 3693 → 3728; Ф1 — 3728 → 3726 (−4 + 1 фикстура + 1 тест по ревью); Ф2 — 3726 (удалений и новых нет). Ф3 — 3726 → 3725 (−1 фикстура линтера `platform/core`). Ф4 — 3725 → 3680 (−37 `domain-check`, −7 `package-entries`, −1 `assemblyPackages`, −6 фикстур; +2 фикстуры, +3 `domain-arch`, +1 перенос в сканер).
 
 ## Решено без ответа (стратегическое)
 
@@ -45,3 +53,4 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md). Итог тр�
 - Ф1: правки по Скрипту 1 сделал скрипт оркестратора (по брифу), а не flash; суждение (О-1, О-2) — автор Opus; info-замечания ревью в коде — Sonnet.
 - Ф2: О-1 (фильтр сборки в `DomainArch.runners`, одна строка, red — существующий `arch-check.test.ts`) и `valibot` у сборки — оркестратор, без автора Opus; C-DEBT-59, D-OS-4, документы Т-9 — оркестратор по текстам брифа.
 - Ф3: flash не вызывался (план — два вызова на ~530 импортов): замены детерминированы скриптом `f3-imports.ts` брифа (Т-13), проверены на двух клонах; C-DEBT-58, D-OS-5, D-OS-6, документы Т-15 — оркестратор по текстам брифа; код О-1…О-3 — автор Opus.
+- Ф4: flash не вызывался (план — версия и `dmg:sync`): Скрипты 1–2 брифа (оркестратор). Автор Opus не вызывался: код — эталон `dmg-tech-lead` (прототип на копии), наложенный поверх независимых red-тестов `dmg-test-designer` (решение `q_910v7jb6lk`, A по таймауту); документы О-5 — оркестратор.
