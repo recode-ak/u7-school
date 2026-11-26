@@ -10,6 +10,11 @@
 ---
 
 
+- [?] **Кандидат: хвосты приёмки треков — правило «Завершения трека» и разбор итогов за неделю; отдельная сессия, временный вход**
+*Заготовка: [./roadmap/track-tails.md](./roadmap/track-tails.md)*
+
+---
+
 - [?] **Кандидат: переход контроллеров на `dmg-ui` — `courses` → `peer-review` → `streams` → `learning`, затем `mentor`; трек на контроллер, после вехи `school`**
 *Заготовка: [./roadmap/controllers-transition.md](./roadmap/controllers-transition.md)*
 
