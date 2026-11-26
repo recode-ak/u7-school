@@ -137,10 +137,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 - [x] Task: Постановка среза (оркестратор) — по эталону Ф5, `slices/phase-6.md`
     - Итог: общий построитель узла (экран, уведомление); `story <m> <сторис> <экран>` — со своим экраном `start`; уведомление без `event` (заметка); заглушки `load` с броском; проверка формы — `biome check` на применённом плане
-- [ ] Task: Red-тесты (`dmg-test-designer`): план каждого вида = образец учебного набора; `UiFileNames` — пусто; парные `.screen` + `.scode` + `.view`, `.notification` + `.ncode` + `.view`
-- [ ] Task: Реализация (автор, Sonnet)
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification`' (Protocol in workflow.md)
+- [x] Task: Red-тесты (`dmg-test-designer`): план каждого вида = образец учебного набора; `UiFileNames` — пусто; парные `.screen` + `.scode` + `.view`, `.notification` + `.ncode` + `.view`
+    - Запуск: красные по существу (`packages/gen` + `checks/package-manifest`: 51 pass / 10 fail / 6 файлов не грузятся — нет `./{screen,story,notification}-kind`); ~+88 тестов; инвариант ширины Ф5 удалён — покрыт `biome check` применённого плана (`ui-module-kind.applied.test.ts`)
+- [x] Task: Реализация (автор, Sonnet) — до зелёного `check` (`dmg-ui` `c1f199d`; 5567 / 0 / 284)
+- [x] Task: Ревью (`dmg-reviewer`) — 0 error, 0 major; 2 minor закрыты в `c1f199d`, остальное — в брифе
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification`' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный; критерий 3 spec — все виды Р-8 генерируют файлы без нарушений `NM-01`.

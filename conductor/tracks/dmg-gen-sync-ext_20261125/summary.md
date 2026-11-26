@@ -24,6 +24,10 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф4 | `ProviderPackage` в `dmg-core/cli` — только тип, а гайд подавал как API | документы: «снаружи — только тип»; API не расширяем | дёшево: экспорт значения |
 | Ф4 | `dmg-core.json` в документах вне `decisions.md` | оставлен как «прежний путь» в тексте отказа (4 места) — читателю нужен путь миграции | дёшево |
 | Ф2 | Утверждение `toContain('dmg-core@1.2.3')` в прежнем тесте `marker` | снято: перекрыто точной строкой — согласованное отступление от критерия «без смены утверждений» | дёшево |
+| Ф6 | Экран `start` сторис | аргументом `story <m> <сторис> <экран>` — сторис без экрана не собирается (`start` обязателен) | дёшево до `v0.7.0` |
+| Ф6 | `event` уведомления | не создаётся (TODO и заметка): событие домена `layers` не знает; файл не соберётся до заполнения | дёшево: аргумент события |
+| Ф6 | Код без `load` | заглушка `load(): Promise<never>` с броском TODO — без `dmg-core` (`ok`) в зависимостях единицы | дёшево |
+| Ф6 | Проверка формы шаблонов | `biome check --config-path` по применённому плану вместо инварианта ширины | дёшево |
 
 ## Пилот ролей
 
@@ -48,6 +52,10 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф5 | реализация | `general-purpose` Opus | ≈202k, 4 круга: эскалация (спецификаторы в строках тестов), перенос по ширине biome (`LineWidth`), импорт одного имени, правки ревью; +4 файла сверх брифа (`line-width`, `ui-module-sources`, `dmg-ui.const`, `.const`) |
 | Ф5 | red, доработки | `dmg-test-designer` Sonnet | ≈27k за 4 доработки: `${…}` спецификаторы, инвариант ширины, удаления по ревью, ветки `RootManifest`, сверка `TAKEN_CHANNELS` |
 | Ф5 | ревью | `dmg-reviewer` Opus | ≈128k, 6 мин; 0 error, 2 major (TST-08), 6 minor — закрыты; сверил шаблоны `biome check` и `tsc` в scratchpad |
+| Ф6 | бриф | оркестратор (Opus) | по эталону Ф5; без `dmg-tech-lead` |
+| Ф6 | red | `dmg-test-designer` Sonnet high | ≈200k, 11 мин; ~+88 тестов (таблицы по строке); `applyPlan` не экспортирован — применённый план через `DmgCoreCli`; `biome check` stdin непригоден — по каталогу |
+| Ф6 | реализация | `general-purpose` Sonnet | ≈140k, 5 мин, один круг, без эскалаций; правки ревью ≈5k |
+| Ф6 | ревью | `dmg-reviewer` Sonnet | ≈68k, 1 мин; 0 error, 0 major, 5 minor (2 закрыты: имена импортов `codeEdits`, общий `ModuleEdits`), 4 info |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -73,3 +81,5 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф5 | `ui-module-kind.test.ts`: «имя ui-module и подсказка аргументов» (новый) | удалён | `name`, `usage` вида → имя: `checks/package-manifest.test.ts` и первая строка dry-run `ui-module-kind.cli.test.ts`; `usage` — текст отказа «нет модуля» |
 | Ф5 | `ui-module-kind.example.test.ts`: «`.of(ProfileUiModuleDef,`» (новый) | удалён | `.of(<Def>,` реестров → тесты текстов «канал chat», «канал web» в `ui-module-kind.test.ts` |
 | Ф5 | `checks/package-manifest.test.ts`: ключи `exports` | смена утверждения | состав `exports` → тот же тест, + `./dmg-core` |
+| Ф6 | `ui-module-kind.test.ts`: «UiModuleKind — ширина строк» (2 теста) | удалён | строки шаблонов `ui-module` ≤ 80 → `ui-module-kind.applied.test.ts`: `biome check` по файлам `ui-module` с длинным именем |
+| Ф6 | `checks/package-manifest.test.ts`: виды `dmg-ui/dmg-core` | смена утверждения | состав видов → тот же тест, четыре вида |

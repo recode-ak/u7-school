@@ -131,3 +131,15 @@
 Стратегических нет. Тактические решены выше; до тега `v0.7.0` пересмотр каждого — одна-две правки: экран `start` аргументом `story` (реш. 2); уведомление без `event` (реш. 3); заглушка `load` с броском (реш. 3); `callers: ['user']` по умолчанию (реш. 3).
 
 ## Отчёты (сводка оркестратора)
+
+**Red (`dmg-test-designer`, Sonnet high).** Новые `packages/gen/src/{screen,notification,story}-kind{,.example}.test.ts`, `ui-module-kind.applied.test.ts`; правки `ui-module-kind.test.ts` (удалён блок «ширина строк»), `checks/package-manifest.test.ts` (тест 3). Запуск: 51 pass / 10 fail / 6 файлов не грузятся — красные по существу; ~+88 тестов (таблицы отказов и заметок — по тесту на строку).
+- Отклонения: `applyPlan` не экспортируется из `dmg-core/gen` — применённый план строится через `DmgCoreCli.gen(…, '--write')` (как `.cli`-тест Ф5); `biome check` через stdin непригоден (без `--write` всегда «not fixed», с `--write` молчит lint) — тест 8 гонит `biome check --config-path=<репо>` по `.ts` временного проекта, один процесс; помощники тестов продублированы в трёх `*-kind.test.ts` — `.fixture.ts` в `packages/gen/src` попал бы в зону сканера без `dmg-core/testing`.
+- Сверх брифа: порядок «импорты раньше элементов», отступ от маркера на диске, план без каналов и без `package`, уведомление в папке сторис (без правок сторис), порядок отказов, экран в `shared`.
+- Удалено (TST-08): «UiModuleKind — ширина строк» (2 теста) — строки шаблонов `ui-module` ≤ 80 → покрыто тестом 8 (`biome check` на файлах `ui-module` с длинным именем).
+
+**Реализация (`general-purpose`, Sonnet).** Один круг, без эскалаций, тесты без правок. Новые: `ui-node-plan.ts` (`UiNodePlan`), `ui-node-sources.ts`, `ui-node-input.ts` (разбор и отказы), `ui-node.{types,const}.ts`, `module-edits.ts` (`ModuleEdits` — правки описания модуля, общие для узла и сторис), `story-sources.ts`, `marker-indent.ts`, `planned-edits.ts` (`group`, порядок), `import-lines.ts`; виды `{screen,notification,story}-kind.ts`. Отступления (приняты): из `UiModuleKind`/`UiModuleSources` вынесены `UiName.listed` и `ImportLines` без смены поведения; текст заглушки `load` — один, без имени (иначе перенос biome); `group` — у всех правок, равен пути файла; у `story` правок экрана `start` в файл сторис нет. `check` — 5567 / 0 / 284 (`dmg-ui` `c1f199d`).
+
+**Ревью (`dmg-reviewer`, Sonnet).** 0 error, 0 major. Minor закрыты: порядок строк импорта в `codeEdits` зависел от сортировки (строятся раздельно); правки модуля повторялись в `story` (`ModuleEdits`); однострочные обёртки встроены. Оставлены: мелкие классы `PlannedEdits`, `MarkerIndent`; `UiName.listed` не по владельцу; флаг `type` у `LineWidth.importOf`; таблицы отказов и заметок повторены в трёх тестах видов (по брифу), помощники тестов продублированы — `.fixture.ts` в `packages/gen/src` попал бы в зону сканера.
+
+**Передача в Ф7 (документы):** виды, аргументы, маркеры `// gen:imports|screens` сторис, уведомление без `event`, заглушки `load`, проверка формы `biome check` применённого плана; `applyPlan` не экспортирован из `dmg-core/gen` — тестам видов поставщика нужен `DmgCoreCli` (кандидат в правку `dmg-core`).
+
