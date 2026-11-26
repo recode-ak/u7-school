@@ -116,7 +116,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-4, ФР-10 и ФР-11 в части `dmg-core`; критерии 1, 2, 8, 10 для пакета.
 
-- [ ] Task: Общий блок `agents/common.md` (Opus): таблица «где искать» (нейтрально, «почему так → `docs show <ID>`»), пункты отчёта «Сомнение» и «Навигация»; нейтральность `docs/process.md`, ролей, скила (`grep conductor|u7-school` — ноль)
+- [x] Task: Общий блок `agents/common.md` — `dmg-core` `3925174` (Opus): таблица «где искать» (нейтрально, «почему так → `docs show <ID>`»), пункты отчёта «Сомнение» и «Навигация»; нейтральность `docs/process.md`, ролей, скила (`grep conductor|u7-school` — ноль)
+    - Итог: таблица — только в общем блоке, `docs-format.md` § 10 ссылается на него путём (D-59: справочник не ссылается на `agents/`); `process.md` § 4 — формат отчёта по общему блоку; нейтральность — ноль совпадений до правки
 - [ ] Task: Дерево `dmg-core` (Opus + Sonnet): один список листов раздела; `llms.txt` ≤ 50 строк; подписи без фактов (факты — в листы); `docs/index.md`, `guides/index.md`, скил `dmg-architecture` не повторяют друг друга; `reference/naming.md`, `reference/graph.md` — разрез или `exempt` с причиной; ссылки — flash
     - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); листов о раскладке `src/` пакета и о семантике `verified`/front-matter нет — кандидаты (навигация Ф3); CODE-04 машиной — ссылки на трек/бриф в комментариях кода пакета (кандидат ревью Ф3: в `rules.md` или долг)
     - Из Ф4: `guides/index.md:3`, `guides/_template.md:10` («ID правил проверяет `docs-check.test.ts`») — под `docs --check` вместе со снятием контракта
