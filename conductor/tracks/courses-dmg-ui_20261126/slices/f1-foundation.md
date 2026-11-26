@@ -133,7 +133,21 @@
 
 ## Вывод спайка
 
-_Заполняется после запуска (шаг 3)._
+Запуск 2026-11-26 (оркестратор, Opus): одноразовый `runners/u7-bot/tests/spike/notifier.spike.test.ts`, 4 pass, файл удалён. Узел — порты как у `OpenSchoolBot` (`ApiAppDispatch`, `{ bus: app.eventBus, logger }`, `TelegramPeople`, `Conversations` как `delivery`), набор `[SchoolUiModuleDef, spike]`, приложение с `notifications: [spike]`, `AppCodeLoaders.of(app, [SchoolCodes.of(TEST_SCHOOL), spikeCodes])`.
+
+| # | Итог |
+|---|---|
+| а1 | **да**: `createCourseWish` (tg 1002) → `createStream` (tg 1004) → ровно одно сообщение в чате желающего, в `observer` — `notified`. Шина `createTestApp` (та же, что у боевой сборки) доносит событие ER до уведомителя |
+| а2 | **да**: повторный `start()` бросает; отписка идемпотентна; событие после отписки — без сообщения; `close()` бесед после отписки не падает |
+| а3 | **да**: тот же конверт повторно — сообщение одно (отсев `Conversations` по `[notification, eventId]`) |
+| а4 | **да**: `userId` без пользователя — нет вызовов Bot API, нет броска |
+
+Выводы для Ф5:
+
+- Подписка — `UiNotifier.start()` на `app.eventBus` в `OpenSchoolBot` по образцу `ExampleBot` (`start()` / отписка в `close()`), место запуска в `main.ts` — до `app.start()`; эскалации нет.
+- `observer` пишет `notified`, когда уведомление **передано** `delivery`, а не доставлено: при повторе (а3) и без собеседника (а4) запись `notified` есть, сообщения нет. Тесты Ф5 проверяют доставку по чату `MemoryBotApi`, а не по `notified`.
+- Неизвестный `uuid` `app.callers.resolve` разрешает не в `UserCaller` — `TelegramPeople.peerOf` даёт `undefined`, `Conversations` молча пропускает (`noPeer`); «ментор без Telegram» в Ф5 — тот же путь.
+- Тип `Conversations<U>` и `UiNotifier<U>` — один `U` (`Identified`), как в `OpenSchoolBot`.
 
 ## Отчёты
 
