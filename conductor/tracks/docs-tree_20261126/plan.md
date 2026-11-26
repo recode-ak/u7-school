@@ -152,7 +152,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - `docs --check` зелёный в `check` `dmg-ui`; листы ≤ 150 строк или `exempt` с причиной;
 - число тестов не выросло без нового поведения.
 
-## Фаза 8: `dmg-ui` — роли, скил, процесс UI, выпуск
+## Фаза 8: `dmg-ui` — роли, скил, процесс UI, выпуск [checkpoint: 2f13c13f7]
 
 Закрывает: ФР-5 (роль, скил), ФР-6, ФР-10 в части `dmg-ui`; критерий 3.
 
@@ -164,7 +164,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: `D-UI-125` — `dmg-ui` `a2154f6`; записи `DISC-UI-4` (`dmg-ui`), `DISC-9` (`dmg-core` `d98e777`, не запушен — уйдёт с релизом)
 - [x] Task: Ревью Ф8 (`dmg-reviewer` Opus `high`) и свежий читатель — отчёты и решения П-1…П-9 в [брифе](./slices/f8-roles.md), правки в `a2154f6`
 - [x] Task: Выпуск `v0.8.0`: `check`, `smoke`; push и тег — без запроса — `dmg-ui` `63f2b41` (`D-UI-126`), тег `v0.8.0` на GitHub; `smoke` с GitHub по тегу — ok, `sync` доставляет скил и обе роли
-- [ ] Task: Conductor - User Manual Verification 'Фаза 8' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 8' (Protocol in workflow.md)
 
 Критерии приёмки Ф8:
 - `dmg-ui-author` и `dmg-ux` не пересказывают листы (ревью);
