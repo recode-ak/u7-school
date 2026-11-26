@@ -282,3 +282,15 @@ describe('StreamAr.replaceContent (F-80)', () => {
     },
   );
 });
+
+describe('StreamAr.mentorId', () => {
+  it('отдаёт ментора потока', () => {
+    expect(restore('active').mentorId()).toBe(MENTOR);
+  });
+
+  it('ментор другого потока — другой идентификатор', () => {
+    const other = '77777777-7777-4777-8777-777777777778';
+
+    expect(restore('active', { mentorId: other }).mentorId()).toBe(other);
+  });
+});

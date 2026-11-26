@@ -29,6 +29,7 @@ export {
   type StreamPresence,
 } from './stream/uc/get-stream-presence.uc';
 export { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
+export { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
 export { ListStreamsUcDef } from './stream/uc/list-streams.uc';
 export { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';
 export { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';

@@ -196,6 +196,11 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.state.moduleId;
   }
 
+  /** Ментор, ведущий поток. */
+  mentorId(): string {
+    return this.state.mentorId;
+  }
+
   /** Принимает ли поток введённое кодовое слово; слова у потока нет — принимает любое. */
   acceptsEnrollmentKey(key?: string): boolean {
     const expected = this.state.enrollmentKey;

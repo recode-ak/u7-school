@@ -13,6 +13,7 @@ import { GetStreamLessonStepsUc } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUc } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
 import { GetStreamStepUc } from './stream/uc/get-stream-step.uc';
+import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
 import { ListStreamsUc } from './stream/uc/list-streams.uc';
 import { PreviewStreamContentSyncUc } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUc } from './stream/uc/sync-stream-content.uc';
@@ -56,6 +57,7 @@ export const streamMap = {
     findStreamByTelegramGroup: FindStreamByTelegramGroupUc,
     previewStreamContentSync: PreviewStreamContentSyncUc,
     syncStreamContent: SyncStreamContentUc,
+    listCourseMentors: ListCourseMentorsUc,
     enrollStudent: EnrollStudentUc,
     completeStep: CompleteStepUc,
     completeStudent: CompleteStudentUc,

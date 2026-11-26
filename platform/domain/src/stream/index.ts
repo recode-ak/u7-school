@@ -1,6 +1,7 @@
 // Domain слой модуля stream (@u7-scl/domain/stream)
 export * from './content-sync.types';
 export * from './contract';
+export * from './course-mentors.dqs';
 export * from './passed-modules.dqs';
 export * from './snapshot-diff.dqs';
 export * from './state';
