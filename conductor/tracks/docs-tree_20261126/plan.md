@@ -97,7 +97,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - после конвертации число и список ID решений совпадают с исходными;
 - `DebtChecker` и тесты каталога правил зелёные.
 
-## Фаза 5: `dmg-core` — `roles.refs` в `sync`
+## Фаза 5: `dmg-core` — `roles.refs` в `sync` [checkpoint: 5058f886f]
 
 Закрывает: ФР-3; код критерия 4.
 
