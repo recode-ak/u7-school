@@ -66,10 +66,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Red-тесты пакета (`dmg-test-designer`, Sonnet `high`) — в репо `dmg-ui`, коммит вместе с реализацией; отчёт — в брифе
 - [x] Task: Реализация в пакете (Opus): ядро беседы, `tg-bot`, пример учебного проекта, документы (`channel-package.md`, `story-screen-notification.md`, `decisions.md`, `llms.txt`) — `dmg-ui` `9532ec8`
 - [x] Task: Ревью и аудит (`dmg-reviewer` Opus `high`, `dmg-security-auditor`) — `error` нет, правки в `9532ec8`; хвосты для Ф6 — в брифе
-- [~] Task: Выпуск пакета
-    - [ ] `check` и `smoke` пакета зелёные; версия — минорная
-    - [ ] Push и тег — **с подтверждения Нурболата** (без таймаута)
-    - [ ] Подъём u7-school на новый тег, `bun install`, `dmg:sync`, `agents:sync`; `check` зелёный; SHA пакета — в коммите u7-school
+- [x] Task: Выпуск пакета — `v0.9.0` (`086134a`, D-UI-128)
+    - [x] `check` и `smoke` пакета зелёные; версия — минорная
+    - [x] Push и тег — **с подтверждения Нурболата** (без таймаута; q_g1oghl3dak — «пушь и ставь тег»)
+    - [x] Подъём u7-school на новый тег, `bun install`, `dmg:sync`, `agents:sync`; `check` зелёный; SHA пакета — в коммите u7-school
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
 Критерии приёмки Ф2:
