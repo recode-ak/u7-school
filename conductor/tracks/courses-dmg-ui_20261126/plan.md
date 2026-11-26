@@ -64,9 +64,9 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Telegram: `/start <код>` (лимит 64 знака), ссылка `t.me/<бот>?start=<код>`, `/link` в меню (П-4, П-6, П-9)
     - [x] Правила графа или проверки сборки (TG-04 + `link`); номер `D-UI-N` (следующий — 127) по `numbering.md`
 - [x] Task: Red-тесты пакета (`dmg-test-designer`, Sonnet `high`) — в репо `dmg-ui`, коммит вместе с реализацией; отчёт — в брифе
-- [~] Task: Реализация в пакете (Opus): ядро беседы, `tg-bot`, пример учебного проекта, документы (`channel-package.md`, `story-screen-notification.md`, `decisions.md`, `llms.txt`)
-- [ ] Task: Ревью и аудит (`dmg-reviewer` Opus `high`, `dmg-security-auditor`)
-- [ ] Task: Выпуск пакета
+- [x] Task: Реализация в пакете (Opus): ядро беседы, `tg-bot`, пример учебного проекта, документы (`channel-package.md`, `story-screen-notification.md`, `decisions.md`, `llms.txt`) — `dmg-ui` `9532ec8`
+- [x] Task: Ревью и аудит (`dmg-reviewer` Opus `high`, `dmg-security-auditor`) — `error` нет, правки в `9532ec8`; хвосты для Ф6 — в брифе
+- [~] Task: Выпуск пакета
     - [ ] `check` и `smoke` пакета зелёные; версия — минорная
     - [ ] Push и тег — **с подтверждения Нурболата** (без таймаута)
     - [ ] Подъём u7-school на новый тег, `bun install`, `dmg:sync`, `agents:sync`; `check` зелёный; SHA пакета — в коммите u7-school
