@@ -52,4 +52,4 @@ data/backup/
 data/backup-adhoc/
 
 # Граф приложения (`bun run graph`, D-96 пакета) — не коммитится
-/graph.json
+/.dmg/graph.json

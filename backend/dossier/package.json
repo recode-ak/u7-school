@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@u7-scl/domain": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.8.1"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.9.0"
   },
   "exports": {
     ".": "./src/index.ts"

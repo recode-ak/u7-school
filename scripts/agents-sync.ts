@@ -18,7 +18,7 @@ const ENVS: readonly AgentEnv[] = ['claude', 'pi'];
 export const SOURCE_DIR = '.agents-core/roles';
 /** Общий блок проекта, дописываемый в конец каждой роли (необязателен) */
 export const COMMON_FILE = '.agents-core/common.md';
-/** Общий блок пакета `dmg-core` — кладёт `dmg-core sync` (`dmg-core.json`) */
+/** Общий блок пакета `dmg-core` — кладёт `dmg-core sync` (`.dmg/config.json`) */
 export const DMG_COMMON_FILE = '.agents-core/dmg-core-common.md';
 export const TARGET_DIRS: Record<AgentEnv, string> = {
   claude: '.claude/agents',

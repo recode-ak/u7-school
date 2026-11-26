@@ -10,7 +10,7 @@ import { DomainArch, OpenSchoolArch } from './domain-arch';
 const ROOT = join(import.meta.dir, '..');
 
 describe('DomainArch.layout', () => {
-  it('каталоги слоёв — из gen dmg-core.json', () => {
+  it('каталоги слоёв — из gen .dmg/config.json', () => {
     expect(DomainArch.layout).toEqual({
       kernel: join(ROOT, 'platform/kernel/src'),
       domain: join(ROOT, 'platform/domain/src/{m}'),
@@ -66,11 +66,11 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
 
   beforeAll(async () => {
     const { workspaces } = await Bun.file(join(ROOT, 'package.json')).json();
-    const gen = await Bun.file(join(ROOT, 'dmg-core.json')).text();
+    const gen = await Bun.file(join(ROOT, '.dmg/config.json')).text();
     mono = Monorepo.create();
     mono
       .root({ name: 'u7-school', workspaces })
-      .file('dmg-core.json', gen)
+      .file('.dmg/config.json', gen)
       .file('conductor/debt/code.md', '# Долг кода\n')
       .unit('platform/kernel', {
         name: '@u7-scl/kernel',
@@ -174,11 +174,11 @@ describe('OpenSchoolArch: единица без оси', () => {
 
   beforeAll(async () => {
     const { workspaces } = await Bun.file(join(ROOT, 'package.json')).json();
-    const gen = await Bun.file(join(ROOT, 'dmg-core.json')).text();
+    const gen = await Bun.file(join(ROOT, '.dmg/config.json')).text();
     mono = Monorepo.create();
     mono
       .root({ name: 'u7-school', workspaces })
-      .file('dmg-core.json', gen)
+      .file('.dmg/config.json', gen)
       .unit('platform/kernel', {
         name: '@u7-scl/kernel',
         exports: { '.': './src/index.ts' },

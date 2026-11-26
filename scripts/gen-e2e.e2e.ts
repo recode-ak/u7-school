@@ -22,7 +22,7 @@ import { OpenSchoolArch } from './domain-arch';
 const REPO = join(import.meta.dir, '..');
 const MODULE = 'genprobe';
 const LAYOUT = await GenLayout.read(REPO);
-/** Пути среза от корня проекта — из `gen` `dmg-core.json`. */
+/** Пути среза от корня проекта — из `gen` `.dmg/config.json`. */
 const DOMAIN = relative(REPO, LAYOUT.domainDir(MODULE));
 const PACKAGE = relative(REPO, LAYOUT.package(MODULE)?.dir ?? '');
 const APP_DEF = relative(REPO, LAYOUT.appDefFile() ?? '');
@@ -56,7 +56,7 @@ function copyProject(): void {
   for (const file of [
     'package.json',
     'tsconfig.json',
-    'dmg-core.json',
+    '.dmg/config.json',
     'conductor/debt/code.md',
   ]) {
     mkdirSync(dirname(join(project, file)), { recursive: true });
