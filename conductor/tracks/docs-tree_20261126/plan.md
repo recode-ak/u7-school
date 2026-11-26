@@ -80,7 +80,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - `bun src/cli/main.ts docs --check` выдаёт нарушения дерева `dmg-core` списком (в `check` — с Ф6);
 - проверка ссылок и якорей — в одном месте.
 
-## Фаза 4: `dmg-core` — реестры по ID: проверка и `docs show`
+## Фаза 4: `dmg-core` — реестры по ID: проверка и `docs show` [checkpoint: daf02c6c8]
 
 Закрывает: ФР-2а (код, реестры `dmg-core`); предпосылка критерия 9.
 
