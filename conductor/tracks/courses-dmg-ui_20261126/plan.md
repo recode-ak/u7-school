@@ -46,7 +46,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Каркас модуля `courses` (`dmg-core gen`, Sonnet — П-5 брифа) `f3dbe8ff6`
     - [x] Маркер `// gen:exports` в `platform/ui/src/index.ts` (набор и оболочка — руками, П-1 брифа); тесты `school` — свой набор (П-3)
     - [x] `gen ui-module courses` — **перенесён первым шагом Ф3** (П-8 брифа Ф1): пустой модуль в наборе — UI-37, пакеты `frontend/courses` без модуля в наборе — ARC-13
-- [ ] Task: Ревью Ф1 (`dmg-reviewer`, Opus)
+- [x] Task: Ревью Ф1 (`dmg-reviewer`, Opus) `fa401e940`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 Критерии приёмки Ф1:
