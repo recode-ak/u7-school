@@ -16,7 +16,7 @@
 | П-8 | `/link` | Новый вид сигнала `link`. Есть живой экран — адрес экземпляра → `codec.encode` → код → `store.put` → заметка с URL (текст `CONVERSATION_TEXTS.link` + URL одной строкой). Повтор — тот же URL. Состояние беседы не меняется (как `help`): экземпляр, путь, черновик, ссылки таблицы. Нет живого экрана (до входа, после выхода в старый механизм) — заметка «Здесь нет экрана для ссылки.». В ссылку идёт **только адрес** (экран и параметры), не состояние экрана и не путь | Р-8 (б); состояние — данные открывшего, другой человек получает свой экран по своим правам | — |
 | П-9 | Telegram `/link` | `link` — зарезервированная команда беседы, как `cancel`, `back`, `help` (TG-04 дополняется `link`). `TelegramMenu` публикует зарезервированные команды, если проект дал им описание: `TelegramMenuSpec.reserved?: { link?, help?, cancel?, back? }` (описание 1–256, иначе бросок сборки) — после команд точек `menu` | ФР-8: `/link` в меню бота; D-UI-107 «`/help` пакет не публикует» — сохраняется по умолчанию | — |
 | П-10 | Лог | Выдача и открытие ссылки — `info` без кода, адреса и параметров (ERR-07): вид (`link-issued`, `link-opened`, `link-rejected` с причиной `format`/`unknown`/`address`/`port`) и мессенджер | Параметры адреса — данные человека | — |
-| П-11 | Номер решения | `D-UI-N`, следующий номер — 127 ([numbering.md](../../../architecture/numbering.md): серия `D-UI-<n>` — `dmg-ui`, последний `D-UI-126`) | — | — |
+| П-11 | Номер решения | `D-UI-127` ([numbering.md](../../../architecture/numbering.md): серия `D-UI-<n>` — `dmg-ui`, последний `D-UI-126`) | — | — |
 
 Правила графа: новых правил нет — TG-04 дополняется `link`. Проверки сборки: формат `username` у `TelegramLinks`; описания `reserved` у `TelegramMenu`. Правило «у приложения со ссылками есть хранилище» не нужно — `links` задаёт сборка узла, графа оно не касается.
 
@@ -27,7 +27,7 @@
 - `packages/chat-ui/src/conversation/memory-link-store.ts` — `MemoryLinkStore` рядом с `MemoryConversationStore`, экспорт `dmg-ui/chat-ui`.
 - `packages/tg-bot/src/` — `TelegramSignals` (`/start <код>`, `/link`), `RESERVED_COMMANDS`, TG-04, `TelegramMenu.reserved`, `TelegramLinks`.
 - `packages/example/` — учебный проект: `links` в сборке бесед, тест «выдать ссылку → открыть у другого».
-- Документы: `docs/decisions.md` (D-UI-N, пометки «Уточнено» у D-UI-64 и D-UI-107), `docs/guides/channel-package.md` (сигналы `open`, `link`, `enter.param`), `docs/guides/telegram.md` (`/start <код>`, `/link`, меню), `docs/guides/story-screen-notification.md` (пути к экрану: ссылка и вход по адресу), `docs/reference/rules.md` (TG-04), `llms.txt`/оглавления — если появился новый лист.
+- Документы: `docs/decisions.md` (D-UI-127, пометки «Уточнено» у D-UI-64 и D-UI-107), `docs/guides/channel-package.md` (сигналы `open`, `link`, `enter.param`), `docs/guides/telegram.md` (`/start <код>`, `/link`, меню), `docs/guides/story-screen-notification.md` (пути к экрану: ссылка и вход по адресу), `docs/reference/rules.md` (TG-04), `llms.txt`/оглавления — если появился новый лист.
 
 Вне границ: `core` (адрес и кодек не меняются), `web-ui`, u7-school (кроме подъёма тега в задаче выпуска), файловое хранилище ссылок (Ф6).
 
@@ -66,7 +66,7 @@
 4. Коллизия кода в хранилище — отказ без перезаписи.
 5. `TelegramSignals`: `/start <код>` → `enter` с `param`; ключ `link` таблицы главнее; `/link` → сигнал `link`; апдейт никогда не даёт `open`. TG-04 ловит `link`. Меню публикует `reserved` с описаниями, без них — как раньше.
 6. Учебный проект: выдать ссылку одному собеседнику, открыть у другого — тест зелёный.
-7. `D-UI-N` и документы описывают вход по адресу, код, порт, `/link`; `bun run check` (с `docs:check`) и `bun run smoke` пакета зелёные.
+7. `D-UI-127` и документы описывают вход по адресу, код, порт, `/link`; `bun run check` (с `docs:check`) и `bun run smoke` пакета зелёные.
 
 ## Правила
 
@@ -108,7 +108,7 @@ TST-08: удалений нет; дублей вне границ нет.
 
 ### Отчёт автора реализации (Opus, 2026-11-27)
 
-Новые: `chat-ui/src/conversation/{link-codes,memory-link-store,screen-links}.ts`, `tg-bot/src/entries/telegram-links.ts`. Изменены: беседа (`conversation`, `conversations`, `.types`, `.const`, `-log`), `chat-ui/src/index.ts`; `tg-bot` — `telegram-signals`, `telegram-entries.{const,types}`, `telegram-menu`, `telegram-reserved.rule`, `index.ts`; пример — `example-bot{,.types}.ts`, `main.ts`. Документы: `decisions.md` (D-UI-N; «Уточнено» у D-UI-43, D-UI-64, D-UI-107), `channel-package.md`, `telegram.md`, `story-screen-notification.md`, `rules.md` (TG-04); сверх — `messenger-package.md`, `frontend-tasks-fields.md`, `telegram-checks.md` (устаревшее про `help`, нет `link`).
+Новые: `chat-ui/src/conversation/{link-codes,memory-link-store,screen-links}.ts`, `tg-bot/src/entries/telegram-links.ts`. Изменены: беседа (`conversation`, `conversations`, `.types`, `.const`, `-log`), `chat-ui/src/index.ts`; `tg-bot` — `telegram-signals`, `telegram-entries.{const,types}`, `telegram-menu`, `telegram-reserved.rule`, `index.ts`; пример — `example-bot{,.types}.ts`, `main.ts`. Документы: `decisions.md` (D-UI-127; «Уточнено» у D-UI-43, D-UI-64, D-UI-107), `channel-package.md`, `telegram.md`, `story-screen-notification.md`, `rules.md` (TG-04); сверх — `messenger-package.md`, `frontend-tasks-fields.md`, `telegram-checks.md` (устаревшее про `help`, нет `link`).
 
 Сверх брифа: класс исполнения — `ScreenLinks`; типы `ConversationLinks`, `LinkRejection`; константы `LINK_CODE_LENGTH`, `BOT_USERNAME`; `param = ''` — нет параметра; предел `open.address` и `enter.param` — `JSON.stringify` ≤ `MAX_SIGNAL_TEXT`; `open` пишет `link-opened`/`link-rejected` с `kind: 'open'`; тексты ссылок проект не переопределяет (`texts` не расширен); `LinkCodes` наружу не выведен (хватает `LINK_CODE`); пример не публикует `reserved` в меню; коллизия — одна запись `error`.
 
@@ -120,13 +120,13 @@ TST-08: удалений нет; дублей вне границ нет.
 
 ### Отчёт `dmg-reviewer` (Opus `high`, 2026-11-27)
 
-`error` — нет. `warning`: каноника `LinkCodes` расходится с JSON-кругом хранилища (`undefined` в параметрах → ложная коллизия и смена кода после `wake`); не покрыта ветка «снимок не восстановлен, а `open`/`enter` с кодом исполняются» (`conversation.ts:294`); сквозные тесты примера дублируют нижний уровень, один назван шире проверки; дубли в `telegram-signals.test.ts` (`:1341`≡`:266`, `:1335`≡`:222`); в D-UI-N нет «Что сломано»; `П-N` брифа в комментариях тестов пакета. `note`: «Сценарии» в D-UI-N; тексты ссылок не переопределяются проектом (`texts`); не покрыты `/start <код>` без точки `/start`, `param = ''`, бросок `url`; общие механизмы (отсев `id`, пределы `peer`) повторены для новых видов; слабые тесты (TST-09); порядок `reserved` в меню не описан; TG-06 не считает `reserved`; «Переиграть» D-UI-N называет константы неточно; длина кода задана дважды; имя поля `links` в беседе совпадает со спекой; JSDoc не переформатирован. Кандидат в машинную проверку — `П-\d+` в `checks/track-references.ts`. Дубль вне границ: нет.
+`error` — нет. `warning`: каноника `LinkCodes` расходится с JSON-кругом хранилища (`undefined` в параметрах → ложная коллизия и смена кода после `wake`); не покрыта ветка «снимок не восстановлен, а `open`/`enter` с кодом исполняются» (`conversation.ts:294`); сквозные тесты примера дублируют нижний уровень, один назван шире проверки; дубли в `telegram-signals.test.ts` (`:1341`≡`:266`, `:1335`≡`:222`); в D-UI-127 нет «Что сломано»; `П-N` брифа в комментариях тестов пакета. `note`: «Сценарии» в D-UI-127; тексты ссылок не переопределяются проектом (`texts`); не покрыты `/start <код>` без точки `/start`, `param = ''`, бросок `url`; общие механизмы (отсев `id`, пределы `peer`) повторены для новых видов; слабые тесты (TST-09); порядок `reserved` в меню не описан; TG-06 не считает `reserved`; «Переиграть» D-UI-127 называет константы неточно; длина кода задана дважды; имя поля `links` в беседе совпадает со спекой; JSDoc не переформатирован. Кандидат в машинную проверку — `П-\d+` в `checks/track-references.ts`. Дубль вне границ: нет.
 
 ### Отчёт `dmg-security-auditor` (Opus, 2026-11-27)
 
 `error` — нет; допуск через код и `param` не обходится (экран открывается от имени открывшего), в порт попадает только код по формату, коллизия не перезаписывает, лог без данных, апдейт не даёт `open`. `warning`: формат кода гарантирует только беседа — файловое хранилище Ф6 должно проверять `LINK_CODE` само; рост хранилища без предела может вызвать один человек; бросок `links.url` без теста. `note`: оракул существования ссылки (код без соли) — принять или HMAC; персональные данные в хранилище (параметры адреса) — живые данные проекта; `LinkCodes.of` вне `try`; сверка адресов не по JSON; ссылка на экран-подтверждение с подставленными параметрами (П-1).
 
-Решения оркестратора: все `warning` и `note` ревью — автору на правку (каноника JSON-кругом, тесты, удаление дублей по TST-08, D-UI-N «Что сломано»/«Отвергнуто: HMAC»/«Цена», порядок `reserved`, проверка 100 команд, `П-\d+` в `track-references`); тексты ссылок проектом не переопределяются — оставлено (u7-school тексты не меняет). Аудит: `LinkCodes.of` в `try`, тест `url`, контракт `LinkStore` (формат проверяет и хранилище, `get` — JSON-данные) — автору; HMAC отвергнут (наличие ссылки не секрет, прав код не даёт).
+Решения оркестратора: все `warning` и `note` ревью — автору на правку (каноника JSON-кругом, тесты, удаление дублей по TST-08, D-UI-127 «Что сломано»/«Отвергнуто: HMAC»/«Цена», порядок `reserved`, проверка 100 команд, `П-\d+` в `track-references`); тексты ссылок проектом не переопределяются — оставлено (u7-school тексты не меняет). Аудит: `LinkCodes.of` в `try`, тест `url`, контракт `LinkStore` (формат проверяет и хранилище, `get` — JSON-данные) — автору; HMAC отвергнут (наличие ссылки не секрет, прав код не даёт).
 
 ### Хвосты для Ф6 (бриф Ф6 учитывает)
 
