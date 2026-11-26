@@ -82,13 +82,13 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-2 (желания), ФР-4, ФР-10 (желания), критерий 2 (часть).
 
 - [x] Task: Бриф Ф3 (Opus): состав сторис по критериям, «было → стало» (Р-2, Р-6), выход «Продолжить анкету» с `courseId` — [slices/f3-wishes.md](./slices/f3-wishes.md), П-1…П-10
-    - [ ] Шаг доменной роли: `visible: true` у шести UC (П-5 брифа Ф3)
-    - [ ] Первый шаг среза — каркас `courses` по разделу «Каркас» брифа Ф1 (п. 2–5, П-8): `gen ui-module courses runners/u7-bot`, доводка, `check` пакетов с `--pass-with-no-tests`, раздельные `of` / `ofSet` в `OpenSchoolBotCodes`; в набор — вместе с первой сторис
-- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`)
-    - [ ] `RuntimeKit`: выразить (без анкеты / с анкетой), `pending` → «продолжить анкету», `expressed` / `confirmed` → отмена с подтверждением, уже отменено; желание модуля (новое и `already-exists`)
-    - [ ] Примеры и снимки, CH-01
-- [ ] Task: Реализация (`dmg-ui-author`, Sonnet): Def, код экранов, представления `chat`, примеры
-- [ ] Task: Ревью Ф3 (`dmg-reviewer`, Opus `high`) — эталон для Ф4–Ф6
+    - [x] Шаг доменной роли: `visible: true` у шести UC (П-5 брифа Ф3) — в коммите среза (UI-11)
+    - [x] Первый шаг среза — каркас `courses` по разделу «Каркас» брифа Ф1 (п. 2–5, П-8): `gen ui-module courses runners/u7-bot`, доводка, `check` пакетов с `--pass-with-no-tests`, раздельные `of` / `ofSet` в `OpenSchoolBotCodes`; в набор — вместе с первой сторис
+- [x] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`) — 58 red, по ревью 24, коммит вместе с реализацией `4dc2760`
+    - [x] `RuntimeKit`: выразить (без анкеты / с анкетой), `pending` → «продолжить анкету», `expressed` / `confirmed` → отмена с подтверждением, уже отменено; желание модуля (новое и `already-exists`)
+    - [x] Примеры и снимки, CH-01
+- [x] Task: Реализация (`dmg-ui-author`, Sonnet): Def, код экранов, представления `chat`, примеры `4dc2760`
+- [x] Task: Ревью Ф3 (`dmg-reviewer`, Opus `high`) — эталон для Ф4–Ф6; `error` нет, major закрыты до коммита `4dc2760`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
 
 Критерии приёмки Ф3:
