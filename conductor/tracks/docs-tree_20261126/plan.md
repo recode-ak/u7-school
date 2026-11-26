@@ -127,8 +127,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check` — `eeb9914`: `docs:check` в `check`; конфиг не нужен — отличий от умолчаний нет (бриф, Р-Ф6-14)
 - [x] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно (+ `dmg-reviewer` Opus) — правки `a264d21`, `9f81501`; отчёты и решения П-1…П-7 — в [брифе](./slices/f6-tree.md)
 - [x] Task: `D-114` — итог (бюджеты, что в `exempt`) — `dmg-core` `48145c3`
-- [ ] Task: Выпуск `v0.10.0`: `check`, `e2e`, `docs:covers --strict`, версия; push и тег — без запроса
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
+- [x] Task: Выпуск `v0.10.0`: `check`, `e2e`, `docs:covers --strict`, версия; push и тег — без запроса — `dmg-core` `bcc1716`, тег `v0.10.0` на GitHub; установка из git по тегу проверена (каркас `init` — `check` зелёный, `docs --check`, `docs show` у потребителя)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
 
 Критерии приёмки Ф6:
 - `docs --check` зелёный в `check` пакета; `llms.txt` ≤ 50 строк;
