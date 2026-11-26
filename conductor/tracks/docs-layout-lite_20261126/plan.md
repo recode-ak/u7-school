@@ -43,10 +43,10 @@ Spec — [spec.md](./spec.md). Трек только документации: `
 
 Закрывает: ФР-4…ФР-8; критерии 1–7.
 
-- [ ] Task: Определение сверено с кодом (ФР-5; `general-purpose` Sonnet → приёмка Opus)
-    - [ ] `product.md`: роли, модули, каналы — по `AppDef`, `platform/domain`, раннерам; имя Open School; неиспользуемое (REST Elysia, CLI) — удалить
-    - [ ] `tech-stack.md`: только то, что есть в `package.json` и коде
-    - [ ] `product-guidelines.md`: сверка с кодом и `docs/ux.md`, повторы — ссылкой
+- [x] Task: Определение сверено с кодом (ФР-5; `general-purpose` Sonnet → приёмка Opus) `effd1d2`
+    - [x] `product.md`: роли, модули, каналы — по `AppDef`, `platform/domain`, раннерам; имя Open School; неиспользуемое (REST Elysia, CLI) — удалить
+    - [x] `tech-stack.md`: только то, что есть в `package.json` и коде
+    - [x] `product-guidelines.md`: сверка с кодом и `docs/ux.md`, повторы — ссылкой
 - [ ] Task: Roadmap — только будущее (ФР-6; `general-purpose` Sonnet → приёмка Opus)
     - [ ] `roadmap.md`: убрать «Выполнено» и ✅-пункты, таблицу `dmg-core` по этапам — только несделанное
     - [ ] `dmg-ui-design.md`, `dmg-ui-entry.md`: открытое — в заготовки треков или `roadmap/discussion.md`; файл без остатка удалить
