@@ -99,6 +99,6 @@ bun run scripts/pi-role.ts migrator /path/to/prompt.md --label F2-migrator-app [
 
 ## 6. Связанные файлы
 
-- [agents.md](./agents.md) §8 (среды), §10 (расход токенов), роли — `.pi/agents/`.
+- [environments.md](./environments.md) (среды), [token-economy.md](./token-economy.md) (расход токенов), роли — `.pi/agents/`.
 - [deepseek-ab-2026-11.md](../research/deepseek-ab-2026-11.md) — эксперимент, ошибки, данные.
 - `scripts/pi-role.ts` — запуск роли и учёт.

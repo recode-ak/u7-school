@@ -16,17 +16,16 @@
 | **migrator** | проект | `platform/domain`, `backend/<m>`, точечно вызывающие stories |
 | **dmg-test-designer** | `dmg-core` | `*.test.ts` среза |
 | **dmg-tech-lead**, **dmg-data-keeper**, **dmg-reviewer** | `dmg-core` | только чтение; бриф пишет orchestrator |
-| **documentarian**, **dmg-security-auditor** (пилот) | проект | только чтение |
-| **dmg-ui-author** (пилот) — знания проекта `roles.refs` ([frontend.md](./frontend.md)), поведение — `.agents-core/common.md` | `dmg-ui` | описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `runners/<r>/src/bridge/` (D-OS-7) |
-| **dmg-ux** (пилот) — знания проекта `roles.refs` | `dmg-ui` | только чтение; вызывается на постановке |
+| **documentarian**, **dmg-security-auditor** (пилот; в процессе пакета — `access-auditor`) | проект | только чтение |
+| **dmg-ui-author** (пилот) | `dmg-ui` | описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `runners/<r>/src/bridge/` (D-OS-7) |
+| **dmg-ux** (пилот) | `dmg-ui` | только чтение; вызывается на постановке |
 
-Пилот, волны и встраивание ролей — [agent-roles.md](./agent-roles.md); роли людей и правило имён (`dmg-*` — агент, без префикса — человек) — [team-roles.md](./team-roles.md).
+Что проект даёт роли пакета (`roles.refs`, общий блок), пилот, волны и встраивание — [agent-roles.md](./agent-roles.md); роли людей и правило имён (`dmg-*` — агент, без префикса — человек) — [team-roles.md](./team-roles.md).
 
 ## 2. Гейт
 
 - **Генератор** — `bun run gen <kind> …` (раскладка проекта — [naming.md](./naming.md)): агент заполняет заготовку, а не придумывает форму.
-- **Машинный гейт** — `bun run check` (lint, типы, тесты, `arch:check`, копии ролей, `docs:check`). Запускает orchestrator сам, отчёту агента не верит; хук завершения субагента гоняет гейт по затронутым пакетам ([environments.md](./environments.md)).
-- **Ratchet** — повторяющееся замечание ревьюера → машинная проверка → правило каталога меняет способ проверки ([rules.md](./rules.md)).
+- **Машинный гейт** — `bun run check` (lint, типы, тесты, `arch:check`, копии ролей, `docs:check`); хук завершения субагента гоняет гейт по затронутым пакетам ([environments.md](./environments.md)). Новая машинная проверка по ratchet — правило проекта в [rules.md](./rules.md).
 
 ## 3. Срез в проекте
 
@@ -56,7 +55,7 @@
 
 ## 5. Артефакты передачи
 
-- **Бриф среза** — `conductor/tracks/<track>/slices/<slice>.md`: границы, список Def и реализаций, сохраняемое поведение (для migrator), критерии приёмки, применимые ID правил.
+- **Бриф среза** — `conductor/tracks/<track>/slices/<slice>.md`: границы, список Def и реализаций, «было → станет», сохраняемое поведение (для migrator), критерии приёмки, применимые ID правил, риски, открытые вопросы. Без кода (имена и сигнатуры Def — можно).
 - **Прототип** ([phase-modes.md](./phase-modes.md)) — патч и скрипты в scratchpad, в git не попадают. В бриф идёт раздел «Прототип»: вопрос или задача, вывод, пути к патчам, ловушки.
 - **Отчёт автора** — в конце брифа, по формату общего блока ролей.
 - **Отчёт ревьюера** — там же: `ID | файл:строка | суть | severity`.

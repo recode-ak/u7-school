@@ -21,7 +21,7 @@
 | **dmg-tech-lead**, **dmg-test-designer** | `dmg-core` | эталон `wish`, раскладка проекта — общий блок |
 | **dmg-data-keeper** | `dmg-core` | `data/`, `docs/backup.md`, правило данных `AGENTS.md` — общий блок |
 | **dmg-security-auditor**, **documentarian** | проект (пилот) | охват документов проекта — текстом вызова |
-| **methodist** | проект | `conductor/guides/lesson-design.md` |
+| **methodist** — контент курса по правилам обучения, отчёт по уроку и mentor-файлам | проект | `conductor/guides/lesson-design.md` |
 | **dmg-ui-author** | `dmg-ui` (с 0.7.0) | `roles.refs` ([frontend.md](./frontend.md), [naming.md](./naming.md)), поведение — `.agents-core/common.md` |
 
 ## 3. Место в процессе проекта
@@ -29,7 +29,7 @@
 - **Постановка** (`conductor-newtrack`): цепочка ролей — процесс `dmg-core` § 3.1; `dmg-architect` — по триггеру: новое хранилище, транспорт, внешняя система, процесс ОС, удалённый UI, заметный объём или время. Над spec трека — [моделирование фичи](./feature-modeling.md). Для чистого переноса модуля (поведение и устройство не меняются) не вызываются.
 - **Приёмка персоной** (кандидат, решается при внедрении волны 3).
 - **Планирование и реализация** — `conductor-newtrack` и `conductor-implement` ([agents.md](./agents.md) § 3–4). Мост перехода у следующих контроллеров — `dmg-ui-author` в объёме брифа: строка выхода и мост-контроллер по образцу школы.
-- **Условные проверки после гейта** — по путям в diff (триггеры — в описаниях ролей); со временем триггер проверяет `scripts/agent-gate.ts`.
+- **Условные проверки после гейта** — по путям в diff (триггеры — в описаниях ролей); подсказку `dmg-data-keeper` уже даёт `scripts/agent-gate.ts`, для `dmg-security-auditor` — пока нет.
 - **После фазы** — `documentarian`, если фаза меняла документы пакета или гайды.
 
 ## 4. Порядок внедрения

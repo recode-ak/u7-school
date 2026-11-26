@@ -23,7 +23,7 @@
 ## Процесс агентов
 
 - [agents.md](./agents.md) — ведёшь трек оркестратором: кто куда пишет, гейт, связь с conductor
-- [phase-modes.md](./phase-modes.md) — выбираешь режим фазы или ведёшь спайк и прототип
+- [phase-modes.md](./phase-modes.md) — назначаешь режим фазы в плане или ведёшь спайк и прототип
 - [environments.md](./environments.md) — работаешь в Claude Code или pi, передаёшь трек между средами
 - [token-economy.md](./token-economy.md) — выбираешь модель и усилие шага, сжимаешь или сбрасываешь сессию
 - [agent-roles.md](./agent-roles.md) — добавляешь, встраиваешь или обкатываешь роль агента

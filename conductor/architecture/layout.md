@@ -13,7 +13,7 @@
 | Фреймворк | `dmg-core`, `dmg-ui` — по git-тегу (D-61), в проекте только для чтения; как править — [platform-edit.md](./platform-edit.md) |
 | Платформа приложения | `@u7-scl/kernel` (`platform/kernel`, D-OS-3); `@u7-scl/domain` (`platform/domain/src/<m>`, вход модуля — `@u7-scl/domain/<m>/contract`); описание фронта `@u7-scl/ui` (`platform/ui/src`, D-OS-7) |
 | Реализации: бэк | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
-| Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`); сейчас `frontend/school/{logic,chat}` (D-OS-7); как устроен — [frontend.md](./frontend.md) |
+| Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`); сейчас `frontend/school/{logic,chat}` (D-OS-7); канал бота Telegram в проекте — `chat` (D-OS-2), web-канал (`web-ui`) не подключён; как устроен — [frontend.md](./frontend.md) |
 | Раннеры | сборка `@u7-scl/assembly` (`runners/assembly`, D-OS-4); процесс бота `@u7-scl/bot` (`runners/u7-bot`: оболочка канала `src/ui/`, мост `src/bridge/`, старый UI `src/legacy-ui/` — D-OS-5, `C-DEBT-58`); операции — через `appApi` |
 
 `authoring/*` — инструменты авторов контента вне осей (проверяются как раннеры, ARC-08). Как правила с ID ложатся на пакеты — [rules.md](./rules.md).
