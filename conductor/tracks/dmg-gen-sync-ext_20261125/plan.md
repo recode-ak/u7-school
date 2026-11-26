@@ -99,7 +99,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - критерий 1 spec в части `gen`: вид фикстуры генерирует файлы, конфликт имени — отказ;
 - ядро `gen` не содержит имён видов `dmg-ui` (`rg`).
 
-## Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`
+## Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0` [checkpoint: ed74e0663]
 
 - [x] Task: Документы (`documentarian`) (`dmg-core` `1822e40`, `da78709`)
     - [x] Гайд расширения `gen`/`sync` рядом с `graph-extension.md`: `providers`, вход `<пакет>/dmg-core`, `skills/`, `agents/roles/`, `layers`, метка, конфликты, `stale`; образец — фикстура
