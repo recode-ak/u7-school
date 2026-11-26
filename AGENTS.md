@@ -29,7 +29,7 @@
 | как задумано приложение | `docs/index.md`: UX, концепции модулей (`platform/domain/docs/`, `platform/ui/docs/`) |
 | что есть сейчас | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `conductor/architecture/layout.md` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
-| что планируется | `conductor/roadmap.md`, долг — `conductor/debt/README.md` |
+| что планируется | `conductor/roadmap.md`, долг — `conductor/debt/README.md`, обсуждение — `conductor/roadmap/discussion.md` |
 | как сделать артефакт вида | скил `architecture` → скил пакета → гайд вида |
 | как делать в этом проекте | `conductor/index.md` (процесс, `workflow.md`), `conductor/architecture/index.md` (устройство, процесс агентов) |
 
