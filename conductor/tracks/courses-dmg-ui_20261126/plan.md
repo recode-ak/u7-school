@@ -28,7 +28,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 ---
 
-## Фаза 1: Основа — спайк, каркас, менторы курса
+## Фаза 1: Основа — спайк, каркас, менторы курса [checkpoint: 7750cb0]
 
 Закрывает: ФР-1, Р-9, Р-10; предпосылки критериев 2–4.
 
@@ -47,7 +47,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Маркер `// gen:exports` в `platform/ui/src/index.ts` (набор и оболочка — руками, П-1 брифа); тесты `school` — свой набор (П-3)
     - [x] `gen ui-module courses` — **перенесён первым шагом Ф3** (П-8 брифа Ф1): пустой модуль в наборе — UI-37, пакеты `frontend/courses` без модуля в наборе — ARC-13
 - [x] Task: Ревью Ф1 (`dmg-reviewer`, Opus) `fa401e940`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 Критерии приёмки Ф1:
 - в брифе — ответы на (а) и (б) с выводом запуска;
