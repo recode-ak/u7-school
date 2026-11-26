@@ -68,10 +68,6 @@
         "reason": "документы живых треков: spec, план и брифы растут с треком и уходят в архив при закрытии — постоянное исключение процесса"
       },
       {
-        "path": "conductor/workflow.md",
-        "reason": "трек `docs-layout`: перенос и разрез"
-      },
-      {
         "path": "conductor/guides/lesson-design.md",
         "reason": "трек `docs-layout`: перенос и разрез"
       },

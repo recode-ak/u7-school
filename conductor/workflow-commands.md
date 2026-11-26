@@ -1,0 +1,59 @@
+# Команды и коммиты
+
+Справочник к [workflow.md](./workflow.md): чем проверять и как оформлять коммит.
+
+## Команды
+
+```bash
+bun install                 # зависимости
+
+bun run check               # гейт перед коммитом: всё ниже разом
+bun run dmg:check           # копии ролей и скилов пакетов (dmg-core sync --check)
+bun run agents:check        # копии ролей по средам (claude, pi)
+bun run docs:check          # дерево документации: бюджеты, подписи, ссылки, ID
+bun run lint                # biome, только проверка
+bun run format              # biome с автофиксом
+bun run tslint              # tsc --noEmit
+bun run arch:check          # правила раскладки и зависимостей
+bun test                    # тесты; CI=true — однократно
+bun test --coverage         # покрытие — сигнал, порога нет
+
+bun run graph               # граф приложения (dmg-core graph)
+bun run scripts/agent-gate.ts   # гейт по затронутым пакетам — после субагента
+```
+
+Пакет workspace — путь каталога: `platform/<p>`, `backend/<m>`, `frontend/<m>/<слой>`, `runners/<r>`, `authoring/<p>`.
+
+```bash
+bun run test:w <путь>       # тесты пакета
+bun run lint:w <путь>       # biome пакета
+bun run tslint:w <путь>     # tsc пакета
+bun run check:w <путь>      # все три
+```
+
+Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([guides/test-worlds.md](./guides/test-worlds.md)). Данные и прод — команды и запреты в `AGENTS.md` («Сервер и данные пользователей»).
+
+## Коммит
+
+```
+<тип>(<область>): <описание по-русски>
+
+[тело: что и почему]
+
+Co-Authored-By: <модель> <noreply@anthropic.com>
+```
+
+| Тип | Когда |
+|---|---|
+| `feat` | новая функциональность |
+| `fix` | исправление бага |
+| `refactor` | изменение кода без смены поведения |
+| `test` | только тесты |
+| `docs` | только документация |
+| `chore` | обслуживание, `chore(release)` — релиз |
+| `wip` | передача посреди задачи при красном `check` (скил `conductor-implement`, «Остановка») |
+| `conductor(plan\|checkpoint\|summary)` | отметки плана, контрольная точка, итог трека |
+
+- Коммит — при зелёном `bun run check` (кроме `wip`); к коммиту задачи — git note со сводкой.
+- Автор — глобальная настройка git; опубликованную историю не переписывать.
+- Push — только релиз ([workflow-release.md](./workflow-release.md)); промежуточные коммиты не пушатся.
