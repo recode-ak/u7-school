@@ -230,7 +230,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: `summary.md`: замер до/после, решения без ответа, список правок в `courses` (бриф, план, ссылки); заготовка `docs-layout` — дополнить итогом; `queue.md` `d9a312ff5`
 - [x] Task: Ревью финала (`dmg-reviewer` Opus) `acd1234dc`
     - 2 major (числа замера устарели, путь UX без скила `architecture`), 7 minor, 2 question — закрыты; критерии 1–10 закрыты; разбор — `summary-tails.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md)
 
 Критерии приёмки Ф11:
 - критерии spec 1–10 закрыты;
