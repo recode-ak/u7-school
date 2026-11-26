@@ -107,9 +107,9 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] `graph.json` → `.dmg/graph.json` — перечень мест в `slices/phase-1.md`, «Документы для Ф4»; `project-config.ts` — в `covers:`
     - Итог: гайд `docs/guides/provider-extension.md`; автор — `general-purpose` Sonnet (`documentarian` только читает), сверка — `documentarian` Sonnet: 1 error (`ProviderPackage` — только тип), 3 warn — закрыты оркестратором. `dmg-core.json` вне `decisions.md` — только как «прежний путь» в тексте отказа (`README.md`, `agents/README.md`, `guides/project.md`, `reference/naming.md`) — отступление от критерия, принято.
 - [x] Task: Решение `D-113` в `docs/decisions.md` (со «Сценариями» и «Ценой») (`dmg-core` `fe2aaac`)
-- [~] Task: Версия `0.9.0`, `check`, `e2e`, коммит; тег и push — вопрос Нурболату без таймаута
-    - Версия — `dmg-core` `834e52e`; `check` 2359 / 0 / 187, `e2e: ok`; тег и push — ждут ответа
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`' (Protocol in workflow.md)
+- [x] Task: Версия `0.9.0`, `check`, `e2e`, коммит; тег и push — вопрос Нурболату без таймаута
+    - Версия — `dmg-core` `834e52e`; `check` 2359 / 0 / 187, `e2e: ok`; тег `v0.9.0` и push `main` — по ответу Нурболата (`q_7ugfd3n7bn`, A)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: `dmg-core` — документы, `D-113`, `v0.9.0`' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` (с `docs:covers`, `docs:jsdoc`) и `e2e` зелёные;
