@@ -40,9 +40,9 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Вопрос (б): прав хватает (ответ из кода); блокер — `visible` у UC чтения (П-7, Ф3–Ф5)
     - [x] Место и `dependsOn` UC «менторы курса»: `stream`, `listCourseMentors`, `callers: ['system']` (П-2), новых связей нет
     - [x] Вывод спайка — в бриф, код спайка выбрасывается
-- [ ] Task: UC «менторы курса» (Стандарт домена)
-    - [ ] Red-тесты UC (`dmg-test-designer`, Sonnet)
-    - [ ] Реализация (`dmg-domain-author`, Opus), тесты состава модуля
+- [x] Task: UC «менторы курса» (Стандарт домена) `07a3b5c9e`
+    - [x] Red-тесты UC (`dmg-test-designer`, Sonnet)
+    - [x] Реализация (`dmg-domain-author`, Opus), тесты состава модуля
 - [ ] Task: Каркас модуля `courses` (`dmg-core gen`, Sonnet — П-5 брифа)
     - [ ] Маркер `// gen:exports` в `platform/ui/src/index.ts` (набор и оболочка — руками, П-1 брифа); тесты `school` — свой набор (П-3)
     - [ ] `gen ui-module courses`: `platform/ui/src/courses`, `frontend/courses/{logic,chat}`, подключение в набор и реестры оболочки

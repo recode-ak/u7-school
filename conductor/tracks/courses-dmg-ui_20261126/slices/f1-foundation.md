@@ -151,4 +151,8 @@
 
 ## Отчёты
 
-_Отчёты авторов и ревьюера — сюда._
+**`dmg-test-designer` (Sonnet), шаг 1 — red.** DQS: `moduleIds` без повторов и пусто; `mentorIds` — различные, чужой модуль не попадает, `exceptUserId` исключает и не мешает, пусто (нет модулей, нет потоков, единственный исключён). UC: без повторов (статусы, два модуля), чужой курс, `exceptUserId`, нет потоков — `[]` без фасада, фасад раз на различный модуль, ошибка фасада — ответ, `mentor` — `UNAUTHORIZED` (`{ callerKind: 'user' }`), Def. `StreamAr.mentorId` — два теста; состав модуля — 22 UC. Red: 5 падений по отсутствию кода. ≈53k токенов, 1 мин.
+
+**`dmg-domain-author` (Opus), шаг 2.** `mentorId()`, `CourseMentorsDqs` (порядок — первое вхождение), Def и `ListCourseMentorsUc` (`load` — `findAll`, `fetch` — последовательный `getCoursesIncludingModule`, первый отказ — ответ, D-58), регистрация, JSDoc «поток — 14 UC». Отступления: в red-тесте UC код-пробка `COURSE_UNAVAILABLE` (`kind: 'unavailable'` нет в `ERROR_KINDS`) заменён на `CoreErrors.SERVER_INTERNAL` по образцу `create-module-wish.uc.test.ts:156`; `call.input` приведён к `{ moduleId }` (тип `unknown`). Субъект UC — `Identified`: с `StreamUser` `SystemCaller` не приводится к `Caller<StreamUser>`. TST-08: удалений нет. `check` — 3701 pass. ≈84k токенов, 6 мин.
+
+**Гейт (оркестратор).** Красный в `frontend/school/chat`, `platform/ui`: пакеты без тестов, `bun test` — код 1 (K-20261028-pswm); любой срез домена задевает их как зависимые. Решение: `bun test --pass-with-no-tests` в `check` обоих (`bc6a2b617`); то же — пакетам `frontend/courses/*` каркаса. Разовая гонка кеша миров `/tmp/u7-test-worlds-cache` в `runners/u7-bot` при первом прогоне гейта — при повторе зелёный.
