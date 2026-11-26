@@ -64,7 +64,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - свежий читатель по листу отвечает, куда положить знание, подпись и запись реестра;
 - `check` `dmg-core` зелёный.
 
-## Фаза 3: `dmg-core` — `dmg-core docs --check`
+## Фаза 3: `dmg-core` — `dmg-core docs --check` [checkpoint: e728663f6]
 
 Закрывает: ФР-2.
 
@@ -73,7 +73,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Red-тесты `343d66c` (`dmg-test-designer`, Sonnet `high`) на фикстурах: каждое нарушение (бюджет, битая ссылка, битый якорь, длинная подпись, `exempt` без причины); вход по умолчанию `llms.txt`; проект без секции — как прежде; frontmatter не считается в бюджет, блоки кода считаются, но ссылки и ID в них не проверяются (бриф Ф2, Р-Ф2-12)
 - [x] Task: Реализация `3c72624`, `343d66c` (`dmg-core`; `general-purpose` Opus): команда, текст «путь, правило, как исправить», код 1; `scripts/docs-check.ts` — только свои проверки (направления D-59, `GR-NN`, `@see`); дубли тестов — по TST-08, таблица «что защищал → где покрыто»
 - [x] Task: Ревью Ф3 (`dmg-reviewer` Opus `high`) — отчёт и повторное ревью в [брифе](./slices/f3-docs-check.md)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
 
 Критерии приёмки Ф3:
 - red-тесты зелёные, не ослаблены;
