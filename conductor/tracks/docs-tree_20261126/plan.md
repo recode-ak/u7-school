@@ -84,11 +84,11 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-2а (код, реестры `dmg-core`); предпосылка критерия 9.
 
-- [ ] Task: Бриф Ф4 (Opus `high`): граница записи (заголовок до следующего того же уровня, вложенные списки; строка таблицы), таблица серий — строка «Серия» и «Архив» в шапке реестра (бриф Ф2, Р-Ф2-9, Р-Ф2-10), поиск по поставщикам через `ProviderPackage.entry` без исполнения кода, общий архив `D-01…D-101`, ID в `.ts` и блоках кода (замер ложных срабатываний в `dmg-core` и `dmg-ui` до включения)
+- [~] Task: Бриф Ф4 (Opus `high`): граница записи (заголовок до следующего того же уровня, вложенные списки; строка таблицы), таблица серий — строка «Серия» и «Архив» в шапке реестра (бриф Ф2, Р-Ф2-9, Р-Ф2-10), поиск по поставщикам через `ProviderPackage.entry` без исполнения кода, общий архив `D-01…D-101`, ID в `.ts` и блоках кода (замер ложных срабатываний в `dmg-core` и `dmg-ui` до включения)
     - Из Ф2: `GR-NN` — раздел-реестр с `**Серия:**`, объявленность ловит DOC-07 → что остаётся от GR в `scripts/docs-check.ts:166` (TST-08)
 - [ ] Task: Red-тесты (Sonnet `high`): `docs show <ID…>` — запись целиком, `--titles`, несколько ID из проекта и поставщика одним вызовом, несуществующий ID — код 1; дубль ID; «Последний выданный ID»; ссылка на несуществующий ID из `.md` и `.ts`
 - [ ] Task: Реализация (`general-purpose` Opus): чтение реестров, `docs show`, проверки ID в `docs --check`
-- [ ] Task: Конвертер решений (flash `low`, скрипт в scratchpad): `docs/decisions.md` `dmg-core` (84 записи) → `### D-NN. …`; сверка числа и ID до/после; строки «Серия», «Архив» в шапках; D-60 — в группу «Доменный API»; «Карта линтера» `rules.md` — первая колонка «Правило»; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-<n>`
+- [ ] Task: Конвертер решений (flash `low`, `convert-decisions.ts` в папке трека — для Ф7, Ф9; бриф Ф4, П-4): `docs/decisions.md` `dmg-core` (84 записи) → `### D-NN. …`; сверка числа и ID до/после; строки «Серия», «Архив» в шапках; D-60 — в группу «Доменный API»; «Карта линтера» `rules.md` — первая колонка «Правило»; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-<n>`
 - [ ] Task: Ревью Ф4 (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
@@ -119,6 +119,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Общий блок `agents/common.md` (Opus): таблица «где искать» (нейтрально, «почему так → `docs show <ID>`»), пункты отчёта «Сомнение» и «Навигация»; нейтральность `docs/process.md`, ролей, скила (`grep conductor|u7-school` — ноль)
 - [ ] Task: Дерево `dmg-core` (Opus + Sonnet): один список листов раздела; `llms.txt` ≤ 50 строк; подписи без фактов (факты — в листы); `docs/index.md`, `guides/index.md`, скил `dmg-architecture` не повторяют друг друга; `reference/naming.md`, `reference/graph.md` — разрез или `exempt` с причиной; ссылки — flash
     - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); листов о раскладке `src/` пакета и о семантике `verified`/front-matter нет — кандидаты (навигация Ф3); CODE-04 машиной — ссылки на трек/бриф в комментариях кода пакета (кандидат ревью Ф3: в `rules.md` или долг)
+    - Из Ф4: контракт ID в `scripts/docs-check.test.ts` (`DocIds` по `readDocs`) — снять вместе со ссылочным, когда `docs --check` войдёт в `check` (бриф Ф4, Р-Ф4-19)
     - Из Ф2: лист `docs-format.md` вписан и в `llms.txt`, и в `docs/index.md` — оставить одно место (DOC-03); `docs/index.md:75` «вход для человека / для агента» — под D-114 «вход один»; «где искать» — семь строк (§ 10 листа)
 - [ ] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check`
 - [ ] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно
@@ -138,6 +139,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Подъём `dmg-core` `v0.10.0` (`devDependencies` тегом, `peerDependencies` `^0.10.0`), `bun install`
 - [ ] Task: `.dmg/config.json` (секция `docs`), `docs --check` в `check`
 - [ ] Task: Конвертация `docs/decisions.md` (124 записи) скриптом Ф4 (flash), сверка числа и ID; строки «Серия» в шапках; `RuleCatalog.DECISION_DEF` и `checkDebt` (`checks/rule-catalog.ts`) — под новый формат или снять как дубль `docs --check`; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-UI-<n>`
+    - Из Ф4: PG-08 в «Отвергнуто» (`decisions.md:390`) — переписать без ID (единственный DOC-07 замера); раздел-реестр `frontend-layers.md:62` — «Серия» первой строкой раздела (Р-Ф4-8)
 - [ ] Task: Оглавления разделов; `llms.txt` ≤ 50 строк; разрез гайдов сверх бюджета (`frontend-tasks`, `web-channel`, `channel-package`, `story-screen-notification`, `telegram`, `reference/naming`) — Sonnet, ревью Opus
 - [ ] Task: Проверки: `docs-links.test.ts` — удалить как дубль `docs --check` (TST-08, «что защищал → где покрыто»); `guide-tasks` — под новые листы; `rule-catalog` — сверить
 - [ ] Task: Ревью Ф7 (`dmg-reviewer` Opus `high`) и свежий читатель
@@ -174,6 +176,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Каркас концепции: `docs/index.md`, `docs/ux.md` (Opus; сведено из `product-guidelines.md` «UX и навигация», D-OS-8, `agents.md` §9.1 — источники ссылаются), `platform/domain/docs/{index,course}.md`, `platform/ui/docs/{index,school}.md` (Sonnet по коду, ревью Opus) — «Текущее состояние» → Def
 - [ ] Task: Конвертация `conductor/architecture/decisions.md` (37 записей) скриптом (flash), строки «Серия» и «Архив» в шапке; `conductor/debt/*` — сверить; `decisions-numbers.test.ts` удалить в том же коммите (покрыто `docs --check`, TST-08)
 - [ ] Task: `docs --check` в `bun run check`
+    - Из Ф4: до включения — замер ложных DOC-07 в u7-school методом брифа Ф4 (архив `D-NN`, `C-DEBT`, старые комментарии `.ts`)
 - [ ] Task: Ревью Ф9 (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
 
