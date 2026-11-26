@@ -58,9 +58,9 @@ Spec — [spec.md](./spec.md). Трек только документации: `
     - [x] `docs.exempt`: нет причины «трек `docs-layout`»; `conductor/architecture/ui/` — D-OS-5
     - [x] `roadmap/docs-layout.md` — статус «перенос — с треком п. 17», сделанное этим треком убрать
     - [x] `queue.md` — перенос в п. 17; `tracks.md` — кандидат `[?]` на перенос
-- [~] Task: Финал
-    - [ ] Гейт: `bun run check`, `CI=true bun test`, `bunx dmg-core docs --check` — сравнение с базовой линией в `summary.md`
-    - [ ] Замер «после» — тот же список файлов (с новыми листами), сравнение в `summary.md`
-    - [ ] Свежий читатель Sonnet: «как закрыть фазу», «как закоммитить», «какой стек», «что дальше по roadmap»
-    - [ ] `summary.md` по Автопилоту п. 8; хвосты — по шагу «Хвосты приёмки» `workflow.md`
+- [x] Task: Финал `eb0e4c2`
+    - [x] Гейт: `bun run check`, `CI=true bun test`, `bunx dmg-core docs --check` — сравнение с базовой линией в `summary.md`
+    - [x] Замер «после» — тот же список файлов (с новыми листами), сравнение в `summary.md`
+    - [x] Свежий читатель Sonnet: «как закрыть фазу», «как закоммитить», «какой стек», «что дальше по roadmap»
+    - [x] `summary.md` по Автопилоту п. 8; хвосты — по шагу «Хвосты приёмки» `workflow.md`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
