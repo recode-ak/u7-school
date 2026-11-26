@@ -101,7 +101,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-3; код критерия 4.
 
-- [ ] Task: Бриф Ф5 (Opus `high`): форма `roles.refs` (роль → пути от корня проекта), блок «Знания проекта», проверка в `Delivery.inspect`, отказы; оценка профита файла-дополнения (Р-2) — признаки в правило и `D-114`, код — только при найденном случае
+- [~] Task: Бриф Ф5 (Opus `high`): форма `roles.refs` (роль → пути от корня проекта), блок «Знания проекта», проверка в `Delivery.inspect`, отказы; оценка профита файла-дополнения (Р-2) — признаки в правило и `D-114`, код — только при найденном случае
 - [ ] Task: Red-тесты (Sonnet `high`): `neutral`, `claude`, `pi`; роль без ссылок — без блока; битая ссылка — отказ `sync`, `sync --check` код 1; неизвестная роль в `refs` — отказ; проект без `refs` — как прежде; повторный `sync` стабилен
 - [ ] Task: Реализация (`general-purpose` Opus): секция `roles.refs` (`project-config.ts`), `CliSettings`, `Role.render`/`renderEnv`, `Delivery.build`/`inspect`; `Marker` не меняется
 - [ ] Task: Документы: `agents/README.md`, `docs/guides/provider-extension.md` (секция конфига)
@@ -121,6 +121,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); листов о раскладке `src/` пакета и о семантике `verified`/front-matter нет — кандидаты (навигация Ф3); CODE-04 машиной — ссылки на трек/бриф в комментариях кода пакета (кандидат ревью Ф3: в `rules.md` или долг)
     - Из Ф4: `guides/index.md:3`, `guides/_template.md:10` («ID правил проверяет `docs-check.test.ts`») — под `docs --check` вместе со снятием контракта
     - Из Ф4: контракт ID в `scripts/docs-check.test.ts` (`DocIds` по `readDocs`) — снять вместе со ссылочным, когда `docs --check` войдёт в `check` (бриф Ф4, Р-Ф4-19)
+    - Из Ф5: листа об устройстве `sync` (`Delivery`, что доставляет пакет, что — сборщик проекта) нет — кандидат дерева (бриф Ф5, навигация)
     - Из Ф2: лист `docs-format.md` вписан и в `llms.txt`, и в `docs/index.md` — оставить одно место (DOC-03); `docs/index.md:75` «вход для человека / для агента» — под D-114 «вход один»; «где искать» — семь строк (§ 10 листа)
 - [ ] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check`
 - [ ] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно
@@ -174,6 +175,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [ ] Task: Подъём `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0` во всех `package.json`, `bun install`, `dmg:sync`, `agents:sync`; SHA пакетов — в коммит
 - [ ] Task: `.dmg/config.json`: `docs` (входы, `generated`, `exempt` холодных файлов с причиной «трек `docs-layout`»), `roles.refs` (`dmg-ux`, `dmg-ui-author`); встраивание `dmg-ux` по `agent-roles.md` §4.1 (строка в `agents.md`, гейт `subagent-gate.ts` — если пишущая)
+    - Из Ф5: `roles.refs` — только после создания листов (битая ссылка — отказ `sync`); знание раздела «Срез UI в u7-school (dmg-ui-author)» `.agents-core/common.md:36-49` — в лист и `refs` `dmg-ui-author`, остаток поведения (≈ 960 знаков) — дополнение в `scripts/agents-sync.ts` или общий блок, по замеру после переноса (бриф Ф5, П-5)
 - [ ] Task: Каркас концепции: `docs/index.md`, `docs/ux.md` (Opus; сведено из `product-guidelines.md` «UX и навигация», D-OS-8, `agents.md` §9.1 — источники ссылаются), `platform/domain/docs/{index,course}.md`, `platform/ui/docs/{index,school}.md` (Sonnet по коду, ревью Opus) — «Текущее состояние» → Def
 - [ ] Task: Конвертация `conductor/architecture/decisions.md` (37 записей) скриптом (flash), строки «Серия» и «Архив» в шапке; `conductor/debt/*` — сверить; `decisions-numbers.test.ts` удалить в том же коммите (покрыто `docs --check`, TST-08)
 - [ ] Task: `docs --check` в `bun run check`
