@@ -49,7 +49,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - таблица «до» по пяти задачам и метод — в `summary.md`;
 - список закрепляющих тестов — в `summary.md`.
 
-## Фаза 2: `dmg-core` — правило формата документации
+## Фаза 2: `dmg-core` — правило формата документации [checkpoint: 0aba49d54]
 
 Закрывает: ФР-1, формат записи Р-14; решение `D-114`.
 
@@ -57,7 +57,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Лист правила `docs/reference/docs-format.md` (Opus) — `dmg-core` `e941de8`: виды (вход, оглавление, лист, реестр), бюджеты Р-8, подпись «когда читать», знание только в листе, две части документации проекта (Р-5), секция `docs` (`entries`, `exempt` с причиной, `generated`, числа), роль и скил (Р-9), `roles.refs` и признаки файла-дополнения (Р-2), «где искать» (Р-12), «Сомнение» и «Навигация» (Р-13), формат записи реестра (Р-14)
 - [x] Task: `D-114` в `docs/decisions.md` — `dmg-core` `e941de8`
 - [x] Task: Ревью Ф2 (`dmg-reviewer` Opus) и свежий читатель — отчёты в брифе
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
 Критерии приёмки Ф2:
 - лист ≤ 150 строк, не пересказывает D-59;
