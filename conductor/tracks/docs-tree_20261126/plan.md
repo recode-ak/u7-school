@@ -86,11 +86,11 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [x] Task: Бриф Ф4 `f1ee0e4f9` (Opus `high`): граница записи (заголовок до следующего того же уровня, вложенные списки; строка таблицы), таблица серий — строка «Серия» и «Архив» в шапке реестра (бриф Ф2, Р-Ф2-9, Р-Ф2-10), поиск по поставщикам через `ProviderPackage.entry` без исполнения кода, общий архив `D-01…D-101`, ID в `.ts` и блоках кода (замер ложных срабатываний в `dmg-core` и `dmg-ui` до включения)
     - Из Ф2: `GR-NN` — раздел-реестр с `**Серия:**`, объявленность ловит DOC-07 → что остаётся от GR в `scripts/docs-check.ts:166` (TST-08)
-- [x] Task: Red-тесты (Sonnet `high`; коммит — с реализацией): `docs show <ID…>` — запись целиком, `--titles`, несколько ID из проекта и поставщика одним вызовом, несуществующий ID — код 1; дубль ID; «Последний выданный ID»; ссылка на несуществующий ID из `.md` и `.ts`
-- [~] Task: Реализация (`general-purpose` Opus): чтение реестров, `docs show`, проверки ID в `docs --check`
+- [x] Task: Red-тесты `dmg-core` `3682847` (Sonnet `high`; коммит — с реализацией): `docs show <ID…>` — запись целиком, `--titles`, несколько ID из проекта и поставщика одним вызовом, несуществующий ID — код 1; дубль ID; «Последний выданный ID»; ссылка на несуществующий ID из `.md` и `.ts`
+- [x] Task: Реализация `dmg-core` `3682847` (`general-purpose` Opus): чтение реестров, `docs show`, проверки ID в `docs --check`
 - [x] Task: Конвертер решений `fd6289e8f`, `dmg-core` `a479204` (flash `low` — pi, $0.09; `convert-decisions.ts` в папке трека — для Ф7, Ф9; бриф Ф4, П-4): `docs/decisions.md` `dmg-core` (84 записи) → `### D-NN. …`; сверка числа и ID до/после; строки «Серия», «Архив» в шапках; D-60 — в группу «Доменный API»; «Карта линтера» `rules.md` — первая колонка «Правило»; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-<n>`
-- [ ] Task: Ревью Ф4 (`dmg-reviewer` Opus)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: Ревью Ф4 (`dmg-reviewer` Opus) — отчёт и правки в [брифе](./slices/f4-docs-registry.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
 Критерии приёмки Ф4:
 - `docs show D-114` печатает запись; дубль и битый ID — код 1;
@@ -119,6 +119,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Общий блок `agents/common.md` (Opus): таблица «где искать» (нейтрально, «почему так → `docs show <ID>`»), пункты отчёта «Сомнение» и «Навигация»; нейтральность `docs/process.md`, ролей, скила (`grep conductor|u7-school` — ноль)
 - [ ] Task: Дерево `dmg-core` (Opus + Sonnet): один список листов раздела; `llms.txt` ≤ 50 строк; подписи без фактов (факты — в листы); `docs/index.md`, `guides/index.md`, скил `dmg-architecture` не повторяют друг друга; `reference/naming.md`, `reference/graph.md` — разрез или `exempt` с причиной; ссылки — flash
     - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); листов о раскладке `src/` пакета и о семантике `verified`/front-matter нет — кандидаты (навигация Ф3); CODE-04 машиной — ссылки на трек/бриф в комментариях кода пакета (кандидат ревью Ф3: в `rules.md` или долг)
+    - Из Ф4: `guides/index.md:3`, `guides/_template.md:10` («ID правил проверяет `docs-check.test.ts`») — под `docs --check` вместе со снятием контракта
     - Из Ф4: контракт ID в `scripts/docs-check.test.ts` (`DocIds` по `readDocs`) — снять вместе со ссылочным, когда `docs --check` войдёт в `check` (бриф Ф4, Р-Ф4-19)
     - Из Ф2: лист `docs-format.md` вписан и в `llms.txt`, и в `docs/index.md` — оставить одно место (DOC-03); `docs/index.md:75` «вход для человека / для агента» — под D-114 «вход один»; «где искать» — семь строк (§ 10 листа)
 - [ ] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check`
