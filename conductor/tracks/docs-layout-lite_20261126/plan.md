@@ -32,10 +32,10 @@ Spec — [spec.md](./spec.md). Трек только документации: `
     - [x] Новая структура по удобству агента; названия секций для скилов сохранены; «Хвосты приёмки» — с заголовком
     - [x] Справочное — листами: `workflow-commands.md`, `workflow-release.md`, строки в `conductor/index.md`
     - [x] `docs.exempt`: исключение снято (87 строк)
-- [~] Task: Проверка Ф1
-    - [ ] `bunx dmg-core docs --check` зелёный; `grep` трёх названий секций по `workflow.md`; ссылки плана `courses` не битые
-    - [ ] Свежий читатель Sonnet: «как закрыть фазу», «как закоммитить» — путь и ответ в отчёте
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Проверка Ф1 `f8f9025`
+    - [x] `bunx dmg-core docs --check` зелёный; `grep` трёх названий секций по `workflow.md`; ссылки плана `courses` не битые
+    - [x] Свежий читатель Sonnet: «как закрыть фазу», «как закоммитить» — путь и ответ в отчёте (`summary.md`)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 ---
 
