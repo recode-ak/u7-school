@@ -146,13 +146,17 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 **Критерии приёмки:**
 - `check` зелёный; критерий 3 spec — все виды Р-8 генерируют файлы без нарушений `NM-01`.
 
-## Фаза 7: `dmg-ui` — роль, документы, `D-UI-N`, `v0.7.0`
+## Фаза 7: `dmg-ui` — роль, документы, `D-UI-N`, `v0.7.0` [checkpoint: 89fcccc4c]
 
-- [ ] Task: Роль `agents/roles/dmg-ui-author.md` — нейтральная к проекту (Р-9); проектное — список для Ф8
-- [ ] Task: Документы (`documentarian`): снять «генератора видов UI пока нет» (`naming.md` §1), гайд видов генератора, `llms.txt`
-- [ ] Task: Решение `D-UI-N` (номер — по `numbering.md`)
-- [ ] Task: Версия `0.7.0`, `check`, коммит; тег `v0.7.0` и push `main` и тега — сразу, без вопроса (указание Нурболата через herald, 2026-11-26)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: `dmg-ui` — роль, документы, `D-UI-N`, `v0.7.0`' (Protocol in workflow.md)
+- [x] Task: Роль `agents/roles/dmg-ui-author.md` — нейтральная к проекту (Р-9); проектное — список для Ф8 (`dmg-ui` `c8a4293`)
+    - Список для Ф8 — `slices/phase-7.md`, «Передача в Ф8»
+- [x] Task: Документы (`documentarian`): снять «генератора видов UI пока нет» (`naming.md` §1), гайд видов генератора, `llms.txt` (`dmg-ui` `c8a4293`)
+    - Автор — `general-purpose` Sonnet, сверка — `documentarian` Sonnet: 2 error, 6 warn — закрыты оркестратором; гайд `docs/guides/gen-kinds.md`
+- [x] Task: Решение `D-UI-N` (номер — по `numbering.md`) (`dmg-ui` `c8a4293`)
+    - `D-UI-123` (пакет `gen`, вход `dmg-ui/dmg-core`, виды) и `D-UI-124` (итог `0.7.0`)
+- [x] Task: Версия `0.7.0`, `check`, коммит; тег `v0.7.0` и push `main` и тега — сразу, без вопроса (указание Нурболата через herald, 2026-11-26)
+    - `dmg-ui` `5d8d3df`; `check` 5567 / 0 / 284; тег `v0.7.0` и `main` запушены
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: `dmg-ui` — роль, документы, `D-UI-N`, `v0.7.0`' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` зелёный; в роли нет `legacy-ui`, `conductor/`, u7-school (`rg`);
