@@ -1,0 +1,8 @@
+{
+  "track_id": "courses-dmg-ui_20261126",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-11-26T09:44:24Z",
+  "updated_at": "2026-11-26T09:44:24Z",
+  "description": "Контроллер courses — переход на dmg-ui (п. 10 очереди): каталог, желания, уведомления, вход по адресу и /link"
+}

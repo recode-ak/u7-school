@@ -22,3 +22,8 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
+
+---
+
+- [ ] **Track: Контроллер `courses` на `dmg-ui` — каталог, желания, уведомления; вход по адресу и `/link` в `dmg-ui` (D-OS-8)**
+*Link: [./tracks/courses-dmg-ui_20261126/](./tracks/courses-dmg-ui_20261126/)*

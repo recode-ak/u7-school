@@ -19,7 +19,7 @@
 7. ~~Раскладка бэка u7-school — там же, трек 3~~ — слит с п. 8 в один трек (Нурболат, 2026-11-25): `u7-layout` — трек завершён 2026-11-25, [итог](./archive/u7-layout_20261125/summary.md); u7-school `v0.6.0` на проде
 8. ~~Раскладка фронта u7-school и приёмка документации — там же, трек 4~~ — в треке п. 7
 9. ~~`dmg-core`: `gen` и `sync` принимают виды и роли от пакетов~~ — трек завершён 2026-11-26, [итог](./archive/dmg-gen-sync-ext_20261125/summary.md); `dmg-core` `v0.9.0`, `dmg-ui` `v0.7.0` (три репо)
-10. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md)
+10. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md); трек создан 2026-11-26 — [plan](./tracks/courses-dmg-ui_20261126/plan.md)
 11. Контроллер `peer-review` — там же
 12. Контроллер `streams` — там же
 13. Контроллер `learning` — там же
