@@ -22,6 +22,7 @@ export const CreateCourseWishUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: WishArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   rules: [WishRules.rules.courseEnrollable, WishRules.rules.unique],
   calls: [GetCourseEnrollmentUcDef, StartQuestionnaireUcDef],

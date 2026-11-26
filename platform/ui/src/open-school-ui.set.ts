@@ -1,5 +1,6 @@
 import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { UiSetDef } from 'dmg-ui';
+import { CoursesUiModuleDef } from './courses/courses.ui-module';
 import { SchoolUiModuleDef } from './school/school.ui-module';
 
 /** Набор UI платформы поверх доменного приложения `open-school` (D-OS-7). */
@@ -8,5 +9,5 @@ export const OpenSchoolUiSetDef = UiSetDef.define({
   label: 'UI платформы',
   description: 'Набор UI-модулей поверх доменного приложения платформы.',
   app: OpenSchoolAppDef,
-  modules: [SchoolUiModuleDef],
+  modules: [SchoolUiModuleDef, CoursesUiModuleDef],
 });

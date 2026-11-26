@@ -96,6 +96,24 @@
         "valibot": "^1.0.0",
       },
     },
+    "frontend/courses/chat": {
+      "name": "@u7-scl/fe-courses-chat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/ui": "workspace:*",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.9.0",
+      },
+    },
+    "frontend/courses/logic": {
+      "name": "@u7-scl/fe-courses",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.10.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.9.0",
+      },
+    },
     "frontend/school/chat": {
       "name": "@u7-scl/fe-school-chat",
       "version": "0.1.0",
@@ -165,6 +183,8 @@
       "dependencies": {
         "@u7-scl/assembly": "workspace:*",
         "@u7-scl/domain": "workspace:*",
+        "@u7-scl/fe-courses": "workspace:*",
+        "@u7-scl/fe-courses-chat": "workspace:*",
         "@u7-scl/fe-school": "workspace:*",
         "@u7-scl/fe-school-chat": "workspace:*",
         "@u7-scl/kernel": "workspace:*",
@@ -277,6 +297,10 @@
     "@u7-scl/bot": ["@u7-scl/bot@workspace:runners/u7-bot"],
 
     "@u7-scl/domain": ["@u7-scl/domain@workspace:platform/domain"],
+
+    "@u7-scl/fe-courses": ["@u7-scl/fe-courses@workspace:frontend/courses/logic"],
+
+    "@u7-scl/fe-courses-chat": ["@u7-scl/fe-courses-chat@workspace:frontend/courses/chat"],
 
     "@u7-scl/fe-school": ["@u7-scl/fe-school@workspace:frontend/school/logic"],
 

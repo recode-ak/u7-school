@@ -23,6 +23,7 @@ export const CancelWishUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: WishArDef,
   callers: ['user'],
+  visible: true,
   policy: WishPolicy.rules.canCancel,
   rules: [WishRules.rules.cancellable],
   input: v.pipe(

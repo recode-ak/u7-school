@@ -15,6 +15,7 @@ export const GetCourseUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: CourseArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({ courseId: F.uuid('курса') }),
   output: CourseView,

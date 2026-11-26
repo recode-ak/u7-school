@@ -20,6 +20,7 @@ export const CreateModuleWishUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: WishArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   rules: [WishRules.rules.moduleEnrollable, WishRules.rules.unique],
   calls: [GetModuleEnrollmentUcDef],

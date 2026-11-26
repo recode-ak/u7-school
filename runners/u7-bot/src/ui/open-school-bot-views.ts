@@ -1,8 +1,23 @@
+import { coursesChatViews } from '@u7-scl/fe-courses-chat';
 import { schoolChatViews } from '@u7-scl/fe-school-chat';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppChatViews } from 'dmg-ui/chat-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 
-/** Сборка представлений приложения `openSchoolBot` в беседе: реестры его модулей (UI-06). */
-export const openSchoolBotViews = AppChatViews.of(OpenSchoolBotUiAppDef, [
-  schoolChatViews,
-]);
+/** Сборки представлений UI платформы в беседе из реестров модулей (UI-06). */
+export class OpenSchoolBotViews {
+  private constructor() {}
+
+  /** Приложение `openSchoolBot` — исполнитель беседы. */
+  static of(): AppChatViews {
+    return AppChatViews.of(OpenSchoolBotUiAppDef, [schoolChatViews]);
+  }
+
+  /** Набор целиком — превью и примеры CH-01: в нём и модули, чьих сторис в приложении ещё нет. */
+  static ofSet(): AppChatViews {
+    return AppChatViews.ofSet(OpenSchoolUiSetDef, [
+      schoolChatViews,
+      coursesChatViews,
+    ]);
+  }
+}

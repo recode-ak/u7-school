@@ -1,3 +1,4 @@
+import { coursesCodes } from '@u7-scl/fe-courses';
 import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppCodeLoaders, type CodeLoaders } from 'dmg-ui';
@@ -17,10 +18,10 @@ export class OpenSchoolBotCodes {
 
   /** Набор целиком — превью и примеры CH-01. */
   static ofSet(facts: SchoolFacts): AppCodeLoaders {
-    return AppCodeLoaders.ofSet(
-      OpenSchoolUiSetDef,
-      OpenSchoolBotCodes.modules(facts),
-    );
+    return AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [
+      ...OpenSchoolBotCodes.modules(facts),
+      coursesCodes(),
+    ]);
   }
 
   private static modules(facts: SchoolFacts): readonly CodeLoaders[] {

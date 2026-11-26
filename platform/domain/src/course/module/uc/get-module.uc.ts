@@ -16,6 +16,7 @@ export const GetModuleUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ModuleArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({ moduleId: F.uuid('модуля') }),
   output: ModuleView,

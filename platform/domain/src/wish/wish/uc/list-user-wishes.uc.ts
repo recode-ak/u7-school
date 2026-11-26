@@ -15,6 +15,7 @@ export const ListUserWishesUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: WishArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({}),
   output: v.array(WishArDef.state),

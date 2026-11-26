@@ -50,6 +50,13 @@ describe('WishSelectionDqs.current — активное желание поль�
     expect(current(list())).toBeUndefined();
   });
 
+  it('желание-модуль с тем же uuid, что у курса-цели, не считается', () => {
+    const module = wish('pending', {
+      target: { kind: 'module', moduleId: target.courseId },
+    });
+    expect(current([module])).toBeUndefined();
+  });
+
   it('работает на ReadonlyAr — клиент решает тем же вопросом', () => {
     const active = WishAr.readonly({
       ...stored('confirmed'),

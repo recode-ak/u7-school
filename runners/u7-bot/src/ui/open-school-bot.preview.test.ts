@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
+  CourseWishScreenDef,
+  ModuleWishScreenDef,
   OpenSchoolUiSetDef,
   SchoolCommunityScreenDef,
   SchoolHubScreenDef,
@@ -16,9 +18,9 @@ import {
 import { ExamplePreview } from 'dmg-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
 import { OpenSchoolBotCodes } from './open-school-bot-codes';
-import { openSchoolBotViews } from './open-school-bot-views';
+import { OpenSchoolBotViews } from './open-school-bot-views';
 
-// Снимки примеров экранов школы через представления беседы (D-80): текст и
+// Снимки примеров экранов набора через представления беседы (D-80): текст и
 // подписи вариантов в возможностях Telegram. Точечные проверки — то, чего
 // снимок текста не различает или что легко потерять при его обновлении:
 // ссылка и жирный заголовок хаба, «Назад» у экранов школы — автокнопка
@@ -38,7 +40,10 @@ const preview = () =>
   new ExamplePreview({
     set: OpenSchoolUiSetDef,
     codes: codes(),
-    renderer: new DialogRenderer(openSchoolBotViews, TELEGRAM_CAPABILITIES),
+    renderer: new DialogRenderer(
+      OpenSchoolBotViews.ofSet(),
+      TELEGRAM_CAPABILITIES,
+    ),
     context,
   });
 
@@ -55,7 +60,7 @@ const composed = async (
   def: AnyScreenDef,
   example: string,
 ): Promise<readonly ViewMessage[]> =>
-  new ScreenComposer(openSchoolBotViews, TELEGRAM_CAPABILITIES).compose(
+  new ScreenComposer(OpenSchoolBotViews.ofSet(), TELEGRAM_CAPABILITIES).compose(
     await viewOf(def, example),
     true,
   ).messages;
@@ -63,7 +68,7 @@ const composed = async (
 const optionsOf = (messages: readonly ViewMessage[]) =>
   messages.flatMap((message) => message.options);
 
-describe('снимки примеров экранов школы', () => {
+describe('снимки примеров экранов набора', () => {
   const cases: readonly [AnyScreenDef, string][] = [
     [SchoolHubScreenDef, 'full'],
     [SchoolHubScreenDef, 'noMentors'],
@@ -74,6 +79,12 @@ describe('снимки примеров экранов школы', () => {
     [SchoolReviewsScreenDef, 'single'],
     [SchoolReviewsScreenDef, 'middle'],
     [SchoolReviewsScreenDef, 'unknownNames'],
+    [CourseWishScreenDef, 'none'],
+    [CourseWishScreenDef, 'expressed'],
+    [CourseWishScreenDef, 'pending'],
+    [CourseWishScreenDef, 'confirmed'],
+    [ModuleWishScreenDef, 'none'],
+    [ModuleWishScreenDef, 'expressed'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {

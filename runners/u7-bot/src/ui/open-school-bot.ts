@@ -12,7 +12,7 @@ import {
 import type { OpenSchoolBotSpec } from './open-school-bot.types';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 import { OpenSchoolBotCodes } from './open-school-bot-codes';
-import { openSchoolBotViews } from './open-school-bot-views';
+import { OpenSchoolBotViews } from './open-school-bot-views';
 import { OpenSchoolCommunity } from './open-school-community';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
@@ -51,7 +51,7 @@ export class OpenSchoolBot {
       app: OpenSchoolBotUiAppDef,
       codes: OpenSchoolBotCodes.of(school),
       server,
-      views: openSchoolBotViews,
+      views: OpenSchoolBotViews.of(),
       observer: spec.observer ?? { record: () => {} },
       messenger,
       store: spec.store,

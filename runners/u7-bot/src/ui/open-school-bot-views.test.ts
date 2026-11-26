@@ -4,13 +4,13 @@ import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { ChatExamples, ExampleLimits } from 'dmg-ui/chat-ui/testing';
 import { TELEGRAM_CAPABILITIES } from 'dmg-ui/tg-bot';
 import { OpenSchoolBotCodes } from './open-school-bot-codes';
-import { openSchoolBotViews } from './open-school-bot-views';
+import { OpenSchoolBotViews } from './open-school-bot-views';
 
-// CH-01 сборки представлений приложения `openSchoolBot`: граф `dmg-ui`
-// 0.6.0 примеров не собирает (D-UI-118), лимиты меряет тест. Примеры —
-// сборкой кода набора: превью отказывает сборке приложения.
+// CH-01 сборки представлений набора: граф `dmg-ui` 0.6.0 примеров не
+// собирает (D-UI-118), лимиты меряет тест. Примеры — сборкой кода набора:
+// превью отказывает сборке приложения.
 
-describe('сборка представлений openSchoolBot', () => {
+describe('сборка представлений набора', () => {
   test('CH-01: примеры экранов набора в лимитах TELEGRAM_CAPABILITIES — нарушений нет', async () => {
     const examples = await ChatExamples.collect({
       set: OpenSchoolUiSetDef,
@@ -19,7 +19,7 @@ describe('сборка представлений openSchoolBot', () => {
 
     expect(
       new ExampleLimits(examples).check(
-        openSchoolBotViews,
+        OpenSchoolBotViews.ofSet(),
         TELEGRAM_CAPABILITIES,
       ),
     ).toEqual([]);
