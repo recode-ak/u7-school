@@ -209,7 +209,10 @@ bun run format
 # Проверка типов (tsc --noEmit)
 bun run tslint
 
-# Все три проверки разом: biome + tsc + тесты
+# Дерево документации: бюджеты, подписи, ссылки, ID реестров (dmg-core docs --check)
+bun run docs:check
+
+# Всё разом: копии ролей, документы, biome, tsc, arch:check, тесты
 bun run check
 ```
 
