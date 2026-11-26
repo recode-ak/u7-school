@@ -8,3 +8,4 @@ export { SchoolHubScreenDef } from './school/explore-school/school-hub.screen';
 export { SchoolInfoScreenDef } from './school/explore-school/school-info.screen';
 export { SchoolReviewsScreenDef } from './school/explore-school/school-reviews.screen';
 export { SchoolUiModuleDef } from './school/school.ui-module';
+// gen:exports

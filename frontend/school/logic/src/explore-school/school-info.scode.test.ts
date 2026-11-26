@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { OpenSchoolUiSetDef, SchoolInfoScreenDef } from '@u7-scl/ui';
-import { AppCodeLoaders } from 'dmg-ui';
+import { SchoolInfoScreenDef } from '@u7-scl/ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../school-codes';
-import { SCHOOL_FACTS } from '../school-facts.test-kit';
+import { SCHOOL_FACTS, SchoolTestSet } from '../school-facts.test-kit';
 import type { SchoolFacts } from '../school-facts.types';
 
 // Код сведений о школе: данные — из сведений при сборке, UC не
@@ -13,9 +11,7 @@ import type { SchoolFacts } from '../school-facts.types';
 const SITE = 'https://u7.school';
 
 const openInfo = (facts: SchoolFacts = SCHOOL_FACTS) => {
-  const kit = new RuntimeKit(
-    AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [SchoolCodes.of(facts)]),
-  );
+  const kit = new RuntimeKit(SchoolTestSet.codes(facts));
   return {
     kit,
     open: () =>

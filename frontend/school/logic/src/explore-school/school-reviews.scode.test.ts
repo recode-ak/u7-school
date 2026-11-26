@@ -2,12 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { ListScopeReviewsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { OpenSchoolUiSetDef, SchoolReviewsScreenDef } from '@u7-scl/ui';
+import { SchoolReviewsScreenDef } from '@u7-scl/ui';
 import { type AnyUseCaseDef, CoreErrors, ErrorDef, err, ok } from 'dmg-core';
-import { AppCodeLoaders, type ScreenInstance } from 'dmg-ui';
+import type { ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../school-codes';
-import { SCHOOL_FACTS } from '../school-facts.test-kit';
+import { SCHOOL_FACTS, SchoolTestSet } from '../school-facts.test-kit';
 
 // Код отзывов о школе: каждая страница читает потоки школы, отзывы
 // студентов о менторах и имена двух людей показанной карточки; `page` —
@@ -68,9 +67,7 @@ const kitOf = (
   groups: readonly Group[] = THREE,
   opts: { streams?: typeof STREAMS; names?: Record<string, string> } = {},
 ) => {
-  const kit = new RuntimeKit(
-    AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [SchoolCodes.of(SCHOOL_FACTS)]),
-  );
+  const kit = new RuntimeKit(SchoolTestSet.codes(SCHOOL_FACTS));
   const names = opts.names ?? NAMES;
   kit.ucs
     .answer(ListStreamsUcDef, ok(opts.streams ?? STREAMS))

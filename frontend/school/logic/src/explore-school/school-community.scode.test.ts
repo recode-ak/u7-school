@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { OpenSchoolUiSetDef, SchoolCommunityScreenDef } from '@u7-scl/ui';
-import { AppCodeLoaders } from 'dmg-ui';
+import { SchoolCommunityScreenDef } from '@u7-scl/ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../school-codes';
-import { SCHOOL_FACTS } from '../school-facts.test-kit';
+import { SCHOOL_FACTS, SchoolTestSet } from '../school-facts.test-kit';
 
 // Код экрана «Сообщество»: ссылка на группу — из сведений школы при
 // сборке, UC не вызываются; возврат в хаб — автокнопка «Назад» беседы
 // (D-UI-108), своего действия у экрана нет.
 
 const openCommunity = () => {
-  const kit = new RuntimeKit(
-    AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [SchoolCodes.of(SCHOOL_FACTS)]),
-  );
+  const kit = new RuntimeKit(SchoolTestSet.codes(SCHOOL_FACTS));
   return {
     kit,
     open: () =>

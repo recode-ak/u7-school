@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { OpenSchoolUiSetDef, SchoolHubScreenDef } from '@u7-scl/ui';
+import { SchoolHubScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
-import { AppCodeLoaders } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { SchoolCodes } from '../school-codes';
-import { MENTOR_1, MENTOR_2, SCHOOL_FACTS } from '../school-facts.test-kit';
+import {
+  MENTOR_1,
+  MENTOR_2,
+  SCHOOL_FACTS,
+  SchoolTestSet,
+} from '../school-facts.test-kit';
 import type { SchoolFacts } from '../school-facts.types';
 
 // Код хаба школы: имена менторов — декоративная строка, её
@@ -18,9 +21,7 @@ const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
 const trace = requestTrace('r-act');
 
 const kitOf = (facts: SchoolFacts = SCHOOL_FACTS) =>
-  new RuntimeKit(
-    AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [SchoolCodes.of(facts)]),
-  );
+  new RuntimeKit(SchoolTestSet.codes(facts));
 
 const openHub = (kit: RuntimeKit) =>
   kit.runtime.open(SchoolHubScreenDef.at({}), RuntimeKit.options());
