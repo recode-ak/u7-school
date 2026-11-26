@@ -118,10 +118,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`
 
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-5.md`
-    - [ ] Peer и dev `dmg-core` `0.9.0`; `exports["./dmg-core"]`; форма вида `ui-module` по таблице `naming.md` (D-UI-110) и учебному набору: описание, `logic`, каналы, `package.json` единиц (`layers.*.package`), зависимость раннера; как тест собирает план для `UiFileNames` без пустых зон
+- [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-5.md`
+    - [x] Peer и dev `dmg-core` `0.9.0`; `exports["./dmg-core"]`; форма вида `ui-module` по таблице `naming.md` (D-UI-110) и учебному набору: описание, `logic`, каналы, `package.json` единиц (`layers.*.package`), зависимость раннера; как тест собирает план для `UiFileNames` без пустых зон
+    - Итог: новый пакет `packages/gen` (вход `dmg-ui/dmg-core`), общие `FrontLayout`, `UiName` для Ф6; каналы — слои `fe-<канал>` из `layers`, шаблоны — `chat`, `web`, прочие — заметкой; раннер — аргументом `ui-module <модуль> [<раннер>…]`; версия `dmg-ui` единиц — строка корня проекта; `workspaces` — заметкой. Шаг 0 — подъём `dmg-core` оркестратором
 - [ ] Task: Red-тесты (`dmg-test-designer`)
-    - [ ] План `ui-module` совпадает с образцом учебного набора; `UiFileNames` по плану — без нарушений; состав `exports` (`checks/package-manifest.testing.test.ts`)
+    - [ ] План `ui-module` совпадает с образцом учебного набора; `UiFileNames` по плану — без нарушений; состав `exports` (`checks/package-manifest.test.ts`)
     - [ ] Запуск: красные по существу
 - [ ] Task: Реализация (автор, Opus)
 - [ ] Task: Ревью (`dmg-reviewer`)
@@ -176,7 +177,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 9: u7-school — проба на `courses`, документы, приёмка
 
-- [ ] Task: Проба (оркестратор): dry-run `gen ui-module courses`, `gen screen …`; вывод — в `summary.md`; `--write` нет (Р-10)
+- [ ] Task: Проба (оркестратор): dry-run `gen ui-module courses runners/u7-bot`, `gen screen …`; вывод — в `summary.md`; `--write` нет (Р-10)
 - [ ] Task: Документы проекта (оркестратор): `conductor/architecture/{naming,index,agents,agent-roles,decisions,rules}.md`, `tech-stack.md`, `AGENTS.md`, `.agents-core/README.md`; `D-OS-N` — при необходимости
 - [ ] Task: Приёмка документации — `documentarian` и свежий читатель параллельно (Fable, [agents.md](../../architecture/agents.md) §10); правки — оркестратор
 - [ ] Task: Финальный гейт — `CI=true bun run check` трёх репо, сравнение чисел тестов с базовой линией Ф1, триаж — в `summary.md`
