@@ -27,3 +27,8 @@
 
 - [~] **Track: Контроллер `courses` на `dmg-ui` — каталог, желания, уведомления; вход по адресу и `/link` в `dmg-ui` (D-OS-8)**
 *Link: [./tracks/courses-dmg-ui_20261126/](./tracks/courses-dmg-ui_20261126/)*
+
+---
+
+- [ ] **Track: Документация `dmg-core` и `dmg-ui` для агентов — дерево уровней, знания в листах, `docs --check`/`docs show`, `roles.refs`, роль `dmg-ux`**
+*Link: [./tracks/docs-tree_20261126/](./tracks/docs-tree_20261126/)*
