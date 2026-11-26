@@ -201,7 +201,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [x] Task: `AGENTS.md`, `.agents-core/common.md`, скил `architecture`, `conductor/architecture/index.md`: без пересказа путей пакетов — ссылки на входы; таблица «где искать» с путями проекта `b616071b9`
     - `index.md` — оглавление; факты — листы `layout.md`, `extract.md`, `platform-edit.md`; `exempt` снят
-- [ ] Task: `agents.md` — разрез на листы; `agents.md`, `agent-roles.md` — только привязка к conductor и принятое для школы; общее для любого продукта — в пакет или строкой в `discussion.md` пакета
+- [x] Task: `agents.md` — разрез на листы; `agents.md`, `agent-roles.md` — только привязка к conductor и принятое для школы; общее для любого продукта — в пакет или строкой в `discussion.md` пакета `579280b62`
+    - Листы `phase-modes.md`, `environments.md`, `token-economy.md`; общее для любого продукта (режимы фазы, критерии годности ролей, приёмка документации двумя агентами) — `DISC-10` `dmg-core` `f5d1de6`, уйдёт с релизом
 - [ ] Task: `conductor/roadmap/discussion.md` (формат пакета); шаг «Хвосты приёмки» `workflow.md` — разбор «Сомнение» и «Навигация»
 - [ ] Task: Приёмка — `documentarian` и свежий читатель (пять вопросов)
 - [ ] Task: Решения `D-OS-<n>`, если нужны
