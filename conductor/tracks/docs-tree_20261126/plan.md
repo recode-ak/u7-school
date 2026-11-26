@@ -199,7 +199,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-7 (горячий путь), ФР-10, ФР-11 в части проекта; критерии 2, 8.
 
-- [ ] Task: `AGENTS.md`, `.agents-core/common.md`, скил `architecture`, `conductor/architecture/index.md`: без пересказа путей пакетов — ссылки на входы; таблица «где искать» с путями проекта
+- [x] Task: `AGENTS.md`, `.agents-core/common.md`, скил `architecture`, `conductor/architecture/index.md`: без пересказа путей пакетов — ссылки на входы; таблица «где искать» с путями проекта `b616071b9`
+    - `index.md` — оглавление; факты — листы `layout.md`, `extract.md`, `platform-edit.md`; `exempt` снят
 - [ ] Task: `agents.md` — разрез на листы; `agents.md`, `agent-roles.md` — только привязка к conductor и принятое для школы; общее для любого продукта — в пакет или строкой в `discussion.md` пакета
 - [ ] Task: `conductor/roadmap/discussion.md` (формат пакета); шаг «Хвосты приёмки» `workflow.md` — разбор «Сомнение» и «Навигация»
 - [ ] Task: Приёмка — `documentarian` и свежий читатель (пять вопросов)
