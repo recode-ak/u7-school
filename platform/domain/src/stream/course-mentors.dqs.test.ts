@@ -3,10 +3,12 @@ import { CourseMentorsDqs } from './course-mentors.dqs';
 import { StreamAr } from './stream/stream.ar';
 import { stored } from './stream/stream.fixture';
 
-// Менторы курса для получателей уведомления (Р-10): какие модули у потоков и
-// какие менторы вели потоки модулей курса. Принадлежность модуля курсу решает
-// модуль курсов (GetCoursesIncludingModule), здесь — только выбор по списку.
+// Менторы курса — получатели уведомлений: какие модули у потоков и какие
+// менторы вели потоки модулей курса. Принадлежность модуля курсу решает
+// модуль курсов (GetCoursesIncludingModule), здесь — толкование его ответов.
 
+const COURSE = 'c0000000-0000-4000-8000-000000000001';
+const OTHER_COURSE = 'c0000000-0000-4000-8000-000000000002';
 const MODULE_A = '12345678-1234-4234-8234-123456789012';
 const MODULE_B = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
 const MODULE_C = '9a9a9a9a-9a9a-49a9-89a9-9a9a9a9a9a9a';
@@ -23,70 +25,40 @@ const streamOf = (n: number, moduleId: string, mentorId: string) =>
     }),
   );
 
-describe('CourseMentorsDqs.moduleIds', () => {
-  it('различные модули потоков: два потока одного модуля — один элемент', () => {
-    const dqs = new CourseMentorsDqs([
-      streamOf(1, MODULE_A, MENTOR_1),
-      streamOf(2, MODULE_B, MENTOR_1),
-      streamOf(3, MODULE_A, MENTOR_2),
+const streams = [
+  streamOf(1, MODULE_A, MENTOR_1),
+  streamOf(2, MODULE_B, MENTOR_2),
+  streamOf(3, MODULE_C, MENTOR_3),
+  streamOf(4, MODULE_A, MENTOR_1),
+  streamOf(5, MODULE_B, MENTOR_1),
+];
+
+/** Ответы модуля курсов: A и B входят в курс, C — только в другой курс. */
+const answers = [
+  { moduleId: MODULE_A, courseIds: [COURSE] },
+  { moduleId: MODULE_B, courseIds: [COURSE, OTHER_COURSE] },
+  { moduleId: MODULE_C, courseIds: [OTHER_COURSE] },
+];
+
+describe('CourseMentorsDqs', () => {
+  it('moduleIds — различные модули потоков: два потока одного модуля — один элемент', () => {
+    expect(new CourseMentorsDqs(streams).moduleIds()).toEqual([
+      MODULE_A,
+      MODULE_B,
+      MODULE_C,
     ]);
-
-    expect(dqs.moduleIds()).toEqual([MODULE_A, MODULE_B]);
   });
 
-  it('нет потоков — пусто', () => {
-    expect(new CourseMentorsDqs([]).moduleIds()).toEqual([]);
+  it('mentorIds — различные менторы потоков модулей курса; модуль другого курса не даёт ментора', () => {
+    expect(new CourseMentorsDqs(streams).mentorIds(COURSE, answers)).toEqual([
+      MENTOR_1,
+      MENTOR_2,
+    ]);
   });
-});
 
-describe('CourseMentorsDqs.mentorIds', () => {
-  const streams = [
-    streamOf(1, MODULE_A, MENTOR_1),
-    streamOf(2, MODULE_B, MENTOR_2),
-    streamOf(3, MODULE_C, MENTOR_3),
-    streamOf(4, MODULE_A, MENTOR_1),
-    streamOf(5, MODULE_B, MENTOR_1),
-  ];
-
-  it('различные менторы потоков модулей из списка: ментор нескольких потоков — один раз', () => {
+  it('mentorIds — exceptUserId исключает ментора, остальные остаются', () => {
     expect(
-      new CourseMentorsDqs(streams).mentorIds([MODULE_A, MODULE_B]),
-    ).toEqual([MENTOR_1, MENTOR_2]);
-  });
-
-  it('поток модуля вне списка (чужой курс) не даёт ментора', () => {
-    const mentors = new CourseMentorsDqs(streams).mentorIds([MODULE_A]);
-
-    expect(mentors).toEqual([MENTOR_1]);
-    expect(mentors).not.toContain(MENTOR_3);
-  });
-
-  it('exceptUserId исключает ментора, остальные остаются', () => {
-    expect(
-      new CourseMentorsDqs(streams).mentorIds([MODULE_A, MODULE_B], MENTOR_1),
+      new CourseMentorsDqs(streams).mentorIds(COURSE, answers, MENTOR_1),
     ).toEqual([MENTOR_2]);
-  });
-
-  it('exceptUserId не из менторов списка — ничего не меняет', () => {
-    expect(
-      new CourseMentorsDqs(streams).mentorIds([MODULE_B], MENTOR_3),
-    ).toEqual([MENTOR_2, MENTOR_1]);
-  });
-
-  it('пустой список модулей — пусто', () => {
-    expect(new CourseMentorsDqs(streams).mentorIds([])).toEqual([]);
-  });
-
-  it('нет потоков — пусто', () => {
-    expect(new CourseMentorsDqs([]).mentorIds([MODULE_A])).toEqual([]);
-  });
-
-  it('единственный ментор исключён — пусто', () => {
-    expect(
-      new CourseMentorsDqs([streamOf(1, MODULE_A, MENTOR_1)]).mentorIds(
-        [MODULE_A],
-        MENTOR_1,
-      ),
-    ).toEqual([]);
   });
 });

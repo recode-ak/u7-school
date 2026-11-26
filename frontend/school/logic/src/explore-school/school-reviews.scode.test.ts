@@ -6,7 +6,8 @@ import { SchoolReviewsScreenDef } from '@u7-scl/ui';
 import { type AnyUseCaseDef, CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import type { ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import { SCHOOL_FACTS, SchoolTestSet } from '../school-facts.test-kit';
+import { SCHOOL_FACTS } from '../school-facts.test-kit';
+import { SchoolTestSet } from '../school-test-set.test-kit';
 
 // Код отзывов о школе: каждая страница читает потоки школы, отзывы
 // студентов о менторах и имена двух людей показанной карточки; `page` —

@@ -2,6 +2,7 @@
 export * from './content-sync.types';
 export * from './contract';
 export * from './course-mentors.dqs';
+export type { ModuleCourses } from './course-mentors.types';
 export * from './passed-modules.dqs';
 export * from './snapshot-diff.dqs';
 export * from './state';

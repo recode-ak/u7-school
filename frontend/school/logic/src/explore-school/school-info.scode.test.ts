@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { SchoolInfoScreenDef } from '@u7-scl/ui';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
-import { SCHOOL_FACTS, SchoolTestSet } from '../school-facts.test-kit';
+import { SCHOOL_FACTS } from '../school-facts.test-kit';
 import type { SchoolFacts } from '../school-facts.types';
+import { SchoolTestSet } from '../school-test-set.test-kit';
 
 // Код сведений о школе: данные — из сведений при сборке, UC не
 // вызываются; сайта нет — поля нет; возврат в хаб — автокнопка «Назад»

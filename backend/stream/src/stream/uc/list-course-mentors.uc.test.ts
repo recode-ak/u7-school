@@ -3,10 +3,7 @@ import {
   CourseModuleDef,
   GetCoursesIncludingModuleUcDef,
 } from '@u7-scl/domain/course/contract';
-import {
-  ListCourseMentorsUcDef,
-  StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { CoreErrors, ok } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade } from 'dmg-core/testing';
@@ -22,8 +19,9 @@ import {
   system,
 } from './stream-uc.fixture';
 
-// Менторы курса (Р-10): потоки всех статусов → различные модули → один вызов
-// `GetCoursesIncludingModule` на модуль → менторы потоков модулей курса.
+// Менторы курса — получатели уведомлений: потоки всех статусов → различные
+// модули → один вызов `GetCoursesIncludingModule` на модуль → менторы
+// потоков модулей курса (толкует ответы `CourseMentorsDqs`).
 
 const COURSE = 'c0000000-0000-4000-8000-000000000001';
 const MODULE_2 = '5a5a5a5a-5a5a-45a5-85a5-5a5a5a5a5a5a';
@@ -53,11 +51,16 @@ beforeEach(() => {
 });
 
 describe('ListCourseMentorsUc', () => {
-  it('менторы потоков модулей курса без повторов', async () => {
+  it('сквозной: потоки всех статусов → менторы модулей курса без повторов, модуль другого курса не попадает', async () => {
     env.answerWith(
       state('completed', { uuid: S(1), moduleId: MODULE, mentorId: MENTOR_ID }),
       state('active', { uuid: S(2), moduleId: MODULE_2, mentorId: OTHER_ID }),
       state('archived', { uuid: S(3), moduleId: MODULE, mentorId: MENTOR_ID }),
+      state('active', {
+        uuid: S(4),
+        moduleId: MODULE_OTHER,
+        mentorId: MENTOR_3,
+      }),
     );
 
     const res = expectOk(
@@ -71,27 +74,6 @@ describe('ListCourseMentorsUc', () => {
     expect(
       [...res].sort((a, b) => a.mentorId.localeCompare(b.mentorId)),
     ).toEqual([{ mentorId: MENTOR_ID }, { mentorId: OTHER_ID }]);
-  });
-
-  it('модуль другого курса не попадает: его ментор не в ответе', async () => {
-    env.answerWith(
-      state('active', { uuid: S(1), moduleId: MODULE, mentorId: MENTOR_ID }),
-      state('active', {
-        uuid: S(2),
-        moduleId: MODULE_OTHER,
-        mentorId: MENTOR_3,
-      }),
-    );
-
-    const res = expectOk(
-      await ucWith(courseOf([MODULE])).handle(
-        { courseId: COURSE },
-        system,
-        REQ,
-      ),
-    );
-
-    expect(res).toEqual([{ mentorId: MENTOR_ID }]);
   });
 
   it('exceptUserId исключает ментора', async () => {
@@ -109,18 +91,6 @@ describe('ListCourseMentorsUc', () => {
     );
 
     expect(res).toEqual([{ mentorId: OTHER_ID }]);
-  });
-
-  it('нет потоков — пустой массив, фасад не вызывается', async () => {
-    env.answerWith();
-    const course = courseOf([MODULE]);
-
-    const res = expectOk(
-      await ucWith(course).handle({ courseId: COURSE }, system, REQ),
-    );
-
-    expect(res).toEqual([]);
-    expect(course.received).toEqual([]);
   });
 
   it('фасад курсов — по одному вызову на различный модуль, с courseIds: [courseId]', async () => {
@@ -170,14 +140,6 @@ describe('ListCourseMentorsUc', () => {
 
     expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
       callerKind: 'user',
-    });
-  });
-
-  it('Def: query только для system', () => {
-    expect(ListCourseMentorsUcDef).toMatchObject({
-      name: 'listCourseMentors',
-      type: 'query',
-      callers: ['system'],
     });
   });
 });

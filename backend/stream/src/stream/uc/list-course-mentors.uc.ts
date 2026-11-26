@@ -2,6 +2,7 @@ import { GetCoursesIncludingModuleUcDef } from '@u7-scl/domain/course/contract';
 import {
   CourseMentorsDqs,
   ListCourseMentorsUcDef,
+  type ModuleCourses,
   type StreamModuleDef,
 } from '@u7-scl/domain/stream';
 import { type Caller, type Identified, ok } from 'dmg-core';
@@ -17,13 +18,13 @@ type Input = ParsedInputOf<typeof ListCourseMentorsUcDef>;
 
 type Loaded = { readonly mentors: CourseMentorsDqs };
 
-/** Ответ модуля курсов: какие из модулей потоков входят в курс. */
-type Fetched = { readonly includedModuleIds: readonly string[] };
+/** Ответы модуля курсов по модулям потоков — как есть, толкует домен. */
+type Fetched = { readonly answers: readonly ModuleCourses[] };
 
 /**
- * Менторы курса: все потоки → по вызову `getCoursesIncludingModule` на
- * различный модуль (после Policy, D-58) → `CourseMentorsDqs`. Первый отказ
- * модуля курсов — ответ UC.
+ * Менторы курса: модуль курсов спрашивается после Policy (D-58) — по вызову
+ * `getCoursesIncludingModule` на различный модуль потоков; ответы толкует
+ * `CourseMentorsDqs`.
  */
 export class ListCourseMentorsUc extends UseCaseFromDef<
   typeof ListCourseMentorsUcDef,
@@ -47,7 +48,7 @@ export class ListCourseMentorsUc extends UseCaseFromDef<
     caller: Caller,
     trace: Trace,
   ) {
-    const answers: { moduleId: string; courseIds: readonly string[] }[] = [];
+    const answers: ModuleCourses[] = [];
     for (const moduleId of mentors.moduleIds()) {
       const courses = await this.call(
         GetCoursesIncludingModuleUcDef,
@@ -58,21 +59,17 @@ export class ListCourseMentorsUc extends UseCaseFromDef<
       if (!courses.ok) return courses;
       answers.push({ moduleId, courseIds: courses.value.courseIds });
     }
-    return ok({
-      includedModuleIds: answers
-        .filter((answer) => answer.courseIds.includes(courseId))
-        .map((answer) => answer.moduleId),
-    });
+    return ok({ answers });
   }
 
   protected async execute(
-    { exceptUserId }: Input,
-    { mentors, includedModuleIds }: Loaded & Fetched,
+    { courseId, exceptUserId }: Input,
+    { mentors, answers }: Loaded & Fetched,
     _: UnitOfWork,
   ) {
     return ok(
       mentors
-        .mentorIds(includedModuleIds, exceptUserId)
+        .mentorIds(courseId, answers, exceptUserId)
         .map((mentorId) => ({ mentorId })),
     );
   }

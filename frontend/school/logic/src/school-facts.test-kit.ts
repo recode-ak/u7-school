@@ -1,7 +1,3 @@
-import { OpenSchoolAppDef } from '@u7-scl/domain';
-import { SchoolUiModuleDef } from '@u7-scl/ui';
-import { AppCodeLoaders, UiSetDef } from 'dmg-ui';
-import { SchoolCodes } from './school-codes';
 import type { SchoolFacts } from './school-facts.types';
 
 /** Ментор школы с профилем в тестах кода экранов. */
@@ -24,24 +20,3 @@ export const SCHOOL_FACTS: SchoolFacts = {
   mentors: [MENTOR_1, MENTOR_2],
   communityGroup: { url: 'https://t.me/+communityInvite' },
 };
-
-/**
- * Набор из одного модуля `school` под тем же именем `openSchoolUi`: тесты
- * кода экранов не зависят от прочих модулей полного набора (UI-06).
- */
-export class SchoolTestSet {
-  private static readonly SET = UiSetDef.define({
-    name: 'openSchoolUi',
-    label: 'UI платформы',
-    description: 'Набор из одного модуля школы для тестов её кода.',
-    app: OpenSchoolAppDef,
-    modules: [SchoolUiModuleDef],
-  });
-
-  private constructor() {}
-
-  /** Реестр кода набора над сведениями школы. */
-  static codes(facts: SchoolFacts): AppCodeLoaders {
-    return AppCodeLoaders.ofSet(SchoolTestSet.SET, [SchoolCodes.of(facts)]);
-  }
-}

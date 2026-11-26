@@ -3,13 +3,9 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { SchoolHubScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
-import {
-  MENTOR_1,
-  MENTOR_2,
-  SCHOOL_FACTS,
-  SchoolTestSet,
-} from '../school-facts.test-kit';
+import { MENTOR_1, MENTOR_2, SCHOOL_FACTS } from '../school-facts.test-kit';
 import type { SchoolFacts } from '../school-facts.types';
+import { SchoolTestSet } from '../school-test-set.test-kit';
 
 // Код хаба школы: имена менторов — декоративная строка, её
 // отсутствие или отказ чтения хаб не закрывают; действия ведут на сведения и
