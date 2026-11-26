@@ -18,6 +18,7 @@ import { ArchChecker } from 'dmg-core/arch';
 import { GenLayout } from 'dmg-core/gen';
 import { TempDir } from 'dmg-core/testing';
 import { OpenSchoolArch } from './domain-arch';
+import { OpenSchoolGraph } from './open-school.graph';
 
 const REPO = join(import.meta.dir, '..');
 const MODULE = 'genprobe';
@@ -28,9 +29,10 @@ const PACKAGE = relative(REPO, LAYOUT.package(MODULE)?.dir ?? '');
 const APP_DEF = relative(REPO, LAYOUT.appDefFile() ?? '');
 /** Каталоги пакетов, которые копируются целиком: kernel, домен и реализации бэка (описания фронта генератор не трогает). */
 const COPIED = ['platform/kernel', 'platform/domain', 'backend/*'];
-/** Внешние пакеты кода и тестов среза — ссылки на установку репо. */
+/** Внешние пакеты кода и тестов среза — ссылки на установку репо; `dmg-ui` нужен `providers` конфига. */
 const VENDORS = [
   'dmg-core',
+  'dmg-ui',
   'valibot',
   '@valibot/to-json-schema',
   '@types/bun',
@@ -152,11 +154,11 @@ test('тесты заготовок зелёные', async () => {
 }, 120_000);
 
 test('arch:check без нарушений (слои, единицы выноса)', async () => {
-  // `AppDef` копии — после `gen module`, со срезом; поставщики UI — в раннере, его в копии нет.
+  // `AppDef` копии — после `gen module`, со срезом; слои поставщиков UI сверяются с `layers` конфига, поэтому поставщики — из графа проекта (сам раннер в копии не нужен).
   const { OpenSchoolAppDef } = await import(join(project, APP_DEF));
   const app = await OpenSchoolArch.at(project, {
     def: OpenSchoolAppDef,
-    providers: [],
+    providers: OpenSchoolGraph.providers,
   });
   expect(
     ArchChecker.of(app)

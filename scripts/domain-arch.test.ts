@@ -1,9 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
-import { OpenSchoolAppDef } from '@u7-scl/domain';
 import type { ArchApp } from 'dmg-core/arch';
 import { ArchChecker } from 'dmg-core/arch';
-import type { GraphProvider } from 'dmg-core/graph';
 import { Monorepo } from 'dmg-core/testing';
 import { DomainArch, OpenSchoolArch } from './domain-arch';
 
@@ -20,11 +18,10 @@ describe('DomainArch.layout', () => {
   });
 });
 
-// Слои поставщиков графа (`layers()`, D-107 `dmg-core`) получают каталоги по
-// имени: `ui` — описание, `fe-*` и `<канал>-kit` — фронт `monorepo` (`naming.md`
-// §2 `dmg-ui`); каналы `chat` — из `UiGraphProvider` входа графа.
+// Места слоёв поставщиков графа (`layers()`, D-107 `dmg-core`) — секция
+// `layers` `.dmg/config.json` проекта, а не имя слоя.
 describe('DomainArch.layers', () => {
-  it('каталоги слоёв фронта — по именам слоёв поставщиков', () => {
+  it('каталоги слоёв фронта — из layers .dmg/config.json', () => {
     expect(DomainArch.layers).toEqual({
       ui: [join(ROOT, 'platform/ui/src')],
       'fe-app': [join(ROOT, 'frontend/app/src')],
@@ -33,21 +30,43 @@ describe('DomainArch.layers', () => {
       'chat-kit': [join(ROOT, 'frontend/chat-kit/src')],
     });
   });
+});
 
-  it('слой поставщика с именем вне раскладки фронта — отказ «место слоя … не известно»', async () => {
-    const stranger: GraphProvider = {
-      name: 'stranger',
-      version: '1.0.0',
-      kinds: () => ({ nodes: [], edges: [] }),
-      contribute: () => ({ nodes: [], edges: [] }),
-      layers: () => [
-        { name: 'zz', axis: 'implementation', rule: 'ZZ-01', sees: [] },
-      ],
-    };
+// Слой поставщика графа без места в `layers` конфига — строка `ARC-13` отчёта
+// `ArchChecker`, а не отказ `OpenSchoolArch`.
+describe('OpenSchoolArch: слой поставщика без места в конфиге', () => {
+  let mono: Monorepo;
 
-    await expect(
-      OpenSchoolArch.at(ROOT, { def: OpenSchoolAppDef, providers: [stranger] }),
-    ).rejects.toThrow(/место слоя.*zz.*не известно/);
+  beforeAll(async () => {
+    const { workspaces } = await Bun.file(join(ROOT, 'package.json')).json();
+    const config = await Bun.file(join(ROOT, '.dmg/config.json')).json();
+    delete config.layers['chat-kit'];
+    mono = Monorepo.create();
+    mono
+      .root({ name: 'u7-school', workspaces })
+      .file('.dmg/config.json', JSON.stringify(config))
+      .file('conductor/debt/code.md', '# Долг кода\n')
+      .unit('platform/kernel', {
+        name: '@u7-scl/kernel',
+        exports: { '.': './src/index.ts' },
+      })
+      .write('platform/kernel/src/index.ts')
+      .write('scripts/open-school.graph.ts')
+      .install();
+  });
+
+  afterAll(() => {
+    mono.dispose();
+  });
+
+  it('ARC-13: слой chat-kit убран из layers конфига — нарушение про этот слой', async () => {
+    const app = await OpenSchoolArch.at(mono.proj);
+    const lines = ArchChecker.of(app)
+      .report()
+      .filter(
+        (line) => line.startsWith('ARC-13:') && line.includes('chat-kit'),
+      );
+    expect(lines).toHaveLength(1);
   });
 });
 

@@ -1,9 +1,8 @@
 /**
- * `ArchApp` проекта для `bun run arch:check` (D-107, D-108, D-111 `dmg-core`,
- * D-UI-117 `dmg-ui`): состав — из входа графа, каталоги слоёв — `gen`
- * `.dmg/config.json` и места слоёв фронта, раннеры — единицы `workspaces` без
- * слоя, файл входа графа (ARC-16) и реестр долга. Места — от корня проекта:
- * тест собирает то же приложение на мини-монорепо раскладки проекта.
+ * `ArchApp` проекта для `bun run arch:check` (D-107, D-108, D-111, D-UI-117):
+ * состав — из входа графа, каталоги и места слоёв поставщиков — `.dmg/config.json`
+ * (`gen`, `layers`; слой без места — ARC-13 `ArchChecker`), раннеры — единицы
+ * `workspaces` без слоя, вход графа (ARC-16), реестр долга.
  */
 import { join, relative } from 'node:path';
 import type { ArchApp } from 'dmg-core/arch';
@@ -30,8 +29,9 @@ export class OpenSchoolArch {
     root: string,
     graph: GraphApp = OpenSchoolGraph,
   ): Promise<ArchApp> {
-    const layout = (await GenLayout.read(root)).dirs();
-    const layers = OpenSchoolArch.frontLayers(root, graph);
+    const config = await GenLayout.read(root);
+    const layout = config.dirs();
+    const layers = config.layerDirs();
     const places = [
       layout.kernel,
       layout.domain,
@@ -79,34 +79,6 @@ export class OpenSchoolArch {
     const unit = place.slice(0, place.indexOf('/src'));
     const escaped = unit.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
     return new RegExp(`^${escaped.replace('{m}', '[^/]+')}$`);
-  }
-
-  /**
-   * Каталоги слоёв, объявленных поставщиками графа (D-UI-117): место — по
-   * имени слоя, как пакеты `monorepo` (`naming.md` §2 `dmg-ui`). Слой с
-   * другим именем — отказ: его место проекту не известно.
-   */
-  private static frontLayers(
-    root: string,
-    graph: GraphApp,
-  ): Record<string, string[]> {
-    const names = (graph.providers ?? []).flatMap((provider) =>
-      (provider.layers?.() ?? []).map((layer) => layer.name),
-    );
-    return Object.fromEntries(
-      names.map((name) => [name, [join(root, OpenSchoolArch.placeOf(name))]]),
-    );
-  }
-
-  private static placeOf(layer: string): string {
-    if (layer === 'ui') return 'platform/ui/src';
-    if (layer === 'fe-app') return 'frontend/app/src';
-    if (layer === 'fe-logic') return 'frontend/{m}/logic/src';
-    const channel = /^fe-(.+)$/.exec(layer)?.[1];
-    if (channel !== undefined) return `frontend/{m}/${channel}/src`;
-    const kit = /^(.+)-kit$/.exec(layer)?.[1];
-    if (kit !== undefined) return `frontend/${kit}-kit/src`;
-    throw new Error(`OpenSchoolArch: место слоя ${layer} не известно`);
   }
 }
 
