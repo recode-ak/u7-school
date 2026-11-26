@@ -1,0 +1,60 @@
+# Итог трека `docs-tree`
+
+Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
+
+## Базовая линия (2026-11-26)
+
+| Репо | База | `check` | Тесты |
+|---|---|---|---|
+| `dmg-core` | `v0.9.1` (`ca39696`) | зелёный (lint 503 файла, типы, тесты, `docs:covers`, `docs:jsdoc`) | 2359 pass / 0 fail, 187 файлов |
+| `dmg-ui` | `v0.7.1` (`f2bb66c`) | зелёный (lint 943 файла, типы, тесты) | 5567 pass / 0 fail, 284 файла |
+| u7-school | `d70e209` | зелёный (`dmg:check`, `agents:check`, lint, типы, `arch:check`, `gen:e2e`, тесты) | `CI=true bun test` — 3683 pass / 0 fail, 361 файл |
+
+u7-school: `arch:check` — нарушений 0; `dmg:check` — чисто; `graph` — узлов 195, рёбер 252, внешних ссылок 0.
+
+## Замер до (ФР-8)
+
+**Метод** (один на трек): скрипт [measure.ts](./measure.ts) — без зависимостей, в папке трека, а не в scratchpad (замер «после» — в другой сессии). Токены ≈ символы / 3,5 (символы, не байты). Файл пути считается целиком — агент читает файл, а не раздел; запись реестра (`путь@ID`) — только сама запись (как её даст `docs show`). Путь — файлы, которые агент обязан прочесть до нужного листа: `AGENTS.md` (грузится и субагенту), роль (несёт общий блок и блок проекта — отдельно не считаются), скилы, вход пакета, оглавления; лист — отдельной колонкой. Глобальные инструкции (`~/.claude`) не считаются — трек их не меняет. Запуск: `bun conductor/tracks/docs-tree_20261126/measure.ts [tasks.json]`; для «после» — JSON той же формы с новыми путями.
+
+| Задача | Путь входа | Файлов | Путь, ток. | Лист | Лист, ток. |
+|---|---|---|---|---|---|
+| Добавить UC | `AGENTS.md` (2625), роль `dmg-api-author` (4145), скил `architecture` (926), скил `dmg-architecture` (1052), `guides/index.md` (969) | 5 | ≈ 9 717 | `guides/use-case.md` (129 строк) | 4 178 |
+| Экран сторис | `AGENTS.md`, роль `dmg-ui-author` (6404), скил `architecture`, `dmg-ui/llms.txt` (2401) | 4 | ≈ 12 356 | `story-screen-notification.md` (218 строк) | 6 716 |
+| UX-сценарий постановки | `AGENTS.md`, скил `conductor-newtrack` (3443), `product-guidelines.md` (1097), `agents.md` (6588, ради §9.1), запись D-OS-8 (818), `dmg-ui/llms.txt` | 6 | ≈ 16 972 | `story-screen-notification.md` | 6 716 |
+| Ревью среза UI | `AGENTS.md`, роль `dmg-reviewer` (4468), скил `architecture`, `dmg-ui/llms.txt`, запись D-OS-7 (871) | 5 | ≈ 11 291 | `story-screen-notification.md` | 6 716 |
+| Новый канал | `AGENTS.md`, роль `dmg-ui-author`, скил `architecture`, `dmg-ui/llms.txt` | 4 | ≈ 12 356 | `channel-package.md` (252 строки) | 11 982 |
+| **Итого** | | 24 | **≈ 62 693** | | 36 308 |
+
+Наблюдения «до»: у UX-сценария нет листа — знание разбросано по `product-guidelines.md`, `agents.md` §9.1 и D-OS-8; роль `dmg-ui-author` — самая тяжёлая (≈ 6,4 тыс.), в ней знание предмета; листы `dmg-ui` — 218–252 строки (бюджет Р-8 — 150).
+
+## Закрепляющие тесты
+
+Что изменится по ходу трека (число `it`/`test` на базе); каждое удаление — строкой в «Удалённые тесты».
+
+| Тест | Репо | `it` | Фаза | Что будет |
+|---|---|---|---|---|
+| `scripts/docs-check.test.ts` | `dmg-core` | 23 | Ф3 | ссылки и якоря — в `docs --check`; остаются направления D-59, `GR-NN`, `@see`; дубли — удалить |
+| `src/gen/project-config.test.ts` | `dmg-core` | — | Ф3, Ф5 | секции `docs`, `roles.refs` |
+| `src/arch/debt-checker.test.ts`, `deviation-registry.test.ts`, `arch-checker.test.ts` | `dmg-core` | — | Ф4 | формат записи `debt.md` не меняется (Р-14) — должны остаться зелёными без правки |
+| `src/cli/role.test.ts`, `instructions-block.test.ts`, `dmg-core-cli.test.ts`, `dmg-core-cli.providers.test.ts` | `dmg-core` | — | Ф5, Ф6 | блок «Знания проекта», общий блок с «где искать», «Сомнение», «Навигация» |
+| `src/cli/package-set.test.ts` | `dmg-core` | 7 | Ф8 | состав ролей поставщика (`dmg-ux`), скил `dmg-ui` |
+| `src/cli/package-source.test.ts` | `dmg-core` | 12 | Ф8 | то же |
+| `scripts/covers-check.test.ts`, `consumer-check.test.ts` | `dmg-core` | — | Ф6 | пути гайдов и `llms.txt` после разреза дерева |
+| `checks/docs-links.test.ts` | `dmg-ui` | 14 | Ф7 | удалить как дубль `docs --check` (TST-08) |
+| `checks/guide-tasks.test.ts` | `dmg-ui` | 31 | Ф7 | под новые листы гайда задач |
+| `checks/rule-catalog.test.ts` | `dmg-ui` | 29 | Ф7 | сверить после разреза |
+| `checks/track-references.test.ts` | `dmg-ui` | — | Ф7 | читает `debt.md`, `llms.txt` — сверить |
+| `scripts/decisions-numbers.test.ts` | u7-school | 1 | Ф9 | удалить в коммите конвертации (иначе пустышка) |
+| `scripts/subagent-gate.test.ts` | u7-school | 8 | Ф9 | `dmg-ux`, если пишущая роль |
+| `scripts/agent-gate.test.ts`, `lint-rules.test.ts` | u7-school | — | Ф9, Ф10 | читают `common.md`, `decisions.md` — сверить |
+
+## Удалённые тесты
+
+| Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+
+## Пилот ролей
+
+## Принятые без ответа решения
+
+## Правки в `courses` (Р-1)

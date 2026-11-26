@@ -30,5 +30,5 @@
 
 ---
 
-- [ ] **Track: Документация `dmg-core` и `dmg-ui` для агентов — дерево уровней, знания в листах, `docs --check`/`docs show`, `roles.refs`, роль `dmg-ux`**
+- [~] **Track: Документация `dmg-core` и `dmg-ui` для агентов — дерево уровней, знания в листах, `docs --check`/`docs show`, `roles.refs`, роль `dmg-ux`**
 *Link: [./tracks/docs-tree_20261126/](./tracks/docs-tree_20261126/)*

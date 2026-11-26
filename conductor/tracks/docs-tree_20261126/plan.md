@@ -36,7 +36,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-8 (до); предпосылка критерия 5.
 
-- [ ] Task: Базовая линия трёх репо
+- [~] Task: Базовая линия трёх репо
     - [ ] `dmg-core`, `dmg-ui`: `bun run check` (числа тестов); u7-school: `bun run check`, `CI=true bun test`, `arch:check`, `dmg:check`, `graph` — числа в `summary.md` («Базовая линия»)
 - [ ] Task: Замер «до» (ФР-8)
     - [ ] Метод один на трек: токены ≈ символы / 3,5, скрипт в scratchpad (без зависимостей)
