@@ -53,7 +53,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-1, формат записи Р-14; решение `D-114`.
 
-- [ ] Task: Бриф Ф2 (`dmg-tech-lead` → приёмка Opus): формат записи реестра и строки таблицы, таблица серий, «Последний выданный ID» у решений или только уникальность, поиск `D-01…D-101`, согласование с D-59 (правило ссылается, не пересказывает)
+- [x] Task: Бриф Ф2 (`dmg-tech-lead` → приёмка Opus): формат записи реестра и строки таблицы, таблица серий, «Последний выданный ID» у решений или только уникальность, поиск `D-01…D-101`, согласование с D-59 (правило ссылается, не пересказывает)
 - [ ] Task: Лист правила `docs/reference/docs-format.md` (Opus): виды (вход, оглавление, лист, реестр), бюджеты Р-8, подпись «когда читать», знание только в листе, две части документации проекта (Р-5), секция `docs` (`entries`, `exempt` с причиной, `generated`, числа), роль и скил (Р-9), `roles.refs` и признаки файла-дополнения (Р-2), «где искать» (Р-12), «Сомнение» и «Навигация» (Р-13), формат записи реестра (Р-14)
 - [ ] Task: `D-114` в `docs/decisions.md`
 - [ ] Task: Ревью Ф2 (`dmg-reviewer` Opus) и свежий читатель
@@ -69,7 +69,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-2.
 
 - [ ] Task: Бриф Ф3 (Opus `high`): классы команды, вид документа по месту и имени, обход от `docs.entries`, бюджеты, ссылки и якоря, подписи, `exempt`; секция `docs` в `ProjectConfig` (`SECTIONS`); команда в `main.ts` до загрузки пакета (как `oplog`, `graph`); вынос ссылок и якорей из `scripts/docs-check.ts`
-- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`) на фикстурах: каждое нарушение (бюджет, битая ссылка, битый якорь, длинная подпись, `exempt` без причины); вход по умолчанию `llms.txt`; проект без секции — как прежде; frontmatter и блоки кода не считаются
+- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`) на фикстурах: каждое нарушение (бюджет, битая ссылка, битый якорь, длинная подпись, `exempt` без причины); вход по умолчанию `llms.txt`; проект без секции — как прежде; frontmatter не считается в бюджет, блоки кода считаются, но ссылки и ID в них не проверяются (бриф Ф2, Р-Ф2-12)
 - [ ] Task: Реализация (`general-purpose` Opus): команда, текст «путь, правило, как исправить», код 1; `scripts/docs-check.ts` — только свои проверки (направления D-59, `GR-NN`, `@see`); дубли тестов — по TST-08, таблица «что защищал → где покрыто»
 - [ ] Task: Ревью Ф3 (`dmg-reviewer` Opus `high`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
@@ -83,10 +83,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-2а (код, реестры `dmg-core`); предпосылка критерия 9.
 
-- [ ] Task: Бриф Ф4 (Opus `high`): граница записи (заголовок до следующего того же уровня, вложенные списки; строка таблицы), таблица серий (проект — конфиг, пакет — строка «Серия» в шапке), поиск по поставщикам через `ProviderPackage.entry` без исполнения кода, общий архив `D-01…D-101`, ID в `.ts` и блоках кода (замер ложных срабатываний в `dmg-core` и `dmg-ui` до включения)
+- [ ] Task: Бриф Ф4 (Opus `high`): граница записи (заголовок до следующего того же уровня, вложенные списки; строка таблицы), таблица серий — строка «Серия» и «Архив» в шапке реестра (бриф Ф2, Р-Ф2-9, Р-Ф2-10), поиск по поставщикам через `ProviderPackage.entry` без исполнения кода, общий архив `D-01…D-101`, ID в `.ts` и блоках кода (замер ложных срабатываний в `dmg-core` и `dmg-ui` до включения)
 - [ ] Task: Red-тесты (Sonnet `high`): `docs show <ID…>` — запись целиком, `--titles`, несколько ID из проекта и поставщика одним вызовом, несуществующий ID — код 1; дубль ID; «Последний выданный ID»; ссылка на несуществующий ID из `.md` и `.ts`
 - [ ] Task: Реализация (`general-purpose` Opus): чтение реестров, `docs show`, проверки ID в `docs --check`
-- [ ] Task: Конвертер решений (flash `low`, скрипт в scratchpad): `docs/decisions.md` `dmg-core` (84 записи) → `### D-NN. …`; сверка числа и ID до/после; `debt.md`, `discussion.md` — сверить формат
+- [ ] Task: Конвертер решений (flash `low`, скрипт в scratchpad): `docs/decisions.md` `dmg-core` (84 записи) → `### D-NN. …`; сверка числа и ID до/после; строки «Серия», «Архив» в шапках; D-60 — в группу «Доменный API»; «Карта линтера» `rules.md` — первая колонка «Правило»; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-<n>`
 - [ ] Task: Ревью Ф4 (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
@@ -133,7 +133,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [ ] Task: Подъём `dmg-core` `v0.10.0` (`devDependencies` тегом, `peerDependencies` `^0.10.0`), `bun install`
 - [ ] Task: `.dmg/config.json` (секция `docs`), `docs --check` в `check`
-- [ ] Task: Конвертация `docs/decisions.md` (124 записи) скриптом Ф4 (flash), сверка числа и ID; `debt.md`, `discussion.md` — сверить
+- [ ] Task: Конвертация `docs/decisions.md` (124 записи) скриптом Ф4 (flash), сверка числа и ID; строки «Серия» в шапках; `RuleCatalog.DECISION_DEF` и `checkDebt` (`checks/rule-catalog.ts`) — под новый формат или снять как дубль `docs --check`; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-UI-<n>`
 - [ ] Task: Оглавления разделов; `llms.txt` ≤ 50 строк; разрез гайдов сверх бюджета (`frontend-tasks`, `web-channel`, `channel-package`, `story-screen-notification`, `telegram`, `reference/naming`) — Sonnet, ревью Opus
 - [ ] Task: Проверки: `docs-links.test.ts` — удалить как дубль `docs --check` (TST-08, «что защищал → где покрыто»); `guide-tasks` — под новые листы; `rule-catalog` — сверить
 - [ ] Task: Ревью Ф7 (`dmg-reviewer` Opus `high`) и свежий читатель
@@ -168,7 +168,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Подъём `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0` во всех `package.json`, `bun install`, `dmg:sync`, `agents:sync`; SHA пакетов — в коммит
 - [ ] Task: `.dmg/config.json`: `docs` (входы, `generated`, `exempt` холодных файлов с причиной «трек `docs-layout`»), `roles.refs` (`dmg-ux`, `dmg-ui-author`); встраивание `dmg-ux` по `agent-roles.md` §4.1 (строка в `agents.md`, гейт `subagent-gate.ts` — если пишущая)
 - [ ] Task: Каркас концепции: `docs/index.md`, `docs/ux.md` (Opus; сведено из `product-guidelines.md` «UX и навигация», D-OS-8, `agents.md` §9.1 — источники ссылаются), `platform/domain/docs/{index,course}.md`, `platform/ui/docs/{index,school}.md` (Sonnet по коду, ревью Opus) — «Текущее состояние» → Def
-- [ ] Task: Конвертация `conductor/architecture/decisions.md` (37 записей) скриптом (flash), `conductor/debt/*` — сверить; `decisions-numbers.test.ts` удалить в том же коммите (покрыто `docs --check`, TST-08)
+- [ ] Task: Конвертация `conductor/architecture/decisions.md` (37 записей) скриптом (flash), строки «Серия» и «Архив» в шапке; `conductor/debt/*` — сверить; `decisions-numbers.test.ts` удалить в том же коммите (покрыто `docs --check`, TST-08)
 - [ ] Task: `docs --check` в `bun run check`
 - [ ] Task: Ревью Ф9 (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)

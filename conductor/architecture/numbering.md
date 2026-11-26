@@ -27,6 +27,10 @@
 | `GR-UI-NN` (сценарии роста фронта) | dmg-ui | `docs/concepts/frontend-layers.md`, раздел «Сценарии роста» (D-UI-116) |
 | `UI-NN`, `PG-NN`, `CH-NN`, `TG-NN`, `NM-NN` | dmg-ui | `docs/reference/rules.md` (`PG` — правила страничного канала `web-ui`, `CH` — общей части мессенджеров, `TG` — Telegram, `NM` — имена файлов UI, тестовая проверка потребителя `UiFileNames`) |
 | `DEBT-UI-<n>` | dmg-ui | `debt.md` |
+| `DOC-NN` (правила формата документации, D-114) | dmg-core | `docs/reference/rules.md`, раздел «DOC» |
+| `DISC-<n>` | dmg-core | `discussion.md` |
+| `DISC-UI-<n>` | dmg-ui | `discussion.md` |
+| `DISC-OS-<n>` | u7-school | `conductor/roadmap/discussion.md` (с трека `docs-tree`) |
 
 ## 3. Почему без нумератора
 
