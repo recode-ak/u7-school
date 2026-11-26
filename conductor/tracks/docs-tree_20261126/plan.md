@@ -102,10 +102,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-3; код критерия 4.
 
 - [x] Task: Бриф Ф5 `d340156d2` (Opus `high`): форма `roles.refs` (роль → пути от корня проекта), блок «Знания проекта», проверка в `Delivery.inspect`, отказы; оценка профита файла-дополнения (Р-2) — признаки в правило и `D-114`, код — только при найденном случае
-- [ ] Task: Red-тесты (Sonnet `high`): `neutral`, `claude`, `pi`; роль без ссылок — без блока; битая ссылка — отказ `sync`, `sync --check` код 1; неизвестная роль в `refs` — отказ; проект без `refs` — как прежде; повторный `sync` стабилен
-- [ ] Task: Реализация (`general-purpose` Opus): секция `roles.refs` (`project-config.ts`), `CliSettings`, `Role.render`/`renderEnv`, `Delivery.build`/`inspect`; `Marker` не меняется
-- [ ] Task: Документы: `agents/README.md`, `docs/guides/provider-extension.md` (секция конфига)
-- [ ] Task: Ревью Ф5 (`dmg-reviewer` Opus `high`; `dmg-security-auditor` Sonnet — пути из конфига)
+- [x] Task: Red-тесты `dmg-core` `b83ca58` (Sonnet `high`; коммит — с реализацией): `neutral`, `claude`, `pi`; роль без ссылок — без блока; битая ссылка — отказ `sync`, `sync --check` код 1; неизвестная роль в `refs` — отказ; проект без `refs` — как прежде; повторный `sync` стабилен
+- [x] Task: Реализация `dmg-core` `b83ca58` (`general-purpose` Opus): секция `roles.refs` (`project-config.ts`), `CliSettings`, `Role.render`/`renderEnv`, `Delivery.build`/`inspect`; `Marker` не меняется
+- [x] Task: Документы `dmg-core` `b83ca58`: `agents/README.md`, `docs/guides/provider-extension.md` (секция конфига)
+- [x] Task: Ревью Ф5 (`dmg-reviewer` Opus `high`; `dmg-security-auditor` Sonnet — пути из конфига) — отчёт и правки в [брифе](./slices/f5-roles-refs.md)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
 
 Критерии приёмки Ф5:
