@@ -47,11 +47,11 @@ Spec — [spec.md](./spec.md). Трек только документации: `
     - [x] `product.md`: роли, модули, каналы — по `AppDef`, `platform/domain`, раннерам; имя Open School; неиспользуемое (REST Elysia, CLI) — удалить
     - [x] `tech-stack.md`: только то, что есть в `package.json` и коде
     - [x] `product-guidelines.md`: сверка с кодом и `docs/ux.md`, повторы — ссылкой
-- [~] Task: Roadmap — только будущее (ФР-6; `general-purpose` Sonnet → приёмка Opus)
-    - [ ] `roadmap.md`: убрать «Выполнено» и ✅-пункты, таблицу `dmg-core` по этапам — только несделанное
-    - [ ] `dmg-ui-design.md`, `dmg-ui-entry.md`: открытое — в заготовки треков или `roadmap/discussion.md`; файл без остатка удалить
-    - [ ] Ссылки на удалённое и срезанное — поправить (`grep` вне `conductor/archive/`)
-- [ ] Task: `lesson-design.md` (ФР-4)
+- [x] Task: Roadmap — только будущее (ФР-6; `general-purpose` Sonnet → приёмка Opus) `4339461`
+    - [x] `roadmap.md`: убрать «Выполнено» и ✅-пункты, таблицу `dmg-core` по этапам — только несделанное
+    - [x] `dmg-ui-design.md`, `dmg-ui-entry.md`: открытое — в заготовки треков или `roadmap/discussion.md`; файл без остатка удалить
+    - [x] Ссылки на удалённое и срезанное — поправить (`grep` вне `conductor/archive/`)
+- [~] Task: `lesson-design.md` (ФР-4)
     - [ ] Границы разреза и имена листов — оркестратор; дубль заголовка снять
     - [ ] Разрез и ссылки (`AGENTS.md`, `conductor/index.md`, скилы) — flash `low` (`scripts/pi-role.ts`); приёмка — оркестратор
 - [ ] Task: Исключения и отложенное (ФР-7, ФР-8; оркестратор)
