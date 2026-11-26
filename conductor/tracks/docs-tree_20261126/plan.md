@@ -186,7 +186,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: `docs --check` в `bun run check` `6642e0fc5`
     - Из Ф4: до включения — замер ложных DOC-07 в u7-school методом брифа Ф4 (архив `D-NN`, `C-DEBT`, старые комментарии `.ts`)
     - Замер (до включения): ложных DOC-07 — 0 ([бриф Ф9](./slices/f9-u7.md), «Отчёт: реестры»)
-- [ ] Task: Ревью Ф9 (`dmg-reviewer` Opus)
+- [x] Task: Ревью Ф9 (`dmg-reviewer` Opus) `1adaed286`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
 
 Критерии приёмки Ф9:
