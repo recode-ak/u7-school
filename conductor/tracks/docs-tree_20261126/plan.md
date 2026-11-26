@@ -42,7 +42,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [ ] Метод один на трек: токены ≈ символы / 3,5, скрипт в scratchpad (без зависимостей)
     - [ ] Пять задач: добавить UC; экран сторис; UX-сценарий постановки; ревью среза UI; новый канал — файлы пути входа (роль, общий блок, `AGENTS.md`, скил, `llms.txt`, оглавления до листа) и объём — таблица в `summary.md` («Замер до»)
 - [x] Task: Закрепляющие тесты `8c49edf` — список того, что изменится: `docs-check.test.ts` (`dmg-core`), `docs-links.test.ts`, `guide-tasks.test.ts`, `rule-catalog.test.ts` (`dmg-ui`), `decisions-numbers.test.ts`, `subagent-gate.test.ts` (u7-school), `package-set.test.ts`, `package-source.test.ts` (состав ролей)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 Критерии приёмки Ф1:
 - базовая линия записана числами;
