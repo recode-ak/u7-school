@@ -33,43 +33,14 @@
 
 ## Процесс создания шагов
 
+Шаги пишутся напрямую в JSON контента (git, `data/courses/`), без UC: UC модуля `course` только читают.
+
 1. Составить предложение шагов для студента (файл `proposed-steps.json`)
 2. Пользователь утверждает / вносит правки
-3. Создать шаги через `create-step` use case
+3. Записать шаги в `data/courses/steps.json` (новый `uuid`, `moduleId`, `kind`, `status` и поля вида) и добавить их `uuid` в `stepIds` урока в `data/courses/lessons.json` — по порядку показа
 4. Шаги-файлы для ментора создать сразу в `mentor-files/`
 5. В будущем шаги ментора переедут в урок как полноценные шаги с kind: `file`
 
-## Технические параметры create-step
+## Поля шага
 
-```typescript
-// kind: 'text'
-{
-  moduleId: string,      // UUID модуля
-  lessonId: string,      // UUID урока
-  description: string,   // описание шага (обязательно)
-  kind: 'text',
-  content?: string,      // содержимое (markdown)
-}
-
-// kind: 'code'
-{
-  moduleId: string,
-  lessonId: string,
-  description: string,
-  kind: 'code',
-  code: string,          // код для выполнения (обязательно)
-  language?: string,     // язык (напр. 'javascript')
-}
-
-// kind: 'file'
-{
-  moduleId: string,
-  lessonId: string,
-  description: string,
-  kind: 'file',
-  fileName: string,       // имя файла
-  fileMimeType: string,   // mime-тип
-  fileSize: number,       // размер в байтах
-  fileDescription: string, // описание + подсказки для ментора
-}
-```
+Схема записи — `StepState` в `platform/domain/src/course/step/step.state.ts` (варианты по `kind`: `text`, `code`, `file`); образец — соседние записи `steps.json`.
