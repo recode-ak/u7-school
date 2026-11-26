@@ -43,6 +43,11 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф3 | ревью | `dmg-reviewer` Opus | ≈105k, 5 мин; 0 error, 1 major (TST-08), 4 minor — закрыты `dmg-test-designer` (≈7k) |
 | Ф4 | документы | `general-purpose` Sonnet | ≈135k, 3 мин; `documentarian` только читает — автор документов взят `general-purpose` (отступление от таблицы плана); `D-113` — оркестратор |
 | Ф4 | сверка | `documentarian` Sonnet | ≈99k, 2 мин; 1 error (`ProviderPackage` экспортирован типом), 3 warn (`covers:`, конфликт ломает и `gen`) — правки оркестратора |
+| Ф5 | бриф | `dmg-tech-lead` Opus high | ≈233k, 15 мин; новый пакет `packages/gen` (ядро запрещает `node:*` и слова канала), 17 red-сценариев; правка плана: файл теста `exports`, команда пробы Ф9 с раннером |
+| Ф5 | red | `dmg-test-designer` Sonnet high | ≈132k, 5 мин; 14 новых тестов + 3 файла плана вида; прототип запрещён классификатором — тесты 7–17 на реализации не проверены; +2 теста сверх брифа |
+| Ф5 | реализация | `general-purpose` Opus | ≈202k, 4 круга: эскалация (спецификаторы в строках тестов), перенос по ширине biome (`LineWidth`), импорт одного имени, правки ревью; +4 файла сверх брифа (`line-width`, `ui-module-sources`, `dmg-ui.const`, `.const`) |
+| Ф5 | red, доработки | `dmg-test-designer` Sonnet | ≈27k за 4 доработки: `${…}` спецификаторы, инвариант ширины, удаления по ревью, ветки `RootManifest`, сверка `TAKEN_CHANNELS` |
+| Ф5 | ревью | `dmg-reviewer` Opus | ≈128k, 6 мин; 0 error, 2 major (TST-08), 6 minor — закрыты; сверил шаблоны `biome check` и `tsc` в scratchpad |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -65,3 +70,6 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф3 | `main.test.ts`: `toContain(block)`, предусловие `not.toBeInstanceOf(GenError)` | сняты по ревью | блок → `gen-kinds.test.ts`; предусловие — свойство самого теста |
 | Ф3 | `dmg-core-cli.providers.test.ts`: «неизвестный вид с фикстурой — подсказка» (новый) | удалён по ревью | транзит по слоям → `gen-kinds.test.ts` (USAGE), `main.test.ts` (usage с поставщиком), CLI «--write» (каталог доходит до `runGen`) |
 | Ф3 | `layout.test.ts`: «root — корень проекта» (новый) | удалён по ревью | тавтология → путь `package.json` корня в `main.test.ts` «dry-run» |
+| Ф5 | `ui-module-kind.test.ts`: «имя ui-module и подсказка аргументов» (новый) | удалён | `name`, `usage` вида → имя: `checks/package-manifest.test.ts` и первая строка dry-run `ui-module-kind.cli.test.ts`; `usage` — текст отказа «нет модуля» |
+| Ф5 | `ui-module-kind.example.test.ts`: «`.of(ProfileUiModuleDef,`» (новый) | удалён | `.of(<Def>,` реестров → тесты текстов «канал chat», «канал web» в `ui-module-kind.test.ts` |
+| Ф5 | `checks/package-manifest.test.ts`: ключи `exports` | смена утверждения | состав `exports` → тот же тест, + `./dmg-core` |

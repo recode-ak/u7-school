@@ -120,13 +120,13 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 - [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-5.md`
     - [x] Peer и dev `dmg-core` `0.9.0`; `exports["./dmg-core"]`; форма вида `ui-module` по таблице `naming.md` (D-UI-110) и учебному набору: описание, `logic`, каналы, `package.json` единиц (`layers.*.package`), зависимость раннера; как тест собирает план для `UiFileNames` без пустых зон
-    - Итог: новый пакет `packages/gen` (вход `dmg-ui/dmg-core`), общие `FrontLayout`, `UiName` для Ф6; каналы — слои `fe-<канал>` из `layers`, шаблоны — `chat`, `web`, прочие — заметкой; раннер — аргументом `ui-module <модуль> [<раннер>…]`; версия `dmg-ui` единиц — строка корня проекта; `workspaces` — заметкой. Шаг 0 — подъём `dmg-core` оркестратором
-- [ ] Task: Red-тесты (`dmg-test-designer`)
-    - [ ] План `ui-module` совпадает с образцом учебного набора; `UiFileNames` по плану — без нарушений; состав `exports` (`checks/package-manifest.test.ts`)
-    - [ ] Запуск: красные по существу
-- [ ] Task: Реализация (автор, Opus)
-- [ ] Task: Ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`' (Protocol in workflow.md)
+    - Итог: новый пакет `packages/gen` (вход `dmg-ui/dmg-core`), общие `FrontLayout`, `UiName` для Ф6; каналы — слои `fe-<канал>` из `layers`, шаблоны — `chat`, `web`, прочие — заметкой; раннер — аргументом `ui-module <модуль> [<раннер>…]`; версия `dmg-ui` единиц — строка корня проекта; `workspaces` — заметкой. Шаг 0 — подъём `dmg-core` оркестратором (`dmg-ui` `a2a3e7d`, `check` 5433 / 0 / 272)
+- [x] Task: Red-тесты (`dmg-test-designer`)
+    - [x] План `ui-module` совпадает с образцом учебного набора; `UiFileNames` по плану — без нарушений; состав `exports` (`checks/package-manifest.test.ts`)
+    - [x] Запуск: красные по существу (5433 pass / 14 fail / 276 файлов, 2 файла не стартуют — нет `./ui-module-kind`; нет входа `dmg-ui/dmg-core`, строк направлений и зоны)
+- [x] Task: Реализация (автор, Opus) — до зелёного `check` (`dmg-ui` `fd460f2`; 5485 / 0 / 277)
+- [x] Task: Ревью (`dmg-reviewer`) — 0 error; 2 major (TST-08) и 6 minor закрыты в `fd460f2`; передачи в Ф6/Ф7 — в брифе
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `check` пакета зелёный на `dmg-core` `v0.9.0`;

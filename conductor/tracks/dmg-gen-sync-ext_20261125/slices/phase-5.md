@@ -293,3 +293,35 @@
 - **Ф6, вставка импорта в непустой импорт:** `CodeLoader` к уже импортированному `CodeLoaders` из `dmg-ui` — как `ImportBlock` `dmg-core` поведёт себя с двумя импортами из одного модуля, не проверено. Проверить первым в Ф6. В Ф5 неиспользуемый `CodeLoader` не импортировать (`noUnusedImports`).
 - **Объявление в шаблоне:** имена в шаблонах — только через `${…}`. Литерал `export const XUiModuleDef = UiModuleDef.define(` в коде `gen` NM-01 сочтёт объявлением вида (`ui-declarations.ts:16`).
 - **Пустой модуль в наборе** даёт UI-13 (`TODO`) — это сознательно. Заметка 1 — подключать при заполнении.
+
+## Отчёты (сводка оркестратора)
+
+**Red (`dmg-test-designer`, Sonnet high).** Файлы: правки `checks/{package-manifest,package-directions,core-import-scanner,repo-file-names}.test.ts`; новые `checks/core-import-scanner.gen.test.ts`, `packages/gen/src/ui-module-kind{,.example,.cli}.test.ts`. Запуск: 5433 pass / 14 fail / 276 файлов, 2 файла не стартуют (нет `./ui-module-kind`) — красные по существу. Отклонения: поле файла плана — `content` (в тесте 10 → `{ path, text }`); тесты 7 и 13 разбиты по случаям; сверх брифа — приоритет `dependencies` над `devDependencies`, `*.test.ts` вне зоны `gen`. Прочтения, закреплённые тестами: заметка 3 — литерал `<База>`, заметка 1 — литерал `<набор>`; заметка 6 — пакеты через `, `; `tsconfig.json` — как `module-package.ts` `dmg-core`; порядок файлов и зависимостей не закреплён. Тесты 7–17 на реализации не проверялись (заглушку запретил классификатор).
+
+**Реализация (`general-purpose`, Opus).** Три круга.
+- Круг 1 — эскалация: спецификаторы в строках тестов давали нарушения `PackageDirections`. Дизайнер вынес их в `${…}`.
+- Круг 2 — перенос строк по ширине 80 по форме biome. Новый `LineWidth`; дизайнер добавил инвариант ширины.
+- Круг 3 — импорт и реэкспорт одного имени biome всегда склеивает в строку. Инвариант их пропускает.
+
+Отступления (приняты): шаблоны — в `UiModuleSources`; `reason` `package-directions` начинается с «нет направления»; `dmg-ui` в шаблонах — через константу. `check` — 5481 / 0 / 276.
+
+**Ревью (`dmg-reviewer`, Opus).** 0 error, 2 major, 6 minor, 4 info.
+- Major (TST-08: тест имени и `usage`, `.of(ProfileUiModuleDef,` в образце) — удаляются дизайнером.
+- Minor:
+  - `LineWidth` расходится с biome с имени ~43 букв;
+  - константы не у владельца;
+  - `D-UI-121` в `package-directions.ts`;
+  - `covers` для `./` и `{ packages }`;
+  - битый `package.json` корня → `GenError`;
+  - случай `'a'` в тесте ширины.
+  Всё правится в круге 4.
+
+**Передача в Ф6:**
+- отступ маркеров `// gen:screens|stories|notifications|views|codes` зависит от формы. `applyPlan` вставляет строки без подгонки — отступ брать от маркера, иначе поправит biome `--write` у потребителя. `// gen:imports` и `// gen:exports` идут через `ImportBlock` — от отступа не зависят;
+- JSDoc biome не переносит: у очень длинного имени модуля строка может выйти за 80.
+
+**Передача в Ф7 (документы):** `docs/reference/rules.md:191` — пакет `gen` в таблице `PackageDirections`.
+
+**Вне границ (`dmg-core`):**
+- `LineWidth` и `PACKAGE_TEST` повторяют внутренние `src/gen/wrap.ts` (`fit`, `list`) и `kinds/module-package.ts:15`. Их экспорт из `dmg-core/gen` упростил бы вид — при следующей правке `dmg-core`;
+- `provider-extension.md:110`: `layout.root` назван абсолютным, а CLI передаёт `'.'`.
