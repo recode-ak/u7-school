@@ -77,7 +77,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - `/link` на экране с адресом печатает ссылку, повтор — та же ссылка;
 - `D-UI-N` и документы пакета описывают вход и `/link`; u7-school на новом теге, `check` зелёный.
 
-## Фаза 3: Желания
+## Фаза 3: Желания [checkpoint: 8272809]
 
 Закрывает: ФР-2 (желания), ФР-4, ФР-10 (желания), критерий 2 (часть).
 
@@ -89,7 +89,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Примеры и снимки, CH-01
 - [x] Task: Реализация (`dmg-ui-author`, Sonnet): Def, код экранов, представления `chat`, примеры `4dc2760`
 - [x] Task: Ревью Ф3 (`dmg-reviewer`, Opus `high`) — эталон для Ф4–Ф6; `error` нет, major закрыты до коммита `4dc2760`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
 
 Критерии приёмки Ф3:
 - сценарии ФР-4 зелёные на `RuntimeKit`; `ExamplePreview` и CH-01 зелёные;
