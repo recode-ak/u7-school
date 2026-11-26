@@ -58,3 +58,28 @@
 - `rg` решения 1 по `agents/` — пусто; `D-UI-123`, `D-UI-124` записаны; тег `v0.7.0` запушен.
 
 ## Отчёты (сводка оркестратора)
+
+**Автор (`general-purpose`, Sonnet).** Один круг, без эскалаций; `check` 5567 / 0 / 284. Новые: `agents/roles/dmg-ui-author.md`, `docs/guides/gen-kinds.md`; правки: `naming.md` §3, §6, `rules.md` (`PackageDirections`, `CoreImportScanner` — зона `gen` в `checks/` уже была), `story-screen-notification.md` (`:148`, §10), `decisions.md` (`D-UI-123`, `D-UI-124` — в конце раздела «Раскладка фронта и единица выноса»), `README.md`, `llms.txt`. Отступления (приняты): «бриф» в роли → «постановка среза»; ссылки `D-UI-*` и пути в роли — текстом (роль копируется в проект); поле «Отвергнуто» в `D-UI-123`; тег `dmg-core` в строке установки README `#v0.8.0` → `#v0.9.0`.
+
+**Сверка (`documentarian`, Sonnet).** 2 error, 6 warn, 3 info — закрыты оркестратором:
+- роль: `LocalZone`, `MdText`, `<M>Codes.of(facts)` — понятия проекта, в пакете нет → «по зоне места беседы (`place`)», «без ручной разметки», реестр `<m>Codes(…)`; гейт — нейтрально (`check` проекта, `ArchApp`, `dmg-core graph`);
+- гайд: `node:*` → `node:fs`, `node:path` (и в `D-UI-123`); отказы `ui-module` («нужен модуль», хвост раннеров не ограничен, свой порядок); `package` у `ui` — только имя для импорта; версия `dmg-ui` читается при наличии `package`; ссылки внутри `node_modules` → пути текстом;
+- `D-UI-123`: тесты вне зоны импортов, `PackageDirections` разрешает им только ядро; `D-UI-124`: «foreign» → «файл проекта на месте копии `sync` не перезаписывает (ошибка)»;
+- README: пример smoke `#v0.7.0`, строка «что сломано в `0.7.0`» → `D-UI-124`.
+
+**Релиз.** `dmg-ui` `c8a4293` (документы), `5d8d3df` (версия `0.7.0`: `package.json`, `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION`); `check` 5567 / 0 / 284; тег `v0.7.0` (аннотированный, пересказ `D-UI-124`), push `main` и тега.
+
+**Передача в Ф8 — специфика u7-school из роли в `.agents-core/common.md`** (список автора, дословно по смыслу):
+1. Слои по D-OS-7 в терминах проекта: `@u7-scl/*`, список npm по слоям в `biome.json`, ссылки на `conductor/architecture/decisions.md` D-OS-7 и `naming.md` «Фронт».
+2. Эталон `school`: `platform/ui/src/school/`, `frontend/school/{logic,chat}`, `explore-school`; пример «экраны — школа: хаб и три экрана».
+3. Оболочка `runners/u7-bot/src/ui/`: `open-school-bot.{ui-app,graph}.ts`, `open-school-bot-{codes,views}.ts`, `OpenSchoolBotGraph`, вход `bun run graph` — `scripts/open-school.graph.ts`.
+4. Мост: `runners/u7-bot/src/bridge/`, `LEGACY_EXIT_CODES` (`bridge.const.ts`), `SchoolBridge`, `SchoolBridgeController`, «чей апдейт» (`UpdateRoutes`).
+5. Следствия моста: `/start`, команды и меню — у старого механизма; `/back`, `/cancel` на живом экране не работают, `/help` — справка старого; экран с вводом текста — эскалация.
+6. Старый UI: запрет `runners/<r>/src/legacy-ui` (D-OS-5), «старый механизм не меняешь», файлы раннера вне `src/ui/`, тесту оболочки открыт `runners/<r>/tests/`.
+7. Долг: `C-DEBT-58`, `conductor/debt/code.md`, `DebtChecker` и `C-DEBT-N`, `conductor/debt/README.md` §3.1; точка входа графа, которую держит старый механизм, — комментарий «долг моста перехода».
+8. Сигналы сообщества: `runners/u7-bot/src/ui/open-school-bot.community.ts`, действие — UC от имени системы.
+9. Тесты: сценарий через мост (`school-bridge-story.test.ts`), e2e `runners/u7-bot/tests/e2e/school.e2e.test.ts`, каталог `tests/` вне зон `NM-01`.
+10. Понятия проекта, снятые сверкой: `LocalZone` по зоне места (D-90), `MdText`, данные школы через `<M>Codes.of(facts)` (тип данных сборки), `@u7-scl/assembly` в пакетах фронта не импортировать; ссылка D-80 (примеры вместо спеки).
+11. Гейт проекта: `bun run check`, `bun run arch:check` (`UiCodeScanner`, D-OS-7), `bun run graph`.
+
+**Кандидаты в правку `dmg-core`** (в итог трека): `applyPlan` во входе `dmg-core/gen` (тесты видов поставщика идут через `DmgCoreCli.gen(…, '--write')`); экспорт `LineWidth`-подобного переноса и `PACKAGE_TEST` (Ф5); `provider-extension.md:110` — `layout.root` назван абсолютным, CLI передаёт `'.'` (Ф5).
