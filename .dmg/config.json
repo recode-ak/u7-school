@@ -82,10 +82,6 @@
       {
         "path": "runners/u7-bot/src/controllers/peer-review/ui-spec.md",
         "reason": "спека контроллера старого UI: уходит с его переходом на `dmg-ui` (D-OS-5)"
-      },
-      {
-        "path": ".pi/skills/conductor-docs/SKILL.md",
-        "reason": "трек `docs-layout`: перенос и разрез"
       }
     ]
   }
