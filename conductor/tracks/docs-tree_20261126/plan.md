@@ -101,7 +101,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-3; код критерия 4.
 
-- [~] Task: Бриф Ф5 (Opus `high`): форма `roles.refs` (роль → пути от корня проекта), блок «Знания проекта», проверка в `Delivery.inspect`, отказы; оценка профита файла-дополнения (Р-2) — признаки в правило и `D-114`, код — только при найденном случае
+- [x] Task: Бриф Ф5 `d340156d2` (Opus `high`): форма `roles.refs` (роль → пути от корня проекта), блок «Знания проекта», проверка в `Delivery.inspect`, отказы; оценка профита файла-дополнения (Р-2) — признаки в правило и `D-114`, код — только при найденном случае
 - [ ] Task: Red-тесты (Sonnet `high`): `neutral`, `claude`, `pi`; роль без ссылок — без блока; битая ссылка — отказ `sync`, `sync --check` код 1; неизвестная роль в `refs` — отказ; проект без `refs` — как прежде; повторный `sync` стабилен
 - [ ] Task: Реализация (`general-purpose` Opus): секция `roles.refs` (`project-config.ts`), `CliSettings`, `Role.render`/`renderEnv`, `Delivery.build`/`inspect`; `Marker` не меняется
 - [ ] Task: Документы: `agents/README.md`, `docs/guides/provider-extension.md` (секция конфига)
