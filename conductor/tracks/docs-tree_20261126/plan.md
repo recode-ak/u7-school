@@ -106,7 +106,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Реализация `dmg-core` `b83ca58` (`general-purpose` Opus): секция `roles.refs` (`project-config.ts`), `CliSettings`, `Role.render`/`renderEnv`, `Delivery.build`/`inspect`; `Marker` не меняется
 - [x] Task: Документы `dmg-core` `b83ca58`: `agents/README.md`, `docs/guides/provider-extension.md` (секция конфига)
 - [x] Task: Ревью Ф5 (`dmg-reviewer` Opus `high`; `dmg-security-auditor` Sonnet — пути из конфига) — отчёт и правки в [брифе](./slices/f5-roles-refs.md)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
 
 Критерии приёмки Ф5:
 - red-тесты зелёные; состав ролей в тестах поставки не затронут;
