@@ -195,7 +195,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - копия `dmg-ux` несёт «Знания проекта»; битая ссылка в `refs` — `sync --check` код 1;
 - `check`, `arch:check`, `graph` зелёные, числа — в отчёт.
 
-## Фаза 10: u7-school — горячий путь, процесс, сомнения
+## Фаза 10: u7-school — горячий путь, процесс, сомнения [checkpoint: 8b7e012]
 
 Закрывает: ФР-7 (горячий путь), ФР-10, ФР-11 в части проекта; критерии 2, 8.
 
@@ -207,7 +207,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Приёмка — `documentarian` и свежий читатель (пять вопросов) `eea130b75`
     - 2 error, 6 warn, 10 minor; читатель — 5 из 5, путь 2–3 файла; разбор — [бриф Ф10](./slices/f10-u7.md), «Приёмка»
 - [x] Task: Решения `D-OS-<n>`, если нужны — не нужны: части, «где искать» и сигналы — D-114 пакета и Р-11 spec; разрез с номерами разделов — тактика (Р-Ф10-4 брифа)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)
 
 Критерии приёмки Ф10:
 - `docs.exempt` без `agents.md` и `architecture/index.md` (исключения Ф9 с причиной «Ф10»);
