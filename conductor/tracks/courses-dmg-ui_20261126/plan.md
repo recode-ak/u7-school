@@ -35,7 +35,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Базовая линия
     - [x] `bun run check`, `CI=true bun test`, `arch:check`, `dmg:check`, `graph` — числа в `summary.md` («Базовая линия»)
 - [~] Task: Бриф Ф1 со спайком (`dmg-tech-lead` → приёмка Opus)
-    - [x] Бриф — [slices/f1-foundation.md](./slices/f1-foundation.md), решения приёмки П-1…П-7, открытый вопрос В-1 (на контрольную точку)
+    - [x] Бриф — [slices/f1-foundation.md](./slices/f1-foundation.md), решения приёмки П-1…П-7, В-1 решён (Нурболат: принять)
     - [ ] Вопрос (а): `UiNotifier` в оболочке — чтением снято всё, кроме а1–а4 (одноразовый тест спайка, бриф «Спайк (а)»)
     - [x] Вопрос (б): прав хватает (ответ из кода); блокер — `visible` у UC чтения (П-7, Ф3–Ф5)
     - [x] Место и `dependsOn` UC «менторы курса»: `stream`, `listCourseMentors`, `callers: ['system']` (П-2), новых связей нет
