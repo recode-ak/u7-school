@@ -183,8 +183,9 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Ссылки u7-school на разрезанные листы `dmg-ui` — по таблице «Было → Стало» [брифа Ф7](./slices/f7-tree.md): `naming.md` §5/§7 → `naming-package.md`, `naming-check.md` (`.agents-core/common.md`, `.agents-core/roles/dmg-ui-author.md`, `.pi/skills/`, `.pi/agents/`); якоря `web-channel`, `frontend-tasks`, `channel-package`, `story-screen-notification`, `telegram` — `grep` старых путей `1e5edf364`
 - [x] Task: Каркас концепции: `docs/index.md`, `docs/ux.md` (Opus; сведено из `product-guidelines.md` «UX и навигация», D-OS-8, `agents.md` §9.1 — источники ссылаются), `platform/domain/docs/{index,course}.md`, `platform/ui/docs/{index,school}.md` (Sonnet по коду, ревью Opus) — «Текущее состояние» → Def `420c9fbfd`
 - [x] Task: Конвертация `conductor/architecture/decisions.md` (37 записей) скриптом (flash), строки «Серия» и «Архив» в шапке; `conductor/debt/*` — сверить; `decisions-numbers.test.ts` удалить в том же коммите (покрыто `docs --check`, TST-08) `dc5ef7fe8`
-- [ ] Task: `docs --check` в `bun run check`
+- [x] Task: `docs --check` в `bun run check` `6642e0fc5`
     - Из Ф4: до включения — замер ложных DOC-07 в u7-school методом брифа Ф4 (архив `D-NN`, `C-DEBT`, старые комментарии `.ts`)
+    - Замер (до включения): ложных DOC-07 — 0 ([бриф Ф9](./slices/f9-u7.md), «Отчёт: реестры»)
 - [ ] Task: Ревью Ф9 (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 9' (Protocol in workflow.md)
 
