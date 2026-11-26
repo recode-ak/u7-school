@@ -34,16 +34,18 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [x] Task: Базовая линия
     - [x] `bun run check`, `CI=true bun test`, `arch:check`, `dmg:check`, `graph` — числа в `summary.md` («Базовая линия»)
-- [ ] Task: Бриф Ф1 со спайком (`dmg-tech-lead` → приёмка Opus)
-    - [ ] Вопрос (а): `UiNotifier` в оболочке — запуск после `uiApp.start()`, отписка в `close()`, `UiAppDef.notifications`, доставка через `peers` на тестовом мессенджере
-    - [ ] Вопрос (б): что читает обычный пользователь у `GetStream` и профиля ментора — хватит ли прав для экрана приглашения от имени желающего
-    - [ ] Место и `dependsOn` UC «менторы курса», `callers` (пользователь и система)
+- [~] Task: Бриф Ф1 со спайком (`dmg-tech-lead` → приёмка Opus)
+    - [x] Бриф — [slices/f1-foundation.md](./slices/f1-foundation.md), решения приёмки П-1…П-7, открытый вопрос В-1 (на контрольную точку)
+    - [ ] Вопрос (а): `UiNotifier` в оболочке — чтением снято всё, кроме а1–а4 (одноразовый тест спайка, бриф «Спайк (а)»)
+    - [x] Вопрос (б): прав хватает (ответ из кода); блокер — `visible` у UC чтения (П-7, Ф3–Ф5)
+    - [x] Место и `dependsOn` UC «менторы курса»: `stream`, `listCourseMentors`, `callers: ['system']` (П-2), новых связей нет
     - [ ] Вывод спайка — в бриф, код спайка выбрасывается
+    - Передача (2026-11-26, claude, 05bb15c8): сделано — бриф принят; осталось — спайк а1–а4 (шаг 3 брифа), затем задачи «UC» и «Каркас» по шагам брифа; check — зелёный
 - [ ] Task: UC «менторы курса» (Стандарт домена)
     - [ ] Red-тесты UC (`dmg-test-designer`, Sonnet)
     - [ ] Реализация (`dmg-domain-author`, Opus), тесты состава модуля
-- [ ] Task: Каркас модуля `courses` (`dmg-core gen`, flash)
-    - [ ] Маркеры `// gen:*` в `platform/ui/src/index.ts`, наборе и сборках оболочки
+- [ ] Task: Каркас модуля `courses` (`dmg-core gen`, Sonnet — П-5 брифа)
+    - [ ] Маркер `// gen:exports` в `platform/ui/src/index.ts` (набор и оболочка — руками, П-1 брифа); тесты `school` — свой набор (П-3)
     - [ ] `gen ui-module courses`: `platform/ui/src/courses`, `frontend/courses/{logic,chat}`, подключение в набор и реестры оболочки
 - [ ] Task: Ревью Ф1 (`dmg-reviewer`, Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
@@ -51,7 +53,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Критерии приёмки Ф1:
 - в брифе — ответы на (а) и (б) с выводом запуска;
 - UC «менторы курса» покрыт тестами домена, `dmg:check` зелёный;
-- пустой модуль `courses` в наборе; `check`, `arch:check`, `graph` зелёные; маркеры `gen:*` на месте.
+- пустой модуль `courses` в наборе; `check`, `arch:check`, `graph` зелёные; маркер `// gen:exports` на месте.
 
 ## Фаза 2: `dmg-ui` — вход по адресу в беседе и `/link`
 
@@ -197,7 +199,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 ## Риски
 
-- Права на чтение данных приглашения от имени желающего (поток, профиль ментора) — спайк Ф1; отказ — ещё один query UC.
+- Права на чтение данных приглашения от имени желающего — сняты в Ф1 (хватает). Блокер — `visible: true`: экраны читают только видимые UC (UI-12), сейчас видимы `listStreams`, `getUsersByIds`, `listScopeReviews`; `getStream`, `getCourse`, `getModule`, `listCourses`, `listUserWishes`, `createCourseWish`, `createModuleWish`, `cancelWish` — шаг доменной роли в начале Ф3–Ф5; правка Policy при этом — эскалация.
 - Формат ссылок после выпуска дорого менять (коды в обращении) — бриф Ф2 и аудит.
 - Двойная доставка приглашения, если старая сторис не удалена в Ф5 — критерий Ф5.
 - flash на UI по образцу (Ф4, мост Ф6) — риск регрессий видимого поведения; страхуют red-тесты Sonnet и строгое ревью Opus; дважды упавший шаг — Sonnet.
