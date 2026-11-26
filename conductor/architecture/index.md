@@ -22,8 +22,11 @@
 
 ## Процесс агентов
 
-- [agents.md](./agents.md) — ведёшь трек оркестратором: роли, контуры качества, среды Claude Code и pi
-- [agent-roles.md](./agent-roles.md) — добавляешь или встраиваешь роль агента
+- [agents.md](./agents.md) — ведёшь трек оркестратором: кто куда пишет, гейт, связь с conductor
+- [phase-modes.md](./phase-modes.md) — выбираешь режим фазы или ведёшь спайк и прототип
+- [environments.md](./environments.md) — работаешь в Claude Code или pi, передаёшь трек между средами
+- [token-economy.md](./token-economy.md) — выбираешь модель и усилие шага, сжимаешь или сбрасываешь сессию
+- [agent-roles.md](./agent-roles.md) — добавляешь, встраиваешь или обкатываешь роль агента
 - [questions.md](./questions.md) — готовишь вопрос Нурболату
 - [deepseek.md](./deepseek.md) — отдаёшь шаг роли в DeepSeek
 - [team-roles.md](./team-roles.md) — распределяешь работу между людьми и агентами (черновик)

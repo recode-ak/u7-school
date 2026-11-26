@@ -75,10 +75,6 @@
         "reason": "трек `docs-layout`: перенос и разрез"
       },
       {
-        "path": "conductor/architecture/agents.md",
-        "reason": "разрез на листы — Ф10 трека `docs-tree`, перенос — трек `docs-layout`"
-      },
-      {
         "path": "conductor/architecture/ui/",
         "reason": "документация старого UI бота: уходит вместе с ним (D-OS-5), трек `docs-layout`"
       },
