@@ -54,6 +54,7 @@ Co-Authored-By: <модель> <noreply@anthropic.com>
 | `wip` | передача посреди задачи при красном `check` (скил `conductor-implement`, «Остановка») |
 | `conductor(plan\|checkpoint\|summary)` | отметки плана, контрольная точка, итог трека |
 
-- Коммит — при зелёном `bun run check` (кроме `wip`); к коммиту задачи — git note со сводкой.
+- Коммит — при зелёном `bun run check` (кроме `wip`); строка `Co-Authored-By` — та, что задаёт подсказка сессии агента.
+- После коммита задачи — git note со сводкой (`git notes add -m "<задача, что изменено, файлы, причина>" <sha>`), затем отдельный коммит `conductor(plan)` с отметкой `[x]` и SHA ([workflow.md](./workflow.md) «Рабочий процесс задач», шаги 6–7).
 - Автор — глобальная настройка git; опубликованную историю не переписывать.
 - Push — только релиз ([workflow-release.md](./workflow-release.md)); промежуточные коммиты не пушатся.

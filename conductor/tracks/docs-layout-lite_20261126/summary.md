@@ -18,3 +18,10 @@
 | `conductor/guides/lesson-design.md` | 16 832 |
 | `conductor/roadmap.md` | 18 589 |
 | **Итого** | **75 347** |
+
+## Ф1 — свежий читатель (Sonnet)
+
+- «Как закрыть фазу» — `llms.txt` → `conductor/index.md` → `workflow.md` «Протокол завершения фазы»: с первого оглавления.
+- «Как закоммитить» — `conductor/index.md` → `workflow-commands.md` → `workflow.md` шаги 5–7: с первого оглавления.
+- Исправлено по отчёту: в листе коммитов — команда git note и отдельный коммит `conductor(plan)`, строка `Co-Authored-By` — из подсказки сессии; вход в протокол фазы — «все задачи, кроме User Manual Verification».
+- Не берём: «Автопилот» вне репо — глобальная инструкция агента, так задумано; `.claude/skills/` — та же копия, что `.pi/skills/` (один файл).
