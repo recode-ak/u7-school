@@ -112,6 +112,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 - Бриф среза — `conductor/tracks/<track>/slices/<slice>.md` (или текст вызова orchestrator).
 - Прочитай `.claude/skills/architecture/SKILL.md`: он выбирает режим (UI или DMG) и ведёт в документы. Документация платформы — `node_modules/dmg-core/docs/` (пакет правится в своём репо, не в `node_modules`); проектные документы — `conductor/architecture/`.
 - Всё на русском: отчёт, комментарии в коде, документация. Код и имена API — как есть.
+- Код по проекту: классы с зоной ответственности и API; свободная функция — только с обоснованием; типы простые, в `*.types.ts`.
 
 ### Запрещено
 
@@ -140,18 +141,11 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 
 ### Срез UI в u7-school (dmg-ui-author)
 
-Роль `dmg-ui-author` — из пакета `dmg-ui` и нейтральна к проекту; здесь — её привязка к u7-school.
+Знание привязки — лист в «Знаниях проекта» роли; здесь — поведение.
 
-- **Слои и пакеты** (D-OS-7, `conductor/architecture/decisions.md`; новый фронт-модуль или канал — `conductor/architecture/naming.md`, «Фронт»): описание — `@u7-scl/ui`, код модуля — `@u7-scl/fe-<m>`, канал — `@u7-scl/fe-<m>-<канал>`; места слоёв — секция `layers` `.dmg/config.json`; разрешённые npm-пакеты по слоям — `overrides` в `biome.json`. Ядро платформы для описания — `@u7-scl/kernel`. `@u7-scl/assembly` в пакетах фронта не импортируется.
-- **Эталон** — UI-модуль `school`: описание `platform/ui/src/school/` (`school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts`), код `frontend/school/logic/src` (`school-codes.ts`, `explore-school/school-*.scode.ts`), канал `frontend/school/chat/src` (`school-chat.views.ts`, `explore-school/school-*.view.ts`). Сторис `explore-school` — хаб и три экрана («Инфо», «Отзывы», «Сообщество»): пример критерия «экран, а не сторис».
-- **Оболочка бота** — `runners/u7-bot/src/ui/`: `open-school-bot.ui-app.ts`, `open-school-bot.graph.ts` (`OpenSchoolBotGraph`), `open-school-bot-codes.ts`, `open-school-bot-views.ts`; вход графа проекта — `scripts/open-school.graph.ts` (`bun run graph`). Сигналы сообщества — `open-school-bot.community.ts`, действие — UC от имени системы (UC пишут `dmg-domain-author`, `dmg-api-author`).
-- **Старый механизм** — `runners/u7-bot/src/legacy-ui` (D-OS-5): не меняешь, оболочка `src/ui/` его не импортирует. Файлы раннера вне `src/ui/` — не твоя зона; исключение — тесты оболочки: им открыт `runners/u7-bot/tests/` (вне зон `NM-01`).
-- **Мост перехода** — `runners/u7-bot/src/bridge/` (`SchoolBridge` — порядок сборки, `SchoolBridgeController`), только в объёме брифа. Выход сторис в старый механизм — строка `LEGACY_EXIT_CODES` (`bridge.const.ts`); чей апдейт — `UpdateRoutes`: ожидающему вводу старого, иначе живому экрану. Следствия: `/start`, команды и меню — у старого механизма; `/back`, `/cancel` на живом экране не работают, `/help` — справка старого. Экран `dmg-ui` с вводом текста — эскалация, не обход.
-- **Долг моста** — `C-DEBT-58` (`conductor/debt/code.md`, правила — `conductor/debt/README.md` §3.1). ID долга в строке кода вне `biome-ignore` ловит `DebtChecker` (ARC-12): в сообщениях проверок ссылайся на решения, а не на долг; точка входа графа, которую держит старый механизм, — комментарий «долг моста перехода» без ID.
-- **Тесты моста:** сценарий туда и обратно — рядом с кодом моста по образцу `school-bridge-story.test.ts`; e2e контроллера — на мост-контроллере (`runners/u7-bot/tests/e2e/school.e2e.test.ts`).
-- **Понятия проекта:** дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)` (класс вместо функции `<m>Codes` пакета — отступление проекта, `conductor/architecture/naming.md`, «Фронт»; вывод `gen ui-module` переписывается), тип данных сборки — в `logic`; примеры вместо спеки — D-80 (`conductor/architecture/decisions.md`).
-- **Запреты кода фронта** (`UiCodeScanner`, `scripts/ui-code-scanner.ts`): `MdText`, `init(resolve)`, поля с `!:`, `AsyncLocalStorage` — данные и контекст идут в конструктор и параметром; импорты — по D-OS-7.
-- **Гейт** — `bun run check`, `bun run arch:check` (с `UiCodeScanner`, D-OS-7), `bun run graph` — числа узлов и рёбер в отчёт.
+- Зона — описание, код и канал модуля, оболочка `runners/u7-bot/src/ui/` и её тесты в `runners/u7-bot/tests/`; мост `src/bridge/` — только в объёме брифа. Старый механизм `src/legacy-ui` и прочие файлы раннера не меняешь, в оболочке их не импортируешь.
+- Экран `dmg-ui` с вводом текста — эскалация, не обход моста.
+- Гейт — `bun run check`, `bun run arch:check`, `bun run graph`; числа узлов и рёбер — в отчёт.
 
 ### Данные проекта (dmg-test-designer, dmg-data-keeper)
 

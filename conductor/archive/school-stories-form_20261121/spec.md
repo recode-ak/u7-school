@@ -2,7 +2,7 @@
 
 ## Обзор
 
-Трек 3 заготовки [dmg-ui-stories.md](../../roadmap/dmg-ui-stories.md), п. 4 [очереди](../../queue.md). Вход — §5 заготовки и [итог трека 2](../../archive/dmg-ui-stories-channels_20261119/summary.md). Код — в u7-school; репо пакетов не меняются (нужна правка пакета — эскалация).
+Трек 3 заготовки `dmg-ui-stories.md`, п. 4 [очереди](../../queue.md). Вход — §5 заготовки и [итог трека 2](../../archive/dmg-ui-stories-channels_20261119/summary.md). Код — в u7-school; репо пакетов не меняются (нужна правка пакета — эскалация).
 
 **Цель:** школа (`ui/open-school`, канал `runners/u7-bot/src/ui/`, мост `runners/u7-bot/src/bridge/`) на `dmg-ui` `v0.5.1` и `dmg-core` `v0.6.4`, в новой форме сторис, с именами по `naming.md` пакета. Итог — **образец для контроллера `courses`** (п. 6 очереди): роль `dmg-ui-author` и документы проекта описывают новую форму.
 

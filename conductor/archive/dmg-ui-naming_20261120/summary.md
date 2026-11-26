@@ -112,7 +112,7 @@
 
 ## Ф7 — сверка `school` и выпуск (u7-school `6a87ef0`, `402bc67`; `dmg-ui` `603a016`, `3cbcd1e`)
 
-- **Список по `school`** — [dmg-ui-stories.md](../../roadmap/dmg-ui-stories.md) §5, «Имена `school`»: прогон `UiFileNames` (`dmg-ui` `615293b`, скрипт в scratchpad, только чтение) по `ui/open-school/src` и `runners/u7-bot/src/ui` — 5 нарушений (4 `.code.ts`, 1 `.app.ts`), после переименования в памяти — 0. Превью Ф2 подтвердилось. Новое: вход графа UI `scripts/open-school-ui.graph.ts` лежит вне стороны канала (`naming.md` §1) — решить в треке 3. Туда же — снятие оговорок «до подъёма `dmg-ui`» (`common.md`, скил `architecture`, проектный `naming.md`) и моста принципа после `dmg:sync`.
+- **Список по `school`** — `dmg-ui-stories.md` §5, «Имена `school`»: прогон `UiFileNames` (`dmg-ui` `615293b`, скрипт в scratchpad, только чтение) по `ui/open-school/src` и `runners/u7-bot/src/ui` — 5 нарушений (4 `.code.ts`, 1 `.app.ts`), после переименования в памяти — 0. Превью Ф2 подтвердилось. Новое: вход графа UI `scripts/open-school-ui.graph.ts` лежит вне стороны канала (`naming.md` §1) — решить в треке 3. Туда же — снятие оговорок «до подъёма `dmg-ui`» (`common.md`, скил `architecture`, проектный `naming.md`) и моста принципа после `dmg:sync`.
 - **Версия `0.5.0`** — `package.json`, версии поставщиков графа, README; D-UI-114.
 - **Аудит документов** (`documentarian`, Sonnet): 0 error, 1 warning, 4 nit — исправлены (`3cbcd1e`). Warning: в D-UI-113/114 две внутренние фикстуры (`ExampleMenuStubUiAppDef`, `ExampleMenuTrimmedStubUiAppDef`) были названы публичными. Nit: пример `.graph.ts` в §1 — пометка «в наборе нет»; каталог подставных портов в дереве §3; пометка «Уточнено D-UI-113» у D-UI-112; README — `CH-NN`, `TG-NN` в строке каталога правил (старое).
 

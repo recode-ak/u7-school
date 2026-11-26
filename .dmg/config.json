@@ -10,7 +10,13 @@
         "format": "neutral",
         "common": ".agents-core/dmg-core-common.md"
       }
-    ]
+    ],
+    "refs": {
+      "dmg-ui-author": [
+        "conductor/architecture/frontend.md",
+        "conductor/architecture/naming.md"
+      ]
+    }
   },
   "instructions": "AGENTS.md",
   "gen": {
@@ -43,5 +49,54 @@
       "dir": "frontend/chat-kit/src",
       "package": "@u7-scl/chat-kit"
     }
+  },
+  "docs": {
+    "entries": ["llms.txt"],
+    "exempt": [
+      {
+        "path": "CHANGELOG.md",
+        "reason": "журнал выпусков: история, не режется"
+      },
+      {
+        "path": "conductor/archive/",
+        "reason": "архив треков: история, не правится"
+      },
+      {
+        "path": "conductor/tracks/",
+        "reason": "документы живых треков: spec, план и брифы ведёт процесс conductor"
+      },
+      {
+        "path": "conductor/workflow.md",
+        "reason": "трек `docs-layout`: перенос и разрез"
+      },
+      {
+        "path": "conductor/guides/lesson-design.md",
+        "reason": "трек `docs-layout`: перенос и разрез"
+      },
+      {
+        "path": "conductor/roadmap/dmg-ui-entry.md",
+        "reason": "трек `docs-layout`: перенос и разрез"
+      },
+      {
+        "path": "conductor/architecture/agents.md",
+        "reason": "разрез на листы — Ф10 трека `docs-tree`, перенос — трек `docs-layout`"
+      },
+      {
+        "path": "conductor/architecture/index.md",
+        "reason": "горячий путь — Ф10 трека `docs-tree`, перенос — трек `docs-layout`"
+      },
+      {
+        "path": "conductor/architecture/ui/",
+        "reason": "документация старого UI бота: уходит вместе с ним (D-OS-5), трек `docs-layout`"
+      },
+      {
+        "path": "runners/u7-bot/src/controllers/peer-review/ui-spec.md",
+        "reason": "спека контроллера старого UI: уходит с его переходом на `dmg-ui` (D-OS-5)"
+      },
+      {
+        "path": ".pi/skills/conductor-docs/SKILL.md",
+        "reason": "трек `docs-layout`: перенос и разрез"
+      }
+    ]
   }
 }

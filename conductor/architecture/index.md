@@ -89,6 +89,7 @@
 
 **UI (Telegram-бот)**
 - [ui-manifests.md](./ui-manifests.md) — манифесты UI: матрёшка, спецификация экранов из кода, граф UI (реализованы в `dmg-ui`)
+- [frontend.md](./frontend.md) — пишешь UI на `dmg-ui` в этом проекте: эталон, оболочка бота, мост, запреты кода
 - [ui/controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md) — перенос контроллера на `dmg-ui`: мост, что добавляет переход, идеи нынешнего бота
 - [ui/bot-architecture.md](./ui/bot-architecture.md) — архитектура бота (старый механизм)
 - [ui/bot-ui-story.md](./ui/bot-ui-story.md) — Story

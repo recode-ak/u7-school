@@ -1,0 +1,38 @@
+# Фронт на `dmg-ui` в u7-school
+
+**Назначение:** как устроен фронт на `dmg-ui` именно в этом проекте — эталон, оболочка бота, мост к старому механизму, понятия и запреты кода. Модель `dmg-ui` (сторис, экран, канал) — в пакете: `node_modules/dmg-ui/llms.txt`; слои фронта и пакеты — D-OS-7 ([decisions.md](./decisions.md)); раскладка, генератор и новый канал — [naming.md](./naming.md), «Фронт».
+
+---
+
+## 1. Слои и входы
+
+- Описание — `@u7-scl/ui`, код модуля — `@u7-scl/fe-<m>`, канал — `@u7-scl/fe-<m>-<канал>`; ядро платформы для описания — `@u7-scl/kernel`. `@u7-scl/assembly` в пакетах фронта не импортируется.
+- Домен фронт видит только через входы пакета `@u7-scl/domain`: корень, `<m>/contract`; в тестах — ещё `<m>/testing` (`exports` в `platform/domain/package.json`).
+- Разрешённые npm-пакеты по слоям — `overrides` в `biome.json`; места слоёв — секция `layers` `.dmg/config.json`.
+
+## 2. Эталон — UI-модуль `school`
+
+- Описание — `platform/ui/src/school/`: `school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts`.
+- Код — `frontend/school/logic/src`: `school-codes.ts`, `explore-school/school-*.scode.ts`.
+- Канал — `frontend/school/chat/src`: `school-chat.views.ts`, `explore-school/school-*.view.ts`.
+- Сторис `explore-school` — хаб и три экрана («Инфо», «Отзывы», «Сообщество»): пример критерия «экран, а не сторис».
+
+## 3. Оболочка бота
+
+- Каталог — `runners/u7-bot/src/ui/`: `open-school-bot.ui-app.ts`, `open-school-bot.graph.ts` (`OpenSchoolBotGraph`), `open-school-bot-codes.ts`, `open-school-bot-views.ts`. Вход графа проекта — `scripts/open-school.graph.ts` (`bun run graph`).
+- Сигналы сообщества — `open-school-bot.community.ts`; действие сигнала — UC от имени системы (его пишут роли домена).
+- Тесты оболочки — `runners/u7-bot/tests/` (вне зон `NM-01`).
+
+## 4. Старый механизм и мост
+
+- Старый механизм — `runners/u7-bot/src/legacy-ui` (D-OS-5): оболочка `src/ui/` его не импортирует.
+- Мост — `runners/u7-bot/src/bridge/`: `SchoolBridge` (порядок сборки), `SchoolBridgeController`. Выход сторис в старый механизм — строка `LEGACY_EXIT_CODES` (`bridge.const.ts`); чей апдейт — `UpdateRoutes`: ожидающему вводу старого, иначе живому экрану.
+- Следствия моста: `/start`, команды и меню — у старого механизма; `/back`, `/cancel` на живом экране не работают, `/help` — справка старого. Экрана `dmg-ui` с вводом текста мост не поддерживает.
+- Долг моста — `C-DEBT-58` ([code.md](../debt/code.md)). ID долга в строке кода вне `biome-ignore` ловит `DebtChecker` (ARC-12): в сообщениях проверок ссылайся на решения, а не на долг; точка входа графа, которую держит старый механизм, — комментарий «долг моста перехода» без ID.
+- Тесты моста: сценарий туда и обратно — рядом с кодом моста по образцу `school-bridge-story.test.ts`; e2e контроллера — на мост-контроллере (`runners/u7-bot/tests/e2e/school.e2e.test.ts`). Перенос следующего контроллера — [controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md).
+
+## 5. Понятия и запреты кода
+
+- Дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; примеры вместо спеки — D-80.
+- Данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)`; тип данных сборки — в `logic` ([naming.md](./naming.md), «Фронт»).
+- Запреты кода фронта (`UiCodeScanner`, `scripts/ui-code-scanner.ts`, в `arch:check`): `MdText`, `init(resolve)`, поля с `!:`, `AsyncLocalStorage` — данные и контекст идут в конструктор и параметром.
