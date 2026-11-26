@@ -12,7 +12,7 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или ре
 | Ситуация | Режим | Читай |
 |---|---|---|
 | Модуль домена (существующий или новый) | **DMG** | скил `dmg-architecture`, затем §2 ниже |
-| UI на `dmg-ui` (описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `src/bridge/`) | **UI** | `node_modules/dmg-ui/llms.txt` (вход: модель, гайды, правила `UI`/`CH`/`TG`/`NM`); имена и раскладка файлов — `node_modules/dmg-ui/docs/reference/naming.md`, `NM-01` — тест (`naming-check.md`), не `arch:check`; пакеты и импорты — D-OS-7 в `conductor/architecture/decisions.md`, новый фронт-модуль — `naming.md` проекта, «Фронт»; эталон — UI-модуль `school` (`platform/ui/src/school`, `frontend/school/{logic,chat}`, `runners/u7-bot/src/ui/`); роль — `dmg-ui-author` |
+| UI на `dmg-ui` (описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `src/bridge/`) | **UI** | `node_modules/dmg-ui/llms.txt` (вход: модель, гайды, правила `UI`/`CH`/`TG`/`NM`); имена и раскладка файлов — `node_modules/dmg-ui/docs/reference/naming.md`, `NM-01` — тест (`naming-check.md`), не `arch:check`; фронт проекта (слои, эталон `school`, оболочка, мост) — `conductor/architecture/frontend.md`, новый фронт-модуль — `naming.md` проекта, «Фронт»; роль — `dmg-ui-author` |
 | Старый механизм бота (`runners/u7-bot/src/legacy-ui`: stories, controllers) — до перехода контроллера | **UI (старый)** | `conductor/architecture/ui/bot-architecture.md`, `ui/bot-ui-story.md`, `ui/bot-controller.md`, `ui/bot-test.md`; новые экраны здесь не пишутся |
 
 ## 2. DMG в этом проекте

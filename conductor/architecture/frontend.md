@@ -15,7 +15,7 @@
 - Описание — `platform/ui/src/school/`: `school.ui-module.ts`, `explore-school/explore-school.story.ts`, `explore-school/school-*.screen.ts`.
 - Код — `frontend/school/logic/src`: `school-codes.ts`, `explore-school/school-*.scode.ts`.
 - Канал — `frontend/school/chat/src`: `school-chat.views.ts`, `explore-school/school-*.view.ts`.
-- Сторис `explore-school` — хаб и три экрана («Инфо», «Отзывы», «Сообщество»): пример критерия «экран, а не сторис».
+- Сторис `explore-school` — хаб и три экрана («Инфо», «Отзывы», «Сообщество»): почему это экраны, а не сторис, — [school.md](../../platform/ui/docs/school.md) § 3.
 
 ## 3. Оболочка бота
 

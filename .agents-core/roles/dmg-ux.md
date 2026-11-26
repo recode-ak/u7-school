@@ -63,4 +63,3 @@ model:
 
 - `docs/ux.md`
 - `platform/ui/docs/index.md`
-- `platform/domain/docs/index.md`

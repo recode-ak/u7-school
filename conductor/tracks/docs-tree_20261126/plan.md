@@ -207,6 +207,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)
 
 Критерии приёмки Ф10:
+- `docs.exempt` без `agents.md` и `architecture/index.md` (исключения Ф9 с причиной «Ф10»);
 - горячие файлы ссылаются на входы пакетов, не перечисляют их документы (`grep`);
 - процесс u7-school не пересказывает процесс пакетов (ревью);
 - `docs --check` зелёный.

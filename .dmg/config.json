@@ -16,11 +16,7 @@
         "conductor/architecture/frontend.md",
         "conductor/architecture/naming.md"
       ],
-      "dmg-ux": [
-        "docs/ux.md",
-        "platform/ui/docs/index.md",
-        "platform/domain/docs/index.md"
-      ]
+      "dmg-ux": ["docs/ux.md", "platform/ui/docs/index.md"]
     }
   },
   "instructions": "AGENTS.md",
@@ -68,7 +64,7 @@
       },
       {
         "path": "conductor/tracks/",
-        "reason": "документы живых треков: spec, план и брифы ведёт процесс conductor"
+        "reason": "документы живых треков: spec, план и брифы растут с треком и уходят в архив при закрытии — постоянное исключение процесса"
       },
       {
         "path": "conductor/workflow.md",
@@ -76,10 +72,6 @@
       },
       {
         "path": "conductor/guides/lesson-design.md",
-        "reason": "трек `docs-layout`: перенос и разрез"
-      },
-      {
-        "path": "conductor/roadmap/dmg-ui-entry.md",
         "reason": "трек `docs-layout`: перенос и разрез"
       },
       {
