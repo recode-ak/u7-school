@@ -6,7 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { Role } from '@u7-scl/domain/user/testing';
 import type { WishState } from '@u7-scl/domain/wish/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { CoursesController } from '../../src/controllers/courses/controller';
@@ -74,7 +73,7 @@ function mentorPerson(
     key,
     name,
     telegramId,
-    roles: [Role.MENTOR, Role.AUTHOR],
+    roles: ['MENTOR', 'AUTHOR'],
     registeredAt: 'T-90d',
   };
 }
@@ -104,7 +103,7 @@ const ADMIN_WORLD: WorldDefinition = {
       key: 'admin',
       name: 'Администратор',
       telegramId: TG.admin,
-      roles: [Role.ADMIN],
+      roles: ['ADMIN'],
       registeredAt: 'T-90d',
     },
     mentorPerson('dev', 'Ментор', TG.mentor),
@@ -113,14 +112,14 @@ const ADMIN_WORLD: WorldDefinition = {
       key: 'learner-active',
       name: 'Активный',
       telegramId: TG.active,
-      roles: [Role.GUEST],
+      roles: ['GUEST'],
       registeredAt: 'T-90d',
     },
     {
       key: 'learner-advanced',
       name: 'Завершивший',
       telegramId: TG.advanced,
-      roles: [Role.GUEST],
+      roles: ['GUEST'],
       registeredAt: 'T-90d',
     },
   ],

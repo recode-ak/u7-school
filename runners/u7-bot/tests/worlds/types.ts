@@ -11,7 +11,7 @@ import type {
 import type { QuestionnaireView } from '@u7-scl/domain/questionnaire/contract';
 import type { StreamStatus } from '@u7-scl/domain/stream/contract';
 import type { StreamState, StudentState } from '@u7-scl/domain/stream/testing';
-import type { Role, UserState } from '@u7-scl/domain/user/testing';
+import type { UserRole, UserState } from '@u7-scl/domain/user/testing';
 import type { WishState } from '@u7-scl/domain/wish/testing';
 
 /**
@@ -86,7 +86,7 @@ export interface PersonDef {
   uuid?: string;
   name: string;
   telegramId: number;
-  roles: (Role | `${Role}`)[];
+  roles: UserRole[];
   registeredAt?: string;
   nick?: string;
   about?: string;

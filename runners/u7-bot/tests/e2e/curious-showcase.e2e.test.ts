@@ -6,7 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { Role } from '@u7-scl/domain/user/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
@@ -508,7 +507,7 @@ const WORLD_EMPTY_PROGRAM: WorldDefinition = {
       uuid: '11111111-1111-1111-1111-111111111111',
       name: 'Гость',
       telegramId: 1001,
-      roles: [Role.GUEST],
+      roles: ['GUEST'],
       registeredAt: 'T-90d',
     },
     {
@@ -516,7 +515,7 @@ const WORLD_EMPTY_PROGRAM: WorldDefinition = {
       uuid: '44444444-4444-4444-4444-444444444444',
       name: 'Алексей',
       telegramId: 1004,
-      roles: [Role.MENTOR, Role.AUTHOR],
+      roles: ['MENTOR', 'AUTHOR'],
       registeredAt: 'T-90d',
     },
   ],

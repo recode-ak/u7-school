@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { StreamStatus } from '@u7-scl/domain/stream/contract';
-import { Role } from '@u7-scl/domain/user/testing';
 import {
   cleanupWorldFixtures,
   computeSourceHash,
@@ -21,7 +20,7 @@ const sampleWorldDef1: WorldDefinition = {
       key: 'u1',
       name: 'Пользователь 1',
       telegramId: 1001,
-      roles: [Role.MENTOR],
+      roles: ['MENTOR'],
       registeredAt: 'T-10d',
     },
   ],

@@ -12,7 +12,6 @@ import {
   ReviewCampaignEvents,
 } from '@u7-scl/domain/peer-review/contract';
 import { StudentEvents } from '@u7-scl/domain/stream/contract';
-import { Role } from '@u7-scl/domain/user/testing';
 import type { AnyEventDef } from 'dmg-core';
 import type { EventBus } from 'dmg-core/app';
 import { testTrace } from 'dmg-core/testing';
@@ -387,7 +386,7 @@ const NEVER_STARTED_WORLD: WorldDefinition = {
       uuid: NEVER_STARTED_PERSON_ID,
       name: 'Новичок',
       telegramId: NEVER_STARTED_TG,
-      roles: [Role.GUEST],
+      roles: ['GUEST'],
       registeredAt: 'T-5d',
     },
   ],

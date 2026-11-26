@@ -6,7 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { Role } from '@u7-scl/domain/user/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
@@ -349,7 +348,7 @@ function mgmtMentor(key: string, name: string, telegramId: number): PersonDef {
     key,
     name,
     telegramId,
-    roles: [Role.MENTOR, Role.AUTHOR],
+    roles: ['MENTOR', 'AUTHOR'],
     registeredAt: 'T-90d',
   };
 }
@@ -433,7 +432,7 @@ const MGMT_WORLD: WorldDefinition = {
       key: 'guest',
       name: 'Гость',
       telegramId: MGMT_TG.guest,
-      roles: [Role.GUEST],
+      roles: ['GUEST'],
       registeredAt: 'T-90d',
     },
   ],

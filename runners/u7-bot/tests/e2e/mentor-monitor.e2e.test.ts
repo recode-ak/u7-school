@@ -6,7 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { Role } from '@u7-scl/domain/user/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import type { DialogResponse } from '../../src/legacy-ui';
@@ -64,13 +63,13 @@ function mentorPerson(
     key,
     name,
     telegramId,
-    roles: [Role.MENTOR, Role.AUTHOR],
+    roles: ['MENTOR', 'AUTHOR'],
     registeredAt: 'T-90d',
   };
 }
 
 function learner(key: string, name: string, telegramId: number): PersonDef {
-  return { key, name, telegramId, roles: [Role.GUEST], registeredAt: 'T-90d' };
+  return { key, name, telegramId, roles: ['GUEST'], registeredAt: 'T-90d' };
 }
 
 const liveStream: StreamDef = {

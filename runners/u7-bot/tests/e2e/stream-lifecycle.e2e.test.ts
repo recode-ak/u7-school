@@ -11,7 +11,6 @@ import {
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import { Role } from '@u7-scl/domain/user/testing';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
@@ -70,13 +69,13 @@ function mentorPerson(
     key,
     name,
     telegramId,
-    roles: [Role.MENTOR, Role.AUTHOR],
+    roles: ['MENTOR', 'AUTHOR'],
     registeredAt: 'T-90d',
   };
 }
 
 function learner(key: string, name: string, telegramId: number): PersonDef {
-  return { key, name, telegramId, roles: [Role.GUEST], registeredAt: 'T-90d' };
+  return { key, name, telegramId, roles: ['GUEST'], registeredAt: 'T-90d' };
 }
 
 /** Поток ментора `dev` в заданном статусе: набор → обучение → итог → архив. */
@@ -110,7 +109,7 @@ const LIFECYCLE_WORLD: WorldDefinition = {
       key: 'admin',
       name: 'Администратор',
       telegramId: TG.admin,
-      roles: [Role.ADMIN],
+      roles: ['ADMIN'],
       registeredAt: 'T-90d',
     },
     learner('learner-enrolled', 'Зачисленный', TG.enrolled),

@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { Role } from '@u7-scl/domain/user/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { PeerReviewController } from '../../src/controllers/peer-review/controller';
 import type { DialogResponse } from '../../src/legacy-ui';
@@ -161,7 +160,7 @@ const BULK_PERSONS: PersonDef[] = Array.from({ length: BULK_SIZE }, (_, i) => ({
   uuid: deterministicUuid(`person:bulk-${i}`),
   name: `Ученик ${i + 1}`,
   telegramId: 2100 + i,
-  roles: [Role.GUEST],
+  roles: ['GUEST'],
   registeredAt: 'T-20d',
 }));
 

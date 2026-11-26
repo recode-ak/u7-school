@@ -10,7 +10,6 @@ import {
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
-import { Role } from '@u7-scl/domain/user/testing';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { LearningController } from '../../src/controllers/learning/controller';
@@ -97,7 +96,7 @@ const LONG_BODY = 'Длинный текст шага для проверки у
 );
 
 function learner(key: string, name: string, telegramId: number): PersonDef {
-  return { key, name, telegramId, roles: [Role.GUEST], registeredAt: 'T-90d' };
+  return { key, name, telegramId, roles: ['GUEST'], registeredAt: 'T-90d' };
 }
 
 function completed(
@@ -140,7 +139,7 @@ const STUDY_WORLD: WorldDefinition = {
       key: 'dev',
       name: 'Ментор',
       telegramId: MENTOR_TG,
-      roles: [Role.MENTOR, Role.AUTHOR],
+      roles: ['MENTOR', 'AUTHOR'],
       registeredAt: 'T-90d',
     },
     learner('norecord', 'Без записи', TG.noRecord),

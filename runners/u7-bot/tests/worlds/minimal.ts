@@ -1,4 +1,3 @@
-import { Role } from '@u7-scl/domain/user/testing';
 import { buildWorldState } from './builder';
 import { registerWorld } from './registry';
 import type { RegisteredWorld, WorldDefinition } from './types';
@@ -12,7 +11,7 @@ const definition: WorldDefinition = {
       key: 'dev',
       name: 'Разработчик Dev',
       telegramId: 999999999,
-      roles: [Role.ADMIN, Role.MENTOR],
+      roles: ['ADMIN', 'MENTOR'],
       registeredAt: '2026-09-01T00:00:00.000Z',
     },
   ],

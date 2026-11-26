@@ -4,7 +4,6 @@ import {
 } from '@u7-scl/domain/course/testing';
 import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
 import type { StreamState } from '@u7-scl/domain/stream/testing';
-import { Role } from '@u7-scl/domain/user/testing';
 import * as v from 'valibot';
 import type { WorldState, WorldUser } from './types';
 
@@ -91,7 +90,7 @@ export function checkWorldInvariants(state: WorldState): InvariantViolation[] {
       continue;
     }
 
-    const hasMentorRole = mentor.roles.some((r) => r === Role.MENTOR);
+    const hasMentorRole = mentor.roles.some((r) => r === 'MENTOR');
     if (!hasMentorRole) {
       violations.push({
         code: 'MENTOR_ROLE_MISMATCH',
@@ -133,7 +132,7 @@ export function checkWorldInvariants(state: WorldState): InvariantViolation[] {
   for (const c of state.courses) {
     const author = usersById.get(c.authorId);
     if (author) {
-      const hasAuthorRole = author.roles.some((r) => r === Role.AUTHOR);
+      const hasAuthorRole = author.roles.some((r) => r === 'AUTHOR');
       if (!hasAuthorRole) {
         violations.push({
           code: 'AUTHOR_ROLE_MISMATCH',
