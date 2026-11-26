@@ -27,4 +27,10 @@
 - **Сценарии**, а не структура: нынешние сторис — источник сценариев (как в `school`); UX и тексты менять можно, серьёзное — согласовать.
 - **Раскладка** — по D-OS-7, как `school`: описание — `platform/ui/src/<m>/`, код экранов — пакет `frontend/<m>/logic` (`@u7-scl/fe-<m>`), представления — `frontend/<m>/chat` (`@u7-scl/fe-<m>-chat`), реестры — в пакетах модуля (`<m>-codes.ts`, `<m>-chat.views.ts`), сборки приложения (`AppCodeLoaders`, `AppChatViews`) — в оболочке `runners/u7-bot/src/ui/`; заведение пакетов — [naming.md](../architecture/naming.md), «Фронт». Модуль UI получает имя по цели, а не по каталогу контроллера.
 - **Чистота** — критерии `school`: без старого UI (`runners/u7-bot/src/legacy-ui`), `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage` (`UiCodeScanner`).
+- **Генератор фронта** (`dmg-core gen` с видами поставщика `dmg-ui`, `ui-module` → `story` → `screen`/`notification`; гайд пакета `docs/guides/gen-kinds.md`; проба на `courses` — итог [dmg-gen-sync-ext](../archive/dmg-gen-sync-ext_20261125/summary.md)). Решить в spec `courses`, остальные берут образец:
+  - маркеры `// gen:*` в `platform/ui/src/index.ts`, наборе и сборках оболочки — завести или оставить правки «Вставь вручную»;
+  - место `gen` в конвейере — до red-тестов `dmg-test-designer` или после: парный `*.scode.test.ts` генератор не создаёт;
+  - имя фронт-модуля и модуля домена (`courses` или `course`);
+  - достижимость модуля и уведомлений через мост, снимки тестов оболочки;
+  - канал `web` — оболочка бота или свой раннер.
 - **Живые данные:** сессии бесед (`data/bot`) и снимки — проверка `dmg-data-keeper`, если трек их меняет.

@@ -3,7 +3,6 @@
   "version": "0.6.0",
   "module": "index.ts",
   "dependencies": {
-    "@google/genai": "^1.52.0",
     "@valibot/to-json-schema": "^1.7.1",
     "markdown-to-telegram": "^0.0.7",
     "openai": "^6.49.0",

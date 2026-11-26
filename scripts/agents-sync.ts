@@ -1,7 +1,8 @@
 /**
  * Генератор ролей агентов: роли из `.agents-core/roles` (проектные и роли
- * пакета `dmg-core`, доставленные `bun run dmg:sync`) → копии под Claude Code
- * и pi. Общий блок копии — общий блок пакета, затем проектный.
+ * пакетов — `dmg-core` и поставщиков `providers` из `.dmg/config.json`,
+ * доставленные `bun run dmg:sync`) → копии под Claude Code и pi. Общий блок
+ * копии — общий блок `dmg-core`, затем проектный.
  *
  *   bun run agents:sync   — пересобрать копии
  *   bun run agents:check  — проверить, что копии совпадают с источником

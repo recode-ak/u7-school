@@ -129,6 +129,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 - **Долг моста** — `C-DEBT-58` (`conductor/debt/code.md`, правила — `conductor/debt/README.md` §3.1). ID долга в строке кода вне `biome-ignore` ловит `DebtChecker` (ARC-12): в сообщениях проверок ссылайся на решения, а не на долг; точка входа графа, которую держит старый механизм, — комментарий «долг моста перехода» без ID.
 - **Тесты моста:** сценарий туда и обратно — рядом с кодом моста по образцу `school-bridge-story.test.ts`; e2e контроллера — на мост-контроллере (`runners/u7-bot/tests/e2e/school.e2e.test.ts`).
 - **Понятия проекта:** дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)` (класс вместо функции `<m>Codes` пакета — отступление проекта, `conductor/architecture/naming.md`, «Фронт»; вывод `gen ui-module` переписывается), тип данных сборки — в `logic`; примеры вместо спеки — D-80 (`conductor/architecture/decisions.md`).
+- **Запреты кода фронта** (`UiCodeScanner`, `scripts/ui-code-scanner.ts`): `MdText`, `init(resolve)`, поля с `!:`, `AsyncLocalStorage` — данные и контекст идут в конструктор и параметром; импорты — по D-OS-7.
 - **Гейт** — `bun run check`, `bun run arch:check` (с `UiCodeScanner`, D-OS-7), `bun run graph` — числа узлов и рёбер в отчёт.
 
 ### Данные проекта (dmg-test-designer, dmg-data-keeper)

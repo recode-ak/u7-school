@@ -9,7 +9,7 @@
 - **UI на манифестах:** пакет `dmg-ui` — отдельный репо `~/dev/tools/dmg/dmg-ui`, по git-тегу (`#v0.7.0`) у корня, раннера, описания фронта `platform/ui` и пакетов `frontend/*/*` (D-OS-7); входы `dmg-ui`, `dmg-ui/chat-ui`, `dmg-ui/tg-bot`, `dmg-ui/server`, `dmg-ui/graph`, `dmg-ui/dmg-core` (виды генератора); правила `UI`, `CH`, `TG` — в `arch:check`; виды генератора фронта и роль `dmg-ui-author` — поставщик `dmg-ui` в `.dmg/config.json` (D-113 `dmg-core`); рядом со старым механизмом — через мост ([перенос контроллера](./architecture/ui/controller-to-dmg-ui.md))
 - **Telegram Bot:** Grammy
 - **Валидация данных:** Valibot
-- **Интеграция ИИ:** Google GenAI / Gemini
+- **Интеграция ИИ:** DeepSeek через SDK `openai` (`authoring/w3school/src/core/ai-service.ts`)
 - **Линтинг и форматирование:** Biome; архитектурные правила — `noRestrictedImports` и GritQL-плагины пакета `dmg-core` (`node_modules/dmg-core/biome-plugins/*.grit`)
 
 ## Агентная инфраструктура
