@@ -36,3 +36,8 @@
 - Дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; примеры вместо спеки — D-80.
 - Данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)`; тип данных сборки — в `logic` ([naming.md](./naming.md), «Фронт»).
 - Запреты кода фронта (`UiCodeScanner`, `scripts/ui-code-scanner.ts`, в `arch:check`): `MdText`, `init(resolve)`, поля с `!:`, `AsyncLocalStorage` — данные и контекст идут в конструктор и параметром.
+
+## 6. Ревью среза UI
+
+- Машина: правила `UI`, `CH`, `TG` исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа проекта), `NM-01` — тест; вручную их не перепроверяй. Состав гейта среза — `node_modules/dmg-ui/docs/process.md` § 4.
+- Глазами — то, чего машина не видит: чеклист `node_modules/dmg-ui/docs/guides/frontend-tasks-status.md` § 5 и принципы [docs/ux.md](../../docs/ux.md).

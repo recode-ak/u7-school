@@ -135,7 +135,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Срез UI (`dmg-ui`)
 
 - Вход — скил `dmg-ui` (маршрут к листам пакета); фронт проекта (эталон, оболочка, мост, запреты кода) — `conductor/architecture/frontend.md`.
-- Ревью среза UI: правила `UI`, `CH`, `TG` исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа проекта), `NM-01` — тест; вручную их не перепроверяй — сверяй то, чего машина не видит. Состав гейта среза UI — `docs/process.md` пакета `dmg-ui` § 4; глазами — чеклист `docs/guides/frontend-tasks-status.md` § 5 и принципы `docs/ux.md`.
+- Ревью среза UI — `conductor/architecture/frontend.md` § 6.
 
 ### Срез UI в u7-school (dmg-ui-author)
 

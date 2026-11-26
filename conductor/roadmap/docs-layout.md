@@ -62,8 +62,8 @@
 - **Правило** — D-114 `dmg-core` (`bunx dmg-core docs show D-114`): виды, бюджеты, подписи; бюджеты по умолчанию в треке не менялись, `limits` в `.dmg/config.json` проекта нет.
 - **В `docs.exempt` до этого трека** (причина «трек `docs-layout`»): `conductor/workflow.md`, `conductor/guides/lesson-design.md`, `conductor/architecture/ui/` (уходит со старым UI), `.pi/skills/conductor-docs/SKILL.md`. Постоянные: `CHANGELOG.md`, `conductor/archive/`, `conductor/tracks/`; спека контроллера `peer-review` — до его перехода.
 - **Хвосты:** в `workflow.md` шаг «Хвосты приёмки» — пункт без заголовка (найден только `grep`) — дать заголовок при разрезе; `DISC-OS-1` ([discussion.md](./discussion.md)) — «Состояние» `layout.md` руками; `product.md` устарел (контроллеры, старые роли) — при переносе в `docs/product/` сверить с кодом.
-- **Замер** «после» `docs-tree` — база критерия «не хуже»: 47 748 токенов по пяти задачам, метод и таблицы — `summary.md` трека («Замер до», «Замер после»); скрипт и пути после архивации — в git: `git show e32031ab5:conductor/tracks/docs-tree_20261126/measure.ts` (и `measure-after.json`).
-- **Сигналы** свежего читателя о пакетах — запись в `discussion.md` `dmg-ui` (Ф11, уйдёт с выпуском пакета); в проекте закрыты в Ф11.
+- **Замер** «после» `docs-tree` — база критерия «не хуже»: 48 491 токен по пяти задачам, метод и таблицы — `summary.md` трека («Замер до», «Замер после»); скрипт и пути после архивации — в git: `git show e32031ab5:conductor/tracks/docs-tree_20261126/measure.ts` (и `measure-after.json`).
+- **Сигналы** свежего читателя о пакетах — запись в `discussion.md` `dmg-ui` (Ф11, уйдёт с выпуском пакета); в проекте закрыты в Ф11, кроме оболочки web в `naming.md` — [roadmap.md](../roadmap.md), «Дальше».
 
 ## 6. Критерии готовности трека (черновик)
 
