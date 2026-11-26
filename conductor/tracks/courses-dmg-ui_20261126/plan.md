@@ -63,8 +63,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] `/link`: сигнал беседы, ответ — ссылка на текущий экран; порт хранилища ссылок (код детерминирован от адреса, без срока); любой экран набора, без живого экрана — заметка (П-2, П-3, П-8)
     - [x] Telegram: `/start <код>` (лимит 64 знака), ссылка `t.me/<бот>?start=<код>`, `/link` в меню (П-4, П-6, П-9)
     - [x] Правила графа или проверки сборки (TG-04 + `link`); номер `D-UI-N` (следующий — 127) по `numbering.md`
-- [~] Task: Red-тесты пакета (`dmg-test-designer`, Sonnet `high`)
-- [ ] Task: Реализация в пакете (Opus): ядро беседы, `tg-bot`, пример учебного проекта, документы (`channel-package.md`, `story-screen-notification.md`, `decisions.md`, `llms.txt`)
+- [x] Task: Red-тесты пакета (`dmg-test-designer`, Sonnet `high`) — в репо `dmg-ui`, коммит вместе с реализацией; отчёт — в брифе
+- [~] Task: Реализация в пакете (Opus): ядро беседы, `tg-bot`, пример учебного проекта, документы (`channel-package.md`, `story-screen-notification.md`, `decisions.md`, `llms.txt`)
 - [ ] Task: Ревью и аудит (`dmg-reviewer` Opus `high`, `dmg-security-auditor`)
 - [ ] Task: Выпуск пакета
     - [ ] `check` и `smoke` пакета зелёные; версия — минорная
