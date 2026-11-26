@@ -1,0 +1,28 @@
+# Раскладка монорепо и состояние
+
+**Назначение:** какие пакеты u7-school на каких осях `dmg-core` лежат и что из приложения уже есть. Оси и форма `monorepo` — [layers.md](../../node_modules/dmg-core/docs/reference/layers.md) пакета; места каталогов задаёт `.dmg/config.json` ([naming.md](./naming.md)).
+
+---
+
+## 1. Пакеты по осям
+
+Форма `monorepo` (D-OS-2): каталог оси — пакет `workspaces` со своим `src/`; каждый импорт объявлен (ARC-14), между пакетами — только `exports` (ARC-15). Секция `gen` `.dmg/config.json` — домен и реализации, `layers` — места и пакеты слоёв фронта; из неё же читают генератор и `arch:check` (`OpenSchoolArch` в `scripts/domain-arch.ts`).
+
+| Ось | Пакеты u7-school |
+|---|---|
+| Фреймворк | `dmg-core`, `dmg-ui` — по git-тегу (D-61), в проекте только для чтения; как править — [platform-edit.md](./platform-edit.md) |
+| Платформа приложения | `@u7-scl/kernel` (`platform/kernel`, D-OS-3); `@u7-scl/domain` (`platform/domain/src/<m>`, вход модуля — `@u7-scl/domain/<m>/contract`); описание фронта `@u7-scl/ui` (`platform/ui/src`, D-OS-7) |
+| Реализации: бэк | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
+| Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`); сейчас `frontend/school/{logic,chat}` (D-OS-7); как устроен — [frontend.md](./frontend.md) |
+| Раннеры | сборка `@u7-scl/assembly` (`runners/assembly`, D-OS-4); процесс бота `@u7-scl/bot` (`runners/u7-bot`: оболочка канала `src/ui/`, мост `src/bridge/`, старый UI `src/legacy-ui/` — D-OS-5, `C-DEBT-58`); операции — через `appApi` |
+
+`authoring/*` — инструменты авторов контента вне осей (проверяются как раннеры, ARC-08). Как правила с ID ложатся на пакеты — [rules.md](./rules.md).
+
+## 2. Состояние
+
+- **Модули на Def:** `wish` (эталон), `peer-review`, `stream`, `questionnaire`, `course`, `user`, `dossier` (пустой модуль без поведения — `backend/dossier/README.md`). Legacy-кода домена нет; история перехода — `summary.md` трека `legacy-removal` в `conductor/archive/`.
+- **Корень сборки (D-50, D-52, D-OS-4):** `U7App` (`runners/assembly`) по `U7AppEnv`: `AppContext` DMG, модули через `ApiApp` пакета, одна шина, планировщик Job пакета (D-71), резолвер `Caller` (`U7CallerResolver`, субъект `UserAr`); `school/` — конфигурация школы с зоной `timeZone` (данные в коде — `C-DEBT-59`), `infra/` — файловые адаптеры портов пакета. Раннер `u7-bot` и `scripts/` получают приложение из `U7App`. `LocalZone` (D-90) — в `@u7-scl/kernel`.
+- **Лог операций** (D-86 пакета, [oplog.md](../../node_modules/dmg-core/docs/reference/oplog.md)): `data/oplog`, срок 90 дней, чтение — `bun run oplog`. Персональные поля — `F.sensitive` в state, VO и схемах операций (в логе — `[redacted]`); Telegram ID в `trace` — непрозрачный `VisitorId` (`runners/u7-bot/src/core/visitor-id.ts`). Новое поле с ПД — сразу `F.sensitive`; схема операции не из полей state или VO помечается сама.
+- **Состав приложения** — `AppDef` (`platform/domain/src/open-school.app.ts`); граф — `bun run graph` (вход `scripts/open-school.graph.ts` — обёртка над `runners/u7-bot/src/ui/open-school-bot.graph.ts`; `.dmg/graph.json` не коммитится); `arch:check` берёт состав из входа графа (D-97 пакета) и сверяет код с реестром долга [code.md](../debt/code.md).
+- **Остаток** — [реестры долга](../debt/README.md) и [roadmap.md](../roadmap.md): старый UI раннера — до снятия моста (`C-DEBT-58`); `call-uc` — ручной вход до `dmg-cli` (`C-DEBT-42`).
+- **Деплой и релиз** — `README.md`, «Деплой»; релиз с миграцией данных — по своему документу выкатки, каждый шаг с данными — с подтверждения Нурболата.

@@ -20,7 +20,7 @@ u7-school — это современная LMS (Learning Management System), п
 
 ## Модули проекта
 
-Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [conductor/architecture/index.md](./conductor/architecture/index.md), «Раскладка монорепо».
+Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [conductor/architecture/layout.md](./conductor/architecture/layout.md).
 
 ### Фреймворк
 - **dmg-core**, **dmg-ui** (внешние пакеты, репо `~/dev/tools/dmg/`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).

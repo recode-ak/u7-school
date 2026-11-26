@@ -3,36 +3,34 @@ name: architecture
 description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или редактировании ЛЮБЫХ методов, классов, объектов, модулей или слоёв. Определяет режим (UI, DMG), где размещать логику, как называть файлы и объекты, какие правила (ID из rules.md) проверить. Вход в conductor/architecture/ и документацию dmg-core.
 ---
 
-# Архитектура u7-school: как работать с кодом
+# Архитектура u7-school: куда идти по задаче
 
-Документация платформы DMG — пакет `dmg-core` (`node_modules/dmg-core/docs/`, вход — `index.md`). Проектные документы — `conductor/architecture/` (вход — `index.md`): переход, UI, процесс агентов, решения проекта. Скилл — маршрутизатор: не дублирует документы, а говорит, что прочитать.
+Скил — маршрут: знания в нём нет. Платформа — скилы пакетов; проект — оглавление `conductor/architecture/index.md`.
 
 ## 1. Определи режим
 
 | Ситуация | Режим | Читай |
 |---|---|---|
-| Модуль домена (существующий или новый) | **DMG** | скил `dmg-architecture`, затем §2 ниже |
-| UI на `dmg-ui` (описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `src/bridge/`) | **UI** | `node_modules/dmg-ui/llms.txt` (вход: модель, гайды, правила `UI`/`CH`/`TG`/`NM`); имена и раскладка файлов — `node_modules/dmg-ui/docs/reference/naming.md`, `NM-01` — тест (`naming-check.md`), не `arch:check`; фронт проекта (слои, эталон `school`, оболочка, мост) — `conductor/architecture/frontend.md`, новый фронт-модуль — `naming.md` проекта, «Фронт»; роль — `dmg-ui-author` |
-| Старый механизм бота (`runners/u7-bot/src/legacy-ui`: stories, controllers) — до перехода контроллера | **UI (старый)** | `conductor/architecture/ui/bot-architecture.md`, `ui/bot-ui-story.md`, `ui/bot-controller.md`, `ui/bot-test.md`; новые экраны здесь не пишутся |
+| Модуль домена или прикладного слоя (существующий или новый) | **DMG** | скил `dmg-architecture`, затем §2 |
+| UI на `dmg-ui`: описание, код, канал фронт-модуля, оболочка раннера, мост | **UI** | скил `dmg-ui`; фронт проекта — `conductor/architecture/frontend.md`; новый фронт-модуль — `conductor/architecture/naming.md`, «Фронт» |
+| Старый механизм бота (`runners/u7-bot/src/legacy-ui`) — до перехода контроллера | **UI (старый)** | `conductor/architecture/ui/bot-architecture.md`; новые экраны здесь не пишутся |
 
-## 2. DMG в этом проекте
+## 2. Привязка к монорепо
 
-Скил `dmg-architecture` ведёт по документации пакета; здесь — привязка к монорепо:
+- Где какой пакет — `conductor/architecture/layout.md`; как правила с ID ложатся на пакеты — `conductor/architecture/rules.md`.
+- Генератор и раскладка `.dmg/config.json` — `conductor/architecture/naming.md`.
+- Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); образец любого вида — учебный модуль пакета.
 
-- Раскладка (форма `monorepo`, D-OS-2): `kernel` — `platform/kernel` (`@u7-scl/kernel`), домен — `platform/domain/src/<m>` (`@u7-scl/domain/<m>`, контракт — `@u7-scl/domain/<m>/contract`), реализация — `backend/<m>/src` (`@u7-scl/be-<m>`), сборка — `@u7-scl/assembly` (`runners/assembly`), раннеры-процессы — остальные `runners/*` (вызов операций — `appApi`). Каждый импорт другого пакета — строка `package.json` (ARC-14), между пакетами — только `exports` (ARC-15). Как правила ложатся на пакеты — `conductor/architecture/rules.md`.
-- Генератор — `bun run gen …` = `dmg-core gen …` пакета (`node_modules/dmg-core/docs/reference/gen.md`); раскладка проекта — `conductor/architecture/naming.md`.
-- Образцы: учебный модуль пакета (гайды `node_modules/dmg-core/docs/guides/`) и эталон проекта — модуль `wish` (межмодульный побочный эффект).
+## 3. Перед завершением
 
-## 3. Проверь перед завершением
-
-- Применимые ID из `node_modules/dmg-core/docs/reference/rules.md`.
-- `bun run check` (включает `arch:check`, `agents:check`) — зелёный. TDD.
+- Применимые ID — из скила пакета режима.
+- `bun run check` зелёный (TDD).
 
 ## 4. Стоп-сигналы
 
 Остановись и спроси Нурболата, если:
 - правило противоречит задаче или другому правилу;
 - нужно изменить чужой модуль или контракт, от которого зависят другие;
-- нужно нарушить `dependsOn` (новая связь модулей) — это решение уровня `decisions.md`;
-- вызов фасада меняет чужой модуль — место выбирает Нурболат по каждому случаю (D-41, `conductor/architecture/decisions.md`);
+- нужна новая связь модулей (`dependsOn`) — это решение уровня `decisions.md`;
+- вызов фасада меняет чужой модуль — место выбирает Нурболат по каждому случаю (D-41);
 - нужно любое действие с `data/`.

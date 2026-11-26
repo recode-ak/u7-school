@@ -8,7 +8,7 @@
 
 | Вопрос | Документ |
 |---|---|
-| что есть сейчас | [index.md](./index.md), раздел «Состояние» |
+| что есть сейчас | [layout.md](./layout.md), «Состояние» |
 | что делаем и в каком порядке | [roadmap.md](../roadmap.md), «Порядок работ»; идущий трек — [tracks.md](../tracks.md) |
 | куда растёт граф: слои и их состояние | этот документ, §2 |
 | UI на манифестах | [ui-manifests.md](./ui-manifests.md); вход для spec `dmg-ui` — [dmg-ui-entry.md](../roadmap/dmg-ui-entry.md) |

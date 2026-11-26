@@ -21,17 +21,26 @@
 
 Ключевое: **20–30 строк / 10–15 `console.log`** на файл. Больше — разбивай на несколько файлов. Никаких вопросов-подсказок в коде.
 
-## Архитектура пакетов и зависимости
+## Где искать
 
-Техническая документация: платформа DMG — пакет `dmg-core` (`node_modules/dmg-core/docs/`, вход: `index.md`); проектная (переход, UI, агенты) — `conductor/architecture/` (вход: `index.md`). Кратко:
+| Вопрос в работе | Где ответ |
+|---|---|
+| как устроен пакет `dmg-*` | вход пакета `node_modules/dmg-core/llms.txt`, `node_modules/dmg-ui/llms.txt` → оглавление → лист |
+| как задумано приложение | `docs/index.md`: UX, концепции модулей (`platform/domain/docs/`, `platform/ui/docs/`) |
+| что есть сейчас | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `conductor/architecture/layout.md` |
+| почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
+| что планируется | `conductor/roadmap.md`, долг — `conductor/debt/README.md` |
+| как сделать артефакт вида | скил `architecture` → скил пакета → гайд вида |
+| как делать в этом проекте | `conductor/index.md` (процесс, `workflow.md`), `conductor/architecture/index.md` (устройство, процесс агентов) |
 
-- Оси (`layers.md` пакета `dmg-core`; форма `monorepo` — каталог оси = пакет `workspaces`, D-OS-2): **платформа приложения** — `platform/kernel` (`@u7-scl/kernel`), `platform/domain` (`@u7-scl/domain`, чистый и синхронный, все контракты), описание фронта `platform/ui` (`@u7-scl/ui`); **реализации** — `backend/<m>` (`@u7-scl/be-<m>`, 1:1 с модулями домена) и фронт-модули `frontend/<m>/{logic,<канал>}` (`@u7-scl/fe-<m>`, `@u7-scl/fe-<m>-<канал>`, D-OS-7); **раннеры** — сборка `runners/assembly` (`@u7-scl/assembly`, D-OS-4) и процесс бота `runners/u7-bot` (оболочка канала `src/ui/`, старый UI `src/legacy-ui/` — D-OS-5). Между пакетами — только объявленные зависимости и `exports` (ARC-14, ARC-15); карта — `conductor/architecture/index.md`, «Раскладка монорепо».
-- Домен един: любой слой пользуется им через API (Ar → Policy → DCS/DQS), entity видят только Ar и рендереры UI. Межмодульные связи — строго по `dependsOn` (DAG).
-- Платформа `dmg-core` — отдельный репо `~/dev/tools/dmg/dmg-core`, подключена по git-тегу (`git+ssh…recode-ak/dmg-core.git#vX.Y.Z`, D-61). Платформа (`dmg-core`; `dmg-ui` — репо `~/dev/tools/dmg/dmg-ui`, подключён по тегу к корню, раннеру, описанию и пакетам фронта) развивается параллельно с u7-school: нужное проекту в платформе правится в репо пакета, агенты вправе это делать. В `node_modules/dmg-core` не правь: порядок правки (коммит в репо пакета отдельно, его SHA — в коммите u7-school) — `conductor/architecture/index.md`, раздел «Правка платформы `dmg-core`».
+Вход документации проекта — `llms.txt`. Как устроено дерево — `node_modules/dmg-core/docs/reference/docs-format.md`.
+
+## Код и платформа
+
+**Перед созданием или редактированием ЛЮБЫХ методов, классов, объектов, модулей или слоёв — загрузи skill `architecture`.** Он определяет режим, ведёт в документы и называет правила (ID) для проверки.
+
+- `dmg-core` и `dmg-ui` правятся в своих репо, не в `node_modules`; агенты вправе это делать — порядок в `conductor/architecture/platform-edit.md`.
 - Новый серийный ID (решение, долг, правило) в любом из репо u7-school, `dmg-core`, `dmg-ui` — по `conductor/architecture/numbering.md`: у префикса один репо-владелец.
-- Переход на новую архитектуру завершён (трек `legacy-removal`): домен и прикладной слой — на `dmg-core`; из прежнего остался только старый механизм UI контроллеров бота (`runners/u7-bot/src/legacy-ui`, D-OS-5) — до их перехода на `dmg-ui` (`C-DEBT-58`); остаток долга — `conductor/debt/` (`README.md` — вход).
-
-**Перед созданием или редактированием ЛЮБЫХ методов, классов, объектов, модулей или слоёв — загрузи skill `architecture`.** Он определяет, где размещать логику, как называть и какие правила (`rules.md`, ID) проверить.
 
 ## Запрет самостоятельного пропуска задач
 

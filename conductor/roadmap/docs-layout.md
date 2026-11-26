@@ -25,7 +25,7 @@
 |---|---|---|
 | `conductor/roadmap.md`, `conductor/roadmap/` | `roadmap/` (`index.md` — этапы и порядок; заготовки — листы) | будущее; ✅-пункты удаляются (Р-5) |
 | `architecture/agents.md` (после разреза в `docs-tree`), `agent-roles.md`, `team-roles.md`, `questions.md`, `deepseek.md`, `numbering.md`, `naming.md`, `rules.md` | `conductor/process/` (каталог `architecture` упраздняется) | как делать |
-| `architecture/index.md` (раскладка монорепо, состояние) | `docs/architecture/index.md` | как устроено |
+| `architecture/layout.md` (раскладка монорепо, состояние), `extract.md` | `docs/architecture/` | как устроено |
 | `architecture/decisions.md` | `docs/decisions.md` — реестр | почему |
 | `architecture/vision.md` | разрез: принципы, на которых стоит система, — `docs/vision.md`; направления роста — `roadmap/vision.md` | смесь |
 | `architecture/docs-strategy.md` | разрез: принятое (две части, где что) — `docs/`; конвейер `docs:llm`, `docs:tech`, модель решений — `roadmap/` | смесь |
