@@ -1,4 +1,4 @@
-// Имена файлов UI — правило `NM-01` по `naming.md` пакета `dmg-ui` §7.
+// Имена файлов UI — правило `NM-01` по `naming-check.md` пакета `dmg-ui`.
 import { describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
 import { UiFileNames, type UiNamesLayout } from 'dmg-ui/testing';

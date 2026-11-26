@@ -1,6 +1,6 @@
 # Генератор в проекте
 
-**Назначение:** как генератор пакета работает в u7-school. Сокращения, структура, имена и сам генератор — документация платформы [naming.md](../../node_modules/dmg-core/docs/reference/naming.md) (генератор — §5).
+**Назначение:** как генератор пакета работает в u7-school. Сокращения, структура, имена и сам генератор — документация платформы: [naming.md](../../node_modules/dmg-core/docs/reference/naming.md), генератор — [gen.md](../../node_modules/dmg-core/docs/reference/gen.md).
 
 ---
 
@@ -34,7 +34,7 @@
 | `fe-app` | `frontend/app/src` | `@u7-scl/fe-app` |
 | `chat-kit` | `frontend/chat-kit/src` | `@u7-scl/chat-kit` |
 
-Виды, суффиксы, раскладка — `node_modules/dmg-ui/docs/reference/naming.md` §1–§5, генератор — §6, проверка `NM-01` — §7; здесь — только привязка к монорепо.
+Виды, суффиксы, дерево — `node_modules/dmg-ui/docs/reference/naming.md`, пакет канала, тесты и генератор — `naming-package.md`, проверка `NM-01` — `naming-check.md`; здесь — только привязка к монорепо.
 
 - `gen ui-module <m> runners/u7-bot --write` пишет описание модуля, реестры `logic` и `chat`, их пакеты (`package.json`, `tsconfig.json` с `extends: ../../../tsconfig.json` и `include: ["src"]`, `exports` — только `"."`; состав — `gen-kinds.md` пакета, §3) и зависимости раннера; запись `workspaces` (`frontend/*/*`) уже есть — затем `bun install`. Руками: `package.json` пакетов — к виду `frontend/school/*` (`scripts` `lint`, `tslint`, `format`, `check`: по `check` `scripts/agent-gate.ts` проверяет пакет отдельно, без него гейт идёт полным `check`; генератор пишет только `test`), зависимости сверх `@u7-scl/ui` и `dmg-ui` — по импортам (ARC-14).
 - **Маркеров `// gen:*` в существующих файлах нет** — `platform/ui/src/index.ts`, набор `platform/ui/src/open-school-ui.set.ts`, модуль `school`, сборки оболочки `runners/u7-bot/src/ui/open-school-bot-codes.ts` и `open-school-bot-views.ts`: эти правки генератор печатает «Вставь вручную». Маркеры есть только в файлах, которые он создал сам (новый модуль после `ui-module --write`).

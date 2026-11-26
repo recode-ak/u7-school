@@ -90,3 +90,6 @@ u7-school: `arch:check` — нарушений 0; `dmg:check` — чисто; `g
 ## Принятые без ответа решения
 
 ## Правки в `courses` (Р-1)
+
+- `courses-dmg-ui_20261126/plan.md:68` — документы пакета разрезаны (Ф7): вместо `channel-package.md`, `story-screen-notification.md` — лист по теме правки из [оглавления гайдов](../../../node_modules/dmg-ui/docs/guides/index.md) (`channel-package-view.md`, `-boundary.md`; `story-screen-notification-run.md`, `-project.md`).
+- Бриф и вызовы `dmg-ui-author` в `courses`: привязка к проекту — лист [frontend.md](../../architecture/frontend.md) (Ф9, `roles.refs`), а не раздел `.agents-core/common.md`.

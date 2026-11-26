@@ -22,9 +22,9 @@ model:
 ## Что читать
 
 - Репо пакета — `~/dev/tools/dmg/dmg-core` (пакет подключён git-тегом, D-61; репо — `AGENTS.md`, «Архитектура пакетов»); диапазон коммитов фазы — из вызова.
-- Устройство документации — раздел «Как устроена документация» `docs/index.md` пакета, решение D-59 (`docs/decisions.md`), правило CODE-04 (`docs/reference/rules.md`).
+- Устройство документации — `docs/writing-docs.md` пакета (что куда писать), формат — `docs/reference/docs-format.md`, решение D-59 (`docs/decisions.md`), правило CODE-04 (`docs/reference/rules.md`).
 - В репо пакета: `bun run docs:covers` — документы, чьи исходники закоммичены позже них; `bun run docs:impact <пути>` — документы по путям диапазона (`git diff --name-only <база>..HEAD`).
-- Ссылки, якоря и `@see` проверяет `docs-check` в `check` — их не перепроверяй.
+- Ссылки, якоря, бюджеты и ID проверяет `docs --check`, `@see` — `docs-check`, оба в `check` — их не перепроверяй.
 
 ## Что проверить
 

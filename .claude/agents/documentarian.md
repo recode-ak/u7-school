@@ -23,9 +23,9 @@ model: sonnet
 ## Что читать
 
 - Репо пакета — `~/dev/tools/dmg/dmg-core` (пакет подключён git-тегом, D-61; репо — `AGENTS.md`, «Архитектура пакетов»); диапазон коммитов фазы — из вызова.
-- Устройство документации — раздел «Как устроена документация» `docs/index.md` пакета, решение D-59 (`docs/decisions.md`), правило CODE-04 (`docs/reference/rules.md`).
+- Устройство документации — `docs/writing-docs.md` пакета (что куда писать), формат — `docs/reference/docs-format.md`, решение D-59 (`docs/decisions.md`), правило CODE-04 (`docs/reference/rules.md`).
 - В репо пакета: `bun run docs:covers` — документы, чьи исходники закоммичены позже них; `bun run docs:impact <пути>` — документы по путям диапазона (`git diff --name-only <база>..HEAD`).
-- Ссылки, якоря и `@see` проверяет `docs-check` в `check` — их не перепроверяй.
+- Ссылки, якоря, бюджеты и ID проверяет `docs --check`, `@see` — `docs-check`, оба в `check` — их не перепроверяй.
 
 ## Что проверить
 
@@ -147,8 +147,8 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 
 ### Срез UI (`dmg-ui`)
 
-- Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет канала», «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`), «Виды генератора» (`gen-kinds.md`: заготовки модуля, сторис, экрана, уведомления — `bun run gen`); web-канал (`web-ui`, правила `PG`) проект пока не подключает. Образец — учебный проект пакета `packages/example/src` (вход `dmg-ui/example`: `platform/ui`, `frontend/*/{logic,chat,telegram,web}`, `runners/`); раскладка фронта — `node_modules/dmg-ui/docs/concepts/frontend-layers.md`, задачи фронта — `node_modules/dmg-ui/docs/guides/frontend-tasks.md`. Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`. Имена и раскладка файлов UI — `node_modules/dmg-ui/docs/reference/naming.md`.
-- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа `scripts/open-school.graph.ts`); вручную не перепроверяй — сверяй то, чего машина не видит. `NM-01` (имена файлов) — тест, не `arch:check`; пример для потребителя — `naming.md` §7. Где лежит код UI и что ему можно импортировать — D-OS-7 (`conductor/architecture/decisions.md`; новый фронт-модуль или канал — `conductor/architecture/naming.md`, «Фронт»); эталон проекта — UI-модуль `school`: описание `platform/ui/src/school`, код `frontend/school/logic`, канал `frontend/school/chat`, оболочка `runners/u7-bot/src/ui/`.
+- Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет канала», «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`), «Виды генератора» (`gen-kinds.md`: заготовки модуля, сторис, экрана, уведомления — `bun run gen`); web-канал (`web-ui`, правила `PG`) проект пока не подключает. Образец — учебный проект пакета `packages/example/src` (вход `dmg-ui/example`: `platform/ui`, `frontend/*/{logic,chat,telegram,web}`, `runners/`); раскладка фронта — `node_modules/dmg-ui/docs/concepts/frontend-layers.md`, задачи фронта — `node_modules/dmg-ui/docs/guides/frontend-tasks.md` (листы разреза — в оглавлении гайдов). Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`. Имена и раскладка файлов UI — `node_modules/dmg-ui/docs/reference/naming.md` (пакет канала и генератор — `naming-package.md`, проверка — `naming-check.md`).
+- Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа `scripts/open-school.graph.ts`); вручную не перепроверяй — сверяй то, чего машина не видит. `NM-01` (имена файлов) — тест, не `arch:check`; пример для потребителя — `node_modules/dmg-ui/docs/reference/naming-check.md`. Где лежит код UI и что ему можно импортировать — D-OS-7 (`conductor/architecture/decisions.md`; новый фронт-модуль или канал — `conductor/architecture/naming.md`, «Фронт»); эталон проекта, оболочка и мост — `conductor/architecture/frontend.md`.
 
 ### Срез UI в u7-school (dmg-ui-author)
 
