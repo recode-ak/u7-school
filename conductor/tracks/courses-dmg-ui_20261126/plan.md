@@ -54,7 +54,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - UC «менторы курса» покрыт тестами домена, `dmg:check` зелёный;
 - маркер `// gen:exports` на месте, тесты `school` на своём наборе; `check`, `arch:check`, `graph` зелёные (модуль `courses` — в Ф3, П-8 брифа Ф1).
 
-## Фаза 2: `dmg-ui` — вход по адресу в беседе и `/link`
+## Фаза 2: `dmg-ui` — вход по адресу в беседе и `/link` [checkpoint: aff9b36]
 
 Закрывает: Р-8, ФР-7, критерий 6. Работа — в репо `~/dev/tools/dmg/dmg-ui` по разделу «Правка платформы `dmg-core`» ([architecture/index.md](../../architecture/index.md)).
 
@@ -70,7 +70,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] `check` и `smoke` пакета зелёные; версия — минорная
     - [x] Push и тег — **с подтверждения Нурболата** (без таймаута; q_g1oghl3dak — «пушь и ставь тег»)
     - [x] Подъём u7-school на новый тег, `bun install`, `dmg:sync`, `agents:sync`; `check` зелёный; SHA пакета — в коммите u7-school
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
 
 Критерии приёмки Ф2:
 - тест пакета: беседа открывает экран по коду ссылки; битый или чужой код — отказ без падения; ссылка не несёт прав (экран читается от открывшего);
