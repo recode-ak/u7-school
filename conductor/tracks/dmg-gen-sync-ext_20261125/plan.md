@@ -164,10 +164,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки
 
-- [ ] Task: Подъём `dmg-core` `#v0.9.0`, `dmg-ui` `#v0.7.0` во всех `package.json`, `bun install`
-- [ ] Task: Конфиг (оркестратор)
-    - [ ] `git mv dmg-core.json .dmg/config.json`; `providers: ["dmg-ui"]`; `layers` — `ui`, `fe-app`, `fe-logic`, `fe-chat` с местами строго как в `placeOf` и `package`
-    - [ ] `.gitignore`: `/graph.json` → `/.dmg/graph.json`; `scripts/agents-sync.ts`, `scripts/gen-e2e.e2e.ts`, `.agents-core/README.md` — новый путь
+- [x] Task: Подъём `dmg-core` `#v0.9.0`, `dmg-ui` `#v0.7.0` во всех `package.json`, `bun install` (`32399f7`)
+- [x] Task: Конфиг (оркестратор) (`32399f7`)
+    - [x] `git mv dmg-core.json .dmg/config.json`; `layers` — `ui`, `fe-app`, `fe-logic`, `fe-chat`, `chat-kit` с местами строго как в `placeOf` и `package`; `providers: ["dmg-ui"]` — в шаге роли (проектная копия роли без метки сделала бы `dmg:check` красным)
+    - [x] `.gitignore`: `/graph.json` → `/.dmg/graph.json`; `scripts/agents-sync.ts`, `scripts/gen-e2e.e2e.ts`, `scripts/domain-arch{,.test}.ts`, `.agents-core/README.md` — новый путь; `check` 3683 / 0 / 361
 - [ ] Task: Red-тесты (`dmg-test-designer`): `scripts/domain-arch.test.ts` — мини-монорепо с `.dmg/config.json`, слой без места — отказ
 - [ ] Task: `scripts/domain-arch.ts` берёт `layers` через читалку; `frontLayers`, `placeOf` удалены (Sonnet)
 - [ ] Task: Роль из поставки
