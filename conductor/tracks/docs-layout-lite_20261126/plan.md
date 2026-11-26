@@ -20,14 +20,14 @@ Spec — [spec.md](./spec.md). Трек только документации: `
 
 Закрывает: ФР-1, ФР-2, ФР-3; критерии 1 (частично), 3.
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check`, `CI=true bun test`, `bunx dmg-core docs --check` — числа в `summary.md` («Базовая линия»)
-    - [ ] Замер «до»: `wc -m` — `conductor/index.md`, `product.md`, `product-guidelines.md`, `tech-stack.md`, `workflow.md`, `.pi/skills/conductor-docs/SKILL.md`, `guides/lesson-design.md`, `roadmap.md` — в `summary.md`
-- [ ] Task: Правило бюджета и скил `conductor-docs` (ФР-1, ФР-3)
-    - [ ] Разбор скила: что проектное (архив, перенос, удаление), что пересказ `docs-format.md` пакета
-    - [ ] Скил — маршрут + проектные правила; бюджет — рекомендация, превышение — `docs.exempt` с причиной «удобство агента: …»
-    - [ ] Исключение скила снять (≤ 60) или переписать причину по ФР-1
-- [ ] Task: `workflow.md` (ФР-2)
+- [x] Task: Базовая линия `3b5cc6b`
+    - [x] `bun run check`, `CI=true bun test`, `bunx dmg-core docs --check` — числа в `summary.md` («Базовая линия»)
+    - [x] Замер «до»: `wc -m` — `conductor/index.md`, `product.md`, `product-guidelines.md`, `tech-stack.md`, `workflow.md`, `.pi/skills/conductor-docs/SKILL.md`, `guides/lesson-design.md`, `roadmap.md` — в `summary.md`
+- [x] Task: Правило бюджета и скил `conductor-docs` (ФР-1, ФР-3) `21fbcbb`
+    - [x] Разбор скила: что проектное (архив, перенос, удаление), что пересказ `docs-format.md` пакета
+    - [x] Скил — маршрут + проектные правила; бюджет — рекомендация, превышение — `docs.exempt` с причиной «удобство агента: …»
+    - [x] Исключение скила снять (≤ 60) или переписать причину по ФР-1 — снято, 40 строк
+- [~] Task: `workflow.md` (ФР-2)
     - [ ] Разбор секций: ядро цикла / справочное / устаревшее / повтор `AGENTS.md` и глобальной инструкции; `grep` ссылок на `workflow.md` и его якоря по репо (вне `conductor/archive/`)
     - [ ] Новая структура по удобству агента; названия секций для скилов сохранены; «Хвосты приёмки» — с заголовком
     - [ ] Справочное — листами (если вынесено), строки в `conductor/index.md`; ссылки и якоря поправлены
