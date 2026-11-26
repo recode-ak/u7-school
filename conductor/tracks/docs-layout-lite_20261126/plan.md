@@ -39,7 +39,7 @@ Spec — [spec.md](./spec.md). Трек только документации: `
 
 ---
 
-## Фаза 2: Определение, roadmap, `lesson-design`, исключения; финал
+## Фаза 2: Определение, roadmap, `lesson-design`, исключения; финал [checkpoint: 5c24463]
 
 Закрывает: ФР-4…ФР-8; критерии 1–7.
 
@@ -63,4 +63,4 @@ Spec — [spec.md](./spec.md). Трек только документации: `
     - [x] Замер «после» — тот же список файлов (с новыми листами), сравнение в `summary.md`
     - [x] Свежий читатель Sonnet: «как закрыть фазу», «как закоммитить», «какой стек», «что дальше по roadmap»
     - [x] `summary.md` по Автопилоту п. 8; хвосты — по шагу «Хвосты приёмки» `workflow.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2' (Protocol in workflow.md)
