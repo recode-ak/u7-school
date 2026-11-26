@@ -228,7 +228,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Финальный гейт трёх репо: `check`, `docs --check`; u7-school — `CI=true bun test`, `arch:check`, `dmg:check`, `graph`; сравнение с базовой линией, триаж красного `265d2560b`
     - Зелёный везде: `dmg-core` 2753/0, `dmg-ui` 5526/0, u7-school 3682/0; граф 195/252/0 как в базе; красного нет
 - [x] Task: `summary.md`: замер до/после, решения без ответа, список правок в `courses` (бриф, план, ссылки); заготовка `docs-layout` — дополнить итогом; `queue.md` `d9a312ff5`
-- [ ] Task: Ревью финала (`dmg-reviewer` Opus)
+- [x] Task: Ревью финала (`dmg-reviewer` Opus) `acd1234dc`
+    - 2 major (числа замера устарели, путь UX без скила `architecture`), 7 minor, 2 question — закрыты; критерии 1–10 закрыты; разбор — `summary-tails.md`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 11' (Protocol in workflow.md)
 
 Критерии приёмки Ф11:
