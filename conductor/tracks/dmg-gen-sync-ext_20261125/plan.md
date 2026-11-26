@@ -116,7 +116,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - `rg "dmg-core\.json" docs agents skills README.md llms.txt` — только `decisions.md`; `rg "[^/]graph\.json"` там же — только история;
 - `D-113` записано; тег `v0.9.0` — по ответу Нурболата.
 
-## Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module`
+## Фаза 5: `dmg-ui` — вход поставщика и вид `ui-module` [checkpoint: ab9fe0304]
 
 - [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-5.md`
     - [x] Peer и dev `dmg-core` `0.9.0`; `exports["./dmg-core"]`; форма вида `ui-module` по таблице `naming.md` (D-UI-110) и учебному набору: описание, `logic`, каналы, `package.json` единиц (`layers.*.package`), зависимость раннера; как тест собирает план для `UiFileNames` без пустых зон
