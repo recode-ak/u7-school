@@ -14,6 +14,8 @@
 | П-6 | Исполнитель UC | Как в плане — `dmg-domain-author` Opus | Р-3 spec (домен — Opus, слово Нурболата); черновик предлагал Sonnet |
 | П-7 | `visible: true` у UC каталога, желаний, приглашения | Не в Ф1: шаг доменной роли в начале Ф3–Ф5 (agents.md §3, `dmg-ui-author` — после домена); риск — в плане | UI-12: экран читает только `visible` UC; сейчас `visible` — у `listStreams`, `getUsersByIds`, `listScopeReviews` |
 
+| П-8 | Пустой каркас `courses` (п. 7 «Каркас», приёмка по факту запуска) | Каркас и подключение — первым шагом Ф3, вместе с первой сторис; в Ф1 — маркер и П-3 | Пустой модуль в наборе — UI-37 («вспомогательный, в него не ведёт ни один модуль»); пакеты `frontend/courses/*` без модуля в наборе — ARC-13. Запасной вариант п. 7 не проходит; каркас генератор воспроизводит |
+
 Открытый вопрос В-1 — решён (ниже).
 
 ## Границы
@@ -156,3 +158,7 @@
 **`dmg-domain-author` (Opus), шаг 2.** `mentorId()`, `CourseMentorsDqs` (порядок — первое вхождение), Def и `ListCourseMentorsUc` (`load` — `findAll`, `fetch` — последовательный `getCoursesIncludingModule`, первый отказ — ответ, D-58), регистрация, JSDoc «поток — 14 UC». Отступления: в red-тесте UC код-пробка `COURSE_UNAVAILABLE` (`kind: 'unavailable'` нет в `ERROR_KINDS`) заменён на `CoreErrors.SERVER_INTERNAL` по образцу `create-module-wish.uc.test.ts:156`; `call.input` приведён к `{ moduleId }` (тип `unknown`). Субъект UC — `Identified`: с `StreamUser` `SystemCaller` не приводится к `Caller<StreamUser>`. TST-08: удалений нет. `check` — 3701 pass. ≈84k токенов, 6 мин.
 
 **Гейт (оркестратор).** Красный в `frontend/school/chat`, `platform/ui`: пакеты без тестов, `bun test` — код 1 (K-20261028-pswm); любой срез домена задевает их как зависимые. Решение: `bun test --pass-with-no-tests` в `check` обоих (`bc6a2b617`); то же — пакетам `frontend/courses/*` каркаса. Разовая гонка кеша миров `/tmp/u7-test-worlds-cache` в `runners/u7-bot` при первом прогоне гейта — при повторе зелёный.
+
+**`dmg-ui-author` (Sonnet), шаг 4 — каркас: эскалация.** `gen` dry-run совпал с перечнем п. 3, `--write`, доводка п. 4 и П-3 сделаны; `arch:check` красный: UI-37 (пустой модуль в наборе), запасной п. 7 — ARC-13 (каталог `frontend/courses` без модуля набора). Решение приёмки — П-8: каркас откатан (файлы `frontend/courses`, `platform/ui/src/courses`, набор, `OpenSchoolBotCodes`, зависимости `runners/u7-bot`), в коммите `f3dbe8ff6` — маркер `// gen:exports`, `SchoolTestSet` (П-3) и `naming.md`. Граф: 196 / 254 (было 195 / 252) — узел UC `listCourseMentors` и два ребра. Замечание к роли: агент запускал `git checkout -p` (stdin пуст, без последствий) — деструктивный git без спроса запрещён (AGENTS.md); ≈60k токенов, 2 мин.
+
+TST-08 (П-3): четыре `explore-school/*.scode.test.ts` защищали поведение кода экранов `school` — покрыто ими же на наборе `SchoolTestSet`; удалений нет.

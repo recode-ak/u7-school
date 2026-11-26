@@ -43,16 +43,16 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: UC «менторы курса» (Стандарт домена) `07a3b5c9e`
     - [x] Red-тесты UC (`dmg-test-designer`, Sonnet)
     - [x] Реализация (`dmg-domain-author`, Opus), тесты состава модуля
-- [ ] Task: Каркас модуля `courses` (`dmg-core gen`, Sonnet — П-5 брифа)
-    - [ ] Маркер `// gen:exports` в `platform/ui/src/index.ts` (набор и оболочка — руками, П-1 брифа); тесты `school` — свой набор (П-3)
-    - [ ] `gen ui-module courses`: `platform/ui/src/courses`, `frontend/courses/{logic,chat}`, подключение в набор и реестры оболочки
+- [x] Task: Каркас модуля `courses` (`dmg-core gen`, Sonnet — П-5 брифа) `f3dbe8ff6`
+    - [x] Маркер `// gen:exports` в `platform/ui/src/index.ts` (набор и оболочка — руками, П-1 брифа); тесты `school` — свой набор (П-3)
+    - [x] `gen ui-module courses` — **перенесён первым шагом Ф3** (П-8 брифа Ф1): пустой модуль в наборе — UI-37, пакеты `frontend/courses` без модуля в наборе — ARC-13
 - [ ] Task: Ревью Ф1 (`dmg-reviewer`, Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1' (Protocol in workflow.md)
 
 Критерии приёмки Ф1:
 - в брифе — ответы на (а) и (б) с выводом запуска;
 - UC «менторы курса» покрыт тестами домена, `dmg:check` зелёный;
-- пустой модуль `courses` в наборе; `check`, `arch:check`, `graph` зелёные; маркер `// gen:exports` на месте.
+- маркер `// gen:exports` на месте, тесты `school` на своём наборе; `check`, `arch:check`, `graph` зелёные (модуль `courses` — в Ф3, П-8 брифа Ф1).
 
 ## Фаза 2: `dmg-ui` — вход по адресу в беседе и `/link`
 
@@ -82,6 +82,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-2 (желания), ФР-4, ФР-10 (желания), критерий 2 (часть).
 
 - [ ] Task: Бриф Ф3 (Opus): состав сторис по критериям, «было → стало» (Р-2, Р-6), выход «Продолжить анкету» с `courseId`
+    - [ ] Первый шаг среза — каркас `courses` по разделу «Каркас» брифа Ф1 (п. 2–5, П-8): `gen ui-module courses runners/u7-bot`, доводка, `check` пакетов с `--pass-with-no-tests`, раздельные `of` / `ofSet` в `OpenSchoolBotCodes`; в набор — вместе с первой сторис
 - [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`)
     - [ ] `RuntimeKit`: выразить (без анкеты / с анкетой), `pending` → «продолжить анкету», `expressed` / `confirmed` → отмена с подтверждением, уже отменено; желание модуля (новое и `already-exists`)
     - [ ] Примеры и снимки, CH-01
