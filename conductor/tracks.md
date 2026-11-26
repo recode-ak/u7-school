@@ -22,8 +22,3 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
-
----
-
-- [~] **Track: `gen` и `sync` принимают виды и роли от пакетов-поставщиков; файлы DMG проекта — в `.dmg/`; виды генератора UI и роль `dmg-ui-author` в `dmg-ui`; подключение в u7-school (`dmg-core` `0.9.0`, `dmg-ui` `0.7.0`; п. 9 очереди)**
-*Link: [./tracks/dmg-gen-sync-ext_20261125/](./tracks/dmg-gen-sync-ext_20261125/)*
