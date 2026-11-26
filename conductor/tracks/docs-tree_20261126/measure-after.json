@@ -1,0 +1,60 @@
+[
+  {
+    "name": "Добавить UC (dmg-api-author)",
+    "path": [
+      "AGENTS.md",
+      ".claude/agents/dmg-api-author.md",
+      ".claude/skills/architecture/SKILL.md",
+      ".claude/skills/dmg-architecture/SKILL.md",
+      "node_modules/dmg-core/docs/guides/index.md"
+    ],
+    "leaf": ["node_modules/dmg-core/docs/guides/use-case.md"]
+  },
+  {
+    "name": "Экран сторис (dmg-ui-author)",
+    "path": [
+      "AGENTS.md",
+      ".claude/agents/dmg-ui-author.md",
+      ".claude/skills/architecture/SKILL.md",
+      ".claude/skills/dmg-ui/SKILL.md",
+      "conductor/architecture/frontend.md",
+      "conductor/architecture/naming.md"
+    ],
+    "leaf": ["node_modules/dmg-ui/docs/guides/story-screen-notification.md"]
+  },
+  {
+    "name": "UX-сценарий постановки (оркестратор, conductor-newtrack → dmg-ux)",
+    "path": [
+      "AGENTS.md",
+      ".claude/skills/conductor-newtrack/SKILL.md",
+      ".claude/agents/dmg-ux.md",
+      "docs/ux.md",
+      "platform/ui/docs/index.md"
+    ],
+    "leaf": ["node_modules/dmg-ui/docs/guides/story-screen-notification.md"]
+  },
+  {
+    "name": "Ревью среза UI (dmg-reviewer)",
+    "path": [
+      "AGENTS.md",
+      ".claude/agents/dmg-reviewer.md",
+      ".claude/skills/architecture/SKILL.md",
+      ".claude/skills/dmg-ui/SKILL.md",
+      "conductor/architecture/frontend.md"
+    ],
+    "leaf": ["node_modules/dmg-ui/docs/guides/story-screen-notification.md"]
+  },
+  {
+    "name": "Новый канал (dmg-ui-author)",
+    "path": [
+      "AGENTS.md",
+      ".claude/agents/dmg-ui-author.md",
+      ".claude/skills/architecture/SKILL.md",
+      ".claude/skills/dmg-ui/SKILL.md",
+      "conductor/architecture/frontend.md",
+      "conductor/architecture/naming.md",
+      "node_modules/dmg-ui/docs/guides/index.md"
+    ],
+    "leaf": ["node_modules/dmg-ui/docs/guides/channel-package.md"]
+  }
+]
