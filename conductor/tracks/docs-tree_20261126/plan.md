@@ -70,9 +70,9 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [x] Task: Бриф Ф3 `7880f40` (Opus `high`): классы команды, вид документа по месту и имени, обход от `docs.entries`, бюджеты, ссылки и якоря, подписи, `exempt`; секция `docs` в `ProjectConfig` (`SECTIONS`); команда в `main.ts` до загрузки пакета (как `oplog`, `graph`); вынос ссылок и якорей из `scripts/docs-check.ts`
     - Из Ф2: `DOC` — в `PACKAGE_RULE_PREFIXES` (`src/arch/violation.ts:32`), текст ARC-13 (`rules.md`) и перечень D-97 — одним коммитом с `RULE_RE`; `exempt` снимает только проверки вида, ссылки проверяются; в «Документы» брифа — `docs-format.md`
-- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`) на фикстурах: каждое нарушение (бюджет, битая ссылка, битый якорь, длинная подпись, `exempt` без причины); вход по умолчанию `llms.txt`; проект без секции — как прежде; frontmatter не считается в бюджет, блоки кода считаются, но ссылки и ID в них не проверяются (бриф Ф2, Р-Ф2-12)
-- [ ] Task: Реализация (`general-purpose` Opus): команда, текст «путь, правило, как исправить», код 1; `scripts/docs-check.ts` — только свои проверки (направления D-59, `GR-NN`, `@see`); дубли тестов — по TST-08, таблица «что защищал → где покрыто»
-- [ ] Task: Ревью Ф3 (`dmg-reviewer` Opus `high`)
+- [x] Task: Red-тесты `343d66c` (`dmg-test-designer`, Sonnet `high`) на фикстурах: каждое нарушение (бюджет, битая ссылка, битый якорь, длинная подпись, `exempt` без причины); вход по умолчанию `llms.txt`; проект без секции — как прежде; frontmatter не считается в бюджет, блоки кода считаются, но ссылки и ID в них не проверяются (бриф Ф2, Р-Ф2-12)
+- [x] Task: Реализация `3c72624`, `343d66c` (`dmg-core`; `general-purpose` Opus): команда, текст «путь, правило, как исправить», код 1; `scripts/docs-check.ts` — только свои проверки (направления D-59, `GR-NN`, `@see`); дубли тестов — по TST-08, таблица «что защищал → где покрыто»
+- [x] Task: Ревью Ф3 (`dmg-reviewer` Opus `high`) — отчёт и повторное ревью в [брифе](./slices/f3-docs-check.md)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3' (Protocol in workflow.md)
 
 Критерии приёмки Ф3:
@@ -118,7 +118,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [ ] Task: Общий блок `agents/common.md` (Opus): таблица «где искать» (нейтрально, «почему так → `docs show <ID>`»), пункты отчёта «Сомнение» и «Навигация»; нейтральность `docs/process.md`, ролей, скила (`grep conductor|u7-school` — ноль)
 - [ ] Task: Дерево `dmg-core` (Opus + Sonnet): один список листов раздела; `llms.txt` ≤ 50 строк; подписи без фактов (факты — в листы); `docs/index.md`, `guides/index.md`, скил `dmg-architecture` не повторяют друг друга; `reference/naming.md`, `reference/graph.md` — разрез или `exempt` с причиной; ссылки — flash
-    - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); лист о раскладке `src/` пакета — нет, кандидат (навигация брифа Ф3)
+    - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); листов о раскладке `src/` пакета и о семантике `verified`/front-matter нет — кандидаты (навигация Ф3); CODE-04 машиной — ссылки на трек/бриф в комментариях кода пакета (кандидат ревью Ф3: в `rules.md` или долг)
     - Из Ф2: лист `docs-format.md` вписан и в `llms.txt`, и в `docs/index.md` — оставить одно место (DOC-03); `docs/index.md:75` «вход для человека / для агента» — под D-114 «вход один»; «где искать» — семь строк (§ 10 листа)
 - [ ] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check`
 - [ ] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно
