@@ -35,7 +35,7 @@
 | `architecture/ui/*`, `guides/bot-ui-concept.md` | рядом со старым UI: `runners/u7-bot/src/legacy-ui/docs/`, удаляются вместе с ним (D-OS-5) | документация уходящего кода |
 | `product.md`, `product-guidelines.md` | `docs/product/` (`index.md`, принципы); UX — уже `docs/ux.md` | как устроено |
 | `tech-stack.md` | `docs/tech-stack.md` | как устроено |
-| `guides/lesson-design.md` (387 строк), `course-project-structure.md`, `test-worlds.md` | `conductor/guides/` — остаются, `lesson-design.md` режется по бюджету | как делать |
+| `guides/lesson-design/` (разрезан треком `docs-layout-lite`), `course-project-structure.md`, `test-worlds.md` | `conductor/guides/` — остаются, `lesson-design/` режется по бюджету | как делать |
 | `docs/backup.md` | `docs/ops/backup.md` | устройство и восстановление |
 | `research/`, `debt/`, `tracks/`, `archive/`, `workflow.md`, `queue.md`, `tracks.md` | остаются в `conductor/` | процесс |
 | `conductor/roadmap/discussion.md` (сомнения и идеи без решения, создаёт `docs-tree`, Р-13) | `roadmap/discussion.md` | кандидаты на пересмотр |

@@ -114,4 +114,4 @@ fullstack-js/
 
 ## 5. Связанные документы
 
-- [Наполнение уроков шагами](./lesson-design.md) — формат `lesson.md` / `steps.md` / `summary.md`
+- [Наполнение уроков шагами](./lesson-design/index.md) — формат `lesson.md` / `steps.md` / `summary.md`

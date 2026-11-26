@@ -21,7 +21,7 @@
 | **dmg-tech-lead**, **dmg-test-designer** | `dmg-core` | эталон `wish`, раскладка проекта — общий блок |
 | **dmg-data-keeper** | `dmg-core` | `data/`, `docs/backup.md`, правило данных `AGENTS.md` — общий блок |
 | **dmg-security-auditor**, **documentarian** | проект (пилот) | охват документов проекта — текстом вызова |
-| **methodist** — контент курса по правилам обучения, отчёт по уроку и mentor-файлам | проект | `conductor/guides/lesson-design.md` |
+| **methodist** — контент курса по правилам обучения, отчёт по уроку и mentor-файлам | проект | `conductor/guides/lesson-design/index.md` |
 | **dmg-ui-author** | `dmg-ui` (с 0.7.0) | `roles.refs` ([frontend.md](./frontend.md), [naming.md](./naming.md)), поведение — `.agents-core/common.md` |
 
 ## 3. Место в процессе проекта
