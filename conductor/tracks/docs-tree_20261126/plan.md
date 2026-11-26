@@ -139,9 +139,9 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-5 (дерево), ФР-2а (реестры `dmg-ui`).
 
-- [ ] Task: Подъём `dmg-core` `v0.10.0` (`devDependencies` тегом, `peerDependencies` `^0.10.0`), `bun install`
-- [ ] Task: `.dmg/config.json` (секция `docs`), `docs --check` в `check`
-- [ ] Task: Конвертация `docs/decisions.md` (124 записи) скриптом Ф4 (flash), сверка числа и ID; строки «Серия» в шапках; `RuleCatalog.DECISION_DEF` и `checkDebt` (`checks/rule-catalog.ts`) — под новый формат или снять как дубль `docs --check`; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-UI-<n>`
+- [x] Task: Подъём `dmg-core` `v0.10.0` (`devDependencies` тегом, `peerDependencies` `^0.10.0`), `bun install` — `dmg-ui` `5dd9d43`; [бриф Ф7](./slices/f7-tree.md)
+- [~] Task: `.dmg/config.json` (секция `docs`), `docs --check` в `check`
+- [~] Task: Конвертация `docs/decisions.md` (124 записи) скриптом Ф4 (flash), сверка числа и ID; строки «Серия» в шапках; `RuleCatalog.DECISION_DEF` и `checkDebt` (`checks/rule-catalog.ts`) — под новый формат или снять как дубль `docs --check`; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-UI-<n>`
     - Из Ф4: PG-08 в «Отвергнуто» (`decisions.md:390`) — переписать без ID (единственный DOC-07 замера); раздел-реестр `frontend-layers.md:62` — «Серия» первой строкой раздела (Р-Ф4-8)
 - [ ] Task: Оглавления разделов; `llms.txt` ≤ 50 строк; разрез гайдов сверх бюджета (`frontend-tasks`, `web-channel`, `channel-package`, `story-screen-notification`, `telegram`, `reference/naming`) — Sonnet, ревью Opus
 - [ ] Task: Проверки: `docs-links.test.ts` — удалить как дубль `docs --check` (TST-08, «что защищал → где покрыто»); `guide-tasks` — под новые листы; `rule-catalog` — сверить
