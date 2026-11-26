@@ -6,7 +6,7 @@
 
 ## Команда и раскладка
 
-`bun run gen …` проекта — это `dmg-core gen …` из документации пакета. Раскладка — секция `gen` в [`dmg-core.json`](../../dmg-core.json):
+`bun run gen …` проекта — это `dmg-core gen …` из документации пакета. Раскладка — секция `gen` в [`.dmg/config.json`](../../.dmg/config.json) (до `dmg-core` 0.9.0 — `dmg-core.json`, D-113 пакета):
 
 | Поле | Значение в проекте |
 |---|---|
@@ -20,23 +20,36 @@
 
 **Имя приложения — `open-school`** (`AppDef`, корневой сегмент `id` графа): так будет называться платформа. Репозиторий, корневой пакет (`u7-school`) и scope (`@u7-scl`) переименуют позже — до тех пор имя приложения расходится с именем пакета (правило пакета: имя приложения — имя пакета без scope). «U7 School» — физическая школа, объект в данных, а не приложение.
 
-Из неё же `arch:check` берёт каталоги слоёв (`OpenSchoolArch` в `scripts/domain-arch.ts`: `layout` — `GenLayout.dirs()`), поэтому генератор и проверка не расходятся. Сквозную приёмку делает `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`): срез `genprobe` во временной копии проекта со ссылками `node_modules` → biome, tsc, тесты, `ArchChecker`; рабочее дерево не меняется.
+Из того же файла `arch:check` берёт каталоги слоёв (`OpenSchoolArch` в `scripts/domain-arch.ts`: `gen` — `GenLayout.dirs()`, места слоёв фронта — `layers`, `GenLayout.layerDirs()`; слой поставщика без места — ARC-13), поэтому генератор и проверка не расходятся. Сквозную приёмку делает `scripts/gen-e2e.e2e.ts` (`bun run gen:e2e`, шаг `check`): срез `genprobe` во временной копии проекта со ссылками `node_modules` → biome, tsc, тесты, `ArchChecker`; рабочее дерево не меняется. Виды `dmg-ui` в `gen:e2e` не входят: их приёмка — тесты пакета `dmg-ui`.
 
 ## Фронт
 
-Фронт — три дерева (D-OS-7): описание `platform/ui` (`@u7-scl/ui`: Def набора, UI-модулей, сторис и экранов), код модуля `frontend/<m>/logic` (`@u7-scl/fe-<m>`: реестр, код экранов, тип и тестовые данные сборки), канал модуля `frontend/<m>/<канал>` (`@u7-scl/fe-<m>-<канал>`, сейчас `chat`: реестр представлений и представления). Генератор UI-видов не знает: файлы пишутся по образцу учебного набора `dmg-ui`. Виды, суффиксы, раскладка — `node_modules/dmg-ui/docs/reference/naming.md` §1–§5 (проверка `NM-01`); здесь — только привязка к монорепо.
+Фронт — три дерева (D-OS-7): описание `platform/ui` (`@u7-scl/ui`: Def набора, UI-модулей, сторис и экранов), код модуля `frontend/<m>/logic` (`@u7-scl/fe-<m>`: реестр, код экранов, тип и тестовые данные сборки), канал модуля `frontend/<m>/<канал>` (`@u7-scl/fe-<m>-<канал>`, сейчас `chat`: реестр представлений и представления). Генератор фронта — виды поставщика `dmg-ui` (`providers` в `.dmg/config.json`, D-UI-123 пакета): `ui-module <m> [<раннер>…]`, `story <m> <сторис> <экран>`, `screen <m> <папка> <экран>`, `notification <m> <папка> <уведомление>`; гайд — `node_modules/dmg-ui/docs/guides/gen-kinds.md`. Места и имена пакетов видов — секция `layers` того же файла:
 
-- `package.json` и `tsconfig.json` нового пакета фронта — как у `frontend/school/*` (`extends: ../../../tsconfig.json`); `exports` — только `"."` (`src/index.ts`); запись `workspaces` (`frontend/*/*`) уже есть — добавить зависимость раннера и `bun install`.
+| Слой | Место | Пакет |
+|---|---|---|
+| `ui` | `platform/ui/src` | `@u7-scl/ui` |
+| `fe-logic` | `frontend/{m}/logic/src` | `@u7-scl/fe-{m}` |
+| `fe-chat` | `frontend/{m}/chat/src` | `@u7-scl/fe-{m}-chat` |
+| `fe-app` | `frontend/app/src` | `@u7-scl/fe-app` |
+| `chat-kit` | `frontend/chat-kit/src` | `@u7-scl/chat-kit` |
+
+Виды, суффиксы, раскладка — `node_modules/dmg-ui/docs/reference/naming.md` §1–§5, генератор — §6, проверка `NM-01` — §7; здесь — только привязка к монорепо.
+
+- `gen ui-module <m> runners/u7-bot --write` пишет описание модуля, реестры `logic` и `chat`, их пакеты (`package.json`, `tsconfig.json` с `extends: ../../../tsconfig.json` и `include: ["src"]`, `exports` — только `"."`; состав — `gen-kinds.md` пакета, §3) и зависимости раннера; запись `workspaces` (`frontend/*/*`) уже есть — затем `bun install`. Руками: `package.json` пакетов — к виду `frontend/school/*` (`scripts` `lint`, `tslint`, `format`, `check`: по `check` `scripts/agent-gate.ts` проверяет пакет отдельно, без него гейт идёт полным `check`; генератор пишет только `test`), зависимости сверх `@u7-scl/ui` и `dmg-ui` — по импортам (ARC-14).
+- **Маркеров `// gen:*` в существующих файлах нет** — `platform/ui/src/index.ts`, набор `platform/ui/src/open-school-ui.set.ts`, модуль `school`, сборки оболочки `runners/u7-bot/src/ui/open-school-bot-codes.ts` и `open-school-bot-views.ts`: эти правки генератор печатает «Вставь вручную». Маркеры есть только в файлах, которые он создал сам (новый модуль после `ui-module --write`).
+- **Заглушки** — тексты `TODO: …` и `load`, бросающий `Error('TODO…')`: `arch:check` красный (UI-13), пока тексты не заполнены, тесты падают на `load` — до `check` заполнить.
+- **Имя экрана и уведомления — с префиксом модуля** (`school-hub` → `SchoolHubScreenDef`): Def всех модулей экспортирует один `platform/ui/src/index.ts`, генератор префикс не добавляет (`list` → `ListScreenDef`).
 - Папка сторис — в каждом из трёх деревьев; тип данных сборки — `*.types.ts`, данные для тестов — `*.test-kit.ts`.
-- Реестр кода модуля, которому нужны данные сборки (сведения школы), — класс с фабрикой `<M>Codes.of(facts)` (`school-codes.ts` → `SchoolCodes`), сборка оболочки — так же (`OpenSchoolBotCodes.of(facts)`); в `naming.md` `dmg-ui` §1 это функция `<m>Codes`. Имя файла то же, `NM-01` его принимает; отступление — ООП проекта (класс с API вместо функции-помощника). Реестр без данных сборки и реестр представлений — значения по пакету (`schoolChatViews`).
+- Реестр кода модуля, которому нужны данные сборки (сведения школы), — класс с фабрикой `<M>Codes.of(facts)` (`school-codes.ts` → `SchoolCodes`), сборка оболочки — так же (`OpenSchoolBotCodes.of(facts)`); в `naming.md` `dmg-ui` §1 и в выводе `gen ui-module` это функция `<m>Codes` — модулю с данными сборки её переписывают в класс. Имя файла то же, `NM-01` его принимает; отступление — ООП проекта (класс с API вместо функции-помощника). Реестр без данных сборки и реестр представлений — значения по пакету (`schoolChatViews`).
 - Оболочка канала — в раннере: `runners/<r>/src/ui/` (приложение UI, точки входа, сборки `AppCodeLoaders`/`AppChatViews`, вход графа).
-- **Новый канал модуля** (`frontend/<m>/<канал>`, например `web`) — кроме пакета: канал в `OPEN_SCHOOL_CHANNELS` (`runners/<r>/src/ui/open-school-bot.const.ts`), override D-OS-7 на `frontend/*/<канал>/src/**` и его тесты в `biome.json`, зона в `LAYOUT.channels` (`scripts/ui-file-names.test.ts`). Без override npm-импорты канала молча не проверяются; карта линтера (`frontend/*/*/src`) и `UiCodeScanner` новый канал видят сами. `frontend/app`, `frontend/<канал>-kit` — места слоёв объявлены в `OpenSchoolArch`, а карта линтера, сканер (раскладка долга `DEBT_LAYOUT` в `scripts/arch-check.ts` — `frontend/*/*/src`), `workspaces` (`frontend/*/*`) и NM-01 их не знают: первый такой пакет добавляет себя во все пять мест.
+- **Новый канал модуля** (`frontend/<m>/<канал>`, например `web`) — кроме пакета: слои `fe-<канал>` и `<канал>-kit` в `layers` `.dmg/config.json` (поставщик графа объявляет оба; без места любого — ARC-13; по `fe-<канал>` `gen ui-module` пишет пакет канала новому модулю и только для каналов с шаблоном — `chat`, `web`; существующему модулю, как `school`, — руками), канал в `OPEN_SCHOOL_CHANNELS` (`runners/<r>/src/ui/open-school-bot.const.ts`), override D-OS-7 на `frontend/*/<канал>/src/**` и его тесты в `biome.json`, зона в `LAYOUT.channels` (`scripts/ui-file-names.test.ts`). Без override npm-импорты канала молча не проверяются; карта линтера (`frontend/*/*/src`) и `UiCodeScanner` новый канал видят сами. `frontend/app`, `frontend/<канал>-kit` — места слоёв объявлены в `layers` `.dmg/config.json`, а карта линтера, сканер (раскладка долга `DEBT_LAYOUT` в `scripts/arch-check.ts` — `frontend/*/*/src`), `workspaces` (`frontend/*/*`) и NM-01 их не знают: первый такой пакет добавляет себя во все пять мест.
 
 ## Новый прикладной пакет
 
-`bun run gen module <m> --write`, затем `bun install`. При `gen.package` (`dmg-core.json`) генератор сам пишет пакет `backend/<m>/`: `package.json` (`@u7-scl/be-<m>`, `exports` `"."` — `src/index.ts`, зависимости `dmg-core`, `valibot`, `@u7-scl/domain`), `tsconfig.json` (`include: ["src"]`) и `@u7-scl/be-<m>` в `runners/assembly/package.json` (`naming.md` пакета `dmg-core`, «Пакеты в `monorepo`»). Руками:
+`bun run gen module <m> --write`, затем `bun install`. При `gen.package` (`.dmg/config.json`) генератор сам пишет пакет `backend/<m>/`: `package.json` (`@u7-scl/be-<m>`, `exports` `"."` — `src/index.ts`, зависимости `dmg-core`, `valibot`, `@u7-scl/domain`), `tsconfig.json` (`include: ["src"]`) и `@u7-scl/be-<m>` в `runners/assembly/package.json` (`naming.md` пакета `dmg-core`, «Пакеты в `monorepo`»). Руками:
 
-- в `package.json` — `scripts` как у соседних пакетов (`lint`, `tslint`, `format`, `check` — их ждёт `scripts/agent-gate.ts`); зависимости — ровно то, что пакет импортирует (ARC-14, D-OS-4): `valibot` — только при схемах; другие `be-*` не объявляются (ARC-06);
+- в `package.json` — `scripts` как у соседних пакетов (`lint`, `tslint`, `format`, `check` — по `check` `scripts/agent-gate.ts` проверяет пакет отдельно); зависимости — ровно то, что пакет импортирует (ARC-14, D-OS-4): `valibot` — только при схемах; другие `be-*` не объявляются (ARC-06);
 - `src/index.ts`: `export { create<M>Module, type <M>Deps } from './<m>.module';`
 - фабрику модуля в `U7App` (`runners/assembly/src/u7-app.ts`) — маркеров генератора в файле нет.
 

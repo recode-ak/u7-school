@@ -183,14 +183,17 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - `dmg-core.json` нет; `rg placeOf scripts` — пусто;
 - `.agents-core/roles/dmg-ui-author.md` — копия с меткой `dmg-ui@0.7.0`.
 
-## Фаза 9: u7-school — проба на `courses`, документы, приёмка
+## Фаза 9: u7-school — проба на `courses`, документы, приёмка [checkpoint: см. итог]
 
-- [ ] Task: Проба (оркестратор): dry-run `gen ui-module courses runners/u7-bot`, `gen screen …`; вывод — в `summary.md`; `--write` нет (Р-10)
-- [ ] Task: Документы проекта (оркестратор): `conductor/architecture/{naming,index,agents,agent-roles,decisions,rules}.md`, `tech-stack.md`, `AGENTS.md`, `.agents-core/README.md`; `D-OS-N` — при необходимости
-- [ ] Task: Приёмка документации — `documentarian` и свежий читатель параллельно (Fable, [agents.md](../../architecture/agents.md) §10); правки — оркестратор
-- [ ] Task: Финальный гейт — `CI=true bun run check` трёх репо, сравнение чисел тестов с базовой линией Ф1, триаж — в `summary.md`
-- [ ] Task: Снять заготовку `conductor/roadmap/dmg-gen-sync-ext.md` и кандидата в `tracks.md`; `queue.md`, `roadmap.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 9: u7-school — проба на `courses`, документы, приёмка' (Protocol in workflow.md)
+- [x] Task: Проба (оркестратор): dry-run `gen ui-module courses runners/u7-bot`, `gen screen …`; вывод — в `summary.md`; `--write` нет (Р-10)
+    - Четыре вида `dmg-ui` в dry-run; раскладка — по `naming.md` и `layers`; наблюдения — в «Кандидатах» `summary.md`
+- [x] Task: Документы проекта (оркестратор): `conductor/architecture/{naming,index,agents,agent-roles,decisions,rules}.md`, `tech-stack.md`, `AGENTS.md`, `.agents-core/README.md`; `D-OS-N` — при необходимости
+- [x] Task: Приёмка документации — `documentarian` и свежий читатель параллельно (Fable, [agents.md](../../architecture/agents.md) §10); правки — оркестратор
+    - Сверка: 0 error, 8 warn, 14 info + 6 по пакетам; читатель: ~30 пробелов. Проектное закрыто, пакетное и вне трека — `summary.md`; `D-OS-N` не нужно
+- [x] Task: Финальный гейт — `CI=true bun run check` трёх репо, сравнение чисел тестов с базовой линией Ф1, триаж — в `summary.md`
+    - `dmg-core` `834e52e` 2359 / 0 / 187 (+120); `dmg-ui` `5d8d3df` 5567 / 0 / 284 (+134); u7-school 3683 / 0 / 361 (±0: +1 и −1 по TST-08 в Ф8); `arch:check` — 0
+- [x] Task: Снять заготовку `conductor/roadmap/dmg-gen-sync-ext.md` и кандидата в `tracks.md`; `queue.md`, `roadmap.md`
+- [x] Task: Conductor - User Manual Verification 'Фаза 9: u7-school — проба на `courses`, документы, приёмка' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - план dry-run: `platform/ui/src/courses`, `frontend/courses/logic/src`, `frontend/courses/chat/src`, `package.json` единиц, зависимость раннера — по `naming.md` (критерий 5 spec);

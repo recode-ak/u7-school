@@ -1,6 +1,6 @@
 # .agents-core — единый источник ролей агентов
 
-Роли платформы (`dmg-tech-lead`, `dmg-test-designer`, `dmg-domain-author`, `dmg-api-author`, `dmg-data-keeper`, `dmg-reviewer`) и их общий блок — из пакета `dmg-core` (формат — `node_modules/dmg-core/agents/README.md`): `bun run dmg:sync` по `.dmg/config.json` кладёт их в `roles/` и `dmg-core-common.md` с меткой версии (руками не править, `dmg:check` в `check`). Проектное — роли `roles/migrator.md`, `roles/documentarian.md`, `roles/dmg-security-auditor.md` (пилот волны 4) и `roles/dmg-ui-author.md` (`conductor/architecture/agent-roles.md`) и общий блок проекта `common.md` (привязка ролей пакета к u7-school). `bun run agents:sync` собирает все роли из `roles/` в копии под каждую среду:
+Роли платформы (`dmg-tech-lead`, `dmg-test-designer`, `dmg-domain-author`, `dmg-api-author`, `dmg-data-keeper`, `dmg-reviewer`) и их общий блок — из пакета `dmg-core` (формат — `node_modules/dmg-core/agents/README.md`), роль `dmg-ui-author` — из пакета `dmg-ui` (`providers` в конфиге): `bun run dmg:sync` по `.dmg/config.json` кладёт их в `roles/` и `dmg-core-common.md` с меткой пакета и версии (руками не править, `dmg:check` в `check`). Проектное — роли `roles/migrator.md`, `roles/documentarian.md`, `roles/dmg-security-auditor.md` (пилот волны 4, `conductor/architecture/agent-roles.md`) и общий блок проекта `common.md` (привязка ролей пакета к u7-school). `bun run agents:sync` собирает все роли из `roles/` в копии под каждую среду:
 
 - `.claude/agents/<role>.md` — Claude Code;
 - `.pi/agents/<role>.md` — pi.
@@ -9,7 +9,7 @@
 
 ## Общий блок
 
-Копия роли = тело роли + общий блок пакета (`dmg-core-common.md`: остановка, запреты, отчёт) + `common.md` проекта (бриф conductor, `data/`, команды проекта, ревью в проекте). В роли — только её специфика. Метка `dmg-core sync` в копии среды не попадает.
+Копия роли = тело роли + общий блок пакета (`dmg-core-common.md`: остановка, запреты, отчёт) + `common.md` проекта (бриф conductor, `data/`, команды проекта, ревью в проекте). В роли — только её специфика. Метка `sync` (`dmg-core@…`, `dmg-ui@…`) в копии среды не попадает.
 
 ## Формат `roles/<role>.md`
 

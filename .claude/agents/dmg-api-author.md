@@ -117,7 +117,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 
 ### Срез UI (`dmg-ui`)
 
-- Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет канала», «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`); web-канал (`web-ui`, правила `PG`) проект пока не подключает. Образец — учебный проект пакета `packages/example/src` (вход `dmg-ui/example`: `platform/ui`, `frontend/*/{logic,chat,telegram,web}`, `runners/`); раскладка фронта — `node_modules/dmg-ui/docs/concepts/frontend-layers.md`, задачи фронта — `node_modules/dmg-ui/docs/guides/frontend-tasks.md`. Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`. Имена и раскладка файлов UI — `node_modules/dmg-ui/docs/reference/naming.md`.
+- Вход — `node_modules/dmg-ui/llms.txt`, затем гайды пакета `node_modules/dmg-ui/docs/guides/`: «Сторис, экран, уведомление» (ядро), «Пакет канала», «Пакет мессенджера» (`chat-ui`), «Telegram» (`tg-bot`), «Виды генератора» (`gen-kinds.md`: заготовки модуля, сторис, экрана, уведомления — `bun run gen`); web-канал (`web-ui`, правила `PG`) проект пока не подключает. Образец — учебный проект пакета `packages/example/src` (вход `dmg-ui/example`: `platform/ui`, `frontend/*/{logic,chat,telegram,web}`, `runners/`); раскладка фронта — `node_modules/dmg-ui/docs/concepts/frontend-layers.md`, задачи фронта — `node_modules/dmg-ui/docs/guides/frontend-tasks.md`. Пакет правится в своём репо `~/dev/tools/dmg/dmg-ui`, не в `node_modules`. Имена и раскладка файлов UI — `node_modules/dmg-ui/docs/reference/naming.md`.
 - Ревью среза UI — по чеклистам и ловушкам этих гайдов. Правила `UI`, `CH`, `TG` (`node_modules/dmg-ui/docs/reference/rules.md`) машинные: их исполняет `bun run arch:check` (поставщики `dmg-ui` — во входе графа `scripts/open-school.graph.ts`); вручную не перепроверяй — сверяй то, чего машина не видит. `NM-01` (имена файлов) — тест, не `arch:check`; пример для потребителя — `naming.md` §7. Где лежит код UI и что ему можно импортировать — D-OS-7 (`conductor/architecture/decisions.md`; новый фронт-модуль или канал — `conductor/architecture/naming.md`, «Фронт»); эталон проекта — UI-модуль `school`: описание `platform/ui/src/school`, код `frontend/school/logic`, канал `frontend/school/chat`, оболочка `runners/u7-bot/src/ui/`.
 
 ### Срез UI в u7-school (dmg-ui-author)
@@ -131,7 +131,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 - **Мост перехода** — `runners/u7-bot/src/bridge/` (`SchoolBridge` — порядок сборки, `SchoolBridgeController`), только в объёме брифа. Выход сторис в старый механизм — строка `LEGACY_EXIT_CODES` (`bridge.const.ts`); чей апдейт — `UpdateRoutes`: ожидающему вводу старого, иначе живому экрану. Следствия: `/start`, команды и меню — у старого механизма; `/back`, `/cancel` на живом экране не работают, `/help` — справка старого. Экран `dmg-ui` с вводом текста — эскалация, не обход.
 - **Долг моста** — `C-DEBT-58` (`conductor/debt/code.md`, правила — `conductor/debt/README.md` §3.1). ID долга в строке кода вне `biome-ignore` ловит `DebtChecker` (ARC-12): в сообщениях проверок ссылайся на решения, а не на долг; точка входа графа, которую держит старый механизм, — комментарий «долг моста перехода» без ID.
 - **Тесты моста:** сценарий туда и обратно — рядом с кодом моста по образцу `school-bridge-story.test.ts`; e2e контроллера — на мост-контроллере (`runners/u7-bot/tests/e2e/school.e2e.test.ts`).
-- **Понятия проекта:** дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)`, тип данных сборки — в `logic`; примеры вместо спеки — D-80 (`conductor/architecture/decisions.md`).
+- **Понятия проекта:** дата и время — `LocalZone` по зоне места (D-90); тексты — `TextBuilder`, без `MdText`; данные приложения (сведения школы) — в конструктор кода через `<M>Codes.of(facts)` (класс вместо функции `<m>Codes` пакета — отступление проекта, `conductor/architecture/naming.md`, «Фронт»; вывод `gen ui-module` переписывается), тип данных сборки — в `logic`; примеры вместо спеки — D-80 (`conductor/architecture/decisions.md`).
 - **Гейт** — `bun run check`, `bun run arch:check` (с `UiCodeScanner`, D-OS-7), `bun run graph` — числа узлов и рёбер в отчёт.
 
 ### Данные проекта (dmg-test-designer, dmg-data-keeper)
@@ -146,5 +146,5 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Команды проекта
 
 - `check` проекта — `bun run check`.
-- Генератор — `bun run gen …` = `dmg-core gen …` из документации пакета; раскладка проекта и заготовка нового прикладного пакета — `conductor/architecture/naming.md`.
+- Генератор — `bun run gen …` = `dmg-core gen …` из документации пакета; раскладка проекта, виды фронта `dmg-ui` и заготовка нового прикладного пакета — `conductor/architecture/naming.md`.
 - Неожиданная ошибка инструмента — сначала `chronicle search "<дословный текст ошибки>"`.
