@@ -135,7 +135,8 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification`
 
-- [ ] Task: Постановка среза (оркестратор) — по эталону Ф5, `slices/phase-6.md`
+- [x] Task: Постановка среза (оркестратор) — по эталону Ф5, `slices/phase-6.md`
+    - Итог: общий построитель узла (экран, уведомление); `story <m> <сторис> <экран>` — со своим экраном `start`; уведомление без `event` (заметка); заглушки `load` с броском; проверка формы — `biome check` на применённом плане
 - [ ] Task: Red-тесты (`dmg-test-designer`): план каждого вида = образец учебного набора; `UiFileNames` — пусто; парные `.screen` + `.scode` + `.view`, `.notification` + `.ncode` + `.view`
 - [ ] Task: Реализация (автор, Sonnet)
 - [ ] Task: Ревью (`dmg-reviewer`)
