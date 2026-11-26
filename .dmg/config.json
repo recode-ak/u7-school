@@ -15,6 +15,11 @@
       "dmg-ui-author": [
         "conductor/architecture/frontend.md",
         "conductor/architecture/naming.md"
+      ],
+      "dmg-ux": [
+        "docs/ux.md",
+        "platform/ui/docs/index.md",
+        "platform/domain/docs/index.md"
       ]
     }
   },
