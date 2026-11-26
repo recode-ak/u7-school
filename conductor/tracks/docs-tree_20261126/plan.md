@@ -204,8 +204,9 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: `agents.md` — разрез на листы; `agents.md`, `agent-roles.md` — только привязка к conductor и принятое для школы; общее для любого продукта — в пакет или строкой в `discussion.md` пакета `579280b62`
     - Листы `phase-modes.md`, `environments.md`, `token-economy.md`; общее для любого продукта (режимы фазы, критерии годности ролей, приёмка документации двумя агентами) — `DISC-10` `dmg-core` `f5d1de6`, уйдёт с релизом
 - [x] Task: `conductor/roadmap/discussion.md` (формат пакета); шаг «Хвосты приёмки» `workflow.md` — разбор «Сомнение» и «Навигация» `6d847681b`
-- [ ] Task: Приёмка — `documentarian` и свежий читатель (пять вопросов)
-- [ ] Task: Решения `D-OS-<n>`, если нужны
+- [x] Task: Приёмка — `documentarian` и свежий читатель (пять вопросов) `eea130b75`
+    - 2 error, 6 warn, 10 minor; читатель — 5 из 5, путь 2–3 файла; разбор — [бриф Ф10](./slices/f10-u7.md), «Приёмка»
+- [x] Task: Решения `D-OS-<n>`, если нужны — не нужны: части, «где искать» и сигналы — D-114 пакета и Р-11 spec; разрез с номерами разделов — тактика (Р-Ф10-4 брифа)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 10' (Protocol in workflow.md)
 
 Критерии приёмки Ф10:
