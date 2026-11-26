@@ -133,7 +133,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - `dmg-ui/dmg-core` резолвится потребителем; `ui-module` в dry-run даёт раскладку `naming.md`;
 - `UiFileNames` по плану — пусто.
 
-## Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification`
+## Фаза 6: `dmg-ui` — виды `story`, `screen`, `notification` [checkpoint: c7952ae23]
 
 - [x] Task: Постановка среза (оркестратор) — по эталону Ф5, `slices/phase-6.md`
     - Итог: общий построитель узла (экран, уведомление); `story <m> <сторис> <экран>` — со своим экраном `start`; уведомление без `event` (заметка); заглушки `load` с броском; проверка формы — `biome check` на применённом плане
