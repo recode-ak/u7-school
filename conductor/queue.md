@@ -20,7 +20,7 @@
 8. ~~Раскладка фронта u7-school и приёмка документации — там же, трек 4~~ — в треке п. 7
 9. ~~`dmg-core`: `gen` и `sync` принимают виды и роли от пакетов~~ — трек завершён 2026-11-26, [итог](./archive/dmg-gen-sync-ext_20261125/summary.md); `dmg-core` `v0.9.0`, `dmg-ui` `v0.7.0` (три репо)
 9а. ~~Документация: дерево и знания агентов (`docs-tree`)~~ — трек завершён 2026-11-26, [итог](./archive/docs-tree_20261126/summary.md); `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0`; `courses` приостановлен до п. 9б (Нурболат, 2026-11-26)
-9б. Раскладка документации u7-school (`docs-layout`) — облегчённый (Нурболат, 2026-11-26): трек создан 2026-11-26 — [plan](./tracks/docs-layout-lite_20261126/plan.md); большой перенос — с п. 17 ([roadmap/docs-layout.md](./roadmap/docs-layout.md)); затем продолжение п. 10
+9б. Раскладка документации u7-school (`docs-layout`) — облегчённый (Нурболат, 2026-11-26): трек создан 2026-11-26 — [plan](./tracks/docs-layout-lite_20261126/plan.md); большой перенос — в п. 17 ([roadmap/docs-layout.md](./roadmap/docs-layout.md)); затем продолжение п. 10
 10. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md); трек создан 2026-11-26 — [plan](./tracks/courses-dmg-ui_20261126/plan.md)
 11. Контроллер `peer-review` — там же
 12. Контроллер `streams` — там же
@@ -28,7 +28,7 @@
 14. `dmg-core`: форма по схеме входа UC — **другой репо**; по итогу трека 1 сторис (D-UI-93, D-UI-100 `dmg-ui`) пункт сжат до переноса описания поля в `dmg-core`: классы `FieldDescription`, `FieldInput` и подсказка `fieldHint` (`packages/core/src/schema/` пакета `dmg-ui`, читают valibot напрямую). Триггер — второй потребитель (`dmg-cli`)
 15. Контроллер `mentor` — там же
 16. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
-17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`runners/u7-bot/src/legacy-ui`, D-OS-5)
+17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`runners/u7-bot/src/legacy-ui`, D-OS-5) и перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
 
 ## Правила
 

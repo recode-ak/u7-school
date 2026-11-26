@@ -20,6 +20,11 @@
 
 ---
 
+- [?] **Кандидат: перенос документации u7-school — `conductor/` (процесс), `docs/` (концепция), `roadmap/` (будущее); с треком п. 17 очереди**
+*Заготовка: [./roadmap/docs-layout.md](./roadmap/docs-layout.md)*
+
+---
+
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
 

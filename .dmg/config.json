@@ -69,7 +69,7 @@
       },
       {
         "path": "conductor/architecture/ui/",
-        "reason": "документация старого UI бота: уходит вместе с ним (D-OS-5), трек `docs-layout`"
+        "reason": "документация старого UI бота: уходит вместе с ним (D-OS-5), перенос — с треком п. 17 очереди"
       },
       {
         "path": "runners/u7-bot/src/controllers/peer-review/ui-spec.md",

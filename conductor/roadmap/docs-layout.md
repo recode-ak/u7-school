@@ -2,7 +2,7 @@
 
 **Назначение:** что сделать следующим треком после `docs-tree` и что уже решено — чтобы spec трека дополняла решения, а не переспрашивала их. Правило формата, команда `dmg-core docs --check`, `roles.refs`, каркас `docs/` и горячий путь агентов делает трек `docs-tree_20261126` ([spec](../archive/docs-tree_20261126/spec.md)); здесь — перенос и разбор остального.
 
-> Статус: **заготовка** (2026-11-26). Решения ниже приняты Нурболатом или orchestrator по его поручению, если не сказано иное; «Открыто» — вопросы spec. Перед spec сверить с итогом `docs-tree` (`summary.md`): правило и бюджеты могли уточниться.
+> Статус: **перенос — с треком п. 17** очереди ([queue.md](../queue.md), генерация документации из графа: там решается место состояния `docs.generated`, переезд один). Облегчённая часть сделана треком `docs-layout-lite_20261126`: процесс (`workflow.md`, скил `conductor-docs`, бюджет — рекомендация), определение сверено с кодом, roadmap без сделанного, `lesson-design` разрезан. Решения ниже приняты Нурболатом или orchestrator по его поручению, если не сказано иное; «Открыто» — вопросы spec.
 
 ---
 
@@ -23,7 +23,7 @@
 
 | Сейчас | Куда | Признак |
 |---|---|---|
-| `conductor/roadmap.md`, `conductor/roadmap/` | `roadmap/` (`index.md` — этапы и порядок; заготовки — листы) | будущее; ✅-пункты удаляются (Р-5) |
+| `conductor/roadmap.md`, `conductor/roadmap/` | `roadmap/` (`index.md` — этапы и порядок; заготовки — листы) | будущее |
 | `architecture/agents.md` (после разреза в `docs-tree`), `agent-roles.md`, `team-roles.md`, `questions.md`, `deepseek.md`, `numbering.md`, `naming.md`, `rules.md` | `conductor/process/` (каталог `architecture` упраздняется) | как делать |
 | `architecture/layout.md` (раскладка монорепо, состояние), `extract.md` | `docs/architecture/` | как устроено |
 | `architecture/decisions.md` | `docs/decisions.md` — реестр | почему |
@@ -35,7 +35,7 @@
 | `architecture/ui/*`, `guides/bot-ui-concept.md` | рядом со старым UI: `runners/u7-bot/src/legacy-ui/docs/`, удаляются вместе с ним (D-OS-5) | документация уходящего кода |
 | `product.md`, `product-guidelines.md` | `docs/product/` (`index.md`, принципы); UX — уже `docs/ux.md` | как устроено |
 | `tech-stack.md` | `docs/tech-stack.md` | как устроено |
-| `guides/lesson-design/` (разрезан треком `docs-layout-lite`), `course-project-structure.md`, `test-worlds.md` | `conductor/guides/` — остаются, `lesson-design/` режется по бюджету | как делать |
+| `guides/lesson-design/`, `course-project-structure.md`, `test-worlds.md` | `conductor/guides/` — остаются | как делать |
 | `docs/backup.md` | `docs/ops/backup.md` | устройство и восстановление |
 | `research/`, `debt/`, `tracks/`, `archive/`, `workflow.md`, `queue.md`, `tracks.md` | остаются в `conductor/` | процесс |
 | `conductor/roadmap/discussion.md` (сомнения и идеи без решения, создаёт `docs-tree`, Р-13) | `roadmap/discussion.md` | кандидаты на пересмотр |
@@ -60,14 +60,12 @@
 ## 5. Итог `docs-tree` для spec (2026-11-26)
 
 - **Правило** — D-114 `dmg-core` (`bunx dmg-core docs show D-114`): виды, бюджеты, подписи; бюджеты по умолчанию в треке не менялись, `limits` в `.dmg/config.json` проекта нет.
-- **В `docs.exempt` до этого трека** (причина «трек `docs-layout`»): `conductor/workflow.md`, `conductor/guides/lesson-design.md`, `conductor/architecture/ui/` (уходит со старым UI), `.pi/skills/conductor-docs/SKILL.md`. Постоянные: `CHANGELOG.md`, `conductor/archive/`, `conductor/tracks/`; спека контроллера `peer-review` — до его перехода.
-- **Хвосты:** в `workflow.md` шаг «Хвосты приёмки» — пункт без заголовка (найден только `grep`) — дать заголовок при разрезе; `DISC-OS-1` ([discussion.md](./discussion.md)) — «Состояние» `layout.md` руками; `product.md` устарел (контроллеры, старые роли) — при переносе в `docs/product/` сверить с кодом.
 - **Замер** «после» `docs-tree` — база критерия «не хуже»: 48 491 токен по пяти задачам, метод и таблицы — `summary.md` трека («Замер до», «Замер после»); скрипт и пути после архивации — в git: `git show c1c9951:conductor/tracks/docs-tree_20261126/measure.ts` (и `measure-after.json`).
+- **Хвост:** `DISC-OS-1` ([discussion.md](./discussion.md)) — «Состояние» `layout.md` руками.
 - **Сигналы** свежего читателя о пакетах — запись в `discussion.md` `dmg-ui` (Ф11, уйдёт с выпуском пакета); в проекте закрыты в Ф11, кроме оболочки web в `naming.md` — [roadmap.md](../roadmap.md), «Дальше».
 
 ## 6. Критерии готовности трека (черновик)
 
-- `docs --check` зелёный без исключений «трек `docs-layout`».
 - `grep` старых путей `conductor/architecture/`, `conductor/roadmap` — ноль вне `conductor/archive/`.
 - Свежий читатель по вопросам «как устроено X», «как сделать Y», «что планируется по Z» попадает в нужную часть с первого оглавления.
 - Замер пути входа (как в `docs-tree`, ФР-8) — не хуже итога `docs-tree`.
