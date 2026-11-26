@@ -125,8 +125,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - Из Ф5: листа об устройстве `sync` (`Delivery`, что доставляет пакет, что — сборщик проекта) нет — кандидат дерева (бриф Ф5, навигация)
     - Из Ф2: лист `docs-format.md` вписан и в `llms.txt`, и в `docs/index.md` — оставить одно место (DOC-03); `docs/index.md:75` «вход для человека / для агента» — под D-114 «вход один»; «где искать» — семь строк (§ 10 листа)
 - [x] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check` — `eeb9914`: `docs:check` в `check`; конфиг не нужен — отличий от умолчаний нет (бриф, Р-Ф6-14)
-- [ ] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно
-- [ ] Task: `D-114` — итог (бюджеты, что в `exempt`)
+- [x] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно (+ `dmg-reviewer` Opus) — правки `a264d21`, `9f81501`; отчёты и решения П-1…П-7 — в [брифе](./slices/f6-tree.md)
+- [x] Task: `D-114` — итог (бюджеты, что в `exempt`) — `dmg-core` `48145c3`
 - [ ] Task: Выпуск `v0.10.0`: `check`, `e2e`, `docs:covers --strict`, версия; push и тег — без запроса
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
 
