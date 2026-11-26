@@ -25,5 +25,5 @@
 
 ---
 
-- [ ] **Track: Контроллер `courses` на `dmg-ui` — каталог, желания, уведомления; вход по адресу и `/link` в `dmg-ui` (D-OS-8)**
+- [~] **Track: Контроллер `courses` на `dmg-ui` — каталог, желания, уведомления; вход по адресу и `/link` в `dmg-ui` (D-OS-8)**
 *Link: [./tracks/courses-dmg-ui_20261126/](./tracks/courses-dmg-ui_20261126/)*

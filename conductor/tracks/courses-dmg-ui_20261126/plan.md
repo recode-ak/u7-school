@@ -32,8 +32,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-1, Р-9, Р-10; предпосылки критериев 2–4.
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check`, `CI=true bun test`, `arch:check`, `dmg:check`, `graph` — числа в `summary.md` («Базовая линия»)
+- [x] Task: Базовая линия
+    - [x] `bun run check`, `CI=true bun test`, `arch:check`, `dmg:check`, `graph` — числа в `summary.md` («Базовая линия»)
 - [ ] Task: Бриф Ф1 со спайком (`dmg-tech-lead` → приёмка Opus)
     - [ ] Вопрос (а): `UiNotifier` в оболочке — запуск после `uiApp.start()`, отписка в `close()`, `UiAppDef.notifications`, доставка через `peers` на тестовом мессенджере
     - [ ] Вопрос (б): что читает обычный пользователь у `GetStream` и профиля ментора — хватит ли прав для экрана приглашения от имени желающего
