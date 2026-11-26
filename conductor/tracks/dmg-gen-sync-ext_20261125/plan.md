@@ -183,7 +183,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - `dmg-core.json` нет; `rg placeOf scripts` — пусто;
 - `.agents-core/roles/dmg-ui-author.md` — копия с меткой `dmg-ui@0.7.0`.
 
-## Фаза 9: u7-school — проба на `courses`, документы, приёмка [checkpoint: см. итог]
+## Фаза 9: u7-school — проба на `courses`, документы, приёмка [checkpoint: b4086e9d0]
 
 - [x] Task: Проба (оркестратор): dry-run `gen ui-module courses runners/u7-bot`, `gen screen …`; вывод — в `summary.md`; `--write` нет (Р-10)
     - Четыре вида `dmg-ui` в dry-run; раскладка — по `naming.md` и `layers`; наблюдения — в «Кандидатах» `summary.md`

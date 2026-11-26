@@ -1,6 +1,23 @@
-# Итог трека `dmg-gen-sync-ext` (в работе)
+# Итог трека `dmg-gen-sync-ext`
 
-Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
+Spec — [spec.md](./spec.md); план и брифы фаз сняты при архивации (в git, последний — `b4086e9d0`). Завершён 2026-11-26.
+
+**Цель.** `gen` и `sync` `dmg-core` принимают виды, скилы и роли от пакетов-поставщиков; файлы DMG проекта — в `.dmg/`; виды генератора фронта и роль `dmg-ui-author` — в `dmg-ui`; u7-school на новых версиях.
+
+## Что сделано
+
+- **`dmg-core` `v0.9.0`** (Ф1–Ф4, `834e52e`, тег запушен): конфиг `.dmg/config.json` и читалка `ProjectConfig` (`providers`, `layers`; `dmg-core.json` — отказ с новым путём), граф — `.dmg/graph.json`; `sync` от поставщиков (`ProviderPackage`, `PackageSet`, метка `<пакет>@<версия>`, конфликты — отказ, `stale` по пакету); `gen` от поставщиков (`GenProvider`, `GenKinds`, `GenFlags`, вход `<пакет>/dmg-core`); фикстура `src/testing/example-provider/`; гайд `docs/guides/provider-extension.md`; D-113.
+- **`dmg-ui` `v0.7.0`** (Ф5–Ф7, `5d8d3df`, тег запушен): пакет `packages/gen`, вход `dmg-ui/dmg-core` с видами `ui-module`, `story`, `screen`, `notification`; роль `agents/roles/dmg-ui-author.md`, нейтральная к проекту; гайд `docs/guides/gen-kinds.md`; D-UI-123, D-UI-124.
+- **u7-school** (Ф8–Ф9, `32399f7`, `585e426`, `b4086e9d0`): подъём тегов во всех `package.json`; `.dmg/config.json` с `providers: ["dmg-ui"]` и `layers` (места фронта прежние); `placeOf` и `frontLayers` удалены из `scripts/domain-arch.ts`; роль `dmg-ui-author` — копия поставки с меткой `dmg-ui@0.7.0`, проектное — `.agents-core/common.md`; проба dry-run на `courses`; документы проекта и приёмка.
+
+## Осталось за Нурболатом
+
+- Push u7-school — только с релизом (промежуточное не пушится): коммиты трека `32399f7`…`b4086e9d0` и архивация — локально.
+- Кандидаты в правку пакетов и вход трека `courses` — разделы ниже; решать при создании следующего трека.
+
+## Стратегические решения без ответа
+
+Нет: вопрос о теге и push `dmg-core` (`q_7ugfd3n7bn`) — ответ Нурболата (A); тег и push `dmg-ui` — по его указанию через herald (2026-11-26). Решения тактические — таблица ниже.
 
 ## Решено без вопроса
 
