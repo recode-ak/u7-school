@@ -11,7 +11,7 @@
 | что есть сейчас | [layout.md](./layout.md), «Состояние» |
 | что делаем и в каком порядке | [roadmap.md](../roadmap.md), «Порядок работ»; идущий трек — [tracks.md](../tracks.md) |
 | куда растёт граф: слои и их состояние | этот документ, §2 |
-| UI на манифестах | [ui-manifests.md](./ui-manifests.md); вход для spec `dmg-ui` — [dmg-ui-entry.md](../roadmap/dmg-ui-entry.md) |
+| UI на манифестах | [ui-manifests.md](./ui-manifests.md); модель и правила — документы пакета `dmg-ui` |
 | выросшая система: приложения, юниты, внешние сервисы, масштабы; словарь | [system-landscape.md](./system-landscape.md) |
 | почему так решено | [decisions.md](./decisions.md): D-78…D-83, D-91 |
 

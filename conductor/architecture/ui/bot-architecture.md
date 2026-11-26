@@ -222,4 +222,4 @@ Grammy callback_query.data
 - [BotUiStory Styleguide](./bot-ui-story.md)
 - [Тестирование бота](./bot-test.md)
 - [Границы архитектуры](../../../node_modules/dmg-core/docs/reference/layers.md), [Domain boundaries](../../../node_modules/dmg-core/docs/reference/domain-modeling.md)
-- Концепция: [bot-ui-concept.md](../../guides/bot-ui-concept.md); вход будущего UI-слоя — [dmg-ui-entry.md](../../roadmap/dmg-ui-entry.md)
+- Концепция: [bot-ui-concept.md](../../guides/bot-ui-concept.md); переход контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md)
