@@ -107,4 +107,4 @@
 - **Граф и расширения `dmg-core` v0.5.0** (`dmg-graph-ext`): общий формат графа и `graph.json` (`bun run graph`), `AppDef` школы, правила поставщиков в `arch:check`, `EventSubscriber`, `ErrorText`.
 - **Переход на DMG** (`core-dmg` … `legacy-removal`) и релизы v0.3.0–v0.3.1 (2026-11-14): все модули на `dmg-core`, поведение сверено с v0.2.6 ([CHANGELOG](../CHANGELOG.md)).
 
-Треки — [tracks.md](./tracks.md), завершённые — `conductor/archive/` (spec + summary).
+Треки — [tracks.md](./tracks.md), завершённые — `conductor/archive/` (spec, summary и summary-tails).

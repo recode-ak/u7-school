@@ -83,9 +83,9 @@ description: Правила создания и ведения документ�
 ---
 
 ### Архив треков:
-- `conductor/archive/<track_id>/` — только `spec.md` и `summary.md`: знание сохраняется, история удаляется (она в git).
+- `conductor/archive/<track_id>/` — только `spec.md`, `summary.md` и `summary-tails.md` (сделанное по хвостам приёмки, `workflow.md` «Завершение трека»): знание сохраняется, история удаляется (она в git).
 - Технические файлы трека (plan, slices, брифы, inventory, index, metadata) перед архивацией: живое знание (решение и причина, ловушка, неочевидный факт) — в `decisions.md`, гайды, `rules.md` или `conductor/debt/`; затем удалить и снять ссылки на них.
-- Ссылки извне архива — только на `spec.md`/`summary.md`.
+- Ссылки извне архива — только на `spec.md`/`summary.md`/`summary-tails.md`.
 
 ## 5. Индексные файлы
 
