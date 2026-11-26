@@ -168,12 +168,14 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - [x] Task: Конфиг (оркестратор) (`32399f7`)
     - [x] `git mv dmg-core.json .dmg/config.json`; `layers` — `ui`, `fe-app`, `fe-logic`, `fe-chat`, `chat-kit` с местами строго как в `placeOf` и `package`; `providers: ["dmg-ui"]` — в шаге роли (проектная копия роли без метки сделала бы `dmg:check` красным)
     - [x] `.gitignore`: `/graph.json` → `/.dmg/graph.json`; `scripts/agents-sync.ts`, `scripts/gen-e2e.e2e.ts`, `scripts/domain-arch{,.test}.ts`, `.agents-core/README.md` — новый путь; `check` 3683 / 0 / 361
-- [ ] Task: Red-тесты (`dmg-test-designer`): `scripts/domain-arch.test.ts` — мини-монорепо с `.dmg/config.json`, слой без места — отказ
-- [ ] Task: `scripts/domain-arch.ts` берёт `layers` через читалку; `frontLayers`, `placeOf` удалены (Sonnet)
-- [ ] Task: Роль из поставки
-    - [ ] Специфика u7-school из `dmg-ui-author` — в `.agents-core/common.md`
-    - [ ] `git rm .agents-core/roles/dmg-ui-author.md` в одном шаге с `dmg:sync` и `agents:sync`; `git diff` перед коммитом
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Red-тесты (`dmg-test-designer`): `scripts/domain-arch.test.ts` — мини-монорепо с `.dmg/config.json`, слой без места — отказ
+    - Отказ — строка `ARC-13` `ArchChecker` (не бросок `at`); запуск 8 pass / 1 fail; тест «место слоя … не известно» удалён (TST-08)
+- [x] Task: `scripts/domain-arch.ts` берёт `layers` через читалку; `frontLayers`, `placeOf` удалены (Sonnet) (`585e426`)
+- [x] Task: Роль из поставки (`585e426`)
+    - [x] Специфика u7-school из `dmg-ui-author` — в `.agents-core/common.md` («Срез UI в u7-school»)
+    - [x] `git rm .agents-core/roles/dmg-ui-author.md` в одном шаге с `providers: ["dmg-ui"]`, `dmg:sync` и `agents:sync`; копия — метка `dmg-ui@0.7.0`
+    - `gen:e2e`: `dmg-ui` в ссылках временного проекта, поставщики графа в `arch:check` копии (`dmg-test-designer`)
+- [x] Task: Ревью (`dmg-reviewer`) — 0 error, 0 major; minor закрыты в `585e426`, `DomainArch.layers` оставлен (бриф); вне границ — документы `conductor/` → Ф9
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки' (Protocol in workflow.md)
 
 **Критерии приёмки:**

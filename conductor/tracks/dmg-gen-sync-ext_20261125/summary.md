@@ -63,6 +63,13 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф7 | бриф | оркестратор (Opus) | без `dmg-tech-lead` |
 | Ф7 | документы и роль | `general-purpose` Sonnet | ≈157k, 4 мин, один круг; роль, гайд `gen-kinds.md`, `naming.md` §3/§6, `rules.md`, `D-UI-123/124`, `README`, `llms.txt` |
 | Ф7 | сверка | `documentarian` Sonnet | ≈107k, 3 мин; 2 error (в роли из проектной копии: `LocalZone`, `MdText`, `<M>Codes.of(facts)` — в пакете их нет), 6 warn (`node:*` → `node:fs`/`node:path`, отказы `ui-module`, ссылки в `node_modules`, `package` у `ui`) — правки оркестратором |
+| Ф8 | подъём версий и конфиг | оркестратор (Opus) | механика `sed` и `git mv` — без субагента (план: Sonnet low); `providers` перенесён в шаг роли |
+| Ф8 | бриф | оркестратор (Opus) | без `dmg-tech-lead` |
+| Ф8 | red | `dmg-test-designer` Sonnet | ≈37k, 1 мин; 1 новый, 1 удалён (TST-08) |
+| Ф8 | реализация | `general-purpose` Sonnet | ≈54k, 1 круг; доработка шапки JSDoc по ревью ≈1k |
+| Ф8 | `gen:e2e` | `dmg-test-designer` Sonnet | ≈5k; `dmg-ui` в ссылках, поставщики графа в `arch:check` копии |
+| Ф8 | роль и `common.md` | оркестратор (Opus) | 11 пунктов передачи Ф7 + 3 по ревью |
+| Ф8 | ревью | `dmg-reviewer` Sonnet | ≈56k, 1 мин; 0 error, 0 major, 3 minor (2 закрыты, 1 оставлен по решению), вне границ — документы Ф9 |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -90,3 +97,4 @@ Spec — [spec.md](./spec.md), план — [plan.md](./plan.md).
 | Ф5 | `checks/package-manifest.test.ts`: ключи `exports` | смена утверждения | состав `exports` → тот же тест, + `./dmg-core` |
 | Ф6 | `ui-module-kind.test.ts`: «UiModuleKind — ширина строк» (2 теста) | удалён | строки шаблонов `ui-module` ≤ 80 → `ui-module-kind.applied.test.ts`: `biome check` по файлам `ui-module` с длинным именем |
 | Ф6 | `checks/package-manifest.test.ts`: виды `dmg-ui/dmg-core` | смена утверждения | состав видов → тот же тест, четыре вида |
+| Ф8 | `scripts/domain-arch.test.ts`: «слой поставщика с именем вне раскладки фронта — отказ „место слоя … не известно“» | удалён | бросок `OpenSchoolArch.at` на неизвестном имени слоя → поведение отменено: места из `layers` конфига, слой без места — `ARC-13` `ArchChecker` (новый тест «слой поставщика без места в конфиге») |
