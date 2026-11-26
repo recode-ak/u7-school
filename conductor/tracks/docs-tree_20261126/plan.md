@@ -156,14 +156,14 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-5 (роль, скил), ФР-6, ФР-10 в части `dmg-ui`; критерий 3.
 
-- [ ] Task: Знание предмета из `dmg-ui-author` (сторис или экран, «Назад», доступность, подсказка и пр.) — в листы гайдов; роль — вопрос, способ работы, запреты, гейт, отчёт, таблица «вопрос → лист» (Opus)
-- [ ] Task: Роль `dmg-ux` (`agents/roles/dmg-ux.md`, Opus): вопрос, что читает (листы модели `dmg-ui`, отсылки проекта), чего не видит (домен, устройство), выход — сценарий на языке манифестов и «было → стало», только чтение
-- [ ] Task: Скил `skills/dmg-ui/SKILL.md` (Sonnet по образцу `dmg-architecture`); доставка `sync` скила поставщика
-- [ ] Task: Лист процесса UI (Opus): место `dmg-ux` в постановке, срез UI, порядок ролей UI; нейтрально к фреймворку, ссылка на процесс `dmg-core`
+- [x] Task: `dmg-ui` `a2154f6` ([бриф](./slices/f8-roles.md)) — Знание предмета из `dmg-ui-author` (сторис или экран, «Назад», доступность, подсказка и пр.) — в листы гайдов; роль — вопрос, способ работы, запреты, гейт, отчёт, таблица «вопрос → лист» (Opus)
+- [x] Task: `dmg-ui` `a2154f6` — Роль `dmg-ux` (`agents/roles/dmg-ux.md`, Opus): вопрос, что читает (листы модели `dmg-ui`, отсылки проекта), чего не видит (домен, устройство), выход — сценарий на языке манифестов и «было → стало», только чтение
+- [x] Task: `dmg-ui` `a2154f6` — Скил `skills/dmg-ui/SKILL.md` (Sonnet по образцу `dmg-architecture`); доставка `sync` скила поставщика
+- [x] Task: `dmg-ui` `a2154f6` — Лист процесса UI (Opus): место `dmg-ux` в постановке, срез UI, порядок ролей UI; нейтрально к фреймворку, ссылка на процесс `dmg-core`
     - Из Ф7: листа о ведении документов `dmg-ui` нет — абзац «Что куда писать» README ушёл в роль и `docs/index.md` (сомнение ревью, [бриф Ф7](./slices/f7-tree.md) П-6): по образцу `writing-docs.md` `dmg-core` или ссылкой на него
-- [ ] Task: `D-UI-125`
-- [ ] Task: Ревью Ф8 (`dmg-reviewer` Opus `high`) и свежий читатель
-- [ ] Task: Выпуск `v0.8.0`: `check`, `smoke`; push и тег — без запроса
+- [x] Task: `D-UI-125` — `dmg-ui` `a2154f6`; записи `DISC-UI-4` (`dmg-ui`), `DISC-9` (`dmg-core` `d98e777`, не запушен — уйдёт с релизом)
+- [x] Task: Ревью Ф8 (`dmg-reviewer` Opus `high`) и свежий читатель — отчёты и решения П-1…П-9 в [брифе](./slices/f8-roles.md), правки в `a2154f6`
+- [x] Task: Выпуск `v0.8.0`: `check`, `smoke`; push и тег — без запроса — `dmg-ui` `63f2b41` (`D-UI-126`), тег `v0.8.0` на GitHub; `smoke` с GitHub по тегу — ok, `sync` доставляет скил и обе роли
 - [ ] Task: Conductor - User Manual Verification 'Фаза 8' (Protocol in workflow.md)
 
 Критерии приёмки Ф8:
@@ -177,6 +177,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [ ] Task: Подъём `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0` во всех `package.json`, `bun install`, `dmg:sync`, `agents:sync`; SHA пакетов — в коммит
 - [ ] Task: `.dmg/config.json`: `docs` (входы, `generated`, `exempt` холодных файлов с причиной «трек `docs-layout`»), `roles.refs` (`dmg-ux`, `dmg-ui-author`); встраивание `dmg-ux` по `agent-roles.md` §4.1 (строка в `agents.md`, гейт `subagent-gate.ts` — если пишущая)
+    - Из Ф8 ([бриф](./slices/f8-roles.md)): `skills.names`, `roles.names` u7-school — дописать скил `dmg-ui` и роль `dmg-ux` (явный список скрывает нового поставщика); из роли пакета `dmg-ui-author` снято проектное — «Код по проекту» (классы с зоной ответственности, функции с обоснованием, `*.types.ts`), «в оболочке канала не тянуть файлы раннера вне её каталога», «комментарии на русском» — в общий блок проекта или `roles.refs` `dmg-ui-author`; входы описания фронта к домену (корень, `contract`, `testing`) нигде не закреплены — `layers.md` `dmg-core` или `naming.md` `dmg-ui` (кандидат `DISC`)
     - Из Ф5: `roles.refs` — только после создания листов (битая ссылка — отказ `sync`); знание раздела «Срез UI в u7-school (dmg-ui-author)» `.agents-core/common.md:36-49` — в лист и `refs` `dmg-ui-author`, остаток поведения (≈ 960 знаков) — дополнение в `scripts/agents-sync.ts` или общий блок, по замеру после переноса (бриф Ф5, П-5)
 - [ ] Task: Ссылки u7-school на разрезанные листы `dmg-ui` — по таблице «Было → Стало» [брифа Ф7](./slices/f7-tree.md): `naming.md` §5/§7 → `naming-package.md`, `naming-check.md` (`.agents-core/common.md`, `.agents-core/roles/dmg-ui-author.md`, `.pi/skills/`, `.pi/agents/`); якоря `web-channel`, `frontend-tasks`, `channel-package`, `story-screen-notification`, `telegram` — `grep` старых путей
 - [ ] Task: Каркас концепции: `docs/index.md`, `docs/ux.md` (Opus; сведено из `product-guidelines.md` «UX и навигация», D-OS-8, `agents.md` §9.1 — источники ссылаются), `platform/domain/docs/{index,course}.md`, `platform/ui/docs/{index,school}.md` (Sonnet по коду, ревью Opus) — «Текущее состояние» → Def
