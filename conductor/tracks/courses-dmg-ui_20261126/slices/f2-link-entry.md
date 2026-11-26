@@ -16,7 +16,7 @@
 | П-8 | `/link` | Новый вид сигнала `link`. Есть живой экран — адрес экземпляра → `codec.encode` → код → `store.put` → заметка с URL (текст `CONVERSATION_TEXTS.link` + URL одной строкой). Повтор — тот же URL. Состояние беседы не меняется (как `help`): экземпляр, путь, черновик, ссылки таблицы. Нет живого экрана (до входа, после выхода в старый механизм) — заметка «Здесь нет экрана для ссылки.». В ссылку идёт **только адрес** (экран и параметры), не состояние экрана и не путь | Р-8 (б); состояние — данные открывшего, другой человек получает свой экран по своим правам | — |
 | П-9 | Telegram `/link` | `link` — зарезервированная команда беседы, как `cancel`, `back`, `help` (TG-04 дополняется `link`). `TelegramMenu` публикует зарезервированные команды, если проект дал им описание: `TelegramMenuSpec.reserved?: { link?, help?, cancel?, back? }` (описание 1–256, иначе бросок сборки) — после команд точек `menu` | ФР-8: `/link` в меню бота; D-UI-107 «`/help` пакет не публикует» — сохраняется по умолчанию | — |
 | П-10 | Лог | Выдача и открытие ссылки — `info` без кода, адреса и параметров (ERR-07): вид (`link-issued`, `link-opened`, `link-rejected` с причиной `format`/`unknown`/`address`/`port`) и мессенджер | Параметры адреса — данные человека | — |
-| П-11 | Номер решения | `D-UI-127` ([numbering.md](../../../architecture/numbering.md): серия `D-UI-<n>` — `dmg-ui`, последний `D-UI-126`) | — | — |
+| П-11 | Номер решения | `D-UI-N`, следующий номер — 127 ([numbering.md](../../../architecture/numbering.md): серия `D-UI-<n>` — `dmg-ui`, последний `D-UI-126`) | — | — |
 
 Правила графа: новых правил нет — TG-04 дополняется `link`. Проверки сборки: формат `username` у `TelegramLinks`; описания `reserved` у `TelegramMenu`. Правило «у приложения со ссылками есть хранилище» не нужно — `links` задаёт сборка узла, графа оно не касается.
 
@@ -27,7 +27,7 @@
 - `packages/chat-ui/src/conversation/memory-link-store.ts` — `MemoryLinkStore` рядом с `MemoryConversationStore`, экспорт `dmg-ui/chat-ui`.
 - `packages/tg-bot/src/` — `TelegramSignals` (`/start <код>`, `/link`), `RESERVED_COMMANDS`, TG-04, `TelegramMenu.reserved`, `TelegramLinks`.
 - `packages/example/` — учебный проект: `links` в сборке бесед, тест «выдать ссылку → открыть у другого».
-- Документы: `docs/decisions.md` (D-UI-127, пометки «Уточнено» у D-UI-64 и D-UI-107), `docs/guides/channel-package.md` (сигналы `open`, `link`, `enter.param`), `docs/guides/telegram.md` (`/start <код>`, `/link`, меню), `docs/guides/story-screen-notification.md` (пути к экрану: ссылка и вход по адресу), `docs/reference/rules.md` (TG-04), `llms.txt`/оглавления — если появился новый лист.
+- Документы: `docs/decisions.md` (D-UI-N, пометки «Уточнено» у D-UI-64 и D-UI-107), `docs/guides/channel-package.md` (сигналы `open`, `link`, `enter.param`), `docs/guides/telegram.md` (`/start <код>`, `/link`, меню), `docs/guides/story-screen-notification.md` (пути к экрану: ссылка и вход по адресу), `docs/reference/rules.md` (TG-04), `llms.txt`/оглавления — если появился новый лист.
 
 Вне границ: `core` (адрес и кодек не меняются), `web-ui`, u7-school (кроме подъёма тега в задаче выпуска), файловое хранилище ссылок (Ф6).
 
@@ -66,7 +66,7 @@
 4. Коллизия кода в хранилище — отказ без перезаписи.
 5. `TelegramSignals`: `/start <код>` → `enter` с `param`; ключ `link` таблицы главнее; `/link` → сигнал `link`; апдейт никогда не даёт `open`. TG-04 ловит `link`. Меню публикует `reserved` с описаниями, без них — как раньше.
 6. Учебный проект: выдать ссылку одному собеседнику, открыть у другого — тест зелёный.
-7. `D-UI-127` и документы описывают вход по адресу, код, порт, `/link`; `bun run check` (с `docs:check`) и `bun run smoke` пакета зелёные.
+7. `D-UI-N` и документы описывают вход по адресу, код, порт, `/link`; `bun run check` (с `docs:check`) и `bun run smoke` пакета зелёные.
 
 ## Правила
 
