@@ -162,7 +162,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - `check` зелёный; в роли нет `legacy-ui`, `conductor/`, u7-school (`rg`);
 - «пока нет» в `naming.md` снято; `D-UI-N` записано; тег `v0.7.0` запушен.
 
-## Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки
+## Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки [checkpoint: 4f1499dc5]
 
 - [x] Task: Подъём `dmg-core` `#v0.9.0`, `dmg-ui` `#v0.7.0` во всех `package.json`, `bun install` (`32399f7`)
 - [x] Task: Конфиг (оркестратор) (`32399f7`)
@@ -176,7 +176,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] `git rm .agents-core/roles/dmg-ui-author.md` в одном шаге с `providers: ["dmg-ui"]`, `dmg:sync` и `agents:sync`; копия — метка `dmg-ui@0.7.0`
     - `gen:e2e`: `dmg-ui` в ссылках временного проекта, поставщики графа в `arch:check` копии (`dmg-test-designer`)
 - [x] Task: Ревью (`dmg-reviewer`) — 0 error, 0 major; minor закрыты в `585e426`, `DomainArch.layers` оставлен (бриф); вне границ — документы `conductor/` → Ф9
-- [ ] Task: Conductor - User Manual Verification 'Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 8: u7-school — подъём, `.dmg/config.json`, роль из поставки' (Protocol in workflow.md)
 
 **Критерии приёмки:**
 - `CI=true bun run check` и `arch:check` зелёные; места слоёв `fe-*` — те же, что до фазы;
