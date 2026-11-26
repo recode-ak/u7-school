@@ -140,13 +140,13 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-5 (дерево), ФР-2а (реестры `dmg-ui`).
 
 - [x] Task: Подъём `dmg-core` `v0.10.0` (`devDependencies` тегом, `peerDependencies` `^0.10.0`), `bun install` — `dmg-ui` `5dd9d43`; [бриф Ф7](./slices/f7-tree.md)
-- [~] Task: `.dmg/config.json` (секция `docs`), `docs --check` в `check`
-- [~] Task: Конвертация `docs/decisions.md` (124 записи) скриптом Ф4 (flash), сверка числа и ID; строки «Серия» в шапках; `RuleCatalog.DECISION_DEF` и `checkDebt` (`checks/rule-catalog.ts`) — под новый формат или снять как дубль `docs --check`; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-UI-<n>`
+- [x] Task: `.dmg/config.json` (секция `docs`), `docs --check` в `check` — `dmg-ui` `b18b272`: `docs:check` в `check`; конфиг не нужен — `exempt` нет
+- [x] Task: Конвертация `docs/decisions.md` (124 записи) — `dmg-ui` `b18b272` скриптом Ф4 (flash), сверка числа и ID; строки «Серия» в шапках; `RuleCatalog.DECISION_DEF` и `checkDebt` (`checks/rule-catalog.ts`) — под новый формат или снять как дубль `docs --check`; `debt.md` — сверить; `discussion.md` — присвоить ID `DISC-UI-<n>`
     - Из Ф4: PG-08 в «Отвергнуто» (`decisions.md:390`) — переписать без ID (единственный DOC-07 замера); раздел-реестр `frontend-layers.md:62` — «Серия» первой строкой раздела (Р-Ф4-8)
-- [ ] Task: Оглавления разделов; `llms.txt` ≤ 50 строк; разрез гайдов сверх бюджета (`frontend-tasks`, `web-channel`, `channel-package`, `story-screen-notification`, `telegram`, `reference/naming`) — Sonnet, ревью Opus
-- [ ] Task: Проверки: `docs-links.test.ts` — удалить как дубль `docs --check` (TST-08, «что защищал → где покрыто»); `guide-tasks` — под новые листы; `rule-catalog` — сверить
-- [ ] Task: Ревью Ф7 (`dmg-reviewer` Opus `high`) и свежий читатель
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
+- [x] Task: `dmg-ui` `b18b272` — Оглавления разделов; `llms.txt` ≤ 50 строк (15); разрез гайдов сверх бюджета (`frontend-tasks`, `web-channel`, `channel-package`, `story-screen-notification`, `telegram`, `reference/naming`) — Sonnet, ревью Opus
+- [x] Task: `dmg-ui` `b18b272` — Проверки: `docs-links.test.ts` — удалить как дубль `docs --check` (TST-08, «что защищал → где покрыто»); `guide-tasks` — под новые листы; `rule-catalog` — сверить
+- [x] Task: Ревью Ф7 (`dmg-reviewer` Opus `high`) и свежий читатель — отчёты и решения П-1…П-7 в [брифе](./slices/f7-tree.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
 
 Критерии приёмки Ф7:
 - `docs --check` зелёный в `check` `dmg-ui`; листы ≤ 150 строк или `exempt` с причиной;
@@ -160,6 +160,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Роль `dmg-ux` (`agents/roles/dmg-ux.md`, Opus): вопрос, что читает (листы модели `dmg-ui`, отсылки проекта), чего не видит (домен, устройство), выход — сценарий на языке манифестов и «было → стало», только чтение
 - [ ] Task: Скил `skills/dmg-ui/SKILL.md` (Sonnet по образцу `dmg-architecture`); доставка `sync` скила поставщика
 - [ ] Task: Лист процесса UI (Opus): место `dmg-ux` в постановке, срез UI, порядок ролей UI; нейтрально к фреймворку, ссылка на процесс `dmg-core`
+    - Из Ф7: листа о ведении документов `dmg-ui` нет — абзац «Что куда писать» README ушёл в роль и `docs/index.md` (сомнение ревью, [бриф Ф7](./slices/f7-tree.md) П-6): по образцу `writing-docs.md` `dmg-core` или ссылкой на него
 - [ ] Task: `D-UI-125`
 - [ ] Task: Ревью Ф8 (`dmg-reviewer` Opus `high`) и свежий читатель
 - [ ] Task: Выпуск `v0.8.0`: `check`, `smoke`; push и тег — без запроса
@@ -177,6 +178,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [ ] Task: Подъём `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0` во всех `package.json`, `bun install`, `dmg:sync`, `agents:sync`; SHA пакетов — в коммит
 - [ ] Task: `.dmg/config.json`: `docs` (входы, `generated`, `exempt` холодных файлов с причиной «трек `docs-layout`»), `roles.refs` (`dmg-ux`, `dmg-ui-author`); встраивание `dmg-ux` по `agent-roles.md` §4.1 (строка в `agents.md`, гейт `subagent-gate.ts` — если пишущая)
     - Из Ф5: `roles.refs` — только после создания листов (битая ссылка — отказ `sync`); знание раздела «Срез UI в u7-school (dmg-ui-author)» `.agents-core/common.md:36-49` — в лист и `refs` `dmg-ui-author`, остаток поведения (≈ 960 знаков) — дополнение в `scripts/agents-sync.ts` или общий блок, по замеру после переноса (бриф Ф5, П-5)
+- [ ] Task: Ссылки u7-school на разрезанные листы `dmg-ui` — по таблице «Было → Стало» [брифа Ф7](./slices/f7-tree.md): `naming.md` §5/§7 → `naming-package.md`, `naming-check.md` (`.agents-core/common.md`, `.agents-core/roles/dmg-ui-author.md`, `.pi/skills/`, `.pi/agents/`); якоря `web-channel`, `frontend-tasks`, `channel-package`, `story-screen-notification`, `telegram` — `grep` старых путей
 - [ ] Task: Каркас концепции: `docs/index.md`, `docs/ux.md` (Opus; сведено из `product-guidelines.md` «UX и навигация», D-OS-8, `agents.md` §9.1 — источники ссылаются), `platform/domain/docs/{index,course}.md`, `platform/ui/docs/{index,school}.md` (Sonnet по коду, ревью Opus) — «Текущее состояние» → Def
 - [ ] Task: Конвертация `conductor/architecture/decisions.md` (37 записей) скриптом (flash), строки «Серия» и «Архив» в шапке; `conductor/debt/*` — сверить; `decisions-numbers.test.ts` удалить в том же коммите (покрыто `docs --check`, TST-08)
 - [ ] Task: `docs --check` в `bun run check`

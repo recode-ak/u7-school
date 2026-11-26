@@ -49,3 +49,47 @@
 ## Правила
 
 DOC-01…DOC-07 (`rules.md` `dmg-core`), D-114, D-59 (направления ссылок), TST-08, CODE-04 (без ссылок на трек и бриф в коде и документах — `checks/track-references`).
+
+## Отчёт исполнителя (шаги 1–2)
+
+`general-purpose` Sonnet (≈ 194 тыс. токенов, 54 вызова, 8 мин), не закоммичено. Гейт оркестратора: `check` — 5526 pass (было 5567), `docs --check` — 0 нарушений, 41 документ. Выпадение одной серии (`PG`) из «Серии» `rules.md` — `docs show` код 1, `checks/docs-tree.test.ts` красный (проверено оркестратором на копии; сомнение исполнителя снято).
+
+- Вход `llms.txt` 46 → 15 строк; новые `docs/index.md` (10), `guides/index.md` (24), `reference/index.md` (10). Разрезы без правки текста: `frontend-tasks` → хаб 26 + `-menu`, `-navigation`, `-fields`, `-status`; `web-channel` → хаб 36 + `-contract`, `-wire`, `-client`, `-checks`; `naming` 120 + `naming-package`, `naming-check`; `channel-package` 110 + `-view`, `-boundary`; `story-screen-notification` 107 + `-run`, `-project`; `telegram` 83 + `-community`, `-checks`; README примеров + `checklist.md` рядом. `exempt` и `.dmg/config.json` — не нужны.
+- Знание подписей `llms.txt` и «Optional» — уже в листах (список в отчёте); «Приёмка» — тест и README; таблица «Документы» README — в оглавлениях.
+- Снято: `RuleCatalog.checkDecisions`, `checkScenarios`, `checkDebt` (→ DOC-06/07; «равна максимуму» не перенесено — § 6 «не меньше»), `checks/docs-links.*` (→ DOC-04, обход от `llms.txt`); `checkRules` оставлен. Новое: `checks/docs-tree.test.ts` — серии по живому ID из файла, сироты — число документов `docs --check` против `.md` репо; `guide-tasks` — явный список листов `frontend-tasks*`; `readme.test.ts` примеров читают README и `checklist.md`.
+- Отклонения: хабы `frontend-tasks.md`, `web-channel.md` — листы с блоком «Листы гайда» (оглавление по DOC-01 — только `index.md`), в `guides/index.md` — одной строкой; заголовок «Сценарии (продолжение)» в двух листах.
+- Сомнение: бриф «исходный файл — оглавление ≤ 60» против DOC-01 (оглавление — только `index.md`); `.snap` и тестовый код вне DOC-07. Навигация: «§ N» и «раздел N» в прозе и JSDoc после разреза — только `grep`; API дерева `dmg-core` не экспортирован — контракт через CLI.
+
+Таблица «старый якорь → новый лист» (для Ф9, ссылки u7-school):
+
+| Было | Стало |
+|---|---|
+| `web-channel.md` `#2`, `#3`, `#14` | `web-channel-contract.md` |
+| `web-channel.md` `#4…` (в т. ч. `#44-привязка-к-bunserve`), `#12`, `#13` | `web-channel-wire.md` |
+| `web-channel.md` `#5…#10` | `web-channel-client.md` |
+| `web-channel.md` `#11`, `#15-как-тестировать`, `#16` | `web-channel-checks.md` |
+| `frontend-tasks.md` `#2`, сценарии 1–3 / 4–6 / 7–9; `#3…#5` | `frontend-tasks-menu.md` / `-navigation.md` / `-fields.md`; `-status.md` |
+| `naming.md` `#3…#6`; `#7-проверка` | `naming-package.md`; `naming-check.md` |
+| `channel-package.md` `#5`; `#6…#9` | `channel-package-view.md`; `channel-package-boundary.md` |
+| `story-screen-notification.md` `#5…#9`; `#10-добавить-вид-в-учебный-проект` | `story-screen-notification-run.md`; `-project.md` |
+| `telegram.md` `#6…#8`; `#9…#11` | `telegram-community.md`; `telegram-checks.md` |
+| README примеров, чек-лист | `checklist.md` рядом |
+
+## Приёмка: ревью и свежий читатель
+
+Параллельно по незакоммиченному diff от `5dd9d43`: `dmg-reviewer` Opus `high` (≈ 158 тыс., 46 вызовов, 7 мин), свежий читатель Sonnet (≈ 104 тыс., 15 вызовов, 1 мин).
+
+- **Свежий читатель** — 7 из 7, путь 2–6 файлов от `llms.txt` без `grep`. Сбивали: похожие подписи `telegram-community`/`telegram-checks` и трёх листов `story-screen-notification*`; лишний переход через хаб `web-channel.md`; `decisions.md` по теме не читается — только по ID (так задумано); сквозная нумерация разделов в листах разреза.
+- **Ревью** — 2 error: ссылки «раздел N» механически ушли в чужой гайд (якорь жив — DOC-04 молчит, 9 мест); `web-channel-checks.md` в двух списках (`guides/index.md` и хаб). 1 question: хаб с блоком «Листы гайда» — второй список листов раздела (§ 4), подписи с числами. 2 warn: DOC-07 не видит тестовый код (D-70) — 18 ID `D-UI` в тестах без проверки; голые «раздел N», «§7» на уехавшие разделы (4 места). 5 minor: `rules.md:206`, комментарий `readme.test.ts` web, склейка README и `checklist.md` в тестах примеров, предусловие `docs-tree.test.ts:62`, подпись `llms.txt:8` (как в образце — оставить). Знание при разрезе — сверено скриптом, потерь нет; факты `llms.txt` — все в листах. Сомнение: абзац «Что куда писать» README ушёл частично в роль и `docs/index.md` — листа о ведении документов у `dmg-ui` нет. Навигация (Ф9): «`naming.md` §5/§7» в `.agents-core/`, `.pi/skills/`, `.pi/agents/` u7-school.
+
+## Решения по приёмке
+
+| # | Замечание | Решение |
+|---|---|---|
+| П-1 | error: «раздел N» в чужой гайд; warn: голые номера | Исполнителю: ссылкой на лист, где раздел теперь; сверка скриптом всех пар «гайд — раздел» |
+| П-2 | error + question: хабы | Вариант A: блок «Листы гайда» убрать, все листы — только в `guides/index.md`; хаб — лист своей первой темы, таблица «вопрос → раздел» допустима |
+| П-3 | warn: ID в тестовом коде вне DOC-07 | Принять: D-70 `dmg-core` исключает тестовый код по замыслу; ссылка в тесте — комментарий, не контракт. Строка в «Удалённые тесты» `summary.md` |
+| П-4 | Подписи (читатель), minor по коду и тестам | Исполнителю одним списком |
+| П-5 | Кандидаты в машинную проверку: «гайд, раздел N» не в листе гайда; нет строки «Последний выданный ID» | Пунктами в `DISC-UI-3` |
+| П-6 | Лист о ведении документов `dmg-ui` (сомнение ревьюера) | В план Ф8 — вместе с процессом UI |
+| П-7 | Ссылки u7-school на `naming.md` §5/§7 и якоря разреза | В план Ф9 — по таблице «Было → Стало» выше |
