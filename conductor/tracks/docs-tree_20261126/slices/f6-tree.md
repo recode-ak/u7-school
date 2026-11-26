@@ -58,6 +58,21 @@ DOC-01, DOC-02, DOC-03, DOC-09 (`rules.md` пакета), D-59 (направле
 
 ## Отчёт исполнителя (шаг 1)
 
+`general-purpose` Sonnet (≈ 123 тыс. токенов, 28 вызовов, 3 мин), `dmg-core` `d482844`. Гейт оркестратора: `docs --check` — 0 нарушений (было 16, документов 64), `check` — 2748 pass.
+
+- Новые: `docs/writing-docs.md` (55), `reference/index.md` (21), `reference/example.md` (37), `reference/gen.md` (84). `llms.txt` 50 → 16, `docs/index.md` 90 → 12, `naming.md` 179 → 108 (§ 5 — заглушка-ссылка на `gen.md`), README 120 → 115; `guides/index.md`, `concepts/index.md` — списки; скил — маршрут (39 строк); DISC-6, DISC-7.
+- Знание удалённых абзацев: «Суть» `docs/index.md` — уже в README; «Как устроена документация» — `writing-docs.md`; колонка «Образец» — § «Образец» гайдов (сверены 15); факты подписей `llms.txt` — уже в листах; раскладка примера — `example.md`.
+- Отклонения (приняты): `Optional` `llms.txt` ведёт на код учебного модуля, а не на `example.md` (иначе вход повторяет строку `reference/index.md`); ссылки `example.md` на `guides/` — кодом (D-59); `covers:` `naming.md` сужен до `src/arch/file-checker.ts` — сверит `documentarian`; ссылки на `naming.md` §5 в D-106 (`decisions.md`) и в `dmg-ui`, u7-school — не тронуты (реестр хранит историю; Ф7, Ф9).
+- Навигация: в брифе не хватило номеров параграфов `docs-format.md` для подписей (§ 3) — время на поиск. Сомнение: нет.
+
 ## Отчёт исполнителя (шаг 2)
+
+`general-purpose` Opus (≈ 102 тыс. токенов, 25 вызовов, 4 мин), `dmg-core` `eeb9914`. Гейт оркестратора: `check` — 2750 pass, `docs --check` чисто; `e2e` — зелёный (исполнитель).
+
+- `scripts/docs-check.test.ts`: снят `checkLinks` (→ `docs:check`, DOC-04 по дереву) и тест DOC-07 (→ `docs:check`, те же `DocSources`); добавлен тест «каждый документ пакета — в дереве `docs --check`» — без него снятие `checkLinks` ослабило бы проверку для документов-сирот (отклонение принято).
+- `scripts/consumer-check.ts`: `checkPackageDocs` — `docs --check` установленного CLI в корне поставки (проверяет код поставки, ловит и выпавший реестр); `checkLinks` удалён, `readDocs` остаётся (направления, `@see`, `covers-check`, `jsdoc-check`).
+- `.dmg/config.json` не создан (Р-Ф6-14 по итогу): отличий от умолчаний нет, `.dmg/` не в `files` — проверка репо и поставки совпадают без файла.
+- Битая ссылка → красный `check` (два способа, откат); поставка без листа → `consumer-check` код 1.
+- Сомнение: `process.md` `verified` отстал от правки `agents/` — оркестратор сверил и выставил `verified: d482844` в том же коммите. Навигация: вызывающие `readDocs` — только `grep` по `scripts/` (норма для внутренних скриптов).
 
 ## Приёмка: `documentarian` и свежий читатель

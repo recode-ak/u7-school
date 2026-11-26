@@ -118,13 +118,13 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 - [x] Task: Общий блок `agents/common.md` — `dmg-core` `3925174` (Opus): таблица «где искать» (нейтрально, «почему так → `docs show <ID>`»), пункты отчёта «Сомнение» и «Навигация»; нейтральность `docs/process.md`, ролей, скила (`grep conductor|u7-school` — ноль)
     - Итог: таблица — только в общем блоке, `docs-format.md` § 10 ссылается на него путём (D-59: справочник не ссылается на `agents/`); `process.md` § 4 — формат отчёта по общему блоку; нейтральность — ноль совпадений до правки
-- [ ] Task: Дерево `dmg-core` (Opus + Sonnet): один список листов раздела; `llms.txt` ≤ 50 строк; подписи без фактов (факты — в листы); `docs/index.md`, `guides/index.md`, скил `dmg-architecture` не повторяют друг друга; `reference/naming.md`, `reference/graph.md` — разрез или `exempt` с причиной; ссылки — flash
+- [x] Task: Дерево `dmg-core` — `d482844`, `eeb9914` ([бриф](./slices/f6-tree.md)) (Opus + Sonnet): один список листов раздела; `llms.txt` ≤ 50 строк; подписи без фактов (факты — в листы); `docs/index.md`, `guides/index.md`, скил `dmg-architecture` не повторяют друг друга; `reference/naming.md`, `reference/graph.md` — разрез или `exempt` с причиной; ссылки — flash
     - Из Ф3: `README.md` — в дерево; ссылочная часть контракт-теста `scripts/docs-check.test.ts` (:245) и `checkDocs` в `consumer-check.ts` — снять или свести к `docs --check` (TST-08); оглавления-таблицы (`guides/index.md`, `concepts/index.md`) — списком с подписями (DOC-02); листов о раскладке `src/` пакета и о семантике `verified`/front-matter нет — кандидаты (навигация Ф3); CODE-04 машиной — ссылки на трек/бриф в комментариях кода пакета (кандидат ревью Ф3: в `rules.md` или долг)
     - Из Ф4: `guides/index.md:3`, `guides/_template.md:10` («ID правил проверяет `docs-check.test.ts`») — под `docs --check` вместе со снятием контракта
     - Из Ф4: контракт ID в `scripts/docs-check.test.ts` (`DocIds` по `readDocs`) — снять вместе со ссылочным, когда `docs --check` войдёт в `check` (бриф Ф4, Р-Ф4-19)
     - Из Ф5: листа об устройстве `sync` (`Delivery`, что доставляет пакет, что — сборщик проекта) нет — кандидат дерева (бриф Ф5, навигация)
     - Из Ф2: лист `docs-format.md` вписан и в `llms.txt`, и в `docs/index.md` — оставить одно место (DOC-03); `docs/index.md:75` «вход для человека / для агента» — под D-114 «вход один»; «где искать» — семь строк (§ 10 листа)
-- [ ] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check`
+- [x] Task: `.dmg/config.json` пакета с секцией `docs`; `docs --check` в `check` — `eeb9914`: `docs:check` в `check`; конфиг не нужен — отличий от умолчаний нет (бриф, Р-Ф6-14)
 - [ ] Task: Приёмка дерева — `documentarian` и свежий читатель параллельно
 - [ ] Task: `D-114` — итог (бюджеты, что в `exempt`)
 - [ ] Task: Выпуск `v0.10.0`: `check`, `e2e`, `docs:covers --strict`, версия; push и тег — без запроса
