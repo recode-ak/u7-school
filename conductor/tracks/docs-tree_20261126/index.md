@@ -4,4 +4,5 @@
 - [План реализации](./plan.md)
 - [Метаданные](./metadata.json)
 - [Итог](./summary.md)
-- [Скрипт замера](./measure.ts)
+- [Хвосты приёмки](./summary-tails.md)
+- [Скрипт замера](./measure.ts), пути «после» — [measure-after.json](./measure-after.json)
