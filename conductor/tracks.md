@@ -32,8 +32,3 @@
 
 - [~] **Track: Контроллер `courses` на `dmg-ui` — каталог, желания, уведомления; вход по адресу и `/link` в `dmg-ui` (D-OS-8)**
 *Link: [./tracks/courses-dmg-ui_20261126/](./tracks/courses-dmg-ui_20261126/)*
-
----
-
-- [x] **Track: Документация процесса и определения в порядок — облегчённый `docs-layout`: `workflow.md` и `lesson-design.md` по удобству агента, бюджет — рекомендация, roadmap без сделанного, определение сверено с кодом; перенос — с п. 17 очереди**
-*Link: [./tracks/docs-layout-lite_20261126/](./tracks/docs-layout-lite_20261126/)*
