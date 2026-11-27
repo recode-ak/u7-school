@@ -37,3 +37,8 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
+
+---
+
+- [ ] **Track: Контроллер `streams` на `dmg-ui` — каталог, карточка, программа, запись, бездействие, группа потока; исполнение — DeepSeek flash, контроль — Opus**
+*Link: [./tracks/streams-dmg-ui_20261127/](./tracks/streams-dmg-ui_20261127/)*

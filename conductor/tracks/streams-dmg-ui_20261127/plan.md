@@ -1,0 +1,131 @@
+# План: `streams-dmg-ui_20261127` — контроллер `streams` на `dmg-ui`
+
+[Spec](./spec.md). Процесс — [workflow.md](../../workflow.md), роли — [agents.md](../../architecture/agents.md), режимы — [phase-modes.md](../../architecture/phase-modes.md), DeepSeek — [deepseek.md](../../architecture/deepseek.md). Гейт фазы — `bun run check`, `arch:check`, `dmg:check`, `graph` без нарушений.
+
+## Модели и усилие
+
+По Р-3 spec: исполнение — DeepSeek flash (`scripts/pi-role.ts <роль>`), контроль — Opus. Общее для каждой фазы:
+
+- **s0 — flash** (`migrator`): выжимка фазы файлом рядом с брифом — инвентарь кода, сценарии старых сторис, правила с ID, Def, импортёры (`deepseek.md` § 4.1, «Баланс»).
+- **Бриф — Sonnet** (`dmg-tech-lead`, читает выжимку s0, а не весь код); **приёмка брифа — Opus** (оркестратор).
+- **Ревью фазы и аудит — Opus**; правки по ревью — flash, по «нужно» аудита — Sonnet.
+- **Два красных круга flash по одной причине — шаг на Sonnet**; по разным — разбор оркестратора (бриф или тесты).
+- После каждого запуска flash — `scripts/agent-gate.ts`, `git diff --numstat`, grep-критерии брифа; строка расхода — в «Пилот ролей» `summary.md` (`deepseek.md` § 5).
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| Ф1 Основа и спайк сообщества | Спайк — сойдётся ли вторая `Communities` за маршрутизатором по handle без правки пакета; снимает только запуск | Sonnet `high` | — | спайк — Opus; перенос китов, каркас `gen` — flash | — |
+| Ф2 Каталог и карточка | Стандарт — новое видимое поведение, права D-72, переход школы | Sonnet | Sonnet `high` | flash (`dmg-ui-author`) | Opus |
+| Ф3 Программа модуля | Стандарт — три аудитории, листание | Sonnet | Sonnet | flash (`dmg-ui-author`) | Opus |
+| Ф4 Запись и уход | Стандарт — секрет, граница доверия | Sonnet | Sonnet `high` | flash (`dmg-ui-author`) | Opus `high` + аудит |
+| Ф5 Уведомления о бездействии | Стандарт — новый query UC домена, уведомления | Sonnet | Sonnet | форма UC — Opus; UC, экраны — flash | Opus |
+| Ф6 Группа потока | Стандарт после спайка — сигналы, исключение, маршрут апдейтов | Sonnet `high` | Sonnet `high` | flash (`dmg-ui-author`); неясности спайка — Sonnet | Opus `high` + аудит |
+| Ф7 Мост, удаление, итог | Стандарт (мост) + механика (удаление, документы) | Sonnet | Sonnet (мост) | flash (`migrator`, `dmg-ui-author`, `dmg-data-keeper`); итог — Opus | Opus |
+
+Шаги с риском лишних кругов flash (черновик `dmg-tech-lead`): реализация Ф2–Ф3 (видимое поведение по ролям), Ф6, переписка `inactivity.e2e` (627 строк) в Ф7 — страховка «два круга → Sonnet».
+
+---
+
+## Фаза 1: Основа и спайк сообщества
+
+- [ ] Task: Базовая линия (s0, flash) — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.11.0` / `dmg-core` `0.10.0`; числа — в `summary.md`
+- [ ] Task: Выжимка трека (s0, flash) — инвентарь `controllers/streams/`, сценарии старых сторис, правила с ID, импортёры вне папки (расхождения Р9–Р11 черновика плана), файлом в `slices/`
+- [ ] Task: Бриф Ф1–Ф2 (`dmg-tech-lead` Sonnet `high`) — вопросы спайка, путь данных экранов (Р-11), «было → стало»; приёмка — Opus
+- [ ] Task: Спайк сообщества (Opus, одноразовый тест, код выбрасывается)
+    - [ ] а) вторая `Communities` для групп потоков за маршрутизатором по handle; `CommunityManifest` принимает отдельный манифест; граф видит оба
+    - [ ] б) реакция `exclude` на `student.abandoned` с `targets` из query UC; `communities.start()`
+    - [ ] в) пропуск доставки уведомления по причине снятия (Р-5): пустые `data` или отдельное событие
+    - [ ] г) вывод в бриф; правка пакета нужна — **стоп и вопрос Нурболату** (Р-10)
+- [ ] Task: Перенос тест-китов `stream-dmg`, `student-dmg` в `controllers/shared/`, 11 импортов (`migrator` flash)
+- [ ] Task: Каркас `gen` модуля `streams` (4 сторис, экраны, уведомления) и Def (`dmg-ui-author` flash); набор и сборки — руками (Р-12)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и спайк сообщества' (Protocol in workflow.md)
+
+**Приёмка:** базовая линия в `summary.md`; ответы а–в спайка с командой и результатом — в брифе; `grep -rn "streams/stories/\(stream\|student\)-dmg" runners` пуст; тестов и снимков не меньше базы; `graph` — только новые узлы модуля; гейт зелёный.
+
+## Фаза 2: Каталог и карточка
+
+- [ ] Task: s0 (flash) — выжимка фазы
+- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): каталог (фильтры в адресе, легенда), карточка по ролям (зритель, студент, ментор), детали; «набор закрыт → отключено с причиной»; запустить / завершить / в архив с подтверждениями, отказ `STUDENTS_IN_PROGRESS` — причина
+- [ ] Task: Реализация (`dmg-ui-author` flash): сторис `browseStreams`, `viewStream`; модуль из данных вместо «Fullstack JS»
+- [ ] Task: Переходы: школа → каталог (выход `streams` — из `LEGACY_EXIT_CODES`), «💬 Отзывы» ↔ «К потоку» (код — из `bridge.codes.ts`, `toStream` — из `LEGACY_EXIT_CODES`), «👥 Студенты» — выход в `mentor`; e2e через старый каталог (`curious-showcase`, `main-menu`, `legacy-school-hub.ts`) — переписать или удалить строкой TST-08
+- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Каталог и карточка' (Protocol in workflow.md)
+
+**Приёмка:** `scode`-тесты и снимки каталога, карточки по ролям и деталей зелёные; `grep` строк `streams` школы и `toStream` в `LEGACY_EXIT_CODES` пуст; `grep "Fullstack JS" frontend/streams` пуст; гейт зелёный. Закрывает критерии spec 2 (каталог, карточка, детали), 4, 7 (школа, отзывы).
+
+## Фаза 3: Программа модуля
+
+- [ ] Task: s0 (flash) — выжимка фазы (`stream-nav-resolver`, `view-stream.status-mark.test.ts`, `legacy-ui/content-nav`)
+- [ ] Task: Red (`dmg-test-designer` Sonnet): проект → урок → шаг, листание соседей; студент — статусы и прогресс, тела только доступных; ментор — все шаги из снимка без статусов; прочие — заголовки; длинный шаг — CH-01
+- [ ] Task: Реализация (`dmg-ui-author` flash)
+- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [ ] Task: Conductor - User Manual Verification 'Фаза 3: Программа модуля' (Protocol in workflow.md)
+
+**Приёмка:** снимки по трём аудиториям; тест «студент не видит тело недоступного шага»; длинный шаг проходит CH-01 на сборке; гейт зелёный. Закрывает критерий 2 (программа).
+
+## Фаза 4: Запись и уход
+
+- [ ] Task: s0 (flash) — выжимка фазы (запись, `EnrollKeyContext`, правила `enrollStudent`, D-DEBT-10)
+- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): без слова; верное; неверное с остатком; три неудачи — причина и «К потоку»; слово не в логе, oplog, снимке беседы и адресе; ментору — отказ в своём потоке; «Покинуть учёбу» с подтверждением
+- [ ] Task: Домен D-DEBT-10 — правило `enrollStudent` (форма — Opus, реализация — flash); запись долга закрыть
+- [ ] Task: Реализация (`dmg-ui-author` flash): сторис `enrollInStream`, поле `F.sensitive`, счётчик в адресе (Р-7), «Вы записаны» со ссылкой на группу текстом; переход приглашения `courses` → запись (выход — из `LEGACY_EXIT_CODES`); якорь текста на экране записи — беседе
+- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus); правки «нужно» аудита — Sonnet, остальное — flash
+- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Запись и уход' (Protocol in workflow.md)
+
+**Приёмка:** сценарии критерия 3 тестами; поиск значения слова в oplog и снимках теста пуст; аудит без блокеров; D-DEBT-10 закрыт; гейт зелёный. Закрывает критерии 3, 7 (приглашение).
+
+## Фаза 5: Уведомления о бездействии
+
+- [ ] Task: s0 (flash) — выжимка фазы (`inactivity.story.ts`, события `student.*`, `ListCourseMentorsUcDef`)
+- [ ] Task: Домен: query UC «ментор потока» (`system`) — форма Opus, реализация и тесты flash по образцу
+- [ ] Task: Red (`dmg-test-designer` Sonnet): четыре уведомления Р-5 (примеры, снимки, получатели; без Telegram — пропуск; отказ UC — `warn`), экран кандидата (свежие дни, снятие с подтверждением → карточка); e2e «job → событие → уведомление» на `BridgeWorld`
+- [ ] Task: Реализация (`dmg-ui-author` flash): сторис `manageStream`, `NotificationDef` ×4; старый `InactivityStory` — не трогать (Ф7), дубль доставки — отключить в той же фазе
+- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Уведомления о бездействии' (Protocol in workflow.md)
+
+**Приёмка:** четыре уведомления доходят один раз (тест «без дублей» со старым механизмом); экран кандидата снимает с учёбы; гейт зелёный. Закрывает критерии 5 (уведомления), 2.
+
+## Фаза 6: Группа потока
+
+- [ ] Task: s0 (flash) — выжимка фазы (вывод спайка Ф1, `controller.ts` `handleMessengerEvent`, `kickFromGroup`, `update-routes.ts`, `bot-dispatcher.ts`)
+- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): вступил студент — тишина; вступил посторонний — ментору (с именем профиля, без профиля — без имени); студент ушёл — ментору; исключение при любом уходе (сам, ментор, бездействие); повторный сигнал — один раз; сообщество школы — как раньше
+- [ ] Task: Реализация (`dmg-ui-author` flash; неясности спайка — Sonnet): манифест сообщества потоков, маршрутизатор по handle, UC под сигналы и `targets` исключения, события и уведомления ментору; маршрут апдейтов групп потоков в `dmg-ui` (`update-routes.ts`)
+- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus: сигналы группы, недоверенный ввод); правки «нужно» аудита — Sonnet
+- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Группа потока' (Protocol in workflow.md)
+
+**Приёмка:** тесты сигналов и исключения зелёные; тесты сообщества школы не тронуты и зелёные; `arch:check` без CH-нарушений; аудит без блокеров; гейт зелёный. Закрывает критерии 5 (исключение), 6.
+
+## Фаза 7: Мост, удаление, итог
+
+- [ ] Task: s0 (flash) — выжимка фазы: таблица TST-08 по 18 файлам, собирающим контроллер, и 6 e2e потоков
+- [ ] Task: Мост — red (`dmg-test-designer` Sonnet), реализация (`dmg-ui-author` flash): входы старых кодов (каталог, карточка, программа, детали, запись, уход, снятие) → ближайший экран; выходы «👥 Студенты», «⬅️ К моим потокам»; `/link`; в `mentor` — удалить `ViewStreamMentorStory`, `ActivateStreamStory` с тестами, кнопки «Мои потоки» и «К потоку» — на код карточки (Р-13)
+- [ ] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/`
+- [ ] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление
+- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт»)
+- [ ] Task: Документы (flash по списку, сверка — Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, `docs/ux.md` (если появилась концепция), `agent-roles.md`, `deepseek.md` и `token-economy.md` — итог распределения Р-3
+- [ ] Task: `summary.md` (Opus): «было → стало», «чего мост не воспроизводит», таблица TST-08, расход моделей по шагам, чек-лист ручной проверки на тестовом мире; хвосты приёмки — `summary-tails.md`
+- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Мост, удаление, итог' (Protocol in workflow.md)
+
+**Приёмка:** `grep -rn "controllers/streams\|StreamsController" --include=*.ts . | grep -v node_modules` пуст; e2e моста «Мои потоки → карточка → назад» зелёный; число тестов сверено с базой, падение объяснено TST-08; `summary.md` по критерию 9; гейт зелёный. Закрывает критерии 1, 7 (мост), 8, 9.
+
+## Покрытие spec
+
+| Критерий | Фаза |
+|---|---|
+| 1 `grep` пуст | Ф7 |
+| 2 сценарии тестами и снимками | Ф2, Ф3, Ф4, Ф5; e2e моста — Ф7 |
+| 3 запись и секрет | Ф4 |
+| 4 запуск, завершение, архив | Ф2 |
+| 5 уведомления, снятие, исключение | Ф5, Ф6 |
+| 6 события группы ментору | Ф6 |
+| 7 переходы и мост | Ф2, Ф4, Ф7 |
+| 8 гейт и граф | каждая фаза; итог — Ф7 |
+| 9 `summary.md` | Ф7 |
+
+## Риски
+
+- Ф6 может потребовать правки пакета (спайк Ф1) — стоп до решения Нурболата.
+- Переключение школы на каталог в Ф2 ломает e2e через старый каталог — переписка в той же фазе.
+- Ф7 велика (18 файлов тестов и мост): бриф покажет больше дня — разделить на «мост» и «удаление и итог».
+- Живые данные: ввод кодового слова в старых сессиях; `data/streams/` не меняется; выкатка — общим релизом этапа 3.
