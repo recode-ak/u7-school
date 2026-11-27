@@ -113,14 +113,14 @@
 
 **Приёмка:** `grep "controllers/peer-review|PeerReviewController"` пуст; число тестов объяснено таблицей TST-08 без потери поведения (кроме S08 — Р-2); отчёт `data-keeper`; гейт зелёный.
 
-## Фаза 7: Документы и итог
+## Фаза 7: Документы и итог [checkpoint: PENDING]
 
-- [ ] Task: `roadmap/my-profile.md` — S08 полностью, ссылка на последний коммит со старым кодом и e2e; кандидат `[?]` в `tracks.md`
-- [ ] Task: `controller-to-dmg-ui.md` (образец экрана с вводом текста), `controllers-transition.md` (`peer-review` переведён), роль `dmg-ui-author` (итог пилота), `docs/ux.md` — при новой концепции
-- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph`, `docs:check`
-- [ ] Task: `summary.md` — «было → стало», «чего мост не воспроизводит», таблица TST-08, чек-лист ручной проверки на тестовом мире
-- [ ] Task: Финальное ревью (`dmg-reviewer`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Документы и итог' (Protocol in workflow.md)
+- [x] Task: `roadmap/my-profile.md` — S08 полностью, ссылка на последний коммит со старым кодом и e2e; кандидат `[?]` в `tracks.md` — **отклонение:** сделано в Ф6 (П-51, dcae3f31c), в Ф7 — проверка
+- [x] Task: `controller-to-dmg-ui.md` (образец экрана с вводом текста), `controllers-transition.md` (`peer-review` переведён), роль `dmg-ui-author` (итог пилота), `docs/ux.md` — при новой концепции (57f23b610; `docs/ux.md` — без новой концепции, не менялся)
+- [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph`, `docs:check` (3738 → 3877, снимков 40 → 79, граф 241/341 → 263/385; 58797cf0e)
+- [x] Task: `summary.md` — «было → стало», «чего мост не воспроизводит», таблица TST-08, чек-лист ручной проверки на тестовом мире (8148a9b9c; хвосты — `summary-tails.md`, 46d3b13e2)
+- [x] Task: Финальное ревью (`dmg-reviewer`) — блокеров нет, правки приняты (46d3b13e2, 8148a9b9c)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: Документы и итог' (Protocol in workflow.md) (CHECKPOINT)
 
 **Приёмка:** критерии 8 и 10 spec; финальный гейт зелёный, красные тесты разнесены по категориям workflow.
 
