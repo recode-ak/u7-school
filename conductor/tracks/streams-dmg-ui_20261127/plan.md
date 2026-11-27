@@ -30,21 +30,20 @@
 
 - [x] Task: Базовая линия (s0, flash) — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.11.0` / `dmg-core` `0.10.0`; числа — в `summary.md` `929444c`
 - [x] Task: Выжимка трека (s0, flash) — инвентарь `controllers/streams/`, сценарии старых сторис, правила с ID, импортёры вне папки (расхождения Р9–Р11 черновика плана), файлом в `slices/` `5c9ecc2`
-- [ ] Task: Бриф Ф1–Ф2 (`dmg-tech-lead` Sonnet `high`) — вопросы спайка, путь данных экранов (Р-11), «было → стало»; приёмка — Opus
+- [x] Task: Бриф Ф1–Ф2 (`dmg-tech-lead` Sonnet `high`) — вопросы спайка, путь данных экранов (Р-11), «было → стало»; приёмка — Opus — [slices/f1-f2.md](./slices/f1-f2.md)
 - [ ] Task: Спайк сообщества (Opus, одноразовый тест, код выбрасывается)
     - [ ] а) вторая `Communities` для групп потоков за маршрутизатором по handle; `CommunityManifest` принимает отдельный манифест; граф видит оба
     - [ ] б) реакция `exclude` на `student.abandoned` с `targets` из query UC; `communities.start()`
-    - [ ] в) пропуск доставки уведомления по причине снятия (Р-5): пустые `data` или отдельное событие
+    - [x] в) пропуск доставки уведомления по причине снятия (Р-5) — снят чтением (бриф П-16): получатели — query UC с `who`/`cause`, пустой массив
     - [ ] г) вывод в бриф; правка пакета нужна — **стоп и вопрос Нурболату** (Р-10)
 - [ ] Task: Перенос тест-китов `stream-dmg`, `student-dmg` в `controllers/shared/`, 11 импортов (`migrator` flash)
-- [ ] Task: Каркас `gen` модуля `streams` (4 сторис, экраны, уведомления) и Def (`dmg-ui-author` flash); набор и сборки — руками (Р-12)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и спайк сообщества' (Protocol in workflow.md)
 
-**Приёмка:** базовая линия в `summary.md`; ответы а–в спайка с командой и результатом — в брифе; `grep -rn "streams/stories/\(stream\|student\)-dmg" runners` пуст; тестов и снимков не меньше базы; `graph` — только новые узлы модуля; гейт зелёный.
+**Приёмка:** базовая линия в `summary.md`; ответы а–б спайка с командой и результатом — в брифе; `grep -rn "streams/stories/\(stream\|student\)-dmg" runners` пуст; тестов и снимков не меньше базы; граф без изменений (263/389); гейт зелёный.
 
 ## Фаза 2: Каталог и карточка
 
-- [ ] Task: s0 (flash) — выжимка фазы
+- [ ] Task: Каркас `gen` модуля `streams` (2 сторис Ф2, 3 экрана) и Def, `visible` у UC (бриф П-1, П-4, Q1) (`dmg-ui-author` flash); набор и сборки — руками (Р-12)
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`): каталог (фильтры в адресе, легенда), карточка по ролям (зритель, студент, ментор), детали; «набор закрыт → отключено с причиной»; запустить / завершить / в архив с подтверждениями, отказ `STUDENTS_IN_PROGRESS` — причина
 - [ ] Task: Реализация (`dmg-ui-author` flash): сторис `browseStreams`, `viewStream`; модуль из данных вместо «Fullstack JS»
 - [ ] Task: Переходы: школа → каталог (выход `streams` — из `LEGACY_EXIT_CODES`), «💬 Отзывы» ↔ «К потоку» (код — из `bridge.codes.ts`, `toStream` — из `LEGACY_EXIT_CODES`), «👥 Студенты» — выход в `mentor`; e2e через старый каталог (`curious-showcase`, `main-menu`, `legacy-school-hub.ts`) — переписать или удалить строкой TST-08
