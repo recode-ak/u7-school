@@ -1,6 +1,12 @@
 // Описание фронта платформы (D-UI-117): Def набора, UI-модулей, сторис и
 // экранов. Код экранов и представления — пакеты фронта `@u7-scl/fe-*`.
 
+export { BrowseCoursesStoryDef } from './courses/browse-courses/browse-courses.story';
+export { CourseCardScreenDef } from './courses/browse-courses/course-card.screen';
+export { LessonCardScreenDef } from './courses/browse-courses/lesson-card.screen';
+export { ModuleCardScreenDef } from './courses/browse-courses/module-card.screen';
+export { ProjectCardScreenDef } from './courses/browse-courses/project-card.screen';
+export { StageCardScreenDef } from './courses/browse-courses/stage-card.screen';
 export { CoursesUiModuleDef } from './courses/courses.ui-module';
 export { CourseWishScreenDef } from './courses/wish-course/course-wish.screen';
 export { WishCourseStoryDef } from './courses/wish-course/wish-course.story';

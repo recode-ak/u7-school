@@ -41,6 +41,7 @@ export const GetStepsByLessonsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StepArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     lessonIds: v.pipe(v.array(F.uuid('урока')), v.description('Уроки')),

@@ -1,13 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
+  CourseCardScreenDef,
   CourseWishScreenDef,
+  LessonCardScreenDef,
+  ModuleCardScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
+  ProjectCardScreenDef,
   SchoolCommunityScreenDef,
   SchoolHubScreenDef,
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
+  StageCardScreenDef,
 } from '@u7-scl/ui';
 import { type AnyScreenDef, type RenderContext, ScreenPreview } from 'dmg-ui';
 import {
@@ -85,6 +90,22 @@ describe('снимки примеров экранов набора', () => {
     [CourseWishScreenDef, 'confirmed'],
     [ModuleWishScreenDef, 'none'],
     [ModuleWishScreenDef, 'expressed'],
+    [CourseCardScreenDef, 'empty'],
+    [CourseCardScreenDef, 'noStages'],
+    [CourseCardScreenDef, 'oneStage'],
+    [CourseCardScreenDef, 'stages'],
+    [CourseCardScreenDef, 'withWish'],
+    [CourseCardScreenDef, 'outsideList'],
+    [StageCardScreenDef, 'stage'],
+    [StageCardScreenDef, 'missing'],
+    [ModuleCardScreenDef, 'inStage'],
+    [ModuleCardScreenDef, 'noStages'],
+    [ModuleCardScreenDef, 'missing'],
+    [ProjectCardScreenDef, 'project'],
+    [ProjectCardScreenDef, 'missing'],
+    [LessonCardScreenDef, 'lesson'],
+    [LessonCardScreenDef, 'withDraftStep'],
+    [LessonCardScreenDef, 'missing'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {

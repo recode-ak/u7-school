@@ -21,6 +21,7 @@ export const GetModuleSnapshotUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ModuleArDef,
   callers: ['user', 'guest', 'system'],
+  visible: true,
   policy: allowAll,
   input: v.object({ moduleId: F.uuid('модуля') }),
   output: ContentSnapshotVo,

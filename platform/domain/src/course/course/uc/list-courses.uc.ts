@@ -17,6 +17,7 @@ export const ListCoursesUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: CourseArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     status: v.pipe(

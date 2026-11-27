@@ -11,7 +11,7 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { TargetWish } from '../shared/target-wish';
-import type { WishSubject } from '../shared/target-wish.types';
+import type { CoursesSubject } from '../shared/target-wish.types';
 
 type Wish = typeof CourseWishScreenDef;
 
@@ -21,8 +21,8 @@ type Wish = typeof CourseWishScreenDef;
  * «желания уже нет» перехвачены — экран покажет актуальное состояние.
  * Отказ любого чтения закрывает экран: без курса и состояния он бессмыслен.
  */
-export class CourseWishScreenCode extends ScreenCode<Wish, WishSubject> {
-  override readonly actions: Partial<ActionSteps<Wish, WishSubject>> = {
+export class CourseWishScreenCode extends ScreenCode<Wish, CoursesSubject> {
+  override readonly actions: Partial<ActionSteps<Wish, CoursesSubject>> = {
     want: {
       command: ({ params }) => ({ courseId: params.courseId }),
       done: ({ params }) => CourseWishScreenDef.at(params),
@@ -42,19 +42,20 @@ export class CourseWishScreenCode extends ScreenCode<Wish, WishSubject> {
     mainMenu: { done: () => CourseWishScreenDef.exits.mainMenu.with() },
   };
 
-  override readonly availability: Partial<AvailabilityFns<Wish, WishSubject>> =
-    {
-      want: TargetWish.want,
-      questionnaire: ({ data }) =>
-        data.canResume ? Availability.yes() : Availability.hidden(),
-      cancel: TargetWish.cancel,
-    };
+  override readonly availability: Partial<
+    AvailabilityFns<Wish, CoursesSubject>
+  > = {
+    want: TargetWish.want,
+    questionnaire: ({ data }) =>
+      data.canResume ? Availability.yes() : Availability.hidden(),
+    cancel: TargetWish.cancel,
+  };
 
   override async load({
     params,
     read,
     context,
-  }: LoadContext<Wish, WishSubject>): Promise<
+  }: LoadContext<Wish, CoursesSubject>): Promise<
     Result<DataOf<Wish>, DomainError>
   > {
     if (context.subject === undefined) {
