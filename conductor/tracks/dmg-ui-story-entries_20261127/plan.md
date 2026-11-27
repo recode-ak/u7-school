@@ -56,7 +56,8 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Гайды, где «откуда вход» собирается обходом (`docs:impact`); `llms.txt` — если меняется оглавление
     - [x] DISC-UI-9 снят из `discussion.md` (DISC-UI-10 не трогать)
     - Текст решения и записи «Что сломано» — оркестратор (Opus): у `documentarian` только чтение; его аудит — без `error`, гайды, справочники и `llms.txt` без правок
-- [ ] Task: Версия `0.11.0` (DeepSeek flash: `package.json`, `UI_VERSION` и версии поставщиков по образцу прошлых выпусков); `check` и `smoke` зелёные; коммит
+- [x] Task: Версия `0.11.0` (DeepSeek flash: `package.json`, `UI_VERSION` и версии поставщиков по образцу прошлых выпусков); `check` и `smoke` зелёные; коммит (`dmg-ui` `fff20ab`)
+    - DeepSeek flash (`migrator`, pi `--cwd` = `dmg-ui`): 6 файлов, $0.009, 6 ходов, один круг; `check` 5752 pass / 298 файлов; `smoke git+file://…#main` — ok (установлен `0.11.0`); сверка версии по тегу — после тега
 - [ ] Task: Тег и push — `herald ask` без таймаута: тег `v0.11.0`, push `main` и тега
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-ui` — свойство `startsFrom`' (Protocol in workflow.md)
 
