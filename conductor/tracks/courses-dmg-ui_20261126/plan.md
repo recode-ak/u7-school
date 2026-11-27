@@ -187,7 +187,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - `/link` и переход по ссылке — e2e с двумя людьми; новый каталог данных — в бэкапе и списке данных `AGENTS.md`;
 - `bot-dispatcher` и `update-routes` зелёные; аудит без `error`.
 
-## Фаза 7: Удаление, документы, данные, финал
+## Фаза 7: Удаление, документы, данные, финал [checkpoint: af5916e]
 
 Закрывает: ФР-9, ФР-11, критерии 1, 7, 8.
 
@@ -206,7 +206,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] `grep -rE "controllers/courses|CoursesController"` вне `conductor/archive` пуст
 - [x] Task: `summary.md`: «было → стало», «чего мост не воспроизводит», TST-08, решения без ответа, чек-лист ручной проверки на тестовом мире (`bun run dev:fixtures`, `dev-persona.ts`), расклад для общего релиза (второй аккаунт для `/link` и менторов)
 - [x] Task: Ревью Ф7 (`dmg-reviewer`, Opus) — блокеров нет, правки внесены (`summary.md`, «Пилот ролей»)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
 
 Критерии приёмки Ф7:
 - критерии spec 1, 7, 8 выполнены; удалены только отменённые и дубли — каждая строка в таблице TST-08;
