@@ -33,7 +33,7 @@
 
 **Приёмка:** ответы а–г записаны в бриф; решение по Ф2б с причиной; базовая линия в `summary.md`.
 
-## Фаза 2: Домен `peer-review`
+## Фаза 2: Домен `peer-review` [checkpoint: a2084c9]
 
 - [x] Task: Red (`dmg-test-designer`): пределы схемы поля `text`, экспорт констант в `contract` (`visible` — в Ф3) (0205f24)
 - [x] Task: Реализация (`dmg-domain-author`, Р-10) (0205f24)
@@ -43,7 +43,7 @@
     - [x] комментарий-указатель у `listMyReviews` → `conductor/roadmap/my-profile.md`
     - [x] тесты состава модуля (перечни UC, ошибок, `visible`) — по `grep` на все `*.test.ts`
 - [x] Task: Ревью (`dmg-reviewer`) (0205f24)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Домен' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Домен' (Protocol in workflow.md)
 
 **Приёмка:** `CI=true bun test platform/domain/src/peer-review backend/peer-review` зелёный; пределы — одно число (в `contract`); поле `text` с `minLength`/`maxLength`; гейт зелёный.
 
