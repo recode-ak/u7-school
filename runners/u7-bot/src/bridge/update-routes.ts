@@ -4,8 +4,8 @@ import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from '../ui/open-school-bot.const';
 import { BRIDGE_PATHS, BRIDGE_UPDATE_SCHEMA } from './bridge.const';
 import type { BridgeDialogs, UpdateOwner } from './bridge.types';
 
-/** `/start <один параметр>`: больше слов — не ссылка. */
-const START_WITH_PARAM = /^\/start +(\S+)$/;
+/** Команда Telegram: `/имя`, `/имя@бот`, затем необязательный текст аргументов. */
+const COMMAND = /^\/([A-Za-z0-9_]+)(?:@\S+)?(?: +(.*))?$/s;
 
 /** Ключи точек входа приложения по ссылке: `/start <ключ>` ведёт беседу на вход точки. */
 const LINK_KEYS: ReadonlySet<string> = new Set(
@@ -66,11 +66,15 @@ export class UpdateRoutes {
     text: string,
     path: string | undefined,
   ): UpdateOwner {
-    if (text === '/link') {
+    const [, name, args] = COMMAND.exec(text) ?? [];
+    if (name === 'link') {
       return UpdateRoutes.onBridge(path) ? 'openSchool' : 'legacy';
     }
-    const param = START_WITH_PARAM.exec(text)?.[1];
-    if (param === undefined) return 'legacy';
+    // `/start <один параметр>`: больше слов — не ссылка.
+    const param = name === 'start' ? args?.trim() : undefined;
+    if (param === undefined || param === '' || /\s/.test(param)) {
+      return 'legacy';
+    }
     return LINK_CODE.test(param) || LINK_KEYS.has(param)
       ? 'openSchool'
       : 'legacy';

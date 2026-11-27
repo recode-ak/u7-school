@@ -89,11 +89,13 @@ describe('FileLinkStore', () => {
     expect(existsSync(join(root, 'x.json'))).toBe(false);
   });
 
-  test('после put нет временных файлов', async () => {
-    await new FileLinkStore(dir).put(CODE, ADDRESS);
+  test('одновременные put одного кода не мешают друг другу: файл — один из адресов, без временных', async () => {
+    const other = { ...ADDRESS, params: { other: 1 } };
+    const store = new FileLinkStore(dir);
 
-    const names = await readdir(dir);
+    await Promise.all([store.put(CODE, ADDRESS), store.put(CODE, other)]);
 
-    expect(names).toEqual([`${CODE}.json`]);
+    expect(await readdir(dir)).toEqual([`${CODE}.json`]);
+    expect([ADDRESS, other]).toContainEqual((await store.get(CODE)) as never);
   });
 });

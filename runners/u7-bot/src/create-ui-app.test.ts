@@ -11,7 +11,7 @@ import { createUiApp, type UiAppSource } from './create-ui-app';
 const bridgeControllers = () => {
   const bridge = new TransitionBridge();
   return {
-    schoolController: bridge.controller,
+    schoolController: bridge.schoolController,
     courseController: bridge.courseController,
   };
 };

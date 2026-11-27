@@ -11,6 +11,8 @@ import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
 import type { MenuButton } from '../core/u7-menu';
 import { APP_CODES } from '../shared/app-codes';
+import type { LegacyExitCode } from './bridge.types';
+import { ExitCodeById } from './exit-code-by-id';
 
 // Константы моста перехода: бот на двух механизмах UI.
 
@@ -65,35 +67,7 @@ export const COURSE_BRIDGE_MENU_BUTTON: MenuButton = {
 /** Приставка id сигнала входа в беседу: с id апдейтов (`String(update_id)`) не пересекается. */
 export const BRIDGE_ENTER_ID_PREFIX = 'bridge:';
 
-/**
- * Код экрана старого по данным выхода; `undefined` — выход не принят
- * (данные не по схеме выхода экрана или не те, что код вставляет в строку).
- */
-export type LegacyExitCode = (data: unknown) => string | undefined;
-
 const toMainMenu: LegacyExitCode = () => APP_CODES.mainMenu;
-
-/**
- * Код по полю-идентификатору данных выхода: данные проходят схему выхода
- * экрана, поле — строка. Данных нет или не по схеме — `undefined`.
- */
-const withId =
-  (
-    schema: v.GenericSchema | undefined,
-    field: string,
-    code: (id: string) => string,
-  ): LegacyExitCode =>
-  (data) => {
-    if (schema === undefined) return undefined;
-    const parsed = v.safeParse(schema, data);
-    if (!parsed.success) return undefined;
-    const output: unknown = parsed.output;
-    const id =
-      typeof output === 'object' && output !== null
-        ? (output as Record<string, unknown>)[field]
-        : undefined;
-    return typeof id === 'string' ? code(id) : undefined;
-  };
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
@@ -120,7 +94,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
     new Map([
       [
         'questionnaire',
-        withId(
+        ExitCodeById.of(
           CourseWishScreenDef.exits.questionnaire.data,
           'courseId',
           Routes.questionnaire.resume,
@@ -134,7 +108,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
     new Map([
       [
         'enroll',
-        withId(
+        ExitCodeById.of(
           StreamInviteScreenDef.exits.enroll.data,
           'streamId',
           Routes.stream.enroll,

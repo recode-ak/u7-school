@@ -247,8 +247,11 @@ describe('выходы беседы в старый механизм с данн
 
     await wisher.press('📝 Записаться');
 
+    const texts = wisher.lines().map((line) => line.text);
+    expect(
+      texts.some((text) => text.includes('Вы успешно записаны на поток')),
+    ).toBe(true);
     expect(world.dialogOf(CANDIDATE_TG)?.path).toBe('app/menu');
-    expect(wisher.last().text).toContain('Главное меню');
   });
 });
 

@@ -19,6 +19,12 @@ export type Handoff =
   | { readonly to: 'openSchool'; readonly address?: AddressJson }
   | { readonly to: 'legacy'; readonly code: string };
 
+/**
+ * Код экрана старого по данным выхода; `undefined` — выход не принят
+ * (данные не по схеме выхода экрана или не те, что код вставляет в строку).
+ */
+export type LegacyExitCode = (data: unknown) => string | undefined;
+
 /** Диалоги старых сессий: по ним текст и вложение отдаются владельцу живого экрана. */
 export type BridgeDialogs = Pick<BotTransport, 'dialogOf'>;
 

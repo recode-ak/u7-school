@@ -1,13 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  AnswerInviteStoryDef,
-  BrowseCoursesStoryDef,
-  ExploreSchoolStoryDef,
-  OpenSchoolUiSetDef,
-  WishCourseStoryDef,
-  WishModuleStoryDef,
-} from '@u7-scl/ui';
+import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
+import { OpenSchoolBotUiAppDef } from '../ui/open-school-bot.ui-app';
 import { LEGACY_EXIT_CODES } from './bridge.const';
 
 // `LEGACY_EXIT_CODES` — порт выходов моста по D-UI-90: беседа отдаёт в старый
@@ -17,18 +11,10 @@ import { LEGACY_EXIT_CODES } from './bridge.const';
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
-const STORIES = [
-  ExploreSchoolStoryDef,
-  BrowseCoursesStoryDef,
-  AnswerInviteStoryDef,
-  WishCourseStoryDef,
-  WishModuleStoryDef,
-];
-
 /** Выходы исходов сторис «экран → имена выходов»: ровно то, что должен знать порт. */
 const exitsOfStories = (): Map<string, string[]> => {
   const exits = new Map<string, string[]>();
-  for (const story of STORIES) {
+  for (const story of OpenSchoolBotUiAppDef.stories) {
     for (const outcome of Object.values(story.outcomes)) {
       for (const exit of outcome.exits) {
         const id = ids.screen(exit.screen);

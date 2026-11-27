@@ -15,14 +15,14 @@ import { SchoolBridgeController } from './school-bridge-controller';
 /**
  * Сборка моста перехода: мост-контроллеры `school` и `course` старого
  * механизма, приёмник выходов беседы и диспетчер — над одними передачами.
- * Порядок сборки бота: мост → `createUiApp` с `controller` и `courseController` → `BotTransport`
+ * Порядок сборки бота: мост → `createUiApp` с `schoolController` и `courseController` → `BotTransport`
  * → `OpenSchoolBot` с `exits` → `dispatcher` → `bot.use` раньше маршрутов
  * старого механизма.
  */
 export class TransitionBridge {
   private readonly handoffs = new Handoffs();
 
-  readonly controller = new SchoolBridgeController(this.handoffs);
+  readonly schoolController = new SchoolBridgeController(this.handoffs);
 
   readonly courseController = new CourseBridgeController(this.handoffs);
 

@@ -37,7 +37,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     courses: {
       label: 'Курсы',
       description:
-        'Каталог курсов с начала: ссылка и кнопка меню старого механизма.',
+        'Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`.',
       address: CourseCardScreenDef.at({}),
     },
   },

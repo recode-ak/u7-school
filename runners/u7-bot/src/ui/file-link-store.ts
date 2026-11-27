@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AddressJson } from 'dmg-ui';
@@ -6,7 +7,7 @@ import { LINK_CODE, type LinkStore } from 'dmg-ui/chat-ui';
 /**
  * Ссылки на экраны в файлах: `<код>.json` с адресом. Код — имя файла, поэтому
  * формат `LINK_CODE` проверяет и хранилище (его зовут и мимо беседы). Запись —
- * во временный файл и `rename`. Предела и срока нет: в хранилище попадает
+ * во временный файл с уникальным суффиксом и `rename`. Предела и срока нет: в хранилище попадает
  * только адрес живого экрана.
  */
 export class FileLinkStore implements LinkStore {
@@ -36,8 +37,9 @@ export class FileLinkStore implements LinkStore {
     }
     await mkdir(this.dir, { recursive: true });
     const file = this.file(code);
-    await writeFile(`${file}.tmp`, JSON.stringify(address));
-    await rename(`${file}.tmp`, file);
+    const temp = `${file}.${process.pid}.${randomUUID()}.tmp`;
+    await writeFile(temp, JSON.stringify(address));
+    await rename(temp, file);
   }
 
   private file(code: string): string {

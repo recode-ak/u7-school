@@ -7,8 +7,9 @@ import { UpdateRoutes } from './update-routes';
  * Единая точка приёма апдейта моста перехода — корневой middleware grammy.
  * В слоте общей очереди чата: ветка владельца апдейта, затем передача
  * собеседника этого апдейта другому механизму — так экран покидаемого
- * механизма гаснет раньше, чем показан новый. Старому — исходный апдейт
- * (подменяет его перехватчик dev), беседе — подменённая копия.
+ * механизма гаснет раньше, чем показан новый. Якорь `hold` ставится после
+ * ветки беседы, когда у старой сессии нет якоря и ввода. Старому — исходный
+ * апдейт (подменяет его перехватчик dev), беседе — подменённая копия.
  * @see runners/u7-bot/src/bridge/transition-bridge-story.test.ts
  */
 export class BotDispatcher {
@@ -67,8 +68,8 @@ export class BotDispatcher {
   /**
    * Исполняет передачу собеседника, записанную веткой; сбой — запись без
    * данных. Нет передачи, апдейт обработала беседа, а путь старой сессии не
-   * якорь моста — открывает у старого якорь `hold`: иначе текст и `/link`
-   * после ссылки уведомления или `/start <код>` ушли бы старому.
+   * якорь моста — открывает у старого якорь `hold` (если у старой сессии нет ввода):
+   * иначе текст и `/link` после ссылки уведомления или `/start <код>` ушли бы старому.
    */
   private async handOff(
     person: number,
@@ -78,10 +79,12 @@ export class BotDispatcher {
     const handoff = this.spec.handoffs.take(String(person));
     const updateId = UpdateRoutes.updateId(update);
     if (updateId === undefined) return;
+    const dialog = this.spec.legacy.dialogOf(person);
     const holds =
       handoff === undefined &&
       byOpenSchool &&
-      !UpdateRoutes.onBridge(this.spec.legacy.dialogOf(person)?.path);
+      !UpdateRoutes.onBridge(dialog?.path) &&
+      dialog?.input === undefined;
     if (handoff === undefined && !holds) return;
     try {
       if (handoff === undefined) {
@@ -105,7 +108,7 @@ export class BotDispatcher {
         'BotDispatcher',
         'сбой передачи между механизмами',
         {
-          to: handoff?.to ?? 'legacy',
+          to: handoff?.to ?? 'hold',
           error: error instanceof Error ? error.name : typeof error,
         },
       );

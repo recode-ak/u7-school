@@ -250,6 +250,19 @@ describe('BotDispatcher: якорь старой сессии при входе 
     ]);
   });
 
+  test('у старой сессии идёт ввод — якорь не открывается: нажатие беседы не обрывает ввод', async () => {
+    const { dispatcher, journal, legacyBranch } = rig({
+      dialogs: new Map([[PERSON, { ...MENU, input: {} }]]),
+    });
+
+    await dispatcher.receive(
+      updates.press(PERSON, 'k3f9a1', 1),
+      legacyBranch(),
+    );
+
+    expect(journal).toEqual(['openSchool']);
+  });
+
   test('путь старой сессии уже якорь школы или курсов — якорь не открывается', async () => {
     for (const anchor of [ANCHOR, COURSE_ANCHOR]) {
       const { dispatcher, journal, legacyBranch } = rig({

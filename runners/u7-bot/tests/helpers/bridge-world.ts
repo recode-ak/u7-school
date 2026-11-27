@@ -310,7 +310,7 @@ export class BridgeWorld {
       { ...app, school: TEST_SCHOOL },
       {
         botAdminUuid: BOT_ADMIN_UUID,
-        schoolController: bridge.controller,
+        schoolController: bridge.schoolController,
         courseController: bridge.courseController,
       },
     );

@@ -195,6 +195,28 @@ describe('UpdateRoutes.owner: /start с параметром и /link', () => {
     expect(owners).toEqual(['openSchool', 'openSchool']);
   });
 
+  test('/link@бот и /link с текстом — как /link: беседе при якоре, иначе старому', () => {
+    const texts = ['/link@u7_bot', '/link что-то', '/link@u7_bot что-то'];
+
+    for (const text of texts) {
+      expect(routesWith(ANCHOR).owner(updates.text(PERSON, text))).toBe(
+        'openSchool',
+      );
+      expect(routesWith(MENU).owner(updates.text(PERSON, text))).toBe('legacy');
+    }
+  });
+
+  test('/start@бот с параметром — как /start с параметром', () => {
+    const owners = [`/start@u7_bot ${LINK_CODE}`, '/start@u7_bot courses'].map(
+      (text) => routesWith(MENU).owner(updates.text(PERSON, text)),
+    );
+
+    expect(owners).toEqual(['openSchool', 'openSchool']);
+    expect(
+      routesWith(MENU).owner(updates.text(PERSON, '/start@u7_bot unknown')),
+    ).toBe('legacy');
+  });
+
   test('/link при другом пути и без сессии — старому', () => {
     const owners = [MENU, undefined].map((dialog) =>
       routesWith(dialog).owner(updates.text(PERSON, '/link')),

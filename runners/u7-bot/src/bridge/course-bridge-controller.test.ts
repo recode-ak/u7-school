@@ -93,6 +93,17 @@ describe('CourseBridgeController', () => {
     });
   }
 
+  test('известное действие с id не uuid — каталог, без броска', async () => {
+    const codes = ['course-catalog:wish:не-uuid', 'course-catalog:apply:x'];
+
+    const handoffs = [];
+    for (const data of codes) handoffs.push((await press(data)).handoff);
+
+    expect(handoffs).toEqual(
+      codes.map(() => ({ to: 'openSchool', address: CATALOG })),
+    );
+  });
+
   test('список, уровни каталога и неизвестные коды — передача на каталог', async () => {
     const codes = [
       'course-catalog:list',
