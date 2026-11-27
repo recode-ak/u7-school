@@ -27,7 +27,7 @@
 - **Критерий снятия:** один инструмент (или пара с общим ядром) вызывает любой UC по имени (D-54) через корень сборки, `Caller` — через резолвер приложения, каталог данных — из окружения; есть тесты старта и вызова; документ — что это, когда что использовать, как работать с живыми данными безопасно; `scripts/call-uc.ts` удалён или переведён на него
 
 ### C-DEBT-45: проактив с кнопками `invite` (маркер `ФР-6`)
-- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{peer-review/stories/invite.story,learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
+- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
 - **Признак:** `ФР-6(?![а-яё])` (без суффикса: «ФР-6а» трека `stream` в `platform/domain/src` — другое требование)
 - **Корень:** `{platform,runners}/*/src/**`
 - **Причина:** кнопочные приглашения идут каналом `invite` в обход `enterDialog`: у проактива нет сессии-аргумента, получателю без диалога транспорт создаёт диалог-якорь (seq = 1). Модуля `tasks-system` ещё нет. Маркер `ФР-6` — имя требования трека, который ввёл канал; с требованиями текущих треков не связан.

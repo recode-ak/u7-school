@@ -174,6 +174,33 @@ export class StreamFateProfile implements CampaignProfile {
     }
   }
 
+  subjectInvite(title: string, outcome: StudentOutcome): string {
+    const body =
+      outcome === 'dropped'
+        ? 'Ты покинул обучение — поделись впечатлениями о менторе и учёбе: это поможет школе и тем, кто только выбирает, учиться ли. Пиши только правду.'
+        : outcome === 'never_started'
+          ? 'Ты записался, но так и не начал обучение — расскажи, что остановило: это поможет школе и будущим студентам. Пиши только правду.'
+          : 'Ты завершил обучение — поделись впечатлениями об одногруппниках и менторе: это часть цифрового профиля каждого. Пиши только правду.';
+    return `${StreamFateProfile.inviteHeader(title)}\n\n${body}`;
+  }
+
+  mentorInvite(
+    title: string,
+    outcome: StudentOutcome,
+    name: string | undefined,
+  ): string {
+    const student = name ?? 'студент';
+    const body = StreamFateProfile.completed(outcome)
+      ? `Твой подопечный ${student} завершил обучение — выдай ему отзыв: как он проявлялся в учёбе, что удалось, что стоит подтянуть. Пиши только правду.`
+      : `Твой подопечный ${student} покинул обучение — поделись наблюдениями: что удавалось, что можно было сделать иначе. Пиши только правду.`;
+    return `${StreamFateProfile.inviteHeader(title)}\n\n${body}`;
+  }
+
+  /** Заголовок приглашения: уведомление — строка, без стилей. */
+  private static inviteHeader(title: string): string {
+    return `🏁 Отзывы по потоку «${title}»`;
+  }
+
   /** Студент завершил поток: прошёл или нет — тексты не различают. */
   private static completed(outcome: StudentOutcome): boolean {
     return outcome === 'completed_passed' || outcome === 'completed_not_passed';

@@ -50,4 +50,12 @@ export interface CampaignProfile {
   ): TextBuilder;
   /** Подсказка ввода по направлению «кто о ком» и исходу. */
   askPrompt(text: TextBuilder, input: AskPromptInput): TextBuilder;
+  /** Приглашение субъекту окна: заголовок и текст по исходу — строка уведомления. */
+  subjectInvite(title: string, outcome: StudentOutcome): string;
+  /** Приглашение ментору по судьбе подопечного; имени нет — запасное слово. */
+  mentorInvite(
+    title: string,
+    outcome: StudentOutcome,
+    name: string | undefined,
+  ): string;
 }

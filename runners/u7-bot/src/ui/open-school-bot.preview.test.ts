@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { REVIEW_TEXT_MAX_LENGTH } from '@u7-scl/domain/peer-review/contract';
 import {
   CourseCardScreenDef,
   CourseWishScreenDef,
   LessonCardScreenDef,
+  MentorInvitedNotificationDef,
   ModuleCardScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
@@ -12,12 +14,15 @@ import {
   ReviewGuideScreenDef,
   ReviewHubScreenDef,
   ReviewInputScreenDef,
+  ReviewReceivedNotificationDef,
   SchoolCommunityScreenDef,
   SchoolHubScreenDef,
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
+  ScopeReviewsScreenDef,
   StageCardScreenDef,
   StreamInviteScreenDef,
+  SubjectInvitedNotificationDef,
   WishConfirmedNotificationDef,
   WishInvitedNotificationDef,
 } from '@u7-scl/ui';
@@ -26,6 +31,7 @@ import {
   type AnyScreenDef,
   type RenderContext,
   ScreenPreview,
+  UiIds,
 } from 'dmg-ui';
 import {
   DialogRenderer,
@@ -148,6 +154,10 @@ describe('снимки примеров экранов набора', () => {
     [ReviewInputScreenDef, 'missing'],
     [ReviewInputScreenDef, 'noRecipient'],
     [ReviewGuideScreenDef, 'default'],
+    [ScopeReviewsScreenDef, 'empty'],
+    [ScopeReviewsScreenDef, 'grouped'],
+    [ScopeReviewsScreenDef, 'paged'],
+    [ScopeReviewsScreenDef, 'unknownNames'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -162,6 +172,16 @@ describe('снимки примеров уведомлений набора', ()
     [WishInvitedNotificationDef, 'module'],
     [WishConfirmedNotificationDef, 'sample'],
     [WishConfirmedNotificationDef, 'noName'],
+    [SubjectInvitedNotificationDef, 'completed'],
+    [SubjectInvitedNotificationDef, 'dropped'],
+    [SubjectInvitedNotificationDef, 'neverStarted'],
+    [MentorInvitedNotificationDef, 'completed'],
+    [MentorInvitedNotificationDef, 'left'],
+    [MentorInvitedNotificationDef, 'noName'],
+    [ReviewReceivedNotificationDef, 'classmate'],
+    [ReviewReceivedNotificationDef, 'student'],
+    [ReviewReceivedNotificationDef, 'mentor'],
+    [ReviewReceivedNotificationDef, 'noName'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, () => {
@@ -362,5 +382,133 @@ describe('кампания отзывов — подписи строк', () => 
     expect(labels[1]).toContain('Одногруппник — Пётр Одногруппников');
     expect(labels[2]).toContain('Одногруппник — Мария Одногруппникова');
     expect(labels[2]).not.toContain('✅');
+  });
+});
+
+const lineTextOf = (message: ViewMessage | undefined) =>
+  message?.text.map((fragment) => fragment.text).join('') ?? '';
+
+const countOf = (text: string, part: string) => text.split(part).length - 1;
+
+describe('отзывы потока — представление', () => {
+  test('заголовок «💬 Отзывы» — жирным', async () => {
+    const [message] = await composed(ScopeReviewsScreenDef, 'grouped');
+    const title = message?.text.find((fragment) =>
+      fragment.text.includes('💬 Отзывы'),
+    );
+
+    expect(title?.styles).toContain('bold');
+  });
+
+  test('«· Стр. i/N» — только при нескольких страницах, номер с единицы', async () => {
+    const paged = await preview().screen(ScopeReviewsScreenDef, 'paged');
+
+    expect(paged).toContain('· Стр. 2/3');
+    for (const example of ['empty', 'grouped', 'unknownNames', 'longSingle']) {
+      expect(
+        await preview().screen(ScopeReviewsScreenDef, example),
+      ).not.toMatch(/Стр\./);
+    }
+  });
+
+  test('шапка адресата — один раз на группу, а не на каждый отзыв', async () => {
+    const text = await preview().screen(ScopeReviewsScreenDef, 'grouped');
+
+    // Ментор: шапка группы с двумя отзывами и автор отзыва второй группы;
+    // студент: автор первого отзыва и шапка второй группы.
+    expect(countOf(text, 'Алексей Ментор')).toBe(2);
+    expect(countOf(text, 'Иван Студентов')).toBe(2);
+  });
+
+  test('автор-студент — исход подписью, автор-ментор — без « · »', async () => {
+    const text = await preview().screen(ScopeReviewsScreenDef, 'grouped');
+    const lines = text.split('\n');
+
+    expect(
+      lines.some(
+        (line) =>
+          line.includes('Иван Студентов') &&
+          line.includes('студент') &&
+          line.includes('завершил и прошел'),
+      ),
+    ).toBe(true);
+    expect(
+      lines.some(
+        (line) =>
+          line.includes('Ольга Студентова') && line.includes('забросил'),
+      ),
+    ).toBe(true);
+    const mentorLines = lines.filter((line) => line.includes('Алексей Ментор'));
+    expect(mentorLines.length).toBeGreaterThanOrEqual(2);
+    for (const line of mentorLines) expect(line).not.toContain(' · ');
+  });
+
+  test('неизвестные имена — «неизвестно» у адресата и автора', async () => {
+    const text = await preview().screen(ScopeReviewsScreenDef, 'unknownNames');
+
+    expect(countOf(text, 'неизвестно')).toBeGreaterThanOrEqual(2);
+  });
+
+  test('предельный отзыв — текст целиком в одном сообщении до 4096', async () => {
+    const { groups } = (await viewOf(ScopeReviewsScreenDef, 'longSingle'))
+      .data as { groups: { reviews: { text: string }[] }[] };
+    const review = groups[0]?.reviews[0]?.text ?? '';
+    const messages = await composed(ScopeReviewsScreenDef, 'longSingle');
+    const text = lineTextOf(messages[0]);
+
+    expect(review).toHaveLength(REVIEW_TEXT_MAX_LENGTH);
+    expect(messages).toHaveLength(1);
+    expect(text).toContain(review);
+    expect(text.length).toBeLessThanOrEqual(4096);
+  });
+});
+
+describe('уведомления отзывов — тексты', () => {
+  const ids = new UiIds(OpenSchoolUiSetDef);
+  /** Текст уведомления по данным, а не по имени примера. */
+  const textOf = (def: AnyNotificationDef, data: unknown) =>
+    OpenSchoolBotViews.ofSet().notification(ids.notification(def)).text(data);
+
+  const TITLE = 'JS Core — Поток 1';
+  const subject = (outcome: string) =>
+    textOf(SubjectInvitedNotificationDef, {
+      context: 'stream_fate',
+      title: TITLE,
+      outcome,
+    });
+  const mentor = (outcome: string, name?: string) =>
+    textOf(MentorInvitedNotificationDef, {
+      context: 'stream_fate',
+      title: TITLE,
+      outcome,
+      ...(name === undefined ? {} : { name }),
+    });
+
+  test('субъекту: «завершил и прошел» и «завершил и не прошел» читаются одним текстом', () => {
+    expect(subject('completed_passed')).toContain(TITLE);
+    expect(subject('completed_not_passed')).toBe(subject('completed_passed'));
+  });
+
+  test('ментору: «завершил и прошел» и «завершил и не прошел» читаются одним текстом', () => {
+    expect(mentor('completed_passed', 'Иван Студентов')).toContain(TITLE);
+    expect(mentor('completed_not_passed', 'Иван Студентов')).toBe(
+      mentor('completed_passed', 'Иван Студентов'),
+    );
+  });
+
+  test('ментору: «забросил» и «не начал» читаются одним текстом, отличным от «завершил»', () => {
+    expect(mentor('never_started', 'Иван Студентов')).toBe(
+      mentor('dropped', 'Иван Студентов'),
+    );
+    expect(mentor('dropped', 'Иван Студентов')).not.toBe(
+      mentor('completed_passed', 'Иван Студентов'),
+    );
+  });
+
+  test('ментору без имени — «студент»', () => {
+    expect(mentor('never_started')).toContain(
+      'Твой подопечный студент покинул обучение',
+    );
+    expect(mentor('never_started')).not.toContain('undefined');
   });
 });

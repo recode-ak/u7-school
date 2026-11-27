@@ -9,16 +9,11 @@ import {
 import {
   GetMyReviewUcDef,
   PeerReviewModuleDef,
-  ReviewCampaignEvents,
 } from '@u7-scl/domain/peer-review/contract';
-import { StudentEvents } from '@u7-scl/domain/stream/contract';
-import type { AnyEventDef } from 'dmg-core';
-import type { EventBus } from 'dmg-core/app';
 import { testTrace } from 'dmg-core/testing';
-import * as v from 'valibot';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { PeerReviewController } from '../../src/controllers/peer-review/controller';
-import { envelopeOf } from '../helpers/envelope-of';
+import { Routes } from '../../src/controllers/shared/routes';
 import {
   completeStudent,
   dropStudent,
@@ -31,16 +26,15 @@ import {
   type TestBotTransport,
 } from '../helpers/test-bot-transport';
 import { waitUntil } from '../helpers/wait-until';
-import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 /**
  * E2E «Судьба субъекта — написание» (Фаза 6, задача 2): сквозной путь
  * субъекта от события судьбы до перезаписи отзыва.
  *
- *   student.completed → кампания (адресация v4) → два приглашения
- *   (субъекту и ментору, тексты по subjectOutcome) → клик субъекту →
- *   S03 (шапка, дни, ✅ нет) → короткий текст — переспрос → корректный
- *   ввод → S06 (✅ появился) → перезапись S04 (текст заменён).
+ *   student.completed → кампания (адресация v4) → код «Окно отзывов»
+ *   (тот же несут живые приглашения в чатах) → S03 (шапка, дни, ✅ нет) →
+ *   короткий текст — переспрос → корректный ввод → S06 (✅ появился) →
+ *   перезапись S04 (текст заменён).
  *
  * Один сквозной тест: сценарий stateful по природе (каждый шаг жмёт
  * кнопку предыдущего экрана — как реальный клиент).
@@ -74,7 +68,7 @@ describe('E2E peer-review: судьба субъекта — написание'
     await app.cleanup();
   });
 
-  test('событие судьбы → приглашения → S03 → ввод → S06 → перезапись S04', async () => {
+  test('событие судьбы → кампания → S03 → ввод → S06 → перезапись S04', async () => {
     // ── 1. Событие судьбы: завершил и прошел ──
     await completeStudent(app, {
       callerTelegramId: MENTOR_TG,
@@ -83,41 +77,23 @@ describe('E2E peer-review: судьба субъекта — написание'
       outcome: 'advanced',
     });
 
-    // ── 2. Два приглашения: субъекту (по исходу) и ментору (с именем) ──
-    await waitUntil(
-      () =>
-        transport.api.sentMessages.some((m) => m.telegramId === SUBJECT_TG) &&
-        transport.api.sentMessages.some((m) => m.telegramId === MENTOR_TG),
+    // ── 2. Кампания создана событием судьбы ──
+    await waitUntil(async () =>
+      Boolean(
+        await app.reviewCampaignRepo.findBySubject(STREAM_ID, SUBJECT_USER_ID),
+      ),
     );
+    const campaign = (await app.reviewCampaignRepo.findBySubject(
+      STREAM_ID,
+      SUBJECT_USER_ID,
+    ))!;
 
-    const subjectInvite = transport.api.sentMessages.find(
-      (m) => m.telegramId === SUBJECT_TG,
-    );
-    expect(subjectInvite?.text).toContain(STREAM_TITLE);
-    // Судьба проговаривается мягко, текст — про одногруппников и ментора
-    expect(subjectInvite?.text).toContain('Ты завершил обучение');
-    expect(subjectInvite?.text).toContain('об одногруппниках и менторе');
-
-    const mentorInvite = transport.api.sentMessages.find(
-      (m) => m.telegramId === MENTOR_TG,
-    );
-    expect(mentorInvite?.text).toContain(
-      'Твой подопечный Марина завершил обучение — выдай ему отзыв',
-    );
-
-    // Полный код кнопки в обоих приглашениях
-    const subjectBtn = subjectInvite?.keyboard?.rows.flat()[0];
-    expect(subjectBtn?.text).toBe('💬 Отзывы');
-    expect(subjectBtn?.code).toStartWith('peer-review:campaign:list:');
-    expect(
-      mentorInvite?.keyboard?.rows
-        .flat()[0]
-        ?.code.startsWith('peer-review:campaign:list:'),
-    ).toBe(true);
-
-    // ── 3. Клик субъекту из приглашения → S03 ──
-    const s03 = await transport.handleCallback(
-      transport.makeBotContext(SUBJECT_TG, { callbackData: subjectBtn!.code }),
+    // ── 3. Код «Окно отзывов» → S03 ──
+    // Сессию открывает /start: приглашений в чате больше нет
+    await transport.handleStart(transport.makeBotContext(SUBJECT_TG));
+    const s03 = await transport.pressRaw(
+      SUBJECT_TG,
+      Routes.peerReview.campaignList(campaign.uuid),
     );
     expect(String(s03.screen?.text)).toContain(STREAM_TITLE);
     expect(String(s03.screen?.text)).toContain('О ком расскажешь?');
@@ -242,14 +218,14 @@ describe('E2E peer-review: судьба субъекта — написание'
     expect(String(s06b.screen?.text)).toContain('О ком расскажешь?');
 
     const subject = await app.userByTelegramId(SUBJECT_TG);
-    const campaign = await app.reviewCampaignRepo.findBySubject(
+    const storedCampaign = await app.reviewCampaignRepo.findBySubject(
       STREAM_ID,
       SUBJECT_USER_ID,
     );
     const res = await app.apiApp.dispatch(
       PeerReviewModuleDef,
       GetMyReviewUcDef.command({
-        campaignId: campaign!.uuid,
+        campaignId: storedCampaign!.uuid,
         recipientId: MENTOR_USER_ID,
       }),
       subject,
@@ -316,22 +292,22 @@ describe('E2E peer-review: судьба субъекта — написание'
       studentId: DROPPED_STUDENT_ID,
     });
 
-    // ── 2. Приглашение с мягким текстом судьбы ──
-    await waitUntil(() =>
-      transport.api.sentMessages.some(
-        (m) => m.telegramId === DROPPED_TG && m.text.includes('покинул'),
+    // ── 2. Кампания создана событием судьбы ──
+    await waitUntil(async () =>
+      Boolean(
+        await app.reviewCampaignRepo.findBySubject(STREAM_ID, DROPPED_USER_ID),
       ),
     );
-    const invite = transport.api.sentMessages.find(
-      (m) => m.telegramId === DROPPED_TG && m.text.includes('покинул'),
-    )!;
-    expect(invite.text).toContain('Ты покинул обучение');
-    expect(invite.text).toContain('поделись впечатлениями о менторе');
+    const campaign = (await app.reviewCampaignRepo.findBySubject(
+      STREAM_ID,
+      DROPPED_USER_ID,
+    ))!;
 
-    // ── 3. Клик приглашения → сразу S05 (список не показывается) ──
-    const btn = invite.keyboard?.rows.flat()[0]!;
-    const s05 = await transport.handleCallback(
-      transport.makeBotContext(DROPPED_TG, { callbackData: btn.code }),
+    // ── 3. Код кампании → сразу S05 (список не показывается) ──
+    await transport.handleStart(transport.makeBotContext(DROPPED_TG));
+    const s05 = await transport.pressRaw(
+      DROPPED_TG,
+      Routes.peerReview.campaignList(campaign.uuid),
     );
     const s05Text = String(s05.screen?.text);
     expect(s05Text).toContain('✍️ *Отзыв — поток «');
@@ -359,219 +335,13 @@ describe('E2E peer-review: судьба субъекта — написание'
   });
 });
 
-// ═══ Судьба и приглашения: исход, идемпотентность, молчаливые пропуски ═══
+// ═══ Кампания: константы стенда «Андрея» ═══
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 const ANDREY_TG = 1003;
 const ANDREY_USER_ID = '33333333-3333-3333-3333-333333333333';
 const LIVE_CAMPAIGN_ID = 'c1a11111-1111-4111-8111-111111111111';
 const CANDIDATE_USER_ID = '22222222-2222-2222-2222-222222222222';
-/** Скоуп/профиль, которых нет в мире: состав потока и адресат недоступны. */
-const LOST_STREAM_ID = 'dead0001-0000-4000-8000-000000000001';
-const LOST_USER_ID = 'dead0002-0000-4000-8000-000000000002';
-// «Новичок»: зачислен в поток 2 и не завершил ни одного шага → «не начал»
-const NEVER_STARTED_TG = 1012;
-const NEVER_STARTED_PERSON_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-const NEVER_STARTED_STUDENT_ID = 'f9f9f9f9-f9f9-49f9-89f9-f9f9f9f9f9f9';
-
-/** Мир `core-education` плюс студент, который так и не начал обучение. */
-const NEVER_STARTED_WORLD: WorldDefinition = {
-  ...CORE_EDUCATION_WORLD,
-  name: 'core-education-never-started',
-  description: 'Мир с зачисленным студентом без единого шага',
-  persons: [
-    ...(CORE_EDUCATION_WORLD.persons ?? []),
-    {
-      key: 'newbie',
-      uuid: NEVER_STARTED_PERSON_ID,
-      name: 'Новичок',
-      telegramId: NEVER_STARTED_TG,
-      roles: ['GUEST'],
-      registeredAt: 'T-5d',
-    },
-  ],
-  students: [
-    ...(CORE_EDUCATION_WORLD.students ?? []),
-    {
-      key: 'student-newbie-s2',
-      uuid: NEVER_STARTED_STUDENT_ID,
-      personKey: 'newbie',
-      streamKey: 'stream-2-active',
-      enrolledAt: 'T-5d',
-      status: 'enrolled',
-      steps: [],
-    },
-  ],
-};
-
-/** Публикует Def-событие на общей шине (payload валидируется схемой Def). */
-function publish<E extends AnyEventDef>(
-  bus: EventBus,
-  event: E,
-  payload: v.InferInput<E['payload']>,
-): void {
-  bus.publish(
-    envelopeOf(event, v.parse(event.payload, payload) as never, {
-      eventId: crypto.randomUUID(),
-    }),
-  );
-}
-
-/** Записи хранилища кампаний стенда (проверка «кампания не создана/одна»). */
-async function storedCampaigns(
-  app: TestApp,
-): Promise<Array<{ uuid: string; scopeId: string; subjectId: string }>> {
-  return JSON.parse(
-    await Bun.file(app.fixtures.peerReview.campaigns).text(),
-  ) as Array<{ uuid: string; scopeId: string; subjectId: string }>;
-}
-
-describe('E2E peer-review: событие судьбы — исход и приглашения', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
-
-  beforeAll(async () => {
-    app = await createTestApp('pr-campaign-events');
-    transport = createTestBotTransport(app, [new PeerReviewController()]);
-  });
-
-  beforeEach(() => {
-    transport.reset();
-  });
-
-  afterAll(async () => {
-    await app.cleanup();
-  });
-
-  const sentTo = (tgId: number) =>
-    transport.api.sentMessages.filter((m) => m.telegramId === tgId);
-
-  test('P6-04: повтор события судьбы — кампания не дублируется, приглашения не повторяются', async () => {
-    const fate = {
-      studentId: 'f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1',
-      userId: SUBJECT_USER_ID,
-      streamId: STREAM_ID,
-      who: 'self' as const,
-      cause: 'voluntary' as const,
-    };
-    publish(app.eventBus, StudentEvents.abandoned, fate);
-    await waitUntil(
-      () => sentTo(SUBJECT_TG).length > 0 && sentTo(MENTOR_TG).length > 0,
-    );
-
-    // Тот же субъект ушёл повторно (дубль доставки/повтор судьбы)
-    publish(app.eventBus, StudentEvents.abandoned, fate);
-    await new Promise((r) => setTimeout(r, 200));
-
-    expect(sentTo(SUBJECT_TG)).toHaveLength(1);
-    expect(sentTo(MENTOR_TG)).toHaveLength(1);
-    const pair = (await storedCampaigns(app)).filter(
-      (c) => c.scopeId === STREAM_ID && c.subjectId === SUBJECT_USER_ID,
-    );
-    expect(pair).toHaveLength(1);
-  });
-
-  test('P6-05: состав потока недоступен — кампания не создана, приглашений нет', async () => {
-    publish(app.eventBus, StudentEvents.abandoned, {
-      studentId: 'f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1',
-      userId: SUBJECT_USER_ID,
-      streamId: LOST_STREAM_ID,
-      who: 'self',
-      cause: 'voluntary',
-    });
-    await new Promise((r) => setTimeout(r, 250));
-
-    // Ни исключения, ни приглашений: ER предупредил в лог и вышел
-    expect(transport.api.sentMessages).toEqual([]);
-    const pair = (await storedCampaigns(app)).filter(
-      (c) => c.scopeId === LOST_STREAM_ID,
-    );
-    expect(pair).toHaveLength(0);
-  });
-
-  test('P6-10/P6-11: профиль субъекта не найден — его приглашение пропущено, ментору — «студент»', async () => {
-    publish(app.eventBus, ReviewCampaignEvents.created, {
-      campaignId: crypto.randomUUID(),
-      context: 'stream_fate',
-      scopeId: STREAM_ID,
-      subjectId: LOST_USER_ID,
-      mentorId: MENTOR_USER_ID,
-      subjectOutcome: 'dropped',
-    });
-    await waitUntil(() => sentTo(MENTOR_TG).length > 0);
-    await new Promise((r) => setTimeout(r, 150));
-
-    // Субъекту доставлять некуда — приглашения нет, второго не отменяет
-    expect(sentTo(SUBJECT_TG)).toHaveLength(0);
-    expect(sentTo(MENTOR_TG)).toHaveLength(1);
-    // Имя не найдено — приглашение ментору с подстановкой «студент»
-    expect(String(sentTo(MENTOR_TG)[0]?.text)).toContain(
-      'Твой подопечный студент покинул обучение',
-    );
-    expect(String(sentTo(MENTOR_TG)[0]?.text)).toContain(
-      'поделись наблюдениями',
-    );
-  });
-
-  test('P6-12: потока нет — оба приглашения молча не отправлены', async () => {
-    publish(app.eventBus, ReviewCampaignEvents.created, {
-      campaignId: crypto.randomUUID(),
-      context: 'stream_fate',
-      scopeId: LOST_STREAM_ID,
-      subjectId: SUBJECT_USER_ID,
-      mentorId: MENTOR_USER_ID,
-      subjectOutcome: 'completed_passed',
-    });
-    await new Promise((r) => setTimeout(r, 250));
-
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-});
-
-describe('E2E peer-review: событие «не начал» — приглашения по судьбе', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
-
-  beforeAll(async () => {
-    app = await createTestApp('pr-campaign-never-started', NEVER_STARTED_WORLD);
-    transport = createTestBotTransport(app, [new PeerReviewController()]);
-  });
-
-  afterAll(async () => {
-    await app.cleanup();
-  });
-
-  test('P6-08/P6-10: исход never_started — тексты приглашений субъекту и ментору', async () => {
-    await dropStudent(app, {
-      studentTelegramId: NEVER_STARTED_TG,
-      streamId: STREAM_ID,
-      studentId: NEVER_STARTED_STUDENT_ID,
-    });
-
-    await waitUntil(
-      () =>
-        transport.api.sentMessages.some(
-          (m) => m.telegramId === NEVER_STARTED_TG,
-        ) && transport.api.sentMessages.some((m) => m.telegramId === MENTOR_TG),
-    );
-
-    const subjectInvite = transport.api.sentMessages.find(
-      (m) => m.telegramId === NEVER_STARTED_TG,
-    );
-    expect(String(subjectInvite?.text)).toContain(
-      'Ты записался, но так и не начал обучение',
-    );
-    expect(String(subjectInvite?.text)).toContain('расскажи, что остановило');
-
-    const mentorInvite = transport.api.sentMessages.find(
-      (m) => m.telegramId === MENTOR_TG,
-    );
-    expect(String(mentorInvite?.text)).toContain(
-      'Твой подопечный Новичок покинул обучение',
-    );
-    expect(String(mentorInvite?.text)).toContain('поделись наблюдениями');
-  });
-});
 
 // ═══ Кампания: ошибочные пути экранов (фикстурная кампания «Андрея») ═══
 

@@ -3,12 +3,17 @@ import {
   BrowseCoursesStoryDef,
   CourseCardScreenDef,
   ExploreSchoolStoryDef,
+  MentorInvitedNotificationDef,
   OpenSchoolUiSetDef,
+  ReadScopeReviewsStoryDef,
+  ReviewReceivedNotificationDef,
   SchoolHubScreenDef,
+  SubjectInvitedNotificationDef,
   WishConfirmedNotificationDef,
   WishCourseStoryDef,
   WishInvitedNotificationDef,
   WishModuleStoryDef,
+  WriteReviewsStoryDef,
 } from '@u7-scl/ui';
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
@@ -26,8 +31,16 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     BrowseCoursesStoryDef,
     WishCourseStoryDef,
     WishModuleStoryDef,
+    WriteReviewsStoryDef,
+    ReadScopeReviewsStoryDef,
   ],
-  notifications: [WishInvitedNotificationDef, WishConfirmedNotificationDef],
+  notifications: [
+    WishInvitedNotificationDef,
+    WishConfirmedNotificationDef,
+    SubjectInvitedNotificationDef,
+    MentorInvitedNotificationDef,
+    ReviewReceivedNotificationDef,
+  ],
   entries: {
     start: {
       label: 'Школа',

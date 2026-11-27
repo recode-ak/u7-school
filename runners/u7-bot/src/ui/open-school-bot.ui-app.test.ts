@@ -2,21 +2,25 @@ import { describe, expect, test } from 'bun:test';
 import {
   ExploreSchoolStoryDef,
   OpenSchoolUiSetDef,
+  ReadScopeReviewsStoryDef,
   SchoolHubScreenDef,
+  WriteReviewsStoryDef,
 } from '@u7-scl/ui';
 import { StoryTree, UiIds } from 'dmg-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 
-// Дерево и исходы приложения школы — по D-UI-101: одна сторис `exploreSchool`
+// Дерево и исходы приложения школы — по D-UI-101: сторис `exploreSchool`
 // (экраны без своего `access` и второго входа), её исходы — выходы хаба в
-// старый механизм, подсказки — текст для человека (D-UI-100). Совпадение
-// исходов с кодом моста проверяет тест файла `bridge/bridge.const.ts`: каналу
-// `ui/` запрещено выходить относительным путём за свой каталог (D-OS-7).
+// старый механизм, подсказки — текст для человека (D-UI-100). Корни дерева
+// отзывов — `writeReviews` и `readScopeReviews` без связей: входы в них —
+// ссылки уведомлений. Совпадение исходов с кодом моста проверяет тест файла
+// `bridge/bridge.const.ts`: каналу `ui/` запрещено выходить относительным
+// путём за свой каталог (D-OS-7).
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` без связей, `answerInvite` и `browseCourses` с желаниями', () => {
+  test('корни дерева — `exploreSchool` без связей, `answerInvite` и `browseCourses` с желаниями, `writeReviews` и `readScopeReviews` без связей', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -24,6 +28,8 @@ describe('дерево приложения `openSchoolBot`', () => {
       'exploreSchool',
       'answerInvite',
       'browseCourses',
+      'writeReviews',
+      'readScopeReviews',
     ]);
     expect(roots[0]).toMatchObject({
       id: ids.story(ExploreSchoolStoryDef),
@@ -36,6 +42,14 @@ describe('дерево приложения `openSchoolBot`', () => {
     expect(roots[2]?.children.map((child) => child.name)).toEqual([
       'wishCourse',
     ]);
+    expect(roots[3]).toMatchObject({
+      id: ids.story(WriteReviewsStoryDef),
+      children: [],
+    });
+    expect(roots[4]).toMatchObject({
+      id: ids.story(ReadScopeReviewsStoryDef),
+      children: [],
+    });
     expect(tree.omitted()).toEqual([]);
   });
 });

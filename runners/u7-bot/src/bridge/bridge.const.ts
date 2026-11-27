@@ -3,7 +3,10 @@ import {
   CourseWishScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
+  ReviewHubScreenDef,
+  ReviewInputScreenDef,
   SchoolHubScreenDef,
+  ScopeReviewsScreenDef,
   StreamInviteScreenDef,
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
@@ -117,7 +120,30 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
       ['mainMenu', toMainMenu],
     ]),
   ],
+  [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [
+    ids.screen(ScopeReviewsScreenDef),
+    new Map([
+      [
+        'toStream',
+        ExitCodeById.of(
+          ScopeReviewsScreenDef.exits.toStream.data,
+          'streamId',
+          Routes.stream.view,
+        ),
+      ],
+    ]),
+  ],
 ]);
+
+/**
+ * Выходы, которые беседа исполняет сама: экран беседы → имена выходов. В
+ * старый механизм не идут, поэтому в `LEGACY_EXIT_CODES` их нет.
+ */
+export const CONVERSATION_EXITS: ReadonlyMap<
+  string,
+  ReadonlySet<string>
+> = new Map([[ids.screen(ReviewInputScreenDef), new Set(['sent', 'updated'])]]);
 
 const BridgeChatSchema = v.looseObject({ id: v.number(), type: v.string() });
 

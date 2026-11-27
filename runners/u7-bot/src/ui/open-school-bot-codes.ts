@@ -19,13 +19,13 @@ export class OpenSchoolBotCodes {
 
   /** Набор целиком — превью и примеры CH-01. */
   static ofSet(facts: SchoolFacts): AppCodeLoaders {
-    return AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [
-      ...OpenSchoolBotCodes.modules(facts),
-      peerReviewCodes(),
-    ]);
+    return AppCodeLoaders.ofSet(
+      OpenSchoolUiSetDef,
+      OpenSchoolBotCodes.modules(facts),
+    );
   }
 
   private static modules(facts: SchoolFacts): readonly CodeLoaders[] {
-    return [SchoolCodes.of(facts), coursesCodes()];
+    return [SchoolCodes.of(facts), coursesCodes(), peerReviewCodes()];
   }
 }

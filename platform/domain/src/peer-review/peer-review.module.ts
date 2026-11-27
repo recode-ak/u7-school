@@ -14,8 +14,8 @@ import { GetMyCampaignsUcDef } from './review-campaign/uc/get-my-campaigns.uc';
 
 /**
  * Модуль взаимных проверок: кампании отзывов (агрегат, 2 UC, ER) и отзывы
- * (агрегат, 5 UC). Уведомление адресата о новом отзыве — подписка story бота
- * на `ReviewEvents.created`, не ER модуля.
+ * (агрегат, 5 UC). Уведомление адресату — `NotificationDef` UI на
+ * `ReviewEvents.created`, не ER модуля.
  */
 export const PeerReviewModuleDef = ModuleDef.define({
   name: 'peer-review',

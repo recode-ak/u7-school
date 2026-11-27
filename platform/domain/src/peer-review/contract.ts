@@ -9,7 +9,7 @@ export {
   REVIEW_TEXT_MIN_LENGTH,
 } from './review/review.constants';
 export { ReviewErrors } from './review/review.errors';
-/** Кто: подписчик уведомления адресату (story бота). Зачем: событие первой записи отзыва. */
+/** Кто: уведомление UI `reviewReceived`. Зачем: событие первой записи отзыва. */
 export { ReviewEvents } from './review/review.events';
 /** Кто: stories и тесты бота. Зачем: направление отзывов и их снимки. */
 export type { ReviewDirection } from './review/review.state';
@@ -39,7 +39,7 @@ export {
 } from './review/uc/list-scope-reviews.uc';
 export { CreateStudentCampaignErDef } from './review-campaign/er/create-student-campaign.er';
 export { ReviewCampaignErrors } from './review-campaign/review-campaign.errors';
-/** Кто: ER создания кампании, адаптеры. Зачем: событие открытия окна. */
+/** Кто: ER создания кампании, адаптеры; уведомления приглашений UI. Зачем: событие открытия окна. */
 export { ReviewCampaignEvents } from './review-campaign/review-campaign.events';
 /** Кто: stories бота. Зачем: адресаты автора в окне. */
 export {

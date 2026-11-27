@@ -14,6 +14,7 @@ export class OpenSchoolBotViews {
     return AppChatViews.of(OpenSchoolBotUiAppDef, [
       schoolChatViews,
       coursesChatViews,
+      peerReviewChatViews,
     ]);
   }
 

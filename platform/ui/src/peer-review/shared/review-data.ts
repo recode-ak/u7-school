@@ -17,9 +17,15 @@ export const ReviewWindowStatus = v.pipe(
   ),
 );
 
+/** Роль участника отзыва: ментор потока или студент. */
+export const ReviewSide = v.pipe(
+  v.picklist(['mentor', 'student']),
+  v.description('Роль в отзыве: ментор потока или студент'),
+);
+
 /** Роль адресата для текстов: ментор потока или студент. */
 export const ReviewRecipientRole = v.pipe(
-  v.picklist(['mentor', 'student']),
+  ReviewSide,
   v.description('Роль адресата: ментор потока или студент'),
 );
 

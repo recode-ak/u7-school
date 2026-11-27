@@ -4,8 +4,11 @@ import {
   CourseWishScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
+  ReviewHubScreenDef,
+  ReviewInputScreenDef,
   SchoolHubScreenDef,
   SchoolReviewsScreenDef,
+  ScopeReviewsScreenDef,
   StreamInviteScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
@@ -73,6 +76,7 @@ describe('LegacyExits', () => {
     ['желания модуля', ModuleWishScreenDef],
     ['желания курса', CourseWishScreenDef],
     ['приглашения на поток', StreamInviteScreenDef],
+    ['хаба отзывов', ReviewHubScreenDef],
   ] as const;
 
   for (const [title, screen] of MAIN_MENU_SCREENS) {
@@ -124,6 +128,59 @@ describe('LegacyExits', () => {
       to: 'legacy',
       code: `stream:view-stream:enroll:${STREAM_ID}`,
     });
+  });
+
+  test('отзывы потока → «toStream» с потоком: передача в карточку потока', async () => {
+    const handoffs = new Handoffs();
+
+    const accepted = await exitsOf(handoffs).accept(
+      exitOf(ids.screen(ScopeReviewsScreenDef), 'toStream', {
+        streamId: STREAM_ID,
+      }),
+      testTrace(),
+    );
+
+    expect(accepted).toBe(true);
+    expect(handoffs.take(PEER)).toEqual({
+      to: 'legacy',
+      code: `stream:view-stream:view:${STREAM_ID}`,
+    });
+  });
+
+  test('отзывы потока → «toStream» без данных или с данными не по схеме: не принят, передачи нет', async () => {
+    const handoffs = new Handoffs();
+    const exits = exitsOf(handoffs);
+    const scope = ids.screen(ScopeReviewsScreenDef);
+
+    const answers = [
+      await exits.accept(exitOf(scope, 'toStream'), testTrace()),
+      await exits.accept(exitOf(scope, 'toStream', {}), testTrace()),
+      await exits.accept(
+        exitOf(scope, 'toStream', { streamId: 'не-uuid' }),
+        testTrace(),
+      ),
+      await exits.accept(
+        exitOf(scope, 'toStream', { streamId: 'a:b' }),
+        testTrace(),
+      ),
+    ];
+
+    expect(answers).toEqual([false, false, false, false]);
+    expect(handoffs.take(PEER)).toBeUndefined();
+  });
+
+  test('ввод отзыва → «sent» и «updated»: не принят — их исполняет беседа, передачи нет', async () => {
+    const handoffs = new Handoffs();
+    const exits = exitsOf(handoffs);
+    const input = ids.screen(ReviewInputScreenDef);
+
+    const answers = [
+      await exits.accept(exitOf(input, 'sent'), testTrace()),
+      await exits.accept(exitOf(input, 'updated'), testTrace()),
+    ];
+
+    expect(answers).toEqual([false, false]);
+    expect(handoffs.take(PEER)).toBeUndefined();
   });
 
   test('выход с данными не по схеме или без данных: не принят, передачи нет', async () => {
