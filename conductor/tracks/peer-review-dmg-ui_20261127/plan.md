@@ -1,0 +1,142 @@
+# План: `peer-review-dmg-ui_20261127` — контроллер `peer-review` на `dmg-ui`
+
+[Spec](./spec.md). Процесс — [workflow.md](../../workflow.md), роли — [agents.md](../../architecture/agents.md), режимы — [phase-modes.md](../../architecture/phase-modes.md). Гейт фазы — `bun run check`, `arch:check`, `dmg:check`, `graph` без нарушений.
+
+## Модели и усилие
+
+По Р-3 spec ([token-economy.md](../../architecture/token-economy.md) § 2).
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| Ф1 Спайк «беседа и текст» | Спайк — сработает ли ввод с полями из адреса, отказ схемы без потери контекста, черновик после ухода в старое; снимает только запуск | Opus | — | Opus (одноразовый тест) | — |
+| Ф2 Домен | Стандарт — контракт домена, граница доверия | Opus | Sonnet | Opus (`dmg-domain-author`) | Opus |
+| Ф2б `dmg-ui` (условная) | Стандарт — API пакета | Opus | Sonnet | Opus | Opus |
+| Ф3 `writeReviews` | Стандарт — первый экран с вводом текста, эталон для следующих | Opus | Sonnet | Sonnet (`dmg-ui-author`) | Opus |
+| Ф4 Отзывы потока и уведомления | По образцу (экран) + Стандарт (уведомления) | Opus | Sonnet | Sonnet; удаление старых сторис — flash | Opus |
+| Ф5 Мост | Стандарт — недоверенные код и текст | Opus | Sonnet | Sonnet | Opus (+ аудит) |
+| Ф6 Удаление и данные | По образцу — таблица TST-08 готова | Opus | — | flash; пересмотр e2e — Sonnet | Opus |
+| Ф7 Документы и итог | По образцу | — | — | Opus (оркестратор) | Opus |
+
+---
+
+## Фаза 1: Спайк «беседа и текст»
+
+- [ ] Task: Базовая линия — `bun run check`, `CI=true bun test`; числа — в `summary.md`
+- [ ] Task: Бриф Ф1–Ф2 (`dmg-tech-lead`): вопросы спайка, «было → стало», ID правил
+- [ ] Task: Спайк — одноразовый тест на `RuntimeKit` и беседе мессенджера, код выбрасывается
+    - [ ] а) действие `uc: createReview`: `campaignId`, `recipientId` — из адреса, `text` — от человека
+    - [ ] б) отказ схемы 10–3500 — переспрос без потери адреса и черновика
+    - [ ] в) экран-перезапись с длинным текущим текстом — CH-01, усечение
+    - [ ] г) черновик после `/start` в старое и возврата по ссылке — дефект ли самого `dmg-ui`
+- [ ] Task: Вывод спайка в бриф (да/нет по а–г); решение «Ф2б нужна или нет» (Р-4) записано
+- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Спайк' (Protocol in workflow.md)
+
+**Приёмка:** ответы а–г записаны в бриф; решение по Ф2б с причиной; базовая линия в `summary.md`.
+
+## Фаза 2: Домен `peer-review`
+
+- [ ] Task: Red (`dmg-test-designer`): пределы схемы поля `text`, экспорт констант в `contract`, `visible` UC
+- [ ] Task: Реализация (`dmg-domain-author`, Р-10)
+    - [ ] константы `REVIEW_TEXT_MIN_LENGTH` / `MAX_LENGTH` — в `contract`; `v.minLength`/`v.maxLength` у поля `text`
+    - [ ] судьба `validText` и `TEXT_INVALID` — по брифу; удалённые тесты — строкой TST-08 «что защищал → где покрыто»
+    - [ ] `visible: true` у `createReview`, `getMyReview`, `getMyCampaigns`, `getCampaignRecipients` — если UI-11 требует потребителя в той же фазе, перенос в Ф3 (бриф)
+    - [ ] комментарий-указатель у `listMyReviews` → `conductor/roadmap/my-profile.md`
+    - [ ] тесты состава модуля (перечни UC, ошибок, `visible`) — по `grep` на все `*.test.ts`
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Домен' (Protocol in workflow.md)
+
+**Приёмка:** `CI=true bun test platform/domain/src/peer-review backend/peer-review` зелёный; пределы — одно число (в `contract`); поле `text` с `minLength`/`maxLength`; гейт зелёный.
+
+## Фаза 2б (условная): `dmg-ui`
+
+Только если спайк Ф1 показал дефект самого пакета (Р-4). Иначе — вычеркнуть строкой в `summary.md`.
+
+- [ ] Task: Бриф в репо `dmg-ui` (порядок — `conductor/architecture/platform-edit.md`), решение `D-UI-N`
+- [ ] Task: Red-тесты пакета, реализация, документы, пример учебного проекта
+- [ ] Task: Тег и подъём u7-school — **с подтверждения Нурболата** (push и тег); номер решения в документах u7-school — после подъёма
+- [ ] Task: Conductor - User Manual Verification 'Фаза 2б: dmg-ui' (Protocol in workflow.md)
+
+**Приёмка:** тесты пакета зелёные, тег поставлен, `check` u7-school зелёный на новой версии.
+
+## Фаза 3: Описание и код — сторис `writeReviews`
+
+- [ ] Task: Бриф Ф3 (`dmg-tech-lead`): состав экранов, `leads`, перечень тестов, закрепляющих состав набора (`grep` по `*.test.ts`)
+- [ ] Task: Каркас `dmg-core gen` (`platform/ui/src/peer-review/`, `frontend/peer-review/{logic,chat}`) вместе с первым экраном (пустой модуль — UI-37)
+- [ ] Task: Red (`dmg-test-designer`): `RuntimeKit` и снимки
+    - [ ] хаб: страницы, возврат на ту же страницу, ✅, метрики `M/K (N дн.)`, тексты по паре «роль — исход»
+    - [ ] кампания: адресаты с ролью и ✅; единственный адресат из хаба — сразу ввод
+    - [ ] ввод и перезапись: 10–3500, усечение длинного текущего текста, `daysLeft 0`, `NOT_FOUND` — экран отказа с путём в хаб
+    - [ ] справка — экран с «Назад», `hint` ввода
+- [ ] Task: Реализация (`dmg-ui-author`): экраны хаб, кампания, ввод, справка; тексты профилей кампаний — в представления; подключение в набор и сборки оболочки
+- [ ] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`): лог без текста отзыва (ERR-07), адрес недоверенный
+- [ ] Task: Conductor - User Manual Verification 'Фаза 3: writeReviews' (Protocol in workflow.md)
+
+**Приёмка:** ФР-2, ФР-3 покрыты тестами и снимками; снимок перезаписи с длинным текстом проходит CH-01; в логах и снимках нет текста отзыва; без `legacy-ui`, `MdText`, `init(resolve)`, `!`-полей, `AsyncLocalStorage`; гейт зелёный.
+
+## Фаза 4: Отзывы потока и уведомления
+
+- [ ] Task: Red (`dmg-test-designer`): S07 (группировка по адресатам, лейбл исхода автора-студента, страницы целыми отзывами, выход «К потоку» с `streamId`); три уведомления (субъекту, ментору, «новый отзыв»)
+- [ ] Task: Реализация (`dmg-ui-author`): сторис `readScopeReviews`, три `NotificationDef` со ссылками (приглашение → кампания, новый отзыв → отзывы потока), получатели из события, без Telegram — пропуск
+- [ ] Task: В этой же фазе удалить `InviteStory`, `ReviewNotifyStory`, их тесты, `peer-review-notify.e2e.test.ts` — строками TST-08
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Отзывы потока и уведомления' (Protocol in workflow.md)
+
+**Приёмка:** приглашения и «новый отзыв» доходят ровно один раз (e2e); перезапись отзыва уведомления не даёт; ссылки открывают экраны; `grep "InviteStory|ReviewNotifyStory"` пуст; гейт зелёный.
+
+## Фаза 5: Мост `peer-review`
+
+- [ ] Task: Red (`dmg-test-designer`): мост-контроллер и e2e
+- [ ] Task: Реализация (`dmg-ui-author`)
+    - [ ] `PeerReviewBridgeController`, якорь `peer-review/bridge` в `BRIDGE_PATHS`
+    - [ ] кнопка меню «💬 Отзывы» — прежние `action`, `priority`; видна только при живых кампаниях (`getMyCampaigns`)
+    - [ ] коды: `peer-review:scope-reviews:view:<id>` → отзывы потока; `peer-review:campaign:list:<id>` → кампания; прочие и не uuid → хаб
+    - [ ] выходы «К потоку» (`streamId`) и главное меню — `LEGACY_EXIT_CODES`
+    - [ ] код кнопки карточки потока — в константы моста, импорт в `streams/view-stream.story.ts` (Р-11)
+- [ ] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Мост' (Protocol in workflow.md)
+
+**Приёмка:** e2e — «💬 Отзывы» карточки потока открывает отзывы, «К потоку» возвращает; кнопка меню только при живых кампаниях; текст после `/start` с экрана ввода не попадает в отзыв; `/link` на живом экране — беседе; гейт зелёный.
+
+## Фаза 6: Удаление и данные
+
+- [ ] Task: Таблица TST-08 до удаления (оркестратор): unit, 6 e2e `peer-review-*`, миры
+- [ ] Task: Перенос S08 из `ui-spec.md` в `conductor/roadmap/my-profile.md` — до удаления (Р-2)
+- [ ] Task: Удаление: `PeerReviewController`, сторис, `review-render.ts`, `campaign-profiles.ts`, `ui-spec.md`, `Routes.peerReview`, опция в `create-ui-app.ts`; перенос `testCallers` в `controllers/shared` (Р-11)
+- [ ] Task: `dmg-data-keeper`: сессии `data/bot` с якорями `peer-review`, снимки `data/conversations/` — только чтение копий
+- [ ] Task: Ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Удаление и данные' (Protocol in workflow.md)
+
+**Приёмка:** `grep "controllers/peer-review|PeerReviewController"` пуст; число тестов объяснено таблицей TST-08 без потери поведения (кроме S08 — Р-2); отчёт `data-keeper`; гейт зелёный.
+
+## Фаза 7: Документы и итог
+
+- [ ] Task: `roadmap/my-profile.md` — S08 полностью, ссылка на последний коммит со старым кодом и e2e; кандидат `[?]` в `tracks.md`
+- [ ] Task: `controller-to-dmg-ui.md` (образец экрана с вводом текста), `controllers-transition.md` (`peer-review` переведён), роль `dmg-ui-author` (итог пилота), `docs/ux.md` — при новой концепции
+- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph`, `docs:check`
+- [ ] Task: `summary.md` — «было → стало», «чего мост не воспроизводит», таблица TST-08, чек-лист ручной проверки на тестовом мире
+- [ ] Task: Финальное ревью (`dmg-reviewer`)
+- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Документы и итог' (Protocol in workflow.md)
+
+**Приёмка:** критерии 8 и 10 spec; финальный гейт зелёный, красные тесты разнесены по категориям workflow.
+
+## Покрытие критериев spec
+
+| Критерий | Фаза |
+|---|---|
+| 1. `grep` пуст | Ф6 |
+| 2. Тесты экранов, снимки, e2e на мосту | Ф3, Ф4, Ф5 |
+| 3. Запись, перезапись, отказ без потери контекста | Ф1, Ф2, Ф3 |
+| 4. Уведомления без дублей, ссылки | Ф4 |
+| 5. Отзывы потока и «К потоку» | Ф4, Ф5 |
+| 6. Кнопка меню при живых кампаниях | Ф5 |
+| 7. Текст после ухода в старое — не в отзыв | Ф5 |
+| 8. Заготовка «Мой профиль», указатель | Ф2, Ф6, Ф7 |
+| 9. Гейт | каждая фаза, Ф7 |
+| 10. `summary.md` | Ф7 |
+
+## Риски
+
+- Дубль уведомлений — старые сторис удаляются в Ф4, не позже.
+- Тесты, закрепляющие состав набора и UC (урок `courses`), — перечень в брифе Ф3.
+- Человек посреди ввода при выкатке получит меню, текст теряется — «чего мост не воспроизводит»; выкатка — с бэкапом.
+- `listScopeReviews` — `allowAll` по uuid потока (как сейчас) — отметка аудита, не блокер.
