@@ -161,7 +161,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - `grep -rE "WishInviteStory|WishConfirmedStory"` по `runners/` пуст; на `WishEvents.invited` и `confirmed` по одному подписчику UI;
 - снимки уведомлений и экрана приглашения; CH-01 зелёный.
 
-## Фаза 6: Мост, входы, ссылки в боте
+## Фаза 6: Мост, входы, ссылки в боте [checkpoint: cc870614c]
 
 Закрывает: Р-5, ФР-6, ФР-8, критерии 2 (e2e), 4, 5.
 
@@ -180,7 +180,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Вход по адресу из `Handoffs`, выходы с `data` в `LegacyExits`, `/start <код>` и `/link` в `UpdateRoutes`, якорь П-8, `FileLinkStore`, `link` в меню команд, сборка моста (П-14), `AGENTS.md` и `docs/backup.md` (Sonnet)
     - [x] e2e курсов — на мост-контроллере
 - [x] Task: Ревью и аудит (`dmg-reviewer` Opus `high`, `dmg-security-auditor`) — `error` нет; рост хранилища → `dmg-ui` `v0.10.2` (D-UI-132), u7-school `f574fcaac`; правки ревью — коммит после
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md) — cc870614c
 
 Критерии приёмки Ф6:
 - «➡️ Следующий модуль» и «🔁 Пройти модуль снова» фиксируют желание модуля (e2e);
