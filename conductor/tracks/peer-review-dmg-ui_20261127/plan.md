@@ -74,7 +74,7 @@
 
 **Приёмка:** ФР-2, ФР-3 покрыты тестами и снимками; снимок перезаписи с длинным текстом проходит CH-01; в логах и снимках нет текста отзыва; без `legacy-ui`, `MdText`, `init(resolve)`, `!`-полей, `AsyncLocalStorage`; гейт зелёный.
 
-## Фаза 4: Отзывы потока и уведомления
+## Фаза 4: Отзывы потока и уведомления [checkpoint: 399a6004d]
 
 - [x] Task: Бриф Ф4 (`dmg-tech-lead`): S07, три уведомления, порт выходов моста, удаление старых сторис — [slices/f4-scope-reviews-notifications.md](./slices/f4-scope-reviews-notifications.md) (958b4da)
 - [x] Task: Каркас и Def (`dmg-ui-author`): генератор, приложение и реестры, `LEGACY_EXIT_CODES` и `CONVERSATION_EXITS` (П-26 брифа; перенесено из Ф5) (e48050c)
@@ -82,7 +82,7 @@
 - [x] Task: Реализация (`dmg-ui-author`): сторис `readScopeReviews`, три `NotificationDef` со ссылками (приглашение → кампания, новый отзыв → отзывы потока), получатели из события, без Telegram — пропуск (e48050c)
 - [x] Task: В этой же фазе удалить `InviteStory`, `ReviewNotifyStory`, их тесты, `peer-review-notify.e2e.test.ts`, переписать `peer-review-campaign.e2e.test.ts` (П-31) — строками TST-08 (e48050c)
 - [x] Task: Ревью (`dmg-reviewer`) (e48050c)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Отзывы потока и уведомления' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: Отзывы потока и уведомления' (Protocol in workflow.md)
 
 **Приёмка:** приглашения и «новый отзыв» доходят ровно один раз (e2e); перезапись отзыва уведомления не даёт; ссылки открывают экраны; `grep "InviteStory|ReviewNotifyStory"` по `controllers/peer-review` и `tests` пуст (у `questionnaire` свой `InviteStory`); гейт зелёный.
 
