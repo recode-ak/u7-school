@@ -89,6 +89,7 @@
 
 ## Связанные документы
 
+- [school.md](../../platform/domain/docs/school.md) — концепция школы как места: две группы, тема потока, основания членства, свойства.
 - [school-config](../archive/school-config_20260928/spec.md) — тип `School`, резолвер школы.
 - хаб «Школа» (трек `school-hub_20260928`, архив).
 - [content-management](./content-management.md) — CRUD курсов авторами, видимость.
