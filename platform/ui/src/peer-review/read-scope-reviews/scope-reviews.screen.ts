@@ -1,72 +1,57 @@
 import {
+  GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
   REVIEW_TEXT_MAX_LENGTH,
-  StudentOutcomeSchema,
 } from '@u7-scl/domain/peer-review/contract';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import {
+  GetStreamMembersUcDef,
+  GetStreamUcDef,
+} from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { ReviewSide, reviewCount } from '../shared/review-data';
+import { ReviewCard } from '../shared/review-card';
+import { reviewCount } from '../shared/review-data';
 import { STREAM_A, STREAM_TITLE } from '../shared/review-examples';
 
-const review = v.object({
-  author: v.optional(
-    v.pipe(v.string(), v.description('Имя автора; нет — профиль не найден')),
-  ),
-  authorRole: ReviewSide,
-  authorOutcome: v.optional(StudentOutcomeSchema),
-  text: F.sensitive(v.pipe(v.string(), v.description('Текст отзыва'))),
-});
-
-const group = v.object({
-  name: v.optional(
-    v.pipe(v.string(), v.description('Имя адресата; нет — профиль не найден')),
-  ),
-  role: ReviewSide,
-  reviews: v.pipe(
-    v.array(review),
-    v.description('Отзывы адресату на странице, по времени'),
-  ),
-});
-
-/** Адрес примеров: поток и страница. */
+/** Адрес примеров: поток и номер карточки. */
 const at = (page: number) => ({ streamId: STREAM_A, page });
 
 const MENTOR_NAME = 'Алексей Ментор';
 const STUDENT_NAME = 'Иван Студентов';
+const PEER_NAME = 'Ольга Студентова';
 
-/** Длинное имя для худших примеров (45 знаков; в примерах режется до 40). */
-const LONG_NAME = 'Константин Александрович Вымышленный-Примеров';
+/** Длинное имя для худшего примера (40 знаков — предел имени). */
+const LONG_NAME = 'Константин Александрович Вымышленный-Прим';
 
-/** Страница из восьми отзывов по ~350 знаков: каждый — новый адресат. */
-const FULL_PAGE_REVIEWS = Array.from({ length: 8 }, (_, i) => ({
-  name: `${LONG_NAME.slice(0, 40)} ${i + 1}`,
-  role: 'student' as const,
-  reviews: [
-    {
-      author: `${LONG_NAME.slice(0, 40)} ${i + 9}`,
-      authorRole: 'student' as const,
-      authorOutcome: 'completed_passed' as const,
-      text: `Отзыв ${i + 1}. ${'Работать вместе было полезно и приятно. '.repeat(9)}`.slice(
-        0,
-        350,
-      ),
-    },
-  ],
-}));
+/** Время отзыва примеров: 20.09.2026 10:00 UTC. */
+const AT = Date.UTC(2026, 8, 20, 10, 0);
+
+/** Отзыв субъекта о менторе: повод — итог автора. */
+const TO_MENTOR = {
+  occasion: {
+    context: 'stream_fate',
+    subject: STUDENT_NAME,
+    subjectOutcome: 'completed_passed',
+  },
+  writtenAt: AT,
+  author: { name: STUDENT_NAME, role: 'student', status: 'completed_passed' },
+  recipient: { name: MENTOR_NAME, role: 'mentor' },
+  text: 'Объясняет понятно, всегда на связи.',
+} as const;
 
 /**
- * Отзывы потока S07: страницы целыми отзывами по бюджету текста, внутри —
- * группы по адресатам; прочитать их можно у любого потока по адресу.
- * Выход «К потоку» принимает мост старого механизма.
+ * Отзывы потока S07, по одной карточке: номер карточки — параметр адреса,
+ * новые сверху; номер за концом — последняя карточка. Ссылка уведомления
+ * открывает карточку своего отзыва (`reviewId`). Выход «К потоку» принимает
+ * мост старого механизма.
  */
 export const ScopeReviewsScreenDef = ScreenDef.define({
   name: 'scopeReviews',
   label: '💬 Отзывы потока',
   description:
-    'Отзывы потока, сгруппированные по адресатам: роли, исход автора-студента, листание страницами.',
+    'Отзывы потока по одному: повод, дата, автор и адресат с ролью и статусом, листание.',
   hint: 'Прочитай, что участники потока написали друг о друге',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -74,34 +59,35 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
       v.number(),
       v.integer(),
       v.minValue(0),
-      v.description('Номер страницы отзывов, с нуля'),
+      v.description('Номер карточки отзыва, с нуля'),
+    ),
+    reviewId: v.optional(
+      F.uuid('отзыва, чью карточку открыть; номер тогда не важен'),
     ),
   }),
-  reads: [GetStreamUcDef, ListScopeReviewsUcDef, GetUsersByIdsUcDef],
+  reads: [
+    GetStreamUcDef,
+    ListScopeReviewsUcDef,
+    GetReviewOccasionsUcDef,
+    GetStreamMembersUcDef,
+    GetUsersByIdsUcDef,
+  ],
   data: v.object({
     title: v.pipe(v.string(), v.description('Название потока')),
-    page: reviewCount('Фактический номер показанной страницы, с нуля'),
-    pages: v.pipe(
-      v.number(),
-      v.integer(),
-      v.minValue(1),
-      v.description('Число страниц (пустой список — одна пустая страница)'),
-    ),
-    groups: v.pipe(
-      v.array(group),
-      v.description('Группы по адресатам страницы, в порядке первого отзыва'),
-    ),
+    review: v.optional(ReviewCard),
+    index: reviewCount('Фактический номер показанной карточки, с нуля'),
+    total: reviewCount('Число отзывов потока'),
   }),
   actions: {
     prev: {
       label: '◀️ Пред.',
-      description: 'Предыдущая страница отзывов.',
-      hint: 'Вернуться к предыдущим отзывам',
+      description: 'Предыдущий отзыв.',
+      hint: 'Вернуться к более новому отзыву',
     },
     next: {
       label: 'След. ▶️',
-      description: 'Следующая страница отзывов.',
-      hint: 'Показать следующие отзывы',
+      description: 'Следующий отзыв.',
+      hint: 'Показать более ранний отзыв',
     },
     toStream: {
       label: '⬅️ К потоку',
@@ -121,98 +107,77 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
       label: 'Отзывов нет',
       description: 'Об участниках потока ещё не писали.',
       params: at(0),
-      data: { title: STREAM_TITLE, page: 0, pages: 1, groups: [] },
+      data: { title: STREAM_TITLE, index: 0, total: 0 },
     },
-    grouped: {
-      label: 'Два адресата',
+    toMentor: {
+      label: 'Студент о менторе',
       description:
-        'Ментор и студент; авторы с исходами и ментор без исхода, одна страница.',
+        'Единственный отзыв: автор — студент, чей итог открыл кампанию; без листания.',
       params: at(0),
-      data: {
-        title: STREAM_TITLE,
-        page: 0,
-        pages: 1,
-        groups: [
-          {
-            name: MENTOR_NAME,
-            role: 'mentor',
-            reviews: [
-              {
-                author: STUDENT_NAME,
-                authorRole: 'student',
-                authorOutcome: 'completed_passed',
-                text: 'Объясняет понятно, всегда на связи.',
-              },
-              {
-                author: 'Ольга Студентова',
-                authorRole: 'student',
-                authorOutcome: 'dropped',
-                text: 'Хотелось бы больше практики на занятиях.',
-              },
-            ],
-          },
-          {
-            name: STUDENT_NAME,
-            role: 'student',
-            reviews: [
-              {
-                author: MENTOR_NAME,
-                authorRole: 'mentor',
-                text: 'Рос от занятия к занятию, стоит подтянуть тесты.',
-              },
-            ],
-          },
-        ],
-      },
+      data: { title: STREAM_TITLE, review: TO_MENTOR, index: 0, total: 1 },
     },
-    paged: {
-      label: 'Вторая из трёх',
-      description: 'Средняя страница: листание в обе стороны.',
+    toClassmate: {
+      label: 'Студент об одногруппнике',
+      description:
+        'Средняя карточка: адресат-одногруппник со статусом «учится», листание в обе стороны.',
       params: at(1),
       data: {
         title: STREAM_TITLE,
-        page: 1,
-        pages: 3,
-        groups: [
-          {
+        review: {
+          ...TO_MENTOR,
+          occasion: { ...TO_MENTOR.occasion, subjectOutcome: 'dropped' },
+          author: { name: STUDENT_NAME, role: 'student', status: 'dropped' },
+          recipient: { name: PEER_NAME, role: 'student', status: 'studying' },
+          text: 'Надёжный напарник по проекту.',
+        },
+        index: 1,
+        total: 3,
+      },
+    },
+    toStudent: {
+      label: 'Ментор о студенте',
+      description:
+        'Последняя карточка: автор — ментор, адресат — студент, чей итог открыл кампанию.',
+      params: at(2),
+      data: {
+        title: STREAM_TITLE,
+        review: {
+          ...TO_MENTOR,
+          occasion: {
+            ...TO_MENTOR.occasion,
+            subjectOutcome: 'completed_not_passed',
+          },
+          author: { name: MENTOR_NAME, role: 'mentor' },
+          recipient: {
             name: STUDENT_NAME,
             role: 'student',
-            reviews: [
-              {
-                author: 'Ольга Студентова',
-                authorRole: 'student',
-                authorOutcome: 'completed_not_passed',
-                text: 'Надёжный напарник по проекту.',
-              },
-            ],
+            status: 'completed_not_passed',
           },
-        ],
+          text: 'Рос от занятия к занятию, стоит подтянуть тесты.',
+        },
+        index: 2,
+        total: 3,
       },
     },
     unknownNames: {
       label: 'Имена неизвестны',
-      description: 'Профили адресата и автора не найдены.',
+      description:
+        'Профили автора, адресата и субъекта не найдены, повода нет.',
       params: at(0),
       data: {
         title: STREAM_TITLE,
-        page: 0,
-        pages: 1,
-        groups: [
-          {
-            role: 'student',
-            reviews: [
-              {
-                authorRole: 'student',
-                authorOutcome: 'never_started',
-                text: 'Так и не вышел на связь.',
-              },
-            ],
-          },
-        ],
+        review: {
+          writtenAt: AT,
+          author: { role: 'student', status: 'never_started' },
+          recipient: { role: 'student' },
+          text: 'Так и не вышел на связь.',
+        },
+        index: 0,
+        total: 1,
       },
     },
-    longSingle: {
-      label: 'Один предельный отзыв',
+    longest: {
+      label: 'Предельный отзыв',
       description:
         'Худший случай длины: текст предельной длины, длинные имена и название потока.',
       params: at(0),
@@ -221,36 +186,25 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
           0,
           80,
         ),
-        page: 0,
-        pages: 1,
-        groups: [
-          {
-            name: LONG_NAME.slice(0, 40),
-            role: 'student',
-            reviews: [
-              {
-                author: LONG_NAME.slice(0, 40),
-                authorRole: 'student',
-                authorOutcome: 'completed_passed',
-                text: 'Слово '
-                  .repeat(REVIEW_TEXT_MAX_LENGTH)
-                  .slice(0, REVIEW_TEXT_MAX_LENGTH),
-              },
-            ],
+        review: {
+          occasion: {
+            context: 'stream_fate',
+            subject: LONG_NAME,
+            subjectOutcome: 'completed_not_passed',
           },
-        ],
-      },
-    },
-    fullPage: {
-      label: 'Полная страница',
-      description:
-        'Худший случай числа отзывов: восемь на странице, каждый — новый адресат.',
-      params: at(0),
-      data: {
-        title: STREAM_TITLE,
-        page: 0,
-        pages: 2,
-        groups: FULL_PAGE_REVIEWS,
+          writtenAt: AT,
+          author: {
+            name: LONG_NAME,
+            role: 'student',
+            status: 'completed_not_passed',
+          },
+          recipient: { name: LONG_NAME, role: 'student', status: 'studying' },
+          text: 'Слово '
+            .repeat(REVIEW_TEXT_MAX_LENGTH)
+            .slice(0, REVIEW_TEXT_MAX_LENGTH),
+        },
+        index: 4,
+        total: 12,
       },
     },
   },

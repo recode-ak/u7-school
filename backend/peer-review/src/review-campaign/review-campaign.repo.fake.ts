@@ -20,6 +20,8 @@ export class ReviewCampaignRepoFake
   }
 
   findById = async (uuid: string) => this.restored(uuid);
+  findByIds = async (uuids: readonly string[]) =>
+    uuids.flatMap((uuid) => this.where((s) => s.uuid === uuid));
   findBySubject = async (scopeId: string, subjectId: string) =>
     this.where((s) => s.scopeId === scopeId && s.subjectId === subjectId)[0];
   findActiveBySubject = this.unanswered<

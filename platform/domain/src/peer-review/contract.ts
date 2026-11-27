@@ -51,6 +51,11 @@ export {
   GetMyCampaignsUcDef,
   type MyCampaignCard,
 } from './review-campaign/uc/get-my-campaigns.uc';
+/** Кто: экраны чтения отзывов. Зачем: повод отзыва в карточке. */
+export {
+  GetReviewOccasionsUcDef,
+  type ReviewOccasions,
+} from './review-campaign/uc/get-review-occasions.uc';
 /** Кто: описание UI отзывов. Зачем: схемы данных экранов. */
 export {
   type CampaignAuthorRole,

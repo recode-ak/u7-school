@@ -29,6 +29,7 @@ export class ScopeReviewsDqs {
       group.reviews.push({
         reviewId: r.uuid,
         scopeId: r.scopeId,
+        campaignId: r.campaignId,
         authorId: r.authorId,
         direction: r.direction,
         ...(r.authorOutcome ? { authorOutcome: r.authorOutcome } : {}),

@@ -11,6 +11,7 @@ import { CreateStudentCampaignEr } from './review-campaign/er/create-student-cam
 import type { ReviewCampaignRepo } from './review-campaign/review-campaign.repo';
 import { GetCampaignRecipientsUc } from './review-campaign/uc/get-campaign-recipients.uc';
 import { GetMyCampaignsUc } from './review-campaign/uc/get-my-campaigns.uc';
+import { GetReviewOccasionsUc } from './review-campaign/uc/get-review-occasions.uc';
 // gen:defs:imports
 
 /**
@@ -34,6 +35,7 @@ export const peerReviewMap = {
     listMyReviews: ListMyReviewsUc,
     listScopeReviews: ListScopeReviewsUc,
     listScopeFacts: ListScopeFactsUc,
+    getReviewOccasions: GetReviewOccasionsUc,
     // gen:defs:useCases
   },
   reactions: {

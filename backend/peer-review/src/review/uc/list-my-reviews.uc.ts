@@ -42,6 +42,7 @@ export class ListMyReviewsUc extends UseCaseFromDef<
       .map((r) => ({
         reviewId: r.uuid,
         scopeId: r.scopeId,
+        campaignId: r.campaignId,
         authorId: r.authorId,
         direction: r.direction,
         ...(r.authorOutcome ? { authorOutcome: r.authorOutcome } : {}),

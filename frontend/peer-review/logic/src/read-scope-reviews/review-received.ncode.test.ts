@@ -104,14 +104,18 @@ describe('reviewReceived — данные', () => {
 });
 
 describe('reviewReceived — ссылка', () => {
-  test('отзывы потока из scopeId, первая страница', () => {
+  test('карточка этого отзыва в отзывах потока из scopeId', () => {
     const data = {
       name: 'Пётр Одногруппников',
       relation: 'classmate',
     } as const;
 
     expect(code.links(data, payloadOf())).toEqual([
-      ScopeReviewsScreenDef.at({ streamId: STREAM_1, page: 0 }),
+      ScopeReviewsScreenDef.at({
+        streamId: STREAM_1,
+        page: 0,
+        reviewId: REVIEW,
+      }),
     ]);
   });
 });

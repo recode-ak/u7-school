@@ -11,9 +11,10 @@ import { CreateStudentCampaignErDef } from './review-campaign/er/create-student-
 import { ReviewCampaignArDef } from './review-campaign/review-campaign.ar';
 import { GetCampaignRecipientsUcDef } from './review-campaign/uc/get-campaign-recipients.uc';
 import { GetMyCampaignsUcDef } from './review-campaign/uc/get-my-campaigns.uc';
+import { GetReviewOccasionsUcDef } from './review-campaign/uc/get-review-occasions.uc';
 
 /**
- * Модуль взаимных проверок: кампании отзывов (агрегат, 2 UC, ER) и отзывы
+ * Модуль взаимных проверок: кампании отзывов (агрегат, 3 UC, ER) и отзывы
  * (агрегат, 5 UC). Уведомление адресату — `NotificationDef` UI на
  * `ReviewEvents.created`, не ER модуля.
  */
@@ -26,6 +27,7 @@ export const PeerReviewModuleDef = ModuleDef.define({
   useCases: [
     GetMyCampaignsUcDef,
     GetCampaignRecipientsUcDef,
+    GetReviewOccasionsUcDef,
     CreateReviewUcDef,
     GetMyReviewUcDef,
     ListMyReviewsUcDef,

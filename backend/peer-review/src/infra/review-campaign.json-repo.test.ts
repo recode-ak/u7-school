@@ -91,6 +91,22 @@ describe('ReviewCampaignJsonRepo: save и поиск', () => {
     expect(await repo.findBySubject(IDS.scope2, IDS.alice)).toBeUndefined();
   });
 
+  test('findByIds: в порядке входа, неизвестный id пропущен', async () => {
+    const repo = new ReviewCampaignJsonRepo(path('by-ids.json'));
+    const first = make({ subjectId: IDS.alice });
+    const second = make({ subjectId: IDS.bob });
+    await repo.save(first);
+    await repo.save(second);
+
+    const found = await repo.findByIds([
+      second.uuid,
+      crypto.randomUUID(),
+      first.uuid,
+    ]);
+
+    expect(found.map((ar) => ar.uuid)).toEqual([second.uuid, first.uuid]);
+  });
+
   test('дубль ключа (scopeId, subjectId) с другим uuid — VersionConflict, файл не изменён', async () => {
     const repo = new ReviewCampaignJsonRepo(path('unique.json'));
     await repo.save(make());

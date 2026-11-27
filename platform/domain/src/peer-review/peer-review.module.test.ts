@@ -3,7 +3,7 @@ import { normalize } from 'dmg-core/graph';
 import { PeerReviewModuleDef } from './peer-review.module';
 
 describe('PeerReviewModuleDef — состав', () => {
-  it('7 UC, ER кампаний, dependsOn user и stream', () => {
+  it('8 UC, ER кампаний, dependsOn user и stream', () => {
     const n = normalize(PeerReviewModuleDef);
     expect(n).toMatchObject({
       dependsOn: ['user', 'stream'],
@@ -14,6 +14,7 @@ describe('PeerReviewModuleDef — состав', () => {
       [
         'getMyCampaigns',
         'getCampaignRecipients',
+        'getReviewOccasions',
         'createReview',
         'getMyReview',
         'listMyReviews',

@@ -1,42 +1,26 @@
+import { LocalZone } from '@u7-scl/kernel';
 import { ScopeReviewsScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import {
-  OUTCOME_LABELS,
-  SIDE_LABELS,
-  UNKNOWN_NAME,
-} from '../shared/review-texts';
+import { ReviewCardText } from '../shared/review-card-text';
 
 /** Пустой поток. */
 const EMPTY_TEXT = '💬 Отзывов по потоку пока нет.';
 
 /**
- * Отзывы потока в беседе: заголовок с названием потока и «· Стр. i/N» при
- * нескольких страницах, шапка адресата один раз на группу, под ней отзывы с
- * подписью автора — роль и (у автора-студента) исход.
+ * Отзывы потока в беседе: заголовок с названием потока и «· i/N» при
+ * нескольких отзывах, под ним — карточка одного отзыва.
  */
 export const ScopeReviewsView = ScreenPresenter.of(ScopeReviewsScreenDef, {
-  render: ({ data }, kit) => {
+  render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(ScopeReviewsScreenDef.label);
-    if (data.groups.length === 0) return kit.message(EMPTY_TEXT, kit.options);
+    if (data.review === undefined) return kit.message(EMPTY_TEXT, kit.options);
     const text = new TextBuilder().bold('💬 Отзывы');
-    if (data.pages > 1) text.text(` · Стр. ${data.page + 1}/${data.pages}`);
     text.text(` — поток «${data.title}»`);
-    for (const group of data.groups) {
-      text
-        .paragraph()
-        .text(`👤 ${group.name ?? UNKNOWN_NAME} (${SIDE_LABELS[group.role]}):`);
-      for (const review of group.reviews) {
-        const outcome =
-          review.authorOutcome === undefined
-            ? ''
-            : ` · ${OUTCOME_LABELS[review.authorOutcome]}`;
-        text
-          .line()
-          .text(
-            `«${review.text}» — ${review.author ?? UNKNOWN_NAME} (${SIDE_LABELS[review.authorRole]}${outcome})`,
-          );
-      }
-    }
+    if (data.total > 1) text.text(` · ${data.index + 1}/${data.total}`);
+    new ReviewCardText(LocalZone.of(context.timeZone)).appendTo(
+      text,
+      data.review,
+    );
     return kit.message(text.build(), kit.options);
   },
 });

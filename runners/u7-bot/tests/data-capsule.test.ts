@@ -78,7 +78,10 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     await world.cleanup();
   });
 
-  test('«След. ▶️» на отзывах из капсулы правит то же сообщение — отзыв 2/3', async () => {
+  // Вид экрана отзывов сменился намеренно (0.7.0, общая карточка отзыва):
+  // первое нажатие на старом сообщении — «Экран обновился.» и свежий вид той
+  // же карточки (D-UI-46), второе листает. Решение Нурболата, 2026-11-27.
+  test('«След. ▶️» на отзывах из капсулы правит то же сообщение — «Экран обновился.», затем отзыв 2/3', async () => {
     const school = world.person(SCHOOL_TG);
     const reviews = school.last();
     expect(reviews.text).toContain('Отзывы о школе · 1/3');
@@ -87,6 +90,12 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
 
     expect(lineOf(school, reviews.message_id)?.edits).toBe(1);
     expect(school.last().message_id).toBe(reviews.message_id);
+    expect(school.last().text).toContain('Экран обновился.');
+    expect(school.last().text).toContain('Отзывы о школе · 1/3');
+
+    await school.press('След. ▶️');
+
+    expect(lineOf(school, reviews.message_id)?.edits).toBe(2);
     expect(school.last().text).toContain('Отзывы о школе · 2/3');
   });
 

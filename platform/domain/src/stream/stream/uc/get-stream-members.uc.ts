@@ -6,7 +6,8 @@ import { StreamArDef } from '../stream.ar';
 /**
  * Состав потока для других модулей: ментор и студенты со статусами; `roster` —
  * отставание по каждому (медиана — по учащимся). Потока нет — `undefined`.
- * `allowAll`: вызывают система и экраны без прав.
+ * `allowAll`: вызывают система и экраны без прав; виден человеку — статусы
+ * студентов показывают карточка потока и карточка отзыва.
  */
 export const GetStreamMembersUcDef = UseCaseDef.define({
   name: 'getStreamMembers',
@@ -16,6 +17,7 @@ export const GetStreamMembersUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['system', 'user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     streamId: F.uuid('потока'),

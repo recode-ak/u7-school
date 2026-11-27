@@ -38,6 +38,7 @@ const COMMUNITY = 'openSchoolUi/school/schoolCommunity';
 const APP = 'openSchoolBot';
 const LIST_STREAMS = 'open-school/stream/listStreams';
 const LIST_SCOPE_REVIEWS = 'open-school/peer-review/listScopeReviews';
+const GET_REVIEW_OCCASIONS = 'open-school/peer-review/getReviewOccasions';
 const GET_USERS_BY_IDS = 'open-school/user/getUsersByIds';
 
 describe('граф open-school: UI школы', () => {
@@ -72,7 +73,7 @@ describe('граф open-school: UI школы', () => {
     });
   });
 
-  test('reads — хаб к getUsersByIds, сведения — ни к чему, отзывы — к трём UC', () => {
+  test('reads — хаб к getUsersByIds, сведения — ни к чему, отзывы — к четырём UC', () => {
     const built = graph();
     const reads = (from: string) =>
       built
@@ -84,7 +85,12 @@ describe('граф open-school: UI школы', () => {
     expect(reads(INFO)).toEqual([]);
     expect(reads(COMMUNITY)).toEqual([]);
     expect(reads(REVIEWS)).toEqual(
-      [GET_USERS_BY_IDS, LIST_SCOPE_REVIEWS, LIST_STREAMS].sort(),
+      [
+        GET_USERS_BY_IDS,
+        LIST_SCOPE_REVIEWS,
+        GET_REVIEW_OCCASIONS,
+        LIST_STREAMS,
+      ].sort(),
     );
   });
 });

@@ -39,7 +39,7 @@ export class StreamFateProfile implements CampaignProfile {
   }
 
   hubMentorLabel(no: number, subjectName: string | undefined): string {
-    return `${no}. Отзыв об ${subjectName ?? 'студенте'}`;
+    return `${no}. Отзыв: ${subjectName ?? 'студент'}`;
   }
 
   hubCardText(

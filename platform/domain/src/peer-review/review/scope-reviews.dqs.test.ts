@@ -55,6 +55,7 @@ describe('ScopeReviewsDqs.groupByRecipient', () => {
     expect(bob.reviews[0]).toEqual({
       reviewId: 'aaaaaaaa-aaaa-4aaa-8aaa-000000000003',
       scopeId: SCOPE,
+      campaignId: '11111111-1111-4111-8111-111111111111',
       authorId: MENTOR,
       direction: 'mentor_student',
       text: 'Текст отзыва достаточной длины.',

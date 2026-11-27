@@ -25,7 +25,7 @@ const RELATIONS: Readonly<Record<ReviewDirection, Relation>> = {
   mentor_student: 'mentor',
 };
 
-/** Код `reviewReceived`: имя автора читается от имени адресата, роль — из направления; ссылка — отзывы потока. */
+/** Код `reviewReceived`: имя автора читается от имени адресата, роль — из направления; ссылка — карточка этого отзыва в отзывах потока. */
 export class ReviewReceivedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
     const created = payload as Payload;
@@ -44,6 +44,12 @@ export class ReviewReceivedNotificationCode extends NotificationCode<Note> {
 
   override links(_data: unknown, payload: unknown): readonly Address[] {
     const created = payload as Payload;
-    return [ScopeReviewsScreenDef.at({ streamId: created.scopeId, page: 0 })];
+    return [
+      ScopeReviewsScreenDef.at({
+        streamId: created.scopeId,
+        page: 0,
+        reviewId: created.reviewId,
+      }),
+    ];
   }
 }

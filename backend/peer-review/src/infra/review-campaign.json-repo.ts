@@ -38,6 +38,14 @@ export class ReviewCampaignJsonRepo
     return row && ReviewCampaignAr.restore(row);
   }
 
+  async findByIds(uuids: readonly string[]): Promise<ReviewCampaignAr[]> {
+    const rows = await this.rows();
+    return uuids.flatMap((uuid) => {
+      const row = rows.find((r) => r.uuid === uuid);
+      return row ? [ReviewCampaignAr.restore(row)] : [];
+    });
+  }
+
   async findBySubject(
     scopeId: string,
     subjectId: string,

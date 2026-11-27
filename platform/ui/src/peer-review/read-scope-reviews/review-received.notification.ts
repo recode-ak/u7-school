@@ -14,7 +14,7 @@ export const ReviewReceivedNotificationDef = NotificationDef.define({
   name: 'reviewReceived',
   label: 'Новый отзыв',
   description:
-    'Адресату сообщают, что о нём написали отзыв: автор и его роль, сам отзыв — на экране отзывов потока.',
+    'Адресату сообщают, что о нём написали отзыв: автор и его роль; ссылка открывает карточку этого отзыва.',
   event: ReviewEvents.created,
   recipients: { from: 'payload', fields: ['recipientId'] },
   reads: [GetUsersByIdsUcDef],

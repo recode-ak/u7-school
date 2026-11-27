@@ -22,6 +22,7 @@ export type ReviewFilter = v.InferOutput<typeof ReviewFilterSchema>;
 export const ReviewSnapshotSchema = v.object({
   reviewId: F.uuid('отзыва'),
   scopeId: F.uuid('скоупа'),
+  campaignId: F.uuid('кампании — повод отзыва'),
   authorId: F.uuid('автора'),
   direction: ReviewDirectionSchema,
   authorOutcome: v.optional(StudentOutcomeSchema),

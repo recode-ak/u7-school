@@ -31,6 +31,10 @@ export { PeerReviewUiModuleDef } from './peer-review/peer-review.ui-module';
 export { ReadScopeReviewsStoryDef } from './peer-review/read-scope-reviews/read-scope-reviews.story';
 export { ReviewReceivedNotificationDef } from './peer-review/read-scope-reviews/review-received.notification';
 export { ScopeReviewsScreenDef } from './peer-review/read-scope-reviews/scope-reviews.screen';
+export {
+  ReviewCard,
+  ReviewPersonStatus,
+} from './peer-review/shared/review-card';
 export { MentorInvitedNotificationDef } from './peer-review/write-reviews/mentor-invited.notification';
 export { ReviewCampaignScreenDef } from './peer-review/write-reviews/review-campaign.screen';
 export { ReviewGuideScreenDef } from './peer-review/write-reviews/review-guide.screen';

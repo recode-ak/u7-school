@@ -79,10 +79,12 @@ describe('E2E: школа на мосте перехода', () => {
     const first = guest.lines().find((l) => l.message_id === hub.message_id);
     const card = first?.text ?? '';
     expect(card).toMatch(/1\/\d+/);
-    expect(card).toContain('👨‍🏫 Ментор: ');
-    expect(card).toContain('👤 От: ');
-    expect(card).toContain('(студент · ');
-    expect(card).toContain('📚 Поток: JS Core');
+    expect(card).toContain('🎯 Повод: итог учёбы — ');
+    expect(card).toContain('✍️ От: ');
+    expect(card).toContain('(студент, ');
+    expect(card).toContain('👤 Кому: ');
+    expect(card).toContain('(ментор)');
+    expect(card).toContain('📚 Поток: «JS Core');
     expect(card).toMatch(/\d{2}\.\d{2}\.\d{4}/);
     expect(card).toContain('💬 «');
 
@@ -175,9 +177,9 @@ describe('E2E: школа на мосте перехода', () => {
     await guest.press('💬 Отзывы');
 
     const text = guest.last().text;
-    expect(text).toContain('👨‍🏫 Ментор: неизвестно');
-    expect(text).toContain('👤 От: неизвестно');
-    expect(text).toContain('📚 Поток: JS Core');
+    expect(text).toContain('✍️ От: неизвестно (студент');
+    expect(text).toContain('👤 Кому: неизвестно (ментор)');
+    expect(text).toContain('📚 Поток: «JS Core');
     expect(text).toContain('Отзыв без имён');
   });
 });

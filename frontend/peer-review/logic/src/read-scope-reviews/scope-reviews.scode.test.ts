@@ -1,18 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
-  REVIEW_TEXT_MAX_LENGTH,
   type ReviewDirection,
   type StudentOutcome,
 } from '@u7-scl/domain/peer-review/contract';
-import { StreamErrors } from '@u7-scl/domain/stream/contract';
+import {
+  GetStreamMembersUcDef,
+  StreamErrors,
+} from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ScopeReviewsScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  campaignId,
   MENTOR,
+  NAMES,
   PEER_A,
   PEER_B,
   ReviewWorld,
@@ -20,70 +25,121 @@ import {
   STREAM_1,
   STREAM_TITLE,
   SUBJECT,
-  SUBJECT_2,
 } from '../peer-review-campaigns.test-kit';
 import { PeerReviewTestSet } from '../peer-review-test-set.test-kit';
-import { ScopeReviewsScreenCode } from './scope-reviews.scode';
 
-// Код отзывов потока S07: страницы целыми отзывами по бюджету текста и числу
-// отзывов (константы кода экрана), внутри страницы — группы по адресатам в
-// порядке выхода UC; роли считает код из `direction`; имена читаются одним
-// запросом только по людям страницы. Поток читается первым: отказ — отказ
-// экрана без чтения отзывов. Листание — свой адрес, «К потоку» — выход.
+// Код отзывов потока S07: по одной карточке, новые сверху. Чтения: поток,
+// отзывы, повод показанного отзыва, состав потока (только если адресат —
+// одногруппник), имена автора, адресата и субъекта одним запросом. Статус
+// адресата: субъект — исход кампании, одногруппник — статус в потоке сейчас.
+// Листание — свой адрес от фактического номера, «К потоку» — выход.
 
 const trace = requestTrace('r-act');
 
 const SCREEN = 'openSchoolUi/peer-review/scopeReviews';
 const STREAM_MISSING = '00000000-0000-4000-8000-0000000d0099';
+const CAMPAIGN = campaignId(1);
 const AT = Date.UTC(2026, 10, 20, 10);
-
-const BUDGET = ScopeReviewsScreenCode.PAGE_TEXT_BUDGET;
-const MAX_REVIEWS = ScopeReviewsScreenCode.PAGE_MAX_REVIEWS;
 
 type Scope = DataOf<typeof ScopeReviewsScreenDef>;
 
-/** Отзыв в ответе `listScopeReviews`; что не задано — студент о студенте. */
+/** Отзыв в ответе `listScopeReviews`; что не задано — субъект о менторе. */
 type ReviewSpec = {
   readonly authorId?: string;
+  readonly recipientId?: string;
   readonly direction?: ReviewDirection;
   readonly authorOutcome?: StudentOutcome;
-  readonly text?: string;
+  /** Минуты от `AT`: порядок «новые сверху» — по ним. */
+  readonly minute?: number;
 };
 
-type GroupSpec = {
-  readonly recipientId: string;
-  readonly reviews: readonly ReviewSpec[];
+const reviewId = (n: number) =>
+  `00000000-0000-4000-8000-0000000e${String(n).padStart(4, '0')}`;
+
+/** Студент потока в ответе `getStreamMembers`. */
+type MemberSpec = {
+  readonly userId: string;
+  readonly status:
+    | 'enrolled'
+    | 'active'
+    | 'abandoned'
+    | 'advanced'
+    | 'not_advanced';
+  readonly neverStarted?: boolean;
 };
 
-let counter = 0;
+const DEFAULT_MEMBERS: readonly MemberSpec[] = [
+  { userId: SUBJECT, status: 'advanced' },
+  { userId: PEER_A, status: 'active' },
+  { userId: PEER_B, status: 'abandoned' },
+];
 
-const snapshot = (spec: ReviewSpec) => {
-  counter += 1;
-  return {
-    reviewId: `00000000-0000-4000-8000-0000000e${String(counter).padStart(4, '0')}`,
-    scopeId: STREAM_1,
-    authorId: spec.authorId ?? PEER_A,
-    direction: spec.direction ?? 'student_student',
-    ...(spec.authorOutcome === undefined
-      ? {}
-      : { authorOutcome: spec.authorOutcome }),
-    text: spec.text ?? `Отзыв номер ${counter}, текст вымышленный.`,
-    createdAt: AT + counter * 60_000,
-  };
-};
-
-/** Исполнитель: мир отвечает за поток и имена, список отзывов — из `groups`. */
-const kitOf = (groups: readonly GroupSpec[], world = new ReviewWorld()) => {
+/**
+ * Исполнитель: мир отвечает за поток и имена; отзывы, повод кампании
+ * `CAMPAIGN` (субъект `SUBJECT`, исход `completed_passed`) и состав потока —
+ * из аргументов.
+ */
+const kitOf = (
+  reviews: readonly ReviewSpec[],
+  members: readonly MemberSpec[] = DEFAULT_MEMBERS,
+  world = new ReviewWorld(),
+) => {
   const kit = world.serve(new RuntimeKit(PeerReviewTestSet.codes()));
-  kit.ucs.answer(ListScopeReviewsUcDef, (call) =>
-    ok({
-      scopeIds: (call.input as { scopeIds: string[] }).scopeIds,
-      recipients: groups.map((group) => ({
-        recipientId: group.recipientId,
-        reviews: group.reviews.map(snapshot),
-      })),
-    }),
-  );
+  kit.ucs
+    .answer(ListScopeReviewsUcDef, (call) => {
+      const groups = new Map<string, unknown[]>();
+      reviews.forEach((spec, i) => {
+        const recipientId = spec.recipientId ?? MENTOR;
+        const group = groups.get(recipientId) ?? [];
+        group.push({
+          reviewId: reviewId(i + 1),
+          scopeId: STREAM_1,
+          campaignId: CAMPAIGN,
+          authorId: spec.authorId ?? SUBJECT,
+          direction: spec.direction ?? 'student_mentor',
+          ...(spec.direction === 'mentor_student'
+            ? {}
+            : { authorOutcome: spec.authorOutcome ?? 'completed_passed' }),
+          text: `Отзыв номер ${i + 1}, текст вымышленный.`,
+          createdAt: AT + (spec.minute ?? i) * 60_000,
+        });
+        groups.set(recipientId, group);
+      });
+      return ok({
+        scopeIds: (call.input as { scopeIds: string[] }).scopeIds,
+        recipients: [...groups].map(([recipientId, items]) => ({
+          recipientId,
+          reviews: items,
+        })),
+      });
+    })
+    .answer(GetReviewOccasionsUcDef, (call) => {
+      const { campaignIds } = call.input as { campaignIds: string[] };
+      return ok({
+        occasions: campaignIds
+          .filter((id) => id === CAMPAIGN)
+          .map((id) => ({
+            campaignId: id,
+            context: 'stream_fate',
+            scopeId: STREAM_1,
+            subjectId: SUBJECT,
+            subjectOutcome: 'completed_passed',
+          })),
+      });
+    })
+    .answer(GetStreamMembersUcDef, () =>
+      ok({
+        mentorId: MENTOR,
+        students: members.map((member, i) => ({
+          studentId: `00000000-0000-4000-8000-0000000f${String(i + 1).padStart(4, '0')}`,
+          userId: member.userId,
+          status: member.status,
+          neverStarted: member.neverStarted === true,
+          inProgress:
+            member.status === 'active' || member.status === 'enrolled',
+        })),
+      }),
+    );
   return kit;
 };
 
@@ -92,13 +148,21 @@ const denied = () =>
     CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
   );
 
-const openPage = (kit: RuntimeKit, page = 0, streamId = STREAM_1) =>
+const open = (
+  kit: RuntimeKit,
+  page = 0,
+  extra: { streamId?: string; reviewId?: string } = {},
+) =>
   kit.runtime.open(
-    ScopeReviewsScreenDef.at({ streamId, page }),
+    ScopeReviewsScreenDef.at({
+      streamId: extra.streamId ?? STREAM_1,
+      page,
+      ...(extra.reviewId === undefined ? {} : { reviewId: extra.reviewId }),
+    }),
     RuntimeKit.options(),
   );
 
-type Opened = Awaited<ReturnType<typeof openPage>>;
+type Opened = Awaited<ReturnType<typeof open>>;
 
 /** Данные готового экрана: отказ загрузки роняет тест до разбора данных. */
 const dataOf = (screen: Opened) => {
@@ -116,97 +180,103 @@ const available = (screen: Opened) =>
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
-/** Текст отзыва заданной длины с меткой в начале: по метке видно, где он лёг. */
-const textOf = (mark: string, length: number) =>
-  `[${mark}]`.padEnd(length, 'я');
-
-/** Все страницы: от нулевой до `pages` из её данных. */
-const allPages = async (kit: RuntimeKit): Promise<Scope[]> => {
-  const first = dataOf(await openPage(kit, 0));
-  const rest = await Promise.all(
-    Array.from({ length: first.pages - 1 }, (_, i) => openPage(kit, i + 1)),
-  );
-  return [first, ...rest.map(dataOf)];
+const SUBJECT_TO_MENTOR: ReviewSpec = {};
+const SUBJECT_TO_PEER: ReviewSpec = {
+  recipientId: PEER_A,
+  direction: 'student_student',
+};
+const MENTOR_TO_SUBJECT: ReviewSpec = {
+  authorId: MENTOR,
+  recipientId: SUBJECT,
+  direction: 'mentor_student',
 };
 
-const textsOf = (data: Scope) =>
-  data.groups.flatMap((group) => group.reviews.map((review) => review.text));
-
-/** Один адресат, по отзыву на каждый текст. */
-const oneGroup = (texts: readonly string[]): GroupSpec[] => [
-  {
-    recipientId: PEER_B,
-    reviews: texts.map((text) => ({ text })),
-  },
-];
-
-describe('отзывы потока — константы раскладки', () => {
-  // Предусловие сценария «отзыв длиннее бюджета — своя страница».
-  test('бюджет страницы меньше предельного отзыва', () => {
-    expect(BUDGET).toBeLessThan(REVIEW_TEXT_MAX_LENGTH);
-  });
-});
-
 describe('отзывы потока — чтения и отказы', () => {
-  test('потока нет — экран refused с кодом NOT_FOUND потока, отзывы и имена не читаются', async () => {
-    const kit = kitOf(oneGroup(['Короткий отзыв про поток.']));
+  test('потока нет — экран refused с кодом NOT_FOUND потока, отзывы не читаются', async () => {
+    const kit = kitOf([SUBJECT_TO_MENTOR]);
 
-    const view = (await openPage(kit, 0, STREAM_MISSING)).view();
+    const view = (await open(kit, 0, { streamId: STREAM_MISSING })).view();
 
     expect(view.status).toBe('refused');
     expect(view.refusal?.code).toBe(StreamErrors.NOT_FOUND.code);
     expect(kit.ucs.names()).toEqual(['getStream']);
   });
 
-  test('getStream получает поток из адреса, название потока — в данных', async () => {
-    const kit = kitOf(oneGroup(['Короткий отзыв про поток.']));
+  test('listScopeReviews — только потоком из адреса, без фильтра', async () => {
+    const kit = kitOf([SUBJECT_TO_MENTOR]);
 
-    const data = dataOf(await openPage(kit));
+    await open(kit);
 
-    expect(data.title).toBe(STREAM_TITLE);
-    expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
-      { streamId: STREAM_1 },
+    expect(callsOf(kit, 'listScopeReviews').map((c) => c.input)).toEqual([
+      { scopeIds: [STREAM_1] },
     ]);
   });
 
-  test('listScopeReviews — только потоком из адреса, без фильтра', async () => {
-    const kit = kitOf(oneGroup(['Короткий отзыв про поток.']));
+  test('адресат — ментор: чтения — поток, отзывы, повод, имена; состав потока не нужен', async () => {
+    const kit = kitOf([SUBJECT_TO_MENTOR]);
 
-    await openPage(kit);
-
-    const calls = callsOf(kit, 'listScopeReviews');
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.input).toEqual({ scopeIds: [STREAM_1] });
-  });
-
-  test('порядок чтений: поток, отзывы, имена', async () => {
-    const kit = kitOf(oneGroup(['Короткий отзыв про поток.']));
-
-    await openPage(kit);
+    await open(kit);
 
     expect(kit.ucs.names()).toEqual([
       'getStream',
       'listScopeReviews',
+      'getReviewOccasions',
       'getUsersByIds',
     ]);
+    expect(callsOf(kit, 'getReviewOccasions')[0]?.input).toEqual({
+      campaignIds: [CAMPAIGN],
+    });
   });
 
-  test('отказ listScopeReviews — экран refused, имена не читаются', async () => {
+  test('адресат — одногруппник: состав потока читается перед именами', async () => {
+    const kit = kitOf([SUBJECT_TO_PEER]);
+
+    await open(kit);
+
+    expect(kit.ucs.names()).toEqual([
+      'getStream',
+      'listScopeReviews',
+      'getReviewOccasions',
+      'getStreamMembers',
+      'getUsersByIds',
+    ]);
+    expect(callsOf(kit, 'getStreamMembers')[0]?.input).toEqual({
+      streamId: STREAM_1,
+    });
+  });
+
+  test('имена — один вызов: автор, адресат и субъект показанного отзыва', async () => {
+    const kit = kitOf([SUBJECT_TO_PEER, MENTOR_TO_SUBJECT]);
+
+    await open(kit, 1);
+
+    const calls = callsOf(kit, 'getUsersByIds');
+    expect(calls).toHaveLength(1);
+    const input = calls[0]?.input as { userIds: string[] } | undefined;
+    expect([...(input?.userIds ?? [])].sort()).toEqual(
+      [PEER_A, SUBJECT].sort(),
+    );
+  });
+
+  test('отказ listScopeReviews — экран refused', async () => {
     const kit = kitOf([]);
     kit.ucs.answer(ListScopeReviewsUcDef, denied());
 
-    const view = (await openPage(kit)).view();
+    const view = (await open(kit)).view();
 
     expect(view.status).toBe('refused');
     expect(view.refusal?.code).toBe('ACCESS_DENIED');
-    expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
 
-  test('отказ getUsersByIds — экран refused', async () => {
-    const kit = kitOf(oneGroup(['Короткий отзыв про поток.']));
-    kit.ucs.answer(GetUsersByIdsUcDef, denied());
+  test.each([
+    ['getReviewOccasions', GetReviewOccasionsUcDef],
+    ['getStreamMembers', GetStreamMembersUcDef],
+    ['getUsersByIds', GetUsersByIdsUcDef],
+  ] as const)('отказ %s — экран refused', async (_, def) => {
+    const kit = kitOf([SUBJECT_TO_PEER]);
+    kit.ucs.answer(def, denied());
 
-    const view = (await openPage(kit)).view();
+    const view = (await open(kit)).view();
 
     expect(view.status).toBe('refused');
     expect(view.refusal?.code).toBe('ACCESS_DENIED');
@@ -214,357 +284,161 @@ describe('отзывы потока — чтения и отказы', () => {
 });
 
 describe('отзывы потока — пусто', () => {
-  test('отзывов нет — groups пуст, одна страница, имена не читаются', async () => {
+  test('отзывов нет — карточки нет, повод и имена не читаются', async () => {
     const kit = kitOf([]);
 
-    const data = dataOf(await openPage(kit));
+    const data = dataOf(await open(kit));
+
+    expect(data).toEqual({ title: STREAM_TITLE, index: 0, total: 0 });
+    expect(kit.ucs.names()).toEqual(['getStream', 'listScopeReviews']);
+  });
+
+  test('отзывов нет — только «К потоку»', async () => {
+    expect(available(await open(kitOf([])))).toEqual(['toStream']);
+  });
+});
+
+describe('отзывы потока — карточка', () => {
+  test('субъект о менторе: повод — итог субъекта, автор со снимком исхода, ментор без статуса', async () => {
+    const data = dataOf(
+      await open(kitOf([{ authorOutcome: 'completed_passed' }])),
+    );
 
     expect(data).toEqual({
       title: STREAM_TITLE,
-      page: 0,
-      pages: 1,
-      groups: [],
+      index: 0,
+      total: 1,
+      review: {
+        occasion: {
+          context: 'stream_fate',
+          subject: NAMES[SUBJECT],
+          subjectOutcome: 'completed_passed',
+        },
+        writtenAt: AT,
+        author: {
+          name: NAMES[SUBJECT],
+          role: 'student',
+          status: 'completed_passed',
+        },
+        recipient: { name: NAMES[MENTOR], role: 'mentor' },
+        text: 'Отзыв номер 1, текст вымышленный.',
+      },
     });
-    expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
 
-  test('отзывов нет — «След.» и «Пред.» скрыты, «К потоку» доступно', async () => {
-    const screen = await openPage(kitOf([]));
+  test('ментор о субъекте: у автора статуса нет, у адресата — исход кампании', async () => {
+    const review = dataOf(await open(kitOf([MENTOR_TO_SUBJECT]))).review;
 
-    expect(available(screen)).toEqual(['toStream']);
-  });
-});
-
-describe('отзывы потока — группы и роли', () => {
-  test('группы — в порядке выхода UC, отзывы внутри — в порядке группы', async () => {
-    const kit = kitOf([
-      {
-        recipientId: PEER_B,
-        reviews: [
-          { text: 'Первый отзыв Марии.' },
-          { text: 'Второй отзыв Марии.' },
-        ],
-      },
-      {
-        recipientId: MENTOR,
-        reviews: [{ text: 'Единственный отзыв ментору.' }],
-      },
-    ]);
-
-    const data = dataOf(await openPage(kit));
-
-    expect(data.groups.map((group) => group.name)).toEqual([
-      'Мария Одногруппникова',
-      'Алексей Ментор',
-    ]);
-    expect(
-      data.groups.map((group) => group.reviews.map((review) => review.text)),
-    ).toEqual([
-      ['Первый отзыв Марии.', 'Второй отзыв Марии.'],
-      ['Единственный отзыв ментору.'],
-    ]);
+    expect(review?.author).toEqual({ name: NAMES[MENTOR], role: 'mentor' });
+    expect(review?.recipient).toEqual({
+      name: NAMES[SUBJECT],
+      role: 'student',
+      status: 'completed_passed',
+    });
   });
 
   test.each([
-    ['student_mentor', 'mentor', 'student'],
-    ['mentor_student', 'student', 'mentor'],
-    ['student_student', 'student', 'student'],
+    ['active', false, 'studying'],
+    ['enrolled', true, 'never_started'],
+    ['advanced', false, 'completed_passed'],
+    ['not_advanced', false, 'completed_not_passed'],
+    ['abandoned', false, 'dropped'],
+    ['abandoned', true, 'never_started'],
   ] as const)(
-    'направление %s — адресат %s, автор %s',
-    async (direction, recipientRole, authorRole) => {
-      const kit = kitOf([
-        {
-          recipientId: PEER_B,
-          reviews: [{ direction, text: 'Отзыв по роли.' }],
-        },
-      ]);
+    'одногруппник в статусе %s (не начинал: %s) — статус адресата %s',
+    async (status, neverStarted, expected) => {
+      const kit = kitOf(
+        [SUBJECT_TO_PEER],
+        [{ userId: PEER_A, status, neverStarted }],
+      );
 
-      const [group] = dataOf(await openPage(kit)).groups;
+      const review = dataOf(await open(kit)).review;
 
-      expect(group?.role).toBe(recipientRole);
-      expect(group?.reviews[0]?.authorRole).toBe(authorRole);
+      expect(review?.recipient).toEqual({
+        name: NAMES[PEER_A],
+        role: 'student',
+        status: expected,
+      });
     },
   );
 
-  test('автор-студент — исход передан как есть; автор-ментор — исхода нет', async () => {
-    const kit = kitOf([
-      {
-        recipientId: SUBJECT,
-        reviews: [
-          {
-            authorId: PEER_A,
-            direction: 'student_student',
-            authorOutcome: 'completed_not_passed',
-            text: 'Отзыв студента студенту.',
-          },
-          {
-            authorId: MENTOR,
-            direction: 'mentor_student',
-            text: 'Отзыв ментора студенту.',
-          },
-        ],
-      },
-    ]);
+  test('одногруппника нет в составе потока — статуса нет', async () => {
+    const review = dataOf(await open(kitOf([SUBJECT_TO_PEER], []))).review;
 
-    const [group] = dataOf(await openPage(kit)).groups;
-
-    expect(group?.reviews[0]?.authorOutcome).toBe('completed_not_passed');
-    expect(group?.reviews[1]).not.toHaveProperty('authorOutcome');
+    expect(review?.recipient).toEqual({ name: NAMES[PEER_A], role: 'student' });
   });
 
-  test('имена адресата и автора — из getUsersByIds', async () => {
-    const kit = kitOf([
-      {
-        recipientId: MENTOR,
-        reviews: [{ authorId: SUBJECT, direction: 'student_mentor' }],
-      },
-    ]);
-
-    const [group] = dataOf(await openPage(kit)).groups;
-
-    expect(group?.name).toBe('Алексей Ментор');
-    expect(group?.reviews[0]?.author).toBe('Иван Студентов');
-  });
-
-  test('профилей нет — полей name и author нет вовсе', async () => {
+  test('профилей нет — имён нет, кампании нет — повода нет', async () => {
     const world = new ReviewWorld();
     world.names.clear();
-    const kit = kitOf(
-      [{ recipientId: MENTOR, reviews: [{ authorId: SUBJECT }] }],
-      world,
-    );
+    const kit = kitOf([SUBJECT_TO_MENTOR], DEFAULT_MEMBERS, world);
+    kit.ucs.answer(GetReviewOccasionsUcDef, ok({ occasions: [] }));
 
-    const [group] = dataOf(await openPage(kit)).groups;
+    const review = dataOf(await open(kit)).review;
 
-    expect(group).not.toHaveProperty('name');
-    expect(group?.reviews[0]).not.toHaveProperty('author');
-  });
-
-  test('getUsersByIds — один вызов, только люди показанной страницы', async () => {
-    const texts = Array.from({ length: MAX_REVIEWS }, (_, i) =>
-      textOf(String(i), 20),
-    );
-    const kit = kitOf([
-      {
-        recipientId: PEER_B,
-        reviews: texts.map((text) => ({ authorId: PEER_A, text })),
-      },
-      {
-        recipientId: MENTOR,
-        reviews: [{ authorId: SUBJECT, text: 'Отзыв на второй странице.' }],
-      },
-    ]);
-
-    await openPage(kit, 1);
-
-    const calls = callsOf(kit, 'getUsersByIds');
-    expect(calls).toHaveLength(1);
-    const [input] = calls.map((call) => call.input as { userIds: string[] });
-    const ids = input?.userIds ?? [];
-    expect([...new Set(ids)].sort()).toEqual([MENTOR, SUBJECT].sort());
-    expect(ids).not.toContain(PEER_A);
-    expect(ids).not.toContain(PEER_B);
+    expect(review?.occasion).toBeUndefined();
+    expect(review?.author).toEqual({
+      role: 'student',
+      status: 'completed_passed',
+    });
+    expect(review?.recipient).toEqual({ role: 'mentor' });
   });
 });
 
-describe('отзывы потока — раскладка по страницам', () => {
-  test('два отзыва в бюджет — одна страница; третий не помещается — вторая страница', async () => {
-    const length = Math.floor(BUDGET * 0.4);
-    const kit = kitOf(
-      oneGroup([textOf('a', length), textOf('b', length), textOf('c', length)]),
+describe('отзывы потока — порядок и номер', () => {
+  const three = [
+    { minute: 1 },
+    { ...SUBJECT_TO_PEER, minute: 3 },
+    { ...MENTOR_TO_SUBJECT, minute: 2 },
+  ];
+
+  test('новые сверху: номер 0 — самый поздний отзыв, число — все отзывы', async () => {
+    const kit = kitOf(three);
+
+    const texts = await Promise.all(
+      [0, 1, 2].map(async (page) => dataOf(await open(kit, page)).review?.text),
     );
 
-    const pages = await allPages(kit);
-
-    expect(pages.map((page) => page.pages)).toEqual([2, 2]);
-    expect(pages.map((page) => textsOf(page).length)).toEqual([2, 1]);
-  });
-
-  test('сумма длин ровно в бюджет — одна страница; на знак больше — две', async () => {
-    const half = Math.floor(BUDGET / 2);
-    const fits = kitOf(
-      oneGroup([textOf('a', half), textOf('b', BUDGET - half)]),
-    );
-    const over = kitOf(
-      oneGroup([textOf('a', half), textOf('b', BUDGET - half + 1)]),
-    );
-
-    expect((await allPages(fits)).map((page) => textsOf(page).length)).toEqual([
-      2,
+    expect(texts).toEqual([
+      'Отзыв номер 2, текст вымышленный.',
+      'Отзыв номер 3, текст вымышленный.',
+      'Отзыв номер 1, текст вымышленный.',
     ]);
-    expect((await allPages(over)).map((page) => textsOf(page).length)).toEqual([
-      1, 1,
-    ]);
+    expect(dataOf(await open(kit)).total).toBe(3);
   });
 
-  test('отзыв предельной длины — на своей странице, соседи отдельно', async () => {
-    const kit = kitOf(
-      oneGroup([
-        textOf('a', 20),
-        textOf('b', REVIEW_TEXT_MAX_LENGTH),
-        textOf('c', 20),
-      ]),
+  test('номер за концом — последняя карточка, номер фактический', async () => {
+    const data = dataOf(await open(kitOf(three), 99));
+
+    expect(data.index).toBe(2);
+    expect(data.review?.text).toBe('Отзыв номер 1, текст вымышленный.');
+  });
+
+  test('reviewId — карточка этого отзыва, номер — её место', async () => {
+    const data = dataOf(await open(kitOf(three), 0, { reviewId: reviewId(1) }));
+
+    expect(data.index).toBe(2);
+    expect(data.review?.text).toBe('Отзыв номер 1, текст вымышленный.');
+  });
+
+  test('неизвестный reviewId — карточка по номеру', async () => {
+    const data = dataOf(
+      await open(kitOf(three), 1, { reviewId: reviewId(99) }),
     );
 
-    const pages = await allPages(kit);
-
-    expect(pages.map((page) => textsOf(page).length)).toEqual([1, 1, 1]);
-    expect(textsOf(pages[1] as Scope)[0]).toHaveLength(REVIEW_TEXT_MAX_LENGTH);
-  });
-
-  test('отзыв длиннее бюджета первым в списке — страница его одного', async () => {
-    const kit = kitOf(oneGroup([textOf('a', BUDGET + 1), textOf('b', 20)]));
-
-    const pages = await allPages(kit);
-
-    expect(pages.map((page) => textsOf(page).length)).toEqual([1, 1]);
-  });
-
-  test('коротких на один больше предела — страницы «предел + 1»', async () => {
-    const kit = kitOf(
-      oneGroup(
-        Array.from({ length: MAX_REVIEWS + 1 }, (_, i) =>
-          textOf(String(i), 20),
-        ),
-      ),
-    );
-
-    const pages = await allPages(kit);
-
-    expect(pages.map((page) => textsOf(page).length)).toEqual([MAX_REVIEWS, 1]);
-  });
-
-  test('ровно предел коротких — одна страница', async () => {
-    const kit = kitOf(
-      oneGroup(
-        Array.from({ length: MAX_REVIEWS }, (_, i) => textOf(String(i), 20)),
-      ),
-    );
-
-    const pages = await allPages(kit);
-
-    expect(pages).toHaveLength(1);
-    expect(textsOf(pages[0] as Scope)).toHaveLength(MAX_REVIEWS);
-  });
-
-  test('каждый отзыв — ровно на одной странице, порядок UC сохранён', async () => {
-    const lengths = [900, 20, 1700, 1700, 40, 3000, 20, 20, 600, 2000, 20];
-    const groups: GroupSpec[] = [
-      {
-        recipientId: PEER_B,
-        reviews: lengths
-          .slice(0, 5)
-          .map((length, i) => ({ text: textOf(`b${i}`, length) })),
-      },
-      {
-        recipientId: MENTOR,
-        reviews: lengths
-          .slice(5)
-          .map((length, i) => ({ text: textOf(`m${i}`, length) })),
-      },
-    ];
-    const expected = groups.flatMap((group) =>
-      group.reviews.map((review) => review.text ?? ''),
-    );
-    const kit = kitOf(groups);
-
-    const pages = await allPages(kit);
-
-    expect(pages.flatMap((page) => textsOf(page))).toEqual(expected);
-    for (const page of pages) {
-      expect(textsOf(page).length).toBeLessThanOrEqual(MAX_REVIEWS);
-    }
-  });
-
-  test('группа, разрезанная границей страницы, — на обеих страницах с одной шапкой адресата', async () => {
-    const kit = kitOf([
-      {
-        recipientId: PEER_B,
-        reviews: Array.from({ length: MAX_REVIEWS + 1 }, (_, i) => ({
-          text: textOf(String(i), 20),
-        })),
-      },
-    ]);
-
-    const pages = await allPages(kit);
-
-    expect(pages).toHaveLength(2);
-    for (const page of pages) {
-      expect(page.groups).toHaveLength(1);
-      expect(page.groups[0]?.name).toBe('Мария Одногруппникова');
-      expect(page.groups[0]?.role).toBe('student');
-    }
-    expect(pages[0]?.groups[0]?.reviews).toHaveLength(MAX_REVIEWS);
-    expect(pages[1]?.groups[0]?.reviews).toHaveLength(1);
-  });
-
-  test('границы страницы между группами — группа целиком на следующей странице', async () => {
-    const kit = kitOf([
-      {
-        recipientId: PEER_B,
-        reviews: Array.from({ length: MAX_REVIEWS }, (_, i) => ({
-          text: textOf(String(i), 20),
-        })),
-      },
-      { recipientId: SUBJECT_2, reviews: [{ text: textOf('z', 20) }] },
-    ]);
-
-    const pages = await allPages(kit);
-
-    expect(pages.map((page) => page.groups.map((group) => group.name))).toEqual(
-      [['Мария Одногруппникова'], ['Ольга Студентова']],
-    );
-  });
-
-  test('номер страницы и их число — в данных', async () => {
-    const kit = kitOf(
-      oneGroup(
-        Array.from({ length: MAX_REVIEWS + 1 }, (_, i) =>
-          textOf(String(i), 20),
-        ),
-      ),
-    );
-
-    const pages = await allPages(kit);
-
-    expect(pages.map((page) => [page.page, page.pages])).toEqual([
-      [0, 2],
-      [1, 2],
-    ]);
-  });
-
-  test('номер за концом — последняя страница, page фактический', async () => {
-    const kit = kitOf(
-      oneGroup(
-        Array.from({ length: MAX_REVIEWS + 1 }, (_, i) =>
-          textOf(String(i), 20),
-        ),
-      ),
-    );
-
-    const data = dataOf(await openPage(kit, 99));
-
-    expect(data.page).toBe(1);
-    expect(data.pages).toBe(2);
-    expect(textsOf(data)).toHaveLength(1);
+    expect(data.index).toBe(1);
   });
 });
 
 describe('отзывы потока — листание и выход', () => {
-  const threePages = () =>
-    kitOf(
-      oneGroup([textOf('a', BUDGET), textOf('b', BUDGET), textOf('c', BUDGET)]),
-    );
+  const three = () => kitOf([{}, {}, {}]);
 
   test('первая из трёх — «След.» и «К потоку»', async () => {
-    expect(available(await openPage(threePages(), 0))).toEqual([
-      'next',
-      'toStream',
-    ]);
+    expect(available(await open(three(), 0))).toEqual(['next', 'toStream']);
   });
 
   test('средняя из трёх — «Пред.», «След.» и «К потоку»', async () => {
-    expect(available(await openPage(threePages(), 1))).toEqual([
+    expect(available(await open(three(), 1))).toEqual([
       'next',
       'prev',
       'toStream',
@@ -572,20 +446,11 @@ describe('отзывы потока — листание и выход', () => {
   });
 
   test('последняя из трёх — «Пред.» и «К потоку»', async () => {
-    expect(available(await openPage(threePages(), 2))).toEqual([
-      'prev',
-      'toStream',
-    ]);
+    expect(available(await open(three(), 2))).toEqual(['prev', 'toStream']);
   });
 
-  test('одна страница — только «К потоку»', async () => {
-    const kit = kitOf(oneGroup(['Единственный короткий отзыв.']));
-
-    expect(available(await openPage(kit))).toEqual(['toStream']);
-  });
-
-  test('«След.» — moved на тот же поток и страницу + 1', async () => {
-    const screen = await openPage(threePages(), 1);
+  test('«След.» — moved на тот же поток и номер + 1', async () => {
+    const screen = await open(three(), 1);
 
     const outcome = await screen.act({ action: 'next', revision: 1, trace });
 
@@ -595,19 +460,8 @@ describe('отзывы потока — листание и выход', () => {
     });
   });
 
-  test('«Пред.» — moved на тот же поток и страницу − 1', async () => {
-    const screen = await openPage(threePages(), 1);
-
-    const outcome = await screen.act({ action: 'prev', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: SCREEN, params: { streamId: STREAM_1, page: 0 } },
-    });
-  });
-
-  test('номер за концом — «Пред.» листает от фактического номера', async () => {
-    const screen = await openPage(threePages(), 99);
+  test('«Пред.» от карточки по reviewId — moved по фактическому номеру, без reviewId', async () => {
+    const screen = await open(three(), 0, { reviewId: reviewId(1) });
 
     const outcome = await screen.act({ action: 'prev', revision: 1, trace });
 
@@ -618,7 +472,7 @@ describe('отзывы потока — листание и выход', () => {
   });
 
   test('«К потоку» — выход toStream с потоком из адреса', async () => {
-    const screen = await openPage(threePages(), 1);
+    const screen = await open(three(), 1);
 
     const outcome = await screen.act({
       action: 'toStream',

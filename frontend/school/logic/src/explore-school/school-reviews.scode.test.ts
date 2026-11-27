@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { ListScopeReviewsUcDef } from '@u7-scl/domain/peer-review/contract';
+import {
+  GetReviewOccasionsUcDef,
+  ListScopeReviewsUcDef,
+} from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { SchoolReviewsScreenDef } from '@u7-scl/ui';
@@ -10,8 +13,9 @@ import { SCHOOL_FACTS } from '../school-facts.test-kit';
 import { SchoolTestSet } from '../school-test-set.test-kit';
 
 // Код отзывов о школе: каждая страница читает потоки школы, отзывы
-// студентов о менторах и имена двух людей показанной карточки; `page` —
-// параметр адреса, больше последней — последняя; отказ любого чтения —
+// студентов о менторах, повод и имена людей показанной карточки (общая
+// карточка отзыва `ReviewCard`); новые сверху; `page` — параметр адреса,
+// больше последней — последняя; отказ любого чтения —
 // отказ экрана (своих `catches` нет). Листание — `prev`/`next`, возврат в
 // хаб — автокнопка «Назад» беседы (D-UI-108), своего действия у экрана нет.
 
@@ -43,6 +47,7 @@ const AT = Date.UTC(2026, 8, 20, 10, 0);
 const review = (i: number, authorId: string, scopeId = STREAM_1) => ({
   reviewId: `r-${i}`,
   scopeId,
+  campaignId: `c-${i}`,
   authorId,
   direction: 'student_mentor' as const,
   authorOutcome: 'completed_passed' as const,
@@ -63,7 +68,7 @@ const THREE: readonly Group[] = [
   },
 ];
 
-/** Исполнитель с ответами трёх UC; `names` — известные профили. */
+/** Исполнитель с ответами четырёх UC; `names` — известные профили; повод — итог автора. */
 const kitOf = (
   groups: readonly Group[] = THREE,
   opts: { streams?: typeof STREAMS; names?: Record<string, string> } = {},
@@ -78,6 +83,21 @@ const kitOf = (
         recipients: groups,
       }),
     )
+    .answer(GetReviewOccasionsUcDef, (call) => {
+      const reviews = groups.flatMap((group) => group.reviews);
+      return ok({
+        occasions: (call.input as { campaignIds: string[] }).campaignIds
+          .map((id) => reviews.find((r) => r.campaignId === id))
+          .filter((r) => r !== undefined)
+          .map((r) => ({
+            campaignId: r.campaignId,
+            context: 'stream_fate',
+            scopeId: r.scopeId,
+            subjectId: r.authorId,
+            subjectOutcome: 'completed_passed',
+          })),
+      });
+    })
     .answer(GetUsersByIdsUcDef, (call) =>
       ok(
         (call.input as { userIds: string[] }).userIds
@@ -143,7 +163,7 @@ describe('отзывы о школе — чтения', () => {
     expect(kit.ucs.names()).toEqual(['listStreams']);
   });
 
-  test('одна карточка — ментор, автор, исход, поток, дата и текст', async () => {
+  test('одна карточка — повод, поток, дата, автор с исходом, ментор и текст', async () => {
     const kit = kitOf([
       { recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] },
     ]);
@@ -153,60 +173,76 @@ describe('отзывы о школе — чтения', () => {
     expect(view.status).toBe('ready');
     expect(view.data).toEqual({
       review: {
-        mentor: 'Алексей Ментор',
-        author: 'Иван Студент',
-        authorOutcome: 'completed_passed',
+        occasion: {
+          context: 'stream_fate',
+          subject: 'Иван Студент',
+          subjectOutcome: 'completed_passed',
+        },
         stream: 'JS Core — Поток 1',
-        createdAt: AT + 86_400_000,
+        writtenAt: AT + 86_400_000,
+        author: {
+          name: 'Иван Студент',
+          role: 'student',
+          status: 'completed_passed',
+        },
+        recipient: { name: 'Алексей Ментор', role: 'mentor' },
         text: 'Отзыв номер 1',
       },
       index: 0,
       total: 1,
     });
+    expect(
+      kit.ucs.calls.find((call) => call.uc === 'getReviewOccasions')?.input,
+    ).toEqual({ campaignIds: ['c-1'] });
   });
 
-  test('getUsersByIds — только ментор и автор показанной карточки', async () => {
+  test('getUsersByIds — только автор и ментор показанной карточки', async () => {
     const kit = kitOf([
       { recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] },
       { recipientId: MENTOR_2, reviews: [review(2, STUDENT_2, STREAM_2)] },
     ]);
 
-    await openPage(kit, 1);
+    await openPage(kit, 0);
 
     const users = kit.ucs.calls.filter((call) => call.uc === 'getUsersByIds');
     expect(users).toEqual([
       {
         module: 'user',
         uc: 'getUsersByIds',
-        input: { userIds: [MENTOR_2, STUDENT_2] },
+        input: { userIds: [STUDENT_2, MENTOR_2] },
         requestId: 'r-open',
       },
     ]);
   });
 
-  test('порядок карточек — как в выходе UC: группы по адресатам, внутри по порядку', async () => {
+  test('порядок карточек — новые сверху, по всем менторам', async () => {
     const kit = kitOf([
       { recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] },
       { recipientId: MENTOR_2, reviews: [review(2, STUDENT_2, STREAM_2)] },
     ]);
 
-    const view = (await openPage(kit, 1)).view();
+    const first = (await openPage(kit, 0)).view().data;
+    const second = (await openPage(kit, 1)).view().data;
 
-    expect(view.data).toEqual({
-      review: {
-        mentor: 'Мария Ментор',
-        author: 'Олег Студент',
-        authorOutcome: 'completed_passed',
-        stream: 'JS Core — Поток 2',
-        createdAt: AT + 2 * 86_400_000,
-        text: 'Отзыв номер 2',
-      },
-      index: 1,
-      total: 2,
-    });
+    expect(first).toEqual(
+      expect.objectContaining({
+        review: expect.objectContaining({
+          stream: 'JS Core — Поток 2',
+          text: 'Отзыв номер 2',
+        }),
+        index: 0,
+        total: 2,
+      }),
+    );
+    expect(second).toEqual(
+      expect.objectContaining({
+        review: expect.objectContaining({ text: 'Отзыв номер 1' }),
+        index: 1,
+      }),
+    );
   });
 
-  test('неизвестные имена — поля mentor и author не заданы', async () => {
+  test('неизвестные имена — полей name и subject нет', async () => {
     const kit = kitOf(
       [{ recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] }],
       {
@@ -219,9 +255,11 @@ describe('отзывы о школе — чтения', () => {
 
     expect(view.status).toBe('ready');
     expect(card).toStrictEqual({
-      authorOutcome: 'completed_passed',
+      occasion: { context: 'stream_fate', subjectOutcome: 'completed_passed' },
       stream: 'JS Core — Поток 1',
-      createdAt: AT + 86_400_000,
+      writtenAt: AT + 86_400_000,
+      author: { role: 'student', status: 'completed_passed' },
+      recipient: { role: 'mentor' },
       text: 'Отзыв номер 1',
     });
   });
@@ -233,7 +271,7 @@ describe('отзывы о школе — чтения', () => {
 
     expect(view.data).toEqual(expect.objectContaining({ index: 2, total: 3 }));
     expect((view.data as { review?: { text: string } }).review?.text).toBe(
-      'Отзыв номер 3',
+      'Отзыв номер 1',
     );
   });
 
@@ -253,6 +291,7 @@ describe('отзывы о школе — отказ чтения', () => {
   for (const [name, uc] of [
     ['listStreams', ListStreamsUcDef],
     ['listScopeReviews', ListScopeReviewsUcDef],
+    ['getReviewOccasions', GetReviewOccasionsUcDef],
     ['getUsersByIds', GetUsersByIdsUcDef],
   ] as const) {
     test(`отказ ${name} — экран refused с кодом отказа`, async () => {

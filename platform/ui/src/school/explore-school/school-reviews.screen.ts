@@ -1,48 +1,33 @@
 import {
+  GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
-  StudentOutcomeSchema,
 } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { F } from 'dmg-core';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-
-/** Исход автора-студента — схема контракта peer-review. */
-const authorOutcome = v.pipe(
-  StudentOutcomeSchema,
-  v.description('Исход учёбы автора-студента на момент отзыва'),
-);
-
-/** Карточка отзыва: имя не найдено — поля нет, представление пишет «неизвестно». */
-const reviewCard = v.object({
-  mentor: v.optional(v.pipe(v.string(), v.description('Имя ментора'))),
-  author: v.optional(v.pipe(v.string(), v.description('Имя автора отзыва'))),
-  authorOutcome: v.optional(authorOutcome),
-  stream: v.optional(v.pipe(v.string(), v.description('Название потока'))),
-  createdAt: v.pipe(
-    v.number(),
-    v.integer(),
-    v.description('Время создания отзыва (мс, UTC)'),
-  ),
-  text: F.sensitive(v.pipe(v.string(), v.description('Текст отзыва'))),
-});
+import { ReviewCard } from '../../peer-review/shared/review-card';
 
 /** Время отзыва примеров: 20.09.2026 10:00 UTC. */
 const AT = Date.UTC(2026, 8, 20, 10, 0);
 
-/** Карточка примеров с известными именами. */
+/** Карточка примеров с известными именами: повод — итог автора. */
 const CARD = {
-  mentor: 'Алексей Ментор',
-  author: 'Иван Студент',
-  authorOutcome: 'completed_passed',
+  occasion: {
+    context: 'stream_fate',
+    subject: 'Иван Студент',
+    subjectOutcome: 'completed_passed',
+  },
   stream: 'JS Core — Поток 1',
-  createdAt: AT,
+  writtenAt: AT,
+  author: { name: 'Иван Студент', role: 'student', status: 'completed_passed' },
+  recipient: { name: 'Алексей Ментор', role: 'mentor' },
   text: 'Объясняет понятно, всегда на связи.',
 } as const;
 
 /**
- * Отзывы студентов о менторах школы, по одной карточке: номер карточки —
+ * Отзывы студентов о менторах школы, по одной карточке отзыва (общая
+ * `ReviewCard` модуля `peer-review`), новые сверху: номер карточки —
  * параметр адреса, каждая страница читает свежие данные; номер больше
  * последней — последняя карточка. Возврат в хаб — автокнопка «Назад»
  * беседы (D-UI-108).
@@ -59,9 +44,14 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
       v.description('Номер карточки отзыва, с нуля'),
     ),
   }),
-  reads: [ListStreamsUcDef, ListScopeReviewsUcDef, GetUsersByIdsUcDef],
+  reads: [
+    ListStreamsUcDef,
+    ListScopeReviewsUcDef,
+    GetReviewOccasionsUcDef,
+    GetUsersByIdsUcDef,
+  ],
   data: v.object({
-    review: v.optional(reviewCard),
+    review: v.optional(ReviewCard),
     index: v.pipe(
       v.number(),
       v.integer(),
@@ -105,8 +95,12 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
       data: {
         review: {
           ...CARD,
-          authorOutcome: 'completed_not_passed',
-          createdAt: AT + 86_400_000,
+          occasion: {
+            ...CARD.occasion,
+            subjectOutcome: 'completed_not_passed',
+          },
+          author: { ...CARD.author, status: 'completed_not_passed' },
+          writtenAt: AT + 86_400_000,
           text: 'Сложно, но полезно.',
         },
         index: 1,
@@ -119,9 +113,14 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
       params: { page: 0 },
       data: {
         review: {
-          authorOutcome: CARD.authorOutcome,
+          occasion: {
+            context: CARD.occasion.context,
+            subjectOutcome: CARD.occasion.subjectOutcome,
+          },
           stream: CARD.stream,
-          createdAt: CARD.createdAt,
+          writtenAt: CARD.writtenAt,
+          author: { role: 'student', status: CARD.author.status },
+          recipient: { role: 'mentor' },
           text: CARD.text,
         },
         index: 0,

@@ -159,8 +159,9 @@ describe('снимки примеров экранов набора', () => {
     [ReviewInputScreenDef, 'noRecipient'],
     [ReviewGuideScreenDef, 'default'],
     [ScopeReviewsScreenDef, 'empty'],
-    [ScopeReviewsScreenDef, 'grouped'],
-    [ScopeReviewsScreenDef, 'paged'],
+    [ScopeReviewsScreenDef, 'toMentor'],
+    [ScopeReviewsScreenDef, 'toClassmate'],
+    [ScopeReviewsScreenDef, 'toStudent'],
     [ScopeReviewsScreenDef, 'unknownNames'],
   ];
   for (const [def, example] of cases) {
@@ -257,11 +258,14 @@ describe('отзывы о школе — представление', () => {
     expect(text).not.toMatch(/· \d+\/\d+/);
   });
 
-  test('неизвестные имена — «неизвестно» у ментора и автора', async () => {
-    const text = await preview().screen(SchoolReviewsScreenDef, 'unknownNames');
+  test('общая карточка отзыва: поток строкой, адресат — ментор', async () => {
+    const lines = (
+      await preview().screen(SchoolReviewsScreenDef, 'single')
+    ).split('\n');
 
-    expect(text).toContain('👨‍🏫 Ментор: неизвестно');
-    expect(text).toContain('👤 От: неизвестно');
+    expect(lines).toContain('📚 Поток: «JS Core — Поток 1»');
+    expect(lines).toContain('✍️ От: Иван Студент (студент, завершил и прошел)');
+    expect(lines).toContain('👤 Кому: Алексей Ментор (ментор)');
   });
 });
 
@@ -355,7 +359,7 @@ describe('ввод отзыва — варианты', () => {
 });
 
 describe('хаб отзывов — подписи строк', () => {
-  test('mixed: «N. Поток «…»» у студента, «N. Отзыв об {Имя}» у ментора, ✅ только у выполненных', async () => {
+  test('mixed: «N. Поток «…»» у студента, «N. Отзыв: {Имя}» у ментора, ✅ только у выполненных', async () => {
     const labels = labelsOf(await composed(ReviewHubScreenDef, 'mixed'), 'row');
 
     expect(labels).toHaveLength(4);
@@ -364,11 +368,9 @@ describe('хаб отзывов — подписи строк', () => {
     expect(labels[1]).toContain('✅');
     expect(labels[1]).toContain('2. Поток «JS Core — Поток 2»');
     expect(labels[2]).toContain('✅');
-    expect(labels[2]).toContain('3. Отзыв об');
-    expect(labels[2]).toContain('Иван');
+    expect(labels[2]).toContain('3. Отзыв: Иван Студентов');
     expect(labels[3]).not.toContain('✅');
-    expect(labels[3]).toContain('4. Отзыв об');
-    expect(labels[3]).toContain('Ольг');
+    expect(labels[3]).toContain('4. Отзыв: Ольга Студентова');
   });
 });
 
@@ -392,11 +394,9 @@ describe('кампания отзывов — подписи строк', () => 
 const lineTextOf = (message: ViewMessage | undefined) =>
   message?.text.map((fragment) => fragment.text).join('') ?? '';
 
-const countOf = (text: string, part: string) => text.split(part).length - 1;
-
 describe('отзывы потока — представление', () => {
   test('заголовок «💬 Отзывы» — жирным', async () => {
-    const [message] = await composed(ScopeReviewsScreenDef, 'grouped');
+    const [message] = await composed(ScopeReviewsScreenDef, 'toMentor');
     const title = message?.text.find((fragment) =>
       fragment.text.includes('💬 Отзывы'),
     );
@@ -404,65 +404,59 @@ describe('отзывы потока — представление', () => {
     expect(title?.styles).toContain('bold');
   });
 
-  test('«· Стр. i/N» — только при нескольких страницах, номер с единицы', async () => {
-    const paged = await preview().screen(ScopeReviewsScreenDef, 'paged');
+  test('«· i/N» — только при нескольких отзывах, номер с единицы', async () => {
+    const middle = await preview().screen(ScopeReviewsScreenDef, 'toClassmate');
 
-    expect(paged).toContain('· Стр. 2/3');
-    for (const example of ['empty', 'grouped', 'unknownNames', 'longSingle']) {
+    expect(middle).toContain('· 2/3');
+    for (const example of ['empty', 'toMentor', 'unknownNames']) {
       expect(
         await preview().screen(ScopeReviewsScreenDef, example),
-      ).not.toMatch(/Стр\./);
+      ).not.toMatch(/· \d+\/\d+/);
     }
   });
 
-  test('шапка адресата — один раз на группу, а не на каждый отзыв', async () => {
-    const text = await preview().screen(ScopeReviewsScreenDef, 'grouped');
+  test('карточка: повод без склонения имени, дата, кто кому — роль и статус', async () => {
+    const lines = (
+      await preview().screen(ScopeReviewsScreenDef, 'toClassmate')
+    ).split('\n');
 
-    // Ментор: шапка группы с двумя отзывами и автор отзыва второй группы;
-    // студент: автор первого отзыва и шапка второй группы.
-    expect(countOf(text, 'Алексей Ментор')).toBe(2);
-    expect(countOf(text, 'Иван Студентов')).toBe(2);
+    expect(lines).toContain('🎯 Повод: итог учёбы — Иван Студентов, забросил');
+    expect(lines.some((line) => line.startsWith('📅 Дата: '))).toBe(true);
+    expect(lines).toContain('✍️ От: Иван Студентов (студент, забросил)');
+    expect(lines).toContain('👤 Кому: Ольга Студентова (студент, учится)');
+    expect(lines).toContain('💬 «Надёжный напарник по проекту.»');
   });
 
-  test('автор-студент — исход подписью, автор-ментор — без « · »', async () => {
-    const text = await preview().screen(ScopeReviewsScreenDef, 'grouped');
-    const lines = text.split('\n');
+  test('ментор — роль без статуса', async () => {
+    const lines = (
+      await preview().screen(ScopeReviewsScreenDef, 'toStudent')
+    ).split('\n');
 
-    expect(
-      lines.some(
-        (line) =>
-          line.includes('Иван Студентов') &&
-          line.includes('студент') &&
-          line.includes('завершил и прошел'),
-      ),
-    ).toBe(true);
-    expect(
-      lines.some(
-        (line) =>
-          line.includes('Ольга Студентова') && line.includes('забросил'),
-      ),
-    ).toBe(true);
-    const mentorLines = lines.filter((line) => line.includes('Алексей Ментор'));
-    expect(mentorLines.length).toBeGreaterThanOrEqual(2);
-    for (const line of mentorLines) expect(line).not.toContain(' · ');
+    expect(lines).toContain('✍️ От: Алексей Ментор (ментор)');
+    expect(lines).toContain(
+      '👤 Кому: Иван Студентов (студент, завершил и не прошел)',
+    );
   });
 
-  test('неизвестные имена — «неизвестно» у адресата и автора', async () => {
-    const text = await preview().screen(ScopeReviewsScreenDef, 'unknownNames');
+  test('имён и повода нет — «неизвестно», строки повода нет', async () => {
+    const lines = (
+      await preview().screen(ScopeReviewsScreenDef, 'unknownNames')
+    ).split('\n');
 
-    expect(countOf(text, 'неизвестно')).toBeGreaterThanOrEqual(2);
+    expect(lines).toContain('✍️ От: неизвестно (студент, не начал)');
+    expect(lines).toContain('👤 Кому: неизвестно (студент)');
+    expect(lines.some((line) => line.startsWith('🎯'))).toBe(false);
   });
 
   test('предельный отзыв — текст целиком в одном сообщении до 4096', async () => {
-    const { groups } = (await viewOf(ScopeReviewsScreenDef, 'longSingle'))
-      .data as { groups: { reviews: { text: string }[] }[] };
-    const review = groups[0]?.reviews[0]?.text ?? '';
-    const messages = await composed(ScopeReviewsScreenDef, 'longSingle');
+    const { review } = (await viewOf(ScopeReviewsScreenDef, 'longest'))
+      .data as { review: { text: string } };
+    const messages = await composed(ScopeReviewsScreenDef, 'longest');
     const text = lineTextOf(messages[0]);
 
-    expect(review).toHaveLength(REVIEW_TEXT_MAX_LENGTH);
+    expect(review.text).toHaveLength(REVIEW_TEXT_MAX_LENGTH);
     expect(messages).toHaveLength(1);
-    expect(text).toContain(review);
+    expect(text).toContain(review.text);
     expect(text.length).toBeLessThanOrEqual(4096);
   });
 });

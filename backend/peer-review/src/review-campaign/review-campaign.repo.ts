@@ -6,6 +6,9 @@ export type ReviewCampaignRepo = Repository<ReviewCampaignAr> & {
   /** Кампания по UUID. */
   findById(uuid: string): Promise<ReviewCampaignAr | undefined>;
 
+  /** Кампании по UUID в порядке входа; неизвестные пропускаются. */
+  findByIds(uuids: readonly string[]): Promise<ReviewCampaignAr[]>;
+
   /** Кампания окна по ключу (скоуп, субъект) — основа правила `unique`. */
   findBySubject(
     scopeId: string,
