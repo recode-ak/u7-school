@@ -12,12 +12,12 @@ import type {
   DialogResponse,
 } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import {
   dmgDispatch,
   type Refusal,
   refuse,
 } from '../../shared/course-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { CreateStreamStory } from './create-stream';
 
 /** Модули мастера: курсы (модули) и потоки (создание). */

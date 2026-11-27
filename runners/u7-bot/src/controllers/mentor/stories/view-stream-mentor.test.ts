@@ -13,8 +13,8 @@ import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import { dmgDispatch } from '../../shared/course-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { refuse, streamView } from '../../streams/stories/stream-dmg.test-kit';
 import {
   type LegacyStudent,

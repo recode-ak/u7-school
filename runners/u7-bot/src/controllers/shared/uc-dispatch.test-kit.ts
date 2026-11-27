@@ -1,5 +1,5 @@
 import { expect, mock } from 'bun:test';
-import { type Command, ok } from 'dmg-core';
+import { type Command, ok, UserCaller } from 'dmg-core';
 
 /** Отказ UC в моке: ответ-значение, которое `dmgDispatch` превращает в `err`. */
 export class Refusal {
@@ -48,3 +48,9 @@ export function dispatchOver(answers: UcAnswers, modules: readonly unknown[]) {
     },
   );
 }
+
+/** Резолвер `Caller` приложения (D-50) для `dispatchUc` stories. */
+export const testCallers = {
+  resolve: async (uuid: string | undefined) =>
+    new UserCaller({ uuid } as never),
+};

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { type Logger, LogLevel, setGlobalLogger } from '@u7-scl/assembly';
 import {
-  GetUsersByIdsUcDef,
   GetUserUcDef,
   UserModuleDef,
   type UserView,
@@ -590,11 +589,10 @@ describe('U7BotUiStory.dispatchUc — реакция на событие (F-4E)'
   });
 });
 
-// ── Профили пользователей: findUser / findUsers (Def модуля user) ──
+// ── Профиль пользователя: findUser (Def модуля user) ──
 
-describe('U7BotUiStory.findUser / findUsers', () => {
+describe('U7BotUiStory.findUser', () => {
   const PROFILE_ID = '22222222-2222-4222-8222-222222222222';
-  const OTHER_ID = '33333333-3333-4333-8333-333333333333';
 
   const profile = (uuid: string): UserView => ({
     uuid,
@@ -617,10 +615,6 @@ describe('U7BotUiStory.findUser / findUsers', () => {
 
     one(uuid: string, as?: U7BotActor) {
       return this.findUser(uuid, as);
-    }
-
-    many(uuids: string[], as?: U7BotActor) {
-      return this.findUsers(uuids, as);
     }
   }
 
@@ -711,51 +705,7 @@ describe('U7BotUiStory.findUser / findUsers', () => {
     await makeStory(() => ok(profile(PROFILE_ID)), sent).one(PROFILE_ID);
     expect(sent[0]?.caller).toBeInstanceOf(GuestCaller);
   });
-
-  test('findUsers: команда getUsersByIds, результат — профили', async () => {
-    setGlobalLogger(createMockLogger());
-    const sent: Sent[] = [];
-    const story = makeStory(
-      () => ok([profile(PROFILE_ID), profile(OTHER_ID)]),
-      sent,
-    );
-
-    const users = await story.many([PROFILE_ID, OTHER_ID], actor);
-
-    expect(users.map((u) => u.uuid)).toEqual([PROFILE_ID, OTHER_ID]);
-    expect(sent[0]?.module).toBe(UserModuleDef);
-    expect(sent[0]?.command).toEqual(
-      GetUsersByIdsUcDef.command({ userIds: [PROFILE_ID, OTHER_ID] }),
-    );
-  });
-
-  test('findUsers: пустой вход — [] без вызова dispatch', async () => {
-    setGlobalLogger(createMockLogger());
-    const sent: Sent[] = [];
-    const story = makeStory(() => ok([]), sent);
-
-    expect(await story.many([])).toEqual([]);
-    expect(sent).toHaveLength(0);
-  });
-
-  test('findUsers: Err — исключение с кодом', async () => {
-    setGlobalLogger(createMockLogger());
-    await expect(makeStory(failure).many([PROFILE_ID], actor)).rejects.toThrow(
-      'CORE_INTERNAL',
-    );
-  });
-
-  test('findUsers: без актора — GuestCaller, с актором — сам актор', async () => {
-    setGlobalLogger(createMockLogger());
-    const sent: Sent[] = [];
-    const story = makeStory(() => ok([]), sent);
-    await story.many([PROFILE_ID]);
-    await story.many([PROFILE_ID], actor);
-    expect(sent[0]?.caller).toBeInstanceOf(GuestCaller);
-    expect(sent[1]?.caller).toBe(actor);
-  });
 });
-
 describe('U7BotUiStory — зона школы (formatDate/formatTime)', () => {
   /** Доступ к protected formatDate/formatTime. */
   class FormatStory extends U7BotUiStory {

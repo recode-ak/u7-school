@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { CatalogStory } from './stream-catalog.story';
 import { dmgDispatch } from './stream-dmg.test-kit';
 

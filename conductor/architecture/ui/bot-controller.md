@@ -18,7 +18,7 @@ BotController<TAppMeta, TActor>                        (legacy-ui, абстра�
        ├─ LearningController                           (runners/u7-bot) — реестр доменных сторис
        ├─ MentorController                             (runners/u7-bot) — реестр доменных сторис
        ├─ QuestionnaireController                      (runners/u7-bot) — реестр стори анкеты
-       ├─ PeerReviewController                         (runners/u7-bot) — реестр сторис взаимной проверки
+       ├─ PeerReviewBridgeController                   (runners/u7-bot) — мост `peer-review`: «💬 Отзывы» и коды `peer-review:*` → экран `dmg-ui` по адресу
        └─ AppController                                (runners/u7-bot) — системные сценарии (/start, /help, сообщество)
 ```
 

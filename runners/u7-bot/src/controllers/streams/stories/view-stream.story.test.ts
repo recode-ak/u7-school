@@ -18,8 +18,8 @@ import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import { dmgDispatch, refuse } from '../../shared/course-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { streamView } from './stream-dmg.test-kit';
 import {
   type LegacyStudent,

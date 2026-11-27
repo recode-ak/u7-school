@@ -1,5 +1,4 @@
 import {
-  GetUsersByIdsUcDef,
   GetUserUcDef,
   UserErrors,
   UserModuleDef,
@@ -19,84 +18,14 @@ import type {
   CommandReaction,
   CommandUpdate,
   DialogCache,
-  DialogResponse,
-  KbButton,
-  Page,
-  Paged,
   ProactiveSender,
 } from '../legacy-ui';
-import { BotPaginator, BotUiStory } from '../legacy-ui';
+import { BotUiStory } from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
-import { type MdText, md, mdConcat, mdRaw } from '../shared/markdown';
+import { type MdText, md } from '../shared/markdown';
 import { dispatchModuleUc } from './dispatch-uc';
 import type { U7BotActor, U7BotUiAppResolve } from './u7-bot-app-meta';
 import type { MenuButton } from './u7-menu';
-
-/** Опции постраничного экрана (хелпер U7BotUiStory.pagedScreen). */
-interface PagedScreenOpts<T> {
-  /** Сборка экрана: чтение домена + шапка, ЦЕЛЫЕ блоки контента и данные
-   * для кнопок (payload). Вызывается ТОЛЬКО при промахе кеша — тыки
-   * навигации не перечитывают домен. */
-  build: () =>
-    | { header: MdText; blocks: string[]; payload: T }
-    | Promise<{ header: MdText; blocks: string[]; payload: T }>;
-  /** Экран-заглушка при пустом наборе блоков (payload — как у rows). */
-  emptyScreen: (payload: T) => DialogResponse;
-  /** Кнопки под навигацией — чистая функция payload («Назад», карточки
-   * элементов уровня и т.п.). */
-  rows?: (payload: T) => KbButton[][];
-  /** Постраничные кнопки — номерные кнопки карточек ТЕКУЩЕЙ страницы
-   * (получает её блоки через курсор page.start). Приоритетнее rows:
-   * если задана — используется вместо неё. */
-  rowsPage?: (page: Page, payload: T) => KbButton[][];
-  /** Ключ кеша `DialogCache` — включает параметры экрана (id и т.п.). */
-  cacheKey: string;
-  /** Запрошенная страница (0-based; за пределами — clamp). */
-  pageIndex?: number;
-  /** Callback-код страницы: `cb(n)` для навигационных кнопок. */
-  cbPage: (n: number) => string;
-  /** Сессия — эпоха кеша. */
-  session: BotSession;
-  /** Telegram ID пользователя — ключ кеша. */
-  tgId: number;
-}
-
-/** Закешированные страницы экрана: шапка, разбиение, данные кнопок. */
-interface CachedPaged<T> {
-  header: MdText;
-  paged: Paged;
-  payload: T;
-}
-
-/** Опции карточного экрана (хелпер U7BotUiStory.cardPagedScreen). */
-interface CardPagedScreenOpts<T = undefined> {
-  /** Сборка экрана: чтение домена + шапка, массив готовых карточек и данные
-   * для кнопок (payload). Вызывается ТОЛЬКО при промахе кеша. */
-  build: () =>
-    | { title: MdText; cards: MdText[]; payload?: T }
-    | Promise<{ title: MdText; cards: MdText[]; payload?: T }>;
-  /** Экран-заглушка при пустом наборе карточек. */
-  emptyScreen: (payload?: T) => DialogResponse;
-  /** Кнопки под навигацией («Назад», «Главное меню» и т.п.). */
-  rows?: (payload?: T) => KbButton[][];
-  /** Ключ кеша `DialogCache`. */
-  cacheKey: string;
-  /** Индекс текущей карточки (0-based; за пределами — clamp). */
-  pageIndex?: number;
-  /** Callback-код страницы: `cb(n)` для навигационных кнопок ◀️ / ▶️. */
-  cbPage: (n: number) => string;
-  /** Сессия — эпоха кеша. */
-  session: BotSession;
-  /** Telegram ID пользователя — ключ кеша. */
-  tgId: number;
-}
-
-/** Закешированные карточки экрана: заголовок, массив карточек, данные кнопок. */
-interface CachedCards<T> {
-  title: MdText;
-  cards: MdText[];
-  payload?: T;
-}
 
 /**
  * Специализированный пользовательский сценарий для U7 Telegram-бота.
@@ -250,130 +179,6 @@ export abstract class U7BotUiStory extends BotUiStory<
     if (result.ok) return result.value;
     if (result.error.code === UserErrors.NOT_FOUND.code) return undefined;
     throw new Error(result.error.code);
-  }
-
-  /**
-   * Профили пользователей пачкой (`getUsersByIds`): пустой вход — без
-   * вызова; отказ — исключение с кодом. Без актора — от гостя.
-   */
-  protected async findUsers(
-    uuids: string[],
-    actor?: U7BotActor,
-  ): Promise<UserView[]> {
-    if (uuids.length === 0) return [];
-    const command = GetUsersByIdsUcDef.command({ userIds: uuids });
-    const result = actor
-      ? await this.dispatchUc(UserModuleDef, command, actor)
-      : await this.dispatchUcAsGuest(UserModuleDef, command);
-    if (result.ok) return result.value;
-    throw new Error(result.error.code);
-  }
-
-  // ── Постраничные экраны (трек pagination) ──
-
-  /** Пагинатор стори u7-bot: лимит Telegram, ряд навигации, индикатор. */
-  protected readonly botPaginator = new BotPaginator();
-
-  /**
-   * Экран с постраничным контентом: страницы из целых блоков, кеш страниц
-   * в `DialogCache` (ленивая `build` — тыки навигации не перечитывают
-   * домен), ряд `‹ Пред` / `След ›` над кнопками `rows(payload)`,
-   * индикатор `· Стр. N/M` — суффикс шапки (только на многостраничных
-   * экранах). Листание — edit на месте (тот же диалог — seq не растёт,
-   * транспорт редактирует сообщение).
-   */
-  protected async pagedScreen<T>(
-    opts: PagedScreenOpts<T>,
-  ): Promise<DialogResponse> {
-    let cached = this.dialogCache.get<CachedPaged<T>>(
-      opts.tgId,
-      opts.cacheKey,
-      opts.session,
-    );
-    if (!cached) {
-      const built = await opts.build();
-      // Бюджет страницы: шапка (с запасом на индикатор) + резерв ядра
-      cached = {
-        header: built.header,
-        paged: this.botPaginator.paginate(built.blocks, {
-          limit: this.botPaginator.botLimit(built.header.length + 16),
-        }),
-        payload: built.payload,
-      };
-      this.dialogCache.set(opts.tgId, opts.cacheKey, cached, opts.session);
-    }
-
-    const page = this.botPaginator.page(cached.paged, opts.pageIndex ?? 0);
-    if (!page) {
-      return opts.emptyScreen(cached.payload);
-    }
-    const contentRows: (page: Page, payload: T) => KbButton[][] =
-      opts.rowsPage ?? ((_, payload) => opts.rows?.(payload) ?? []);
-
-    const indicator = this.botPaginator.indicator(page);
-    const header = indicator
-      ? mdConcat(cached.header, md` · ${indicator}`)
-      : cached.header;
-
-    return this.screen(
-      mdConcat(header, md`\n\n`, mdRaw(page.text)),
-      this.kb([
-        ...this.botPaginator.navRows(page, opts.cbPage),
-        ...contentRows(page, cached.payload),
-      ]),
-    );
-  }
-
-  /**
-   * Карточный экран: ровно одна карточка на экран, кеш в `DialogCache`,
-   * ряд `◀️ Пред.` / `След. ▶️` над кнопками `rows(payload)`,
-   * индикатор `· 1/N` — суффикс шапки (только если карточек > 1).
-   * Листание — edit на месте.
-   */
-  protected async cardPagedScreen<T = undefined>(
-    opts: CardPagedScreenOpts<T>,
-  ): Promise<DialogResponse> {
-    let cached = this.dialogCache.get<CachedCards<T>>(
-      opts.tgId,
-      opts.cacheKey,
-      opts.session,
-    );
-    if (!cached) {
-      const built = await opts.build();
-      cached = {
-        title: built.title,
-        cards: built.cards,
-        payload: built.payload,
-      };
-      this.dialogCache.set(opts.tgId, opts.cacheKey, cached, opts.session);
-    }
-
-    if (cached.cards.length === 0) {
-      return opts.emptyScreen(cached.payload);
-    }
-
-    const total = cached.cards.length;
-    const index = Math.max(0, Math.min(opts.pageIndex ?? 0, total - 1));
-    const card = cached.cards[index]!;
-
-    const header =
-      total > 1
-        ? mdConcat(cached.title, md` · ${index + 1}/${total}`)
-        : cached.title;
-
-    const navRow: KbButton[] = [];
-    if (index > 0) {
-      navRow.push(this.btn('◀️ Пред.', opts.cbPage(index - 1)));
-    }
-    if (index < total - 1) {
-      navRow.push(this.btn('След. ▶️', opts.cbPage(index + 1)));
-    }
-    const navRows = navRow.length > 0 ? [navRow] : [];
-
-    return this.screen(
-      mdConcat(header, md`\n\n`, card),
-      this.kb([...navRows, ...(opts.rows?.(cached.payload) ?? [])]),
-    );
   }
 
   /**

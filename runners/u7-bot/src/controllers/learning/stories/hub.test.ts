@@ -6,12 +6,12 @@ import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
 import {
   dmgDispatch,
   moduleNotFound,
   refuse,
 } from '../../shared/course-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import {
   type LegacyStudent,
   studentAnswers,

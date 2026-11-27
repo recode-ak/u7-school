@@ -70,10 +70,6 @@
       {
         "path": "conductor/architecture/ui/",
         "reason": "документация старого UI бота: уходит вместе с ним (D-OS-5), перенос — с треком п. 17 очереди"
-      },
-      {
-        "path": "runners/u7-bot/src/controllers/peer-review/ui-spec.md",
-        "reason": "спека контроллера старого UI: уходит с его переходом на `dmg-ui` (D-OS-5)"
       }
     ]
   }

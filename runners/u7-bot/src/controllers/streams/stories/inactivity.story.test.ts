@@ -13,7 +13,7 @@ import type {
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import type { MdText } from '../../../shared/markdown';
 import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { InactivityStory } from './inactivity.story';
 import {
   dmgDispatch,

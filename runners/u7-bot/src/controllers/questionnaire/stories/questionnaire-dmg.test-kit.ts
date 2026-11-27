@@ -14,7 +14,7 @@ import type { AnyEventDef, EventOf } from 'dmg-core';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import type { DialogResponse } from '../../../legacy-ui';
 import type { MdText } from '../../../shared/markdown';
-import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import {
   dmgDispatch as baseDmgDispatch,
   refuse,
