@@ -189,7 +189,7 @@
 - `BRC` — `runners/u7-bot/src/bridge/peer-review-bridge-controller.test.ts`;
 - `HUB`, `CMP`, `INP`, `GUI` — `frontend/peer-review/logic/src/write-reviews/review-{hub,campaign,input,guide}.scode.test.ts`;
 - `S07` — `frontend/peer-review/logic/src/read-scope-reviews/scope-reviews.scode.test.ts`;
-- `PRV` — `runners/u7-bot/src/ui/open-school-bot.preview.test.ts`; «снимок X y» — `__snapshots__/open-school-bot.preview.test.ts.snap`;
+- `PRV` — `runners/u7-bot/src/ui/open-school-bot.preview.test.ts` (строки — по `c52773483`; после примера G1 на HEAD — +1 со строки `:138`); «снимок X y» — `__snapshots__/open-school-bot.preview.test.ts.snap`;
 - `LEX` — `runners/u7-bot/src/bridge/legacy-exits.test.ts`;
 - `CAP` — `runners/u7-bot/tests/data-capsule.test.ts`.
 
@@ -296,7 +296,7 @@
 | `:172` «Назад к потоку» | BR 4, LEX `:133` |
 | `:256` ≥ 3 страниц, правка на месте, кэш | кэш отменён; раскладка — S07 `:371-536`, снимок `paged`; правка того же сообщения при листании беседы — CAP `:81` (тот же механизм на отзывах школы) |
 | `:343` P6-47, пусто | S07 `:217`, `:231`, снимок `empty` |
-| `:357` P4-70, у ментора кнопки нет | не поведение `peer-review`: менторская клавиатура кнопку не строит (`git grep "Отзывы" controllers/mentor` пуст; `streams/ui-spec.md:113`) |
+| `:357` P4-70, у ментора кнопки нет | не поведение `peer-review`: точный список кнопок менторской карточки без «💬 Отзывы» — `controllers/mentor/stories/view-stream-mentor.test.ts:174` (`toEqual`) |
 
 **`peer-review-campaign.e2e.test.ts` (9):**
 
@@ -378,7 +378,7 @@
 | Д-1 | сессии `peer-review/campaign` с `input` | ок: текст — подсказка «работаю с кнопками», недописанное теряется (R1, NFR); кнопка прошлого экрана (полный код или short-id, `bot-transport.ts:273-286`) → мост → хаб (кампания закрыта); `/start`, `/cancel` — меню; `/link` — отказ школы |
 | Д-2 | `app/menu` с кодом `peer-review:` | ок: мост по таблице П-39 (`peer-review-bridge-controller.ts:77-122`) |
 | Д-3 | путь `peer-review/bridge`, откат на v0.6.0 | ок; откат — путь не отвергается, текст — подсказка, адреса отзывов не декодируются → заметка + home (R2) |
-| Д-4 | снимки бесед | v1 читается (временный тест роли на форме прода); рост ≤ 1 файла на получателя уведомления (~67), очистки нет (R3); текст отзыва (`currentText`) и отвергнутый черновик (`input-draft.ts:112-118`) в снимке, каталог в бэкапе (R4, принят) |
+| Д-4 | снимки бесед | v1 читается (временный тест роли на форме прода); рост ≤ 1 файла на получателя уведомления (~67), очистки нет (R3); текст отзыва (`currentText`) и отвергнутый черновик (`node_modules/dmg-ui/packages/chat-ui/src/conversation/input-draft.ts:112-118`) в снимке, каталог в бэкапе (R4, принят) |
 | Д-5 | `data/links/` | ок: создаётся сам, битый файл → `undefined` (`file-link-store.ts:17-38`) |
 | Д-6 | `data/peer-review/` | ок: пути и state не изменились с v0.6.0 |
 | Д-7 | миграция и бэкап | миграции нет; перед выкаткой — `bash scripts/backup.sh before-deploy`, перед откатом — `before-rollback` |
@@ -396,7 +396,7 @@
    grep -rnE "controllers/peer-review|PeerReviewController" . --exclude-dir={node_modules,.cache,.git} | grep -v "^./conductor/archive/\|^./conductor/tracks/\|^./conductor/roadmap/my-profile.md:"
    ```
    `PeerReviewBridgeController` подстрокой не совпадает. В `my-profile.md` пути — исторические указатели `git show c52773483:…`.
-2. Пусто: `grep -rn "Routes.peerReview\|peerReview: {" runners/u7-bot/src runners/u7-bot/tests`.
+2. Пусто: `grep -rn "Routes.peerReview\|peerReview: {" runners/u7-bot/src runners/u7-bot/tests/e2e` (ключ `peerReview` путей мира в `tests/worlds/materializer.ts:27,111` — не маршрут).
 3. Пусто: `grep -rn "peer-review-dmg.test-kit\|peer-review/stories" runners scripts frontend platform backend --include=*.ts`. `grep -rln "testCallers" runners/u7-bot/src --include=*.ts | wc -l` = 16 (15 файлов + кит).
 4. `ls runners/u7-bot/tests/e2e/peer-review-*` — только `peer-review-bridge.e2e.test.ts` и `peer-review-notifications.e2e.test.ts`.
 5. Пусто:
@@ -439,7 +439,7 @@
 - **`summary.md`:**
   - «Чего мост не воспроизводит» — список Ф5, плюс R1 (ввод старой кампании при выкатке) и R2 (откат);
   - чек-лист ручной проверки: прошлая кнопка приглашения со short-id после рестарта; сессия посреди ввода старой кампании.
-- **Сироты `legacy-ui`** после П-49: `BotPaginator` (`legacy-ui/bot/page-nav.ts:20`), экспорты `Page`/`Paged`, проводка `DialogCache` — уходят с `legacy-ui` (D-OS-5).
+- **Сироты `legacy-ui`** после П-49: `BotPaginator` (`legacy-ui/bot/page-nav.ts:20`), экспорты `Page`/`Paged`, проводка `DialogCache`, экспорт `stampedCode` тестового транспорта (`tests/helpers/test-bot-transport.ts:722`, внешний потребитель был только в удалённом `peer-review-hub.e2e`) — уходят со старым механизмом (D-OS-5).
 - **Слабое покрытие нового кода (не TST-08):** вводные абзацы S03 у ментора и «не начал» без снимков.
 - **Сомнение роли данных:** «мёртвый ввод» старой сессии живёт до первого нажатия (`json-bot-session-repo.ts:45-52` не сверяет `input` со сторис). Гасить его при загрузке — правка хранилища сессий вне трека; уйдёт с `legacy-ui`.
 

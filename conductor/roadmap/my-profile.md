@@ -10,7 +10,7 @@
 
 **Источник — коммит `c52773483`** (`git show c52773483:<путь>`):
 - `runners/u7-bot/src/controllers/peer-review/stories/reviews-for-me.story.ts` (экран) и `review-render.ts` (карточка, дата);
-- `my-reviews.story.ts` (кнопка хаба, условие меню) и `ui-spec.md` §S08;
+- `runners/u7-bot/src/controllers/peer-review/stories/my-reviews.story.ts` (кнопка хаба, условие меню) и `runners/u7-bot/src/controllers/peer-review/ui-spec.md` §S08;
 - тесты `reviews-for-me.story.test.ts`, `review-render.test.ts` и e2e `runners/u7-bot/tests/e2e/peer-review-reviews-for-me.e2e.test.ts`.
 
 **Кто и зачем.** Любой человек, которому адресован хотя бы один отзыв (студент, ментор, админ), читает все отзывы о себе. Только чтение.
@@ -50,6 +50,8 @@
 - «◀️ Пред.» (не первая) и «След. ▶️» (не последняя) — одним рядом над остальными.
 - «↩️ Мои отзывы» — в хаб отзывов, затем «↩️ Главное меню» последним.
 - Один отзыв — без индикатора и листания. Номер за концом — последняя карточка.
+
+**Отказ чтения** (`listMyReviews` или `getUsersByIds`; раньше — исключение) — стандартный экран отказа `dmg-ui`.
 
 **Пусто** (кнопка скрыта, попасть можно только гонкой): «📭 Тебе пока не написали ни одного отзыва.» и кнопки «↩️ Мои отзывы», «↩️ Главное меню».
 
