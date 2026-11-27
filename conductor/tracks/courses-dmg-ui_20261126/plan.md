@@ -106,8 +106,8 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Шаг 1 — описание: `gen` сторис `browseCourses` и пяти экранов, Def, схемы `shared/`, примеры — в коммите среза — 79bdd79
 - [x] Task: Red-тесты (`dmg-test-designer`, Sonnet): курс, этап, модуль, проект, урок (заголовки шагов); этапов 0 / 1 / ≥2; крошки; соседи в родителе; статусы желаний одним `list-user-wishes` — 79bdd79
 - [x] Task: Реализация (`dmg-ui-author`, flash, по образцу Ф3 и `explore-school`) — 79bdd79
-- [~] Task: Ревью Ф4 (`dmg-reviewer`, Opus `high`) — `error` нет, 1 major (TST-08: очистка, обрезка, склонение без проверки), 10 minor и вопросов — отчёт в брифе
-    - [ ] Правки ревью (`dmg-ui-author`) — кроме общей сборки `choices`: её снимает Ф4б
+- [x] Task: Ревью Ф4 (`dmg-reviewer`, Opus `high`) — `error` нет, 1 major (TST-08: очистка, обрезка, склонение без проверки), 10 minor и вопросов; повторное — blocker (номер кнопки +1) закрыт, сверка чистая — отчёты в брифе — fd8a489
+    - [x] Правки ревью (`dmg-ui-author`) — кроме общей сборки `choices`: её снимает Ф4б — fd8a489
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
 Критерии приёмки Ф4:
