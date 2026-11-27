@@ -36,7 +36,7 @@ runners/u7-bot/tests/
 │   ├── test-bot-transport.ts  # TestBotTransport — BotTransport + мок Api + сессии
 │   └── fixture-loader.ts      # loadFixtures() — copy-on-write из кеша материализации миров
 ├── worlds/                    # декларативные тестовые миры (core-education, minimal, world-kit)
-├── <module>/                  # интеграционные тесты модулей (courses/, streams/, learning/, mentor/)
+├── <module>/                  # интеграционные тесты модулей (streams/, learning/, mentor/, wish/)
 └── e2e/                       # E2E сценарии
 ```
 

@@ -196,10 +196,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] `content-nav.md` — перенос к `legacy-ui/content-nav/`, потребители `learning` и `streams`
     - [x] Тесты: `tests/courses/*` и 11 e2e с `CoursesController` — пересмотр по TST-08, таблица «что защищал → где покрыто» в `summary.md`
 - [ ] Task: Данные (`dmg-data-keeper`, flash): якоря `course/course-catalog` в сессиях `data/bot/`, снимки `data/conversations/` — только чтение
-- [ ] Task: Документы (оркестратор, скрипт замен)
-    - [ ] `controller-to-dmg-ui.md` (применение D-OS-8: уведомление со ссылкой, вход по адресу, выход с данными), `tasks-system.md`, C-DEBT-58 и долг проактива в `debt/code.md`, `controllers-transition.md` (переведён, ответы «Генератора фронта»), ссылки на `ui-spec.md` и `content-nav.md` в документах
-    - [ ] Роль `dmg-ui-author` — находки пилота (в репо пакета, если правка роли)
-- [ ] Task: Приёмка документов — `documentarian` и свежий читатель параллельно
+- [x] Task: Документы (оркестратор, скрипт замен)
+    - [x] `controller-to-dmg-ui.md` (применение D-OS-8: уведомление со ссылкой, вход по адресу, выход с данными), `tasks-system.md`, C-DEBT-58 и долг проактива в `debt/code.md`, `controllers-transition.md` (переведён, ответы «Генератора фронта»), ссылки на `ui-spec.md` и `content-nav.md` в документах
+    - [x] Роль `dmg-ui-author` — находки пилота (в репо пакета, если правка роли): правки нет — нарушения пилота (`git checkout -p` Ф1, код раньше тестов Ф4б / Ф5) идут против уже записанных правил общего блока
+- [x] Task: Приёмка документов — `documentarian` и свежий читатель параллельно (правки — оркестратор; вопросы на следующий контроллер — `controllers-transition.md` §2 «Решить в spec `peer-review`»)
 - [ ] Task: Финальный гейт
     - [ ] `bun run check`, `CI=true bun test` — триаж красного, сравнение с базовой линией
     - [ ] `arch:check`, `dmg:check`, `graph`
