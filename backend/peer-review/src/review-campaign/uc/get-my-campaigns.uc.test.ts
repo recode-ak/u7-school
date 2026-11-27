@@ -130,4 +130,20 @@ describe('GetMyCampaignsUc (ФР-7)', () => {
       [asMentor.uuid, 'mentor'],
     ]);
   });
+
+  it('субъект и ментор одной кампании — одна карточка (ключ строки хаба — кампания)', async () => {
+    const both = campaign({
+      participants: [],
+      payload: { subjectOutcome: 'dropped', mentorId: IDS.alice },
+    });
+    answer([both], [both]);
+
+    const cards = expectOk(
+      await makeUc().handle({}, as(IDS.alice), TEST_TRACE),
+    );
+
+    expect(cards.map((c) => [c.campaignId, c.myRole])).toEqual([
+      [both.uuid, 'subject'],
+    ]);
+  });
 });

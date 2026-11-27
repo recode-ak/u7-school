@@ -13,7 +13,7 @@ type Input = ParsedInputOf<typeof GetMyCampaignsUcDef>;
 
 /**
  * Мои кампании (ФР-7): репозиторий добывает открытые окна, где вызывающий —
- * субъект или ментор, факты (роль, остаток, прогресс M/K) считает
+ * субъект или ментор (кампания — один раз), факты (роль, остаток, прогресс M/K) считает
  * `CampaignFactsDqs`. Пользователь — из субъекта вызова, часы — приложения.
  */
 export class GetMyCampaignsUc extends UseCaseFromDef<
@@ -41,11 +41,16 @@ export class GetMyCampaignsUc extends UseCaseFromDef<
     const at = this.now();
     const { campaigns, reviews } = this.resolve;
 
-    const own: ReviewCampaignAr[] = [
+    // Кампания, где пользователь и субъект, и ментор, — одна карточка: роль
+    // одна (`authorRoleOf`), а ключ строки хаба — кампания.
+    const own = new Map<string, ReviewCampaignAr>();
+    for (const ar of [
       ...(await campaigns.findActiveBySubject(userId, at)),
       ...(await campaigns.findActiveByMentor(userId, at)),
-    ];
-    const selected = own.filter(
+    ]) {
+      if (!own.has(ar.uuid)) own.set(ar.uuid, ar);
+    }
+    const selected = [...own.values()].filter(
       (ar) =>
         (!filter?.context || ar.view().context === filter.context) &&
         (!filter?.scopeId || ar.scopeId === filter.scopeId),

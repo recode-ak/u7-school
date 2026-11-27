@@ -9,6 +9,7 @@ import {
   UiServer,
 } from 'dmg-ui/server';
 import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
+import { LoggedUiObserver } from './logged-ui-observer';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
@@ -57,7 +58,7 @@ export class OpenSchoolBot {
     };
     const messenger = new TelegramMessenger({ api, logger });
     const codes = OpenSchoolBotCodes.of(school);
-    const observer = spec.observer ?? { record: () => {} };
+    const observer = spec.observer ?? new LoggedUiObserver(logger);
     const callers = {
       resolve: async (
         uuid: string,
