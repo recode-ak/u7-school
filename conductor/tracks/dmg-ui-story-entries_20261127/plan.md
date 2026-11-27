@@ -31,7 +31,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ---
 
-## Фаза 1: `dmg-ui` — свойство `startsFrom`
+## Фаза 1: `dmg-ui` — свойство `startsFrom` [checkpoint: ec7f3cb]
 
 - [x] Task: Базовая линия (2026-11-27)
     - [x] `bun run check` и `bun run smoke` в `dmg-ui` на `HEAD`; `bun run check` в u7-school; числа `bun test` (pass, fail, файлы) двух репо — в этот план
@@ -60,7 +60,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - DeepSeek flash (`migrator`, pi `--cwd` = `dmg-ui`): 6 файлов, $0.009, 6 ходов, один круг; `check` 5752 pass / 298 файлов; `smoke git+file://…#main` — ok (установлен `0.11.0`); сверка версии по тегу — после тега
 - [x] Task: Тег и push — `herald ask` без таймаута: тег `v0.11.0`, push `main` и тега (вопрос `q_uqwzyh4kze`, ответ A)
     - Тег `v0.11.0` (аннотированный) на `fff20ab`; push `main` (`69f4efe..fff20ab`), тега и `refs/notes/commits`; `smoke git+ssh://…#v0.11.0` — ok, версия сверена
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-ui` — свойство `startsFrom`' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-ui` — свойство `startsFrom`' (Protocol in workflow.md) (ec7f3cb, Автопилот)
 
 **Критерии приёмки:**
 - `bun run check` (с `docs:check`) и `bun run smoke` в `dmg-ui` зелёные; число тестов = база + тесты `startsFrom`, прочий рост объяснён;
