@@ -25,6 +25,7 @@
 10а. ~~`dmg-ui`: входы сторис в графе — производное свойство `startsFrom` узла `story`~~ — трек завершён 2026-11-27, [итог](./archive/dmg-ui-story-entries_20261127/summary.md); `dmg-ui` `v0.11.0` (D-UI-133, D-UI-134)
 11. ~~Контроллер `peer-review`~~ — трек `peer-review-dmg-ui` завершён 2026-11-27, [итог](./archive/peer-review-dmg-ui_20261127/summary.md)
 12. Контроллер `streams` — там же
+12а. Группа потока (автоподключение, доработки сообщества `dmg-ui`) и мастер создания потока — [заготовка](./roadmap/streams-group-wizard.md); отрезано от п. 12 (Нурболат, 2026-11-27); фаза в `dmg-ui` — **другой репо**
 13. Контроллер `learning` — там же
 14. `dmg-core`: форма по схеме входа UC — **другой репо**; по итогу трека 1 сторис (D-UI-93, D-UI-100 `dmg-ui`) пункт сжат до переноса описания поля в `dmg-core`: классы `FieldDescription`, `FieldInput` и подсказка `fieldHint` (`packages/core/src/schema/` пакета `dmg-ui`, читают valibot напрямую). Триггер — второй потребитель (`dmg-cli`)
 15. Контроллер `mentor` — там же
