@@ -19,7 +19,7 @@
 
 ---
 
-## Фаза 1: Спайк «беседа и текст»
+## Фаза 1: Спайк «беседа и текст» [checkpoint: db58584]
 
 - [x] Task: Базовая линия — `bun run check`, `CI=true bun test`; числа — в `summary.md` (51bdca9)
 - [x] Task: Бриф Ф1–Ф2 (`dmg-tech-lead`): вопросы спайка, «было → стало», ID правил — [slices/f1-f2-spike-domain.md](./slices/f1-f2-spike-domain.md)
@@ -29,7 +29,7 @@
     - [x] в) экран-перезапись с длинным текущим текстом — CH-01, усечение
     - [x] г) черновик после `/start` в старое и возврата по ссылке — дефект ли самого `dmg-ui`
 - [x] Task: Вывод спайка в бриф (да/нет по а–г); решение «Ф2б нужна или нет» (Р-4) записано
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Спайк' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: Спайк' (Protocol in workflow.md)
 
 **Приёмка:** ответы а–г записаны в бриф; решение по Ф2б с причиной; базовая линия в `summary.md`.
 
