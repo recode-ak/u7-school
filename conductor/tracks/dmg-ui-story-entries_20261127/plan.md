@@ -17,9 +17,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 | Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
 |---|---|---|---|---|---|
-| 1. `dmg-ui`: свойство `startsFrom` | Стандарт — расширение схемы графа пакета (API платформы), правило общего экрана | Opus, medium | Sonnet, medium | Opus, medium | Opus, medium |
-| 2. u7-school: подъём и документы | По образцу — подъём версии и документы, один круг | оркестратор | — | Sonnet, low | без ревью, если меняются только `package.json` и документы |
+| 1. `dmg-ui`: свойство `startsFrom` | Стандарт — расширение схемы графа пакета (API платформы), правило общего экрана | `dmg-tech-lead` — Sonnet, приёмка — Opus | Sonnet, medium | класс входов и схема — Opus, medium; пересмотр тестов с рукописными узлами `story` по списку брифа и версия — **DeepSeek flash** | Opus, medium |
+| 2. u7-school: подъём и документы | По образцу — подъём версии и документы, один круг | оркестратор | — | подъём версий, `bun install`, `sync` — **DeepSeek flash**; очередь и реестр — оркестратор | без ревью, если меняются только `package.json` и документы |
 
+- **DeepSeek** (указание Нурболата, 2026-11-27: «deepseek где можно») — по [deepseek.md](../../architecture/deepseek.md): только механика по готовому списку или тестам, запуск — `scripts/pi-role.ts` в фоне, перед запуском — `free -h` (≥ 3 ГиБ); отчёту не верить — гейт и `git diff --numstat`. Роль для pi в репо `dmg-ui` — проверить, что `pi-role.ts` её находит (`<cwd>/.pi/agents/`); не находит — запуск из u7-school с путями в промпте. Документы пакета (`documentarian`) — Sonnet: решение и формулировки не механика.
 - Sonnet дважды красный на гейте по одной причине — шаг уходит на Opus. Отступления — строкой в `summary.md`.
 
 ## Порядок
@@ -42,13 +43,14 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [ ] Виды входа: `entry` (с `name`), `notification` (с `event`), `action`, `redirect`; вход не в `start`; переходы внутри сторис, исход в свой экран и общий экран — не вход; пусто `[]`; порядок детерминирован
     - [ ] `UiGraphReader.stories()` отдаёт `startsFrom` разобранным
     - [ ] Запуск: красные по существу
-- [ ] Task: Реализация (автор, Opus) — класс входов, `UI_PROPS.story`, `UiStoryProps`, `UiNodes.storyNode`, пересмотр тестов с рукописными узлами — до зелёного `check` и `smoke`
+- [ ] Task: Реализация (автор, Opus) — класс входов, `UI_PROPS.story`, `UiStoryProps`, `UiNodes.storyNode`
+- [ ] Task: Пересмотр тестов с рукописными узлами `story` (DeepSeek flash, по списку брифа) — до зелёного `check` и `smoke`
 - [ ] Task: Ревью (`dmg-reviewer`) — 0 error; замечания закрыты
 - [ ] Task: Документы (`documentarian`)
     - [ ] `D-UI-N` в `docs/decisions.md` (Р-1…Р-8, «Что сломано», «Переиграть»); уточнение строки узлов графа; описание вида узла `story` в `ui-kinds.ts`
     - [ ] Гайды, где «откуда вход» собирается обходом (`docs:impact`); `llms.txt` — если меняется оглавление
     - [ ] DISC-UI-9 снят из `discussion.md` (DISC-UI-10 не трогать)
-- [ ] Task: Версия `0.11.0` (`package.json`, `UI_VERSION` и версии поставщиков по образцу прошлых выпусков); `check` и `smoke` зелёные; коммит
+- [ ] Task: Версия `0.11.0` (DeepSeek flash: `package.json`, `UI_VERSION` и версии поставщиков по образцу прошлых выпусков); `check` и `smoke` зелёные; коммит
 - [ ] Task: Тег и push — `herald ask` без таймаута: тег `v0.11.0`, push `main` и тега
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-ui` — свойство `startsFrom`' (Protocol in workflow.md)
 
@@ -61,7 +63,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 2: u7-school — подъём и документы
 
-- [ ] Task: Подъём `dmg-ui`
+- [ ] Task: Подъём `dmg-ui` (DeepSeek flash)
     - [ ] `#v0.11.0` во всех `package.json`, где объявлен пакет (`git grep -l '"dmg-ui": "git+ssh'`); `bun install`; при изменении поставки — `bun run dmg:sync`, `bun run agents:sync`
     - [ ] `bun run check` зелёный; коммит с тегом и SHA пакета
 - [ ] Task: Сверка графа
