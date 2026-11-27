@@ -1,7 +1,4 @@
-import {
-  CampaignContextSchema,
-  StudentOutcomeSchema,
-} from '@u7-scl/domain/peer-review/contract';
+import { CampaignContextSchema } from '@u7-scl/domain/peer-review/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { ReviewSide } from './review-data';
@@ -37,18 +34,13 @@ const moment = (label: string) =>
   v.pipe(v.number(), v.integer(), v.description(label));
 
 /**
- * Повод отзыва — кампания и шапка учёбы: субъект и его исход, поток, ментор
- * потока и срок учёбы — со старта потока до итога (открытия кампании).
+ * Повод отзыва — кампания и шапка учёбы: контекст, поток, ментор потока и
+ * срок учёбы — со старта потока до итога (открытия кампании). Студент, чей
+ * итог открыл кампанию, и его исход не повторяются: он всегда автор или
+ * адресат карточки, со статусом (решение Нурболата, 2026-11-27).
  */
 const occasion = v.object({
   context: CampaignContextSchema,
-  subject: v.optional(
-    v.pipe(
-      v.string(),
-      v.description('Имя студента, чей итог открыл кампанию; нет — не найдено'),
-    ),
-  ),
-  subjectOutcome: StudentOutcomeSchema,
   stream: v.optional(
     v.pipe(v.string(), v.description('Название потока; нет — не найден')),
   ),

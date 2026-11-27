@@ -12,17 +12,19 @@ const STATUS_LABELS: Readonly<Record<ReviewPersonStatus, string>> = {
 
 type Occasion = NonNullable<ReviewCard['occasion']>;
 
-/** Повод отзыва по контексту кампании. */
+/**
+ * Повод отзыва по контексту кампании. Без имени и исхода студента: он автор
+ * или адресат карточки, статус — там (решение Нурболата, 2026-11-27).
+ */
 const OCCASION_LABELS: Readonly<Record<CampaignContext, string>> = {
-  stream_fate: 'итог учёбы',
+  stream_fate: 'завершение потока',
 };
 
 /**
  * Карточка одного отзыва в чате — общая у экранов чтения отзывов (кирпич
  * модуля, вход `public.ts`). Шапка учёбы: повод, поток, ментор потока и срок
  * учёбы — со старта потока до итога; ниже — когда написан, кто кому (имя,
- * роль, статус) и текст. Имена не склоняются: «итог учёбы — Андрей», а не
- * «Андрея». Даты — в зоне места собеседника (D-90).
+ * роль, статус) и текст. Даты — в зоне места собеседника (D-90).
  */
 export class ReviewCardText {
   constructor(private readonly zone: LocalZone) {}
@@ -46,12 +48,7 @@ export class ReviewCardText {
 
   /** Шапка учёбы; начала нет — только дата итога. */
   private occasion(text: TextBuilder, occasion: Occasion): void {
-    const { context, subject, subjectOutcome } = occasion;
-    text
-      .text(
-        `🎯 Повод: ${OCCASION_LABELS[context]} — ${subject ?? UNKNOWN_NAME}, ${OUTCOME_LABELS[subjectOutcome]}`,
-      )
-      .line();
+    text.text(`🎯 Повод: ${OCCASION_LABELS[occasion.context]}`).line();
     if (occasion.stream !== undefined) {
       text.text(`📚 Поток: «${occasion.stream}»`).line();
     }

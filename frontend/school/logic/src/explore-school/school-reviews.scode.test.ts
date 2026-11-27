@@ -196,8 +196,6 @@ describe('отзывы о школе — чтения', () => {
       review: {
         occasion: {
           context: 'stream_fate',
-          subject: 'Иван Студент',
-          subjectOutcome: 'completed_passed',
           stream: 'JS Core — Поток 1',
           mentor: 'Алексей Ментор',
           studiedFrom: STARTED,
@@ -266,7 +264,7 @@ describe('отзывы о школе — чтения', () => {
     );
   });
 
-  test('неизвестные имена — полей name, subject и mentor нет', async () => {
+  test('неизвестные имена — полей name и mentor нет', async () => {
     const kit = kitOf(
       [{ recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] }],
       {
@@ -281,7 +279,6 @@ describe('отзывы о школе — чтения', () => {
     expect(card).toStrictEqual({
       occasion: {
         context: 'stream_fate',
-        subjectOutcome: 'completed_passed',
         stream: 'JS Core — Поток 1',
         studiedFrom: STARTED,
         settledAt: AT,

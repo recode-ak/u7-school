@@ -252,7 +252,7 @@ describe('отзывы потока — чтения и отказы', () => {
     });
   });
 
-  test('имена — один вызов: автор, адресат, субъект и ментор показанного отзыва', async () => {
+  test('имена — один вызов: автор, адресат и ментор показанного отзыва', async () => {
     const kit = kitOf([SUBJECT_TO_PEER, MENTOR_TO_SUBJECT]);
 
     await open(kit, 1);
@@ -306,7 +306,7 @@ describe('отзывы потока — пусто', () => {
 });
 
 describe('отзывы потока — карточка', () => {
-  test('субъект о менторе: повод — итог субъекта с потоком, ментором и сроком учёбы, автор со снимком исхода, ментор без статуса', async () => {
+  test('субъект о менторе: повод с потоком, ментором и сроком учёбы, автор со снимком исхода, ментор без статуса', async () => {
     const data = dataOf(
       await open(kitOf([{ authorOutcome: 'completed_passed' }])),
     );
@@ -317,8 +317,6 @@ describe('отзывы потока — карточка', () => {
       review: {
         occasion: {
           context: 'stream_fate',
-          subject: NAMES[SUBJECT],
-          subjectOutcome: 'completed_passed',
           stream: STREAM_TITLE,
           mentor: NAMES[MENTOR],
           studiedFrom: AT,

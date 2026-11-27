@@ -83,7 +83,7 @@ export class ReviewFeed {
 }
 
 /**
- * Карточка одного отзыва: шапка повода — субъект, поток, ментор и срок учёбы
+ * Карточка одного отзыва: шапка повода — поток, ментор и срок учёбы
  * (со старта потока до итога — открытия кампании); роли из направления, у
  * автора-студента — снимок исхода, у адресата-субъекта — исход кампании, у
  * одногруппника — статус в потоке сейчас (нужен состав потока,
@@ -103,12 +103,13 @@ export class ReviewCardOf {
     );
   }
 
-  /** Люди карточки для одного чтения имён: автор, адресат, субъект, ментор. */
+  /**
+   * Люди карточки для одного чтения имён: автор, адресат, ментор потока.
+   * Субъект кампании — всегда автор или адресат.
+   */
   get people(): string[] {
     const ids = [this.placed.review.authorId, this.placed.recipientId];
-    if (this.occasion !== undefined) {
-      ids.push(this.occasion.subjectId, this.occasion.mentorId);
-    }
+    if (this.occasion !== undefined) ids.push(this.occasion.mentorId);
     return [...new Set(ids)];
   }
 
@@ -146,14 +147,11 @@ export class ReviewCardOf {
     names: ReadonlyMap<string, string>,
     stream: OccasionStream | undefined,
   ): NonNullable<ReviewCard['occasion']> {
-    const subject = names.get(occasion.subjectId);
     const mentor = names.get(occasion.mentorId);
     const startedBefore =
       stream !== undefined && stream.startDate <= occasion.openedAt;
     return {
       context: occasion.context,
-      ...(subject === undefined ? {} : { subject }),
-      subjectOutcome: occasion.subjectOutcome,
       ...(stream === undefined ? {} : { stream: stream.title }),
       ...(mentor === undefined ? {} : { mentor }),
       ...(startedBefore ? { studiedFrom: stream.startDate } : {}),

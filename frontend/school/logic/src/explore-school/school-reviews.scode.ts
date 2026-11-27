@@ -91,9 +91,7 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
         ...new Set([
           review.authorId,
           mentorId,
-          ...(occasion === undefined
-            ? []
-            : [occasion.subjectId, occasion.mentorId]),
+          ...(occasion === undefined ? [] : [occasion.mentorId]),
         ]),
       ],
     });
@@ -138,14 +136,11 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
     names: ReadonlyMap<string, string>,
     stream: { readonly title: string; readonly startDate: number } | undefined,
   ): NonNullable<Card['occasion']> {
-    const subject = names.get(occasion.subjectId);
     const mentor = names.get(occasion.mentorId);
     const startedBefore =
       stream !== undefined && stream.startDate <= occasion.openedAt;
     return {
       context: occasion.context,
-      ...(subject === undefined ? {} : { subject }),
-      subjectOutcome: occasion.subjectOutcome,
       ...(stream === undefined ? {} : { stream: stream.title }),
       ...(mentor === undefined ? {} : { mentor }),
       ...(startedBefore ? { studiedFrom: stream.startDate } : {}),

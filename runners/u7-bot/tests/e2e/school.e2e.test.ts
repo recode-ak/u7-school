@@ -79,7 +79,7 @@ describe('E2E: школа на мосте перехода', () => {
     const first = guest.lines().find((l) => l.message_id === hub.message_id);
     const card = first?.text ?? '';
     expect(card).toMatch(/1\/\d+/);
-    expect(card).toContain('🎯 Повод: итог учёбы — ');
+    expect(card).toContain('🎯 Повод: завершение потока');
     expect(card).toContain('✍️ От: ');
     expect(card).toContain('(студент, ');
     expect(card).toContain('👤 Кому: ');

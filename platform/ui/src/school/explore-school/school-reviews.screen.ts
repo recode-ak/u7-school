@@ -22,8 +22,6 @@ const AT = Date.UTC(2026, 8, 20, 10, 0);
 const CARD = {
   occasion: {
     context: 'stream_fate',
-    subject: 'Иван Студент',
-    subjectOutcome: 'completed_passed',
     stream: 'JS Core — Поток 1',
     mentor: 'Алексей Ментор',
     studiedFrom: STARTED,
@@ -105,10 +103,6 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
       data: {
         review: {
           ...CARD,
-          occasion: {
-            ...CARD.occasion,
-            subjectOutcome: 'completed_not_passed',
-          },
           author: { ...CARD.author, status: 'completed_not_passed' },
           writtenAt: AT + 86_400_000,
           text: 'Сложно, но полезно.',
@@ -125,7 +119,6 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
         review: {
           occasion: {
             context: CARD.occasion.context,
-            subjectOutcome: CARD.occasion.subjectOutcome,
             stream: CARD.occasion.stream,
             studiedFrom: STARTED,
             settledAt: SETTLED,

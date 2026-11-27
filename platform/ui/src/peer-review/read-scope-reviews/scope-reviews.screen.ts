@@ -42,12 +42,7 @@ const STUDY = {
 
 /** Отзыв субъекта о менторе: повод — итог автора. */
 const TO_MENTOR = {
-  occasion: {
-    context: 'stream_fate',
-    subject: STUDENT_NAME,
-    subjectOutcome: 'completed_passed',
-    ...STUDY,
-  },
+  occasion: { context: 'stream_fate', ...STUDY },
   writtenAt: AT,
   author: { name: STUDENT_NAME, role: 'student', status: 'completed_passed' },
   recipient: { name: MENTOR_NAME, role: 'mentor' },
@@ -137,7 +132,6 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
       data: {
         review: {
           ...TO_MENTOR,
-          occasion: { ...TO_MENTOR.occasion, subjectOutcome: 'dropped' },
           author: { name: STUDENT_NAME, role: 'student', status: 'dropped' },
           recipient: { name: PEER_NAME, role: 'student', status: 'studying' },
           text: 'Надёжный напарник по проекту.',
@@ -154,10 +148,6 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
       data: {
         review: {
           ...TO_MENTOR,
-          occasion: {
-            ...TO_MENTOR.occasion,
-            subjectOutcome: 'completed_not_passed',
-          },
           author: { name: MENTOR_NAME, role: 'mentor' },
           recipient: {
             name: STUDENT_NAME,
@@ -195,8 +185,6 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
         review: {
           occasion: {
             context: 'stream_fate',
-            subject: LONG_NAME,
-            subjectOutcome: 'completed_not_passed',
             stream: `${STREAM_TITLE} — ${'Углублённый курс '.repeat(4)}`.slice(
               0,
               80,

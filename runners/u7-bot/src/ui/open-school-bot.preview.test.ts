@@ -437,12 +437,12 @@ describe('отзывы потока — представление', () => {
     expect(first).toBe('💬 Отзывы потока · 2/3');
   });
 
-  test('карточка: шапка учёбы — повод без склонения имени, поток, ментор, срок; дата, кто кому — роль и статус', async () => {
+  test('карточка: шапка учёбы — повод без имени и исхода (они в «От» / «Кому»), поток, ментор, срок; дата, кто кому — роль и статус', async () => {
     const lines = (
       await preview().screen(ScopeReviewsScreenDef, 'toClassmate')
     ).split('\n');
 
-    expect(lines).toContain('🎯 Повод: итог учёбы — Иван Студентов, забросил');
+    expect(lines).toContain('🎯 Повод: завершение потока');
     expect(lines).toContain('📚 Поток: «JS Core — Поток 1»');
     expect(lines).toContain('🧑‍🏫 Ментор потока: Алексей Ментор');
     expect(lines).toContain('🗓 Учёба: 01.09.2026 — 18.09.2026');
