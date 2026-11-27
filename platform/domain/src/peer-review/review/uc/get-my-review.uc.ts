@@ -13,6 +13,7 @@ export const GetMyReviewUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ReviewArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     campaignId: F.uuid('кампании отзывов'),

@@ -44,6 +44,7 @@ export const GetMyCampaignsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ReviewCampaignArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     filter: v.optional(

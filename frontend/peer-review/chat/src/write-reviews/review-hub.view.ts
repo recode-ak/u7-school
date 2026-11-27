@@ -1,0 +1,60 @@
+import { ReviewHubScreenDef } from '@u7-scl/ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { CampaignProfiles } from '../shared/campaign-profiles';
+
+/** Между карточками хаба. */
+const SEPARATOR = '──────────────';
+
+/**
+ * Хаб отзывов в беседе: шапка, мини-карточки по паре «роль — исход» с
+ * метриками и строки окон; тексты профиля вида кампании. Строки подписаны
+ * здесь: код отдаёт нейтральную подпись, ✅ — когда все отзывы написаны.
+ * Возврат в меню — выход хаба, листание — свой адрес.
+ */
+export const ReviewHubView = ScreenPresenter.of(ReviewHubScreenDef, {
+  render: ({ data }, kit) => {
+    if (data === undefined) return kit.message(ReviewHubScreenDef.label);
+    if (data.cards.length === 0) {
+      return kit.message(
+        '⌛ Открытых окон отзывов нет — возможность появляется после завершения потока.',
+        kit.options,
+      );
+    }
+    const text = new TextBuilder()
+      .bold('💬 Мои отзывы')
+      .paragraph()
+      .text(
+        'Здесь ты можешь оставить отзывы участникам своих потоков и мероприятий. Это помогает людям расти, а школе — делать обучение лучше.',
+      );
+    for (const [index, card] of data.cards.entries()) {
+      const profile = CampaignProfiles.of(card.context);
+      text.paragraph();
+      if (index > 0) text.text(SEPARATOR).line();
+      text
+        .text(`${card.no}. `)
+        .bold(profile.hubCardTitle(card.title))
+        .line()
+        .text(
+          profile.hubCardText(
+            card.myRole,
+            card.subjectOutcome,
+            card.subjectName,
+          ),
+        )
+        .line()
+        .text(`Метрики: ${card.done}/${card.total} (${card.daysLeft} дн.)`);
+    }
+    const options = kit.options.map((option) => {
+      if (option.kind !== 'row' || option.name !== 'open') return option;
+      const card = data.cards.find((item) => item.campaignId === option.value);
+      if (card === undefined) return option;
+      const profile = CampaignProfiles.of(card.context);
+      const label =
+        card.myRole === 'mentor'
+          ? profile.hubMentorLabel(card.no, card.subjectName)
+          : profile.hubSubjectLabel(card.no, card.title);
+      return { ...option, label: `${card.reviewed ? '✅ ' : ''}${label}` };
+    });
+    return kit.message(text.build(), options);
+  },
+});

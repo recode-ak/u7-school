@@ -22,6 +22,7 @@ export const GetCampaignRecipientsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ReviewCampaignArDef,
   callers: ['user'],
+  visible: true,
   policy: ReviewCampaignPolicy.rules.isWindowAuthor,
   input: v.object({
     campaignId: F.uuid('кампании'),

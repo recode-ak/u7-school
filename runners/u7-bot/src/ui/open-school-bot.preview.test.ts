@@ -8,6 +8,10 @@ import {
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
   ProjectCardScreenDef,
+  ReviewCampaignScreenDef,
+  ReviewGuideScreenDef,
+  ReviewHubScreenDef,
+  ReviewInputScreenDef,
   SchoolCommunityScreenDef,
   SchoolHubScreenDef,
   SchoolInfoScreenDef,
@@ -68,14 +72,18 @@ const viewOf = (def: AnyScreenDef, example: string) =>
     context,
   );
 
-/** Сообщения показа примера при непустом пути беседы: «Назад» предложен. */
+/**
+ * Сообщения показа примера; по умолчанию путь беседы не пуст и «Назад»
+ * предложен, `withBack: false` — путь пуст (вход по ссылке или коду моста).
+ */
 const composed = async (
   def: AnyScreenDef,
   example: string,
+  withBack = true,
 ): Promise<readonly ViewMessage[]> =>
   new ScreenComposer(OpenSchoolBotViews.ofSet(), TELEGRAM_CAPABILITIES).compose(
     await viewOf(def, example),
-    true,
+    withBack,
   ).messages;
 
 const optionsOf = (messages: readonly ViewMessage[]) =>
@@ -119,6 +127,27 @@ describe('снимки примеров экранов набора', () => {
     [StreamInviteScreenDef, 'module'],
     [StreamInviteScreenDef, 'noMentor'],
     [StreamInviteScreenDef, 'closed'],
+    [ReviewHubScreenDef, 'empty'],
+    [ReviewHubScreenDef, 'student'],
+    [ReviewHubScreenDef, 'mixed'],
+    [ReviewHubScreenDef, 'unnamedSubject'],
+    [ReviewHubScreenDef, 'paged'],
+    [ReviewCampaignScreenDef, 'student'],
+    [ReviewCampaignScreenDef, 'unnamed'],
+    [ReviewCampaignScreenDef, 'dropped'],
+    [ReviewCampaignScreenDef, 'closed'],
+    [ReviewCampaignScreenDef, 'missing'],
+    [ReviewInputScreenDef, 'toPeer'],
+    [ReviewInputScreenDef, 'toMentorCompleted'],
+    [ReviewInputScreenDef, 'toMentorDropped'],
+    [ReviewInputScreenDef, 'toMentorNeverStarted'],
+    [ReviewInputScreenDef, 'mentorToStudent'],
+    [ReviewInputScreenDef, 'rewrite'],
+    [ReviewInputScreenDef, 'rewriteUnnamed'],
+    [ReviewInputScreenDef, 'closed'],
+    [ReviewInputScreenDef, 'missing'],
+    [ReviewInputScreenDef, 'noRecipient'],
+    [ReviewGuideScreenDef, 'default'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -209,5 +238,129 @@ describe('отзывы о школе — представление', () => {
 
     expect(text).toContain('👨‍🏫 Ментор: неизвестно');
     expect(text).toContain('👤 От: неизвестно');
+  });
+});
+
+const labelsOf = (messages: readonly ViewMessage[], kind: string) =>
+  optionsOf(messages)
+    .filter((option) => option.kind === kind)
+    .map((option) => option.label);
+
+describe('ввод отзыва — цитата перезаписи', () => {
+  test('предельный текст — одно сообщение до 4096, цитата усечена «…», хвост и жирный заголовок на месте', async () => {
+    const { review } = (await viewOf(ReviewInputScreenDef, 'rewriteLong'))
+      .data as { review: { currentText: string } };
+    const messages = await composed(ReviewInputScreenDef, 'rewriteLong');
+    const [message] = messages;
+    const text = message?.text.map((fragment) => fragment.text).join('') ?? '';
+
+    expect(review.currentText.length).toBeGreaterThan(3000);
+    expect(messages).toHaveLength(1);
+    expect(text.length).toBeLessThanOrEqual(4096);
+    expect(text).not.toContain(review.currentText);
+    expect(text).toContain(review.currentText.slice(0, 200));
+    expect(text).toContain('…');
+    expect(text).toContain('Отправь новый текст');
+    expect(text.indexOf('…')).toBeLessThan(text.indexOf('Отправь новый текст'));
+    expect(message?.text[0]?.styles).toContain('bold');
+  });
+});
+
+describe('экраны отзывов — «↩️ Мои отзывы» и «Назад»', () => {
+  const cases: readonly [AnyScreenDef, string][] = [
+    [ReviewCampaignScreenDef, 'student'],
+    [ReviewCampaignScreenDef, 'missing'],
+    [ReviewInputScreenDef, 'toPeer'],
+    [ReviewInputScreenDef, 'missing'],
+    [ReviewGuideScreenDef, 'default'],
+  ];
+  for (const [def, example] of cases) {
+    test(`${def.name} ${example}: пути нет — вариант «↩️ Мои отзывы» есть`, async () => {
+      const options = optionsOf(await composed(def, example, false));
+
+      expect(options.map((option) => option.kind)).not.toContain('back');
+      expect(
+        options.filter((option) => option.label === '↩️ Мои отзывы'),
+      ).toHaveLength(1);
+    });
+
+    test(`${def.name} ${example}: путь есть — «Назад» вместо «↩️ Мои отзывы»`, async () => {
+      const options = optionsOf(await composed(def, example, true));
+
+      expect(options.filter((option) => option.kind === 'back')).toHaveLength(
+        1,
+      );
+      expect(options.map((option) => option.label)).not.toContain(
+        '↩️ Мои отзывы',
+      );
+    });
+  }
+});
+
+describe('справка по отзыву — подсказка про «Назад»', () => {
+  const textOf = (messages: readonly ViewMessage[]) =>
+    messages
+      .map((message) => message.text.map((f) => f.text).join(''))
+      .join('');
+
+  test('путь есть — строка «Вернуться к отзыву — «Назад».»', async () => {
+    expect(
+      textOf(await composed(ReviewGuideScreenDef, 'default', true)),
+    ).toContain('Вернуться к отзыву — «Назад».');
+  });
+
+  test('пути нет — строки нет: «Назад» не предложен', async () => {
+    expect(
+      textOf(await composed(ReviewGuideScreenDef, 'default', false)),
+    ).not.toContain('«Назад»');
+  });
+});
+
+describe('ввод отзыва — варианты', () => {
+  for (const example of ['toPeer', 'closed']) {
+    test(`${example}: варианта «write» нет — текст набирают сразу`, async () => {
+      const options = optionsOf(await composed(ReviewInputScreenDef, example));
+
+      const names = options.flatMap((option) =>
+        'name' in option ? [option.name] : [],
+      );
+
+      expect(names).not.toContain('write');
+    });
+  }
+});
+
+describe('хаб отзывов — подписи строк', () => {
+  test('mixed: «N. Поток «…»» у студента, «N. Отзыв об {Имя}» у ментора, ✅ только у выполненных', async () => {
+    const labels = labelsOf(await composed(ReviewHubScreenDef, 'mixed'), 'row');
+
+    expect(labels).toHaveLength(4);
+    expect(labels[0]).toContain('1. Поток «JS Core — Поток 1»');
+    expect(labels[0]).not.toContain('✅');
+    expect(labels[1]).toContain('✅');
+    expect(labels[1]).toContain('2. Поток «JS Core — Поток 2»');
+    expect(labels[2]).toContain('✅');
+    expect(labels[2]).toContain('3. Отзыв об');
+    expect(labels[2]).toContain('Иван');
+    expect(labels[3]).not.toContain('✅');
+    expect(labels[3]).toContain('4. Отзыв об');
+    expect(labels[3]).toContain('Ольг');
+  });
+});
+
+describe('кампания отзывов — подписи строк', () => {
+  test('student: «Ментор — Имя» и «Одногруппник — Имя», ✅ только у написанного отзыва', async () => {
+    const labels = labelsOf(
+      await composed(ReviewCampaignScreenDef, 'student'),
+      'row',
+    );
+
+    expect(labels).toHaveLength(3);
+    expect(labels[0]).toContain('Ментор — Алексей Ментор');
+    expect(labels[0]).not.toContain('✅');
+    expect(labels[1]).toContain('✅');
+    expect(labels[1]).toContain('Одногруппник — Пётр Одногруппников');
+    expect(labels[2]).toContain('Одногруппник — Мария Одногруппникова');
+    expect(labels[2]).not.toContain('✅');
   });
 });

@@ -1,4 +1,5 @@
 import { coursesCodes } from '@u7-scl/fe-courses';
+import { peerReviewCodes } from '@u7-scl/fe-peer-review';
 import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppCodeLoaders, type CodeLoaders } from 'dmg-ui';
@@ -20,6 +21,7 @@ export class OpenSchoolBotCodes {
   static ofSet(facts: SchoolFacts): AppCodeLoaders {
     return AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [
       ...OpenSchoolBotCodes.modules(facts),
+      peerReviewCodes(),
     ]);
   }
 

@@ -51,4 +51,12 @@ export {
   GetMyCampaignsUcDef,
   type MyCampaignCard,
 } from './review-campaign/uc/get-my-campaigns.uc';
-export type { StudentOutcome } from './shared/campaign-fields';
+/** Кто: описание UI отзывов. Зачем: схемы данных экранов. */
+export {
+  type CampaignAuthorRole,
+  CampaignAuthorRoleSchema,
+  type CampaignContext,
+  CampaignContextSchema,
+  type StudentOutcome,
+  StudentOutcomeSchema,
+} from './shared/campaign-fields';

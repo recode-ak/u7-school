@@ -1,0 +1,42 @@
+import {
+  CampaignAuthorRoleSchema,
+  CampaignContextSchema,
+  StudentOutcomeSchema,
+} from '@u7-scl/domain/peer-review/contract';
+import * as v from 'valibot';
+
+/** Неотрицательное целое поле данных. */
+export const reviewCount = (description: string) =>
+  v.pipe(v.number(), v.integer(), v.minValue(0), v.description(description));
+
+/** Состояние окна кампании на экранах кампании и ввода. */
+export const ReviewWindowStatus = v.pipe(
+  v.picklist(['open', 'closed', 'missing']),
+  v.description(
+    'Окно: открыто, закрыто или кампании нет (в том числе чужая — отказ доступа неотличим)',
+  ),
+);
+
+/** Роль адресата для текстов: ментор потока или студент. */
+export const ReviewRecipientRole = v.pipe(
+  v.picklist(['mentor', 'student']),
+  v.description('Роль адресата: ментор потока или студент'),
+);
+
+/** Поля карточки кампании, общие у хаба, кампании и ввода. */
+export const ReviewCampaignFields = {
+  title: v.pipe(v.string(), v.description('Название потока кампании')),
+  context: CampaignContextSchema,
+  myRole: CampaignAuthorRoleSchema,
+  subjectOutcome: StudentOutcomeSchema,
+  subjectName: v.optional(
+    v.pipe(v.string(), v.description('Имя субъекта окна; нет — не найдено')),
+  ),
+};
+
+/** Прогресс кампании: написано, положено, остаток дней. */
+export const ReviewProgressFields = {
+  done: reviewCount('Мои отзывы в кампании'),
+  total: reviewCount('Адресатов у меня по политике окна'),
+  daysLeft: reviewCount('Остаток окна в днях (0 — окно закрыто)'),
+};

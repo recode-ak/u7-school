@@ -1,4 +1,5 @@
 import { coursesChatViews } from '@u7-scl/fe-courses-chat';
+import { peerReviewChatViews } from '@u7-scl/fe-peer-review-chat';
 import { schoolChatViews } from '@u7-scl/fe-school-chat';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppChatViews } from 'dmg-ui/chat-ui';
@@ -21,6 +22,7 @@ export class OpenSchoolBotViews {
     return AppChatViews.ofSet(OpenSchoolUiSetDef, [
       schoolChatViews,
       coursesChatViews,
+      peerReviewChatViews,
     ]);
   }
 }
