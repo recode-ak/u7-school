@@ -41,14 +41,14 @@
 
 **Приёмка:** базовая линия в `summary.md`; ответы а–б спайка с командой и результатом — в брифе; `grep -rn "streams/stories/\(stream\|student\)-dmg" runners` пуст; тестов и снимков не меньше базы; граф без изменений (263/389); гейт зелёный.
 
-## Фаза 2: Каталог и карточка
+## Фаза 2: Каталог и карточка [checkpoint: e2f5ce7]
 
 - [x] Task: Каркас `gen` модуля `streams` (2 сторис Ф2, 3 экрана) и Def, `visible` у UC (бриф П-1, П-4, Q1) (`dmg-ui-author` flash); набор и сборки — руками (Р-12) `2c26079`
 - [x] Task: Red (`dmg-test-designer` Sonnet `high`): каталог (фильтры в адресе, легенда), карточка по ролям (зритель, студент, ментор), детали; «набор закрыт → отключено с причиной»; запустить / завершить / в архив с подтверждениями, отказ `STUDENTS_IN_PROGRESS` — причина `2c26079`
 - [x] Task: Реализация (`dmg-ui-author` flash): сторис `browseStreams`, `viewStream`; модуль из данных вместо «Fullstack JS» `2c26079`
 - [x] Task: Переходы: школа → каталог (выход `streams` — из `LEGACY_EXIT_CODES`), «💬 Отзывы» ↔ «К потоку» (код — из `bridge.codes.ts`, `toStream` — из `LEGACY_EXIT_CODES`), «👥 Студенты» — выход в `mentor`; e2e через старый каталог (`curious-showcase`, `main-menu`, `legacy-school-hub.ts`) — переписать или удалить строкой TST-08 `2c26079`
 - [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `2c26079`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Каталог и карточка' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Каталог и карточка' (Protocol in workflow.md) `e2f5ce7`
 
 **Приёмка:** `scode`-тесты и снимки каталога, карточки по ролям и деталей зелёные; `grep` строк `streams` школы и `toStream` в `LEGACY_EXIT_CODES` пуст; `grep "Fullstack JS" frontend/streams` пуст; гейт зелёный. Закрывает критерии spec 2 (каталог, карточка, детали), 4, 7 (школа, отзывы).
 
