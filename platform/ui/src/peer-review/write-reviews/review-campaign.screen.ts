@@ -19,6 +19,7 @@ import {
   PEER_A,
   PEER_B,
   STREAM_TITLE,
+  STUDENT,
 } from '../shared/review-examples';
 import { ReviewHubScreenDef } from './review-hub.screen';
 import { ReviewInputScreenDef } from './review-input.screen';
@@ -60,6 +61,15 @@ const MENTOR_ROW = {
   label: 'Алексей Ментор',
   name: 'Алексей Ментор',
   role: 'mentor',
+  hasMyReview: false,
+} as const;
+
+/** Строка подопечного в кампании ментора. */
+const SUBJECT_ROW = {
+  userId: STUDENT,
+  label: 'Иван Студент',
+  name: 'Иван Студент',
+  role: 'student',
   hasMyReview: false,
 } as const;
 
@@ -162,6 +172,55 @@ export const ReviewCampaignScreenDef = ScreenDef.define({
           done: 0,
           total: 1,
           recipients: [MENTOR_ROW],
+        },
+      },
+    },
+    neverStarted: {
+      label: 'Не начал',
+      description:
+        'Студент записался, но не начал: единственный адресат — ментор.',
+      params: { campaignId: CAMPAIGN_A },
+      data: {
+        status: 'open',
+        campaign: {
+          ...BASE,
+          subjectOutcome: 'never_started',
+          done: 0,
+          total: 1,
+          recipients: [MENTOR_ROW],
+        },
+      },
+    },
+    mentor: {
+      label: 'Ментор',
+      description: 'Ментор пишет о подопечном, завершившем обучение.',
+      params: { campaignId: CAMPAIGN_A },
+      data: {
+        status: 'open',
+        campaign: {
+          ...BASE,
+          myRole: 'mentor',
+          subjectName: 'Иван Студент',
+          done: 0,
+          total: 1,
+          recipients: [SUBJECT_ROW],
+        },
+      },
+    },
+    mentorDropped: {
+      label: 'Ментор, подопечный выбыл',
+      description: 'Ментор пишет о подопечном, покинувшем обучение.',
+      params: { campaignId: CAMPAIGN_A },
+      data: {
+        status: 'open',
+        campaign: {
+          ...BASE,
+          myRole: 'mentor',
+          subjectOutcome: 'dropped',
+          subjectName: 'Иван Студент',
+          done: 0,
+          total: 1,
+          recipients: [SUBJECT_ROW],
         },
       },
     },
