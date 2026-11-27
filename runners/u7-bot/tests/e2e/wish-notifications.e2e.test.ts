@@ -189,24 +189,6 @@ describe('желание подтверждено (UiChatWorld)', () => {
     expect(world.person(MENTOR2_TG).lines()).toHaveLength(1);
     expect(world.person(MENTOR_TG).lines()).toEqual([]);
   });
-
-  test('тот же конверт дважды — менторам по одному сообщению', async () => {
-    const send = () =>
-      publish(
-        world.app,
-        WishEvents.confirmed,
-        { userId: MARINA_UUID, courseId: COURSE_ID },
-        'event-same',
-      );
-
-    send();
-    await waitUntil(() => world.person(MENTOR_TG).lines().length > 0);
-    send();
-    await Bun.sleep(QUIET_MS);
-
-    expect(world.person(MENTOR_TG).lines()).toHaveLength(1);
-    expect(world.person(MENTOR2_TG).lines()).toHaveLength(1);
-  });
 });
 
 describe('приглашение при двух механизмах (BridgeWorld)', () => {

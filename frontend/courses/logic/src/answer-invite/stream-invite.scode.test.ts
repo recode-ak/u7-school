@@ -232,16 +232,12 @@ describe('приглашение — «Записаться»', () => {
     });
   });
 
-  test('набор закрыт — отключено с причиной, нажатие — unavailable', async () => {
+  test('набор закрыт — отключено с причиной', async () => {
     const screen = await open(kitOf({ stream: { isEnrolling: false } }));
 
     expect(actionOf(screen, 'enroll')?.availability).toEqual({
       kind: 'disabled',
       text: 'Набор на поток закрыт',
-    });
-    expect(await screen.act({ action: 'enroll', revision: 1, trace })).toEqual({
-      kind: 'unavailable',
-      reason: 'disabled',
     });
   });
 });

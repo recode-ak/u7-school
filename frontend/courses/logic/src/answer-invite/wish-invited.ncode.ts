@@ -1,10 +1,11 @@
 import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import type { WishEvents } from '@u7-scl/domain/wish/contract';
 import {
   StreamInviteScreenDef,
   type WishInvitedNotificationDef,
 } from '@u7-scl/ui';
-import { ok } from 'dmg-core';
+import { type EventOf, ok } from 'dmg-core';
 import {
   type Address,
   NotificationCode,
@@ -12,17 +13,9 @@ import {
 } from 'dmg-ui';
 
 type Note = typeof WishInvitedNotificationDef;
-/** Payload `WishEvents.invited`: нужные коду поля, цель — по `targetKind`. */
-type Payload = { readonly streamId: string } & (
-  | { readonly targetKind: 'course'; readonly courseId: string }
-  | { readonly targetKind: 'module'; readonly moduleId: string }
-);
+type Payload = EventOf<typeof WishEvents.invited>['payload'];
 
-/**
- * Код «открылся набор»: вид, название цели и название потока читаются от
- * имени получателя; отказ любого чтения — уведомления нет (название id не
- * подменяет). Ссылка — экран приглашения по адресу из payload.
- */
+/** Код `wishInvited`: ссылка — экран приглашения по адресу из payload; название цели читается от имени получателя. */
 export class WishInvitedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
     const invited = payload as Payload;

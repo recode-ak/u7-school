@@ -4,7 +4,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { WishTargetId } from '../shared/wish-data';
+import { WishScreenFields, WishTargetId } from '../shared/wish-data';
 import { CourseWishScreenDef } from '../wish-course/course-wish.screen';
 import { ModuleWishScreenDef } from '../wish-module/module-wish.screen';
 import { InviteTargetKind, StreamStart } from './invite-data';
@@ -60,10 +60,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         v.description('Ментор потока; нет — профиля нет'),
       ),
     ),
-    canCancel: v.pipe(
-      v.boolean(),
-      v.description('Активное желание цели можно отменить'),
-    ),
+    canCancel: WishScreenFields.canCancel,
   }),
   actions: {
     enroll: {

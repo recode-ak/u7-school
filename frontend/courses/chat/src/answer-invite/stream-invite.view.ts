@@ -25,13 +25,12 @@ export const StreamInviteView = ScreenPresenter.of(StreamInviteScreenDef, {
         data.mentor.nick === undefined ? '' : ` (t.me/${data.mentor.nick})`;
       text.line().text(`👤 Ментор: ${data.mentor.name}${nick}`);
     }
-    text
-      .paragraph()
-      .text(
-        data.requiresEnrollmentKey
-          ? '🔑 Для записи нужен ключ — его выдаёт ментор.'
-          : 'Запись свободная.',
-      );
+    const condition = !data.isEnrolling
+      ? '🔒 Набор на поток закрыт.'
+      : data.requiresEnrollmentKey
+        ? '🔑 Для записи нужен ключ — его выдаёт ментор.'
+        : 'Запись свободная.';
+    text.paragraph().text(condition);
     return kit.message(text.build());
   },
 });

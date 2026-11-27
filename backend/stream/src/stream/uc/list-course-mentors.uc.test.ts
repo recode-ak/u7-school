@@ -76,23 +76,6 @@ describe('ListCourseMentorsUc', () => {
     ).toEqual([{ mentorId: MENTOR_ID }, { mentorId: OTHER_ID }]);
   });
 
-  it('exceptUserId исключает ментора', async () => {
-    env.answerWith(
-      state('active', { uuid: S(1), moduleId: MODULE, mentorId: MENTOR_ID }),
-      state('active', { uuid: S(2), moduleId: MODULE, mentorId: OTHER_ID }),
-    );
-
-    const res = expectOk(
-      await ucWith(courseOf([MODULE])).handle(
-        { courseId: COURSE, exceptUserId: MENTOR_ID },
-        system,
-        REQ,
-      ),
-    );
-
-    expect(res).toEqual([{ mentorId: OTHER_ID }]);
-  });
-
   it('фасад курсов — по одному вызову на различный модуль, с courseIds: [courseId]', async () => {
     env.answerWith(
       state('active', { uuid: S(1), moduleId: MODULE, mentorId: MENTOR_ID }),

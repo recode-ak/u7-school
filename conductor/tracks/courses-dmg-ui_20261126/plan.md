@@ -153,7 +153,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Сквозные: событие доходит до чата получателя через `UiNotifier`; повтор события отсеян; ссылка открывает экран приглашения; приглашение одно (старой подписки нет)
 - [x] Task: Реализация (`dmg-ui-author`, Sonnet): два уведомления и код, экран приглашения, `UiNotifier` в `OpenSchoolBot` и `main.ts`
 - [x] Task: Удаление `WishInviteStory` и `WishConfirmedStory` с тестами и регистрацией (flash `low`) — в той же фазе
-- [ ] Task: Ревью Ф5 (`dmg-reviewer`, Opus `high`)
+- [x] Task: Ревью Ф5 (`dmg-reviewer`, Opus `high`) — `error` нет, 11 minor и 2 вопроса — правки автору; отчёт в брифе
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
 
 Критерии приёмки Ф5:

@@ -230,7 +230,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     expect(api.journal).toHaveLength(before);
   });
 
-  test('start: повтор ничего не делает; close снимает подписку — новый start подписывает снова', async () => {
+  test('start: повтор не бросает; close снимает подписку уведомителя — start после него снова допустим', async () => {
     const { bot } = assemble(new MemoryBotApi());
 
     bot.start();

@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-/** Идентификатор курса или модуля в адресе и выходах экранов желания. */
+/** Идентификатор курса, модуля или потока в адресах и выходах экранов желания и приглашения. */
 export const WishTargetId = (description: string) =>
   v.pipe(v.string(), v.uuid(), v.description(description));
 

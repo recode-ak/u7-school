@@ -1,17 +1,14 @@
 import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import type { WishEvents } from '@u7-scl/domain/wish/contract';
 import type { WishConfirmedNotificationDef } from '@u7-scl/ui';
-import { ok } from 'dmg-core';
+import { type EventOf, ok } from 'dmg-core';
 import { NotificationCode, type NotificationLoadContext } from 'dmg-ui';
 
 type Note = typeof WishConfirmedNotificationDef;
-type Payload = { readonly userId: string; readonly courseId: string };
+type Payload = EventOf<typeof WishEvents.confirmed>['payload'];
 
-/**
- * Код «желание подтверждено»: автор и курс читаются от имени ментора.
- * Профиля автора нет — уведомление уходит без имени; отказ любого чтения —
- * уведомления нет (название id не подменяет).
- */
+/** Код `wishConfirmed`: профиль автора необязателен — без него уведомление без имени. */
 export class WishConfirmedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
     const { userId, courseId } = payload as Payload;

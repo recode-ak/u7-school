@@ -70,9 +70,4 @@ export class ReadStub {
       throw new Error(`ReadStub: нет ответа на ${uc.name}`);
     return result;
   }) as never;
-
-  /** Имена прочитанных UC по порядку. */
-  names(): string[] {
-    return this.calls.map((call) => call.uc);
-  }
 }

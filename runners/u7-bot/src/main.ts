@@ -293,7 +293,7 @@ async function shutdown(signal: string): Promise<void> {
     uiBundle.uiApp.stop();
     // 2. API: остановка периодических заданий
     app.stop();
-    // 3. Беседы новой половины бота
+    // 3. Новая половина бота: отписка уведомлений, затем беседы
     await openSchoolBot.close();
     // 4. Транспорт бота
     if (config.botMode === 'webhook') {
