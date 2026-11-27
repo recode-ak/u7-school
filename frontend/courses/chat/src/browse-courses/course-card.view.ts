@@ -24,17 +24,24 @@ export const CourseCardView = ScreenPresenter.of(CourseCardScreenDef, {
     const singleStage = course.stageTitle;
     const crumbs =
       singleStage === undefined
-        ? CoursesCrumbs.of(
-            { level: 'course', title: course.title, position: course.position },
-            [],
-          )
+        ? CoursesCrumbs.of({
+            level: 'course',
+            title: course.title,
+            position: course.position,
+          })
         : CoursesCrumbs.of(
             {
               level: 'stage',
               title: singleStage,
               position: { index: 0, total: 1 },
             },
-            [{ level: 'course', title: course.title }],
+            [
+              {
+                level: 'course',
+                title: course.title,
+                position: course.position,
+              },
+            ],
           );
     const rows =
       course.children === 'stages'

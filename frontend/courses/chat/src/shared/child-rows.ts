@@ -1,10 +1,10 @@
-import {
-  ChildButtonTitle,
-  type CourseChildRowData,
-  type LessonRowData,
-  type ProjectRowData,
-  type StepRowData,
-} from '@u7-scl/fe-courses';
+import { CatalogTitle } from '@u7-scl/fe-courses';
+import type {
+  CourseChildRowData,
+  LessonRowData,
+  ProjectRowData,
+  StepRowData,
+} from '@u7-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { CountedNoun } from './counted-noun';
 
@@ -31,7 +31,7 @@ export class ChildRows {
         'stage' in row
           ? [
               ChildRows.line(
-                index,
+                index + 1,
                 row.title,
                 CountedNoun.MODULES.text(row.childCount),
               ),
@@ -41,18 +41,21 @@ export class ChildRows {
     );
   }
 
-  /** Модули: число проектов; подзаголовок — «Модули курса» или «Модули этапа». */
+  /**
+   * Модули: число проектов и номер в программе — скрытый модуль оставляет
+   * пропуск в нумерации; подзаголовок — «Модули курса» или «Модули этапа».
+   */
   static modules(
     subtitle: string,
     rows: readonly CourseChildRowData[],
   ): ChildRows {
     return new ChildRows(
       subtitle,
-      rows.flatMap((row, index) =>
+      rows.flatMap((row) =>
         'moduleId' in row
           ? [
               ChildRows.line(
-                index,
+                row.number,
                 row.title,
                 CountedNoun.PROJECTS.text(row.childCount),
               ),
@@ -68,7 +71,7 @@ export class ChildRows {
       'Проекты модуля',
       rows.map((row, index) =>
         ChildRows.line(
-          index,
+          index + 1,
           row.title,
           CountedNoun.LESSONS.text(row.childCount),
         ),
@@ -82,7 +85,7 @@ export class ChildRows {
       'Уроки проекта',
       rows.map((row, index) =>
         ChildRows.line(
-          index,
+          index + 1,
           row.title,
           CountedNoun.STEPS.text(row.childCount),
         ),
@@ -95,7 +98,7 @@ export class ChildRows {
     return new ChildRows(
       'Шаги урока',
       rows.map((row, index) =>
-        ChildRows.line(index, row.title, undefined, STEP_MARKS[row.status]),
+        ChildRows.line(index + 1, row.title, undefined, STEP_MARKS[row.status]),
       ),
     );
   }
@@ -109,14 +112,21 @@ export class ChildRows {
     return text;
   }
 
+  /**
+   * Строка списка: «{номер}. {название} ({N} детей)». Номер — из программы
+   * или из порядка списка; значок статуса не дублирует такой же значок,
+   * который контент поставил в само название.
+   */
   private static line(
-    index: number,
+    number: number,
     title: string,
     meta: string | undefined,
     mark: string | undefined = undefined,
   ): string {
-    const markText = mark === undefined ? '' : `${mark} `;
+    const clean = CatalogTitle.clean(title);
+    const markText =
+      mark === undefined || clean.startsWith(mark) ? '' : `${mark} `;
     const metaText = meta === undefined ? '' : ` (${meta})`;
-    return `${index + 1}. ${markText}${ChildButtonTitle.clean(title)}${metaText}`;
+    return `${number}. ${markText}${clean}${metaText}`;
   }
 }

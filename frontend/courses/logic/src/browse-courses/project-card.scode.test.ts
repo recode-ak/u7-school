@@ -12,27 +12,31 @@ import {
   snapshotOf,
 } from '../courses-catalog.test-kit';
 
-// Код карточки проекта: данные — из снимка модуля, соседи — по порядку проектов.
+// Код карточки проекта: данные — из снимка модуля, соседи — по порядку
+// проектов, число шагов урока — по видимым шагам из ответа getStepsByLessons.
 
 const trace = requestTrace('r-act');
 
 const world = () =>
-  new CatalogWorld().withCourse(courseOf(1, 'Курс', [1])).withModule(
-    1,
-    'Модуль',
-    snapshotOf([
-      [1, 'П1', []],
-      [
-        2,
-        'П2',
+  new CatalogWorld()
+    .withCourse(courseOf(1, 'Курс', [1]))
+    .withSteps(1, [['Первый шаг', 'published']])
+    .withModule(
+      1,
+      'Модуль',
+      snapshotOf([
+        [1, 'П1', []],
         [
-          [1, 'У1', 2],
-          [2, 'У2', 0],
+          2,
+          'П2',
+          [
+            [1, 'У1', 2],
+            [2, 'У2', 0],
+          ],
         ],
-      ],
-      [3, 'П3', []],
-    ]),
-  );
+        [3, 'П3', []],
+      ]),
+    );
 
 const open = (project: number) =>
   world()
@@ -61,7 +65,7 @@ describe('карточка проекта', () => {
         prevId: projectId(1),
         nextId: projectId(3),
         lessons: [
-          { title: 'У1', childCount: 2, lessonId: lessonId(1) },
+          { title: 'У1', childCount: 1, lessonId: lessonId(1) },
           { title: 'У2', childCount: 0, lessonId: lessonId(2) },
         ],
       },

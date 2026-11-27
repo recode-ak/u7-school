@@ -24,9 +24,9 @@ import {
 } from '../courses-wishes.test-kit';
 
 // Код карточки курса: вид детей решает число этапов, соседи — позиция в
-// опубликованном списке, желание — признаки `canWant` / `hasWish` из данных
-// (не статус). Транзит рантайма (переход по `to`, выход) проверен здесь один
-// раз на модуль; экраны ниже проверяют только свои данные.
+// опубликованном списке, желание — признак `canWant` из данных (не статус).
+// Транзит рантайма (переход по `to`, выход) проверен здесь один раз на
+// модуль; экраны ниже проверяют только свои данные.
 
 const trace = requestTrace('r-act');
 
@@ -72,6 +72,13 @@ const actionNames = (screen: Awaited<ReturnType<typeof open>>) =>
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
+/** Подписи вариантов входа действия: те же номера, что у строк списка. */
+const labelsOf = (screen: Awaited<ReturnType<typeof open>>, action: string) =>
+  screen
+    .view()
+    .actions.find((item) => item.name === action)
+    ?.fields.flatMap((field) => field.choices?.map((choice) => choice.label));
+
 describe('карточка курса — без этапов', () => {
   test('без courseId — первый курс: позиция 1/M, модули программы, prev скрыт; переходы next и openModule', async () => {
     const kit = world().kit();
@@ -85,11 +92,15 @@ describe('карточка курса — без этапов', () => {
         nextId: courseId(2),
         children: 'modules',
         childRows: [
-          { title: 'Основы', childCount: 2, moduleId: moduleId(1) },
-          { title: 'Продвинутый', childCount: 1, moduleId: moduleId(2) },
+          { number: 1, title: 'Основы', childCount: 2, moduleId: moduleId(1) },
+          {
+            number: 2,
+            title: 'Продвинутый',
+            childCount: 1,
+            moduleId: moduleId(2),
+          },
         ],
         canWant: true,
-        hasWish: false,
       },
     });
     expect(actionNames(screen)).toEqual([
@@ -157,7 +168,7 @@ describe('карточка курса — этапы', () => {
 
   test('один этап — дети модули этапа, заголовок этапа в данных; модуль с отказом getModule — без строки', async () => {
     const w = world().withCourse(
-      courseOf(3, 'Один этап', [1, 2, 9], [['Синтаксис', [1, 2, 9]]]),
+      courseOf(3, 'Один этап', [1, 9, 2], [['Синтаксис', [1, 9, 2]]]),
     );
     const screen = await open(w.kit(), { courseId: courseId(3) });
 
@@ -166,11 +177,20 @@ describe('карточка курса — этапы', () => {
         children: 'modules',
         stageTitle: 'Синтаксис',
         childRows: [
-          { title: 'Основы', childCount: 2, moduleId: moduleId(1) },
-          { title: 'Продвинутый', childCount: 1, moduleId: moduleId(2) },
+          { number: 1, title: 'Основы', childCount: 2, moduleId: moduleId(1) },
+          {
+            number: 3,
+            title: 'Продвинутый',
+            childCount: 1,
+            moduleId: moduleId(2),
+          },
         ],
       },
     });
+    expect(labelsOf(screen, 'openModule')).toEqual([
+      '1. Основы',
+      '3. Продвинутый',
+    ]);
     expect(actionNames(screen)).not.toContain('openStage');
   });
 });
@@ -252,7 +272,7 @@ describe('карточка курса — желание', () => {
     const screen = await open(kit, { courseId: courseId(1) });
 
     expect(screen.view().data).toMatchObject({
-      course: { canWant: false, hasWish: true },
+      course: { canWant: false },
     });
     expect(actionNames(screen)).toContain('myWish');
     expect(actionNames(screen)).not.toContain('want');

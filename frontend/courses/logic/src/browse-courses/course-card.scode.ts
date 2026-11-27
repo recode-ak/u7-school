@@ -1,13 +1,12 @@
 import {
   type CourseView,
   GetCourseUcDef,
-  GetModuleSnapshotUcDef,
-  GetModuleUcDef,
   ListCoursesUcDef,
 } from '@u7-scl/domain/course/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import {
   CourseCardScreenDef,
+  type CourseChildRowData,
   CourseWishScreenDef,
   ModuleCardScreenDef,
   StageCardScreenDef,
@@ -24,14 +23,12 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { CardGuard } from '../shared/card-guard';
-import type {
-  CourseChildRowData,
-  ModuleRowData,
-} from '../shared/catalog.types';
-import { ChildButtonTitle } from '../shared/child-button-title';
+import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
+import type { CoursesSubject } from '../shared/courses-subject';
+import { ModuleRows } from '../shared/module-rows';
+import { PublishedCatalog } from '../shared/published-catalog';
 import { TargetWish } from '../shared/target-wish';
-import type { CoursesSubject } from '../shared/target-wish.types';
 import { Visible } from '../shared/visible';
 
 type Card = typeof CourseCardScreenDef;
@@ -106,7 +103,7 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
     prev: ({ data }) => Visible.when(data.course?.prevId !== undefined),
     next: ({ data }) => Visible.when(data.course?.nextId !== undefined),
     want: ({ data }) => Visible.when(data.course?.canWant === true),
-    myWish: ({ data }) => Visible.when(data.course?.hasWish === true),
+    myWish: ({ data }) => Visible.when(data.course?.canWant === false),
   };
 
   override async load({
@@ -118,9 +115,10 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
   > {
     const listed = await read(ListCoursesUcDef, {});
     if (!listed.ok) return listed;
+    const catalog = PublishedCatalog.of(listed.value);
     const found = await CourseCardScreenCode.course(
       params.courseId,
-      listed.value,
+      catalog,
       read,
     );
     if (!found.ok) return found;
@@ -130,24 +128,23 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
     if (!wishes.ok) return wishes;
     const subject = context.subject;
     if (subject === undefined) throw new Error('courseCard без субъекта');
-    const program = CourseProgram.of(course, listed.value);
+    const program = CourseProgram.of(course);
     const wish = TargetWish.of(wishes.value, subject.uuid, {
       kind: 'course',
       courseId: course.uuid,
     });
-    const wishFields = { canWant: wish.canWant, hasWish: wish.wish !== 'none' };
     const stageTitle = program.stageTitle;
     return ok({
       course: {
         courseId: course.uuid,
         title: program.title,
-        ...program.place,
+        ...catalog.place(course.uuid),
         children: program.showsStages ? 'stages' : 'modules',
         ...(stageTitle === undefined ? {} : { stageTitle }),
         childRows: program.showsStages
           ? program.stageRows
-          : await CourseCardScreenCode.moduleRows(program.ownModuleIds, read),
-        ...wishFields,
+          : await ModuleRows.of(program.ownModuleIds, read),
+        canWant: wish.canWant,
       },
     });
   }
@@ -171,34 +168,14 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
   /** Курс адреса; без `courseId` — первый опубликованный, вне списка — `getCourse`. */
   private static async course(
     courseId: string | undefined,
-    listed: readonly CourseView[],
+    catalog: PublishedCatalog,
     read: ReadPort<Card>,
   ): Promise<Result<CourseView | undefined, DomainError>> {
-    if (courseId === undefined) return ok(listed[0]);
-    const inList = listed.find((item) => item.uuid === courseId);
-    if (inList !== undefined) return ok(inList);
+    if (courseId === undefined) return ok(catalog.first);
+    const listedCourse = catalog.course(courseId);
+    if (listedCourse !== undefined) return ok(listedCourse);
     const read1 = await read(GetCourseUcDef, { courseId });
     return read1.ok ? ok(read1.value) : read1;
-  }
-
-  /** Строки модулей: название и число проектов; отказ чтения модуля — без строки. */
-  private static async moduleRows(
-    moduleIds: readonly string[],
-    read: ReadPort<Card>,
-  ): Promise<ModuleRowData[]> {
-    const rows: ModuleRowData[] = [];
-    for (const moduleId of moduleIds) {
-      const module = await read(GetModuleUcDef, { moduleId });
-      if (!module.ok) continue;
-      const snapshot = await read(GetModuleSnapshotUcDef, { moduleId });
-      if (!snapshot.ok) continue;
-      rows.push({
-        title: module.value.title,
-        childCount: snapshot.value.length,
-        moduleId,
-      });
-    }
-    return rows;
   }
 
   private static stageChoices(rows: readonly CourseChildRowData[]): Choice[] {
@@ -207,7 +184,7 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
       if ('stage' in row) {
         choices.push({
           value: row.stage,
-          label: ChildButtonTitle.numbered(index, row.title),
+          label: CatalogTitle.numbered(index + 1, row.title),
         });
       }
     });
@@ -216,11 +193,11 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
 
   private static moduleChoices(rows: readonly CourseChildRowData[]): Choice[] {
     const choices: Choice[] = [];
-    rows.forEach((row, index) => {
+    rows.forEach((row) => {
       if ('moduleId' in row) {
         choices.push({
           value: row.moduleId,
-          label: ChildButtonTitle.numbered(index, row.title),
+          label: CatalogTitle.numbered(row.number, row.title),
         });
       }
     });

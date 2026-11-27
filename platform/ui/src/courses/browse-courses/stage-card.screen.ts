@@ -8,6 +8,7 @@ import * as v from 'valibot';
 import {
   BrowseItemId,
   CardFields,
+  ItemPosition,
   ModuleRow,
   StageNumber,
 } from '../shared/browse-data';
@@ -19,7 +20,7 @@ const JS_ADVANCED = '6b2d0a3f-9c58-4d72-8e41-b3c5d7f92a11';
 
 /**
  * Карточка этапа: модули этапа и листание этапов курса. Этапа в программе
- * нет — данных карточки нет (П-11).
+ * нет — данных карточки нет: адрес пришёл от контента до правки.
  */
 export const StageCardScreenDef = ScreenDef.define({
   name: 'stageCard',
@@ -37,6 +38,7 @@ export const StageCardScreenDef = ScreenDef.define({
       v.pipe(
         v.object({
           ...CardFields,
+          position: ItemPosition,
           modules: v.pipe(
             v.array(ModuleRow),
             v.description('Модули этапа — строки карточки и кнопки перехода'),
@@ -80,8 +82,14 @@ export const StageCardScreenDef = ScreenDef.define({
           title: 'Синтаксис',
           position: { index: 0, total: 2 },
           modules: [
-            { title: 'JavaScript Основы', childCount: 2, moduleId: JS_BASICS },
             {
+              number: 1,
+              title: 'JavaScript Основы',
+              childCount: 2,
+              moduleId: JS_BASICS,
+            },
+            {
+              number: 2,
               title: 'Продвинутый JavaScript',
               childCount: 1,
               moduleId: JS_ADVANCED,

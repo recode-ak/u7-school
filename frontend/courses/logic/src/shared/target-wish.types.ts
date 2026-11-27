@@ -12,6 +12,3 @@ export type WishTarget =
 
 /** Данные желания на цель — часть данных экрана без названия; у экрана модуля та же форма. */
 export type TargetWishData = Omit<DataOf<typeof CourseWishScreenDef>, 'title'>;
-
-/** Субъект экранов желания: тот, чьи желания читаются; в контексте канала — `subject`. */
-export type CoursesSubject = { readonly uuid: string };

@@ -105,6 +105,7 @@ describe('снимки примеров экранов набора', () => {
     [ProjectCardScreenDef, 'missing'],
     [LessonCardScreenDef, 'lesson'],
     [LessonCardScreenDef, 'withDraftStep'],
+    [LessonCardScreenDef, 'decorated'],
     [LessonCardScreenDef, 'missing'],
   ];
   for (const [def, example] of cases) {

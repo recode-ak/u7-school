@@ -1,15 +1,5 @@
-// Реестр кода модуля `courses`: сборка кода модуля
-// для оболочки (UI-34).
+// Вход пакета `@u7-scl/fe-courses`: реестр кода модуля `courses` для
+// оболочки и подпись кнопки ребёнка каталога — её берёт канал модуля.
 
 export { coursesCodes } from './courses-codes';
-export type {
-  CourseChildRowData,
-  CrumbData,
-  LessonRowData,
-  ModuleRowData,
-  PlaceData,
-  ProjectRowData,
-  StageRowData,
-  StepRowData,
-} from './shared/catalog.types';
-export { ChildButtonTitle } from './shared/child-button-title';
+export { CatalogTitle } from './shared/catalog-title';

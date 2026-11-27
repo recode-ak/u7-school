@@ -8,7 +8,7 @@ import * as v from 'valibot';
 import {
   BrowseItemId,
   CardFields,
-  NeighborIds,
+  PlaceFields,
   ProjectRow,
 } from '../shared/browse-data';
 import { ProjectCardScreenDef } from './project-card.screen';
@@ -22,7 +22,7 @@ const TYPES = '7c3e1b4a-ad69-4e83-9f52-c4d6e8a03b21';
 /**
  * Карточка модуля: проекты модуля и листание модулей области — этапа, где
  * модуль есть, или всей программы курса без этапов. Модуля нет в программе
- * — данных карточки нет (П-11).
+ * — данных карточки нет: адрес пришёл от контента до правки.
  */
 export const ModuleCardScreenDef = ScreenDef.define({
   name: 'moduleCard',
@@ -40,7 +40,7 @@ export const ModuleCardScreenDef = ScreenDef.define({
       v.pipe(
         v.object({
           ...CardFields,
-          ...NeighborIds,
+          ...PlaceFields,
           projects: v.pipe(
             v.array(ProjectRow),
             v.description('Проекты модуля — строки карточки и кнопки перехода'),

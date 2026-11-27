@@ -15,10 +15,10 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { CardGuard } from '../shared/card-guard';
-import { ChildButtonTitle } from '../shared/child-button-title';
+import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
+import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleSnapshot } from '../shared/module-snapshot';
-import type { CoursesSubject } from '../shared/target-wish.types';
 import { Visible } from '../shared/visible';
 
 type Module = typeof ModuleCardScreenDef;
@@ -102,7 +102,7 @@ export class ModuleCardScreenCode extends ScreenCode<Module, CoursesSubject> {
     const rows = data.module?.projects ?? [];
     const choices: Choice[] = rows.map((row, index) => ({
       value: row.projectId,
-      label: ChildButtonTitle.numbered(index, row.title),
+      label: CatalogTitle.numbered(index + 1, row.title),
     }));
     return { projectId: choices };
   }

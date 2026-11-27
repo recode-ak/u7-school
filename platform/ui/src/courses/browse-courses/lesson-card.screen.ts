@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import {
   BrowseItemId,
   CardFields,
-  NeighborIds,
+  PlaceFields,
   StepRow,
 } from '../shared/browse-data';
 
@@ -22,8 +22,8 @@ const REMOVED = '8d4f2c5b-be70-4f94-8063-d5e7f9b14c39';
 
 /**
  * Карточка урока: шаги урока со значком статуса и листание уроков проекта.
- * Шаг кнопкой не открывается — шаги только заголовками (S00). Урока нет в
- * проекте — данных карточки нет (П-11).
+ * Шаг кнопкой не открывается — шаги только заголовками. Урока нет в
+ * проекте — данных карточки нет: адрес пришёл от контента до правки.
  */
 export const LessonCardScreenDef = ScreenDef.define({
   name: 'lessonCard',
@@ -48,7 +48,7 @@ export const LessonCardScreenDef = ScreenDef.define({
       v.pipe(
         v.object({
           ...CardFields,
-          ...NeighborIds,
+          ...PlaceFields,
           steps: v.pipe(
             v.array(StepRow),
             v.description('Шаги урока в порядке прохождения'),
@@ -125,6 +125,44 @@ export const LessonCardScreenDef = ScreenDef.define({
           steps: [
             { title: 'Первая программа', status: 'published' },
             { title: 'Разбор ошибок', status: 'draft' },
+          ],
+        },
+      },
+    },
+    decorated: {
+      label: 'Служебные пометки в названиях',
+      description:
+        'Названия с эмодзи и префиксом уровня: пометки сняты, значки шагов и длинный предок — по правилам крошек и строк.',
+      params: {
+        courseId: FULLSTACK,
+        moduleId: JS_BASICS,
+        projectId: INTRO,
+        lessonId: ENVIRONMENT,
+      },
+      data: {
+        lesson: {
+          crumbs: [
+            {
+              level: 'course',
+              title: 'Fullstack JavaScript: от первых шагов до продакшена',
+            },
+            { level: 'stage', title: 'Синтаксис' },
+            { level: 'module', title: 'JavaScript Основы' },
+            { level: 'project', title: 'Введение в JS' },
+          ],
+          title: 'Настройка окружения',
+          position: { index: 0, total: 2 },
+          nextId: FIRST_PROGRAM,
+          steps: [
+            {
+              title: '🚧 Шаг 2: Разбор ошибок после запуска первой программы',
+              status: 'draft',
+            },
+            {
+              title: '🗄 Шаг 4: Старый подход к запуску скриптов',
+              status: 'archived',
+            },
+            { title: '📦 Установка Bun', status: 'published' },
           ],
         },
       },

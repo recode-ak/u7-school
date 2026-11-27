@@ -21,6 +21,9 @@ export const Crumb = v.object({
   title: v.pipe(v.string(), v.description('Название предка')),
 });
 
+/** Предок в крошках: уровень и название. */
+export type CrumbData = v.InferOutput<typeof Crumb>;
+
 /**
  * Крошки: предки текущего уровня от курса к ближайшему. Текущий уровень
  * крошкой не идёт — у него своё название и позиция.
@@ -46,6 +49,9 @@ export const ItemPosition = v.object({
   ),
 });
 
+/** Позиция в списке родителя: номер с нуля и сколько всего. */
+export type PositionData = v.InferOutput<typeof ItemPosition>;
+
 /**
  * Соседи по списку родителя — адрес листания на тот же экран. У края
  * списка соседа нет: действие «Пред.» или «След.» скрыто. У этапа соседей
@@ -70,6 +76,15 @@ export const NeighborIds = {
   ),
 };
 
+/** Поля места уровня в списке родителя: позиция и соседи — общие у листания. */
+export const PlaceFields = { position: ItemPosition, ...NeighborIds };
+
+/** Место уровня в списке родителя — то, что даёт листание. */
+export const ItemPlace = v.object(PlaceFields);
+
+/** Позиция и соседи уровня в списке родителя. */
+export type PlaceData = v.InferOutput<typeof ItemPlace>;
+
 /** Поля строки ребёнка, общие у всех уровней. */
 const childRow = {
   title: v.pipe(v.string(), v.description('Название элемента')),
@@ -84,11 +99,29 @@ const childRow = {
 /** Строка этапа: номер этапа — адрес перехода на его карточку. */
 export const StageRow = v.object({ ...childRow, stage: StageNumber });
 
-/** Строка модуля: детей считают по проектам. */
+/** Этап курса: название, число модулей и номер этапа. */
+export type StageRowData = v.InferOutput<typeof StageRow>;
+
+/**
+ * Строка модуля: детей считают по проектам. Номер — место в программе
+ * области: у скрытого модуля строки нет, его номер пропущен, а следующий
+ * модуль сохраняет своё место.
+ */
 export const ModuleRow = v.object({
   ...childRow,
+  number: v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(1),
+    v.description(
+      'Номер модуля в программе области, с 1: у скрытого модуля строки нет, номер пропущен',
+    ),
+  ),
   moduleId: BrowseItemId('Модуль'),
 });
+
+/** Модуль уровня: название, число проектов и номер в программе. */
+export type ModuleRowData = v.InferOutput<typeof ModuleRow>;
 
 /** Строка проекта: детей считают по урокам. */
 export const ProjectRow = v.object({
@@ -96,11 +129,17 @@ export const ProjectRow = v.object({
   projectId: BrowseItemId('Проект'),
 });
 
+/** Проект модуля: название и число уроков. */
+export type ProjectRowData = v.InferOutput<typeof ProjectRow>;
+
 /** Строка урока: детей считают по шагам. */
 export const LessonRow = v.object({
   ...childRow,
   lessonId: BrowseItemId('Урок'),
 });
+
+/** Урок проекта: название и число шагов. */
+export type LessonRowData = v.InferOutput<typeof LessonRow>;
 
 /** Строка шага урока: заголовок и статус — для значка 🚧 или 🗄. */
 export const StepRow = v.object({
@@ -111,12 +150,17 @@ export const StepRow = v.object({
   ),
 });
 
+/** Шаг урока: заголовок и статус для значка. */
+export type StepRowData = v.InferOutput<typeof StepRow>;
+
 /** Дети карточки курса: этапы курса с этапами или модули всей программы. */
 export const CourseChildRow = v.union([StageRow, ModuleRow]);
 
-/** Крошки, название текущего уровня и его позиция — общие поля карточек. */
+/** Строка ребёнка карточки курса: этап или модуль программы. */
+export type CourseChildRowData = v.InferOutput<typeof CourseChildRow>;
+
+/** Крошки и название текущего уровня — общие поля карточек. */
 export const CardFields = {
   crumbs: Crumbs,
   title: v.pipe(v.string(), v.description('Название текущего уровня')),
-  position: ItemPosition,
 };

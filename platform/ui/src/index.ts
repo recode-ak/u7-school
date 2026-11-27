@@ -8,6 +8,17 @@ export { ModuleCardScreenDef } from './courses/browse-courses/module-card.screen
 export { ProjectCardScreenDef } from './courses/browse-courses/project-card.screen';
 export { StageCardScreenDef } from './courses/browse-courses/stage-card.screen';
 export { CoursesUiModuleDef } from './courses/courses.ui-module';
+export type {
+  CourseChildRowData,
+  CrumbData,
+  LessonRowData,
+  ModuleRowData,
+  PlaceData,
+  PositionData,
+  ProjectRowData,
+  StageRowData,
+  StepRowData,
+} from './courses/shared/browse-data';
 export { CourseWishScreenDef } from './courses/wish-course/course-wish.screen';
 export { WishCourseStoryDef } from './courses/wish-course/wish-course.story';
 export { ModuleWishScreenDef } from './courses/wish-module/module-wish.screen';

@@ -10,8 +10,8 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import type { CoursesSubject } from '../shared/courses-subject';
 import { TargetWish } from '../shared/target-wish';
-import type { CoursesSubject } from '../shared/target-wish.types';
 
 type Wish = typeof CourseWishScreenDef;
 

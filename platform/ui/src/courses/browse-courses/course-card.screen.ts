@@ -27,7 +27,7 @@ const ALGORITHMS = '5a1c9f2e-8b47-4c61-9d30-7e2b4a6c1f02';
 const JS_BASICS = '6b2d0a3f-9c58-4d72-8e41-b3c5d7f92a10';
 const JS_ADVANCED = '6b2d0a3f-9c58-4d72-8e41-b3c5d7f92a11';
 
-/** Курс каталога: id для адресов, название, позиция в списке, дети и признаки желания. */
+/** Курс каталога: id для адресов, название, позиция в списке, дети и желание. */
 const CourseCard = v.object({
   courseId: BrowseItemId('Курс'),
   title: v.pipe(v.string(), v.description('Название курса')),
@@ -56,17 +56,15 @@ const CourseCard = v.object({
   ),
   canWant: v.pipe(
     v.boolean(),
-    v.description('Активного желания нет — «Хочу пройти курс» доступно'),
-  ),
-  hasWish: v.pipe(
-    v.boolean(),
-    v.description('Активное желание есть — «Моё желание» доступно'),
+    v.description(
+      'Активного желания нет — доступно «Хочу пройти курс», иначе — «Моё желание»',
+    ),
   ),
 });
 
 /**
  * Карточка курса: этапы курса или модули программы, листание курсов и
- * желание пройти. Курса в каталоге нет — данных карточки нет (П-11).
+ * желание пройти. Курса в каталоге нет — данных карточки нет.
  */
 export const CourseCardScreenDef = ScreenDef.define({
   name: 'courseCard',
@@ -171,15 +169,20 @@ export const CourseCardScreenDef = ScreenDef.define({
           nextId: ALGORITHMS,
           children: 'modules',
           childRows: [
-            { title: 'JavaScript Основы', childCount: 2, moduleId: JS_BASICS },
             {
+              number: 1,
+              title: 'JavaScript Основы',
+              childCount: 2,
+              moduleId: JS_BASICS,
+            },
+            {
+              number: 2,
               title: 'Продвинутый JavaScript',
               childCount: 1,
               moduleId: JS_ADVANCED,
             },
           ],
           canWant: true,
-          hasWish: false,
         },
       },
     },
@@ -197,15 +200,20 @@ export const CourseCardScreenDef = ScreenDef.define({
           children: 'modules',
           stageTitle: 'Синтаксис',
           childRows: [
-            { title: 'JavaScript Основы', childCount: 2, moduleId: JS_BASICS },
             {
+              number: 1,
+              title: 'JavaScript Основы',
+              childCount: 2,
+              moduleId: JS_BASICS,
+            },
+            {
+              number: 2,
               title: 'Продвинутый JavaScript',
               childCount: 1,
               moduleId: JS_ADVANCED,
             },
           ],
           canWant: true,
-          hasWish: false,
         },
       },
     },
@@ -225,7 +233,6 @@ export const CourseCardScreenDef = ScreenDef.define({
             { title: 'Алгоритмика', childCount: 1, stage: 1 },
           ],
           canWant: true,
-          hasWish: false,
         },
       },
     },
@@ -240,9 +247,11 @@ export const CourseCardScreenDef = ScreenDef.define({
           position: { index: 1, total: 2 },
           prevId: FULLSTACK,
           children: 'stages',
-          childRows: [{ title: 'Сортировки', childCount: 1, stage: 0 }],
+          childRows: [
+            { title: 'Сортировки', childCount: 1, stage: 0 },
+            { title: 'Структуры данных', childCount: 1, stage: 1 },
+          ],
           canWant: false,
-          hasWish: true,
         },
       },
     },
@@ -256,9 +265,11 @@ export const CourseCardScreenDef = ScreenDef.define({
           courseId: ALGORITHMS,
           title: 'Алгоритмика',
           children: 'stages',
-          childRows: [{ title: 'Сортировки', childCount: 1, stage: 0 }],
+          childRows: [
+            { title: 'Сортировки', childCount: 1, stage: 0 },
+            { title: 'Структуры данных', childCount: 1, stage: 1 },
+          ],
           canWant: true,
-          hasWish: false,
         },
       },
     },

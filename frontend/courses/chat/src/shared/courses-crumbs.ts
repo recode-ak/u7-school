@@ -1,4 +1,5 @@
-import type { CrumbData } from '@u7-scl/fe-courses';
+import { CatalogTitle } from '@u7-scl/fe-courses';
+import type { PositionData } from '@u7-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Уровень каталога: как он называется в крошках. */
@@ -15,17 +16,19 @@ const LEVEL_TITLES: Readonly<Record<CatalogLevel, string>> = {
 /** Длина промежуточного сегмента крошек: дальше — обрезка по словам. */
 const MAX_PARENT_LENGTH = 34;
 
-/** Текущий уровень крошек: подпись, название и позиция в списке родителя. */
-export type CurrentLevel = {
+/**
+ * Сегмент крошек: уровень, название и позиция в списке родителя. Позиция
+ * есть — сегмент идёт с номером «{Уровень} i/N: {название}»; нет — «{Уровень}: {название}».
+ */
+export type CrumbSegment = {
   readonly level: CatalogLevel;
   readonly title: string;
-  readonly position?: { readonly index: number; readonly total: number };
+  readonly position?: PositionData;
 };
 
 /**
- * Крошки каталога: корень «📖 Курсы», предки без номеров и текущий
- * уровень «{Уровень} i/N: {название}» жирным; курс вне опубликованного
- * списка — без i/N. Предок длиннее 34 знаков режется по границе слов.
+ * Крошки каталога: корень «📖 Курсы», предки и текущий уровень жирным.
+ * Предок длиннее 34 знаков режется по границе слов — как подпись кнопки.
  */
 export class CoursesCrumbs {
   private constructor(
@@ -35,12 +38,12 @@ export class CoursesCrumbs {
 
   /** Крошки уровня каталога; `ancestors` — предки от курса к ближайшему. */
   static of(
-    level: CurrentLevel,
-    ancestors: readonly CrumbData[],
+    current: CrumbSegment,
+    ancestors: readonly CrumbSegment[] = [],
   ): CoursesCrumbs {
     return new CoursesCrumbs(
-      ancestors.map((ancestor) => CoursesCrumbs.ancestor(ancestor)),
-      CoursesCrumbs.level(level),
+      ancestors.map((ancestor) => CoursesCrumbs.segment(ancestor)),
+      CoursesCrumbs.segment(current),
     );
   }
 
@@ -48,35 +51,16 @@ export class CoursesCrumbs {
   write(text: TextBuilder): TextBuilder {
     text.text('📖 ').bold('Курсы');
     for (const ancestor of this.ancestors) {
-      text.line().text(`› ${CoursesCrumbs.truncate(ancestor)}`);
+      text.line().text(`› ${CatalogTitle.fit(ancestor, MAX_PARENT_LENGTH)}`);
     }
     return text.line().text('› ').bold(this.current);
   }
 
-  private static ancestor(crumb: CrumbData): string {
-    return `${LEVEL_TITLES[crumb.level]}: ${crumb.title}`;
-  }
-
-  private static level(level: CurrentLevel): string {
-    const title = LEVEL_TITLES[level.level];
-    const position = level.position;
+  private static segment(segment: CrumbSegment): string {
+    const title = LEVEL_TITLES[segment.level];
+    const position = segment.position;
     return position === undefined
-      ? `${title}: ${level.title}`
-      : `${title} ${position.index + 1}/${position.total}: ${level.title}`;
-  }
-
-  /** Обрезка по словам: многоточие после последнего целого слова, без союзов и предлогов на конце. */
-  private static truncate(segment: string): string {
-    if (segment.length <= MAX_PARENT_LENGTH) return segment;
-    const budget = Math.max(5, MAX_PARENT_LENGTH - 3);
-    const sliced = segment.slice(0, budget);
-    const lastSpace = sliced.lastIndexOf(' ');
-    const cut = lastSpace > 10 ? sliced.slice(0, lastSpace) : sliced;
-    return `${cut
-      .replace(
-        /\s+(?:и|или|в|во|с|со|к|ко|о|об|на|по|за|из|от|под|над|для|a|an|the|and|or|in|on|at|to|for|of|with)$/iu,
-        '',
-      )
-      .trimEnd()}...`;
+      ? `${title}: ${segment.title}`
+      : `${title} ${position.index + 1}/${position.total}: ${segment.title}`;
   }
 }

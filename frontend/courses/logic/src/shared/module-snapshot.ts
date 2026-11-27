@@ -1,5 +1,9 @@
-import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
-import type { LessonRowData, PlaceData, ProjectRowData } from './catalog.types';
+import type {
+  ContentSnapshot,
+  StepsByLesson,
+} from '@u7-scl/domain/course/contract';
+import type { LessonRowData, PlaceData, ProjectRowData } from '@u7-scl/ui';
+import { ListPlace } from './list-place';
 
 /** Проект снимка и урок внутри него — для крошки и названия. */
 type SnapshotProject = ContentSnapshot[number];
@@ -20,8 +24,9 @@ export type LessonAt = {
 
 /**
  * Снимок модуля для карточек проекта и урока: проекты и уроки с позицией в
- * списке родителя и соседями. Порядок — порядок снимка; число детей
- * считается по следующему уровню (уроки проекта, шаги урока).
+ * списке родителя и соседями. Порядок — порядок снимка; число детей считается
+ * по следующему уровню: уроков проекта — по снимку, шагов урока — по видимым
+ * шагам, которые вернуло чтение.
  */
 export class ModuleSnapshot {
   private constructor(private readonly projects: ContentSnapshot) {}
@@ -49,18 +54,18 @@ export class ModuleSnapshot {
       ? undefined
       : {
           project,
-          place: ModuleSnapshot.placeOf(
+          place: ListPlace.of(
             this.projects.map((item) => item.projectId),
             index,
           ),
         };
   }
 
-  /** Строки уроков проекта: детей считают по шагам. */
-  lessonsOf(project: SnapshotProject): LessonRowData[] {
+  /** Уроки проекта с числом шагов из ответа `getStepsByLessons`. */
+  lessonsOf(project: SnapshotProject, steps: StepsByLesson): LessonRowData[] {
     return project.lessons.map((lesson) => ({
       title: lesson.lessonTitle,
-      childCount: lesson.stepIds.length,
+      childCount: steps[lesson.lessonId]?.length ?? 0,
       lessonId: lesson.lessonId,
     }));
   }
@@ -77,20 +82,10 @@ export class ModuleSnapshot {
       : {
           project: at.project,
           lesson,
-          place: ModuleSnapshot.placeOf(
+          place: ListPlace.of(
             lessons.map((item) => item.lessonId),
             index,
           ),
         };
-  }
-
-  private static placeOf(ids: readonly string[], index: number): PlaceData {
-    const prev = ids[index - 1];
-    const next = ids[index + 1];
-    return {
-      position: { index, total: ids.length },
-      ...(prev === undefined ? {} : { prevId: prev }),
-      ...(next === undefined ? {} : { nextId: next }),
-    };
   }
 }

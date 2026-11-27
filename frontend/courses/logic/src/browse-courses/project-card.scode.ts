@@ -2,6 +2,7 @@ import {
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
   GetModuleUcDef,
+  GetStepsByLessonsUcDef,
 } from '@u7-scl/domain/course/contract';
 import { LessonCardScreenDef, ProjectCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -15,10 +16,10 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { CardGuard } from '../shared/card-guard';
-import { ChildButtonTitle } from '../shared/child-button-title';
+import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
+import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleSnapshot } from '../shared/module-snapshot';
-import type { CoursesSubject } from '../shared/target-wish.types';
 import { Visible } from '../shared/visible';
 
 type Project = typeof ProjectCardScreenDef;
@@ -27,8 +28,9 @@ type ProjectCard = NonNullable<ProjectData['project']>;
 
 /**
  * Код карточки проекта: уроки проекта и листание проектов модуля. Данные —
- * из снимка модуля; проекта нет в снимке — данных карточки нет: адрес
- * пришёл от контента до правки.
+ * из снимка модуля, число шагов уроков — одним чтением на весь проект.
+ * Проекта нет в снимке — данных карточки нет: адрес пришёл от контента
+ * до правки.
  */
 export class ProjectCardScreenCode extends ScreenCode<Project, CoursesSubject> {
   override readonly actions: Partial<ActionSteps<Project, CoursesSubject>> = {
@@ -91,6 +93,9 @@ export class ProjectCardScreenCode extends ScreenCode<Project, CoursesSubject> {
     const view = ModuleSnapshot.of(snapshot.value);
     const at = view.project(params.projectId);
     if (at === undefined) return ok({});
+    const lessonIds = at.project.lessons.map((lesson) => lesson.lessonId);
+    const steps = await read(GetStepsByLessonsUcDef, { lessonIds });
+    if (!steps.ok) return steps;
     return ok({
       project: {
         crumbs: [
@@ -99,7 +104,7 @@ export class ProjectCardScreenCode extends ScreenCode<Project, CoursesSubject> {
         ],
         title: at.project.projectTitle,
         ...at.place,
-        lessons: view.lessonsOf(at.project),
+        lessons: view.lessonsOf(at.project, steps.value),
       },
     });
   }
@@ -109,7 +114,7 @@ export class ProjectCardScreenCode extends ScreenCode<Project, CoursesSubject> {
     const rows = data.project?.lessons ?? [];
     const choices: Choice[] = rows.map((row, index) => ({
       value: row.lessonId,
-      label: ChildButtonTitle.numbered(index, row.title),
+      label: CatalogTitle.numbered(index + 1, row.title),
     }));
     return { lessonId: choices };
   }

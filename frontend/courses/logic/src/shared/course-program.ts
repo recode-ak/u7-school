@@ -1,5 +1,11 @@
 import type { CourseStage, CourseView } from '@u7-scl/domain/course/contract';
-import type { CrumbData, PlaceData, StageRowData } from './catalog.types';
+import type {
+  CrumbData,
+  PlaceData,
+  PositionData,
+  StageRowData,
+} from '@u7-scl/ui';
+import { ListPlace } from './list-place';
 
 /** Площадка модулей курса: этап, где модуль есть, или вся программа. */
 export type CourseArea = {
@@ -10,28 +16,22 @@ export type CourseArea = {
 /** Этап по номеру: сам этап и его позиция в программе. */
 export type StageAt = {
   readonly stage: CourseStage;
-  readonly position: PlaceData['position'];
+  readonly position: PositionData;
 };
 
 /**
- * Программа курса для карточек каталога: этапы и модули, позиция
- * уровня в списке родителя и соседи. Курс без этапов и с одним этапом
- * показывает модули, с двумя и больше — этапы; область модуля — этап, где
- * он есть, иначе вся программа. Позиция курса — из опубликованного списка:
- * курса в нём нет, и позиции с соседями нет (адрес вне каталога).
+ * Программа курса для карточек каталога: этапы и модули, позиция уровня
+ * в списке родителя и соседи. Курс без этапов и с одним этапом показывает
+ * модули, с двумя и больше — этапы; область модуля — этап, где он есть,
+ * иначе вся программа. Место курса в каталоге — не строение программы:
+ * его знает `PublishedCatalog`.
  */
 export class CourseProgram {
-  private constructor(
-    private readonly course: CourseView,
-    private readonly catalog: readonly CourseView[],
-  ) {}
+  private constructor(private readonly course: CourseView) {}
 
-  /** Программа курса; `catalog` — опубликованный список для позиции и соседей. */
-  static of(
-    course: CourseView,
-    catalog: readonly CourseView[] = [],
-  ): CourseProgram {
-    return new CourseProgram(course, catalog);
+  /** Программа курса — как она записана в `CourseView`. */
+  static of(course: CourseView): CourseProgram {
+    return new CourseProgram(course);
   }
 
   get title(): string {
@@ -66,19 +66,6 @@ export class CourseProgram {
     return only === undefined ? this.course.moduleIds : only.moduleIds;
   }
 
-  /** Позиция курса в опубликованном списке; курса вне списка — `undefined`. */
-  get place(): PlaceData | undefined {
-    const index = this.catalog.findIndex(
-      (item) => item.uuid === this.course.uuid,
-    );
-    return index === -1
-      ? undefined
-      : CourseProgram.placeOf(
-          this.catalog.map((item) => item.uuid),
-          index,
-        );
-  }
-
   /** Крошки предков уровня этапа: курс. */
   get crumbsToStage(): CrumbData[] {
     return [{ level: 'course', title: this.course.title }];
@@ -89,7 +76,10 @@ export class CourseProgram {
     const stage = this.course.stages[index];
     return stage === undefined
       ? undefined
-      : { stage, position: { index, total: this.course.stages.length } };
+      : {
+          stage,
+          position: ListPlace.position(index, this.course.stages.length),
+        };
   }
 
   /** Площадка модулей модуля: этап, где он есть, иначе вся программа. */
@@ -108,9 +98,7 @@ export class CourseProgram {
     const area = this.areaOf(moduleId);
     if (area === undefined) return undefined;
     const index = area.moduleIds.indexOf(moduleId);
-    return index === -1
-      ? undefined
-      : CourseProgram.placeOf(area.moduleIds, index);
+    return index === -1 ? undefined : ListPlace.of(area.moduleIds, index);
   }
 
   /** Крошки предков уровня модуля: курс и этап, если модуль в этапе. */
@@ -121,15 +109,5 @@ export class CourseProgram {
       crumbs.push({ level: 'stage', title: area.stage.title });
     }
     return crumbs;
-  }
-
-  private static placeOf(ids: readonly string[], index: number): PlaceData {
-    const prev = ids[index - 1];
-    const next = ids[index + 1];
-    return {
-      position: { index, total: ids.length },
-      ...(prev === undefined ? {} : { prevId: prev }),
-      ...(next === undefined ? {} : { nextId: next }),
-    };
   }
 }

@@ -1,8 +1,4 @@
-import {
-  GetCourseUcDef,
-  GetModuleSnapshotUcDef,
-  GetModuleUcDef,
-} from '@u7-scl/domain/course/contract';
+import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import { ModuleCardScreenDef, StageCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -12,13 +8,12 @@ import {
   type DataOf,
   type FieldChoices,
   type LoadContext,
-  type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
-import type { ModuleRowData } from '../shared/catalog.types';
-import { ChildButtonTitle } from '../shared/child-button-title';
+import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
-import type { CoursesSubject } from '../shared/target-wish.types';
+import type { CoursesSubject } from '../shared/courses-subject';
+import { ModuleRows } from '../shared/module-rows';
 import { Visible } from '../shared/visible';
 
 type Stage = typeof StageCardScreenDef;
@@ -82,7 +77,7 @@ export class StageCardScreenCode extends ScreenCode<Stage, CoursesSubject> {
         crumbs: program.crumbsToStage,
         title: at.stage.title,
         position: at.position,
-        modules: await StageCardScreenCode.moduleRows(at.stage.moduleIds, read),
+        modules: await ModuleRows.of(at.stage.moduleIds, read),
       },
     });
   }
@@ -90,30 +85,10 @@ export class StageCardScreenCode extends ScreenCode<Stage, CoursesSubject> {
   override choices(name: string, data: StageData): FieldChoices {
     if (name !== 'openModule') return {};
     const rows = data.stage?.modules ?? [];
-    const choices: Choice[] = rows.map((row, index) => ({
+    const choices: Choice[] = rows.map((row) => ({
       value: row.moduleId,
-      label: ChildButtonTitle.numbered(index, row.title),
+      label: CatalogTitle.numbered(row.number, row.title),
     }));
     return { moduleId: choices };
-  }
-
-  /** Строки модулей: название и число проектов; отказ чтения модуля — без строки. */
-  private static async moduleRows(
-    moduleIds: readonly string[],
-    read: ReadPort<Stage>,
-  ): Promise<ModuleRowData[]> {
-    const rows: ModuleRowData[] = [];
-    for (const moduleId of moduleIds) {
-      const module = await read(GetModuleUcDef, { moduleId });
-      if (!module.ok) continue;
-      const snapshot = await read(GetModuleSnapshotUcDef, { moduleId });
-      if (!snapshot.ok) continue;
-      rows.push({
-        title: module.value.title,
-        childCount: snapshot.value.length,
-        moduleId,
-      });
-    }
-    return rows;
   }
 }

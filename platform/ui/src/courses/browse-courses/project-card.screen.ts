@@ -2,6 +2,7 @@ import {
   GetCourseUcDef,
   GetModuleSnapshotUcDef,
   GetModuleUcDef,
+  GetStepsByLessonsUcDef,
 } from '@u7-scl/domain/course/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
@@ -9,7 +10,7 @@ import {
   BrowseItemId,
   CardFields,
   LessonRow,
-  NeighborIds,
+  PlaceFields,
 } from '../shared/browse-data';
 import { LessonCardScreenDef } from './lesson-card.screen';
 
@@ -23,7 +24,7 @@ const REMOVED = '8d4f2c5b-be70-4f94-8063-d5e7f9b14c39';
 
 /**
  * Карточка проекта: уроки проекта и листание проектов модуля. Проекта нет
- * в снимке модуля — данных карточки нет (П-11).
+ * в снимке модуля — данных карточки нет: адрес пришёл от контента до правки.
  */
 export const ProjectCardScreenDef = ScreenDef.define({
   name: 'projectCard',
@@ -36,13 +37,18 @@ export const ProjectCardScreenDef = ScreenDef.define({
     moduleId: BrowseItemId('Модуль'),
     projectId: BrowseItemId('Проект'),
   }),
-  reads: [GetCourseUcDef, GetModuleUcDef, GetModuleSnapshotUcDef],
+  reads: [
+    GetCourseUcDef,
+    GetModuleUcDef,
+    GetModuleSnapshotUcDef,
+    GetStepsByLessonsUcDef,
+  ],
   data: v.object({
     project: v.optional(
       v.pipe(
         v.object({
           ...CardFields,
-          ...NeighborIds,
+          ...PlaceFields,
           lessons: v.pipe(
             v.array(LessonRow),
             v.description('Уроки проекта — строки карточки и кнопки перехода'),

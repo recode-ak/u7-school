@@ -4,7 +4,7 @@ import {
   GetModuleUcDef,
   GetStepsByLessonsUcDef,
 } from '@u7-scl/domain/course/contract';
-import { LessonCardScreenDef } from '@u7-scl/ui';
+import { LessonCardScreenDef, type StepRowData } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -14,10 +14,9 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import { CardGuard } from '../shared/card-guard';
-import type { StepRowData } from '../shared/catalog.types';
 import { CourseProgram } from '../shared/course-program';
+import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleSnapshot } from '../shared/module-snapshot';
-import type { CoursesSubject } from '../shared/target-wish.types';
 import { Visible } from '../shared/visible';
 
 type Lesson = typeof LessonCardScreenDef;
