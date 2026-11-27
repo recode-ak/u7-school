@@ -1,6 +1,10 @@
 import type { School, U7App } from '@u7-scl/assembly';
 import type { UiObserver } from 'dmg-ui';
-import type { ConversationExits, ConversationStore } from 'dmg-ui/chat-ui';
+import type {
+  ConversationExits,
+  ConversationLinks,
+  ConversationStore,
+} from 'dmg-ui/chat-ui';
 import type { ServerContext } from 'dmg-ui/server';
 import type { BotApi } from 'dmg-ui/tg-bot';
 
@@ -24,6 +28,8 @@ export type OpenSchoolBotSpec = {
   readonly observer?: UiObserver;
   /** Приёмник выходов беседы в старый механизм — порт моста перехода; нет — выход ведёт в начало. */
   readonly exits?: ConversationExits;
+  /** Ссылки на экраны: хранилище кодов и формат URL (`TelegramLinks.url`); нет — `/link` отвечает «Ссылки здесь не выдаются.». */
+  readonly links?: ConversationLinks;
   readonly requestIds?: () => string;
   readonly epochs?: () => string;
 };

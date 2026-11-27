@@ -16,13 +16,14 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` без связей и `answerInvite` с двумя желаниями', () => {
+  test('корни дерева — `exploreSchool` без связей, `answerInvite` и `browseCourses` с желаниями', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
     expect(roots.map((root) => root.name)).toEqual([
       'exploreSchool',
       'answerInvite',
+      'browseCourses',
     ]);
     expect(roots[0]).toMatchObject({
       id: ids.story(ExploreSchoolStoryDef),
@@ -31,6 +32,9 @@ describe('дерево приложения `openSchoolBot`', () => {
     expect(roots[1]?.children.map((child) => child.name)).toEqual([
       'wishCourse',
       'wishModule',
+    ]);
+    expect(roots[2]?.children.map((child) => child.name)).toEqual([
+      'wishCourse',
     ]);
     expect(tree.omitted()).toEqual([]);
   });

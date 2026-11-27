@@ -10,11 +10,11 @@ import {
   U7App,
 } from '@u7-scl/assembly';
 import { Trace } from 'dmg-core/app';
-import { TELEGRAM_ALLOWED_UPDATES } from 'dmg-ui/tg-bot';
+import { TELEGRAM_ALLOWED_UPDATES, TelegramLinks } from 'dmg-ui/tg-bot';
 import { webhookCallback } from 'grammy';
 import type { DevPersonaPanel } from '../scripts/dev-persona';
 import { createBot } from './bot';
-import { SchoolBridge } from './bridge/school-bridge';
+import { TransitionBridge } from './bridge/transition-bridge';
 import { loadConfig } from './config';
 import { VisitorId } from './core/visitor-id';
 import { createUiApp } from './create-ui-app';
@@ -25,9 +25,13 @@ import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
 import { TelegramWebhook } from './infra/telegram-webhook';
 import { FileConversationStore } from './ui/file-conversation-store';
+import { FileLinkStore } from './ui/file-link-store';
 import { GrammyBotApi } from './ui/grammy-bot-api';
 import { OpenSchoolBot } from './ui/open-school-bot';
-import { OPEN_SCHOOL_BOT_CONVERSATIONS } from './ui/open-school-bot.const';
+import {
+  OPEN_SCHOOL_BOT_CONVERSATIONS,
+  OPEN_SCHOOL_BOT_LINKS,
+} from './ui/open-school-bot.const';
 
 /** Потолок тела вебхука: апдейт Telegram много меньше. */
 const WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
@@ -94,11 +98,12 @@ const app = new U7App(
   { logger },
 );
 // Контроллер, выходы и диспетчер — над одними передачами: мост перехода.
-const bridge = new SchoolBridge();
+const bridge = new TransitionBridge();
 const uiBundle = await createUiApp(app, {
   botAdminUuid: config.botAdminUuid,
   adminTelegramIds: config.adminTelegramIds,
   schoolController: bridge.controller,
+  courseController: bridge.courseController,
 });
 
 // ══ BotTransport — единый слой Grammy ↔ UiApp (контракт «Диалог и Экран») ══
@@ -144,6 +149,11 @@ const openSchoolBot = new OpenSchoolBot({
   logger,
   botAdminUuid: config.botAdminUuid,
   exits: bridge.exits,
+  // Имя бота — из `getMe` после `bot.init()`, не из конфига.
+  links: {
+    store: new FileLinkStore(`${config.dbDir}/${OPEN_SCHOOL_BOT_LINKS}`),
+    url: TelegramLinks.url(bot.botInfo.username),
+  },
 });
 
 // Персистентность: восстановление ДО запуска polling/webhook.

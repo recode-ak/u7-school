@@ -38,6 +38,9 @@ const rig = (options: { readonly substitute?: boolean } = {}) => {
       enter: async () => {
         journal.push('enter');
       },
+      open: async () => {
+        journal.push('openSchool.open');
+      },
     },
     handoffs,
     logger: new MemoryLogger(),
@@ -191,6 +194,7 @@ describe('BotDispatcher: очередь группы сообщества', () =
           }
         },
         enter: async () => undefined,
+        open: async () => undefined,
       },
       handoffs: new Handoffs(),
       logger: new MemoryLogger(),
@@ -234,6 +238,7 @@ describe('BotDispatcher: очередь группы сообщества', () =
           await held;
         },
         enter: async () => undefined,
+        open: async () => undefined,
       },
       handoffs: new Handoffs(),
       logger: new MemoryLogger(),

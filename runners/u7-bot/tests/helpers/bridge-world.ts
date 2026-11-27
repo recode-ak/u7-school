@@ -1,5 +1,6 @@
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { MemoryLogger } from 'dmg-core/testing';
+import { TelegramLinks } from 'dmg-ui/tg-bot';
 import {
   type BotChatLine,
   MemoryBotApi,
@@ -11,7 +12,7 @@ import {
   createDevPersonaPanel,
   type DevPersonaPanel,
 } from '../../scripts/dev-persona';
-import { SchoolBridge } from '../../src/bridge/school-bridge';
+import { TransitionBridge } from '../../src/bridge/transition-bridge';
 import type { BotContext } from '../../src/context';
 import type { U7BotUiApp } from '../../src/core/ui-app';
 import { createUiApp } from '../../src/create-ui-app';
@@ -19,9 +20,13 @@ import { BotTransport } from '../../src/infra/bot-transport';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import type { BotSession, DialogState } from '../../src/legacy-ui';
 import { FileConversationStore } from '../../src/ui/file-conversation-store';
+import { FileLinkStore } from '../../src/ui/file-link-store';
 import { GrammyBotApi } from '../../src/ui/grammy-bot-api';
 import { OpenSchoolBot } from '../../src/ui/open-school-bot';
-import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../src/ui/open-school-bot.const';
+import {
+  OPEN_SCHOOL_BOT_CONVERSATIONS,
+  OPEN_SCHOOL_BOT_LINKS,
+} from '../../src/ui/open-school-bot.const';
 import type { WorldDefinition } from '../worlds';
 import { createTestApp, type TestApp } from './test-app';
 
@@ -300,10 +305,14 @@ export class BridgeWorld {
     const bot = BridgeWorld.bot(api);
     const panel: DevPersonaPanel | undefined =
       parts.dev === undefined ? undefined : createDevPersonaPanel(parts.dev);
-    const bridge = new SchoolBridge();
+    const bridge = new TransitionBridge();
     const bundle = await createUiApp(
       { ...app, school: TEST_SCHOOL },
-      { botAdminUuid: BOT_ADMIN_UUID, schoolController: bridge.controller },
+      {
+        botAdminUuid: BOT_ADMIN_UUID,
+        schoolController: bridge.controller,
+        courseController: bridge.courseController,
+      },
     );
     const transport = new BotTransport(
       bundle.uiApp,
@@ -322,6 +331,12 @@ export class BridgeWorld {
       logger,
       botAdminUuid: BOT_ADMIN_UUID,
       exits: bridge.exits,
+      links: {
+        store: new FileLinkStore(
+          `${app.fixtures.dbDir}/${OPEN_SCHOOL_BOT_LINKS}`,
+        ),
+        url: TelegramLinks.url(BOT_INFO.username),
+      },
     });
     await transport.restore();
     bundle.uiApp.init(bundle.resolve, transport);

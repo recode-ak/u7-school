@@ -16,11 +16,13 @@ export const OPEN_SCHOOL_CHANNELS: readonly UiChannelSpec[] = [
 /**
  * Точки входа `openSchoolBot` — один массив для графа и приёма апдейтов
  * (`TelegramUpdates`, TG-05). Граф показывает «/start → хаб» этой сборки,
- * а в боте `/start` принимает прежний механизм: долг моста перехода.
- * Точек `menu` нет — меню не публикуется.
+ * а в боте `/start` без параметра принимает прежний механизм: долг моста
+ * перехода. Каталог — ссылка `t.me/<бот>?start=courses`. Точек `menu` нет —
+ * меню публикует раннер.
  */
 export const OPEN_SCHOOL_BOT_ENTRY_POINTS: readonly ChatEntryPointSpec[] = [
   { entry: 'start', via: 'command', key: 'start' },
+  { entry: 'courses', via: 'link', key: 'courses' },
 ];
 
 /** Язык представлений беседы. */
@@ -28,6 +30,9 @@ export const OPEN_SCHOOL_BOT_LOCALE = 'ru-RU';
 
 /** Каталог снимков бесед относительно каталога данных (`DB_DIR`). */
 export const OPEN_SCHOOL_BOT_CONVERSATIONS = 'conversations/open-school-bot';
+
+/** Каталог ссылок на экраны относительно каталога данных (`DB_DIR`): файл на код. */
+export const OPEN_SCHOOL_BOT_LINKS = 'links/open-school-bot';
 
 /** Имя гостя, когда Telegram не дал пригодного (`first_name` пуст или из пробелов). */
 export const TELEGRAM_GUEST_DEFAULT_NAME = 'друг';

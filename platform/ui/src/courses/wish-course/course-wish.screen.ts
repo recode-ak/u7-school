@@ -4,6 +4,7 @@ import {
   CreateCourseWishUcDef,
   ListUserWishesUcDef,
   WishErrors,
+  WishEvents,
 } from '@u7-scl/domain/wish/contract';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
@@ -55,6 +56,13 @@ export const CourseWishScreenDef = ScreenDef.define({
       description: 'Возврат в главное меню.',
     },
   },
+  refresh: [
+    {
+      event: WishEvents.confirmed,
+      params: { courseId: 'courseId' },
+      subject: 'userId',
+    },
+  ],
   catches: [WishErrors.ALREADY_EXISTS, WishErrors.NOT_FOUND],
   exits: {
     questionnaire: {

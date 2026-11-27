@@ -6,7 +6,8 @@ import { BotDispatcher } from './bot-dispatcher';
 import { Handoffs } from './handoffs';
 
 // Диспетчер на подставных ветках с журналом: кому апдейт, исполнение
-// передач после ветки, сбой передачи, общая очередь чата.
+// передач после ветки (в том числе в беседу с адресом), якорь старой сессии
+// при входе в беседу мимо моста, сбой передачи, общая очередь чата.
 
 const PERSON = 1001;
 const OTHER = 2002;
@@ -15,6 +16,13 @@ const GROUP = -100123;
 /** Группа сообщества: не `GROUP`, чтобы прежние проверки групп не менялись. */
 const COMMUNITY = '-100999';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
+const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
+const MENU: DialogState = { path: 'app/menu', seq: 2 };
+const HOLD = 'school:bridge:hold';
+const ADDRESS = {
+  screen: 'moduleWish',
+  params: { moduleId: 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0' },
+};
 
 type RigOptions = {
   readonly dialogs?: ReadonlyMap<number, DialogState>;
@@ -45,6 +53,9 @@ const rig = (options: RigOptions = {}) => {
     },
     enter: async (peer: string, id: string) => {
       journal.push(`enter ${peer} ${id}`);
+    },
+    open: async (peer: string, id: string, address: unknown) => {
+      journal.push(`open ${peer} ${id} ${JSON.stringify(address)}`);
     },
   };
   const dispatcher = new BotDispatcher({
@@ -157,6 +168,21 @@ describe('BotDispatcher: передачи', () => {
     ]);
   });
 
+  test('передача «в беседу» с адресом после старого — open(собеседник, bridge:<update_id>, адрес), без enter', async () => {
+    const { dispatcher, journal, legacyBranch } = rig();
+    const press = updates.press(PERSON, 'course:course-catalog:list:~1', 1);
+
+    await dispatcher.receive(
+      press,
+      legacyBranch((h) => h.toOpenSchool(String(PERSON), ADDRESS)),
+    );
+
+    expect(journal).toEqual([
+      'legacy',
+      `open ${PERSON} bridge:${press.update_id} ${JSON.stringify(ADDRESS)}`,
+    ]);
+  });
+
   test('передача другого собеседника этим апдейтом не исполняется', async () => {
     const { dispatcher, journal, legacyBranch } = rig();
 
@@ -206,6 +232,37 @@ describe('BotDispatcher: передачи', () => {
     await dispatcher.receive(updates.text(PERSON, '/help'), legacyBranch());
 
     expect(journal).toEqual(['legacy', 'legacy']);
+  });
+});
+
+describe('BotDispatcher: якорь старой сессии при входе в беседу мимо моста', () => {
+  test('ссылка беседы при пути не из якорей — у старого открыт якорь hold: код, update_id, без передачи беседе', async () => {
+    const { dispatcher, journal, legacyBranch } = rig({
+      dialogs: new Map([[PERSON, MENU]]),
+    });
+    const press = updates.press(PERSON, 'k3f9a1', 1);
+
+    await dispatcher.receive(press, legacyBranch());
+
+    expect(journal).toEqual([
+      'openSchool',
+      `open ${PERSON} ${HOLD} ${press.update_id}`,
+    ]);
+  });
+
+  test('путь старой сессии уже якорь школы или курсов — якорь не открывается', async () => {
+    for (const anchor of [ANCHOR, COURSE_ANCHOR]) {
+      const { dispatcher, journal, legacyBranch } = rig({
+        dialogs: new Map([[PERSON, anchor]]),
+      });
+
+      await dispatcher.receive(
+        updates.press(PERSON, 'k3f9a1', 1),
+        legacyBranch(),
+      );
+
+      expect(journal).toEqual(['openSchool']);
+    }
   });
 });
 

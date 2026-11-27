@@ -45,7 +45,7 @@
 - **Триггер:** погашение долга моста C-DEBT-58 (переход последнего контроллера на `dmg-ui`).
 
 ### T-DEBT-19: сообщество школы — один сценарий на двух уровнях
-- **Файлы:** `runners/u7-bot/src/bridge/school-bridge.community.test.ts` (роли при вступлении, выходе, добавлении бота; группа потока → ментору) ↔ `runners/u7-bot/src/ui/open-school-community-story.test.ts` (R4) и P4-63 в `runners/u7-bot/tests/e2e/group-events.e2e.test.ts`; `runners/u7-bot/src/ui/telegram-guests.community.test.ts` («личный чат при заданной группе») ↔ `runners/u7-bot/src/ui/telegram-guests.test.ts`.
+- **Файлы:** `runners/u7-bot/src/bridge/transition-bridge.community.test.ts` (роли при вступлении, выходе, добавлении бота; группа потока → ментору) ↔ `runners/u7-bot/src/ui/open-school-community-story.test.ts` (R4) и P4-63 в `runners/u7-bot/tests/e2e/group-events.e2e.test.ts`; `runners/u7-bot/src/ui/telegram-guests.community.test.ts` («личный чат при заданной группе») ↔ `runners/u7-bot/src/ui/telegram-guests.test.ts`.
 - **Дублирует:** Б-4 — тест моста повторяет роли R4, но идёт через диспетчер (ФР-17: группы расходятся по своим механизмам), поэтому пока не лишний; Б-6 — личный чат при заданной группе — копия соседнего теста без нового класса входа.
 - **Решение:** при снятии моста оставить R4 и тест развода групп диспетчера, тест моста удалить; «личный чат при заданной группе» удалить при следующей правке `TelegramGuests`.
 - **Триггер:** погашение долга моста C-DEBT-58.

@@ -3,7 +3,6 @@ import { getGlobalLogger } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { AppController } from './controllers/app/app-controller';
-import { CoursesController } from './controllers/courses/controller';
 import { LearningController } from './controllers/learning/controller';
 import { MentorController } from './controllers/mentor/controller';
 import { PeerReviewController } from './controllers/peer-review/controller';
@@ -29,7 +28,7 @@ export interface UiAppBundle {
   appController: AppController;
   schoolController: U7BotController;
   streamController: StreamsController;
-  courseController: CoursesController;
+  courseController: U7BotController;
   learningController: LearningController;
   mentorController: MentorController;
   questionnaireController: QuestionnaireController;
@@ -45,6 +44,8 @@ export interface CreateUiAppOptions {
   adminTelegramIds?: number[];
   /** Контроллер `school`: его даёт мост перехода (общие с беседой передачи). */
   schoolController: U7BotController;
+  /** Контроллер `course`: его тоже даёт мост перехода. */
+  courseController: U7BotController;
 }
 
 /**
@@ -58,12 +59,12 @@ export async function createUiApp(
   options: CreateUiAppOptions,
 ): Promise<UiAppBundle> {
   const streamController = new StreamsController();
-  const courseController = new CoursesController();
   const learningController = new LearningController();
   const mentorController = new MentorController();
   const questionnaireController = new QuestionnaireController();
   const peerReviewController = new PeerReviewController();
   const schoolController = options.schoolController;
+  const courseController = options.courseController;
   // Админ-гейт /log_level и сообщество школы — app-контроллер (данные из resolve)
   const appController = new AppController();
 

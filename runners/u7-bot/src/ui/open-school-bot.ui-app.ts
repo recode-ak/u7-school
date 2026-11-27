@@ -1,5 +1,7 @@
 import {
   AnswerInviteStoryDef,
+  BrowseCoursesStoryDef,
+  CourseCardScreenDef,
   ExploreSchoolStoryDef,
   OpenSchoolUiSetDef,
   SchoolHubScreenDef,
@@ -11,7 +13,7 @@ import {
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
 
-/** Приложение UI платформы в Telegram-боте: беседа мессенджера, вход — хаб школы. */
+/** Приложение UI платформы в Telegram-боте: беседа мессенджера, входы — хаб школы и каталог курсов. */
 export const OpenSchoolBotUiAppDef = UiAppDef.define({
   name: 'openSchoolBot',
   label: 'Бот платформы',
@@ -21,6 +23,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
   stories: [
     ExploreSchoolStoryDef,
     AnswerInviteStoryDef,
+    BrowseCoursesStoryDef,
     WishCourseStoryDef,
     WishModuleStoryDef,
   ],
@@ -30,6 +33,12 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
       label: 'Школа',
       description: 'Визитная карточка школы с начала.',
       address: SchoolHubScreenDef.at({}),
+    },
+    courses: {
+      label: 'Курсы',
+      description:
+        'Каталог курсов с начала: ссылка и кнопка меню старого механизма.',
+      address: CourseCardScreenDef.at({}),
     },
   },
 });

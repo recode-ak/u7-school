@@ -2,10 +2,19 @@ import { describe, expect, mock, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { GuestCaller, UserCaller } from 'dmg-core';
-import { SchoolBridge } from './bridge/school-bridge';
+import { TransitionBridge } from './bridge/transition-bridge';
 import { U7BotController } from './core/u7-bot-controller';
 import type { U7BotUiStory } from './core/u7-bot-ui-story';
 import { createUiApp, type UiAppSource } from './create-ui-app';
+
+/** Оба мост-контроллера одной сборки моста. */
+const bridgeControllers = () => {
+  const bridge = new TransitionBridge();
+  return {
+    schoolController: bridge.controller,
+    courseController: bridge.courseController,
+  };
+};
 
 const BOT_ADMIN_UUID = '99999999-9999-4999-8999-999999999999';
 const MENTOR_UUID = '55555555-5555-4555-8555-555555555555';
@@ -57,7 +66,7 @@ describe('createUiApp — контроллер school (мост)', () => {
     const { source } = makeSource();
     const uiBundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
-      schoolController: new SchoolBridge().controller,
+      ...bridgeControllers(),
     });
 
     expect(uiBundle.schoolController).toBeDefined();
@@ -70,7 +79,7 @@ describe('createUiApp — контроллер school (мост)', () => {
     const { source } = makeSource();
     const { resolve } = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
-      schoolController: new SchoolBridge().controller,
+      ...bridgeControllers(),
     });
 
     expect(resolve.botAdminUuid).toBe(BOT_ADMIN_UUID);
@@ -84,7 +93,7 @@ describe('createUiApp — админ бота', () => {
     await expect(
       createUiApp(source, {
         botAdminUuid: BOT_ADMIN_UUID,
-        schoolController: new SchoolBridge().controller,
+        ...bridgeControllers(),
       }),
     ).rejects.toThrow(
       `BOT_ADMIN_UUID не найден: пользователь ${BOT_ADMIN_UUID} не существует`,
@@ -97,7 +106,7 @@ describe('createUiApp — actorResolver', () => {
     const { source, resolveByTelegramId } = makeSource();
     const { resolve: uiResolve } = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
-      schoolController: new SchoolBridge().controller,
+      ...bridgeControllers(),
     });
 
     const actor = await uiResolve.actorResolver(555);
@@ -112,7 +121,7 @@ describe('createUiApp — actorResolver', () => {
     const { source } = makeSource();
     const { resolve } = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
-      schoolController: new SchoolBridge().controller,
+      ...bridgeControllers(),
     });
 
     expect(await resolve.actorResolver(404)).toBeNull();
@@ -133,6 +142,7 @@ describe('createUiApp — подмена контроллера school', () => {
     const bundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
       schoolController: stub,
+      courseController: new TransitionBridge().courseController,
     });
 
     expect(bundle.schoolController).toBe(stub);

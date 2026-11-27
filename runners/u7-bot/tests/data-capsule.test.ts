@@ -107,7 +107,7 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     expect(school.last().text).toBe('Выберите вариант.');
   });
 
-  test('«1. Синтаксис» карточки курса из капсулы — экран этапа: штамп и shortId прошлой жизни приняты', async () => {
+  test('«1. Синтаксис» карточки курса из капсулы — каталог беседы с начала, путь — якорь курсов: штамп и shortId прошлой жизни приняты', async () => {
     const legacy = world.person(LEGACY_TG);
     expect(world.dialogOf(LEGACY_TG)).toEqual({
       path: 'course/course-catalog',
@@ -117,9 +117,8 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     await legacy.press('1. Синтаксис');
 
     expect(world.lastAnswer()).toBeUndefined();
-    expect(legacy.last().text).toContain('Синтаксис');
-    expect(legacy.last().text).toContain('JavaScript Основы');
-    expect(world.dialogOf(LEGACY_TG)?.path).toBe('course/course-catalog');
+    expect(legacy.last().text).toContain('Курс 1/');
+    expect(world.dialogOf(LEGACY_TG)?.path).toBe('course/bridge');
   });
 });
 

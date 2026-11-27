@@ -1,3 +1,4 @@
+import type { AddressJson } from 'dmg-ui';
 import type { Handoff } from './bridge.types';
 
 /**
@@ -9,8 +10,14 @@ import type { Handoff } from './bridge.types';
 export class Handoffs {
   private readonly pending = new Map<string, Handoff>();
 
-  toOpenSchool(peer: string): void {
-    this.pending.set(peer, { to: 'openSchool' });
+  /** `address` — экран беседы по адресу; без него — вход «в начало». */
+  toOpenSchool(peer: string, address?: AddressJson): void {
+    this.pending.set(
+      peer,
+      address === undefined
+        ? { to: 'openSchool' }
+        : { to: 'openSchool', address },
+    );
   }
 
   toLegacy(peer: string, code: string): void {

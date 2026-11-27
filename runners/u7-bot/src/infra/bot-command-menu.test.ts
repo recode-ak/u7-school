@@ -24,7 +24,7 @@ class RecordingMenuApi implements CommandMenuApi {
 }
 
 describe('BotCommandMenu', () => {
-  test('снимает списки по умолчанию и личных чатов, ставит /start, /help, /cancel для личных чатов', async () => {
+  test('снимает списки по умолчанию и личных чатов, ставит /start, /help, /cancel, /link для личных чатов', async () => {
     const api = new RecordingMenuApi();
 
     await new BotCommandMenu(api, new MemoryLogger()).publish();
@@ -38,6 +38,7 @@ describe('BotCommandMenu', () => {
           { command: 'start', description: 'Главное меню' },
           { command: 'help', description: 'Справка' },
           { command: 'cancel', description: 'Отменить ввод' },
+          { command: 'link', description: 'Ссылка на этот экран' },
         ],
         { scope: { type: 'all_private_chats' } },
       ],

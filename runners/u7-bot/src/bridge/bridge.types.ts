@@ -1,4 +1,5 @@
 import type { Logger } from '@u7-scl/assembly';
+import type { AddressJson } from 'dmg-ui';
 import type { BotTransport } from '../infra/bot-transport';
 import type { LegacyCommandInterceptor } from '../infra/legacy-bot-routes.types';
 import type { OpenSchoolBot } from '../ui/open-school-bot';
@@ -10,9 +11,12 @@ import type { Handoffs } from './handoffs';
 /** Чей апдейт: старого механизма (`BotTransport`) или беседы `dmg-ui`. */
 export type UpdateOwner = 'legacy' | 'openSchool';
 
-/** Отложенная передача собеседника другому механизму: в беседу или на экран старого по коду. */
+/**
+ * Отложенная передача собеседника другому механизму: в беседу (с адресом
+ * экрана или «в начало») или на экран старого по коду.
+ */
 export type Handoff =
-  | { readonly to: 'openSchool' }
+  | { readonly to: 'openSchool'; readonly address?: AddressJson }
   | { readonly to: 'legacy'; readonly code: string };
 
 /** Диалоги старых сессий: по ним текст и вложение отдаются владельцу живого экрана. */
@@ -20,7 +24,7 @@ export type BridgeDialogs = Pick<BotTransport, 'dialogOf'>;
 
 export type BotDispatcherSpec = {
   readonly legacy: Pick<BotTransport, 'dialogOf' | 'open'>;
-  readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter'>;
+  readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter' | 'open'>;
   readonly handoffs: Handoffs;
   /** Handle группы сообщества (`String(id)`): её участники идут беседе `dmg-ui`. */
   readonly communityChat: string;
@@ -30,12 +34,15 @@ export type BotDispatcherSpec = {
 };
 
 /** Диспетчер сборки моста: передачи сборка даёт свои. */
-export type SchoolBridgeDispatcherSpec = Omit<BotDispatcherSpec, 'handoffs'>;
+export type TransitionBridgeDispatcherSpec = Omit<
+  BotDispatcherSpec,
+  'handoffs'
+>;
 
 /** Установка моста в бота: ветки приёма и журнал; личность dev-режима — через `devPanel`. */
-export type SchoolBridgeInstallSpec = {
+export type TransitionBridgeInstallSpec = {
   readonly legacy: BotTransport;
-  readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter'>;
+  readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter' | 'open'>;
   /** Handle группы сообщества (`String(id)`). */
   readonly communityChat: string;
   readonly logger: OpenSchoolBotSpec['logger'];

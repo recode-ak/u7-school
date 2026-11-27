@@ -1,4 +1,4 @@
-import { BRIDGE_ENTER_ID_PREFIX } from './bridge.const';
+import { BRIDGE_ENTER_ID_PREFIX, SCHOOL_BRIDGE } from './bridge.const';
 import type { BotDispatcherSpec, UpdateOwner } from './bridge.types';
 import { ChatQueues } from './chat-queues';
 import { UpdateRoutes } from './update-routes';
@@ -9,7 +9,7 @@ import { UpdateRoutes } from './update-routes';
  * собеседника этого апдейта другому механизму — так экран покидаемого
  * механизма гаснет раньше, чем показан новый. Старому — исходный апдейт
  * (подменяет его перехватчик dev), беседе — подменённая копия.
- * @see runners/u7-bot/src/bridge/school-bridge-story.test.ts
+ * @see runners/u7-bot/src/bridge/transition-bridge-story.test.ts
  */
 export class BotDispatcher {
   private readonly routes: UpdateRoutes;
@@ -38,14 +38,16 @@ export class BotDispatcher {
     // Подмена — в слоте: `/persona` предыдущего апдейта чата уже исполнен.
     const seen = personal ? (this.spec.substitute?.(update) ?? update) : update;
     const person = UpdateRoutes.person(seen);
+    const owner = this.routes.owner(seen);
     try {
-      await this.branch(this.routes.owner(seen), seen, legacy);
+      await this.branch(owner, seen, legacy);
     } catch (error) {
       this.drop(person);
       throw error;
     }
-    if (personal && person !== undefined) await this.handOff(person, update);
-    else this.drop(person);
+    if (personal && person !== undefined) {
+      await this.handOff(person, update, owner === 'openSchool');
+    } else this.drop(person);
   }
 
   /** Снимает передачу собеседника без исполнения. */
@@ -62,14 +64,36 @@ export class BotDispatcher {
     else await this.spec.openSchool.receive(seen);
   }
 
-  /** Исполняет передачу собеседника, записанную веткой; сбой — запись без данных. */
-  private async handOff(person: number, update: unknown): Promise<void> {
+  /**
+   * Исполняет передачу собеседника, записанную веткой; сбой — запись без
+   * данных. Нет передачи, апдейт обработала беседа, а путь старой сессии не
+   * якорь моста — открывает у старого якорь `hold`: иначе текст и `/link`
+   * после ссылки уведомления или `/start <код>` ушли бы старому.
+   */
+  private async handOff(
+    person: number,
+    update: unknown,
+    byOpenSchool: boolean,
+  ): Promise<void> {
     const handoff = this.spec.handoffs.take(String(person));
     const updateId = UpdateRoutes.updateId(update);
-    if (handoff === undefined || updateId === undefined) return;
+    if (updateId === undefined) return;
+    const holds =
+      handoff === undefined &&
+      byOpenSchool &&
+      !UpdateRoutes.onBridge(this.spec.legacy.dialogOf(person)?.path);
+    if (handoff === undefined && !holds) return;
     try {
-      if (handoff.to === 'legacy') {
+      if (handoff === undefined) {
+        await this.spec.legacy.open(person, SCHOOL_BRIDGE.hold, updateId);
+      } else if (handoff.to === 'legacy') {
         await this.spec.legacy.open(person, handoff.code, updateId);
+      } else if (handoff.address !== undefined) {
+        await this.spec.openSchool.open(
+          String(person),
+          `${BRIDGE_ENTER_ID_PREFIX}${updateId}`,
+          handoff.address,
+        );
       } else {
         await this.spec.openSchool.enter(
           String(person),
@@ -81,7 +105,7 @@ export class BotDispatcher {
         'BotDispatcher',
         'сбой передачи между механизмами',
         {
-          to: handoff.to,
+          to: handoff?.to ?? 'legacy',
           error: error instanceof Error ? error.name : typeof error,
         },
       );

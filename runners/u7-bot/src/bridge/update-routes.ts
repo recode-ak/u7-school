@@ -1,11 +1,24 @@
+import { LINK_CODE } from 'dmg-ui/chat-ui';
 import * as v from 'valibot';
-import { BRIDGE_UPDATE_SCHEMA, SCHOOL_BRIDGE } from './bridge.const';
+import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from '../ui/open-school-bot.const';
+import { BRIDGE_PATHS, BRIDGE_UPDATE_SCHEMA } from './bridge.const';
 import type { BridgeDialogs, UpdateOwner } from './bridge.types';
+
+/** `/start <один параметр>`: больше слов — не ссылка. */
+const START_WITH_PARAM = /^\/start +(\S+)$/;
+
+/** Ключи точек входа приложения по ссылке: `/start <ключ>` ведёт беседу на вход точки. */
+const LINK_KEYS: ReadonlySet<string> = new Set(
+  OPEN_SCHOOL_BOT_ENTRY_POINTS.filter((point) => point.via === 'link').map(
+    (point) => point.key,
+  ),
+);
 
 /**
  * Правило моста перехода «чей апдейт»: нажатие решает форма данных (коды
  * старого механизма всегда с двоеточием, ссылки беседы — без), команда
- * идёт старому, текст и вложение личного чата — владельцу живого экрана
+ * идёт старому (кроме `/start` со ссылкой — беседе, и `/link` при живом
+ * экране беседы), текст и вложение личного чата — владельцу живого экрана
  * по старой сессии отправителя. Участники группы сообщества (вступил, вышел,
  * статус бота, заявка) — беседе `dmg-ui`. Всё прочее — старому.
  */
@@ -31,12 +44,36 @@ export class UpdateRoutes {
     if (message?.from === undefined || message.chat.type !== 'private') {
       return 'legacy';
     }
-    if (typeof message.text === 'string' && message.text.startsWith('/')) {
-      return 'legacy';
-    }
     const dialog = this.dialogs.dialogOf(message.from.id);
+    if (typeof message.text === 'string' && message.text.startsWith('/')) {
+      return UpdateRoutes.commandOwner(message.text, dialog?.path);
+    }
     if (dialog?.input !== undefined) return 'legacy';
-    return dialog?.path === SCHOOL_BRIDGE.path ? 'openSchool' : 'legacy';
+    return UpdateRoutes.onBridge(dialog?.path) ? 'openSchool' : 'legacy';
+  }
+
+  /** Путь старой сессии — якорь моста: живой экран человека у беседы. */
+  static onBridge(path: string | undefined): boolean {
+    return path !== undefined && BRIDGE_PATHS.includes(path);
+  }
+
+  /**
+   * Команда: `/start <параметр>` с кодом ссылки или ключом точки `link` —
+   * беседе, `/link` — беседе при живом экране беседы; прочие — старому.
+   * Параметр — недоверенный текст: сверяется целиком.
+   */
+  private static commandOwner(
+    text: string,
+    path: string | undefined,
+  ): UpdateOwner {
+    if (text === '/link') {
+      return UpdateRoutes.onBridge(path) ? 'openSchool' : 'legacy';
+    }
+    const param = START_WITH_PARAM.exec(text)?.[1];
+    if (param === undefined) return 'legacy';
+    return LINK_CODE.test(param) || LINK_KEYS.has(param)
+      ? 'openSchool'
+      : 'legacy';
   }
 
   /**

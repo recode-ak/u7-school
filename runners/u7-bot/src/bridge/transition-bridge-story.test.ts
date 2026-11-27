@@ -135,7 +135,7 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(world.lastAnswer()).toBe(STALE);
   });
 
-  test('ссылка закрытого хаба после «📚 Потоки» — «кнопка устарела» с подсказкой /start, каталог живой', async () => {
+  test('ссылка закрытого хаба после «📚 Потоки» — «кнопка устарела» с подсказкой /start, путь старой сессии — якорь, каталог погашен', async () => {
     await enterSchool(guest);
     const hub = guest.last();
     await guest.press('📚 Потоки');
@@ -144,8 +144,8 @@ describe('Мост: переходы старый механизм ↔ бесе�
 
     expect(world.lastAnswer()).toBe(STALE_BUTTON);
     expect(guest.last().text).toContain('Потоки курсов');
-    expect(guest.last().keyboard.flat().length).toBeGreaterThan(0);
-    expect(world.dialogOf(KNOWN)?.path).toBe('stream/catalog');
+    expect(guest.last().keyboard.flat()).toEqual([]);
+    expect(world.dialogOf(KNOWN)?.path).toBe(ANCHOR);
   });
 
   test('/start при живом экране школы — приветствие старого с меню', async () => {

@@ -10,6 +10,7 @@ const BOT_COMMANDS: readonly MenuCommand[] = [
   { command: 'start', description: 'Главное меню' },
   { command: 'help', description: 'Справка' },
   { command: 'cancel', description: 'Отменить ввод' },
+  { command: 'link', description: 'Ссылка на этот экран' },
 ];
 
 const DEFAULT_SCOPE: MenuScope = { scope: { type: 'default' } };

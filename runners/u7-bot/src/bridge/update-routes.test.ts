@@ -11,7 +11,10 @@ const GROUP = -100123;
 /** Группа сообщества: не `GROUP`, чтобы прежние проверки групп не менялись. */
 const COMMUNITY = '-100999';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
+const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
+/** Код ссылки на экран: 22 знака `[A-Za-z0-9_-]`. */
+const LINK_CODE = 'Ab3_-Ab3_-Ab3_-Ab3_-Ab';
 const FROM = { id: PERSON, is_bot: false, first_name: 'Тест' };
 const PRIVATE = { id: PERSON, type: 'private' };
 
@@ -122,6 +125,14 @@ describe('UpdateRoutes.owner: сообщение личного чата', () =>
     expect(owner).toBe('openSchool');
   });
 
+  test('текст при якоре курсов без ожидания ввода — беседе', () => {
+    const owner = routesWith(COURSE_ANCHOR).owner(
+      updates.text(PERSON, 'привет'),
+    );
+
+    expect(owner).toBe('openSchool');
+  });
+
   test('текст при ожидании ввода, другом пути или без сессии — старому', () => {
     const dialogs = [{ ...ANCHOR, input: {} }, MENU, undefined];
 
@@ -135,6 +146,61 @@ describe('UpdateRoutes.owner: сообщение личного чата', () =>
   test('вложение при якоре — беседе, без якоря — старому', () => {
     expect(routesWith(ANCHOR).owner(photo())).toBe('openSchool');
     expect(routesWith(MENU).owner(photo())).toBe('legacy');
+  });
+});
+
+describe('UpdateRoutes.owner: /start с параметром и /link', () => {
+  const dialogs = [undefined, MENU, ANCHOR, { ...ANCHOR, input: {} }];
+
+  test('/start с кодом ссылки — беседе при любом диалоге', () => {
+    for (const dialog of dialogs) {
+      const owner = routesWith(dialog).owner(
+        updates.text(PERSON, `/start ${LINK_CODE}`),
+      );
+      expect(owner).toBe('openSchool');
+    }
+  });
+
+  test('/start с ключом точки ссылки приложения — беседе при любом диалоге', () => {
+    for (const dialog of dialogs) {
+      const owner = routesWith(dialog).owner(
+        updates.text(PERSON, '/start courses'),
+      );
+      expect(owner).toBe('openSchool');
+    }
+  });
+
+  test('/start с параметром не по формату и не ключом точки — старому', () => {
+    const params = [
+      'abc',
+      LINK_CODE.slice(1),
+      `${LINK_CODE}x`,
+      'a/b',
+      'unknown',
+      `${LINK_CODE} лишнее`,
+    ];
+
+    const owners = params.map((param) =>
+      routesWith(ANCHOR).owner(updates.text(PERSON, `/start ${param}`)),
+    );
+
+    expect(owners).toEqual(params.map(() => 'legacy'));
+  });
+
+  test('/link при якоре школы и при якоре курсов — беседе', () => {
+    const owners = [ANCHOR, COURSE_ANCHOR].map((dialog) =>
+      routesWith(dialog).owner(updates.text(PERSON, '/link')),
+    );
+
+    expect(owners).toEqual(['openSchool', 'openSchool']);
+  });
+
+  test('/link при другом пути и без сессии — старому', () => {
+    const owners = [MENU, undefined].map((dialog) =>
+      routesWith(dialog).owner(updates.text(PERSON, '/link')),
+    );
+
+    expect(owners).toEqual(['legacy', 'legacy']);
   });
 });
 

@@ -26,7 +26,7 @@ export const WishEvents = EventDef.define('wish.wish', {
   invited: {
     label: 'Желающий приглашён на поток',
     description:
-      'Открыт набор на поток, подходящий цели желания; карточку с кнопкой отмены рендерит UI-сторя wish-invite.',
+      'Открыт набор на поток, подходящий цели желания; желающему приходит уведомление UI `wishInvited` со ссылкой на экран приглашения.',
     payload: v.variant('targetKind', [
       v.object({
         ...addressee,
@@ -49,7 +49,7 @@ export const WishEvents = EventDef.define('wish.wish', {
   confirmed: {
     label: 'Желание подтверждено',
     description:
-      'Анкета желания на курс завершена, желание подтверждено; уведомление менторам рендерит UI-сторя wish-confirmed.',
+      'Анкета желания на курс завершена, желание подтверждено; менторам курса приходит уведомление UI `wishConfirmed`.',
     payload: v.object({
       userId,
       courseId: F.uuid('курса, на который подтверждено желание'),

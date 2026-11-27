@@ -5,10 +5,10 @@ import { Bot } from 'grammy';
 import type { Update, UserFromGetMe } from 'grammy/types';
 import type { BotContext } from '../context';
 import type { BotTransport } from '../infra/bot-transport';
-import type { SchoolBridgeInstallSpec } from './bridge.types';
-import { SchoolBridge } from './school-bridge';
+import type { TransitionBridgeInstallSpec } from './bridge.types';
+import { TransitionBridge } from './transition-bridge';
 
-// `SchoolBridge.install`: диспетчер встаёт в бота раньше маршрутов старого
+// `TransitionBridge.install`: диспетчер встаёт в бота раньше маршрутов старого
 // механизма. Ветки — подставные, всё, что они приняли, — в журнале.
 
 const CHAT = 1001;
@@ -27,7 +27,7 @@ const BOT_INFO: UserFromGetMe = {
   allows_users_to_create_topics: false,
 };
 
-type DevPanel = NonNullable<SchoolBridgeInstallSpec['devPanel']>;
+type DevPanel = NonNullable<TransitionBridgeInstallSpec['devPanel']>;
 
 /** Бот grammy с установленным мостом и подставными ветками. */
 function rig(devPanel?: DevPanel) {
@@ -59,10 +59,13 @@ function rig(devPanel?: DevPanel) {
     enter: async () => {
       journal.push('openSchool.enter');
     },
+    open: async () => {
+      journal.push('openSchool.open');
+    },
   };
   const bot = new Bot<BotContext>('1:TEST', { botInfo: BOT_INFO });
   bot.api.config.use(async () => ({ ok: true, result: true }) as never);
-  new SchoolBridge().install(bot, {
+  new TransitionBridge().install(bot, {
     legacy: transport,
     openSchool,
     communityChat: COMMUNITY,
@@ -74,13 +77,13 @@ function rig(devPanel?: DevPanel) {
   return { journal, received, updates, handle };
 }
 
-describe('SchoolBridge.install', () => {
-  test('нажатие без двоеточия — беседе, старый транспорт не вызван', async () => {
+describe('TransitionBridge.install', () => {
+  test('нажатие без двоеточия — беседе, затем у старого якорь hold; прочих ветвей старого нет', async () => {
     const { journal, updates, handle } = rig();
 
     await handle(updates.press(CHAT, 'ссылка', 10));
 
-    expect(journal).toEqual(['openSchool.receive']);
+    expect(journal).toEqual(['openSchool.receive', 'open']);
   });
 
   test('нажатие с двоеточием — старому транспорту, беседа не вызвана', async () => {

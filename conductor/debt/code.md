@@ -91,7 +91,7 @@
   - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `exits`, точки входа графа (`open-school-bot.graph.ts`); в графе «/start → хаб», а в боте `/start` держит старый механизм
   - `runners/u7-bot/src/ui/telegram-guests.ts` — вторая копия правил регистрации гостя (первая — `runners/u7-bot/src/ensure-registered.ts`)
   - `runners/u7-bot/src/create-ui-app.ts` — контроллер `school` — мост-контроллер (обязательная опция)
-  - `runners/u7-bot/src/main.ts` — сборка моста: `SchoolBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
+  - `runners/u7-bot/src/main.ts` — сборка моста: `TransitionBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
   - `runners/u7-bot/src/infra/bot-command-menu{,.types}.ts` — меню команд старого механизма (`/start`, `/help`, `/cancel`) публикует раннер, а не `TelegramMenu` пакета
   - `runners/u7-bot/src/legacy-ui/**` — сам старый механизм UI (D-OS-5): контроллер, story, сессии, навигация по контенту; признак — в шапке `index.ts`
 - **Признак:** `мост[а-я]* перехода`

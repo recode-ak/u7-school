@@ -1,5 +1,6 @@
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
+import type { AddressJson } from 'dmg-ui';
 import { Communities, Conversations } from 'dmg-ui/chat-ui';
 import {
   ApiAppDispatch,
@@ -80,6 +81,7 @@ export class OpenSchoolBot {
       ...(spec.requestIds !== undefined ? { requestIds: spec.requestIds } : {}),
       ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
       ...(spec.exits !== undefined ? { exits: spec.exits } : {}),
+      ...(spec.links !== undefined ? { links: spec.links } : {}),
     });
     this.notifier = new UiNotifier({
       app: OpenSchoolBotUiAppDef,
@@ -156,6 +158,27 @@ export class OpenSchoolBot {
       });
     } catch (error) {
       this.logger.error('OpenSchoolBot', 'сбой входа в беседу', {
+        error: error instanceof Error ? error.name : typeof error,
+      });
+    }
+  }
+
+  /**
+   * Вход моста перехода по адресу (D-UI-127): беседа открывает экран адреса
+   * (`id` — id сигнала, повтор отсеивается); разбор адреса и отказ «Ссылка не
+   * найдена» — у беседы. Не бросает, сбой — запись без данных.
+   */
+  async open(peer: string, id: string, address: AddressJson): Promise<void> {
+    try {
+      await this.conversations.receive({
+        id,
+        peer,
+        sender: peer,
+        kind: 'open',
+        address,
+      });
+    } catch (error) {
+      this.logger.error('OpenSchoolBot', 'сбой открытия экрана в беседе', {
         error: error instanceof Error ? error.name : typeof error,
       });
     }
