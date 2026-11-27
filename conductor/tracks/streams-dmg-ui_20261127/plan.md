@@ -68,10 +68,10 @@
 
 - [x] Task: s0 (flash) — выжимка фазы (запись, `EnrollKeyContext`, правила `enrollStudent`, D-DEBT-10) — [slices/s0-f4.md](./slices/s0-f4.md) `30a6c92`
 - [x] Task: Бриф Ф4 (`dmg-tech-lead` Sonnet `high`, читает s0); приёмка — Opus — [slices/f4.md](./slices/f4.md)
-- [ ] Task: Каркас `gen` (сторис `enrollInStream`, экраны `streamEnroll`, `streamEnrolled`, `streamLeft`) и Def, `visible` у `enrollStudent`/`dropStudent`, правки Def карточки и приглашения, мост и `Routes.stream.enroll` (`dmg-ui-author` flash; бриф П-3, П-10, П-13); коммит — вместе с red и реализацией
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): без слова; верное; неверное с остатком; три неудачи — причина и «К потоку»; слово не в логе, oplog, снимке беседы и адресе; ментору — отказ в своём потоке; «Покинуть учёбу» с подтверждением
-- [ ] Task: Домен D-DEBT-10 — правило `enrollStudent` (форма — Opus, реализация — flash); запись долга закрыть
-- [ ] Task: Реализация (`dmg-ui-author` flash): сторис `enrollInStream`, поле `F.sensitive`, счётчик в адресе (Р-7), «Вы записаны» со ссылкой на группу текстом; переход приглашения `courses` → запись (выход — из `LEGACY_EXIT_CODES`); якорь текста на экране записи — беседе
+- [x] Task: Каркас `gen` (сторис `enrollInStream`, экраны `streamEnroll`, `streamEnrolled`, `streamLeft`) и Def, `visible` у `enrollStudent`/`dropStudent`, правки Def карточки и приглашения, мост и `Routes.stream.enroll` (`dmg-ui-author` flash; бриф П-3, П-10, П-13); коммит — вместе с red и реализацией `413ce78`
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): без слова; верное; неверное с остатком; три неудачи — причина и «К потоку»; слово не в логе, oplog, снимке беседы и адресе; ментору — отказ в своём потоке; «Покинуть учёбу» с подтверждением `413ce78`
+- [x] Task: Домен D-DEBT-10 — правило `enrollStudent` (форма — Opus, реализация — flash); запись долга закрыть; политика `getActiveStudent`, мир c2, хэш входа `FileReplayStore` (О-1) `413ce78`
+- [x] Task: Реализация (`dmg-ui-author` flash): сторис `enrollInStream`, поле `F.sensitive`, счётчик в адресе (Р-7), «Вы записаны» со ссылкой на группу текстом; переход приглашения `courses` → запись (выход — из `LEGACY_EXIT_CODES`); якорь текста на экране записи — беседе `413ce78`
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus); правки «нужно» аудита — Sonnet, остальное — flash
     - вход аудита (ревью Ф2): `GetActiveStudentUcDef` — `policy: allowAll` на любой `userId`, с Ф2 ещё и `visible` — живая запись чужого человека по uuid; решить в домене (политика субъекта)
     - вход аудита (бриф Ф3): `GetStudentProgressUcDef` — `allowAll` на любой `studentId`, с Ф3 `visible` — прогресс чужого студента; **решено:** прогресс публичен, `allowAll` осознанно (Нурболат 2026-11-28, `q_5lcfz89kkv`)
