@@ -31,11 +31,11 @@
 - [x] Task: Базовая линия (s0, flash) — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.11.0` / `dmg-core` `0.10.0`; числа — в `summary.md` `929444c`
 - [x] Task: Выжимка трека (s0, flash) — инвентарь `controllers/streams/`, сценарии старых сторис, правила с ID, импортёры вне папки (расхождения Р9–Р11 черновика плана), файлом в `slices/` `5c9ecc2`
 - [x] Task: Бриф Ф1–Ф2 (`dmg-tech-lead` Sonnet `high`) — вопросы спайка, путь данных экранов (Р-11), «было → стало»; приёмка — Opus — [slices/f1-f2.md](./slices/f1-f2.md)
-- [ ] Task: Спайк сообщества (Opus, одноразовый тест, код выбрасывается)
-    - [ ] а) вторая `Communities` для групп потоков за маршрутизатором по handle; `CommunityManifest` принимает отдельный манифест; граф видит оба
-    - [ ] б) реакция `exclude` на `student.abandoned` с `targets` из query UC; `communities.start()`
+- [x] Task: Спайк сообщества (Opus, одноразовый тест, код выбрасывается) — сошёлся без правки пакета, вывод — бриф [f1-f2.md](./slices/f1-f2.md) «Прототип»
+    - [x] а) вторая `Communities` для групп потоков за маршрутизатором по handle; `CommunityManifest` принимает отдельный манифест; граф видит оба
+    - [x] б) реакция `exclude` на `student.abandoned` с `targets` из query UC; `communities.start()`
     - [x] в) пропуск доставки уведомления по причине снятия (Р-5) — снят чтением (бриф П-16): получатели — query UC с `who`/`cause`, пустой массив
-    - [ ] г) вывод в бриф; правка пакета нужна — **стоп и вопрос Нурболату** (Р-10)
+    - [x] г) вывод в бриф; правка пакета нужна — **стоп и вопрос Нурболату** (Р-10)
 - [x] Task: Перенос тест-китов `stream-dmg`, `student-dmg` в `controllers/shared/`, 11 импортов (`migrator` flash) `0ba2116`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и спайк сообщества' (Protocol in workflow.md)
 
