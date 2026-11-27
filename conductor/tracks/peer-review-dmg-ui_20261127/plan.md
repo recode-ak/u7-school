@@ -60,7 +60,7 @@
 
 ## Фаза 3: Описание и код — сторис `writeReviews`
 
-- [ ] Task: Бриф Ф3 (`dmg-tech-lead`): состав экранов, `leads`, перечень тестов, закрепляющих состав набора (`grep` по `*.test.ts`)
+- [x] Task: Бриф Ф3 (`dmg-tech-lead`): состав экранов, `leads`, перечень тестов, закрепляющих состав набора (`grep` по `*.test.ts`) — [slices/f3-write-reviews.md](./slices/f3-write-reviews.md)
 - [ ] Task: `visible: true` у `createReview`, `getMyReview`, `getMyCampaigns`, `getCampaignRecipients` — в коммите с экранами-потребителями (П-4 брифа Ф1–Ф2)
 - [ ] Task: Каркас `dmg-core gen` (`platform/ui/src/peer-review/`, `frontend/peer-review/{logic,chat}`) вместе с первым экраном (пустой модуль — UI-37)
 - [ ] Task: Red (`dmg-test-designer`): `RuntimeKit` и снимки
