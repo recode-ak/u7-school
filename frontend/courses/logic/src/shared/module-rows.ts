@@ -34,10 +34,11 @@ export class ModuleRows {
       if (!module.ok) continue;
       const snapshot = await read(GetModuleSnapshotUcDef, { moduleId });
       if (!snapshot.ok) continue;
+      const number = index + 1;
       rows.push({
-        number: index + 1,
+        number,
         title: module.value.title,
-        label: CatalogTitle.numbered(index + 1, module.value.title),
+        label: CatalogTitle.numbered(number, module.value.title),
         childCount: snapshot.value.length,
         moduleId,
       });

@@ -162,6 +162,12 @@ describe('карточка курса — этапы', () => {
       'mainMenu',
     ]);
     expect(
+      screen.view().actions.find((action) => action.name === 'openStage')?.rows,
+    ).toEqual([
+      { value: 0, label: '1. Сортировки' },
+      { value: 1, label: '2. Графы' },
+    ]);
+    expect(
       await screen.act({
         action: 'openStage',
         input: { stage: 1 },

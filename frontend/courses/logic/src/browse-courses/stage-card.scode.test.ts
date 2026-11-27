@@ -79,6 +79,13 @@ describe('карточка этапа', () => {
       },
     });
     expect(actionNames(screen)).toEqual(['openModule', 'prev', 'next']);
+    expect(
+      screen.view().actions.find((action) => action.name === 'openModule')
+        ?.rows,
+    ).toEqual([
+      { value: moduleId(2), label: '1. Обход' },
+      { value: moduleId(3), label: '2. Пути' },
+    ]);
     expect(await screen.act({ action: 'prev', revision: 1, trace })).toEqual(
       movedTo('stageCard', { courseId: courseId(1), stage: 0 }),
     );
