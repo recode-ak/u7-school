@@ -165,16 +165,19 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: Р-5, ФР-6, ФР-8, критерии 2 (e2e), 4, 5.
 
-- [ ] Task: Бриф Ф6 (Opus `high`): мост-контроллер `course`, вход по адресу из старого механизма, выходы с данными, `/link` в правиле «чей апдейт», хранилище ссылок (`data/<каталог>`, бэкап)
+- [x] Task: Бриф Ф6 (Opus `high`): мост-контроллер `course`, вход по адресу из старого механизма, выходы с данными, `/link` в правиле «чей апдейт», хранилище ссылок (`data/<каталог>`, бэкап) — [slices/f6-bridge-links.md](./slices/f6-bridge-links.md), П-1…П-17
+    - [x] «Следующий модуль» из `learning` — экран желания модуля, фиксирует «Хочу» (Нурболат, `q_28m4anjnsc` — A; П-5)
+    - [x] Каталог — вход `courses` с точкой `link` (П-4); якорь старого при входе в беседу мимо моста (П-8); `FileLinkStore` в `data/links/` (П-10–П-12); `refresh` желания курса по `confirmed` (П-15)
 - [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet)
     - [ ] «📖 Курсы» в главном меню (приоритет как сейчас) открывает каталог
-    - [ ] `course:course-catalog:wish:<moduleId>` → экран желания модуля, желание фиксируется; прочие старые коды каталога → каталог
+    - [ ] `course:course-catalog:wish:<moduleId>` → экран желания модуля, «Хочу» фиксирует желание; `cancel*` / `apply` → экран желания цели; прочие старые коды каталога → каталог (П-3)
     - [ ] Выходы: «Продолжить анкету» → анкета курса; «Записаться» → запись на поток; главное меню
-    - [ ] `/link` на экране `dmg-ui` → ссылка; `/start <код>` открывает экран у другого человека с его правами; битый код — отказ; `/link` на экране старого механизма — ответ без ссылки
+    - [ ] `/link` на экране `dmg-ui` → ссылка; `/start <код>` открывает экран у другого человека с его правами; битый код — отказ; `/link` на экране старого механизма — ответ без ссылки; после ссылки уведомления `/link` идёт беседе (П-8)
     - [ ] `hub.test.ts` `learning` зелёный без правок
 - [ ] Task: Реализация
+    - [ ] Шаг 0 — описание (Opus): каталог в приложении, вход `courses`, `refresh`, описания `WishEvents` (П-4, П-15, П-17)
     - [ ] Мост-контроллер `course`, кнопка меню, коды прошлых сообщений (flash, по образцу `SchoolBridgeController`)
-    - [ ] Вход по адресу из `Handoffs`, выходы с `data` в `LegacyExits`, `/link` в `UpdateRoutes`, хранилище ссылок, `link` в меню команд, бэкап и `docs/backup.md` (Sonnet)
+    - [ ] Вход по адресу из `Handoffs`, выходы с `data` в `LegacyExits`, `/start <код>` и `/link` в `UpdateRoutes`, якорь П-8, `FileLinkStore`, `link` в меню команд, сборка моста (П-14), `AGENTS.md` и `docs/backup.md` (Sonnet)
     - [ ] e2e курсов — на мост-контроллере
 - [ ] Task: Ревью и аудит (`dmg-reviewer` Opus `high`, `dmg-security-auditor`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6' (Protocol in workflow.md)
@@ -189,7 +192,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-9, ФР-11, критерии 1, 7, 8.
 
 - [ ] Task: Удаление старого (`migrator`, flash `low`)
-    - [ ] `controllers/courses/**`, `course-nav-resolver`, `ui-spec.md`, `Routes.course.cancelWish*`, опция `courseController` в `create-ui-app.ts`
+    - [ ] `controllers/courses/**`, `course-nav-resolver`, `ui-spec.md`, `Routes.course.cancelWish*` (опция `courseController` в `create-ui-app.ts` с Ф6 — мост-контроллер, остаётся до снятия моста)
     - [ ] `content-nav.md` — перенос к `legacy-ui/content-nav/`, потребители `learning` и `streams`
     - [ ] Тесты: `tests/courses/*` и 11 e2e с `CoursesController` — пересмотр по TST-08, таблица «что защищал → где покрыто» в `summary.md`
 - [ ] Task: Данные (`dmg-data-keeper`, flash): якоря `course/course-catalog` в сессиях `data/bot/`, снимки `data/conversations/` — только чтение
