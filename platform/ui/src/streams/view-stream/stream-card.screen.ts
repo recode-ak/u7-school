@@ -15,6 +15,7 @@ import * as v from 'valibot';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamCardFields } from '../shared/stream-data';
 import { StreamDetailsScreenDef } from './stream-details.screen';
+import { StreamProgramScreenDef } from './stream-program.screen';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
 const OTHER_STREAM = 'e1a2b3c4-5555-4a5b-8c6d-7e8f90a1b205';
@@ -68,8 +69,9 @@ export const StreamCardScreenDef = ScreenDef.define({
   actions: {
     program: {
       label: '📖 Программа модуля',
-      description: 'Программа модуля потока.',
+      description: 'Программа модуля потока: проекты, уроки и шаги.',
       hint: 'Посмотри, что учат в этом потоке',
+      to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
     },
     details: {
       label: '📋 Детали',
@@ -134,11 +136,6 @@ export const StreamCardScreenDef = ScreenDef.define({
     },
   },
   exits: {
-    program: {
-      label: 'К программе модуля',
-      description: 'Человек пошёл смотреть программу модуля потока.',
-      data: v.object({ streamId: F.uuid('потока') }),
-    },
     students: {
       label: 'К студентам',
       description: 'Человек пошёл смотреть публичный список студентов потока.',

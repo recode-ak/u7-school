@@ -93,3 +93,123 @@ describe('E2E: каталог и карточка потоков на мосте
     expect(labelsOfLast(candidate)).toContain('💬 Отзывы');
   });
 });
+
+// Программа модуля: карточка → «📖 Программа модуля» → проект → урок → шаг →
+// «Назад» до карточки, для трёх аудиторий потока «JS Core — Поток 2»: ментор
+// и гость видят все шаги (гость — без тел), студент — только выданные.
+
+const MENTOR_TG = 1004; // ментор `dev` потока
+const STUDENT_TG = 1003; // Андрей: студент потока 2 с одним выданным шагом
+const PROGRAM_BUTTON = '📖 Программа модуля';
+const NUMBERED = /^\d+\. /;
+const FIRST_STEP_BODY = 'рекомендуется объявлять переменные через const';
+const SECOND_STEP_BODY = 'Язык JavaScript имеет динамическую типизацию';
+
+/** Нажать первую кнопку последнего сообщения, чья подпись подходит под шаблон. */
+async function pressMatching(
+  person: BridgePerson,
+  pattern: RegExp,
+): Promise<string> {
+  const label = labelsOfLast(person).find((text) => pattern.test(text));
+  if (label === undefined) {
+    throw new Error(
+      `нет кнопки по шаблону ${pattern}: ${labelsOfLast(person)}`,
+    );
+  }
+  await person.press(label);
+  return label;
+}
+
+describe('E2E: программа модуля на мосте', () => {
+  let world: BridgeWorld;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-program-e2e');
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Человек открывает карточку потока 2 из каталога школы. */
+  async function openCard(tg: number): Promise<BridgePerson> {
+    const person = world.person(tg);
+    await person.say('/start');
+    await person.press('🏫 Школа');
+    await person.press('📚 Потоки');
+    await person.press(STREAM_ROW);
+    return person;
+  }
+
+  test('ментор: программа → проект → урок → шаг с телом → «Назад» до карточки', async () => {
+    const mentor = await openCard(MENTOR_TG);
+
+    await mentor.press(PROGRAM_BUTTON);
+    expect(mentor.last().text).toContain('Программа модуля');
+    expect(mentor.last().text).toContain('(2 урока)');
+
+    await pressMatching(mentor, /^1\. Введение$/);
+    expect(mentor.last().text).toContain('Введение');
+    expect(labelsOfLast(mentor)).toContain('1. Переменные и типы');
+
+    await pressMatching(mentor, /^1\. Переменные и типы$/);
+    expect(
+      labelsOfLast(mentor).filter((text) => NUMBERED.test(text)),
+    ).toHaveLength(2);
+
+    await pressMatching(mentor, NUMBERED);
+    expect(mentor.last().text).toContain(FIRST_STEP_BODY);
+    expect(labelsOfLast(mentor)).toContain('След. шаг ▶️');
+
+    await mentor.press('След. шаг ▶️');
+    expect(mentor.last().text).toContain(SECOND_STEP_BODY);
+
+    for (const _ of ['шаг', 'урок', 'проект', 'программа']) {
+      await mentor.press('Назад');
+    }
+    expect(mentor.last().text).toContain(STREAM_TITLE);
+    expect(labelsOfLast(mentor)).toContain(PROGRAM_BUTTON);
+  });
+
+  test('студент потока: статусы и (c/t), кнопка выданного шага; закрытого шага кнопки нет', async () => {
+    const student = await openCard(STUDENT_TG);
+
+    await student.press(PROGRAM_BUTTON);
+    expect(
+      labelsOfLast(student).some((text) =>
+        /^1\. Введение \(\d+\/\d+\)$/.test(text),
+      ),
+    ).toBe(true);
+    expect(student.last().text).not.toContain('(2 урока)');
+
+    await pressMatching(student, /^1\. Введение/);
+    await pressMatching(student, /^1\. Переменные и типы/);
+
+    const stepButtons = labelsOfLast(student).filter((text) =>
+      NUMBERED.test(text),
+    );
+    expect(stepButtons).toHaveLength(1);
+    expect(student.last().text).toContain('🔒');
+    expect(student.last().text).toContain('Примитивные типы данных');
+
+    await pressMatching(student, NUMBERED);
+    expect(student.last().text).toContain(FIRST_STEP_BODY);
+    expect(labelsOfLast(student)).not.toContain('След. шаг ▶️');
+    expect(student.last().text).not.toContain(SECOND_STEP_BODY);
+  });
+
+  test('гость: проекты и уроки видны, шаги — «Шаг N» без кнопок и без тел', async () => {
+    const guest = await openCard(GUEST_TG);
+
+    await guest.press(PROGRAM_BUTTON);
+    await pressMatching(guest, /^1\. Введение$/);
+    await pressMatching(guest, /^1\. Переменные и типы$/);
+
+    expect(guest.last().text).toContain('Шаг 1');
+    expect(guest.last().text).toContain('Шаг 2');
+    expect(guest.last().text).not.toContain(FIRST_STEP_BODY);
+    expect(labelsOfLast(guest).filter((text) => NUMBERED.test(text))).toEqual(
+      [],
+    );
+  });
+});

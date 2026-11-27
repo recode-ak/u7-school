@@ -1,7 +1,11 @@
 import {
+  ProgramLessonScreenDef,
+  ProgramProjectScreenDef,
+  ProgramStepScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
+  StreamProgramScreenDef,
   StreamsUiModuleDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
@@ -30,6 +34,34 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./view-stream/stream-details.scode')
         ).StreamDetailsScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamProgramScreenDef,
+      async () =>
+        new (
+          await import('./view-stream/stream-program.scode')
+        ).StreamProgramScreenCode(),
+    ),
+    CodeLoader.screen(
+      ProgramProjectScreenDef,
+      async () =>
+        new (
+          await import('./view-stream/program-project.scode')
+        ).ProgramProjectScreenCode(),
+    ),
+    CodeLoader.screen(
+      ProgramLessonScreenDef,
+      async () =>
+        new (
+          await import('./view-stream/program-lesson.scode')
+        ).ProgramLessonScreenCode(),
+    ),
+    CodeLoader.screen(
+      ProgramStepScreenDef,
+      async () =>
+        new (
+          await import('./view-stream/program-step.scode')
+        ).ProgramStepScreenCode(),
     ),
     // gen:codes
   ]);

@@ -146,6 +146,7 @@ export function progressProjection(
         };
       });
       return {
+        projectId: project.projectId,
         title: project.projectTitle,
         status:
           completedLessons === project.lessons.length && !hasCurrent

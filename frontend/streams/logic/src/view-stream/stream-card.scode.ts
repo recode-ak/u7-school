@@ -11,6 +11,7 @@ import {
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
   StreamDetailsScreenDef,
+  StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -43,9 +44,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   override readonly actions: Partial<ActionSteps<Card, StreamsSubject>> = {
     program: {
       done: ({ params }) =>
-        StreamCardScreenDef.exits.program.with({
-          streamId: params.streamId,
-        }),
+        StreamProgramScreenDef.at({ streamId: params.streamId }),
     },
     details: {
       done: ({ params }) =>

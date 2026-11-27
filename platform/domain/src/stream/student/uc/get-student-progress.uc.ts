@@ -24,6 +24,7 @@ export const GetStudentProgressUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StudentArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     studentId: F.uuid('записи студента'),

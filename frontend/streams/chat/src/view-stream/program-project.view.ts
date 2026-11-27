@@ -1,0 +1,33 @@
+import { ProgramProjectScreenDef } from '@u7-scl/ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ProgramCrumbs } from '../shared/program-crumbs';
+import { ProgramMarks } from '../shared/program-marks';
+
+/**
+ * Карточка проекта программы в беседе (D-UI-108): крошки до проекта и уроки
+ * проекта строками — состояние дерева прогресса и пройденные шаги. Проекта
+ * нет в снимке потока или он закрыт — отметка вместо карточки, «Назад» даёт
+ * беседа.
+ */
+export const ProgramProjectView = ScreenPresenter.of(ProgramProjectScreenDef, {
+  render: ({ data }, kit) => {
+    if (data === undefined) return kit.message(ProgramProjectScreenDef.label);
+    const project = data.project;
+    if (project === undefined) {
+      return kit.message('⚠️ Проект не найден или недоступен');
+    }
+    const text = ProgramMarks.write(
+      ProgramCrumbs.of(
+        {
+          level: 'project',
+          title: project.title,
+          position: project.place.position,
+        },
+        project.crumbs,
+      ).write(new TextBuilder()),
+      'Уроки проекта',
+      project.lessons.map((row, index) => ProgramMarks.row(index + 1, row)),
+    );
+    return kit.message(text.build());
+  },
+});

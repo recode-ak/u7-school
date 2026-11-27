@@ -76,6 +76,7 @@ export type LessonNode = v.InferOutput<typeof LessonNodeVo>;
 /** Узел проекта в дереве навигации. */
 export const ProjectNodeVo = v.pipe(
   v.object({
+    projectId: F.uuid('проекта'),
     title: F.string('Заголовок проекта'),
     status: NodeStatusVo,
     completedLessons: F.int('уроков с завершёнными шагами'),

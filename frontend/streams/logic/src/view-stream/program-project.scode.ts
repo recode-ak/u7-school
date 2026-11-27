@@ -1,0 +1,163 @@
+import {
+  ProgramLessonScreenDef,
+  ProgramProjectScreenDef,
+  StreamProgramScreenDef,
+} from '@u7-scl/ui';
+import { type DomainError, ok, type Result } from 'dmg-core';
+import {
+  type ActionSteps,
+  type AvailabilityFns,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+} from 'dmg-ui';
+import { CardGuard } from '../shared/card-guard';
+import { CountedNoun } from '../shared/counted-noun';
+import {
+  type ProgramSnapshotLesson,
+  ProgramSource,
+} from '../shared/program-source';
+import { ProgramTitle } from '../shared/program-title';
+import type { ProgramTree } from '../shared/program-tree';
+import type { StreamsSubject } from '../shared/streams-subject';
+import { Visible } from '../shared/visible';
+
+type Project = typeof ProgramProjectScreenDef;
+type ProjectData = DataOf<Project>;
+type ProjectCard = NonNullable<ProjectData['project']>;
+type LessonRow = ProjectCard['lessons'][number];
+
+/**
+ * Код карточки проекта (D-72): уроки проекта и листание проектов модуля.
+ * Аудитория — как на корне программы (DOM-18): ментору и гостю строки идут с
+ * числом шагов, студенту — со статусом дерева и пройденными шагами из общего
+ * числа. Проекта нет в снимке потока или в дереве студента — данных карточки
+ * нет, остаётся ход в программу модуля: адрес пришёл от контента до правки.
+ *
+ * @see ./program-project.scode.test.ts
+ */
+export class ProgramProjectScreenCode extends ScreenCode<
+  Project,
+  StreamsSubject
+> {
+  override readonly actions: Partial<ActionSteps<Project, StreamsSubject>> = {
+    openLesson: {
+      done: ({ params, input }) =>
+        ProgramLessonScreenDef.at({
+          streamId: params.streamId,
+          projectId: params.projectId,
+          lessonId: input.lessonId,
+        }),
+    },
+    prev: {
+      done: ({ params, data }) =>
+        ProgramProjectScreenDef.at({
+          streamId: params.streamId,
+          projectId: CardGuard.neighbor(
+            ProgramProjectScreenCode.card(data).place.prevId,
+            'programProject',
+          ),
+        }),
+    },
+    next: {
+      done: ({ params, data }) =>
+        ProgramProjectScreenDef.at({
+          streamId: params.streamId,
+          projectId: CardGuard.neighbor(
+            ProgramProjectScreenCode.card(data).place.nextId,
+            'programProject',
+          ),
+        }),
+    },
+    toProgram: {
+      done: ({ params }) =>
+        StreamProgramScreenDef.at({ streamId: params.streamId }),
+    },
+  };
+
+  override readonly availability: Partial<
+    AvailabilityFns<Project, StreamsSubject>
+  > = {
+    openLesson: ({ data }) => Visible.when(data.project !== undefined),
+    prev: ({ data }) => Visible.when(data.project?.place.prevId !== undefined),
+    next: ({ data }) => Visible.when(data.project?.place.nextId !== undefined),
+    toProgram: ({ data }) => Visible.when(data.project === undefined),
+  };
+
+  override async load({
+    params,
+    read,
+    context,
+  }: LoadContext<Project, StreamsSubject>): Promise<
+    Result<ProjectData, DomainError>
+  > {
+    const source = await ProgramSource.read(
+      read,
+      context.subject?.uuid,
+      params.streamId,
+    );
+    if (!source.ok) return source;
+    const at = source.value.project(params.projectId);
+    if (at === undefined) return ok({});
+    const tree =
+      source.value.audience === 'student'
+        ? CardGuard.level(source.value.tree, 'programProject')
+        : undefined;
+    if (tree !== undefined && tree.project(params.projectId) === undefined) {
+      return ok({});
+    }
+    return ok({
+      project: {
+        crumbs: [],
+        title: ProgramTitle.clean(at.project.projectTitle),
+        place: at.place,
+        lessons: ProgramProjectScreenCode.lessons(
+          params.projectId,
+          at.project.lessons,
+          tree,
+        ),
+      },
+    });
+  }
+
+  /** Строки уроков: число шагов у ментора и гостя, прогресс у студента. */
+  private static lessons(
+    projectId: string,
+    lessons: readonly ProgramSnapshotLesson[],
+    tree: ProgramTree | undefined,
+  ): LessonRow[] {
+    return lessons.map((lesson, index) => {
+      const title = ProgramTitle.clean(lesson.lessonTitle);
+      if (tree === undefined) {
+        return {
+          lessonId: lesson.lessonId,
+          title,
+          label: ProgramTitle.numbered(index + 1, lesson.lessonTitle),
+          meta: `(${CountedNoun.steps(lesson.stepIds.length)})`,
+        };
+      }
+      const node = tree.lesson(projectId, lesson.lessonId);
+      if (node === undefined) {
+        return {
+          lessonId: lesson.lessonId,
+          title,
+          label: ProgramTitle.numbered(index + 1, lesson.lessonTitle),
+        };
+      }
+      return {
+        lessonId: lesson.lessonId,
+        title,
+        label: ProgramTitle.numbered(
+          index + 1,
+          lesson.lessonTitle,
+          ` (${node.completedSteps}/${node.totalSteps})`,
+        ),
+        status: node.status,
+      };
+    });
+  }
+
+  private static card(data: ProjectData): ProjectCard {
+    return CardGuard.level(data.project, 'programProject');
+  }
+}

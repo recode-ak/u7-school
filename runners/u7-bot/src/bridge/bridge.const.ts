@@ -136,14 +136,6 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
     ids.screen(StreamCardScreenDef),
     new Map([
       [
-        'program',
-        ExitCodeById.of(
-          StreamCardScreenDef.exits.program.data,
-          'streamId',
-          Routes.stream.program,
-        ),
-      ],
-      [
         'students',
         ExitCodeById.of(
           StreamCardScreenDef.exits.students.data,

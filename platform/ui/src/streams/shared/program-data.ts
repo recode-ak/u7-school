@@ -1,0 +1,206 @@
+import { F } from 'dmg-core';
+import * as v from 'valibot';
+
+/** Уровень программы в крошках: проект, урок или шаг. */
+export const ProgramLevel = v.pipe(
+  v.picklist(['project', 'lesson', 'step'], 'уровня программы'),
+  v.description('Уровень программы в крошках: проект, урок или шаг'),
+);
+
+/** Статус узла программы у студента: пройден, в процессе, закрыт. */
+export const ProgramNodeStatus = v.pipe(
+  v.picklist(['completed', 'current', 'locked'], 'статуса узла программы'),
+  v.description('Статус узла у студента: пройден ✅, в процессе ▶️, закрыт 🔒'),
+);
+
+/** Место уровня в списке родителя: номер с нуля и сколько всего. */
+export const ProgramPosition = v.pipe(
+  v.object({
+    index: v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(0),
+      v.description('Номер в списке родителя, с нуля'),
+    ),
+    total: v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(1),
+      v.description('Сколько элементов в списке родителя'),
+    ),
+  }),
+  v.description('Место уровня в списке родителя'),
+);
+
+/** Предок текущего уровня в крошках: уровень, название и место в родителе. */
+export const ProgramCrumb = v.pipe(
+  v.object({
+    level: ProgramLevel,
+    title: v.pipe(
+      v.string(),
+      v.description('Название предка, подогнано до 34 знаков'),
+    ),
+    position: v.optional(
+      v.pipe(
+        ProgramPosition,
+        v.description('Место предка в списке родителя: у проекта и урока'),
+      ),
+    ),
+  }),
+  v.description('Предок текущего уровня программы'),
+);
+
+/** Предок текущего уровня программы. */
+export type ProgramCrumbData = v.InferOutput<typeof ProgramCrumb>;
+
+/**
+ * Крошки: предки текущего уровня от проекта к ближайшему. Текущий уровень
+ * крошкой не идёт — у него своё название и место.
+ */
+export const ProgramCrumbs = v.pipe(
+  v.array(ProgramCrumb),
+  v.description('Предки текущего уровня, от проекта к ближайшему'),
+);
+
+/** Место уровня и соседи по списку родителя — то, что даёт листание. */
+export const ProgramPlace = v.pipe(
+  v.object({
+    position: ProgramPosition,
+    prevId: v.optional(
+      v.pipe(
+        v.string(),
+        v.uuid(),
+        v.description(
+          'Предыдущий элемент списка родителя; нет — уровень первый',
+        ),
+      ),
+    ),
+    nextId: v.optional(
+      v.pipe(
+        v.string(),
+        v.uuid(),
+        v.description(
+          'Следующий элемент списка родителя; нет — уровень последний',
+        ),
+      ),
+    ),
+  }),
+  v.description(
+    'Место уровня в списке родителя: позиция и соседи для листания',
+  ),
+);
+
+/** Позиция и соседи уровня в списке родителя. */
+export type ProgramPlaceData = v.InferOutput<typeof ProgramPlace>;
+
+/** Поля уровня программы, которые видит и по которым действует человек. */
+export const ProgramLevelFields = {
+  title: v.pipe(v.string(), v.description('Название текущего уровня')),
+  place: ProgramPlace,
+};
+
+/** Поля строки ребёнка программы, общие у проектов и уроков. */
+const childRow = {
+  title: v.pipe(
+    v.string(),
+    v.description('Название элемента без служебного декора'),
+  ),
+  label: v.pipe(
+    v.string(),
+    v.description(
+      'Готовая подпись кнопки перехода: номер и название, у студента — с прогрессом «(1/2)», всего до 44 знаков',
+    ),
+  ),
+  meta: v.optional(
+    v.pipe(
+      v.string(),
+      v.description(
+        'Готовое дополнение строки со скобками и согласованием числа: «(3 урока)», «(5 шагов)»; у студента его нет — прогресс в подписи, нет — строка без дополнения',
+      ),
+    ),
+  ),
+  status: v.optional(
+    v.pipe(
+      ProgramNodeStatus,
+      v.description('Статус у студента; у ментора и гостя статусов нет'),
+    ),
+  ),
+};
+
+/** Строка проекта программы: адрес проекта и готовая подпись. */
+export const ProgramProjectRow = v.pipe(
+  v.object({ ...childRow, projectId: F.uuid('проекта строки программы') }),
+  v.description('Проект модуля — строка списка и кнопка перехода'),
+);
+
+/** Строка урока программы: адрес урока и готовая подпись. */
+export const ProgramLessonRow = v.pipe(
+  v.object({ ...childRow, lessonId: F.uuid('урока строки программы') }),
+  v.description('Урок проекта — строка списка и кнопка перехода'),
+);
+
+/** Строка шага урока: заголовок (если он есть), статус — строка списка, без кнопки. */
+export const ProgramStepRow = v.pipe(
+  v.object({
+    stepId: F.uuid('шага строки программы'),
+    title: v.optional(
+      v.pipe(
+        v.string(),
+        v.description(
+          'Заголовок шага без служебного декора; нет — заголовков не читали (гость), строка называет шаг своим номером',
+        ),
+      ),
+    ),
+    status: v.optional(
+      v.pipe(
+        ProgramNodeStatus,
+        v.description('Статус шага у студента; у ментора и гостя нет'),
+      ),
+    ),
+  }),
+  v.description('Шаг урока — строка списка, кнопки у неё нет'),
+);
+
+/** Доступный шаг урока — кнопка перехода на карточку шага. */
+export const ProgramOpenStepRow = v.pipe(
+  v.object({
+    stepId: F.uuid('шага кнопки программы'),
+    label: v.pipe(
+      v.string(),
+      v.description(
+        'Готовая подпись кнопки перехода: номер и заголовок, до 44 знаков',
+      ),
+    ),
+  }),
+  v.description('Доступный шаг урока — кнопка перехода'),
+);
+
+/** Тело шага: текст, блок кода или файл. */
+export const ProgramStepBody = v.variant('kind', [
+  v.object({
+    kind: v.pipe(v.literal('text'), v.description('Вид тела: текст')),
+    text: v.pipe(
+      v.string(),
+      v.description(
+        'Текст шага; разметку разбирает и обрезает по лимиту представление',
+      ),
+    ),
+  }),
+  v.object({
+    kind: v.pipe(v.literal('code'), v.description('Вид тела: код')),
+    code: v.pipe(
+      v.string(),
+      v.description('Код шага; обрезает по лимиту представление'),
+    ),
+    language: v.optional(
+      v.pipe(
+        v.string(),
+        v.description('Язык подсветки кода; не задан — блок без метки'),
+      ),
+    ),
+  }),
+  v.object({
+    kind: v.pipe(v.literal('file'), v.description('Вид тела: файл')),
+    fileName: v.pipe(v.string(), v.description('Имя файла шага')),
+  }),
+]);

@@ -22,6 +22,7 @@ export const GetStreamLessonStepsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user'],
+  visible: true,
   policy: StreamPolicy.rules.canReadContent,
   calls: [GetSnapshotStepsUcDef],
   input: v.object({

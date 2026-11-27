@@ -27,8 +27,6 @@ export const Routes = {
     catalogList: 'stream:catalog:list',
     /** Экран потока: обработчик в view-stream стори streams-контроллера */
     view: (streamId: string) => `stream:view-stream:view:${streamId}`,
-    /** Программа модуля потока: обработчик в view-stream стори streams-контроллера */
-    program: (streamId: string) => `stream:view-stream:program:${streamId}`,
     /** Запись на поток: обработчик в view-stream стори streams-контроллера */
     enroll: (streamId: string) => `stream:view-stream:enroll:${streamId}`,
     /** Самовыход из invite-проактива: обработчик в inactivity стори (FR-4) */

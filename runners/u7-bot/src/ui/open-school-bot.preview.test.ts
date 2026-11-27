@@ -9,6 +9,9 @@ import {
   ModuleCardScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
+  ProgramLessonScreenDef,
+  ProgramProjectScreenDef,
+  ProgramStepScreenDef,
   ProjectCardScreenDef,
   ReviewCampaignScreenDef,
   ReviewGuideScreenDef,
@@ -25,6 +28,7 @@ import {
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
   StreamInviteScreenDef,
+  StreamProgramScreenDef,
   SubjectInvitedNotificationDef,
   WishConfirmedNotificationDef,
   WishInvitedNotificationDef,
@@ -147,6 +151,26 @@ describe('снимки примеров экранов набора', () => {
     [StreamCardScreenDef, 'longDescription'],
     [StreamDetailsScreenDef, 'filled'],
     [StreamDetailsScreenDef, 'empty'],
+    [StreamProgramScreenDef, 'mentor'],
+    [StreamProgramScreenDef, 'student'],
+    [StreamProgramScreenDef, 'guest'],
+    [StreamProgramScreenDef, 'empty'],
+    [StreamProgramScreenDef, 'longTitles'],
+    [ProgramProjectScreenDef, 'mentor'],
+    [ProgramProjectScreenDef, 'student'],
+    [ProgramProjectScreenDef, 'missing'],
+    [ProgramLessonScreenDef, 'mentor'],
+    [ProgramLessonScreenDef, 'student'],
+    [ProgramLessonScreenDef, 'guest'],
+    [ProgramStepScreenDef, 'mentor'],
+    [ProgramStepScreenDef, 'student'],
+    [ProgramStepScreenDef, 'code'],
+    [ProgramStepScreenDef, 'file'],
+    [ProgramStepScreenDef, 'emptyBody'],
+    [ProgramStepScreenDef, 'longText'],
+    [ProgramStepScreenDef, 'longCode'],
+    [ProgramStepScreenDef, 'longLines'],
+    [ProgramStepScreenDef, 'missing'],
     [ReviewHubScreenDef, 'empty'],
     [ReviewHubScreenDef, 'student'],
     [ReviewHubScreenDef, 'completed'],
@@ -547,5 +571,64 @@ describe('уведомления отзывов — тексты', () => {
       'Твой подопечный студент покинул обучение',
     );
     expect(mentor('never_started')).not.toContain('undefined');
+  });
+});
+
+const programText = (messages: readonly ViewMessage[]) =>
+  messages
+    .map((message) => message.text.map((fragment) => fragment.text).join(''))
+    .join('\n');
+
+const PROGRAM_CASES: readonly [AnyScreenDef, string][] = [
+  [StreamProgramScreenDef, 'mentor'],
+  [StreamProgramScreenDef, 'student'],
+  [StreamProgramScreenDef, 'guest'],
+  [StreamProgramScreenDef, 'empty'],
+  [StreamProgramScreenDef, 'longTitles'],
+  [ProgramProjectScreenDef, 'mentor'],
+  [ProgramProjectScreenDef, 'student'],
+  [ProgramProjectScreenDef, 'missing'],
+  [ProgramLessonScreenDef, 'mentor'],
+  [ProgramLessonScreenDef, 'student'],
+  [ProgramLessonScreenDef, 'guest'],
+  [ProgramStepScreenDef, 'mentor'],
+  [ProgramStepScreenDef, 'student'],
+  [ProgramStepScreenDef, 'code'],
+  [ProgramStepScreenDef, 'file'],
+  [ProgramStepScreenDef, 'emptyBody'],
+  [ProgramStepScreenDef, 'longText'],
+  [ProgramStepScreenDef, 'longCode'],
+  [ProgramStepScreenDef, 'longLines'],
+  [ProgramStepScreenDef, 'missing'],
+];
+
+describe('программа модуля — представления', () => {
+  test('каждый пример — одно сообщение', async () => {
+    for (const [def, example] of PROGRAM_CASES) {
+      expect(await composed(def, example)).toHaveLength(1);
+    }
+  });
+
+  test('корень: заголовок жирным, проекты — действия row', async () => {
+    const messages = await composed(StreamProgramScreenDef, 'mentor');
+
+    expect(
+      messages[0]?.text.find((fragment) => fragment.text.includes('📖')),
+    ).toMatchObject({ styles: ['bold'] });
+    expect(labelsOf(messages, 'row')).toEqual([
+      '1. Введение в архитектуру',
+      '2. Паттерны проектирования',
+    ]);
+  });
+
+  test('шаг с кодом: один блок codeBlock, ограждений в тексте нет', async () => {
+    const messages = await composed(ProgramStepScreenDef, 'code');
+
+    expect(
+      messages[0]?.text.filter((fragment) =>
+        (fragment.styles as readonly string[]).includes('codeBlock'),
+      ),
+    ).toHaveLength(1);
+    expect(programText(messages)).not.toContain('```');
   });
 });

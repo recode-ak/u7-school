@@ -23,6 +23,7 @@ export const GetStreamStepUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user'],
+  visible: true,
   policy: StreamPolicy.rules.canReadStep,
   calls: [GetSnapshotStepsUcDef],
   input: v.object({

@@ -328,18 +328,25 @@ describe('карточка потока — действия по ролям', (
 });
 
 describe('карточка потока — переходы и выходы', () => {
-  test('«Программа», «Студенты» и «Записаться» — выходы с потоком', async () => {
+  test('«Программа» — переход на корень программы этого потока', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({ action: 'program', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('streamProgram', { streamId: STREAM }));
+  });
+
+  test('«Студенты» и «Записаться» — выходы с потоком', async () => {
     const kit = world().kit();
 
     const outcomes = [];
-    for (const action of ['program', 'students', 'enroll']) {
+    for (const action of ['students', 'enroll']) {
       // Выход закрывает экземпляр: на каждое действие — свой.
       const screen = await open(kit);
       outcomes.push(await screen.act({ action, revision: 1, trace }));
     }
 
     expect(outcomes).toEqual([
-      { kind: 'exited', exit: 'program', data: { streamId: STREAM } },
       { kind: 'exited', exit: 'students', data: { streamId: STREAM } },
       { kind: 'exited', exit: 'enroll', data: { streamId: STREAM } },
     ]);

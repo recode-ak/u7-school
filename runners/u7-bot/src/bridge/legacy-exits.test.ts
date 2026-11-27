@@ -83,7 +83,6 @@ describe('LegacyExits', () => {
   }
 
   const STREAM_EXITS = [
-    ['program', `stream:view-stream:program:${STREAM_ID}`],
     ['students', `mentor:monitor:students:${STREAM_ID}`],
     ['enroll', `stream:view-stream:enroll:${STREAM_ID}`],
   ] as const;

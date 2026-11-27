@@ -24,8 +24,19 @@
 | Ф2 ревью | `dmg-reviewer` Opus | `error` нет; 4 warning (причины «Записаться» — тексты домена; карточка без пути — без выхода; дубль `rowLabel` ↔ `CatalogTitle`; `foreign` ×3), 10 minor; вне границ — `school.md` устарел, `GetActiveStudentUcDef` `allowAll` + `visible` (→ аудит Ф4); ≈211k токенов, 8 мин |
 | Ф2 правки ревью | `dmg-ui-author` flash | 10 пунктов с первого круга; ветка гостя — инвариант `throw` по образцу соседей (субъект всегда есть, F-40); 91 ход, hit 99%, $0.11, 5 мин; `bun test` 3942/0 |
 | Ф3 выжимка s0 | `migrator` flash | принята: 469 строк, 28 таблиц; находки — у `GetStudentProgressUcDef`, `GetStreamStepUcDef`, `GetStreamLessonStepsUcDef` нет `visible` (UI-12); статусов в резолвере потока нет — они в `learning/student-nav-resolver.ts`; судьба `view-stream.status-mark.test.ts` — в бриф; 141 ход, hit 99%, $0.24, 9 мин |
+| Ф3 бриф | `dmg-tech-lead` Sonnet | принят с двумя правками: `projectId` в дереве прогресса вместо сопоставления по индексу (П-4), разметка тела шага — вариант B решён оркестратором (Q1); 8 расхождений внесены в spec/план; ≈165k токенов, 5 мин |
+| Ф3 каркас и Def | `dmg-ui-author` flash | 4 экрана, `visible` ×3, `projectId`; граф 298/443; эскалация — снятие `exits.program` роняет мост (22 ошибки загрузки) → строки П-12 моста и `Routes` в тот же шаг (доработка той же сессией); правка фикстур дерева в `learning` подтверждена; 97 + 18 ходов, hit 99–100%, $0.19, 9 мин |
+| Ф3 red | `dmg-test-designer` Sonnet | ≈93 теста (4 экрана, 3 класса), preview 19 случаев + 33 проверки, e2e +3; переписаны `stream-card` (`program` → `moved`) и `legacy-exits`; эскалации — API классов, префиксы «Проект N:», отказ `getStreamLessonSteps` (решены оркестратором); прототипа не было — запись отклонена классификатором; ≈198k токенов, 8 мин |
+| Ф3 реализация | `dmg-ui-author` flash | зелёный с первого круга, тесты и Def не правились; `check` 4090/0, снимков 110; 115 ходов, hit 98%, $0.21, 13 мин |
 
 **Итог Ф2 по DeepSeek:** 4 запуска flash ($0.47, ≈29 мин), 0 красных кругов гейта; `error` ревью по шагам flash — 0. Red и ревью — Claude.
+
+## Хвосты (к разбору в конце трека)
+
+- **Общий код фронта `courses` ↔ `streams`** (D-OS-8: вынос при втором потребителе, «в треке `streams`»): копии в `frontend/streams/logic/src/shared/` — `CardGuard`, `ListPlace`, `ProgramTitle` (третья копия правил очистки: `CatalogTitle`, `rowLabel`), `Visible`, `CountedNoun`; `ProgramPlace` ≈ `ItemPlace`. Нурболат 2026-11-28 (`q_ayam1w1k8m` → B): задачей Ф7, форма пакета — бриф Ф7 по всем копиям.
+- **Разметка тела шага** — `StepBody` в `frontend/streams/chat`; общее место — когда тела шагов понадобятся `learning` или придёт tg-rich (бриф Ф3, Q1).
+- **`foreign` ×3 в наборах тестов** — помощник `CodeLoaders.unused(module)` в `dmg-ui/testing` (ревью Ф2) → `discussion.md` пакета.
+- **CODE-04 `D-NN` не в первом предложении JSDoc** — повтор Ф2 и Ф3; кандидат в машинную проверку (ревью Ф3).
 
 ## Удалённые и сокращённые тесты
 

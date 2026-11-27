@@ -151,6 +151,7 @@ export class StudentProgressDqs {
               ? 'current'
               : 'locked';
         return {
+          projectId: project.projectId,
           title: project.projectTitle,
           status,
           completedLessons,

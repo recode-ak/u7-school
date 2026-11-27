@@ -123,6 +123,7 @@ describe('StudentProgressDqs.buildNavigationTree', () => {
       totalSteps: 2,
     });
     expect(tree.projects[0]).toMatchObject({
+      projectId: P1,
       title: 'П1',
       status: 'current',
       completedLessons: 1,

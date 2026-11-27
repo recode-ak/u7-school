@@ -52,6 +52,7 @@ describe('student-nav-resolver (TDD)', () => {
   const tree: NavigationTree = {
     projects: [
       {
+        projectId: PROJECT1_ID,
         title: 'Основы',
         status: 'current',
         completedLessons: 1,
@@ -82,6 +83,7 @@ describe('student-nav-resolver (TDD)', () => {
         ],
       },
       {
+        projectId: PROJECT2_ID,
         title: 'Продвинутый',
         status: 'locked',
         completedLessons: 0,

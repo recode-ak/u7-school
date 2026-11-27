@@ -50,8 +50,13 @@ export { SchoolReviewsScreenDef } from './school/explore-school/school-reviews.s
 export { SchoolUiModuleDef } from './school/school.ui-module';
 export { BrowseStreamsStoryDef } from './streams/browse-streams/browse-streams.story';
 export { StreamCatalogScreenDef } from './streams/browse-streams/stream-catalog.screen';
+export type { ProgramPlaceData } from './streams/shared/program-data';
 export { StreamsUiModuleDef } from './streams/streams.ui-module';
+export { ProgramLessonScreenDef } from './streams/view-stream/program-lesson.screen';
+export { ProgramProjectScreenDef } from './streams/view-stream/program-project.screen';
+export { ProgramStepScreenDef } from './streams/view-stream/program-step.screen';
 export { StreamCardScreenDef } from './streams/view-stream/stream-card.screen';
 export { StreamDetailsScreenDef } from './streams/view-stream/stream-details.screen';
+export { StreamProgramScreenDef } from './streams/view-stream/stream-program.screen';
 export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
 // gen:exports
