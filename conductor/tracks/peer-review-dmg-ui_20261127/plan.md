@@ -88,6 +88,7 @@
 
 ## Фаза 5: Мост `peer-review`
 
+- [x] Task: Бриф Ф5 (`dmg-tech-lead`): мост-контроллер, `hold` по показу беседы, `/cancel` беседе, коды прошлых сообщений, e2e — [slices/f5-bridge.md](./slices/f5-bridge.md)
 - [ ] Task: Red (`dmg-test-designer`): мост-контроллер и e2e
 - [ ] Task: Реализация (`dmg-ui-author`)
     - [ ] `PeerReviewBridgeController`, якорь `peer-review/bridge` в `BRIDGE_PATHS`
