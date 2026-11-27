@@ -52,7 +52,7 @@
 
 **Приёмка:** `scode`-тесты и снимки каталога, карточки по ролям и деталей зелёные; `grep` строк `streams` школы и `toStream` в `LEGACY_EXIT_CODES` пуст; `grep "Fullstack JS" frontend/streams` пуст; гейт зелёный. Закрывает критерии spec 2 (каталог, карточка, детали), 4, 7 (школа, отзывы).
 
-## Фаза 3: Программа модуля
+## Фаза 3: Программа модуля [checkpoint: f54c837]
 
 - [x] Task: s0 (flash) — выжимка фазы (`stream-nav-resolver`, `view-stream.status-mark.test.ts`, `legacy-ui/content-nav`) — [slices/s0-f3.md](./slices/s0-f3.md) `897c8e9`
 - [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — [slices/f3.md](./slices/f3.md)
@@ -60,7 +60,7 @@
 - [x] Task: Red (`dmg-test-designer` Sonnet): проект → урок → шаг, листание соседей; студент — статусы и прогресс, тела только доступных; ментор — все шаги из снимка без статусов; прочие — заголовки; длинный шаг — CH-01 `cd5a27e`
 - [x] Task: Реализация (`dmg-ui-author` flash): экраны, `StepBody`, снятие выхода `program` карточки — `to`, `Routes.stream.program`, запись моста (бриф П-12) `cd5a27e`
 - [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `cd5a27e`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: Программа модуля' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: Программа модуля' (Protocol in workflow.md) `f54c837`
 
 **Приёмка:** снимки по трём аудиториям; тест «студент не видит тело недоступного шага»; длинный шаг проходит CH-01 на сборке; гейт зелёный. Закрывает критерий 2 (программа).
 
