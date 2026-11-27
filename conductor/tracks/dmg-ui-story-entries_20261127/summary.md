@@ -1,4 +1,10 @@
-# Итог трека `dmg-ui-story-entries_20261127` (черновик — по фазам)
+# Итог трека `dmg-ui-story-entries_20261127`
+
+**Цель:** у узла `story` графа `dmg-ui` — производное свойство `startsFrom`: откуда входят в сторис (вход приложения, ссылка уведомления с событием, действие экрана, исход сторис); u7-school — на новой версии (п. 10а [очереди](../../queue.md)).
+
+**Итог:** `dmg-ui` `v0.11.0` (решение D-UI-133, что сломано — D-UI-134); u7-school на `#v0.11.0`, входы сторис `courses` в графе совпадают с манифестами. Тесты: `dmg-ui` 5728 → 5752 pass (+24, 295 → 298 файлов); u7-school 3738 → 3738 (369 файлов). Удалённых тестов нет. Хвостов приёмки нет — `summary-tails.md` не заводился.
+
+**За Нурболатом:** ничего; push u7-school — с ближайшим релизом.
 
 ## Фаза 1 — `dmg-ui`: свойство `startsFrom`
 
@@ -24,3 +30,27 @@
 ### Решения без ответа
 
 Нет: тег и push — с ответа Нурболата.
+
+## Фаза 2 — u7-school: подъём и документы
+
+- Коммиты u7-school: `87c44d1` (подъём: 7 `package.json`, `bun.lock`; `dmg:sync` — маркеры версии в `.agents-core/roles/dmg-ui-{author,ux}.md` и `.pi/skills/dmg-ui/SKILL.md`), `0f72535` (план и очередь), контрольная точка `08a32cc`.
+- **Сверка графа** (`dmg-core graph scripts/open-school.graph.ts`): `answerInvite` ← `notification` `wishInvited` (событие `open-school/wish/wish/invited`) → `streamInvite`; `browseCourses` ← `entry` `courses` приложения `openSchoolBot`; `wishCourse` ← `action` `courseCard/{myWish,want}` и `streamInvite/cancelWish`; `wishModule` ← `action` `streamInvite/cancelWish`; `exploreSchool` ← `entry` `start`. Совпадает с манифестами.
+- **Наблюдение:** у `wishModule` в графе один вход — отмена из приглашения: обычный вход в желание модуля — мост старого `learning` по адресу (Р-5 трека `courses-dmg-ui`), мосты в граф не входят. Уйдёт с переводом `learning` (п. 13 очереди) — тогда `startsFrom` покажет вход действием.
+- **Финальный гейт** (`CI=true bun test`): u7-school 3738 pass / 0 fail / 369 файлов, `dmg-ui` 5752 / 0 / 298 — без регрессий, триаж не нужен.
+
+### DeepSeek (deepseek.md § 5)
+
+| Шаг | Модель | $ | Ходы | Круги доработок | `error` ревью |
+|---|---|---|---|---|---|
+| подъём `dmg-ui` (`migrator`) | flash | 0.006 | 9 | 0 | — (без ревью: только `package.json`, lock и маркеры версий) |
+
+Вывод для §2 не меняется: подъём версии — механика для flash, один круг.
+
+### Отступления от плана
+
+- Ревью Ф2 не проводилось — по плану (только `package.json` и документы).
+- Ссылка очереди на итог трека — на `summary.md` архива.
+
+### Решения без ответа
+
+Нет.
