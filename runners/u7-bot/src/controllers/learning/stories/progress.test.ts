@@ -4,15 +4,12 @@ import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import {
-  dmgDispatch,
-  streamView,
-} from '../../streams/stories/stream-dmg.test-kit';
+import { dmgDispatch, streamView } from '../../shared/stream-dmg.test-kit';
 import {
   type LegacyStudent,
   studentAnswers,
-} from '../../streams/stories/student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { ProgressStory } from './progress';
 
 describe('ProgressStory', () => {

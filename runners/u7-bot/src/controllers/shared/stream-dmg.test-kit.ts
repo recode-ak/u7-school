@@ -6,7 +6,7 @@ import {
   Refusal,
   refuse,
   type UcAnswers,
-} from '../../shared/uc-dispatch.test-kit';
+} from './uc-dispatch.test-kit';
 
 export { Refusal, refuse, type UcAnswers };
 

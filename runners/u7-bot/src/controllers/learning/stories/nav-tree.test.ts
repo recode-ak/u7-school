@@ -6,12 +6,12 @@ import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { dmgDispatch } from '../../shared/course-dmg.test-kit';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { streamView } from '../../streams/stories/stream-dmg.test-kit';
+import { streamView } from '../../shared/stream-dmg.test-kit';
 import {
   type LegacyStudent,
   studentAnswers,
-} from '../../streams/stories/student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { NavTreeStory } from './nav-tree';
 
 /** Модули, которые вызывает навигация: потоки и курсы. */

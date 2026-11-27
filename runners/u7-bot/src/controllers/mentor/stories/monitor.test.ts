@@ -3,19 +3,19 @@ import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import {
   dmgDispatch,
   refuse,
   streamNotFound,
   streamView,
-} from '../../streams/stories/stream-dmg.test-kit';
+} from '../../shared/stream-dmg.test-kit';
 import {
   type LegacyStudent,
   progressProjection,
   streamMembers,
   studentView,
-} from '../../streams/stories/student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { MonitorStory } from './monitor';
 
 // ══ Фабрики ══

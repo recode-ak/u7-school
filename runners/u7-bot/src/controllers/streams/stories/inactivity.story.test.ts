@@ -13,15 +13,15 @@ import type {
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import type { MdText } from '../../../shared/markdown';
 import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { InactivityStory } from './inactivity.story';
 import {
   dmgDispatch,
   refuse,
   streamNotFound,
   streamView,
-} from './stream-dmg.test-kit';
-import { studentView } from './student-dmg.test-kit';
+} from '../../shared/stream-dmg.test-kit';
+import { studentView } from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
+import { InactivityStory } from './inactivity.story';
 
 // ══ Фикстуры ══
 

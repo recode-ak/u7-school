@@ -4,8 +4,8 @@ import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
+import { dmgDispatch } from '../../shared/stream-dmg.test-kit';
 import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { dmgDispatch } from '../../streams/stories/stream-dmg.test-kit';
 import { MyStreamsStory } from './my-streams';
 
 function mentorActor(): U7BotActor {

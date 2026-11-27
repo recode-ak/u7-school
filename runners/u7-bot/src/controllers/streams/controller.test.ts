@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { userActor } from '../../core/user-actor.test-kit';
 import type { BotSession } from '../../legacy-ui';
+import { dmgDispatch, streamView } from '../shared/stream-dmg.test-kit';
 import { testCallers } from '../shared/uc-dispatch.test-kit';
 import { StreamsController } from './controller';
-import { dmgDispatch, streamView } from './stories/stream-dmg.test-kit';
 
 describe('StreamsController (реестр)', () => {
   // Каталог читает UC listStreams (DMG); карточка потока — getStream и getStreamMembers

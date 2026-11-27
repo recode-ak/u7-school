@@ -11,12 +11,12 @@ import {
   moduleNotFound,
   refuse,
 } from '../../shared/course-dmg.test-kit';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import {
   type LegacyStudent,
   studentAnswers,
   studentView,
-} from '../../streams/stories/student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { HubStory } from './hub';
 
 /** Модули, которые вызывает хаб: курсы (место модуля) и потоки. */

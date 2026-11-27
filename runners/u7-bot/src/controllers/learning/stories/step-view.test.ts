@@ -6,12 +6,12 @@ import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { dmgDispatch, stepNotFound } from '../../shared/course-dmg.test-kit';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { Refusal, streamView } from '../../streams/stories/stream-dmg.test-kit';
+import { Refusal, streamView } from '../../shared/stream-dmg.test-kit';
 import {
   type LegacyStudent,
   studentAnswers,
-} from '../../streams/stories/student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { StepViewStory } from './step-view';
 
 /** Модули, которые вызывает просмотр шага: потоки и курсы. */

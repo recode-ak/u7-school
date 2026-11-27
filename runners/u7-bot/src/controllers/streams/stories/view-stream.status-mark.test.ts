@@ -6,8 +6,8 @@ import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { dmgDispatch } from '../../shared/course-dmg.test-kit';
+import { streamView } from '../../shared/stream-dmg.test-kit';
 import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { streamView } from './stream-dmg.test-kit';
 import { ViewStreamStory } from './view-stream.story';
 
 // Пересмотр Ф4а («Мои потоки», ментор потока): программа и тело шага — по

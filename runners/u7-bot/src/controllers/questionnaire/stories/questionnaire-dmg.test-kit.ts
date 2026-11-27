@@ -14,14 +14,14 @@ import type { AnyEventDef, EventOf } from 'dmg-core';
 import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import type { DialogResponse } from '../../../legacy-ui';
 import type { MdText } from '../../../shared/markdown';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import {
   dmgDispatch as baseDmgDispatch,
   refuse,
   type UcAnswers,
-} from '../../streams/stories/stream-dmg.test-kit';
+} from '../../shared/stream-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 
-export { Refusal, refuse } from '../../streams/stories/stream-dmg.test-kit';
+export { Refusal, refuse } from '../../shared/stream-dmg.test-kit';
 export { testCallers };
 
 /**

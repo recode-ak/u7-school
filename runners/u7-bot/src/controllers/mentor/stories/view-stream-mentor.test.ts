@@ -14,14 +14,14 @@ import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { dmgDispatch } from '../../shared/course-dmg.test-kit';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { refuse, streamView } from '../../streams/stories/stream-dmg.test-kit';
+import { refuse, streamView } from '../../shared/stream-dmg.test-kit';
 import {
   type LegacyStudent,
   progressProjection,
   streamMembers,
   studentView,
-} from '../../streams/stories/student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { ViewStreamMentorStory } from './view-stream-mentor';
 
 /** Модули карточки потока ментора: потоки, отзывы, курсы и пользователи. */

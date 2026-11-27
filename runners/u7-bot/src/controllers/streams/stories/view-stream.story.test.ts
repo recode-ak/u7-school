@@ -19,14 +19,14 @@ import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { dmgDispatch, refuse } from '../../shared/course-dmg.test-kit';
-import { testCallers } from '../../shared/uc-dispatch.test-kit';
-import { streamView } from './stream-dmg.test-kit';
+import { streamView } from '../../shared/stream-dmg.test-kit';
 import {
   type LegacyStudent,
   progressProjection,
   streamMembers,
   studentView,
-} from './student-dmg.test-kit';
+} from '../../shared/student-dmg.test-kit';
+import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { ViewStreamStory } from './view-stream.story';
 
 /** Модули, которые вызывает карточка потока: потоки, отзывы и курсы. */
