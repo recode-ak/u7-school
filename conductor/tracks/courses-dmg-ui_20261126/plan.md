@@ -143,7 +143,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: Р-4, Р-7, ФР-5, ФР-10 (уведомления), критерий 3.
 
-- [ ] Task: Бриф Ф5 (Opus `high`) по выводу спайка Ф1
+- [x] Task: Бриф Ф5 (Opus `high`) по выводу спайка Ф1 — [slices/f5-notifications.md](./slices/f5-notifications.md), П-1…П-15
+    - [x] Сторис `answerInvite` (экран `streamInvite`), уведомления `wishInvited` и `wishConfirmed`; в тексте приглашения — только факт, детали и действия — на экране (П-2)
+    - [x] `courses` — модуль приложения: сторис приглашения и желаний, оба уведомления (П-11, П-12); `UiNotifier` в `OpenSchoolBot`, `main.ts`, мирах (П-13)
+    - [x] Шаг 0 — `visible: true` у `getStream` (П-10) — в коммите среза
 - [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`)
     - [ ] `NotificationDef` приглашения и уведомления менторам: данные, ссылки, получатели (автор пропущен; ментор без Telegram — пропуск доставки)
     - [ ] Экран «приглашение на поток»: «Записаться» — выход с `streamId`, «Отменить желание» — переход
