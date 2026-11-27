@@ -26,7 +26,7 @@
 
 ---
 
-## Фаза 1: Основа и спайк сообщества
+## Фаза 1: Основа и спайк сообщества [checkpoint: ff1e34b]
 
 - [x] Task: Базовая линия (s0, flash) — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.11.0` / `dmg-core` `0.10.0`; числа — в `summary.md` `929444c`
 - [x] Task: Выжимка трека (s0, flash) — инвентарь `controllers/streams/`, сценарии старых сторис, правила с ID, импортёры вне папки (расхождения Р9–Р11 черновика плана), файлом в `slices/` `5c9ecc2`
@@ -37,7 +37,7 @@
     - [x] в) пропуск доставки уведомления по причине снятия (Р-5) — снят чтением (бриф П-16): получатели — query UC с `who`/`cause`, пустой массив
     - [x] г) вывод в бриф; правка пакета нужна — **стоп и вопрос Нурболату** (Р-10)
 - [x] Task: Перенос тест-китов `stream-dmg`, `student-dmg` в `controllers/shared/`, 11 импортов (`migrator` flash) `0ba2116`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и спайк сообщества' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: Основа и спайк сообщества' (Protocol in workflow.md) `ff1e34b`
 
 **Приёмка:** базовая линия в `summary.md`; ответы а–б спайка с командой и результатом — в брифе; `grep -rn "streams/stories/\(stream\|student\)-dmg" runners` пуст; тестов и снимков не меньше базы; граф без изменений (263/389); гейт зелёный.
 
