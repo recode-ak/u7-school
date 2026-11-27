@@ -35,14 +35,14 @@
 
 ## Фаза 2: Домен `peer-review`
 
-- [ ] Task: Red (`dmg-test-designer`): пределы схемы поля `text`, экспорт констант в `contract`, `visible` UC
-- [ ] Task: Реализация (`dmg-domain-author`, Р-10)
-    - [ ] константы `REVIEW_TEXT_MIN_LENGTH` / `MAX_LENGTH` — в `contract`; `v.minLength`/`v.maxLength` у поля `text`
-    - [ ] судьба `validText` и `TEXT_INVALID` — по брифу; удалённые тесты — строкой TST-08 «что защищал → где покрыто»
+- [x] Task: Red (`dmg-test-designer`): пределы схемы поля `text`, экспорт констант в `contract` (`visible` — в Ф3) (0205f24)
+- [x] Task: Реализация (`dmg-domain-author`, Р-10) (0205f24)
+    - [x] константы `REVIEW_TEXT_MIN_LENGTH` / `MAX_LENGTH` — в `contract`; `v.minLength`/`v.maxLength` у поля `text`
+    - [x] судьба `validText` и `TEXT_INVALID` — по брифу; удалённые тесты — строкой TST-08 «что защищал → где покрыто»
     - [-] ~~`visible: true` у четырёх UC~~ — перенесено в Ф3 (П-4 брифа: UI-11/UI-12, флаг и потребитель — в одном коммите)
-    - [ ] комментарий-указатель у `listMyReviews` → `conductor/roadmap/my-profile.md`
-    - [ ] тесты состава модуля (перечни UC, ошибок, `visible`) — по `grep` на все `*.test.ts`
-- [ ] Task: Ревью (`dmg-reviewer`)
+    - [x] комментарий-указатель у `listMyReviews` → `conductor/roadmap/my-profile.md`
+    - [x] тесты состава модуля (перечни UC, ошибок, `visible`) — по `grep` на все `*.test.ts`
+- [x] Task: Ревью (`dmg-reviewer`) (0205f24)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: Домен' (Protocol in workflow.md)
 
 **Приёмка:** `CI=true bun test platform/domain/src/peer-review backend/peer-review` зелёный; пределы — одно число (в `contract`); поле `text` с `minLength`/`maxLength`; гейт зелёный.
