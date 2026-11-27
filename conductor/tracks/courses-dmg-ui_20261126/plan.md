@@ -101,10 +101,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 Закрывает: ФР-2 (каталог), ФР-3, ФР-10 (каталог), критерий 2 (часть).
 
 - [x] Task: Бриф Ф4 (Opus): экраны уровней, крошки, листание, ветки этапов, кнопка желания по статусу; логика навигации из `course-nav-resolver` — как сценарии, не как форма — [slices/f4-catalog.md](./slices/f4-catalog.md), П-1…П-13
-    - [ ] Шаг 0 — `visible: true` у `listCourses`, `getModuleSnapshot`, `getStepsByLessons` (П-5) — в коммите среза (UI-11)
-    - [ ] Шаг 1 — описание: `gen` сторис `browseCourses` и пяти экранов, Def, схемы `shared/`, примеры — в коммите среза
-- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet): курс, этап, модуль, проект, урок (заголовки шагов); этапов 0 / 1 / ≥2; крошки; соседи в родителе; статусы желаний одним `list-user-wishes`
-- [ ] Task: Реализация (`dmg-ui-author`, flash, по образцу Ф3 и `explore-school`)
+    - [x] Шаг 0 — `visible: true` у `listCourses`, `getModuleSnapshot`, `getStepsByLessons` (П-5) — в коммите среза (UI-11) — 79bdd79
+    - [x] Шаг 1 — описание: `gen` сторис `browseCourses` и пяти экранов, Def, схемы `shared/`, примеры — в коммите среза — 79bdd79
+- [x] Task: Red-тесты (`dmg-test-designer`, Sonnet): курс, этап, модуль, проект, урок (заголовки шагов); этапов 0 / 1 / ≥2; крошки; соседи в родителе; статусы желаний одним `list-user-wishes` — 79bdd79
+- [x] Task: Реализация (`dmg-ui-author`, flash, по образцу Ф3 и `explore-school`) — 79bdd79
 - [ ] Task: Ревью Ф4 (`dmg-reviewer`, Opus `high`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
 
