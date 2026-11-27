@@ -97,7 +97,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - в новых пакетах нет `legacy-ui`, `MdText`, `init(resolve)`, `!:`, `AsyncLocalStorage` (`UiCodeScanner`);
 - строки «было → стало» — в брифе.
 
-## Фаза 4: Каталог
+## Фаза 4: Каталог [checkpoint: 526ebee4b]
 
 Закрывает: ФР-2 (каталог), ФР-3, ФР-10 (каталог), критерий 2 (часть).
 
@@ -108,7 +108,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Реализация (`dmg-ui-author`, flash, по образцу Ф3 и `explore-school`) — 79bdd79
 - [x] Task: Ревью Ф4 (`dmg-reviewer`, Opus `high`) — `error` нет, 1 major (TST-08: очистка, обрезка, склонение без проверки), 10 minor и вопросов; повторное — blocker (номер кнопки +1) закрыт, сверка чистая — отчёты в брифе — fd8a489
     - [x] Правки ревью (`dmg-ui-author`) — кроме общей сборки `choices`: её снимает Ф4б — fd8a489
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4' (Protocol in workflow.md) — 526ebee4b
 
 Критерии приёмки Ф4:
 - сценарии ФР-3 зелёные, все три варианта числа этапов покрыты;
