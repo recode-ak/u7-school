@@ -61,15 +61,15 @@
 ## Фаза 3: Описание и код — сторис `writeReviews`
 
 - [x] Task: Бриф Ф3 (`dmg-tech-lead`): состав экранов, `leads`, перечень тестов, закрепляющих состав набора (`grep` по `*.test.ts`) — [slices/f3-write-reviews.md](./slices/f3-write-reviews.md)
-- [ ] Task: `visible: true` у `createReview`, `getMyReview`, `getMyCampaigns`, `getCampaignRecipients` — в коммите с экранами-потребителями (П-4 брифа Ф1–Ф2)
-- [ ] Task: Каркас `dmg-core gen` (`platform/ui/src/peer-review/`, `frontend/peer-review/{logic,chat}`) вместе с первым экраном (пустой модуль — UI-37)
-- [ ] Task: Red (`dmg-test-designer`): `RuntimeKit` и снимки
-    - [ ] хаб: страницы, возврат на ту же страницу, ✅, метрики `M/K (N дн.)`, тексты по паре «роль — исход»
-    - [ ] кампания: адресаты с ролью и ✅; единственный адресат из хаба — сразу ввод
-    - [ ] ввод и перезапись: 10–3500, усечение длинного текущего текста, `daysLeft 0`, `NOT_FOUND` — экран отказа с путём в хаб
-    - [ ] справка — экран с «Назад», `hint` ввода
-- [ ] Task: Реализация (`dmg-ui-author`): экраны хаб, кампания, ввод, справка; тексты профилей кампаний — в представления; подключение в набор и сборки оболочки
-- [ ] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`): лог без текста отзыва (ERR-07), адрес недоверенный
+- [x] Task: `visible: true` у `createReview`, `getMyReview`, `getMyCampaigns`, `getCampaignRecipients` — в коммите с экранами-потребителями (П-4 брифа Ф1–Ф2) (a1e3678)
+- [x] Task: Каркас `dmg-core gen` (`platform/ui/src/peer-review/`, `frontend/peer-review/{logic,chat}`) вместе с первым экраном (пустой модуль — UI-37) (a1e3678)
+- [x] Task: Red (`dmg-test-designer`): `RuntimeKit` и снимки (a1e3678)
+    - [x] хаб: страницы, возврат на ту же страницу, ✅, метрики `M/K (N дн.)`, тексты по паре «роль — исход»
+    - [x] кампания: адресаты с ролью и ✅; единственный адресат из хаба — сразу ввод
+    - [x] ввод и перезапись: 10–3500, усечение длинного текущего текста, `daysLeft 0`, `NOT_FOUND` — экран отказа с путём в хаб
+    - [x] справка — экран с «Назад», `hint` ввода
+- [x] Task: Реализация (`dmg-ui-author`): экраны хаб, кампания, ввод, справка; тексты профилей кампаний — в представления; подключение в набор и сборки оболочки (a1e3678)
+- [x] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`): лог без текста отзыва (ERR-07), адрес недоверенный (a1e3678)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: writeReviews' (Protocol in workflow.md)
 
 **Приёмка:** ФР-2, ФР-3 покрыты тестами и снимками; снимок перезаписи с длинным текстом проходит CH-01; в логах и снимках нет текста отзыва; без `legacy-ui`, `MdText`, `init(resolve)`, `!`-полей, `AsyncLocalStorage`; гейт зелёный.
