@@ -88,17 +88,17 @@
 
 ## Фаза 5: Мост `peer-review`
 
-- [x] Task: Бриф Ф5 (`dmg-tech-lead`): мост-контроллер, `hold` по показу беседы, `/cancel` беседе, коды прошлых сообщений, e2e — [slices/f5-bridge.md](./slices/f5-bridge.md)
-- [x] Task: Red (`dmg-test-designer`): мост-контроллер и e2e
-- [x] Task: Реализация (`dmg-ui-author`)
+- [x] Task: Бриф Ф5 (`dmg-tech-lead`): мост-контроллер, `hold` по показу беседы, `/cancel` беседе, коды прошлых сообщений, e2e — [slices/f5-bridge.md](./slices/f5-bridge.md) (147ccafe2)
+- [x] Task: Red (`dmg-test-designer`): мост-контроллер и e2e (e6940040)
+- [x] Task: Реализация (`dmg-ui-author`) (e6940040)
     - [x] `PeerReviewBridgeController`, якорь `peer-review/bridge` в `BRIDGE_PATHS`
     - [x] кнопка меню «💬 Отзывы» — прежние `action`, `priority`; видна только при живых кампаниях (`getMyCampaigns`)
     - [x] коды: `peer-review:scope-reviews:view:<id>` → отзывы потока; `peer-review:campaign:list:<id>` → кампания (только своя живая, П-39); прочие и не uuid → хаб
     - [x] якорь `hold` по показу беседы (`ChatWrites`, П-34), `/cancel` на якоре — беседе (П-35)
     - [-] ~~выходы «К потоку» (`streamId`) и главное меню — `LEGACY_EXIT_CODES`~~ — перенесено в Ф4 (П-26 брифа Ф4)
     - [x] код кнопки карточки потока — в константы моста (`bridge.codes.ts`), импорт в `streams/view-stream.story.ts` (Р-11)
-- [x] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Мост' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`) (e6940040)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: Мост' (Protocol in workflow.md)
 
 **Приёмка:** e2e — «💬 Отзывы» карточки потока открывает отзывы, «К потоку» возвращает; кнопка меню только при живых кампаниях; текст после `/start` с экрана ввода не попадает в отзыв; `/link` на живом экране — беседе; гейт зелёный.
 
