@@ -4,13 +4,10 @@ import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
   type AvailabilityFns,
-  type Choice,
   type DataOf,
-  type FieldChoices,
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleRows } from '../shared/module-rows';
@@ -80,15 +77,5 @@ export class StageCardScreenCode extends ScreenCode<Stage, CoursesSubject> {
         modules: await ModuleRows.of(at.stage.moduleIds, read),
       },
     });
-  }
-
-  override choices(name: string, data: StageData): FieldChoices {
-    if (name !== 'openModule') return {};
-    const rows = data.stage?.modules ?? [];
-    const choices: Choice[] = rows.map((row) => ({
-      value: row.moduleId,
-      label: CatalogTitle.numbered(row.number, row.title),
-    }));
-    return { moduleId: choices };
   }
 }

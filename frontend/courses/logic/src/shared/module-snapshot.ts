@@ -3,6 +3,7 @@ import type {
   StepsByLesson,
 } from '@u7-scl/domain/course/contract';
 import type { LessonRowData, PlaceData, ProjectRowData } from '@u7-scl/ui';
+import { CatalogTitle } from './catalog-title';
 import { ListPlace } from './list-place';
 
 /** Проект снимка и урок внутри него — для крошки и названия. */
@@ -37,8 +38,9 @@ export class ModuleSnapshot {
 
   /** Строки проектов модуля: детей считают по урокам. */
   get projectRows(): ProjectRowData[] {
-    return this.projects.map((project) => ({
+    return this.projects.map((project, index) => ({
       title: project.projectTitle,
+      label: CatalogTitle.numbered(index + 1, project.projectTitle),
       childCount: project.lessons.length,
       projectId: project.projectId,
     }));
@@ -63,8 +65,9 @@ export class ModuleSnapshot {
 
   /** Уроки проекта с числом шагов из ответа `getStepsByLessons`. */
   lessonsOf(project: SnapshotProject, steps: StepsByLesson): LessonRowData[] {
-    return project.lessons.map((lesson) => ({
+    return project.lessons.map((lesson, index) => ({
       title: lesson.lessonTitle,
+      label: CatalogTitle.numbered(index + 1, lesson.lessonTitle),
       childCount: steps[lesson.lessonId]?.length ?? 0,
       lessonId: lesson.lessonId,
     }));

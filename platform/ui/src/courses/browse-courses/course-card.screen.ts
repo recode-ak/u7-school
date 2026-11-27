@@ -13,10 +13,11 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
   BrowseItemId,
-  CourseChildRow,
   ItemPosition,
+  ModuleRow,
   NeighborIds,
   StageNumber,
+  StageRow,
 } from '../shared/browse-data';
 import { CourseWishScreenDef } from '../wish-course/course-wish.screen';
 import { ModuleCardScreenDef } from './module-card.screen';
@@ -40,19 +41,23 @@ const CourseCard = v.object({
     ),
   ),
   ...NeighborIds,
-  children: v.pipe(
-    v.picklist(['stages', 'modules'], 'Что показывает карточка'),
-    v.description('Дети карточки: этапы курса или модули всей программы'),
-  ),
   stageTitle: v.optional(
     v.pipe(
       v.string(),
       v.description('Заголовок единственного этапа — для крошки'),
     ),
   ),
-  childRows: v.pipe(
-    v.array(CourseChildRow),
-    v.description('Этапы или модули — строки карточки и кнопки перехода'),
+  stageRows: v.pipe(
+    v.array(StageRow),
+    v.description(
+      'Этапы курса — строки карточки и кнопки перехода; пусто, если этапов меньше двух',
+    ),
+  ),
+  moduleRows: v.pipe(
+    v.array(ModuleRow),
+    v.description(
+      'Модули единственного этапа или всей программы — строки карточки и кнопки перехода; пусто, если показаны этапы',
+    ),
   ),
   canWant: v.pipe(
     v.boolean(),
@@ -102,6 +107,7 @@ export const CourseCardScreenDef = ScreenDef.define({
       description: 'Открывает этап курса — карточку с модулями этапа.',
       hint: 'Выбери этап — внутри его модули',
       input: v.object({ stage: StageNumber }),
+      row: { list: 'course.stageRows', key: 'stage', label: 'label' },
       to: (): readonly AnyScreenDef[] => [StageCardScreenDef],
     },
     openModule: {
@@ -109,6 +115,7 @@ export const CourseCardScreenDef = ScreenDef.define({
       description: 'Открывает модуль программы курса без этапов.',
       hint: 'Выбери модуль — внутри проекты и уроки',
       input: v.object({ moduleId: BrowseItemId('Модуль') }),
+      row: { list: 'course.moduleRows', key: 'moduleId', label: 'label' },
       to: (): readonly AnyScreenDef[] => [ModuleCardScreenDef],
     },
     prev: {
@@ -167,17 +174,19 @@ export const CourseCardScreenDef = ScreenDef.define({
           title: 'Fullstack JavaScript',
           position: { index: 0, total: 2 },
           nextId: ALGORITHMS,
-          children: 'modules',
-          childRows: [
+          stageRows: [],
+          moduleRows: [
             {
               number: 1,
               title: 'JavaScript Основы',
+              label: '1. JavaScript Основы',
               childCount: 2,
               moduleId: JS_BASICS,
             },
             {
               number: 2,
               title: 'Продвинутый JavaScript',
+              label: '2. Продвинутый JavaScript',
               childCount: 1,
               moduleId: JS_ADVANCED,
             },
@@ -197,18 +206,20 @@ export const CourseCardScreenDef = ScreenDef.define({
           title: 'Fullstack JavaScript',
           position: { index: 0, total: 2 },
           nextId: ALGORITHMS,
-          children: 'modules',
           stageTitle: 'Синтаксис',
-          childRows: [
+          stageRows: [],
+          moduleRows: [
             {
               number: 1,
               title: 'JavaScript Основы',
+              label: '1. JavaScript Основы',
               childCount: 2,
               moduleId: JS_BASICS,
             },
             {
               number: 2,
               title: 'Продвинутый JavaScript',
+              label: '2. Продвинутый JavaScript',
               childCount: 1,
               moduleId: JS_ADVANCED,
             },
@@ -227,11 +238,21 @@ export const CourseCardScreenDef = ScreenDef.define({
           title: 'Fullstack JavaScript',
           position: { index: 0, total: 2 },
           nextId: ALGORITHMS,
-          children: 'stages',
-          childRows: [
-            { title: 'Синтаксис', childCount: 2, stage: 0 },
-            { title: 'Алгоритмика', childCount: 1, stage: 1 },
+          stageRows: [
+            {
+              title: 'Синтаксис',
+              label: '1. Синтаксис',
+              childCount: 2,
+              stage: 0,
+            },
+            {
+              title: 'Алгоритмика',
+              label: '2. Алгоритмика',
+              childCount: 1,
+              stage: 1,
+            },
           ],
+          moduleRows: [],
           canWant: true,
         },
       },
@@ -246,11 +267,21 @@ export const CourseCardScreenDef = ScreenDef.define({
           title: 'Алгоритмика',
           position: { index: 1, total: 2 },
           prevId: FULLSTACK,
-          children: 'stages',
-          childRows: [
-            { title: 'Сортировки', childCount: 1, stage: 0 },
-            { title: 'Структуры данных', childCount: 1, stage: 1 },
+          stageRows: [
+            {
+              title: 'Сортировки',
+              label: '1. Сортировки',
+              childCount: 1,
+              stage: 0,
+            },
+            {
+              title: 'Структуры данных',
+              label: '2. Структуры данных',
+              childCount: 1,
+              stage: 1,
+            },
           ],
+          moduleRows: [],
           canWant: false,
         },
       },
@@ -264,11 +295,21 @@ export const CourseCardScreenDef = ScreenDef.define({
         course: {
           courseId: ALGORITHMS,
           title: 'Алгоритмика',
-          children: 'stages',
-          childRows: [
-            { title: 'Сортировки', childCount: 1, stage: 0 },
-            { title: 'Структуры данных', childCount: 1, stage: 1 },
+          stageRows: [
+            {
+              title: 'Сортировки',
+              label: '1. Сортировки',
+              childCount: 1,
+              stage: 0,
+            },
+            {
+              title: 'Структуры данных',
+              label: '2. Структуры данных',
+              childCount: 1,
+              stage: 1,
+            },
           ],
+          moduleRows: [],
           canWant: true,
         },
       },

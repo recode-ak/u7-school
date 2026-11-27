@@ -9,14 +9,11 @@ import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
   type AvailabilityFns,
-  type Choice,
   type DataOf,
-  type FieldChoices,
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
 import { CardGuard } from '../shared/card-guard';
-import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleSnapshot } from '../shared/module-snapshot';
@@ -107,16 +104,6 @@ export class ProjectCardScreenCode extends ScreenCode<Project, CoursesSubject> {
         lessons: view.lessonsOf(at.project, steps.value),
       },
     });
-  }
-
-  override choices(name: string, data: ProjectData): FieldChoices {
-    if (name !== 'openLesson') return {};
-    const rows = data.project?.lessons ?? [];
-    const choices: Choice[] = rows.map((row, index) => ({
-      value: row.lessonId,
-      label: CatalogTitle.numbered(index + 1, row.title),
-    }));
-    return { lessonId: choices };
   }
 
   private static card(data: ProjectData): ProjectCard {

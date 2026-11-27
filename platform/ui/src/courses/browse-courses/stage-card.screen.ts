@@ -56,6 +56,7 @@ export const StageCardScreenDef = ScreenDef.define({
       description: 'Открывает модуль этапа — карточку с проектами.',
       hint: 'Выбери модуль — внутри проекты и уроки',
       input: v.object({ moduleId: BrowseItemId('Модуль') }),
+      row: { list: 'stage.modules', key: 'moduleId', label: 'label' },
       to: (): readonly AnyScreenDef[] => [ModuleCardScreenDef],
     },
     prev: {
@@ -85,12 +86,14 @@ export const StageCardScreenDef = ScreenDef.define({
             {
               number: 1,
               title: 'JavaScript Основы',
+              label: '1. JavaScript Основы',
               childCount: 2,
               moduleId: JS_BASICS,
             },
             {
               number: 2,
               title: 'Продвинутый JavaScript',
+              label: '2. Продвинутый JavaScript',
               childCount: 1,
               moduleId: JS_ADVANCED,
             },

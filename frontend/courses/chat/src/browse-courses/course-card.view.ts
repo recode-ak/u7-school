@@ -44,11 +44,11 @@ export const CourseCardView = ScreenPresenter.of(CourseCardScreenDef, {
             ],
           );
     const rows =
-      course.children === 'stages'
-        ? ChildRows.stages(course.childRows)
+      course.stageRows.length > 0
+        ? ChildRows.stages(course.stageRows)
         : ChildRows.modules(
             singleStage === undefined ? 'Модули курса' : 'Модули этапа',
-            course.childRows,
+            course.moduleRows,
           );
     return kit.message(rows.write(crumbs.write(new TextBuilder())).build());
   },

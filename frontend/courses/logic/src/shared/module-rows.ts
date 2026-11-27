@@ -4,6 +4,7 @@ import {
 } from '@u7-scl/domain/course/contract';
 import type { ModuleRowData } from '@u7-scl/ui';
 import type { ReadPort } from 'dmg-ui';
+import { CatalogTitle } from './catalog-title';
 
 /** Чтения строки модуля — общие у карточек курса и этапа. */
 type ModuleReads = {
@@ -36,6 +37,7 @@ export class ModuleRows {
       rows.push({
         number: index + 1,
         title: module.value.title,
+        label: CatalogTitle.numbered(index + 1, module.value.title),
         childCount: snapshot.value.length,
         moduleId,
       });

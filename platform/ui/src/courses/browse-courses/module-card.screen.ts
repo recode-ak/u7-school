@@ -58,6 +58,7 @@ export const ModuleCardScreenDef = ScreenDef.define({
       description: 'Открывает проект модуля — карточку с уроками.',
       hint: 'Выбери проект — внутри уроки',
       input: v.object({ projectId: BrowseItemId('Проект') }),
+      row: { list: 'module.projects', key: 'projectId', label: 'label' },
       to: (): readonly AnyScreenDef[] => [ProjectCardScreenDef],
     },
     prev: {
@@ -89,9 +90,15 @@ export const ModuleCardScreenDef = ScreenDef.define({
           position: { index: 0, total: 2 },
           nextId: JS_ADVANCED,
           projects: [
-            { title: 'Введение в JS', childCount: 2, projectId: INTRO },
+            {
+              title: 'Введение в JS',
+              label: '1. Введение в JS',
+              childCount: 2,
+              projectId: INTRO,
+            },
             {
               title: 'Базовые типы и операторы',
+              label: '2. Базовые типы и операторы',
               childCount: 2,
               projectId: TYPES,
             },
@@ -111,7 +118,12 @@ export const ModuleCardScreenDef = ScreenDef.define({
           position: { index: 0, total: 2 },
           nextId: JS_ADVANCED,
           projects: [
-            { title: 'Введение в JS', childCount: 2, projectId: INTRO },
+            {
+              title: 'Введение в JS',
+              label: '1. Введение в JS',
+              childCount: 2,
+              projectId: INTRO,
+            },
           ],
         },
       },

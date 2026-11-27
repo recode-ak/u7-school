@@ -5,6 +5,7 @@ import type {
   PositionData,
   StageRowData,
 } from '@u7-scl/ui';
+import { CatalogTitle } from './catalog-title';
 import { ListPlace } from './list-place';
 
 /** Площадка модулей курса: этап, где модуль есть, или вся программа. */
@@ -50,10 +51,11 @@ export class CourseProgram {
       : undefined;
   }
 
-  /** Строки этапов карточки курса: номер этапа — адрес перехода. */
+  /** Строки этапов карточки курса: номер этапа — адрес перехода, подпись — номер и название. */
   get stageRows(): StageRowData[] {
     return this.course.stages.map((stage, index) => ({
       title: stage.title,
+      label: CatalogTitle.numbered(index + 1, stage.title),
       childCount: stage.moduleIds.length,
       stage: index,
     }));

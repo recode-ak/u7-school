@@ -6,7 +6,6 @@ import {
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import {
   CourseCardScreenDef,
-  type CourseChildRowData,
   CourseWishScreenDef,
   ModuleCardScreenDef,
   StageCardScreenDef,
@@ -15,15 +14,12 @@ import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
   type AvailabilityFns,
-  type Choice,
   type DataOf,
-  type FieldChoices,
   type LoadContext,
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
 import { CardGuard } from '../shared/card-guard';
-import { CatalogTitle } from '../shared/catalog-title';
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleRows } from '../shared/module-rows';
@@ -98,8 +94,10 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Card, CoursesSubject>
   > = {
-    openStage: ({ data }) => Visible.when(data.course?.children === 'stages'),
-    openModule: ({ data }) => Visible.when(data.course?.children === 'modules'),
+    openStage: ({ data }) =>
+      Visible.when((data.course?.stageRows.length ?? 0) > 0),
+    openModule: ({ data }) =>
+      Visible.when((data.course?.moduleRows.length ?? 0) > 0),
     prev: ({ data }) => Visible.when(data.course?.prevId !== undefined),
     next: ({ data }) => Visible.when(data.course?.nextId !== undefined),
     want: ({ data }) => Visible.when(data.course?.canWant === true),
@@ -139,25 +137,14 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
         courseId: course.uuid,
         title: program.title,
         ...catalog.place(course.uuid),
-        children: program.showsStages ? 'stages' : 'modules',
         ...(stageTitle === undefined ? {} : { stageTitle }),
-        childRows: program.showsStages
-          ? program.stageRows
+        stageRows: program.showsStages ? program.stageRows : [],
+        moduleRows: program.showsStages
+          ? []
           : await ModuleRows.of(program.ownModuleIds, read),
         canWant: wish.canWant,
       },
     });
-  }
-
-  override choices(name: string, data: CardData): FieldChoices {
-    const rows = data.course?.childRows ?? [];
-    if (name === 'openStage') {
-      return { stage: CourseCardScreenCode.stageChoices(rows) };
-    }
-    if (name === 'openModule') {
-      return { moduleId: CourseCardScreenCode.moduleChoices(rows) };
-    }
-    return {};
   }
 
   /** Карточка курса для шагов действий: доступные действия приходят с ней. */
@@ -176,31 +163,5 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
     if (listedCourse !== undefined) return ok(listedCourse);
     const read1 = await read(GetCourseUcDef, { courseId });
     return read1.ok ? ok(read1.value) : read1;
-  }
-
-  private static stageChoices(rows: readonly CourseChildRowData[]): Choice[] {
-    const choices: Choice[] = [];
-    rows.forEach((row, index) => {
-      if ('stage' in row) {
-        choices.push({
-          value: row.stage,
-          label: CatalogTitle.numbered(index + 1, row.title),
-        });
-      }
-    });
-    return choices;
-  }
-
-  private static moduleChoices(rows: readonly CourseChildRowData[]): Choice[] {
-    const choices: Choice[] = [];
-    rows.forEach((row) => {
-      if ('moduleId' in row) {
-        choices.push({
-          value: row.moduleId,
-          label: CatalogTitle.numbered(row.number, row.title),
-        });
-      }
-    });
-    return choices;
   }
 }

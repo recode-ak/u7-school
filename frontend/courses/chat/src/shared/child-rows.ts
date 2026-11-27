@@ -1,8 +1,9 @@
 import { CatalogTitle } from '@u7-scl/fe-courses';
 import type {
-  CourseChildRowData,
   LessonRowData,
+  ModuleRowData,
   ProjectRowData,
+  StageRowData,
   StepRowData,
 } from '@u7-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
@@ -24,19 +25,15 @@ export class ChildRows {
   ) {}
 
   /** Этапы курса: число модулей этапа. */
-  static stages(rows: readonly CourseChildRowData[]): ChildRows {
+  static stages(rows: readonly StageRowData[]): ChildRows {
     return new ChildRows(
       'Этапы курса',
-      rows.flatMap((row, index) =>
-        'stage' in row
-          ? [
-              ChildRows.line(
-                index + 1,
-                row.title,
-                CountedNoun.MODULES.text(row.childCount),
-              ),
-            ]
-          : [],
+      rows.map((row, index) =>
+        ChildRows.line(
+          index + 1,
+          row.title,
+          CountedNoun.MODULES.text(row.childCount),
+        ),
       ),
     );
   }
@@ -45,22 +42,15 @@ export class ChildRows {
    * Модули: число проектов и номер в программе — скрытый модуль оставляет
    * пропуск в нумерации; подзаголовок — «Модули курса» или «Модули этапа».
    */
-  static modules(
-    subtitle: string,
-    rows: readonly CourseChildRowData[],
-  ): ChildRows {
+  static modules(subtitle: string, rows: readonly ModuleRowData[]): ChildRows {
     return new ChildRows(
       subtitle,
-      rows.flatMap((row) =>
-        'moduleId' in row
-          ? [
-              ChildRows.line(
-                row.number,
-                row.title,
-                CountedNoun.PROJECTS.text(row.childCount),
-              ),
-            ]
-          : [],
+      rows.map((row) =>
+        ChildRows.line(
+          row.number,
+          row.title,
+          CountedNoun.PROJECTS.text(row.childCount),
+        ),
       ),
     );
   }

@@ -9,7 +9,6 @@ export { ProjectCardScreenDef } from './courses/browse-courses/project-card.scre
 export { StageCardScreenDef } from './courses/browse-courses/stage-card.screen';
 export { CoursesUiModuleDef } from './courses/courses.ui-module';
 export type {
-  CourseChildRowData,
   CrumbData,
   LessonRowData,
   ModuleRowData,

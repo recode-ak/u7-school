@@ -65,8 +65,18 @@ describe('карточка проекта', () => {
         prevId: projectId(1),
         nextId: projectId(3),
         lessons: [
-          { title: 'У1', childCount: 1, lessonId: lessonId(1) },
-          { title: 'У2', childCount: 0, lessonId: lessonId(2) },
+          {
+            title: 'У1',
+            label: '1. У1',
+            childCount: 1,
+            lessonId: lessonId(1),
+          },
+          {
+            title: 'У2',
+            label: '2. У2',
+            childCount: 0,
+            lessonId: lessonId(2),
+          },
         ],
       },
     });

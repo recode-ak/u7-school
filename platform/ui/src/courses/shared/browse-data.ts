@@ -88,6 +88,12 @@ export type PlaceData = v.InferOutput<typeof ItemPlace>;
 /** Поля строки ребёнка, общие у всех уровней. */
 const childRow = {
   title: v.pipe(v.string(), v.description('Название элемента')),
+  label: v.pipe(
+    v.string(),
+    v.description(
+      'Готовая подпись кнопки перехода: номер и название, до 44 знаков',
+    ),
+  ),
   childCount: v.pipe(
     v.number(),
     v.integer(),
@@ -152,12 +158,6 @@ export const StepRow = v.object({
 
 /** Шаг урока: заголовок и статус для значка. */
 export type StepRowData = v.InferOutput<typeof StepRow>;
-
-/** Дети карточки курса: этапы курса с этапами или модули всей программы. */
-export const CourseChildRow = v.union([StageRow, ModuleRow]);
-
-/** Строка ребёнка карточки курса: этап или модуль программы. */
-export type CourseChildRowData = v.InferOutput<typeof CourseChildRow>;
 
 /** Крошки и название текущего уровня — общие поля карточек. */
 export const CardFields = {

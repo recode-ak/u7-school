@@ -72,13 +72,6 @@ const actionNames = (screen: Awaited<ReturnType<typeof open>>) =>
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
-/** Подписи вариантов входа действия: те же номера, что у строк списка. */
-const labelsOf = (screen: Awaited<ReturnType<typeof open>>, action: string) =>
-  screen
-    .view()
-    .actions.find((item) => item.name === action)
-    ?.fields.flatMap((field) => field.choices?.map((choice) => choice.label));
-
 describe('карточка курса — без этапов', () => {
   test('без courseId — первый курс: позиция 1/M, модули программы, prev скрыт; переходы next и openModule', async () => {
     const kit = world().kit();
@@ -90,12 +83,19 @@ describe('карточка курса — без этапов', () => {
         title: 'Fullstack',
         position: { index: 0, total: 2 },
         nextId: courseId(2),
-        children: 'modules',
-        childRows: [
-          { number: 1, title: 'Основы', childCount: 2, moduleId: moduleId(1) },
+        stageRows: [],
+        moduleRows: [
+          {
+            number: 1,
+            title: 'Основы',
+            label: '1. Основы',
+            childCount: 2,
+            moduleId: moduleId(1),
+          },
           {
             number: 2,
             title: 'Продвинутый',
+            label: '2. Продвинутый',
             childCount: 1,
             moduleId: moduleId(2),
           },
@@ -143,11 +143,16 @@ describe('карточка курса — этапы', () => {
         title: 'Алгоритмика',
         position: { index: 1, total: 2 },
         prevId: courseId(1),
-        children: 'stages',
-        childRows: [
-          { title: 'Сортировки', childCount: 1, stage: 0 },
-          { title: 'Графы', childCount: 2, stage: 1 },
+        stageRows: [
+          {
+            title: 'Сортировки',
+            label: '1. Сортировки',
+            childCount: 1,
+            stage: 0,
+          },
+          { title: 'Графы', label: '2. Графы', childCount: 2, stage: 1 },
         ],
+        moduleRows: [],
       },
     });
     expect(actionNames(screen)).toEqual([
@@ -174,22 +179,32 @@ describe('карточка курса — этапы', () => {
 
     expect(screen.view().data).toMatchObject({
       course: {
-        children: 'modules',
         stageTitle: 'Синтаксис',
-        childRows: [
-          { number: 1, title: 'Основы', childCount: 2, moduleId: moduleId(1) },
+        stageRows: [],
+        moduleRows: [
+          {
+            number: 1,
+            title: 'Основы',
+            label: '1. Основы',
+            childCount: 2,
+            moduleId: moduleId(1),
+          },
           {
             number: 3,
             title: 'Продвинутый',
+            label: '3. Продвинутый',
             childCount: 1,
             moduleId: moduleId(2),
           },
         ],
       },
     });
-    expect(labelsOf(screen, 'openModule')).toEqual([
-      '1. Основы',
-      '3. Продвинутый',
+    expect(
+      screen.view().actions.find((action) => action.name === 'openModule')
+        ?.rows,
+    ).toEqual([
+      { value: moduleId(1), label: '1. Основы' },
+      { value: moduleId(2), label: '3. Продвинутый' },
     ]);
     expect(actionNames(screen)).not.toContain('openStage');
   });

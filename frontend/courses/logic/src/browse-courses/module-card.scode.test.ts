@@ -77,8 +77,18 @@ describe('карточка модуля', () => {
         prevId: moduleId(3),
         nextId: moduleId(5),
         projects: [
-          { title: 'П1', childCount: 1, projectId: projectId(1) },
-          { title: 'П2', childCount: 2, projectId: projectId(2) },
+          {
+            title: 'П1',
+            label: '1. П1',
+            childCount: 1,
+            projectId: projectId(1),
+          },
+          {
+            title: 'П2',
+            label: '2. П2',
+            childCount: 2,
+            projectId: projectId(2),
+          },
         ],
       },
     });

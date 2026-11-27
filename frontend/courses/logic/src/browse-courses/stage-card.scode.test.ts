@@ -61,8 +61,20 @@ describe('карточка этапа', () => {
         title: 'Графы',
         position: { index: 1, total: 3 },
         modules: [
-          { number: 1, title: 'Обход', childCount: 2, moduleId: moduleId(2) },
-          { number: 2, title: 'Пути', childCount: 1, moduleId: moduleId(3) },
+          {
+            number: 1,
+            title: 'Обход',
+            label: '1. Обход',
+            childCount: 2,
+            moduleId: moduleId(2),
+          },
+          {
+            number: 2,
+            title: 'Пути',
+            label: '2. Пути',
+            childCount: 1,
+            moduleId: moduleId(3),
+          },
         ],
       },
     });

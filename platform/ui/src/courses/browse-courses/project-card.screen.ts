@@ -66,6 +66,7 @@ export const ProjectCardScreenDef = ScreenDef.define({
       description: 'Открывает урок проекта — карточку с шагами.',
       hint: 'Выбери урок — внутри шаги урока',
       input: v.object({ lessonId: BrowseItemId('Урок') }),
+      row: { list: 'project.lessons', key: 'lessonId', label: 'label' },
       to: (): readonly AnyScreenDef[] => [LessonCardScreenDef],
     },
     prev: {
@@ -99,11 +100,13 @@ export const ProjectCardScreenDef = ScreenDef.define({
           lessons: [
             {
               title: 'Настройка окружения',
+              label: '1. Настройка окружения',
               childCount: 2,
               lessonId: ENVIRONMENT,
             },
             {
               title: 'Первая программа',
+              label: '2. Первая программа',
               childCount: 1,
               lessonId: FIRST_PROGRAM,
             },
