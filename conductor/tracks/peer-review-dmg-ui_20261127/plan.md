@@ -76,12 +76,12 @@
 
 ## Фаза 4: Отзывы потока и уведомления
 
-- [x] Task: Бриф Ф4 (`dmg-tech-lead`): S07, три уведомления, порт выходов моста, удаление старых сторис — [slices/f4-scope-reviews-notifications.md](./slices/f4-scope-reviews-notifications.md)
-- [ ] Task: Каркас и Def (`dmg-ui-author`): генератор, приложение и реестры, `LEGACY_EXIT_CODES` и `CONVERSATION_EXITS` (П-26 брифа; перенесено из Ф5)
-- [ ] Task: Red (`dmg-test-designer`): S07 (группировка по адресатам, лейбл исхода автора-студента, страницы целыми отзывами, выход «К потоку» с `streamId`); три уведомления (субъекту, ментору, «новый отзыв»)
-- [ ] Task: Реализация (`dmg-ui-author`): сторис `readScopeReviews`, три `NotificationDef` со ссылками (приглашение → кампания, новый отзыв → отзывы потока), получатели из события, без Telegram — пропуск
-- [ ] Task: В этой же фазе удалить `InviteStory`, `ReviewNotifyStory`, их тесты, `peer-review-notify.e2e.test.ts`, переписать `peer-review-campaign.e2e.test.ts` (П-31) — строками TST-08
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Бриф Ф4 (`dmg-tech-lead`): S07, три уведомления, порт выходов моста, удаление старых сторис — [slices/f4-scope-reviews-notifications.md](./slices/f4-scope-reviews-notifications.md) (958b4da)
+- [x] Task: Каркас и Def (`dmg-ui-author`): генератор, приложение и реестры, `LEGACY_EXIT_CODES` и `CONVERSATION_EXITS` (П-26 брифа; перенесено из Ф5) (e48050c)
+- [x] Task: Red (`dmg-test-designer`): S07 (группировка по адресатам, лейбл исхода автора-студента, страницы целыми отзывами, выход «К потоку» с `streamId`); три уведомления (субъекту, ментору, «новый отзыв») (e48050c)
+- [x] Task: Реализация (`dmg-ui-author`): сторис `readScopeReviews`, три `NotificationDef` со ссылками (приглашение → кампания, новый отзыв → отзывы потока), получатели из события, без Telegram — пропуск (e48050c)
+- [x] Task: В этой же фазе удалить `InviteStory`, `ReviewNotifyStory`, их тесты, `peer-review-notify.e2e.test.ts`, переписать `peer-review-campaign.e2e.test.ts` (П-31) — строками TST-08 (e48050c)
+- [x] Task: Ревью (`dmg-reviewer`) (e48050c)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Отзывы потока и уведомления' (Protocol in workflow.md)
 
 **Приёмка:** приглашения и «новый отзыв» доходят ровно один раз (e2e); перезапись отзыва уведомления не даёт; ссылки открывают экраны; `grep "InviteStory|ReviewNotifyStory"` по `controllers/peer-review` и `tests` пуст (у `questionnaire` свой `InviteStory`); гейт зелёный.
