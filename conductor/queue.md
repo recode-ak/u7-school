@@ -22,7 +22,7 @@
 9а. ~~Документация: дерево и знания агентов (`docs-tree`)~~ — трек завершён 2026-11-26, [итог](./archive/docs-tree_20261126/summary.md); `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0`; `courses` приостановлен до п. 9б (Нурболат, 2026-11-26)
 9б. ~~Раскладка документации u7-school (`docs-layout`) — облегчённый~~ — трек `docs-layout-lite` завершён 2026-11-26, [итог](./archive/docs-layout-lite_20261126/summary.md); большой перенос — в п. 17 ([roadmap/docs-layout.md](./roadmap/docs-layout.md)); затем продолжение п. 10
 10. ~~Контроллер `courses`~~ — трек завершён 2026-11-27, [итог](./archive/courses-dmg-ui_20261126/summary.md); `dmg-ui` `v0.9.0`–`v0.10.2`
-10а. ~~`dmg-ui`: входы сторис в графе — производное свойство `startsFrom` узла `story`~~ — трек завершён 2026-11-27, [итог](./tracks/dmg-ui-story-entries_20261127/summary.md); `dmg-ui` `v0.11.0` (D-UI-133, D-UI-134)
+10а. ~~`dmg-ui`: входы сторис в графе — производное свойство `startsFrom` узла `story`~~ — трек завершён 2026-11-27, [итог](./archive/dmg-ui-story-entries_20261127/summary.md); `dmg-ui` `v0.11.0` (D-UI-133, D-UI-134)
 11. Контроллер `peer-review` — там же
 12. Контроллер `streams` — там же
 13. Контроллер `learning` — там же

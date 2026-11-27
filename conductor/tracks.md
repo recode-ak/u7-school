@@ -27,8 +27,3 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
-
----
-
-- [x] **Track: `dmg-ui` — входы сторис в графе: производное свойство `startsFrom` узла `story` (вход приложения, ссылка уведомления с событием, действие экрана, исход сторис); другой репо, п. 10а [queue.md](./queue.md)**
-*Link: [./tracks/dmg-ui-story-entries_20261127/](./tracks/dmg-ui-story-entries_20261127/)*
