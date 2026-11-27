@@ -17,7 +17,7 @@
 | **dmg-test-designer** | `dmg-core` | `*.test.ts` среза |
 | **dmg-tech-lead**, **dmg-data-keeper**, **dmg-reviewer** | `dmg-core` | только чтение; бриф пишет orchestrator |
 | **documentarian**, **dmg-security-auditor** (пилот; в процессе пакета — `access-auditor`) | проект | только чтение |
-| **dmg-ui-author** (пилот) | `dmg-ui` | описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `runners/<r>/src/bridge/` (D-OS-7) |
+| **dmg-ui-author** | `dmg-ui` | описание `platform/ui/src/<m>`, код `frontend/<m>/logic`, канал `frontend/<m>/<канал>`, оболочка `runners/<r>/src/ui/`, мост `runners/<r>/src/bridge/` (D-OS-7) |
 | **dmg-ux** (пилот) | `dmg-ui` | только чтение; вызывается на постановке |
 
 Что проект даёт роли пакета (`roles.refs`, общий блок), пилот, волны и встраивание — [agent-roles.md](./agent-roles.md); роли людей и правило имён (`dmg-*` — агент, без префикса — человек) — [team-roles.md](./team-roles.md).
