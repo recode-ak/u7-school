@@ -1,6 +1,6 @@
 # Перенос контроллера бота на `dmg-ui` — Styleguide
 
-**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); пути к экрану и с него (D-OS-8) — UI-модуль `courses` (трек `courses-dmg-ui`, 2026-11-27, [итог](../../archive/courses-dmg-ui_20261126/summary.md)); экран с вводом текста на мосту — UI-модуль `peer-review` (трек `peer-review-dmg-ui`, 2026-11-27, [итог](../../tracks/peer-review-dmg-ui_20261127/summary.md)); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
+**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); пути к экрану и с него (D-OS-8) — UI-модуль `courses` (трек `courses-dmg-ui`, 2026-11-27, [итог](../../archive/courses-dmg-ui_20261126/summary.md)); экран с вводом текста на мосту — UI-модуль `peer-review` (трек `peer-review-dmg-ui`, 2026-11-27, [итог](../../archive/peer-review-dmg-ui_20261127/summary.md)); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
 
 ---
 
@@ -11,7 +11,7 @@
 - **Мост — долг C-DEBT-58** ([debt/code.md](../../debt/code.md)), погашение — переход последнего контроллера вместе с портом выхода пакета (DEBT-UI-45 `dmg-ui`).
 - **Команды — старому механизму, пока жив мост.** Правило «чей апдейт» отдаёт старому любую команду, кроме `/start <код | ключ>`, `/link` и `/cancel` на якоре моста — эти идут беседе. `/start` без параметра и `/back` (сигналы беседы) на живом экране до беседы не доходят, а `/help` показывает общую справку старого — справка беседы (`ScreenHelp`, D-UI-107) включается вместе со снятием моста.
 - **`ui-spec.md` контроллера удаляется** в его треке; правда — примеры экранов со снимками (D-80).
-- **Чего мост не воспроизводит** — список, а не работа: общий — итог трека `dmg-ui-school` (`summary.md`), дополнения — итоги [`courses`](../../archive/courses-dmg-ui_20261126/summary.md) и [`peer-review`](../../tracks/peer-review-dmg-ui_20261127/summary.md).
+- **Чего мост не воспроизводит** — список, а не работа: общий — итог трека `dmg-ui-school` (`summary.md`), дополнения — итоги [`courses`](../../archive/courses-dmg-ui_20261126/summary.md) и [`peer-review`](../../archive/peer-review-dmg-ui_20261127/summary.md).
 
 ## 2. Соглашения: что добавляет переход контроллера
 

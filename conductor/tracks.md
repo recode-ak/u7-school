@@ -32,8 +32,3 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
-
----
-
-- [x] **Track: Контроллер `peer-review` на `dmg-ui` — кампании отзывов, ввод текста, отзывы потока, уведомления; «Отзывы мне» — в заготовку «Мой профиль»**
-*Link: [./tracks/peer-review-dmg-ui_20261127/](./tracks/peer-review-dmg-ui_20261127/)*
