@@ -2,7 +2,7 @@
 
 - **Язык, среда, пакеты:** TypeScript, Bun (workspaces: `platform/*`, `backend/*`, `frontend/*/*`, `runners/*`, `authoring/*`)
 - **Платформа DMG:** `dmg-core` (`~/dev/tools/dmg/dmg-core`) — весь код проекта; подключён по git-тегу `#v0.10.0` (D-61); форма проекта `monorepo` (D-OS-2); проверки `bun run arch:check` (`dmg-core/arch`), тесты — `dmg-core/testing`. Правила и решения — `bunx dmg-core docs show <ID>`, `node_modules/dmg-core/llms.txt`
-- **UI на манифестах:** `dmg-ui` (`~/dev/tools/dmg/dmg-ui`), git-тег `#v0.8.0` (D-OS-7); правила `UI`, `CH`, `TG`; вход — `node_modules/dmg-ui/llms.txt`. Старый механизм UI контроллеров — `runners/u7-bot/src/legacy-ui` (D-OS-5), уходит с переходом на `dmg-ui` ([порядок](./roadmap/controllers-transition.md), [перенос контроллера](./architecture/ui/controller-to-dmg-ui.md))
+- **UI на манифестах:** `dmg-ui` (`~/dev/tools/dmg/dmg-ui`), git-тег `#v0.11.0` (D-OS-7); правила `UI`, `CH`, `TG`; вход — `node_modules/dmg-ui/llms.txt`. Старый механизм UI контроллеров — `runners/u7-bot/src/legacy-ui` (D-OS-5), уходит с переходом на `dmg-ui` ([порядок](./roadmap/controllers-transition.md), [перенос контроллера](./architecture/ui/controller-to-dmg-ui.md))
 - **Telegram-бот:** grammy (`runners/u7-bot`), `markdown-to-telegram`
 - **Валидация:** valibot, `@valibot/to-json-schema`
 - **Импорт контента:** `authoring/w3school` — `openai` SDK (DeepSeek, `src/core/ai-service.ts`), cheerio, turndown
