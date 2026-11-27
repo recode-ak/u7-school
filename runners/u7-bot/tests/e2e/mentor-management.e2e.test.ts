@@ -6,8 +6,9 @@ import {
   expect,
   test,
 } from 'bun:test';
+import { CourseBridgeController } from '../../src/bridge/course-bridge-controller';
+import { Handoffs } from '../../src/bridge/handoffs';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
@@ -71,14 +72,12 @@ describe('E2E: Ментор — управление студентами', () =
   beforeAll(async () => {
     app = await createTestApp('e2e-mentor');
     const streamController = new StreamsController();
-    const courseController = new CoursesController();
     const appController = new AppController(SCHOOL_GROUP_URL);
     const learningController = new LearningController();
     const mentorController = new MentorController();
     transport = createTestBotTransport(app, [
       appController,
       streamController,
-      courseController,
       learningController,
       mentorController,
     ]);
@@ -492,7 +491,7 @@ describe('E2E: инструменты ментора — экранные вет
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
       new StreamsController(),
-      new CoursesController(),
+      new CourseBridgeController(new Handoffs()),
       new LearningController(),
       new MentorController(),
     ]);
@@ -503,7 +502,6 @@ describe('E2E: инструменты ментора — экранные вет
     emptyTransport = createTestBotTransport(emptyApp, [
       new AppController(SCHOOL_GROUP_URL),
       new StreamsController(),
-      new CoursesController(),
       new LearningController(),
       new MentorController(),
     ]);

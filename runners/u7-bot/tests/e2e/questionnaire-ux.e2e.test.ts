@@ -15,11 +15,14 @@ import {
   SendLikertInviteUcDef,
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
+import {
+  CreateCourseWishUcDef,
+  WishModuleDef,
+} from '@u7-scl/domain/wish/contract';
 import { type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
@@ -34,7 +37,6 @@ import type {
 } from '../helpers/test-bot-transport';
 import {
   createTestBotTransport,
-  pressedCode,
   screensNewFirst,
 } from '../helpers/test-bot-transport';
 
@@ -65,7 +67,6 @@ describe('Questionnaire UX (e2e)', () => {
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
       new LegacySchoolHub(),
-      new CoursesController(),
       new StreamsController(),
       new QuestionnaireController(),
     ]);
@@ -133,47 +134,21 @@ describe('Questionnaire UX (e2e)', () => {
     return transport.press(tgId, buttonText);
   }
 
-  /** apply-кнопка анкетного курса на открытой карточке. */
-  function applyCode(tgId: number): string {
-    return pressedCode(transport, tgId, 'Хочу пройти курс');
-  }
-
-  /** /start → «Курсы» → листание к анкетному курсу (уровень 0 с apply-кнопкой). */
-  async function openCatalog(tgId: number): Promise<void> {
-    await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Курсы');
-    const shortId = QUESTIONNAIRE_COURSE_ID.slice(0, 8);
-    while (true) {
-      const screens = screensNewFirst(transport, tgId);
-      const isTargetCourse = screens[0]?.keyboard?.rows
-        .flat()
-        .some(
-          (b) =>
-            b.code.includes(shortId) &&
-            (b.code.includes(':phase:') ||
-              b.code.includes(':apply:') ||
-              b.code.includes(':cancel:')),
-        );
-      if (isTargetCourse) break;
-      const nextBtn = screens[0]?.keyboard?.rows
-        .flat()
-        .find((b) => b.text.includes('След. курс'));
-      if (!nextBtn) break;
-      await transport.handleCallback(
-        transport.makeBotContext(tgId, { callbackData: nextBtn.code }),
-      );
-    }
-  }
-
   /**
-   * Вход в анкету: каталог → apply → приглашение «заполнить анкету»
+   * Вход в анкету: желание на анкетный курс (UC `createCourseWish`, как «Хочу»
+   * экрана `courseWish`) → приглашение «заполнить анкету»
    * (вариант A: сервер только зовёт) → кнопка-мост → Q1.
    * Возвращает сообщение Q1 (radio, кнопки 1/2/3).
    */
   async function startQuestionnaire(tgId: number): Promise<SentMessage> {
-    await openCatalog(tgId);
-    await transport.handleCallback(
-      transport.makeBotContext(tgId, { callbackData: applyCode(tgId) }),
+    const wisher = await app.userByTelegramId(tgId);
+    expectOk(
+      await app.apiApp.dispatch(
+        WishModuleDef,
+        CreateCourseWishUcDef.command({ courseId: QUESTIONNAIRE_COURSE_ID }),
+        wisher,
+        testTrace(),
+      ),
     );
 
     const invite = await waitForSent(tgId, 'Для вас подготовлена анкета');

@@ -67,7 +67,6 @@ assertBotResponseValid(response);
 stream:catalog:list                  — CatalogStory
 stream:view-stream:view:<uuid>       — ViewStreamStory
 learning:hub:my-study                — HubStory
-course:course-catalog:list           — CourseCatalogStory
 ```
 
 Первая часть — имя контроллера, вторая — имя стори, третья — экшен.

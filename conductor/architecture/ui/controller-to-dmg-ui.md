@@ -1,6 +1,6 @@
 # Перенос контроллера бота на `dmg-ui` — Styleguide
 
-**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
+**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); пути к экрану и с него (D-OS-8) — UI-модуль `courses` (трек `courses-dmg-ui`, 2026-11-27); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
 
 ---
 
@@ -25,8 +25,9 @@
 | код экранов и реестр кода | `frontend/<модуль>/logic/src/` | `explore-school/school-*.scode.ts`, `school-codes.ts` (`SchoolCodes.of(facts)`) |
 | представления канала и реестр | `frontend/<модуль>/chat/src/` | `explore-school/school-*.view.ts`, `school-chat.views.ts` (`schoolChatViews`) |
 | приложение канала, сборки реестров, снимки примеров, манифест сигналов, вход графа | `runners/u7-bot/src/ui/` | `open-school-bot.ui-app.ts`, `open-school-bot-codes.ts`, `open-school-bot-views.ts`, `open-school-bot.preview.test.ts`, `open-school-bot.community.ts`, `open-school-bot.graph.ts` |
-| выход экрана в старый механизм | `LEGACY_EXIT_CODES` в `runners/u7-bot/src/bridge/bridge.const.ts` | выходы хаба школы |
-| вход из старого меню и чужих экранов | мост-контроллер | `SchoolBridgeController` |
+| уведомление со ссылкой на экран | описание `platform/ui/src/<модуль>/…notification.ts`, код `frontend/<модуль>/logic/src/…ncode.ts` | `courses`: `wish-invited.notification.ts` → экран `streamInvite` |
+| выход экрана в старый механизм | `LEGACY_EXIT_CODES` в `runners/u7-bot/src/bridge/bridge.const.ts` | без данных — выходы хаба школы; с данными — `courseWish` → `questionnaire`, `streamInvite` → `enroll` (`ExitCodeById`) |
+| вход из старого меню и чужих экранов | мост-контроллер | без адреса — `SchoolBridgeController`; по адресу экрана — `CourseBridgeController` |
 | правило «чей апдейт» | `runners/u7-bot/src/bridge/update-routes.ts` | — |
 
 **Что добавляет переход** (школа — образец):
@@ -37,6 +38,13 @@
 - подсказки — `hint` (D-UI-100), текст для человека: `description` и `goal` пишутся для программиста; у исходов и выходов подсказки нет;
 - доступность — `availability`: скрыто `Availability.hidden()`, отключено `Availability.when(cond, причина)` с пометкой `🚫` и ответом-причиной (D-UI-105);
 - вход графа — в оболочке канала (`open-school-bot.graph.ts`), не в `scripts/`: попадает под `NM-01` и `UiCodeScanner`; видит описание и оболочку, но не реализации (ARC-16, D-OS-7).
+
+**Пути к экрану и с него (D-OS-8)** — `courses` образец:
+
+- **уведомление — «знай» со ссылкой** (путь 2): действий не несёт, ссылка открывает экран, где лежат действия; получатели и данные — чтения кода уведомления, отказ чтения — уведомления нет. Кнопочное приглашение старого механизма удаляется в том же срезе, иначе человек получит два;
+- **вход снаружи — адрес экрана** (путь 3): мост-контроллер собирает адрес (`AddressCodec`) из кода прежней кнопки и передаёт беседе (`Handoffs.toOpenSchool(peer, address)` → сигнал `open`). Id из кода — недоверенная строка: адрес — только из uuid, иначе вход модуля. Экран, куда ведёт только мост, должен быть достижим от входа приложения (UI-07): адрес моста граф не видит;
+- **выход с данными** (путь 4): строка `LEGACY_EXIT_CODES` — функция данных выхода; данные разбираются схемой выхода экрана, не прошли — выход не принят, человек — «в начало»;
+- **ссылки на экраны** — общие для модулей: `/link` печатает ссылку на живой экран беседы, `/start <код>` его открывает, хранилище — `FileLinkStore` (`data/links/`). Модулю ничего добавлять не нужно; готовая ссылка без кода — точка `link` входа приложения (`t.me/<бот>?start=courses`).
 
 Первый экран `dmg-ui` с вводом текста требует правки правила «чей апдейт» и гашения экрана извне (сейчас `/start` экран `dmg-ui` не гасит) — решение в брифе трека.
 

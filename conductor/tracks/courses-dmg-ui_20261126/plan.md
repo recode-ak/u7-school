@@ -191,10 +191,10 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 
 Закрывает: ФР-9, ФР-11, критерии 1, 7, 8.
 
-- [ ] Task: Удаление старого (`migrator`, flash `low`)
-    - [ ] `controllers/courses/**`, `course-nav-resolver`, `ui-spec.md`, `Routes.course.cancelWish*` (опция `courseController` в `create-ui-app.ts` с Ф6 — мост-контроллер, остаётся до снятия моста)
-    - [ ] `content-nav.md` — перенос к `legacy-ui/content-nav/`, потребители `learning` и `streams`
-    - [ ] Тесты: `tests/courses/*` и 11 e2e с `CoursesController` — пересмотр по TST-08, таблица «что защищал → где покрыто» в `summary.md`
+- [x] Task: Удаление старого (`migrator` Sonnet вместо flash: пересмотр 14 e2e по TST-08 требует суждения; бриф — `slices/f7-removal.md`)
+    - [x] `controllers/courses/**`, `course-nav-resolver`, `ui-spec.md`, `Routes.course.cancelWish*` (опция `courseController` в `create-ui-app.ts` с Ф6 — мост-контроллер, остаётся до снятия моста)
+    - [x] `content-nav.md` — перенос к `legacy-ui/content-nav/`, потребители `learning` и `streams`
+    - [x] Тесты: `tests/courses/*` и 11 e2e с `CoursesController` — пересмотр по TST-08, таблица «что защищал → где покрыто» в `summary.md`
 - [ ] Task: Данные (`dmg-data-keeper`, flash): якоря `course/course-catalog` в сессиях `data/bot/`, снимки `data/conversations/` — только чтение
 - [ ] Task: Документы (оркестратор, скрипт замен)
     - [ ] `controller-to-dmg-ui.md` (применение D-OS-8: уведомление со ссылкой, вход по адресу, выход с данными), `tasks-system.md`, C-DEBT-58 и долг проактива в `debt/code.md`, `controllers-transition.md` (переведён, ответы «Генератора фронта»), ссылки на `ui-spec.md` и `content-nav.md` в документах

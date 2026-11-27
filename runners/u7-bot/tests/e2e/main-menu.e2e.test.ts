@@ -6,10 +6,10 @@ import {
   expect,
   test,
 } from 'bun:test';
+import { CourseBridgeController } from '../../src/bridge/course-bridge-controller';
 import { Handoffs } from '../../src/bridge/handoffs';
 import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
@@ -48,7 +48,7 @@ describe('Главное меню (интеграционные)', () => {
   beforeAll(async () => {
     app = await createTestApp('main-menu-int');
     const streamController = new StreamsController();
-    const courseController = new CoursesController();
+    const courseController = new CourseBridgeController(new Handoffs());
     const appController = new AppController(SCHOOL_GROUP_URL);
     const learningController = new LearningController();
     transport = createTestBotTransport(app, [
@@ -63,7 +63,7 @@ describe('Главное меню (интеграционные)', () => {
       new AppController(SCHOOL_GROUP_URL),
       new SchoolBridgeController(new Handoffs()),
       new StreamsController(),
-      new CoursesController(),
+      new CourseBridgeController(new Handoffs()),
       new LearningController(),
     ]);
     guest = await app.userByTelegramId(1001);

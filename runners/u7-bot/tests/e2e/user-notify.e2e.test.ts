@@ -12,7 +12,6 @@ import type { AnyEventDef } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
@@ -58,7 +57,6 @@ describe('E2E: адресные уведомления stories («Курс за�
       new StreamsController(),
       new LearningController(),
       new MentorController(),
-      new CoursesController(),
     ]);
     mentor = await app.userByTelegramId(MENTOR_TG);
     studentAdvanced = await app.userByTelegramId(STUDENT_ADV_TG);

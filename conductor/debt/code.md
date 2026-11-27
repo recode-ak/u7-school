@@ -27,7 +27,7 @@
 - **Критерий снятия:** один инструмент (или пара с общим ядром) вызывает любой UC по имени (D-54) через корень сборки, `Caller` — через резолвер приложения, каталог данных — из окружения; есть тесты старта и вызова; документ — что это, когда что использовать, как работать с живыми данными безопасно; `scripts/call-uc.ts` удалён или переведён на него
 
 ### C-DEBT-45: проактив с кнопками `invite` (маркер `ФР-6`)
-- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{peer-review/stories/invite.story,courses/stories/wish-invite.story,learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
+- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{peer-review/stories/invite.story,learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
 - **Признак:** `ФР-6(?![а-яё])` (без суффикса: «ФР-6а» трека `stream` в `platform/domain/src` — другое требование)
 - **Корень:** `{platform,runners}/*/src/**`
 - **Причина:** кнопочные приглашения идут каналом `invite` в обход `enterDialog`: у проактива нет сессии-аргумента, получателю без диалога транспорт создаёт диалог-якорь (seq = 1). Модуля `tasks-system` ещё нет. Маркер `ФР-6` — имя требования трека, который ввёл канал; с требованиями текущих треков не связан.
@@ -50,11 +50,11 @@
 - **Погашает:** трек «История модулей курса» ([course-module-history.md](../roadmap/course-module-history.md))
 - **Критерий снятия:** одно правило выбора курса модуля, `getCoursesStartingWithModule` — по кандидату; методов `firstIncluding`/`firstPublishedIncluding` нет
 
-### C-DEBT-51: каталог курсов — два DMG-вызова на каждый модуль при каждом показе
-- **Место:** `runners/u7-bot/src/controllers/courses/stories/course-catalog.story.ts` — `#loadModulesInfo` (`getModule` + `getModuleSnapshot` на модуль)
-- **Признак:** `#loadModulesInfo\(`
-- **Корень:** `runners/u7-bot/src/controllers/courses/**`
-- **Причина:** поведение v0.2.6 сохранено один к одному; каждый вызов пишет строку в `data/oplog`, карточка курса из 4 модулей — ≈ 8 вызовов на показ.
+### C-DEBT-51: каталог курсов — два чтения на каждый модуль при каждом показе
+- **Место:** `frontend/courses/logic/src/shared/module-rows.ts` — `ModuleRows.of` (`getModule` + `getModuleSnapshot` на модуль; строки модулей карточек курса и этапа)
+- **Признак:** `await read\(GetModuleSnapshotUcDef, \{ moduleId \}\)`
+- **Корень:** `frontend/courses/logic/src/**`
+- **Причина:** переход каталога на `dmg-ui` (трек `courses-dmg-ui`, Ф4) сохранил прежнее устройство: снимок читается ради числа проектов в строке модуля. Каждый вызов пишет строку в `data/oplog`, карточка курса из 4 модулей — ≈ 8 вызовов на показ.
 - **Триггер:** рост числа курсов и модулей или объёма `oplog`, заметный на показе каталога; вариант решения — один `listModules` для заголовков и снимок только на уровне модуля
 - **Критерий снятия:** показ карточки курса и этапа — без вызова `getModuleSnapshot` на каждый модуль
 
@@ -86,11 +86,11 @@
 
 ### C-DEBT-58: мост перехода — бот на двух механизмах UI
 - **Место:**
-  - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи, приёмник выходов, мост-контроллер `school`
+  - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи (с адресом экрана), приёмник выходов с данными, мост-контроллеры `school` и `course`, якорь `hold`
   - `runners/u7-bot/src/infra/bot-transport{,.test}.ts` — входы моста `dialogOf`, `open` и их тесты
-  - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `exits`, точки входа графа (`open-school-bot.graph.ts`); в графе «/start → хаб», а в боте `/start` держит старый механизм
+  - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `open` (вход по адресу), `exits`, точки входа графа (`open-school-bot.graph.ts`); в графе «/start → хаб», а в боте `/start` держит старый механизм
   - `runners/u7-bot/src/ui/telegram-guests.ts` — вторая копия правил регистрации гостя (первая — `runners/u7-bot/src/ensure-registered.ts`)
-  - `runners/u7-bot/src/create-ui-app.ts` — контроллер `school` — мост-контроллер (обязательная опция)
+  - `runners/u7-bot/src/create-ui-app.ts` — контроллеры `school` и `course` — мост-контроллеры (обязательные опции)
   - `runners/u7-bot/src/main.ts` — сборка моста: `TransitionBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
   - `runners/u7-bot/src/infra/bot-command-menu{,.types}.ts` — меню команд старого механизма (`/start`, `/help`, `/cancel`) публикует раннер, а не `TelegramMenu` пакета
   - `runners/u7-bot/src/legacy-ui/**` — сам старый механизм UI (D-OS-5): контроллер, story, сессии, навигация по контенту; признак — в шапке `index.ts`

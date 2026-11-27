@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { createTestApp, type TestApp } from '../helpers/test-app';
@@ -24,10 +23,7 @@ describe('E2E: поток на DMG', () => {
 
   beforeAll(async () => {
     app = await createTestApp('stream-dmg-e2e');
-    transport = createTestBotTransport(app, [
-      new StreamsController(),
-      new CoursesController(),
-    ]);
+    transport = createTestBotTransport(app, [new StreamsController()]);
     mentor = await app.userByTelegramId(MENTOR_TG);
   });
 

@@ -33,7 +33,7 @@
 
 9. **Время — через зону** (правило выбора — D-90): `this.formatDate`/`this.formatTime`/`this.zone` из `U7BotUiStory` — зона школы; показа в личной зоне пользователя пока нет ([DISC-OS-3](../../roadmap/discussion.md)). Время — с подписью (`18:00 (UTC+5)`), дата — без. Локальные геттеры `Date` и `toISOString` для показа и разбора ввода не используются.
 
-Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/courses/stories/course-catalog.story.ts`; базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
+Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.ts`; базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
 
 ---
 
@@ -87,18 +87,18 @@ Fail-fast: `assertDialogResponseMarkdownSafe(response)` (тесты, транс�
 
 **Живые образцы** (мигрированные стори):
 
-Каталог с клавиатурой — `runners/u7-bot/src/controllers/courses/stories/course-catalog.story.ts`:
+Каталог с клавиатурой — `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.ts`:
 ```typescript
-if (courses.length === 0) {
-  return this.screen(
-    md`📖 *Курсы*\n\nПока нет доступных курсов\.`,
-    this.kb([[buttons.mainMenu()]]),
-  );
-// ...
-rows.push([
-  this.btn(`${direction} ${course.title}`, this.cb('phases', course.uuid)),
+// Кросс-стори колбэки: ссылаемся на ViewStreamStory
+const rows: KbButton[][] = visible.map((s) => [
+  this.btn(
+    `${STATUS_EMOJI[s.status] ?? '❓'} ${s.title}`,
+    this.cbFor('view-stream', 'view', s.uuid),
+  ),
 ]);
-return this.screen(mdJoin(lines), this.kb(rows));
+// ...
+rows.push([this.#backToSchoolButton()]);
+return this.screen(this.#catalogTitle(), this.kb(rows));
 ```
 
 Wizard-шаг (`ask` + обновлённый контекст) — `runners/u7-bot/src/controllers/mentor/stories/create-stream.ts`:
@@ -145,7 +145,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - **Без вызовов API** (например, `menuButtons`) — `init()` не нужен.
 - **MarkdownV2:** `assertDialogResponseMarkdownSafe(response)` после каждого `handle*`.
 
-Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/courses/stories/course-catalog.story.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
+Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
 
 ---
 

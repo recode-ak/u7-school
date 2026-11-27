@@ -37,14 +37,8 @@ export const Routes = {
       `stream:inactivity:mark-abandoned:${studentId}`,
   },
   course: {
-    /** Запись на модуль: обработчик в course-catalog стори courses-контроллера */
+    /** Запись на модуль: код кнопок `learning`, его разбирает мост `course` */
     wishModule: (moduleId: string) => `course:course-catalog:wish:${moduleId}`,
-    /** Отмена course-желания (W05): обработчик в course-catalog стори */
-    cancelWishCourse: (courseId: string) =>
-      `course:course-catalog:cancel:${courseId}`,
-    /** Отмена module-желания (W05-M): обработчик в course-catalog стори */
-    cancelWishModule: (moduleId: string) =>
-      `course:course-catalog:cancel-mod:${moduleId}`,
   },
   questionnaire: {
     /** Продолжить анкету по курсу: обработчик в fill-стори questionnaire-контроллера */

@@ -49,8 +49,8 @@ export class HubStory extends U7BotUiStory {
 
   /**
    * StudentEvents.completed — кнопочные ветки 7a/7b через канал invite
-   * (ФР-6, исключение И3 до tasks-system): кнопка ведёт в
-   * CourseCatalogStory (wish → UC create-module-wish). Безкнопочные
+   * (ФР-6, исключение И3 до tasks-system): кнопка ведёт в мост `course`
+   * (экран желания модуля). Безкнопочные
    * 7c/7d («Курс завершён», место неизвестно) — notify этой же стори.
    */
   async #handleCompletedEvent(event: StudentCompletedEvent): Promise<void> {

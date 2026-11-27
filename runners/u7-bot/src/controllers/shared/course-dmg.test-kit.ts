@@ -26,7 +26,7 @@ import {
   type Refusal,
   refuse,
   type UcAnswers,
-} from '../../streams/stories/stream-dmg.test-kit';
+} from '../streams/stories/stream-dmg.test-kit';
 
 export { type Refusal, refuse, type UcAnswers };
 

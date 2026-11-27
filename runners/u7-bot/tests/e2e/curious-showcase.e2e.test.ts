@@ -7,7 +7,6 @@ import {
   test,
 } from 'bun:test';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
@@ -31,7 +30,7 @@ import {
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
 /**
- * E2E: Витрина для любопытного (курсы + потоки, контракт «Диалог и Экран»).
+ * E2E: Витрина для любопытного (потоки, контракт «Диалог и Экран»).
  *
  * Паттерн нажатий: перед нажатием экран открыт (/start или предыдущая
  * кнопка), код берётся отштампованным из Api-записи (`pressedCode`) —
@@ -62,7 +61,6 @@ describe('E2E: Витрина для любопытного', () => {
   beforeAll(async () => {
     app = await createTestApp('e2e-curious');
     const streamController = new StreamsController();
-    const courseController = new CoursesController();
     const appController = new AppController(SCHOOL_GROUP_URL);
     const schoolController = new LegacySchoolHub();
     const learningController = new LearningController();
@@ -71,7 +69,6 @@ describe('E2E: Витрина для любопытного', () => {
       appController,
       schoolController,
       streamController,
-      courseController,
       learningController,
       mentorController,
     ]);
@@ -122,42 +119,6 @@ describe('E2E: Витрина для любопытного', () => {
     });
   });
 
-  // ── «Курсы» — drill-up (обратная навигация) ──
-  describe('«Курсы» — обратная навигация', () => {
-    test('drill-down 5 уровней → drill-up 4 уровня обратно', async () => {
-      const tgId = guest.user.view().telegramId;
-      await transport.handleStart(transport.makeBotContext(tgId));
-      const press = (label: string) => transport.press(tgId, label);
-
-      await press('Курсы');
-      await press('Синтаксис');
-      await press('JavaScript');
-      await press('Введение');
-      const l4 = await press('Переменные');
-      expect(l4.screen?.text).toContain('Переменные');
-
-      // Назад: 4 → 3
-      const back3 = await press('Назад к проекту');
-      expect(back3.screen?.text).toContain('Введение');
-
-      // Назад: 3 → 2
-      const back2 = await press('Назад к модулю');
-      expect(back2.screen?.text).toContain('JavaScript');
-
-      // Назад: 2 → 1
-      const back1 = await press('Назад к этапу');
-      expect(back1.screen?.text).toContain('Синтаксис');
-
-      // Назад: 1 → 0
-      const back0 = await press('Назад к курсу');
-      expect(back0.screen?.text).toContain('Основы программирования');
-
-      // Назад: 0 → главное меню
-      const menu = await press('Главное меню');
-      expect(menu.screen?.text).toContain('Главное меню');
-    });
-  });
-
   // ── «Потоки курсов» — отказы ──
   describe('«Потоки курсов» — round-trip навигация', () => {
     test('несуществующий поток — экран ошибки', async () => {
@@ -165,7 +126,7 @@ describe('E2E: Витрина для любопытного', () => {
       await transport.handleStart(transport.makeBotContext(tgId));
       // Крафтовый код с АКТУАЛЬНЫМ штампом экрана: по форме валиден,
       // но поток не существует — экран ошибки, без падений
-      const stamp = pressedCode(transport, tgId, 'Курсы').split(':').pop();
+      const stamp = pressedCode(transport, tgId, 'Школа').split(':').pop();
       const response = await transport.handleCallback(
         transport.makeBotContext(tgId, {
           callbackData: `stream:view-stream:view:ffffffff-ffff-ffff-ffff-ffffffffffff:${stamp}`,
@@ -175,20 +136,13 @@ describe('E2E: Витрина для любопытного', () => {
     });
   });
 
-  // ── Сквозной: курсы ↔ потоки ──
-  describe('Сквозная навигация: курсы ↔ потоки', () => {
-    test('главное меню → курсы → назад → потоки → карточка → назад', async () => {
+  // ── Сквозной: главное меню ↔ потоки ──
+  describe('Сквозная навигация: главное меню ↔ потоки', () => {
+    test('главное меню → школа → потоки → карточка → назад', async () => {
       const tgId = guest.user.view().telegramId;
       await transport.handleStart(transport.makeBotContext(tgId));
       const press = (label: string) => transport.press(tgId, label);
 
-      const courses = await press('Курсы');
-      expect(courses.screen?.text).toContain('Курсы');
-
-      const main1 = await press('Главное меню');
-      expect(main1.screen?.text).toContain('Главное меню');
-
-      // Кнопки меню есть на экране короткого меню — pressedCode их найдёт
       await press('Школа');
       const catalog = await press('Потоки');
       expect(catalog.screen?.text).toContain('Потоки курсов');
@@ -413,7 +367,6 @@ describe('E2E: Витрина — только завершённые поток
       new AppController(SCHOOL_GROUP_URL),
       new LegacySchoolHub(),
       new StreamsController(),
-      new CoursesController(),
     ]);
   });
 
@@ -464,7 +417,6 @@ describe('E2E: Витрина — потоков нет совсем', () => {
       new AppController(SCHOOL_GROUP_URL),
       new LegacySchoolHub(),
       new StreamsController(),
-      new CoursesController(),
     ]);
   });
 
@@ -575,7 +527,6 @@ describe('E2E: Витрина — пустая программа и пропа�
       new AppController(SCHOOL_GROUP_URL),
       new LegacySchoolHub(),
       new StreamsController(),
-      new CoursesController(),
     ]);
   });
 

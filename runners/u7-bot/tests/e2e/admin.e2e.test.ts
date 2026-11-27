@@ -6,9 +6,7 @@ import {
   expect,
   test,
 } from 'bun:test';
-import type { WishState } from '@u7-scl/domain/wish/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
 import type { DialogResponse } from '../../src/legacy-ui';
@@ -29,12 +27,12 @@ import { deterministicUuid } from '../worlds/uuid';
 
 /**
  * E2E админских экранов бота: админ без роли MENTOR видит всё содержимое
- * (менторская карточка чужого потока, мониторинг, каталог), но создать
+ * (менторская карточка чужого потока, мониторинг), но создать
  * поток не может — `StreamPolicy.canCreate` = только MENTOR (Q-12).
  *
  * Мир — производный: `admin` (только ADMIN), менторы `dev` (свои потоки) и
- * `mentor2` (не владелец — для сравнения режима карточки), курсы с
- * желаниями админа во всех статусах карточки курса (W01).
+ * `mentor2` (не владелец — для сравнения режима карточки), курс с
+ * программой для потоков.
  */
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
@@ -47,14 +45,8 @@ const LESSON_ID = 'cb200001-0000-4000-8000-000000000002';
 const STEP1_ID = 'db200001-0000-4000-8000-000000000001';
 const STEP2_ID = 'db200002-0000-4000-8000-000000000002';
 
-const COURSE_PENDING_ID = 'cb200002-0000-4000-8000-000000000003';
-const COURSE_EXPRESSED_ID = 'cb200002-0000-4000-8000-000000000004';
-
 const streamId = (key: string): string => deterministicUuid(`stream:${key}`);
 const studentId = (key: string): string => deterministicUuid(`student:${key}`);
-const userId = (key: string): string => deterministicUuid(`person:${key}`);
-
-const WISH_CREATED_AT = Date.UTC(2026, 8, 20, 12, 0, 0);
 
 const TG = {
   admin: 1005,
@@ -78,25 +70,9 @@ function mentorPerson(
   };
 }
 
-function wish(
-  uuid: string,
-  courseId: string,
-  status: 'pending' | 'expressed',
-): WishState {
-  return {
-    uuid,
-    userId: userId('admin'),
-    target: { kind: 'course', courseId },
-    status,
-    createdAt: WISH_CREATED_AT,
-    updatedAt: WISH_CREATED_AT,
-    version: 0,
-  };
-}
-
 const ADMIN_WORLD: WorldDefinition = {
   name: 'admin-screens',
-  description: 'Админ без роли ментора: чужие потоки, каталог, желания',
+  description: 'Админ без роли ментора: чужие потоки',
   anchorDate: ANCHOR,
   persons: [
     {
@@ -166,20 +142,6 @@ const ADMIN_WORLD: WorldDefinition = {
         },
       ],
     },
-    {
-      key: 'course-pending',
-      uuid: COURSE_PENDING_ID,
-      title: 'Курс с черновиком анкеты',
-      description: 'Курс, на который у админа есть черновик анкеты.',
-      authorKey: 'dev',
-    },
-    {
-      key: 'course-expressed',
-      uuid: COURSE_EXPRESSED_ID,
-      title: 'Курс с желанием',
-      description: 'Курс, на который у админа выражено желание.',
-      authorKey: 'dev',
-    },
   ],
   streams: [
     {
@@ -232,14 +194,6 @@ const ADMIN_WORLD: WorldDefinition = {
       ],
     } satisfies StudentDef,
   ],
-  wishes: [
-    wish('ab200001-0000-4000-8000-000000000001', COURSE_PENDING_ID, 'pending'),
-    wish(
-      'ab200002-0000-4000-8000-000000000002',
-      COURSE_EXPRESSED_ID,
-      'expressed',
-    ),
-  ],
 };
 
 describe('E2E: админские экраны бота', () => {
@@ -251,7 +205,6 @@ describe('E2E: админские экраны бота', () => {
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
       new StreamsController(),
-      new CoursesController(),
       new MentorController(),
     ]);
   });
@@ -409,61 +362,5 @@ describe('E2E: админские экраны бота', () => {
     expect(notifyOf(refused)).toContain(
       'Недостаточно прав для создания потока',
     );
-  });
-
-  // ── Каталог курсов ──
-
-  test('P5-13: админ — каталог до урока, содержимое модуля видно полностью', async () => {
-    await transport.handleStart(transport.makeBotContext(TG.admin));
-    const card = await transport.press(TG.admin, 'Курсы');
-    // Каталог — карусель: сразу карточка первого курса
-    expect(textOf(card)).toContain('Курс админа');
-    expect(textOf(card)).toContain('Модуль админа');
-
-    const module = await transport.press(TG.admin, 'Модуль админа');
-    expect(textOf(module)).toContain('Проекты модуля');
-    expect(textOf(module)).toContain('Проект админа');
-
-    const project = await transport.press(TG.admin, 'Проект админа');
-    expect(textOf(project)).toContain('Уроки проекта');
-
-    const lesson = await transport.press(TG.admin, 'Урок админа');
-    expect(textOf(lesson)).toContain('Шаги урока');
-    expect(textOf(lesson)).toContain('Первый шаг');
-  });
-
-  test('P5-14: уровень «Урок» в каталоге — шаги заголовками, тела шага нет', async () => {
-    await transport.handleStart(transport.makeBotContext(TG.admin));
-    await transport.press(TG.admin, 'Курсы');
-    await transport.press(TG.admin, 'Модуль админа');
-    await transport.press(TG.admin, 'Проект админа');
-
-    const lesson = await transport.press(TG.admin, 'Урок админа');
-
-    // Наблюдаемое сейчас: шаги — только заголовки, адреса шага нет ни у
-    // одной роли (UC сводки шага `content`/`code` удалён без вызывающих)
-    expect(textOf(lesson)).toContain('Первый шаг');
-    expect(textOf(lesson)).not.toContain('Тело первого шага');
-    expect(
-      Screen.of(lesson)
-        .codes()
-        .some((c) => c.includes(STEP1_ID)),
-    ).toBe(false);
-  });
-
-  test('P5-15: карточка курса у админа — wish-кнопки как у студента', async () => {
-    await transport.handleStart(transport.makeBotContext(TG.admin));
-
-    const noWish = await transport.press(TG.admin, 'Курсы');
-    expect(textOf(noWish)).toContain('Курс админа');
-    expect(Screen.of(noWish).texts()).toContain('🎓 Хочу пройти курс');
-
-    const pending = await transport.press(TG.admin, 'След. курс');
-    expect(textOf(pending)).toContain('Курс с черновиком анкеты');
-    expect(Screen.of(pending).texts()).toContain('📝 Продолжить анкету');
-
-    const expressed = await transport.press(TG.admin, 'След. курс');
-    expect(textOf(expressed)).toContain('Курс с желанием');
-    expect(Screen.of(expressed).texts()).toContain('🗑️ Отменить желание');
   });
 });

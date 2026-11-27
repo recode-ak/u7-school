@@ -9,12 +9,12 @@ import {
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  CreateCourseWishUcDef,
   ListUserWishesUcDef,
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import type { OperationRecord } from 'dmg-core/app';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
@@ -64,9 +64,30 @@ class TwoCallsStory extends U7BotUiStory {
   }
 }
 
+/** Story-зонд: один апдейт — одно желание на курс (команда с побочным эффектом). */
+class OneWishStory extends U7BotUiStory {
+  readonly name = 'one-wish';
+
+  override async handleCallback(
+    _action: string,
+    actor: U7BotActor,
+    _session: BotSession,
+  ): Promise<DialogResponse> {
+    await this.dispatchUc(
+      WishModuleDef,
+      CreateCourseWishUcDef.command({ courseId: INSTANT_COURSE_ID }),
+      actor,
+    );
+    return this.screen(md`Желание зафиксировано`);
+  }
+}
+
 class ProbeController extends U7BotController {
   readonly name = 'probe';
-  protected override readonly stories = [new TwoCallsStory()];
+  protected override readonly stories = [
+    new TwoCallsStory(),
+    new OneWishStory(),
+  ];
 }
 
 describe('Бот: requestId из update_id (e2e)', () => {
@@ -78,7 +99,6 @@ describe('Бот: requestId из update_id (e2e)', () => {
     app = await createTestApp('update-replay-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new CoursesController(),
       new ProbeController(),
     ]);
     guest = await app.userByTelegramId(1001);
@@ -118,7 +138,7 @@ describe('Бот: requestId из update_id (e2e)', () => {
   test('повтор апдейта после падения до сохранения сессии — UC не исполнен повторно, экран тот же', async () => {
     const first = await transport.pressRaw(
       guest.user.view().telegramId,
-      `course:course-catalog:apply:${INSTANT_COURSE_ID}`,
+      'probe:one-wish:go',
     );
     expect(String(first.screen?.text)).toContain('зафиксировано');
 
@@ -134,10 +154,7 @@ describe('Бот: requestId из update_id (e2e)', () => {
   });
 
   test('повтор апдейта со сменившимся экраном отклоняет транспорт — до UC не доходит', async () => {
-    await transport.pressRaw(
-      guest.user.view().telegramId,
-      `course:course-catalog:apply:${INSTANT_COURSE_ID}`,
-    );
+    await transport.pressRaw(guest.user.view().telegramId, 'probe:one-wish:go');
     const before = (await oplog()).length;
 
     const repeated = await transport.redeliver();

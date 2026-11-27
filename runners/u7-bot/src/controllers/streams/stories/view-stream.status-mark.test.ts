@@ -5,8 +5,8 @@ import type { Command } from 'dmg-core';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import { dmgDispatch } from '../../courses/stories/course-dmg.test-kit';
 import { testCallers } from '../../peer-review/stories/peer-review-dmg.test-kit';
+import { dmgDispatch } from '../../shared/course-dmg.test-kit';
 import { streamView } from './stream-dmg.test-kit';
 import { ViewStreamStory } from './view-stream.story';
 

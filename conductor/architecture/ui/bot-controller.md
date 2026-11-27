@@ -13,7 +13,8 @@
 BotController<TAppMeta, TActor>                        (legacy-ui, абстрактный)
   └─ U7BotController                                    (runners/u7-bot) — закрывает U7BotAppMeta + U7BotActor
        ├─ StreamsController                            (runners/u7-bot) — реестр доменных сторис
-       ├─ CoursesController                            (runners/u7-bot) — реестр доменных сторис
+       ├─ SchoolBridgeController                       (runners/u7-bot) — мост `school`: «🏫 Школа» → беседа `dmg-ui`
+       ├─ CourseBridgeController                       (runners/u7-bot) — мост `course`: код `course:*` → экран `dmg-ui` по адресу
        ├─ LearningController                           (runners/u7-bot) — реестр доменных сторис
        ├─ MentorController                             (runners/u7-bot) — реестр доменных сторис
        ├─ QuestionnaireController                      (runners/u7-bot) — реестр стори анкеты

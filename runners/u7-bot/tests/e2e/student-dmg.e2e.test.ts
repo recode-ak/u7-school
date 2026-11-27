@@ -7,7 +7,6 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { CoursesController } from '../../src/controllers/courses/controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
@@ -78,7 +77,6 @@ async function createStandWithWorld(
     new StreamsController(),
     new LearningController(),
     new MentorController(),
-    new CoursesController(),
   ]);
   const mentor = await app.userByTelegramId(MENTOR_TG);
   return { app, transport, mentor };
