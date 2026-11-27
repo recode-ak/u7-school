@@ -25,6 +25,11 @@
 
 ---
 
+- [?] **Кандидат: модуль «Мой профиль» — «Отзывы мне» (S08) и экраны о себе**
+*Заготовка: [./roadmap/my-profile.md](./roadmap/my-profile.md)*
+
+---
+
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
 

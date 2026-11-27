@@ -135,6 +135,7 @@ describe('снимки примеров экранов набора', () => {
     [StreamInviteScreenDef, 'closed'],
     [ReviewHubScreenDef, 'empty'],
     [ReviewHubScreenDef, 'student'],
+    [ReviewHubScreenDef, 'completed'],
     [ReviewHubScreenDef, 'mixed'],
     [ReviewHubScreenDef, 'unnamedSubject'],
     [ReviewHubScreenDef, 'paged'],

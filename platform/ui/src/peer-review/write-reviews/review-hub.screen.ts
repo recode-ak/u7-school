@@ -157,6 +157,31 @@ export const ReviewHubScreenDef = ScreenDef.define({
       params: { page: 0 },
       data: { page: 0, pages: 1, cards: [STUDENT_CARD] },
     },
+    completed: {
+      label: 'Студент завершил',
+      description:
+        'Студент завершил поток: три адресата, один отзыв написан — переход в кампанию.',
+      params: { page: 0 },
+      data: {
+        page: 0,
+        pages: 1,
+        cards: [
+          {
+            campaignId: CAMPAIGN_A,
+            no: 1,
+            label: '1. JS Core — Поток 1',
+            title: STREAM_TITLE,
+            context: 'stream_fate',
+            myRole: 'subject',
+            subjectOutcome: 'completed_not_passed',
+            done: 1,
+            total: 3,
+            daysLeft: 5,
+            reviewed: false,
+          },
+        ],
+      },
+    },
     mixed: {
       label: 'Студент и ментор',
       description:
