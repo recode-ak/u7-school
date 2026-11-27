@@ -81,7 +81,8 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - [x] Task: Документы
     - [x] `queue.md` — п. 10а вычеркнут со ссылкой на итог; `tracks.md` — кандидат снят; ID `D-UI-N` в `conductor/` — после тега (DOC-07)
     - Кандидата `[?]` в `tracks.md` нет — снят при создании трека; ID в `summary.md` — D-UI-133, D-UI-134; ссылка очереди на `summary.md` — переводится на архив при архивации
-- [ ] Task: Финальный гейт — `CI=true bun test` в обоих репо против базовой линии, триаж по [workflow.md](../../workflow.md)
+- [x] Task: Финальный гейт — `CI=true bun test` в обоих репо против базовой линии, триаж по [workflow.md](../../workflow.md)
+    - u7-school `0f72535`: 3738 pass, 0 fail, 369 файлов — как база; `docs --check` — 107 документов без нарушений. `dmg-ui` `fff20ab`: 5752 pass, 0 fail, 298 файлов — как после Ф1. Красных нет — триаж не нужен
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: u7-school — подъём и документы' (Protocol in workflow.md)
 
 **Критерии приёмки:**
