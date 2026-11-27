@@ -42,14 +42,15 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - [x] Границы: `packages/core/src/graph/{ui-nodes,ui-props,ui-props.types,ui-graph-reader*}`, новый класс входов сторис (`DomainIds` для `id` события), версии поставщиков
     - [x] Правило общего экрана (Р-2), порядок записей (Р-5), список ломающихся тестов по прогону, вариант правки `example`
     - Принят без переписывания; ломается один тест (`ui-graph-provider.test.ts:257-279`), рукописных узлов `story` нет — пересмотр делает автор, DeepSeek — только версия
-- [ ] Task: Red-тесты (`dmg-test-designer`)
-    - [ ] Схема: узел `story` без `startsFrom` и запись с лишним ключом — отказ
-    - [ ] Виды входа: `entry` (с `name`), `notification` (с `event`), `action`, `redirect`; вход не в `start`; переходы внутри сторис, исход в свой экран и общий экран — не вход; пусто `[]`; порядок детерминирован
-    - [ ] `UiGraphReader.stories()` отдаёт `startsFrom` разобранным
-    - [ ] Запуск: красные по существу
-- [ ] Task: Реализация (автор, Opus) — класс входов, `UI_PROPS.story`, `UiStoryProps`, `UiNodes.storyNode`
-- [ ] Task: Пересмотр тестов с рукописными узлами `story` (DeepSeek flash, по списку брифа) — до зелёного `check` и `smoke`
-- [ ] Task: Ревью (`dmg-reviewer`) — 0 error; замечания закрыты
+- [x] Task: Red-тесты (`dmg-test-designer`) — коммит вместе с реализацией (`dmg-ui` `9e15bd7`)
+    - [x] Схема: узел `story` без `startsFrom` и запись с лишним ключом — отказ
+    - [x] Виды входа: `entry` (с `name`), `notification` (с `event`), `action`, `redirect`; вход не в `start`; переходы внутри сторис, исход в свой экран и общий экран — не вход; пусто `[]`; порядок детерминирован
+    - [x] `UiGraphReader.stories()` отдаёт `startsFrom` разобранным
+    - [x] Запуск: красные по существу — `bun test packages/core/src/graph`: 288 pass, 4 fail (нет модуля `ui-story-entries`, нет ключа `startsFrom`)
+- [x] Task: Реализация (автор, Opus) — класс входов, `UI_PROPS.story`, `UiStoryProps`, `UiNodes.storyNode` (`dmg-ui` `9e15bd7`)
+- [x] Task: Пересмотр тестов с рукописными узлами `story` (DeepSeek flash, по списку брифа) — до зелёного `check` и `smoke` (`dmg-ui` `9e15bd7`)
+    - Рукописных узлов нет; единственный тест (`ui-graph-provider.test.ts`, props `planTasks`) пересмотрел автор (Opus) в шаге реализации — DeepSeek не понадобился; `check` 5752 pass; `smoke` — в шаге версии
+- [x] Task: Ревью (`dmg-reviewer`) — 0 error; замечания закрыты (`dmg-ui` `9e15bd7`; 2 warning + 3 info исправлены, см. бриф)
 - [ ] Task: Документы (`documentarian`)
     - [ ] `D-UI-N` в `docs/decisions.md` (Р-1…Р-8, «Что сломано», «Переиграть»); уточнение строки узлов графа; описание вида узла `story` в `ui-kinds.ts`
     - [ ] Гайды, где «откуда вход» собирается обходом (`docs:impact`); `llms.txt` — если меняется оглавление

@@ -158,3 +158,32 @@
 ---
 
 ## Отчёты
+
+### Отчёт `dmg-test-designer` (Sonnet, red)
+
+- Файлы: `ui-story-entries.test.ts` (учебный набор на `ExampleStubUiAppDef` — шесть сторис; мини-сцены `UiScene`: `redirect`, `'back'`/`'home'`, исход в свой экран, общий экран + исход, вход не в `start`, действие снаружи на не-`start`, дедуп исходов и `links`, дедуп `entry` по `name`, порядок, несколько приложений через `UiGraphProvider`, проводка `UiNodes`), `ui-props.test.ts` (схема: принимает `[]` и четыре вида; отвергает без ключа, лишний ключ, `name` у `action`/`redirect`, `event` у `entry`, `entry` без `name`, `notification` без `event`, неизвестный `via`), `ui-graph-reader.test.ts` (`stories()` отдаёт `startsFrom`).
+- Red: `bun test packages/core/src/graph` — 288 pass, 4 fail (нет модуля `./ui-story-entries`, нет ключа). Отрицательные тесты схемы до реализации зелёные (строгий `strictObject` отвергает любой ключ) — содержательны после реализации.
+- Отклонения: файлов тестов схемы и читателя не было — созданы. Эскалаций нет.
+
+### Отчёт `dmg-ui-author` (Opus, реализация)
+
+- Файлы: `ui-story-entries.ts` (новый, класс `UiStoryEntries`), `ui-story-entries.types.ts` (новый, `UiStoryIncoming`), `ui-props.ts`, `ui-props.types.ts` (`UiStartsFromProps`), `ui-nodes.ts`; правка `ui-graph-provider.test.ts` — ожидание `startsFrom` `planTasks` из Def (хелпер теста `planTasksStartsFrom()`), имя теста «… и входы».
+- Отклонения: (1) `of()` возвращает изменяемый массив — `toEqual` в `ui-graph-reader.test.ts:33` с типом из схемы; поле `UiStoryProps.startsFrom` — `readonly`; (2) индекс «экран-цель → входящие переходы с условием отсева» вместо «экран → сторис»; условия Р-2 соблюдены; (3) `ids.target` = `ids.screen` для экранов набора, `orphan` не бывает; (4) комментарии переформулированы: `checks/core-import-scanner.test.ts` принимает `` `from` `` и следующую строку в обратных кавычках в комментарии за импорт.
+- Гейт оркестратора: `bun run check` — 5752 pass, 0 fail, 298 файлов (база 5728/295: +24 теста, +3 файла); `docs --check` чист.
+
+### Отчёт `dmg-reviewer` (Opus)
+
+Логика Р-2, Р-5, Р-6 — без замечаний; схема согласована с типом; рёбра, правила, `example`, каналы не тронуты.
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| TST-08 | `ui-story-entries.test.ts:410` | «props.startsFrom равен результату UiStoryEntries» — тавтология, проводку держит провайдер | warning |
+| TST-08 | `ui-graph-provider.test.ts:80-112` | хелпер `planTasksStartsFrom` повторяет правило класса и сортирует иначе | warning |
+| — | `ui-story-entries.ts:62`, `.types.ts:11` | проверка `source === story` и поле `source` мёртвые | info |
+| — | `ui-story-entries.ts:105` | отсев экранов вне набора (UI-22) не покрыт тестом | info |
+| TST-08 | `ui-story-entries.test.ts:347` | имя обещает «затем name», сцена этого не проверяет | info |
+| — | `ui-story-entries.test.ts:103` | `event` сверяется с `domain.event`, не с ребром — источник тот же, годится | info |
+
+Отклонения автора приняты. Обход сканера в комментариях — существующий долг DEBT-UI-61 (`debt.md:235` пакета), новой записи не нужно.
+
+**Решения оркестратора:** :410 — удалить; провайдер — ожидание `UiStoryEntries.of()` (проверка проводки), правило — явным списком в `ui-story-entries.test.ts`; мёртвую проверку `source` — удалить; тест отсева экрана вне набора — добавить; имя :347 — поправить; `event` — оставить.
