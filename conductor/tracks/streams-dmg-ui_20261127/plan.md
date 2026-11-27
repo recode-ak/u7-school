@@ -54,7 +54,8 @@
 
 ## Фаза 3: Программа модуля
 
-- [ ] Task: s0 (flash) — выжимка фазы (`stream-nav-resolver`, `view-stream.status-mark.test.ts`, `legacy-ui/content-nav`)
+- [x] Task: s0 (flash) — выжимка фазы (`stream-nav-resolver`, `view-stream.status-mark.test.ts`, `legacy-ui/content-nav`) — [slices/s0-f3.md](./slices/s0-f3.md) `897c8e9`
+- [~] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — `slices/f3.md`
 - [ ] Task: Red (`dmg-test-designer` Sonnet): проект → урок → шаг, листание соседей; студент — статусы и прогресс, тела только доступных; ментор — все шаги из снимка без статусов; прочие — заголовки; длинный шаг — CH-01
 - [ ] Task: Реализация (`dmg-ui-author` flash)
 - [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
