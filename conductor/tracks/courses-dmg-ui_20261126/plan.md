@@ -195,16 +195,16 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] `controllers/courses/**`, `course-nav-resolver`, `ui-spec.md`, `Routes.course.cancelWish*` (опция `courseController` в `create-ui-app.ts` с Ф6 — мост-контроллер, остаётся до снятия моста)
     - [x] `content-nav.md` — перенос к `legacy-ui/content-nav/`, потребители `learning` и `streams`
     - [x] Тесты: `tests/courses/*` и 11 e2e с `CoursesController` — пересмотр по TST-08, таблица «что защищал → где покрыто» в `summary.md`
-- [ ] Task: Данные (`dmg-data-keeper`, flash): якоря `course/course-catalog` в сессиях `data/bot/`, снимки `data/conversations/` — только чтение
+- [x] Task: Данные (`dmg-data-keeper`, flash): якоря `course/course-catalog` в сессиях `data/bot/`, снимки `data/conversations/` — только чтение — миграции нет (итог — `summary.md`, «Данные»)
 - [x] Task: Документы (оркестратор, скрипт замен)
     - [x] `controller-to-dmg-ui.md` (применение D-OS-8: уведомление со ссылкой, вход по адресу, выход с данными), `tasks-system.md`, C-DEBT-58 и долг проактива в `debt/code.md`, `controllers-transition.md` (переведён, ответы «Генератора фронта»), ссылки на `ui-spec.md` и `content-nav.md` в документах
     - [x] Роль `dmg-ui-author` — находки пилота (в репо пакета, если правка роли): правки нет — нарушения пилота (`git checkout -p` Ф1, код раньше тестов Ф4б / Ф5) идут против уже записанных правил общего блока
 - [x] Task: Приёмка документов — `documentarian` и свежий читатель параллельно (правки — оркестратор; вопросы на следующий контроллер — `controllers-transition.md` §2 «Решить в spec `peer-review`»)
-- [ ] Task: Финальный гейт
-    - [ ] `bun run check`, `CI=true bun test` — триаж красного, сравнение с базовой линией
-    - [ ] `arch:check`, `dmg:check`, `graph`
-    - [ ] `grep -rE "controllers/courses|CoursesController"` вне `conductor/archive` пуст
-- [ ] Task: `summary.md`: «было → стало», «чего мост не воспроизводит», TST-08, решения без ответа, чек-лист ручной проверки на тестовом мире (`bun run dev:fixtures`, `dev-persona.ts`), расклад для общего релиза (второй аккаунт для `/link` и менторов)
+- [x] Task: Финальный гейт (3735 pass, 0 fail — база 3683; граф 241 / 341 — база 195 / 252)
+    - [x] `bun run check`, `CI=true bun test` — триаж красного, сравнение с базовой линией
+    - [x] `arch:check`, `dmg:check`, `graph`
+    - [x] `grep -rE "controllers/courses|CoursesController"` вне `conductor/archive` пуст
+- [x] Task: `summary.md`: «было → стало», «чего мост не воспроизводит», TST-08, решения без ответа, чек-лист ручной проверки на тестовом мире (`bun run dev:fixtures`, `dev-persona.ts`), расклад для общего релиза (второй аккаунт для `/link` и менторов)
 - [ ] Task: Ревью Ф7 (`dmg-reviewer`, Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7' (Protocol in workflow.md)
 
