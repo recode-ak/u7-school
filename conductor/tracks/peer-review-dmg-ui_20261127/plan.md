@@ -22,13 +22,13 @@
 ## Фаза 1: Спайк «беседа и текст»
 
 - [x] Task: Базовая линия — `bun run check`, `CI=true bun test`; числа — в `summary.md` (51bdca9)
-- [ ] Task: Бриф Ф1–Ф2 (`dmg-tech-lead`): вопросы спайка, «было → стало», ID правил
-- [ ] Task: Спайк — одноразовый тест на `RuntimeKit` и беседе мессенджера, код выбрасывается
-    - [ ] а) действие `uc: createReview`: `campaignId`, `recipientId` — из адреса, `text` — от человека
-    - [ ] б) отказ схемы 10–3500 — переспрос без потери адреса и черновика
-    - [ ] в) экран-перезапись с длинным текущим текстом — CH-01, усечение
-    - [ ] г) черновик после `/start` в старое и возврата по ссылке — дефект ли самого `dmg-ui`
-- [ ] Task: Вывод спайка в бриф (да/нет по а–г); решение «Ф2б нужна или нет» (Р-4) записано
+- [x] Task: Бриф Ф1–Ф2 (`dmg-tech-lead`): вопросы спайка, «было → стало», ID правил — [slices/f1-f2-spike-domain.md](./slices/f1-f2-spike-domain.md)
+- [x] Task: Спайк — одноразовый тест на `RuntimeKit` и беседе мессенджера, код выбрасывается
+    - [x] а) действие `uc: createReview`: `campaignId`, `recipientId` — из адреса, `text` — от человека
+    - [x] б) отказ схемы 10–3500 — переспрос без потери адреса и черновика
+    - [x] в) экран-перезапись с длинным текущим текстом — CH-01, усечение
+    - [x] г) черновик после `/start` в старое и возврата по ссылке — дефект ли самого `dmg-ui`
+- [x] Task: Вывод спайка в бриф (да/нет по а–г); решение «Ф2б нужна или нет» (Р-4) записано
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Спайк' (Protocol in workflow.md)
 
 **Приёмка:** ответы а–г записаны в бриф; решение по Ф2б с причиной; базовая линия в `summary.md`.
@@ -39,7 +39,7 @@
 - [ ] Task: Реализация (`dmg-domain-author`, Р-10)
     - [ ] константы `REVIEW_TEXT_MIN_LENGTH` / `MAX_LENGTH` — в `contract`; `v.minLength`/`v.maxLength` у поля `text`
     - [ ] судьба `validText` и `TEXT_INVALID` — по брифу; удалённые тесты — строкой TST-08 «что защищал → где покрыто»
-    - [ ] `visible: true` у `createReview`, `getMyReview`, `getMyCampaigns`, `getCampaignRecipients` — если UI-11 требует потребителя в той же фазе, перенос в Ф3 (бриф)
+    - [-] ~~`visible: true` у четырёх UC~~ — перенесено в Ф3 (П-4 брифа: UI-11/UI-12, флаг и потребитель — в одном коммите)
     - [ ] комментарий-указатель у `listMyReviews` → `conductor/roadmap/my-profile.md`
     - [ ] тесты состава модуля (перечни UC, ошибок, `visible`) — по `grep` на все `*.test.ts`
 - [ ] Task: Ревью (`dmg-reviewer`)
@@ -47,9 +47,9 @@
 
 **Приёмка:** `CI=true bun test platform/domain/src/peer-review backend/peer-review` зелёный; пределы — одно число (в `contract`); поле `text` с `minLength`/`maxLength`; гейт зелёный.
 
-## Фаза 2б (условная): `dmg-ui`
+## Фаза 2б (условная): `dmg-ui` — не нужна
 
-Только если спайк Ф1 показал дефект самого пакета (Р-4). Иначе — вычеркнуть строкой в `summary.md`.
+Только если спайк Ф1 показал дефект самого пакета (Р-4). **Спайк дефекта не показал** (бриф, «Прототип»): фаза вычеркнута, строка — в `summary.md`.
 
 - [ ] Task: Бриф в репо `dmg-ui` (порядок — `conductor/architecture/platform-edit.md`), решение `D-UI-N`
 - [ ] Task: Red-тесты пакета, реализация, документы, пример учебного проекта
@@ -61,6 +61,7 @@
 ## Фаза 3: Описание и код — сторис `writeReviews`
 
 - [ ] Task: Бриф Ф3 (`dmg-tech-lead`): состав экранов, `leads`, перечень тестов, закрепляющих состав набора (`grep` по `*.test.ts`)
+- [ ] Task: `visible: true` у `createReview`, `getMyReview`, `getMyCampaigns`, `getCampaignRecipients` — в коммите с экранами-потребителями (П-4 брифа Ф1–Ф2)
 - [ ] Task: Каркас `dmg-core gen` (`platform/ui/src/peer-review/`, `frontend/peer-review/{logic,chat}`) вместе с первым экраном (пустой модуль — UI-37)
 - [ ] Task: Red (`dmg-test-designer`): `RuntimeKit` и снимки
     - [ ] хаб: страницы, возврат на ту же страницу, ✅, метрики `M/K (N дн.)`, тексты по паре «роль — исход»
