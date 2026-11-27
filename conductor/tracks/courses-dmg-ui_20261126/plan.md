@@ -131,7 +131,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] `check` и `smoke` пакета зелёные; версия — минорная
     - [x] Push и тег — разрешены заранее (указание Нурболата `i_rngds4c2xa`, 2026-11-27: «Комит, тег пуш разрешаю. Отдельного запроса не надо»)
     - [x] Подъём u7-school на новый тег, `bun install`, `dmg:sync`, `agents:sync`; `check` зелёный
-- [ ] Task: Перевод каталога на действия строки (`dmg-ui-author`, Sonnet): `open*` пяти экранов, код, снимки; ревью — Opus
+- [x] Task: Перевод каталога на действия строки (`dmg-ui-author`, Sonnet): `open*` пяти экранов, код, снимки; ревью — Opus — `32e8520b0`, правки ревью `1caa3f51e`; хвост — DISC-OS-7
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4б' (Protocol in workflow.md)
 
 Критерии приёмки Ф4б:
