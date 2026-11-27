@@ -9,8 +9,9 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
-import { ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 import { ReviewCard } from '../shared/review-card';
 import { reviewCount } from '../shared/review-data';
 import { STREAM_A, STREAM_TITLE } from '../shared/review-examples';
@@ -101,13 +102,7 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
       label: '⬅️ К потоку',
       description: 'Возврат в карточку потока.',
       hint: 'Вернуться к карточке потока',
-    },
-  },
-  exits: {
-    toStream: {
-      label: 'К потоку',
-      description: 'Человек вернулся в карточку потока.',
-      data: v.object({ streamId: F.uuid('потока') }),
+      to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
   },
   examples: {

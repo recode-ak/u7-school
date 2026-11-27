@@ -10,6 +10,7 @@ export const ListScopeFactsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ReviewArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({ scopeId: F.uuid('скоупа') }),
   output: v.object({

@@ -8,7 +8,8 @@ import {
   ReviewInputScreenDef,
   SchoolHubScreenDef,
   SchoolReviewsScreenDef,
-  ScopeReviewsScreenDef,
+  StreamCardScreenDef,
+  StreamCatalogScreenDef,
   StreamInviteScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
@@ -41,21 +42,6 @@ const exitOf = (screen: string, exit: string, data?: unknown) => ({
 });
 
 describe('LegacyExits', () => {
-  test('хаб → «streams»: принят, собеседнику передача в каталог потоков', async () => {
-    const handoffs = new Handoffs();
-
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(HUB, 'streams'),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: 'stream:catalog:list',
-    });
-  });
-
   test('хаб → «mainMenu»: принят, собеседнику передача в главное меню', async () => {
     const handoffs = new Handoffs();
 
@@ -76,6 +62,7 @@ describe('LegacyExits', () => {
     ['желания модуля', ModuleWishScreenDef],
     ['приглашения на поток', StreamInviteScreenDef],
     ['хаба отзывов', ReviewHubScreenDef],
+    ['каталога потоков', StreamCatalogScreenDef],
   ] as const;
 
   for (const [title, screen] of MAIN_MENU_SCREENS) {
@@ -94,6 +81,41 @@ describe('LegacyExits', () => {
       });
     });
   }
+
+  const STREAM_EXITS = [
+    ['program', `stream:view-stream:program:${STREAM_ID}`],
+    ['students', `mentor:monitor:students:${STREAM_ID}`],
+    ['enroll', `stream:view-stream:enroll:${STREAM_ID}`],
+  ] as const;
+
+  for (const [exit, code] of STREAM_EXITS) {
+    test(`карточка потока → «${exit}» с потоком: передача в экран старого механизма`, async () => {
+      const handoffs = new Handoffs();
+
+      const accepted = await exitsOf(handoffs).accept(
+        exitOf(ids.screen(StreamCardScreenDef), exit, { streamId: STREAM_ID }),
+        testTrace(),
+      );
+
+      expect(accepted).toBe(true);
+      expect(handoffs.take(PEER)).toEqual({ to: 'legacy', code });
+    });
+  }
+
+  test('карточка потока → «myStreams»: передача в список потоков ментора', async () => {
+    const handoffs = new Handoffs();
+
+    const accepted = await exitsOf(handoffs).accept(
+      exitOf(ids.screen(StreamCardScreenDef), 'myStreams'),
+      testTrace(),
+    );
+
+    expect(accepted).toBe(true);
+    expect(handoffs.take(PEER)).toEqual({
+      to: 'legacy',
+      code: 'mentor:my-streams:list',
+    });
+  });
 
   test('желание курса → «questionnaire» с курсом: передача на продолжение анкеты курса', async () => {
     const handoffs = new Handoffs();
@@ -127,45 +149,6 @@ describe('LegacyExits', () => {
       to: 'legacy',
       code: `stream:view-stream:enroll:${STREAM_ID}`,
     });
-  });
-
-  test('отзывы потока → «toStream» с потоком: передача в карточку потока', async () => {
-    const handoffs = new Handoffs();
-
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(ids.screen(ScopeReviewsScreenDef), 'toStream', {
-        streamId: STREAM_ID,
-      }),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: `stream:view-stream:view:${STREAM_ID}`,
-    });
-  });
-
-  test('отзывы потока → «toStream» без данных или с данными не по схеме: не принят, передачи нет', async () => {
-    const handoffs = new Handoffs();
-    const exits = exitsOf(handoffs);
-    const scope = ids.screen(ScopeReviewsScreenDef);
-
-    const answers = [
-      await exits.accept(exitOf(scope, 'toStream'), testTrace()),
-      await exits.accept(exitOf(scope, 'toStream', {}), testTrace()),
-      await exits.accept(
-        exitOf(scope, 'toStream', { streamId: 'не-uuid' }),
-        testTrace(),
-      ),
-      await exits.accept(
-        exitOf(scope, 'toStream', { streamId: 'a:b' }),
-        testTrace(),
-      ),
-    ];
-
-    expect(answers).toEqual([false, false, false, false]);
-    expect(handoffs.take(PEER)).toBeUndefined();
   });
 
   test('ввод отзыва → «sent» и «updated»: не принят — их исполняет беседа, передачи нет', async () => {

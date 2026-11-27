@@ -16,6 +16,7 @@ export const CompleteStreamUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: StreamArDef,
   callers: ['user'],
+  visible: true,
   policy: StreamPolicy.rules.canManage,
   rules: [StreamRules.rules.studentsSettled],
   input: v.object({ streamId: F.uuid('потока') }),

@@ -1,10 +1,11 @@
-import { StoryDef } from 'dmg-ui';
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story';
 import { ScopeReviewsScreenDef } from './scope-reviews.screen';
 
 /**
- * Прочитать отзывы потока: один экран, исход — возврат в карточку потока,
- * которую принимает мост старого механизма. Входы — ссылка уведомления и
- * код адреса.
+ * Прочитать отзывы потока: один экран, возврат в карточку потока —
+ * структурный переход, поэтому связь `leads` на `viewStream`. Входы — ссылка
+ * уведомления и код адреса.
  */
 export const ReadScopeReviewsStoryDef = StoryDef.define({
   name: 'readScopeReviews',
@@ -16,11 +17,6 @@ export const ReadScopeReviewsStoryDef = StoryDef.define({
   goal: 'чтобы увидеть, как участники потока оценивают учёбу и друг друга',
   start: ScopeReviewsScreenDef,
   screens: [ScopeReviewsScreenDef],
-  outcomes: {
-    toStream: {
-      label: 'К потоку',
-      description: 'Человек вернулся в карточку потока.',
-      exits: [ScopeReviewsScreenDef.exits.toStream],
-    },
-  },
+  outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef],
 });

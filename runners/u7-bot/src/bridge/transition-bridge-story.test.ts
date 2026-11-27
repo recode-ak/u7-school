@@ -17,7 +17,8 @@ const STALE_BUTTON =
 
 // Мост на боевой сборке бота: переходы в обе стороны, сдвиг штампа,
 // закрытый экран школы, команды и текст при каждом механизме, порядок двух
-// апдейтов чата, перезапуск, dev-чат, лог без данных.
+// апдейтов чата, перезапуск, dev-чат, лог без данных. Выход хаба в старый
+// механизм — «↩️ Главное меню».
 
 const KNOWN = 1001;
 const OTHER = 1002;
@@ -67,19 +68,6 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(world.dialogOf(KNOWN)?.path).toBe(ANCHOR);
   });
 
-  test('обратно к потокам: хаб погашен строкой «Вы выбрали: 📚 Потоки», каталог старого — новым сообщением', async () => {
-    await enterSchool(guest);
-
-    const hub = await guest.press('📚 Потоки');
-
-    const retired = lineOf(guest, hub.message_id);
-    expect(retired?.text.endsWith('-----\nВы выбрали: 📚 Потоки')).toBe(true);
-    expect(retired?.keyboard).toEqual([]);
-    expect(guest.last().message_id).toBe(hub.message_id + 1);
-    expect(guest.last().text).toContain('Потоки курсов');
-    expect(world.dialogOf(KNOWN)?.path).toBe('stream/catalog');
-  });
-
   test('обратно в меню: «↩️ Главное меню» хаба — хаб погашен строкой выбора, короткое меню старого', async () => {
     await enterSchool(guest);
 
@@ -92,20 +80,6 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(retired?.keyboard).toEqual([]);
     expect(guest.last().text).toContain('*Главное меню*');
     expect(world.dialogOf(KNOWN)?.path).toBe('app/menu');
-  });
-
-  test('«⬅️ Назад в школу» каталога: каталог погашен маркером, хаб — новым сообщением', async () => {
-    await enterSchool(guest);
-    await guest.press('📚 Потоки');
-
-    const catalog = await guest.press('⬅️ Назад в школу');
-
-    const retired = lineOf(guest, catalog.message_id);
-    expect(retired?.text.endsWith('Вы выбрали: ⬅️ Назад в школу')).toBe(true);
-    expect(retired?.keyboard).toEqual([]);
-    expect(guest.last().message_id).toBeGreaterThan(catalog.message_id);
-    expect(guest.last().text).toContain(HUB_TITLE);
-    expect(world.dialogOf(KNOWN)?.path).toBe(ANCHOR);
   });
 
   test('сдвиг штампа: кнопка прежнего меню после входа в школу — «Экран устарел», хаб второй раз не отправлен', async () => {
@@ -135,17 +109,17 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(world.lastAnswer()).toBe(STALE);
   });
 
-  test('ссылка закрытого хаба после «📚 Потоки» — «кнопка устарела» с подсказкой /start, каталог старого жив, путь старой сессии прежний', async () => {
+  test('ссылка закрытого хаба после «↩️ Главное меню» — «кнопка устарела» с подсказкой /start, главное меню старого живо, путь старой сессии прежний', async () => {
     await enterSchool(guest);
     const hub = guest.last();
-    await guest.press('📚 Потоки');
+    await guest.press('↩️ Главное меню');
 
     await guest.tap(buttonData(hub, '💬 Отзывы'), hub.message_id);
 
     expect(world.lastAnswer()).toBe(STALE_BUTTON);
-    expect(guest.last().text).toContain('Потоки курсов');
+    expect(guest.last().text).toContain('*Главное меню*');
     expect(guest.last().keyboard.flat()).not.toEqual([]);
-    expect(world.dialogOf(KNOWN)?.path).toBe('stream/catalog');
+    expect(world.dialogOf(KNOWN)?.path).toBe('app/menu');
   });
 
   test('/start при живом экране школы — приветствие старого с меню', async () => {
@@ -263,7 +237,7 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(guest.last().text).toBe('Выберите вариант.');
   });
 
-  test('перезапуск посреди школы: кнопка прежнего меню — «Экран устарел», «📚 Потоки» — каталог', async () => {
+  test('перезапуск посреди школы: кнопка прежнего меню — «Экран устарел», «↩️ Главное меню» хаба — главное меню старого', async () => {
     const menu = await enterSchool(guest);
     world = await world.restart();
     guest = world.person(KNOWN);
@@ -271,23 +245,23 @@ describe('Мост: переходы старый механизм ↔ бесе�
     await guest.tap(buttonData(menu, '🏫 Школа'), menu.message_id);
     expect(world.lastAnswer()).toBe(STALE);
 
-    await guest.press('📚 Потоки');
-    expect(guest.last().text).toContain('Потоки курсов');
-    expect(world.dialogOf(KNOWN)?.path).toBe('stream/catalog');
+    await guest.press('↩️ Главное меню');
+    expect(guest.last().text).toContain('*Главное меню*');
+    expect(world.dialogOf(KNOWN)?.path).toBe('app/menu');
   });
 
   test('лог моста и беседы без данных: ни telegramId, ни текстов, ни callback_data', async () => {
     await enterSchool(guest);
     const hub = guest.last();
-    await guest.press('📚 Потоки');
+    await guest.press('↩️ Главное меню');
 
     const dump = JSON.stringify(world.logger.records);
     expect(dump).not.toContain(String(KNOWN));
     expect(dump).not.toContain(HUB_TITLE);
-    expect(dump).not.toContain('Потоки');
+    expect(dump).not.toContain('Главное меню');
     expect(dump).not.toContain(buttonData(hub, '💬 Отзывы'));
     expect(dump).not.toContain('school:hub:open');
-    expect(dump).not.toContain('stream:catalog:list');
+    expect(dump).not.toContain('app:main-menu');
   });
 
   test('чужая кнопка: ссылка беседы другого собеседника в моём чате — «кнопка устарела», хаб другого не открыт', async () => {
@@ -343,16 +317,16 @@ describe('Мост: подмена личности в dev-чате', () => {
     await world.cleanup();
   });
 
-  test('персона в dev-чате: хаб и каталог — в dev-чате, беседа — по персоне', async () => {
+  test('персона в dev-чате: хаб и главное меню — в dev-чате, беседа — по персоне', async () => {
     const persona = DEV_PERSONAS[0]?.telegramId;
     if (persona === undefined) throw new Error('персон нет');
     const dev = world.person(DEV_TG);
 
     await enterSchool(dev);
     expect(dev.last().text).toContain(HUB_TITLE);
-    await dev.press('📚 Потоки');
+    await dev.press('↩️ Главное меню');
 
-    expect(dev.last().text).toContain('Потоки курсов');
+    expect(dev.last().text).toContain('*Главное меню*');
     expect(world.person(persona).lines()).toEqual([]);
     const file = createHash('sha256').update(String(persona)).digest('hex');
     expect(existsSync(join(world.conversations, `${file}.json`))).toBe(true);

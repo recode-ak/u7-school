@@ -4,6 +4,7 @@ import {
   SchoolHubScreenDef,
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
+  StreamCatalogScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -23,7 +24,7 @@ export class SchoolHubScreenCode extends ScreenCode<Hub> {
     community: { done: () => SchoolCommunityScreenDef.at({}) },
     info: { done: () => SchoolInfoScreenDef.at({}) },
     reviews: { done: () => SchoolReviewsScreenDef.at({ page: 0 }) },
-    streams: { done: () => SchoolHubScreenDef.exits.streams.with() },
+    streams: { done: () => StreamCatalogScreenDef.at({}) },
     mainMenu: { done: () => SchoolHubScreenDef.exits.mainMenu.with() },
   };
 

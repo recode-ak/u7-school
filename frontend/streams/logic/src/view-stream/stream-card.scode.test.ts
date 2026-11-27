@@ -1,0 +1,519 @@
+import { describe, expect, test } from 'bun:test';
+import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
+import {
+  CompleteStreamUcDef,
+  StreamErrors,
+  StudentErrors,
+} from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { StreamCardScreenDef } from '@u7-scl/ui';
+import { CoreErrors } from 'dmg-core';
+import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import {
+  MENTOR,
+  MENTOR_NAME,
+  MODULE,
+  MODULE_TITLE,
+  movedTo,
+  refuse,
+  START,
+  StreamsWorld,
+  streamId,
+  streamOf,
+  subjectContext,
+  VIEWER,
+} from '../streams-world.test-kit';
+
+// Код карточки потока: данные собираются из шести чтений, права и признаки
+// набора — только из ответа `getStream` и `getActiveStudent` (DOM-18), модуль,
+// ментор и отзывы — необязательные строки. Транзит рантайма (переход, выход,
+// подтверждение) проверен здесь один раз на модуль.
+
+const trace = requestTrace('r-act');
+const STREAM = streamId(1);
+const OTHER = streamId(2);
+
+/** Поток набора с отзывами и тремя студентами, включая ушедшего. */
+const world = () =>
+  new StreamsWorld()
+    .withStream(streamOf(1))
+    .withMembers(STREAM, ['active', 'abandoned', 'advanced'])
+    .withReviews(STREAM, 2);
+
+/** Ментор потока: права управления заданы ответом `getStream`. */
+const managed = (extra: Parameters<typeof streamOf>[1] = {}) =>
+  new StreamsWorld().withStream(
+    streamOf(1, {
+      canManage: true,
+      status: 'enrollment',
+      canActivate: true,
+      ...extra,
+    }),
+  );
+
+const open = (kit: RuntimeKit, subject = VIEWER, id = STREAM) =>
+  kit.runtime.open(
+    StreamCardScreenDef.at({ streamId: id }),
+    RuntimeKit.options(subjectContext(subject)),
+  );
+
+type Opened = Awaited<ReturnType<typeof open>>;
+
+const actionNames = (screen: Opened) =>
+  screen.view().actions.map((action) => action.name);
+
+const actionOf = (screen: Opened, name: string) =>
+  screen.view().actions.find((action) => action.name === name);
+
+const callsOf = (kit: RuntimeKit, uc: string) =>
+  kit.ucs.calls.filter((call) => call.uc === uc);
+
+describe('карточка потока — данные', () => {
+  test('зритель: название, описание, ментор, старт, студенты, статус, модуль, отзывы и признаки из ответов чтений', async () => {
+    const kit = world().kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toStrictEqual({
+      title: 'Поток 1',
+      description: 'Описание потока 1',
+      mentorName: MENTOR_NAME,
+      startDate: START,
+      studentsCount: 3,
+      statusLabel: '🟡 Набор открыт',
+      moduleTitle: MODULE_TITLE,
+      hasReviews: true,
+      isEnrolling: true,
+      canManage: false,
+      canActivate: false,
+      canComplete: false,
+      canArchive: false,
+    });
+    expect(callsOf(kit, 'getModule').map((call) => call.input)).toEqual([
+      { moduleId: MODULE },
+    ]);
+    expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+      { userIds: [MENTOR] },
+    ]);
+    expect(callsOf(kit, 'listScopeFacts').map((call) => call.input)).toEqual([
+      { scopeId: STREAM },
+    ]);
+    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
+      { userId: VIEWER },
+    ]);
+  });
+
+  test('подпись статуса — по статусу потока: идёт, завершён, в архиве', async () => {
+    const labels = [];
+    for (const status of ['active', 'completed', 'archived'] as const) {
+      const kit = new StreamsWorld()
+        .withStream(streamOf(1, { status, isEnrolling: false }))
+        .kit();
+      labels.push(
+        (
+          (await open(kit)).view().data as {
+            statusLabel: string;
+          }
+        ).statusLabel,
+      );
+    }
+
+    expect(labels).toEqual([
+      '🔵 Идёт обучение',
+      '🟢 Завершён',
+      '⚫ Архивирован',
+    ]);
+  });
+
+  test('отказ getModule (модуль не виден) — строки модуля нет, карточка открыта', async () => {
+    const kit = world().kit();
+    kit.ucs.answer(
+      GetModuleUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({
+          rule: 'canSeeUnpublished',
+          denyMessage: 'Нет',
+        }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect('moduleTitle' in (screen.view().data as object)).toBe(false);
+  });
+
+  test('профиля ментора нет — строки ментора нет, карточка открыта', async () => {
+    const screen = await open(world().withoutMentor().kit());
+
+    expect(screen.view().status).toBe('ready');
+    expect('mentorName' in (screen.view().data as object)).toBe(false);
+  });
+
+  test('отказ чтения профиля ментора — строки ментора нет, карточка открыта', async () => {
+    const kit = world().kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect('mentorName' in (screen.view().data as object)).toBe(false);
+  });
+
+  test('отказ чтения фактов отзывов — как «отзывов нет»', async () => {
+    const kit = world().kit();
+    kit.ucs.answer(
+      ListScopeFactsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({ hasReviews: false });
+    expect(actionNames(screen)).not.toContain('reviews');
+  });
+
+  test('поток не найден — экран закрыт отказом с кодом потока', async () => {
+    const screen = await open(world().kit(), VIEWER, streamId(9));
+
+    expect(screen.view()).toMatchObject({
+      status: 'refused',
+      refusal: { code: 'STREAM_NOT_FOUND' },
+    });
+  });
+});
+
+describe('карточка потока — действия по ролям', () => {
+  test('зритель: программа, детали, студенты, отзывы и «Записаться» — доступна', async () => {
+    const screen = await open(world().kit());
+
+    expect(actionNames(screen)).toEqual([
+      'program',
+      'details',
+      'students',
+      'reviews',
+      'enroll',
+      'mainMenu',
+    ]);
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test('студент этого потока: «Записаться» скрыта', async () => {
+    const kit = world().withActive(VIEWER, STREAM).kit();
+
+    const screen = await open(kit);
+
+    expect(actionNames(screen)).toEqual([
+      'program',
+      'details',
+      'students',
+      'reviews',
+      'mainMenu',
+    ]);
+    expect(screen.view().data).toMatchObject({ activeStreamId: STREAM });
+  });
+
+  test('студент другого потока: «Записаться» отключена с причиной', async () => {
+    const kit = world().withStream(streamOf(2)).withActive(VIEWER, OTHER).kit();
+
+    const screen = await open(kit);
+
+    expect(actionNames(screen)).toContain('enroll');
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.ALREADY_STUDYING.label,
+    });
+  });
+
+  test('ответ без потока (поле stream пусто, запись есть) — «Записаться» отключена по потоку записи', async () => {
+    const kit = world().withActive(VIEWER, OTHER).kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({ activeStreamId: OTHER });
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.ALREADY_STUDYING.label,
+    });
+  });
+
+  test('набор закрыт: «Записаться» отключена причиной домена', async () => {
+    const kit = new StreamsWorld()
+      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.ENROLLMENT_CLOSED.label,
+    });
+  });
+
+  test('без отзывов «💬 Отзывы» скрыта', async () => {
+    const screen = await open(new StreamsWorld().withStream(streamOf(1)).kit());
+
+    expect(screen.view().data).toMatchObject({ hasReviews: false });
+    expect(actionNames(screen)).toEqual([
+      'program',
+      'details',
+      'students',
+      'enroll',
+      'mainMenu',
+    ]);
+  });
+
+  test('ментор набора: запуск и «К моим потокам», «Записаться» скрыта', async () => {
+    const screen = await open(managed().kit(), MENTOR);
+
+    expect(actionNames(screen)).toEqual([
+      'program',
+      'details',
+      'students',
+      'activate',
+      'myStreams',
+      'mainMenu',
+    ]);
+  });
+
+  test('ментор идущего потока: только «Завершить»', async () => {
+    const world = managed({
+      status: 'active',
+      isEnrolling: false,
+      canActivate: false,
+      canComplete: true,
+    });
+
+    const screen = await open(world.kit(), MENTOR);
+
+    expect(actionNames(screen)).toEqual([
+      'program',
+      'details',
+      'students',
+      'complete',
+      'myStreams',
+      'mainMenu',
+    ]);
+  });
+
+  test('ментор завершённого потока: только «В архив»', async () => {
+    const world = managed({
+      status: 'completed',
+      isEnrolling: false,
+      canActivate: false,
+      canArchive: true,
+    });
+
+    const screen = await open(world.kit(), MENTOR);
+
+    expect(actionNames(screen)).toEqual([
+      'program',
+      'details',
+      'students',
+      'archive',
+      'myStreams',
+      'mainMenu',
+    ]);
+  });
+});
+
+describe('карточка потока — переходы и выходы', () => {
+  test('«Программа», «Студенты» и «Записаться» — выходы с потоком', async () => {
+    const kit = world().kit();
+
+    const outcomes = [];
+    for (const action of ['program', 'students', 'enroll']) {
+      // Выход закрывает экземпляр: на каждое действие — свой.
+      const screen = await open(kit);
+      outcomes.push(await screen.act({ action, revision: 1, trace }));
+    }
+
+    expect(outcomes).toEqual([
+      { kind: 'exited', exit: 'program', data: { streamId: STREAM } },
+      { kind: 'exited', exit: 'students', data: { streamId: STREAM } },
+      { kind: 'exited', exit: 'enroll', data: { streamId: STREAM } },
+    ]);
+  });
+
+  test('«К моим потокам» — выход без данных', async () => {
+    const screen = await open(managed().kit(), MENTOR);
+
+    const outcome = await screen.act({
+      action: 'myStreams',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'exited', exit: 'myStreams' });
+  });
+
+  test('«Главное меню» — выход без данных', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({
+      action: 'mainMenu',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
+  });
+
+  test('«Детали» — переход на детали этого потока', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({ action: 'details', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('streamDetails', { streamId: STREAM }));
+  });
+
+  test('«Отзывы» — переход на первую карточку отзывов потока', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({ action: 'reviews', revision: 1, trace });
+
+    expect(outcome).toEqual(
+      movedTo('scopeReviews', { streamId: STREAM, page: 0 }),
+    );
+  });
+});
+
+describe('карточка потока — запуск, завершение, архив', () => {
+  test('«Запустить» — без подтверждения, поток идёт, экран тот же с новыми действиями', async () => {
+    const kit = managed().kit();
+    const screen = await open(kit, MENTOR);
+
+    const outcome = await screen.act({
+      action: 'activate',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'activateStream').map((call) => call.input)).toEqual([
+      { streamId: STREAM },
+    ]);
+    expect(screen.view().data).toMatchObject({
+      statusLabel: '🔵 Идёт обучение',
+      isEnrolling: false,
+    });
+    expect(actionNames(screen)).toContain('complete');
+    expect(actionNames(screen)).not.toContain('activate');
+  });
+
+  test('«Завершить» — сначала подтверждение без вызова, с подтверждением поток завершён', async () => {
+    const kit = managed({
+      status: 'active',
+      isEnrolling: false,
+      canActivate: false,
+      canComplete: true,
+    }).kit();
+    const screen = await open(kit, MENTOR);
+
+    const asked = await screen.act({ action: 'complete', revision: 1, trace });
+
+    expect(asked).toEqual({
+      kind: 'confirm',
+      label: '⚠️ Завершить поток?',
+      description:
+        'Это действие остановит обучение для всех студентов. Поток нельзя будет перезапустить.',
+    });
+    expect(callsOf(kit, 'completeStream')).toEqual([]);
+
+    const done = await screen.act({
+      action: 'complete',
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
+
+    expect(done).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'completeStream').map((call) => call.input)).toEqual([
+      { streamId: STREAM },
+    ]);
+    expect(screen.view().data).toMatchObject({
+      statusLabel: '🟢 Завершён',
+      canComplete: false,
+      canArchive: true,
+    });
+  });
+
+  test('«В архив» — сначала подтверждение без вызова, с подтверждением поток в архиве', async () => {
+    const kit = managed({
+      status: 'completed',
+      isEnrolling: false,
+      canActivate: false,
+      canArchive: true,
+    }).kit();
+    const screen = await open(kit, MENTOR);
+
+    const asked = await screen.act({ action: 'archive', revision: 1, trace });
+
+    expect(asked).toEqual({
+      kind: 'confirm',
+      label: '⚠️ Отправить поток в архив?',
+      description:
+        'Поток будет скрыт из витрины. Студенты потеряют доступ к обучению.',
+    });
+    expect(callsOf(kit, 'archiveStream')).toEqual([]);
+
+    const done = await screen.act({
+      action: 'archive',
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
+
+    expect(done).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'archiveStream').map((call) => call.input)).toEqual([
+      { streamId: STREAM },
+    ]);
+    expect(screen.view().data).toMatchObject({
+      statusLabel: '⚫ Архивирован',
+      canArchive: false,
+    });
+    expect(actionNames(screen)).not.toContain('archive');
+  });
+
+  test('отказ «студенты без исхода» — текст причины показан, экран и данные прежние', async () => {
+    const kit = managed({
+      status: 'active',
+      isEnrolling: false,
+      canActivate: false,
+      canComplete: true,
+    }).kit();
+    kit.ucs.answer(
+      CompleteStreamUcDef,
+      refuse(
+        StreamErrors.STUDENTS_IN_PROGRESS.make({
+          pending: [{ userId: VIEWER, status: 'active' }],
+        }),
+      ),
+    );
+    const screen = await open(kit, MENTOR);
+    const before = screen.view().data;
+
+    const outcome = await screen.act({
+      action: 'complete',
+      confirmed: true,
+      revision: 1,
+      trace,
+    });
+
+    if (outcome.kind !== 'refused') throw new Error(`исход ${outcome.kind}`);
+    expect(outcome.refusal.code).toBe('STREAM_STUDENTS_IN_PROGRESS');
+    expect(outcome.refusal.text).toContain('есть студенты без исхода');
+    expect(screen.view().data).toEqual(before);
+    expect(screen.view().revision).toBe(1);
+  });
+});

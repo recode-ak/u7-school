@@ -34,7 +34,8 @@ import { PeerReviewTestSet } from '../peer-review-test-set.test-kit';
 // Шапка повода — поток, ментор и срок учёбы: со старта потока до итога
 // (открытия кампании). Статус адресата: субъект — исход кампании,
 // одногруппник — статус в потоке сейчас.
-// Листание — свой адрес от фактического номера, «К потоку» — выход.
+// Листание — свой адрес от фактического номера, «К потоку» — переход на
+// карточку потока.
 
 const trace = requestTrace('r-act');
 
@@ -459,7 +460,7 @@ describe('отзывы потока — порядок и номер', () => {
   });
 });
 
-describe('отзывы потока — листание и выход', () => {
+describe('отзывы потока — листание и переход к потоку', () => {
   const three = () => kitOf([{}, {}, {}]);
 
   test('первая из трёх — «След.» и «К потоку»', async () => {
@@ -500,7 +501,7 @@ describe('отзывы потока — листание и выход', () => {
     });
   });
 
-  test('«К потоку» — выход toStream с потоком из адреса', async () => {
+  test('«К потоку» — moved на карточку потока из адреса', async () => {
     const screen = await open(three(), 1);
 
     const outcome = await screen.act({
@@ -510,9 +511,11 @@ describe('отзывы потока — листание и выход', () => {
     });
 
     expect(outcome).toEqual({
-      kind: 'exited',
-      exit: 'toStream',
-      data: { streamId: STREAM_1 },
+      kind: 'moved',
+      address: {
+        screen: 'openSchoolUi/streams/streamCard',
+        params: { streamId: STREAM_1 },
+      },
     });
   });
 });

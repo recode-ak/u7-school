@@ -7,7 +7,7 @@ import {
   GetStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { ScopeReviewsScreenDef } from '@u7-scl/ui';
+import { ScopeReviewsScreenDef, StreamCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -26,7 +26,8 @@ type Screen = typeof ScopeReviewsScreenDef;
  * открывает карточку своего отзыва. Повод, состав потока (только для
  * адресата-одногруппника) и имена читаются по показанному отзыву; поток
  * адреса — шапка повода. Листание —
- * свой адрес от фактического номера, возврат — выход `toStream`.
+ * свой адрес от фактического номера, возврат — переход `toStream` в карточку
+ * потока.
  */
 export class ScopeReviewsScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
@@ -46,9 +47,7 @@ export class ScopeReviewsScreenCode extends ScreenCode<Screen> {
     },
     toStream: {
       done: ({ params }) =>
-        ScopeReviewsScreenDef.exits.toStream.with({
-          streamId: params.streamId,
-        }),
+        StreamCardScreenDef.at({ streamId: params.streamId }),
     },
   };
 

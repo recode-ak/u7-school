@@ -8,12 +8,13 @@ import type { SchoolFacts } from '../school-facts.types';
 import { SchoolTestSet } from '../school-test-set.test-kit';
 
 // Код хаба школы: имена менторов — декоративная строка, её
-// отсутствие или отказ чтения хаб не закрывают; действия ведут на сведения и
-// отзывы, выходы `streams` и `mainMenu` закрывают сторис.
+// отсутствие или отказ чтения хаб не закрывают; действия ведут на сведения,
+// сообщество, отзывы и каталог потоков, выход `mainMenu` закрывает сторис.
 
 const INFO_ID = 'openSchoolUi/school/schoolInfo';
 const COMMUNITY_ID = 'openSchoolUi/school/schoolCommunity';
 const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
+const STREAMS_ID = 'openSchoolUi/streams/streamCatalog';
 const trace = requestTrace('r-act');
 
 const kitOf = (facts: SchoolFacts = SCHOOL_FACTS) =>
@@ -144,12 +145,15 @@ describe('хаб школы — действия', () => {
     });
   });
 
-  test('«Потоки» — exited с выходом streams', async () => {
+  test('«Потоки» — moved на каталог потоков без флагов', async () => {
     const hub = await readyHub();
 
     const outcome = await hub.act({ action: 'streams', revision: 1, trace });
 
-    expect(outcome).toEqual({ kind: 'exited', exit: 'streams' });
+    expect(outcome).toEqual({
+      kind: 'moved',
+      address: { screen: STREAMS_ID, params: {} },
+    });
   });
 
   test('«Главное меню» — exited с выходом mainMenu', async () => {

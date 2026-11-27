@@ -157,6 +157,25 @@
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.11.0",
       },
     },
+    "frontend/streams/chat": {
+      "name": "@u7-scl/fe-streams-chat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.11.0",
+      },
+    },
+    "frontend/streams/logic": {
+      "name": "@u7-scl/fe-streams",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.10.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.11.0",
+      },
+    },
     "platform/domain": {
       "name": "@u7-scl/domain",
       "version": "0.1.0",
@@ -213,6 +232,8 @@
         "@u7-scl/fe-peer-review-chat": "workspace:*",
         "@u7-scl/fe-school": "workspace:*",
         "@u7-scl/fe-school-chat": "workspace:*",
+        "@u7-scl/fe-streams": "workspace:*",
+        "@u7-scl/fe-streams-chat": "workspace:*",
         "@u7-scl/kernel": "workspace:*",
         "@u7-scl/ui": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.10.0",
@@ -335,6 +356,10 @@
     "@u7-scl/fe-school": ["@u7-scl/fe-school@workspace:frontend/school/logic"],
 
     "@u7-scl/fe-school-chat": ["@u7-scl/fe-school-chat@workspace:frontend/school/chat"],
+
+    "@u7-scl/fe-streams": ["@u7-scl/fe-streams@workspace:frontend/streams/logic"],
+
+    "@u7-scl/fe-streams-chat": ["@u7-scl/fe-streams-chat@workspace:frontend/streams/chat"],
 
     "@u7-scl/kernel": ["@u7-scl/kernel@workspace:platform/kernel"],
 

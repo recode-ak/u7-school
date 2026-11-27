@@ -1,6 +1,7 @@
 import { coursesChatViews } from '@u7-scl/fe-courses-chat';
 import { peerReviewChatViews } from '@u7-scl/fe-peer-review-chat';
 import { schoolChatViews } from '@u7-scl/fe-school-chat';
+import { streamsChatViews } from '@u7-scl/fe-streams-chat';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppChatViews } from 'dmg-ui/chat-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
@@ -15,6 +16,7 @@ export class OpenSchoolBotViews {
       schoolChatViews,
       coursesChatViews,
       peerReviewChatViews,
+      streamsChatViews,
     ]);
   }
 
@@ -24,6 +26,7 @@ export class OpenSchoolBotViews {
       schoolChatViews,
       coursesChatViews,
       peerReviewChatViews,
+      streamsChatViews,
     ]);
   }
 }

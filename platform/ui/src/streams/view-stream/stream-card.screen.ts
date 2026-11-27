@@ -1,0 +1,227 @@
+import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
+import {
+  ActivateStreamUcDef,
+  ArchiveStreamUcDef,
+  CompleteStreamUcDef,
+  GetActiveStudentUcDef,
+  GetStreamMembersUcDef,
+  GetStreamUcDef,
+} from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
+import { StreamCardFields } from '../shared/stream-data';
+import { StreamDetailsScreenDef } from './stream-details.screen';
+
+const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
+const OTHER_STREAM = 'e1a2b3c4-5555-4a5b-8c6d-7e8f90a1b205';
+
+/** Старт потока примеров: 01.09.2026 09:00 UTC. */
+const START = Date.UTC(2026, 8, 1, 9, 0);
+
+/** Поля карточки потока примеров. */
+const CARD = {
+  title: 'Fullstack JavaScript — осень',
+  description:
+    'Девять недель практики: от синтаксиса до первого проекта в команде.',
+  mentorName: 'Алексей Ментор',
+  startDate: START,
+  studentsCount: 8,
+  statusLabel: '🔵 Идёт обучение',
+  moduleTitle: 'Fullstack JavaScript',
+  hasReviews: true,
+  isEnrolling: false,
+  canManage: false,
+  canActivate: false,
+  canComplete: false,
+  canArchive: false,
+} as const;
+
+/**
+ * Карточка потока: описание, ментор, старт, студенты, отзывы и действия по
+ * правам. Признаки и статус — из ответа `GetStreamUcDef`, живая запись — из
+ * `GetActiveStudentUcDef`; экран их не пересчитывает (D-72).
+ *
+ * @see ./stream-card.scode.test.ts
+ */
+export const StreamCardScreenDef = ScreenDef.define({
+  name: 'streamCard',
+  label: 'Карточка потока',
+  description:
+    'Поток: описание, ментор, старт, студенты, отзывы и действия по правам — запись, программа, детали, запуск, завершение и архив.',
+  hint: 'Что за поток, кто ведёт и как записаться',
+  params: v.strictObject({
+    streamId: F.uuid('потока'),
+  }),
+  reads: [
+    GetStreamUcDef,
+    GetStreamMembersUcDef,
+    GetUsersByIdsUcDef,
+    GetModuleUcDef,
+    ListScopeFactsUcDef,
+    GetActiveStudentUcDef,
+  ],
+  data: v.object(StreamCardFields),
+  actions: {
+    program: {
+      label: '📖 Программа модуля',
+      description: 'Программа модуля потока.',
+      hint: 'Посмотри, что учат в этом потоке',
+    },
+    details: {
+      label: '📋 Детали',
+      description: 'Цель, результат, правила и дополнительная информация.',
+      hint: 'Цель, результат и правила потока',
+      to: (): readonly AnyScreenDef[] => [StreamDetailsScreenDef],
+    },
+    students: {
+      label: '👥 Студенты',
+      description: 'Публичный список студентов потока с прогрессом.',
+      hint: 'Кто учится в потоке и как продвигается',
+    },
+    reviews: {
+      label: '💬 Отзывы',
+      description: 'Отзывы участников потока.',
+      hint: 'Что участники потока пишут друг о друге',
+      to: (): readonly AnyScreenDef[] => [ScopeReviewsScreenDef],
+    },
+    enroll: {
+      label: '📝 Записаться',
+      description:
+        'Запись на поток; кодовое слово спрашивается на следующем шаге.',
+      hint: 'Записаться на этот поток',
+    },
+    activate: {
+      label: '🚀 Запустить',
+      description: 'Переводит поток из набора в идущие.',
+      hint: 'Начать обучение: поток перейдёт из набора в идущие',
+      uc: ActivateStreamUcDef,
+    },
+    complete: {
+      label: '✅ Завершить',
+      description: 'Завершает поток, когда у каждого студента есть исход.',
+      hint: 'Закрыть обучение в потоке',
+      uc: CompleteStreamUcDef,
+      confirm: {
+        label: '⚠️ Завершить поток?',
+        description:
+          'Это действие остановит обучение для всех студентов. Поток нельзя будет перезапустить.',
+      },
+    },
+    archive: {
+      label: '📁 В архив',
+      description: 'Убирает завершённый поток из витрины.',
+      hint: 'Убрать завершённый поток из витрины',
+      uc: ArchiveStreamUcDef,
+      confirm: {
+        label: '⚠️ Отправить поток в архив?',
+        description:
+          'Поток будет скрыт из витрины. Студенты потеряют доступ к обучению.',
+      },
+    },
+    myStreams: {
+      label: '📋 Мои потоки',
+      description: 'Список потоков ментора.',
+      hint: 'Вернуться к списку своих потоков',
+    },
+    mainMenu: {
+      label: '↩️ Главное меню',
+      description: 'Возврат в главное меню.',
+      hint: 'Вернуться в главное меню и выбрать другой раздел',
+    },
+  },
+  exits: {
+    program: {
+      label: 'К программе модуля',
+      description: 'Человек пошёл смотреть программу модуля потока.',
+      data: v.object({ streamId: F.uuid('потока') }),
+    },
+    students: {
+      label: 'К студентам',
+      description: 'Человек пошёл смотреть публичный список студентов потока.',
+      data: v.object({ streamId: F.uuid('потока') }),
+    },
+    enroll: {
+      label: 'К записи',
+      description: 'Человек пошёл записываться на поток.',
+      data: v.object({ streamId: F.uuid('потока') }),
+    },
+    myStreams: {
+      label: 'К моим потокам',
+      description: 'Ментор пошёл к списку своих потоков.',
+    },
+    mainMenu: {
+      label: 'В главное меню',
+      description: 'Человек вернулся в главное меню из карточки потока.',
+    },
+  },
+  examples: {
+    viewer: {
+      label: 'Зритель',
+      description:
+        'Права нет, живой записи нет: записаться можно, менторских действий нет.',
+      params: { streamId: OTHER_STREAM },
+      data: {
+        ...CARD,
+        statusLabel: '🟡 Набор открыт',
+        isEnrolling: true,
+        studentsCount: 0,
+      },
+    },
+    enrolled: {
+      label: 'Студент этого потока',
+      description: 'Живая запись в этом потоке — «Записаться» скрыта.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        statusLabel: '🟡 Набор открыт',
+        isEnrolling: true,
+        activeStreamId: STREAM,
+      },
+    },
+    otherStream: {
+      label: 'Студент другого потока',
+      description:
+        'Живая запись в другом потоке — «Записаться» отключена с причиной.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        statusLabel: '🟡 Набор открыт',
+        isEnrolling: true,
+        activeStreamId: OTHER_STREAM,
+      },
+    },
+    mentor: {
+      label: 'Ментор потока',
+      description:
+        'Права управления: запуск, завершение, архив и «Мои потоки»; записи нет.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        statusLabel: '🟡 Набор открыт',
+        isEnrolling: true,
+        canManage: true,
+        canActivate: true,
+        canComplete: false,
+        canArchive: false,
+      },
+    },
+    longDescription: {
+      label: 'Длинное описание',
+      description:
+        'Худший случай длины описания: представление обрезает текст по лимиту сообщения.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        description:
+          `${'Девять недель практики и работы в команде. '.repeat(100)}`.slice(
+            0,
+            4000,
+          ),
+      },
+    },
+  },
+});

@@ -21,6 +21,8 @@
     "@u7-scl/fe-peer-review-chat": "workspace:*",
     "@u7-scl/fe-school": "workspace:*",
     "@u7-scl/fe-school-chat": "workspace:*",
+    "@u7-scl/fe-streams": "workspace:*",
+    "@u7-scl/fe-streams-chat": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
     "@u7-scl/ui": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.10.0",

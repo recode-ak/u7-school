@@ -1,6 +1,7 @@
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamCatalogScreenDef } from '../../streams/browse-streams/stream-catalog.screen';
 import { SchoolCommunityScreenDef } from './school-community.screen';
 import { SchoolInfoScreenDef } from './school-info.screen';
 import { SchoolReviewsScreenDef } from './school-reviews.screen';
@@ -16,8 +17,8 @@ const HUB_EXAMPLE = {
 };
 
 /**
- * Хаб школы: визитная карточка, имена менторов;
- * переходы на сведения, отзывы и сообщество, выходы к потокам и в главное меню.
+ * Хаб школы: визитная карточка, имена менторов; переходы на каталог потоков,
+ * сведения, отзывы и сообщество, выход в главное меню.
  */
 export const SchoolHubScreenDef = ScreenDef.define({
   name: 'schoolHub',
@@ -37,6 +38,8 @@ export const SchoolHubScreenDef = ScreenDef.define({
     streams: {
       label: '📚 Потоки',
       description: 'Каталог потоков школы.',
+      hint: 'Какие потоки идут в школе и на какой можно записаться',
+      to: (): readonly AnyScreenDef[] => [StreamCatalogScreenDef],
     },
     reviews: {
       label: '💬 Отзывы',
@@ -62,10 +65,6 @@ export const SchoolHubScreenDef = ScreenDef.define({
     },
   },
   exits: {
-    streams: {
-      label: 'К потокам',
-      description: 'Человек пошёл выбирать поток школы.',
-    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню.',

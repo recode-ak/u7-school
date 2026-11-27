@@ -405,7 +405,7 @@ describe('ссылки на экраны (критерий 5)', () => {
     await guest.say('/link');
 
     expect(guest.last().text).toContain(
-      'Ссылку можно получить только на экранах школы, курсов и отзывов',
+      'Ссылку можно получить только на экранах школы, потоков, курсов и отзывов',
     );
     expect(guest.last().text).not.toContain(LINK_PREFIX);
   });

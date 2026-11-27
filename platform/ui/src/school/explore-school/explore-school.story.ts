@@ -1,10 +1,14 @@
-import { StoryDef } from 'dmg-ui';
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { BrowseStreamsStoryDef } from '../../streams/browse-streams/browse-streams.story';
 import { SchoolCommunityScreenDef } from './school-community.screen';
 import { SchoolHubScreenDef } from './school-hub.screen';
 import { SchoolInfoScreenDef } from './school-info.screen';
 import { SchoolReviewsScreenDef } from './school-reviews.screen';
 
-/** Сторис «Знакомство со школой»: хаб, сведения, отзывы и сообщество; исходы — потоки и главное меню. */
+/**
+ * Сторис «Знакомство со школой»: хаб, сведения, отзывы и сообщество; из хаба
+ * человек уходит в каталог потоков — связь `leads`; исход — главное меню.
+ */
 export const ExploreSchoolStoryDef = StoryDef.define({
   name: 'exploreSchool',
   label: 'Знакомство со школой',
@@ -21,15 +25,11 @@ export const ExploreSchoolStoryDef = StoryDef.define({
     SchoolCommunityScreenDef,
   ],
   outcomes: {
-    streams: {
-      label: 'К потокам',
-      description: 'Человек пошёл выбирать поток школы.',
-      exits: [SchoolHubScreenDef.exits.streams],
-    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню.',
       exits: [SchoolHubScreenDef.exits.mainMenu],
     },
   },
+  leads: (): readonly AnyStoryDef[] => [BrowseStreamsStoryDef],
 });

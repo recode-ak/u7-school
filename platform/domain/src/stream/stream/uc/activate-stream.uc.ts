@@ -16,6 +16,7 @@ export const ActivateStreamUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: StreamArDef,
   callers: ['user'],
+  visible: true,
   policy: StreamPolicy.rules.canManage,
   input: v.object({ streamId: F.uuid('потока') }),
   output: v.pipe(v.optional(v.object({})), v.description('Без данных')),

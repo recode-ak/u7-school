@@ -1,0 +1,157 @@
+import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
+import {
+  GetActiveStudentUcDef,
+  GetStreamMembersUcDef,
+  GetStreamUcDef,
+  StudentErrors,
+} from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import {
+  ScopeReviewsScreenDef,
+  StreamCardScreenDef,
+  StreamDetailsScreenDef,
+} from '@u7-scl/ui';
+import { type DomainError, ok, type Result } from 'dmg-core';
+import {
+  type ActionSteps,
+  Availability,
+  type AvailabilityFns,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+  type StepContext,
+  type Transition,
+} from 'dmg-ui';
+import { StreamStatusMarks } from '../shared/stream-status';
+import type { StreamsSubject } from '../shared/streams-subject';
+
+type Card = typeof StreamCardScreenDef;
+
+/** Ответ управления: тот же адрес — экран остаётся и перечитывает данные. */
+const stay = ({ params }: StepContext<Card, undefined>): Transition =>
+  StreamCardScreenDef.at({ streamId: params.streamId });
+
+/**
+ * Код карточки потока: права, признаки и статус — из ответа `GetStreamUcDef`,
+ * живая запись — `GetActiveStudentUcDef`; экран их не пересчитывает (D-72).
+ * Отказ `GetStreamUcDef` закрывает экран, отказ декоративных чтений — нет.
+ *
+ * @see ./stream-card.scode.test.ts
+ */
+export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
+  override readonly actions: Partial<ActionSteps<Card, StreamsSubject>> = {
+    program: {
+      done: ({ params }) =>
+        StreamCardScreenDef.exits.program.with({
+          streamId: params.streamId,
+        }),
+    },
+    details: {
+      done: ({ params }) =>
+        StreamDetailsScreenDef.at({ streamId: params.streamId }),
+    },
+    students: {
+      done: ({ params }) =>
+        StreamCardScreenDef.exits.students.with({
+          streamId: params.streamId,
+        }),
+    },
+    reviews: {
+      done: ({ params }) =>
+        ScopeReviewsScreenDef.at({ streamId: params.streamId, page: 0 }),
+    },
+    enroll: {
+      done: ({ params }) =>
+        StreamCardScreenDef.exits.enroll.with({ streamId: params.streamId }),
+    },
+    activate: {
+      command: ({ params }) => ({ streamId: params.streamId }),
+      done: stay,
+    },
+    complete: {
+      command: ({ params }) => ({ streamId: params.streamId }),
+      done: stay,
+    },
+    archive: {
+      command: ({ params }) => ({ streamId: params.streamId }),
+      done: stay,
+    },
+    myStreams: { done: () => StreamCardScreenDef.exits.myStreams.with() },
+    mainMenu: { done: () => StreamCardScreenDef.exits.mainMenu.with() },
+  };
+
+  override readonly availability: Partial<
+    AvailabilityFns<Card, StreamsSubject>
+  > = {
+    reviews: ({ data }) =>
+      data.hasReviews ? Availability.yes() : Availability.hidden(),
+    enroll: ({ params, data }) => {
+      if (data.canManage || data.activeStreamId === params.streamId) {
+        return Availability.hidden();
+      }
+      if (!data.isEnrolling) {
+        return Availability.disabled(StudentErrors.ENROLLMENT_CLOSED.label);
+      }
+      if (data.activeStreamId !== undefined) {
+        return Availability.disabled(StudentErrors.ALREADY_STUDYING.label);
+      }
+      return Availability.yes();
+    },
+    activate: ({ data }) =>
+      data.canActivate ? Availability.yes() : Availability.hidden(),
+    complete: ({ data }) =>
+      data.canComplete ? Availability.yes() : Availability.hidden(),
+    archive: ({ data }) =>
+      data.canArchive ? Availability.yes() : Availability.hidden(),
+    myStreams: ({ data }) =>
+      data.canManage ? Availability.yes() : Availability.hidden(),
+  };
+
+  override async load({
+    params,
+    read,
+    context,
+  }: LoadContext<Card, StreamsSubject>): Promise<
+    Result<DataOf<Card>, DomainError>
+  > {
+    const subject = context.subject;
+    if (subject === undefined) throw new Error('streamCard без субъекта');
+
+    const stream = await read(GetStreamUcDef, { streamId: params.streamId });
+    if (!stream.ok) return stream;
+    const value = stream.value;
+
+    const members = await read(GetStreamMembersUcDef, {
+      streamId: params.streamId,
+    });
+    const mentor = await read(GetUsersByIdsUcDef, {
+      userIds: [value.mentorId],
+    });
+    const module = await read(GetModuleUcDef, { moduleId: value.moduleId });
+    const facts = await read(ListScopeFactsUcDef, { scopeId: params.streamId });
+    const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
+
+    const mentorName = mentor.ok ? mentor.value[0]?.name : undefined;
+    const activeStreamId = active.ok
+      ? active.value.student?.streamId
+      : undefined;
+
+    return ok({
+      title: value.title,
+      description: value.description,
+      ...(mentorName === undefined ? {} : { mentorName }),
+      startDate: value.startDate,
+      studentsCount: members.ok ? (members.value?.students.length ?? 0) : 0,
+      statusLabel: StreamStatusMarks.label(value.status),
+      ...(module.ok ? { moduleTitle: module.value.title } : {}),
+      hasReviews: facts.ok && facts.value.hasReviews,
+      isEnrolling: value.isEnrolling,
+      canManage: value.canManage,
+      canActivate: value.canActivate,
+      canComplete: value.canComplete,
+      canArchive: value.canArchive,
+      ...(activeStreamId === undefined ? {} : { activeStreamId }),
+    });
+  }
+}

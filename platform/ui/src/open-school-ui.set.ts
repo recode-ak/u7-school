@@ -3,6 +3,7 @@ import { UiSetDef } from 'dmg-ui';
 import { CoursesUiModuleDef } from './courses/courses.ui-module';
 import { PeerReviewUiModuleDef } from './peer-review/peer-review.ui-module';
 import { SchoolUiModuleDef } from './school/school.ui-module';
+import { StreamsUiModuleDef } from './streams/streams.ui-module';
 
 /** Набор UI платформы поверх доменного приложения `open-school` (D-OS-7). */
 export const OpenSchoolUiSetDef = UiSetDef.define({
@@ -10,5 +11,10 @@ export const OpenSchoolUiSetDef = UiSetDef.define({
   label: 'UI платформы',
   description: 'Набор UI-модулей поверх доменного приложения платформы.',
   app: OpenSchoolAppDef,
-  modules: [SchoolUiModuleDef, CoursesUiModuleDef, PeerReviewUiModuleDef],
+  modules: [
+    SchoolUiModuleDef,
+    CoursesUiModuleDef,
+    StreamsUiModuleDef,
+    PeerReviewUiModuleDef,
+  ],
 });

@@ -48,4 +48,10 @@ export { SchoolHubScreenDef } from './school/explore-school/school-hub.screen';
 export { SchoolInfoScreenDef } from './school/explore-school/school-info.screen';
 export { SchoolReviewsScreenDef } from './school/explore-school/school-reviews.screen';
 export { SchoolUiModuleDef } from './school/school.ui-module';
+export { BrowseStreamsStoryDef } from './streams/browse-streams/browse-streams.story';
+export { StreamCatalogScreenDef } from './streams/browse-streams/stream-catalog.screen';
+export { StreamsUiModuleDef } from './streams/streams.ui-module';
+export { StreamCardScreenDef } from './streams/view-stream/stream-card.screen';
+export { StreamDetailsScreenDef } from './streams/view-stream/stream-details.screen';
+export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
 // gen:exports

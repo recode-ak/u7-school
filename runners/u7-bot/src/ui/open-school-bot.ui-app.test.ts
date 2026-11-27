@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   ExploreSchoolStoryDef,
   OpenSchoolUiSetDef,
-  ReadScopeReviewsStoryDef,
   SchoolHubScreenDef,
   WriteReviewsStoryDef,
 } from '@u7-scl/ui';
@@ -10,17 +9,17 @@ import { StoryTree, UiIds } from 'dmg-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 
 // Дерево и исходы приложения школы — по D-UI-101: сторис `exploreSchool`
-// (экраны без своего `access` и второго входа), её исходы — выходы хаба в
-// старый механизм, подсказки — текст для человека (D-UI-100). Корни дерева
-// отзывов — `writeReviews` и `readScopeReviews` без связей: входы в них —
-// ссылки уведомлений. Совпадение исходов с кодом моста проверяет тест файла
-// `bridge/bridge.const.ts`: каналу `ui/` запрещено выходить относительным
-// путём за свой каталог (D-OS-7).
+// (экраны без своего `access` и второго входа) ведёт цепочкой связей в каталог
+// потоков, карточку потока и отзывы потока; её исход — выход хаба в главное
+// меню старого механизма, подсказки — текст для человека (D-UI-100). Корень
+// `writeReviews` без связей: вход в него — ссылка уведомления. Совпадение
+// исходов с кодом моста проверяет тест файла `bridge/bridge.const.ts`: каналу
+// `ui/` запрещено выходить относительным путём за свой каталог (D-OS-7).
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` без связей, `answerInvite` и `browseCourses` с желаниями, `writeReviews` и `readScopeReviews` без связей', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков и отзывов, `answerInvite` и `browseCourses` с желаниями, `writeReviews` без связей', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -29,12 +28,24 @@ describe('дерево приложения `openSchoolBot`', () => {
       'answerInvite',
       'browseCourses',
       'writeReviews',
+    ]);
+    expect(roots[0]).toMatchObject({ id: ids.story(ExploreSchoolStoryDef) });
+    expect(roots[0]?.children.map((child) => child.name)).toEqual([
+      'browseStreams',
+    ]);
+    const catalog = roots[0]?.children[0];
+    expect(catalog?.children.map((child) => child.name)).toEqual([
+      'viewStream',
+    ]);
+    const card = catalog?.children[0];
+    expect(card?.children.map((child) => child.name)).toEqual([
       'readScopeReviews',
     ]);
-    expect(roots[0]).toMatchObject({
-      id: ids.story(ExploreSchoolStoryDef),
-      children: [],
-    });
+    const reviews = card?.children[0];
+    expect(reviews?.children.map((child) => child.name)).toEqual([
+      'viewStream',
+    ]);
+    expect(reviews?.children[0]?.again).toBe(true);
     expect(roots[1]?.children.map((child) => child.name)).toEqual([
       'wishCourse',
       'wishModule',
@@ -46,20 +57,13 @@ describe('дерево приложения `openSchoolBot`', () => {
       id: ids.story(WriteReviewsStoryDef),
       children: [],
     });
-    expect(roots[4]).toMatchObject({
-      id: ids.story(ReadScopeReviewsStoryDef),
-      children: [],
-    });
     expect(tree.omitted()).toEqual([]);
   });
 });
 
 describe('исходы сторис `exploreSchool`', () => {
-  test('ключи исходов — `streams` и `mainMenu` в порядке объявления', () => {
-    expect(Object.keys(ExploreSchoolStoryDef.outcomes)).toEqual([
-      'streams',
-      'mainMenu',
-    ]);
+  test('исход один — `mainMenu`: в потоки хаб ведёт переходом, не выходом', () => {
+    expect(Object.keys(ExploreSchoolStoryDef.outcomes)).toEqual(['mainMenu']);
   });
 
   test('`after` в исходе не задан — цель исхода оставляет платформа', () => {
@@ -83,6 +87,7 @@ describe('подсказки для человека (D-UI-100)', () => {
     );
 
     expect(doors.map((action) => action.name)).toEqual([
+      'streams',
       'reviews',
       'community',
       'info',

@@ -27,6 +27,8 @@ export const Routes = {
     catalogList: 'stream:catalog:list',
     /** Экран потока: обработчик в view-stream стори streams-контроллера */
     view: (streamId: string) => `stream:view-stream:view:${streamId}`,
+    /** Программа модуля потока: обработчик в view-stream стори streams-контроллера */
+    program: (streamId: string) => `stream:view-stream:program:${streamId}`,
     /** Запись на поток: обработчик в view-stream стори streams-контроллера */
     enroll: (streamId: string) => `stream:view-stream:enroll:${streamId}`,
     /** Самовыход из invite-проактива: обработчик в inactivity стори (FR-4) */
@@ -35,6 +37,13 @@ export const Routes = {
     /** Снятие с учёбы из invite-проактива: inactivity стори (FR-5) */
     inactivityMarkAbandoned: (studentId: string) =>
       `stream:inactivity:mark-abandoned:${studentId}`,
+  },
+  mentor: {
+    /** Публичный список студентов потока: обработчик в monitor стори mentor-контроллера */
+    monitorStudents: (streamId: string) =>
+      `mentor:monitor:students:${streamId}`,
+    /** Список потоков ментора: обработчик в my-streams стори mentor-контроллера */
+    myStreams: 'mentor:my-streams:list',
   },
   course: {
     /** Запись на модуль: код кнопок `learning`, его разбирает мост `course` */

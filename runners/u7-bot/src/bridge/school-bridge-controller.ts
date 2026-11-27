@@ -56,7 +56,7 @@ export class SchoolBridgeController extends U7BotController {
       reaction: 'stop',
       response: {
         notify: {
-          text: md`🔗 Ссылку можно получить только на экранах школы, курсов и отзывов\\.`,
+          text: md`🔗 Ссылку можно получить только на экранах школы, потоков, курсов и отзывов\\.`,
         },
       },
     };

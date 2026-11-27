@@ -1,6 +1,7 @@
 import { coursesCodes } from '@u7-scl/fe-courses';
 import { peerReviewCodes } from '@u7-scl/fe-peer-review';
 import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
+import { streamsCodes } from '@u7-scl/fe-streams';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { AppCodeLoaders, type CodeLoaders } from 'dmg-ui';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
@@ -26,6 +27,11 @@ export class OpenSchoolBotCodes {
   }
 
   private static modules(facts: SchoolFacts): readonly CodeLoaders[] {
-    return [SchoolCodes.of(facts), coursesCodes(), peerReviewCodes()];
+    return [
+      SchoolCodes.of(facts),
+      coursesCodes(),
+      streamsCodes(),
+      peerReviewCodes(),
+    ];
   }
 }

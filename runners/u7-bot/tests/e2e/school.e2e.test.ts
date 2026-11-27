@@ -3,7 +3,7 @@ import { BridgeWorld } from '../helpers/bridge-world';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 // Сквозной путь школы на боевой сборке моста: старое меню → хаб беседы →
-// отзывы → листание → потоки старого → хаб → главное меню. Экраны и ветки
+// отзывы → листание → каталог потоков беседы → хаб → главное меню. Экраны и ветки
 // школы покрывают `runners/u7-bot/src/ui/open-school-bot-screens.test.ts` и снимки; здесь —
 // проводка домена и фикстур мира до экрана и переходы между механизмами.
 
@@ -64,7 +64,7 @@ describe('E2E: школа на мосте перехода', () => {
     await world.cleanup();
   });
 
-  test('сквозной: меню → хаб → отзывы → листание → потоки → хаб → главное меню', async () => {
+  test('сквозной: меню → хаб → отзывы → листание → каталог потоков → хаб → главное меню', async () => {
     world = await BridgeWorld.create('school-e2e');
     const guest = world.person(GUEST_TG);
 
@@ -95,18 +95,11 @@ describe('E2E: школа на мосте перехода', () => {
     );
 
     await guest.press('Назад');
-    const school = guest.last();
+    expect(guest.last().text).toContain('U7 School');
     await guest.press('📚 Потоки');
-    const retired = guest
-      .lines()
-      .find((l) => l.message_id === school.message_id);
-    expect(retired?.text.endsWith('Вы выбрали: 📚 Потоки')).toBe(true);
-    expect(retired?.keyboard).toEqual([]);
-    expect(guest.last().text).toContain('Потоки курсов');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('stream/catalog');
+    expect(guest.last().text).toContain('📚 Потоки курсов');
 
-    const catalog = await guest.press('⬅️ Назад в школу');
-    expect(guest.last().message_id).toBeGreaterThan(catalog.message_id);
+    await guest.press('Назад');
     expect(guest.last().text).toContain('U7 School');
 
     const lastHub = await guest.press('↩️ Главное меню');

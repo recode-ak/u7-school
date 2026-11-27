@@ -6,7 +6,8 @@ import {
   ReviewHubScreenDef,
   ReviewInputScreenDef,
   SchoolHubScreenDef,
-  ScopeReviewsScreenDef,
+  StreamCardScreenDef,
+  StreamCatalogScreenDef,
   StreamInviteScreenDef,
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
@@ -100,13 +101,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
   string,
   ReadonlyMap<string, LegacyExitCode>
 > = new Map<string, ReadonlyMap<string, LegacyExitCode>>([
-  [
-    ids.screen(SchoolHubScreenDef),
-    new Map([
-      ['streams', () => Routes.stream.catalogList],
-      ['mainMenu', toMainMenu],
-    ]),
-  ],
+  [ids.screen(SchoolHubScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(CourseCardScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(ModuleWishScreenDef), new Map([['mainMenu', toMainMenu]])],
   [
@@ -136,20 +131,39 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
       ['mainMenu', toMainMenu],
     ]),
   ],
-  [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(StreamCatalogScreenDef), new Map([['mainMenu', toMainMenu]])],
   [
-    ids.screen(ScopeReviewsScreenDef),
+    ids.screen(StreamCardScreenDef),
     new Map([
       [
-        'toStream',
+        'program',
         ExitCodeById.of(
-          ScopeReviewsScreenDef.exits.toStream.data,
+          StreamCardScreenDef.exits.program.data,
           'streamId',
-          Routes.stream.view,
+          Routes.stream.program,
         ),
       ],
+      [
+        'students',
+        ExitCodeById.of(
+          StreamCardScreenDef.exits.students.data,
+          'streamId',
+          Routes.mentor.monitorStudents,
+        ),
+      ],
+      [
+        'enroll',
+        ExitCodeById.of(
+          StreamCardScreenDef.exits.enroll.data,
+          'streamId',
+          Routes.stream.enroll,
+        ),
+      ],
+      ['myStreams', () => Routes.mentor.myStreams],
+      ['mainMenu', toMainMenu],
     ]),
   ],
+  [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**
