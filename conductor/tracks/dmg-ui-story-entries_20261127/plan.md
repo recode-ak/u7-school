@@ -69,7 +69,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - версия `0.11.0`, `D-UI-N` записан, `grep DISC-UI-9 discussion.md` пуст;
 - тег `v0.11.0` поставлен с подтверждения Нурболата.
 
-## Фаза 2: u7-school — подъём и документы
+## Фаза 2: u7-school — подъём и документы [checkpoint: 08a32cc]
 
 - [x] Task: Подъём `dmg-ui` (DeepSeek flash) (87c44d1)
     - [x] `#v0.11.0` во всех `package.json`, где объявлен пакет (`git grep -l '"dmg-ui": "git+ssh'`); `bun install`; при изменении поставки — `bun run dmg:sync`, `bun run agents:sync`
@@ -83,7 +83,7 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - Кандидата `[?]` в `tracks.md` нет — снят при создании трека; ID в `summary.md` — D-UI-133, D-UI-134; ссылка очереди на `summary.md` — переводится на архив при архивации
 - [x] Task: Финальный гейт — `CI=true bun test` в обоих репо против базовой линии, триаж по [workflow.md](../../workflow.md)
     - u7-school `0f72535`: 3738 pass, 0 fail, 369 файлов — как база; `docs --check` — 107 документов без нарушений. `dmg-ui` `fff20ab`: 5752 pass, 0 fail, 298 файлов — как после Ф1. Красных нет — триаж не нужен
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: u7-school — подъём и документы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: u7-school — подъём и документы' (Protocol in workflow.md) (08a32cc, Автопилот)
 
 **Критерии приёмки:**
 - везде `#v0.11.0`; `bun run check` u7-school зелёный;
