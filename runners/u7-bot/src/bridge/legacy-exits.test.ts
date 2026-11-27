@@ -10,7 +10,9 @@ import {
   SchoolReviewsScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamEnrolledScreenDef,
   StreamInviteScreenDef,
+  StreamLeftScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
 import { UiIds } from 'dmg-ui';
@@ -63,6 +65,8 @@ describe('LegacyExits', () => {
     ['приглашения на поток', StreamInviteScreenDef],
     ['хаба отзывов', ReviewHubScreenDef],
     ['каталога потоков', StreamCatalogScreenDef],
+    ['«Вы записаны»', StreamEnrolledScreenDef],
+    ['«Вы покинули учёбу»', StreamLeftScreenDef],
   ] as const;
 
   for (const [title, screen] of MAIN_MENU_SCREENS) {
@@ -82,24 +86,22 @@ describe('LegacyExits', () => {
     });
   }
 
-  const STREAM_EXITS = [
-    ['students', `mentor:monitor:students:${STREAM_ID}`],
-    ['enroll', `stream:view-stream:enroll:${STREAM_ID}`],
-  ] as const;
+  test('карточка потока → «students» с потоком: передача в монитор студентов старого механизма', async () => {
+    const handoffs = new Handoffs();
 
-  for (const [exit, code] of STREAM_EXITS) {
-    test(`карточка потока → «${exit}» с потоком: передача в экран старого механизма`, async () => {
-      const handoffs = new Handoffs();
+    const accepted = await exitsOf(handoffs).accept(
+      exitOf(ids.screen(StreamCardScreenDef), 'students', {
+        streamId: STREAM_ID,
+      }),
+      testTrace(),
+    );
 
-      const accepted = await exitsOf(handoffs).accept(
-        exitOf(ids.screen(StreamCardScreenDef), exit, { streamId: STREAM_ID }),
-        testTrace(),
-      );
-
-      expect(accepted).toBe(true);
-      expect(handoffs.take(PEER)).toEqual({ to: 'legacy', code });
+    expect(accepted).toBe(true);
+    expect(handoffs.take(PEER)).toEqual({
+      to: 'legacy',
+      code: `mentor:monitor:students:${STREAM_ID}`,
     });
-  }
+  });
 
   test('карточка потока → «myStreams»: передача в список потоков ментора', async () => {
     const handoffs = new Handoffs();
@@ -133,23 +135,6 @@ describe('LegacyExits', () => {
     });
   });
 
-  test('приглашение → «enroll» с потоком: передача на запись на поток', async () => {
-    const handoffs = new Handoffs();
-
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(ids.screen(StreamInviteScreenDef), 'enroll', {
-        streamId: STREAM_ID,
-      }),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: `stream:view-stream:enroll:${STREAM_ID}`,
-    });
-  });
-
   test('ввод отзыва → «sent» и «updated»: не принят — их исполняет беседа, передачи нет', async () => {
     const handoffs = new Handoffs();
     const exits = exitsOf(handoffs);
@@ -168,7 +153,6 @@ describe('LegacyExits', () => {
     const handoffs = new Handoffs();
     const exits = exitsOf(handoffs);
     const course = ids.screen(CourseWishScreenDef);
-    const invite = ids.screen(StreamInviteScreenDef);
 
     const answers = [
       await exits.accept(exitOf(course, 'questionnaire'), testTrace()),
@@ -180,9 +164,9 @@ describe('LegacyExits', () => {
         exitOf(course, 'questionnaire', { courseId: 'a:b' }),
         testTrace(),
       ),
-      await exits.accept(exitOf(invite, 'enroll', {}), testTrace()),
+      await exits.accept(exitOf(course, 'questionnaire', {}), testTrace()),
       await exits.accept(
-        exitOf(invite, 'enroll', { streamId: 42 }),
+        exitOf(course, 'questionnaire', { courseId: 42 }),
         testTrace(),
       ),
     ];
@@ -208,6 +192,29 @@ describe('LegacyExits', () => {
     ];
 
     expect(answers).toEqual([false, false, false]);
+    expect(handoffs.take(PEER)).toBeUndefined();
+  });
+
+  test('«enroll» карточки и приглашения — переходы беседы на экран записи: приёмник их не принимает (П-10 Ф4)', async () => {
+    const handoffs = new Handoffs();
+    const exits = exitsOf(handoffs);
+
+    const answers = [
+      await exits.accept(
+        exitOf(ids.screen(StreamCardScreenDef), 'enroll', {
+          streamId: STREAM_ID,
+        }),
+        testTrace(),
+      ),
+      await exits.accept(
+        exitOf(ids.screen(StreamInviteScreenDef), 'enroll', {
+          streamId: STREAM_ID,
+        }),
+        testTrace(),
+      ),
+    ];
+
+    expect(answers).toEqual([false, false]);
     expect(handoffs.take(PEER)).toBeUndefined();
   });
 });

@@ -222,6 +222,34 @@ describe('world-kit: инварианты роли/статуса и хроно�
     });
   });
 
+  describe('инвариант кампании: субъект не ментор', () => {
+    it('сборка падает, если субъект кампании совпадает с ментором (D-DEBT-10), даже без записи студента в завершённом потоке', () => {
+      const base = createValidBase();
+      const cmpSelfMentor = campaign({
+        key: 'cmp-mentor',
+        context: 'stream_fate',
+        streamKey: 'stream-1',
+        subjectPersonKey: 'mentor',
+        mentorPersonKey: 'mentor',
+        subjectOutcome: 'dropped',
+        createdAt: 'T-2d',
+        expiresAt: 'T+5d',
+        participants: [],
+      });
+
+      expect(() =>
+        buildWorldState({
+          anchorDate: anchor,
+          persons: [base.pMentor, base.pStudent],
+          courses: [base.cCourse],
+          streams: [base.sStream],
+          students: [base.stStudent],
+          campaigns: [cmpSelfMentor],
+        }),
+      ).toThrow(/CAMPAIGN_SUBJECT_IS_MENTOR/u);
+    });
+  });
+
   describe('инварианты курса: state и программа', () => {
     it('сборка падает, если запись курса не разбирается схемой state', () => {
       const base = createValidBase();

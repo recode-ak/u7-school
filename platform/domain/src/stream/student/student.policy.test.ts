@@ -22,7 +22,8 @@ const student = StudentAr.restore(stored('active'));
 const stream = StreamAr.restore(streamStored('active'));
 const ctx = { student, stream };
 
-const { isSelf, canComplete, canMarkAbandoned } = StudentPolicy.rules;
+const { isSelf, canComplete, canMarkAbandoned, canReadActive } =
+  StudentPolicy.rules;
 
 describe('StudentPolicy.isSelf', () => {
   it.each(['SUBSCRIBER', 'GUEST'] as const)(
@@ -71,5 +72,31 @@ describe.each([
 
   it('без субъекта (гость-вызывающий) — denied', () => {
     expect(rule.evaluate(undefined, ctx).allowed).toBe(false);
+  });
+});
+
+describe('StudentPolicy.canReadActive', () => {
+  // Контекст — чью живую запись спрашивают (`getActiveStudent`: «свой или админ»).
+  const ofUser = { userId: USER };
+
+  it('человек читает свою запись — allowed (роли не важны)', () => {
+    expect(canReadActive.evaluate(who(USER, 'GUEST'), ofUser)).toEqual(allowed);
+  });
+
+  it('админ читает чужую запись — allowed', () => {
+    expect(canReadActive.evaluate(who(OTHER_USER, 'ADMIN'), ofUser)).toEqual(
+      allowed,
+    );
+  });
+
+  it.each([
+    ['другой пользователь', who(OTHER_USER, 'GUEST')],
+    ['ментор потока', who(MENTOR, 'MENTOR')],
+  ])('%s читает чужую запись — denied', (_, subject) => {
+    expect(canReadActive.evaluate(subject, ofUser).allowed).toBe(false);
+  });
+
+  it('без субъекта (гость) — denied', () => {
+    expect(canReadActive.evaluate(undefined, ofUser).allowed).toBe(false);
   });
 });

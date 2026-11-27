@@ -10,6 +10,15 @@ describe('Мир core-education', () => {
     expect(violations).toEqual([]);
   });
 
+  it('ни у одной кампании субъект не совпадает с ментором потока (D-DEBT-10)', () => {
+    const state = buildWorldState(CORE_EDUCATION_WORLD);
+
+    const selfMentored = state.campaigns.filter(
+      (c) => c.subjectId === c.payload.mentorId,
+    );
+    expect(selfMentored.map((c) => c.uuid)).toEqual([]);
+  });
+
   it('содержит 3 курса с качественным контентом', () => {
     const state = buildWorldState(CORE_EDUCATION_WORLD);
     expect(state.courses.length).toBeGreaterThanOrEqual(3);

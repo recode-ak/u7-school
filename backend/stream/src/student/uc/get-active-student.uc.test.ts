@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
-import { expectOk } from 'dmg-core/testing';
+import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { GetActiveStudentUc } from './get-active-student.uc';
 import {
+  admin,
   makeEnv,
   OTHER_STREAM,
   owner,
   REQ,
   STREAM,
+  stranger,
   streamOf,
   studentState,
   USER,
@@ -65,5 +67,18 @@ describe('GetActiveStudentUc', () => {
   it('записей нет — пустой ответ, без ошибки', async () => {
     env.seedStudents();
     expect(expectOk(await ask())).toEqual({});
+  });
+
+  // Права: «свой или админ» (П-11 Ф4). Матрица субъектов — `student.policy.test.ts`.
+  it('чужой userId — ACCESS_DENIED', async () => {
+    env.seedStudents(studentState('active', { uuid: LIVE }));
+
+    expectErr(await ask(USER, stranger), 'ACCESS_DENIED');
+  });
+
+  it('админ читает запись чужого userId', async () => {
+    env.seedStudents(studentState('active', { uuid: LIVE }));
+
+    expect(expectOk(await ask(USER, admin)).student?.uuid).toBe(LIVE);
   });
 });

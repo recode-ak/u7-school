@@ -9,6 +9,7 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
+import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import {
   type BridgePerson,
@@ -21,7 +22,8 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 // Курсы на мосте перехода (Ф6 трека courses-dmg-ui): «📖 Курсы» и прошлые
 // кнопки каталога ведут в каталог беседы, кнопки уведомлений `learning` —
-// на экран желания модуля, выходы беседы — в старый механизм с данными,
+// на экран желания модуля, выходы беседы — в старый механизм с данными
+// (запись на поток — уже переход на экран записи беседы),
 // `/link` и `/start <код>` — ссылки на экран между двумя людьми. Транзит
 // пакета (разбор кода, коллизия, отказ внутри беседы) проверен в `dmg-ui`.
 
@@ -314,7 +316,7 @@ describe('выходы беседы в старый механизм с данн
     expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
   });
 
-  test('«📝 Записаться» экрана приглашения — запись на поток старого механизма', async () => {
+  test('«📝 Записаться» экрана приглашения — экран записи беседы, а не старого механизма: путь — якорь беседы, записи ещё нет', async () => {
     world = await BridgeWorld.create('courses-bridge-exit-enroll');
     const wisher = world.person(CANDIDATE_TG);
     await openEnrollment(world.app);
@@ -323,11 +325,15 @@ describe('выходы беседы в старый механизм с данн
 
     await wisher.press('📝 Записаться');
 
-    const texts = wisher.lines().map((line) => line.text);
+    const labels = wisher
+      .last()
+      .keyboard.flat()
+      .map((button) => button.text);
+    expect(labels).toContain('К потоку');
     expect(
-      texts.some((text) => text.includes('Вы успешно записаны на поток')),
-    ).toBe(true);
-    expect(world.dialogOf(CANDIDATE_TG)?.path).toBe('app/menu');
+      wisher.lines().some((line) => line.text.includes('Вы успешно записаны')),
+    ).toBe(false);
+    expect(BRIDGE_PATHS).toContain(world.dialogOf(CANDIDATE_TG)?.path ?? '');
   });
 });
 

@@ -11,6 +11,8 @@ import {
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
   StreamDetailsScreenDef,
+  StreamEnrollScreenDef,
+  StreamLeftScreenDef,
   StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -24,8 +26,10 @@ import {
   type StepContext,
   type Transition,
 } from 'dmg-ui';
+import { CardGuard } from '../shared/card-guard';
 import { StreamStatusMarks } from '../shared/stream-status';
 import type { StreamsSubject } from '../shared/streams-subject';
+import { Visible } from '../shared/visible';
 
 type Card = typeof StreamCardScreenDef;
 
@@ -62,7 +66,16 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     },
     enroll: {
       done: ({ params }) =>
-        StreamCardScreenDef.exits.enroll.with({ streamId: params.streamId }),
+        StreamEnrollScreenDef.at({ streamId: params.streamId, attempts: 0 }),
+    },
+    drop: {
+      command: ({ params, data }) => ({
+        streamId: params.streamId,
+        studentId: CardGuard.studentRecord(data.activeStudentId, 'streamCard'),
+      }),
+      done: ({ params }) =>
+        StreamLeftScreenDef.at({ streamId: params.streamId }),
+      caught: stay,
     },
     activate: {
       command: ({ params }) => ({ streamId: params.streamId }),
@@ -97,6 +110,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       }
       return Availability.yes();
     },
+    drop: ({ data }) => Visible.when(data.activeStudentId !== undefined),
     activate: ({ data }) =>
       data.canActivate ? Availability.yes() : Availability.hidden(),
     complete: ({ data }) =>
@@ -135,6 +149,11 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const activeStreamId = active.ok
       ? active.value.student?.streamId
       : undefined;
+    // Уход доступен только за своей записью: её id едет в данные, если она в этом потоке.
+    const activeStudentId =
+      active.ok && active.value.student?.streamId === params.streamId
+        ? active.value.student.uuid
+        : undefined;
 
     return ok({
       title: value.title,
@@ -151,6 +170,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       canComplete: value.canComplete,
       canArchive: value.canArchive,
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
+      ...(activeStudentId === undefined ? {} : { activeStudentId }),
     });
   }
 }

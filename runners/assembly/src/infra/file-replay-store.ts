@@ -14,17 +14,24 @@ import * as v from 'valibot';
 /** Сколько живёт запись отсева по умолчанию: 24 ч (D-56 пакета). */
 const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 
-/** Запись в файле: ключ, владелец, вход, ответ (нет — «в работе»), срок. */
+/** Запись в файле: ключ, владелец, хэш входа, ответ (нет — «в работе»), срок. */
 const ReplayEntrySchema = v.object({
   key: v.string(),
   token: v.string(),
-  input: v.string(),
+  inputHash: v.string(),
   answered: v.boolean(),
   answer: v.unknown(),
   expiresAt: v.number(),
 });
 
 type ReplayEntry = v.InferOutput<typeof ReplayEntrySchema>;
+
+/**
+ * Хэш входа для сверки повтора: вход сравнивается только по нему, сырое
+ * значение (кодовое слово, тексты) в запись не попадает.
+ */
+const hashOf = (input: string): string =>
+  createHash('sha256').update(input).digest('hex');
 
 /**
  * Файловый `ReplayStore` (D-56 пакета `dmg-core`): записи отсева повторов
@@ -36,9 +43,13 @@ type ReplayEntry = v.InferOutput<typeof ReplayEntrySchema>;
  * Записи держатся и в памяти; файлы — их копия на случай рестарта. При
  * открытии снимаются просроченные записи и записи «в работе»: владелец —
  * прежний процесс — не завершит их, а повтор иначе получал бы конфликт
- * до конца срока. Битые файлы пропускаются (не удаляются). Операции идут
- * по одной (очередь): проверка и занятие ключа атомарны, файл ключа не
- * пишут и не удаляют одновременно. Хранилище — для одного процесса.
+ * до конца срока. Битые файлы пропускаются (не удаляются) — включая записи
+ * со старым полем `input` вместо `inputHash`. Операции идут по одной
+ * (очередь): проверка и занятие ключа атомарны, файл ключа не пишут и не
+ * удаляют одновременно. Хранилище — для одного процесса.
+ *
+ * Вход хранится хэшем: сырое значение (кодовое слово, тексты) на диск не
+ * попадает.
  */
 export class FileReplayStore implements ReplayStore {
   /** Порядок вставки — порядок последней записи, значит и истечения срока. */
@@ -72,12 +83,21 @@ export class FileReplayStore implements ReplayStore {
     return this.#serial(async () => {
       await this.#forgetExpired();
       const entry = this.#entries.get(key);
+      const inputHash = hashOf(input);
       if (entry === undefined) {
         const token = crypto.randomUUID();
-        await this.#put({ key, token, input, answered: false, answer: null });
+        await this.#put({
+          key,
+          token,
+          inputHash,
+          answered: false,
+          answer: null,
+        });
         return { kind: 'claimed', token };
       }
-      if (entry.input !== input) return { kind: 'conflict', reason: 'input' };
+      if (entry.inputHash !== inputHash) {
+        return { kind: 'conflict', reason: 'input' };
+      }
       if (!entry.answered) return { kind: 'conflict', reason: 'in_progress' };
       return { kind: 'answered', answer: structuredClone(entry.answer) };
     });

@@ -1,0 +1,32 @@
+import { LocalZone } from '@u7-scl/kernel';
+import { StreamEnrolledScreenDef } from '@u7-scl/ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+
+/** Своей живой записи в этом потоке нет: ни названия, ни ссылки на группу. */
+const MISSING = '⚠️ Запись не найдена или недоступна';
+const HEAD = '🎉 Вы успешно записаны на поток!';
+const START_HINT =
+  'Теперь вы можете получить функционал по учёбе, набрав /start и перейдя по кнопке «Моя учёба»';
+
+/**
+ * «Вы записаны» в беседе: поздравление, название потока, дата начала по зоне
+ * школы и ссылка на группу текстом. Без своей живой записи этого потока —
+ * только строка «запись не найдена»: адрес открывается по ссылке у любого.
+ */
+export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
+  render: ({ data, context }, kit) => {
+    const enrolled = data?.enrolled;
+    if (enrolled === undefined) return kit.message(MISSING);
+    const zone = LocalZone.of(context.timeZone);
+    const text = new TextBuilder()
+      .text(HEAD)
+      .paragraph()
+      .bold(`📚 «${enrolled.title}»`)
+      .line()
+      .text(`📅 Обучение начнётся: ${zone.formatDate(enrolled.startDate)}`);
+    if (enrolled.groupInvite !== undefined) {
+      text.line().text(`👥 Группа потока: ${enrolled.groupInvite}`);
+    }
+    return kit.message(text.paragraph().text(START_HINT).build());
+  },
+});

@@ -1,4 +1,5 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { EnrollInStreamStoryDef } from '../../streams/enroll-in-stream/enroll-in-stream.story';
 import { WishCourseStoryDef } from '../wish-course/wish-course.story';
 import { WishModuleStoryDef } from '../wish-module/wish-module.story';
 import { StreamInviteScreenDef } from './stream-invite.screen';
@@ -6,7 +7,8 @@ import { StreamInviteScreenDef } from './stream-invite.screen';
 
 /**
  * Сторис «Приглашение на поток»: один экран, вход — ссылка уведомления.
- * Отмена желания — переход на экран желания, поэтому `leads` на их сторис.
+ * Запись и отмена желания — переходы: запись ведёт в сторис записи, отмена — на
+ * экран желания, поэтому `leads` на их сторис.
  */
 export const AnswerInviteStoryDef = StoryDef.define({
   name: 'answerInvite',
@@ -22,16 +24,15 @@ export const AnswerInviteStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {
-    enroll: {
-      label: 'К записи на поток',
-      description: 'Человек идёт записываться на поток.',
-      exits: [StreamInviteScreenDef.exits.enroll],
-    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню.',
       exits: [StreamInviteScreenDef.exits.mainMenu],
     },
   },
-  leads: (): readonly AnyStoryDef[] => [WishCourseStoryDef, WishModuleStoryDef],
+  leads: (): readonly AnyStoryDef[] => [
+    WishCourseStoryDef,
+    WishModuleStoryDef,
+    EnrollInStreamStoryDef,
+  ],
 });

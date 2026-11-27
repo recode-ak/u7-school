@@ -15,6 +15,8 @@ import {
  * нужные экранам, — бот видит только контракт, а не DQS. `step` и
  * `lesson` заполняются только при переданных `stepId`/`lessonId`; потока нет
  * — нет и `progress`. `allowAll`: прогресс виден любому, как в legacy.
+ *
+ * Прогресс студентов публичен (решение Нурболата 2026-11-28).
  */
 export const GetStudentProgressUcDef = UseCaseDef.define({
   name: 'getStudentProgress',

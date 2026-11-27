@@ -41,8 +41,9 @@ import {
 } from '../courses-wishes.test-kit';
 
 // Код экрана приглашения: данные читаются при открытии (поток, цель, ментор,
-// желания субъекта), «Записаться» — выход с потоком, «Отменить желание» —
-// переход на экран желания своей цели, виден при активном желании. Транзит
+// желания субъекта), «Записаться» — переход на экран записи беседы со счётчиком
+// попыток 0, «Отменить желание» — переход на экран желания своей цели, виден
+// при активном желании. Транзит
 // рантайма (`moved`, вид отказа) проверен модулем один раз; здесь — ветки кода.
 
 const trace = requestTrace('r-act');
@@ -217,7 +218,7 @@ describe('приглашение — отказ чтения', () => {
 });
 
 describe('приглашение — «Записаться»', () => {
-  test('набор идёт — доступно; нажатие — выход enroll с потоком', async () => {
+  test('набор идёт — доступно; нажатие — переход на экран записи с потоком и attempts: 0', async () => {
     const screen = await open(kitOf());
 
     expect(actionOf(screen, 'enroll')?.availability).toEqual({
@@ -226,9 +227,11 @@ describe('приглашение — «Записаться»', () => {
     const outcome = await screen.act({ action: 'enroll', revision: 1, trace });
 
     expect(outcome).toEqual({
-      kind: 'exited',
-      exit: 'enroll',
-      data: { streamId: STREAM_ID },
+      kind: 'moved',
+      address: {
+        screen: expect.stringMatching(/\/streamEnroll$/),
+        params: { streamId: STREAM_ID, attempts: 0 },
+      },
     });
   });
 

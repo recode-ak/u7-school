@@ -27,6 +27,12 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
     label: 'Вы уже проходите обучение в другом потоке',
     description: 'У пользователя уже есть живая запись студента.',
   },
+  MENTOR_CANNOT_ENROLL: {
+    kind: 'conflict',
+    label: 'Вы ведёте этот поток — записаться в него студентом нельзя',
+    description:
+      'Ментор потока не записывается в него студентом: кампания отзывов получила бы субъекта, совпадающего с ментором.',
+  },
   PREREQUISITE_NOT_PASSED: {
     kind: 'conflict',
     label: 'Сначала пройдите предыдущий модуль',

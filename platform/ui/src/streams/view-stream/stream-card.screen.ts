@@ -4,17 +4,21 @@ import {
   ActivateStreamUcDef,
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
+  DropStudentUcDef,
   GetActiveStudentUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
+  StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
+import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { StreamCardFields } from '../shared/stream-data';
 import { StreamDetailsScreenDef } from './stream-details.screen';
+import { StreamLeftScreenDef } from './stream-left.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
@@ -44,7 +48,9 @@ const CARD = {
 /**
  * Карточка потока: описание, ментор, старт, студенты, отзывы и действия по
  * правам. Признаки и статус — из ответа `GetStreamUcDef`, живая запись — из
- * `GetActiveStudentUcDef`; экран их не пересчитывает (D-72).
+ * `GetActiveStudentUcDef`; экран их не пересчитывает (D-72). Запись и отзывы —
+ * переходы, «Покинуть учёбу» — команда `dropStudent` с подтверждением; отказ
+ * команды возвращает на карточку и перечитывает её.
  *
  * @see ./stream-card.scode.test.ts
  */
@@ -52,7 +58,7 @@ export const StreamCardScreenDef = ScreenDef.define({
   name: 'streamCard',
   label: 'Карточка потока',
   description:
-    'Поток: описание, ментор, старт, студенты, отзывы и действия по правам — запись, программа, детали, запуск, завершение и архив.',
+    'Поток: описание, ментор, старт, студенты, отзывы и действия по правам — запись, уход из потока, программа, детали, запуск, завершение и архив.',
   hint: 'Что за поток, кто ведёт и как записаться',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -93,8 +99,22 @@ export const StreamCardScreenDef = ScreenDef.define({
     enroll: {
       label: '📝 Записаться',
       description:
-        'Запись на поток; кодовое слово спрашивается на следующем шаге.',
+        'Открывает экран записи на поток: кодовое слово, если оно задано, спрашивается там.',
       hint: 'Записаться на этот поток',
+      to: (): readonly AnyScreenDef[] => [StreamEnrollScreenDef],
+    },
+    drop: {
+      label: '🚪 Покинуть учёбу',
+      description:
+        'Снимает вызывающего студента с учёбы в этом потоке; прогресс сохраняется.',
+      hint: 'Выйти из потока — прогресс останется',
+      uc: DropStudentUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamLeftScreenDef],
+      confirm: {
+        label: 'Покинуть учёбу?',
+        description:
+          'Прогресс сохранится, но ментор больше не будет тебя сопровождать.',
+      },
     },
     activate: {
       label: '🚀 Запустить',
@@ -135,15 +155,11 @@ export const StreamCardScreenDef = ScreenDef.define({
       hint: 'Вернуться в главное меню и выбрать другой раздел',
     },
   },
+  catches: [StudentErrors.NOT_STUDYING, StudentErrors.NOT_FOUND],
   exits: {
     students: {
       label: 'К студентам',
       description: 'Человек пошёл смотреть публичный список студентов потока.',
-      data: v.object({ streamId: F.uuid('потока') }),
-    },
-    enroll: {
-      label: 'К записи',
-      description: 'Человек пошёл записываться на поток.',
       data: v.object({ streamId: F.uuid('потока') }),
     },
     myStreams: {
@@ -170,13 +186,15 @@ export const StreamCardScreenDef = ScreenDef.define({
     },
     enrolled: {
       label: 'Студент этого потока',
-      description: 'Живая запись в этом потоке — «Записаться» скрыта.',
+      description:
+        'Живая запись в этом потоке — «Записаться» скрыта, доступно «Покинуть учёбу».',
       params: { streamId: STREAM },
       data: {
         ...CARD,
         statusLabel: '🟡 Набор открыт',
         isEnrolling: true,
         activeStreamId: STREAM,
+        activeStudentId: STREAM,
       },
     },
     otherStream: {

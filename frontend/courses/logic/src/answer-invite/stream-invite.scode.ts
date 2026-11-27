@@ -9,6 +9,7 @@ import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import {
   CourseWishScreenDef,
   ModuleWishScreenDef,
+  StreamEnrollScreenDef,
   StreamInviteScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -36,7 +37,7 @@ export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
   override readonly actions: Partial<ActionSteps<Invite, CoursesSubject>> = {
     enroll: {
       done: ({ params }) =>
-        StreamInviteScreenDef.exits.enroll.with({ streamId: params.streamId }),
+        StreamEnrollScreenDef.at({ streamId: params.streamId, attempts: 0 }),
     },
     cancelWish: {
       done: ({ params }) =>

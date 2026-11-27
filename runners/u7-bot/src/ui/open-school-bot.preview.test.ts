@@ -27,7 +27,10 @@ import {
   StreamCardScreenDef,
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
+  StreamEnrolledScreenDef,
+  StreamEnrollScreenDef,
   StreamInviteScreenDef,
+  StreamLeftScreenDef,
   StreamProgramScreenDef,
   SubjectInvitedNotificationDef,
   WishConfirmedNotificationDef,
@@ -149,6 +152,17 @@ describe('снимки примеров экранов набора', () => {
     [StreamCardScreenDef, 'otherStream'],
     [StreamCardScreenDef, 'mentor'],
     [StreamCardScreenDef, 'longDescription'],
+    [StreamEnrollScreenDef, 'openKey'],
+    [StreamEnrollScreenDef, 'openJoin'],
+    [StreamEnrollScreenDef, 'wrongOnce'],
+    [StreamEnrollScreenDef, 'wrongTwice'],
+    [StreamEnrollScreenDef, 'exhausted'],
+    [StreamEnrollScreenDef, 'closed'],
+    [StreamEnrollScreenDef, 'liveEnrollment'],
+    [StreamEnrolledScreenDef, 'withGroup'],
+    [StreamEnrolledScreenDef, 'withoutGroup'],
+    [StreamEnrolledScreenDef, 'notEnrolled'],
+    [StreamLeftScreenDef, 'left'],
     [StreamDetailsScreenDef, 'filled'],
     [StreamDetailsScreenDef, 'empty'],
     [StreamProgramScreenDef, 'mentor'],
@@ -630,5 +644,156 @@ describe('программа модуля — представления', () =>
       ),
     ).toHaveLength(1);
     expect(programText(messages)).not.toContain('```');
+  });
+});
+
+/** Показ примера с подставленными данными: границы, которых нет в примерах Def. */
+const composedWith = async (
+  def: AnyScreenDef,
+  example: string,
+  data: unknown,
+): Promise<readonly ViewMessage[]> =>
+  new ScreenComposer(OpenSchoolBotViews.ofSet(), TELEGRAM_CAPABILITIES).compose(
+    { ...(await viewOf(def, example)), data },
+    true,
+  ).messages;
+
+describe('запись на поток — представление', () => {
+  const textOfExample = (def: AnyScreenDef, example: string) =>
+    preview().screen(def, example);
+
+  test('поток со словом: просит слово, остатка попыток нет', async () => {
+    const text = await textOfExample(StreamEnrollScreenDef, 'openKey');
+
+    expect(text.toLowerCase()).toContain('кодовое слово');
+    expect(text).not.toContain('Осталось попыток');
+    expect(text).not.toContain('Попытки исчерпаны');
+  });
+
+  test('поток без слова: слово не спрашивается', async () => {
+    const text = await textOfExample(StreamEnrollScreenDef, 'openJoin');
+
+    expect(text.toLowerCase()).not.toContain('кодовое слово');
+    expect(text).not.toContain('Осталось попыток');
+  });
+
+  test.each([
+    ['wrongOnce', 2],
+    ['wrongTwice', 1],
+  ])('%s: «Неверное слово. Осталось попыток: %d»', async (example, left) => {
+    const text = await textOfExample(StreamEnrollScreenDef, example);
+
+    expect(text).toContain(`Неверное слово. Осталось попыток: ${left}`);
+  });
+
+  test('попытки исчерпаны: причина и подсказка про кнопку возврата, остатка нет', async () => {
+    const text = await textOfExample(StreamEnrollScreenDef, 'exhausted');
+
+    expect(text).toContain('Попытки исчерпаны.');
+    expect(text).toContain('Вернуться к потоку — нажмите кнопку ниже.');
+    expect(text).not.toContain('Осталось попыток');
+  });
+
+  test('слово набирают сразу: у экрана со словом нет варианта «enterKey», «К потоку» есть', async () => {
+    const options = optionsOf(await composed(StreamEnrollScreenDef, 'openKey'));
+    const names = options.flatMap((option) =>
+      'name' in option ? [option.name] : [],
+    );
+
+    expect(names).not.toContain('enterKey');
+    expect(names).not.toContain('join');
+    expect(options.map((option) => option.label)).toContain('К потоку');
+  });
+
+  test('поток без слова: вариант «📝 Записаться»', async () => {
+    const options = optionsOf(
+      await composed(StreamEnrollScreenDef, 'openJoin'),
+    );
+
+    expect(options.map((option) => option.label)).toContain('📝 Записаться');
+  });
+});
+
+describe('«Вы записаны» — представление', () => {
+  test('своя запись: поздравление, название, дата начала, ссылка на группу текстом, подсказка про /start', async () => {
+    const text = await preview().screen(StreamEnrolledScreenDef, 'withGroup');
+
+    expect(text).toContain('Вы успешно записаны на поток!');
+    expect(text).toContain('JS Core — поток 5');
+    expect(text).toContain('Обучение начнётся: 07.09.2026');
+    expect(text).toContain('https://t.me/+jsCoreP5enroll');
+    expect(text).toContain(
+      'Теперь вы можете получить функционал по учёбе, набрав /start и перейдя по кнопке «Моя учёба»',
+    );
+  });
+
+  test('группы нет — строки со ссылкой нет', async () => {
+    const text = await preview().screen(
+      StreamEnrolledScreenDef,
+      'withoutGroup',
+    );
+
+    expect(text).toContain('Вы успешно записаны на поток!');
+    expect(text).not.toContain('https://');
+  });
+
+  test('записи нет — «Запись не найдена или недоступна» без названия потока и ссылки', async () => {
+    const text = await preview().screen(StreamEnrolledScreenDef, 'notEnrolled');
+
+    expect(text).toContain('Запись не найдена или недоступна');
+    expect(text).not.toContain('JS Core');
+    expect(text).not.toContain('https://');
+    expect(text).not.toContain('Вы успешно записаны');
+  });
+
+  test('дата начала — по зоне школы на границе суток: 22:30Z — уже 02.10.2026', async () => {
+    const messages = await composedWith(StreamEnrolledScreenDef, 'withGroup', {
+      enrolled: {
+        title: 'JS Core — поток 5',
+        startDate: Date.parse('2026-10-01T22:30:00.000Z'),
+      },
+    });
+
+    expect(programText(messages)).toContain('Обучение начнётся: 02.10.2026');
+  });
+
+  test('варианты: «К потоку» и «↩️ Главное меню»', async () => {
+    const labels = optionsOf(
+      await composed(StreamEnrolledScreenDef, 'withGroup'),
+    ).map((option) => option.label);
+
+    expect(labels).toEqual(
+      expect.arrayContaining(['К потоку', '↩️ Главное меню']),
+    );
+  });
+});
+
+describe('«Вы покинули учёбу» — представление', () => {
+  test('прощание из хаба и варианты «К потоку», «↩️ Главное меню»', async () => {
+    const text = await preview().screen(StreamLeftScreenDef, 'left');
+    const labels = optionsOf(await composed(StreamLeftScreenDef, 'left')).map(
+      (option) => option.label,
+    );
+
+    expect(text).toContain(
+      'Ты покинул учёбу. Жаль, что не сложилось — возвращайся, когда будешь готов!',
+    );
+    expect(labels).toEqual(
+      expect.arrayContaining(['К потоку', '↩️ Главное меню']),
+    );
+  });
+});
+
+describe('карточка потока — «Покинуть учёбу»', () => {
+  test('у студента этого потока вариант есть, у зрителя — нет', async () => {
+    const mine = optionsOf(await composed(StreamCardScreenDef, 'enrolled')).map(
+      (option) => option.label,
+    );
+    const viewer = optionsOf(await composed(StreamCardScreenDef, 'viewer')).map(
+      (option) => option.label,
+    );
+
+    expect(mine).toContain('🚪 Покинуть учёбу');
+    expect(viewer).not.toContain('🚪 Покинуть учёбу');
   });
 });

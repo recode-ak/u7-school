@@ -23,7 +23,7 @@
 - **Автор UI — роль `dmg-ui-author`**: пилот на `courses` и `peer-review` пройден, роль годна ([agent-roles.md](../architecture/agent-roles.md) §4).
 - **Пакет:** кнопка-ссылка (DEBT-UI-46), сведения о человеке в сигнале сообщества (DEBT-UI-47); в `streams` — группа потока: ссылка-приглашение, супергруппа, отклонение заявки (DEBT-UI-25, 27, 28). В `.env.development` группа сообщества и студенческая совпадают — для `streams` развести.
 - **Общий код, не UI:** `learning/shared.ts` (`getStudent`, `buildStepList`, тип `StreamDispatch`) берут `streams`, `mentor` и `shared/student-rows.ts`. В треке `streams` — читать как есть; переезд — в треке `learning`, по слоям (`architecture`).
-- **Домен:** в `streams` — запрет ментору записываться в свой поток ([D-DEBT-10](../debt/product.md)).
+- **Домен:** в `streams` — запрет ментору записываться в свой поток — правило `notStreamMentor` домена `stream` (сделано в Ф4 трека `streams`).
 - **`ui-spec.md`** контроллера удаляется в его треке, как в `school`: правда — примеры экранов и snapshot-тесты (D-80).
 - **Сценарии**, а не структура: нынешние сторис — источник сценариев (как в `school`); UX и тексты менять можно, серьёзное — согласовать.
 - **Раскладка** — по D-OS-7, как `school`: описание — `platform/ui/src/<m>/`, код экранов — пакет `frontend/<m>/logic` (`@u7-scl/fe-<m>`), представления — `frontend/<m>/chat` (`@u7-scl/fe-<m>-chat`), реестры — в пакетах модуля (`<m>-codes.ts`, `<m>-chat.views.ts`), сборки приложения (`AppCodeLoaders`, `AppChatViews`) — в оболочке `runners/u7-bot/src/ui/`; заведение пакетов — [naming.md](../architecture/naming.md), «Фронт». Модуль UI получает имя по цели, а не по каталогу контроллера.

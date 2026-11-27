@@ -158,7 +158,19 @@ export function checkWorldInvariants(state: WorldState): InvariantViolation[] {
       });
     }
 
-    // 5.2. Связь со студентом: согласованность исхода и даты
+    // 5.2. Субъект кампании — не ментор потока (D-DEBT-10): отзыв оставил бы сам
+    // ментор. Проверяется до связи со студентом: потоки в завершённом статусе
+    // студента могут не иметь.
+    if (cmp.subjectId === cmp.payload.mentorId) {
+      violations.push({
+        code: 'CAMPAIGN_SUBJECT_IS_MENTOR',
+        message: `Субъект кампании ${cmp.uuid} совпадает с ментором потока ${cmp.scopeId}: ментор не может быть субъектом отзывов о себе`,
+        entity: 'ReviewCampaign',
+        id: cmp.uuid,
+      });
+    }
+
+    // 5.3. Связь со студентом: согласованность исхода и даты
     const st = state.students.find(
       (s) => s.streamId === cmp.scopeId && s.userId === cmp.subjectId,
     );

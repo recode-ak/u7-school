@@ -5,6 +5,9 @@ import {
   StreamCardScreenDef,
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
+  StreamEnrolledScreenDef,
+  StreamEnrollScreenDef,
+  StreamLeftScreenDef,
   StreamProgramScreenDef,
   StreamsUiModuleDef,
 } from '@u7-scl/ui';
@@ -62,6 +65,27 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./view-stream/program-step.scode')
         ).ProgramStepScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamEnrollScreenDef,
+      async () =>
+        new (
+          await import('./enroll-in-stream/stream-enroll.scode')
+        ).StreamEnrollScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamEnrolledScreenDef,
+      async () =>
+        new (
+          await import('./enroll-in-stream/stream-enrolled.scode')
+        ).StreamEnrolledScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamLeftScreenDef,
+      async () =>
+        new (
+          await import('./view-stream/stream-left.scode')
+        ).StreamLeftScreenCode(),
     ),
     // gen:codes
   ]);

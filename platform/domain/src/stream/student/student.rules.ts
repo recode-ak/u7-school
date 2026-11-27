@@ -5,11 +5,14 @@ import type { StudentAr } from './student.ar';
 import { StudentErrors } from './student.errors';
 
 /**
- * Контекст правил зачисления: поток, введённое кодовое слово, все записи
- * пользователя и условие допуска к модулю от курсов.
+ * Контекст правил зачисления: поток, субъект, введённое кодовое слово, все
+ * записи пользователя и условие допуска к модулю от курсов. Правило объявляет
+ * ту часть, которую читает (`Pick`), — так его проверяют по одному, без
+ * сборки всего контекста.
  */
 export type EnrollStudentCtx = {
   readonly stream: ReadonlyAr<StreamAr>;
+  readonly userId: string;
   readonly enrollmentKey?: string;
   readonly userStudents: readonly ReadonlyAr<StudentAr>[];
   readonly prerequisite: ModulePrerequisite;
@@ -21,8 +24,20 @@ const streamEnrolling = DomainRuleDef.define({
   label: 'Поток в наборе',
   description: 'Зачислить можно только в поток, который находится в наборе.',
   error: StudentErrors.ENROLLMENT_CLOSED,
-  check: ({ stream }: EnrollStudentCtx) =>
+  check: ({ stream }: Pick<EnrollStudentCtx, 'stream'>) =>
     stream.isEnrolling() ? ok() : StudentErrors.ENROLLMENT_CLOSED.err(),
+});
+
+/** Ментор потока не записывается в него студентом (D-DEBT-10). */
+const notStreamMentor = DomainRuleDef.define({
+  name: 'notStreamMentor',
+  label: 'Не ментор потока',
+  description: 'Ментор потока не записывается в него студентом.',
+  error: StudentErrors.MENTOR_CANNOT_ENROLL,
+  check: ({ stream, userId }: Pick<EnrollStudentCtx, 'stream' | 'userId'>) =>
+    stream.isMentoredBy(userId)
+      ? StudentErrors.MENTOR_CANNOT_ENROLL.err()
+      : ok(),
 });
 
 /** Кодовое слово потока принято (потоку слово не задано — принято любое). */
@@ -32,7 +47,10 @@ const enrollmentKeyAccepted = DomainRuleDef.define({
   description:
     'Если для потока задано кодовое слово, зачислить можно только с тем же словом.',
   error: StudentErrors.WRONG_ENROLLMENT_KEY,
-  check: ({ stream, enrollmentKey }: EnrollStudentCtx) =>
+  check: ({
+    stream,
+    enrollmentKey,
+  }: Pick<EnrollStudentCtx, 'stream' | 'enrollmentKey'>) =>
     stream.acceptsEnrollmentKey(enrollmentKey)
       ? ok()
       : StudentErrors.WRONG_ENROLLMENT_KEY.err(),
@@ -45,7 +63,7 @@ const notStudyingElsewhere = DomainRuleDef.define({
   description:
     'Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
   error: StudentErrors.ALREADY_STUDYING,
-  check: ({ userStudents }: EnrollStudentCtx) =>
+  check: ({ userStudents }: Pick<EnrollStudentCtx, 'userStudents'>) =>
     userStudents.some((student) => student.isInProgress())
       ? StudentErrors.ALREADY_STUDYING.err()
       : ok(),
@@ -62,7 +80,7 @@ const prerequisitePassed = DomainRuleDef.define({
   description:
     'Зачислить на модуль можно, только если пройден предыдущий модуль курса (если он есть).',
   error: StudentErrors.PREREQUISITE_NOT_PASSED,
-  check: ({ prerequisite }: EnrollStudentCtx) => {
+  check: ({ prerequisite }: Pick<EnrollStudentCtx, 'prerequisite'>) => {
     if (prerequisite.admitted) return ok();
     return StudentErrors.PREREQUISITE_NOT_PASSED.err({
       moduleTitle:
@@ -78,13 +96,13 @@ const streamHasSteps = DomainRuleDef.define({
   description:
     'Зачислить можно только в поток, в снимке контента которого есть шаг.',
   error: StudentErrors.NO_STEPS,
-  check: ({ stream }: EnrollStudentCtx) =>
+  check: ({ stream }: Pick<EnrollStudentCtx, 'stream'>) =>
     stream.firstStepId() === undefined ? StudentErrors.NO_STEPS.err() : ok(),
 });
 
 /**
- * Правила зачисления: набор открыт (нового, в legacy не было) → ключ → живая
- * запись → допуск → шаги (хвост — порядок legacy).
+ * Правила зачисления: набор открыт (нового, в legacy не было) → не ментор
+ * потока → ключ → живая запись → допуск → шаги (хвост — порядок legacy).
  */
 export const StudentRules = RulesDef.define({
   name: 'student',
@@ -92,6 +110,7 @@ export const StudentRules = RulesDef.define({
   description: 'Допустимость зачисления студента на поток.',
   rules: {
     streamEnrolling,
+    notStreamMentor,
     enrollmentKeyAccepted,
     notStudyingElsewhere,
     prerequisitePassed,

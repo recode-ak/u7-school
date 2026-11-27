@@ -14,6 +14,7 @@ export const DropStudentUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
+  visible: true,
   policy: StudentPolicy.rules.isSelf,
   input: v.object({
     streamId: F.uuid('потока'),

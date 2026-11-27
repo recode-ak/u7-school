@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { readdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ReplayClaim } from 'dmg-core/app';
 import { useTempDir } from 'dmg-core/testing';
@@ -11,6 +11,9 @@ const KEY = 'wish/user:u-1/tg:100#1';
 const INPUT = '{"input":{"courseId":"c-1"},"uc":"addWish"}';
 const OTHER_INPUT = '{"input":{"courseId":"c-2"},"uc":"addWish"}';
 const ANSWER = { ok: true, value: { wishId: 'w-1' } };
+/** Значение, которого на диске быть не должно: кодовое слово во входе команды (О-1 Ф4). */
+const SECRET = 'слово-на-диск-не-идёт-7f3a';
+const SECRET_INPUT = `{"input":{"enrollmentKey":"${SECRET}"},"uc":"enrollStudent"}`;
 
 /** Токен владельца записи из итога `claim`; другой итог — ошибка теста. */
 function tokenOf(claim: ReplayClaim): string {
@@ -167,5 +170,47 @@ describe('FileReplayStore — файлы', () => {
     const after = await open();
 
     expect(await after.claim(KEY, INPUT)).toMatchObject({ kind: 'answered' });
+  });
+
+  /** Содержимое всех файлов каталога одной строкой. */
+  const diskText = async (): Promise<string> => {
+    const names = await readdir(dir);
+    const parts = await Promise.all(
+      names.map((name) => readFile(path.join(dir, name), 'utf8')),
+    );
+    return parts.join('\n');
+  };
+
+  test('в файле записи нет сырого входа — ни «в работе», ни после ответа (О-1)', async () => {
+    const replay = await open();
+    const token = tokenOf(await replay.claim(KEY, SECRET_INPUT));
+
+    expect(await readdir(dir)).toHaveLength(1);
+    expect(await diskText()).not.toContain(SECRET);
+
+    await replay.complete(KEY, token, ANSWER);
+
+    expect(await readdir(dir)).toHaveLength(1);
+    expect(await diskText()).not.toContain(SECRET);
+  });
+
+  test('после рестарта тот же вход получает ответ, другой — конфликт входа (сверка по хэшу)', async () => {
+    const before = await open();
+    await before.complete(
+      KEY,
+      tokenOf(await before.claim(KEY, SECRET_INPUT)),
+      ANSWER,
+    );
+
+    const after = await open();
+
+    expect(await after.claim(KEY, OTHER_INPUT)).toStrictEqual({
+      kind: 'conflict',
+      reason: 'input',
+    });
+    expect(await after.claim(KEY, SECRET_INPUT)).toStrictEqual({
+      kind: 'answered',
+      answer: ANSWER,
+    });
   });
 });

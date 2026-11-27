@@ -76,4 +76,5 @@ export const StreamCardFields = {
     v.description('Поток можно отправить в архив — доступно «📁 В архив»'),
   ),
   activeStreamId: v.optional(F.uuid('потока живой записи')),
+  activeStudentId: v.optional(F.uuid('живой записи студента в этом потоке')),
 };

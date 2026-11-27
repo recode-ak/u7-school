@@ -9,6 +9,7 @@ import {
   done,
   MODULE,
   makeEnv,
+  mentor,
   OTHER_STREAM,
   owner,
   PREV_MODULE,
@@ -104,6 +105,13 @@ describe('EnrollStudentUc — отказы', () => {
       await enroll({ enrollmentKey: 'нет' }),
       'STUDENT_ENROLLMENT_CLOSED',
     );
+  });
+
+  it('ментор потока записывается в свой поток — STUDENT_MENTOR_CANNOT_ENROLL, студента и события нет (D-DEBT-10)', async () => {
+    expectErr(await enroll({}, mentor), 'STUDENT_MENTOR_CANNOT_ENROLL');
+
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
   });
 
   it('потока нет — STREAM_NOT_FOUND { streamId }', async () => {

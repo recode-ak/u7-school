@@ -4,6 +4,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamEnrollScreenDef } from '../../streams/enroll-in-stream/stream-enroll.screen';
 import { WishScreenFields, WishTargetId } from '../shared/wish-data';
 import { CourseWishScreenDef } from '../wish-course/course-wish.screen';
 import { ModuleWishScreenDef } from '../wish-module/module-wish.screen';
@@ -65,8 +66,10 @@ export const StreamInviteScreenDef = ScreenDef.define({
   actions: {
     enroll: {
       label: '📝 Записаться',
-      description: 'Выход к записи на поток; доступно, пока идёт набор.',
+      description:
+        'Открывает экран записи на поток; доступно, пока идёт набор.',
       hint: 'Запишись на поток, пока набор открыт',
+      to: (): readonly AnyScreenDef[] => [StreamEnrollScreenDef],
     },
     cancelWish: {
       label: '🗑️ Отменить желание',
@@ -85,11 +88,6 @@ export const StreamInviteScreenDef = ScreenDef.define({
     },
   },
   exits: {
-    enroll: {
-      label: 'К записи на поток',
-      description: 'Человек идёт записываться на поток.',
-      data: v.object({ streamId: WishTargetId('Поток') }),
-    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню.',

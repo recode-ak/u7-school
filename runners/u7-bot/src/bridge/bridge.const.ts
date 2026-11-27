@@ -8,7 +8,9 @@ import {
   SchoolHubScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamEnrolledScreenDef,
   StreamInviteScreenDef,
+  StreamLeftScreenDef,
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
@@ -117,20 +119,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
       ],
     ]),
   ],
-  [
-    ids.screen(StreamInviteScreenDef),
-    new Map([
-      [
-        'enroll',
-        ExitCodeById.of(
-          StreamInviteScreenDef.exits.enroll.data,
-          'streamId',
-          Routes.stream.enroll,
-        ),
-      ],
-      ['mainMenu', toMainMenu],
-    ]),
-  ],
+  [ids.screen(StreamInviteScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StreamCatalogScreenDef), new Map([['mainMenu', toMainMenu]])],
   [
     ids.screen(StreamCardScreenDef),
@@ -143,19 +132,13 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
           Routes.mentor.monitorStudents,
         ),
       ],
-      [
-        'enroll',
-        ExitCodeById.of(
-          StreamCardScreenDef.exits.enroll.data,
-          'streamId',
-          Routes.stream.enroll,
-        ),
-      ],
       ['myStreams', () => Routes.mentor.myStreams],
       ['mainMenu', toMainMenu],
     ]),
   ],
   [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(StreamEnrolledScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**

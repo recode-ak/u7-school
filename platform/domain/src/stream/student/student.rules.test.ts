@@ -4,13 +4,14 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { StreamAr } from '../stream/stream.ar';
 import { stored as streamStored } from '../stream/stream.fixture';
 import { StudentAr } from './student.ar';
-import { stored } from './student.fixture';
+import { MENTOR, OTHER_MENTOR, stored, USER } from './student.fixture';
 import { StudentRules } from './student.rules';
 
 // Перенос `LegacyStreamAr.enroll` (a-root.test.ts, ветки отказов) и
 // `canEnrollNextModule` (policy.test.ts) на правила зачисления (D-40).
-// Порядок: набор → ключ → активная запись → допуск → нет шагов; набор в legacy
-// не проверялся (P3-63), хвост «ключ → … → шаги» — legacy a-root.ts:42-77.
+// Порядок: набор → не ментор потока → ключ → активная запись → допуск → нет
+// шагов; набор в legacy не проверялся (P3-63), хвост «ключ → … → шаги» —
+// legacy a-root.ts:42-77. «Не ментор потока» — D-DEBT-10.
 // Допуск к модулю — вердикт курса (D-65): правило ничего не сравнивает, а
 // переводит вердикт в отказ; «пройден» собирает `PassedModulesDqs` (TST-08).
 
@@ -28,6 +29,7 @@ const baseCtx = {
 
 const {
   streamEnrolling,
+  notStreamMentor,
   enrollmentKeyAccepted,
   notStudyingElsewhere,
   prerequisitePassed,
@@ -52,6 +54,21 @@ describe('streamEnrolling', () => {
       expect(error.kind).toBe('conflict');
     },
   );
+});
+
+describe('notStreamMentor', () => {
+  it('записывается не ментор потока (ментор другого потока — тоже не ментор этого) — ok', () => {
+    expectOk(notStreamMentor.check({ ...baseCtx, userId: USER }));
+    expectOk(notStreamMentor.check({ ...baseCtx, userId: OTHER_MENTOR }));
+  });
+
+  it('записывается ментор этого потока — STUDENT_MENTOR_CANNOT_ENROLL', () => {
+    const error = expectErr(
+      notStreamMentor.check({ ...baseCtx, userId: MENTOR }),
+      'STUDENT_MENTOR_CANNOT_ENROLL',
+    );
+    expect(error.kind).toBe('conflict');
+  });
 });
 
 describe('enrollmentKeyAccepted', () => {

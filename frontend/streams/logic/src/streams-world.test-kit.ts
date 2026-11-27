@@ -12,6 +12,8 @@ import {
   ActivateStreamUcDef,
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
+  DropStudentUcDef,
+  EnrollStudentUcDef,
   GetActiveStudentUcDef,
   GetStreamLessonStepsUcDef,
   GetStreamMembersUcDef,
@@ -42,7 +44,9 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // Мир тестов кода экранов потоков: что отвечают чтения и команды потоков.
 // Права и признаки (`can*`, `isEnrolling`) приходят из ответа `getStream` как
 // есть — тест их не вычисляет; команды двигают поток по таблице переходов
-// домена. Имена и тексты вымышленные.
+// домена. Запись и уход — по минимуму домена: слово сверяется строго, живая
+// запись появляется и исчезает; прочие отказы тест задаёт сам. Имена и
+// тексты вымышленные.
 
 /** Зритель и ментор потоков. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
@@ -322,6 +326,12 @@ export class StreamsWorld {
   readonly members = new Map<string, readonly string[]>();
   readonly reviews = new Map<string, number>();
   readonly active = new Map<string, string>();
+  /** Кодовые слова потоков: поток без записи в карте слова не требует. */
+  readonly keys = new Map<string, string>();
+  /** Кто записывается: `enrollStudent` берёт субъекта из вызывающего, порт его не передаёт. */
+  enrollee = VIEWER;
+  /** Отказ записи вместо ответа мира: правила домена (допуск, шаги, ментор) тест не пересчитывает. */
+  enrollRefusal: DomainError | undefined;
   /** Дерево прогресса записи студента; нет — `getStudentProgress` отказывает. */
   tree: NavigationTree | undefined;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
@@ -348,6 +358,30 @@ export class StreamsWorld {
   /** Число отзывов потока. */
   withReviews(id: string, count: number): this {
     this.reviews.set(id, count);
+    return this;
+  }
+
+  /** Поток со словом: слово сверяет `enrollStudent` строго, `getStream` отдаёт признак. */
+  withKeyedStream(
+    n: number,
+    key: string,
+    extra: Partial<StreamWithRights> = {},
+  ): this {
+    this.keys.set(streamId(n), key);
+    return this.withStream(
+      streamOf(n, { requiresEnrollmentKey: true, ...extra }),
+    );
+  }
+
+  /** Запись отказывает этой ошибкой при любом слове. */
+  withEnrollRefusal(error: DomainError): this {
+    this.enrollRefusal = error;
+    return this;
+  }
+
+  /** Записывается этот человек: успешная запись создаёт живую запись ему. */
+  withEnrollee(userId: string): this {
+    this.enrollee = userId;
     return this;
   }
 
@@ -400,6 +434,7 @@ export class StreamsWorld {
     const kit = new RuntimeKit(StreamsTestSet.codes());
     this.answerReads(kit);
     this.answerProgram(kit);
+    this.answerEnrollment(kit);
     this.answerCommand(kit, ActivateStreamUcDef, () => ({
       status: 'active',
       isEnrolling: false,
@@ -525,6 +560,34 @@ export class StreamsWorld {
       return PROGRAM_STEPS[n] === undefined
         ? refuse(StepErrors.NOT_FOUND.make({ stepId: id }))
         : ok(stepView(n));
+    });
+  }
+
+  /** Запись: слово строго `===`, успех — живая запись; уход — снимает живую запись потока. */
+  private answerEnrollment(kit: RuntimeKit): void {
+    kit.ucs.answer(EnrollStudentUcDef, (call) => {
+      const input = call.input as { streamId: string; enrollmentKey?: string };
+      if (this.enrollRefusal !== undefined) return refuse(this.enrollRefusal);
+      if (!this.streams.has(input.streamId)) {
+        return refuse(
+          StreamErrors.NOT_FOUND.make({ streamId: input.streamId }),
+        );
+      }
+      const key = this.keys.get(input.streamId);
+      if (key !== undefined && key !== input.enrollmentKey) {
+        return refuse(StudentErrors.WRONG_ENROLLMENT_KEY.make());
+      }
+      this.active.set(this.enrollee, input.streamId);
+      return ok({ studentId: STUDENT_RECORD });
+    });
+    kit.ucs.answer(DropStudentUcDef, (call) => {
+      const input = call.input as { streamId: string; studentId: string };
+      const live = [...this.active].find(([, id]) => id === input.streamId);
+      if (live === undefined || input.studentId !== STUDENT_RECORD) {
+        return refuse(StudentErrors.NOT_FOUND.make());
+      }
+      this.active.delete(live[0]);
+      return ok({});
     });
   }
 
