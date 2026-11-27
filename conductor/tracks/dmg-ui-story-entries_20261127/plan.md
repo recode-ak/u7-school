@@ -38,9 +38,10 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
     - `dmg-ui` `69f4efe` (`v0.10.2`): `check` зелёный — 5728 pass, 0 fail, 295 файлов; `docs --check` — 45 документов без нарушений; `smoke git+file://…/dmg-ui#v0.10.2` — ok (13 входов, `tsc`)
     - u7-school `ae549f9`: `check` зелёный — 3738 pass, 0 fail, 369 файлов (+ 5 pass в 1 файле отдельного прогона)
     - `scripts/pi-role.ts` берёт роль из `.pi/agents/` u7-school (`import.meta.dir/..`), не из `--cwd`: запуск с `--cwd ~/dev/tools/dmg/dmg-ui` роль находит
-- [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
-    - [ ] Границы: `packages/core/src/graph/{ui-nodes,ui-props,ui-props.types,ui-graph-reader*}`, новый класс входов сторис (`DomainIds` для `id` события), версии поставщиков
-    - [ ] Правило общего экрана (Р-2), порядок записей (Р-5), список ломающихся тестов по прогону, вариант правки `example`
+- [x] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
+    - [x] Границы: `packages/core/src/graph/{ui-nodes,ui-props,ui-props.types,ui-graph-reader*}`, новый класс входов сторис (`DomainIds` для `id` события), версии поставщиков
+    - [x] Правило общего экрана (Р-2), порядок записей (Р-5), список ломающихся тестов по прогону, вариант правки `example`
+    - Принят без переписывания; ломается один тест (`ui-graph-provider.test.ts:257-279`), рукописных узлов `story` нет — пересмотр делает автор, DeepSeek — только версия
 - [ ] Task: Red-тесты (`dmg-test-designer`)
     - [ ] Схема: узел `story` без `startsFrom` и запись с лишним ключом — отказ
     - [ ] Виды входа: `entry` (с `name`), `notification` (с `event`), `action`, `redirect`; вход не в `start`; переходы внутри сторис, исход в свой экран и общий экран — не вход; пусто `[]`; порядок детерминирован
