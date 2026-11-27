@@ -74,7 +74,6 @@ describe('LegacyExits', () => {
   const MAIN_MENU_SCREENS = [
     ['каталога курсов', CourseCardScreenDef],
     ['желания модуля', ModuleWishScreenDef],
-    ['желания курса', CourseWishScreenDef],
     ['приглашения на поток', StreamInviteScreenDef],
     ['хаба отзывов', ReviewHubScreenDef],
   ] as const;

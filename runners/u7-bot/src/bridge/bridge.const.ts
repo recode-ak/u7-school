@@ -120,7 +120,6 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
           Routes.questionnaire.resume,
         ),
       ],
-      ['mainMenu', toMainMenu],
     ]),
   ],
   [

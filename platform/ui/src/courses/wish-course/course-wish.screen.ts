@@ -51,10 +51,6 @@ export const CourseWishScreenDef = ScreenDef.define({
         description: 'Желание будет снято; позже его можно выразить заново.',
       },
     },
-    mainMenu: {
-      label: '↩️ Главное меню',
-      description: 'Возврат в главное меню.',
-    },
   },
   refresh: [
     {
@@ -71,10 +67,6 @@ export const CourseWishScreenDef = ScreenDef.define({
       data: v.object({
         courseId: WishTargetId('Курс'),
       }),
-    },
-    mainMenu: {
-      label: 'В главное меню',
-      description: 'Человек вернулся в главное меню.',
     },
   },
   examples: {

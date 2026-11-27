@@ -57,7 +57,7 @@ const course = (status: WishStatus, extra: Partial<WishState> = {}) =>
   wishState(status, courseTarget(), extra);
 
 describe('желание курса — открытие', () => {
-  test('желаний нет — wish none, доступны «Хочу» и «Главное меню»', async () => {
+  test('желаний нет — wish none, доступно «Хочу»', async () => {
     const kit = kitOf();
     const screen = await openWish(kit);
 
@@ -71,7 +71,7 @@ describe('желание курса — открытие', () => {
       canResume: false,
       canCancel: false,
     });
-    expect(actionNames(screen)).toEqual(['want', 'mainMenu']);
+    expect(actionNames(screen)).toEqual(['want']);
   });
 
   test('expressed — можно отменить; «Хочу» скрыто', async () => {
@@ -84,10 +84,10 @@ describe('желание курса — открытие', () => {
       canResume: false,
       canCancel: true,
     });
-    expect(actionNames(screen)).toEqual(['cancel', 'mainMenu']);
+    expect(actionNames(screen)).toEqual(['cancel']);
   });
 
-  test('pending — отменить нельзя; доступны «Продолжить анкету» и «Главное меню»', async () => {
+  test('pending — отменить нельзя; доступно «Продолжить анкету»', async () => {
     const screen = await openWish(kitOf([course('pending')]));
 
     expect(screen.view().data).toEqual({
@@ -97,7 +97,7 @@ describe('желание курса — открытие', () => {
       canResume: true,
       canCancel: false,
     });
-    expect(actionNames(screen)).toEqual(['questionnaire', 'mainMenu']);
+    expect(actionNames(screen)).toEqual(['questionnaire']);
   });
 
   test('confirmed — можно отменить', async () => {
@@ -107,7 +107,7 @@ describe('желание курса — открытие', () => {
       wish: 'confirmed',
       canCancel: true,
     });
-    expect(actionNames(screen)).toEqual(['cancel', 'mainMenu']);
+    expect(actionNames(screen)).toEqual(['cancel']);
   });
 
   test('активное желание не первое в списке — состояние по активному, не по отменённому', async () => {
@@ -259,7 +259,7 @@ describe('желание курса — «Отменить желание»', ()
       { kind: 'course', courseId: COURSE_ID },
     ]);
     expect(screen.view().data).toMatchObject({ wish: 'none' });
-    expect(actionNames(screen)).toEqual(['want', 'mainMenu']);
+    expect(actionNames(screen)).toEqual(['want']);
   });
 
   test('гонка WISH_NOT_FOUND перехвачена — stayed, «желания нет», без отказа', async () => {
@@ -282,19 +282,5 @@ describe('желание курса — «Отменить желание»', ()
     expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
     expect(screen.view().status).toBe('ready');
     expect(screen.view().data).toMatchObject({ wish: 'none' });
-  });
-});
-
-describe('желание курса — «Главное меню»', () => {
-  test('exited с выходом mainMenu', async () => {
-    const screen = await openWish(kitOf());
-
-    const outcome = await screen.act({
-      action: 'mainMenu',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
   });
 });

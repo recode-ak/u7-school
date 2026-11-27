@@ -39,7 +39,6 @@ export class CourseWishScreenCode extends ScreenCode<Wish, CoursesSubject> {
       done: ({ params }) => CourseWishScreenDef.at(params),
       caught: ({ params }) => CourseWishScreenDef.at(params),
     },
-    mainMenu: { done: () => CourseWishScreenDef.exits.mainMenu.with() },
   };
 
   override readonly availability: Partial<

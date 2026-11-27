@@ -1,7 +1,7 @@
 import { StoryDef } from 'dmg-ui';
 import { CourseWishScreenDef } from './course-wish.screen';
 
-/** Сторис «Желание пройти курс»: один экран; исходы — анкета и главное меню. */
+/** Сторис «Желание пройти курс»: один экран; исход — анкета, возврат — «Назад» беседы. */
 export const WishCourseStoryDef = StoryDef.define({
   name: 'wishCourse',
   label: 'Желание пройти курс',
@@ -17,11 +17,6 @@ export const WishCourseStoryDef = StoryDef.define({
       label: 'К анкете',
       description: 'Человек пошёл заполнять анкету курса.',
       exits: [CourseWishScreenDef.exits.questionnaire],
-    },
-    mainMenu: {
-      label: 'В главное меню',
-      description: 'Человек вернулся в главное меню.',
-      exits: [CourseWishScreenDef.exits.mainMenu],
     },
   },
 });
