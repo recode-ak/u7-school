@@ -1,23 +1,16 @@
 import {
   ListScopeReviewsUcDef,
-  type StudentOutcome,
+  StudentOutcomeSchema,
 } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { F } from 'dmg-core';
 import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 
-/**
- * Исход автора-студента — значения `StudentOutcome` контракта peer-review:
- * схему контракт не отдаёт, только тип; `satisfies` держит список в домене.
- */
+/** Исход автора-студента — схема контракта peer-review. */
 const authorOutcome = v.pipe(
-  v.picklist([
-    'completed_passed',
-    'completed_not_passed',
-    'dropped',
-    'never_started',
-  ] as const satisfies readonly StudentOutcome[]),
+  StudentOutcomeSchema,
   v.description('Исход учёбы автора-студента на момент отзыва'),
 );
 
@@ -32,7 +25,7 @@ const reviewCard = v.object({
     v.integer(),
     v.description('Время создания отзыва (мс, UTC)'),
   ),
-  text: v.pipe(v.string(), v.description('Текст отзыва')),
+  text: F.sensitive(v.pipe(v.string(), v.description('Текст отзыва'))),
 });
 
 /** Время отзыва примеров: 20.09.2026 10:00 UTC. */

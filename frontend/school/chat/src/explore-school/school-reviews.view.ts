@@ -4,9 +4,9 @@ import { SchoolReviewsScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**
- * Подписи исходов автора-студента — копия `OUTCOME_LABELS` отзывов
- * peer-review: прежние лежат в файле разметки прежнего UI, а его
- * зона UI не импортирует.
+ * Подписи исходов автора-студента — копия подписей модуля `peer-review`
+ * (`frontend/peer-review/chat/src/shared/review-texts.ts`): представления
+ * модулей друг друга не импортируют, общий модуль — при выносе общего.
  */
 const OUTCOME_LABELS: Readonly<Record<StudentOutcome, string>> = {
   completed_passed: 'завершил и прошел',
