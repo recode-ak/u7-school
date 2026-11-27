@@ -395,7 +395,8 @@ describe('E2E: страж секрета — кодового слова нет 
     return found;
   }
 
-  test('9. после неверного слова, `/link`, верного слова и ещё одного `/link` — ни слова, ни неверного значения в беседах, ссылках, сессиях, журнале операций и логе', async () => {
+  // oplog — `runners/assembly/tests/u7-app.oplog.test.ts`, replay — юнит `FileReplayStore`.
+  test('9. после неверного слова, `/link`, верного слова и ещё одного `/link` — ни слова, ни неверного значения в беседах, ссылках, сессиях бота и логе', async () => {
     const guest = world.person(GUEST_TG);
     const WRONG = 'wrong-word-77';
     await openEnroll(guest, KEYED_ROW);

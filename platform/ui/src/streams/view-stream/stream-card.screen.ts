@@ -23,6 +23,7 @@ import { StreamProgramScreenDef } from './stream-program.screen';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
 const OTHER_STREAM = 'e1a2b3c4-5555-4a5b-8c6d-7e8f90a1b205';
+const STUDENT_RECORD = 'e1a2b3c4-6666-4a5b-8c6d-7e8f90a1b206';
 
 /** Старт потока примеров: 01.09.2026 09:00 UTC. */
 const START = Date.UTC(2026, 8, 1, 9, 0);
@@ -194,7 +195,7 @@ export const StreamCardScreenDef = ScreenDef.define({
         statusLabel: '🟡 Набор открыт',
         isEnrolling: true,
         activeStreamId: STREAM,
-        activeStudentId: STREAM,
+        activeStudentId: STUDENT_RECORD,
       },
     },
     otherStream: {

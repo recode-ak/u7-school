@@ -8,13 +8,8 @@ import { StudentEvents } from '../student.events';
 import { StudentRules } from '../student.rules';
 
 /**
- * Зачисление на поток. Студент — сам вызывающий (`userId` не во входе):
- * записать другого нельзя, поэтому `allowAll`. Порядок отказов
- * (`StudentRules`): набор открыт → не ментор потока → кодовое слово (через
- * контекст загрузки) → живая запись → допуск к модулю → шаги; всё после
- * набора — как в legacy. Закрытому набору (поток не в наборе) кодовое слово
- * не важно, поэтому его правило первое; ментору потока не важно ни слово, ни
- * остальное, поэтому его правило — второе.
+ * Зачисление на поток: студент — сам вызывающий (`userId` не во входе),
+ * поэтому `allowAll`.
  */
 export const EnrollStudentUcDef = UseCaseDef.define({
   name: 'enrollStudent',
@@ -26,6 +21,8 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   callers: ['user'],
   visible: true,
   policy: allowAll,
+  // Закрытому набору слово не важно — это правило первое; ментору не важно
+  // ни слово, ни остальное — второе. Дальше: слово, живая запись, допуск, шаги.
   rules: [
     StudentRules.rules.streamEnrolling,
     StudentRules.rules.notStreamMentor,

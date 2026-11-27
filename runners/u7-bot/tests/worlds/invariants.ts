@@ -158,7 +158,7 @@ export function checkWorldInvariants(state: WorldState): InvariantViolation[] {
       });
     }
 
-    // 5.2. Субъект кампании — не ментор потока (D-DEBT-10): отзыв оставил бы сам
+    // 5.2. Субъект кампании — не ментор потока: отзыв оставил бы сам
     // ментор. Проверяется до связи со студентом: потоки в завершённом статусе
     // студента могут не иметь.
     if (cmp.subjectId === cmp.payload.mentorId) {

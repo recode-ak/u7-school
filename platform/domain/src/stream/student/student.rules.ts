@@ -28,7 +28,7 @@ const streamEnrolling = DomainRuleDef.define({
     stream.isEnrolling() ? ok() : StudentErrors.ENROLLMENT_CLOSED.err(),
 });
 
-/** Ментор потока не записывается в него студентом (D-DEBT-10). */
+/** Ментор потока не записывается в него студентом. */
 const notStreamMentor = DomainRuleDef.define({
   name: 'notStreamMentor',
   label: 'Не ментор потока',

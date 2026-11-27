@@ -21,7 +21,7 @@ export const EnrollAttempts = v.pipe(
   ),
 );
 
-/** Поля экрана записи: поток, набор, живая запись и счётчик попыток. */
+/** Поля экрана записи: поток, набор, живая запись (своя или чужая) и счётчик попыток. */
 export const StreamEnrollFields = {
   title: v.pipe(v.string(), v.description('Название потока')),
   requiresEnrollmentKey: v.pipe(
@@ -37,6 +37,12 @@ export const StreamEnrollFields = {
   hasLiveEnrollment: v.pipe(
     v.boolean(),
     v.description('У человека есть живая запись — записаться нельзя'),
+  ),
+  enrolledHere: v.pipe(
+    v.boolean(),
+    v.description(
+      'Живая запись — в этом потоке: человек уже записан, запись скрыта',
+    ),
   ),
   attempts: EnrollAttempts,
 };

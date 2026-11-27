@@ -66,6 +66,7 @@ describe('запись на поток — данные', () => {
       requiresEnrollmentKey: false,
       isEnrolling: true,
       hasLiveEnrollment: false,
+      enrolledHere: false,
       attempts: 0,
     });
     expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
@@ -86,6 +87,7 @@ describe('запись на поток — данные', () => {
         requiresEnrollmentKey: true,
         isEnrolling: true,
         hasLiveEnrollment: false,
+        enrolledHere: false,
         attempts,
       });
     },
@@ -198,6 +200,22 @@ describe('запись на поток — действия и доступно�
       kind: 'disabled',
       text: StudentErrors.ALREADY_STUDYING.label,
     });
+  });
+
+  test('живая запись в этом потоке — своё состояние: запись скрыта (со словом и без), «К потоку» доступна', async () => {
+    const keyScreen = await open(keyed().withActive(VIEWER, STREAM).kit());
+    const joinScreen = await open(plain().withActive(VIEWER, STREAM).kit());
+
+    for (const screen of [keyScreen, joinScreen]) {
+      expect(screen.view().data).toMatchObject({
+        hasLiveEnrollment: true,
+        enrolledHere: true,
+      });
+      expect(actionNames(screen)).toEqual(['toStream']);
+      expect(actionOf(screen, 'toStream')?.availability).toEqual({
+        kind: 'available',
+      });
+    }
   });
 
   test('закрытый набор важнее живой записи — причина как у карточки', async () => {

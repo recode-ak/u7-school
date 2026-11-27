@@ -23,31 +23,31 @@ import type { StreamsSubject } from '../shared/streams-subject';
 type Enroll = typeof StreamEnrollScreenDef;
 type EnrollData = DataOf<Enroll>;
 
-/** Причина отключения поля слова: попытки кончились, вернуться можно кнопкой. */
-const EXHAUSTED_REASON =
-  'Попытки исчерпаны — вернитесь к потоку и начните запись заново';
-
-/**
- * Причина «сейчас нельзя» у кнопки записи: закрытый набор важнее живой
- * записи — так же, как на карточке потока.
- */
-const busyNote = (data: EnrollData): string | undefined => {
-  if (!data.isEnrolling) return StudentErrors.ENROLLMENT_CLOSED.label;
-  if (data.hasLiveEnrollment) return StudentErrors.ALREADY_STUDYING.label;
-  return undefined;
-};
+/** Причина отключения поля слова: попытки кончились, остаётся только «К потоку». */
+const EXHAUSTED_REASON = 'Попытки исчерпаны.';
 
 /**
  * Код экрана записи: набор, слово и живая запись — из ответов `getStream` и
- * `getActiveStudent`, экран их не пересчитывает (D-72). Способ записи
- * выбирает признак `requiresEnrollmentKey`: со словом — поле `enterKey`,
- * без слова — кнопка `join`. Неверное слово перехвачено и переводит на этот
- * же экран со счётчиком больше; счётчик ведёт адрес, поэтому слово не
- * попадает ни в адрес, ни в снимок.
+ * `getActiveStudent`, экран их не пересчитывает (D-72). Живая запись этого
+ * потока — своё состояние: оба способа записи скрыты. Способ записи выбирает
+ * `requiresEnrollmentKey`: со словом — поле `enterKey`, без слова — кнопка
+ * `join`. Неверное слово перехвачено и переводит на этот же экран со счётчиком
+ * больше; счётчик ведёт адрес, поэтому слово не попадает ни в адрес, ни в снимок.
  *
  * @see ./stream-enroll.scode.test.ts
  */
 export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
+  /**
+   * Причина «сейчас нельзя» у кнопки записи: закрытый набор важнее живой
+   * записи — так же, как на карточке потока. Живая запись в этом потоке —
+   * отдельное состояние экрана, сюда не доходит.
+   */
+  private static busyNote(data: EnrollData): string | undefined {
+    if (!data.isEnrolling) return StudentErrors.ENROLLMENT_CLOSED.label;
+    if (data.hasLiveEnrollment) return StudentErrors.ALREADY_STUDYING.label;
+    return undefined;
+  }
+
   override readonly actions: Partial<ActionSteps<Enroll, StreamsSubject>> = {
     enterKey: {
       command: ({ params, input }) => ({
@@ -78,7 +78,8 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   > = {
     enterKey: ({ params, data }) => {
       if (!data.requiresEnrollmentKey) return Availability.hidden();
-      const busy = busyNote(data);
+      if (data.enrolledHere) return Availability.hidden();
+      const busy = StreamEnrollScreenCode.busyNote(data);
       if (busy !== undefined) return Availability.disabled(busy);
       return params.attempts >= ENROLL_ATTEMPTS_LIMIT
         ? Availability.disabled(EXHAUSTED_REASON)
@@ -86,7 +87,8 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
     },
     join: ({ data }) => {
       if (data.requiresEnrollmentKey) return Availability.hidden();
-      const busy = busyNote(data);
+      if (data.enrolledHere) return Availability.hidden();
+      const busy = StreamEnrollScreenCode.busyNote(data);
       return busy === undefined
         ? Availability.yes()
         : Availability.disabled(busy);
@@ -113,6 +115,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       requiresEnrollmentKey: stream.value.requiresEnrollmentKey,
       isEnrolling: stream.value.isEnrolling,
       hasLiveEnrollment: live !== undefined,
+      enrolledHere: live !== undefined && live.streamId === params.streamId,
       attempts: params.attempts,
     });
   }

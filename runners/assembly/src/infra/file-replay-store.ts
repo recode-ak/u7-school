@@ -27,29 +27,14 @@ const ReplayEntrySchema = v.object({
 type ReplayEntry = v.InferOutput<typeof ReplayEntrySchema>;
 
 /**
- * Хэш входа для сверки повтора: вход сравнивается только по нему, сырое
- * значение (кодовое слово, тексты) в запись не попадает.
- */
-const hashOf = (input: string): string =>
-  createHash('sha256').update(input).digest('hex');
-
-/**
  * Файловый `ReplayStore` (D-56 пакета `dmg-core`): записи отсева повторов
- * команд переживают рестарт — основной случай повторной доставки апдейта
- * Telegram. Запись — файл `<dir>/<sha256(key)>.json`, пишется атомарно
- * (временный файл + rename). Каталог не защищён git и в бэкап не входит
- * (как `oplog`): потеря записей лишь отключает отсев на срок жизни.
+ * команд переживают рестарт. Запись — файл по хэшу ключа, атомарно; вход
+ * хранится хэшем, ответ — как есть. При открытии снимаются просроченные и
+ * «в работе» записи, битые и старого формата файлы пропускаются. Операции
+ * идут по одной (очередь), хранилище — для одного процесса; каталог вне git
+ * и бэкапа (как `oplog`).
  *
- * Записи держатся и в памяти; файлы — их копия на случай рестарта. При
- * открытии снимаются просроченные записи и записи «в работе»: владелец —
- * прежний процесс — не завершит их, а повтор иначе получал бы конфликт
- * до конца срока. Битые файлы пропускаются (не удаляются) — включая записи
- * со старым полем `input` вместо `inputHash`. Операции идут по одной
- * (очередь): проверка и занятие ключа атомарны, файл ключа не пишут и не
- * удаляют одновременно. Хранилище — для одного процесса.
- *
- * Вход хранится хэшем: сырое значение (кодовое слово, тексты) на диск не
- * попадает.
+ * @see ./file-replay-store.test.ts
  */
 export class FileReplayStore implements ReplayStore {
   /** Порядок вставки — порядок последней записи, значит и истечения срока. */
@@ -62,6 +47,11 @@ export class FileReplayStore implements ReplayStore {
     private readonly clock: Clock,
     private readonly ttlMs: number,
   ) {}
+
+  /** `sha256` значения: вход для сверки повтора и ключ — только хэшем. */
+  static #hashOf(value: string): string {
+    return createHash('sha256').update(value).digest('hex');
+  }
 
   /** Открывает хранилище над каталогом (создаёт его) и читает записи. */
   static async open(options: {
@@ -83,7 +73,7 @@ export class FileReplayStore implements ReplayStore {
     return this.#serial(async () => {
       await this.#forgetExpired();
       const entry = this.#entries.get(key);
-      const inputHash = hashOf(input);
+      const inputHash = FileReplayStore.#hashOf(input);
       if (entry === undefined) {
         const token = crypto.randomUUID();
         await this.#put({
@@ -188,7 +178,7 @@ export class FileReplayStore implements ReplayStore {
 
   /** Файл записи: ключ содержит `/`, `:`, `#` — имя из хеша ключа. */
   #file(key: string): string {
-    const hash = createHash('sha256').update(key).digest('hex');
+    const hash = FileReplayStore.#hashOf(key);
     return path.join(this.dir, `${hash}.json`);
   }
 }

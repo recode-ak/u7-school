@@ -160,6 +160,7 @@ describe('снимки примеров экранов набора', () => {
     [StreamEnrollScreenDef, 'exhausted'],
     [StreamEnrollScreenDef, 'closed'],
     [StreamEnrollScreenDef, 'liveEnrollment'],
+    [StreamEnrollScreenDef, 'enrolledHere'],
     [StreamEnrolledScreenDef, 'withGroup'],
     [StreamEnrolledScreenDef, 'withoutGroup'],
     [StreamEnrolledScreenDef, 'notEnrolled'],
