@@ -21,7 +21,7 @@
 9. ~~`dmg-core`: `gen` и `sync` принимают виды и роли от пакетов~~ — трек завершён 2026-11-26, [итог](./archive/dmg-gen-sync-ext_20261125/summary.md); `dmg-core` `v0.9.0`, `dmg-ui` `v0.7.0` (три репо)
 9а. ~~Документация: дерево и знания агентов (`docs-tree`)~~ — трек завершён 2026-11-26, [итог](./archive/docs-tree_20261126/summary.md); `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0`; `courses` приостановлен до п. 9б (Нурболат, 2026-11-26)
 9б. ~~Раскладка документации u7-school (`docs-layout`) — облегчённый~~ — трек `docs-layout-lite` завершён 2026-11-26, [итог](./archive/docs-layout-lite_20261126/summary.md); большой перенос — в п. 17 ([roadmap/docs-layout.md](./roadmap/docs-layout.md)); затем продолжение п. 10
-10. Контроллер `courses` — [roadmap/controllers-transition.md](./roadmap/controllers-transition.md); трек создан 2026-11-26 — [plan](./tracks/courses-dmg-ui_20261126/plan.md)
+10. ~~Контроллер `courses`~~ — трек завершён 2026-11-27, [итог](./archive/courses-dmg-ui_20261126/summary.md); `dmg-ui` `v0.9.0`–`v0.10.2`
 10а. `dmg-ui`: входы сторис в графе — производное свойство узла `story` (откуда входят: вход приложения, ссылка уведомления с событием, действие экрана, исход сторис) — **другой репо**; заготовка — пункт «Входы сторис в графе — кандидат» в `~/dev/tools/dmg/dmg-ui/discussion.md`, кандидат `[?]` в [tracks.md](./tracks.md); следующим после п. 10 (Нурболат, 2026-11-27)
 11. Контроллер `peer-review` — там же
 12. Контроллер `streams` — там же

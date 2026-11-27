@@ -1,6 +1,6 @@
 # Перенос контроллера бота на `dmg-ui` — Styleguide
 
-**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); пути к экрану и с него (D-OS-8) — UI-модуль `courses` (трек `courses-dmg-ui`, 2026-11-27, [итог](../../tracks/courses-dmg-ui_20261126/summary.md)); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
+**Назначение:** как контроллер старого механизма (`runners/u7-bot/src/legacy-ui`, D-OS-5) переходит на `dmg-ui` и живёт рядом с остальными до перехода последнего. Эталон — UI-модуль `school` (треки `dmg-ui-school`, 2026-11-19, и `school-stories-form`, 2026-11-21 — новая форма сторис и имена по `naming.md`); пути к экрану и с него (D-OS-8) — UI-модуль `courses` (трек `courses-dmg-ui`, 2026-11-27, [итог](../../archive/courses-dmg-ui_20261126/summary.md)); порядок контроллеров — [controllers-transition.md](../../roadmap/controllers-transition.md).
 
 ---
 

@@ -19,7 +19,7 @@
 
 ## 2. Что учесть в spec каждого
 
-- **Мост** со старыми контроллерами — из вехи `school`, вход по адресу и выходы с данными — из `courses` ([итог](../tracks/courses-dmg-ui_20261126/summary.md)); долг моста гасят переход последнего (`mentor`) и замена анкеты (выход «Продолжить анкету» ведёт в старую). Что добавляет переход и первый экран с вводом текста — [controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md) §2.
+- **Мост** со старыми контроллерами — из вехи `school`, вход по адресу и выходы с данными — из `courses` ([итог](../archive/courses-dmg-ui_20261126/summary.md)); долг моста гасят переход последнего (`mentor`) и замена анкеты (выход «Продолжить анкету» ведёт в старую). Что добавляет переход и первый экран с вводом текста — [controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md) §2.
 - **Автор UI — роль `dmg-ui-author`**, пилот — первые два контроллера ([agent-roles.md](../architecture/agent-roles.md) §4.2).
 - **Пакет:** кнопка-ссылка (DEBT-UI-46), сведения о человеке в сигнале сообщества (DEBT-UI-47); в `streams` — группа потока: ссылка-приглашение, супергруппа, отклонение заявки (DEBT-UI-25, 27, 28). В `.env.development` группа сообщества и студенческая совпадают — для `streams` развести.
 - **Общий код, не UI:** `learning/shared.ts` (`getStudent`, `buildStepList`, тип `StreamDispatch`) берут `streams`, `mentor` и `shared/student-rows.ts`. В треке `streams` — читать как есть; переезд — в треке `learning`, по слоям (`architecture`).
@@ -27,7 +27,7 @@
 - **Сценарии**, а не структура: нынешние сторис — источник сценариев (как в `school`); UX и тексты менять можно, серьёзное — согласовать.
 - **Раскладка** — по D-OS-7, как `school`: описание — `platform/ui/src/<m>/`, код экранов — пакет `frontend/<m>/logic` (`@u7-scl/fe-<m>`), представления — `frontend/<m>/chat` (`@u7-scl/fe-<m>-chat`), реестры — в пакетах модуля (`<m>-codes.ts`, `<m>-chat.views.ts`), сборки приложения (`AppCodeLoaders`, `AppChatViews`) — в оболочке `runners/u7-bot/src/ui/`; заведение пакетов — [naming.md](../architecture/naming.md), «Фронт». Модуль UI получает имя по цели, а не по каталогу контроллера.
 - **Чистота** — критерии `school`: без старого UI (`runners/u7-bot/src/legacy-ui`), `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage` (`UiCodeScanner`).
-- **Генератор фронта** (`dmg-core gen` с видами поставщика `dmg-ui`, `ui-module` → `story` → `screen`/`notification`; гайд пакета `docs/guides/gen-kinds.md`). Решено в `courses` (Р-9 [spec](../tracks/courses-dmg-ui_20261126/spec.md) трека `courses-dmg-ui`), остальные берут образец:
+- **Генератор фронта** (`dmg-core gen` с видами поставщика `dmg-ui`, `ui-module` → `story` → `screen`/`notification`; гайд пакета `docs/guides/gen-kinds.md`). Решено в `courses` (Р-9 [spec](../archive/courses-dmg-ui_20261126/spec.md) трека `courses-dmg-ui`), остальные берут образец:
   - маркер `// gen:exports` в `platform/ui/src/index.ts` есть; набор и сборки оболочки генератор не правит — подключение руками;
   - `gen` — до red-тестов: каркас в начале фазы, парные `*.scode.test.ts` пишет `dmg-test-designer`;
   - имена: фронт-модуль — по цели (`courses`), модуль домена — свой (`course`), мост-контроллер старого механизма — имя прежнего контроллера (`course`);
