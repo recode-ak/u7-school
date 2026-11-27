@@ -107,7 +107,7 @@ describe('EnrollStudentUc — отказы', () => {
     );
   });
 
-  it('ментор потока записывается в свой поток — STUDENT_MENTOR_CANNOT_ENROLL, студента и события нет (D-DEBT-10)', async () => {
+  it('ментор потока записывается в свой поток — STUDENT_MENTOR_CANNOT_ENROLL, студента и события нет', async () => {
     expectErr(await enroll({}, mentor), 'STUDENT_MENTOR_CANNOT_ENROLL');
 
     expect(env.students.saved).toEqual([]);

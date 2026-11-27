@@ -9,7 +9,6 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import {
   type BridgePerson,
@@ -314,26 +313,6 @@ describe('выходы беседы в старый механизм с данн
       guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
     );
     expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
-  });
-
-  test('«📝 Записаться» экрана приглашения — экран записи беседы, а не старого механизма: путь — якорь беседы, записи ещё нет', async () => {
-    world = await BridgeWorld.create('courses-bridge-exit-enroll');
-    const wisher = world.person(CANDIDATE_TG);
-    await openEnrollment(world.app);
-    await waitUntil(() => wisher.lines().length > 0);
-    await wisher.press(INVITE_LINK);
-
-    await wisher.press('📝 Записаться');
-
-    const labels = wisher
-      .last()
-      .keyboard.flat()
-      .map((button) => button.text);
-    expect(labels).toContain('К потоку');
-    expect(
-      wisher.lines().some((line) => line.text.includes('Вы успешно записаны')),
-    ).toBe(false);
-    expect(BRIDGE_PATHS).toContain(world.dialogOf(CANDIDATE_TG)?.path ?? '');
   });
 });
 

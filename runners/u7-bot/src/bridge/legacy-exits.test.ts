@@ -194,27 +194,4 @@ describe('LegacyExits', () => {
     expect(answers).toEqual([false, false, false]);
     expect(handoffs.take(PEER)).toBeUndefined();
   });
-
-  test('«enroll» карточки и приглашения — переходы беседы на экран записи: приёмник их не принимает (П-10 Ф4)', async () => {
-    const handoffs = new Handoffs();
-    const exits = exitsOf(handoffs);
-
-    const answers = [
-      await exits.accept(
-        exitOf(ids.screen(StreamCardScreenDef), 'enroll', {
-          streamId: STREAM_ID,
-        }),
-        testTrace(),
-      ),
-      await exits.accept(
-        exitOf(ids.screen(StreamInviteScreenDef), 'enroll', {
-          streamId: STREAM_ID,
-        }),
-        testTrace(),
-      ),
-    ];
-
-    expect(answers).toEqual([false, false]);
-    expect(handoffs.take(PEER)).toBeUndefined();
-  });
 });

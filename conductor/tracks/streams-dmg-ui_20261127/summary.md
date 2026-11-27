@@ -59,3 +59,10 @@
 | `transition-bridge-story.test.ts` «Назад в школу каталога» | кнопка старого каталога | поведение отменено (кнопки нет); «Назад» каталога → хаб — `school.e2e.test.ts` |
 | `streams-catalog.e2e.test.ts` `/link` на каталоге (сокращение ревью) | `/link` экрана без параметров | механизм ссылок — `courses-bridge.e2e`, `peer-review-bridge.e2e` (тест 12); `/link` карточки с параметром — тот же файл |
 | `peer-review-bridge.e2e.test.ts` «Студенты» и якорь после «К потоку», `school.e2e.test.ts` строки каталога (сокращение проверок) | состав карточки и каталога в e2e | `streams-catalog.e2e.test.ts` |
+| `open-school-bot.preview.test.ts` — текстовые тесты `streamEnroll` (`openKey`, `openJoin`, `wrongOnce`/`wrongTwice`, `exhausted`, подпись `join`), `streamEnrolled` (`withGroup`, `withoutGroup`, `notEnrolled`, варианты), `streamLeft`, «Покинуть учёбу» карточки (ревью Ф4) | тексты и варианты экранов записи и ухода | снимки тех же примеров (снимок печатает текст и подписи вариантов); остались граница суток и «нет варианта `enterKey`» |
+| `stream-enroll.scode.test.ts` «Записаться с карточки сбрасывает счётчик» | сброс попыток | `stream-card.scode.test.ts` (`attempts: 0`), счётчик — `test.each([0,1,2])` того же файла |
+| `stream-enroll.scode.test.ts` «слово строго: пробел, регистр, пусто» → заменён «слово уходит в вызов как введено» | строгость сравнения | `enrollmentKeyAccepted` в `student.rules.test.ts` |
+| `legacy-exits.test.ts` «enroll карточки и приглашения не принят» | приёмник не берёт снятые выходы | «чужой экран или неизвестный выход: не принят» того же файла |
+| `core-education.test.ts` «субъект кампании ≠ ментор» | мир без самоменторства | инвариант `CAMPAIGN_SUBJECT_IS_MENTOR` + «violations пусто» |
+| `get-active-student.uc.test.ts` «админ читает чужую запись» | `canReadActive` для админа | матрица `student.policy.test.ts` |
+| `courses-bridge.e2e.test.ts` «📝 Записаться приглашения → экран записи» | переход приглашения | `streams-enroll.e2e.test.ts` №6 |

@@ -379,12 +379,6 @@ export class StreamsWorld {
     return this;
   }
 
-  /** Записывается этот человек: успешная запись создаёт живую запись ему. */
-  withEnrollee(userId: string): this {
-    this.enrollee = userId;
-    return this;
-  }
-
   /** Живая запись человека в потоке. */
   withActive(userId: string, id: string): this {
     this.active.set(userId, id);

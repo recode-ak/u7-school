@@ -5,7 +5,6 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { GetActiveStudentUc } from './get-active-student.uc';
 import {
-  admin,
   makeEnv,
   OTHER_STREAM,
   owner,
@@ -74,11 +73,5 @@ describe('GetActiveStudentUc', () => {
     env.seedStudents(studentState('active', { uuid: LIVE }));
 
     expectErr(await ask(USER, stranger), 'ACCESS_DENIED');
-  });
-
-  it('админ читает запись чужого userId', async () => {
-    env.seedStudents(studentState('active', { uuid: LIVE }));
-
-    expect(expectOk(await ask(USER, admin)).student?.uuid).toBe(LIVE);
   });
 });

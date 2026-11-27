@@ -17,9 +17,12 @@ import {
 // правила записи экран не пересчитывает (D-72). Слово набирают сообщением
 // (поле `enterKey`), без слова — `join`. Неверное слово — перехват: переход
 // на тот же экран с `attempts + 1` (счётчик ведёт адрес, домен о нём не знает);
-// прочие отказы домена — вид отказа беседы. Слово не должно попасть ни в
-// адрес перехода, ни в снимок экземпляра (П-1): снимок идёт в `data/conversations`.
-// Тексты состояний («Осталось попыток») — в виде, `open-school-bot.preview.test.ts`.
+// прочие отказы домена — вид отказа беседы. Экран слово не чистит и не
+// сравнивает: сравнение — правило домена (`student.rules.test.ts`). Слово
+// не должно попасть ни в адрес перехода, ни в снимок экземпляра (П-1):
+// снимок идёт в `data/conversations`.
+// Тексты состояний («Осталось попыток») — в снимках вида,
+// `open-school-bot.preview.test.ts`.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -265,17 +268,14 @@ describe('запись на поток — со словом', () => {
     },
   );
 
-  test('слово строго: пробел, регистр и пустая строка — неверное слово', async () => {
-    const outcomes = [];
-    for (const word of [`${KEY} `, KEY.toUpperCase(), '']) {
-      const screen = await open(keyed().kit());
-      outcomes.push(await enterKey(screen, word));
-    }
+  test('слово уходит в вызов как введено: пробелы и регистр экран не трогает', async () => {
+    const kit = keyed().kit();
+    const screen = await open(kit);
 
-    expect(outcomes).toEqual([
-      movedTo('streamEnroll', { streamId: STREAM, attempts: 1 }),
-      movedTo('streamEnroll', { streamId: STREAM, attempts: 1 }),
-      movedTo('streamEnroll', { streamId: STREAM, attempts: 1 }),
+    await enterKey(screen, ' Secret ');
+
+    expect(callsOf(kit, 'enrollStudent').map((call) => call.input)).toEqual([
+      { streamId: STREAM, enrollmentKey: ' Secret ' },
     ]);
   });
 
@@ -297,16 +297,6 @@ describe('запись на поток — со словом', () => {
     expect(attempts).toBe(ENROLL_ATTEMPTS_LIMIT);
     expect(blocked).toMatchObject({ kind: 'unavailable', reason: 'disabled' });
     expect(callsOf(kit, 'enrollStudent')).toHaveLength(ENROLL_ATTEMPTS_LIMIT);
-  });
-
-  test('«Записаться» с карточки сбрасывает счётчик: экран с attempts 0 снова принимает слово', async () => {
-    const kit = keyed().kit();
-    const fresh = await open(kit, 0);
-
-    const outcome = await enterKey(fresh, KEY);
-
-    expect(fresh.view().data).toMatchObject({ attempts: 0 });
-    expect(outcome).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
   });
 });
 
