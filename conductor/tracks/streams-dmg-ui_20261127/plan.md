@@ -36,7 +36,7 @@
     - [ ] б) реакция `exclude` на `student.abandoned` с `targets` из query UC; `communities.start()`
     - [x] в) пропуск доставки уведомления по причине снятия (Р-5) — снят чтением (бриф П-16): получатели — query UC с `who`/`cause`, пустой массив
     - [ ] г) вывод в бриф; правка пакета нужна — **стоп и вопрос Нурболату** (Р-10)
-- [ ] Task: Перенос тест-китов `stream-dmg`, `student-dmg` в `controllers/shared/`, 11 импортов (`migrator` flash)
+- [x] Task: Перенос тест-китов `stream-dmg`, `student-dmg` в `controllers/shared/`, 11 импортов (`migrator` flash) `0ba2116`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и спайк сообщества' (Protocol in workflow.md)
 
 **Приёмка:** базовая линия в `summary.md`; ответы а–б спайка с командой и результатом — в брифе; `grep -rn "streams/stories/\(stream\|student\)-dmg" runners` пуст; тестов и снимков не меньше базы; граф без изменений (263/389); гейт зелёный.
