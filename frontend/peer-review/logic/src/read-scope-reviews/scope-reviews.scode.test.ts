@@ -30,8 +30,10 @@ import { PeerReviewTestSet } from '../peer-review-test-set.test-kit';
 
 // Код отзывов потока S07: по одной карточке, новые сверху. Чтения: поток,
 // отзывы, повод показанного отзыва, состав потока (только если адресат —
-// одногруппник), имена автора, адресата и субъекта одним запросом. Статус
-// адресата: субъект — исход кампании, одногруппник — статус в потоке сейчас.
+// одногруппник), имена автора, адресата, субъекта и ментора одним запросом.
+// Шапка повода — поток, ментор и срок учёбы: со старта потока до итога
+// (открытия кампании). Статус адресата: субъект — исход кампании,
+// одногруппник — статус в потоке сейчас.
 // Листание — свой адрес от фактического номера, «К потоку» — выход.
 
 const trace = requestTrace('r-act');
@@ -40,6 +42,8 @@ const SCREEN = 'openSchoolUi/peer-review/scopeReviews';
 const STREAM_MISSING = '00000000-0000-4000-8000-0000000d0099';
 const CAMPAIGN = campaignId(1);
 const AT = Date.UTC(2026, 10, 20, 10);
+/** Итог субъекта — открытие кампании: неделя после старта потока (`AT`). */
+const SETTLED = AT + 7 * 24 * 60 * 60_000;
 
 type Scope = DataOf<typeof ScopeReviewsScreenDef>;
 
@@ -75,14 +79,15 @@ const DEFAULT_MEMBERS: readonly MemberSpec[] = [
 ];
 
 /**
- * Исполнитель: мир отвечает за поток и имена; отзывы, повод кампании
- * `CAMPAIGN` (субъект `SUBJECT`, исход `completed_passed`) и состав потока —
- * из аргументов.
+ * Исполнитель: мир отвечает за поток (старт — `AT`) и имена; отзывы, повод
+ * кампании `CAMPAIGN` (субъект `SUBJECT`, исход `completed_passed`, итог —
+ * `settledAt`) и состав потока — из аргументов.
  */
 const kitOf = (
   reviews: readonly ReviewSpec[],
   members: readonly MemberSpec[] = DEFAULT_MEMBERS,
   world = new ReviewWorld(),
+  settledAt = SETTLED,
 ) => {
   const kit = world.serve(new RuntimeKit(PeerReviewTestSet.codes()));
   kit.ucs
@@ -124,6 +129,8 @@ const kitOf = (
             scopeId: STREAM_1,
             subjectId: SUBJECT,
             subjectOutcome: 'completed_passed',
+            mentorId: MENTOR,
+            openedAt: settledAt,
           })),
       });
     })
@@ -245,7 +252,7 @@ describe('отзывы потока — чтения и отказы', () => {
     });
   });
 
-  test('имена — один вызов: автор, адресат и субъект показанного отзыва', async () => {
+  test('имена — один вызов: автор, адресат, субъект и ментор показанного отзыва', async () => {
     const kit = kitOf([SUBJECT_TO_PEER, MENTOR_TO_SUBJECT]);
 
     await open(kit, 1);
@@ -254,7 +261,7 @@ describe('отзывы потока — чтения и отказы', () => {
     expect(calls).toHaveLength(1);
     const input = calls[0]?.input as { userIds: string[] } | undefined;
     expect([...(input?.userIds ?? [])].sort()).toEqual(
-      [PEER_A, SUBJECT].sort(),
+      [PEER_A, SUBJECT, MENTOR].sort(),
     );
   });
 
@@ -289,7 +296,7 @@ describe('отзывы потока — пусто', () => {
 
     const data = dataOf(await open(kit));
 
-    expect(data).toEqual({ title: STREAM_TITLE, index: 0, total: 0 });
+    expect(data).toEqual({ index: 0, total: 0 });
     expect(kit.ucs.names()).toEqual(['getStream', 'listScopeReviews']);
   });
 
@@ -299,13 +306,12 @@ describe('отзывы потока — пусто', () => {
 });
 
 describe('отзывы потока — карточка', () => {
-  test('субъект о менторе: повод — итог субъекта, автор со снимком исхода, ментор без статуса', async () => {
+  test('субъект о менторе: повод — итог субъекта с потоком, ментором и сроком учёбы, автор со снимком исхода, ментор без статуса', async () => {
     const data = dataOf(
       await open(kitOf([{ authorOutcome: 'completed_passed' }])),
     );
 
     expect(data).toEqual({
-      title: STREAM_TITLE,
       index: 0,
       total: 1,
       review: {
@@ -313,6 +319,10 @@ describe('отзывы потока — карточка', () => {
           context: 'stream_fate',
           subject: NAMES[SUBJECT],
           subjectOutcome: 'completed_passed',
+          stream: STREAM_TITLE,
+          mentor: NAMES[MENTOR],
+          studiedFrom: AT,
+          settledAt: SETTLED,
         },
         writtenAt: AT,
         author: {
@@ -366,6 +376,27 @@ describe('отзывы потока — карточка', () => {
     const review = dataOf(await open(kitOf([SUBJECT_TO_PEER], []))).review;
 
     expect(review?.recipient).toEqual({ name: NAMES[PEER_A], role: 'student' });
+  });
+
+  test('итог раньше старта потока — срок учёбы без начала', async () => {
+    const kit = kitOf([SUBJECT_TO_MENTOR], DEFAULT_MEMBERS, undefined, AT - 1);
+
+    const occasion = dataOf(await open(kit)).review?.occasion;
+
+    expect(occasion?.studiedFrom).toBeUndefined();
+    expect(occasion?.settledAt).toBe(AT - 1);
+  });
+
+  test('профиля ментора нет — в поводе ментор без имени', async () => {
+    const world = new ReviewWorld();
+    world.names.delete(MENTOR);
+
+    const occasion = dataOf(
+      await open(kitOf([SUBJECT_TO_PEER], DEFAULT_MEMBERS, world)),
+    ).review?.occasion;
+
+    expect(occasion?.mentor).toBeUndefined();
+    expect(occasion?.stream).toBe(STREAM_TITLE);
   });
 
   test('профилей нет — имён нет, кампании нет — повода нет', async () => {

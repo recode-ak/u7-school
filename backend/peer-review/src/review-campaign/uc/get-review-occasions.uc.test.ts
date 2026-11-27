@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 describe('GetReviewOccasionsUc', () => {
-  it('повод кампании: контекст, субъект, исход; неизвестный id пропущен', async () => {
+  it('повод кампании: контекст, субъект, исход, ментор, момент итога; неизвестный id пропущен', async () => {
     const dropped = campaign({
       subjectId: IDS.carol,
       payload: { subjectOutcome: 'dropped', mentorId: IDS.mentor },
@@ -49,6 +49,8 @@ describe('GetReviewOccasionsUc', () => {
         scopeId: IDS.scope,
         subjectId: IDS.carol,
         subjectOutcome: 'dropped',
+        mentorId: IDS.mentor,
+        openedAt: dropped.createdAt,
       },
     ]);
   });

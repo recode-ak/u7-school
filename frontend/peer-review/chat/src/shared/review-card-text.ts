@@ -10,6 +10,8 @@ const STATUS_LABELS: Readonly<Record<ReviewPersonStatus, string>> = {
   studying: 'учится',
 };
 
+type Occasion = NonNullable<ReviewCard['occasion']>;
+
 /** Повод отзыва по контексту кампании. */
 const OCCASION_LABELS: Readonly<Record<CampaignContext, string>> = {
   stream_fate: 'итог учёбы',
@@ -17,9 +19,10 @@ const OCCASION_LABELS: Readonly<Record<CampaignContext, string>> = {
 
 /**
  * Карточка одного отзыва в чате — общая у экранов чтения отзывов (кирпич
- * модуля, вход `public.ts`): повод, поток, дата, кто кому — имя, роль и
- * статус — и текст. Имена не склоняются: «итог учёбы — Андрей», а не
- * «Андрея». Дата — в зоне места собеседника (D-90).
+ * модуля, вход `public.ts`). Шапка учёбы: повод, поток, ментор потока и срок
+ * учёбы — со старта потока до итога; ниже — когда написан, кто кому (имя,
+ * роль, статус) и текст. Имена не склоняются: «итог учёбы — Андрей», а не
+ * «Андрея». Даты — в зоне места собеседника (D-90).
  */
 export class ReviewCardText {
   constructor(private readonly zone: LocalZone) {}
@@ -28,24 +31,37 @@ export class ReviewCardText {
   appendTo(text: TextBuilder, card: ReviewCard): TextBuilder {
     text.paragraph();
     if (card.occasion !== undefined) {
-      const { context, subject, subjectOutcome } = card.occasion;
-      text
-        .text(
-          `🎯 Повод: ${OCCASION_LABELS[context]} — ${subject ?? UNKNOWN_NAME}, ${OUTCOME_LABELS[subjectOutcome]}`,
-        )
-        .line();
-    }
-    if (card.stream !== undefined) {
-      text.text(`📚 Поток: «${card.stream}»`).line();
+      this.occasion(text, card.occasion);
+      text.paragraph();
     }
     return text
-      .text(`📅 Дата: ${this.zone.formatDate(card.writtenAt)}`)
+      .text(`📅 Отзыв написан: ${this.zone.formatDate(card.writtenAt)}`)
       .line()
       .text(`✍️ От: ${ReviewCardText.person(card.author)}`)
       .line()
       .text(`👤 Кому: ${ReviewCardText.person(card.recipient)}`)
       .paragraph()
       .text(`💬 «${card.text}»`);
+  }
+
+  /** Шапка учёбы; начала нет — только дата итога. */
+  private occasion(text: TextBuilder, occasion: Occasion): void {
+    const { context, subject, subjectOutcome } = occasion;
+    text
+      .text(
+        `🎯 Повод: ${OCCASION_LABELS[context]} — ${subject ?? UNKNOWN_NAME}, ${OUTCOME_LABELS[subjectOutcome]}`,
+      )
+      .line();
+    if (occasion.stream !== undefined) {
+      text.text(`📚 Поток: «${occasion.stream}»`).line();
+    }
+    text.text(`🧑‍🏫 Ментор потока: ${occasion.mentor ?? UNKNOWN_NAME}`).line();
+    const settled = this.zone.formatDate(occasion.settledAt);
+    text.text(
+      occasion.studiedFrom === undefined
+        ? `🗓 Итог учёбы: ${settled}`
+        : `🗓 Учёба: ${this.zone.formatDate(occasion.studiedFrom)} — ${settled}`,
+    );
   }
 
   /** «Имя (роль, статус)»; нет имени — «неизвестно». */

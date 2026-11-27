@@ -1,6 +1,13 @@
+import { REVIEW_WINDOW_DAYS } from '@u7-scl/domain/peer-review/contract';
 import { ReviewHubScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { CampaignProfiles } from '../shared/campaign-profiles';
+
+/**
+ * Окон нет: когда окно открывается — по итогу студента в потоке (завершил или
+ * ушёл, в том числе по решению ментора), а не по закрытию потока.
+ */
+const EMPTY_TEXT = `⌛ Открытых окон отзывов нет — окно открывается на ${REVIEW_WINDOW_DAYS.streamFate} дней, когда студент завершает учёбу в потоке или уходит из него.`;
 
 /** Между карточками хаба. */
 const SEPARATOR = '──────────────';
@@ -15,10 +22,7 @@ export const ReviewHubView = ScreenPresenter.of(ReviewHubScreenDef, {
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(ReviewHubScreenDef.label);
     if (data.cards.length === 0) {
-      return kit.message(
-        '⌛ Открытых окон отзывов нет — возможность появляется после завершения потока.',
-        kit.options,
-      );
+      return kit.message(EMPTY_TEXT, kit.options);
     }
     const text = new TextBuilder()
       .bold('💬 Мои отзывы')

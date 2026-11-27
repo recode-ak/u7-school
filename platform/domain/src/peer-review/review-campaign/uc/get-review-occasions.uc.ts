@@ -7,15 +7,15 @@ import {
 import { ReviewCampaignArDef } from '../review-campaign.ar';
 
 /**
- * Повод отзывов — кампании по их id из снимков отзывов: контекст, субъект и
- * его исход. Видят те же, кто видит отзывы (`allowAll`,
+ * Повод отзывов — кампании по их id из снимков отзывов: контекст, субъект,
+ * его исход, ментор потока и момент итога (открытие кампании). Видят те же, кто видит отзывы (`allowAll`,
  * как `listScopeReviews`); неизвестный id пропускается.
  */
 export const GetReviewOccasionsUcDef = UseCaseDef.define({
   name: 'getReviewOccasions',
   label: 'Поводы отзывов',
   description:
-    'Кампании отзывов по id: контекст, субъект и его исход — повод в карточке отзыва.',
+    'Кампании отзывов по id: контекст, субъект, исход, ментор и момент итога — повод в карточке отзыва.',
   type: 'query',
   aggregate: ReviewCampaignArDef,
   callers: ['user'],
@@ -36,6 +36,8 @@ export const GetReviewOccasionsUcDef = UseCaseDef.define({
           scopeId: F.uuid('скоупа кампании'),
           subjectId: F.uuid('субъекта — студента, чей итог открыл окно'),
           subjectOutcome: StudentOutcomeSchema,
+          mentorId: F.uuid('ментора потока кампании'),
+          openedAt: F.timestamp('открытия кампании — итога субъекта'),
         }),
       ),
       v.description('Поводы найденных кампаний в порядке входа'),

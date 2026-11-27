@@ -34,6 +34,8 @@ export class GetReviewOccasionsUc extends UseCaseFromDef<
           scopeId: state.scopeId,
           subjectId: state.subjectId,
           subjectOutcome: state.payload.subjectOutcome,
+          mentorId: state.payload.mentorId,
+          openedAt: state.createdAt,
         };
       }),
     });

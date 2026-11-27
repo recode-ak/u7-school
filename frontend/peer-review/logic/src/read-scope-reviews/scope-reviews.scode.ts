@@ -24,7 +24,8 @@ type Screen = typeof ScopeReviewsScreenDef;
 /**
  * Код отзывов потока: по одной карточке, новые сверху; `reviewId` адреса
  * открывает карточку своего отзыва. Повод, состав потока (только для
- * адресата-одногруппника) и имена читаются по показанному отзыву. Листание —
+ * адресата-одногруппника) и имена читаются по показанному отзыву; поток
+ * адреса — шапка повода. Листание —
  * свой адрес от фактического номера, возврат — выход `toStream`.
  */
 export class ScopeReviewsScreenCode extends ScreenCode<Screen> {
@@ -69,12 +70,11 @@ export class ScopeReviewsScreenCode extends ScreenCode<Screen> {
     });
     if (!listed.ok) return listed;
 
-    const title = stream.value.title;
     const feed = ReviewFeed.newestFirst(listed.value.recipients);
     const total = feed.items.length;
     const index = feed.indexOf(params.page, params.reviewId);
     const shown = feed.items[index];
-    if (shown === undefined) return ok({ title, index: 0, total });
+    if (shown === undefined) return ok({ index: 0, total });
 
     const occasions = await read(GetReviewOccasionsUcDef, {
       campaignIds: [shown.review.campaignId],
@@ -95,6 +95,10 @@ export class ScopeReviewsScreenCode extends ScreenCode<Screen> {
     if (!users.ok) return users;
     const names = new Map(users.value.map((user) => [user.uuid, user.name]));
 
-    return ok({ title, review: card.build(names, members), index, total });
+    return ok({
+      review: card.build(names, members, stream.value),
+      index,
+      total,
+    });
   }
 }

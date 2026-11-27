@@ -32,7 +32,14 @@ const person = (who: string) =>
     status: v.optional(ReviewPersonStatus),
   });
 
-/** Повод отзыва — кампания: её контекст, субъект и его исход. */
+/** Момент времени карточки (мс, UTC). */
+const moment = (label: string) =>
+  v.pipe(v.number(), v.integer(), v.description(label));
+
+/**
+ * Повод отзыва — кампания и шапка учёбы: субъект и его исход, поток, ментор
+ * потока и срок учёбы — со старта потока до итога (открытия кампании).
+ */
 const occasion = v.object({
   context: CampaignContextSchema,
   subject: v.optional(
@@ -42,28 +49,31 @@ const occasion = v.object({
     ),
   ),
   subjectOutcome: StudentOutcomeSchema,
+  stream: v.optional(
+    v.pipe(v.string(), v.description('Название потока; нет — не найден')),
+  ),
+  mentor: v.optional(
+    v.pipe(
+      v.string(),
+      v.description('Имя ментора потока; нет — профиль не найден'),
+    ),
+  ),
+  studiedFrom: v.optional(
+    moment(
+      'Начало учёбы — старт потока; нет — поток не найден или итог раньше старта',
+    ),
+  ),
+  settledAt: moment('Итог учёбы субъекта — открытие кампании'),
 });
 
 /**
- * Карточка одного отзыва — общая у всех экранов чтения отзывов: что за повод,
- * когда, кто кому (имя, роль, статус) и текст. Читатель понимает отзыв без
- * соседних карточек.
+ * Карточка одного отзыва — общая у всех экранов чтения отзывов: что за повод
+ * (поток, ментор, срок учёбы), когда, кто кому (имя, роль, статус) и текст.
+ * Читатель понимает отзыв без соседних карточек и заголовка экрана.
  */
 export const ReviewCard = v.object({
   occasion: v.optional(occasion),
-  stream: v.optional(
-    v.pipe(
-      v.string(),
-      v.description(
-        'Название потока; нет — поток уже назван заголовком экрана или не найден',
-      ),
-    ),
-  ),
-  writtenAt: v.pipe(
-    v.number(),
-    v.integer(),
-    v.description('Время отзыва (мс, UTC)'),
-  ),
+  writtenAt: moment('Время отзыва'),
   author: person('автора'),
   recipient: person('адресата'),
   text: F.sensitive(v.pipe(v.string(), v.description('Текст отзыва'))),

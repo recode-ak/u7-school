@@ -2,6 +2,7 @@ import {
   GetReviewOccasionsUcDef,
   ListScopeReviewsUcDef,
   type RecipientReviewsGroup,
+  type ReviewOccasions,
   type ReviewSnapshot,
 } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
@@ -20,6 +21,8 @@ import type { SchoolFacts } from '../school-facts.types';
 
 type Reviews = typeof SchoolReviewsScreenDef;
 type ReviewsData = DataOf<Reviews>;
+type Card = NonNullable<ReviewsData['review']>;
+type Occasion = ReviewOccasions['occasions'][number];
 
 /** Отзыв о менторе: адресат группы и снимок отзыва. */
 type MentorReview = {
@@ -33,7 +36,8 @@ const EMPTY: ReviewsData = { index: 0, total: 0 };
 /**
  * Код отзывов о школе: на каждой странице — потоки школы, отзывы
  * студентов о менторах в них, повод и имена людей показанной карточки
- * (общая карточка `ReviewCard`, собирается своим кодом, D-UI-120).
+ * (общая карточка `ReviewCard`, собирается своим кодом, D-UI-120). Шапка
+ * повода — поток, ментор и срок учёбы: со старта потока до итога автора.
  * Отказ любого чтения — отказ экрана (своих `catches` нет).
  */
 export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
@@ -87,7 +91,9 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
         ...new Set([
           review.authorId,
           mentorId,
-          ...(occasion === undefined ? [] : [occasion.subjectId]),
+          ...(occasion === undefined
+            ? []
+            : [occasion.subjectId, occasion.mentorId]),
         ]),
       ],
     });
@@ -95,21 +101,18 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
     const names = new Map(users.value.map((user) => [user.uuid, user.name]));
     const mentor = names.get(mentorId);
     const author = names.get(review.authorId);
-    const subject =
-      occasion === undefined ? undefined : names.get(occasion.subjectId);
-    const stream = streams.value.find((s) => s.uuid === review.scopeId)?.title;
+    const stream = streams.value.find((s) => s.uuid === review.scopeId);
     return ok({
       review: {
         ...(occasion === undefined
           ? {}
           : {
-              occasion: {
-                context: occasion.context,
-                ...(subject === undefined ? {} : { subject }),
-                subjectOutcome: occasion.subjectOutcome,
-              },
+              occasion: SchoolReviewsScreenCode.occasionOf(
+                occasion,
+                names,
+                stream,
+              ),
             }),
-        ...(stream === undefined ? {} : { stream }),
         writtenAt: review.createdAt,
         author: {
           ...(author === undefined ? {} : { name: author }),
@@ -127,6 +130,27 @@ export class SchoolReviewsScreenCode extends ScreenCode<Reviews> {
       index,
       total: all.length,
     });
+  }
+
+  /** Шапка повода: начало учёбы — старт потока, если он не позже итога. */
+  private static occasionOf(
+    occasion: Occasion,
+    names: ReadonlyMap<string, string>,
+    stream: { readonly title: string; readonly startDate: number } | undefined,
+  ): NonNullable<Card['occasion']> {
+    const subject = names.get(occasion.subjectId);
+    const mentor = names.get(occasion.mentorId);
+    const startedBefore =
+      stream !== undefined && stream.startDate <= occasion.openedAt;
+    return {
+      context: occasion.context,
+      ...(subject === undefined ? {} : { subject }),
+      subjectOutcome: occasion.subjectOutcome,
+      ...(stream === undefined ? {} : { stream: stream.title }),
+      ...(mentor === undefined ? {} : { mentor }),
+      ...(startedBefore ? { studiedFrom: stream.startDate } : {}),
+      settledAt: occasion.openedAt,
+    };
   }
 
   /** Порядок карточек — новые сверху по всем менторам (при равенстве — по id). */

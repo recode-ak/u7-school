@@ -37,6 +37,7 @@ export {
   ListScopeReviewsUcDef,
   type ScopeReviewsProjection,
 } from './review/uc/list-scope-reviews.uc';
+export { REVIEW_WINDOW_DAYS } from './review-campaign/constants';
 export { CreateStudentCampaignErDef } from './review-campaign/er/create-student-campaign.er';
 export { ReviewCampaignErrors } from './review-campaign/review-campaign.errors';
 /** Кто: ER создания кампании, адаптеры; уведомления приглашений UI. Зачем: событие открытия окна. */

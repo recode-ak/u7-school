@@ -7,15 +7,14 @@ import { ReviewCardText } from '../shared/review-card-text';
 const EMPTY_TEXT = '💬 Отзывов по потоку пока нет.';
 
 /**
- * Отзывы потока в беседе: заголовок с названием потока и «· i/N» при
- * нескольких отзывах, под ним — карточка одного отзыва.
+ * Отзывы потока в беседе: заголовок «Отзывы потока» и «· i/N» при нескольких
+ * отзывах, под ним — карточка одного отзыва (поток — в её шапке учёбы).
  */
 export const ScopeReviewsView = ScreenPresenter.of(ScopeReviewsScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(ScopeReviewsScreenDef.label);
     if (data.review === undefined) return kit.message(EMPTY_TEXT, kit.options);
-    const text = new TextBuilder().bold('💬 Отзывы');
-    text.text(` — поток «${data.title}»`);
+    const text = new TextBuilder().bold('💬 Отзывы потока');
     if (data.total > 1) text.text(` · ${data.index + 1}/${data.total}`);
     new ReviewCardText(LocalZone.of(context.timeZone)).appendTo(
       text,

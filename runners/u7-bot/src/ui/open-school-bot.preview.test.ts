@@ -258,12 +258,15 @@ describe('отзывы о школе — представление', () => {
     expect(text).not.toMatch(/· \d+\/\d+/);
   });
 
-  test('общая карточка отзыва: поток строкой, адресат — ментор', async () => {
+  test('общая карточка отзыва: шапка учёбы — поток, ментор, срок; адресат — ментор', async () => {
     const lines = (
       await preview().screen(SchoolReviewsScreenDef, 'single')
     ).split('\n');
 
     expect(lines).toContain('📚 Поток: «JS Core — Поток 1»');
+    expect(lines).toContain('🧑‍🏫 Ментор потока: Алексей Ментор');
+    expect(lines).toContain('🗓 Учёба: 01.09.2026 — 18.09.2026');
+    expect(lines).toContain('📅 Отзыв написан: 20.09.2026');
     expect(lines).toContain('✍️ От: Иван Студент (студент, завершил и прошел)');
     expect(lines).toContain('👤 Кому: Алексей Ментор (ментор)');
   });
@@ -358,6 +361,17 @@ describe('ввод отзыва — варианты', () => {
   }
 });
 
+describe('хаб отзывов — окон нет', () => {
+  test('заглушка говорит, когда открывается окно: итог студента в потоке, а не закрытие потока', async () => {
+    const text = await preview().screen(ReviewHubScreenDef, 'empty');
+
+    expect(text).toContain(
+      'окно открывается на 7 дней, когда студент завершает учёбу в потоке или уходит из него',
+    );
+    expect(text).not.toContain('после завершения потока');
+  });
+});
+
 describe('хаб отзывов — подписи строк', () => {
   test('mixed: «N. Поток «…»» у студента, «N. Отзыв: {Имя}» у ментора, ✅ только у выполненных', async () => {
     const labels = labelsOf(await composed(ReviewHubScreenDef, 'mixed'), 'row');
@@ -415,13 +429,24 @@ describe('отзывы потока — представление', () => {
     }
   });
 
-  test('карточка: повод без склонения имени, дата, кто кому — роль и статус', async () => {
+  test('заголовок — «Отзывы потока», поток — в шапке карточки', async () => {
+    const [first] = (
+      await preview().screen(ScopeReviewsScreenDef, 'toClassmate')
+    ).split('\n');
+
+    expect(first).toBe('💬 Отзывы потока · 2/3');
+  });
+
+  test('карточка: шапка учёбы — повод без склонения имени, поток, ментор, срок; дата, кто кому — роль и статус', async () => {
     const lines = (
       await preview().screen(ScopeReviewsScreenDef, 'toClassmate')
     ).split('\n');
 
     expect(lines).toContain('🎯 Повод: итог учёбы — Иван Студентов, забросил');
-    expect(lines.some((line) => line.startsWith('📅 Дата: '))).toBe(true);
+    expect(lines).toContain('📚 Поток: «JS Core — Поток 1»');
+    expect(lines).toContain('🧑‍🏫 Ментор потока: Алексей Ментор');
+    expect(lines).toContain('🗓 Учёба: 01.09.2026 — 18.09.2026');
+    expect(lines).toContain('📅 Отзыв написан: 20.09.2026');
     expect(lines).toContain('✍️ От: Иван Студентов (студент, забросил)');
     expect(lines).toContain('👤 Кому: Ольга Студентова (студент, учится)');
     expect(lines).toContain('💬 «Надёжный напарник по проекту.»');

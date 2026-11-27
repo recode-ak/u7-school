@@ -29,9 +29,22 @@ const STUDENT_1 = '44444444-4444-4444-8444-444444444444';
 const MENTOR_2 = '55555555-5555-4555-8555-555555555555';
 const STUDENT_2 = '66666666-6666-4666-8666-666666666666';
 
+/** Старт потоков: 01.08.2026. */
+const STARTED = Date.UTC(2026, 7, 1, 4, 0);
+
 const STREAMS = [
-  { uuid: STREAM_1, schoolId: SCHOOL_FACTS.id, title: 'JS Core — Поток 1' },
-  { uuid: STREAM_2, schoolId: SCHOOL_FACTS.id, title: 'JS Core — Поток 2' },
+  {
+    uuid: STREAM_1,
+    schoolId: SCHOOL_FACTS.id,
+    title: 'JS Core — Поток 1',
+    startDate: STARTED,
+  },
+  {
+    uuid: STREAM_2,
+    schoolId: SCHOOL_FACTS.id,
+    title: 'JS Core — Поток 2',
+    startDate: STARTED,
+  },
 ];
 
 const NAMES: Record<string, string> = {
@@ -41,6 +54,7 @@ const NAMES: Record<string, string> = {
   [STUDENT_2]: 'Олег Студент',
 };
 
+/** Итог авторов — открытие кампаний; отзывы пишутся в следующие дни. */
 const AT = Date.UTC(2026, 8, 20, 10, 0);
 
 /** Отзыв студента о менторе в потоке `scopeId`. */
@@ -68,7 +82,10 @@ const THREE: readonly Group[] = [
   },
 ];
 
-/** Исполнитель с ответами четырёх UC; `names` — известные профили; повод — итог автора. */
+/**
+ * Исполнитель с ответами четырёх UC; `names` — известные профили; повод —
+ * итог автора (`AT`), ментор кампании — адресат группы.
+ */
 const kitOf = (
   groups: readonly Group[] = THREE,
   opts: { streams?: typeof STREAMS; names?: Record<string, string> } = {},
@@ -84,7 +101,9 @@ const kitOf = (
       }),
     )
     .answer(GetReviewOccasionsUcDef, (call) => {
-      const reviews = groups.flatMap((group) => group.reviews);
+      const reviews = groups.flatMap((group) =>
+        group.reviews.map((r) => ({ ...r, mentorId: group.recipientId })),
+      );
       return ok({
         occasions: (call.input as { campaignIds: string[] }).campaignIds
           .map((id) => reviews.find((r) => r.campaignId === id))
@@ -95,6 +114,8 @@ const kitOf = (
             scopeId: r.scopeId,
             subjectId: r.authorId,
             subjectOutcome: 'completed_passed',
+            mentorId: r.mentorId,
+            openedAt: AT,
           })),
       });
     })
@@ -163,7 +184,7 @@ describe('отзывы о школе — чтения', () => {
     expect(kit.ucs.names()).toEqual(['listStreams']);
   });
 
-  test('одна карточка — повод, поток, дата, автор с исходом, ментор и текст', async () => {
+  test('одна карточка — повод с потоком, ментором и сроком учёбы, дата, автор с исходом, ментор и текст', async () => {
     const kit = kitOf([
       { recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] },
     ]);
@@ -177,8 +198,11 @@ describe('отзывы о школе — чтения', () => {
           context: 'stream_fate',
           subject: 'Иван Студент',
           subjectOutcome: 'completed_passed',
+          stream: 'JS Core — Поток 1',
+          mentor: 'Алексей Ментор',
+          studiedFrom: STARTED,
+          settledAt: AT,
         },
-        stream: 'JS Core — Поток 1',
         writtenAt: AT + 86_400_000,
         author: {
           name: 'Иван Студент',
@@ -227,7 +251,7 @@ describe('отзывы о школе — чтения', () => {
     expect(first).toEqual(
       expect.objectContaining({
         review: expect.objectContaining({
-          stream: 'JS Core — Поток 2',
+          occasion: expect.objectContaining({ stream: 'JS Core — Поток 2' }),
           text: 'Отзыв номер 2',
         }),
         index: 0,
@@ -242,7 +266,7 @@ describe('отзывы о школе — чтения', () => {
     );
   });
 
-  test('неизвестные имена — полей name и subject нет', async () => {
+  test('неизвестные имена — полей name, subject и mentor нет', async () => {
     const kit = kitOf(
       [{ recipientId: MENTOR_1, reviews: [review(1, STUDENT_1)] }],
       {
@@ -255,8 +279,13 @@ describe('отзывы о школе — чтения', () => {
 
     expect(view.status).toBe('ready');
     expect(card).toStrictEqual({
-      occasion: { context: 'stream_fate', subjectOutcome: 'completed_passed' },
-      stream: 'JS Core — Поток 1',
+      occasion: {
+        context: 'stream_fate',
+        subjectOutcome: 'completed_passed',
+        stream: 'JS Core — Поток 1',
+        studiedFrom: STARTED,
+        settledAt: AT,
+      },
       writtenAt: AT + 86_400_000,
       author: { role: 'student', status: 'completed_passed' },
       recipient: { role: 'mentor' },

@@ -8,17 +8,27 @@ import { ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ReviewCard } from '../../peer-review/shared/review-card';
 
+/** Старт потока примеров: 01.09.2026. */
+const STARTED = Date.UTC(2026, 8, 1, 4, 0);
+/** Итог автора примеров: 18.09.2026. */
+const SETTLED = Date.UTC(2026, 8, 18, 12, 0);
 /** Время отзыва примеров: 20.09.2026 10:00 UTC. */
 const AT = Date.UTC(2026, 8, 20, 10, 0);
 
-/** Карточка примеров с известными именами: повод — итог автора. */
+/**
+ * Карточка примеров с известными именами: повод — итог автора, шапка — поток,
+ * ментор и срок учёбы.
+ */
 const CARD = {
   occasion: {
     context: 'stream_fate',
     subject: 'Иван Студент',
     subjectOutcome: 'completed_passed',
+    stream: 'JS Core — Поток 1',
+    mentor: 'Алексей Ментор',
+    studiedFrom: STARTED,
+    settledAt: SETTLED,
   },
-  stream: 'JS Core — Поток 1',
   writtenAt: AT,
   author: { name: 'Иван Студент', role: 'student', status: 'completed_passed' },
   recipient: { name: 'Алексей Ментор', role: 'mentor' },
@@ -116,8 +126,10 @@ export const SchoolReviewsScreenDef = ScreenDef.define({
           occasion: {
             context: CARD.occasion.context,
             subjectOutcome: CARD.occasion.subjectOutcome,
+            stream: CARD.occasion.stream,
+            studiedFrom: STARTED,
+            settledAt: SETTLED,
           },
-          stream: CARD.stream,
           writtenAt: CARD.writtenAt,
           author: { role: 'student', status: CARD.author.status },
           recipient: { role: 'mentor' },

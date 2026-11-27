@@ -25,8 +25,20 @@ const PEER_NAME = 'Ольга Студентова';
 /** Длинное имя для худшего примера (40 знаков — предел имени). */
 const LONG_NAME = 'Константин Александрович Вымышленный-Прим';
 
+/** Старт потока примеров: 01.09.2026. */
+const STARTED = Date.UTC(2026, 8, 1, 4, 0);
+/** Итог субъекта примеров: 18.09.2026. */
+const SETTLED = Date.UTC(2026, 8, 18, 12, 0);
 /** Время отзыва примеров: 20.09.2026 10:00 UTC. */
 const AT = Date.UTC(2026, 8, 20, 10, 0);
+
+/** Шапка повода примеров: поток, ментор и срок учёбы. */
+const STUDY = {
+  stream: STREAM_TITLE,
+  mentor: MENTOR_NAME,
+  studiedFrom: STARTED,
+  settledAt: SETTLED,
+} as const;
 
 /** Отзыв субъекта о менторе: повод — итог автора. */
 const TO_MENTOR = {
@@ -34,6 +46,7 @@ const TO_MENTOR = {
     context: 'stream_fate',
     subject: STUDENT_NAME,
     subjectOutcome: 'completed_passed',
+    ...STUDY,
   },
   writtenAt: AT,
   author: { name: STUDENT_NAME, role: 'student', status: 'completed_passed' },
@@ -43,7 +56,8 @@ const TO_MENTOR = {
 
 /**
  * Отзывы потока S07, по одной карточке: номер карточки — параметр адреса,
- * новые сверху; номер за концом — последняя карточка. Ссылка уведомления
+ * новые сверху; номер за концом — последняя карточка. Поток, ментор и срок
+ * учёбы — в шапке повода карточки. Ссылка уведомления
  * открывает карточку своего отзыва (`reviewId`). Выход «К потоку» принимает
  * мост старого механизма.
  */
@@ -51,7 +65,7 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
   name: 'scopeReviews',
   label: '💬 Отзывы потока',
   description:
-    'Отзывы потока по одному: повод, дата, автор и адресат с ролью и статусом, листание.',
+    'Отзывы потока по одному: повод с потоком и сроком учёбы, дата, автор и адресат с ролью и статусом, листание.',
   hint: 'Прочитай, что участники потока написали друг о друге',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -73,7 +87,6 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
     GetUsersByIdsUcDef,
   ],
   data: v.object({
-    title: v.pipe(v.string(), v.description('Название потока')),
     review: v.optional(ReviewCard),
     index: reviewCount('Фактический номер показанной карточки, с нуля'),
     total: reviewCount('Число отзывов потока'),
@@ -107,14 +120,14 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
       label: 'Отзывов нет',
       description: 'Об участниках потока ещё не писали.',
       params: at(0),
-      data: { title: STREAM_TITLE, index: 0, total: 0 },
+      data: { index: 0, total: 0 },
     },
     toMentor: {
       label: 'Студент о менторе',
       description:
         'Единственный отзыв: автор — студент, чей итог открыл кампанию; без листания.',
       params: at(0),
-      data: { title: STREAM_TITLE, review: TO_MENTOR, index: 0, total: 1 },
+      data: { review: TO_MENTOR, index: 0, total: 1 },
     },
     toClassmate: {
       label: 'Студент об одногруппнике',
@@ -122,7 +135,6 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
         'Средняя карточка: адресат-одногруппник со статусом «учится», листание в обе стороны.',
       params: at(1),
       data: {
-        title: STREAM_TITLE,
         review: {
           ...TO_MENTOR,
           occasion: { ...TO_MENTOR.occasion, subjectOutcome: 'dropped' },
@@ -140,7 +152,6 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
         'Последняя карточка: автор — ментор, адресат — студент, чей итог открыл кампанию.',
       params: at(2),
       data: {
-        title: STREAM_TITLE,
         review: {
           ...TO_MENTOR,
           occasion: {
@@ -162,10 +173,9 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
     unknownNames: {
       label: 'Имена неизвестны',
       description:
-        'Профили автора, адресата и субъекта не найдены, повода нет.',
+        'Профили автора и адресата не найдены, повода (кампании) нет.',
       params: at(0),
       data: {
-        title: STREAM_TITLE,
         review: {
           writtenAt: AT,
           author: { role: 'student', status: 'never_started' },
@@ -179,18 +189,21 @@ export const ScopeReviewsScreenDef = ScreenDef.define({
     longest: {
       label: 'Предельный отзыв',
       description:
-        'Худший случай длины: текст предельной длины, длинные имена и название потока.',
+        'Худший случай длины: текст предельной длины, длинные имена и название потока в шапке повода.',
       params: at(0),
       data: {
-        title: `${STREAM_TITLE} — ${'Углублённый курс '.repeat(4)}`.slice(
-          0,
-          80,
-        ),
         review: {
           occasion: {
             context: 'stream_fate',
             subject: LONG_NAME,
             subjectOutcome: 'completed_not_passed',
+            stream: `${STREAM_TITLE} — ${'Углублённый курс '.repeat(4)}`.slice(
+              0,
+              80,
+            ),
+            mentor: LONG_NAME,
+            studiedFrom: STARTED,
+            settledAt: SETTLED,
           },
           writtenAt: AT,
           author: {
