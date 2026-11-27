@@ -16,15 +16,14 @@ import type { PeerReviewDeps } from '../../peer-review.module';
 
 /**
  * Загруженное — контекст Policy (`campaign`) и правил: окно (`campaign`,
- * `at`), адресат (`authorId`, `recipientId`), текст (`text`). `existing` —
- * отзыв этой пары, если он уже написан.
+ * `at`), адресат (`authorId`, `recipientId`). `existing` — отзыв этой пары,
+ * если он уже написан.
  */
 type Loaded = {
   readonly campaign: ReviewCampaignAr;
   readonly at: number;
   readonly authorId: string;
   readonly recipientId: string;
-  readonly text: string;
   readonly existing: ReviewAr | undefined;
 };
 
@@ -47,7 +46,7 @@ export class CreateReviewUc extends UseCaseFromDef<
 
   /** Кампания и отзыв пары; нет кампании — `REVIEW_CAMPAIGN_NOT_FOUND`. */
   protected async load(
-    { campaignId, recipientId, text }: Input,
+    { campaignId, recipientId }: Input,
     caller: Caller<Identified>,
   ) {
     const campaign = await this.resolve.campaigns.findById(campaignId);
@@ -65,7 +64,6 @@ export class CreateReviewUc extends UseCaseFromDef<
       at: this.now(),
       authorId,
       recipientId,
-      text,
       existing,
     });
   }

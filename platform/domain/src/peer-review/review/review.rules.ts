@@ -1,10 +1,6 @@
 import type { Timestamp } from 'dmg-core';
 import { DomainRuleDef, err, ok, type ReadonlyAr, RulesDef } from 'dmg-core';
 import type { ReviewCampaignAr } from '../review-campaign/review-campaign.ar';
-import {
-  REVIEW_TEXT_MAX_LENGTH,
-  REVIEW_TEXT_MIN_LENGTH,
-} from './review.constants';
 import { ReviewErrors } from './review.errors';
 
 /** Контекст правила окна: кампания и текущий момент (даёт `load`). */
@@ -19,9 +15,6 @@ export type RecipientAllowedCtx = {
   readonly authorId: string;
   readonly recipientId: string;
 };
-
-/** Контекст правила текста. */
-export type ValidTextCtx = { readonly text: string };
 
 /** Окно открыто: `at < expiresAt`, граница включительно закрывает. */
 const windowOpen = DomainRuleDef.define({
@@ -60,28 +53,9 @@ const recipientAllowed = DomainRuleDef.define({
         ),
 });
 
-/** Текст отзыва — от `REVIEW_TEXT_MIN_LENGTH` до `REVIEW_TEXT_MAX_LENGTH`. */
-const validText = DomainRuleDef.define({
-  name: 'validText',
-  label: 'Допустимая длина текста',
-  description: `Текст отзыва — от ${REVIEW_TEXT_MIN_LENGTH} до ${REVIEW_TEXT_MAX_LENGTH} символов.`,
-  error: ReviewErrors.TEXT_INVALID,
-  check: ({ text }: ValidTextCtx) =>
-    text.length < REVIEW_TEXT_MIN_LENGTH || text.length > REVIEW_TEXT_MAX_LENGTH
-      ? err(
-          ReviewErrors.TEXT_INVALID.make({
-            min: REVIEW_TEXT_MIN_LENGTH,
-            max: REVIEW_TEXT_MAX_LENGTH,
-            length: text.length,
-          }),
-        )
-      : ok(),
-});
-
 export const ReviewRules = RulesDef.define({
   name: 'review',
   label: 'Правила отзывов',
-  description:
-    'Доменные правила без субъекта: окно открыто, адресат допустим, текст нужной длины.',
-  rules: { windowOpen, recipientAllowed, validText },
+  description: 'Доменные правила без субъекта: окно открыто, адресат допустим.',
+  rules: { windowOpen, recipientAllowed },
 });

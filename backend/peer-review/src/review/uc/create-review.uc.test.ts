@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { PeerReviewModuleDef, ReviewEvents } from '@u7-scl/domain/peer-review';
+import {
+  REVIEW_TEXT_MAX_LENGTH,
+  REVIEW_TEXT_MIN_LENGTH,
+} from '@u7-scl/domain/peer-review/contract';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import {
@@ -22,7 +26,7 @@ import {
 import { ReviewRepoFake } from '../review.repo.fake';
 import { CreateReviewUc } from './create-review.uc';
 
-// authorId — из субъекта; отказы — Result; порядок: право → окно → адресат → текст.
+// authorId — из субъекта; отказы — Result; порядок: право → окно → адресат; длина текста — схемой входа, раньше правил.
 
 const as = (uuid: string) => new UserCaller<Identified>({ uuid });
 /** Не кратно минуте: проверяет, что createdAt не усекается. */
@@ -125,12 +129,38 @@ describe('CreateReviewUc — перезапись пары', () => {
   });
 });
 
-describe('CreateReviewUc — порядок правил: окно → адресат → текст', () => {
+describe('CreateReviewUc — порядок правил: окно → адресат', () => {
   it('окно закрыто и адресат недопустим — WINDOW_CLOSED', async () => {
     expectErr(
       await write(IDS.alice, IDS.carol, TEXT, EXPIRES),
       'REVIEW_WINDOW_CLOSED',
     );
+  });
+});
+
+describe('CreateReviewUc — пределы текста (схема входа)', () => {
+  it.each([
+    ['MIN - 1', REVIEW_TEXT_MIN_LENGTH - 1],
+    ['MAX + 1', REVIEW_TEXT_MAX_LENGTH + 1],
+  ])(
+    'длина %s (%d) — INPUT_VALIDATION, без записи и события',
+    async (_name, length) => {
+      expectErr(
+        await write(IDS.alice, IDS.mentor, 'я'.repeat(length)),
+        'INPUT_VALIDATION',
+      );
+      expect(stored()).toEqual([]);
+      expect(created()).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['MIN', REVIEW_TEXT_MIN_LENGTH],
+    ['MAX', REVIEW_TEXT_MAX_LENGTH],
+  ])('длина %s (%d) — запись и событие', async (_name, length) => {
+    expectOk(await write(IDS.alice, IDS.mentor, 'я'.repeat(length)));
+    expect(stored()).toHaveLength(1);
+    expect(created()).toHaveLength(1);
   });
 });
 

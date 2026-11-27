@@ -3,7 +3,7 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { ReviewCampaignAr } from '../review-campaign/review-campaign.ar';
 import { ReviewRules } from './review.rules';
 
-// Перенос проверок моста `create-review-uc` (окно, адресат) и `ReviewAr.#validateText`.
+// Перенос проверок моста `create-review-uc` (окно, адресат).
 
 const CAMPAIGN = '11111111-1111-4111-8111-111111111111';
 const SUBJECT = '77777777-7777-4777-8777-777777777777';
@@ -26,7 +26,7 @@ const campaign = ReviewCampaignAr.restore({
   payload: { subjectOutcome: 'completed_passed', mentorId: MENTOR },
 });
 
-const { windowOpen, recipientAllowed, validText } = ReviewRules.rules;
+const { windowOpen, recipientAllowed } = ReviewRules.rules;
 
 describe('ReviewRules.windowOpen', () => {
   it('до границы — ok, за 1 мс — ok', () => {
@@ -90,28 +90,4 @@ describe('ReviewRules.recipientAllowed', () => {
       'REVIEW_RECIPIENT_NOT_ALLOWED',
     );
   });
-});
-
-describe('ReviewRules.validText', () => {
-  it('границы 10 и 3500 — ok', () => {
-    expectOk(validText.check({ text: 'а'.repeat(10) }));
-    expectOk(validText.check({ text: 'а'.repeat(3500) }));
-  });
-
-  it.each([
-    ['пустой', ''],
-    ['короче минимума (9)', 'а'.repeat(9)],
-    ['длиннее максимума (3501)', 'а'.repeat(3501)],
-  ])(
-    '%s — TEXT_INVALID (validation), payload { min, max, length }',
-    (_l, text) => {
-      const error = expectErr(validText.check({ text }), 'REVIEW_TEXT_INVALID');
-      expect(error.kind).toBe('validation');
-      expect(error.payload).toEqual({
-        min: 10,
-        max: 3500,
-        length: text.length,
-      });
-    },
-  );
 });

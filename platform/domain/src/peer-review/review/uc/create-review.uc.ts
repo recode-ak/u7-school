@@ -6,13 +6,15 @@ import { ReviewErrors } from '../review.errors';
 import { ReviewEvents } from '../review.events';
 import { ReviewPolicy } from '../review.policy';
 import { ReviewRules } from '../review.rules';
+import { ReviewState } from '../review.state';
 
 /**
  * Написать или перезаписать отзыв. Автор — вызывающий (`authorId` не во
  * входе). Право (автор окна) проверяется раньше правил: посторонний при
- * закрытом окне получит `ACCESS_DENIED`. Правила: окно → адресат → текст.
- * Первая запись пары создаёт отзыв и событие, повтор — перезаписывает текст
- * без события.
+ * закрытом окне получит `ACCESS_DENIED`. Правила: окно → адресат. Длина
+ * текста — схемой входа (поле state), раньше права и правил: вне пределов —
+ * `INPUT_VALIDATION`. Первая запись пары создаёт отзыв и событие, повтор —
+ * перезаписывает текст без события.
  */
 export const CreateReviewUcDef = UseCaseDef.define({
   name: 'createReview',
@@ -23,15 +25,11 @@ export const CreateReviewUcDef = UseCaseDef.define({
   aggregate: ReviewArDef,
   callers: ['user'],
   policy: ReviewPolicy.rules.isCampaignAuthor,
-  rules: [
-    ReviewRules.rules.windowOpen,
-    ReviewRules.rules.recipientAllowed,
-    ReviewRules.rules.validText,
-  ],
+  rules: [ReviewRules.rules.windowOpen, ReviewRules.rules.recipientAllowed],
   input: v.object({
     campaignId: F.uuid('кампании отзывов'),
     recipientId: F.uuid('адресата отзыва'),
-    text: F.sensitive(v.pipe(v.string(), v.description('Текст отзыва'))),
+    text: ReviewState.entries.text,
   }),
   output: v.object({
     reviewId: F.uuid('отзыва'),
@@ -43,6 +41,5 @@ export const CreateReviewUcDef = UseCaseDef.define({
     ReviewCampaignErrors.NOT_FOUND,
     ReviewErrors.WINDOW_CLOSED,
     ReviewErrors.RECIPIENT_NOT_ALLOWED,
-    ReviewErrors.TEXT_INVALID,
   ],
 });

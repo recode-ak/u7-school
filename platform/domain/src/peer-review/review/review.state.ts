@@ -6,9 +6,7 @@ import {
   REVIEW_TEXT_MIN_LENGTH,
 } from './review.constants';
 
-export { REVIEW_TEXT_MAX_LENGTH, REVIEW_TEXT_MIN_LENGTH };
-
-/** Схема текста отзыва (10–3500 символов). */
+/** Схема текста отзыва. */
 export const ReviewTextSchema = v.pipe(
   v.string(),
   v.minLength(REVIEW_TEXT_MIN_LENGTH, 'Отзыв слишком короткий'),
@@ -43,7 +41,12 @@ export const ReviewState = v.object({
   ),
   recipientId: F.uuid('адресата отзыва'),
   text: F.sensitive(
-    v.pipe(ReviewTextSchema, v.description('Текст отзыва (10–3500 символов)')),
+    v.pipe(
+      ReviewTextSchema,
+      v.description(
+        `Текст отзыва (${REVIEW_TEXT_MIN_LENGTH}–${REVIEW_TEXT_MAX_LENGTH} символов)`,
+      ),
+    ),
   ),
 });
 

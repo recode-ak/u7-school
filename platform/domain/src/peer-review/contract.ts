@@ -3,6 +3,11 @@
  * ошибки; Ar, Policy и DQS — по нужде зависимых (D-45, D-69).
  */
 export { PeerReviewModuleDef } from './peer-review.module';
+/** Кто: описание UI, ввод отзыва. Зачем: пределы поля и тексты. */
+export {
+  REVIEW_TEXT_MAX_LENGTH,
+  REVIEW_TEXT_MIN_LENGTH,
+} from './review/review.constants';
 export { ReviewErrors } from './review/review.errors';
 /** Кто: подписчик уведомления адресату (story бота). Зачем: событие первой записи отзыва. */
 export { ReviewEvents } from './review/review.events';

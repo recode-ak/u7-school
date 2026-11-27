@@ -33,14 +33,4 @@ export const ReviewErrors = ErrorDef.define('REVIEW', {
       recipientId: F.uuid('адресата отзыва'),
     }),
   },
-  TEXT_INVALID: {
-    kind: 'validation',
-    label: 'Текст отзыва должен быть от 10 до 3500 символов',
-    description: 'Длина текста отзыва вне допустимых границ.',
-    payload: v.object({
-      min: F.int('минимальной длины текста'),
-      max: F.int('максимальной длины текста'),
-      length: F.int('фактической длины текста'),
-    }),
-  },
 });
