@@ -9,6 +9,7 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
+import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import { BridgeWorld } from '../helpers/bridge-world';
 import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
@@ -161,6 +162,32 @@ describe('каталог курсов на мосте', () => {
     await guest.tap(planted.data, planted.line.message_id);
 
     expect(guest.last().text).toContain(CATALOG_MARK);
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('course/bridge');
+  });
+
+  test('прошлая кнопка каталога «apply» со сжатым uuid курса (short-id) — экран желания курса беседы', async () => {
+    await new JsonBotSessionRepo(
+      `${world.dbDir}/bot/sessions.json`,
+      `${world.dbDir}/bot/short-ids.json`,
+    ).saveShortId(`~${COURSE_JS.slice(0, 8)}`, COURSE_JS);
+    const planted = await world.plantLegacyScreen(
+      GUEST_TG,
+      LEGACY_CATALOG_PATH,
+      legacyCatalogButton('📝 Записаться', `apply:~${COURSE_JS.slice(0, 8)}`),
+    );
+    expect(planted.data).not.toContain(COURSE_JS);
+    world = await world.restart();
+    const guest = world.person(GUEST_TG);
+
+    await guest.tap(planted.data, planted.line.message_id);
+
+    expect(guest.last().text).toContain(COURSE_TITLE);
+    expect(
+      guest
+        .last()
+        .keyboard.flat()
+        .map((b) => b.text),
+    ).toContain('🎓 Хочу пройти курс');
     expect(world.dialogOf(GUEST_TG)?.path).toBe('course/bridge');
   });
 });

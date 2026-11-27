@@ -88,4 +88,63 @@ describe('FileConversationStore', () => {
     const file = await readFile(join(dir, names[0] ?? ''), 'utf8');
     expect(JSON.parse(file)).toEqual(snapshot('u-2'));
   });
+
+  test('снимок прежней версии dmg-ui (version 1, refs action, экран хаба школы) читается без потерь', async () => {
+    const legacy = {
+      version: 1,
+      person: '44444444-4444-4444-4444-444444444444',
+      serial: 1,
+      refs: [
+        {
+          ref: 'ksmzf1',
+          kind: 'action',
+          screen: 1,
+          revision: 1,
+          action: 'streams',
+          label: '📚 Потоки',
+        },
+        {
+          ref: 'ksmzf4',
+          kind: 'action',
+          screen: 1,
+          revision: 1,
+          action: 'mainMenu',
+          label: '↩️ Главное меню',
+        },
+      ],
+      seen: ['270309090', 'bridge:270309092'],
+      screen: {
+        serial: 1,
+        instance: {
+          address: { screen: 'openSchoolUi/school/schoolHub', params: {} },
+          revision: 1,
+        },
+        shown:
+          'f2604bf0aea5996707d79cc49cd6bc8c80ed98dcb9a58ff46e0dbfd2cdf7515a',
+        page: 0,
+        handles: ['2728'],
+        message: {
+          kind: 'text',
+          text: [
+            { text: '🏫 U7 School', styles: ['bold'] },
+            {
+              text: '👥 Сообщество школы',
+              styles: [],
+              link: 'https://t.me/+31g_Pw1AWfQ1YjQy',
+            },
+          ],
+          options: [
+            { ref: 'ksmzf1', label: '📚 Потоки' },
+            { ref: 'ksmzf4', label: '↩️ Главное меню' },
+          ],
+        },
+      },
+    };
+    const store = new FileConversationStore(dir);
+    await store.save(PEER, snapshot('u-1'));
+    const [file] = await readdir(dir);
+    await writeFile(join(dir, file ?? ''), JSON.stringify(legacy));
+
+    expect(await store.load(PEER)).toEqual(legacy as ConversationSnapshot);
+  });
 });

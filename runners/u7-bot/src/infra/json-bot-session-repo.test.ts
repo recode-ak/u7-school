@@ -119,6 +119,65 @@ describe('JsonBotSessionRepo — сессии', () => {
   });
 });
 
+describe('JsonBotSessionRepo — файл прежней версии бота', () => {
+  const dir = useTempDir('json-bot-session-repo-legacy-');
+
+  test('живые записи (диалог каталога курсов, экран) читаются как в файле; неизвестное поле записи и сессии не мешает', async () => {
+    tmpDir = dir().path;
+    const screen = {
+      messageId: 1234,
+      ownerSeq: 5,
+      text: 'Курс 1/2',
+      keyboard: {
+        rows: [
+          [
+            {
+              text: '📝 Записаться',
+              code: 'course:course-catalog:apply:~fafafafa:~5',
+            },
+          ],
+        ],
+        isMultiple: false,
+      },
+    };
+    writeFileSync(
+      sessionsFile(),
+      JSON.stringify([
+        {
+          tgId: 7350001234,
+          session: {
+            dialog: { path: 'course/course-catalog', seq: 5 },
+            screen,
+          },
+        },
+        {
+          tgId: 7350005678,
+          savedAt: 1790000000000,
+          session: {
+            dialog: { path: 'learning/hub', seq: 2, legacyFlag: true },
+            lastSeen: 1,
+          },
+        },
+      ]),
+    );
+
+    const all = await new JsonBotSessionRepo(
+      sessionsFile(),
+      shortIdsFile(),
+    ).loadAll();
+
+    expect(all.size).toBe(2);
+    expect(all.get(7350001234)).toEqual({
+      dialog: { path: 'course/course-catalog', seq: 5 },
+      screen,
+    });
+    expect(all.get(7350005678)?.dialog).toEqual({
+      path: 'learning/hub',
+      seq: 2,
+    });
+  });
+});
+
 describe('JsonBotSessionRepo — shortId-маппинг', () => {
   let repo: JsonBotSessionRepo;
 

@@ -21,6 +21,7 @@
 
 - Каталог — `runners/u7-bot/src/ui/`: `open-school-bot.ui-app.ts`, `open-school-bot.graph.ts` (`OpenSchoolBotGraph`), `open-school-bot-codes.ts`, `open-school-bot-views.ts`. Вход графа проекта — `scripts/open-school.graph.ts` (`bun run graph`).
 - Сигналы сообщества — `open-school-bot.community.ts`; действие сигнала — UC от имени системы (его пишут роли домена).
+- Ссылки на экраны (`/link`, `/start <код>`) — `FileLinkStore` (`ui/file-link-store.ts`) за портом `LinkStore` пакета; каталог `${DB_DIR}/links/open-school-bot` (`OPEN_SCHOOL_BOT_LINKS`), файл `<код>.json` с адресом. Код — имя файла, поэтому формат (`LINK_CODE`) проверяет и хранилище; запись — временный файл и `rename`. Предела и срока нет: в хранилище попадает только адрес экрана, который домен человеку открыл (D-UI-132), — сотни записей. Пересмотр — экран со свободным параметром (поиск, текст).
 - Тесты оболочки — `runners/u7-bot/tests/` (вне зон `NM-01`).
 
 ## 4. Старый механизм и мост
@@ -28,6 +29,7 @@
 - Старый механизм — `runners/u7-bot/src/legacy-ui` (D-OS-5): оболочка `src/ui/` его не импортирует.
 - Мост — `runners/u7-bot/src/bridge/`: `TransitionBridge` (порядок сборки), `SchoolBridgeController`, `CourseBridgeController`. Выход сторис в старый механизм — строка `LEGACY_EXIT_CODES` (`bridge.const.ts`); чей апдейт — `UpdateRoutes`: ожидающему вводу старого, иначе живому экрану.
 - Следствия моста: `/start <код | ключ>` и `/link` идут беседе (`/link@бот`, `/link <текст>` — то же правило; `/start@бот <параметр>` — как `/start <параметр>`), прочие команды и меню — у старого механизма; `/back`, `/cancel` на живом экране не работают, `/help` — справка старого. Экрана `dmg-ui` с вводом текста мост не поддерживает.
+- Вход в беседу мимо моста (ссылка уведомления, кнопка беседы, `/start <код>`) ставит путь старой сессии на якорь `school:bridge:hold`: иначе путь прежний и `/link` с текстом ушли бы старому при живом экране беседы. Мост-контроллер `course` собирает адрес экрана из кода прежней кнопки каталога (`course:*`), id — только uuid, иначе каталог.
 - Долг моста — `C-DEBT-58` ([code.md](../debt/code.md)). ID долга в строке кода вне `biome-ignore` ловит `DebtChecker` (ARC-12): в сообщениях проверок ссылайся на решения, а не на долг; точка входа графа, которую держит старый механизм, — комментарий «долг моста перехода» без ID.
 - Тесты моста: сценарий туда и обратно — рядом с кодом моста по образцу `transition-bridge-story.test.ts`; e2e контроллера — на мост-контроллере (`runners/u7-bot/tests/e2e/school.e2e.test.ts`). Перенос следующего контроллера — [controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md).
 
