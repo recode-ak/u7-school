@@ -21,7 +21,7 @@
 
 ## Фаза 1: Спайк «беседа и текст»
 
-- [ ] Task: Базовая линия — `bun run check`, `CI=true bun test`; числа — в `summary.md`
+- [x] Task: Базовая линия — `bun run check`, `CI=true bun test`; числа — в `summary.md` (51bdca9)
 - [ ] Task: Бриф Ф1–Ф2 (`dmg-tech-lead`): вопросы спайка, «было → стало», ID правил
 - [ ] Task: Спайк — одноразовый тест на `RuntimeKit` и беседе мессенджера, код выбрасывается
     - [ ] а) действие `uc: createReview`: `campaignId`, `recipientId` — из адреса, `text` — от человека
