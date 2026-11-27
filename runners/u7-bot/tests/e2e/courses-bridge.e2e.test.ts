@@ -10,7 +10,11 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import { BridgeWorld } from '../helpers/bridge-world';
+import {
+  type BridgePerson,
+  BridgeWorld,
+  buttonData,
+} from '../helpers/bridge-world';
 import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
@@ -401,7 +405,7 @@ describe('ссылки на экраны (критерий 5)', () => {
     await guest.say('/link');
 
     expect(guest.last().text).toContain(
-      'Ссылку можно получить только на экранах школы и курсов',
+      'Ссылку можно получить только на экранах школы, курсов и отзывов',
     );
     expect(guest.last().text).not.toContain(LINK_PREFIX);
   });
@@ -428,5 +432,74 @@ describe('ссылка уведомления, затем /link', () => {
     await wisher.say('/link');
 
     expect(wisher.last().text).toContain(LINK_PREFIX);
+  });
+});
+
+describe('анкета и общий диспетчер: якорь hold по показу экрана беседы', () => {
+  let world: BridgeWorld;
+  let guest: BridgePerson;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('courses-bridge-questionnaire-hold');
+    const planted = await world.plantLegacyScreen(
+      GUEST_TG,
+      LEGACY_CATALOG_PATH,
+      legacyCatalogButton(
+        '📝 Записаться',
+        `apply:${COURSE_WITH_QUESTIONNAIRE}`,
+      ),
+    );
+    world = await world.restart();
+    guest = world.person(GUEST_TG);
+    await guest.tap(planted.data, planted.line.message_id);
+    await guest.press('🎓 Хочу пройти курс');
+    await waitUntil(() =>
+      guest.lines().some((l) => l.text.includes('Для вас подготовлена анкета')),
+    );
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('кнопка ушедшего экрана courseWish после «▶️ Продолжить анкету» — «Эта кнопка устарела», ввод анкеты цел, следующий текст — ответ анкеты', async () => {
+    const screen = await guest.press('▶️ Продолжить анкету');
+    await waitUntil(() =>
+      guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
+    );
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
+
+    await guest.tap(
+      buttonData(screen, '▶️ Продолжить анкету'),
+      screen.message_id,
+    );
+
+    expect(world.lastAnswer()).toContain('Эта кнопка устарела');
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
+    expect(world.dialogOf(GUEST_TG)?.input).toBeDefined();
+
+    await guest.say('2');
+
+    // Вопрос 1 — с выбором: текст не принимает анкета, а не беседа («Выберите вариант.»).
+    expect(guest.last().text).toContain('Ошибка валидации');
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
+  });
+
+  test('ссылка беседы с показом экрана посреди анкеты — ввод старого снят, экран у беседы, текст идёт беседе', async () => {
+    await guest.press('▶️ Продолжить анкету');
+    await waitUntil(() =>
+      guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
+    );
+    expect(world.dialogOf(GUEST_TG)?.input).toBeDefined();
+
+    await guest.say('/start courses');
+
+    expect(guest.last().text).toContain(CATALOG_MARK);
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
+    expect(world.dialogOf(GUEST_TG)?.input).toBeUndefined();
+
+    await guest.say('привет');
+
+    expect(guest.last().text).toBe('Выберите вариант.');
   });
 });

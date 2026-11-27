@@ -40,10 +40,18 @@ export const COURSE_BRIDGE = {
   path: 'course/bridge',
 } as const;
 
+/** Третий якорь моста — отзывы: хаб, кампании и отзывы потока открывает беседа. */
+export const PEER_REVIEW_BRIDGE = {
+  controller: 'peer-review',
+  story: 'bridge',
+  path: 'peer-review/bridge',
+} as const;
+
 /** Пути старой сессии, при которых живой экран человека — у беседы. */
 export const BRIDGE_PATHS: readonly string[] = [
   SCHOOL_BRIDGE.path,
   COURSE_BRIDGE.path,
+  PEER_REVIEW_BRIDGE.path,
 ];
 
 /**
@@ -65,6 +73,15 @@ export const COURSE_BRIDGE_MENU_BUTTON: MenuButton = {
   action: 'course:course-catalog:list',
   priority: 12,
   description: '📖 Курсы — каталог учебных курсов и их структура',
+};
+
+/** Кнопка меню мост-контроллера отзывов — копия кнопки прежнего хаба; показывается при живых кампаниях. */
+export const PEER_REVIEW_BRIDGE_MENU_BUTTON: MenuButton = {
+  kind: 'callback',
+  text: '💬 Отзывы',
+  action: 'peer-review:my-reviews:hub',
+  priority: 25,
+  description: '💬 Отзывы — расскажи об учёбе участникам потока',
 };
 
 /** Приставка id сигнала входа в беседу: с id апдейтов (`String(update_id)`) не пересекается. */

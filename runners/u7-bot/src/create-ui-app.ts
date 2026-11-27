@@ -5,7 +5,6 @@ import { Trace } from 'dmg-core/app';
 import { AppController } from './controllers/app/app-controller';
 import { LearningController } from './controllers/learning/controller';
 import { MentorController } from './controllers/mentor/controller';
-import { PeerReviewController } from './controllers/peer-review/controller';
 import { QuestionnaireController } from './controllers/questionnaire/controller';
 import { StreamsController } from './controllers/streams/controller';
 import { requestTrace } from './core/dispatch-uc';
@@ -32,7 +31,7 @@ export interface UiAppBundle {
   learningController: LearningController;
   mentorController: MentorController;
   questionnaireController: QuestionnaireController;
-  peerReviewController: PeerReviewController;
+  peerReviewController: U7BotController;
 }
 
 /**
@@ -46,6 +45,8 @@ export interface CreateUiAppOptions {
   schoolController: U7BotController;
   /** Контроллер `course`: его тоже даёт мост перехода. */
   courseController: U7BotController;
+  /** Контроллер `peer-review`: его тоже даёт мост перехода. */
+  peerReviewController: U7BotController;
 }
 
 /**
@@ -62,9 +63,9 @@ export async function createUiApp(
   const learningController = new LearningController();
   const mentorController = new MentorController();
   const questionnaireController = new QuestionnaireController();
-  const peerReviewController = new PeerReviewController();
   const schoolController = options.schoolController;
   const courseController = options.courseController;
+  const peerReviewController = options.peerReviewController;
   // Админ-гейт /log_level и сообщество школы — app-контроллер (данные из resolve)
   const appController = new AppController();
 

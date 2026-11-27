@@ -3,8 +3,9 @@ import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import type { DialogState } from '../legacy-ui';
 import { UpdateRoutes } from './update-routes';
 
-// Правило «чей апдейт»: нажатие решает форма данных, команда — всегда
-// старому, текст и вложение — по диалогу старой сессии отправителя.
+// Правило «чей апдейт»: нажатие решает форма данных, команда — старому
+// (кроме `/start` со ссылкой, `/link` и `/cancel` на якоре — беседе), текст и
+// вложение — по диалогу старой сессии отправителя.
 
 const PERSON = 1001;
 const GROUP = -100123;
@@ -12,6 +13,8 @@ const GROUP = -100123;
 const COMMUNITY = '-100999';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
+const PEER_REVIEW_ANCHOR: DialogState = { path: 'peer-review/bridge', seq: 3 };
+const ANCHORS = [ANCHOR, COURSE_ANCHOR, PEER_REVIEW_ANCHOR];
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
 /** Код ссылки на экран: 22 знака `[A-Za-z0-9_-]`. */
 const LINK_CODE = 'Ab3_-Ab3_-Ab3_-Ab3_-Ab';
@@ -109,7 +112,7 @@ describe('UpdateRoutes.owner: нажатие', () => {
 
 describe('UpdateRoutes.owner: сообщение личного чата', () => {
   test('команды — старому при любом диалоге, в том числе при якоре', () => {
-    const commands = ['/start', '/help', '/cancel', '/persona', '/start@bot'];
+    const commands = ['/start', '/help', '/persona', '/start@bot'];
     const dialogs = [undefined, MENU, ANCHOR, { ...ANCHOR, input: {} }];
 
     for (const dialog of dialogs) {
@@ -119,18 +122,12 @@ describe('UpdateRoutes.owner: сообщение личного чата', () =>
     }
   });
 
-  test('текст при якоре без ожидания ввода — беседе', () => {
-    const owner = routesWith(ANCHOR).owner(updates.text(PERSON, 'привет'));
-
-    expect(owner).toBe('openSchool');
-  });
-
-  test('текст при якоре курсов без ожидания ввода — беседе', () => {
-    const owner = routesWith(COURSE_ANCHOR).owner(
-      updates.text(PERSON, 'привет'),
+  test('текст при якоре школы, курсов или отзывов без ожидания ввода — беседе', () => {
+    const owners = ANCHORS.map((dialog) =>
+      routesWith(dialog).owner(updates.text(PERSON, 'привет')),
     );
 
-    expect(owner).toBe('openSchool');
+    expect(owners).toEqual(['openSchool', 'openSchool', 'openSchool']);
   });
 
   test('текст при ожидании ввода, другом пути или без сессии — старому', () => {
@@ -187,12 +184,12 @@ describe('UpdateRoutes.owner: /start с параметром и /link', () => {
     expect(owners).toEqual(params.map(() => 'legacy'));
   });
 
-  test('/link при якоре школы и при якоре курсов — беседе', () => {
-    const owners = [ANCHOR, COURSE_ANCHOR].map((dialog) =>
+  test('/link при якоре школы, курсов и отзывов — беседе', () => {
+    const owners = ANCHORS.map((dialog) =>
       routesWith(dialog).owner(updates.text(PERSON, '/link')),
     );
 
-    expect(owners).toEqual(['openSchool', 'openSchool']);
+    expect(owners).toEqual(['openSchool', 'openSchool', 'openSchool']);
   });
 
   test('/link@бот и /link с текстом — как /link: беседе при якоре, иначе старому', () => {
@@ -203,6 +200,28 @@ describe('UpdateRoutes.owner: /start с параметром и /link', () => {
         'openSchool',
       );
       expect(routesWith(MENU).owner(updates.text(PERSON, text))).toBe('legacy');
+    }
+  });
+
+  test('/cancel на якоре школы, курсов и отзывов — беседе, в том числе /cancel@бот и /cancel с текстом', () => {
+    const texts = ['/cancel', '/cancel@u7_bot', '/cancel что-то'];
+
+    for (const dialog of [...ANCHORS, { ...ANCHOR, input: {} }]) {
+      const owners = texts.map((text) =>
+        routesWith(dialog).owner(updates.text(PERSON, text)),
+      );
+      expect(owners).toEqual(texts.map(() => 'openSchool'));
+    }
+  });
+
+  test('/cancel при другом пути и без сессии — старому', () => {
+    const texts = ['/cancel', '/cancel@u7_bot', '/cancel что-то'];
+
+    for (const dialog of [MENU, undefined]) {
+      const owners = texts.map((text) =>
+        routesWith(dialog).owner(updates.text(PERSON, text)),
+      );
+      expect(owners).toEqual(texts.map(() => 'legacy'));
     }
   });
 

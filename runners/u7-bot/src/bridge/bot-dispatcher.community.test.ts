@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { MemoryLogger } from 'dmg-core/testing';
 import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { BotDispatcher } from './bot-dispatcher';
+import { ChatWrites } from './chat-writes';
 import { Handoffs } from './handoffs';
 
 // Развод апдейтов групп по id на диспетчере (Ф7, Р-5, Р-7): группа сообщества
@@ -43,6 +44,7 @@ const rig = (options: { readonly substitute?: boolean } = {}) => {
       },
     },
     handoffs,
+    writes: new ChatWrites(),
     logger: new MemoryLogger(),
     communityChat: String(COMMUNITY),
     ...(options.substitute
@@ -197,6 +199,7 @@ describe('BotDispatcher: очередь группы сообщества', () =
         open: async () => undefined,
       },
       handoffs: new Handoffs(),
+      writes: new ChatWrites(),
       logger: new MemoryLogger(),
       communityChat: String(COMMUNITY),
     });
@@ -241,6 +244,7 @@ describe('BotDispatcher: очередь группы сообщества', () =
         open: async () => undefined,
       },
       handoffs: new Handoffs(),
+      writes: new ChatWrites(),
       logger: new MemoryLogger(),
       communityChat: String(COMMUNITY),
     });

@@ -312,6 +312,7 @@ export class BridgeWorld {
         botAdminUuid: BOT_ADMIN_UUID,
         schoolController: bridge.schoolController,
         courseController: bridge.courseController,
+        peerReviewController: bridge.peerReviewController,
       },
     );
     const transport = new BotTransport(
@@ -323,7 +324,7 @@ export class BridgeWorld {
     const openSchool = new OpenSchoolBot({
       app,
       school: TEST_SCHOOL,
-      api: panel ? panel.wrapBotApi(grammyApi) : grammyApi,
+      api: bridge.botApi(panel ? panel.wrapBotApi(grammyApi) : grammyApi),
       bot: BOT_INFO.id,
       store: new FileConversationStore(
         `${app.fixtures.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`,

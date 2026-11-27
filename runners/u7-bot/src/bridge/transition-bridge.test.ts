@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { MemoryLogger } from 'dmg-core/testing';
-import { TestUpdates } from 'dmg-ui/tg-bot/testing';
+import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { Bot } from 'grammy';
 import type { Update, UserFromGetMe } from 'grammy/types';
 import type { BotContext } from '../context';
@@ -9,7 +9,8 @@ import type { TransitionBridgeInstallSpec } from './bridge.types';
 import { TransitionBridge } from './transition-bridge';
 
 // `TransitionBridge.install`: диспетчер встаёт в бота раньше маршрутов старого
-// механизма. Ветки — подставные, всё, что они приняли, — в журнале.
+// механизма, якорь `hold` ставится по записи беседы в чат через обёртку порта
+// Bot API моста. Ветки — подставные, всё, что они приняли, — в журнале.
 
 const CHAT = 1001;
 const COMMUNITY = '-100999';
@@ -29,8 +30,15 @@ const BOT_INFO: UserFromGetMe = {
 
 type DevPanel = NonNullable<TransitionBridgeInstallSpec['devPanel']>;
 
+type RigOptions = {
+  readonly devPanel?: DevPanel;
+  /** Беседа пишет в чат собеседника через обёртку порта моста — показывает экран. */
+  readonly shows?: boolean;
+};
+
 /** Бот grammy с установленным мостом и подставными ветками. */
-function rig(devPanel?: DevPanel) {
+function rig(options: RigOptions = {}) {
+  const { devPanel, shows = false } = options;
   const journal: string[] = [];
   const received: unknown[] = [];
   const transport = {
@@ -51,10 +59,13 @@ function rig(devPanel?: DevPanel) {
       journal.push('handleMyChatMember');
     },
   } as unknown as BotTransport;
+  const bridge = new TransitionBridge();
+  const botApi = shows ? bridge.botApi(new MemoryBotApi()) : undefined;
   const openSchool = {
     receive: async (update: unknown) => {
       received.push(update);
       journal.push('openSchool.receive');
+      await botApi?.sendMessage({ chat_id: CHAT, text: 'экран' });
     },
     enter: async () => {
       journal.push('openSchool.enter');
@@ -65,7 +76,7 @@ function rig(devPanel?: DevPanel) {
   };
   const bot = new Bot<BotContext>('1:TEST', { botInfo: BOT_INFO });
   bot.api.config.use(async () => ({ ok: true, result: true }) as never);
-  new TransitionBridge().install(bot, {
+  bridge.install(bot, {
     legacy: transport,
     openSchool,
     communityChat: COMMUNITY,
@@ -78,8 +89,8 @@ function rig(devPanel?: DevPanel) {
 }
 
 describe('TransitionBridge.install', () => {
-  test('нажатие без двоеточия — беседе, затем у старого якорь hold; прочих ветвей старого нет', async () => {
-    const { journal, updates, handle } = rig();
+  test('нажатие без двоеточия, беседа показала экран через обёртку моста — затем у старого якорь hold', async () => {
+    const { journal, updates, handle } = rig({ shows: true });
 
     await handle(updates.press(CHAT, 'ссылка', 10));
 
@@ -110,7 +121,7 @@ describe('TransitionBridge.install', () => {
       },
       substitute: (update) => ({ ...(update as object), substituted: true }),
     };
-    const { received, updates, handle } = rig(devPanel);
+    const { received, updates, handle } = rig({ devPanel });
 
     await handle(updates.press(CHAT, 'ссылка', 10));
 

@@ -135,7 +135,7 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(world.lastAnswer()).toBe(STALE);
   });
 
-  test('ссылка закрытого хаба после «📚 Потоки» — «кнопка устарела» с подсказкой /start, путь старой сессии — якорь, каталог погашен', async () => {
+  test('ссылка закрытого хаба после «📚 Потоки» — «кнопка устарела» с подсказкой /start, каталог старого жив, путь старой сессии прежний', async () => {
     await enterSchool(guest);
     const hub = guest.last();
     await guest.press('📚 Потоки');
@@ -144,8 +144,8 @@ describe('Мост: переходы старый механизм ↔ бесе�
 
     expect(world.lastAnswer()).toBe(STALE_BUTTON);
     expect(guest.last().text).toContain('Потоки курсов');
-    expect(guest.last().keyboard.flat()).toEqual([]);
-    expect(world.dialogOf(KNOWN)?.path).toBe(ANCHOR);
+    expect(guest.last().keyboard.flat()).not.toEqual([]);
+    expect(world.dialogOf(KNOWN)?.path).toBe('stream/catalog');
   });
 
   test('/start при живом экране школы — приветствие старого с меню', async () => {
@@ -167,13 +167,18 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(guest.last().text).toContain('Как со мной работать');
   });
 
-  test('/cancel при живом экране школы — короткое меню', async () => {
+  // `/cancel` на якоре — сигнал беседы: без черновика она показывает
+  // экран заново, короткое меню старого не открывается.
+  test('/cancel при живом экране школы — экран беседы заново, короткого меню нет, путь — якорь', async () => {
     await enterSchool(guest);
 
     await guest.say('/cancel');
 
-    expect(guest.last().text).toContain('*Главное меню*');
-    expect(world.dialogOf(KNOWN)?.path).toBe('app/menu');
+    expect(guest.last().text).toContain(HUB_TITLE);
+    expect(guest.lines().some((l) => l.text.includes('*Главное меню*'))).toBe(
+      false,
+    );
+    expect(world.dialogOf(KNOWN)?.path).toBe(ANCHOR);
   });
 
   test('/cancel при живом экране старого — короткое меню', async () => {

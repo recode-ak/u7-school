@@ -4,6 +4,7 @@ import type { BotTransport } from '../infra/bot-transport';
 import type { LegacyCommandInterceptor } from '../infra/legacy-bot-routes.types';
 import type { OpenSchoolBot } from '../ui/open-school-bot';
 import type { OpenSchoolBotSpec } from '../ui/open-school-bot.types';
+import type { ChatWrites } from './chat-writes';
 import type { Handoffs } from './handoffs';
 
 // Типы моста перехода: бот на двух механизмах UI.
@@ -32,6 +33,8 @@ export type BotDispatcherSpec = {
   readonly legacy: Pick<BotTransport, 'dialogOf' | 'open'>;
   readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter' | 'open'>;
   readonly handoffs: Handoffs;
+  /** Записи беседы в чаты собеседников: по ним якорь `hold` ставится, когда беседа показала экран. */
+  readonly writes: Pick<ChatWrites, 'take'>;
   /** Handle группы сообщества (`String(id)`): её участники идут беседе `dmg-ui`. */
   readonly communityChat: string;
   readonly logger: OpenSchoolBotSpec['logger'];
@@ -42,7 +45,7 @@ export type BotDispatcherSpec = {
 /** Диспетчер сборки моста: передачи сборка даёт свои. */
 export type TransitionBridgeDispatcherSpec = Omit<
   BotDispatcherSpec,
-  'handoffs'
+  'handoffs' | 'writes'
 >;
 
 /** Установка моста в бота: ветки приёма и журнал; личность dev-режима — через `devPanel`. */

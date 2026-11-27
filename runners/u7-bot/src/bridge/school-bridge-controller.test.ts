@@ -60,14 +60,14 @@ describe('SchoolBridgeController', () => {
     expect(handoffs.take('1001')).toBeUndefined();
   });
 
-  test('/link — stop с заметкой «ссылку можно получить только на экранах школы и курсов»', async () => {
+  test('/link — stop с заметкой «ссылку можно получить только на экранах школы, курсов и отзывов»', async () => {
     const reaction = await bridgeController().handleCommand(link, actor, {
       dialog: { path: 'app/menu', seq: 1 },
     });
 
     if (reaction.reaction !== 'stop') throw new Error('ожидался stop');
     expect(String(reaction.response.notify?.text)).toContain(
-      'Ссылку можно получить только на экранах школы и курсов',
+      'Ссылку можно получить только на экранах школы, курсов и отзывов',
     );
     expect(reaction.response.screen).toBeUndefined();
   });

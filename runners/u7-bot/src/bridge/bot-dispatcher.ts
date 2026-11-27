@@ -8,8 +8,10 @@ import { UpdateRoutes } from './update-routes';
  * В слоте общей очереди чата: ветка владельца апдейта, затем передача
  * собеседника этого апдейта другому механизму — так экран покидаемого
  * механизма гаснет раньше, чем показан новый. Якорь `hold` ставится после
- * ветки беседы, когда у старой сессии нет якоря и ввода. Старому — исходный
- * апдейт (подменяет его перехватчик dev), беседе — подменённая копия.
+ * ветки беседы, если беседа в этом апдейте написала собеседнику (экран
+ * показан), а у старой сессии нет якоря. Флаг записи снимается до ветки и
+ * читается после: запись между апдейтами якоря не ставит. Старому —
+ * исходный апдейт (подменяет его перехватчик dev), беседе — подменённая копия.
  * @see runners/u7-bot/src/bridge/transition-bridge-story.test.ts
  */
 export class BotDispatcher {
@@ -40,20 +42,23 @@ export class BotDispatcher {
     const seen = personal ? (this.spec.substitute?.(update) ?? update) : update;
     const person = UpdateRoutes.person(seen);
     const owner = this.routes.owner(seen);
+    if (personal && person !== undefined) this.spec.writes.take(person);
     try {
       await this.branch(owner, seen, legacy);
     } catch (error) {
-      this.drop(person);
+      this.drop(person, personal);
       throw error;
     }
     if (personal && person !== undefined) {
       await this.handOff(person, update, owner === 'openSchool');
-    } else this.drop(person);
+    } else this.drop(person, personal);
   }
 
-  /** Снимает передачу собеседника без исполнения. */
-  private drop(person: number | undefined): void {
-    if (person !== undefined) this.spec.handoffs.take(String(person));
+  /** Снимает передачу и (для личного апдейта) отметку записи собеседника без исполнения. */
+  private drop(person: number | undefined, personal: boolean): void {
+    if (person === undefined) return;
+    this.spec.handoffs.take(String(person));
+    if (personal) this.spec.writes.take(person);
   }
 
   private async branch(
@@ -67,9 +72,9 @@ export class BotDispatcher {
 
   /**
    * Исполняет передачу собеседника, записанную веткой; сбой — запись без
-   * данных. Нет передачи, апдейт обработала беседа, а путь старой сессии не
-   * якорь моста — открывает у старого якорь `hold` (если у старой сессии нет ввода):
-   * иначе текст и `/link` после ссылки уведомления или `/start <код>` ушли бы старому.
+   * данных. Без передачи якорь `hold` открывается, когда апдейт обработала
+   * беседа, путь не якорь моста и беседа показала экран (см. шапку класса);
+   * ввод старой сессии при этом снимается.
    */
   private async handOff(
     person: number,
@@ -77,14 +82,15 @@ export class BotDispatcher {
     byOpenSchool: boolean,
   ): Promise<void> {
     const handoff = this.spec.handoffs.take(String(person));
+    const shown = this.spec.writes.take(person);
     const updateId = UpdateRoutes.updateId(update);
     if (updateId === undefined) return;
     const dialog = this.spec.legacy.dialogOf(person);
     const holds =
       handoff === undefined &&
       byOpenSchool &&
-      !UpdateRoutes.onBridge(dialog?.path) &&
-      dialog?.input === undefined;
+      shown &&
+      !UpdateRoutes.onBridge(dialog?.path);
     if (handoff === undefined && !holds) return;
     try {
       if (handoff === undefined) {

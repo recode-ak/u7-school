@@ -7,12 +7,13 @@ import { U7BotController } from './core/u7-bot-controller';
 import type { U7BotUiStory } from './core/u7-bot-ui-story';
 import { createUiApp, type UiAppSource } from './create-ui-app';
 
-/** Оба мост-контроллера одной сборки моста. */
+/** Мост-контроллеры одной сборки моста: школа, курсы, отзывы. */
 const bridgeControllers = () => {
   const bridge = new TransitionBridge();
   return {
     schoolController: bridge.schoolController,
     courseController: bridge.courseController,
+    peerReviewController: bridge.peerReviewController,
   };
 };
 
@@ -128,7 +129,7 @@ describe('createUiApp — actorResolver', () => {
   });
 });
 
-describe('createUiApp — подмена контроллера school', () => {
+describe('createUiApp — мост-контроллеры', () => {
   /** Контроллер с именем `school` без сторис — подменяет прежний. */
   class StubSchoolSlot extends U7BotController {
     readonly name = 'school';
@@ -141,11 +142,28 @@ describe('createUiApp — подмена контроллера school', () => {
 
     const bundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
+      ...bridgeControllers(),
       schoolController: stub,
-      courseController: new TransitionBridge().courseController,
     });
 
     expect(bundle.schoolController).toBe(stub);
     expect(bundle.uiApp.getController('school')).toBe(stub);
+  });
+
+  test('переданный peerReviewController стоит в сборке и в uiApp под именем peer-review', async () => {
+    const { source } = makeSource();
+    const bridge = new TransitionBridge();
+
+    const bundle = await createUiApp(source, {
+      botAdminUuid: BOT_ADMIN_UUID,
+      schoolController: bridge.schoolController,
+      courseController: bridge.courseController,
+      peerReviewController: bridge.peerReviewController,
+    });
+
+    expect(bundle.peerReviewController).toBe(bridge.peerReviewController);
+    expect(bundle.uiApp.getController('peer-review')).toBe(
+      bridge.peerReviewController,
+    );
   });
 });

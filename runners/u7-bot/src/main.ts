@@ -104,6 +104,7 @@ const uiBundle = await createUiApp(app, {
   adminTelegramIds: config.adminTelegramIds,
   schoolController: bridge.schoolController,
   courseController: bridge.courseController,
+  peerReviewController: bridge.peerReviewController,
 });
 
 // ══ BotTransport — единый слой Grammy ↔ UiApp (контракт «Диалог и Экран») ══
@@ -141,7 +142,9 @@ const openSchoolApi = new GrammyBotApi(bot.api);
 const openSchoolBot = new OpenSchoolBot({
   app,
   school: app.school,
-  api: devPanel ? devPanel.wrapBotApi(openSchoolApi) : openSchoolApi,
+  api: bridge.botApi(
+    devPanel ? devPanel.wrapBotApi(openSchoolApi) : openSchoolApi,
+  ),
   bot: bot.botInfo.id,
   store: new FileConversationStore(
     `${config.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`,

@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { MemoryLogger } from 'dmg-core/testing';
-import { TestUpdates } from 'dmg-ui/tg-bot/testing';
+import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
 import type { DialogState } from '../legacy-ui';
 import { BotDispatcher } from './bot-dispatcher';
+import { ChatWrites } from './chat-writes';
 import { Handoffs } from './handoffs';
 
 // Диспетчер на подставных ветках с журналом: кому апдейт, исполнение
 // передач после ветки (в том числе в беседу с адресом), якорь старой сессии
-// при входе в беседу мимо моста, сбой передачи, общая очередь чата.
+// по показу экрана беседы (запись в чат собеседника), сбой передачи, общая
+// очередь чата.
 
 const PERSON = 1001;
 const OTHER = 2002;
@@ -17,6 +19,7 @@ const GROUP = -100123;
 const COMMUNITY = '-100999';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
+const PEER_REVIEW_ANCHOR: DialogState = { path: 'peer-review/bridge', seq: 3 };
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
 const HOLD = 'school:bridge:hold';
 const ADDRESS = {
@@ -30,6 +33,8 @@ type RigOptions = {
   /** Что ветка беседы делает с передачами во время приёма. */
   readonly onReceive?: (handoffs: Handoffs) => void;
   readonly open?: () => Promise<void>;
+  /** Чат, в который ветка беседы пишет при приёме апдейта (показ экрана). */
+  readonly writesTo?: number;
 };
 
 /** Диспетчер на подставных ветках; всё, что они делают, — в `journal`. */
@@ -37,6 +42,12 @@ const rig = (options: RigOptions = {}) => {
   const journal: string[] = [];
   const received: unknown[] = [];
   const handoffs = new Handoffs();
+  const writes = new ChatWrites();
+  const botApi = writes.wrap(new MemoryBotApi());
+  /** Запись беседы в чат `chat`: так отмечается показ экрана. */
+  const write = async (chat: number) => {
+    await botApi.sendMessage({ chat_id: chat, text: 'экран' });
+  };
   const logger = new MemoryLogger();
   const legacy = {
     dialogOf: (tgId: number) => options.dialogs?.get(tgId),
@@ -49,6 +60,7 @@ const rig = (options: RigOptions = {}) => {
     receive: async (update: unknown) => {
       received.push(update);
       journal.push('openSchool');
+      if (options.writesTo !== undefined) await write(options.writesTo);
       options.onReceive?.(handoffs);
     },
     enter: async (peer: string, id: string) => {
@@ -62,6 +74,7 @@ const rig = (options: RigOptions = {}) => {
     legacy,
     openSchool,
     handoffs,
+    writes,
     communityChat: COMMUNITY,
     logger,
     ...(options.substitute ? { substitute: options.substitute } : {}),
@@ -73,7 +86,16 @@ const rig = (options: RigOptions = {}) => {
       journal.push('legacy');
       then(handoffs);
     };
-  return { dispatcher, journal, received, logger, legacyBranch, handoffs };
+  return {
+    dispatcher,
+    journal,
+    received,
+    logger,
+    legacyBranch,
+    handoffs,
+    writes,
+    write,
+  };
 };
 
 /** Обещание, которое разрешает `open`: точка, где тест держит или отпускает ветку. */
@@ -235,10 +257,11 @@ describe('BotDispatcher: передачи', () => {
   });
 });
 
-describe('BotDispatcher: якорь старой сессии при входе в беседу мимо моста', () => {
-  test('ссылка беседы при пути не из якорей — у старого открыт якорь hold: код, update_id, без передачи беседе', async () => {
+describe('BotDispatcher: якорь старой сессии по показу экрана беседы', () => {
+  test('беседа показала экран при пути не из якорей — у старого открыт якорь hold: код, update_id, без передачи беседе', async () => {
     const { dispatcher, journal, legacyBranch } = rig({
       dialogs: new Map([[PERSON, MENU]]),
+      writesTo: PERSON,
     });
     const press = updates.press(PERSON, 'k3f9a1', 1);
 
@@ -250,9 +273,40 @@ describe('BotDispatcher: якорь старой сессии при входе 
     ]);
   });
 
-  test('у старой сессии идёт ввод — якорь не открывается: нажатие беседы не обрывает ввод', async () => {
+  test('беседа показала экран, у старой сессии идёт ввод — якорь открыт: ввод старого снимается, текст пойдёт беседе', async () => {
     const { dispatcher, journal, legacyBranch } = rig({
       dialogs: new Map([[PERSON, { ...MENU, input: {} }]]),
+      writesTo: PERSON,
+    });
+    const press = updates.press(PERSON, 'k3f9a1', 1);
+
+    await dispatcher.receive(press, legacyBranch());
+
+    expect(journal).toEqual([
+      'openSchool',
+      `open ${PERSON} ${HOLD} ${press.update_id}`,
+    ]);
+  });
+
+  test('беседа ничего не написала (кнопка ушедшего экрана) — якоря нет, с вводом старого и без него', async () => {
+    for (const dialog of [MENU, { ...MENU, input: {} }]) {
+      const { dispatcher, journal, legacyBranch } = rig({
+        dialogs: new Map([[PERSON, dialog]]),
+      });
+
+      await dispatcher.receive(
+        updates.press(PERSON, 'k3f9a1', 1),
+        legacyBranch(),
+      );
+
+      expect(journal).toEqual(['openSchool']);
+    }
+  });
+
+  test('беседа написала в чат другого человека — собеседнику якорь не ставится', async () => {
+    const { dispatcher, journal, legacyBranch } = rig({
+      dialogs: new Map([[PERSON, MENU]]),
+      writesTo: OTHER,
     });
 
     await dispatcher.receive(
@@ -263,10 +317,25 @@ describe('BotDispatcher: якорь старой сессии при входе 
     expect(journal).toEqual(['openSchool']);
   });
 
-  test('путь старой сессии уже якорь школы или курсов — якорь не открывается', async () => {
-    for (const anchor of [ANCHOR, COURSE_ANCHOR]) {
+  test('запись между апдейтами (уведомление) не ставит якорь следующему нажатию без показа', async () => {
+    const { dispatcher, journal, legacyBranch, write } = rig({
+      dialogs: new Map([[PERSON, MENU]]),
+    });
+
+    await write(PERSON);
+    await dispatcher.receive(
+      updates.press(PERSON, 'k3f9a1', 1),
+      legacyBranch(),
+    );
+
+    expect(journal).toEqual(['openSchool']);
+  });
+
+  test('путь старой сессии уже якорь школы, курсов или отзывов — якорь не открывается', async () => {
+    for (const anchor of [ANCHOR, COURSE_ANCHOR, PEER_REVIEW_ANCHOR]) {
       const { dispatcher, journal, legacyBranch } = rig({
         dialogs: new Map([[PERSON, anchor]]),
+        writesTo: PERSON,
       });
 
       await dispatcher.receive(
@@ -276,6 +345,22 @@ describe('BotDispatcher: якорь старой сессии при входе 
 
       expect(journal).toEqual(['openSchool']);
     }
+  });
+
+  test('бросок ветки беседы уходит наружу, отметка показа снята', async () => {
+    const { dispatcher, writes, legacyBranch } = rig({
+      dialogs: new Map([[PERSON, MENU]]),
+      writesTo: PERSON,
+      onReceive: () => {
+        throw new Error('сбой беседы');
+      },
+    });
+
+    await expect(
+      dispatcher.receive(updates.press(PERSON, 'k3f9a1', 1), legacyBranch()),
+    ).rejects.toThrow('сбой беседы');
+
+    expect(writes.take(PERSON)).toBe(false);
   });
 });
 
@@ -320,6 +405,15 @@ describe('BotDispatcher: апдейты групп', () => {
     expect(spy.calls).toEqual([]);
     expect(journal).toEqual(['legacy']);
     expect(handoffs.take(String(DEV))).toBeUndefined();
+  });
+
+  test('нажатие в группе не снимает отметку показа личного чата того же человека', async () => {
+    const { dispatcher, writes, write, legacyBranch } = rig();
+
+    await write(DEV);
+    await dispatcher.receive(groupPress(DEV, 'k3f9a1'), legacyBranch());
+
+    expect(writes.take(DEV)).toBe(true);
   });
 });
 
