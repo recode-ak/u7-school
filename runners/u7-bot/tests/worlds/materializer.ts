@@ -54,6 +54,12 @@ export interface MaterializeOptions {
   targetDir?: string;
   /** Метка (тег) теста для изолированной копии */
   tag?: string;
+  /**
+   * Опора T вместо опоры определения — для ручного мира, который живёт по
+   * настоящим часам. С ней мир собирается мимо кеша: опора меняется каждый
+   * запуск, кеш копил бы каталоги.
+   */
+  anchorDate?: Date;
 }
 
 const DEFAULT_CACHE_DIR = path.resolve(process.cwd(), '.cache/worlds');
@@ -223,11 +229,14 @@ export async function materializeWorld(
   worldOrName: string | WorldDefinition,
   options?: MaterializeOptions,
 ): Promise<WorldMaterializationResult> {
-  const def =
+  const found =
     typeof worldOrName === 'string' ? getWorld(worldOrName) : worldOrName;
-  if (!def) {
+  if (!found) {
     throw new Error(`Мир "${String(worldOrName)}" не найден в реестре`);
   }
+  const def = options?.anchorDate
+    ? { ...found, anchorDate: options.anchorDate }
+    : found;
   const worldName = def.name ?? 'world';
   const sourceHash = computeSourceHash(def);
   const cacheBaseDir = options?.cacheDir ?? DEFAULT_CACHE_DIR;
@@ -238,7 +247,7 @@ export async function materializeWorld(
   let wasCached = false;
   let manifest: WorldManifest | null = null;
 
-  if (!options?.force) {
+  if (!options?.force && !options?.anchorDate) {
     try {
       const existingRaw = await readFile(manifestPath, 'utf-8');
       const existing = JSON.parse(existingRaw) as WorldManifest;
@@ -259,6 +268,15 @@ export async function materializeWorld(
       generatedAt: new Date().toISOString(),
       sourceHash,
     };
+    if (options?.anchorDate && options.targetDir) {
+      await writeWorldFiles(options.targetDir, state, manifest);
+      return {
+        dbDir: options.targetDir,
+        manifest,
+        paths: getPathsForDbDir(options.targetDir),
+        wasCached: false,
+      };
+    }
     await writeWorldFiles(cachedDir, state, manifest);
   }
 

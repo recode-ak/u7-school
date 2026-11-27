@@ -70,10 +70,13 @@ async function main() {
   // По умолчанию — полный пересев: накопленные данные не переживают запуск.
   rmSync(DATA_DIR, { force: true, recursive: true });
 
+  // Бот живёт по настоящим часам — опора мира «сейчас», иначе окна кампаний
+  // и сроки потоков отстают от реального времени (опора определения — для тестов).
   const manifest = await seedWorldFixtures({
     force: true,
     targetDir: DATA_DIR,
     worldName,
+    anchorDate: new Date(),
   });
 
   console.log(

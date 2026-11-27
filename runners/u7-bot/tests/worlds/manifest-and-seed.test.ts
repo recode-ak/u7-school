@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -55,6 +56,27 @@ describe('Манифест world.json, seed и логирование мира',
     const manifestOnDisk = JSON.parse(manifestOnDiskRaw) as WorldManifest;
     expect(manifestOnDisk.name).toBe('test-seed-world');
     expect(manifestOnDisk.hash).toBe(manifest.hash);
+  });
+
+  it('seedWorldFixtures с anchorDate: время мира — от неё, мимо кеша', async () => {
+    registerWorld('test-seed-world', {
+      ...testWorldDef,
+      anchorDate: new Date('2026-01-10T00:00:00.000Z'),
+    });
+    const anchor = new Date('2026-11-27T12:00:00.000Z');
+
+    await seedWorldFixtures({
+      cacheDir: TEST_CACHE_DIR,
+      targetDir: TEST_TARGET_DIR,
+      worldName: 'test-seed-world',
+      anchorDate: anchor,
+    });
+
+    const users = JSON.parse(
+      await readFile(path.join(TEST_TARGET_DIR, 'users.json'), 'utf-8'),
+    ) as { createdAt: number }[];
+    expect(users[0]?.createdAt).toBe(anchor.getTime() - 24 * 60 * 60 * 1000);
+    expect(existsSync(TEST_CACHE_DIR)).toBe(false);
   });
 
   it('seedWorldFixtures применяет core-education по умолчанию, если WORLD не задан', async () => {

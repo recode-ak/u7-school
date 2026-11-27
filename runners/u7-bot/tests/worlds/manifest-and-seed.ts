@@ -9,6 +9,8 @@ export interface SeedWorldOptions {
   targetDir?: string;
   cacheDir?: string;
   force?: boolean;
+  /** Опора T мира вместо опоры определения (`MaterializeOptions.anchorDate`). */
+  anchorDate?: Date;
 }
 
 export interface LoggerLike {
@@ -30,6 +32,7 @@ export async function seedWorldFixtures(
     cacheDir: options?.cacheDir,
     force: options?.force,
     targetDir,
+    anchorDate: options?.anchorDate,
   });
 
   return result.manifest;
