@@ -6,6 +6,10 @@
  * `bun run check`. Только `.md` → пропуск. Красный гейт — exit 2 и хвост
  * вывода в stderr (так Claude Code возвращает ошибку субагенту). Правка
  * `state`, репозиториев и снимков — подсказка про `dmg-data-keeper`.
+ * Пакеты проверяются не больше `AGENT_GATE_JOBS` одновременно (по умолчанию
+ * `DEFAULT_JOBS`): `check` пакета — `tsc` и тесты, 0,4–1 ГБ каждый, и все
+ * пакеты сразу на машине 8 ГБ исчерпывают память (замер —
+ * `conductor/architecture/environments.md`, «Память»).
  *
  * Запуск: `bun run scripts/agent-gate.ts`.
  */
@@ -124,10 +128,20 @@ export function tail(text: string, n: number): string {
   return lines.slice(-n).join('\n');
 }
 
-/** Выполнить план: все проверки параллельно, упавшие — в stderr */
+/** Сколько проверок пакетов идёт одновременно, если не задано иное */
+export const DEFAULT_JOBS = 2;
+
+/** Число одновременных проверок: `AGENT_GATE_JOBS` (целое ≥ 1) или `DEFAULT_JOBS` */
+export function gateJobs(env: Record<string, string | undefined>): number {
+  const jobs = Number(env.AGENT_GATE_JOBS);
+  return Number.isInteger(jobs) && jobs >= 1 ? jobs : DEFAULT_JOBS;
+}
+
+/** Выполнить план: не больше `jobs` проверок одновременно, упавшие — в stderr */
 export async function runGate(
   plan: GatePlan,
   run: Runner,
+  jobs = DEFAULT_JOBS,
 ): Promise<GateResult> {
   if (plan.kind === 'skip') {
     return {
@@ -143,8 +157,15 @@ export async function runGate(
       ? `agent-gate: полный check (${plan.reason})`
       : `agent-gate: check в ${dirs.join(', ')}`;
 
-  const results = await Promise.all(
-    dirs.map(async (dir) => ({ dir, ...(await run(dir)) })),
+  const results: ({ dir: string } & RunOutput)[] = [];
+  const queue = [...dirs];
+  const worker = async () => {
+    for (let dir = queue.shift(); dir !== undefined; dir = queue.shift()) {
+      results.push({ dir, ...(await run(dir)) });
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(jobs, dirs.length) }, worker),
   );
   const failed = results.filter((r) => !r.ok);
   if (failed.length === 0) {
@@ -238,8 +259,10 @@ if (import.meta.main) {
   const root = process.cwd();
   const paths = changedPaths(root);
   const plan = planGate(paths, await loadWorkspaces(root));
-  const result = await runGate(plan, (dir) =>
-    exec(['bun', 'run', 'check'], join(root, dir)),
+  const result = await runGate(
+    plan,
+    (dir) => exec(['bun', 'run', 'check'], join(root, dir)),
+    gateJobs(process.env),
   );
   if (result.stdout) console.log(result.stdout);
   if (result.stderr) console.error(result.stderr);

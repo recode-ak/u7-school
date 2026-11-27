@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { TempDir } from 'dmg-core/testing';
 import {
   changedPaths,
+  DEFAULT_JOBS,
   dataKeeperHint,
   exec,
   type GatePlan,
+  gateJobs,
   loadWorkspaces,
   parseStatus,
   planGate,
@@ -207,6 +209,40 @@ describe('runGate', () => {
     expect(res.stderr).toContain('backend/user');
     expect(res.stderr).toContain('ошибка в backend/user');
     expect(res.stderr).not.toContain('ошибка в platform/core');
+  });
+
+  test('одновременно — не больше jobs проверок, запускаются все', async () => {
+    let active = 0;
+    let peak = 0;
+    const calls: string[] = [];
+    const run: Runner = async (cwd) => {
+      calls.push(cwd);
+      active++;
+      peak = Math.max(peak, active);
+      await Bun.sleep(5);
+      active--;
+      return { ok: true, output: 'ok' };
+    };
+    const dirs = ['a', 'b', 'c', 'd', 'e'];
+    const res = await runGate({ kind: 'packages', dirs }, run, 2);
+    expect(res.code).toBe(0);
+    expect(peak).toBe(2);
+    expect(calls.sort()).toEqual(dirs);
+  });
+});
+
+describe('gateJobs', () => {
+  test('по умолчанию — DEFAULT_JOBS', () => {
+    expect(gateJobs({})).toBe(DEFAULT_JOBS);
+  });
+
+  test('AGENT_GATE_JOBS — целое ≥ 1', () => {
+    expect(gateJobs({ AGENT_GATE_JOBS: '4' })).toBe(4);
+  });
+
+  test('неверное значение — DEFAULT_JOBS', () => {
+    expect(gateJobs({ AGENT_GATE_JOBS: '0' })).toBe(DEFAULT_JOBS);
+    expect(gateJobs({ AGENT_GATE_JOBS: 'много' })).toBe(DEFAULT_JOBS);
   });
 });
 
