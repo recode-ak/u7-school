@@ -56,10 +56,10 @@
 
 - [x] Task: s0 (flash) — выжимка фазы (`stream-nav-resolver`, `view-stream.status-mark.test.ts`, `legacy-ui/content-nav`) — [slices/s0-f3.md](./slices/s0-f3.md) `897c8e9`
 - [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — [slices/f3.md](./slices/f3.md)
-- [ ] Task: Каркас `gen` (4 экрана программы) и Def, `visible` у трёх UC, `projectId` в дереве прогресса (`dmg-ui-author` flash; бриф П-1, П-4, П-11); коммит — вместе с red и реализацией
-- [ ] Task: Red (`dmg-test-designer` Sonnet): проект → урок → шаг, листание соседей; студент — статусы и прогресс, тела только доступных; ментор — все шаги из снимка без статусов; прочие — заголовки; длинный шаг — CH-01
-- [ ] Task: Реализация (`dmg-ui-author` flash): экраны, `StepBody`, снятие выхода `program` карточки — `to`, `Routes.stream.program`, запись моста (бриф П-12)
-- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [x] Task: Каркас `gen` (4 экрана программы) и Def, `visible` у трёх UC, `projectId` в дереве прогресса (`dmg-ui-author` flash; бриф П-1, П-4, П-11); коммит — вместе с red и реализацией `cd5a27e`
+- [x] Task: Red (`dmg-test-designer` Sonnet): проект → урок → шаг, листание соседей; студент — статусы и прогресс, тела только доступных; ментор — все шаги из снимка без статусов; прочие — заголовки; длинный шаг — CH-01 `cd5a27e`
+- [x] Task: Реализация (`dmg-ui-author` flash): экраны, `StepBody`, снятие выхода `program` карточки — `to`, `Routes.stream.program`, запись моста (бриф П-12) `cd5a27e`
+- [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `cd5a27e`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Программа модуля' (Protocol in workflow.md)
 
 **Приёмка:** снимки по трём аудиториям; тест «студент не видит тело недоступного шага»; длинный шаг проходит CH-01 на сборке; гейт зелёный. Закрывает критерий 2 (программа).
@@ -106,6 +106,7 @@
 - [ ] Task: Мост — red (`dmg-test-designer` Sonnet), реализация (`dmg-ui-author` flash): входы старых кодов (каталог, карточка, программа, детали, запись, уход, снятие) → ближайший экран; выходы «👥 Студенты», «⬅️ К моим потокам»; `/link`; в `mentor` — удалить `ViewStreamMentorStory`, `ActivateStreamStory` с тестами, кнопки «Мои потоки» и «К потоку» — на код карточки (Р-13)
 - [ ] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/`
 - [ ] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление
+- [ ] Task: Вынос общего кода фронта `courses` ↔ `streams` (D-OS-8; Нурболат 2026-11-28, `q_ayam1w1k8m` → B): форма пакета — бриф Ф7 по списку копий `summary.md` «Хвосты»; исполнение — flash
 - [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт»)
 - [ ] Task: Документы (flash по списку, сверка — Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, `docs/ux.md` (если появилась концепция), `agent-roles.md`, `deepseek.md` и `token-economy.md` — итог распределения Р-3
