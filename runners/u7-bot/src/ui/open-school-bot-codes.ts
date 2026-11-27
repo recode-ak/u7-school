@@ -20,11 +20,10 @@ export class OpenSchoolBotCodes {
   static ofSet(facts: SchoolFacts): AppCodeLoaders {
     return AppCodeLoaders.ofSet(OpenSchoolUiSetDef, [
       ...OpenSchoolBotCodes.modules(facts),
-      coursesCodes(),
     ]);
   }
 
   private static modules(facts: SchoolFacts): readonly CodeLoaders[] {
-    return [SchoolCodes.of(facts)];
+    return [SchoolCodes.of(facts), coursesCodes()];
   }
 }

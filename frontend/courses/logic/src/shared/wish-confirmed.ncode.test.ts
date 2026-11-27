@@ -1,0 +1,63 @@
+import { describe, expect, test } from 'bun:test';
+import { CourseErrors, GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { err, ok } from 'dmg-core';
+import { ReadStub, userOf } from '../courses-invites.test-kit';
+import { COURSE_ID, COURSE_TITLE, USER } from '../courses-wishes.test-kit';
+import { WishConfirmedNotificationCode } from './wish-confirmed.ncode';
+
+// Код уведомления менторам «желание подтверждено»: имя автора и название
+// курса читаются от имени ментора. Получателей (без автора) выбирает UC
+// `listCourseMentors` — их проверяют сквозные сценарии оболочки.
+
+const PAYLOAD = { userId: USER, courseId: COURSE_ID };
+
+const code = new WishConfirmedNotificationCode();
+
+const stubOf = () =>
+  new ReadStub()
+    .answer(GetUsersByIdsUcDef, ok([userOf({ uuid: USER, name: 'Марина' })]))
+    .answer(
+      GetCourseUcDef,
+      ok({ uuid: COURSE_ID, title: COURSE_TITLE } as never),
+    );
+
+describe('wishConfirmed — данные', () => {
+  test('имя автора желания и название курса; читаются автор по userId и курс по courseId', async () => {
+    const stub = stubOf();
+
+    const result = await code.load({ payload: PAYLOAD, read: stub.read });
+
+    expect(result).toEqual(ok({ name: 'Марина', course: COURSE_TITLE }));
+    expect(stub.calls).toEqual([
+      { uc: 'getUsersByIds', input: { userIds: [USER] } },
+      { uc: 'getCourse', input: { courseId: COURSE_ID } },
+    ]);
+  });
+
+  test('отказ чтения автора — отказ загрузки, уведомления нет', async () => {
+    const refused = CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID });
+    const stub = stubOf().answer(GetUsersByIdsUcDef, err(refused));
+
+    const result = await code.load({ payload: PAYLOAD, read: stub.read });
+
+    expect(result).toEqual(err(refused));
+  });
+
+  test('отказ чтения курса — отказ загрузки, уведомления нет (название id не подменяет)', async () => {
+    const refused = CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID });
+    const stub = stubOf().answer(GetCourseUcDef, err(refused));
+
+    const result = await code.load({ payload: PAYLOAD, read: stub.read });
+
+    expect(result).toEqual(err(refused));
+  });
+
+  test('профиля автора нет (пустой ответ) — данные без имени, уведомление уходит', async () => {
+    const stub = stubOf().answer(GetUsersByIdsUcDef, ok([]));
+
+    const result = await code.load({ payload: PAYLOAD, read: stub.read });
+
+    expect(result).toEqual(ok({ course: COURSE_TITLE }));
+  });
+});

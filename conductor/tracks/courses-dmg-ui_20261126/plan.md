@@ -147,12 +147,12 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
     - [x] Сторис `answerInvite` (экран `streamInvite`), уведомления `wishInvited` и `wishConfirmed`; в тексте приглашения — только факт, детали и действия — на экране (П-2)
     - [x] `courses` — модуль приложения: сторис приглашения и желаний, оба уведомления (П-11, П-12); `UiNotifier` в `OpenSchoolBot`, `main.ts`, мирах (П-13)
     - [x] Шаг 0 — `visible: true` у `getStream` (П-10) — в коммите среза
-- [ ] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`)
-    - [ ] `NotificationDef` приглашения и уведомления менторам: данные, ссылки, получатели (автор пропущен; ментор без Telegram — пропуск доставки)
-    - [ ] Экран «приглашение на поток»: «Записаться» — выход с `streamId`, «Отменить желание» — переход
-    - [ ] Сквозные: событие доходит до чата получателя через `UiNotifier`; повтор события отсеян; ссылка открывает экран приглашения; приглашение одно (старой подписки нет)
-- [ ] Task: Реализация (`dmg-ui-author`, Sonnet): два уведомления и код, экран приглашения, `UiNotifier` в `OpenSchoolBot` и `main.ts`
-- [ ] Task: Удаление `WishInviteStory` и `WishConfirmedStory` с тестами и регистрацией (flash `low`) — в той же фазе
+- [x] Task: Red-тесты (`dmg-test-designer`, Sonnet `high`) — 28 + 1 (`noName`), мир `TWO_MENTORS_WORLD`
+    - [x] `NotificationDef` приглашения и уведомления менторам: данные, ссылки, получатели (автор пропущен; ментор без Telegram — пропуск доставки)
+    - [x] Экран «приглашение на поток»: «Записаться» — выход с `streamId`, «Отменить желание» — переход
+    - [x] Сквозные: событие доходит до чата получателя через `UiNotifier`; повтор события отсеян; ссылка открывает экран приглашения; приглашение одно (старой подписки нет)
+- [x] Task: Реализация (`dmg-ui-author`, Sonnet): два уведомления и код, экран приглашения, `UiNotifier` в `OpenSchoolBot` и `main.ts`
+- [x] Task: Удаление `WishInviteStory` и `WishConfirmedStory` с тестами и регистрацией (flash `low`) — в той же фазе
 - [ ] Task: Ревью Ф5 (`dmg-reviewer`, Opus `high`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
 

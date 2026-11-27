@@ -1,6 +1,9 @@
 // Описание фронта платформы (D-UI-117): Def набора, UI-модулей, сторис и
 // экранов. Код экранов и представления — пакеты фронта `@u7-scl/fe-*`.
 
+export { AnswerInviteStoryDef } from './courses/answer-invite/answer-invite.story';
+export { StreamInviteScreenDef } from './courses/answer-invite/stream-invite.screen';
+export { WishInvitedNotificationDef } from './courses/answer-invite/wish-invited.notification';
 export { BrowseCoursesStoryDef } from './courses/browse-courses/browse-courses.story';
 export { CourseCardScreenDef } from './courses/browse-courses/course-card.screen';
 export { LessonCardScreenDef } from './courses/browse-courses/lesson-card.screen';
@@ -18,6 +21,7 @@ export type {
   StageRowData,
   StepRowData,
 } from './courses/shared/browse-data';
+export { WishConfirmedNotificationDef } from './courses/shared/wish-confirmed.notification';
 export { CourseWishScreenDef } from './courses/wish-course/course-wish.screen';
 export { WishCourseStoryDef } from './courses/wish-course/wish-course.story';
 export { ModuleWishScreenDef } from './courses/wish-module/module-wish.screen';

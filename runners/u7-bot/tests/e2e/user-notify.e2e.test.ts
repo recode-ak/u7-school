@@ -8,10 +8,6 @@ import {
   StreamModuleDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
-import {
-  CreateCourseWishUcDef,
-  WishModuleDef,
-} from '@u7-scl/domain/wish/contract';
 import type { AnyEventDef } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
@@ -27,40 +23,31 @@ import type { TestApp } from '../helpers/test-app';
 import { createTestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
-  pressedCode,
   type TestBotTransport,
 } from '../helpers/test-bot-transport';
 
 /**
  * E2E механизма уведомлений:
- *   1) открытие набора → желающий получает ОДНО кнопочное приглашение
- *      с контекстом (курс, поток, дата, ментор) — ER invite-wishers
- *      публикует wish.wish.invited, карточку рендерит WishInviteStory
- *      (канал invite), FR-6 #8;
- *   2) закрытие потока на последнем модуле → студенту «🎉 Курс завершён!»
+ *   1) закрытие потока на последнем модуле → студенту «🎉 Курс завершён!»
  *      — UC complete-student, FR-6 #7c;
- *   3) закрытие на модуле с следующим → уведомления нет (кнопка 7a
+ *   2) закрытие на модуле с следующим → уведомления нет (кнопка 7a
  *      рендерится HubStory — покрыто юнит-тестами хаба).
  *
- * Доставку делают Def-подписки stories (`WishInviteStory`, `HubStory`):
- * приглашение — кнопочный проактив канала invite. Стенд: TestApp +
+ * Доставку делает Def-подписка сторис `HubStory`. Стенд: TestApp +
  * TestBotTransport.
  */
 
-const COURSE_ID = 'fafafafa-baba-4aba-8aba-babababababa'; // Основы программирования (2 фазы)
 const FIRST_MODULE = 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0'; // JavaScript Основы
 const LAST_MODULE = 'a1a1a1a1-b1b1-4b1b-8b1b-b1b1b1b1b1b1'; // Алгоритмика (последняя фаза)
 
 const MENTOR_TG = 1004;
-const WISHER_TG = 1002; // «Кандидат» (SUBSCRIBER)
 const STUDENT_ADV_TG = 1007; // «Марина» (прошла a0a0a0a0)
 const STUDENT_ACTIVE_TG = 1003; // «Студент» (active на e1e1e1e1, a0a0a0a0)
 
-describe('E2E: адресные уведомления stories (приглашение желающих, «Курс завершён»)', () => {
+describe('E2E: адресные уведомления stories («Курс завершён»)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
   let mentor: U7BotActor;
-  let wisher: U7BotActor;
   let studentAdvanced: U7BotActor;
   let studentActive: U7BotActor;
 
@@ -74,93 +61,12 @@ describe('E2E: адресные уведомления stories (приглаше
       new CoursesController(),
     ]);
     mentor = await app.userByTelegramId(MENTOR_TG);
-    wisher = await app.userByTelegramId(WISHER_TG);
     studentAdvanced = await app.userByTelegramId(STUDENT_ADV_TG);
     studentActive = await app.userByTelegramId(STUDENT_ACTIVE_TG);
   });
 
   afterAll(async () => {
     await app.cleanup();
-  });
-
-  test('открытие набора → желающий получает одно уведомление (FR-6 #8)', async () => {
-    transport.reset();
-
-    // 1. Желающий выражает желание пройти курс
-    expectOk(
-      await app.apiApp.dispatch(
-        WishModuleDef,
-        CreateCourseWishUcDef.command({ courseId: COURSE_ID }),
-        wisher,
-        testTrace(),
-      ),
-    );
-
-    // 2. Ментор открывает набор на первый модуль курса
-    expectOk(
-      await app.apiApp.dispatch(
-        StreamModuleDef,
-        CreateStreamUcDef.command({
-          title: 'Основы JS — Поток осени',
-          description: 'Набор на первый модуль',
-          moduleId: FIRST_MODULE,
-          startDate: Date.UTC(2026, 9, 1),
-        }),
-        mentor,
-        testTrace(),
-      ),
-    );
-
-    // 3. Желающему доставлено ровно одно кнопочное приглашение (канал
-    //    invite): курс, поток, дата, ментор, кнопка отмены (MarkdownV2)
-    const text = await transport.waitForMessage(WISHER_TG);
-    expect(text).toBeDefined();
-    expect(text).toContain('📣 *Открылся набор\\!*');
-    expect(text).toContain('У тебя было желание пройти курс');
-    expect(text).toContain('Поток: «Основы JS — Поток осени»');
-    expect(text).toContain('Старт: 01\\.10\\.2026, 05:00 \\(UTC\\+5\\)');
-    expect(text).toContain('Ментор');
-    // Поток создан без enrollmentKey → запись свободная
-    expect(text).toContain('Запись свободная');
-    expect(text).toContain('📝 Записаться');
-
-    // Кнопка отмены ведёт в W05 (подтверждение отмены course-желания)
-    const wisherMessage = transport.api.sentMessages.find(
-      (m) => m.telegramId === WISHER_TG,
-    );
-    const cancelButton = wisherMessage?.keyboard?.rows
-      .flat()
-      .find((b) => b.text.includes('Отменить желание'));
-    expect(cancelButton).toBeDefined();
-    expect(cancelButton!.code).toContain('course-catalog:cancel:');
-
-    // Нажатие кнопки из приглашения → W05 (подтверждение) → отмена
-    const w05 = await transport.handleCallback(
-      transport.makeBotContext(WISHER_TG, { callbackData: cancelButton!.code }),
-    );
-    expect(String(w05.screen?.text)).toContain('Отменить желание пройти курс?');
-    // Код «✅ Да» берём из доставленного экрана (штамп seq)
-    const yesCode = pressedCode(transport, WISHER_TG, '✅ Да');
-    const done = await transport.handleCallback(
-      transport.makeBotContext(WISHER_TG, { callbackData: yesCode }),
-    );
-    expect(String(done.screen?.text)).toContain('отменено');
-
-    // Желание в репозитории отменено
-    const wishes = await app.wishRepo.findAllByKind('course');
-    expect(
-      wishes.some((ar) => {
-        const w = ar.snapshot();
-        return w.userId === wisher.user.uuid && w.status === 'cancelled';
-      }),
-    ).toBe(true);
-
-    // Ровно одно проактивное приглашение (дальнейшие экраны —
-    // уже сценарий отмены, инициированный пользователем)
-    const invitesToWisher = transport.api.sentMessages.filter(
-      (m) => m.telegramId === WISHER_TG && m.text.includes('Открылся набор'),
-    );
-    expect(invitesToWisher).toHaveLength(1);
   });
 
   test('закрытие потока на последнем модуле → «🎉 Курс завершён!» (FR-6 #7c)', async () => {

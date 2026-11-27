@@ -117,6 +117,7 @@ export class UiChatWorld {
         return `e${String(this.epochs).padStart(4, '0')}`;
       },
     });
+    this.bot.start();
   }
 
   /** Мир над временной копией фикстур мира `world` (по умолчанию `core-education`). */

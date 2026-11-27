@@ -10,10 +10,13 @@ export class OpenSchoolBotViews {
 
   /** Приложение `openSchoolBot` — исполнитель беседы. */
   static of(): AppChatViews {
-    return AppChatViews.of(OpenSchoolBotUiAppDef, [schoolChatViews]);
+    return AppChatViews.of(OpenSchoolBotUiAppDef, [
+      schoolChatViews,
+      coursesChatViews,
+    ]);
   }
 
-  /** Набор целиком — превью и примеры CH-01: в нём и модули, чьих сторис в приложении ещё нет. */
+  /** Набор целиком — превью и примеры CH-01. */
   static ofSet(): AppChatViews {
     return AppChatViews.ofSet(OpenSchoolUiSetDef, [
       schoolChatViews,

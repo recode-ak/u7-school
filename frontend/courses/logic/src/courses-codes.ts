@@ -7,6 +7,9 @@ import {
   ModuleWishScreenDef,
   ProjectCardScreenDef,
   StageCardScreenDef,
+  StreamInviteScreenDef,
+  WishConfirmedNotificationDef,
+  WishInvitedNotificationDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
@@ -62,6 +65,27 @@ export const coursesCodes = (): CodeLoaders =>
         new (
           await import('./browse-courses/lesson-card.scode')
         ).LessonCardScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamInviteScreenDef,
+      async () =>
+        new (
+          await import('./answer-invite/stream-invite.scode')
+        ).StreamInviteScreenCode(),
+    ),
+    CodeLoader.notification(
+      WishInvitedNotificationDef,
+      async () =>
+        new (
+          await import('./answer-invite/wish-invited.ncode')
+        ).WishInvitedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      WishConfirmedNotificationDef,
+      async () =>
+        new (
+          await import('./shared/wish-confirmed.ncode')
+        ).WishConfirmedNotificationCode(),
     ),
     // gen:codes
   ]);

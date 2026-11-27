@@ -1,7 +1,12 @@
 import {
+  AnswerInviteStoryDef,
   ExploreSchoolStoryDef,
   OpenSchoolUiSetDef,
   SchoolHubScreenDef,
+  WishConfirmedNotificationDef,
+  WishCourseStoryDef,
+  WishInvitedNotificationDef,
+  WishModuleStoryDef,
 } from '@u7-scl/ui';
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
@@ -13,7 +18,13 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
   description: 'Приложение UI платформы в беседе Telegram-бота.',
   set: OpenSchoolUiSetDef,
   channel: DIALOG_CHANNEL,
-  stories: [ExploreSchoolStoryDef],
+  stories: [
+    ExploreSchoolStoryDef,
+    AnswerInviteStoryDef,
+    WishCourseStoryDef,
+    WishModuleStoryDef,
+  ],
+  notifications: [WishInvitedNotificationDef, WishConfirmedNotificationDef],
   entries: {
     start: {
       label: 'Школа',

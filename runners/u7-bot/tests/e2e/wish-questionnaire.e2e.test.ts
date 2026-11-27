@@ -11,8 +11,7 @@ import {
   QuestionnaireModuleDef,
   type QuestionnaireView,
 } from '@u7-scl/domain/questionnaire/contract';
-import { StreamEvents, StudentEvents } from '@u7-scl/domain/stream/contract';
-import { WishEvents } from '@u7-scl/domain/wish/contract';
+import { StudentEvents } from '@u7-scl/domain/stream/contract';
 import type { WishStatus } from '@u7-scl/domain/wish/testing';
 import type { AnyEventDef } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
@@ -65,7 +64,6 @@ const UNKNOWN_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 const USER_GUEST = '11111111-1111-1111-1111-111111111111';
 const USER_CANDIDATE = '22222222-2222-2222-2222-222222222222';
 const USER_ANDREY = '33333333-3333-3333-3333-333333333333';
-const USER_DEV = '44444444-4444-4444-4444-444444444444';
 const USER_MARINA = '77777777-7777-4777-8777-777777777777';
 const USER_OLEG = '88888888-8888-4888-8888-888888888888';
 /** Желание без профиля: такого пользователя в мире нет. */
@@ -910,27 +908,7 @@ describe('Wish: карточка курса, модуль и события (e2e
     expect(String(response.notify?.text)).toContain('Ошибка валидации');
   });
 
-  // ── События: подтверждение, зачисление, открытие набора ──
-
-  test('P7-56: wish.confirmed — notify каждому ментору, автор пропускается', async () => {
-    publish(WishEvents.confirmed, {
-      userId: USER_MARINA,
-      courseId: COURSE_JS_BASICS,
-    });
-
-    const notified = await waitForSentTo(1004, 'подтвердил желание');
-    expect(notified.text).toContain('Марина');
-    expect(notified.text).toContain('Основы программирования');
-
-    // Автор желания (сам ментор курса) уведомления не получает
-    transport.reset();
-    publish(WishEvents.confirmed, {
-      userId: USER_DEV,
-      courseId: COURSE_JS_BASICS,
-    });
-    await Bun.sleep(200);
-    expect(transport.api.sentMessages).toEqual([]);
-  });
+  // ── События: зачисление ──
 
   test('P7-58: student.enrolled — fulfill только совпадающих по модулю желаний', async () => {
     publish(StudentEvents.enrolled, {
@@ -962,48 +940,5 @@ describe('Wish: карточка курса, модуль и события (e2e
     expect(
       await courseWishStatuses(USER_MARINA, QUESTIONNAIRE_COURSE_ID),
     ).toEqual(['pending']);
-  });
-
-  test('P7-60: stream.created — без адреса warn и пропуск, нет потока/модуль вне программ — тишина', async () => {
-    publish(StreamEvents.created, {
-      streamId: STREAM_ENROLLMENT,
-      moduleId: MODULE_JS_SYNTAX,
-    });
-
-    // Желающие с адресом приглашены, желание без профиля пропущено
-    const toGuest = await waitForSentTo(1001, 'Открылся набор');
-    expect(toGuest.text).toContain('JS Core — Поток 1');
-    await waitForSentTo(1002, 'Открылся набор');
-
-    // Потока нет — приглашений нет
-    transport.reset();
-    publish(StreamEvents.created, {
-      streamId: UNKNOWN_ID,
-      moduleId: MODULE_JS_SYNTAX,
-    });
-    await Bun.sleep(200);
-    expect(transport.api.sentMessages).toEqual([]);
-
-    // Модуль вне опубликованных программ — совпадений нет
-    publish(StreamEvents.created, {
-      streamId: STREAM_ENROLLMENT,
-      moduleId: UNKNOWN_ID,
-    });
-    await Bun.sleep(200);
-    expect(transport.api.sentMessages).toEqual([]);
-  });
-
-  test('P7-62: wish.invited с недоступным потоком — приглашение не отправляется', async () => {
-    transport.reset();
-    publish(WishEvents.invited, {
-      userId: USER_GUEST,
-      telegramId: 1001,
-      streamId: UNKNOWN_ID,
-      targetKind: 'course',
-      courseId: COURSE_JS_BASICS,
-    });
-
-    await Bun.sleep(200);
-    expect(transport.api.sentMessages).toEqual([]);
   });
 });

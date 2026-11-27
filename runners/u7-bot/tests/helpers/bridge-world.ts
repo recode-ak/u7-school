@@ -177,6 +177,11 @@ export class BridgeWorld {
     return new BridgeWorld(parts, await BridgeWorld.start(parts));
   }
 
+  /** Приложение мира: диспетчер UC и шина событий над фикстурами. */
+  get app(): TestApp {
+    return this.parts.app;
+  }
+
   get api(): MemoryBotApi {
     return this.parts.api;
   }
@@ -321,6 +326,7 @@ export class BridgeWorld {
     await transport.restore();
     bundle.uiApp.init(bundle.resolve, transport);
     bundle.uiApp.start();
+    openSchool.start();
     bridge.install(bot, {
       legacy: transport,
       openSchool,

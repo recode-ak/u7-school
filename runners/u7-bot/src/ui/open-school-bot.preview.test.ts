@@ -13,8 +13,16 @@ import {
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
   StageCardScreenDef,
+  StreamInviteScreenDef,
+  WishConfirmedNotificationDef,
+  WishInvitedNotificationDef,
 } from '@u7-scl/ui';
-import { type AnyScreenDef, type RenderContext, ScreenPreview } from 'dmg-ui';
+import {
+  type AnyNotificationDef,
+  type AnyScreenDef,
+  type RenderContext,
+  ScreenPreview,
+} from 'dmg-ui';
 import {
   DialogRenderer,
   ScreenComposer,
@@ -107,10 +115,28 @@ describe('снимки примеров экранов набора', () => {
     [LessonCardScreenDef, 'withDraftStep'],
     [LessonCardScreenDef, 'decorated'],
     [LessonCardScreenDef, 'missing'],
+    [StreamInviteScreenDef, 'course'],
+    [StreamInviteScreenDef, 'module'],
+    [StreamInviteScreenDef, 'noMentor'],
+    [StreamInviteScreenDef, 'closed'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
       expect(await preview().screen(def, example)).toMatchSnapshot();
+    });
+  }
+});
+
+describe('снимки примеров уведомлений набора', () => {
+  const cases: readonly [AnyNotificationDef, string][] = [
+    [WishInvitedNotificationDef, 'course'],
+    [WishInvitedNotificationDef, 'module'],
+    [WishConfirmedNotificationDef, 'sample'],
+    [WishConfirmedNotificationDef, 'noName'],
+  ];
+  for (const [def, example] of cases) {
+    test(`${def.name} ${example}`, () => {
+      expect(preview().notification(def, example)).toMatchSnapshot();
     });
   }
 });

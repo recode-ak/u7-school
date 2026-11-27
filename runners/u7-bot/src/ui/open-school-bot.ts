@@ -1,7 +1,12 @@
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
 import { Communities, Conversations } from 'dmg-ui/chat-ui';
-import { ApiAppDispatch, type PersonPlaces, UiServer } from 'dmg-ui/server';
+import {
+  ApiAppDispatch,
+  type PersonPlaces,
+  UiNotifier,
+  UiServer,
+} from 'dmg-ui/server';
 import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
@@ -26,6 +31,8 @@ export class OpenSchoolBot {
   private readonly conversations: Conversations<Identified>;
   private readonly telegram: TelegramUpdates;
   private readonly guests: TelegramGuests;
+  private readonly notifier: UiNotifier<Identified>;
+  private stopNotifier: (() => void) | undefined;
   private readonly logger: OpenSchoolBotSpec['logger'];
 
   constructor(spec: OpenSchoolBotSpec) {
@@ -47,26 +54,40 @@ export class OpenSchoolBot {
       }),
     };
     const messenger = new TelegramMessenger({ api, logger });
+    const codes = OpenSchoolBotCodes.of(school);
+    const observer = spec.observer ?? { record: () => {} };
+    const callers = {
+      resolve: async (
+        uuid: string,
+        trace: Parameters<typeof app.callers.resolve>[1],
+      ) => ok(await app.callers.resolve(uuid, trace)),
+    };
     this.conversations = new Conversations({
       app: OpenSchoolBotUiAppDef,
-      codes: OpenSchoolBotCodes.of(school),
+      codes,
       server,
       views: OpenSchoolBotViews.of(),
-      observer: spec.observer ?? { record: () => {} },
+      observer,
       messenger,
       store: spec.store,
       logger,
       people: (sender) => people.uuidOf(sender),
       peers: (uuid) => people.peerOf(uuid),
-      callers: {
-        resolve: async (uuid, trace) =>
-          ok(await app.callers.resolve(uuid, trace)),
-      },
+      callers,
       places,
       texts: OPEN_SCHOOL_BOT_TEXTS,
       ...(spec.requestIds !== undefined ? { requestIds: spec.requestIds } : {}),
       ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
       ...(spec.exits !== undefined ? { exits: spec.exits } : {}),
+    });
+    this.notifier = new UiNotifier({
+      app: OpenSchoolBotUiAppDef,
+      codes,
+      dispatch,
+      callers,
+      delivery: this.conversations,
+      observer,
+      context,
     });
     const handle = String(school.communityGroup.id);
     const group = new OpenSchoolCommunity(handle, people);
@@ -98,6 +119,12 @@ export class OpenSchoolBot {
       community: handle,
       bot: spec.bot,
     });
+  }
+
+  /** Подписывает уведомления на события приложения; повторный вызов ничего не делает. */
+  start(): void {
+    if (this.stopNotifier !== undefined) return;
+    this.stopNotifier = this.notifier.start();
   }
 
   /** Один апдейт Telegram: регистрация гостя, затем приём; не бросает, сбой — запись без данных. */
@@ -138,8 +165,10 @@ export class OpenSchoolBot {
     await this.conversations.settled();
   }
 
-  /** Закрывает беседы; безопасно повторно. */
+  /** Отписывает уведомления и закрывает беседы; безопасно без `start` и повторно. */
   async close(): Promise<void> {
+    this.stopNotifier?.();
+    this.stopNotifier = undefined;
     await this.conversations.close();
   }
 }

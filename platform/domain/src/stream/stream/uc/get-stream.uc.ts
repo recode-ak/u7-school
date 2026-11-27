@@ -18,6 +18,7 @@ export const GetStreamUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({ streamId: F.uuid('потока') }),
   output: v.object({

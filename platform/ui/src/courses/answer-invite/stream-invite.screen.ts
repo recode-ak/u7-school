@@ -1,0 +1,162 @@
+import { GetCourseUcDef, GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { WishTargetId } from '../shared/wish-data';
+import { CourseWishScreenDef } from '../wish-course/course-wish.screen';
+import { ModuleWishScreenDef } from '../wish-module/module-wish.screen';
+import { InviteTargetKind, StreamStart } from './invite-data';
+
+const STREAM_ID = '5c1f7a40-2b8e-4d6a-9f13-7e0c4b2a8d11';
+const COURSE_ID = '0b9d3a52-6f0e-4c1c-9d58-2f4f0e1a7a01';
+const MODULE_ID = '8e4c2d17-3a59-4b0f-a6d2-1c7e9f3b5a22';
+const START = 1796126400000;
+
+/**
+ * Приглашение на поток: открывается ссылкой уведомления. Данные читаются при
+ * открытии, поэтому набор, ментор и право отмены — свежие.
+ */
+export const StreamInviteScreenDef = ScreenDef.define({
+  name: 'streamInvite',
+  label: 'Приглашение на поток',
+  description:
+    'Поток, на который открыт набор для желающего: цель, старт, ментор, запись и отмена желания.',
+  hint: 'Открылся набор на поток — запишись или отмени желание',
+  params: v.strictObject({
+    streamId: WishTargetId('Поток'),
+    kind: InviteTargetKind,
+    targetId: WishTargetId('Курс или модуль цели желания'),
+  }),
+  reads: [
+    GetStreamUcDef,
+    GetCourseUcDef,
+    GetModuleUcDef,
+    GetUsersByIdsUcDef,
+    ListUserWishesUcDef,
+  ],
+  data: v.object({
+    kind: InviteTargetKind,
+    title: v.pipe(v.string(), v.description('Название курса или модуля цели')),
+    stream: v.pipe(v.string(), v.description('Название потока')),
+    start: StreamStart,
+    requiresEnrollmentKey: v.pipe(
+      v.boolean(),
+      v.description('Для записи нужен ключ набора, его выдаёт ментор'),
+    ),
+    isEnrolling: v.pipe(
+      v.boolean(),
+      v.description('Поток в наборе — запись открыта'),
+    ),
+    mentor: v.optional(
+      v.pipe(
+        v.object({
+          name: v.pipe(v.string(), v.description('Имя ментора')),
+          nick: v.optional(
+            v.pipe(v.string(), v.description('Ник ментора в Telegram')),
+          ),
+        }),
+        v.description('Ментор потока; нет — профиля нет'),
+      ),
+    ),
+    canCancel: v.pipe(
+      v.boolean(),
+      v.description('Активное желание цели можно отменить'),
+    ),
+  }),
+  actions: {
+    enroll: {
+      label: '📝 Записаться',
+      description: 'Выход к записи на поток; доступно, пока идёт набор.',
+      hint: 'Запишись на поток, пока набор открыт',
+    },
+    cancelWish: {
+      label: '🗑️ Отменить желание',
+      description:
+        'Открывает экран желания цели, где желание отменяется; доступно при активном желании.',
+      hint: 'Передумал — желание снимается на экране желания',
+      to: (): readonly AnyScreenDef[] => [
+        CourseWishScreenDef,
+        ModuleWishScreenDef,
+      ],
+    },
+    mainMenu: {
+      label: '↩️ Главное меню',
+      description: 'Возврат в главное меню.',
+      hint: 'Вернуться в главное меню',
+    },
+  },
+  exits: {
+    enroll: {
+      label: 'К записи на поток',
+      description: 'Человек идёт записываться на поток.',
+      data: v.object({ streamId: WishTargetId('Поток') }),
+    },
+    mainMenu: {
+      label: 'В главное меню',
+      description: 'Человек вернулся в главное меню.',
+    },
+  },
+  examples: {
+    course: {
+      label: 'Курс, нужен ключ',
+      description: 'Набор открыт, ключ нужен, у ментора есть ник.',
+      params: { streamId: STREAM_ID, kind: 'course', targetId: COURSE_ID },
+      data: {
+        kind: 'course',
+        title: 'JavaScript с нуля',
+        stream: 'JS-1 осень',
+        start: START,
+        requiresEnrollmentKey: true,
+        isEnrolling: true,
+        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+        canCancel: true,
+      },
+    },
+    module: {
+      label: 'Модуль, запись свободная',
+      description: 'Набор открыт, ключа нет, у ментора нет ника.',
+      params: { streamId: STREAM_ID, kind: 'module', targetId: MODULE_ID },
+      data: {
+        kind: 'module',
+        title: 'Основы TypeScript',
+        stream: 'TS-2 зима',
+        start: START,
+        requiresEnrollmentKey: false,
+        isEnrolling: true,
+        mentor: { name: 'Данияр Касенов' },
+        canCancel: true,
+      },
+    },
+    noMentor: {
+      label: 'Без ментора и отмены',
+      description: 'Профиля ментора нет, активного желания нет.',
+      params: { streamId: STREAM_ID, kind: 'course', targetId: COURSE_ID },
+      data: {
+        kind: 'course',
+        title: 'JavaScript с нуля',
+        stream: 'JS-1 осень',
+        start: START,
+        requiresEnrollmentKey: false,
+        isEnrolling: true,
+        canCancel: false,
+      },
+    },
+    closed: {
+      label: 'Набор закрыт',
+      description: 'Поток уже не в наборе — «Записаться» отключено.',
+      params: { streamId: STREAM_ID, kind: 'course', targetId: COURSE_ID },
+      data: {
+        kind: 'course',
+        title: 'JavaScript с нуля',
+        stream: 'JS-1 осень',
+        start: START,
+        requiresEnrollmentKey: true,
+        isEnrolling: false,
+        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+        canCancel: true,
+      },
+    },
+  },
+});

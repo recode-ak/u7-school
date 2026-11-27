@@ -26,8 +26,8 @@ import { ViewStreamStory } from './stories/view-stream.story';
  * Тонкий реестр — делегирует все действия в U7BotUiStory.
  * Содержит стори: catalog (S01), view-stream (S02-S04)
  * и inactivity (уведомления о бездействии и уходе из учёбы).
- * S11 (приглашение желающих) — подписка WishInviteStory на
- * `wish.wish.invited` (адресная доставка через канал invite).
+ * S11 (приглашение желающих) — уведомление `wishInvited` модуля `courses`
+ * на `dmg-ui`.
  */
 export class StreamsController extends U7BotController {
   readonly name = 'stream';

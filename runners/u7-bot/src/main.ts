@@ -155,6 +155,7 @@ await transport.restore();
 // transport передаётся отдельным аргументом (ProactiveSender).
 uiBundle.uiApp.init(uiBundle.resolve, transport);
 uiBundle.uiApp.start(); // подписки стори на доменные события — раньше старта job'ов
+openSchoolBot.start(); // подписки уведомлений dmg-ui — там же
 
 // ══ Старт периодических заданий (Job) ══
 // Ошибка одиночного прогона логируется внутри планировщика, процесс не падает.

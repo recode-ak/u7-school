@@ -229,4 +229,14 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
 
     expect(api.journal).toHaveLength(before);
   });
+
+  test('start: повтор ничего не делает; close снимает подписку — новый start подписывает снова', async () => {
+    const { bot } = assemble(new MemoryBotApi());
+
+    bot.start();
+    expect(() => bot.start()).not.toThrow();
+    await bot.close();
+
+    expect(() => bot.start()).not.toThrow();
+  });
 });
