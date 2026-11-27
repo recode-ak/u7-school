@@ -55,9 +55,10 @@
 ## Фаза 3: Программа модуля
 
 - [x] Task: s0 (flash) — выжимка фазы (`stream-nav-resolver`, `view-stream.status-mark.test.ts`, `legacy-ui/content-nav`) — [slices/s0-f3.md](./slices/s0-f3.md) `897c8e9`
-- [~] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — `slices/f3.md`
+- [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — [slices/f3.md](./slices/f3.md)
+- [ ] Task: Каркас `gen` (4 экрана программы) и Def, `visible` у трёх UC, `projectId` в дереве прогресса (`dmg-ui-author` flash; бриф П-1, П-4, П-11); коммит — вместе с red и реализацией
 - [ ] Task: Red (`dmg-test-designer` Sonnet): проект → урок → шаг, листание соседей; студент — статусы и прогресс, тела только доступных; ментор — все шаги из снимка без статусов; прочие — заголовки; длинный шаг — CH-01
-- [ ] Task: Реализация (`dmg-ui-author` flash)
+- [ ] Task: Реализация (`dmg-ui-author` flash): экраны, `StepBody`, снятие выхода `program` карточки — `to`, `Routes.stream.program`, запись моста (бриф П-12)
 - [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Программа модуля' (Protocol in workflow.md)
 
@@ -71,6 +72,7 @@
 - [ ] Task: Реализация (`dmg-ui-author` flash): сторис `enrollInStream`, поле `F.sensitive`, счётчик в адресе (Р-7), «Вы записаны» со ссылкой на группу текстом; переход приглашения `courses` → запись (выход — из `LEGACY_EXIT_CODES`); якорь текста на экране записи — беседе
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus); правки «нужно» аудита — Sonnet, остальное — flash
     - вход аудита (ревью Ф2): `GetActiveStudentUcDef` — `policy: allowAll` на любой `userId`, с Ф2 ещё и `visible` — живая запись чужого человека по uuid; решить в домене (политика субъекта)
+    - вход аудита (бриф Ф3): `GetStudentProgressUcDef` — `allowAll` на любой `studentId`, с Ф3 `visible` — прогресс чужого студента; то же решение
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Запись и уход' (Protocol in workflow.md)
 
 **Приёмка:** сценарии критерия 3 тестами; поиск значения слова в oplog и снимках теста пуст; аудит без блокеров; D-DEBT-10 закрыт; гейт зелёный. Закрывает критерии 3, 7 (приглашение).

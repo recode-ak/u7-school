@@ -23,6 +23,7 @@
 | Ф2 реализация и переходы | `dmg-ui-author` flash | шаги 3–4 одной сессией: 43/43 `frontend/streams`, переходы школы и отзывов, мост, `/link`; эскалация — тест дерева противоречил UI-03 (обратная связь `readScopeReviews → viewStream` даёт повторный вход) → вариант (а) «проверить повтор»; доработка — снимки +11 (80 → 91); 127 + 11 ходов, hit 98–99%, $0.20, 9 мин; `bun test` 3941/0 |
 | Ф2 ревью | `dmg-reviewer` Opus | `error` нет; 4 warning (причины «Записаться» — тексты домена; карточка без пути — без выхода; дубль `rowLabel` ↔ `CatalogTitle`; `foreign` ×3), 10 minor; вне границ — `school.md` устарел, `GetActiveStudentUcDef` `allowAll` + `visible` (→ аудит Ф4); ≈211k токенов, 8 мин |
 | Ф2 правки ревью | `dmg-ui-author` flash | 10 пунктов с первого круга; ветка гостя — инвариант `throw` по образцу соседей (субъект всегда есть, F-40); 91 ход, hit 99%, $0.11, 5 мин; `bun test` 3942/0 |
+| Ф3 выжимка s0 | `migrator` flash | принята: 469 строк, 28 таблиц; находки — у `GetStudentProgressUcDef`, `GetStreamStepUcDef`, `GetStreamLessonStepsUcDef` нет `visible` (UI-12); статусов в резолвере потока нет — они в `learning/student-nav-resolver.ts`; судьба `view-stream.status-mark.test.ts` — в бриф; 141 ход, hit 99%, $0.24, 9 мин |
 
 **Итог Ф2 по DeepSeek:** 4 запуска flash ($0.47, ≈29 мин), 0 красных кругов гейта; `error` ревью по шагам flash — 0. Red и ревью — Claude.
 
