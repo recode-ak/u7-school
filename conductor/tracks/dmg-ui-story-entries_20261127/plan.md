@@ -71,13 +71,16 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 2: u7-school — подъём и документы
 
-- [ ] Task: Подъём `dmg-ui` (DeepSeek flash)
-    - [ ] `#v0.11.0` во всех `package.json`, где объявлен пакет (`git grep -l '"dmg-ui": "git+ssh'`); `bun install`; при изменении поставки — `bun run dmg:sync`, `bun run agents:sync`
-    - [ ] `bun run check` зелёный; коммит с тегом и SHA пакета
-- [ ] Task: Сверка графа
-    - [ ] `bun run graph`: `startsFrom` сторис `courses` (`answerInvite` — ссылка `wishInvited` с событием и др.) совпадает с манифестами; расхождение — стоп и разбор
-- [ ] Task: Документы
-    - [ ] `queue.md` — п. 10а вычеркнут со ссылкой на итог; `tracks.md` — кандидат снят; ID `D-UI-N` в `conductor/` — после тега (DOC-07)
+- [x] Task: Подъём `dmg-ui` (DeepSeek flash) (87c44d1)
+    - [x] `#v0.11.0` во всех `package.json`, где объявлен пакет (`git grep -l '"dmg-ui": "git+ssh'`); `bun install`; при изменении поставки — `bun run dmg:sync`, `bun run agents:sync`
+    - [x] `bun run check` зелёный; коммит с тегом и SHA пакета
+    - DeepSeek flash (`migrator`): 7 `package.json`, `bun.lock`, `dmg:sync` — маркеры версии в 3 файлах (`.agents-core/roles/dmg-ui-{author,ux}.md`, `.pi/skills/dmg-ui/SKILL.md`), `agents:sync` — без изменений; $0.006, 9 ходов, один круг; `check` 3738 pass / 369 файлов — как база
+- [x] Task: Сверка графа (без коммита кода — только чтение)
+    - [x] `bun run graph`: `startsFrom` сторис `courses` (`answerInvite` — ссылка `wishInvited` с событием и др.) совпадает с манифестами; расхождение — стоп и разбор
+    - Совпадает: `answerInvite` — `notification` `wishInvited` → `streamInvite`, событие `open-school/wish/wish/invited`; `browseCourses` — `entry` `courses` приложения `openSchoolBot` → `courseCard`; `wishCourse` — `action` `courseCard/{myWish,want}` и `streamInvite/cancelWish` → `courseWish`; `wishModule` — `action` `streamInvite/cancelWish` → `moduleWish` (у `moduleCard` действия желания нет — как в манифесте); `exploreSchool` — `entry` `start` → `schoolHub`
+- [x] Task: Документы
+    - [x] `queue.md` — п. 10а вычеркнут со ссылкой на итог; `tracks.md` — кандидат снят; ID `D-UI-N` в `conductor/` — после тега (DOC-07)
+    - Кандидата `[?]` в `tracks.md` нет — снят при создании трека; ID в `summary.md` — D-UI-133, D-UI-134; ссылка очереди на `summary.md` — переводится на архив при архивации
 - [ ] Task: Финальный гейт — `CI=true bun test` в обоих репо против базовой линии, триаж по [workflow.md](../../workflow.md)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: u7-school — подъём и документы' (Protocol in workflow.md)
 
