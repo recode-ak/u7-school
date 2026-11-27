@@ -76,13 +76,15 @@
 
 ## Фаза 4: Отзывы потока и уведомления
 
+- [x] Task: Бриф Ф4 (`dmg-tech-lead`): S07, три уведомления, порт выходов моста, удаление старых сторис — [slices/f4-scope-reviews-notifications.md](./slices/f4-scope-reviews-notifications.md)
+- [ ] Task: Каркас и Def (`dmg-ui-author`): генератор, приложение и реестры, `LEGACY_EXIT_CODES` и `CONVERSATION_EXITS` (П-26 брифа; перенесено из Ф5)
 - [ ] Task: Red (`dmg-test-designer`): S07 (группировка по адресатам, лейбл исхода автора-студента, страницы целыми отзывами, выход «К потоку» с `streamId`); три уведомления (субъекту, ментору, «новый отзыв»)
 - [ ] Task: Реализация (`dmg-ui-author`): сторис `readScopeReviews`, три `NotificationDef` со ссылками (приглашение → кампания, новый отзыв → отзывы потока), получатели из события, без Telegram — пропуск
-- [ ] Task: В этой же фазе удалить `InviteStory`, `ReviewNotifyStory`, их тесты, `peer-review-notify.e2e.test.ts` — строками TST-08
+- [ ] Task: В этой же фазе удалить `InviteStory`, `ReviewNotifyStory`, их тесты, `peer-review-notify.e2e.test.ts`, переписать `peer-review-campaign.e2e.test.ts` (П-31) — строками TST-08
 - [ ] Task: Ревью (`dmg-reviewer`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Отзывы потока и уведомления' (Protocol in workflow.md)
 
-**Приёмка:** приглашения и «новый отзыв» доходят ровно один раз (e2e); перезапись отзыва уведомления не даёт; ссылки открывают экраны; `grep "InviteStory|ReviewNotifyStory"` пуст; гейт зелёный.
+**Приёмка:** приглашения и «новый отзыв» доходят ровно один раз (e2e); перезапись отзыва уведомления не даёт; ссылки открывают экраны; `grep "InviteStory|ReviewNotifyStory"` по `controllers/peer-review` и `tests` пуст (у `questionnaire` свой `InviteStory`); гейт зелёный.
 
 ## Фаза 5: Мост `peer-review`
 
@@ -91,7 +93,7 @@
     - [ ] `PeerReviewBridgeController`, якорь `peer-review/bridge` в `BRIDGE_PATHS`
     - [ ] кнопка меню «💬 Отзывы» — прежние `action`, `priority`; видна только при живых кампаниях (`getMyCampaigns`)
     - [ ] коды: `peer-review:scope-reviews:view:<id>` → отзывы потока; `peer-review:campaign:list:<id>` → кампания; прочие и не uuid → хаб
-    - [ ] выходы «К потоку» (`streamId`) и главное меню — `LEGACY_EXIT_CODES`
+    - [-] ~~выходы «К потоку» (`streamId`) и главное меню — `LEGACY_EXIT_CODES`~~ — перенесено в Ф4 (П-26 брифа Ф4)
     - [ ] код кнопки карточки потока — в константы моста, импорт в `streams/view-stream.story.ts` (Р-11)
 - [ ] Task: Ревью (`dmg-reviewer`) и аудит (`dmg-security-auditor`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Мост' (Protocol in workflow.md)
