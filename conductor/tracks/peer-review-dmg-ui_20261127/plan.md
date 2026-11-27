@@ -86,7 +86,7 @@
 
 **Приёмка:** приглашения и «новый отзыв» доходят ровно один раз (e2e); перезапись отзыва уведомления не даёт; ссылки открывают экраны; `grep "InviteStory|ReviewNotifyStory"` по `controllers/peer-review` и `tests` пуст (у `questionnaire` свой `InviteStory`); гейт зелёный.
 
-## Фаза 5: Мост `peer-review`
+## Фаза 5: Мост `peer-review` [checkpoint: 6378c558e]
 
 - [x] Task: Бриф Ф5 (`dmg-tech-lead`): мост-контроллер, `hold` по показу беседы, `/cancel` беседе, коды прошлых сообщений, e2e — [slices/f5-bridge.md](./slices/f5-bridge.md) (147ccafe2)
 - [x] Task: Red (`dmg-test-designer`): мост-контроллер и e2e (e6940040)
