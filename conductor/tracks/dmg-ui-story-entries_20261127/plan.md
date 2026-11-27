@@ -33,8 +33,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 
 ## Фаза 1: `dmg-ui` — свойство `startsFrom`
 
-- [ ] Task: Базовая линия
-    - [ ] `bun run check` и `bun run smoke` в `dmg-ui` на `HEAD`; `bun run check` в u7-school; числа `bun test` (pass, fail, файлы) двух репо — в этот план
+- [x] Task: Базовая линия (2026-11-27)
+    - [x] `bun run check` и `bun run smoke` в `dmg-ui` на `HEAD`; `bun run check` в u7-school; числа `bun test` (pass, fail, файлы) двух репо — в этот план
+    - `dmg-ui` `69f4efe` (`v0.10.2`): `check` зелёный — 5728 pass, 0 fail, 295 файлов; `docs --check` — 45 документов без нарушений; `smoke git+file://…/dmg-ui#v0.10.2` — ok (13 входов, `tsc`)
+    - u7-school `ae549f9`: `check` зелёный — 3738 pass, 0 fail, 369 файлов (+ 5 pass в 1 файле отдельного прогона)
+    - `scripts/pi-role.ts` берёт роль из `.pi/agents/` u7-school (`import.meta.dir/..`), не из `--cwd`: запуск с `--cwd ~/dev/tools/dmg/dmg-ui` роль находит
 - [ ] Task: Бриф (`dmg-tech-lead`) — `slices/phase-1.md`
     - [ ] Границы: `packages/core/src/graph/{ui-nodes,ui-props,ui-props.types,ui-graph-reader*}`, новый класс входов сторис (`DomainIds` для `id` события), версии поставщиков
     - [ ] Правило общего экрана (Р-2), порядок записей (Р-5), список ломающихся тестов по прогону, вариант правки `example`
