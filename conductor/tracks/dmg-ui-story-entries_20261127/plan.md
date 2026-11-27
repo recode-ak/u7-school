@@ -51,10 +51,11 @@ Spec — [spec.md](./spec.md). Черновик — `dmg-tech-lead` по spec и
 - [x] Task: Пересмотр тестов с рукописными узлами `story` (DeepSeek flash, по списку брифа) — до зелёного `check` и `smoke` (`dmg-ui` `9e15bd7`)
     - Рукописных узлов нет; единственный тест (`ui-graph-provider.test.ts`, props `planTasks`) пересмотрел автор (Opus) в шаге реализации — DeepSeek не понадобился; `check` 5752 pass; `smoke` — в шаге версии
 - [x] Task: Ревью (`dmg-reviewer`) — 0 error; замечания закрыты (`dmg-ui` `9e15bd7`; 2 warning + 3 info исправлены, см. бриф)
-- [ ] Task: Документы (`documentarian`)
-    - [ ] `D-UI-N` в `docs/decisions.md` (Р-1…Р-8, «Что сломано», «Переиграть»); уточнение строки узлов графа; описание вида узла `story` в `ui-kinds.ts`
-    - [ ] Гайды, где «откуда вход» собирается обходом (`docs:impact`); `llms.txt` — если меняется оглавление
-    - [ ] DISC-UI-9 снят из `discussion.md` (DISC-UI-10 не трогать)
+- [x] Task: Документы (`documentarian`) (`dmg-ui` `6bae3d3`)
+    - [x] `D-UI-N` в `docs/decisions.md` (Р-1…Р-8, «Что сломано», «Переиграть»); уточнение строки узлов графа; описание вида узла `story` в `ui-kinds.ts`
+    - [x] Гайды, где «откуда вход» собирается обходом (`docs:impact`); `llms.txt` — если меняется оглавление
+    - [x] DISC-UI-9 снят из `discussion.md` (DISC-UI-10 не трогать)
+    - Текст решения и записи «Что сломано» — оркестратор (Opus): у `documentarian` только чтение; его аудит — без `error`, гайды, справочники и `llms.txt` без правок
 - [ ] Task: Версия `0.11.0` (DeepSeek flash: `package.json`, `UI_VERSION` и версии поставщиков по образцу прошлых выпусков); `check` и `smoke` зелёные; коммит
 - [ ] Task: Тег и push — `herald ask` без таймаута: тег `v0.11.0`, push `main` и тега
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-ui` — свойство `startsFrom`' (Protocol in workflow.md)
