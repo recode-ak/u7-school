@@ -10,11 +10,6 @@
 ---
 
 
-- [?] **Кандидат: `dmg-ui` — входы сторис в графе (производное свойство узла `story`: откуда в неё входят), другой репо; следующим после `courses`, п. 10а [queue.md](./queue.md)**
-*Заготовка: пункт «Входы сторис в графе — кандидат» в `~/dev/tools/dmg/dmg-ui/discussion.md`*
-
----
-
 - [?] **Кандидат: переход контроллеров на `dmg-ui` — `courses` → `peer-review` → `streams` → `learning`, затем `mentor`; трек на контроллер, после вехи `school`**
 *Заготовка: [./roadmap/controllers-transition.md](./roadmap/controllers-transition.md)*
 
@@ -32,3 +27,8 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
+
+---
+
+- [ ] **Track: `dmg-ui` — входы сторис в графе: производное свойство `startsFrom` узла `story` (вход приложения, ссылка уведомления с событием, действие экрана, исход сторис); другой репо, п. 10а [queue.md](./queue.md)**
+*Link: [./tracks/dmg-ui-story-entries_20261127/](./tracks/dmg-ui-story-entries_20261127/)*
