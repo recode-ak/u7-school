@@ -248,13 +248,6 @@ export function buildNavLevelKeyboard(level: NavLevel): KeyboardDescription {
     rows.push(navRow);
   }
 
-  // 2.5. Дополнительные ряды кнопок (например wish actions: после навигации, перед кнопкой назад)
-  if (level.extraRows && level.extraRows.length > 0) {
-    for (const extraRow of level.extraRows) {
-      rows.push([...extraRow]);
-    }
-  }
-
   // 3. Кнопка возврата: ⬅️ Назад в самом низу
   const back = resolveTarget(level.back, '⬅️ Назад');
   rows.push([btn(back.label, back.address)]);

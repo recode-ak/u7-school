@@ -73,12 +73,14 @@ class OneWishStory extends U7BotUiStory {
     actor: U7BotActor,
     _session: BotSession,
   ): Promise<DialogResponse> {
-    await this.dispatchUc(
+    const result = await this.dispatchUc(
       WishModuleDef,
       CreateCourseWishUcDef.command({ courseId: INSTANT_COURSE_ID }),
       actor,
     );
-    return this.screen(md`Желание зафиксировано`);
+    return this.screen(
+      result.ok ? md`Желание зафиксировано` : md`Отказ: ${result.error.code}`,
+    );
   }
 }
 

@@ -90,9 +90,6 @@ export interface NavLevel {
   /** Дочерние элементы (проекты, уроки, шаги) */
   readonly children?: readonly NavChild[];
 
-  /** Дополнительные ряды кнопок (например, кнопки действий wish), размещаемые перед навигацией */
-  readonly extraRows?: readonly (readonly KbButton[])[];
-
   /** Адрес предыдущего соседа в пределах родителя */
   readonly prev?: NavTarget | string;
 

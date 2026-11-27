@@ -1,40 +1,16 @@
-import { expect, mock } from 'bun:test';
 import { PeerReviewModuleDef } from '@u7-scl/domain/peer-review/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
-import { type Command, ok } from 'dmg-core';
+import {
+  dispatchOver,
+  Refusal,
+  refuse,
+  type UcAnswers,
+} from '../../shared/uc-dispatch.test-kit';
 
-/** Отказ UC в моке: ответ-значение, которое `dmgDispatch` превращает в `err`. */
-export class Refusal {
-  constructor(
-    readonly error: {
-      code: string;
-      kind: string;
-      label: string;
-      payload?: unknown;
-    },
-  ) {}
-}
+export { Refusal, refuse, type UcAnswers };
 
-/** Отказ домена с кодом (`Result.err`) вместо успешного ответа. */
-export const refuse = (
-  code: string,
-  kind = 'conflict',
-  payload?: unknown,
-  label = code,
-) => new Refusal({ code, kind, label, payload });
-
-/** Ответы UC модулей DMG в моках stories: имя UC → (вход) → значение. */
-export type UcAnswers = Record<
-  string,
-  (input: unknown, caller: { subject(): { uuid: string } }) => unknown
->;
-
-/**
- * Мок `appApi.dispatch`: команда отвечает `ok(...)` по имени UC; UC без
- * ответа — ошибка теста. `modules` — допустимые модули (по умолчанию —
- * `stream` и `peer-review`).
- */
+/** Мок `appApi.dispatch` модулей `stream`, `peer-review` и `user` (по умолчанию). */
 export function dmgDispatch(
   answers: UcAnswers,
   modules: readonly unknown[] = [
@@ -43,21 +19,7 @@ export function dmgDispatch(
     UserModuleDef,
   ],
 ) {
-  return mock(
-    async (
-      module: unknown,
-      command: Command,
-      caller: { subject(): { uuid: string } },
-    ) => {
-      expect(modules).toContain(module);
-      const answer = answers[command.uc];
-      if (!answer) throw new Error(`Нет ответа на UC DMG: ${command.uc}`);
-      const value = answer(command.input, caller);
-      return value instanceof Refusal
-        ? { ok: false as const, error: value.error }
-        : ok(value);
-    },
-  );
+  return dispatchOver(answers, modules);
 }
 
 /** Отказ «поток не найден» — как у `getStream` модуля потоков. */

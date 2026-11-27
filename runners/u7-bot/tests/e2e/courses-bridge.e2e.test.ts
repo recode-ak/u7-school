@@ -238,6 +238,51 @@ describe('выходы беседы в старый механизм с данн
     expect(world.dialogOf(MARINA_TG)?.path).toBe('questionnaire/fill');
   });
 
+  test('«🎓 Хочу пройти курс» анкетного курса — желание pending, приглашение анкеты старого механизма, кнопка открывает Q1', async () => {
+    world = await BridgeWorld.create('courses-bridge-wish-questionnaire');
+    const planted = await world.plantLegacyScreen(
+      GUEST_TG,
+      LEGACY_CATALOG_PATH,
+      legacyCatalogButton(
+        '📝 Записаться',
+        `apply:${COURSE_WITH_QUESTIONNAIRE}`,
+      ),
+    );
+    world = await world.restart();
+    const guest = world.person(GUEST_TG);
+    const guestUuid = '11111111-1111-1111-1111-111111111111';
+    const statuses = async () =>
+      (
+        await world.app.wishRepo.findAllByUserAndTarget(guestUuid, {
+          kind: 'course',
+          courseId: COURSE_WITH_QUESTIONNAIRE,
+        })
+      ).map((wish) => wish.snapshot().status);
+    await guest.tap(planted.data, planted.line.message_id);
+    expect(await statuses()).toEqual([]);
+
+    const screen = await guest.press('🎓 Хочу пройти курс');
+
+    expect(await statuses()).toEqual(['pending']);
+    expect(
+      guest.lines().find((l) => l.message_id === screen.message_id)?.text,
+    ).toContain('пришла отдельным сообщением');
+    await waitUntil(() =>
+      guest.lines().some((l) => l.text.includes('Для вас подготовлена анкета')),
+    );
+    const invite = guest
+      .lines()
+      .findLast((l) => l.text.includes('Для вас подготовлена анкета'));
+    expect(invite?.message_id).not.toBe(screen.message_id);
+
+    await guest.press('▶️ Заполнить анкету');
+
+    await waitUntil(() =>
+      guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
+    );
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
+  });
+
   test('«📝 Записаться» экрана приглашения — запись на поток старого механизма', async () => {
     world = await BridgeWorld.create('courses-bridge-exit-enroll');
     const wisher = world.person(CANDIDATE_TG);

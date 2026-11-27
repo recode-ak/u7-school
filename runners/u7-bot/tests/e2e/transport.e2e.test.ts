@@ -227,6 +227,7 @@ describe('E2E: транспорт — рендер-политика §5', () => 
     const cardMessageId = transport.api.sentMessages.at(-1)?.messageId;
     const sentBefore = transport.api.sentMessages.length;
     const pathBefore = transport.dialogOf(tgId)?.path;
+    expect(pathBefore).toBe('stream/view-stream');
 
     const response = await transport.press(tgId, 'Программа модуля');
 
