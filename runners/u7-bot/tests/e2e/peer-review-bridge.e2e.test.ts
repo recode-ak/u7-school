@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
+import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import { completeStudent } from '../helpers/student-fate';
 import type { TestApp } from '../helpers/test-app';
@@ -592,5 +593,97 @@ describe('прошлые кнопки приглашений', () => {
     expect(andrey.last().text).toContain(NO_WINDOWS);
     expect(andrey.last().text).not.toContain(NOT_FOUND);
     expect(world.dialogOf(ANDREY_TG)?.path).toBe(ANCHOR);
+  });
+});
+
+describe('сессия прошлой версии: ввод старой кампании (данные Ф6)', () => {
+  // Так лежит на проде: экран и ввод старого механизма у человека, кампания
+  // закрыта, контроллера в сборке нет, коды кнопок сжаты в short-id.
+  const LEGACY_PATH = 'peer-review/campaign';
+  const LEGACY_SEQ = 7;
+  const LEGACY_BUTTON = 'Кампании отзывов';
+  const SHORT_CAMPAIGN = `~${EXPIRED_CAMPAIGN_ID.slice(0, 8)}`;
+  const MAIN_MENU = 'Главное меню';
+  const OLD_CONTEXT = {
+    campaignId: EXPIRED_CAMPAIGN_ID,
+    recipientId: MENTOR_USER_ID,
+  };
+  let world: BridgeWorld;
+  let andrey: BridgePerson;
+  /** Данные кнопки и `message_id` сообщения прошлой жизни бота. */
+  let pastButton: string;
+  let pastMessage: number;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('pr-bridge-legacy-data');
+    await new JsonBotSessionRepo(
+      `${world.dbDir}/bot/sessions.json`,
+      `${world.dbDir}/bot/short-ids.json`,
+    ).saveShortId(SHORT_CAMPAIGN, EXPIRED_CAMPAIGN_ID);
+    const button = {
+      text: LEGACY_BUTTON,
+      code: `peer-review:campaign:list:${SHORT_CAMPAIGN}`,
+    };
+    const planted = await world.plantLegacyScreen(
+      ANDREY_TG,
+      { path: LEGACY_PATH, seq: LEGACY_SEQ },
+      button,
+    );
+    await world.saveSession(ANDREY_TG, {
+      dialog: {
+        path: LEGACY_PATH,
+        seq: LEGACY_SEQ,
+        input: { context: OLD_CONTEXT },
+      },
+      screen: {
+        messageId: planted.line.message_id,
+        ownerSeq: LEGACY_SEQ,
+        text: planted.line.text,
+        keyboard: { rows: [[button]], isMultiple: false },
+      },
+    });
+    world = await world.restart();
+    andrey = world.person(ANDREY_TG);
+    pastButton = planted.data;
+    pastMessage = planted.line.message_id;
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('П-55. текст на экране ввода старой кампании — «работаю с кнопками», отзыва нет, бот жив', async () => {
+    const before = await reviewsBy(world.app, ANDREY_USER_ID);
+    expect(world.dialogOf(ANDREY_TG)?.input).toBeDefined();
+
+    await andrey.say(REVIEW_TEXT);
+
+    await waitUntil(() =>
+      andrey.lines().some((line) => line.text === BUTTONS_ONLY),
+    );
+    expect(andrey.last().text).toBe(BUTTONS_ONLY);
+    expect(await reviewsBy(world.app, ANDREY_USER_ID)).toEqual(before);
+
+    await andrey.say('/start');
+
+    expect(labelsOfLast(andrey)).toContain('🏫 Школа');
+  });
+
+  test('П-55. прошлая кнопка со short-id — хаб беседы «Открытых окон отзывов нет», а не «Кампания не найдена»', async () => {
+    expect(pastButton).not.toContain(EXPIRED_CAMPAIGN_ID);
+
+    await andrey.tap(pastButton, pastMessage);
+
+    expect(andrey.last().text).toContain(NO_WINDOWS);
+    expect(andrey.last().text).not.toContain(NOT_FOUND);
+    expect(world.dialogOf(ANDREY_TG)?.path).toBe(ANCHOR);
+  });
+
+  test('П-55. /cancel — главное меню старого механизма, ввод старой кампании снят', async () => {
+    await andrey.say('/cancel');
+
+    expect(andrey.last().text).toContain(MAIN_MENU);
+    expect(world.dialogOf(ANDREY_TG)?.path).toBe('app/menu');
+    expect(world.dialogOf(ANDREY_TG)?.input).toBeUndefined();
   });
 });
