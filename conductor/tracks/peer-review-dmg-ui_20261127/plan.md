@@ -104,11 +104,11 @@
 
 ## Фаза 6: Удаление и данные
 
-- [ ] Task: Таблица TST-08 до удаления (оркестратор): unit, 6 e2e `peer-review-*`, миры
-- [ ] Task: Перенос S08 из `ui-spec.md` в `conductor/roadmap/my-profile.md` — до удаления (Р-2)
-- [ ] Task: Удаление: `PeerReviewController`, сторис, `review-render.ts`, `campaign-profiles.ts`, `ui-spec.md`, `Routes.peerReview`, опция в `create-ui-app.ts`; перенос `testCallers` в `controllers/shared` (Р-11)
-- [ ] Task: `dmg-data-keeper`: сессии `data/bot` с якорями `peer-review`, снимки `data/conversations/` — только чтение копий
-- [ ] Task: Ревью (`dmg-reviewer`)
+- [x] Task: Таблица TST-08 до удаления (оркестратор): unit, 6 e2e `peer-review-*`, миры — бриф [slices/f6-removal-data.md](./slices/f6-removal-data.md), пробел G1 закрыт примером (f0e1f3873, dcae3f31c)
+- [x] Task: Перенос S08 из `ui-spec.md` в `conductor/roadmap/my-profile.md` — до удаления (Р-2); кандидат `[?]` — тоже здесь (П-51) (dcae3f31c)
+- [x] Task: Удаление: `PeerReviewController`, сторис, `review-render.ts`, `campaign-profiles.ts`, `ui-spec.md`, `Routes.peerReview`, опция в `create-ui-app.ts`; перенос `testCallers` в `controllers/shared` (Р-11) (0442471ef)
+- [x] Task: `dmg-data-keeper`: сессии `data/bot` с якорями `peer-review`, снимки `data/conversations/` — только чтение копий; тест совместимости (559d3fc86)
+- [x] Task: Ревью (`dmg-reviewer`) — принять с правками (eacc76d8c)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: Удаление и данные' (Protocol in workflow.md)
 
 **Приёмка:** `grep "controllers/peer-review|PeerReviewController"` пуст; число тестов объяснено таблицей TST-08 без потери поведения (кроме S08 — Р-2); отчёт `data-keeper`; гейт зелёный.
