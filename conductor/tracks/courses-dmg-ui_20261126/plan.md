@@ -139,7 +139,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - граф: действие строки — одна возможность экрана, правила UI и CH без нарушений;
 - каталог u7-school: курс → урок без вопроса-выбора, снимки по S00; `check` зелёный.
 
-## Фаза 5: Уведомления и экран приглашения
+## Фаза 5: Уведомления и экран приглашения [checkpoint: c9e684e81]
 
 Закрывает: Р-4, Р-7, ФР-5, ФР-10 (уведомления), критерий 3.
 
@@ -154,7 +154,7 @@ Spec — [spec.md](./spec.md). Черновик фаз — `dmg-tech-lead` (2026
 - [x] Task: Реализация (`dmg-ui-author`, Sonnet): два уведомления и код, экран приглашения, `UiNotifier` в `OpenSchoolBot` и `main.ts`
 - [x] Task: Удаление `WishInviteStory` и `WishConfirmedStory` с тестами и регистрацией (flash `low`) — в той же фазе
 - [x] Task: Ревью Ф5 (`dmg-reviewer`, Opus `high`) — `error` нет, 11 minor и 2 вопроса — правки автору; отчёт в брифе
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5' (Protocol in workflow.md) — c9e684e81
 
 Критерии приёмки Ф5:
 - тест: два ментора получают уведомление, автор пропущен, без Telegram — пропуск;
