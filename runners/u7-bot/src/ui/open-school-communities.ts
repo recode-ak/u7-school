@@ -1,29 +1,18 @@
 import type { CommunitySignal } from 'dmg-ui/chat-ui';
-
-/** Исполнитель сообщества в объёме, нужном приёму: сигнал и реакции. */
-type Receiver = {
-  receive(signal: CommunitySignal): Promise<void>;
-};
-
-export type OpenSchoolCommunitiesSpec = {
-  /** Сообщество школы: ему уходит всё, что не группа студентов. */
-  readonly school: Receiver;
-  /** Группа студентов школы: сигналы и реакции. */
-  readonly students: Receiver & { start(): () => void };
-  /** Handle группы студентов (`String(school.studentGroup.id)`). */
-  readonly studentGroup: string;
-};
+import type { OpenSchoolCommunitiesSpec } from './open-school-communities.types';
+import { RepeatSignals } from './repeat-signals';
 
 /**
- * Приём сигналов двух сообществ школы (`TelegramUpdates.communities`): у
- * приложения два исполнителя — школьный и группы студентов, потому что
- * `Communities` выбирает манифест по виду сигнала и вызывает все подошедшие с
- * одним ключом сообщества. Сигнал группы студентов — исполнителю группы,
- * остальное (в том числе чужие группы) — школьному, как раньше.
+ * Приём сигналов двух сообществ школы — отклонение от D-UI-59 («один
+ * исполнитель на приложение»): `Communities` выбирает манифест только по виду
+ * сигнала, поэтому у группы студентов своя. Сигнал группы студентов идёт
+ * своему исполнителю (с отсевом повторов вступления и ухода), остальное, в том
+ * числе чужие группы, — школьному; реакции подписывает `start`.
  *
- * Реакции подписывает `start` один раз; повтор без `stop` в пакете бросил бы.
+ * @see node_modules/dmg-ui/docs/decisions.md — D-UI-59, D-UI-60
  */
 export class OpenSchoolCommunities {
+  private readonly repeats = new RepeatSignals();
   private readonly spec: OpenSchoolCommunitiesSpec;
   private stopReactions: (() => void) | undefined;
 
@@ -31,11 +20,17 @@ export class OpenSchoolCommunities {
     this.spec = spec;
   }
 
-  /** Сигнал мессенджера — исполнителю своей группы. Не бросает: бросок исполнителя — `error` узла бесед. */
-  receive(signal: CommunitySignal): Promise<void> {
-    return signal.community === this.spec.studentGroup
-      ? this.spec.students.receive(signal)
-      : this.spec.school.receive(signal);
+  /**
+   * Сигнал — исполнителю своей группы; повтор вступления или ухода в группе
+   * студентов отсеян. Бросок исполнителя — `error` узла бесед.
+   */
+  async receive(signal: CommunitySignal): Promise<void> {
+    if (signal.community !== this.spec.studentGroup) {
+      await this.spec.school.receive(signal);
+      return;
+    }
+    if (!this.repeats.accept(signal)) return;
+    await this.spec.students.receive(signal);
   }
 
   /** Подписывает реакции группы студентов; повторный вызов ничего не делает. */

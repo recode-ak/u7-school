@@ -38,13 +38,6 @@ export interface EditedMessage {
   keyboard?: KeyboardDescription;
 }
 
-/** Запись мягкого кика из группы (bot-transport.kickFromGroup: ban + unban). */
-export interface KickedMember {
-  chatId: string | number;
-  telegramId: number;
-  unbanned: boolean;
-}
-
 /** Ответ на нажатие (`answerCallbackQuery`): `text` — alert, без текста — тихое подтверждение. */
 export interface CallbackAnswer {
   telegramId: number;
@@ -92,7 +85,6 @@ interface RawReplyMarkup {
 export class RecordingBotApi {
   readonly sentMessages: SentMessage[] = [];
   readonly editedMessages: EditedMessage[] = [];
-  readonly kickedMembers: KickedMember[] = [];
   #nextMessageId = 1;
   readonly #failures = new Map<FailableApiMethod, Error[]>();
 
@@ -118,7 +110,6 @@ export class RecordingBotApi {
     this.#failures.clear();
     this.sentMessages.length = 0;
     this.editedMessages.length = 0;
-    this.kickedMembers.length = 0;
     this.#nextMessageId = 1;
   }
 
@@ -154,32 +145,21 @@ export class RecordingBotApi {
     return { message_id: messageId };
   }
 
-  /** Мягкий кик: banChatMember + unbanChatMember (bot-transport.kickFromGroup). */
+  /** Мягкий кик: banChatMember + unbanChatMember. */
   async banChatMember(
-    chatId: string | number,
-    telegramId: number,
+    _chatId: string | number,
+    _telegramId: number,
     _other?: { until_date?: number },
   ): Promise<true> {
     this.#throwIfFailing('banChatMember');
-    this.kickedMembers.push({ chatId, telegramId, unbanned: false });
     return true;
   }
 
   async unbanChatMember(
-    chatId: string | number,
-    telegramId: number,
+    _chatId: string | number,
+    _telegramId: number,
   ): Promise<true> {
     this.#throwIfFailing('unbanChatMember');
-    const record =
-      this.kickedMembers.find(
-        (k) =>
-          String(k.chatId) === String(chatId) &&
-          k.telegramId === telegramId &&
-          !k.unbanned,
-      ) ?? this.kickedMembers[this.kickedMembers.length - 1];
-    if (record) {
-      record.unbanned = true;
-    }
     return true;
   }
 

@@ -4,6 +4,7 @@ import type { AddressJson } from 'dmg-ui';
 import {
   type ChatCommunitySpec,
   Communities,
+  type CommunitiesSpec,
   Conversations,
 } from 'dmg-ui/chat-ui';
 import {
@@ -31,7 +32,11 @@ import { StudentGroupCommunity } from './student-group-community';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
 
-/** Порты перевода групп сообщества: ключ, handle, личность в обе стороны. */
+/**
+ * Порты перевода групп сообщества: ключ, handle, личность в обе стороны.
+ * Имена свои — так их зовут классы групп; `CommunityPorts` пакета (`keys` и
+ * `handles`) собирается из них в `communityOf`.
+ */
 type GroupPorts = {
   keyOf(handle: string): Promise<string | undefined>;
   handleOf(key: string): Promise<string | undefined>;
@@ -51,6 +56,11 @@ export class OpenSchoolBot {
   private readonly guests: TelegramGuests;
   private readonly notifier: UiNotifier<Identified>;
   private readonly communities: OpenSchoolCommunities;
+  /** Что нужно каждому исполнителю сообщества, кроме манифеста и портов групп. */
+  private readonly communityBase: Pick<
+    CommunitiesSpec<Identified>,
+    'messenger' | 'dispatch' | 'context'
+  >;
   private stopNotifier: (() => void) | undefined;
   private readonly logger: OpenSchoolBotSpec['logger'];
 
@@ -118,30 +128,10 @@ export class OpenSchoolBot {
     }
     const group = new OpenSchoolCommunity(handle, people);
     const students = new StudentGroupCommunity(studentGroup, people);
-    /** Исполнитель сообщества с портами перевода групп: манифест у каждого свой. */
-    const communityOf = (
-      manifest: ChatCommunitySpec,
-      ports: GroupPorts,
-    ): Communities<Identified> =>
-      new Communities({
-        app: OpenSchoolBotUiAppDef,
-        community: manifest,
-        messenger,
-        dispatch,
-        context,
-        people: (member) => ports.people(member),
-        members: (person) => ports.members(person),
-        keys: (one) => ports.keyOf(one),
-        handles: (key) => ports.handleOf(key),
-      });
-    const schoolCommunities = communityOf(OPEN_SCHOOL_COMMUNITY, group);
-    const studentCommunities = communityOf(
-      OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY,
-      students,
-    );
+    this.communityBase = { messenger, dispatch, context };
     this.communities = new OpenSchoolCommunities({
-      school: schoolCommunities,
-      students: studentCommunities,
+      school: this.communityOf(OPEN_SCHOOL_COMMUNITY, group),
+      students: this.communityOf(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY, students),
       studentGroup,
     });
     this.telegram = new TelegramUpdates({
@@ -161,6 +151,22 @@ export class OpenSchoolBot {
       community: handle,
       studentGroup,
       bot: spec.bot,
+    });
+  }
+
+  /** Исполнитель сообщества с портами перевода групп: манифест у каждого свой. */
+  private communityOf(
+    manifest: ChatCommunitySpec,
+    ports: GroupPorts,
+  ): Communities<Identified> {
+    return new Communities({
+      ...this.communityBase,
+      app: OpenSchoolBotUiAppDef,
+      community: manifest,
+      people: (member) => ports.people(member),
+      members: (person) => ports.members(person),
+      keys: (one) => ports.keyOf(one),
+      handles: (key) => ports.handleOf(key),
     });
   }
 

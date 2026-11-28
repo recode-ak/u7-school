@@ -21,9 +21,10 @@ import {
   T0,
 } from './stream-uc.fixture';
 
-// Вступление в группу студентов (О-1, вариант A): команда сигнала сообщества.
-// Студент школы — есть живая запись; предупреждают менторов потоков набора и
-// учёбы, по одному событию на ментора (D-15: несколько потоков в одной UoW).
+// Вступление в группу студентов: команда сигнала сообщества. Ветки решения
+// (студент или посторонний, статусы потоков, один поток на ментора) — в тесте
+// `OutsiderWatchDcs`; здесь — сборка: что читается, что регистрируется в UoW,
+// кто вызывает.
 
 const OUTSIDER = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
 const S = (n: number) =>
@@ -82,50 +83,30 @@ beforeEach(() => {
 });
 
 describe('AcceptGroupJoinUc', () => {
-  it.each(['enrolled', 'active'] as const)(
-    'студент (%s): тишина, поток не записан',
-    async (status) => {
-      answerStreams(state('active'));
-      answerRecords(recordOf(status));
-
-      expect(expectOk(await ask({ userId: OUTSIDER }))).toEqual({});
-      expect(events()).toEqual([]);
-      expect(env.streams.saved).toEqual([]);
-    },
-  );
-
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
-    'запись %s — посторонний: событие на потоке, version растёт',
-    async (status) => {
-      answerStreams(state('active'));
-      answerRecords(recordOf(status));
-
-      expect(expectOk(await ask({ userId: OUTSIDER }))).toEqual({});
-      expect(events()).toEqual([
-        [
-          'stream.stream.outsiderJoinedGroup',
-          { streamId: STREAM, userId: OUTSIDER },
-        ],
-      ]);
-      expect(env.streams.restoredOrThrow(STREAM).view().version).toBe(1);
-    },
-  );
-
-  it('профиль без записей — посторонний: событие', async () => {
+  it('посторонний: событие на потоке и запись потока, version растёт', async () => {
     answerStreams(state('active'));
-    answerRecords();
+    answerRecords(recordOf('abandoned'));
 
-    expectOk(await ask({ userId: OUTSIDER }));
-
+    expect(expectOk(await ask({ userId: OUTSIDER }))).toEqual({});
     expect(events()).toEqual([
       [
         'stream.stream.outsiderJoinedGroup',
         { streamId: STREAM, userId: OUTSIDER },
       ],
     ]);
+    expect(env.streams.restoredOrThrow(STREAM).view().version).toBe(1);
   });
 
-  it('без userId — незнакомый: событие без userId, записи не спрашиваются', async () => {
+  it('студент с живой записью: тишина, поток не записан', async () => {
+    answerStreams(state('active'));
+    answerRecords(recordOf('enrolled'));
+
+    expect(expectOk(await ask({ userId: OUTSIDER }))).toEqual({});
+    expect(events()).toEqual([]);
+    expect(env.streams.saved).toEqual([]);
+  });
+
+  it('без userId записи не читаются, событие без userId', async () => {
     answerStreams(state('active'));
     let asked = false;
     env.students.findByUser = async () => {
@@ -141,25 +122,7 @@ describe('AcceptGroupJoinUc', () => {
     ]);
   });
 
-  it('два потока одного ментора — одно событие (первый поток)', async () => {
-    answerStreams(
-      state('active', { uuid: S(1) }),
-      state('enrollment', { uuid: S(2) }),
-    );
-    answerRecords();
-
-    expectOk(await ask({ userId: OUTSIDER }));
-
-    expect(events()).toEqual([
-      [
-        'stream.stream.outsiderJoinedGroup',
-        { streamId: S(1), userId: OUTSIDER },
-      ],
-    ]);
-    expect(env.streams.saved.map((s) => s.uuid)).toEqual([S(1)]);
-  });
-
-  it('два ментора — два события, оба потока записаны одной UoW (D-15)', async () => {
+  it('два ментора — два потока записаны одной UoW (D-15)', async () => {
     answerStreams(
       state('enrollment', { uuid: S(1) }),
       state('active', { uuid: S(2), mentorId: OTHER_ID }),
@@ -179,27 +142,6 @@ describe('AcceptGroupJoinUc', () => {
       ],
     ]);
     expect(env.streams.saved.map((s) => s.uuid)).toEqual([S(1), S(2)]);
-  });
-
-  it('потоки completed и archived не считаются', async () => {
-    answerStreams(
-      state('completed', { uuid: S(1) }),
-      state('archived', { uuid: S(2) }),
-    );
-    answerRecords();
-
-    expectOk(await ask({ userId: OUTSIDER }));
-
-    expect(events()).toEqual([]);
-    expect(env.streams.saved).toEqual([]);
-  });
-
-  it('идущих и набирающих потоков нет — пустой успех', async () => {
-    answerStreams();
-    answerRecords();
-
-    expect(expectOk(await ask({ userId: OUTSIDER }))).toEqual({});
-    expect(events()).toEqual([]);
   });
 
   it('потоки спрашиваются школой приложения', async () => {

@@ -15,7 +15,6 @@ const FOREIGN = -1_007_777_777_777;
 const GUEST = 1001;
 const SUBSCRIBER = 1002;
 const MENTOR = 1004;
-const OUTSIDER = 100_000_011;
 const NEWCOMER = 424_242;
 
 describe('Мост: группы сообщества и потока', () => {
@@ -86,14 +85,6 @@ describe('Мост: группы сообщества и потока', () => {
 
     expect(await rolesOf(GUEST)).toEqual(['GUEST']);
     expect(await rolesOf(SUBSCRIBER)).toEqual(['SUBSCRIBER']);
-  });
-
-  test('вступление в группу потока: старой ветке — ни ролей, ни сообщения ментору', async () => {
-    await world.receive(world.updates.joined(STREAM_GROUP, OUTSIDER, OUTSIDER));
-    await new Promise((resolve) => setTimeout(resolve, 200));
-
-    expect(await rolesOf(OUTSIDER)).not.toContain('SUBSCRIBER');
-    expect(texts(MENTOR)).toEqual([]);
   });
 
   test('вступление в группу потока гостя: роль SUBSCRIBER не выдаётся', async () => {

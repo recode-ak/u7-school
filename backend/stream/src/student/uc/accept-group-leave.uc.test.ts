@@ -13,9 +13,10 @@ import {
   USER,
 } from './student-uc.fixture';
 
-// Уход из группы студентов (правка П-2): факт о студенте — событие на его
+// Уход из группы студентов: факт о студенте — событие на его
 // записи, статус записи не меняется (уход из группы — не уход с потока).
-// Не студент и выбывший — пустой успех, без событий.
+// Не студент и выбывший — пустой успех, без событий; что считается живой
+// записью — в тесте `SchoolStudentDqs`.
 
 let env: ReturnType<typeof makeEnv>;
 
@@ -34,35 +35,29 @@ beforeEach(() => {
 });
 
 describe('AcceptGroupLeaveUc', () => {
-  it.each(['enrolled', 'active'] as const)(
-    'живая запись (%s): событие leftGroup, статус не меняется',
-    async (status) => {
-      env.seedStudents(studentState(status));
+  it('живая запись: событие leftGroup, статус не меняется', async () => {
+    env.seedStudents(studentState('active'));
 
-      expect(expectOk(await ask())).toEqual({});
+    expect(expectOk(await ask())).toEqual({});
 
-      expect(events()).toEqual([
-        [
-          'stream.student.leftGroup',
-          { streamId: STREAM, studentId: STUDENT, userId: USER },
-        ],
-      ]);
-      expect(env.students.restoredOrThrow(STUDENT).view().status).toBe(status);
-      expect(env.students.restoredOrThrow(STUDENT).view().version).toBe(1);
-    },
-  );
+    expect(events()).toEqual([
+      [
+        'stream.student.leftGroup',
+        { streamId: STREAM, studentId: STUDENT, userId: USER },
+      ],
+    ]);
+    expect(env.students.restoredOrThrow(STUDENT).view().status).toBe('active');
+    expect(env.students.restoredOrThrow(STUDENT).view().version).toBe(1);
+  });
 
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
-    'выбывший (%s): пустой успех, событий и записи нет',
-    async (status) => {
-      env.seedStudents(studentState(status));
+  it('выбывший: пустой успех, событий и записи нет', async () => {
+    env.seedStudents(studentState('abandoned'));
 
-      expect(expectOk(await ask())).toEqual({});
+    expect(expectOk(await ask())).toEqual({});
 
-      expect(events()).toEqual([]);
-      expect(env.students.saved).toEqual([]);
-    },
-  );
+    expect(events()).toEqual([]);
+    expect(env.students.saved).toEqual([]);
+  });
 
   it('записи у пользователя нет — пустой успех', async () => {
     env.seedStudents();

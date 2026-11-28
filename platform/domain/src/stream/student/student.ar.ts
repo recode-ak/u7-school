@@ -94,7 +94,7 @@ type StudentEvent = EventsOf<typeof StudentArDef>;
 
 /**
  * Студент наружу: state без маркеров уведомлений плюс ответы вопросов агрегата.
- * Клиенты не разбирают `status` сами (ФР-1, ФР-10).
+ * Клиенты не разбирают `status` сами.
  */
 export const StudentView = v.pipe(
   v.object({
@@ -274,7 +274,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
 
   /**
    * Время последней активности: максимум по шагам из `completedAt`,
-   * иначе `issuedAt`; зачтённые синхронизацией — не активность (ФР-6а).
+   * иначе `issuedAt`; зачтённые синхронизацией — не активность.
    * `undefined` — своих шагов нет.
    */
   lastActivityAt(): Timestamp | undefined {
@@ -374,9 +374,9 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Уход из группы студентов школы (правка П-2): событие `leftGroup` через
-   * `change` — версия и `updatedAt` растут, статус записи не меняется. Живую
-   * запись выбирает вызывающий (П-2: «студент школы» — `isInProgress`).
+   * Уход из группы студентов школы: событие `leftGroup` через `change` —
+   * версия и `updatedAt` растут, статус записи не меняется. Живую запись
+   * выбирает вызывающий (`SchoolStudentDqs`).
    */
   noteLeftGroup(at: Timestamp): Result<void, never> {
     return this.change(at, (_draft, emit) => {
@@ -434,7 +434,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Зачёт шага синхронизацией контента (F-80, ФР-3): запись становится
+   * Зачёт шага синхронизацией контента (F-80): запись становится
    * `completed` с пометкой `content_sync` (нет записи — создаётся). Текущий
    * шаг, уведомления и события не меняются; завершённый — `already_credited`.
    */

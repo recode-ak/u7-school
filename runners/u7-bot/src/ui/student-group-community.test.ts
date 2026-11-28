@@ -2,10 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { STUDENT_GROUP_KEY } from '@u7-scl/domain/stream/contract';
 import { StudentGroupCommunity } from './student-group-community';
 
-// Порты перевода `Communities` для группы студентов школы (П-1 Ф6 трека
-// streams-dmg-ui): ключ `students` — только у handle группы студентов,
-// личность Telegram ↔ uuid делегирует `TelegramPeople`. Других групп и
-// ключей класс не знает.
+// Порты перевода `Communities` для группы студентов школы: ключ `students` —
+// только у handle группы студентов, личность Telegram ↔ uuid делегирует
+// `TelegramPeople`. Других групп и ключей класс не знает.
 
 const HANDLE = '-100987654321';
 const OTHER = '-100123456789';

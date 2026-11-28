@@ -7,9 +7,9 @@ import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import { OPEN_SCHOOL_COMMUNITIES } from './open-school-communities.community';
 import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
 
-// Манифест группы студентов и общий манифест графа (Ф6 трека streams-dmg-ui):
-// граф берёт один манифест на приложение (ARC-16), исполнителей два — школьный
-// и группы студентов; объединение = школа + студенты, объекты те же.
+// Манифест группы студентов и общий манифест графа: у приложения один объект
+// `ChatAppSpec.community` (D-UI-60), исполнителей в оболочке два — школьный и
+// группы студентов (D-UI-59); объединение = школа + студенты, объекты те же.
 
 describe('манифест группы студентов', () => {
   test('сигналы: вступление (посторонний — чужой, strangers) и уход, вход — человек из сигнала', () => {
@@ -36,7 +36,7 @@ describe('манифест группы студентов', () => {
     expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.[0]).toMatchObject({
       name: 'studentExclusion',
       event: StudentEvents.abandoned,
-      input: { userId: 'userId' },
+      input: { studentId: 'studentId' },
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     });

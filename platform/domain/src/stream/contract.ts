@@ -67,8 +67,5 @@ export {
 } from './student/uc/get-student-progress.uc';
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
-export {
-  type GroupExclusion,
-  STUDENT_GROUP_KEY,
-  type StudentGroupKey,
-} from './student-group.const';
+export { STUDENT_GROUP_KEY } from './student-group.const';
+export type { GroupExclusion, StudentGroupKey } from './student-group.types';

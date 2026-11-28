@@ -4,24 +4,23 @@ import { STUDENT_GROUP_KEY } from '../../student-group.const';
 import { StudentArDef } from '../student.ar';
 
 /**
- * Кого исключить из группы студентов — query реакции сообщества `exclude`.
- * Вход — поля payload `StudentEvents.abandoned` (`userId`), потребитель —
- * реакция `studentExclusion`: выход идёт в цель исключения как есть. Выход —
- * массив объектов: так его читают `targets` реакции в `dmg-ui`.
- *
- * Ответ всегда один — ушедший при любом уходе (Р-10); правило —
- * `groupExclusionsFor`, п. 12а меняет его в одном месте.
+ * Кого исключить из группы студентов — query реакции сообщества `exclude`
+ * (D-UI-59). Вызывается без субъекта, поэтому сам проверяет текущее
+ * состояние: повтор устаревшего события не исключает вернувшегося. Вход —
+ * поле payload `StudentEvents.abandoned` (`studentId`), цель исключения
+ * в нём не передаётся: её берёт из записи студента `GroupExclusionsDqs`.
+ * Выход — массив объектов: так его читают `targets` реакции в `dmg-ui`.
  */
 export const ListGroupExclusionsUcDef = UseCaseDef.define({
   name: 'listGroupExclusions',
   label: 'Кого исключить из группы студентов',
   description:
-    'Кого исключить из группы студентов школы по уходу студента с потока: ушедшего при любом уходе; исключать некого — пусто.',
+    'Кого исключить из группы студентов школы по уходу студента с потока: пользователя записи, если у него нет другой живой записи; иначе или без записи — пусто.',
   type: 'query',
   aggregate: StudentArDef,
   callers: ['system'],
   policy: allowAll,
-  input: v.object({ userId: F.uuid('пользователя') }),
+  input: v.object({ studentId: F.uuid('записи студента') }),
   output: v.pipe(
     v.array(
       v.object({
@@ -32,7 +31,9 @@ export const ListGroupExclusionsUcDef = UseCaseDef.define({
         person: F.uuid('исключаемого'),
       }),
     ),
-    v.description('Кого исключить: ушедший из группы; некого — пусто'),
+    v.description(
+      'Кого исключить: ушедший, если не вернулся и не учится; иначе пусто',
+    ),
   ),
   errors: [],
 });

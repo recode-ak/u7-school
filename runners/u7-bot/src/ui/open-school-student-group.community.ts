@@ -7,15 +7,12 @@ import {
 import type { ChatCommunitySpec } from 'dmg-ui/chat-ui';
 
 /**
- * Манифест сообщества «группа студентов школы» (П-1). Отдельный от школьного:
- * исполнитель сигналов выбирает манифест по виду сигнала и вызывает все
- * подошедшие с одним ключом сообщества, а ключ группы студентов (`students`)
- * школьным UC не подходит. Объект один — для `Communities` и объединённого
- * манифеста графа.
+ * Манифест сообщества «группа студентов школы», отдельный от школьного: сигнал
+ * `joined`/`left` вызывает все манифесты своего вида с одним ключом, а ключ
+ * `students` школьным UC не подходит. Объект один — для `Communities` и графа
+ * (D-UI-60). Незнакомого до сигнала регистрирует `TelegramGuests`.
  *
- * Вступление и уход вызывают системные UC модуля `stream`; реакция исключает
- * ушедшего с потока студента из группы. Незнакомого до сигнала регистрирует
- * `TelegramGuests`.
+ * @see open-school-communities.ts — почему исполнителей два (D-UI-59)
  */
 export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
   signals: [
@@ -47,7 +44,7 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
         'Студент ушёл с потока любым путём — его исключают из группы студентов школы.',
       event: StudentEvents.abandoned,
       uc: ListGroupExclusionsUcDef,
-      input: { userId: 'userId' },
+      input: { studentId: 'studentId' },
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     },

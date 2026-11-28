@@ -3,11 +3,10 @@ import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
 
 /**
- * Объединённый манифест сообществ школы для графа: поставщик графа берёт один
- * манифест на приложение (ARC-16), а исполнителей в оболочке два — школьный и
- * группы студентов. Имена сигналов и реакций в объединении уникальны.
- *
- * Исполнителю он не нужен: каждая `Communities` получает свой манифест.
+ * Объединённый манифест сообществ школы для графа: у приложения один объект
+ * `ChatAppSpec.community` (D-UI-60), а исполнителей в оболочке два — школьный и
+ * группы студентов (D-UI-59). Имена сигналов и реакций в объединении
+ * уникальны; исполнителю он не нужен — каждая `Communities` получает свой.
  */
 export const OPEN_SCHOOL_COMMUNITIES: ChatCommunitySpec = {
   signals: [

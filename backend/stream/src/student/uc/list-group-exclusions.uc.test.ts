@@ -9,20 +9,27 @@ import {
   makeEnv,
   mentor,
   REQ,
+  STUDENT,
   studentState,
   system,
   USER,
 } from './student-uc.fixture';
 
 // Кого исключить из группы студентов — query по событию `student.abandoned`
-// (потребитель — реакция сообщества `studentExclusion`). Ответ всегда один:
-// ушедший при любом уходе (Р-10; основания — п. 12а).
+// (потребитель — реакция сообщества `studentExclusion`, D-UI-59). Вызывается
+// без субъекта, поэтому читает текущее состояние: цель — из записи студента,
+// вернувшегося не исключает. Ветки правила — в тесте `GroupExclusionsDqs`.
+
+const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 let env: ReturnType<typeof makeEnv>;
 
-const ask = (userId = USER, caller: typeof system | typeof mentor = system) =>
+const ask = (
+  studentId = STUDENT,
+  caller: typeof system | typeof mentor = system,
+) =>
   new ListGroupExclusionsUc(env.deps, StreamModuleDef).handle(
-    { userId },
+    { studentId },
     caller,
     REQ,
   );
@@ -32,7 +39,7 @@ beforeEach(() => {
 });
 
 describe('ListGroupExclusionsUc', () => {
-  it('ровно ушедший из группы студентов, ничего не записано', async () => {
+  it('запись выбыла — цель берётся из записи, ничего не записано', async () => {
     env.seedStudents(studentState('abandoned'));
 
     expect(expectOk(await ask())).toEqual([
@@ -41,8 +48,25 @@ describe('ListGroupExclusionsUc', () => {
     expect(env.students.saved).toEqual([]);
   });
 
+  it('пользователь снова учится (другая живая запись) — пусто', async () => {
+    env.seedStudents(
+      studentState('abandoned'),
+      studentState('enrolled', { uuid: OTHER_STUDENT }),
+    );
+
+    expect(expectOk(await ask())).toEqual([]);
+  });
+
+  it('записи нет — пусто, не ошибка', async () => {
+    env.seedStudents();
+
+    expect(expectOk(await ask())).toEqual([]);
+  });
+
   it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {
-    const res = await ask(USER, mentor);
+    env.seedStudents(studentState('abandoned'));
+
+    const res = await ask(STUDENT, mentor);
 
     expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
       callerKind: 'user',

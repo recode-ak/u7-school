@@ -1,6 +1,6 @@
 import {
   AcceptGroupJoinUcDef,
-  OutsiderWatchDqs,
+  OutsiderWatchDcs,
   type StreamAr,
   type StreamModuleDef,
   type StudentAr,
@@ -20,10 +20,10 @@ type Loaded = {
 };
 
 /**
- * Вступление в группу студентов школы (О-1, вариант A): команда сигнала
- * сообщества. Постороннему событие публикуют потоки — по одному на ментора
- * (D-15: несколько агрегатов одной UoW; отката нет — при сбое записи второго
- * потока событие первого уже уйдёт).
+ * D-15: несколько потоков в одной UoW — вступление в группу студентов школы.
+ * Решает и меняет потоки `OutsiderWatchDcs` (по одному на ментора), UC
+ * регистрирует их все; отката нет — при сбое записи второго потока событие
+ * первого уже уйдёт.
  */
 export class AcceptGroupJoinUc extends UseCaseFromDef<
   typeof AcceptGroupJoinUcDef,
@@ -52,12 +52,12 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
     { streams, records }: Loaded,
     uow: UnitOfWork,
   ) {
-    for (const stream of new OutsiderWatchDqs(
-      streams,
-      records,
-    ).outsiderStreams()) {
-      const noted = stream.noteOutsider(userId, this.now());
-      if (!noted.ok) return noted;
+    const noted = new OutsiderWatchDcs(streams, records).noteOutsiders(
+      userId,
+      this.now(),
+    );
+    if (!noted.ok) return noted;
+    for (const stream of noted.value) {
       uow.register(stream, this.resolve.streams);
     }
     return ok({});

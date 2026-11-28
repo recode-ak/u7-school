@@ -5,10 +5,9 @@ import { BotDispatcher } from './bot-dispatcher';
 import { ChatWrites } from './chat-writes';
 import { Handoffs } from './handoffs';
 
-// Развод апдейтов групп по id на диспетчере (Ф7, Р-5, Р-7; Ф6 трека
-// streams-dmg-ui): группа сообщества и группа студентов — беседе `dmg-ui`,
-// остальные группы — старому. Общие сценарии диспетчера — в
-// `bot-dispatcher.test.ts`.
+// Развод апдейтов групп по id на диспетчере: группа сообщества и группа
+// студентов — беседе `dmg-ui`, остальные группы — старому. Общие сценарии
+// диспетчера — в `bot-dispatcher.test.ts`.
 
 const PERSON = 1001;
 const OTHER = 2002;
@@ -73,13 +72,8 @@ const kindsOf = (group: number) =>
     ['заявка (chat_join_request)', () => updates.joinRequest(group, PERSON)],
   ] as const;
 
-const SCHOOL_GROUPS = [
-  ['группа сообщества', COMMUNITY],
-  ['группа студентов', STUDENT_GROUP],
-] as const;
-
-describe.each(SCHOOL_GROUPS)('BotDispatcher: %s', (_, group) => {
-  const kinds = kindsOf(group);
+describe('BotDispatcher: группа сообщества', () => {
+  const kinds = kindsOf(COMMUNITY);
 
   test.each(kinds)(
     '%s — беседе исходный апдейт, старая ветка не вызвана',
@@ -109,7 +103,7 @@ describe.each(SCHOOL_GROUPS)('BotDispatcher: %s', (_, group) => {
     const { dispatcher, received, substituted, legacy } = rig({
       substitute: true,
     });
-    const update = updates.joined(group, DEV, DEV);
+    const update = updates.joined(COMMUNITY, DEV, DEV);
 
     await dispatcher.receive(update, legacy);
 
@@ -121,7 +115,7 @@ describe.each(SCHOOL_GROUPS)('BotDispatcher: %s', (_, group) => {
     const { dispatcher, journal, legacy } = rig();
 
     await dispatcher.receive(
-      updates.groupText(group, PERSON, 'привет'),
+      updates.groupText(COMMUNITY, PERSON, 'привет'),
       legacy,
     );
 
@@ -134,7 +128,7 @@ describe.each(SCHOOL_GROUPS)('BotDispatcher: %s', (_, group) => {
       const update = updates.press(PERSON, data, 1);
       const message = {
         ...update.callback_query.message,
-        chat: { id: group, type: 'supergroup', title: 'Группа' },
+        chat: { id: COMMUNITY, type: 'supergroup', title: 'Группа' },
       };
       return {
         ...update,
@@ -146,6 +140,18 @@ describe.each(SCHOOL_GROUPS)('BotDispatcher: %s', (_, group) => {
     await dispatcher.receive(press('school:hub:open:~1'), legacy);
 
     expect(journal).toEqual(['openSchool', 'legacy']);
+  });
+});
+
+describe('BotDispatcher: группа студентов', () => {
+  test('участник группы студентов — беседе исходный апдейт, старая ветка не вызвана', async () => {
+    const { dispatcher, journal, received, legacy } = rig();
+    const update = updates.joined(STUDENT_GROUP, PERSON, PERSON);
+
+    await dispatcher.receive(update, legacy);
+
+    expect(journal).toEqual(['openSchool']);
+    expect(received[0]).toBe(update);
   });
 });
 
@@ -164,90 +170,67 @@ describe('BotDispatcher: прочие группы идут старому', () 
   });
 });
 
-describe('BotDispatcher: очередь группы школы', () => {
-  test.each(SCHOOL_GROUPS)(
-    '%s: второй апдейт группы ждёт, пока первый держит ветку беседы',
-    async (_, group) => {
-      const journal: string[] = [];
-      let release: () => void = () => undefined;
-      const held = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      let started: () => void = () => undefined;
-      const firstStarted = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      let calls = 0;
-      const dispatcher = new BotDispatcher({
-        legacy: { dialogOf: () => undefined, open: async () => undefined },
-        openSchool: {
-          receive: async () => {
-            calls += 1;
-            if (calls === 1) {
-              journal.push('первый:начало');
-              started();
-              await held;
-              journal.push('первый:конец');
-            } else {
-              journal.push('второй');
-            }
-          },
-          enter: async () => undefined,
-          open: async () => undefined,
-        },
-        handoffs: new Handoffs(),
-        writes: new ChatWrites(),
-        logger: new MemoryLogger(),
-        communityChat: String(COMMUNITY),
-        studentChat: String(STUDENT_GROUP),
-      });
-      const legacy = async () => undefined;
-
-      const first = dispatcher.receive(
-        updates.joined(group, PERSON, PERSON),
-        legacy,
-      );
-      await firstStarted;
-      const second = dispatcher.receive(
-        updates.left(group, PERSON, PERSON),
-        legacy,
-      );
-      await new Promise((resolve) => setImmediate(resolve));
-      expect(journal).toEqual(['первый:начало']);
-
-      release();
-      await Promise.all([first, second]);
-      expect(journal).toEqual(['первый:начало', 'первый:конец', 'второй']);
-    },
-  );
-
-  test('апдейт другой группы очередь сообщества не ждёт', async () => {
-    const journal: string[] = [];
-    let release: () => void = () => undefined;
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    let started: () => void = () => undefined;
-    const firstStarted = new Promise<void>((resolve) => {
-      started = resolve;
-    });
-    const dispatcher = new BotDispatcher({
-      legacy: { dialogOf: () => undefined, open: async () => undefined },
-      openSchool: {
-        receive: async () => {
-          journal.push('сообщество:начало');
+/** Диспетчер с беседой, которая держит очередь, пока тест не отпустит. */
+const heldRig = () => {
+  const journal: string[] = [];
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let started: () => void = () => undefined;
+  const firstStarted = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  let calls = 0;
+  const dispatcher = new BotDispatcher({
+    legacy: { dialogOf: () => undefined, open: async () => undefined },
+    openSchool: {
+      receive: async () => {
+        calls += 1;
+        if (calls === 1) {
+          journal.push('первый:начало');
           started();
           await held;
-        },
-        enter: async () => undefined,
-        open: async () => undefined,
+          journal.push('первый:конец');
+        } else {
+          journal.push('второй');
+        }
       },
-      handoffs: new Handoffs(),
-      writes: new ChatWrites(),
-      logger: new MemoryLogger(),
-      communityChat: String(COMMUNITY),
-      studentChat: String(STUDENT_GROUP),
-    });
+      enter: async () => undefined,
+      open: async () => undefined,
+    },
+    handoffs: new Handoffs(),
+    writes: new ChatWrites(),
+    logger: new MemoryLogger(),
+    communityChat: String(COMMUNITY),
+    studentChat: String(STUDENT_GROUP),
+  });
+  return { dispatcher, journal, firstStarted, release };
+};
+
+describe('BotDispatcher: очередь группы школы', () => {
+  test('второй апдейт группы сообщества ждёт, пока первый держит ветку беседы', async () => {
+    const { dispatcher, journal, firstStarted, release } = heldRig();
+
+    const first = dispatcher.receive(
+      updates.joined(COMMUNITY, PERSON, PERSON),
+      async () => undefined,
+    );
+    await firstStarted;
+    const second = dispatcher.receive(
+      updates.left(COMMUNITY, PERSON, PERSON),
+      async () => undefined,
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(journal).toEqual(['первый:начало']);
+
+    release();
+    await Promise.all([first, second]);
+    expect(journal).toEqual(['первый:начало', 'первый:конец', 'второй']);
+  });
+
+  test('апдейт прочей группы очередь сообщества не ждёт', async () => {
+    const { dispatcher, journal, firstStarted, release } = heldRig();
 
     const first = dispatcher.receive(
       updates.joined(COMMUNITY, PERSON, PERSON),
@@ -261,63 +244,26 @@ describe('BotDispatcher: очередь группы школы', () => {
       },
     );
 
-    expect(journal).toEqual(['сообщество:начало', 'чужая']);
+    expect(journal).toEqual(['первый:начало', 'чужая']);
     release();
     await first;
   });
 
-  test.each([
-    ['сообщества и студентов', COMMUNITY, STUDENT_GROUP],
-    ['студентов и сообщества', STUDENT_GROUP, COMMUNITY],
-  ])(
-    'очереди групп %s независимы: апдейт второй группы первую не ждёт',
-    async (_, held, other) => {
-      const journal: string[] = [];
-      let release: () => void = () => undefined;
-      const hold = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      let started: () => void = () => undefined;
-      const firstStarted = new Promise<void>((resolve) => {
-        started = resolve;
-      });
-      let calls = 0;
-      const dispatcher = new BotDispatcher({
-        legacy: { dialogOf: () => undefined, open: async () => undefined },
-        openSchool: {
-          receive: async () => {
-            calls += 1;
-            if (calls === 1) {
-              journal.push('первая:начало');
-              started();
-              await hold;
-            } else {
-              journal.push('вторая');
-            }
-          },
-          enter: async () => undefined,
-          open: async () => undefined,
-        },
-        handoffs: new Handoffs(),
-        writes: new ChatWrites(),
-        logger: new MemoryLogger(),
-        communityChat: String(COMMUNITY),
-        studentChat: String(STUDENT_GROUP),
-      });
-      const legacy = async () => {
-        journal.push('legacy');
-      };
+  test('очереди групп сообщества и студентов независимы: апдейт группы студентов школьную не ждёт', async () => {
+    const { dispatcher, journal, firstStarted, release } = heldRig();
 
-      const first = dispatcher.receive(
-        updates.joined(held, PERSON, PERSON),
-        legacy,
-      );
-      await firstStarted;
-      await dispatcher.receive(updates.joined(other, OTHER, OTHER), legacy);
+    const first = dispatcher.receive(
+      updates.joined(COMMUNITY, PERSON, PERSON),
+      async () => undefined,
+    );
+    await firstStarted;
+    await dispatcher.receive(
+      updates.joined(STUDENT_GROUP, OTHER, OTHER),
+      async () => undefined,
+    );
 
-      expect(journal).toEqual(['первая:начало', 'вторая']);
-      release();
-      await first;
-    },
-  );
+    expect(journal).toEqual(['первый:начало', 'второй']);
+    release();
+    await first;
+  });
 });

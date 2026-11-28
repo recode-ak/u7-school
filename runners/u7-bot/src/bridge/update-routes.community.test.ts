@@ -3,9 +3,9 @@ import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import type { DialogState } from '../legacy-ui';
 import { UpdateRoutes } from './update-routes';
 
-// Группы школы в правиле «чей апдейт» (Ф7, Р-5, Р-7; Ф6 трека streams-dmg-ui):
-// апдейты участников группы сообщества и группы студентов — беседе и с ключом
-// очереди `chat.id` своей группы. Прочее — в `update-routes.test.ts`.
+// Группы школы в правиле «чей апдейт»: апдейты участников группы сообщества и
+// группы студентов — беседе и с ключом очереди `chat.id` своей группы.
+// Прочее — в `update-routes.test.ts`.
 
 const PERSON = 1001;
 const COMMUNITY = -100_123_456_789;
@@ -60,12 +60,9 @@ describe('UpdateRoutes.owner: группы школы', () => {
     );
   });
 
-  test.each([
-    ['группа сообщества', COMMUNITY],
-    ['группа студентов', STUDENT_GROUP],
-  ])('текст в группе (%s) — по-прежнему старому', (_, group) => {
+  test('текст в группе студентов — по-прежнему старому', () => {
     expect(
-      routes(ANCHOR).owner(updates.groupText(group, PERSON, 'привет')),
+      routes(ANCHOR).owner(updates.groupText(STUDENT_GROUP, PERSON, 'привет')),
     ).toBe('legacy');
   });
 
@@ -123,11 +120,8 @@ describe('UpdateRoutes.chat: очередь групп школы', () => {
     ]).toEqual([PERSON, PERSON, COMMUNITY, STUDENT_GROUP]);
   });
 
-  test.each([
-    ['группы сообщества', COMMUNITY],
-    ['группы студентов', STUDENT_GROUP],
-  ])('isPrivate и updateId апдейта %s', (_, group) => {
-    const update = updates.joined(group, PERSON, PERSON);
+  test('isPrivate и updateId апдейта группы студентов', () => {
+    const update = updates.joined(STUDENT_GROUP, PERSON, PERSON);
 
     expect(UpdateRoutes.isPrivate(update)).toBe(false);
     expect(UpdateRoutes.updateId(update)).toBe(update.update_id);

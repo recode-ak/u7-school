@@ -26,7 +26,7 @@ const {
 } = StreamErrors;
 
 /**
- * Статусы, в которых снимок контента можно заменить (F-80, ФР-1). Это не
+ * Статусы, в которых снимок контента можно заменить (F-80). Это не
  * переход статуса, поэтому не в `transitions`.
  */
 const SYNCABLE_STATUSES: readonly string[] = ['enrollment', 'active'];
@@ -274,7 +274,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return { ...rest, requiresEnrollmentKey: Boolean(enrollmentKey) };
   }
 
-  /** Можно ли заменить снимок контента: поток в наборе или идёт (ФР-1). */
+  /** Можно ли заменить снимок контента: поток в наборе или идёт. */
   canSyncContent(): boolean {
     return SYNCABLE_STATUSES.includes(this.state.status);
   }
@@ -334,10 +334,10 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   }
 
   /**
-   * Вступление постороннего в группу студентов (О-1): событие
-   * `outsiderJoinedGroup` через `change` — версия и `updatedAt` растут, статус
-   * потока не меняется. Временно на потоке — до модуля школы (п. 12а).
-   * Кого предупредить, решает `OutsiderWatchDqs`.
+   * Вступление постороннего в группу студентов: событие `outsiderJoinedGroup`
+   * через `change` — версия и `updatedAt` растут, статус потока не меняется.
+   * Событие временно на потоке — до модуля школы. Кого предупредить, решает
+   * `OutsiderWatchDcs`.
    */
   noteOutsider(userId: string | undefined, at: Timestamp): Result<void, never> {
     return this.change(at, (_draft, emit) => {

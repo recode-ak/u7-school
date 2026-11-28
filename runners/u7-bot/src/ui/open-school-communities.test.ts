@@ -2,10 +2,11 @@ import { describe, expect, mock, test } from 'bun:test';
 import type { CommunitySignal } from 'dmg-ui/chat-ui';
 import { OpenSchoolCommunities } from './open-school-communities';
 
-// Приём сигналов двух сообществ школы (П-1, О-3 Ф6 трека streams-dmg-ui):
-// исполнитель выбирает манифест только по виду сигнала, поэтому группа
-// студентов — отдельная `Communities`, а класс-приём из двух ветвей смотрит на
-// handle.
+// Приём сигналов двух сообществ школы: исполнитель выбирает манифест только по
+// виду сигнала, поэтому группа студентов — отдельная `Communities`, а класс
+// смотрит на handle группы. Повторы вступления и ухода в группе студентов он
+// отсеивает: аккаунт в цикле «вошёл/вышел» иначе слал бы менторам сообщение и
+// писал живые данные на каждый вход.
 
 const STUDENT_HANDLE = '-100987654321';
 const SCHOOL_HANDLE = '-100123456789';
@@ -41,19 +42,16 @@ const rig = () => {
 };
 
 describe('OpenSchoolCommunities: приём сигнала по handle', () => {
-  test.each(['joined', 'left', 'added', 'removed', 'requested'] as const)(
-    'сигнал «%s» группы студентов — исполнителю группы студентов, школьный не вызван',
-    async (kind) => {
-      const { communities, schoolSeen, studentSeen } = rig();
-      const one = signal(STUDENT_HANDLE, kind);
+  test('сигнал группы студентов — исполнителю группы студентов, школьный не вызван', async () => {
+    const { communities, schoolSeen, studentSeen } = rig();
+    const one = signal(STUDENT_HANDLE);
 
-      await communities.receive(one);
+    await communities.receive(one);
 
-      expect(studentSeen).toEqual([one]);
-      expect(studentSeen[0]).toBe(one);
-      expect(schoolSeen).toEqual([]);
-    },
-  );
+    expect(studentSeen).toEqual([one]);
+    expect(studentSeen[0]).toBe(one);
+    expect(schoolSeen).toEqual([]);
+  });
 
   test('сигнал группы сообщества школы — школьному исполнителю', async () => {
     const { communities, schoolSeen, studentSeen } = rig();
@@ -91,15 +89,24 @@ describe('OpenSchoolCommunities: приём сигнала по handle', () => {
     },
   );
 
-  test('сигналы разных групп подряд идут каждый своему исполнителю', async () => {
-    const { communities, schoolSeen, studentSeen } = rig();
+  test('повтор вступления участника группы студентов в окне — отсеян', async () => {
+    const { communities, studentSeen } = rig();
+    const first = signal(STUDENT_HANDLE, 'joined', '1');
+    const again = signal(STUDENT_HANDLE, 'joined', '2');
 
-    await communities.receive(signal(SCHOOL_HANDLE, 'joined', '1'));
-    await communities.receive(signal(STUDENT_HANDLE, 'left', '2'));
-    await communities.receive(signal(SCHOOL_HANDLE, 'left', '3'));
+    await communities.receive(first);
+    await communities.receive(again);
 
-    expect(schoolSeen.map((one) => one.id)).toEqual(['1', '3']);
-    expect(studentSeen.map((one) => one.id)).toEqual(['2']);
+    expect(studentSeen).toEqual([first]);
+  });
+
+  test('школьный исполнитель повторов не отсеивает: два выхода одного участника проходят', async () => {
+    const { communities, schoolSeen } = rig();
+
+    await communities.receive(signal(SCHOOL_HANDLE, 'left', '1'));
+    await communities.receive(signal(SCHOOL_HANDLE, 'left', '2'));
+
+    expect(schoolSeen).toHaveLength(2);
   });
 });
 

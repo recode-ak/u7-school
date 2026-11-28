@@ -1,5 +1,6 @@
 import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
 import { DomainRuleDef, ok, type ReadonlyAr, RulesDef } from 'dmg-core';
+import { SchoolStudentDqs } from '../school-student.dqs';
 import type { StreamAr } from '../stream/stream.ar';
 import type { StudentAr } from './student.ar';
 import { StudentErrors } from './student.errors';
@@ -64,7 +65,7 @@ const notStudyingElsewhere = DomainRuleDef.define({
     'Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
   error: StudentErrors.ALREADY_STUDYING,
   check: ({ userStudents }: Pick<EnrollStudentCtx, 'userStudents'>) =>
-    userStudents.some((student) => student.isInProgress())
+    new SchoolStudentDqs(userStudents).isStudent()
       ? StudentErrors.ALREADY_STUDYING.err()
       : ok(),
 });

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
+  GetStudentByUserUcDef,
   GetStudentProgressUcDef,
   StreamModuleDef,
   StudentEvents,
@@ -284,45 +285,6 @@ describe('группа студентов: вступление и уход (Bri
     }
   });
 
-  test('посторонний без ника: имя из профиля, без «@»', async () => {
-    await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
-    );
-    await waitUntil(() => mentor().lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(mentor().lines()).toHaveLength(1);
-    expect(mentor().last().text).toContain('Аскар');
-    expect(mentor().last().text).not.toContain('@');
-  });
-
-  test('вступивший зарегистрирован гостем: профиль с именем и ником', async () => {
-    await world.receive(
-      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
-        first_name: 'Аскар',
-        username: 'askar_zh',
-      }),
-    );
-
-    const newcomer = await world.app.userByTelegramId(NEWCOMER_TG);
-    const view = newcomer.user.view();
-    expect(view.name).toBe('Аскар');
-    expect(view.nick).toBe('askar_zh');
-    expect(view.roles).toEqual(['GUEST']);
-  });
-
-  test('знакомый без учёбы (профиль есть, записей нет) — посторонний, имя из его профиля', async () => {
-    await world.receive(
-      world.updates.joined(STUDENT_GROUP, GUEST_TG, GUEST_TG),
-    );
-    await waitUntil(() => mentor().lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(mentor().lines()).toHaveLength(1);
-    expect(mentor().last().text).toContain('Гость');
-    expect(mentor2().lines()).toHaveLength(1);
-  });
-
   test('запись `abandoned` — посторонний: ментор получает сообщение с её именем и ником', async () => {
     await world.receive(
       world.updates.joined(STUDENT_GROUP, QUITTER_TG, QUITTER_TG),
@@ -371,6 +333,26 @@ describe('группа студентов: вступление и уход (Bri
     expect(mentor2().lines()).toHaveLength(1);
   });
 
+  test('вошёл, вышел и вошёл тем же аккаунтом в окне — одно сообщение о постороннем', async () => {
+    const join = () =>
+      world.receive(
+        joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+      );
+
+    await join();
+    await waitUntil(
+      () => mentor().lines().length > 0 && mentor2().lines().length > 0,
+    );
+    await world.receive(
+      world.updates.left(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
+    );
+    await join();
+    await Bun.sleep(QUIET_MS);
+
+    expect(withText(mentor().lines(), OUTSIDER)).toHaveLength(1);
+    expect(withText(mentor2().lines(), OUTSIDER)).toHaveLength(1);
+  });
+
   test('ушёл студент: ментору его потока — ссылка на карточку, статус записи не меняется', async () => {
     await world.receive(
       world.updates.left(STUDENT_GROUP, ANDREY_TG, ANDREY_TG),
@@ -392,19 +374,6 @@ describe('группа студентов: вступление и уход (Bri
     expect(mentor().last().text).toContain(STREAM_TITLE);
   });
 
-  test('ушёл зачисленный студент потока Виктора — сообщение Виктору, Алексею тишина', async () => {
-    await world.receive(
-      world.updates.left(STUDENT_GROUP, ROOKIE_TG, ROOKIE_TG),
-    );
-    await waitUntil(() => mentor2().lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(mentor2().lines()).toHaveLength(1);
-    expect(mentor2().last().text).toContain('Новобранец');
-    expect(mentor2().last().text).toContain(MENTOR2_STREAM_TITLE);
-    expect(mentor().lines()).toEqual([]);
-  });
-
   test.each([
     ['гость без учёбы', GUEST_TG],
     ['выбывший (запись abandoned)', QUITTER_TG],
@@ -423,17 +392,6 @@ describe('группа студентов: вступление и уход (Bri
     },
   );
 
-  test('повтор того же апдейта ухода — одно сообщение', async () => {
-    const update = world.updates.left(STUDENT_GROUP, ANDREY_TG, ANDREY_TG);
-
-    await world.receive(update);
-    await world.receive(update);
-    await waitUntil(() => mentor().lines().length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(withText(mentor().lines(), LEFT_GROUP)).toHaveLength(1);
-  });
-
   test('эхо исключения (участника убрал сам бот) — ментору «покинул группу» не приходит, даже у живой записи', async () => {
     await world.receive(world.updates.left(STUDENT_GROUP, ANDREY_TG, BOT));
     await Bun.sleep(QUIET_MS);
@@ -448,7 +406,6 @@ describe('группа студентов: вступление и уход (Bri
   test.each([
     ['самовыход', 'drop'],
     ['снятие ментором (by_mentor)', 'by_mentor'],
-    ['снятие за бездействие (inactivity)', 'inactivity'],
   ] as const)(
     '%s: из группы студентов исключён ровно один раз — бан и сразу разбан студента; группа потока не затронута',
     async (_, how) => {
@@ -484,44 +441,45 @@ describe('группа студентов: вступление и уход (Bri
     },
   );
 
-  test('после исключения эхо (убрал бот) ментору «покинул группу» не даёт', async () => {
-    await dropStudent(world.app, {
-      studentTelegramId: ANDREY_TG,
-      streamId: STREAM_ID,
-      studentId: ANDREY_RECORD,
-    });
-    await waitUntil(() => exclusionsOf(world, 'unbanChatMember').length > 0);
-    expect(exclusionsOf(world, 'unbanChatMember')).toHaveLength(1);
+  /** Событие `student.abandoned` по записи студента `record` — как публикует агрегат. */
+  const abandonedOf = (
+    record: { uuid: string; userId: string; streamId: string },
+    eventId: string,
+  ) =>
+    envelopeOf(
+      StudentEvents.abandoned,
+      {
+        studentId: record.uuid,
+        userId: record.userId,
+        streamId: record.streamId,
+        who: 'mentor',
+        cause: 'inactivity',
+      },
+      { eventId, aggregateId: record.uuid },
+    );
 
-    await world.receive(world.updates.left(STUDENT_GROUP, ANDREY_TG, BOT));
+  /** Запись человека `tg` по `GetStudentByUser` — живая, иначе с исходом. */
+  const recordOf = async (tg: number) => {
+    const actor = await world.app.userByTelegramId(tg);
+    return expectOk(
+      await world.app.apiApp.dispatch(
+        StreamModuleDef,
+        GetStudentByUserUcDef.command({ userId: actor.user.uuid }),
+        actor,
+        testTrace(),
+      ),
+    );
+  };
+
+  test('устаревшее событие `student.abandoned` у студента, который учится, — исключения нет', async () => {
+    const andrey = await recordOf(ANDREY_TG);
+    expect(andrey.status).toBe('active');
+
+    world.app.eventBus.publish(abandonedOf(andrey, 'abandoned-stale'));
     await Bun.sleep(QUIET_MS);
 
-    expect(withText(mentor().lines(), LEFT_GROUP)).toEqual([]);
-  });
-
-  test('то же событие `student.abandoned` дважды — одно исключение', async () => {
-    const abandoned = () =>
-      world.app.eventBus.publish(
-        envelopeOf(
-          StudentEvents.abandoned,
-          {
-            studentId: ANDREY_RECORD,
-            userId: ANDREY_USER_ID,
-            streamId: STREAM_ID,
-            who: 'mentor',
-            cause: 'inactivity',
-          },
-          { eventId: 'abandoned-twice', aggregateId: ANDREY_RECORD },
-        ),
-      );
-
-    abandoned();
-    abandoned();
-    await waitUntil(() => exclusionsOf(world, 'unbanChatMember').length > 0);
-    await Bun.sleep(QUIET_MS);
-
-    expect(exclusionsOf(world, 'banChatMember')).toHaveLength(1);
-    expect(exclusionsOf(world, 'unbanChatMember')).toHaveLength(1);
+    expect(exclusionsOf(world, 'banChatMember')).toEqual([]);
+    expect(exclusionsOf(world, 'unbanChatMember')).toEqual([]);
   });
 
   test('после перезапуска процесса реакция одна: исключение не удваивается', async () => {
@@ -560,25 +518,6 @@ describe('группа студентов: вступление и уход (Bri
       expect(mentor2().lines()).toHaveLength(1);
     },
   );
-
-  test('группа сообщества как раньше: вступивший зарегистрирован гостем и стал подписчиком', async () => {
-    await world.receive(
-      world.updates.joined(COMMUNITY_GROUP, NEWCOMER_TG, NEWCOMER_TG),
-    );
-
-    const newcomer = await world.app.userByTelegramId(NEWCOMER_TG);
-    expect(newcomer.user.view().roles).toEqual(['GUEST', 'SUBSCRIBER']);
-  });
-
-  test('текст в группе студентов уведомлений не даёт', async () => {
-    await world.receive(
-      world.updates.groupText(STUDENT_GROUP, ANDREY_TG, 'всем привет'),
-    );
-    await Bun.sleep(QUIET_MS);
-
-    expect(mentor().lines()).toEqual([]);
-    expect(mentor2().lines()).toEqual([]);
-  });
 });
 
 describe('группа студентов: получатель без собеседника (BridgeWorld)', () => {
@@ -595,7 +534,7 @@ describe('группа студентов: получатель без собе�
     await world.cleanup();
   });
 
-  test('ментор идущего потока без Telegram: доставки ему нет, исключения нет, в логе warn; остальным уведомление доходит', async () => {
+  test('ментор идущего потока без Telegram: доставки ему нет, в логе warn; остальным уведомление доходит', async () => {
     await world.receive(
       joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
     );

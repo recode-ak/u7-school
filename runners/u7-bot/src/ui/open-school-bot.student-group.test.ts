@@ -7,9 +7,9 @@ import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { FileConversationStore } from './file-conversation-store';
 import { OpenSchoolBot } from './open-school-bot';
 
-// Сборка группы студентов в `OpenSchoolBot` (П-1 Ф6 трека streams-dmg-ui):
-// группы школы не совпадают; запуск и остановка реакций группы студентов
-// безопасны при повторе. Сигналы и исключение — `streams-group.e2e.test.ts`.
+// Сборка группы студентов в `OpenSchoolBot`: группы школы не совпадают;
+// запуск и остановка реакций группы студентов безопасны при повторе. Сигналы
+// и исключение — `streams-group.e2e.test.ts`.
 
 const BOT = 7_350_007_777;
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
