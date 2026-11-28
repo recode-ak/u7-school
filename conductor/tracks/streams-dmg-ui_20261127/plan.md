@@ -64,7 +64,7 @@
 
 **Приёмка:** снимки по трём аудиториям; тест «студент не видит тело недоступного шага»; длинный шаг проходит CH-01 на сборке; гейт зелёный. Закрывает критерий 2 (программа).
 
-## Фаза 4: Запись и уход
+## Фаза 4: Запись и уход [checkpoint: 72979c2]
 
 - [x] Task: s0 (flash) — выжимка фазы (запись, `EnrollKeyContext`, правила `enrollStudent`, D-DEBT-10) — [slices/s0-f4.md](./slices/s0-f4.md) `30a6c92`
 - [x] Task: Бриф Ф4 (`dmg-tech-lead` Sonnet `high`, читает s0); приёмка — Opus — [slices/f4.md](./slices/f4.md)
@@ -75,7 +75,7 @@
 - [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus); правки «нужно» аудита — Sonnet, остальное — flash (правки — flash: «нужно» аудита — одна ветка по решению Нурболата `q_2166fpc3wh`) `ce7194a` `3df3b52` `fc4e928`
     - вход аудита (ревью Ф2): `GetActiveStudentUcDef` — `policy: allowAll` на любой `userId`, с Ф2 ещё и `visible` — живая запись чужого человека по uuid; решить в домене (политика субъекта)
     - вход аудита (бриф Ф3): `GetStudentProgressUcDef` — `allowAll` на любой `studentId`, с Ф3 `visible` — прогресс чужого студента; **решено:** прогресс публичен, `allowAll` осознанно (Нурболат 2026-11-28, `q_5lcfz89kkv`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Запись и уход' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: Запись и уход' (Protocol in workflow.md) `72979c2`
 
 **Приёмка:** сценарии критерия 3 тестами; поиск значения слова в oplog и снимках теста пуст; аудит без блокеров; D-DEBT-10 закрыт; гейт зелёный. Закрывает критерии 3, 7 (приглашение).
 
