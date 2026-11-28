@@ -24,15 +24,21 @@ const ReplayEntrySchema = v.object({
   expiresAt: v.number(),
 });
 
+/** Запись старого формата: сырой вход вместо `inputHash` — такие файлы удаляются. */
+const LegacyReplayEntrySchema = v.object({
+  key: v.string(),
+  input: v.string(),
+});
+
 type ReplayEntry = v.InferOutput<typeof ReplayEntrySchema>;
 
 /**
  * Файловый `ReplayStore` (D-56 пакета `dmg-core`): записи отсева повторов
  * команд переживают рестарт. Запись — файл по хэшу ключа, атомарно; вход
  * хранится хэшем, ответ — как есть. При открытии снимаются просроченные и
- * «в работе» записи, битые и старого формата файлы пропускаются. Операции
- * идут по одной (очередь), хранилище — для одного процесса; каталог вне git
- * и бэкапа (как `oplog`).
+ * «в работе» записи, файлы старого формата (сырой вход) удаляются при
+ * открытии, битые пропускаются. Операции идут по одной (очередь),
+ * хранилище — для одного процесса; каталог вне git и бэкапа (как `oplog`).
  *
  * @see ./file-replay-store.test.ts
  */
@@ -138,14 +144,18 @@ export class FileReplayStore implements ReplayStore {
     for (const entry of loaded) this.#entries.set(entry.key, entry);
   }
 
-  /** Запись файла; битый или чужой формат — `undefined`. */
+  /** Запись файла; старый формат снимается с файлом, битый — `undefined`. */
   async #read(name: string): Promise<ReplayEntry | undefined> {
+    const file = path.join(this.dir, name);
     try {
-      const raw: unknown = JSON.parse(
-        await readFile(path.join(this.dir, name), 'utf8'),
-      );
+      const raw: unknown = JSON.parse(await readFile(file, 'utf8'));
       const parsed = v.safeParse(ReplayEntrySchema, raw);
-      return parsed.success ? parsed.output : undefined;
+      if (parsed.success) return parsed.output;
+      // Ошибка удаления старых записей открытие не роняет: файл останется.
+      if (v.is(LegacyReplayEntrySchema, raw)) {
+        await rm(file, { force: true });
+      }
+      return undefined;
     } catch {
       return undefined;
     }

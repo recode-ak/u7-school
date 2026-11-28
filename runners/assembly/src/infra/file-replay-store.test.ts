@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ReplayClaim } from 'dmg-core/app';
 import { useTempDir } from 'dmg-core/testing';
@@ -170,6 +170,28 @@ describe('FileReplayStore — файлы', () => {
     const after = await open();
 
     expect(await after.claim(KEY, INPUT)).toMatchObject({ kind: 'answered' });
+  });
+
+  test('битый файл не старого формата остаётся', async () => {
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'broken.json'), '{не json');
+
+    await open();
+
+    expect(await readdir(dir)).toEqual(['broken.json']);
+  });
+
+  test('запись старого формата с полем `input` удаляется при открытии', async () => {
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      path.join(dir, 'legacy.json'),
+      JSON.stringify({ key: KEY, input: SECRET_INPUT }),
+    );
+
+    const replay = await open();
+
+    expect(await readdir(dir)).toEqual([]);
+    expect(await replay.claim(KEY, INPUT)).toMatchObject({ kind: 'claimed' });
   });
 
   /** Содержимое всех файлов каталога одной строкой. */
