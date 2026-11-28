@@ -79,7 +79,7 @@
 
 **Приёмка:** сценарии критерия 3 тестами; поиск значения слова в oplog и снимках теста пуст; аудит без блокеров; D-DEBT-10 закрыт; гейт зелёный. Закрывает критерии 3, 7 (приглашение).
 
-## Фаза 5: Уведомления о бездействии
+## Фаза 5: Уведомления о бездействии [checkpoint: a462c70bc]
 
 - [x] Task: s0 (flash) — выжимка фазы (`inactivity.story.ts`, события `student.*`, `ListCourseMentorsUcDef`) — [slices/s0-f5.md](./slices/s0-f5.md) `1825dc4`
 - [x] Task: Бриф Ф5 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — [slices/f5.md](./slices/f5.md)
@@ -89,7 +89,7 @@
 - [x] Task: Red (`dmg-test-designer` Sonnet): четыре уведомления Р-5 (примеры, снимки, получатели; без Telegram — пропуск; отказ UC — `warn`), экран кандидата (свежие дни, снятие с подтверждением → карточка); e2e «job → событие → уведомление» на `BridgeWorld` `962d519`
 - [x] Task: Реализация (`dmg-ui-author` flash): экран кандидата, `ncode` ×4, виды; дубль доставки — `InactivityStory` сужен до кика (бриф П-7, О-1 → A), `handleCallback` и кик — до Ф7/Ф6 `962d519`
 - [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `962d519`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Уведомления о бездействии' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: Уведомления о бездействии' (Protocol in workflow.md) `a462c70bc`
 
 **Приёмка:** четыре уведомления доходят один раз (тест «без дублей» со старым механизмом); экран кандидата снимает с учёбы; гейт зелёный. Закрывает критерии 5 (уведомления), 2.
 
