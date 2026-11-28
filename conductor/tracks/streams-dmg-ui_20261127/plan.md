@@ -113,8 +113,8 @@
 - [x] Task: s0 (flash) — выжимка фазы: таблица TST-08 по 17 тестовым файлам, собирающим контроллер (+ `create-ui-app.ts`), и e2e потоков — [slices/s0-f7.md](./slices/s0-f7.md) `a4990ba`
 - [x] Task: Бриф Ф7 (`dmg-tech-lead` Sonnet `high`, читает s0); приёмка — Opus (П-7, П-9 с правкой; О-1 — `q_ox6994lri4`, ждёт Нурболата; О-2 → A) — [slices/f7.md](./slices/f7.md) `a4990ba`
 - [x] Task: Мост — red (`dmg-test-designer` Sonnet), реализация (`dmg-ui-author` flash): входы старых кодов (каталог, карточка, программа, детали, запись, уход, снятие) → ближайший экран; выходы «👥 Студенты», «⬅️ К моим потокам»; `/link`; в `mentor` — удалить `ViewStreamMentorStory`, `ActivateStreamStory` с тестами, кнопки «Мои потоки» и «К потоку» — на код карточки (Р-13) `ceccca0`
-- [x] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/`
-- [x] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление
+- [x] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/` `660b4a1`
+- [x] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление `660b4a1`
 - [ ] Task: Вынос общего кода фронта `courses` ↔ `streams` (D-OS-8; Нурболат 2026-11-28, `q_ayam1w1k8m` → B): форма пакета — бриф Ф7 по списку копий `summary.md` «Хвосты»; исполнение — flash
 - [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт»)
