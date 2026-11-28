@@ -8,5 +8,5 @@ import { NotificationPresenter } from 'dmg-ui/chat-ui';
 export const StudentRemovedView = NotificationPresenter.for(
   StudentRemovedNotificationDef,
   ({ streamTitle }) =>
-    `Ты снят с учёбы с потока «${streamTitle}» за бездействие и исключён из его группы. Прогресс сохранён — если захочешь вернуться, напиши ментору потока.`,
+    `Ты снят с учёбы с потока «${streamTitle}» за бездействие и исключён из группы студентов. Прогресс сохранён — если захочешь вернуться, напиши ментору потока.`,
 );

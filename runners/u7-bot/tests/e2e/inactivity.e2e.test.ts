@@ -1,15 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import {
   GetStudentProgressUcDef,
-  MarkAbandonedUcDef,
   StreamModuleDef,
-  StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
-import { envelopeOf } from '../helpers/envelope-of';
 import { createTestApp, type TestApp } from '../helpers/test-app';
 import {
   createTestBotTransport,
@@ -17,28 +14,18 @@ import {
 } from '../helpers/test-bot-transport';
 
 /**
- * E2E остатка старого механизма бездействия и ухода из учёбы:
- *   1) student.abandoned → мягкий кик из TG-группы потока (FR-6);
- *   2) chat_member left активного студента → ментору «покинул группу»,
- *      статус студента не меняется (FR-7);
- *   3) mark-abandoned (UC) → abandoned + мягкий кик (FR-6);
- *   4) chat_member left выбывшего студента → уведомления нет (FR-7);
- *   5) старые кнопки из прошлых сообщений (callback-сцены `inactivity`):
- *      самовыход и снятие — confirm → UC, отказы.
+ * E2E остатка старого механизма — старые кнопки из прошлых сообщений
+ * (callback-сцены `inactivity`): самовыход и снятие — confirm → UC, отказы.
  *
  * Уведомления о бездействии и об уходе — `dmg-ui`, их сквозной сценарий —
- * `streams-inactivity.e2e.test.ts`; кик выполняет InactivityStory через
- * transport.kickFromGroup (ban + unban). Два describe — отдельные фикстуры
- * (сценарии 2–4 меняют статус студента).
+ * `streams-inactivity.e2e.test.ts`; события группы студентов и исключение из
+ * неё — `streams-group.e2e.test.ts`.
  */
 
 const STUDENT_TG = 1003; // «Студент» (active, поток e1e1e1e1)
 const MENTOR_TG = 1004; // «Ментор» (ментор обоих потоков)
 
-const STREAM2_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
 const STUDENT_F0 = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
-const STUDENT_USER_ID = '33333333-3333-3333-3333-333333333333';
-const GROUP2_ID = '-1002222222222';
 
 interface Stand {
   app: TestApp;
@@ -47,175 +34,7 @@ interface Stand {
   mentor: U7BotActor;
 }
 
-/** Стенд e2e: TestApp + TestBotTransport. */
-async function createInactivityStand(tag: string): Promise<Stand> {
-  const app = await createTestApp(tag);
-  const transport = createTestBotTransport(app, [
-    // Стори бездействия: kick из группы, уведомления о выбытии и завершении
-    new StreamsController(),
-  ]);
-  const student = await app.userByTelegramId(STUDENT_TG);
-  const mentor = await app.userByTelegramId(MENTOR_TG);
-
-  return { app, transport, student, mentor };
-}
-
-/** Ждёт мягкого кика адресата (poll kickedMembers). */
-async function waitKick(
-  transport: TestBotTransport,
-  telegramId: number,
-  timeoutMs = 3000,
-) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const found = transport.api.kickedMembers.find(
-      (k) => k.telegramId === telegramId,
-    );
-    if (found) return found;
-    await new Promise((r) => setTimeout(r, 20));
-  }
-  return undefined;
-}
-
-/** Публикует событие ухода из учёбы (подписчик — мягкий кик, FR-6). */
-function publishAbandoned(app: TestApp): void {
-  app.eventBus.publish(
-    envelopeOf(
-      StudentEvents.abandoned,
-      {
-        studentId: STUDENT_F0,
-        userId: STUDENT_USER_ID,
-        streamId: STREAM2_ID,
-        who: 'self',
-        cause: 'voluntary',
-      },
-      { aggregateId: STUDENT_F0 },
-    ),
-  );
-}
-
-// ═══ Контур A: кик из группы при уходе ═══
-
-describe('E2E: кик из группы при уходе студента', () => {
-  let stand: Stand;
-
-  beforeAll(async () => {
-    stand = await createInactivityStand('inactivity-kick');
-  });
-
-  afterAll(async () => {
-    await stand.app.cleanup();
-  });
-
-  test('student.abandoned → мягкий кик из группы потока (FR-6)', async () => {
-    const { app, transport } = stand;
-    transport.reset();
-
-    publishAbandoned(app);
-
-    const kick = await waitKick(transport, STUDENT_TG);
-    expect(kick).toBeDefined();
-    expect(String(kick?.chatId)).toBe(GROUP2_ID);
-    // Мягкость: ban на 60 секунд + мгновенный unban (можно вернуться)
-    expect(kick?.unbanned).toBe(true);
-  });
-});
-
-// ═══ Контур B: выход из группы + снятие ментором (FR-6/7) ═══
-
-describe('E2E: выход из группы и снятие ментором', () => {
-  let stand: Stand;
-
-  beforeAll(async () => {
-    stand = await createInactivityStand('inactivity-group-left');
-  });
-
-  afterAll(async () => {
-    await stand.app.cleanup();
-  });
-
-  test('chat_member left активного студента → ментору «покинул группу», статус не меняется (FR-7)', async () => {
-    const { app, transport, mentor } = stand;
-    transport.reset();
-
-    await transport.uiApp.handleMessengerEvent({
-      kind: 'member_left',
-      chatId: GROUP2_ID,
-      user: { id: STUDENT_TG, firstName: 'Студент' },
-    });
-
-    const notice = await transport.waitForMessage(MENTOR_TG);
-    expect(notice).toBeDefined();
-    expect(notice).toContain('покинул группу');
-
-    // Статус студента не изменился — решение об уходе принимают люди
-    const record = expectOk(
-      await app.apiApp.dispatch(
-        StreamModuleDef,
-        GetStudentProgressUcDef.command({ studentId: STUDENT_F0 }),
-        mentor,
-        testTrace(),
-      ),
-    ).student;
-    expect(record.status).toBe('active');
-  });
-
-  test('mark-abandoned (UC) → abandoned + мягкий кик (FR-6)', async () => {
-    const { app, transport, mentor } = stand;
-    transport.reset();
-
-    // UC напрямую (в бою — экран кандидата): снимает студента и публикует student.abandoned
-    expectOk(
-      await app.apiApp.dispatch(
-        StreamModuleDef,
-        MarkAbandonedUcDef.command({
-          studentId: STUDENT_F0,
-          streamId: STREAM2_ID,
-          cause: 'inactivity',
-        }),
-        mentor,
-        testTrace(),
-      ),
-    );
-
-    // Студент abandoned в репозитории
-    const record = expectOk(
-      await app.apiApp.dispatch(
-        StreamModuleDef,
-        GetStudentProgressUcDef.command({ studentId: STUDENT_F0 }),
-        mentor,
-        testTrace(),
-      ),
-    ).student;
-    expect(record.status).toBe('abandoned');
-
-    // Мягкий кик из группы потока
-    const kick = await waitKick(transport, STUDENT_TG);
-    expect(kick).toBeDefined();
-    expect(String(kick?.chatId)).toBe(GROUP2_ID);
-    expect(kick?.unbanned).toBe(true);
-  });
-
-  test('chat_member left выбывшего студента → ментору уведомления нет (FR-7)', async () => {
-    const { transport } = stand;
-    transport.reset();
-
-    await transport.uiApp.handleMessengerEvent({
-      kind: 'member_left',
-      chatId: GROUP2_ID,
-      user: { id: STUDENT_TG, firstName: 'Студент' },
-    });
-    await new Promise((r) => setTimeout(r, 200));
-
-    const noticed = transport.api.sentMessages.find(
-      (m) => m.telegramId === MENTOR_TG,
-    );
-    // Студент уже abandoned — ментору «покинул группу» не приходит
-    expect(noticed?.text ?? '').not.toContain('покинул группу');
-  });
-});
-
-// ═══ Контур C: подтверждения ухода (callback-сцены стори inactivity) ═══
+// ═══ Подтверждения ухода (callback-сцены стори inactivity) ═══
 
 /** Студент и ментор, нужные сценам подтверждения (свои у каждого актора). */
 const OLEG_TG = 1008; // «Олег» — запись f2f2 со статусом not_advanced

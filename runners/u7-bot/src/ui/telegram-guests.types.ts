@@ -12,6 +12,8 @@ export type TelegramGuestsSpec = {
   readonly logger: ServerContext['logger'];
   /** Handle группы сообщества (`String(id)`): из неё регистрируются вступившие и добавившие бота. */
   readonly community: string;
+  /** Handle группы студентов школы (`String(id)`): из неё регистрируется только вступивший. */
+  readonly studentGroup?: string;
   /** id бота проекта: `my_chat_member` читается только про него. */
   readonly bot: number;
 };

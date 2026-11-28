@@ -24,7 +24,7 @@ export const RemoveCandidateView = ScreenPresenter.of(
         .paragraph()
         .text(
           data.inProgress
-            ? 'Снятие исключит студента из группы потока: он получит уведомление, прогресс сохранится.'
+            ? 'Снятие исключит студента из группы студентов: он получит уведомление, прогресс сохранится.'
             : 'Студент уже не учится в потоке — снимать некого.',
         );
       return kit.message(text.build(), kit.options);

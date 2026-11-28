@@ -13,8 +13,11 @@ const STUDENT_UC = [
   'getStudentProgress',
   'getStudentInactivity',
   'getActiveStudent',
+  'acceptGroupLeave',
+  'listGroupExclusions',
 ];
 const STREAM_UC = [
+  'acceptGroupJoin',
   'createStream',
   'activateStream',
   'completeStream',
@@ -23,7 +26,6 @@ const STREAM_UC = [
   'listStreams',
   'getStreamMembers',
   'getStreamPresence',
-  'findStreamByTelegramGroup',
   'getStreamStep',
   'getStreamLessonSteps',
   'previewStreamContentSync',
@@ -36,7 +38,7 @@ const STREAM_UC = [
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('25 UC, Job, реакции и зависимости', () => {
+  it('27 UC, Job, реакции и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC].sort(),

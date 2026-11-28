@@ -67,4 +67,14 @@ export const StudentEvents = EventDef.define('stream.student', {
       wasWarned: F.boolean('студенту ранее отправлялись предупреждения'),
     }),
   },
+  leftGroup: {
+    label: 'Студент ушёл из группы студентов',
+    description:
+      'Студент покинул группу студентов школы (вышел или исключён). Статус записи не меняется: уход из группы — не уход с потока.',
+    payload: v.object({
+      streamId: F.uuid('потока'),
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+    }),
+  },
 });

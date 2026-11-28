@@ -93,7 +93,7 @@ export function serveByStream(repo: StudentRepoFake, ...ids: string[]) {
 }
 
 /** Что последним спросили у репозитория при выборках (ответ задаёт тест). */
-export type Answered = { filter?: unknown; telegramGroupId?: string };
+export type Answered = { filter?: unknown };
 
 /** Стенд UC: часы, шина, фейки, фасад курсов (ответ — `contentSnapshot`). */
 export function makeEnv(moduleSnapshot = contentSnapshot) {
@@ -118,11 +118,6 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     streams.findAll = async (filter?: unknown) => {
       asked.filter = filter;
       return states.map((s) => StreamAr.restore(s));
-    };
-    streams.findByTelegramGroup = async (id: string) => {
-      asked.telegramGroupId = id;
-      const found = states.find((s) => s.telegramGroupId === id);
-      return found && StreamAr.restore(found);
     };
   };
   return { ctx, streams, students, course, deps, asked, answerWith };

@@ -38,15 +38,6 @@ export class StreamJsonRepo
       .map(StreamAr.restore);
   }
 
-  async findByTelegramGroup(
-    telegramGroupId: string,
-  ): Promise<StreamAr | undefined> {
-    const row = (await this.rows()).find(
-      (r) => r.telegramGroupId === telegramGroupId,
-    );
-    return row && StreamAr.restore(row);
-  }
-
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
     return (await this.rows()).find((r) => r.uuid === uuid);
   }

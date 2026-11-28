@@ -17,6 +17,7 @@ const DEV = 999_111;
 const GROUP = -100123;
 /** Группа сообщества: не `GROUP`, чтобы прежние проверки групп не менялись. */
 const COMMUNITY = '-100999';
+const STUDENT_CHAT = '-100888';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
 const PEER_REVIEW_ANCHOR: DialogState = { path: 'peer-review/bridge', seq: 3 };
@@ -76,6 +77,7 @@ const rig = (options: RigOptions = {}) => {
     handoffs,
     writes,
     communityChat: COMMUNITY,
+    studentChat: STUDENT_CHAT,
     logger,
     ...(options.substitute ? { substitute: options.substitute } : {}),
   });

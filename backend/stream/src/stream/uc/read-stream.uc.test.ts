@@ -8,7 +8,6 @@ import type { Caller } from 'dmg-core';
 import type { ParsedInputOf } from 'dmg-core/app';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
-import { FindStreamByTelegramGroupUc } from './find-stream-by-telegram-group.uc';
 import { GetStreamUc } from './get-stream.uc';
 import { GetStreamMembersUc } from './get-stream-members.uc';
 import { GetStreamPresenceUc } from './get-stream-presence.uc';
@@ -156,29 +155,6 @@ describe('ListStreamsUc', () => {
       expect(list[0]?.schoolId).toBe(SCHOOL);
     },
   );
-});
-
-describe('FindStreamByTelegramGroupUc', () => {
-  const uc = () => new FindStreamByTelegramGroupUc(env.deps, StreamModuleDef);
-
-  it('группа привязана к потоку — представление потока', async () => {
-    env.answerWith(state('active', { telegramGroupId: '-1001234567890' }));
-
-    const view = expectOk(
-      await uc().handle({ telegramGroupId: '-1001234567890' }, anonymous, REQ),
-    );
-
-    expect(env.asked.telegramGroupId).toBe('-1001234567890');
-    expect(view).toMatchObject({ uuid: STREAM, mentorId: MENTOR_ID });
-  });
-
-  it('чужая группа — Ok(undefined), не ошибка', async () => {
-    env.answerWith(state('active', { telegramGroupId: '-1001234567890' }));
-
-    expect(
-      expectOk(await uc().handle({ telegramGroupId: '-100999' }, student, REQ)),
-    ).toBeUndefined();
-  });
 });
 
 describe('GetStreamMembersUc', () => {

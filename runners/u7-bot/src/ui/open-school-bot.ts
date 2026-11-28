@@ -1,7 +1,11 @@
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
 import type { AddressJson } from 'dmg-ui';
-import { Communities, Conversations } from 'dmg-ui/chat-ui';
+import {
+  type ChatCommunitySpec,
+  Communities,
+  Conversations,
+} from 'dmg-ui/chat-ui';
 import {
   ApiAppDispatch,
   type PersonPlaces,
@@ -20,9 +24,20 @@ import type { OpenSchoolBotSpec } from './open-school-bot.types';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 import { OpenSchoolBotCodes } from './open-school-bot-codes';
 import { OpenSchoolBotViews } from './open-school-bot-views';
+import { OpenSchoolCommunities } from './open-school-communities';
 import { OpenSchoolCommunity } from './open-school-community';
+import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
+import { StudentGroupCommunity } from './student-group-community';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
+
+/** Порты перевода групп сообщества: ключ, handle, личность в обе стороны. */
+type GroupPorts = {
+  keyOf(handle: string): Promise<string | undefined>;
+  handleOf(key: string): Promise<string | undefined>;
+  people(member: string): Promise<string | undefined>;
+  members(person: string): Promise<string | undefined>;
+};
 
 /**
  * Узел бота платформы: сервер UI над приложением, беседы мессенджера, приём
@@ -35,6 +50,7 @@ export class OpenSchoolBot {
   private readonly telegram: TelegramUpdates;
   private readonly guests: TelegramGuests;
   private readonly notifier: UiNotifier<Identified>;
+  private readonly communities: OpenSchoolCommunities;
   private stopNotifier: (() => void) | undefined;
   private readonly logger: OpenSchoolBotSpec['logger'];
 
@@ -94,17 +110,39 @@ export class OpenSchoolBot {
       context,
     });
     const handle = String(school.communityGroup.id);
+    const studentGroup = String(school.studentGroup.id);
+    if (handle === studentGroup) {
+      throw new Error(
+        'OpenSchoolBot: группа сообщества школы и группа студентов — один и тот же чат',
+      );
+    }
     const group = new OpenSchoolCommunity(handle, people);
-    const communities = new Communities({
-      app: OpenSchoolBotUiAppDef,
-      community: OPEN_SCHOOL_COMMUNITY,
-      messenger,
-      dispatch,
-      context,
-      people: (member) => group.people(member),
-      members: (person) => group.members(person),
-      keys: (handle) => group.keyOf(handle),
-      handles: (key) => group.handleOf(key),
+    const students = new StudentGroupCommunity(studentGroup, people);
+    /** Исполнитель сообщества с портами перевода групп: манифест у каждого свой. */
+    const communityOf = (
+      manifest: ChatCommunitySpec,
+      ports: GroupPorts,
+    ): Communities<Identified> =>
+      new Communities({
+        app: OpenSchoolBotUiAppDef,
+        community: manifest,
+        messenger,
+        dispatch,
+        context,
+        people: (member) => ports.people(member),
+        members: (person) => ports.members(person),
+        keys: (one) => ports.keyOf(one),
+        handles: (key) => ports.handleOf(key),
+      });
+    const schoolCommunities = communityOf(OPEN_SCHOOL_COMMUNITY, group);
+    const studentCommunities = communityOf(
+      OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY,
+      students,
+    );
+    this.communities = new OpenSchoolCommunities({
+      school: schoolCommunities,
+      students: studentCommunities,
+      studentGroup,
     });
     this.telegram = new TelegramUpdates({
       conversations: this.conversations,
@@ -112,7 +150,7 @@ export class OpenSchoolBot {
       logger,
       entryPoints: OPEN_SCHOOL_BOT_ENTRY_POINTS,
       bot: spec.bot,
-      communities,
+      communities: this.communities,
     });
     this.guests = new TelegramGuests({
       api: app.apiApp,
@@ -121,13 +159,15 @@ export class OpenSchoolBot {
       channel,
       logger,
       community: handle,
+      studentGroup,
       bot: spec.bot,
     });
   }
 
-  /** Подписывает уведомления на события приложения; повторный вызов ничего не делает. */
+  /** Подписывает уведомления и реакции сообществ; повторный вызов ничего не делает. */
   start(): void {
     if (this.stopNotifier !== undefined) return;
+    this.communities.start();
     this.stopNotifier = this.notifier.start();
   }
 
@@ -190,10 +230,11 @@ export class OpenSchoolBot {
     await this.conversations.settled();
   }
 
-  /** Отписывает уведомления и закрывает беседы; безопасно без `start` и повторно. */
+  /** Отписывает уведомления и реакции сообществ и закрывает беседы; безопасно без `start` и повторно. */
   async close(): Promise<void> {
     this.stopNotifier?.();
     this.stopNotifier = undefined;
+    this.communities.stop();
     await this.conversations.close();
   }
 }

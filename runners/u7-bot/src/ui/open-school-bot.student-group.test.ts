@@ -1,0 +1,88 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { MemoryLogger } from 'dmg-core/testing';
+import { MemoryBotApi } from 'dmg-ui/tg-bot/testing';
+import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
+import { FileConversationStore } from './file-conversation-store';
+import { OpenSchoolBot } from './open-school-bot';
+
+// Сборка группы студентов в `OpenSchoolBot` (П-1 Ф6 трека streams-dmg-ui):
+// группы школы не совпадают; запуск и остановка реакций группы студентов
+// безопасны при повторе. Сигналы и исключение — `streams-group.e2e.test.ts`.
+
+const BOT = 7_350_007_777;
+const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
+
+describe('OpenSchoolBot: группа студентов', () => {
+  let app: TestApp;
+  let opened: OpenSchoolBot[];
+
+  const assemble = (school = TEST_SCHOOL) => {
+    const bot = new OpenSchoolBot({
+      app,
+      school,
+      api: new MemoryBotApi(),
+      bot: BOT,
+      store: new FileConversationStore(
+        join(app.fixtures.dbDir, 'conversations', 'open-school-bot'),
+      ),
+      logger: new MemoryLogger(),
+      botAdminUuid: BOT_ADMIN_UUID,
+    });
+    opened.push(bot);
+    return bot;
+  };
+
+  beforeEach(async () => {
+    app = await createTestApp('open-school-bot-student-group');
+    opened = [];
+  });
+
+  afterEach(async () => {
+    for (const bot of opened) await bot.close();
+    await app.cleanup();
+  });
+
+  test('handle группы студентов совпал с группой сообщества — сборка бросает', () => {
+    const school = {
+      ...TEST_SCHOOL,
+      studentGroup: {
+        ...TEST_SCHOOL.studentGroup,
+        id: TEST_SCHOOL.communityGroup.id,
+      },
+    };
+
+    let thrown: unknown;
+    try {
+      assemble(school);
+    } catch (error) {
+      thrown = error;
+    }
+
+    expect(thrown).toBeInstanceOf(Error);
+  });
+
+  test('школа с разными группами собирается', () => {
+    expect(() => assemble()).not.toThrow();
+  });
+
+  test('повторный start не бросает (пакет бросил бы на повторном запуске реакций)', () => {
+    const bot = assemble();
+
+    bot.start();
+
+    expect(() => bot.start()).not.toThrow();
+  });
+
+  test('close снимает реакции; start после close и повторный close не бросают', async () => {
+    const bot = assemble();
+    bot.start();
+
+    await bot.close();
+
+    expect(() => bot.start()).not.toThrow();
+    await bot.close();
+    await bot.close();
+  });
+});

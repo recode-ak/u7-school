@@ -55,10 +55,10 @@ type ParsedSender = v.InferOutput<typeof SenderSchema>;
 type ParsedMember = v.InferOutput<typeof MemberSchema>;
 
 /**
- * Регистрация гостя до приёма апдейта: личный чат (`from.id === chat.id`) и
- * группа сообщества — вступивший (`chat_member`) и добавивший бота
- * (`my_chat_member`); бот-участник не регистрируется. Сырой апдейт
- * разбирается схемой, типам транспорта класс не верит.
+ * Регистрация гостя до приёма апдейта: личный чат (`from.id === chat.id`),
+ * вступивший (`chat_member`) в группу сообщества или студентов и добавивший
+ * бота (`my_chat_member`) в группу сообщества; бот-участник не регистрируется.
+ * Сырой апдейт разбирается схемой, типам транспорта класс не верит.
  * Не бросает: отказ или сбой — запись без данных человека. Вторая копия
  * правил регистрации (первая — `ensure-registered.ts`): долг моста перехода.
  */
@@ -91,10 +91,10 @@ export class TelegramGuests {
     return TelegramGuests.guest(from);
   }
 
-  /** Группа сообщества: вступивший (`chat_member`) или добавивший бота (`my_chat_member`). */
+  /** Группы школы: вступивший (`chat_member`) — в обеих, добавивший бота (`my_chat_member`) — в сообществе. */
   private groupSender(update: ParsedUpdate): GuestSender | undefined {
     const { chat_member: joined, my_chat_member: own } = update;
-    if (joined !== undefined && this.inCommunity(joined.chat.id)) {
+    if (joined !== undefined && this.inSchool(joined.chat.id)) {
       if (!TelegramGuests.isIn(joined.new_chat_member)) return undefined;
       return TelegramGuests.guest(joined.new_chat_member.user);
     }
@@ -108,6 +108,11 @@ export class TelegramGuests {
 
   private inCommunity(chat: number): boolean {
     return String(chat) === this.spec.community;
+  }
+
+  /** Группа сообщества или студентов: сравнение точное, `String(id)`. */
+  private inSchool(chat: number): boolean {
+    return this.inCommunity(chat) || String(chat) === this.spec.studentGroup;
   }
 
   private static isIn(member: ParsedMember): boolean {

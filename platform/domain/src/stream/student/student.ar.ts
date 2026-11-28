@@ -373,6 +373,18 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     });
   }
 
+  /**
+   * Уход из группы студентов школы (правка П-2): событие `leftGroup` через
+   * `change` — версия и `updatedAt` растут, статус записи не меняется. Живую
+   * запись выбирает вызывающий (П-2: «студент школы» — `isInProgress`).
+   */
+  noteLeftGroup(at: Timestamp): Result<void, never> {
+    return this.change(at, (_draft, emit) => {
+      emit(StudentEvents.leftGroup.make(this.ref()));
+      return ok();
+    });
+  }
+
   /** Выдача шага: запись `issued`, шаг становится текущим. Повторная выдача — отказ. */
   issueStep(
     stepId: string,

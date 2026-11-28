@@ -51,7 +51,7 @@ export const RemoveCandidateScreenDef = ScreenDef.define({
       confirm: {
         label: 'Снять студента с учёбы за бездействие?',
         description:
-          'Студент будет исключён из группы потока и получит уведомление.',
+          'Студент будет исключён из группы студентов и получит уведомление.',
       },
     },
     toStream: {

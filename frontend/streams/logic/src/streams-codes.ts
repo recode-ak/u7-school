@@ -12,6 +12,8 @@ import {
   StreamLeftScreenDef,
   StreamProgramScreenDef,
   StreamsUiModuleDef,
+  StudentGroupLeftNotificationDef,
+  StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyStalledNotificationDef,
@@ -126,6 +128,20 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./manage-stream/student-left.ncode')
         ).StudentLeftNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentGroupOutsiderNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/student-group-outsider.ncode')
+        ).StudentGroupOutsiderNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentGroupLeftNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/student-group-left.ncode')
+        ).StudentGroupLeftNotificationCode(),
     ),
     // gen:codes
   ]);

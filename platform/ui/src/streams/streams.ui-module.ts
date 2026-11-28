@@ -7,6 +7,8 @@ import { StreamEnrolledScreenDef } from './enroll-in-stream/stream-enrolled.scre
 import { CandidateNoticeNotificationDef } from './manage-stream/candidate-notice.notification';
 import { ManageStreamStoryDef } from './manage-stream/manage-stream.story';
 import { RemoveCandidateScreenDef } from './manage-stream/remove-candidate.screen';
+import { StudentGroupLeftNotificationDef } from './manage-stream/student-group-left.notification';
+import { StudentGroupOutsiderNotificationDef } from './manage-stream/student-group-outsider.notification';
 import { StudentLeftNotificationDef } from './manage-stream/student-left.notification';
 import { StudentRemovedNotificationDef } from './manage-stream/student-removed.notification';
 import { StudyStalledNotificationDef } from './manage-stream/study-stalled.notification';
@@ -52,6 +54,8 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     CandidateNoticeNotificationDef,
     StudentRemovedNotificationDef,
     StudentLeftNotificationDef,
+    StudentGroupOutsiderNotificationDef,
+    StudentGroupLeftNotificationDef,
     // gen:notifications
   ],
 });

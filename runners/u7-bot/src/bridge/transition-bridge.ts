@@ -64,6 +64,7 @@ export class TransitionBridge {
       legacy,
       openSchool,
       communityChat,
+      studentChat,
       logger,
       routesLogger,
       devPanel,
@@ -72,6 +73,7 @@ export class TransitionBridge {
       legacy,
       openSchool,
       communityChat,
+      studentChat,
       logger,
       ...(devPanel
         ? { substitute: (u: unknown) => devPanel.substitute(u) }

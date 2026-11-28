@@ -37,6 +37,8 @@ export type BotDispatcherSpec = {
   readonly writes: Pick<ChatWrites, 'take'>;
   /** Handle группы сообщества (`String(id)`): её участники идут беседе `dmg-ui`. */
   readonly communityChat: string;
+  /** Handle группы студентов школы (`String(id)`): её участники — тоже беседе. */
+  readonly studentChat: string;
   readonly logger: OpenSchoolBotSpec['logger'];
   /** Подмена личности dev-режима; нет — апдейт как есть. */
   readonly substitute?: (update: unknown) => unknown;
@@ -54,6 +56,8 @@ export type TransitionBridgeInstallSpec = {
   readonly openSchool: Pick<OpenSchoolBot, 'receive' | 'enter' | 'open'>;
   /** Handle группы сообщества (`String(id)`). */
   readonly communityChat: string;
+  /** Handle группы студентов школы (`String(id)`). */
+  readonly studentChat: string;
   readonly logger: OpenSchoolBotSpec['logger'];
   /** Журнал маршрутов старого механизма (другой тип логгера); нет — консоль. */
   readonly routesLogger?: Logger;

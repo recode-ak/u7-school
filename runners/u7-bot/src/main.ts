@@ -220,6 +220,7 @@ bridge.install(bot, {
   legacy: transport,
   openSchool: openSchoolBot,
   communityChat: String(app.school.communityGroup.id),
+  studentChat: String(app.school.studentGroup.id),
   logger,
   routesLogger: logger,
   ...(devPanel ? { devPanel } : {}),

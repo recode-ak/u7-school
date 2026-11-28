@@ -29,7 +29,6 @@ const MENTOR_TG = 1004; // «Алексей» — ментор потока 2
 const STUDENT_ID = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
 const STREAM_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
 const STREAM_TITLE = 'JS Core — Поток 2';
-const GROUP_ID = '-1002222222222';
 const STEP_ID = 'd0d0d0d0-d0d0-d0d0-d0d0-d0d0d0d0d0d0';
 /** Человека с таким uuid в мире нет: у уведомления нет собеседника. */
 const LOST_USER_ID = 'dead0002-0000-4000-8000-000000000002';
@@ -81,18 +80,6 @@ const studentRecord = async (world: BridgeWorld) => {
     ),
   ).student;
 };
-
-/** Мягкий кик студента из группы потока: бан и сразу разбан (можно вернуться). */
-const kicksOf = (
-  world: BridgeWorld,
-  method: 'banChatMember' | 'unbanChatMember',
-) =>
-  world.api.journal.filter(
-    (call) =>
-      call.method === method &&
-      String(call.params.chat_id) === GROUP_ID &&
-      call.params.user_id === ANDREY_TG,
-  );
 
 describe('уведомления о бездействии и об уходе (BridgeWorld, два механизма)', () => {
   let world: BridgeWorld;
@@ -194,7 +181,7 @@ describe('уведомления о бездействии и об уходе (B
     expect((await studentRecord(world)).status).toBe('abandoned');
   });
 
-  test('после снятия: студент получает ровно одно «Ты снят с учёбы» со ссылкой на карточку; ментору «покинул» нет; кик из группы остался', async () => {
+  test('после снятия: студент получает ровно одно «Ты снят с учёбы» со ссылкой на карточку; ментору «покинул» нет', async () => {
     const student = world.person(ANDREY_TG);
     const mentor = world.person(MENTOR_TG);
     clockOf(world).advance(2 * DAY);
@@ -205,7 +192,6 @@ describe('уведомления о бездействии и об уходе (B
 
     await mentor.press('Да');
     await waitUntil(() => withText(student.lines(), REMOVED).length > 0);
-    await waitUntil(() => kicksOf(world, 'unbanChatMember').length > 0);
     await Bun.sleep(QUIET_MS);
 
     const removed = withText(student.lines(), REMOVED);
@@ -214,8 +200,6 @@ describe('уведомления о бездействии и об уходе (B
     expect(removed[0]?.text).toContain('за бездействие');
     expect(labelsOf(removed[0] as BotChatLine)).toEqual([CARD_LINK]);
     expect(withText(mentor.lines(), LEFT)).toEqual([]);
-    expect(kicksOf(world, 'banChatMember')).toHaveLength(1);
-    expect(kicksOf(world, 'unbanChatMember')).toHaveLength(1);
   });
 
   test('самовыход: ментору ровно одно «Студент покинул учёбу» ссылкой на карточку, студенту «Ты снят» нет', async () => {
@@ -241,7 +225,7 @@ describe('уведомления о бездействии и об уходе (B
     expect(withText(student.lines(), LEFT)).toEqual([]);
   });
 
-  test('снятие по усмотрению ментора (by_mentor): ни студенту, ни ментору текста, кик есть', async () => {
+  test('снятие по усмотрению ментора (by_mentor): ни студенту, ни ментору текста', async () => {
     const student = world.person(ANDREY_TG);
     const mentor = world.person(MENTOR_TG);
 
@@ -251,14 +235,12 @@ describe('уведомления о бездействии и об уходе (B
       studentId: STUDENT_ID,
       cause: 'by_mentor',
     });
-    await waitUntil(() => kicksOf(world, 'unbanChatMember').length > 0);
     await Bun.sleep(QUIET_MS);
 
     for (const person of [student, mentor]) {
       expect(withText(person.lines(), REMOVED)).toEqual([]);
       expect(withText(person.lines(), LEFT)).toEqual([]);
     }
-    expect(kicksOf(world, 'banChatMember')).toHaveLength(1);
   });
 
   test('шаг сбрасывает цепочку: после завершения шага через 3 дня Job молчит', async () => {

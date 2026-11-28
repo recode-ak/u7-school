@@ -1,0 +1,75 @@
+import {
+  GetStreamUcDef,
+  ListStreamMentorsUcDef,
+  StudentEvents,
+} from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { NotificationDef } from 'dmg-ui';
+import * as v from 'valibot';
+import {
+  INACTIVITY_EXAMPLE,
+  LONG_STREAM_TITLE,
+  LONG_STUDENT_NAME,
+  StreamTitle,
+  StudentName,
+} from '../shared/inactivity-data';
+import { MARKDOWN_NAME } from '../shared/student-group-data';
+import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
+
+/**
+ * Ментор потока узнаёт, что студент вышел из группы студентов школы. Статус
+ * записи не меняется: уход из группы — не уход с потока. Получатель —
+ * `ListStreamMentorsUcDef` по `streamId` из payload, имя — из профиля,
+ * название потока — из `GetStreamUcDef`; ссылка ведёт на карточку потока.
+ */
+export const StudentGroupLeftNotificationDef = NotificationDef.define({
+  name: 'studentGroupLeft',
+  label: 'Студент покинул группу',
+  description:
+    'Ментору потока сообщают, что студент вышел из группы студентов школы: имя студента, название потока и ссылка на карточку потока.',
+  event: StudentEvents.leftGroup,
+  recipients: {
+    from: 'query',
+    uc: ListStreamMentorsUcDef,
+    input: { streamId: 'streamId' },
+    fields: ['mentorId'],
+  },
+  reads: [GetUsersByIdsUcDef, GetStreamUcDef],
+  data: v.object({
+    studentName: StudentName,
+    streamTitle: StreamTitle,
+  }),
+  links: () => [StreamCardScreenDef],
+  examples: {
+    left: {
+      label: 'Студент вышел из группы',
+      description: 'Студент вышел из группы студентов, запись на потоке жива.',
+      data: {
+        studentName: INACTIVITY_EXAMPLE.studentName,
+        streamTitle: INACTIVITY_EXAMPLE.streamTitle,
+      },
+    },
+    noName: {
+      label: 'Без имени',
+      description: 'Профиля студента нет — представление пишет «Студент».',
+      data: { streamTitle: INACTIVITY_EXAMPLE.streamTitle },
+    },
+    long: {
+      label: 'Длинное название и имя',
+      description:
+        'Длинное название потока и длинное имя студента — проверка лимитов мессенджера.',
+      data: {
+        studentName: LONG_STUDENT_NAME,
+        streamTitle: LONG_STREAM_TITLE,
+      },
+    },
+    markdown: {
+      label: 'Спецсимволы MarkdownV2',
+      description: 'Имя студента со спецсимволами MarkdownV2 — экранирование.',
+      data: {
+        studentName: MARKDOWN_NAME,
+        streamTitle: INACTIVITY_EXAMPLE.streamTitle,
+      },
+    },
+  },
+});

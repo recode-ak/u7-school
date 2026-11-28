@@ -216,17 +216,6 @@ describe('StreamJsonRepo — выборки', () => {
     ).toEqual([z]);
     expect(await repo.findAll({})).toHaveLength(3);
   });
-
-  test('findByTelegramGroup: сравнение строк, первое совпадение; нет — undefined', async () => {
-    const [x, y] = ids();
-    const repo = await repoWith('streams-group.json', [
-      makeState({ uuid: x, telegramGroupId: '-1001234567890' }),
-      makeState({ uuid: y, telegramGroupId: '-1001234567890' }),
-    ]);
-
-    expect((await repo.findByTelegramGroup('-1001234567890'))?.uuid).toBe(x);
-    expect(await repo.findByTelegramGroup('-100999')).toBeUndefined();
-  });
 });
 
 describe('StreamJsonRepo — битая запись', () => {

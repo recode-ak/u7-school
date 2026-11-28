@@ -3,11 +3,11 @@ import type { UserAr } from '@u7-scl/domain/user/contract';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { StreamRepo } from './stream/stream.repo';
+import { AcceptGroupJoinUc } from './stream/uc/accept-group-join.uc';
 import { ActivateStreamUc } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUc } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUc } from './stream/uc/complete-stream.uc';
 import { CreateStreamUc } from './stream/uc/create-stream.uc';
-import { FindStreamByTelegramGroupUc } from './stream/uc/find-stream-by-telegram-group.uc';
 import { GetStreamUc } from './stream/uc/get-stream.uc';
 import { GetStreamLessonStepsUc } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUc } from './stream/uc/get-stream-members.uc';
@@ -21,6 +21,7 @@ import { PreviewStreamContentSyncUc } from './stream/uc/preview-stream-content-s
 import { SyncStreamContentUc } from './stream/uc/sync-stream-content.uc';
 import { InactivitySweepJob } from './student/job/inactivity-sweep.job';
 import type { StudentRepo } from './student/student.repo';
+import { AcceptGroupLeaveUc } from './student/uc/accept-group-leave.uc';
 import { CompleteStepUc } from './student/uc/complete-step.uc';
 import { CompleteStudentUc } from './student/uc/complete-student.uc';
 import { DropStudentUc } from './student/uc/drop-student.uc';
@@ -29,6 +30,7 @@ import { GetActiveStudentUc } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUc } from './student/uc/get-student-by-user.uc';
 import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
+import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 
 /** Субъект потока: права спрашиваются у `UserAr` (`StreamPolicy`). */
@@ -47,6 +49,7 @@ export type StreamDeps = ModuleDeps & {
 /** Карта «Def → класс» модуля stream (API-05); ER нет, Job — обход бездействующих студентов. */
 export const streamMap = {
   useCases: {
+    acceptGroupJoin: AcceptGroupJoinUc,
     createStream: CreateStreamUc,
     activateStream: ActivateStreamUc,
     completeStream: CompleteStreamUc,
@@ -57,7 +60,6 @@ export const streamMap = {
     getStreamPresence: GetStreamPresenceUc,
     getStreamStep: GetStreamStepUc,
     getStreamLessonSteps: GetStreamLessonStepsUc,
-    findStreamByTelegramGroup: FindStreamByTelegramGroupUc,
     previewStreamContentSync: PreviewStreamContentSyncUc,
     syncStreamContent: SyncStreamContentUc,
     listCourseMentors: ListCourseMentorsUc,
@@ -72,6 +74,8 @@ export const streamMap = {
     getStudentProgress: GetStudentProgressUc,
     getStudentInactivity: GetStudentInactivityUc,
     getActiveStudent: GetActiveStudentUc,
+    acceptGroupLeave: AcceptGroupLeaveUc,
+    listGroupExclusions: ListGroupExclusionsUc,
   },
   reactions: {},
   jobs: { inactivitySweep: InactivitySweepJob },

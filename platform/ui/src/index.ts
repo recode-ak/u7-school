@@ -56,6 +56,8 @@ export { StreamEnrolledScreenDef } from './streams/enroll-in-stream/stream-enrol
 export { CandidateNoticeNotificationDef } from './streams/manage-stream/candidate-notice.notification';
 export { ManageStreamStoryDef } from './streams/manage-stream/manage-stream.story';
 export { RemoveCandidateScreenDef } from './streams/manage-stream/remove-candidate.screen';
+export { StudentGroupLeftNotificationDef } from './streams/manage-stream/student-group-left.notification';
+export { StudentGroupOutsiderNotificationDef } from './streams/manage-stream/student-group-outsider.notification';
 export { StudentLeftNotificationDef } from './streams/manage-stream/student-left.notification';
 export { StudentRemovedNotificationDef } from './streams/manage-stream/student-removed.notification';
 export { StudyStalledNotificationDef } from './streams/manage-stream/study-stalled.notification';

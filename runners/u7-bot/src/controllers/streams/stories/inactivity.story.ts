@@ -1,79 +1,26 @@
 import {
   DropStudentUcDef,
-  GetStreamUcDef,
   GetStudentProgressUcDef,
   MarkAbandonedUcDef,
   StreamModuleDef,
-  type StreamView,
-  StudentEvents,
   type StudentView,
 } from '@u7-scl/domain/stream/contract';
-import type { EnvelopeOf } from 'dmg-core/app';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
-import type {
-  BotSession,
-  DialogResponse,
-  UiEventSubscription,
-} from '../../../legacy-ui';
-import { eventSubscription } from '../../../legacy-ui';
+import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { md } from '../../../shared/markdown';
 import { Routes } from '../../shared/routes';
 
-/** Конверт DMG события ухода студента: `payload` — по схеме события. */
-export type StudentAbandonedEvent = EnvelopeOf<typeof StudentEvents.abandoned>;
-
-/** Профиль пользователя в части, нужной кику из группы потока. */
-type Profile = { name: string; telegramId?: number };
+/** Профиль пользователя в части, нужной подтверждению снятия. */
+type Profile = { name: string };
 
 /**
- * Кик из группы потока по `abandoned` — `dmg-ui` его не делает;
  * `handleCallback` принимает старые кнопки `stream:inactivity:*` из прошлых
- * сообщений. Уведомления о бездействии и уходе — `dmg-ui` (сторис
- * `manageStream`).
+ * сообщений. Исключение из группы студентов и уведомления о бездействии и
+ * уходе — `dmg-ui` (сторис `manageStream`).
  */
 export class InactivityStory extends U7BotUiStory {
   readonly name = 'inactivity';
-
-  // ── Подписки на доменные события ──
-
-  override getEventSubscriptions(): UiEventSubscription[] {
-    return [
-      eventSubscription(StudentEvents.abandoned, (event) =>
-        this.#handleAbandonedEvent(event),
-      ),
-    ];
-  }
-
-  /**
-   * Уход из учёбы: мягкий кик из Telegram-группы потока (FR-6) для любого
-   * ухода. Поток недоступен — ничего не делаем (предупреждение в лог).
-   * Тексты уведомлений здесь не отправляются: их дело — `dmg-ui`.
-   */
-  async #handleAbandonedEvent(event: StudentAbandonedEvent): Promise<void> {
-    const { userId, streamId } = event.payload;
-
-    const [stream, student] = await Promise.all([
-      this.#resolveStream(streamId),
-      this.#resolveProfile(userId),
-    ]);
-    if (!stream) {
-      this.logger?.warn(
-        this.name,
-        'Уход студента не обработан: поток недоступен',
-        { streamId },
-      );
-      return;
-    }
-
-    // FR-6: мягкое исключение из Telegram-группы потока — для всех уходов
-    if (stream.telegramGroupId !== undefined && student?.telegramId) {
-      await this.proactiveSender.kickFromGroup(
-        stream.telegramGroupId,
-        student.telegramId,
-      );
-    }
-  }
 
   // ── Callback ──
 
@@ -212,18 +159,5 @@ export class InactivityStory extends U7BotUiStory {
   /** Имя пользователя по uuid (fallback — первые 8 символов id). */
   async #resolveName(userId: string): Promise<string> {
     return (await this.#resolveProfile(userId))?.name ?? userId.slice(0, 8);
-  }
-
-  /** Поток по id (undefined, если недоступен). */
-  async #resolveStream(streamId: string): Promise<StreamView | undefined> {
-    try {
-      const stream = await this.dispatchUcAsGuest(
-        StreamModuleDef,
-        GetStreamUcDef.command({ streamId }),
-      );
-      return stream.ok ? stream.value : undefined;
-    } catch {
-      return undefined;
-    }
   }
 }

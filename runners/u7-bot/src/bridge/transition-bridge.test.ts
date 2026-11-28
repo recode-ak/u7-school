@@ -14,6 +14,7 @@ import { TransitionBridge } from './transition-bridge';
 
 const CHAT = 1001;
 const COMMUNITY = '-100999';
+const STUDENT_CHAT = '-100888';
 const BOT_INFO: UserFromGetMe = {
   id: 7_350_009_000,
   is_bot: true,
@@ -80,6 +81,7 @@ function rig(options: RigOptions = {}) {
     legacy: transport,
     openSchool,
     communityChat: COMMUNITY,
+    studentChat: STUDENT_CHAT,
     logger: new MemoryLogger(),
     ...(devPanel ? { devPanel } : {}),
   });

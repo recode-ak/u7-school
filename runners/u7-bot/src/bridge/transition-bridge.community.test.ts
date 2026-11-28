@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { BridgeWorld } from '../../tests/helpers/bridge-world';
-import { waitUntil } from '../../tests/helpers/wait-until';
 
-// Мост на боевой сборке: группа сообщества — беседе `dmg-ui` (роль меняет
-// сигнал), группа потока — старому (предупреждение ментору, роль не
-// меняется). ФР-17: «расходятся по своим механизмам».
+// Мост на боевой сборке: группы школы (сообщества и студентов) — беседе
+// `dmg-ui` (роли меняет сигнал), прочие группы, в том числе группы потоков, —
+// старому: ни ролей, ни сообщений от беседы. ФР-17: «расходятся по своим
+// механизмам».
 
 const COMMUNITY = TEST_SCHOOL.communityGroup.id;
 /** Группа потока «JS Core — Поток 2»: ментор 1004, студент 1003. */
@@ -17,7 +17,6 @@ const SUBSCRIBER = 1002;
 const MENTOR = 1004;
 const OUTSIDER = 100_000_011;
 const NEWCOMER = 424_242;
-const WARNING = '⚠️ В группу «JS Core — Поток 2» вступил неизвестный участник';
 
 describe('Мост: группы сообщества и потока', () => {
   let world: BridgeWorld;
@@ -89,12 +88,12 @@ describe('Мост: группы сообщества и потока', () => {
     expect(await rolesOf(SUBSCRIBER)).toEqual(['SUBSCRIBER']);
   });
 
-  test('вступление в группу потока: ментору предупреждение, роль не меняется', async () => {
+  test('вступление в группу потока: старой ветке — ни ролей, ни сообщения ментору', async () => {
     await world.receive(world.updates.joined(STREAM_GROUP, OUTSIDER, OUTSIDER));
-    await waitUntil(() => texts(MENTOR).some((t) => t.includes(WARNING)));
+    await new Promise((resolve) => setTimeout(resolve, 200));
 
-    expect(texts(MENTOR).some((t) => t.includes(WARNING))).toBe(true);
     expect(await rolesOf(OUTSIDER)).not.toContain('SUBSCRIBER');
+    expect(texts(MENTOR)).toEqual([]);
   });
 
   test('вступление в группу потока гостя: роль SUBSCRIBER не выдаётся', async () => {

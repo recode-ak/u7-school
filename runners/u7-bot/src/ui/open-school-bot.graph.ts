@@ -9,12 +9,12 @@ import type { GraphProvider } from 'dmg-core/graph';
 import { type ChatEntryPointSpec, ChatGraphProvider } from 'dmg-ui/chat-ui';
 import { UiGraphProvider } from 'dmg-ui/graph';
 import { TELEGRAM_CAPABILITIES, TelegramGraphProvider } from 'dmg-ui/tg-bot';
-import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
   OPEN_SCHOOL_CHANNELS,
 } from './open-school-bot.const';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
+import { OPEN_SCHOOL_COMMUNITIES } from './open-school-communities.community';
 
 /** Сборка поставщиков; точки входа подменяет сцена правил в тестах. */
 type OpenSchoolBotGraphSpec = {
@@ -25,7 +25,7 @@ type OpenSchoolBotGraphSpec = {
 export class OpenSchoolBotGraph {
   private constructor() {}
 
-  /** Ядро UI (со слоями фронта), общая часть мессенджеров (с сообществом школы) и Telegram. */
+  /** Ядро UI (со слоями фронта), общая часть мессенджеров (с сообществами школы и группы студентов) и Telegram. */
   static providers({
     entryPoints = OPEN_SCHOOL_BOT_ENTRY_POINTS,
   }: OpenSchoolBotGraphSpec = {}): GraphProvider[] {
@@ -41,7 +41,7 @@ export class OpenSchoolBotGraph {
             app: OpenSchoolBotUiAppDef,
             capabilities: TELEGRAM_CAPABILITIES,
             entryPoints,
-            community: OPEN_SCHOOL_COMMUNITY,
+            community: OPEN_SCHOOL_COMMUNITIES,
           },
         ],
       }),

@@ -11,6 +11,7 @@ const PERSON = 1001;
 const GROUP = -100123;
 /** Группа сообщества: не `GROUP`, чтобы прежние проверки групп не менялись. */
 const COMMUNITY = '-100999';
+const STUDENT_CHAT = '-100888';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
 const PEER_REVIEW_ANCHOR: DialogState = { path: 'peer-review/bridge', seq: 3 };
@@ -30,6 +31,7 @@ const routesWith = (dialog?: DialogState) =>
       dialogOf: (tgId: number) => (tgId === PERSON ? dialog : undefined),
     },
     COMMUNITY,
+    STUDENT_CHAT,
   );
 
 /** Нажатие без `data` (кнопка игры, клиент без данных). */
@@ -278,10 +280,22 @@ describe('UpdateRoutes.owner: прочие апдейты', () => {
 describe('UpdateRoutes: ключи очереди и передач', () => {
   test('chat — чат сообщения или нажатия; нажатие без сообщения — отправитель', () => {
     const keys = [
-      UpdateRoutes.chat(updates.text(PERSON, 'привет'), COMMUNITY),
-      UpdateRoutes.chat(updates.press(PERSON, 'k3f9a1', 1), COMMUNITY),
-      UpdateRoutes.chat(inlinePress(), COMMUNITY),
-      UpdateRoutes.chat(updates.groupText(GROUP, PERSON, 'привет'), COMMUNITY),
+      UpdateRoutes.chat(
+        updates.text(PERSON, 'привет'),
+        COMMUNITY,
+        STUDENT_CHAT,
+      ),
+      UpdateRoutes.chat(
+        updates.press(PERSON, 'k3f9a1', 1),
+        COMMUNITY,
+        STUDENT_CHAT,
+      ),
+      UpdateRoutes.chat(inlinePress(), COMMUNITY, STUDENT_CHAT),
+      UpdateRoutes.chat(
+        updates.groupText(GROUP, PERSON, 'привет'),
+        COMMUNITY,
+        STUDENT_CHAT,
+      ),
     ];
 
     expect(keys).toEqual([PERSON, PERSON, PERSON, GROUP]);

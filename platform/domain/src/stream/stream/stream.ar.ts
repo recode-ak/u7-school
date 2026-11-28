@@ -191,6 +191,14 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.canActivate();
   }
 
+  /**
+   * Поток в работе: идёт набор или учёба (не завершён и не в архиве).
+   * Участие в группе студентов интересует только такие потоки.
+   */
+  isInProgress(): boolean {
+    return this.state.status === 'enrollment' || this.state.status === 'active';
+  }
+
   /** Модуль, по которому идёт поток. */
   moduleId(): string {
     return this.state.moduleId;
@@ -322,6 +330,24 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
         }),
       );
       return ok('replaced');
+    });
+  }
+
+  /**
+   * Вступление постороннего в группу студентов (О-1): событие
+   * `outsiderJoinedGroup` через `change` — версия и `updatedAt` растут, статус
+   * потока не меняется. Временно на потоке — до модуля школы (п. 12а).
+   * Кого предупредить, решает `OutsiderWatchDqs`.
+   */
+  noteOutsider(userId: string | undefined, at: Timestamp): Result<void, never> {
+    return this.change(at, (_draft, emit) => {
+      emit(
+        StreamEvents.outsiderJoinedGroup.make({
+          streamId: this.state.uuid,
+          ...(userId !== undefined && { userId }),
+        }),
+      );
+      return ok();
     });
   }
 }

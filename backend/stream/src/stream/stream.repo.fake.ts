@@ -16,8 +16,4 @@ export class StreamRepoFake
 
   findById = async (uuid: string) => this.restored(uuid);
   findAll = this.unanswered<[filter?: StreamFilter], StreamAr[]>('findAll');
-  findByTelegramGroup = this.unanswered<
-    [telegramGroupId: string],
-    StreamAr | undefined
-  >('findByTelegramGroup');
 }

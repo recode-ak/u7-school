@@ -390,20 +390,6 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
     ).student;
   }
 
-  async function waitFor<T>(
-    what: string,
-    probe: () => T | undefined,
-    timeoutMs = 3000,
-  ): Promise<T> {
-    const deadline = Date.now() + timeoutMs;
-    for (;;) {
-      const found = probe();
-      if (found !== undefined) return found;
-      if (Date.now() > deadline) throw new Error(`Таймаут ожидания: ${what}`);
-      await Bun.sleep(25);
-    }
-  }
-
   // ── Хаб и меню ──
 
   test('P3-02: главное меню человека без живой записи студента — кнопки «🎓 Моя учёба» нет', async () => {
@@ -712,7 +698,7 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
     expect(Screen.of(back).texts()).toContain('▶️ Начать учёбу');
   });
 
-  test('P3-31: «Да, покинуть» — экран ухода, abandoned и кик из группы', async () => {
+  test('P3-31: «Да, покинуть» — экран ухода и abandoned', async () => {
     const tgId = TG.drop;
     await openHub(tgId);
     await stand.transport.press(tgId, 'Покинуть учёбу');
@@ -725,13 +711,8 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
     const record = await studentRecord(studentId('stud-drop'));
     expect(record.status).toBe('abandoned');
 
-    const kick = await waitFor('мягкий кик из группы потока', () =>
-      stand.transport.api.kickedMembers.find((k) => k.telegramId === TG.drop),
-    );
-    expect(String(kick.chatId)).toBe(STREAM_GROUP_ID);
-    expect(kick.unbanned).toBe(true);
-
-    // Уведомление ментору о самовыходе — `streams-inactivity.e2e` (самовыход).
+    // Исключение из группы студентов — `streams-group.e2e`; уведомление
+    // ментору о самовыходе — `streams-inactivity.e2e` (самовыход).
   });
 
   test('P3-34: уход студента с итоговым статусом — отказ «Нельзя снять студента с учёбы»', async () => {

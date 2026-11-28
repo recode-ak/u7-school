@@ -2,11 +2,11 @@ import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { StreamArDef } from './stream/stream.ar';
+import { AcceptGroupJoinUcDef } from './stream/uc/accept-group-join.uc';
 import { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
 import { CreateStreamUcDef } from './stream/uc/create-stream.uc';
-import { FindStreamByTelegramGroupUcDef } from './stream/uc/find-stream-by-telegram-group.uc';
 import { GetStreamUcDef } from './stream/uc/get-stream.uc';
 import { GetStreamLessonStepsUcDef } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUcDef } from './stream/uc/get-stream-members.uc';
@@ -20,6 +20,7 @@ import { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-conten
 import { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
 import { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 import { StudentArDef } from './student/student.ar';
+import { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 import { CompleteStepUcDef } from './student/uc/complete-step.uc';
 import { CompleteStudentUcDef } from './student/uc/complete-student.uc';
 import { DropStudentUcDef } from './student/uc/drop-student.uc';
@@ -28,9 +29,10 @@ import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
 import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
+import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 
-/** Модуль потоков: поток (16 UC) и студент (9 UC, Job бездействия). */
+/** Модуль потоков: поток (16 UC) и студент (11 UC, Job бездействия). */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
@@ -38,6 +40,7 @@ export const StreamModuleDef = ModuleDef.define({
   dependsOn: [UserModuleDef, CourseModuleDef],
   aggregates: [StreamArDef, StudentArDef],
   useCases: [
+    AcceptGroupJoinUcDef,
     CreateStreamUcDef,
     ActivateStreamUcDef,
     CompleteStreamUcDef,
@@ -46,7 +49,6 @@ export const StreamModuleDef = ModuleDef.define({
     ListStreamsUcDef,
     GetStreamMembersUcDef,
     GetStreamPresenceUcDef,
-    FindStreamByTelegramGroupUcDef,
     GetStreamStepUcDef,
     GetStreamLessonStepsUcDef,
     PreviewStreamContentSyncUcDef,
@@ -63,6 +65,8 @@ export const StreamModuleDef = ModuleDef.define({
     GetStudentProgressUcDef,
     GetStudentInactivityUcDef,
     GetActiveStudentUcDef,
+    AcceptGroupLeaveUcDef,
+    ListGroupExclusionsUcDef,
   ],
   reactions: [],
   jobs: [InactivitySweepJobDef],

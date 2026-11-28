@@ -17,6 +17,7 @@ const matrix: ReadonlyArray<{
   canComplete: boolean;
   canArchive: boolean;
   isEnrolling: boolean;
+  isInProgress: boolean;
 }> = [
   {
     status: 'enrollment',
@@ -24,6 +25,7 @@ const matrix: ReadonlyArray<{
     canComplete: false,
     canArchive: false,
     isEnrolling: true,
+    isInProgress: true,
   },
   {
     status: 'active',
@@ -31,6 +33,7 @@ const matrix: ReadonlyArray<{
     canComplete: true,
     canArchive: false,
     isEnrolling: false,
+    isInProgress: true,
   },
   {
     status: 'completed',
@@ -38,6 +41,7 @@ const matrix: ReadonlyArray<{
     canComplete: false,
     canArchive: true,
     isEnrolling: false,
+    isInProgress: false,
   },
   {
     status: 'archived',
@@ -45,6 +49,7 @@ const matrix: ReadonlyArray<{
     canComplete: false,
     canArchive: false,
     isEnrolling: false,
+    isInProgress: false,
   },
 ];
 
@@ -76,6 +81,14 @@ describe('StreamAr.isEnrolling', () => {
   for (const row of matrix) {
     it(`статус ${row.status} → ${row.isEnrolling}`, () => {
       expect(restore(row.status).isEnrolling()).toBe(row.isEnrolling);
+    });
+  }
+});
+
+describe('StreamAr.isInProgress', () => {
+  for (const row of matrix) {
+    it(`статус ${row.status} → ${row.isInProgress}`, () => {
+      expect(restore(row.status).isInProgress()).toBe(row.isInProgress);
     });
   }
 });

@@ -357,6 +357,7 @@ export class BridgeWorld {
       legacy: transport,
       openSchool,
       communityChat: String(TEST_SCHOOL.communityGroup.id),
+      studentChat: String(TEST_SCHOOL.studentGroup.id),
       logger,
       ...(panel ? { devPanel: panel } : {}),
     });

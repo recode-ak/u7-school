@@ -15,7 +15,4 @@ export type StreamRepo = Repository<StreamAr> & {
 
   /** Потоки по фильтру; без условий — все. */
   findAll(filter?: StreamFilter): Promise<StreamAr[]>;
-
-  /** Первый поток с этой Telegram-группой (сравнение строк). */
-  findByTelegramGroup(telegramGroupId: string): Promise<StreamAr | undefined>;
 };

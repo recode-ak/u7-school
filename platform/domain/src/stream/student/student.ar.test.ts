@@ -619,3 +619,23 @@ describe('StudentAr — помеченные записи не считаютс�
     expect(ar.view().steps).toEqual([credited(STEP_2, SYNC_AT, SYNC_AT)]);
   });
 });
+
+describe('StudentAr.noteLeftGroup', () => {
+  it.each(['enrolled', 'active'] as const)(
+    'из %s: событие leftGroup с полями записи, статус не меняется',
+    (status) => {
+      const ar = restore(status);
+
+      expectOk(ar.noteLeftGroup(T1));
+
+      expect(ar.snapshot().status).toBe(status);
+      expect(ar.pullEvents()).toEqual([
+        StudentEvents.leftGroup.make({
+          streamId: STREAM,
+          studentId: STUDENT,
+          userId: USER,
+        }),
+      ]);
+    },
+  );
+});

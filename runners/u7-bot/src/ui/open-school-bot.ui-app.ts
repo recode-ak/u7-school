@@ -12,6 +12,8 @@ import {
   ReadScopeReviewsStoryDef,
   ReviewReceivedNotificationDef,
   SchoolHubScreenDef,
+  StudentGroupLeftNotificationDef,
+  StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyStalledNotificationDef,
@@ -56,6 +58,8 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     CandidateNoticeNotificationDef,
     StudentRemovedNotificationDef,
     StudentLeftNotificationDef,
+    StudentGroupOutsiderNotificationDef,
+    StudentGroupLeftNotificationDef,
   ],
   entries: {
     start: {

@@ -40,6 +40,7 @@ export {
   STEP_1,
   STEP_2,
   STREAM,
+  system,
   T0,
 } from '../../stream/uc/stream-uc.fixture';
 

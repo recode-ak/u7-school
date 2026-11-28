@@ -19,22 +19,21 @@ const LINK_KEYS: ReadonlySet<string> = new Set(
  * старого механизма всегда с двоеточием, ссылки беседы — без), команда
  * идёт старому (кроме `/start` со ссылкой — беседе, и `/link`, `/cancel` при
  * живом экране беседы), текст и вложение личного чата — владельцу живого экрана
- * по старой сессии отправителя. Участники группы сообщества (вступил, вышел,
- * статус бота, заявка) — беседе `dmg-ui`. Всё прочее — старому.
+ * по старой сессии отправителя. Участники групп школы — сообщества и
+ * студентов (вступил, вышел, статус бота, заявка) — беседе `dmg-ui`. Всё
+ * прочее — старому.
  */
 export class UpdateRoutes {
   constructor(
     private readonly dialogs: BridgeDialogs,
     private readonly community: string,
+    private readonly studentChat: string,
   ) {}
 
   owner(update: unknown): UpdateOwner {
     const parsed = UpdateRoutes.parse(update);
     if (parsed === undefined) return 'legacy';
-    const member = UpdateRoutes.memberChat(parsed);
-    if (member !== undefined && String(member) === this.community) {
-      return 'openSchool';
-    }
+    if (this.inSchool(UpdateRoutes.memberChat(parsed))) return 'openSchool';
     const press = parsed.callback_query;
     if (press !== undefined) {
       const legacy = typeof press.data === 'string' && press.data.includes(':');
@@ -83,15 +82,41 @@ export class UpdateRoutes {
 
   /**
    * Ключ общей очереди: чат сообщения или нажатия, у нажатия без сообщения —
-   * отправитель; у апдейта участников группы сообщества — её `chat.id`.
+   * отправитель; у апдейта участников группы школы — `chat.id` своей группы
+   * (очереди групп сообщества и студентов независимы).
    */
-  static chat(update: unknown, community: string): number | undefined {
+  static chat(
+    update: unknown,
+    community: string,
+    studentChat: string,
+  ): number | undefined {
     const parsed = UpdateRoutes.parse(update);
     if (parsed === undefined) return undefined;
     const member = UpdateRoutes.memberChat(parsed);
-    if (member !== undefined && String(member) === community) return member;
-    const press = parsed.callback_query;
-    return parsed.message?.chat.id ?? press?.message?.chat.id ?? press?.from.id;
+    if (member === undefined) {
+      const press = parsed.callback_query;
+      return (
+        parsed.message?.chat.id ?? press?.message?.chat.id ?? press?.from.id
+      );
+    }
+    return UpdateRoutes.inGroup(member, community, studentChat)
+      ? member
+      : undefined;
+  }
+
+  /** Группа школы — сообщества или студентов: сравнение точное, `String(id)`. */
+  private inSchool(member: number | undefined): boolean {
+    return UpdateRoutes.inGroup(member, this.community, this.studentChat);
+  }
+
+  private static inGroup(
+    member: number | undefined,
+    community: string,
+    studentChat: string,
+  ): boolean {
+    if (member === undefined) return false;
+    const handle = String(member);
+    return handle === community || handle === studentChat;
   }
 
   /** `chat.id` апдейта участников группы; других видов — `undefined`. */

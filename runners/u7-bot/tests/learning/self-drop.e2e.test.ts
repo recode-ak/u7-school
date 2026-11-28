@@ -18,19 +18,19 @@ import {
 /**
  * E2E самовыхода из учёбы (FR-4, восстановление интерактивности после
  * [7034c7e]): кнопка «🚪 Покинуть учёбу» в меню хаба → confirm-диалог →
- * UC dropStudent → студент abandoned, мягкий кик из TG-группы потока
- * (FR-6, событие StudentEvents.abandoned → InactivityStory).
+ * UC dropStudent → студент abandoned. Исключение из группы студентов по
+ * событию `student.abandoned` — реакция `dmg-ui`, её сценарий —
+ * `tests/e2e/streams-group.e2e.test.ts`.
  *
  * Фикстуры: студент tg 1003 → student f0f0f0f0 → поток e1e1e1e1
  * (active, TG-группа -1002222222222).
  */
-describe('E2E: Самовыход из учёбы (learning/hub, FR-4/FR-6)', () => {
+describe('E2E: Самовыход из учёбы (learning/hub, FR-4)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
   let student: U7BotActor;
 
   const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
-  const STREAM_GROUP_ID = -1002222222222;
 
   beforeAll(async () => {
     app = await createTestApp('learning-self-drop-e2e');
@@ -49,7 +49,7 @@ describe('E2E: Самовыход из учёбы (learning/hub, FR-4/FR-6)', ()
     await app.cleanup();
   });
 
-  test('сценарий из меню: Моя учёба → Покинуть учёбу → confirm → кик из группы', async () => {
+  test('сценарий из меню: Моя учёба → Покинуть учёбу → confirm → прощание', async () => {
     const tgId = student.user.view().telegramId;
 
     // 1. /start — главное меню, диалог открыт
@@ -70,23 +70,7 @@ describe('E2E: Самовыход из учёбы (learning/hub, FR-4/FR-6)', ()
     const leaveText = String(leaveResp.screen?.text);
     expect(leaveText).toContain('Ты покинул учёбу');
 
-    // 5. FR-6: студент мягко исключён из TG-группы потока (ban + unban);
-    // событие abandoned доставляется шиной после ответа UC — ждём кик
-    const deadline = Date.now() + 3000;
-    while (
-      Date.now() < deadline &&
-      !transport.api.kickedMembers.some((k) => k.telegramId === tgId)
-    ) {
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    const kicks = transport.api.kickedMembers.filter(
-      (k) => k.telegramId === tgId,
-    );
-    expect(kicks.length).toBe(1);
-    expect(Number(kicks[0]!.chatId)).toBe(STREAM_GROUP_ID);
-    expect(kicks[0]!.unbanned).toBe(true);
-
-    // 6. Студент переведён в abandoned (проверка через домен)
+    // 5. Студент переведён в abandoned (проверка через домен)
     const studentAfter = expectOk(
       await app.apiApp.dispatch(
         StreamModuleDef,

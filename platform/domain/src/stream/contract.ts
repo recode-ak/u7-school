@@ -10,11 +10,11 @@ export * from './status';
 export type { StreamView } from './stream/stream.ar';
 export { StreamErrors } from './stream/stream.errors';
 export { StreamEvents } from './stream/stream.events';
+export { AcceptGroupJoinUcDef } from './stream/uc/accept-group-join.uc';
 export { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 export { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 export { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
 export { CreateStreamUcDef } from './stream/uc/create-stream.uc';
-export { FindStreamByTelegramGroupUcDef } from './stream/uc/find-stream-by-telegram-group.uc';
 export {
   GetStreamUcDef,
   type StreamWithRights,
@@ -53,6 +53,7 @@ export type {
   StudentCard,
   TimeCategory,
 } from './student/student.types';
+export { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 export { CompleteStepUcDef } from './student/uc/complete-step.uc';
 export { CompleteStudentUcDef } from './student/uc/complete-student.uc';
 export { DropStudentUcDef } from './student/uc/drop-student.uc';
@@ -64,4 +65,10 @@ export {
   GetStudentProgressUcDef,
   type StudentProgress,
 } from './student/uc/get-student-progress.uc';
+export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+export {
+  type GroupExclusion,
+  STUDENT_GROUP_KEY,
+  type StudentGroupKey,
+} from './student-group.const';

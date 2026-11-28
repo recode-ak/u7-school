@@ -19,7 +19,7 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
   label: '✅ Вы записаны',
   description:
     'Подтверждение записи: название потока, дата начала и ссылка на группу из `GetStreamUcDef` — только для своей живой записи этого потока (`GetActiveStudentUcDef`).',
-  hint: 'Запись прошла: когда начинается учёба и где группа потока',
+  hint: 'Запись прошла: когда начинается учёба и где группа студентов',
   params: v.strictObject({
     streamId: F.uuid('потока'),
   }),

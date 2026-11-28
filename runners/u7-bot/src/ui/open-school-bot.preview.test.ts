@@ -34,6 +34,8 @@ import {
   StreamInviteScreenDef,
   StreamLeftScreenDef,
   StreamProgramScreenDef,
+  StudentGroupLeftNotificationDef,
+  StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyStalledNotificationDef,
@@ -261,6 +263,15 @@ describe('снимки примеров уведомлений набора', ()
     [StudentRemovedNotificationDef, 'otherStream'],
     [StudentLeftNotificationDef, 'left'],
     [StudentLeftNotificationDef, 'noName'],
+    [StudentGroupOutsiderNotificationDef, 'outsider'],
+    [StudentGroupOutsiderNotificationDef, 'noNick'],
+    [StudentGroupOutsiderNotificationDef, 'noProfile'],
+    [StudentGroupOutsiderNotificationDef, 'long'],
+    [StudentGroupOutsiderNotificationDef, 'markdown'],
+    [StudentGroupLeftNotificationDef, 'left'],
+    [StudentGroupLeftNotificationDef, 'noName'],
+    [StudentGroupLeftNotificationDef, 'long'],
+    [StudentGroupLeftNotificationDef, 'markdown'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, () => {
