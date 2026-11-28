@@ -97,7 +97,7 @@
 
 > **Р-10 упрощён (2026-11-28, spec):** одна группа студентов школы, без групп на поток — второй `Communities` и маршрутизатора по handle нет; задачи ниже бриф Ф6 переписывает под новую модель.
 
-- [ ] Task: s0 (flash) — выжимка фазы (вывод спайка Ф1, `controller.ts` `handleMessengerEvent`, `kickFromGroup`, `update-routes.ts`, `bot-dispatcher.ts`)
+- [x] Task: s0 (flash) — выжимка фазы (вывод спайка Ф1, `controller.ts` `handleMessengerEvent`, `kickFromGroup`, `update-routes.ts`, `bot-dispatcher.ts`)
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`): вступил студент — тишина; вступил посторонний — ментору (с именем профиля, без профиля — без имени); студент ушёл — ментору; исключение при любом уходе (сам, ментор, бездействие); повторный сигнал — один раз; сообщество школы — как раньше
 - [ ] Task: Реализация (`dmg-ui-author` flash; неясности спайка — Sonnet): манифест сообщества потоков, маршрутизатор по handle, UC под сигналы и `targets` исключения, события и уведомления ментору; маршрут апдейтов групп потоков в `dmg-ui` (`update-routes.ts`)
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus: сигналы группы, недоверенный ввод); правки «нужно» аудита — Sonnet
