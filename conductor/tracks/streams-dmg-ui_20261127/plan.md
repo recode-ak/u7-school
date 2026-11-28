@@ -72,7 +72,7 @@
 - [x] Task: Red (`dmg-test-designer` Sonnet `high`): без слова; верное; неверное с остатком; три неудачи — причина и «К потоку»; слово не в логе, oplog, снимке беседы и адресе; ментору — отказ в своём потоке; «Покинуть учёбу» с подтверждением `413ce78`
 - [x] Task: Домен D-DEBT-10 — правило `enrollStudent` (форма — Opus, реализация — flash); запись долга закрыть; политика `getActiveStudent`, мир c2, хэш входа `FileReplayStore` (О-1) `413ce78`
 - [x] Task: Реализация (`dmg-ui-author` flash): сторис `enrollInStream`, поле `F.sensitive`, счётчик в адресе (Р-7), «Вы записаны» со ссылкой на группу текстом; переход приглашения `courses` → запись (выход — из `LEGACY_EXIT_CODES`); якорь текста на экране записи — беседе `413ce78`
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus); правки «нужно» аудита — Sonnet, остальное — flash
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus); правки «нужно» аудита — Sonnet, остальное — flash (правки — flash: «нужно» аудита — одна ветка по решению Нурболата `q_2166fpc3wh`) `ce7194a` `3df3b52` `fc4e928`
     - вход аудита (ревью Ф2): `GetActiveStudentUcDef` — `policy: allowAll` на любой `userId`, с Ф2 ещё и `visible` — живая запись чужого человека по uuid; решить в домене (политика субъекта)
     - вход аудита (бриф Ф3): `GetStudentProgressUcDef` — `allowAll` на любой `studentId`, с Ф3 `visible` — прогресс чужого студента; **решено:** прогресс публичен, `allowAll` осознанно (Нурболат 2026-11-28, `q_5lcfz89kkv`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Запись и уход' (Protocol in workflow.md)
