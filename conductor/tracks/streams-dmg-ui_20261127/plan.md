@@ -110,7 +110,8 @@
 
 ## Фаза 7: Мост, удаление, итог
 
-- [ ] Task: s0 (flash) — выжимка фазы: таблица TST-08 по 18 файлам, собирающим контроллер, и 6 e2e потоков
+- [x] Task: s0 (flash) — выжимка фазы: таблица TST-08 по 17 тестовым файлам, собирающим контроллер (+ `create-ui-app.ts`), и e2e потоков — [slices/s0-f7.md](./slices/s0-f7.md)
+- [x] Task: Бриф Ф7 (`dmg-tech-lead` Sonnet `high`, читает s0); приёмка — Opus (П-7, П-9 с правкой; О-1 — `q_ox6994lri4`, ждёт Нурболата; О-2 → A) — [slices/f7.md](./slices/f7.md)
 - [ ] Task: Мост — red (`dmg-test-designer` Sonnet), реализация (`dmg-ui-author` flash): входы старых кодов (каталог, карточка, программа, детали, запись, уход, снятие) → ближайший экран; выходы «👥 Студенты», «⬅️ К моим потокам»; `/link`; в `mentor` — удалить `ViewStreamMentorStory`, `ActivateStreamStory` с тестами, кнопки «Мои потоки» и «К потоку» — на код карточки (Р-13)
 - [ ] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/`
 - [ ] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление
