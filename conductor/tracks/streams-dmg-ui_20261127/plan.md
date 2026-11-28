@@ -81,7 +81,7 @@
 
 ## Фаза 5: Уведомления о бездействии
 
-- [ ] Task: s0 (flash) — выжимка фазы (`inactivity.story.ts`, события `student.*`, `ListCourseMentorsUcDef`)
+- [~] Task: s0 (flash) — выжимка фазы (`inactivity.story.ts`, события `student.*`, `ListCourseMentorsUcDef`) — [slices/s0-f5.md](./slices/s0-f5.md)
 - [ ] Task: Домен: query UC «ментор потока» (`system`) — форма Opus, реализация и тесты flash по образцу
 - [ ] Task: Red (`dmg-test-designer` Sonnet): четыре уведомления Р-5 (примеры, снимки, получатели; без Telegram — пропуск; отказ UC — `warn`), экран кандидата (свежие дни, снятие с подтверждением → карточка); e2e «job → событие → уведомление» на `BridgeWorld`
 - [ ] Task: Реализация (`dmg-ui-author` flash): сторис `manageStream`, `NotificationDef` ×4; старый `InactivityStory` — не трогать (Ф7), дубль доставки — отключить в той же фазе
