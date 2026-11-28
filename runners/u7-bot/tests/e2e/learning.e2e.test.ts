@@ -712,7 +712,7 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
     expect(Screen.of(back).texts()).toContain('▶️ Начать учёбу');
   });
 
-  test('P3-31: «Да, покинуть» — экран ухода, abandoned, кик из группы и уведомление ментору', async () => {
+  test('P3-31: «Да, покинуть» — экран ухода, abandoned и кик из группы', async () => {
     const tgId = TG.drop;
     await openHub(tgId);
     await stand.transport.press(tgId, 'Покинуть учёбу');
@@ -731,12 +731,7 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
     expect(String(kick.chatId)).toBe(STREAM_GROUP_ID);
     expect(kick.unbanned).toBe(true);
 
-    const notice = await waitFor('уведомление ментору об уходе', () =>
-      stand.transport.api.sentMessages.find(
-        (m) => m.telegramId === MENTOR_TG && m.text.includes('покинул учёбу'),
-      ),
-    );
-    expect(notice.text).toContain('по собственному желанию');
+    // Уведомление ментору о самовыходе — `streams-inactivity.e2e` (самовыход).
   });
 
   test('P3-34: уход студента с итоговым статусом — отказ «Нельзя снять студента с учёбы»', async () => {

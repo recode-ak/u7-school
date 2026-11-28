@@ -1,0 +1,27 @@
+import type { StudentEvents } from '@u7-scl/domain/stream/contract';
+import {
+  StreamCardScreenDef,
+  type StudyStalledNotificationDef,
+} from '@u7-scl/ui';
+import { type EventOf, ok } from 'dmg-core';
+import {
+  type Address,
+  NotificationCode,
+  type NotificationLoadContext,
+} from 'dmg-ui';
+
+type Note = typeof StudyStalledNotificationDef;
+type Payload = EventOf<typeof StudentEvents.inactivityWarning>['payload'];
+
+/** Код `studyStalled`: дни — из payload события, чтений нет; ссылка — карточка потока из payload. */
+export class StudyStalledNotificationCode extends NotificationCode<Note> {
+  override async load({ payload }: NotificationLoadContext<Note>) {
+    const warned = payload as Payload;
+    return ok({ days: warned.days });
+  }
+
+  override links(_data: unknown, payload: unknown): readonly Address[] {
+    const warned = payload as Payload;
+    return [StreamCardScreenDef.at({ streamId: warned.streamId })];
+  }
+}

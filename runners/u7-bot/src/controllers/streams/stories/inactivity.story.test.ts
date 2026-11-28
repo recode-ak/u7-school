@@ -12,7 +12,6 @@ import type {
 } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import type { MdText } from '../../../shared/markdown';
-import { assertMarkdownV2Safe } from '../../../shared/markdown-validator';
 import {
   dmgDispatch,
   refuse,
@@ -65,43 +64,6 @@ const PROFILES: Record<string, UserView | undefined> = {
     telegramId: 1004,
   },
 };
-
-function makeWarningEvent(
-  overrides: Partial<
-    EventOf<typeof StudentEvents.inactivityWarning>['payload']
-  > = {},
-) {
-  return envelopeOf(
-    StudentEvents.inactivityWarning,
-    {
-      studentId: STUDENT_ID,
-      userId: STUDENT_USER_ID,
-      streamId: STREAM_ID,
-      days: 5,
-      ...overrides,
-    },
-    { aggregateId: STUDENT_ID },
-  );
-}
-
-function makeCandidateEvent(
-  overrides: Partial<
-    EventOf<typeof StudentEvents.inactivityRemoveCandidate>['payload']
-  > = {},
-) {
-  return envelopeOf(
-    StudentEvents.inactivityRemoveCandidate,
-    {
-      studentId: STUDENT_ID,
-      userId: STUDENT_USER_ID,
-      streamId: STREAM_ID,
-      days: 7,
-      wasWarned: false,
-      ...overrides,
-    },
-    { aggregateId: STUDENT_ID },
-  );
-}
 
 function makeAbandonedEvent(
   overrides: Partial<EventOf<typeof StudentEvents.abandoned>['payload']> = {},
@@ -228,175 +190,13 @@ function setupStory(
 describe('InactivityStory', () => {
   // ── Подписки ──
 
-  test('подписки на FQN Def, legacy-имён student.* нет', () => {
+  test('подписка одна — abandoned (кик); уведомления о бездействии — dmg-ui', () => {
     const { story } = setupStory();
-    const names = story
-      .getEventSubscriptions()
-      .map((s) => s.def.name)
-      .sort();
-    expect(names).toEqual(
-      [
-        StudentEvents.abandoned.name,
-        StudentEvents.inactivityRemoveCandidate.name,
-        StudentEvents.inactivityWarning.name,
-      ].sort(),
-    );
-    expect(names.some((n) => n.startsWith('student.'))).toBe(false);
+    const names = story.getEventSubscriptions().map((s) => s.def.name);
+    expect(names).toEqual([StudentEvents.abandoned.name]);
   });
 
-  // ── Предупреждение студенту (FR-1, 5+ дней) ──
-
-  test('warning → студенту invite с кнопкой «🚪 Покинуть учёбу»', async () => {
-    const { story, invites, notifies } = setupStory();
-
-    await subscriptionOf(story, StudentEvents.inactivityWarning.name).handle(
-      makeWarningEvent() as never,
-    );
-
-    // Кнопочный проактив — канал invite (не notify)
-    expect(notifies).toHaveLength(0);
-    expect(invites).toHaveLength(1);
-    expect(invites[0]?.telegramId).toBe(1003);
-    const text = String(invites[0]?.payload.text);
-    expect(text).toContain('5 дней');
-    expect(text).toContain('снять тебя с учёбы');
-    expect(text).not.toContain('/start');
-    // Кнопка самовыхода: в drop-student confirm этой же стори
-    const btns = invites[0]?.payload.keyboard.rows.flat() ?? [];
-    expect(btns).toHaveLength(1);
-    expect(btns[0]?.text).toBe('🚪 Покинуть учёбу');
-    // Полный путь (кросс-диалоговый invite-канал, как в Routes.stream)
-    expect(btns[0]?.code).toBe(
-      'stream:inactivity:drop-student:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    );
-  });
-
-  test('warning: текст валиден для MarkdownV2', async () => {
-    const { story, invites } = setupStory();
-
-    await subscriptionOf(story, StudentEvents.inactivityWarning.name).handle(
-      makeWarningEvent() as never,
-    );
-
-    expect(() =>
-      assertMarkdownV2Safe(String(invites[0]?.payload.text)),
-    ).not.toThrow();
-  });
-
-  test.each([
-    ['профиля нет', {}],
-    ['профиль недоступен', { [STUDENT_USER_ID]: undefined }],
-  ])('%s — пропуск без исключения и без отправки', async (_, profiles) => {
-    const { story, invites } = setupStory({ profiles });
-
-    await subscriptionOf(story, StudentEvents.inactivityWarning.name).handle(
-      makeWarningEvent() as never,
-    );
-
-    expect(invites).toHaveLength(0);
-  });
-
-  // ── Уведомление ментору (FR-1, 7+ дней) ──
-
-  test('candidate → ментору invite с кнопкой «⚠️ Снять с учёбы»', async () => {
-    const { story, invites, notifies } = setupStory();
-
-    await subscriptionOf(
-      story,
-      StudentEvents.inactivityRemoveCandidate.name,
-    ).handle(makeCandidateEvent() as never);
-
-    // Кнопочный проактив — канал invite (не notify)
-    expect(notifies).toHaveLength(0);
-    expect(invites).toHaveLength(1);
-    expect(invites[0]?.telegramId).toBe(1004);
-    const text = String(invites[0]?.payload.text);
-    // доменные данные экранированы md-интерполяцией — литерал без спецсимволов
-    expect(text).toContain('Иван Студент');
-    expect(text).toContain('JS Core — Поток 2');
-    expect(text).toContain('7 дней');
-    expect(text).not.toContain('ранее отправлены');
-    expect(text).not.toContain('Действия по студенту');
-    // Кнопка снятия: в mark-abandoned confirm этой же стори
-    const btns = invites[0]?.payload.keyboard.rows.flat() ?? [];
-    expect(btns).toHaveLength(1);
-    expect(btns[0]?.text).toBe('⚠️ Снять с учёбы');
-    expect(btns[0]?.code).toBe(
-      'stream:inactivity:mark-abandoned:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    );
-  });
-
-  test('candidate с wasWarned → строка «уведомления были ранее отправлены»', async () => {
-    const { story, invites } = setupStory();
-
-    await subscriptionOf(
-      story,
-      StudentEvents.inactivityRemoveCandidate.name,
-    ).handle(makeCandidateEvent({ wasWarned: true }) as never);
-
-    const text = String(invites[0]?.payload.text);
-    expect(text).toContain('Уведомления были ранее отправлены');
-    expect(() => assertMarkdownV2Safe(text)).not.toThrow();
-  });
-
-  test('candidate: имя не резолвится → fallback, первые 8 символов userId', async () => {
-    const { story, invites } = setupStory();
-
-    await subscriptionOf(
-      story,
-      StudentEvents.inactivityRemoveCandidate.name,
-    ).handle(
-      makeCandidateEvent({
-        userId: '99999999-9999-4999-8999-999999999999',
-      }) as never,
-    );
-
-    const text = String(invites[0]?.payload.text);
-    expect(text).toContain('99999999');
-    expect(() => assertMarkdownV2Safe(text)).not.toThrow();
-  });
-
-  test('candidate: поток недоступен — ментор неизвестен, отправки нет', async () => {
-    const { story, invites } = setupStory({ stream: 'missing' });
-
-    await subscriptionOf(
-      story,
-      StudentEvents.inactivityRemoveCandidate.name,
-    ).handle(makeCandidateEvent() as never);
-
-    expect(invites).toHaveLength(0);
-  });
-
-  test('candidate: профиль ментора недоступен — отправки нет', async () => {
-    const { story, invites } = setupStory({
-      profiles: {
-        [STUDENT_USER_ID]: studentProfile,
-        [MENTOR_USER_ID]: undefined,
-      },
-    });
-
-    await subscriptionOf(
-      story,
-      StudentEvents.inactivityRemoveCandidate.name,
-    ).handle(makeCandidateEvent() as never);
-
-    expect(invites).toHaveLength(0);
-  });
-
-  // ── События ухода (кик; текстовые уведомления — в UC) ──
-
-  test('abandoned → мягкий кик из группы потока (FR-6)', async () => {
-    const { story, kicks } = setupStory({
-      streamOverrides: { telegramGroupId: GROUP_ID },
-    });
-
-    await subscriptionOf(story, StudentEvents.abandoned.name).handle(
-      makeAbandonedEvent() as never,
-    );
-
-    expect(kicks).toHaveLength(1);
-    expect(kicks[0]).toEqual({ groupId: GROUP_ID, userId: 1003 });
-  });
+  // ── Уход из учёбы: только кик (тексты — уведомления dmg-ui) ──
 
   test('abandoned: у потока нет группы — кик не вызывается, ошибок нет', async () => {
     const { story, kicks } = setupStory();
@@ -435,8 +235,9 @@ describe('InactivityStory', () => {
     expect(kicks).toHaveLength(0);
   });
 
-  test('abandoned: профиль студента недоступен — уведомление невозможно', async () => {
-    const { story, kicks, notifies } = setupStory({
+  test('abandoned: профиль студента недоступен — кик не вызывается, сторис ничего не шлёт', async () => {
+    const { story, kicks, notifies, invites } = setupStory({
+      streamOverrides: { telegramGroupId: GROUP_ID },
       profiles: { [STUDENT_USER_ID]: undefined },
     });
 
@@ -446,63 +247,39 @@ describe('InactivityStory', () => {
 
     expect(kicks).toHaveLength(0);
     expect(notifies).toHaveLength(0);
+    expect(invites).toHaveLength(0);
   });
 
-  test('abandoned: self — ментору notify kind info «покинул учёбу … по собственному желанию»', async () => {
-    const { story, notifies } = setupStory();
+  test.each([
+    ['self', 'voluntary'],
+    ['mentor', 'inactivity'],
+    ['mentor', 'by_mentor'],
+  ] as const)(
+    'abandoned: %s + %s — кик есть, сторис ничего не шлёт',
+    async (who, cause) => {
+      const { story, notifies, invites, kicks } = setupStory({
+        streamOverrides: { telegramGroupId: GROUP_ID },
+      });
 
-    await subscriptionOf(story, StudentEvents.abandoned.name).handle(
-      makeAbandonedEvent() as never,
-    );
+      await subscriptionOf(story, StudentEvents.abandoned.name).handle(
+        makeAbandonedEvent({ who, cause }) as never,
+      );
 
-    expect(notifies).toHaveLength(1);
-    expect(notifies[0]?.telegramId).toBe(1004);
-    expect(notifies[0]?.payload.kind).toBe('info');
-    const text = String(notifies[0]?.payload.text);
-    expect(text).toContain('Иван Студент');
-    expect(text).toContain('покинул учёбу');
-    expect(text).toContain('JS Core — Поток 2');
-    expect(text).toContain('по собственному желанию');
-  });
+      expect(kicks).toEqual([{ groupId: GROUP_ID, userId: 1003 }]);
+      expect(notifies).toHaveLength(0);
+      expect(invites).toHaveLength(0);
+    },
+  );
 
-  test('abandoned: mentor + inactivity — студенту notify kind warn «снят с учёбы … за бездействие»', async () => {
-    const { story, notifies } = setupStory();
-
-    await subscriptionOf(story, StudentEvents.abandoned.name).handle(
-      makeAbandonedEvent({ who: 'mentor', cause: 'inactivity' }) as never,
-    );
-
-    expect(notifies).toHaveLength(1);
-    expect(notifies[0]?.telegramId).toBe(1003);
-    expect(notifies[0]?.payload.kind).toBe('warn');
-    const text = String(notifies[0]?.payload.text);
-    expect(text).toContain('снят с учёбы');
-    expect(text).toContain('за бездействие');
-    expect(text).toContain('JS Core — Поток 2');
-  });
-
-  test('abandoned: mentor + by_mentor — студенту текста нет (Т6), кик есть', async () => {
-    const { story, notifies, kicks } = setupStory({
-      streamOverrides: { telegramGroupId: GROUP_ID },
-    });
-
-    await subscriptionOf(story, StudentEvents.abandoned.name).handle(
-      makeAbandonedEvent({ who: 'mentor', cause: 'by_mentor' }) as never,
-    );
-
-    expect(notifies).toHaveLength(0);
-    expect(kicks).toHaveLength(1);
-  });
-
-  test('abandoned: поток недоступен — уведомления и кика нет, исключения нет', async () => {
+  test('abandoned: поток недоступен — кика нет, исключения нет', async () => {
     const { story, notifies, kicks } = setupStory({ stream: 'missing' });
 
     await subscriptionOf(story, StudentEvents.abandoned.name).handle(
       makeAbandonedEvent() as never,
     );
 
-    expect(notifies).toHaveLength(0);
     expect(kicks).toHaveLength(0);
+    expect(notifies).toHaveLength(0);
   });
 
   // ── Callback: кнопочные сценарии (FR-4/FR-5) ──

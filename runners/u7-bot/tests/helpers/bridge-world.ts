@@ -164,16 +164,26 @@ export class BridgeWorld {
     private readonly running: BotProcess,
   ) {}
 
-  /** Мир над временной копией фикстур (`world` — по умолчанию `core-education`); `dev` — чат подмены личности. */
+  /**
+   * Мир над временной копией фикстур (`world` — по умолчанию `core-education`);
+   * `dev` — чат подмены личности; `clock` — управляемые часы (`world.app.clock`),
+   * старт с якоря мира, если `startAt` не задан.
+   */
   static async create(
     tag: string,
     options: {
       readonly dev?: number;
       readonly world?: string | WorldDefinition;
+      readonly clock?: { readonly startAt?: number | Date };
     } = {},
   ): Promise<BridgeWorld> {
     const parts: WorldParts = {
-      app: await createTestApp(tag, options.world),
+      app:
+        options.clock === undefined
+          ? await createTestApp(tag, options.world)
+          : await createTestApp(tag, options.world, {
+              clock: options.clock,
+            }),
       api: new MemoryBotApi(),
       updates: new TestUpdates(),
       logger: new MemoryLogger(),

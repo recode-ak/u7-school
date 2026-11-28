@@ -4,6 +4,12 @@ import { StreamCatalogScreenDef } from './browse-streams/stream-catalog.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
 import { StreamEnrollScreenDef } from './enroll-in-stream/stream-enroll.screen';
 import { StreamEnrolledScreenDef } from './enroll-in-stream/stream-enrolled.screen';
+import { CandidateNoticeNotificationDef } from './manage-stream/candidate-notice.notification';
+import { ManageStreamStoryDef } from './manage-stream/manage-stream.story';
+import { RemoveCandidateScreenDef } from './manage-stream/remove-candidate.screen';
+import { StudentLeftNotificationDef } from './manage-stream/student-left.notification';
+import { StudentRemovedNotificationDef } from './manage-stream/student-removed.notification';
+import { StudyStalledNotificationDef } from './manage-stream/study-stalled.notification';
 import { ProgramLessonScreenDef } from './view-stream/program-lesson.screen';
 import { ProgramProjectScreenDef } from './view-stream/program-project.screen';
 import { ProgramStepScreenDef } from './view-stream/program-step.screen';
@@ -31,15 +37,21 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamEnrollScreenDef,
     StreamEnrolledScreenDef,
     StreamLeftScreenDef,
+    RemoveCandidateScreenDef,
     // gen:screens
   ],
   stories: [
     BrowseStreamsStoryDef,
     ViewStreamStoryDef,
     EnrollInStreamStoryDef,
+    ManageStreamStoryDef,
     // gen:stories
   ],
   notifications: [
+    StudyStalledNotificationDef,
+    CandidateNoticeNotificationDef,
+    StudentRemovedNotificationDef,
+    StudentLeftNotificationDef,
     // gen:notifications
   ],
 });

@@ -53,6 +53,12 @@ export { StreamCatalogScreenDef } from './streams/browse-streams/stream-catalog.
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
 export { StreamEnrollScreenDef } from './streams/enroll-in-stream/stream-enroll.screen';
 export { StreamEnrolledScreenDef } from './streams/enroll-in-stream/stream-enrolled.screen';
+export { CandidateNoticeNotificationDef } from './streams/manage-stream/candidate-notice.notification';
+export { ManageStreamStoryDef } from './streams/manage-stream/manage-stream.story';
+export { RemoveCandidateScreenDef } from './streams/manage-stream/remove-candidate.screen';
+export { StudentLeftNotificationDef } from './streams/manage-stream/student-left.notification';
+export { StudentRemovedNotificationDef } from './streams/manage-stream/student-removed.notification';
+export { StudyStalledNotificationDef } from './streams/manage-stream/study-stalled.notification';
 export { ENROLL_ATTEMPTS_LIMIT } from './streams/shared/enroll-data';
 export type { ProgramPlaceData } from './streams/shared/program-data';
 export { StreamsUiModuleDef } from './streams/streams.ui-module';

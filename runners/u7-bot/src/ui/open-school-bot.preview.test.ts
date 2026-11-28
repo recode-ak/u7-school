@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { REVIEW_TEXT_MAX_LENGTH } from '@u7-scl/domain/peer-review/contract';
 import {
+  CandidateNoticeNotificationDef,
   CourseCardScreenDef,
   CourseWishScreenDef,
   LessonCardScreenDef,
@@ -13,6 +14,7 @@ import {
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
   ProjectCardScreenDef,
+  RemoveCandidateScreenDef,
   ReviewCampaignScreenDef,
   ReviewGuideScreenDef,
   ReviewHubScreenDef,
@@ -32,6 +34,9 @@ import {
   StreamInviteScreenDef,
   StreamLeftScreenDef,
   StreamProgramScreenDef,
+  StudentLeftNotificationDef,
+  StudentRemovedNotificationDef,
+  StudyStalledNotificationDef,
   SubjectInvitedNotificationDef,
   WishConfirmedNotificationDef,
   WishInvitedNotificationDef,
@@ -217,6 +222,11 @@ describe('снимки примеров экранов набора', () => {
     [ScopeReviewsScreenDef, 'toClassmate'],
     [ScopeReviewsScreenDef, 'toStudent'],
     [ScopeReviewsScreenDef, 'unknownNames'],
+    [RemoveCandidateScreenDef, 'candidate'],
+    [RemoveCandidateScreenDef, 'viewer'],
+    [RemoveCandidateScreenDef, 'alreadyGone'],
+    [RemoveCandidateScreenDef, 'noName'],
+    [RemoveCandidateScreenDef, 'long'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -241,6 +251,16 @@ describe('снимки примеров уведомлений набора', ()
     [ReviewReceivedNotificationDef, 'student'],
     [ReviewReceivedNotificationDef, 'mentor'],
     [ReviewReceivedNotificationDef, 'noName'],
+    [StudyStalledNotificationDef, 'first'],
+    [StudyStalledNotificationDef, 'repeat'],
+    [CandidateNoticeNotificationDef, 'candidate'],
+    [CandidateNoticeNotificationDef, 'neverWarned'],
+    [CandidateNoticeNotificationDef, 'noName'],
+    [CandidateNoticeNotificationDef, 'long'],
+    [StudentRemovedNotificationDef, 'removed'],
+    [StudentRemovedNotificationDef, 'otherStream'],
+    [StudentLeftNotificationDef, 'left'],
+    [StudentLeftNotificationDef, 'noName'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, () => {

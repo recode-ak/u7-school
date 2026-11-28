@@ -17,34 +17,20 @@ import type {
   UiEventSubscription,
 } from '../../../legacy-ui';
 import { eventSubscription } from '../../../legacy-ui';
-import {
-  type MdText,
-  md,
-  mdJoin,
-  mdRaw,
-  safeConvert,
-} from '../../../shared/markdown';
+import { md } from '../../../shared/markdown';
 import { Routes } from '../../shared/routes';
 
-/**
- * События студента — конверты DMG, `payload` — по схеме события.
- */
-export type StudentInactivityWarningEvent = EnvelopeOf<
-  typeof StudentEvents.inactivityWarning
->;
-export type StudentInactivityRemoveCandidateEvent = EnvelopeOf<
-  typeof StudentEvents.inactivityRemoveCandidate
->;
+/** Конверт DMG события ухода студента: `payload` — по схеме события. */
 export type StudentAbandonedEvent = EnvelopeOf<typeof StudentEvents.abandoned>;
 
-/** Профиль пользователя в части, нужной уведомлениям. */
+/** Профиль пользователя в части, нужной кику из группы потока. */
 type Profile = { name: string; telegramId?: number };
 
 /**
- * Проактивные уведомления о бездействии и уходе из учёбы: события Job
- * `inactivitySweep` и агрегата Student (FQN Def). Адрес получателя событие
- * не несёт: telegramId — по профилю через legacy `get-user`, ментор —
- * `getStream(streamId).mentorId`; нажатия обрабатывает handleCallback.
+ * Кик из группы потока по `abandoned` — `dmg-ui` его не делает;
+ * `handleCallback` принимает старые кнопки `stream:inactivity:*` из прошлых
+ * сообщений. Уведомления о бездействии и уходе — `dmg-ui` (сторис
+ * `manageStream`).
  */
 export class InactivityStory extends U7BotUiStory {
   readonly name = 'inactivity';
@@ -53,111 +39,19 @@ export class InactivityStory extends U7BotUiStory {
 
   override getEventSubscriptions(): UiEventSubscription[] {
     return [
-      eventSubscription(StudentEvents.inactivityWarning, (event) =>
-        this.#handleWarningEvent(event),
-      ),
-      eventSubscription(StudentEvents.inactivityRemoveCandidate, (event) =>
-        this.#handleCandidateEvent(event),
-      ),
       eventSubscription(StudentEvents.abandoned, (event) =>
         this.#handleAbandonedEvent(event),
       ),
     ];
   }
 
-  /** Предупреждение студенту о бездействии (ступень 5+ дней, FR-1). */
-  async #handleWarningEvent(
-    event: StudentInactivityWarningEvent,
-  ): Promise<void> {
-    const { studentId, userId, days } = event.payload;
-
-    const telegramId = await this.#resolveTelegramId(userId);
-    if (telegramId === undefined) {
-      this.logger?.warn(
-        this.name,
-        'Предупреждение о бездействии не отправлено: нет telegramId студента',
-        { userId },
-      );
-      return;
-    }
-
-    await this.proactiveSender.invite(telegramId, {
-      text: mdJoin([
-        md`⏳ *Учёба стоит*`,
-        md``,
-        md`Ты не занимаешься уже ${this.#pluralizeDays(days)}\\.`,
-        md``,
-        md`Если бездействие продлится больше недели, ментор может снять тебя с учёбы за бездействие\\.`,
-      ]),
-      keyboard: this.kb([
-        [
-          this.btn(
-            '🚪 Покинуть учёбу',
-            Routes.stream.inactivityDrop(studentId),
-          ),
-        ],
-      ]),
-    });
-  }
-
-  /** Уведомление ментору о кандидате на снятие с учёбы (ступень 7+ дней). */
-  async #handleCandidateEvent(
-    event: StudentInactivityRemoveCandidateEvent,
-  ): Promise<void> {
-    const { studentId, userId, streamId, days, wasWarned } = event.payload;
-
-    const stream = await this.#resolveStream(streamId);
-    if (!stream) {
-      this.logger?.warn(
-        this.name,
-        'Уведомление ментору не отправлено: поток недоступен',
-        { streamId },
-      );
-      return;
-    }
-    const [studentName, mentorTelegramId] = await Promise.all([
-      this.#resolveName(userId),
-      this.#resolveTelegramId(stream.mentorId),
-    ]);
-    if (mentorTelegramId === undefined) {
-      this.logger?.warn(
-        this.name,
-        'Уведомление ментору не отправлено: нет telegramId ментора',
-        { mentorId: stream.mentorId },
-      );
-      return;
-    }
-    const streamTitle = stream.title;
-
-    const lines: MdText[] = [
-      md`🛑 *Кандидат на снятие с учёбы*`,
-      md``,
-      md`Студент *${studentName}* из группы «${streamTitle}» не занимался ${this.#pluralizeDays(days)}\\.`,
-    ];
-    if (wasWarned) {
-      lines.push(md``, md`ℹ️ Уведомления были ранее отправлены студенту\\.`);
-    }
-
-    await this.proactiveSender.invite(mentorTelegramId, {
-      text: mdJoin(lines),
-      keyboard: this.kb([
-        [
-          this.btn(
-            '⚠️ Снять с учёбы',
-            Routes.stream.inactivityMarkAbandoned(studentId),
-          ),
-        ],
-      ]),
-    });
-  }
-
   /**
    * Уход из учёбы: мягкий кик из Telegram-группы потока (FR-6) для любого
-   * ухода; текст — самовыход ментору, снятие по бездействию студенту.
-   * Поток недоступен — ничего не делаем (предупреждение в лог).
+   * ухода. Поток недоступен — ничего не делаем (предупреждение в лог).
+   * Тексты уведомлений здесь не отправляются: их дело — `dmg-ui`.
    */
   async #handleAbandonedEvent(event: StudentAbandonedEvent): Promise<void> {
-    const { userId, streamId, who, cause } = event.payload;
+    const { userId, streamId } = event.payload;
 
     const [stream, student] = await Promise.all([
       this.#resolveStream(streamId),
@@ -179,44 +73,6 @@ export class InactivityStory extends U7BotUiStory {
         student.telegramId,
       );
     }
-
-    if (who === 'self') {
-      const name = student?.name ?? userId.slice(0, 8);
-      await this.#notify(
-        stream.mentorId,
-        `🚪 Студент ${name} покинул учёбу с потока «${stream.title}» по собственному желанию.`,
-        'info',
-      );
-      return;
-    }
-    if (cause === 'inactivity') {
-      await this.#notify(
-        userId,
-        `Ты снят с учёбы с потока «${stream.title}» за бездействие и исключён из его группы. Прогресс сохранён — если захочешь вернуться, напиши ментору потока.`,
-        'warn',
-      );
-    }
-  }
-
-  /** Текст пользователю по uuid (адрес — профиль); нет адреса — пропуск с warn. */
-  async #notify(
-    userId: string,
-    text: string,
-    kind: 'info' | 'warn',
-  ): Promise<void> {
-    const telegramId = await this.#resolveTelegramId(userId);
-    if (telegramId === undefined) {
-      this.logger?.warn(
-        this.name,
-        'Уведомление не отправлено: нет telegramId получателя',
-        { userId },
-      );
-      return;
-    }
-    await this.proactiveSender.notify(telegramId, {
-      text: mdRaw(safeConvert(text)),
-      kind,
-    });
   }
 
   // ── Callback ──
@@ -358,11 +214,6 @@ export class InactivityStory extends U7BotUiStory {
     return (await this.#resolveProfile(userId))?.name ?? userId.slice(0, 8);
   }
 
-  /** telegramId пользователя по uuid. */
-  async #resolveTelegramId(userId: string): Promise<number | undefined> {
-    return (await this.#resolveProfile(userId))?.telegramId;
-  }
-
   /** Поток по id (undefined, если недоступен). */
   async #resolveStream(streamId: string): Promise<StreamView | undefined> {
     try {
@@ -374,20 +225,5 @@ export class InactivityStory extends U7BotUiStory {
     } catch {
       return undefined;
     }
-  }
-
-  /** Склоняет «N дней» (1 день, 2 дня, 5 дней). */
-  #pluralizeDays(n: number): string {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    const word =
-      mod100 >= 11 && mod100 <= 19
-        ? 'дней'
-        : mod10 === 1
-          ? 'день'
-          : mod10 >= 2 && mod10 <= 4
-            ? 'дня'
-            : 'дней';
-    return `${n} ${word}`;
   }
 }

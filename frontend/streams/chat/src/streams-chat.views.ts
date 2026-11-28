@@ -3,6 +3,11 @@ import { ChatViews } from 'dmg-ui/chat-ui';
 import { StreamCatalogView } from './browse-streams/stream-catalog.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
+import { CandidateNoticeView } from './manage-stream/candidate-notice.view';
+import { RemoveCandidateView } from './manage-stream/remove-candidate.view';
+import { StudentLeftView } from './manage-stream/student-left.view';
+import { StudentRemovedView } from './manage-stream/student-removed.view';
+import { StudyStalledView } from './manage-stream/study-stalled.view';
 import { ProgramLessonView } from './view-stream/program-lesson.view';
 import { ProgramProjectView } from './view-stream/program-project.view';
 import { ProgramStepView } from './view-stream/program-step.view';
@@ -24,5 +29,10 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StreamEnrollView,
   StreamEnrolledView,
   StreamLeftView,
+  RemoveCandidateView,
+  StudyStalledView,
+  CandidateNoticeView,
+  StudentRemovedView,
+  StudentLeftView,
   // gen:views
 ]);

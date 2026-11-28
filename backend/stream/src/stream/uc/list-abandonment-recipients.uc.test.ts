@@ -12,9 +12,8 @@ import {
 } from './stream-uc.fixture';
 
 // Кого известить об уходе студента: правило пропуска — в домене
-// (`AbandonmentRecipientsDqs`), UC только находит поток и отдаёт ответ.
-// `self + voluntary` — ментору, `mentor + inactivity` — студенту, остальное
-// и отсутствие потока — никому.
+// (`AbandonmentRecipientsDqs`, его тест — там же), UC только находит поток и
+// отдаёт ответ; здесь — один сквозной случай и отказы.
 
 const S = (n: number) =>
   `0b6f2c1e-8a4d-4f3b-9c2e-${String(n).padStart(12, '0')}`;
@@ -44,20 +43,6 @@ describe('ListAbandonmentRecipientsUc', () => {
     expect(expectOk(await ask({ who: 'self', cause: 'voluntary' }))).toEqual([
       { mentorId: MENTOR_ID },
     ]);
-  });
-
-  it('mentor + inactivity — адресат сам студент из входа', async () => {
-    expect(expectOk(await ask({ who: 'mentor', cause: 'inactivity' }))).toEqual(
-      [{ userId: USER }],
-    );
-  });
-
-  it.each([
-    ['mentor', 'by_mentor'],
-    ['self', 'inactivity'],
-    ['self', 'by_mentor'],
-  ] as const)('%s + %s — сообщать некому', async (who, cause) => {
-    expect(expectOk(await ask({ who, cause }))).toEqual([]);
   });
 
   it('потока нет — пусто, даже когда по таблице адресат был бы ментор', async () => {

@@ -19,6 +19,7 @@ export const MarkAbandonedUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canMarkAbandoned,
+  visible: true,
   input: v.object({
     streamId: F.uuid('потока'),
     studentId: F.uuid('записи студента'),

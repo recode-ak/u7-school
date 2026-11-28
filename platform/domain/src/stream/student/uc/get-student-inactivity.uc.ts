@@ -18,6 +18,7 @@ export const GetStudentInactivityUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: allowAll,
+  visible: true,
   input: v.object({
     streamId: F.uuid('потока'),
     studentId: F.uuid('записи студента'),

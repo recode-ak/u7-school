@@ -6,14 +6,10 @@ import { StreamState } from '../stream.state';
 const { entries } = StreamState;
 
 /**
- * Адресаты уведомления об уходе студента с потока: правило пропуска решает
- * `AbandonmentRecipientsDqs` по инициатору и причине ухода, поэтому выход —
- * массив объектов для получателей `from: 'query'` в `dmg-ui`. Пустой ответ —
- * сообщать некому; поля адресатов необязательны: вид уведомления берёт своё
- * (`mentorId` или `userId`), а идентификатор студента выдаётся только когда
- * адресат — он сам.
+ * Адресаты уведомления об уходе студента — массив объектов для получателей
+ * `from: 'query'` в `dmg-ui`; пустой ответ — сообщать некому.
  *
- * `allowAll`: ответ не зависит от субъекта, вызывающий — только система.
+ * @see AbandonmentRecipientsDqs
  */
 export const ListAbandonmentRecipientsUcDef = UseCaseDef.define({
   name: 'listAbandonmentRecipients',

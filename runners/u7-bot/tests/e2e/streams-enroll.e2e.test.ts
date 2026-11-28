@@ -203,7 +203,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(await studentOf(world, MENTOR_TG)).toBeUndefined();
   });
 
-  test('5. «Покинуть учёбу»: подтверждение, «Да» — прощание, студент abandoned, ментору уведомление слушателя старого механизма', async () => {
+  test('5. «Покинуть учёбу»: подтверждение, «Да» — прощание, студент abandoned, ментору уведомление `studentLeft`', async () => {
     const andrey = world.person(ANDREY_TG);
     await openCard(andrey, ACTIVE_ROW);
     expect(labelsOfLast(andrey)).toContain(DROP);

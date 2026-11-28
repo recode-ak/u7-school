@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   ExploreSchoolStoryDef,
+  ManageStreamStoryDef,
   OpenSchoolUiSetDef,
   SchoolHubScreenDef,
   WriteReviewsStoryDef,
@@ -11,15 +12,16 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 // Дерево и исходы приложения школы — по D-UI-101: сторис `exploreSchool`
 // (экраны без своего `access` и второго входа) ведёт цепочкой связей в каталог
 // потоков, карточку потока и отзывы потока; её исход — выход хаба в главное
-// меню старого механизма, подсказки — текст для человека (D-UI-100). Корень
-// `writeReviews` без связей: вход в него — ссылка уведомления. Совпадение
+// меню старого механизма, подсказки — текст для человека (D-UI-100). Корни
+// `manageStream` (экран кандидата, ведёт на карточку) и `writeReviews`
+// (без связей): вход в них — ссылка уведомления. Совпадение
 // исходов с кодом моста проверяет тест файла `bridge/bridge.const.ts`: каналу
 // `ui/` запрещено выходить относительным путём за свой каталог (D-OS-7).
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов и записи, `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `writeReviews` без связей', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов и записи, `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` с переходом на карточку, `writeReviews` без связей', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -27,6 +29,7 @@ describe('дерево приложения `openSchoolBot`', () => {
       'exploreSchool',
       'answerInvite',
       'browseCourses',
+      'manageStream',
       'writeReviews',
     ]);
     expect(roots[0]).toMatchObject({ id: ids.story(ExploreSchoolStoryDef) });
@@ -58,7 +61,11 @@ describe('дерево приложения `openSchoolBot`', () => {
     expect(roots[2]?.children.map((child) => child.name)).toEqual([
       'wishCourse',
     ]);
-    expect(roots[3]).toMatchObject({
+    expect(roots[3]).toMatchObject({ id: ids.story(ManageStreamStoryDef) });
+    expect(roots[3]?.children.map((child) => child.name)).toEqual([
+      'viewStream',
+    ]);
+    expect(roots[4]).toMatchObject({
       id: ids.story(WriteReviewsStoryDef),
       children: [],
     });

@@ -1,7 +1,9 @@
 import {
+  CandidateNoticeNotificationDef,
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
+  RemoveCandidateScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
@@ -10,6 +12,9 @@ import {
   StreamLeftScreenDef,
   StreamProgramScreenDef,
   StreamsUiModuleDef,
+  StudentLeftNotificationDef,
+  StudentRemovedNotificationDef,
+  StudyStalledNotificationDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
@@ -86,6 +91,41 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./view-stream/stream-left.scode')
         ).StreamLeftScreenCode(),
+    ),
+    CodeLoader.screen(
+      RemoveCandidateScreenDef,
+      async () =>
+        new (
+          await import('./manage-stream/remove-candidate.scode')
+        ).RemoveCandidateScreenCode(),
+    ),
+    CodeLoader.notification(
+      StudyStalledNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/study-stalled.ncode')
+        ).StudyStalledNotificationCode(),
+    ),
+    CodeLoader.notification(
+      CandidateNoticeNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/candidate-notice.ncode')
+        ).CandidateNoticeNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentRemovedNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/student-removed.ncode')
+        ).StudentRemovedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentLeftNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/student-left.ncode')
+        ).StudentLeftNotificationCode(),
     ),
     // gen:codes
   ]);

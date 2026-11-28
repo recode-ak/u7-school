@@ -170,6 +170,15 @@ const labelsOfLine = (line: {
   keyboard: readonly (readonly { text: string }[])[];
 }) => line.keyboard.flat().map((button) => button.text);
 
+/**
+ * Только приглашения отзывов: в чате ментора есть и уведомление `streams`
+ * об уходе студента (`studentLeft`) — считаются только приглашения.
+ */
+const invitesOf = <T extends { text: string }>(
+  lines: readonly T[],
+): readonly T[] =>
+  lines.filter((line) => line.text.includes('Отзывы по потоку'));
+
 describe('приглашения окна отзывов (UiChatWorld)', () => {
   let world: UiChatWorld;
 
@@ -287,7 +296,7 @@ describe('приглашения окна отзывов (UiChatWorld)', () => {
     await Bun.sleep(QUIET_MS);
 
     expect(subject.lines()).toHaveLength(1);
-    expect(mentor.lines()).toHaveLength(1);
+    expect(invitesOf(mentor.lines())).toHaveLength(1);
     const pair = (await storedCampaigns(world.app)).filter(
       (campaign) =>
         campaign.scopeId === STREAM_ID &&
@@ -319,7 +328,7 @@ describe('приглашения окна отзывов (UiChatWorld)', () => {
     await Bun.sleep(QUIET_MS);
 
     expect(world.person(SUBJECT_TG).lines()).toHaveLength(1);
-    expect(world.person(MENTOR_TG).lines()).toHaveLength(1);
+    expect(invitesOf(world.person(MENTOR_TG).lines())).toHaveLength(1);
     const campaigns = await storedCampaigns(world.app);
     expect(
       campaigns.filter((campaign) => campaign.scopeId === LOST_STREAM_ID),

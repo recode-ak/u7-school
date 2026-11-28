@@ -19,8 +19,10 @@ import {
   GetStreamMembersUcDef,
   GetStreamStepUcDef,
   GetStreamUcDef,
+  GetStudentInactivityUcDef,
   GetStudentProgressUcDef,
   ListStreamsUcDef,
+  MarkAbandonedUcDef,
   type NavigationTree,
   StreamErrors,
   type StreamWithRights,
@@ -37,6 +39,7 @@ import {
   ErrorDef,
   err,
   ok,
+  type Result,
 } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { StreamsTestSet } from './streams-test-set.test-kit';
@@ -103,6 +106,17 @@ const mentorProfile = (): UserView => ({
   version: 1,
 });
 
+/** Профиль кандидата в ответе `getUsersByIds`. */
+export const candidateProfile = (): UserView => ({
+  uuid: CANDIDATE_USER,
+  name: CANDIDATE_NAME,
+  telegramId: 4_000_000_005,
+  roles: ['GUEST'],
+  createdAt: T0,
+  updatedAt: T0,
+  version: 1,
+});
+
 const moduleView = (title: string): ModuleView => ({
   uuid: MODULE,
   title,
@@ -117,6 +131,29 @@ const moduleView = (title: string): ModuleView => ({
 
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
+
+/**
+ * Порт чтения уведомления: записывает вызовы, отвечает заданным по имени UC.
+ * Тип порта сужается по `reads` Def — подставной порт его не повторяет.
+ */
+export class ReadStub {
+  readonly calls: { readonly uc: string; readonly input: unknown }[] = [];
+  private readonly answers = new Map<string, Result<unknown, DomainError>>();
+
+  answer(uc: AnyUseCaseDef, result: Result<unknown, DomainError>): this {
+    this.answers.set(uc.name, result);
+    return this;
+  }
+
+  /** Порт для `load({ payload, read })`. */
+  readonly read = (async (uc: AnyUseCaseDef, input: unknown) => {
+    this.calls.push({ uc: uc.name, input });
+    const result = this.answers.get(uc.name);
+    if (result === undefined)
+      throw new Error(`ReadStub: нет ответа на ${uc.name}`);
+    return result;
+  }) as never;
+}
 
 /** Контекст рендера с субъектом `uuid`: экран читает `context.subject.uuid`. */
 export const subjectContext = (uuid: string = VIEWER) => ({
@@ -139,6 +176,11 @@ export const stepId = (n: number): string => programUuid('000000f3', n);
 
 /** Запись студента мира — одна на всех, её `uuid` ключ дерева прогресса. */
 export const STUDENT_RECORD = '00000000-0000-4000-8000-0000000e0001';
+
+/** Кандидат на снятие: запись и человек (профиль — по `withCandidate`). */
+export const CANDIDATE_RECORD = '00000000-0000-4000-8000-0000000e0003';
+export const CANDIDATE_USER = '00000000-0000-4000-8000-0000000a0005';
+export const CANDIDATE_NAME = 'Иван Студентов';
 
 /** Студент потока программы и посторонний (учится в другом потоке). */
 export const STUDENT = '00000000-0000-4000-8000-0000000a0003';
@@ -310,6 +352,13 @@ export const PROGRAM_TREE: NavigationTree = {
   ],
 };
 
+/** Кандидат на снятие в мире: дни без активности, учится ли, есть ли профиль. */
+type CandidateSeed = {
+  readonly days: number;
+  readonly inProgress: boolean;
+  readonly named: boolean;
+};
+
 /** Статусы потока по переходам команд. */
 type Moves = Pick<
   StreamWithRights,
@@ -342,6 +391,10 @@ export class StreamsWorld {
   readonly refusedSteps = new Set<string>();
   moduleTitle: string | undefined = MODULE_TITLE;
   mentorKnown = true;
+  /** Кандидат на снятие; нет — `getStudentInactivity` отказывает `NOT_FOUND`. */
+  candidate: CandidateSeed | undefined;
+  /** Отказ снятия вместо ответа мира: правила домена (права, статус) тест не пересчитывает. */
+  abandonRefusal: DomainError | undefined;
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -417,6 +470,18 @@ export class StreamsWorld {
     return this;
   }
 
+  /** Кандидат на снятие `CANDIDATE_RECORD`: по умолчанию учится, профиль есть. */
+  withCandidate(extra: Partial<CandidateSeed> = {}): this {
+    this.candidate = { days: 7, inProgress: true, named: true, ...extra };
+    return this;
+  }
+
+  /** Снятие отказывает этой ошибкой; при `NOT_STUDYING` студент перестаёт учиться. */
+  withAbandonRefusal(error: DomainError): this {
+    this.abandonRefusal = error;
+    return this;
+  }
+
   /** Профиль ментора не находится. */
   withoutMentor(): this {
     this.mentorKnown = false;
@@ -428,6 +493,7 @@ export class StreamsWorld {
     const kit = new RuntimeKit(StreamsTestSet.codes());
     this.answerReads(kit);
     this.answerProgram(kit);
+    this.answerCandidate(kit);
     this.answerEnrollment(kit);
     this.answerCommand(kit, ActivateStreamUcDef, () => ({
       status: 'active',
@@ -483,9 +549,13 @@ export class StreamsWorld {
         })),
       });
     });
-    kit.ucs.answer(GetUsersByIdsUcDef, () =>
-      ok(this.mentorKnown ? [mentorProfile()] : []),
-    );
+    kit.ucs.answer(GetUsersByIdsUcDef, (call) => {
+      const ids = (call.input as { userIds: readonly string[] }).userIds;
+      if (this.candidate !== undefined && ids.includes(CANDIDATE_USER)) {
+        return ok(this.candidate.named ? [candidateProfile()] : []);
+      }
+      return ok(this.mentorKnown ? [mentorProfile()] : []);
+    });
     kit.ucs.answer(GetModuleUcDef, (call) => {
       const id = (call.input as { moduleId: string }).moduleId;
       return this.moduleTitle === undefined
@@ -506,6 +576,38 @@ export class StreamsWorld {
         student: this.student(userId, id),
         ...(stream === undefined ? {} : { stream }),
       });
+    });
+  }
+
+  /** Кандидат: чтение дней и снятие; снятие уводит запись из «учится». */
+  private answerCandidate(kit: RuntimeKit): void {
+    kit.ucs.answer(GetStudentInactivityUcDef, (call) => {
+      const input = call.input as { studentId: string };
+      if (
+        this.candidate === undefined ||
+        input.studentId !== CANDIDATE_RECORD
+      ) {
+        return refuse(StudentErrors.NOT_FOUND.make());
+      }
+      return ok({
+        studentId: CANDIDATE_RECORD,
+        userId: CANDIDATE_USER,
+        inProgress: this.candidate.inProgress,
+        inactiveDays: this.candidate.days,
+      });
+    });
+    kit.ucs.answer(MarkAbandonedUcDef, () => {
+      if (this.candidate === undefined) {
+        return refuse(StudentErrors.NOT_FOUND.make());
+      }
+      if (this.abandonRefusal !== undefined) {
+        if (this.abandonRefusal.code === StudentErrors.NOT_STUDYING.code) {
+          this.candidate = { ...this.candidate, inProgress: false };
+        }
+        return refuse(this.abandonRefusal);
+      }
+      this.candidate = { ...this.candidate, inProgress: false };
+      return ok({});
     });
   }
 
