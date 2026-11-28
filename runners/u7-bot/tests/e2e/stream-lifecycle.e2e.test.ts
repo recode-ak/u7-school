@@ -1,46 +1,36 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from 'bun:test';
-import {
+  ActivateStreamUcDef,
+  CompleteStreamUcDef,
   GetStreamUcDef,
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { AppController } from '../../src/controllers/app/app-controller';
-import { MentorController } from '../../src/controllers/mentor/controller';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
-import type { DialogResponse } from '../../src/legacy-ui';
-import { Screen } from '../helpers/screen';
-import { createTestApp, type TestApp } from '../helpers/test-app';
+import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import {
-  createTestBotTransport,
-  type TestBotTransport,
-} from '../helpers/test-bot-transport';
-import type {
-  PersonDef,
-  StreamDef,
-  StudentDef,
-  WorldDefinition,
+  CORE_EDUCATION_WORLD,
+  type PersonDef,
+  type StreamDef,
+  type StudentDef,
+  type WorldDefinition,
 } from '../worlds';
 import { deterministicUuid } from '../worlds/uuid';
 
 /**
- * E2E жизненного цикла потока (S02m): запуск набора, завершение обучения,
- * архив — кнопки менторской карточки и отказы домена.
+ * E2E жизненного цикла потока на карточке беседы (S02m): запуск набора,
+ * завершение обучения, архив — кнопки карточки, отказы домена на устаревшей
+ * карточке и старые менторские коды из прошлых сообщений
+ * (`mentor:view-stream-mentor:*`, `mentor:activate-stream:*`), которые ведут
+ * на карточку и ничего не исполняют. Экраны и тексты карточки проверены в
+ * `frontend/streams`; здесь — путь «Инструменты ментора → Мои потоки → строка
+ * потока» и сквозное действие над потоком.
  *
- * Мир — производный: каждый статус потока и каждая ветка отказа получают
- * свой поток, чтобы мутирующие сценарии не влияли друг на друга. Роли:
- * `dev` — ментор-владелец, `mentor2` — чужой ментор, `admin` — администратор.
+ * Мир — `core-education` плюс производные потоки: каждый статус потока и
+ * каждая ветка отказа получают свой поток, чтобы мутирующие сценарии не
+ * влияли друг на друга. Роли: `dev` — ментор-владелец, `mentor2` — чужой
+ * ментор, `admin` — администратор.
  */
-
-const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
-const ANCHOR = new Date('2026-10-01T12:00:00.000Z');
 
 const COURSE_ID = 'cb000001-0000-4000-8000-000000000001';
 const MODULE_ID = 'ab000001-0000-4000-8000-000000000001';
@@ -60,19 +50,14 @@ const TG = {
   busy: 1202,
 };
 
-function mentorPerson(
-  key: string,
-  name: string,
-  telegramId: number,
-): PersonDef {
-  return {
-    key,
-    name,
-    telegramId,
-    roles: ['MENTOR', 'AUTHOR'],
-    registeredAt: 'T-90d',
-  };
-}
+const ANCHOR = 'stream/bridge';
+const MENTOR_TOOLS = '🛠️ Инструменты ментора';
+const MY_STREAMS = '📋 Мои потоки';
+const COMPLETED_TOGGLE = '🟢 Вкл. завершённые';
+const LAUNCH = '🚀 Запустить';
+const COMPLETE = '✅ Завершить';
+const ARCHIVE = '📁 В архив';
+const UNKNOWN_COMMAND = 'Неизвестная команда';
 
 function learner(key: string, name: string, telegramId: number): PersonDef {
   return { key, name, telegramId, roles: ['GUEST'], registeredAt: 'T-90d' };
@@ -99,23 +84,17 @@ function devStream(
 }
 
 const LIFECYCLE_WORLD: WorldDefinition = {
-  name: 'stream-lifecycle',
-  description: 'Мир потоков во всех статусах для e2e жизненного цикла',
-  anchorDate: ANCHOR,
+  ...CORE_EDUCATION_WORLD,
+  name: 'stream-lifecycle-bridge',
+  description:
+    'core-education и потоки во всех статусах для e2e жизненного цикла',
   persons: [
-    mentorPerson('dev', 'Ментор', TG.mentor),
-    mentorPerson('mentor2', 'Второй ментор', TG.otherMentor),
-    {
-      key: 'admin',
-      name: 'Администратор',
-      telegramId: TG.admin,
-      roles: ['ADMIN'],
-      registeredAt: 'T-90d',
-    },
+    ...(CORE_EDUCATION_WORLD.persons ?? []),
     learner('learner-enrolled', 'Зачисленный', TG.enrolled),
     learner('learner-busy', 'Учащийся', TG.busy),
   ],
   courses: [
+    ...(CORE_EDUCATION_WORLD.courses ?? []),
     {
       key: 'course-lifecycle',
       uuid: COURSE_ID,
@@ -161,6 +140,7 @@ const LIFECYCLE_WORLD: WorldDefinition = {
     },
   ],
   streams: [
+    ...(CORE_EDUCATION_WORLD.streams ?? []),
     devStream('stream-launch', 'JS Core — набор', 'enrollment'),
     devStream('stream-not-ready', 'JS Core — черновик', 'enrollment'),
     devStream('stream-foreign', 'JS Core — чужой', 'enrollment'),
@@ -173,6 +153,7 @@ const LIFECYCLE_WORLD: WorldDefinition = {
     devStream('stream-archived', 'JS Core — архив', 'archived'),
   ],
   students: [
+    ...(CORE_EDUCATION_WORLD.students ?? []),
     {
       key: 'stud-enrolled',
       personKey: 'learner-enrolled',
@@ -193,85 +174,72 @@ const LIFECYCLE_WORLD: WorldDefinition = {
   ],
 };
 
-interface Stand {
-  app: TestApp;
-  transport: TestBotTransport;
-  mentor: U7BotActor;
-  admin: U7BotActor;
-}
-
-async function createStand(): Promise<Stand> {
-  const app = await createTestApp('stream-lifecycle-e2e', LIFECYCLE_WORLD);
-  const transport = createTestBotTransport(app, [
-    new AppController(SCHOOL_GROUP_URL),
-    new MentorController(),
-  ]);
-  return {
-    app,
-    transport,
-    mentor: await app.userByTelegramId(TG.mentor),
-    admin: await app.userByTelegramId(TG.admin),
-  };
-}
+/** Подписи кнопок последнего сообщения человека. */
+const labelsOfLast = (person: BridgePerson) =>
+  person
+    .last()
+    .keyboard.flat()
+    .map((button) => button.text);
 
 describe('E2E: жизненный цикл потока — запуск, завершение, архив', () => {
-  let stand: Stand;
+  let world: BridgeWorld;
+  let mentor: BridgePerson;
 
-  beforeAll(async () => {
-    stand = await createStand();
+  beforeEach(async () => {
+    world = await BridgeWorld.create('stream-lifecycle-e2e', {
+      world: LIFECYCLE_WORLD,
+    });
+    mentor = world.person(TG.mentor);
   });
 
-  beforeEach(() => {
-    stand.transport.reset();
-  });
-
-  afterAll(async () => {
-    await stand.app.cleanup();
+  afterEach(async () => {
+    await world.cleanup();
   });
 
   // ── Хелперы ──
 
-  const textOf = (response: DialogResponse): string =>
-    String(response.screen?.text ?? '');
+  /** /start → «🛠️ Инструменты ментора» → «📋 Мои потоки». */
+  async function openMyStreams(person: BridgePerson): Promise<void> {
+    await person.say('/start');
+    await person.press(MENTOR_TOOLS);
+    await person.press(MY_STREAMS);
+  }
 
-  const notifyOf = (response: DialogResponse): string =>
-    String(response.notify?.text ?? '');
+  /** Карточка потока из списка ментора (с включением завершённых по просьбе). */
+  async function openStreamCard(
+    person: BridgePerson,
+    row: string,
+    opts: { completed?: boolean } = {},
+  ): Promise<void> {
+    await openMyStreams(person);
+    if (opts.completed) await person.press(COMPLETED_TOGGLE);
+    await person.press(row);
+  }
 
   /**
-   * Код со штампом заново открытого экрана: каждый апдейт сдвигает
-   * `dialog.seq`, поэтому реплика-отказ (без экрана) оставляет старый штамп
-   * невалидным — перед следующим крафтовым нажатием экран открывается снова.
+   * Прошлая кнопка `code` в сообщении старого механизма, нажатая после
+   * перезапуска бота (`mentor:*` — коды прошлых менторских карточек).
    */
-  async function craft(tgId: number, rawCode: string): Promise<DialogResponse> {
-    await stand.transport.handleStart(stand.transport.makeBotContext(tgId));
-    return stand.transport.pressRaw(tgId, rawCode);
+  async function tapOld(tg: number, code: string): Promise<BridgePerson> {
+    const planted = await world.plantLegacyScreen(
+      tg,
+      { path: 'mentor/my-streams', seq: 4 },
+      { text: 'Кнопка из прошлого', code },
+    );
+    world = await world.restart();
+    const person = world.person(tg);
+    await person.tap(planted.data, planted.line.message_id);
+    return person;
   }
 
-  /** /start → «🛠️ Инструменты ментора» → «📋 Мои потоки». */
-  async function openMyStreams(tgId: number): Promise<DialogResponse> {
-    await stand.transport.handleStart(stand.transport.makeBotContext(tgId));
-    await stand.transport.press(tgId, 'Инструменты ментора');
-    return stand.transport.press(tgId, 'Мои потоки');
-  }
-
-  /** Карточка потока из списка ментора (с включением нужных фильтров). */
-  async function openStreamCard(
-    tgId: number,
-    title: string,
-    opts: { completed?: boolean } = {},
-  ): Promise<DialogResponse> {
-    await openMyStreams(tgId);
-    if (opts.completed) await stand.transport.press(tgId, 'Вкл. завершённые');
-    return stand.transport.press(tgId, title);
-  }
-
-  /** Поток после сценария: статус и право управления с точки зрения ментора. */
+  /** Поток после сценария: статус — глазами ментора-владельца. */
   async function streamState(key: string) {
+    const owner = await world.app.userByTelegramId(TG.mentor);
     return expectOk(
-      await stand.app.apiApp.dispatch(
+      await world.app.apiApp.dispatch(
         StreamModuleDef,
         GetStreamUcDef.command({ streamId: streamId(key) }),
-        stand.mentor,
+        owner,
         testTrace(),
       ),
     );
@@ -279,31 +247,58 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
   /** Запись студента после сценария. */
   async function studentRecord(key: string) {
+    const owner = await world.app.userByTelegramId(TG.mentor);
     return expectOk(
-      await stand.app.apiApp.dispatch(
+      await world.app.apiApp.dispatch(
         StreamModuleDef,
         GetStudentProgressUcDef.command({ studentId: studentId(key) }),
-        stand.mentor,
+        owner,
         testTrace(),
       ),
     ).student;
   }
 
+  /** Другой человек меняет поток мимо открытой карточки: карточка устаревает. */
+  async function changeBehindCard(
+    key: string,
+    action: 'activate' | 'complete',
+  ): Promise<void> {
+    const owner = await world.app.userByTelegramId(TG.mentor);
+    const { apiApp } = world.app;
+    if (action === 'activate') {
+      expectOk(
+        await apiApp.dispatch(
+          StreamModuleDef,
+          ActivateStreamUcDef.command({ streamId: streamId(key) }),
+          owner,
+          testTrace(),
+        ),
+      );
+      return;
+    }
+    expectOk(
+      await apiApp.dispatch(
+        StreamModuleDef,
+        CompleteStreamUcDef.command({ streamId: streamId(key) }),
+        owner,
+        testTrace(),
+      ),
+    );
+  }
+
   // ── Запуск потока ──
 
-  test('P4-09: «🚀 Запустить» на наборе — поток идёт, первый шаг выдан студентам', async () => {
-    const card = await openStreamCard(TG.mentor, 'JS Core — набор');
-    expect(Screen.of(card).texts()).toContain('🚀 Запустить');
+  test('P4-09: «🚀 Запустить» на наборе — поток идёт, карточка перечитана, первый шаг выдан студентам', async () => {
+    await openStreamCard(mentor, '🟡 JS Core — набор');
+    expect(labelsOfLast(mentor)).toContain(LAUNCH);
 
-    const launched = await stand.transport.press(TG.mentor, 'Запустить');
+    await mentor.press(LAUNCH);
 
-    expect(textOf(launched)).toContain('Поток запущен');
-    expect(textOf(launched)).toContain('Первые задания выданы студентам');
-    expect(Screen.of(launched).texts()).toContain('⬅️ Назад к потоку');
-
-    const stream = await streamState('stream-launch');
-    expect(stream.status).toBe('active');
-
+    expect(mentor.last().text).toContain('JS Core — набор');
+    expect(mentor.last().text).toContain('Идёт обучение');
+    expect(labelsOfLast(mentor)).toContain(COMPLETE);
+    expect(labelsOfLast(mentor)).not.toContain(LAUNCH);
+    expect((await streamState('stream-launch')).status).toBe('active');
     const record = await studentRecord('stud-enrolled');
     expect(record.status).toBe('active');
     expect(record.steps).toHaveLength(1);
@@ -313,168 +308,224 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
   // ── Завершение обучения ──
 
-  test('P4-10: «✅ Завершить» на идущем потоке — подтверждение, «❌ Отмена» возвращает карточку', async () => {
-    const card = await openStreamCard(TG.mentor, 'JS Core — идёт');
-    expect(Screen.of(card).texts()).toContain('✅ Завершить');
+  test('P4-10: «✅ Завершить» на идущем потоке — подтверждение, «Нет» возвращает карточку', async () => {
+    await openStreamCard(mentor, '🔵 JS Core — идёт');
+    expect(labelsOfLast(mentor)).toContain(COMPLETE);
 
-    const confirm = await stand.transport.press(TG.mentor, 'Завершить');
-    expect(textOf(confirm)).toContain('Завершить поток?');
-    expect(textOf(confirm)).toContain('остановит обучение');
-    expect(Screen.of(confirm).texts()).toEqual([
-      '✅ Да, завершить',
-      '❌ Отмена',
-    ]);
+    await mentor.press(COMPLETE);
 
-    const back = await stand.transport.press(TG.mentor, 'Отмена');
+    expect(mentor.last().text).toContain('Завершить поток?');
+    expect(mentor.last().text).toContain('остановит обучение');
+    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
 
-    expect(textOf(back)).toContain('JS Core — идёт');
-    expect(Screen.of(back).texts()).toContain('✅ Завершить');
+    await mentor.press('Нет');
+
+    expect(mentor.last().text).toContain('JS Core — идёт');
+    expect(labelsOfLast(mentor)).toContain(COMPLETE);
+    expect((await streamState('stream-live')).status).toBe('active');
   });
 
-  test('P4-11: «✅ Да, завершить» — поток завершён, экран «Поток завершён!»', async () => {
-    await openStreamCard(TG.mentor, 'JS Core — к завершению');
-    await stand.transport.press(TG.mentor, 'Завершить');
+  test('P4-11: «Да» на подтверждении завершения — поток завершён, «✅ Завершить» с карточки ушло, «📁 В архив» появилось', async () => {
+    await openStreamCard(mentor, '🔵 JS Core — к завершению');
+    await mentor.press(COMPLETE);
 
-    const completed = await stand.transport.press(TG.mentor, 'Да, завершить');
+    await mentor.press('Да');
 
-    expect(textOf(completed)).toContain('Поток завершён');
-    expect(textOf(completed)).toContain('Обучение окончено');
-    expect(Screen.of(completed).texts()).toEqual(['⬅️ Назад к списку']);
-
+    expect(mentor.last().text).toContain('JS Core — к завершению');
+    expect(labelsOfLast(mentor)).not.toContain(COMPLETE);
+    expect(labelsOfLast(mentor)).toContain(ARCHIVE);
     expect((await streamState('stream-complete')).status).toBe('completed');
   });
 
-  test('P4-12: завершение с учащимся — отказ «Нельзя завершить поток… ещё учатся»', async () => {
-    await openStreamCard(TG.mentor, 'JS Core — с учащимся');
-    await stand.transport.press(TG.mentor, 'Завершить');
+  test('P4-12: завершение с учащимся — отказ «Нельзя завершить поток… ещё учатся» на карточке, статусы прежние', async () => {
+    await openStreamCard(mentor, '🔵 JS Core — с учащимся');
+    await mentor.press(COMPLETE);
 
-    const refused = await stand.transport.press(TG.mentor, 'Да, завершить');
+    await mentor.press('Да');
 
-    expect(refused.notify?.kind).toBe('warn');
-    expect(notifyOf(refused)).toContain('Нельзя завершить поток');
-    expect(notifyOf(refused)).toContain('ещё учатся');
-    expect(notifyOf(refused)).toContain('Сначала укажите исход для каждого');
-
+    expect(mentor.last().text).toContain('Нельзя завершить поток');
+    expect(mentor.last().text).toContain('есть студенты без исхода');
+    expect(mentor.last().text).toContain('Сначала укажите исход для каждого');
+    expect(mentor.last().text).toContain('JS Core — с учащимся');
     expect((await streamState('stream-busy')).status).toBe('active');
     expect((await studentRecord('stud-busy')).status).toBe('active');
   });
 
   // ── Архив ──
 
-  test('P4-13: «📁 В архив» на завершённом потоке — подтверждение, «❌ Отмена» возвращает карточку', async () => {
-    const card = await openStreamCard(TG.mentor, 'JS Core — завершён', {
-      completed: true,
-    });
-    expect(Screen.of(card).texts()).toContain('📁 В архив');
+  test('P4-13: «📁 В архив» на завершённом потоке — подтверждение, «Нет» возвращает карточку', async () => {
+    await openStreamCard(mentor, '🟢 JS Core — завершён', { completed: true });
+    expect(labelsOfLast(mentor)).toContain(ARCHIVE);
 
-    const confirm = await stand.transport.press(TG.mentor, 'В архив');
-    expect(textOf(confirm)).toContain('Отправить поток в архив?');
-    expect(textOf(confirm)).toContain('будет скрыт из витрины');
-    expect(Screen.of(confirm).texts()).toEqual(['✅ Да, в архив', '❌ Отмена']);
+    await mentor.press(ARCHIVE);
 
-    const back = await stand.transport.press(TG.mentor, 'Отмена');
+    expect(mentor.last().text).toContain('Отправить поток в архив?');
+    expect(mentor.last().text).toContain('будет скрыт из витрины');
+    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
 
-    expect(textOf(back)).toContain('JS Core — завершён');
-    expect(Screen.of(back).texts()).toContain('📁 В архив');
+    await mentor.press('Нет');
+
+    expect(mentor.last().text).toContain('JS Core — завершён');
+    expect(labelsOfLast(mentor)).toContain(ARCHIVE);
     expect((await streamState('stream-done')).status).toBe('completed');
   });
 
-  test('P4-14: «✅ Да, в архив» — поток в архиве, экран «Поток перемещён в архив»', async () => {
-    await openStreamCard(TG.mentor, 'JS Core — в архив', {
-      completed: true,
-    });
-    await stand.transport.press(TG.mentor, 'В архив');
+  test('P4-14: «Да» на подтверждении архива — поток в архиве, «📁 В архив» с карточки ушло', async () => {
+    await openStreamCard(mentor, '🟢 JS Core — в архив', { completed: true });
+    await mentor.press(ARCHIVE);
 
-    const archived = await stand.transport.press(TG.mentor, 'Да, в архив');
+    await mentor.press('Да');
 
-    expect(textOf(archived)).toContain('Поток перемещён в архив');
-    expect(Screen.of(archived).texts()).toEqual(['⬅️ Назад к списку']);
-
+    expect(mentor.last().text).toContain('JS Core — в архив');
+    expect(labelsOfLast(mentor)).not.toContain(ARCHIVE);
     expect((await streamState('stream-archive')).status).toBe('archived');
   });
 
-  // ── Отказы домена на устаревшем экране ──
+  // ── Отказы домена на устаревшей карточке ──
 
-  test('P4-15: lifecycle-действие с неверным статусом — отказ домена репликой warn', async () => {
-    const tgId = TG.mentor;
+  test('P4-15: запуск на карточке, устаревшей после чужого запуска, — отказ домена на карточке, статус прежний', async () => {
+    await openStreamCard(mentor, '🟡 JS Core — черновик');
+    expect(labelsOfLast(mentor)).toContain(LAUNCH);
+    await changeBehindCard('stream-not-ready', 'activate');
 
-    const notEnrolling = await craft(
-      tgId,
-      `mentor:activate-stream:activate:${streamId('stream-wrong')}`,
+    await mentor.press(LAUNCH);
+
+    expect(mentor.last().text).toContain('Недопустимый переход статуса');
+    expect(mentor.last().text).toContain('не может быть запущен');
+    expect((await streamState('stream-not-ready')).status).toBe('active');
+  });
+
+  test('P4-15: завершение на карточке, устаревшей после чужого завершения, — отказ «не может быть завершён»', async () => {
+    await openStreamCard(mentor, '🔵 JS Core — устаревший экран');
+    await mentor.press(COMPLETE);
+    await changeBehindCard('stream-wrong', 'complete');
+
+    await mentor.press('Да');
+
+    expect(mentor.last().text).toContain('Недопустимый переход статуса');
+    expect(mentor.last().text).toContain('не может быть завершён');
+    expect((await streamState('stream-wrong')).status).toBe('completed');
+  });
+
+  // ── Старые менторские коды из прошлых сообщений ──
+
+  const OLD_CARD_CODES: ReadonlyArray<readonly [string, string]> = [
+    ['view', 'mentor:view-stream-mentor:view'],
+    ['students', 'mentor:view-stream-mentor:students'],
+    ['complete', 'mentor:view-stream-mentor:complete'],
+    ['complete-confirm', 'mentor:view-stream-mentor:complete-confirm'],
+    ['archive', 'mentor:view-stream-mentor:archive'],
+    ['archive-confirm', 'mentor:view-stream-mentor:archive-confirm'],
+    ['activate', 'mentor:activate-stream:activate'],
+  ];
+
+  for (const [action, prefix] of OLD_CARD_CODES) {
+    test(`P4-15: старый код ${action} — карточка потока беседы, ни запуска, ни завершения, ни архива`, async () => {
+      const owner = await tapOld(
+        TG.mentor,
+        `${prefix}:${streamId('stream-complete')}`,
+      );
+
+      expect(owner.last().text).toContain('JS Core — к завершению');
+      expect(labelsOfLast(owner)).toContain(COMPLETE);
+      expect(world.dialogOf(TG.mentor)?.path).toBe(ANCHOR);
+      expect((await streamState('stream-complete')).status).toBe('active');
+    });
+  }
+
+  test('P4-15: старый код activate на наборе — карточка с «🚀 Запустить», поток остался в наборе', async () => {
+    const owner = await tapOld(
+      TG.mentor,
+      `mentor:activate-stream:activate:${streamId('stream-launch')}`,
     );
-    expect(notEnrolling.notify?.kind).toBe('warn');
-    expect(notifyOf(notEnrolling)).toContain('Недопустимый переход статуса');
-    expect(notifyOf(notEnrolling)).toContain('не может быть запущен');
 
-    const notCompleted = await craft(
-      tgId,
-      `mentor:view-stream-mentor:archive-confirm:${streamId('stream-wrong')}`,
-    );
-    expect(notCompleted.notify?.kind).toBe('warn');
-    expect(notifyOf(notCompleted)).toContain(
-      'В архив можно отправить только завершённый поток',
+    expect(owner.last().text).toContain('JS Core — набор');
+    expect(labelsOfLast(owner)).toContain(LAUNCH);
+    expect((await streamState('stream-launch')).status).toBe('enrollment');
+    expect((await studentRecord('stud-enrolled')).status).toBe('enrolled');
+  });
+
+  test('P4-15: старый код archive-confirm на завершённом потоке — карточка с «📁 В архив», архива нет', async () => {
+    const owner = await tapOld(
+      TG.mentor,
+      `mentor:view-stream-mentor:archive-confirm:${streamId('stream-done')}`,
     );
 
-    const alreadyArchived = await craft(
-      tgId,
-      `mentor:view-stream-mentor:archive-confirm:${streamId('stream-archived')}`,
-    );
-    expect(alreadyArchived.notify?.kind).toBe('warn');
-    expect(notifyOf(alreadyArchived)).toContain('Поток уже находится в архиве');
+    expect(owner.last().text).toContain('JS Core — завершён');
+    expect(labelsOfLast(owner)).toContain(ARCHIVE);
+    expect((await streamState('stream-done')).status).toBe('completed');
+  });
 
-    const notActive = await craft(
-      tgId,
-      `mentor:view-stream-mentor:complete-confirm:${streamId('stream-not-ready')}`,
+  test('P4-15: старый код program — программа потока беседы, details — детали', async () => {
+    const program = await tapOld(
+      TG.mentor,
+      `mentor:view-stream-mentor:program:${streamId('stream-live')}`,
     );
-    expect(notActive.notify?.kind).toBe('warn');
-    expect(notifyOf(notActive)).toContain('не может быть завершён');
+    expect(program.last().text).toContain('Программа модуля');
+    expect(world.dialogOf(TG.mentor)?.path).toBe(ANCHOR);
 
-    expect((await streamState('stream-wrong')).status).toBe('active');
-    expect((await streamState('stream-not-ready')).status).toBe('enrollment');
+    const details = await tapOld(
+      TG.mentor,
+      `mentor:view-stream-mentor:details:${streamId('stream-live')}`,
+    );
+    expect(details.last().text).toContain('Детали: JS Core — идёт');
+    expect(world.dialogOf(TG.mentor)?.path).toBe(ANCHOR);
+  });
+
+  test('P4-15: старый менторский код с id не uuid — «Неизвестная команда», экран потока не открывается', async () => {
+    for (const code of [
+      'mentor:view-stream-mentor:view:не-uuid',
+      'mentor:view-stream-mentor:program:не-uuid',
+      'mentor:activate-stream:activate:не-uuid',
+    ]) {
+      const owner = await tapOld(TG.mentor, code);
+
+      expect(owner.last().text).toContain(UNKNOWN_COMMAND);
+      expect(world.dialogOf(TG.mentor)?.path).not.toBe(ANCHOR);
+    }
   });
 
   // ── Чужой ментор и админ ──
 
-  test('P4-16: чужой ментор — lifecycle-кнопок нет, прямой вызов UC отклонён правами', async () => {
-    const tgId = TG.otherMentor;
-    await openMyStreams(tgId);
-
-    const card = await stand.transport.pressRaw(
-      tgId,
+  test('P4-16: чужой ментор — lifecycle-кнопок нет, старый код запуска чужого потока его не запускает', async () => {
+    const other = await tapOld(
+      TG.otherMentor,
       `mentor:view-stream-mentor:view:${streamId('stream-foreign')}`,
     );
-    const buttons = Screen.of(card).texts();
 
-    expect(textOf(card)).toContain('JS Core — чужой');
+    expect(other.last().text).toContain('JS Core — чужой');
+    const buttons = labelsOfLast(other);
     expect(buttons.some((t) => t.includes('Запустить'))).toBe(false);
     expect(buttons.some((t) => t.includes('Завершить'))).toBe(false);
     expect(buttons.some((t) => t.includes('В архив'))).toBe(false);
-    expect(buttons).toContain('⬅️ Назад к моим потокам');
 
-    const refused = await stand.transport.pressRaw(
-      tgId,
+    const again = await tapOld(
+      TG.otherMentor,
       `mentor:activate-stream:activate:${streamId('stream-foreign')}`,
     );
-    expect(refused.notify?.kind).toBe('warn');
-    expect(notifyOf(refused)).toContain(
-      'Недостаточно прав для управления потоком',
+
+    expect(again.last().text).toContain('JS Core — чужой');
+    expect(labelsOfLast(again).some((t) => t.includes('Запустить'))).toBe(
+      false,
     );
     expect((await streamState('stream-foreign')).status).toBe('enrollment');
   });
 
   test('P4-69: админ — lifecycle-кнопки на чужом потоке есть, в «Моих потоках» его нет', async () => {
-    const tgId = TG.admin;
+    const admin = world.person(TG.admin);
 
-    const list = await openMyStreams(tgId);
-    expect(textOf(list)).toContain('Мои потоки');
-    expect(textOf(list)).toContain('У вас пока нет потоков');
+    await openMyStreams(admin);
+    expect(admin.last().text).toContain('Мои потоки');
+    expect(admin.last().text).toContain('У вас пока нет потоков');
 
-    const card = await stand.transport.pressRaw(
-      tgId,
+    world = await world.restart();
+    const owner = await tapOld(
+      TG.admin,
       `mentor:view-stream-mentor:view:${streamId('stream-foreign')}`,
     );
 
-    expect(textOf(card)).toContain('JS Core — чужой');
-    expect(Screen.of(card).texts()).toContain('🚀 Запустить');
+    expect(owner.last().text).toContain('JS Core — чужой');
+    expect(labelsOfLast(owner)).toContain(LAUNCH);
+    expect(world.dialogOf(TG.admin)?.path).toBe(ANCHOR);
   });
 });

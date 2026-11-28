@@ -7,21 +7,15 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { LearningController } from '../../src/controllers/learning/controller';
-import { MentorController } from '../../src/controllers/mentor/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { createTestApp, type TestApp } from '../helpers/test-app';
-import {
-  createTestBotTransport,
-  type TestBotTransport,
-} from '../helpers/test-bot-transport';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 /**
  * E2E событий студента потока на DMG (срез `student`): события публикует UoW
  * модуля `stream` при настоящем UC (`dispatch`), а не публикация legacy-имени
- * `student.*` на шине.
+ * `student.*` на шине. Экранов и контроллеров нет: роли меняет домен, а не
+ * канал, поэтому проверка живёт на уровне UC.
  */
 
 const MENTOR_TG = 1004;
@@ -64,7 +58,6 @@ const ROLES_WORLD: WorldDefinition = {
 
 interface Stand {
   app: TestApp;
-  transport: TestBotTransport;
   mentor: U7BotActor;
 }
 
@@ -73,13 +66,8 @@ async function createStandWithWorld(
   world?: WorldDefinition,
 ): Promise<Stand> {
   const app = await createTestApp(tag, world);
-  const transport = createTestBotTransport(app, [
-    new StreamsController(),
-    new LearningController(),
-    new MentorController(),
-  ]);
   const mentor = await app.userByTelegramId(MENTOR_TG);
-  return { app, transport, mentor };
+  return { app, mentor };
 }
 
 /**

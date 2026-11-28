@@ -50,6 +50,7 @@
 | Ф5 правки ревью | `dmg-ui-author` flash | 14 пунктов с первого круга; тестов −30 +8; `CountedNoun` не подставлен (канал не зависит от `logic`, «дней» в нём нет); 112 ходов, hit 99%, $0.11, 6 мин |
 | Ф7 выжимка s0 | `migrator` flash | принята: 425 строк, 14 таблиц; находки — собирают контроллер 17 тестовых файлов (+`create-ui-app.ts`), а не 18; импортёров тест-китов 10, а не 11; через старые экраны — 63 теста из 186; эмиттера `stream:catalog:list` в `src` нет (только `tests/helpers/legacy-school-hub.ts`); общего пакета фронта нет; 178 ходов, hit 98%, $0.30, 10 мин |
 | Ф7 бриф | `dmg-tech-lead` Sonnet `high` | принят с правками: П-1…П-12, 14 расхождений; мост `stream` «ничего не исполняет», старые менторские коды → карточка (расширение Р-13), общий код — пакет `frontend/app` (`fe-app`), `rowLabel` и схемы описания — не копии; правки — `dmg-data-keeper` только читает (тесты — red), первый пакет `fe-app` — все пять мест `naming.md:46`; О-2 → A оркестратором, О-1 — Нурболату; ≈308k токенов, 12 мин |
+| Ф7 red | `dmg-test-designer` Sonnet `high` | принят: новые `stream-bridge-controller` (~75), `mentor-stream-codes` (25), `streams-bridge.e2e` (36, в т. ч. П-7 п. 1–2); переписаны `stream-lifecycle.e2e` целиком на `BridgeWorld`, e2e критерия 7 в `mentor-management`, `questionnaire-ux:189`; составы ×7; удалены сразу P5-09/10, P4-17…21, P1-36/39/40; расхождения — `student-dmg.e2e` и `main-menu:82` не удалять, через старую карточку шли и P4-09…14; ≈414k токенов, 18 мин |
 
 **Итог Ф5 по DeepSeek:** 6 запусков flash (s0, домен+бэкенд, каркас, реализация ×2, правки ревью) ≈ $0.73, 0 красных кругов гейта; `error` ревью по шагам flash — 0 (major ×3 — дубли тестов red/реализации, сняты с первого круга). Бриф, red — Sonnet; ревью — Opus. Находки: пропуск уведомления по причине — `system`-UC с пустым ответом (`listAbandonmentRecipients`), а не `err` в `load`; частичный перенос уведомлений — старая стори сужается до того, что `dmg-ui` ещё не делает (кик); новое уведомление на общем событии меняет счёт строк в чужих e2e (`peer-review-notifications`). Тестов 4186 → 4250, снимков 123 → 138, граф 315/474 → 326/508.
 
@@ -93,3 +94,51 @@
 | `core-education.test.ts` «субъект кампании ≠ ментор» | мир без самоменторства | инвариант `CAMPAIGN_SUBJECT_IS_MENTOR` + «violations пусто» |
 | `get-active-student.uc.test.ts` «админ читает чужую запись» | `canReadActive` для админа | матрица `student.policy.test.ts` |
 | `courses-bridge.e2e.test.ts` «📝 Записаться приглашения → экран записи» | переход приглашения | `streams-enroll.e2e.test.ts` №6 |
+
+### Ф7: удаление старого механизма потоков (red — `dmg-test-designer`; удаляет `migrator`)
+
+Сокращения: `CAT` — `frontend/streams/logic/src/browse-streams/stream-catalog.scode.test.ts`; `CARD`, `DET`, `PRG`, `PPRJ`, `PLES`, `PSTP` — `…/view-stream/{stream-card,stream-details,stream-program,program-project,program-lesson,program-step}.scode.test.ts`; `ENR`, `ENRD` — `…/enroll-in-stream/{stream-enroll,stream-enrolled}.scode.test.ts`; `RC` — `…/manage-stream/remove-candidate.scode.test.ts`; `TREE` — `…/shared/program-tree.test.ts`; `SCAT`, `SENR`, `SINA`, `LIFE`, `BRG` — `runners/u7-bot/tests/e2e/{streams-catalog,streams-enroll,streams-inactivity,stream-lifecycle,streams-bridge}.e2e.test.ts`; `BSB`, `MSC` — `runners/u7-bot/src/bridge/{stream-bridge-controller,mentor-stream-codes}.test.ts`; `MON` — `runners/u7-bot/src/controllers/mentor/stories/monitor.test.ts`; `KERN` — `platform/kernel/src/local-zone.test.ts`. Номер — строка `test(...)`.
+
+| Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+| `controllers/streams/controller.test.ts` :46, :63 | реестр передаёт коды каталога и карточки в сторис | реестра нет; `BSB` «каталог», «карточка», `BRG` `catalog:list`, `view-stream:view` |
+| `stream-catalog.story.test.ts` :35, :71 | состав каталога по умолчанию | `CAT:62`, `CAT:164` |
+| `stream-catalog.story.test.ts` :107, :138 | переключатели «завершённые», «все» | `CAT:85/115/218/230`, `BRG` каталог ×3 |
+| `stream-catalog.story.test.ts` :164, :177 | пустой каталог, пусто при завершённых | `CAT:190`, `CAT:203` |
+| `stream-catalog.story.test.ts` :198 | «Назад в школу» последней строкой | кнопки нет, выход `mainMenu` — `CAT:272` |
+| `stream-catalog.story.test.ts` :215 | спецсимволы в подписи | `dmg-ui` не экранирует подписи; длина — `CAT:134` |
+| `view-stream.story.test.ts` :156, :212, :222, :234 | поля карточки (ментор, студенты, модуль) | `CARD:77/133/151`, `BRG` карточка |
+| `view-stream.story.test.ts` :170, :182 | старт по зоне школы, граница суток | `KERN`, `ENRD:39`, `SENR:112`, снимок preview |
+| `view-stream.story.test.ts` :199 | нет «Уведомить о наборе» | действия нет в `StreamCardScreenDef`; `CARD:303` |
+| `view-stream.story.test.ts` :244, :259 | публичные кнопки, «Записаться» гостю | `CARD:199/264/345/353/403`, `SCAT:48`, `SENR:112` |
+| `view-stream.story.test.ts` :271, :589 | ментор без lifecycle на публичной карточке; `student-detail` вместо монитора | отменено: одна карточка по правам (Р-4), монитор — `mentor` (Р-9); `CARD:290/303/323`, `MON:240` |
+| `view-stream.story.test.ts` :289, :319, :682 | программа: проекты, пустой снимок, корень | `PRG:60/113/175`, `SCAT:144` |
+| `view-stream.story.test.ts` :333, :348, :358 | детали, заглушка, «Назад к потоку» | `DET:23/60`, `BRG` `details`; возврат — общая «Назад» беседы |
+| `view-stream.story.test.ts` :370 | карточка без id | `CARD:188`, `BRG` → каталог |
+| `view-stream.story.test.ts` :393, :407, :421 | публичный список студентов, карточка студента | `MON:263/541`, `BRG` `students`, `student-detail`, `SCAT:71` |
+| `view-stream.story.test.ts` :445, :468, :494, :509, :534, :555, :572 | запись: без слова, экран слова, отказ, «Отмена», верное/неверное слово, исчерпание | `ENR:136/157/249/263/275/300/379/428`, `SENR:112/143/159`, `BRG` `enroll`, `cancel`, «неверное слово» |
+| `view-stream.story.test.ts` :715, :739 | коды уроков проекта; тело шага зрителю закрыто | `PPRJ:156`, `PSTP:225`, `SCAT:201` |
+| `view-stream.story.test.ts` :801, :820, :837, :852, :867 | «Отзывы» по фактам, отказ и исключение чтения фактов | `CARD:77/173/277/411`, `SCAT:48` |
+| `view-stream.status-mark.test.ts` :97, :122, :139, :161, :176 | отметки статуса шагов, источник — снимок потока | `PLES:86/189`, `PPRJ:60`, `PSTP:70/119/131` |
+| `inactivity.story.test.ts` :98, :120, :211 | старый confirm ухода, исполнение, отказ | `CARD:569/584/598`, `SENR:206`, `BRG` `drop-student` |
+| `inactivity.story.test.ts` :141, :173, :187 | старый confirm снятия, запись не найдена, исполнение | `RC:99/139/158`, `SINA:154`, `BRG` → каталог |
+| `stream-nav-resolver.test.ts` :82, :114, :154, :201, :236 | адреса листания уровней программы | `PRG:60`, `PPRJ:60/136`, `PLES:86/166`, `PSTP:70/225/236`, `TREE` |
+| `mentor/stories/view-stream-mentor.test.ts` :162, :189, :207 | менторская карточка по статусу | `CARD:290/303/323/423`, `LIFE` P4-09/10/13 |
+| `view-stream-mentor.test.ts` :226 | программа закрыта не-ментору | отменено: программа публична (D-72); тела — `PSTP:225` |
+| `view-stream-mentor.test.ts` :253, :291, :314 | переопределённый список студентов (⛔✅, 🔄, права) | недостижим с Ф2; `MON:240` и тесты 🔄/`canManage`, `mentor-monitor.e2e` |
+| `view-stream-mentor.test.ts` :335, :355, :371, :396, :413, :433 | завершение и архив: подтверждения, отказы | `CARD:445/482/519`, `LIFE` P4-10…15 |
+| `mentor/stories/activate-stream.test.ts` :33, :55, :64 | «Поток запущен», отказ, без id | `CARD:423`, `LIFE` P4-09/15, `MSC` |
+| `tests/e2e/curious-showcase.e2e.test.ts` (17) | путь гостя: каталог, тумблеры, порядок групп, карточка, программа, детали, студенты, «Записаться», заглушки, «не найден» | `CAT:85/100/115/164/170/190/203/218/230/244`, `CARD:188/199/264/277/290`, `PRG:113/124`, `PPRJ:175`, `PLES:273`, `PSTP:142/225`, `DET:23/60`, `ENR:235`, `SENR:191`, `SCAT:48/71/201`, `MON:269/569`, `BRG`; P3-43 «Неизвестная команда» каталога отменено — каталог (`BRG`, `BSB`) |
+| `tests/e2e/inactivity.e2e.test.ts` (8) | старые confirm ухода и снятия, отказы, самовыход | `RC:56/99/127/139/175`, `CARD:555/584/598`, `SINA:154`, `SENR:206`, `BRG`; P8-16 «Неизвестная команда» отменено — каталог |
+| `tests/e2e/stream-enroll.e2e.test.ts` (10) | запись: без слова, слово, попытки, «Отмена», отказы домена | `SENR:112/143/159`, `ENR:96/116/136/157/170/188/249/263/275/300/379/428`, `BRG` `enroll`, `cancel` |
+| `tests/e2e/pagination.e2e.test.ts` :82 | длинная программа, листание | `PPRJ:115/121/136`, `TREE`, `BRG` «24 проекта» |
+| `tests/streams/catalog.integration.test.ts` :50 | переключатель каталога | `CAT:218`, `BRG` |
+| `tests/streams/view-stream.integration.test.ts` :75, :84, :93, :151, :159, :192 | карточка гостя, не найден, сквозной путь, студенты, слово, предыдущий модуль | `CARD:188/199/277`, `SCAT:48/144`, `MON`, `SENR:143`, `ENR:263/379` |
+| `tests/streams/view-stream.integration.test.ts` :116 | сжатие UUID в `callback_data` | `src/infra/bot-transport.test.ts:233/269/1478` |
+| `admin.e2e` P5-09, P5-10 | админ на старой карточке, тело шага по правам | `LIFE` P4-69, `CARD:290/303/323`, `PSTP:70/225` (D-72) |
+| `mentor-management.e2e` P4-17…P4-21 | программа, заглушка, «нет прав», не найден, детали ментора | `PPRJ`/`PLES`/`PSTP`, `PRG:113/124`, `CARD:188`, `DET:23/60`, `SCAT:144`; «нет прав» отменено (D-72) |
+| `mentor-management.e2e` :107 | «Мои потоки» → поток → студенты | переписан: e2e критерия 7 spec на `BridgeWorld` того же файла |
+| `main-menu.e2e` :189 | `app:main-menu` из каталога потоков | `SCAT:48` |
+| `transport.e2e` P1-36, P1-39, P1-40 | правка на месте, сжатие UUID, восстановление после рестарта (через старую карточку) | `bot-transport.test.ts:233/269/599/1478`, `bot-transport-persist.test.ts:340/427` |
+
+**Не удаляются (расхождения брифа, red):** `student-dmg.e2e` — единственный тест инварианта «роль `STUDENT` не добавляется и не снимается» (стенд без контроллеров); `main-menu.e2e:82` — состав меню гостя (охраняет пустое меню моста); `questionnaire-ux.e2e:189` — переписан на мастер «Создать поток» (переключение диалога больше нигде не проверено); `stream-lifecycle.e2e` — переписан целиком на `BridgeWorld` (через старую менторскую карточку шли и P4-09…14).

@@ -39,6 +39,7 @@ const EXPIRED_CAMPAIGN_ID = 'c4a44444-4444-4444-8444-444444444444';
 const FIXTURE_REVIEW = 'Ментор давал понятную обратную связь по коду';
 
 const ANCHOR = 'peer-review/bridge';
+const STREAM_ANCHOR = 'stream/bridge';
 const INVITE_LINK = 'Окно отзывов';
 const INVITE_TITLE = 'Отзывы по потоку';
 const MENU_BUTTON = '💬 Отзывы';
@@ -132,7 +133,7 @@ async function openInput(person: BridgePerson): Promise<void> {
   await person.press(TO_MENTOR);
 }
 
-/** Карточка потока старого механизма «из прошлой жизни бота», открытая нажатием. */
+/** Прошлая кнопка карточки потока, нажатая после перезапуска: карточка беседы, путь старой сессии — якорь `stream/bridge`. */
 async function openStreamCard(world: BridgeWorld, tg: number): Promise<Seed> {
   const planted = await world.plantLegacyScreen(
     tg,
@@ -218,13 +219,14 @@ describe('отзывы потока из карточки потока (крит
     let guest: BridgePerson;
     ({ world, person: guest } = await openStreamCard(world, GUEST_TG));
     expect(guest.last().text).toContain(STREAM_TITLE);
+    expect(world.dialogOf(GUEST_TG)?.path).toBe(STREAM_ANCHOR);
 
     await guest.press(MENU_BUTTON);
 
     expect(guest.last().text).toContain('💬 Отзывы');
     expect(guest.last().text).toContain(STREAM_TITLE);
     expect(guest.last().text).toContain(FIXTURE_REVIEW);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
+    expect(world.dialogOf(GUEST_TG)?.path).toBe(STREAM_ANCHOR);
 
     await guest.press('⬅️ К потоку');
 
@@ -234,6 +236,7 @@ describe('отзывы потока из карточки потока (крит
   test('12. /link на отзывах потока — ссылка; у другого человека — те же отзывы: они публичны', async () => {
     let guest: BridgePerson;
     ({ world, person: guest } = await openStreamCard(world, GUEST_TG));
+    expect(world.dialogOf(GUEST_TG)?.path).toBe(STREAM_ANCHOR);
     await guest.press(MENU_BUTTON);
 
     await guest.say('/link');

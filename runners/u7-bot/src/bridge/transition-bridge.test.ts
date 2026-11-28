@@ -132,3 +132,18 @@ describe('TransitionBridge.install', () => {
     expect(interceptors).toBe(1);
   });
 });
+
+describe('TransitionBridge: мост-контроллеры', () => {
+  test('четыре контроллера старого механизма под именами school, course, peer-review и stream', () => {
+    const bridge = new TransitionBridge();
+
+    expect(
+      [
+        bridge.schoolController,
+        bridge.courseController,
+        bridge.peerReviewController,
+        bridge.streamController,
+      ].map((controller) => controller.name),
+    ).toEqual(['school', 'course', 'peer-review', 'stream']);
+  });
+});

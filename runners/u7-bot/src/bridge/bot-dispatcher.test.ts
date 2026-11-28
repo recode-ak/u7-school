@@ -21,6 +21,7 @@ const STUDENT_CHAT = '-100888';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
 const PEER_REVIEW_ANCHOR: DialogState = { path: 'peer-review/bridge', seq: 3 };
+const STREAM_ANCHOR: DialogState = { path: 'stream/bridge', seq: 3 };
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
 const HOLD = 'school:bridge:hold';
 const ADDRESS = {
@@ -333,8 +334,13 @@ describe('BotDispatcher: якорь старой сессии по показу 
     expect(journal).toEqual(['openSchool']);
   });
 
-  test('путь старой сессии уже якорь школы, курсов или отзывов — якорь не открывается', async () => {
-    for (const anchor of [ANCHOR, COURSE_ANCHOR, PEER_REVIEW_ANCHOR]) {
+  test('путь старой сессии уже якорь школы, курсов, отзывов или потоков — якорь не открывается', async () => {
+    for (const anchor of [
+      ANCHOR,
+      COURSE_ANCHOR,
+      PEER_REVIEW_ANCHOR,
+      STREAM_ANCHOR,
+    ]) {
       const { dispatcher, journal, legacyBranch } = rig({
         dialogs: new Map([[PERSON, anchor]]),
         writesTo: PERSON,

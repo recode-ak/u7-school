@@ -23,11 +23,10 @@ import { type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { AppController } from '../../src/controllers/app/app-controller';
+import { MentorController } from '../../src/controllers/mentor/controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { envelopeOf } from '../helpers/envelope-of';
-import { LegacySchoolHub } from '../helpers/legacy-school-hub';
 import { Screen } from '../helpers/screen';
 import type { TestApp } from '../helpers/test-app';
 import { createTestApp } from '../helpers/test-app';
@@ -53,24 +52,22 @@ import {
 
 const QUESTIONNAIRE_COURSE_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
-// Поток с кодовым словом (enroll-key) — «чужой» флоу в сценарии приглашения
-const ENROLL_KEY_STREAM = 'e4e4e4e4-e4e4-e4e4-e4e4-e4e4e4e4e4e4';
 
 describe('Questionnaire UX (e2e)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
-  // fillGuest — сценарий приглашения: GUEST (видит «Записаться» в карточке потока).
-  let fillGuest: U7BotActor;
+  // fillMentor — сценарий приглашения: ментор, чей «чужой» флоу — мастер
+  // создания потока (ожидающий ввод старого механизма).
+  let fillMentor: U7BotActor;
 
   beforeAll(async () => {
     app = await createTestApp('questionnaire-ux-e2e');
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new LegacySchoolHub(),
-      new StreamsController(),
+      new MentorController(),
       new QuestionnaireController(),
     ]);
-    fillGuest = await app.userByTelegramId(1007);
+    fillMentor = await app.userByTelegramId(1004);
   });
 
   beforeEach(() => {
@@ -188,27 +185,28 @@ describe('Questionnaire UX (e2e)', () => {
 
   test('при чужом активном флоу: приглашение без предупреждения → «Продолжить анкету» переключает диалог', async () => {
     // 1. Анкета начата (in_progress)
-    await startQuestionnaire(fillGuest.user.view().telegramId);
+    await startQuestionnaire(fillMentor.user.view().telegramId);
 
     // 2. Сессия потеряна (рестарт бота): анкета остаётся in_progress,
-    //    пользователь начинает чужой флоу (ввод кодового слова потока)
-    transport.dropSession(fillGuest.user.view().telegramId);
+    //    пользователь начинает чужой флоу (мастер создания потока ждёт ввод)
+    transport.dropSession(fillMentor.user.view().telegramId);
     await transport.handleStart(
-      transport.makeBotContext(fillGuest.user.view().telegramId),
+      transport.makeBotContext(fillMentor.user.view().telegramId),
     );
-    await transport.press(fillGuest.user.view().telegramId, 'Школа');
-    await transport.press(fillGuest.user.view().telegramId, 'Потоки');
-    await transport.press(fillGuest.user.view().telegramId, 'Поток 5');
-    await transport.press(fillGuest.user.view().telegramId, 'Записаться');
-    await waitForScreen(fillGuest.user.view().telegramId, 'кодовое слово');
-    const enrollDialog = transport.dialogOf(fillGuest.user.view().telegramId);
-    expect(enrollDialog?.input).toBeDefined();
-    expect(enrollDialog?.path).not.toBe('questionnaire/fill');
+    await transport.press(
+      fillMentor.user.view().telegramId,
+      'Инструменты ментора',
+    );
+    await transport.press(fillMentor.user.view().telegramId, 'Создать поток');
+    await waitForScreen(fillMentor.user.view().telegramId, 'Выберите модуль');
+    const wizardDialog = transport.dialogOf(fillMentor.user.view().telegramId);
+    expect(wizardDialog?.input).toBeDefined();
+    expect(wizardDialog?.path).not.toBe('questionnaire/fill');
 
     // 3. Приглашение продолжить: кнопка-мост (адрес — профиль респондента)
-    publishContinueInvite(fillGuest);
+    publishContinueInvite(fillMentor);
     const invite = await waitForSent(
-      fillGuest.user.view().telegramId,
+      fillMentor.user.view().telegramId,
       'Вы начали заполнять анкету',
     );
     expect(invite.text).toContain('продолжим?');
@@ -224,20 +222,20 @@ describe('Questionnaire UX (e2e)', () => {
 
     // 4. Кнопка-мост: диалог switch-ится в fill, прошлый вопрос вернулся
     await transport.press(
-      fillGuest.user.view().telegramId,
+      fillMentor.user.view().telegramId,
       'Продолжить анкету',
     );
-    await waitForSent(fillGuest.user.view().telegramId, 'Вопрос 1 из 3');
-    expect(transport.dialogOf(fillGuest.user.view().telegramId)?.path).toBe(
+    await waitForSent(fillMentor.user.view().telegramId, 'Вопрос 1 из 3');
+    expect(transport.dialogOf(fillMentor.user.view().telegramId)?.path).toBe(
       'questionnaire/fill',
     );
 
     // 5. Анкета заполняется дальше: radio-ответ работает (вопрос → история)
-    await click(fillGuest.user.view().telegramId, '2');
-    await waitForSent(fillGuest.user.view().telegramId, 'Вопрос 2 из 3');
+    await click(fillMentor.user.view().telegramId, '2');
+    await waitForSent(fillMentor.user.view().telegramId, 'Вопрос 2 из 3');
     const edit = transport.api.editedMessages.find(
       (e) =>
-        e.telegramId === fillGuest.user.view().telegramId &&
+        e.telegramId === fillMentor.user.view().telegramId &&
         e.text.includes('Какой у тебя опыт?') &&
         e.text.includes('\\(x\\)'),
     );

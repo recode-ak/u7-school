@@ -13,7 +13,6 @@ import {
   type StreamWithRights,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
-import { PEER_REVIEW_CODES } from '../../../bridge/bridge.codes';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
 import {
@@ -461,7 +460,7 @@ export class ViewStreamStory extends U7BotUiStory {
     ];
     if (opts?.hasReviews) {
       peopleRow.push(
-        this.btn('💬 Отзывы', PEER_REVIEW_CODES.scopeReviews(stream.uuid)),
+        this.btn('💬 Отзывы', `peer-review:scope-reviews:view:${stream.uuid}`),
       );
     }
     rows.push(peopleRow);

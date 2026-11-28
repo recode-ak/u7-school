@@ -103,6 +103,7 @@ const uiBundle = await createUiApp(app, {
   botAdminUuid: config.botAdminUuid,
   adminTelegramIds: config.adminTelegramIds,
   schoolController: bridge.schoolController,
+  streamController: bridge.streamController,
   courseController: bridge.courseController,
   peerReviewController: bridge.peerReviewController,
 });

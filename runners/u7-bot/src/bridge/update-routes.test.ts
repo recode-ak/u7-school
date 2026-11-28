@@ -15,7 +15,8 @@ const STUDENT_CHAT = '-100888';
 const ANCHOR: DialogState = { path: 'school/bridge', seq: 3 };
 const COURSE_ANCHOR: DialogState = { path: 'course/bridge', seq: 3 };
 const PEER_REVIEW_ANCHOR: DialogState = { path: 'peer-review/bridge', seq: 3 };
-const ANCHORS = [ANCHOR, COURSE_ANCHOR, PEER_REVIEW_ANCHOR];
+const STREAM_ANCHOR: DialogState = { path: 'stream/bridge', seq: 3 };
+const ANCHORS = [ANCHOR, COURSE_ANCHOR, PEER_REVIEW_ANCHOR, STREAM_ANCHOR];
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
 /** Код ссылки на экран: 22 знака `[A-Za-z0-9_-]`. */
 const LINK_CODE = 'Ab3_-Ab3_-Ab3_-Ab3_-Ab';
@@ -124,12 +125,12 @@ describe('UpdateRoutes.owner: сообщение личного чата', () =>
     }
   });
 
-  test('текст при якоре школы, курсов или отзывов без ожидания ввода — беседе', () => {
+  test('текст при якоре школы, курсов, отзывов или потоков без ожидания ввода — беседе', () => {
     const owners = ANCHORS.map((dialog) =>
       routesWith(dialog).owner(updates.text(PERSON, 'привет')),
     );
 
-    expect(owners).toEqual(['openSchool', 'openSchool', 'openSchool']);
+    expect(owners).toEqual(ANCHORS.map(() => 'openSchool'));
   });
 
   test('текст при ожидании ввода, другом пути или без сессии — старому', () => {
@@ -186,12 +187,12 @@ describe('UpdateRoutes.owner: /start с параметром и /link', () => {
     expect(owners).toEqual(params.map(() => 'legacy'));
   });
 
-  test('/link при якоре школы, курсов и отзывов — беседе', () => {
+  test('/link при якоре школы, курсов, отзывов и потоков — беседе', () => {
     const owners = ANCHORS.map((dialog) =>
       routesWith(dialog).owner(updates.text(PERSON, '/link')),
     );
 
-    expect(owners).toEqual(['openSchool', 'openSchool', 'openSchool']);
+    expect(owners).toEqual(ANCHORS.map(() => 'openSchool'));
   });
 
   test('/link@бот и /link с текстом — как /link: беседе при якоре, иначе старому', () => {
@@ -205,7 +206,7 @@ describe('UpdateRoutes.owner: /start с параметром и /link', () => {
     }
   });
 
-  test('/cancel на якоре школы, курсов и отзывов — беседе, в том числе /cancel@бот и /cancel с текстом', () => {
+  test('/cancel на якоре школы, курсов, отзывов и потоков — беседе, в том числе /cancel@бот и /cancel с текстом', () => {
     const texts = ['/cancel', '/cancel@u7_bot', '/cancel что-то'];
 
     for (const dialog of [...ANCHORS, { ...ANCHOR, input: {} }]) {

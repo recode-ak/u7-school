@@ -7,6 +7,7 @@ import {
   StreamModuleDef,
   type StudentProgress,
 } from '@u7-scl/domain/stream/contract';
+import { STREAM_CODES } from '../../../bridge/bridge.codes';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
 import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
@@ -236,10 +237,7 @@ export class MonitorStory extends U7BotUiStory {
     ]);
 
     keyboardRows.push([
-      this.btn(
-        '⬅️ Назад к потоку',
-        this.cbFor('view-stream-mentor', 'view', streamId),
-      ),
+      this.btn('⬅️ Назад к потоку', STREAM_CODES.card(streamId)),
     ]);
 
     // Сводка FR-8: всегда видна, от режима не зависит (по всем студентам)

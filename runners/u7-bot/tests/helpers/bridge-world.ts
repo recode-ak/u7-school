@@ -321,6 +321,7 @@ export class BridgeWorld {
       {
         botAdminUuid: BOT_ADMIN_UUID,
         schoolController: bridge.schoolController,
+        streamController: bridge.streamController,
         courseController: bridge.courseController,
         peerReviewController: bridge.peerReviewController,
       },

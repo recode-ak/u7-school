@@ -4,6 +4,7 @@ import {
   StreamStatus,
   type StreamView,
 } from '@u7-scl/domain/stream/contract';
+import { STREAM_CODES } from '../../../bridge/bridge.codes';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
 import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
@@ -118,7 +119,7 @@ export class MyStreamsStory extends U7BotUiStory {
         rows.push([
           this.btn(
             `${STATUS_EMOJI[s.status] ?? '❓'} ${s.title}`,
-            this.cbFor('view-stream-mentor', 'view', s.uuid),
+            STREAM_CODES.card(s.uuid),
           ),
         ]);
       }

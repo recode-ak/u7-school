@@ -7,11 +7,12 @@ import { U7BotController } from './core/u7-bot-controller';
 import type { U7BotUiStory } from './core/u7-bot-ui-story';
 import { createUiApp, type UiAppSource } from './create-ui-app';
 
-/** Мост-контроллеры одной сборки моста: школа, курсы, отзывы. */
+/** Мост-контроллеры одной сборки моста: школа, потоки, курсы, отзывы. */
 const bridgeControllers = () => {
   const bridge = new TransitionBridge();
   return {
     schoolController: bridge.schoolController,
+    streamController: bridge.streamController,
     courseController: bridge.courseController,
     peerReviewController: bridge.peerReviewController,
   };
@@ -157,6 +158,7 @@ describe('createUiApp — мост-контроллеры', () => {
     const bundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
       schoolController: bridge.schoolController,
+      streamController: bridge.streamController,
       courseController: bridge.courseController,
       peerReviewController: bridge.peerReviewController,
     });
@@ -165,5 +167,43 @@ describe('createUiApp — мост-контроллеры', () => {
     expect(bundle.uiApp.getController('peer-review')).toBe(
       bridge.peerReviewController,
     );
+  });
+
+  test('переданный streamController стоит в сборке и в uiApp под именем stream', async () => {
+    const { source } = makeSource();
+    const bridge = new TransitionBridge();
+
+    const bundle = await createUiApp(source, {
+      botAdminUuid: BOT_ADMIN_UUID,
+      ...bridgeControllers(),
+      streamController: bridge.streamController,
+    });
+
+    expect(bundle.streamController).toBe(bridge.streamController);
+    expect(bundle.uiApp.getController('stream')).toBe(bridge.streamController);
+  });
+
+  test('порядок контроллеров uiApp: app, school, stream, course, learning, mentor, questionnaire, peer-review', async () => {
+    const { source } = makeSource();
+
+    const { uiApp } = await createUiApp(source, {
+      botAdminUuid: BOT_ADMIN_UUID,
+      ...bridgeControllers(),
+    });
+
+    // Карта контроллеров защищена: порядок регистрации виден только по ней.
+    const registered = (
+      uiApp as unknown as { controllers: Map<string, unknown> }
+    ).controllers;
+    expect([...registered.keys()]).toEqual([
+      'app',
+      'school',
+      'stream',
+      'course',
+      'learning',
+      'mentor',
+      'questionnaire',
+      'peer-review',
+    ]);
   });
 });

@@ -8,7 +8,6 @@ import {
 } from 'bun:test';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { DialogResponse } from '../../src/legacy-ui';
 import { Screen } from '../helpers/screen';
 import type { TestApp } from '../helpers/test-app';
@@ -26,13 +25,13 @@ import type {
 import { deterministicUuid } from '../worlds/uuid';
 
 /**
- * E2E админских экранов бота: админ без роли MENTOR видит всё содержимое
- * (менторская карточка чужого потока, мониторинг), но создать
- * поток не может — `StreamPolicy.canCreate` = только MENTOR (Q-12).
+ * E2E админских экранов бота: админ без роли MENTOR видит мониторинг
+ * студентов чужого потока, но создать поток не может —
+ * `StreamPolicy.canCreate` = только MENTOR (Q-12). Карточка потока и её
+ * lifecycle-кнопки — на `dmg-ui`: `stream-lifecycle.e2e.test.ts` (P4-69).
  *
  * Мир — производный: `admin` (только ADMIN), менторы `dev` (свои потоки) и
- * `mentor2` (не владелец — для сравнения режима карточки), курс с
- * программой для потоков.
+ * `mentor2`, курс с программой для потоков.
  */
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
@@ -204,7 +203,6 @@ describe('E2E: админские экраны бота', () => {
     app = await createTestApp('admin-e2e', ADMIN_WORLD);
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new StreamsController(),
       new MentorController(),
     ]);
   });
@@ -231,7 +229,7 @@ describe('E2E: админские экраны бота', () => {
     return transport.pressRaw(tgId, rawCode);
   }
 
-  // ── «Мои потоки» и чужая карточка ──
+  // ── «Мои потоки» и мониторинг чужого потока ──
 
   test('P5-08: админ — «Мои потоки» пуст, чужие потоки не показываются', async () => {
     await transport.handleStart(transport.makeBotContext(TG.admin));
@@ -248,76 +246,6 @@ describe('E2E: админские экраны бота', () => {
         .texts()
         .some((t) => t.includes('Поток набора')),
     ).toBe(false);
-  });
-
-  test('P5-09: админ — менторская карточка чужого потока с lifecycle-кнопками', async () => {
-    const active = await craft(
-      TG.admin,
-      `mentor:view-stream-mentor:view:${streamId('stream-active')}`,
-    );
-
-    const activeButtons = Screen.of(active).texts();
-    expect(
-      Screen.of(active)
-        .texts()
-        .some((t) => t.includes('Программа модуля')),
-    ).toBe(true);
-    expect(
-      Screen.of(active)
-        .texts()
-        .some((t) => t.includes('Детали')),
-    ).toBe(true);
-    expect(activeButtons.some((t) => t.includes('Студенты'))).toBe(true);
-    expect(activeButtons).toContain('✅ Завершить');
-
-    const enrollment = await craft(
-      TG.admin,
-      `mentor:view-stream-mentor:view:${streamId('stream-enrollment')}`,
-    );
-    expect(Screen.of(enrollment).texts()).toContain('🚀 Запустить');
-  });
-
-  test('P5-10: админ в публичной карточке — режим ментора, тело шага открыто; чужому ментору — нет', async () => {
-    // Админ: публичная карточка → программа → проект → урок → шаг
-    await transport.handleStart(transport.makeBotContext(TG.admin));
-    await transport.pressRaw(
-      TG.admin,
-      `stream:view-stream:view:${streamId('stream-active')}`,
-    );
-    await transport.press(TG.admin, 'Программа модуля');
-    await transport.press(TG.admin, 'Проект админа');
-    const lesson = await transport.press(TG.admin, 'Урок админа');
-    expect(textOf(lesson)).toContain('Шаги урока');
-    // Шаги открываются на чтение только в режиме ментора
-    expect(
-      Screen.of(lesson)
-        .texts()
-        .some((t) => t.includes('Первый шаг')),
-    ).toBe(true);
-
-    const step = await transport.press(TG.admin, 'Первый шаг');
-    expect(textOf(step)).toContain('Тело первого шага');
-
-    // Ментор не владелец и не админ: шаги не открываются
-    await transport.handleStart(transport.makeBotContext(TG.otherMentor));
-    await transport.pressRaw(
-      TG.otherMentor,
-      `stream:view-stream:view:${streamId('stream-active')}`,
-    );
-    await transport.press(TG.otherMentor, 'Программа модуля');
-    await transport.press(TG.otherMentor, 'Проект админа');
-    const viewerLesson = await transport.press(TG.otherMentor, 'Урок админа');
-    expect(
-      Screen.of(viewerLesson)
-        .texts()
-        .some((t) => t.includes('Первый шаг')),
-    ).toBe(false);
-
-    const denied = await transport.pressRaw(
-      TG.otherMentor,
-      `stream:view-stream:prog:${streamId('stream-active')}:step:${STEP1_ID}`,
-    );
-    expect(textOf(denied)).toContain('Тела шагов недоступны');
   });
 
   test('P5-11: админ — «Студенты» чужого потока: действия ⛔✅, фильтр выбывших, 🔄', async () => {

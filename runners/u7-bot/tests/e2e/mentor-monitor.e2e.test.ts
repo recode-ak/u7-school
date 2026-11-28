@@ -205,13 +205,10 @@ describe('E2E: отказы мониторинга студентов', () => {
     return transport.pressRaw(id, rawCode);
   }
 
-  /** /start → «Инструменты ментора» → «Мои потоки» → карточка → «Студенты». */
+  /** /start → прямой код монитора «Студенты потока» (строка «Мои потоки» ведёт в беседу). */
   async function openMonitor(id: number): Promise<DialogResponse> {
     await transport.handleStart(transport.makeBotContext(id));
-    await transport.press(id, 'Инструменты ментора');
-    await transport.press(id, 'Мои потоки');
-    await transport.press(id, 'Поток мониторинга');
-    return transport.press(id, 'Студенты');
+    return transport.pressRaw(id, `mentor:monitor:students:${liveStream.uuid}`);
   }
 
   // ── Отказы прав ──

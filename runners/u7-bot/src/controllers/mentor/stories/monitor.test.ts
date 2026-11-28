@@ -251,7 +251,7 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
       'monitor:students-all:11111111-1111-4111-8111-111111111111',
     );
     expect(codes).toContain(
-      'view-stream-mentor:view:11111111-1111-4111-8111-111111111111',
+      'stream:view-stream:view:11111111-1111-4111-8111-111111111111',
     );
     expect(texts.some((t) => t.includes('⬅️ Назад к потоку'))).toBe(true);
   });

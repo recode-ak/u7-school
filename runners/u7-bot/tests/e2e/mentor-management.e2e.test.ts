@@ -1,5 +1,6 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -11,9 +12,9 @@ import { Handoffs } from '../../src/bridge/handoffs';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { DialogResponse } from '../../src/legacy-ui';
+import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import { Screen } from '../helpers/screen';
 import type { TestApp } from '../helpers/test-app';
 import { createTestApp } from '../helpers/test-app';
@@ -31,6 +32,11 @@ import type {
 import { deterministicUuid } from '../worlds/uuid';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
+
+/** «JS Core — Поток 2» мира `core-education`: идёт обучение, ментор — `dev`. */
+const ACTIVE_STREAM = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
+const ACTIVE_TITLE = 'JS Core — Поток 2';
+const ACTIVE_ROW = `🔵 ${ACTIVE_TITLE}`;
 
 /** Последний отправленный экран пользователя (send+edit по messageId). */
 function lastScreen(transport: TestBotTransport, tgId: number) {
@@ -53,10 +59,73 @@ function pressedCodeBy(
 }
 
 /**
+ * E2E на мосте перехода: «Мои потоки» (старый механизм) → строка потока →
+ * карточка беседы → «📋 Мои потоки» → «👥 Студенты» (монитор старого механизма)
+ * → «⬅️ Назад к потоку» → карточка беседы. Каждая кнопка ведёт на ближайший
+ * экран; путь старой сессии показывает, чей экран сейчас живой.
+ */
+describe('E2E: ментор — «Мои потоки» ↔ карточка беседы ↔ монитор (мост)', () => {
+  let world: BridgeWorld;
+  let mentor: BridgePerson;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('mentor-management-bridge-e2e');
+    mentor = world.person(1004);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Подписи кнопок последнего сообщения человека. */
+  const labels = () =>
+    mentor
+      .last()
+      .keyboard.flat()
+      .map((button) => button.text);
+
+  test('мои потоки → строка потока → карточка → «📋 Мои потоки» → строка → «👥 Студенты» с ⛔✅ → «⬅️ Назад к потоку» → карточка', async () => {
+    await mentor.say('/start');
+    await mentor.press('🛠️ Инструменты ментора');
+    await mentor.press('📋 Мои потоки');
+    expect(labels()).toContain(ACTIVE_ROW);
+    expect(world.dialogOf(1004)?.path).toBe('mentor/my-streams');
+
+    await mentor.press(ACTIVE_ROW);
+
+    expect(mentor.last().text).toContain(ACTIVE_TITLE);
+    expect(labels()).toEqual(
+      expect.arrayContaining(['👥 Студенты', '✅ Завершить', '📋 Мои потоки']),
+    );
+    expect(world.dialogOf(1004)?.path).toBe('stream/bridge');
+
+    await mentor.press('📋 Мои потоки');
+
+    expect(mentor.last().text).toContain('Мои потоки');
+    expect(labels()).toContain(ACTIVE_ROW);
+    expect(world.dialogOf(1004)?.path).toBe('mentor/my-streams');
+
+    await mentor.press(ACTIVE_ROW);
+    await mentor.press('👥 Студенты');
+
+    expect(mentor.last().text).toContain('Студенты потока');
+    expect(labels()).toEqual(expect.arrayContaining(['⛔', '✅']));
+    expect(world.dialogOf(1004)?.path).toBe('mentor/monitor');
+
+    await mentor.press('⬅️ Назад к потоку');
+
+    expect(mentor.last().text).toContain(ACTIVE_TITLE);
+    expect(labels()).toContain('👥 Студенты');
+    expect(world.dialogOf(1004)?.path).toBe('stream/bridge');
+  });
+});
+
+/**
  * E2E: Ментор — управление студентами через «Инструменты ментора».
  *
  * Путь: главное меню → «🛠️ Инструменты ментора» → «📋 Мои потоки»
- *       → карточка потока → «👥 Студенты» → действия со студентами.
+ *       → карточка потока (беседа, см. ниже) → «👥 Студенты» (монитор)
+ *       → действия со студентами. Здесь монитор открывается прямым кодом.
  *
  * Контракт «Диалог и Экран»: коды кнопок берутся отштампованными
  * из Api-записи предыдущего экрана (:~seq36 — как реальный клиент),
@@ -71,13 +140,11 @@ describe('E2E: Ментор — управление студентами', () =
 
   beforeAll(async () => {
     app = await createTestApp('e2e-mentor');
-    const streamController = new StreamsController();
     const appController = new AppController(SCHOOL_GROUP_URL);
     const learningController = new LearningController();
     const mentorController = new MentorController();
     transport = createTestBotTransport(app, [
       appController,
-      streamController,
       learningController,
       mentorController,
     ]);
@@ -93,62 +160,15 @@ describe('E2E: Ментор — управление студентами', () =
     await app.cleanup();
   });
 
-  /** Меню → подменю → мои потоки → активный поток → «Студенты». */
+  /**
+   * Список студентов активного потока ментора — прямым кодом монитора: путь
+   * «карточка потока → «👥 Студенты»» живёт в беседе (e2e ниже), а монитор
+   * остаётся экраном `mentor`.
+   */
   async function openStudents() {
     await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Инструменты ментора');
-    await transport.press(tgId, 'Мои потоки');
-    await transport.press(tgId, '🔵');
-    await transport.press(tgId, 'Студенты');
+    return transport.pressRaw(tgId, `mentor:monitor:students:${ACTIVE_STREAM}`);
   }
-
-  // ── Список студентов через менторскую карточку ──
-
-  test('ментор → мои потоки → «👥 Студенты» → список с менторскими кнопками ⛔✅', async () => {
-    await transport.handleStart(transport.makeBotContext(tgId));
-
-    // 2. Подменю: «📋 Мои потоки»
-    await transport.press(tgId, 'Инструменты ментора');
-    await transport.press(tgId, 'Мои потоки');
-
-    // 3. Список моих потоков → активный (🔵)
-    await transport.press(tgId, '🔵');
-
-    // 4. Менторская карточка потока: «👥 Студенты» + lifecycle «Завершить»
-    const card = lastScreen(transport, tgId);
-    const cardBtns = card.keyboard?.rows.flat().map((b) => b.text) ?? [];
-    expect(cardBtns.some((t) => t.includes('Студенты'))).toBe(true);
-    expect(cardBtns.some((t) => t.includes('Завершить'))).toBe(true);
-
-    // 5. Нажимаем «👥 Студенты» → менторский список (monitor)
-    const studentsResp = await transport.press(tgId, 'Студенты');
-    expect(String(studentsResp.screen?.text)).not.toContain('Неизвестная');
-    expect(String(studentsResp.screen?.text)).toContain('Студенты потока');
-
-    // 6. Кнопки в списке студентов
-    const allTexts =
-      lastScreen(transport, tgId)
-        .keyboard?.rows.flat()
-        .map((b) => b) ?? [];
-
-    // Менторские кнопки ⛔✅ для активных студентов
-    expect(allTexts.map((b) => b.text)).toContain('⛔');
-    expect(allTexts.map((b) => b.text)).toContain('✅');
-
-    // Кнопка ⛔ ведёт в monitor (MentorController)
-    const abandon = allTexts.find((b) => b.text === '⛔')!;
-    expect(abandon.code).toStartWith('mentor:monitor:mark-abandoned:');
-
-    // Кнопка ✅ ведёт в monitor (MentorController)
-    const complete = allTexts.find((b) => b.text === '✅')!;
-    expect(complete.code).toStartWith('mentor:monitor:complete:');
-
-    // Кнопка-имя студента ведёт в monitor:detail
-    const detailCodes = allTexts
-      .map((b) => b.code)
-      .filter((c) => c.includes('monitor:detail:'));
-    expect(detailCodes.length).toBeGreaterThan(0);
-  });
 
   // ── Диалог mark-abandoned ──
 
@@ -330,7 +350,6 @@ const MGMT_PROJECT_ID = 'bb300001-0000-4000-8000-000000000001';
 const MGMT_LESSON_ID = 'cb300001-0000-4000-8000-000000000002';
 const MGMT_STEP1_ID = 'db300001-0000-4000-8000-000000000001';
 const MGMT_STEP2_ID = 'db300002-0000-4000-8000-000000000002';
-const MGMT_UNKNOWN_STREAM = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
 const mgmtStreamId = (key: string): string =>
   deterministicUuid(`stream:${key}`);
@@ -490,7 +509,6 @@ describe('E2E: инструменты ментора — экранные вет
     app = await createTestApp('mentor-mgmt-screens', MGMT_WORLD);
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
-      new StreamsController(),
       new CourseBridgeController(new Handoffs()),
       new LearningController(),
       new MentorController(),
@@ -501,7 +519,6 @@ describe('E2E: инструменты ментора — экранные вет
     );
     emptyTransport = createTestBotTransport(emptyApp, [
       new AppController(SCHOOL_GROUP_URL),
-      new StreamsController(),
       new LearningController(),
       new MentorController(),
     ]);
@@ -641,81 +658,6 @@ describe('E2E: инструменты ментора — экранные вет
     } finally {
       await Bun.write(file, original);
     }
-  });
-
-  // ── Программа модуля ──
-
-  test('P4-17: программа модуля — проект → урок → шаг с телом', async () => {
-    await openMyStreams(MGMT_TG.mentor);
-    await transport.press(MGMT_TG.mentor, 'Поток в обучении');
-    const program = await transport.press(MGMT_TG.mentor, 'Программа модуля');
-
-    expect(textOf(program)).toContain('Программа модуля');
-    expect(textOf(program)).toContain('Проект ментора');
-
-    const project = await transport.press(MGMT_TG.mentor, 'Проект ментора');
-    expect(textOf(project)).toContain('Уроки проекта');
-
-    const lesson = await transport.press(MGMT_TG.mentor, 'Урок ментора');
-    expect(textOf(lesson)).toContain('Шаги урока');
-
-    const step = await transport.press(MGMT_TG.mentor, 'Первый шаг');
-    expect(textOf(step)).toContain('Тело первого шага');
-  });
-
-  test('P4-18: поток без снимка программы — «Программа пока не загружена»', async () => {
-    await openMyStreams(MGMT_TG.mentor);
-    await transport.press(MGMT_TG.mentor, 'Поток без программы');
-
-    const response = await transport.press(MGMT_TG.mentor, 'Программа модуля');
-
-    expect(textOf(response)).toContain('Программа пока не загружена');
-    expect(Screen.of(response).texts()).toContain('⬅️ Назад к потоку');
-  });
-
-  test('P4-19: программа чужого потока у ментора — «нет прав»', async () => {
-    const response = await craft(
-      MGMT_TG.mentor,
-      `mentor:view-stream-mentor:program:${mgmtStreamId('stream-foreign')}`,
-    );
-
-    expect(textOf(response)).toContain(
-      'У вас нет прав для управления этим потоком',
-    );
-  });
-
-  test('P4-20: поток не найден в программе — реплика warn «Поток не найден»', async () => {
-    const response = await craft(
-      MGMT_TG.mentor,
-      `mentor:view-stream-mentor:program:${MGMT_UNKNOWN_STREAM}`,
-    );
-
-    expect(response.notify?.kind).toBe('warn');
-    expect(notifyOf(response)).toContain('Поток не найден');
-  });
-
-  // ── Детали потока ──
-
-  test('P4-21: «Детали» — заполненные поля и заглушка для пустых', async () => {
-    await openMyStreams(MGMT_TG.mentor);
-    await transport.press(MGMT_TG.mentor, 'Поток в обучении');
-    const filled = await transport.press(MGMT_TG.mentor, 'Детали');
-
-    expect(textOf(filled)).toContain('Детали: Поток в обучении');
-    expect(textOf(filled)).toContain('🎯 Цель');
-    expect(textOf(filled)).toContain('🏆 Результат');
-    expect(textOf(filled)).not.toContain('Расширенная информация');
-
-    await openMyStreams(MGMT_TG.mentor);
-    await transport.press(MGMT_TG.mentor, 'Поток без деталей');
-    const empty = await transport.press(MGMT_TG.mentor, 'Детали');
-
-    expect(textOf(empty)).toContain('Расширенная информация пока не добавлена');
-    expect(
-      Screen.of(empty)
-        .texts()
-        .some((t) => t.includes('Назад')),
-    ).toBe(true);
   });
 
   // ── Wizard создания потока: отказы ──

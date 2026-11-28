@@ -6,16 +6,9 @@ import {
   expect,
   test,
 } from 'bun:test';
-import { TempDir } from 'dmg-core/testing';
-import type { Api } from 'grammy';
-import type { BotContext } from '../../src/context';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
-import { BotTransport } from '../../src/infra/bot-transport';
-import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import type { DialogResponse } from '../../src/legacy-ui';
 import { md, mdRaw } from '../../src/shared/markdown';
 import { LegacySchoolHub } from '../helpers/legacy-school-hub';
 import { createTestApp, type TestApp } from '../helpers/test-app';
@@ -23,7 +16,6 @@ import {
   createTestBotTransport,
   currentStamp,
   pressedCode,
-  RecordingBotApi,
   screensNewFirst,
   TestBotTransport,
 } from '../helpers/test-bot-transport';
@@ -34,9 +26,6 @@ const GUEST_TG = 1001;
 const STUDENT_TG = 1003;
 const MENTOR_TG = 1004;
 const ADMIN_TG = 1005;
-
-/** Поток «JS Core — Поток 1» — его UUID попадает в callback_data каталога потоков. */
-const STREAM_ID = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
 
 /** Тексты подсказок и алертов транспорта (как их видит пользователь). */
 const NO_DIALOG = 'Наберите /start';
@@ -200,7 +189,6 @@ describe('E2E: транспорт — рендер-политика §5', () => 
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
       new LegacySchoolHub(),
-      new StreamsController(),
     ]);
     guest = await app.userByTelegramId(GUEST_TG);
   });
@@ -211,33 +199,6 @@ describe('E2E: транспорт — рендер-политика §5', () => 
 
   afterAll(async () => {
     await app.cleanup();
-  });
-
-  /** /start → «Школа» → «Потоки» → карточка потока «JS Core — Поток 1». */
-  async function openStreamCard(tgId: number): Promise<DialogResponse> {
-    await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Школа');
-    await transport.press(tgId, 'Потоки');
-    return transport.press(tgId, 'JS Core — Поток 1');
-  }
-
-  test('P1-36: ответ своего диалога — edit на месте со штампом (drill-down карточки потока)', async () => {
-    const tgId = guest.user.view().telegramId;
-    await openStreamCard(tgId);
-    const cardMessageId = transport.api.sentMessages.at(-1)?.messageId;
-    const sentBefore = transport.api.sentMessages.length;
-    const pathBefore = transport.dialogOf(tgId)?.path;
-    expect(pathBefore).toBe('stream/view-stream');
-
-    const response = await transport.press(tgId, 'Программа модуля');
-
-    expect(String(response.screen?.text)).toContain('Программа модуля');
-    // Свой экран переписан edit-ом, нового сообщения нет
-    expect(transport.api.sentMessages.length).toBe(sentBefore);
-    const lastEdit = transport.api.editedMessages.at(-1);
-    expect(lastEdit?.messageId).toBe(cardMessageId);
-    // Диалог не менялся — штамп на кнопках нового экрана тот же
-    expect(transport.dialogOf(tgId)?.path).toBe(pathBefore);
   });
 
   test('P1-36: ответ чужого диалога — прежний экран гасится с маркером «Вы выбрали», новый отправляется', async () => {
@@ -308,7 +269,6 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
       new LegacySchoolHub(),
-      new StreamsController(),
       new MentorController(),
     ]);
     guest = await app.userByTelegramId(GUEST_TG);
@@ -371,27 +331,6 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
     await expect(broken).rejects.toThrow();
     const response = await press;
     expect(String(response.screen?.text)).toContain('U7 School');
-  });
-
-  test('P1-39: UUID в callback_data сжимается в shortId, нажатие разжимается (round-trip)', async () => {
-    const tgId = guest.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Школа');
-    await transport.press(tgId, 'Потоки');
-
-    const streamCode = pressedCode(transport, tgId, 'JS Core — Поток 1');
-    // UUID сжат до `~<hex8>` (первые 8 hex-символов), полного UUID в коде нет
-    expect(streamCode).toContain(`:~${STREAM_ID.slice(0, 8)}:`);
-    expect(streamCode).not.toContain(STREAM_ID);
-    // Код влезает в лимит Telegram 64 байта вместе со штампом
-    expect(new TextEncoder().encode(streamCode).length).toBeLessThanOrEqual(64);
-
-    // Разжатие: нажатие сжатой кнопки доводит до карточки потока
-    const response = await transport.handleCallback(
-      transport.makeBotContext(tgId, { callbackData: streamCode }),
-    );
-    expect(String(response.screen?.text)).toContain('JS Core');
-    expect(String(response.screen?.text)).not.toContain('Неизвестная команда');
   });
 
   test('P1-39: код `app:` не сжимается — только штамп', async () => {
@@ -487,78 +426,6 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
       transport.makeBotContext(tgId, { callbackData: code }),
     );
     expect(String(response.screen?.text)).toContain('U7 School');
-  });
-
-  test('P1-40: рестарт — сессии и shortId восстанавливаются, старые кнопки живы', async () => {
-    const tgId = guest.user.view().telegramId;
-    using dir = TempDir.create('u7-bot-restart-');
-    const repoFiles = () =>
-      new JsonBotSessionRepo(
-        dir.file('sessions.json'),
-        dir.file('short-ids.json'),
-      );
-    /** Контекст с update_id: BotTransport ведёт апдейт в BotRequestContext. */
-    const ctx = (
-      updateId: number,
-      payload: { text: string } | { callbackData: string },
-    ): BotContext => {
-      const base = transport.makeBotContext(
-        tgId,
-        'callbackData' in payload ? { callbackData: payload.callbackData } : {},
-      );
-      (base as { update: unknown }).update = { update_id: updateId };
-      if ('text' in payload) {
-        (base as { message: unknown }).message = { text: payload.text };
-      }
-      return base;
-    };
-
-    // Первый процесс: /start → каталог потоков (кладёт сессию и shortId)
-    const apiFirst = new RecordingBotApi();
-    const before = new BotTransport(
-      transport.uiApp,
-      apiFirst as unknown as Api,
-      repoFiles(),
-    );
-    await before.handleCommand(ctx(1, { text: '/start' }));
-    const findCode = (text: string): string => {
-      const code = apiFirst.sentMessages
-        .at(-1)
-        ?.keyboard?.rows.flat()
-        .find((b) => b.text.includes(text))?.code;
-      if (code === undefined) throw new Error(`нет кнопки «${text}»`);
-      return code;
-    };
-    await before.handleCallback(ctx(2, { callbackData: findCode('Школа') }));
-    await before.handleCallback(ctx(3, { callbackData: findCode('Потоки') }));
-
-    const catalogCode = apiFirst.sentMessages
-      .at(-1)
-      ?.keyboard?.rows.flat()[0]?.code;
-    if (catalogCode === undefined) {
-      throw new Error('каталог потоков без кнопок');
-    }
-    const dialogBefore = apiFirst.sentMessages.length;
-
-    // Рестарт: новый процесс восстанавливает сессии и shortId из файлов
-    const apiAfter = new RecordingBotApi();
-    const after = new BotTransport(
-      transport.uiApp,
-      apiAfter as unknown as Api,
-      repoFiles(),
-    );
-    await after.restore();
-
-    // Старая кнопка (сжатый shortId из прошлого процесса) нажимается
-    await after.handleCallback(ctx(4, { callbackData: catalogCode }));
-    expect(transport.alerts).toEqual([]);
-    expect(
-      apiAfter.sentMessages.length + apiAfter.editedMessages.length,
-    ).toBeGreaterThan(0);
-    // Диалог продолжается: карточка потока, не меню и не ошибка
-    const screens = [...apiAfter.sentMessages, ...apiAfter.editedMessages];
-    expect(screens.map((s) => s.text).join('\n')).toContain('JS Core');
-    expect(apiFirst.sentMessages.length).toBe(dialogBefore);
   });
 });
 

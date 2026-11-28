@@ -100,9 +100,10 @@ describe('MyStreamsStory — контракт «Диалог и Экран»', (
     // Чужой поток не показывается
     expect(texts).not.toContain('Чужой поток');
 
-    // Кнопки потоков ведут в view-stream-mentor
-    expect(codes).toContain('view-stream-mentor:view:s1');
-    expect(codes).toContain('view-stream-mentor:view:s2');
+    // Кнопки потоков ведут на карточку потока в беседе: код прежнего вида
+    // ловит мост-контроллер `stream`
+    expect(codes).toContain('stream:view-stream:view:s1');
+    expect(codes).toContain('stream:view-stream:view:s2');
 
     // Переключатели фильтров (инвентаризация)
     expect(codes).toContain('my-streams:list:archived:1');

@@ -2,7 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import { OpenSchoolBotUiAppDef } from '../ui/open-school-bot.ui-app';
-import { CONVERSATION_EXITS, LEGACY_EXIT_CODES } from './bridge.const';
+import {
+  BRIDGE_PATHS,
+  CONVERSATION_EXITS,
+  LEGACY_EXIT_CODES,
+} from './bridge.const';
 
 // `LEGACY_EXIT_CODES` — порт выходов моста по D-UI-90: беседа отдаёт в старый
 // механизм выходы исходов сторис приложения (школа, каталог курсов,
@@ -60,5 +64,16 @@ describe('порт моста `LEGACY_EXIT_CODES` и `CONVERSATION_EXITS`', () =
 
       expect([...codes.keys()].filter((name) => own.has(name))).toEqual([]);
     }
+  });
+});
+
+describe('пути-якоря моста `BRIDGE_PATHS`', () => {
+  test('четыре якоря: школа, курсы, отзывы и потоки — по одному пути на мост-контроллер', () => {
+    expect([...BRIDGE_PATHS].toSorted()).toEqual([
+      'course/bridge',
+      'peer-review/bridge',
+      'school/bridge',
+      'stream/bridge',
+    ]);
   });
 });

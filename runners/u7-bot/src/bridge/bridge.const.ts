@@ -50,11 +50,19 @@ export const PEER_REVIEW_BRIDGE = {
   path: 'peer-review/bridge',
 } as const;
 
+/** Четвёртый якорь моста — потоки: каталог, карточка и действия потока открывает беседа. */
+export const STREAM_BRIDGE = {
+  controller: 'stream',
+  story: 'bridge',
+  path: 'stream/bridge',
+} as const;
+
 /** Пути старой сессии, при которых живой экран человека — у беседы. */
 export const BRIDGE_PATHS: readonly string[] = [
   SCHOOL_BRIDGE.path,
   COURSE_BRIDGE.path,
   PEER_REVIEW_BRIDGE.path,
+  STREAM_BRIDGE.path,
 ];
 
 /**

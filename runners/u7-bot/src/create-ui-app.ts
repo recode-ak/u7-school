@@ -6,7 +6,6 @@ import { AppController } from './controllers/app/app-controller';
 import { LearningController } from './controllers/learning/controller';
 import { MentorController } from './controllers/mentor/controller';
 import { QuestionnaireController } from './controllers/questionnaire/controller';
-import { StreamsController } from './controllers/streams/controller';
 import { requestTrace } from './core/dispatch-uc';
 import type { U7BotActor, U7BotUiAppResolve } from './core/u7-bot-app-meta';
 import type { U7BotController } from './core/u7-bot-controller';
@@ -26,7 +25,7 @@ export interface UiAppBundle {
   resolve: U7BotUiAppResolve;
   appController: AppController;
   schoolController: U7BotController;
-  streamController: StreamsController;
+  streamController: U7BotController;
   courseController: U7BotController;
   learningController: LearningController;
   mentorController: MentorController;
@@ -41,6 +40,8 @@ export interface UiAppBundle {
 export interface CreateUiAppOptions {
   botAdminUuid: string;
   adminTelegramIds?: number[];
+  /** Контроллер `stream`: его тоже даёт мост перехода — старые коды ведут в беседу. */
+  streamController: U7BotController;
   /** Контроллер `school`: его даёт мост перехода (общие с беседой передачи). */
   schoolController: U7BotController;
   /** Контроллер `course`: его тоже даёт мост перехода. */
@@ -59,7 +60,7 @@ export async function createUiApp(
   app: UiAppSource,
   options: CreateUiAppOptions,
 ): Promise<UiAppBundle> {
-  const streamController = new StreamsController();
+  const streamController = options.streamController;
   const learningController = new LearningController();
   const mentorController = new MentorController();
   const questionnaireController = new QuestionnaireController();

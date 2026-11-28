@@ -16,9 +16,10 @@ import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_ANCHOR } from '../worlds';
 
 // Уведомления о бездействии и об уходе студента на `dmg-ui` (Ф5 трека
-// streams-dmg-ui) при двух механизмах: на `BridgeWorld` работает и старый
-// `StreamsController` с `InactivityStory`, поэтому «ровно одно сообщение»
-// проверяет, что прежняя кнопочная доставка отключена. Время — управляемые
+// streams-dmg-ui) при двух механизмах: на `BridgeWorld` старый механизм
+// остаётся рядом, поэтому «ровно одно сообщение» проверяет, что прежняя
+// кнопочная доставка отключена, а старая кнопка из прошлого сообщения ведёт на
+// экран беседы. Время — управляемые
 // часы мира: Андрей зачислен за 15 дней до якоря и не завершил ни одного
 // шага, так что `startAt` = якорь − 10 дней — его 5-й день без активности.
 // «Ничего не придёт» — по тишине `QUIET_MS`. Тексты экранов и уведомлений
@@ -307,7 +308,8 @@ describe('уведомления о бездействии и об уходе (B
     expect(withText(student.lines(), STALLED)).toHaveLength(1);
   });
 
-  test('старая кнопка из прошлого сообщения жива: «Снять с учёбы» открывает экран подтверждения старого механизма', async () => {
+  test('старая кнопка из прошлого сообщения жива: «Снять с учёбы» старого механизма открывает экран кандидата беседы со свежими днями, студент не снят', async () => {
+    clockOf(world).advance(2 * DAY);
     const planted = await world.plantLegacyScreen(
       MENTOR_TG,
       { path: 'stream/inactivity', seq: 4 },
@@ -321,12 +323,13 @@ describe('уведомления о бездействии и об уходе (B
 
     await mentor.tap(planted.data, planted.line.message_id);
 
-    expect(mentor.last().text).toContain('с учёбы за бездействие?');
-    expect(mentor.last().text).toContain('Андрей');
-    expect(labelsOf(mentor.last())).toEqual([
-      '⚠️ Да, снять с учёбы',
-      '❌ Отмена',
-    ]);
+    const screen = mentor.last();
+    expect(screen.text).toContain('Андрей');
+    expect(screen.text).toContain('7 дней');
+    expect(screen.text).not.toContain('Снять студента');
+    expect(labelsOf(screen)).toContain(REMOVE_BUTTON);
+    expect(labelsOf(screen)).not.toContain('❌ Отмена');
+    expect(world.dialogOf(MENTOR_TG)?.path).toBe('stream/bridge');
     expect((await studentRecord(world)).status).toBe('active');
   });
 });
