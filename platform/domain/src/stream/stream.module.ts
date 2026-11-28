@@ -12,7 +12,9 @@ import { GetStreamLessonStepsUcDef } from './stream/uc/get-stream-lesson-steps.u
 import { GetStreamMembersUcDef } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUcDef } from './stream/uc/get-stream-presence.uc';
 import { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
+import { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
+import { ListStreamMentorsUcDef } from './stream/uc/list-stream-mentors.uc';
 import { ListStreamsUcDef } from './stream/uc/list-streams.uc';
 import { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
@@ -24,10 +26,11 @@ import { DropStudentUcDef } from './student/uc/drop-student.uc';
 import { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
+import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 
-/** Модуль потоков: поток (14 UC) и студент (8 UC, Job бездействия). */
+/** Модуль потоков: поток (16 UC) и студент (9 UC, Job бездействия). */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
@@ -49,6 +52,8 @@ export const StreamModuleDef = ModuleDef.define({
     PreviewStreamContentSyncUcDef,
     SyncStreamContentUcDef,
     ListCourseMentorsUcDef,
+    ListStreamMentorsUcDef,
+    ListAbandonmentRecipientsUcDef,
     EnrollStudentUcDef,
     CompleteStepUcDef,
     CompleteStudentUcDef,
@@ -56,6 +61,7 @@ export const StreamModuleDef = ModuleDef.define({
     MarkAbandonedUcDef,
     GetStudentByUserUcDef,
     GetStudentProgressUcDef,
+    GetStudentInactivityUcDef,
     GetActiveStudentUcDef,
   ],
   reactions: [],

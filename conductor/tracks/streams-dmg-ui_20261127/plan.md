@@ -83,8 +83,8 @@
 
 - [x] Task: s0 (flash) — выжимка фазы (`inactivity.story.ts`, события `student.*`, `ListCourseMentorsUcDef`) — [slices/s0-f5.md](./slices/s0-f5.md) `1825dc4`
 - [x] Task: Бриф Ф5 (`dmg-tech-lead` Sonnet, читает s0); приёмка — Opus — [slices/f5.md](./slices/f5.md)
-- [ ] Task: Домен (`dmg-domain-author` flash; форма — бриф П-1): `listStreamMentors`, `listAbandonmentRecipients` (`system`), `getStudentInactivity`, `AbandonmentRecipientsDqs`, `inactiveDays` публичный; `visible` — в каркасе
-- [ ] Task: Бэкенд (`dmg-api-author` flash): три UC и тесты по образцу `list-course-mentors.uc.test.ts`
+- [x] Task: Домен (`dmg-domain-author` flash; форма — бриф П-1): `listStreamMentors`, `listAbandonmentRecipients` (`system`), `getStudentInactivity`, `AbandonmentRecipientsDqs`, `inactiveDays` публичный; `visible` — в каркасе
+- [x] Task: Бэкенд (`dmg-api-author` flash): три UC и тесты по образцу `list-course-mentors.uc.test.ts` — вместе с доменом одним запуском `dmg-domain-author`
 - [ ] Task: Каркас `gen` (сторис `manageStream`, экран `removeCandidate`, `NotificationDef` ×4) и Def, `visible` у `markAbandoned`/`getStudentInactivity` (`dmg-ui-author` flash; бриф П-2–П-4); коммит — вместе с red и реализацией
 - [ ] Task: Red (`dmg-test-designer` Sonnet): четыре уведомления Р-5 (примеры, снимки, получатели; без Telegram — пропуск; отказ UC — `warn`), экран кандидата (свежие дни, снятие с подтверждением → карточка); e2e «job → событие → уведомление» на `BridgeWorld`
 - [ ] Task: Реализация (`dmg-ui-author` flash): экран кандидата, `ncode` ×4, виды; дубль доставки — `InactivityStory` сужен до кика (бриф П-7, О-1 → A), `handleCallback` и кик — до Ф7/Ф6

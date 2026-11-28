@@ -29,7 +29,9 @@ export {
   type StreamPresence,
 } from './stream/uc/get-stream-presence.uc';
 export { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
+export { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 export { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
+export { ListStreamMentorsUcDef } from './stream/uc/list-stream-mentors.uc';
 export { ListStreamsUcDef } from './stream/uc/list-streams.uc';
 export { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';
 export { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
@@ -57,6 +59,7 @@ export { DropStudentUcDef } from './student/uc/drop-student.uc';
 export { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 export { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 export { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
+export { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 export {
   GetStudentProgressUcDef,
   type StudentProgress,

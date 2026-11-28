@@ -13,7 +13,9 @@ import { GetStreamLessonStepsUc } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUc } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
 import { GetStreamStepUc } from './stream/uc/get-stream-step.uc';
+import { ListAbandonmentRecipientsUc } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
+import { ListStreamMentorsUc } from './stream/uc/list-stream-mentors.uc';
 import { ListStreamsUc } from './stream/uc/list-streams.uc';
 import { PreviewStreamContentSyncUc } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUc } from './stream/uc/sync-stream-content.uc';
@@ -25,6 +27,7 @@ import { DropStudentUc } from './student/uc/drop-student.uc';
 import { EnrollStudentUc } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUc } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUc } from './student/uc/get-student-by-user.uc';
+import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 
@@ -58,6 +61,8 @@ export const streamMap = {
     previewStreamContentSync: PreviewStreamContentSyncUc,
     syncStreamContent: SyncStreamContentUc,
     listCourseMentors: ListCourseMentorsUc,
+    listStreamMentors: ListStreamMentorsUc,
+    listAbandonmentRecipients: ListAbandonmentRecipientsUc,
     enrollStudent: EnrollStudentUc,
     completeStep: CompleteStepUc,
     completeStudent: CompleteStudentUc,
@@ -65,6 +70,7 @@ export const streamMap = {
     markAbandoned: MarkAbandonedUc,
     getStudentByUser: GetStudentByUserUc,
     getStudentProgress: GetStudentProgressUc,
+    getStudentInactivity: GetStudentInactivityUc,
     getActiveStudent: GetActiveStudentUc,
   },
   reactions: {},

@@ -509,8 +509,12 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.state.notices?.find((n) => n.kind === kind)?.sentAt;
   }
 
-  /** Полных дней без активности: от последнего шага, иначе от зачисления. */
-  private inactiveDays(at: Timestamp): number {
+  /**
+   * Полных дней без активности на момент `at`: от последней работы студента
+   * (шаг, без учёта зачтённого синхронизацией), без шагов — от зачисления.
+   * Читают Job бездействия и `getStudentInactivity` — одно вычисление на всех.
+   */
+  inactiveDays(at: Timestamp): number {
     const from = this.lastActivityAt() ?? this.state.enrolledAt;
     return Math.floor((at - from) / DAY_MS);
   }
