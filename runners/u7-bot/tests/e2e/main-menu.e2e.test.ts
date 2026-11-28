@@ -11,7 +11,6 @@ import { Handoffs } from '../../src/bridge/handoffs';
 import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { LearningController } from '../../src/controllers/learning/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { DialogResponse } from '../../src/legacy-ui';
 import { LegacySchoolHub } from '../helpers/legacy-school-hub';
@@ -47,14 +46,12 @@ describe('Главное меню (интеграционные)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('main-menu-int');
-    const streamController = new StreamsController();
     const courseController = new CourseBridgeController(new Handoffs());
     const appController = new AppController(SCHOOL_GROUP_URL);
     const learningController = new LearningController();
     transport = createTestBotTransport(app, [
       appController,
       new LegacySchoolHub(),
-      streamController,
       courseController,
       learningController,
     ]);
@@ -62,7 +59,6 @@ describe('Главное меню (интеграционные)', () => {
     bridgeTransport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
       new SchoolBridgeController(new Handoffs()),
-      new StreamsController(),
       new CourseBridgeController(new Handoffs()),
       new LearningController(),
     ]);
@@ -184,24 +180,6 @@ describe('Главное меню (интеграционные)', () => {
     expect(text).toContain('Моя учёба');
   });
 
-  // ── app:main-menu кнопкой (отштампованный код из Api-записи) ──
-
-  test('app:main-menu из каталога возвращает короткое меню без приветствия', async () => {
-    const tgId = guest.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-    // Реальный путь: меню → школа → каталог потоков → назад в школу → Главное меню
-    await transport.press(tgId, 'Школа');
-    await transport.press(tgId, 'Потоки');
-    await transport.press(tgId, 'Назад в школу');
-    const response = await transport.press(tgId, 'Главное меню');
-
-    expect(String(response.screen?.text)).toBe(
-      '🏫 *Главное меню*\n\nВыберите раздел:',
-    );
-    expect(response.screen?.text).not.toContain('Привет');
-    expect(response.screen?.keyboard).toBeDefined();
-  });
-
   // ── app:help кнопкой ──
 
   test('app:help возвращает инструкцию (реплика, без экрана)', async () => {
@@ -248,12 +226,10 @@ describe('E2E: Студент — «Моя учёба» (learning)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('student-my-study-e2e');
-    const streamController = new StreamsController();
     const learningController = new LearningController();
     const appController = new AppController(SCHOOL_GROUP_URL);
     transport = createTestBotTransport(app, [
       appController,
-      streamController,
       learningController,
     ]);
     student = await app.userByTelegramId(1003);

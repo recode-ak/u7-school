@@ -13,7 +13,6 @@ import {
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { LearningController } from '../../src/controllers/learning/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { DialogResponse } from '../../src/legacy-ui';
 import { Screen } from '../helpers/screen';
@@ -328,7 +327,6 @@ async function createStand(): Promise<Stand> {
   const transport = createTestBotTransport(app, [
     new AppController(SCHOOL_GROUP_URL),
     new LearningController(),
-    new StreamsController(),
   ]);
   const mentor = await app.userByTelegramId(MENTOR_TG);
   return { app, transport, mentor };

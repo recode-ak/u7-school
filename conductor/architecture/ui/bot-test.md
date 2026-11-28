@@ -57,16 +57,16 @@ assertBotResponseValid(response);
 ```
 
 Примеры живых тестов:
-- unit: `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.test.ts`;
-- integration: `runners/u7-bot/tests/streams/catalog.integration.test.ts`;
+- unit: `runners/u7-bot/src/controllers/mentor/stories/my-streams.test.ts`;
+- integration: `runners/u7-bot/tests/learning/hub.integration.test.ts`;
 - E2E: `runners/u7-bot/tests/e2e/`.
 
 ### Формат callback_data
 
 ```
-stream:catalog:list                  — CatalogStory
-stream:view-stream:view:<uuid>       — ViewStreamStory
 learning:hub:my-study                — HubStory
+mentor:my-streams:list               — MyStreamsStory
+mentor:monitor:students:<uuid>       — MonitorStory
 ```
 
 Первая часть — имя контроллера, вторая — имя стори, третья — экшен.
@@ -129,7 +129,7 @@ bun test runners/u7-bot/tests/<module>/                   # интеграцио
 bun test runners/u7-bot/tests/e2e/                        # e2e
 bun test runners/u7-bot/src/legacy-ui/bot/                     # unit (legacy-ui)
 
-KEEP_FIXTURES=1 bun test runners/u7-bot/tests/streams/catalog.integration.test.ts  # не удалять фикстуры
+KEEP_FIXTURES=1 bun test runners/u7-bot/tests/learning/hub.integration.test.ts  # не удалять фикстуры
 ```
 
 ---

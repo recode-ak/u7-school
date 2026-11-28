@@ -22,12 +22,6 @@ export const Routes = {
     /** Хаб школы: карточка школы */
     hub: 'school:hub:open',
   },
-  stream: {
-    /** Каталог потоков: список потоков */
-    catalogList: 'stream:catalog:list',
-    /** Экран потока: обработчик в view-stream стори streams-контроллера */
-    view: (streamId: string) => `stream:view-stream:view:${streamId}`,
-  },
   mentor: {
     /** Публичный список студентов потока: обработчик в monitor стори mentor-контроллера */
     monitorStudents: (streamId: string) =>

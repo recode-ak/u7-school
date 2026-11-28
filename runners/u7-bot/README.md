@@ -102,7 +102,7 @@ NODE_ENV=production bun run runners/u7-bot/src/main.ts
 bun test runners/u7-bot/
 
 # Только конкретный файл
-bun test runners/u7-bot/tests/streams/
+bun test runners/u7-bot/tests/learning/hub.integration.test.ts
 ```
 
 ## Связанные документы

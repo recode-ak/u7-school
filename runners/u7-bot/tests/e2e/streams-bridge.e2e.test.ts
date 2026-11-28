@@ -618,6 +618,26 @@ describe('E2E: старая сессия с ожиданием кодового 
     expect(JSON.stringify(world.logger.records)).not.toContain(KEY);
   });
 
+  /** Сессия прошлой жизни бота на пути сторис, которых больше нет. */
+  const leftoverDialog = (oldPath: string) => ({ path: oldPath, seq: 4 });
+
+  test.each(['stream/view-stream', 'mentor/view-stream-mentor'])(
+    'текст в старой сессии %s без ожидания ввода — «работаю с кнопками», слово не в логе',
+    async (oldPath) => {
+      await world.saveSession(GUEST_TG, { dialog: leftoverDialog(oldPath) });
+      world = await world.restart();
+      const guest = world.person(GUEST_TG);
+
+      await guest.say(KEY);
+
+      await waitUntil(() =>
+        guest.lines().some((line) => line.text === BUTTONS_ONLY),
+      );
+      expect(guest.last().text).toBe(BUTTONS_ONLY);
+      expect(JSON.stringify(world.logger.records)).not.toContain(KEY);
+    },
+  );
+
   test('нажатие старой кнопки снимает ожидание: путь — якорь, ввода нет; следующий текст — беседе, слово принято', async () => {
     const button = {
       text: 'Записаться',

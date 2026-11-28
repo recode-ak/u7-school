@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { LearningController } from '../../src/controllers/learning/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { TestApp } from '../helpers/test-app';
 import { createTestApp } from '../helpers/test-app';
@@ -35,12 +34,10 @@ describe('LearningController (интеграционный)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('learning-int');
-    const streamController = new StreamsController();
     const learningController = new LearningController();
     const appController = new AppController(SCHOOL_GROUP_URL);
     transport = createTestBotTransport(app, [
       appController,
-      streamController,
       learningController,
     ]);
     student = await app.userByTelegramId(1003);

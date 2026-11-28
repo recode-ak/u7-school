@@ -1,5 +1,4 @@
 import { buttons } from '../../src/controllers/shared/buttons';
-import { Routes } from '../../src/controllers/shared/routes';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
@@ -9,7 +8,7 @@ import { md } from '../../src/shared/markdown';
 
 /**
  * Минимум старого хаба «Школа» для тестов механизма старого транспорта:
- * им «Школа» нужна как «любой второй диалог» и путь к каталогу потоков.
+ * им «Школа» нужна как «любой второй диалог».
  * Без разметки и данных домена. Уходит со старым механизмом (T-DEBT-18).
  */
 class LegacySchoolHubStory extends U7BotUiStory {
@@ -34,13 +33,7 @@ class LegacySchoolHubStory extends U7BotUiStory {
     session: BotSession,
   ): Promise<DialogResponse> {
     if (action === 'open') {
-      return this.screen(
-        md`🏫 U7 School`,
-        this.kb([
-          [this.btn('📚 Потоки', Routes.stream.catalogList)],
-          [buttons.mainMenu()],
-        ]),
-      );
+      return this.screen(md`🏫 U7 School`, this.kb([[buttons.mainMenu()]]));
     }
     return this.unknownCommand(action, actor, session);
   }

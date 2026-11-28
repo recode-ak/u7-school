@@ -228,7 +228,7 @@ bun dev:fixtures
 Для изолированной проверки сценариев по ролям используй тесты бота:
 ```bash
 bun test:bot                        # Все тесты бота (unit + интеграционные + E2E)
-bun test runners/u7-bot/tests/streams/ # Тесты домена stream
+bun test runners/u7-bot/tests/learning/ # Интеграционные тесты модулей
 bun test runners/u7-bot/tests/e2e/     # Сквозные E2E сценарии
 ```
 

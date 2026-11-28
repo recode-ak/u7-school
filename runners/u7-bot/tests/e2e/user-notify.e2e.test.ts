@@ -14,7 +14,6 @@ import * as v from 'valibot';
 import { AppController } from '../../src/controllers/app/app-controller';
 import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
-import { StreamsController } from '../../src/controllers/streams/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { md } from '../../src/shared/markdown';
 import { envelopeOf } from '../helpers/envelope-of';
@@ -54,7 +53,6 @@ describe('E2E: адресные уведомления stories («Курс за�
     app = await createTestApp('user-notify-e2e');
     transport = createTestBotTransport(app, [
       new AppController('https://t.me/u7_school_group'),
-      new StreamsController(),
       new LearningController(),
       new MentorController(),
     ]);

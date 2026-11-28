@@ -82,6 +82,5 @@
 ## Связанные файлы
 
 - [learning/ui-spec.md](../../controllers/learning/ui-spec.md) — S05b (студент, статусы)
-- [streams/ui-spec.md](../../controllers/streams/ui-spec.md) — S03 (поток: ментор/зритель)
 - [Bot-UI «Диалог и Экран»](../../../../../conductor/guides/bot-ui-concept.md)
 - [Styleguide BotUiStory](../../../../../conductor/architecture/ui/bot-ui-story.md)

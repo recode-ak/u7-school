@@ -33,7 +33,7 @@
 
 9. **Время — через зону** (правило выбора — D-90): `this.formatDate`/`this.formatTime`/`this.zone` из `U7BotUiStory` — зона школы; показа в личной зоне пользователя пока нет ([DISC-OS-3](../../roadmap/discussion.md)). Время — с подписью (`18:00 (UTC+5)`), дата — без. Локальные геттеры `Date` и `toISOString` для показа и разбора ввода не используются.
 
-Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.ts`; базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
+Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/mentor/stories/my-streams.ts`; базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
 
 ---
 
@@ -87,18 +87,17 @@ Fail-fast: `assertDialogResponseMarkdownSafe(response)` (тесты, транс�
 
 **Живые образцы** (мигрированные стори):
 
-Каталог с клавиатурой — `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.ts`:
+Список с клавиатурой — `runners/u7-bot/src/controllers/mentor/stories/my-streams.ts`:
 ```typescript
-// Кросс-стори колбэки: ссылаемся на ViewStreamStory
-const rows: KbButton[][] = visible.map((s) => [
+const rows: KbButton[][] = myStreams.map((s) => [
   this.btn(
     `${STATUS_EMOJI[s.status] ?? '❓'} ${s.title}`,
-    this.cbFor('view-stream', 'view', s.uuid),
+    STREAM_CODES.card(s.uuid),
   ),
 ]);
 // ...
-rows.push([this.#backToSchoolButton()]);
-return this.screen(this.#catalogTitle(), this.kb(rows));
+rows.push([this.btn('🔙 Назад', this.cbFor('submenu', 'start'))]);
+return this.screen(mdJoin([md`📋 *Мои потоки*`, LEGEND]), this.kb(rows));
 ```
 
 Wizard-шаг (`ask` + обновлённый контекст) — `runners/u7-bot/src/controllers/mentor/stories/create-stream.ts`:
@@ -106,12 +105,14 @@ Wizard-шаг (`ask` + обновлённый контекст) — `runners/u7-
 return this.ask(md`📦 *Выберите модуль курса\:*`, ctx, this.kb(rows));
 ```
 
-Комбинация со снятием ввода (спред) — `runners/u7-bot/src/controllers/streams/stories/view-stream.story.ts`:
+Комбинация со снятием ввода (спред) — `runners/u7-bot/src/controllers/mentor/stories/create-stream.ts`:
 ```typescript
-return {
-  ...this.notify(md`Извините, на данном этапе сообщения не принимаются\.`),
-  release: true,
-};
+if (!context) {
+  return {
+    ...this.warn(md`⚠️ Контекст wizard\\-а потерян\\.`),
+    release: true,
+  };
+}
 ```
 
 ---
@@ -145,7 +146,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - **Без вызовов API** (например, `menuButtons`) — `init()` не нужен.
 - **MarkdownV2:** `assertDialogResponseMarkdownSafe(response)` после каждого `handle*`.
 
-Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/streams/stories/stream-catalog.story.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
+Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/mentor/stories/my-streams.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
 
 ---
 
