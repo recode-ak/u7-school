@@ -115,7 +115,7 @@
 - [x] Task: Мост — red (`dmg-test-designer` Sonnet), реализация (`dmg-ui-author` flash): входы старых кодов (каталог, карточка, программа, детали, запись, уход, снятие) → ближайший экран; выходы «👥 Студенты», «⬅️ К моим потокам»; `/link`; в `mentor` — удалить `ViewStreamMentorStory`, `ActivateStreamStory` с тестами, кнопки «Мои потоки» и «К потоку» — на код карточки (Р-13) `ceccca0`
 - [x] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/` `660b4a1`
 - [x] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление `660b4a1`
-- [ ] Task: Вынос общего кода фронта `courses` ↔ `streams` (D-OS-8; Нурболат 2026-11-28, `q_ayam1w1k8m` → B): форма пакета — бриф Ф7 по списку копий `summary.md` «Хвосты»; исполнение — flash
+- [x] Task: Вынос общего кода фронта `courses` ↔ `streams` (D-OS-8; Нурболат 2026-11-28, `q_ayam1w1k8m` → B): форма пакета — бриф Ф7 по списку копий `summary.md` «Хвосты»; исполнение — flash `92f8504`, `951c7cd`
 - [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт»)
 - [ ] Task: Документы (flash по списку, сверка — Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, `docs/ux.md` (если появилась концепция), `agent-roles.md`, `deepseek.md` и `token-economy.md` — итог распределения Р-3
