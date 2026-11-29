@@ -17,7 +17,7 @@ import {
   makeStudentActive,
 } from '../helpers/student-fate';
 import type { TestApp } from '../helpers/test-app';
-import { UiChatWorld } from '../helpers/ui-chat-world';
+import { type UiChatPerson, UiChatWorld } from '../helpers/ui-chat-world';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
@@ -57,6 +57,23 @@ const REVIEW_TEXT = 'Ментор объяснял терпеливо и по д
 
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
+
+/**
+ * Текст приглашения ментору: по нему отличаем приглашение от уведомления
+ * потока об уходе — на уход студента ментору приходят оба.
+ */
+const MENTOR_INVITE = 'поделись наблюдениями';
+
+/**
+ * Строка чата с текстом `marker`; нет — ошибка. Ментору на уход студента
+ * приходят два уведомления (приглашение отзывов и потока об уходе), поэтому
+ * проверяем найденную строку, а не последнее сообщение чата.
+ */
+const lineWith = (person: UiChatPerson, marker: string) => {
+  const line = person.lines().find((l) => l.text.includes(marker));
+  if (line === undefined) throw new Error(`нет строки «${marker}»`);
+  return line;
+};
 
 /** Мир `core-education` плюс студент, который так и не начал обучение. */
 const NEVER_STARTED_WORLD: WorldDefinition = {
@@ -257,6 +274,7 @@ describe('приглашения окна отзывов (UiChatWorld)', () => {
   test('dropStudent: тексты «покинул» — субъекту и ментору', async () => {
     const subject = world.person(DROPPED_TG);
     const mentor = world.person(MENTOR_TG);
+    const SUBJECT_MARKER = 'Ты покинул обучение';
     await makeStudentActive(world.app, DROPPED_STUDENT_ID);
 
     await dropStudent(world.app, {
@@ -265,15 +283,17 @@ describe('приглашения окна отзывов (UiChatWorld)', () => {
       studentId: DROPPED_STUDENT_ID,
     });
     await waitUntil(
-      () => subject.lines().length > 0 && mentor.lines().length > 0,
+      () =>
+        subject.lines().some((line) => line.text.includes(SUBJECT_MARKER)) &&
+        mentor.lines().some((line) => line.text.includes(MENTOR_INVITE)),
     );
 
-    expect(subject.place().text).toContain('Ты покинул обучение');
-    expect(subject.place().text).toContain('поделись впечатлениями о менторе');
-    expect(mentor.place().text).toContain(
+    expect(lineWith(subject, SUBJECT_MARKER).text).toContain(
+      'поделись впечатлениями о менторе',
+    );
+    expect(lineWith(mentor, MENTOR_INVITE).text).toContain(
       'Твой подопечный Олег покинул обучение',
     );
-    expect(mentor.place().text).toContain('поделись наблюдениями');
   });
 
   test('повтор судьбы — одна кампания и по одной строке субъекту и ментору', async () => {
@@ -399,6 +419,7 @@ describe('приглашения: исход «не начал» (UiChatWorld)',
   test('исход never_started — тексты субъекту и ментору', async () => {
     const subject = world.person(NEVER_STARTED_TG);
     const mentor = world.person(MENTOR_TG);
+    const SUBJECT_MARKER = 'так и не начал обучение';
 
     await dropStudent(world.app, {
       studentTelegramId: NEVER_STARTED_TG,
@@ -406,17 +427,22 @@ describe('приглашения: исход «не начал» (UiChatWorld)',
       studentId: NEVER_STARTED_STUDENT_ID,
     });
     await waitUntil(
-      () => subject.lines().length > 0 && mentor.lines().length > 0,
+      () =>
+        subject.lines().some((line) => line.text.includes(SUBJECT_MARKER)) &&
+        mentor.lines().some((line) => line.text.includes(MENTOR_INVITE)),
     );
 
-    expect(subject.place().text).toContain(
+    const subjectInvite = lineWith(subject, SUBJECT_MARKER);
+    const mentorInvite = lineWith(mentor, MENTOR_INVITE);
+
+    expect(subjectInvite.text).toContain(
       'Ты записался, но так и не начал обучение',
     );
-    expect(subject.place().text).toContain('расскажи, что остановило');
-    expect(mentor.place().text).toContain(
+    expect(subjectInvite.text).toContain('расскажи, что остановило');
+    expect(mentorInvite.text).toContain(
       'Твой подопечный Новичок покинул обучение',
     );
-    expect(mentor.place().text).toContain('поделись наблюдениями');
+    expect(mentorInvite.text).toContain('поделись наблюдениями');
   });
 });
 

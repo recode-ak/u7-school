@@ -1,3 +1,4 @@
+import { STUDENT_GROUP_KEY } from '@u7-scl/domain/stream/contract';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
 import type { AddressJson } from 'dmg-ui';
@@ -14,6 +15,7 @@ import {
   UiServer,
 } from 'dmg-ui/server';
 import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
+import { GroupCommunity } from './group-community';
 import { LoggedUiObserver } from './logged-ui-observer';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
@@ -26,9 +28,7 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 import { OpenSchoolBotCodes } from './open-school-bot-codes';
 import { OpenSchoolBotViews } from './open-school-bot-views';
 import { OpenSchoolCommunities } from './open-school-communities';
-import { OpenSchoolCommunity } from './open-school-community';
 import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
-import { StudentGroupCommunity } from './student-group-community';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
 
@@ -126,8 +126,12 @@ export class OpenSchoolBot {
         'OpenSchoolBot: группа сообщества школы и группа студентов — один и тот же чат',
       );
     }
-    const group = new OpenSchoolCommunity(handle, people);
-    const students = new StudentGroupCommunity(studentGroup, people);
+    const group = new GroupCommunity(handle, 'school', people);
+    const students = new GroupCommunity(
+      studentGroup,
+      STUDENT_GROUP_KEY,
+      people,
+    );
     this.communityBase = { messenger, dispatch, context };
     this.communities = new OpenSchoolCommunities({
       school: this.communityOf(OPEN_SCHOOL_COMMUNITY, group),

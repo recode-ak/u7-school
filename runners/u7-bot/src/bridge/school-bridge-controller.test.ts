@@ -8,7 +8,7 @@ import { SchoolBridgeController } from './school-bridge-controller';
 // Мост-контроллер `school`: меню — прежняя кнопка «🏫 Школа»; якорь `hold`
 // занимает путь старой сессии без передачи; `/link` на экране старого — ответ
 // без ссылки. Группа
-// сообщества — сигналы `dmg-ui` (`src/ui/open-school-community-story.test.ts`).
+// сообщества — сигналы `dmg-ui` (`src/ui/open-school-bot-community.test.ts`).
 // Переходы через якорь проверяет мир моста (transition-bridge-story.test.ts).
 
 /** Мост-контроллер через контракт контроллера: так его зовёт uiApp. */
