@@ -193,3 +193,39 @@ describe('программа модуля — действия', () => {
     ]);
   });
 });
+
+describe('программа модуля — длинная программа', () => {
+  /** 24 проекта: на этой длине программа ломала строку экрана. */
+  const LONG_SNAPSHOT = Array.from({ length: 24 }, (_, index) => ({
+    projectId: projectId(index + 1),
+    projectTitle: `Проект ${index + 1}: Тема ${index + 1}`,
+    lessons: [],
+  }));
+
+  test('24 проекта — все строкой на экране: список не режется и не листается', async () => {
+    const kit = new StreamsWorld()
+      .withStream(streamOf(1, { contentSnapshot: LONG_SNAPSHOT }))
+      .kit();
+
+    const screen = await open(kit);
+    const projects = (
+      screen.view().data as {
+        projects: {
+          projectId: string;
+          title: string;
+          label: string;
+          meta: string;
+        }[];
+      }
+    ).projects;
+
+    expect(projects).toHaveLength(24);
+    expect(projects[0]).toEqual({
+      projectId: projectId(1),
+      title: 'Тема 1',
+      label: '1. Тема 1',
+      meta: '(0 уроков)',
+    });
+    expect(projects[23]?.label).toBe('24. Тема 24');
+  });
+});

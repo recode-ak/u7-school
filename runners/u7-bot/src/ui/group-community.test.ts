@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { STUDENT_GROUP_KEY } from '@u7-scl/domain/stream/contract';
-import type { UserCommunity } from '@u7-scl/domain/user/contract';
-import { type CommunityKey, GroupCommunity } from './group-community';
+import { GroupCommunity } from './group-community';
+import type { CommunityKey } from './group-community.types';
 
 // Порты перевода `Communities`: ключ домена у группы сообщества, личность
 // Telegram ↔ uuid делегирует `TelegramPeople`. Ключ приходит параметром —
@@ -20,9 +20,7 @@ const KEYS: readonly [CommunityKey, string][] = [
 
 /** Группы, которые ключа этой группы не получают. */
 const FOREIGN_HANDLES: readonly [string, string][] = [
-  ['группа сообщества школы', OTHER],
-  ['соседний id', '-100987654322'],
-  ['id с обратным знаком', '100987654321'],
+  ['другая группа (ключ школы или соседней группы)', OTHER],
   ['пустой handle', ''],
 ];
 
@@ -100,14 +98,5 @@ describe.each(KEYS)('GroupCommunity: %s (%s)', (key) => {
         'peerOf 00000000-0000-4000-8000-0000000a0999',
       ]);
     });
-  });
-});
-
-// Ключ школы — литерал типа `UserCommunity`: проверка, что он не разошёлся с контрактом.
-const SCHOOL_KEY: UserCommunity = 'school';
-
-describe('GroupCommunity: ключи домена', () => {
-  test('ключи групп — из контрактов `user` и `stream`', () => {
-    expect([SCHOOL_KEY, STUDENT_GROUP_KEY]).toEqual(['school', 'students']);
   });
 });

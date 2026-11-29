@@ -10,26 +10,20 @@ const LEVEL_TITLE = LevelTitle.of({
 });
 
 /**
- * Название уровня каталога в тексте и на кнопке: очистка от служебного
- * декора, номер строки и обрезка по границе слова. Ведущие эмодзи и префикс
- * уровня убираются, значок статуса остаётся. Длинное название режется по
- * слову: Telegram обрезает подпись кнопки сам, а крошка без обрезки ломает
- * строку.
+ * Название уровня каталога: префикс уровня снимается, значок статуса остаётся.
+ * Очистка, номер строки и обрезка — `LevelTitle`.
  */
 export class CatalogTitle {
   private constructor() {}
 
-  /** Название для строки списка. */
   static clean(title: string): string {
     return LEVEL_TITLE.clean(title);
   }
 
-  /** Подпись кнопки ребёнка: «{номер}. {название}», номер — как в списке, с 1. */
   static numbered(number: number, title: string): string {
     return LEVEL_TITLE.numbered(number, title);
   }
 
-  /** Название не длиннее `maxLength`: обрезка по границе слова и многоточие. */
   static fit(title: string, maxLength: number): string {
     return LEVEL_TITLE.fit(title, maxLength);
   }

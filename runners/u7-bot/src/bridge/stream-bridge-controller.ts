@@ -21,22 +21,13 @@ import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
 import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
+import { STREAM_BRIDGE_ANCHOR } from './bridge.codes';
 import { STREAM_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
+import type { StreamGoal } from './stream-bridge-controller.types';
 
 /** Id из кода прежней кнопки — недоверенная строка: адрес собирается только по схеме экрана. */
 const UuidSchema = v.pipe(v.string(), v.uuid());
-
-/** Виды цели якоря: `<вид>[:<id>[:<id>]]`; что не подошло — каталог. */
-type Goal =
-  | 'catalog'
-  | 'catalog:completed'
-  | 'catalog:all'
-  | `card:${string}`
-  | `program:${string}`
-  | `details:${string}`
-  | `enroll:${string}`
-  | `remove:${string}:${string}`;
 
 /**
  * Контроллер `stream` старого механизма на время моста: любой код `stream:*`
@@ -61,20 +52,6 @@ export class StreamBridgeController extends U7BotController {
 
   override async menuButtons(): Promise<MenuButton[]> {
     return [];
-  }
-
-  /**
-   * Путь якоря с целью по коду карточки (`stream:view-stream:<действие>:<id>`)
-   * — для чужих контроллеров, которым нужен один делегат: uiApp исполняет
-   * делегат ответа один раз, цепочку из двух он не доводит.
-   */
-  static anchorPath(data: string): string {
-    const own = `${STREAM_BRIDGE.controller}:`;
-    const [story, action, id] = (
-      data.startsWith(own) ? data.slice(own.length) : data
-    ).split(':');
-    const goal = StreamBridgeController.goal(story, action, id);
-    return `${STREAM_BRIDGE.controller}:${STREAM_BRIDGE.story}:${goal}`;
   }
 
   override async handleCallback(
@@ -108,10 +85,8 @@ export class StreamBridgeController extends U7BotController {
     return this.delegateTo(StreamBridgeController.goal(story, action, id));
   }
 
-  private delegateTo(goal: Goal): DialogResponse {
-    return {
-      delegate: { path: `${this.name}:${STREAM_BRIDGE.story}:${goal}` },
-    };
+  private delegateTo(goal: StreamGoal): DialogResponse {
+    return { delegate: { path: STREAM_BRIDGE_ANCHOR.to(goal) } };
   }
 
   /** Публичный список студентов и карточка студента — экраны монитора `mentor`. */
@@ -134,7 +109,7 @@ export class StreamBridgeController extends U7BotController {
     story: string | undefined,
     action: string | undefined,
     id: string | undefined,
-  ): Goal {
+  ): StreamGoal {
     if (story === 'catalog') {
       if (action === 'list-with-completed') return 'catalog:completed';
       if (action === 'list-with-all') return 'catalog:all';
@@ -157,7 +132,7 @@ export class StreamBridgeController extends U7BotController {
     action: string | undefined,
     id: string | undefined,
     actor: U7BotActor,
-  ): Promise<Goal> {
+  ): Promise<StreamGoal> {
     if (id === undefined || !v.is(UuidSchema, id)) return 'catalog';
     if (action === 'drop-student' || action === 'drop-student-confirm') {
       const streamId = await this.activeStream(actor);

@@ -2,8 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { ProgramTitle } from './program-title';
 
 // Стиль программы: префиксы уровня программы (Проект, Урок, Шаг) с номером,
-// значки статуса контента (🚧/🗄) не остаются; подпись кнопки — до 44 знаков
-// с прогрессом студента, предок в крошках — до 34.
+// значки статуса контента (🚧/🗄) не остаются. Номер, суффикс прогресса и
+// обрезка по границе слова общие для стилей — их проверяет
+// `fe-app/src/level-title.test.ts`.
 
 describe('название программы — только её префиксы', () => {
   test.each([
@@ -26,49 +27,11 @@ describe('название программы — значок статуса н
   });
 });
 
-describe('название программы — прогресс в подписи кнопки', () => {
-  test('прогресс входит в 44 знака, суффикс цел', () => {
-    const label = ProgramTitle.numbered(
-      2,
-      'Очень длинное название проекта с продолжением и ещё словами',
-      ' (1/12)',
-    );
-
-    expect(label.length).toBeLessThanOrEqual(44);
-    expect(label.startsWith('2. Очень длинное')).toBe(true);
-    expect(label.endsWith('... (1/12)')).toBe(true);
-  });
-
-  test('короткое название с прогрессом не режется', () => {
-    expect(ProgramTitle.numbered(3, 'Массивы', ' (0/1)')).toBe(
-      '3. Массивы (0/1)',
-    );
-  });
-
+describe('название программы — стиль в подписи кнопки', () => {
   test('префикс уровня и статус уходят из подписи', () => {
     expect(ProgramTitle.numbered(4, '📦 Проект: Продвинутый JavaScript')).toBe(
       '4. Продвинутый JavaScript',
     );
     expect(ProgramTitle.numbered(2, '🚧 Задание')).toBe('2. Задание');
-  });
-});
-
-describe('название программы — предок в крошках до 34 знаков', () => {
-  test('короткое название не режется, ровно по пределу — тоже', () => {
-    const exact = 'а'.repeat(34);
-
-    expect(ProgramTitle.fit('Основы', 34)).toBe('Основы');
-    expect(ProgramTitle.fit(exact, 34)).toBe(exact);
-  });
-
-  test('длинное режется по границе слова: не длиннее 34, с многоточием', () => {
-    const fitted = ProgramTitle.fit(
-      'Основы архитектуры приложений на платформе с очень длинным названием',
-      34,
-    );
-
-    expect(fitted.length).toBeLessThanOrEqual(34);
-    expect(fitted.endsWith('...')).toBe(true);
-    expect(fitted).toBe('Основы архитектуры приложений...');
   });
 });

@@ -411,7 +411,6 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
   const OLD_CARD_CODES: ReadonlyArray<readonly [string, string]> = [
     ['view', 'mentor:view-stream-mentor:view'],
-    ['students', 'mentor:view-stream-mentor:students'],
     ['complete', 'mentor:view-stream-mentor:complete'],
     ['complete-confirm', 'mentor:view-stream-mentor:complete-confirm'],
     ['archive', 'mentor:view-stream-mentor:archive'],
@@ -432,6 +431,17 @@ describe('E2E: жизненный цикл потока — запуск, зав
       expect((await streamState('stream-complete')).status).toBe('active');
     });
   }
+
+  test('P4-15: старый код students — экран монитора mentor, а не карточка: список студентов потока', async () => {
+    const owner = await tapOld(
+      TG.mentor,
+      `mentor:view-stream-mentor:students:${streamId('stream-complete')}`,
+    );
+
+    expect(owner.last().text).toContain('Студенты потока');
+    expect(world.dialogOf(TG.mentor)?.path).toBe('mentor/monitor');
+    expect((await streamState('stream-complete')).status).toBe('active');
+  });
 
   test('P4-15: старый код activate на наборе — карточка с «🚀 Запустить», поток остался в наборе', async () => {
     const owner = await tapOld(

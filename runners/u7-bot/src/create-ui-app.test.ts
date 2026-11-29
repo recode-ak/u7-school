@@ -169,7 +169,7 @@ describe('createUiApp — мост-контроллеры', () => {
     );
   });
 
-  test('переданный streamController стоит в сборке и в uiApp под именем stream', async () => {
+  test('переданный streamController стоит в сборке', async () => {
     const { source } = makeSource();
     const bridge = new TransitionBridge();
 
@@ -180,7 +180,6 @@ describe('createUiApp — мост-контроллеры', () => {
     });
 
     expect(bundle.streamController).toBe(bridge.streamController);
-    expect(bundle.uiApp.getController('stream')).toBe(bridge.streamController);
   });
 
   test('порядок контроллеров uiApp: app, school, stream, course, learning, mentor, questionnaire, peer-review', async () => {

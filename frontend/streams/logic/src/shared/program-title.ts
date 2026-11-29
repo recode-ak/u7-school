@@ -10,27 +10,21 @@ const LEVEL_TITLE = LevelTitle.of({
 });
 
 /**
- * Название уровня программы в тексте и на кнопке: очистка от служебного
- * декора и префикса уровня, номер строки и обрезка по границе слова. Прогресс
- * студента «(1/2)» входит в те же 44 знака.
+ * Название уровня программы: префикс уровня снимается, значок статуса тоже —
+ * на программе статуса контента нет. Очистка, номер строки и обрезка (прогресс
+ * студента входит в те же 44 знака) — `LevelTitle`.
  */
 export class ProgramTitle {
   private constructor() {}
 
-  /** Название для строки списка и крошки. */
   static clean(title: string): string {
     return LEVEL_TITLE.clean(title);
   }
 
-  /**
-   * Подпись кнопки ребёнка: «{номер}. {название}», номер — как в списке, с 1;
-   * `suffix` — прогресс студента «(1/2)» — укладывается в те же 44 знака.
-   */
   static numbered(number: number, title: string, suffix = ''): string {
     return LEVEL_TITLE.numbered(number, title, suffix);
   }
 
-  /** Название не длиннее `maxLength`: обрезка по границе слова и многоточие. */
   static fit(title: string, maxLength: number): string {
     return LEVEL_TITLE.fit(title, maxLength);
   }

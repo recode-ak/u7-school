@@ -2,10 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StreamCardScreenDef } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
+import { LeftStudentCard } from '../shared/left-student-card';
 import {
-  CANDIDATE_NAME,
   CANDIDATE_RECORD,
   CANDIDATE_USER,
   candidateProfile,
@@ -17,7 +16,8 @@ import { StudentGroupLeftNotificationCode } from './student-group-left.ncode';
 // Код уведомления ментору «Студент покинул группу»: данные и ссылка — из общей
 // части ухода (`LeftStudentCard`) по payload своего события `leftGroup`.
 // Общие ветки ухода («профиля нет», «отказ чтения») проверяются в
-// `student-left.ncode.test.ts` — это тот же помощник.
+// `shared/left-student-card.test.ts` — это тот же помощник. Получателя решает
+// домен (`listStreamMentors`).
 
 const STREAM = streamId(1);
 
@@ -34,32 +34,23 @@ const stubOf = () =>
     .answer(GetStreamUcDef, ok(streamOf(1)))
     .answer(GetUsersByIdsUcDef, ok([candidateProfile()]));
 
-const sortedCalls = (stub: ReadStub) =>
-  [...stub.calls].sort((a, b) => a.uc.localeCompare(b.uc));
+describe('studentGroupLeft — общая часть ухода', () => {
+  test('load делегирует в LeftStudentCard данные по payload события leftGroup', async () => {
+    const mine = stubOf();
+    const helper = stubOf();
 
-describe('studentGroupLeft — данные', () => {
-  test('имя студента и название потока — из чтений; читаются getStream по streamId и getUsersByIds по userId', async () => {
-    const stub = stubOf();
-
-    const result = await code.load({ payload, read: stub.read });
-
-    expect(result).toEqual(
-      ok({ studentName: CANDIDATE_NAME, streamTitle: 'Поток 1' }),
+    expect(await code.load({ payload, read: mine.read })).toEqual(
+      await LeftStudentCard.data(helper.read, payload),
     );
-    expect(sortedCalls(stub)).toEqual([
-      { uc: 'getStream', input: { streamId: STREAM } },
-      { uc: 'getUsersByIds', input: { userIds: [CANDIDATE_USER] } },
-    ]);
+    expect(mine.calls).toContainEqual({
+      uc: 'getStream',
+      input: { streamId: payload.streamId },
+    });
   });
-});
 
-describe('studentGroupLeft — ссылка', () => {
-  test('карточка потока из payload', () => {
-    expect(
-      code.links(
-        { studentName: CANDIDATE_NAME, streamTitle: 'Поток 1' },
-        payload,
-      ),
-    ).toEqual([StreamCardScreenDef.at({ streamId: STREAM })]);
+  test('links делегирует в LeftStudentCard ссылку по payload события leftGroup', () => {
+    expect(code.links(undefined, payload)).toEqual(
+      LeftStudentCard.links(payload),
+    );
   });
 });

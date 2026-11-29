@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
-import { ok } from 'dmg-core';
+import { CoreErrors, err, ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,
   CANDIDATE_USER,
@@ -15,7 +15,7 @@ import { LeftStudentCard } from './left-student-card';
 
 // Общая часть двух уведомлений об уходе: название потока и имя ушедшего
 // читаются от имени ментора по `streamId` и `userId` события, ссылка ведёт на
-// карточку потока.
+// карточку потока. Коды уведомлений проверяют только делегирование сюда.
 
 const STREAM = streamId(1);
 
@@ -42,6 +42,35 @@ describe('leftStudentCard — данные', () => {
       { uc: 'getStream', input: { streamId: STREAM } },
       { uc: 'getUsersByIds', input: { userIds: [CANDIDATE_USER] } },
     ]);
+  });
+
+  test('профиля нет (пустой ответ) — данные без имени, уведомление уходит', async () => {
+    const stub = stubOf().answer(GetUsersByIdsUcDef, ok([]));
+
+    const result = await LeftStudentCard.data(stub.read, payload);
+
+    expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
+  });
+
+  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
+    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
+    const stub = stubOf().answer(GetStreamUcDef, err(refused));
+
+    const result = await LeftStudentCard.data(stub.read, payload);
+
+    expect(result).toEqual(err(refused));
+  });
+
+  test('отказ getUsersByIds — отказ загрузки, уведомления нет', async () => {
+    const refused = CoreErrors.ACCESS_DENIED.make({
+      rule: 'allowAll',
+      denyMessage: 'Нет',
+    });
+    const stub = stubOf().answer(GetUsersByIdsUcDef, err(refused));
+
+    const result = await LeftStudentCard.data(stub.read, payload);
+
+    expect(result).toEqual(err(refused));
   });
 });
 

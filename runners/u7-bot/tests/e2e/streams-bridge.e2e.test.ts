@@ -46,8 +46,6 @@ const DONE_TITLE = 'JS Core — Поток 3';
 /** Проект программы: валидный uuid без единой записи в мире. */
 const PROJECT = 'b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1';
 const UNKNOWN = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
-/** «JS Core — Длинная программа»: 24 проекта. */
-const LONG_STREAM = 'e6e6e6e6-e6e6-e6e6-e6e6-e6e6e6e6e6e6';
 
 const ANCHOR = 'stream/bridge';
 const COMPLETED_TOGGLE = '🟢 Вкл. завершённые';
@@ -276,29 +274,6 @@ describe('E2E: старые кнопки потоков → экраны бес�
       expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
     });
   }
-
-  test('stream:view-stream:prog:<id> длинного потока — все 24 проекта на экране программы, листание проектов «След. проект»', async () => {
-    let guest: BridgePerson;
-    ({ world, person: guest } = await tapOld(
-      world,
-      GUEST_TG,
-      `stream:view-stream:prog:${LONG_STREAM}`,
-    ));
-
-    const projects = labelsOfLast(guest).filter((label) =>
-      /^\d+\. /.test(label),
-    );
-    expect(projects).toHaveLength(24);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
-
-    await guest.press(projects[0] ?? '');
-    expect(guest.last().text).toContain('Проект 1/24');
-    expect(labelsOfLast(guest)).toContain('След. проект ▶️');
-
-    await guest.press('След. проект ▶️');
-
-    expect(guest.last().text).toContain('Проект 2/24');
-  });
 
   test('stream:view-stream:details:<id> — детали потока', async () => {
     let guest: BridgePerson;

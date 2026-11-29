@@ -116,6 +116,7 @@
     {
       "includes": [
         "platform/ui/src/**",
+        "frontend/app/src/**",
         "frontend/*/logic/src/**",
         "!**/*.test.ts",
         "!**/*.test-kit.ts"

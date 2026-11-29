@@ -1,9 +1,5 @@
-import type { StudentGroupKey } from '@u7-scl/domain/stream/contract';
-import type { UserCommunity } from '@u7-scl/domain/user/contract';
+import type { CommunityKey } from './group-community.types';
 import type { TelegramPeople } from './telegram-people';
-
-/** Ключ домена группы сообщества: школа (`user`) или группа студентов школы (`stream`). */
-export type CommunityKey = UserCommunity | StudentGroupKey;
 
 /**
  * Порты перевода `Communities` (`keys`/`handles`/`people`/`members`): группа

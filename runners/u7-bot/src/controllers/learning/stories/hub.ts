@@ -31,8 +31,9 @@ export type StudentCompletedEvent = EnvelopeOf<typeof StudentEvents.completed>;
 
 /**
  * Хаб «Моя учёба» — главное меню обучения: самовыход (FR-4) через UC
- * dropStudent даёт abandoned и мягкий кик из TG-группы (FR-6, событие
- * слушает InactivityStory). О зачислении студент узнаёт из view-stream.
+ * dropStudent даёт abandoned и мягкий кик из TG-группы (FR-6; событие
+ * слушает группа студентов школы, `ui/open-school-student-group.community.ts`).
+ * О зачислении студент узнаёт на экране записи модуля потоков.
  */
 export class HubStory extends U7BotUiStory {
   readonly name = 'hub';

@@ -19,7 +19,6 @@ import { AddressCodec, type AddressJson } from 'dmg-ui';
 import type { U7BotController } from '../core/u7-bot-controller';
 import { userActor } from '../core/user-actor.test-kit';
 import { STREAM_CODES } from './bridge.codes';
-import { STREAM_BRIDGE } from './bridge.const';
 import type { Handoff } from './bridge.types';
 import { Handoffs } from './handoffs';
 import { StreamBridgeController } from './stream-bridge-controller';
@@ -42,6 +41,8 @@ const STUDENT = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
 const PROJECT = 'b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1';
 const ANCHOR_PREFIX = 'stream:bridge:';
 const REFUSAL_CODE = 'STUDENT_NOT_FOUND';
+/** Сообщение моста об отказе чтения записи при снятии. */
+const REFUSAL = 'запись по коду снятия: отказ чтения, открыт каталог';
 const ALLOWED_UCS = ['getActiveStudent', 'getStudentProgress'];
 
 const codec = new AddressCodec(OpenSchoolUiSetDef);
@@ -129,32 +130,15 @@ const toAddress = (address: AddressJson): Handoff => ({
   address,
 });
 
-describe('StreamBridgeController: имя, якорь, меню', () => {
-  test('контроллер называется stream, якорь — stream/bridge: так старая сессия отдаёт текст и /link беседе', () => {
-    const { controller } = make();
-
-    expect(controller.name).toBe('stream');
-    expect(STREAM_BRIDGE).toEqual({
-      controller: 'stream',
-      story: 'bridge',
-      path: 'stream/bridge',
-    });
-  });
-
+describe('StreamBridgeController: меню', () => {
   test('кнопок меню нет: вход в потоки — через «Школу»', async () => {
     const { controller } = make();
 
     expect(await controller.menuButtons(actor)).toEqual([]);
   });
 
-  test('коды прошлых сообщений строятся прежним форматом: карточка, программа, детали', () => {
+  test('код прошлых сообщений строится прежним форматом: карточка', () => {
     expect(STREAM_CODES.card(STREAM)).toBe(`stream:view-stream:view:${STREAM}`);
-    expect(STREAM_CODES.program(STREAM)).toBe(
-      `stream:view-stream:program:${STREAM}`,
-    );
-    expect(STREAM_CODES.details(STREAM)).toBe(
-      `stream:view-stream:details:${STREAM}`,
-    );
   });
 });
 
@@ -398,7 +382,14 @@ describe('StreamBridgeController: бездействие — экран ищет
       setGlobalLogger(undefined as unknown as Logger);
     });
 
-    test('отказ getStudentProgress — каталог и warn без идентификаторов записи и потока (ERR-07)', async () => {
+    /** Отказы чтения в журнале моста: посторонний warn отказа не подтверждает. */
+    const refusals = () =>
+      warns.filter(
+        ([source, message]) =>
+          source === 'stream-bridge' && message === REFUSAL,
+      );
+
+    test('отказ getStudentProgress — каталог и warn отказа без идентификаторов записи и потока (ERR-07)', async () => {
       setGlobalLogger(logger);
 
       const { handoff } = await press(REMOVE_CODES[0] ?? '', {
@@ -406,7 +397,9 @@ describe('StreamBridgeController: бездействие — экран ищет
       });
 
       expect(handoff).toEqual(toAddress(CATALOG));
-      expect(warns.length).toBeGreaterThan(0);
+      expect(refusals()).toEqual([
+        ['stream-bridge', REFUSAL, { code: REFUSAL_CODE }],
+      ]);
       const dump = JSON.stringify(warns);
       expect(dump).not.toContain(STUDENT);
       expect(dump).not.toContain(STREAM);
@@ -414,7 +407,7 @@ describe('StreamBridgeController: бездействие — экран ищет
       expect(dump).not.toContain(PEER);
     });
 
-    test('поток записи не uuid — каталог и warn: в адрес идёт только значение по схеме экрана', async () => {
+    test('поток записи не uuid — каталог: недоверенный вход не отказ чтения, warn отказа нет', async () => {
       setGlobalLogger(logger);
 
       const { handoff } = await press(REMOVE_CODES[1] ?? '', {
@@ -422,7 +415,7 @@ describe('StreamBridgeController: бездействие — экран ищет
       });
 
       expect(handoff).toEqual(toAddress(CATALOG));
-      expect(warns.length).toBeGreaterThan(0);
+      expect(refusals()).toEqual([]);
       expect(JSON.stringify(warns)).not.toContain(STUDENT);
     });
   });

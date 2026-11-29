@@ -1,5 +1,4 @@
 import { MentorStreamCodes } from '../../bridge/mentor-stream-codes';
-import { StreamBridgeController } from '../../bridge/stream-bridge-controller';
 import type { U7BotActor } from '../../core/u7-bot-app-meta';
 import { U7BotController } from '../../core/u7-bot-controller';
 import type { BotSession, DialogResponse } from '../../legacy-ui';
@@ -11,8 +10,8 @@ import { SubmenuStory } from './stories/submenu';
 /**
  * Контроллер mentor — «Инструменты ментора» (S02m, S07-S09).
  *
- * Тонкий реестр — делегирует все действия в U7BotUiStory.
- * Видимость: только роли MENTOR и ADMIN.
+ * Реестр из четырёх сторис; всё прочее — в U7BotUiStory. Видимость: только
+ * роли MENTOR и ADMIN.
  */
 export class MentorController extends U7BotController {
   readonly name = 'mentor';
@@ -26,17 +25,19 @@ export class MentorController extends U7BotController {
 
   /**
    * Коды прежних менторских карточек из прошлых сообщений
-   * (`view-stream-mentor:*`, `activate-stream:*`) — на карточку потока
-   * беседы: сторис этих экранов больше нет, а кнопки в истории чата живы.
+   * (`view-stream-mentor:*`, `activate-stream:*`) перехватываются до сторис:
+   * сторис этих экранов больше нет, а кнопки в истории чата живы. Перевод —
+   * путь беседы (`MentorStreamCodes`), один делегат: карточка, программа,
+   * детали потока или экран монитора.
    */
   override async handleCallback(
     data: string,
     actor: U7BotActor,
     session: BotSession,
   ): Promise<DialogResponse> {
-    const card = MentorStreamCodes.of(data);
-    if (card !== undefined) {
-      return { delegate: { path: StreamBridgeController.anchorPath(card) } };
+    const path = MentorStreamCodes.of(data);
+    if (path !== undefined) {
+      return { delegate: { path } };
     }
     return super.handleCallback(data, actor, session);
   }
