@@ -116,10 +116,10 @@
 - [x] Task: Данные (`dmg-data-keeper` flash): сессии `data/bot` с якорями `streams` и ожидающим вводом слова, снимки `data/conversations/` `660b4a1`
 - [x] Task: Удаление (`migrator` flash): `StreamsController`, сторис, `stream-nav-resolver`, `Routes.stream*`, опция в `create-ui-app.ts`, `ui-spec.md` (S09 — в [заготовку п. 12а](../../roadmap/streams-group-wizard.md)); тесты — по таблице TST-08, строка на каждое удаление `660b4a1`
 - [x] Task: Вынос общего кода фронта `courses` ↔ `streams` (D-OS-8; Нурболат 2026-11-28, `q_ayam1w1k8m` → B): форма пакета — бриф Ф7 по списку копий `summary.md` «Хвосты»; исполнение — flash `92f8504`, `951c7cd`
-- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
-- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт»)
-- [ ] Task: Документы (flash по списку, сверка — Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, `docs/ux.md` (если появилась концепция), `agent-roles.md`, `deepseek.md` и `token-economy.md` — итог распределения Р-3
-- [ ] Task: `summary.md` (Opus): «было → стало», «чего мост не воспроизводит», таблица TST-08, расход моделей по шагам, чек-лист ручной проверки на тестовом мире; хвосты приёмки — `summary-tails.md`
+- [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `843ac26`
+- [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт») `843ac26` (4339 / 0, 147 снимков)
+- [x] Task: Документы (flash по списку, сверка — Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, `docs/ux.md` (если появилась концепция), `agent-roles.md`, `deepseek.md` и `token-economy.md` — итог распределения Р-3 `6ba9efe`
+- [x] Task: `summary.md` (Opus): «было → стало», «чего мост не воспроизводит», таблица TST-08, расход моделей по шагам, чек-лист ручной проверки на тестовом мире; хвосты приёмки — `summary-tails.md`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7: Мост, удаление, итог' (Protocol in workflow.md)
 
 **Приёмка:** `grep -rn "controllers/streams\|StreamsController" --include=*.ts . | grep -v node_modules` пуст; e2e моста «Мои потоки → карточка → назад» зелёный; число тестов сверено с базой, падение объяснено TST-08; `summary.md` по критерию 9; гейт зелёный. Закрывает критерии 1, 7 (мост), 8, 9.
