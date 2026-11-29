@@ -39,13 +39,13 @@
 - **Триггер:** погашение долга моста C-DEBT-58 (переход последнего контроллера на `dmg-ui`).
 
 ### T-DEBT-18: заглушка хаба школы в тестах старого механизма
-- **Файлы:** `runners/u7-bot/tests/helpers/legacy-school-hub.ts` и её потребители — `tests/e2e/{main-menu,pagination,transport,questionnaire-ux,stream-enroll,curious-showcase}.e2e.test.ts`, `tests/helpers/test-bot-transport.test.ts`, `tests/streams/{catalog,view-stream}.integration.test.ts`.
-- **Дублирует:** не дубль — тестам старого транспорта нужен «второй диалог» и путь «Школа → Потоки», а настоящая школа идёт через мост и беседу `dmg-ui`, которых на `TestBotTransport` нет.
-- **Решение:** удалить заглушку со старым механизмом; e2e этих сценариев переезжают на `dmg-ui` вместе со своими контроллерами.
+- **Файлы:** `runners/u7-bot/tests/helpers/legacy-school-hub.ts` и её потребители — `tests/e2e/{main-menu,transport}.e2e.test.ts`, `tests/helpers/test-bot-transport.test.ts`.
+- **Дублирует:** не дубль — тестам старого транспорта нужен «второй диалог», а настоящая школа идёт через мост и беседу `dmg-ui`, которых на `TestBotTransport` нет; путь «Школа → Потоки» ушёл с кнопкой (Ф7 трека `streams-dmg-ui`).
+- **Решение:** удалить заглушку со старым механизмом; сценарии потоков уже переехали на `dmg-ui` (`streams-group`, `streams-*` e2e), оставшиеся (`main-menu`, `transport`) — сценарии старого механизма и уходят вместе с мостом.
 - **Триггер:** погашение долга моста C-DEBT-58 (переход последнего контроллера на `dmg-ui`).
 
 ### T-DEBT-19: сообщество школы — один сценарий на двух уровнях
-- **Файлы:** `runners/u7-bot/src/bridge/transition-bridge.community.test.ts` (роли при вступлении, выходе, добавлении бота; группа потока → ментору) ↔ `runners/u7-bot/src/ui/open-school-community-story.test.ts` (R4) и P4-63 в `runners/u7-bot/tests/e2e/group-events.e2e.test.ts`; `runners/u7-bot/src/ui/telegram-guests.community.test.ts` («личный чат при заданной группе») ↔ `runners/u7-bot/src/ui/telegram-guests.test.ts`.
+- **Файлы:** `runners/u7-bot/src/bridge/transition-bridge.community.test.ts` (роли при вступлении, выходе, добавлении бота; группа студентов → ментору) ↔ `runners/u7-bot/src/ui/open-school-bot-community.test.ts` (R4; прежнее имя — `open-school-community-story.test.ts`) и `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts` («группа студентов: вступление и уход»; было `P4-63` в `group-events.e2e.test.ts` — удалён в Ф6 трека `streams-dmg-ui`); `runners/u7-bot/src/ui/telegram-guests.community.test.ts` («личный чат при заданной группе») ↔ `runners/u7-bot/src/ui/telegram-guests.test.ts` (рядом — `telegram-guests.student-group.test.ts`, Ф6).
 - **Дублирует:** Б-4 — тест моста повторяет роли R4, но идёт через диспетчер (ФР-17: группы расходятся по своим механизмам), поэтому пока не лишний; Б-6 — личный чат при заданной группе — копия соседнего теста без нового класса входа.
 - **Решение:** при снятии моста оставить R4 и тест развода групп диспетчера, тест моста удалить; «личный чат при заданной группе» удалить при следующей правке `TelegramGuests`.
 - **Триггер:** погашение долга моста C-DEBT-58.

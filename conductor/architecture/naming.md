@@ -31,7 +31,7 @@
 | `ui` | `platform/ui/src` | `@u7-scl/ui` |
 | `fe-logic` | `frontend/{m}/logic/src` | `@u7-scl/fe-{m}` |
 | `fe-chat` | `frontend/{m}/chat/src` | `@u7-scl/fe-{m}-chat` |
-| `fe-app` (пакета пока нет) | `frontend/app/src` | `@u7-scl/fe-app` |
+| `fe-app` | `frontend/app/src` | `@u7-scl/fe-app` |
 | `chat-kit` (пакета пока нет) | `frontend/chat-kit/src` | `@u7-scl/chat-kit` |
 
 Виды, суффиксы, дерево — `node_modules/dmg-ui/docs/reference/naming.md`, пакет канала, тесты и генератор — `naming-package.md`, проверка `NM-01` — `naming-check.md`; здесь — только привязка к монорепо.
@@ -43,7 +43,7 @@
 - Папка сторис — в каждом из трёх деревьев; тип данных сборки — `*.types.ts`, данные для тестов — `*.test-kit.ts`.
 - Реестр кода модуля, которому нужны данные сборки (сведения школы), — класс с фабрикой `<M>Codes.of(facts)` (`school-codes.ts` → `SchoolCodes`), сборка оболочки — так же (`OpenSchoolBotCodes.of(facts)`); в `naming.md` `dmg-ui` §1 и в выводе `gen ui-module` это функция `<m>Codes` — модулю с данными сборки её переписывают в класс. Имя файла то же, `NM-01` его принимает; отступление — ООП проекта (класс с API вместо функции-помощника). Реестр без данных сборки и реестр представлений — значения по пакету (`schoolChatViews`).
 - Оболочка канала — в раннере: `runners/<r>/src/ui/` (приложение UI, точки входа, сборки `AppCodeLoaders`/`AppChatViews`, вход графа).
-- **Новый канал модуля** (`frontend/<m>/<канал>`, например `web`) — кроме пакета: слои `fe-<канал>` и `<канал>-kit` в `layers` `.dmg/config.json` (поставщик графа объявляет оба; без места любого — ARC-13; по `fe-<канал>` `gen ui-module` пишет пакет канала новому модулю и только для каналов с шаблоном — `chat`, `web`; существующему модулю, как `school`, — руками), канал в `OPEN_SCHOOL_CHANNELS` (`runners/<r>/src/ui/open-school-bot.const.ts`), override D-OS-7 на `frontend/*/<канал>/src/**` и его тесты в `biome.json`, зона в `LAYOUT.channels` (`scripts/ui-file-names.test.ts`). Без override npm-импорты канала молча не проверяются; карта линтера (`frontend/*/*/src`) и `UiCodeScanner` новый канал видят сами. `frontend/app`, `frontend/<канал>-kit` — места слоёв объявлены в `layers` `.dmg/config.json`, а карта линтера, сканер (раскладка долга `DEBT_LAYOUT` в `scripts/arch-check.ts` — `frontend/*/*/src`), `workspaces` (`frontend/*/*`) и NM-01 их не знают: первый такой пакет добавляет себя во все пять мест.
+- **Новый канал модуля** (`frontend/<m>/<канал>`, например `web`) — кроме пакета: слои `fe-<канал>` и `<канал>-kit` в `layers` `.dmg/config.json` (поставщик графа объявляет оба; без места любого — ARC-13; по `fe-<канал>` `gen ui-module` пишет пакет канала новому модулю и только для каналов с шаблоном — `chat`, `web`; существующему модулю, как `school`, — руками), канал в `OPEN_SCHOOL_CHANNELS` (`runners/<r>/src/ui/open-school-bot.const.ts`), override D-OS-7 на `frontend/*/<канал>/src/**` и его тесты в `biome.json`, зона в `LAYOUT.channels` (`scripts/ui-file-names.test.ts`). Без override npm-импорты канала молча не проверяются; карта линтера (`frontend/*/*/src`) и `UiCodeScanner` новый канал видят сами. `frontend/<канал>-kit` — места слоёв объявлены в `layers` `.dmg/config.json`, а карта линтера, сканер (раскладка долга `DEBT_LAYOUT` в `scripts/arch-check.ts` — `frontend/*/*/src`), `workspaces` (`frontend/*/*`) и NM-01 их не знают: первый такой пакет добавляет себя во все пять мест — так сделал `frontend/app` (трек `streams-dmg-ui`, Ф7): карта линтера, `DEBT_LAYOUT`, `workspaces`, NM-01 и `LAYOUT` в `scripts/ui-file-names.test.ts`.
 
 ## Новый прикладной пакет
 
