@@ -1,3 +1,4 @@
+import { CountedNoun } from '@u7-scl/fe-app';
 import { CatalogTitle } from '@u7-scl/fe-courses';
 import type {
   LessonRowData,
@@ -7,7 +8,6 @@ import type {
   StepRowData,
 } from '@u7-scl/ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
-import { CountedNoun } from './counted-noun';
 
 /** Значок статуса шага: черновик и архив — отметка, опубликованный без значка. */
 const STEP_MARKS: Readonly<Record<StepRowData['status'], string | undefined>> =

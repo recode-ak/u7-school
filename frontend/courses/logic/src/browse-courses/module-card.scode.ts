@@ -3,6 +3,7 @@ import {
   GetModuleSnapshotUcDef,
   GetModuleUcDef,
 } from '@u7-scl/domain/course/contract';
+import { CardGuard, Visible } from '@u7-scl/fe-app';
 import { ModuleCardScreenDef, ProjectCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -12,11 +13,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleSnapshot } from '../shared/module-snapshot';
-import { Visible } from '../shared/visible';
 
 type Module = typeof ModuleCardScreenDef;
 type ModuleData = DataOf<Module>;
@@ -95,6 +94,6 @@ export class ModuleCardScreenCode extends ScreenCode<Module, CoursesSubject> {
   }
 
   private static card(data: ModuleData): NonNullable<ModuleData['module']> {
-    return CardGuard.card(data.module, 'moduleCard');
+    return CardGuard.required(data.module, 'moduleCard', 'карточки');
   }
 }

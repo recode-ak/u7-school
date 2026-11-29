@@ -1,4 +1,5 @@
 import { GetStreamLessonStepsUcDef } from '@u7-scl/domain/stream/contract';
+import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramStepScreenDef,
@@ -13,12 +14,10 @@ import {
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
 import { ProgramSource } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
 import type { ProgramTree } from '../shared/program-tree';
 import type { StreamsSubject } from '../shared/streams-subject';
-import { Visible } from '../shared/visible';
 
 type Lesson = typeof ProgramLessonScreenDef;
 type LessonData = DataOf<Lesson>;
@@ -113,7 +112,11 @@ export class ProgramLessonScreenCode extends ScreenCode<
     if (at === undefined) return ok({});
     const tree =
       source.value.audience === 'student'
-        ? CardGuard.level(source.value.tree, 'programLesson')
+        ? CardGuard.required(
+            source.value.tree,
+            'programLesson',
+            'уровня программы',
+          )
         : undefined;
     if (
       tree !== undefined &&
@@ -200,6 +203,6 @@ export class ProgramLessonScreenCode extends ScreenCode<
   }
 
   private static card(data: LessonData): LessonCard {
-    return CardGuard.level(data.lesson, 'programLesson');
+    return CardGuard.required(data.lesson, 'programLesson', 'уровня программы');
   }
 }

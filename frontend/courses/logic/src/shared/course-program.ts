@@ -1,4 +1,5 @@
 import type { CourseStage, CourseView } from '@u7-scl/domain/course/contract';
+import { ListPlace } from '@u7-scl/fe-app';
 import type {
   CrumbData,
   PlaceData,
@@ -6,7 +7,6 @@ import type {
   StageRowData,
 } from '@u7-scl/ui';
 import { CatalogTitle } from './catalog-title';
-import { ListPlace } from './list-place';
 
 /** Площадка модулей курса: этап, где модуль есть, или вся программа. */
 export type CourseArea = {

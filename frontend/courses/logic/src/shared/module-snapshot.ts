@@ -2,9 +2,9 @@ import type {
   ContentSnapshot,
   StepsByLesson,
 } from '@u7-scl/domain/course/contract';
+import { ListPlace } from '@u7-scl/fe-app';
 import type { LessonRowData, PlaceData, ProjectRowData } from '@u7-scl/ui';
 import { CatalogTitle } from './catalog-title';
-import { ListPlace } from './list-place';
 
 /** Проект снимка и урок внутри него — для крошки и названия. */
 type SnapshotProject = ContentSnapshot[number];

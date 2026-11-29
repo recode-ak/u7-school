@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import type { ReviewDirection } from '@u7-scl/domain/peer-review/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { ScopeReviewsScreenDef } from '@u7-scl/ui';
 import { CoreErrors, err, ok } from 'dmg-core';
 import {
   campaignId,
   MENTOR,
   PEER_A,
-  ReadStub,
   STREAM_1,
   SUBJECT,
   userOf,

@@ -1,3 +1,4 @@
+import { CardGuard, CountedNoun, Visible } from '@u7-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
@@ -11,8 +12,6 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
-import { CountedNoun } from '../shared/counted-noun';
 import {
   type ProgramSnapshotLesson,
   ProgramSource,
@@ -20,7 +19,6 @@ import {
 import { ProgramTitle } from '../shared/program-title';
 import type { ProgramTree } from '../shared/program-tree';
 import type { StreamsSubject } from '../shared/streams-subject';
-import { Visible } from '../shared/visible';
 
 type Project = typeof ProgramProjectScreenDef;
 type ProjectData = DataOf<Project>;
@@ -101,7 +99,11 @@ export class ProgramProjectScreenCode extends ScreenCode<
     if (at === undefined) return ok({});
     const tree =
       source.value.audience === 'student'
-        ? CardGuard.level(source.value.tree, 'programProject')
+        ? CardGuard.required(
+            source.value.tree,
+            'programProject',
+            'уровня программы',
+          )
         : undefined;
     if (tree !== undefined && tree.project(params.projectId) === undefined) {
       return ok({});
@@ -133,7 +135,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
           lessonId: lesson.lessonId,
           title,
           label: ProgramTitle.numbered(index + 1, lesson.lessonTitle),
-          meta: `(${CountedNoun.steps(lesson.stepIds.length)})`,
+          meta: `(${CountedNoun.STEPS.text(lesson.stepIds.length)})`,
         };
       }
       const node = tree.lesson(projectId, lesson.lessonId);
@@ -158,6 +160,10 @@ export class ProgramProjectScreenCode extends ScreenCode<
   }
 
   private static card(data: ProjectData): ProjectCard {
-    return CardGuard.level(data.project, 'programProject');
+    return CardGuard.required(
+      data.project,
+      'programProject',
+      'уровня программы',
+    );
   }
 }

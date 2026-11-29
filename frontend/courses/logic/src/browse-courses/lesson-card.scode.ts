@@ -4,6 +4,7 @@ import {
   GetModuleUcDef,
   GetStepsByLessonsUcDef,
 } from '@u7-scl/domain/course/contract';
+import { CardGuard, Visible } from '@u7-scl/fe-app';
 import { LessonCardScreenDef, type StepRowData } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -13,11 +14,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleSnapshot } from '../shared/module-snapshot';
-import { Visible } from '../shared/visible';
 
 type Lesson = typeof LessonCardScreenDef;
 type LessonData = DataOf<Lesson>;
@@ -104,6 +103,6 @@ export class LessonCardScreenCode extends ScreenCode<Lesson, CoursesSubject> {
   }
 
   private static card(data: LessonData): LessonCard {
-    return CardGuard.card(data.lesson, 'lessonCard');
+    return CardGuard.required(data.lesson, 'lessonCard', 'карточки');
   }
 }

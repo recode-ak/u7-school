@@ -7,6 +7,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
@@ -26,10 +27,8 @@ import {
   type StepContext,
   type Transition,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
 import { StreamStatusMarks } from '../shared/stream-status';
 import type { StreamsSubject } from '../shared/streams-subject';
-import { Visible } from '../shared/visible';
 
 type Card = typeof StreamCardScreenDef;
 
@@ -71,7 +70,11 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     drop: {
       command: ({ params, data }) => ({
         streamId: params.streamId,
-        studentId: CardGuard.studentRecord(data.activeStudentId, 'streamCard'),
+        studentId: CardGuard.required(
+          data.activeStudentId,
+          'streamCard',
+          'живой записи',
+        ),
       }),
       done: ({ params }) =>
         StreamLeftScreenDef.at({ streamId: params.streamId }),

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
-  ReadStub,
   streamId,
 } from '../streams-world.test-kit';
 import { StudyStalledNotificationCode } from './study-stalled.ncode';

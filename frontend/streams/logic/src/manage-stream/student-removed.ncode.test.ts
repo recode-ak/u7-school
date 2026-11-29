@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
-  ReadStub,
   streamId,
   streamOf,
 } from '../streams-world.test-kit';

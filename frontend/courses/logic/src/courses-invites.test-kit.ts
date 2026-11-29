@@ -1,6 +1,5 @@
 import type { StreamWithRights } from '@u7-scl/domain/stream/contract';
 import type { UserView } from '@u7-scl/domain/user/contract';
-import type { AnyUseCaseDef, DomainError, Result } from 'dmg-core';
 import { MODULE_ID } from './courses-wishes.test-kit';
 
 /** Поток, его ментор и старт потока приглашения. */
@@ -48,26 +47,3 @@ export const userOf = (extra: Partial<UserView> = {}): UserView => ({
   version: 1,
   ...extra,
 });
-
-/**
- * Порт чтения уведомления: записывает вызовы, отвечает заданным по имени UC.
- * Тип порта сужается по `reads` Def — подставной порт его не повторяет.
- */
-export class ReadStub {
-  readonly calls: { readonly uc: string; readonly input: unknown }[] = [];
-  private readonly answers = new Map<string, Result<unknown, DomainError>>();
-
-  answer(uc: AnyUseCaseDef, result: Result<unknown, DomainError>): this {
-    this.answers.set(uc.name, result);
-    return this;
-  }
-
-  /** Порт для `load({ payload, read })`. */
-  readonly read = (async (uc: AnyUseCaseDef, input: unknown) => {
-    this.calls.push({ uc: uc.name, input });
-    const result = this.answers.get(uc.name);
-    if (result === undefined)
-      throw new Error(`ReadStub: нет ответа на ${uc.name}`);
-    return result;
-  }) as never;
-}

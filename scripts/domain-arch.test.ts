@@ -50,6 +50,7 @@ describe('OpenSchoolArch: слой поставщика без места в к�
         name: '@u7-scl/kernel',
         exports: { '.': './src/index.ts' },
       })
+      .unit('frontend/app', { name: '@u7-scl/fe-app' })
       .write('platform/kernel/src/index.ts')
       .write('scripts/open-school.graph.ts')
       .install();
@@ -125,6 +126,7 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
         exports: {},
       })
       .unit('authoring/tool', { name: '@u7-scl/tool' })
+      .unit('frontend/app', { name: '@u7-scl/fe-app' })
       .write('platform/kernel/src/index.ts')
       .write('platform/domain/src/index.ts')
       .write('platform/domain/src/wish/index.ts')

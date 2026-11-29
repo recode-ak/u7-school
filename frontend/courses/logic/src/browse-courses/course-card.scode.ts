@@ -4,6 +4,7 @@ import {
   ListCoursesUcDef,
 } from '@u7-scl/domain/course/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
+import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   CourseCardScreenDef,
   CourseWishScreenDef,
@@ -19,13 +20,11 @@ import {
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleRows } from '../shared/module-rows';
 import { PublishedCatalog } from '../shared/published-catalog';
 import { TargetWish } from '../shared/target-wish';
-import { Visible } from '../shared/visible';
 
 type Card = typeof CourseCardScreenDef;
 type CardData = DataOf<Card>;
@@ -149,7 +148,7 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
 
   /** Карточка курса для шагов действий: доступные действия приходят с ней. */
   private static card(data: CardData): NonNullable<CardData['course']> {
-    return CardGuard.card(data.course, 'courseCard');
+    return CardGuard.required(data.course, 'courseCard', 'карточки');
   }
 
   /** Курс адреса; без `courseId` — первый опубликованный, вне списка — `getCourse`. */

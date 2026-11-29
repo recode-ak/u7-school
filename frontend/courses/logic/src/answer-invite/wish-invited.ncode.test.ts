@@ -5,14 +5,10 @@ import {
   GetModuleUcDef,
 } from '@u7-scl/domain/course/contract';
 import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamInviteScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
-import {
-  ReadStub,
-  STREAM_ID,
-  STREAM_TITLE,
-  streamOf,
-} from '../courses-invites.test-kit';
+import { STREAM_ID, STREAM_TITLE, streamOf } from '../courses-invites.test-kit';
 import {
   COURSE_ID,
   COURSE_TITLE,

@@ -1,5 +1,6 @@
 import type { StepView } from '@u7-scl/domain/course/contract';
 import { GetStreamStepUcDef } from '@u7-scl/domain/stream/contract';
+import { CardGuard, Visible } from '@u7-scl/fe-app';
 import type { ProgramPlaceData } from '@u7-scl/ui';
 import { ProgramStepScreenDef, StreamProgramScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -10,12 +11,10 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
 import { ProgramSource } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
 import type { ProgramTree } from '../shared/program-tree';
 import type { StreamsSubject } from '../shared/streams-subject';
-import { Visible } from '../shared/visible';
 
 type Step = typeof ProgramStepScreenDef;
 type StepData = DataOf<Step>;
@@ -97,7 +96,11 @@ export class ProgramStepScreenCode extends ScreenCode<Step, StreamsSubject> {
     const place =
       source.value.audience === 'student'
         ? ProgramStepScreenCode.openPlace(
-            CardGuard.level(source.value.tree, 'programStep'),
+            CardGuard.required(
+              source.value.tree,
+              'programStep',
+              'уровня программы',
+            ),
             params,
             at.place,
           )
@@ -176,6 +179,6 @@ export class ProgramStepScreenCode extends ScreenCode<Step, StreamsSubject> {
   }
 
   private static card(data: StepData): StepCard {
-    return CardGuard.level(data.step, 'programStep');
+    return CardGuard.required(data.step, 'programStep', 'уровня программы');
   }
 }

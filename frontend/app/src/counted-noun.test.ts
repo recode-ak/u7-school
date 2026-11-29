@@ -16,4 +16,9 @@ describe('склонение счётного существительного',
   ])('%i — форма «%s»', (count, word) => {
     expect(CountedNoun.MODULES.text(count)).toBe(`${count} ${word}`);
   });
+
+  test('уроки и шаги программы — те же формы', () => {
+    expect(CountedNoun.LESSONS.text(2)).toBe('2 урока');
+    expect(CountedNoun.STEPS.text(5)).toBe('5 шагов');
+  });
 });

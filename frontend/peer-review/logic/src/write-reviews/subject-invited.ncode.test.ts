@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import type { StudentOutcome } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { ReviewCampaignScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
 import {
   campaignId,
   MENTOR,
-  ReadStub,
   STREAM_1,
   STREAM_TITLE,
   SUBJECT,

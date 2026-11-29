@@ -1,4 +1,5 @@
 import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { Visible } from '@u7-scl/fe-app';
 import { ModuleCardScreenDef, StageCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -11,7 +12,6 @@ import {
 import { CourseProgram } from '../shared/course-program';
 import type { CoursesSubject } from '../shared/courses-subject';
 import { ModuleRows } from '../shared/module-rows';
-import { Visible } from '../shared/visible';
 
 type Stage = typeof StageCardScreenDef;
 type StageData = DataOf<Stage>;

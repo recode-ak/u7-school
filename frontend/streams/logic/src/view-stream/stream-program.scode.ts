@@ -1,3 +1,4 @@
+import { CardGuard, CountedNoun } from '@u7-scl/fe-app';
 import {
   ProgramProjectScreenDef,
   StreamCardScreenDef,
@@ -10,8 +11,6 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { CardGuard } from '../shared/card-guard';
-import { CountedNoun } from '../shared/counted-noun';
 import { ProgramSource } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
 import type { StreamsSubject } from '../shared/streams-subject';
@@ -66,7 +65,7 @@ export class StreamProgramScreenCode extends ScreenCode<
   private static rows(source: ProgramSource): ProgramRow[] {
     const tree =
       source.audience === 'student'
-        ? CardGuard.level(source.tree, 'streamProgram')
+        ? CardGuard.required(source.tree, 'streamProgram', 'уровня программы')
         : undefined;
     return source.snapshot.map((project, index) => {
       const title = ProgramTitle.clean(project.projectTitle);
@@ -75,7 +74,7 @@ export class StreamProgramScreenCode extends ScreenCode<
           projectId: project.projectId,
           title,
           label: ProgramTitle.numbered(index + 1, project.projectTitle),
-          meta: `(${CountedNoun.lessons(project.lessons.length)})`,
+          meta: `(${CountedNoun.LESSONS.text(project.lessons.length)})`,
         };
       }
       const node = tree.project(project.projectId);

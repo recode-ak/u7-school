@@ -25,6 +25,7 @@ const DEBT_LAYOUT: DebtLayout = {
   code: [
     '{platform,backend,authoring,runners}/*/src/**/*.ts',
     'frontend/*/*/src/**/*.ts',
+    'frontend/app/src/**/*.ts',
     'scripts/**/*.ts',
   ],
   exclude: ['scripts/**/*.test.ts'],

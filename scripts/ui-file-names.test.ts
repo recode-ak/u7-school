@@ -5,11 +5,12 @@ import { UiFileNames, type UiNamesLayout } from 'dmg-ui/testing';
 
 const ROOT = join(import.meta.dir, '..');
 
-/** Зоны фронта (D-OS-7): описание, код модуля, канал `chat`, оболочка бота. */
+/** Зоны фронта (D-OS-7): описание, код модуля, канал `chat`, общее фронта, оболочка бота. */
 const LAYOUT: UiNamesLayout = {
   ui: 'platform/ui/src',
   logic: 'frontend/{m}/logic/src',
   channels: ['frontend/{m}/chat/src'],
+  kits: ['frontend/app/src'],
   shells: ['runners/u7-bot/src/ui', 'runners/u7-bot/src/bridge'],
 };
 

@@ -15,13 +15,11 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import {
-  type AnyUseCaseDef,
   CoreErrors,
   type DomainError,
   ErrorDef,
   err,
   ok,
-  type Result,
   type SerializedResult,
 } from 'dmg-core';
 import type { RuntimeKit } from 'dmg-ui/testing/fixtures';
@@ -284,27 +282,3 @@ export const userOf = (uuid: string, name: string) => ({
   updatedAt: T0,
   version: 1,
 });
-
-/**
- * Порт чтения уведомления: записывает вызовы, отвечает заданным по имени UC.
- * Копия `ReadStub` из тест-кита `courses` (UI-32 не даёт импортировать чужой);
- * тип порта сужается по `reads` Def — подставной порт его не повторяет.
- */
-export class ReadStub {
-  readonly calls: { readonly uc: string; readonly input: unknown }[] = [];
-  private readonly answers = new Map<string, Result<unknown, DomainError>>();
-
-  answer(uc: AnyUseCaseDef, result: Result<unknown, DomainError>): this {
-    this.answers.set(uc.name, result);
-    return this;
-  }
-
-  /** Порт для `load({ payload, read })`. */
-  readonly read = (async (uc: AnyUseCaseDef, input: unknown) => {
-    this.calls.push({ uc: uc.name, input });
-    const result = this.answers.get(uc.name);
-    if (result === undefined)
-      throw new Error(`ReadStub: нет ответа на ${uc.name}`);
-    return result;
-  }) as never;
-}

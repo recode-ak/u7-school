@@ -54,6 +54,7 @@
   "workspaces": [
     "platform/*",
     "backend/*",
+    "frontend/app",
     "frontend/*/*",
     "runners/*",
     "authoring/*"

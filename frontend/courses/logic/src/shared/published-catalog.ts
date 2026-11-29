@@ -1,6 +1,6 @@
 import type { CourseView } from '@u7-scl/domain/course/contract';
+import { ListPlace } from '@u7-scl/fe-app';
 import type { PlaceData } from '@u7-scl/ui';
-import { ListPlace } from './list-place';
 
 /**
  * Опубликованный каталог курсов: порядок списка и место курса в нём.

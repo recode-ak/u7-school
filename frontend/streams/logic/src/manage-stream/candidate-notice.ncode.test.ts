@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { RemoveCandidateScreenDef } from '@u7-scl/ui';
 import { CoreErrors, err, ok } from 'dmg-core';
 import {
@@ -8,7 +9,6 @@ import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
   candidateProfile,
-  ReadStub,
   streamId,
   streamOf,
 } from '../streams-world.test-kit';

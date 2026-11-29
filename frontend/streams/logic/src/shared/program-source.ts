@@ -5,6 +5,7 @@ import {
   GetStudentProgressUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
+import { ListPlace } from '@u7-scl/fe-app';
 import type { ProgramPlaceData } from '@u7-scl/ui';
 import {
   type DomainError,
@@ -14,7 +15,6 @@ import {
   ok,
   type Result,
 } from 'dmg-core';
-import { ListPlace } from './list-place';
 import { ProgramTree } from './program-tree';
 
 /** Чтения, на которых стоит программа: поток, живая запись и её дерево. */

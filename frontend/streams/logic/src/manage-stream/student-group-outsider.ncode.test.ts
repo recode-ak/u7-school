@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
 import { CoreErrors, err, ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,
   CANDIDATE_USER,
   candidateProfile,
-  ReadStub,
   streamId,
 } from '../streams-world.test-kit';
 import { StudentGroupOutsiderNotificationCode } from './student-group-outsider.ncode';

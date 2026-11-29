@@ -39,7 +39,6 @@ import {
   ErrorDef,
   err,
   ok,
-  type Result,
 } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { StreamsTestSet } from './streams-test-set.test-kit';
@@ -131,29 +130,6 @@ const moduleView = (title: string): ModuleView => ({
 
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
-
-/**
- * Порт чтения уведомления: записывает вызовы, отвечает заданным по имени UC.
- * Тип порта сужается по `reads` Def — подставной порт его не повторяет.
- */
-export class ReadStub {
-  readonly calls: { readonly uc: string; readonly input: unknown }[] = [];
-  private readonly answers = new Map<string, Result<unknown, DomainError>>();
-
-  answer(uc: AnyUseCaseDef, result: Result<unknown, DomainError>): this {
-    this.answers.set(uc.name, result);
-    return this;
-  }
-
-  /** Порт для `load({ payload, read })`. */
-  readonly read = (async (uc: AnyUseCaseDef, input: unknown) => {
-    this.calls.push({ uc: uc.name, input });
-    const result = this.answers.get(uc.name);
-    if (result === undefined)
-      throw new Error(`ReadStub: нет ответа на ${uc.name}`);
-    return result;
-  }) as never;
-}
 
 /** Контекст рендера с субъектом `uuid`: экран читает `context.subject.uuid`. */
 export const subjectContext = (uuid: string = VIEWER) => ({
