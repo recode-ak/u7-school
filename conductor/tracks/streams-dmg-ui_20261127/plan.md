@@ -108,7 +108,7 @@
 
 **Приёмка:** тесты сигналов и исключения зелёные; тесты сообщества школы не менялись и зелёные; `arch:check` без CH-нарушений; `handleMessengerEvent` и кик старого механизма удалены (grep); аудит без блокеров; гейт зелёный. Закрывает критерии 5 (исключение), 6.
 
-## Фаза 7: Мост, удаление, итог
+## Фаза 7: Мост, удаление, итог [checkpoint: 43a3e8e7d]
 
 - [x] Task: s0 (flash) — выжимка фазы: таблица TST-08 по 17 тестовым файлам, собирающим контроллер (+ `create-ui-app.ts`), и e2e потоков — [slices/s0-f7.md](./slices/s0-f7.md) `a4990ba`
 - [x] Task: Бриф Ф7 (`dmg-tech-lead` Sonnet `high`, читает s0); приёмка — Opus (П-7, П-9 с правкой; О-1 — `q_ox6994lri4`, ждёт Нурболата; О-2 → A) — [slices/f7.md](./slices/f7.md) `a4990ba`
@@ -120,7 +120,7 @@
 - [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных (`workflow.md`, «Финальный гейт») `843ac26` (4339 / 0, 147 снимков)
 - [x] Task: Документы (flash по списку, сверка — Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, `docs/ux.md` (если появилась концепция), `agent-roles.md`, `deepseek.md` и `token-economy.md` — итог распределения Р-3 `6ba9efe`
 - [x] Task: `summary.md` (Opus): «было → стало», «чего мост не воспроизводит», таблица TST-08, расход моделей по шагам, чек-лист ручной проверки на тестовом мире; хвосты приёмки — `summary-tails.md`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Мост, удаление, итог' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: Мост, удаление, итог' (Protocol in workflow.md) `43a3e8e7d`
 
 **Приёмка:** `grep -rn "controllers/streams\|StreamsController" --include=*.ts . | grep -v node_modules` пуст; e2e моста «Мои потоки → карточка → назад» зелёный; число тестов сверено с базой, падение объяснено TST-08; `summary.md` по критерию 9; гейт зелёный. Закрывает критерии 1, 7 (мост), 8, 9.
 
