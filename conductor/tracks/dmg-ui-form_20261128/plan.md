@@ -96,7 +96,7 @@
 
 **Приёмка:** сквозной тест Telegram зелёный; проверки Telegram зелёные; своего кода форм в `packages/tg-bot` сверх имеющегося нет. Закрывает критерий 5.
 
-## Фаза 5: Web (`packages/web-ui`)
+## Фаза 5: Web (`packages/web-ui`) [checkpoint: 0d2319e06]
 
 - [x] Task: Выжимка s0 Ф5 (flash): инвентарь `PageFormModel`, `PageViewState`, провода страницы и тестов `web-ui`, правила с ID — файл рядом с брифом — `slices/f5-s0.md`, $0.20
 - [x] Task: Бриф Ф5 (`dmg-tech-lead` Sonnet `high` по выжимке s0, `dmg-ux` flash — степпер, виджеты по виду, замечание при выходе из поля); приёмка — Opus — `slices/f5.md`; при неясности контракта подписки без зависимостей — спайк одним вопросом — `slices/f5.md` (А-1…А-6; Q-1, Q-2 → A, оркестратор), UX — `slices/f5-ux.md` flash $0.07; спайк не нужен
@@ -108,7 +108,7 @@
     - Документы Ф5 — flash `uf-F5-docs` ($0.19), сверка — оркестратор; `dmg-ui` `8348a22`: `D-UI-138`, уточнения `D-UI-79/106/115/135`, `DEBT-UI-56` закрыт, `DISC-UI-17…19`
 - [x] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): провод страницы, секрет в снимке; правки — flash
     - Ревью Opus: блокеров нет, 3 warning (W-1 «Да» подтверждения не доходит до `settle` формы; W-2 заметка отказа с полем гаснет и у жеста; W-3 шаг/фокус после серверного отказа), notes. Аудит Opus: блокеров нет; W-1 = ревью W-1, W-2 `forField` на секрете рисует открытый текст, W-3 `data/replay` — несолёный хэш входа с секретом → u7-school `D-DEBT-11` (триггер — секрет, которого нет открыто в `data/`). Правки — flash `uf-F5-fix` (9 пунктов, TDD); не берём: лишний `revision` в `submit()` ядра (чат), дубль `taskIdOf` в `acceptance`/`example-world`, слабый образец `replace` реестра — к документам Ф6
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Web' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: Web' (Protocol in workflow.md)
 
 **Приёмка:** тесты red зелёные; форма учебного набора в браузере проверяется тем же движком; новых зависимостей в `package.json` пакета нет. Закрывает критерий 6.
 
