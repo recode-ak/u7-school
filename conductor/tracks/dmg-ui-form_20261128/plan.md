@@ -29,7 +29,7 @@
 
 ---
 
-## Фаза 1: Ядро формы (`packages/core`)
+## Фаза 1: Ядро формы (`packages/core`) [checkpoint: 99737e8]
 
 - [x] Task: Базовая линия — в u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); в `dmg-ui`: `bun run check`, `bun run smoke`, число тестов, версия `0.11.0` и `git describe`; числа — в `summary.md` `c37e4ed`
 - [x] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` Sonnet — тексты готовности, «Ничего не изменилось», «задано»); приёмка — Opus — `slices/f1.md` `dc53f9d`
@@ -41,7 +41,7 @@
 - [x] Task: Red (`dmg-test-designer` Sonnet `high`): сценарии 1–24 брифа — операции Р-3, создание и правка, «Ничего не изменилось», секрет при правке (Р-5), `reject()` через `catches` с полем, `UI-39`, `requestId` и `expectedVersion` в `submit()`, дата (`FieldDate`), круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08). Скрытые поля — Ф2, `v.forward` — Ф1б (бриф А-2, А-6) `dmg-ui 05acdcf`
 - [x] Task: Реализация (`dmg-ui-author` flash, `pi-role.ts --cwd dmg-ui`): `InputForm`, `FieldDate`, секрет, режим правки, `catches` с полем, `UI-39`, `expectedVersion`, документы Ф1 брифа; гейт `dmg-ui` зелёный; коммит в `dmg-ui` `dmg-ui 05acdcf`
 - [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не попадает в снимок, итог и `toJSON`; сервер проверяет вход тем же `ActionInput.check`; поле из `catches` — из манифеста; правки — flash `dmg-ui 05acdcf` (два круга правок, повторное ревью без блокеров)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Ядро формы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: Ядро формы' (Protocol in workflow.md) `99737e8`
 
 **Приёмка:** тесты ядра по списку red зелёные; критерии приёмки брифа (`grep` имён ядра в каналах не прибавился, `InputForm` в каналах нет, секрет не в снимке); `bun run check` и `bun run smoke` в `dmg-ui` зелёные. Закрывает критерий spec 1 без скрытых полей (Ф2) и `v.forward` (Ф1б).
 
