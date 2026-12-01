@@ -91,8 +91,8 @@
 - [x] Task: Постановка среза — оркестратор (Стандарт — ряды кнопок, бриф Ф3 А-3а): сквозной сценарий мастера, что проверить в `telegram-checks.md`; ряды кнопок навигации: группировка кнопок в сообщении (порт), Telegram рядами, `MemoryMessenger`, `MessageFit` — бриф `slices/f4.md`
 - [x] Task: Red (`dmg-test-designer` Sonnet): сквозной сценарий — шаг, множественный выбор правкой сообщения на месте, тост отключённой кнопки, итог и отправка
 - [x] Task: Реализация (`dmg-ui-author` flash) — ряды вариантов (`D-UI-137`), гейт 6844 / 0, flash $0.10 (75cc5e2)
-- [ ] Task: Ревью (`dmg-reviewer` Opus)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Telegram' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer` Opus) — без blocker, 4 major (дубли тестов) закрыты flash (039e16d)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: Telegram' (Protocol in workflow.md)
 
 **Приёмка:** сквозной тест Telegram зелёный; проверки Telegram зелёные; своего кода форм в `packages/tg-bot` сверх имеющегося нет. Закрывает критерий 5.
 
