@@ -112,7 +112,7 @@
 
 **Приёмка:** тесты red зелёные; форма учебного набора в браузере проверяется тем же движком; новых зависимостей в `package.json` пакета нет. Закрывает критерий 6.
 
-## Фаза 6: Учебный набор, документы, версия
+## Фаза 6: Учебный набор, документы, версия [checkpoint: cb89617f9]
 
 Бриф — [slices/f6.md](./slices/f6.md) (`dmg-tech-lead` Sonnet, приёмка Opus 2026-12-02: А-1…А-5).
 
@@ -122,7 +122,7 @@
 - [x] Task: Роли пакета (`agents/roles/dmg-ui-author.md`, `dmg-ux.md`, flash): как объявить форму создания и правки, начальные значения, выбор, условия, ошибку домена на поле; как выглядит мастер — dmg-ui `2ff3d1c`
 - [x] Task: Приёмка документов — `documentarian` (flash) по пакету; ревью фазы — `dmg-reviewer` Opus; правки — flash — `documentarian` блокеров нет; ревью Opus — блокер «петля конфликта в беседе» исправлен; правки flash — dmg-ui `ef07a45`
 - [x] Task: Версия `dmg-ui` (оркестратор `low`): сверить теги и `git log` пакета; `version` — следующий свободный минор (`0.12.0`, если свободен); `bun run check`, `bun run smoke` зелёные; коммит и тег локально; **push `main` и тега — вопрос Нурболату herald без таймаута** — dmg-ui `5654fc3`, тег `v0.12.0` локально, smoke ok; push — вопрос `q_m4dt00qafw`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Учебный набор, документы, версия' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Учебный набор, документы, версия' (Protocol in workflow.md) — checkpoint `cb89617f9`
 
 **Приёмка:** `bun run check`, `bun run smoke`, `docs --check` в `dmg-ui` зелёные; `documentarian` без блокеров; тег есть, push — после «да» Нурболата. Закрывает критерии 7, 8.
 
