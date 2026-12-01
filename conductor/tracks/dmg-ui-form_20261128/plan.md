@@ -63,9 +63,9 @@
 ## Фаза 2: Выбор и условные поля (ядро и граф)
 
 - [x] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet; выжимка s0 не нужна — код Ф1 свежий); приёмка — Opus — `slices/f2.md`: вид `choices`, раскладка «ряд», `fieldWhen` и язык условий, `toggle`, `route()`, новый ID правила (по `conductor/architecture/numbering.md`, префикс `UI` — владелец `dmg-ui`), `JsonSchemaView` для UI-27; скрытые поля из Ф1 (бриф Ф1 А-6, В-9: `ActionInput.check` срезает скрытые до проверки и проверяет схему без них); очистка в правке — `q_fx4519q5o8` → A (по схеме: `null` или недоступна, `clearable`) `90b9100`
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): `FieldDescription` даёт `choices` (`v.array(v.picklist)` и массив строк с `choices` кода) и «ряд»; `limitsText()` — «от N до M»; UI-27 пропускает массив скалярного выбора и ловит прочие массивы и объекты; условия `in` (пересечение у множественного), `filled`, `all`/`any`/`not`; маршрут и «Шаг N/M» меняются с ответами; ссылка условия на себя или на поле ниже — нарушение с новым ID; условие видно в графе; скрытые поля — не обязательны, не во входе `submit()` и сервера, значение помнится
-- [ ] Task: Реализация (`dmg-ui-author` flash); гейт, `docs --check` в `dmg-ui` зелёные; коммит в `dmg-ui`
-- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): `FieldDescription` даёт `choices` (`v.array(v.picklist)` и массив строк с `choices` кода) и «ряд»; `limitsText()` — «от N до M»; UI-27 пропускает массив скалярного выбора и ловит прочие массивы и объекты; условия `in` (пересечение у множественного), `filled`, `all`/`any`/`not`; маршрут и «Шаг N/M» меняются с ответами; ссылка условия на себя или на поле ниже — нарушение с новым ID; условие видно в графе; скрытые поля — не обязательны, не во входе `submit()` и сервера, значение помнится `dmg-ui e46831b`
+- [x] Task: Реализация (`dmg-ui-author` flash); гейт, `docs --check` в `dmg-ui` зелёные; коммит в `dmg-ui` `dmg-ui e46831b` (условное поле — `v.optional`, `q_8fn2yyrtt7` → A по таймауту, А-7)
+- [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `dmg-ui 290fb6d` (ревью: blocker `rebase` после `clear`, 3 major; повторное: blocker условного секрета — два круга flash)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: Выбор и условные поля' (Protocol in workflow.md)
 
 **Приёмка:** тесты red зелёные; правило условий с новым ID в `docs/reference/rules.md`; `bun run check` в `dmg-ui` зелёный. Закрывает критерии 2, 3.
