@@ -45,7 +45,7 @@
 
 **Приёмка:** тесты ядра по списку red зелёные; критерии приёмки брифа (`grep` имён ядра в каналах не прибавился, `InputForm` в каналах нет, секрет не в снимке); `bun run check` и `bun run smoke` в `dmg-ui` зелёные. Закрывает критерий spec 1 без скрытых полей (Ф2) и `v.forward` (Ф1б).
 
-## Фаза 1б: `dmg-core` — межполевые проверки и метка секрета
+## Фаза 1б: `dmg-core` — межполевые проверки и метка секрета [checkpoint: 16e4b0877]
 
 Нурболат, `q_5owf7n9rqu` → A (2026-12-01): `v.check`/`v.partialCheck`/`v.rawCheck`/`v.forward(...)` в схеме входа UC и действия не валят перевод в JSON Schema (`dmg-core` `kernel/schema/json-schema.ts`, `errorMode: 'throw'`, MAN-03), замечание у поля в форме — живое (Р-8). Метка секрета (`q_h55w895mo1` → A по таймауту, 2026-12-01): `F.secret` в `dmg-core` — значение не показывается даже владельцу (кодовое слово, пароль, токен), включает маску лога `F.sensitive`; `F.sensitive` остаётся маской лога (D-86), форма подставляет такие значения как обычные. Другой репо: `~/dev/tools/dmg/dmg-core` (`v0.10.0`), затем подъём в `dmg-ui`.
 
@@ -56,7 +56,7 @@
 - [x] Task: Версия `dmg-core` (flash, механика; номер — следующий свободный минор): `bun run check` зелёный; коммит и тег локально; **push `main` и тега — вопрос Нурболату herald без таймаута** `dmg-core 55653e3` (`v0.11.0`, push — `q_si60tm8oak` → A; механика сделана оркестратором — запуск flash дороже правки одной строки)
 - [x] Task: Red `dmg-ui` (`dmg-test-designer` Sonnet) на `git+file` локального тега (бриф Б-5): сценарии 7–11 — признак секрета формы только у `F.secret`, у `F.sensitive` начальное значение подставляется; `InputForm` с `v.forward` ставит замечание на поле, когда заполнены все участники; граф учебного экрана с такой схемой собирается `dmg-ui aba7800` (находка → Б-7: межполевое замечание живое)
 - [x] Task: Подъём и реализация `dmg-ui` (flash): Б-4 (`FieldShape.secret`, `FieldDescription.secret` на `SchemaMark`), `devDependencies` `#v0.11.0`/`peerDependencies` `^0.11.0`; гейт и `smoke` зелёные; после push `dmg-core` — адрес GitHub, `bun install`, коммит в `dmg-ui` `dmg-ui aba7800` (ревью Opus — только minor, один круг flash; гейт 5917 / 0, `smoke` ok)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1б: dmg-core — межполевые проверки' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1б: dmg-core — межполевые проверки' (Protocol in workflow.md) `16e4b0877`
 
 **Приёмка:** межполевая проверка в схеме входа не валит граф (`dmg-core` и `dmg-ui`); `F.secret` в `dmg-core`, форма прячет только его; замечание `v.forward` у поля в `InputForm`; решение `dmg-core` записано; тег `dmg-core` есть, push — после «да» Нурболата. Закрывает остаток критерия spec 1 (`v.forward`).
 
