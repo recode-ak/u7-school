@@ -77,8 +77,6 @@ export type ProgramStepAt = {
  * (политика «свой или админ»: чужой `userId` — отказ), а его отказ понижает
  * до гостя — права только уменьшаются. Отказ чтения закрывает экран, отказ
  * по записи без прогресса — тоже (ERR-07).
- *
- * @see conductor/tracks/streams-dmg-ui_20261127/slices/f3.md — П-3
  */
 export class ProgramSource implements ProgramSourceData {
   private constructor(

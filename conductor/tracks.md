@@ -40,10 +40,5 @@
 
 ---
 
-- [x] **Track: Контроллер `streams` на `dmg-ui` — каталог, карточка, программа, запись, бездействие, группа потока; исполнение — DeepSeek flash, контроль — Opus**
-*Link: [./tracks/streams-dmg-ui_20261127/](./tracks/streams-dmg-ui_20261127/)*
-
----
-
 - [ ] **Track: `dmg-ui`: форма — каналонезависимое ядро (создание и правка), мастер чата, форма web; другой репо, подъём тега — после `streams-dmg-ui`**
 *Link: [./tracks/dmg-ui-form_20261128/](./tracks/dmg-ui-form_20261128/)*
