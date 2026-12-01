@@ -98,7 +98,7 @@
 
 ## Фаза 5: Web (`packages/web-ui`)
 
-- [ ] Task: Выжимка s0 Ф5 (flash): инвентарь `PageFormModel`, `PageViewState`, провода страницы и тестов `web-ui`, правила с ID — файл рядом с брифом
+- [x] Task: Выжимка s0 Ф5 (flash): инвентарь `PageFormModel`, `PageViewState`, провода страницы и тестов `web-ui`, правила с ID — файл рядом с брифом — `slices/f5-s0.md`, $0.20
 - [ ] Task: Бриф Ф5 (`dmg-tech-lead` Sonnet `high` по выжимке s0, `dmg-ux` flash — степпер, виджеты по виду, замечание при выходе из поля); приёмка — Opus — `slices/f5.md`; при неясности контракта подписки без зависимостей — спайк одним вопросом
 - [ ] Task: Red (`dmg-test-designer` Sonnet): `subscribe`/`snapshot`/`bind` без DOM (контракт `useSyncExternalStore`, store, signal — тестом формы вызова, без фреймворков); реестр «вид → виджет» с заменой; `PageFormModel` — потребитель ядра; начальные значения, замечание при выходе из поля и при «Отправить», скрытые не рисуются, «Отправить» по готовности, степпер из `route()`, `textarea` для `text`
 - [ ] Task: Реализация (`dmg-ui-author` flash); гейт, проверка в браузере (`bun run browser` или проверки web-канала пакета); коммит в `dmg-ui`
