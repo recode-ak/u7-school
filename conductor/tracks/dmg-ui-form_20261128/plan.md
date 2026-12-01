@@ -102,6 +102,9 @@
 - [x] Task: Бриф Ф5 (`dmg-tech-lead` Sonnet `high` по выжимке s0, `dmg-ux` flash — степпер, виджеты по виду, замечание при выходе из поля); приёмка — Opus — `slices/f5.md`; при неясности контракта подписки без зависимостей — спайк одним вопросом — `slices/f5.md` (А-1…А-6; Q-1, Q-2 → A, оркестратор), UX — `slices/f5-ux.md` flash $0.07; спайк не нужен
 - [ ] Task: Red (`dmg-test-designer` Sonnet): `subscribe`/`snapshot`/`bind` без DOM (контракт `useSyncExternalStore`, store, signal — тестом формы вызова, без фреймворков); реестр «вид → виджет» с заменой; `PageFormModel` — потребитель ядра; начальные значения, замечание при выходе из поля и при «Отправить», скрытые не рисуются, «Отправить» по готовности, степпер из `route()`, `textarea` для `text`
 - [ ] Task: Реализация (`dmg-ui-author` flash); гейт, проверка в браузере (`bun run browser` или проверки web-канала пакета); коммит в `dmg-ui`
+    - Ф5-0 ядро (red Sonnet 87 тестов, автор flash $0.09, один круг) — `dmg-ui` `010f138`; гейт 6922 / 0. Хвост к документам Ф5-2: JSDoc `form-observer.ts`, `field-bindings.ts`, типов — `D-UI-135` → `D-UI-138`
+    - Ф5-1 `web-ui` — red Sonnet
+    - Ф5-2 оболочка — автор Sonnet (А-5)
 - [ ] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): провод страницы, секрет в снимке; правки — flash
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Web' (Protocol in workflow.md)
 
