@@ -31,8 +31,8 @@
 
 ## Фаза 1: Ядро формы (`packages/core`)
 
-- [ ] Task: Базовая линия — в u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); в `dmg-ui`: `bun run check`, `bun run smoke`, число тестов, версия `0.11.0` и `git describe`; числа — в `summary.md`
-- [ ] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` Sonnet — тексты готовности, «Ничего не изменилось», «задано»); приёмка — Opus — `slices/f1.md`
+- [x] Task: Базовая линия — в u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); в `dmg-ui`: `bun run check`, `bun run smoke`, число тестов, версия `0.11.0` и `git describe`; числа — в `summary.md` `c37e4ed`
+- [~] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` Sonnet — тексты готовности, «Ничего не изменилось», «задано»); приёмка — Opus — `slices/f1.md`
     - [ ] имена API `InputForm` поверх `ActionInput`/`FieldDescription`/`SchemaCheck`; место состояния; форма черновика JSON
     - [ ] Р-21: запись `catches` с полем и правило графа «поле есть во входе действия»
     - [ ] Р-22: поддержка `expectedVersion` в `dmg-core@0.10.0` (D-57) — нет нужного — **стоп и вопрос Нурболату**
