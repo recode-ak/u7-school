@@ -73,19 +73,22 @@
 ## Фаза 3: Мастер чата (`packages/chat-ui`)
 
 - [x] Task: Выжимка s0 Ф3 (flash): инвентарь `InputDraft`, `Conversations`, снимков и тестов `chat-ui`, правила с ID — файл рядом с брифом — `slices/f3-s0.md` (flash `F3-s0-form`, $0.12)
-- [ ] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high` по выжимке s0, `dmg-ux` flash — полоса, шаг, итог, отмена, продолжение) с вопросами спайка; приёмка — Opus — `slices/f3.md`
-- [ ] Task: Спайк (Sonnet, одноразовый тест, код выбрасывается): полоса шагов — короткая форма и «бегущая строка» с ⚠️ на счётчике в ~32 знака; правка на месте множественного выбора и страницы «Ещё» под CH-01 (`ExampleLimits`); вывод — в бриф
-- [ ] Task: Снимок беседы (`dmg-data-keeper` flash): синтетический снимок `version: 1` с `draft` — путь Р-20 (сброс с фразой), «Что сломано» для `D-UI-<n>`
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): снимки шага, полосы (короткой и «бегущей»), одиночного выбора (✅, нажатие ведёт дальше), множественного (довыбор, «Выбрано: … (k из n)», предел M — отключение с причиной, снятие, страницы, текст «1 3» / «1, 3»), итога, «След.» отключена с причиной, «Очистить», отмены с подтверждением, продолжения черновика («Продолжить ввод» / «Начать заново»), `VERSION_CONFLICT`, повтора «Отправить»; одно поле — без итога; дата `ДД.ММ.ГГГГ ЧЧ:ММ` в зоне; счётчик длинного текста; старый снимок — сброс с фразой; тесты `InputDraft` — пересмотр целиком (TST-08)
-- [ ] Task: Реализация (`dmg-ui-author` flash): курсор и мастер вместо `InputDraft`; гейт и `ExampleLimits` зелёные; коммит в `dmg-ui`
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не в итоге, снимке и логе; правки — flash
+- [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high` по выжимке s0, `dmg-ux` flash — полоса, шаг, итог, отмена, продолжение) с вопросами спайка; приёмка — Opus — `slices/f3.md` (отчёт `dmg-ux` — `slices/f3-ux.md`)
+- [ ] Task: Спайк (`dmg-test-designer` Sonnet `high`, одноразовый тест, код выбрасывается): S-1…S-4 брифа — полоса по В-8 (бюджеты 32/38, 6 строк для телефона), бюджет сообщений шагов и итога (`MessageFit`), правка на месте множественного и лесенка В-7 под `options.max`, прототип `WizardLimits` (CH-01); вывод — в бриф («Результат спайка»)
+- [ ] Task: Ф3-0 — ядро (red Sonnet `high`, автор flash): В-15, В-16 — `FORM_TEXTS` (экспорт, новые тексты), `valueText`, `blockOf`, `notes`, `fieldLong`; составные тесты `package-manifest`; коммит в `dmg-ui`
+- [ ] Task: Ф3а-1 — `wizard/` (red-1 Sonnet `high`: сценарии 1–11, фикстура, пересмотр `input-draft.test.ts` TST-08; автор flash): `Wizard`, `WizardCursor`, `WizardAnswer`, `WizardGate`, `WizardStrip`; коммит
+- [ ] Task: Ф3а-2 — беседа (red-2 Sonnet `high`: сценарии 12–31, 36; автор flash): `WizardForms`, `WizardReplies`, `ConversationInput`/`Outcomes`/`Screens.renewed`, `requestId` и `expectedVersion`, отказы, отмена, продолжение, `WizardLimits`; удаление `InputDraft`; тесты вне границ по А-8; коммит
+- [ ] Task: Ф3а-3 — снимок (`dmg-data-keeper` flash: синтетический снимок `version: 1` с `draft`, путь Р-20; red сценарии 32–35; автор flash): версия 2, `DraftJson`, `LegacySnapshot`, фраза; секрет не в снимке; коммит
+- [ ] Task: Ф3б — множественный выбор (red-3 Sonnet `high`: сценарии 37–41; автор flash): `toggle`, «Выбрано», 🚫 варианты, «Ещё» с навигацией, лесенка В-7, текст «1 3»; гейт и `ExampleLimits` зелёные; коммит
+- [ ] Task: Документы Ф3 (flash, сверка Opus): `D-UI-136` «Мастер чата» (D-UI-47 — «Заменено»), CH-01 «Ограничения», `frontend-tasks-fields.md`, `channel-package.md`; долг «секрет в сообщении человека» (А-11); `docs --check`; коммит
+- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не в итоге, снимке, ссылках `confirm` и логе; `requestId` один на ввод; читатель версии 1; правки — flash
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Мастер чата' (Protocol in workflow.md)
 
 **Приёмка:** снимки по списку red зелёные; CH-01 на сборке (`ExampleLimits`) зелёный; старый снимок не роняет беседу; аудит без блокеров. Закрывает критерий 4.
 
 ## Фаза 4: Telegram (`packages/tg-bot`)
 
-- [ ] Task: Постановка среза — оркестратор (По образцу): сквозной сценарий мастера, что проверить в `telegram-checks.md`
+- [ ] Task: Постановка среза — оркестратор (Стандарт — ряды кнопок, бриф Ф3 А-3а): сквозной сценарий мастера, что проверить в `telegram-checks.md`; ряды кнопок навигации: группировка кнопок в сообщении (порт), Telegram рядами, `MemoryMessenger`, `MessageFit` — бриф `slices/f4.md`
 - [ ] Task: Red (`dmg-test-designer` Sonnet): сквозной сценарий — шаг, множественный выбор правкой сообщения на месте, тост отключённой кнопки, итог и отправка
 - [ ] Task: Реализация (`dmg-ui-author` flash) — только если не сошлось; гейт; коммит в `dmg-ui`. Фаза пустая по коду — слить с Ф3 (строка в «Пилот ролей»)
 - [ ] Task: Ревью (`dmg-reviewer` Opus)
@@ -108,6 +111,7 @@
 
 - [ ] Task: Учебный набор (`dmg-test-designer` Sonnet, `dmg-ui-author` flash): форма создания и форма правки с одиночным и множественным выбором, условным полем, ошибкой домена на поле — добить то, что не завели в Ф3–Ф5; сквозные тесты чата, Telegram, web
 - [ ] Task: Документы пакета (flash, сверка — Opus): `D-UI-<n>` о форме (уточняет D-UI-47, D-UI-100, UI-27, новое правило условий; «Что сломано» — в т. ч. Р-20; «Переиграть»); гайды `frontend-tasks-fields.md`, `channel-package.md`, `telegram.md`, `web-channel*.md`; `rules.md`; `llms.txt`; `debt.md` (DEBT-UI-56)
+- [ ] Task: Единый регистр «ты» в текстах пакета (бриф Ф3 А-2а, Нурболат `q_7p3wwqpw0z`): прежние тексты на «вы» (`FORM_TEXTS.required`, `FIELD_TEXTS`, `CONVERSATION_TEXTS`, учебный набор) — один проход (flash); снимки и тесты; «Что сломано» `D-UI-136`
 - [ ] Task: Роли пакета (`agents/roles/dmg-ui-author.md`, `dmg-ux.md`, flash): как объявить форму создания и правки, начальные значения, выбор, условия, ошибку домена на поле; как выглядит мастер
 - [ ] Task: Приёмка документов — `documentarian` (flash) по пакету; ревью фазы — `dmg-reviewer` Opus; правки — flash
 - [ ] Task: Версия `dmg-ui` (оркестратор `low`): сверить теги и `git log` пакета; `version` — следующий свободный минор (`0.12.0`, если свободен); `bun run check`, `bun run smoke` зелёные; коммит и тег локально; **push `main` и тега — вопрос Нурболату herald без таймаута**
