@@ -81,7 +81,7 @@
 - [x] Task: Ф3а-3 — снимок (`dmg-data-keeper` flash: синтетический снимок `version: 1` с `draft`, путь Р-20; red сценарии 32–35; автор flash): версия 2, `DraftJson`, `LegacySnapshot`, фраза; секрет не в снимке; коммит — `dmg-ui ec918a3`
 - [x] Task: Ф3б — множественный выбор (red-3 Sonnet `high`: сценарии 37–41; автор flash): `toggle`, «Выбрано», 🚫 варианты, «Ещё» с навигацией, лесенка В-7, текст «1 3»; гейт и `ExampleLimits` зелёные; коммит — `dmg-ui 393e402`
 - [x] Task: Документы Ф3 (flash, сверка Opus): `D-UI-136` «Мастер чата» (D-UI-47 — «Заменено»), CH-01 «Ограничения», `frontend-tasks-fields.md`, `channel-package.md`; долг «секрет в сообщении человека» (А-11); `docs --check`; коммит — `dmg-ui acd34e4`
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не в итоге, снимке, ссылках `confirm` и логе; `requestId` один на ввод; читатель версии 1; правки — flash
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не в итоге, снимке, ссылках `confirm` и логе; `requestId` один на ввод; читатель версии 1; правки — flash — ревью: 1 blocker, 4 major; аудит: 2 medium, 5 low; правки flash 2 круга `dmg-ui 3ae57fc`, `10249b4`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Мастер чата' (Protocol in workflow.md)
 
 **Приёмка:** снимки по списку red зелёные; CH-01 на сборке (`ExampleLimits`) зелёный; старый снимок не роняет беседу; аудит без блокеров. Закрывает критерий 4.
