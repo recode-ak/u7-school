@@ -38,9 +38,9 @@
     - [x] Р-22: поддержка `expectedVersion` в `dmg-core@0.10.0` (D-57) — нет нужного — **стоп и вопрос Нурболату**
     - [x] стабильный `requestId` черновика и его путь до вызова UC (D-56)
     - [x] DEBT-UI-56 (формат даты в виде поля) — закрыть в Ф1 или уточнить
-- [x] Task: Red (`dmg-test-designer` Sonnet `high`): сценарии 1–24 брифа — операции Р-3, создание и правка, «Ничего не изменилось», секрет при правке (Р-5), `reject()` через `catches` с полем, `UI-39`, `requestId` и `expectedVersion` в `submit()`, дата (`FieldDate`), круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08). Скрытые поля — Ф2, `v.forward` — Ф1б (бриф А-2, А-6)
-- [~] Task: Реализация (`dmg-ui-author` flash, `pi-role.ts --cwd dmg-ui`): `InputForm`, `FieldDate`, секрет, режим правки, `catches` с полем, `UI-39`, `expectedVersion`, документы Ф1 брифа; гейт `dmg-ui` зелёный; коммит в `dmg-ui`
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не попадает в снимок, итог и `toJSON`; сервер проверяет вход тем же `ActionInput.check`; поле из `catches` — из манифеста; правки — flash
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): сценарии 1–24 брифа — операции Р-3, создание и правка, «Ничего не изменилось», секрет при правке (Р-5), `reject()` через `catches` с полем, `UI-39`, `requestId` и `expectedVersion` в `submit()`, дата (`FieldDate`), круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08). Скрытые поля — Ф2, `v.forward` — Ф1б (бриф А-2, А-6) `dmg-ui 05acdcf`
+- [x] Task: Реализация (`dmg-ui-author` flash, `pi-role.ts --cwd dmg-ui`): `InputForm`, `FieldDate`, секрет, режим правки, `catches` с полем, `UI-39`, `expectedVersion`, документы Ф1 брифа; гейт `dmg-ui` зелёный; коммит в `dmg-ui` `dmg-ui 05acdcf`
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не попадает в снимок, итог и `toJSON`; сервер проверяет вход тем же `ActionInput.check`; поле из `catches` — из манифеста; правки — flash `dmg-ui 05acdcf` (два круга правок, повторное ревью без блокеров)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Ядро формы' (Protocol in workflow.md)
 
 **Приёмка:** тесты ядра по списку red зелёные; критерии приёмки брифа (`grep` имён ядра в каналах не прибавился, `InputForm` в каналах нет, секрет не в снимке); `bun run check` и `bun run smoke` в `dmg-ui` зелёные. Закрывает критерий spec 1 без скрытых полей (Ф2) и `v.forward` (Ф1б).
