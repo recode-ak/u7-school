@@ -38,26 +38,26 @@
     - [x] Р-22: поддержка `expectedVersion` в `dmg-core@0.10.0` (D-57) — нет нужного — **стоп и вопрос Нурболату**
     - [x] стабильный `requestId` черновика и его путь до вызова UC (D-56)
     - [x] DEBT-UI-56 (формат даты в виде поля) — закрыть в Ф1 или уточнить
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): сценарии 1–24 брифа — операции Р-3, создание и правка, «Ничего не изменилось», секрет при правке (Р-5), `reject()` через `catches` с полем, `UI-39`, `requestId` и `expectedVersion` в `submit()`, дата (`FieldDate`), круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08). Скрытые поля — Ф2, `v.forward` — Ф1б (бриф А-2, А-6)
-- [ ] Task: Реализация (`dmg-ui-author` flash, `pi-role.ts --cwd dmg-ui`): `InputForm`, `FieldDate`, секрет, режим правки, `catches` с полем, `UI-39`, `expectedVersion`, документы Ф1 брифа; гейт `dmg-ui` зелёный; коммит в `dmg-ui`
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): сценарии 1–24 брифа — операции Р-3, создание и правка, «Ничего не изменилось», секрет при правке (Р-5), `reject()` через `catches` с полем, `UI-39`, `requestId` и `expectedVersion` в `submit()`, дата (`FieldDate`), круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08). Скрытые поля — Ф2, `v.forward` — Ф1б (бриф А-2, А-6)
+- [~] Task: Реализация (`dmg-ui-author` flash, `pi-role.ts --cwd dmg-ui`): `InputForm`, `FieldDate`, секрет, режим правки, `catches` с полем, `UI-39`, `expectedVersion`, документы Ф1 брифа; гейт `dmg-ui` зелёный; коммит в `dmg-ui`
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не попадает в снимок, итог и `toJSON`; сервер проверяет вход тем же `ActionInput.check`; поле из `catches` — из манифеста; правки — flash
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Ядро формы' (Protocol in workflow.md)
 
 **Приёмка:** тесты ядра по списку red зелёные; критерии приёмки брифа (`grep` имён ядра в каналах не прибавился, `InputForm` в каналах нет, секрет не в снимке); `bun run check` и `bun run smoke` в `dmg-ui` зелёные. Закрывает критерий spec 1 без скрытых полей (Ф2) и `v.forward` (Ф1б).
 
-## Фаза 1б: `dmg-core` — межполевые проверки в схеме входа
+## Фаза 1б: `dmg-core` — межполевые проверки и метка секрета
 
-Нурболат, `q_5owf7n9rqu` → A (2026-12-01): `v.check`/`v.partialCheck`/`v.rawCheck`/`v.forward(...)` в схеме входа UC и действия не валят перевод в JSON Schema (`dmg-core` `kernel/schema/json-schema.ts`, `errorMode: 'throw'`, MAN-03), замечание у поля в форме — живое (Р-8). Другой репо: `~/dev/tools/dmg/dmg-core` (`v0.10.0`), затем подъём в `dmg-ui`.
+Нурболат, `q_5owf7n9rqu` → A (2026-12-01): `v.check`/`v.partialCheck`/`v.rawCheck`/`v.forward(...)` в схеме входа UC и действия не валят перевод в JSON Schema (`dmg-core` `kernel/schema/json-schema.ts`, `errorMode: 'throw'`, MAN-03), замечание у поля в форме — живое (Р-8). Метка секрета (`q_h55w895mo1` → A по таймауту, 2026-12-01): `F.secret` в `dmg-core` — значение не показывается даже владельцу (кодовое слово, пароль, токен), включает маску лога `F.sensitive`; `F.sensitive` остаётся маской лога (D-86), форма подставляет такие значения как обычные. Другой репо: `~/dev/tools/dmg/dmg-core` (`v0.10.0`), затем подъём в `dmg-ui`.
 
-- [ ] Task: Бриф Ф1б (Opus, оркестратор) — `slices/f1b.md`: что делает перевод с межполевой проверкой (пропуск или пометка в JSON Schema), граница MAN-03 (прочие непереводимые действия по-прежнему ошибка), решение `D-<n>` `dmg-core` (номер — `conductor/architecture/numbering.md`), «Что сломано»; подъём `dmg-core` в `dmg-ui` (`devDependencies` тег, `peerDependencies` `^`)
-- [ ] Task: Red (`dmg-test-designer` Sonnet): `dmg-core` — схема с `v.forward(v.partialCheck(...))` и `v.check` на объекте переводится, прочие непереводимые действия бросают как раньше; `dmg-ui` — `InputForm` с `v.forward` ставит замечание на поле, когда заполнены все участники; граф учебного экрана с такой схемой собирается
+- [ ] Task: Бриф Ф1б (Opus, оркестратор) — `slices/f1b.md`: что делает перевод с межполевой проверкой (пропуск или пометка в JSON Schema), граница MAN-03 (прочие непереводимые действия по-прежнему ошибка), решение `D-<n>` `dmg-core` (номер — `conductor/architecture/numbering.md`), «Что сломано»; `F.secret` (метаданные, связь с маской `SensitiveMask`, решение); подъём `dmg-core` в `dmg-ui` (`devDependencies` тег, `peerDependencies` `^`) и переключение признака секрета формы (`FieldDescription`, один метод) с `F.sensitive` на `F.secret`
+- [ ] Task: Red (`dmg-test-designer` Sonnet): `dmg-core` — схема с `v.forward(v.partialCheck(...))` и `v.check` на объекте переводится, прочие непереводимые действия бросают как раньше; `F.secret` — значение маскируется в логе как `F.sensitive` и несёт признак секрета; `dmg-ui` — признак секрета формы только у `F.secret`, у `F.sensitive` — начальное значение подставляется; `InputForm` с `v.forward` ставит замечание на поле, когда заполнены все участники; граф учебного экрана с такой схемой собирается
 - [ ] Task: Реализация `dmg-core` (`migrator` flash, `pi-role.ts --cwd dmg-core`): перевод, решение, `rules.md`/документы; гейт `dmg-core` зелёный; коммит в `dmg-core`
 - [ ] Task: Ревью (`dmg-reviewer` Opus)
 - [ ] Task: Версия `dmg-core` (flash, механика; номер — следующий свободный минор): `bun run check` зелёный; коммит и тег локально; **push `main` и тега — вопрос Нурболату herald без таймаута**
 - [ ] Task: Подъём в `dmg-ui` (flash): `devDependencies`/`peerDependencies` `dmg-core`, `bun install`; тест формы с `v.forward` зелёный; гейт и `smoke` зелёные; коммит в `dmg-ui`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1б: dmg-core — межполевые проверки' (Protocol in workflow.md)
 
-**Приёмка:** межполевая проверка в схеме входа не валит граф (`dmg-core` и `dmg-ui`); замечание `v.forward` у поля в `InputForm`; решение `dmg-core` записано; тег `dmg-core` есть, push — после «да» Нурболата. Закрывает остаток критерия spec 1 (`v.forward`).
+**Приёмка:** межполевая проверка в схеме входа не валит граф (`dmg-core` и `dmg-ui`); `F.secret` в `dmg-core`, форма прячет только его; замечание `v.forward` у поля в `InputForm`; решение `dmg-core` записано; тег `dmg-core` есть, push — после «да» Нурболата. Закрывает остаток критерия spec 1 (`v.forward`).
 
 ## Фаза 2: Выбор и условные поля (ядро и граф)
 
@@ -118,7 +118,7 @@
 
 **Предусловие:** тег `dmg-ui` опубликован (трек `streams-dmg-ui_20261127` завершён 2026-11-29, архив — 2026-12-01). Не выполнено — стоп и `herald notify`.
 
-- [ ] Task: Подъём тегов (`migrator` flash): `dmg-ui` `#v<тег>` во всех `package.json` (`git grep -l '"dmg-ui": "git+ssh'`), `dmg-core` — тег Ф1б (`git grep -l '"dmg-core": "git+ssh'`), `bun install`, `bun run dmg:sync`, `bun run agents:sync`; поломки по «Что сломано» `D-UI-<n>`; `bun run check` зелёный; коммит по явным путям, в сообщении — тег и SHA пакета
+- [ ] Task: Подъём тегов (`migrator` flash; кодовое слово потока `enrollmentKey` — `F.sensitive` → `F.secret`, данных не касается): `dmg-ui` `#v<тег>` во всех `package.json` (`git grep -l '"dmg-ui": "git+ssh'`), `dmg-core` — тег Ф1б (`git grep -l '"dmg-core": "git+ssh'`), `bun install`, `bun run dmg:sync`, `bun run agents:sync`; поломки по «Что сломано» `D-UI-<n>`; `bun run check` зелёный; коммит по явным путям, в сообщении — тег и SHA пакета
 - [ ] Task: Совместимость снимков (`dmg-data-keeper` flash) — только на фикстурах (`DB_DIR=./data/fixtures`), живые `data/` не читать и не трогать: беседа с черновиком старого формата — сброс с фразой (Р-20)
 - [ ] Task: Проверка на боте школы (тестовый мир `bun run dev:fixtures`, персона — `runners/u7-bot/scripts/dev-persona.ts`): ввод кодового слова (`stream-enroll`, одно поле, секрет — без итога, сразу), ввод отзыва (`review-input`, длинный текст, счётчик, отказ схемы повторяет поле), действия с `uuid`-входом — без ввода, отмена, продолжение после ухода; секрет не в снимке беседы; узлы и рёбра `bun run graph` — против базовой линии
 - [ ] Task: Документы u7-school (flash, сверка — Opus): `docs/ux.md` — форма для человека (ввод по шагам, итог, отмена, продолжение, выбор); `conductor/architecture/ui/controller-to-dmg-ui.md` — образец экрана с формой, начальные значения, `catches` с полем; `dmg-test-designer` или общий блок — если появились правила тестов формы; `roadmap/streams-group-wizard.md` — ссылка на готовую форму; `docs --check` зелёный
