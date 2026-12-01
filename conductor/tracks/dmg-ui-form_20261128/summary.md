@@ -38,6 +38,10 @@
 | Ф4 | red | `dmg-test-designer` Sonnet | 11 red; своя фикстура `tg-bot/testing` (относительный импорт фикстур `chat-ui` запрещён) |
 | Ф4 | реализация | `dmg-ui-author` flash — $0.10 | один круг, эскалаций нет |
 | Ф4 | правки ревью | flash — $0.07 | ревью Opus: без blocker, 4 major (дубли тестов `MessageRows`) — один круг |
+| Ф5 | red ×3 | `dmg-test-designer` Sonnet `high` | Ф5-0 ядро (87), Ф5-1 `web-ui` (21 красный, `page-forms.test.ts` удалён), Ф5-2 оболочка (`example` 158, браузер 48; `form-drafts.test.ts` удалён) |
+| Ф5 | реализация | Ф5-0, Ф5-1 — `dmg-ui-author` flash $0.09 + $0.16; **Ф5-2 — `dmg-ui-author` Sonnet** (А-5: UI с «Сохраняемым поведением», отклонение от плана «flash» по `deepseek.md` §2) | по одному кругу; Ф5-1 и Ф5-2 — один коммит (смена `PageForm` ломает пример) |
+| Ф5 | документы | flash $0.19, сверка — оркестратор | `D-UI-138`, `DISC-UI-17…19`, `DEBT-UI-56` закрыт |
+| Ф5 | правки ревью | flash — $0.20 | ревью Opus: без blocker, 3 warning; аудит Opus: без blocker, 3 warning (одна — `D-DEBT-11` u7-school) — один круг |
 
 ## Ф1б — итог (2026-12-01)
 
@@ -64,6 +68,20 @@
 **За Нурболатом:** ряд навигации из четырёх кнопок и шкала на телефоне — не режутся ли подписи (`telegram-checks.md` §11 «Мастер на телефоне»; рычаг — `NAV_ROW = 2`, раскладка 2×2).
 
 **Вход следующих фаз:** Ф6 — сомнение ревью: ID `ERR-06`/`ERR-07` в пакете означают «бросок и лог без данных человека», а в каталоге `dmg-core` — другое (явная обработка `Err`, не замалчивать); решить при документах пакета — своё правило `dmg-ui` или уточнение в `dmg-core`.
+
+## Ф5 — итог (2026-12-02)
+
+`dmg-ui` `010f138`, `2402d11`, `8348a22`, `b665ec4` (не опубликовано): форма web на ядре. Ядро — `InputForm.subscribe/snapshot/bind/leave`, раскрытие замечаний (`shown`) в ядре, контракт подписки годен для `useSyncExternalStore`, store Svelte и signal Angular без адаптеров (модели алгоритмов — тестом). `web-ui` — `PageFormModel` держит живые `InputForm` по ключу «адрес + вид + имя + зона», `settle` по таблице исходов, `WidgetKeys`/`WidgetRegistry`, `FormStepper` (порог `stepAfter = 6`), `FormSubmitGate`, провод формы (`requestId` один на черновик, `expectedVersion` до `instance.act`; схема `Call` не менялась); удалены `PageForms`, `PageFormField`, `PageFormValues`, `PageEntered`, `entered`. Оболочка примера — подписка на форму, пересборка только по структуре (`shape`), построители виджетов по ключу, `person` через `forField`; `FormDrafts` удалён. Решение `D-UI-138`, уточнения `D-UI-79/106/115/135`; `DEBT-UI-56` закрыт; `DISC-UI-17…19`. Гейт 7010 / 0 (против 6835 Ф4), `bun run browser` 64 / 0, `docs --check` чисто, `smoke` ok. DeepSeek за фазу — **$0.64** (+ s0 и UX $0.27).
+
+**Удалённые тесты (TST-08):** `web-ui/src/client/page-forms.test.ts` (10) — приведение строк формы → `FieldInput`/`enter` ядра (`input-form.test.ts`, `input-form.choices.test.ts`); `example/.../view/form-drafts.test.ts` (13) — «набранное помнится / сброс со сменой экрана / после успеха» → `InputForm` + жизненный цикл `PageFormModel` (`page-form-model.test.ts`, `region-frame.test.ts` «Живые формы области»); `page-form-model.test.ts` 50 → 35 (чистота функции, варианты и начальные значения строкой — ядро; эхо `entered` и раскладка замечаний — `settle` и `reject` ядра); `region-controls.test.ts` — выбор виджета по виду → `widget-keys.test.ts`; `page-client.test.ts` — 5 тестов `entered`/«подпись ↔ значение» (поведение отменено, вход уходит как есть).
+
+**Решение Нурболата:** `q_fqtrksrt1c` → A — обязательное «да/нет» без начального значения на странице — радио «Да / Нет», чекбокс — только с `initial`.
+
+**Отклонения:** критерий 3 — `FieldInput.limitsText()` остаётся в `PageRenderer` и `RegionControls` (показ, не приведение; `DISC-UI-19`); `WidgetKeys`/`FormSubmitGate` — объекты с `of` (biome); `WidgetRegistry` бросает `Error`, не `CodeDefect`; web-оболочка не рисует `PageViewState.issues` (`D-UI-138` «Что сломано»).
+
+**За Нурболатом:** ничего срочного; новые виджеты (`checkboxes`, `textarea`, `secret`, степпер) в браузере — Ф6.
+
+**Вход следующих фаз:** Ф6 — браузерные сценарии новых виджетов и секрета (после пересборки нет `value`, Enter не меняет адрес); образец `replace` реестра в документах; `FormSettled`/`FormPress` кадра примера — кандидат в `web-ui` (одна политика фокуса для всех оболочек), решить при документах; лишний `revision` в `submit()` ядра без изменений (ревью, note); дубль `taskIdOf` в `acceptance/support/page-tab.ts` и `example-world.ts`.
 
 ## Решения без ответа (Автопилот, п. 8)
 
