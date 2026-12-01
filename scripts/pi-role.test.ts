@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { join, resolve } from 'node:path';
-import { PiRoleRun, PiUsage } from './pi-role';
+import { PiRoleRun, PiUsage, ProcessTree, RunWatch } from './pi-role';
 
 const assistant = (usage: object, text = '', stopReason = 'stop') =>
   JSON.stringify({
@@ -92,7 +92,15 @@ describe('PiUsage.fromJsonl', () => {
 describe('PiRoleRun.roleFile', () => {
   const root = resolve(import.meta.dir, '..');
   const run = (role: string, cwd: string) =>
-    new PiRoleRun(role, 'prompt.md', 'deepseek/deepseek-flash', 'l', cwd, true);
+    new PiRoleRun({
+      role,
+      promptFile: 'prompt.md',
+      model: 'deepseek/deepseek-flash',
+      label: 'l',
+      cwd,
+      extensions: true,
+      continuing: false,
+    });
 
   it('роль — из u7-school, даже если --cwd в чужом репо', () => {
     expect(run('migrator', '/home/nur/dev/tools/dmg/dmg-ui').roleFile).toBe(
@@ -102,5 +110,76 @@ describe('PiRoleRun.roleFile', () => {
 
   it('неизвестная роль — отказ до запуска pi', async () => {
     await expect(run('нет-такой', root).run()).rejects.toThrow('нет-такой');
+  });
+});
+
+describe('PiRoleRun.checkLabel', () => {
+  const files = ['F5-s0.0.jsonl', 'F5-s0.1.jsonl', 'F5-s0-fix.0.jsonl'];
+
+  it('занятая метка без --continue — отказ: иначе pi продолжит чужую сессию', () => {
+    expect(() => PiRoleRun.checkLabel('F5-s0', files, false)).toThrow(
+      '--continue',
+    );
+  });
+
+  it('занятая метка с --continue — доработка той же сессии', () => {
+    expect(() => PiRoleRun.checkLabel('F5-s0', files, true)).not.toThrow();
+  });
+
+  it('свободная метка — запуск; префикс чужой метки её не занимает', () => {
+    expect(() => PiRoleRun.checkLabel('F5', files, false)).not.toThrow();
+  });
+
+  it('--continue со свободной меткой — отказ: продолжать нечего', () => {
+    expect(() => PiRoleRun.checkLabel('uf-F5', files, true)).toThrow('uf-F5');
+  });
+});
+
+describe('RunWatch', () => {
+  const MIN = 60_000;
+  const watch = () => new RunWatch({ stallMs: 10 * MIN, limitMs: 45 * MIN }, 0);
+
+  it('журнал растёт — запуск жив', () => {
+    const w = watch();
+    expect(w.verdict(5 * MIN, 100)).toBeUndefined();
+    expect(w.verdict(14 * MIN, 200)).toBeUndefined();
+  });
+
+  it('журнал не растёт дольше stallMs — stalled (висит команда инструмента)', () => {
+    const w = watch();
+    expect(w.verdict(1 * MIN, 100)).toBeUndefined();
+    expect(w.verdict(10 * MIN, 100)).toBeUndefined();
+    expect(w.verdict(11 * MIN + 1, 100)).toBe('stalled');
+  });
+
+  it('пустой журнал с самого старта тоже считается застоем', () => {
+    expect(watch().verdict(10 * MIN + 1, 0)).toBe('stalled');
+  });
+
+  it('общий предел — timeout, даже если журнал растёт', () => {
+    const w = watch();
+    for (let m = 1; m <= 45; m++) w.verdict(m * MIN, m);
+    expect(w.verdict(45 * MIN + 1, 46)).toBe('timeout');
+  });
+});
+
+describe('ProcessTree.descendants', () => {
+  it('потомки на любой глубине, листья раньше родителей; чужие ветки — нет', () => {
+    // pi(10) → bash(11, своя группа) → rev(12); pi → node(13); чужой 20 → 21
+    const table = [
+      { pid: 10, ppid: 1 },
+      { pid: 11, ppid: 10 },
+      { pid: 12, ppid: 11 },
+      { pid: 13, ppid: 10 },
+      { pid: 20, ppid: 1 },
+      { pid: 21, ppid: 20 },
+    ];
+    const order = new ProcessTree(table).descendants(10);
+    expect([...order].sort()).toEqual([11, 12, 13]);
+    expect(order.indexOf(12)).toBeLessThan(order.indexOf(11));
+  });
+
+  it('без потомков — пусто', () => {
+    expect(new ProcessTree([{ pid: 10, ppid: 1 }]).descendants(10)).toEqual([]);
   });
 });
