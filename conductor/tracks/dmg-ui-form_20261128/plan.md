@@ -32,13 +32,13 @@
 ## Фаза 1: Ядро формы (`packages/core`)
 
 - [x] Task: Базовая линия — в u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); в `dmg-ui`: `bun run check`, `bun run smoke`, число тестов, версия `0.11.0` и `git describe`; числа — в `summary.md` `c37e4ed`
-- [~] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` Sonnet — тексты готовности, «Ничего не изменилось», «задано»); приёмка — Opus — `slices/f1.md`
-    - [ ] имена API `InputForm` поверх `ActionInput`/`FieldDescription`/`SchemaCheck`; место состояния; форма черновика JSON
-    - [ ] Р-21: запись `catches` с полем и правило графа «поле есть во входе действия»
-    - [ ] Р-22: поддержка `expectedVersion` в `dmg-core@0.10.0` (D-57) — нет нужного — **стоп и вопрос Нурболату**
-    - [ ] стабильный `requestId` черновика и его путь до вызова UC (D-56)
-    - [ ] DEBT-UI-56 (формат даты в виде поля) — закрыть в Ф1 или уточнить
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): операции Р-3 — создание и правка, «Ничего не изменилось», секрет при правке (Р-5), скрытые поля (не обязательны, не в входе, значение помнится), `v.forward`, `reject()` через `catches` с полем, `requestId` и `expectedVersion` в `submit()`, круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08)
+- [x] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` Sonnet — тексты готовности, «Ничего не изменилось», «задано»); приёмка — Opus — `slices/f1.md` `dc53f9d`
+    - [x] имена API `InputForm` поверх `ActionInput`/`FieldDescription`/`SchemaCheck`; место состояния; форма черновика JSON
+    - [x] Р-21: запись `catches` с полем и правило графа «поле есть во входе действия»
+    - [x] Р-22: поддержка `expectedVersion` в `dmg-core@0.10.0` (D-57) — нет нужного — **стоп и вопрос Нурболату**
+    - [x] стабильный `requestId` черновика и его путь до вызова UC (D-56)
+    - [x] DEBT-UI-56 (формат даты в виде поля) — закрыть в Ф1 или уточнить
+- [~] Task: Red (`dmg-test-designer` Sonnet `high`): операции Р-3 — создание и правка, «Ничего не изменилось», секрет при правке (Р-5), скрытые поля (не обязательны, не в входе, значение помнится), `v.forward`, `reject()` через `catches` с полем, `requestId` и `expectedVersion` в `submit()`, круговой тест черновика JSON; тесты `ActionInput` — пересмотр целиком (TST-08)
 - [ ] Task: Реализация (`dmg-ui-author` Opus `high`): `InputForm`, `catches` с полем, правило графа; гейт `dmg-ui` зелёный; коммит в `dmg-ui`
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не попадает в снимок и итог; сервер отбрасывает скрытые поля той же проверкой ядра; правки — автор
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Ядро формы' (Protocol in workflow.md)
