@@ -70,7 +70,7 @@
 
 **Приёмка:** тесты red зелёные; правило условий с новым ID в `docs/reference/rules.md`; `bun run check` в `dmg-ui` зелёный. Закрывает критерии 2, 3.
 
-## Фаза 3: Мастер чата (`packages/chat-ui`)
+## Фаза 3: Мастер чата (`packages/chat-ui`) [checkpoint: 47ea1c0]
 
 - [x] Task: Выжимка s0 Ф3 (flash): инвентарь `InputDraft`, `Conversations`, снимков и тестов `chat-ui`, правила с ID — файл рядом с брифом — `slices/f3-s0.md` (flash `F3-s0-form`, $0.12)
 - [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high` по выжимке s0, `dmg-ux` flash — полоса, шаг, итог, отмена, продолжение) с вопросами спайка; приёмка — Opus — `slices/f3.md` (отчёт `dmg-ux` — `slices/f3-ux.md`)
@@ -82,7 +82,7 @@
 - [x] Task: Ф3б — множественный выбор (red-3 Sonnet `high`: сценарии 37–41; автор flash): `toggle`, «Выбрано», 🚫 варианты, «Ещё» с навигацией, лесенка В-7, текст «1 3»; гейт и `ExampleLimits` зелёные; коммит — `dmg-ui 393e402`
 - [x] Task: Документы Ф3 (flash, сверка Opus): `D-UI-136` «Мастер чата» (D-UI-47 — «Заменено»), CH-01 «Ограничения», `frontend-tasks-fields.md`, `channel-package.md`; долг «секрет в сообщении человека» (А-11); `docs --check`; коммит — `dmg-ui acd34e4`
 - [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): секрет не в итоге, снимке, ссылках `confirm` и логе; `requestId` один на ввод; читатель версии 1; правки — flash — ревью: 1 blocker, 4 major; аудит: 2 medium, 5 low; правки flash 2 круга `dmg-ui 3ae57fc`, `10249b4`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: Мастер чата' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: Мастер чата' (Protocol in workflow.md)
 
 **Приёмка:** снимки по списку red зелёные; CH-01 на сборке (`ExampleLimits`) зелёный; старый снимок не роняет беседу; аудит без блокеров. Закрывает критерий 4.
 
