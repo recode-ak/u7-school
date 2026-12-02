@@ -126,7 +126,7 @@
 
 **Приёмка:** `bun run check`, `bun run smoke`, `docs --check` в `dmg-ui` зелёные; `documentarian` без блокеров; тег есть, push — после «да» Нурболата. Закрывает критерии 7, 8.
 
-## Фаза 7: Подъём в u7-school
+## Фаза 7: Подъём в u7-school [checkpoint: 3478d2ba1]
 
 **Предусловие:** тег `dmg-ui` опубликован (трек `streams-dmg-ui_20261127` завершён 2026-11-29, архив — 2026-12-01). Не выполнено — стоп и `herald notify`.
 
@@ -135,7 +135,7 @@
 - [x] Task: Проверка на боте школы (тестовый мир `bun run dev:fixtures`, персона — `runners/u7-bot/scripts/dev-persona.ts`): ввод кодового слова (`stream-enroll`, одно поле, секрет — без итога, сразу), ввод отзыва (`review-input`, длинный текст, счётчик, отказ схемы повторяет поле), действия с `uuid`-входом — без ввода, отмена, продолжение после ухода; секрет не в снимке беседы; узлы и рёбра `bun run graph` — против базовой линии — автоматически на `BridgeWorld` (В-8 брифа): `streams-enroll.e2e` 1–9, `peer-review-bridge.e2e` сц. 7, 7а, T-3 (признак секрета у `key`), T-1; граф 335/526 равен базе (`515a9a5ab`). Счётчика у отзыва нет (В-6). На живом боте — за Нурболатом: вид кнопок у вопроса одного поля, «ушёл по ссылке и вернулся»
 - [x] Task: Документы u7-school (flash, сверка — Opus): `docs/ux.md` — форма для человека (ввод по шагам, итог, отмена, продолжение, выбор); `conductor/architecture/ui/controller-to-dmg-ui.md` — образец экрана с формой, начальные значения, `catches` с полем; `dmg-test-designer` или общий блок — если появились правила тестов формы; `roadmap/streams-group-wizard.md` — ссылка на готовую форму; `docs --check` зелёный — `0c4c5bdb6` (flash $0.07, сверка Opus: две правки — CHANGELOG, D-OS-9); правил тестов формы не появилось; `docs/backup.md` — снимок версии 2
 - [x] Task: Ревью (`dmg-reviewer` Opus) — без blocker и major, 7 minor закрыты `104f8c7c7`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Подъём в u7-school' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: Подъём в u7-school' (Protocol in workflow.md) — checkpoint `3478d2ba1`
 
 **Приёмка:** `bun run check` и `arch:check` зелёные; формы школы работают на тестовом мире; документы ФР-11; граф — против базовой линии. Закрывает критерий 9.
 
