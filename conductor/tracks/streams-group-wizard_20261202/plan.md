@@ -28,7 +28,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ---
 
-## Фаза 1: Роли школы
+## Фаза 1: Роли школы [checkpoint: 3950570]
 
 - [x] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); `dmg-ui`: `bun run check`, `bun run smoke`, версия и `git describe`; числа — в `summary.md` `176e60b`
 - [x] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet; приёмка Opus) — `slices/f1.md` `e94a434`
@@ -39,7 +39,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 - [x] Task: Red (`dmg-test-designer` Sonnet): ментор из списка создаёт и ведёт поток, пользователь с ролью MENTOR вне списка — нет; ADMIN — да; организаторы приходят системному query; человек с двумя ролями — одно сообщение `587d962`
 - [x] Task: Реализация (`migrator` flash); `check`, `arch:check`, `dmg:check`, `graph` `587d962`
 - [x] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): источник прав, резолвер `79fd106`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Роли школы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: Роли школы' (Protocol in workflow.md) `3950570`
 
 **Приёмка Ф1:** `git grep SCHOOL_MENTOR_IDS` пуст; политики `stream` не читают роль MENTOR пользователя; тест одного сообщения при двух ролях зелёный; `check` зелёный, граф — против базовой линии.
 
