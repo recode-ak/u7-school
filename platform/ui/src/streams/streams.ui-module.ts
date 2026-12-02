@@ -12,6 +12,9 @@ import { StudentGroupOutsiderNotificationDef } from './manage-stream/student-gro
 import { StudentLeftNotificationDef } from './manage-stream/student-left.notification';
 import { StudentRemovedNotificationDef } from './manage-stream/student-removed.notification';
 import { StudyStalledNotificationDef } from './manage-stream/study-stalled.notification';
+import { NewStreamStoryDef } from './new-stream/new-stream.story';
+import { StreamCreateScreenDef } from './new-stream/stream-create.screen';
+import { StreamModulePickScreenDef } from './new-stream/stream-module-pick.screen';
 import { ProgramLessonScreenDef } from './view-stream/program-lesson.screen';
 import { ProgramProjectScreenDef } from './view-stream/program-project.screen';
 import { ProgramStepScreenDef } from './view-stream/program-step.screen';
@@ -40,6 +43,8 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamEnrolledScreenDef,
     StreamLeftScreenDef,
     RemoveCandidateScreenDef,
+    StreamModulePickScreenDef,
+    StreamCreateScreenDef,
     // gen:screens
   ],
   stories: [
@@ -47,6 +52,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     ViewStreamStoryDef,
     EnrollInStreamStoryDef,
     ManageStreamStoryDef,
+    NewStreamStoryDef,
     // gen:stories
   ],
   notifications: [

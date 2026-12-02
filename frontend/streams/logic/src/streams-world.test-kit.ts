@@ -66,6 +66,9 @@ export const streamId = (n: number): string =>
 /** Старт потоков мира: 01.10.2026 05:00 UTC. */
 export const START = Date.UTC(2026, 9, 1, 5);
 
+/** День школы (Asia/Oral, UTC+5) у `START`: его отдаёт `getStream`, карточка и форма берут день из него. */
+export const START_DAY = '2026-10-01';
+
 const T0 = Date.UTC(2026, 7, 26, 10);
 
 /** Поток мира: набор, права зрителя (никаких), модуль и ментор мира. */
@@ -80,6 +83,7 @@ export const streamOf = (
   title: `Поток ${n}`,
   description: `Описание потока ${n}`,
   startDate: START,
+  startDay: START_DAY,
   status: 'enrollment',
   contentSnapshot: [],
   requiresEnrollmentKey: false,
@@ -87,6 +91,8 @@ export const streamOf = (
   canActivate: false,
   canComplete: false,
   canArchive: false,
+  canEditDescription: false,
+  canEditEnrollment: false,
   isEnrolling: true,
   createdAt: T0,
   updatedAt: T0,

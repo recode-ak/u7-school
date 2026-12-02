@@ -418,7 +418,7 @@ async function createStream(bundle: U7App): Promise<string> {
       title: 'Поток JS-1',
       description: 'Основной поток курса JavaScript',
       moduleId: MODULE,
-      startDate: Date.UTC(2026, 5, 1, 12),
+      startDay: '2099-01-01',
     }),
     MENTOR,
     testTrace(),

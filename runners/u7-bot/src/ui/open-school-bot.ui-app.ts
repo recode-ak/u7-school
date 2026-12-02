@@ -8,10 +8,12 @@ import {
   ExploreSchoolStoryDef,
   ManageStreamStoryDef,
   MentorInvitedNotificationDef,
+  NewStreamStoryDef,
   OpenSchoolUiSetDef,
   ReadScopeReviewsStoryDef,
   ReviewReceivedNotificationDef,
   SchoolHubScreenDef,
+  StreamModulePickScreenDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
@@ -45,6 +47,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     EnrollInStreamStoryDef,
     ViewStreamStoryDef,
     ManageStreamStoryDef,
+    NewStreamStoryDef,
     WriteReviewsStoryDef,
     ReadScopeReviewsStoryDef,
   ],
@@ -66,6 +69,12 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
       label: 'Школа',
       description: 'Визитная карточка школы с начала.',
       address: SchoolHubScreenDef.at({}),
+    },
+    newStream: {
+      label: 'Новый поток',
+      description:
+        'Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора.',
+      address: StreamModulePickScreenDef.at({}),
     },
     courses: {
       label: 'Курсы',

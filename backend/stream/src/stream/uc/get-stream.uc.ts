@@ -1,5 +1,6 @@
 import {
   GetStreamUcDef,
+  SchoolDay,
   type StreamAr,
   StreamErrors,
   type StreamModuleDef,
@@ -22,8 +23,11 @@ export class GetStreamUc extends UseCaseFromDef<
   Loaded,
   StreamUser
 > {
+  private readonly day: SchoolDay;
+
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(GetStreamUcDef, deps, module);
+    this.day = new SchoolDay(deps.schoolZone);
   }
 
   protected async load({ streamId }: Input) {
@@ -36,6 +40,9 @@ export class GetStreamUc extends UseCaseFromDef<
   /**
    * Право управления считает Policy, UI его не вычисляет (гость — `false`).
    * `canX` = право И переход допустим; `isEnrolling` от права не зависит.
+   * Флаги правки — право правки (`canEdit`) И допустимость по статусу:
+   * архив не правится совсем, набор закрывается после старта. `startDay` —
+   * день школы по `startDate`: дату карточка показывает без времени.
    */
   protected async execute(
     _: Input,
@@ -43,18 +50,26 @@ export class GetStreamUc extends UseCaseFromDef<
     __: UnitOfWork,
     caller: Caller<StreamUser>,
   ) {
-    const { allowed } = StreamPolicy.rules.canManage.evaluate(
-      caller.subject(),
-      {
-        stream,
-      },
+    const subject = caller.subject();
+    const context = { stream };
+    const { allowed: canManage } = StreamPolicy.rules.canManage.evaluate(
+      subject,
+      context,
     );
+    const { allowed: canEdit } = StreamPolicy.rules.canEdit.evaluate(
+      subject,
+      context,
+    );
+    const view = stream.view();
     return ok({
-      ...stream.view(),
-      canManage: allowed,
-      canActivate: allowed && stream.canActivate(),
-      canComplete: allowed && stream.canComplete(),
-      canArchive: allowed && stream.canArchive(),
+      ...view,
+      startDay: this.day.dayOf(view.startDate),
+      canManage,
+      canActivate: canManage && stream.canActivate(),
+      canComplete: canManage && stream.canComplete(),
+      canArchive: canManage && stream.canArchive(),
+      canEditDescription: canEdit && stream.isDescriptionEditable(),
+      canEditEnrollment: canEdit && stream.isEnrollmentEditable(),
       isEnrolling: stream.isEnrolling(),
     });
   }

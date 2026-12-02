@@ -18,6 +18,7 @@ import {
   contentSnapshot,
   OTHER_ID,
   SCHOOL,
+  SCHOOL_ZONE,
   STEP_1,
   STREAM,
   state as streamState,
@@ -125,6 +126,7 @@ export function makeEnv(at = T0) {
     students,
     schoolId: SCHOOL,
     school: { organizerIds: () => [] },
+    schoolZone: SCHOOL_ZONE,
   };
 
   const known = new Set<string>();

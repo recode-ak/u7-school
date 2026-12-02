@@ -16,9 +16,10 @@ import { StreamAr } from './stream.ar';
 import { MENTOR, OTHER_MENTOR, STREAM, stored } from './stream.fixture';
 import { StreamPolicy } from './stream.policy';
 
-// Перенос `policy.test.ts` (canCreate, canEdit) на Policy по Def (TST-02):
+// Перенос `policy.test.ts` (canCreate, прежний canEdit → canManage) на Policy по Def (TST-02):
 // canCreate — ментор по списку школы (выжимка на субъекте, не роль MENTOR);
-// canManage — ментор потока или админ.
+// canManage — ментор потока или админ (организатор школы права управления не получает);
+// canEdit (Ф2 streams-group-wizard) — ментор потока, организатор школы или админ.
 // canReadContent (Ф4а) — студент этого потока, ментор потока или админ.
 
 const OTHER_STREAM = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f11';
@@ -33,7 +34,7 @@ const inSchool = (
 ) => userSubject({ uuid, roles }, schoolRoles);
 const ctx = { stream: StreamAr.restore(stored('active')) };
 
-const { canCreate, canManage } = StreamPolicy.rules;
+const { canCreate, canManage, canEdit } = StreamPolicy.rules;
 
 describe('StreamPolicy.canCreate', () => {
   it('ментор школы по списку — allowed', () => {
@@ -89,6 +90,63 @@ describe('StreamPolicy.canManage', () => {
 
   it('без субъекта (гость-вызывающий) — denied', () => {
     expect(canManage.evaluate(undefined, ctx).allowed).toBe(false);
+  });
+
+  it('организатор школы, не ментор потока — denied: запуск, завершение и архив ему не даны', () => {
+    expect(
+      canManage.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx)
+        .allowed,
+    ).toBe(false);
+  });
+});
+
+describe('StreamPolicy.canEdit', () => {
+  it('метка правила — все три вида субъекта', () => {
+    expect(canEdit.label).toBe(
+      'Ментор потока, организатор школы или администратор',
+    );
+  });
+
+  it('ментор потока — allowed: от статуса право не зависит', () => {
+    expect(canEdit.evaluate(who(MENTOR, 'MENTOR'), ctx)).toEqual(allowed);
+  });
+
+  it('ментор потока без роли MENTOR (по uuid) — allowed', () => {
+    expect(canEdit.evaluate(who(MENTOR, 'GUEST'), ctx).allowed).toBe(true);
+  });
+
+  it('организатор школы, не ментор потока — allowed', () => {
+    expect(
+      canEdit.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx),
+    ).toEqual(allowed);
+  });
+
+  it('админ, не ментор потока — allowed', () => {
+    expect(canEdit.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx)).toEqual(allowed);
+  });
+
+  it('чужой ментор школы, не организатор — denied', () => {
+    const decision = canEdit.evaluate(
+      inSchool(OTHER_MENTOR, ['MENTOR'], 'GUEST'),
+      ctx,
+    );
+    expect(decision).toMatchObject({ allowed: false, rule: 'canEdit' });
+  });
+
+  it('обычный пользователь (студент, гость) — denied', () => {
+    expect(canEdit.evaluate(who(OTHER_MENTOR, 'GUEST'), ctx).allowed).toBe(
+      false,
+    );
+  });
+
+  it('роль MENTOR записи без списка школы и не ментор потока — denied', () => {
+    expect(canEdit.evaluate(who(OTHER_MENTOR, 'MENTOR'), ctx).allowed).toBe(
+      false,
+    );
+  });
+
+  it('без субъекта (гость-вызывающий) — denied', () => {
+    expect(canEdit.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });
 

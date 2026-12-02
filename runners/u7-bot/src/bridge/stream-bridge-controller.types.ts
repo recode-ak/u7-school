@@ -7,6 +7,7 @@ export type StreamGoal =
   | 'catalog'
   | 'catalog:completed'
   | 'catalog:all'
+  | 'create'
   | `card:${string}`
   | `program:${string}`
   | `details:${string}`

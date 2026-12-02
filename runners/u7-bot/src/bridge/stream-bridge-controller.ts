@@ -11,6 +11,7 @@ import {
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
   StreamEnrollScreenDef,
+  StreamModulePickScreenDef,
   StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { AddressCodec, type AddressJson } from 'dmg-ui';
@@ -110,6 +111,9 @@ export class StreamBridgeController extends U7BotController {
     action: string | undefined,
     id: string | undefined,
   ): StreamGoal {
+    if (story === 'create-stream' && action === 'start' && id === undefined) {
+      return 'create';
+    }
     if (story === 'catalog') {
       if (action === 'list-with-completed') return 'catalog:completed';
       if (action === 'list-with-all') return 'catalog:all';
@@ -213,6 +217,9 @@ export class StreamBridgeController extends U7BotController {
   /** Адрес экрана цели; id не по схеме экрана или цель неизвестна — каталог. */
   private address(goal: string): AddressJson {
     const [kind, first, second] = goal.split(':');
+    if (kind === 'create' && first === undefined) {
+      return this.codec.encode(StreamModulePickScreenDef.at({}));
+    }
     if (kind === 'catalog') {
       if (first === 'completed' && second === undefined) {
         return this.codec.encode(

@@ -10,6 +10,8 @@ import { expectErr, expectOk, StubFacade } from 'dmg-core/testing';
 import { CreateStreamUc } from './create-stream.uc';
 import {
   contentSnapshot,
+  FUTURE_DAY,
+  FUTURE_START,
   guestRole,
   MENTOR_ID,
   MODULE,
@@ -17,7 +19,6 @@ import {
   mentor,
   REQ,
   SCHOOL,
-  START,
   T0,
 } from './stream-uc.fixture';
 
@@ -25,6 +26,9 @@ import {
 // Сохраняется: статус enrollment, необязательные поля, ключа без enrollmentKey нет,
 // schoolId — школа приложения, снимок модуля в момент создания, created после
 // записи, гость и не-ментор — отказ. Новое: ментор — субъект.
+// Ф2: вход — день школы `startDay`, в состоянии — начало этого дня в зоне
+// школы; «в прошлом» — по дню школы от часов приложения; полей группы на
+// входе нет. Зона школы — Asia/Oral (UTC+5), `T0` — 15:00 местного 01.06.2026.
 
 let env: ReturnType<typeof makeEnv>;
 let uc: CreateStreamUc;
@@ -38,11 +42,11 @@ const input = {
   title: 'Новый курс',
   description: 'Описание',
   moduleId: MODULE,
-  startDate: START,
+  startDay: FUTURE_DAY,
 };
 
 describe('CreateStreamUc — успех', () => {
-  it('ментор создаёт поток: enrollment, mentorId из субъекта, schoolId из школы, снимок модуля', async () => {
+  it('ментор создаёт поток: enrollment, mentorId из субъекта, schoolId из школы, старт — начало дня школы, снимок модуля', async () => {
     const { streamId } = expectOk(await uc.handle(input, mentor, REQ));
 
     expect(env.streams.saved).toHaveLength(1);
@@ -53,7 +57,7 @@ describe('CreateStreamUc — успех', () => {
       title: 'Новый курс',
       description: 'Описание',
       moduleId: MODULE,
-      startDate: START,
+      startDate: FUTURE_START,
       status: 'enrollment',
       contentSnapshot,
       createdAt: T0,
@@ -77,8 +81,6 @@ describe('CreateStreamUc — успех', () => {
 
   it('необязательные поля копируются, enrollmentKey сохраняется', async () => {
     const optional = {
-      telegramGroupId: 'tg1',
-      telegramGroupInvite: 'https://t.me/+abc123',
       goal: 'Цель',
       result: 'Результат',
       rules: 'Правила',
@@ -95,6 +97,60 @@ describe('CreateStreamUc — успех', () => {
     expectOk(await uc.handle(input, mentor, REQ));
 
     expect('enrollmentKey' in (env.streams.saved[0] ?? {})).toBe(false);
+  });
+
+  it('пустое enrollmentKey — INPUT_VALIDATION: слово не «слова нет»', async () => {
+    const res = await uc.handle({ ...input, enrollmentKey: '' }, mentor, REQ);
+
+    expectErr(res, 'INPUT_VALIDATION');
+    expect(env.streams.saved).toEqual([]);
+  });
+});
+
+describe('CreateStreamUc — день старта', () => {
+  const saved = () => env.streams.saved[0]?.startDate;
+
+  it('сегодня по дню школы — допустим, старт — начало этого дня (уже прошедший момент)', async () => {
+    expectOk(
+      await uc.handle({ ...input, startDay: '2026-06-01' }, mentor, REQ),
+    );
+
+    expect(saved()).toBe(Date.UTC(2026, 4, 31, 19));
+  });
+
+  it('вчера — STREAM_START_IN_PAST (validation), ничего не записано, события нет', async () => {
+    const res = await uc.handle(
+      { ...input, startDay: '2026-05-31' },
+      mentor,
+      REQ,
+    );
+
+    expect(expectErr(res, 'STREAM_START_IN_PAST').kind).toBe('validation');
+    expect(env.streams.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+  });
+
+  it('23:59:59 местного — вчерашний день ещё «сегодня»', async () => {
+    env.ctx.setNow(Date.UTC(2026, 4, 31, 18, 59, 59));
+
+    expectOk(
+      await uc.handle({ ...input, startDay: '2026-05-31' }, mentor, REQ),
+    );
+
+    expect(saved()).toBe(Date.UTC(2026, 4, 30, 19));
+  });
+
+  it('00:00 местного — тот же день уже «в прошлом»', async () => {
+    env.ctx.setNow(Date.UTC(2026, 4, 31, 19));
+
+    const res = await uc.handle(
+      { ...input, startDay: '2026-05-31' },
+      mentor,
+      REQ,
+    );
+
+    expectErr(res, 'STREAM_START_IN_PAST');
+    expect(env.streams.saved).toEqual([]);
   });
 });
 

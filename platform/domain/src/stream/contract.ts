@@ -15,10 +15,15 @@ export { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 export { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 export { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
 export { CreateStreamUcDef } from './stream/uc/create-stream.uc';
+export { EditStreamUcDef } from './stream/uc/edit-stream.uc';
 export {
   GetStreamUcDef,
   type StreamWithRights,
 } from './stream/uc/get-stream.uc';
+export {
+  GetStreamEnrollmentKeyUcDef,
+  type StreamEnrollmentKey,
+} from './stream/uc/get-stream-enrollment-key.uc';
 export { GetStreamLessonStepsUcDef } from './stream/uc/get-stream-lesson-steps.uc';
 export {
   GetStreamMembersUcDef,

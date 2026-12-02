@@ -31,9 +31,11 @@ export const StreamCardFields = {
       v.description('Имя ментора; профиль не найден — строки нет'),
     ),
   ),
-  startDate: v.pipe(
-    v.number(),
-    v.description('Начало потока, timestamp; дата и время — по зоне места'),
+  startDay: v.pipe(
+    v.string(),
+    v.description(
+      'День старта потока в зоне школы: ГГГГ-ММ-ДД; из ответа `getStream`, время не показывается',
+    ),
   ),
   studentsCount: v.pipe(
     v.number(),
@@ -59,6 +61,10 @@ export const StreamCardFields = {
     v.boolean(),
     v.description('Поток в наборе: записаться можно'),
   ),
+  requiresEnrollmentKey: v.pipe(
+    v.boolean(),
+    v.description('Запись по кодовому слову: слово у потока задано'),
+  ),
   canManage: v.pipe(
     v.boolean(),
     v.description('Человек управляет потоком: ментор или администратор'),
@@ -74,6 +80,47 @@ export const StreamCardFields = {
   canArchive: v.pipe(
     v.boolean(),
     v.description('Поток можно отправить в архив — доступно «📁 В архив»'),
+  ),
+  canEditDescription: v.pipe(
+    v.boolean(),
+    v.description(
+      'Человек вправе править тексты потока и поток не в архиве — доступно «✏️ Описание»',
+    ),
+  ),
+  canEditEnrollment: v.pipe(
+    v.boolean(),
+    v.description(
+      'Человек вправе править дату старта и слово, поток в наборе — доступно «✏️ Набор»',
+    ),
+  ),
+  version: v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(0),
+    v.description('Версия потока: форма правки несёт её в `editStream`'),
+  ),
+  goal: v.optional(v.pipe(v.string(), v.description('Цель обучения потока'))),
+  result: v.optional(
+    v.pipe(v.string(), v.description('Результат обучения потока')),
+  ),
+  rules: v.optional(
+    v.pipe(v.string(), v.description('Правила прохождения потока')),
+  ),
+  targetAudience: v.optional(
+    v.pipe(v.string(), v.description('Целевая аудитория потока')),
+  ),
+  additional: v.optional(
+    v.pipe(v.string(), v.description('Дополнительная информация потока')),
+  ),
+  enrollmentKey: v.optional(
+    F.sensitive(
+      v.pipe(
+        v.string(),
+        v.description(
+          'Кодовое слово потока; читает только вправе править, иначе поля нет',
+        ),
+      ),
+    ),
   ),
   activeStreamId: v.optional(F.uuid('потока живой записи')),
   activeStudentId: v.optional(F.uuid('живой записи студента в этом потоке')),

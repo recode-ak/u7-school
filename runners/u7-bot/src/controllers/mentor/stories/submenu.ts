@@ -1,3 +1,4 @@
+import { STREAM_CODES } from '../../../bridge/bridge.codes';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
 import type { MenuButton } from '../../../core/u7-menu';
@@ -55,7 +56,7 @@ export class SubmenuStory extends U7BotUiStory {
       md`🛠️ *Инструменты ментора*`,
       this.kb([
         [this.btn('📋 Мои потоки', this.cbFor('my-streams', 'list'))],
-        [this.btn('➕ Создать поток', this.cbFor('create-stream', 'start'))],
+        [this.btn('➕ Создать поток', STREAM_CODES.create)],
         [buttons.mainMenu('🔙 Назад')],
       ]),
     );

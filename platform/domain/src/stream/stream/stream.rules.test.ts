@@ -85,3 +85,45 @@ describe('StreamRules.studentsSettled', () => {
     expectOk(studentsSettled.check({ students: [fact(U1, 'active', true)] }));
   });
 });
+
+// Правило «старт не в прошлом» (Ф2): сравнение по дню школы, без часов и зон —
+// контекст несёт готовые дни. `startDay` — только изменённый день: не менялся
+// (`undefined`) — правило не бьёт, иначе правка названия потока со старым
+// стартом отказывала бы.
+const { startNotInPast } = StreamRules.rules;
+
+describe('StreamRules.startNotInPast', () => {
+  it('день старта — сегодня: допустим', () => {
+    expectOk(
+      startNotInPast.check({ startDay: '2026-06-01', today: '2026-06-01' }),
+    );
+  });
+
+  it('день старта позже сегодняшнего — допустим', () => {
+    expectOk(
+      startNotInPast.check({ startDay: '2099-01-01', today: '2026-06-01' }),
+    );
+  });
+
+  it('вчера — STREAM_START_IN_PAST (validation)', () => {
+    const error = expectErr(
+      startNotInPast.check({ startDay: '2026-05-31', today: '2026-06-01' }),
+      'STREAM_START_IN_PAST',
+    );
+    expect(error.kind).toBe('validation');
+  });
+
+  it('граница месяца и года сравнивается как даты, а не как числа', () => {
+    expectOk(
+      startNotInPast.check({ startDay: '2027-01-01', today: '2026-12-31' }),
+    );
+    expectErr(
+      startNotInPast.check({ startDay: '2026-12-31', today: '2027-01-01' }),
+      'STREAM_START_IN_PAST',
+    );
+  });
+
+  it('день не менялся (startDay нет) — допустим при любом «сегодня»', () => {
+    expectOk(startNotInPast.check({ today: '2099-01-01' }));
+  });
+});

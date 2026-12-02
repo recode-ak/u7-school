@@ -28,9 +28,34 @@ const studentsSettled = DomainRuleDef.define({
   },
 });
 
+/** Контекст правила старта: изменённый день школы и сегодняшний день школы. */
+export type StartNotInPastCtx = {
+  readonly startDay?: string;
+  readonly today: string;
+};
+
+/**
+ * Старт не в прошлом: сравнение по дню школы, а не по моменту — день
+ * приходит из `SchoolDay`, часы и зона в контексте уже свёрнуты в `today`.
+ * `startDay` нет — день не менялся: правка названия потока со старым стартом
+ * не должна отказывать.
+ */
+const startNotInPast = DomainRuleDef.define({
+  name: 'startNotInPast',
+  label: 'Старт не в прошлом',
+  description:
+    'День старта не раньше сегодняшнего дня школы; проверяется только изменённый день.',
+  error: StreamErrors.START_IN_PAST,
+  check: ({ startDay, today }: StartNotInPastCtx) =>
+    startDay === undefined || startDay >= today
+      ? ok()
+      : StreamErrors.START_IN_PAST.err(),
+});
+
 export const StreamRules = RulesDef.define({
   name: 'stream',
   label: 'Правила потоков',
-  description: 'Допустимость действий с потоком при состоянии его студентов.',
-  rules: { studentsSettled },
+  description:
+    'Допустимость действий с потоком: состояние студентов и день старта.',
+  rules: { studentsSettled, startNotInPast },
 });

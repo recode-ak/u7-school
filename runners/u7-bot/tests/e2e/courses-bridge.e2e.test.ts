@@ -99,7 +99,7 @@ async function openEnrollment(app: TestApp): Promise<void> {
         title: 'Основы JS — Поток осени',
         description: 'Набор на первый модуль',
         moduleId: MODULE_JS_SYNTAX,
-        startDate: Date.UTC(2026, 9, 1),
+        startDay: '2099-01-01',
       }),
       mentor,
       testTrace(),

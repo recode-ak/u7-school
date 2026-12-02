@@ -18,6 +18,7 @@ import {
   MENTOR_ID,
   makeEnv,
   mentor,
+  organizer,
   otherMentor,
   REQ,
   SCHOOL,
@@ -101,6 +102,64 @@ describe('GetStreamUc', () => {
 
     expect('enrollmentKey' in view).toBe(false);
     expect(view.requiresEnrollmentKey).toBe(true);
+  });
+});
+
+describe('GetStreamUc — слово не отдаётся и управляющему', () => {
+  const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
+  beforeEach(() =>
+    env.streams.seed(state('enrollment', { enrollmentKey: 'секрет' })),
+  );
+
+  it.each([
+    ['ментор потока', mentor],
+    ['организатор школы', organizer],
+    ['админ', admin],
+  ] as const)(
+    '%s: ключа нет, есть признак requiresEnrollmentKey',
+    async (_, caller) => {
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, caller, REQ),
+      );
+
+      expect('enrollmentKey' in view).toBe(false);
+      expect(view.requiresEnrollmentKey).toBe(true);
+      expect(JSON.stringify(view)).not.toContain('секрет');
+    },
+  );
+});
+
+describe('GetStreamUc — startDay: день старта по зоне школы', () => {
+  const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
+  const dayOf = async (startDate: number) => {
+    env.streams.seed(state('enrollment', { startDate }));
+    return expectOk(await uc().handle({ streamId: STREAM }, student, REQ))
+      .startDay;
+  };
+
+  it('начало дня школы → этот день', async () => {
+    expect(await dayOf(Date.UTC(2026, 4, 31, 19))).toBe('2026-06-01');
+  });
+
+  it('старый поток со временем (12:00 UTC) → его день', async () => {
+    expect(await dayOf(Date.UTC(2026, 5, 1, 12))).toBe('2026-06-01');
+  });
+
+  it('границы суток зоны школы: 18:59:59 UTC — прежний день, 19:00 UTC — следующий', async () => {
+    expect(await dayOf(Date.UTC(2026, 5, 1, 18, 59, 59))).toBe('2026-06-01');
+    expect(await dayOf(Date.UTC(2026, 5, 1, 19))).toBe('2026-06-02');
+  });
+
+  it('startDate в ответе остаётся моментом', async () => {
+    env.streams.seed(
+      state('enrollment', { startDate: Date.UTC(2026, 4, 31, 19) }),
+    );
+
+    const view = expectOk(
+      await uc().handle({ streamId: STREAM }, student, REQ),
+    );
+
+    expect(view.startDate).toBe(Date.UTC(2026, 4, 31, 19));
   });
 });
 

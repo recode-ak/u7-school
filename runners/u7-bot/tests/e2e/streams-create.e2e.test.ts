@@ -1,0 +1,253 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import {
+  EditStreamUcDef,
+  StreamModuleDef,
+} from '@u7-scl/domain/stream/contract';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+
+// Мастер «Новый поток» и правка потока на карточке (Ф2 трека
+// streams-group-wizard), сквозь мост: «🛠️ Инструменты ментора → ➕ Создать
+// поток» → выбор модуля → форма из трёх шагов → карточка. Экраны, поля и
+// вызовы UC проверены в `frontend/streams`; здесь — путь человека через два
+// механизма: отказ на поле даты, отказ UC администратору вне списка школы,
+// кнопка старого сообщения, «Ничего не изменилось» и конфликт версии формы.
+// Даты — только далёкого будущего (2099) и заведомо прошлого (2000): часы
+// мира настоящие.
+
+const MENTOR_TG = 1004; // «Алексей» — ментор школы по списку мира
+const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
+
+const MODULE_TITLE = 'JavaScript Основы';
+const TOOLS = '🛠️ Инструменты ментора';
+const CREATE_BUTTON = '➕ Создать поток';
+const CREATE_ACTION = '📝 Создать поток';
+const OTHER_MODULE = '⬅️ Другой модуль';
+const MY_STREAMS = '📋 Мои потоки';
+const SEND = '✅ Отправить';
+const NEXT = 'След.';
+const PICK_TEXT = 'Выбери модуль курса — поток пойдёт по нему.';
+const STREAM_TITLE = 'E2E Поток';
+const FORM_NOTE =
+  'Описание, цель, результат, правила, аудитория и «Дополнительно» возьмутся из модуля. Спрошу название, дату старта и кодовое слово.';
+const PAST_REFUSAL =
+  'Дата старта уже прошла — выбери сегодняшний или более поздний день';
+const ADMIN_REFUSAL = 'Создать поток может ментор школы';
+const UNCHANGED = 'Ничего не изменилось';
+const CONFLICT =
+  'Данные изменились — свежие значения подставлены, введённое осталось';
+
+/** «JS Core — Поток 1»: набор, ментор — Алексей. */
+const PLAIN_ROW = '🟡 JS Core — Поток 1';
+const PLAIN_STREAM = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
+
+/** Подписи кнопок последнего сообщения человека. */
+const labelsOfLast = (person: BridgePerson) =>
+  person
+    .last()
+    .keyboard.flat()
+    .map((button) => button.text);
+
+/** Мастер до формы: подменю → «➕ Создать поток» → модуль мира. */
+async function toForm(person: BridgePerson): Promise<void> {
+  await person.say('/start');
+  await person.press(TOOLS);
+  await person.press(CREATE_BUTTON);
+  await person.press(MODULE_TITLE);
+}
+
+/** Форма: название, день старта и слово пропущено — до итога. */
+async function fill(
+  person: BridgePerson,
+  day: string,
+  title = STREAM_TITLE,
+): Promise<void> {
+  await person.press(CREATE_ACTION);
+  await person.say(title);
+  await person.say(day);
+  await person.press(NEXT);
+}
+
+describe('E2E: мастер «Новый поток»', () => {
+  let world: BridgeWorld;
+  let mentor: BridgePerson;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-create-e2e');
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('подменю → «➕ Создать поток» → список опубликованных модулей с обновлением и выходом', async () => {
+    await mentor.say('/start');
+    await mentor.press(TOOLS);
+    await mentor.press(CREATE_BUTTON);
+
+    expect(mentor.last().text).toContain(PICK_TEXT);
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([MODULE_TITLE, '🔄 Обновить список', MY_STREAMS]),
+    );
+  });
+
+  test('модуль → форма → название, день, слово не задано → итог → «✅ Отправить» → карточка нового потока без времени старта', async () => {
+    await toForm(mentor);
+
+    expect(mentor.last().text).toContain(
+      `📝 Новый поток по модулю «${MODULE_TITLE}»`,
+    );
+    expect(mentor.last().text).toContain(FORM_NOTE);
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([CREATE_ACTION, OTHER_MODULE, MY_STREAMS]),
+    );
+
+    await fill(mentor, '01.01.2099');
+    expect(mentor.last().text).toContain('Итог');
+    await mentor.press(SEND);
+
+    expect(mentor.last().text).toContain(`📋 «${STREAM_TITLE}»`);
+    expect(mentor.last().text).toContain('📅 Старт: 01.01.2099');
+    expect(mentor.last().text).not.toContain('00:00');
+    expect(mentor.last().text).toContain(`📚 Модуль: «${MODULE_TITLE}»`);
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining(['✏️ Описание', '✏️ Набор', MY_STREAMS]),
+    );
+  });
+
+  test('слово при создании видно ментору на карточке как «🔑 Кодовое слово»', async () => {
+    await toForm(mentor);
+    await mentor.press(CREATE_ACTION);
+    await mentor.say(STREAM_TITLE);
+    await mentor.say('01.01.2099');
+    await mentor.say('зимний-набор');
+    await mentor.press(SEND);
+
+    expect(mentor.last().text).toContain('🔑 Кодовое слово: «зимний-набор»');
+  });
+
+  test('прошедшая дата — отказ на поле «Дата старта»: шаг тот же, замечание первой строкой, введённое цело, потока нет', async () => {
+    await toForm(mentor);
+    await fill(mentor, '01.01.2000');
+
+    await mentor.press(SEND);
+
+    expect(mentor.last().text).toContain(PAST_REFUSAL);
+    expect(mentor.last().text).toContain('Шаг 2/3 · Дата старта');
+    expect(mentor.last().text).not.toContain('📋 «');
+  });
+
+  test('«⬅️ Другой модуль» — назад на выбор модуля', async () => {
+    await toForm(mentor);
+
+    await mentor.press(OTHER_MODULE);
+
+    expect(mentor.last().text).toContain(PICK_TEXT);
+  });
+
+  test('«📋 Мои потоки» с формы — список потоков старого механизма', async () => {
+    await toForm(mentor);
+
+    await mentor.press(MY_STREAMS);
+
+    expect(labelsOfLast(mentor)).toContain(PLAIN_ROW);
+    expect(world.dialogOf(MENTOR_TG)?.path).toBe('mentor/my-streams');
+  });
+
+  test('ADMIN вне списка школы проходит мастер и получает отказ UC на отправке', async () => {
+    const admin = world.person(ADMIN_TG);
+    await toForm(admin);
+    await fill(admin, '01.01.2099');
+
+    await admin.press(SEND);
+
+    const shown = [admin.last().text, world.lastAnswer() ?? ''].join('\n');
+    expect(shown).toContain(ADMIN_REFUSAL);
+    expect(admin.last().text).not.toContain('📋 «');
+  });
+
+  test('кнопка «➕ Создать поток» из старого сообщения (mentor:create-stream:start) открывает мастер', async () => {
+    const planted = await world.plantLegacyScreen(
+      MENTOR_TG,
+      { path: 'mentor/submenu', seq: 4 },
+      { text: 'Кнопка из прошлого', code: 'mentor:create-stream:start' },
+    );
+    const restarted = await world.restart();
+    const person = restarted.person(MENTOR_TG);
+
+    await person.tap(planted.data, planted.line.message_id);
+
+    expect(person.last().text).toContain(PICK_TEXT);
+    world = restarted;
+  });
+});
+
+describe('E2E: правка потока на карточке', () => {
+  let world: BridgeWorld;
+  let mentor: BridgePerson;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-edit-e2e');
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Карточка потока набора ментора: подменю → «Мои потоки» → строка потока. */
+  const openCard = async () => {
+    await mentor.say('/start');
+    await mentor.press(TOOLS);
+    await mentor.press(MY_STREAMS);
+    await mentor.press(PLAIN_ROW);
+  };
+
+  test('«✏️ Набор» нетронутая: итог без изменений — «Ничего не изменилось», карточка прежняя', async () => {
+    await openCard();
+    await mentor.press('✏️ Набор');
+    await mentor.press(NEXT);
+    await mentor.press(NEXT);
+    const before = mentor.last().text;
+
+    await mentor.press(`🚫 ${SEND}`);
+
+    const shown = [mentor.last().text, world.lastAnswer() ?? ''].join('\n');
+    expect(shown).toContain(UNCHANGED);
+    expect(mentor.last().text).toBe(before);
+  });
+
+  test('устаревшая форма: поток изменили, пока форма открыта — «Данные изменились…», введённое цело, повтор проходит', async () => {
+    await openCard();
+    await mentor.press('✏️ Набор');
+    await mentor.say('02.01.2099');
+    await mentor.press(NEXT);
+    const actor = await world.app.userByTelegramId(MENTOR_TG);
+    expectOk(
+      await world.app.apiApp.dispatch(
+        StreamModuleDef,
+        EditStreamUcDef.command({
+          streamId: PLAIN_STREAM,
+          description: 'Описание поправили в другом окне',
+        }),
+        actor,
+        testTrace(),
+      ),
+    );
+
+    await mentor.press(SEND);
+
+    // Заметка — отдельное сообщение перед повторным вопросом шага.
+    const shown = [
+      mentor.lines().at(-2)?.text ?? '',
+      mentor.last().text,
+      world.lastAnswer() ?? '',
+    ].join('\n');
+    expect(shown).toContain(CONFLICT);
+
+    await mentor.press(SEND);
+
+    expect(mentor.last().text).toContain('📅 Старт: 02.01.2099');
+  });
+});

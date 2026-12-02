@@ -37,6 +37,7 @@ import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { WishModuleDef } from '@u7-scl/domain/wish/contract';
+import { LocalZone } from '@u7-scl/kernel';
 import type { Identified } from 'dmg-core';
 import {
   ApiApp,
@@ -129,6 +130,8 @@ export class U7App {
       students: new StudentJsonRepo(`${dbDir}/${DATA_FILES.student}`),
       schoolId: school.id,
       school: roster,
+      // День старта потока — день школы: зона приходит из сборки.
+      schoolZone: LocalZone.of(school.timeZone),
     });
 
     const startDelayMs = ports.jobStartDelayMs;
@@ -209,6 +212,7 @@ export class U7App {
       readonly students: StreamDeps['students'];
       readonly schoolId: string;
       readonly school: StreamDeps['school'];
+      readonly schoolZone: StreamDeps['schoolZone'];
     },
   ) {
     const factories: ModuleFactory<Identified>[] = [
@@ -244,6 +248,7 @@ export class U7App {
             students: repos.students,
             schoolId: repos.schoolId,
             school: repos.school,
+            schoolZone: repos.schoolZone,
           }),
       },
       {

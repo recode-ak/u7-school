@@ -12,6 +12,7 @@ import {
   StreamCatalogScreenDef,
   StreamDetailsScreenDef,
   StreamEnrollScreenDef,
+  StreamModulePickScreenDef,
   StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
@@ -57,6 +58,7 @@ const detailsAddress = (streamId: string) =>
   codec.encode(StreamDetailsScreenDef.at({ streamId }));
 const enrollAddress = (streamId: string) =>
   codec.encode(StreamEnrollScreenDef.at({ streamId, attempts: 0 }));
+const CREATE = codec.encode(StreamModulePickScreenDef.at({}));
 const removeAddress = (streamId: string, studentId: string) =>
   codec.encode(RemoveCandidateScreenDef.at({ streamId, studentId }));
 
@@ -140,6 +142,10 @@ describe('StreamBridgeController: меню', () => {
   test('код прошлых сообщений строится прежним форматом: карточка', () => {
     expect(STREAM_CODES.card(STREAM)).toBe(`stream:view-stream:view:${STREAM}`);
   });
+
+  test('код кнопки «➕ Создать поток» подменю — формат моста, не старой сторис', () => {
+    expect(STREAM_CODES.create).toBe('stream:create-stream:start');
+  });
 });
 
 describe('StreamBridgeController: коды прежних кнопок', () => {
@@ -193,6 +199,11 @@ describe('StreamBridgeController: коды прежних кнопок', () => {
       'отмена записи — назад к карточке, а не к экрану записи',
       `view-stream:cancel:${STREAM}`,
       cardAddress(STREAM),
+    ],
+    [
+      'мастер создания потока (кнопка подменю) — выбор модуля',
+      'create-stream:start',
+      CREATE,
     ],
     [
       'сегменты после id игнорируются',
@@ -250,6 +261,21 @@ describe('StreamBridgeController: коды прежних кнопок', () => {
       expect(dispatch).not.toHaveBeenCalled();
     });
   }
+});
+
+describe('StreamBridgeController: мастер создания потока', () => {
+  test('код подменю идёт на якорь stream:bridge:create, без чтений домена', async () => {
+    const { path, dispatch } = await press('create-stream:start');
+
+    expect(path).toBe('stream:bridge:create');
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  test('код с лишним id (create-stream:start:<id>) на мастер не ведёт — каталог', async () => {
+    const { path } = await press(`create-stream:start:${STREAM}`);
+
+    expect(path).toBe('stream:bridge:catalog');
+  });
 });
 
 describe('StreamBridgeController: «Студенты» и карточка студента — монитор mentor', () => {

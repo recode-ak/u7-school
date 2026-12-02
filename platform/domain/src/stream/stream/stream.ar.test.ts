@@ -314,3 +314,250 @@ describe('StreamAr.noteOutsider', () => {
     ]);
   });
 });
+
+describe('StreamAr.edit — набор: меняется всё', () => {
+  const NEW_START = Date.UTC(2099, 0, 1);
+
+  it('название: changed, version и updatedAt растут, остальное нетронуто', () => {
+    const ar = restore('enrollment');
+
+    expect(expectOk(ar.edit({ title: 'Поток JS-2' }, T1))).toBe('changed');
+
+    expect(ar.snapshot()).toEqual({
+      ...stored('enrollment'),
+      title: 'Поток JS-2',
+      updatedAt: T1,
+      version: 1,
+    });
+  });
+
+  it('все поля сразу: семь текстов, день старта и слово', () => {
+    const ar = restore('enrollment');
+    const change = {
+      title: 'Новое название',
+      description: 'Новое описание',
+      goal: 'Цель',
+      result: 'Результат',
+      rules: 'Правила',
+      targetAudience: 'Аудитория',
+      additional: 'Дополнительно',
+      startDate: NEW_START,
+      enrollmentKey: 'зимний-набор',
+    };
+
+    expect(expectOk(ar.edit(change, T1))).toBe('changed');
+
+    expect(ar.snapshot()).toEqual({
+      ...stored('enrollment'),
+      ...change,
+      updatedAt: T1,
+      version: 1,
+    });
+  });
+
+  it('правка не публикует событий: потребителя нет', () => {
+    const ar = restore('enrollment');
+
+    expectOk(ar.edit({ title: 'Поток JS-2' }, T1));
+
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('те же значения — unchanged: состояние, version и updatedAt прежние', () => {
+    const ar = restore('enrollment', { goal: 'Цель', enrollmentKey: 'слово' });
+
+    const res = ar.edit(
+      {
+        title: 'Поток JS-1',
+        description: 'Основной поток курса JavaScript',
+        goal: 'Цель',
+        startDate: START,
+        enrollmentKey: 'слово',
+      },
+      T1,
+    );
+
+    expect(expectOk(res)).toBe('unchanged');
+    expect(ar.snapshot()).toEqual(
+      stored('enrollment', { goal: 'Цель', enrollmentKey: 'слово' }),
+    );
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('пустая правка — unchanged', () => {
+    const ar = restore('enrollment');
+
+    expect(expectOk(ar.edit({}, T1))).toBe('unchanged');
+    expect(ar.snapshot().version).toBe(0);
+  });
+
+  it.each([
+    'goal',
+    'result',
+    'rules',
+    'targetAudience',
+    'additional',
+    'enrollmentKey',
+  ] as const)(
+    'null очищает необязательное поле %s: ключа в состоянии нет',
+    (field) => {
+      const ar = restore('enrollment', { [field]: 'было' });
+
+      expect(expectOk(ar.edit({ [field]: null }, T1))).toBe('changed');
+
+      expect(field in ar.snapshot()).toBe(false);
+      expect(ar.snapshot()).toMatchObject({ updatedAt: T1, version: 1 });
+    },
+  );
+
+  it('null у поля, которого нет, — unchanged', () => {
+    const ar = restore('enrollment');
+
+    expect(expectOk(ar.edit({ goal: null, enrollmentKey: null }, T1))).toBe(
+      'unchanged',
+    );
+    expect(ar.snapshot().version).toBe(0);
+  });
+
+  it('очистка слова не трогает остальные необязательные поля', () => {
+    const ar = restore('enrollment', { goal: 'Цель', enrollmentKey: 'слово' });
+
+    expectOk(ar.edit({ enrollmentKey: null }, T1));
+
+    expect(ar.snapshot()).toMatchObject({ goal: 'Цель' });
+    expect('enrollmentKey' in ar.snapshot()).toBe(false);
+  });
+
+  it('слово после правки принимает только новое (acceptsEnrollmentKey)', () => {
+    const ar = restore('enrollment', { enrollmentKey: 'старое' });
+
+    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
+
+    expect(ar.acceptsEnrollmentKey('новое')).toBe(true);
+    expect(ar.acceptsEnrollmentKey('старое')).toBe(false);
+  });
+});
+
+describe('StreamAr.edit — инвариант «статус × поле»', () => {
+  const NEW_START = Date.UTC(2099, 0, 1);
+  /** Изменённое поле набора: оно закрыто после старта. */
+  const ENROLLMENT_FIELDS = [
+    ['дата старта', { startDate: NEW_START }],
+    ['кодовое слово', { enrollmentKey: 'новое-слово' }],
+    ['очистка слова', { enrollmentKey: null }],
+  ] as const;
+  const TEXT_FIELDS = [
+    ['название', { title: 'Другое' }],
+    ['описание', { description: 'Другое описание' }],
+    ['цель', { goal: 'Цель' }],
+    ['аудитория', { targetAudience: 'Аудитория' }],
+  ] as const;
+
+  describe.each(['active', 'completed'] as const)('статус %s', (status) => {
+    const withKey = () => restore(status, { enrollmentKey: 'слово' });
+
+    it.each(TEXT_FIELDS)('%s — можно', (_, change) => {
+      const ar = withKey();
+
+      expect(expectOk(ar.edit(change, T1))).toBe('changed');
+      expect(ar.snapshot()).toMatchObject({ ...change, version: 1 });
+    });
+
+    it.each(ENROLLMENT_FIELDS)(
+      '%s — STREAM_ENROLLMENT_FIELDS_LOCKED (conflict), состояние не меняется',
+      (_, change) => {
+        const ar = withKey();
+
+        const error = expectErr(
+          ar.edit(change, T1),
+          'STREAM_ENROLLMENT_FIELDS_LOCKED',
+        );
+
+        expect(error.kind).toBe('conflict');
+        expect(ar.snapshot()).toEqual(
+          stored(status, { enrollmentKey: 'слово' }),
+        );
+      },
+    );
+
+    it('те же дата и слово (форма шлёт всё) — не изменённое поле, отказа нет', () => {
+      const ar = withKey();
+
+      const res = ar.edit({ startDate: START, enrollmentKey: 'слово' }, T1);
+
+      expect(expectOk(res)).toBe('unchanged');
+    });
+
+    it('текст вместе с прежними датой и словом — changed, дата и слово прежние', () => {
+      const ar = withKey();
+
+      const res = ar.edit(
+        { title: 'Другое', startDate: START, enrollmentKey: 'слово' },
+        T1,
+      );
+
+      expect(expectOk(res)).toBe('changed');
+      expect(ar.snapshot()).toEqual({
+        ...stored(status, { enrollmentKey: 'слово' }),
+        title: 'Другое',
+        updatedAt: T1,
+        version: 1,
+      });
+    });
+
+    it('текст вместе с новой датой — отказ целиком, текст не записан', () => {
+      const ar = withKey();
+
+      expectErr(
+        ar.edit({ title: 'Другое', startDate: NEW_START }, T1),
+        'STREAM_ENROLLMENT_FIELDS_LOCKED',
+      );
+
+      expect(ar.snapshot().title).toBe('Поток JS-1');
+      expect(ar.snapshot().version).toBe(0);
+    });
+  });
+
+  describe('статус archived — не меняется ничего', () => {
+    it('ничего не прислано — unchanged: незачем отказывать пустой правке', () => {
+      const ar = restore('archived', { enrollmentKey: 'слово' });
+
+      expect(expectOk(ar.edit({}, T1))).toBe('unchanged');
+      expect(ar.snapshot()).toEqual(
+        stored('archived', { enrollmentKey: 'слово' }),
+      );
+    });
+
+    it.each([...TEXT_FIELDS, ...ENROLLMENT_FIELDS])(
+      '%s — STREAM_ARCHIVED_READONLY (conflict), состояние не меняется',
+      (_, change) => {
+        const ar = restore('archived', { enrollmentKey: 'слово' });
+
+        const error = expectErr(
+          ar.edit(change, T1),
+          'STREAM_ARCHIVED_READONLY',
+        );
+
+        expect(error.kind).toBe('conflict');
+        expect(ar.snapshot()).toEqual(
+          stored('archived', { enrollmentKey: 'слово' }),
+        );
+      },
+    );
+  });
+});
+
+describe('StreamAr.enrollmentKeyView (данные выхода query слова)', () => {
+  it('слово задано — отдаётся', () => {
+    const ar = restore('enrollment', { enrollmentKey: 'зимний-набор' });
+
+    expect(ar.enrollmentKeyView()).toEqual({ enrollmentKey: 'зимний-набор' });
+  });
+
+  it('слова нет — пустой ответ без ключа', () => {
+    const view = restore('enrollment').enrollmentKeyView();
+
+    expect(view).toEqual({});
+    expect('enrollmentKey' in view).toBe(false);
+  });
+});

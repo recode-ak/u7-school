@@ -2,7 +2,6 @@ import { MentorStreamCodes } from '../../bridge/mentor-stream-codes';
 import type { U7BotActor } from '../../core/u7-bot-app-meta';
 import { U7BotController } from '../../core/u7-bot-controller';
 import type { BotSession, DialogResponse } from '../../legacy-ui';
-import { CreateStreamStory } from './stories/create-stream';
 import { MonitorStory } from './stories/monitor';
 import { MyStreamsStory } from './stories/my-streams';
 import { SubmenuStory } from './stories/submenu';
@@ -10,7 +9,7 @@ import { SubmenuStory } from './stories/submenu';
 /**
  * Контроллер mentor — «Инструменты ментора» (S02m, S07-S09).
  *
- * Реестр из четырёх сторис; всё прочее — в U7BotUiStory. Видимость: ментор
+ * Реестр из трёх сторис; всё прочее — в U7BotUiStory. Видимость: ментор
  * школы или ADMIN; роль `MENTOR` записи прав не даёт.
  */
 export class MentorController extends U7BotController {
@@ -19,7 +18,6 @@ export class MentorController extends U7BotController {
   protected override readonly stories = [
     new SubmenuStory(),
     new MyStreamsStory(),
-    new CreateStreamStory(),
     new MonitorStory(),
   ];
 

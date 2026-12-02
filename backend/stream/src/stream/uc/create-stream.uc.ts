@@ -4,10 +4,11 @@ import {
 } from '@u7-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
+  SchoolDay,
   StreamAr,
   type StreamModuleDef,
 } from '@u7-scl/domain/stream';
-import { type Caller, ok } from 'dmg-core';
+import { type Caller, CoreErrors, ok } from 'dmg-core';
 import {
   type ParsedInputOf,
   type Trace,
@@ -21,28 +22,38 @@ type Input = ParsedInputOf<typeof CreateStreamUcDef>;
 /** Ответ модуля курсов — снимок контента, фиксируемый в потоке. */
 type Fetched = { readonly contentSnapshot: ContentSnapshot };
 
+/** Контекст правила `startNotInPast`: день старта и «сегодня» по зоне школы. */
+type Loaded = {
+  readonly startDay: string;
+  readonly today: string;
+};
+
 /**
  * Создание потока. Ментор — субъект вызова, школа — из настроек приложения;
- * снимок контента берётся у модуля курсов после проверки права (D-58).
+ * снимок контента берётся у модуля курсов после проверки права (D-58). День
+ * старта с экрана переводится в начало дня зоны школы.
  */
 export class CreateStreamUc extends UseCaseFromDef<
   typeof CreateStreamUcDef,
   StreamDeps,
-  undefined,
+  Loaded,
   StreamUser,
   Fetched
 > {
+  private readonly day: SchoolDay;
+
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(CreateStreamUcDef, deps, module);
+    this.day = new SchoolDay(deps.schoolZone);
   }
 
-  protected async load() {
-    return ok(undefined);
+  protected async load({ startDay }: Input) {
+    return ok({ startDay, today: this.day.dayOf(this.now()) });
   }
 
   protected override async fetch(
     { moduleId }: Input,
-    _loaded: undefined,
+    _loaded: Loaded,
     caller: Caller<StreamUser>,
     trace: Trace,
   ) {
@@ -58,13 +69,19 @@ export class CreateStreamUc extends UseCaseFromDef<
 
   protected async execute(
     input: Input,
-    { contentSnapshot }: Fetched,
+    { contentSnapshot }: Loaded & Fetched,
     uow: UnitOfWork,
     caller: Caller<StreamUser>,
   ) {
+    const { startDay, ...fields } = input;
+    const startDate = this.day.startOf(startDay);
+    // День проверен схемой, а зона школы не пропускает целых дней: пустой
+    // результат здесь — расхождение схемы и зоны, то есть баг, не отказ человеку.
+    if (startDate === undefined) return CoreErrors.SERVER_INTERNAL.err();
     const created = StreamAr.create(
       {
-        ...input,
+        ...fields,
+        startDate,
         uuid: crypto.randomUUID(),
         schoolId: this.resolve.schoolId,
         mentorId: this.subject(caller).uuid,

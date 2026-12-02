@@ -7,7 +7,9 @@ import { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
 import { CreateStreamUcDef } from './stream/uc/create-stream.uc';
+import { EditStreamUcDef } from './stream/uc/edit-stream.uc';
 import { GetStreamUcDef } from './stream/uc/get-stream.uc';
+import { GetStreamEnrollmentKeyUcDef } from './stream/uc/get-stream-enrollment-key.uc';
 import { GetStreamLessonStepsUcDef } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUcDef } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUcDef } from './stream/uc/get-stream-presence.uc';
@@ -33,7 +35,7 @@ import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
 import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 
-/** Модуль потоков: поток (17 UC) и студент (11 UC, Job бездействия). */
+/** Модуль потоков: поток (19 UC) и студент (11 UC, Job бездействия). */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
@@ -43,10 +45,12 @@ export const StreamModuleDef = ModuleDef.define({
   useCases: [
     AcceptGroupJoinUcDef,
     CreateStreamUcDef,
+    EditStreamUcDef,
     ActivateStreamUcDef,
     CompleteStreamUcDef,
     ArchiveStreamUcDef,
     GetStreamUcDef,
+    GetStreamEnrollmentKeyUcDef,
     ListStreamsUcDef,
     GetStreamMembersUcDef,
     GetStreamPresenceUcDef,

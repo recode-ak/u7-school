@@ -118,8 +118,8 @@ describe('validateMarkdownV2 — слепая зона \\X (Проблемы 1 �
 
   test('\\\\*bold* — формально валидный жирный (\\ + *bold*) — valid', () => {
     // Telegram рендерит это как жирный «\bold» без 400. Смысловой регресс
-    // двойного экранирования ловится инвариант-тестами продюсеров
-    // (not.toContain(\\\\) в create-stream.test.ts)
+    // двойного экранирования ловится точными проверками экранирования
+    // в тестах продюсеров (markdown.test.ts)
     expect(validateMarkdownV2('\\\\*bold*').valid).toBe(true);
   });
 

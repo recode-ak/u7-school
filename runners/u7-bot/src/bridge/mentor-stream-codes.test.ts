@@ -81,6 +81,27 @@ describe('MentorStreamCodes: студенты — экран монитора me
   });
 });
 
+describe('MentorStreamCodes: мастер создания потока из прошлых сообщений', () => {
+  test('кнопка «➕ Создать поток» старого подменю — якорь create, id не нужен', () => {
+    expect(MentorStreamCodes.of('create-stream:start')).toBe(
+      'stream:bridge:create',
+    );
+  });
+
+  test.each([
+    'create-stream:accept',
+    'create-stream:skip',
+    'create-stream:confirm',
+    'create-stream:step:1',
+    'create-stream',
+  ])(
+    'шаг старого мастера «%s» не переводится: прежнее «неизвестная команда»',
+    (data) => {
+      expect(MentorStreamCodes.of(data)).toBeUndefined();
+    },
+  );
+});
+
 describe('MentorStreamCodes: коды, которые класс не берёт', () => {
   const NOT_MINE: ReadonlyArray<readonly [string, string]> = [
     ['id не uuid (view-stream-mentor)', 'view-stream-mentor:view:не-uuid'],
@@ -99,7 +120,6 @@ describe('MentorStreamCodes: коды, которые класс не берёт
     ['список потоков ментора', 'my-streams:list'],
     ['монитор студентов', `monitor:students:${STREAM}`],
     ['подменю', 'submenu:start'],
-    ['мастер создания потока', 'create-stream:start'],
     [
       'код нового вида с префиксом контроллера',
       `stream:view-stream:view:${STREAM}`,

@@ -5,6 +5,7 @@ import {
 import { StreamAr, type StreamState } from '@u7-scl/domain/stream';
 import type { StudentState } from '@u7-scl/domain/stream/testing';
 import { userSubject } from '@u7-scl/domain/user/testing';
+import { LocalZone } from '@u7-scl/kernel';
 import { GuestCaller, ok, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
@@ -22,6 +23,12 @@ export const STEP_2 = '44444444-4444-4444-8444-444444444444';
 export const REQ = TEST_TRACE;
 export const T0 = Date.UTC(2026, 5, 1, 10);
 export const START = Date.UTC(2026, 5, 1, 12);
+/** Зона школы тестов: Asia/Oral, UTC+5 круглый год — полночь местного = 19:00 UTC накануне. */
+export const SCHOOL_ZONE = LocalZone.of('Asia/Oral');
+/** День старта в далёком будущем и начало этого дня в зоне школы: от часов тест не зависит. */
+export const FUTURE_DAY = '2099-01-01';
+export const FUTURE_START = Date.UTC(2098, 11, 31, 19);
+export const ORGANIZER_ID = '88888888-8888-4888-8888-888888888888';
 
 export const contentSnapshot = [
   {
@@ -47,6 +54,10 @@ export const otherMentor = new UserCaller(
     uuid: OTHER_ID,
     roles: ['GUEST'],
   }),
+);
+/** Организатор школы по списку сборки: не ментор этого потока и не админ. */
+export const organizer = new UserCaller(
+  userSubject({ uuid: ORGANIZER_ID, roles: ['GUEST'] }, ['ORGANIZER']),
 );
 export const admin = new UserCaller(
   userSubject({ uuid: OTHER_ID, roles: ['ADMIN'] }),
@@ -114,6 +125,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     students,
     schoolId: SCHOOL,
     school: { organizerIds: () => [] },
+    schoolZone: SCHOOL_ZONE,
   };
   const asked: Answered = {};
   /** Выборки репозитория отвечают потоками из `states`. */

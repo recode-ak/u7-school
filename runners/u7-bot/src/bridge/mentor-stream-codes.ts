@@ -16,7 +16,8 @@ const CARD_ACTIONS: ReadonlySet<string> = new Set([
 /**
  * Перевод кодов прошлых менторских карточек (`view-stream-mentor:*`,
  * `activate-stream:*`) в путь беседы: карточка потока, программа, детали —
- * якорь моста `stream`, студенты — экран монитора `mentor`. Действие на
+ * якорь моста `stream`, студенты — экран монитора `mentor`; кнопка «➕ Создать
+ * поток» старого подменю (`create-stream:start`) — якорь выбора модуля мастера. Действие на
  * карточке беседы есть, подтверждение — там же, поэтому запуск, завершение и
  * архив код не исполняет. Ничего не перевёл — `undefined`: прежнее поведение
  * контроллера.
@@ -35,6 +36,9 @@ export class MentorStreamCodes {
 
   private resolve(): string | undefined {
     const [story, action, id, ...rest] = this.segments;
+    if (story === 'create-stream' && action === 'start' && id === undefined) {
+      return STREAM_BRIDGE_ANCHOR.to('create');
+    }
     if (id === undefined || !v.is(UuidSchema, id)) return undefined;
     if (story === 'view-stream-mentor' && action === 'prog') {
       return STREAM_BRIDGE_ANCHOR.program(id);

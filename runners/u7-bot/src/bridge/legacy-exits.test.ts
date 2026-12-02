@@ -10,9 +10,11 @@ import {
   SchoolReviewsScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamCreateScreenDef,
   StreamEnrolledScreenDef,
   StreamInviteScreenDef,
   StreamLeftScreenDef,
+  StreamModulePickScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
 import { UiIds } from 'dmg-ui';
@@ -117,6 +119,27 @@ describe('LegacyExits', () => {
       code: 'mentor:my-streams:list',
     });
   });
+
+  test.each([
+    ['выбор модуля мастера потока', StreamModulePickScreenDef],
+    ['форма мастера потока', StreamCreateScreenDef],
+  ] as const)(
+    '%s → «myStreams»: передача в список потоков ментора',
+    async (_, screen) => {
+      const handoffs = new Handoffs();
+
+      const accepted = await exitsOf(handoffs).accept(
+        exitOf(ids.screen(screen), 'myStreams'),
+        testTrace(),
+      );
+
+      expect(accepted).toBe(true);
+      expect(handoffs.take(PEER)).toEqual({
+        to: 'legacy',
+        code: 'mentor:my-streams:list',
+      });
+    },
+  );
 
   test('желание курса → «questionnaire» с курсом: передача на продолжение анкеты курса', async () => {
     const handoffs = new Handoffs();

@@ -95,7 +95,7 @@ describe('SubmenuStory (S02m) — контракт «Диалог и Экран�
       { text: '📋 Мои потоки', code: 'my-streams:list' },
     ]);
     expect(rows[1]).toEqual([
-      { text: '➕ Создать поток', code: 'create-stream:start' },
+      { text: '➕ Создать поток', code: 'stream:create-stream:start' },
     ]);
     expect(rows[2]).toEqual([{ text: '🔙 Назад', code: 'app:main-menu' }]);
     // Экран диалога, не реплика

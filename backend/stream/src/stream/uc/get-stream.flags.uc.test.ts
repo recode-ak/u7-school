@@ -4,8 +4,11 @@ import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { expectOk } from 'dmg-core/testing';
 import { GetStreamUc } from './get-stream.uc';
 import {
+  admin,
+  anonymous,
   makeEnv,
   mentor,
+  organizer,
   otherMentor,
   REQ,
   STREAM,
@@ -16,6 +19,8 @@ import {
 // F-43 (D-72): UI решает по признакам готового ответа, не по `status` из view.
 // canActivate/canComplete/canArchive = право управления И переход допустим по
 // Def; isEnrolling — «поток в наборе» (не зависит от права управления).
+// Ф2: canEditDescription = право правки (ментор потока, организатор,
+// админ) И поток не в архиве; canEditEnrollment — право правки И поток в наборе.
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
@@ -65,6 +70,75 @@ describe('GetStreamUc — признаки для UI', () => {
       canManage: false,
       canActivate: false,
       isEnrolling: true,
+    });
+  });
+});
+
+describe('GetStreamUc — признаки правки', () => {
+  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
+  const STATUSES: ReadonlyArray<readonly [Status, boolean, boolean]> = [
+    ['enrollment', true, true],
+    ['active', true, false],
+    ['completed', true, false],
+    ['archived', false, false],
+  ];
+
+  describe.each([
+    ['ментор потока', mentor],
+    ['организатор школы', organizer],
+    ['админ', admin],
+  ] as const)('%s вправе править', (_, caller) => {
+    it.each(STATUSES)(
+      'статус %s: canEditDescription=%s, canEditEnrollment=%s',
+      async (status, description, enrollment) => {
+        env.streams.seed(state(status));
+
+        const view = expectOk(
+          await uc().handle({ streamId: STREAM }, caller, REQ),
+        );
+
+        expect(view).toMatchObject({
+          canEditDescription: description,
+          canEditEnrollment: enrollment,
+        });
+      },
+    );
+  });
+
+  it.each([
+    ['чужой ментор', otherMentor],
+    ['студент', student],
+    ['гость', anonymous],
+  ] as const)(
+    '%s не вправе: оба признака false даже в наборе',
+    async (_, caller) => {
+      env.streams.seed(state('enrollment'));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, caller, REQ),
+      );
+
+      expect(view).toMatchObject({
+        canEditDescription: false,
+        canEditEnrollment: false,
+      });
+    },
+  );
+
+  it('организатор школы: править может, управлять потоком — нет (canManage не расширен)', async () => {
+    env.streams.seed(state('enrollment'));
+
+    const view = expectOk(
+      await uc().handle({ streamId: STREAM }, organizer, REQ),
+    );
+
+    expect(view).toMatchObject({
+      canManage: false,
+      canActivate: false,
+      canComplete: false,
+      canArchive: false,
+      canEditDescription: true,
+      canEditEnrollment: true,
     });
   });
 });

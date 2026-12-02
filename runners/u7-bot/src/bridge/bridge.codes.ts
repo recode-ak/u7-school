@@ -5,6 +5,8 @@ import type { StreamGoal } from './stream-bridge-controller.types';
 
 /** Коды мост-контроллера `stream`; формат прежний — прошлые сообщения несут тот же код. */
 export const STREAM_CODES = {
+  /** Кнопка «➕ Создать поток» подменю ментора → выбор модуля мастера. */
+  create: 'stream:create-stream:start',
   /** Строка потока в списках ментора и «Назад к потоку» мониторинга → карточка потока. */
   card: (streamId: string): string => `stream:view-stream:view:${streamId}`,
 } as const;

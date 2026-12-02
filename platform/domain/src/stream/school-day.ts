@@ -1,0 +1,114 @@
+import type { LocalZone } from '@u7-scl/kernel';
+import type { Timestamp } from 'dmg-core';
+import * as v from 'valibot';
+
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const HOUR_MS = 3_600_000;
+/** Наибольшее смещение зоны от UTC (UTC+14…UTC−12), часов: окно поиска дня. */
+const MAX_OFFSET_HOURS = 14;
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/** Високосный год по григорианскому календарю. */
+function isLeapYear(year: number): boolean {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+}
+
+/** Длина месяца в днях; `undefined` — такого месяца нет. */
+function daysInMonth(year: number, month: number): number | undefined {
+  if (month < 1 || month > 12) return undefined;
+  if (month === 2 && isLeapYear(year)) return 29;
+  return MONTH_DAYS[month - 1];
+}
+
+/** Части настоящего календарного дня; `undefined` — не `ГГГГ-ММ-ДД` или такого дня нет. */
+function dayParts(
+  day: string,
+): { year: number; month: number; date: number } | undefined {
+  const m = DAY_RE.exec(day);
+  if (!m) return undefined;
+  const [, year, month, date] = m;
+  const parts = {
+    year: Number(year),
+    month: Number(month),
+    date: Number(date),
+  };
+  const last = daysInMonth(parts.year, parts.month);
+  if (last === undefined || parts.date < 1 || parts.date > last) {
+    return undefined;
+  }
+  return parts;
+}
+
+/** Вход дня школы: строка `ГГГГ-ММ-ДД`, проверенная по календарю. */
+export const SchoolDayVo = v.pipe(
+  v.string(),
+  v.description('День потока: ГГГГ-ММ-ДД'),
+  v.check(
+    (day) => dayParts(day) !== undefined,
+    'День должен быть настоящей датой в формате ГГГГ-ММ-ДД',
+  ),
+);
+
+/**
+ * День школы: пара «календарный день ↔ момент» в зоне школы. День задаёт
+ * человек на экране, а зону знает только домен — иначе у человека восточнее
+ * школы день съезжал бы. Часов не читает: «сегодня» получает аргументом
+ * `at` (DOM-14).
+ */
+export class SchoolDay {
+  private readonly zone: LocalZone;
+
+  constructor(zone: LocalZone) {
+    this.zone = zone;
+  }
+
+  /**
+   * Первый существующий момент дня в зоне школы; `undefined` — строки не день
+   * `ГГГГ-ММ-ДД` или такого дня в зоне нет. Круг: `dayOf(startOf(day))` — тот
+   * же день. Где переход на летнее время пропускает полночь (America/Santiago,
+   * America/Havana, Asia/Beirut), начало дня — момент перевода.
+   */
+  startOf(day: string): Timestamp | undefined {
+    const parts = dayParts(day);
+    if (parts === undefined) return undefined;
+    const midnight = this.zone.parseLocal(day);
+    if (midnight !== undefined) return midnight;
+    return this.firstMomentOf(
+      day,
+      Date.UTC(parts.year, parts.month - 1, parts.date),
+    );
+  }
+
+  /** День школы, в который попадает момент. */
+  dayOf(at: Timestamp): string {
+    return this.zone.formatInput(at).slice(0, 'YYYY-MM-DD'.length);
+  }
+
+  /**
+   * День, который правка меняет: тот же день школы — не изменение, его не
+   * касаются ни момент старта, ни правило «старт не в прошлом».
+   */
+  changedDay(current: Timestamp, day: string): string | undefined {
+    return this.dayOf(current) === day ? undefined : day;
+  }
+
+  /**
+   * Первый момент дня, у которого нет местной полуночи: `dayOf` не убывает по
+   * моменту, поэтому двоичный поиск в окне наибольших смещений зоны.
+   */
+  private firstMomentOf(
+    day: string,
+    utcMidnight: Timestamp,
+  ): Timestamp | undefined {
+    const window = MAX_OFFSET_HOURS * HOUR_MS;
+    let lo = utcMidnight - window;
+    let hi = utcMidnight + window;
+    if (this.dayOf(hi) !== day) return undefined;
+    while (lo < hi) {
+      const mid = lo + Math.floor((hi - lo) / 2);
+      if (this.dayOf(mid) >= day) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  }
+}

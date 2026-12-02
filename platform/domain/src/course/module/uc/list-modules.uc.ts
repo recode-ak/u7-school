@@ -17,6 +17,7 @@ export const ListModulesUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ModuleArDef,
   callers: ['user', 'guest'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     status: v.pipe(

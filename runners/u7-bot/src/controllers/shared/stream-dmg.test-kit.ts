@@ -32,12 +32,15 @@ const streamViewBase = (overrides: Record<string, unknown> = {}) => ({
   title: 'Поток «JS Core — Поток 2»',
   description: 'Базовый поток по fullstack JS',
   status: 'enrollment',
+  startDay: '2026-10-01',
   startDate: Date.parse('2026-10-01T10:00:00.000Z'),
   mentorId: 'm1-m1-m1',
   moduleId: 'mod-1',
   contentSnapshot: [],
   requiresEnrollmentKey: false,
   canManage: false,
+  canEditDescription: false,
+  canEditEnrollment: false,
   createdAt: Date.parse('2026-01-01T00:00:00.000Z'),
   updatedAt: Date.parse('2026-01-01T00:00:00.000Z'),
   version: 0,
@@ -45,8 +48,9 @@ const streamViewBase = (overrides: Record<string, unknown> = {}) => ({
 });
 
 /**
- * Ответ `getStream` по умолчанию: поток в наборе без кодового слова, управлять им нельзя.
- * Признаки переходов считаются как в UC: `canX` = `canManage` и переход допустим по статусу.
+ * Ответ `getStream` по умолчанию: поток в наборе без кодового слова, управлять
+ * и править им нельзя. Признаки переходов считаются как в UC: `canX` =
+ * `canManage` и переход допустим по статусу. Право правки — в `overrides`.
  */
 export const streamView = (overrides: Record<string, unknown> = {}) => {
   const base = streamViewBase(overrides);

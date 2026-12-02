@@ -78,6 +78,24 @@ export const StreamErrors = ErrorDef.define('STREAM', {
       ),
     }),
   },
+  START_IN_PAST: {
+    kind: 'validation',
+    label: 'Дата старта уже прошла — выбери сегодняшний или более поздний день',
+    description:
+      'День старта сравнивается с сегодняшним днём школы: прошедший день поток не принимает.',
+  },
+  ENROLLMENT_FIELDS_LOCKED: {
+    kind: 'conflict',
+    label: 'Набор закрыт — дату старта и кодовое слово больше не поменять',
+    description:
+      'Дата старта и кодовое слово имеют смысл только в наборе: после запуска потока они не меняются.',
+  },
+  ARCHIVED_READONLY: {
+    kind: 'conflict',
+    label: 'Поток в архиве — его не меняют',
+    description:
+      'Архивный поток — история: не меняется ни одно поле, включая тексты и набор.',
+  },
   SYNC_NEEDS_CONFIRMATION: {
     kind: 'conflict',
     label:

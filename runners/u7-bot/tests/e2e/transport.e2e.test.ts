@@ -19,6 +19,10 @@ import {
   screensNewFirst,
   TestBotTransport,
 } from '../helpers/test-bot-transport';
+import {
+  WAITING_INPUT_BUTTON,
+  WaitingInputController,
+} from '../helpers/waiting-input.story';
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
@@ -270,6 +274,7 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
       new LegacySchoolHub(),
       new MentorController(),
+      new WaitingInputController(),
     ]);
     guest = await app.userByTelegramId(GUEST_TG);
   });
@@ -355,10 +360,9 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
 
   test('P1-53: уведомление при ожидании ввода — ввод жив, экран не тронут', async () => {
     const tgId = MENTOR_TG;
-    // Ментор → «Инструменты ментора» → «Создать поток»: wizard ставит awaitInput
+    // Тестовая сторис ставит awaitInput: диалог ждёт текстовый ввод
     await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Инструменты ментора');
-    await transport.press(tgId, 'Создать поток');
+    await transport.press(tgId, WAITING_INPUT_BUTTON);
     expect(transport.dialogOf(tgId)?.input).toBeDefined();
     const editedBefore = transport.api.editedMessages.length;
 

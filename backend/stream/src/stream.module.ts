@@ -1,5 +1,6 @@
 import { StreamModuleDef } from '@u7-scl/domain/stream';
 import type { UserAr } from '@u7-scl/domain/user/contract';
+import type { LocalZone } from '@u7-scl/kernel';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { StreamRepo } from './stream/stream.repo';
@@ -8,7 +9,9 @@ import { ActivateStreamUc } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUc } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUc } from './stream/uc/complete-stream.uc';
 import { CreateStreamUc } from './stream/uc/create-stream.uc';
+import { EditStreamUc } from './stream/uc/edit-stream.uc';
 import { GetStreamUc } from './stream/uc/get-stream.uc';
+import { GetStreamEnrollmentKeyUc } from './stream/uc/get-stream-enrollment-key.uc';
 import { GetStreamLessonStepsUc } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUc } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
@@ -45,13 +48,15 @@ export type SchoolRosterPort = { organizerIds(): readonly string[] };
 
 /**
  * Резолвер модуля: платформа (фасад `course` — в `facades`, вызываемый UC — в
- * `calls`), репозитории потоков и студентов и школа приложения.
+ * `calls`), репозитории потоков и студентов, школа приложения и её зона:
+ * день старта потока — день школы, а не зона человека (ARC-14).
  */
 export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
   readonly students: StudentRepo;
   readonly schoolId: string;
   readonly school: SchoolRosterPort;
+  readonly schoolZone: LocalZone;
 };
 
 /** Карта «Def → класс» модуля stream (API-05); ER нет, Job — обход бездействующих студентов. */
@@ -59,10 +64,12 @@ export const streamMap = {
   useCases: {
     acceptGroupJoin: AcceptGroupJoinUc,
     createStream: CreateStreamUc,
+    editStream: EditStreamUc,
     activateStream: ActivateStreamUc,
     completeStream: CompleteStreamUc,
     archiveStream: ArchiveStreamUc,
     getStream: GetStreamUc,
+    getStreamEnrollmentKey: GetStreamEnrollmentKeyUc,
     listStreams: ListStreamsUc,
     getStreamMembers: GetStreamMembersUc,
     getStreamPresence: GetStreamPresenceUc,

@@ -6,7 +6,7 @@ import type { StreamAr } from './stream.ar';
 /** Субъект прав потока: вопросы ролей — у `UserAr` (D-69). */
 type StreamSubject = Pick<
   ReadonlyAr<UserAr>,
-  'uuid' | 'isSchoolMentor' | 'isAdmin'
+  'uuid' | 'isSchoolMentor' | 'isSchoolOrganizer' | 'isAdmin'
 >;
 
 /** Контекст прав на поток: поток, над которым действие. */
@@ -42,6 +42,13 @@ const isAdmin = Rule.of({
   check: (subject: StreamSubject) => subject.isAdmin(),
 });
 
+const isSchoolOrganizer = Rule.of({
+  name: 'isSchoolOrganizer',
+  label: 'Организатор школы',
+  denyMessage: 'Недостаточно прав для правки потока',
+  check: (subject: StreamSubject) => subject.isSchoolOrganizer(),
+});
+
 const CONTENT_DENIED = 'Нет доступа к материалам потока';
 
 const isStreamStudent = Rule.of({
@@ -64,7 +71,8 @@ const hasIssuedStep = Rule.of({
 
 /**
  * Права на потоки. Создаёт поток ментор школы по списку сборки (администратор
- * без списка — нет, как в legacy); управляет ментор потока или администратор.
+ * без списка — нет, как в legacy); управляет ментор потока или администратор;
+ * правит настройки ментор потока, организатор школы или администратор.
  * Чтение потока открыто всем — `allowAll` в Def UC; материалы по снимку
  * (`canReadContent`) — студенту потока (с любым исходом), его ментору и
  * администратору.
@@ -73,7 +81,7 @@ export const StreamPolicy = PolicyDef.define({
   name: 'stream',
   label: 'Права на потоки',
   description:
-    'Кто создаёт поток — ментор школы; кто управляет потоком — его ментор или администратор; кто читает материалы потока — его студент, ментор или администратор.',
+    'Кто создаёт поток — ментор школы; кто управляет потоком — его ментор или администратор; кто правит настройки и видит кодовое слово — его ментор, организатор школы или администратор; кто читает материалы потока — его студент, ментор или администратор.',
   rules: {
     canCreate,
     canManage: Rule.anyOf(
@@ -83,6 +91,16 @@ export const StreamPolicy = PolicyDef.define({
         denyMessage: 'Недостаточно прав для управления потоком',
       },
       isStreamMentor,
+      isAdmin,
+    ),
+    canEdit: Rule.anyOf(
+      {
+        name: 'canEdit',
+        label: 'Ментор потока, организатор школы или администратор',
+        denyMessage: 'Недостаточно прав для правки потока',
+      },
+      isStreamMentor,
+      isSchoolOrganizer,
       isAdmin,
     ),
     canReadContent: Rule.anyOf(

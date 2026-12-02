@@ -10,6 +10,8 @@ import { StudentGroupOutsiderView } from './manage-stream/student-group-outsider
 import { StudentLeftView } from './manage-stream/student-left.view';
 import { StudentRemovedView } from './manage-stream/student-removed.view';
 import { StudyStalledView } from './manage-stream/study-stalled.view';
+import { StreamCreateView } from './new-stream/stream-create.view';
+import { StreamModulePickView } from './new-stream/stream-module-pick.view';
 import { ProgramLessonView } from './view-stream/program-lesson.view';
 import { ProgramProjectView } from './view-stream/program-project.view';
 import { ProgramStepView } from './view-stream/program-step.view';
@@ -38,5 +40,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StudentLeftView,
   StudentGroupOutsiderView,
   StudentGroupLeftView,
+  StreamModulePickView,
+  StreamCreateView,
   // gen:views
 ]);

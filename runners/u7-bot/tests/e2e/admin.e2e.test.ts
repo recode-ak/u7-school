@@ -220,9 +220,6 @@ describe('E2E: админские экраны бота', () => {
   const textOf = (response: DialogResponse): string =>
     String(response.screen?.text ?? '');
 
-  const notifyOf = (response: DialogResponse): string =>
-    String(response.notify?.text ?? '');
-
   /** Крафтовый адрес с актуальным штампом свежего экрана. */
   async function craft(tgId: number, rawCode: string): Promise<DialogResponse> {
     await transport.handleStart(transport.makeBotContext(tgId));
@@ -266,27 +263,5 @@ describe('E2E: админские экраны бота', () => {
     const all = await transport.press(TG.admin, 'Показать выбывших');
     expect(textOf(all)).toContain('Студенты потока');
     expect(Screen.of(all).texts()).toContain('🔄');
-  });
-
-  test('P5-12: админ — «Создать поток»: визард открыт, UC отказывает в правах', async () => {
-    await transport.handleStart(transport.makeBotContext(TG.admin));
-    await transport.press(TG.admin, 'Инструменты ментора');
-    await transport.press(TG.admin, 'Создать поток');
-
-    const modules = await transport.press(TG.admin, 'Модуль админа');
-    expect(textOf(modules)).toContain('название потока');
-    await transport.press(TG.admin, 'Принять');
-    await transport.press(TG.admin, 'Принять');
-    await transport.sendText(TG.admin, '2026-12-15');
-    for (let i = 0; i < 5; i++) await transport.press(TG.admin, 'Пропустить');
-    await transport.press(TG.admin, 'Пропустить');
-    await transport.press(TG.admin, 'Пропустить');
-    const preview = await transport.press(TG.admin, 'Пропустить');
-    expect(textOf(preview)).toContain('Превью потока');
-
-    const refused = await transport.press(TG.admin, 'Создать');
-
-    expect(refused.notify?.kind).toBe('warn');
-    expect(notifyOf(refused)).toContain('Создать поток может ментор школы');
   });
 });

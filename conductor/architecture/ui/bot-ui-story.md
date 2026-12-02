@@ -100,19 +100,19 @@ rows.push([this.btn('🔙 Назад', this.cbFor('submenu', 'start'))]);
 return this.screen(mdJoin([md`📋 *Мои потоки*`, LEGEND]), this.kb(rows));
 ```
 
-Wizard-шаг (`ask` + обновлённый контекст) — `runners/u7-bot/src/controllers/mentor/stories/create-stream.ts`:
+Ожидание ввода (экран + `awaitInput` с контекстом) — `runners/u7-bot/src/controllers/questionnaire/stories/fill.story.ts`; фабрика `ask()` (`legacy-ui/bot/response-builders.ts`) осталась в ядре, прод-вызовов нет:
 ```typescript
-return this.ask(md`📦 *Выберите модуль курса\:*`, ctx, this.kb(rows));
+const screen = renderActionResponse(response);
+screen.awaitInput = { context: { questionnaireId: qId } };
+return screen;
 ```
 
-Комбинация со снятием ввода (спред) — `runners/u7-bot/src/controllers/mentor/stories/create-stream.ts`:
+Комбинация со снятием ввода (спред) — `runners/u7-bot/src/controllers/questionnaire/stories/invite.story.ts`:
 ```typescript
-if (!context) {
-  return {
-    ...this.warn(md`⚠️ Контекст wizard\\-а потерян\\.`),
-    release: true,
-  };
-}
+return {
+  ...this.screen(md`Анкета пропущена\\.`, this.kb([[buttons.mainMenu()]])),
+  release: true,
+};
 ```
 
 ---

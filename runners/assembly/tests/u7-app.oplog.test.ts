@@ -12,7 +12,10 @@ import {
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
 import {
+  CreateStreamUcDef,
+  EditStreamUcDef,
   EnrollStudentUcDef,
+  GetStreamEnrollmentKeyUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -53,6 +56,8 @@ const SECRET = {
   telegramId: 987654321,
   reviewText: 'REVIEW-SECRET-текст-отзыва-ментору',
   enrollmentKey: 'KEY-SECRET-42',
+  editedKey: 'EDITED-KEY-SECRET-61',
+  createdKey: 'CREATED-KEY-SECRET-73',
   answerCode: 'ANSWER-SECRET-code-77',
   ownerNote: 'OWNER-SECRET-note-55',
 };
@@ -115,6 +120,50 @@ const campaign = {
   version: 0,
 };
 
+/** Опубликованный модуль и урок на диске — снимок для `createStream`. */
+const courseFiles = {
+  modules: [
+    {
+      uuid: MODULE,
+      title: 'Основы JS',
+      description: 'Синтаксис языка',
+      authorId: MENTOR,
+      status: 'published',
+      projects: [
+        {
+          uuid: snapshot[0]?.projectId,
+          title: 'Введение',
+          status: 'published',
+          lessonIds: [snapshot[0]?.lessons[0]?.lessonId],
+        },
+      ],
+      createdAt: T0,
+    },
+  ],
+  lessons: [
+    {
+      uuid: snapshot[0]?.lessons[0]?.lessonId,
+      moduleId: MODULE,
+      title: 'Урок 1',
+      status: 'published',
+      createdAt: T0,
+      stepIds: [STEP],
+      mentorStepIds: [],
+    },
+  ],
+  steps: [
+    {
+      uuid: STEP,
+      moduleId: MODULE,
+      kind: 'text',
+      description: 'Шаг 1',
+      content: 'Текст шага',
+      status: 'published',
+      createdAt: T0,
+    },
+  ],
+};
+
 const env = (dbDir: string): U7AppEnv => ({
   mode: 'test',
   dbDir,
@@ -151,6 +200,13 @@ describe('U7App: в логе операций нет персональных д
     dir = tmp.path;
     await mkdir(join(dir, 'streams'), { recursive: true });
     await mkdir(join(dir, 'peer-review'), { recursive: true });
+    await mkdir(join(dir, 'courses'), { recursive: true });
+    for (const [file, rows] of Object.entries(courseFiles)) {
+      await Bun.write(
+        join(dir, 'courses', `${file}.json`),
+        JSON.stringify(rows),
+      );
+    }
     await Bun.write(
       join(dir, 'streams', 'streams.json'),
       JSON.stringify([enrollingStream]),
@@ -241,6 +297,38 @@ describe('U7App: в логе операций нет персональных д
       testTrace(),
     );
 
+    // Слово потока (Ф2): чтение (выход), правка (вход) и создание (вход) —
+    // метка `F.sensitive` скрывает значение в логе во всех трёх местах.
+    await app.apiApp.dispatch(
+      StreamModuleDef,
+      GetStreamEnrollmentKeyUcDef.command({ streamId: STREAM }),
+      admin,
+      testTrace(),
+    );
+    await app.apiApp.dispatch(
+      StreamModuleDef,
+      EditStreamUcDef.command({
+        streamId: STREAM,
+        enrollmentKey: SECRET.editedKey,
+      }),
+      admin,
+      testTrace(),
+    );
+    await app.apiApp.dispatch(
+      StreamModuleDef,
+      CreateStreamUcDef.command({
+        title: 'Поток JS-3',
+        description: 'Поток с кодовым словом',
+        moduleId: MODULE,
+        startDay: '2099-01-01',
+        enrollmentKey: SECRET.createdKey,
+      }),
+      new UserCaller(
+        userSubject({ uuid: MENTOR, roles: ['GUEST'] }, ['MENTOR']),
+      ),
+      testTrace(),
+    );
+
     lines = await oplogLines(dir);
   });
 
@@ -257,6 +345,9 @@ describe('U7App: в логе операций нет персональных д
       'questionnaire.handleAction',
       'peer-review.createReview',
       'stream.enrollStudent',
+      'stream.getStreamEnrollmentKey',
+      'stream.editStream',
+      'stream.createStream',
     ]) {
       expect(ops, op).toContain(op);
     }
@@ -285,6 +376,8 @@ describe('U7App: в логе операций нет персональных д
     { what: 'telegramId (числом и строкой)', value: String(SECRET.telegramId) },
     { what: 'текст отзыва', value: SECRET.reviewText },
     { what: 'ключ зачисления', value: SECRET.enrollmentKey },
+    { what: 'новое слово в правке потока', value: SECRET.editedKey },
+    { what: 'слово при создании потока', value: SECRET.createdKey },
     { what: 'ownerInfo анкеты', value: SECRET.ownerNote },
   ])('в строках JSONL нет: $what', ({ value }) => {
     for (const line of lines) expect(line).not.toContain(value);

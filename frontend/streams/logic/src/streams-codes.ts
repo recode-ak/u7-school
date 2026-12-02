@@ -6,10 +6,12 @@ import {
   RemoveCandidateScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamCreateScreenDef,
   StreamDetailsScreenDef,
   StreamEnrolledScreenDef,
   StreamEnrollScreenDef,
   StreamLeftScreenDef,
+  StreamModulePickScreenDef,
   StreamProgramScreenDef,
   StreamsUiModuleDef,
   StudentGroupLeftNotificationDef,
@@ -142,6 +144,20 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./manage-stream/student-group-left.ncode')
         ).StudentGroupLeftNotificationCode(),
+    ),
+    CodeLoader.screen(
+      StreamModulePickScreenDef,
+      async () =>
+        new (
+          await import('./new-stream/stream-module-pick.scode')
+        ).StreamModulePickScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamCreateScreenDef,
+      async () =>
+        new (
+          await import('./new-stream/stream-create.scode')
+        ).StreamCreateScreenCode(),
     ),
     // gen:codes
   ]);

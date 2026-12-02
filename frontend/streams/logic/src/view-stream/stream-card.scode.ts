@@ -2,8 +2,10 @@ import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
 import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   GetActiveStudentUcDef,
+  GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
+  StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -18,13 +20,14 @@ import {
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
+  type ActionEditing,
   type ActionSteps,
   Availability,
   type AvailabilityFns,
   type DataOf,
+  type FieldValues,
   type LoadContext,
   ScreenCode,
-  type StepContext,
   type Transition,
 } from 'dmg-ui';
 import { StreamStatusMarks } from '../shared/stream-status';
@@ -33,8 +36,11 @@ import type { StreamsSubject } from '../shared/streams-subject';
 type Card = typeof StreamCardScreenDef;
 
 /** Ответ управления: тот же адрес — экран остаётся и перечитывает данные. */
-const stay = ({ params }: StepContext<Card, undefined>): Transition =>
-  StreamCardScreenDef.at({ streamId: params.streamId });
+const stay = ({
+  params,
+}: {
+  readonly params: { readonly streamId: string };
+}): Transition => StreamCardScreenDef.at({ streamId: params.streamId });
 
 /**
  * Код карточки потока: права, признаки и статус — из ответа `GetStreamUcDef`,
@@ -44,6 +50,13 @@ const stay = ({ params }: StepContext<Card, undefined>): Transition =>
  * @see ./stream-card.scode.test.ts
  */
 export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
+  /** Присланные поля правки: «не прислано» — не менять, `null` — очистить, ключ остаётся. */
+  private static present<T extends object>(values: T): Partial<T> {
+    return Object.fromEntries(
+      Object.entries(values).filter(([, value]) => value !== undefined),
+    ) as Partial<T>;
+  }
+
   override readonly actions: Partial<ActionSteps<Card, StreamsSubject>> = {
     program: {
       done: ({ params }) =>
@@ -92,6 +105,27 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       command: ({ params }) => ({ streamId: params.streamId }),
       done: stay,
     },
+    editDescription: {
+      command: ({ params, input, expectedVersion }) => ({
+        streamId: params.streamId,
+        ...StreamCardScreenCode.present(input),
+        ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      }),
+      done: stay,
+      caught: stay,
+    },
+    editEnrollment: {
+      command: ({ params, input, expectedVersion }) => ({
+        streamId: params.streamId,
+        ...(input.startDate === undefined ? {} : { startDay: input.startDate }),
+        ...(input.enrollmentKey === undefined
+          ? {}
+          : { enrollmentKey: input.enrollmentKey }),
+        ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      }),
+      done: stay,
+      caught: stay,
+    },
     myStreams: { done: () => StreamCardScreenDef.exits.myStreams.with() },
     mainMenu: { done: () => StreamCardScreenDef.exits.mainMenu.with() },
   };
@@ -120,6 +154,14 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       data.canComplete ? Availability.yes() : Availability.hidden(),
     archive: ({ data }) =>
       data.canArchive ? Availability.yes() : Availability.hidden(),
+    editDescription: ({ data }) =>
+      data.canEditDescription ? Availability.yes() : Availability.hidden(),
+    editEnrollment: ({ data }) => {
+      if (data.canEditEnrollment) return Availability.yes();
+      return data.canEditDescription
+        ? Availability.disabled(StreamErrors.ENROLLMENT_FIELDS_LOCKED.label)
+        : Availability.hidden();
+    },
     myStreams: ({ data }) =>
       data.canManage ? Availability.yes() : Availability.hidden(),
   };
@@ -148,6 +190,12 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const facts = await read(ListScopeFactsUcDef, { scopeId: params.streamId });
     const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
 
+    const canSeeKey = value.canEditDescription || value.canEditEnrollment;
+    const key = canSeeKey
+      ? await read(GetStreamEnrollmentKeyUcDef, { streamId: params.streamId })
+      : undefined;
+    const enrollmentKey = key?.ok ? key.value.enrollmentKey : undefined;
+
     const mentorName = mentor.ok ? mentor.value[0]?.name : undefined;
     const activeStreamId = active.ok
       ? active.value.student?.streamId
@@ -162,12 +210,26 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       title: value.title,
       description: value.description,
       ...(mentorName === undefined ? {} : { mentorName }),
-      startDate: value.startDate,
+      startDay: value.startDay,
       studentsCount: members.ok ? (members.value?.students.length ?? 0) : 0,
       statusLabel: StreamStatusMarks.label(value.status),
       ...(module.ok ? { moduleTitle: module.value.title } : {}),
       hasReviews: facts.ok && facts.value.hasReviews,
       isEnrolling: value.isEnrolling,
+      requiresEnrollmentKey: value.requiresEnrollmentKey,
+      version: value.version,
+      ...(value.goal === undefined ? {} : { goal: value.goal }),
+      ...(value.result === undefined ? {} : { result: value.result }),
+      ...(value.rules === undefined ? {} : { rules: value.rules }),
+      ...(value.targetAudience === undefined
+        ? {}
+        : { targetAudience: value.targetAudience }),
+      ...(value.additional === undefined
+        ? {}
+        : { additional: value.additional }),
+      ...(enrollmentKey === undefined ? {} : { enrollmentKey }),
+      canEditDescription: value.canEditDescription,
+      canEditEnrollment: value.canEditEnrollment,
       canManage: value.canManage,
       canActivate: value.canActivate,
       canComplete: value.canComplete,
@@ -175,5 +237,37 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
     });
+  }
+
+  /** Начальные значения форм правки — из данных карточки; нет значения — нет ключа. */
+  override defaults(name: string, data: DataOf<Card>): FieldValues {
+    if (name === 'editDescription') {
+      return StreamCardScreenCode.present({
+        title: data.title,
+        description: data.description,
+        goal: data.goal,
+        result: data.result,
+        rules: data.rules,
+        targetAudience: data.targetAudience,
+        additional: data.additional,
+      });
+    }
+    if (name === 'editEnrollment') {
+      return StreamCardScreenCode.present({
+        startDate: data.startDay,
+        enrollmentKey: data.enrollmentKey,
+      });
+    }
+    return {};
+  }
+
+  /** Версия потока, которую человек видел: её несут обе формы правки (D-57). */
+  override editing(
+    name: string,
+    data: DataOf<Card>,
+  ): ActionEditing | undefined {
+    return name === 'editDescription' || name === 'editEnrollment'
+      ? { version: data.version }
+      : undefined;
   }
 }

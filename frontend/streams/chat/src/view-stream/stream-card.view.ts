@@ -1,4 +1,3 @@
-import { LocalZone } from '@u7-scl/kernel';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
@@ -16,16 +15,19 @@ const cut = (text: string): string => {
     : `${chars.slice(0, DESCRIPTION_LIMIT - 1).join('')}…`;
 };
 
+/** День школы `ГГГГ-ММ-ДД` — строкой `дд.мм.гггг`; время старта не показывается. */
+const formatDay = (day: string): string => day.split('-').reverse().join('.');
+
 /**
- * Карточка потока в беседе: название, описание, ментор, старт одной строкой
- * «дата, время» в зоне места собеседника (D-90), студенты, статус и модуль.
- * Строки ментора и модуля — только когда они есть. Действия и «Назад» —
- * вид и автокнопка беседы.
+ * Карточка потока в беседе: название, описание, ментор, старт — день школы
+ * без времени, студенты, статус и модуль. Строки ментора и модуля — только
+ * когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
+ * — только признак «запись по слову». Действия и «Назад» — вид и
+ * автокнопка беседы.
  */
 export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
-  render: ({ data, context }, kit) => {
+  render: ({ data }, kit) => {
     if (data === undefined) return kit.message(StreamCardScreenDef.label);
-    const zone = LocalZone.of(context.timeZone);
     const text = new TextBuilder()
       .bold(`📋 «${data.title}»`)
       .paragraph()
@@ -35,15 +37,21 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
       text.text(`👤 Ментор: ${data.mentorName}`).line();
     }
     text
-      .text(
-        `📅 Старт: ${zone.formatDate(data.startDate)}, ${zone.formatTime(data.startDate)}`,
-      )
+      .text(`📅 Старт: ${formatDay(data.startDay)}`)
       .line()
       .text(`👥 Студентов: ${data.studentsCount}`)
       .line()
       .text(`📌 Статус: ${data.statusLabel}`);
     if (data.moduleTitle !== undefined) {
       text.line().text(`📚 Модуль: «${data.moduleTitle}»`);
+    }
+    const mayEdit = data.canEditDescription || data.canEditEnrollment;
+    if (mayEdit && data.enrollmentKey !== undefined) {
+      text.line().text(`🔑 Кодовое слово: «${data.enrollmentKey}»`);
+    } else if (mayEdit && !data.requiresEnrollmentKey) {
+      text.line().text('🔑 Кодовое слово: не задано');
+    } else if (!mayEdit && data.requiresEnrollmentKey) {
+      text.line().text('🔑 Запись по кодовому слову');
     }
     return kit.message(text.build());
   },

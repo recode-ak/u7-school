@@ -251,95 +251,11 @@ describe('E2E: Ментор — управление студентами', () =
       .find((b) => b.text.includes('Назад к списку'));
     expect(backBtn).toBeDefined();
   });
-
-  // ── Создание потока (S09 wizard) ──
-
-  describe('Создание потока (wizard)', () => {
-    test('полный цикл: меню → wizard (все шаги) → поток создан', async () => {
-      await transport.handleStart(transport.makeBotContext(tgId));
-
-      // 1-2. Инструменты ментора → Создать поток (шаг 0: выбор модуля)
-      await transport.press(tgId, 'Инструменты ментора');
-      await transport.press(tgId, 'Создать поток');
-      const step0 = lastScreen(transport, tgId);
-      expect(String(step0.text)).toContain('Выберите модуль');
-      expect(
-        step0.keyboard?.rows
-          .flat()
-          .some((b) => b.text.includes('JavaScript Основы')),
-      ).toBe(true);
-
-      // Шаг 1: название
-      await transport.press(tgId, 'JavaScript Основы');
-      const step1 = lastScreen(transport, tgId);
-      expect(String(step1.text)).toContain('название потока');
-
-      // Принимаем название
-      await transport.press(tgId, 'Принять');
-      const step2 = lastScreen(transport, tgId);
-      expect(String(step2.text)).toContain('описание потока');
-
-      // Шаг 2: вводим описание вручную
-      const step3 = await transport.handleMessage(
-        transport.makeBotContext(tgId, { text: 'E2E Тестовый Поток' }),
-      );
-      expect(String(step3.screen?.text)).toContain('дату старта');
-
-      // Шаг 3: вводим дату
-      const step4 = await transport.handleMessage(
-        transport.makeBotContext(tgId, { text: '2026-12-15' }),
-      );
-      expect(String(step4.screen?.text)).toContain('Цель');
-
-      // Шаги 4-8: пропускаем все необязательные поля
-      for (let i = 0; i < 5; i++) {
-        await transport.press(tgId, 'Пропустить');
-      }
-      expect(String(lastScreen(transport, tgId).text)).toContain('Telegram');
-
-      // Шаг 9: группа (ID) — пропускаем
-      await transport.press(tgId, 'Пропустить');
-      expect(String(lastScreen(transport, tgId).text)).toContain('инвайт');
-
-      // Шаг 10: инвайт-ссылка — пропускаем
-      await transport.press(tgId, 'Пропустить');
-      expect(String(lastScreen(transport, tgId).text)).toContain(
-        'кодовое слово',
-      );
-
-      // Шаг 11: кодовое слово — пропускаем → превью
-      const previewResp = await transport.press(tgId, 'Пропустить');
-      const preview = String(previewResp.screen?.text);
-      expect(preview).toContain('Превью потока');
-      expect(preview).toContain('JavaScript Основы');
-      expect(preview).toContain('E2E Тестовый Поток');
-
-      // Подтверждаем: поток создан, ввод освобождён
-      const finalResp = await transport.press(tgId, 'Создать');
-      expect(String(finalResp.screen?.text)).toContain('успешно создан');
-      expect(finalResp.release).toBe(true);
-    });
-
-    test('отмена создания потока', async () => {
-      await transport.handleStart(transport.makeBotContext(tgId));
-      await transport.press(tgId, 'Инструменты ментора');
-      await transport.press(tgId, 'Создать поток');
-      const step0 = lastScreen(transport, tgId);
-      expect(String(step0.text)).toContain('Выберите модуль');
-
-      // Отменяем (/cancel — команда pipe: активная стори стопается)
-      const cancelResp = await transport.handleCancel(
-        transport.makeBotContext(tgId),
-      );
-      expect(cancelResp.notify?.text).toContain('отменено');
-      expect(cancelResp.release).toBe(true);
-    });
-  });
 });
 
 // ═══════════════════════════════════════════════════════════════════════
 // Экранные ветки инструментов ментора (подменю, список потоков, программа,
-// детали, wizard создания) — на производном мире со всеми статусами потоков.
+// детали) — на производном мире со всеми статусами потоков.
 // ═══════════════════════════════════════════════════════════════════════
 
 const MGMT_ANCHOR = new Date('2026-10-01T12:00:00.000Z');
@@ -490,21 +406,9 @@ const MGMT_WORLD: WorldDefinition = {
   ],
 };
 
-/** Мир без опубликованных модулей — шаг 0 wizard-а «Создать поток». */
-const MGMT_NO_MODULES_WORLD: WorldDefinition = {
-  ...MGMT_WORLD,
-  name: 'mentor-mgmt-no-modules',
-  description: 'Тот же мир без курсов: wizard не находит модулей',
-  courses: [],
-  streams: [],
-  students: [],
-};
-
 describe('E2E: инструменты ментора — экранные ветки', () => {
   let app: TestApp;
   let transport: TestBotTransport;
-  let emptyApp: TestApp;
-  let emptyTransport: TestBotTransport;
 
   beforeAll(async () => {
     app = await createTestApp('mentor-mgmt-screens', MGMT_WORLD);
@@ -514,25 +418,14 @@ describe('E2E: инструменты ментора — экранные вет
       new LearningController(),
       new MentorController(),
     ]);
-    emptyApp = await createTestApp(
-      'mentor-mgmt-no-modules',
-      MGMT_NO_MODULES_WORLD,
-    );
-    emptyTransport = createTestBotTransport(emptyApp, [
-      new AppController(SCHOOL_GROUP_URL),
-      new LearningController(),
-      new MentorController(),
-    ]);
   });
 
   beforeEach(() => {
     transport.reset();
-    emptyTransport.reset();
   });
 
   afterAll(async () => {
     await app.cleanup();
-    await emptyApp.cleanup();
   });
 
   // ── Хелперы ──
@@ -661,84 +554,9 @@ describe('E2E: инструменты ментора — экранные вет
     }
   });
 
-  // ── Wizard создания потока: отказы ──
+  // ── /cancel вне диалога ──
 
-  test('P4-38: wizard без опубликованных модулей — «Нет доступных модулей»', async () => {
-    await emptyTransport.handleStart(
-      emptyTransport.makeBotContext(MGMT_TG.mentor),
-    );
-    await emptyTransport.press(MGMT_TG.mentor, 'Инструменты ментора');
-    const response = await emptyTransport.press(
-      MGMT_TG.mentor,
-      'Создать поток',
-    );
-
-    expect(String(response.screen?.text)).toContain('Нет доступных модулей');
-    expect(String(response.screen?.text)).toContain('опубликованных модулей');
-  });
-
-  /** Wizard до экрана подтверждения: модуль, название, описание, дата, пропуски. */
-  async function wizardToPreview(
-    tgId: number,
-    dateText: string,
-  ): Promise<DialogResponse> {
-    await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Инструменты ментора');
-    await transport.press(tgId, 'Создать поток');
-    const step1 = await transport.press(tgId, 'Модуль ментора');
-    expect(textOf(step1)).toContain('название потока');
-    await transport.press(tgId, 'Принять');
-    await transport.press(tgId, 'Принять');
-    await transport.sendText(tgId, dateText);
-    for (let i = 0; i < 5; i++) await transport.press(tgId, 'Пропустить');
-    await transport.press(tgId, 'Пропустить');
-    await transport.press(tgId, 'Пропустить');
-    return transport.press(tgId, 'Пропустить');
-  }
-
-  test('P4-48: wizard с неверной датой — «Некорректная дата» на шаге 3, поток не создан', async () => {
-    const tgId = MGMT_TG.mentor;
-    await transport.handleStart(transport.makeBotContext(tgId));
-    await transport.press(tgId, 'Инструменты ментора');
-    await transport.press(tgId, 'Создать поток');
-    await transport.press(tgId, 'Модуль ментора');
-    await transport.press(tgId, 'Принять');
-    await transport.press(tgId, 'Принять');
-
-    const refused = await transport.sendText(tgId, 'не-дата');
-
-    expect(textOf(refused)).toContain('Некорректная дата');
-    expect(textOf(refused)).not.toContain('Превью потока');
-    // Остались на шаге 3: пропуск даты не нужен, валидная дата принимается
-    const accepted = await transport.sendText(tgId, '2026-12-15');
-    expect(textOf(accepted)).not.toContain('Некорректная дата');
-  });
-
-  test('P4-50: устаревшая кнопка «Создать» после снятия ввода — «Контекст потерян»', async () => {
-    const preview = await wizardToPreview(MGMT_TG.mentor, '2026-12-15');
-    expect(textOf(preview)).toContain('Превью потока');
-
-    // /cancel отпускает диалог: ввод (и контекст wizard-а) снят, экран — меню
-    const cancelled = await transport.handleCancel(
-      transport.makeBotContext(MGMT_TG.mentor),
-    );
-    expect(notifyOf(cancelled)).toContain('Создание потока отменено');
-
-    // Кнопка «✅ Создать» со старого экрана, но с актуальным штампом диалога
-    const stale = await transport.pressRaw(
-      MGMT_TG.mentor,
-      'mentor:create-stream:confirm',
-    );
-
-    expect(stale.notify?.kind).toBe('warn');
-    // В тексте MarkdownV2 дефис экранирован: `wizard\-а`
-    expect(notifyOf(stale)).toContain('Контекст wizard');
-    expect(notifyOf(stale)).toContain('потерян');
-    expect(notifyOf(stale)).toContain('Начните заново');
-    expect(stale.release).toBe(true);
-  });
-
-  test('P4-52: /cancel без активного wizard — короткое меню без реплики об отмене', async () => {
+  test('P4-52: /cancel без активного диалога — короткое меню', async () => {
     await transport.handleStart(transport.makeBotContext(MGMT_TG.mentor));
 
     const response = await transport.handleCancel(
@@ -746,7 +564,6 @@ describe('E2E: инструменты ментора — экранные вет
     );
 
     expect(textOf(response)).toContain('Главное меню');
-    expect(notifyOf(response)).not.toContain('Создание потока отменено');
   });
 
   // P4-49: ветка стори недостижима — бот принимает только текстовые

@@ -5,9 +5,12 @@ import {
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
   DropStudentUcDef,
+  EditStreamUcDef,
   GetActiveStudentUcDef,
+  GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
+  StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -17,6 +20,17 @@ import * as v from 'valibot';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { StreamCardFields } from '../shared/stream-data';
+import {
+  STREAM_ADDITIONAL_SCHEMA,
+  STREAM_AUDIENCE_SCHEMA,
+  STREAM_DESCRIPTION_SCHEMA,
+  STREAM_GOAL_SCHEMA,
+  STREAM_KEY_EDIT_SCHEMA,
+  STREAM_RESULT_SCHEMA,
+  STREAM_RULES_SCHEMA,
+  STREAM_START_DAY_SCHEMA,
+  STREAM_TITLE_SCHEMA,
+} from '../shared/stream-form';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
@@ -25,8 +39,8 @@ const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
 const OTHER_STREAM = 'e1a2b3c4-5555-4a5b-8c6d-7e8f90a1b205';
 const STUDENT_RECORD = 'e1a2b3c4-6666-4a5b-8c6d-7e8f90a1b206';
 
-/** Старт потока примеров: 01.09.2026 09:00 UTC. */
-const START = Date.UTC(2026, 8, 1, 9, 0);
+/** День старта потока примеров. */
+const START_DAY = '2026-09-01';
 
 /** Поля карточки потока примеров. */
 const CARD = {
@@ -34,16 +48,20 @@ const CARD = {
   description:
     'Девять недель практики: от синтаксиса до первого проекта в команде.',
   mentorName: 'Алексей Ментор',
-  startDate: START,
+  startDay: START_DAY,
   studentsCount: 8,
   statusLabel: '🔵 Идёт обучение',
   moduleTitle: 'Fullstack JavaScript',
   hasReviews: true,
   isEnrolling: false,
+  requiresEnrollmentKey: false,
   canManage: false,
   canActivate: false,
   canComplete: false,
   canArchive: false,
+  canEditDescription: false,
+  canEditEnrollment: false,
+  version: 3,
 } as const;
 
 /**
@@ -71,6 +89,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     GetModuleUcDef,
     ListScopeFactsUcDef,
     GetActiveStudentUcDef,
+    GetStreamEnrollmentKeyUcDef,
   ],
   data: v.object(StreamCardFields),
   actions: {
@@ -145,6 +164,33 @@ export const StreamCardScreenDef = ScreenDef.define({
           'Поток будет скрыт из витрины. Студенты потеряют доступ к обучению.',
       },
     },
+    editDescription: {
+      label: '✏️ Описание',
+      description:
+        'Правка названия и текстов потока: описание, цель, результат, правила, аудитория, дополнительно. Недоступна в архиве.',
+      hint: 'Название, описание, цель, результат, правила, аудитория и «Дополнительно»',
+      uc: EditStreamUcDef,
+      input: v.object({
+        title: v.optional(STREAM_TITLE_SCHEMA),
+        description: v.optional(STREAM_DESCRIPTION_SCHEMA),
+        goal: STREAM_GOAL_SCHEMA,
+        result: STREAM_RESULT_SCHEMA,
+        rules: STREAM_RULES_SCHEMA,
+        targetAudience: STREAM_AUDIENCE_SCHEMA,
+        additional: STREAM_ADDITIONAL_SCHEMA,
+      }),
+    },
+    editEnrollment: {
+      label: '✏️ Набор',
+      description:
+        'Правка дня старта и кодового слова потока; только пока идёт набор.',
+      hint: 'Дата старта и кодовое слово — до старта потока',
+      uc: EditStreamUcDef,
+      input: v.object({
+        startDate: v.optional(STREAM_START_DAY_SCHEMA),
+        enrollmentKey: STREAM_KEY_EDIT_SCHEMA,
+      }),
+    },
     myStreams: {
       label: '📋 Мои потоки',
       description: 'Список потоков ментора.',
@@ -156,7 +202,13 @@ export const StreamCardScreenDef = ScreenDef.define({
       hint: 'Вернуться в главное меню и выбрать другой раздел',
     },
   },
-  catches: [StudentErrors.NOT_STUDYING, StudentErrors.NOT_FOUND],
+  catches: [
+    StudentErrors.NOT_STUDYING,
+    StudentErrors.NOT_FOUND,
+    { error: StreamErrors.START_IN_PAST, field: 'startDate' },
+    StreamErrors.ENROLLMENT_FIELDS_LOCKED,
+    StreamErrors.ARCHIVED_READONLY,
+  ],
   exits: {
     students: {
       label: 'К студентам',
@@ -213,16 +265,47 @@ export const StreamCardScreenDef = ScreenDef.define({
     mentor: {
       label: 'Ментор потока',
       description:
-        'Права управления: запуск, завершение, архив и «Мои потоки»; записи нет.',
+        'Права управления: запуск, «✏️ Описание», «✏️ Набор» и «Мои потоки»; слово потока на карточке; записи нет.',
       params: { streamId: STREAM },
       data: {
         ...CARD,
         statusLabel: '🟡 Набор открыт',
         isEnrolling: true,
+        requiresEnrollmentKey: true,
+        enrollmentKey: 'зимний-набор',
         canManage: true,
         canActivate: true,
         canComplete: false,
         canArchive: false,
+        canEditDescription: true,
+        canEditEnrollment: true,
+      },
+    },
+    organizer: {
+      label: 'Организатор школы',
+      description:
+        'Вправе править поток, но не управлять им: «✏️ Описание» и «✏️ Набор», слово не задано, запуска нет.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        statusLabel: '🟡 Набор открыт',
+        isEnrolling: true,
+        canEditDescription: true,
+        canEditEnrollment: true,
+      },
+    },
+    started: {
+      label: 'Поток идёт, правка',
+      description:
+        'Набор закрыт: «✏️ Описание» доступно, «✏️ Набор» отключена с причиной.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        requiresEnrollmentKey: true,
+        enrollmentKey: 'зимний-набор',
+        canManage: true,
+        canComplete: true,
+        canEditDescription: true,
       },
     },
     longDescription: {

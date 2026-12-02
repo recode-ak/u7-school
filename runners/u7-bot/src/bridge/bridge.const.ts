@@ -8,9 +8,11 @@ import {
   SchoolHubScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamCreateScreenDef,
   StreamEnrolledScreenDef,
   StreamInviteScreenDef,
   StreamLeftScreenDef,
+  StreamModulePickScreenDef,
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
@@ -143,6 +145,14 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
       ['myStreams', () => Routes.mentor.myStreams],
       ['mainMenu', toMainMenu],
     ]),
+  ],
+  [
+    ids.screen(StreamModulePickScreenDef),
+    new Map([['myStreams', () => Routes.mentor.myStreams]]),
+  ],
+  [
+    ids.screen(StreamCreateScreenDef),
+    new Map([['myStreams', () => Routes.mentor.myStreams]]),
   ],
   [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StreamEnrolledScreenDef), new Map([['mainMenu', toMainMenu]])],

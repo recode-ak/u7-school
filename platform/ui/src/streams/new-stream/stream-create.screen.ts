@@ -1,0 +1,112 @@
+import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import {
+  CreateStreamUcDef,
+  StreamErrors,
+} from '@u7-scl/domain/stream/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import {
+  STREAM_KEY_SCHEMA,
+  STREAM_START_DAY_SCHEMA,
+  STREAM_TITLE_SCHEMA,
+} from '../shared/stream-form';
+import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
+import { StreamModulePickScreenDef } from './stream-module-pick.screen';
+
+const MODULE = 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207';
+
+/**
+ * Форма нового потока по выбранному модулю: название (по умолчанию — название
+ * модуля), день старта и кодовое слово. Остальные шесть полей — описание, цель,
+ * результат, правила, аудитория и «Дополнительно» — берёт из модуля код экрана,
+ * без вопроса человеку. День уходит в `createStream` как есть: в момент его
+ * переводит домен по зоне школы, экран зон не знает. Отказ «старт в
+ * прошлом» ложится на поле даты.
+ *
+ * @see ./new-stream.story.ts
+ */
+export const StreamCreateScreenDef = ScreenDef.define({
+  name: 'streamCreate',
+  label: '📝 Новый поток',
+  description:
+    'Форма нового потока по модулю: название, день старта и кодовое слово; остальное поток берёт из модуля.',
+  hint: 'Название, дата старта и кодовое слово — остальное из модуля',
+  params: v.strictObject({ moduleId: F.uuid('модуля потока') }),
+  reads: [GetModuleUcDef],
+  data: v.object({
+    moduleTitle: v.pipe(v.string(), v.description('Название модуля потока')),
+    description: v.pipe(
+      v.string(),
+      v.description('Описание модуля — описание потока'),
+    ),
+    goal: v.optional(v.pipe(v.string(), v.description('Цель модуля'))),
+    result: v.optional(v.pipe(v.string(), v.description('Результат модуля'))),
+    rules: v.optional(v.pipe(v.string(), v.description('Правила модуля'))),
+    targetAudience: v.optional(
+      v.pipe(v.string(), v.description('Аудитория модуля')),
+    ),
+    additional: v.optional(
+      v.pipe(v.string(), v.description('Дополнительная информация модуля')),
+    ),
+  }),
+  actions: {
+    create: {
+      label: '📝 Создать поток',
+      description:
+        'Создаёт поток в наборе по модулю; поля модуля переносятся без вопроса.',
+      hint: 'Название, дата старта и кодовое слово — остальное возьму из модуля',
+      uc: CreateStreamUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
+      input: v.object({
+        title: STREAM_TITLE_SCHEMA,
+        startDate: STREAM_START_DAY_SCHEMA,
+        enrollmentKey: STREAM_KEY_SCHEMA,
+      }),
+    },
+    otherModule: {
+      label: '⬅️ Другой модуль',
+      description: 'Возврат к выбору модуля; введённое пропадает.',
+      hint: 'Выбрать другой модуль — введённое пропадёт',
+      to: (): readonly AnyScreenDef[] => [StreamModulePickScreenDef],
+    },
+    myStreams: {
+      label: '📋 Мои потоки',
+      description: 'Список потоков ментора.',
+      hint: 'Вернуться к списку своих потоков',
+    },
+  },
+  primary: 'create',
+  catches: [{ error: StreamErrors.START_IN_PAST, field: 'startDate' }],
+  exits: {
+    myStreams: {
+      label: 'К моим потокам',
+      description: 'Ментор отказался от нового потока и пошёл к своим потокам.',
+    },
+  },
+  examples: {
+    full: {
+      label: 'Модуль с описанием',
+      description: 'Модуль заполнен целиком: поля переносятся в поток.',
+      params: { moduleId: MODULE },
+      data: {
+        moduleTitle: 'Fullstack JavaScript',
+        description: 'От синтаксиса до первого проекта в команде.',
+        goal: 'Научиться делать веб-приложения целиком.',
+        result: 'Готовый проект в портфолио.',
+        rules: 'Два занятия в неделю, домашние задания обязательны.',
+        targetAudience: 'Начинающие разработчики.',
+        additional: 'Нужен свой ноутбук.',
+      },
+    },
+    bare: {
+      label: 'Модуль без дополнительных полей',
+      description: 'Заполнены только название и описание модуля.',
+      params: { moduleId: MODULE },
+      data: {
+        moduleTitle: 'Fullstack JavaScript',
+        description: 'От синтаксиса до первого проекта в команде.',
+      },
+    },
+  },
+});
