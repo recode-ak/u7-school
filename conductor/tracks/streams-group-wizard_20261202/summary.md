@@ -17,16 +17,31 @@
 
 | Фаза | Шаг | Роль, модель | Отклонение |
 |---|---|---|---|
+| Ф1 | бриф | `dmg-tech-lead` Sonnet | принят; В-1, В-2 — решены по Р-8, Р-9 spec, В-3 — в Ф8 |
+| Ф1 | red | `dmg-test-designer` Sonnet | ~46 тестов, 20 red; п. 7 «одно сообщение» — на уровне сборки (доставка — в раннере) |
+| Ф1 | реализация | `migrator` flash — $0.24, 164 хода | 0 эскалаций; попутно — мёртвый импорт `KbButton` |
+| Ф1 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | `error` нет; 5 warn ревью + 1 warn аудита |
+| Ф1 | правки ревью | `migrator` flash — $0.12, 67 ходов | эскалация: `arch:check` красный из-за Корня новой записи `C-DEBT-65` (ошибка оркестратора) — исправлено; ссылку трека в `school.md` автор снял ради grep — возвращена |
 
 ## Расход DeepSeek
 
 | Фаза | flash, $ |
 |---|---|
+| Ф1 | 0.36 (реализация 0.24, правки 0.12) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
 | Тест | Что защищал | Где покрыто / почему не нужно |
 |---|---|---|
+| Ф1: `invariants.test.ts` `MENTOR_ROLE_MISMATCH` + инвариант миров | ментор потока в мире обязан иметь роль MENTOR | роль записи — не право (Р-8); «ментор неизвестен» — `STREAM_MENTOR_NOT_FOUND` |
+| Ф1: `world-check.test.ts` «несколько нарушений» | два инварианта сразу | переписан на `STREAM_MENTOR_NOT_FOUND` + `CAMPAIGN_WINDOW_INVALID` |
+| Ф1: `stream.policy.test.ts` `canCreate` «ментор (роль) — allowed» | роль MENTOR как право создания | «ментор школы — allowed» + «MENTOR вне списка — denied» |
+| Ф1: `module.policy.test.ts` `canReadStepBody` «ментор (роль) — allowed» | роль MENTOR как право на тело шага | «ментор школы» / «MENTOR вне списка — denied» / «организатор — denied» |
+| Ф1: `student.policy.test.ts` ×4 `who(…,'MENTOR')` | права ментора потока | субъект GUEST по uuid — проверка та же (политика смотрит `mentorId`) |
+| Ф1: `list-stream-group-recipients.uc.test.ts` «оба», «ментор = организатор», «пусто» | правила получателей | `stream-group-recipients.dqs.test.ts`; за UC — чтение потока, организаторы из зависимости, отказ не-system |
+| Ф1: `u7-app.school.test.ts` «разные люди — два сообщения», «организаторы порта — источник» | сочетание списков, порт | DQS; тест «порт school переопределяет…» и UC-тест; сквозной «одно сообщение» оставлен |
+| Ф1: `u7-caller-resolver.school.test.ts` организатор и `resolveByTelegramId` через `U7App` | выжимка в обоих входах | `school-roster.test.ts`; тест с подменой api на оба входа — в `u7-caller-resolver.test.ts` |
+| Ф1: `school-roster.test.ts` «менторы в организаторы не попадают», «пустые списки» | границы списков | `toEqual` теста `organizerIds` и «посторонний — без ролей» |
 
 ## Решения без ответа (Автопилот, п. 8)
 
