@@ -37,8 +37,3 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
-
----
-
-- [~] **Track: `dmg-ui`: форма — каналонезависимое ядро (создание и правка), мастер чата, форма web; другой репо, подъём тега — после `streams-dmg-ui`**
-*Link: [./tracks/dmg-ui-form_20261128/](./tracks/dmg-ui-form_20261128/)*
