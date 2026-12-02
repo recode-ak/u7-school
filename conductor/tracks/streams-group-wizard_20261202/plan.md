@@ -30,7 +30,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ## Фаза 1: Роли школы
 
-- [ ] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); `dmg-ui`: `bun run check`, `bun run smoke`, версия и `git describe`; числа — в `summary.md`
+- [x] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); `dmg-ui`: `bun run check`, `bun run smoke`, версия и `git describe`; числа — в `summary.md` `176e60b`
 - [ ] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet; приёмка Opus) — `slices/f1.md`
     - [ ] свойства школы в сборке (Р-14): менторы и организаторы по uuid в коде, срок жизни темы, срок пересмотра; `SCHOOL_MENTOR_IDS` и тестовая подстановка уходят
     - [ ] выжимка «роль в школе» в субъекте; политики `stream` — по ней, роль MENTOR пользователя для прав не читается (Р-8)
