@@ -53,11 +53,11 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] UC «изменить поток» (Р-19): поля, `expectedVersion`, ограничения по статусу — Нурболат: все поля, защита по статусу инвариантом, две кнопки «Описание» / «Набор» (бриф П-5)
     - [x] вход мастера из старого `mentor` (выход моста), выход карточки «К моим потокам» (Р-18)
     - [x] `createStream` без `telegramGroupId`/`telegramGroupInvite` на входе (поля в состоянии — до Ф8)
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): `START_IN_PAST` на поле `startDate`; UC правки — права, инвариант «статус × поле», «Ничего не изменилось», конфликт версии; query слова — ментор потока, организатор, ADMIN видят, студент и гость — нет; маска слова в логе и oplog; мастер модуль → форма → карточка; нет модулей — действие отключено с причиной; кнопки «✏️ Описание» / «✏️ Набор» только у управляющего
-- [ ] Task: Реализация — домен и прикладной слой (flash), экраны `platform/ui/src/streams`, `frontend/streams` (Sonnet `dmg-ui-author`); примеры и снимки (ФР-11)
-- [ ] Task: Удаление старого мастера (`migrator` flash): `create-stream.ts` и тесты, коды моста `mentor`; удалённые проверки — строками TST-08 в `summary.md`
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): слово — запись, карточка, лог, oplog, снимок беседы
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Мастер и правка потока' (Protocol in workflow.md)
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): `START_IN_PAST` на поле `startDate`; UC правки — права, инвариант «статус × поле», «Ничего не изменилось», конфликт версии; query слова — ментор потока, организатор, ADMIN видят, студент и гость — нет; маска слова в логе и oplog; мастер модуль → форма → карточка; нет модулей — действие отключено с причиной; кнопки «✏️ Описание» / «✏️ Набор» только у управляющего `aef025d`
+- [x] Task: Реализация — домен и прикладной слой (flash), экраны `platform/ui/src/streams`, `frontend/streams` (Sonnet `dmg-ui-author`); примеры и снимки (ФР-11) `aef025d`
+- [x] Task: Удаление старого мастера (`migrator` flash): `create-stream.ts` и тесты, коды моста `mentor`; удалённые проверки — строками TST-08 в `summary.md` `aef025d`
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): слово — запись, карточка, лог, oplog, снимок беседы `aef025d`
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Мастер и правка потока' (Protocol in workflow.md)
 
 **Приёмка Ф2 (spec 1, 2, 2а, часть 10):** `git grep CreateStreamStory -- . ':!conductor'` пуст; тесты отказа на поле, «Ничего не изменилось», конфликта версии, видимости слова зелёные; поля модуля переносятся в поток; `check`, `graph` зелёные.
 

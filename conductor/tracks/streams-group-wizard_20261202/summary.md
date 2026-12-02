@@ -22,12 +22,20 @@
 | Ф1 | реализация | `migrator` flash — $0.24, 164 хода | 0 эскалаций; попутно — мёртвый импорт `KbButton` |
 | Ф1 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | `error` нет; 5 warn ревью + 1 warn аудита |
 | Ф1 | правки ревью | `migrator` flash — $0.12, 67 ходов | эскалация: `arch:check` красный из-за Корня новой записи `C-DEBT-65` (ошибка оркестратора) — исправлено; ссылку трека в `school.md` автор снял ради grep — возвращена |
+| Ф2 | бриф | `dmg-tech-lead` Sonnet, `dmg-ux` flash — $0.12 | приёмка П-1…П-10; П-5 — решение Нурболата (правка всех полей, две кнопки) |
+| Ф2 | red | `dmg-test-designer` Sonnet `high` | правил фикстуры, отданные авторам (без них red не собирался) — принято |
+| Ф2 | домен + прикладной | `dmg-api-author` flash — $0.24 + $0.03 (`visible`) | `SchoolDay.momentOf` с `throw` — снят по ревью |
+| Ф2 | UI | `dmg-ui-author` Sonnet | эскалация UI-12 (`visible: false` у трёх UC — пропуск брифа); новая `entries.newStream` ради достижимости графа |
+| Ф2 | удаление | `migrator` flash — $0.11 | 0 эскалаций |
+| Ф2 | ревью, аудит | `dmg-reviewer` Opus `high`, `dmg-security-auditor` Opus | `error` нет; 6 warn ревью + 2 warn аудита — все исправлены |
+| Ф2 | правки ревью | `dmg-api-author` flash — $0.17, `dmg-ui-author` Sonnet | 0 эскалаций |
 
 ## Расход DeepSeek
 
 | Фаза | flash, $ |
 |---|---|
 | Ф1 | 0.36 (реализация 0.24, правки 0.12) |
+| Ф2 | 0.67 (ux 0.12, домен+прикладной 0.27, удаление 0.11, правки 0.17) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -42,8 +50,28 @@
 | Ф1: `u7-app.school.test.ts` «разные люди — два сообщения», «организаторы порта — источник» | сочетание списков, порт | DQS; тест «порт school переопределяет…» и UC-тест; сквозной «одно сообщение» оставлен |
 | Ф1: `u7-caller-resolver.school.test.ts` организатор и `resolveByTelegramId` через `U7App` | выжимка в обоих входах | `school-roster.test.ts`; тест с подменой api на оба входа — в `u7-caller-resolver.test.ts` |
 | Ф1: `school-roster.test.ts` «менторы в организаторы не попадают», «пустые списки» | границы списков | `toEqual` теста `organizerIds` и «посторонний — без ролей» |
+| Ф2: `create-stream.test.ts` (52) и файл старого мастера | выбор модуля, шаги диалога, разбор даты, поля группы, превью, `confirm` → UC, `/cancel` | `stream-module-pick`/`stream-create.scode.test.ts`, `school-day.test.ts`, `stream.rules.test.ts`, `stream.input.test.ts`, `create-stream.uc.test.ts`, e2e `streams-create`; поля группы и превью отменены (Р-3, Р-15); устройство старого диалога — ядро формы `dmg-ui` |
+| Ф2: `mentor-management.e2e` «полный цикл», «отмена», P4-38, P4-48, P4-50 | старый мастер сквозной, «нет модулей», неверная дата, устаревший `confirm` | e2e `streams-create`, `stream-module-pick.scode.test.ts` (ТЕКСТ-3), `stream-create.scode.test.ts`; контекст старого диалога отменён |
+| Ф2: `admin.e2e` P5-12 | ADMIN — отказ создания | e2e `streams-create` (ADMIN вне списка — отказ UC) |
+| Ф2: `transport.e2e` P1-53, `questionnaire-ux.e2e` «чужой флоу» | уведомление и переход при ожидающем вводе | переписаны на `tests/helpers/waiting-input.story.ts` — предмет сохранён |
+| Ф2: `create-stream.test.ts` `confirm` «…T23:59 → 18:59Z», «дата без времени → полночь» | перевод «дата+время → момент» | `school-day.test.ts`, `create-stream.uc.test.ts` |
+| Ф2: `stream.errors.test.ts` «коды с префиксом агрегата» | префикс `STREAM_*` | поведение `ErrorDef` фреймворка |
+| Ф2: `stream.policy.test.ts` `canEdit` × 4 статуса | право не зависит от статуса | один случай; зависимость от статуса — `stream.ar.can.test.ts` |
+| Ф2: `open-school-bot.preview.test.ts` «строка старта без времени» | формат старта | `stream-card.view.test.ts`, снимок примеров, e2e |
 
 ## Решения без ответа (Автопилот, п. 8)
 
 | Вопрос | Варианты | Выбран и почему | Как переиграть |
 |---|---|---|---|
+
+## Хвосты приёмки — к разбору в конце трека
+
+| Фаза | Пункт | Куда предлагается |
+|---|---|---|
+| Ф2 | `getStream` отдаёт и `startDate`, и `startDay` — убрать `startDate` из выхода, когда уйдут читатели (киты курсов и отзывов, карточка курсов) | Ф8 или долг |
+| Ф2 | `getStream` отдаёт `telegramGroupInvite` (`F.sensitive`) любому, в т. ч. гостю (давно, вне diff) | Ф8 вместе с удалением `telegramGroup*` |
+| Ф2 | текст `INPUT_VALIDATION` несёт присланное значение, в т. ч. в поле `F.sensitive` (ответ и oplog) | `discussion.md` `dmg-core` |
+| Ф2 | grit DOM-12 срабатывает на поле формы `dmg-ui` вида `date` (`v.isoDate`) — каждое требует `biome-ignore` | `discussion.md` `dmg-core`/`dmg-ui` |
+| Ф2 | ID брифа (`П-n`, `Р-n`) в рабочем коде — ловить машинно, как `TR-NN` (CODE-04) | проверка проекта |
+| Ф2 | ID брифов прежних треков в старых тестах (`abandonment-recipients.dqs.test.ts:7`, `get-active-student.uc.test.ts:71`, `snapshot-draft-compat.test.ts:33`, `streams-enroll.e2e.test.ts:311`, `peer-review-bridge.e2e.test.ts`, `frontend/streams` — `enroll-in-stream`, `program-tree`, `step-body`) | мелкая правка |
+| Ф2 | `mdInlineCode` (`runners/u7-bot/src/shared/markdown.ts`) без прод-вызовов после удаления мастера | мелкая правка |
