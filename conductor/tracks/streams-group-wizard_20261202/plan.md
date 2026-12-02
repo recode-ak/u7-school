@@ -31,7 +31,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 ## Фаза 1: Роли школы
 
 - [x] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); `dmg-ui`: `bun run check`, `bun run smoke`, версия и `git describe`; числа — в `summary.md` `176e60b`
-- [ ] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet; приёмка Opus) — `slices/f1.md`
+- [~] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet; приёмка Opus) — `slices/f1.md`
     - [ ] свойства школы в сборке (Р-14): менторы и организаторы по uuid в коде, срок жизни темы, срок пересмотра; `SCHOOL_MENTOR_IDS` и тестовая подстановка уходят
     - [ ] выжимка «роль в школе» в субъекте; политики `stream` — по ней, роль MENTOR пользователя для прав не читается (Р-8)
     - [ ] зависимость модуля «организаторы школы» для системных query; один query получателей (Р-9)
@@ -142,7 +142,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ## Фаза 8: Данные, переход, документы
 
-- [ ] Task: Совместимость и миграция (`dmg-data-keeper` flash) — **только фикстуры**: удаление `telegramGroupId`/`telegramGroupInvite`, новые поля потока, снимки бесед со старым мастером и словом в черновике, сессии бота
+- [ ] Task: Совместимость и миграция (`dmg-data-keeper` flash) — **только фикстуры** (+ бриф Ф1 В-3: `SCHOOL_MENTOR_IDS` в окружении прода и пользователи с ролью MENTOR вне списка школы — в расклад перехода): удаление `telegramGroupId`/`telegramGroupInvite`, новые поля потока, снимки бесед со старым мастером и словом в черновике, сессии бота
 - [ ] Task: Скрипт миграции (`migrator` flash, по образцу `scripts/update-stream-snapshot.ts`: `--dry-run`, предпросмотр, подтверждение); поля уходят из `StreamState`, тестов, миров и e2e
 - [ ] Task: Инструкция перехода в `docs/` (flash, сверка Opus): ссылка с заявкой вместо открытой, отзыв старой, id служебных тем, проверка прав бота чтением, сверка списка менторов с Нурболатом; порядок — стоп бота, `bun run backup`, миграция, запуск; каждое действие с прода — с подтверждения
 - [ ] Task: Документы u7-school (flash, сверка Opus): `platform/domain/docs/school.md`, `platform/ui/docs/school.md`, `docs/ux.md`, `controller-to-dmg-ui.md` (мастер и правка на форме); C-DEBT-59 (часть ролей), заготовка `streams-group-wizard.md` — знание в документы, запись снята; `docs --check`
