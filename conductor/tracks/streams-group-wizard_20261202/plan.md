@@ -65,14 +65,14 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ## Фаза 3: Пакет `dmg-ui` (другой репо)
 
-- [ ] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high`; приёмка Opus) — `slices/f3.md`
-    - [ ] место сообщества (нейтрально к мессенджеру): создать тему, переименовать, удалить, написать в тему; возврат id темы домену (реакция с результатом → UC домена или иное) — при правке решения пакета — до реализации
-    - [ ] кнопка-ссылка наружу (DEBT-UI-46): chat, Telegram (URL-кнопка), web
-    - [ ] `decline` заявки (DEBT-UI-28); DEBT-UI-25 (`inviteLink`) — удалить мёртвую операцию или оставить с причиной
-    - [ ] документы Р-6 в `dmg-core` и `dmg-ui`: различие `F.sensitive` / `F.secret`, последствия, предупреждение автору
+- [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high`; приёмка Opus) — `slices/f3.md` `591679c` — Нурболат: В-1 B (домен зовёт порт тем), В-2 A (ссылка в представлении), В-3 B (уведомление в место); В-4 (место вызова) — к Ф6
+    - [x] место сообщества (нейтрально к мессенджеру): создать тему, переименовать, удалить, написать в тему; возврат id темы домену (реакция с результатом → UC домена или иное) — при правке решения пакета — до реализации
+    - [x] кнопка-ссылка наружу (DEBT-UI-46): chat, Telegram (URL-кнопка), web
+    - [x] `decline` заявки (DEBT-UI-28); DEBT-UI-25 (`inviteLink`) — удалить мёртвую операцию или оставить с причиной
+    - [x] документы Р-6 в `dmg-core` и `dmg-ui`: различие `F.sensitive` / `F.secret`, последствия, предупреждение автору
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`) в `dmg-ui`: четыре операции тем на `MemoryMessenger`, кнопка-ссылка в трёх каналах, `decline`
 - [ ] Task: Реализация (`dmg-ui-author` flash, `--cwd dmg-ui`): код, учебный набор `packages/example`, документы пакета; `check`, `smoke`
-- [ ] Task: Документы Р-6 в `dmg-core` (flash, `--cwd dmg-core`); `docs:impact` по путям в обоих репо; сверка Opus
+- [x] Task: Документы Р-6 в `dmg-core` (flash, `--cwd dmg-core`); `docs:impact` по путям в обоих репо; сверка Opus — `dmg-core` `bea9530` (D-117, таблица меток `oplog.md` §2); в `dmg-ui` `docs:impact` нет — лист формы, роль и скил — в реализации (бриф П-7)
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): права Bot API, удаление темы
 - [ ] Task: Версии (оркестратор): `dmg-ui` — минор, `dmg-core` — патч документов; `check`, `smoke`/`e2e`; теги локально; **push обоих — вопрос Нурболату без таймаута**
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Пакет dmg-ui' (Protocol in workflow.md)
