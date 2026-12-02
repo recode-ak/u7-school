@@ -103,6 +103,7 @@ export const ReviewInputScreenDef = ScreenDef.define({
       hint: 'Просто отправь текст отзыва сообщением',
       uc: CreateReviewUcDef,
       input: v.object({
+        // Маска oplog — на входе UC `createReview`; метка `F.sensitive` здесь спрятала бы от человека текст замечания схемы.
         text: v.pipe(
           v.string(),
           v.minLength(

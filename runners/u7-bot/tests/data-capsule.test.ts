@@ -4,8 +4,8 @@ import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ConsoleLogger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { type BridgePerson, BridgeWorld } from './helpers/bridge-world';
+import { DataCapsule } from './helpers/data-capsule';
 import { createTestApp, type TestApp } from './helpers/test-app';
 import { waitUntil } from './helpers/wait-until';
 
@@ -15,8 +15,6 @@ import { waitUntil } from './helpers/wait-until';
 
 const CAPSULE = join(import.meta.dir, 'fixtures', 'data-capsule');
 const DB = join(CAPSULE, 'db');
-/** Каталог бесед в раскладке 0.5.0: капсула хранит именно её. */
-const CAPSULE_CONVERSATIONS = 'conversations/open-school-bot';
 const OPLOG_SCRIPT = join(import.meta.dir, '../../../scripts/oplog.ts');
 
 /** Гость: беседа школы открыта на отзывах (1/3). */
@@ -30,10 +28,6 @@ const CAPSULE_JOB_RUN = Date.UTC(2026, 10, 25, 18, 59, 59, 990);
 const AFTER_MISSED_RUN = Date.UTC(2026, 10, 26, 20);
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 
-type TelegramSide = {
-  readonly chats: Readonly<Record<string, readonly BotChatLine[]>>;
-};
-
 const lineOf = (person: BridgePerson, messageId: number) =>
   person.lines().find((line) => line.message_id === messageId);
 
@@ -42,36 +36,7 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
 
   beforeEach(async () => {
     world = await BridgeWorld.create('data-capsule');
-    await cp(join(DB, CAPSULE_CONVERSATIONS), world.conversations, {
-      recursive: true,
-    });
-    await cp(join(DB, 'bot'), join(world.dbDir, 'bot'), {
-      recursive: true,
-    });
-    // Telegram помнит сообщения прошлой жизни бота: те же id, текст и кнопки.
-    const telegram = (await Bun.file(
-      join(CAPSULE, 'telegram.json'),
-    ).json()) as TelegramSide;
-    for (const [chat, lines] of Object.entries(telegram.chats)) {
-      for (const line of lines) {
-        const sent = await world.api.sendMessage({
-          chat_id: Number(chat),
-          text: line.text,
-          entities: line.entities,
-          reply_markup: { inline_keyboard: line.keyboard },
-        });
-        // Ломается стенд, а не капсула: нумерация message_id в подставном
-        // Telegram изменилась, и ссылки беседы из капсулы указывают мимо.
-        const issued = sent.ok
-          ? (sent.result as { message_id?: number }).message_id
-          : undefined;
-        expect(
-          issued,
-          `СТЕНД СЛОМАН, не капсула: подставной Telegram выдал message_id ${issued}, а в telegram.json у чата ${chat} — ${line.message_id}`,
-        ).toBe(line.message_id);
-      }
-    }
-    world = await world.restart();
+    world = await DataCapsule.at(CAPSULE).mount(world);
   });
 
   afterEach(async () => {
