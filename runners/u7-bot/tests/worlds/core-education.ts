@@ -71,6 +71,8 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
     'Продуктовый мир с 3 курсами, завершённым и активным потоками, и кампаниями отзывов',
   anchorDate: CORE_EDUCATION_ANCHOR,
 
+  mentors: ['dev', 'mentor2'],
+
   persons: [
     {
       key: 'guest',

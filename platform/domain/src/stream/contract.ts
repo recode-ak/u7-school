@@ -31,6 +31,7 @@ export {
 export { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
 export { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 export { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
+export { ListStreamGroupRecipientsUcDef } from './stream/uc/list-stream-group-recipients.uc';
 export { ListStreamMentorsUcDef } from './stream/uc/list-stream-mentors.uc';
 export { ListStreamsUcDef } from './stream/uc/list-streams.uc';
 export { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';

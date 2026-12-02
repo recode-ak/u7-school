@@ -33,11 +33,9 @@ export const student = new UserCaller(
     roles: ['GUEST'],
   }),
 );
+/** Ментор школы, но не автор модуля: тело шага читает, черновик — нет. */
 export const otherMentor = new UserCaller(
-  userSubject({
-    uuid: OTHER_ID,
-    roles: ['MENTOR'],
-  }),
+  userSubject({ uuid: OTHER_ID, roles: ['GUEST'] }, ['MENTOR']),
 );
 /** Администратор: видит неопубликованное в любом модуле. */
 export const admin = new UserCaller(

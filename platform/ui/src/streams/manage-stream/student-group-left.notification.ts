@@ -1,6 +1,6 @@
 import {
   GetStreamUcDef,
-  ListStreamMentorsUcDef,
+  ListStreamGroupRecipientsUcDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -17,22 +17,23 @@ import { MARKDOWN_NAME } from '../shared/student-group-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 
 /**
- * Ментор потока узнаёт, что студент вышел из группы студентов школы. Статус
- * записи не меняется: уход из группы — не уход с потока. Получатель —
- * `ListStreamMentorsUcDef` по `streamId` из payload, имя — из профиля,
- * название потока — из `GetStreamUcDef`; ссылка ведёт на карточку потока.
+ * Ментор потока и организаторы школы узнают, что студент вышел из группы
+ * студентов школы. Статус записи не меняется: уход из группы — не уход с
+ * потока. Получателя выбирает `ListStreamGroupRecipientsUcDef` по `streamId`
+ * из payload (организаторы и ментор, без повторов), имя — из профиля, название
+ * потока — из `GetStreamUcDef`; ссылка ведёт на карточку потока.
  */
 export const StudentGroupLeftNotificationDef = NotificationDef.define({
   name: 'studentGroupLeft',
   label: 'Студент покинул группу',
   description:
-    'Ментору потока сообщают, что студент вышел из группы студентов школы: имя студента, название потока и ссылка на карточку потока.',
+    'Ментору потока и организаторам школы сообщают, что студент вышел из группы студентов школы: имя студента, название потока и ссылка на карточку потока.',
   event: StudentEvents.leftGroup,
   recipients: {
     from: 'query',
-    uc: ListStreamMentorsUcDef,
+    uc: ListStreamGroupRecipientsUcDef,
     input: { streamId: 'streamId' },
-    fields: ['mentorId'],
+    fields: ['userId'],
   },
   reads: [GetUsersByIdsUcDef, GetStreamUcDef],
   data: v.object({

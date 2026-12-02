@@ -5,7 +5,7 @@ import type { ModuleAr } from './module.ar';
 /** Субъект прав модуля: вопросы ролей — у `UserAr` (D-69). */
 type ModuleSubject = Pick<
   ReadonlyAr<UserAr>,
-  'uuid' | 'isAdmin' | 'isMentor' | 'isAuthor'
+  'uuid' | 'isAdmin' | 'isSchoolMentor' | 'isAuthor'
 >;
 
 /** Контекст прав на модуль: модуль, над которым действие. */
@@ -18,11 +18,11 @@ const isAdmin = Rule.of({
   check: (subject: ModuleSubject) => subject.isAdmin(),
 });
 
-const isMentor = Rule.of({
-  name: 'isMentor',
-  label: 'Ментор',
+const isSchoolMentor = Rule.of({
+  name: 'isSchoolMentor',
+  label: 'Ментор школы',
   denyMessage: 'Нет доступа к модулю',
-  check: (subject: ModuleSubject) => subject.isMentor(),
+  check: (subject: ModuleSubject) => subject.isSchoolMentor(),
 });
 
 const hasAuthorRole = Rule.of({
@@ -43,13 +43,13 @@ const isModuleAuthor = Rule.of({
 /**
  * Права на модули. Чтение открыто всем — `allowAll` в Def UC; неопубликованное
  * видят администратор и автор модуля (роль `AUTHOR` не требуется); тело
- * опубликованного шага — ещё и роли `MENTOR` и `AUTHOR`.
+ * опубликованного шага — ещё и ментор школы по списку и роль `AUTHOR`.
  */
 export const ModulePolicy = PolicyDef.define({
   name: 'module',
   label: 'Права на модули',
   description:
-    'Кто видит неопубликованный модуль — администратор и автор модуля; тело опубликованного шага — ещё и ментор и автор (роль).',
+    'Кто видит неопубликованный модуль — администратор и автор модуля; тело опубликованного шага — ещё и ментор школы и автор (роль).',
   rules: {
     canSeeUnpublished: Rule.anyOf(
       {
@@ -63,12 +63,12 @@ export const ModulePolicy = PolicyDef.define({
     canReadStepBody: Rule.anyOf(
       {
         name: 'canReadStepBody',
-        label: 'Администратор, автор модуля, ментор или автор',
+        label: 'Администратор, автор модуля, ментор школы или автор',
         denyMessage: 'Нет доступа к содержимому шага',
       },
       isAdmin,
       isModuleAuthor,
-      isMentor,
+      isSchoolMentor,
       hasAuthorRole,
     ),
   },

@@ -407,7 +407,7 @@ async function seedCourse(dbDir: string): Promise<void> {
 }
 
 const MENTOR = new UserCaller(
-  userSubject({ uuid: ACTOR.uuid, roles: ['MENTOR'] }),
+  userSubject({ uuid: ACTOR.uuid, roles: ['GUEST'] }, ['MENTOR']),
 );
 
 /** Поток создаёт ментор (Def UC `createStream`); возвращает его uuid. */
@@ -492,7 +492,10 @@ describe('U7App: события студента доходят до ER DMG-мо
       ]),
     );
     await seedCourse(dir);
-    bundle = new U7App(makeEnv(dir), { logger: new ConsoleLogger() });
+    bundle = new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { mentors: [ACTOR.uuid] },
+    });
   });
 
   afterAll(async () => {
@@ -559,7 +562,10 @@ describe('U7App: событие completeStudent доходит до ER createStu
   });
 
   test('реакция исполняется (в логе операций); кампания по потоку создана', async () => {
-    const bundle = new U7App(makeEnv(dir), { logger: new ConsoleLogger() });
+    const bundle = new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { mentors: [ACTOR.uuid] },
+    });
     await seedCourse(dir);
     const streamId = await createStream(bundle);
     const studentId = await enroll(

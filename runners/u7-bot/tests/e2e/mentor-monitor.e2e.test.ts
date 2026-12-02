@@ -89,6 +89,7 @@ const MONITOR_WORLD: WorldDefinition = {
   name: 'mentor-monitor',
   description: 'Поток ментора dev с активным и завершённым студентами',
   anchorDate: ANCHOR,
+  mentors: ['dev', 'mentor2'],
   persons: [
     mentorPerson('dev', 'Ментор', TG.mentor),
     mentorPerson('mentor2', 'Второй ментор', TG.otherMentor),

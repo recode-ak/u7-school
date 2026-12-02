@@ -88,30 +88,6 @@ describe('world-kit: инварианты роли/статуса и хроно�
     return { pMentor, pStudent, cCourse, sStream, stStudent, cmp };
   }
 
-  describe('инвариант роли ментора', () => {
-    it('сборка падает, если ментор потока не имеет роли MENTOR', () => {
-      const base = createValidBase();
-      const pMentorNoRole = person({
-        key: 'mentor',
-        name: 'Dev Mentor',
-        telegramId: 1004,
-        roles: ['AUTHOR'], // Нет роли MENTOR
-        registeredAt: 'T-90d',
-      });
-
-      expect(() =>
-        buildWorldState({
-          anchorDate: anchor,
-          persons: [pMentorNoRole, base.pStudent],
-          courses: [base.cCourse],
-          streams: [base.sStream],
-          students: [base.stStudent],
-          campaigns: [base.cmp],
-        }),
-      ).toThrow(/ментор.*рол.*MENTOR/iu);
-    });
-  });
-
   describe('инвариант хронологии: регистрация <= зачисление <= исход', () => {
     it('сборка падает, если регистрация студента позже зачисления в поток', () => {
       const base = createValidBase();

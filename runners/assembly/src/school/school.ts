@@ -16,6 +16,11 @@ export const U7_SCHOOL_STATIC = {
     phone: '+7 777 287 8182',
   },
   mentors: ['8d9a56f6-51e7-49f0-ba58-2832b157e718'],
+  organizers: ['8d9a56f6-51e7-49f0-ba58-2832b157e718'],
+  /** Срок жизни темы потока, дней (Ф6). */
+  topicLifetimeDays: 7,
+  /** Срок пересмотра выпускника, месяцев (Ф7). */
+  alumniReviewMonths: 6,
 } as const;
 
 /** Сущность школы платформы */
@@ -27,6 +32,9 @@ export type School = {
   address: string;
   contacts: { phone: string; site?: string };
   mentors: string[];
+  organizers: string[];
+  topicLifetimeDays: number;
+  alumniReviewMonths: number;
   communityGroup: { id: number; url: string };
   studentGroup: { id: number; inviteUrl: string };
 };
@@ -38,13 +46,17 @@ export function createSchool(params: {
   communityGroup: { id: number; url: string };
   studentGroup: { id: number; inviteUrl: string };
   contacts?: { site?: string };
-  mentors?: string[];
+  mentors?: readonly string[];
+  organizers?: readonly string[];
 }): School {
   return {
     ...U7_SCHOOL_STATIC,
     mentors: params.mentors
       ? [...params.mentors]
       : [...U7_SCHOOL_STATIC.mentors],
+    organizers: params.organizers
+      ? [...params.organizers]
+      : [...U7_SCHOOL_STATIC.organizers],
     contacts: {
       ...U7_SCHOOL_STATIC.contacts,
       ...(params.contacts?.site ? { site: params.contacts.site } : {}),

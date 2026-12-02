@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { UserView } from '@u7-scl/domain/user/contract';
+import { UserAr, type UserView } from '@u7-scl/domain/user/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { allowed } from 'dmg-core';
 import { ModuleAr } from './module.ar';
@@ -10,10 +10,17 @@ import { ModulePolicy } from './module.policy';
 // canReadProject (через viewFor, см. module.ar.test.ts) на `canSeeUnpublished`.
 // canCreate / canEdit / canAddProject не переносятся (authoring удалён).
 // Пересмотр Ф4а: неопубликованное видят только админ и автор модуля; тело
-// опубликованного шага — ещё и роли MENTOR и AUTHOR (canReadStepBody).
+// опубликованного шага — ещё и ментор школы по списку (не роль MENTOR) и роль
+// AUTHOR (canReadStepBody).
 
 const who = (uuid: string, ...roles: UserView['roles']) =>
   userSubject({ uuid, roles });
+/** Субъект с выжимкой школы: роль в списке школы, а не роль записи. */
+const inSchool = (
+  uuid: string,
+  schoolRoles: Array<'MENTOR' | 'ORGANIZER'>,
+  ...roles: UserView['roles']
+) => UserAr.restore(userSubject({ uuid, roles }).view(), schoolRoles);
 const ctx = { module: ModuleAr.restore(stored('draft')) };
 
 const { canSeeUnpublished } = ModulePolicy.rules;
@@ -72,10 +79,23 @@ describe('ModulePolicy.canReadStepBody', () => {
     );
   });
 
-  it('ментор (роль), не автор — allowed', () => {
-    expect(canReadStepBody.evaluate(who(OTHER, 'MENTOR'), ctx)).toEqual(
-      allowed,
+  it('ментор школы по списку, не автор — allowed', () => {
+    expect(
+      canReadStepBody.evaluate(inSchool(OTHER, ['MENTOR'], 'GUEST'), ctx),
+    ).toEqual(allowed);
+  });
+
+  it('роль MENTOR вне списка школы, не автор — denied', () => {
+    expect(canReadStepBody.evaluate(who(OTHER, 'MENTOR'), ctx).allowed).toBe(
+      false,
     );
+  });
+
+  it('организатор школы без менторства, не автор — denied', () => {
+    expect(
+      canReadStepBody.evaluate(inSchool(OTHER, ['ORGANIZER'], 'GUEST'), ctx)
+        .allowed,
+    ).toBe(false);
   });
 
   it('роль AUTHOR, чужой модуль — allowed', () => {

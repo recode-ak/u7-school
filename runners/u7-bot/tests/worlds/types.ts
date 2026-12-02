@@ -234,6 +234,8 @@ export interface WorldDefinition {
   description?: string;
   anchorDate?: Date;
   persons?: PersonDef[];
+  /** Школа мира для списков менторов и организаторов (Р1-3). */
+  mentors?: string[];
   courses?: CourseDef[];
   streams?: StreamDef[];
   students?: StudentDef[];

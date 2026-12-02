@@ -83,7 +83,6 @@ try {
       dbDir,
       communityGroup: TEST_SCHOOL.communityGroup,
       studentGroup: TEST_SCHOOL.studentGroup,
-      mentors: [...TEST_SCHOOL.mentors],
     },
     { logger: new ConsoleLogger(), jobStartDelayMs: 0 },
   );

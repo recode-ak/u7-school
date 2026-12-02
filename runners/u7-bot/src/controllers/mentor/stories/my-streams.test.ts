@@ -9,12 +9,15 @@ import { testCallers } from '../../shared/uc-dispatch.test-kit';
 import { MyStreamsStory } from './my-streams';
 
 function mentorActor(): U7BotActor {
-  return userActor({
-    uuid: '11111111-1111-4111-8111-aaaaaaaab010',
-    name: 'Ментор',
-    telegramId: 123,
-    roles: ['MENTOR'],
-  });
+  return userActor(
+    {
+      uuid: '11111111-1111-4111-8111-aaaaaaaab010',
+      name: 'Ментор',
+      telegramId: 123,
+      roles: ['MENTOR'],
+    },
+    ['MENTOR'],
+  );
 }
 
 const session: BotSession = {

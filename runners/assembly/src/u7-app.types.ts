@@ -1,7 +1,6 @@
 import type { AppMode, EventBus, ReplayStore } from 'dmg-core/app';
 import type { Logger } from './logger';
 import type { School } from './school';
-
 /**
  * Окружение приложения u7-school (D-50) — простые данные: раннер собирает
  * их из своего конфига, приложение само `process.env` не читает (ARC-09).
@@ -14,8 +13,6 @@ export type U7AppEnv = {
   readonly communityGroup: { readonly id: number; readonly url: string };
   /** Группа студентов школы. */
   readonly studentGroup: { readonly id: number; readonly inviteUrl: string };
-  /** Наставники школы; не заданы — тестовые вне production, статичные в production. */
-  readonly mentors?: string[];
   /** Отсев повторов команд DMG (D-56); не задан — в памяти процесса. Бот — файловый `<dbDir>/replay`. */
   readonly replay?: ReplayStore;
 };
@@ -27,6 +24,11 @@ export type U7AppEnv = {
  */
 export type U7AppPorts = {
   readonly logger?: Logger;
+  /** Списки школы для тестов и скриптов; в production не задаются (Р1-3). */
+  readonly school?: {
+    readonly mentors?: readonly string[];
+    readonly organizers?: readonly string[];
+  };
   /** Задержка первого прогона задания после `start()`, мс (D-71). */
   readonly jobStartDelayMs?: number;
 };

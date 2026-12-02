@@ -55,7 +55,7 @@ export class UserJsonRepo
     const rows = await this.matching(filter);
     const limited =
       filter.limit === undefined ? rows : rows.slice(0, filter.limit);
-    return limited.map(UserAr.restore);
+    return limited.map((row) => UserAr.restore(row));
   }
 
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
@@ -69,7 +69,7 @@ export class UserJsonRepo
   }
 
   private async where(match: (row: Row) => boolean): Promise<UserAr[]> {
-    return (await this.rows()).filter(match).map(UserAr.restore);
+    return (await this.rows()).filter(match).map((row) => UserAr.restore(row));
   }
 
   /** Записи по фильтру и в порядке сортировки; лимит применяет вызывающий. */

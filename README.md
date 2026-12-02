@@ -89,7 +89,6 @@ u7-school — это современная LMS (Learning Management System), п
    DB_DIR=./data                  # директория JSON-хранилищ (по умолчанию)
    ADMIN_TELEGRAM_IDS=123,456     # ID админов для логов в Telegram
    LOGGER_BOT_TOKEN=...           # токен отдельного бота для логов
-   SCHOOL_MENTOR_IDS=uuid1,uuid2  # UUID менторов школы
    DEV_TELEGRAM_ID=123456789      # только для разработки
 
    # ══ API ключи для ИИ (если используется w3school) ══

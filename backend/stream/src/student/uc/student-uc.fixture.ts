@@ -124,6 +124,7 @@ export function makeEnv(at = T0) {
     streams,
     students,
     schoolId: SCHOOL,
+    school: { organizerIds: () => [] },
   };
 
   const known = new Set<string>();

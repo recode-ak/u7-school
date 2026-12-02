@@ -15,6 +15,7 @@ import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
 import { GetStreamStepUc } from './stream/uc/get-stream-step.uc';
 import { ListAbandonmentRecipientsUc } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
+import { ListStreamGroupRecipientsUc } from './stream/uc/list-stream-group-recipients.uc';
 import { ListStreamMentorsUc } from './stream/uc/list-stream-mentors.uc';
 import { ListStreamsUc } from './stream/uc/list-streams.uc';
 import { PreviewStreamContentSyncUc } from './stream/uc/preview-stream-content-sync.uc';
@@ -37,6 +38,12 @@ import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 export type StreamUser = ReadonlyAr<UserAr>;
 
 /**
+ * Порт школы для модуля потоков: организаторы — получатели групповых
+ * уведомлений (Р1-6). Зависимость модуля, не `dependsOn` Def.
+ */
+export type SchoolRosterPort = { organizerIds(): readonly string[] };
+
+/**
  * Резолвер модуля: платформа (фасад `course` — в `facades`, вызываемый UC — в
  * `calls`), репозитории потоков и студентов и школа приложения.
  */
@@ -44,6 +51,7 @@ export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
   readonly students: StudentRepo;
   readonly schoolId: string;
+  readonly school: SchoolRosterPort;
 };
 
 /** Карта «Def → класс» модуля stream (API-05); ER нет, Job — обход бездействующих студентов. */
@@ -64,6 +72,7 @@ export const streamMap = {
     syncStreamContent: SyncStreamContentUc,
     listCourseMentors: ListCourseMentorsUc,
     listStreamMentors: ListStreamMentorsUc,
+    listStreamGroupRecipients: ListStreamGroupRecipientsUc,
     listAbandonmentRecipients: ListAbandonmentRecipientsUc,
     enrollStudent: EnrollStudentUc,
     completeStep: CompleteStepUc,

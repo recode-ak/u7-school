@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { UserView } from '@u7-scl/domain/user/contract';
+import type { SchoolRole, UserView } from '@u7-scl/domain/user/contract';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession, DialogResponse } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
@@ -8,11 +8,19 @@ import { SubmenuStory } from './submenu';
 // Доступ к подменю решают роли актора: актор бота — `UserCaller` над `UserAr`
 // (`actor.user.isMentor()`/`isAdmin()`), резолвер `Caller` не нужен.
 
-function actor(uuid: string, roles: UserView['roles']) {
-  return userActor({ uuid, name: 'Тест', telegramId: 123, roles });
+function actor(
+  uuid: string,
+  roles: UserView['roles'],
+  schoolRoles: SchoolRole[] = [],
+) {
+  return userActor({ uuid, name: 'Тест', telegramId: 123, roles }, schoolRoles);
 }
 
-const mentor = actor('11111111-1111-4111-8111-111111111111', ['MENTOR']);
+const mentor = actor(
+  '11111111-1111-4111-8111-111111111111',
+  ['MENTOR'],
+  ['MENTOR'],
+);
 const admin = actor('22222222-2222-4222-8222-222222222222', ['ADMIN']);
 const guestRole = actor('33333333-3333-4333-8333-333333333333', ['GUEST']);
 const subscriber = actor('44444444-4444-4444-8444-444444444444', [

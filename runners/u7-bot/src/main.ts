@@ -92,7 +92,6 @@ const app = new U7App(
       id: config.studentGroupId,
       inviteUrl: config.studentGroupInvite,
     },
-    mentors: config.schoolMentors,
     replay,
   },
   { logger },

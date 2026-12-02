@@ -10,6 +10,7 @@ import { type EventBus, type JobReport, Trace } from 'dmg-core/app';
 import { testTrace } from 'dmg-core/testing';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { getWorld, type WorldDefinition } from '../worlds';
+import { deterministicUuid } from '../worlds/uuid';
 import type { FixturePaths } from './fixture-loader';
 import { cleanupFixtures, loadFixtures } from './fixture-loader';
 import { TestClock } from './test-clock';
@@ -52,6 +53,23 @@ function worldAnchor(world: string | WorldDefinition = 'core-education'): Date {
 }
 
 /**
+ * Менторы школы мира: явные `mentors` и владельцы потоков — такому списку
+ * `TestU7App` отдаёт права школы.
+ */
+function worldMentorIds(
+  world: string | WorldDefinition = 'core-education',
+): string[] {
+  const def = typeof world === 'string' ? getWorld(world) : world;
+  const keys = new Set(def?.mentors ?? []);
+  for (const stream of def?.streams ?? []) keys.add(stream.mentorKey);
+  const persons = def?.persons ?? [];
+  return [...keys].map((key) => {
+    const person = persons.find((p) => p.key === key);
+    return person?.uuid ?? deterministicUuid(`person:${key}`);
+  });
+}
+
+/**
  * Боевая сборка приложения (`U7App`, D-50) над временной копией фикстур
  * мира: `dbDir` — каталог фикстур, раскладка `<dbDir>/…` та же, что у бота.
  * Репозитории желаний и peer-review и фасад курсов — второй экземпляр над
@@ -85,6 +103,7 @@ export async function createTestApp(
     : undefined;
   const { app, wishRepo, reviewCampaignRepo, reviewRepo } = new TestU7App(
     fixtures.dbDir,
+    worldMentorIds(world),
   );
 
   return {

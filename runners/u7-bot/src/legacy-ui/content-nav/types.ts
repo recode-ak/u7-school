@@ -1,5 +1,3 @@
-import type { KbButton } from '../bot/response-builders';
-
 /**
  * Статус узла навигации в UI.
  * - 'completed' (✅) — завершён/пройден

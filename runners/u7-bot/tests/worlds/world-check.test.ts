@@ -134,14 +134,9 @@ describe('world:check — валидатор мира', () => {
   it('ловит несколько нарушений инвариантов одновременно', () => {
     const worldDef = createValidWorldDef();
 
-    // Нарушение 1: ментор без роли
-    worldDef.persons[0] = person({
-      key: 'mentor',
-      name: 'Dev Mentor',
-      telegramId: 1004,
-      roles: ['AUTHOR'],
-      registeredAt: 'T-90d',
-    });
+    // Нарушение 1: ментор потока — пользователь, которого нет в мире
+    const baseStream = worldDef.streams[0]!;
+    worldDef.streams[0] = stream({ ...baseStream, mentorKey: 'ghost' });
 
     // Нарушение 2: кампания expiresAt <= createdAt
     worldDef.campaigns[0] = campaign({
@@ -158,9 +153,9 @@ describe('world:check — валидатор мира', () => {
 
     const result = checkWorld(worldDef, { logger: () => {} });
     expect(result.valid).toBe(false);
-    expect(
-      result.violations.some((v) => v.code === 'MENTOR_ROLE_MISMATCH'),
-    ).toBe(true);
+    const codes = result.violations.map((v) => v.code);
+    expect(codes).toContain('STREAM_MENTOR_NOT_FOUND');
+    expect(codes).toContain('CAMPAIGN_WINDOW_INVALID');
   });
 
   it('CLI-скрипт возвращает ненулевой exit при ошибках', async () => {

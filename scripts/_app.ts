@@ -50,7 +50,6 @@ export class ScriptApp {
         dbDir,
         communityGroup: TEST_SCHOOL.communityGroup,
         studentGroup: TEST_SCHOOL.studentGroup,
-        mentors: [...TEST_SCHOOL.mentors],
       },
       options.logger ? { logger: options.logger } : {},
     );

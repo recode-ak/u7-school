@@ -442,6 +442,7 @@ const MGMT_WORLD: WorldDefinition = {
   name: 'mentor-mgmt-screens',
   description: 'Потоки во всех статусах, чужой поток, поток без программы',
   anchorDate: MGMT_ANCHOR,
+  mentors: ['dev', 'mentor2', 'mentor3'],
   persons: [
     mgmtMentor('dev', 'Ментор', MGMT_TG.mentor),
     mgmtMentor('mentor2', 'Второй ментор', MGMT_TG.otherMentor),

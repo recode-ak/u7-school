@@ -46,3 +46,28 @@ describe('createSchool', () => {
     expect(school.mentors).toEqual([customMentor]);
   });
 });
+
+describe('школа: организаторы и сроки (Ф1 streams-group-wizard)', () => {
+  const groups = {
+    communityGroup: { id: -1, url: 'https://t.me/+c' },
+    studentGroup: { id: -2, inviteUrl: 'https://t.me/+s' },
+  };
+
+  test('статика школы: организатор — тот же uuid, что единственный ментор', () => {
+    expect(U7_SCHOOL_STATIC.organizers).toEqual([...U7_SCHOOL_STATIC.mentors]);
+  });
+
+  test('createSchool отдаёт организаторов, срок жизни темы 7 дней, срок пересмотра 6 месяцев', () => {
+    const school = createSchool(groups);
+
+    expect(school.organizers).toEqual([...U7_SCHOOL_STATIC.organizers]);
+    expect(school.topicLifetimeDays).toBe(7);
+    expect(school.alumniReviewMonths).toBe(6);
+  });
+
+  test('список менторов тестовой школы не меняет организаторов', () => {
+    const school = createSchool({ ...groups, mentors: ['x'] });
+
+    expect(school.organizers).toEqual([...U7_SCHOOL_STATIC.organizers]);
+  });
+});

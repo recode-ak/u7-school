@@ -4,7 +4,10 @@ import type { StudentAr } from '../student/student.ar';
 import type { StreamAr } from './stream.ar';
 
 /** Субъект прав потока: вопросы ролей — у `UserAr` (D-69). */
-type StreamSubject = Pick<ReadonlyAr<UserAr>, 'uuid' | 'isMentor' | 'isAdmin'>;
+type StreamSubject = Pick<
+  ReadonlyAr<UserAr>,
+  'uuid' | 'isSchoolMentor' | 'isAdmin'
+>;
 
 /** Контекст прав на поток: поток, над которым действие. */
 export type StreamCtx = { readonly stream: ReadonlyAr<StreamAr> };
@@ -19,9 +22,9 @@ export type StreamStepCtx = StreamContentCtx & { readonly stepId: string };
 
 const canCreate = Rule.of({
   name: 'canCreate',
-  label: 'Ментор',
-  denyMessage: 'Недостаточно прав для создания потока',
-  check: (subject: StreamSubject) => subject.isMentor(),
+  label: 'Ментор школы',
+  denyMessage: 'Создать поток может ментор школы',
+  check: (subject: StreamSubject) => subject.isSchoolMentor(),
 });
 
 const isStreamMentor = Rule.of({
@@ -60,9 +63,9 @@ const hasIssuedStep = Rule.of({
 });
 
 /**
- * Права на потоки. Создаёт поток роль `MENTOR` (администратор без неё —
- * нет, как в legacy); управляет ментор потока или администратор. Чтение
- * потока открыто всем — `allowAll` в Def UC; материалы по снимку
+ * Права на потоки. Создаёт поток ментор школы по списку сборки (администратор
+ * без списка — нет, как в legacy); управляет ментор потока или администратор.
+ * Чтение потока открыто всем — `allowAll` в Def UC; материалы по снимку
  * (`canReadContent`) — студенту потока (с любым исходом), его ментору и
  * администратору.
  */
@@ -70,7 +73,7 @@ export const StreamPolicy = PolicyDef.define({
   name: 'stream',
   label: 'Права на потоки',
   description:
-    'Кто создаёт поток — ментор; кто управляет потоком — его ментор или администратор; кто читает материалы потока — его студент, ментор или администратор.',
+    'Кто создаёт поток — ментор школы; кто управляет потоком — его ментор или администратор; кто читает материалы потока — его студент, ментор или администратор.',
   rules: {
     canCreate,
     canManage: Rule.anyOf(

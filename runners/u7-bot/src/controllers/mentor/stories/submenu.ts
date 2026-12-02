@@ -47,7 +47,7 @@ export class SubmenuStory extends U7BotUiStory {
   // ── Приватные методы ──
 
   #isMentor(actor: U7BotActor): boolean {
-    return actor.user.isMentor() || actor.user.isAdmin();
+    return actor.user.isSchoolMentor() || actor.user.isAdmin();
   }
 
   #buildSubmenu(): DialogResponse {

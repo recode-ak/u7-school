@@ -171,7 +171,6 @@ describe('Капсула 0.5.0: история прогонов Job читает
         dbDir: app.fixtures.dbDir,
         communityGroup: TEST_SCHOOL.communityGroup,
         studentGroup: TEST_SCHOOL.studentGroup,
-        mentors: [...TEST_SCHOOL.mentors],
       },
       { logger: new ConsoleLogger(), jobStartDelayMs: 0 },
     );

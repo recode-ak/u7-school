@@ -17,6 +17,7 @@ import {
   UserCaller,
 } from 'dmg-core';
 import type { ApiApp, Trace } from 'dmg-core/app';
+import type { SchoolRoster } from './school/school-roster';
 
 /**
  * Откуда вызов `user.getUser` при разборе вызывающего (D-51): `getUser`
@@ -34,12 +35,15 @@ const RESOLVER: OperationRef = {
  * субъект — `UserAr` (D-69), восстановленный вне модуля. Нет идентичности
  * или пользователя нет — гость; прочий отказ UC — исключение (ERR-01):
  * тихий гость спрятал бы дефект транспорта или конфигурации за отказом в
- * правах.
+ * правах. Роли школы — выжимка списка сборки в обоих входах (Р1-1).
  */
 export class U7CallerResolver {
   private readonly system = new SystemCaller<ReadonlyAr<UserAr>>(RESOLVER);
 
-  constructor(private readonly api: Pick<ApiApp<Identified>, 'dispatch'>) {}
+  constructor(
+    private readonly api: Pick<ApiApp<Identified>, 'dispatch'>,
+    private readonly roster: SchoolRoster,
+  ) {}
 
   async resolve(
     uuid: string | undefined,
@@ -82,6 +86,8 @@ export class U7CallerResolver {
         return new GuestCaller();
       throw new Error(`Резолвер Caller: ${uc} вернул ${res.error.code}`);
     }
-    return new UserCaller(UserAr.restore(res.value));
+    return new UserCaller(
+      UserAr.restore(res.value, this.roster.rolesOf(res.value.uuid)),
+    );
   }
 }

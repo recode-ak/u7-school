@@ -35,7 +35,7 @@ describe('StudentPolicy.isSelf', () => {
 
   it.each([
     ['другой студент', who(OTHER_USER, 'GUEST')],
-    ['ментор потока', who(MENTOR, 'MENTOR')],
+    ['ментор потока', who(MENTOR, 'GUEST')],
     ['админ', who(OTHER_USER, 'ADMIN')],
   ])('%s — denied', (_, subject) => {
     expect(isSelf.evaluate(subject, { student }).allowed).toBe(false);
@@ -54,7 +54,7 @@ describe.each([
     'ментор потока, студент в статусе %s — allowed',
     (status) => {
       const c = { student: StudentAr.restore(stored(status)), stream };
-      expect(rule.evaluate(who(MENTOR, 'MENTOR'), c)).toEqual(allowed);
+      expect(rule.evaluate(who(MENTOR, 'GUEST'), c)).toEqual(allowed);
     },
   );
 
@@ -63,7 +63,7 @@ describe.each([
   });
 
   it.each([
-    ['ментор чужого потока', who(OTHER_MENTOR, 'MENTOR')],
+    ['ментор чужого потока', who(OTHER_MENTOR, 'GUEST')],
     ['сам студент', who(USER, 'GUEST')],
     ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
   ])('%s — denied', (_, subject) => {
@@ -91,7 +91,7 @@ describe('StudentPolicy.canReadActive', () => {
 
   it.each([
     ['другой пользователь', who(OTHER_USER, 'GUEST')],
-    ['ментор потока', who(MENTOR, 'MENTOR')],
+    ['ментор потока', who(MENTOR, 'GUEST')],
   ])('%s читает чужую запись — denied', (_, subject) => {
     expect(canReadActive.evaluate(subject, ofUser).allowed).toBe(false);
   });

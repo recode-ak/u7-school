@@ -37,13 +37,15 @@ export const contentSnapshot = [
   },
 ];
 
+/** Ментор потока — по списку школы (запись роль не хранит, Р1-1). */
 export const mentor = new UserCaller(
-  userSubject({ uuid: MENTOR_ID, roles: ['MENTOR'] }),
+  userSubject({ uuid: MENTOR_ID, roles: ['GUEST'] }, ['MENTOR']),
 );
+/** Посторонний пользователь (не ментор этого потока и не в списке школы). */
 export const otherMentor = new UserCaller(
   userSubject({
     uuid: OTHER_ID,
-    roles: ['MENTOR'],
+    roles: ['GUEST'],
   }),
 );
 export const admin = new UserCaller(
@@ -111,6 +113,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     streams,
     students,
     schoolId: SCHOOL,
+    school: { organizerIds: () => [] },
   };
   const asked: Answered = {};
   /** Выборки репозитория отвечают потоками из `states`. */

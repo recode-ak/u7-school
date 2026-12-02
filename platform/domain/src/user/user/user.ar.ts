@@ -41,6 +41,9 @@ export type CreateUser = Omit<
   'roles' | 'createdAt' | 'updatedAt' | 'version'
 >;
 
+/** Роль человека в школе сборки: её задаёт список школы, запись её не хранит. */
+export type SchoolRole = 'MENTOR' | 'ORGANIZER';
+
 /**
  * Агрегат User — учётная запись и её роли.
  *
@@ -48,8 +51,15 @@ export type CreateUser = Omit<
  * роли пользователь не остаётся (возвращается `GUEST`).
  */
 export class UserAr extends Aggregate<typeof UserArDef, UserView> {
-  private constructor(state: UserState) {
+  /** Выжимка ролей школы: транзитна, в state, `snapshot()` и запись не входит. */
+  private readonly rolesInSchool: readonly SchoolRole[];
+
+  private constructor(
+    state: UserState,
+    schoolRoles: readonly SchoolRole[] = [],
+  ) {
     super(UserArDef, state);
+    this.rolesInSchool = [...schoolRoles];
   }
 
   /** Новый гость: роль `GUEST`, имя и ник — без краевых пробелов, пустой ник не пишется. */
@@ -67,9 +77,15 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
     return ok(new UserAr(state));
   }
 
-  /** Восстановление из хранилища — запись разобрана `UserArDef.state`. */
-  static restore(snapshot: UserState): UserAr {
-    return new UserAr(snapshot);
+  /**
+   * Восстановление из хранилища — запись разобрана `UserArDef.state`.
+   * Роли школы задаёт сборка (`SchoolRoster`); без аргумента выжимка пуста.
+   */
+  static restore(
+    snapshot: UserState,
+    schoolRoles: readonly SchoolRole[] = [],
+  ): UserAr {
+    return new UserAr(snapshot, schoolRoles);
   }
 
   // ── Вопросы ──
@@ -92,6 +108,21 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
   /** Автор контента (роль `AUTHOR`; не путать с автором конкретного модуля). */
   isAuthor(): boolean {
     return this.hasRole('AUTHOR');
+  }
+
+  /** Роли человека в школе по списку сборки (не роли записи). */
+  schoolRoles(): readonly SchoolRole[] {
+    return [...this.rolesInSchool];
+  }
+
+  /** Ментор школы по списку сборки. */
+  isSchoolMentor(): boolean {
+    return this.rolesInSchool.includes('MENTOR');
+  }
+
+  /** Организатор школы по списку сборки. */
+  isSchoolOrganizer(): boolean {
+    return this.rolesInSchool.includes('ORGANIZER');
   }
 
   // ── Мутации ──

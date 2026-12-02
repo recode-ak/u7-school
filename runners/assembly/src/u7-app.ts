@@ -56,7 +56,8 @@ import { ConsoleLogger } from './console-logger';
 import { DATA_FILES, JOB_RUNS_FILE, OPLOG_DIR } from './data-layout';
 import { JobRunJsonRepo } from './infra/job-run-json-repo';
 import type { Logger } from './logger';
-import { createSchool, type School, TEST_SCHOOL } from './school';
+import { createSchool, type School } from './school';
+import { SchoolRoster } from './school/school-roster';
 import type { U7AppEnv, U7AppPorts, U7AppResolver } from './u7-app.types';
 import { U7CallerResolver } from './u7-caller-resolver';
 
@@ -82,15 +83,12 @@ export class U7App {
   constructor(env: U7AppEnv, ports: U7AppPorts = {}) {
     const { dbDir } = env;
 
-    const mentors =
-      env.mentors ??
-      (env.mode !== 'production' ? TEST_SCHOOL.mentors : undefined);
-
     const school = createSchool({
       communityGroup: env.communityGroup,
       studentGroup: env.studentGroup,
-      ...(mentors ? { mentors } : {}),
+      ...ports.school,
     });
+    const roster = new SchoolRoster(school.mentors, school.organizers);
 
     const logger = ports.logger ?? new ConsoleLogger();
     const bus = new InProcEventBus(logger);
@@ -124,6 +122,7 @@ export class U7App {
       streams: new StreamJsonRepo(`${dbDir}/${DATA_FILES.stream}`),
       students: new StudentJsonRepo(`${dbDir}/${DATA_FILES.student}`),
       schoolId: school.id,
+      school: roster,
     });
 
     const startDelayMs = ports.jobStartDelayMs;
@@ -141,7 +140,7 @@ export class U7App {
     this.eventBus = bus;
     this.school = school;
     this.appResolver = appResolver;
-    this.callers = new U7CallerResolver(dmg.api);
+    this.callers = new U7CallerResolver(dmg.api, roster);
 
     // Реакции модулей — на шину до первого `dispatch` (события UC идут в outbox).
     dmg.api.subscribe();
@@ -203,6 +202,7 @@ export class U7App {
       readonly streams: StreamDeps['streams'];
       readonly students: StreamDeps['students'];
       readonly schoolId: string;
+      readonly school: StreamDeps['school'];
     },
   ) {
     const factories: ModuleFactory<Identified>[] = [
@@ -237,6 +237,7 @@ export class U7App {
             streams: repos.streams,
             students: repos.students,
             schoolId: repos.schoolId,
+            school: repos.school,
           }),
       },
       {

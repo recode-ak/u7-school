@@ -170,7 +170,7 @@ describe('U7App: события студента от UoW модуля stream д
           studentId: LEARNER_ROW,
           outcome: 'advanced',
         }),
-        new UserCaller(userSubject({ uuid: MENTOR, roles: ['MENTOR'] })),
+        new UserCaller(userSubject({ uuid: MENTOR, roles: ['GUEST'] })),
         testTrace(),
       ),
     );

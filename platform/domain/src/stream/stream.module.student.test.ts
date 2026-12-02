@@ -32,13 +32,14 @@ const STREAM_UC = [
   'syncStreamContent',
   'listCourseMentors',
   'listStreamMentors',
+  'listStreamGroupRecipients',
   'listAbandonmentRecipients',
 ];
 
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('27 UC, Job, реакции и зависимости', () => {
+  it('28 UC, Job, реакции и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC].sort(),

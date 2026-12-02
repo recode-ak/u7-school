@@ -15,7 +15,7 @@ export { LeaveCommunityUcDef } from './user/uc/leave-community.uc';
 export { ListUsersUcDef, UserSort } from './user/uc/list-users.uc';
 export { RegisterGuestUcDef } from './user/uc/register-guest.uc';
 export { RemoveRoleFromUserUcDef } from './user/uc/remove-role-from-user.uc';
-export type { UserView } from './user/user.ar';
+export type { SchoolRole, UserView } from './user/user.ar';
 /**
  * Агрегат пользователя: субъект `Caller`, вопросы ролей для Policy клиентов;
  * чужой код видит `ReadonlyAr<UserAr>` (D-69).

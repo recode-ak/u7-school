@@ -287,8 +287,6 @@ describe('E2E: админские экраны бота', () => {
     const refused = await transport.press(TG.admin, 'Создать');
 
     expect(refused.notify?.kind).toBe('warn');
-    expect(notifyOf(refused)).toContain(
-      'Недостаточно прав для создания потока',
-    );
+    expect(notifyOf(refused)).toContain('Создать поток может ментор школы');
   });
 });

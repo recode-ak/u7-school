@@ -11,6 +11,7 @@ import {
 import { err, GuestCaller, ok, SystemCaller, UserCaller } from 'dmg-core';
 import { TempDir, testTrace } from 'dmg-core/testing';
 import { ConsoleLogger } from './console-logger';
+import { SchoolRoster } from './school/school-roster';
 import { U7App } from './u7-app';
 import { U7CallerResolver } from './u7-caller-resolver';
 
@@ -83,12 +84,15 @@ describe('U7CallerResolver: вызов getUser (подмена api)', () => {
   >;
 
   const resolverOver = (answer: unknown, calls: Call[] = []) =>
-    new U7CallerResolver({
-      dispatch: async (...args: Call) => {
-        calls.push(args);
-        return answer;
-      },
-    } as never);
+    new U7CallerResolver(
+      {
+        dispatch: async (...args: Call) => {
+          calls.push(args);
+          return answer;
+        },
+      } as never,
+      new SchoolRoster([], []),
+    );
 
   test('getUser — от SystemCaller (D-51) с тем же следом', async () => {
     const calls: Call[] = [];
@@ -154,12 +158,15 @@ describe('U7CallerResolver.resolveByTelegramId', () => {
   >;
 
   const resolverOver = (answer: unknown, calls: Call[] = []) =>
-    new U7CallerResolver({
-      dispatch: async (...args: Call) => {
-        calls.push(args);
-        return answer;
-      },
-    } as never);
+    new U7CallerResolver(
+      {
+        dispatch: async (...args: Call) => {
+          calls.push(args);
+          return answer;
+        },
+      } as never,
+      new SchoolRoster([], []),
+    );
 
   const view = UserAr.restore({
     uuid: KNOWN.uuid,

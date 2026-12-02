@@ -21,12 +21,15 @@ import { MonitorStory } from './monitor';
 // ══ Фабрики ══
 
 function mentorActor(): U7BotActor {
-  return userActor({
-    uuid: '11111111-1111-4111-8111-aaaaaaaab012',
-    name: 'Ментор Тест',
-    telegramId: 123,
-    roles: ['MENTOR'],
-  });
+  return userActor(
+    {
+      uuid: '11111111-1111-4111-8111-aaaaaaaab012',
+      name: 'Ментор Тест',
+      telegramId: 123,
+      roles: ['MENTOR'],
+    },
+    ['MENTOR'],
+  );
 }
 
 interface TestStudent {

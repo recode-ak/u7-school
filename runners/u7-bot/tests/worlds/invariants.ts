@@ -77,24 +77,13 @@ export function checkWorldInvariants(state: WorldState): InvariantViolation[] {
     }
   }
 
-  // 2. Инвариант роли ментора потока
+  // 2. Ментор потока — существующий пользователь (роль записи не важна)
   for (const s of state.streams) {
     const mentor = usersById.get(s.mentorId);
     if (!mentor) {
       violations.push({
         code: 'STREAM_MENTOR_NOT_FOUND',
         message: `Поток "${s.title}" ссылается на неизвестного ментора ${s.mentorId}`,
-        entity: 'Stream',
-        id: s.uuid,
-      });
-      continue;
-    }
-
-    const hasMentorRole = mentor.roles.some((r) => r === 'MENTOR');
-    if (!hasMentorRole) {
-      violations.push({
-        code: 'MENTOR_ROLE_MISMATCH',
-        message: `Ментор "${mentor.name}" (${mentor.uuid}) ведёт поток "${s.title}", но не имеет роли MENTOR (роли: ${mentor.roles.join(', ')})`,
         entity: 'Stream',
         id: s.uuid,
       });

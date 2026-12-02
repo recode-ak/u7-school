@@ -41,12 +41,15 @@ const NO_SESSION: BotSession = {
   dialog: { path: 'mentor/create-stream', seq: 2 },
 };
 
-const mentorActor = userActor({
-  uuid: '11111111-1111-4111-8111-aaaaaaaab011',
-  name: 'Ментор Тест',
-  telegramId: 123,
-  roles: ['MENTOR'],
-});
+const mentorActor = userActor(
+  {
+    uuid: '11111111-1111-4111-8111-aaaaaaaab011',
+    name: 'Ментор Тест',
+    telegramId: 123,
+    roles: ['MENTOR'],
+  },
+  ['MENTOR'],
+);
 
 const mockModule = {
   uuid: 'mod-1',
