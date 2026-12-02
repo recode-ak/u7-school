@@ -1,4 +1,4 @@
-import { type SchoolRole, UserAr } from '@u7-scl/domain/user/contract';
+import type { SchoolRole } from '@u7-scl/domain/user/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { UserCaller } from 'dmg-core';
 import type { U7BotActor } from './u7-bot-app-meta';
@@ -14,5 +14,5 @@ export function userActor(
   init: Parameters<typeof userSubject>[0],
   schoolRoles: readonly SchoolRole[] = [],
 ): U7BotActor {
-  return new UserCaller(UserAr.restore(userSubject(init).view(), schoolRoles));
+  return new UserCaller(userSubject(init, schoolRoles));
 }

@@ -17,9 +17,9 @@ export const U7_SCHOOL_STATIC = {
   },
   mentors: ['8d9a56f6-51e7-49f0-ba58-2832b157e718'],
   organizers: ['8d9a56f6-51e7-49f0-ba58-2832b157e718'],
-  /** Срок жизни темы потока, дней (Ф6). */
+  /** Срок жизни темы потока, дней. */
   topicLifetimeDays: 7,
-  /** Срок пересмотра выпускника, месяцев (Ф7). */
+  /** Срок пересмотра выпускника, месяцев. */
   alumniReviewMonths: 6,
 } as const;
 
@@ -82,4 +82,5 @@ export const TEST_SCHOOL: School = createSchool({
     '44444444-4444-4444-4444-444444444444',
     '99999999-9999-4999-8999-999999999999',
   ],
+  organizers: ['0e0e0e0e-0e0e-4e0e-8e0e-0e0e0e0e0e0e'],
 });

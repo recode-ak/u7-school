@@ -126,7 +126,7 @@ describe('ModuleAr.summary', () => {
   });
 });
 
-// Вклад в снимок контента (Ф2): проекты `published` в порядке модуля,
+// Вклад в снимок контента: проекты `published` в порядке модуля,
 // без уроков — их собирает `ModuleSnapshotDqs` (тот же фильтр
 // `Status.PUBLISHED`).
 describe('ModuleAr.publishedOutline', () => {

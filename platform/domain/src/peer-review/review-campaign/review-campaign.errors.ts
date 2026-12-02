@@ -5,7 +5,7 @@ const campaignId = F.uuid('кампании отзывов');
 
 /**
  * Ошибки агрегата `review-campaign`, группа `REVIEW_CAMPAIGN` (ERR-04).
- * Ошибки рецензий (окно закрыто, не участник, адресат) — у `Review` (Ф2).
+ * Ошибки рецензий (окно закрыто, не участник, адресат) — у `Review`.
  */
 export const ReviewCampaignErrors = ErrorDef.define('REVIEW_CAMPAIGN', {
   NOT_FOUND: {

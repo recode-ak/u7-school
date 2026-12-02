@@ -6,7 +6,7 @@ import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
 import { SubmenuStory } from './submenu';
 
 // Доступ к подменю решают роли актора: актор бота — `UserCaller` над `UserAr`
-// (`actor.user.isMentor()`/`isAdmin()`), резолвер `Caller` не нужен.
+// (`actor.user.isSchoolMentor()`/`isAdmin()`), резолвер `Caller` не нужен.
 
 function actor(
   uuid: string,
@@ -21,6 +21,9 @@ const mentor = actor(
   ['MENTOR'],
   ['MENTOR'],
 );
+const mentorRoleOnly = actor('55555555-5555-4555-8555-555555555555', [
+  'MENTOR',
+]);
 const admin = actor('22222222-2222-4222-8222-222222222222', ['ADMIN']);
 const guestRole = actor('33333333-3333-4333-8333-333333333333', ['GUEST']);
 const subscriber = actor('44444444-4444-4444-8444-444444444444', [
@@ -56,6 +59,11 @@ describe('SubmenuStory (S02m) — контракт «Диалог и Экран�
   test('menuButtons: ADMIN видит кнопку', async () => {
     const story = createStory();
     expect(await story.menuButtons(admin)).toHaveLength(1);
+  });
+
+  test('menuButtons: роль MENTOR вне списка школы — нет кнопки', async () => {
+    const story = createStory();
+    expect(await story.menuButtons(mentorRoleOnly)).toEqual([]);
   });
 
   test('menuButtons: GUEST — нет кнопки', async () => {
@@ -103,6 +111,7 @@ describe('SubmenuStory (S02m) — контракт «Диалог и Экран�
   });
 
   test.each([
+    ['MENTOR вне списка школы', mentorRoleOnly],
     ['GUEST', guestRole],
     ['SUBSCRIBER', subscriber],
   ])('start: %s — экран «нет доступа»', async (_, who) => {

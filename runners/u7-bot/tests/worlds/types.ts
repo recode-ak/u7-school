@@ -234,8 +234,10 @@ export interface WorldDefinition {
   description?: string;
   anchorDate?: Date;
   persons?: PersonDef[];
-  /** Школа мира для списков менторов и организаторов (Р1-3). */
+  /** Ключи людей — менторы школы мира; владельцы потоков добавляются сами. */
   mentors?: string[];
+  /** Ключи людей — организаторы школы мира. */
+  organizers?: string[];
   courses?: CourseDef[];
   streams?: StreamDef[];
   students?: StudentDef[];

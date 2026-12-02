@@ -83,6 +83,12 @@ export class U7App {
   constructor(env: U7AppEnv, ports: U7AppPorts = {}) {
     const { dbDir } = env;
 
+    if (env.mode === 'production' && ports.school) {
+      throw new Error(
+        'Порт school в production: списки школы задаёт статика сборки',
+      );
+    }
+
     const school = createSchool({
       communityGroup: env.communityGroup,
       studentGroup: env.studentGroup,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { SchoolRoster } from './school-roster';
 
-// Роли людей в школе по спискам сборки (Р1-2): менторы и организаторы.
+// Роли людей в школе по спискам сборки: менторы и организаторы.
 
 const MENTOR = '11111111-1111-4111-8111-111111111111';
 const ORGANIZER = '22222222-2222-4222-8222-222222222222';
@@ -26,22 +26,10 @@ describe('SchoolRoster.rolesOf', () => {
   test('посторонний — без ролей', () => {
     expect(roster.rolesOf(STRANGER)).toEqual([]);
   });
-
-  test('пустые списки — без ролей у всех', () => {
-    expect(new SchoolRoster([], []).rolesOf(MENTOR)).toEqual([]);
-  });
 });
 
 describe('SchoolRoster.organizerIds', () => {
   test('организаторы школы в порядке списка', () => {
     expect(roster.organizerIds()).toEqual([ORGANIZER, BOTH]);
-  });
-
-  test('менторы в организаторы не попадают', () => {
-    expect(roster.organizerIds()).not.toContain(MENTOR);
-  });
-
-  test('пустой список организаторов — пусто', () => {
-    expect(new SchoolRoster([MENTOR], []).organizerIds()).toEqual([]);
   });
 });

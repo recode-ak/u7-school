@@ -1,9 +1,9 @@
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
 
 /**
- * Роли людей в школе по спискам сборки (Р1-2): менторы и организаторы —
- * uuid'ы, которые задаёт `U7_SCHOOL_STATIC` (тесты и скрипты — порт школы).
- * Роль `MENTOR` записи пользователя на права больше не влияет.
+ * Роли людей в школе по спискам сборки: менторы и организаторы — uuid'ы,
+ * которые задаёт `U7_SCHOOL_STATIC` (тесты и скрипты — порт школы). Роль
+ * `MENTOR` записи пользователя на права не влияет.
  */
 export class SchoolRoster {
   private readonly mentors: ReadonlySet<string>;

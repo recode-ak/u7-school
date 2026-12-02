@@ -546,7 +546,7 @@ describe('U7App: события студента доходят до ER DMG-мо
   });
 });
 
-// ══ Сосуществование (Ф1 peer-review): legacy-событие stream → ER кампаний DMG ══
+// ══ Сосуществование: legacy-событие stream → ER кампаний DMG ══
 
 describe('U7App: событие completeStudent доходит до ER createStudentCampaign', () => {
   let tmp: TempDir;

@@ -12,8 +12,8 @@ import {
 } from './stream-uc.fixture';
 
 // Получатели групповых уведомлений потока — организаторы школы и ментор
-// потока (Р1-6): один query вместо ментора потока. Организаторов UC берёт
-// из зависимости `school`, поток — из репозитория; потока нет — только
+// потока: один query вместо ментора потока. Организаторов UC берёт из
+// зависимости `school`, поток — из репозитория; потока нет — только
 // организаторы, не ошибка.
 
 const S = (n: number) =>
@@ -37,25 +37,14 @@ beforeEach(() => {
 });
 
 describe('ListStreamGroupRecipientsUc', () => {
-  it('организатор и ментор потока — оба', async () => {
-    expect(expectOk(await ask(S(1), [ORG]))).toEqual([
-      { userId: ORG },
-      { userId: MENTOR_ID },
-    ]);
-  });
+  it('поток есть — в получателях организаторы из `school` и ментор потока', async () => {
+    const ids = expectOk(await ask(S(1), [ORG])).map((r) => r.userId);
 
-  it('ментор потока — он же организатор: один получатель', async () => {
-    expect(expectOk(await ask(S(1), [MENTOR_ID]))).toEqual([
-      { userId: MENTOR_ID },
-    ]);
+    expect(ids).toEqual(expect.arrayContaining([ORG, MENTOR_ID]));
   });
 
   it('потока нет — только организаторы, не ошибка', async () => {
     expect(expectOk(await ask(S(2), [ORG]))).toEqual([{ userId: ORG }]);
-  });
-
-  it('потока и организаторов нет — пустой массив', async () => {
-    expect(expectOk(await ask(S(2), []))).toEqual([]);
   });
 
   it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {

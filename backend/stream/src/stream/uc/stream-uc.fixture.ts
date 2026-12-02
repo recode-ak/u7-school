@@ -37,7 +37,7 @@ export const contentSnapshot = [
   },
 ];
 
-/** Ментор потока — по списку школы (запись роль не хранит, Р1-1). */
+/** Ментор потока — по списку школы: роль записи на права не влияет. */
 export const mentor = new UserCaller(
   userSubject({ uuid: MENTOR_ID, roles: ['GUEST'] }, ['MENTOR']),
 );

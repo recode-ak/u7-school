@@ -5,7 +5,7 @@ import { UserAr } from './user.ar';
 import { stored, T1 } from './user.fixture';
 import { UserCommunityName, type UserRole } from './user.state';
 
-// Сообщество (Ф7): ключ → роль решает домен; добавление и снятие роли
+// Сообщество: ключ → роль решает домен; добавление и снятие роли
 // наследуют идемпотентность `addRole`/`removeRole` (см. user.ar.test.ts).
 
 const restore = (...roles: UserRole[]) => UserAr.restore(stored({ roles }));

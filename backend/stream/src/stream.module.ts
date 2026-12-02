@@ -39,7 +39,7 @@ export type StreamUser = ReadonlyAr<UserAr>;
 
 /**
  * Порт школы для модуля потоков: организаторы — получатели групповых
- * уведомлений (Р1-6). Зависимость модуля, не `dependsOn` Def.
+ * уведомлений. Зависимость модуля, не `dependsOn` Def.
  */
 export type SchoolRosterPort = { organizerIds(): readonly string[] };
 

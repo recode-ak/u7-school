@@ -7,7 +7,7 @@ import { U7App } from '../u7-app';
 
 /**
  * Боевая сборка над каталогом данных теста (`mode: 'test'`, группы
- * `TEST_SCHOOL`, менторы — `roster` или список `TEST_SCHOOL`) и репозитории
+ * `TEST_SCHOOL`, списки школы — `school` или `TEST_SCHOOL`) и репозитории
  * желаний и peer-review — второй экземпляр над теми же файлами, без кеша: тест
  * раннера проверяет ими сохранённое, не импортируя реализаций (ARC-08, D-OS-6).
  */
@@ -18,10 +18,16 @@ export class TestU7App {
   readonly reviewRepo: ReviewJsonRepo;
 
   /**
-   * `roster` — uuid'ы менторов школы: мир задаёт своих, не задевая
-   * `TEST_SCHOOL`.
+   * `school.mentorIds`/`organizerIds` — списки школы мира: мир задаёт своих,
+   * не задевая `TEST_SCHOOL`; не задан список — тестовая школа.
    */
-  constructor(dbDir: string, roster: readonly string[] = TEST_SCHOOL.mentors) {
+  constructor(
+    dbDir: string,
+    school: {
+      readonly mentorIds?: readonly string[];
+      readonly organizerIds?: readonly string[];
+    } = {},
+  ) {
     this.app = new U7App(
       {
         mode: 'test',
@@ -29,7 +35,13 @@ export class TestU7App {
         communityGroup: TEST_SCHOOL.communityGroup,
         studentGroup: TEST_SCHOOL.studentGroup,
       },
-      { logger: new ConsoleLogger(), school: { mentors: roster } },
+      {
+        logger: new ConsoleLogger(),
+        school: {
+          mentors: school.mentorIds ?? TEST_SCHOOL.mentors,
+          organizers: school.organizerIds ?? TEST_SCHOOL.organizers,
+        },
+      },
     );
     this.wishRepo = new WishJsonRepo(`${dbDir}/${DATA_FILES.wish}`);
     this.reviewCampaignRepo = new ReviewCampaignJsonRepo(

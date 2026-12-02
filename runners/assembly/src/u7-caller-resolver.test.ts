@@ -150,6 +150,30 @@ describe('U7CallerResolver: вызов getUser (подмена api)', () => {
     expect(caller).toBeInstanceOf(GuestCaller);
     expect(calls).toHaveLength(0);
   });
+
+  test('роли школы — из переданного списка, оба входа', async () => {
+    const view = UserAr.restore({
+      uuid: KNOWN.uuid,
+      name: 'Список',
+      telegramId: 1,
+      roles: ['GUEST'],
+      createdAt: 1,
+      updatedAt: 1,
+      version: 0,
+    }).view();
+    const resolver = new U7CallerResolver(
+      { dispatch: async () => ok(view) } as never,
+      new SchoolRoster([KNOWN.uuid], [KNOWN.uuid]),
+    );
+
+    const byId = (await resolver.resolve(KNOWN.uuid, testTrace())).subject();
+    const byTg = (await resolver.resolveByTelegramId(1, testTrace())).subject();
+
+    for (const subject of [byId, byTg]) {
+      expect(subject?.isSchoolMentor()).toBe(true);
+      expect(subject?.isSchoolOrganizer()).toBe(true);
+    }
+  });
 });
 
 describe('U7CallerResolver.resolveByTelegramId', () => {

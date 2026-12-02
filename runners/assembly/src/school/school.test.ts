@@ -47,7 +47,7 @@ describe('createSchool', () => {
   });
 });
 
-describe('школа: организаторы и сроки (Ф1 streams-group-wizard)', () => {
+describe('школа: организаторы и сроки', () => {
   const groups = {
     communityGroup: { id: -1, url: 'https://t.me/+c' },
     studentGroup: { id: -2, inviteUrl: 'https://t.me/+s' },

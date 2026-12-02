@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { StudentState } from './student/student.state';
 
 // Отчёт синхронизации контента идущего потока (F-80): различия снимков и
-// план по студентам. Схемы — для выхода UC (Ф2); позиция шага — индекс в
+// план по студентам. Схемы — для выхода UC; позиция шага — индекс в
 // плоском обходе «проекты → уроки → шаги» с 1.
 
 const list = <T extends v.GenericSchema>(item: T, description: string) =>

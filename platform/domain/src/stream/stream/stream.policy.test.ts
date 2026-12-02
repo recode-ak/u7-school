@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { UserAr, type UserView } from '@u7-scl/domain/user/contract';
+import type { UserView } from '@u7-scl/domain/user/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { allowed } from 'dmg-core';
 import { StudentAr } from '../student/student.ar';
@@ -30,7 +30,7 @@ const inSchool = (
   uuid: string,
   schoolRoles: Array<'MENTOR' | 'ORGANIZER'>,
   ...roles: UserView['roles']
-) => UserAr.restore(userSubject({ uuid, roles }).view(), schoolRoles);
+) => userSubject({ uuid, roles }, schoolRoles);
 const ctx = { stream: StreamAr.restore(stored('active')) };
 
 const { canCreate, canManage } = StreamPolicy.rules;

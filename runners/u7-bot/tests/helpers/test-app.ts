@@ -52,6 +52,18 @@ function worldAnchor(world: string | WorldDefinition = 'core-education'): Date {
   return def?.anchorDate ?? new Date();
 }
 
+/** uuid'ы людей мира по ключам: uuid человека или детерминированный. */
+function personIds(
+  def: WorldDefinition | undefined,
+  keys: readonly string[],
+): string[] {
+  const persons = def?.persons ?? [];
+  return [...keys].map((key) => {
+    const person = persons.find((p) => p.key === key);
+    return person?.uuid ?? deterministicUuid(`person:${key}`);
+  });
+}
+
 /**
  * Менторы школы мира: явные `mentors` и владельцы потоков — такому списку
  * `TestU7App` отдаёт права школы.
@@ -62,11 +74,15 @@ function worldMentorIds(
   const def = typeof world === 'string' ? getWorld(world) : world;
   const keys = new Set(def?.mentors ?? []);
   for (const stream of def?.streams ?? []) keys.add(stream.mentorKey);
-  const persons = def?.persons ?? [];
-  return [...keys].map((key) => {
-    const person = persons.find((p) => p.key === key);
-    return person?.uuid ?? deterministicUuid(`person:${key}`);
-  });
+  return personIds(def, [...keys]);
+}
+
+/** Организаторы школы мира; мир их не задал — список `TEST_SCHOOL`. */
+function worldOrganizerIds(
+  world: string | WorldDefinition = 'core-education',
+): string[] | undefined {
+  const def = typeof world === 'string' ? getWorld(world) : world;
+  return def?.organizers ? personIds(def, def.organizers) : undefined;
 }
 
 /**
@@ -101,9 +117,13 @@ export async function createTestApp(
   const clock = opts.clock
     ? new TestClock(opts.clock.startAt ?? worldAnchor(world))
     : undefined;
+  const organizerIds = worldOrganizerIds(world);
   const { app, wishRepo, reviewCampaignRepo, reviewRepo } = new TestU7App(
     fixtures.dbDir,
-    worldMentorIds(world),
+    {
+      mentorIds: worldMentorIds(world),
+      ...(organizerIds ? { organizerIds } : {}),
+    },
   );
 
   return {

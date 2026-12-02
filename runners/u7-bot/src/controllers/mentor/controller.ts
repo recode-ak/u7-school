@@ -10,8 +10,8 @@ import { SubmenuStory } from './stories/submenu';
 /**
  * Контроллер mentor — «Инструменты ментора» (S02m, S07-S09).
  *
- * Реестр из четырёх сторис; всё прочее — в U7BotUiStory. Видимость: только
- * роли MENTOR и ADMIN.
+ * Реестр из четырёх сторис; всё прочее — в U7BotUiStory. Видимость: ментор
+ * школы или ADMIN; роль `MENTOR` записи прав не даёт.
  */
 export class MentorController extends U7BotController {
   readonly name = 'mentor';

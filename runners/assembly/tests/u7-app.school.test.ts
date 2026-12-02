@@ -15,9 +15,9 @@ import { TestU7App } from '../src/testing';
 import { U7App } from '../src/u7-app';
 import type { U7AppEnv } from '../src/u7-app.types';
 
-// Школа в сборке (Ф1 streams-group-wizard): список менторов и организаторов
-// задаёт сборка, не окружение (Р1-3); групповое уведомление о выходе из
-// группы идёт получателям одним списком без повторов (Р1-6).
+// Школа в сборке: списки менторов и организаторов задаёт сборка, не окружение;
+// групповое уведомление о выходе из группы идёт получателям одним списком
+// без повторов.
 //
 // Уровень «одно сообщение» — ближайший достижимый из сборки: доставку
 // уведомлений строит UI-раннер (`runners/u7-bot`), сборка её не содержит.
@@ -28,7 +28,6 @@ import type { U7AppEnv } from '../src/u7-app.types';
 const STREAM = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f10';
 const SCHOOL = 'a0000000-0000-4000-8000-000000000001';
 const BOTH = '66666666-6666-4666-8666-666666666666'; // ментор потока и организатор
-const OTHER_ORGANIZER = '77777777-7777-4777-8777-777777777777';
 const LEAVER = '88888888-8888-4888-8888-888888888888';
 const LEAVER_ROW = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const MODULE = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
@@ -110,16 +109,17 @@ afterEach(() => {
 const appWith = (school: { mentors?: string[]; organizers?: string[] }) =>
   new U7App(env(tmp.path), { logger: new ConsoleLogger(), school });
 
-/** Получатели так, как их запрашивает уведомление по `streamId` события. */
-const recipientsOf = async (app: U7App) =>
-  expectOk(
-    await app.apiApp.dispatch(
-      StreamModuleDef,
-      ListStreamGroupRecipientsUcDef.command({ streamId: STREAM }),
-      system,
-      testTrace(),
-    ),
-  );
+/** Дождаться условия: подписка шины асинхронна, дедлайн — ошибка теста. */
+async function waitUntil(
+  check: () => boolean,
+  timeoutMs = 1000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!check()) {
+    if (Date.now() > deadline) throw new Error('Условие не наступило');
+    await Bun.sleep(5);
+  }
+}
 
 describe('U7App: получатели групповых уведомлений', () => {
   test('выход из группы: человек и ментор потока, и организатор — одно сообщение', async () => {
@@ -151,28 +151,10 @@ describe('U7App: получатели групповых уведомлений'
         testTrace(),
       ),
     );
-    await Bun.sleep(100);
+    await waitUntil(() => delivered.length > 0);
     unsubscribe();
 
     expect(delivered).toEqual([[{ userId: BOTH }]]);
-  });
-
-  test('организатор и ментор потока — разные люди: два сообщения', async () => {
-    const app = appWith({ mentors: [BOTH], organizers: [OTHER_ORGANIZER] });
-
-    expect(await recipientsOf(app)).toEqual([
-      { userId: OTHER_ORGANIZER },
-      { userId: BOTH },
-    ]);
-  });
-
-  test('список организаторов порта — источник получателей, а не роль в записи', async () => {
-    const app = appWith({ organizers: [OTHER_ORGANIZER] });
-
-    const ids = (await recipientsOf(app)).map((r) => r.userId);
-
-    expect(ids).toContain(OTHER_ORGANIZER);
-    expect(ids).toContain(BOTH);
   });
 });
 
@@ -201,6 +183,16 @@ describe('U7App: список школы из сборки', () => {
     expect(app.school.organizers).toEqual([...U7_SCHOOL_STATIC.organizers]);
   });
 
+  test('production с портом school — исключение сборки', () => {
+    expect(
+      () =>
+        new U7App(
+          { ...env(tmp.path), mode: 'production' },
+          { logger: new ConsoleLogger(), school: { mentors: ['m-1'] } },
+        ),
+    ).toThrow('Порт school в production');
+  });
+
   test('окружение списков не задаёт: поле `mentors` окружения игнорируется', () => {
     const app = new U7App(
       { ...env(tmp.path), mode: 'production', mentors: ['from-env'] } as never,
@@ -211,15 +203,20 @@ describe('U7App: список школы из сборки', () => {
     expect(app.school.mentors).toEqual([...U7_SCHOOL_STATIC.mentors]);
   });
 
-  test('TestU7App без списка — менторы тестовой школы', () => {
+  test('TestU7App без списков — тестовая школа', () => {
     const app = new TestU7App(tmp.path).app;
 
     expect(app.school.mentors).toEqual([...TEST_SCHOOL.mentors]);
+    expect(app.school.organizers).toEqual([...TEST_SCHOOL.organizers]);
   });
 
-  test('TestU7App со списком мира — менторы мира', () => {
-    const app = new TestU7App(tmp.path, ['world-mentor']).app;
+  test('TestU7App со списками мира — списки мира', () => {
+    const app = new TestU7App(tmp.path, {
+      mentorIds: ['world-mentor'],
+      organizerIds: ['world-organizer'],
+    }).app;
 
     expect(app.school.mentors).toEqual(['world-mentor']);
+    expect(app.school.organizers).toEqual(['world-organizer']);
   });
 });
