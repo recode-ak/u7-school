@@ -36,9 +36,9 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] выжимка «роль в школе» в субъекте; политики `stream` — по ней, роль MENTOR пользователя для прав не читается (Р-8)
     - [x] зависимость модуля «организаторы школы» для системных query; один query получателей (Р-9)
     - [x] тесты-перечисления и e2e, опирающиеся на роль MENTOR — список
-- [ ] Task: Red (`dmg-test-designer` Sonnet): ментор из списка создаёт и ведёт поток, пользователь с ролью MENTOR вне списка — нет; ADMIN — да; организаторы приходят системному query; человек с двумя ролями — одно сообщение
-- [ ] Task: Реализация (`migrator` flash); `check`, `arch:check`, `dmg:check`, `graph`
-- [ ] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): источник прав, резолвер
+- [x] Task: Red (`dmg-test-designer` Sonnet): ментор из списка создаёт и ведёт поток, пользователь с ролью MENTOR вне списка — нет; ADMIN — да; организаторы приходят системному query; человек с двумя ролями — одно сообщение `587d962`
+- [x] Task: Реализация (`migrator` flash); `check`, `arch:check`, `dmg:check`, `graph` `587d962`
+- [~] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): источник прав, резолвер
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Роли школы' (Protocol in workflow.md)
 
 **Приёмка Ф1:** `git grep SCHOOL_MENTOR_IDS` пуст; политики `stream` не читают роль MENTOR пользователя; тест одного сообщения при двух ролях зелёный; `check` зелёный, граф — против базовой линии.
