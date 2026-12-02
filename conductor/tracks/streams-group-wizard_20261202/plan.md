@@ -79,7 +79,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] часть 3 «уведомление в место» — `dmg-ui` `965d7a2`: D-UI-143, UI-41/CH-04/PG-08, `placesOf`, `PlaceDelivery`, `CommunityNotices`; check 7370 pass / 350 файлов
     - [x] часть 2 «кнопка-ссылка» — `dmg-ui` `ce882f1`: `MessageLink`, `kit.link`, `ExternalUrl`, URL-кнопка, ссылки в снимке, браузерный сценарий; check 7567 pass / 358 файлов, browser 74 pass; `smoke` — на шаге «Версии»
 - [x] Task: Документы Р-6 в `dmg-core` (flash, `--cwd dmg-core`); `docs:impact` по путям в обоих репо; сверка Opus — `dmg-core` `bea9530` (D-117, таблица меток `oplog.md` §2); в `dmg-ui` `docs:impact` нет — лист формы, роль и скил — в реализации (бриф П-7)
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): права Bot API, удаление темы
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): права Bot API, удаление темы — ревью: 2 error → правки; аудит: 2 medium (handle темы → `<chat_id>:<thread_id>`, решение оркестратора; UI-41 запрещает `sensitive`); повторное ревью: 2 error → второй круг; `dmg-ui` `8623491`, `faf24b5`, check 7660 pass / 359, browser 74; отчёты — конец `slices/f3.md`
 - [ ] Task: Версии (оркестратор): `dmg-ui` — минор, `dmg-core` — патч документов; `check`, `smoke`/`e2e`; теги локально; **push обоих — вопрос Нурболату без таймаута**
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Пакет dmg-ui' (Protocol in workflow.md)
 
