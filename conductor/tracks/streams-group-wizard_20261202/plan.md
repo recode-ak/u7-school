@@ -72,11 +72,11 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] документы Р-6 в `dmg-core` и `dmg-ui`: различие `F.sensitive` / `F.secret`, последствия, предупреждение автору
 - [~] Task: Red (`dmg-test-designer` Sonnet `high`) в `dmg-ui`: четыре операции тем на `MemoryMessenger`, кнопка-ссылка в трёх каналах, `decline`
     - [x] часть 1 «сообщество» — 151 red в 14 файлах; удалён тест `inviteLink` (communities.test.ts)
-    - [ ] часть 3 «уведомление в место»
+    - [x] часть 3 «уведомление в место» — 60 red + 2 файла `CommunityNotices`; тесты не удалялись
     - [ ] часть 2 «кнопка-ссылка»
 - [~] Task: Реализация (`dmg-ui-author` flash, `--cwd dmg-ui`): код, учебный набор `packages/example`, документы пакета; `check`, `smoke`
     - [x] часть 1 «сообщество» — `dmg-ui` `c4e9d3f`: `CommunityTopics`, `decline`, `BotApi` +4, `inviteLink` снят; check 7282 pass / 341 файл
-    - [ ] часть 3 «уведомление в место» (шаг 0 — D-UI-143 и правила UI-41/CH-04/PG-08 из `slices/f3.md`)
+    - [x] часть 3 «уведомление в место» — `dmg-ui` `965d7a2`: D-UI-143, UI-41/CH-04/PG-08, `placesOf`, `PlaceDelivery`, `CommunityNotices`; check 7370 pass / 350 файлов
     - [ ] часть 2 «кнопка-ссылка»
 - [x] Task: Документы Р-6 в `dmg-core` (flash, `--cwd dmg-core`); `docs:impact` по путям в обоих репо; сверка Opus — `dmg-core` `bea9530` (D-117, таблица меток `oplog.md` §2); в `dmg-ui` `docs:impact` нет — лист формы, роль и скил — в реализации (бриф П-7)
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): права Bot API, удаление темы
