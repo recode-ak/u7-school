@@ -465,7 +465,7 @@ describe('анкета и общий диспетчер: якорь hold по п
 
     await guest.say('2');
 
-    // Вопрос 1 — с выбором: текст не принимает анкета, а не беседа («Выберите вариант.»).
+    // Вопрос 1 — с выбором: текст не принимает анкета, а не беседа («Выбери вариант.»).
     expect(guest.last().text).toContain('Ошибка валидации');
     expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
   });
@@ -485,6 +485,6 @@ describe('анкета и общий диспетчер: якорь hold по п
 
     await guest.say('привет');
 
-    expect(guest.last().text).toBe('Выберите вариант.');
+    expect(guest.last().text).toBe('Выбери вариант.');
   });
 });

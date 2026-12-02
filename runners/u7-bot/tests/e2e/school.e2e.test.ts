@@ -106,7 +106,7 @@ describe('E2E: школа на мосте перехода', () => {
     const lastRetired = guest
       .lines()
       .find((l) => l.message_id === lastHub.message_id);
-    expect(lastRetired?.text.endsWith('Вы выбрали: ↩️ Главное меню')).toBe(true);
+    expect(lastRetired?.text.endsWith('Твой выбор: ↩️ Главное меню')).toBe(true);
     expect(lastRetired?.keyboard).toEqual([]);
     expect(guest.last().text).toContain('Главное меню');
     expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');

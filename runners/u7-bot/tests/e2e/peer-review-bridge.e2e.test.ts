@@ -54,6 +54,7 @@ const BUTTONS_ONLY =
 const NOT_FOUND = '⚠️ Кампания не найдена';
 const NO_WINDOWS = '⌛ Открытых окон отзывов нет';
 const SENT = '✅ Отзыв отправлен';
+const CANCEL_CONFIRM = 'Введённое пропадёт. Отменить ввод?';
 const LINK_PREFIX = 'start=';
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
@@ -293,15 +294,21 @@ describe('написать отзыв из хаба', () => {
     expect(written[0]?.text).toBe(REVIEW_TEXT);
   });
 
-  test('7. 5 знаков — заметка и вопрос без кнопок; /cancel — «Ввод отменён.» и экран ввода с кнопками, главного меню нет, отзыва нет; затем текст — отзыв сохранён', async () => {
+  test('7. 5 знаков — заметка и вопрос с «След.» и «❌ Отмена»; /cancel при введённом — подтверждение, «Отменить» — «Ввод отменён.» и экран ввода с кнопками, главного меню нет, отзыва нет; затем текст — отзыв сохранён', async () => {
     await openInput(marina);
 
     await marina.say(SHORT_TEXT);
 
     expect(marina.last().text).toContain('от 10 символов');
-    expect(marina.last().keyboard.flat()).toEqual([]);
+    expect(labelsOfLast(marina)).toEqual(['🚫 След.', '❌ Отмена']);
 
     await marina.say('/cancel');
+
+    expect(marina.last().text).toBe(CANCEL_CONFIRM);
+    expect(labelsOfLast(marina)).toEqual(['Отменить', 'Продолжить ввод']);
+    expect(await reviewsBy(world.app, MARINA_USER_ID)).toEqual([]);
+
+    await marina.press('Отменить');
 
     expect(marina.last().text.startsWith('Ввод отменён.')).toBe(true);
     expect(marina.last().text).toContain('✍️ Отзыв');
@@ -311,6 +318,28 @@ describe('написать отзыв из хаба', () => {
     ).toBe(false);
     expect(world.dialogOf(MARINA_TG)?.path).toBe(ANCHOR);
     expect(await reviewsBy(world.app, MARINA_USER_ID)).toEqual([]);
+
+    await marina.say(REVIEW_TEXT);
+
+    const written = await reviewsBy(world.app, MARINA_USER_ID);
+    expect(written.map((row) => row.text)).toEqual([REVIEW_TEXT]);
+  });
+
+  test('7а. кнопка «❌ Отмена» при введённом — то же подтверждение; «Продолжить ввод» возвращает вопрос с кнопками, текст после этого сохраняет отзыв', async () => {
+    await openInput(marina);
+    await marina.say(SHORT_TEXT);
+
+    await marina.press('❌ Отмена');
+
+    expect(marina.last().text).toBe(CANCEL_CONFIRM);
+    expect(labelsOfLast(marina)).toEqual(['Отменить', 'Продолжить ввод']);
+    expect(await reviewsBy(world.app, MARINA_USER_ID)).toEqual([]);
+
+    await marina.press('Продолжить ввод');
+
+    expect(marina.last().text).toContain('от 10 символов');
+    expect(labelsOfLast(marina)).toEqual(['🚫 След.', '❌ Отмена']);
+    expect(world.dialogOf(MARINA_TG)?.path).toBe(ANCHOR);
 
     await marina.say(REVIEW_TEXT);
 

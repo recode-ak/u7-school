@@ -103,21 +103,19 @@ export const ReviewInputScreenDef = ScreenDef.define({
       hint: 'Просто отправь текст отзыва сообщением',
       uc: CreateReviewUcDef,
       input: v.object({
-        text: F.sensitive(
-          v.pipe(
-            v.string(),
-            v.minLength(
-              REVIEW_TEXT_MIN_LENGTH,
-              `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
-            ),
-            v.maxLength(
-              REVIEW_TEXT_MAX_LENGTH,
-              `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
-            ),
-            v.title('Отзыв'),
-            fieldHint('Конкретно: что помогло, что можно улучшить'),
-            v.description('Текст отзыва'),
+        text: v.pipe(
+          v.string(),
+          v.minLength(
+            REVIEW_TEXT_MIN_LENGTH,
+            `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
           ),
+          v.maxLength(
+            REVIEW_TEXT_MAX_LENGTH,
+            `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
+          ),
+          v.title('Отзыв'),
+          fieldHint('Конкретно: что помогло, что можно улучшить'),
+          v.description('Текст отзыва'),
         ),
       }),
     },

@@ -47,7 +47,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       uc: EnrollStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StreamEnrolledScreenDef],
       input: v.object({
-        key: F.sensitive(
+        key: F.secret(
           v.pipe(
             v.string(),
             v.title('Кодовое слово'),

@@ -12,7 +12,7 @@ import { FileConversationStore } from './file-conversation-store';
 const PEER = '7350001234';
 
 const snapshot = (person: string): ConversationSnapshot => ({
-  version: 1,
+  version: 2,
   person,
   serial: 3,
   refs: [],

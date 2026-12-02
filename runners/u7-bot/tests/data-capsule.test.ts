@@ -108,12 +108,12 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     expect(world.dialogOf(SCHOOL_TG)?.path).toBe('school/bridge');
   });
 
-  test('текст при экране школы из капсулы — «Выберите вариант.» беседы', async () => {
+  test('текст при экране школы из капсулы — «Выбери вариант.» беседы', async () => {
     const school = world.person(SCHOOL_TG);
 
     await school.say('привет');
 
-    expect(school.last().text).toBe('Выберите вариант.');
+    expect(school.last().text).toBe('Выбери вариант.');
   });
 
   test('«1. Синтаксис» карточки курса из капсулы — каталог беседы с начала, путь — якорь курсов: штамп и shortId прошлой жизни приняты', async () => {

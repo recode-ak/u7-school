@@ -74,7 +74,7 @@ describe('Мост: переходы старый механизм ↔ бесе�
     const hub = await guest.press('↩️ Главное меню');
 
     const retired = lineOf(guest, hub.message_id);
-    expect(retired?.text.endsWith('-----\nВы выбрали: ↩️ Главное меню')).toBe(
+    expect(retired?.text.endsWith('-----\nТвой выбор: ↩️ Главное меню')).toBe(
       true,
     );
     expect(retired?.keyboard).toEqual([]);
@@ -163,12 +163,12 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(guest.last().text).toContain('*Главное меню*');
   });
 
-  test('текст при живом экране школы — «Выберите вариант.» беседы', async () => {
+  test('текст при живом экране школы — «Выбери вариант.» беседы', async () => {
     await enterSchool(guest);
 
     await guest.say('привет');
 
-    expect(guest.last().text).toBe('Выберите вариант.');
+    expect(guest.last().text).toBe('Выбери вариант.');
   });
 
   test('текст при живом меню — подсказка старого «работаю с кнопками»', async () => {
@@ -181,9 +181,7 @@ describe('Мост: переходы старый механизм ↔ бесе�
         (c) => c.method === 'sendMessage' && c.params.text === BUTTONS_ONLY,
       ),
     );
-    expect(guest.lines().some((l) => l.text === 'Выберите вариант.')).toBe(
-      false,
-    );
+    expect(guest.lines().some((l) => l.text === 'Выбери вариант.')).toBe(false);
   });
 
   test('порядок: команда старому ждёт, пока беседа того же чата не ответит на нажатие', async () => {
@@ -234,7 +232,7 @@ describe('Мост: переходы старый механизм ↔ бесе�
     expect(guest.last().message_id).toBe(hub.message_id);
 
     await guest.say('привет');
-    expect(guest.last().text).toBe('Выберите вариант.');
+    expect(guest.last().text).toBe('Выбери вариант.');
   });
 
   test('перезапуск посреди школы: кнопка прежнего меню — «Экран устарел», «↩️ Главное меню» хаба — главное меню старого', async () => {

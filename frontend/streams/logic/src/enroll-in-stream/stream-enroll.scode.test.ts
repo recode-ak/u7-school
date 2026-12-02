@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { StreamErrors, StudentErrors } from '@u7-scl/domain/stream/contract';
 import { ENROLL_ATTEMPTS_LIMIT, StreamEnrollScreenDef } from '@u7-scl/ui';
 import type { DomainError } from 'dmg-core';
+import { FieldDescription } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
@@ -260,6 +261,17 @@ describe('запись на поток — без слова', () => {
 });
 
 describe('запись на поток — со словом', () => {
+  test('поле `key` действия ввода слова — секрет формы (F.secret), а не обычное поле', async () => {
+    const screen = await open(keyed().kit());
+
+    const field = actionOf(screen, 'enterKey')?.fields?.find(
+      (item) => item.name === 'key',
+    );
+
+    expect(field).toBeDefined();
+    expect(field && FieldDescription.secret(field)).toBe(true);
+  });
+
   test('верное слово — enrollStudent с этим словом, переход на «Вы записаны» без слова в адресе', async () => {
     const kit = keyed().kit();
     const screen = await open(kit);
