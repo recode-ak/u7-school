@@ -70,8 +70,14 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] кнопка-ссылка наружу (DEBT-UI-46): chat, Telegram (URL-кнопка), web
     - [x] `decline` заявки (DEBT-UI-28); DEBT-UI-25 (`inviteLink`) — удалить мёртвую операцию или оставить с причиной
     - [x] документы Р-6 в `dmg-core` и `dmg-ui`: различие `F.sensitive` / `F.secret`, последствия, предупреждение автору
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`) в `dmg-ui`: четыре операции тем на `MemoryMessenger`, кнопка-ссылка в трёх каналах, `decline`
-- [ ] Task: Реализация (`dmg-ui-author` flash, `--cwd dmg-ui`): код, учебный набор `packages/example`, документы пакета; `check`, `smoke`
+- [~] Task: Red (`dmg-test-designer` Sonnet `high`) в `dmg-ui`: четыре операции тем на `MemoryMessenger`, кнопка-ссылка в трёх каналах, `decline`
+    - [x] часть 1 «сообщество» — 151 red в 14 файлах; удалён тест `inviteLink` (communities.test.ts)
+    - [ ] часть 3 «уведомление в место»
+    - [ ] часть 2 «кнопка-ссылка»
+- [~] Task: Реализация (`dmg-ui-author` flash, `--cwd dmg-ui`): код, учебный набор `packages/example`, документы пакета; `check`, `smoke`
+    - [x] часть 1 «сообщество» — `dmg-ui` `c4e9d3f`: `CommunityTopics`, `decline`, `BotApi` +4, `inviteLink` снят; check 7282 pass / 341 файл
+    - [ ] часть 3 «уведомление в место» (шаг 0 — D-UI-143 и правила UI-41/CH-04/PG-08 из `slices/f3.md`)
+    - [ ] часть 2 «кнопка-ссылка»
 - [x] Task: Документы Р-6 в `dmg-core` (flash, `--cwd dmg-core`); `docs:impact` по путям в обоих репо; сверка Opus — `dmg-core` `bea9530` (D-117, таблица меток `oplog.md` §2); в `dmg-ui` `docs:impact` нет — лист формы, роль и скил — в реализации (бриф П-7)
 - [ ] Task: Ревью (`dmg-reviewer` Opus `high`) и аудит (`dmg-security-auditor` Opus): права Bot API, удаление темы
 - [ ] Task: Версии (оркестратор): `dmg-ui` — минор, `dmg-core` — патч документов; `check`, `smoke`/`e2e`; теги локально; **push обоих — вопрос Нурболату без таймаута**
