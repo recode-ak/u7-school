@@ -19,8 +19,8 @@ import { StreamPolicy } from './stream.policy';
 // Перенос `policy.test.ts` (canCreate, прежний canEdit → canManage) на Policy по Def (TST-02):
 // canCreate — ментор по списку школы (выжимка на субъекте, не роль MENTOR);
 // canManage — ментор потока или админ (организатор школы права управления не получает);
-// canEdit (Ф2 streams-group-wizard) — ментор потока, организатор школы или админ.
-// canReadContent (Ф4а) — студент этого потока, ментор потока или админ.
+// canEdit — ментор потока, организатор школы или админ.
+// canReadContent — студент этого потока, ментор потока или админ.
 
 const OTHER_STREAM = '0b6f2c1e-8a4d-4f3b-9c2e-1d5a7b9e3f11';
 
@@ -221,7 +221,7 @@ describe('StreamPolicy.canReadContent', () => {
   });
 });
 
-// canReadStep (замок по прогрессу, Ф4а): студент потока читает шаг, только если
+// canReadStep (замок по прогрессу): студент потока читает шаг, только если
 // шаг в его прогрессе (`StudentAr.hasIssued` — completed или issued); ментор
 // потока и админ — любой шаг. Контекст — как у canReadContent плюс `stepId`.
 describe('StreamPolicy.canReadStep', () => {

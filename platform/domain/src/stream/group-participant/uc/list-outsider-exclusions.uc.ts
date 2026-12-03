@@ -4,7 +4,7 @@ import { STUDENT_GROUP_KEY } from '../../student-group.const';
 import { GroupParticipantArDef } from '../group-participant.ar';
 
 /**
- * Цель реакции сообщества `exclude` (В4, В11): кого вывести из группы. Вход —
+ * Цель реакции сообщества `exclude`: кого вывести из группы. Вход —
  * `participantId` из события `outsiderExcluded`; вызывается без субъекта,
  * поэтому исключённость проверяет сам: вошедший снова не выводится повторно.
  */

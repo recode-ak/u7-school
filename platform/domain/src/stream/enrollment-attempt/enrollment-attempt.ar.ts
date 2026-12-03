@@ -27,10 +27,10 @@ export const EnrollmentAttemptArDef = AggregateDef.define({
 });
 
 /**
- * Агрегат попыток пары «человек + поток» (Р-7): считает серию неверных слов.
+ * Агрегат попыток пары «человек + поток»: считает серию неверных слов.
  * Верно ли слово, решает `StreamAr.acceptsEnrollmentKey`, запись только считает.
- * Серия гаснет за `ENROLLMENT_LOCK_MS` без новой неудачи (П-2); неудачи до
- * смены слова потока не в счёт (В10). Часы — параметр `at` (DOM-14).
+ * Серия гаснет за `ENROLLMENT_LOCK_MS` без новой неудачи; неудачи до
+ * смены слова потока не в счёт. Часы — параметр `at` (DOM-14).
  *
  * @see enrollment-attempt.ar.test.ts — серия, блокировка, смена слова
  */
@@ -43,7 +43,7 @@ export class EnrollmentAttemptAr extends Aggregate<
 
   /**
    * Новая запись пары: неудач нет, `createdAt = updatedAt = at`, версия 0.
-   * `uuid` — из входа: id пары выводит прикладной слой (П-3), домен его не
+   * `uuid` — из входа: id пары выводит прикладной слой, домен его не
    * вычисляет — одно и то же id на одну пару даёт конфликт версии при гонке.
    */
   static create(
@@ -84,7 +84,7 @@ export class EnrollmentAttemptAr extends Aggregate<
   lockedUntil(at: Timestamp, keyChangedAt?: Timestamp): Timestamp | undefined {
     const until = this.state.lockedUntil;
     if (until === undefined || at >= until) return undefined;
-    // Блокировка без неудач в счёте — от прежнего слова (В10)
+    // Блокировка без неудач в счёте — от прежнего слова
     if (this.countedFailures(at, keyChangedAt) === 0) return undefined;
     return until;
   }
@@ -92,7 +92,7 @@ export class EnrollmentAttemptAr extends Aggregate<
   // ── Запись ──
 
   /**
-   * Исход попытки — единственная запись агрегата (Р-1): неверное слово
+   * Исход попытки — единственная запись агрегата: неверное слово
    * считает серию, верное её обнуляет. Запись меняется при любом исходе
    * (версия, `updatedAt`), поэтому параллельные попытки одной пары
    * сталкиваются на версии, а не проверяют слова каждая отдельно.
@@ -154,7 +154,7 @@ export class EnrollmentAttemptAr extends Aggregate<
 
   /**
    * Неудачи, которые ещё считаются на момент `at`: серия, погасшая за окно
-   * без новой неудачи (П-2), и неудачи до смены слова (В10) не в счёт.
+   * без новой неудачи, и неудачи до смены слова не в счёт.
    */
   private countedFailures(at: Timestamp, keyChangedAt?: Timestamp): number {
     const last = this.state.lastFailureAt;

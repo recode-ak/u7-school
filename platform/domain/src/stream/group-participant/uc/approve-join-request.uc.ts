@@ -6,7 +6,7 @@ import { GroupParticipantEvents } from '../group-participant.events';
 import { GroupParticipantPolicy } from '../group-participant.policy';
 
 /**
- * Организатор принимает заявку на вход (В4): ждущая заявка становится
+ * Организатор принимает заявку на вход: ждущая заявка становится
  * `approved/organizer` — это самостоятельное основание остаться в группе.
  * Право решать — `canDecide`; переход — `GroupParticipantAr.approve`.
  */

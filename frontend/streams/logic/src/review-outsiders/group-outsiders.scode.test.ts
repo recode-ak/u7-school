@@ -19,7 +19,7 @@ import {
 } from '../streams-group-world.test-kit';
 import { refuse, subjectContext } from '../streams-world.test-kit';
 
-// Экран «Участники без основания» (Ф5.2, В10, П-7, UI-38): строки — ответ
+// Экран «Участники без основания» (UI-38): строки — ответ
 // `listGroupOutsiders` в его порядке (давние первыми — порядок домена, экран
 // не пересортировывает), имя и ник — одним чтением `getUsersByIds`. Одно
 // действие строки «🚪 Исключить»: вход — только `participantId`, подпись

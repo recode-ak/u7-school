@@ -9,7 +9,7 @@ import { StreamRules } from '../stream.rules';
 /**
  * Завершение потока: идёт → завершён. Порядок отказов как в legacy: сначала
  * студенты без исхода (`studentsSettled`), затем статус потока. Событие
- * `completed` — повод для переименования темы и уведомлений (Ф6).
+ * `completed` — повод для переименования темы и уведомлений.
  */
 export const CompleteStreamUcDef = UseCaseDef.define({
   name: 'completeStream',

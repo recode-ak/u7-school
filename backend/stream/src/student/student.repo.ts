@@ -15,6 +15,6 @@ export type StudentRepo = Repository<StudentAr> & {
   /** Записи, которые учатся или зачислены (`active`, `enrolled`) — для обхода Job. */
   findStudying(): Promise<StudentAr[]>;
 
-  /** Завершённые записи (`advanced`, `not_advanced`) — кандидаты пересмотра выпускников (Ф7). */
+  /** Завершённые записи (`advanced`, `not_advanced`) — кандидаты пересмотра выпускников. */
   findGraduates(): Promise<StudentAr[]>;
 };

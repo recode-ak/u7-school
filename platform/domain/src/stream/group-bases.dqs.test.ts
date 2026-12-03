@@ -6,7 +6,7 @@ import { STREAM, stored, T0 } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import type { GroupBasisFacts } from './student-group.types';
 
-// Основания членства в группе студентов школы (Р-10, П-8): факты — записи
+// Основания членства в группе студентов школы: факты — записи
 // пользователя, роли школы, потоки, тему которых удалил бот, и решение
 // организатора о принятой заявке. Порядок оснований фиксирован: studying,
 // wants_to_continue, graduate, school_role, organizer_decision.
@@ -23,7 +23,7 @@ type Decision = 'kept' | 'removed';
 
 /**
  * Запись; `choice` — выбор «что дальше» у завершённой, `index` — отдельный
- * uuid, `decision` — решение организатора при пересмотре выпускников (Ф7).
+ * uuid, `decision` — решение организатора при пересмотре выпускников.
  */
 const record = (
   status: StudentState['status'],
@@ -120,7 +120,7 @@ describe('GroupBasesDqs', () => {
     expect(dqs.bases()).toEqual(['graduate']);
   });
 
-  // Пересмотр выпускников (Ф7, В1): решение организатора лежит на записи и
+  // Пересмотр выпускников: решение организатора лежит на записи и
   // снимает оба основания, которые держит выпуск, — `graduate` и `wants_to_continue`.
   it.each([
     ['advanced', 'undecided'],

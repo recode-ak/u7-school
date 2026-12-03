@@ -13,7 +13,7 @@ type Input = ParsedInputOf<typeof GetNextStreamNumberUcDef>;
 type Loaded = { readonly numerator: StreamNumeratorAr };
 
 /**
- * Номер следующего потока школы (Ф7а, В4): ответ для умолчания названия в
+ * Номер следующего потока школы: ответ для умолчания названия в
  * мастере. Номер не расходует — его двигает только выдача при создании потока;
  * политика `allowAll`: право создавать поток исполняет `createStream` на
  * отправке.

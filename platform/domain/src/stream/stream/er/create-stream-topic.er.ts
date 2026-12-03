@@ -3,7 +3,7 @@ import { StreamArDef } from '../stream.ar';
 import { StreamEvents } from '../stream.events';
 
 /**
- * Тема нового потока (Ф6, В5): на `stream.created` порт создаёт тему в группе
+ * Тема нового потока: на `stream.created` порт создаёт тему в группе
  * студентов, ссылка пишется в поток. Название строит `StreamTopicTitle` по
  * названию потока и дню старта в зоне школы; нужна ли тема, решает
  * `StreamAr.wantsTopic`. Сбой порта — поток без темы, событий нет.

@@ -3,7 +3,7 @@ import { GroupParticipantErrors } from './group-participant.errors';
 import { PARTICIPANT } from './group-participant.fixture';
 
 // Тексты и виды ошибок заявок и исключения: их видит организатор на экранах
-// решения (ux §2, §3, П-6), поэтому значение — дословно.
+// решения (ux §2, §3), поэтому значение — дословно.
 describe('GroupParticipantErrors', () => {
   it.each([
     ['REQUEST_NOT_PENDING', 'conflict', 'Заявка уже решена'],

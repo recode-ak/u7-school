@@ -156,7 +156,7 @@ describe('GetStreamUc — startDay: день старта по зоне школ
   });
 });
 
-// Тема потока в карточке (Ф6, П-2): `topicRemovalDay` — день удаления темы по
+// Тема потока в карточке: `topicRemovalDay` — день удаления темы по
 // зоне школы нужен уведомлениям о завершении; их читает и система (D-UI-143).
 describe('GetStreamUc — день удаления темы', () => {
   const uc = () => new GetStreamUc(env.deps, StreamModuleDef);

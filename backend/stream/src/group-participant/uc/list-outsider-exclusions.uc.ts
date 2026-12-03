@@ -17,7 +17,7 @@ type Input = ParsedInputOf<typeof ListOutsiderExclusionsUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Цель реакции `exclude` (В4, В11): query без субъекта берёт цель из текущего
+ * Цель реакции `exclude`: query без субъекта берёт цель из текущего
  * состояния участника — вошедший снова не выводится из группы повторно.
  * Записи нет или исключения не было — пусто.
  */

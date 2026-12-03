@@ -102,7 +102,7 @@ export class EnrollStudentUc extends UseCaseFromDef<
   /**
    * Кодовое слово сверяется последним: у тех, кому записываться нельзя, оно не
    * тратится. Неверное слово — исход `ok` с записью попытки в той же единице
-   * работы (Р-7, П-1): отказ UC ничего не пишет.
+   * работы: отказ UC ничего не пишет.
    */
   protected async execute(
     { enrollmentKey }: Input,
@@ -114,7 +114,7 @@ export class EnrollStudentUc extends UseCaseFromDef<
       UseCaseErrorOf<typeof EnrollStudentUcDef>
     >
   > {
-    // Запись пары пишется при любом исходе и раньше студента (Р-1): две
+    // Запись пары пишется при любом исходе и раньше студента: две
     // параллельные попытки одной пары сталкиваются на её версии.
     if (stream.view().requiresEnrollmentKey) {
       let record = attempt;

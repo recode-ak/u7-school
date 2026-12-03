@@ -13,7 +13,7 @@ import {
 import type { StreamDeps } from '../../stream.module';
 
 /**
- * Удаление тем по сроку (Ф6, В6): выборка `findTopicsDue` отдаёт потоки, чей
+ * Удаление тем по сроку: выборка `findTopicsDue` отдаёт потоки, чей
  * `topic.removeAt` наступил, порт удаляет тему, `markTopicRemoved` ставит факт
  * и публикует `topicRemoved`. Своя UoW на поток: сбой записи одного не
  * обрывает обход. Тема другого чата (`foreign`) — привязка снимается без

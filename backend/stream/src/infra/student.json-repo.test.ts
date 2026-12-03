@@ -329,7 +329,7 @@ describe('StudentJsonRepo — выборки', () => {
   );
 });
 
-describe('StudentJsonRepo — выпускники и решение организатора (Ф7.1)', () => {
+describe('StudentJsonRepo — выпускники и решение организатора', () => {
   test.each([
     {
       title: 'advanced и not_advanced возвращаются, остальные — нет',

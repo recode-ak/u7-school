@@ -9,7 +9,7 @@ import { CoreErrors, err, ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
 import { StreamCompletedNotificationCode } from './stream-completed.ncode';
 
-// Код личного уведомления выпускнику «Поток завершён» (Ф6, П-4, П-5): название
+// Код личного уведомления выпускнику «Поток завершён»: название
 // потока и день удаления темы — из `getStream`, исход записи — из
 // `getStudentInStream`; оба читаются от имени получателя (D-UI-23). Дня нет —
 // у потока нет живой темы (вариант текста «темы нет»). Получателей решает

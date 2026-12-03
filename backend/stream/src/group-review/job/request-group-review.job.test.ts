@@ -16,7 +16,7 @@ import { GroupReviewRepoFake } from '../group-review.repo.fake';
 import { GroupReviewId } from '../group-review-id';
 import { RequestGroupReviewJob } from './request-group-review.job';
 
-// Job «спросить организаторов о выпускниках» (Ф7.2, В8): раз в сутки собирает
+// Job «спросить организаторов о выпускниках»: раз в сутки собирает
 // кандидатов, `AlumniReviewDqs.toAsk(now, метка круга)` отбирает, о ком
 // спросить, и в одной UoW круг записывает метку и публикует одно событие
 // `requested { count }`. Ветки отбора (основания, срок, метка) — тесты DQS и

@@ -7,7 +7,7 @@ import { expectOk } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { GroupParticipantId } from './group-participant-id';
 
-// В1, П-1: id участника группы студентов выводится из пары «человек + школа» —
+// id участника группы студентов выводится из пары «человек + школа» —
 // один агрегат на пару, вторая попытка создать тот же при гонке двух первых
 // сигналов — конфликт версии, а не дубль в файле. Алгоритм id — sha256, домен
 // его не знает: `uuid` приходит в `GroupParticipantAr.create` извне (образец —
@@ -27,7 +27,7 @@ describe('GroupParticipantId — id участника', () => {
     expect(GroupParticipantId.of(SCHOOL, OTHER_USER)).not.toBe(first);
   });
 
-  it('другая школа — другой id: агрегат на пару человек + школа (В1)', () => {
+  it('другая школа — другой id: агрегат на пару человек + школа', () => {
     expect(GroupParticipantId.of(OTHER_SCHOOL, USER)).not.toBe(
       GroupParticipantId.of(SCHOOL, USER),
     );

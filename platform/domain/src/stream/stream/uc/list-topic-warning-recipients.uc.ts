@@ -3,9 +3,9 @@ import * as v from 'valibot';
 import { StreamArDef } from '../stream.ar';
 
 /**
- * Кому личное сообщение о завершении потока (Ф6, П-4): выпускники, у которых
+ * Кому личное сообщение о завершении потока: выпускники, у которых
  * после удаления темы не останется основания остаться, с живой темой и без
- * неё (Р-20). Ветки оснований — `StreamTopicLeaversDqs`. `allowAll`:
+ * неё. Ветки оснований — `StreamTopicLeaversDqs`. `allowAll`:
  * вызывает только система.
  */
 export const ListTopicWarningRecipientsUcDef = UseCaseDef.define({

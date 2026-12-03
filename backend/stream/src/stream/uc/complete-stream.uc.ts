@@ -51,7 +51,7 @@ export class CompleteStreamUc extends UseCaseFromDef<
 
   /**
    * Момент завершения — сейчас, срок удаления темы — начало дня школы через
-   * `topicLifetimeDays` (Ф6, П-2): тексты уведомлений называют дату, а не
+   * `topicLifetimeDays`: тексты уведомлений называют дату, а не
    * «через N дней», и от смены настройки она не меняется.
    */
   protected async execute(_: Input, { stream }: Loaded, uow: UnitOfWork) {

@@ -103,7 +103,7 @@ type StreamEvent = EventsOf<typeof StreamArDef>;
 /**
  * Поток наружу: state без кодового слова — вместо него признак
  * `requiresEnrollmentKey`. Сам ключ проверяет только зачисление. Тема и момент
- * её удаления наружу не отдаются (Ф6).
+ * её удаления наружу не отдаются.
  */
 export const StreamView = v.object({
   ...v.omit(StreamState, ['enrollmentKey', 'topic', 'topicRemovedAt']).entries,
@@ -114,7 +114,7 @@ export type StreamView = v.InferOutput<typeof StreamView>;
 
 /**
  * Вход создания: поля state, которые задаёт вызывающий; статус — всегда набор.
- * Следы темы и завершения ставит только переход Ar (Ф6).
+ * Следы темы и завершения ставит только переход Ar.
  */
 export type CreateStream = Omit<
   StreamState,
@@ -128,7 +128,7 @@ export type CreateStream = Omit<
 >;
 
 /**
- * Место темы потока в сообществе (Ф6): ключ группы студентов и ссылка на тему.
+ * Место темы потока в сообществе: ключ группы студентов и ссылка на тему.
  * Его читают реакция сообщества и уведомление в место; живой темы нет — нет и
  * места.
  */
@@ -287,7 +287,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
         if (next === undefined) return;
         if (next === null) delete draft.enrollmentKey;
         else draft.enrollmentKey = next;
-        // Момент смены — граница счёта неверных слов (Р-7, В10)
+        // Момент смены — граница счёта неверных слов
         draft.enrollmentKeyChangedAt = at;
       }
     }
@@ -378,7 +378,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
 
   /**
    * Момент последней смены кодового слова: граница счёта неверных попыток
-   * (Р-7, В10); `undefined` — слово не меняли.
+   * `undefined` — слово не меняли.
    */
   enrollmentKeyChangedAt(): Timestamp | undefined {
     return this.state.enrollmentKeyChangedAt;
@@ -440,7 +440,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   /**
    * Состояние наружу: копия без кодового слова и момента его смены (внутренняя
    * граница счёта попыток), с признаком наличия слова. Тема и момент её
-   * удаления наружу не отдаются (Ф6): в handle — id группы.
+   * удаления наружу не отдаются: в handle — id группы.
    */
   override view(): StreamView {
     const {
@@ -528,7 +528,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
    * Завершение: идёт → завершён. Исходы студентов проверяет правило. `removeAt`
    * — готовый момент, с которого Job удалит тему (его считает UC по сроку
    * школы): при живой теме он записывается в `topic`. Событие `completed` — без
-   * срока и дня: их читают из состояния (Ф6, П-2).
+   * срока и дня: их читают из состояния.
    */
   complete(
     at: Timestamp,
@@ -543,7 +543,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   }
 
   /**
-   * Привязка темы (Ф6): `handle` пишет только ER создания потока. Тот же
+   * Привязка темы: `handle` пишет только ER создания потока. Тот же
    * handle — `unchanged` без записи: повтор события ничего не меняет.
    */
   attachTopic(handle: string, at: Timestamp): Result<TopicChange, never> {
@@ -555,7 +555,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   }
 
   /**
-   * Привязка снята без удаления (Ф6): тема принадлежит другому чату, удалять её
+   * Привязка снята без удаления: тема принадлежит другому чату, удалять её
    * нельзя. `topicRemovedAt` не ставится — выпускники остаются до пересмотра.
    * События нет: внешнего эффекта не было.
    */
@@ -568,7 +568,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   }
 
   /**
-   * Тему удалил бот (Ф6): тема стирается, ставится факт `topicRemovedAt`,
+   * Тему удалил бот: тема стирается, ставится факт `topicRemovedAt`,
    * событие `topicRemoved`. Повтор и поток без темы — `unchanged`: «удалённым»
    * он не становится.
    */

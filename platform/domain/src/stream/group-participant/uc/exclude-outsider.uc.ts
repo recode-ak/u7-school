@@ -6,7 +6,7 @@ import { GroupParticipantEvents } from '../group-participant.events';
 import { GroupParticipantPolicy } from '../group-participant.policy';
 
 /**
- * Исключение постороннего из группы студентов (В4, П-8). Основания считает
+ * Исключение постороннего из группы студентов. Основания считает
  * домен по записям самого участника и ролям школы: появилось основание —
  * исключать нечего (`HAS_BASIS`). Право — `canDecide`.
  */

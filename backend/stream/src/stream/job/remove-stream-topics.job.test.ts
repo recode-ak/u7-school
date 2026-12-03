@@ -9,7 +9,7 @@ import { makeTopicEnv } from '../stream-topics-uc.fixture';
 import { state, T0 } from '../uc/stream-uc.fixture';
 import { RemoveStreamTopicsJob } from './remove-stream-topics.job';
 
-// Job «удалить темы по сроку» (Ф6, В6): раз в сутки берёт потоки, чей срок
+// Job «удалить темы по сроку»: раз в сутки берёт потоки, чей срок
 // `topic.removeAt` вышел, и просит порт удалить тему. Статус потока не
 // смотрит: после завершения поток мог уйти в архив раньше срока. Только своя
 // тема — ссылка из состояния потока. Выборка срока — контракт репозитория

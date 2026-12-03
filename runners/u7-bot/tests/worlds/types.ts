@@ -164,7 +164,7 @@ export interface StreamDef {
   status: StreamStatus | `${StreamStatus}`;
   startedAt?: string;
   /**
-   * Тема потока в группе студентов (Ф6): ссылка `<chat_id>:<thread_id>` и
+   * Тема потока в группе студентов: ссылка `<chat_id>:<thread_id>` и
    * срок удаления (относительное время, как `startedAt`). Тему в Bot API тест
    * создаёт сам — ссылка должна совпасть с ней.
    */

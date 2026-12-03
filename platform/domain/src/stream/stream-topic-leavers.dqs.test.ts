@@ -13,8 +13,8 @@ import {
 import type { StudentState } from './student/student.state';
 import { STUDENT_GROUP_KEY } from './student-group.const';
 
-// Выпускники потока, у которых после удаления темы не останется основания
-// (Ф6, В8, П-4). Основания — `GroupBasesDqs` (ветки — его тест); здесь —
+// Выпускники потока, у которых после удаления темы не останется основания.
+// Основания — `GroupBasesDqs` (ветки — его тест); здесь —
 // только то, что добавляет этот DQS: набор «тема удалена» = факты кандидата ∪
 // {поток}, отказ без удалённой темы и три исхода предупреждения. Кандидатов
 // собирает прикладной слой — выпускников этого потока.
@@ -134,7 +134,7 @@ describe('StreamTopicLeaversDqs.toExclude — кого исключить пос
   });
 });
 
-describe('StreamTopicLeaversDqs.toWarn — кому написать до удаления темы (П-4)', () => {
+describe('StreamTopicLeaversDqs.toWarn — кому написать до удаления темы', () => {
   it('потока нет — писать некому', () => {
     const dqs = new StreamTopicLeaversDqs(undefined, [
       candidate(USER, [graduate()]),

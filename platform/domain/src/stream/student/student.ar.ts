@@ -224,13 +224,13 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.state.status === 'advanced';
   }
 
-  /** Запись завершена (`advanced` или `not_advanced`) — выпускник потока (Р-10). */
+  /** Запись завершена (`advanced` или `not_advanced`) — выпускник потока. */
   isGraduate(): boolean {
     return this.outcomeCategory() === 'completed';
   }
 
   /**
-   * Держит ли запись основание выпускника (Ф7, В1): завершена и организатор не
+   * Держит ли запись основание выпускника: завершена и организатор не
    * убрал её при пересмотре. Смысл `isGraduate()` не меняется: «убрано» — про
    * группу, а не про исход учёбы.
    */
@@ -239,7 +239,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Хочет продолжить занятия (Р-10): запись держит основание выпускника и
+   * Хочет продолжить занятия: запись держит основание выпускника и
    * выбор «дальше» или «повторить». «Дальше» бывает только у `advanced` — это
    * решает `choosePreference`, вопрос читает уже записанное.
    */
@@ -252,7 +252,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Момент выпуска (Ф7, В2): `completedAt` записи; у записей до появления поля —
+   * Момент выпуска: `completedAt` записи; у записей до появления поля —
    * `updatedAt`. Незавершённая запись — `undefined`.
    */
   graduatedAt(): Timestamp | undefined {
@@ -261,7 +261,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Точка отсчёта срока пересмотра (Ф7, В3): выпуск или последнее «оставить»,
+   * Точка отсчёта срока пересмотра: выпуск или последнее «оставить»,
    * что позже. Запись без основания — `undefined`.
    */
   reviewAnchor(): Timestamp | undefined {
@@ -435,7 +435,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Выбор «что дальше» (Р-20): только у завершённой записи (`NOT_COMPLETED`),
+   * Выбор «что дальше»: только у завершённой записи (`NOT_COMPLETED`),
    * «дальше» — только у прошедшего (`NEXT_NOT_ALLOWED`). Тот же выбор —
    * `unchanged` без записи, версии и события; иначе — запись и событие
    * `nextPreferenceChosen` (его читает пересчёт оснований группы).
@@ -480,7 +480,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * «Оставить» при пересмотре выпускников (Ф7, В1): запись держит основание —
+   * «Оставить» при пересмотре выпускников: запись держит основание —
    * решение `kept` с моментом `at`, срок пересмотра считается от него.
    * События нет. Запись без основания (не завершена или уже убрана) —
    * `unchanged` без записи.
@@ -494,7 +494,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * «Убрать» при пересмотре выпускников (Ф7, В1): запись держит основание —
+   * «Убрать» при пересмотре выпускников: запись держит основание —
    * решение `removed` с моментом `at` и событие `alumniRemoved` (по нему —
    * исключение из группы). Повтор и запись без основания — `unchanged`:
    * «убрано» окончательно для этой записи.

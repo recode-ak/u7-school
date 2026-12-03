@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { CreateStreamUcDef } from './uc/create-stream.uc';
 import { EditStreamUcDef } from './uc/edit-stream.uc';
 
-// Своя логика схем входа создания и правки (Ф2): день школы `YYYY-MM-DD` с
+// Своя логика схем входа создания и правки: день школы `YYYY-MM-DD` с
 // проверкой календаря без зоны, непустые название и описание, `null` как
 // «очистить», слово не пустая строка. Приём `F.uuid` и `expectedVersion` —
 // дело фреймворка.

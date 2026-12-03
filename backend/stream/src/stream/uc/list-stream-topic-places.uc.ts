@@ -17,7 +17,7 @@ type Input = ParsedInputOf<typeof ListStreamTopicPlacesUcDef>;
 type Loaded = { readonly stream: StreamAr | undefined };
 
 /**
- * Место сообщения о завершении потока (Ф6, В9): query получателей
+ * Место сообщения о завершении потока: query получателей
  * уведомления в место, зовёт система без субъекта. Место темы отвечает домен
  * (`topicPlace()`); темы нет — пусто, и `dmg-ui` сообщения не отправит.
  * Ничего не пишет.

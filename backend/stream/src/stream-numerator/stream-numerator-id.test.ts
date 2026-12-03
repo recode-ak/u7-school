@@ -3,7 +3,7 @@ import { StreamNumeratorAr } from '@u7-scl/domain/stream';
 import { expectOk } from 'dmg-core/testing';
 import { StreamNumeratorId } from './stream-numerator-id';
 
-// Ф7а, В1: нумератор потоков — один агрегат на школу, id выводится из id
+// нумератор потоков — один агрегат на школу, id выводится из id
 // школы. Две первые выдачи, пришедшие вместе, получают один адрес: вторая
 // запись — конфликт версии, а не дубль в файле. Алгоритм (sha256) домен не
 // знает — `uuid` приходит в `StreamNumeratorAr.create` извне (образец —

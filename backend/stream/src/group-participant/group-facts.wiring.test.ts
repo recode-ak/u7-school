@@ -28,7 +28,7 @@ import { GetGroupInviteUc } from './uc/get-group-invite.uc';
 import { ListGroupOutsidersUc } from './uc/list-group-outsiders.uc';
 import { RequestGroupJoinUc } from './uc/request-group-join.uc';
 
-// Шесть UC берут факты человека у `GroupFactsCollector` (Ф6, В7). Ветки сборки —
+// Шесть UC берут факты человека у `GroupFactsCollector`. Ветки сборки —
 // в тесте сборщика (TST-08); здесь — сквозная защита от забытой проводки: в
 // каждом UC выпускник потока с удалённой темой остаётся без основания, а
 // с живой — с основанием (иначе UC сбился бы в «всегда нет»). Основания и

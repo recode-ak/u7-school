@@ -16,8 +16,8 @@ type Input = ParsedInputOf<typeof AcceptOutsiderLeaveUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Выход из группы студентов (В4): запись ищется по id пары «человек + школа»
- * (В1) — id записи в событии нет. Вход в обход снимает `GroupParticipantAr.noteLeft`, событий
+ * Выход из группы студентов: запись ищется по id пары «человек + школа»
+ * — id записи в событии нет. Вход в обход снимает `GroupParticipantAr.noteLeft`, событий
  * нет; участника нет или снимать нечего — пустой успех.
  */
 export class AcceptOutsiderLeaveUc extends UseCaseFromDef<

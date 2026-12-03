@@ -18,10 +18,10 @@ import { UiChatWorld } from '../helpers/ui-chat-world';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Уведомления о желаниях на `dmg-ui` (Ф5 трека courses-dmg-ui): желающий
+// Уведомления о желаниях на `dmg-ui`: желающий
 // получает приглашение ссылкой на экран, менторы курса — «желание
 // подтверждено», автор желания — нет. Доставку проверяем по чату
-// `MemoryBotApi`, а не по записи наблюдателя `notified` (вывод спайка Ф1:
+// `MemoryBotApi`, а не по записи наблюдателя `notified` (вывод спайка
 // запись есть и при отсеве повтора, и без собеседника).
 
 const COURSE_ID = 'fafafafa-baba-4aba-8aba-babababababa'; // «Основы программирования»

@@ -16,7 +16,7 @@ type Input = ParsedInputOf<typeof ApproveJoinRequestUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Одобрение заявки организатором (В4): запись грузится до Policy, чтобы отказ
+ * Одобрение заявки организатором: запись грузится до Policy, чтобы отказ
  * права не раскрывал чужому, есть ли участник (нет — `NOT_FOUND` уже после
  * права). Переход — `GroupParticipantAr.approve`, запись — UoW.
  */

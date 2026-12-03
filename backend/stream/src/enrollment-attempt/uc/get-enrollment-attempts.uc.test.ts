@@ -17,7 +17,7 @@ import {
 import { LOCK_WINDOW, lockedAttempt, MINUTE } from '../attempts-uc.fixture';
 import { GetEnrollmentAttemptsUc } from './get-enrollment-attempts.uc';
 
-// Чтение попыток для экрана записи (Р-7): «сколько попыток осталось и до
+// Чтение попыток для экрана записи: «сколько попыток осталось и до
 // какого времени закрыта запись» — для вызывающего и потока, на момент «сейчас»
 // (часы — `env.ctx.setNow`). Сам счёт, серия и границы времени —
 // `enrollment-attempt.ar.test.ts`; здесь — выбор записи пары, передача

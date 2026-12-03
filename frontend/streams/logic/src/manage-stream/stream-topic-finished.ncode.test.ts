@@ -5,7 +5,7 @@ import { CoreErrors, err, ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
 import { StreamTopicFinishedNotificationCode } from './stream-topic-finished.ncode';
 
-// Код уведомления в тему «Поток завершён» (Ф6, П-5): название потока и день
+// Код уведомления в тему «Поток завершён»: название потока и день
 // удаления темы читаются из `getStream` — уведомление в место читает система,
 // получателя-человека нет (D-UI-143). День приходит строкой школы `ГГГГ-ММ-ДД`:
 // формат дня — у вида (`stream-topic-finished.view.test.ts`). Место — query

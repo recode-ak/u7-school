@@ -6,7 +6,7 @@ import { StreamEvents } from './stream.events';
 import { STREAM, stored, T1 } from './stream.fixture';
 import type { StreamState } from './stream.state';
 
-// Тема потока в группе студентов (Ф6, В1–В2, П-2): Ar только хранит факт и
+// Тема потока в группе студентов (–): Ar только хранит факт и
 // отвечает на вопросы — тему создаёт и удаляет внешний порт, его зовут ER и Job.
 // Время — аргумент (DOM-14); срок удаления приходит готовым моментом: день
 // школы считает UC (`SchoolDay`), Ar зон не знает.

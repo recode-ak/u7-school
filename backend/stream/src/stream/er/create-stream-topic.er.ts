@@ -15,11 +15,11 @@ import type { StreamDeps } from '../../stream.module';
 type Def = typeof CreateStreamTopicErDef;
 
 /**
- * Тема нового потока (Ф6, В5): на `stream.created` порт создаёт тему, ссылка
+ * Тема нового потока: на `stream.created` порт создаёт тему, ссылка
  * пишется в поток. Название — `StreamTopicTitle` по названию потока и дню
- * старта в зоне школы (П-3); нужна ли тема, решает `StreamAr.wantsTopic` —
+ * старта в зоне школы; нужна ли тема, решает `StreamAr.wantsTopic` —
  * повтор факта и завершённый к доставке поток порт не зовут. Сбой порта —
- * поток без темы (Р-12): реакция `ok` с предупреждением, записи нет.
+ * поток без темы: реакция `ok` с предупреждением, записи нет.
  */
 export class CreateStreamTopicEr extends ReactionFromDef<Def, StreamDeps> {
   private readonly day: SchoolDay;

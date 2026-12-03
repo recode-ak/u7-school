@@ -7,7 +7,7 @@ import { StreamNumeratorId } from '../stream-numerator/stream-numerator-id';
 import { StreamNumeratorJsonRepo } from './stream-numerator.json-repo';
 
 // Репозиторий нумератора потоков (`<dbDir>/streams/stream-numerators.json`,
-// Ф7а, В1): запись на школу, пишет её создание потока. Контракт по образцу
+// Запись на школу, пишет её создание потока. Контракт по образцу
 // `group-review.json-repo.test.ts`: round-trip, поиск по id, запись без version
 // (D-36), устаревшая версия, битая запись — исключение, файл цел. Round-trip
 // новой записи — `create` + `save`: `restore` + `save` в пустую базу даёт

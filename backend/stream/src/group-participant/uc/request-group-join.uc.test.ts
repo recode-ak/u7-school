@@ -21,11 +21,11 @@ import {
 } from '../group-participant-uc.fixture';
 import { RequestGroupJoinUc } from './request-group-join.uc';
 
-// Заявка на вход в группу студентов: команда сигнала сообщества `requested`
-// (В4). Решение «одобрить сама / ждёт организатора» — `GroupAdmissionDcs`,
+// Заявка на вход в группу студентов: команда сигнала сообщества `requested`.
+// Решение «одобрить сама / ждёт организатора» — `GroupAdmissionDcs`,
 // переходы — `GroupParticipantAr` (их тесты); здесь — своя ответственность UC:
 // что читается (записи и роли подавшего, запись участника), создание участника,
-// запись в UoW, кто вызывает. Профиль подавшего заводит `TelegramGuests` (В6),
+// запись в UoW, кто вызывает. Профиль подавшего заводит `TelegramGuests`,
 // поэтому `userId` обязателен.
 
 let env: ReturnType<typeof makeEnv>;

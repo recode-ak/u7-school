@@ -9,7 +9,7 @@ import { ModulePolicy } from './module.policy';
 // Перенос `policy.test.ts`: canRead (4), isAuthor (2), isAdminOrAuthor (3),
 // canReadProject (через viewFor, см. module.ar.test.ts) на `canSeeUnpublished`.
 // canCreate / canEdit / canAddProject не переносятся (authoring удалён).
-// Пересмотр Ф4а: неопубликованное видят только админ и автор модуля; тело
+// Пересмотр неопубликованное видят только админ и автор модуля; тело
 // опубликованного шага — ещё и ментор школы по списку (не роль MENTOR) и роль
 // AUTHOR (canReadStepBody).
 
@@ -38,7 +38,7 @@ describe('ModulePolicy.canSeeUnpublished', () => {
     );
   });
 
-  it('ментор (роль), не автор — denied (пересмотр Ф4а)', () => {
+  it('ментор (роль), не автор — denied (пересмотр)', () => {
     expect(canSeeUnpublished.evaluate(who(OTHER, 'MENTOR'), ctx).allowed).toBe(
       false,
     );

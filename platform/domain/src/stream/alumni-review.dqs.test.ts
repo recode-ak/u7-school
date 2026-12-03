@@ -8,7 +8,7 @@ import { DAY, STREAM, stored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import type { GroupBasisFacts } from './student-group.types';
 
-// Пересмотр выпускников (Ф7, В3, В4): кому пора и о ком спросить в этом
+// Пересмотр выпускников: кому пора и о ком спросить в этом
 // прогоне. Основания считает `GroupBasesDqs` (их ветки — его тест), здесь — по
 // одному случаю на ветку отбора и срока. Зона школы — Asia/Oral (UTC+5):
 // полночь местного = 19:00 UTC накануне.

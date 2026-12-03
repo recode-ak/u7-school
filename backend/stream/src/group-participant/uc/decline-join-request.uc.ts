@@ -16,9 +16,9 @@ type Input = ParsedInputOf<typeof DeclineJoinRequestUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Отклонение заявки организатором (В4): запись грузится до Policy, чтобы отказ
+ * Отклонение заявки организатором: запись грузится до Policy, чтобы отказ
  * права не раскрывал чужому, есть ли участник. Переход —
- * `GroupParticipantAr.decline`, запись — UoW; человеку бот не пишет (Р-11).
+ * `GroupParticipantAr.decline`, запись — UoW; человеку бот не пишет.
  */
 export class DeclineJoinRequestUc extends UseCaseFromDef<
   typeof DeclineJoinRequestUcDef,

@@ -7,7 +7,7 @@ import { StreamErrors } from '../stream.errors';
  * Поток для показа: чтение открыто всем (`allowAll`). Флаги `can*` — право
  * вызывающего И допустимость перехода или правки: UI решает по ним, а не по
  * `status` (D-72). `startDay` — день старта по зоне школы, `topicRemovalDay` —
- * день удаления живой темы для уведомлений о завершении (Ф6, П-2).
+ * день удаления живой темы для уведомлений о завершении.
  */
 export const GetStreamUcDef = UseCaseDef.define({
   name: 'getStream',

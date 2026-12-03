@@ -12,7 +12,7 @@ import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import { waitUntil } from '../helpers/wait-until';
 
-// Мост-контроллер `stream` (Ф7 трека streams-dmg-ui): кнопки старого механизма
+// Мост-контроллер `stream`: кнопки старого механизма
 // из прошлых сообщений ведут на ближайший экран беседы и ничего не исполняют.
 // Экраны, права и тексты проверены в `frontend/streams`; здесь — таблица
 // кодов, неисполнение подтверждающих кодов, `/link`, текст на экране записи и

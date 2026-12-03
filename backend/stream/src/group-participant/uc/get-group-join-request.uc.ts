@@ -12,7 +12,7 @@ type Input = ParsedInputOf<typeof GetGroupJoinRequestUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Заявка для экрана решения (В4, В10): статус, человек, подавший её, и момент подачи. Записи
+ * Заявка для экрана решения: статус, человек, подавший её, и момент подачи. Записи
  * грузятся до Policy, чтобы отказ права не раскрывал чужому, есть ли участник;
  * нет записи или заявки — `NOT_FOUND`, читать нечего.
  */

@@ -17,7 +17,7 @@ import {
 } from '../../student/uc/student-uc.fixture';
 import { ListStreamGroupExclusionsUc } from './list-stream-group-exclusions.uc';
 
-// Кого исключить из группы студентов, когда у потока удалили тему (Ф6, В8):
+// Кого исключить из группы студентов, когда у потока удалили тему:
 // query реакции сообщества на `topicRemoved`, зовёт её система без субъекта.
 // Ветки DQS — `stream-topic-leavers.dqs.test.ts`, сборка кандидатов —
 // `group-facts.collector.test.ts`; здесь — проводка UC: поток из состояния,

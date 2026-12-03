@@ -17,7 +17,7 @@ type Input = ParsedInputOf<typeof ListJoinApprovalsUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Цель реакции `approve` (В4, В11): query без субъекта берёт цель из текущего
+ * Цель реакции `approve`: query без субъекта берёт цель из текущего
  * состояния участника, а не из входа, — повтор устаревшего события не пускает
  * того, чью заявку уже отклонили. Записи нет или заявка не одобрена — пусто.
  */

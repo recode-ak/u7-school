@@ -11,11 +11,11 @@ export type GroupMemberTarget = {
 };
 
 /**
- * Основание членства в группе студентов школы (Р-10): `studying` — живая
+ * Основание членства в группе студентов школы: `studying` — живая
  * запись, `wants_to_continue` — завершил и выбрал «дальше» или «повторить»,
  * `graduate` — выпускник, чью тему ещё не удалил бот, `school_role` — роль
  * школы (ментор или организатор), `organizer_decision` — заявку одобрил
- * организатор школы (Ф5.1).
+ * организатор школы.
  */
 export type GroupBasis =
   | 'studying'
@@ -35,7 +35,7 @@ export type GroupPersonFacts = {
   readonly removedTopicStreamIds: ReadonlySet<string>;
 };
 
-/** Все факты оснований (Р-10, П-8 Ф5): факты человека и решение организатора. */
+/** Все факты оснований: факты человека и решение организатора. */
 export type GroupBasisFacts = GroupPersonFacts & {
   /** Заявку одобрил организатор школы: основание `organizer_decision`. */
   readonly admittedByOrganizer: boolean;

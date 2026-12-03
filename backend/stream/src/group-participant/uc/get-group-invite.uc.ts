@@ -17,14 +17,14 @@ import { GroupParticipantId } from '../group-participant-id';
 
 type Input = ParsedInputOf<typeof GetGroupInviteUcDef>;
 
-/** Вызывающий: его записи студента и все факты оснований (П-8). */
+/** Вызывающий: его записи студента и все факты оснований. */
 type Loaded = {
   readonly records: readonly StudentAr[];
   readonly facts: GroupBasisFacts;
 };
 
 /**
- * Ссылка школы на группу студентов (В8, Р-14): основание у вызывающего есть —
+ * Ссылка школы на группу студентов: основание у вызывающего есть —
  * ссылка порта школы, иначе пусто. Основания считает `GroupBasesDqs` по
  * записям самого вызывающего, его ролям и решению организатора о его заявке;
  * ничего не пишет.

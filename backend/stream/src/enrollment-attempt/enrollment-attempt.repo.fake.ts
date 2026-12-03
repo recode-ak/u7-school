@@ -8,7 +8,7 @@ import type { EnrollmentAttemptRepo } from './enrollment-attempt.repo';
 
 /**
  * Фейк порта `EnrollmentAttemptRepo` для тестов UC: записи — память базы,
- * поиск по паре идёт по ней же. Id пары один (П-3) — второй записи той же
+ * поиск по паре идёт по ней же. Id пары один — второй записи той же
  * пары быть не может.
  */
 export class EnrollmentAttemptRepoFake

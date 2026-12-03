@@ -20,7 +20,7 @@ import {
 } from '../group-participant-uc.fixture';
 import { DeclineJoinRequestUc } from './decline-join-request.uc';
 
-// Организатор отклоняет заявку (В4): человеку бот не пишет (Р-11) — события
+// Организатор отклоняет заявку: человеку бот не пишет — события
 // `joinDeclined` ждёт только реакция `decline`. Права и переход — тесты
 // Policy и `GroupParticipantAr.decline`; здесь — вызов Policy, загрузка по
 // `participantId`, отказы, запись в UoW.

@@ -4,7 +4,7 @@ import { StreamTopicsFake } from './stream-topics.fake';
 import { HANDLE, refused } from './stream-topics.fixture';
 import { StreamTopicsSlot } from './stream-topics.slot';
 
-// Держатель порта тем (Ф6, В4): сборка создаёт его до адаптера бота, поэтому
+// Держатель порта тем: сборка создаёт его до адаптера бота, поэтому
 // ER и Job получают порт сразу, а адаптер привязывается позже. Не привязан —
 // «тем нет»: поток без темы — норма, а не сбой.
 

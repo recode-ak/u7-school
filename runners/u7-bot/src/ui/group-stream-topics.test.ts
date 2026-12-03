@@ -7,11 +7,11 @@ import { TelegramMessenger } from 'dmg-ui/tg-bot';
 import { MemoryBotApi } from 'dmg-ui/tg-bot/testing';
 import { GroupStreamTopics } from './group-stream-topics';
 
-// Адаптер порта тем потоков на `CommunityTopics` (Ф6, В10): группа студентов
+// Адаптер порта тем потоков на `CommunityTopics`: группа студентов
 // школы — единственная группа, где адаптер создаёт, переименовывает и удаляет
 // темы. Исходы `Delivery` пакета → причины порта (`rejected`, `unavailable`);
 // ссылка на тему из другой группы (после смены группы окружения) — `foreign`
-// без вызова пакета (Ф3, часть B). Не бросает (ERR-01), сам не логирует
+// без вызова пакета (часть B). Не бросает (ERR-01), сам не логирует
 // (ERR-07: логи — у пакета).
 
 const GROUP = '-1001234567890';

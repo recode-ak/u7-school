@@ -28,7 +28,7 @@ import {
 // Сохраняется: статус enrollment, необязательные поля, ключа без enrollmentKey нет,
 // schoolId — школа приложения, снимок модуля в момент создания, created после
 // записи, гость и не-ментор — отказ. Новое: ментор — субъект.
-// Ф2: вход — день школы `startDay`, в состоянии — начало этого дня в зоне
+// вход — день школы `startDay`, в состоянии — начало этого дня в зоне
 // школы; «в прошлом» — по дню школы от часов приложения; полей группы на
 // входе нет. Зона школы — Asia/Oral (UTC+5), `T0` — 15:00 местного 01.06.2026.
 
@@ -198,7 +198,7 @@ const numeratorId = StreamNumeratorId.of(SCHOOL);
 const writtenAggregates = () =>
   (env.ctx.oplog.records.at(-1)?.writes ?? []).map((w) => w.aggregate);
 
-describe('CreateStreamUc — номер потока (Ф7а)', () => {
+describe('CreateStreamUc — номер потока', () => {
   it('первый поток школы: номер основание + 1 = 10; нумератор записан раньше потока в одной UoW', async () => {
     expectOk(await uc.handle(input, mentor, REQ));
 

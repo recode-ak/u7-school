@@ -16,7 +16,7 @@ import { GroupFactsCollector } from '../../group-participant/group-facts.collect
 import type { StreamDeps } from '../../stream.module';
 import { GroupReviewId } from '../group-review-id';
 
-/** Круг, число людей в вопросе и момент прогона: одна запись на прогон, одно событие (В7). */
+/** Круг, число людей в вопросе и момент прогона: одна запись на прогон, одно событие. */
 type Round = {
   readonly review: GroupReviewAr | undefined;
   readonly count: number;
@@ -24,7 +24,7 @@ type Round = {
 };
 
 /**
- * Пересмотр выпускников (Ф7, В8): круг школы из репозитория или новый в
+ * Пересмотр выпускников: круг школы из репозитория или новый в
  * памяти, кандидаты — `GroupFactsCollector`, о ком спросить — `AlumniReviewDqs`
  * с меткой прошлого вопроса. Спрашивать некого — прогон пуст: запись не
  * создаётся, события нет. Иначе одна UoW пишет метку круга и публикует одно
@@ -59,7 +59,7 @@ export class RequestGroupReviewJob extends JobFromDef<
     return job.forEach(rounds, (round, uow) => this.request(round, uow));
   }
 
-  /** Отметить вопрос: круг создаётся в прогоне, если его ещё нет (В7). */
+  /** Отметить вопрос: круг создаётся в прогоне, если его ещё нет. */
   private async request(
     { review, count, at }: Round,
     uow: UnitOfWork,

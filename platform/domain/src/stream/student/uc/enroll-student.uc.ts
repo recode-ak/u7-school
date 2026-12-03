@@ -7,7 +7,7 @@ import { StudentErrors } from '../student.errors';
 import { StudentEvents } from '../student.events';
 import { StudentRules } from '../student.rules';
 
-/** Исход ввода кодового слова: записан или слово неверно (Р-7, П-1). */
+/** Исход ввода кодового слова: записан или слово неверно. */
 const EnrollOutcomeVo = v.variant('outcome', [
   v.object({
     outcome: v.pipe(v.literal('enrolled'), v.description('Исход: записан')),
@@ -39,7 +39,7 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   policy: allowAll,
   // Закрытому набору слово не важно — это правило первое; ментору не важно
   // ни слово, ни остальное — второе. Дальше: попытки, живая запись, допуск,
-  // шаги; слово сверяется в `execute` последним (Р-7).
+  // шаги; слово сверяется в `execute` последним.
   rules: [
     StudentRules.rules.streamEnrolling,
     StudentRules.rules.notStreamMentor,

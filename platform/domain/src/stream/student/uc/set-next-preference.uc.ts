@@ -5,7 +5,7 @@ import { StudentErrors } from '../student.errors';
 import { StudentEvents } from '../student.events';
 
 /**
- * Выбор «что дальше» выпускника (Р-20): за себя при известном потоке — `allowAll`,
+ * Выбор «что дальше» выпускника: за себя при известном потоке — `allowAll`,
  * id записи во входе нет, чужую не назвать. Запись находит `OwnStudentDqs`;
  * кто и что может выбрать — `StudentAr.choosePreference` (отсюда `NOT_COMPLETED`
  * и `NEXT_NOT_ALLOWED`, экран берёт из них причину отключения кнопки).

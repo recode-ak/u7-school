@@ -4,7 +4,7 @@ import { STUDENT_GROUP_KEY } from '../../student-group.const';
 import { StreamArDef } from '../stream.ar';
 
 /**
- * Место сообщения о завершении потока (D-UI-143, Ф6, В9): query получателей
+ * Место сообщения о завершении потока (D-UI-143): query получателей
  * для `recipients.from: 'place'` — массив объектов. Темы нет — пусто, в общую
  * ленту писать нельзя. `allowAll`: вызывает только система.
  */

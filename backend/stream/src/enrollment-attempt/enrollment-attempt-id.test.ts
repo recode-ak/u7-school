@@ -8,7 +8,7 @@ import { expectOk } from 'dmg-core/testing';
 import * as v from 'valibot';
 import { EnrollmentAttemptId } from './enrollment-attempt-id';
 
-// П-3: id записи попыток выводится из пары «человек + поток» — одна пара
+// id записи попыток выводится из пары «человек + поток» — одна пара
 // даёт одну запись, вторая попытка записать ту же — конфликт версии, а не
 // дубль в файле (гонка двух первых неудач). Алгоритм id — sha256 пары, домен
 // его не знает: `uuid` приходит в `EnrollmentAttemptAr.create` извне.

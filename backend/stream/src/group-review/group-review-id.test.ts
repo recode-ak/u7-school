@@ -3,7 +3,7 @@ import { GroupReviewAr } from '@u7-scl/domain/stream';
 import { expectOk } from 'dmg-core/testing';
 import { GroupReviewId } from './group-review-id';
 
-// Ф7.2, В7: круг пересмотра — один агрегат на школу, id выводится из id школы.
+// круг пересмотра — один агрегат на школу, id выводится из id школы.
 // Две сборки одного Job (или гонка двух первых прогонов) получают один адрес:
 // вторая запись — конфликт версии, а не дубль в файле. Алгоритм (sha256)
 // домен не знает — `uuid` приходит в `GroupReviewAr.create` извне (образец —

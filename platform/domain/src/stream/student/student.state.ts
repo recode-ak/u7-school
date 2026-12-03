@@ -60,7 +60,7 @@ export const StudentNoticeVo = v.pipe(
 );
 
 /**
- * Решение организатора при пересмотре выпускников (Ф7, В1): «оставить» или
+ * Решение организатора при пересмотре выпускников: «оставить» или
  * «убрать». Последнее решение одно: новое заменяет предыдущее, «убрано»
  * окончательно для этой записи.
  */
@@ -87,8 +87,8 @@ export const StudentState = v.object({
   ),
   abandonDetails: v.optional(AbandonDetailsVo),
   completionDetails: v.optional(CompletionDetailsVo),
-  // Момент завершения модуля: от него идёт срок пересмотра выпускника (Ф7,
-  // В2). У старых записей поля нет — срок берётся от `updatedAt`.
+  // Момент завершения модуля: от него идёт срок пересмотра выпускника.
+  // У старых записей поля нет — срок берётся от `updatedAt`.
   completedAt: v.optional(F.timestamp('завершения модуля')),
   alumniReview: v.optional(AlumniReviewVo),
   currentStepId: F.uuid('текущего шага'),

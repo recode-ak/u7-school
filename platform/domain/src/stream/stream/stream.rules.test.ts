@@ -3,7 +3,7 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import { StreamRules } from './stream.rules';
 import type { StreamStudentFact } from './stream.types';
 
-// Перенос `stream-ds.test.ts` (`StreamDs.completeStream`, ФР-2): пока у
+// Перенос `stream-ds.test.ts` (`StreamDs.completeStream`): пока у
 // кого-то нетерминальный статус (active/enrolled), завершить поток нельзя.
 // «Завершён ли студент» отвечает студент: в факте это `settled`.
 
@@ -52,7 +52,7 @@ describe('StreamRules.studentsSettled', () => {
     });
   });
 
-  it('enrolled блокирует (дыра ФР-2)', () => {
+  it('enrolled блокирует (дыра)', () => {
     const error = expectErr(
       studentsSettled.check({ students: [fact(U2, 'enrolled', false)] }),
       'STREAM_STUDENTS_IN_PROGRESS',
@@ -86,7 +86,7 @@ describe('StreamRules.studentsSettled', () => {
   });
 });
 
-// Правило «старт не в прошлом» (Ф2): сравнение по дню школы, без часов и зон —
+// Правило «старт не в прошлом»: сравнение по дню школы, без часов и зон —
 // контекст несёт готовые дни. `startDay` — только изменённый день: не менялся
 // (`undefined`) — правило не бьёт, иначе правка названия потока со старым
 // стартом отказывала бы.

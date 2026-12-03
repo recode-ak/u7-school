@@ -6,9 +6,9 @@ import { GroupParticipantPolicy } from '../group-participant.policy';
 import { GroupJoinRequestStatus } from '../group-participant.state';
 
 /**
- * Заявка для экрана решения (В4, В10): статус, человек, подавший её, и момент подачи. Видят
+ * Заявка для экрана решения: статус, человек, подавший её, и момент подачи. Видят
  * те, кто вправе решать (`canDecide`); старое сообщение открывает текущую
- * заявку участника (П-1) — адрес входа `participantId`. Заявки нет — ошибка
+ * заявку участника — адрес входа `participantId`. Заявки нет — ошибка
  * `NOT_FOUND`: экран решения без заявки не открывается.
  */
 export const GetGroupJoinRequestUcDef = UseCaseDef.define({

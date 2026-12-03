@@ -19,7 +19,7 @@ import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Курсы на мосте перехода (Ф6 трека courses-dmg-ui): «📖 Курсы» и прошлые
+// Курсы на мосте перехода: «📖 Курсы» и прошлые
 // кнопки каталога ведут в каталог беседы, кнопки уведомлений `learning` —
 // на экран желания модуля, выходы беседы — в старый механизм с данными
 // (запись на поток — уже переход на экран записи беседы),

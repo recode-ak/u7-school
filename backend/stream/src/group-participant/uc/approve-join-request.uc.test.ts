@@ -20,7 +20,7 @@ import {
 } from '../group-participant-uc.fixture';
 import { ApproveJoinRequestUc } from './approve-join-request.uc';
 
-// Организатор принимает заявку (В4): права — `GroupParticipantPolicy.canDecide`
+// Организатор принимает заявку: права — `GroupParticipantPolicy.canDecide`
 // (её тест), переход — `GroupParticipantAr.approve` (его тест); здесь — вызов
 // Policy, загрузка участника по `participantId`, отказы, запись в UoW.
 

@@ -23,7 +23,7 @@ export interface TestApp {
   eventBus: EventBus;
   /** Резолвер `Caller` приложения — субъект команд DMG из stories */
   callers: U7CallerResolver;
-  /** Порт тем потоков: боевой бот привязывает к нему адаптер, повторная сборка заменяет цель (Ф6) */
+  /** Порт тем потоков: боевой бот привязывает к нему адаптер, повторная сборка заменяет цель */
   streamTopics: ForwardedStreamTopics;
   /** Репозиторий желаний — для проверки статусов в тестах */
   wishRepo: TestU7App['wishRepo'];

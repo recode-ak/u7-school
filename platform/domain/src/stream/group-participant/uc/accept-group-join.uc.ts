@@ -7,7 +7,7 @@ import { GroupParticipantEvents } from '../group-participant.events';
  * Вступление в группу студентов школы — команда сигнала сообщества `joined`.
  * Основание есть — тишина; нет — вход в обход и событие `outsiderJoined` для
  * организаторов. `userId` обязателен: профиль вступившего заводит регистрация
- * гостя (В6). Вызывающий — только система (MAN-11).
+ * гостя. Вызывающий — только система (MAN-11).
  */
 export const AcceptGroupJoinUcDef = UseCaseDef.define({
   name: 'acceptGroupJoin',

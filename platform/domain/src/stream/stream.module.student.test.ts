@@ -103,7 +103,7 @@ describe('StreamModuleDef — состав', () => {
     ]);
   });
 
-  it('чтения экранов видны UI (UI-11): заявка и список посторонних (Ф5.2), ссылка в группу (Ф5.3), номер потока (Ф7а)', () => {
+  it('чтения экранов видны UI (UI-11): заявка и список посторонних, ссылка в группу, номер потока', () => {
     expect(GetGroupJoinRequestUcDef.visible).toBe(true);
     expect(ListGroupOutsidersUcDef.visible).toBe(true);
     expect(GetGroupInviteUcDef.visible).toBe(true);

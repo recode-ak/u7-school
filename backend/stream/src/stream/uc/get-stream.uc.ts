@@ -41,7 +41,7 @@ export class GetStreamUc extends UseCaseFromDef<
    * Право считает Policy, UI его не вычисляет: гость и система без человека —
    * `false`. `canX` = право И переход допустим; флаги правки — право И
    * допустимость по статусу. `startDay` — день школы по `startDate`,
-   * `topicRemovalDay` — для уведомлений о завершении (Ф6, П-2).
+   * `topicRemovalDay` — для уведомлений о завершении.
    */
   protected async execute(
     _: Input,

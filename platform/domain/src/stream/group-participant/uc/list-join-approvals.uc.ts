@@ -4,7 +4,7 @@ import { STUDENT_GROUP_KEY } from '../../student-group.const';
 import { GroupParticipantArDef } from '../group-participant.ar';
 
 /**
- * Цель реакции сообщества `approve` (В4, В11): кого пустить в группу. Вход —
+ * Цель реакции сообщества `approve`: кого пустить в группу. Вход —
  * `participantId` из события `joinApproved`; вызывается без субъекта по
  * событию, поэтому статус проверяет сам: повтор устаревшего события не пускает
  * того, чью заявку уже отклонили или отменили.

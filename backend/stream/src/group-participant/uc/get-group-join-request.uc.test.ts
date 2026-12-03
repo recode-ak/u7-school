@@ -20,9 +20,9 @@ import {
 } from '../group-participant-uc.fixture';
 import { GetGroupJoinRequestUc } from './get-group-join-request.uc';
 
-// Заявка для экрана решения (В4, В10): статус и человек, подавший заявку.
+// Заявка для экрана решения: статус и человек, подавший заявку.
 // Видят её те, кто вправе решать (`canDecide`). Старое сообщение открывает
-// текущую заявку участника (П-1): адрес — `participantId`.
+// текущую заявку участника: адрес — `participantId`.
 
 let env: ReturnType<typeof makeEnv>;
 

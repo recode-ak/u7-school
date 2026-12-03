@@ -7,7 +7,7 @@ import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { TelegramGuests } from './telegram-guests';
 
 // Регистрация гостя из апдейтов группы студентов: регистрируется вступивший
-// (`chat_member`) и подавший заявку (`chat_join_request`, `from` — подавший, Ф5.2):
+// (`chat_member`) и подавший заявку (`chat_join_request`, `from` — подавший):
 // профиль нужен агрегату участника, уведомлению организаторам об их имени и
 // реакции `approve`. Добавивший бота (`my_chat_member`) — только в группе
 // сообщества; заявка в группу сообщества не регистрирует

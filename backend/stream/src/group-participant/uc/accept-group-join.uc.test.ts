@@ -26,7 +26,7 @@ import { AcceptGroupJoinUc } from './accept-group-join.uc';
 // `GroupAdmissionDcs` и `GroupParticipantAr`; здесь — своя ответственность UC:
 // что читается (записи и роли вступившего, запись участника), создаётся ли
 // участник, что регистрируется в UoW, кто вызывает. `userId` обязателен:
-// профиль вступившего заводит регистрация гостя (В6).
+// профиль вступившего заводит регистрация гостя.
 
 let env: ReturnType<typeof makeEnv>;
 

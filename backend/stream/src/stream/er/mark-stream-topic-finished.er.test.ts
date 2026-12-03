@@ -6,7 +6,7 @@ import { completed, makeTopicEnv } from '../stream-topics-uc.fixture';
 import { STREAM, state, T0 } from '../uc/stream-uc.fixture';
 import { MarkStreamTopicFinishedEr } from './mark-stream-topic-finished.er';
 
-// ER «тема завершённого потока» (Ф6, В5): на `stream.completed` переименовывает
+// ER «тема завершённого потока»: на `stream.completed` переименовывает
 // тему с «🏁 » в начале. Только свою тему: ссылку берёт из состояния потока.
 // Чужая тема (`foreign`, смена группы) — привязка снимается без события;
 // сбой порта — тема остаётся прежней, реакция `ok`.

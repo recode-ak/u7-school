@@ -13,7 +13,7 @@ import type { StreamDeps } from '../../stream.module';
 type Input = ParsedInputOf<typeof ListSchoolOrganizersUcDef>;
 
 /**
- * Получатели уведомлений о заявках и посторонних (В4, В7, П-2): организаторы
+ * Получатели уведомлений о заявках и посторонних: организаторы
  * школы из порта `school` в порядке списка сборки, не менторы потоков.
  */
 export class ListSchoolOrganizersUc extends UseCaseFromDef<

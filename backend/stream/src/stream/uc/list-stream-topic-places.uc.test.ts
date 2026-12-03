@@ -16,7 +16,7 @@ import {
 import { HANDLE } from '../../topics/stream-topics.fixture';
 import { ListStreamTopicPlacesUc } from './list-stream-topic-places.uc';
 
-// Место сообщения о завершении потока (Ф6, В9): query получателей уведомления
+// Место сообщения о завершении потока: query получателей уведомления
 // в место (D-UI-143), зовёт её система без субъекта. Одна строка
 // `{ community, topic }` — живая тема потока; темы нет — пусто, и уведомление
 // не уходит (в общую ленту писать нельзя).

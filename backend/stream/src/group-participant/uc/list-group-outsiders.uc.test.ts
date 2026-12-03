@@ -25,7 +25,7 @@ import {
 } from '../group-participant-uc.fixture';
 import { ListGroupOutsidersUc } from './list-group-outsiders.uc';
 
-// «Участники без основания» (В4, В10, UI-38): `key` — participantId, `userId`,
+// «Участники без основания» (UI-38): `key` — participantId, `userId`,
 // `since`. Кто виден (исключённые, вышедшие, принятые организатором), —
 // `GroupOutsidersDqs` и её тест; здесь — своя ответственность UC: кого
 // грузить (участников со входом в обход), чьи записи и роли читать (каждого

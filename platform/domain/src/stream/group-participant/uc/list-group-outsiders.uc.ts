@@ -4,7 +4,7 @@ import { GroupParticipantArDef } from '../group-participant.ar';
 import { GroupParticipantPolicy } from '../group-participant.policy';
 
 /**
- * «Участники без основания» (В4, В10, UI-38): `key` — идентификатор участника
+ * «Участники без основания» (UI-38): `key` — идентификатор участника
  * (адрес экрана), `userId` и `since` — кто и когда вошёл в обход. Кто виден,
  * решает `GroupOutsidersDqs`; вход пуст, видят только те, кто вправе решать.
  */

@@ -227,7 +227,7 @@ describe('U7App: сборка', () => {
   });
 });
 
-// ══ Отсев повторов команд DMG: хранилище даёт раннер (D-56, Ф4 трека dmg-cleanup) ══
+// ══ Отсев повторов команд DMG: хранилище даёт раннер (D-56) ══
 
 describe('U7App: хранилище отсева повторов команд', () => {
   let tmp: TempDir;
@@ -272,7 +272,7 @@ describe('U7App: хранилище отсева повторов команд',
   });
 });
 
-// ══ Сосуществование (Ф12): legacy-события → ER DMG-модуля wish ══
+// ══ Сосуществование: legacy-события → ER DMG-модуля wish ══
 
 const RESPONDENT = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
 const QUITTER = '6f4e2d3c-8b7a-4f9e-8a1b-b2c3d4e5f6a7';
@@ -551,7 +551,7 @@ describe('U7App: события студента доходят до ER DMG-мо
   });
 });
 
-// ══ Тема потока: слот порта тем и ER createStreamTopic (Ф6) ══
+// ══ Тема потока: слот порта тем и ER createStreamTopic ══
 
 /** Ждёт запись реакции `op` модуля stream в логе операций (не дольше 3 с). */
 async function waitStreamReaction(

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
   ALUMNI_REVIEW_BATCH,
-  DismissAlumniUcDef,
   ListAlumniReviewUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -22,13 +21,13 @@ import {
 import { ORGANIZER } from '../streams-group-world.test-kit';
 import { refuse, subjectContext } from '../streams-world.test-kit';
 
-// Экран «Пересмотр выпускников» (Ф7.3, В11, П-2, П-3, П-5, П-6): строки —
+// Экран «Пересмотр выпускников»: строки —
 // ответ `listAlumniReview` в порядке домена (давние первыми, экран не
 // пересортировывает), имя — одним чтением `getUsersByIds`. Выбор — состояние
 // `selected` и локальные `toggle` (вход `userId`) и `selectAll`: сервер не
 // зовётся. «Убрать выбранных» (с подтверждением) и «Оставить выбранных» (без
 // него) берут из состояния только тех, кто есть в свежих данных. Действий строки
-// нет (UI-38), перехватов нет: оба UC идемпотентны (П-6). Кому пора, право и
+// нет (UI-38), перехватов нет: оба UC идемпотентны. Кому пора, право и
 // решение по записям — тесты домена; тексты вида — `alumni-review.view.test.ts`.
 
 const trace = requestTrace('r-act');
@@ -370,7 +369,7 @@ describe('«Пересмотр выпускников» — «Убрать вы�
     ]);
   });
 
-  test('команда берёт только отмеченных, кто есть в данных: человек, которого уже нет в списке, в UC не уходит (П-6)', async () => {
+  test('команда берёт только отмеченных, кто есть в данных: человек, которого уже нет в списке, в UC не уходит', async () => {
     const kit = world().kit();
     const opened = await open(kit);
     const restored = await kit.runtime.restore(

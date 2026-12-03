@@ -6,7 +6,7 @@ import { GroupParticipantEvents } from '../group-participant.events';
 import { GroupParticipantPolicy } from '../group-participant.policy';
 
 /**
- * Организатор отклоняет заявку на вход (В4). Человеку бот не пишет (Р-11):
+ * Организатор отклоняет заявку на вход. Человеку бот не пишет:
  * события `joinDeclined` ждёт только реакция сообщества `decline`. Право
  * решать — `canDecide`; переход — `GroupParticipantAr.decline`.
  */

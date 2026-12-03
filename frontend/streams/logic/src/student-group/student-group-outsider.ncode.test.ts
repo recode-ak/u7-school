@@ -18,7 +18,7 @@ import { StudentGroupOutsiderNotificationCode } from './student-group-outsider.n
 // `list-school-organizers.uc.test.ts`), участник в событии всегда опознан —
 // `userId` обязателен. Нет профиля — данные без имени (текст — только факт
 // вступления). Тексты — `student-group-outsider.view.test.ts` и снимки примеров.
-// Перенос из `manage-stream/` (Ф5.2): ветки данных те же, добавлена ссылка.
+// Перенос из `manage-stream/`: ветки данных те же, добавлена ссылка.
 
 const PARTICIPANT = '00000000-0000-4000-8000-0000000c0001';
 const NICK = 'askar_zh';

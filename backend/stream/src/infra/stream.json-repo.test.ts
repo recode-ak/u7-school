@@ -132,7 +132,7 @@ describe('StreamJsonRepo — прежние поля группы', () => {
   });
 });
 
-describe('StreamJsonRepo — тема и завершение (Ф6)', () => {
+describe('StreamJsonRepo — тема и завершение', () => {
   test('completedAt, topic со сроком и topicRemovedAt читаются из файла', async () => {
     const completedAt = T0 + 2000;
     const live = makeState({
@@ -175,7 +175,7 @@ describe('StreamJsonRepo — findByIds', () => {
   });
 });
 
-describe('StreamJsonRepo — findTopicsDue (Ф6)', () => {
+describe('StreamJsonRepo — findTopicsDue', () => {
   test('потоки с темой, чей срок наступил к моменту: любой статус, граница включена; без срока и без темы — нет', async () => {
     const at = T0 + 10_000;
     const early = crypto.randomUUID();

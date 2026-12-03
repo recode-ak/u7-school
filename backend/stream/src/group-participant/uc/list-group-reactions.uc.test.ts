@@ -24,7 +24,7 @@ import { ListJoinApprovalsUc } from './list-join-approvals.uc';
 import { ListJoinDeclinesUc } from './list-join-declines.uc';
 import { ListOutsiderExclusionsUc } from './list-outsider-exclusions.uc';
 
-// Query реакций сообщества (`approve`, `decline`, `exclude`; В4, В11): вызываются
+// Query реакций сообщества (`approve`, `decline`, `exclude`): вызываются
 // без субъекта по событию участника, поэтому цель берут из текущего состояния
 // участника, а не из входа (`messenger-package.md` §6), и каждый проверяет свой
 // статус: повтор устаревшего события не одобряет, не отклоняет и не исключает

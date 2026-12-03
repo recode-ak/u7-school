@@ -6,10 +6,10 @@ import { created, makeTopicEnv } from '../stream-topics-uc.fixture';
 import { STREAM, state, T0 } from '../uc/stream-uc.fixture';
 import { CreateStreamTopicEr } from './create-stream-topic.er';
 
-// ER «тема нового потока» (Ф6, В5): на `stream.created` просит порт создать
+// ER «тема нового потока»: на `stream.created` просит порт создать
 // тему и записывает её ссылку в поток. Название строит `StreamTopicTitle`
 // (его ветки — в домене); здесь — что и когда уходит в порт и что пишется.
-// Сбой порта — поток без темы (Р-12): реакция `ok`, запись не нужна.
+// Сбой порта — поток без темы: реакция `ok`, запись не нужна.
 
 let env: ReturnType<typeof makeTopicEnv>;
 const er = () => new CreateStreamTopicEr(env.deps, StreamModuleDef);

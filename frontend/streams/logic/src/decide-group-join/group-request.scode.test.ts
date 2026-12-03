@@ -20,7 +20,7 @@ import {
 } from '../streams-group-world.test-kit';
 import { refuse, subjectContext } from '../streams-world.test-kit';
 
-// Экран заявки в группу студентов (Ф5.2, В10, П-6, П-7): данные — заявка из
+// Экран заявки в группу студентов: данные — заявка из
 // `getGroupJoinRequest`, имя и ник подавшего — из `getUsersByIds`; решена —
 // строка итога `decisionLabel`, действий нет. «Принять» — `approveJoinRequest`
 // без подтверждения, «Отклонить» — `declineJoinRequest` за подтверждением; оба

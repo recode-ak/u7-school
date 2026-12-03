@@ -3,7 +3,7 @@ import * as v from 'valibot';
 
 /**
  * Ошибки участника группы студентов школы. `label` — текст, который видит
- * организатор на экране решения (П-6), поэтому он дословный.
+ * организатор на экране решения, поэтому он дословный.
  */
 export const GroupParticipantErrors = ErrorDef.define('GROUP_PARTICIPANT', {
   NOT_FOUND: {

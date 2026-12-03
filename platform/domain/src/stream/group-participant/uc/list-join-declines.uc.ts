@@ -4,7 +4,7 @@ import { STUDENT_GROUP_KEY } from '../../student-group.const';
 import { GroupParticipantArDef } from '../group-participant.ar';
 
 /**
- * Цель реакции сообщества `decline` (В4, В11): кого убрать из ожидающих.
+ * Цель реакции сообщества `decline`: кого убрать из ожидающих.
  * Вход — `participantId` из события `joinDeclined`; вызывается без субъекта,
  * поэтому статус проверяет сам: устаревшее событие не убирает того, чью заявку
  * уже одобрили.

@@ -17,7 +17,7 @@ import {
 } from '../group-participant-uc.fixture';
 import { AcceptOutsiderLeaveUc } from './accept-outsider-leave.uc';
 
-// Второй сигнал `left` (В4): вышел из группы — человек уходит из «Участников
+// Второй сигнал `left`: вышел из группы — человек уходит из «Участников
 // без основания», событий нет. Что именно убирается, — `GroupParticipantAr.noteLeft`;
 // здесь — поиск участника по id человека, пустой успех без записи, запись в UoW.
 

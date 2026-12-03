@@ -20,7 +20,7 @@ import {
 // F-43 (D-72): UI решает по признакам готового ответа, не по `status` из view.
 // canActivate/canComplete/canArchive = право управления И переход допустим по
 // Def; isEnrolling — «поток в наборе» (не зависит от права управления).
-// Ф2: canEditDescription = право правки (ментор потока, организатор,
+// canEditDescription = право правки (ментор потока, организатор,
 // админ) И поток не в архиве; canEditEnrollment — право правки И поток в наборе.
 
 let env: ReturnType<typeof makeEnv>;

@@ -84,7 +84,7 @@ export class U7App {
   readonly appResolver: U7AppResolver;
   readonly callers: U7CallerResolver;
   /**
-   * Порт тем группы студентов (Ф6, В4): раннер привязывает адаптер бота после
+   * Порт тем группы студентов: раннер привязывает адаптер бота после
    * сборки мессенджера; до привязки вызовы отказывают — поток без темы.
    */
   readonly streamTopics: StreamTopicsSlot;
@@ -162,11 +162,11 @@ export class U7App {
       school: roster,
       // День старта потока — день школы: зона приходит из сборки.
       schoolZone: LocalZone.of(school.timeZone),
-      // Срок жизни темы завершённого потока — свойство школы (Ф6, В3).
+      // Срок жизни темы завершённого потока — свойство школы.
       topicLifetimeDays: school.topicLifetimeDays,
-      // Срок пересмотра выпускника — тоже свойство школы (Ф7, В3).
+      // Срок пересмотра выпускника — тоже свойство школы.
       alumniReviewMonths: school.alumniReviewMonths,
-      // Последний номер потока «до системы»: первый новый поток школы — 10 (Ф7а, В5).
+      // Последний номер потока «до системы»: первый новый поток школы — 10.
       streamNumberBase: school.streamNumberBase,
       topics: streamTopics,
     });

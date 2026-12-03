@@ -17,7 +17,7 @@ type Input = ParsedInputOf<typeof ListJoinDeclinesUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Цель реакции `decline` (В4, В11): query без субъекта берёт цель из текущего
+ * Цель реакции `decline`: query без субъекта берёт цель из текущего
  * состояния участника — устаревшее событие не убирает того, чью заявку уже
  * одобрили. Записи нет или заявка не отклонена — пусто.
  */

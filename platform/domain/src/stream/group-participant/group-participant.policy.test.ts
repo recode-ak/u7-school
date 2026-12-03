@@ -5,7 +5,7 @@ import { allowed } from 'dmg-core';
 import { OTHER_USER, USER } from './group-participant.fixture';
 import { GroupParticipantPolicy } from './group-participant.policy';
 
-// Кто решает по заявкам и постороннему в группе студентов (В5, П-2):
+// Кто решает по заявкам и постороннему в группе студентов:
 // организатор школы по списку сборки или администратор. Ментор школы, студент
 // и гость — нет; роль `ORGANIZER` в записи без списка школы права не даёт
 // (как `MENTOR` у `canCreate`). Субъект — `UserAr` через `userSubject`.

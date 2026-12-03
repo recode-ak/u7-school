@@ -4,7 +4,7 @@ import * as v from 'valibot';
 import { GroupReviewAr, GroupReviewArDef } from './group-review.ar';
 import { GroupReviewEvents } from './group-review.events';
 
-// Круг пересмотра выпускников (Ф7.2, В7): запись на школу — «когда в последний
+// Круг пересмотра выпускников: запись на школу — «когда в последний
 // раз спросили организаторов». Решает, кого спрашивать, `AlumniReviewDqs`;
 // агрегат только ведёт часы круга и публикует событие. `request` с нулём людей —
 // `unchanged`: версия и `updatedAt` не растут, событий нет, метка прежняя.

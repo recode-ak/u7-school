@@ -188,7 +188,7 @@ describe('StudentAr.complete', () => {
   );
 });
 
-describe('StudentAr.complete — момент завершения (Ф7.1, В2)', () => {
+describe('StudentAr.complete — момент завершения', () => {
   it('ставит completedAt = at на верхнем уровне записи, completionDetails его не содержит', () => {
     const ar = restore('active');
 
@@ -371,7 +371,7 @@ describe('StudentAr — вопросы', () => {
   });
 });
 
-describe('StudentAr — основания группы (Р-10)', () => {
+describe('StudentAr — основания группы', () => {
   it.each([
     ['enrolled', false],
     ['active', false],
@@ -414,7 +414,7 @@ describe('StudentAr — основания группы (Р-10)', () => {
   );
 });
 
-describe('StudentAr — основания выпускника и решение организатора (Ф7.1, В1)', () => {
+describe('StudentAr — основания выпускника и решение организатора', () => {
   type Decision = 'kept' | 'removed';
   const reviewed = (decision: Decision, at = T1) => ({
     alumniReview: { decision, at },
@@ -541,7 +541,7 @@ describe('StudentAr — основания выпускника и решени�
   );
 });
 
-describe('StudentAr.keepInGroup — «оставить» выпускника (Ф7.1, В1)', () => {
+describe('StudentAr.keepInGroup — «оставить» выпускника', () => {
   it.each(['advanced', 'not_advanced'] as const)(
     '%s с основанием: kept, решение пишется с моментом at, событий нет',
     (status) => {
@@ -587,7 +587,7 @@ describe('StudentAr.keepInGroup — «оставить» выпускника (�
   );
 });
 
-describe('StudentAr.removeFromGroup — «убрать» выпускника (Ф7.1, В1)', () => {
+describe('StudentAr.removeFromGroup — «убрать» выпускника', () => {
   it.each(['advanced', 'not_advanced'] as const)(
     '%s с основанием: removed, решение пишется, событие alumniRemoved с полями записи',
     (status) => {
@@ -644,7 +644,7 @@ describe('StudentAr.removeFromGroup — «убрать» выпускника (�
   });
 });
 
-describe('StudentAr.choosePreference — «что дальше?» выпускника (Р-20)', () => {
+describe('StudentAr.choosePreference — «что дальше?» выпускника', () => {
   type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
 
   /** Завершённая запись с выбором `preference` (так её оставляет `complete`: `undecided`). */

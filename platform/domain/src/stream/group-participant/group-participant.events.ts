@@ -2,7 +2,7 @@ import { EventDef, F } from 'dmg-core';
 import * as v from 'valibot';
 
 /**
- * События участника группы студентов школы (В1, В2, В4). `joinRequested` —
+ * События участника группы студентов школы. `joinRequested` —
  * заявка ждёт решения; `joinApproved`/`joinDeclined` — решение принято;
  * `outsiderJoined` — человек вошёл в группу без основания;
  * `outsiderExcluded` — его вывели из группы.

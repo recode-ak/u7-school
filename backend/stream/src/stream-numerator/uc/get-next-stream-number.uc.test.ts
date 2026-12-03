@@ -16,7 +16,7 @@ import type { StreamUser } from '../../stream.module';
 import { StreamNumeratorId } from '../stream-numerator-id';
 import { GetNextStreamNumberUc } from './get-next-stream-number.uc';
 
-// Ф7а, В4: «какой номер получит следующий поток школы» — для умолчания названия
+// «какой номер получит следующий поток школы» — для умолчания названия
 // в мастере. Чтение: пишет не UC, а `createStream`; здесь только ответ и то, что
 // спрос номер не расходует. Основание — `StreamDeps.streamNumberBase` (в стенде
 // 9). Политика `allowAll`: номер не секрет, право создавать поток исполняет

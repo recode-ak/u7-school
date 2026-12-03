@@ -62,7 +62,7 @@ describe('StudentState — разбор записи', () => {
   });
 });
 
-describe('StudentState — решение организатора и момент завершения (Ф7.1)', () => {
+describe('StudentState — решение организатора и момент завершения', () => {
   it.each(['kept', 'removed'] as const)(
     'решение %s и completedAt читаются и сохраняются при разборе',
     (decision) => {

@@ -2,7 +2,7 @@ import type { EnrollmentAttemptState } from '@u7-scl/domain/stream';
 import { STREAM, T0, USER } from '../student/uc/student-uc.fixture';
 
 /**
- * Данные тестов попыток кодового слова (Р-7): записи попыток пары
+ * Данные тестов попыток кодового слова: записи попыток пары
  * `USER` + `STREAM`. Фейк репозитория отдаёт стенд `makeEnv` (`env.attempts`).
  */
 export const MINUTE = 60 * 1000;

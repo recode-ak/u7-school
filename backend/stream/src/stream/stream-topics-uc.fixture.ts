@@ -6,7 +6,7 @@ import { HANDLE } from '../topics/stream-topics.fixture';
 import { MODULE, makeEnv, STREAM, T0 } from './uc/stream-uc.fixture';
 
 /**
- * Стенд ER и Job темы потока (Ф6.2): стенд UC потока и порт тем — фейк. Тему
+ * Стенд ER и Job темы потока: стенд UC потока и порт тем — фейк. Тему
  * создаёт `createOutcome` с ссылкой `HANDLE`; исходы остальных вызовов задаёт
  * тест. `topics` кладётся в `deps` здесь, пока фикстуры UC не знают порт.
  */

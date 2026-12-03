@@ -23,7 +23,7 @@ type Input = ParsedInputOf<typeof CreateStreamUcDef>;
 
 /**
  * Добытое после права: снимок контента модуля и запись нумератора школы —
- * номер выдаётся в той же единице работы, что и поток (Ф7а, В2).
+ * номер выдаётся в той же единице работы, что и поток.
  */
 type Fetched = {
   readonly contentSnapshot: ContentSnapshot;
@@ -40,7 +40,7 @@ type Loaded = {
  * Создание потока. Ментор — субъект вызова, школа — из настроек приложения;
  * снимок контента берётся у модуля курсов после проверки права (D-58), там же
  * загружается нумератор школы: номер выдаётся в той же единице работы, что и
- * поток (Ф7а, В2). День старта с экрана переводится в начало дня зоны школы.
+ * поток. День старта с экрана переводится в начало дня зоны школы.
  */
 export class CreateStreamUc extends UseCaseFromDef<
   typeof CreateStreamUcDef,
@@ -106,7 +106,7 @@ export class CreateStreamUc extends UseCaseFromDef<
       this.now(),
     );
     if (!created.ok) return created;
-    // Нумератор первым (В2): второй из двух одновременных менторов получает
+    // Нумератор первым: второй из двух одновременных менторов получает
     // конфликт версии до записи потока — потока нет, номер не выдан дважды
     const issued = numerator.issue(this.resolve.streamNumberBase, this.now());
     if (!issued.ok) return issued;

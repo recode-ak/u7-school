@@ -3,7 +3,7 @@ import { StreamErrors } from './stream.errors';
 
 // Тексты и виды ошибок правки и создания: их видит человек (ТЕКСТ-1, ТЕКСТ-5,
 // ТЕКСТ-6), поэтому значение — дословно.
-describe('StreamErrors — ошибки Ф2', () => {
+describe('StreamErrors — ошибки', () => {
   it.each([
     [
       'START_IN_PAST',

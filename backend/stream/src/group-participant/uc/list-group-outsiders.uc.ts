@@ -17,7 +17,7 @@ type Input = ParsedInputOf<typeof ListGroupOutsidersUcDef>;
 type Loaded = { readonly candidates: readonly GroupOutsiderCandidate[] };
 
 /**
- * «Участники без основания» (В4, В10, UI-38): грузит всех, у кого есть запись
+ * «Участники без основания» (UI-38): грузит всех, у кого есть запись
  * о входе в обход, и по каждому — его записи студента и роли школы (основания
  * у каждого свои); кто виден — решает `GroupOutsidersDqs`. `key` — id
  * участника: адрес экрана решения.

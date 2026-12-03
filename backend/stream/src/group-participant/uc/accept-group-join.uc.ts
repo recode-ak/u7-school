@@ -29,7 +29,7 @@ type Person = {
 type Loaded = { readonly person: Person };
 
 /**
- * Вступление в группу студентов (В4): читает запись участника по id пары
+ * Вступление в группу студентов: читает запись участника по id пары
  * «человек + школа», его записи студента и роли школы; решение —
  * `GroupAdmissionDcs`, запись — UoW. Участника нет — создаётся.
  */
@@ -76,7 +76,7 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
     return ok({});
   }
 
-  /** Запись вступившего: есть — как есть, нет — новая по id пары человек + школа (В1). */
+  /** Запись вступившего: есть — как есть, нет — новая по id пары человек + школа. */
   private participantOf(
     { userId, participant }: Person,
     at: number,

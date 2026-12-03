@@ -7,7 +7,7 @@ import { GroupReviewId } from '../group-review/group-review-id';
 import { GroupReviewJsonRepo } from './group-review.json-repo';
 
 // Репозиторий круга пересмотра выпускников (`<dbDir>/streams/group-reviews.json`,
-// Ф7.2, В7): запись на школу, пишет её только Job раз в сутки. Контракт по
+// Запись на школу, пишет её только Job раз в сутки. Контракт по
 // образцу `group-participant.json-repo.test.ts`: round-trip, поиск по id, запись
 // без version (D-36), устаревшая версия, битая запись — исключение, файл цел.
 // Round-trip новой записи — `create` + `save`: `restore` + `save` в пустую базу

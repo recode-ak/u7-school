@@ -3,7 +3,7 @@ import { StreamArDef } from '../stream.ar';
 import { StreamEvents } from '../stream.events';
 
 /**
- * Удаление тем по сроку (Ф6, В6): раз в сутки берёт потоки, чей `topic.removeAt`
+ * Удаление тем по сроку: раз в сутки берёт потоки, чей `topic.removeAt`
  * наступил, и просит порт удалить тему. Статус потока не смотрит — после
  * завершения поток может уйти в архив раньше срока. Отбор — выборкой
  * `StreamRepo.findTopicsDue`, событие `topicRemoved` публикует `markTopicRemoved`.

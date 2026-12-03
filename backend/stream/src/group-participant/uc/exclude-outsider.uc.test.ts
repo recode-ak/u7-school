@@ -22,7 +22,7 @@ import {
 } from '../group-participant-uc.fixture';
 import { ExcludeOutsiderUc } from './exclude-outsider.uc';
 
-// Организатор исключает постороннего из группы (В4, П-8). Основания считает
+// Организатор исключает постороннего из группы. Основания считает
 // `GroupBasesDqs` (ветки — его тест), состояние — `GroupParticipantAr.exclude`;
 // здесь — чьи записи и роли читаются (участника, а не вызывающего), две
 // собственные ошибки, вызов Policy, запись в UoW.
@@ -118,7 +118,7 @@ describe('ExcludeOutsiderUc', () => {
     expect(asked).toEqual([USER]);
   });
 
-  it('принятый организатором — основание (П-8): исключить нельзя, HAS_BASIS', async () => {
+  it('принятый организатором — основание: исключить нельзя, HAS_BASIS', async () => {
     env.participants.seed(
       participantState({ outsider: LISTED, request: approvedBy('organizer') }),
     );
