@@ -514,22 +514,4 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
       return ok('changed');
     });
   }
-
-  /**
-   * Вступление постороннего в группу студентов: событие `outsiderJoinedGroup`
-   * через `change` — версия и `updatedAt` растут, статус потока не меняется.
-   * Событие временно на потоке — до модуля школы. Кого предупредить, решает
-   * `OutsiderWatchDcs`.
-   */
-  noteOutsider(userId: string | undefined, at: Timestamp): Result<void, never> {
-    return this.change(at, (_draft, emit) => {
-      emit(
-        StreamEvents.outsiderJoinedGroup.make({
-          streamId: this.state.uuid,
-          ...(userId !== undefined && { userId }),
-        }),
-      );
-      return ok();
-    });
-  }
 }

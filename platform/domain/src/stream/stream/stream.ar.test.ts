@@ -292,38 +292,6 @@ describe('StreamAr.replaceContent (F-80)', () => {
   );
 });
 
-describe('StreamAr.noteOutsider', () => {
-  const OUTSIDER = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
-
-  it('опознанный посторонний: событие outsiderJoinedGroup, version растёт, статус тот же', () => {
-    const ar = restore('active');
-
-    expectOk(ar.noteOutsider(OUTSIDER, T1));
-
-    expect(ar.snapshot()).toEqual({
-      ...stored('active'),
-      updatedAt: T1,
-      version: 1,
-    });
-    expect(ar.pullEvents()).toEqual([
-      StreamEvents.outsiderJoinedGroup.make({
-        streamId: STREAM,
-        userId: OUTSIDER,
-      }),
-    ]);
-  });
-
-  it('без userId: событие без поля userId', () => {
-    const ar = restore('active');
-
-    expectOk(ar.noteOutsider(undefined, T1));
-
-    expect(ar.pullEvents()).toEqual([
-      StreamEvents.outsiderJoinedGroup.make({ streamId: STREAM }),
-    ]);
-  });
-});
-
 describe('StreamAr.edit — набор: меняется всё', () => {
   const NEW_START = Date.UTC(2099, 0, 1);
 

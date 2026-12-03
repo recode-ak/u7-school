@@ -11,11 +11,30 @@ export {
   ENROLLMENT_LOCK_MS,
 } from './enrollment-attempt/enrollment-attempt.const';
 export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+export { GroupParticipantArDef } from './group-participant/group-participant.ar';
+export { GroupParticipantErrors } from './group-participant/group-participant.errors';
+export { GroupParticipantEvents } from './group-participant/group-participant.events';
+export type {
+  GroupJoinRequest,
+  GroupJoinRequestStatus,
+  GroupParticipantState,
+} from './group-participant/group-participant.state';
+export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
+export { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
+export { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
+export { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-request.uc';
+export { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
+export { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
+export { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
+export { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
+export { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines.uc';
+export { ListOutsiderExclusionsUcDef } from './group-participant/uc/list-outsider-exclusions.uc';
+export { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-organizers.uc';
+export { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
 export * from './status';
 export type { StreamView } from './stream/stream.ar';
 export { StreamErrors } from './stream/stream.errors';
 export { StreamEvents } from './stream/stream.events';
-export { AcceptGroupJoinUcDef } from './stream/uc/accept-group-join.uc';
 export { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 export { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 export { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';

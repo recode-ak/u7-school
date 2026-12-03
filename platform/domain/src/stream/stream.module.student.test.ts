@@ -20,7 +20,6 @@ const STUDENT_UC = [
   'getEnrollmentAttempts',
 ];
 const STREAM_UC = [
-  'acceptGroupJoin',
   'createStream',
   'activateStream',
   'completeStream',
@@ -41,13 +40,28 @@ const STREAM_UC = [
   'listAbandonmentRecipients',
 ];
 
+const GROUP_PARTICIPANT_UC = [
+  'acceptGroupJoin',
+  'requestGroupJoin',
+  'approveJoinRequest',
+  'declineJoinRequest',
+  'excludeOutsider',
+  'acceptOutsiderLeave',
+  'getGroupJoinRequest',
+  'listGroupOutsiders',
+  'listJoinApprovals',
+  'listJoinDeclines',
+  'listOutsiderExclusions',
+  'listSchoolOrganizers',
+];
+
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('33 UC, Job, реакции и зависимости', () => {
+  it('44 UC, Job, реакции и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
-      [...STREAM_UC, ...STUDENT_UC].sort(),
+      [...STREAM_UC, ...STUDENT_UC, ...GROUP_PARTICIPANT_UC].sort(),
     );
     expect(def).toMatchObject({
       dependsOn: ['user', 'course'],
@@ -69,6 +83,9 @@ describe('StreamModuleDef — состав', () => {
       'GroupBasesDqs',
       'OwnStudentDqs',
       'EnrollmentAttemptAr',
+      'GroupParticipantAr',
+      'GroupAdmissionDcs',
+      'GroupOutsidersDqs',
     ]) {
       expect(name in contract).toBe(false);
     }

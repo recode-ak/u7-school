@@ -14,6 +14,7 @@ import { ok, type Result, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
+import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { StreamRepoFake } from '../../stream/stream.repo.fake';
 import {
   contentSnapshot,
@@ -106,7 +107,8 @@ export const withStep = (extra: Partial<StudentState> = {}) =>
  * `passedModuleIds` из записей студента проверяется, а не подменяется полем.
  * Выборки студентов отвечают по текущей базе фейка. Попытки кодового слова —
  * фейк `env.attempts` (`seed` кладёт запись пары заранее, `saved` — что записал
- * UC); записи — `enrollment-attempt/attempts-uc.fixture.ts`.
+ * UC); записи — `enrollment-attempt/attempts-uc.fixture.ts`. Участники
+ * группы студентов — фейк `env.participants` (он же в `deps`).
  */
 export function makeEnv(at = T0) {
   const ctx = testAppContext({ at });
@@ -123,12 +125,14 @@ export function makeEnv(at = T0) {
     )
     .answer(GetModuleSnapshotUcDef, () => ok(contentSnapshot));
   const attempts = new EnrollmentAttemptRepoFake();
+  const participants = new GroupParticipantRepoFake();
   const deps = {
     app: ctx.app,
     facades: new ModuleFacades([course]),
     streams,
     students,
     attempts,
+    participants,
     schoolId: SCHOOL,
     school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,
@@ -158,6 +162,7 @@ export function makeEnv(at = T0) {
     streams,
     students,
     attempts,
+    participants,
     course,
     deps,
     seedStudents,

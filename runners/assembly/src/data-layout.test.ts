@@ -16,4 +16,12 @@ describe('DATA_FILES', () => {
     );
     expect(Object.keys(DATA_FILES).filter((k) => !names.has(k))).toEqual([]);
   });
+
+  // Ключ — имя агрегата `group-participant` (Ф5.1, В12); путь закреплён: файл
+  // участников группы входит в бэкап по каталогу `streams/` без правки скрипта.
+  test('участники группы студентов — streams/group-participants.json', () => {
+    expect(DATA_FILES['group-participant']).toBe(
+      'streams/group-participants.json',
+    );
+  });
 });

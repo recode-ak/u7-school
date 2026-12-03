@@ -6,20 +6,20 @@ import {
   CANDIDATE_NAME,
   CANDIDATE_USER,
   candidateProfile,
-  streamId,
 } from '../streams-world.test-kit';
 import { StudentGroupOutsiderNotificationCode } from './student-group-outsider.ncode';
 
-// Код уведомления ментору «Посторонний в группе студентов»: имя и ник
-// вступившего — из профиля, который заводит регистрация гостя; читается от
-// имени ментора. Получателя решает `listStreamMentors` по streamId события.
-// Нет профиля или нет `userId` — данные без имени (текст — только факт
-// вступления). Ссылки нет. Тексты закреплены снимками примеров.
+// Код уведомления организаторам «Посторонний в группе студентов» (событие
+// `outsiderJoined` участника группы, Ф5.1): имя и ник вступившего — из
+// профиля, который заводит регистрация гостя; читается от имени получателя.
+// Получателей решает `listSchoolOrganizers` (тест — `list-school-organizers.uc.test.ts`),
+// участник в событии всегда опознан — `userId` обязателен. Нет профиля — данные
+// без имени (текст — только факт вступления). Тексты закреплены снимками примеров.
 
-const STREAM = streamId(1);
+const PARTICIPANT = '00000000-0000-4000-8000-0000000c0001';
 const NICK = 'askar_zh';
 
-const payload = { streamId: STREAM, userId: CANDIDATE_USER } as const;
+const payload = { participantId: PARTICIPANT, userId: CANDIDATE_USER } as const;
 
 const code = new StudentGroupOutsiderNotificationCode();
 
@@ -69,18 +69,6 @@ describe('studentGroupOutsider — данные', () => {
     const result = await code.load({ payload, read: stub.read });
 
     expect(result).toStrictEqual(ok({}));
-  });
-
-  test('в событии нет userId — данные пусты, профиль не читается', async () => {
-    const stub = new ReadStub();
-
-    const result = await code.load({
-      payload: { streamId: STREAM },
-      read: stub.read,
-    });
-
-    expect(result).toStrictEqual(ok({}));
-    expect(stub.calls).toEqual([]);
   });
 
   test('отказ getUsersByIds — отказ загрузки, уведомления нет', async () => {

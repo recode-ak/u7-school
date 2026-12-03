@@ -1,0 +1,64 @@
+import {
+  GroupParticipantAr,
+  GroupParticipantArDef,
+  type GroupParticipantState,
+} from '@u7-scl/domain/stream';
+import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import * as v from 'valibot';
+import type { GroupParticipantRepo } from '../group-participant/group-participant.repo';
+
+const Rows = v.array(GroupParticipantArDef.state);
+
+/**
+ * Участники группы студентов в JSON-файле: массив снапшотов. Только хранение —
+ * запись разбирает `GroupParticipantArDef.state` (он же дописывает
+ * `updatedAt`/`version`, D-36), агрегат восстанавливает
+ * `GroupParticipantAr.restore`. Битая запись — исключение, файл не
+ * перезаписывается.
+ */
+export class GroupParticipantJsonRepo
+  extends VersionedRepository<GroupParticipantAr>
+  implements GroupParticipantRepo
+{
+  readonly aggregate = GroupParticipantArDef;
+
+  constructor(private readonly filePath: string) {
+    super();
+  }
+
+  async findById(uuid: string): Promise<GroupParticipantAr | undefined> {
+    const row = (await this.rows()).find((r) => r.uuid === uuid);
+    return row && GroupParticipantAr.restore(row);
+  }
+
+  async findOutsiders(): Promise<GroupParticipantAr[]> {
+    return this.select((r) => r.outsider !== undefined);
+  }
+
+  protected async stored(uuid: string): Promise<StoredRecord | undefined> {
+    return (await this.rows()).find((r) => r.uuid === uuid);
+  }
+
+  protected async write(ar: GroupParticipantAr): Promise<void> {
+    const rows = await this.rows();
+    const snapshot = ar.snapshot();
+    const at = rows.findIndex((r) => r.uuid === ar.uuid);
+    if (at === -1) rows.push(snapshot);
+    else rows[at] = snapshot;
+    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+  }
+
+  private async select(
+    predicate: (row: GroupParticipantState) => boolean,
+  ): Promise<GroupParticipantAr[]> {
+    return (await this.rows())
+      .filter(predicate)
+      .map((row) => GroupParticipantAr.restore(row));
+  }
+
+  private async rows(): Promise<GroupParticipantState[]> {
+    const file = Bun.file(this.filePath);
+    if (!(await file.exists())) return [];
+    return v.parse(Rows, await file.json());
+  }
+}

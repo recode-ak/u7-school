@@ -3,8 +3,20 @@ import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
 import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
 import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import { GroupParticipantArDef } from './group-participant/group-participant.ar';
+import { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
+import { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
+import { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
+import { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-request.uc';
+import { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
+import { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
+import { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
+import { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
+import { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines.uc';
+import { ListOutsiderExclusionsUcDef } from './group-participant/uc/list-outsider-exclusions.uc';
+import { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-organizers.uc';
+import { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
 import { StreamArDef } from './stream/stream.ar';
-import { AcceptGroupJoinUcDef } from './stream/uc/accept-group-join.uc';
 import { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';
@@ -40,15 +52,20 @@ import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
 /**
- * Модуль потоков: поток (19 UC), студент (14 UC, Job бездействия) и попытки
- * ввода кодового слова.
+ * Модуль потоков: поток (19 UC), студент (14 UC, Job бездействия), участник
+ * группы студентов (12 UC) и попытки ввода кодового слова.
  */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
   description: 'Потоки обучения по модулям курсов и участие студентов в них.',
   dependsOn: [UserModuleDef, CourseModuleDef],
-  aggregates: [StreamArDef, StudentArDef, EnrollmentAttemptArDef],
+  aggregates: [
+    StreamArDef,
+    StudentArDef,
+    EnrollmentAttemptArDef,
+    GroupParticipantArDef,
+  ],
   useCases: [
     AcceptGroupJoinUcDef,
     CreateStreamUcDef,
@@ -83,6 +100,17 @@ export const StreamModuleDef = ModuleDef.define({
     SetNextPreferenceUcDef,
     GetStudentInStreamUcDef,
     GetEnrollmentAttemptsUcDef,
+    RequestGroupJoinUcDef,
+    ApproveJoinRequestUcDef,
+    DeclineJoinRequestUcDef,
+    ExcludeOutsiderUcDef,
+    AcceptOutsiderLeaveUcDef,
+    GetGroupJoinRequestUcDef,
+    ListGroupOutsidersUcDef,
+    ListJoinApprovalsUcDef,
+    ListJoinDeclinesUcDef,
+    ListOutsiderExclusionsUcDef,
+    ListSchoolOrganizersUcDef,
   ],
   reactions: [],
   jobs: [InactivitySweepJobDef],

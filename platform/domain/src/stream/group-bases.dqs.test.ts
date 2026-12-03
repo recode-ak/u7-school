@@ -6,9 +6,10 @@ import { STREAM, stored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import type { GroupBasisFacts } from './student-group.types';
 
-// Основания членства в группе студентов школы (Р-10): факты — записи
-// пользователя, роли школы и потоки, тему которых удалил бот. Порядок
-// оснований фиксирован: studying, wants_to_continue, graduate, school_role.
+// Основания членства в группе студентов школы (Р-10, П-8): факты — записи
+// пользователя, роли школы, потоки, тему которых удалил бот, и решение
+// организатора о принятой заявке. Порядок оснований фиксирован: studying,
+// wants_to_continue, graduate, school_role, organizer_decision.
 
 const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const UUIDS = [
@@ -37,9 +38,11 @@ const record = (
 const facts = (
   schoolRoles: readonly SchoolRole[] = [],
   removed: readonly string[] = [],
+  admittedByOrganizer = false,
 ): GroupBasisFacts => ({
   schoolRoles,
   removedTopicStreamIds: new Set(removed),
+  admittedByOrganizer,
 });
 
 describe('GroupBasesDqs', () => {
@@ -122,6 +125,19 @@ describe('GroupBasesDqs', () => {
     expect(dqs.hasBasis()).toBe(false);
   });
 
+  it('заявку участника принял организатор — основание organizer_decision, без записей и ролей', () => {
+    const dqs = new GroupBasesDqs([], facts([], [], true));
+
+    expect(dqs.bases()).toEqual(['organizer_decision']);
+    expect(dqs.hasBasis()).toBe(true);
+  });
+
+  it('решение организатора — основание само по себе: у ушедшего с потока остаётся', () => {
+    const dqs = new GroupBasesDqs([record('abandoned')], facts([], [], true));
+
+    expect(dqs.bases()).toEqual(['organizer_decision']);
+  });
+
   it('записей и ролей нет — оснований нет', () => {
     const dqs = new GroupBasesDqs([], facts());
 
@@ -140,13 +156,14 @@ describe('GroupBasesDqs', () => {
       record('active', { index: 0 }),
     ];
 
-    const dqs = new GroupBasesDqs(records, facts(['MENTOR']));
+    const dqs = new GroupBasesDqs(records, facts(['MENTOR'], [], true));
 
     expect(dqs.bases()).toEqual([
       'studying',
       'wants_to_continue',
       'graduate',
       'school_role',
+      'organizer_decision',
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import {
-  ListStreamGroupRecipientsUcDef,
-  StreamEvents,
+  GroupParticipantEvents,
+  ListSchoolOrganizersUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { NotificationDef } from 'dmg-ui';
@@ -16,23 +16,22 @@ import {
 } from '../shared/student-group-data';
 
 /**
- * Ментор идущего потока и организаторы школы узнают, что в группу студентов
- * школы вступил посторонний: он не числится студентом ни одного идущего
- * потока. Событие публикуется на потоке, поэтому получателя выбирает
- * `ListStreamGroupRecipientsUcDef` по `streamId` из payload (организаторы и
- * ментор, без повторов); имя и ник — из профиля, заведённого регистрацией
- * гостя. Ссылки нет: поток в событии условен, а получатель и так знает свои.
+ * Организаторы школы узнают, что в группу студентов школы вступил посторонний:
+ * он не числится студентом ни одного идущего потока. Событие — участника группы
+ * (Ф5.1), к потоку не привязано, поэтому получателя выбирает
+ * `ListSchoolOrganizersUcDef` без входа и без менторов; имя и ник — из профиля,
+ * заведённого регистрацией гостя. Ссылки нет: получатель знает свои экраны.
  */
 export const StudentGroupOutsiderNotificationDef = NotificationDef.define({
   name: 'studentGroupOutsider',
   label: 'Посторонний в группе студентов',
   description:
-    'Ментору идущего потока и организаторам школы сообщают, что в группу студентов вступил участник, который не учится ни на одном идущем потоке: имя и ник из профиля, либо только факт вступления.',
-  event: StreamEvents.outsiderJoinedGroup,
+    'Организаторам школы сообщают, что в группу студентов вступил участник, который не учится ни на одном идущем потоке: имя и ник из профиля, либо только факт вступления.',
+  event: GroupParticipantEvents.outsiderJoined,
   recipients: {
     from: 'query',
-    uc: ListStreamGroupRecipientsUcDef,
-    input: { streamId: 'streamId' },
+    uc: ListSchoolOrganizersUcDef,
+    input: {},
     fields: ['userId'],
   },
   reads: [GetUsersByIdsUcDef],

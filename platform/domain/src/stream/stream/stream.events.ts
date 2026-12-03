@@ -25,16 +25,4 @@ export const StreamEvents = EventDef.define('stream.stream', {
       stepsAfter: F.int('число шагов в новом снимке'),
     }),
   },
-  outsiderJoinedGroup: {
-    label: 'В группу студентов вступил посторонний',
-    description:
-      'В группу студентов школы вступил участник, который не числится студентом ни одного идущего потока; публикуется потоком, чтобы получателем был его ментор. Место на потоке временное — до модуля школы.',
-    payload: v.object({
-      streamId: F.uuid('потока'),
-      userId: v.pipe(
-        v.optional(F.uuid('пользователя')),
-        v.description('Вступивший; нет — профиль не заведён'),
-      ),
-    }),
-  },
 });

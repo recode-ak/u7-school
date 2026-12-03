@@ -16,7 +16,10 @@ export class GroupBasesDqs {
     private readonly facts: GroupBasisFacts,
   ) {}
 
-  /** Все найденные основания в фиксированном порядке: `studying`, `wants_to_continue`, `graduate`, `school_role`. */
+  /**
+   * Все найденные основания в фиксированном порядке: `studying`,
+   * `wants_to_continue`, `graduate`, `school_role`, `organizer_decision`.
+   */
   bases(): GroupBasis[] {
     const bases: GroupBasis[] = [];
     if (this.records.some((record) => record.isInProgress())) {
@@ -29,6 +32,8 @@ export class GroupBasesDqs {
       bases.push('graduate');
     }
     if (this.facts.schoolRoles.length > 0) bases.push('school_role');
+    if (this.facts.admittedByOrganizer === true)
+      bases.push('organizer_decision');
     return bases;
   }
 

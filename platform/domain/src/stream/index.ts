@@ -8,9 +8,18 @@ export * from './enrollment-attempt/enrollment-attempt.ar';
 export * from './enrollment-attempt/enrollment-attempt.const';
 export type { EnrollmentAttemptState } from './enrollment-attempt/enrollment-attempt.state';
 export * from './enrollment-attempt/enrollment-attempt.types';
+export * from './group-admission.dcs';
 export * from './group-bases.dqs';
 export * from './group-exclusions.dqs';
-export * from './outsider-watch.dcs';
+export * from './group-outsiders.dqs';
+export type {
+  GroupOutsider,
+  GroupOutsiderCandidate,
+} from './group-outsiders.types';
+export * from './group-participant/group-participant.ar';
+export { GroupParticipantPolicy } from './group-participant/group-participant.policy';
+export type { GroupParticipantState } from './group-participant/group-participant.state';
+export * from './group-participant/group-participant.types';
 export * from './own-student.dqs';
 export * from './passed-modules.dqs';
 export * from './school-day';
@@ -35,6 +44,10 @@ export { StudentRules } from './student/student.rules';
 export { StudentState } from './student/student.state';
 export * from './student/student.types';
 export * from './student-group.const';
-export type { GroupBasis, GroupBasisFacts } from './student-group.types';
+export type {
+  GroupBasis,
+  GroupBasisFacts,
+  GroupPersonFacts,
+} from './student-group.types';
 export * from './student-progress.dqs';
 export const STREAM_DOMAIN_VERSION = '1.0.0';

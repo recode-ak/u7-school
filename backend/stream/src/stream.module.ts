@@ -5,8 +5,20 @@ import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';
 import { GetEnrollmentAttemptsUc } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
+import type { GroupParticipantRepo } from './group-participant/group-participant.repo';
+import { AcceptGroupJoinUc } from './group-participant/uc/accept-group-join.uc';
+import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-leave.uc';
+import { ApproveJoinRequestUc } from './group-participant/uc/approve-join-request.uc';
+import { DeclineJoinRequestUc } from './group-participant/uc/decline-join-request.uc';
+import { ExcludeOutsiderUc } from './group-participant/uc/exclude-outsider.uc';
+import { GetGroupJoinRequestUc } from './group-participant/uc/get-group-join-request.uc';
+import { ListGroupOutsidersUc } from './group-participant/uc/list-group-outsiders.uc';
+import { ListJoinApprovalsUc } from './group-participant/uc/list-join-approvals.uc';
+import { ListJoinDeclinesUc } from './group-participant/uc/list-join-declines.uc';
+import { ListOutsiderExclusionsUc } from './group-participant/uc/list-outsider-exclusions.uc';
+import { ListSchoolOrganizersUc } from './group-participant/uc/list-school-organizers.uc';
+import { RequestGroupJoinUc } from './group-participant/uc/request-group-join.uc';
 import type { StreamRepo } from './stream/stream.repo';
-import { AcceptGroupJoinUc } from './stream/uc/accept-group-join.uc';
 import { ActivateStreamUc } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUc } from './stream/uc/archive-stream.uc';
 import { CompleteStreamUc } from './stream/uc/complete-stream.uc';
@@ -56,13 +68,14 @@ export type SchoolRosterPort = {
 
 /**
  * Резолвер модуля: платформа (фасад `course` — в `facades`, вызываемый UC — в
- * `calls`), репозитории потоков, студентов и попыток кодового слова, школа
- * приложения и её зона: день старта потока — день школы, а не зона человека
- * (ARC-14).
+ * `calls`), репозитории потоков, студентов, участников группы и попыток
+ * кодового слова, школа приложения и её зона: день старта потока — день школы,
+ * а не зона человека (ARC-14).
  */
 export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
   readonly students: StudentRepo;
+  readonly participants: GroupParticipantRepo;
   readonly attempts: EnrollmentAttemptRepo;
   readonly schoolId: string;
   readonly school: SchoolRosterPort;
@@ -105,14 +118,25 @@ export const streamMap = {
     setNextPreference: SetNextPreferenceUc,
     getStudentInStream: GetStudentInStreamUc,
     getEnrollmentAttempts: GetEnrollmentAttemptsUc,
+    requestGroupJoin: RequestGroupJoinUc,
+    approveJoinRequest: ApproveJoinRequestUc,
+    declineJoinRequest: DeclineJoinRequestUc,
+    excludeOutsider: ExcludeOutsiderUc,
+    acceptOutsiderLeave: AcceptOutsiderLeaveUc,
+    getGroupJoinRequest: GetGroupJoinRequestUc,
+    listGroupOutsiders: ListGroupOutsidersUc,
+    listJoinApprovals: ListJoinApprovalsUc,
+    listJoinDeclines: ListJoinDeclinesUc,
+    listOutsiderExclusions: ListOutsiderExclusionsUc,
+    listSchoolOrganizers: ListSchoolOrganizersUc,
   },
   reactions: {},
   jobs: { inactivitySweep: InactivitySweepJob },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 
 /**
- * Модуль потоков: поток, студент и попытки кодового слова на своих
- * репозиториях.
+ * Модуль потоков: поток, студент, участник группы студентов и попытки кодового
+ * слова на своих репозиториях.
  */
 export function createStreamModule(deps: StreamDeps) {
   return new ModuleFromDef<typeof StreamModuleDef, StreamDeps, StreamUser>(

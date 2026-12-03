@@ -5,9 +5,13 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
+import {
+  approvedBy,
+  makeEnv,
+  participantState,
+} from '../../group-participant/group-participant-uc.fixture';
 import { ListGroupExclusionsUc } from './list-group-exclusions.uc';
 import {
-  makeEnv,
   mentor,
   OTHER_STREAM,
   REQ,
@@ -21,7 +25,9 @@ import {
 // (потребитель — реакция сообщества `studentExclusion`, D-UI-59). Вызывается
 // без субъекта, поэтому читает текущее состояние: цель — из записи студента,
 // вернувшегося не исключает, роли школы спрашивает у порта `school` по
-// пользователю записи. Ветки оснований — в тестах `GroupBasesDqs`.
+// пользователю записи, запись участника группы — по id человека (решение
+// организатора о принятой заявке — основание, П-8). Ветки оснований — в тестах
+// `GroupBasesDqs`.
 
 const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
@@ -79,6 +85,15 @@ describe('ListGroupExclusionsUc', () => {
 
     expect(expectOk(res)).toEqual([]);
     expect(asked).toEqual([USER]);
+  });
+
+  it('запись участника учитывается: заявку принял организатор — пусто, остаётся и после ухода с потока', async () => {
+    env.seedStudents(studentState('abandoned'));
+    env.participants.seed(
+      participantState({ request: approvedBy('organizer') }),
+    );
+
+    expect(expectOk(await ask())).toEqual([]);
   });
 
   it('ушёл, но выпускник другого потока (тема не удалена) — пусто', async () => {

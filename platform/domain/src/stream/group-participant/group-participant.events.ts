@@ -1,0 +1,55 @@
+import { EventDef, F } from 'dmg-core';
+import * as v from 'valibot';
+
+/**
+ * События участника группы студентов школы (В1, В2, В4). `joinRequested` —
+ * заявка ждёт решения; `joinApproved`/`joinDeclined` — решение принято;
+ * `outsiderJoined` — человек вошёл в группу без основания;
+ * `outsiderExcluded` — его вывели из группы.
+ */
+export const GroupParticipantEvents = EventDef.define(
+  'stream.group-participant',
+  {
+    joinRequested: {
+      label: 'Заявка на вход в группу студентов',
+      description:
+        'Человек подал заявку на вход в группу студентов школы; оснований у него нет, решает организатор.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+        userId: F.uuid('пользователя'),
+      }),
+    },
+    joinApproved: {
+      label: 'Заявка на вход одобрена',
+      description:
+        'Заявка одобрена: сама по основанию (`basis`) или решением организатора (`organizer`).',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+        by: F.picklist(['basis', 'organizer'], 'основания одобрения заявки'),
+      }),
+    },
+    joinDeclined: {
+      label: 'Заявка на вход отклонена',
+      description: 'Организатор школы отклонил заявку на вход в группу.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+      }),
+    },
+    outsiderJoined: {
+      label: 'Посторонний в группе студентов',
+      description:
+        'В группу студентов школы вступил человек, у которого нет основания в ней состоять.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+        userId: F.uuid('пользователя'),
+      }),
+    },
+    outsiderExcluded: {
+      label: 'Посторонний исключён из группы студентов',
+      description: 'Человека без основания вывели из группы студентов школы.',
+      payload: v.object({
+        participantId: F.uuid('участника группы'),
+      }),
+    },
+  },
+);

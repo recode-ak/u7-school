@@ -15,6 +15,7 @@ const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const NO_FACTS: GroupBasisFacts = {
   schoolRoles: [],
   removedTopicStreamIds: new Set(),
+  admittedByOrganizer: false,
 };
 
 const recordOf = (

@@ -10,6 +10,7 @@ import { GuestCaller, ok, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
+import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { StudentRepoFake } from '../../student/student.repo.fake';
 import { StreamRepoFake } from '../stream.repo.fake';
 
@@ -125,6 +126,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     streams,
     students,
     attempts: new EnrollmentAttemptRepoFake(),
+    participants: new GroupParticipantRepoFake(),
     schoolId: SCHOOL,
     school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,
