@@ -4,6 +4,10 @@ import type {
   BanChatMemberParams,
   BotApi,
   BotApiResult,
+  CreateForumTopicParams,
+  DeclineChatJoinRequestParams,
+  DeleteForumTopicParams,
+  EditForumTopicParams,
   EditMessageReplyMarkupParams,
   EditMessageTextParams,
   SendMessageParams,
@@ -206,6 +210,28 @@ export class DevPersonaBotApi implements BotApi {
     params: ApproveChatJoinRequestParams,
   ): Promise<BotApiResult<unknown>> {
     return this.api.approveChatJoinRequest(params);
+  }
+
+  declineChatJoinRequest(
+    params: DeclineChatJoinRequestParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.declineChatJoinRequest(params);
+  }
+
+  createForumTopic(
+    params: CreateForumTopicParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.createForumTopic(params);
+  }
+
+  editForumTopic(params: EditForumTopicParams): Promise<BotApiResult<unknown>> {
+    return this.api.editForumTopic(params);
+  }
+
+  deleteForumTopic(
+    params: DeleteForumTopicParams,
+  ): Promise<BotApiResult<unknown>> {
+    return this.api.deleteForumTopic(params);
   }
 
   private redirected<P extends { chat_id?: unknown }>(params: P): P {

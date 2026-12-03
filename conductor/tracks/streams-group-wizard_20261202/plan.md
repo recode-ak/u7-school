@@ -90,7 +90,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ## Фаза 4: Подъём тега, основания, лимит попыток, «Что дальше?»
 
-- [ ] Task: Подъём тегов (`migrator` flash): `dmg-core`, затем `dmg-ui` во всех `package.json`; `bun install`, `bun run dmg:sync`, `bun run agents:sync`; поломки по «Что сломано»; `check`; коммит с тегами и SHA
+- [x] Task: Подъём тегов (`migrator` flash): `dmg-core`, затем `dmg-ui` во всех `package.json`; `bun install`, `bun run dmg:sync`, `bun run agents:sync`; поломки по «Что сломано»; `check`; коммит с тегами и SHA
 - [ ] Task: Бриф Ф4 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` flash — экран «Что дальше?», отказ лимита); приёмка Opus — `slices/f4.md`
     - [ ] основания членства как DQS (Р-10), замена `GroupExclusionsDqs`; пересчёт по событиям
     - [ ] хранение лимита попыток (Р-7): варианты и рекомендация; адрес экрана без счётчика
