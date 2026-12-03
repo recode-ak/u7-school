@@ -44,6 +44,11 @@
 | Ф4 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | ревью: блокеров нет, ~20 групп лишних тестов (TST-08/09), лимит продублирован в виде; аудит: low — гонка первой пачки слов, утечка на пути `TOO_MANY_ATTEMPTS` не проверена, подбор с нескольких аккаунтов (DISC-OS-15), заместитель (DISC-OS-16) |
 | Ф4 | правки, круг один | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.09 → `dmg-ui-author` flash — $0.06 | `record` в Ar с записью пары до студента (закрывает гонку), тексты из констант, чистка тестов; `check` 4831 (−66 тестов: дубли уровня ниже) |
 | Ф5 | бриф | `dmg-tech-lead` Sonnet, `dmg-ux` flash — $0.11 | приёмка П-1…П-10: агрегат участника вместо записи на школу (волна заявок на одной записи — конфликты версий без повтора); получатели — только организаторы (spec Р-11); `q_aut709dck4` — Нурболат: принятие организатором — основание без срока; DISC-OS-17 (постоянный вход организатора) |
+| Ф5.1 | red → домен и прикладной | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.29 | круг один; факт `admittedByOrganizer` автор сделал необязательным — вернул обязательным оркестратор; `check` 4996 |
+| Ф5.2 | red → UI | `dmg-test-designer` Sonnet `high` → `dmg-ui-author` Sonnet | круг один; `RepeatSignals` по участнику, раскладка по NM-01 (red-тесты экранов перенесены); `check` 5121 |
+| Ф5.3 | red → query → UI | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.05 → `dmg-ui-author` Sonnet | круги по одному, red не правлен; `check` 5163 |
+| Ф5 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | ревью: блокеров нет, 6 major TST-08 (перебор оснований у DCS/DQS/e2e — повтор после брифа red); аудит: **high** — `RepeatSignals` глушил повторный вход исключённого ботом (эхо бана пакет не шлёт) |
+| Ф5 | правки, круг один | `dmg-api-author` flash — $0.18 | `joined` не отсеивается, TST-08 (−14 тестов), id участника по школе, `RowLabel`; `check` 5149 |
 
 ## Расход DeepSeek
 
@@ -53,6 +58,7 @@
 | Ф2 | 0.67 (ux 0.12, домен+прикладной 0.27, удаление 0.11, правки 0.17) |
 | Ф3 | 2.00 (документы 0.24, реализация 1.13 — сообщество 0.27, место 0.40, ссылка 0.46; правки 0.64 — 0.47 + 0.17) |
 | Ф4 | 0.53 (ux 0.06; Ф4.1 0.04; Ф4.2 0.06; Ф4.3 0.22 — 0.18 + 0.04; правки ревью 0.15 — 0.09 + 0.06) |
+| Ф5 | 0.63 (ux 0.11; Ф5.1 0.29; Ф5.3 0.05; правки ревью 0.18) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -85,6 +91,13 @@
 | Ф3 `dmg-ui`: `message-fit.links.test.ts` «два разреза options» | лимит ссылок и вариантов | переписан: один разрез с суммарной длиной — второй разрез дублировал факт с неверной длиной |
 | Ф4.3: `student.rules.test.ts` `enrollmentKeyAccepted`; `stream-enroll.scode.test.ts` счёт адресом, границы `attempts`; e2e «заново после К потоку» | правило слова, счётчик адреса | ветки слова — `StreamAr.acceptsEnrollmentKey`; счёт — `enrollment-attempt.ar.test.ts`, UC; e2e 3/3а/3б — 15 минут на часах |
 | Ф4, правки ревью: дубли уровня ниже в UC (`enrollStudent`, `getEnrollmentAttempts`, `getStudentInStream`, `setNextPreference`, `editStream`), `GroupExclusionsDqs`, экранах; тавтологии Def, `label`, констант, схемы адреса | ветки Ar, DQS, фреймворка | тесты Ar, `GroupBasesDqs`, `OwnStudentDqs`; список — отчёт `dmg-test-designer` в `slices/f4.md` «Ревью и аудит фазы» Р-5 |
+| Ф5.1: `outsider-watch.dcs.test.ts` | выбор потоков по менторам, студент — тишина | логика отменена (Р-11); тишина при основании — `group-admission.dcs.test.ts` |
+| Ф5.1: `stream.ar.test.ts` `StreamAr.noteOutsider` | событие постороннего на потоке | события участника — `group-participant.ar.test.ts` |
+| Ф5.1: `stream/uc/accept-group-join.uc.test.ts` | сборка и регистрация в UoW, D-15 двух потоков | `group-participant/uc/accept-group-join.uc.test.ts`; два потока отменены вместе с событием потока |
+| Ф5.1: ncode «нет `userId`»; e2e «ментор без профиля» | безымянный участник, получатель-ментор | `userId` обязателен (В6); получатель — организатор: e2e «организатор без профиля» |
+| Ф5.3: `stream-enrolled.scode.test.ts` ссылка потока, e2e `GROUP_LINK` в тексте | `telegramGroupInvite` на «Вы записаны» | кнопка по `getGroupInvite` — те же тесты переписаны |
+| Ф5 правки: `group-admission.dcs.test.ts` перебор оснований и 4 ветки Ar, `group-outsiders.dqs.test.ts` перебор оснований (−3), e2e `test.each` оснований (−4), `list-group-outsiders.uc.test.ts` «исключённый не показывается» | ветки оснований и Ar на уровне вызывающего | `group-bases.dqs.test.ts`, `group-participant.ar.test.ts`, фильтр — `group-outsiders.dqs.test.ts` |
+| Ф5 правки: `accept-group-join.uc.test.ts` «без `userId`»; тесты обрезки в `stream-catalog`/`group-outsiders.scode.test.ts`; `RepeatSignals` «повтор `joined` отсеян» | недостижимая ветка; обрезка подписи; отсев входа | `userId` обязателен; `row-label.test.ts`; поведение изменено по аудиту — `repeat-signals.test.ts` «`joined` после `joined` проходит» |
 
 ## Решения без ответа (Автопилот, п. 8)
 
