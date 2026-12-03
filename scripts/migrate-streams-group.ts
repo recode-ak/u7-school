@@ -1,35 +1,34 @@
 /**
  * `migrate-streams-group` — идемпотентная миграция данных под новый механизм
- * групп потоков (трек streams-group-wizard; после выкатки удаляется). Вырезает из сырых JSON поля,
- * которых в строгих схемах нового кода больше нет: `telegramGroupId` и
+ * групп потоков (после выкатки удаляется). Вырезает из сырых JSON поля, которых
+ * в строгих схемах нового кода больше нет: `telegramGroupId` и
  * `telegramGroupInvite` у потоков, `params.attempts` у адресов экрана
- * `streamEnroll` (ссылки и снимки бесед), `dialog` старого мастера
- * `mentor/create-stream` у сессий бота (в его `input.context` кодовое слово
- * потока лежит открытым текстом).
+ * `streamEnroll` (ссылки и снимки бесед), `dialog` и `screen` старого мастера
+ * `mentor/create-stream` у сессий бота (в них кодовое слово потока лежит
+ * открытым текстом).
  *
  * Файлы читаются и пишутся напрямую: запись через репозиторий двигает
  * `updatedAt`, а у старых выпускников срок пересмотра — `updatedAt` — поехал бы.
- *
- * ⚠️ Порядок на проде:
- * 1. Остановить бота: `bun run start:prod:stop`.
- * 2. Защищённый снимок: `bun run backup before-migration`.
- * 3. Сухой прогон: `bun run scripts/migrate-streams-group.ts --dry-run`.
- * 4. Запись с подтверждением: `bun run scripts/migrate-streams-group.ts`.
- * 5. Контроль данных: `bun run data:audit`.
- * 6. Запуск: `bun run start:prod`.
- *
- * Круг пересмотра выпускников засевается только флагом
+ * Сначала читаются все файлы, затем пишутся изменённые: битый файл — отказ до
+ * первой записи. Круг пересмотра выпускников засевается только флагом
  * `--seed-review`: это данные, а решение принимает владелец данных.
- *
- * Без подтверждения владельца данных на проде не запускать.
  *
  * Использование:
  *   bun run scripts/migrate-streams-group.ts [--dry-run] [--seed-review]
  *   DB_DIR=./data/fixtures bun run scripts/migrate-streams-group.ts --dry-run
+ *
+ * @see docs/streams-group-transition.md
  */
 
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import {
+  chmod,
+  readdir,
+  readFile,
+  rename,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { U7_SCHOOL_ID } from '@u7-scl/assembly';
 import { GroupReviewId } from '../backend/stream/src/group-review/group-review-id';
 
@@ -103,8 +102,45 @@ const without = (data: JsonObject, keys: readonly string[]): JsonObject =>
   );
 
 /**
+ * Битый файл данных: не разбирается или не той формы. Текст ошибки разбора не
+ * переносится: парсер вставляет в него кусок файла, а там значения полей.
+ */
+const brokenFile = (rel: string): Error =>
+  new Error(`Битый файл данных: ${rel}`);
+
+const parseJson = (text: string, rel: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw brokenFile(rel);
+  }
+};
+
+/**
+ * Запись во временный файл рядом с целевым и `rename`: читатель видит старый или
+ * новый файл целиком, недописанного нет. Права целевого файла сохраняются.
+ */
+async function writeAtomic(file: string, text: string): Promise<void> {
+  const temp = `${file}.tmp-${process.pid}`;
+  const mode = await fileMode(file);
+  await writeFile(temp, text, 'utf8');
+  if (mode !== undefined) await chmod(temp, mode);
+  await rename(temp, file);
+}
+
+/** Права файла (только `0o777`); `undefined` — файла нет. */
+async function fileMode(file: string): Promise<number | undefined> {
+  try {
+    return (await stat(file)).mode & 0o777;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
+
+/**
  * Правка одного файла данных: считает, что изменится (`plan`), и пишет только
- * изменённое (`apply`).
+ * изменённое (после `plan` всех файлов).
  */
 abstract class FileMigration {
   abstract readonly relPath: string;
@@ -113,10 +149,9 @@ abstract class FileMigration {
 
   abstract plan(): Promise<FileReport>;
 
-  async apply(): Promise<FileReport> {
-    const report = await this.plan();
-    if (report.changes > 0) await this.save();
-    return report;
+  /** Записывает то, что накопил `plan`: диск меняется только при изменениях. */
+  async write(): Promise<void> {
+    await this.save();
   }
 
   /** Запись изменённого: неизменённые файлы не переписываются. */
@@ -147,16 +182,14 @@ abstract class ArrayFileMigration extends FileMigration {
   protected async readArray(): Promise<unknown[]> {
     const text = await this.readText(this.relPath);
     if (text === null) return [];
-    const data: unknown = JSON.parse(text);
-    if (!Array.isArray(data)) {
-      throw new Error(`Ожидался массив записей, а не объект: ${this.relPath}`);
-    }
+    const data = parseJson(text, this.relPath);
+    if (!Array.isArray(data)) throw brokenFile(this.relPath);
     return data;
   }
 
   protected async save(): Promise<void> {
     if (this.text === null) return;
-    await writeFile(this.file(this.relPath), this.text, 'utf8');
+    await writeAtomic(this.file(this.relPath), this.text);
   }
 }
 
@@ -199,8 +232,8 @@ abstract class DirectoryMigration extends FileMigration {
       const rel = join(this.relPath, name);
       const text = await this.readText(rel);
       if (text === null) continue;
-      const data: unknown = JSON.parse(text);
-      if (!isObject(data)) continue;
+      const data = parseJson(text, rel);
+      if (!isObject(data)) throw brokenFile(rel);
       const next = this.cleanFile(data);
       if (next === null) continue;
       changes++;
@@ -211,7 +244,7 @@ abstract class DirectoryMigration extends FileMigration {
 
   protected async save(): Promise<void> {
     for (const [rel, text] of this.pending) {
-      await writeFile(this.file(rel), text, 'utf8');
+      await writeAtomic(this.file(rel), text);
     }
   }
 
@@ -251,7 +284,7 @@ class StreamsFileMigration extends RecordListMigration {
   }
 }
 
-/** Сессии бота: `dialog` удалённого мастера хранил кодовое слово открытым. */
+/** Сессии бота: `dialog` и `screen` удалённого мастера хранили кодовое слово открытым. */
 class SessionsFileMigration extends RecordListMigration {
   readonly relPath = SESSIONS;
 
@@ -260,7 +293,7 @@ class SessionsFileMigration extends RecordListMigration {
     if (!isObject(session)) return null;
     const dialog = session.dialog;
     if (!isObject(dialog) || dialog.path !== LEGACY_WIZARD_PATH) return null;
-    return { ...record, session: without(session, ['dialog']) };
+    return { ...record, session: without(session, ['dialog', 'screen']) };
   }
 }
 
@@ -372,19 +405,16 @@ class ReviewSeedMigration extends ArrayFileMigration {
       requestedAt: at,
     };
   }
-
-  override async save(): Promise<void> {
-    await mkdir(this.file('streams'), { recursive: true });
-    await super.save();
-  }
 }
 
 /** Миграция данных под новый механизм групп потоков: план и применение. */
 export class StreamsGroupMigration {
+  private readonly dbDir: string;
   private readonly targets: readonly FileMigration[];
 
   constructor(options: MigrationOptions) {
     const { dbDir, seedReview, now } = options;
+    this.dbDir = dbDir;
     this.targets = [
       new StreamsFileMigration(dbDir),
       new LinkFilesMigration(dbDir),
@@ -396,12 +426,26 @@ export class StreamsGroupMigration {
 
   /** Что и где изменится; диск не меняется. */
   async plan(): Promise<MigrationPlan> {
+    await this.assertDataDir();
     return this.collect((target) => target.plan());
   }
 
-  /** Применяет правку: пишутся только изменённые файлы. */
+  /** Правка: план по всем файлам, затем запись изменённых — по порядку. */
   async apply(): Promise<MigrationPlan> {
-    return this.collect((target) => target.apply());
+    const plan = await this.plan();
+    for (const target of this.targets) await target.write();
+    return plan;
+  }
+
+  /** Каталог данных опознаётся по файлу потоков: без него прогон бессмыслен. */
+  private async assertDataDir(): Promise<void> {
+    const streams = join(this.dbDir, STREAMS);
+    try {
+      if ((await stat(streams)).isFile()) return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    throw new Error(`Каталог данных без ${STREAMS}: ${resolve(this.dbDir)}`);
   }
 
   private async collect(
@@ -433,22 +477,23 @@ export async function run(
   io = consoleIo,
   now: () => number = Date.now,
 ): Promise<number> {
+  const dryRun = argv.includes('--dry-run');
+  const dataDir = resolve(dbDir);
+  io.log(`Каталог данных: ${dataDir}`);
+
   const unknown = argv.filter((arg) => !FLAGS.includes(arg as never));
   if (unknown.length > 0) {
     io.error(`Неизвестный флаг: ${unknown.join(', ')}. ${USAGE}`);
     return 1;
   }
 
-  const dryRun = argv.includes('--dry-run');
-
   try {
     const migration = new StreamsGroupMigration({
-      dbDir,
+      dbDir: dataDir,
       seedReview: argv.includes('--seed-review'),
       now,
     });
     const plan = await migration.plan();
-    io.log(`Каталог данных: ${dbDir}`);
     io.log(`Режим: ${dryRun ? 'сухой прогон' : 'запись'}`);
     for (const file of plan.files) {
       io.log(

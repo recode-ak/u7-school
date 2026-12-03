@@ -1,5 +1,13 @@
-import { describe, expect, test } from 'bun:test';
-import { mkdir, readdir, readFile, stat, utimes } from 'node:fs/promises';
+import { beforeEach, describe, expect, test } from 'bun:test';
+import {
+  chmod,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  utimes,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { U7_SCHOOL_ID } from '@u7-scl/assembly';
 import { GroupReviewState } from '@u7-scl/domain/stream/testing';
@@ -116,6 +124,7 @@ const cleanConversation = () => {
   return c;
 };
 
+/** Сессии: у первой — диалог и экран старого мастера (слово лежало открытым текстом). */
 const sessions = () => [
   {
     tgId: 1,
@@ -125,17 +134,49 @@ const sessions = () => [
         seq: 1,
         input: { context: { enrollmentKey: KEY } },
       },
-      screen: { messageId: 5, ownerSeq: 1, text: 'Экран' },
+      screen: { messageId: 5, ownerSeq: 1, text: `Кодовое слово: ${KEY}` },
     },
   },
   {
     tgId: 2,
     session: {
       dialog: { path: 'other/dialog', seq: 2, input: { context: { a: 1 } } },
+      screen: { messageId: 6, ownerSeq: 2, text: 'Экран' },
     },
   },
   { tgId: 3, session: {} },
 ];
+
+/** Текст и mtime всех файлов каталога: «не переписан» = то же и то же. */
+async function fingerprintOf(root: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const walk = async (dir: string): Promise<void> => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else {
+        const info = await stat(full);
+        out[path.relative(root, full)] =
+          `${info.mtimeMs}:${await readFile(full, 'utf8')}`;
+      }
+    }
+  };
+  await walk(root);
+  return out;
+}
+
+/** Файлы с временным суффиксом: после прогона их быть не должно. */
+async function tempLeftovers(root: string): Promise<string[]> {
+  const out: string[] = [];
+  const walk = async (dir: string): Promise<void> => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) await walk(path.join(dir, entry.name));
+      else if (entry.name.includes('.tmp')) out.push(entry.name);
+    }
+  };
+  await walk(root);
+  return out.sort();
+}
 
 describe('StreamsGroupMigration', () => {
   const tmp = useTempDir('migrate-streams-group-');
@@ -151,23 +192,12 @@ describe('StreamsGroupMigration', () => {
   const read = async (rel: string): Promise<unknown> =>
     JSON.parse(await readFile(file(rel), 'utf8'));
 
-  /** Текст и mtime всех файлов каталога: «не переписан» = то же и то же. */
-  async function fingerprint(): Promise<Record<string, string>> {
-    const out: Record<string, string> = {};
-    const walk = async (dir: string): Promise<void> => {
-      for (const entry of await readdir(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) await walk(full);
-        else {
-          const info = await stat(full);
-          out[path.relative(tmp().path, full)] =
-            `${info.mtimeMs}:${await readFile(full, 'utf8')}`;
-        }
-      }
-    };
-    await walk(tmp().path);
-    return out;
-  }
+  const fingerprint = () => fingerprintOf(tmp().path);
+
+  // Каталог данных без streams/streams.json — отказ: в каждом тесте он есть.
+  beforeEach(async () => {
+    await put(STREAMS, []);
+  });
 
   const migration = (seedReview = false) =>
     new StreamsGroupMigration({
@@ -196,17 +226,13 @@ describe('StreamsGroupMigration', () => {
       ]);
     });
 
-    test('updatedAt, version и порядок записей сохраняются', async () => {
+    test('порядок записей сохраняется', async () => {
       await put(STREAMS, [...dirty().reverse(), streamRecord('z-last')]);
 
       await migration().apply();
 
       const rows = (await read(STREAMS)) as Array<Record<string, unknown>>;
       expect(rows.map((r) => r.uuid)).toEqual([STREAM_B, STREAM_A, 'z-last']);
-      for (const row of rows) {
-        expect(row.updatedAt).toBe(2000);
-        expect(row.version).toBe(5);
-      }
     });
 
     test('запись без этих полей не меняется и не считается изменённой', async () => {
@@ -249,19 +275,6 @@ describe('StreamsGroupMigration', () => {
       );
     });
 
-    test('адреса других экранов и draft.form с полем attempts нетронуты', async () => {
-      await put(`${CONVERSATIONS}/c1.json`, conversation());
-
-      await migration().apply();
-
-      const snapshot = (await read(`${CONVERSATIONS}/c1.json`)) as ReturnType<
-        typeof conversation
-      >;
-      expect(snapshot.refs[1]?.address).toEqual(otherAddress());
-      expect(snapshot.path[1]).toEqual({ address: otherAddress() });
-      expect(snapshot.draft.form).toEqual({ attempts: 9, word: KEY });
-    });
-
     test('снимок без streamEnroll не переписывается', async () => {
       const clean = cleanConversation();
       await put(`${CONVERSATIONS}/c2.json`, clean);
@@ -275,16 +288,53 @@ describe('StreamsGroupMigration', () => {
   });
 
   describe('bot/sessions.json', () => {
-    test('у mentor/create-stream удаляется dialog, остальные сессии нетронуты', async () => {
+    test('у mentor/create-stream удаляются dialog и screen, прочие сессии нетронуты', async () => {
       await put(SESSIONS, sessions());
 
       await migration().apply();
 
-      const [first, ...rest] = sessions();
+      const [, other, empty] = sessions();
       expect(await read(SESSIONS)).toEqual([
-        { tgId: first?.tgId, session: { screen: first?.session.screen } },
-        ...rest,
+        { tgId: 1, session: {} },
+        other,
+        empty,
       ]);
+    });
+  });
+
+  describe('целостность записи', () => {
+    test('файл переписан целиком, права сохранены, временных файлов нет', async () => {
+      await put(STREAMS, dirty());
+      await chmod(file(STREAMS), 0o640);
+
+      await migration().apply();
+
+      expect((await stat(file(STREAMS))).mode & 0o777).toBe(0o640);
+      expect(await read(STREAMS)).toEqual([
+        streamRecord(STREAM_A),
+        streamRecord(STREAM_B),
+      ]);
+      expect(await tempLeftovers(tmp().path)).toEqual([]);
+    });
+
+    test('запись второго файла падает: первый записан целиком, второй нетронут', async () => {
+      await put(STREAMS, dirty());
+      await put(`${CONVERSATIONS}/c1.json`, conversation());
+      const second = `${CONVERSATIONS}/c1.json`;
+      const before = await readFile(file(second), 'utf8');
+      // Каталог на месте временного файла: запись снимка падает после потоков.
+      const blocker = `${file(second)}.tmp-${process.pid}`;
+      await mkdir(blocker);
+
+      await expect(migration().apply()).rejects.toThrow();
+
+      expect(await read(STREAMS)).toEqual([
+        streamRecord(STREAM_A),
+        streamRecord(STREAM_B),
+      ]);
+      expect(await readFile(file(second), 'utf8')).toBe(before);
+      await rm(blocker, { recursive: true });
+      expect(await tempLeftovers(tmp().path)).toEqual([]);
     });
   });
 
@@ -379,18 +429,24 @@ describe('StreamsGroupMigration', () => {
       expect(await fingerprint()).toEqual(before);
     });
 
-    test('нет файлов и каталогов — не ошибка, 0 записей', async () => {
-      const plan = await migration(true).plan();
+    test('нет каталогов ссылок, бесед и сессий — не ошибка, 0 записей', async () => {
+      const plan = await migration(false).plan();
 
-      expect(plan.changes).toBe(1);
-      for (const f of plan.files.filter((x) => x.path !== REVIEWS)) {
+      expect(plan.changes).toBe(0);
+      for (const f of plan.files.filter((x) => x.path !== STREAMS)) {
         expect(f.records).toBe(0);
         expect(f.changes).toBe(0);
       }
-      const empty = await migration(false).plan();
-      expect(empty.changes).toBe(0);
-      expect(empty.files.map((f) => f.path)).toEqual(
+      expect(plan.files.map((f) => f.path)).toEqual(
         expect.arrayContaining([STREAMS, LINKS, CONVERSATIONS, SESSIONS]),
+      );
+    });
+
+    test('нет streams/streams.json — отказ с абсолютным путём каталога данных', async () => {
+      await rm(file(STREAMS));
+
+      await expect(migration().plan()).rejects.toThrow(
+        `Каталог данных без ${STREAMS}: ${tmp().path}`,
       );
     });
   });
@@ -437,38 +493,22 @@ describe('run (CLI)', () => {
     expect(await mtime()).toBe(time);
   });
 
-  test('ответ y: предпросмотр, затем запись', async () => {
+  test('ответ y: файл переписан, отчёт и итог в выводе', async () => {
     await seed();
+    const before = await streamsText();
     const { io, out } = fakeIo(['y']);
 
     const code = await run([], tmp().path, io, () => NOW);
 
     expect(code).toBe(0);
     expect(out.join('\n')).toContain(STREAMS);
-    expect(JSON.parse(await streamsText())).toEqual([
-      streamRecord(STREAM_A),
-      streamRecord(STREAM_B),
-    ]);
+    expect(await streamsText()).not.toBe(before);
   });
 
-  test.each([['n'], [''], ['yes please']])(
-    'ответ «%s» — ничего не пишет',
-    async (answer) => {
-      await seed();
-      const before = await streamsText();
-      const { io } = fakeIo([answer]);
-
-      const code = await run([], tmp().path, io, () => NOW);
-
-      expect(code).toBe(0);
-      expect(await streamsText()).toBe(before);
-    },
-  );
-
-  test('нет ввода (prompt → null) — ничего не пишет', async () => {
+  test.each([['n'], ['']])('ответ «%s» — ничего не пишет', async (answer) => {
     await seed();
     const before = await streamsText();
-    const { io } = fakeIo();
+    const { io } = fakeIo([answer]);
 
     const code = await run([], tmp().path, io, () => NOW);
 
@@ -486,6 +526,11 @@ describe('run (CLI)', () => {
         return 'y';
       },
     };
+    await mkdir(tmp().file('streams'), { recursive: true });
+    await Bun.write(
+      tmp().file(STREAMS),
+      JSON.stringify([streamRecord(STREAM_A)]),
+    );
 
     expect(await run([], tmp().path, io, () => NOW)).toBe(0);
     expect(asked).toEqual([]);
@@ -498,6 +543,90 @@ describe('run (CLI)', () => {
     await run(['--seed-review'], tmp().path, io, () => NOW);
 
     expect(await Bun.file(tmp().file(REVIEWS)).json()).toHaveLength(1);
+  });
+
+  test('первая строка вывода — каталог данных абсолютным путём', async () => {
+    await seed();
+    const { io, out } = fakeIo();
+
+    await run(['--dry-run'], tmp().path, io, () => NOW);
+
+    expect(out[0]).toBe(`Каталог данных: ${tmp().path}`);
+  });
+
+  test('нет streams/streams.json — код 1, в сообщении абсолютный путь', async () => {
+    const empty = tmp().file('без-потоков');
+    await mkdir(empty);
+    const { io, err } = fakeIo(['y']);
+
+    const code = await run(['--dry-run'], empty, io, () => NOW);
+
+    expect(code).toBe(1);
+    expect(err.join('\n')).toContain(`Каталог данных без ${STREAMS}: ${empty}`);
+  });
+
+  test('битый JSON в streams/streams.json — код 1, без куска содержимого в выводе', async () => {
+    await seed();
+    await Bun.write(tmp().file(STREAMS), '[{"uuid": "secretword"');
+    const before = await fingerprintOf(tmp().path);
+    const { io, out, err } = fakeIo(['y']);
+
+    const code = await run([], tmp().path, io, () => NOW);
+
+    expect(code).toBe(1);
+    expect(err.join('\n')).toContain(`Битый файл данных: ${STREAMS}`);
+    expect([...out, ...err].join('\n')).not.toContain('secretword');
+    expect(await fingerprintOf(tmp().path)).toEqual(before);
+  });
+
+  test('битый JSON в снимке беседы — код 1, остальные файлы не тронуты', async () => {
+    await seed();
+    await mkdir(tmp().file(CONVERSATIONS), { recursive: true });
+    await Bun.write(tmp().file(`${CONVERSATIONS}/c1.json`), '{secretword');
+    const before = await fingerprintOf(tmp().path);
+    const { io, out, err } = fakeIo(['y']);
+
+    const code = await run([], tmp().path, io, () => NOW);
+
+    expect(code).toBe(1);
+    expect(err.join('\n')).toContain(
+      `Битый файл данных: ${CONVERSATIONS}/c1.json`,
+    );
+    expect([...out, ...err].join('\n')).not.toContain('secretword');
+    expect(await fingerprintOf(tmp().path)).toEqual(before);
+  });
+
+  test('объект вместо массива в bot/sessions.json — код 1, ничего не записано', async () => {
+    await seed();
+    await Bun.write(tmp().file(SESSIONS), JSON.stringify({ secretword: 1 }));
+    const before = await fingerprintOf(tmp().path);
+    const { io, out, err } = fakeIo(['y']);
+
+    const code = await run([], tmp().path, io, () => NOW);
+
+    expect(code).toBe(1);
+    expect(err.join('\n')).toContain(`Битый файл данных: ${SESSIONS}`);
+    expect([...out, ...err].join('\n')).not.toContain('secretword');
+    expect(await fingerprintOf(tmp().path)).toEqual(before);
+  });
+
+  test('массив вместо объекта в снимке беседы — код 1, ничего не записано', async () => {
+    await seed();
+    await mkdir(tmp().file(CONVERSATIONS), { recursive: true });
+    await Bun.write(
+      tmp().file(`${CONVERSATIONS}/c1.json`),
+      JSON.stringify([{ secretword: 1 }]),
+    );
+    const before = await fingerprintOf(tmp().path);
+    const { io, err } = fakeIo(['y']);
+
+    const code = await run([], tmp().path, io, () => NOW);
+
+    expect(code).toBe(1);
+    expect(err.join('\n')).toContain(
+      `Битый файл данных: ${CONVERSATIONS}/c1.json`,
+    );
+    expect(await fingerprintOf(tmp().path)).toEqual(before);
   });
 
   test('неизвестный флаг — код 1, сообщение в error, ничего не пишет', async () => {

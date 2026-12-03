@@ -1,91 +1,95 @@
 # Переход на группу с темами потоков
 
-**Назначение:** порядок выкатки трека групп потоков на прод: роли школы, ссылка с заявкой, миграция данных, окружение и проверки. Лист разовый — после выкатки удаляется вместе со скриптом миграции.
+**Назначение:** порядок выкатки трека групп потоков на прод: роли школы, ссылка с заявкой, миграция данных, окружение, проверки и откат. Лист разовый — после выкатки удаляется вместе со скриптом миграции.
 
 - **Каждое действие на проде** — остановка, бэкап, запись скрипта, правка окружения, запуск, ссылки в Telegram — только после явного подтверждения Нурболата.
-- **Значения не печатаются** — ссылки-приглашения, кодовые слова, id людей в вывод агента и в чат не попадают: только счётчики.
+- **Значения не печатаются** — ссылки-приглашения, кодовые слова, id людей, токен в вывод агента и в чат не попадают: только счётчики.
+- **Сеанс на сервере** — в каталоге проекта. Версию нового тега называет Нурболат. В начале: `grep '^DB_DIR=' .env.production` — пусто или `./data`, тогда `export DB_DIR=./data V=v<версия>`; иной каталог — стоп и вопрос Нурболату: бэкап смотрит только в `./data`.
 
 ## Порядок
 
 1. До выкатки: сверка списка менторов и организаторов с Нурболатом.
 2. До выкатки: новая ссылка группы студентов с заявкой; права бота чтением.
-3. Остановка бота, снимок `before-migration`, контроль данных.
+3. Остановка бота, защищённый снимок `before-migration`, копия окружения, контроль данных.
 4. Код нового тега без запуска — скрипт миграции есть только в нём.
-5. Счётчики живых данных — только числа.
-6. Скрипт миграции: сухой прогон, предпросмотр, вопрос о засеве пересмотра, запись, контроль данных.
+5. Сухой прогон миграции и оценка выпускников — только числа.
+6. Вопрос о засеве пересмотра, запись, контроль данных.
 7. Окружение прода: новая ссылка, удаление `SCHOOL_MENTOR_IDS`.
 8. Запуск бота и проверки.
 9. Отзыв старых ссылок.
-10. Откат — если понадобился.
+10. Откат — если после запуска бот не работает или данные испорчены.
 
-## Роли школы
+## 1. Роли школы
 
-Права ментора теперь берутся из списка школы в коде — `mentors` и `organizers` в `runners/assembly/src/school/school.ts` (uuid пользователей). Роль `MENTOR` самого пользователя для прав больше не читается. Кто был ментором только по роли, теряет права на потоки и основание быть в группе студентов: бот исключит его при ближайшем пересчёте оснований. Защита — до выкатки занести uuid в список в коде (правка и коммит) либо после выкатки одобрить его заявку организатором. Сколько пользователей с ролью `MENTOR` и сколько из них в списке — счётчик шага 5. Сам список согласуется с Нурболатом до выкатки.
+Права ментора теперь берутся из списка школы в коде — `mentors` и `organizers` в `runners/assembly/src/school/school.ts` (uuid пользователей). Роль `MENTOR` пользователя для прав больше не читается, а переменная `SCHOOL_MENTOR_IDS`, которой прежний код заменял список, уходит. Кого нет в новом списке, тот теряет права на потоки и основание быть в группе студентов: бот исключит его при следующем событии по нему (уход с потока, выбор «Что дальше?», удаление темы). Защита — занести uuid в список до выкатки (правка кода и новый тег) либо после выкатки принять его заявку организатором.
 
-## Ссылка с заявкой и права бота
-
-В группе студентов создаёшь новую пригласительную ссылку с одобрением заявок: в Telegram «Пригласительные ссылки» → новая ссылка → «Одобрение администратором». Её значение уходит в `STUDENT_GROUP_INVITE` окружения прода (шаг 7). Группа — форум, темы включены.
-
-Права бота проверяются чтением, ничего не меняя; токен и id группы — из окружения.
+Счётчики — до остановки бота; список читается из нового тега:
 
 ```bash
-BOT_ID=$(curl -s "https://api.telegram.org/bot$BOT_TOKEN/getMe" | jq -r '.result.id')
-curl -s "https://api.telegram.org/bot$BOT_TOKEN/getChatMember" --data-urlencode "chat_id=$STUDENT_GROUP_ID" --data-urlencode "user_id=$BOT_ID" |
-  jq '{status: .result.status, manage_topics: .result.can_manage_topics, delete_messages: .result.can_delete_messages, restrict_members: .result.can_restrict_members, invite_users: .result.can_invite_users}'
-curl -s "https://api.telegram.org/bot$BOT_TOKEN/getChat" --data-urlencode "chat_id=$STUDENT_GROUP_ID" |
-  jq '{is_forum: .result.is_forum, type: .result.type}'
+git fetch origin --tags
+bun --env-file .env.production -e '
+const src = Bun.spawnSync(["git", "show", `${process.env.V}:runners/assembly/src/school/school.ts`]).stdout.toString();
+const mentors = (src.match(/mentors: \[([^\]]*)\]/)?.[1] ?? "").match(/[0-9a-f-]{36}/g) ?? [];
+const users = await Bun.file(`${process.env.DB_DIR}/users/users.json`).json();
+const role = users.filter((u) => u.roles?.includes("MENTOR")).map((u) => u.uuid);
+const env = (process.env.SCHOOL_MENTOR_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+console.log({ listInTag: mentors.length, roleMentor: role.length, roleNotInList: role.filter((id) => !mentors.includes(id)).length, envIds: env.length, envNotInList: env.filter((id) => !mentors.includes(id)).length });'
+```
+
+`roleNotInList` и `envNotInList` больше нуля — показать Нурболату и ждать решения: дописать список новым тегом или принять потерю прав.
+
+## 2. Ссылка с заявкой и права бота
+
+Ссылку создаёт Нурболат в группе студентов: «Пригласительные ссылки» → новая ссылка → «Одобрение администратором». Её значение он сам вписывает на шаге 7. Группа — форум, темы включены.
+
+Права бота — чтением, ничего не меняя. Токен берётся из файла окружения и не попадает ни в историю shell, ни в аргументы процесса:
+
+```bash
+bun --env-file .env.production -e '
+const api = (method, body) => fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()).then((j) => j.result);
+const chat_id = Number(process.env.STUDENT_GROUP_ID);
+const m = await api("getChatMember", { chat_id, user_id: (await api("getMe", {})).id });
+const c = await api("getChat", { chat_id });
+console.log({ status: m?.status, manage_topics: m?.can_manage_topics, delete_messages: m?.can_delete_messages, restrict_members: m?.can_restrict_members, invite_users: m?.can_invite_users, is_forum: c?.is_forum });'
 ```
 
 Нужно: `status: administrator`, `manage_topics`, `delete_messages` (удаление темы), `restrict_members` (исключение из группы), `invite_users` (одобрение заявки), `is_forum: true`.
 
 Служебные темы прода бот не трогает (id — в разделе «Служебные темы сейчас» [schools-system.md](../conductor/roadmap/schools-system.md)): удаляет и переименовывает только темы, которые создал сам для потоков.
 
-## Остановка и снимок
+## 3. Остановка и снимок
 
 ```bash
 bun run start:prod:stop
-bun run backup before-migration
+bun run backup --name=before-migration   # защищённый: ротация его не удалит
+cp -p .env.production .env.production.before-migration   # для отката
 bun run data:audit
 ```
 
-Без снимка дальше не идти. Обычный `scripts/deploy.sh` здесь не годится: он запускает бота сразу после checkout, а миграция идёт между ними. Контроль данных — без ошибок; после миграции (уже новым кодом) новые файлы в нём помечены «нет файла» — так и должно быть. Порядок бэкапа и восстановления — [Бэкапы](./backup.md).
+Без снимка дальше не идти. Обычный `scripts/deploy.sh` здесь не годится: он запускает бота сразу после checkout, а миграция идёт между ними. Порядок бэкапа и восстановления — [Бэкапы](./backup.md).
 
-## Код нового тега
+## 4. Код нового тега
+
+Проверки `deploy.sh` — вручную: рабочая копия чистая, в `HEAD` и `main` нет коммитов вне тега (иначе checkout молча уберёт, например, контент, закоммиченный на сервере).
 
 ```bash
-git checkout v<версия>
+git status --porcelain                                    # пусто
+git rev-list --count $V..HEAD; git rev-list --count $V..main   # 0 и 0
+git checkout $V
 bun install --frozen-lockfile
 ```
 
-Бот до конца миграции не запускается.
+Не пусто или не 0 — стоп и вопрос Нурболату. Бот до конца миграции не запускается.
 
-## Счётчики
-
-Команды запускаются на сервере в каталоге проекта; `DB_DIR` по умолчанию — `./data`. Каждая печатает только число.
+## 5. Сухой прогон и оценка выпускников
 
 ```bash
-# потоки со старыми полями группы
-jq '[.[] | select(has("telegramGroupId") or has("telegramGroupInvite"))] | length' data/streams/streams.json
-# ссылки на запись на поток, которые держат attempts
-jq -s '[.[] | select(.screen == "openSchoolUi/streams/streamEnroll" and (.params | has("attempts")))] | length' data/links/open-school-bot/*.json
-# снимки бесед с attempts в адресе записи — активный экран, черновик, открытые ссылки, путь
-jq -s '[.[] | select(any(.. | objects; .screen? == "openSchoolUi/streams/streamEnroll" and (.params? | has("attempts"))))] | length' data/conversations/open-school-bot/*.json
-# сессии бота с открытым старым мастером создания потока
-jq '[.[] | select(.session.dialog.path == "mentor/create-stream")] | length' data/bot/sessions.json
-# есть ли SCHOOL_MENTOR_IDS в окружении прода — 0 значит нет, значение не печатается
-grep -c '^SCHOOL_MENTOR_IDS=' .env.production
+bun run scripts/migrate-streams-group.ts --dry-run
 ```
 
-Пользователи с ролью `MENTOR` и сколько из них в списке школы (список читается из кода):
+Первая строка — каталог данных: он должен совпасть с `DB_DIR`. Дальше — строка на файл «записей: N, изменений: M» и итог: это и есть счётчики живых данных (потоки со старыми полями группы, ссылки и снимки бесед записи на поток, сессии старого мастера). Отказ скрипта — стоп.
 
-```bash
-bun -e 'import {U7_SCHOOL_STATIC as S} from "./runners/assembly/src/school/school";
-const users = await Bun.file(`${process.env.DB_DIR ?? "data"}/users/users.json`).json();
-const mentor = (u) => u.roles?.includes("MENTOR");
-console.log(users.filter(mentor).length, users.filter((u) => mentor(u) && S.mentors.includes(u.uuid)).length);'
-```
-
-Выпускники, которых покажет первый пересмотр: завершённые записи, у которых срок `completedAt ?? updatedAt` вышел. Срок — `alumniReviewMonths` школы в коде, сейчас 6 месяцев.
+Выпускники, о которых спросит первый пересмотр, — оценка: завершённые записи, у которых вышел срок от `completedAt ?? updatedAt`. Срок — `alumniReviewMonths` школы в коде, сейчас 6 месяцев; jq считает месяцы в UTC, домен — в зоне школы, на краях месяца числа могут разойтись.
 
 ```bash
 jq --argjson m 6 '(now | floor) as $now | [ .[]
@@ -95,35 +99,29 @@ jq --argjson m 6 '(now | floor) as $now | [ .[]
   | ([$g[0] + ((($g[1] + $m)/12)|floor), (($g[1] + $m)%12), $g[2], 0, 0, 0, $g[6], $g[7]] | mktime) as $due
   | select($due <= $now) ] | length' data/streams/students.json
 ```
-Число — верхняя граница: экран пересмотра покажет меньше, ведь тех, у кого основание держится не только выпуском (роль школы, одобрение организатора), не спрашивают.
 
-## Миграция
+## 6. Засев пересмотра и запись
+
+Пересмотр — вопрос организаторам «оставить выпускника в группе?». Job спрашивает раз в срок школы; засев — отметка «школа уже спрашивала сегодня». Вопрос Нурболату, без срока ответа, с числом оценки:
+
+- **A — без засева.** Ближайший ночной прогон Job спросит организаторов сразу обо всех выпускниках из оценки.
+- **B — с засевом (`--seed-review`).** О давних выпускниках Job спросит через 6 месяцев; о тех, чей срок выйдет раньше, — по их сроку, и тогда в списке будут и давние.
+
+После первого прогона Job выбор не отменить: при A вопрос уже ушёл, при B отмена — правка данных.
 
 ```bash
-bun run scripts/migrate-streams-group.ts --dry-run
-```
-
-Предпросмотр — строка на файл «записей: N, изменений: M» и итог; числа сходятся со счётчиками шага 5.
-Перед записью — вопрос Нурболату о засеве круга пересмотра, без срока ответа:
-- **A — без `--seed-review`.** Первый прогон Job пересмотра сразу шлёт организаторам вопрос обо всех давних выпускниках (срок от `completedAt ?? updatedAt`).
-- **B — с `--seed-review`.** Круг помечен «спрошено в момент миграции»: о давних выпускниках Job спросит через срок `alumniReviewMonths`; о тех, чей срок выйдет позже, — по их сроку, и экран тогда покажет и давних.
-
-После первого прогона Job выбор не отменить: при A вопрос уже ушёл организаторам, при B отмена — правка данных.
-
-Запись и контроль:
-```bash
-bun run scripts/migrate-streams-group.ts          # скрипт спросит «Применить изменения? (y)»
+bun run scripts/migrate-streams-group.ts [--seed-review]   # скрипт спросит «Применить изменения? (y)»
 bun run data:audit
-bun run scripts/migrate-streams-group.ts --dry-run   # ожидание: всего изменений 0
+bun run scripts/migrate-streams-group.ts --dry-run          # ожидание: всего изменений 0
 ```
 
-## Окружение
+## 7. Окружение
 
-- `STUDENT_GROUP_INVITE` — значение новой ссылки с заявкой.
-- `SCHOOL_MENTOR_IDS` — удалить.
-- `STUDENT_GROUP_ID` — не менять (почему — в разделе запуска).
+- `STUDENT_GROUP_INVITE` — Нурболат сам вписывает в `.env.production` значение новой ссылки; агент его не видит.
+- `SCHOOL_MENTOR_IDS` — удалить: `sed -i '/^SCHOOL_MENTOR_IDS=/d' .env.production`, затем `grep -c '^SCHOOL_MENTOR_IDS=' .env.production` — 0.
+- `STUDENT_GROUP_ID` — не менять: пока у потоков есть живые темы, привязки тем обнулятся, а завершение потока в этот момент может пометить `🏁` не ту тему.
 
-## Запуск и проверки
+## 8. Запуск и проверки
 
 Запуск — по конфигу, как в `scripts/deploy.sh` (не `pm2 restart` по имени):
 
@@ -132,19 +130,19 @@ pm2 delete u7-school-bot; pm2 start pm2.config.cjs --env production && pm2 save
 pm2 logs u7-school-bot --lines 20 --nostream
 ```
 
-Лог без ошибок, бот отвечает. Затем:
-- Новый поток создаёт тему в группе.
-- Кнопка «👥 Войти в группу» ведёт на ссылку с заявкой.
-- Заявка человека без основания приходит организаторам на одобрение.
+Лог без ошибок, бот отвечает. Затем — новый поток создаёт тему в группе; кнопка «👥 Войти в группу» ведёт на ссылку с заявкой; заявка человека без основания приходит организаторам.
 
-**Группу студентов (`STUDENT_GROUP_ID`) не меняешь, пока у потоков есть живые темы:** привязки тем обнулятся, а завершение потока в этот момент может пометить `🏁` не ту тему.
+## 9. Отзыв старых ссылок
 
-## Отзыв старых ссылок
+После проверки новой ссылки Нурболат отзывает в Telegram («Пригласительные ссылки») прежнюю открытую ссылку группы студентов и прочие открытые ссылки. Ссылки из бывших полей потоков продолжают работать: их значения лежат в снимке `before-migration` (`streams/streams.json`) — Нурболат смотрит их там сам, агент значения не печатает.
 
-После проверки новой ссылки отзываешь в Telegram («Пригласительные ссылки») прежнюю открытую ссылку группы студентов и прочие открытые ссылки.
+## 10. Откат
 
-Ссылки из бывших полей потоков в Telegram продолжают работать: их значения лежат в снимке `before-migration` (`streams/streams.json`) — смотришь и отзываешь сам, агент значения не печатает.
+Только код вместе с данными снимка: старый код при первой записи стирает новые поля потока у всех записей файла, и темы остаются без привязки. **Всё, что записано после миграции (записи на поток, беседы, пользователи), откат теряет** — оно остаётся только в снимке `before-rollback`.
 
-## Откат
+1. `bun run start:prod:stop`, затем `bun run backup --name=before-rollback`.
+2. Данные снимка `data/backup/*-before-migration/` → `data/` — раздел «Восстановление» в [Бэкапах](./backup.md), п. 2.
+3. `cp -p .env.production.before-migration .env.production`.
+4. `bash scripts/deploy.sh <прежняя версия>` — он же запустит бота.
 
-Только код (`bash scripts/deploy.sh <прежняя версия>`) вместе с данными снимка `before-migration` — раздел «Восстановление» в [Бэкапах](./backup.md). Иначе нельзя: старый код при первой записи стирает новые поля потока у всех записей файла, и темы останутся без привязки. Новые файлы `enrollment-attempts.json`, `group-participants.json`, `group-reviews.json`, `stream-numerators.json` в `data/streams/` старый код просто не читает.
+Новые файлы `data/streams/` (`enrollment-attempts`, `group-participants`, `group-reviews`, `stream-numerators`) старый код не читает; перед повторной выкаткой — вопрос Нурболату, удалять ли их.
