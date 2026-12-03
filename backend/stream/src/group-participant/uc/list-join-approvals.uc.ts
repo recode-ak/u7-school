@@ -1,5 +1,5 @@
 import {
-  type GroupExclusion,
+  type GroupMemberTarget,
   type GroupParticipantAr,
   ListJoinApprovalsUcDef,
   STUDENT_GROUP_KEY,
@@ -39,7 +39,7 @@ export class ListJoinApprovalsUc extends UseCaseFromDef<
 
   protected async execute(_: Input, { participant }: Loaded, __: UnitOfWork) {
     if (participant?.isJoinApproved() !== true) return ok([]);
-    const targets: GroupExclusion[] = [
+    const targets: GroupMemberTarget[] = [
       { community: STUDENT_GROUP_KEY, person: participant.personId() },
     ];
     return ok(targets);

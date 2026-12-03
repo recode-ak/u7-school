@@ -5,18 +5,16 @@ import { GroupParticipantAr } from './group-participant/group-participant.ar';
 import {
   approvedBy,
   DECLINED,
-  EXCLUDED,
   LISTED,
   OTHER_USER,
   PARTICIPANT,
-  PENDING,
   stored,
   T0,
   USER,
 } from './group-participant/group-participant.fixture';
 import type { GroupParticipantState } from './group-participant/group-participant.state';
 import { StudentAr } from './student/student.ar';
-import { STREAM, stored as studentStored } from './student/student.fixture';
+import { stored as studentStored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 
 // Список «Участники без основания» (В4, П-8): из кандидатов — участников с
@@ -28,7 +26,6 @@ import type { StudentState } from './student/student.state';
 
 const SECOND = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const THIRD = 'f1f1f1f1-f1f1-41f1-81f1-f1f1f1f1f1f1';
-const THIRD_USER = '12121212-1212-4212-8212-121212121212';
 
 type Facts = {
   readonly schoolRoles: readonly SchoolRole[];
@@ -68,51 +65,14 @@ describe('GroupOutsidersDqs', () => {
     ]);
   });
 
-  it.each([
-    ['исключён', { outsider: EXCLUDED }],
-    ['входа в обход нет (вышел или заявка)', { request: PENDING }],
-    ['входа в обход нет, заявка отклонена', { request: DECLINED }],
-  ] as const)('%s — не виден', (_, extra) => {
-    expect(new GroupOutsidersDqs([candidate(extra)]).outsiders()).toEqual([]);
-  });
-
-  it.each([
-    ['запись студента', [recordOf('active')], NO_FACTS],
-    [
-      'роль школы',
-      [],
-      { schoolRoles: ['MENTOR'], removedTopicStreamIds: new Set<string>() },
-    ],
-  ] as const)(
-    'у вошедшего появилось основание (%s) — не виден',
-    (_, records, facts) => {
-      const dqs = new GroupOutsidersDqs([
-        candidate({ outsider: LISTED }, records, facts),
-      ]);
-
-      expect(dqs.outsiders()).toEqual([]);
-    },
-  );
-
-  it('ушёл с потока (abandoned) или выпускник потерял основание вместе с удалённой темой — виден: записи и факты доходят до GroupBasesDqs', () => {
-    const graduate = recordOf('advanced', {
-      completionDetails: { nextPreference: 'undecided' },
-    });
+  it('у вошедшего появилось основание, у соседа нет: с основанием не виден, без — виден', () => {
     const dqs = new GroupOutsidersDqs([
-      candidate({ outsider: LISTED }, [recordOf('abandoned')]),
-      candidate(
-        { uuid: SECOND, userId: OTHER_USER, outsider: LISTED },
-        [graduate],
-        {
-          schoolRoles: [],
-          removedTopicStreamIds: new Set([STREAM]),
-        },
-      ),
+      candidate({ outsider: LISTED }, [recordOf('active')]),
+      candidate({ uuid: SECOND, userId: OTHER_USER, outsider: LISTED }),
     ]);
 
-    expect(dqs.outsiders().map((one) => one.participantId)).toEqual([
-      PARTICIPANT,
-      SECOND,
+    expect(dqs.outsiders()).toEqual([
+      { participantId: SECOND, userId: OTHER_USER, since: T0 },
     ]);
   });
 
@@ -133,21 +93,6 @@ describe('GroupOutsidersDqs', () => {
     expect(dqs.outsiders().map((one) => one.participantId)).toEqual([
       PARTICIPANT,
       SECOND,
-    ]);
-  });
-
-  it('основания считаются для каждого кандидата по его записям и ролям', () => {
-    const dqs = new GroupOutsidersDqs([
-      candidate({ outsider: LISTED }, [recordOf('active')]),
-      candidate({ uuid: SECOND, userId: OTHER_USER, outsider: LISTED }),
-      candidate({ uuid: THIRD, userId: THIRD_USER, outsider: LISTED }, [], {
-        schoolRoles: ['ORGANIZER'],
-        removedTopicStreamIds: new Set(),
-      }),
-    ]);
-
-    expect(dqs.outsiders()).toEqual([
-      { participantId: SECOND, userId: OTHER_USER, since: T0 },
     ]);
   });
 

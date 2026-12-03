@@ -9,6 +9,7 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import { RowLabel } from '../shared/row-label';
 import {
   StreamStatusMarks,
   type StreamStatusName,
@@ -16,20 +17,6 @@ import {
 import type { StreamsSubject } from '../shared/streams-subject';
 
 type Catalog = typeof StreamCatalogScreenDef;
-
-/** Предел подписи строки каталога: значок статуса и начало названия. */
-const ROW_LIMIT = 44;
-
-/**
- * Подпись строки каталога: значок статуса и название. Название длиннее
- * предела кнопки обрезается, последний знак — «…».
- */
-const rowLabel = (status: StreamStatusName, title: string): string => {
-  const chars = [...`${StreamStatusMarks.mark(status)} ${title}`];
-  return chars.length <= ROW_LIMIT
-    ? chars.join('')
-    : `${chars.slice(0, ROW_LIMIT - 1).join('')}…`;
-};
 
 /**
  * Код каталога потоков: четыре чтения по статусам (набор, идущие,
@@ -100,7 +87,9 @@ export class StreamCatalogScreenCode extends ScreenCode<
     return ok({
       streams: shown.map((stream) => ({
         streamId: stream.uuid,
-        label: rowLabel(stream.status, stream.title),
+        label: RowLabel.fit(
+          `${StreamStatusMarks.mark(stream.status)} ${stream.title}`,
+        ),
       })),
       legend: StreamStatusMarks.legend(),
       moreCompleted,

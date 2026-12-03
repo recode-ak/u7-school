@@ -1,7 +1,6 @@
 import {
   type GroupBasisFacts,
   GroupExclusionsDqs,
-  type GroupParticipantAr,
   ListGroupExclusionsUcDef,
   type StreamModuleDef,
   type StudentAr,
@@ -19,7 +18,6 @@ type Input = ParsedInputOf<typeof ListGroupExclusionsUcDef>;
 type Loaded = {
   readonly left: StudentAr | undefined;
   readonly userRecords: readonly StudentAr[];
-  readonly participant: GroupParticipantAr | undefined;
   readonly facts: GroupBasisFacts;
 };
 
@@ -54,7 +52,7 @@ export class ListGroupExclusionsUc extends UseCaseFromDef<
       userId === undefined
         ? undefined
         : await this.resolve.participants.findById(
-            GroupParticipantId.of(userId),
+            GroupParticipantId.of(this.resolve.schoolId, userId),
           );
     const facts: GroupBasisFacts = {
       schoolRoles,
@@ -62,7 +60,7 @@ export class ListGroupExclusionsUc extends UseCaseFromDef<
       removedTopicStreamIds: new Set(),
       admittedByOrganizer: participant?.isAdmittedByOrganizer() === true,
     };
-    return ok({ left, userRecords, participant, facts });
+    return ok({ left, userRecords, facts });
   }
 
   protected async execute(

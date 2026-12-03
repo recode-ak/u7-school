@@ -10,24 +10,14 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import { RowLabel } from '../shared/row-label';
 
 type Outsiders = typeof GroupOutsidersScreenDef;
-
-/** Предел подписи кнопки строки беседы, знаки. */
-const ROW_LIMIT = 44;
 
 const ROW_PREFIX = '🚪 Исключить: ';
 
 /** Подпись строки без имени: профиля нет или чтение отказало. */
 const NO_NAME = 'без имени';
-
-/** Подпись кнопки «🚪 Исключить: <имя>»; длиннее предела — обрезана, последний знак «…». */
-const rowLabel = (name: string | undefined): string => {
-  const chars = [...`${ROW_PREFIX}${name ?? NO_NAME}`];
-  return chars.length <= ROW_LIMIT
-    ? chars.join('')
-    : `${chars.slice(0, ROW_LIMIT - 1).join('')}…`;
-};
 
 /**
  * Код экрана «Участники без основания»: строки — из `ListGroupOutsidersUcDef`
@@ -67,7 +57,7 @@ export class GroupOutsidersScreenCode extends ScreenCode<Outsiders> {
         const user = profiles.find((one) => one.uuid === row.userId);
         return {
           participantId: row.key,
-          label: rowLabel(user?.name),
+          label: RowLabel.fit(`${ROW_PREFIX}${user?.name ?? NO_NAME}`),
           ...(user === undefined ? {} : { name: user.name }),
           ...(user?.nick === undefined ? {} : { nick: user.nick }),
           since: row.since,

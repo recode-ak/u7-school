@@ -33,8 +33,6 @@ const trace = requestTrace('r-act');
 
 const PREFIX = '🚪 Исключить: ';
 const NO_NAME_LABEL = '🚪 Исключить: без имени';
-/** Предел подписи строки-кнопки беседы, знаки (как у каталога потоков). */
-const ROW_LIMIT = 44;
 
 /** Мир с двумя посторонними и профилями обоих (у второго нет ника). */
 const world = () =>
@@ -138,30 +136,6 @@ describe('«Участники без основания» — данные', ()
       NO_NAME_LABEL,
     ]);
     expect(rowsOf(screen).every((row) => row.name === undefined)).toBe(true);
-  });
-
-  test('имя в пределе подписи (44 знака с префиксом) — подпись целиком, без «…»', async () => {
-    const fits = 'я'.repeat(ROW_LIMIT - [...PREFIX].length);
-    const kit = world().withPerson(OUTSIDER_ONE.userId, fits).kit();
-
-    const screen = await open(kit);
-
-    expect(rowsOf(screen)[0]?.label).toBe(`${PREFIX}${fits}`);
-    expect([...(rowsOf(screen)[0]?.label ?? '')]).toHaveLength(ROW_LIMIT);
-  });
-
-  test('имя длиннее предела — подпись обрезана до 44 знаков, последний знак «…», имя в данных целое', async () => {
-    const tooLong = 'я'.repeat(ROW_LIMIT - [...PREFIX].length + 1);
-    const kit = world().withPerson(OUTSIDER_ONE.userId, tooLong).kit();
-
-    const screen = await open(kit);
-
-    const [row] = rowsOf(screen);
-    expect(row?.label).toBe(
-      `${[...`${PREFIX}${tooLong}`].slice(0, ROW_LIMIT - 1).join('')}…`,
-    );
-    expect([...(row?.label ?? '')]).toHaveLength(ROW_LIMIT);
-    expect(row?.name).toBe(tooLong);
   });
 
   test('список пуст — данные без строк, действие «Исключить» скрыто; профили не читаются', async () => {

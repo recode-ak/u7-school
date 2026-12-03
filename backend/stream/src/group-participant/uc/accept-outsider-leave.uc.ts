@@ -16,8 +16,8 @@ type Input = ParsedInputOf<typeof AcceptOutsiderLeaveUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Выход из группы студентов (В4): запись ищется по id человека — id записи в
- * событии нет. Вход в обход снимает `GroupParticipantAr.noteLeft`, событий
+ * Выход из группы студентов (В4): запись ищется по id пары «человек + школа»
+ * (В1) — id записи в событии нет. Вход в обход снимает `GroupParticipantAr.noteLeft`, событий
  * нет; участника нет или снимать нечего — пустой успех.
  */
 export class AcceptOutsiderLeaveUc extends UseCaseFromDef<
@@ -33,7 +33,7 @@ export class AcceptOutsiderLeaveUc extends UseCaseFromDef<
   protected async load({ userId }: Input) {
     return ok({
       participant: await this.resolve.participants.findById(
-        GroupParticipantId.of(userId),
+        GroupParticipantId.of(this.resolve.schoolId, userId),
       ),
     });
   }

@@ -2,6 +2,7 @@ import type { GroupParticipantState } from '@u7-scl/domain/stream';
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
 import {
   type makeEnv,
+  SCHOOL,
   STREAM,
   studentState,
   T0,
@@ -29,9 +30,9 @@ export {
  */
 export const OTHER_USER = '99999999-9999-4999-8999-999999999999';
 export const THIRD_USER = '12121212-1212-4212-8212-121212121212';
-export const PARTICIPANT = GroupParticipantId.of(USER);
-export const OTHER_PARTICIPANT = GroupParticipantId.of(OTHER_USER);
-export const THIRD_PARTICIPANT = GroupParticipantId.of(THIRD_USER);
+export const PARTICIPANT = GroupParticipantId.of(SCHOOL, USER);
+export const OTHER_PARTICIPANT = GroupParticipantId.of(SCHOOL, OTHER_USER);
+export const THIRD_PARTICIPANT = GroupParticipantId.of(SCHOOL, THIRD_USER);
 
 type Env = ReturnType<typeof makeEnv>;
 

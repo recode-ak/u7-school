@@ -42,7 +42,9 @@ export class RequestGroupJoinUc extends UseCaseFromDef<
 
   protected async load({ userId }: Input) {
     const [participant, records] = await Promise.all([
-      this.resolve.participants.findById(GroupParticipantId.of(userId)),
+      this.resolve.participants.findById(
+        GroupParticipantId.of(this.resolve.schoolId, userId),
+      ),
       this.resolve.students.findByUser(userId),
     ]);
     const facts: GroupPersonFacts = {
@@ -72,7 +74,7 @@ export class RequestGroupJoinUc extends UseCaseFromDef<
     return ok({});
   }
 
-  /** Запись подавшего: есть — как есть, нет — новая по id человека (П-1). */
+  /** Запись подавшего: есть — как есть, нет — новая по id пары человек + школа (В1). */
   private participantOf(
     userId: string,
     participant: GroupParticipantAr | undefined,
@@ -80,7 +82,10 @@ export class RequestGroupJoinUc extends UseCaseFromDef<
   ): Result<GroupParticipantAr, never> {
     return participant === undefined
       ? GroupParticipantAr.create(
-          { uuid: GroupParticipantId.of(userId), userId },
+          {
+            uuid: GroupParticipantId.of(this.resolve.schoolId, userId),
+            userId,
+          },
           at,
         )
       : ok(participant);

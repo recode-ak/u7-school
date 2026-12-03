@@ -41,7 +41,9 @@ export class GetGroupInviteUc extends UseCaseFromDef<
   protected async load(_: Input, caller: Caller<StreamUser>) {
     const userId = this.subject(caller).uuid;
     const [participant, records] = await Promise.all([
-      this.resolve.participants.findById(GroupParticipantId.of(userId)),
+      this.resolve.participants.findById(
+        GroupParticipantId.of(this.resolve.schoolId, userId),
+      ),
       this.resolve.students.findByUser(userId),
     ]);
     const facts: GroupBasisFacts = {

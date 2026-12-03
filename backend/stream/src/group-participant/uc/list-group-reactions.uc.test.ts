@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import {
-  type GroupExclusion,
+  type GroupMemberTarget,
   type GroupParticipantState,
   STUDENT_GROUP_KEY,
   StreamModuleDef,
@@ -32,7 +32,7 @@ import { ListOutsiderExclusionsUc } from './list-outsider-exclusions.uc';
 
 let env: ReturnType<typeof makeEnv>;
 
-const person: GroupExclusion[] = [
+const person: GroupMemberTarget[] = [
   { community: STUDENT_GROUP_KEY, person: USER },
 ];
 

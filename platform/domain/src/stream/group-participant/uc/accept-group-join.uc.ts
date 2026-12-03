@@ -6,8 +6,8 @@ import { GroupParticipantEvents } from '../group-participant.events';
 /**
  * Вступление в группу студентов школы — команда сигнала сообщества `joined`.
  * Основание есть — тишина; нет — вход в обход и событие `outsiderJoined` для
- * организаторов. Без `userId` вступивший не опознан, участника не создать:
- * пустой успех. Вызывающий — только система (MAN-11).
+ * организаторов. `userId` обязателен: профиль вступившего заводит регистрация
+ * гостя (В6). Вызывающий — только система (MAN-11).
  */
 export const AcceptGroupJoinUcDef = UseCaseDef.define({
   name: 'acceptGroupJoin',
@@ -18,12 +18,7 @@ export const AcceptGroupJoinUcDef = UseCaseDef.define({
   aggregate: GroupParticipantArDef,
   callers: ['system'],
   policy: allowAll,
-  input: v.object({
-    userId: v.pipe(
-      v.optional(F.uuid('пользователя')),
-      v.description('Вступивший; нет — профиль не заведён'),
-    ),
-  }),
+  input: v.object({ userId: F.uuid('пользователя') }),
   output: v.pipe(v.optional(v.object({})), v.description('Без данных')),
   errors: [],
   emits: [GroupParticipantEvents.outsiderJoined],

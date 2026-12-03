@@ -25,12 +25,12 @@ type Person = {
   readonly facts: GroupPersonFacts;
 };
 
-type Loaded = { readonly person: Person | undefined };
+type Loaded = { readonly person: Person };
 
 /**
- * Вступление в группу студентов (В4): читает запись участника по id человека,
- * его записи студента и роли школы; решение — `GroupAdmissionDcs`, запись —
- * UoW. Участника нет — создаётся; без `userId` — пустой успех без чтений.
+ * Вступление в группу студентов (В4): читает запись участника по id пары
+ * «человек + школа», его записи студента и роли школы; решение —
+ * `GroupAdmissionDcs`, запись — UoW. Участника нет — создаётся.
  */
 export class AcceptGroupJoinUc extends UseCaseFromDef<
   typeof AcceptGroupJoinUcDef,
@@ -43,9 +43,10 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
   }
 
   protected async load({ userId }: Input) {
-    if (userId === undefined) return ok({ person: undefined });
     const [participant, records] = await Promise.all([
-      this.resolve.participants.findById(GroupParticipantId.of(userId)),
+      this.resolve.participants.findById(
+        GroupParticipantId.of(this.resolve.schoolId, userId),
+      ),
       this.resolve.students.findByUser(userId),
     ]);
     return ok({
@@ -59,7 +60,6 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
   }
 
   protected async execute(_: Input, { person }: Loaded, uow: UnitOfWork) {
-    if (person === undefined) return ok({});
     const at = this.now();
     const participant = this.participantOf(person, at);
     if (!participant.ok) return participant;
@@ -74,14 +74,17 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
     return ok({});
   }
 
-  /** Запись вступившего: есть — как есть, нет — новая по id человека (П-1). */
+  /** Запись вступившего: есть — как есть, нет — новая по id пары человек + школа (В1). */
   private participantOf(
     { userId, participant }: Person,
     at: number,
   ): Result<GroupParticipantAr, never> {
     return participant === undefined
       ? GroupParticipantAr.create(
-          { uuid: GroupParticipantId.of(userId), userId },
+          {
+            uuid: GroupParticipantId.of(this.resolve.schoolId, userId),
+            userId,
+          },
           at,
         )
       : ok(participant);

@@ -4,9 +4,9 @@ import { OpenSchoolCommunities } from './open-school-communities';
 
 // Приём сигналов двух сообществ школы: исполнитель выбирает манифест только по
 // виду сигнала, поэтому группа студентов — отдельная `Communities`, а класс
-// смотрит на handle группы. Повторы вступления и ухода в группе студентов он
-// отсеивает: аккаунт в цикле «вошёл/вышел» иначе слал бы менторам сообщение и
-// писал живые данные на каждый вход.
+// смотрит на handle группы. Повтор ухода в группе студентов он отсеивает:
+// аккаунт в цикле «вышел/вошёл» иначе писал бы живые данные на каждый уход.
+// Повтор вступления проходит всегда: домен идемпотентен.
 
 const STUDENT_HANDLE = '-100987654321';
 const SCHOOL_HANDLE = '-100123456789';
@@ -89,10 +89,21 @@ describe('OpenSchoolCommunities: приём сигнала по handle', () => {
     },
   );
 
-  test('повтор вступления участника группы студентов в окне — отсеян', async () => {
+  test('повтор вступления участника группы студентов проходит: домен идемпотентен', async () => {
     const { communities, studentSeen } = rig();
     const first = signal(STUDENT_HANDLE, 'joined', '1');
     const again = signal(STUDENT_HANDLE, 'joined', '2');
+
+    await communities.receive(first);
+    await communities.receive(again);
+
+    expect(studentSeen).toEqual([first, again]);
+  });
+
+  test('повтор ухода участника группы студентов в окне — отсеян', async () => {
+    const { communities, studentSeen } = rig();
+    const first = signal(STUDENT_HANDLE, 'left', '1');
+    const again = signal(STUDENT_HANDLE, 'left', '2');
 
     await communities.receive(first);
     await communities.receive(again);

@@ -33,24 +33,22 @@ const reaction = (name: string) =>
   );
 
 describe('манифест группы студентов — сигналы', () => {
-  test('studentJoined: вступление → acceptGroupJoin участника, вход — человек из сигнала; strangers снят (человека регистрирует TelegramGuests)', () => {
+  test('studentJoined: вступление → acceptGroupJoin участника, вход — человек из сигнала', () => {
     expect(signal('studentJoined')).toMatchObject({
       name: 'studentJoined',
       signal: 'joined',
       uc: AcceptGroupJoinUcDef,
       input: { userId: 'person' },
     });
-    expect(signal('studentJoined')?.strangers).toBeUndefined();
   });
 
-  test('studentJoinRequested: заявка (requested) → requestGroupJoin, вход — человек из сигнала; strangers снят', () => {
+  test('studentJoinRequested: заявка (requested) → requestGroupJoin, вход — человек из сигнала', () => {
     expect(signal('studentJoinRequested')).toMatchObject({
       name: 'studentJoinRequested',
       signal: 'requested',
       uc: RequestGroupJoinUcDef,
       input: { userId: 'person' },
     });
-    expect(signal('studentJoinRequested')?.strangers).toBeUndefined();
   });
 
   test('studentLeft: уход (left) → acceptGroupLeave студента, как раньше', () => {
@@ -60,7 +58,6 @@ describe('манифест группы студентов — сигналы', 
       uc: AcceptGroupLeaveUcDef,
       input: { userId: 'person' },
     });
-    expect(signal('studentLeft')?.strangers).toBeUndefined();
   });
 
   test('studentOutsiderLeft: тот же уход (left) → acceptOutsiderLeave участника: вышедшего убирают из «Участников без основания»', () => {
@@ -70,7 +67,6 @@ describe('манифест группы студентов — сигналы', 
       uc: AcceptOutsiderLeaveUcDef,
       input: { userId: 'person' },
     });
-    expect(signal('studentOutsiderLeft')?.strangers).toBeUndefined();
   });
 
   test('сигналов ровно четыре, и ни у одного нет strangers: опознанность гарантирует регистрация гостя', () => {

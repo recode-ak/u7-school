@@ -27,6 +27,7 @@ afterAll(() => tmpDir.dispose());
 const USER = '11111111-1111-4111-8111-111111111111';
 const OTHER_USER = '22222222-2222-4222-8222-222222222222';
 const THIRD_USER = '33333333-3333-4333-8333-333333333333';
+const SCHOOL = 'a0000000-0000-4000-8000-000000000001';
 const T0 = Date.UTC(2026, 5, 1, 10);
 const MINUTE = 60_000;
 const filePath = (name: string) => tmpDir.file(name);
@@ -34,7 +35,7 @@ const filePath = (name: string) => tmpDir.file(name);
 const makeParticipant = (userId = USER) =>
   expectOk(
     GroupParticipantAr.create(
-      { uuid: GroupParticipantId.of(userId), userId },
+      { uuid: GroupParticipantId.of(SCHOOL, userId), userId },
       T0,
     ),
   );
@@ -49,7 +50,7 @@ const outsiderOf = (userId: string) => {
 const makeState = (
   extra: Partial<GroupParticipantState> = {},
 ): GroupParticipantState => ({
-  uuid: GroupParticipantId.of(USER),
+  uuid: GroupParticipantId.of(SCHOOL, USER),
   userId: USER,
   createdAt: T0,
   updatedAt: T0,
@@ -86,7 +87,9 @@ describe('GroupParticipantJsonRepo — save и findById', () => {
     const path = filePath('missing.json');
     const repo = new GroupParticipantJsonRepo(path);
 
-    expect(await repo.findById(GroupParticipantId.of(USER))).toBeUndefined();
+    expect(
+      await repo.findById(GroupParticipantId.of(SCHOOL, USER)),
+    ).toBeUndefined();
     expect(await Bun.file(path).exists()).toBe(false);
   });
 
@@ -109,7 +112,7 @@ describe('GroupParticipantJsonRepo — save и findById', () => {
     const repo = new GroupParticipantJsonRepo(path);
     await repo.save(makeParticipant());
 
-    const loaded = await repo.findById(GroupParticipantId.of(USER));
+    const loaded = await repo.findById(GroupParticipantId.of(SCHOOL, USER));
     if (!loaded) throw new Error('запись не найдена');
     expectOk(loaded.requestJoin(false, T0 + MINUTE));
     await repo.save(loaded);
@@ -137,8 +140,8 @@ describe('GroupParticipantJsonRepo — save и findById', () => {
   test('запись по устаревшей версии — VersionConflict', async () => {
     const repo = new GroupParticipantJsonRepo(filePath('stale.json'));
     await repo.save(makeParticipant());
-    const first = await repo.findById(GroupParticipantId.of(USER));
-    const second = await repo.findById(GroupParticipantId.of(USER));
+    const first = await repo.findById(GroupParticipantId.of(SCHOOL, USER));
+    const second = await repo.findById(GroupParticipantId.of(SCHOOL, USER));
     if (!first || !second) throw new Error('запись не найдена');
     expectOk(first.requestJoin(false, T0 + MINUTE));
     expectOk(second.requestJoin(false, T0 + 2 * MINUTE));
@@ -203,7 +206,7 @@ describe('GroupParticipantJsonRepo — findOutsiders', () => {
 
 describe('GroupParticipantJsonRepo — записи без version (D-36)', () => {
   test('нет updatedAt и version → updatedAt = createdAt, version = 0', async () => {
-    const id = GroupParticipantId.of(USER);
+    const id = GroupParticipantId.of(SCHOOL, USER);
     const repo = await repoWith('no-version.json', [
       {
         uuid: id,
@@ -226,8 +229,8 @@ describe('GroupParticipantJsonRepo — записи без version (D-36)', () =
 
   test('запись без version после решения сохраняется с version 1, соседние записи целы', async () => {
     const path = filePath('no-version-update.json');
-    const id = GroupParticipantId.of(USER);
-    const neighbour = GroupParticipantId.of(OTHER_USER);
+    const id = GroupParticipantId.of(SCHOOL, USER);
+    const neighbour = GroupParticipantId.of(SCHOOL, OTHER_USER);
     const repo = await repoWith('no-version-update.json', [
       {
         uuid: id,
@@ -266,7 +269,7 @@ describe('GroupParticipantJsonRepo — битая запись', () => {
     const repo = new GroupParticipantJsonRepo(path);
 
     await expect(
-      repo.findById(GroupParticipantId.of(USER)),
+      repo.findById(GroupParticipantId.of(SCHOOL, USER)),
     ).rejects.toBeInstanceOf(ValiError);
     await expect(repo.findOutsiders()).rejects.toBeInstanceOf(ValiError);
     await expect(repo.save(makeParticipant(OTHER_USER))).rejects.toBeInstanceOf(
@@ -282,7 +285,9 @@ describe('GroupParticipantJsonRepo — битая запись', () => {
     await Bun.write(path, text);
     const repo = new GroupParticipantJsonRepo(path);
 
-    await expect(repo.findById(GroupParticipantId.of(USER))).rejects.toThrow();
+    await expect(
+      repo.findById(GroupParticipantId.of(SCHOOL, USER)),
+    ).rejects.toThrow();
     await expect(repo.save(makeParticipant())).rejects.toThrow();
 
     expect(await Bun.file(path).text()).toBe(text);

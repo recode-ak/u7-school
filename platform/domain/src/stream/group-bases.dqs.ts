@@ -32,8 +32,7 @@ export class GroupBasesDqs {
       bases.push('graduate');
     }
     if (this.facts.schoolRoles.length > 0) bases.push('school_role');
-    if (this.facts.admittedByOrganizer === true)
-      bases.push('organizer_decision');
+    if (this.facts.admittedByOrganizer) bases.push('organizer_decision');
     return bases;
   }
 

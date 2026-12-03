@@ -9,7 +9,6 @@ import {
 } from '../../student/uc/student-uc.fixture';
 import {
   anonymous,
-  EXCLUDED,
   LISTED,
   makeEnv,
   mentor,
@@ -83,11 +82,7 @@ describe('ListGroupOutsidersUc', () => {
     ]);
   });
 
-  it('участников со входом в обход нет — пустой список; исключённый не показывается', async () => {
-    expect(expectOk(await ask())).toEqual([]);
-
-    env.participants.seed(participantState({ outsider: EXCLUDED }));
-
+  it('участников со входом в обход нет — пустой список', async () => {
     expect(expectOk(await ask())).toEqual([]);
   });
 

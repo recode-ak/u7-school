@@ -2,7 +2,7 @@ import type { ReadonlyAr } from 'dmg-core';
 import { GroupBasesDqs } from './group-bases.dqs';
 import type { StudentAr } from './student/student.ar';
 import { STUDENT_GROUP_KEY } from './student-group.const';
-import type { GroupBasisFacts, GroupExclusion } from './student-group.types';
+import type { GroupBasisFacts, GroupMemberTarget } from './student-group.types';
 
 /**
  * DQS «кого исключить из группы студентов» (D-40): ушёл с потока — исключают
@@ -28,7 +28,7 @@ export class GroupExclusionsDqs {
   }
 
   /** Цели исключения; пусто — исключать некого. */
-  exclusions(): GroupExclusion[] {
+  exclusions(): GroupMemberTarget[] {
     if (this.left === undefined) return [];
     if (this.bases.hasBasis()) return [];
     return [{ community: STUDENT_GROUP_KEY, person: this.left.view().userId }];

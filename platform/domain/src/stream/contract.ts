@@ -16,9 +16,9 @@ export { GroupParticipantErrors } from './group-participant/group-participant.er
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
 export type {
   GroupJoinRequest,
-  GroupJoinRequestStatus,
   GroupParticipantState,
 } from './group-participant/group-participant.state';
+export { GroupJoinRequestStatus } from './group-participant/group-participant.state';
 export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 export { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
 export { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
@@ -101,4 +101,7 @@ export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc'
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 export { STUDENT_GROUP_KEY } from './student-group.const';
-export type { GroupExclusion, StudentGroupKey } from './student-group.types';
+export type {
+  GroupMemberTarget,
+  StudentGroupKey,
+} from './student-group.types';

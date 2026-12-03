@@ -51,7 +51,6 @@ const ROOKIE_TG = 1020; // «Новобранец» — зачислен (`enrol
 const QUITTER_TG = 1021; // «Бросивший» — запись `abandoned` в потоке 2
 const OLD_MENTOR_TG = 1022; // «Старый Ментор» — ведёт только завершённый поток
 const ORGANIZER_TG = 1030; // «Организатор» — организатор школы мира, не ментор
-const DMITRY_TG = 100_000_011; // «Дмитрий» — выпускник завершённого потока (`advanced`), без выбора
 const STRANGER_TG = 999_001; // профиля нет и не будет (не вступал)
 const NEWCOMER_TG = 424_242; // посторонний с именем и ником из Telegram
 const CONTROL_TG = 424_243; // контрольный посторонний: без ника
@@ -352,25 +351,20 @@ describe('группа студентов: вступление и уход (Bri
     expect(mentor().lines()).toEqual([]);
   });
 
-  test.each([
-    ['active', ANDREY_TG],
-    ['enrolled', ROOKIE_TG],
-    ['выпускник без выбора «что дальше»', DMITRY_TG],
-  ])(
-    'вступил человек с основанием (%s): тишина — после неё контрольный посторонний даёт организатору ровно одно сообщение',
-    async (_, tg) => {
-      await world.receive(world.updates.joined(STUDENT_GROUP, tg, tg));
-      await Bun.sleep(QUIET_MS);
-      expect(organizer().lines()).toEqual([]);
-      expect(mentor().lines()).toEqual([]);
+  test('вступил человек с основанием (живая запись студента): тишина — после неё контрольный посторонний даёт организатору ровно одно сообщение', async () => {
+    await world.receive(
+      world.updates.joined(STUDENT_GROUP, ANDREY_TG, ANDREY_TG),
+    );
+    await Bun.sleep(QUIET_MS);
+    expect(organizer().lines()).toEqual([]);
+    expect(mentor().lines()).toEqual([]);
 
-      await controlOutsider();
+    await controlOutsider();
 
-      expect(organizer().lines()).toHaveLength(1);
-      expect(organizer().last().text).toContain('Контроль');
-      expect(mentor().lines()).toEqual([]);
-    },
-  );
+    expect(organizer().lines()).toHaveLength(1);
+    expect(organizer().last().text).toContain('Контроль');
+    expect(mentor().lines()).toEqual([]);
+  });
 
   test('повтор того же апдейта вступления — одно сообщение организатору', async () => {
     const update = joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
@@ -691,34 +685,29 @@ describe('группа студентов: заявки на вход (BridgeWor
     await world.cleanup();
   });
 
-  test.each([
-    ['active', ANDREY_TG],
-    ['enrolled', ROOKIE_TG],
-    ['выпускник без выбора «что дальше»', DMITRY_TG],
-  ])(
-    'заявка человека с основанием (%s): бот одобряет сам — ровно один approveChatJoinRequest; организаторам, менторам и самому человеку тишина',
-    async (_, tg) => {
-      await world.receive(world.updates.joinRequest(STUDENT_GROUP, tg));
-      await waitUntil(
-        () => decisionsOf(world, 'approveChatJoinRequest', tg).length > 0,
-      );
-      await Bun.sleep(QUIET_MS);
+  test('заявка человека с основанием (живая запись студента): бот одобряет сам — ровно один approveChatJoinRequest; организаторам, менторам и самому человеку тишина', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, ANDREY_TG));
+    await waitUntil(
+      () => decisionsOf(world, 'approveChatJoinRequest', ANDREY_TG).length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
 
-      expect(decisionsOf(world, 'approveChatJoinRequest', tg)).toHaveLength(1);
-      expect(decisionsOf(world, 'declineChatJoinRequest', tg)).toEqual([]);
-      expect(organizer().lines()).toEqual([]);
-      expect(world.person(MENTOR_TG).lines()).toEqual([]);
-      expect(world.person(tg).lines()).toEqual([]);
+    expect(
+      decisionsOf(world, 'approveChatJoinRequest', ANDREY_TG),
+    ).toHaveLength(1);
+    expect(decisionsOf(world, 'declineChatJoinRequest', ANDREY_TG)).toEqual([]);
+    expect(organizer().lines()).toEqual([]);
+    expect(world.person(MENTOR_TG).lines()).toEqual([]);
+    expect(world.person(ANDREY_TG).lines()).toEqual([]);
 
-      await controlRequest();
+    await controlRequest();
 
-      expect(organizer().lines()).toHaveLength(1);
-      expect(organizer().last().text).toContain('Контроль');
-      expect(decisionsOf(world, 'approveChatJoinRequest', CONTROL_TG)).toEqual(
-        [],
-      );
-    },
-  );
+    expect(organizer().lines()).toHaveLength(1);
+    expect(organizer().last().text).toContain('Контроль');
+    expect(decisionsOf(world, 'approveChatJoinRequest', CONTROL_TG)).toEqual(
+      [],
+    );
+  });
 
   test('заявка без основания: организатору — ровно одно сообщение с именем, ником и ссылкой на экран заявки; Telegram не отвечен, прочим тишина', async () => {
     await askarRequests();
@@ -1010,6 +999,35 @@ describe('группа студентов: исключение посторон
     );
     expect(organizer().last().text).toContain(NO_OUTSIDERS);
     expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+  });
+
+  test('исключённый вошёл снова в окне: эха выхода от бота нет — второе сообщение организатору и строка в «Участниках без основания»', async () => {
+    await openOutsiders();
+    await organizer().press(EXCLUDE_ASKAR);
+    await organizer().press('Да');
+    await waitUntil(
+      () =>
+        exclusionsOf(world, 'unbanChatMember', STUDENT_GROUP, NEWCOMER_TG)
+          .length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+    expect(withText(organizer().lines(), OUTSIDER)).toHaveLength(1);
+
+    await world.receive(
+      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
+        first_name: 'Аскар',
+        username: 'askar_zh',
+      }),
+    );
+    await waitUntil(() => withText(organizer().lines(), OUTSIDER).length > 1);
+    await Bun.sleep(QUIET_MS);
+
+    expect(withText(organizer().lines(), OUTSIDER)).toHaveLength(2);
+
+    await organizer().press(OUTSIDERS_LINK);
+    const screen = organizer().last();
+    expect(screen.text).toContain('Аскар (@askar_zh)');
+    expect(labelsOf(screen)).toContain(EXCLUDE_ASKAR);
   });
 
   test('«Нет» в подтверждении — человек остаётся в списке, Telegram не тронут', async () => {

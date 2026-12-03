@@ -131,17 +131,6 @@ describe('каталог потоков — данные', () => {
     });
   });
 
-  test('длинное название — подпись строки не длиннее 44 знаков, значок и начало названия на месте', async () => {
-    const title =
-      'Очень длинное название потока, которое не помещается в кнопку';
-    const world = new StreamsWorld().withStream(streamOf(1, { title }));
-
-    const [row] = dataOf(await open(world.kit())).streams;
-
-    expect([...(row?.label ?? '')].length).toBeLessThanOrEqual(44);
-    expect(row?.label.startsWith('🟡 Очень длинное название')).toBe(true);
-  });
-
   test('отказ чтения потоков закрывает экран отказом', async () => {
     const kit = fullWorld().kit();
     kit.ucs.answer(

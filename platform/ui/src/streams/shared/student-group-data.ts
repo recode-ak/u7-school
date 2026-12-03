@@ -1,3 +1,4 @@
+import { GroupJoinRequestStatus } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 
@@ -19,19 +20,12 @@ export const GroupMemberNick = v.optional(
   v.pipe(v.string(), v.description('Ник человека; нет в профиле — поля нет')),
 );
 
-/** Статус заявки в данных экрана: ждёт решения, принята или отклонена. */
-export const GroupRequestStatus = v.picklist([
-  'pending',
-  'approved',
-  'declined',
-]);
-
 /** Поля данных экрана заявки в группу студентов. */
 export const GroupRequestFields = {
   name: GroupMemberName,
   nick: GroupMemberNick,
   requestedAt: F.timestamp('подачи заявки'),
-  status: GroupRequestStatus,
+  status: GroupJoinRequestStatus,
   decisionLabel: v.optional(
     v.pipe(
       v.string(),

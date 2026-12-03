@@ -25,13 +25,13 @@ import { AcceptGroupJoinUc } from './accept-group-join.uc';
 // решения (основания, принятый организатором, повтор) — в тестах
 // `GroupAdmissionDcs` и `GroupParticipantAr`; здесь — своя ответственность UC:
 // что читается (записи и роли вступившего, запись участника), создаётся ли
-// участник, что регистрируется в UoW, кто вызывает. `userId` нет — до Ф5.2 у
-// сигнала ещё `strangers`: профиль не заведён, участника не создать.
+// участник, что регистрируется в UoW, кто вызывает. `userId` обязателен:
+// профиль вступившего заводит регистрация гостя (В6).
 
 let env: ReturnType<typeof makeEnv>;
 
 const ask = (
-  input: { userId?: string } = {},
+  input: { userId: string },
   caller: typeof system | typeof mentor = system,
   school: Parameters<typeof withSchool>[1] = {},
 ) =>
@@ -46,13 +46,6 @@ beforeEach(() => {
 });
 
 describe('AcceptGroupJoinUc', () => {
-  it('без userId — пустой успех: ни записей студентов, ни участника не читают и не пишут', async () => {
-    expect(expectOk(await ask())).toEqual({});
-
-    expect(env.participants.saved).toEqual([]);
-    expect(eventsOf(env)).toEqual([]);
-  });
-
   it('основания нет, участника нет: создаётся участник по id человека, вход в обход записан, событие outsiderJoined', async () => {
     env.seedStudents();
 
