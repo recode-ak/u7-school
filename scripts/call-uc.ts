@@ -50,6 +50,7 @@ import {
 } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { NUR_UUID } from './_app';
+import { BotOnlyCommands } from './bot-only-commands';
 
 /** `createCourseWish` → `create-course-wish`. */
 const kebab = (name: string) =>
@@ -131,6 +132,25 @@ async function main() {
     process.exit(1);
   }
 
+  const dmgUc = findDmgUc(ucName);
+  if (!dmgUc) {
+    console.error(
+      `❌ Ошибка: use case «${ucName}» не найден. Доступные модули: ` +
+        DMG_MODULES.map((module) => module.name).join(', '),
+    );
+    process.exit(1);
+  }
+
+  // Команды, чью Telegram-половину делает только бот, скрипт не исполняет:
+  // домен запишется, а тема, уведомления и группа — нет (`BotOnlyCommands`).
+  const botEvent = BotOnlyCommands.openSchool().botEventOf(dmgUc.ucDef);
+  if (botEvent !== undefined) {
+    console.error(
+      `❌ «${ucName}» — только через бота: событие ${botEvent} исполняет бот (Telegram), из скрипта эта часть не случится.`,
+    );
+    process.exit(1);
+  }
+
   // ─── Инициализация: корень сборки, как у бота ─────────
   // Данные — `data/`; школа — поля TEST_SCHOOL (вызываемым UC школа бота не
   // нужна). U7App выполняет init() (карты UC, подписки ER); start() НЕ
@@ -158,15 +178,6 @@ async function main() {
   }
 
   // ─── Вызов UseCase ────────────────────────────────
-  const dmgUc = findDmgUc(ucName);
-  if (!dmgUc) {
-    console.error(
-      `❌ Ошибка: use case «${ucName}» не найден. Доступные модули: ` +
-        DMG_MODULES.map((module) => module.name).join(', '),
-    );
-    process.exit(1);
-  }
-
   // Вход из командной строки не типизирован — его проверит UC.
   const command = UseCaseDef.commandOf(
     dmgUc.ucDef,
