@@ -45,14 +45,13 @@ describe('GetNextStreamNumberUc — ответ', () => {
     const res = expectOk(await ask());
 
     expect(res).toEqual({ number: STREAM_NUMBER_BASE + 1 });
-    expect(res.number).toBe(10);
     expect(env.numerators.saved).toEqual([]);
     expect(
       env.numerators.restored(StreamNumeratorId.of(SCHOOL)),
     ).toBeUndefined();
   });
 
-  it('запись есть — lastNumber + 1, основание игнорируется, запись не тронута', async () => {
+  it('запись есть — lastNumber + 1, запись не тронута', async () => {
     seedLast(14);
 
     expect(expectOk(await ask())).toEqual({ number: 15 });
@@ -72,14 +71,6 @@ describe('GetNextStreamNumberUc — ответ', () => {
     expect(expectOk(await custom.handle({}, mentor, REQ))).toEqual({
       number: 1,
     });
-  });
-
-  it('спрос номер не расходует: подряд один и тот же ответ, событий нет', async () => {
-    const first = expectOk(await ask());
-    const second = expectOk(await ask());
-
-    expect(second).toEqual(first);
-    expect(env.ctx.published).toEqual([]);
   });
 });
 

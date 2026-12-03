@@ -107,17 +107,6 @@ describe('форма потока — данные и поля', () => {
     ]);
   });
 
-  test('следующий номер потока — в данных; getNextStreamNumber зван один раз с пустым входом', async () => {
-    const kit = kitWith();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({ nextNumber: NEXT_NUMBER });
-    expect(
-      callsOf(kit, 'getNextStreamNumber').map((call) => call.input),
-    ).toEqual([{}]);
-  });
-
   test('модуль не найден — экран закрыт отказом с кодом модуля', async () => {
     const kit = kitWith();
     kit.ucs.answer(
@@ -158,8 +147,9 @@ describe('форма потока — данные и поля', () => {
     expect(actions.myStreams.label).toBe('📋 Мои потоки');
   });
 
-  test('«Создать поток»: три поля по порядку, название по умолчанию — название модуля и номер, не правка', async () => {
-    const screen = await open(kitWith());
+  test('«Создать поток»: три поля по порядку, название по умолчанию — название модуля и номер, не правка; getNextStreamNumber зван с пустым входом', async () => {
+    const kit = kitWith();
+    const screen = await open(kit);
 
     const action = actionOf(screen, 'create');
 
@@ -172,6 +162,9 @@ describe('форма потока — данные и поля', () => {
       initial: `${MODULE_TITLE} ${NEXT_NUMBER}`,
     });
     expect(action).not.toHaveProperty('editing');
+    expect(
+      callsOf(kit, 'getNextStreamNumber').map((call) => call.input),
+    ).toEqual([{}]);
   });
 });
 

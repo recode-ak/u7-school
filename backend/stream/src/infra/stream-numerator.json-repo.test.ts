@@ -37,7 +37,7 @@ describe('StreamNumeratorJsonRepo — save и findById', () => {
   test('round-trip: созданный и выдавший номер нумератор читается по id тем же состоянием', async () => {
     const repo = new StreamNumeratorJsonRepo(filePath('roundtrip.json'));
     const numerator = makeNumerator();
-    numerator.issue(BASE, T0 + DAY);
+    expectOk(numerator.issue(BASE, T0 + DAY));
 
     await repo.save(numerator);
 
@@ -50,12 +50,12 @@ describe('StreamNumeratorJsonRepo — save и findById', () => {
     const path = filePath('update.json');
     const repo = new StreamNumeratorJsonRepo(path);
     const first = makeNumerator();
-    first.issue(BASE, T0);
+    expectOk(first.issue(BASE, T0));
     await repo.save(first);
 
     const loaded = await repo.findById(NUMERATOR);
     if (!loaded) throw new Error('запись не найдена');
-    expect(loaded.issue(BASE, T0 + DAY)).toBe(11);
+    expect(expectOk(loaded.issue(BASE, T0 + DAY))).toBe(11);
     await repo.save(loaded);
 
     const rows = await readRows(path);
@@ -81,8 +81,8 @@ describe('StreamNumeratorJsonRepo — save и findById', () => {
     const repo = new StreamNumeratorJsonRepo(path);
     const winner = makeNumerator();
     const loser = makeNumerator();
-    winner.issue(BASE, T0);
-    loser.issue(BASE, T0);
+    expectOk(winner.issue(BASE, T0));
+    expectOk(loser.issue(BASE, T0));
     await repo.save(winner);
 
     await expect(repo.save(loser)).rejects.toBeInstanceOf(VersionConflict);
@@ -96,13 +96,13 @@ describe('StreamNumeratorJsonRepo — save и findById', () => {
     const path = filePath('stale.json');
     const repo = new StreamNumeratorJsonRepo(path);
     const created = makeNumerator();
-    created.issue(BASE, T0);
+    expectOk(created.issue(BASE, T0));
     await repo.save(created);
     const first = await repo.findById(NUMERATOR);
     const second = await repo.findById(NUMERATOR);
     if (!first || !second) throw new Error('запись не найдена');
-    expect(first.issue(BASE, T0 + DAY)).toBe(11);
-    expect(second.issue(BASE, T0 + DAY)).toBe(11);
+    expect(expectOk(first.issue(BASE, T0 + DAY))).toBe(11);
+    expect(expectOk(second.issue(BASE, T0 + DAY))).toBe(11);
     await repo.save(first);
 
     await expect(repo.save(second)).rejects.toBeInstanceOf(VersionConflict);
@@ -116,7 +116,7 @@ describe('StreamNumeratorJsonRepo — save и findById', () => {
     const path = filePath('shape.json');
     const repo = new StreamNumeratorJsonRepo(path);
     const numerator = makeNumerator();
-    numerator.issue(BASE, T0 + DAY);
+    expectOk(numerator.issue(BASE, T0 + DAY));
     await repo.save(numerator);
 
     const [row] = await readRows(path);
@@ -177,7 +177,7 @@ describe('StreamNumeratorJsonRepo — записи без полей (D-36)', ()
 
     const loaded = await repo.findById(NUMERATOR);
     if (!loaded) throw new Error('запись не найдена');
-    expect(loaded.issue(BASE, T0 + 200 * DAY)).toBe(13);
+    expect(expectOk(loaded.issue(BASE, T0 + 200 * DAY))).toBe(13);
     await repo.save(loaded);
 
     expect(await readRows(path)).toEqual([

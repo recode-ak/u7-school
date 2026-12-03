@@ -6,7 +6,7 @@ import {
 import { ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
-import { StreamNumeratorCollector } from '../stream-numerator.collector';
+import { StreamNumeratorSource } from '../stream-numerator.source';
 
 type Input = ParsedInputOf<typeof GetNextStreamNumberUcDef>;
 
@@ -29,10 +29,11 @@ export class GetNextStreamNumberUc extends UseCaseFromDef<
   }
 
   protected async load() {
-    const numerator = await new StreamNumeratorCollector(this.resolve).load(
+    const numerator = await new StreamNumeratorSource(this.resolve).load(
       this.now(),
     );
-    return ok({ numerator });
+    if (!numerator.ok) return numerator;
+    return ok({ numerator: numerator.value });
   }
 
   protected async execute(_: Input, { numerator }: Loaded) {

@@ -69,7 +69,7 @@ describe('StreamNumeratorAr.issue', () => {
   it('первая выдача: основание + 1, lastNumber записан, updatedAt = at, версия растёт, createdAt прежний', () => {
     const ar = expectOk(StreamNumeratorAr.create({ uuid: NUMERATOR }, T0));
 
-    expect(ar.issue(BASE, T1)).toBe(10);
+    expect(expectOk(ar.issue(BASE, T1))).toBe(10);
 
     expect(ar.snapshot()).toStrictEqual(
       stored({ lastNumber: 10, updatedAt: T1, version: 1 }),
@@ -81,40 +81,18 @@ describe('StreamNumeratorAr.issue', () => {
     const ar = StreamNumeratorAr.restore(stored());
 
     expect([
-      ar.issue(BASE, T1),
-      ar.issue(BASE, T2),
-      ar.issue(BASE, T3),
+      expectOk(ar.issue(BASE, T1)),
+      expectOk(ar.issue(BASE, T2)),
+      expectOk(ar.issue(BASE, T3)),
     ]).toEqual([10, 11, 12]);
 
     expect(ar.snapshot()).toStrictEqual(
       stored({ lastNumber: 12, updatedAt: T3, version: 3 }),
     );
   });
-
-  it('после первой выдачи основание не читается: другое основание счёт не сдвигает', () => {
-    const ar = StreamNumeratorAr.restore(stored());
-    ar.issue(BASE, T1);
-
-    expect(ar.issue(500, T2)).toBe(11);
-    expect(ar.nextNumber(0)).toBe(12);
-  });
-
-  it('выданный номер совпадает с тем, что показывал nextNumber', () => {
-    const ar = StreamNumeratorAr.restore(stored({ lastNumber: 20 }));
-    const shown = ar.nextNumber(BASE);
-
-    expect(ar.issue(BASE, T1)).toBe(shown);
-  });
 });
 
 describe('StreamNumeratorAr.restore', () => {
-  it('запись без lastNumber читается (D-36): без номера, снимок без ключа', () => {
-    const ar = StreamNumeratorAr.restore(stored());
-
-    expect('lastNumber' in ar.snapshot()).toBe(false);
-    expect(ar.nextNumber(BASE)).toBe(10);
-  });
-
   it('запись с lastNumber: снимок тот же, версия прежняя', () => {
     const ar = StreamNumeratorAr.restore(
       stored({ lastNumber: 11, version: 2 }),

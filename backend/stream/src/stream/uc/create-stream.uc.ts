@@ -17,7 +17,7 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
-import { StreamNumeratorCollector } from '../../stream-numerator/stream-numerator.collector';
+import { StreamNumeratorSource } from '../../stream-numerator/stream-numerator.source';
 
 type Input = ParsedInputOf<typeof CreateStreamUcDef>;
 
@@ -73,10 +73,14 @@ export class CreateStreamUc extends UseCaseFromDef<
       trace,
     );
     if (!snapshot.ok) return snapshot;
-    const numerator = await new StreamNumeratorCollector(this.resolve).load(
+    const numerator = await new StreamNumeratorSource(this.resolve).load(
       this.now(),
     );
-    return ok({ contentSnapshot: snapshot.value, numerator });
+    if (!numerator.ok) return numerator;
+    return ok({
+      contentSnapshot: snapshot.value,
+      numerator: numerator.value,
+    });
   }
 
   protected async execute(
@@ -104,7 +108,8 @@ export class CreateStreamUc extends UseCaseFromDef<
     if (!created.ok) return created;
     // Нумератор первым (В2): второй из двух одновременных менторов получает
     // конфликт версии до записи потока — потока нет, номер не выдан дважды
-    numerator.issue(this.resolve.streamNumberBase, this.now());
+    const issued = numerator.issue(this.resolve.streamNumberBase, this.now());
+    if (!issued.ok) return issued;
     uow.register(numerator, this.resolve.streamNumerators);
     uow.register(created.value, this.resolve.streams);
     return ok({ streamId: created.value.uuid });

@@ -34,8 +34,9 @@ export class StreamNumeratorAr extends Aggregate<typeof StreamNumeratorArDef> {
 
   /**
    * Пустой нумератор: номера ещё не выдавали, `createdAt = updatedAt = at`,
-   * версия 0. `uuid` — из входа: id школы выводит прикладной слой (ARC-02),
-   * одно и то же id на школу даёт конфликт версии при гонке.
+   * версия 0. `uuid` — из входа: id нумератора выводит из id школы
+   * прикладной слой (ARC-02), одно и то же id на школу даёт конфликт версии
+   * при гонке.
    */
   static create(
     { uuid }: CreateStreamNumerator,
@@ -64,13 +65,13 @@ export class StreamNumeratorAr extends Aggregate<typeof StreamNumeratorArDef> {
   /**
    * Выдать следующий номер и запомнить его в записи: `lastNumber` двигается,
    * версия и `updatedAt` растут. Возвращает выданный номер — больше он никуда
-   * не идёт (В3).
+   * не идёт (В3). Отказать выдаче нечем: `errors` агрегата пусты.
    */
-  issue(base: number, at: Timestamp): number {
+  issue(base: number, at: Timestamp): Result<number, never> {
     const issued = this.nextNumber(base);
     return this.change(at, (draft) => {
       draft.lastNumber = issued;
       return ok(issued);
-    }).value;
+    });
   }
 }
