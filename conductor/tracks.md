@@ -32,3 +32,18 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
+
+---
+
+- [?] **Кандидат: дискуссионное и отложенное — учёт учебного времени (занятия), формат потока и подбор адресатов, несколько курсов одновременно; после `learning` или `mentor`**
+*Заготовка: [./roadmap/deferred-features.md](./roadmap/deferred-features.md)*
+
+---
+
+- [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
+*Заготовка: [./roadmap/ui-screen-logic.md](./roadmap/ui-screen-logic.md)*
+
+---
+
+- [ ] **Track: Контроллер `learning` на `dmg-ui` и переделка завершения модуля**
+*Link: [./tracks/learning-dmg-ui_20261204/](./tracks/learning-dmg-ui_20261204/)*

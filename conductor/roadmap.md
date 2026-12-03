@@ -67,6 +67,6 @@
 | **Контент** | frozen snapshot защищает потоки; `basedOn`, edit vs fork, Import/Export; история модулей курса | D-64, D-65, D-85 | — | [content-management.md](./roadmap/content-management.md), [course-module-history.md](./roadmap/course-module-history.md) |
 | **Школы** | школа — множественная сущность; связка автор–школа–ментор–поток | D-53, D-54, D-82 | — | [schools-system.md](./roadmap/schools-system.md) |
 
-Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md). Путь данных экранов `stream` (F-110) решается в треке `streams` — [controllers-transition.md](./roadmap/controllers-transition.md).
+Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md), дискуссионное и отложенное — [deferred-features.md](./roadmap/deferred-features.md), логика экрана — [ui-screen-logic.md](./roadmap/ui-screen-logic.md). Путь данных экранов `stream` (F-110) решается в треке `streams` — [controllers-transition.md](./roadmap/controllers-transition.md).
 
 Треки — [tracks.md](./tracks.md), завершённые — `conductor/archive/` (spec, summary и summary-tails).

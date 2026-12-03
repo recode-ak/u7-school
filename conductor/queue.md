@@ -27,7 +27,8 @@
 12. ~~Контроллер `streams`~~ — трек `streams-dmg-ui` завершён 2026-11-29, [итог](./archive/streams-dmg-ui_20261127/summary.md)
 12ф. ~~`dmg-ui`: форма — каналонезависимое ядро (создание и правка), мастер чата, форма web~~ — трек `dmg-ui-form` завершён 2026-12-02, [итог](./archive/dmg-ui-form_20261128/summary.md); `dmg-core` `v0.11.0`, `dmg-ui` `v0.12.0`
 12а. ~~Группа потока (автоподключение, доработки сообщества `dmg-ui`) и мастер создания потока~~ — трек `streams-group-wizard` завершён 2026-12-03, [итог](./archive/streams-group-wizard_20261202/summary.md); `dmg-ui` `v0.13.0` (D-UI-140…144), `dmg-core` `v0.11.1` (D-117); выкатка — по `docs/streams-group-transition.md`, за Нурболатом
-13. Контроллер `learning` — там же
+13. ~~Контроллер `learning`~~ — трек `learning-dmg-ui` создан 2026-12-04, [план](./tracks/learning-dmg-ui_20261204/plan.md); вместе с переделкой завершения модуля в домене (Нурболат, 2026-12-04)
+13а. Трек «Дискуссионное и отложенное» — после `learning` или после `mentor`, решает Нурболат; журнал — [roadmap/deferred-features.md](./roadmap/deferred-features.md)
 14. `dmg-core`: форма по схеме входа UC — **другой репо**; по итогу трека 1 сторис (D-UI-93, D-UI-100 `dmg-ui`) пункт сжат до переноса описания поля в `dmg-core`: классы `FieldDescription`, `FieldInput` и подсказка `fieldHint` (`packages/core/src/schema/` пакета `dmg-ui`, читают valibot напрямую). Триггер — второй потребитель (`dmg-cli`)
 15. Контроллер `mentor` — там же
 16. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
