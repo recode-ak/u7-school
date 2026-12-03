@@ -88,7 +88,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ---
 
-## Фаза 4: Подъём тега, основания, лимит попыток, «Что дальше?»
+## Фаза 4: Подъём тега, основания, лимит попыток, «Что дальше?» [checkpoint: 0b5a1b458]
 
 - [x] Task: Подъём тегов (`migrator` flash): `dmg-core`, затем `dmg-ui` во всех `package.json`; `bun install`, `bun run dmg:sync`, `bun run agents:sync`; поломки по «Что сломано»; `check`; коммит с тегами и SHA
 - [x] Task: Бриф Ф4 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` flash — экран «Что дальше?», отказ лимита); приёмка Opus — `slices/f4.md` (+ `slices/f4-ux.md`), П-1…П-12; `q_6armcr0q2z` — A/A по таймауту, п. 2 подтверждён поздним ответом (+ DISC-OS-14)
@@ -99,7 +99,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 - [x] Task: Ф4.2 «Что дальше?» — red (`dmg-test-designer` Sonnet `high`) → домен и прикладной (`dmg-api-author` flash, $0.06, круг один) → сторис `chooseNext`, экран `streamNext`, действие карточки (`dmg-ui-author` Sonnet); оркестратор: исход из ответа домена (D-72), правка red-теста `label` действия по `q_e3eucvp7pk` (A); `check` 4773 pass, граф 368/580 `1f1d66c40`
 - [x] Task: Ф4.3 «Лимит попыток» — red (`dmg-test-designer` Sonnet `high`) → агрегат, `enrollStudent`, query (`dmg-api-author` flash, $0.22, два круга) → экран записи без счётчика, потребители адреса, документы D-OS-9 и `controller-to-dmg-ui.md` (`dmg-ui-author` Sonnet); оркестратор: id пары — `EnrollmentAttemptId` в прикладном слое (ARC-02 не пускает хеш в домен), причина отключения без времени — время выводит вид (П-7), UC попыток — в папке агрегата (MAN-10), e2e под причину; `check` 4897 pass, граф 370/583 `121434b98`
 - [x] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): лимит, основания, исключение — блокеров нет; правки круг один (`record` в Ar, тексты из констант, чистка TST-08), DISC-OS-15/16; решения — `slices/f4.md` «Ревью и аудит фазы»; `check` 4831 `484bb01fe`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Подъём, основания, лимит' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: Подъём, основания, лимит' (Protocol in workflow.md) `0b5a1b458`
 
 **Приёмка Ф4 (spec 4, 6, 11):** u7-school на новых тегах; тесты лимита, оснований и «Что дальше?» зелёные; `git grep ENROLL_ATTEMPTS_LIMIT` в экране пуст; `check`, `graph` зелёные.
 
