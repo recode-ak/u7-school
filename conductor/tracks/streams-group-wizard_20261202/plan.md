@@ -161,13 +161,13 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ---
 
-## Фаза 7а: Номер потока (Р-21)
+## Фаза 7а: Номер потока (Р-21) [checkpoint: 165bc82]
 
 - [x] Task: Бриф Ф7а (оркестратор, по образцу; `dmg-tech-lead` Sonnet; приёмка Opus) — `slices/f7a.md`: где живёт нумератор (модуль `stream`, школа — из сборки, модуля `school` в домене нет), выдача номера в UC создания (атомарно с потоком, без дыр при отказе — или с дырами, решение брифа), умолчание названия в мастере (`stream-create.scode.ts`), начальное значение 9 — свойство школы (`q_lhwjl3vep8`) `39705dd`
 - [x] Task: Red (`dmg-test-designer` Sonnet): номера идут подряд; номер расходуется при названии без номера; умолчание «{модуль} {номер}» в мастере; ментор меняет название
 - [x] Task: Реализация (flash; мастер — Sonnet `dmg-ui-author`) — red Sonnet `high` (+39 кейсов, 4 новых файла, удалений нет, один тест умолчания переписан), домен/backend/сборка flash `sgw-F7a-api` $0.13 (круг один), экран и код мастера Sonnet; red не тронут (`cmp`); check 5507 pass, граф 431/683
 - [x] Task: Ревью (`dmg-reviewer` Opus): блокеров нет; DOM-02 — `issue` вернул `Result` (снят п. 1 приёмки брифа), TST-08 — −13 тестов, `StreamNumeratorCollector` → `StreamNumeratorSource`, тексты; правки Sonnet в один круг; итоги — `slices/f7a.md` «Ревью»; check 5497 pass, граф 431/683
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7а: Номер потока' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7а: Номер потока' (Protocol in workflow.md) `165bc82` — Автопилот: ручная проверка считается пройденной; e2e В10 `streams-create` закрывает критерий 12
 
 **Приёмка Ф7а (spec 12):** тесты нумератора и умолчания мастера зелёные; `check`, `graph` зелёные.
 
