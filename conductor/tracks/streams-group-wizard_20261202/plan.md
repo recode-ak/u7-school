@@ -115,7 +115,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 - [x] Task: Ф5.1 «Заявки и посторонний в домене» — red (`dmg-test-designer` Sonnet `high`, ≈130 тестов) → домен и прикладной (`dmg-api-author` flash, $0.29, круг один); оркестратор: уведомление постороннего переведено на событие участника уже в Ф5.1 (иначе сборка), `admittedByOrganizer` — обязательный факт (`GroupPersonFacts` у DCS/DQS); `check` 4996 pass, граф 390/607 `9cd449528`
 - [x] Task: Ф5.2 «Манифест, уведомления, экраны организатора» — red (`dmg-test-designer` Sonnet `high`, ≈100 тестов) → `dmg-ui-author` Sonnet (круг один); оркестратор: `requestedAt` у заявки, «вошёл, вышел, вошёл» — два сообщения (`RepeatSignals` по участнику), без `mainMenu`, раскладка по NM-01; `check` 5121 pass, граф 403/637
 - [x] Task: Ф5.3 «Кнопка-ссылка» — red (`dmg-test-designer` Sonnet `high`, ≈34 теста) → `getGroupInvite` (flash, $0.05) → экраны (`dmg-ui-author` Sonnet), круги по одному; «Вы записаны» на «ты» (label `✅ Запись прошла`); `check` 5163 pass, граф 404/641
-- [ ] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): заявка, исключение
+- [x] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): заявка, исключение — блокер аудита (high): `RepeatSignals` глушил повторный вход исключённого → `joined` не отсеивается; TST-08 (6 major), id участника по школе; правки — flash $0.18, круг один; решения — `slices/f5.md` «Ревью и аудит фазы»; CHANGELOG (П-10); `check` 5149 pass `b30763b5c`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Заявки и вход в группу' (Protocol in workflow.md)
 
 **Приёмка Ф5 (spec 5):** тесты заявок, постороннего и кнопки зелёные; C-DEBT-63 закрыт; `check`, `graph` зелёные.
