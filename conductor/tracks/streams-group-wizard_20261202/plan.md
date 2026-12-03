@@ -113,7 +113,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] экраны «Принять / Отклонить» (отказ с подтверждением) и «Участники без основания» с «🚪 Исключить» (В10, П-6, П-7)
     - [x] кнопка-ссылка «👥 Войти в группу» на «Вы записаны», карточке и «Что дальше?» после «дальше/повторить»; ссылка — `getGroupInvite` при основании (П-4)
 - [x] Task: Ф5.1 «Заявки и посторонний в домене» — red (`dmg-test-designer` Sonnet `high`, ≈130 тестов) → домен и прикладной (`dmg-api-author` flash, $0.29, круг один); оркестратор: уведомление постороннего переведено на событие участника уже в Ф5.1 (иначе сборка), `admittedByOrganizer` — обязательный факт (`GroupPersonFacts` у DCS/DQS); `check` 4996 pass, граф 390/607 `9cd449528`
-- [ ] Task: Ф5.2 «Манифест, уведомления, экраны организатора» — red (`dmg-test-designer` Sonnet `high`) → `dmg-ui-author` Sonnet; примеры, снимки, CH-01
+- [x] Task: Ф5.2 «Манифест, уведомления, экраны организатора» — red (`dmg-test-designer` Sonnet `high`, ≈100 тестов) → `dmg-ui-author` Sonnet (круг один); оркестратор: `requestedAt` у заявки, «вошёл, вышел, вошёл» — два сообщения (`RepeatSignals` по участнику), без `mainMenu`, раскладка по NM-01; `check` 5121 pass, граф 403/637
 - [ ] Task: Ф5.3 «Кнопка-ссылка» — red → `getGroupInvite` (flash) → экраны (`dmg-ui-author` Sonnet)
 - [ ] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): заявка, исключение
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Заявки и вход в группу' (Protocol in workflow.md)

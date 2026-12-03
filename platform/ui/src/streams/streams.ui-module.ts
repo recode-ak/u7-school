@@ -3,6 +3,8 @@ import { BrowseStreamsStoryDef } from './browse-streams/browse-streams.story';
 import { StreamCatalogScreenDef } from './browse-streams/stream-catalog.screen';
 import { ChooseNextStoryDef } from './choose-next/choose-next.story';
 import { StreamNextScreenDef } from './choose-next/stream-next.screen';
+import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
+import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
 import { StreamEnrollScreenDef } from './enroll-in-stream/stream-enroll.screen';
 import { StreamEnrolledScreenDef } from './enroll-in-stream/stream-enrolled.screen';
@@ -10,13 +12,16 @@ import { CandidateNoticeNotificationDef } from './manage-stream/candidate-notice
 import { ManageStreamStoryDef } from './manage-stream/manage-stream.story';
 import { RemoveCandidateScreenDef } from './manage-stream/remove-candidate.screen';
 import { StudentGroupLeftNotificationDef } from './manage-stream/student-group-left.notification';
-import { StudentGroupOutsiderNotificationDef } from './manage-stream/student-group-outsider.notification';
 import { StudentLeftNotificationDef } from './manage-stream/student-left.notification';
 import { StudentRemovedNotificationDef } from './manage-stream/student-removed.notification';
 import { StudyStalledNotificationDef } from './manage-stream/study-stalled.notification';
 import { NewStreamStoryDef } from './new-stream/new-stream.story';
 import { StreamCreateScreenDef } from './new-stream/stream-create.screen';
 import { StreamModulePickScreenDef } from './new-stream/stream-module-pick.screen';
+import { GroupOutsidersScreenDef } from './review-outsiders/group-outsiders.screen';
+import { ReviewOutsidersStoryDef } from './review-outsiders/review-outsiders.story';
+import { GroupJoinRequestNotificationDef } from './student-group/group-join-request.notification';
+import { StudentGroupOutsiderNotificationDef } from './student-group/student-group-outsider.notification';
 import { ProgramLessonScreenDef } from './view-stream/program-lesson.screen';
 import { ProgramProjectScreenDef } from './view-stream/program-project.screen';
 import { ProgramStepScreenDef } from './view-stream/program-step.screen';
@@ -48,6 +53,8 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamModulePickScreenDef,
     StreamCreateScreenDef,
     StreamNextScreenDef,
+    GroupRequestScreenDef,
+    GroupOutsidersScreenDef,
     // gen:screens
   ],
   stories: [
@@ -57,6 +64,8 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     ManageStreamStoryDef,
     NewStreamStoryDef,
     ChooseNextStoryDef,
+    DecideGroupJoinStoryDef,
+    ReviewOutsidersStoryDef,
     // gen:stories
   ],
   notifications: [
@@ -66,6 +75,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StudentLeftNotificationDef,
     StudentGroupOutsiderNotificationDef,
     StudentGroupLeftNotificationDef,
+    GroupJoinRequestNotificationDef,
     // gen:notifications
   ],
 });

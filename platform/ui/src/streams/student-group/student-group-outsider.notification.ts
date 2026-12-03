@@ -5,28 +5,29 @@ import {
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { GroupOutsidersScreenDef } from '../review-outsiders/group-outsiders.screen';
 import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
 import {
+  GroupMemberName,
+  GroupMemberNick,
   LONG_NICK,
   MARKDOWN_NAME,
   MARKDOWN_NICK,
-  OutsiderName,
-  OutsiderNick,
   STUDENT_GROUP_EXAMPLE,
 } from '../shared/student-group-data';
 
 /**
- * Организаторы школы узнают, что в группу студентов школы вступил посторонний:
- * он не числится студентом ни одного идущего потока. Событие — участника группы
- * (Ф5.1), к потоку не привязано, поэтому получателя выбирает
- * `ListSchoolOrganizersUcDef` без входа и без менторов; имя и ник — из профиля,
- * заведённого регистрацией гостя. Ссылки нет: получатель знает свои экраны.
+ * Организаторы школы узнают, что в группу студентов вошёл участник без
+ * основания. Событие — участника группы, к потоку не привязано, поэтому
+ * получателей выбирает `ListSchoolOrganizersUcDef` без входа; имя и ник — из
+ * профиля, заведённого регистрацией гостя. Ссылка ведёт на «Участников без
+ * основания»: за одним уведомлением может прийти сразу несколько.
  */
 export const StudentGroupOutsiderNotificationDef = NotificationDef.define({
   name: 'studentGroupOutsider',
-  label: 'Посторонний в группе студентов',
+  label: 'Участник без основания',
   description:
-    'Организаторам школы сообщают, что в группу студентов вступил участник, который не учится ни на одном идущем потоке: имя и ник из профиля, либо только факт вступления.',
+    'Организаторам школы сообщают, что в группу студентов вошёл участник без основания: имя и ник из профиля, либо только факт входа; ссылка на список таких участников.',
   event: GroupParticipantEvents.outsiderJoined,
   recipients: {
     from: 'query',
@@ -35,11 +36,12 @@ export const StudentGroupOutsiderNotificationDef = NotificationDef.define({
     fields: ['userId'],
   },
   reads: [GetUsersByIdsUcDef],
-  data: v.object({ name: OutsiderName, nick: OutsiderNick }),
+  data: v.object({ name: GroupMemberName, nick: GroupMemberNick }),
+  links: () => [GroupOutsidersScreenDef],
   examples: {
     outsider: {
-      label: 'Посторонний вступил',
-      description: 'Имя и ник вступившего взяты из профиля-гостя.',
+      label: 'Участник без основания вошёл',
+      description: 'Имя и ник вошедшего взяты из профиля-гостя.',
       data: {
         name: STUDENT_GROUP_EXAMPLE.name,
         nick: STUDENT_GROUP_EXAMPLE.nick,
@@ -52,8 +54,7 @@ export const StudentGroupOutsiderNotificationDef = NotificationDef.define({
     },
     noProfile: {
       label: 'Без профиля',
-      description:
-        'Профиля вступившего нет — сообщение только о факте вступления.',
+      description: 'Профиля вошедшего нет — сообщение только о факте входа.',
       data: {},
     },
     long: {

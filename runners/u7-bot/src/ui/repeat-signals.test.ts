@@ -5,9 +5,9 @@ import {
   RepeatSignals,
 } from './repeat-signals';
 
-// Отсев повторов вступления и ухода участника группы студентов: аккаунт в
-// цикле «вошёл/вышел» не должен слать менторам сообщение и заставлять
-// JSON-репозитории переписывать живые данные на каждый вход.
+// Отсев повторов вступления и ухода участника группы студентов: один и тот же
+// сигнал подряд не должен переписывать живые данные на каждый приём; смена
+// вида («вошёл» → «вышел» → «вошёл») — новый факт и проходит.
 
 const MINUTE = 60 * 1000;
 
@@ -58,6 +58,18 @@ describe('RepeatSignals: окно повтора', () => {
 
     expect(repeats.accept({ kind: 'joined', member: '1004' })).toBe(true);
     expect(repeats.accept({ kind: 'left', member: '1003' })).toBe(true);
+  });
+
+  test('смена вида — новый факт: «вошёл», «вышел», «вошёл» проходят; повтор «вошёл» подряд отсеян', () => {
+    const { repeats } = rig();
+    const joined = { kind: 'joined', member: '1003' } as const;
+    const left = { kind: 'left', member: '1003' } as const;
+
+    expect(repeats.accept(joined)).toBe(true);
+    expect(repeats.accept(left)).toBe(true);
+    expect(repeats.accept(joined)).toBe(true);
+    expect(repeats.accept(joined)).toBe(false);
+    expect(repeats.accept(left)).toBe(true);
   });
 
   test.each(['added', 'removed', 'requested'] as const)(

@@ -16,6 +16,7 @@ export const ExcludeOutsiderUcDef = UseCaseDef.define({
   description:
     'Организатор школы исключает из группы студентов того, кто вошёл в неё без основания; появилось основание — исключение отклоняется.',
   type: 'command',
+  visible: true,
   aggregate: GroupParticipantArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

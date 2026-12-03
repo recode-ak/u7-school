@@ -15,6 +15,7 @@ import {
   PENDING,
   participantState,
   REQ,
+  T0,
   USER,
 } from '../group-participant-uc.fixture';
 import { GetGroupJoinRequestUc } from './get-group-join-request.uc';
@@ -46,13 +47,28 @@ describe('GetGroupJoinRequestUc', () => {
     ['одобрена по основанию', approvedBy('basis'), 'approved'],
     ['отклонена', DECLINED, 'declined'],
   ] as const)(
-    'заявка %s: статус %s и userId подавшего',
+    'заявка %s: статус, userId подавшего и момент подачи',
     async (_, request, status) => {
       env.participants.seed(participantState({ request }));
 
-      expect(expectOk(await ask())).toEqual({ userId: USER, status });
+      expect(expectOk(await ask())).toEqual({
+        userId: USER,
+        status,
+        requestedAt: T0,
+      });
     },
   );
+
+  it('момент подачи — из заявки, а не момент решения: requestedAt ≠ decidedAt', async () => {
+    const requestedAt = T0 - 5_000;
+    env.participants.seed(
+      participantState({
+        request: { ...DECLINED, requestedAt, decidedAt: T0 },
+      }),
+    );
+
+    expect(expectOk(await ask()).requestedAt).toBe(requestedAt);
+  });
 
   it('читает, не пишет: ничего не записано', async () => {
     env.participants.seed(participantState({ request: PENDING }));

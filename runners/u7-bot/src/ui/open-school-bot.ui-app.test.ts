@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  DecideGroupJoinStoryDef,
   ExploreSchoolStoryDef,
   ManageStreamStoryDef,
   NewStreamStoryDef,
   OpenSchoolUiSetDef,
+  ReviewOutsidersStoryDef,
   SchoolHubScreenDef,
   WriteReviewsStoryDef,
 } from '@u7-scl/ui';
@@ -17,14 +19,16 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 // `manageStream` (экран кандидата, ведёт на карточку), `newStream` (мастер,
 // ведёт на карточку созданного потока) и `writeReviews` (без связей): вход в
 // `manageStream` и `writeReviews` — ссылка уведомления, в `newStream` — кнопка
-// подменю через мост и ссылка `?start=newStream`. Совпадение
+// подменю через мост и ссылка `?start=newStream`. Корни `decideGroupJoin` и
+// `reviewOutsiders` (Ф5.2, организаторы группы студентов) — без связей и без
+// исходов: вход только по ссылке уведомления, возврат — «Назад» беседы. Совпадение
 // исходов с кодом моста проверяет тест файла `bridge/bridge.const.ts`: каналу
 // `ui/` запрещено выходить относительным путём за свой каталог (D-OS-7).
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` с переходом на карточку, `newStream` с переходом на карточку, `writeReviews` без связей', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin` и `reviewOutsiders` без связей, `writeReviews` без связей', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -34,6 +38,8 @@ describe('дерево приложения `openSchoolBot`', () => {
       'browseCourses',
       'manageStream',
       'newStream',
+      'decideGroupJoin',
+      'reviewOutsiders',
       'writeReviews',
     ]);
     expect(roots[0]).toMatchObject({ id: ids.story(ExploreSchoolStoryDef) });
@@ -78,6 +84,14 @@ describe('дерево приложения `openSchoolBot`', () => {
       'viewStream',
     ]);
     expect(roots[5]).toMatchObject({
+      id: ids.story(DecideGroupJoinStoryDef),
+      children: [],
+    });
+    expect(roots[6]).toMatchObject({
+      id: ids.story(ReviewOutsidersStoryDef),
+      children: [],
+    });
+    expect(roots[7]).toMatchObject({
       id: ids.story(WriteReviewsStoryDef),
       children: [],
     });

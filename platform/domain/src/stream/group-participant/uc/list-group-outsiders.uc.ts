@@ -14,6 +14,7 @@ export const ListGroupOutsidersUcDef = UseCaseDef.define({
   description:
     'Список посторонних в группе студентов школы: вошедшие без основания, первым — вошедший раньше.',
   type: 'query',
+  visible: true,
   aggregate: GroupParticipantArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

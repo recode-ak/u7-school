@@ -14,13 +14,20 @@ import { dropStudent, markAbandoned } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Группа студентов школы на `dmg-ui` (Ф6 трека streams-dmg-ui, Ф5.1 трека
+// Группа студентов школы на `dmg-ui` (Ф6 трека streams-dmg-ui, Ф5 трека
 // streams-group-wizard): вступление постороннего — уведомление только
 // организаторам школы (Р-11, П-2; менторы потоков его не получают), посторонний —
 // человек без любого основания остаться в группе (запись студента, выбор
-// «дальше», выпускник, роль школы); уход студента — уведомление ментору; уход
-// студента с потока любым путём — исключение из группы, повтор апдейта и события —
-// один раз.
+// «дальше», выпускник, роль школы); заявка на вход (Ф5.2): с основанием бот
+// одобряет сам и организаторам тишина, без основания — одно сообщение со ссылкой
+// на экран заявки, «Принять» и «Отклонить» (с подтверждением) исполняет Telegram,
+// человеку бот не пишет; вошедшего в обход организатор исключает с экрана
+// «Участники без основания»; ошибка Telegram не ломает команду домена (UC `ok`,
+// состояние решено, в журнале пакета `warn`); уход студента — уведомление
+// ментору; уход студента с потока любым путём — исключение из группы, повтор
+// апдейта и события — один раз. Ветки экранов и домена здесь не перепроверяются:
+// они в их тестах (`group-request.scode.test.ts`, `group-outsiders.scode.test.ts`,
+// тесты UC участника).
 // Группа студентов — `TEST_SCHOOL.studentGroup.id`, а не `telegramGroupId`
 // потоков мира (у них `-1002222222222` и другие). «Ничего не придёт» — по
 // тишине `QUIET_MS` и контрольному событию, которое доходит ровно одним
@@ -47,6 +54,7 @@ const ORGANIZER_TG = 1030; // «Организатор» — организат�
 const DMITRY_TG = 100_000_011; // «Дмитрий» — выпускник завершённого потока (`advanced`), без выбора
 const STRANGER_TG = 999_001; // профиля нет и не будет (не вступал)
 const NEWCOMER_TG = 424_242; // посторонний с именем и ником из Telegram
+const CONTROL_TG = 424_243; // контрольный посторонний: без ника
 
 const ANDREY_USER_ID = '33333333-3333-3333-3333-333333333333';
 const ANDREY_RECORD = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
@@ -57,7 +65,17 @@ const MENTOR2_STREAM_TITLE = 'Поток Виктора';
 const GHOST_ORGANIZER = 'ghost-organizer';
 
 const CARD_LINK = 'Карточка потока';
-const OUTSIDER = 'неизвестный участник';
+/** Ссылки уведомлений организатору: подписи — `label` экранов. */
+const REQUEST_LINK = 'Заявка в группу студентов';
+const OUTSIDERS_LINK = 'Участники без основания';
+const OUTSIDER = 'вошёл участник без основания';
+const NEED_DECISION = 'Основания войти нет — нужно решение.';
+const APPROVED_LINE = '✅ Заявка принята: человек в группе студентов.';
+const DECLINED_LINE = '❌ Заявка отклонена: в группу человек не войдёт.';
+const NO_OUTSIDERS = '✅ Участников без основания нет.';
+const APPROVE = '✅ Принять';
+const DECLINE = '❌ Отклонить';
+const EXCLUDE_ASKAR = '🚪 Исключить: Аскар';
 const LEFT_GROUP = 'покинул группу студентов';
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
@@ -150,6 +168,13 @@ const GROUP_WORLD: WorldDefinition = {
   ],
 };
 
+/** Тот же мир, но Алексей — и ментор школы, и её организатор: две роли, одно сообщение. */
+const DUAL_WORLD: WorldDefinition = {
+  ...GROUP_WORLD,
+  name: 'core-education-student-group-dual',
+  organizers: ['organizer', 'dev'],
+};
+
 /** Тот же мир, но среди организаторов школы есть человек без профиля. */
 const GHOST_WORLD: WorldDefinition = {
   ...GROUP_WORLD,
@@ -182,6 +207,44 @@ const joinedAs = (
     },
   };
 };
+
+/** Заявка `user` в группу `chat` с именем и ником из Telegram (профиль заведёт регистрация гостя). */
+const requestedAs = (
+  world: BridgeWorld,
+  chat: number,
+  user: number,
+  profile: { readonly first_name: string; readonly username?: string },
+) => {
+  const update = world.updates.joinRequest(chat, user);
+  return {
+    ...update,
+    chat_join_request: {
+      ...update.chat_join_request,
+      from: { ...update.chat_join_request.from, ...profile },
+    },
+  };
+};
+
+/** Журнал ответов на заявку (`approve`/`decline`) человеку `tg` в группе `chat`. */
+const decisionsOf = (
+  world: BridgeWorld,
+  method: 'approveChatJoinRequest' | 'declineChatJoinRequest',
+  tg: number,
+  chat: number | string = STUDENT_GROUP,
+) =>
+  world.api.journal.filter(
+    (call) =>
+      call.method === method &&
+      String(call.params.chat_id) === String(chat) &&
+      call.params.user_id === tg,
+  );
+
+/** Отказы Telegram в журнале пакета: `warn` «Bot API отказал». */
+const refusalWarns = (world: BridgeWorld) =>
+  world.logger.records.filter(
+    (record) =>
+      record.level === 'warn' && record.message.includes('Bot API отказал'),
+  );
 
 /** Журнал бана и разбана человека `tg` в группе `chat`. */
 const exclusionsOf = (
@@ -260,6 +323,8 @@ describe('группа студентов: вступление и уход (Bri
     expect(notice.text).toContain(OUTSIDER);
     expect(notice.text).toContain('Аскар');
     expect(notice.text).toContain('@askar_zh');
+    expect(notice.text).toContain('Оснований остаться в группе нет.');
+    expect(labelsOf(notice)).toEqual([OUTSIDERS_LINK]);
     // Алексей ведёт потоки, Виктор — ментор школы: уведомление им не уходит (Р-11).
     for (const tg of [
       MENTOR_TG,
@@ -320,20 +385,57 @@ describe('группа студентов: вступление и уход (Bri
     expect(organizer().lines()).toHaveLength(1);
   });
 
-  test('вошёл, вышел и вошёл тем же аккаунтом в окне — одно сообщение о постороннем', async () => {
+  test('вошёл, вышел и вошёл тем же аккаунтом: повторный вход после выхода — новый факт, два сообщения о постороннем, а в списке одна строка', async () => {
     const join = () =>
       world.receive(
-        joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+        joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
+          first_name: 'Аскар',
+          username: 'askar_zh',
+        }),
       );
 
     await join();
-    await waitUntil(() => organizer().lines().length > 0);
+    await waitUntil(() => withText(organizer().lines(), OUTSIDER).length > 0);
     await world.receive(
       world.updates.left(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
     );
     await join();
+    await waitUntil(() => withText(organizer().lines(), OUTSIDER).length > 1);
     await Bun.sleep(QUIET_MS);
 
+    expect(withText(organizer().lines(), OUTSIDER)).toHaveLength(2);
+    await organizer().press(OUTSIDERS_LINK);
+    const rows = organizer()
+      .last()
+      .text.split('\n')
+      .filter((line) => line.startsWith('— '));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain('Аскар (@askar_zh)');
+    expect(
+      labelsOf(organizer().last()).filter((label) =>
+        label.startsWith('🚪 Исключить'),
+      ),
+    ).toEqual([EXCLUDE_ASKAR]);
+  });
+
+  test('вошёл и вышел: вышедшего в списке «Участники без основания» нет', async () => {
+    await world.receive(
+      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+    );
+    await waitUntil(() => organizer().lines().length > 0);
+    await world.receive(
+      world.updates.left(STUDENT_GROUP, NEWCOMER_TG, NEWCOMER_TG),
+    );
+
+    await organizer().press(OUTSIDERS_LINK);
+
+    expect(organizer().last().text).toContain(NO_OUTSIDERS);
+    expect(organizer().last().text).not.toContain('Аскар');
+    expect(
+      labelsOf(organizer().last()).filter((label) =>
+        label.startsWith('🚪 Исключить'),
+      ),
+    ).toEqual([]);
     expect(withText(organizer().lines(), OUTSIDER)).toHaveLength(1);
   });
 
@@ -546,5 +648,498 @@ describe('группа студентов: получатель без собе�
       1,
     );
     expect(world.person(MENTOR_TG).lines()).toEqual([]);
+  });
+});
+
+describe('группа студентов: заявки на вход (BridgeWorld)', () => {
+  let world: BridgeWorld;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+
+  /** Заявка Аскара без основания: профиль заведёт регистрация гостя по заявке (В6). */
+  const askarRequests = () =>
+    world.receive(
+      requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
+        first_name: 'Аскар',
+        username: 'askar_zh',
+      }),
+    );
+
+  /** Контроль: заявка постороннего без основания — Организатору одно сообщение. */
+  const controlRequest = async () => {
+    await world.receive(
+      requestedAs(world, STUDENT_GROUP, CONTROL_TG, { first_name: 'Контроль' }),
+    );
+    await waitUntil(() => organizer().lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+  };
+
+  /** Организатор открыл экран заявки по ссылке уведомления. */
+  const openRequest = async () => {
+    await askarRequests();
+    await waitUntil(() => organizer().lines().length > 0);
+    await organizer().press(REQUEST_LINK);
+  };
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-group-requests-e2e', {
+      world: GROUP_WORLD,
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test.each([
+    ['active', ANDREY_TG],
+    ['enrolled', ROOKIE_TG],
+    ['выпускник без выбора «что дальше»', DMITRY_TG],
+  ])(
+    'заявка человека с основанием (%s): бот одобряет сам — ровно один approveChatJoinRequest; организаторам, менторам и самому человеку тишина',
+    async (_, tg) => {
+      await world.receive(world.updates.joinRequest(STUDENT_GROUP, tg));
+      await waitUntil(
+        () => decisionsOf(world, 'approveChatJoinRequest', tg).length > 0,
+      );
+      await Bun.sleep(QUIET_MS);
+
+      expect(decisionsOf(world, 'approveChatJoinRequest', tg)).toHaveLength(1);
+      expect(decisionsOf(world, 'declineChatJoinRequest', tg)).toEqual([]);
+      expect(organizer().lines()).toEqual([]);
+      expect(world.person(MENTOR_TG).lines()).toEqual([]);
+      expect(world.person(tg).lines()).toEqual([]);
+
+      await controlRequest();
+
+      expect(organizer().lines()).toHaveLength(1);
+      expect(organizer().last().text).toContain('Контроль');
+      expect(decisionsOf(world, 'approveChatJoinRequest', CONTROL_TG)).toEqual(
+        [],
+      );
+    },
+  );
+
+  test('заявка без основания: организатору — ровно одно сообщение с именем, ником и ссылкой на экран заявки; Telegram не отвечен, прочим тишина', async () => {
+    await askarRequests();
+    await waitUntil(() => organizer().lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(organizer().lines()).toHaveLength(1);
+    const notice = organizer().last();
+    expect(notice.text).toContain(
+      'Заявка в группу студентов: Аскар (@askar_zh).',
+    );
+    expect(notice.text).toContain(NEED_DECISION);
+    expect(labelsOf(notice)).toEqual([REQUEST_LINK]);
+    expect(decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+    expect(decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+    for (const tg of [
+      MENTOR_TG,
+      MENTOR2_TG,
+      OLD_MENTOR_TG,
+      ANDREY_TG,
+      GUEST_TG,
+      NEWCOMER_TG,
+    ]) {
+      expect(world.person(tg).lines()).toEqual([]);
+    }
+  });
+
+  test('заявка знакомого человека без основания (профиль уже есть): в уведомлении его имя из профиля', async () => {
+    await world.receive(world.updates.joinRequest(STUDENT_GROUP, GUEST_TG));
+    await waitUntil(() => organizer().lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(organizer().lines()).toHaveLength(1);
+    expect(organizer().last().text).toContain(
+      'Заявка в группу студентов: Гость.',
+    );
+  });
+
+  test('повтор того же апдейта заявки — одно сообщение организатору', async () => {
+    const update = requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
+      first_name: 'Аскар',
+    });
+
+    await world.receive(update);
+    await world.receive(update);
+    await waitUntil(() => organizer().lines().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(organizer().lines()).toHaveLength(1);
+  });
+
+  test('человек подал заявку ещё раз, пока первая ждёт, — второго сообщения нет', async () => {
+    await askarRequests();
+    await waitUntil(() => organizer().lines().length > 0);
+    await askarRequests();
+    await Bun.sleep(QUIET_MS);
+
+    expect(organizer().lines()).toHaveLength(1);
+  });
+
+  test.each([
+    ['группа сообщества', COMMUNITY_GROUP],
+    ['бывшая группа потока', OLD_STREAM_GROUP],
+    ['чужая группа', FOREIGN_GROUP],
+  ])(
+    '%s: заявка — бот на неё не отвечает и организатору не пишет; контрольная заявка в группу студентов даёт ровно одно сообщение',
+    async (_, group) => {
+      await world.receive(world.updates.joinRequest(group, ANDREY_TG));
+      await world.receive(world.updates.joinRequest(group, NEWCOMER_TG));
+      await Bun.sleep(QUIET_MS);
+
+      expect(
+        decisionsOf(world, 'approveChatJoinRequest', ANDREY_TG, group),
+      ).toEqual([]);
+      expect(organizer().lines()).toEqual([]);
+
+      await controlRequest();
+
+      expect(organizer().lines()).toHaveLength(1);
+      expect(organizer().last().text).toContain('Контроль');
+    },
+  );
+
+  test('«Принять»: экран заявки с именем, моментом и причиной → approveChatJoinRequest ровно один; на экране итог «принята» без действий; человеку бот не пишет', async () => {
+    await openRequest();
+    const screen = organizer().last();
+
+    expect(screen.text).toContain('Заявка в группу студентов');
+    expect(screen.text).toContain('Аскар (@askar_zh)');
+    expect(screen.text).toContain('Подана: ');
+    expect(screen.text).toContain('Основания войти нет.');
+    expect(labelsOf(screen)).toEqual(
+      expect.arrayContaining([APPROVE, DECLINE]),
+    );
+
+    await organizer().press(APPROVE);
+    await waitUntil(
+      () =>
+        decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG).length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG),
+    ).toHaveLength(1);
+    expect(decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+    expect(organizer().last().text).toContain(APPROVED_LINE);
+    expect(labelsOf(organizer().last())).not.toContain(APPROVE);
+    expect(labelsOf(organizer().last())).not.toContain(DECLINE);
+    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+  });
+
+  test('«Отклонить»: сначала подтверждение, Telegram не тронут; «Нет» — заявка ждёт, «Да» — declineChatJoinRequest ровно один, итог «отклонена», человеку бот не пишет', async () => {
+    await openRequest();
+
+    await organizer().press(DECLINE);
+
+    expect(organizer().last().text).toContain('Отклонить заявку?');
+    expect(labelsOf(organizer().last())).toEqual(
+      expect.arrayContaining(['Да', 'Нет']),
+    );
+    expect(decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+
+    await organizer().press('Нет');
+    await Bun.sleep(QUIET_MS);
+
+    expect(decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+    expect(labelsOf(organizer().last())).toEqual(
+      expect.arrayContaining([APPROVE, DECLINE]),
+    );
+
+    await organizer().press(DECLINE);
+    await organizer().press('Да');
+    await waitUntil(
+      () =>
+        decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG).length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG),
+    ).toHaveLength(1);
+    expect(decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG)).toEqual(
+      [],
+    );
+    expect(organizer().last().text).toContain(DECLINED_LINE);
+    expect(labelsOf(organizer().last())).not.toContain(APPROVE);
+    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+  });
+
+  test('после отказа человек подал новую заявку — организатору второе сообщение: отказ не блокирует новую заявку', async () => {
+    await openRequest();
+    await organizer().press(DECLINE);
+    await organizer().press('Да');
+    await waitUntil(
+      () =>
+        decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG).length > 0,
+    );
+
+    await askarRequests();
+    await waitUntil(
+      () => withText(organizer().lines(), NEED_DECISION).length > 1,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(withText(organizer().lines(), NEED_DECISION)).toHaveLength(2);
+  });
+});
+
+describe('группа студентов: два организатора и роли (BridgeWorld)', () => {
+  let world: BridgeWorld;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-group-dual-e2e', {
+      world: DUAL_WORLD,
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('заявка без основания: Алексей — и ментор, и организатор — получает ровно одно сообщение, Организатор — одно, второй ментор — ничего', async () => {
+    await world.receive(
+      requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+    );
+    await waitUntil(
+      () =>
+        world.person(MENTOR_TG).lines().length > 0 &&
+        world.person(ORGANIZER_TG).lines().length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(world.person(MENTOR_TG).lines()).toHaveLength(1);
+    expect(world.person(ORGANIZER_TG).lines()).toHaveLength(1);
+    expect(world.person(MENTOR2_TG).lines()).toEqual([]);
+  });
+
+  test('вошёл в обход: Алексей с двумя ролями — одно сообщение, Организатор — одно', async () => {
+    await world.receive(
+      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+    );
+    await waitUntil(
+      () =>
+        world.person(MENTOR_TG).lines().length > 0 &&
+        world.person(ORGANIZER_TG).lines().length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(withText(world.person(MENTOR_TG).lines(), OUTSIDER)).toHaveLength(1);
+    expect(world.person(MENTOR_TG).lines()).toHaveLength(1);
+    expect(world.person(ORGANIZER_TG).lines()).toHaveLength(1);
+  });
+});
+
+describe('группа студентов: исключение постороннего (BridgeWorld)', () => {
+  let world: BridgeWorld;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+
+  /** Аскар вошёл в обход; организатор открыл «Участники без основания» по ссылке уведомления. */
+  const openOutsiders = async () => {
+    await world.receive(
+      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
+        first_name: 'Аскар',
+        username: 'askar_zh',
+      }),
+    );
+    await waitUntil(() => organizer().lines().length > 0);
+    await organizer().press(OUTSIDERS_LINK);
+  };
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-group-exclude-e2e', {
+      world: GROUP_WORLD,
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('экран со строкой «— Аскар (@askar_zh), вошёл …» и кнопкой «🚪 Исключить: Аскар»; подтверждение «Да» — бан и сразу разбан человека в группе студентов; список пуст; человеку бот не пишет', async () => {
+    await openOutsiders();
+    const screen = organizer().last();
+
+    expect(screen.text).toContain('Участники без основания');
+    expect(screen.text).toMatch(
+      /— Аскар \(@askar_zh\), вошёл \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/,
+    );
+    expect(labelsOf(screen)).toContain(EXCLUDE_ASKAR);
+
+    await organizer().press(EXCLUDE_ASKAR);
+
+    expect(organizer().last().text).toContain(
+      'Исключить участника из группы студентов?',
+    );
+    expect(
+      exclusionsOf(world, 'banChatMember', STUDENT_GROUP, NEWCOMER_TG),
+    ).toEqual([]);
+
+    await organizer().press('Да');
+    await waitUntil(
+      () =>
+        exclusionsOf(world, 'unbanChatMember', STUDENT_GROUP, NEWCOMER_TG)
+          .length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      exclusionsOf(world, 'banChatMember', STUDENT_GROUP, NEWCOMER_TG),
+    ).toHaveLength(1);
+    expect(
+      exclusionsOf(world, 'unbanChatMember', STUDENT_GROUP, NEWCOMER_TG),
+    ).toHaveLength(1);
+    const methods = world.api.journal.map((call) => call.method);
+    expect(methods.indexOf('banChatMember')).toBeLessThan(
+      methods.indexOf('unbanChatMember'),
+    );
+    expect(organizer().last().text).toContain(NO_OUTSIDERS);
+    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
+  });
+
+  test('«Нет» в подтверждении — человек остаётся в списке, Telegram не тронут', async () => {
+    await openOutsiders();
+
+    await organizer().press(EXCLUDE_ASKAR);
+    await organizer().press('Нет');
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      exclusionsOf(world, 'banChatMember', STUDENT_GROUP, NEWCOMER_TG),
+    ).toEqual([]);
+    expect(labelsOf(organizer().last())).toContain(EXCLUDE_ASKAR);
+  });
+});
+
+describe('группа студентов: ошибка Telegram не ломает команду домена (BridgeWorld)', () => {
+  let world: BridgeWorld;
+
+  const organizer = () => world.person(ORGANIZER_TG);
+
+  const requestAndOpen = async () => {
+    await world.receive(
+      requestedAs(world, STUDENT_GROUP, NEWCOMER_TG, {
+        first_name: 'Аскар',
+        username: 'askar_zh',
+      }),
+    );
+    await waitUntil(() => organizer().lines().length > 0);
+    await organizer().press(REQUEST_LINK);
+  };
+
+  const joinAndOpen = async () => {
+    await world.receive(
+      joinedAs(world, STUDENT_GROUP, NEWCOMER_TG, { first_name: 'Аскар' }),
+    );
+    await waitUntil(() => organizer().lines().length > 0);
+    await organizer().press(OUTSIDERS_LINK);
+  };
+
+  /** После сбоя: пакет записал `warn` (без человека и id), ошибок в журнале нет. */
+  const expectOnlyWarn = () => {
+    expect(refusalWarns(world).length).toBeGreaterThan(0);
+    expect(
+      world.logger.records.some((record) => record.level === 'error'),
+    ).toBe(false);
+    expect(JSON.stringify(refusalWarns(world))).not.toContain(
+      String(NEWCOMER_TG),
+    );
+  };
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-group-telegram-failure-e2e', {
+      world: GROUP_WORLD,
+    });
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test.each([
+    [400, 'Bad Request: USER_ALREADY_PARTICIPANT'],
+    [403, 'Forbidden: not enough rights to invite users'],
+  ])(
+    '«Принять», Telegram отвечает %i: команда выполнена — на экране итог «принята», решение записано; пакет пишет warn',
+    async (error_code, description) => {
+      await requestAndOpen();
+      world.api.failOn('approveChatJoinRequest', { error_code, description });
+
+      await organizer().press(APPROVE);
+      await waitUntil(
+        () =>
+          decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG).length > 0,
+      );
+      await Bun.sleep(QUIET_MS);
+
+      expect(
+        decisionsOf(world, 'approveChatJoinRequest', NEWCOMER_TG),
+      ).toHaveLength(1);
+      expect(organizer().last().text).toContain(APPROVED_LINE);
+      expectOnlyWarn();
+    },
+  );
+
+  test('«Отклонить», Telegram отвечает 400: команда выполнена — на экране итог «отклонена»; пакет пишет warn', async () => {
+    await requestAndOpen();
+    world.api.failOn('declineChatJoinRequest', {
+      error_code: 400,
+      description: 'Bad Request: HIDE_REQUESTER_MISSING',
+    });
+
+    await organizer().press(DECLINE);
+    await organizer().press('Да');
+    await waitUntil(
+      () =>
+        decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG).length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      decisionsOf(world, 'declineChatJoinRequest', NEWCOMER_TG),
+    ).toHaveLength(1);
+    expect(organizer().last().text).toContain(DECLINED_LINE);
+    expectOnlyWarn();
+  });
+
+  test('«Исключить», Telegram отвечает 400 на бан: команда выполнена — строка исчезла, список пуст; разбан не вызван; пакет пишет warn', async () => {
+    await joinAndOpen();
+    world.api.failOn('banChatMember', {
+      error_code: 400,
+      description: 'Bad Request: user is an administrator of the chat',
+    });
+
+    await organizer().press(EXCLUDE_ASKAR);
+    await organizer().press('Да');
+    await waitUntil(
+      () =>
+        exclusionsOf(world, 'banChatMember', STUDENT_GROUP, NEWCOMER_TG)
+          .length > 0,
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect(
+      exclusionsOf(world, 'banChatMember', STUDENT_GROUP, NEWCOMER_TG),
+    ).toHaveLength(1);
+    expect(
+      exclusionsOf(world, 'unbanChatMember', STUDENT_GROUP, NEWCOMER_TG),
+    ).toEqual([]);
+    expect(organizer().last().text).toContain(NO_OUTSIDERS);
+    expectOnlyWarn();
   });
 });

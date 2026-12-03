@@ -2,17 +2,20 @@ import { StreamsUiModuleDef } from '@u7-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { StreamCatalogView } from './browse-streams/stream-catalog.view';
 import { StreamNextView } from './choose-next/stream-next.view';
+import { GroupRequestView } from './decide-group-join/group-request.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
 import { CandidateNoticeView } from './manage-stream/candidate-notice.view';
 import { RemoveCandidateView } from './manage-stream/remove-candidate.view';
 import { StudentGroupLeftView } from './manage-stream/student-group-left.view';
-import { StudentGroupOutsiderView } from './manage-stream/student-group-outsider.view';
 import { StudentLeftView } from './manage-stream/student-left.view';
 import { StudentRemovedView } from './manage-stream/student-removed.view';
 import { StudyStalledView } from './manage-stream/study-stalled.view';
 import { StreamCreateView } from './new-stream/stream-create.view';
 import { StreamModulePickView } from './new-stream/stream-module-pick.view';
+import { GroupOutsidersView } from './review-outsiders/group-outsiders.view';
+import { GroupJoinRequestView } from './student-group/group-join-request.view';
+import { StudentGroupOutsiderView } from './student-group/student-group-outsider.view';
 import { ProgramLessonView } from './view-stream/program-lesson.view';
 import { ProgramProjectView } from './view-stream/program-project.view';
 import { ProgramStepView } from './view-stream/program-step.view';
@@ -44,5 +47,8 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StreamModulePickView,
   StreamCreateView,
   StreamNextView,
+  GroupRequestView,
+  GroupOutsidersView,
+  GroupJoinRequestView,
   // gen:views
 ]);

@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import {
   AcceptGroupJoinUcDef,
+  AcceptGroupLeaveUcDef,
+  AcceptOutsiderLeaveUcDef,
+  GroupParticipantEvents,
   ListGroupExclusionsUcDef,
+  ListJoinApprovalsUcDef,
+  ListJoinDeclinesUcDef,
+  ListOutsiderExclusionsUcDef,
+  RequestGroupJoinUcDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
@@ -11,39 +18,88 @@ import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group
 // Манифест группы студентов и общий манифест графа: у приложения один объект
 // `ChatAppSpec.community` (D-UI-60), исполнителей в оболочке два — школьный и
 // группы студентов (D-UI-59); объединение = школа + студенты, объекты те же.
+// Ф5.2: к `joined` и `left` добавлены `requested` и второй `left`
+// (участник группы), реакции `approve`, `decline` и `exclude` постороннего.
+// Находим по имени, а не по месту: порядок записей манифеста тест не фиксирует.
 
-describe('манифест группы студентов', () => {
-  test('сигналы: вступление (посторонний — чужой, strangers) и уход, вход — человек из сигнала', () => {
-    const [joined, left] = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals ?? [];
+const signal = (name: string) =>
+  (OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals ?? []).find(
+    (one) => one.name === name,
+  );
 
-    expect(joined).toMatchObject({
+const reaction = (name: string) =>
+  (OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? []).find(
+    (one) => one.name === name,
+  );
+
+describe('манифест группы студентов — сигналы', () => {
+  test('studentJoined: вступление → acceptGroupJoin участника, вход — человек из сигнала; strangers снят (человека регистрирует TelegramGuests)', () => {
+    expect(signal('studentJoined')).toMatchObject({
       name: 'studentJoined',
       signal: 'joined',
       uc: AcceptGroupJoinUcDef,
       input: { userId: 'person' },
-      strangers: true,
     });
-    expect(left).toMatchObject({
-      name: 'studentLeft',
-      signal: 'left',
-      input: { userId: 'person' },
-    });
-    expect(left?.strangers).toBeUndefined();
-    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals).toHaveLength(2);
+    expect(signal('studentJoined')?.strangers).toBeUndefined();
   });
 
-  test('реакция studentExclusion: student.abandoned → список исключаемых → exclude группы студентов', () => {
-    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.[0]).toMatchObject({
+  test('studentJoinRequested: заявка (requested) → requestGroupJoin, вход — человек из сигнала; strangers снят', () => {
+    expect(signal('studentJoinRequested')).toMatchObject({
+      name: 'studentJoinRequested',
+      signal: 'requested',
+      uc: RequestGroupJoinUcDef,
+      input: { userId: 'person' },
+    });
+    expect(signal('studentJoinRequested')?.strangers).toBeUndefined();
+  });
+
+  test('studentLeft: уход (left) → acceptGroupLeave студента, как раньше', () => {
+    expect(signal('studentLeft')).toMatchObject({
+      name: 'studentLeft',
+      signal: 'left',
+      uc: AcceptGroupLeaveUcDef,
+      input: { userId: 'person' },
+    });
+    expect(signal('studentLeft')?.strangers).toBeUndefined();
+  });
+
+  test('studentOutsiderLeft: тот же уход (left) → acceptOutsiderLeave участника: вышедшего убирают из «Участников без основания»', () => {
+    expect(signal('studentOutsiderLeft')).toMatchObject({
+      name: 'studentOutsiderLeft',
+      signal: 'left',
+      uc: AcceptOutsiderLeaveUcDef,
+      input: { userId: 'person' },
+    });
+    expect(signal('studentOutsiderLeft')?.strangers).toBeUndefined();
+  });
+
+  test('сигналов ровно четыре, и ни у одного нет strangers: опознанность гарантирует регистрация гостя', () => {
+    const signals = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals ?? [];
+
+    expect(signals.map((one) => one.name).toSorted()).toEqual([
+      'studentJoinRequested',
+      'studentJoined',
+      'studentLeft',
+      'studentOutsiderLeft',
+    ]);
+    for (const one of signals) expect(one.strangers).toBeUndefined();
+  });
+});
+
+describe('манифест группы студентов — реакции', () => {
+  test('studentExclusion: student.abandoned → список исключаемых → exclude группы студентов', () => {
+    expect(reaction('studentExclusion')).toMatchObject({
       name: 'studentExclusion',
       event: StudentEvents.abandoned,
+      uc: ListGroupExclusionsUcDef,
       input: { studentId: 'studentId' },
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     });
   });
 
-  test('реакция studentPreferenceExclusion: student.nextPreferenceChosen → тот же UC и вход → тот же exclude и цели', () => {
-    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.[1]).toMatchObject({
+  test('studentPreferenceExclusion: student.nextPreferenceChosen → тот же UC и вход → тот же exclude и цели', () => {
+    expect(reaction('studentPreferenceExclusion')).toMatchObject({
       name: 'studentPreferenceExclusion',
       event: StudentEvents.nextPreferenceChosen,
       uc: ListGroupExclusionsUcDef,
@@ -51,6 +107,51 @@ describe('манифест группы студентов', () => {
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     });
+  });
+
+  test.each([
+    [
+      'groupJoinApproval',
+      GroupParticipantEvents.joinApproved,
+      ListJoinApprovalsUcDef,
+      'approve',
+    ],
+    [
+      'groupJoinDecline',
+      GroupParticipantEvents.joinDeclined,
+      ListJoinDeclinesUcDef,
+      'decline',
+    ],
+    [
+      'outsiderExclusion',
+      GroupParticipantEvents.outsiderExcluded,
+      ListOutsiderExclusionsUcDef,
+      'exclude',
+    ],
+  ] as const)(
+    'реакция %s: событие участника → его query → своя операция над человеком из состояния (person — из цели, не из входа)',
+    (name, event, uc, operation) => {
+      expect(reaction(name)).toMatchObject({
+        name,
+        event,
+        uc,
+        input: { participantId: 'participantId' },
+        operation,
+        targets: { community: 'community', person: 'person' },
+      });
+    },
+  );
+
+  test('реакций ровно пять: две прежних и три по решениям организатора', () => {
+    const reactions = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? [];
+
+    expect(reactions.map((one) => one.name).toSorted()).toEqual([
+      'groupJoinApproval',
+      'groupJoinDecline',
+      'outsiderExclusion',
+      'studentExclusion',
+      'studentPreferenceExclusion',
+    ]);
   });
 });
 
@@ -79,21 +180,28 @@ describe('OPEN_SCHOOL_COMMUNITIES: объединение для графа', ()
     });
   });
 
-  test('имена сигналов и реакций в объединении уникальны', () => {
+  test('имена сигналов и реакций в объединении уникальны (CH-03)', () => {
     const names = [
       ...(OPEN_SCHOOL_COMMUNITIES.signals ?? []),
       ...(OPEN_SCHOOL_COMMUNITIES.reactions ?? []),
     ].map((one) => one.name);
 
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual([
-      'joined',
-      'botAdded',
-      'left',
-      'studentJoined',
-      'studentLeft',
-      'studentExclusion',
-      'studentPreferenceExclusion',
-    ]);
+    expect(names.toSorted()).toEqual(
+      [
+        'joined',
+        'botAdded',
+        'left',
+        'studentJoined',
+        'studentJoinRequested',
+        'studentLeft',
+        'studentOutsiderLeft',
+        'studentExclusion',
+        'studentPreferenceExclusion',
+        'groupJoinApproval',
+        'groupJoinDecline',
+        'outsiderExclusion',
+      ].toSorted(),
+    );
   });
 });

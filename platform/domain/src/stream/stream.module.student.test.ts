@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { normalize } from 'dmg-core/graph';
 import * as contract from './contract';
-import { StreamModuleDef } from './contract';
+import {
+  GetGroupJoinRequestUcDef,
+  ListGroupOutsidersUcDef,
+  StreamModuleDef,
+} from './contract';
 
 const STUDENT_UC = [
   'enrollStudent',
@@ -68,6 +72,11 @@ describe('StreamModuleDef — состав', () => {
       reactions: [],
       jobs: ['inactivitySweep'],
     });
+  });
+
+  it('чтения экранов организатора видны UI (UI-11, Ф5.2): заявка и список посторонних', () => {
+    expect(GetGroupJoinRequestUcDef.visible).toBe(true);
+    expect(ListGroupOutsidersUcDef.visible).toBe(true);
   });
 
   it('контракт не экспортирует классы и DQS (D-45)', () => {

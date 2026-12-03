@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
+import { GroupOutsidersScreenDef } from '@u7-scl/ui';
 import { CoreErrors, err, ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,
@@ -9,12 +10,15 @@ import {
 } from '../streams-world.test-kit';
 import { StudentGroupOutsiderNotificationCode } from './student-group-outsider.ncode';
 
-// Код уведомления организаторам «Посторонний в группе студентов» (событие
-// `outsiderJoined` участника группы, Ф5.1): имя и ник вступившего — из
-// профиля, который заводит регистрация гостя; читается от имени получателя.
-// Получателей решает `listSchoolOrganizers` (тест — `list-school-organizers.uc.test.ts`),
-// участник в событии всегда опознан — `userId` обязателен. Нет профиля — данные
-// без имени (текст — только факт вступления). Тексты закреплены снимками примеров.
+// Код уведомления организаторам «Участник без основания» (событие
+// `outsiderJoined` участника группы): имя и ник вступившего — из профиля,
+// который заводит регистрация гостя; читается от имени получателя. Ссылка —
+// список «Участники без основания» (без параметров: за уведомлением может
+// прийти сразу несколько). Получателей решает `listSchoolOrganizers` (тест —
+// `list-school-organizers.uc.test.ts`), участник в событии всегда опознан —
+// `userId` обязателен. Нет профиля — данные без имени (текст — только факт
+// вступления). Тексты — `student-group-outsider.view.test.ts` и снимки примеров.
+// Перенос из `manage-stream/` (Ф5.2): ветки данных те же, добавлена ссылка.
 
 const PARTICIPANT = '00000000-0000-4000-8000-0000000c0001';
 const NICK = 'askar_zh';
@@ -81,5 +85,13 @@ describe('studentGroupOutsider — данные', () => {
     const result = await code.load({ payload, read: stub.read });
 
     expect(result).toEqual(err(refused));
+  });
+});
+
+describe('studentGroupOutsider — ссылка', () => {
+  test('одна ссылка — экран «Участники без основания» без параметров', () => {
+    expect(code.links(undefined, payload)).toEqual([
+      GroupOutsidersScreenDef.at({}),
+    ]);
   });
 });

@@ -1,5 +1,8 @@
 import {
   CandidateNoticeNotificationDef,
+  GroupJoinRequestNotificationDef,
+  GroupOutsidersScreenDef,
+  GroupRequestScreenDef,
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
@@ -136,7 +139,7 @@ export const streamsCodes = (): CodeLoaders =>
       StudentGroupOutsiderNotificationDef,
       async () =>
         new (
-          await import('./manage-stream/student-group-outsider.ncode')
+          await import('./student-group/student-group-outsider.ncode')
         ).StudentGroupOutsiderNotificationCode(),
     ),
     CodeLoader.notification(
@@ -166,6 +169,27 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./choose-next/stream-next.scode')
         ).StreamNextScreenCode(),
+    ),
+    CodeLoader.screen(
+      GroupRequestScreenDef,
+      async () =>
+        new (
+          await import('./decide-group-join/group-request.scode')
+        ).GroupRequestScreenCode(),
+    ),
+    CodeLoader.screen(
+      GroupOutsidersScreenDef,
+      async () =>
+        new (
+          await import('./review-outsiders/group-outsiders.scode')
+        ).GroupOutsidersScreenCode(),
+    ),
+    CodeLoader.notification(
+      GroupJoinRequestNotificationDef,
+      async () =>
+        new (
+          await import('./student-group/group-join-request.ncode')
+        ).GroupJoinRequestNotificationCode(),
     ),
     // gen:codes
   ]);

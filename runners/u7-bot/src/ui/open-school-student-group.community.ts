@@ -1,16 +1,24 @@
 import {
   AcceptGroupJoinUcDef,
   AcceptGroupLeaveUcDef,
+  AcceptOutsiderLeaveUcDef,
+  GroupParticipantEvents,
   ListGroupExclusionsUcDef,
+  ListJoinApprovalsUcDef,
+  ListJoinDeclinesUcDef,
+  ListOutsiderExclusionsUcDef,
+  RequestGroupJoinUcDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import type { ChatCommunitySpec } from 'dmg-ui/chat-ui';
 
 /**
  * Манифест сообщества «группа студентов школы», отдельный от школьного: сигнал
- * `joined`/`left` вызывает все манифесты своего вида с одним ключом, а ключ
- * `students` школьным UC не подходит. Объект один — для `Communities` и графа
- * (D-UI-60). Незнакомого до сигнала регистрирует `TelegramGuests`.
+ * `joined`/`left`/`requested` вызывает все манифесты своего вида с одним
+ * ключом, а ключ `students` школьным UC не подходит. Объект один — для
+ * `Communities` и графа (D-UI-60). Человека до сигнала регистрирует
+ * `TelegramGuests` (вступившего и подавшего заявку), поэтому `strangers` у
+ * сигналов нет.
  *
  * @see open-school-communities.ts — почему исполнителей два (D-UI-59)
  */
@@ -20,11 +28,19 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       name: 'studentJoined',
       label: 'Участник вступил в группу студентов',
       description:
-        'Вступление в группу студентов: постороннему (не студенту идущего потока) уходит событие ментору, студенту — ничего.',
+        'Вступление в группу студентов: с основанием — тишина, без основания и без решения организатора — уведомление организаторам об участнике без основания.',
       signal: 'joined',
       uc: AcceptGroupJoinUcDef,
       input: { userId: 'person' },
-      strangers: true,
+    },
+    {
+      name: 'studentJoinRequested',
+      label: 'Заявка на вступление в группу студентов',
+      description:
+        'Заявка в группу студентов: с основанием бот одобряет её сам, без основания — организаторам уходит заявка на решение.',
+      signal: 'requested',
+      uc: RequestGroupJoinUcDef,
+      input: { userId: 'person' },
     },
     {
       name: 'studentLeft',
@@ -33,6 +49,15 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
         'Уход из группы студентов: у живой записи студента публикуется событие для ментора его потока.',
       signal: 'left',
       uc: AcceptGroupLeaveUcDef,
+      input: { userId: 'person' },
+    },
+    {
+      name: 'studentOutsiderLeft',
+      label: 'Участник без основания вышел из группы студентов',
+      description:
+        'Уход из группы студентов: вышедшего убирают из списка «Участников без основания».',
+      signal: 'left',
+      uc: AcceptOutsiderLeaveUcDef,
       input: { userId: 'person' },
     },
   ],
@@ -56,6 +81,39 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       event: StudentEvents.nextPreferenceChosen,
       uc: ListGroupExclusionsUcDef,
       input: { studentId: 'studentId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    },
+    {
+      name: 'groupJoinApproval',
+      label: 'Одобрить заявку в группу студентов',
+      description:
+        'Заявка одобрена по основанию или организатором — бот одобряет заявку в Telegram. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+      event: GroupParticipantEvents.joinApproved,
+      uc: ListJoinApprovalsUcDef,
+      input: { participantId: 'participantId' },
+      operation: 'approve',
+      targets: { community: 'community', person: 'person' },
+    },
+    {
+      name: 'groupJoinDecline',
+      label: 'Отклонить заявку в группу студентов',
+      description:
+        'Организатор отклонил заявку — бот отклоняет её в Telegram и ничего не пишет человеку. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+      event: GroupParticipantEvents.joinDeclined,
+      uc: ListJoinDeclinesUcDef,
+      input: { participantId: 'participantId' },
+      operation: 'decline',
+      targets: { community: 'community', person: 'person' },
+    },
+    {
+      name: 'outsiderExclusion',
+      label: 'Исключить участника без основания из группы студентов',
+      description:
+        'Организатор исключил участника без основания — бот исключает его из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+      event: GroupParticipantEvents.outsiderExcluded,
+      uc: ListOutsiderExclusionsUcDef,
+      input: { participantId: 'participantId' },
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     },

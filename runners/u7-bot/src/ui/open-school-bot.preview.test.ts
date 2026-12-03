@@ -5,6 +5,9 @@ import {
   CandidateNoticeNotificationDef,
   CourseCardScreenDef,
   CourseWishScreenDef,
+  GroupJoinRequestNotificationDef,
+  GroupOutsidersScreenDef,
+  GroupRequestScreenDef,
   LessonCardScreenDef,
   MentorInvitedNotificationDef,
   ModuleCardScreenDef,
@@ -245,6 +248,14 @@ describe('снимки примеров экранов набора', () => {
     [RemoveCandidateScreenDef, 'alreadyGone'],
     [RemoveCandidateScreenDef, 'noName'],
     [RemoveCandidateScreenDef, 'long'],
+    [GroupRequestScreenDef, 'pending'],
+    [GroupRequestScreenDef, 'noProfile'],
+    [GroupRequestScreenDef, 'approved'],
+    [GroupRequestScreenDef, 'declined'],
+    [GroupRequestScreenDef, 'long'],
+    [GroupOutsidersScreenDef, 'list'],
+    [GroupOutsidersScreenDef, 'empty'],
+    [GroupOutsidersScreenDef, 'long'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -284,6 +295,11 @@ describe('снимки примеров уведомлений набора', ()
     [StudentGroupOutsiderNotificationDef, 'noProfile'],
     [StudentGroupOutsiderNotificationDef, 'long'],
     [StudentGroupOutsiderNotificationDef, 'markdown'],
+    [GroupJoinRequestNotificationDef, 'request'],
+    [GroupJoinRequestNotificationDef, 'noNick'],
+    [GroupJoinRequestNotificationDef, 'noProfile'],
+    [GroupJoinRequestNotificationDef, 'long'],
+    [GroupJoinRequestNotificationDef, 'markdown'],
     [StudentGroupLeftNotificationDef, 'left'],
     [StudentGroupLeftNotificationDef, 'noName'],
     [StudentGroupLeftNotificationDef, 'long'],
@@ -294,6 +310,81 @@ describe('снимки примеров уведомлений набора', ()
       expect(preview().notification(def, example)).toMatchSnapshot();
     });
   }
+});
+
+describe('группа студентов (Ф5.2) — примеры и точечные проверки', () => {
+  test.each([
+    ['groupRequest', GroupRequestScreenDef],
+    ['groupOutsiders', GroupOutsidersScreenDef],
+    ['groupJoinRequest', GroupJoinRequestNotificationDef],
+    ['studentGroupOutsider', StudentGroupOutsiderNotificationDef],
+  ] as const)(
+    '%s: есть пример «long» — длинные имя и ник отдельным примером (CH-01)',
+    (_, def) => {
+      expect(Object.keys(def.examples ?? {})).toContain('long');
+    },
+  );
+
+  test('заявка ждёт решения: показаны «✅ Принять» и «❌ Отклонить», причина «Основания войти нет.»', async () => {
+    const text = await preview().screen(GroupRequestScreenDef, 'pending');
+
+    expect(text).toContain('Основания войти нет.');
+    expect(text).toContain('[✅ Принять] [❌ Отклонить]');
+  });
+
+  test.each([
+    ['approved', '✅ Заявка принята: человек в группе студентов.'],
+    ['declined', '❌ Заявка отклонена: в группу человек не войдёт.'],
+  ])(
+    'заявка в примере «%s»: строка итога есть, действий «Принять» и «Отклонить» нет',
+    async (example, label) => {
+      const text = await preview().screen(GroupRequestScreenDef, example);
+
+      expect(text).toContain(label);
+      expect(text).not.toContain('Принять');
+      expect(text).not.toContain('Отклонить');
+    },
+  );
+
+  test('«Участники без основания», пример «list»: у каждой строки своя кнопка «🚪 Исключить: …», пояснение про исключение есть', async () => {
+    const text = await preview().screen(GroupOutsidersScreenDef, 'list');
+
+    expect(text.match(/\[🚪 Исключить: [^\]]+\]/g)?.length).toBeGreaterThan(1);
+    expect(text).toContain(
+      'Исключение выводит из группы: вернуться человек сможет по ссылке с заявкой.',
+    );
+  });
+
+  test('«Участники без основания», пример «empty»: «✅ Участников без основания нет.», кнопок исключения нет', async () => {
+    const text = await preview().screen(GroupOutsidersScreenDef, 'empty');
+
+    expect(text).toContain('✅ Участников без основания нет.');
+    expect(text).not.toContain('🚪 Исключить');
+  });
+
+  test('уведомление «Участник без основания», пример «outsider»: тексты ux дословно', () => {
+    expect(
+      preview().notification(StudentGroupOutsiderNotificationDef, 'outsider'),
+    ).toBe(
+      '⚠️ В группу студентов вошёл участник без основания: Аскар Жумабаев (@askar_zh).\nОснований остаться в группе нет.',
+    );
+  });
+
+  test('уведомление «Участник без основания», пример «noProfile»: первая строка без имени', () => {
+    expect(
+      preview().notification(StudentGroupOutsiderNotificationDef, 'noProfile'),
+    ).toBe(
+      '⚠️ В группу студентов вошёл участник без основания.\nОснований остаться в группе нет.',
+    );
+  });
+
+  test('уведомление «Заявка в группу студентов», пример «noProfile»: первая строка без имени, вторая — решение нужно', () => {
+    expect(
+      preview().notification(GroupJoinRequestNotificationDef, 'noProfile'),
+    ).toBe(
+      '🙋 Заявка в группу студентов.\nОснования войти нет — нужно решение.',
+    );
+  });
 });
 
 describe('хаб школы — представление', () => {

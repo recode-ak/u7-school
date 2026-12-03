@@ -1,26 +1,64 @@
+import { F } from 'dmg-core';
 import * as v from 'valibot';
 
 /**
- * Имя вступившего в группу студентов. Профиль заводит регистрация гостя
- * (`TelegramGuests`); профиля нет — поля нет, и представление пишет текст без
- * имени. Ник — отдельное поле: он тоже необязателен.
+ * Имя человека группы студентов (подавший заявку, вошедший без основания).
+ * Профиль заводит регистрация гостя (`TelegramGuests`); профиля нет — поля
+ * нет, и представление пишет текст без имени. Ник — отдельное поле: он тоже
+ * необязателен.
  */
-export const OutsiderName = v.optional(
+export const GroupMemberName = v.optional(
   v.pipe(
     v.string(),
-    v.description('Имя вступившего; профиль не заведён — поля нет'),
+    v.description('Имя человека; профиль не заведён — поля нет'),
   ),
 );
 
-/** Ник вступившего (`@username`): нет в профиле — поля нет, скобок в тексте нет. */
-export const OutsiderNick = v.optional(
-  v.pipe(
-    v.string(),
-    v.description('Ник вступившего; нет в профиле — поля нет'),
-  ),
+/** Ник человека (`@username`): нет в профиле — поля нет, скобок в тексте нет. */
+export const GroupMemberNick = v.optional(
+  v.pipe(v.string(), v.description('Ник человека; нет в профиле — поля нет')),
 );
 
-/** Ник вступившего в примерах: проверка длины сообщения (CH-01). */
+/** Статус заявки в данных экрана: ждёт решения, принята или отклонена. */
+export const GroupRequestStatus = v.picklist([
+  'pending',
+  'approved',
+  'declined',
+]);
+
+/** Поля данных экрана заявки в группу студентов. */
+export const GroupRequestFields = {
+  name: GroupMemberName,
+  nick: GroupMemberNick,
+  requestedAt: F.timestamp('подачи заявки'),
+  status: GroupRequestStatus,
+  decisionLabel: v.optional(
+    v.pipe(
+      v.string(),
+      v.description('Строка итога решённой заявки; ждёт решения — поля нет'),
+    ),
+  ),
+};
+
+/** Строка списка «Участников без основания». */
+export const GroupOutsiderRow = v.object({
+  participantId: F.uuid('участника группы'),
+  label: v.pipe(
+    v.string(),
+    v.description('Готовая подпись кнопки строки «🚪 Исключить: <имя>»'),
+  ),
+  name: GroupMemberName,
+  nick: GroupMemberNick,
+  since: F.timestamp('входа в группу'),
+});
+
+/** Строки итога решённой заявки: их ставит код экрана по статусу. */
+export const GROUP_REQUEST_TEXTS = {
+  approved: '✅ Заявка принята: человек в группе студентов.',
+  declined: '❌ Заявка отклонена: в группу человек не войдёт.',
+} as const;
+
+/** Ник в примерах: проверка длины сообщения (CH-01). */
 export const LONG_NICK = 'askar_zhumabaev_uralsk_school_2026';
 
 /** Имя со спецсимволами MarkdownV2 (`_`, `*`, `[`, `]`) — проверка экранирования. */
@@ -29,8 +67,18 @@ export const MARKDOWN_NAME = 'Иван_Петров*Студентов[1]';
 /** Ник со спецсимволом MarkdownV2 (`_`) — проверка экранирования. */
 export const MARKDOWN_NICK = 'ivan_petrov_student';
 
-/** Имя и ник вступившего в примерах уведомлений группы студентов. */
+/** Имя и ник человека в примерах уведомлений и экранов группы студентов. */
 export const STUDENT_GROUP_EXAMPLE = {
   name: 'Аскар Жумабаев',
   nick: 'askar_zh',
+} as const;
+
+/** Участники и моменты в примерах (UTC): 02.12.2026 09:35 и 03.12.2026 04:10. */
+export const GROUP_EXAMPLE_IDS = {
+  participant: '00000000-0000-4000-8000-0000000f0001',
+  second: '00000000-0000-4000-8000-0000000f0002',
+} as const;
+export const GROUP_EXAMPLE_AT = {
+  first: Date.UTC(2026, 11, 2, 9, 35),
+  second: Date.UTC(2026, 11, 3, 4, 10),
 } as const;

@@ -16,6 +16,7 @@ export const ApproveJoinRequestUcDef = UseCaseDef.define({
   description:
     'Организатор школы одобряет ждущую заявку: человек остаётся в группе студентов по решению организатора.',
   type: 'command',
+  visible: true,
   aggregate: GroupParticipantArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

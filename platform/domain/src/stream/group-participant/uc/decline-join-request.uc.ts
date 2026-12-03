@@ -16,6 +16,7 @@ export const DeclineJoinRequestUcDef = UseCaseDef.define({
   description:
     'Организатор школы отклоняет ждущую заявку: в группу человек не попадает, повторить заявку он может.',
   type: 'command',
+  visible: true,
   aggregate: GroupParticipantArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

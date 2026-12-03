@@ -1,0 +1,35 @@
+import { GroupOutsidersScreenDef } from '@u7-scl/ui';
+import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { GroupMoment } from '../student-group/group-moment';
+import { GroupPerson } from '../student-group/group-person';
+
+const HEAD = '🚪 Участники без основания';
+const EMPTY = '✅ Участников без основания нет.';
+const NOTE =
+  'Исключение выводит из группы: вернуться человек сможет по ссылке с заявкой.';
+
+/**
+ * «Участники без основания» в беседе: заголовок, строки «— Имя (@ник), вошёл
+ * дд.мм.гггг, чч:мм» в порядке данных и пояснение про исключение; список пуст —
+ * «✅ Участников без основания нет.» без пояснения. Кнопки «🚪 Исключить: …» —
+ * действие строки, вид их не рисует.
+ */
+export const GroupOutsidersView = ScreenPresenter.of(GroupOutsidersScreenDef, {
+  render: ({ data, context }, kit) => {
+    if (data === undefined)
+      return kit.message(
+        new TextBuilder().text(GroupOutsidersScreenDef.label).build(),
+      );
+    const text = new TextBuilder().bold(HEAD).paragraph();
+    if (data.outsiders.length === 0) {
+      return kit.message(text.text(EMPTY).build());
+    }
+    for (const [index, row] of data.outsiders.entries()) {
+      const who = GroupPerson.label(row.name, row.nick);
+      const moment = `вошёл ${GroupMoment.format(row.since, context.timeZone)}`;
+      if (index > 0) text.line();
+      text.text(`— ${who === '' ? moment : `${who}, ${moment}`}`);
+    }
+    return kit.message(text.paragraph().text(NOTE).build());
+  },
+});

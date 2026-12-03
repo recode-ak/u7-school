@@ -12,7 +12,7 @@ type Input = ParsedInputOf<typeof GetGroupJoinRequestUcDef>;
 type Loaded = { readonly participant: GroupParticipantAr | undefined };
 
 /**
- * Заявка для экрана решения (В4, В10): статус и человек, подавший её. Записи
+ * Заявка для экрана решения (В4, В10): статус, человек, подавший её, и момент подачи. Записи
  * грузятся до Policy, чтобы отказ права не раскрывал чужому, есть ли участник;
  * нет записи или заявки — `NOT_FOUND`, читать нечего.
  */
@@ -37,6 +37,10 @@ export class GetGroupJoinRequestUc extends UseCaseFromDef<
     if (participant === undefined || request === undefined) {
       return err(GroupParticipantErrors.NOT_FOUND.make({ participantId }));
     }
-    return ok({ userId: participant.personId(), status: request.status });
+    return ok({
+      userId: participant.personId(),
+      status: request.status,
+      requestedAt: request.requestedAt,
+    });
   }
 }

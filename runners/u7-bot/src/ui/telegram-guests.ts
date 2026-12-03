@@ -35,9 +35,15 @@ const MemberUpdateSchema = v.looseObject({
   new_chat_member: MemberSchema,
 });
 
+const JoinRequestSchema = v.looseObject({
+  chat: ChatSchema,
+  from: SenderSchema,
+});
+
 const UpdateSchema = v.looseObject({
   chat_member: v.optional(MemberUpdateSchema),
   my_chat_member: v.optional(MemberUpdateSchema),
+  chat_join_request: v.optional(JoinRequestSchema),
   message: v.optional(SourceSchema),
   callback_query: v.optional(
     v.looseObject({
@@ -56,8 +62,9 @@ type ParsedMember = v.InferOutput<typeof MemberSchema>;
 
 /**
  * Регистрация гостя до приёма апдейта: личный чат (`from.id === chat.id`),
- * вступивший (`chat_member`) в группу сообщества или студентов и добавивший
- * бота (`my_chat_member`) в группу сообщества; бот-участник не регистрируется.
+ * вступивший (`chat_member`) в группу сообщества или студентов, подавший
+ * заявку (`chat_join_request`) в группу студентов и добавивший бота
+ * (`my_chat_member`) в группу сообщества; бот-участник не регистрируется.
  * Сырой апдейт разбирается схемой, типам транспорта класс не верит.
  * Не бросает: отказ или сбой — запись без данных человека. Вторая копия
  * правил регистрации (первая — `ensure-registered.ts`): долг моста перехода.
@@ -91,9 +98,20 @@ export class TelegramGuests {
     return TelegramGuests.guest(from);
   }
 
-  /** Группы школы: вступивший (`chat_member`) — в обеих, добавивший бота (`my_chat_member`) — в сообществе. */
+  /**
+   * Группы школы: вступивший (`chat_member`) — в обеих, подавший заявку
+   * (`chat_join_request`) — в группе студентов, добавивший бота
+   * (`my_chat_member`) — в сообществе.
+   */
   private groupSender(update: ParsedUpdate): GuestSender | undefined {
-    const { chat_member: joined, my_chat_member: own } = update;
+    const {
+      chat_member: joined,
+      my_chat_member: own,
+      chat_join_request: request,
+    } = update;
+    if (request !== undefined && this.inStudentGroup(request.chat.id)) {
+      return TelegramGuests.guest(request.from);
+    }
     if (joined !== undefined && this.inSchool(joined.chat.id)) {
       if (!TelegramGuests.isIn(joined.new_chat_member)) return undefined;
       return TelegramGuests.guest(joined.new_chat_member.user);
@@ -110,9 +128,13 @@ export class TelegramGuests {
     return String(chat) === this.spec.community;
   }
 
+  private inStudentGroup(chat: number): boolean {
+    return String(chat) === this.spec.studentGroup;
+  }
+
   /** Группа сообщества или студентов: сравнение точное, `String(id)`. */
   private inSchool(chat: number): boolean {
-    return this.inCommunity(chat) || String(chat) === this.spec.studentGroup;
+    return this.inCommunity(chat) || this.inStudentGroup(chat);
   }
 
   private static isIn(member: ParsedMember): boolean {
