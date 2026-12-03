@@ -9,6 +9,7 @@ import { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider
 import { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
 import { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-request.uc';
 import { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
+import { GetGroupInviteUcDef } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
 import { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';
@@ -53,7 +54,7 @@ import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
 /**
  * Модуль потоков: поток (19 UC), студент (14 UC, Job бездействия), участник
- * группы студентов (12 UC) и попытки ввода кодового слова.
+ * группы студентов (13 UC) и попытки ввода кодового слова.
  */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
@@ -105,6 +106,7 @@ export const StreamModuleDef = ModuleDef.define({
     DeclineJoinRequestUcDef,
     ExcludeOutsiderUcDef,
     AcceptOutsiderLeaveUcDef,
+    GetGroupInviteUcDef,
     GetGroupJoinRequestUcDef,
     ListGroupOutsidersUcDef,
     ListJoinApprovalsUcDef,

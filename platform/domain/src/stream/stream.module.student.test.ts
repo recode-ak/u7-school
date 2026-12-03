@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { normalize } from 'dmg-core/graph';
 import * as contract from './contract';
 import {
+  GetGroupInviteUcDef,
   GetGroupJoinRequestUcDef,
   ListGroupOutsidersUcDef,
   StreamModuleDef,
@@ -52,6 +53,7 @@ const GROUP_PARTICIPANT_UC = [
   'excludeOutsider',
   'acceptOutsiderLeave',
   'getGroupJoinRequest',
+  'getGroupInvite',
   'listGroupOutsiders',
   'listJoinApprovals',
   'listJoinDeclines',
@@ -62,7 +64,7 @@ const GROUP_PARTICIPANT_UC = [
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('44 UC, Job, реакции и зависимости', () => {
+  it('45 UC, Job, реакции и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC, ...GROUP_PARTICIPANT_UC].sort(),
@@ -74,9 +76,10 @@ describe('StreamModuleDef — состав', () => {
     });
   });
 
-  it('чтения экранов организатора видны UI (UI-11, Ф5.2): заявка и список посторонних', () => {
+  it('чтения экранов видны UI (UI-11): заявка и список посторонних (Ф5.2), ссылка в группу (Ф5.3)', () => {
     expect(GetGroupJoinRequestUcDef.visible).toBe(true);
     expect(ListGroupOutsidersUcDef.visible).toBe(true);
+    expect(GetGroupInviteUcDef.visible).toBe(true);
   });
 
   it('контракт не экспортирует классы и DQS (D-45)', () => {

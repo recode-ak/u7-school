@@ -780,6 +780,95 @@ const withKeyQuery = (
 
 const KEY = 'зимний-набор';
 
+const INVITE = 'https://t.me/+schoolStudentsInvite';
+
+/** Нет ли в данных карточки поля ссылки в группу. */
+const hasInvite = (screen: Opened): boolean =>
+  'groupInviteUrl' in (screen.view().data as object);
+
+describe('карточка потока — «👥 Войти в группу» (Ф5.3, П-4)', () => {
+  // Ссылку отдаёт `getGroupInvite` только тому, у кого есть основание (В8);
+  // карточка добавляет своё условие: кнопка — у своей живой записи этого потока.
+  // Основания и ссылку школы экран не пересчитывает: во всех сценариях мир
+  // отвечает ссылкой, а поле решает только запись человека.
+  test.each(['enrolled', 'active'] as const)(
+    'своя живая запись этого потока (%s) и ссылка пришла: groupInviteUrl в данных',
+    async (status) => {
+      const kit = world()
+        .withGroupInvite(INVITE)
+        .withRecord(STREAM, status)
+        .withActive(VIEWER, STREAM)
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ groupInviteUrl: INVITE });
+      expect(callsOf(kit, 'getGroupInvite').map((call) => call.input)).toEqual([
+        {},
+      ]);
+    },
+  );
+
+  test('живая запись есть, ссылка не пришла: поля нет', async () => {
+    const screen = await open(world().withActive(VIEWER, STREAM).kit());
+
+    expect(hasInvite(screen)).toBe(false);
+  });
+
+  test.each([
+    ['выпускник (advanced): его вход — «Что дальше?»', 'advanced'],
+    ['выпускник (not_advanced): его вход — «Что дальше?»', 'not_advanced'],
+    ['ушедший (abandoned)', 'abandoned'],
+  ] as const)('%s: кнопки нет даже при пришедшей ссылке', async (_, status) => {
+    const screen = await open(
+      world().withGroupInvite(INVITE).withRecord(STREAM, status).kit(),
+    );
+
+    expect(hasInvite(screen)).toBe(false);
+    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
+  });
+
+  test('гость без записи: кнопки нет даже при пришедшей ссылке', async () => {
+    const screen = await open(world().withGroupInvite(INVITE).kit());
+
+    expect(hasInvite(screen)).toBe(false);
+    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
+  });
+
+  test('живая запись в другом потоке: на карточке этого потока кнопки нет', async () => {
+    const kit = world()
+      .withGroupInvite(INVITE)
+      .withStream(streamOf(2))
+      .withActive(VIEWER, OTHER)
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(hasInvite(screen)).toBe(false);
+  });
+
+  test('ментор потока: кнопки нет даже при пришедшей ссылке', async () => {
+    const screen = await open(managed().withGroupInvite(INVITE).kit(), MENTOR);
+
+    expect(hasInvite(screen)).toBe(false);
+  });
+
+  test('организатор школы (правит, но без записи): кнопки нет даже при пришедшей ссылке', async () => {
+    const screen = await open(
+      withKeyQuery(
+        new StreamsWorld()
+          .withStream(
+            streamOf(1, { canEditDescription: true, canEditEnrollment: true }),
+          )
+          .withGroupInvite(INVITE),
+      ),
+      MENTOR,
+    );
+
+    expect(hasInvite(screen)).toBe(false);
+  });
+});
+
 describe('карточка потока — слово потока (Ф2)', () => {
   test('вправе править, слово задано: слово в данных, query зван один раз с потоком', async () => {
     const kit = withKeyQuery(

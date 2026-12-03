@@ -4,6 +4,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
+import { GroupInviteUrlField } from './group-invite-data';
 
 /** Окно блокировки для текстов: в домене оно в миллисекундах, человеку — в минутах. */
 const LOCK_MINUTES = ENROLLMENT_LOCK_MS / 60_000;
@@ -69,16 +70,7 @@ export const StreamEnrolledFields = {
           v.number(),
           v.description('Начало обучения, timestamp; дата — по зоне школы'),
         ),
-        groupInvite: v.optional(
-          F.sensitive(
-            v.pipe(
-              v.string(),
-              v.description(
-                'Ссылка-приглашение в группу студентов; не задана — строки нет',
-              ),
-            ),
-          ),
-        ),
+        groupInviteUrl: v.optional(GroupInviteUrlField),
       }),
       v.description(
         'Запись этого потока; нет — запись не найдена или недоступна',
@@ -87,11 +79,10 @@ export const StreamEnrolledFields = {
   ),
 };
 
-/** Поток примеров: адрес, название, начало обучения, группа и конец блокировки записи — общие у экранов записи. */
+/** Поток примеров: адрес, название, начало обучения и конец блокировки записи — общие у экранов записи. */
 export const ENROLL_EXAMPLE = {
   streamId: 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207',
   title: 'JS Core — поток 5',
   startDate: Date.UTC(2026, 8, 7, 9, 0),
-  groupInvite: 'https://t.me/+jsCoreP5enroll',
   lockedUntil: Date.UTC(2026, 8, 6, 9, 35),
 } as const;

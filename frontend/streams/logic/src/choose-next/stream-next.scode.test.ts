@@ -157,6 +157,91 @@ describe('«Что дальше?» — данные по исходу запис
   });
 });
 
+const INVITE = 'https://t.me/+schoolStudentsInvite';
+
+/** Нет ли в данных экрана поля ссылки в группу. */
+const hasInvite = (screen: Opened): boolean =>
+  'groupInviteUrl' in (screen.view().data as object);
+
+describe('«Что дальше?» — «👥 Войти в группу» (Ф5.3, П-4)', () => {
+  // Ссылку отдаёт `getGroupInvite` только тому, у кого есть основание (В8).
+  // Экран добавляет своё условие — выбор «дальше» или «повторить» (Ф4, П-8);
+  // основание и ссылку школы он не пересчитывает: во всех сценариях мир отвечает
+  // ссылкой, поле решает только выбор человека.
+  test.each([
+    ['advanced', 'wants_next'],
+    ['advanced', 'wants_repeat'],
+    ['not_advanced', 'wants_repeat'],
+  ] as const)(
+    'исход %s, выбор %s, ссылка пришла: groupInviteUrl в данных',
+    async (status, preference) => {
+      const kit = world(status, preference).withGroupInvite(INVITE).kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ groupInviteUrl: INVITE });
+      expect(callsOf(kit, 'getGroupInvite').map((call) => call.input)).toEqual([
+        {},
+      ]);
+    },
+  );
+
+  test('выбор сделан, ссылка не пришла: поля нет', async () => {
+    const screen = await open(world('advanced', 'wants_next').kit());
+
+    expect(hasInvite(screen)).toBe(false);
+  });
+
+  test.each([
+    ['advanced', 'undecided'],
+    ['not_advanced', 'undecided'],
+  ] as const)(
+    'исход %s, выбор «пока не решил» (%s): поля нет даже при пришедшей ссылке',
+    async (status, preference) => {
+      const screen = await open(
+        world(status, preference).withGroupInvite(INVITE).kit(),
+      );
+
+      expect(hasInvite(screen)).toBe(false);
+      expect(JSON.stringify(screen.view())).not.toContain(INVITE);
+    },
+  );
+
+  test('завершил, но выбор ещё не делал (в записи нет выбора): поля нет даже при пришедшей ссылке', async () => {
+    const kit = world()
+      .withUnchosenRecord(STREAM, 'advanced')
+      .withGroupInvite(INVITE)
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).not.toHaveProperty('preferenceLabel');
+    expect(hasInvite(screen)).toBe(false);
+  });
+
+  test.each([
+    ['учится', world('active')],
+    ['зачислен', world('enrolled')],
+    ['ушёл', world('abandoned')],
+    ['записи нет', world()],
+  ] as const)('%s: поля нет даже при пришедшей ссылке', async (_, w) => {
+    const screen = await open(w.withGroupInvite(INVITE).kit());
+
+    expect(hasInvite(screen)).toBe(false);
+    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
+  });
+
+  test('выбор «дальше» нажат на экране: после перечитывания groupInviteUrl появляется', async () => {
+    const kit = world('advanced').withGroupInvite(INVITE).kit();
+    const screen = await open(kit);
+    expect(hasInvite(screen)).toBe(false);
+
+    await screen.act({ action: 'wantsNext', revision: 1, trace });
+
+    expect(screen.view().data).toMatchObject({ groupInviteUrl: INVITE });
+  });
+});
+
 describe('«Что дальше?» — доступность действий', () => {
   test('прошёл: три выбора и «К потоку» доступны', async () => {
     const screen = await open(world('advanced').kit());

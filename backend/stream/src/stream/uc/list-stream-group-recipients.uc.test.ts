@@ -25,14 +25,17 @@ const ask = (
   streamId: string,
   organizers: readonly string[],
   caller = system,
-) =>
-  new ListStreamGroupRecipientsUc(
-    {
-      ...env.deps,
-      school: { organizerIds: () => organizers, rolesOf: () => [] },
-    },
+) => {
+  const school = {
+    organizerIds: () => organizers,
+    rolesOf: () => [],
+    groupInviteUrl: () => undefined,
+  };
+  return new ListStreamGroupRecipientsUc(
+    { ...env.deps, school },
     StreamModuleDef,
   ).handle({ streamId }, caller, REQ);
+};
 
 beforeEach(() => {
   env = makeEnv();

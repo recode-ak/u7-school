@@ -15,6 +15,7 @@ import {
   DropStudentUcDef,
   EnrollStudentUcDef,
   GetActiveStudentUcDef,
+  GetGroupInviteUcDef,
   GetStreamLessonStepsUcDef,
   GetStreamMembersUcDef,
   GetStreamStepUcDef,
@@ -53,7 +54,10 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // (Р-7) мир ведёт простым счётом: неверное слово — исход `wrong_key` с остатком,
 // третье запирает запись на срок `LOCKED_UNTIL`, дальше — отказ; время мир не
 // считает (окно и серию проверяет домен). Чтение попыток для экрана записи —
-// в `EnrollWorld` (`streams-enroll-world.test-kit.ts`). Имена и тексты вымышленные.
+// в `EnrollWorld` (`streams-enroll-world.test-kit.ts`). Ссылку школы в группу
+// студентов (`getGroupInvite`, Ф5.3) мир отдаёт из `withGroupInvite` как есть:
+// есть ли у человека основание, решает домен, экраны это не пересчитывают.
+// Имена и тексты вымышленные.
 
 /** Зритель и ментор потоков. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
@@ -381,6 +385,8 @@ export type AttemptsView = {
 export type WorldRecord = {
   readonly status: RecordStatus;
   readonly preference?: NextPreference;
+  /** Завершённая запись без `completionDetails`: выбор «что дальше» не делался. */
+  readonly unchosen?: true;
 };
 
 export class StreamsWorld {
@@ -414,6 +420,8 @@ export class StreamsWorld {
   readonly records = new Map<string, WorldRecord>();
   /** Отказ выбора «что дальше» вместо ответа мира: правила домена тест не пересчитывает. */
   nextRefusal: DomainError | undefined;
+  /** Ссылка школы в группу студентов — ответ `getGroupInvite`; нет — ответ пустой (у человека нет основания или школа ссылки не задала). */
+  groupInvite: string | undefined;
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -471,6 +479,18 @@ export class StreamsWorld {
       status,
       ...(completed ? { preference: preference ?? 'undecided' } : {}),
     });
+    return this;
+  }
+
+  /** Завершённая запись зрителя, где выбор «что дальше» не делался (нет `completionDetails`). */
+  withUnchosenRecord(id: string, status: 'advanced' | 'not_advanced'): this {
+    this.records.set(id, { status, unchosen: true });
+    return this;
+  }
+
+  /** `getGroupInvite` отдаёт ссылку школы `url`; без вызова — пустой ответ. */
+  withGroupInvite(url: string): this {
+    this.groupInvite = url;
     return this;
   }
 
@@ -616,6 +636,9 @@ export class StreamsWorld {
       const reviewsCount = this.reviews.get(id) ?? 0;
       return ok({ hasReviews: reviewsCount > 0, reviewsCount });
     });
+    kit.ucs.answer(GetGroupInviteUcDef, () =>
+      ok(this.groupInvite === undefined ? {} : { inviteUrl: this.groupInvite }),
+    );
     kit.ucs.answer(GetActiveStudentUcDef, (call) => {
       const userId = (call.input as { userId: string }).userId;
       const id = this.active.get(userId);
@@ -825,7 +848,7 @@ export class StreamsWorld {
     return {
       ...this.student(this.enrollee, id),
       status: record.status,
-      ...(completed
+      ...(completed && record.unchosen !== true
         ? {
             completionDetails: {
               nextPreference: record.preference ?? ('undecided' as const),

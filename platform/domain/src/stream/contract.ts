@@ -24,6 +24,7 @@ export { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider
 export { ApproveJoinRequestUcDef } from './group-participant/uc/approve-join-request.uc';
 export { DeclineJoinRequestUcDef } from './group-participant/uc/decline-join-request.uc';
 export { ExcludeOutsiderUcDef } from './group-participant/uc/exclude-outsider.uc';
+export { GetGroupInviteUcDef } from './group-participant/uc/get-group-invite.uc';
 export { GetGroupJoinRequestUcDef } from './group-participant/uc/get-group-join-request.uc';
 export { ListGroupOutsidersUcDef } from './group-participant/uc/list-group-outsiders.uc';
 export { ListJoinApprovalsUcDef } from './group-participant/uc/list-join-approvals.uc';

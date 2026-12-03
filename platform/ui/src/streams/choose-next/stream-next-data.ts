@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { GroupInviteUrlField } from '../shared/group-invite-data';
 
 /**
  * Готовые строки экрана «Что дальше?»: пояснение по исходу записи и подписи
@@ -53,4 +54,5 @@ export const StreamNextFields = {
     v.boolean(),
     v.description('«Повторить» и «пока не решил» доступны: запись завершена'),
   ),
+  groupInviteUrl: v.optional(GroupInviteUrlField),
 };

@@ -1,4 +1,5 @@
 import {
+  GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   StudentErrors,
@@ -51,6 +52,8 @@ const choose = (preference: Preference) => ({
  * флагов данных, которые `load` выставляет по исходу (D-72): «дальше» — у
  * прошедшего, «повторить» и «не решил» — у любого завершившего. Отказ
  * домена из-за сменившегося исхода перехватывается и перечитывает экран.
+ * Ссылка школы в группу студентов (`GetGroupInviteUcDef`) — только после
+ * выбора «дальше» или «повторить».
  *
  * @see ./stream-next.scode.test.ts
  */
@@ -103,6 +106,11 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
 
     if (completed) {
       const preference = student?.completionDetails?.nextPreference;
+      // Вход в группу — после выбора «дальше» или «повторить»; ссылку отдаёт домен при основании
+      const groupInviteUrl =
+        preference === 'wants_next' || preference === 'wants_repeat'
+          ? await this.inviteUrl(read)
+          : undefined;
       return ok({
         streamTitle,
         choiceNoteLabel: advanced
@@ -111,6 +119,7 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
         ...(preference === undefined
           ? {}
           : { preferenceLabel: STREAM_NEXT_TEXTS.preference[preference] }),
+        ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
         ...flags,
       });
     }
@@ -119,6 +128,14 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
       noteLabel: StreamNextScreenCode.noteFor(category),
       ...flags,
     });
+  }
+
+  /** Ссылка школы в группу студентов; отказ чтения — как «ссылки нет». */
+  private async inviteUrl(
+    read: LoadContext<Next, StreamsSubject>['read'],
+  ): Promise<string | undefined> {
+    const invite = await read(GetGroupInviteUcDef, {});
+    return invite.ok ? invite.value.inviteUrl : undefined;
   }
 
   /** Строка-причина, почему выбирать нечего: запись не завершена, снята или её нет. */

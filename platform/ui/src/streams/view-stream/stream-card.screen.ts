@@ -7,6 +7,7 @@ import {
   DropStudentUcDef,
   EditStreamUcDef,
   GetActiveStudentUcDef,
+  GetGroupInviteUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
@@ -21,6 +22,7 @@ import * as v from 'valibot';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
+import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardFields } from '../shared/stream-data';
 import {
   STREAM_ADDITIONAL_SCHEMA,
@@ -94,6 +96,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     GetActiveStudentUcDef,
     GetStreamEnrollmentKeyUcDef,
     GetStudentInStreamUcDef,
+    GetGroupInviteUcDef,
   ],
   data: v.object(StreamCardFields),
   actions: {
@@ -251,7 +254,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     enrolled: {
       label: 'Студент этого потока',
       description:
-        'Живая запись в этом потоке — «Записаться» скрыта, доступно «Покинуть учёбу».',
+        'Живая запись в этом потоке — «Записаться» скрыта, доступно «Покинуть учёбу», внизу кнопка «Войти в группу».',
       params: { streamId: STREAM },
       data: {
         ...CARD,
@@ -259,6 +262,7 @@ export const StreamCardScreenDef = ScreenDef.define({
         isEnrolling: true,
         activeStreamId: STREAM,
         activeStudentId: STUDENT_RECORD,
+        groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
     },
     graduate: {

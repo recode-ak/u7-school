@@ -61,21 +61,27 @@ export const EXCLUDED = { since: T0, excludedAt: T0 } as const;
 /** Живая запись студента `USER` в потоке `STREAM` — основание `studying`. */
 export const studying = () => studentState('active', { streamId: STREAM });
 
+/** Ссылка школы на группу студентов, которую отдаёт порт стенда. */
+export const GROUP_INVITE = 'https://t.me/+studentInvite';
+
 /**
  * Зависимости стенда с портом школы: роли — по `rolesOf`, организаторы —
- * `organizerIds`; по умолчанию у школы нет ни ролей, ни организаторов.
+ * `organizerIds`, ссылка в группу — `groupInviteUrl`; по умолчанию у школы нет
+ * ни ролей, ни организаторов, ни ссылки.
  */
 export const withSchool = (
   env: Env,
   school: {
     readonly organizerIds?: () => readonly string[];
     readonly rolesOf?: (userId: string) => readonly SchoolRole[];
+    readonly groupInviteUrl?: () => string | undefined;
   } = {},
 ) => ({
   ...env.deps,
   school: {
     organizerIds: school.organizerIds ?? (() => []),
     rolesOf: school.rolesOf ?? (() => []),
+    groupInviteUrl: school.groupInviteUrl ?? (() => undefined),
   },
 });
 

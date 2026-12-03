@@ -1,29 +1,31 @@
 import {
   GetActiveStudentUcDef,
+  GetGroupInviteUcDef,
   GetStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ENROLL_EXAMPLE, StreamEnrolledFields } from '../shared/enroll-data';
+import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 
 /**
  * «Вы записаны»: подтверждение записи с названием потока, датой начала и
- * ссылкой на группу. Адрес открывается по ссылке, из снимка беседы и руками у
- * любого, поэтому данные показываются только когда живая запись принадлежит
- * этому потоку: ссылку на группу иначе получил бы посторонний.
+ * ссылкой школы в группу студентов (`GetGroupInviteUcDef`). Адрес открывается
+ * по ссылке, из снимка беседы и руками у любого, поэтому данные показываются
+ * только когда живая запись принадлежит этому потоку.
  */
 export const StreamEnrolledScreenDef = ScreenDef.define({
   name: 'streamEnrolled',
-  label: '✅ Вы записаны',
+  label: '✅ Запись прошла',
   description:
-    'Подтверждение записи: название потока, дата начала и ссылка на группу из `GetStreamUcDef` — только для своей живой записи этого потока (`GetActiveStudentUcDef`).',
-  hint: 'Запись прошла: когда начинается учёба и где группа студентов',
+    'Подтверждение записи: название потока, дата начала и ссылка школы в группу студентов — только для своей живой записи этого потока (`GetActiveStudentUcDef`).',
+  hint: 'Запись прошла: когда начинается учёба и как войти в группу студентов',
   params: v.strictObject({
     streamId: F.uuid('потока'),
   }),
-  reads: [GetStreamUcDef, GetActiveStudentUcDef],
+  reads: [GetStreamUcDef, GetActiveStudentUcDef, GetGroupInviteUcDef],
   data: v.object(StreamEnrolledFields),
   actions: {
     toStream: {
@@ -49,19 +51,20 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
     withGroup: {
       label: 'Записан, группа есть',
       description:
-        'Живая запись этого потока: название, дата начала и ссылка на группу.',
+        'Живая запись этого потока: название, дата начала и ссылка школы в группу студентов.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         enrolled: {
           title: ENROLL_EXAMPLE.title,
           startDate: ENROLL_EXAMPLE.startDate,
-          groupInvite: ENROLL_EXAMPLE.groupInvite,
+          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
         },
       },
     },
     withoutGroup: {
       label: 'Записан, группы нет',
-      description: 'Живая запись этого потока, ссылки на группу у потока нет.',
+      description:
+        'Живая запись этого потока, ссылки в группу нет: основания нет или школа её не задала.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         enrolled: {
@@ -73,7 +76,7 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
     notEnrolled: {
       label: 'Запись не найдена',
       description:
-        'Живой записи этого потока нет — ни названия, ни ссылки на группу.',
+        'Живой записи этого потока нет — ни названия, ни ссылки в группу.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {},
     },

@@ -11,6 +11,7 @@ import { AcceptOutsiderLeaveUc } from './group-participant/uc/accept-outsider-le
 import { ApproveJoinRequestUc } from './group-participant/uc/approve-join-request.uc';
 import { DeclineJoinRequestUc } from './group-participant/uc/decline-join-request.uc';
 import { ExcludeOutsiderUc } from './group-participant/uc/exclude-outsider.uc';
+import { GetGroupInviteUc } from './group-participant/uc/get-group-invite.uc';
 import { GetGroupJoinRequestUc } from './group-participant/uc/get-group-join-request.uc';
 import { ListGroupOutsidersUc } from './group-participant/uc/list-group-outsiders.uc';
 import { ListJoinApprovalsUc } from './group-participant/uc/list-join-approvals.uc';
@@ -58,12 +59,14 @@ export type StreamUser = ReadonlyAr<UserAr>;
 
 /**
  * Порт школы для модуля потоков: роли человека (основание остаться в группе
- * студентов) и организаторы — получатели групповых уведомлений. Зависимость
- * модуля, не `dependsOn` Def.
+ * студентов), организаторы — получатели групповых уведомлений, и ссылка школы
+ * на группу студентов (В8, Р-14). Зависимость модуля, не `dependsOn` Def.
  */
 export type SchoolRosterPort = {
   organizerIds(): readonly string[];
   rolesOf(userId: string): readonly SchoolRole[];
+  /** Ссылка школы на группу студентов; не задана — кнопки входа нет. */
+  groupInviteUrl(): string | undefined;
 };
 
 /**
@@ -124,6 +127,7 @@ export const streamMap = {
     excludeOutsider: ExcludeOutsiderUc,
     acceptOutsiderLeave: AcceptOutsiderLeaveUc,
     getGroupJoinRequest: GetGroupJoinRequestUc,
+    getGroupInvite: GetGroupInviteUc,
     listGroupOutsiders: ListGroupOutsidersUc,
     listJoinApprovals: ListJoinApprovalsUc,
     listJoinDeclines: ListJoinDeclinesUc,

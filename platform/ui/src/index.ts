@@ -71,6 +71,7 @@ export { StreamModulePickScreenDef } from './streams/new-stream/stream-module-pi
 export { GroupOutsidersScreenDef } from './streams/review-outsiders/group-outsiders.screen';
 export { ReviewOutsidersStoryDef } from './streams/review-outsiders/review-outsiders.story';
 export { STREAM_ENROLL_TEXTS } from './streams/shared/enroll-data';
+export { GROUP_INVITE_TEXTS } from './streams/shared/group-invite-data';
 export type { ProgramPlaceData } from './streams/shared/program-data';
 export { GROUP_REQUEST_TEXTS } from './streams/shared/student-group-data';
 export { StreamsUiModuleDef } from './streams/streams.ui-module';

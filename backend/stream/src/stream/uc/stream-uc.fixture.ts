@@ -128,7 +128,11 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     attempts: new EnrollmentAttemptRepoFake(),
     participants: new GroupParticipantRepoFake(),
     schoolId: SCHOOL,
-    school: { organizerIds: () => [], rolesOf: () => [] },
+    school: {
+      organizerIds: () => [],
+      rolesOf: () => [],
+      groupInviteUrl: () => undefined,
+    },
     schoolZone: SCHOOL_ZONE,
   };
   const asked: Answered = {};

@@ -1,5 +1,6 @@
 import {
   GetActiveStudentUcDef,
+  GetGroupInviteUcDef,
   GetStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { StreamCardScreenDef, StreamEnrolledScreenDef } from '@u7-scl/ui';
@@ -16,9 +17,9 @@ type Enrolled = typeof StreamEnrolledScreenDef;
 
 /**
  * Код «Вы записаны»: адрес открывается по ссылке, из снимка беседы и руками у
- * любого, а `getStream` отдаёт ссылку на группу каждому читателю. Поэтому
- * название, дата и ссылка собираются только когда живая запись человека
- * принадлежит этому потоку; иначе данных нет — и ссылка не раскрыта.
+ * любого. Поэтому название, дата и ссылка школы в группу студентов
+ * (`getGroupInvite`: её отдают только при основании) собираются, только когда
+ * живая запись человека принадлежит этому потоку; иначе данных нет.
  *
  * @see ./stream-enrolled.scode.test.ts
  */
@@ -55,12 +56,13 @@ export class StreamEnrolledScreenCode extends ScreenCode<
         : undefined;
     if (own === undefined) return ok({});
 
-    const groupInvite = stream.value.telegramGroupInvite;
+    const invite = await read(GetGroupInviteUcDef, {});
+    const groupInviteUrl = invite.ok ? invite.value.inviteUrl : undefined;
     return ok({
       enrolled: {
         title: stream.value.title,
         startDate: stream.value.startDate,
-        ...(groupInvite === undefined ? {} : { groupInvite }),
+        ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
       },
     });
   }

@@ -97,7 +97,11 @@ export class U7App {
       studentGroup: env.studentGroup,
       ...ports.school,
     });
-    const roster = new SchoolRoster(school.mentors, school.organizers);
+    const roster = new SchoolRoster(
+      school.mentors,
+      school.organizers,
+      school.studentGroup.inviteUrl,
+    );
 
     const logger = ports.logger ?? new ConsoleLogger();
     const bus = new InProcEventBus(logger);

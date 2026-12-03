@@ -134,7 +134,11 @@ export function makeEnv(at = T0) {
     attempts,
     participants,
     schoolId: SCHOOL,
-    school: { organizerIds: () => [], rolesOf: () => [] },
+    school: {
+      organizerIds: () => [],
+      rolesOf: () => [],
+      groupInviteUrl: () => undefined,
+    },
     schoolZone: SCHOOL_ZONE,
   };
 

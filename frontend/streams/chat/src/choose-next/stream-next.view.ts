@@ -1,10 +1,11 @@
-import { StreamNextScreenDef } from '@u7-scl/ui';
+import { GROUP_INVITE_TEXTS, StreamNextScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**
  * «Что дальше?» в беседе: заголовок, строка про поток, одно пояснение по
- * исходу записи и — если выбор известен — «Твой выбор». Кнопки выбора и
- * «К потоку» — действия экрана, вид их не рисует.
+ * исходу записи и — если выбор известен — «Твой выбор». После «дальше» или
+ * «повторить» — строка про заявку и кнопка-ссылка «Войти в группу». Кнопки
+ * выбора и «К потоку» — действия экрана, вид их не рисует.
  */
 export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
   render: ({ data }, kit) => {
@@ -18,6 +19,11 @@ export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
     if (data.preferenceLabel !== undefined) {
       text.line().text(`Твой выбор: «${data.preferenceLabel}».`);
     }
-    return kit.message(text.build());
+    const url = data.groupInviteUrl;
+    if (url === undefined) return kit.message(text.build());
+    text.paragraph().text(GROUP_INVITE_TEXTS.note);
+    return kit.message(text.build(), kit.options, [
+      kit.link(GROUP_INVITE_TEXTS.button, url),
+    ]);
   },
 });

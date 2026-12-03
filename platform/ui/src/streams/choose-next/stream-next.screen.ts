@@ -1,4 +1,5 @@
 import {
+  GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   SetNextPreferenceUcDef,
@@ -7,6 +8,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { STREAM_NEXT_TEXTS, StreamNextFields } from './stream-next-data';
 
@@ -16,7 +18,8 @@ const TITLE = 'Fullstack JavaScript — осень';
 /**
  * «Что дальше?»: выпускник решает, оставаться ли в группе школы после
  * потока. Исход записи и выбор — из `GetStudentInStreamUcDef`, название —
- * из `GetStreamUcDef`; доступность действий экран из статуса не выводит, её
+ * из `GetStreamUcDef`, ссылка школы в группу — из `GetGroupInviteUcDef` (после
+ * выбора «дальше» или «повторить»); доступность действий экран из статуса не выводит, её
  * несут флаги данных (D-72). После выбора экран остаётся и перечитывает себя.
  *
  * @see ../../../../../frontend/streams/logic/src/choose-next/stream-next.scode.test.ts
@@ -30,7 +33,7 @@ export const StreamNextScreenDef = ScreenDef.define({
   params: v.strictObject({
     streamId: F.uuid('потока'),
   }),
-  reads: [GetStreamUcDef, GetStudentInStreamUcDef],
+  reads: [GetStreamUcDef, GetStudentInStreamUcDef, GetGroupInviteUcDef],
   data: v.object(StreamNextFields),
   actions: {
     wantsNext: {
@@ -79,7 +82,7 @@ export const StreamNextScreenDef = ScreenDef.define({
     advancedChosen: {
       label: 'Прошёл, выбор сделан',
       description:
-        'Выбор «повторить» записан: строка «Твой выбор» его называет.',
+        'Выбор «повторить» записан: строка «Твой выбор» его называет, ниже — кнопка «Войти в группу» со ссылкой школы.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
@@ -87,6 +90,7 @@ export const StreamNextScreenDef = ScreenDef.define({
         preferenceLabel: STREAM_NEXT_TEXTS.preference.wants_repeat,
         canChooseNext: true,
         canChooseRepeat: true,
+        groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
     },
     notAdvanced: {

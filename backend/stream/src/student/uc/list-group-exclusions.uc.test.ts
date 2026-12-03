@@ -39,11 +39,17 @@ const ask = (
   studentId = STUDENT,
   caller: typeof system | typeof mentor = system,
   rolesOf: RolesOf = () => [],
-) =>
-  new ListGroupExclusionsUc(
-    { ...env.deps, school: { organizerIds: () => [], rolesOf } },
+) => {
+  const school = {
+    organizerIds: () => [],
+    rolesOf,
+    groupInviteUrl: () => undefined,
+  };
+  return new ListGroupExclusionsUc(
+    { ...env.deps, school },
     StreamModuleDef,
   ).handle({ studentId }, caller, REQ);
+};
 
 beforeEach(() => {
   env = makeEnv();

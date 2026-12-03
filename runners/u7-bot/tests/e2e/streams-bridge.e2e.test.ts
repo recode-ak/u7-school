@@ -55,7 +55,7 @@ const DROP = '🚪 Покинуть учёбу';
 const REMOVE = '⚠️ Снять с учёбы';
 const LAUNCH = '🚀 Запустить';
 const TO_ARCHIVE = '📁 В архив';
-const ENROLLED = 'Вы успешно записаны на поток';
+const ENROLLED = 'Запись на поток прошла!';
 const BUTTONS_ONLY =
   'Сейчас я работаю с кнопками — сообщения не принимаются. Наберите /help — справка.';
 const LINK_PREFIX = 'start=';

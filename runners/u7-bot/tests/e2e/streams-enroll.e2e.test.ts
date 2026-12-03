@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
   CreateStreamUcDef,
   GetStudentByUserUcDef,
@@ -51,7 +52,12 @@ const ENROLL = '📝 Записаться';
 const DROP = '🚪 Покинуть учёбу';
 const TO_STREAM = 'К потоку';
 const MAIN_MENU = '↩️ Главное меню';
-const ENROLLED = 'Вы успешно записаны на поток';
+const ENROLLED = 'Запись на поток прошла!';
+const GROUP_BUTTON = '👥 Войти в группу';
+const GROUP_NOTE =
+  'Заявку в группу студентов бот одобрит сам — ждать не придётся.';
+/** Ссылка школы на группу студентов: её задаёт сборка мира (`studentGroup.inviteUrl`). */
+const SCHOOL_INVITE = TEST_SCHOOL.studentGroup.inviteUrl;
 const MINUTE = 60 * 1000;
 const LOCK_NOTE = 'Попробуй снова после';
 /** Ответ на слово текстом в блокировке — причина отключения `enterKey` (без времени, П-7). */
@@ -69,6 +75,15 @@ const labelsOfLast = (person: BridgePerson) =>
     .last()
     .keyboard.flat()
     .map((button) => button.text);
+
+/** Адрес кнопки-ссылки `label` последнего сообщения человека; кнопки-ссылки нет — `undefined`. */
+const urlOf = (person: BridgePerson, label: string): string | undefined => {
+  const button = person
+    .last()
+    .keyboard.flat()
+    .find((b) => b.text === label && 'url' in b);
+  return button !== undefined && 'url' in button ? button.url : undefined;
+};
 
 /** Код ссылки из текста заметки `/link`: Telegram мог экранировать знаки. */
 function linkCodeOf(text: string): string {
@@ -115,14 +130,16 @@ describe('E2E: запись на поток (экран беседы)', () => {
     await world.cleanup();
   });
 
-  test('1. поток без слова: «Записаться» карточки — экран записи с «Записаться»; ещё раз — «Вы записаны» с датой и группой, студент enrolled; «Главное меню» — меню старого механизма', async () => {
+  test('1. поток без слова: «Записаться» карточки — экран записи с «Записаться»; ещё раз — «Вы записаны» с датой и кнопкой-ссылкой «Войти в группу» на ссылку школы (t.me потока в тексте нет), студент enrolled; «Главное меню» — меню старого механизма', async () => {
     await openCard(guest, PLAIN_ROW);
+    expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
 
     await guest.press(ENROLL);
 
     expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
     expect(labelsOfLast(guest)).toContain(ENROLL);
     expect(labelsOfLast(guest)).toContain(TO_STREAM);
+    expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
     expect(await studentOf(world, GUEST_TG)).toBeUndefined();
 
     await guest.press(ENROLL);
@@ -131,7 +148,10 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(done).toContain(ENROLLED);
     expect(done).toContain(PLAIN_TITLE);
     expect(done).toContain('Обучение начнётся:');
-    expect(done).toContain(GROUP_LINK);
+    expect(done).toContain(GROUP_NOTE);
+    expect(urlOf(guest, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
+    expect(done).not.toContain('t.me');
+    expect(done).not.toContain(GROUP_LINK);
     expect(labelsOfLast(guest)).toEqual(
       expect.arrayContaining([TO_STREAM, MAIN_MENU]),
     );

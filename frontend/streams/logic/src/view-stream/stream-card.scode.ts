@@ -2,6 +2,7 @@ import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
 import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   GetActiveStudentUcDef,
+  GetGroupInviteUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
@@ -216,6 +217,13 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
         ? active.value.student.uuid
         : undefined;
 
+    // «Войти в группу» — только своей живой записи этого потока; ссылку отдаёт домен при основании.
+    const invite =
+      activeStudentId === undefined
+        ? undefined
+        : await read(GetGroupInviteUcDef, {});
+    const groupInviteUrl = invite?.ok ? invite.value.inviteUrl : undefined;
+
     // Выбор «что дальше» — у завершённой записи этого потока; отказ чтения — как «записи нет».
     const canChooseNext =
       own.ok && own.value.student?.outcome.category === 'completed';
@@ -251,6 +259,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       canChooseNext,
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
+      ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
     });
   }
 

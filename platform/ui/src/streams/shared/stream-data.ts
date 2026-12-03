@@ -1,5 +1,6 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
+import { GroupInviteUrlField } from './group-invite-data';
 
 /**
  * Строка каталога: подпись собирает код экрана — значок статуса и название,
@@ -130,4 +131,5 @@ export const StreamCardFields = {
   ),
   activeStreamId: v.optional(F.uuid('потока живой записи')),
   activeStudentId: v.optional(F.uuid('живой записи студента в этом потоке')),
+  groupInviteUrl: v.optional(GroupInviteUrlField),
 };

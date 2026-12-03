@@ -74,3 +74,48 @@ describe('карточка потока — кодовое слово', () => {
     expect(textOf(base)).not.toContain('🔑');
   });
 });
+
+describe('карточка потока — «👥 Войти в группу» (Ф5.3)', () => {
+  // Адрес школы вид берёт из `groupInviteUrl`; кто его получает (своя живая
+  // запись этого потока) — `stream-card.scode.test.ts`. Кнопка — ссылка, не
+  // строка текста.
+  const INVITE = 'https://t.me/+schoolStudentsInvite';
+  const NOTE = 'Заявку в группу студентов бот одобрит сам — ждать не придётся.';
+
+  type Output = {
+    readonly text: never;
+    readonly links?: readonly { label: string; url: string }[];
+  };
+
+  const outputOf = (data: Record<string, unknown>): Output => {
+    const kit = {
+      options: [],
+      link: (label: string, url: string) => ({ label, url }),
+      message: (
+        text: never,
+        _options?: unknown,
+        links: readonly unknown[] = [],
+      ) => ({ text, ...(links.length === 0 ? {} : { links }) }),
+    };
+    return StreamCardView.render(
+      { data, context: { timeZone: 'Asia/Oral' } } as never,
+      kit as never,
+    ) as unknown as Output;
+  };
+
+  test('адрес пришёл: одна кнопка-ссылка «👥 Войти в группу» и строка про заявку отдельной строкой; адреса в тексте нет', () => {
+    const output = outputOf({ ...base, groupInviteUrl: INVITE });
+    const text = PlainText.of(output.text);
+
+    expect(output.links).toEqual([{ label: '👥 Войти в группу', url: INVITE }]);
+    expect(text.split('\n')).toContain(NOTE);
+    expect(text).not.toContain(INVITE);
+  });
+
+  test('адреса нет: ни кнопки (ключа links нет), ни строки про заявку', () => {
+    const output = outputOf(base);
+
+    expect(output.links).toBeUndefined();
+    expect(PlainText.of(output.text)).not.toContain('Заявку в группу');
+  });
+});

@@ -13,13 +13,16 @@ import {
 } from '../streams-world.test-kit';
 
 // Код экрана «Вы записаны»: адрес открывается по ссылке, из снимка беседы и
-// руками у любого, а `getStream` отдаёт ссылку на группу каждому читателю
-// (`allowAll`). Поэтому название, дата и ссылка — только когда живая запись
-// человека принадлежит этому потоку (П-7); иначе данных нет вовсе.
+// руками у любого. Поэтому название, дата и ссылка школы в группу студентов —
+// только когда живая запись человека принадлежит этому потоку (П-7); иначе
+// данных нет вовсе. Ссылку отдаёт `getGroupInvite` (В8, П-4) — только тому, у
+// кого есть основание; экран основание не пересчитывает: пришла ссылка — она в
+// данных. Ссылку потока (`telegramGroupInvite`) экран больше не читает.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
-const GROUP = 'https://t.me/+groupInviteLink77';
+const INVITE = 'https://t.me/+schoolStudentsInvite';
+const STREAM_GROUP = 'https://t.me/+streamGroupInviteLink77';
 
 const open = (kit: RuntimeKit, id = STREAM, subject = VIEWER) =>
   kit.runtime.open(
@@ -32,22 +35,27 @@ type Opened = Awaited<ReturnType<typeof open>>;
 const actionNames = (screen: Opened) =>
   screen.view().actions.map((action) => action.name);
 
-/** Поток 1 с группой; запись зрителя — по `withActive`. */
+/** Поток 1 и ссылка школы в группу; запись зрителя — по `withActive`. */
 const world = () =>
-  new StreamsWorld().withStream(streamOf(1, { telegramGroupInvite: GROUP }));
+  new StreamsWorld().withStream(streamOf(1)).withGroupInvite(INVITE);
 
 describe('«Вы записаны» — данные', () => {
-  test('живая запись этого потока — название, начало и ссылка на группу', async () => {
+  test('живая запись этого потока и ссылка школы пришла — название, начало и groupInviteUrl', async () => {
     const kit = world().withActive(VIEWER, STREAM).kit();
 
     const screen = await open(kit);
 
     expect(screen.view().data).toStrictEqual({
-      enrolled: { title: 'Поток 1', startDate: START, groupInvite: GROUP },
+      enrolled: { title: 'Поток 1', startDate: START, groupInviteUrl: INVITE },
     });
+    expect(
+      kit.ucs.calls
+        .filter((call) => call.uc === 'getGroupInvite')
+        .map((call) => call.input),
+    ).toEqual([{}]);
   });
 
-  test('группы у потока нет — ссылки в данных нет', async () => {
+  test('ссылка не пришла (основания нет или школа её не задала) — groupInviteUrl в данных нет', async () => {
     const kit = new StreamsWorld()
       .withStream(streamOf(1))
       .withActive(VIEWER, STREAM)
@@ -60,26 +68,39 @@ describe('«Вы записаны» — данные', () => {
     });
   });
 
-  test('записи нет (адрес открыт по ссылке посторонним) — данных нет, ссылка на группу не раскрыта', async () => {
+  test('ссылка группы самого потока экраном не читается: ссылки школы нет — в данных пусто, поток её не подменяет', async () => {
+    const kit = new StreamsWorld()
+      .withStream(streamOf(1, { telegramGroupInvite: STREAM_GROUP }))
+      .withActive(VIEWER, STREAM)
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toStrictEqual({
+      enrolled: { title: 'Поток 1', startDate: START },
+    });
+    expect(JSON.stringify(screen.view())).not.toContain(STREAM_GROUP);
+  });
+
+  test('записи нет (адрес открыт по ссылке посторонним) — данных нет, ссылка школы не раскрыта даже при ответе getGroupInvite', async () => {
     const screen = await open(world().kit());
 
     expect(screen.view().status).toBe('ready');
     expect(screen.view().data).toStrictEqual({});
-    expect(JSON.stringify(screen.view())).not.toContain(GROUP);
+    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
     expect(JSON.stringify(screen.view())).not.toContain('Поток 1');
   });
 
-  test('живая запись в другом потоке — данных этого потока нет, ссылка не раскрыта', async () => {
+  test('живая запись в другом потоке — данных этого потока нет, ссылка школы не раскрыта', async () => {
     const kit = world()
-      .withStream(streamOf(2, { telegramGroupInvite: 'https://t.me/+other' }))
+      .withStream(streamOf(2))
       .withActive(VIEWER, streamId(2))
       .kit();
 
     const screen = await open(kit);
 
     expect(screen.view().data).toStrictEqual({});
-    expect(JSON.stringify(screen.view())).not.toContain(GROUP);
-    expect(JSON.stringify(screen.view())).not.toContain('https://t.me/+other');
+    expect(JSON.stringify(screen.view())).not.toContain(INVITE);
   });
 
   test('чужая запись (другой человек) не показывается зрителю: читается запись самого зрителя', async () => {
@@ -99,9 +120,10 @@ describe('«Вы записаны» — данные', () => {
 });
 
 describe('«Вы записаны» — после записи', () => {
-  test('записался на экране записи, перешёл по исходу — экран показывает его только что созданную запись', async () => {
+  test('записался на экране записи, перешёл по исходу — экран показывает его только что созданную запись и ссылку школы', async () => {
     const kit = new EnrollWorld()
-      .withStream(streamOf(1, { telegramGroupInvite: GROUP }))
+      .withStream(streamOf(1))
+      .withGroupInvite(INVITE)
       .kit();
     const enroll = await kit.runtime.open(
       StreamEnrollScreenDef.at({ streamId: STREAM }),
@@ -113,7 +135,7 @@ describe('«Вы записаны» — после записи', () => {
 
     expect(moved).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
     expect(screen.view().data).toStrictEqual({
-      enrolled: { title: 'Поток 1', startDate: START, groupInvite: GROUP },
+      enrolled: { title: 'Поток 1', startDate: START, groupInviteUrl: INVITE },
     });
   });
 });
