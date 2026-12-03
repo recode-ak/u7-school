@@ -33,6 +33,9 @@ export { ListOutsiderExclusionsUcDef } from './group-participant/uc/list-outside
 export { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-organizers.uc';
 export { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
 export * from './status';
+export { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
+export { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';
+export { RemoveStreamTopicsJobDef } from './stream/job/remove-stream-topics.job';
 export type { StreamView } from './stream/stream.ar';
 export { StreamErrors } from './stream/stream.errors';
 export { StreamEvents } from './stream/stream.events';

@@ -142,6 +142,47 @@ describe('StreamJsonRepo — findByIds', () => {
   });
 });
 
+describe('StreamJsonRepo — findTopicsDue (Ф6)', () => {
+  test('потоки с темой, чей срок наступил к моменту: любой статус, граница включена; без срока и без темы — нет', async () => {
+    const at = T0 + 10_000;
+    const early = crypto.randomUUID();
+    const boundary = crypto.randomUUID();
+    const later = crypto.randomUUID();
+    const noDeadline = crypto.randomUUID();
+    const noTopic = crypto.randomUUID();
+    const removed = crypto.randomUUID();
+    const repo = await repoWith('streams-topics-due.json', [
+      makeState({
+        uuid: early,
+        status: 'completed',
+        topic: { handle: HANDLE, removeAt: at - 1 },
+      }),
+      makeState({
+        uuid: boundary,
+        status: 'archived',
+        topic: { handle: HANDLE, removeAt: at },
+      }),
+      makeState({
+        uuid: later,
+        status: 'completed',
+        topic: { handle: HANDLE, removeAt: at + 1 },
+      }),
+      makeState({
+        uuid: noDeadline,
+        status: 'active',
+        topic: { handle: HANDLE },
+      }),
+      makeState({ uuid: noTopic, status: 'completed' }),
+      makeState({ uuid: removed, status: 'completed', topicRemovedAt: T0 }),
+    ]);
+
+    const found = await repo.findTopicsDue(at);
+
+    expect(found.map((s) => s.uuid).sort()).toEqual([early, boundary].sort());
+    expect(await repo.findTopicsDue(T0)).toEqual([]);
+  });
+});
+
 describe('StreamJsonRepo — версия (D-36)', () => {
   test('запись по устаревшей версии — VersionConflict', async () => {
     const repo = new StreamJsonRepo(filePath('streams-stale.json'));

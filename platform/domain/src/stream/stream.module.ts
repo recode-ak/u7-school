@@ -17,6 +17,9 @@ import { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines
 import { ListOutsiderExclusionsUcDef } from './group-participant/uc/list-outsider-exclusions.uc';
 import { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-organizers.uc';
 import { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
+import { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
+import { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';
+import { RemoveStreamTopicsJobDef } from './stream/job/remove-stream-topics.job';
 import { StreamArDef } from './stream/stream.ar';
 import { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
@@ -54,8 +57,9 @@ import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
 /**
- * Модуль потоков: поток (20 UC), студент (14 UC, Job бездействия), участник
- * группы студентов (13 UC) и попытки ввода кодового слова.
+ * Модуль потоков: поток (20 UC, две реакции темы), студент (14 UC, Job
+ * бездействия), участник группы студентов (13 UC), попытки ввода кодового
+ * слова и Job удаления тем по сроку.
  */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
@@ -116,6 +120,6 @@ export const StreamModuleDef = ModuleDef.define({
     ListOutsiderExclusionsUcDef,
     ListSchoolOrganizersUcDef,
   ],
-  reactions: [],
-  jobs: [InactivitySweepJobDef],
+  reactions: [CreateStreamTopicErDef, MarkStreamTopicFinishedErDef],
+  jobs: [InactivitySweepJobDef, RemoveStreamTopicsJobDef],
 });

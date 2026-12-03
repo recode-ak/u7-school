@@ -19,6 +19,9 @@ import { ListJoinDeclinesUc } from './group-participant/uc/list-join-declines.uc
 import { ListOutsiderExclusionsUc } from './group-participant/uc/list-outsider-exclusions.uc';
 import { ListSchoolOrganizersUc } from './group-participant/uc/list-school-organizers.uc';
 import { RequestGroupJoinUc } from './group-participant/uc/request-group-join.uc';
+import { CreateStreamTopicEr } from './stream/er/create-stream-topic.er';
+import { MarkStreamTopicFinishedEr } from './stream/er/mark-stream-topic-finished.er';
+import { RemoveStreamTopicsJob } from './stream/job/remove-stream-topics.job';
 import type { StreamRepo } from './stream/stream.repo';
 import { ActivateStreamUc } from './stream/uc/activate-stream.uc';
 import { ArchiveStreamUc } from './stream/uc/archive-stream.uc';
@@ -54,6 +57,7 @@ import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
+import type { StreamTopicsPort } from './topics/stream-topics.types';
 
 /** Субъект потока: права спрашиваются у `UserAr` (`StreamPolicy`). */
 export type StreamUser = ReadonlyAr<UserAr>;
@@ -75,7 +79,9 @@ export type SchoolRosterPort = {
  * `calls`), репозитории потоков, студентов, участников группы и попыток
  * кодового слова, школа приложения и её зона: день старта потока — день школы,
  * а не зона человека (ARC-14). `topicLifetimeDays` — срок жизни темы
- * завершённого потока в днях: его кладёт сборка школы (Ф6, В3).
+ * завершённого потока в днях: его кладёт сборка школы (Ф6, В3); `topics` —
+ * порт тем группы студентов: сборка кладёт держатель, адаптер бота
+ * привязывается после сборки мессенджера (Ф6, В4).
  */
 export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
@@ -86,9 +92,13 @@ export type StreamDeps = ModuleDeps & {
   readonly school: SchoolRosterPort;
   readonly schoolZone: LocalZone;
   readonly topicLifetimeDays: number;
+  readonly topics: StreamTopicsPort;
 };
 
-/** Карта «Def → класс» модуля stream (API-05); ER нет, Job — обход бездействующих студентов. */
+/**
+ * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и два
+ * Job — бездействующие студенты и удаление тем по сроку.
+ */
 export const streamMap = {
   useCases: {
     acceptGroupJoin: AcceptGroupJoinUc,
@@ -138,8 +148,14 @@ export const streamMap = {
     listOutsiderExclusions: ListOutsiderExclusionsUc,
     listSchoolOrganizers: ListSchoolOrganizersUc,
   },
-  reactions: {},
-  jobs: { inactivitySweep: InactivitySweepJob },
+  reactions: {
+    createStreamTopic: CreateStreamTopicEr,
+    markStreamTopicFinished: MarkStreamTopicFinishedEr,
+  },
+  jobs: {
+    inactivitySweep: InactivitySweepJob,
+    removeStreamTopics: RemoveStreamTopicsJob,
+  },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 
 /**

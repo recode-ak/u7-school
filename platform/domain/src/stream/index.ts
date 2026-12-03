@@ -32,6 +32,7 @@ export { StreamPolicy } from './stream/stream.policy';
 export { StreamRules } from './stream/stream.rules';
 export type { StreamState } from './stream/stream.state';
 export type { StepPlace, StreamStudentFact } from './stream/stream.types';
+export * from './stream/stream-topic-title';
 export * from './stream-content-sync.dcs';
 export * from './stream-group-recipients.dqs';
 export * from './stream-launch.dcs';

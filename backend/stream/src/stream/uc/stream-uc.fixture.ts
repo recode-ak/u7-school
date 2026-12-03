@@ -12,6 +12,7 @@ import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { StudentRepoFake } from '../../student/student.repo.fake';
+import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
 import { StreamRepoFake } from '../stream.repo.fake';
 
 /** Общие данные тестов UC потока (фейки репозиториев, фасад курсов). */
@@ -137,6 +138,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     },
     schoolZone: SCHOOL_ZONE,
     topicLifetimeDays: TOPIC_LIFETIME_DAYS,
+    topics: new StreamTopicsSlot(),
   };
   const asked: Answered = {};
   /** Выборки репозитория отвечают потоками из `states`. */

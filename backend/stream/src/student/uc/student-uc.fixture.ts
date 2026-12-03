@@ -27,6 +27,7 @@ import {
   T0,
   TOPIC_LIFETIME_DAYS,
 } from '../../stream/uc/stream-uc.fixture';
+import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
 import { StudentRepoFake } from '../student.repo.fake';
 
 export {
@@ -142,6 +143,7 @@ export function makeEnv(at = T0) {
     },
     schoolZone: SCHOOL_ZONE,
     topicLifetimeDays: TOPIC_LIFETIME_DAYS,
+    topics: new StreamTopicsSlot(),
   };
 
   const known = new Set<string>();

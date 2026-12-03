@@ -2,6 +2,7 @@ import {
   afterAll,
   afterEach,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   spyOn,
@@ -49,6 +50,7 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import {
   type OperationRef,
+  ok,
   SystemCaller,
   type Timestamp,
   UserCaller,
@@ -549,6 +551,79 @@ describe('U7App: события студента доходят до ER DMG-мо
   });
 });
 
+// ══ Тема потока: слот порта тем и ER createStreamTopic (Ф6) ══
+
+/** Ждёт запись реакции `op` модуля stream в логе операций (не дольше 3 с). */
+async function waitStreamReaction(
+  dbDir: string,
+  op: string,
+): Promise<OperationRecord | undefined> {
+  const deadline = Date.now() + 3000;
+  while (Date.now() < deadline) {
+    const found = (await oplogRecords(dbDir)).find(
+      (r) => r.module === 'stream' && r.kind === 'eventReaction' && r.op === op,
+    );
+    if (found) return found;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  return undefined;
+}
+
+describe('U7App: тема потока — слот порта тем', () => {
+  let tmp: TempDir;
+  let dir: string;
+
+  beforeEach(async () => {
+    tmp = TempDir.create('u7-app-topic-');
+    dir = tmp.path;
+    await seedCourse(dir);
+  });
+
+  afterEach(() => {
+    tmp.dispose();
+  });
+
+  const assemble = () =>
+    new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { mentors: [ACTOR.uuid] },
+    });
+  const streamRows = async () =>
+    JSON.parse(
+      await readFile(join(dir, 'streams', 'streams.json'), 'utf8'),
+    ) as Array<{ topic?: { handle: string } }>;
+
+  test('порт не привязан: createStream проходит, реакция ok, поток без темы', async () => {
+    await createStream(assemble());
+
+    const reaction = await waitStreamReaction(dir, 'createStreamTopic');
+
+    expect(reaction?.result.ok).toBe(true);
+    const [row] = await streamRows();
+    expect(row).not.toHaveProperty('topic');
+  });
+
+  test('порт привязан к слоту: createStream → тема создана по названию потока, ссылка записана в поток', async () => {
+    const app = assemble();
+    const titles: string[] = [];
+    app.streamTopics.bind({
+      create: async (title) => {
+        titles.push(title);
+        return ok('-1001234567890:7');
+      },
+      rename: async () => ok(),
+      remove: async () => ok(),
+    });
+
+    await createStream(app);
+    await waitStreamReaction(dir, 'createStreamTopic');
+
+    expect(titles).toEqual(['Поток JS-1 · 01.01.2099']);
+    const [row] = await streamRows();
+    expect(row?.topic?.handle).toBe('-1001234567890:7');
+  });
+});
+
 // ══ Сосуществование: legacy-событие stream → ER кампаний DMG ══
 
 describe('U7App: событие completeStudent доходит до ER createStudentCampaign', () => {
@@ -616,22 +691,23 @@ describe('U7App: событие completeStudent доходит до ER createStu
 const LONG_AGO: Timestamp = Date.UTC(2026, 0, 1);
 
 /** Задания модулей бота — история прогонов ведётся по их именам (D-71). */
-const JOBS = ['inactivitySweep', 'sweepAbandonedQuestionnaires'] as const;
+const JOBS = [
+  'inactivitySweep',
+  'removeStreamTopics',
+  'sweepAbandonedQuestionnaires',
+] as const;
 
 /** Файл истории прогонов приложения (`<dbDir>/jobs/last-runs.json`). */
 const lastRunsPath = (dir: string) => join(dir, 'jobs', 'last-runs.json');
 
-/** Записывает историю «оба задания упущены» — даты давно в прошлом. */
+/** Записывает историю «все задания упущены» — даты давно в прошлом. */
 async function seedLongAgoRuns(dir: string): Promise<void> {
   await mkdir(join(dir, 'jobs'), { recursive: true });
   await Bun.write(
     lastRunsPath(dir),
     JSON.stringify({
       version: 1,
-      lastRuns: {
-        inactivitySweep: LONG_AGO,
-        sweepAbandonedQuestionnaires: LONG_AGO,
-      },
+      lastRuns: Object.fromEntries(JOBS.map((name) => [name, LONG_AGO])),
     }),
   );
 }
@@ -667,7 +743,7 @@ describe('U7App: планировщик заданий', () => {
     tmp.dispose();
   });
 
-  test('start() запускает упущенные задания обоих модулей и обновляет историю прогонов', async () => {
+  test('start() запускает упущенные задания модулей и обновляет историю прогонов', async () => {
     await seedLongAgoRuns(dir);
     const app = new U7App(makeEnv(dir), {
       logger: new ConsoleLogger(),

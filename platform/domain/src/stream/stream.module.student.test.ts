@@ -65,16 +65,20 @@ const GROUP_PARTICIPANT_UC = [
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('46 UC, Job, реакции и зависимости', () => {
+  it('состав: UC, две реакции, два Job и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC, ...GROUP_PARTICIPANT_UC].sort(),
     );
-    expect(def).toMatchObject({
-      dependsOn: ['user', 'course'],
-      reactions: [],
-      jobs: ['inactivitySweep'],
-    });
+    expect(def).toMatchObject({ dependsOn: ['user', 'course'] });
+    expect([...def.reactions].sort()).toEqual([
+      'createStreamTopic',
+      'markStreamTopicFinished',
+    ]);
+    expect([...def.jobs].sort()).toEqual([
+      'inactivitySweep',
+      'removeStreamTopics',
+    ]);
   });
 
   it('чтения экранов видны UI (UI-11): заявка и список посторонних (Ф5.2), ссылка в группу (Ф5.3)', () => {

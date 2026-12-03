@@ -1,4 +1,5 @@
 import { StreamAr, StreamArDef, type StreamState } from '@u7-scl/domain/stream';
+import type { Timestamp } from 'dmg-core';
 import { MemoryRepo } from 'dmg-core/testing';
 import type { StreamFilter, StreamRepo } from './stream.repo';
 
@@ -21,4 +22,10 @@ export class StreamRepoFake
       return stream === undefined ? [] : [stream];
     });
   findAll = this.unanswered<[filter?: StreamFilter], StreamAr[]>('findAll');
+
+  /** Тривиальная выборка по снимку: тема жива и её срок наступил. */
+  findTopicsDue = async (at: Timestamp): Promise<StreamAr[]> =>
+    this.where(
+      (s) => s.topic?.removeAt !== undefined && s.topic.removeAt <= at,
+    );
 }

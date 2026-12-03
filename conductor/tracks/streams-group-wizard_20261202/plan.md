@@ -133,7 +133,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`): поток без темы — норма; Job удаляет только тему бота; после удаления исключены выпускники без выбора «дальше/повторить»; повторный прогон пуст; сбой одной записи не обрывает обход
 - [ ] Task: Реализация (flash)
     - [x] Ф6.1 «состояние, основания, сборщик»: red Sonnet (56 red, перечисления: 46 UC; удалён тест «getStream: system не допущен» — П-2), реализация flash `sgw-F61-api` $0.29; дефектный round-trip репо переписан оркестратором (`StreamAr.restore` + `save` → `VersionConflict`, D-36); MAN-06 «`topicRemoved` никто не публикует» — до Job Ф6.2
-    - [ ] Ф6.2 «порт, ER, Job»
+    - [x] Ф6.2 «порт, ER, Job»: red Sonnet, реализация flash `sgw-F62-api` $0.13; тип журнала фейка порта сужен оркестратором (flash расширял `op` до `string` ради теста); D-41 — второй случай; граф 410/649; сомнение flash — ER читает название и старт через `view()` (к ревью)
     - [ ] Ф6.3 «уведомления, исключение, бот»
 - [ ] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): удаление только своих тем
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: Тема потока' (Protocol in workflow.md)

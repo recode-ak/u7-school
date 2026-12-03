@@ -28,6 +28,7 @@ import {
   GroupParticipantJsonRepo,
   type StreamDeps,
   StreamJsonRepo,
+  StreamTopicsSlot,
   StudentJsonRepo,
 } from '@u7-scl/be-stream';
 import { createUserModule, UserJsonRepo, type UserRepo } from '@u7-scl/be-user';
@@ -67,9 +68,10 @@ import { U7CallerResolver } from './u7-caller-resolver';
 /**
  * Приложение u7-school — корень сборки (D-50): по окружению строит
  * репозитории `<dbDir>/…`, приложение DMG (все модули по `dependsOn` на своих
- * репозиториях), шину DMG и планировщик заданий модулей. Наружу отдаёт
- * приложение DMG (`apiApp`), шину DMG (`eventBus`), школу и резолвер `callers`.
- * Контроллеры и транспорт строит раннер.
+ * репозиториях), шину DMG, планировщик заданий модулей и держатель порта тем
+ * (`streamTopics`). Наружу отдаёт приложение DMG (`apiApp`), шину DMG
+ * (`eventBus`), школу и резолвер `callers`. Контроллеры и транспорт строит
+ * раннер.
  */
 export class U7App {
   /** Приложение DMG — единственный вход в модули (D-49). */
@@ -79,6 +81,11 @@ export class U7App {
   readonly school: School;
   readonly appResolver: U7AppResolver;
   readonly callers: U7CallerResolver;
+  /**
+   * Порт тем группы студентов (Ф6, В4): раннер привязывает адаптер бота после
+   * сборки мессенджера; до привязки вызовы отказывают — поток без темы.
+   */
+  readonly streamTopics: StreamTopicsSlot;
 
   /** Задания модулей по расписанию (D-71): запускает `start()`, снимает `stop()`. */
   readonly #scheduler: InProcJobScheduler;
@@ -118,6 +125,9 @@ export class U7App {
     );
     const reviewRepo = new ReviewJsonRepo(`${dbDir}/${DATA_FILES.review}`);
 
+    // Держатель порта тем: адаптер бота привяжется после сборки мессенджера.
+    const streamTopics = new StreamTopicsSlot();
+
     // ══ DMG: модули по `dependsOn` — каждый на своих репозиториях ══
     const context = U7App.dmgContext(env, bus, appClock, logger);
     const dmg = U7App.dmgApp(context, {
@@ -146,6 +156,7 @@ export class U7App {
       schoolZone: LocalZone.of(school.timeZone),
       // Срок жизни темы завершённого потока — свойство школы (Ф6, В3).
       topicLifetimeDays: school.topicLifetimeDays,
+      topics: streamTopics,
     });
 
     const startDelayMs = ports.jobStartDelayMs;
@@ -164,6 +175,7 @@ export class U7App {
     this.school = school;
     this.appResolver = appResolver;
     this.callers = new U7CallerResolver(dmg.api, roster);
+    this.streamTopics = streamTopics;
 
     // Реакции модулей — на шину до первого `dispatch` (события UC идут в outbox).
     dmg.api.subscribe();
@@ -230,6 +242,7 @@ export class U7App {
       readonly school: StreamDeps['school'];
       readonly schoolZone: StreamDeps['schoolZone'];
       readonly topicLifetimeDays: StreamDeps['topicLifetimeDays'];
+      readonly topics: StreamDeps['topics'];
     },
   ) {
     const factories: ModuleFactory<Identified>[] = [
@@ -269,6 +282,7 @@ export class U7App {
             school: repos.school,
             schoolZone: repos.schoolZone,
             topicLifetimeDays: repos.topicLifetimeDays,
+            topics: repos.topics,
           }),
       },
       {

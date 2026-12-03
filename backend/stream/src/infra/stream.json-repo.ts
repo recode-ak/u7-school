@@ -1,4 +1,5 @@
 import { StreamAr, StreamArDef, type StreamState } from '@u7-scl/domain/stream';
+import type { Timestamp } from 'dmg-core';
 import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { StreamFilter, StreamRepo } from '../stream/stream.repo';
@@ -42,6 +43,12 @@ export class StreamJsonRepo
           (!filter.mentorId || r.mentorId === filter.mentorId) &&
           (!filter.schoolId || r.schoolId === filter.schoolId),
       )
+      .map(StreamAr.restore);
+  }
+
+  async findTopicsDue(at: Timestamp): Promise<StreamAr[]> {
+    return (await this.rows())
+      .filter((r) => r.topic?.removeAt !== undefined && r.topic.removeAt <= at)
       .map(StreamAr.restore);
   }
 
