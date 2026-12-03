@@ -173,7 +173,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ---
 
-## Фаза 8: Данные, переход, документы
+## Фаза 8: Данные, переход, документы [checkpoint: 1d2ac35]
 
 - [x] Task: Совместимость и миграция (`dmg-data-keeper` flash) `04014a5` — **только фикстуры** (+ бриф Ф7 П-7: первый пересмотр после выкатки — засеять ли круг, вопрос без таймаута; у старых записей срок от `updatedAt`; + бриф Ф1 В-3: `SCHOOL_MENTOR_IDS` в окружении прода и пользователи с ролью MENTOR вне списка школы — в расклад перехода; + бриф Ф4 П-10: адреса `streamEnroll` с `attempts` в `data/links/` и `data/conversations/`, новый файл `streams/enrollment-attempts.json`): удаление `telegramGroupId`/`telegramGroupInvite`, новые поля потока, снимки бесед со старым мастером и словом в черновике, сессии бота
 - [x] Task: Скрипт миграции (`migrator` flash, по образцу `scripts/update-stream-snapshot.ts`: `--dry-run`, предпросмотр, подтверждение); поля уходят из `StreamState`, тестов, миров и e2e — red Sonnet (27 тестов скрипта + 1 репо), реализация flash `sgw-F8-migrate` $0.09, круг один; оркестратор: ARC-04 в red (`GroupReviewState` из входа `testing`), ID брифа из кода; скрипт разовый — C-DEBT-66 (критерий grep Ф8 — с исключением Места долга); фикстуры: `--dry-run` не пишет, прогон на копии + повтор — 0 изменений, `data:audit` 0 ошибок; check 5523 pass, граф 431/683
@@ -181,7 +181,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 - [x] Task: Документы u7-school (flash, сверка Opus): `platform/domain/docs/school.md` — текущее состояние, основания (решение организатора, «Что дальше?»), вход (организаторы), свойства и номер потока, роли как есть; `platform/ui/docs/school.md` — роли в коде; `docs/ux.md` §8 — поле `F.sensitive`; `docs/backup.md` — слово мастера в снимках бесед и бэкапах; `controller-to-dmg-ui.md` — образец мастера и правки (`newStream`, «✏️ Описание», «✏️ Набор»); C-DEBT-59 — `streamNumberBase`; заготовка снята, тестовые группы — в `schools-system.md`, ссылки переведены на spec трека; `docs:check`, `arch:check` — 0 (`migrator` flash $0.08, 57 ходов)
 - [x] Task: Ссылки на бриф в коде трека (CODE-04) — `migrator` flash $0.10, 82 хода: ~390 мест в 229 файлах, ссылки убраны или переписаны своими словами; C-DEBT-62 — Место пересчитано (31/28, чужие треки): трек добавил ~370 строк с ID брифа (`Р-N`, `П-N`, `ФN`, `ВN`) в комментарии и имена тестов ~225 файлов — заменить своими словами или убрать; признак C-DEBT-62 расширить на `ФN`/`ВN`, Место сузить
 - [x] Task: Приёмка документов — `documentarian` flash и свежий читатель; ревью (`dmg-reviewer` Opus) — плюс `dmg-security-auditor` Opus (скрипт пишет в `data/`); блокеров нет; правки скрипта (атомарная запись, план до записи, отказ без `streams.json`, битый файл без текста, `screen` старого мастера, TST-08) — flash, правки инструкции и листов — оркестратор; `check` 5529/0
-- [ ] Task: Conductor - User Manual Verification 'Фаза 8: Данные, переход, документы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 8: Данные, переход, документы' (Protocol in workflow.md) — Автопилот, отчёт в git note 1d2ac35
 
 **Приёмка Ф8 (spec 10):** `git grep 'telegramGroupId\|telegramGroupInvite' -- . ':!conductor' ':!data'` пуст вне Места C-DEBT-66; миграция на фикстурах идемпотентна, `--dry-run` ничего не пишет; инструкция перехода есть; `check`, `graph` зелёные.
 

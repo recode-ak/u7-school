@@ -85,6 +85,7 @@
 | Ф6 | 0.51 (ux 0.05; Ф6.1 0.29; Ф6.2 0.13; Ф6.3 0.04) |
 | Ф7 | 0.36 (ux 0.09; Ф7.1 0.16; Ф7.2 0.11; Ф7.3 и правки — Sonnet) |
 | Ф7а | 0.13 (домен, прикладной, сборка; мастер и правки — Sonnet) |
+| Ф8 | 0.71 (данные 0.13; скрипт 0.09; инструкция 0.07; документы 0.08; documentarian 0.17; правки скрипта 0.07; ссылки на бриф 0.10) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -129,7 +130,12 @@
 | Ф6 правки: `stream.ar.topic.test.ts` (complete без темы, отказ, таблицы `wantsTopic`/`isTopicDue`), `manage-stream.uc.test.ts` (событие, без темы), ветки DQS в тестах UC получателей и исключений, повтор оснований в `toExclude`/`toWarn`, `get-stream.topic.uc.test.ts` (файл; нужное — в `read-stream`), «Bot API не вызван», `school-day` (Токио, граница года, високосный), `u7-app` «порт не привязан», превью «поток завершён (Ф6)» и «есть пример long» (Ф5.2) | дубли Ar/ER/UC/DQS, арифметика `Date.UTC`, CH-01 (машинное) | `stream.ar.test.ts`, ER `create-stream-topic`, `stream.json-repo.test.ts` «findTopicsDue», `stream-topic-leavers.dqs.test.ts`, `read-stream.uc.test.ts`, тест слота и ER, тесты видов и снимки |
 | Ф7.3: `open-school-communities.community.test.ts` «ровно шесть», `stream.module.student.test.ts` «пересмотр выпускников» | перечисление состава; флаги Def | «ровно семь» с `alumniRemovalExclusion`; `visible` — `arch:check` (UI-11) |
 | Ф7 правки: тавтология JobDef `request-group-review.job.test.ts` (домен), ветки `GroupReviewAr` (−5), дубли Job (−4: пусто, граница дня, «Оставить», круг с меткой), `it.each` статусов Ar, разбор схемы `student.state`, вход и таблицы прав UC (гость, `min`/`max`), «query не пишет», точечные проверки превью Ф7.3 (−5), hint/отказ политики в scode, `school-day` (0 мес., 31 марта), `each` по числу в уведомлении | Def, схемы, фреймворк, дубли DQS/`school-day`/e2e/снимков | тесты Job backend, `group-review.ar.test.ts`, `alumni-review.dqs.test.ts`, `student.json-repo.test.ts` «старая запись», `school-day.test.ts`, e2e `streams-alumni-review`, снимки превью |
-
+| Ф8: `stream-enrolled` «ссылку потока не читает» | экран записи не берёт `telegramGroupInvite` | поля у потока нет — проверять нечего |
+| Ф8: 2 `expect` в `stream.input.test.ts`, кейс `stream.sensitive` | метки и вход полей группы потока | поля удалены из `StreamState` |
+| Ф8: скрипт «адреса других экранов и draft.form нетронуты» | чужие адреса и форма черновика | соседний тест сверяет снимок целиком `toEqual(cleanConversation())` |
+| Ф8: скрипт «updatedAt, version и порядок» → только порядок | `updatedAt`/`version` потока | первый тест сверяет запись целиком |
+| Ф8: скрипт CLI «нет ввода», «yes please» | ветка «не y» | та же ветка — «n» и пустой ответ |
+| Ф8: скрипт «нет файлов и каталогов — не ошибка» | пустой каталог данных | противоречил отказу без `streams.json`; заменён на «нет каталогов ссылок, бесед и сессий» + тест отказа |
 ## Решения без ответа (Автопилот, п. 8)
 
 | Вопрос | Варианты | Выбран и почему | Как переиграть |
