@@ -1,8 +1,8 @@
 # Вход для трека «Форма: каналонезависимый движок и мастер чата»
 
-**Назначение:** что обязана учесть spec трека `dmg-ui`, который даёт создание и правку данных одной формой. Ядро формы нейтрально к каналу, чат собирает поля мастером, web — формой целиком. Первый потребитель — мастер создания потока ([streams-group-wizard.md](./streams-group-wizard.md) §4). Обсуждение — Нурболат, 2026-11-28.
+**Назначение:** что обязана учесть spec трека `dmg-ui`, который даёт создание и правку данных одной формой. Ядро формы нейтрально к каналу, чат собирает поля мастером, web — формой целиком. Первый потребитель — мастер создания потока (трек `streams-group-wizard`, [spec](../tracks/streams-group-wizard_20261202/spec.md)). Обсуждение — Нурболат, 2026-11-28.
 
-> Статус: **трек завершён 2026-12-02** — [итог](../archive/dmg-ui-form_20261128/summary.md), [spec](../archive/dmg-ui-form_20261128/spec.md): `dmg-core` `v0.11.0`, `dmg-ui` `v0.12.0` (D-UI-135…139), подняты в u7-school. Остаётся входом для мастера создания потока ([streams-group-wizard.md](./streams-group-wizard.md) §4, п. 12а [очереди](../queue.md)); «вне трека» — §7, анкета — §8.
+> Статус: **трек завершён 2026-12-02** — [итог](../archive/dmg-ui-form_20261128/summary.md), [spec](../archive/dmg-ui-form_20261128/spec.md): `dmg-core` `v0.11.0`, `dmg-ui` `v0.12.0` (D-UI-135…139), подняты в u7-school. Мастер создания потока сделан треком `streams-group-wizard` ([spec](../tracks/streams-group-wizard_20261202/spec.md)); «вне трека» — §7, анкета — §8.
 
 ---
 
@@ -123,7 +123,6 @@ React, Svelte, Angular и другие встраивают форму в сво
 
 ## 11. Связанные файлы
 
-- [streams-group-wizard.md](./streams-group-wizard.md) — мастер создания потока, первый потребитель.
 - [questionnaire-redesign.md](./questionnaire-redesign.md) — анкета заново.
 - [queue.md](../queue.md), п. 14 — описание поля в `dmg-core`.
 - Решения пакета — `node_modules/dmg-ui/docs/decisions.md` (D-UI-29, D-UI-47, D-UI-93, D-UI-100, D-UI-101).
