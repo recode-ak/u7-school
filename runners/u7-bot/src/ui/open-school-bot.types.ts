@@ -8,11 +8,17 @@ import type {
 import type { ServerContext } from 'dmg-ui/server';
 import type { BotApi } from 'dmg-ui/tg-bot';
 
-/** Что сборка берёт у приложения. */
+/**
+ * Что сборка берёт у приложения. Слот тем — только `bind`: сборка бота
+ * привязывает к нему порт тем потоков; повторная сборка на том же приложении
+ * (тестовый мир) подставляет свой источник, прод привязывает один раз.
+ */
 export type OpenSchoolBotSource = Pick<
   U7App,
   'apiApp' | 'eventBus' | 'callers'
->;
+> & {
+  readonly streamTopics: Pick<U7App['streamTopics'], 'bind'>;
+};
 
 export type OpenSchoolBotSpec = {
   readonly app: OpenSchoolBotSource;

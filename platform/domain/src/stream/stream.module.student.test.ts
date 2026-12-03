@@ -44,6 +44,8 @@ const STREAM_UC = [
   'listStreamGroupRecipients',
   'listAbandonmentRecipients',
   'listStreamGroupExclusions',
+  'listStreamTopicPlaces',
+  'listTopicWarningRecipients',
 ];
 
 const GROUP_PARTICIPANT_UC = [

@@ -7,7 +7,9 @@ import {
   ListJoinApprovalsUcDef,
   ListJoinDeclinesUcDef,
   ListOutsiderExclusionsUcDef,
+  ListStreamGroupExclusionsUcDef,
   RequestGroupJoinUcDef,
+  StreamEvents,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import type { ChatCommunitySpec } from 'dmg-ui/chat-ui';
@@ -114,6 +116,17 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       event: GroupParticipantEvents.outsiderExcluded,
       uc: ListOutsiderExclusionsUcDef,
       input: { participantId: 'participantId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    },
+    {
+      name: 'topicRemovalExclusion',
+      label: 'Исключить выпускников после удаления темы потока',
+      description:
+        'Тема завершённого потока удалена — выпускников потока, у которых не осталось оснований, исключают из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+      event: StreamEvents.topicRemoved,
+      uc: ListStreamGroupExclusionsUcDef,
+      input: { streamId: 'streamId' },
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     },

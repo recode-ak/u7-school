@@ -285,6 +285,18 @@ export function buildWorldState(
       telegramGroupId: s.telegramGroupId ?? '-1001111111111',
       telegramGroupInvite:
         s.telegramGroupInvite ?? 'https://t.me/+test_group_invite',
+      ...(s.topic === undefined
+        ? {}
+        : {
+            topic: {
+              handle: s.topic.handle,
+              ...(s.topic.removeAt === undefined
+                ? {}
+                : {
+                    removeAt: resolveRelativeTime(s.topic.removeAt, anchorDate),
+                  }),
+            },
+          }),
       goal: s.goal ?? 'Освоить ключевые навыки программирования',
       result: s.result ?? 'Готовый проект в портфолио',
       contentSnapshot:

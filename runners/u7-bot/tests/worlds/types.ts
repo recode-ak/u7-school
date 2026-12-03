@@ -165,6 +165,12 @@ export interface StreamDef {
   startedAt?: string;
   telegramGroupId?: string;
   telegramGroupInvite?: string;
+  /**
+   * Тема потока в группе студентов (Ф6): ссылка `<chat_id>:<thread_id>` и
+   * срок удаления (относительное время, как `startedAt`). Тему в Bot API тест
+   * создаёт сам — ссылка должна совпасть с ней.
+   */
+  topic?: { handle: string; removeAt?: string };
   goal?: string;
   result?: string;
   enrollmentKey?: string;

@@ -7,6 +7,8 @@ import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
 import { CandidateNoticeView } from './manage-stream/candidate-notice.view';
 import { RemoveCandidateView } from './manage-stream/remove-candidate.view';
+import { StreamCompletedView } from './manage-stream/stream-completed.view';
+import { StreamTopicFinishedView } from './manage-stream/stream-topic-finished.view';
 import { StudentGroupLeftView } from './manage-stream/student-group-left.view';
 import { StudentLeftView } from './manage-stream/student-left.view';
 import { StudentRemovedView } from './manage-stream/student-removed.view';
@@ -50,5 +52,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   GroupRequestView,
   GroupOutsidersView,
   GroupJoinRequestView,
+  StreamTopicFinishedView,
+  StreamCompletedView,
   // gen:views
 ]);

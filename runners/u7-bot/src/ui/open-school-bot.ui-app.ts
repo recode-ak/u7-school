@@ -17,7 +17,9 @@ import {
   ReviewOutsidersStoryDef,
   ReviewReceivedNotificationDef,
   SchoolHubScreenDef,
+  StreamCompletedNotificationDef,
   StreamModulePickScreenDef,
+  StreamTopicFinishedNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
@@ -71,6 +73,8 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     StudentGroupOutsiderNotificationDef,
     StudentGroupLeftNotificationDef,
     GroupJoinRequestNotificationDef,
+    StreamTopicFinishedNotificationDef,
+    StreamCompletedNotificationDef,
   ],
   entries: {
     start: {

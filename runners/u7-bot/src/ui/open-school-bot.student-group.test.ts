@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { ok } from 'dmg-core';
 import { MemoryLogger } from 'dmg-core/testing';
 import { MemoryBotApi } from 'dmg-ui/tg-bot/testing';
 import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
@@ -8,21 +9,24 @@ import { FileConversationStore } from './file-conversation-store';
 import { OpenSchoolBot } from './open-school-bot';
 
 // Сборка группы студентов в `OpenSchoolBot`: группы школы не совпадают;
-// запуск и остановка реакций группы студентов безопасны при повторе. Сигналы
-// и исключение — `streams-group.e2e.test.ts`.
+// запуск и остановка реакций группы студентов безопасны при повторе; порт тем
+// потоков привязан к слоту приложения (Ф6): вызов через слот доходит до бота.
+// Сигналы и исключение — `streams-group.e2e.test.ts`, сообщения в тему —
+// `streams-topic.e2e.test.ts`.
 
 const BOT = 7_350_007_777;
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 
 describe('OpenSchoolBot: группа студентов', () => {
   let app: TestApp;
+  let api: MemoryBotApi;
   let opened: OpenSchoolBot[];
 
   const assemble = (school = TEST_SCHOOL) => {
     const bot = new OpenSchoolBot({
       app,
       school,
-      api: new MemoryBotApi(),
+      api,
       bot: BOT,
       store: new FileConversationStore(
         join(app.fixtures.dbDir, 'conversations', 'open-school-bot'),
@@ -36,6 +40,7 @@ describe('OpenSchoolBot: группа студентов', () => {
 
   beforeEach(async () => {
     app = await createTestApp('open-school-bot-student-group');
+    api = new MemoryBotApi();
     opened = [];
   });
 
@@ -65,6 +70,17 @@ describe('OpenSchoolBot: группа студентов', () => {
 
   test('школа с разными группами собирается', () => {
     expect(() => assemble()).not.toThrow();
+  });
+
+  test('порт тем привязан к слоту приложения: тема создаётся в группе студентов, а не отказом «тем нет»', async () => {
+    assemble();
+
+    const created = await app.streamTopics.create('Поток · 01.10.2026');
+
+    expect(created).toEqual(ok(`${TEST_SCHOOL.studentGroup.id}:2`));
+    expect(
+      api.topics(TEST_SCHOOL.studentGroup.id).map((one) => one.name),
+    ).toEqual(['Поток · 01.10.2026']);
   });
 
   test('повторный start не бросает (пакет бросил бы на повторном запуске реакций)', () => {

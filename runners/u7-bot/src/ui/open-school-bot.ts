@@ -6,6 +6,8 @@ import {
   type ChatCommunitySpec,
   Communities,
   type CommunitiesSpec,
+  CommunityNotices,
+  CommunityTopics,
   Conversations,
 } from 'dmg-ui/chat-ui';
 import {
@@ -16,6 +18,7 @@ import {
 } from 'dmg-ui/server';
 import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
 import { GroupCommunity } from './group-community';
+import { GroupStreamTopics } from './group-stream-topics';
 import { LoggedUiObserver } from './logged-ui-observer';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
@@ -84,6 +87,7 @@ export class OpenSchoolBot {
     };
     const messenger = new TelegramMessenger({ api, logger });
     const codes = OpenSchoolBotCodes.of(school);
+    const views = OpenSchoolBotViews.of();
     const observer = spec.observer ?? new LoggedUiObserver(logger);
     const callers = {
       resolve: async (
@@ -95,7 +99,7 @@ export class OpenSchoolBot {
       app: OpenSchoolBotUiAppDef,
       codes,
       server,
-      views: OpenSchoolBotViews.of(),
+      views,
       observer,
       messenger,
       store: spec.store,
@@ -110,15 +114,6 @@ export class OpenSchoolBot {
       ...(spec.exits !== undefined ? { exits: spec.exits } : {}),
       ...(spec.links !== undefined ? { links: spec.links } : {}),
     });
-    this.notifier = new UiNotifier({
-      app: OpenSchoolBotUiAppDef,
-      codes,
-      dispatch,
-      callers,
-      delivery: this.conversations,
-      observer,
-      context,
-    });
     const handle = String(school.communityGroup.id);
     const studentGroup = String(school.studentGroup.id);
     if (handle === studentGroup) {
@@ -132,6 +127,28 @@ export class OpenSchoolBot {
       STUDENT_GROUP_KEY,
       people,
     );
+    // Темы потоков в группе студентов: сообщения в тему и порт тем слота.
+    const topics = new CommunityTopics({
+      messenger,
+      handles: (key) => students.handleOf(key),
+      logger,
+    });
+    app.streamTopics.bind(new GroupStreamTopics(topics, studentGroup));
+    this.notifier = new UiNotifier({
+      app: OpenSchoolBotUiAppDef,
+      codes,
+      dispatch,
+      callers,
+      delivery: this.conversations,
+      observer,
+      context,
+      places: new CommunityNotices({
+        views,
+        messenger,
+        handles: (key) => students.handleOf(key),
+        logger,
+      }),
+    });
     this.communityBase = { messenger, dispatch, context };
     this.communities = new OpenSchoolCommunities({
       school: this.communityOf(OPEN_SCHOOL_COMMUNITY, group),

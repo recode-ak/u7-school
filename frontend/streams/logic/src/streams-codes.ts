@@ -9,6 +9,7 @@ import {
   RemoveCandidateScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamCompletedNotificationDef,
   StreamCreateScreenDef,
   StreamDetailsScreenDef,
   StreamEnrolledScreenDef,
@@ -18,6 +19,7 @@ import {
   StreamNextScreenDef,
   StreamProgramScreenDef,
   StreamsUiModuleDef,
+  StreamTopicFinishedNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
@@ -190,6 +192,20 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./student-group/group-join-request.ncode')
         ).GroupJoinRequestNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StreamTopicFinishedNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/stream-topic-finished.ncode')
+        ).StreamTopicFinishedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StreamCompletedNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/stream-completed.ncode')
+        ).StreamCompletedNotificationCode(),
     ),
     // gen:codes
   ]);

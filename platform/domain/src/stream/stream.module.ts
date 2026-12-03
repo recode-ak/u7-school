@@ -37,7 +37,9 @@ import { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
 import { ListStreamGroupExclusionsUcDef } from './stream/uc/list-stream-group-exclusions.uc';
 import { ListStreamGroupRecipientsUcDef } from './stream/uc/list-stream-group-recipients.uc';
 import { ListStreamMentorsUcDef } from './stream/uc/list-stream-mentors.uc';
+import { ListStreamTopicPlacesUcDef } from './stream/uc/list-stream-topic-places.uc';
 import { ListStreamsUcDef } from './stream/uc/list-streams.uc';
+import { ListTopicWarningRecipientsUcDef } from './stream/uc/list-topic-warning-recipients.uc';
 import { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
 import { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
@@ -57,7 +59,7 @@ import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
 /**
- * Модуль потоков: поток (20 UC, две реакции темы), студент (14 UC, Job
+ * Модуль потоков: поток (22 UC, две реакции темы), студент (14 UC, Job
  * бездействия), участник группы студентов (13 UC), попытки ввода кодового
  * слова и Job удаления тем по сроку.
  */
@@ -92,6 +94,8 @@ export const StreamModuleDef = ModuleDef.define({
     ListStreamMentorsUcDef,
     ListStreamGroupRecipientsUcDef,
     ListStreamGroupExclusionsUcDef,
+    ListStreamTopicPlacesUcDef,
+    ListTopicWarningRecipientsUcDef,
     ListAbandonmentRecipientsUcDef,
     EnrollStudentUcDef,
     CompleteStepUcDef,

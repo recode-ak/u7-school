@@ -39,7 +39,9 @@ import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
 import { ListStreamGroupExclusionsUc } from './stream/uc/list-stream-group-exclusions.uc';
 import { ListStreamGroupRecipientsUc } from './stream/uc/list-stream-group-recipients.uc';
 import { ListStreamMentorsUc } from './stream/uc/list-stream-mentors.uc';
+import { ListStreamTopicPlacesUc } from './stream/uc/list-stream-topic-places.uc';
 import { ListStreamsUc } from './stream/uc/list-streams.uc';
+import { ListTopicWarningRecipientsUc } from './stream/uc/list-topic-warning-recipients.uc';
 import { PreviewStreamContentSyncUc } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUc } from './stream/uc/sync-stream-content.uc';
 import { InactivitySweepJob } from './student/job/inactivity-sweep.job';
@@ -120,6 +122,8 @@ export const streamMap = {
     listStreamMentors: ListStreamMentorsUc,
     listStreamGroupRecipients: ListStreamGroupRecipientsUc,
     listStreamGroupExclusions: ListStreamGroupExclusionsUc,
+    listStreamTopicPlaces: ListStreamTopicPlacesUc,
+    listTopicWarningRecipients: ListTopicWarningRecipientsUc,
     listAbandonmentRecipients: ListAbandonmentRecipientsUc,
     enrollStudent: EnrollStudentUc,
     completeStep: CompleteStepUc,

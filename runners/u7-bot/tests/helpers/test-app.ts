@@ -13,6 +13,7 @@ import { getWorld, type WorldDefinition } from '../worlds';
 import { deterministicUuid } from '../worlds/uuid';
 import type { FixturePaths } from './fixture-loader';
 import { cleanupFixtures, loadFixtures } from './fixture-loader';
+import { ForwardedStreamTopics } from './forwarded-stream-topics';
 import { TestClock } from './test-clock';
 
 export interface TestApp {
@@ -22,6 +23,8 @@ export interface TestApp {
   eventBus: EventBus;
   /** Резолвер `Caller` приложения — субъект команд DMG из stories */
   callers: U7CallerResolver;
+  /** Порт тем потоков: боевой бот привязывает к нему адаптер, повторная сборка заменяет цель (Ф6) */
+  streamTopics: ForwardedStreamTopics;
   /** Репозиторий желаний — для проверки статусов в тестах */
   wishRepo: TestU7App['wishRepo'];
   /** Репозиторий кампаний peer-review — проверка создания кампаний ER */
@@ -126,10 +129,15 @@ export async function createTestApp(
     },
   );
 
+  // Слот привязывается один раз; сборки бота меняют цель пересылки
+  const streamTopics = new ForwardedStreamTopics();
+  app.streamTopics.bind(streamTopics);
+
   return {
     apiApp: app.apiApp,
     eventBus: app.eventBus,
     callers: app.callers,
+    streamTopics,
     runJob: (module, job) => app.apiApp.runJob(module, job, Trace.forJob(job)),
     wishRepo,
     reviewCampaignRepo,

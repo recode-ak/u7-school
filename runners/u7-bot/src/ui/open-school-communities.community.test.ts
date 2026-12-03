@@ -8,7 +8,9 @@ import {
   ListJoinApprovalsUcDef,
   ListJoinDeclinesUcDef,
   ListOutsiderExclusionsUcDef,
+  ListStreamGroupExclusionsUcDef,
   RequestGroupJoinUcDef,
+  StreamEvents,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
@@ -20,6 +22,7 @@ import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group
 // группы студентов (D-UI-59); объединение = школа + студенты, объекты те же.
 // Ф5.2: к `joined` и `left` добавлены `requested` и второй `left`
 // (участник группы), реакции `approve`, `decline` и `exclude` постороннего.
+// Ф6: реакция `exclude` на удаление темы потока — тем же путём, что и по студенту.
 // Находим по имени, а не по месту: порядок записей манифеста тест не фиксирует.
 
 const signal = (name: string) =>
@@ -105,6 +108,17 @@ describe('манифест группы студентов — реакции', 
     });
   });
 
+  test('topicRemovalExclusion: stream.topicRemoved → список исключаемых выпускников потока → exclude; вход — поток из события', () => {
+    expect(reaction('topicRemovalExclusion')).toMatchObject({
+      name: 'topicRemovalExclusion',
+      event: StreamEvents.topicRemoved,
+      uc: ListStreamGroupExclusionsUcDef,
+      input: { streamId: 'streamId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    });
+  });
+
   test.each([
     [
       'groupJoinApproval',
@@ -138,7 +152,7 @@ describe('манифест группы студентов — реакции', 
     },
   );
 
-  test('реакций ровно пять: две прежних и три по решениям организатора', () => {
+  test('реакций ровно шесть: две прежних по студенту, три по решениям организатора и одна по удалению темы потока', () => {
     const reactions = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? [];
 
     expect(reactions.map((one) => one.name).toSorted()).toEqual([
@@ -147,6 +161,7 @@ describe('манифест группы студентов — реакции', 
       'outsiderExclusion',
       'studentExclusion',
       'studentPreferenceExclusion',
+      'topicRemovalExclusion',
     ]);
   });
 });
@@ -197,6 +212,7 @@ describe('OPEN_SCHOOL_COMMUNITIES: объединение для графа', ()
         'groupJoinApproval',
         'groupJoinDecline',
         'outsiderExclusion',
+        'topicRemovalExclusion',
       ].toSorted(),
     );
   });
