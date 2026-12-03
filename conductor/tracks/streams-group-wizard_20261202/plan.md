@@ -122,7 +122,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ---
 
-## Фаза 6: Тема потока и Job удаления
+## Фаза 6: Тема потока и Job удаления [checkpoint: 34be2340e]
 
 - [x] Task: Бриф Ф6 (`dmg-tech-lead` Sonnet `high`, `dmg-ux` flash — $0.05); приёмка Opus — `slices/f6.md` (+ `slices/f6-ux.md`), П-1…П-8; под-срезы Ф6.1 «состояние, основания, сборщик» → Ф6.2 «порт, ER, Job» → Ф6.3 «уведомления, исключение, бот»; дата удаления — день считает домен (П-2); стратегических вопросов нет; DISC-OS-18
     - [x] вводные из Ф3 (`slices/f3.md`, П-10, «Д. 1»): порт тем `StreamTopicsPort` в `StreamDeps`, адаптер поверх `CommunityTopics` `dmg-ui` с поздней привязкой (U7App раньше мессенджера); место вызова — **ER по событию + Job удаления** (Нурболат, `q_p7kr6gqkyw`, D-41); сообщение в тему — уведомление в место (`recipients.from: 'place'`, `CommunityNotices`); права бота — `can_delete_messages`; по аудиту Ф3: handle темы пишет в домен только `system` (команда записи — `callers: ['system']`), смена группы в окружении обнуляет привязки тем; данные уведомления в место — только видимое каждому участнику (UI-41 запрещает `sensitive`); ссылка «Войти в группу» — только из окружения
@@ -136,7 +136,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] Ф6.2 «порт, ER, Job»: red Sonnet, реализация flash `sgw-F62-api` $0.13; тип журнала фейка порта сужен оркестратором (flash расширял `op` до `string` ради теста); D-41 — второй случай; граф 410/649; сомнение flash — ER читает название и старт через `view()` (к ревью)
     - [x] Ф6.3 «уведомления, исключение, бот»: red Sonnet (8 новых файлов, «ровно пять» → шесть реакций), query мест и получателей — flash `sgw-F63-api` $0.04, уведомления `streamTopicFinished`/`streamCompleted`, реакция `topicRemovalExclusion`, адаптер `GroupStreamTopics`, сборка бота — `dmg-ui-author` Sonnet; повторная привязка слота в тестовом мире — пересылающий порт `ForwardedStreamTopics` в хелпере (бот видит только `bind`); оркестратор: вариант «темы нет × не пройден» — «Чтобы остаться и после пересмотра…» (ux 4.4 по смыслу), e2e искал новую строку по handle, совпадавшему с фикстурой, — по названию; тема снята между query и чтением — код темы `err(NOT_FOUND)`, сообщение не уходит; check 5322 pass, граф 415/663
 - [x] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): удаление только своих тем — ревью: блокеров нет, 7 major (D-87, TST-08), правки Sonnet в один круг (−38 тестов); аудит: злоупотреблений нет, тест «система: признаки false», `call-uc.ts` → DISC-OS-19; `CommunityTopics.owns` → DISC-UI-24 (`dmg-ui` `e551a18`); check 5284, граф 415/663
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Тема потока' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Тема потока' (Protocol in workflow.md) `34be2340e` — Автопилот: ручная проверка считается пройденной; e2e `streams-topic` закрывает критерий 2
 
 **Приёмка Ф6 (spec 7):** тесты темы и Job зелёные; новый код не читает `telegramGroupId`/`telegramGroupInvite`; `check`, `graph` зелёные.
 
