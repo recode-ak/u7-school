@@ -243,7 +243,7 @@ export class U7App {
       readonly streams: StreamDeps['streams'];
       readonly students: StreamDeps['students'];
       readonly participants: StreamDeps['participants'];
-      readonly groupReviews: StreamDeps['reviews'];
+      readonly groupReviews: StreamDeps['groupReviews'];
       readonly attempts: StreamDeps['attempts'];
       readonly schoolId: string;
       readonly school: StreamDeps['school'];
@@ -285,7 +285,7 @@ export class U7App {
             streams: repos.streams,
             students: repos.students,
             participants: repos.participants,
-            reviews: repos.groupReviews,
+            groupReviews: repos.groupReviews,
             attempts: repos.attempts,
             schoolId: repos.schoolId,
             school: repos.school,

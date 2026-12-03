@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import type { GroupParticipantState } from '@u7-scl/domain/stream';
 import {
   type GroupMemberTarget,
-  type GroupParticipantState,
   STUDENT_GROUP_KEY,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';

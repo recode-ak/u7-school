@@ -31,9 +31,8 @@ import { deterministicUuid } from '../worlds/uuid';
 // выпускника старше срока: Айгуль (выбора нет), Бауржан («дальше»), Диана
 // («повторить»); Ерлан — моложе срока; Андрей — студент идущего потока; Виктор —
 // ментор школы с записью выпускника (основание — роль, пересмотру не подлежит).
-// Мир не хранит `completedAt` — срок идёт от `updatedAt` записи (В2), поэтому
-// выбор «дальше» и «повторить» делается на часах в прошлом: так запись выпускника
-// становится «старой». «Организатор» — только организатор школы; Алексей (`dev`) —
+// Выпуск записан в мире (`completedAt`, В2): срок идёт от него, выбор «дальше»
+// и «повторить» делается на часах «сегодня» и срок не двигает. «Организатор» — только организатор школы; Алексей (`dev`) —
 // и организатор, и ментор потоков: его сообщение одно (критерий 9).
 // Группа студентов — `TEST_SCHOOL.studentGroup.id`. «Ничего не придёт» — по
 // тишине `QUIET_MS`. Подпись переключателя выбора («☑️ Отметить выпускника»)
@@ -106,12 +105,14 @@ const graduate = (
   personKey: string,
   streamKey: string,
   enrolledAt: string,
+  completedAt: string,
 ): StudentDef => ({
   key,
   uuid: id('student', key),
   personKey,
   streamKey,
   enrolledAt,
+  completedAt,
   status: 'advanced',
   steps: [],
 });
@@ -158,11 +159,11 @@ const ALUMNI_WORLD: WorldDefinition = {
     ...(CORE_EDUCATION_WORLD.students ?? []).filter(
       (student) => student.key === 'student-andrey-s2',
     ),
-    graduate('aigul-old', 'aigul', 'stream-old', 'T-300d'),
-    graduate('baurzhan-old', 'baurzhan', 'stream-old', 'T-300d'),
-    graduate('diana-old', 'diana', 'stream-old', 'T-300d'),
-    graduate('mentor2-old', 'mentor2', 'stream-old', 'T-300d'),
-    graduate('erlan-young', 'erlan', 'stream-young', 'T-20d'),
+    graduate('aigul-old', 'aigul', 'stream-old', 'T-300d', 'T-300d'),
+    graduate('baurzhan-old', 'baurzhan', 'stream-old', 'T-300d', 'T-280d'),
+    graduate('diana-old', 'diana', 'stream-old', 'T-300d', 'T-260d'),
+    graduate('mentor2-old', 'mentor2', 'stream-old', 'T-300d', 'T-300d'),
+    graduate('erlan-young', 'erlan', 'stream-young', 'T-20d', 'T-20d'),
   ],
 };
 
@@ -183,13 +184,11 @@ describe('E2E: пересмотр выпускников (Ф7.3)', () => {
 
   const caller = (tg: number) => world.app.userByTelegramId(tg);
 
-  /** «Дальше»/«повторить» выбирает сам выпускник на часах в прошлом: запись «стареет». */
-  const chooseAt = async (
-    daysAgo: number,
+  /** «Дальше»/«повторить» выбирает сам выпускник; срок пересмотра идёт от выпуска, а не от выбора. */
+  const choose = async (
     tg: number,
     preference: 'wants_next' | 'wants_repeat',
-  ) => {
-    clock().set(ANCHOR - daysAgo * DAY);
+  ) =>
     expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,
@@ -198,8 +197,6 @@ describe('E2E: пересмотр выпускников (Ф7.3)', () => {
         testTrace(),
       ),
     );
-    clock().set(ANCHOR);
-  };
 
   /** Кому пора по домену, глазами организатора: людей в порядке «давние первыми». */
   const listed = async () =>
@@ -268,8 +265,8 @@ describe('E2E: пересмотр выпускников (Ф7.3)', () => {
       world: ALUMNI_WORLD,
       clock: {},
     });
-    await chooseAt(280, BAURZHAN_TG, 'wants_next');
-    await chooseAt(260, DIANA_TG, 'wants_repeat');
+    await choose(BAURZHAN_TG, 'wants_next');
+    await choose(DIANA_TG, 'wants_repeat');
     await Bun.sleep(QUIET_MS);
   });
 

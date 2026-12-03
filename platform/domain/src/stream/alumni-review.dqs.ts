@@ -1,10 +1,11 @@
-import type { Timestamp } from 'dmg-core';
+import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type {
   AlumniCandidate,
   AlumniDue,
   AlumniReviewTerm,
 } from './alumni-review.types';
 import { GroupBasesDqs } from './group-bases.dqs';
+import type { StudentAr } from './student/student.ar';
 import type { GroupBasis } from './student-group.types';
 
 /** Основания, которые держит только выпуск: лишь они дают срок пересмотра. */
@@ -63,6 +64,7 @@ export class AlumniReviewDqs {
     if (bases.length === 0) return undefined;
     if (!bases.every((basis) => ALUMNI_BASES.includes(basis))) return undefined;
     let lastStudiedAt: Timestamp | undefined;
+    let latest: ReadonlyAr<StudentAr> | undefined;
     let anchor: Timestamp | undefined;
     for (const record of candidate.records) {
       const graduated = record.graduatedAt();
@@ -70,12 +72,20 @@ export class AlumniReviewDqs {
       if (graduated === undefined || reviewed === undefined) continue;
       if (lastStudiedAt === undefined || graduated > lastStudiedAt) {
         lastStudiedAt = graduated;
+        latest = record;
       }
       if (anchor === undefined || reviewed > anchor) anchor = reviewed;
     }
-    if (lastStudiedAt === undefined || anchor === undefined) return undefined;
+    if (
+      latest === undefined ||
+      lastStudiedAt === undefined ||
+      anchor === undefined
+    ) {
+      return undefined;
+    }
     return {
       userId: candidate.userId,
+      record: latest,
       lastStudiedAt,
       dueAt: this.term.day.startOfDayAfterMonths(anchor, this.term.months),
     };

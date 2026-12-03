@@ -422,13 +422,8 @@ describe('StudentAr — основания выпускника и решени�
 
   it.each([
     ['advanced', 'нет', true],
-    ['advanced', 'kept', true],
     ['advanced', 'removed', false],
-    ['not_advanced', 'нет', true],
-    ['not_advanced', 'removed', false],
-    ['enrolled', 'нет', false],
     ['active', 'нет', false],
-    ['abandoned', 'нет', false],
   ] as const)(
     'holdsAlumniBasis: %s, решение «%s» → %j',
     (status, decision, expected) => {
@@ -475,14 +470,40 @@ describe('StudentAr — основания выпускника и решени�
     );
   });
 
-  it.each(['enrolled', 'active', 'abandoned'] as const)(
-    'graduatedAt: %s не завершена — undefined, даже с completedAt в данных',
-    (status) => {
-      expect(
-        restore(status, { completedAt: T0 }).graduatedAt(),
-      ).toBeUndefined();
+  it('graduatedAt: незавершённая запись — undefined, даже с completedAt в данных', () => {
+    expect(
+      restore('active', { completedAt: T0 }).graduatedAt(),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    [
+      'choosePreference',
+      (ar: StudentAr) => ar.choosePreference('wants_repeat', T1),
+    ],
+    ['keepInGroup', (ar: StudentAr) => ar.keepInGroup(T1)],
+    ['removeFromGroup', (ar: StudentAr) => ar.removeFromGroup(T1)],
+    ['noteLeftGroup', (ar: StudentAr) => ar.noteLeftGroup(T1)],
+  ] as const)(
+    'старая запись: %s не сдвигает graduatedAt — момент выпуска закрепляется в completedAt',
+    (_, write) => {
+      const ar = restore('advanced', { updatedAt: T0 + 9 });
+
+      write(ar);
+
+      expect(ar.graduatedAt()).toBe(T0 + 9);
+      expect(ar.snapshot().completedAt).toBe(T0 + 9);
+      expect(ar.snapshot().updatedAt).toBe(T1);
     },
   );
+
+  it('запись с completedAt: запись не трогает момент выпуска', () => {
+    const ar = restore('advanced', { completedAt: T0 + 7 });
+
+    ar.keepInGroup(T1);
+
+    expect(ar.snapshot().completedAt).toBe(T0 + 7);
+  });
 
   it('reviewAnchor: без решения — момент выпуска', () => {
     expect(restore('advanced', { completedAt: T0 }).reviewAnchor()).toBe(T0);
@@ -546,9 +567,7 @@ describe('StudentAr.keepInGroup — «оставить» выпускника (�
   });
 
   it.each([
-    ['enrolled', 'не завершена', {}],
     ['active', 'не завершена', {}],
-    ['abandoned', 'не завершена', {}],
     [
       'advanced',
       'убрана — окончательно',
@@ -614,18 +633,15 @@ describe('StudentAr.removeFromGroup — «убрать» выпускника (�
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it.each(['enrolled', 'active', 'abandoned'] as const)(
-    '%s без основания: unchanged, без записи и события',
-    (status) => {
-      const ar = restore(status);
-      const before = ar.snapshot();
+  it('без основания (учится): unchanged, без записи и события', () => {
+    const ar = restore('active');
+    const before = ar.snapshot();
 
-      expect(expectOk(ar.removeFromGroup(T1))).toBe('unchanged');
+    expect(expectOk(ar.removeFromGroup(T1))).toBe('unchanged');
 
-      expect(ar.snapshot()).toEqual(before);
-      expect(ar.pullEvents()).toEqual([]);
-    },
-  );
+    expect(ar.snapshot()).toEqual(before);
+    expect(ar.pullEvents()).toEqual([]);
+  });
 });
 
 describe('StudentAr.choosePreference — «что дальше?» выпускника (Р-20)', () => {

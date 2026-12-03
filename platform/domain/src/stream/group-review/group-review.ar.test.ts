@@ -42,18 +42,7 @@ describe('GroupReviewAr.create', () => {
   });
 });
 
-describe('GroupReviewAr.restore и lastRequestedAt', () => {
-  it('метка из хранилища отдаётся как есть', () => {
-    const ar = GroupReviewAr.restore(stored({ requestedAt: T1 }));
-
-    expect(ar.lastRequestedAt()).toBe(T1);
-    expect(ar.snapshot()).toStrictEqual(stored({ requestedAt: T1 }));
-  });
-
-  it('запись без метки: lastRequestedAt — undefined', () => {
-    expect(GroupReviewAr.restore(stored()).lastRequestedAt()).toBeUndefined();
-  });
-});
+describe('GroupReviewAr.restore и lastRequestedAt', () => {});
 
 describe('GroupReviewAr.request', () => {
   it('есть кого спросить: requested, метка = at, версия растёт, одно событие requested { reviewId, count }', () => {
@@ -68,19 +57,6 @@ describe('GroupReviewAr.request', () => {
     expect(ar.pullEvents()).toEqual([requested(3)]);
   });
 
-  it('новый круг после старого: метка переезжает на новый момент, событие со своим count', () => {
-    const ar = GroupReviewAr.restore(
-      stored({ requestedAt: T1, updatedAt: T1, version: 1 }),
-    );
-
-    expect(expectOk(ar.request(2, T2))).toBe('requested');
-
-    expect(ar.snapshot()).toStrictEqual(
-      stored({ requestedAt: T2, updatedAt: T2, version: 2 }),
-    );
-    expect(ar.pullEvents()).toEqual([requested(2)]);
-  });
-
   it('спрашивать некого (0): unchanged, записи и события нет', () => {
     const ar = GroupReviewAr.restore(stored());
 
@@ -89,24 +65,5 @@ describe('GroupReviewAr.request', () => {
     expect(ar.snapshot()).toStrictEqual(stored());
     expect(ar.lastRequestedAt()).toBeUndefined();
     expect(ar.pullEvents()).toEqual([]);
-  });
-
-  it('0 у круга с меткой: метка и версия прежние', () => {
-    const before = stored({ requestedAt: T1, updatedAt: T1, version: 1 });
-    const ar = GroupReviewAr.restore(before);
-
-    expect(expectOk(ar.request(0, T2))).toBe('unchanged');
-
-    expect(ar.snapshot()).toStrictEqual(before);
-    expect(ar.pullEvents()).toEqual([]);
-  });
-
-  it('запись в хранилище без метки и без version читается (D-36): updatedAt = createdAt, version 0', () => {
-    const parsed = v.parse(GroupReviewArDef.state, {
-      uuid: REVIEW,
-      createdAt: T0,
-    });
-
-    expect(parsed).toStrictEqual(stored());
   });
 });

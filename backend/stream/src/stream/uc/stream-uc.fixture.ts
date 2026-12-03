@@ -134,7 +134,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     students,
     attempts: new EnrollmentAttemptRepoFake(),
     participants: new GroupParticipantRepoFake(),
-    reviews: new GroupReviewRepoFake(),
+    groupReviews: new GroupReviewRepoFake(),
     schoolId: SCHOOL,
     school: {
       organizerIds: () => [],

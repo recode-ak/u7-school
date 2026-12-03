@@ -144,8 +144,12 @@ export class SchoolDay {
    * Начало дня школы через `months` календарных месяцев после дня момента
    * (Ф7, В3): срок пересмотра выпускника переводится в готовый момент. Месяцы
    * календарные, не 30-дневные: 31 августа + 6 месяцев — конец февраля.
+   * `months` — положительное целое, иначе ошибка сборки (как для неизвестного дня).
    */
   startOfDayAfterMonths(at: Timestamp, months: number): Timestamp {
+    if (!Number.isInteger(months) || months < 1) {
+      throw new Error(`SchoolDay: срок ${months} — не положительное целое`);
+    }
     const target = shiftMonths(this.dayOf(at), months);
     const start = this.startOf(target);
     // День получен сдвигом настоящего дня: в зоне его нет только при дефекте

@@ -12,13 +12,9 @@ export {
   ENROLLMENT_LOCK_MS,
 } from './enrollment-attempt/enrollment-attempt.const';
 export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
-export { GroupParticipantArDef } from './group-participant/group-participant.ar';
 export { GroupParticipantErrors } from './group-participant/group-participant.errors';
 export { GroupParticipantEvents } from './group-participant/group-participant.events';
-export type {
-  GroupJoinRequest,
-  GroupParticipantState,
-} from './group-participant/group-participant.state';
+export type { GroupJoinRequest } from './group-participant/group-participant.state';
 export { GroupJoinRequestStatus } from './group-participant/group-participant.state';
 export { AcceptGroupJoinUcDef } from './group-participant/uc/accept-group-join.uc';
 export { AcceptOutsiderLeaveUcDef } from './group-participant/uc/accept-outsider-leave.uc';
@@ -33,9 +29,7 @@ export { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines
 export { ListOutsiderExclusionsUcDef } from './group-participant/uc/list-outsider-exclusions.uc';
 export { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-organizers.uc';
 export { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
-export { GroupReviewArDef } from './group-review/group-review.ar';
 export { GroupReviewEvents } from './group-review/group-review.events';
-export type { GroupReviewState } from './group-review/group-review.state';
 export { RequestGroupReviewJobDef } from './group-review/job/request-group-review.job';
 export * from './status';
 export { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';

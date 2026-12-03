@@ -197,6 +197,8 @@ export interface StudentDef {
   currentStepKey?: string;
   currentStepId?: string;
   steps?: StudentStepDef[];
+  /** Момент завершения модуля (относительное время): выпускник «старше» срока пересмотра. */
+  completedAt?: string;
 }
 
 /** Декларативное описание кампании отзывов */

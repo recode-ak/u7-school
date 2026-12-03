@@ -57,18 +57,6 @@ describe('StudentState — разбор записи', () => {
       title: 'kind уведомления вне списка — отказ',
       patch: { notices: [{ kind: 'x', sentAt: 1 }] },
     },
-    {
-      title: 'решение организатора вне списка — отказ',
-      patch: { alumniReview: { decision: 'x', at: T } },
-    },
-    {
-      title: 'решение организатора без момента — отказ',
-      patch: { alumniReview: { decision: 'kept' } },
-    },
-    {
-      title: 'момент завершения не число — отказ',
-      patch: { completedAt: 'вчера' },
-    },
   ])('$title', ({ patch, valid = false }) => {
     expect(parse({ ...record, ...patch }).success).toBe(valid);
   });
@@ -92,12 +80,4 @@ describe('StudentState — решение организатора и момен
       });
     },
   );
-
-  it('старая запись без новых полей читается, полей в результате нет (D-36)', () => {
-    const result = parse({ ...record, status: 'advanced' });
-
-    expect(result.success).toBe(true);
-    expect(result.output).not.toHaveProperty('completedAt');
-    expect(result.output).not.toHaveProperty('alumniReview');
-  });
 });

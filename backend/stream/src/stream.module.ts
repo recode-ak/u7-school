@@ -86,7 +86,7 @@ export type SchoolRosterPort = {
  * школа приложения и её зона (день старта — день школы, ARC-14).
  * `topicLifetimeDays` — срок жизни темы завершённого потока (Ф6, В3);
  * `alumniReviewMonths` — срок пересмотра выпускника школы (Ф7, В3);
- * `reviews` — круг пересмотра выпускников, одна запись на школу (Ф7, В7);
+ * `groupReviews` — круг пересмотра выпускников, одна запись на школу (Ф7, В7);
  * `topics` — держатель порта тем, адаптер бота привязывается позже (Ф6, В4).
  */
 export type StreamDeps = ModuleDeps & {
@@ -99,7 +99,7 @@ export type StreamDeps = ModuleDeps & {
   readonly schoolZone: LocalZone;
   readonly topicLifetimeDays: number;
   readonly alumniReviewMonths: number;
-  readonly reviews: GroupReviewRepo;
+  readonly groupReviews: GroupReviewRepo;
   readonly topics: StreamTopicsPort;
 };
 

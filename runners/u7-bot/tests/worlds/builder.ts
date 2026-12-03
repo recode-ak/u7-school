@@ -360,6 +360,9 @@ export function buildWorldState(
         status: st.status,
         currentStepId,
         steps: studentSteps,
+        ...(st.completedAt === undefined
+          ? {}
+          : { completedAt: resolveRelativeTime(st.completedAt, anchorDate) }),
         createdAt: enrolledAt,
         updatedAt: enrolledAt,
         version: 0,

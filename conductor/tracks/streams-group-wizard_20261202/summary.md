@@ -55,6 +55,12 @@
 | Ф6.3 | red → query → UI и бот | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.04 → `dmg-ui-author` Sonnet | круги по одному; повторная привязка слота в тестовом мире — пересылающий порт в хелпере; ошибка red e2e (поиск по handle фикстуры) — правка оркестратора; `check` 5322 |
 | Ф6 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | ревью: блокеров нет, 7 major (D-87 `findTopicsDue` по полям, TST-08 — дубли Ar/UC/DQS/превью, нет теста ветки кода темы); аудит: злоупотреблений нет, 2 warn — тест «система: флаги false», `call-uc.ts` → DISC-OS-19 |
 | Ф6 | правки, круг один | `dmg-api-author` Sonnet | D-87, субъект `getStream` без duck typing (`SystemCaller<StreamUser>`), `StreamTopicTitle.ofStream`, один форматтер дня, handle в выходе query — `F.sensitive`, TST-08 (−38 тестов); `check` 5284 |
+| Ф7 | бриф | `dmg-tech-lead` Sonnet `high`, `dmg-ux` flash — $0.09 | приёмка П-1…П-10: решение на записях студента, «раз за срок» — агрегат-часы `GroupReviewAr`, выбор на экране — `state` + `toggle`; DISC-OS-14 — отдельный трек, нумератор потоков — Ф7а (Нурболат, `q_0fugfde053`) |
+| Ф7.1 | red → домен и прикладной | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.16 | круг один; `visible: true` трёх UC снят до экрана (UI-11) — возвращён в Ф7.3 |
+| Ф7.2 | red → агрегат-часы и Job | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.11 | круг один; ключ сборки `groupReviews` (`reviews` занят peer-review) |
+| Ф7.3 | red → реакция, уведомление, экран, e2e | `dmg-test-designer` Sonnet `high` → `dmg-ui-author` Sonnet | круг один; реакция — одна запись манифеста, flash не запускался; «выбор сбрасывается» → действующий выбор (пересечение с данными) — DISC-UI-25; `check` 5513 |
+| Ф7 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | блокеров нет; общая находка — срок старых записей плыл (`updatedAt` двигают выбор и решения); ревью: отметки не видны в тексте, повтор id → `VERSION_CONFLICT`, `count` ≠ списку экрана, D-45 у двух агрегатов (→ DISC-14 `dmg-core`), TST-08; аудит: выборка до права, срок без проверки |
+| Ф7 | правки, круг один | `dmg-api-author` Sonnet | `completedAt` закрепляется при первой записи (без миграции), отметки в виде, повторы id, выборка в `fetch`, `count` = `due`, `DeterministicId`, TST-08 (−48 тестов); `check` 5465, граф 429/681 |
 
 ## Расход DeepSeek
 
@@ -66,6 +72,7 @@
 | Ф4 | 0.53 (ux 0.06; Ф4.1 0.04; Ф4.2 0.06; Ф4.3 0.22 — 0.18 + 0.04; правки ревью 0.15 — 0.09 + 0.06) |
 | Ф5 | 0.63 (ux 0.11; Ф5.1 0.29; Ф5.3 0.05; правки ревью 0.18) |
 | Ф6 | 0.51 (ux 0.05; Ф6.1 0.29; Ф6.2 0.13; Ф6.3 0.04) |
+| Ф7 | 0.36 (ux 0.09; Ф7.1 0.16; Ф7.2 0.11; Ф7.3 и правки — Sonnet) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -108,6 +115,8 @@
 | Ф6.1: `stream.ar.test.ts` «событий нет»; Ф6.3: `open-school-communities.community.test.ts` «ровно пять», `stream.module.student.test.ts` состав | отменённое поведение; перечисления состава | `stream.ar.topic.test.ts`; «ровно шесть» с `topicRemovalExclusion`; состав +2 query |
 | Ф6.1: `get-stream` «system не допущен» | отказ системе | отменено П-2; «система: признаки false» — `get-stream.flags.uc.test.ts` |
 | Ф6 правки: `stream.ar.topic.test.ts` (complete без темы, отказ, таблицы `wantsTopic`/`isTopicDue`), `manage-stream.uc.test.ts` (событие, без темы), ветки DQS в тестах UC получателей и исключений, повтор оснований в `toExclude`/`toWarn`, `get-stream.topic.uc.test.ts` (файл; нужное — в `read-stream`), «Bot API не вызван», `school-day` (Токио, граница года, високосный), `u7-app` «порт не привязан», превью «поток завершён (Ф6)» и «есть пример long» (Ф5.2) | дубли Ar/ER/UC/DQS, арифметика `Date.UTC`, CH-01 (машинное) | `stream.ar.test.ts`, ER `create-stream-topic`, `stream.json-repo.test.ts` «findTopicsDue», `stream-topic-leavers.dqs.test.ts`, `read-stream.uc.test.ts`, тест слота и ER, тесты видов и снимки |
+| Ф7.3: `open-school-communities.community.test.ts` «ровно шесть», `stream.module.student.test.ts` «пересмотр выпускников» | перечисление состава; флаги Def | «ровно семь» с `alumniRemovalExclusion`; `visible` — `arch:check` (UI-11) |
+| Ф7 правки: тавтология JobDef `request-group-review.job.test.ts` (домен), ветки `GroupReviewAr` (−5), дубли Job (−4: пусто, граница дня, «Оставить», круг с меткой), `it.each` статусов Ar, разбор схемы `student.state`, вход и таблицы прав UC (гость, `min`/`max`), «query не пишет», точечные проверки превью Ф7.3 (−5), hint/отказ политики в scode, `school-day` (0 мес., 31 марта), `each` по числу в уведомлении | Def, схемы, фреймворк, дубли DQS/`school-day`/e2e/снимков | тесты Job backend, `group-review.ar.test.ts`, `alumni-review.dqs.test.ts`, `student.json-repo.test.ts` «старая запись», `school-day.test.ts`, e2e `streams-alumni-review`, снимки превью |
 
 ## Решения без ответа (Автопилот, п. 8)
 

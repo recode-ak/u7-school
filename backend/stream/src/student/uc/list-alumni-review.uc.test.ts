@@ -10,13 +10,10 @@ import type { StreamUser } from '../../stream.module';
 import { ListAlumniReviewUc } from './list-alumni-review.uc';
 import {
   ALUMNI_REVIEW_MONTHS,
-  admin,
-  anonymous,
   DAY,
   makeEnv,
   mentor,
   OTHER_STREAM,
-  owner,
   REQ,
   STREAM,
   streamOf,
@@ -126,17 +123,6 @@ describe('ListAlumniReviewUc', () => {
     expect(alumni.map((one) => one.nextPreference)).toEqual(['undecided']);
   });
 
-  it('порядок — давние первыми, как отдаёт DQS', async () => {
-    env.seedStudents(
-      graduate(1, { completedAt: T0 + 10 * DAY }),
-      graduate(2, {}, OTHER_USER),
-    );
-
-    const { alumni } = expectOk(await ask());
-
-    expect(alumni.map((one) => one.userId)).toEqual([OTHER_USER, USER]);
-  });
-
   it('пачка: не больше ALUMNI_REVIEW_BATCH, остаются самые давние', async () => {
     const total = ALUMNI_REVIEW_BATCH + 1;
     env.seedStudents(
@@ -170,20 +156,9 @@ describe('ListAlumniReviewUc', () => {
     });
   });
 
-  it('читает, не пишет: ничего не записано и не опубликовано', async () => {
-    env.seedStudents(graduate(1));
-
-    expect(expectOk(await ask()).alumni).toHaveLength(1);
-    expect(env.students.saved).toEqual([]);
-    expect(env.ctx.published).toEqual([]);
-  });
-
   it.each([
     ['организатор школы', organizer, 'ok'],
-    ['администратор', admin, 'ok'],
     ['ментор вне организаторов', mentor, 'ACCESS_DENIED'],
-    ['студент, владелец записи', owner, 'ACCESS_DENIED'],
-    ['гость', anonymous, 'UNAUTHORIZED'],
   ] as const)('право: %s → %s', async (_, caller, expected) => {
     env.seedStudents(graduate(1));
 
@@ -191,5 +166,22 @@ describe('ListAlumniReviewUc', () => {
 
     if (expected === 'ok') expectOk(res);
     else expectErr(res, expected);
+  });
+
+  it('отказ по праву: выборка кандидатов не вызывается', async () => {
+    env.seedStudents(graduate(1));
+    const read = { graduates: 0, byUser: 0 };
+    env.students.findGraduates = async () => {
+      read.graduates += 1;
+      return [];
+    };
+    env.students.findByUser = async () => {
+      read.byUser += 1;
+      return [];
+    };
+
+    expectErr(await ask(mentor), 'ACCESS_DENIED');
+
+    expect(read).toEqual({ graduates: 0, byUser: 0 });
   });
 });

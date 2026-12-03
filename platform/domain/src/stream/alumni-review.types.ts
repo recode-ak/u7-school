@@ -22,10 +22,12 @@ export type AlumniReviewTerm = {
 
 /**
  * Кому пора на пересмотр (Ф7, В3): последний учебный момент человека и момент,
- * когда срок истёк. Порядок ответа — давние первыми.
+ * когда срок истёк; `record` — запись последнего выпуска (она же даёт момент).
+ * Порядок ответа — давние первыми.
  */
 export type AlumniDue = {
   readonly userId: string;
+  readonly record: ReadonlyAr<StudentAr>;
   readonly lastStudiedAt: Timestamp;
   readonly dueAt: Timestamp;
 };

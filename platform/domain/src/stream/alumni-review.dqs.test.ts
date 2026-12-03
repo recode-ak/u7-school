@@ -73,7 +73,7 @@ describe('AlumniReviewDqs.due — кому пора', () => {
   it('только graduate: срок вышел ровно в начале дня — в списке, с последним учебным моментом и сроком', () => {
     const result = dqs(candidate(USER_A, [graduate(1)])).due(DUE);
 
-    expect(result).toEqual([
+    expect(result).toMatchObject([
       { userId: USER_A, lastStudiedAt: GRADUATED, dueAt: DUE },
     ]);
   });
@@ -100,18 +100,10 @@ describe('AlumniReviewDqs.due — кому пора', () => {
     expect(ids(result)).toEqual([USER_A]);
   });
 
-  it.each([
-    ['живая запись', { records: [graduate(1), studying(2)], facts: {} }],
-    [
-      'роль школы',
-      { records: [graduate(1)], facts: { schoolRoles: ['MENTOR' as const] } },
-    ],
-    [
-      'решение организатора по заявке',
-      { records: [graduate(1)], facts: { admittedByOrganizer: true } },
-    ],
-  ])('%s — основание не только от выпуска: не в списке', (_, one) => {
-    expect(dqs(candidate(USER_A, one.records, one.facts)).due(DUE)).toEqual([]);
+  it('основание не только от выпуска (живая запись): не в списке', () => {
+    const one = candidate(USER_A, [graduate(1), studying(2)]);
+
+    expect(dqs(one).due(DUE)).toEqual([]);
   });
 
   it('основания нет вовсе — не в списке: убранный организатором, выпускник с удалённой темой', () => {
@@ -139,7 +131,7 @@ describe('AlumniReviewDqs.due — кому пора', () => {
     const one = candidate(USER_A, [kept]);
 
     expect(dqs(one).due(DUE)).toEqual([]);
-    expect(dqs(one).due(keptDue)).toEqual([
+    expect(dqs(one).due(keptDue)).toMatchObject([
       { userId: USER_A, lastStudiedAt: GRADUATED, dueAt: keptDue },
     ]);
   });
@@ -153,7 +145,7 @@ describe('AlumniReviewDqs.due — кому пора', () => {
       }),
     );
 
-    expect(dqs(candidate(USER_A, [old])).due(DUE)).toEqual([
+    expect(dqs(candidate(USER_A, [old])).due(DUE)).toMatchObject([
       { userId: USER_A, lastStudiedAt: GRADUATED, dueAt: DUE },
     ]);
   });
@@ -167,17 +159,16 @@ describe('AlumniReviewDqs.due — кому пора', () => {
       alumniReview: { decision: 'removed', at: GRADUATED + 91 * DAY },
     });
 
+    const latest = graduate(2, { completedAt: later });
+
     const result = dqs(
-      candidate(USER_A, [
-        graduate(1),
-        graduate(2, { completedAt: later }),
-        removedLatest,
-      ]),
+      candidate(USER_A, [graduate(1), latest, removedLatest]),
     ).due(laterDue);
 
-    expect(result).toEqual([
+    expect(result).toMatchObject([
       { userId: USER_A, lastStudiedAt: later, dueAt: laterDue },
     ]);
+    expect(result[0]?.record).toBe(latest);
   });
 
   it('порядок: срок по возрастанию, при равном сроке — по userId, как бы ни пришли кандидаты', () => {

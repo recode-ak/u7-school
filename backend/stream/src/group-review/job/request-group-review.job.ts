@@ -1,12 +1,11 @@
 import {
-  type AlumniDue,
   AlumniReviewDqs,
   GroupReviewAr,
   RequestGroupReviewJobDef,
   SchoolDay,
   type StreamModuleDef,
 } from '@u7-scl/domain/stream';
-import { type DomainError, ok, type Result } from 'dmg-core';
+import { type DomainError, ok, type Result, type Timestamp } from 'dmg-core';
 import {
   JobFromDef,
   type JobReport,
@@ -17,10 +16,11 @@ import { GroupFactsCollector } from '../../group-participant/group-facts.collect
 import type { StreamDeps } from '../../stream.module';
 import { GroupReviewId } from '../group-review-id';
 
-/** Круг и число людей в вопросе: одна запись на прогон, одно событие (В7). */
+/** Круг, число людей в вопросе и момент прогона: одна запись на прогон, одно событие (В7). */
 type Round = {
   readonly review: GroupReviewAr | undefined;
   readonly count: number;
+  readonly at: Timestamp;
 };
 
 /**
@@ -40,38 +40,39 @@ export class RequestGroupReviewJob extends JobFromDef<
   }
 
   protected async run(job: JobRun): Promise<JobReport> {
-    const review = await this.resolve.reviews.findById(this.reviewId());
-    const toAsk = await this.toAsk(review);
-    const rounds: readonly Round[] =
-      toAsk.length === 0 ? [] : [{ review, count: toAsk.length }];
-    return job.forEach(rounds, (round, uow) => this.request(round, uow));
-  }
-
-  /** О ком спросить в этом прогоне: срок пересмотра и метка прошлого вопроса. */
-  private async toAsk(review: GroupReviewAr | undefined): Promise<AlumniDue[]> {
+    // Один «сейчас» на прогон: отбор, метка круга и событие — на одном моменте
+    const at = this.now();
+    const review = await this.resolve.groupReviews.findById(this.reviewId());
     const candidates = await new GroupFactsCollector(
       this.resolve,
     ).alumniCandidates();
-    return new AlumniReviewDqs(candidates, {
+    const dqs = new AlumniReviewDqs(candidates, {
       day: new SchoolDay(this.resolve.schoolZone),
       months: this.resolve.alumniReviewMonths,
-    }).toAsk(this.now(), review?.lastRequestedAt());
+    });
+    // Спрашиваем, если есть о ком по метке прошлого вопроса; число в вопросе —
+    // весь список экрана (`due`), чтобы оно совпадало с тем, что откроется.
+    const rounds: readonly Round[] =
+      dqs.toAsk(at, review?.lastRequestedAt()).length === 0
+        ? []
+        : [{ review, count: dqs.due(at).length, at }];
+    return job.forEach(rounds, (round, uow) => this.request(round, uow));
   }
 
   /** Отметить вопрос: круг создаётся в прогоне, если его ещё нет (В7). */
   private async request(
-    { review, count }: Round,
+    { review, count, at }: Round,
     uow: UnitOfWork,
   ): Promise<Result<void, DomainError>> {
     const round =
       review === undefined
-        ? GroupReviewAr.create({ uuid: this.reviewId() }, this.now())
+        ? GroupReviewAr.create({ uuid: this.reviewId() }, at)
         : ok(review);
     if (!round.ok) return round;
-    const asked = round.value.request(count, this.now());
+    const asked = round.value.request(count, at);
     if (!asked.ok) return asked;
     if (asked.value === 'unchanged') return ok();
-    uow.register(round.value, this.resolve.reviews);
+    uow.register(round.value, this.resolve.groupReviews);
     return ok();
   }
 

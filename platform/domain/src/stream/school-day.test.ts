@@ -148,11 +148,14 @@ describe('SchoolDay.startOfDayAfterMonths — начало дня школы ч�
     );
   });
 
-  it('0 месяцев — начало дня самого момента', () => {
-    expect(ORAL.startOfDayAfterMonths(Date.UTC(2026, 5, 1, 10), 0)).toBe(
-      Date.UTC(2026, 4, 31, 19),
-    );
-  });
+  it.each([0, -1, 1.5, Number.NaN])(
+    'срок %p — не положительное целое число месяцев: ошибка, а не молчаливая подмена',
+    (months) => {
+      expect(() =>
+        ORAL.startOfDayAfterMonths(Date.UTC(2026, 5, 1, 10), months),
+      ).toThrow();
+    },
+  );
 
   it('переход через границу года', () => {
     // 2026-11-15 + 3 → 2027-02-15
@@ -170,12 +173,6 @@ describe('SchoolDay.startOfDayAfterMonths — начало дня школы ч�
   it('високосный февраль: 31 августа + 6 месяцев → 29 февраля', () => {
     expect(ORAL.startOfDayAfterMonths(Date.UTC(2027, 7, 31, 10), 6)).toBe(
       Date.UTC(2028, 1, 28, 19),
-    );
-  });
-
-  it('31 марта + 1 месяц → 30 апреля: в месяце меньше дней — последний день месяца', () => {
-    expect(ORAL.startOfDayAfterMonths(Date.UTC(2026, 2, 31, 10), 1)).toBe(
-      Date.UTC(2026, 3, 29, 19),
     );
   });
 

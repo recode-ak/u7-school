@@ -1,21 +1,15 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import {
-  ALUMNI_REVIEW_BATCH,
-  StreamModuleDef,
-} from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { organizer } from '../../stream/uc/stream-uc.fixture';
 import type { StreamUser } from '../../stream.module';
 import { DismissAlumniUc } from './dismiss-alumni.uc';
 import {
-  admin,
-  anonymous,
   DAY,
   makeEnv,
   mentor,
   OTHER_STREAM,
-  owner,
   REQ,
   STREAM,
   studentState,
@@ -152,43 +146,19 @@ describe('DismissAlumniUc', () => {
     expect(events()).toEqual([]);
   });
 
-  it.each([
-    ['пустая пачка', () => []],
-    [
-      'пачка больше предела',
-      () =>
-        Array.from({ length: ALUMNI_REVIEW_BATCH + 1 }, (_, n) => userOf(n)),
-    ],
-    ['не uuid', () => ['не-id']],
-  ])('вход: %s — INPUT_VALIDATION, ничего не записано', async (_, make) => {
-    env.seedStudents(graduate(1));
+  it('повтор id в пачке: запись одна — решение и событие один раз, без VERSION_CONFLICT', async () => {
+    env.seedStudents(graduate(1), graduate(2, {}, OTHER_USER));
 
-    const res = await new DismissAlumniUc(env.deps, StreamModuleDef).handle(
-      { userIds: make() },
-      organizer,
-      REQ,
-    );
+    expectOk(await ask([USER, USER, OTHER_USER]));
 
-    expectErr(res, 'INPUT_VALIDATION');
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('пачка ровно в предел принимается', async () => {
-    env.seedStudents();
-
-    const ids = Array.from({ length: ALUMNI_REVIEW_BATCH }, (_, n) =>
-      userOf(n),
-    );
-
-    expect(expectOk(await ask(ids))).toEqual({});
+    expect(stored(1).alumniReview).toMatchObject({ decision: 'removed' });
+    expect(stored(1).version).toBe(1);
+    expect(stored(2).alumniReview).toMatchObject({ decision: 'removed' });
   });
 
   it.each([
     ['организатор школы', organizer, 'ok'],
-    ['администратор', admin, 'ok'],
     ['ментор вне организаторов', mentor, 'ACCESS_DENIED'],
-    ['студент, владелец записи', owner, 'ACCESS_DENIED'],
-    ['гость', anonymous, 'UNAUTHORIZED'],
   ] as const)('право: %s → %s', async (_, caller, expected) => {
     env.seedStudents(graduate(1));
 

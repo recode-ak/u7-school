@@ -34,9 +34,10 @@ export class DismissAlumniUc extends UseCaseFromDef<
     super(DismissAlumniUcDef, deps, module);
   }
 
+  /** Повтор id во входе — одна запись: два экземпляра одной записи дали бы конфликт версий. */
   protected async load({ userIds }: Input) {
     const records: StudentAr[] = [];
-    for (const userId of userIds) {
+    for (const userId of new Set(userIds)) {
       records.push(...(await this.resolve.students.findByUser(userId)));
     }
     return ok({ records });

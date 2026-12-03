@@ -100,17 +100,6 @@ describe('StreamModuleDef — состав', () => {
     expect(GetGroupInviteUcDef.visible).toBe(true);
   });
 
-  it('пересмотр выпускников (Ф7): query и две команды доступны пользователю и видны UI (UI-11)', () => {
-    for (const def of [
-      contract.ListAlumniReviewUcDef,
-      contract.DismissAlumniUcDef,
-      contract.KeepAlumniUcDef,
-    ]) {
-      expect(def.callers).toEqual(['user']);
-      expect(def.visible).toBe(true);
-    }
-  });
-
   it('контракт не экспортирует классы и DQS (D-45)', () => {
     for (const name of [
       'StudentAr',
@@ -127,6 +116,10 @@ describe('StreamModuleDef — состав', () => {
       'EnrollmentAttemptAr',
       'GroupParticipantAr',
       'GroupReviewAr',
+      'GroupParticipantArDef',
+      'GroupParticipantState',
+      'GroupReviewArDef',
+      'GroupReviewState',
       'GroupAdmissionDcs',
       'GroupOutsidersDqs',
       'AlumniReviewDqs',

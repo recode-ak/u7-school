@@ -5,10 +5,9 @@ import {
   ListAlumniReviewUcDef,
   SchoolDay,
   type StreamModuleDef,
-  type StudentAr,
   type StudentView,
 } from '@u7-scl/domain/stream';
-import type { ReadonlyAr, Timestamp } from 'dmg-core';
+import type { Timestamp } from 'dmg-core';
 import { ok } from 'dmg-core';
 import {
   type ParsedInputOf,
@@ -19,7 +18,8 @@ import { GroupFactsCollector } from '../../group-participant/group-facts.collect
 import type { StreamDeps, StreamUser } from '../../stream.module';
 
 type Input = ParsedInputOf<typeof ListAlumniReviewUcDef>;
-type Loaded = { readonly candidates: readonly AlumniCandidate[] };
+type Loaded = Record<string, never>;
+type Fetched = { readonly candidates: readonly AlumniCandidate[] };
 
 /** Выбор «что дальше» для строки: тип тот же, что у вида записи. */
 type NextPreference = NonNullable<
@@ -45,20 +45,30 @@ export class ListAlumniReviewUc extends UseCaseFromDef<
   typeof ListAlumniReviewUcDef,
   StreamDeps,
   Loaded,
-  StreamUser
+  StreamUser,
+  Fetched
 > {
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(ListAlumniReviewUcDef, deps, module);
   }
 
   protected async load() {
+    return ok({});
+  }
+
+  /** Кандидаты — после права: чужому организатору выборка не нужна и не подсказывает. */
+  protected override async fetch() {
     const candidates = await new GroupFactsCollector(
       this.resolve,
     ).alumniCandidates();
     return ok({ candidates });
   }
 
-  protected async execute(_: Input, { candidates }: Loaded, __: UnitOfWork) {
+  protected async execute(
+    _: Input,
+    { candidates }: Loaded & Fetched,
+    __: UnitOfWork,
+  ) {
     const months = this.resolve.alumniReviewMonths;
     const due = new AlumniReviewDqs(candidates, {
       day: new SchoolDay(this.resolve.schoolZone),
@@ -67,22 +77,16 @@ export class ListAlumniReviewUc extends UseCaseFromDef<
       .due(this.now())
       .slice(0, ALUMNI_REVIEW_BATCH);
 
-    const byUser = new Map(candidates.map((one) => [one.userId, one]));
-    const rows: Row[] = [];
-    for (const one of due) {
-      // В `due` попадают только те, у кого есть живая запись-выпускник:
-      // основание без неё не держится (В4).
-      const record = this.latest(byUser.get(one.userId)?.records ?? []);
-      if (record === undefined) continue;
-      const view = record.view();
-      rows.push({
+    const rows: Row[] = due.map((one) => {
+      const view = one.record.view();
+      return {
         userId: one.userId,
         streamId: view.streamId,
         lastStudiedAt: one.lastStudiedAt,
         // Запись без `completionDetails` (старые данные, D-36) — «не решил»
         nextPreference: view.completionDetails?.nextPreference ?? 'undecided',
-      });
-    }
+      };
+    });
 
     const streams = await this.resolve.streams.findByIds([
       ...new Set(rows.map((row) => row.streamId)),
@@ -104,23 +108,5 @@ export class ListAlumniReviewUc extends UseCaseFromDef<
         ];
       }),
     });
-  }
-
-  /** Запись, по которой человек попал в список: последняя с основанием. */
-  private latest(
-    records: readonly ReadonlyAr<StudentAr>[],
-  ): ReadonlyAr<StudentAr> | undefined {
-    let latest: ReadonlyAr<StudentAr> | undefined;
-    let latestAt: Timestamp | undefined;
-    for (const record of records) {
-      if (!record.holdsAlumniBasis()) continue;
-      const graduated = record.graduatedAt();
-      if (graduated === undefined) continue;
-      if (latestAt === undefined || graduated > latestAt) {
-        latest = record;
-        latestAt = graduated;
-      }
-    }
-    return latest;
   }
 }

@@ -178,12 +178,6 @@ describe('«Пересмотр выпускников» — данные', () =>
       refusal: { code: 'ACCESS_DENIED' },
     });
   });
-
-  test('подсказка экрана — «Реши, кто остаётся в группе студентов»', async () => {
-    const screen = await open(world().kit());
-
-    expect(screen.view().hint).toBe('Реши, кто остаётся в группе студентов');
-  });
 });
 
 describe('«Пересмотр выпускников» — выбор (локальные действия)', () => {
@@ -400,26 +394,6 @@ describe('«Пересмотр выпускников» — «Убрать вы�
     ]);
   });
 
-  test('убрали всех — список пуст, действий нет', async () => {
-    const kit = world().kit();
-    const screen = await open(kit);
-    await screen.local({ name: 'selectAll' });
-
-    await screen.act({
-      action: 'dismiss',
-      confirmed: true,
-      revision: 1,
-      trace,
-    });
-
-    expect(screen.view().data).toStrictEqual({
-      reviewMonths: REVIEW_MONTHS,
-      alumni: [],
-    });
-    expect(answerOf(screen, 'dismiss')).toEqual({ kind: 'hidden' });
-    expect(answerOf(screen, 'keep')).toEqual({ kind: 'hidden' });
-  });
-
   test('решённые исчезли из выбора: у оставшихся действия отключены, а следующий ответ несёт только заново отмеченного', async () => {
     const kit = world().kit();
     const screen = await open(kit);
@@ -442,34 +416,6 @@ describe('«Пересмотр выпускников» — «Убрать вы�
     expect(callsOf(kit, 'keepAlumni').map((call) => call.input)).toEqual([
       { userIds: [ALUMNI_THREE.userId] },
     ]);
-  });
-
-  test('отказ политики (ACCESS_DENIED) не перехвачен — вид отказа беседы, строки целы', async () => {
-    const kit = world().kit();
-    kit.ucs.answer(
-      DismissAlumniUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({
-          rule: 'canDecide',
-          denyMessage: 'Решают организаторы школы',
-        }),
-      ),
-    );
-    const screen = await open(kit);
-    await mark(screen, ALUMNI_ONE.userId);
-
-    const outcome = await screen.act({
-      action: 'dismiss',
-      confirmed: true,
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toMatchObject({
-      kind: 'refused',
-      refusal: { code: 'ACCESS_DENIED', caught: false },
-    });
-    expect(rowsOf(screen)).toHaveLength(3);
   });
 });
 

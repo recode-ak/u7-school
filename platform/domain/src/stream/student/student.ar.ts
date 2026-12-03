@@ -455,7 +455,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     // Запись без completionDetails (старые данные, D-36) читается как «не решил»
     const current = this.state.completionDetails?.nextPreference ?? 'undecided';
     if (current === preference) return ok('unchanged');
-    return this.change(at, (draft, emit) => {
+    return this.changeRecord(at, (draft, emit) => {
       draft.completionDetails = { nextPreference: preference };
       emit(
         StudentEvents.nextPreferenceChosen.make({
@@ -473,7 +473,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    * выбирает вызывающий (`SchoolStudentDqs`).
    */
   noteLeftGroup(at: Timestamp): Result<void, never> {
-    return this.change(at, (_draft, emit) => {
+    return this.changeRecord(at, (_draft, emit) => {
       emit(StudentEvents.leftGroup.make(this.ref()));
       return ok();
     });
@@ -487,7 +487,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    */
   keepInGroup(at: Timestamp): Result<'kept' | 'unchanged', never> {
     if (!this.holdsAlumniBasis()) return ok('unchanged');
-    return this.change(at, (draft) => {
+    return this.changeRecord(at, (draft) => {
       draft.alumniReview = { decision: 'kept', at };
       return ok('kept');
     });
@@ -501,7 +501,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    */
   removeFromGroup(at: Timestamp): Result<'removed' | 'unchanged', never> {
     if (!this.holdsAlumniBasis()) return ok('unchanged');
-    return this.change(at, (draft, emit) => {
+    return this.changeRecord(at, (draft, emit) => {
       draft.alumniReview = { decision: 'removed', at };
       emit(StudentEvents.alumniRemoved.make(this.ref()));
       return ok('removed');
@@ -631,6 +631,24 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       userId: this.state.userId,
       streamId: this.state.streamId,
     };
+  }
+
+  /**
+   * `change` для записей, которыми трогают выпускника: у завершённой записи
+   * без `completedAt` (до появления поля) момент выпуска фиксируется прежним
+   * `updatedAt` — иначе запись сдвинула бы `graduatedAt` и срок пересмотра.
+   */
+  private changeRecord<R extends Result<unknown, unknown>>(
+    at: Timestamp,
+    apply: (draft: StudentState, emit: (event: StudentEvent) => void) => R,
+  ): R {
+    const graduatedAt = this.graduatedAt();
+    return this.change(at, (draft, emit) => {
+      if (draft.completedAt === undefined && graduatedAt !== undefined) {
+        draft.completedAt = graduatedAt;
+      }
+      return apply(draft, emit);
+    });
   }
 
   /** Записи шагов без зачтённых синхронизацией: работа самого студента. */

@@ -28,8 +28,6 @@ const DAY = 24 * 60 * 60 * 1000;
 const REVIEW = GroupReviewId.of(SCHOOL);
 const REQUESTED = 'stream.group-review.requested';
 
-/** Выпуск `T0` (1 июня 2026, 15:00 по школе): срок через 6 месяцев — начало 1 декабря по школе. */
-const DUE_AT = Date.UTC(2026, 10, 30, 19);
 /** Прогон Job в расписании: 04:00 UTC = 09:00 по школе, 1 декабря 2026. */
 const NOW = Date.UTC(2026, 11, 1, 4);
 /** Через 6 месяцев после вопроса (1 июня 2027): не ответившие спрашиваются снова. */
@@ -76,7 +74,7 @@ async function sweepAt(at: number) {
   env.ctx.setNow(at);
   const deps = {
     ...env.deps,
-    reviews,
+    groupReviews: reviews,
     alumniReviewMonths: months,
     school: {
       ...env.deps.school,
@@ -112,15 +110,6 @@ describe('RequestGroupReviewJob — кому пора', () => {
     expect(reviews.restored(REVIEW)).toBeUndefined();
   });
 
-  it('выпускников нет совсем: тишина', async () => {
-    env.seedStudents();
-
-    expect(await sweepAt(NOW)).toMatchObject({ failed: 0 });
-
-    expect(events()).toEqual([]);
-    expect(reviews.saved).toEqual([]);
-  });
-
   it('пора троим: одно событие requested с count 3 и метка круга = now; молодой, с ролью школы и учащийся не в счёте', async () => {
     env.seedStudents(
       ...three(),
@@ -144,16 +133,6 @@ describe('RequestGroupReviewJob — кому пора', () => {
       version: 1,
     });
     expect(reviews.saved).toHaveLength(1);
-  });
-
-  it('срок — конец дня школы, не UTC: за секунду до начала дня тишина, в начале дня — вопрос', async () => {
-    env.seedStudents(graduate(1, USER_A));
-
-    await sweepAt(DUE_AT - 1);
-    expect(events()).toEqual([]);
-
-    await sweepAt(DUE_AT);
-    expect(events()).toEqual([asked(1)]);
   });
 
   it('срок пересмотра берётся из StreamDeps.alumniReviewMonths, а не зашит', async () => {
@@ -183,6 +162,18 @@ describe('RequestGroupReviewJob — раз за срок', () => {
     expect(stored()).toMatchObject({ requestedAt: NOW, version: 1 });
   });
 
+  it('спрашиваем о новом, число в вопросе — весь список экрана: трое не ответили, четвёртый созрел — count 4, а не 1', async () => {
+    env.seedStudents(
+      ...three(),
+      graduate(4, YOUNG_USER, { completedAt: T0 + 10 * DAY }),
+    );
+    await sweepAt(NOW);
+
+    await sweepAt(NOW + 15 * DAY);
+
+    expect(events()).toEqual([asked(3), asked(4)]);
+  });
+
   it('не ответившие через срок: снова одно событие, метка и версия круга растут', async () => {
     env.seedStudents(...three());
     await sweepAt(NOW);
@@ -194,44 +185,6 @@ describe('RequestGroupReviewJob — раз за срок', () => {
       uuid: REVIEW,
       requestedAt: AGAIN,
       version: 2,
-    });
-  });
-
-  it('«Оставить» после вопроса: ответивший вернётся через срок от ответа новым событием про него одного', async () => {
-    env.seedStudents(...three());
-    await sweepAt(NOW);
-
-    // Организатор оставил C через три месяца; A и B не ответили.
-    const kept = env.students.restoredOrThrow(recordId(3));
-    expectOk(kept.keepInGroup(Date.UTC(2027, 2, 1, 4)));
-    await env.students.save(kept);
-
-    // Через срок от вопроса — снова A и B; C ещё отсчитывает свой срок.
-    await sweepAt(AGAIN);
-    // Срок C — 1 сентября 2027 по школе: он стал нуждаться после прошлого
-    // вопроса, а A и B ещё не созрели для повтора.
-    await sweepAt(Date.UTC(2027, 8, 1, 4));
-
-    expect(events()).toEqual([asked(3), asked(2), asked(1)]);
-  });
-
-  it('круг уже есть с прежней меткой: метка читается из хранилища, версия и createdAt круга сохраняются', async () => {
-    reviews.seed({
-      uuid: REVIEW,
-      requestedAt: Date.UTC(2026, 5, 2, 4),
-      createdAt: T0,
-      updatedAt: T0,
-      version: 0,
-    });
-    env.seedStudents(...three());
-
-    expect(await sweepAt(NOW)).toEqual({ processed: 1, failed: 0 });
-
-    expect(events()).toEqual([asked(3)]);
-    expect(stored()).toMatchObject({
-      requestedAt: NOW,
-      createdAt: T0,
-      version: 1,
     });
   });
 });

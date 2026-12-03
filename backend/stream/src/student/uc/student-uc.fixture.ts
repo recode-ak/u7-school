@@ -131,7 +131,7 @@ export function makeEnv(at = T0) {
     .answer(GetModuleSnapshotUcDef, () => ok(contentSnapshot));
   const attempts = new EnrollmentAttemptRepoFake();
   const participants = new GroupParticipantRepoFake();
-  const reviews = new GroupReviewRepoFake();
+  const groupReviews = new GroupReviewRepoFake();
   const deps = {
     app: ctx.app,
     facades: new ModuleFacades([course]),
@@ -139,7 +139,7 @@ export function makeEnv(at = T0) {
     students,
     attempts,
     participants,
-    reviews,
+    groupReviews,
     schoolId: SCHOOL,
     school: {
       organizerIds: () => [],
@@ -178,7 +178,7 @@ export function makeEnv(at = T0) {
     students,
     attempts,
     participants,
-    reviews,
+    groupReviews,
     course,
     deps,
     seedStudents,

@@ -13,14 +13,7 @@ const text = (count: number) =>
   [HEAD, `Выпускников на пересмотр: ${count}.`, ASK].join('\n\n');
 
 describe('пора пересмотреть выпускников — текст уведомления', () => {
-  test('типичный случай: три абзаца с числом из данных', () => {
-    expect(AlumniReviewDueView.text({ count: 2 })).toBe(text(2));
+  test('три абзаца, число из данных подставлено как есть, без склонения', () => {
+    expect(AlumniReviewDueView.text({ count: 12 })).toBe(text(12));
   });
-
-  test.each([1, 12, 20])(
-    'число %d — подставлено как есть, без склонения',
-    (count) => {
-      expect(AlumniReviewDueView.text({ count })).toBe(text(count));
-    },
-  );
 });

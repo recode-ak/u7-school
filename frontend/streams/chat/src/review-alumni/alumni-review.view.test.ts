@@ -27,9 +27,12 @@ const MARCH = Date.UTC(2026, 2, 15, 9, 35);
 const LATE_EVENING = Date.UTC(2026, 5, 2, 20, 0);
 
 /** Непустые строки текста по данным: набор показа подставной, возможности канала не нужны. */
-const linesOf = (data: Record<string, unknown> | undefined): string[] => {
+const linesOf = (
+  data: Record<string, unknown> | undefined,
+  selected: readonly string[] = [],
+): string[] => {
   const output = AlumniReviewView.render(
-    { data, context: { timeZone: 'Asia/Oral' } } as never,
+    { data, state: { selected }, context: { timeZone: 'Asia/Oral' } } as never,
     { message: (text: unknown) => text, options: [] } as never,
   );
   return PlainText.of(output as never)
@@ -120,7 +123,7 @@ describe('пересмотр выпускников — текст беседы'
     expect(lines.at(-1)).toBe(note(1));
   });
 
-  test('строка без имени: часть про имя опущена, «undefined» и лишних запятых нет; пояснение на месте', () => {
+  test('строка без имени: вместо имени «без имени», «undefined» нет; пояснение на месте', () => {
     const lines = linesOf({
       reviewMonths: 6,
       alumni: [
@@ -134,9 +137,30 @@ describe('пересмотр выпускников — текст беседы'
     });
 
     expect(lines[1]).toBe(
-      '— «Основы», выпуск 02.06.2026, выбор: «Хочу учиться дальше»',
+      '— без имени, «Основы», выпуск 02.06.2026, выбор: «Хочу учиться дальше»',
     );
     expect(lines.at(-1)).toBe(note(6));
+  });
+
+  test('отмеченные в выборе строки начинаются с «✅ », прочие — без отметки; отметка чужого id игнорируется', () => {
+    const row = (userId: string, name: string) => ({
+      userId,
+      name,
+      streamTitle: 'Основы',
+      lastStudiedAt: JUNE,
+      nextPreference: 'undecided',
+    });
+
+    const lines = linesOf(
+      {
+        reviewMonths: 6,
+        alumni: [row(ID_ONE, 'Аскар'), row(ID_TWO, 'Иван')],
+      },
+      [ID_TWO, ID_THREE],
+    );
+
+    expect(lines[1]).toStartWith('— Аскар');
+    expect(lines[2]).toStartWith('✅ — Иван');
   });
 
   test('список пуст: заголовок и «✅ Выпускников для пересмотра нет.», пояснения нет', () => {
