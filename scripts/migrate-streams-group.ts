@@ -35,8 +35,11 @@ import { GroupReviewId } from '../backend/stream/src/group-review/group-review-i
 
 /** Поля потока прежнего механизма групп: в `StreamState` их больше нет. */
 const LEGACY_GROUP_FIELDS = ['telegramGroupId', 'telegramGroupInvite'] as const;
-/** Экран набора на поток: его адрес держал `attempts`. */
-const ENROLL_SCREEN = 'streamEnroll';
+/**
+ * Экран набора на поток: его адрес держал `attempts`. В ссылке и снимке беседы
+ * id экрана полный — приложение UI, UI-модуль, экран.
+ */
+const ENROLL_SCREEN = 'openSchoolUi/streams/streamEnroll';
 /** Поле адреса, которое не проходит строгую схему нового кода. */
 const ATTEMPTS = 'attempts';
 /** Ссылка таблицы беседы, ведущая на адрес: только её адрес мигрируется. */

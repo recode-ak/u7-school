@@ -31,12 +31,13 @@ const GROUP_ID = '-1001234567890';
 const KEY = 'секретное-слово-потока';
 const TITLE = 'Поток-с-уникальным-названием';
 
+/** Адрес в ссылке и снимке несёт полный id экрана: приложение UI, UI-модуль, экран. */
 const enrollAddress = (extra: Record<string, unknown> = {}) => ({
-  screen: 'streamEnroll',
+  screen: 'openSchoolUi/streams/streamEnroll',
   params: { streamId: STREAM_A, ...extra },
 });
 const otherAddress = () => ({
-  screen: 'streamView',
+  screen: 'openSchoolUi/streams/streamView',
   params: { streamId: STREAM_A, attempts: 7 },
 });
 
