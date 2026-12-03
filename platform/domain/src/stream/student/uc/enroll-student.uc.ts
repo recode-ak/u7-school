@@ -8,7 +8,7 @@ import { StudentEvents } from '../student.events';
 import { StudentRules } from '../student.rules';
 
 /** Исход ввода кодового слова: записан или слово неверно (Р-7, П-1). */
-export const EnrollOutcomeVo = v.variant('outcome', [
+const EnrollOutcomeVo = v.variant('outcome', [
   v.object({
     outcome: v.pipe(v.literal('enrolled'), v.description('Исход: записан')),
     studentId: F.uuid('записи студента'),

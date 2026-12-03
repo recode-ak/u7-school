@@ -32,7 +32,6 @@ import type { StreamDeps } from '../../stream.module';
 /** Загруженное — свои данные, контекст правил зачисления. */
 type Loaded = {
   readonly stream: StreamAr;
-  readonly enrollmentKey?: string;
   readonly userId: string;
   readonly attempt?: EnrollmentAttemptAr;
   readonly at: Timestamp;
@@ -57,10 +56,7 @@ export class EnrollStudentUc extends UseCaseFromDef<
   }
 
   /** Свои данные: поток, субъект, его записи, потоки этих записей и попытки пары. */
-  protected async load(
-    { streamId, enrollmentKey }: Input,
-    caller: Caller<Identified>,
-  ) {
+  protected async load({ streamId }: Input, caller: Caller<Identified>) {
     const { streams, students, attempts } = this.resolve;
     const stream = await streams.findById(streamId);
     if (!stream) return err(StreamErrors.NOT_FOUND.make({ streamId }));
@@ -74,7 +70,6 @@ export class EnrollStudentUc extends UseCaseFromDef<
     const userStreams = found.filter((s): s is StreamAr => s !== undefined);
     return ok({
       stream,
-      enrollmentKey,
       userId,
       attempt,
       at: this.now(),
@@ -107,7 +102,7 @@ export class EnrollStudentUc extends UseCaseFromDef<
   /**
    * Кодовое слово сверяется последним: у тех, кому записываться нельзя, оно не
    * тратится. Неверное слово — исход `ok` с записью попытки в той же единице
-   * работы (Р-7, П-1): отказ UC ничего не пишет. Верное — сбрасывает счёт.
+   * работы (Р-7, П-1): отказ UC ничего не пишет.
    */
   protected async execute(
     { enrollmentKey }: Input,
@@ -119,7 +114,9 @@ export class EnrollStudentUc extends UseCaseFromDef<
       UseCaseErrorOf<typeof EnrollStudentUcDef>
     >
   > {
-    if (!stream.acceptsEnrollmentKey(enrollmentKey)) {
+    // Запись пары пишется при любом исходе и раньше студента (Р-1): две
+    // параллельные попытки одной пары сталкиваются на её версии.
+    if (stream.view().requiresEnrollmentKey) {
       let record = attempt;
       if (record === undefined) {
         const pair: EnrollmentAttemptPair = { userId, streamId: stream.uuid };
@@ -130,15 +127,28 @@ export class EnrollStudentUc extends UseCaseFromDef<
         if (!created.ok) return created;
         record = created.value;
       }
-      const failure = record.recordFailure(at, stream.enrollmentKeyChangedAt());
-      if (!failure.ok) return failure;
+      const recorded = record.record(
+        stream.acceptsEnrollmentKey(enrollmentKey),
+        at,
+        stream.enrollmentKeyChangedAt(),
+      );
+      if (!recorded.ok) return recorded;
       uow.register(record, this.resolve.attempts);
-      return ok({ outcome: 'wrong_key', ...failure.value });
-    }
-    if (attempt !== undefined) {
-      const reset = attempt.reset(at);
-      if (!reset.ok) return reset;
-      if (reset.value === 'reset') uow.register(attempt, this.resolve.attempts);
+      const outcome = recorded.value;
+      if (outcome.outcome === 'failed') {
+        return ok(
+          outcome.lockedUntil === undefined
+            ? {
+                outcome: 'wrong_key',
+                attemptsLeft: outcome.attemptsLeft,
+              }
+            : {
+                outcome: 'wrong_key',
+                attemptsLeft: outcome.attemptsLeft,
+                lockedUntil: outcome.lockedUntil,
+              },
+        );
+      }
     }
     const firstStepId = stream.firstStepId();
     if (firstStepId === undefined) {

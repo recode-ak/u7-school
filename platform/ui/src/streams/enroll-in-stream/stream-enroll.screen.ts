@@ -86,6 +86,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: false,
         enrolledHere: false,
         attemptsLeft: 3,
+        failedInSeries: false,
       },
     },
     openJoin: {
@@ -99,6 +100,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: false,
         enrolledHere: false,
         attemptsLeft: 3,
+        failedInSeries: false,
       },
     },
     wrongOnce: {
@@ -113,6 +115,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: false,
         enrolledHere: false,
         attemptsLeft: 2,
+        failedInSeries: true,
       },
     },
     wrongTwice: {
@@ -126,6 +129,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: false,
         enrolledHere: false,
         attemptsLeft: 1,
+        failedInSeries: true,
       },
     },
     exhausted: {
@@ -140,6 +144,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: false,
         enrolledHere: false,
         attemptsLeft: 0,
+        failedInSeries: false,
         lockedUntil: ENROLL_EXAMPLE.lockedUntil,
       },
     },
@@ -155,6 +160,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: false,
         enrolledHere: false,
         attemptsLeft: 3,
+        failedInSeries: false,
       },
     },
     liveEnrollment: {
@@ -169,6 +175,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: true,
         enrolledHere: false,
         attemptsLeft: 3,
+        failedInSeries: false,
       },
     },
     enrolledHere: {
@@ -183,6 +190,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         hasLiveEnrollment: true,
         enrolledHere: true,
         attemptsLeft: 3,
+        failedInSeries: false,
       },
     },
   },

@@ -148,16 +148,9 @@ describe('EditStreamUc — набор: правится всё', () => {
   });
 
   // Граница счёта неверных попыток (Р-7, В10): правка слова — одна запись в
-  // потоке, чужие агрегаты (попытки) не пишутся (D-15).
-  it('установка слова ставит момент смены — «сейчас»', async () => {
-    expectOk(
-      await uc().handle({ ...base, enrollmentKey: 'новое' }, mentor, REQ),
-    );
-
-    expect(savedState().enrollmentKeyChangedAt).toBe(T0);
-  });
-
-  it('замена слова сдвигает момент на «сейчас»', async () => {
+  // потоке (D-15). Ветки момента смены —
+  // `StreamAr.edit` (`stream.ar.test.ts`); UC передаёт «сейчас».
+  it('замена слова сдвигает момент смены на «сейчас» (now передаётся в агрегат)', async () => {
     env.streams.seed(
       state('enrollment', {
         enrollmentKey: 'старое',
@@ -170,20 +163,6 @@ describe('EditStreamUc — набор: правится всё', () => {
     );
 
     expect(savedState().enrollmentKeyChangedAt).toBe(T0);
-  });
-
-  it('те же слово или правка других полей — момент не ставится и не сдвигается', async () => {
-    env.streams.seed(state('enrollment', { enrollmentKey: 'слово' }));
-
-    expectOk(
-      await uc().handle(
-        { ...base, enrollmentKey: 'слово', goal: 'Цель' },
-        mentor,
-        REQ,
-      ),
-    );
-
-    expect('enrollmentKeyChangedAt' in savedState()).toBe(false);
   });
 
   it('правка не публикует событий', async () => {

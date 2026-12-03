@@ -6,6 +6,10 @@ export type {
   StudentImpact,
   SyncBlocker,
 } from './content-sync.types';
+export {
+  ENROLLMENT_ATTEMPTS_LIMIT,
+  ENROLLMENT_LOCK_MS,
+} from './enrollment-attempt/enrollment-attempt.const';
 export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
 export * from './status';
 export type { StreamView } from './stream/stream.ar';

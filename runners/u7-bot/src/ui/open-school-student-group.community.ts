@@ -41,7 +41,7 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       name: 'studentExclusion',
       label: 'Исключить ушедшего из группы студентов',
       description:
-        'Студент ушёл с потока любым путём — его исключают из группы студентов школы.',
+        'Студент ушёл с потока любым путём — его исключают из группы студентов школы, только если оснований остаться у него нет (Р-10).',
       event: StudentEvents.abandoned,
       uc: ListGroupExclusionsUcDef,
       input: { studentId: 'studentId' },

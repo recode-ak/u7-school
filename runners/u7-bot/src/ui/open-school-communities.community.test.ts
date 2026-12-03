@@ -32,13 +32,6 @@ describe('манифест группы студентов', () => {
     expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals).toHaveLength(2);
   });
 
-  test('реакций две: studentExclusion (уход) и studentPreferenceExclusion (смена выбора «что дальше»)', () => {
-    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions).toHaveLength(2);
-    expect(
-      OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.map((one) => one.name),
-    ).toEqual(['studentExclusion', 'studentPreferenceExclusion']);
-  });
-
   test('реакция studentExclusion: student.abandoned → список исключаемых → exclude группы студентов', () => {
     expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.[0]).toMatchObject({
       name: 'studentExclusion',

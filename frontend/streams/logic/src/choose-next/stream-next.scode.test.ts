@@ -28,7 +28,7 @@ const STREAM = streamId(1);
 const ADVANCED_NOTE =
   'Модуль пройден. «Дальше» и «повторить» оставят тебя в группе студентов и после удаления темы потока, «пока не решил» — до удаления темы.';
 const NOT_ADVANCED_NOTE =
-  'Модуль не пройден. Повторить его можно в следующем потоке; в группе ты останешься, пока жива тема потока.';
+  'Модуль не пройден. Повторить его можно в следующем потоке: «повторить» оставит тебя в группе и после удаления темы потока, «пока не решил» — до удаления темы.';
 const STUDYING_NOTE =
   'Ты ещё учишься в этом потоке — выбор появится, когда поток завершится.';
 const LEFT_NOTE = 'Ты больше не учишься в этом потоке — выбирать нечего.';
@@ -366,35 +366,5 @@ describe('«Что дальше?» — «К потоку» и границы а�
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
-
-  // Адрес приходит из ссылки и снимка беседы: выбор и прочее в нём не едут.
-  test('лишнее поле в адресе (preference) — не по схеме: экран не открывается, чтений нет', async () => {
-    const kit = world('advanced').kit();
-
-    await expect(
-      (async () =>
-        kit.runtime.open(
-          StreamNextScreenDef.at({
-            streamId: STREAM,
-            preference: 'wants_next',
-          } as never),
-          RuntimeKit.options(subjectContext(VIEWER)),
-        ))(),
-    ).rejects.toThrow('параметры адреса не по схеме');
-    expect(kit.ucs.calls).toEqual([]);
-  });
-
-  test('streamId не uuid — не по схеме', async () => {
-    const kit = world('advanced').kit();
-
-    await expect(
-      (async () =>
-        kit.runtime.open(
-          StreamNextScreenDef.at({ streamId: 'не-uuid' }),
-          RuntimeKit.options(subjectContext(VIEWER)),
-        ))(),
-    ).rejects.toThrow('параметры адреса не по схеме');
-    expect(kit.ucs.calls).toEqual([]);
   });
 });

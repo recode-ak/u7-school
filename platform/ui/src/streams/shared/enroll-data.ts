@@ -1,7 +1,32 @@
+import {
+  ENROLLMENT_ATTEMPTS_LIMIT,
+  ENROLLMENT_LOCK_MS,
+} from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 
-/** Поля экрана записи: поток, набор, живая запись (своя или чужая), остаток попыток и блокировка из домена. */
+/** Окно блокировки для текстов: в домене оно в миллисекундах, человеку — в минутах. */
+const LOCK_MINUTES = ENROLLMENT_LOCK_MS / 60_000;
+
+/**
+ * Готовые строки экрана записи: запрос слова, предел заранее, остаток после
+ * неверного слова, блокировка и «уже записан». Их ставит код экрана, показывает
+ * представление, берут примеры; числа — из констант лимита домена.
+ */
+export const STREAM_ENROLL_TEXTS = {
+  keyPrompt: '🔑 Введи кодовое слово для записи на поток:',
+  limitNote: `${ENROLLMENT_ATTEMPTS_LIMIT} неверных слова закроют запись на ${LOCK_MINUTES} минут.`,
+  wrongWord: '❌ Неверное кодовое слово. Осталось попыток:',
+  lockedReason: `Слишком много неверных слов — запись закрыта на ${LOCK_MINUTES} минут.`,
+  /** `{time}` подставляет вид по `lockedUntil` в зоне места беседы. */
+  lockedNote: '⏳ Попробуй снова после {time} по времени школы.',
+  enrolledHere: '✅ Ты уже записан на этот поток.',
+} as const;
+
+/**
+ * Поля экрана записи: поток, набор, живая запись (своя или чужая), остаток
+ * попыток, признак «уже ошибался в серии» и блокировка из домена.
+ */
 export const StreamEnrollFields = {
   title: v.pipe(v.string(), v.description('Название потока')),
   requiresEnrollmentKey: v.pipe(
@@ -25,6 +50,12 @@ export const StreamEnrollFields = {
     ),
   ),
   attemptsLeft: F.int('оставшихся попыток слова'),
+  failedInSeries: v.pipe(
+    v.boolean(),
+    v.description(
+      'В текущей серии уже было неверное слово: остаток показываем, предел заранее — нет',
+    ),
+  ),
   lockedUntil: v.optional(F.timestamp('окончания блокировки записи')),
 };
 

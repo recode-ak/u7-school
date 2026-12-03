@@ -1,18 +1,21 @@
 import { describe, expect, test } from 'bun:test';
+import { STREAM_ENROLL_TEXTS } from '@u7-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamEnrollView } from './stream-enroll.view';
 
 // Текст экрана записи в беседе (Р-7): запрос слова, предел заранее, остаток
 // после неверного слова, срок блокировки по зоне школы, «уже записан».
-// Регистр — «ты». Остаток и срок приходят данными домена (`attemptsLeft`,
-// `lockedUntil`), вид только печатает их: счёта и часов у вида нет. Кнопки
+// Регистр — «ты». Тексты — `STREAM_ENROLL_TEXTS` (Р-2), числа в них — из
+// констант лимита. Остаток, признак «ошибался в серии» (`failedInSeries`) и срок
+// приходят данными (`attemptsLeft`, `failedInSeries`, `lockedUntil`), вид только
+// печатает по ним: предела попыток и часов у вида нет (DOM-09/18). Кнопки
 // записи, причины их отключения и «К потоку» — варианты экрана, вид их не
 // рисует; доступность — `stream-enroll.scode.test.ts`.
 
 const TITLE = 'JS Core — поток 5';
-const PROMPT = '🔑 Введи кодовое слово для записи на поток:';
-const LIMIT_NOTE = 'Три неверных слова закроют запись на 15 минут.';
-const ENROLLED_HERE = '✅ Ты уже записан на этот поток.';
+const PROMPT = STREAM_ENROLL_TEXTS.keyPrompt;
+const LIMIT_NOTE = STREAM_ENROLL_TEXTS.limitNote;
+const ENROLLED_HERE = STREAM_ENROLL_TEXTS.enrolledHere;
 /** 09:35 UTC — 14:35 в зоне школы (Asia/Oral, UTC+5). */
 const LOCKED_UNTIL = Date.UTC(2026, 5, 1, 9, 35);
 
@@ -23,6 +26,7 @@ const open = {
   hasLiveEnrollment: false,
   enrolledHere: false,
   attemptsLeft: 3,
+  failedInSeries: false,
 };
 
 /** Непустые строки текста по данным экрана: набор показа подставной, возможности канала не нужны. */
@@ -43,15 +47,17 @@ describe('запись на поток — текст беседы', () => {
     expect(lines[0]).toContain(`«${TITLE}»`);
     expect(lines).toContain(PROMPT);
     expect(lines).toContain(LIMIT_NOTE);
+    // Цифры — из констант `ENROLLMENT_ATTEMPTS_LIMIT` и `ENROLLMENT_LOCK_MS`
+    expect(LIMIT_NOTE).toBe('3 неверных слова закроют запись на 15 минут.');
   });
 
   test.each([
     [2, '❌ Неверное кодовое слово. Осталось попыток: 2'],
     [1, '❌ Неверное кодовое слово. Осталось попыток: 1'],
   ])(
-    'осталось попыток %d — «%s», предела заранее уже нет',
+    'осталось попыток %d, ошибался в серии — «%s», предела заранее уже нет',
     (attemptsLeft, text) => {
-      const lines = linesOf({ ...open, attemptsLeft });
+      const lines = linesOf({ ...open, attemptsLeft, failedInSeries: true });
 
       expect(lines).toContain(text);
       expect(lines).not.toContain(LIMIT_NOTE);
@@ -80,16 +86,6 @@ describe('запись на поток — текст беседы', () => {
     expect(lines).not.toContain(PROMPT);
     expect(lines).not.toContain(LIMIT_NOTE);
     expect(lines.some((line) => line.includes('Осталось попыток'))).toBe(false);
-  });
-
-  test('срок зависит от зоны, а не от часов вида: другой lockedUntil — другое время', () => {
-    const text = linesOf({
-      ...open,
-      attemptsLeft: 0,
-      lockedUntil: Date.UTC(2026, 5, 1, 12, 5),
-    }).join('\n');
-
-    expect(text).toContain('после 17:05');
   });
 
   test('уже записан в этот поток: «Ты уже записан», запроса слова и предела нет', () => {

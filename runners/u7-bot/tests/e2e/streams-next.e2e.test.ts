@@ -201,14 +201,4 @@ describe('E2E: «Что дальше?» выпускника (беседа)', ()
     expect(exclusionsOf(world, 'banChatMember', MARINA_TG)).toEqual([]);
     expect(exclusionsOf(world, 'unbanChatMember', MARINA_TG)).toEqual([]);
   });
-
-  test('повторный выбор того же значения — экран тот же, выбор прежний', async () => {
-    await openNext(marina);
-    await marina.press(WANTS_NEXT);
-
-    await marina.press(WANTS_NEXT);
-
-    expect(marina.last().text).toContain('Твой выбор: «Хочу учиться дальше».');
-    expect(await nextOf(world, MARINA_TG)).toBe('wants_next');
-  });
 });

@@ -1,10 +1,12 @@
 import {
+  ENROLLMENT_ATTEMPTS_LIMIT,
   GetActiveStudentUcDef,
   GetEnrollmentAttemptsUcDef,
   GetStreamUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import {
+  STREAM_ENROLL_TEXTS,
   StreamCardScreenDef,
   StreamEnrolledScreenDef,
   StreamEnrollScreenDef,
@@ -23,10 +25,6 @@ import type { StreamsSubject } from '../shared/streams-subject';
 type Enroll = typeof StreamEnrollScreenDef;
 type EnrollData = DataOf<Enroll>;
 
-/** Причина отключения поля слова: запись закрыта блокировкой; время печатает только вид. */
-const LOCKED_REASON =
-  'Слишком много неверных слов — запись закрыта на 15 минут.';
-
 /**
  * Код экрана записи: набор, слово и живая запись — из ответов `getStream` и
  * `getActiveStudent`, экран их не пересчитывает (D-72). Живая запись этого
@@ -34,7 +32,8 @@ const LOCKED_REASON =
  * `requiresEnrollmentKey`: со словом — поле `enterKey`, без слова — кнопка
  * `join`. Счёт неверных слов ведёт домен: исход `wrong_key` оставляет на этом же
  * адресе, экран перечитывает остаток и блокировку; слово не попадает ни в адрес,
- * ни в снимок.
+ * ни в снимок. Признак «в серии уже ошибался» (`failedInSeries`) экран выводит
+ * из остатка: вид только печатает, предела попыток у него нет.
  *
  * @see ./stream-enroll.scode.test.ts
  */
@@ -82,7 +81,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       if (busy !== undefined) return Availability.disabled(busy);
       return data.lockedUntil === undefined
         ? Availability.yes()
-        : Availability.disabled(LOCKED_REASON);
+        : Availability.disabled(STREAM_ENROLL_TEXTS.lockedReason);
     },
     join: ({ data }) => {
       if (data.requiresEnrollmentKey) return Availability.hidden();
@@ -120,6 +119,9 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       hasLiveEnrollment: live !== undefined,
       enrolledHere: live !== undefined && live.streamId === params.streamId,
       attemptsLeft: attempts.value.attemptsLeft,
+      failedInSeries:
+        attempts.value.attemptsLeft < ENROLLMENT_ATTEMPTS_LIMIT &&
+        attempts.value.lockedUntil === undefined,
       ...(attempts.value.lockedUntil === undefined
         ? {}
         : { lockedUntil: attempts.value.lockedUntil }),

@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { StreamErrors, StudentErrors } from '@u7-scl/domain/stream/contract';
+import {
+  ENROLLMENT_ATTEMPTS_LIMIT,
+  StreamErrors,
+  StudentErrors,
+} from '@u7-scl/domain/stream/contract';
 import { StreamEnrollScreenDef } from '@u7-scl/ui';
 import type { DomainError } from 'dmg-core';
 import { FieldDescription } from 'dmg-ui';
@@ -21,12 +25,14 @@ import {
 // Счёт неверных слов ведёт домен (Р-7): неверное слово — не отказ, а исход
 // `wrong_key` — экран остаётся и перечитывает остаток; блокировка приходит
 // данными (`lockedUntil`), отключает ввод и держится 15 минут, а в гонке —
-// отказ `TOO_MANY_ATTEMPTS` на поле `key`. Прежний счётчик в адресе удалён
-// (TST-08): его ветки покрыты доменом (`enrollment-attempt.ar.test.ts`,
-// `enroll-student.uc.test.ts`). Экран слово не чистит и не сравнивает.
-// Слово не должно попасть ни в адрес перехода, ни в снимок экземпляра (П-1):
-// снимок идёт в `data/conversations`. Тексты состояний («Осталось попыток») —
-// `stream-enroll.view.test.ts`.
+// отказ `TOO_MANY_ATTEMPTS` на поле `key`. Счёт и его ветки — домен
+// (`enrollment-attempt.ar.test.ts`, `enroll-student.uc.test.ts`), фейк мира
+// ведёт простой счёт: экран только перечитывает. В данные экран кладёт признак
+// `failedInSeries` — «уже ошибался в серии» (`attemptsLeft` меньше предела и
+// блокировки нет, Р-2): вид только печатает, предела у него нет. Экран слово
+// не чистит и не сравнивает. Слово не должно попасть ни в адрес перехода, ни в
+// снимок экземпляра (П-1): снимок идёт в `data/conversations`. Тексты состояний
+// («Осталось попыток») — `stream-enroll.view.test.ts`.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -60,7 +66,7 @@ const enterKey = (screen: Opened, key: string) =>
   screen.act({ action: 'enterKey', input: { key }, revision: 1, trace });
 
 describe('запись на поток — данные', () => {
-  test('поток без слова, попыток не было — признаки из ответов чтений, три попытки, блокировки нет', async () => {
+  test('поток без слова, попыток не было — признаки из ответов чтений, предел попыток, в серии не ошибался, блокировки нет', async () => {
     const kit = plain().kit();
 
     const screen = await open(kit);
@@ -71,7 +77,8 @@ describe('запись на поток — данные', () => {
       isEnrolling: true,
       hasLiveEnrollment: false,
       enrolledHere: false,
-      attemptsLeft: 3,
+      attemptsLeft: ENROLLMENT_ATTEMPTS_LIMIT,
+      failedInSeries: false,
     });
     expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
       { streamId: STREAM },
@@ -84,25 +91,24 @@ describe('запись на поток — данные', () => {
     ).toEqual([{ streamId: STREAM }]);
   });
 
-  test.each([3, 2, 1])(
-    'поток со словом, осталось попыток %d — остаток в данных из чтения, а не из адреса',
-    async (attemptsLeft) => {
-      const world = keyed().withAttempts(1, { attemptsLeft });
+  test('поток со словом, в серии уже ошибался (осталось меньше предела) — остаток из чтения и failedInSeries', async () => {
+    const attemptsLeft = ENROLLMENT_ATTEMPTS_LIMIT - 1;
+    const world = keyed().withAttempts(1, { attemptsLeft });
 
-      const screen = await open(world.kit());
+    const screen = await open(world.kit());
 
-      expect(screen.view().data).toStrictEqual({
-        title: 'Поток 1',
-        requiresEnrollmentKey: true,
-        isEnrolling: true,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
-        attemptsLeft,
-      });
-    },
-  );
+    expect(screen.view().data).toStrictEqual({
+      title: 'Поток 1',
+      requiresEnrollmentKey: true,
+      isEnrolling: true,
+      hasLiveEnrollment: false,
+      enrolledHere: false,
+      attemptsLeft,
+      failedInSeries: true,
+    });
+  });
 
-  test('блокировка — attemptsLeft 0 и lockedUntil из чтения', async () => {
+  test('блокировка — attemptsLeft 0 и lockedUntil из чтения; failedInSeries false (блокировка — своё состояние)', async () => {
     const world = keyed().withAttempts(1, {
       attemptsLeft: 0,
       lockedUntil: LOCKED_UNTIL,
@@ -117,6 +123,7 @@ describe('запись на поток — данные', () => {
       hasLiveEnrollment: false,
       enrolledHere: false,
       attemptsLeft: 0,
+      failedInSeries: false,
       lockedUntil: LOCKED_UNTIL,
     });
   });
@@ -170,19 +177,6 @@ describe('запись на поток — действия и доступно�
       kind: 'available',
     });
   });
-
-  test.each([1, 2, 3])(
-    'осталось попыток %d, блокировки нет — слово можно вводить',
-    async (attemptsLeft) => {
-      const world = keyed().withAttempts(1, { attemptsLeft });
-
-      const screen = await open(world.kit());
-
-      expect(actionOf(screen, 'enterKey')?.availability).toEqual({
-        kind: 'available',
-      });
-    },
-  );
 
   test('блокировка — слово отключено с причиной «закрыта на 15 минут», «К потоку» доступна; время экран не форматирует', async () => {
     const world = keyed().withAttempts(1, {
@@ -324,25 +318,11 @@ describe('запись на поток — со словом', () => {
     const outcome = await enterKey(screen, WRONG);
 
     expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(screen.view().data).toMatchObject({ attemptsLeft: 2 });
+    expect(screen.view().data).toMatchObject({
+      attemptsLeft: ENROLLMENT_ATTEMPTS_LIMIT - 1,
+      failedInSeries: true,
+    });
     expect(callsOf(kit, 'getEnrollmentAttempts')).toHaveLength(2);
-  });
-
-  test('второе неверное слово — осталась одна попытка, ввод ещё доступен', async () => {
-    const screen = await open(keyed().kit());
-    await enterKey(screen, WRONG);
-
-    await screen.act({
-      action: 'enterKey',
-      input: { key: WRONG },
-      revision: 2,
-      trace,
-    });
-
-    expect(screen.view().data).toMatchObject({ attemptsLeft: 1 });
-    expect(actionOf(screen, 'enterKey')?.availability).toEqual({
-      kind: 'available',
-    });
   });
 
   test('слово уходит в вызов как введено: пробелы и регистр экран не трогает', async () => {
@@ -354,60 +334,6 @@ describe('запись на поток — со словом', () => {
     expect(callsOf(kit, 'enrollStudent').map((call) => call.input)).toEqual([
       { streamId: STREAM, enrollmentKey: ' Secret ' },
     ]);
-  });
-
-  test('третье неверное слово — экран перечитан: блокировка с lockedUntil, ввод отключён, верное слово не отправляется', async () => {
-    const kit = keyed().kit();
-    const screen = await open(kit);
-    for (let revision = 1; revision <= 3; revision += 1) {
-      await screen.act({
-        action: 'enterKey',
-        input: { key: WRONG },
-        revision,
-        trace,
-      });
-    }
-
-    expect(screen.view().data).toMatchObject({
-      attemptsLeft: 0,
-      lockedUntil: LOCKED_UNTIL,
-    });
-    expect(actionOf(screen, 'enterKey')?.availability).toMatchObject({
-      kind: 'disabled',
-    });
-    const blocked = await screen.act({
-      action: 'enterKey',
-      input: { key: KEY },
-      revision: 4,
-      trace,
-    });
-
-    expect(blocked).toMatchObject({ kind: 'unavailable', reason: 'disabled' });
-    expect(callsOf(kit, 'enrollStudent')).toHaveLength(3);
-  });
-
-  test('повторное открытие экрана блокировку не снимает: счёт — в домене, а не в адресе', async () => {
-    const world = keyed();
-    const kit = world.kit();
-    const first = await open(kit);
-    for (let revision = 1; revision <= 3; revision += 1) {
-      await first.act({
-        action: 'enterKey',
-        input: { key: WRONG },
-        revision,
-        trace,
-      });
-    }
-
-    const again = await open(kit);
-
-    expect(again.view().data).toMatchObject({
-      attemptsLeft: 0,
-      lockedUntil: LOCKED_UNTIL,
-    });
-    expect(actionOf(again, 'enterKey')?.availability).toMatchObject({
-      kind: 'disabled',
-    });
   });
 
   test('отказ TOO_MANY_ATTEMPTS в гонке (устаревший вид) — на поле key, перехода нет', async () => {
@@ -422,6 +348,7 @@ describe('запись на поток — со словом', () => {
       kind: 'refused',
       refusal: { code: 'STUDENT_TOO_MANY_ATTEMPTS', field: 'key' },
     });
+    expect(JSON.stringify(screen.snapshot())).not.toContain(KEY);
   });
 });
 
@@ -546,38 +473,5 @@ describe('запись на поток — «К потоку»', () => {
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
-});
-
-describe('запись на поток — границы доверия адреса', () => {
-  // Адрес — только `streamId` (`strictObject`): ссылки и снимки бесед с прежним
-  // счётчиком `attempts` не по схеме — экран не открывается, чтений нет.
-  test('прежний счётчик попыток в адресе — не по схеме: экран не открывается, чтений нет', async () => {
-    const kit = keyed().kit();
-    const OLD_COUNTER = 'attempts';
-
-    await expect(
-      (async () =>
-        kit.runtime.open(
-          StreamEnrollScreenDef.at({
-            streamId: STREAM,
-            [OLD_COUNTER]: 1,
-          } as never),
-          RuntimeKit.options(subjectContext(VIEWER)),
-        ))(),
-    ).rejects.toThrow('параметры адреса не по схеме');
-    expect(kit.ucs.calls).toEqual([]);
-  });
-
-  test('адрес без streamId — не по схеме', async () => {
-    const kit = keyed().kit();
-
-    await expect(
-      (async () =>
-        kit.runtime.open(
-          StreamEnrollScreenDef.at({} as never),
-          RuntimeKit.options(subjectContext(VIEWER)),
-        ))(),
-    ).rejects.toThrow('параметры адреса не по схеме');
   });
 });

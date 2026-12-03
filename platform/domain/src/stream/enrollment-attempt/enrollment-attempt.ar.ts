@@ -5,10 +5,15 @@ import {
   type Result,
   type Timestamp,
 } from 'dmg-core';
-import { EnrollmentAttemptState } from './enrollment-attempt.state';
 import {
   ENROLLMENT_ATTEMPTS_LIMIT,
   ENROLLMENT_LOCK_MS,
+} from './enrollment-attempt.const';
+import { EnrollmentAttemptState } from './enrollment-attempt.state';
+import type {
+  CreateEnrollmentAttempt,
+  EnrollmentAttemptOutcome,
+  EnrollmentAttemptPair,
 } from './enrollment-attempt.types';
 
 export const EnrollmentAttemptArDef = AggregateDef.define({
@@ -21,31 +26,13 @@ export const EnrollmentAttemptArDef = AggregateDef.define({
   errors: {},
 });
 
-/** Пара, к которой относится запись: один человек на одном потоке. */
-export type EnrollmentAttemptPair = {
-  readonly userId: string;
-  readonly streamId: string;
-};
-
-/** Вход создания записи: id задаёт вызывающий (одна пара — один id). */
-export type CreateEnrollmentAttempt = EnrollmentAttemptPair & {
-  readonly uuid: string;
-};
-
-/** Сколько попыток осталось и до какого времени запись закрыта. */
-export type AttemptsLeft = {
-  readonly attemptsLeft: number;
-  readonly lockedUntil?: Timestamp;
-};
-
 /**
- * Агрегат попыток кодового слова (Р-7): счёт неудач пары «человек + поток» и
- * блокировка после третьей подряд. Верно ли слово — решает `StreamAr`
- * (`acceptsEnrollmentKey`), запись только считает.
+ * Агрегат попыток пары «человек + поток» (Р-7): считает серию неверных слов.
+ * Верно ли слово, решает `StreamAr.acceptsEnrollmentKey`, запись только считает.
+ * Серия гаснет за `ENROLLMENT_LOCK_MS` без новой неудачи (П-2); неудачи до
+ * смены слова потока не в счёт (В10). Часы — параметр `at` (DOM-14).
  *
- * Серия гаснет за `ENROLLMENT_LOCK_MS` без новой неудачи (П-2); неудачи раньше
- * смены слова потока (`keyChangedAt`, В10) не считаются. Событий нет:
- * потребителя у счёта нет. Часы — параметр `at` (DOM-14).
+ * @see enrollment-attempt.ar.test.ts — серия, блокировка, смена слова
  */
 export class EnrollmentAttemptAr extends Aggregate<
   typeof EnrollmentAttemptArDef
@@ -105,56 +92,65 @@ export class EnrollmentAttemptAr extends Aggregate<
   // ── Запись ──
 
   /**
-   * Неудача: счёт серии растёт, третья подряд закрывает запись на окно
-   * (`at + ENROLLMENT_LOCK_MS`). Остаток и срок — в ответе и в записи.
-   * Неудача во время блокировки счёт не меняет: повтор уже закрытого слова
-   * ничего не добавляет.
+   * Исход попытки — единственная запись агрегата (Р-1): неверное слово
+   * считает серию, верное её обнуляет. Запись меняется при любом исходе
+   * (версия, `updatedAt`), поэтому параллельные попытки одной пары
+   * сталкиваются на версии, а не проверяют слова каждая отдельно.
    */
-  recordFailure(
+  record(
+    accepted: boolean,
     at: Timestamp,
     keyChangedAt?: Timestamp,
-  ): Result<AttemptsLeft, never> {
+  ): Result<EnrollmentAttemptOutcome, never> {
+    return accepted
+      ? this.resetSeries(at)
+      : this.countFailure(at, keyChangedAt);
+  }
+
+  // ── Служебное ──
+
+  /**
+   * Неудача: счёт серии растёт, третья подряд закрывает запись на окно
+   * (`at + ENROLLMENT_LOCK_MS`); остаток и срок — в ответе и в записи.
+   * Неудача во время блокировки счёт и срок не меняет — ответ повторяет
+   * прежние, запись всё равно отмечается.
+   */
+  private countFailure(
+    at: Timestamp,
+    keyChangedAt?: Timestamp,
+  ): Result<EnrollmentAttemptOutcome, never> {
     const locked = this.lockedUntil(at, keyChangedAt);
-    if (locked !== undefined)
-      return ok({ attemptsLeft: 0, lockedUntil: locked });
-    const failures = this.countedFailures(at, keyChangedAt) + 1;
-    const lockedUntil =
-      failures >= ENROLLMENT_ATTEMPTS_LIMIT
-        ? at + ENROLLMENT_LOCK_MS
-        : undefined;
-    return this.change(at, (draft) => {
+    return this.change(at, (draft): Result<EnrollmentAttemptOutcome, never> => {
+      if (locked !== undefined) {
+        return ok({ outcome: 'failed', attemptsLeft: 0, lockedUntil: locked });
+      }
+      const failures = this.countedFailures(at, keyChangedAt) + 1;
       draft.failures = failures;
       draft.lastFailureAt = at;
+      const lockedUntil =
+        failures >= ENROLLMENT_ATTEMPTS_LIMIT
+          ? at + ENROLLMENT_LOCK_MS
+          : undefined;
       if (lockedUntil === undefined) delete draft.lockedUntil;
       else draft.lockedUntil = lockedUntil;
       const attemptsLeft = ENROLLMENT_ATTEMPTS_LIMIT - failures;
       return ok(
         lockedUntil === undefined
-          ? { attemptsLeft }
-          : { attemptsLeft, lockedUntil },
+          ? { outcome: 'failed', attemptsLeft }
+          : { outcome: 'failed', attemptsLeft, lockedUntil },
       );
     });
   }
 
-  /**
-   * Успешное слово обнуляет запись: счёт, момент неудачи и блокировка
-   * убираются; `unchanged` — обнулять нечего, запись и версия прежние.
-   */
-  reset(at: Timestamp): Result<'reset' | 'unchanged', never> {
-    const empty =
-      this.state.failures === 0 &&
-      this.state.lastFailureAt === undefined &&
-      this.state.lockedUntil === undefined;
-    if (empty) return ok('unchanged');
-    return this.change(at, (draft) => {
+  /** Верное слово обнуляет серию: счёт, момент неудачи и блокировка убираются. */
+  private resetSeries(at: Timestamp): Result<EnrollmentAttemptOutcome, never> {
+    return this.change(at, (draft): Result<EnrollmentAttemptOutcome, never> => {
       draft.failures = 0;
       delete draft.lastFailureAt;
       delete draft.lockedUntil;
-      return ok('reset');
+      return ok({ outcome: 'accepted' });
     });
   }
-
-  // ── Служебное ──
 
   /**
    * Неудачи, которые ещё считаются на момент `at`: серия, погасшая за окно

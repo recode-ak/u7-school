@@ -3,19 +3,20 @@ import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { type Caller, ok } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import type { StreamUser } from '../../stream.module';
 import {
   attemptState,
   LOCK_WINDOW,
   lockedAttempt,
   MINUTE,
-  makeAttemptEnv,
-} from './attempts-uc.fixture';
+} from '../../enrollment-attempt/attempts-uc.fixture';
+import { EnrollmentAttemptId } from '../../enrollment-attempt/enrollment-attempt-id';
+import type { StreamUser } from '../../stream.module';
 import { EnrollStudentUc } from './enroll-student.uc';
 import {
   done,
   MENTOR_ID,
   MODULE,
+  makeEnv,
   mentor,
   OTHER_STREAM,
   owner,
@@ -24,7 +25,6 @@ import {
   REQ,
   STEP_1,
   STREAM,
-  stranger,
   streamOf,
   studentState,
   T0,
@@ -35,12 +35,13 @@ import {
 // ментор → попытки не исчерпаны → активная запись (в том числе в этом же
 // потоке) → допуск → нет шагов; курса нет — допуск пропускается; набор должен
 // быть открыт (первым). Слово сверяется в `execute` последним: у тех, кому
-// записываться нельзя, оно не тратится (Р-7). Неверное слово — исход `ok`
-// `wrong_key` с записью попытки в той же единице работы (П-1: отказ UC ничего
-// не пишет), блокировка — ошибка `TOO_MANY_ATTEMPTS` без записи. Серия гаснет
-// через 15 минут без новой неудачи (П-2); смена слова потока
-// (`enrollmentKeyChangedAt`) и успех сбрасывают счёт. Агрегат попыток — свои
-// ветки в `enrollment-attempt.ar.test.ts`, правило — в `student.rules.test.ts`.
+// записываться нельзя, оно не тратится (Р-7). На потоке со словом запись пары
+// пишется при любом исходе и раньше студента (Р-1): параллельные попытки
+// сталкиваются на версии записи. Неверное слово — исход `ok` `wrong_key`
+// (П-1: отказ UC ничего не пишет), блокировка — ошибка `TOO_MANY_ATTEMPTS`
+// без записи. Счёт, затухание серии и границы блокировки — в
+// `enrollment-attempt.ar.test.ts`, правило — в `student.rules.test.ts`; здесь
+// только то, что делает UC: исход, запись в UoW, порядок, передача данных.
 // Зачисляется субъект вызова, роль STUDENT stream не выдаёт. Допуск — вердикт
 // курса (D-65): `passedModuleIds` собирает `PassedModulesDqs` из `advanced`-
 // записей и потоков (Т10); сценарии «пройден» — `passed-modules.dqs.test.ts`
@@ -50,7 +51,7 @@ import {
 const KEY = 'секрет';
 const WRONG = 'не-то-слово';
 
-let env: ReturnType<typeof makeAttemptEnv>;
+let env: ReturnType<typeof makeEnv>;
 const uc = () => new EnrollStudentUc(env.deps, StreamModuleDef);
 const enroll = (
   input: { enrollmentKey?: string } = {},
@@ -81,11 +82,12 @@ async function wrong(
 const keyed = (extra: Partial<Parameters<typeof streamOf>[1]> = {}) =>
   env.seedStreams(streamOf('enrollment', { enrollmentKey: KEY, ...extra }));
 
-/** Записи попыток, записанные UC, по порядку: счёт неудач. */
-const failuresWritten = () => env.attempts.saved.map((a) => a.failures);
+/** Агрегаты, записанные последней единицей работы, по порядку записи. */
+const writtenAggregates = () =>
+  (env.ctx.oplog.records.at(-1)?.writes ?? []).map((w) => w.aggregate);
 
 beforeEach(() => {
-  env = makeAttemptEnv();
+  env = makeEnv();
   env.seedStreams(streamOf('enrollment'));
   env.seedStudents();
 });
@@ -214,67 +216,66 @@ describe('EnrollStudentUc — отказы', () => {
   });
 });
 
-describe('EnrollStudentUc — неверное слово: исход ok с записью попытки (Р-7, П-1)', () => {
+describe('EnrollStudentUc — неверное слово: исход ok с записью пары (Р-7, П-1)', () => {
   beforeEach(() => keyed());
 
-  it('первое неверное слово — wrong_key, осталось 2, блокировки нет; студента и событий нет', async () => {
+  it('первое неверное слово — wrong_key, осталось 2; запись пары создана по id пары; студента и событий нет', async () => {
     const res = await wrong();
 
     expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
     expect('lockedUntil' in res).toBe(false);
-    expect(env.students.saved).toEqual([]);
-    expect(env.ctx.published).toEqual([]);
-  });
-
-  it('попытка записана в той же единице работы: пара, счёт 1, момент неудачи — «сейчас»', async () => {
-    await wrong();
-
     expect(env.attempts.saved).toHaveLength(1);
     expect(env.attempts.saved[0]).toMatchObject({
+      uuid: EnrollmentAttemptId.of({ userId: USER, streamId: STREAM }),
       userId: USER,
       streamId: STREAM,
       failures: 1,
       lastFailureAt: T0,
     });
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
   });
 
   it('слово не введено у потока со словом — считается неверным', async () => {
     const res = await wrong({});
 
     expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-    expect(failuresWritten()).toEqual([1]);
+    expect(env.attempts.saved.map((a) => a.failures)).toEqual([1]);
   });
 
-  it('вторая неудача — осталась одна; запись пары одна, версия растёт', async () => {
-    await wrong();
+  it('запись пары, заведённая заранее, находится по паре: неудача дописывается в неё, а не в новую', async () => {
+    env.attempts.seed(attemptState({ failures: 1, lastFailureAt: T0 }));
+    env.ctx.setNow(T0 + MINUTE);
 
-    const second = await wrong();
+    const res = await wrong();
 
-    expect(second).toEqual({ outcome: 'wrong_key', attemptsLeft: 1 });
-    expect(failuresWritten()).toEqual([1, 2]);
-    expect(new Set(env.attempts.saved.map((a) => a.uuid)).size).toBe(1);
-    expect(env.attempts.saved.map((a) => a.version)).toEqual([1, 2]);
+    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 1 });
+    expect(env.attempts.saved).toHaveLength(1);
+    expect(env.attempts.saved[0]).toMatchObject({
+      uuid: attemptState().uuid,
+      failures: 2,
+      version: 1,
+    });
   });
 
-  it('третья неудача — попыток нет, lockedUntil = сейчас + 15 минут (в ответе и в записи)', async () => {
-    await wrong();
-    await wrong();
+  it('исход третьего неверного слова несёт lockedUntil — в ответе и в записи', async () => {
+    env.attempts.seed(attemptState({ failures: 2, lastFailureAt: T0 }));
+    env.ctx.setNow(T0 + MINUTE);
 
-    const third = await wrong();
+    const res = await wrong();
 
-    expect(third).toEqual({
+    expect(res).toEqual({
       outcome: 'wrong_key',
       attemptsLeft: 0,
-      lockedUntil: T0 + LOCK_WINDOW,
+      lockedUntil: T0 + MINUTE + LOCK_WINDOW,
     });
     expect(env.attempts.saved.at(-1)).toMatchObject({
       failures: 3,
-      lockedUntil: T0 + LOCK_WINDOW,
+      lockedUntil: T0 + MINUTE + LOCK_WINDOW,
     });
-    expect(env.students.saved).toEqual([]);
   });
 
-  it('ответ и запись попытки не содержат введённого слова', async () => {
+  it('ответ и запись пары не содержат введённого слова и слова потока', async () => {
     const res = await wrong({ enrollmentKey: 'вводимое-слово-77' });
 
     expect(JSON.stringify(res)).not.toContain('вводимое-слово-77');
@@ -286,75 +287,25 @@ describe('EnrollStudentUc — неверное слово: исход ok с за
 });
 
 describe('EnrollStudentUc — блокировка: TOO_MANY_ATTEMPTS', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     keyed();
-    await wrong();
-    await wrong();
-    await wrong();
+    env.attempts.seed(lockedAttempt(T0));
   });
 
-  it('четвёртая попытка — TOO_MANY_ATTEMPTS (conflict) с lockedUntil; ничего не записано', async () => {
-    const written = env.attempts.saved.length;
+  it('неверное и верное слово — TOO_MANY_ATTEMPTS (conflict) с lockedUntil; ничего не записано', async () => {
+    for (const enrollmentKey of [WRONG, KEY]) {
+      const error = expectErr(
+        await enroll({ enrollmentKey }),
+        'STUDENT_TOO_MANY_ATTEMPTS',
+      );
 
-    const error = expectErr(
-      await enroll({ enrollmentKey: WRONG }),
-      'STUDENT_TOO_MANY_ATTEMPTS',
-    );
+      expect(error.kind).toBe('conflict');
+      expect(error.payload).toEqual({ lockedUntil: T0 + LOCK_WINDOW });
+    }
 
-    expect(error.kind).toBe('conflict');
-    expect(error.payload).toEqual({ lockedUntil: T0 + LOCK_WINDOW });
-    expect(env.attempts.saved).toHaveLength(written);
+    expect(env.attempts.saved).toEqual([]);
     expect(env.students.saved).toEqual([]);
-  });
-
-  it('верное слово в блокировке не принимается: запись не создана', async () => {
-    expectErr(
-      await enroll({ enrollmentKey: KEY }),
-      'STUDENT_TOO_MANY_ATTEMPTS',
-    );
-
-    expect(env.students.saved).toEqual([]);
-  });
-
-  it('за миллисекунду до lockedUntil — всё ещё отказ; в lockedUntil — свободно', async () => {
-    env.ctx.setNow(T0 + LOCK_WINDOW - 1);
-    expectErr(
-      await enroll({ enrollmentKey: KEY }),
-      'STUDENT_TOO_MANY_ATTEMPTS',
-    );
-
-    env.ctx.setNow(T0 + LOCK_WINDOW);
-    await enrolled({ enrollmentKey: KEY });
-
-    expect(env.students.saved).toHaveLength(1);
-  });
-
-  it('в момент lockedUntil неверное слово — снова три попытки: осталось 2', async () => {
-    env.ctx.setNow(T0 + LOCK_WINDOW);
-
-    const res = await wrong();
-
-    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-    expect(env.attempts.saved.at(-1)).toMatchObject({
-      failures: 1,
-      lastFailureAt: T0 + LOCK_WINDOW,
-    });
-    expect('lockedUntil' in (env.attempts.saved.at(-1) ?? {})).toBe(false);
-  });
-
-  it('после окна три новых неверных слова блокируют снова — на новый срок', async () => {
-    const reopened = T0 + LOCK_WINDOW;
-    env.ctx.setNow(reopened);
-    await wrong();
-    await wrong();
-
-    const third = await wrong();
-
-    expect(third).toEqual({
-      outcome: 'wrong_key',
-      attemptsLeft: 0,
-      lockedUntil: reopened + LOCK_WINDOW,
-    });
+    expect(env.ctx.published).toEqual([]);
   });
 
   it('блокировка раньше допуска и живой записи, но после набора и ментора', async () => {
@@ -378,176 +329,112 @@ describe('EnrollStudentUc — блокировка: TOO_MANY_ATTEMPTS', () => {
       'STUDENT_ENROLLMENT_CLOSED',
     );
   });
-});
 
-describe('EnrollStudentUc — серия неудач гаснет (П-2)', () => {
-  beforeEach(() => keyed());
+  // Один `enrollmentKeyChangedAt` потока уходит и в правило `attemptsAvailable`,
+  // и в `record`: блокировка и неудачи до смены слова не считаются (В10).
+  it('время смены слова потока передаётся и в правило, и в запись: блокировка прежнего слова снята, неудача — первая серии', async () => {
+    keyed({ enrollmentKey: 'новое', enrollmentKeyChangedAt: T0 + MINUTE });
+    env.ctx.setNow(T0 + 5 * MINUTE);
 
-  it('две неудачи, потом пауза 15 минут — следующая неудача первая серии, а не третья', async () => {
-    await wrong();
-    env.ctx.setNow(T0 + MINUTE);
-    await wrong();
-
-    env.ctx.setNow(T0 + MINUTE + LOCK_WINDOW);
-    const res = await wrong();
+    const res = await wrong({ enrollmentKey: KEY });
 
     expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-    expect(env.attempts.saved.at(-1)).toMatchObject({ failures: 1 });
-  });
-
-  it('паузы короче окна серию не рвут: неудачи в 0, 10 и 20 минут — третья блокирует', async () => {
-    await wrong();
-    env.ctx.setNow(T0 + 10 * MINUTE);
-    await wrong();
-    env.ctx.setNow(T0 + 20 * MINUTE);
-
-    const third = await wrong();
-
-    expect(third).toEqual({
-      outcome: 'wrong_key',
-      attemptsLeft: 0,
-      lockedUntil: T0 + 20 * MINUTE + LOCK_WINDOW,
+    expect(env.attempts.saved.at(-1)).toMatchObject({
+      failures: 1,
+      lastFailureAt: T0 + 5 * MINUTE,
     });
+    expect('lockedUntil' in (env.attempts.saved.at(-1) ?? {})).toBe(false);
   });
 });
 
-describe('EnrollStudentUc — успех и смена слова сбрасывают счёт', () => {
-  it('верное слово после двух неудач — enrolled; запись попыток обнулена', async () => {
+describe('EnrollStudentUc — верное слово: запись пары обнуляется и пишется раньше студента (Р-1)', () => {
+  it('после двух неудач — enrolled; серия обнулена; запись пары зарегистрирована раньше студента', async () => {
     keyed();
-    await wrong();
-    await wrong();
+    env.attempts.seed(attemptState({ failures: 2, lastFailureAt: T0 }));
+    env.ctx.setNow(T0 + MINUTE);
 
     await enrolled({ enrollmentKey: KEY });
 
-    expect(env.attempts.saved.at(-1)).toMatchObject({ failures: 0 });
-    expect('lockedUntil' in (env.attempts.saved.at(-1) ?? {})).toBe(false);
+    expect(env.attempts.saved).toHaveLength(1);
+    expect(env.attempts.saved[0]).toMatchObject({
+      failures: 0,
+      updatedAt: T0 + MINUTE,
+      version: 1,
+    });
+    expect('lastFailureAt' in (env.attempts.saved[0] ?? {})).toBe(false);
+    expect('lockedUntil' in (env.attempts.saved[0] ?? {})).toBe(false);
     expect(env.students.saved).toHaveLength(1);
+    expect(writtenAggregates()).toEqual(['enrollment-attempt', 'student']);
   });
 
-  it('успех без неудач ничего не пишет в попытки: у потока без слова записей нет', async () => {
-    await enrolled();
+  it('у пары без записи — запись создана и сохранена (failures 0) и зарегистрирована раньше студента', async () => {
+    keyed();
 
-    expect(env.attempts.saved).toEqual([]);
+    await enrolled({ enrollmentKey: KEY });
+
+    expect(env.attempts.saved).toHaveLength(1);
+    expect(env.attempts.saved[0]).toMatchObject({
+      uuid: EnrollmentAttemptId.of({ userId: USER, streamId: STREAM }),
+      userId: USER,
+      streamId: STREAM,
+      failures: 0,
+    });
+    expect(writtenAggregates()).toEqual(['enrollment-attempt', 'student']);
   });
 
-  it('поток без слова: слово во входе не нужно и не считается, записей попыток нет', async () => {
+  it('поток без слова: слово во входе не нужно и не считается, записи пары нет', async () => {
     await enrolled({ enrollmentKey: WRONG });
 
     expect(env.attempts.saved).toEqual([]);
+    expect(writtenAggregates()).toEqual(['student']);
   });
+});
 
-  it('верное слово сразу — запись попыток не создаётся', async () => {
+// Р-1: запись пары без записи создаётся с одним id — параллельные попытки
+// сталкиваются на создании (`VERSION_CONFLICT`), а не проверяют слова каждая
+// отдельно. Вызовы одной формы доходят до записи в ногу: в фейке это
+// воспроизводит гонку; боевой репозиторий — `runners/assembly/tests/u7-app.student.test.ts`.
+describe('EnrollStudentUc — гонка первой пачки на паре без записи (Р-1)', () => {
+  it('несколько неверных слов и верное параллельно — успешна не больше одной команды, остальные VERSION_CONFLICT', async () => {
     keyed();
 
-    await enrolled({ enrollmentKey: KEY });
+    const results = await Promise.all([
+      enroll({ enrollmentKey: 'a1' }),
+      enroll({ enrollmentKey: 'a2' }),
+      enroll({ enrollmentKey: KEY }),
+      enroll({ enrollmentKey: 'a3' }),
+    ]);
 
-    expect(env.attempts.saved).toEqual([]);
-  });
-
-  it('слово заменили после блокировки: старое слово — снова неверное с 2 попытками, новое — записывает', async () => {
-    keyed();
-    await wrong();
-    await wrong();
-    await wrong();
-    env.ctx.setNow(T0 + 5 * MINUTE);
-    expectErr(
-      await enroll({ enrollmentKey: KEY }),
-      'STUDENT_TOO_MANY_ATTEMPTS',
+    const succeeded = results.filter((r) => r.ok);
+    expect(succeeded.length).toBeLessThanOrEqual(1);
+    expect(
+      results.filter((r) => !r.ok).map((r) => (r.ok ? '' : r.error.code)),
+    ).toEqual(
+      Array(results.length - succeeded.length).fill('VERSION_CONFLICT'),
     );
-
-    keyed({
-      enrollmentKey: 'новое',
-      enrollmentKeyChangedAt: T0 + MINUTE,
-    });
-
-    const res = await wrong({ enrollmentKey: KEY });
-    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-    await enrolled({ enrollmentKey: 'новое' });
-  });
-
-  it('слово сняли после блокировки: запись свободная — зачисление без слова', async () => {
-    keyed();
-    await wrong();
-    await wrong();
-    await wrong();
-    env.seedStreams(
-      streamOf('enrollment', { enrollmentKeyChangedAt: T0 + MINUTE }),
-    );
-    env.ctx.setNow(T0 + 2 * MINUTE);
-
-    await enrolled();
-  });
-
-  it('неудачи после смены слова считаются как обычно', async () => {
-    keyed({ enrollmentKeyChangedAt: T0 - MINUTE });
-
-    expect(await wrong()).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-    expect(await wrong()).toEqual({ outcome: 'wrong_key', attemptsLeft: 1 });
+    expect(env.attempts.saved).toHaveLength(succeeded.length);
+    expect(env.students.saved.length).toBeLessThanOrEqual(1);
   });
 });
 
 describe('EnrollStudentUc — разные пары независимы', () => {
-  beforeEach(() => {
+  it('блокировка той же пары в другом потоке и другого человека в этом потоке не мешает: пара ищется по обоим полям', async () => {
     keyed();
     env.seedStreams(
-      streamOf('enrollment', {
-        uuid: OTHER_STREAM,
-        enrollmentKey: KEY,
-      }),
+      streamOf('enrollment', { uuid: OTHER_STREAM, enrollmentKey: KEY }),
     );
-  });
-
-  it('блокировка человека в одном потоке не закрывает ему другой поток', async () => {
-    await wrong();
-    await wrong();
-    await wrong();
-
-    const res = expectOk(
-      await uc().handle(
-        { streamId: OTHER_STREAM, enrollmentKey: WRONG },
-        owner,
-        REQ,
-      ),
-    );
-
-    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-  });
-
-  it('блокировка одного человека не закрывает поток другому', async () => {
-    await wrong();
-    await wrong();
-    await wrong();
-
-    const res = await wrong({ enrollmentKey: WRONG }, stranger);
-
-    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
-  });
-
-  it('заранее записанная блокировка другой пары не мешает', async () => {
     env.attempts.seed(
-      lockedAttempt(T0, {
-        userId: crypto.randomUUID(),
-        uuid: crypto.randomUUID(),
-      }),
+      lockedAttempt(T0, { uuid: crypto.randomUUID(), streamId: OTHER_STREAM }),
+      lockedAttempt(T0, { uuid: crypto.randomUUID(), userId: MENTOR_ID }),
     );
-
-    await enrolled({ enrollmentKey: KEY });
-  });
-});
-
-describe('EnrollStudentUc — запись попыток, заведённая заранее', () => {
-  it('неудача дописывается в существующую запись пары, а не в новую', async () => {
-    keyed();
-    env.attempts.seed(attemptState({ failures: 1, lastFailureAt: T0 }));
-    env.ctx.setNow(T0 + MINUTE);
 
     const res = await wrong();
 
-    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 1 });
+    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
     expect(env.attempts.saved).toHaveLength(1);
     expect(env.attempts.saved[0]).toMatchObject({
-      uuid: attemptState().uuid,
-      failures: 2,
+      userId: USER,
+      streamId: STREAM,
     });
   });
 });

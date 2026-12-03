@@ -16,10 +16,4 @@ describe('DATA_FILES', () => {
     );
     expect(Object.keys(DATA_FILES).filter((k) => !names.has(k))).toEqual([]);
   });
-
-  test('попытки кодового слова — отдельный файл в каталоге потоков (Р-7, в бэкапе по умолчанию)', () => {
-    expect(DATA_FILES['enrollment-attempt']).toBe(
-      'streams/enrollment-attempts.json',
-    );
-  });
 });

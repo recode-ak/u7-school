@@ -3,18 +3,16 @@ import type { StudentAr } from './student/student.ar';
 import type { GroupBasis, GroupBasisFacts } from './student-group.types';
 
 /**
- * DQS «основания членства в группе студентов школы» (Р-10, D-40): решает по
- * записям пользователя и фактам, есть ли основание остаться в группе.
+ * DQS «основания членства в группе студентов школы» (Р-10, D-40): по записям
+ * пользователя и фактам решает, есть ли основание остаться в группе. Порядок
+ * оснований фиксирован и не зависит от порядка записей. Только читает
+ * (DOM-14): ни часов, ни репозиториев.
  *
- * Основания: `studying` — есть живая запись; `wants_to_continue` — завершённая
- * запись с выбором «дальше»/«повторить» (`StudentAr.wantsToContinue`);
- * `graduate` — завершённая запись, чей поток не в наборе удалённых тем;
- * `school_role` — роли школы непусты. Порядок фиксирован и не зависит от
- * порядка записей. Только читает (DOM-14): ни часов, ни репозиториев.
+ * @see group-bases.dqs.test.ts — ветки оснований
  */
-export class GroupBasesDqs<R extends ReadonlyAr<StudentAr>> {
+export class GroupBasesDqs {
   constructor(
-    private readonly records: readonly R[],
+    private readonly records: readonly ReadonlyAr<StudentAr>[],
     private readonly facts: GroupBasisFacts,
   ) {}
 

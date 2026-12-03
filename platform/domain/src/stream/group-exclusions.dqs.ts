@@ -11,10 +11,11 @@ import type { GroupBasisFacts, GroupExclusion } from './student-group.types';
  * исключает вернувшегося.
  */
 export class GroupExclusionsDqs {
-  private readonly bases: GroupBasesDqs<ReadonlyAr<StudentAr>>;
+  private readonly bases: GroupBasesDqs;
 
   /**
-   * @param left запись из события об уходе; `undefined` — её уже нет.
+   * @param left запись, чей владелец пересматривается (из события ухода или
+   * смены выбора); `undefined` — её уже нет.
    * @param userRecords все записи её пользователя.
    * @param facts роли школы и потоки с удалённой темой.
    */

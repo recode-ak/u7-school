@@ -5,27 +5,24 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { SetNextPreferenceUc } from './set-next-preference.uc';
 import {
-  DAY,
   makeEnv,
   OTHER_ID,
-  OTHER_STREAM,
   owner,
   REQ,
   STREAM,
   STUDENT,
   stranger,
   studentState,
-  T0,
   USER,
 } from './student-uc.fixture';
 
 // «Что дальше?» выпускника (Р-20): запись находится по субъекту и потоку
 // (`OwnStudentDqs`), id записи во входе нет — чужую не назвать. Правила выбора
 // (кто и что может выбрать) — в тестах `StudentAr.choosePreference`; здесь —
-// поиск записи, запись и событие, повтор без записи. Право — `allowAll`.
+// поиск записи, запись и событие, повтор без записи; выбор записи среди
+// нескольких потока — `own-student.dqs.test.ts`. Право — `allowAll`.
 
 const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-const NEWEST = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
 
@@ -118,19 +115,8 @@ describe('SetNextPreferenceUc — выбор', () => {
   });
 });
 
-describe('SetNextPreferenceUc — отказы домена проходят как ошибки', () => {
-  it.each(['enrolled', 'active', 'abandoned'] as const)(
-    'запись %s — STUDENT_NOT_COMPLETED, ничего не записано',
-    async (status) => {
-      env.seedStudents(studentState(status));
-
-      expectErr(await choose('wants_repeat'), 'STUDENT_NOT_COMPLETED');
-
-      nothingWritten();
-    },
-  );
-
-  it('not_advanced + «дальше» — STUDENT_NEXT_NOT_ALLOWED, ничего не записано', async () => {
+describe('SetNextPreferenceUc — отказ домена проходит как ошибка', () => {
+  it('отказ домена (not_advanced + «дальше») проходит ошибкой STUDENT_NEXT_NOT_ALLOWED, ничего не записано; матрица правил — `StudentAr.choosePreference`', async () => {
     env.seedStudents(graduate('not_advanced'));
 
     expectErr(await choose('wants_next'), 'STUDENT_NEXT_NOT_ALLOWED');
@@ -142,16 +128,6 @@ describe('SetNextPreferenceUc — отказы домена проходят к�
 describe('SetNextPreferenceUc — запись находится по субъекту и потоку', () => {
   it('записи в потоке нет — STUDENT_NOT_FOUND', async () => {
     env.seedStudents();
-
-    expectErr(await choose('wants_repeat'), 'STUDENT_NOT_FOUND');
-
-    nothingWritten();
-  });
-
-  it('запись пользователя в другом потоке не подходит — STUDENT_NOT_FOUND', async () => {
-    env.seedStudents(
-      graduate('advanced', 'undecided', { streamId: OTHER_STREAM }),
-    );
 
     expectErr(await choose('wants_repeat'), 'STUDENT_NOT_FOUND');
 
@@ -182,60 +158,5 @@ describe('SetNextPreferenceUc — запись находится по субъ�
     expect(stored(OTHER_STUDENT).completionDetails?.nextPreference).toBe(
       'undecided',
     );
-  });
-
-  it('во входе нет id записи: чужой studentId, присланный в обход схемы, игнорируется', async () => {
-    env.seedStudents(
-      graduate(),
-      graduate('advanced', 'undecided', {
-        uuid: OTHER_STUDENT,
-        userId: OTHER_ID,
-      }),
-    );
-
-    expectOk(
-      await uc().handle(
-        {
-          streamId: STREAM,
-          preference: 'wants_next',
-          studentId: OTHER_STUDENT,
-        } as never,
-        owner,
-        REQ,
-      ),
-    );
-
-    expect(stored().completionDetails?.nextPreference).toBe('wants_next');
-    expect(stored(OTHER_STUDENT).completionDetails?.nextPreference).toBe(
-      'undecided',
-    );
-  });
-
-  it('две записи в потоке — пишется самая новая по enrolledAt', async () => {
-    env.seedStudents(
-      graduate('advanced', 'undecided'),
-      graduate('advanced', 'undecided', {
-        uuid: NEWEST,
-        enrolledAt: T0 + DAY,
-      }),
-    );
-
-    expectOk(await choose('wants_repeat'));
-
-    expect(stored(NEWEST).completionDetails?.nextPreference).toBe(
-      'wants_repeat',
-    );
-    expect(stored(STUDENT).completionDetails?.nextPreference).toBe('undecided');
-  });
-
-  it('свежая запись ещё идёт, старая завершена — выбор относится к свежей: STUDENT_NOT_COMPLETED', async () => {
-    env.seedStudents(
-      graduate('advanced', 'undecided'),
-      studentState('active', { uuid: NEWEST, enrolledAt: T0 + DAY }),
-    );
-
-    expectErr(await choose('wants_repeat'), 'STUDENT_NOT_COMPLETED');
-
-    nothingWritten();
   });
 });

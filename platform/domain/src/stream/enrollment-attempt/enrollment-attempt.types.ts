@@ -1,9 +1,23 @@
-/** Предел неверных кодовых слов подряд: третья неудача закрывает запись (Р-7). */
-export const ENROLLMENT_ATTEMPTS_LIMIT = 3;
+import type { Timestamp } from 'dmg-core';
 
-/**
- * Окно блокировки после исчерпания попыток и затухания серии неудач, мс:
- * неудача, после которой прошло столько же без новой, серию не продолжает
- * (Р-7, П-2).
- */
-export const ENROLLMENT_LOCK_MS = 15 * 60 * 1000;
+/** Пара, к которой относится запись: один человек на одном потоке. */
+export type EnrollmentAttemptPair = {
+  readonly userId: string;
+  readonly streamId: string;
+};
+
+/** Вход создания записи: id задаёт вызывающий (одна пара — один id). */
+export type CreateEnrollmentAttempt = EnrollmentAttemptPair & {
+  readonly uuid: string;
+};
+
+/** Сколько попыток осталось и до какого времени запись закрыта. */
+export type AttemptsLeft = {
+  readonly attemptsLeft: number;
+  readonly lockedUntil?: Timestamp;
+};
+
+/** Итог попытки: слово неверно (серия выросла) или принято (серия обнулена). */
+export type EnrollmentAttemptOutcome =
+  | ({ readonly outcome: 'failed' } & AttemptsLeft)
+  | { readonly outcome: 'accepted' };

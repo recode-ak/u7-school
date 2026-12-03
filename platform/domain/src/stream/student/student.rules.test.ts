@@ -100,16 +100,6 @@ describe('attemptsAvailable', () => {
     expectOk(attemptsAvailable.check(baseCtx));
   });
 
-  it('неудачи есть, блокировки нет — ok', () => {
-    expectOk(
-      attemptsAvailable.check({
-        ...baseCtx,
-        attempt: attempt({ failures: 2, lastFailureAt: T0 }),
-        at: T0 + MINUTE,
-      }),
-    );
-  });
-
   it('блокировка идёт — STUDENT_TOO_MANY_ATTEMPTS (conflict) с lockedUntil в payload', () => {
     const error = expectErr(
       attemptsAvailable.check({
@@ -124,17 +114,7 @@ describe('attemptsAvailable', () => {
     expect(error.payload).toEqual({ lockedUntil: T0 + WINDOW });
   });
 
-  it('now = lockedUntil — свободно: блокировка закончилась', () => {
-    expectOk(
-      attemptsAvailable.check({
-        ...baseCtx,
-        attempt: blocked(),
-        at: T0 + WINDOW,
-      }),
-    );
-  });
-
-  it('слово сменили после блокировки — свободно, хотя срок не вышел', () => {
+  it('время смены слова берётся из потока — блокировка прежнего слова снята, хотя срок не вышел', () => {
     expectOk(
       attemptsAvailable.check({
         ...baseCtx,
@@ -145,21 +125,6 @@ describe('attemptsAvailable', () => {
         attempt: blocked(),
         at: T0 + 5 * MINUTE,
       }),
-    );
-  });
-
-  it('слово сменили до блокировки — блокировка остаётся', () => {
-    expectErr(
-      attemptsAvailable.check({
-        ...baseCtx,
-        stream: stream({
-          enrollmentKey: 'слово',
-          enrollmentKeyChangedAt: T0 - MINUTE,
-        }),
-        attempt: blocked(),
-        at: T0 + MINUTE,
-      }),
-      'STUDENT_TOO_MANY_ATTEMPTS',
     );
   });
 });

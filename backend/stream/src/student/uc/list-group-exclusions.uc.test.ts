@@ -68,27 +68,16 @@ describe('ListGroupExclusionsUc', () => {
     expect(expectOk(await ask())).toEqual([]);
   });
 
-  it('у пользователя записи роль школы — пусто', async () => {
-    env.seedStudents(studentState('abandoned'));
-
-    const res = await ask(STUDENT, system, (userId) =>
-      userId === USER ? ['ORGANIZER'] : [],
-    );
-
-    expect(expectOk(res)).toEqual([]);
-  });
-
-  it('роли спрашиваются по userId записи, а не по id записи', async () => {
+  it('роль школы у пользователя записи — пусто; роли спрашиваются по userId записи, а не по id записи', async () => {
     env.seedStudents(studentState('abandoned'));
     const asked: string[] = [];
 
-    expectOk(
-      await ask(STUDENT, system, (userId) => {
-        asked.push(userId);
-        return [];
-      }),
-    );
+    const res = await ask(STUDENT, system, (userId) => {
+      asked.push(userId);
+      return userId === USER ? ['ORGANIZER'] : [];
+    });
 
+    expect(expectOk(res)).toEqual([]);
     expect(asked).toEqual([USER]);
   });
 

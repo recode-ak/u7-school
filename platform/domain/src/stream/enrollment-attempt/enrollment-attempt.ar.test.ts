@@ -5,6 +5,7 @@ import {
   EnrollmentAttemptAr,
   EnrollmentAttemptArDef,
 } from './enrollment-attempt.ar';
+import { ENROLLMENT_ATTEMPTS_LIMIT } from './enrollment-attempt.const';
 import {
   ATTEMPT,
   MINUTE,
@@ -16,17 +17,17 @@ import {
   WINDOW,
 } from './enrollment-attempt.fixture';
 import type { EnrollmentAttemptState } from './enrollment-attempt.state';
-import {
-  ENROLLMENT_ATTEMPTS_LIMIT,
-  ENROLLMENT_LOCK_MS,
-} from './enrollment-attempt.types';
 
 // Агрегат попыток кодового слова (Р-7): запись пары «человек + поток». Серия
 // неудач: неудача, после которой прошло ≥ окна без новой, серию не продолжает
 // (П-2). Третья неудача серии — блокировка на окно; `at >= lockedUntil` —
 // свободно. Неудачи раньше смены слова потока (`keyChangedAt`) не считаются
 // (В10). Часы — параметр `at` (DOM-14). Решение «верно ли слово» — не здесь:
-// это `StreamAr.acceptsEnrollmentKey`; агрегат только считает.
+// это `StreamAr.acceptsEnrollmentKey`; агрегат получает вердикт и считает.
+// `record(accepted, at, keyChangedAt?)` — единственная запись (Р-1): меняет
+// запись при любом исходе (версия, `updatedAt`), чтобы параллельные попытки
+// одной пары сталкивались на версии. Константы лимита — `enrollment-attempt.const`;
+// их значения и экспорт в виде проверяют тесты потребителей.
 
 const restore = (extra: Partial<EnrollmentAttemptState> = {}) =>
   EnrollmentAttemptAr.restore(stored(extra));
@@ -42,19 +43,6 @@ const locked = (lastFailureAt: number) =>
     lastFailureAt,
     lockedUntil: lastFailureAt + WINDOW,
   });
-
-describe('константы лимита', () => {
-  it('три попытки и окно 15 минут', () => {
-    expect(ENROLLMENT_ATTEMPTS_LIMIT).toBe(3);
-    expect(ENROLLMENT_LOCK_MS).toBe(15 * 60 * 1000);
-  });
-
-  it('экспортируются из @u7-scl/domain/stream', async () => {
-    const domain = await import('@u7-scl/domain/stream');
-    expect(domain.ENROLLMENT_ATTEMPTS_LIMIT).toBe(3);
-    expect(domain.ENROLLMENT_LOCK_MS).toBe(15 * 60 * 1000);
-  });
-});
 
 describe('EnrollmentAttemptAr.create', () => {
   it('пустая запись пары: неудач нет, createdAt = updatedAt = at, version 0', () => {
@@ -133,21 +121,6 @@ describe('attemptsLeft и lockedUntil — вопросы на момент at', 
     expect(ar.attemptsLeft(T0 + WINDOW - 1)).toBe(1);
     expect(ar.attemptsLeft(T0 + WINDOW)).toBe(3);
   });
-
-  it('вопросы ничего не меняют: запись и версия прежние', () => {
-    const ar = locked(T0);
-
-    ar.attemptsLeft(T0 + WINDOW);
-    ar.lockedUntil(T0 + WINDOW);
-
-    expect(ar.snapshot()).toEqual(
-      stored({
-        failures: 3,
-        lastFailureAt: T0,
-        lockedUntil: T0 + WINDOW,
-      }),
-    );
-  });
 });
 
 describe('вопросы со сменой слова (keyChangedAt, В10)', () => {
@@ -185,15 +158,19 @@ describe('вопросы со сменой слова (keyChangedAt, В10)', () 
   });
 });
 
-describe('recordFailure — запись неудачи', () => {
-  it('первая неудача: осталось 2, блокировки нет; в записи счёт 1 и момент неудачи', () => {
+/** Неверное слово: ответ `record(false, …)`, ошибки `never` проверены `expectOk`. */
+const fail = (ar: EnrollmentAttemptAr, at: number, keyChangedAt?: number) =>
+  expectOk(ar.record(false, at, keyChangedAt));
+
+describe('record(false) — неверное слово', () => {
+  it('первое: осталось 2, блокировки нет; в записи счёт 1, момент неудачи, версия 1', () => {
     const ar = expectOk(
       EnrollmentAttemptAr.create({ uuid: ATTEMPT, ...pair }, T0),
     );
 
-    const res = expectOk(ar.recordFailure(T0 + MINUTE));
+    const res = fail(ar, T0 + MINUTE);
 
-    expect(res).toEqual({ attemptsLeft: 2 });
+    expect(res).toEqual({ outcome: 'failed', attemptsLeft: 2 });
     expect('lockedUntil' in res).toBe(false);
     expect(ar.snapshot()).toMatchObject({
       failures: 1,
@@ -204,10 +181,11 @@ describe('recordFailure — запись неудачи', () => {
     expect('lockedUntil' in ar.snapshot()).toBe(false);
   });
 
-  it('вторая неудача: осталась одна', () => {
+  it('вторая: осталась одна', () => {
     const ar = failed(1, T0);
 
-    expect(expectOk(ar.recordFailure(T0 + MINUTE))).toEqual({
+    expect(fail(ar, T0 + MINUTE)).toEqual({
+      outcome: 'failed',
       attemptsLeft: 1,
     });
     expect(ar.snapshot()).toMatchObject({
@@ -216,13 +194,17 @@ describe('recordFailure — запись неудачи', () => {
     });
   });
 
-  it('третья неудача серии: попыток нет, lockedUntil = at + 15 минут (и в ответе, и в записи)', () => {
+  it('третья серии: попыток нет, lockedUntil = at + 15 минут (и в ответе, и в записи)', () => {
     const ar = failed(2, T0);
     const at = T0 + 2 * MINUTE;
 
-    const res = expectOk(ar.recordFailure(at));
+    const res = fail(ar, at);
 
-    expect(res).toEqual({ attemptsLeft: 0, lockedUntil: at + WINDOW });
+    expect(res).toEqual({
+      outcome: 'failed',
+      attemptsLeft: 0,
+      lockedUntil: at + WINDOW,
+    });
     expect(ar.snapshot()).toMatchObject({
       failures: 3,
       lastFailureAt: at,
@@ -235,11 +217,12 @@ describe('recordFailure — запись неудачи', () => {
       EnrollmentAttemptAr.create({ uuid: ATTEMPT, ...pair }, T0),
     );
 
-    expectOk(ar.recordFailure(T0));
-    expectOk(ar.recordFailure(T0 + 10 * MINUTE));
-    const third = expectOk(ar.recordFailure(T0 + 20 * MINUTE));
+    fail(ar, T0);
+    fail(ar, T0 + 10 * MINUTE);
+    const third = fail(ar, T0 + 20 * MINUTE);
 
     expect(third).toEqual({
+      outcome: 'failed',
       attemptsLeft: 0,
       lockedUntil: T0 + 20 * MINUTE + WINDOW,
     });
@@ -248,9 +231,9 @@ describe('recordFailure — запись неудачи', () => {
   it('серия погасла (≥ 15 минут с последней неудачи): счёт заново, а не блокировка (П-2)', () => {
     const ar = failed(2, T0);
 
-    const res = expectOk(ar.recordFailure(T0 + WINDOW));
+    const res = fail(ar, T0 + WINDOW);
 
-    expect(res).toEqual({ attemptsLeft: 2 });
+    expect(res).toEqual({ outcome: 'failed', attemptsLeft: 2 });
     expect(ar.snapshot()).toMatchObject({
       failures: 1,
       lastFailureAt: T0 + WINDOW,
@@ -261,9 +244,10 @@ describe('recordFailure — запись неудачи', () => {
   it('за миллисекунду до конца окна серия ещё жива: третья неудача блокирует', () => {
     const ar = failed(2, T0);
 
-    const res = expectOk(ar.recordFailure(T0 + WINDOW - 1));
+    const res = fail(ar, T0 + WINDOW - 1);
 
     expect(res).toMatchObject({
+      outcome: 'failed',
       attemptsLeft: 0,
       lockedUntil: T0 + WINDOW - 1 + WINDOW,
     });
@@ -272,9 +256,9 @@ describe('recordFailure — запись неудачи', () => {
   it('после окончания блокировки новая неудача — первая серии, прежняя блокировка из записи убрана', () => {
     const ar = locked(T0);
 
-    const res = expectOk(ar.recordFailure(T0 + WINDOW));
+    const res = fail(ar, T0 + WINDOW);
 
-    expect(res).toEqual({ attemptsLeft: 2 });
+    expect(res).toEqual({ outcome: 'failed', attemptsLeft: 2 });
     expect(ar.snapshot()).toMatchObject({
       failures: 1,
       lastFailureAt: T0 + WINDOW,
@@ -282,67 +266,88 @@ describe('recordFailure — запись неудачи', () => {
     expect('lockedUntil' in ar.snapshot()).toBe(false);
   });
 
+  it('в блокировке: счёт и срок прежние, ответ с lockedUntil; запись всё же меняется (версия, updatedAt)', () => {
+    const ar = locked(T0);
+    const at = T0 + 5 * MINUTE;
+
+    const res = fail(ar, at);
+
+    expect(res).toEqual({
+      outcome: 'failed',
+      attemptsLeft: 0,
+      lockedUntil: T0 + WINDOW,
+    });
+    expect(ar.snapshot()).toMatchObject({
+      failures: ENROLLMENT_ATTEMPTS_LIMIT,
+      lastFailureAt: T0,
+      lockedUntil: T0 + WINDOW,
+      updatedAt: at,
+      version: 1,
+    });
+  });
+
   it('неудачи до смены слова не считаются: следующая — первая серии', () => {
     const ar = failed(2, T0);
 
-    const res = expectOk(ar.recordFailure(T0 + 2 * MINUTE, T0 + MINUTE));
+    const res = fail(ar, T0 + 2 * MINUTE, T0 + MINUTE);
 
-    expect(res).toEqual({ attemptsLeft: 2 });
+    expect(res).toEqual({ outcome: 'failed', attemptsLeft: 2 });
     expect(ar.snapshot()).toMatchObject({ failures: 1 });
   });
 
   it('блокировка до смены слова: неудача после смены — первая серии, блокировки нет', () => {
     const ar = locked(T0);
 
-    const res = expectOk(ar.recordFailure(T0 + 5 * MINUTE, T0 + MINUTE));
+    const res = fail(ar, T0 + 5 * MINUTE, T0 + MINUTE);
 
-    expect(res).toEqual({ attemptsLeft: 2 });
+    expect(res).toEqual({ outcome: 'failed', attemptsLeft: 2 });
     expect('lockedUntil' in ar.snapshot()).toBe(false);
-  });
-
-  it('событий нет: потребителя у попыток нет', () => {
-    const ar = failed(2, T0);
-
-    expectOk(ar.recordFailure(T0 + MINUTE));
-
-    expect(ar.pullEvents()).toEqual([]);
   });
 });
 
-describe('reset — успех обнуляет запись', () => {
-  it('счёт нулевой — unchanged: запись, версия и updatedAt прежние', () => {
-    const ar = restore();
-
-    expect(expectOk(ar.reset(T0 + MINUTE))).toBe('unchanged');
-    expect(ar.snapshot()).toEqual(stored());
-  });
-
-  it('были неудачи — reset: счёт 0, моментов и блокировки нет, версия растёт', () => {
+describe('record(true) — верное слово', () => {
+  it('исход accepted; были неудачи — счёт 0, момента и блокировки нет, версия растёт', () => {
     const ar = failed(2, T0);
 
-    expect(expectOk(ar.reset(T0 + MINUTE))).toBe('reset');
+    expect(expectOk(ar.record(true, T0 + MINUTE))).toEqual({
+      outcome: 'accepted',
+    });
     expect(ar.snapshot()).toMatchObject({
       failures: 0,
       updatedAt: T0 + MINUTE,
       version: 1,
     });
+    expect('lastFailureAt' in ar.snapshot()).toBe(false);
     expect('lockedUntil' in ar.snapshot()).toBe(false);
     expect(ar.attemptsLeft(T0 + MINUTE)).toBe(3);
   });
 
-  it('прошедшая блокировка (запись ещё не обнулена) — reset убирает её из записи', () => {
+  it('пустая серия — запись всё равно меняется: версия растёт, updatedAt = at', () => {
+    const ar = restore();
+
+    expect(expectOk(ar.record(true, T0 + MINUTE))).toEqual({
+      outcome: 'accepted',
+    });
+    expect(ar.snapshot()).toEqual(
+      stored({ failures: 0, updatedAt: T0 + MINUTE, version: 1 }),
+    );
+  });
+
+  it('блокировка, срок которой вышел (запись ещё не обнулена) — убирается из записи', () => {
     const ar = locked(T0);
 
-    expect(expectOk(ar.reset(T0 + WINDOW))).toBe('reset');
+    expectOk(ar.record(true, T0 + WINDOW));
+
     expect(ar.snapshot()).toMatchObject({ failures: 0 });
     expect('lockedUntil' in ar.snapshot()).toBe(false);
   });
 
-  it('после reset новая неудача — первая серии', () => {
+  it('после верного слова новая неудача — первая серии', () => {
     const ar = failed(2, T0);
-    expectOk(ar.reset(T0 + MINUTE));
+    expectOk(ar.record(true, T0 + MINUTE));
 
-    expect(expectOk(ar.recordFailure(T0 + 2 * MINUTE))).toEqual({
+    expect(fail(ar, T0 + 2 * MINUTE)).toEqual({
+      outcome: 'failed',
       attemptsLeft: 2,
     });
   });

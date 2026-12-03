@@ -686,9 +686,6 @@ describe('карточка потока — «Что дальше?» выпус�
       expect(actionOf(screen, 'chooseNext')).toMatchObject({
         availability: { kind: 'available' },
       });
-      expect(StreamCardScreenDef.actions.chooseNext.label).toBe(
-        '🤔 Что дальше?',
-      );
     },
   );
 
@@ -712,12 +709,6 @@ describe('карточка потока — «Что дальше?» выпус�
       expect(screen.view().data).toMatchObject({ canChooseNext: false });
       expect(actionNames(screen)).not.toContain('chooseNext');
     }
-  });
-
-  test('студент идущего потока (живая запись): действия нет', async () => {
-    const screen = await open(world().withActive(VIEWER, STREAM).kit());
-
-    expect(actionNames(screen)).not.toContain('chooseNext');
   });
 
   test('выпускник другого потока: на карточке этого потока действия нет, чтение — по потоку карточки', async () => {

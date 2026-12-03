@@ -104,9 +104,9 @@ export const withStep = (extra: Partial<StudentState> = {}) =>
  * как курс: `passedModuleIds` содержит `PREV_MODULE` — `admitted`, иначе —
  * вердикт `env.prerequisite` (по умолчанию `admitted`). Так сбор
  * `passedModuleIds` из записей студента проверяется, а не подменяется полем.
- * Выборки студентов отвечают по текущей базе фейка. Попытки кодового слова
- * стенд студента заводит пустым фейком: тесты записи и чтения попыток берут
- * стенд `attempts-uc.fixture.ts` со своим фейком.
+ * Выборки студентов отвечают по текущей базе фейка. Попытки кодового слова —
+ * фейк `env.attempts` (`seed` кладёт запись пары заранее, `saved` — что записал
+ * UC); записи — `enrollment-attempt/attempts-uc.fixture.ts`.
  */
 export function makeEnv(at = T0) {
   const ctx = testAppContext({ at });
@@ -122,12 +122,13 @@ export function makeEnv(at = T0) {
         : stand.prerequisite,
     )
     .answer(GetModuleSnapshotUcDef, () => ok(contentSnapshot));
+  const attempts = new EnrollmentAttemptRepoFake();
   const deps = {
     app: ctx.app,
     facades: new ModuleFacades([course]),
     streams,
     students,
-    attempts: new EnrollmentAttemptRepoFake(),
+    attempts,
     schoolId: SCHOOL,
     school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,
@@ -156,6 +157,7 @@ export function makeEnv(at = T0) {
     ctx,
     streams,
     students,
+    attempts,
     course,
     deps,
     seedStudents,

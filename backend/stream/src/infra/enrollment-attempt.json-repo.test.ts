@@ -67,9 +67,9 @@ describe('EnrollmentAttemptJsonRepo — save и findByPair', () => {
   test('round-trip: сохранённая запись читается по паре тем же состоянием', async () => {
     const repo = new EnrollmentAttemptJsonRepo(filePath('roundtrip.json'));
     const attempt = makeAttempt();
-    expectOk(attempt.recordFailure(T0 + MINUTE));
-    expectOk(attempt.recordFailure(T0 + 2 * MINUTE));
-    expectOk(attempt.recordFailure(T0 + 3 * MINUTE));
+    expectOk(attempt.record(false, T0 + MINUTE));
+    expectOk(attempt.record(false, T0 + 2 * MINUTE));
+    expectOk(attempt.record(false, T0 + 3 * MINUTE));
 
     await repo.save(attempt);
 
@@ -123,7 +123,7 @@ describe('EnrollmentAttemptJsonRepo — save и findByPair', () => {
 
     const loaded = await repo.findByPair(USER, STREAM);
     if (!loaded) throw new Error('запись не найдена');
-    expectOk(loaded.recordFailure(T0 + MINUTE));
+    expectOk(loaded.record(false, T0 + MINUTE));
     await repo.save(loaded);
 
     const rows = JSON.parse(
@@ -152,8 +152,8 @@ describe('EnrollmentAttemptJsonRepo — save и findByPair', () => {
     const first = await repo.findByPair(USER, STREAM);
     const second = await repo.findByPair(USER, STREAM);
     if (!first || !second) throw new Error('запись не найдена');
-    expectOk(first.recordFailure(T0 + MINUTE));
-    expectOk(second.recordFailure(T0 + 2 * MINUTE));
+    expectOk(first.record(false, T0 + MINUTE));
+    expectOk(second.record(false, T0 + 2 * MINUTE));
     await repo.save(first);
 
     await expect(repo.save(second)).rejects.toBeInstanceOf(VersionConflict);
@@ -163,9 +163,9 @@ describe('EnrollmentAttemptJsonRepo — save и findByPair', () => {
     const path = filePath('shape.json');
     const repo = new EnrollmentAttemptJsonRepo(path);
     const attempt = makeAttempt();
-    expectOk(attempt.recordFailure(T0 + MINUTE));
-    expectOk(attempt.recordFailure(T0 + 2 * MINUTE));
-    expectOk(attempt.recordFailure(T0 + 3 * MINUTE));
+    expectOk(attempt.record(false, T0 + MINUTE));
+    expectOk(attempt.record(false, T0 + 2 * MINUTE));
+    expectOk(attempt.record(false, T0 + 3 * MINUTE));
     await repo.save(attempt);
 
     const [row] = JSON.parse(await Bun.file(path).text()) as Record<
@@ -234,7 +234,7 @@ describe('EnrollmentAttemptJsonRepo — записи без version (D-36)', () 
 
     const loaded = await repo.findByPair(USER, STREAM);
     if (!loaded) throw new Error('запись не найдена');
-    expectOk(loaded.recordFailure(T0 + MINUTE));
+    expectOk(loaded.record(false, T0 + MINUTE));
     await repo.save(loaded);
 
     const rows = JSON.parse(

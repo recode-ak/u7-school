@@ -30,12 +30,10 @@ export class EnrollmentAttemptJsonRepo
     streamId: string,
   ): Promise<EnrollmentAttemptAr | undefined> {
     const rows = await this.rows();
-    const pair = rows.filter(
-      (row) => row.userId === userId && row.streamId === streamId,
+    const row = rows.find(
+      (item) => item.userId === userId && item.streamId === streamId,
     );
-    // Гонка двух первых неудач могла оставить две записи пары: берём новее
-    const latest = pair.sort((a, b) => b.version - a.version)[0];
-    return latest && EnrollmentAttemptAr.restore(latest);
+    return row && EnrollmentAttemptAr.restore(row);
   }
 
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
