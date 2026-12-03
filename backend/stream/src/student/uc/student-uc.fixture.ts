@@ -17,6 +17,7 @@ import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-a
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { StreamRepoFake } from '../../stream/stream.repo.fake';
 import {
+  ALUMNI_REVIEW_MONTHS,
   contentSnapshot,
   OTHER_ID,
   SCHOOL,
@@ -31,6 +32,7 @@ import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
 import { StudentRepoFake } from '../student.repo.fake';
 
 export {
+  ALUMNI_REVIEW_MONTHS,
   admin,
   anonymous,
   contentSnapshot,
@@ -143,6 +145,7 @@ export function makeEnv(at = T0) {
     },
     schoolZone: SCHOOL_ZONE,
     topicLifetimeDays: TOPIC_LIFETIME_DAYS,
+    alumniReviewMonths: ALUMNI_REVIEW_MONTHS,
     topics: new StreamTopicsSlot(),
   };
 
@@ -163,6 +166,7 @@ export function makeEnv(at = T0) {
     students.findByUser = async (id: string) =>
       rows().filter((s) => s.isOwnedBy(id));
     students.findStudying = async () => rows().filter((s) => s.isInProgress());
+    students.findGraduates = async () => rows().filter((s) => s.isGraduate());
   };
   const seedStreams = (...states: StreamState[]) => streams.seed(...states);
   return Object.assign(stand, {

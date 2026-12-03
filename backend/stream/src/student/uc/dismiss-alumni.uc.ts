@@ -1,0 +1,56 @@
+import {
+  DismissAlumniUcDef,
+  type StreamModuleDef,
+  type StudentAr,
+} from '@u7-scl/domain/stream';
+import { ok } from 'dmg-core';
+import {
+  type ParsedInputOf,
+  type UnitOfWork,
+  UseCaseFromDef,
+} from 'dmg-core/app';
+import type { StreamDeps, StreamUser } from '../../stream.module';
+
+type Input = ParsedInputOf<typeof DismissAlumniUcDef>;
+
+/** Все записи названных людей: у человека их несколько — по одной на поток. */
+type Loaded = { readonly records: readonly StudentAr[] };
+
+/**
+ * «Убрать выбранных» при пересмотре выпускников (Ф7, В6): у каждой
+ * записи-выпускника человека — `removeFromGroup`, изменённые пишутся через UoW
+ * (событие `alumniRemoved` — на запись). Записи без основания менять нечего:
+ * повтор нажатия и второй организатор ошибки не получают (П-6). «Пора ли» —
+ * не проверяем: решает организатор. Записи грузятся до Policy, чтобы отказ
+ * права не подсказывал чужому, есть ли у человека выпуск (как у посторонних).
+ */
+export class DismissAlumniUc extends UseCaseFromDef<
+  typeof DismissAlumniUcDef,
+  StreamDeps,
+  Loaded,
+  StreamUser
+> {
+  constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
+    super(DismissAlumniUcDef, deps, module);
+  }
+
+  protected async load({ userIds }: Input) {
+    const records: StudentAr[] = [];
+    for (const userId of userIds) {
+      records.push(...(await this.resolve.students.findByUser(userId)));
+    }
+    return ok({ records });
+  }
+
+  protected async execute(_: Input, { records }: Loaded, uow: UnitOfWork) {
+    const at = this.now();
+    for (const record of records) {
+      const removed = record.removeFromGroup(at);
+      if (!removed.ok) return removed;
+      if (removed.value === 'removed') {
+        uow.register(record, this.resolve.students);
+      }
+    }
+    return ok({});
+  }
+}

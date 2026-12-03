@@ -23,6 +23,9 @@ const STUDENT_UC = [
   'setNextPreference',
   'getStudentInStream',
   'getEnrollmentAttempts',
+  'listAlumniReview',
+  'dismissAlumni',
+  'keepAlumni',
 ];
 const STREAM_UC = [
   'createStream',
@@ -89,6 +92,17 @@ describe('StreamModuleDef — состав', () => {
     expect(GetGroupInviteUcDef.visible).toBe(true);
   });
 
+  // `visible: true` (UI-11) — вместе с экраном пересмотра (Ф7.3), как у Ф5.1–Ф5.2
+  it('пересмотр выпускников (Ф7.1): query и две команды доступны пользователю', () => {
+    for (const def of [
+      contract.ListAlumniReviewUcDef,
+      contract.DismissAlumniUcDef,
+      contract.KeepAlumniUcDef,
+    ]) {
+      expect(def.callers).toEqual(['user']);
+    }
+  });
+
   it('контракт не экспортирует классы и DQS (D-45)', () => {
     for (const name of [
       'StudentAr',
@@ -106,6 +120,7 @@ describe('StreamModuleDef — состав', () => {
       'GroupParticipantAr',
       'GroupAdmissionDcs',
       'GroupOutsidersDqs',
+      'AlumniReviewDqs',
     ]) {
       expect(name in contract).toBe(false);
     }

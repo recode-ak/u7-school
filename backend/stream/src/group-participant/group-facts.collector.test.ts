@@ -217,3 +217,69 @@ describe('GroupFactsCollector.leaverCandidates', () => {
     });
   });
 });
+
+describe('GroupFactsCollector.alumniCandidates', () => {
+  beforeEach(() => {
+    env.seedStudents(
+      graduate(1, REMOVED),
+      graduate(2, LIVE),
+      graduate(3, REMOVED, OTHER_USER),
+      studentState('active', {
+        uuid: recordId(4),
+        streamId: LIVE,
+        userId: THIRD_USER,
+      }),
+      studentState('abandoned', {
+        uuid: recordId(5),
+        streamId: REMOVED,
+        userId: FOURTH_USER,
+      }),
+      // У выпускника есть и идущая запись: человек — кандидат, запись — среди его записей
+      studentState('active', {
+        uuid: recordId(6),
+        streamId: NO_TOPIC,
+        userId: OTHER_USER,
+      }),
+    );
+    env.participants.seed(
+      participantState({
+        uuid: OTHER_PARTICIPANT,
+        userId: OTHER_USER,
+        request: approvedBy('organizer'),
+      }),
+    );
+  });
+
+  it('кандидаты — выпускники всех потоков, по одному на человека: идущие и ушедшие без выпуска не попадают', async () => {
+    const candidates = await collector().alumniCandidates();
+
+    expect(candidates.map((one) => one.userId).sort()).toEqual(
+      [USER, OTHER_USER].sort(),
+    );
+  });
+
+  it('у кандидата все записи его человека (и живая тоже) и факты: роли, удалённые темы, решение организатора', async () => {
+    const candidates = await collector({
+      rolesOf: (userId) => (userId === OTHER_USER ? ['MENTOR'] : []),
+    }).alumniCandidates();
+
+    const mine = candidates.find((one) => one.userId === USER);
+    const other = candidates.find((one) => one.userId === OTHER_USER);
+    expect(mine?.records.map((record) => record.uuid).sort()).toEqual(
+      [recordId(1), recordId(2)].sort(),
+    );
+    expect(mine?.facts).toEqual({
+      schoolRoles: [],
+      removedTopicStreamIds: new Set([REMOVED]),
+      admittedByOrganizer: false,
+    });
+    expect(other?.records.map((record) => record.uuid).sort()).toEqual(
+      [recordId(3), recordId(6)].sort(),
+    );
+    expect(other?.facts).toEqual({
+      schoolRoles: ['MENTOR'],
+      removedTopicStreamIds: new Set([REMOVED]),
+      admittedByOrganizer: true,
+    });
+  });
+});

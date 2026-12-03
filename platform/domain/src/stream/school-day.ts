@@ -52,6 +52,24 @@ function shiftDay(day: string, days: number): string {
     .slice(0, 'YYYY-MM-DD'.length);
 }
 
+/**
+ * День `ГГГГ-ММ-ДД` через `months` календарных месяцев: арифметика по
+ * году-месяцу, несуществующее число месяца подрезается до последнего
+ * (31 августа + 6 месяцев = 28/29 февраля). Вход не день — как есть.
+ */
+function shiftMonths(day: string, months: number): string {
+  const parts = dayParts(day);
+  if (parts === undefined) return day;
+  const total = parts.year * 12 + (parts.month - 1) + months;
+  const year = Math.floor(total / 12);
+  const month = total - year * 12 + 1;
+  const last = daysInMonth(year, month);
+  if (last === undefined) return day;
+  const date = Math.min(parts.date, last);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${String(year).padStart(4, '0')}-${pad(month)}-${pad(date)}`;
+}
+
 /** Вход дня школы: строка `ГГГГ-ММ-ДД`, проверенная по календарю. */
 export const SchoolDayVo = v.pipe(
   v.string(),
@@ -120,6 +138,22 @@ export class SchoolDay {
    */
   changedDay(current: Timestamp, day: string): string | undefined {
     return this.dayOf(current) === day ? undefined : day;
+  }
+
+  /**
+   * Начало дня школы через `months` календарных месяцев после дня момента
+   * (Ф7, В3): срок пересмотра выпускника переводится в готовый момент. Месяцы
+   * календарные, не 30-дневные: 31 августа + 6 месяцев — конец февраля.
+   */
+  startOfDayAfterMonths(at: Timestamp, months: number): Timestamp {
+    const target = shiftMonths(this.dayOf(at), months);
+    const start = this.startOf(target);
+    // День получен сдвигом настоящего дня: в зоне его нет только при дефекте
+    // зоны (смещение больше окна поиска) — ошибка сборки.
+    if (start === undefined) {
+      throw new Error(`SchoolDay: зона не знает дня ${target}`);
+    }
+    return start;
   }
 
   /**

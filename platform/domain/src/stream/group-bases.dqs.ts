@@ -42,12 +42,13 @@ export class GroupBasesDqs {
   }
 
   /**
-   * Выпускник, чью тему ещё не удалил бот: тема удалена — основание `graduate`
+   * Выпускник, чью тему ещё не удалил бот и которого организатор не убрал при
+   * пересмотре (Ф7): тема удалена или запись убрана — основание `graduate`
    * пропадает (Р-10). В Ф4 тем у потоков нет — набор пуст (Ф6 подставит потоки).
    */
   private isGraduate(record: ReadonlyAr<StudentAr>): boolean {
     return (
-      record.isGraduate() &&
+      record.holdsAlumniBasis() &&
       !this.facts.removedTopicStreamIds.has(record.view().streamId)
     );
   }

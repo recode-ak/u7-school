@@ -47,6 +47,7 @@ import { StudentArDef } from './student/student.ar';
 import { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 import { CompleteStepUcDef } from './student/uc/complete-step.uc';
 import { CompleteStudentUcDef } from './student/uc/complete-student.uc';
+import { DismissAlumniUcDef } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUcDef } from './student/uc/drop-student.uc';
 import { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
@@ -54,12 +55,14 @@ import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
 import { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
+import { KeepAlumniUcDef } from './student/uc/keep-alumni.uc';
+import { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
 /**
- * Модуль потоков: поток (22 UC, две реакции темы), студент (14 UC, Job
+ * Модуль потоков: поток (22 UC, две реакции темы), студент (17 UC, Job
  * бездействия), участник группы студентов (13 UC), попытки ввода кодового
  * слова и Job удаления тем по сроку.
  */
@@ -111,6 +114,9 @@ export const StreamModuleDef = ModuleDef.define({
     SetNextPreferenceUcDef,
     GetStudentInStreamUcDef,
     GetEnrollmentAttemptsUcDef,
+    ListAlumniReviewUcDef,
+    DismissAlumniUcDef,
+    KeepAlumniUcDef,
     RequestGroupJoinUcDef,
     ApproveJoinRequestUcDef,
     DeclineJoinRequestUcDef,

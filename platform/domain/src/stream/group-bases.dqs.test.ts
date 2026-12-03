@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
 import { GroupBasesDqs } from './group-bases.dqs';
 import { StudentAr } from './student/student.ar';
-import { STREAM, stored } from './student/student.fixture';
+import { STREAM, stored, T0 } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import type { GroupBasisFacts } from './student-group.types';
 
@@ -19,11 +19,20 @@ const UUIDS = [
 ];
 
 type Choice = 'wants_next' | 'wants_repeat' | 'undecided';
+type Decision = 'kept' | 'removed';
 
-/** Запись; `choice` — выбор «что дальше» у завершённой, `index` — отдельный uuid. */
+/**
+ * Запись; `choice` — выбор «что дальше» у завершённой, `index` — отдельный
+ * uuid, `decision` — решение организатора при пересмотре выпускников (Ф7).
+ */
 const record = (
   status: StudentState['status'],
-  extra: { choice?: Choice; streamId?: string; index?: number } = {},
+  extra: {
+    choice?: Choice;
+    streamId?: string;
+    index?: number;
+    decision?: Decision;
+  } = {},
 ) =>
   StudentAr.restore(
     stored(status, {
@@ -32,6 +41,9 @@ const record = (
       ...(extra.choice === undefined
         ? {}
         : { completionDetails: { nextPreference: extra.choice } }),
+      ...(extra.decision === undefined
+        ? {}
+        : { alumniReview: { decision: extra.decision, at: T0 + 1 } }),
     }),
   );
 
@@ -106,6 +118,56 @@ describe('GroupBasesDqs', () => {
     );
 
     expect(dqs.bases()).toEqual(['graduate']);
+  });
+
+  // Пересмотр выпускников (Ф7, В1): решение организатора лежит на записи и
+  // снимает оба основания, которые держит выпуск, — `graduate` и `wants_to_continue`.
+  it.each([
+    ['advanced', 'undecided'],
+    ['advanced', 'wants_next'],
+    ['not_advanced', 'wants_repeat'],
+  ] as const)(
+    'убранный организатором выпускник (%s, выбор %s) — оснований нет',
+    (status, choice) => {
+      const dqs = new GroupBasesDqs(
+        [record(status, { choice, decision: 'removed' })],
+        facts(),
+      );
+
+      expect(dqs.bases()).toEqual([]);
+      expect(dqs.hasBasis()).toBe(false);
+    },
+  );
+
+  it.each([
+    ['undecided', ['graduate']],
+    ['wants_next', ['wants_to_continue', 'graduate']],
+  ] as const)(
+    'решение «оставить» (выбор %s) основания не меняет',
+    (choice, expected) => {
+      const dqs = new GroupBasesDqs(
+        [record('advanced', { choice, decision: 'kept' })],
+        facts(),
+      );
+
+      expect(dqs.bases()).toEqual([...expected]);
+    },
+  );
+
+  it('решение «убрать» — на записи: другая запись-выпускник человека основание держит', () => {
+    const dqs = new GroupBasesDqs(
+      [
+        record('advanced', { choice: 'undecided', decision: 'removed' }),
+        record('advanced', {
+          choice: 'wants_next',
+          streamId: OTHER_STREAM,
+          index: 1,
+        }),
+      ],
+      facts(),
+    );
+
+    expect(dqs.bases()).toEqual(['wants_to_continue', 'graduate']);
   });
 
   it.each([[['MENTOR']], [['ORGANIZER']], [['MENTOR', 'ORGANIZER']]] as const)(

@@ -1,5 +1,12 @@
 // Domain слой модуля stream (@u7-scl/domain/stream)
 export * from './abandonment-recipients.dqs';
+export * from './alumni-review.const';
+export * from './alumni-review.dqs';
+export type {
+  AlumniCandidate,
+  AlumniDue,
+  AlumniReviewTerm,
+} from './alumni-review.types';
 export * from './content-sync.types';
 export * from './contract';
 export * from './course-mentors.dqs';

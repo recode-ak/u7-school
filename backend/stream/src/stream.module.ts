@@ -49,6 +49,7 @@ import type { StudentRepo } from './student/student.repo';
 import { AcceptGroupLeaveUc } from './student/uc/accept-group-leave.uc';
 import { CompleteStepUc } from './student/uc/complete-step.uc';
 import { CompleteStudentUc } from './student/uc/complete-student.uc';
+import { DismissAlumniUc } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUc } from './student/uc/drop-student.uc';
 import { EnrollStudentUc } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUc } from './student/uc/get-active-student.uc';
@@ -56,6 +57,8 @@ import { GetStudentByUserUc } from './student/uc/get-student-by-user.uc';
 import { GetStudentInStreamUc } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
+import { KeepAlumniUc } from './student/uc/keep-alumni.uc';
+import { ListAlumniReviewUc } from './student/uc/list-alumni-review.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
@@ -80,6 +83,7 @@ export type SchoolRosterPort = {
  * Резолвер модуля: фасад `course` (`facades`, UC в `calls`), репозитории,
  * школа приложения и её зона (день старта — день школы, ARC-14).
  * `topicLifetimeDays` — срок жизни темы завершённого потока (Ф6, В3);
+ * `alumniReviewMonths` — срок пересмотра выпускника школы (Ф7, В3);
  * `topics` — держатель порта тем, адаптер бота привязывается позже (Ф6, В4).
  */
 export type StreamDeps = ModuleDeps & {
@@ -91,6 +95,7 @@ export type StreamDeps = ModuleDeps & {
   readonly school: SchoolRosterPort;
   readonly schoolZone: LocalZone;
   readonly topicLifetimeDays: number;
+  readonly alumniReviewMonths: number;
   readonly topics: StreamTopicsPort;
 };
 
@@ -136,6 +141,9 @@ export const streamMap = {
     setNextPreference: SetNextPreferenceUc,
     getStudentInStream: GetStudentInStreamUc,
     getEnrollmentAttempts: GetEnrollmentAttemptsUc,
+    listAlumniReview: ListAlumniReviewUc,
+    dismissAlumni: DismissAlumniUc,
+    keepAlumni: KeepAlumniUc,
     requestGroupJoin: RequestGroupJoinUc,
     approveJoinRequest: ApproveJoinRequestUc,
     declineJoinRequest: DeclineJoinRequestUc,

@@ -104,7 +104,7 @@ type NextPreference = NonNullable<
  */
 export const StudentView = v.pipe(
   v.object({
-    ...v.omit(StudentState, ['notices']).entries,
+    ...v.omit(StudentState, ['notices', 'alumniReview']).entries,
     outcome: v.pipe(
       v.object({
         category: OutcomeCategoryVo,
@@ -230,16 +230,48 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Хочет продолжить занятия (Р-10): запись завершена и выбор «дальше» или
-   * «повторить». «Дальше» бывает только у `advanced` — это решает
-   * `choosePreference`, вопрос читает уже записанное.
+   * Держит ли запись основание выпускника (Ф7, В1): завершена и организатор не
+   * убрал её при пересмотре. Смысл `isGraduate()` не меняется: «убрано» — про
+   * группу, а не про исход учёбы.
+   */
+  holdsAlumniBasis(): boolean {
+    return this.isGraduate() && this.state.alumniReview?.decision !== 'removed';
+  }
+
+  /**
+   * Хочет продолжить занятия (Р-10): запись держит основание выпускника и
+   * выбор «дальше» или «повторить». «Дальше» бывает только у `advanced` — это
+   * решает `choosePreference`, вопрос читает уже записанное.
    */
   wantsToContinue(): boolean {
     const preference = this.state.completionDetails?.nextPreference;
     return (
-      this.isGraduate() &&
+      this.holdsAlumniBasis() &&
       (preference === 'wants_next' || preference === 'wants_repeat')
     );
+  }
+
+  /**
+   * Момент выпуска (Ф7, В2): `completedAt` записи; у записей до появления поля —
+   * `updatedAt`. Незавершённая запись — `undefined`.
+   */
+  graduatedAt(): Timestamp | undefined {
+    if (!this.isGraduate()) return undefined;
+    return this.state.completedAt ?? this.state.updatedAt;
+  }
+
+  /**
+   * Точка отсчёта срока пересмотра (Ф7, В3): выпуск или последнее «оставить»,
+   * что позже. Запись без основания — `undefined`.
+   */
+  reviewAnchor(): Timestamp | undefined {
+    if (!this.holdsAlumniBasis()) return undefined;
+    const graduated = this.graduatedAt();
+    const review = this.state.alumniReview;
+    if (graduated === undefined) return undefined;
+    return review?.decision === 'kept'
+      ? Math.max(graduated, review.at)
+      : graduated;
   }
 
   /** Шаг, на котором студент сейчас. */
@@ -319,9 +351,13 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return due.student || due.mentor;
   }
 
-  /** Состояние наружу: state без `notices` и ответы вопросов. */
+  /** Состояние наружу: state без `notices` и `alumniReview` и ответы вопросов. */
   override view(): StudentView {
-    const { notices: _, ...rest } = structuredClone(this.state);
+    const {
+      notices: _,
+      alumniReview: __,
+      ...rest
+    } = structuredClone(this.state);
     return {
       ...rest,
       outcome: {
@@ -392,6 +428,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     const op = outcome === 'advanced' ? 'advance' : 'notAdvance';
     return this.transition(op, at, (draft, emit) => {
       draft.completionDetails = { nextPreference: 'undecided' };
+      draft.completedAt = at;
       emit(StudentEvents.completed.make({ ...this.ref(), moduleId, outcome }));
       return ok();
     });
@@ -439,6 +476,35 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.change(at, (_draft, emit) => {
       emit(StudentEvents.leftGroup.make(this.ref()));
       return ok();
+    });
+  }
+
+  /**
+   * «Оставить» при пересмотре выпускников (Ф7, В1): запись держит основание —
+   * решение `kept` с моментом `at`, срок пересмотра считается от него.
+   * События нет. Запись без основания (не завершена или уже убрана) —
+   * `unchanged` без записи.
+   */
+  keepInGroup(at: Timestamp): Result<'kept' | 'unchanged', never> {
+    if (!this.holdsAlumniBasis()) return ok('unchanged');
+    return this.change(at, (draft) => {
+      draft.alumniReview = { decision: 'kept', at };
+      return ok('kept');
+    });
+  }
+
+  /**
+   * «Убрать» при пересмотре выпускников (Ф7, В1): запись держит основание —
+   * решение `removed` с моментом `at` и событие `alumniRemoved` (по нему —
+   * исключение из группы). Повтор и запись без основания — `unchanged`:
+   * «убрано» окончательно для этой записи.
+   */
+  removeFromGroup(at: Timestamp): Result<'removed' | 'unchanged', never> {
+    if (!this.holdsAlumniBasis()) return ok('unchanged');
+    return this.change(at, (draft, emit) => {
+      draft.alumniReview = { decision: 'removed', at };
+      emit(StudentEvents.alumniRemoved.make(this.ref()));
+      return ok('removed');
     });
   }
 

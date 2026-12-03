@@ -329,6 +329,87 @@ describe('StudentJsonRepo — выборки', () => {
   );
 });
 
+describe('StudentJsonRepo — выпускники и решение организатора (Ф7.1)', () => {
+  test.each([
+    {
+      title: 'advanced и not_advanced возвращаются, остальные — нет',
+      statuses: ['advanced', 'not_advanced', 'enrolled', 'active', 'abandoned'],
+      keep: [0, 1],
+    },
+    {
+      title: 'в файле нет завершённых — пусто',
+      statuses: ['active', 'abandoned'],
+      keep: [],
+    },
+  ] as { title: string; statuses: StudentState['status'][]; keep: number[] }[])(
+    'findGraduates: $title',
+    async ({ statuses, keep }) => {
+      const rows = statuses.map((status) => makeState({ status }));
+      const repo = await repoWith(
+        `students-graduates-${statuses.join('-')}.json`,
+        rows,
+      );
+
+      const found = await repo.findGraduates();
+
+      expect(found.map((s) => s.uuid).sort()).toEqual(
+        rows
+          .filter((_, i) => keep.includes(i))
+          .map((r) => r.uuid)
+          .sort(),
+      );
+    },
+  );
+
+  test('findGraduates: старая завершённая запись без новых полей читается, полей в состоянии нет', async () => {
+    const id = crypto.randomUUID();
+    const repo = await repoWith('students-graduates-old.json', [
+      {
+        uuid: id,
+        streamId: STREAM,
+        userId: USER,
+        enrolledAt: T0,
+        status: 'advanced',
+        currentStepId: STEP,
+        steps: [],
+        completionDetails: { nextPreference: 'wants_next' },
+        createdAt: T0,
+      },
+    ]);
+
+    const [found] = await repo.findGraduates();
+
+    expect(found?.uuid).toBe(id);
+    expect(found?.snapshot()).not.toHaveProperty('completedAt');
+    expect(found?.snapshot()).not.toHaveProperty('alumniReview');
+    expect(found?.graduatedAt()).toBe(T0);
+  });
+
+  test('completedAt и решение организатора: round-trip через save', async () => {
+    const repo = new StudentJsonRepo(
+      filePath('students-alumni-roundtrip.json'),
+    );
+    const student = makeStudent();
+    expectOk(student.activate(T0 + 1000));
+    expectOk(student.complete('advanced', MODULE, T0 + 2000));
+    await repo.save(student);
+
+    const completedRead = await repo.findById(student.uuid);
+    expect(completedRead?.snapshot().completedAt).toBe(T0 + 2000);
+
+    if (!completedRead) throw new Error('студент не найден');
+    expectOk(completedRead.removeFromGroup(T0 + 3000));
+    await repo.save(completedRead);
+
+    const removedRead = (await repo.findById(student.uuid))?.snapshot();
+    expect(removedRead?.completedAt).toBe(T0 + 2000);
+    expect(removedRead?.alumniReview).toEqual({
+      decision: 'removed',
+      at: T0 + 3000,
+    });
+  });
+});
+
 describe('StudentJsonRepo — битая запись', () => {
   test('невалидная запись — ValiError, файл не изменён', async () => {
     const path = filePath('students-broken.json');

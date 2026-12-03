@@ -91,4 +91,14 @@ export const StudentEvents = EventDef.define('stream.student', {
       userId: F.uuid('пользователя'),
     }),
   },
+  alumniRemoved: {
+    label: 'Выпускника убрали из группы студентов',
+    description:
+      'Организатор школы при пересмотре выпускников убрал запись из группы: основания у неё больше нет. Потребитель — реакция исключения из сообщества и уведомления следующего пересмотра.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+    }),
+  },
 });

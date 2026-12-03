@@ -156,6 +156,8 @@ export class U7App {
       schoolZone: LocalZone.of(school.timeZone),
       // Срок жизни темы завершённого потока — свойство школы (Ф6, В3).
       topicLifetimeDays: school.topicLifetimeDays,
+      // Срок пересмотра выпускника — тоже свойство школы (Ф7, В3).
+      alumniReviewMonths: school.alumniReviewMonths,
       topics: streamTopics,
     });
 
@@ -242,6 +244,7 @@ export class U7App {
       readonly school: StreamDeps['school'];
       readonly schoolZone: StreamDeps['schoolZone'];
       readonly topicLifetimeDays: StreamDeps['topicLifetimeDays'];
+      readonly alumniReviewMonths: StreamDeps['alumniReviewMonths'];
       readonly topics: StreamDeps['topics'];
     },
   ) {
@@ -282,6 +285,7 @@ export class U7App {
             school: repos.school,
             schoolZone: repos.schoolZone,
             topicLifetimeDays: repos.topicLifetimeDays,
+            alumniReviewMonths: repos.alumniReviewMonths,
             topics: repos.topics,
           }),
       },

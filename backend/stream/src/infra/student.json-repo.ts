@@ -44,6 +44,11 @@ export class StudentJsonRepo
     return all.filter((student) => student.isInProgress());
   }
 
+  async findGraduates(): Promise<StudentAr[]> {
+    const all = await this.select(() => true);
+    return all.filter((student) => student.isGraduate());
+  }
+
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
     return (await this.rows()).find((r) => r.uuid === uuid);
   }

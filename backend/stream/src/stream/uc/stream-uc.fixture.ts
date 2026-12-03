@@ -34,6 +34,8 @@ export const FUTURE_DAY = '2099-01-01';
 export const FUTURE_START = Date.UTC(2098, 11, 31, 19);
 /** Срок жизни темы завершённого потока в стенде UC, дней (`StreamDeps.topicLifetimeDays`). */
 export const TOPIC_LIFETIME_DAYS = 7;
+/** Срок пересмотра выпускников в стенде UC, месяцев (`StreamDeps.alumniReviewMonths`). */
+export const ALUMNI_REVIEW_MONTHS = 6;
 export const ORGANIZER_ID = '88888888-8888-4888-8888-888888888888';
 
 export const contentSnapshot = [
@@ -139,6 +141,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     },
     schoolZone: SCHOOL_ZONE,
     topicLifetimeDays: TOPIC_LIFETIME_DAYS,
+    alumniReviewMonths: ALUMNI_REVIEW_MONTHS,
     topics: new StreamTopicsSlot(),
   };
   const asked: Answered = {};

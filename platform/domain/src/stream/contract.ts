@@ -1,5 +1,6 @@
 /** Контракт модуля stream: паспорт, Def UC, события, ошибки и виды (D-45). */
 
+export { ALUMNI_REVIEW_BATCH } from './alumni-review.const';
 export type {
   ContentSyncPlan,
   SnapshotDiff,
@@ -93,6 +94,7 @@ export type {
 export { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 export { CompleteStepUcDef } from './student/uc/complete-step.uc';
 export { CompleteStudentUcDef } from './student/uc/complete-student.uc';
+export { DismissAlumniUcDef } from './student/uc/dismiss-alumni.uc';
 export { DropStudentUcDef } from './student/uc/drop-student.uc';
 export { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 export { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
@@ -103,6 +105,8 @@ export {
   GetStudentProgressUcDef,
   type StudentProgress,
 } from './student/uc/get-student-progress.uc';
+export { KeepAlumniUcDef } from './student/uc/keep-alumni.uc';
+export { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';

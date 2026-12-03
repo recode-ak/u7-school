@@ -188,6 +188,43 @@ describe('StudentAr.complete', () => {
   );
 });
 
+describe('StudentAr.complete — момент завершения (Ф7.1, В2)', () => {
+  it('ставит completedAt = at на верхнем уровне записи, completionDetails его не содержит', () => {
+    const ar = restore('active');
+
+    expectOk(ar.complete('advanced', MODULE, T1));
+
+    expect(ar.snapshot().completedAt).toBe(T1);
+    expect(ar.snapshot().completionDetails).toEqual({
+      nextPreference: 'undecided',
+    });
+  });
+
+  it('смена исхода переставляет completedAt на момент новой оценки', () => {
+    const ar = restore('advanced', { completedAt: T0 });
+
+    expectOk(ar.complete('not_advanced', MODULE, T1));
+
+    expect(ar.snapshot().completedAt).toBe(T1);
+  });
+
+  it('выбор «что дальше» не трогает completedAt и решение организатора', () => {
+    const ar = restore('advanced', {
+      completedAt: T0,
+      completionDetails: { nextPreference: 'undecided' },
+      alumniReview: { decision: 'kept', at: T0 + 5 },
+    });
+
+    expectOk(ar.choosePreference('wants_repeat', T1));
+
+    expect(ar.snapshot().completedAt).toBe(T0);
+    expect(ar.snapshot().alumniReview).toEqual({
+      decision: 'kept',
+      at: T0 + 5,
+    });
+  });
+});
+
 describe('StudentAr.issueStep', () => {
   it('добавляет issued-запись и переставляет currentStepId', () => {
     const ar = restore('active', { steps: [completed(STEP_1, T0, T0)] });
@@ -377,6 +414,220 @@ describe('StudentAr — основания группы (Р-10)', () => {
   );
 });
 
+describe('StudentAr — основания выпускника и решение организатора (Ф7.1, В1)', () => {
+  type Decision = 'kept' | 'removed';
+  const reviewed = (decision: Decision, at = T1) => ({
+    alumniReview: { decision, at },
+  });
+
+  it.each([
+    ['advanced', 'нет', true],
+    ['advanced', 'kept', true],
+    ['advanced', 'removed', false],
+    ['not_advanced', 'нет', true],
+    ['not_advanced', 'removed', false],
+    ['enrolled', 'нет', false],
+    ['active', 'нет', false],
+    ['abandoned', 'нет', false],
+  ] as const)(
+    'holdsAlumniBasis: %s, решение «%s» → %j',
+    (status, decision, expected) => {
+      const extra = decision === 'нет' ? {} : reviewed(decision);
+
+      expect(restore(status, extra).holdsAlumniBasis()).toBe(expected);
+    },
+  );
+
+  it.each([
+    ['advanced', 'wants_next', 'removed', false],
+    ['advanced', 'wants_repeat', 'removed', false],
+    ['not_advanced', 'wants_repeat', 'removed', false],
+    ['advanced', 'wants_next', 'kept', true],
+    ['not_advanced', 'wants_repeat', 'kept', true],
+  ] as const)(
+    'wantsToContinue: %s, выбор %s, решение %s → %j',
+    (status, nextPreference, decision, expected) => {
+      const ar = restore(status, {
+        completionDetails: { nextPreference },
+        ...reviewed(decision),
+      });
+
+      expect(ar.wantsToContinue()).toBe(expected);
+    },
+  );
+
+  it('isGraduate решение организатора не меняет: убранная запись всё равно завершена', () => {
+    expect(restore('advanced', reviewed('removed')).isGraduate()).toBe(true);
+  });
+
+  it.each(['advanced', 'not_advanced'] as const)(
+    'graduatedAt: %s — completedAt записи',
+    (status) => {
+      expect(restore(status, { completedAt: T0 + 7 }).graduatedAt()).toBe(
+        T0 + 7,
+      );
+    },
+  );
+
+  it('graduatedAt: у старой записи без completedAt — updatedAt', () => {
+    expect(restore('advanced', { updatedAt: T0 + 9 }).graduatedAt()).toBe(
+      T0 + 9,
+    );
+  });
+
+  it.each(['enrolled', 'active', 'abandoned'] as const)(
+    'graduatedAt: %s не завершена — undefined, даже с completedAt в данных',
+    (status) => {
+      expect(
+        restore(status, { completedAt: T0 }).graduatedAt(),
+      ).toBeUndefined();
+    },
+  );
+
+  it('reviewAnchor: без решения — момент выпуска', () => {
+    expect(restore('advanced', { completedAt: T0 }).reviewAnchor()).toBe(T0);
+  });
+
+  it('reviewAnchor: «оставить» после выпуска двигает точку отсчёта на момент решения', () => {
+    const ar = restore('advanced', {
+      completedAt: T0,
+      ...reviewed('kept', T0 + 100),
+    });
+
+    expect(ar.reviewAnchor()).toBe(T0 + 100);
+  });
+
+  it('reviewAnchor: решение раньше нового завершения не отодвигает назад — берётся позднее', () => {
+    const ar = restore('advanced', {
+      completedAt: T0 + 500,
+      ...reviewed('kept', T0 + 100),
+    });
+
+    expect(ar.reviewAnchor()).toBe(T0 + 500);
+  });
+
+  it.each([
+    ['убранная запись', 'advanced', reviewed('removed')],
+    ['запись учится', 'active', {}],
+    ['запись ушла', 'abandoned', {}],
+  ] as const)(
+    'reviewAnchor: %s основания не держит — undefined',
+    (_, status, extra) => {
+      expect(
+        restore(status, { completedAt: T0, ...extra }).reviewAnchor(),
+      ).toBeUndefined();
+    },
+  );
+});
+
+describe('StudentAr.keepInGroup — «оставить» выпускника (Ф7.1, В1)', () => {
+  it.each(['advanced', 'not_advanced'] as const)(
+    '%s с основанием: kept, решение пишется с моментом at, событий нет',
+    (status) => {
+      const ar = restore(status, { completedAt: T0 });
+
+      expect(expectOk(ar.keepInGroup(T1))).toBe('kept');
+
+      expect(ar.snapshot().alumniReview).toEqual({ decision: 'kept', at: T1 });
+      expect(ar.snapshot().version).toBe(1);
+      expect(ar.snapshot().updatedAt).toBe(T1);
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('повторное «оставить» ставит новый момент: срок считается от последнего решения', () => {
+    const ar = restore('advanced', {
+      alumniReview: { decision: 'kept', at: T0 + 5 },
+    });
+
+    expect(expectOk(ar.keepInGroup(T1))).toBe('kept');
+
+    expect(ar.snapshot().alumniReview).toEqual({ decision: 'kept', at: T1 });
+  });
+
+  it.each([
+    ['enrolled', 'не завершена', {}],
+    ['active', 'не завершена', {}],
+    ['abandoned', 'не завершена', {}],
+    [
+      'advanced',
+      'убрана — окончательно',
+      { alumniReview: { decision: 'removed', at: T0 + 5 } },
+    ],
+  ] as const)(
+    '%s, %s: unchanged, запись, версия и события не меняются',
+    (status, _, extra) => {
+      const ar = restore(status, extra);
+      const before = ar.snapshot();
+
+      expect(expectOk(ar.keepInGroup(T1))).toBe('unchanged');
+
+      expect(ar.snapshot()).toEqual(before);
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+});
+
+describe('StudentAr.removeFromGroup — «убрать» выпускника (Ф7.1, В1)', () => {
+  it.each(['advanced', 'not_advanced'] as const)(
+    '%s с основанием: removed, решение пишется, событие alumniRemoved с полями записи',
+    (status) => {
+      const ar = restore(status, { completedAt: T0 });
+
+      expect(expectOk(ar.removeFromGroup(T1))).toBe('removed');
+
+      expect(ar.snapshot().alumniReview).toEqual({
+        decision: 'removed',
+        at: T1,
+      });
+      expect(ar.snapshot().version).toBe(1);
+      expect(ar.snapshot().updatedAt).toBe(T1);
+      expect(ar.pullEvents()).toEqual([
+        StudentEvents.alumniRemoved.make({
+          studentId: STUDENT,
+          userId: USER,
+          streamId: STREAM,
+        }),
+      ]);
+    },
+  );
+
+  it('после «оставить» убрать можно: решение заменяется', () => {
+    const ar = restore('advanced', {
+      alumniReview: { decision: 'kept', at: T0 + 5 },
+    });
+
+    expect(expectOk(ar.removeFromGroup(T1))).toBe('removed');
+
+    expect(ar.snapshot().alumniReview).toEqual({ decision: 'removed', at: T1 });
+  });
+
+  it('повтор «убрать» — unchanged: решение, версия и события не меняются', () => {
+    const ar = restore('advanced');
+    expectOk(ar.removeFromGroup(T1));
+    ar.pullEvents();
+    const before = ar.snapshot();
+
+    expect(expectOk(ar.removeFromGroup(T1 + 1000))).toBe('unchanged');
+
+    expect(ar.snapshot()).toEqual(before);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it.each(['enrolled', 'active', 'abandoned'] as const)(
+    '%s без основания: unchanged, без записи и события',
+    (status) => {
+      const ar = restore(status);
+      const before = ar.snapshot();
+
+      expect(expectOk(ar.removeFromGroup(T1))).toBe('unchanged');
+
+      expect(ar.snapshot()).toEqual(before);
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+});
+
 describe('StudentAr.choosePreference — «что дальше?» выпускника (Р-20)', () => {
   type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
 
@@ -447,7 +698,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     ['not_advanced', 'undecided', 'wants_repeat'],
     ['not_advanced', 'wants_repeat', 'undecided'],
   ] as const)(
-    '%s: выбор %s → %s — changed, версия растёт, событие nextPreferenceChosen',
+    '%s: выбор %s → %j — changed, версия растёт, событие nextPreferenceChosen',
     (status, from, to) => {
       const ar = graduate(status, from);
 
@@ -509,7 +760,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     ['advanced', 'wants_repeat', 'undecided'],
     ['not_advanced', 'undecided', 'wants_repeat'],
   ] as const)(
-    '%s: после выбора %s → %s вопрос wantsToContinue() отражает новое значение',
+    '%s: после выбора %s → %j вопрос wantsToContinue() отражает новое значение',
     (status, from, to) => {
       const ar = graduate(status, from);
 
@@ -551,6 +802,16 @@ describe('StudentAr.view', () => {
       outcome: { category: 'in_progress', signs: [] },
     });
     expect(restore('advanced').view()).toMatchObject({ passed: true });
+  });
+
+  it('решение организатора наружу не отдаётся (как notices), момент завершения — отдаётся', () => {
+    const view = restore('advanced', {
+      completedAt: T0 + 3,
+      alumniReview: { decision: 'removed', at: T0 + 4 },
+    }).view();
+
+    expect('alumniReview' in view).toBe(false);
+    expect(view.completedAt).toBe(T0 + 3);
   });
 });
 

@@ -60,6 +60,19 @@ export const StudentNoticeVo = v.pipe(
 );
 
 /**
+ * Решение организатора при пересмотре выпускников (Ф7, В1): «оставить» или
+ * «убрать». Последнее решение одно: новое заменяет предыдущее, «убрано»
+ * окончательно для этой записи.
+ */
+export const AlumniReviewVo = v.pipe(
+  v.object({
+    decision: F.picklist(['kept', 'removed'], 'решения о выпускнике'),
+    at: F.timestamp('принятия решения'),
+  }),
+  v.description('Решение организатора о выпускнике'),
+);
+
+/**
  * Entity студента (записи на потоке) — единственное место структуры
  * состояния. Записи без полей читаются: нет `updatedAt` → `createdAt`, нет `version` → 0 (D-36).
  */
@@ -74,6 +87,10 @@ export const StudentState = v.object({
   ),
   abandonDetails: v.optional(AbandonDetailsVo),
   completionDetails: v.optional(CompletionDetailsVo),
+  // Момент завершения модуля: от него идёт срок пересмотра выпускника (Ф7,
+  // В2). У старых записей поля нет — срок берётся от `updatedAt`.
+  completedAt: v.optional(F.timestamp('завершения модуля')),
+  alumniReview: v.optional(AlumniReviewVo),
   currentStepId: F.uuid('текущего шага'),
   steps: v.pipe(v.array(StepRecordVo), v.description('Шаги студента')),
   notices: v.optional(

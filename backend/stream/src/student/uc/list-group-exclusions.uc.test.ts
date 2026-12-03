@@ -18,6 +18,7 @@ import {
   STUDENT,
   studentState,
   system,
+  T0,
   USER,
 } from './student-uc.fixture';
 
@@ -113,6 +114,19 @@ describe('ListGroupExclusionsUc', () => {
     );
 
     expect(expectOk(await ask())).toEqual([]);
+  });
+
+  it('запись убрана организатором при пересмотре выпускников — исключение: выпуск основания больше не держит', async () => {
+    env.seedStudents(
+      studentState('advanced', {
+        completionDetails: { nextPreference: 'wants_next' },
+        alumniReview: { decision: 'removed', at: T0 },
+      }),
+    );
+
+    expect(expectOk(await ask())).toEqual([
+      { community: STUDENT_GROUP_KEY, person: USER },
+    ]);
   });
 
   it('не-system вызывающий не допущен — UNAUTHORIZED', async () => {

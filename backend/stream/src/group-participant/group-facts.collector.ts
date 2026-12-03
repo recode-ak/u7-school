@@ -1,4 +1,5 @@
 import type {
+  AlumniCandidate,
   GroupBasisFacts,
   GroupParticipantAr,
   GroupPersonFacts,
@@ -65,6 +66,30 @@ export class GroupFactsCollector {
     );
     const userIds = [...new Set(graduates.map((r) => r.view().userId))];
     const candidates: TopicLeaverCandidate[] = [];
+    for (const userId of userIds) {
+      const records = await this.deps.students.findByUser(userId);
+      candidates.push({
+        userId,
+        records,
+        facts: await this.basis(
+          userId,
+          records,
+          await this.participantOf(userId),
+        ),
+      });
+    }
+    return candidates;
+  }
+
+  /**
+   * Кандидаты на пересмотр выпускников (Ф7, В5): все завершённые записи — по
+   * одному кандидату на человека, со всеми его записями и фактами. Запрос на
+   * каждого — N+1: выпускников десятки–сотни, как у кандидатов темы.
+   */
+  async alumniCandidates(): Promise<AlumniCandidate[]> {
+    const graduates = await this.deps.students.findGraduates();
+    const userIds = [...new Set(graduates.map((r) => r.view().userId))];
+    const candidates: AlumniCandidate[] = [];
     for (const userId of userIds) {
       const records = await this.deps.students.findByUser(userId);
       candidates.push({
