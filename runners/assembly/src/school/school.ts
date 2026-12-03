@@ -73,7 +73,9 @@ export function createSchool(params: {
 }
 
 /**
- * Дефолтная сущность школы для тестов и фикстур
+ * Дефолтная сущность школы для тестов и фикстур. Её `mentors` и `organizers`
+ * бот берёт вне production без SCHOOL_*_IDS (`schoolListsOf` раннера u7-bot):
+ * это люди мира `core-education` (dev:fixtures) — менять только вместе с ним.
  */
 export const TEST_SCHOOL: School = createSchool({
   communityGroup: {

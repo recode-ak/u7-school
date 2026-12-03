@@ -1,5 +1,19 @@
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import type { AppMode } from 'dmg-core/app';
 import * as v from 'valibot';
+
+/** Список uuid через запятую (`SCHOOL_MENTOR_IDS`, `SCHOOL_ORGANIZER_IDS`). */
+const uuidList = (message: string) =>
+  v.pipe(
+    v.string(),
+    v.transform((input) =>
+      input
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+    v.array(v.pipe(v.string(), v.uuid(message))),
+  );
 
 /**
  * Схема валидации конфигурации бота.
@@ -79,6 +93,19 @@ export const BotConfigSchema = v.object({
     ),
     '',
   ),
+
+  // ══ Списки школы вне production — НЕ УДАЛЯТЬ ══
+  // Права ментора и организатора школы берутся из списков школы. В production
+  // они только в коде сборки (`runners/assembly/src/school/school.ts`), а вне
+  // production их задают при запуске: иначе в dev:fixtures и на копии данных
+  // нет ни одного ментора и организатора, и ручная проверка мастера потока,
+  // его правки и заявок в группу невозможна. Однажды это уже вырезали вместе
+  // с прод-переменной — не повторять. Применяет `schoolListsOf`; в production
+  // значения игнорируются.
+  schoolMentors: v.optional(uuidList('SCHOOL_MENTOR_IDS: некорректный UUID')),
+  schoolOrganizers: v.optional(
+    uuidList('SCHOOL_ORGANIZER_IDS: некорректный UUID'),
+  ),
 });
 
 export type BotConfig = v.InferOutput<typeof BotConfigSchema>;
@@ -114,7 +141,30 @@ export function loadConfig(env: BotEnv): BotConfig {
     devTelegramId: env.DEV_TELEGRAM_ID
       ? Number(env.DEV_TELEGRAM_ID)
       : undefined,
+    schoolMentors: env.SCHOOL_MENTOR_IDS,
+    schoolOrganizers: env.SCHOOL_ORGANIZER_IDS,
   };
 
   return v.parse(BotConfigSchema, raw);
+}
+
+/** Списки школы для порта `U7AppPorts.school`. */
+export type SchoolLists = {
+  readonly mentors: readonly string[];
+  readonly organizers: readonly string[];
+};
+
+/**
+ * Списки школы для запуска вне production — НЕ УДАЛЯТЬ (см. схему выше).
+ * Production — `undefined`: права только из кода, порт `school` там
+ * запрещён (`U7App`). Вне production — `SCHOOL_*_IDS`, а не заданный список —
+ * из `TEST_SCHOOL`: его люди совпадают с миром `core-education`
+ * (`dev:fixtures`; сверку держит `dev-persona-world.test.ts`).
+ */
+export function schoolListsOf(config: BotConfig): SchoolLists | undefined {
+  if (config.mode === 'production') return undefined;
+  return {
+    mentors: config.schoolMentors ?? TEST_SCHOOL.mentors,
+    organizers: config.schoolOrganizers ?? TEST_SCHOOL.organizers,
+  };
 }

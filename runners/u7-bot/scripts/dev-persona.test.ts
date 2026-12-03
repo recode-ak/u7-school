@@ -102,7 +102,7 @@ describe('DevPersonaSwitch', () => {
     for (const p of DEV_PERSONAS) {
       expect(sw.redirects.get(p.telegramId)).toBe(DEV_TG);
     }
-    expect(sw.redirects.get(1005)).toBeUndefined(); // не персона
+    expect(sw.redirects.get(1006)).toBeUndefined(); // автор курсов — не персона
   });
 });
 

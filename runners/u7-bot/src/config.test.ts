@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { loadConfig } from './config';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { loadConfig, schoolListsOf } from './config';
 
 describe('loadConfig', () => {
   const setValidEnv = () => {
@@ -202,5 +203,65 @@ describe('loadConfig: WEBHOOK_SECRET', () => {
     expect(
       loadConfig({ ...base, WEBHOOK_SECRET: '' }).webhookSecret,
     ).toBeUndefined();
+  });
+});
+
+describe('списки школы из окружения (ручная проверка вне production)', () => {
+  const base = {
+    BOT_TOKEN: 'test-token',
+    COMMUNITY_GROUP_URL: 'https://t.me/+comm',
+    COMMUNITY_GROUP_ID: '-1',
+    STUDENT_GROUP_INVITE: 'https://t.me/+stud',
+    STUDENT_GROUP_ID: '-2',
+    BOT_ADMIN_UUID: '550e8400-e29b-41d4-a716-446655440000',
+    NODE_ENV: 'development',
+  };
+  const MENTOR = '11111111-1111-4111-8111-111111111111';
+  const ORGANIZER = '22222222-2222-4222-8222-222222222222';
+
+  test('SCHOOL_MENTOR_IDS и SCHOOL_ORGANIZER_IDS — списки uuid через запятую', () => {
+    const config = loadConfig({
+      ...base,
+      SCHOOL_MENTOR_IDS: ` ${MENTOR}, ${ORGANIZER} `,
+      SCHOOL_ORGANIZER_IDS: ORGANIZER,
+    });
+
+    expect(schoolListsOf(config)).toEqual({
+      mentors: [MENTOR, ORGANIZER],
+      organizers: [ORGANIZER],
+    });
+  });
+
+  test('не uuid в списке — бросок', () => {
+    expect(() =>
+      loadConfig({ ...base, SCHOOL_ORGANIZER_IDS: 'не-uuid' }),
+    ).toThrow();
+  });
+
+  test('не заданы — списки TEST_SCHOOL, они же люди мира dev:fixtures', () => {
+    expect(schoolListsOf(loadConfig(base))).toEqual({
+      mentors: TEST_SCHOOL.mentors,
+      organizers: TEST_SCHOOL.organizers,
+    });
+  });
+
+  test('задан один список — второй из TEST_SCHOOL', () => {
+    const config = loadConfig({ ...base, SCHOOL_ORGANIZER_IDS: MENTOR });
+
+    expect(schoolListsOf(config)).toEqual({
+      mentors: TEST_SCHOOL.mentors,
+      organizers: [MENTOR],
+    });
+  });
+
+  test('production — списков нет, даже если переменные заданы: права только из кода', () => {
+    const config = loadConfig({
+      ...base,
+      NODE_ENV: 'production',
+      SCHOOL_MENTOR_IDS: MENTOR,
+      SCHOOL_ORGANIZER_IDS: ORGANIZER,
+    });
+
+    expect(schoolListsOf(config)).toBeUndefined();
   });
 });

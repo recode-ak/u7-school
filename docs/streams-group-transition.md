@@ -118,7 +118,7 @@ bun run scripts/migrate-streams-group.ts --dry-run          # ожидание: 
 ## 7. Окружение
 
 - `STUDENT_GROUP_INVITE` — Нурболат сам вписывает в `.env.production` значение новой ссылки; агент его не видит.
-- `SCHOOL_MENTOR_IDS` — удалить: `sed -i '/^SCHOOL_MENTOR_IDS=/d' .env.production`, затем `grep -c '^SCHOOL_MENTOR_IDS=' .env.production` — 0.
+- `SCHOOL_MENTOR_IDS` — удалить (в production новый код её игнорирует и пишет предупреждение в лог; переменные `SCHOOL_*_IDS` действуют только вне production — для ручной проверки): `sed -i '/^SCHOOL_MENTOR_IDS=/d' .env.production`, затем `grep -c '^SCHOOL_MENTOR_IDS=' .env.production` — 0.
 - `STUDENT_GROUP_ID` — не менять: пока у потоков есть живые темы, привязки тем обнулятся, а завершение потока в этот момент может пометить `🏁` не ту тему.
 
 ## 8. Запуск и проверки

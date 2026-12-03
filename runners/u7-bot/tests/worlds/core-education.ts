@@ -71,7 +71,12 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
     'Продуктовый мир с 3 курсами, завершённым и активным потоками, и кампаниями отзывов',
   anchorDate: CORE_EDUCATION_ANCHOR,
 
+  // Списки школы мира = списки `TEST_SCHOOL`: бот вне production без
+  // SCHOOL_*_IDS берёт их оттуда (`schoolListsOf`), и роли школы в
+  // dev:fixtures работают. Менять только вместе с `TEST_SCHOOL`
+  // (сверка — dev-persona-world.test.ts).
   mentors: ['dev', 'mentor2'],
+  organizers: ['school-organizer'],
 
   persons: [
     {
@@ -152,6 +157,16 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       name: 'Виктор',
       telegramId: 1009,
       roles: ['MENTOR'],
+      registeredAt: 'T-90d',
+    },
+    {
+      // Ключ и telegramId не пересекаются с организаторами частных миров
+      // тестов (`organizer`), которые расширяют этот мир.
+      key: 'school-organizer',
+      uuid: '0e0e0e0e-0e0e-4e0e-8e0e-0e0e0e0e0e0e',
+      name: 'Ольга',
+      telegramId: 1099,
+      roles: ['SUBSCRIBER'],
       registeredAt: 'T-90d',
     },
     {

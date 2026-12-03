@@ -13,7 +13,8 @@ export interface DevPersona {
 
 /**
  * Извлекает список dev-персон из определения мира.
- * Порядок: dev (ментор) первым, затем ментор №2, затем студенты.
+ * Порядок: dev (ментор) первым, затем ментор №2, организатор и администратор,
+ * затем студенты.
  */
 export function extractDevPersonasFromWorld(
   def: WorldDefinition,
@@ -43,9 +44,27 @@ export function extractDevPersonasFromWorld(
     });
   }
 
-  // 3. Студенты (Андрей, Марина, Олег и выпускники)
+  // 3. Организатор школы и администратор — роли ручной проверки группы
+  // студентов (заявки, пересмотр) и видимости кодового слова
+  const staff = [
+    { key: 'school-organizer', about: 'организатор школы (решения по группе)' },
+    { key: 'admin', about: 'администратор платформы' },
+  ];
+  for (const { key, about } of staff) {
+    const person = persons.find((p) => p.key === key);
+    if (person) {
+      result.push({
+        key,
+        name: person.name,
+        about,
+        telegramId: person.telegramId,
+      });
+    }
+  }
+
+  // 4. Студенты (Андрей, Марина, Олег и выпускники)
   for (const p of persons) {
-    if (p.key === 'dev' || p.key === 'mentor2') continue;
+    if (result.some((r) => r.key === p.key)) continue;
     // Проверяем, является ли персона студентом
     const studentEntry = def.students?.find((s) => s.personKey === p.key);
     if (!studentEntry) continue;
@@ -62,7 +81,7 @@ export function extractDevPersonasFromWorld(
     });
   }
 
-  // 4. Гости и кандидаты (любопытный посетитель, подписчик)
+  // 5. Гости и кандидаты (любопытный посетитель, подписчик)
   for (const p of persons) {
     if (result.some((r) => r.key === p.key)) continue;
     if (p.key === 'guest') {

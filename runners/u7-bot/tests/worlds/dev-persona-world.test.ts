@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { DevPersonaSwitch } from '../../scripts/dev-persona';
 import { CORE_EDUCATION_WORLD } from './core-education';
 import { extractDevPersonasFromWorld } from './dev-persona-loader';
@@ -41,5 +42,31 @@ describe('extractDevPersonasFromWorld', () => {
     const replyStudent = sw.handleCommand('/persona andrey');
     expect(replyStudent).toContain('Андрей');
     expect(sw.current.telegramId).toBe(1003);
+  });
+});
+
+describe('мир dev:fixtures и списки школы', () => {
+  const uuidOf = (key: string) =>
+    CORE_EDUCATION_WORLD.persons?.find((p) => p.key === key)?.uuid;
+
+  // Бот вне production без SCHOOL_*_IDS берёт списки TEST_SCHOOL
+  // (`schoolListsOf`); ручная проверка ролей школы в dev:fixtures работает,
+  // только пока они совпадают с людьми мира.
+  test('менторы и организаторы TEST_SCHOOL — люди мира core-education', () => {
+    expect((CORE_EDUCATION_WORLD.mentors ?? []).map(uuidOf)).toEqual(
+      TEST_SCHOOL.mentors,
+    );
+    expect((CORE_EDUCATION_WORLD.organizers ?? []).map(uuidOf)).toEqual(
+      TEST_SCHOOL.organizers,
+    );
+  });
+
+  test('организатор и администратор — персоны для /persona', () => {
+    const keys = extractDevPersonasFromWorld(CORE_EDUCATION_WORLD).map(
+      (p) => p.key,
+    );
+
+    expect(keys).toContain('school-organizer');
+    expect(keys).toContain('admin');
   });
 });

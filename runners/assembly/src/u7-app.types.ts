@@ -24,7 +24,7 @@ export type U7AppEnv = {
  */
 export type U7AppPorts = {
   readonly logger?: Logger;
-  /** Списки школы для тестов и скриптов; в production порт — исключение. */
+  /** Списки школы для тестов, скриптов и бота вне production (ручная проверка, `schoolListsOf` u7-bot); в production порт — исключение. */
   readonly school?: {
     readonly mentors?: readonly string[];
     readonly organizers?: readonly string[];

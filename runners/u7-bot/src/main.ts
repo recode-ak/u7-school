@@ -15,7 +15,7 @@ import { webhookCallback } from 'grammy';
 import type { DevPersonaPanel } from '../scripts/dev-persona';
 import { createBot } from './bot';
 import { TransitionBridge } from './bridge/transition-bridge';
-import { loadConfig } from './config';
+import { loadConfig, schoolListsOf } from './config';
 import { VisitorId } from './core/visitor-id';
 import { createUiApp } from './create-ui-app';
 import { BotCommandMenu } from './infra/bot-command-menu';
@@ -94,8 +94,19 @@ const app = new U7App(
     },
     replay,
   },
-  { logger },
+  // Списки школы вне production — для ручной проверки, НЕ УДАЛЯТЬ
+  // (`schoolListsOf`, config.ts); в production порт не передаётся.
+  { logger, school: schoolListsOf(config) },
 );
+if (
+  config.mode === 'production' &&
+  (config.schoolMentors || config.schoolOrganizers)
+) {
+  logger.warn(
+    'main',
+    'SCHOOL_MENTOR_IDS / SCHOOL_ORGANIZER_IDS в production не действуют: списки школы — в коде сборки (school.ts); удали переменные из окружения',
+  );
+}
 // Контроллер, выходы и диспетчер — над одними передачами: мост перехода.
 const bridge = new TransitionBridge();
 const uiBundle = await createUiApp(app, {
