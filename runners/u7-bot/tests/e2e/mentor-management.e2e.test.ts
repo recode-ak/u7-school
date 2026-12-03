@@ -349,7 +349,6 @@ function mgmtStream(
     mentorKey: ownerKey,
     status,
     startedAt: 'T-20d',
-    telegramGroupId: `-10099999999${key.length}`,
     ...extra,
   };
 }

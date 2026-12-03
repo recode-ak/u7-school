@@ -458,8 +458,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'enrollment',
       startedAt: 'T+15d',
-      telegramGroupId: '-1001111111111',
-      telegramGroupInvite: 'https://t.me/+test_enrollment_group',
     },
     {
       key: 'stream-1-completed',
@@ -472,7 +470,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'completed',
       startedAt: 'T-60d',
-      telegramGroupId: '-1004444444444',
     },
     {
       key: 'stream-2-active',
@@ -485,7 +482,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'active',
       startedAt: 'T-15d',
-      telegramGroupId: '-1002222222222',
     },
     {
       key: 'stream-3-enrollment',
@@ -499,7 +495,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       status: 'enrollment',
       enrollmentKey: 'secret123',
       startedAt: 'T+10d',
-      telegramGroupId: '-1003333333333',
     },
     {
       key: 'stream-4-archived',
@@ -511,7 +506,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'archived',
       startedAt: 'T-90d',
-      telegramGroupId: '-1004444444444',
     },
     {
       key: 'stream-algo-1',
@@ -523,7 +517,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'enrollment',
       startedAt: 'T+5d',
-      telegramGroupId: '-1006666666666',
     },
     {
       key: 'stream-long-program',
@@ -536,8 +529,6 @@ export const CORE_EDUCATION_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'enrollment',
       startedAt: 'T-30d',
-      telegramGroupId: '-1001111111111',
-      telegramGroupInvite: 'https://t.me/+test_enrollment_group',
       contentSnapshot: streamPaginationProjects,
     },
   ],

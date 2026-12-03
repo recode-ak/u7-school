@@ -282,9 +282,6 @@ export function buildWorldState(
       startDate: startDate,
       status: s.status as StreamState['status'],
       enrollmentKey: s.enrollmentKey,
-      telegramGroupId: s.telegramGroupId ?? '-1001111111111',
-      telegramGroupInvite:
-        s.telegramGroupInvite ?? 'https://t.me/+test_group_invite',
       ...(s.topic === undefined
         ? {}
         : {

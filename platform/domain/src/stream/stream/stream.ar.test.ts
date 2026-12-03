@@ -51,8 +51,6 @@ describe('StreamAr.create', () => {
 
   it('необязательные поля копируются', () => {
     const optional = {
-      telegramGroupId: '-100123456789',
-      telegramGroupInvite: 'https://t.me/+abc123',
       goal: 'Цель обучения',
       result: 'Результат обучения',
       rules: 'Правила прохождения',

@@ -21,8 +21,6 @@ const record = {
 const parse = (value: unknown) => v.safeParse(StreamArDef.state, value);
 
 const optional = {
-  telegramGroupId: '-100123',
-  telegramGroupInvite: 'https://t.me/+abc',
   goal: 'Цель',
   result: 'Результат',
   rules: 'Правила',

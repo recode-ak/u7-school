@@ -17,12 +17,11 @@ import {
 // только когда живая запись человека принадлежит этому потоку (П-7); иначе
 // данных нет вовсе. Ссылку отдаёт `getGroupInvite` (В8, П-4) — только тому, у
 // кого есть основание; экран основание не пересчитывает: пришла ссылка — она в
-// данных. Ссылку потока (`telegramGroupInvite`) экран больше не читает.
+// данных.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
 const INVITE = 'https://t.me/+schoolStudentsInvite';
-const STREAM_GROUP = 'https://t.me/+streamGroupInviteLink77';
 
 const open = (kit: RuntimeKit, id = STREAM, subject = VIEWER) =>
   kit.runtime.open(
@@ -66,20 +65,6 @@ describe('«Вы записаны» — данные', () => {
     expect(screen.view().data).toStrictEqual({
       enrolled: { title: 'Поток 1', startDate: START },
     });
-  });
-
-  test('ссылка группы самого потока экраном не читается: ссылки школы нет — в данных пусто, поток её не подменяет', async () => {
-    const kit = new StreamsWorld()
-      .withStream(streamOf(1, { telegramGroupInvite: STREAM_GROUP }))
-      .withActive(VIEWER, STREAM)
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toStrictEqual({
-      enrolled: { title: 'Поток 1', startDate: START },
-    });
-    expect(JSON.stringify(screen.view())).not.toContain(STREAM_GROUP);
   });
 
   test('записи нет (адрес открыт по ссылке посторонним) — данных нет, ссылка школы не раскрыта даже при ответе getGroupInvite', async () => {

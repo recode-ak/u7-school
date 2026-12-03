@@ -65,7 +65,6 @@ const STEP_FINAL = 'd0a00004-0000-4000-8000-000000000004';
 
 const STREAM_ID = 'e0a00001-0000-4000-8000-000000000001';
 const STREAM_EMPTY_ID = 'e0a00002-0000-4000-8000-000000000002';
-const STREAM_GROUP_ID = '-1007777777777';
 /** Поток, которого нет в мире — «чужой» адрес в callback. */
 const FOREIGN_STREAM_ID = 'e0a0000f-0000-4000-8000-00000000000f';
 
@@ -243,7 +242,6 @@ const STUDY_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'active',
       startedAt: 'T-10d',
-      telegramGroupId: STREAM_GROUP_ID,
     },
     {
       key: 'stream-empty',

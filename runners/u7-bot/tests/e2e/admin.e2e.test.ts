@@ -153,7 +153,6 @@ const ADMIN_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'enrollment',
       startedAt: 'T-20d',
-      telegramGroupId: '-1006666666601',
     } satisfies StreamDef,
     {
       key: 'stream-active',
@@ -165,7 +164,6 @@ const ADMIN_WORLD: WorldDefinition = {
       mentorKey: 'dev',
       status: 'active',
       startedAt: 'T-20d',
-      telegramGroupId: '-1006666666602',
     } satisfies StreamDef,
   ],
   students: [

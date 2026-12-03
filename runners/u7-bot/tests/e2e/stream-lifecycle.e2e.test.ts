@@ -79,7 +79,6 @@ function devStream(
     mentorKey: 'dev',
     status,
     startedAt: 'T-20d',
-    telegramGroupId: `-10088888888${status === 'enrollment' ? '01' : '02'}`,
   };
 }
 

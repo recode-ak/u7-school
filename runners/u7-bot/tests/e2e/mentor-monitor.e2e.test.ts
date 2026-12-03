@@ -82,7 +82,6 @@ const liveStream: StreamDef = {
   mentorKey: 'dev',
   status: 'active',
   startedAt: 'T-20d',
-  telegramGroupId: '-1007777777701',
 };
 
 const MONITOR_WORLD: WorldDefinition = {

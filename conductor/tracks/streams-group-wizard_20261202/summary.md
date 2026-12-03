@@ -65,6 +65,7 @@
 | Ф7а | red → домен, прикладной, сборка → мастер | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.13 → `dmg-ui-author` Sonnet | круг один, red не тронут (`cmp`); `arch:check` UI-11 красный между шагами flash и Sonnet (UC `visible` без экрана) — снят экраном; check 5507, граф 431/683 |
 | Ф7а | ревью, правки | `dmg-reviewer` Opus → Sonnet, круг один | блокеров нет; DOM-02 — `issue` вернул `Result` (моя приёмка «обёртка — шум» противоречила правилу), TST-08 −13, `*Collector` → `StreamNumeratorSource`; check 5497 |
 | Ф8 | совместимость данных | `dmg-data-keeper` flash — $0.13, 91 ход | расклад верный, сверен по коду; находка — слово старого мастера открытым текстом в `bot/sessions.json`; отклонение: `ls data/` (только каталоги); итог — `slices/f8.md` |
+| Ф8 | скрипт миграции, удаление полей | `dmg-test-designer` Sonnet → `migrator` flash — $0.09, 69 ходов | круг один, red не тронут (`cmp`); эскалация flash верна — ARC-04 в red-тесте (импорт `ArDef` мимо контракта), исправил оркестратор; удалено 3 проверки (TST-08: `stream-enrolled` «ссылку потока не читает», 2 `expect` `stream.input`, кейс `stream.sensitive`) |
 
 ## Расход DeepSeek
 

@@ -27,11 +27,9 @@ describe('createStream — вход', () => {
     expect(parse(CreateStreamUcDef.input, createInput).success).toBe(true);
   });
 
-  it('поля группы, темы и момент старта из входа убраны: поток создаётся без них', () => {
+  it('поля темы и момент старта из входа убраны: поток создаётся без них', () => {
     const entries = CreateStreamUcDef.input.entries;
 
-    expect('telegramGroupId' in entries).toBe(false);
-    expect('telegramGroupInvite' in entries).toBe(false);
     expect('completedAt' in entries).toBe(false);
     expect('topic' in entries).toBe(false);
     expect('topicRemovedAt' in entries).toBe(false);

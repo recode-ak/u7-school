@@ -163,8 +163,6 @@ export interface StreamDef {
   mentorKey: string;
   status: StreamStatus | `${StreamStatus}`;
   startedAt?: string;
-  telegramGroupId?: string;
-  telegramGroupInvite?: string;
   /**
    * Тема потока в группе студентов (Ф6): ссылка `<chat_id>:<thread_id>` и
    * срок удаления (относительное время, как `startedAt`). Тему в Bot API тест

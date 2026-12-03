@@ -35,10 +35,6 @@ export const StreamState = v.object({
     ['enrollment', 'active', 'completed', 'archived'],
     'Статус потока: набор, идёт, завершён, в архиве',
   ),
-  telegramGroupId: text('Идентификатор Telegram-группы потока'),
-  telegramGroupInvite: F.sensitive(
-    text('Ссылка-приглашение в Telegram-группу потока'),
-  ),
   goal: text('Цель обучения'),
   result: text('Результат обучения'),
   rules: text('Правила прохождения'),
