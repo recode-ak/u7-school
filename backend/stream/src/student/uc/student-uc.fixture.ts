@@ -125,7 +125,7 @@ export function makeEnv(at = T0) {
     streams,
     students,
     schoolId: SCHOOL,
-    school: { organizerIds: () => [] },
+    school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,
   };
 

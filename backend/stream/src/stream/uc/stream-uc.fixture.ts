@@ -124,7 +124,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     streams,
     students,
     schoolId: SCHOOL,
-    school: { organizerIds: () => [] },
+    school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,
   };
   const asked: Answered = {};

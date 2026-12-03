@@ -27,7 +27,10 @@ const ask = (
   caller = system,
 ) =>
   new ListStreamGroupRecipientsUc(
-    { ...env.deps, school: { organizerIds: () => organizers } },
+    {
+      ...env.deps,
+      school: { organizerIds: () => organizers, rolesOf: () => [] },
+    },
     StreamModuleDef,
   ).handle({ streamId }, caller, REQ);
 

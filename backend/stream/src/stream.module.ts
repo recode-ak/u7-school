@@ -1,5 +1,5 @@
 import { StreamModuleDef } from '@u7-scl/domain/stream';
-import type { UserAr } from '@u7-scl/domain/user/contract';
+import type { SchoolRole, UserAr } from '@u7-scl/domain/user/contract';
 import type { LocalZone } from '@u7-scl/kernel';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
@@ -41,10 +41,14 @@ import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 export type StreamUser = ReadonlyAr<UserAr>;
 
 /**
- * Порт школы для модуля потоков: организаторы — получатели групповых
- * уведомлений. Зависимость модуля, не `dependsOn` Def.
+ * Порт школы для модуля потоков: роли человека (основание остаться в группе
+ * студентов) и организаторы — получатели групповых уведомлений. Зависимость
+ * модуля, не `dependsOn` Def.
  */
-export type SchoolRosterPort = { organizerIds(): readonly string[] };
+export type SchoolRosterPort = {
+  organizerIds(): readonly string[];
+  rolesOf(userId: string): readonly SchoolRole[];
+};
 
 /**
  * Резолвер модуля: платформа (фасад `course` — в `facades`, вызываемый UC — в

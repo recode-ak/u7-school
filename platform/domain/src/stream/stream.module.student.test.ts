@@ -63,6 +63,7 @@ describe('StreamModuleDef — состав', () => {
       'StepCompletionDcs',
       'StreamContentSyncDcs',
       'SnapshotDiffDqs',
+      'GroupBasesDqs',
     ]) {
       expect(name in contract).toBe(false);
     }

@@ -218,6 +218,24 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.state.status === 'advanced';
   }
 
+  /** Запись завершена (`advanced` или `not_advanced`) — выпускник потока (Р-10). */
+  isGraduate(): boolean {
+    return this.outcomeCategory() === 'completed';
+  }
+
+  /**
+   * Хочет продолжить занятия (Р-10): запись завершена и выбор «дальше» или
+   * «повторить». «Дальше» бывает только у `advanced` — это решает
+   * `choosePreference`, вопрос читает уже записанное.
+   */
+  wantsToContinue(): boolean {
+    const preference = this.state.completionDetails?.nextPreference;
+    return (
+      this.isGraduate() &&
+      (preference === 'wants_next' || preference === 'wants_repeat')
+    );
+  }
+
   /** Шаг, на котором студент сейчас. */
   currentStepId(): string {
     return this.state.currentStepId;

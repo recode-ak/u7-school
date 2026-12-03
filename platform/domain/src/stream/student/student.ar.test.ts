@@ -334,6 +334,49 @@ describe('StudentAr — вопросы', () => {
   });
 });
 
+describe('StudentAr — основания группы (Р-10)', () => {
+  it.each([
+    ['enrolled', false],
+    ['active', false],
+    ['abandoned', false],
+    ['advanced', true],
+    ['not_advanced', true],
+  ] as const)('isGraduate: %s', (status, expected) => {
+    expect(restore(status).isGraduate()).toBe(expected);
+  });
+
+  it.each([
+    ['advanced', 'wants_next', true],
+    ['advanced', 'wants_repeat', true],
+    ['advanced', 'undecided', false],
+    ['not_advanced', 'wants_repeat', true],
+    ['not_advanced', 'undecided', false],
+  ] as const)(
+    'wantsToContinue: %s, выбор %s',
+    (status, nextPreference, expected) => {
+      const ar = restore(status, { completionDetails: { nextPreference } });
+      expect(ar.wantsToContinue()).toBe(expected);
+    },
+  );
+
+  it.each(['advanced', 'not_advanced'] as const)(
+    'wantsToContinue: %s без completionDetails (legacy) → false',
+    (status) => {
+      expect(restore(status).wantsToContinue()).toBe(false);
+    },
+  );
+
+  it.each(['enrolled', 'active', 'abandoned'] as const)(
+    'wantsToContinue: %s не завершена — false, даже с выбором в данных',
+    (status) => {
+      const ar = restore(status, {
+        completionDetails: { nextPreference: 'wants_next' },
+      });
+      expect(ar.wantsToContinue()).toBe(false);
+    },
+  );
+});
+
 describe('StudentAr.view', () => {
   it('state без notices плюс ответы вопросов; учащийся — inProgress, не passed', () => {
     const ar = restore('abandoned', {
