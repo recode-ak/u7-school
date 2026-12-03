@@ -31,6 +31,7 @@ import { GetStreamPresenceUcDef } from './stream/uc/get-stream-presence.uc';
 import { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
 import { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
+import { ListStreamGroupExclusionsUcDef } from './stream/uc/list-stream-group-exclusions.uc';
 import { ListStreamGroupRecipientsUcDef } from './stream/uc/list-stream-group-recipients.uc';
 import { ListStreamMentorsUcDef } from './stream/uc/list-stream-mentors.uc';
 import { ListStreamsUcDef } from './stream/uc/list-streams.uc';
@@ -53,7 +54,7 @@ import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
 /**
- * Модуль потоков: поток (19 UC), студент (14 UC, Job бездействия), участник
+ * Модуль потоков: поток (20 UC), студент (14 UC, Job бездействия), участник
  * группы студентов (13 UC) и попытки ввода кодового слова.
  */
 export const StreamModuleDef = ModuleDef.define({
@@ -86,6 +87,7 @@ export const StreamModuleDef = ModuleDef.define({
     ListCourseMentorsUcDef,
     ListStreamMentorsUcDef,
     ListStreamGroupRecipientsUcDef,
+    ListStreamGroupExclusionsUcDef,
     ListAbandonmentRecipientsUcDef,
     EnrollStudentUcDef,
     CompleteStepUcDef,

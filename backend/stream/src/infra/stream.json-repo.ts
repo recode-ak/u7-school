@@ -27,6 +27,13 @@ export class StreamJsonRepo
     return row && StreamAr.restore(row);
   }
 
+  async findByIds(ids: readonly string[]): Promise<StreamAr[]> {
+    const wanted = new Set(ids);
+    return (await this.rows())
+      .filter((r) => wanted.has(r.uuid))
+      .map((r) => StreamAr.restore(r));
+  }
+
   async findAll(filter: StreamFilter = {}): Promise<StreamAr[]> {
     return (await this.rows())
       .filter(

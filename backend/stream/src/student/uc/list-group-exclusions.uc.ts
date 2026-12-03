@@ -11,6 +11,7 @@ import {
   type UnitOfWork,
   UseCaseFromDef,
 } from 'dmg-core/app';
+import { GroupFactsCollector } from '../../group-participant/group-facts.collector';
 import { GroupParticipantId } from '../../group-participant/group-participant-id';
 import type { StreamDeps } from '../../stream.module';
 
@@ -46,20 +47,15 @@ export class ListGroupExclusionsUc extends UseCaseFromDef<
       userId === undefined
         ? []
         : await this.resolve.students.findByUser(userId);
-    const schoolRoles =
-      userId === undefined ? [] : this.resolve.school.rolesOf(userId);
     const participant =
       userId === undefined
         ? undefined
         : await this.resolve.participants.findById(
             GroupParticipantId.of(this.resolve.schoolId, userId),
           );
-    const facts: GroupBasisFacts = {
-      schoolRoles,
-      // Тем потоков нет до появления поля темы (Ф6): выпускник — основание.
-      removedTopicStreamIds: new Set(),
-      admittedByOrganizer: participant?.isAdmittedByOrganizer() === true,
-    };
+    const facts: GroupBasisFacts = await new GroupFactsCollector(
+      this.resolve,
+    ).basis(userId, userRecords, participant);
     return ok({ left, userRecords, facts });
   }
 

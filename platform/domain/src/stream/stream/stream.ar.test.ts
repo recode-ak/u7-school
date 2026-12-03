@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import { StreamAr } from './stream.ar';
+import { type CreateStream, StreamAr } from './stream.ar';
 import { StreamEvents } from './stream.events';
 import {
   MENTOR,
@@ -18,6 +18,8 @@ import {
 import type { StreamState } from './stream.state';
 
 const NEW_STEP = '99999999-9999-4999-8999-999999999990';
+/** Срок удаления темы: готовый момент, его считает UC (П-2). */
+const REMOVE_AT = Date.UTC(2026, 5, 8, 19);
 
 const restore = (
   status: StreamState['status'],
@@ -65,6 +67,22 @@ describe('StreamAr.create', () => {
   });
 });
 
+// Тема, завершение и их следы ставят только переходы Ar: вход создания их не
+// принимает (тип `CreateStream`, Ф6 В1). Проверка — компилятором: лишнее
+// поле — ошибка, а `@ts-expect-error` без ошибки сам краснеет в `tsc`.
+describe('StreamAr.create — поля темы не принимает', () => {
+  it('completedAt, topic и topicRemovedAt во входе — ошибка типа', () => {
+    // @ts-expect-error — момент завершения ставит переход complete
+    const completed: CreateStream = { ...input, completedAt: T0 };
+    // @ts-expect-error — тему привязывает только attachTopic
+    const topic: CreateStream = { ...input, topic: { handle: 'h' } };
+    // @ts-expect-error — удаление темы фиксирует только markTopicRemoved
+    const removed: CreateStream = { ...input, topicRemovedAt: T0 };
+
+    expect([completed, topic, removed]).toHaveLength(3);
+  });
+});
+
 describe('StreamAr.activate', () => {
   it('enrollment → active, updatedAt и version обновлены', () => {
     const ar = restore('enrollment');
@@ -88,18 +106,25 @@ describe('StreamAr.activate', () => {
 });
 
 describe('StreamAr.complete', () => {
-  it('active → completed, событий нет (stream.completed не переносится)', () => {
+  it('active → completed: completedAt = at, version растёт, событие completed — только streamId', () => {
     const ar = restore('active');
-    expectOk(ar.complete(T1));
-    expect(ar.snapshot().status).toBe('completed');
-    expect(ar.pullEvents()).toEqual([]);
+    expectOk(ar.complete(T1, REMOVE_AT));
+    expect(ar.snapshot()).toEqual({
+      ...stored('completed', { completedAt: T1 }),
+      updatedAt: T1,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toEqual([
+      StreamEvents.completed.make({ streamId: STREAM }),
+    ]);
   });
 
   it.each(['enrollment', 'completed', 'archived'] as const)(
     'из %s — STREAM_NOT_ACTIVE',
     (status) => {
       expect(
-        expectErr(restore(status).complete(T1), 'STREAM_NOT_ACTIVE').kind,
+        expectErr(restore(status).complete(T1, REMOVE_AT), 'STREAM_NOT_ACTIVE')
+          .kind,
       ).toBe('conflict');
     },
   );

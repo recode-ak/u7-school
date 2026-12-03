@@ -12,6 +12,7 @@ import {
   REQ,
   STREAM,
   state,
+  T0,
 } from './stream-uc.fixture';
 
 // Перенос `api/stream/{activate,complete,archive}-stream-uc.test.ts`.
@@ -28,7 +29,8 @@ type Outcome = Result<unknown, Failure<'ACCESS_DENIED' | 'STREAM_NOT_FOUND'>>;
 
 let env: ReturnType<typeof makeEnv>;
 const activate = () => new ActivateStreamUc(env.deps, StreamModuleDef);
-const complete = () => new CompleteStreamUc(env.deps, StreamModuleDef);
+const complete = (deps = env.deps) =>
+  new CompleteStreamUc(deps, StreamModuleDef);
 const archive = () => new ArchiveStreamUc(env.deps, StreamModuleDef);
 const input = { streamId: STREAM };
 
@@ -97,13 +99,71 @@ describe('CompleteStreamUc', () => {
     expect(statusOf()).toBe('completed');
   });
 
-  it('из enrollment — STREAM_NOT_ACTIVE, ничего не записано', async () => {
+  it('из enrollment — STREAM_NOT_ACTIVE, ничего не записано, события нет', async () => {
     env.streams.seed(state('enrollment'));
 
     const res = await complete().handle(input, mentor, REQ);
 
     expect(expectErr(res, 'STREAM_NOT_ACTIVE').kind).toBe('conflict');
     expect(env.streams.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+  });
+});
+
+// Срок жизни темы (Ф6, П-2): UC переводит «через N дней» в начало дня школы
+// (`SchoolDay`, зона Asia/Oral = UTC+5), Ar получает готовый момент. T0 —
+// 2026-06-01 10:00 UTC, у школы это 15:00 того же дня.
+describe('CompleteStreamUc — тема потока', () => {
+  const HANDLE = '-1001234567890:42';
+  /** Начало 2026-06-08 по школе (T0 + 7 дней): 19:00 UTC накануне. */
+  const REMOVE_AT = Date.UTC(2026, 5, 7, 19);
+
+  beforeEach(() =>
+    env.streams.seed(state('active', { topic: { handle: HANDLE } })),
+  );
+
+  it('тема жива: completedAt — сейчас, topic.removeAt — начало дня школы через topicLifetimeDays', async () => {
+    expectOk(await complete().handle(input, mentor, REQ));
+
+    expect(env.streams.restoredOrThrow(STREAM).snapshot()).toMatchObject({
+      status: 'completed',
+      completedAt: T0,
+      topic: { handle: HANDLE, removeAt: REMOVE_AT },
+    });
+  });
+
+  it('срок берётся из настройки школы, а не зашит: 3 дня → начало 2026-06-04', async () => {
+    expectOk(
+      await complete({ ...env.deps, topicLifetimeDays: 3 }).handle(
+        input,
+        mentor,
+        REQ,
+      ),
+    );
+
+    expect(env.streams.restoredOrThrow(STREAM).snapshot().topic).toEqual({
+      handle: HANDLE,
+      removeAt: Date.UTC(2026, 5, 3, 19),
+    });
+  });
+
+  it('событие completed — только streamId, без срока и даты', async () => {
+    expectOk(await complete().handle(input, mentor, REQ));
+
+    expect(
+      env.ctx.published.map((event) => [event.name, event.payload]),
+    ).toEqual([['stream.stream.completed', { streamId: STREAM }]]);
+  });
+
+  it('потока без темы: completedAt записан, topic не появляется, событие всё равно публикуется', async () => {
+    env.streams.seed(state('active'));
+
+    expectOk(await complete().handle(input, mentor, REQ));
+
+    const saved = env.streams.restoredOrThrow(STREAM).snapshot();
+    expect(saved.completedAt).toBe(T0);
+    expect('topic' in saved).toBe(false);
+    expect(env.ctx.published).toHaveLength(1);
   });
 });
 

@@ -13,6 +13,7 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps } from '../../stream.module';
+import { GroupFactsCollector } from '../group-facts.collector';
 import { GroupParticipantId } from '../group-participant-id';
 
 type Input = ParsedInputOf<typeof AcceptGroupJoinUcDef>;
@@ -43,6 +44,7 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
   }
 
   protected async load({ userId }: Input) {
+    const collector = new GroupFactsCollector(this.resolve);
     const [participant, records] = await Promise.all([
       this.resolve.participants.findById(
         GroupParticipantId.of(this.resolve.schoolId, userId),
@@ -54,7 +56,7 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
         userId,
         participant,
         records,
-        facts: this.factsOf(userId),
+        facts: await collector.person(userId, records),
       },
     });
   }
@@ -88,14 +90,5 @@ export class AcceptGroupJoinUc extends UseCaseFromDef<
           at,
         )
       : ok(participant);
-  }
-
-  /** Роли школы вступившего: основание остаться в группе. */
-  private factsOf(userId: string): GroupPersonFacts {
-    return {
-      schoolRoles: this.resolve.school.rolesOf(userId),
-      // Тем потоков нет до появления поля темы (Ф6): выпускник — основание.
-      removedTopicStreamIds: new Set(),
-    };
   }
 }

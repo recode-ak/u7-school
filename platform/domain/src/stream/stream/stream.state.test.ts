@@ -81,6 +81,51 @@ describe('StreamState — поля', () => {
         valid: true,
       }),
     ),
+    {
+      title:
+        'старая запись без полей темы и завершения читается: этих ключей нет',
+      value: record,
+      valid: true,
+      output: (out) => {
+        expect('completedAt' in out).toBe(false);
+        expect('topic' in out).toBe(false);
+        expect('topicRemovedAt' in out).toBe(false);
+      },
+    },
+    {
+      title: 'принимает завершение и тему со сроком удаления',
+      value: {
+        ...record,
+        status: 'completed',
+        completedAt: Date.UTC(2026, 5, 2),
+        topic: { handle: '-100123:42', removeAt: Date.UTC(2026, 5, 9) },
+      },
+      valid: true,
+      output: (out) =>
+        expect(out.topic).toEqual({
+          handle: '-100123:42',
+          removeAt: Date.UTC(2026, 5, 9),
+        }),
+    },
+    {
+      title: 'принимает тему без срока: поток ещё идёт',
+      value: { ...record, topic: { handle: '-100123:42' } },
+      valid: true,
+    },
+    {
+      title: 'принимает момент удаления темы вместо самой темы',
+      value: {
+        ...record,
+        status: 'completed',
+        topicRemovedAt: Date.UTC(2026, 5, 9),
+      },
+      valid: true,
+      output: (out) => expect('topic' in out).toBe(false),
+    },
+    {
+      title: 'отклоняет тему без handle',
+      value: { ...record, topic: { removeAt: Date.UTC(2026, 5, 9) } },
+    },
     { title: 'отклоняет пустой заголовок', value: { ...record, title: '   ' } },
     {
       title: 'отклоняет пустое описание',

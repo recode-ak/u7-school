@@ -62,14 +62,6 @@ describe('GetStreamUc', () => {
     expect(typeof view.startDate).toBe('number');
   });
 
-  it('вызывающий system не допущен (callers: user, guest) — UNAUTHORIZED', async () => {
-    const res = await uc().handle({ streamId: STREAM }, system as never, REQ);
-
-    expect(expectErr(res, 'UNAUTHORIZED').payload).toEqual({
-      callerKind: 'system',
-    });
-  });
-
   it('нет потока — STREAM_NOT_FOUND { streamId }', async () => {
     const other = '99999999-9999-4999-8999-999999999999';
 

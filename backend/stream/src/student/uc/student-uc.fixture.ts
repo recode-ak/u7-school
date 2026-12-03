@@ -25,6 +25,7 @@ import {
   STREAM,
   state as streamState,
   T0,
+  TOPIC_LIFETIME_DAYS,
 } from '../../stream/uc/stream-uc.fixture';
 import { StudentRepoFake } from '../student.repo.fake';
 
@@ -140,6 +141,7 @@ export function makeEnv(at = T0) {
       groupInviteUrl: () => undefined,
     },
     schoolZone: SCHOOL_ZONE,
+    topicLifetimeDays: TOPIC_LIFETIME_DAYS,
   };
 
   const known = new Set<string>();

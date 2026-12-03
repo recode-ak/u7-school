@@ -15,5 +15,10 @@ export class StreamRepoFake
   }
 
   findById = async (uuid: string) => this.restored(uuid);
+  findByIds = async (ids: readonly string[]) =>
+    ids.flatMap((id: string) => {
+      const stream = this.restored(id);
+      return stream === undefined ? [] : [stream];
+    });
   findAll = this.unanswered<[filter?: StreamFilter], StreamAr[]>('findAll');
 }

@@ -1,7 +1,6 @@
 import {
   type GroupOutsiderCandidate,
   GroupOutsidersDqs,
-  type GroupPersonFacts,
   ListGroupOutsidersUcDef,
   type StreamModuleDef,
 } from '@u7-scl/domain/stream';
@@ -12,6 +11,7 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
+import { GroupFactsCollector } from '../group-facts.collector';
 
 type Input = ParsedInputOf<typeof ListGroupOutsidersUcDef>;
 type Loaded = { readonly candidates: readonly GroupOutsiderCandidate[] };
@@ -34,18 +34,15 @@ export class ListGroupOutsidersUc extends UseCaseFromDef<
 
   protected async load() {
     const outsiders = await this.resolve.participants.findOutsiders();
+    const collector = new GroupFactsCollector(this.resolve);
     const candidates: GroupOutsiderCandidate[] = [];
     for (const participant of outsiders) {
       const userId = participant.personId();
-      const facts: GroupPersonFacts = {
-        schoolRoles: this.resolve.school.rolesOf(userId),
-        // Тем потоков нет до появления поля темы (Ф6): выпускник — основание.
-        removedTopicStreamIds: new Set(),
-      };
+      const records = await this.resolve.students.findByUser(userId);
       candidates.push({
         participant,
-        records: await this.resolve.students.findByUser(userId),
-        facts,
+        records,
+        facts: await collector.person(userId, records),
       });
     }
     return ok({ candidates });

@@ -23,6 +23,7 @@ const MENTOR = '660e8400-e29b-41d4-a716-446655440002';
 const MODULE = '770e8400-e29b-41d4-a716-446655440003';
 const STEP = '33333333-3333-4333-8333-333333333333';
 const T0 = Date.UTC(2026, 5, 1, 10);
+const HANDLE = '-1001234567890:42';
 
 const snapshot = [
   {
@@ -98,6 +99,49 @@ describe('StreamJsonRepo — save и findById', () => {
   });
 });
 
+describe('StreamJsonRepo — тема и завершение (Ф6)', () => {
+  test('completedAt, topic со сроком и topicRemovedAt читаются из файла', async () => {
+    const completedAt = T0 + 2000;
+    const live = makeState({
+      status: 'completed',
+      completedAt,
+      topic: { handle: HANDLE, removeAt: T0 + 9000 },
+    });
+    const removed = makeState({
+      status: 'completed',
+      completedAt,
+      topicRemovedAt: T0 + 9000,
+    });
+    const repo = await repoWith('streams-topic-roundtrip.json', [
+      live,
+      removed,
+    ]);
+
+    expect((await repo.findById(live.uuid))?.snapshot()).toEqual(live);
+    expect((await repo.findById(removed.uuid))?.snapshot()).toEqual(removed);
+  });
+});
+
+describe('StreamJsonRepo — findByIds', () => {
+  test('отдаёт только найденные потоки; чужих id и пустого набора нет', async () => {
+    const [a, b, c] = [
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+    ];
+    const repo = await repoWith('streams-by-ids.json', [
+      makeState({ uuid: a }),
+      makeState({ uuid: b }),
+      makeState({ uuid: c }),
+    ]);
+
+    const found = await repo.findByIds([c, a, crypto.randomUUID()]);
+
+    expect(found.map((s) => s.uuid).sort()).toEqual([a, c].sort());
+    expect(await repo.findByIds([])).toEqual([]);
+  });
+});
+
 describe('StreamJsonRepo — версия (D-36)', () => {
   test('запись по устаревшей версии — VersionConflict', async () => {
     const repo = new StreamJsonRepo(filePath('streams-stale.json'));
@@ -146,6 +190,10 @@ describe('StreamJsonRepo — записи без version', () => {
       version: 0,
       status: 'active',
     });
+    // Поля темы и завершения необязательны: старый файл читается без миграции
+    expect(state).not.toHaveProperty('completedAt');
+    expect(state).not.toHaveProperty('topic');
+    expect(state).not.toHaveProperty('topicRemovedAt');
   });
 
   test('запись без version после перехода сохраняется с version 1, соседние записи целы', async () => {
@@ -159,7 +207,7 @@ describe('StreamJsonRepo — записи без version', () => {
 
     const loaded = await repo.findById(id);
     if (!loaded) throw new Error('поток не найден');
-    expectOk(loaded.complete(T0 + 5000));
+    expectOk(loaded.complete(T0 + 5000, T0 + 8 * 86_400_000));
     await repo.save(loaded);
 
     const rows = JSON.parse(await Bun.file(path).text()) as StreamState[];

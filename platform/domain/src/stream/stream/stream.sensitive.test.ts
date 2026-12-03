@@ -21,6 +21,11 @@ describe('stream: места с персональными данными пом
       path: 'telegramGroupInvite',
     },
     {
+      place: 'state: topic (в handle — id группы)',
+      schema: StreamState,
+      path: 'topic',
+    },
+    {
       place: 'enrollStudent: вход enrollmentKey',
       schema: EnrollStudentUcDef.input,
       path: 'enrollmentKey',

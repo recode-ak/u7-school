@@ -12,6 +12,7 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
+import { GroupFactsCollector } from '../group-facts.collector';
 import { GroupParticipantId } from '../group-participant-id';
 
 type Input = ParsedInputOf<typeof GetGroupInviteUcDef>;
@@ -46,12 +47,9 @@ export class GetGroupInviteUc extends UseCaseFromDef<
       ),
       this.resolve.students.findByUser(userId),
     ]);
-    const facts: GroupBasisFacts = {
-      schoolRoles: this.resolve.school.rolesOf(userId),
-      // Тем потоков нет до появления поля темы (Ф6): выпускник — основание.
-      removedTopicStreamIds: new Set(),
-      admittedByOrganizer: participant?.isAdmittedByOrganizer() === true,
-    };
+    const facts: GroupBasisFacts = await new GroupFactsCollector(
+      this.resolve,
+    ).basis(userId, records, participant);
     return ok({ records, facts });
   }
 

@@ -144,6 +144,8 @@ export class U7App {
       school: roster,
       // День старта потока — день школы: зона приходит из сборки.
       schoolZone: LocalZone.of(school.timeZone),
+      // Срок жизни темы завершённого потока — свойство школы (Ф6, В3).
+      topicLifetimeDays: school.topicLifetimeDays,
     });
 
     const startDelayMs = ports.jobStartDelayMs;
@@ -227,6 +229,7 @@ export class U7App {
       readonly schoolId: string;
       readonly school: StreamDeps['school'];
       readonly schoolZone: StreamDeps['schoolZone'];
+      readonly topicLifetimeDays: StreamDeps['topicLifetimeDays'];
     },
   ) {
     const factories: ModuleFactory<Identified>[] = [
@@ -265,6 +268,7 @@ export class U7App {
             schoolId: repos.schoolId,
             school: repos.school,
             schoolZone: repos.schoolZone,
+            topicLifetimeDays: repos.topicLifetimeDays,
           }),
       },
       {

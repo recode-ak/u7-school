@@ -1,5 +1,6 @@
 import {
   CompleteStreamUcDef,
+  SchoolDay,
   type StreamAr,
   StreamErrors,
   StreamMembersDqs,
@@ -28,8 +29,11 @@ export class CompleteStreamUc extends UseCaseFromDef<
   StreamUser,
   Fetched
 > {
+  private readonly day: SchoolDay;
+
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(CompleteStreamUcDef, deps, module);
+    this.day = new SchoolDay(deps.schoolZone);
   }
 
   protected async load({ streamId }: Input) {
@@ -45,8 +49,17 @@ export class CompleteStreamUc extends UseCaseFromDef<
     return ok({ students: new StreamMembersDqs(stream, students).facts() });
   }
 
+  /**
+   * Момент завершения — сейчас, срок удаления темы — начало дня школы через
+   * `topicLifetimeDays` (Ф6, П-2): тексты уведомлений называют дату, а не
+   * «через N дней», и от смены настройки она не меняется.
+   */
   protected async execute(_: Input, { stream }: Loaded, uow: UnitOfWork) {
-    const completed = stream.complete(this.now());
+    const at = this.now();
+    const completed = stream.complete(
+      at,
+      this.day.startOfDayAfter(at, this.resolve.topicLifetimeDays),
+    );
     if (!completed.ok) return completed;
     uow.register(stream, this.resolve.streams);
     return ok({});

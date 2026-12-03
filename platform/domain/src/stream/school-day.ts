@@ -39,6 +39,19 @@ function dayParts(
   return parts;
 }
 
+/**
+ * День `ГГГГ-ММ-ДД` через `days` календарных дней — арифметика по UTC-полуночи
+ * (переходы месяца и года, високосный февраль — самим `Date`). Вход не день —
+ * как есть: `dayOf` всегда отдаёт настоящий день.
+ */
+function shiftDay(day: string, days: number): string {
+  const parts = dayParts(day);
+  if (parts === undefined) return day;
+  return new Date(Date.UTC(parts.year, parts.month - 1, parts.date + days))
+    .toISOString()
+    .slice(0, 'YYYY-MM-DD'.length);
+}
+
 /** Вход дня школы: строка `ГГГГ-ММ-ДД`, проверенная по календарю. */
 export const SchoolDayVo = v.pipe(
   v.string(),
@@ -82,6 +95,23 @@ export class SchoolDay {
   /** День школы, в который попадает момент. */
   dayOf(at: Timestamp): string {
     return this.zone.formatInput(at).slice(0, 'YYYY-MM-DD'.length);
+  }
+
+  /**
+   * Начало дня школы через `days` календарных дней после дня момента (Ф6,
+   * П-2): срок жизни темы переводится в готовый момент удаления. День считает
+   * зона школы, а не UTC: 20:00 UTC у школы восточнее — уже следующий день.
+   */
+  startOfDayAfter(at: Timestamp, days: number): Timestamp {
+    const day = this.dayOf(at);
+    const target = shiftDay(day, days);
+    const start = this.startOf(target);
+    // День получен сдвигом настоящего дня, а не вводом человека: в зоне его нет
+    // только при дефекте зоны (смещение больше окна поиска) — ошибка сборки.
+    if (start === undefined) {
+      throw new Error(`SchoolDay: зона не знает дня ${target}`);
+    }
+    return start;
   }
 
   /**

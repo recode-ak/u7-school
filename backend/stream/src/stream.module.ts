@@ -33,6 +33,7 @@ import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
 import { GetStreamStepUc } from './stream/uc/get-stream-step.uc';
 import { ListAbandonmentRecipientsUc } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
+import { ListStreamGroupExclusionsUc } from './stream/uc/list-stream-group-exclusions.uc';
 import { ListStreamGroupRecipientsUc } from './stream/uc/list-stream-group-recipients.uc';
 import { ListStreamMentorsUc } from './stream/uc/list-stream-mentors.uc';
 import { ListStreamsUc } from './stream/uc/list-streams.uc';
@@ -73,7 +74,8 @@ export type SchoolRosterPort = {
  * Резолвер модуля: платформа (фасад `course` — в `facades`, вызываемый UC — в
  * `calls`), репозитории потоков, студентов, участников группы и попыток
  * кодового слова, школа приложения и её зона: день старта потока — день школы,
- * а не зона человека (ARC-14).
+ * а не зона человека (ARC-14). `topicLifetimeDays` — срок жизни темы
+ * завершённого потока в днях: его кладёт сборка школы (Ф6, В3).
  */
 export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
@@ -83,6 +85,7 @@ export type StreamDeps = ModuleDeps & {
   readonly schoolId: string;
   readonly school: SchoolRosterPort;
   readonly schoolZone: LocalZone;
+  readonly topicLifetimeDays: number;
 };
 
 /** Карта «Def → класс» модуля stream (API-05); ER нет, Job — обход бездействующих студентов. */
@@ -106,6 +109,7 @@ export const streamMap = {
     listCourseMentors: ListCourseMentorsUc,
     listStreamMentors: ListStreamMentorsUc,
     listStreamGroupRecipients: ListStreamGroupRecipientsUc,
+    listStreamGroupExclusions: ListStreamGroupExclusionsUc,
     listAbandonmentRecipients: ListAbandonmentRecipientsUc,
     enrollStudent: EnrollStudentUc,
     completeStep: CompleteStepUc,

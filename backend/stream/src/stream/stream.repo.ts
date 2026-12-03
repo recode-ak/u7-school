@@ -13,6 +13,9 @@ export type StreamRepo = Repository<StreamAr> & {
   /** Поток по UUID. */
   findById(uuid: string): Promise<StreamAr | undefined>;
 
+  /** Потоки по набору UUID: отсутствующие просто не попадают в ответ. */
+  findByIds(ids: readonly string[]): Promise<StreamAr[]>;
+
   /** Потоки по фильтру; без условий — все. */
   findAll(filter?: StreamFilter): Promise<StreamAr[]>;
 };

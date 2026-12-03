@@ -12,6 +12,8 @@ import {
   type Timestamp,
 } from 'dmg-core';
 import * as v from 'valibot';
+import { STUDENT_GROUP_KEY } from '../student-group.const';
+import type { StudentGroupKey } from '../student-group.types';
 import { StreamErrors } from './stream.errors';
 import { StreamEvents } from './stream.events';
 import { StreamState } from './stream.state';
@@ -100,10 +102,11 @@ type StreamEvent = EventsOf<typeof StreamArDef>;
 
 /**
  * Поток наружу: state без кодового слова — вместо него признак
- * `requiresEnrollmentKey`. Сам ключ проверяет только зачисление.
+ * `requiresEnrollmentKey`. Сам ключ проверяет только зачисление. Тема и момент
+ * её удаления наружу не отдаются (Ф6).
  */
 export const StreamView = v.object({
-  ...v.omit(StreamState, ['enrollmentKey']).entries,
+  ...v.omit(StreamState, ['enrollmentKey', 'topic', 'topicRemovedAt']).entries,
   requiresEnrollmentKey: F.boolean('Для зачисления нужно кодовое слово'),
 });
 
@@ -111,11 +114,31 @@ export type StreamView = v.InferOutput<typeof StreamView>;
 
 /**
  * Вход создания: поля state, которые задаёт вызывающий; статус — всегда набор.
+ * Следы темы и завершения ставит только переход Ar (Ф6).
  */
 export type CreateStream = Omit<
   StreamState,
-  'status' | 'createdAt' | 'updatedAt' | 'version'
+  | 'status'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'version'
+  | 'completedAt'
+  | 'topic'
+  | 'topicRemovedAt'
 >;
+
+/**
+ * Место темы потока в сообществе (Ф6): ключ группы студентов и ссылка на тему.
+ * Его читают реакция сообщества и уведомление в место; живой темы нет — нет и
+ * места.
+ */
+export type StreamTopicPlace = {
+  readonly community: StudentGroupKey;
+  readonly topic: string;
+};
+
+/** Исходы переходов темы: тот же вызов второй раз ничего не меняет. */
+type TopicChange = 'attached' | 'removed' | 'unchanged';
 
 /** Тексты потока: правятся, пока поток не в архиве. */
 const TEXT_FIELDS = [
@@ -416,13 +439,70 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
 
   /**
    * Состояние наружу: копия без кодового слова и момента его смены (внутренняя
-   * граница счёта попыток), с признаком наличия слова.
+   * граница счёта попыток), с признаком наличия слова. Тема и момент её
+   * удаления наружу не отдаются (Ф6): в handle — id группы.
    */
   override view(): StreamView {
-    const { enrollmentKey, enrollmentKeyChangedAt, ...rest } = structuredClone(
-      this.state,
-    );
+    const {
+      enrollmentKey,
+      enrollmentKeyChangedAt,
+      topic,
+      topicRemovedAt,
+      ...rest
+    } = structuredClone(this.state);
     return { ...rest, requiresEnrollmentKey: Boolean(enrollmentKey) };
+  }
+
+  /**
+   * Тема жива: ключ `topic` есть. Пишет его только `attachTopic`, стирают
+   * `releaseTopic` и `markTopicRemoved`.
+   */
+  hasLiveTopic(): boolean {
+    return this.state.topic !== undefined;
+  }
+
+  /**
+   * Потоку нужна тема: он в работе, темы нет и её ещё не удаляли. Повторный ER
+   * по факту `created` тему не создаёт.
+   */
+  wantsTopic(): boolean {
+    return (
+      this.state.topic === undefined &&
+      this.state.topicRemovedAt === undefined &&
+      this.isInProgress()
+    );
+  }
+
+  /** Тему удалил бот: основание `graduate` выпускников потока пропадает. */
+  isTopicRemoved(): boolean {
+    return this.state.topicRemovedAt !== undefined;
+  }
+
+  /** Ссылка на тему `<chat_id>:<thread_id>`; живой темы нет — нет. */
+  topicHandle(): string | undefined {
+    return this.state.topic?.handle;
+  }
+
+  /** Момент, с которого тему удаляет Job; нет темы или срока — нет. */
+  topicRemoveAt(): Timestamp | undefined {
+    return this.state.topic?.removeAt;
+  }
+
+  /**
+   * Пора ли удалять тему в момент `at`: срок записан и наступил. Статус не
+   * смотрим — после завершения поток может уйти в архив раньше срока.
+   */
+  isTopicDue(at: Timestamp): boolean {
+    const removeAt = this.topicRemoveAt();
+    return removeAt !== undefined && at >= removeAt;
+  }
+
+  /** Место живой темы в группе студентов; темы нет — нет и места. */
+  topicPlace(): StreamTopicPlace | undefined {
+    const topic = this.topicHandle();
+    return topic === undefined
+      ? undefined
+      : { community: STUDENT_GROUP_KEY, topic };
   }
 
   /** Можно ли заменить снимок контента: поток в наборе или идёт. */
@@ -444,11 +524,62 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.transition('activate', at, () => ok());
   }
 
-  /** Завершение: идёт → завершён. Исходы студентов проверяет правило. */
+  /**
+   * Завершение: идёт → завершён. Исходы студентов проверяет правило. `removeAt`
+   * — готовый момент, с которого Job удалит тему (его считает UC по сроку
+   * школы): при живой теме он записывается в `topic`. Событие `completed` — без
+   * срока и дня: их читают из состояния (Ф6, П-2).
+   */
   complete(
     at: Timestamp,
+    removeAt: Timestamp,
   ): Result<void, RejectOf<typeof StreamArDef, 'complete'>> {
-    return this.transition('complete', at, () => ok());
+    return this.transition('complete', at, (draft, emit) => {
+      draft.completedAt = at;
+      if (draft.topic !== undefined) draft.topic.removeAt = removeAt;
+      emit(StreamEvents.completed.make({ streamId: this.state.uuid }));
+      return ok();
+    });
+  }
+
+  /**
+   * Привязка темы (Ф6): `handle` пишет только ER создания потока. Тот же
+   * handle — `unchanged` без записи: повтор события ничего не меняет.
+   */
+  attachTopic(handle: string, at: Timestamp): Result<TopicChange, never> {
+    if (this.state.topic?.handle === handle) return ok('unchanged');
+    return this.change(at, (draft) => {
+      draft.topic = { handle };
+      return ok('attached');
+    });
+  }
+
+  /**
+   * Привязка снята без удаления (Ф6): тема принадлежит другому чату, удалять её
+   * нельзя. `topicRemovedAt` не ставится — выпускники остаются до пересмотра.
+   * События нет: внешнего эффекта не было.
+   */
+  releaseTopic(at: Timestamp): Result<void, never> {
+    if (this.state.topic === undefined) return ok();
+    return this.change(at, (draft) => {
+      delete draft.topic;
+      return ok();
+    });
+  }
+
+  /**
+   * Тему удалил бот (Ф6): тема стирается, ставится факт `topicRemovedAt`,
+   * событие `topicRemoved`. Повтор и поток без темы — `unchanged`: «удалённым»
+   * он не становится.
+   */
+  markTopicRemoved(at: Timestamp): Result<TopicChange, never> {
+    if (this.state.topic === undefined) return ok('unchanged');
+    return this.change(at, (draft, emit) => {
+      delete draft.topic;
+      draft.topicRemovedAt = at;
+      emit(StreamEvents.topicRemoved.make({ streamId: this.state.uuid }));
+      return ok('removed');
+    });
   }
 
   /** Архив: завершён → в архиве. */

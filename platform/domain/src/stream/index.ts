@@ -37,6 +37,8 @@ export * from './stream-group-recipients.dqs';
 export * from './stream-launch.dcs';
 export * from './stream-lesson-steps.dqs';
 export * from './stream-members.dqs';
+export * from './stream-topic-leavers.dqs';
+export type { TopicLeaverCandidate } from './stream-topic-leavers.types';
 export * from './student/job/inactivity-sweep.job';
 export * from './student/student.ar';
 export { StudentPolicy } from './student/student.policy';

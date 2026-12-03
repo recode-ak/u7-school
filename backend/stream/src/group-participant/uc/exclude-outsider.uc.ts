@@ -14,6 +14,7 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
+import { GroupFactsCollector } from '../group-facts.collector';
 
 type Input = ParsedInputOf<typeof ExcludeOutsiderUcDef>;
 
@@ -47,12 +48,9 @@ export class ExcludeOutsiderUc extends UseCaseFromDef<
       userId === undefined
         ? []
         : await this.resolve.students.findByUser(userId);
-    const facts: GroupPersonFacts = {
-      schoolRoles:
-        userId === undefined ? [] : this.resolve.school.rolesOf(userId),
-      // Тем потоков нет до появления поля темы (Ф6): выпускник — основание.
-      removedTopicStreamIds: new Set(),
-    };
+    const facts: GroupPersonFacts = await new GroupFactsCollector(
+      this.resolve,
+    ).person(userId, records);
     return ok({ participant, records, facts });
   }
 
