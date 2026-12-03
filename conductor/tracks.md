@@ -32,8 +32,3 @@
 
 - [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
 *Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
-
----
-
-- [x] **Track: Мастер создания и правка потока, группа студентов школы — роли школы, темы потоков, основания членства, заявки, пересмотр выпускников; фаза в `dmg-ui` — другой репо**
-*Link: [./tracks/streams-group-wizard_20261202/](./tracks/streams-group-wizard_20261202/)*

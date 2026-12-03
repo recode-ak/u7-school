@@ -20,7 +20,7 @@ import {
  * группы студентов или оставляет. Строки и право — домен
  * (`ListAlumniReviewUcDef`), выбор — состояние экрана.
  *
- * @see conductor/tracks/streams-group-wizard_20261202/slices/f7-ux.md
+ * @see platform/domain/docs/school.md §3 «Пересмотр выпускников»
  */
 export const AlumniReviewScreenDef = ScreenDef.define({
   name: 'alumniReview',
