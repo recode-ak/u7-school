@@ -70,6 +70,9 @@ export { StudyStalledNotificationDef } from './streams/manage-stream/study-stall
 export { NewStreamStoryDef } from './streams/new-stream/new-stream.story';
 export { StreamCreateScreenDef } from './streams/new-stream/stream-create.screen';
 export { StreamModulePickScreenDef } from './streams/new-stream/stream-module-pick.screen';
+export { AlumniReviewScreenDef } from './streams/review-alumni/alumni-review.screen';
+export { AlumniReviewDueNotificationDef } from './streams/review-alumni/alumni-review-due.notification';
+export { ReviewAlumniStoryDef } from './streams/review-alumni/review-alumni.story';
 export { GroupOutsidersScreenDef } from './streams/review-outsiders/group-outsiders.screen';
 export { ReviewOutsidersStoryDef } from './streams/review-outsiders/review-outsiders.story';
 export { STREAM_ENROLL_TEXTS } from './streams/shared/enroll-data';

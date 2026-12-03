@@ -16,6 +16,7 @@ export const ListAlumniReviewUcDef = UseCaseDef.define({
   description:
     'Выпускники, которым пора решить судьбу в группе студентов школы: последний выпуск и выбор «что дальше», давние первыми.',
   type: 'query',
+  visible: true,
   aggregate: StudentArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

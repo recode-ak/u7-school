@@ -1,4 +1,6 @@
 import {
+  AlumniReviewDueNotificationDef,
+  AlumniReviewScreenDef,
   CandidateNoticeNotificationDef,
   GroupJoinRequestNotificationDef,
   GroupOutsidersScreenDef,
@@ -185,6 +187,20 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./review-outsiders/group-outsiders.scode')
         ).GroupOutsidersScreenCode(),
+    ),
+    CodeLoader.screen(
+      AlumniReviewScreenDef,
+      async () =>
+        new (
+          await import('./review-alumni/alumni-review.scode')
+        ).AlumniReviewScreenCode(),
+    ),
+    CodeLoader.notification(
+      AlumniReviewDueNotificationDef,
+      async () =>
+        new (
+          await import('./review-alumni/alumni-review-due.ncode')
+        ).AlumniReviewDueNotificationCode(),
     ),
     CodeLoader.notification(
       GroupJoinRequestNotificationDef,

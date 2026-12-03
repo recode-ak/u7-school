@@ -23,6 +23,7 @@ import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group
 // Ф5.2: к `joined` и `left` добавлены `requested` и второй `left`
 // (участник группы), реакции `approve`, `decline` и `exclude` постороннего.
 // Ф6: реакция `exclude` на удаление темы потока — тем же путём, что и по студенту.
+// Ф7.3: реакция `exclude` на «Убрать» при пересмотре выпускников — тот же query.
 // Находим по имени, а не по месту: порядок записей манифеста тест не фиксирует.
 
 const signal = (name: string) =>
@@ -119,6 +120,17 @@ describe('манифест группы студентов — реакции', 
     });
   });
 
+  test('alumniRemovalExclusion: student.alumniRemoved → тот же список исключаемых студента → exclude; вход — запись из события', () => {
+    expect(reaction('alumniRemovalExclusion')).toMatchObject({
+      name: 'alumniRemovalExclusion',
+      event: StudentEvents.alumniRemoved,
+      uc: ListGroupExclusionsUcDef,
+      input: { studentId: 'studentId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    });
+  });
+
   test.each([
     [
       'groupJoinApproval',
@@ -152,10 +164,11 @@ describe('манифест группы студентов — реакции', 
     },
   );
 
-  test('реакций ровно шесть: две прежних по студенту, три по решениям организатора и одна по удалению темы потока', () => {
+  test('реакций ровно семь: две прежних по студенту, три по решениям организатора, по одной на удаление темы потока и на «Убрать» выпускника', () => {
     const reactions = OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions ?? [];
 
     expect(reactions.map((one) => one.name).toSorted()).toEqual([
+      'alumniRemovalExclusion',
       'groupJoinApproval',
       'groupJoinDecline',
       'outsiderExclusion',
@@ -213,6 +226,7 @@ describe('OPEN_SCHOOL_COMMUNITIES: объединение для графа', ()
         'groupJoinDecline',
         'outsiderExclusion',
         'topicRemovalExclusion',
+        'alumniRemovalExclusion',
       ].toSorted(),
     );
   });

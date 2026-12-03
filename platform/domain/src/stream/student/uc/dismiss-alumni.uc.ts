@@ -18,6 +18,7 @@ export const DismissAlumniUcDef = UseCaseDef.define({
   description:
     'Организатор школы убирает выбранных выпускников из группы студентов: основание выпускника снимается навсегда, окончательное решение — у записи.',
   type: 'command',
+  visible: true,
   aggregate: StudentArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

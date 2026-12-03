@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { REVIEW_TEXT_MAX_LENGTH } from '@u7-scl/domain/peer-review/contract';
+import { ALUMNI_REVIEW_BATCH } from '@u7-scl/domain/stream/contract';
 import {
+  AlumniReviewDueNotificationDef,
+  AlumniReviewScreenDef,
   CandidateNoticeNotificationDef,
   CourseCardScreenDef,
   CourseWishScreenDef,
@@ -258,6 +261,11 @@ describe('снимки примеров экранов набора', () => {
     [GroupOutsidersScreenDef, 'list'],
     [GroupOutsidersScreenDef, 'empty'],
     [GroupOutsidersScreenDef, 'long'],
+    [AlumniReviewScreenDef, 'list'],
+    [AlumniReviewScreenDef, 'selected'],
+    [AlumniReviewScreenDef, 'empty'],
+    [AlumniReviewScreenDef, 'full'],
+    [AlumniReviewScreenDef, 'long'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -306,6 +314,9 @@ describe('снимки примеров уведомлений набора', ()
     [StudentGroupLeftNotificationDef, 'noName'],
     [StudentGroupLeftNotificationDef, 'long'],
     [StudentGroupLeftNotificationDef, 'markdown'],
+    [AlumniReviewDueNotificationDef, 'review'],
+    [AlumniReviewDueNotificationDef, 'one'],
+    [AlumniReviewDueNotificationDef, 'many'],
     [StreamTopicFinishedNotificationDef, 'finished'],
     [StreamTopicFinishedNotificationDef, 'long'],
     [StreamTopicFinishedNotificationDef, 'markdown'],
@@ -382,6 +393,67 @@ describe('группа студентов (Ф5.2) — примеры и точе
     ).toBe(
       '🙋 Заявка в группу студентов.\nОснования войти нет — нужно решение.',
     );
+  });
+});
+
+describe('пересмотр выпускников (Ф7.3) — примеры и точечные проверки', () => {
+  const labelsOf = async (example: string) =>
+    optionsOf(await composed(AlumniReviewScreenDef, example)).map(
+      (option) => option.label,
+    );
+
+  test('уведомление «Пора пересмотреть выпускников», пример «review»: тексты ux дословно', () => {
+    expect(
+      preview().notification(AlumniReviewDueNotificationDef, 'review'),
+    ).toBe(
+      '🎓 Пора пересмотреть выпускников\n\nВыпускников на пересмотр: 2.\n\nРеши, кто остаётся в группе студентов.',
+    );
+  });
+
+  test('уведомление, примеры «one» и «many»: число без склонения', () => {
+    expect(
+      preview().notification(AlumniReviewDueNotificationDef, 'one'),
+    ).toContain('Выпускников на пересмотр: 1.');
+    expect(
+      preview().notification(AlumniReviewDueNotificationDef, 'many'),
+    ).toContain('Выпускников на пересмотр: 12.');
+  });
+
+  test('экран, пример «selected»: у строк выпуск и выбор, действия над выбранными, «Отметить всех» и выход; пояснение внизу', async () => {
+    const text = await preview().screen(AlumniReviewScreenDef, 'selected');
+
+    expect(text).toContain('🎓 Пересмотр выпускников');
+    expect(text).toContain('выпуск ');
+    expect(text).toContain('выбор: «');
+    expect(text).toContain('«Оставить» — бот спросит снова через 6 мес.');
+    expect(await labelsOf('selected')).toEqual(
+      expect.arrayContaining([
+        '🚪 Убрать выбранных',
+        '✅ Оставить выбранных',
+        '☑️ Отметить всех',
+        '↩️ Главное меню',
+      ]),
+    );
+  });
+
+  test('экран, пример «empty»: «✅ Выпускников для пересмотра нет.», действий над выбранными нет, выход остался', async () => {
+    const text = await preview().screen(AlumniReviewScreenDef, 'empty');
+    const labels = await labelsOf('empty');
+
+    expect(text).toContain('✅ Выпускников для пересмотра нет.');
+    expect(text).not.toContain('Убрать выбранных');
+    expect(text).not.toContain('Оставить');
+    expect(labels).toContain('↩️ Главное меню');
+    expect(labels.join('|')).not.toContain('Убрать выбранных');
+    expect(labels.join('|')).not.toContain('Оставить выбранных');
+  });
+
+  test('экран, пример «full» — полная пачка: двадцать строк выпускников в одном сообщении (П-9)', async () => {
+    const text = await preview().screen(AlumniReviewScreenDef, 'full');
+
+    expect(
+      text.split('\n').filter((line) => line.startsWith('— ')),
+    ).toHaveLength(ALUMNI_REVIEW_BATCH);
   });
 });
 

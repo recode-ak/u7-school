@@ -100,14 +100,14 @@ describe('StreamModuleDef — состав', () => {
     expect(GetGroupInviteUcDef.visible).toBe(true);
   });
 
-  // `visible: true` (UI-11) — вместе с экраном пересмотра (Ф7.3), как у Ф5.1–Ф5.2
-  it('пересмотр выпускников (Ф7.1): query и две команды доступны пользователю', () => {
+  it('пересмотр выпускников (Ф7): query и две команды доступны пользователю и видны UI (UI-11)', () => {
     for (const def of [
       contract.ListAlumniReviewUcDef,
       contract.DismissAlumniUcDef,
       contract.KeepAlumniUcDef,
     ]) {
       expect(def.callers).toEqual(['user']);
+      expect(def.visible).toBe(true);
     }
   });
 

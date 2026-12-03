@@ -149,10 +149,11 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] Job ежедневно, «раз за срок» — агрегат-часы на школу и метка вопроса; одно уведомление организаторам, пустое не уходит
     - [x] «Убрать» / «Оставить» — отметка на записях студента, `GroupBasesDqs` — `holdsAlumniBasis()`; в списке все, у кого основание только от выпуска
     - [x] экран — выбор состоянием и `toggle` (образец пакета «Выполнить выбранные»), без действий строки (UI-38)
-- [ ] Task: Red (`dmg-test-designer` Sonnet): уведомление раз за срок; «Убрать» снимает основание и исключает; «Оставить» продлевает до следующего срока
-- [ ] Task: Реализация (flash; экран — Sonnet)
+- [x] Task: Red (`dmg-test-designer` Sonnet): уведомление раз за срок; «Убрать» снимает основание и исключает; «Оставить» продлевает до следующего срока
+- [x] Task: Реализация (flash; экран — Sonnet) — red по под-срезам (у каждого свой, копия в scratchpad, сверка `cmp` после автора)
     - [x] Ф7.1 «решение организатора, срок, три UC»: red Sonnet `high` (70 red, 14 файлов, удалений нет), реализация flash `sgw-F71-api` $0.16, круг один; оркестратор: у `listAlumniReview`/`dismissAlumni`/`keepAlumni` снят `visible: true` (UI-11 без экрана) — вернуть с экраном Ф7.3 вместе с проверкой в `stream.module.student.test.ts`; `docs:check` — ID `dmg-ui` в строке Ф6 плана заменён ссылкой; check 5418 pass, граф 419/667
     - [x] Ф7.2 «круг пересмотра и Job»: red Sonnet `high` (5 новых файлов, 3 перечисления, удалений нет; проверка проходимости — временная реализация в копии репо), реализация flash `sgw-F72-api` $0.11, круг один; ключ сборки `groupReviews` (`reviews` занят peer-review); новый файл `streams/group-reviews.json` — к `dmg-data-keeper` Ф8; check 5453 pass, граф 422/669
+    - [x] Ф7.3 «уведомление, экран, исключение, e2e»: red Sonnet `high` (6 новых файлов + фикстура мира экрана, 4 перечисления, удалений нет; e2e 6 сценариев В14/П-6), реализация `dmg-ui-author` Sonnet — реакция `alumniRemovalExclusion` (одна запись манифеста, flash не запускался), уведомление `alumniReviewDue`, сторис `reviewAlumni`, экран `alumniReview` (действующий выбор — пересечение с данными, П-6), `visible: true` у трёх UC возвращён, +8 снимков; круг один, red не тронут (`cmp`); check 5513 pass, граф 429/681
 - [ ] Task: Ревью (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7: Пересмотр выпускников' (Protocol in workflow.md)
 

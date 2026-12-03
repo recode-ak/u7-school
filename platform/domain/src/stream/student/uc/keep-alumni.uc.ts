@@ -16,6 +16,7 @@ export const KeepAlumniUcDef = UseCaseDef.define({
   description:
     'Организатор школы оставляет выбранных выпускников в группе студентов; срок следующего пересмотра считается от этого решения.',
   type: 'command',
+  visible: true,
   aggregate: StudentArDef,
   callers: ['user'],
   policy: GroupParticipantPolicy.rules.canDecide,

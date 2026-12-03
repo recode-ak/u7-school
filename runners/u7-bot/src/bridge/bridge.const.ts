@@ -1,4 +1,5 @@
 import {
+  AlumniReviewScreenDef,
   CourseCardScreenDef,
   CourseWishScreenDef,
   ModuleWishScreenDef,
@@ -157,6 +158,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
   [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StreamEnrolledScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(AlumniReviewScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**

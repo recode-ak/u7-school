@@ -130,5 +130,16 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     },
+    {
+      name: 'alumniRemovalExclusion',
+      label: 'Исключить выпускника после «Убрать»',
+      description:
+        'Организатор убрал выпускника при пересмотре — если у человека не осталось оснований, его исключают из группы студентов. У человека может быть две записи-выпускника: повтор безвреден, исключение идемпотентно. Сбой Telegram — недоставка, команда домена остаётся выполненной.',
+      event: StudentEvents.alumniRemoved,
+      uc: ListGroupExclusionsUcDef,
+      input: { studentId: 'studentId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    },
   ],
 };

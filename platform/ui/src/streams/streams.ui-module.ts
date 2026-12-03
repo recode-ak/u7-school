@@ -20,6 +20,9 @@ import { StudyStalledNotificationDef } from './manage-stream/study-stalled.notif
 import { NewStreamStoryDef } from './new-stream/new-stream.story';
 import { StreamCreateScreenDef } from './new-stream/stream-create.screen';
 import { StreamModulePickScreenDef } from './new-stream/stream-module-pick.screen';
+import { AlumniReviewScreenDef } from './review-alumni/alumni-review.screen';
+import { AlumniReviewDueNotificationDef } from './review-alumni/alumni-review-due.notification';
+import { ReviewAlumniStoryDef } from './review-alumni/review-alumni.story';
 import { GroupOutsidersScreenDef } from './review-outsiders/group-outsiders.screen';
 import { ReviewOutsidersStoryDef } from './review-outsiders/review-outsiders.story';
 import { GroupJoinRequestNotificationDef } from './student-group/group-join-request.notification';
@@ -57,6 +60,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamNextScreenDef,
     GroupRequestScreenDef,
     GroupOutsidersScreenDef,
+    AlumniReviewScreenDef,
     // gen:screens
   ],
   stories: [
@@ -68,6 +72,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     ChooseNextStoryDef,
     DecideGroupJoinStoryDef,
     ReviewOutsidersStoryDef,
+    ReviewAlumniStoryDef,
     // gen:stories
   ],
   notifications: [
@@ -80,6 +85,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     GroupJoinRequestNotificationDef,
     StreamTopicFinishedNotificationDef,
     StreamCompletedNotificationDef,
+    AlumniReviewDueNotificationDef,
     // gen:notifications
   ],
 });
