@@ -10,6 +10,7 @@ import {
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
@@ -18,6 +19,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
+import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { StreamCardFields } from '../shared/stream-data';
 import {
@@ -61,6 +63,7 @@ const CARD = {
   canArchive: false,
   canEditDescription: false,
   canEditEnrollment: false,
+  canChooseNext: false,
   version: 3,
 } as const;
 
@@ -90,6 +93,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     ListScopeFactsUcDef,
     GetActiveStudentUcDef,
     GetStreamEnrollmentKeyUcDef,
+    GetStudentInStreamUcDef,
   ],
   data: v.object(StreamCardFields),
   actions: {
@@ -115,6 +119,13 @@ export const StreamCardScreenDef = ScreenDef.define({
       description: 'Отзывы участников потока.',
       hint: 'Что участники потока пишут друг о друге',
       to: (): readonly AnyScreenDef[] => [ScopeReviewsScreenDef],
+    },
+    chooseNext: {
+      label: '🤔 Что дальше?',
+      description:
+        'Открывает выбор выпускника: учиться дальше, повторить модуль или пока не решать.',
+      hint: 'Скажи, что планируешь после потока',
+      to: (): readonly AnyScreenDef[] => [StreamNextScreenDef],
     },
     enroll: {
       label: '📝 Записаться',
@@ -248,6 +259,17 @@ export const StreamCardScreenDef = ScreenDef.define({
         isEnrolling: true,
         activeStreamId: STREAM,
         activeStudentId: STUDENT_RECORD,
+      },
+    },
+    graduate: {
+      label: 'Выпускник потока',
+      description:
+        'Завершённая запись этого потока: доступна «🤔 Что дальше?»; живой записи нет, набор закрыт.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        statusLabel: '🟢 Завершён',
+        canChooseNext: true,
       },
     },
     otherStream: {

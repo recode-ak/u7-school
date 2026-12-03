@@ -28,6 +28,8 @@ const {
   NOT_ENROLLED,
   NOT_STUDYING,
   NOT_COMPLETABLE,
+  NOT_COMPLETED,
+  NEXT_NOT_ALLOWED,
   STEP_ALREADY_ISSUED,
   STEP_NOT_ISSUED,
 } = StudentErrors;
@@ -91,6 +93,10 @@ export const StudentArDef = AggregateDef.define({
 
 export type StudentError = ErrorsOf<typeof StudentArDef>;
 type StudentEvent = EventsOf<typeof StudentArDef>;
+/** Пожелание выпускника о следующем шаге обучения. */
+type NextPreference = NonNullable<
+  StudentState['completionDetails']
+>['nextPreference'];
 
 /**
  * Студент наружу: state без маркеров уведомлений плюс ответы вопросов агрегата.
@@ -388,6 +394,39 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       draft.completionDetails = { nextPreference: 'undecided' };
       emit(StudentEvents.completed.make({ ...this.ref(), moduleId, outcome }));
       return ok();
+    });
+  }
+
+  /**
+   * Выбор «что дальше» (Р-20): только у завершённой записи (`NOT_COMPLETED`),
+   * «дальше» — только у прошедшего (`NEXT_NOT_ALLOWED`). Тот же выбор —
+   * `unchanged` без записи, версии и события; иначе — запись и событие
+   * `nextPreferenceChosen` (его читает пересчёт оснований группы).
+   */
+  choosePreference(
+    preference: NextPreference,
+    at: Timestamp,
+  ): Result<
+    'changed' | 'unchanged',
+    ErrorOf<typeof NOT_COMPLETED> | ErrorOf<typeof NEXT_NOT_ALLOWED>
+  > {
+    if (!this.isGraduate()) return NOT_COMPLETED.err();
+    // Завершённая запись без `isPassed()` — `not_advanced`
+    if (!this.isPassed() && preference === 'wants_next') {
+      return NEXT_NOT_ALLOWED.err();
+    }
+    // Запись без completionDetails (старые данные, D-36) читается как «не решил»
+    const current = this.state.completionDetails?.nextPreference ?? 'undecided';
+    if (current === preference) return ok('unchanged');
+    return this.change(at, (draft, emit) => {
+      draft.completionDetails = { nextPreference: preference };
+      emit(
+        StudentEvents.nextPreferenceChosen.make({
+          ...this.ref(),
+          preference,
+        }),
+      );
+      return ok('changed');
     });
   }
 

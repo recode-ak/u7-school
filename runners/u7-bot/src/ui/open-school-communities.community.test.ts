@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   AcceptGroupJoinUcDef,
+  ListGroupExclusionsUcDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
@@ -31,11 +32,28 @@ describe('манифест группы студентов', () => {
     expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.signals).toHaveLength(2);
   });
 
+  test('реакций две: studentExclusion (уход) и studentPreferenceExclusion (смена выбора «что дальше»)', () => {
+    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions).toHaveLength(2);
+    expect(
+      OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.map((one) => one.name),
+    ).toEqual(['studentExclusion', 'studentPreferenceExclusion']);
+  });
+
   test('реакция studentExclusion: student.abandoned → список исключаемых → exclude группы студентов', () => {
-    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions).toHaveLength(1);
     expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.[0]).toMatchObject({
       name: 'studentExclusion',
       event: StudentEvents.abandoned,
+      input: { studentId: 'studentId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    });
+  });
+
+  test('реакция studentPreferenceExclusion: student.nextPreferenceChosen → тот же UC и вход → тот же exclude и цели', () => {
+    expect(OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY.reactions?.[1]).toMatchObject({
+      name: 'studentPreferenceExclusion',
+      event: StudentEvents.nextPreferenceChosen,
+      uc: ListGroupExclusionsUcDef,
       input: { studentId: 'studentId' },
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
@@ -82,6 +100,7 @@ describe('OPEN_SCHOOL_COMMUNITIES: объединение для графа', ()
       'studentJoined',
       'studentLeft',
       'studentExclusion',
+      'studentPreferenceExclusion',
     ]);
   });
 });

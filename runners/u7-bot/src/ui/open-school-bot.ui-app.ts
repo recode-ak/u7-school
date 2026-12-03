@@ -3,6 +3,7 @@ import {
   BrowseCoursesStoryDef,
   BrowseStreamsStoryDef,
   CandidateNoticeNotificationDef,
+  ChooseNextStoryDef,
   CourseCardScreenDef,
   EnrollInStreamStoryDef,
   ExploreSchoolStoryDef,
@@ -50,6 +51,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     NewStreamStoryDef,
     WriteReviewsStoryDef,
     ReadScopeReviewsStoryDef,
+    ChooseNextStoryDef,
   ],
   notifications: [
     WishInvitedNotificationDef,

@@ -29,6 +29,20 @@ export const StudentEvents = EventDef.define('stream.student', {
       outcome: F.picklist(['advanced', 'not_advanced'], 'исхода завершения'),
     }),
   },
+  nextPreferenceChosen: {
+    label: 'Студент выбрал, что дальше',
+    description:
+      'Выпускник потока выбрал или сменил пожелание о следующем шаге обучения (дальше, повторить, не решил). Потребитель — пересчёт оснований членства в группе студентов.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      preference: F.picklist(
+        ['wants_next', 'wants_repeat', 'undecided'],
+        'пожелания о следующем шаге обучения',
+      ),
+    }),
+  },
   abandoned: {
     label: 'Студент снят с учёбы',
     description:

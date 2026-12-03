@@ -1,6 +1,8 @@
 import { UiModuleDef } from 'dmg-ui';
 import { BrowseStreamsStoryDef } from './browse-streams/browse-streams.story';
 import { StreamCatalogScreenDef } from './browse-streams/stream-catalog.screen';
+import { ChooseNextStoryDef } from './choose-next/choose-next.story';
+import { StreamNextScreenDef } from './choose-next/stream-next.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
 import { StreamEnrollScreenDef } from './enroll-in-stream/stream-enroll.screen';
 import { StreamEnrolledScreenDef } from './enroll-in-stream/stream-enrolled.screen';
@@ -45,6 +47,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     RemoveCandidateScreenDef,
     StreamModulePickScreenDef,
     StreamCreateScreenDef,
+    StreamNextScreenDef,
     // gen:screens
   ],
   stories: [
@@ -53,6 +56,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     EnrollInStreamStoryDef,
     ManageStreamStoryDef,
     NewStreamStoryDef,
+    ChooseNextStoryDef,
     // gen:stories
   ],
   notifications: [

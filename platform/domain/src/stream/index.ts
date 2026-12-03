@@ -7,6 +7,7 @@ export type { ModuleCourses } from './course-mentors.types';
 export * from './group-bases.dqs';
 export * from './group-exclusions.dqs';
 export * from './outsider-watch.dcs';
+export * from './own-student.dqs';
 export * from './passed-modules.dqs';
 export * from './school-day';
 export * from './school-student.dqs';

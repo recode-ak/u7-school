@@ -377,6 +377,149 @@ describe('StudentAr — основания группы (Р-10)', () => {
   );
 });
 
+describe('StudentAr.choosePreference — «что дальше?» выпускника (Р-20)', () => {
+  type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
+
+  /** Завершённая запись с выбором `preference` (так её оставляет `complete`: `undecided`). */
+  const graduate = (
+    status: 'advanced' | 'not_advanced',
+    preference: Preference = 'undecided',
+  ) => restore(status, { completionDetails: { nextPreference: preference } });
+
+  it.each(['enrolled', 'active', 'abandoned'] as const)(
+    'из %s — STUDENT_NOT_COMPLETED, состояние и события не меняются',
+    (status) => {
+      const ar = restore(status);
+
+      const error = expectErr(
+        ar.choosePreference('wants_repeat', T1),
+        'STUDENT_NOT_COMPLETED',
+      );
+
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status));
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('у незавершённой записи «дальше» — тоже STUDENT_NOT_COMPLETED: статус проверяется раньше исхода выбора', () => {
+    const ar = restore('active');
+
+    expectErr(ar.choosePreference('wants_next', T1), 'STUDENT_NOT_COMPLETED');
+  });
+
+  it('not_advanced + wants_next — STUDENT_NEXT_NOT_ALLOWED, запрет закреплён: ячейка не записывается и не даёт «хочет продолжить»', () => {
+    const ar = graduate('not_advanced');
+
+    const error = expectErr(
+      ar.choosePreference('wants_next', T1),
+      'STUDENT_NEXT_NOT_ALLOWED',
+    );
+
+    expect(error.kind).toBe('conflict');
+    expect(ar.snapshot()).toEqual(
+      stored('not_advanced', {
+        completionDetails: { nextPreference: 'undecided' },
+      }),
+    );
+    expect(ar.wantsToContinue()).toBe(false);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('not_advanced + wants_next отказывает и при уже выбранном «повторить»: прежний выбор не затёрт', () => {
+    const ar = graduate('not_advanced', 'wants_repeat');
+
+    expectErr(
+      ar.choosePreference('wants_next', T1),
+      'STUDENT_NEXT_NOT_ALLOWED',
+    );
+
+    expect(ar.snapshot().completionDetails).toEqual({
+      nextPreference: 'wants_repeat',
+    });
+  });
+
+  it.each([
+    ['advanced', 'undecided', 'wants_next'],
+    ['advanced', 'undecided', 'wants_repeat'],
+    ['advanced', 'wants_next', 'wants_repeat'],
+    ['advanced', 'wants_next', 'undecided'],
+    ['not_advanced', 'undecided', 'wants_repeat'],
+    ['not_advanced', 'wants_repeat', 'undecided'],
+  ] as const)(
+    '%s: выбор %s → %s — changed, версия растёт, событие nextPreferenceChosen',
+    (status, from, to) => {
+      const ar = graduate(status, from);
+
+      expect(expectOk(ar.choosePreference(to, T1))).toBe('changed');
+
+      expect(ar.snapshot()).toMatchObject({
+        status,
+        completionDetails: { nextPreference: to },
+        updatedAt: T1,
+        version: 1,
+      });
+      expect(ar.pullEvents()).toEqual([
+        StudentEvents.nextPreferenceChosen.make({
+          studentId: STUDENT,
+          userId: USER,
+          streamId: STREAM,
+          preference: to,
+        }),
+      ]);
+    },
+  );
+
+  it.each([
+    ['advanced', 'wants_next'],
+    ['advanced', 'wants_repeat'],
+    ['advanced', 'undecided'],
+    ['not_advanced', 'wants_repeat'],
+    ['not_advanced', 'undecided'],
+  ] as const)(
+    '%s: то же значение %s — unchanged: без события, записи и роста версии',
+    (status, preference) => {
+      const ar = graduate(status, preference);
+
+      expect(expectOk(ar.choosePreference(preference, T1))).toBe('unchanged');
+
+      expect(ar.snapshot()).toEqual(
+        stored(status, { completionDetails: { nextPreference: preference } }),
+      );
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it.each(['advanced', 'not_advanced'] as const)(
+    '%s без completionDetails (legacy): «повторить» — changed, выбор записан',
+    (status) => {
+      const ar = restore(status);
+
+      expect(expectOk(ar.choosePreference('wants_repeat', T1))).toBe('changed');
+
+      expect(ar.snapshot().completionDetails).toEqual({
+        nextPreference: 'wants_repeat',
+      });
+      expect(ar.wantsToContinue()).toBe(true);
+    },
+  );
+
+  it.each([
+    ['advanced', 'undecided', 'wants_next'],
+    ['advanced', 'wants_repeat', 'undecided'],
+    ['not_advanced', 'undecided', 'wants_repeat'],
+  ] as const)(
+    '%s: после выбора %s → %s вопрос wantsToContinue() отражает новое значение',
+    (status, from, to) => {
+      const ar = graduate(status, from);
+
+      expectOk(ar.choosePreference(to, T1));
+
+      expect(ar.wantsToContinue()).toBe(to !== 'undecided');
+    },
+  );
+});
+
 describe('StudentAr.view', () => {
   it('state без notices плюс ответы вопросов; учащийся — inProgress, не passed', () => {
     const ar = restore('abandoned', {

@@ -5,6 +5,7 @@ import {
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
@@ -16,6 +17,7 @@ import {
   StreamDetailsScreenDef,
   StreamEnrollScreenDef,
   StreamLeftScreenDef,
+  StreamNextScreenDef,
   StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -76,6 +78,10 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       done: ({ params }) =>
         ScopeReviewsScreenDef.at({ streamId: params.streamId, page: 0 }),
     },
+    chooseNext: {
+      done: ({ params }) =>
+        StreamNextScreenDef.at({ streamId: params.streamId }),
+    },
     enroll: {
       done: ({ params }) =>
         StreamEnrollScreenDef.at({ streamId: params.streamId, attempts: 0 }),
@@ -135,6 +141,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   > = {
     reviews: ({ data }) =>
       data.hasReviews ? Availability.yes() : Availability.hidden(),
+    chooseNext: ({ data }) => Visible.when(data.canChooseNext),
     enroll: ({ params, data }) => {
       if (data.canManage || data.activeStreamId === params.streamId) {
         return Availability.hidden();
@@ -189,6 +196,9 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const module = await read(GetModuleUcDef, { moduleId: value.moduleId });
     const facts = await read(ListScopeFactsUcDef, { scopeId: params.streamId });
     const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
+    const own = await read(GetStudentInStreamUcDef, {
+      streamId: params.streamId,
+    });
 
     const canSeeKey = value.canEditDescription || value.canEditEnrollment;
     const key = canSeeKey
@@ -205,6 +215,10 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       active.ok && active.value.student?.streamId === params.streamId
         ? active.value.student.uuid
         : undefined;
+
+    // Выбор «что дальше» — у завершённой записи этого потока; отказ чтения — как «записи нет».
+    const canChooseNext =
+      own.ok && own.value.student?.outcome.category === 'completed';
 
     return ok({
       title: value.title,
@@ -234,6 +248,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       canActivate: value.canActivate,
       canComplete: value.canComplete,
       canArchive: value.canArchive,
+      canChooseNext,
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
     });

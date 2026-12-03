@@ -24,7 +24,7 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов и записи, `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` с переходом на карточку, `newStream` с переходом на карточку, `writeReviews` без связей', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` с переходом на карточку, `newStream` с переходом на карточку, `writeReviews` без связей', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -48,6 +48,7 @@ describe('дерево приложения `openSchoolBot`', () => {
     expect(card?.children.map((child) => child.name)).toEqual([
       'readScopeReviews',
       'enrollInStream',
+      'chooseNext',
     ]);
     const reviews = card?.children[0];
     expect(reviews?.children.map((child) => child.name)).toEqual([
@@ -57,6 +58,9 @@ describe('дерево приложения `openSchoolBot`', () => {
     const enroll = card?.children[1];
     expect(enroll?.children.map((child) => child.name)).toEqual(['viewStream']);
     expect(enroll?.children[0]?.again).toBe(true);
+    const next = card?.children[2];
+    expect(next?.children.map((child) => child.name)).toEqual(['viewStream']);
+    expect(next?.children[0]?.again).toBe(true);
     expect(roots[1]?.children.map((child) => child.name)).toEqual([
       'wishCourse',
       'wishModule',

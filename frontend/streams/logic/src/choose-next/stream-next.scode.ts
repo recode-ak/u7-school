@@ -1,0 +1,131 @@
+import {
+  GetStreamUcDef,
+  GetStudentInStreamUcDef,
+  StudentErrors,
+} from '@u7-scl/domain/stream/contract';
+import {
+  STREAM_NEXT_TEXTS,
+  StreamCardScreenDef,
+  StreamNextScreenDef,
+} from '@u7-scl/ui';
+import { type DomainError, ok, type Result } from 'dmg-core';
+import {
+  type ActionSteps,
+  Availability,
+  type AvailabilityFns,
+  type DataOf,
+  type LoadContext,
+  ScreenCode,
+  type Transition,
+} from 'dmg-ui';
+import type { StreamsSubject } from '../shared/streams-subject';
+
+type Next = typeof StreamNextScreenDef;
+
+type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
+
+/** Тот же адрес — экран остаётся и перечитывает данные. */
+const stay = ({
+  params,
+}: {
+  readonly params: { readonly streamId: string };
+}): Transition => StreamNextScreenDef.at({ streamId: params.streamId });
+
+/** Шаг выбора: литерал ставит код, человек его не вводит. */
+const choose = (preference: Preference) => ({
+  command: ({
+    params,
+  }: {
+    readonly params: { readonly streamId: string };
+  }) => ({
+    streamId: params.streamId,
+    preference,
+  }),
+  done: stay,
+  caught: stay,
+});
+
+/**
+ * Код «Что дальше?»: исход записи и выбор — из `GetStudentInStreamUcDef`,
+ * название потока — из `GetStreamUcDef`. Доступность действий берётся из
+ * флагов данных, которые `load` выставляет по исходу (D-72): «дальше» — у
+ * прошедшего, «повторить» и «не решил» — у любого завершившего. Отказ
+ * домена из-за сменившегося исхода перехватывается и перечитывает экран.
+ *
+ * @see ./stream-next.scode.test.ts
+ */
+export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
+  override readonly actions: Partial<ActionSteps<Next, StreamsSubject>> = {
+    wantsNext: choose('wants_next'),
+    wantsRepeat: choose('wants_repeat'),
+    undecided: choose('undecided'),
+    toStream: {
+      done: ({ params }) =>
+        StreamCardScreenDef.at({ streamId: params.streamId }),
+    },
+  };
+
+  override readonly availability: Partial<
+    AvailabilityFns<Next, StreamsSubject>
+  > = {
+    wantsNext: ({ data }) => {
+      if (data.canChooseNext) return Availability.yes();
+      return data.canChooseRepeat
+        ? Availability.disabled(StudentErrors.NEXT_NOT_ALLOWED.label)
+        : Availability.hidden();
+    },
+    wantsRepeat: ({ data }) =>
+      data.canChooseRepeat ? Availability.yes() : Availability.hidden(),
+    undecided: ({ data }) =>
+      data.canChooseRepeat ? Availability.yes() : Availability.hidden(),
+  };
+
+  override async load({
+    params,
+    read,
+  }: LoadContext<Next, StreamsSubject>): Promise<
+    Result<DataOf<Next>, DomainError>
+  > {
+    const stream = await read(GetStreamUcDef, { streamId: params.streamId });
+    if (!stream.ok) return stream;
+    const own = await read(GetStudentInStreamUcDef, {
+      streamId: params.streamId,
+    });
+    if (!own.ok) return own;
+
+    const streamTitle = stream.value.title;
+    const student = own.value.student;
+    // Исход и «прошёл» — ответы домена, экран их не пересчитывает (D-72)
+    const category = student?.outcome.category;
+    const advanced = student?.passed === true;
+    const completed = category === 'completed';
+    const flags = { canChooseNext: advanced, canChooseRepeat: completed };
+
+    if (completed) {
+      const preference = student?.completionDetails?.nextPreference;
+      return ok({
+        streamTitle,
+        choiceNoteLabel: advanced
+          ? STREAM_NEXT_TEXTS.advanced
+          : STREAM_NEXT_TEXTS.notAdvanced,
+        ...(preference === undefined
+          ? {}
+          : { preferenceLabel: STREAM_NEXT_TEXTS.preference[preference] }),
+        ...flags,
+      });
+    }
+    return ok({
+      streamTitle,
+      noteLabel: StreamNextScreenCode.noteFor(category),
+      ...flags,
+    });
+  }
+
+  /** Строка-причина, почему выбирать нечего: запись не завершена, снята или её нет. */
+  private static noteFor(category: string | undefined): string {
+    if (category === undefined) return STREAM_NEXT_TEXTS.nobody;
+    return category === 'abandoned'
+      ? STREAM_NEXT_TEXTS.left
+      : STREAM_NEXT_TEXTS.studying;
+  }
+}

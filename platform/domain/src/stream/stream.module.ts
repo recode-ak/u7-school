@@ -30,12 +30,14 @@ import { DropStudentUcDef } from './student/uc/drop-student.uc';
 import { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
+import { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
 import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
-/** Модуль потоков: поток (19 UC) и студент (11 UC, Job бездействия). */
+/** Модуль потоков: поток (19 UC) и студент (13 UC, Job бездействия). */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
@@ -73,6 +75,8 @@ export const StreamModuleDef = ModuleDef.define({
     GetActiveStudentUcDef,
     AcceptGroupLeaveUcDef,
     ListGroupExclusionsUcDef,
+    SetNextPreferenceUcDef,
+    GetStudentInStreamUcDef,
   ],
   reactions: [],
   jobs: [InactivitySweepJobDef],

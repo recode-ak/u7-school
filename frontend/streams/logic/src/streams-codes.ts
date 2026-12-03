@@ -12,6 +12,7 @@ import {
   StreamEnrollScreenDef,
   StreamLeftScreenDef,
   StreamModulePickScreenDef,
+  StreamNextScreenDef,
   StreamProgramScreenDef,
   StreamsUiModuleDef,
   StudentGroupLeftNotificationDef,
@@ -158,6 +159,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./new-stream/stream-create.scode')
         ).StreamCreateScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamNextScreenDef,
+      async () =>
+        new (
+          await import('./choose-next/stream-next.scode')
+        ).StreamNextScreenCode(),
     ),
     // gen:codes
   ]);

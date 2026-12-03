@@ -20,10 +20,12 @@ import {
   GetStreamStepUcDef,
   GetStreamUcDef,
   GetStudentInactivityUcDef,
+  GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
   ListStreamsUcDef,
   MarkAbandonedUcDef,
   type NavigationTree,
+  SetNextPreferenceUcDef,
   StreamErrors,
   type StreamWithRights,
   StudentErrors,
@@ -352,6 +354,23 @@ type Moves = Pick<
  * статуса. Модуль без названия в `moduleTitle` — отказ `getModule`; без
  * записи в `members` — потока без студентов; без `reviews` — отзывов нет.
  */
+/** Статус записи человека в потоке мира. */
+export type RecordStatus =
+  | 'enrolled'
+  | 'active'
+  | 'abandoned'
+  | 'advanced'
+  | 'not_advanced';
+
+/** Выбор «что дальше» завершённой записи. */
+export type NextPreference = 'wants_next' | 'wants_repeat' | 'undecided';
+
+/** Запись зрителя в потоке: статус и, у завершённой, выбор «что дальше». */
+export type WorldRecord = {
+  readonly status: RecordStatus;
+  readonly preference?: NextPreference;
+};
+
 export class StreamsWorld {
   readonly streams = new Map<string, StreamWithRights>();
   readonly members = new Map<string, readonly string[]>();
@@ -377,6 +396,10 @@ export class StreamsWorld {
   candidate: CandidateSeed | undefined;
   /** Отказ снятия вместо ответа мира: правила домена (права, статус) тест не пересчитывает. */
   abandonRefusal: DomainError | undefined;
+  /** Записи зрителя по потокам: `getStudentInStream` отдаёт их, `setNextPreference` правит выбор. */
+  readonly records = new Map<string, WorldRecord>();
+  /** Отказ выбора «что дальше» вместо ответа мира: правила домена тест не пересчитывает. */
+  nextRefusal: DomainError | undefined;
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -411,6 +434,29 @@ export class StreamsWorld {
   /** Запись отказывает этой ошибкой при любом слове. */
   withEnrollRefusal(error: DomainError): this {
     this.enrollRefusal = error;
+    return this;
+  }
+
+  /**
+   * Запись зрителя в потоке с исходом `status`; у завершённой выбор — `preference`
+   * (по умолчанию `undecided`, как оставляет завершение).
+   */
+  withRecord(
+    id: string,
+    status: RecordStatus,
+    preference?: NextPreference,
+  ): this {
+    const completed = status === 'advanced' || status === 'not_advanced';
+    this.records.set(id, {
+      status,
+      ...(completed ? { preference: preference ?? 'undecided' } : {}),
+    });
+    return this;
+  }
+
+  /** Выбор «что дальше» отказывает этой ошибкой при любом значении. */
+  withNextRefusal(error: DomainError): this {
+    this.nextRefusal = error;
     return this;
   }
 
@@ -477,6 +523,7 @@ export class StreamsWorld {
     this.answerProgram(kit);
     this.answerCandidate(kit);
     this.answerEnrollment(kit);
+    this.answerNextPreference(kit);
     this.answerCommand(kit, ActivateStreamUcDef, () => ({
       status: 'active',
       isEnrolling: false,
@@ -690,6 +737,65 @@ export class StreamsWorld {
       });
       return ok({});
     });
+  }
+
+  /**
+   * Своя запись в потоке: запись зрителя из `withRecord`, иначе живая из
+   * `withActive`, иначе пусто. Выбор «что дальше» — только запись значения:
+   * правила (кто и что может выбрать) тест не пересчитывает.
+   */
+  private answerNextPreference(kit: RuntimeKit): void {
+    kit.ucs.answer(GetStudentInStreamUcDef, (call) => {
+      const id = (call.input as { streamId: string }).streamId;
+      const record = this.records.get(id);
+      if (record !== undefined)
+        return ok({ student: this.recordView(id, record) });
+      const live = [...this.active].find(([, streamKey]) => streamKey === id);
+      return live === undefined
+        ? ok({})
+        : ok({ student: this.student(live[0], id) });
+    });
+    kit.ucs.answer(SetNextPreferenceUcDef, (call) => {
+      const input = call.input as {
+        streamId: string;
+        preference: NextPreference;
+      };
+      if (this.nextRefusal !== undefined) return refuse(this.nextRefusal);
+      const record = this.records.get(input.streamId);
+      if (record === undefined) return refuse(StudentErrors.NOT_FOUND.make());
+      this.records.set(input.streamId, {
+        ...record,
+        preference: input.preference,
+      });
+      return ok({ changed: record.preference !== input.preference });
+    });
+  }
+
+  /** Запись зрителя как студент в ответе чтения: исход и выбор — из записи мира. */
+  private recordView(id: string, record: WorldRecord) {
+    const completed =
+      record.status === 'advanced' || record.status === 'not_advanced';
+    const live = record.status === 'enrolled' || record.status === 'active';
+    const category = completed
+      ? ('completed' as const)
+      : live
+        ? ('in_progress' as const)
+        : ('abandoned' as const);
+    return {
+      ...this.student(this.enrollee, id),
+      status: record.status,
+      ...(completed
+        ? {
+            completionDetails: {
+              nextPreference: record.preference ?? ('undecided' as const),
+            },
+          }
+        : {}),
+      outcome: { category, signs: [] },
+      inProgress: live,
+      enrolled: record.status === 'enrolled',
+      passed: record.status === 'advanced',
+    };
   }
 
   private student(userId: string, id: string) {

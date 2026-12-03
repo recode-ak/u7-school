@@ -6,6 +6,7 @@ import {
   DropStudentUcDef,
   EditStreamUcDef,
   GetStreamEnrollmentKeyUcDef,
+  GetStudentInStreamUcDef,
   StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
@@ -101,6 +102,7 @@ describe('карточка потока — данные', () => {
       canArchive: false,
       canEditDescription: false,
       canEditEnrollment: false,
+      canChooseNext: false,
       requiresEnrollmentKey: false,
       version: 1,
     });
@@ -116,6 +118,9 @@ describe('карточка потока — данные', () => {
     expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
       { userId: VIEWER },
     ]);
+    expect(
+      callsOf(kit, 'getStudentInStream').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
   });
 
   test('подпись статуса — по статусу потока: идёт, завершён, в архиве', async () => {
@@ -660,6 +665,103 @@ describe('карточка потока — «Покинуть учёбу»', ()
       kind: 'refused',
       refusal: { code: 'ACCESS_DENIED', caught: false },
     });
+  });
+});
+
+describe('карточка потока — «Что дальше?» выпускника (Р-20)', () => {
+  test.each(['advanced', 'not_advanced'] as const)(
+    'завершённая запись этого потока (%s): canChooseNext в данных, «🤔 Что дальше?» доступна — после «Отзывов», до «Главного меню»',
+    async (status) => {
+      const kit = world().withRecord(STREAM, status).kit();
+
+      const screen = await open(kit);
+
+      const names = actionNames(screen);
+      expect(screen.view().data).toMatchObject({ canChooseNext: true });
+      expect(names).toContain('chooseNext');
+      expect(names.indexOf('chooseNext')).toBeGreaterThan(
+        names.indexOf('reviews'),
+      );
+      expect(names.indexOf('chooseNext')).toBeLessThan(
+        names.indexOf('mainMenu'),
+      );
+      expect(actionOf(screen, 'chooseNext')).toMatchObject({
+        availability: { kind: 'available' },
+      });
+      expect(StreamCardScreenDef.actions.chooseNext.label).toBe(
+        '🤔 Что дальше?',
+      );
+    },
+  );
+
+  test.each(['enrolled', 'active', 'abandoned'] as const)(
+    'запись %s: canChooseNext false, действие скрыто',
+    async (status) => {
+      const screen = await open(world().withRecord(STREAM, status).kit());
+
+      expect(screen.view().data).toMatchObject({ canChooseNext: false });
+      expect(actionNames(screen)).not.toContain('chooseNext');
+    },
+  );
+
+  test('зритель и ментор без записи: действия нет', async () => {
+    const screens = [
+      await open(world().kit()),
+      await open(managed().kit(), MENTOR),
+    ];
+
+    for (const screen of screens) {
+      expect(screen.view().data).toMatchObject({ canChooseNext: false });
+      expect(actionNames(screen)).not.toContain('chooseNext');
+    }
+  });
+
+  test('студент идущего потока (живая запись): действия нет', async () => {
+    const screen = await open(world().withActive(VIEWER, STREAM).kit());
+
+    expect(actionNames(screen)).not.toContain('chooseNext');
+  });
+
+  test('выпускник другого потока: на карточке этого потока действия нет, чтение — по потоку карточки', async () => {
+    const kit = world()
+      .withStream(streamOf(2))
+      .withRecord(OTHER, 'advanced')
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(actionNames(screen)).not.toContain('chooseNext');
+    expect(
+      callsOf(kit, 'getStudentInStream').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
+  });
+
+  test('отказ чтения своей записи — как «записи нет»: карточка открыта, действия нет', async () => {
+    const kit = world().withRecord(STREAM, 'advanced').kit();
+    kit.ucs.answer(
+      GetStudentInStreamUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({ canChooseNext: false });
+    expect(actionNames(screen)).not.toContain('chooseNext');
+  });
+
+  test('«🤔 Что дальше?» — переход на «Что дальше?» этого потока', async () => {
+    const screen = await open(world().withRecord(STREAM, 'advanced').kit());
+
+    const outcome = await screen.act({
+      action: 'chooseNext',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual(movedTo('streamNext', { streamId: STREAM }));
   });
 });
 

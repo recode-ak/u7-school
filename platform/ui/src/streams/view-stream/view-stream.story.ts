@@ -1,5 +1,6 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ReadScopeReviewsStoryDef } from '../../peer-review/read-scope-reviews/read-scope-reviews.story';
+import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
 import { ProgramLessonScreenDef } from './program-lesson.screen';
 import { ProgramProjectScreenDef } from './program-project.screen';
@@ -13,9 +14,10 @@ import { StreamProgramScreenDef } from './stream-program.screen';
 /**
  * Карточка потока, его детали и программа модуля. Выходы «Студенты», «Мои
  * потоки» и «Главное меню» принимает мост старого механизма — исходы
- * объявлены здесь. Запись, отзывы потока и уход — переходы: «Записаться» ведёт
- * в сторис записи, «Покинуть учёбу» — на экран прощания этой сторис, отзывы —
- * на `readScopeReviews`; потому связи `leads`.
+ * объявлены здесь. Запись, отзывы потока, «Что дальше?» и уход — переходы:
+ * «Записаться» ведёт в сторис записи, «Покинуть учёбу» — на экран прощания
+ * этой сторис, отзывы — на `readScopeReviews`, выбор выпускника — на
+ * `chooseNext`; потому связи `leads`.
  */
 export const ViewStreamStoryDef = StoryDef.define({
   name: 'viewStream',
@@ -60,5 +62,6 @@ export const ViewStreamStoryDef = StoryDef.define({
   leads: (): readonly AnyStoryDef[] => [
     ReadScopeReviewsStoryDef,
     EnrollInStreamStoryDef,
+    ChooseNextStoryDef,
   ],
 });

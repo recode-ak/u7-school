@@ -48,5 +48,16 @@ export const OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY: ChatCommunitySpec = {
       operation: 'exclude',
       targets: { community: 'community', person: 'person' },
     },
+    {
+      name: 'studentPreferenceExclusion',
+      label: 'Пересчитать группу после смены выбора «что дальше»',
+      description:
+        'Выбор выпускника изменился — основания членства пересчитываются, и если их больше нет, его исключают из группы студентов школы.',
+      event: StudentEvents.nextPreferenceChosen,
+      uc: ListGroupExclusionsUcDef,
+      input: { studentId: 'studentId' },
+      operation: 'exclude',
+      targets: { community: 'community', person: 'person' },
+    },
   ],
 };

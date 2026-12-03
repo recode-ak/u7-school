@@ -32,10 +32,12 @@ import { DropStudentUc } from './student/uc/drop-student.uc';
 import { EnrollStudentUc } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUc } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUc } from './student/uc/get-student-by-user.uc';
+import { GetStudentInStreamUc } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
+import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
 
 /** Субъект потока: права спрашиваются у `UserAr` (`StreamPolicy`). */
 export type StreamUser = ReadonlyAr<UserAr>;
@@ -96,6 +98,8 @@ export const streamMap = {
     getActiveStudent: GetActiveStudentUc,
     acceptGroupLeave: AcceptGroupLeaveUc,
     listGroupExclusions: ListGroupExclusionsUc,
+    setNextPreference: SetNextPreferenceUc,
+    getStudentInStream: GetStudentInStreamUc,
   },
   reactions: {},
   jobs: { inactivitySweep: InactivitySweepJob },

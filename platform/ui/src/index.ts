@@ -50,6 +50,9 @@ export { SchoolReviewsScreenDef } from './school/explore-school/school-reviews.s
 export { SchoolUiModuleDef } from './school/school.ui-module';
 export { BrowseStreamsStoryDef } from './streams/browse-streams/browse-streams.story';
 export { StreamCatalogScreenDef } from './streams/browse-streams/stream-catalog.screen';
+export { ChooseNextStoryDef } from './streams/choose-next/choose-next.story';
+export { StreamNextScreenDef } from './streams/choose-next/stream-next.screen';
+export { STREAM_NEXT_TEXTS } from './streams/choose-next/stream-next-data';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
 export { StreamEnrollScreenDef } from './streams/enroll-in-stream/stream-enroll.screen';
 export { StreamEnrolledScreenDef } from './streams/enroll-in-stream/stream-enrolled.screen';

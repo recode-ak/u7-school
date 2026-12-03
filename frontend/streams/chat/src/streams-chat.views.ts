@@ -1,6 +1,7 @@
 import { StreamsUiModuleDef } from '@u7-scl/ui';
 import { ChatViews } from 'dmg-ui/chat-ui';
 import { StreamCatalogView } from './browse-streams/stream-catalog.view';
+import { StreamNextView } from './choose-next/stream-next.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
 import { CandidateNoticeView } from './manage-stream/candidate-notice.view';
@@ -42,5 +43,6 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StudentGroupLeftView,
   StreamModulePickView,
   StreamCreateView,
+  StreamNextView,
   // gen:views
 ]);

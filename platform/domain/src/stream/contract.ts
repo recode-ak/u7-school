@@ -66,6 +66,7 @@ export { DropStudentUcDef } from './student/uc/drop-student.uc';
 export { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 export { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 export { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
+export { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 export { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 export {
   GetStudentProgressUcDef,
@@ -73,5 +74,6 @@ export {
 } from './student/uc/get-student-progress.uc';
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 export { STUDENT_GROUP_KEY } from './student-group.const';
 export type { GroupExclusion, StudentGroupKey } from './student-group.types';
