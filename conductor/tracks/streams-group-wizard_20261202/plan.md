@@ -189,5 +189,5 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 
 ## Завершение трека
 
-- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных, строки TST-08 удалённых тестов — в `summary.md`
-- [ ] Task: Итог — `summary.md` (решения без ответа — Автопилот п. 8), хвосты приёмки — `summary-tails.md`; `tracks.md` — `[x]`, очередь — п. 12а вычеркнут; архивация по [workflow.md](../../workflow.md)
+- [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж красных, строки TST-08 удалённых тестов — в `summary.md`
+- [x] Task: Итог — `summary.md` (решения без ответа — Автопилот п. 8), хвосты приёмки — `summary-tails.md`; `tracks.md` — `[x]`, очередь — п. 12а вычеркнут; архивация по [workflow.md](../../workflow.md)
