@@ -141,9 +141,49 @@ describe('EditStreamUc — набор: правится всё', () => {
       additional: 'Дополнительно',
       startDate: FUTURE_START,
       enrollmentKey: 'зимний-набор',
+      enrollmentKeyChangedAt: T0,
       updatedAt: T0,
       version: 1,
     });
+  });
+
+  // Граница счёта неверных попыток (Р-7, В10): правка слова — одна запись в
+  // потоке, чужие агрегаты (попытки) не пишутся (D-15).
+  it('установка слова ставит момент смены — «сейчас»', async () => {
+    expectOk(
+      await uc().handle({ ...base, enrollmentKey: 'новое' }, mentor, REQ),
+    );
+
+    expect(savedState().enrollmentKeyChangedAt).toBe(T0);
+  });
+
+  it('замена слова сдвигает момент на «сейчас»', async () => {
+    env.streams.seed(
+      state('enrollment', {
+        enrollmentKey: 'старое',
+        enrollmentKeyChangedAt: T0 - 60_000,
+      }),
+    );
+
+    expectOk(
+      await uc().handle({ ...base, enrollmentKey: 'новое' }, mentor, REQ),
+    );
+
+    expect(savedState().enrollmentKeyChangedAt).toBe(T0);
+  });
+
+  it('те же слово или правка других полей — момент не ставится и не сдвигается', async () => {
+    env.streams.seed(state('enrollment', { enrollmentKey: 'слово' }));
+
+    expectOk(
+      await uc().handle(
+        { ...base, enrollmentKey: 'слово', goal: 'Цель' },
+        mentor,
+        REQ,
+      ),
+    );
+
+    expect('enrollmentKeyChangedAt' in savedState()).toBe(false);
   });
 
   it('правка не публикует событий', async () => {
@@ -204,6 +244,7 @@ describe('EditStreamUc — набор: правится всё', () => {
 
     expect(expectOk(res)).toEqual({ changed: true });
     expect('enrollmentKey' in savedState()).toBe(false);
+    expect(savedState().enrollmentKeyChangedAt).toBe(T0);
   });
 });
 

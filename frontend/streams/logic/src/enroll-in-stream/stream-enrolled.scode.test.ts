@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { StreamEnrolledScreenDef, StreamEnrollScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import { EnrollWorld } from '../streams-enroll-world.test-kit';
 import {
   movedTo,
   START,
@@ -99,9 +100,11 @@ describe('«Вы записаны» — данные', () => {
 
 describe('«Вы записаны» — после записи', () => {
   test('записался на экране записи, перешёл по исходу — экран показывает его только что созданную запись', async () => {
-    const kit = world().kit();
+    const kit = new EnrollWorld()
+      .withStream(streamOf(1, { telegramGroupInvite: GROUP }))
+      .kit();
     const enroll = await kit.runtime.open(
-      StreamEnrollScreenDef.at({ streamId: STREAM, attempts: 0 }),
+      StreamEnrollScreenDef.at({ streamId: STREAM }),
       RuntimeKit.options(subjectContext(VIEWER)),
     );
 

@@ -13,6 +13,7 @@ import { userSubject } from '@u7-scl/domain/user/testing';
 import { ok, type Result, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, testAppContext } from 'dmg-core/testing';
+import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { StreamRepoFake } from '../../stream/stream.repo.fake';
 import {
   contentSnapshot,
@@ -103,7 +104,9 @@ export const withStep = (extra: Partial<StudentState> = {}) =>
  * как курс: `passedModuleIds` содержит `PREV_MODULE` — `admitted`, иначе —
  * вердикт `env.prerequisite` (по умолчанию `admitted`). Так сбор
  * `passedModuleIds` из записей студента проверяется, а не подменяется полем.
- * Выборки студентов отвечают по текущей базе фейка.
+ * Выборки студентов отвечают по текущей базе фейка. Попытки кодового слова
+ * стенд студента заводит пустым фейком: тесты записи и чтения попыток берут
+ * стенд `attempts-uc.fixture.ts` со своим фейком.
  */
 export function makeEnv(at = T0) {
   const ctx = testAppContext({ at });
@@ -124,6 +127,7 @@ export function makeEnv(at = T0) {
     facades: new ModuleFacades([course]),
     streams,
     students,
+    attempts: new EnrollmentAttemptRepoFake(),
     schoolId: SCHOOL,
     school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,

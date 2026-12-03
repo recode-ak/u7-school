@@ -37,7 +37,7 @@ export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
   override readonly actions: Partial<ActionSteps<Invite, CoursesSubject>> = {
     enroll: {
       done: ({ params }) =>
-        StreamEnrollScreenDef.at({ streamId: params.streamId, attempts: 0 }),
+        StreamEnrollScreenDef.at({ streamId: params.streamId }),
     },
     cancelWish: {
       done: ({ params }) =>

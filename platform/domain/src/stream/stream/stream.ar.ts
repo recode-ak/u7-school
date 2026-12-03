@@ -223,6 +223,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     draft: StreamState,
     field: EditableField,
     change: StreamEdit,
+    at: Timestamp,
   ): void {
     switch (field) {
       case 'title':
@@ -258,11 +259,14 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
           draft.additional = change.additional;
         }
         return;
-      case 'enrollmentKey':
-        if (change.enrollmentKey === null) delete draft.enrollmentKey;
-        else if (change.enrollmentKey !== undefined) {
-          draft.enrollmentKey = change.enrollmentKey;
-        }
+      case 'enrollmentKey': {
+        const next = change.enrollmentKey;
+        if (next === undefined) return;
+        if (next === null) delete draft.enrollmentKey;
+        else draft.enrollmentKey = next;
+        // Момент смены — граница счёта неверных слов (Р-7, В10)
+        draft.enrollmentKeyChangedAt = at;
+      }
     }
   }
 
@@ -349,6 +353,14 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return expected === undefined || expected === key;
   }
 
+  /**
+   * Момент последней смены кодового слова: граница счёта неверных попыток
+   * (Р-7, В10); `undefined` — слово не меняли.
+   */
+  enrollmentKeyChangedAt(): Timestamp | undefined {
+    return this.state.enrollmentKeyChangedAt;
+  }
+
   /** Есть ли шаг в снимке контента потока. */
   hasStep(stepId: string): boolean {
     return this.state.contentSnapshot.some((project) =>
@@ -402,9 +414,14 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return undefined;
   }
 
-  /** Состояние наружу: копия без кодового слова, с признаком его наличия. */
+  /**
+   * Состояние наружу: копия без кодового слова и момента его смены (внутренняя
+   * граница счёта попыток), с признаком наличия слова.
+   */
   override view(): StreamView {
-    const { enrollmentKey, ...rest } = structuredClone(this.state);
+    const { enrollmentKey, enrollmentKeyChangedAt, ...rest } = structuredClone(
+      this.state,
+    );
     return { ...rest, requiresEnrollmentKey: Boolean(enrollmentKey) };
   }
 
@@ -491,7 +508,9 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
       return ENROLLMENT_FIELDS_LOCKED.err();
     }
     return this.change(at, (draft) => {
-      for (const field of changed) StreamAr.writeField(draft, field, change);
+      for (const field of changed) {
+        StreamAr.writeField(draft, field, change, at);
+      }
       return ok('changed');
     });
   }

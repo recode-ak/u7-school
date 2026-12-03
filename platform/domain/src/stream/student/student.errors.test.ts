@@ -9,6 +9,7 @@ describe('StudentErrors — тексты, видимые пользовател�
       'NOT_ENROLLED',
       'NOT_COMPLETED',
       'NEXT_NOT_ALLOWED',
+      'TOO_MANY_ATTEMPTS',
     ] as const) {
       expect(StudentErrors[code].label).not.toMatch(
         /'(enrolled|active|abandoned|advanced|not_advanced)'/,
@@ -31,5 +32,24 @@ describe('StudentErrors — тексты, видимые пользовател�
     ],
   ] as const)('%s — kind %s, текст «%s»', (code, kind, label) => {
     expect(StudentErrors[code]).toMatchObject({ kind, label });
+  });
+});
+
+// Лимит попыток кодового слова (Р-7): неверное слово — не ошибка (исход `wrong_key`
+// записи попытки), ошибкой остаётся только блокировка; ветки сверки слова —
+// `StreamAr.acceptsEnrollmentKey`.
+describe('StudentErrors — лимит попыток', () => {
+  it('TOO_MANY_ATTEMPTS — код STUDENT_TOO_MANY_ATTEMPTS, conflict, текст «Слишком много неверных слов»', () => {
+    expect(StudentErrors.TOO_MANY_ATTEMPTS).toMatchObject({
+      code: 'STUDENT_TOO_MANY_ATTEMPTS',
+      kind: 'conflict',
+      label: 'Слишком много неверных слов',
+    });
+  });
+
+  it('payload — lockedUntil: момент, до которого запись закрыта', () => {
+    const error = StudentErrors.TOO_MANY_ATTEMPTS.make({ lockedUntil: 1234 });
+
+    expect(error.payload).toEqual({ lockedUntil: 1234 });
   });
 });

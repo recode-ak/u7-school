@@ -1,4 +1,4 @@
-import { ErrorDef } from 'dmg-core';
+import { ErrorDef, F } from 'dmg-core';
 import * as v from 'valibot';
 
 /**
@@ -17,10 +17,14 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
     label: 'Набор на поток закрыт.',
     description: 'Зачислить можно только в поток, который находится в наборе.',
   },
-  WRONG_ENROLLMENT_KEY: {
-    kind: 'validation',
-    label: 'Неверное кодовое слово',
-    description: 'Для зачисления на поток введено не то кодовое слово.',
+  TOO_MANY_ATTEMPTS: {
+    kind: 'conflict',
+    label: 'Слишком много неверных слов',
+    description:
+      'Три неверных кодовых слова подряд закрывают запись на окно блокировки.',
+    payload: v.object({
+      lockedUntil: F.timestamp('окончания блокировки записи'),
+    }),
   },
   ALREADY_STUDYING: {
     kind: 'conflict',

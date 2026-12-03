@@ -1,27 +1,7 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
 
-/**
- * Предел неверных попыток кодового слова на экране записи. Кода «попытки
- * исчерпаны» в домене нет: лимит — понятие экрана, счётчик едет в адресе.
- */
-export const ENROLL_ATTEMPTS_LIMIT = 3;
-
-/**
- * Неверные попытки кодового слова — параметр адреса экрана записи и его же
- * данные: счётчик ведёт адрес, домен о нём не знает.
- */
-export const EnrollAttempts = v.pipe(
-  v.number(),
-  v.integer(),
-  v.minValue(0),
-  v.maxValue(ENROLL_ATTEMPTS_LIMIT),
-  v.description(
-    `Неверных попыток кодового слова: от 0 до предела ${ENROLL_ATTEMPTS_LIMIT}`,
-  ),
-);
-
-/** Поля экрана записи: поток, набор, живая запись (своя или чужая) и счётчик попыток. */
+/** Поля экрана записи: поток, набор, живая запись (своя или чужая), остаток попыток и блокировка из домена. */
 export const StreamEnrollFields = {
   title: v.pipe(v.string(), v.description('Название потока')),
   requiresEnrollmentKey: v.pipe(
@@ -44,7 +24,8 @@ export const StreamEnrollFields = {
       'Живая запись — в этом потоке: человек уже записан, запись скрыта',
     ),
   ),
-  attempts: EnrollAttempts,
+  attemptsLeft: F.int('оставшихся попыток слова'),
+  lockedUntil: v.optional(F.timestamp('окончания блокировки записи')),
 };
 
 /** Поля экрана «Вы записаны»: данные только своей живой записи в потоке. */
@@ -75,10 +56,11 @@ export const StreamEnrolledFields = {
   ),
 };
 
-/** Поток примеров: адрес, название, начало обучения и группа — общие у экранов записи. */
+/** Поток примеров: адрес, название, начало обучения, группа и конец блокировки записи — общие у экранов записи. */
 export const ENROLL_EXAMPLE = {
   streamId: 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207',
   title: 'JS Core — поток 5',
   startDate: Date.UTC(2026, 8, 7, 9, 0),
   groupInvite: 'https://t.me/+jsCoreP5enroll',
+  lockedUntil: Date.UTC(2026, 8, 6, 9, 35),
 } as const;

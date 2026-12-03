@@ -7,6 +7,22 @@ import { StudentErrors } from '../student.errors';
 import { StudentEvents } from '../student.events';
 import { StudentRules } from '../student.rules';
 
+/** Исход ввода кодового слова: записан или слово неверно (Р-7, П-1). */
+export const EnrollOutcomeVo = v.variant('outcome', [
+  v.object({
+    outcome: v.pipe(v.literal('enrolled'), v.description('Исход: записан')),
+    studentId: F.uuid('записи студента'),
+  }),
+  v.object({
+    outcome: v.pipe(
+      v.literal('wrong_key'),
+      v.description('Исход: неверное кодовое слово, попытка учтена'),
+    ),
+    attemptsLeft: F.int('оставшихся попыток'),
+    lockedUntil: v.optional(F.timestamp('окончания блокировки записи')),
+  }),
+]);
+
 /**
  * Зачисление на поток: студент — сам вызывающий (`userId` не во входе),
  * поэтому `allowAll`.
@@ -15,18 +31,19 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   name: 'enrollStudent',
   label: 'Записаться на поток',
   description:
-    'Зачисляет вызывающего на поток: проверяет кодовое слово, отсутствие живой записи, допуск к модулю и наличие шагов.',
+    'Зачисляет вызывающего на поток: проверяет отсутствие живой записи, блокировку после неверных слов, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
   visible: true,
   policy: allowAll,
   // Закрытому набору слово не важно — это правило первое; ментору не важно
-  // ни слово, ни остальное — второе. Дальше: слово, живая запись, допуск, шаги.
+  // ни слово, ни остальное — второе. Дальше: попытки, живая запись, допуск,
+  // шаги; слово сверяется в `execute` последним (Р-7).
   rules: [
     StudentRules.rules.streamEnrolling,
     StudentRules.rules.notStreamMentor,
-    StudentRules.rules.enrollmentKeyAccepted,
+    StudentRules.rules.attemptsAvailable,
     StudentRules.rules.notStudyingElsewhere,
     StudentRules.rules.prerequisitePassed,
     StudentRules.rules.streamHasSteps,
@@ -41,11 +58,11 @@ export const EnrollStudentUcDef = UseCaseDef.define({
       ),
     ),
   }),
-  output: v.object({ studentId: F.uuid('записи студента') }),
+  output: EnrollOutcomeVo,
   errors: [
     StreamErrors.NOT_FOUND,
     StudentErrors.ENROLLMENT_CLOSED,
-    StudentErrors.WRONG_ENROLLMENT_KEY,
+    StudentErrors.TOO_MANY_ATTEMPTS,
     StudentErrors.ALREADY_STUDYING,
     StudentErrors.MENTOR_CANNOT_ENROLL,
     StudentErrors.PREREQUISITE_NOT_PASSED,

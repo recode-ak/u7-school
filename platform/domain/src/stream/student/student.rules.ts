@@ -1,20 +1,28 @@
 import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
-import { DomainRuleDef, ok, type ReadonlyAr, RulesDef } from 'dmg-core';
+import {
+  DomainRuleDef,
+  ok,
+  type ReadonlyAr,
+  RulesDef,
+  type Timestamp,
+} from 'dmg-core';
+import type { EnrollmentAttemptAr } from '../enrollment-attempt/enrollment-attempt.ar';
 import { SchoolStudentDqs } from '../school-student.dqs';
 import type { StreamAr } from '../stream/stream.ar';
 import type { StudentAr } from './student.ar';
 import { StudentErrors } from './student.errors';
 
 /**
- * Контекст правил зачисления: поток, субъект, введённое кодовое слово, все
- * записи пользователя и условие допуска к модулю от курсов. Правило объявляет
- * ту часть, которую читает (`Pick`), — так его проверяют по одному, без
- * сборки всего контекста.
+ * Контекст правил зачисления: поток, субъект, запись попыток пары, момент
+ * проверки, все записи пользователя и условие допуска к модулю от курсов.
+ * Правило объявляет ту часть, которую читает (`Pick`), — так его проверяют по
+ * одному, без сборки всего контекста.
  */
 export type EnrollStudentCtx = {
   readonly stream: ReadonlyAr<StreamAr>;
   readonly userId: string;
-  readonly enrollmentKey?: string;
+  readonly attempt?: ReadonlyAr<EnrollmentAttemptAr>;
+  readonly at: Timestamp;
   readonly userStudents: readonly ReadonlyAr<StudentAr>[];
   readonly prerequisite: ModulePrerequisite;
 };
@@ -41,20 +49,29 @@ const notStreamMentor = DomainRuleDef.define({
       : ok(),
 });
 
-/** Кодовое слово потока принято (потоку слово не задано — принято любое). */
-const enrollmentKeyAccepted = DomainRuleDef.define({
-  name: 'enrollmentKeyAccepted',
-  label: 'Кодовое слово принято',
+/**
+ * Запись пары не в блокировке: блокировка идёт — отказ с её сроком. Счёт
+ * серии — ответ агрегата попыток; правило только переводит его в отказ.
+ */
+const attemptsAvailable = DomainRuleDef.define({
+  name: 'attemptsAvailable',
+  label: 'Попытки не исчерпаны',
   description:
-    'Если для потока задано кодовое слово, зачислить можно только с тем же словом.',
-  error: StudentErrors.WRONG_ENROLLMENT_KEY,
+    'После трёх неверных слов подряд запись закрывается на время; смена кодового слова потока блокировку снимает.',
+  error: StudentErrors.TOO_MANY_ATTEMPTS,
   check: ({
     stream,
-    enrollmentKey,
-  }: Pick<EnrollStudentCtx, 'stream' | 'enrollmentKey'>) =>
-    stream.acceptsEnrollmentKey(enrollmentKey)
+    attempt,
+    at,
+  }: Pick<EnrollStudentCtx, 'stream' | 'attempt' | 'at'>) => {
+    const lockedUntil = attempt?.lockedUntil(
+      at,
+      stream.enrollmentKeyChangedAt(),
+    );
+    return lockedUntil === undefined
       ? ok()
-      : StudentErrors.WRONG_ENROLLMENT_KEY.err(),
+      : StudentErrors.TOO_MANY_ATTEMPTS.err({ lockedUntil });
+  },
 });
 
 /** У пользователя нет живой записи — в этом или любом другом потоке. */
@@ -103,7 +120,9 @@ const streamHasSteps = DomainRuleDef.define({
 
 /**
  * Правила зачисления: набор открыт (нового, в legacy не было) → не ментор
- * потока → ключ → живая запись → допуск → шаги (хвост — порядок legacy).
+ * потока → попытки не исчерпаны → живая запись → допуск → шаги (хвост —
+ * порядок legacy). Кодовое слово — не правило: оно сверяется последним в
+ * `execute`, чтобы не тратиться у тех, кому записываться нельзя (Р-7).
  */
 export const StudentRules = RulesDef.define({
   name: 'student',
@@ -112,7 +131,7 @@ export const StudentRules = RulesDef.define({
   rules: {
     streamEnrolling,
     notStreamMentor,
-    enrollmentKeyAccepted,
+    attemptsAvailable,
     notStudyingElsewhere,
     prerequisitePassed,
     streamHasSteps,

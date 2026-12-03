@@ -17,14 +17,16 @@ import {
   OPEN_SCHOOL_BOT_LINKS,
 } from '../../src/ui/open-school-bot.const';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 
 // Запись на поток и уход из него на мосте перехода (Ф4 трека streams-dmg-ui):
 // «📝 Записаться» карточки и приглашения ведёт на экран записи беседы, слово
 // набирают сообщением, «Покинуть учёбу» — с подтверждением и прощанием.
-// Сценарии экранов (счётчик, тексты отказов, доступность) проверены в
-// `frontend/streams`; здесь — переходы между механизмами, якорь текста и страж
-// секрета: кодовое слово нигде вне данных потока не остаётся.
+// Сценарии экранов (тексты отказов, доступность) проверены в `frontend/streams`,
+// счёт неверных слов — в домене; здесь — переходы между механизмами, лимит
+// попыток сквозь настоящий домен и часы (Р-7), якорь текста и страж секрета:
+// кодовое слово нигде вне данных потока не остаётся.
 
 const GUEST_TG = 1001; // «Гость» — записывается
 const CANDIDATE_TG = 1002; // «Кандидат» — открывает ссылку и приглашение
@@ -50,6 +52,10 @@ const DROP = '🚪 Покинуть учёбу';
 const TO_STREAM = 'К потоку';
 const MAIN_MENU = '↩️ Главное меню';
 const ENROLLED = 'Вы успешно записаны на поток';
+const MINUTE = 60 * 1000;
+const LOCK_NOTE = 'Попробуй снова после';
+/** Ответ на слово текстом в блокировке — причина отключения `enterKey` (без времени, П-7). */
+const LOCK_REASON = 'Слишком много неверных слов — запись закрыта на 15 минут.';
 const MENTOR_REFUSAL =
   'Вы ведёте этот поток — записаться в него студентом нельзя';
 const BUTTONS_ONLY =
@@ -151,38 +157,6 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     expect(guest.last().text).toContain(ENROLLED);
     expect(guest.last().text).toContain(KEYED_TITLE);
-    expect(await studentOf(world, GUEST_TG)).toMatchObject({
-      streamId: KEYED_STREAM,
-    });
-  });
-
-  test('3. три неверных слова — «Осталось попыток» 2, 1, затем «Попытки исчерпаны» и «К потоку»; верное слово после этого не принято; «К потоку» и «Записаться» — счётчик заново, верное слово записывает', async () => {
-    await openEnroll(guest, KEYED_ROW);
-
-    await guest.say('wrong-1');
-    expect(guest.last().text).toContain('Осталось попыток: 2');
-    await guest.say('wrong-2');
-    expect(guest.last().text).toContain('Осталось попыток: 1');
-    await guest.say('wrong-3');
-
-    expect(guest.last().text).toContain('Попытки исчерпаны');
-    expect(labelsOfLast(guest)).toContain(TO_STREAM);
-
-    await guest.say(KEY);
-
-    expect(guest.last().text).toContain('Попытки исчерпаны');
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
-
-    await guest.press(TO_STREAM);
-    expect(guest.last().text).toContain(KEYED_TITLE);
-    await guest.press(ENROLL);
-
-    expect(guest.last().text).not.toContain('Осталось попыток');
-    expect(guest.last().text).not.toContain('Попытки исчерпаны');
-
-    await guest.say(KEY);
-
-    expect(guest.last().text).toContain(ENROLLED);
     expect(await studentOf(world, GUEST_TG)).toMatchObject({
       streamId: KEYED_STREAM,
     });
@@ -308,6 +282,83 @@ describe('E2E: приглашение → запись', () => {
   });
 });
 
+function clockOf(world: BridgeWorld): TestClock {
+  const { clock } = world.app;
+  if (clock === undefined) throw new Error('у мира нет часов');
+  return clock;
+}
+
+describe('E2E: лимит попыток кодового слова (Р-7)', () => {
+  let world: BridgeWorld;
+  let guest: BridgePerson;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('streams-enroll-limit-e2e', { clock: {} });
+    guest = world.person(GUEST_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('3. три неверных слова — «Осталось попыток» 2, 1, затем блокировка «Попробуй снова после ЧЧ:ММ» и «К потоку»; верное слово в блокировке не принято', async () => {
+    await openEnroll(guest, KEYED_ROW);
+
+    await guest.say('wrong-1');
+    expect(guest.last().text).toContain('Осталось попыток: 2');
+    await guest.say('wrong-2');
+    expect(guest.last().text).toContain('Осталось попыток: 1');
+    await guest.say('wrong-3');
+
+    expect(guest.last().text).toContain(LOCK_NOTE);
+    expect(guest.last().text).toMatch(/после \d{2}:\d{2}/);
+    expect(labelsOfLast(guest)).toContain(TO_STREAM);
+
+    await guest.say(KEY);
+
+    expect(guest.last().text).toContain(LOCK_REASON);
+    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+  });
+
+  test('3а. «К потоку» → «Записаться» блокировку не снимает (поведение «заново» отменено): экран прежний, верное слово не принято', async () => {
+    await openEnroll(guest, KEYED_ROW);
+    for (const word of ['wrong-1', 'wrong-2', 'wrong-3']) await guest.say(word);
+
+    await guest.press(TO_STREAM);
+    expect(guest.last().text).toContain(KEYED_TITLE);
+    await guest.press(ENROLL);
+
+    expect(guest.last().text).toContain(LOCK_NOTE);
+    expect(guest.last().text).not.toContain('Осталось попыток');
+    await guest.say(KEY);
+    expect(guest.last().text).toContain(LOCK_REASON);
+    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+  });
+
+  test('3б. за минуту до конца блокировки — ещё закрыто; через 15 минут экран снова просит слово, верное слово записывает', async () => {
+    await openEnroll(guest, KEYED_ROW);
+    for (const word of ['wrong-1', 'wrong-2', 'wrong-3']) await guest.say(word);
+
+    clockOf(world).advance(14 * MINUTE);
+    await guest.press(TO_STREAM);
+    await guest.press(ENROLL);
+    expect(guest.last().text).toContain(LOCK_NOTE);
+
+    clockOf(world).advance(MINUTE);
+    await guest.press(TO_STREAM);
+    await guest.press(ENROLL);
+
+    expect(guest.last().text.toLowerCase()).toContain('кодовое слово');
+    expect(guest.last().text).not.toContain(LOCK_NOTE);
+    await guest.say(KEY);
+
+    expect(guest.last().text).toContain(ENROLLED);
+    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+      streamId: KEYED_STREAM,
+    });
+  });
+});
+
 describe('E2E: якорь текста — слово идёт беседе (П-12)', () => {
   let world: BridgeWorld;
 
@@ -325,7 +376,7 @@ describe('E2E: якорь текста — слово идёт беседе (П-
       dialog: {
         path: 'stream/view-stream',
         seq: 4,
-        input: { context: { streamId: KEYED_STREAM, attempts: 0 } },
+        input: { context: { streamId: KEYED_STREAM } },
       },
     });
     world = await world.restart();
@@ -424,5 +475,13 @@ describe('E2E: страж секрета — кодового слова нет 
       ).toEqual([]);
       expect(JSON.stringify(world.logger.records)).not.toContain(secret);
     }
+    // Файл попыток лежит среди данных потоков, поэтому сверяем отдельно: в нём
+    // пара, счёт и моменты, слов нет
+    const attempts = await readFile(
+      path.join(world.dbDir, 'streams', 'enrollment-attempts.json'),
+      'utf8',
+    );
+    expect(attempts).not.toContain(WRONG);
+    expect(attempts).not.toContain(KEY);
   });
 });

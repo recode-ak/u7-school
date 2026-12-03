@@ -184,6 +184,15 @@ describe('StreamAr.view (D-60, С1)', () => {
       expect(view.requiresEnrollmentKey).toBe(requires);
     },
   );
+
+  it('момент смены слова наружу не отдаётся: это внутренняя граница счёта попыток', () => {
+    const view = restore('enrollment', {
+      enrollmentKey: 'секрет',
+      enrollmentKeyChangedAt: T0,
+    }).view();
+
+    expect('enrollmentKeyChangedAt' in view).toBe(false);
+  });
 });
 
 describe('StreamAr.canSyncContent (F-80)', () => {
@@ -350,6 +359,7 @@ describe('StreamAr.edit — набор: меняется всё', () => {
     expect(ar.snapshot()).toEqual({
       ...stored('enrollment'),
       ...change,
+      enrollmentKeyChangedAt: T1,
       updatedAt: T1,
       version: 1,
     });
@@ -435,6 +445,131 @@ describe('StreamAr.edit — набор: меняется всё', () => {
 
     expect(ar.acceptsEnrollmentKey('новое')).toBe(true);
     expect(ar.acceptsEnrollmentKey('старое')).toBe(false);
+  });
+});
+
+// Момент смены слова — граница для счёта неверных попыток (Р-7, В10): неудачи
+// раньше него не считаются. Ставит правка поля слова — установка, замена и
+// снятие; наружу через `view()` не отдаётся (см. `StreamAr.view`).
+describe('StreamAr.edit — момент смены слова (enrollmentKeyChangedAt)', () => {
+  it('у потока без слова момента нет', () => {
+    expect(restore('enrollment').enrollmentKeyChangedAt()).toBeUndefined();
+  });
+
+  it('установка слова ставит момент правки', () => {
+    const ar = restore('enrollment');
+
+    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
+    expect(ar.snapshot().enrollmentKeyChangedAt).toBe(T1);
+  });
+
+  it('замена слова сдвигает момент', () => {
+    const ar = restore('enrollment', {
+      enrollmentKey: 'старое',
+      enrollmentKeyChangedAt: T0,
+    });
+
+    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
+  });
+
+  it('снятие слова тоже ставит момент: неудачи с прежним словом не считаются', () => {
+    const ar = restore('enrollment', { enrollmentKey: 'слово' });
+
+    expectOk(ar.edit({ enrollmentKey: null }, T1));
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
+    expect('enrollmentKey' in ar.snapshot()).toBe(false);
+  });
+
+  it('то же слово (unchanged) момент не трогает', () => {
+    const ar = restore('enrollment', {
+      enrollmentKey: 'слово',
+      enrollmentKeyChangedAt: T0,
+    });
+
+    expect(expectOk(ar.edit({ enrollmentKey: 'слово' }, T1))).toBe('unchanged');
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T0);
+  });
+
+  it('правка других полей момент не ставит и не сдвигает', () => {
+    const fresh = restore('enrollment', { enrollmentKey: 'слово' });
+    const dated = restore('enrollment', {
+      enrollmentKey: 'слово',
+      enrollmentKeyChangedAt: T0,
+    });
+
+    expectOk(fresh.edit({ goal: 'Цель', title: 'Другое' }, T1));
+    expectOk(dated.edit({ goal: 'Цель', title: 'Другое' }, T1));
+
+    expect(fresh.enrollmentKeyChangedAt()).toBeUndefined();
+    expect('enrollmentKeyChangedAt' in fresh.snapshot()).toBe(false);
+    expect(dated.enrollmentKeyChangedAt()).toBe(T0);
+  });
+
+  it('очистка слова, которого нет, — unchanged, момента нет', () => {
+    const ar = restore('enrollment');
+
+    expect(expectOk(ar.edit({ enrollmentKey: null }, T1))).toBe('unchanged');
+
+    expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
+  });
+
+  it('отказ правки (слово после старта) момент не ставит', () => {
+    const ar = restore('active', { enrollmentKey: 'слово' });
+
+    expectErr(
+      ar.edit({ enrollmentKey: 'новое' }, T1),
+      'STREAM_ENROLLMENT_FIELDS_LOCKED',
+    );
+
+    expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
+  });
+
+  it('запись без поля (старые данные) читается: момента нет, без миграции (D-36)', () => {
+    const record = stored('enrollment', { enrollmentKey: 'слово' });
+
+    expect('enrollmentKeyChangedAt' in record).toBe(false);
+    expect(StreamAr.restore(record).enrollmentKeyChangedAt()).toBeUndefined();
+  });
+});
+
+// Кодовое слово сверяется строго, символ в символ: правило `enrollmentKeyAccepted`
+// уехало сюда (TST-08) — неверное слово больше не отказ, а исход `wrong_key`
+// записи попыток (`enroll-student.uc.test.ts`).
+describe('StreamAr.acceptsEnrollmentKey', () => {
+  it('у потока нет слова — принято любое, в том числе без слова', () => {
+    const ar = restore('enrollment');
+
+    expect(ar.acceptsEnrollmentKey()).toBe(true);
+    expect(ar.acceptsEnrollmentKey('любое')).toBe(true);
+  });
+
+  it('слово совпало — принято', () => {
+    expect(
+      restore('enrollment', { enrollmentKey: 'секрет' }).acceptsEnrollmentKey(
+        'секрет',
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    ['слово не введено', undefined],
+    ['пустая строка', ''],
+    ['другой регистр', 'Секрет'],
+    ['пробел в конце', 'секрет '],
+    ['пробел в начале', ' секрет'],
+    ['другое слово', 'пароль'],
+  ])('слово задано, %s — не принято', (_, entered) => {
+    expect(
+      restore('enrollment', { enrollmentKey: 'секрет' }).acceptsEnrollmentKey(
+        entered,
+      ),
+    ).toBe(false);
   });
 });
 

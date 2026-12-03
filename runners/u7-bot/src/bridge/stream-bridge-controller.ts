@@ -256,11 +256,9 @@ export class StreamBridgeController extends U7BotController {
     if (
       kind === 'enroll' &&
       first !== undefined &&
-      v.is(StreamEnrollScreenDef.params, { streamId: first, attempts: 0 })
+      v.is(StreamEnrollScreenDef.params, { streamId: first })
     ) {
-      return this.codec.encode(
-        StreamEnrollScreenDef.at({ streamId: first, attempts: 0 }),
-      );
+      return this.codec.encode(StreamEnrollScreenDef.at({ streamId: first }));
     }
     if (
       kind === 'remove' &&

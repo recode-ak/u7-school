@@ -381,14 +381,12 @@ describe('карточка потока — переходы и выходы', (
     });
   });
 
-  test('«Записаться» — переход на экран записи этого потока со счётчиком попыток 0', async () => {
+  test('«Записаться» — переход на экран записи этого потока: адрес — только поток, счёта попыток в нём нет', async () => {
     const screen = await open(world().kit());
 
     const outcome = await screen.act({ action: 'enroll', revision: 1, trace });
 
-    expect(outcome).toEqual(
-      movedTo('streamEnroll', { streamId: STREAM, attempts: 0 }),
-    );
+    expect(outcome).toEqual(movedTo('streamEnroll', { streamId: STREAM }));
   });
 
   test('«К моим потокам» — выход без данных', async () => {

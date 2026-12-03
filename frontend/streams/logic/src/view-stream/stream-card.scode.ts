@@ -84,7 +84,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     },
     enroll: {
       done: ({ params }) =>
-        StreamEnrollScreenDef.at({ streamId: params.streamId, attempts: 0 }),
+        StreamEnrollScreenDef.at({ streamId: params.streamId }),
     },
     drop: {
       command: ({ params, data }) => ({

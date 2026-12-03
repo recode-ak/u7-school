@@ -6,6 +6,7 @@ export type {
   StudentImpact,
   SyncBlocker,
 } from './content-sync.types';
+export { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
 export * from './status';
 export type { StreamView } from './stream/stream.ar';
 export { StreamErrors } from './stream/stream.errors';

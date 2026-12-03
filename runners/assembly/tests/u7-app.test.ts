@@ -440,6 +440,9 @@ async function enroll(
     testTrace(),
   );
   if (!res.ok) throw new Error('enrollStudent не выполнен');
+  // Исход `wrong_key` (слово не принято) студента не создаёт
+  if (!('studentId' in res.value))
+    throw new Error('enrollStudent: слово не принято');
   return res.value.studentId;
 }
 

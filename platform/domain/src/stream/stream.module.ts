@@ -1,6 +1,8 @@
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { ModuleDef } from 'dmg-core';
+import { EnrollmentAttemptArDef } from './enrollment-attempt/enrollment-attempt.ar';
+import { GetEnrollmentAttemptsUcDef } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
 import { StreamArDef } from './stream/stream.ar';
 import { AcceptGroupJoinUcDef } from './stream/uc/accept-group-join.uc';
 import { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
@@ -37,13 +39,16 @@ import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc'
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 
-/** Модуль потоков: поток (19 UC) и студент (13 UC, Job бездействия). */
+/**
+ * Модуль потоков: поток (19 UC), студент (14 UC, Job бездействия) и попытки
+ * ввода кодового слова.
+ */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
   label: 'Потоки',
   description: 'Потоки обучения по модулям курсов и участие студентов в них.',
   dependsOn: [UserModuleDef, CourseModuleDef],
-  aggregates: [StreamArDef, StudentArDef],
+  aggregates: [StreamArDef, StudentArDef, EnrollmentAttemptArDef],
   useCases: [
     AcceptGroupJoinUcDef,
     CreateStreamUcDef,
@@ -77,6 +82,7 @@ export const StreamModuleDef = ModuleDef.define({
     ListGroupExclusionsUcDef,
     SetNextPreferenceUcDef,
     GetStudentInStreamUcDef,
+    GetEnrollmentAttemptsUcDef,
   ],
   reactions: [],
   jobs: [InactivitySweepJobDef],

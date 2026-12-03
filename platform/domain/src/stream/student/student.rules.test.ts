@@ -1,17 +1,25 @@
 import { describe, expect, it } from 'bun:test';
 import type { ModulePrerequisite } from '@u7-scl/domain/course/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
+import { EnrollmentAttemptAr } from '../enrollment-attempt/enrollment-attempt.ar';
+import {
+  stored as attemptStored,
+  MINUTE,
+  WINDOW,
+} from '../enrollment-attempt/enrollment-attempt.fixture';
 import { StreamAr } from '../stream/stream.ar';
 import { stored as streamStored } from '../stream/stream.fixture';
 import { StudentAr } from './student.ar';
-import { MENTOR, OTHER_MENTOR, stored, USER } from './student.fixture';
+import { MENTOR, OTHER_MENTOR, stored, T0, USER } from './student.fixture';
 import { StudentRules } from './student.rules';
 
 // Перенос `LegacyStreamAr.enroll` (a-root.test.ts, ветки отказов) и
 // `canEnrollNextModule` (policy.test.ts) на правила зачисления (D-40).
-// Порядок: набор → не ментор потока → ключ → активная запись → допуск → нет
-// шагов; набор в legacy не проверялся (P3-63), хвост «ключ → … → шаги» —
-// legacy a-root.ts:42-77. «Ментор потока не записывается в него студентом» — правило `notStreamMentor`.
+// Порядок: набор → не ментор потока → попытки не исчерпаны → активная запись →
+// допуск → нет шагов; кодовое слово — не правило: сверяется в `execute`
+// (`StreamAr.acceptsEnrollmentKey`), неверное слово — исход `ok` с записью
+// попытки, а блокировка — отказ `attemptsAvailable` (Р-7). Набор в legacy не
+// проверялся (P3-63). «Ментор потока не записывается в него студентом» — правило `notStreamMentor`.
 // Допуск к модулю — вердикт курса (D-65): правило ничего не сравнивает, а
 // переводит вердикт в отказ; «пройден» собирает `PassedModulesDqs` (TST-08).
 
@@ -22,7 +30,8 @@ const student = (status: Parameters<typeof stored>[0], extra = {}) =>
 
 const baseCtx = {
   stream: stream(),
-  enrollmentKey: undefined as string | undefined,
+  attempt: undefined as EnrollmentAttemptAr | undefined,
+  at: T0,
   userStudents: [] as StudentAr[],
   prerequisite: { admitted: true } as ModulePrerequisite,
 };
@@ -30,7 +39,7 @@ const baseCtx = {
 const {
   streamEnrolling,
   notStreamMentor,
-  enrollmentKeyAccepted,
+  attemptsAvailable,
   notStudyingElsewhere,
   prerequisitePassed,
   streamHasSteps,
@@ -71,38 +80,88 @@ describe('notStreamMentor', () => {
   });
 });
 
-describe('enrollmentKeyAccepted', () => {
-  it('у потока нет ключа — ok, что бы ни ввели', () => {
-    expectOk(enrollmentKeyAccepted.check(baseCtx));
-    expectOk(
-      enrollmentKeyAccepted.check({ ...baseCtx, enrollmentKey: 'любое' }),
-    );
+// Лимит попыток (Р-7): контекст — запись попыток пары (записи может не быть),
+// момент `at` и поток (момент смены слова — граница счёта). Вопрос «сколько
+// попыток и до какого времени» решает агрегат (`enrollment-attempt.ar.test.ts`);
+// правило переводит его ответ в отказ. Прежний блок `enrollmentKeyAccepted`
+// удалён (TST-08): ветки слова — `StreamAr.acceptsEnrollmentKey`, исход неверного
+// слова — `enroll-student.uc.test.ts`.
+describe('attemptsAvailable', () => {
+  const attempt = (extra = {}) =>
+    EnrollmentAttemptAr.restore(attemptStored(extra));
+  const blocked = (lastFailureAt = T0) =>
+    attempt({
+      failures: 3,
+      lastFailureAt,
+      lockedUntil: lastFailureAt + WINDOW,
+    });
+
+  it('записи попыток нет — ok', () => {
+    expectOk(attemptsAvailable.check(baseCtx));
   });
 
-  it('ключ совпал — ok', () => {
+  it('неудачи есть, блокировки нет — ok', () => {
     expectOk(
-      enrollmentKeyAccepted.check({
+      attemptsAvailable.check({
         ...baseCtx,
-        stream: stream({ enrollmentKey: 'секрет' }),
-        enrollmentKey: 'секрет',
+        attempt: attempt({ failures: 2, lastFailureAt: T0 }),
+        at: T0 + MINUTE,
       }),
     );
   });
 
-  it.each([undefined, '', 'Секрет', 'секрет '])(
-    'ключ задан, введено %p — STUDENT_WRONG_ENROLLMENT_KEY',
-    (entered) => {
-      const error = expectErr(
-        enrollmentKeyAccepted.check({
-          ...baseCtx,
-          stream: stream({ enrollmentKey: 'секрет' }),
-          enrollmentKey: entered,
+  it('блокировка идёт — STUDENT_TOO_MANY_ATTEMPTS (conflict) с lockedUntil в payload', () => {
+    const error = expectErr(
+      attemptsAvailable.check({
+        ...baseCtx,
+        attempt: blocked(),
+        at: T0 + WINDOW - 1,
+      }),
+      'STUDENT_TOO_MANY_ATTEMPTS',
+    );
+
+    expect(error.kind).toBe('conflict');
+    expect(error.payload).toEqual({ lockedUntil: T0 + WINDOW });
+  });
+
+  it('now = lockedUntil — свободно: блокировка закончилась', () => {
+    expectOk(
+      attemptsAvailable.check({
+        ...baseCtx,
+        attempt: blocked(),
+        at: T0 + WINDOW,
+      }),
+    );
+  });
+
+  it('слово сменили после блокировки — свободно, хотя срок не вышел', () => {
+    expectOk(
+      attemptsAvailable.check({
+        ...baseCtx,
+        stream: stream({
+          enrollmentKey: 'новое',
+          enrollmentKeyChangedAt: T0 + MINUTE,
         }),
-        'STUDENT_WRONG_ENROLLMENT_KEY',
-      );
-      expect(error.kind).toBe('validation');
-    },
-  );
+        attempt: blocked(),
+        at: T0 + 5 * MINUTE,
+      }),
+    );
+  });
+
+  it('слово сменили до блокировки — блокировка остаётся', () => {
+    expectErr(
+      attemptsAvailable.check({
+        ...baseCtx,
+        stream: stream({
+          enrollmentKey: 'слово',
+          enrollmentKeyChangedAt: T0 - MINUTE,
+        }),
+        attempt: blocked(),
+        at: T0 + MINUTE,
+      }),
+      'STUDENT_TOO_MANY_ATTEMPTS',
+    );
+  });
 });
 
 describe('notStudyingElsewhere', () => {

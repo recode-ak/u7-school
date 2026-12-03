@@ -57,7 +57,7 @@ const programAddress = (streamId: string) =>
 const detailsAddress = (streamId: string) =>
   codec.encode(StreamDetailsScreenDef.at({ streamId }));
 const enrollAddress = (streamId: string) =>
-  codec.encode(StreamEnrollScreenDef.at({ streamId, attempts: 0 }));
+  codec.encode(StreamEnrollScreenDef.at({ streamId }));
 const CREATE = codec.encode(StreamModulePickScreenDef.at({}));
 const removeAddress = (streamId: string, studentId: string) =>
   codec.encode(RemoveCandidateScreenDef.at({ streamId, studentId }));

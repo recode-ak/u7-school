@@ -24,6 +24,7 @@ import {
 } from '@u7-scl/be-questionnaire';
 import {
   createStreamModule,
+  EnrollmentAttemptJsonRepo,
   type StreamDeps,
   StreamJsonRepo,
   StudentJsonRepo,
@@ -128,6 +129,9 @@ export class U7App {
       reviews: reviewRepo,
       streams: new StreamJsonRepo(`${dbDir}/${DATA_FILES.stream}`),
       students: new StudentJsonRepo(`${dbDir}/${DATA_FILES.student}`),
+      attempts: new EnrollmentAttemptJsonRepo(
+        `${dbDir}/${DATA_FILES['enrollment-attempt']}`,
+      ),
       schoolId: school.id,
       school: roster,
       // День старта потока — день школы: зона приходит из сборки.
@@ -210,6 +214,7 @@ export class U7App {
       readonly reviews: ReviewRepo;
       readonly streams: StreamDeps['streams'];
       readonly students: StreamDeps['students'];
+      readonly attempts: StreamDeps['attempts'];
       readonly schoolId: string;
       readonly school: StreamDeps['school'];
       readonly schoolZone: StreamDeps['schoolZone'];
@@ -246,6 +251,7 @@ export class U7App {
             ...deps,
             streams: repos.streams,
             students: repos.students,
+            attempts: repos.attempts,
             schoolId: repos.schoolId,
             school: repos.school,
             schoolZone: repos.schoolZone,

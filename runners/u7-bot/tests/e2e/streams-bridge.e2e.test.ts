@@ -551,7 +551,7 @@ describe('E2E: старая сессия с ожиданием кодового 
   const waitingInput = (seq: number) => ({
     path: 'stream/view-stream',
     seq,
-    input: { context: { streamId: KEYED_STREAM, attempts: 0 } },
+    input: { context: { streamId: KEYED_STREAM } },
   });
 
   /** Файлы `dbDir` мира без данных потока (`streams/` и `streams.json`) — там слово хранит сам поток. */

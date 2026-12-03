@@ -17,6 +17,7 @@ const STUDENT_UC = [
   'listGroupExclusions',
   'setNextPreference',
   'getStudentInStream',
+  'getEnrollmentAttempts',
 ];
 const STREAM_UC = [
   'acceptGroupJoin',
@@ -43,7 +44,7 @@ const STREAM_UC = [
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('32 UC, Job, реакции и зависимости', () => {
+  it('33 UC, Job, реакции и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC].sort(),
@@ -67,6 +68,7 @@ describe('StreamModuleDef — состав', () => {
       'SnapshotDiffDqs',
       'GroupBasesDqs',
       'OwnStudentDqs',
+      'EnrollmentAttemptAr',
     ]) {
       expect(name in contract).toBe(false);
     }

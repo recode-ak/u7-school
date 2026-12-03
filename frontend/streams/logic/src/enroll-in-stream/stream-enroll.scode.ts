@@ -1,10 +1,10 @@
 import {
   GetActiveStudentUcDef,
+  GetEnrollmentAttemptsUcDef,
   GetStreamUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import {
-  ENROLL_ATTEMPTS_LIMIT,
   StreamCardScreenDef,
   StreamEnrolledScreenDef,
   StreamEnrollScreenDef,
@@ -23,16 +23,18 @@ import type { StreamsSubject } from '../shared/streams-subject';
 type Enroll = typeof StreamEnrollScreenDef;
 type EnrollData = DataOf<Enroll>;
 
-/** Причина отключения поля слова: попытки кончились, остаётся только «К потоку». */
-const EXHAUSTED_REASON = 'Попытки исчерпаны.';
+/** Причина отключения поля слова: запись закрыта блокировкой; время печатает только вид. */
+const LOCKED_REASON =
+  'Слишком много неверных слов — запись закрыта на 15 минут.';
 
 /**
  * Код экрана записи: набор, слово и живая запись — из ответов `getStream` и
  * `getActiveStudent`, экран их не пересчитывает (D-72). Живая запись этого
  * потока — своё состояние: оба способа записи скрыты. Способ записи выбирает
  * `requiresEnrollmentKey`: со словом — поле `enterKey`, без слова — кнопка
- * `join`. Неверное слово перехвачено и переводит на этот же экран со счётчиком
- * больше; счётчик ведёт адрес, поэтому слово не попадает ни в адрес, ни в снимок.
+ * `join`. Счёт неверных слов ведёт домен: исход `wrong_key` оставляет на этом же
+ * адресе, экран перечитывает остаток и блокировку; слово не попадает ни в адрес,
+ * ни в снимок.
  *
  * @see ./stream-enroll.scode.test.ts
  */
@@ -54,13 +56,10 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
         streamId: params.streamId,
         enrollmentKey: input.key,
       }),
-      done: ({ params }) =>
-        StreamEnrolledScreenDef.at({ streamId: params.streamId }),
-      caught: ({ params }) =>
-        StreamEnrollScreenDef.at({
-          streamId: params.streamId,
-          attempts: Math.min(params.attempts + 1, ENROLL_ATTEMPTS_LIMIT),
-        }),
+      done: ({ params }, output) =>
+        output.outcome === 'enrolled'
+          ? StreamEnrolledScreenDef.at({ streamId: params.streamId })
+          : StreamEnrollScreenDef.at({ streamId: params.streamId }),
     },
     join: {
       command: ({ params }) => ({ streamId: params.streamId }),
@@ -76,14 +75,14 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Enroll, StreamsSubject>
   > = {
-    enterKey: ({ params, data }) => {
+    enterKey: ({ data }) => {
       if (!data.requiresEnrollmentKey) return Availability.hidden();
       if (data.enrolledHere) return Availability.hidden();
       const busy = StreamEnrollScreenCode.busyNote(data);
       if (busy !== undefined) return Availability.disabled(busy);
-      return params.attempts >= ENROLL_ATTEMPTS_LIMIT
-        ? Availability.disabled(EXHAUSTED_REASON)
-        : Availability.yes();
+      return data.lockedUntil === undefined
+        ? Availability.yes()
+        : Availability.disabled(LOCKED_REASON);
     },
     join: ({ data }) => {
       if (data.requiresEnrollmentKey) return Availability.hidden();
@@ -109,6 +108,10 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
     if (!stream.ok) return stream;
     const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
     const live = active.ok ? active.value.student : undefined;
+    const attempts = await read(GetEnrollmentAttemptsUcDef, {
+      streamId: params.streamId,
+    });
+    if (!attempts.ok) return attempts;
 
     return ok({
       title: stream.value.title,
@@ -116,7 +119,10 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       isEnrolling: stream.value.isEnrolling,
       hasLiveEnrollment: live !== undefined,
       enrolledHere: live !== undefined && live.streamId === params.streamId,
-      attempts: params.attempts,
+      attemptsLeft: attempts.value.attemptsLeft,
+      ...(attempts.value.lockedUntil === undefined
+        ? {}
+        : { lockedUntil: attempts.value.lockedUntil }),
     });
   }
 }

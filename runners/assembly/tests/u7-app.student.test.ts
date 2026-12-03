@@ -205,3 +205,89 @@ describe('U7App: события студента от UoW модуля stream д
     expect(after).toBeGreaterThan(before);
   });
 });
+
+// Лимит попыток кодового слова (Р-7) на настоящей сборке: попытка пишется в
+// `streams/enrollment-attempts.json` в той же единице работы, что и ответ
+// `wrong_key`; повтор запроса с тем же `requestId` отдаёт сохранённый ответ и
+// счёт не удваивает (D-56); слова в файле нет.
+describe('U7App: неверное кодовое слово пишет попытку в файл попыток', () => {
+  const KEYED_STREAM = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const KEY = 'секретное-слово';
+  const WRONG = 'не-то-слово-123';
+  const ENROLLEE = '99999999-9999-4999-8999-999999999999';
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+
+  const enroll = (word: string, requestId?: string) =>
+    app.apiApp.dispatch(
+      StreamModuleDef,
+      EnrollStudentUcDef.command({
+        streamId: KEYED_STREAM,
+        enrollmentKey: word,
+      }),
+      new UserCaller(userSubject({ uuid: ENROLLEE, roles: ['SUBSCRIBER'] })),
+      testTrace(requestId),
+    );
+
+  const attemptRows = async () =>
+    JSON.parse(
+      await readFile(join(dir, 'streams', 'enrollment-attempts.json'), 'utf8'),
+    ) as Array<{ userId: string; streamId: string; failures: number }>;
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-attempts-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([
+        { ...enrollingStream, uuid: KEYED_STREAM, enrollmentKey: KEY },
+      ]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('неверное слово — wrong_key с остатком 2; в файле одна запись пары со счётом 1, слова нет', async () => {
+    const res = expectOk(await enroll(WRONG));
+
+    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
+    expect(await attemptRows()).toMatchObject([
+      { userId: ENROLLEE, streamId: KEYED_STREAM, failures: 1 },
+    ]);
+    const text = await readFile(
+      join(dir, 'streams', 'enrollment-attempts.json'),
+      'utf8',
+    );
+    expect(text).not.toContain(WRONG);
+    expect(text).not.toContain(KEY);
+  });
+
+  test('повтор запроса с тем же requestId — сохранённый ответ, счёт не удваивается', async () => {
+    const first = expectOk(await enroll(WRONG, 'same-request'));
+    const again = expectOk(await enroll(WRONG, 'same-request'));
+
+    expect(first).toEqual({ outcome: 'wrong_key', attemptsLeft: 1 });
+    expect(again).toEqual(first);
+    const rows = await attemptRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.failures).toBe(2);
+  });
+
+  test('ещё одно неверное слово — блокировка; следующая попытка — STUDENT_TOO_MANY_ATTEMPTS, студента нет', async () => {
+    const third = expectOk(await enroll(WRONG));
+    expect(third).toMatchObject({ outcome: 'wrong_key', attemptsLeft: 0 });
+    expect(typeof (third as { lockedUntil?: number }).lockedUntil).toBe(
+      'number',
+    );
+
+    const blocked = await enroll(KEY);
+
+    expect(blocked.ok).toBe(false);
+    expect(!blocked.ok && blocked.error.code).toBe('STUDENT_TOO_MANY_ATTEMPTS');
+  });
+});

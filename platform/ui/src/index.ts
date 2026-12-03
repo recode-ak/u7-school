@@ -67,7 +67,6 @@ export { StudyStalledNotificationDef } from './streams/manage-stream/study-stall
 export { NewStreamStoryDef } from './streams/new-stream/new-stream.story';
 export { StreamCreateScreenDef } from './streams/new-stream/stream-create.screen';
 export { StreamModulePickScreenDef } from './streams/new-stream/stream-module-pick.screen';
-export { ENROLL_ATTEMPTS_LIMIT } from './streams/shared/enroll-data';
 export type { ProgramPlaceData } from './streams/shared/program-data';
 export { StreamsUiModuleDef } from './streams/streams.ui-module';
 export { ProgramLessonScreenDef } from './streams/view-stream/program-lesson.screen';

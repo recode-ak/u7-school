@@ -45,6 +45,13 @@ export const StreamState = v.object({
   additional: text('Дополнительные материалы'),
   targetAudience: text('Целевая аудитория'),
   enrollmentKey: F.sensitive(text('Кодовое слово для зачисления')),
+  /**
+   * Момент смены кодового слова (Р-7, В10): неудачи записи попыток раньше него
+   * не считаются. Ставит правка поля слова; наружу не отдаётся.
+   */
+  enrollmentKeyChangedAt: v.optional(
+    F.timestamp('последней смены кодового слова'),
+  ),
   contentSnapshot: v.pipe(
     ContentSnapshotVo,
     v.description('Снимок контента модуля на момент создания потока'),

@@ -3,6 +3,8 @@ import type { SchoolRole, UserAr } from '@u7-scl/domain/user/contract';
 import type { LocalZone } from '@u7-scl/kernel';
 import type { ReadonlyAr } from 'dmg-core';
 import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
+import type { EnrollmentAttemptRepo } from './enrollment-attempt/enrollment-attempt.repo';
+import { GetEnrollmentAttemptsUc } from './enrollment-attempt/uc/get-enrollment-attempts.uc';
 import type { StreamRepo } from './stream/stream.repo';
 import { AcceptGroupJoinUc } from './stream/uc/accept-group-join.uc';
 import { ActivateStreamUc } from './stream/uc/activate-stream.uc';
@@ -54,12 +56,14 @@ export type SchoolRosterPort = {
 
 /**
  * Резолвер модуля: платформа (фасад `course` — в `facades`, вызываемый UC — в
- * `calls`), репозитории потоков и студентов, школа приложения и её зона:
- * день старта потока — день школы, а не зона человека (ARC-14).
+ * `calls`), репозитории потоков, студентов и попыток кодового слова, школа
+ * приложения и её зона: день старта потока — день школы, а не зона человека
+ * (ARC-14).
  */
 export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
   readonly students: StudentRepo;
+  readonly attempts: EnrollmentAttemptRepo;
   readonly schoolId: string;
   readonly school: SchoolRosterPort;
   readonly schoolZone: LocalZone;
@@ -100,13 +104,15 @@ export const streamMap = {
     listGroupExclusions: ListGroupExclusionsUc,
     setNextPreference: SetNextPreferenceUc,
     getStudentInStream: GetStudentInStreamUc,
+    getEnrollmentAttempts: GetEnrollmentAttemptsUc,
   },
   reactions: {},
   jobs: { inactivitySweep: InactivitySweepJob },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 
 /**
- * Модуль потоков: поток и студент на своих репозиториях.
+ * Модуль потоков: поток, студент и попытки кодового слова на своих
+ * репозиториях.
  */
 export function createStreamModule(deps: StreamDeps) {
   return new ModuleFromDef<typeof StreamModuleDef, StreamDeps, StreamUser>(

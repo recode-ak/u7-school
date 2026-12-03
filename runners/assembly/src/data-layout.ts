@@ -34,6 +34,7 @@ export const DATA_FILES = {
   review: 'peer-review/reviews.json',
   stream: 'streams/streams.json',
   student: 'streams/students.json',
+  'enrollment-attempt': 'streams/enrollment-attempts.json',
 } as const satisfies Readonly<Record<string, string>>;
 
 /** История прогонов заданий (`JobRunJsonRepo`) — не агрегат. */

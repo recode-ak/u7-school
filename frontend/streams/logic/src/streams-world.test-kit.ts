@@ -49,8 +49,11 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // Права и признаки (`can*`, `isEnrolling`) приходят из ответа `getStream` как
 // есть — тест их не вычисляет; команды двигают поток по таблице переходов
 // домена. Запись и уход — по минимуму домена: слово сверяется строго, живая
-// запись появляется и исчезает; прочие отказы тест задаёт сам. Имена и
-// тексты вымышленные.
+// запись появляется и исчезает; прочие отказы тест задаёт сам. Попытки слова
+// (Р-7) мир ведёт простым счётом: неверное слово — исход `wrong_key` с остатком,
+// третье запирает запись на срок `LOCKED_UNTIL`, дальше — отказ; время мир не
+// считает (окно и серию проверяет домен). Чтение попыток для экрана записи —
+// в `EnrollWorld` (`streams-enroll-world.test-kit.ts`). Имена и тексты вымышленные.
 
 /** Зритель и ментор потоков. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
@@ -72,6 +75,9 @@ export const START = Date.UTC(2026, 9, 1, 5);
 export const START_DAY = '2026-10-01';
 
 const T0 = Date.UTC(2026, 7, 26, 10);
+
+/** Срок, до которого мир запирает запись после третьего неверного слова. */
+export const LOCKED_UNTIL = T0 + 15 * 60 * 1000;
 
 /** Поток мира: набор, права зрителя (никаких), модуль и ментор мира. */
 export const streamOf = (
@@ -365,6 +371,12 @@ export type RecordStatus =
 /** Выбор «что дальше» завершённой записи. */
 export type NextPreference = 'wants_next' | 'wants_repeat' | 'undecided';
 
+/** Ответ `getEnrollmentAttempts`: остаток попыток и срок блокировки, если она идёт. */
+export type AttemptsView = {
+  readonly attemptsLeft: number;
+  readonly lockedUntil?: number;
+};
+
 /** Запись зрителя в потоке: статус и, у завершённой, выбор «что дальше». */
 export type WorldRecord = {
   readonly status: RecordStatus;
@@ -382,6 +394,8 @@ export class StreamsWorld {
   enrollee = VIEWER;
   /** Отказ записи вместо ответа мира: правила домена (допуск, шаги, ментор) тест не пересчитывает. */
   enrollRefusal: DomainError | undefined;
+  /** Попытки слова зрителя по потокам (ответ `getEnrollmentAttempts`); нет записи — три попытки. */
+  readonly attempts = new Map<string, AttemptsView>();
   /** Дерево прогресса записи студента; нет — `getStudentProgress` отказывает. */
   tree: NavigationTree | undefined;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
@@ -429,6 +443,12 @@ export class StreamsWorld {
     return this.withStream(
       streamOf(n, { requiresEnrollmentKey: true, ...extra }),
     );
+  }
+
+  /** Попытки слова потока `n`: сколько осталось и, если запись закрыта, до какого момента. */
+  withAttempts(n: number, attempts: AttemptsView): this {
+    this.attempts.set(streamId(n), attempts);
+    return this;
   }
 
   /** Запись отказывает этой ошибкой при любом слове. */
@@ -688,7 +708,11 @@ export class StreamsWorld {
     });
   }
 
-  /** Запись: слово строго `===`, успех — живая запись; уход — снимает живую запись потока. */
+  /**
+   * Запись: слово строго `===`; неверное — исход `wrong_key` с остатком (третье
+   * запирает запись), в блокировке — отказ; успех — живая запись и сброс счёта.
+   * Уход — снимает живую запись потока.
+   */
   private answerEnrollment(kit: RuntimeKit): void {
     kit.ucs.answer(EnrollStudentUcDef, (call) => {
       const input = call.input as { streamId: string; enrollmentKey?: string };
@@ -699,11 +723,28 @@ export class StreamsWorld {
         );
       }
       const key = this.keys.get(input.streamId);
-      if (key !== undefined && key !== input.enrollmentKey) {
-        return refuse(StudentErrors.WRONG_ENROLLMENT_KEY.make());
+      if (key !== undefined) {
+        const state = this.attemptsOf(input.streamId);
+        if (state.lockedUntil !== undefined) {
+          return refuse(
+            StudentErrors.TOO_MANY_ATTEMPTS.make({
+              lockedUntil: state.lockedUntil,
+            }),
+          );
+        }
+        if (key !== input.enrollmentKey) {
+          const attemptsLeft = state.attemptsLeft - 1;
+          const next: AttemptsView =
+            attemptsLeft === 0
+              ? { attemptsLeft, lockedUntil: LOCKED_UNTIL }
+              : { attemptsLeft };
+          this.attempts.set(input.streamId, next);
+          return ok({ outcome: 'wrong_key' as const, ...next });
+        }
       }
+      this.attempts.delete(input.streamId);
       this.active.set(this.enrollee, input.streamId);
-      return ok({ studentId: STUDENT_RECORD });
+      return ok({ outcome: 'enrolled' as const, studentId: STUDENT_RECORD });
     });
     kit.ucs.answer(DropStudentUcDef, (call) => {
       const input = call.input as { streamId: string; studentId: string };
@@ -796,6 +837,11 @@ export class StreamsWorld {
       enrolled: record.status === 'enrolled',
       passed: record.status === 'advanced',
     };
+  }
+
+  /** Попытки слова потока мира: нет записи — три попытки, блокировки нет. */
+  protected attemptsOf(id: string): AttemptsView {
+    return this.attempts.get(id) ?? { attemptsLeft: 3 };
   }
 
   private student(userId: string, id: string) {

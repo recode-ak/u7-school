@@ -9,6 +9,7 @@ import { LocalZone } from '@u7-scl/kernel';
 import { GuestCaller, ok, SystemCaller, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
+import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { StudentRepoFake } from '../../student/student.repo.fake';
 import { StreamRepoFake } from '../stream.repo.fake';
 
@@ -123,6 +124,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     facades: new ModuleFacades([course]),
     streams,
     students,
+    attempts: new EnrollmentAttemptRepoFake(),
     schoolId: SCHOOL,
     school: { organizerIds: () => [], rolesOf: () => [] },
     schoolZone: SCHOOL_ZONE,

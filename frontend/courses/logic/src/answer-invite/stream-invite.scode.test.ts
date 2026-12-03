@@ -218,7 +218,7 @@ describe('приглашение — отказ чтения', () => {
 });
 
 describe('приглашение — «Записаться»', () => {
-  test('набор идёт — доступно; нажатие — переход на экран записи с потоком и attempts: 0', async () => {
+  test('набор идёт — доступно; нажатие — переход на экран записи с одним потоком в адресе', async () => {
     const screen = await open(kitOf());
 
     expect(actionOf(screen, 'enroll')?.availability).toEqual({
@@ -230,7 +230,7 @@ describe('приглашение — «Записаться»', () => {
       kind: 'moved',
       address: {
         screen: expect.stringMatching(/\/streamEnroll$/),
-        params: { streamId: STREAM_ID, attempts: 0 },
+        params: { streamId: STREAM_ID },
       },
     });
   });
