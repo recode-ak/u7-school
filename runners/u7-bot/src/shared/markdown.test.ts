@@ -3,7 +3,6 @@ import {
   md,
   mdCodeBlock,
   mdConcat,
-  mdInlineCode,
   mdJoin,
   mdRaw,
   safeConvert,
@@ -179,7 +178,7 @@ describe('safeConvert', () => {
   });
 });
 
-// ── mdCodeBlock / mdInlineCode — безопасные код-сущности ──
+// ── mdCodeBlock — безопасная код-сущность ──
 
 describe('mdCodeBlock — пре-блок по правилам Telegram', () => {
   test('экранирует бэктик и обратный слеш, обёрнуто в ```-блок', () => {
@@ -202,16 +201,6 @@ describe('mdCodeBlock — пре-блок по правилам Telegram', () =>
     const result = mdCodeBlock('const path = `C:\\dir\\x`; const t = `a\\`b`;');
 
     expect(validateMarkdownV2(result).valid).toBe(true);
-  });
-});
-
-describe('mdInlineCode — инлайн-код по правилам Telegram', () => {
-  test('экранирует бэктик и обратный слеш', () => {
-    expect(String(mdInlineCode('a ` b \\ c'))).toBe('`a \\` b \\\\ c`');
-  });
-
-  test('результат проходит валидатор', () => {
-    expect(validateMarkdownV2(mdInlineCode('x\\ny`z')).valid).toBe(true);
   });
 });
 

@@ -53,6 +53,8 @@
 - `src/index.ts`: `export { create<M>Module, type <M>Deps } from './<m>.module';`
 - фабрику модуля в `U7App` (`runners/assembly/src/u7-app.ts`) — маркеров генератора в файле нет.
 
+**Сборщик фактов — суффикс `.collector`** (суффикс проекта, в `naming.md` пакета его нет): класс прикладного слоя, который собирает для UC факты из нескольких портов в один объект для правила домена — `<что>.collector.ts`, класс `<Что>Collector`; образец — `backend/stream/src/group-participant/group-facts.collector.ts` (`GroupFactsCollector`). Генератор его не пишет.
+
  Маски ARC-06/07 в `biome.json` больше не пополняются: объявление держит ARC-14, границы — `LayerChecker`.
 
 Вход модуля домена для других — `contract.ts` (D-45): генератор создаёт заготовку `contract.ts`, дальше он пишется по образцу `platform/domain/src/wish/contract.ts`. Второй вход — `testing.ts` (D-70): фикстуры владельца для тестов зависимых (`@u7-scl/domain/<m>/testing`), импортирует только тестовый код; образец — `platform/domain/src/user/testing.ts`.

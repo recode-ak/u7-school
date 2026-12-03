@@ -91,17 +91,6 @@ export function mdCodeBlock(code: string): MdText {
 }
 
 /**
- * Безопасный инлайн-код (`...`) из доменных данных.
- * Те же два экранирования, что и в mdCodeBlock: `` ` `` и `\`.
- *
- * @example
- * mdInlineCode('a ` b') // '`a \\` b`'
- */
-export function mdInlineCode(text: string): MdText {
-  return mdRaw(`\`${escapeCodeEntity(text)}\``);
-}
-
-/**
  * Экранирует спецсимволы MarkdownV2 для Telegram.
  *
  * MarkdownV2 резервирует символы: _ * [ ] ( ) ~ ` > # + - = | { } . !
