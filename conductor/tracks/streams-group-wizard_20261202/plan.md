@@ -96,7 +96,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
     - [x] хранение лимита попыток (Р-7): агрегат попыток «человек + поток», неверное слово — исход `ok`, блокировка — `TOO_MANY_ATTEMPTS` (П-1…П-3); адрес экрана без счётчика
     - [x] UC (self) `setNextPreference` и сторис «Что дальше?» `chooseNext` (Р-20, П-4…П-6)
 - [x] Task: Ф4.1 «Основания» — red (`dmg-test-designer` Sonnet `high`) → домен и прикладной (`dmg-api-author` flash, $0.04, круг один); `check` 4656 pass `f66f061`
-- [ ] Task: Ф4.2 «Что дальше?» — red → домен и прикладной (flash) → сторис и экран, действие карточки (`dmg-ui-author` Sonnet); примеры, снимки; `check`, коммит
+- [x] Task: Ф4.2 «Что дальше?» — red (`dmg-test-designer` Sonnet `high`) → домен и прикладной (`dmg-api-author` flash, $0.06, круг один) → сторис `chooseNext`, экран `streamNext`, действие карточки (`dmg-ui-author` Sonnet); оркестратор: исход из ответа домена (D-72), правка red-теста `label` действия по `q_e3eucvp7pk` (A); `check` 4773 pass, граф 368/580 `1f1d66c40`
 - [ ] Task: Ф4.3 «Лимит попыток» — red (3 неверных слова → блокировка, через 15 минут на подставных часах снова можно, успех и замена слова сбрасывают) → агрегат, `enrollStudent`, query (flash) → экран записи без счётчика, потребители адреса, документы D-OS-9 и `controller-to-dmg-ui.md` (`dmg-ui-author` Sonnet); `check`, `graph`, коммит
 - [ ] Task: Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Opus): лимит, основания, исключение
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Подъём, основания, лимит' (Protocol in workflow.md)
