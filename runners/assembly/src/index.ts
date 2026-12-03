@@ -1,3 +1,8 @@
+export type {
+  StreamTopicsPort,
+  TopicFailure,
+  TopicOutcome,
+} from '@u7-scl/be-stream';
 export { appClock } from './app-clock';
 export { ConsoleLogger } from './console-logger';
 export type {

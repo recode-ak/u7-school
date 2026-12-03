@@ -49,6 +49,12 @@
 | Ф5.3 | red → query → UI | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.05 → `dmg-ui-author` Sonnet | круги по одному, red не правлен; `check` 5163 |
 | Ф5 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | ревью: блокеров нет, 6 major TST-08 (перебор оснований у DCS/DQS/e2e — повтор после брифа red); аудит: **high** — `RepeatSignals` глушил повторный вход исключённого ботом (эхо бана пакет не шлёт) |
 | Ф5 | правки, круг один | `dmg-api-author` flash — $0.18 | `joined` не отсеивается, TST-08 (−14 тестов), id участника по школе, `RowLabel`; `check` 5149 |
+| Ф6 | бриф | `dmg-tech-lead` Sonnet, `dmg-ux` flash — $0.05 | приёмка П-1…П-8: дата удаления, а не «через N дней» (день считает домен, `SchoolDay`); личное — тем, кто потеряет основание, с темой и без; DISC-OS-18 (переименование темы при правке потока) |
+| Ф6.1 | red → домен и прикладной | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.29 | круг один; red-тест round-trip репо (`restore` + `save` в пустую БД → `VersionConflict`, D-36) переписан оркестратором; MAN-06 красный до Job Ф6.2 |
+| Ф6.2 | red → порт, ER, Job | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.13 | круг один; flash расширил тип журнала фейка до `string` ради теста — сужен оркестратором; D-41 — второй случай |
+| Ф6.3 | red → query → UI и бот | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.04 → `dmg-ui-author` Sonnet | круги по одному; повторная привязка слота в тестовом мире — пересылающий порт в хелпере; ошибка red e2e (поиск по handle фикстуры) — правка оркестратора; `check` 5322 |
+| Ф6 | ревью, аудит | `dmg-reviewer` Opus, `dmg-security-auditor` Opus | ревью: блокеров нет, 7 major (D-87 `findTopicsDue` по полям, TST-08 — дубли Ar/UC/DQS/превью, нет теста ветки кода темы); аудит: злоупотреблений нет, 2 warn — тест «система: флаги false», `call-uc.ts` → DISC-OS-19 |
+| Ф6 | правки, круг один | `dmg-api-author` Sonnet | D-87, субъект `getStream` без duck typing (`SystemCaller<StreamUser>`), `StreamTopicTitle.ofStream`, один форматтер дня, handle в выходе query — `F.sensitive`, TST-08 (−38 тестов); `check` 5284 |
 
 ## Расход DeepSeek
 
@@ -59,6 +65,7 @@
 | Ф3 | 2.00 (документы 0.24, реализация 1.13 — сообщество 0.27, место 0.40, ссылка 0.46; правки 0.64 — 0.47 + 0.17) |
 | Ф4 | 0.53 (ux 0.06; Ф4.1 0.04; Ф4.2 0.06; Ф4.3 0.22 — 0.18 + 0.04; правки ревью 0.15 — 0.09 + 0.06) |
 | Ф5 | 0.63 (ux 0.11; Ф5.1 0.29; Ф5.3 0.05; правки ревью 0.18) |
+| Ф6 | 0.51 (ux 0.05; Ф6.1 0.29; Ф6.2 0.13; Ф6.3 0.04) |
 
 ## Удалённые и переписанные тесты (TST-08)
 
@@ -98,6 +105,9 @@
 | Ф5.3: `stream-enrolled.scode.test.ts` ссылка потока, e2e `GROUP_LINK` в тексте | `telegramGroupInvite` на «Вы записаны» | кнопка по `getGroupInvite` — те же тесты переписаны |
 | Ф5 правки: `group-admission.dcs.test.ts` перебор оснований и 4 ветки Ar, `group-outsiders.dqs.test.ts` перебор оснований (−3), e2e `test.each` оснований (−4), `list-group-outsiders.uc.test.ts` «исключённый не показывается» | ветки оснований и Ar на уровне вызывающего | `group-bases.dqs.test.ts`, `group-participant.ar.test.ts`, фильтр — `group-outsiders.dqs.test.ts` |
 | Ф5 правки: `accept-group-join.uc.test.ts` «без `userId`»; тесты обрезки в `stream-catalog`/`group-outsiders.scode.test.ts`; `RepeatSignals` «повтор `joined` отсеян» | недостижимая ветка; обрезка подписи; отсев входа | `userId` обязателен; `row-label.test.ts`; поведение изменено по аудиту — `repeat-signals.test.ts` «`joined` после `joined` проходит» |
+| Ф6.1: `stream.ar.test.ts` «событий нет»; Ф6.3: `open-school-communities.community.test.ts` «ровно пять», `stream.module.student.test.ts` состав | отменённое поведение; перечисления состава | `stream.ar.topic.test.ts`; «ровно шесть» с `topicRemovalExclusion`; состав +2 query |
+| Ф6.1: `get-stream` «system не допущен» | отказ системе | отменено П-2; «система: признаки false» — `get-stream.flags.uc.test.ts` |
+| Ф6 правки: `stream.ar.topic.test.ts` (complete без темы, отказ, таблицы `wantsTopic`/`isTopicDue`), `manage-stream.uc.test.ts` (событие, без темы), ветки DQS в тестах UC получателей и исключений, повтор оснований в `toExclude`/`toWarn`, `get-stream.topic.uc.test.ts` (файл; нужное — в `read-stream`), «Bot API не вызван», `school-day` (Токио, граница года, високосный), `u7-app` «порт не привязан», превью «поток завершён (Ф6)» и «есть пример long» (Ф5.2) | дубли Ar/ER/UC/DQS, арифметика `Date.UTC`, CH-01 (машинное) | `stream.ar.test.ts`, ER `create-stream-topic`, `stream.json-repo.test.ts` «findTopicsDue», `stream-topic-leavers.dqs.test.ts`, `read-stream.uc.test.ts`, тест слота и ER, тесты видов и снимки |
 
 ## Решения без ответа (Автопилот, п. 8)
 
@@ -111,6 +121,9 @@
 | Ф4.3: id записи попыток из пары (П-3) — хеш в домене запрещён ARC-02 | A: id выводит прикладной слой (`EnrollmentAttemptId`); B: override `biome.json`; C: свой хеш в домене | A без вопроса: хеш — забота хранения, правило не ослабляется | вернуть id в домен — правка ARC-02 и `create` |
 | Ф4.3: время блокировки в причине отключения (П-7) | время в причине / без времени, время печатает вид | без времени: дату форматирует только представление (dmg-ui) | поле данных с готовой строкой — код экрана с зоной места |
 | Ф4, ревью: гонка первой пачки слов (аудит low) | исправить сейчас / долг «до web-ui» | исправить: `record` в Ar пишет запись пары при любом исходе, до студента — цена одна запись на зачисление по слову | вернуть «запись только при неудаче» — UC и тест гонки |
+| Ф6.3: третья строка личного «темы нет × модуль не пройден» — ux 4.4 говорит «строка варианта 4.3» буквально | буквально / «Чтобы остаться и после пересмотра, выбери «Хочу повторить» — …» | второе: соседний вариант «темы нет» говорит «и после пересмотра», буквальный текст противоречил бы ему | константа в `stream-completed.view.ts` и тесте |
+| Ф6.3: тема снята между выбором места и чтением (гонка со сменой группы) | `err(NOT_FOUND)` / новая ошибка «нет живой темы» | `NOT_FOUND` с комментарием: у `NotificationCode` нет «пропустить», новая ошибка ради одного кода дорога; сообщение в чужую тему пакет не пропустит и так | ошибка группы потока вида `conflict` |
+| Ф6: `GroupFactsCollector` принимает `userId \| undefined` (ревью: «оправдано слабо») | оставить / `userId: string` и пустой случай у вызывающих / `ofUser(userId)` | оставить: иначе два UC собирают пустые факты руками — то, что сборщик убрал | `ofUser` при следующей правке сборщика |
 
 ## Хвосты приёмки — к разбору в конце трека
 
@@ -123,3 +136,7 @@
 | Ф2 | ID брифа (`П-n`, `Р-n`) в рабочем коде — ловить машинно, как `TR-NN` (CODE-04) | проверка проекта |
 | Ф2 | ID брифов прежних треков в старых тестах (`abandonment-recipients.dqs.test.ts:7`, `get-active-student.uc.test.ts:71`, `snapshot-draft-compat.test.ts:33`, `streams-enroll.e2e.test.ts:311`, `peer-review-bridge.e2e.test.ts`, `frontend/streams` — `enroll-in-stream`, `program-tree`, `step-body`) | мелкая правка |
 | Ф2 | `mdInlineCode` (`runners/u7-bot/src/shared/markdown.ts`) без прод-вызовов после удаления мастера | мелкая правка |
+| Ф6 | ревью: `StreamAr.topicHandle()`/`topicRemoveAt()` — геттеры на поля (DOM-04); вместо — `topicPlace()` и день по `SchoolDay`-аргументу | мелкая правка или оставить (Ar начнёт принимать `SchoolDay`) |
+| Ф6 | ревью: тест наличия примеров `long`/`markdown` в превью пишется вторую фазу подряд, хотя CH-01 машинное | правило «не писать» в роль `dmg-ui-author` (`discussion.md` `dmg-ui`) |
+| Ф6 | аудит (info): гонка ER 🏁 и личного уведомления при теме прежней группы — выпускник получит дату удаления, которого не будет | инструкция смены группы — Ф8 |
+| Ф6 | права бота `can_manage_topics`, `can_delete_messages`, группа — форум; живьём не проверено (`MemoryBotApi`) | выкатка Ф8, за Нурболатом |

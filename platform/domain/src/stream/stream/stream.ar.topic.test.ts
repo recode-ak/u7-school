@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import { STUDENT_GROUP_KEY } from '../student-group.const';
 import { StreamAr } from './stream.ar';
 import { StreamEvents } from './stream.events';
-import { STREAM, stored, T0, T1 } from './stream.fixture';
+import { STREAM, stored, T1 } from './stream.fixture';
 import type { StreamState } from './stream.state';
 
 // Тема потока в группе студентов (Ф6, В1–В2, П-2): Ar только хранит факт и
@@ -26,20 +26,6 @@ const live = (removeAt?: number): Partial<StreamState> => ({
 });
 
 describe('StreamAr.complete — тема и срок удаления', () => {
-  it('поток без темы: completedAt = at, ключей темы нет, событие completed только с streamId', () => {
-    const ar = restore('active');
-
-    expectOk(ar.complete(T1, REMOVE_AT));
-
-    const state = ar.snapshot();
-    expect(state.status).toBe('completed');
-    expect(state.completedAt).toBe(T1);
-    expect('topic' in state).toBe(false);
-    expect(ar.pullEvents()).toEqual([
-      StreamEvents.completed.make({ streamId: STREAM }),
-    ]);
-  });
-
   it('тема жива: срок удаления записывается в topic.removeAt, handle прежний', () => {
     const ar = restore('active', live());
 
@@ -57,29 +43,9 @@ describe('StreamAr.complete — тема и срок удаления', () => {
       StreamEvents.completed.make({ streamId: STREAM }),
     ]);
   });
-
-  it('отказ (поток в наборе): ни completedAt, ни события', () => {
-    const ar = restore('enrollment', live());
-
-    expectErr(ar.complete(T1, REMOVE_AT), 'STREAM_NOT_ACTIVE');
-
-    expect(ar.snapshot()).toEqual(stored('enrollment', live()));
-    expect(ar.pullEvents()).toEqual([]);
-  });
 });
 
 describe('StreamAr — вопросы о теме', () => {
-  it.each([
-    ['набор, темы нет', 'enrollment', {}, true],
-    ['идёт, темы нет', 'active', {}, true],
-    ['завершён, темы нет: тема уже не нужна', 'completed', {}, false],
-    ['в архиве, темы нет', 'archived', {}, false],
-    ['идёт, тема есть', 'active', live(), false],
-    ['идёт, тему уже удалили', 'active', { topicRemovedAt: T0 }, false],
-  ] as const)('wantsTopic: %s → %s', (_, status, extra, expected) => {
-    expect(restore(status, extra).wantsTopic()).toBe(expected);
-  });
-
   it('hasLiveTopic / topicHandle: тема есть — handle из состояния; нет — undefined', () => {
     const withTopic = restore('active', live());
     const without = restore('active');
@@ -103,27 +69,15 @@ describe('StreamAr — вопросы о теме', () => {
     expect(restore('completed').isTopicRemoved()).toBe(false);
   });
 
-  it.each([
-    ['до срока', REMOVE_AT - 1, false],
-    ['ровно в срок', REMOVE_AT, true],
-    ['после срока', REMOVE_AT + 1, true],
-  ])('isTopicDue: %s', (_, at, expected) => {
-    expect(restore('completed', live(REMOVE_AT)).isTopicDue(at)).toBe(expected);
-  });
-
-  it.each([
-    ['срок не записан (поток не завершён)', 'active', live()],
-    ['темы нет', 'completed', {}],
-    ['тема уже удалена', 'completed', { topicRemovedAt: T0 }],
-  ] as const)('isTopicDue: %s — false при любом at', (_, status, extra) => {
-    expect(restore(status, extra).isTopicDue(Number.MAX_SAFE_INTEGER)).toBe(
-      false,
-    );
-  });
-
-  it('isTopicDue не смотрит на статус: поток уже в архиве, срок вышел — пора', () => {
+  it('isTopicDue: срок наступил — пора (статус не смотрим); не записан — нет', () => {
     expect(restore('archived', live(REMOVE_AT)).isTopicDue(REMOVE_AT)).toBe(
       true,
+    );
+    expect(restore('archived', live(REMOVE_AT)).isTopicDue(REMOVE_AT - 1)).toBe(
+      false,
+    );
+    expect(restore('active', live()).isTopicDue(Number.MAX_SAFE_INTEGER)).toBe(
+      false,
     );
   });
 

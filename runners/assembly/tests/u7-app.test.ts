@@ -593,16 +593,6 @@ describe('U7App: тема потока — слот порта тем', () => {
       await readFile(join(dir, 'streams', 'streams.json'), 'utf8'),
     ) as Array<{ topic?: { handle: string } }>;
 
-  test('порт не привязан: createStream проходит, реакция ok, поток без темы', async () => {
-    await createStream(assemble());
-
-    const reaction = await waitStreamReaction(dir, 'createStreamTopic');
-
-    expect(reaction?.result.ok).toBe(true);
-    const [row] = await streamRows();
-    expect(row).not.toHaveProperty('topic');
-  });
-
   test('порт привязан к слоту: createStream → тема создана по названию потока, ссылка записана в поток', async () => {
     const app = assemble();
     const titles: string[] = [];

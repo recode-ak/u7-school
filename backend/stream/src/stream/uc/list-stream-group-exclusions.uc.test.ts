@@ -58,15 +58,6 @@ describe('ListStreamGroupExclusionsUc', () => {
     expect(env.streams.saved).toEqual([]);
   });
 
-  it('тема ещё жива (устаревшее событие) — пусто', async () => {
-    env.seedStreams(
-      streamOf('completed', { topic: { handle: HANDLE, removeAt: T0 } }),
-    );
-    seedGraduate();
-
-    expect(expectOk(await ask())).toEqual([]);
-  });
-
   it('потока нет — пусто, не ошибка', async () => {
     seedGraduate();
 

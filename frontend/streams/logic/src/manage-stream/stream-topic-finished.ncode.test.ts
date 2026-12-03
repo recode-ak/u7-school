@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { CoreErrors, err, ok } from 'dmg-core';
 import { streamId, streamOf } from '../streams-world.test-kit';
@@ -42,6 +42,14 @@ describe('streamTopicFinished — данные', () => {
     const stub = new ReadStub().answer(GetStreamUcDef, err(refused));
 
     expect(await code.load({ payload, read: stub.read })).toEqual(err(refused));
+  });
+
+  test('дня удаления нет (тему сняли) — STREAM_NOT_FOUND, сообщения в тему нет', async () => {
+    const stub = new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
+
+    expect(await code.load({ payload, read: stub.read })).toEqual(
+      err(StreamErrors.NOT_FOUND.make({ streamId: STREAM })),
+    );
   });
 });
 

@@ -23,9 +23,7 @@ export class StreamRepoFake
     });
   findAll = this.unanswered<[filter?: StreamFilter], StreamAr[]>('findAll');
 
-  /** Тривиальная выборка по снимку: тема жива и её срок наступил. */
+  /** Срок темы — вопрос Ar (`isTopicDue`), не поля снимка. */
   findTopicsDue = async (at: Timestamp): Promise<StreamAr[]> =>
-    this.where(
-      (s) => s.topic?.removeAt !== undefined && s.topic.removeAt <= at,
-    );
+    this.where(() => true).filter((stream) => stream.isTopicDue(at));
 }

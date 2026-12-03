@@ -26,6 +26,7 @@ import {
   state,
   student,
   system,
+  T0,
 } from './stream-uc.fixture';
 
 // Перенос `get-stream-uc`, `list-streams-uc`, `stream-in-proc-facade` (getMembers),
@@ -152,6 +153,39 @@ describe('GetStreamUc — startDay: день старта по зоне школ
     );
 
     expect(view.startDate).toBe(Date.UTC(2026, 4, 31, 19));
+  });
+});
+
+// Тема потока в карточке (Ф6, П-2): `topicRemovalDay` — день удаления темы по
+// зоне школы нужен уведомлениям о завершении; их читает и система (D-UI-143).
+describe('GetStreamUc — день удаления темы', () => {
+  const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
+  const input = { streamId: STREAM };
+  /** Начало 2026-06-08 по школе (Asia/Oral, UTC+5): 19:00 UTC накануне. */
+  const REMOVE_AT = Date.UTC(2026, 5, 7, 19);
+
+  it('тема жива, срок записан — день школы, а не UTC; читает и система', async () => {
+    env.streams.seed(
+      state('completed', {
+        completedAt: T0,
+        topic: { handle: '-1001234567890:42', removeAt: REMOVE_AT },
+      }),
+    );
+
+    expect(
+      expectOk(await uc().handle(input, mentor, REQ)).topicRemovalDay,
+    ).toBe('2026-06-08');
+    expect(
+      expectOk(await uc().handle(input, system, REQ)).topicRemovalDay,
+    ).toBe('2026-06-08');
+  });
+
+  it('темы нет (или её удалили) — поля нет вовсе', async () => {
+    env.streams.seed(state('active', { topicRemovedAt: T0 }));
+
+    const view = expectOk(await uc().handle(input, mentor, REQ));
+
+    expect('topicRemovalDay' in view).toBe(false);
   });
 });
 

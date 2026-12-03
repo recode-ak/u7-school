@@ -1,7 +1,5 @@
-import type { U7App } from '@u7-scl/assembly';
+import type { StreamTopicsPort as Port } from '@u7-scl/assembly';
 import { err } from 'dmg-core';
-
-type Port = Parameters<U7App['streamTopics']['bind']>[0];
 
 /**
  * Порт тем потоков тестового приложения: слот приложения привязан к нему один

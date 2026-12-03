@@ -1,7 +1,6 @@
 import {
   CreateStreamTopicErDef,
   SchoolDay,
-  type StreamAr,
   type StreamModuleDef,
   StreamTopicTitle,
 } from '@u7-scl/domain/stream';
@@ -34,7 +33,9 @@ export class CreateStreamTopicEr extends ReactionFromDef<Def, StreamDeps> {
     const { streams, topics } = this.resolve;
     const stream = await streams.findById(event.payload.streamId);
     if (stream === undefined || !stream.wantsTopic()) return ok();
-    const created = await topics.create(this.topicTitle(stream));
+    const created = await topics.create(
+      StreamTopicTitle.ofStream(stream.view(), this.day).text(),
+    );
     if (!created.ok) {
       // Причина и ссылка на поток: handle темы в лог не пишем — в нём id группы.
       this.resolve.app.logger.warn(
@@ -48,11 +49,5 @@ export class CreateStreamTopicEr extends ReactionFromDef<Def, StreamDeps> {
     if (!attached.ok) return attached;
     uow.register(stream, streams);
     return ok();
-  }
-
-  /** Название темы: поток и его день старта — данные состояния, не решение. */
-  private topicTitle(stream: StreamAr): string {
-    const { title, startDate } = stream.view();
-    return StreamTopicTitle.of(title, this.day.dayOf(startDate)).text();
   }
 }

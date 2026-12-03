@@ -37,7 +37,10 @@ export class MarkStreamTopicFinishedEr extends ReactionFromDef<
     const stream = await streams.findById(event.payload.streamId);
     const handle = stream?.topicHandle();
     if (stream === undefined || handle === undefined) return ok();
-    const renamed = await topics.rename(handle, this.topicTitle(stream));
+    const renamed = await topics.rename(
+      handle,
+      StreamTopicTitle.ofStream(stream.view(), this.day).finished(),
+    );
     if (renamed.ok) return ok();
     if (renamed.error.reason === 'foreign') {
       return this.releaseForeign(stream, uow);
@@ -60,11 +63,5 @@ export class MarkStreamTopicFinishedEr extends ReactionFromDef<
     if (!released.ok) return released;
     uow.register(stream, this.resolve.streams);
     return ok();
-  }
-
-  /** Название завершённой темы: поток и его день старта из состояния. */
-  private topicTitle(stream: StreamAr): string {
-    const { title, startDate } = stream.view();
-    return StreamTopicTitle.of(title, this.day.dayOf(startDate)).finished();
   }
 }

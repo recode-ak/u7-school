@@ -1,9 +1,9 @@
+import type { StreamTopicsPort } from '@u7-scl/assembly';
 import { STUDENT_GROUP_KEY } from '@u7-scl/domain/stream/contract';
 import { err, ok } from 'dmg-core';
 import type { Undelivered } from 'dmg-ui/chat-ui';
 import type {
   GroupTopics,
-  StreamTopicsPort,
   TopicChanged,
   TopicCreated,
 } from './group-stream-topics.types';

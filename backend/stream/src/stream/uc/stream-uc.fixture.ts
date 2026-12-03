@@ -11,6 +11,7 @@ import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
+import type { StreamUser } from '../../stream.module';
 import { StudentRepoFake } from '../../student/student.repo.fake';
 import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
 import { StreamRepoFake } from '../stream.repo.fake';
@@ -80,7 +81,7 @@ export const guestRole = new UserCaller(
   }),
 );
 export const anonymous = new GuestCaller();
-export const system = new SystemCaller({
+export const system = new SystemCaller<StreamUser>({
   kind: 'useCase',
   module: 'probe',
   name: 'probe',

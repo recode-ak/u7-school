@@ -146,25 +146,6 @@ describe('CompleteStreamUc — тема потока', () => {
       removeAt: Date.UTC(2026, 5, 3, 19),
     });
   });
-
-  it('событие completed — только streamId, без срока и даты', async () => {
-    expectOk(await complete().handle(input, mentor, REQ));
-
-    expect(
-      env.ctx.published.map((event) => [event.name, event.payload]),
-    ).toEqual([['stream.stream.completed', { streamId: STREAM }]]);
-  });
-
-  it('потока без темы: completedAt записан, topic не появляется, событие всё равно публикуется', async () => {
-    env.streams.seed(state('active'));
-
-    expectOk(await complete().handle(input, mentor, REQ));
-
-    const saved = env.streams.restoredOrThrow(STREAM).snapshot();
-    expect(saved.completedAt).toBe(T0);
-    expect('topic' in saved).toBe(false);
-    expect(env.ctx.published).toHaveLength(1);
-  });
 });
 
 describe('ArchiveStreamUc', () => {

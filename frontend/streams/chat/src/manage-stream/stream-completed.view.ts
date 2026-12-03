@@ -1,6 +1,6 @@
 import { StreamCompletedNotificationDef } from '@u7-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
-import { TopicRemovalDay } from './topic-removal-day';
+import { DayText } from '../shared/day-text';
 
 /**
  * Личное «Поток завершён» выпускнику: заголовок, итог по дню удаления темы
@@ -13,7 +13,7 @@ export const StreamCompletedView = NotificationPresenter.for(
   ({ streamTitle, topicRemovalDay, canChooseNext }) => {
     const withTopic = topicRemovalDay !== undefined;
     const outcome = withTopic
-      ? `${TopicRemovalDay.format(topicRemovalDay)} тема потока удалится, и бот исключит тебя из группы студентов.`
+      ? `${DayText.format(topicRemovalDay)} тема потока удалится, и бот исключит тебя из группы студентов.`
       : 'Темы потока в группе нет — в группе студентов ты останешься до пересмотра выпускников.';
     const stay = withTopic
       ? 'Чтобы остаться'

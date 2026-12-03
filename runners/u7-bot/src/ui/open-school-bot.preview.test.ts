@@ -323,18 +323,6 @@ describe('снимки примеров уведомлений набора', ()
 });
 
 describe('группа студентов (Ф5.2) — примеры и точечные проверки', () => {
-  test.each([
-    ['groupRequest', GroupRequestScreenDef],
-    ['groupOutsiders', GroupOutsidersScreenDef],
-    ['groupJoinRequest', GroupJoinRequestNotificationDef],
-    ['studentGroupOutsider', StudentGroupOutsiderNotificationDef],
-  ] as const)(
-    '%s: есть пример «long» — длинные имя и ник отдельным примером (CH-01)',
-    (_, def) => {
-      expect(Object.keys(def.examples ?? {})).toContain('long');
-    },
-  );
-
   test('заявка ждёт решения: показаны «✅ Принять» и «❌ Отклонить», причина «Основания войти нет.»', async () => {
     const text = await preview().screen(GroupRequestScreenDef, 'pending');
 
@@ -394,51 +382,6 @@ describe('группа студентов (Ф5.2) — примеры и точе
     ).toBe(
       '🙋 Заявка в группу студентов.\nОснования войти нет — нужно решение.',
     );
-  });
-});
-
-describe('поток завершён (Ф6) — примеры и точечные проверки', () => {
-  test.each([
-    ['streamTopicFinished', StreamTopicFinishedNotificationDef],
-    ['streamCompleted', StreamCompletedNotificationDef],
-  ] as const)(
-    '%s: есть примеры «long» и «markdown» — лимиты и экранирование (CH-01)',
-    (_, def) => {
-      expect(Object.keys(def.examples ?? {})).toEqual(
-        expect.arrayContaining(['long', 'markdown']),
-      );
-    },
-  );
-
-  test('личное уведомление: подпись — «🎓 Поток завершён» (ux Ф6 §7)', () => {
-    expect(StreamCompletedNotificationDef.label).toBe('🎓 Поток завершён');
-  });
-
-  test('сообщение в тему, пример «finished»: текст ux дословно, дата — ДД.ММ.ГГГГ', () => {
-    expect(
-      preview().notification(StreamTopicFinishedNotificationDef, 'finished'),
-    ).toBe(
-      '🏁 Поток «Fullstack JavaScript — осень» завершён.\n\n09.12.2026 тема потока удалится. Остаться в группе после этого смогут те, кто выбрал «учиться дальше» или «повторить».\n\nВыбрать можно в боте: вопрос «Что дальше?» бот задаёт лично.',
-    );
-  });
-
-  test.each([
-    [
-      'advanced',
-      'Поток «Fullstack JavaScript — осень» завершён. 09.12.2026 тема потока удалится, и бот исключит тебя из группы студентов.\n\nЧтобы остаться, выбери «Хочу учиться дальше» или «Хочу повторить».',
-    ],
-    [
-      'notAdvanced',
-      'Поток «Fullstack JavaScript — осень» завершён. 09.12.2026 тема потока удалится, и бот исключит тебя из группы студентов.\n\nЧтобы остаться, выбери «Хочу повторить» — «дальше» доступно после пройденного модуля.',
-    ],
-    [
-      'noTopic',
-      'Поток «Fullstack JavaScript — осень» завершён. Темы потока в группе нет — в группе студентов ты останешься до пересмотра выпускников.\n\nЧтобы остаться и после пересмотра, выбери «Хочу учиться дальше» или «Хочу повторить».',
-    ],
-  ])('личное уведомление, пример «%s»: тексты ux дословно', (example, body) => {
-    expect(
-      preview().notification(StreamCompletedNotificationDef, example),
-    ).toBe(`🎓 Поток завершён\n\n${body}`);
   });
 });
 

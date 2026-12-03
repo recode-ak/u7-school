@@ -6,7 +6,7 @@ import {
   type StreamModuleDef,
   StreamPolicy,
 } from '@u7-scl/domain/stream';
-import { type Caller, err, type Identified, ok } from 'dmg-core';
+import { type Caller, err, ok } from 'dmg-core';
 import {
   type ParsedInputOf,
   type UnitOfWork,
@@ -17,18 +17,11 @@ import type { StreamDeps, StreamUser } from '../../stream.module';
 type Loaded = { readonly stream: StreamAr };
 type Input = ParsedInputOf<typeof GetStreamUcDef>;
 
-/**
- * Субъект вызывающего: человек с вопросами ролей (`StreamUser`) или просто
- * `uuid` — системный вызов без человека. Карточку читают оба: уведомление в
- * тему зовёт её от системы (D-UI-143), и права ему не нужны — флаги `false`.
- */
-type CallerSubject = StreamUser | Identified;
-
 export class GetStreamUc extends UseCaseFromDef<
   typeof GetStreamUcDef,
   StreamDeps,
   Loaded,
-  CallerSubject
+  StreamUser
 > {
   private readonly day: SchoolDay;
 
@@ -45,21 +38,18 @@ export class GetStreamUc extends UseCaseFromDef<
   }
 
   /**
-   * Право управления считает Policy, UI его не вычисляет (гость и система —
-   * `false`). `canX` = право И переход допустим; `isEnrolling` от права не
-   * зависит. Флаги правки — право правки (`canEdit`) И допустимость по статусу:
-   * архив не правится совсем, набор закрывается после старта. `startDay` —
-   * день школы по `startDate`: дату карточка показывает без времени.
-   * `topicRemovalDay` — день удаления живой темы, его называют уведомления о
-   * завершении (Ф6, П-2); темы или срока нет — поля нет.
+   * Право считает Policy, UI его не вычисляет: гость и система без человека —
+   * `false`. `canX` = право И переход допустим; флаги правки — право И
+   * допустимость по статусу. `startDay` — день школы по `startDate`,
+   * `topicRemovalDay` — для уведомлений о завершении (Ф6, П-2).
    */
   protected async execute(
     _: Input,
     { stream }: Loaded,
     __: UnitOfWork,
-    caller: Caller<CallerSubject>,
+    caller: Caller<StreamUser>,
   ) {
-    const subject = personSubject(caller.subject());
+    const subject = caller.subject();
     const context = { stream };
     const { allowed: canManage } = StreamPolicy.rules.canManage.evaluate(
       subject,
@@ -70,9 +60,7 @@ export class GetStreamUc extends UseCaseFromDef<
       context,
     );
     const view = stream.view();
-    const topicRemovalDay = stream.hasLiveTopic()
-      ? removalDay(this.day, stream)
-      : undefined;
+    const topicRemovalDay = this.removalDay(stream);
     return ok({
       ...view,
       startDay: this.day.dayOf(view.startDate),
@@ -86,24 +74,10 @@ export class GetStreamUc extends UseCaseFromDef<
       isEnrolling: stream.isEnrolling(),
     });
   }
-}
 
-/**
- * Субъект с вопросами ролей: правила Policy спрашивают у него `isSchoolMentor()`
- * и родственные. У гостя и системного вызова без человека субъекта нет —
- * Policy отвечает отказом, это и есть `false` во флагах. Проверка — формы
- * субъекта, а не вида вызывающего: Policy оставляет за собой правила.
- */
-function personSubject(
-  subject: CallerSubject | undefined,
-): StreamUser | undefined {
-  return subject !== undefined && 'isSchoolMentor' in subject
-    ? subject
-    : undefined;
-}
-
-/** День удаления темы в зоне школы; срока в теме нет — нет и дня. */
-function removalDay(day: SchoolDay, stream: StreamAr): string | undefined {
-  const removeAt = stream.topicRemoveAt();
-  return removeAt === undefined ? undefined : day.dayOf(removeAt);
+  /** День удаления живой темы в зоне школы; темы или срока нет — нет и дня. */
+  private removalDay(stream: StreamAr): string | undefined {
+    const removeAt = stream.topicRemoveAt();
+    return removeAt === undefined ? undefined : this.day.dayOf(removeAt);
+  }
 }

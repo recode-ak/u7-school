@@ -122,10 +122,12 @@ describe('StreamAr.complete', () => {
   it.each(['enrollment', 'completed', 'archived'] as const)(
     'из %s — STREAM_NOT_ACTIVE',
     (status) => {
+      const ar = restore(status);
       expect(
-        expectErr(restore(status).complete(T1, REMOVE_AT), 'STREAM_NOT_ACTIVE')
-          .kind,
+        expectErr(ar.complete(T1, REMOVE_AT), 'STREAM_NOT_ACTIVE').kind,
       ).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status));
+      expect(ar.pullEvents()).toEqual([]);
     },
   );
 });

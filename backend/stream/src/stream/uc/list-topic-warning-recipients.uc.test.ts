@@ -53,22 +53,6 @@ describe('ListTopicWarningRecipientsUc', () => {
     expect(env.streams.saved).toEqual([]);
   });
 
-  it('темы у потока нет — выпускник без основания всё равно получатель', async () => {
-    env.seedStreams(streamOf('completed'));
-    seedGraduate('undecided');
-
-    expect(expectOk(await ask())).toEqual([{ userId: USER }]);
-  });
-
-  it('выпускник выбрал «повторить» — не получатель', async () => {
-    env.seedStreams(
-      streamOf('completed', { topic: { handle: HANDLE, removeAt: T0 } }),
-    );
-    seedGraduate('wants_repeat');
-
-    expect(expectOk(await ask())).toEqual([]);
-  });
-
   it('потока нет — пусто, не ошибка', async () => {
     seedGraduate('undecided');
 

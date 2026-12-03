@@ -4,16 +4,10 @@ import { StreamArDef, StreamView } from '../stream.ar';
 import { StreamErrors } from '../stream.errors';
 
 /**
- * Поток для показа: чтение открыто всем (`allowAll`), как в legacy.
- * `canManage` — право вызывающего управлять потоком: UI по нему показывает
- * кнопки, права сам не вычисляет. `canActivate`/`canComplete`/`canArchive` —
- * право управления и допустимость перехода по Def; `isEnrolling` — поток в
- * наборе (от права не зависит). UI решает по ним, а не по `status` (D-72).
- * Флаги правки: `canEditDescription` — право правки и поток не в архиве,
- * `canEditEnrollment` — право правки и поток в наборе. `startDay` — день
- * старта по зоне школы: карточка показывает дату без времени.
- * `topicRemovalDay` — день удаления живой темы (Ф6, П-2): его называют
- * уведомления о завершении, зона виду не нужна.
+ * Поток для показа: чтение открыто всем (`allowAll`). Флаги `can*` — право
+ * вызывающего И допустимость перехода или правки: UI решает по ним, а не по
+ * `status` (D-72). `startDay` — день старта по зоне школы, `topicRemovalDay` —
+ * день удаления живой темы для уведомлений о завершении (Ф6, П-2).
  */
 export const GetStreamUcDef = UseCaseDef.define({
   name: 'getStream',

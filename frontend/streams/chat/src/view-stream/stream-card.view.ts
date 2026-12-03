@@ -1,5 +1,6 @@
 import { GROUP_INVITE_TEXTS, StreamCardScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { DayText } from '../shared/day-text';
 
 /**
  * Предел описания в карточке, знаков: остальные строки карточки укладываются
@@ -14,9 +15,6 @@ const cut = (text: string): string => {
     ? text
     : `${chars.slice(0, DESCRIPTION_LIMIT - 1).join('')}…`;
 };
-
-/** День школы `ГГГГ-ММ-ДД` — строкой `дд.мм.гггг`; время старта не показывается. */
-const formatDay = (day: string): string => day.split('-').reverse().join('.');
 
 /**
  * Карточка потока в беседе: название, описание, ментор, старт — день школы
@@ -38,7 +36,7 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
       text.text(`👤 Ментор: ${data.mentorName}`).line();
     }
     text
-      .text(`📅 Старт: ${formatDay(data.startDay)}`)
+      .text(`📅 Старт: ${DayText.format(data.startDay)}`)
       .line()
       .text(`👥 Студентов: ${data.studentsCount}`)
       .line()

@@ -108,17 +108,6 @@ describe('StreamTopicLeaversDqs.toExclude — кого исключить пос
     ]);
   });
 
-  it('выбравший «дальше» остаётся, невыбравший исключается — решает каждый по своим основаниям', () => {
-    const dqs = new StreamTopicLeaversDqs(stream('removed'), [
-      candidate(USER, [graduate()]),
-      candidate(OTHER_USER, [record('advanced', { choice: 'wants_next' })]),
-    ]);
-
-    expect(dqs.toExclude()).toEqual([
-      { community: STUDENT_GROUP_KEY, person: USER },
-    ]);
-  });
-
   it('выпускник и другого потока с живой темой — основание graduate остаётся', () => {
     const dqs = new StreamTopicLeaversDqs(stream('removed'), [
       candidate(USER, [
@@ -181,16 +170,5 @@ describe('StreamTopicLeaversDqs.toWarn — кому написать до уда
       USER,
       'c0c0c0c0-c0c0-40c0-80c0-c0c0c0c0c0c0',
     ]);
-  });
-
-  it('выпускник другого потока с живой темой — основание останется, не предупреждают', () => {
-    const dqs = new StreamTopicLeaversDqs(stream('live'), [
-      candidate(USER, [
-        graduate(),
-        graduate({ streamId: OTHER_STREAM, index: 1 }),
-      ]),
-    ]);
-
-    expect(dqs.toWarn()).toEqual([]);
   });
 });

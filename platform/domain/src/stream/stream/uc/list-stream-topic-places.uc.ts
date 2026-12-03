@@ -4,13 +4,9 @@ import { STUDENT_GROUP_KEY } from '../../student-group.const';
 import { StreamArDef } from '../stream.ar';
 
 /**
- * Куда отправить сообщение о завершении потока — query получателей
- * уведомления в место (D-UI-143, Ф6, В9). Вход — `streamId` из события
- * `completed`; вызывается без субъекта, состояние читает само. Выход — массив
- * объектов: так его читают `recipients.from: 'place'` в `dmg-ui`. Темы нет —
- * пусто, и сообщение не уходит: в общую ленту писать нельзя.
- *
- * `allowAll`: ответ не зависит от субъекта, вызывающий — только система.
+ * Место сообщения о завершении потока (D-UI-143, Ф6, В9): query получателей
+ * для `recipients.from: 'place'` — массив объектов. Темы нет — пусто, в общую
+ * ленту писать нельзя. `allowAll`: вызывает только система.
  */
 export const ListStreamTopicPlacesUcDef = UseCaseDef.define({
   name: 'listStreamTopicPlaces',
@@ -29,7 +25,7 @@ export const ListStreamTopicPlacesUcDef = UseCaseDef.define({
           v.literal(STUDENT_GROUP_KEY),
           v.description('Ключ сообщества группы студентов школы'),
         ),
-        topic: F.string('Ссылка на тему потока'),
+        topic: F.sensitive(F.string('Ссылка на тему потока')),
       }),
     ),
     v.description(

@@ -14,6 +14,7 @@ import {
   STREAM,
   state,
   student,
+  system,
 } from './stream-uc.fixture';
 
 // F-43 (D-72): UI решает по признакам готового ответа, не по `status` из view.
@@ -124,6 +125,21 @@ describe('GetStreamUc — признаки правки', () => {
       });
     },
   );
+
+  it('система (уведомление в место): только чтение — все признаки false', async () => {
+    env.streams.seed(state('enrollment'));
+
+    const view = expectOk(await uc().handle({ streamId: STREAM }, system, REQ));
+
+    expect(view).toMatchObject({
+      canManage: false,
+      canActivate: false,
+      canComplete: false,
+      canArchive: false,
+      canEditDescription: false,
+      canEditEnrollment: false,
+    });
+  });
 
   it('организатор школы: править может, управлять потоком — нет (canManage не расширен)', async () => {
     env.streams.seed(state('enrollment'));

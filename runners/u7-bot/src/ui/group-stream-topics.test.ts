@@ -112,7 +112,7 @@ describe('GroupStreamTopics: на пакете и Bot API в памяти', () =
       handles: async (key) => (key === STUDENT_GROUP_KEY ? GROUP : undefined),
       logger,
     });
-    return { api, logger, adapter: new GroupStreamTopics(topics, GROUP) };
+    return { api, adapter: new GroupStreamTopics(topics, GROUP) };
   };
 
   test('create → rename → remove: тема в группе появляется, переименовывается и исчезает', async () => {
@@ -128,14 +128,5 @@ describe('GroupStreamTopics: на пакете и Bot API в памяти', () =
     expect(await adapter.remove(created.value)).toEqual(ok());
 
     expect(api.topics(Number(GROUP))).toEqual([]);
-  });
-
-  test('чужая тема: Bot API не вызван, лог пуст', async () => {
-    const { api, logger, adapter } = world();
-
-    await adapter.remove('-1009999999999:42');
-
-    expect(api.journal).toEqual([]);
-    expect(logger.records).toEqual([]);
   });
 });

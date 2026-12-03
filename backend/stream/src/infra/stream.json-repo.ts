@@ -48,8 +48,8 @@ export class StreamJsonRepo
 
   async findTopicsDue(at: Timestamp): Promise<StreamAr[]> {
     return (await this.rows())
-      .filter((r) => r.topic?.removeAt !== undefined && r.topic.removeAt <= at)
-      .map(StreamAr.restore);
+      .map(StreamAr.restore)
+      .filter((stream) => stream.isTopicDue(at));
   }
 
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
