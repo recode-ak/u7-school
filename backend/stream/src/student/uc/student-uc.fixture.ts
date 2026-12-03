@@ -25,10 +25,12 @@ import {
   SCHOOL_ZONE,
   STEP_1,
   STREAM,
+  STREAM_NUMBER_BASE,
   state as streamState,
   T0,
   TOPIC_LIFETIME_DAYS,
 } from '../../stream/uc/stream-uc.fixture';
+import { StreamNumeratorRepoFake } from '../../stream-numerator/stream-numerator.repo.fake';
 import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
 import { StudentRepoFake } from '../student.repo.fake';
 
@@ -140,6 +142,7 @@ export function makeEnv(at = T0) {
     attempts,
     participants,
     groupReviews,
+    streamNumerators: new StreamNumeratorRepoFake(),
     schoolId: SCHOOL,
     school: {
       organizerIds: () => [],
@@ -149,6 +152,7 @@ export function makeEnv(at = T0) {
     schoolZone: SCHOOL_ZONE,
     topicLifetimeDays: TOPIC_LIFETIME_DAYS,
     alumniReviewMonths: ALUMNI_REVIEW_MONTHS,
+    streamNumberBase: STREAM_NUMBER_BASE,
     topics: new StreamTopicsSlot(),
   };
 

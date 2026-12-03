@@ -29,6 +29,7 @@ import {
   GroupReviewJsonRepo,
   type StreamDeps,
   StreamJsonRepo,
+  StreamNumeratorJsonRepo,
   StreamTopicsSlot,
   StudentJsonRepo,
 } from '@u7-scl/be-stream';
@@ -154,6 +155,9 @@ export class U7App {
       groupReviews: new GroupReviewJsonRepo(
         `${dbDir}/${DATA_FILES['group-review']}`,
       ),
+      streamNumerators: new StreamNumeratorJsonRepo(
+        `${dbDir}/${DATA_FILES['stream-numerator']}`,
+      ),
       schoolId: school.id,
       school: roster,
       // День старта потока — день школы: зона приходит из сборки.
@@ -162,6 +166,8 @@ export class U7App {
       topicLifetimeDays: school.topicLifetimeDays,
       // Срок пересмотра выпускника — тоже свойство школы (Ф7, В3).
       alumniReviewMonths: school.alumniReviewMonths,
+      // Последний номер потока «до системы»: первый новый поток школы — 10 (Ф7а, В5).
+      streamNumberBase: school.streamNumberBase,
       topics: streamTopics,
     });
 
@@ -244,12 +250,14 @@ export class U7App {
       readonly students: StreamDeps['students'];
       readonly participants: StreamDeps['participants'];
       readonly groupReviews: StreamDeps['groupReviews'];
+      readonly streamNumerators: StreamDeps['streamNumerators'];
       readonly attempts: StreamDeps['attempts'];
       readonly schoolId: string;
       readonly school: StreamDeps['school'];
       readonly schoolZone: StreamDeps['schoolZone'];
       readonly topicLifetimeDays: StreamDeps['topicLifetimeDays'];
       readonly alumniReviewMonths: StreamDeps['alumniReviewMonths'];
+      readonly streamNumberBase: StreamDeps['streamNumberBase'];
       readonly topics: StreamDeps['topics'];
     },
   ) {
@@ -286,12 +294,14 @@ export class U7App {
             students: repos.students,
             participants: repos.participants,
             groupReviews: repos.groupReviews,
+            streamNumerators: repos.streamNumerators,
             attempts: repos.attempts,
             schoolId: repos.schoolId,
             school: repos.school,
             schoolZone: repos.schoolZone,
             topicLifetimeDays: repos.topicLifetimeDays,
             alumniReviewMonths: repos.alumniReviewMonths,
+            streamNumberBase: repos.streamNumberBase,
             topics: repos.topics,
           }),
       },

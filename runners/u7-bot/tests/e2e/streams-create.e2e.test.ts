@@ -13,7 +13,8 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 // механизма: отказ на поле даты, отказ UC администратору вне списка школы,
 // кнопка старого сообщения, «Ничего не изменилось» и конфликт версии формы.
 // Даты — только далёкого будущего (2099) и заведомо прошлого (2000): часы
-// мира настоящие.
+// мира настоящие. Номер потока (Ф7а, В10): первый шаг предлагает «<модуль>
+// <номер школы>»; основание тестовой школы 9, поэтому первый поток — 10.
 
 const MENTOR_TG = 1004; // «Алексей» — ментор школы по списку мира
 const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
@@ -55,6 +56,9 @@ async function toForm(person: BridgePerson): Promise<void> {
   await person.press(CREATE_BUTTON);
   await person.press(MODULE_TITLE);
 }
+
+/** Шаг названия предлагает «<модуль> <номер>»: «Сейчас: …» стоит в строке целиком. */
+const offered = (number: number) => `Сейчас: ${MODULE_TITLE} ${number}\n`;
 
 /** Форма: название, день старта и слово пропущено — до итога. */
 async function fill(
@@ -114,6 +118,30 @@ describe('E2E: мастер «Новый поток»', () => {
     expect(labelsOfLast(mentor)).toEqual(
       expect.arrayContaining(['✏️ Описание', '✏️ Набор', MY_STREAMS]),
     );
+  });
+
+  test('номер потока: мастер предлагает «модуль 10» и поток получает его; своё название тоже тратит номер — третий мастер предлагает 12', async () => {
+    await toForm(mentor);
+    await mentor.press(CREATE_ACTION);
+    expect(mentor.last().text).toContain(offered(10));
+    await mentor.press(NEXT);
+    await mentor.say('01.01.2099');
+    await mentor.press(NEXT);
+    await mentor.press(SEND);
+    expect(mentor.last().text).toContain(`📋 «${MODULE_TITLE} 10»`);
+
+    await toForm(mentor);
+    await mentor.press(CREATE_ACTION);
+    expect(mentor.last().text).toContain(offered(11));
+    await mentor.say(STREAM_TITLE);
+    await mentor.say('01.01.2099');
+    await mentor.press(NEXT);
+    await mentor.press(SEND);
+    expect(mentor.last().text).toContain(`📋 «${STREAM_TITLE}»`);
+
+    await toForm(mentor);
+    await mentor.press(CREATE_ACTION);
+    expect(mentor.last().text).toContain(offered(12));
   });
 
   test('слово при создании видно ментору на карточке как «🔑 Кодовое слово»', async () => {

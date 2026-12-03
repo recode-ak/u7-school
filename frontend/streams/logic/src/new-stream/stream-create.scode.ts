@@ -1,4 +1,5 @@
 import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
+import { GetNextStreamNumberUcDef } from '@u7-scl/domain/stream/contract';
 import {
   StreamCardScreenDef,
   StreamCreateScreenDef,
@@ -17,8 +18,8 @@ import type { StreamsSubject } from '../shared/streams-subject';
 type Create = typeof StreamCreateScreenDef;
 
 /**
- * Код формы нового потока: модуль читается по `moduleId`, его название —
- * умолчание названия потока. Остальные поля модуля `command` берёт из данных
+ * Код формы нового потока: модуль читается по `moduleId`, следующий номер
+ * потока — у школы; умолчание названия — «{название модуля} {номер}». Остальные поля модуля `command` берёт из данных
  * экрана без вопроса человеку; необязательные, которых у модуля нет, во
  * вход не попадают. День старта уходит как `startDay` — в момент его
  * переводит домен.
@@ -61,8 +62,11 @@ export class StreamCreateScreenCode extends ScreenCode<Create, StreamsSubject> {
   > {
     const module = await read(GetModuleUcDef, { moduleId: params.moduleId });
     if (!module.ok) return module;
+    const next = await read(GetNextStreamNumberUcDef, {});
+    if (!next.ok) return next;
     const value = module.value;
     return ok({
+      nextNumber: next.value.number,
       moduleTitle: value.title,
       description: value.description,
       ...(value.goal === undefined ? {} : { goal: value.goal }),
@@ -77,8 +81,12 @@ export class StreamCreateScreenCode extends ScreenCode<Create, StreamsSubject> {
     });
   }
 
-  /** Название потока по умолчанию — название модуля; режима правки у мастера нет. */
+  /** Название потока по умолчанию — «модуль и номер»; режима правки у мастера нет. */
   override defaults(name: string, data: DataOf<Create>): FieldValues {
-    return name === 'create' ? { title: data.moduleTitle } : {};
+    return name === 'create' ? { title: this.defaultTitle(data) } : {};
+  }
+
+  private defaultTitle(data: DataOf<Create>): string {
+    return `${data.moduleTitle} ${data.nextNumber}`;
   }
 }

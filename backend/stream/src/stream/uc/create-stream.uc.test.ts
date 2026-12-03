@@ -3,10 +3,12 @@ import {
   CourseModuleDef,
   GetModuleSnapshotUcDef,
 } from '@u7-scl/domain/course/contract';
+import { StreamNumeratorArDef } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { err } from 'dmg-core';
-import { ModuleFacades } from 'dmg-core/app';
+import { ModuleFacades, VersionConflict } from 'dmg-core/app';
 import { expectErr, expectOk, StubFacade } from 'dmg-core/testing';
+import { StreamNumeratorId } from '../../stream-numerator/stream-numerator-id';
 import { CreateStreamUc } from './create-stream.uc';
 import {
   contentSnapshot,
@@ -19,6 +21,7 @@ import {
   mentor,
   REQ,
   SCHOOL,
+  STREAM_NUMBER_BASE,
   T0,
 } from './stream-uc.fixture';
 
@@ -127,6 +130,7 @@ describe('CreateStreamUc — день старта', () => {
 
     expect(expectErr(res, 'STREAM_START_IN_PAST').kind).toBe('validation');
     expect(env.streams.saved).toEqual([]);
+    expect(env.numerators.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
   });
 
@@ -160,6 +164,7 @@ describe('CreateStreamUc — отказы', () => {
 
     expectErr(res, 'ACCESS_DENIED');
     expect(env.streams.saved).toEqual([]);
+    expect(env.numerators.saved).toEqual([]);
     expect(env.course.received).toEqual([]);
   });
 
@@ -184,6 +189,110 @@ describe('CreateStreamUc — отказы', () => {
 
     expectErr(res, 'MODULE_NOT_FOUND');
     expect(env.streams.saved).toEqual([]);
+    expect(env.numerators.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
+  });
+});
+
+const numeratorId = StreamNumeratorId.of(SCHOOL);
+const lastNumberOf = () =>
+  env.numerators.restoredOrThrow(numeratorId).snapshot().lastNumber;
+/** Агрегаты, записанные последней единицей работы, по порядку записи. */
+const writtenAggregates = () =>
+  (env.ctx.oplog.records.at(-1)?.writes ?? []).map((w) => w.aggregate);
+
+describe('CreateStreamUc — номер потока (Ф7а)', () => {
+  it('первый поток школы: номер основание + 1 = 10; нумератор записан раньше потока в одной UoW', async () => {
+    expectOk(await uc.handle(input, mentor, REQ));
+
+    expect(writtenAggregates()).toEqual(['stream-numerator', 'stream']);
+    expect(env.numerators.saved).toHaveLength(1);
+    expect(env.numerators.saved[0]).toEqual({
+      uuid: numeratorId,
+      lastNumber: 10,
+      createdAt: T0,
+      updatedAt: T0,
+      version: 1,
+    });
+  });
+
+  it('номер в название не подставляется: у потока название из входа', async () => {
+    expectOk(await uc.handle({ ...input, title: 'Свой курс' }, mentor, REQ));
+
+    expect(env.streams.saved[0]?.title).toBe('Свой курс');
+    expect(lastNumberOf()).toBe(10);
+  });
+
+  it('два создания подряд — 10 и 11; запись одна, версия растёт; название с чужим номером счёт не меняет', async () => {
+    expectOk(await uc.handle({ ...input, title: 'Свой курс' }, mentor, REQ));
+    env.ctx.setNow(T0 + 1000);
+    expectOk(await uc.handle({ ...input, title: 'Курс 10' }, mentor, REQ));
+
+    expect(env.numerators.saved.map((s) => s.lastNumber)).toEqual([10, 11]);
+    expect(env.numerators.saved[1]).toMatchObject({
+      uuid: numeratorId,
+      createdAt: T0,
+      updatedAt: T0 + 1000,
+      version: 2,
+    });
+    expect(env.streams.saved).toHaveLength(2);
+  });
+
+  it('нумератор уже есть: счёт продолжается от lastNumber, основание не читается', async () => {
+    env.numerators.seed({
+      uuid: numeratorId,
+      lastNumber: 41,
+      createdAt: T0,
+      updatedAt: T0,
+      version: 3,
+    });
+
+    expectOk(await uc.handle(input, mentor, REQ));
+
+    expect(env.numerators.saved[0]).toMatchObject({
+      lastNumber: 42,
+      version: 4,
+    });
+    expect(writtenAggregates()).toEqual(['stream-numerator', 'stream']);
+  });
+
+  it('отказ номер не тратит: после отказов первый успешный поток получает 10', async () => {
+    expectErr(await uc.handle(input, guestRole, REQ), 'ACCESS_DENIED');
+    expectErr(
+      await uc.handle({ ...input, startDay: '2026-05-31' }, mentor, REQ),
+      'STREAM_START_IN_PAST',
+    );
+    expect(env.numerators.saved).toEqual([]);
+
+    expectOk(await uc.handle(input, mentor, REQ));
+
+    expect(lastNumberOf()).toBe(10);
+    expect(env.numerators.saved).toHaveLength(1);
+  });
+
+  it('конфликт версии нумератора: VERSION_CONFLICT, поток не записан, события нет', async () => {
+    env.numerators.save = async () => {
+      throw new VersionConflict(StreamNumeratorArDef, numeratorId);
+    };
+
+    const res = await uc.handle(input, mentor, REQ);
+
+    expectErr(res, 'VERSION_CONFLICT');
+    expect(env.streams.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+  });
+
+  it('два первых создания разом: номер не выдан дважды — счёт по числу успешных, проигравший получает VERSION_CONFLICT без потока', async () => {
+    const results = await Promise.all([
+      uc.handle(input, mentor, REQ),
+      uc.handle(input, mentor, REQ),
+    ]);
+
+    const succeeded = results.filter((r) => r.ok).length;
+    expect(
+      results.filter((r) => !r.ok).map((r) => (r.ok ? '' : r.error.code)),
+    ).toEqual(Array(results.length - succeeded).fill('VERSION_CONFLICT'));
+    expect(lastNumberOf()).toBe(STREAM_NUMBER_BASE + succeeded);
+    expect(env.streams.saved).toHaveLength(succeeded);
   });
 });

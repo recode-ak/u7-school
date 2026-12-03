@@ -30,4 +30,12 @@ describe('DATA_FILES', () => {
   test('круг пересмотра выпускников — streams/group-reviews.json', () => {
     expect(DATA_FILES['group-review']).toBe('streams/group-reviews.json');
   });
+
+  // Ключ — имя агрегата `stream-numerator` (Ф7а, В1): нумератор потоков школы,
+  // одна запись на школу; файл входит в бэкап по каталогу `streams/`.
+  test('нумератор потоков школы — streams/stream-numerators.json', () => {
+    expect(DATA_FILES['stream-numerator']).toBe(
+      'streams/stream-numerators.json',
+    );
+  });
 });

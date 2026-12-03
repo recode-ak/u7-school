@@ -4,6 +4,7 @@ import * as contract from './contract';
 import {
   GetGroupInviteUcDef,
   GetGroupJoinRequestUcDef,
+  GetNextStreamNumberUcDef,
   ListGroupOutsidersUcDef,
   StreamModuleDef,
 } from './contract';
@@ -67,6 +68,8 @@ const GROUP_PARTICIPANT_UC = [
   'listSchoolOrganizers',
 ];
 
+const STREAM_NUMERATOR_UC = ['getNextStreamNumber'];
+
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
@@ -77,10 +80,16 @@ describe('StreamModuleDef — состав', () => {
       'group-participant',
       'group-review',
       'stream',
+      'stream-numerator',
       'student',
     ]);
     expect([...def.useCases].sort()).toEqual(
-      [...STREAM_UC, ...STUDENT_UC, ...GROUP_PARTICIPANT_UC].sort(),
+      [
+        ...STREAM_UC,
+        ...STUDENT_UC,
+        ...GROUP_PARTICIPANT_UC,
+        ...STREAM_NUMERATOR_UC,
+      ].sort(),
     );
     expect(def).toMatchObject({ dependsOn: ['user', 'course'] });
     expect([...def.reactions].sort()).toEqual([
@@ -94,10 +103,11 @@ describe('StreamModuleDef — состав', () => {
     ]);
   });
 
-  it('чтения экранов видны UI (UI-11): заявка и список посторонних (Ф5.2), ссылка в группу (Ф5.3)', () => {
+  it('чтения экранов видны UI (UI-11): заявка и список посторонних (Ф5.2), ссылка в группу (Ф5.3), номер потока (Ф7а)', () => {
     expect(GetGroupJoinRequestUcDef.visible).toBe(true);
     expect(ListGroupOutsidersUcDef.visible).toBe(true);
     expect(GetGroupInviteUcDef.visible).toBe(true);
+    expect(GetNextStreamNumberUcDef.visible).toBe(true);
   });
 
   it('контракт не экспортирует классы и DQS (D-45)', () => {
@@ -120,6 +130,9 @@ describe('StreamModuleDef — состав', () => {
       'GroupParticipantState',
       'GroupReviewArDef',
       'GroupReviewState',
+      'StreamNumeratorAr',
+      'StreamNumeratorArDef',
+      'StreamNumeratorState',
       'GroupAdmissionDcs',
       'GroupOutsidersDqs',
       'AlumniReviewDqs',

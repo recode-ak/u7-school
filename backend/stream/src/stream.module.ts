@@ -46,6 +46,8 @@ import { ListStreamsUc } from './stream/uc/list-streams.uc';
 import { ListTopicWarningRecipientsUc } from './stream/uc/list-topic-warning-recipients.uc';
 import { PreviewStreamContentSyncUc } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUc } from './stream/uc/sync-stream-content.uc';
+import type { StreamNumeratorRepo } from './stream-numerator/stream-numerator.repo';
+import { GetNextStreamNumberUc } from './stream-numerator/uc/get-next-stream-number.uc';
 import { InactivitySweepJob } from './student/job/inactivity-sweep.job';
 import type { StudentRepo } from './student/student.repo';
 import { AcceptGroupLeaveUc } from './student/uc/accept-group-leave.uc';
@@ -87,6 +89,9 @@ export type SchoolRosterPort = {
  * `topicLifetimeDays` — срок жизни темы завершённого потока (Ф6, В3);
  * `alumniReviewMonths` — срок пересмотра выпускника школы (Ф7, В3);
  * `groupReviews` — круг пересмотра выпускников, одна запись на школу (Ф7, В7);
+ * `streamNumerators` — нумератор потоков школы (Ф7а, В1);
+ * `streamNumberBase` — последний номер потока «до системы»: от него считается
+ * первый номер новой школы, после первой выдачи инертен (Ф7а, В5);
  * `topics` — держатель порта тем, адаптер бота привязывается позже (Ф6, В4).
  */
 export type StreamDeps = ModuleDeps & {
@@ -100,6 +105,8 @@ export type StreamDeps = ModuleDeps & {
   readonly topicLifetimeDays: number;
   readonly alumniReviewMonths: number;
   readonly groupReviews: GroupReviewRepo;
+  readonly streamNumerators: StreamNumeratorRepo;
+  readonly streamNumberBase: number;
   readonly topics: StreamTopicsPort;
 };
 
@@ -161,6 +168,7 @@ export const streamMap = {
     listJoinDeclines: ListJoinDeclinesUc,
     listOutsiderExclusions: ListOutsiderExclusionsUc,
     listSchoolOrganizers: ListSchoolOrganizersUc,
+    getNextStreamNumber: GetNextStreamNumberUc,
   },
   reactions: {
     createStreamTopic: CreateStreamTopicEr,
@@ -174,8 +182,8 @@ export const streamMap = {
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 
 /**
- * Модуль потоков: поток, студент, участник группы студентов и попытки кодового
- * слова на своих репозиториях.
+ * Модуль потоков: поток, студент, участник группы студентов, попытки кодового
+ * слова и нумератор потоков школы на своих репозиториях.
  */
 export function createStreamModule(deps: StreamDeps) {
   return new ModuleFromDef<typeof StreamModuleDef, StreamDeps, StreamUser>(

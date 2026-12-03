@@ -1,6 +1,7 @@
 import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
+  GetNextStreamNumberUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
@@ -17,8 +18,8 @@ import { StreamModulePickScreenDef } from './stream-module-pick.screen';
 const MODULE = 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207';
 
 /**
- * Форма нового потока по выбранному модулю: название (по умолчанию — название
- * модуля), день старта и кодовое слово. Остальные шесть полей — описание, цель,
+ * Форма нового потока по выбранному модулю: название (по умолчанию —
+ * «{название модуля} {номер}», номер отдаёт `getNextStreamNumber`), день старта и кодовое слово. Остальные шесть полей — описание, цель,
  * результат, правила, аудитория и «Дополнительно» — берёт из модуля код экрана,
  * без вопроса человеку. День уходит в `createStream` как есть: в момент его
  * переводит домен по зоне школы, экран зон не знает. Отказ «старт в
@@ -33,9 +34,13 @@ export const StreamCreateScreenDef = ScreenDef.define({
     'Форма нового потока по модулю: название, день старта и кодовое слово; остальное поток берёт из модуля.',
   hint: 'Название, дата старта и кодовое слово — остальное из модуля',
   params: v.strictObject({ moduleId: F.uuid('модуля потока') }),
-  reads: [GetModuleUcDef],
+  reads: [GetModuleUcDef, GetNextStreamNumberUcDef],
   data: v.object({
     moduleTitle: v.pipe(v.string(), v.description('Название модуля потока')),
+    nextNumber: v.pipe(
+      v.number(),
+      v.description('Номер, который школа выдаст следующему потоку'),
+    ),
     description: v.pipe(
       v.string(),
       v.description('Описание модуля — описание потока'),
@@ -54,7 +59,7 @@ export const StreamCreateScreenDef = ScreenDef.define({
     create: {
       label: '📝 Создать поток',
       description:
-        'Создаёт поток в наборе по модулю; поля модуля переносятся без вопроса.',
+        'Создаёт поток в наборе по модулю; название по умолчанию — «модуль и номер», поля модуля переносятся без вопроса.',
       hint: 'Название, дата старта и кодовое слово — остальное возьму из модуля',
       uc: CreateStreamUcDef,
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
@@ -91,6 +96,7 @@ export const StreamCreateScreenDef = ScreenDef.define({
       params: { moduleId: MODULE },
       data: {
         moduleTitle: 'Fullstack JavaScript',
+        nextNumber: 10,
         description: 'От синтаксиса до первого проекта в команде.',
         goal: 'Научиться делать веб-приложения целиком.',
         result: 'Готовый проект в портфолио.',
@@ -105,6 +111,7 @@ export const StreamCreateScreenDef = ScreenDef.define({
       params: { moduleId: MODULE },
       data: {
         moduleTitle: 'Fullstack JavaScript',
+        nextNumber: 10,
         description: 'От синтаксиса до первого проекта в команде.',
       },
     },

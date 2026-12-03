@@ -6,10 +6,11 @@ import {
 } from '@u7-scl/domain/course/contract';
 import {
   CreateStreamUcDef,
+  GetNextStreamNumberUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
 import { StreamCreateScreenDef } from '@u7-scl/ui';
-import { ok } from 'dmg-core';
+import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
@@ -23,12 +24,15 @@ import {
 } from '../streams-world.test-kit';
 
 // Экран формы мастера «Новый поток» (Ф2): три поля — название (по
-// умолчанию название модуля), день старта, кодовое слово; остальные шесть
-// полей потока `command` берёт из данных модуля без вопроса. День уходит в UC
-// как `startDay` (экран зон не знает). Успех — карточка нового потока.
+// умолчанию «<название модуля> <номер>», номер отвечает `getNextStreamNumber`,
+// Ф7а), день старта, кодовое слово; остальные шесть полей потока `command`
+// берёт из данных модуля без вопроса. День уходит в UC как `startDay` (экран
+// зон не знает). Успех — карточка нового потока.
 
 const trace = requestTrace('r-act');
 const CREATED = streamId(7);
+/** Номер, который школа выдаст следующему потоку (ответ `getNextStreamNumber`). */
+const NEXT_NUMBER = 10;
 
 const T0 = Date.UTC(2026, 7, 26, 10);
 
@@ -66,6 +70,7 @@ const bareModule = (): ModuleView => ({
 const kitWith = (module: ModuleView = fullModule()) => {
   const kit = new StreamsWorld().kit();
   kit.ucs.answer(GetModuleUcDef, ok(module));
+  kit.ucs.answer(GetNextStreamNumberUcDef, ok({ number: NEXT_NUMBER }));
   kit.ucs.answer(CreateStreamUcDef, ok({ streamId: CREATED }));
   return kit;
 };
@@ -102,6 +107,17 @@ describe('форма потока — данные и поля', () => {
     ]);
   });
 
+  test('следующий номер потока — в данных; getNextStreamNumber зван один раз с пустым входом', async () => {
+    const kit = kitWith();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({ nextNumber: NEXT_NUMBER });
+    expect(
+      callsOf(kit, 'getNextStreamNumber').map((call) => call.input),
+    ).toEqual([{}]);
+  });
+
   test('модуль не найден — экран закрыт отказом с кодом модуля', async () => {
     const kit = kitWith();
     kit.ucs.answer(
@@ -117,6 +133,21 @@ describe('форма потока — данные и поля', () => {
     });
   });
 
+  test('ошибка getNextStreamNumber — экран закрыт отказом, как у модуля, без запасного умолчания', async () => {
+    const kit = kitWith();
+    kit.ucs.answer(
+      GetNextStreamNumberUcDef,
+      refuse(CoreErrors.SERVER_INTERNAL.make()),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view()).toMatchObject({
+      status: 'refused',
+      refusal: { code: 'SERVER_INTERNAL' },
+    });
+  });
+
   test('действия: «Создать поток», «Другой модуль», «Мои потоки»', async () => {
     const screen = await open(kitWith());
 
@@ -127,7 +158,7 @@ describe('форма потока — данные и поля', () => {
     expect(actions.myStreams.label).toBe('📋 Мои потоки');
   });
 
-  test('«Создать поток»: три поля по порядку, название по умолчанию — название модуля, не правка', async () => {
+  test('«Создать поток»: три поля по порядку, название по умолчанию — название модуля и номер, не правка', async () => {
     const screen = await open(kitWith());
 
     const action = actionOf(screen, 'create');
@@ -137,7 +168,9 @@ describe('форма потока — данные и поля', () => {
       'startDate',
       'enrollmentKey',
     ]);
-    expect(action?.fields?.[0]).toMatchObject({ initial: MODULE_TITLE });
+    expect(action?.fields?.[0]).toMatchObject({
+      initial: `${MODULE_TITLE} ${NEXT_NUMBER}`,
+    });
     expect(action).not.toHaveProperty('editing');
   });
 });

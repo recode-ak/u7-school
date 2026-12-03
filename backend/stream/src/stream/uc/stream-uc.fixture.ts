@@ -13,6 +13,7 @@ import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-a
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { GroupReviewRepoFake } from '../../group-review/group-review.repo.fake';
 import type { StreamUser } from '../../stream.module';
+import { StreamNumeratorRepoFake } from '../../stream-numerator/stream-numerator.repo.fake';
 import { StudentRepoFake } from '../../student/student.repo.fake';
 import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
 import { StreamRepoFake } from '../stream.repo.fake';
@@ -37,6 +38,8 @@ export const FUTURE_START = Date.UTC(2098, 11, 31, 19);
 export const TOPIC_LIFETIME_DAYS = 7;
 /** Срок пересмотра выпускников в стенде UC, месяцев (`StreamDeps.alumniReviewMonths`). */
 export const ALUMNI_REVIEW_MONTHS = 6;
+/** Последний номер потока «до системы» (`StreamDeps.streamNumberBase`): первый новый поток — 10. */
+export const STREAM_NUMBER_BASE = 9;
 export const ORGANIZER_ID = '88888888-8888-4888-8888-888888888888';
 
 export const contentSnapshot = [
@@ -122,6 +125,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
   const ctx = testAppContext({ at: T0 });
   const streams = new StreamRepoFake();
   const students = new StudentRepoFake();
+  const numerators = new StreamNumeratorRepoFake();
   students.findByStream = async () => [];
   const course = new StubFacade(CourseModuleDef).answer(
     GetModuleSnapshotUcDef,
@@ -135,6 +139,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     attempts: new EnrollmentAttemptRepoFake(),
     participants: new GroupParticipantRepoFake(),
     groupReviews: new GroupReviewRepoFake(),
+    streamNumerators: numerators,
     schoolId: SCHOOL,
     school: {
       organizerIds: () => [],
@@ -144,6 +149,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     schoolZone: SCHOOL_ZONE,
     topicLifetimeDays: TOPIC_LIFETIME_DAYS,
     alumniReviewMonths: ALUMNI_REVIEW_MONTHS,
+    streamNumberBase: STREAM_NUMBER_BASE,
     topics: new StreamTopicsSlot(),
   };
   const asked: Answered = {};
@@ -154,7 +160,16 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
       return states.map((s) => StreamAr.restore(s));
     };
   };
-  return { ctx, streams, students, course, deps, asked, answerWith };
+  return {
+    ctx,
+    streams,
+    students,
+    numerators,
+    course,
+    deps,
+    asked,
+    answerWith,
+  };
 }
 
 /** Шаги и студенты тестов обновления контента (F-80): шаг — uuid по имени. */

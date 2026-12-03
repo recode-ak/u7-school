@@ -7,6 +7,7 @@ import {
   SchoolDay,
   StreamAr,
   type StreamModuleDef,
+  type StreamNumeratorAr,
 } from '@u7-scl/domain/stream';
 import { type Caller, CoreErrors, ok } from 'dmg-core';
 import {
@@ -16,11 +17,18 @@ import {
   UseCaseFromDef,
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
+import { StreamNumeratorCollector } from '../../stream-numerator/stream-numerator.collector';
 
 type Input = ParsedInputOf<typeof CreateStreamUcDef>;
 
-/** Ответ модуля курсов — снимок контента, фиксируемый в потоке. */
-type Fetched = { readonly contentSnapshot: ContentSnapshot };
+/**
+ * Добытое после права: снимок контента модуля и запись нумератора школы —
+ * номер выдаётся в той же единице работы, что и поток (Ф7а, В2).
+ */
+type Fetched = {
+  readonly contentSnapshot: ContentSnapshot;
+  readonly numerator: StreamNumeratorAr;
+};
 
 /** Контекст правила `startNotInPast`: день старта и «сегодня» по зоне школы. */
 type Loaded = {
@@ -30,8 +38,9 @@ type Loaded = {
 
 /**
  * Создание потока. Ментор — субъект вызова, школа — из настроек приложения;
- * снимок контента берётся у модуля курсов после проверки права (D-58). День
- * старта с экрана переводится в начало дня зоны школы.
+ * снимок контента берётся у модуля курсов после проверки права (D-58), там же
+ * загружается нумератор школы: номер выдаётся в той же единице работы, что и
+ * поток (Ф7а, В2). День старта с экрана переводится в начало дня зоны школы.
  */
 export class CreateStreamUc extends UseCaseFromDef<
   typeof CreateStreamUcDef,
@@ -64,12 +73,15 @@ export class CreateStreamUc extends UseCaseFromDef<
       trace,
     );
     if (!snapshot.ok) return snapshot;
-    return ok({ contentSnapshot: snapshot.value });
+    const numerator = await new StreamNumeratorCollector(this.resolve).load(
+      this.now(),
+    );
+    return ok({ contentSnapshot: snapshot.value, numerator });
   }
 
   protected async execute(
     input: Input,
-    { contentSnapshot }: Loaded & Fetched,
+    { contentSnapshot, numerator }: Loaded & Fetched,
     uow: UnitOfWork,
     caller: Caller<StreamUser>,
   ) {
@@ -90,6 +102,10 @@ export class CreateStreamUc extends UseCaseFromDef<
       this.now(),
     );
     if (!created.ok) return created;
+    // Нумератор первым (В2): второй из двух одновременных менторов получает
+    // конфликт версии до записи потока — потока нет, номер не выдан дважды
+    numerator.issue(this.resolve.streamNumberBase, this.now());
+    uow.register(numerator, this.resolve.streamNumerators);
     uow.register(created.value, this.resolve.streams);
     return ok({ streamId: created.value.uuid });
   }

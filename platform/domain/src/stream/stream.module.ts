@@ -44,6 +44,8 @@ import { ListStreamsUcDef } from './stream/uc/list-streams.uc';
 import { ListTopicWarningRecipientsUcDef } from './stream/uc/list-topic-warning-recipients.uc';
 import { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';
 import { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
+import { StreamNumeratorArDef } from './stream-numerator/stream-numerator.ar';
+import { GetNextStreamNumberUcDef } from './stream-numerator/uc/get-next-stream-number.uc';
 import { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 import { StudentArDef } from './student/student.ar';
 import { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
@@ -66,7 +68,8 @@ import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 /**
  * Модуль потоков: поток (22 UC, две реакции темы), студент (17 UC, Job
  * бездействия), участник группы студентов (13 UC), круг пересмотра выпускников
- * (Job пересмотра), попытки ввода кодового слова и Job удаления тем по сроку.
+ * (Job пересмотра), попытки ввода кодового слова, нумератор потоков школы
+ * (UC номера следующего потока) и Job удаления тем по сроку.
  */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
@@ -79,6 +82,7 @@ export const StreamModuleDef = ModuleDef.define({
     EnrollmentAttemptArDef,
     GroupParticipantArDef,
     GroupReviewArDef,
+    StreamNumeratorArDef,
   ],
   useCases: [
     AcceptGroupJoinUcDef,
@@ -132,6 +136,7 @@ export const StreamModuleDef = ModuleDef.define({
     ListJoinDeclinesUcDef,
     ListOutsiderExclusionsUcDef,
     ListSchoolOrganizersUcDef,
+    GetNextStreamNumberUcDef,
   ],
   reactions: [CreateStreamTopicErDef, MarkStreamTopicFinishedErDef],
   jobs: [

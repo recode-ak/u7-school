@@ -57,12 +57,13 @@ describe('школа: организаторы и сроки', () => {
     expect(U7_SCHOOL_STATIC.organizers).toEqual([...U7_SCHOOL_STATIC.mentors]);
   });
 
-  test('createSchool отдаёт организаторов, срок жизни темы 7 дней, срок пересмотра 6 месяцев', () => {
+  test('createSchool отдаёт организаторов, срок жизни темы 7 дней, срок пересмотра 6 месяцев, основание нумерации потоков 9', () => {
     const school = createSchool(groups);
 
     expect(school.organizers).toEqual([...U7_SCHOOL_STATIC.organizers]);
     expect(school.topicLifetimeDays).toBe(7);
     expect(school.alumniReviewMonths).toBe(6);
+    expect(school.streamNumberBase).toBe(9);
   });
 
   test('список менторов тестовой школы не меняет организаторов', () => {

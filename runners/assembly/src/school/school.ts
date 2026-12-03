@@ -21,6 +21,11 @@ export const U7_SCHOOL_STATIC = {
   topicLifetimeDays: 7,
   /** Срок пересмотра выпускника, месяцев. */
   alumniReviewMonths: 6,
+  /**
+   * Последний номер потока «до системы»: от него считается первый номер новой
+   * школы; после первой выдачи главнее запись нумератора (Ф7а, В5).
+   */
+  streamNumberBase: 9,
 } as const;
 
 /** Сущность школы платформы */
@@ -35,6 +40,7 @@ export type School = {
   organizers: string[];
   topicLifetimeDays: number;
   alumniReviewMonths: number;
+  streamNumberBase: number;
   communityGroup: { id: number; url: string };
   studentGroup: { id: number; inviteUrl: string };
 };

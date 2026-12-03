@@ -72,6 +72,7 @@ export { ListTopicWarningRecipientsUcDef } from './stream/uc/list-topic-warning-
 export { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-content-sync.uc';
 export { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
 export { StreamModuleDef } from './stream.module';
+export { GetNextStreamNumberUcDef } from './stream-numerator/uc/get-next-stream-number.uc';
 export { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 export type { StudentView } from './student/student.ar';
 export { StudentErrors } from './student/student.errors';

@@ -614,6 +614,64 @@ describe('U7App: тема потока — слот порта тем', () => {
   });
 });
 
+/** Ждёт `count` записей реакции `op` модуля stream в логе операций (не дольше 3 с). */
+async function waitStreamReactions(
+  dbDir: string,
+  op: string,
+  count: number,
+): Promise<void> {
+  const deadline = Date.now() + 3000;
+  while (Date.now() < deadline) {
+    const found = (await oplogRecords(dbDir)).filter(
+      (r) => r.module === 'stream' && r.kind === 'eventReaction' && r.op === op,
+    );
+    if (found.length >= count) return;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+
+// ══ Нумератор потоков школы (Ф7а) ══
+
+describe('U7App: нумератор потоков — основание школы и файл', () => {
+  let tmp: TempDir;
+  let dir: string;
+
+  beforeEach(async () => {
+    tmp = TempDir.create('u7-app-numerator-');
+    dir = tmp.path;
+    await seedCourse(dir);
+  });
+
+  afterEach(() => {
+    tmp.dispose();
+  });
+
+  test('два createStream: номера 10 и 11 от основания школы 9; lastNumber 11 — в streams/stream-numerators.json', async () => {
+    const app = new U7App(makeEnv(dir), {
+      logger: new ConsoleLogger(),
+      school: { mentors: [ACTOR.uuid] },
+    });
+    const file = join(dir, 'streams', 'stream-numerators.json');
+    expect(await Bun.file(file).exists()).toBe(false);
+
+    await createStream(app);
+    const afterFirst = JSON.parse(await readFile(file, 'utf8')) as Array<{
+      lastNumber?: number;
+    }>;
+    await createStream(app);
+
+    expect(afterFirst.map((r) => r.lastNumber)).toEqual([10]);
+    const rows = JSON.parse(await readFile(file, 'utf8')) as Array<{
+      lastNumber?: number;
+    }>;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.lastNumber).toBe(11);
+    // Реакции createStreamTopic пишут в streams.json: дожидаемся обеих
+    // до удаления каталога
+    await waitStreamReactions(dir, 'createStreamTopic', 2);
+  });
+});
+
 // ══ Сосуществование: legacy-событие stream → ER кампаний DMG ══
 
 describe('U7App: событие completeStudent доходит до ER createStudentCampaign', () => {
