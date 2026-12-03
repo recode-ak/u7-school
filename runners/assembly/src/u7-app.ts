@@ -26,6 +26,7 @@ import {
   createStreamModule,
   EnrollmentAttemptJsonRepo,
   GroupParticipantJsonRepo,
+  GroupReviewJsonRepo,
   type StreamDeps,
   StreamJsonRepo,
   StreamTopicsSlot,
@@ -150,6 +151,9 @@ export class U7App {
       participants: new GroupParticipantJsonRepo(
         `${dbDir}/${DATA_FILES['group-participant']}`,
       ),
+      groupReviews: new GroupReviewJsonRepo(
+        `${dbDir}/${DATA_FILES['group-review']}`,
+      ),
       schoolId: school.id,
       school: roster,
       // День старта потока — день школы: зона приходит из сборки.
@@ -239,6 +243,7 @@ export class U7App {
       readonly streams: StreamDeps['streams'];
       readonly students: StreamDeps['students'];
       readonly participants: StreamDeps['participants'];
+      readonly groupReviews: StreamDeps['reviews'];
       readonly attempts: StreamDeps['attempts'];
       readonly schoolId: string;
       readonly school: StreamDeps['school'];
@@ -280,6 +285,7 @@ export class U7App {
             streams: repos.streams,
             students: repos.students,
             participants: repos.participants,
+            reviews: repos.groupReviews,
             attempts: repos.attempts,
             schoolId: repos.schoolId,
             school: repos.school,

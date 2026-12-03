@@ -15,6 +15,7 @@ import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
+import { GroupReviewRepoFake } from '../../group-review/group-review.repo.fake';
 import { StreamRepoFake } from '../../stream/stream.repo.fake';
 import {
   ALUMNI_REVIEW_MONTHS,
@@ -130,6 +131,7 @@ export function makeEnv(at = T0) {
     .answer(GetModuleSnapshotUcDef, () => ok(contentSnapshot));
   const attempts = new EnrollmentAttemptRepoFake();
   const participants = new GroupParticipantRepoFake();
+  const reviews = new GroupReviewRepoFake();
   const deps = {
     app: ctx.app,
     facades: new ModuleFacades([course]),
@@ -137,6 +139,7 @@ export function makeEnv(at = T0) {
     students,
     attempts,
     participants,
+    reviews,
     schoolId: SCHOOL,
     school: {
       organizerIds: () => [],
@@ -175,6 +178,7 @@ export function makeEnv(at = T0) {
     students,
     attempts,
     participants,
+    reviews,
     course,
     deps,
     seedStudents,

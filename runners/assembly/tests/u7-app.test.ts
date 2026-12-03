@@ -684,6 +684,7 @@ const LONG_AGO: Timestamp = Date.UTC(2026, 0, 1);
 const JOBS = [
   'inactivitySweep',
   'removeStreamTopics',
+  'requestGroupReview',
   'sweepAbandonedQuestionnaires',
 ] as const;
 

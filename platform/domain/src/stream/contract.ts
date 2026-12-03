@@ -33,6 +33,10 @@ export { ListJoinDeclinesUcDef } from './group-participant/uc/list-join-declines
 export { ListOutsiderExclusionsUcDef } from './group-participant/uc/list-outsider-exclusions.uc';
 export { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-organizers.uc';
 export { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
+export { GroupReviewArDef } from './group-review/group-review.ar';
+export { GroupReviewEvents } from './group-review/group-review.events';
+export type { GroupReviewState } from './group-review/group-review.state';
+export { RequestGroupReviewJobDef } from './group-review/job/request-group-review.job';
 export * from './status';
 export { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
 export { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';

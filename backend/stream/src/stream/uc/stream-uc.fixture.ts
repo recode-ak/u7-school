@@ -11,6 +11,7 @@ import { ModuleFacades } from 'dmg-core/app';
 import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
+import { GroupReviewRepoFake } from '../../group-review/group-review.repo.fake';
 import type { StreamUser } from '../../stream.module';
 import { StudentRepoFake } from '../../student/student.repo.fake';
 import { StreamTopicsSlot } from '../../topics/stream-topics.slot';
@@ -133,6 +134,7 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     students,
     attempts: new EnrollmentAttemptRepoFake(),
     participants: new GroupParticipantRepoFake(),
+    reviews: new GroupReviewRepoFake(),
     schoolId: SCHOOL,
     school: {
       organizerIds: () => [],

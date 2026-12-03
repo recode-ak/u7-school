@@ -24,4 +24,10 @@ describe('DATA_FILES', () => {
       'streams/group-participants.json',
     );
   });
+
+  // Ключ — имя агрегата `group-review` (Ф7.2, В7): круг пересмотра выпускников,
+  // одна запись на школу; файл входит в бэкап по каталогу `streams/`.
+  test('круг пересмотра выпускников — streams/group-reviews.json', () => {
+    expect(DATA_FILES['group-review']).toBe('streams/group-reviews.json');
+  });
 });

@@ -19,6 +19,8 @@ import { ListJoinDeclinesUc } from './group-participant/uc/list-join-declines.uc
 import { ListOutsiderExclusionsUc } from './group-participant/uc/list-outsider-exclusions.uc';
 import { ListSchoolOrganizersUc } from './group-participant/uc/list-school-organizers.uc';
 import { RequestGroupJoinUc } from './group-participant/uc/request-group-join.uc';
+import type { GroupReviewRepo } from './group-review/group-review.repo';
+import { RequestGroupReviewJob } from './group-review/job/request-group-review.job';
 import { CreateStreamTopicEr } from './stream/er/create-stream-topic.er';
 import { MarkStreamTopicFinishedEr } from './stream/er/mark-stream-topic-finished.er';
 import { RemoveStreamTopicsJob } from './stream/job/remove-stream-topics.job';
@@ -84,6 +86,7 @@ export type SchoolRosterPort = {
  * школа приложения и её зона (день старта — день школы, ARC-14).
  * `topicLifetimeDays` — срок жизни темы завершённого потока (Ф6, В3);
  * `alumniReviewMonths` — срок пересмотра выпускника школы (Ф7, В3);
+ * `reviews` — круг пересмотра выпускников, одна запись на школу (Ф7, В7);
  * `topics` — держатель порта тем, адаптер бота привязывается позже (Ф6, В4).
  */
 export type StreamDeps = ModuleDeps & {
@@ -96,12 +99,14 @@ export type StreamDeps = ModuleDeps & {
   readonly schoolZone: LocalZone;
   readonly topicLifetimeDays: number;
   readonly alumniReviewMonths: number;
+  readonly reviews: GroupReviewRepo;
   readonly topics: StreamTopicsPort;
 };
 
 /**
- * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и два
- * Job — бездействующие студенты и удаление тем по сроку.
+ * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и три
+ * Job — бездействующие студенты, удаление тем по сроку и пересмотр
+ * выпускников.
  */
 export const streamMap = {
   useCases: {
@@ -164,6 +169,7 @@ export const streamMap = {
   jobs: {
     inactivitySweep: InactivitySweepJob,
     removeStreamTopics: RemoveStreamTopicsJob,
+    requestGroupReview: RequestGroupReviewJob,
   },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 

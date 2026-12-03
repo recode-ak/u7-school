@@ -70,8 +70,15 @@ const GROUP_PARTICIPANT_UC = [
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('состав: UC, две реакции, два Job и зависимости', () => {
+  it('состав: агрегаты, UC, две реакции, три Job и зависимости', () => {
     const def = normalize(StreamModuleDef);
+    expect([...def.aggregates].sort()).toEqual([
+      'enrollment-attempt',
+      'group-participant',
+      'group-review',
+      'stream',
+      'student',
+    ]);
     expect([...def.useCases].sort()).toEqual(
       [...STREAM_UC, ...STUDENT_UC, ...GROUP_PARTICIPANT_UC].sort(),
     );
@@ -83,6 +90,7 @@ describe('StreamModuleDef — состав', () => {
     expect([...def.jobs].sort()).toEqual([
       'inactivitySweep',
       'removeStreamTopics',
+      'requestGroupReview',
     ]);
   });
 
@@ -118,6 +126,7 @@ describe('StreamModuleDef — состав', () => {
       'OwnStudentDqs',
       'EnrollmentAttemptAr',
       'GroupParticipantAr',
+      'GroupReviewAr',
       'GroupAdmissionDcs',
       'GroupOutsidersDqs',
       'AlumniReviewDqs',

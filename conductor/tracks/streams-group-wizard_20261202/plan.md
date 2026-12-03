@@ -152,6 +152,7 @@ DeepSeek по ходу работы ([deepseek.md](../../architecture/deepseek.m
 - [ ] Task: Red (`dmg-test-designer` Sonnet): уведомление раз за срок; «Убрать» снимает основание и исключает; «Оставить» продлевает до следующего срока
 - [ ] Task: Реализация (flash; экран — Sonnet)
     - [x] Ф7.1 «решение организатора, срок, три UC»: red Sonnet `high` (70 red, 14 файлов, удалений нет), реализация flash `sgw-F71-api` $0.16, круг один; оркестратор: у `listAlumniReview`/`dismissAlumni`/`keepAlumni` снят `visible: true` (UI-11 без экрана) — вернуть с экраном Ф7.3 вместе с проверкой в `stream.module.student.test.ts`; `docs:check` — ID `dmg-ui` в строке Ф6 плана заменён ссылкой; check 5418 pass, граф 419/667
+    - [x] Ф7.2 «круг пересмотра и Job»: red Sonnet `high` (5 новых файлов, 3 перечисления, удалений нет; проверка проходимости — временная реализация в копии репо), реализация flash `sgw-F72-api` $0.11, круг один; ключ сборки `groupReviews` (`reviews` занят peer-review); новый файл `streams/group-reviews.json` — к `dmg-data-keeper` Ф8; check 5453 pass, граф 422/669
 - [ ] Task: Ревью (`dmg-reviewer` Opus)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7: Пересмотр выпускников' (Protocol in workflow.md)
 
