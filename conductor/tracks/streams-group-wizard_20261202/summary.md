@@ -64,6 +64,7 @@
 | Ф7а | бриф | `dmg-tech-lead` Sonnet `high`; `dmg-ux` не нужен (меняется только умолчание поля) | агрегат `stream-numerator` на школу, нумератор в UoW раньше потока, query `getNextStreamNumber` `allowAll`; основание 9 — свойство школы (`q_lhwjl3vep8`, по таймауту) |
 | Ф7а | red → домен, прикладной, сборка → мастер | `dmg-test-designer` Sonnet `high` → `dmg-api-author` flash — $0.13 → `dmg-ui-author` Sonnet | круг один, red не тронут (`cmp`); `arch:check` UI-11 красный между шагами flash и Sonnet (UC `visible` без экрана) — снят экраном; check 5507, граф 431/683 |
 | Ф7а | ревью, правки | `dmg-reviewer` Opus → Sonnet, круг один | блокеров нет; DOM-02 — `issue` вернул `Result` (моя приёмка «обёртка — шум» противоречила правилу), TST-08 −13, `*Collector` → `StreamNumeratorSource`; check 5497 |
+| Ф8 | совместимость данных | `dmg-data-keeper` flash — $0.13, 91 ход | расклад верный, сверен по коду; находка — слово старого мастера открытым текстом в `bot/sessions.json`; отклонение: `ls data/` (только каталоги); итог — `slices/f8.md` |
 
 ## Расход DeepSeek
 
@@ -158,3 +159,4 @@
 | Ф7а | ревью: суффикс `.collector` в прикладном слое не закреплён в `naming.md` — смысл «сборщик фактов из нескольких портов» | строка в `conductor/architecture/naming.md` |
 | Ф7а | неиспользуемый импорт `DismissAlumniUcDef` в `alumni-review.scode.test.ts:4` (Ф7, biome warn) — автоправку в Ф7а отклонил классификатор как вне среза | мелкая правка |
 | Ф7а | первый `bun run check` после реализации дал 1 fail, два повтора — 0; упавший тест не установлен | следить за нестабильным тестом |
+| Ф8 | кодовое слово мастера — `F.sensitive` (Р-5): лежит в `data/conversations/` и бэкапах; `F.secret` — только с пересмотром Р-5 | `discussion.md` проекта |
