@@ -1,4 +1,8 @@
 import {
+  GetModulePlaceUcDef,
+  GetModuleUcDef,
+} from '@u7-scl/domain/course/contract';
+import {
   GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
@@ -48,7 +52,8 @@ const choose = (preference: Preference) => ({
 
 /**
  * Код «Что дальше?»: исход записи и выбор — из `GetStudentInStreamUcDef`,
- * название потока — из `GetStreamUcDef`. Доступность действий берётся из
+ * название потока и день удаления темы — из `GetStreamUcDef`, следующий
+ * модуль курса у прошедшего — из `GetModulePlaceUcDef` и `GetModuleUcDef`. Доступность действий берётся из
  * флагов данных, которые `load` выставляет по исходу (D-72): «дальше» — у
  * прошедшего, «повторить» и «не решил» — у любого завершившего. Отказ
  * домена из-за сменившегося исхода перехватывается и перечитывает экран.
@@ -111,11 +116,14 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
         preference === 'wants_next' || preference === 'wants_repeat'
           ? await this.inviteUrl(read)
           : undefined;
+      const { topicRemovalDay } = stream.value;
       return ok({
         streamTitle,
         choiceNoteLabel: advanced
           ? STREAM_NEXT_TEXTS.advanced
           : STREAM_NEXT_TEXTS.notAdvanced,
+        ...(advanced ? await this.nextModule(read, stream.value.moduleId) : {}),
+        ...(topicRemovalDay === undefined ? {} : { topicRemovalDay }),
         ...(preference === undefined
           ? {}
           : { preferenceLabel: STREAM_NEXT_TEXTS.preference[preference] }),
@@ -128,6 +136,23 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
       noteLabel: StreamNextScreenCode.noteFor(category),
       ...flags,
     });
+  }
+
+  /**
+   * Следующий модуль курса для «дальше»: название — на него придёт
+   * приглашение, или признак последнего модуля. Отказ чтения — ни того, ни
+   * другого: строка «дальше» говорит о следующем модуле без названия.
+   */
+  private async nextModule(
+    read: LoadContext<Next, StreamsSubject>['read'],
+    moduleId: string,
+  ): Promise<{ nextModuleTitle?: string; isLastModule?: true }> {
+    const place = await read(GetModulePlaceUcDef, { moduleId });
+    if (!place.ok) return {};
+    const nextModuleId = place.value?.nextModuleId;
+    if (nextModuleId === undefined) return { isLastModule: true };
+    const next = await read(GetModuleUcDef, { moduleId: nextModuleId });
+    return next.ok ? { nextModuleTitle: next.value.title } : {};
   }
 
   /** Ссылка школы в группу студентов; отказ чтения — как «ссылки нет». */

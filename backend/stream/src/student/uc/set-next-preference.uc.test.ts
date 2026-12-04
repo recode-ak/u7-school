@@ -5,6 +5,7 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { SetNextPreferenceUc } from './set-next-preference.uc';
 import {
+  MODULE,
   makeEnv,
   OTHER_ID,
   owner,
@@ -12,6 +13,7 @@ import {
   STREAM,
   STUDENT,
   stranger,
+  streamOf,
   studentState,
   USER,
 } from './student-uc.fixture';
@@ -54,6 +56,7 @@ const nothingWritten = () => {
 
 beforeEach(() => {
   env = makeEnv();
+  env.seedStreams(streamOf('completed'));
 });
 
 describe('SetNextPreferenceUc — выбор', () => {
@@ -68,7 +71,7 @@ describe('SetNextPreferenceUc — выбор', () => {
     expect(stored().version).toBe(1);
   });
 
-  it('событие nextPreferenceChosen { studentId, userId, streamId, preference } — единственное', async () => {
+  it('событие nextPreferenceChosen { studentId, userId, streamId, moduleId, preference } — единственное; модуль — из потока', async () => {
     env.seedStudents(graduate());
 
     expectOk(await choose('wants_next'));
@@ -80,10 +83,19 @@ describe('SetNextPreferenceUc — выбор', () => {
           studentId: STUDENT,
           userId: USER,
           streamId: STREAM,
+          moduleId: MODULE,
           preference: 'wants_next',
         },
       ],
     ]);
+  });
+
+  it('потока записи нет (порча данных) — STUDENT_NOT_FOUND, ничего не записано', async () => {
+    env = makeEnv();
+    env.seedStudents(graduate());
+
+    expectErr(await choose('wants_repeat'), 'STUDENT_NOT_FOUND');
+    nothingWritten();
   });
 
   it('not_advanced: «повторить» допустимо — запись и событие', async () => {

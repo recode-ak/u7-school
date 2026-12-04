@@ -12,7 +12,13 @@ describe('WishModuleDef', () => {
         'cancelWish',
         'listUserWishes',
       ],
-      reactions: ['fulfillWish', 'confirmWish', 'abandonWish', 'inviteWishers'],
+      reactions: [
+        'fulfillWish',
+        'confirmWish',
+        'abandonWish',
+        'inviteWishers',
+        'wishFromNextChoice',
+      ],
       jobs: [],
     });
   });

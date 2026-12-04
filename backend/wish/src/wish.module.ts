@@ -5,6 +5,7 @@ import { AbandonWishEr } from './wish/er/abandon-wish.er';
 import { ConfirmWishEr } from './wish/er/confirm-wish.er';
 import { FulfillWishEr } from './wish/er/fulfill-wish.er';
 import { InviteWishersEr } from './wish/er/invite-wishers.er';
+import { WishFromNextChoiceEr } from './wish/er/wish-from-next-choice.er';
 import { CancelWishUc } from './wish/uc/cancel-wish.uc';
 import { CreateCourseWishUc } from './wish/uc/create-course-wish.uc';
 import { CreateModuleWishUc } from './wish/uc/create-module-wish.uc';
@@ -36,6 +37,7 @@ export const wishMap = {
     confirmWish: ConfirmWishEr,
     abandonWish: AbandonWishEr,
     inviteWishers: InviteWishersEr,
+    wishFromNextChoice: WishFromNextChoiceEr,
     // gen:defs:reactions
   },
   jobs: {

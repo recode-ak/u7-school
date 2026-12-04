@@ -127,6 +127,8 @@ export type CreateModuleWish = {
   readonly uuid: string;
   readonly userId: string;
   readonly moduleId: string;
+  /** Поток, после которого выпускник выбрал «что дальше»; нет — желание выражено самим. */
+  readonly chosenAfterStreamId?: string;
 };
 
 /**
@@ -193,13 +195,14 @@ export class WishAr extends Aggregate<typeof WishArDef> {
     input: CreateModuleWish,
     at: Timestamp,
   ): Result<WishAr, never> {
-    const { uuid, userId, moduleId } = input;
+    const { uuid, userId, moduleId, chosenAfterStreamId } = input;
     return ok(
       new WishAr({
         ...WishAr.newState(uuid, at),
         userId,
         target: { kind: 'module', moduleId },
         status: 'expressed',
+        ...(chosenAfterStreamId === undefined ? {} : { chosenAfterStreamId }),
       }),
     );
   }
@@ -219,6 +222,11 @@ export class WishAr extends Aggregate<typeof WishArDef> {
   /** Создано ли желание позже другого — порядок для `WishSelectionDqs.latest`. */
   isCreatedAfter(other: Pick<WishAr, 'view'>): boolean {
     return this.state.createdAt > other.view().createdAt;
+  }
+
+  /** Создано ли желание выбором «что дальше» после потока `streamId`. */
+  isChosenAfter(streamId: string): boolean {
+    return this.state.chosenAfterStreamId === streamId;
   }
 
   /** Принадлежит ли желание пользователю. */

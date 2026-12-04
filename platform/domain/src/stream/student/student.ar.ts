@@ -438,10 +438,13 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    * Выбор «что дальше»: только у завершённой записи (`NOT_COMPLETED`),
    * «дальше» — только у прошедшего (`NEXT_NOT_ALLOWED`). Тот же выбор —
    * `unchanged` без записи, версии и события; иначе — запись и событие
-   * `nextPreferenceChosen` (его читает пересчёт оснований группы).
+   * `nextPreferenceChosen` с модулем потока `moduleId` (его читают пересчёт
+   * оснований группы и желания: модуль записи не хранит — его даёт поток,
+   * как в `complete`).
    */
   choosePreference(
     preference: NextPreference,
+    moduleId: string,
     at: Timestamp,
   ): Result<
     'changed' | 'unchanged',
@@ -460,6 +463,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       emit(
         StudentEvents.nextPreferenceChosen.make({
           ...this.ref(),
+          moduleId,
           preference,
         }),
       );

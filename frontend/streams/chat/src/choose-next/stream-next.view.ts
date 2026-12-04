@@ -1,9 +1,16 @@
-import { GROUP_INVITE_TEXTS, StreamNextScreenDef } from '@u7-scl/ui';
+import {
+  GROUP_INVITE_TEXTS,
+  STREAM_NEXT_TEXTS,
+  StreamNextScreenDef,
+} from '@u7-scl/ui';
+import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { DayText } from '../shared/day-text';
 
 /**
  * «Что дальше?» в беседе: заголовок, строка про поток, одно пояснение по
- * исходу записи и — если выбор известен — «Твой выбор». После «дальше» или
+ * исходу записи, у завершившего — что ждёт после каждой кнопки (подпись
+ * кнопки жирным — последствие), и — если выбор известен — «Твой выбор». После «дальше» или
  * «повторить» — строка про заявку и кнопка-ссылка «Войти в группу». Кнопки
  * выбора и «К потоку» — действия экрана, вид их не рисует.
  */
@@ -16,8 +23,16 @@ export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
       .text(`Поток «${data.streamTitle}».`);
     const note = data.choiceNoteLabel ?? data.noteLabel;
     if (note !== undefined) text.line().text(note);
+    const choices = StreamNextChoices.of(data);
+    if (choices.length > 0) text.paragraph();
+    choices.forEach(([label, consequence], index) => {
+      if (index > 0) text.line();
+      text.bold(label).text(` — ${consequence}`);
+    });
     if (data.preferenceLabel !== undefined) {
-      text.line().text(`Твой выбор: «${data.preferenceLabel}».`);
+      if (choices.length > 0) text.paragraph();
+      else text.line();
+      text.text(`Твой выбор: «${data.preferenceLabel}».`);
     }
     const url = data.groupInviteUrl;
     if (url === undefined) return kit.message(text.build());
@@ -27,3 +42,30 @@ export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
     ]);
   },
 });
+
+type Data = NonNullable<DataOf<typeof StreamNextScreenDef>>;
+
+/**
+ * Что ждёт после каждой кнопки выбора: пары «подпись кнопки — последствие»
+ * в порядке кнопок. Только у завершившего; «дальше» — только у прошедшего.
+ * Подписи — те же, что у действий экрана, тексты — `STREAM_NEXT_TEXTS`.
+ */
+class StreamNextChoices {
+  static of(data: Data): readonly (readonly [string, string])[] {
+    if (!data.canChooseRepeat) return [];
+    const { actions } = StreamNextScreenDef;
+    const texts = STREAM_NEXT_TEXTS.consequence;
+    const day =
+      data.topicRemovalDay === undefined
+        ? undefined
+        : DayText.format(data.topicRemovalDay);
+    const next = data.isLastModule
+      ? texts.lastModule
+      : texts.next(data.nextModuleTitle);
+    return [
+      ...(data.canChooseNext ? [[actions.wantsNext.label, next] as const] : []),
+      [actions.wantsRepeat.label, texts.repeat],
+      [actions.undecided.label, texts.undecided(day)],
+    ];
+  }
+}

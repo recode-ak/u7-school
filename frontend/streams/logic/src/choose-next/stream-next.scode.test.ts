@@ -4,7 +4,10 @@ import { StreamNextScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  MODULE,
+  MODULE_TITLE,
   movedTo,
+  NEXT_MODULE,
   type NextPreference,
   type RecordStatus,
   StreamsWorld,
@@ -25,10 +28,9 @@ import {
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
 
-const ADVANCED_NOTE =
-  'Модуль пройден. «Дальше» и «повторить» оставят тебя в группе студентов и после удаления темы потока, «пока не решил» — до удаления темы.';
+const ADVANCED_NOTE = 'Модуль пройден.';
 const NOT_ADVANCED_NOTE =
-  'Модуль не пройден. Повторить его можно в следующем потоке: «повторить» оставит тебя в группе и после удаления темы потока, «пока не решил» — до удаления темы.';
+  'Модуль не пройден — «дальше» откроется после прохождения.';
 const STUDYING_NOTE =
   'Ты ещё учишься в этом потоке — выбор появится, когда поток завершится.';
 const LEFT_NOTE = 'Ты больше не учишься в этом потоке — выбирать нечего.';
@@ -60,6 +62,50 @@ const actionOf = (screen: Opened, name: string) =>
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
+describe('«Что дальше?» — следующий модуль и срок темы', () => {
+  test('прошёл, модуль не последний: название следующего модуля из курса', async () => {
+    const kit = world('advanced').withNextModule().kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({ nextModuleTitle: MODULE_TITLE });
+    expect(screen.view().data).not.toHaveProperty('isLastModule');
+    expect(callsOf(kit, 'getModulePlace').map((call) => call.input)).toEqual([
+      { moduleId: MODULE },
+    ]);
+    expect(callsOf(kit, 'getModule').map((call) => call.input)).toEqual([
+      { moduleId: NEXT_MODULE },
+    ]);
+  });
+
+  test('место модуля не прочиталось: ни названия, ни признака последнего — экран открыт', async () => {
+    const screen = await open(world('advanced').withoutModulePlace().kit());
+
+    expect(screen.view().data).not.toHaveProperty('nextModuleTitle');
+    expect(screen.view().data).not.toHaveProperty('isLastModule');
+    expect(screen.view().data).toMatchObject({ canChooseNext: true });
+  });
+
+  test('следующий модуль есть, но не читается: названия нет, признака последнего — тоже', async () => {
+    const screen = await open(
+      world('advanced').withNextModule().withoutModule().kit(),
+    );
+
+    expect(screen.view().data).not.toHaveProperty('nextModuleTitle');
+    expect(screen.view().data).not.toHaveProperty('isLastModule');
+  });
+
+  test('у темы срок удаления — день в данных', async () => {
+    const w = new StreamsWorld()
+      .withStream(streamOf(1, { topicRemovalDay: '2026-12-11' }))
+      .withRecord(STREAM, 'not_advanced');
+
+    const screen = await open(w.kit());
+
+    expect(screen.view().data).toMatchObject({ topicRemovalDay: '2026-12-11' });
+  });
+});
+
 describe('«Что дальше?» — данные по исходу записи', () => {
   test('прошёл (advanced), выбора не делал: «дальше» и «повторить» доступны, строка про оба основания, выбор — «Пока не решил»', async () => {
     const kit = world('advanced').kit();
@@ -70,6 +116,7 @@ describe('«Что дальше?» — данные по исходу запис
       streamTitle: 'Поток 1',
       choiceNoteLabel: ADVANCED_NOTE,
       preferenceLabel: 'Пока не решил',
+      isLastModule: true,
       canChooseNext: true,
       canChooseRepeat: true,
     });
@@ -81,8 +128,9 @@ describe('«Что дальше?» — данные по исходу запис
     ).toEqual([{ streamId: STREAM }]);
   });
 
-  test('не прошёл (not_advanced): «дальше» недоступно, «повторить» доступно', async () => {
-    const screen = await open(world('not_advanced').kit());
+  test('не прошёл (not_advanced): «дальше» недоступно, «повторить» доступно; курс о следующем модуле не спрашивается', async () => {
+    const kit = world('not_advanced').withNextModule().kit();
+    const screen = await open(kit);
 
     expect(screen.view().data).toStrictEqual({
       streamTitle: 'Поток 1',
@@ -91,6 +139,7 @@ describe('«Что дальше?» — данные по исходу запис
       canChooseNext: false,
       canChooseRepeat: true,
     });
+    expect(callsOf(kit, 'getModulePlace')).toEqual([]);
   });
 
   test.each([

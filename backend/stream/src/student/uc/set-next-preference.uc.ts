@@ -13,16 +13,16 @@ import {
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
 
-/** Загруженное — своя запись в потоке: по ней правило выбора и запись. */
-type Loaded = { readonly student: StudentAr };
+/** Загруженное — своя запись в потоке и модуль потока: правило выбора, запись, событие. */
+type Loaded = { readonly student: StudentAr; readonly moduleId: string };
 
 type Input = ParsedInputOf<typeof SetNextPreferenceUcDef>;
 
 /**
  * Выбор «что дальше»: запись находится по субъекту и потоку (`OwnStudentDqs`) —
  * id записи во входе нет, чужую не назвать. Можно ли выбрать это значение,
- * решает `StudentAr.choosePreference`; здесь — поиск, вызов домена и запись
- * через UoW.
+ * решает `StudentAr.choosePreference`; здесь — поиск записи и модуля потока,
+ * вызов домена и запись через UoW.
  */
 export class SetNextPreferenceUc extends UseCaseFromDef<
   typeof SetNextPreferenceUcDef,
@@ -40,15 +40,19 @@ export class SetNextPreferenceUc extends UseCaseFromDef<
     );
     const student = new OwnStudentDqs(students).inStream(streamId);
     if (student === undefined) return StudentErrors.NOT_FOUND.err();
-    return ok({ student });
+    // Модуль записи не хранится — его даёт поток (событие несёт его желаниям).
+    // Потока у записи нет только при порче данных: для вызывающего — «записи нет».
+    const stream = await this.resolve.streams.findById(streamId);
+    if (stream === undefined) return StudentErrors.NOT_FOUND.err();
+    return ok({ student, moduleId: stream.view().moduleId });
   }
 
   protected async execute(
     { preference }: Input,
-    { student }: Loaded,
+    { student, moduleId }: Loaded,
     uow: UnitOfWork,
   ) {
-    const chosen = student.choosePreference(preference, this.now());
+    const chosen = student.choosePreference(preference, moduleId, this.now());
     if (!chosen.ok) return chosen;
     if (chosen.value === 'unchanged') return ok({ changed: false });
     uow.register(student, this.resolve.students);

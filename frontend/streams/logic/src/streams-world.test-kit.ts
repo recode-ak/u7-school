@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
 import {
   type ContentSnapshot,
+  GetModulePlaceUcDef,
   GetModuleUcDef,
   ModuleErrors,
   type ModuleView,
@@ -67,6 +68,8 @@ export const MENTOR_NAME = 'Алия Ментор';
 /** Модуль потоков по умолчанию и его название. */
 export const MODULE = '00000000-0000-4000-8000-0000000a0101';
 export const MODULE_TITLE = 'Основы JavaScript';
+/** Следующий модуль курса после модуля мира (`withNextModule`). */
+export const NEXT_MODULE = '00000000-0000-4000-8000-0000000a0102';
 
 /** Идентификатор потока по номеру. */
 export const streamId = (n: number): string =>
@@ -423,6 +426,11 @@ export class StreamsWorld {
   nextRefusal: DomainError | undefined;
   /** Ссылка школы в группу студентов — ответ `getGroupInvite`; нет — ответ пустой (у человека нет основания или школа ссылки не задала). */
   groupInvite: string | undefined;
+  /**
+   * Место модуля мира в курсе для `getModulePlace`: `next` — следующий модуль,
+   * `last` — модуль последний, `refused` — чтение отказывает. По умолчанию — последний.
+   */
+  modulePlace: 'next' | 'last' | 'refused' = 'last';
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -486,6 +494,18 @@ export class StreamsWorld {
   /** Завершённая запись зрителя, где выбор «что дальше» не делался (нет `completionDetails`). */
   withUnchosenRecord(id: string, status: 'advanced' | 'not_advanced'): this {
     this.records.set(id, { status, unchosen: true });
+    return this;
+  }
+
+  /** Модуль мира не последний в курсе: `getModulePlace` называет `NEXT_MODULE`. */
+  withNextModule(): this {
+    this.modulePlace = 'next';
+    return this;
+  }
+
+  /** Место модуля не читается: `getModulePlace` отказывает. */
+  withoutModulePlace(): this {
+    this.modulePlace = 'refused';
     return this;
   }
 
@@ -631,6 +651,18 @@ export class StreamsWorld {
       return this.moduleTitle === undefined
         ? refuse(ModuleErrors.NOT_FOUND.make({ moduleId: id }))
         : ok(moduleView(this.moduleTitle));
+    });
+    kit.ucs.answer(GetModulePlaceUcDef, (call) => {
+      const id = (call.input as { moduleId: string }).moduleId;
+      if (this.modulePlace === 'refused') {
+        return refuse(ModuleErrors.NOT_FOUND.make({ moduleId: id }));
+      }
+      return ok({
+        courseId: '00000000-0000-4000-8000-0000000a0001',
+        isFirst: true,
+        isLast: this.modulePlace === 'last',
+        ...(this.modulePlace === 'next' ? { nextModuleId: NEXT_MODULE } : {}),
+      });
     });
     kit.ucs.answer(ListScopeFactsUcDef, (call) => {
       const id = (call.input as { scopeId: string }).scopeId;

@@ -215,7 +215,7 @@ describe('StudentAr.complete — момент завершения', () => {
       alumniReview: { decision: 'kept', at: T0 + 5 },
     });
 
-    expectOk(ar.choosePreference('wants_repeat', T1));
+    expectOk(ar.choosePreference('wants_repeat', MODULE, T1));
 
     expect(ar.snapshot().completedAt).toBe(T0);
     expect(ar.snapshot().alumniReview).toEqual({
@@ -479,7 +479,7 @@ describe('StudentAr — основания выпускника и решени�
   it.each([
     [
       'choosePreference',
-      (ar: StudentAr) => ar.choosePreference('wants_repeat', T1),
+      (ar: StudentAr) => ar.choosePreference('wants_repeat', MODULE, T1),
     ],
     ['keepInGroup', (ar: StudentAr) => ar.keepInGroup(T1)],
     ['removeFromGroup', (ar: StudentAr) => ar.removeFromGroup(T1)],
@@ -659,7 +659,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
       const ar = restore(status);
 
       const error = expectErr(
-        ar.choosePreference('wants_repeat', T1),
+        ar.choosePreference('wants_repeat', MODULE, T1),
         'STUDENT_NOT_COMPLETED',
       );
 
@@ -672,14 +672,17 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
   it('у незавершённой записи «дальше» — тоже STUDENT_NOT_COMPLETED: статус проверяется раньше исхода выбора', () => {
     const ar = restore('active');
 
-    expectErr(ar.choosePreference('wants_next', T1), 'STUDENT_NOT_COMPLETED');
+    expectErr(
+      ar.choosePreference('wants_next', MODULE, T1),
+      'STUDENT_NOT_COMPLETED',
+    );
   });
 
   it('not_advanced + wants_next — STUDENT_NEXT_NOT_ALLOWED, запрет закреплён: ячейка не записывается и не даёт «хочет продолжить»', () => {
     const ar = graduate('not_advanced');
 
     const error = expectErr(
-      ar.choosePreference('wants_next', T1),
+      ar.choosePreference('wants_next', MODULE, T1),
       'STUDENT_NEXT_NOT_ALLOWED',
     );
 
@@ -697,7 +700,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     const ar = graduate('not_advanced', 'wants_repeat');
 
     expectErr(
-      ar.choosePreference('wants_next', T1),
+      ar.choosePreference('wants_next', MODULE, T1),
       'STUDENT_NEXT_NOT_ALLOWED',
     );
 
@@ -718,7 +721,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     (status, from, to) => {
       const ar = graduate(status, from);
 
-      expect(expectOk(ar.choosePreference(to, T1))).toBe('changed');
+      expect(expectOk(ar.choosePreference(to, MODULE, T1))).toBe('changed');
 
       expect(ar.snapshot()).toMatchObject({
         status,
@@ -731,6 +734,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
           studentId: STUDENT,
           userId: USER,
           streamId: STREAM,
+          moduleId: MODULE,
           preference: to,
         }),
       ]);
@@ -748,7 +752,9 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     (status, preference) => {
       const ar = graduate(status, preference);
 
-      expect(expectOk(ar.choosePreference(preference, T1))).toBe('unchanged');
+      expect(expectOk(ar.choosePreference(preference, MODULE, T1))).toBe(
+        'unchanged',
+      );
 
       expect(ar.snapshot()).toEqual(
         stored(status, { completionDetails: { nextPreference: preference } }),
@@ -762,7 +768,9 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     (status) => {
       const ar = restore(status);
 
-      expect(expectOk(ar.choosePreference('wants_repeat', T1))).toBe('changed');
+      expect(expectOk(ar.choosePreference('wants_repeat', MODULE, T1))).toBe(
+        'changed',
+      );
 
       expect(ar.snapshot().completionDetails).toEqual({
         nextPreference: 'wants_repeat',
@@ -780,7 +788,7 @@ describe('StudentAr.choosePreference — «что дальше?» выпускн
     (status, from, to) => {
       const ar = graduate(status, from);
 
-      expectOk(ar.choosePreference(to, T1));
+      expectOk(ar.choosePreference(to, MODULE, T1));
 
       expect(ar.wantsToContinue()).toBe(to !== 'undecided');
     },

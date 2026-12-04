@@ -1,4 +1,8 @@
 import {
+  GetModulePlaceUcDef,
+  GetModuleUcDef,
+} from '@u7-scl/domain/course/contract';
+import {
   GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
@@ -14,11 +18,15 @@ import { STREAM_NEXT_TEXTS, StreamNextFields } from './stream-next-data';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
 const TITLE = 'Fullstack JavaScript — осень';
+const NEXT_TITLE = 'React и SPA';
+const REMOVAL_DAY = '2026-12-11';
 
 /**
  * «Что дальше?»: выпускник решает, оставаться ли в группе школы после
  * потока. Исход записи и выбор — из `GetStudentInStreamUcDef`, название —
- * из `GetStreamUcDef`, ссылка школы в группу — из `GetGroupInviteUcDef` (после
+ * и день удаления темы — из `GetStreamUcDef`, следующий модуль курса — из
+ * `GetModulePlaceUcDef` и `GetModuleUcDef` (только у прошедшего), ссылка школы в
+ * группу — из `GetGroupInviteUcDef` (после
  * выбора «дальше» или «повторить»); доступность действий экран из статуса не выводит, её
  * несут флаги данных (D-72). После выбора экран остаётся и перечитывает себя.
  *
@@ -33,28 +41,34 @@ export const StreamNextScreenDef = ScreenDef.define({
   params: v.strictObject({
     streamId: F.uuid('потока'),
   }),
-  reads: [GetStreamUcDef, GetStudentInStreamUcDef, GetGroupInviteUcDef],
+  reads: [
+    GetStreamUcDef,
+    GetStudentInStreamUcDef,
+    GetGroupInviteUcDef,
+    GetModulePlaceUcDef,
+    GetModuleUcDef,
+  ],
   data: v.object(StreamNextFields),
   actions: {
     wantsNext: {
       label: '🎯 Хочу учиться дальше',
       description:
-        'Записывает выбор «учиться дальше»; доступно только после пройденного модуля.',
-      hint: 'Следующий модуль или поток — останешься в группе школы',
+        'Записывает выбор «учиться дальше» — появится желание следующего модуля курса и приглашение при открытии набора; доступно только после пройденного модуля.',
+      hint: 'Приглашение на следующий модуль курса — останешься в группе школы',
       uc: SetNextPreferenceUcDef,
     },
     wantsRepeat: {
       label: '🔁 Хочу повторить',
       description:
-        'Записывает выбор «повторить модуль»; доступно после любого исхода завершённой записи.',
-      hint: 'Пройти модуль ещё раз — останешься в группе школы',
+        'Записывает выбор «повторить модуль» — появится желание этого модуля и приглашение при открытии набора; доступно после любого исхода завершённой записи.',
+      hint: 'Приглашение в следующий поток этого модуля — останешься в группе школы',
       uc: SetNextPreferenceUcDef,
     },
     undecided: {
       label: '🤔 Пока не решил',
       description:
-        'Записывает выбор «пока не решил»; доступно после любого исхода завершённой записи.',
-      hint: 'Останешься в группе, пока жива тема потока',
+        'Записывает выбор «пока не решил» — желание прошлого выбора отменяется; доступно после любого исхода завершённой записи.',
+      hint: 'Останешься в группе, пока жива тема потока; приглашений не будет',
       uc: SetNextPreferenceUcDef,
     },
     toStream: {
@@ -74,6 +88,23 @@ export const StreamNextScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         choiceNoteLabel: STREAM_NEXT_TEXTS.advanced,
+        nextModuleTitle: NEXT_TITLE,
+        topicRemovalDay: REMOVAL_DAY,
+        preferenceLabel: STREAM_NEXT_TEXTS.preference.undecided,
+        canChooseNext: true,
+        canChooseRepeat: true,
+      },
+    },
+    lastModule: {
+      label: 'Прошёл последний модуль курса',
+      description:
+        'Модуль последний в курсе: у «дальше» — «курс пройден», приглашать некуда.',
+      params: { streamId: STREAM },
+      data: {
+        streamTitle: TITLE,
+        choiceNoteLabel: STREAM_NEXT_TEXTS.advanced,
+        isLastModule: true,
+        topicRemovalDay: REMOVAL_DAY,
         preferenceLabel: STREAM_NEXT_TEXTS.preference.undecided,
         canChooseNext: true,
         canChooseRepeat: true,
@@ -87,6 +118,8 @@ export const StreamNextScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         choiceNoteLabel: STREAM_NEXT_TEXTS.advanced,
+        nextModuleTitle: NEXT_TITLE,
+        topicRemovalDay: REMOVAL_DAY,
         preferenceLabel: STREAM_NEXT_TEXTS.preference.wants_repeat,
         canChooseNext: true,
         canChooseRepeat: true,
@@ -101,6 +134,7 @@ export const StreamNextScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         choiceNoteLabel: STREAM_NEXT_TEXTS.notAdvanced,
+        topicRemovalDay: REMOVAL_DAY,
         preferenceLabel: STREAM_NEXT_TEXTS.preference.undecided,
         canChooseNext: false,
         canChooseRepeat: true,

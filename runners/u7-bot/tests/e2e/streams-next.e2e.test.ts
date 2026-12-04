@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
+  CreateStreamUcDef,
   GetStudentInStreamUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import {
+  ListUserWishesUcDef,
+  WishModuleDef,
+} from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import { dropStudent } from '../helpers/student-fate';
@@ -23,7 +28,14 @@ const STUDENT_GROUP = TEST_SCHOOL.studentGroup.id;
 
 const MARINA_TG = 1007; // «Марина» — прошла модуль потока 2 (advanced)
 const ROOKIE_TG = 1030; // «Новобранец» — только учится, оснований нет
+const MENTOR_TG = 1004; // «Алексей», ментор потоков мира — открывает набор
 const QUIET_MS = 200;
+
+/** Модуль потока 2 и следующий за ним в курсе «Основы программирования». */
+const ACTIVE_MODULE = 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0';
+const NEXT_MODULE = 'a1a1a1a1-b1b1-4b1b-8b1b-b1b1b1b1b1b1';
+const NEXT_MODULE_TITLE = 'Базовые алгоритмы и поиск';
+const INVITE_LINK = 'Приглашение на поток';
 
 const ACTIVE_ROW = '🔵 JS Core — Поток 2';
 const ACTIVE_TITLE = 'JS Core — Поток 2';
@@ -200,5 +212,91 @@ describe('E2E: «Что дальше?» выпускника (беседа)', ()
 
     expect(exclusionsOf(world, 'banChatMember', MARINA_TG)).toEqual([]);
     expect(exclusionsOf(world, 'unbanChatMember', MARINA_TG)).toEqual([]);
+  });
+
+  /** Активные желания человека `tg` — глазами домена: цель-модуль. */
+  const activeWishes = async (tg: number) => {
+    const actor = await world.app.userByTelegramId(tg);
+    const wishes = expectOk(
+      await world.app.apiApp.dispatch(
+        WishModuleDef,
+        ListUserWishesUcDef.command({}),
+        actor,
+        testTrace(),
+      ),
+    );
+    return wishes
+      .filter((wish) => ['expressed', 'confirmed'].includes(wish.status))
+      .map((wish) => wish.target);
+  };
+
+  /** Ментор открывает набор: новый поток модуля `moduleId`. */
+  const openEnrollment = async (moduleId: string) => {
+    const mentor = await world.app.userByTelegramId(MENTOR_TG);
+    expectOk(
+      await world.app.apiApp.dispatch(
+        StreamModuleDef,
+        CreateStreamUcDef.command({
+          title: 'Новый набор',
+          description: 'Набор после выбора выпускника',
+          moduleId,
+          startDate: Date.UTC(2099, 0, 1, 14),
+        }),
+        mentor,
+        testTrace(),
+      ),
+    );
+  };
+
+  /** Сообщения Марины с кнопкой приглашения на поток. */
+  const invitations = () =>
+    marina
+      .lines()
+      .filter((line) =>
+        line.keyboard.flat().some((button) => button.text === INVITE_LINK),
+      );
+
+  test('экран называет, что ждёт после кнопки: следующий модуль курса и приглашение, «не решил» — без приглашений', async () => {
+    await openNext(marina);
+
+    expect(marina.last().text).toContain(
+      `когда откроется набор на модуль «${NEXT_MODULE_TITLE}», бот пришлёт приглашение`,
+    );
+    expect(marina.last().text).toContain('приглашений не будет');
+  });
+
+  test('«🎯 Хочу учиться дальше» → желание следующего модуля → открытие набора на него — Марине приглашение', async () => {
+    await openNext(marina);
+
+    await marina.press(WANTS_NEXT);
+    await waitUntil(async () => (await activeWishes(MARINA_TG)).length > 0);
+
+    expect(await activeWishes(MARINA_TG)).toEqual([
+      { kind: 'module', moduleId: NEXT_MODULE },
+    ]);
+
+    await openEnrollment(NEXT_MODULE);
+    await waitUntil(() => invitations().length > 0);
+    await Bun.sleep(QUIET_MS);
+
+    expect(invitations()).toHaveLength(1);
+  });
+
+  test('«🔁 Хочу повторить», затем «🤔 Пока не решил» — желание отменено, набор на модуль приглашения не шлёт', async () => {
+    await openNext(marina);
+
+    await marina.press(WANTS_REPEAT);
+    await waitUntil(async () => (await activeWishes(MARINA_TG)).length > 0);
+    expect(await activeWishes(MARINA_TG)).toEqual([
+      { kind: 'module', moduleId: ACTIVE_MODULE },
+    ]);
+
+    await marina.press(UNDECIDED);
+    await waitUntil(async () => (await activeWishes(MARINA_TG)).length === 0);
+
+    await openEnrollment(ACTIVE_MODULE);
+    await Bun.sleep(QUIET_MS);
+
+    expect(invitations()).toEqual([]);
   });
 });

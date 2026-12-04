@@ -5,6 +5,7 @@ export { AbandonWishErDef } from './wish/er/abandon-wish.er';
 export { ConfirmWishErDef } from './wish/er/confirm-wish.er';
 export { FulfillWishErDef } from './wish/er/fulfill-wish.er';
 export { InviteWishersErDef } from './wish/er/invite-wishers.er';
+export { WishFromNextChoiceErDef } from './wish/er/wish-from-next-choice.er';
 export * from './wish/pools/course-pool';
 export { CancelWishUcDef } from './wish/uc/cancel-wish.uc';
 export { CreateCourseWishUcDef } from './wish/uc/create-course-wish.uc';
@@ -30,5 +31,10 @@ export type {
   InvitationReachAnswer,
   InvitationReachQuestion,
 } from './wish-invitation.types';
+export { WishNextChoiceDcs } from './wish-next-choice.dcs';
+export type {
+  NextChoice,
+  NextModulePlace,
+} from './wish-next-choice.types';
 export { WishSelectionDqs } from './wish-selection.dqs';
 // gen:exports

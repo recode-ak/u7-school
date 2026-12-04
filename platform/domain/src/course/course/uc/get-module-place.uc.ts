@@ -53,10 +53,12 @@ export const GetModulePlaceUcDef = UseCaseDef.define({
   name: 'getModulePlace',
   label: 'Место модуля в курсе',
   description:
-    'Место модуля в программе опубликованного курса: соседи по порядку и этап; модуль вне курсов — пусто.',
+    'Место модуля в программе опубликованного курса: соседи по порядку и этап; модуль вне курсов — пусто. Система спрашивает следующий модуль для желания после выбора «учиться дальше».',
   type: 'query',
   aggregate: CourseArDef,
-  callers: ['user', 'guest'],
+  // Читает экран «Что дальше?» (UI-11): следующий модуль курса выпускнику
+  visible: true,
+  callers: ['user', 'guest', 'system'],
   policy: allowAll,
   input: v.object({ moduleId: F.uuid('модуля') }),
   output: v.pipe(

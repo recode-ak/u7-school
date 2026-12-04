@@ -50,6 +50,12 @@ export const WishState = v.object({
     v.optional(v.array(F.uuid('потока, на который приглашено желание'))),
     v.description('Потоки, на которые желающий уже приглашён'),
   ),
+  chosenAfterStreamId: v.pipe(
+    v.optional(F.uuid('потока, после которого выбрано «что дальше»')),
+    v.description(
+      'Желание создано выбором «что дальше» выпускника этого потока; нет — выражено самим',
+    ),
+  ),
 });
 
 export type WishState = v.InferOutput<typeof WishState>;
