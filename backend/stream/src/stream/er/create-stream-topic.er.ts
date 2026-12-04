@@ -1,6 +1,5 @@
 import {
   CreateStreamTopicErDef,
-  SchoolDay,
   type StreamModuleDef,
   StreamTopicTitle,
 } from '@u7-scl/domain/stream';
@@ -16,17 +15,14 @@ type Def = typeof CreateStreamTopicErDef;
 
 /**
  * Тема нового потока: на `stream.created` порт создаёт тему, ссылка
- * пишется в поток. Название — `StreamTopicTitle` по названию потока и дню
- * старта в зоне школы; нужна ли тема, решает `StreamAr.wantsTopic` —
+ * пишется в поток (событие `topicAttached` — повод приветствия). Название —
+ * `StreamTopicTitle` по названию потока; нужна ли тема, решает `StreamAr.wantsTopic` —
  * повтор факта и завершённый к доставке поток порт не зовут. Сбой порта —
  * поток без темы: реакция `ok` с предупреждением, записи нет.
  */
 export class CreateStreamTopicEr extends ReactionFromDef<Def, StreamDeps> {
-  private readonly day: SchoolDay;
-
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(CreateStreamTopicErDef, deps, module);
-    this.day = new SchoolDay(deps.schoolZone);
   }
 
   protected async react(event: ReactionEnvelopeOf<Def>, uow: UnitOfWork) {
@@ -34,7 +30,7 @@ export class CreateStreamTopicEr extends ReactionFromDef<Def, StreamDeps> {
     const stream = await streams.findById(event.payload.streamId);
     if (stream === undefined || !stream.wantsTopic()) return ok();
     const created = await topics.create(
-      StreamTopicTitle.ofStream(stream.view(), this.day).text(),
+      StreamTopicTitle.of(stream.view().title).text(),
     );
     if (!created.ok) {
       // Причина и ссылка на поток: handle темы в лог не пишем — в нём id группы.

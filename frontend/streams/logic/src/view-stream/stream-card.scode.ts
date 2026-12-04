@@ -124,7 +124,9 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     editEnrollment: {
       command: ({ params, input, expectedVersion }) => ({
         streamId: params.streamId,
-        ...(input.startDate === undefined ? {} : { startDay: input.startDate }),
+        ...(input.startDate === undefined
+          ? {}
+          : { startDate: Date.parse(input.startDate) }),
         ...(input.enrollmentKey === undefined
           ? {}
           : { enrollmentKey: input.enrollmentKey }),
@@ -232,7 +234,8 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       title: value.title,
       description: value.description,
       ...(mentorName === undefined ? {} : { mentorName }),
-      startDay: value.startDay,
+      startDate: value.startDate,
+      ...(value.venue === undefined ? {} : { venue: value.venue }),
       studentsCount: members.ok ? (members.value?.students.length ?? 0) : 0,
       statusLabel: StreamStatusMarks.label(value.status),
       ...(module.ok ? { moduleTitle: module.value.title } : {}),
@@ -268,6 +271,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     if (name === 'editDescription') {
       return StreamCardScreenCode.present({
         title: data.title,
+        venue: data.venue,
         description: data.description,
         goal: data.goal,
         result: data.result,
@@ -278,7 +282,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     }
     if (name === 'editEnrollment') {
       return StreamCardScreenCode.present({
-        startDate: data.startDay,
+        startDate: new Date(data.startDate).toISOString(),
         enrollmentKey: data.enrollmentKey,
       });
     }

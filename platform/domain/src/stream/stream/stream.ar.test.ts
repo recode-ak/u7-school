@@ -579,6 +579,7 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
     ['описание', { description: 'Другое описание' }],
     ['цель', { goal: 'Цель' }],
     ['аудитория', { targetAudience: 'Аудитория' }],
+    ['место', { venue: 'ул. Щукина, 5' }],
   ] as const;
 
   describe.each(['active', 'completed'] as const)('статус %s', (status) => {
@@ -644,6 +645,13 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
       expect(ar.snapshot().title).toBe('Поток JS-1');
       expect(ar.snapshot().version).toBe(0);
     });
+  });
+
+  it('место: null после старта убирает ключ — место переехало в «не указано»', () => {
+    const ar = restore('active', { venue: 'ул. Щукина, 5' });
+
+    expect(expectOk(ar.edit({ venue: null }, T1))).toBe('changed');
+    expect('venue' in ar.snapshot()).toBe(false);
   });
 
   describe('статус archived — не меняется ничего', () => {

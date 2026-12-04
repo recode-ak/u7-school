@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamCardView } from './stream-card.view';
 
-// Строки карточки потока: старт — день школы без времени, кодовое
+// Строки карточки потока: старт — дата и время по зоне места с подписью
+// зоны, место — строкой, когда указано; кодовое
 // слово — открыто тем, кто вправе править (`canEditDescription` или
 // `canEditEnrollment`), остальным — только признак. Остальные
 // строки карточки проверены снимками примеров беседы.
@@ -10,7 +11,8 @@ import { StreamCardView } from './stream-card.view';
 const base = {
   title: 'Поток',
   description: 'Описание',
-  startDay: '2026-09-01',
+  /** 14:00 UTC — 19:00 в зоне школы (Asia/Oral, UTC+5). */
+  startDate: Date.UTC(2026, 8, 1, 14),
   studentsCount: 0,
   statusLabel: '🟡 Набор открыт',
   moduleTitle: 'Модуль',
@@ -28,12 +30,16 @@ const textOf = (data: Record<string, unknown>): string => {
   return PlainText.of(output as never);
 };
 
-describe('карточка потока — строка старта', () => {
-  test('«📅 Старт: дд.мм.гггг» по дню школы, без времени и зоны', () => {
-    const text = textOf(base);
+describe('карточка потока — старт и место', () => {
+  test('«📅 Старт: дд.мм.гггг в чч:мм (UTC+5)» по зоне места', () => {
+    expect(textOf(base)).toContain('📅 Старт: 01.09.2026 в 19:00 (UTC+5)\n');
+  });
 
-    expect(text).toContain('📅 Старт: 01.09.2026\n');
-    expect(text).not.toContain('(UTC');
+  test('место указано — строка «📍 Место» под стартом; нет — строки нет', () => {
+    expect(textOf({ ...base, venue: 'ул. Щукина, 5' })).toContain(
+      '19:00 (UTC+5)\n📍 Место: ул. Щукина, 5\n',
+    );
+    expect(textOf(base)).not.toContain('📍');
   });
 });
 

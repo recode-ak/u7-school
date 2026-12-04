@@ -19,11 +19,11 @@ type Create = typeof StreamCreateScreenDef;
 
 /**
  * Код формы нового потока: модуль читается по `moduleId`, следующий номер
- * потока — у школы; умолчание названия — «{название модуля} {номер}».
+ * потока — у школы; умолчание названия — «{название модуля} - {номер}».
  * Остальные поля модуля `command` берёт из данных экрана без вопроса
  * человеку; необязательные, которых у модуля нет, во
- * вход не попадают. День старта уходит как `startDay` — в момент его
- * переводит домен.
+ * вход не попадают. Старт — значение поля (момент UTC строкой ISO, введён по
+ * зоне места) — уходит числом; место — как есть, пустое не уходит.
  *
  * @see ./stream-create.scode.test.ts
  */
@@ -34,7 +34,8 @@ export class StreamCreateScreenCode extends ScreenCode<Create, StreamsSubject> {
         title: input.title,
         description: data.description,
         moduleId: params.moduleId,
-        startDay: input.startDate,
+        startDate: Date.parse(input.startDate),
+        ...(input.venue === undefined ? {} : { venue: input.venue }),
         ...(data.goal === undefined ? {} : { goal: data.goal }),
         ...(data.result === undefined ? {} : { result: data.result }),
         ...(data.rules === undefined ? {} : { rules: data.rules }),
@@ -82,12 +83,12 @@ export class StreamCreateScreenCode extends ScreenCode<Create, StreamsSubject> {
     });
   }
 
-  /** Название потока по умолчанию — «модуль и номер»; режима правки у мастера нет. */
+  /** Название потока по умолчанию — «модуль - номер»; режима правки у мастера нет. */
   override defaults(name: string, data: DataOf<Create>): FieldValues {
     return name === 'create' ? { title: this.defaultTitle(data) } : {};
   }
 
   private defaultTitle(data: DataOf<Create>): string {
-    return `${data.moduleTitle} ${data.nextNumber}`;
+    return `${data.moduleTitle} - ${data.nextNumber}`;
   }
 }

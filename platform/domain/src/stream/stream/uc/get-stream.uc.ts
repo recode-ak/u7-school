@@ -6,7 +6,8 @@ import { StreamErrors } from '../stream.errors';
 /**
  * Поток для показа: чтение открыто всем (`allowAll`). Флаги `can*` — право
  * вызывающего И допустимость перехода или правки: UI решает по ним, а не по
- * `status` (D-72). `startDay` — день старта по зоне школы, `topicRemovalDay` —
+ * `status` (D-72). `startDay` и `startTime` — день и время старта по зоне
+ * школы (их показывают уведомления — у них зоны места нет), `topicRemovalDay` —
  * день удаления живой темы для уведомлений о завершении.
  */
 export const GetStreamUcDef = UseCaseDef.define({
@@ -25,6 +26,12 @@ export const GetStreamUcDef = UseCaseDef.define({
     startDay: v.pipe(
       v.string(),
       v.description('День старта потока в зоне школы: ГГГГ-ММ-ДД'),
+    ),
+    startTime: v.pipe(
+      v.string(),
+      v.description(
+        'Время старта потока в зоне школы с подписью зоны: ЧЧ:ММ (UTC+5)',
+      ),
     ),
     topicRemovalDay: v.optional(
       v.pipe(

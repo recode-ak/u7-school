@@ -420,7 +420,7 @@ async function createStream(bundle: U7App): Promise<string> {
       title: 'Поток JS-1',
       description: 'Основной поток курса JavaScript',
       moduleId: MODULE,
-      startDay: '2099-01-01',
+      startDate: Date.UTC(2099, 0, 1, 14),
     }),
     MENTOR,
     testTrace(),
@@ -608,7 +608,7 @@ describe('U7App: тема потока — слот порта тем', () => {
     await createStream(app);
     await waitStreamReaction(dir, 'createStreamTopic');
 
-    expect(titles).toEqual(['Поток JS-1 · 01.01.2099']);
+    expect(titles).toEqual(['Поток JS-1']);
     const [row] = await streamRows();
     expect(row?.topic?.handle).toBe('-1001234567890:7');
   });

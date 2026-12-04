@@ -140,10 +140,11 @@ export type StreamTopicPlace = {
 /** Исходы переходов темы: тот же вызов второй раз ничего не меняет. */
 type TopicChange = 'attached' | 'removed' | 'unchanged';
 
-/** Тексты потока: правятся, пока поток не в архиве. */
+/** Тексты потока и место встречи: правятся, пока поток не в архиве. */
 const TEXT_FIELDS = [
   'title',
   'description',
+  'venue',
   'goal',
   'result',
   'rules',
@@ -159,12 +160,13 @@ type EditableField =
 
 /**
  * Правка потока: не прислано — не менять, `null` — очистить необязательное
- * поле. День старта — моментом: день школы в момент переводит UC
- * (`SchoolDay`), Ar зон не знает.
+ * поле. Старт — моментом UTC: дату и время по зоне школы переводит экран,
+ * Ar зон не знает.
  */
 export type StreamEdit = {
   readonly title?: string;
   readonly description?: string;
+  readonly venue?: string | null;
   readonly goal?: string | null;
   readonly result?: string | null;
   readonly rules?: string | null;
@@ -257,6 +259,10 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
         return;
       case 'startDate':
         draft.startDate = change.startDate ?? draft.startDate;
+        return;
+      case 'venue':
+        if (change.venue === null) delete draft.venue;
+        else if (change.venue !== undefined) draft.venue = change.venue;
         return;
       case 'goal':
         if (change.goal === null) delete draft.goal;
@@ -543,13 +549,15 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   }
 
   /**
-   * Привязка темы: `handle` пишет только ER создания потока. Тот же
-   * handle — `unchanged` без записи: повтор события ничего не меняет.
+   * Привязка темы: `handle` пишет только ER создания потока, событие
+   * `topicAttached` — повод приветствия в теме. Тот же handle — `unchanged`
+   * без записи и события: повтор ничего не меняет.
    */
   attachTopic(handle: string, at: Timestamp): Result<TopicChange, never> {
     if (this.state.topic?.handle === handle) return ok('unchanged');
-    return this.change(at, (draft) => {
+    return this.change(at, (draft, emit) => {
       draft.topic = { handle };
+      emit(StreamEvents.topicAttached.make({ streamId: this.state.uuid }));
       return ok('attached');
     });
   }

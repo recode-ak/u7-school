@@ -260,6 +260,7 @@ export const streamOf = (
   description: 'Поток курса',
   startDate: T0,
   startDay: '2026-11-20',
+  startTime: '19:00 (UTC+5)',
   status: 'completed',
   contentSnapshot: [],
   requiresEnrollmentKey: false,

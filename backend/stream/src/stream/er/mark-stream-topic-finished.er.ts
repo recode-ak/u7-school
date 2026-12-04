@@ -1,6 +1,5 @@
 import {
   MarkStreamTopicFinishedErDef,
-  SchoolDay,
   type StreamAr,
   type StreamModuleDef,
   StreamTopicTitle,
@@ -25,11 +24,8 @@ export class MarkStreamTopicFinishedEr extends ReactionFromDef<
   Def,
   StreamDeps
 > {
-  private readonly day: SchoolDay;
-
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(MarkStreamTopicFinishedErDef, deps, module);
-    this.day = new SchoolDay(deps.schoolZone);
   }
 
   protected async react(event: ReactionEnvelopeOf<Def>, uow: UnitOfWork) {
@@ -39,7 +35,7 @@ export class MarkStreamTopicFinishedEr extends ReactionFromDef<
     if (stream === undefined || handle === undefined) return ok();
     const renamed = await topics.rename(
       handle,
-      StreamTopicTitle.ofStream(stream.view(), this.day).finished(),
+      StreamTopicTitle.of(stream.view().title).finished(),
     );
     if (renamed.ok) return ok();
     if (renamed.error.reason === 'foreign') {

@@ -9,8 +9,9 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
   STREAM_KEY_SCHEMA,
-  STREAM_START_DAY_SCHEMA,
+  STREAM_START_SCHEMA,
   STREAM_TITLE_SCHEMA,
+  STREAM_VENUE_SCHEMA,
 } from '../shared/stream-form';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamModulePickScreenDef } from './stream-module-pick.screen';
@@ -19,12 +20,12 @@ const MODULE = 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207';
 
 /**
  * Форма нового потока по выбранному модулю: название (по умолчанию —
- * «{название модуля} {номер}», номер отдаёт `getNextStreamNumber`), день
- * старта и кодовое слово. Остальные шесть полей — описание, цель, результат,
- * правила, аудитория и «Дополнительно» — берёт из модуля код экрана, без
- * вопроса человеку. День уходит в `createStream` как есть: в момент его
- * переводит домен по зоне школы, экран зон не знает. Отказ «старт в
- * прошлом» ложится на поле даты.
+ * «{название модуля} - {номер}», номер отдаёт `getNextStreamNumber`), дата и
+ * время старта, место и кодовое слово. Остальные шесть полей — описание,
+ * цель, результат, правила, аудитория и «Дополнительно» — берёт из модуля код
+ * экрана, без вопроса человеку. Дату и время человек вводит по зоне места,
+ * в `createStream` уходит момент UTC. Отказ «старт в прошлом» ложится на поле
+ * старта.
  *
  * @see ./new-stream.story.ts
  */
@@ -32,8 +33,8 @@ export const StreamCreateScreenDef = ScreenDef.define({
   name: 'streamCreate',
   label: '📝 Новый поток',
   description:
-    'Форма нового потока по модулю: название, день старта и кодовое слово; остальное поток берёт из модуля.',
-  hint: 'Название, дата старта и кодовое слово — остальное из модуля',
+    'Форма нового потока по модулю: название, дата и время старта, место и кодовое слово; остальное поток берёт из модуля.',
+  hint: 'Название, старт, место и кодовое слово — остальное из модуля',
   params: v.strictObject({ moduleId: F.uuid('модуля потока') }),
   reads: [GetModuleUcDef, GetNextStreamNumberUcDef],
   data: v.object({
@@ -61,13 +62,14 @@ export const StreamCreateScreenDef = ScreenDef.define({
     create: {
       label: '📝 Создать поток',
       description:
-        'Создаёт поток в наборе по модулю; название по умолчанию — «модуль и номер», поля модуля переносятся без вопроса.',
-      hint: 'Название, дата старта и кодовое слово — остальное возьму из модуля',
+        'Создаёт поток в наборе по модулю; название по умолчанию — «модуль - номер», поля модуля переносятся без вопроса.',
+      hint: 'Название, старт, место и кодовое слово — остальное возьму из модуля',
       uc: CreateStreamUcDef,
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
       input: v.object({
         title: STREAM_TITLE_SCHEMA,
-        startDate: STREAM_START_DAY_SCHEMA,
+        startDate: STREAM_START_SCHEMA,
+        venue: STREAM_VENUE_SCHEMA,
         enrollmentKey: STREAM_KEY_SCHEMA,
       }),
     },

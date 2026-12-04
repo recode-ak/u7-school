@@ -96,6 +96,7 @@ export const streamOf = (
   description: `Описание потока ${n}`,
   startDate: START,
   startDay: START_DAY,
+  startTime: '19:00 (UTC+5)',
   status: 'enrollment',
   contentSnapshot: [],
   requiresEnrollmentKey: false,

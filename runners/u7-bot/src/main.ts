@@ -23,6 +23,7 @@ import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
+import { StudentGroupCheck } from './infra/student-group-check';
 import { TelegramWebhook } from './infra/telegram-webhook';
 import { FileConversationStore } from './ui/file-conversation-store';
 import { FileLinkStore } from './ui/file-link-store';
@@ -149,6 +150,8 @@ const transport = new BotTransport(
 await new StartGuard(logger).run('bot.init', () => bot.init());
 // Меню команд: прежние списки снимаются, ставится список бота.
 await new BotCommandMenu(bot.api, logger).publish();
+// Группа студентов: форум и видимая новичкам история — иначе в лог, что включить.
+await new StudentGroupCheck(bot.api, logger).run(app.school.studentGroup.id);
 const openSchoolApi = new GrammyBotApi(bot.api);
 const openSchoolBot = new OpenSchoolBot({
   app,

@@ -1,6 +1,6 @@
+import { LocalZone } from '@u7-scl/kernel';
 import { GROUP_INVITE_TEXTS, StreamCardScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { DayText } from '../shared/day-text';
 
 /**
  * Предел описания в карточке, знаков: остальные строки карточки укладываются
@@ -17,15 +17,15 @@ const cut = (text: string): string => {
 };
 
 /**
- * Карточка потока в беседе: название, описание, ментор, старт — день школы
- * без времени, студенты, статус и модуль. Строки ментора и модуля — только
- * когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
+ * Карточка потока в беседе: название, описание, ментор, старт — дата и время
+ * по зоне места с подписью зоны, место, студенты, статус и модуль. Строки
+ * ментора, места и модуля — только когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
  * — только признак «запись по слову». Действия и «Назад» — вид и
  * автокнопка беседы. У своей живой записи — строка про заявку и кнопка-ссылка
  * «Войти в группу».
  */
 export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
-  render: ({ data }, kit) => {
+  render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(StreamCardScreenDef.label);
     const text = new TextBuilder()
       .bold(`📋 «${data.title}»`)
@@ -35,9 +35,16 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
     if (data.mentorName !== undefined) {
       text.text(`👤 Ментор: ${data.mentorName}`).line();
     }
+    const zone = LocalZone.of(context.timeZone);
     text
-      .text(`📅 Старт: ${DayText.format(data.startDay)}`)
-      .line()
+      .text(
+        `📅 Старт: ${zone.formatDate(data.startDate)} в ${zone.formatTime(data.startDate)}`,
+      )
+      .line();
+    if (data.venue !== undefined) {
+      text.text(`📍 Место: ${data.venue}`).line();
+    }
+    text
       .text(`👥 Студентов: ${data.studentsCount}`)
       .line()
       .text(`📌 Статус: ${data.statusLabel}`);

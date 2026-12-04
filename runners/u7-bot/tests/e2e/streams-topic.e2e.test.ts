@@ -22,8 +22,8 @@ import {
 } from '../worlds';
 import { deterministicUuid } from '../worlds/uuid';
 
-// Тема потока в группе студентов: новый поток → тема «название · день
-// старта»; завершение → тема переименована с «🏁 » в начале, в неё — одно
+// Тема потока в группе студентов: новый поток → тема с названием потока и
+// приветствием (старт и место); завершение → тема переименована с «🏁 » в начале, в неё — одно
 // сообщение без ссылок, личное предупреждение — только тем выпускникам, у кого
 // не останется основания остаться, с темой и без неё; после срока Job
 // удаляет тему и исключает этих выпускников, остаются выбравшие «дальше» или
@@ -56,8 +56,6 @@ const STREAM_BARE = id('stream', 'stream-bare');
 const STREAM_FOREIGN = id('stream', 'stream-foreign');
 
 const TOPIC_TITLE = 'JS Core — Поток с темой';
-/** День старта потоков мира: якорь `2026-09-23` минус 15 дней, по школе. */
-const START_DAY = '08.09.2026';
 /** Завершение на якоре мира (2026-09-23) + срок жизни темы школы, 7 дней. */
 const REMOVAL_DAY = '30.09.2026';
 /** Начало дня удаления по школе (Asia/Oral, UTC+5): 29.09 19:00 UTC. */
@@ -242,7 +240,7 @@ describe('E2E: тема потока в группе студентов', () => 
 
   /** Поток с темой завершён; ждём переименование, сообщение в тему и два личных. */
   const completeTopicStream = async () => {
-    await openTopics(`${TOPIC_TITLE} · ${START_DAY}`);
+    await openTopics(TOPIC_TITLE);
     await chooseNext(STAYER_TG, 'wants_next');
     await completeStream(STREAM_TOPIC);
     await waitUntil(
@@ -275,7 +273,7 @@ describe('E2E: тема потока в группе студентов', () => 
     await world.cleanup();
   });
 
-  test('новый поток: в группе студентов создана тема «название · день старта», ссылка записана в поток, сообщений в теме нет', async () => {
+  test('новый поток: в группе студентов создана тема с названием потока, ссылка записана в поток, в теме — одно приветствие без ссылок со стартом и местом', async () => {
     expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,
@@ -283,17 +281,25 @@ describe('E2E: тема потока в группе студентов', () => 
           title: 'Основы JS — Поток осени',
           description: 'Набор на первый модуль',
           moduleId: 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0',
-          startDay: '2099-01-01',
+          startDate: Date.UTC(2099, 0, 1, 14),
+          venue: 'ул. Щукина, 5',
         }),
         await caller(MENTOR_TG),
         testTrace(),
       ),
     );
-    await waitUntil(() => topics().length > 0);
+    await waitUntil(() => (topics()[0]?.messages.length ?? 0) > 0);
     await Bun.sleep(QUIET_MS);
 
-    expect(topicNames()).toEqual(['Основы JS — Поток осени · 01.01.2099']);
-    expect(topics()[0]?.messages).toEqual([]);
+    expect(topicNames()).toEqual(['Основы JS — Поток осени']);
+    const [welcome, ...rest] = topics()[0]?.messages ?? [];
+    expect(rest).toEqual([]);
+    expect(welcome?.text).toContain(
+      'Это тема потока «Основы JS — Поток осени»',
+    );
+    expect(welcome?.text).toContain('📅 Старт: 01.01.2099 в 19:00 (UTC+5)');
+    expect(welcome?.text).toContain('📍 Место: ул. Щукина, 5');
+    expect(welcome?.keyboard).toEqual([]);
     const created = (await streamRows()).find(
       (row) => row.title === 'Основы JS — Поток осени',
     );
@@ -303,10 +309,7 @@ describe('E2E: тема потока в группе студентов', () => 
   test('завершение потока с темой: тема переименована с «🏁 » в начале, в неё одно сообщение без ссылок с датой удаления; тема, созданная человеком, не тронута', async () => {
     await completeTopicStream();
 
-    expect(topicNames()).toEqual([
-      `🏁 ${TOPIC_TITLE} · ${START_DAY}`,
-      MANUAL_TOPIC,
-    ]);
+    expect(topicNames()).toEqual([`🏁 ${TOPIC_TITLE}`, MANUAL_TOPIC]);
     const [message, ...rest] = streamTopic()?.messages ?? [];
     expect(rest).toEqual([]);
     expect(message?.text).toContain(`Поток «${TOPIC_TITLE}» завершён.`);

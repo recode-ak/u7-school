@@ -7,8 +7,10 @@ import { STREAM, state, T0 } from '../uc/stream-uc.fixture';
 import { CreateStreamTopicEr } from './create-stream-topic.er';
 
 // ER «тема нового потока»: на `stream.created` просит порт создать
-// тему и записывает её ссылку в поток. Название строит `StreamTopicTitle`
-// (его ветки — в домене); здесь — что и когда уходит в порт и что пишется.
+// тему с названием потока и записывает её ссылку в поток; привязка публикует
+// `topicAttached` — повод приветствия в теме. Название строит
+// `StreamTopicTitle` (его ветки — в домене); здесь — что и когда уходит в
+// порт и что пишется.
 // Сбой порта — поток без темы: реакция `ok`, запись не нужна.
 
 let env: ReturnType<typeof makeTopicEnv>;
@@ -21,27 +23,15 @@ beforeEach(() => {
 });
 
 describe('CreateStreamTopicEr', () => {
-  it('поток в наборе без темы: тема создана, ссылка записана в поток, событий нет', async () => {
+  it('поток в наборе без темы: тема с названием потока без даты, ссылка записана, событие topicAttached', async () => {
     env.streams.seed(state('enrollment'));
 
     expectOk(await er().handle(created()));
 
-    expect(env.topics.calls).toEqual([
-      { op: 'create', title: 'Поток JS-1 · 01.06.2026' },
-    ]);
+    expect(env.topics.calls).toEqual([{ op: 'create', title: 'Поток JS-1' }]);
     expect(stored().topic).toEqual({ handle: HANDLE });
-    expect(env.ctx.published).toEqual([]);
-  });
-
-  it('день в названии — день школы, а не UTC: 20:00 UTC уже следующий день школы', async () => {
-    env.streams.seed(
-      state('enrollment', { startDate: Date.UTC(2026, 5, 1, 20) }),
-    );
-
-    expectOk(await er().handle(created()));
-
-    expect(env.topics.calls).toEqual([
-      { op: 'create', title: 'Поток JS-1 · 02.06.2026' },
+    expect(env.ctx.published).toMatchObject([
+      { name: 'stream.stream.topicAttached', payload: { streamId: STREAM } },
     ]);
   });
 

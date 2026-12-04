@@ -143,6 +143,19 @@ describe('GetStreamUc — startDay: день старта по зоне школ
     expect(await dayOf(Date.UTC(2026, 5, 1, 19))).toBe('2026-06-02');
   });
 
+  it('startTime — время старта по зоне школы с подписью зоны: 14:00 UTC → «19:00 (UTC+5)»', async () => {
+    env.streams.seed(
+      state('enrollment', { startDate: Date.UTC(2026, 5, 1, 14) }),
+    );
+
+    const view = expectOk(
+      await uc().handle({ streamId: STREAM }, student, REQ),
+    );
+
+    expect(view.startDay).toBe('2026-06-01');
+    expect(view.startTime).toBe('19:00 (UTC+5)');
+  });
+
   it('startDate в ответе остаётся моментом', async () => {
     env.streams.seed(
       state('enrollment', { startDate: Date.UTC(2026, 4, 31, 19) }),

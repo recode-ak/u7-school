@@ -23,11 +23,16 @@ import {
   subjectContext,
 } from '../streams-world.test-kit';
 
-// Экран формы мастера «Новый поток»: три поля — название (по
-// умолчанию «<название модуля> <номер>», номер отвечает `getNextStreamNumber`),
-// день старта, кодовое слово; остальные шесть полей потока `command`
-// берёт из данных модуля без вопроса. День уходит в UC как `startDay` (экран
-// зон не знает). Успех — карточка нового потока.
+// Экран формы мастера «Новый поток»: четыре поля — название (по
+// умолчанию «<название модуля> - <номер>», номер отвечает `getNextStreamNumber`),
+// дата и время старта, место, кодовое слово; остальные шесть полей потока
+// `command` берёт из данных модуля без вопроса. Старт — значение поля (момент
+// UTC строкой ISO; по зоне места его разбирает форма канала) — уходит в UC
+// числом. Успех — карточка нового потока.
+
+/** Старт примеров: значение поля и тот же момент числом. */
+const START_ISO = '2099-01-01T14:00:00.000Z';
+const START = Date.UTC(2099, 0, 1, 14);
 
 const trace = requestTrace('r-act');
 const CREATED = streamId(7);
@@ -147,7 +152,7 @@ describe('форма потока — данные и поля', () => {
     expect(actions.myStreams.label).toBe('📋 Мои потоки');
   });
 
-  test('«Создать поток»: три поля по порядку, название по умолчанию — название модуля и номер, не правка; getNextStreamNumber зван с пустым входом', async () => {
+  test('«Создать поток»: четыре поля по порядку, название по умолчанию — «модуль - номер», не правка; getNextStreamNumber зван с пустым входом', async () => {
     const kit = kitWith();
     const screen = await open(kit);
 
@@ -156,10 +161,11 @@ describe('форма потока — данные и поля', () => {
     expect(action?.fields?.map((f) => f.name)).toEqual([
       'title',
       'startDate',
+      'venue',
       'enrollmentKey',
     ]);
     expect(action?.fields?.[0]).toMatchObject({
-      initial: `${MODULE_TITLE} ${NEXT_NUMBER}`,
+      initial: `${MODULE_TITLE} - ${NEXT_NUMBER}`,
     });
     expect(action).not.toHaveProperty('editing');
     expect(
@@ -169,13 +175,14 @@ describe('форма потока — данные и поля', () => {
 });
 
 describe('форма потока — «Создать поток»: вызов createStream', () => {
-  test('все шесть полей модуля из данных, название, день и слово из формы; день — как startDay', async () => {
+  test('все шесть полей модуля из данных, название, старт, место и слово из формы; старт — числом', async () => {
     const kit = kitWith();
     const screen = await open(kit);
 
     await create(screen, {
       title: 'Поток — зима',
-      startDate: '2099-01-01',
+      startDate: START_ISO,
+      venue: 'ул. Щукина, 5',
       enrollmentKey: 'зимний-набор',
     });
 
@@ -191,36 +198,26 @@ describe('форма потока — «Создать поток»: вызов 
         targetAudience: 'Аудитория модуля',
         additional: 'Дополнительно модуля',
         moduleId: MODULE,
-        startDay: '2099-01-01',
+        startDate: START,
+        venue: 'ул. Щукина, 5',
         enrollmentKey: 'зимний-набор',
       },
     ]);
   });
 
-  test('модуль без необязательных полей, слова нет: во входе только обязательное, без пустых ключей', async () => {
+  test('модуль без необязательных полей, места и слова нет: во входе только обязательное, без пустых ключей', async () => {
     const kit = kitWith(bareModule());
     const screen = await open(kit);
 
-    await create(screen, { title: 'Поток', startDate: '2099-01-01' });
+    await create(screen, { title: 'Поток', startDate: START_ISO });
 
     const [call] = callsOf(kit, 'createStream');
     expect(call?.input).toStrictEqual({
       title: 'Поток',
       description: 'Описание модуля',
       moduleId: MODULE,
-      startDay: '2099-01-01',
+      startDate: START,
     });
-  });
-
-  test('экран не переводит день в момент: startDate во входе нет, startDay — строка поля', async () => {
-    const kit = kitWith();
-    const screen = await open(kit);
-
-    await create(screen, { title: 'Поток', startDate: '2099-01-01' });
-
-    const input = callsOf(kit, 'createStream')[0]?.input as object;
-    expect('startDate' in input).toBe(false);
-    expect((input as { startDay: unknown }).startDay).toBe('2099-01-01');
   });
 
   test('успех — переход на карточку созданного потока', async () => {
@@ -228,7 +225,7 @@ describe('форма потока — «Создать поток»: вызов 
 
     const outcome = await create(screen, {
       title: 'Поток',
-      startDate: '2099-01-01',
+      startDate: START_ISO,
     });
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: CREATED }));
@@ -246,7 +243,7 @@ describe('форма потока — отказы', () => {
 
     const outcome = await create(screen, {
       title: 'Поток',
-      startDate: '2000-01-01',
+      startDate: '2000-01-01T14:00:00.000Z',
     });
 
     expect(outcome).toMatchObject({
@@ -261,7 +258,7 @@ describe('форма потока — отказы', () => {
 
     const outcome = await create(screen, {
       title: '',
-      startDate: '2099-01-01',
+      startDate: START_ISO,
     });
 
     expect(outcome).toMatchObject({
@@ -297,7 +294,7 @@ describe('форма потока — отказы', () => {
 
     const outcome = await create(screen, {
       title: 'Поток',
-      startDate: '2099-01-01',
+      startDate: START_ISO,
     });
 
     expect(outcome).toMatchObject({

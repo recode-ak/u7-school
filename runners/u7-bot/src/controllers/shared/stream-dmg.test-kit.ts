@@ -33,6 +33,7 @@ const streamViewBase = (overrides: Record<string, unknown> = {}) => ({
   description: 'Базовый поток по fullstack JS',
   status: 'enrollment',
   startDay: '2026-10-01',
+  startTime: '19:00 (UTC+5)',
   startDate: Date.parse('2026-10-01T10:00:00.000Z'),
   mentorId: 'm1-m1-m1',
   moduleId: 'mod-1',

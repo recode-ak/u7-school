@@ -21,7 +21,7 @@ import {
   MODULE_TITLE,
   movedTo,
   refuse,
-  START_DAY,
+  START,
   STUDENT_RECORD,
   StreamsWorld,
   streamId,
@@ -36,7 +36,8 @@ import {
 // записи, «Покинуть учёбу» — команда с подтверждением за своей живой записью
 // в этом потоке. Транзит рантайма (переход, выход, подтверждение) проверен
 // здесь один раз на модуль.
-// старт — день школы из `getStream` (`startDay`), без момента и времени;
+// старт — момент из `getStream` (дату и время по зоне места пишет вид), место —
+// как есть;
 // кодовое слово читает отдельный query — только когда человек вправе править
 // (`canEditDescription` или `canEditEnrollment`); «✏️ Описание» и «✏️ Набор» —
 // формы на карточке, версия потока едет в UC (D-57), `done` остаётся на карточке.
@@ -90,7 +91,7 @@ describe('карточка потока — данные', () => {
       title: 'Поток 1',
       description: 'Описание потока 1',
       mentorName: MENTOR_NAME,
-      startDay: START_DAY,
+      startDate: START,
       studentsCount: 3,
       statusLabel: '🟡 Набор открыт',
       moduleTitle: MODULE_TITLE,
@@ -1024,11 +1025,11 @@ describe('карточка потока — «✏️ Описание» и «✏
       '✏️ Описание',
     );
     expect(actionOf(screen, 'editDescription')?.hint).toBe(
-      'Название, описание, цель, результат, правила, аудитория и «Дополнительно»',
+      'Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»',
     );
     expect(StreamCardScreenDef.actions.editEnrollment.label).toBe('✏️ Набор');
     expect(actionOf(screen, 'editEnrollment')?.hint).toBe(
-      'Дата старта и кодовое слово — до старта потока',
+      'Старт и кодовое слово — до старта потока',
     );
   });
 });
@@ -1042,6 +1043,7 @@ describe('карточка потока — формы правки: поля, �
         rules: 'Правила потока',
         targetAudience: 'Аудитория потока',
         additional: 'Дополнительно',
+        venue: 'ул. Щукина, 5',
         version: 4,
       }).withKeyedStream(1, KEY, {
         canEditDescription: true,
@@ -1051,11 +1053,12 @@ describe('карточка потока — формы правки: поля, �
         rules: 'Правила потока',
         targetAudience: 'Аудитория потока',
         additional: 'Дополнительно',
+        venue: 'ул. Щукина, 5',
         version: 4,
       }),
     );
 
-  test('«Описание»: семь полей, начальные значения из данных, режим правки с версией', async () => {
+  test('«Описание»: восемь полей, начальные значения из данных, режим правки с версией', async () => {
     const screen = await open(full(), MENTOR);
 
     const action = actionOf(screen, 'editDescription');
@@ -1063,6 +1066,7 @@ describe('карточка потока — формы правки: поля, �
     expect(action?.editing).toEqual({ version: 4 });
     expect(action?.fields?.map((f) => f.name)).toEqual([
       'title',
+      'venue',
       'description',
       'goal',
       'result',
@@ -1072,6 +1076,7 @@ describe('карточка потока — формы правки: поля, �
     ]);
     expect(action?.fields).toMatchObject([
       { name: 'title', initial: 'Поток 1' },
+      { name: 'venue', initial: 'ул. Щукина, 5' },
       { name: 'description', initial: 'Описание потока 1' },
       { name: 'goal', initial: 'Цель потока' },
       { name: 'result', initial: 'Результат потока' },
@@ -1081,14 +1086,14 @@ describe('карточка потока — формы правки: поля, �
     ]);
   });
 
-  test('«Набор»: поля день старта и слово, начальные — день школы и слово, режим правки с версией', async () => {
+  test('«Набор»: поля старта и слова, начальные — момент старта строкой ISO и слово, режим правки с версией', async () => {
     const screen = await open(full(), MENTOR);
 
     const action = actionOf(screen, 'editEnrollment');
 
     expect(action?.editing).toEqual({ version: 4 });
     expect(action?.fields).toMatchObject([
-      { name: 'startDate', initial: START_DAY },
+      { name: 'startDate', initial: new Date(START).toISOString() },
       { name: 'enrollmentKey', initial: KEY },
     ]);
   });
@@ -1127,14 +1132,17 @@ describe('карточка потока — формы правки: поля, �
     ]);
   });
 
-  test('«Набор»: день из поля startDate уходит как startDay, слово — как есть, версия экрана', async () => {
+  test('«Набор»: старт из поля уходит числом, слово — как есть, версия экрана', async () => {
     const kit = full();
     kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
     const screen = await open(kit, MENTOR);
 
     const outcome = await screen.act({
       action: 'editEnrollment',
-      input: { startDate: '2099-01-01', enrollmentKey: 'новое-слово' },
+      input: {
+        startDate: '2099-01-01T14:00:00.000Z',
+        enrollmentKey: 'новое-слово',
+      },
       revision: 1,
       trace,
     });
@@ -1143,7 +1151,7 @@ describe('карточка потока — формы правки: поля, �
     const [call] = callsOf(kit, 'editStream');
     expect(call?.input).toStrictEqual({
       streamId: STREAM,
-      startDay: '2099-01-01',
+      startDate: Date.UTC(2099, 0, 1, 14),
       enrollmentKey: 'новое-слово',
       expectedVersion: 4,
     });
@@ -1156,7 +1164,7 @@ describe('карточка потока — формы правки: поля, �
 
     await screen.act({
       action: 'editEnrollment',
-      input: { startDate: START_DAY, enrollmentKey: null },
+      input: { startDate: new Date(START).toISOString(), enrollmentKey: null },
       revision: 1,
       trace,
     });
@@ -1173,7 +1181,7 @@ describe('карточка потока — формы правки: поля, �
 
     const outcome = await screen.act({
       action: 'editEnrollment',
-      input: { startDate: '2000-01-01', enrollmentKey: KEY },
+      input: { startDate: '2000-01-01T14:00:00.000Z', enrollmentKey: KEY },
       revision: 1,
       trace,
     });
@@ -1196,7 +1204,7 @@ describe('карточка потока — формы правки: поля, �
 
       const outcome = await screen.act({
         action: 'editEnrollment',
-        input: { startDate: '2099-01-01', enrollmentKey: KEY },
+        input: { startDate: '2099-01-01T14:00:00.000Z', enrollmentKey: KEY },
         revision: 1,
         trace,
       });

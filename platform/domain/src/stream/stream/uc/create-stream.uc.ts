@@ -4,7 +4,6 @@ import {
 } from '@u7-scl/domain/course/contract';
 import { UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
-import { SchoolDayVo } from '../../school-day';
 import { enrollmentKeyInput } from '../../shared/stream-fields';
 import { StreamArDef } from '../stream.ar';
 import { StreamErrors } from '../stream.errors';
@@ -18,8 +17,8 @@ const { entries } = StreamState;
 /**
  * Создание потока — сразу в наборе. Ментор потока — субъект, школа — из
  * настроек приложения, поэтому их во входе нет; снимок контента UC берёт
- * у модуля курсов в момент создания (`getModuleSnapshot`). Старт — день
- * школы: в момент его переводит прикладной слой по зоне школы. Номер потока
+ * у модуля курсов в момент создания (`getModuleSnapshot`). Старт — момент
+ * UTC: дату и время по зоне школы переводит экран. Номер потока
  * школа выдаёт сама — во входе его нет; UC расходует следующий номер школы,
  * но в название его не подставляет, в потоке номер не хранится.
  */
@@ -39,7 +38,8 @@ export const CreateStreamUcDef = UseCaseDef.define({
     title: entries.title,
     description: entries.description,
     moduleId: entries.moduleId,
-    startDay: SchoolDayVo,
+    startDate: entries.startDate,
+    venue: entries.venue,
     goal: entries.goal,
     result: entries.result,
     rules: entries.rules,

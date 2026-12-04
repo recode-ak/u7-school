@@ -32,10 +32,18 @@ export const StreamCardFields = {
       v.description('Имя ментора; профиль не найден — строки нет'),
     ),
   ),
-  startDay: v.pipe(
-    v.string(),
+  startDate: v.pipe(
+    v.number(),
+    v.integer(),
+    v.minValue(0),
     v.description(
-      'День старта потока в зоне школы: ГГГГ-ММ-ДД; из ответа `getStream`, время не показывается',
+      'Момент старта потока; представление показывает дату и время по зоне места',
+    ),
+  ),
+  venue: v.optional(
+    v.pipe(
+      v.string(),
+      v.description('Место встречи: адрес или ссылка; не указано — строки нет'),
     ),
   ),
   studentsCount: v.pipe(

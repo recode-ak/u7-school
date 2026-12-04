@@ -32,8 +32,9 @@ import {
   STREAM_KEY_EDIT_SCHEMA,
   STREAM_RESULT_SCHEMA,
   STREAM_RULES_SCHEMA,
-  STREAM_START_DAY_SCHEMA,
+  STREAM_START_SCHEMA,
   STREAM_TITLE_SCHEMA,
+  STREAM_VENUE_EDIT_SCHEMA,
 } from '../shared/stream-form';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
@@ -43,8 +44,8 @@ const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
 const OTHER_STREAM = 'e1a2b3c4-5555-4a5b-8c6d-7e8f90a1b205';
 const STUDENT_RECORD = 'e1a2b3c4-6666-4a5b-8c6d-7e8f90a1b206';
 
-/** День старта потока примеров. */
-const START_DAY = '2026-09-01';
+/** Старт потока примеров: 01.09.2026 19:00 по Уральску (UTC+5). */
+const START = Date.UTC(2026, 8, 1, 14);
 
 /** Поля карточки потока примеров. */
 const CARD = {
@@ -52,7 +53,8 @@ const CARD = {
   description:
     'Девять недель практики: от синтаксиса до первого проекта в команде.',
   mentorName: 'Алексей Ментор',
-  startDay: START_DAY,
+  startDate: START,
+  venue: 'ул. Щукина, 5',
   studentsCount: 8,
   statusLabel: '🔵 Идёт обучение',
   moduleTitle: 'Fullstack JavaScript',
@@ -181,11 +183,12 @@ export const StreamCardScreenDef = ScreenDef.define({
     editDescription: {
       label: '✏️ Описание',
       description:
-        'Правка названия и текстов потока: описание, цель, результат, правила, аудитория, дополнительно. Недоступна в архиве.',
-      hint: 'Название, описание, цель, результат, правила, аудитория и «Дополнительно»',
+        'Правка названия, места и текстов потока: описание, цель, результат, правила, аудитория, дополнительно. Недоступна в архиве.',
+      hint: 'Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»',
       uc: EditStreamUcDef,
       input: v.object({
         title: v.optional(STREAM_TITLE_SCHEMA),
+        venue: STREAM_VENUE_EDIT_SCHEMA,
         description: v.optional(STREAM_DESCRIPTION_SCHEMA),
         goal: STREAM_GOAL_SCHEMA,
         result: STREAM_RESULT_SCHEMA,
@@ -197,11 +200,11 @@ export const StreamCardScreenDef = ScreenDef.define({
     editEnrollment: {
       label: '✏️ Набор',
       description:
-        'Правка дня старта и кодового слова потока; только пока идёт набор.',
-      hint: 'Дата старта и кодовое слово — до старта потока',
+        'Правка даты и времени старта и кодового слова потока; только пока идёт набор.',
+      hint: 'Старт и кодовое слово — до старта потока',
       uc: EditStreamUcDef,
       input: v.object({
-        startDate: v.optional(STREAM_START_DAY_SCHEMA),
+        startDate: v.optional(STREAM_START_SCHEMA),
         enrollmentKey: STREAM_KEY_EDIT_SCHEMA,
       }),
     },

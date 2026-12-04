@@ -62,6 +62,9 @@ export class StreamEnrolledScreenCode extends ScreenCode<
       enrolled: {
         title: stream.value.title,
         startDate: stream.value.startDate,
+        ...(stream.value.venue === undefined
+          ? {}
+          : { venue: stream.value.venue }),
         ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
       },
     });

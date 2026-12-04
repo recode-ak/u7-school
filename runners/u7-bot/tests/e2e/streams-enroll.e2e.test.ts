@@ -276,7 +276,7 @@ describe('E2E: приглашение → запись', () => {
           title: 'Основы JS — Поток осени',
           description: 'Набор на первый модуль',
           moduleId: 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0',
-          startDay: '2099-01-01',
+          startDate: Date.UTC(2099, 0, 1, 14),
         }),
         mentor,
         testTrace(),

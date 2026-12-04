@@ -1,4 +1,4 @@
-import { DomainRuleDef, err, ok, RulesDef } from 'dmg-core';
+import { DomainRuleDef, err, ok, RulesDef, type Timestamp } from 'dmg-core';
 import { StreamErrors } from './stream.errors';
 import type { StreamStudentFact } from './stream.types';
 
@@ -28,26 +28,25 @@ const studentsSettled = DomainRuleDef.define({
   },
 });
 
-/** Контекст правила старта: изменённый день школы и сегодняшний день школы. */
+/** Контекст правила старта: изменённый момент старта и «сейчас». */
 export type StartNotInPastCtx = {
-  readonly startDay?: string;
-  readonly today: string;
+  readonly startDate?: Timestamp;
+  readonly now: Timestamp;
 };
 
 /**
- * Старт не в прошлом: сравнение по дню школы, а не по моменту — день
- * приходит из `SchoolDay`, часы и зона в контексте уже свёрнуты в `today`.
- * `startDay` нет — день не менялся: правка названия потока со старым стартом
- * не должна отказывать.
+ * Старт не в прошлом: сравнение моментов — старт вводится датой и временем
+ * по зоне школы и приходит моментом UTC. `startDate` нет — старт не менялся:
+ * правка названия потока со старым стартом не должна отказывать.
  */
 const startNotInPast = DomainRuleDef.define({
   name: 'startNotInPast',
   label: 'Старт не в прошлом',
   description:
-    'День старта не раньше сегодняшнего дня школы; проверяется только изменённый день.',
+    'Момент старта не раньше текущего; проверяется только изменённый старт.',
   error: StreamErrors.START_IN_PAST,
-  check: ({ startDay, today }: StartNotInPastCtx) =>
-    startDay === undefined || startDay >= today
+  check: ({ startDate, now }: StartNotInPastCtx) =>
+    startDate === undefined || startDate >= now
       ? ok()
       : StreamErrors.START_IN_PAST.err(),
 });
@@ -56,6 +55,6 @@ export const StreamRules = RulesDef.define({
   name: 'stream',
   label: 'Правила потоков',
   description:
-    'Допустимость действий с потоком: состояние студентов и день старта.',
+    'Допустимость действий с потоком: состояние студентов и момент старта.',
   rules: { studentsSettled, startNotInPast },
 });

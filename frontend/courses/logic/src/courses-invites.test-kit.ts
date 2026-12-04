@@ -22,6 +22,7 @@ export const streamOf = (
   description: 'Первый поток',
   startDate: START,
   startDay: '2026-10-01',
+  startTime: '19:00 (UTC+5)',
   status: 'enrollment',
   contentSnapshot: [],
   requiresEnrollmentKey: true,

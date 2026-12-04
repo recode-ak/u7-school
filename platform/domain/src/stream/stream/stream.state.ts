@@ -1,6 +1,7 @@
 import { ContentSnapshotVo } from '@u7-scl/domain/course/contract';
 import { BaseEntityFields, F } from 'dmg-core';
 import * as v from 'valibot';
+import { VenueVo } from '../shared/stream-fields';
 
 /**
  * Заголовок или описание: края обрезаются. Описание стоит до преобразования —
@@ -31,6 +32,11 @@ export const StreamState = v.object({
   title: trimmed('Заголовок потока'),
   description: trimmed('Описание потока'),
   startDate: F.timestamp('начала потока'),
+  /** Место встречи: необязательно — у потоков до поля его нет. */
+  venue: v.pipe(
+    v.optional(VenueVo),
+    v.description('Место встречи потока: адрес или ссылка; нет — не указано'),
+  ),
   status: F.picklist(
     ['enrollment', 'active', 'completed', 'archived'],
     'Статус потока: набор, идёт, завершён, в архиве',

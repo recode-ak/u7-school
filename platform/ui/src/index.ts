@@ -63,6 +63,7 @@ export { ManageStreamStoryDef } from './streams/manage-stream/manage-stream.stor
 export { RemoveCandidateScreenDef } from './streams/manage-stream/remove-candidate.screen';
 export { StreamCompletedNotificationDef } from './streams/manage-stream/stream-completed.notification';
 export { StreamTopicFinishedNotificationDef } from './streams/manage-stream/stream-topic-finished.notification';
+export { StreamTopicWelcomeNotificationDef } from './streams/manage-stream/stream-topic-welcome.notification';
 export { StudentGroupLeftNotificationDef } from './streams/manage-stream/student-group-left.notification';
 export { StudentLeftNotificationDef } from './streams/manage-stream/student-left.notification';
 export { StudentRemovedNotificationDef } from './streams/manage-stream/student-removed.notification';

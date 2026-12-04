@@ -320,7 +320,7 @@ describe('U7App: в логе операций нет персональных д
         title: 'Поток JS-3',
         description: 'Поток с кодовым словом',
         moduleId: MODULE,
-        startDay: '2099-01-01',
+        startDate: Date.UTC(2099, 0, 1, 14),
         enrollmentKey: SECRET.createdKey,
       }),
       new UserCaller(

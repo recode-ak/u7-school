@@ -5,7 +5,6 @@ import { EditStreamUc } from './edit-stream.uc';
 import {
   admin,
   anonymous,
-  FUTURE_DAY,
   FUTURE_START,
   makeEnv,
   mentor,
@@ -22,9 +21,9 @@ import {
 // Правка потока: один UC, все поля необязательные («не прислано =
 // не менять», `null` очищает необязательный текст и слово), `expectedVersion`.
 // Инвариант бьёт только по изменённому полю: набор — всё (+ «не в прошлом» на
-// изменённый день), идёт и завершён — тексты, архив — ничего. День школы
-// сравнивается по дню, а не по моменту: старый поток со временем правится без
-// падения. Зона — Asia/Oral (UTC+5), `T0` — 15:00 местного 01.06.2026.
+// изменённый старт), идёт и завершён — тексты и место, архив — ничего. Старт —
+// момент UTC; прежний старт (форма шлёт всё) правилом не проверяется: старый
+// поток с прошедшим стартом правится без отказа. `T0` — 15:00 местного 01.06.2026.
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new EditStreamUc(env.deps, StreamModuleDef);
@@ -111,7 +110,7 @@ describe('EditStreamUc — права и поиск', () => {
 describe('EditStreamUc — набор: правится всё', () => {
   beforeEach(() => env.streams.seed(state('enrollment')));
 
-  it('все девять полей сразу: тексты как есть, день → начало дня школы, слово записано', async () => {
+  it('все десять полей сразу: тексты и место как есть, старт как пришёл, слово записано', async () => {
     const res = await uc().handle(
       {
         ...base,
@@ -122,7 +121,8 @@ describe('EditStreamUc — набор: правится всё', () => {
         rules: 'Правила',
         targetAudience: 'Аудитория',
         additional: 'Дополнительно',
-        startDay: FUTURE_DAY,
+        venue: 'ул. Щукина, 5',
+        startDate: FUTURE_START,
         enrollmentKey: 'зимний-набор',
       },
       mentor,
@@ -139,6 +139,7 @@ describe('EditStreamUc — набор: правится всё', () => {
       rules: 'Правила',
       targetAudience: 'Аудитория',
       additional: 'Дополнительно',
+      venue: 'ул. Щукина, 5',
       startDate: FUTURE_START,
       enrollmentKey: 'зимний-набор',
       enrollmentKeyChangedAt: T0,
@@ -188,7 +189,7 @@ describe('EditStreamUc — набор: правится всё', () => {
         ...base,
         title: 'Поток JS-1',
         goal: 'Цель',
-        startDay: '2026-06-01',
+        startDate: START,
         enrollmentKey: 'слово',
       },
       mentor,
@@ -200,17 +201,21 @@ describe('EditStreamUc — набор: правится всё', () => {
     expect(savedState().version).toBe(0);
   });
 
-  it.each(['goal', 'result', 'rules', 'targetAudience', 'additional'] as const)(
-    'null очищает %s: ключа в записи нет',
-    async (field) => {
-      env.streams.seed(state('enrollment', { [field]: 'было' }));
+  it.each([
+    'goal',
+    'result',
+    'rules',
+    'targetAudience',
+    'additional',
+    'venue',
+  ] as const)('null очищает %s: ключа в записи нет', async (field) => {
+    env.streams.seed(state('enrollment', { [field]: 'было' }));
 
-      const res = await uc().handle({ ...base, [field]: null }, mentor, REQ);
+    const res = await uc().handle({ ...base, [field]: null }, mentor, REQ);
 
-      expect(expectOk(res)).toEqual({ changed: true });
-      expect(field in savedState()).toBe(false);
-    },
-  );
+    expect(expectOk(res)).toEqual({ changed: true });
+    expect(field in savedState()).toBe(false);
+  });
 
   it('null у слова убирает его: запись свободная, ключа в записи нет', async () => {
     env.streams.seed(state('enrollment', { enrollmentKey: 'слово' }));
@@ -227,27 +232,19 @@ describe('EditStreamUc — набор: правится всё', () => {
   });
 });
 
-describe('EditStreamUc — день старта: «не в прошлом» по дню школы', () => {
+describe('EditStreamUc — старт: «не в прошлом» по моменту', () => {
   beforeEach(() => env.streams.seed(state('enrollment')));
 
-  it('сегодня — допустим, старт — начало сегодняшнего дня школы', async () => {
-    env.streams.seed(
-      state('enrollment', { startDate: Date.UTC(2026, 5, 10, 19) }),
-    );
-
-    const res = await uc().handle(
-      { ...base, startDay: '2026-06-01' },
-      mentor,
-      REQ,
-    );
+  it('ровно сейчас — допустим, старт записан как пришёл', async () => {
+    const res = await uc().handle({ ...base, startDate: T0 }, mentor, REQ);
 
     expect(expectOk(res)).toEqual({ changed: true });
-    expect(savedState().startDate).toBe(Date.UTC(2026, 4, 31, 19));
+    expect(savedState().startDate).toBe(T0);
   });
 
-  it('вчера — STREAM_START_IN_PAST (validation), ничего не записано', async () => {
+  it('минуту назад — STREAM_START_IN_PAST (validation), ничего не записано', async () => {
     const res = await uc().handle(
-      { ...base, startDay: '2026-05-31' },
+      { ...base, startDate: T0 - 60_000 },
       mentor,
       REQ,
     );
@@ -256,31 +253,13 @@ describe('EditStreamUc — день старта: «не в прошлом» п�
     nothingWritten();
   });
 
-  it('00:00 местного — вчерашний день уже в прошлом, 23:59:59 — ещё нет', async () => {
-    env.ctx.setNow(Date.UTC(2026, 4, 31, 18, 59, 59));
-    expectOk(
-      await uc().handle({ ...base, startDay: '2026-05-31' }, mentor, REQ),
-    );
-
-    env.streams.seed(state('enrollment'));
-    env.ctx.setNow(Date.UTC(2026, 4, 31, 19));
-    const res = await uc().handle(
-      { ...base, startDay: '2026-05-31' },
-      mentor,
-      REQ,
-    );
-
-    expectErr(res, 'STREAM_START_IN_PAST');
-  });
-
-  describe('старый поток со стартом со временем, уже прошедшим', () => {
-    /** 09:00 UTC 20.05.2026 = 14:00 местного: день школы — 2026-05-20, он в прошлом. */
+  describe('старый поток с уже прошедшим стартом', () => {
     const OLD_START = Date.UTC(2026, 4, 20, 9);
     beforeEach(() =>
       env.streams.seed(state('enrollment', { startDate: OLD_START })),
     );
 
-    it('правка названия без дня не падает «в прошлом», старт прежний', async () => {
+    it('правка названия без старта не падает «в прошлом», старт прежний', async () => {
       const res = await uc().handle({ ...base, title: 'Другое' }, mentor, REQ);
 
       expect(expectOk(res)).toEqual({ changed: true });
@@ -290,9 +269,9 @@ describe('EditStreamUc — день старта: «не в прошлом» п�
       });
     });
 
-    it('форма шлёт прежний день вместе с названием: день не изменился — не «в прошлом», время не теряется', async () => {
+    it('форма шлёт прежний старт вместе с названием: старт не изменился — не «в прошлом»', async () => {
       const res = await uc().handle(
-        { ...base, title: 'Другое', startDay: '2026-05-20' },
+        { ...base, title: 'Другое', startDate: OLD_START },
         mentor,
         REQ,
       );
@@ -301,9 +280,9 @@ describe('EditStreamUc — день старта: «не в прошлом» п�
       expect(savedState().startDate).toBe(OLD_START);
     });
 
-    it('один прежний день — changed: false, ничего не записано', async () => {
+    it('один прежний старт — changed: false, ничего не записано', async () => {
       const res = await uc().handle(
-        { ...base, startDay: '2026-05-20' },
+        { ...base, startDate: OLD_START },
         mentor,
         REQ,
       );
@@ -312,9 +291,9 @@ describe('EditStreamUc — день старта: «не в прошлом» п�
       nothingWritten();
     });
 
-    it('другой прошедший день — STREAM_START_IN_PAST', async () => {
+    it('другой прошедший момент — STREAM_START_IN_PAST', async () => {
       const res = await uc().handle(
-        { ...base, startDay: '2026-05-21' },
+        { ...base, startDate: OLD_START + 60_000 },
         mentor,
         REQ,
       );
@@ -335,9 +314,15 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
         ),
       );
 
-      it('тексты правятся', async () => {
+      it('тексты и место правятся', async () => {
         const res = await uc().handle(
-          { ...base, title: 'Другое', goal: null, rules: 'Правила' },
+          {
+            ...base,
+            title: 'Другое',
+            goal: null,
+            rules: 'Правила',
+            venue: 'ул. Щукина, 5',
+          },
           mentor,
           REQ,
         );
@@ -346,6 +331,7 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
         expect(savedState()).toMatchObject({
           title: 'Другое',
           rules: 'Правила',
+          venue: 'ул. Щукина, 5',
           version: 1,
         });
         expect('goal' in savedState()).toBe(false);
@@ -356,7 +342,7 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
           {
             ...base,
             title: 'Другое',
-            startDay: '2026-06-01',
+            startDate: START,
             enrollmentKey: 'слово',
           },
           organizer,
@@ -371,9 +357,9 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
         });
       });
 
-      it('новый день — STREAM_ENROLLMENT_FIELDS_LOCKED (conflict), ничего не записано', async () => {
+      it('новый старт — STREAM_ENROLLMENT_FIELDS_LOCKED (conflict), ничего не записано', async () => {
         const res = await uc().handle(
-          { ...base, startDay: FUTURE_DAY },
+          { ...base, startDate: FUTURE_START },
           mentor,
           REQ,
         );
@@ -401,9 +387,9 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
         },
       );
 
-      it('название вместе с новым днём — отказ целиком, название не записано', async () => {
+      it('название вместе с новым стартом — отказ целиком, название не записано', async () => {
         const res = await uc().handle(
-          { ...base, title: 'Другое', startDay: FUTURE_DAY },
+          { ...base, title: 'Другое', startDate: FUTURE_START },
           mentor,
           REQ,
         );
@@ -422,7 +408,8 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
     it.each([
       ['название', { title: 'Другое' }],
       ['очистка цели', { goal: null }],
-      ['день старта', { startDay: FUTURE_DAY }],
+      ['старт', { startDate: FUTURE_START }],
+      ['место', { venue: 'ул. Щукина, 5' }],
       ['слово', { enrollmentKey: 'другое-слово' }],
     ])(
       '%s — STREAM_ARCHIVED_READONLY (conflict), ничего не записано',

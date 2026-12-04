@@ -7,13 +7,14 @@ import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 
 // Мастер «Новый поток» и правка потока на карточке, сквозь мост: «🛠️ Инструменты ментора → ➕ Создать
-// поток» → выбор модуля → форма из трёх шагов → карточка. Экраны, поля и
+// поток» → выбор модуля → форма из четырёх шагов → карточка. Экраны, поля и
 // вызовы UC проверены в `frontend/streams`; здесь — путь человека через два
 // механизма: отказ на поле даты, отказ UC администратору вне списка школы,
 // кнопка старого сообщения, «Ничего не изменилось» и конфликт версии формы.
 // Даты — только далёкого будущего (2099) и заведомо прошлого (2000): часы
-// мира настоящие. Номер потока: первый шаг предлагает «<модуль>
-// <номер школы>»; основание тестовой школы 9, поэтому первый поток — 10.
+// мира настоящие; время вводится по зоне школы (UTC+5). Номер потока: первый
+// шаг предлагает «<модуль> - <номер школы>»; основание тестовой школы 9,
+// поэтому первый поток — 10.
 
 const MENTOR_TG = 1004; // «Алексей» — ментор школы по списку мира
 const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
@@ -29,9 +30,9 @@ const NEXT = 'След.';
 const PICK_TEXT = 'Выбери модуль курса — поток пойдёт по нему.';
 const STREAM_TITLE = 'E2E Поток';
 const FORM_NOTE =
-  'Описание, цель, результат, правила, аудитория и «Дополнительно» возьмутся из модуля. Спрошу название, дату старта и кодовое слово.';
+  'Описание, цель, результат, правила, аудитория и «Дополнительно» возьмутся из модуля. Спрошу название, дату и время старта, место и кодовое слово.';
 const PAST_REFUSAL =
-  'Дата старта уже прошла — выбери сегодняшний или более поздний день';
+  'Время старта уже прошло — укажи дату и время позже текущих';
 const ADMIN_REFUSAL = 'Создать поток может ментор школы';
 const UNCHANGED = 'Ничего не изменилось';
 const CONFLICT =
@@ -56,18 +57,19 @@ async function toForm(person: BridgePerson): Promise<void> {
   await person.press(MODULE_TITLE);
 }
 
-/** Шаг названия предлагает «<модуль> <номер>»: «Сейчас: …» стоит в строке целиком. */
-const offered = (number: number) => `Сейчас: ${MODULE_TITLE} ${number}\n`;
+/** Шаг названия предлагает «<модуль> - <номер>»: «Сейчас: …» стоит в строке целиком. */
+const offered = (number: number) => `Сейчас: ${MODULE_TITLE} - ${number}\n`;
 
-/** Форма: название, день старта и слово пропущено — до итога. */
+/** Форма: название, старт; место и слово пропущены — до итога. */
 async function fill(
   person: BridgePerson,
-  day: string,
+  start: string,
   title = STREAM_TITLE,
 ): Promise<void> {
   await person.press(CREATE_ACTION);
   await person.say(title);
-  await person.say(day);
+  await person.say(start);
+  await person.press(NEXT);
   await person.press(NEXT);
 }
 
@@ -95,7 +97,7 @@ describe('E2E: мастер «Новый поток»', () => {
     );
   });
 
-  test('модуль → форма → название, день, слово не задано → итог → «✅ Отправить» → карточка нового потока без времени старта', async () => {
+  test('модуль → форма → название, старт, места и слова нет → итог → «✅ Отправить» → карточка со временем старта по зоне школы', async () => {
     await toForm(mentor);
 
     expect(mentor.last().text).toContain(
@@ -106,34 +108,38 @@ describe('E2E: мастер «Новый поток»', () => {
       expect.arrayContaining([CREATE_ACTION, OTHER_MODULE, MY_STREAMS]),
     );
 
-    await fill(mentor, '01.01.2099');
+    await fill(mentor, '01.01.2099 19:00');
     expect(mentor.last().text).toContain('Итог');
     await mentor.press(SEND);
 
     expect(mentor.last().text).toContain(`📋 «${STREAM_TITLE}»`);
-    expect(mentor.last().text).toContain('📅 Старт: 01.01.2099');
-    expect(mentor.last().text).not.toContain('00:00');
+    expect(mentor.last().text).toContain(
+      '📅 Старт: 01.01.2099 в 19:00 (UTC+5)',
+    );
+    expect(mentor.last().text).not.toContain('📍');
     expect(mentor.last().text).toContain(`📚 Модуль: «${MODULE_TITLE}»`);
     expect(labelsOfLast(mentor)).toEqual(
       expect.arrayContaining(['✏️ Описание', '✏️ Набор', MY_STREAMS]),
     );
   });
 
-  test('номер потока: мастер предлагает «модуль 10» и поток получает его; своё название тоже тратит номер — третий мастер предлагает 12', async () => {
+  test('номер потока: мастер предлагает «модуль - 10» и поток получает его; своё название тоже тратит номер — третий мастер предлагает 12', async () => {
     await toForm(mentor);
     await mentor.press(CREATE_ACTION);
     expect(mentor.last().text).toContain(offered(10));
     await mentor.press(NEXT);
-    await mentor.say('01.01.2099');
+    await mentor.say('01.01.2099 19:00');
+    await mentor.press(NEXT);
     await mentor.press(NEXT);
     await mentor.press(SEND);
-    expect(mentor.last().text).toContain(`📋 «${MODULE_TITLE} 10»`);
+    expect(mentor.last().text).toContain(`📋 «${MODULE_TITLE} - 10»`);
 
     await toForm(mentor);
     await mentor.press(CREATE_ACTION);
     expect(mentor.last().text).toContain(offered(11));
     await mentor.say(STREAM_TITLE);
-    await mentor.say('01.01.2099');
+    await mentor.say('01.01.2099 19:00');
+    await mentor.press(NEXT);
     await mentor.press(NEXT);
     await mentor.press(SEND);
     expect(mentor.last().text).toContain(`📋 «${STREAM_TITLE}»`);
@@ -143,25 +149,30 @@ describe('E2E: мастер «Новый поток»', () => {
     expect(mentor.last().text).toContain(offered(12));
   });
 
-  test('слово при создании видно ментору на карточке как «🔑 Кодовое слово»', async () => {
+  test('место и слово при создании видны ментору на карточке', async () => {
     await toForm(mentor);
     await mentor.press(CREATE_ACTION);
     await mentor.say(STREAM_TITLE);
-    await mentor.say('01.01.2099');
+    await mentor.say('01.01.2099 19:00');
+    await mentor.say('ул. Щукина, 5');
     await mentor.say('зимний-набор');
     await mentor.press(SEND);
 
+    expect(mentor.last().text).toContain('📍 Место: ул. Щукина, 5');
     expect(mentor.last().text).toContain('🔑 Кодовое слово: «зимний-набор»');
   });
 
-  test('прошедшая дата — отказ на поле «Дата старта»: шаг тот же, замечание первой строкой, введённое цело, потока нет', async () => {
+  test('прошедшая дата — отказ на поле «Дата и время старта»: шаг тот же, замечание первой строкой, введённое цело, потока нет', async () => {
     await toForm(mentor);
-    await fill(mentor, '01.01.2000');
+    await fill(mentor, '01.01.2000 19:00');
 
     await mentor.press(SEND);
 
     expect(mentor.last().text).toContain(PAST_REFUSAL);
-    expect(mentor.last().text).toContain('Шаг 2/3: Дата старта');
+    expect(mentor.last().text).toContain('Шаг 2/4: Дата и время старта');
+    expect(mentor.last().text).toContain(
+      'Формат: ДД.ММ.ГГГГ ЧЧ:ММ по времени UTC+5',
+    );
     expect(mentor.last().text).not.toContain('📋 «');
   });
 
@@ -185,7 +196,7 @@ describe('E2E: мастер «Новый поток»', () => {
   test('ADMIN вне списка школы проходит мастер и получает отказ UC на отправке', async () => {
     const admin = world.person(ADMIN_TG);
     await toForm(admin);
-    await fill(admin, '01.01.2099');
+    await fill(admin, '01.01.2099 19:00');
 
     await admin.press(SEND);
 
@@ -248,7 +259,7 @@ describe('E2E: правка потока на карточке', () => {
   test('устаревшая форма: поток изменили, пока форма открыта — «Данные изменились…», введённое цело, повтор проходит', async () => {
     await openCard();
     await mentor.press('✏️ Набор');
-    await mentor.say('02.01.2099');
+    await mentor.say('02.01.2099 19:00');
     await mentor.press(NEXT);
     const actor = await world.app.userByTelegramId(MENTOR_TG);
     expectOk(
@@ -275,6 +286,8 @@ describe('E2E: правка потока на карточке', () => {
 
     await mentor.press(SEND);
 
-    expect(mentor.last().text).toContain('📅 Старт: 02.01.2099');
+    expect(mentor.last().text).toContain(
+      '📅 Старт: 02.01.2099 в 19:00 (UTC+5)',
+    );
   });
 });

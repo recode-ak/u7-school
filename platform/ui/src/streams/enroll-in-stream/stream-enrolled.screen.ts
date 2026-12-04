@@ -51,12 +51,13 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
     withGroup: {
       label: 'Записан, группа есть',
       description:
-        'Живая запись этого потока: название, дата начала и ссылка школы в группу студентов.',
+        'Живая запись этого потока: название, дата и время начала, место и ссылка школы в группу студентов.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         enrolled: {
           title: ENROLL_EXAMPLE.title,
           startDate: ENROLL_EXAMPLE.startDate,
+          venue: ENROLL_EXAMPLE.venue,
           groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
         },
       },

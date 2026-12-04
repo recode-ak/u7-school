@@ -27,6 +27,14 @@ export const StreamEvents = EventDef.define('stream.stream', {
       stepsAfter: F.int('число шагов в новом снимке'),
     }),
   },
+  topicAttached: {
+    label: 'Тема потока создана',
+    description:
+      'У потока появилась тема в группе студентов: повод приветствия в теме — старт и место берутся из состояния потока.',
+    payload: v.object({
+      streamId: F.uuid('потока'),
+    }),
+  },
   completed: {
     label: 'Поток завершён',
     description:

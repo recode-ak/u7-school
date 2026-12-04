@@ -68,7 +68,15 @@ export const StreamEnrolledFields = {
         title: v.pipe(v.string(), v.description('Название потока')),
         startDate: v.pipe(
           v.number(),
-          v.description('Начало обучения, timestamp; дата — по зоне школы'),
+          v.description(
+            'Начало обучения, timestamp; дата и время — по зоне места',
+          ),
+        ),
+        venue: v.optional(
+          v.pipe(
+            v.string(),
+            v.description('Место встречи: адрес или ссылка; нет — строки нет'),
+          ),
         ),
         groupInviteUrl: v.optional(GroupInviteUrlField),
       }),
@@ -84,5 +92,6 @@ export const ENROLL_EXAMPLE = {
   streamId: 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207',
   title: 'JS Core — поток 5',
   startDate: Date.UTC(2026, 8, 7, 9, 0),
+  venue: 'ул. Щукина, 5',
   lockedUntil: Date.UTC(2026, 8, 6, 9, 35),
 } as const;

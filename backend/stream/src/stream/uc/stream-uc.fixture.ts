@@ -31,9 +31,8 @@ export const T0 = Date.UTC(2026, 5, 1, 10);
 export const START = Date.UTC(2026, 5, 1, 12);
 /** Зона школы тестов: Asia/Oral, UTC+5 круглый год — полночь местного = 19:00 UTC накануне. */
 export const SCHOOL_ZONE = LocalZone.of('Asia/Oral');
-/** День старта в далёком будущем и начало этого дня в зоне школы: от часов тест не зависит. */
-export const FUTURE_DAY = '2099-01-01';
-export const FUTURE_START = Date.UTC(2098, 11, 31, 19);
+/** Старт в далёком будущем — 19:00 местного 01.01.2099: от часов тест не зависит. */
+export const FUTURE_START = Date.UTC(2099, 0, 1, 14);
 /** Срок жизни темы завершённого потока в стенде UC, дней (`StreamDeps.topicLifetimeDays`). */
 export const TOPIC_LIFETIME_DAYS = 7;
 /** Срок пересмотра выпускников в стенде UC, месяцев (`StreamDeps.alumniReviewMonths`). */

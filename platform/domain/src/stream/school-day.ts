@@ -1,6 +1,5 @@
 import type { LocalZone } from '@u7-scl/kernel';
 import type { Timestamp } from 'dmg-core';
-import * as v from 'valibot';
 
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const HOUR_MS = 3_600_000;
@@ -70,16 +69,6 @@ function shiftMonths(day: string, months: number): string {
   return `${String(year).padStart(4, '0')}-${pad(month)}-${pad(date)}`;
 }
 
-/** Вход дня школы: строка `ГГГГ-ММ-ДД`, проверенная по календарю. */
-export const SchoolDayVo = v.pipe(
-  v.string(),
-  v.description('День потока: ГГГГ-ММ-ДД'),
-  v.check(
-    (day) => dayParts(day) !== undefined,
-    'День должен быть настоящей датой в формате ГГГГ-ММ-ДД',
-  ),
-);
-
 /**
  * День школы: пара «календарный день ↔ момент» в зоне школы. День задаёт
  * человек на экране, а зону знает только домен — иначе у человека восточнее
@@ -130,14 +119,6 @@ export class SchoolDay {
       throw new Error(`SchoolDay: зона не знает дня ${target}`);
     }
     return start;
-  }
-
-  /**
-   * День, который правка меняет: тот же день школы — не изменение, его не
-   * касаются ни момент старта, ни правило «старт не в прошлом».
-   */
-  changedDay(current: Timestamp, day: string): string | undefined {
-    return this.dayOf(current) === day ? undefined : day;
   }
 
   /**

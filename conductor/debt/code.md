@@ -148,13 +148,13 @@
 - **Триггер:** выкатка трека на прод с прогоном миграции
 - **Критерий снятия:** миграция на проде выполнена; скрипт, его тест и тест «прежние поля группы» удалены, экспорт `GroupReviewState` из `platform/domain/src/stream/testing.ts` снят, если читателей нет; признака в Корне нет; удалить и `docs/streams-group-transition.md` со строкой в `docs/index.md`
 
-### C-DEBT-67: `getStream` отдаёт и момент старта, и день старта
-- **Место:** `platform/domain/src/stream/stream/uc/get-stream.uc.ts` — выход берёт `StreamView` целиком, с `startDate` (момент), рядом с `startDay` (день по зоне школы)
+### C-DEBT-67: `getStream` отдаёт и момент старта, и день и время старта
+- **Место:** `platform/domain/src/stream/stream/uc/get-stream.uc.ts` — выход берёт `StreamView` целиком, с `startDate` (момент), рядом с `startDay` и `startTime` (день и время по зоне школы)
 - **Признак:** `\.\.\.StreamView\.entries`
 - **Корень:** `platform/domain/src/stream/**/uc/**`
-- **Причина:** трек `streams-group-wizard` (Ф2, 2026-12-02) перевёл показ дня старта на `startDay`, но `startDate` из выхода `getStream` ещё читают экраны вне трека: отзывы школы (`school-reviews.scode.ts`), карточки отзывов (`review-cards.ts`), «Вы записаны» (`stream-enrolled.scode.ts`) — сравнивают момент с моментом или форматируют сами. Два поля об одном факте — путаница для нового читателя.
+- **Причина:** трек `streams-group-wizard` (Ф2, 2026-12-02) перевёл показ дня старта на `startDay`; после ручной проверки 0.8.0 (2026-12-04) старт вводится со временем, и карточка с «Вы записаны» снова форматируют момент `startDate` по зоне места, а уведомлениям в тему (зоны места у них нет) домен отдаёт `startDay` и `startTime`. Читатели момента: карточка (`stream-card.scode.ts`), «Вы записаны» (`stream-enrolled.scode.ts`), отзывы школы (`school-reviews.scode.ts`), карточки отзывов (`review-cards.ts`). Три поля об одном факте — путаница для нового читателя.
 - **Триггер:** правка любого из читателей `startDate` из `getStream`
-- **Критерий снятия:** читатели перешли на `startDay` или на свой UC с моментом; выход `getStream` перечисляет поля без `startDate`; признака в Корне нет
+- **Критерий снятия:** у старта одно поле в выходе `getStream` (момент, а уведомлениям — зона места из пакета) или читатели разведены по своим UC; признака в Корне нет
 
 ### C-DEBT-68: геттеры полей темы в `StreamAr`
 - **Место:** `platform/domain/src/stream/stream/stream.ar.ts` — `topicHandle()`, `topicRemoveAt()` возвращают поля state как есть (DOM-04)

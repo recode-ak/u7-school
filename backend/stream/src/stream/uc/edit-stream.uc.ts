@@ -1,12 +1,11 @@
 import {
   EditStreamUcDef,
-  SchoolDay,
   type StreamAr,
   type StreamEdit,
   StreamErrors,
   type StreamModuleDef,
 } from '@u7-scl/domain/stream';
-import { CoreErrors, err, ok, type Timestamp } from 'dmg-core';
+import { err, ok, type Timestamp } from 'dmg-core';
 import {
   type ParsedInputOf,
   type UnitOfWork,
@@ -16,17 +15,17 @@ import type { StreamDeps, StreamUser } from '../../stream.module';
 
 type Input = ParsedInputOf<typeof EditStreamUcDef>;
 
-/** Контекст правила `startNotInPast`: изменённый день школы, «сегодня», поток. */
+/** Контекст правила `startNotInPast`: изменённый старт, «сейчас», поток. */
 type Loaded = {
   readonly stream: StreamAr;
-  readonly startDay: string | undefined;
-  readonly today: string;
+  readonly startDate: Timestamp | undefined;
+  readonly now: Timestamp;
 };
 
 /**
- * Правка потока: день с экрана переводится в начало дня зоны школы, но
- * только когда он изменился — иначе дата со временем у старого потока
- * съехала бы на полночь. Инвариант по статусу решает `StreamAr.edit`.
+ * Правка потока: старт приходит моментом UTC, правило «не в прошлом» видит
+ * его, только когда он изменился — форма шлёт и прежний старт, а у старого
+ * потока он уже прошёл. Инвариант по статусу решает `StreamAr.edit`.
  */
 export class EditStreamUc extends UseCaseFromDef<
   typeof EditStreamUcDef,
@@ -34,62 +33,40 @@ export class EditStreamUc extends UseCaseFromDef<
   Loaded,
   StreamUser
 > {
-  private readonly day: SchoolDay;
-
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(EditStreamUcDef, deps, module);
-    this.day = new SchoolDay(deps.schoolZone);
   }
 
   /**
    * Поток ищется только в своей школе: чужой для сборки — тот же `NOT_FOUND`,
    * что и несуществующий, даже для администратора.
    */
-  protected async load({ streamId, startDay }: Input) {
+  protected async load({ streamId, startDate }: Input) {
     const stream = await this.resolve.streams.findById(streamId);
     if (!stream || stream.view().schoolId !== this.resolve.schoolId) {
       return err(StreamErrors.NOT_FOUND.make({ streamId }));
     }
     return ok({
       stream,
-      startDay:
-        startDay === undefined
-          ? undefined
-          : this.day.changedDay(stream.view().startDate, startDay),
-      today: this.day.dayOf(this.now()),
+      startDate: startDate === stream.view().startDate ? undefined : startDate,
+      now: this.now(),
     });
   }
 
-  protected async execute(
-    input: Input,
-    { stream, startDay }: Loaded,
-    uow: UnitOfWork,
-  ) {
+  protected async execute(input: Input, { stream }: Loaded, uow: UnitOfWork) {
     // Устаревшее действие клиента — отказ до правки (D-57).
     const expected = this.expectVersion(stream, input.expectedVersion);
     if (!expected.ok) return expected;
-    const startDate =
-      startDay === undefined ? undefined : this.day.startOf(startDay);
-    // День проверен схемой, а зона школы не пропускает целых дней: пустой
-    // результат здесь — расхождение схемы и зоны, то есть баг, не отказ человеку.
-    if (startDay !== undefined && startDate === undefined) {
-      return CoreErrors.SERVER_INTERNAL.err();
-    }
-    const edited = stream.edit(this.change(input, startDate), this.now());
+    const edited = stream.edit(this.change(input), this.now());
     if (!edited.ok) return edited;
     const changed = edited.value === 'changed';
     if (changed) uow.register(stream, this.resolve.streams);
     return ok({ changed });
   }
 
-  /** Вход UC → правка Ar: `startDay` в момент, остальное поле в поле. */
-  private change(input: Input, startDate?: Timestamp): StreamEdit {
-    const {
-      streamId: _,
-      startDay: __,
-      expectedVersion: ___,
-      ...fields
-    } = input;
-    return { ...fields, ...(startDate === undefined ? {} : { startDate }) };
+  /** Вход UC → правка Ar: поле в поле, без адреса и версии. */
+  private change(input: Input): StreamEdit {
+    const { streamId: _, expectedVersion: __, ...fields } = input;
+    return fields;
   }
 }

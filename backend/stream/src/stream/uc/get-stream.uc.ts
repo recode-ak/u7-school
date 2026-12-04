@@ -40,8 +40,8 @@ export class GetStreamUc extends UseCaseFromDef<
   /**
    * Право считает Policy, UI его не вычисляет: гость и система без человека —
    * `false`. `canX` = право И переход допустим; флаги правки — право И
-   * допустимость по статусу. `startDay` — день школы по `startDate`,
-   * `topicRemovalDay` — для уведомлений о завершении.
+   * допустимость по статусу. `startDay` и `startTime` — день и время школы по
+   * `startDate`, `topicRemovalDay` — для уведомлений о завершении.
    */
   protected async execute(
     _: Input,
@@ -64,6 +64,7 @@ export class GetStreamUc extends UseCaseFromDef<
     return ok({
       ...view,
       startDay: this.day.dayOf(view.startDate),
+      startTime: this.resolve.schoolZone.formatTime(view.startDate),
       ...(topicRemovalDay === undefined ? {} : { topicRemovalDay }),
       canManage,
       canActivate: canManage && stream.canActivate(),

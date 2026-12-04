@@ -86,44 +86,32 @@ describe('StreamRules.studentsSettled', () => {
   });
 });
 
-// Правило «старт не в прошлом»: сравнение по дню школы, без часов и зон —
-// контекст несёт готовые дни. `startDay` — только изменённый день: не менялся
-// (`undefined`) — правило не бьёт, иначе правка названия потока со старым
-// стартом отказывала бы.
+// Правило «старт не в прошлом»: сравнение моментов — старт вводится датой
+// и временем по зоне школы, UC переводит его в момент UTC. `startDate` — только
+// изменённый старт: не менялся (`undefined`) — правило не бьёт, иначе правка
+// названия потока со старым стартом отказывала бы.
 const { startNotInPast } = StreamRules.rules;
+const NOW = Date.UTC(2026, 5, 1, 10, 0);
+const MINUTE = 60_000;
 
 describe('StreamRules.startNotInPast', () => {
-  it('день старта — сегодня: допустим', () => {
-    expectOk(
-      startNotInPast.check({ startDay: '2026-06-01', today: '2026-06-01' }),
-    );
+  it('старт ровно сейчас — допустим', () => {
+    expectOk(startNotInPast.check({ startDate: NOW, now: NOW }));
   });
 
-  it('день старта позже сегодняшнего — допустим', () => {
-    expectOk(
-      startNotInPast.check({ startDay: '2099-01-01', today: '2026-06-01' }),
-    );
+  it('старт позже — допустим, даже сегодня через минуту', () => {
+    expectOk(startNotInPast.check({ startDate: NOW + MINUTE, now: NOW }));
   });
 
-  it('вчера — STREAM_START_IN_PAST (validation)', () => {
+  it('минуту назад — STREAM_START_IN_PAST (validation): сегодня, но время прошло', () => {
     const error = expectErr(
-      startNotInPast.check({ startDay: '2026-05-31', today: '2026-06-01' }),
+      startNotInPast.check({ startDate: NOW - MINUTE, now: NOW }),
       'STREAM_START_IN_PAST',
     );
     expect(error.kind).toBe('validation');
   });
 
-  it('граница месяца и года сравнивается как даты, а не как числа', () => {
-    expectOk(
-      startNotInPast.check({ startDay: '2027-01-01', today: '2026-12-31' }),
-    );
-    expectErr(
-      startNotInPast.check({ startDay: '2026-12-31', today: '2027-01-01' }),
-      'STREAM_START_IN_PAST',
-    );
-  });
-
-  it('день не менялся (startDay нет) — допустим при любом «сегодня»', () => {
-    expectOk(startNotInPast.check({ today: '2099-01-01' }));
+  it('старт не менялся (startDate нет) — допустим при любом «сейчас»', () => {
+    expectOk(startNotInPast.check({ now: NOW }));
   });
 });

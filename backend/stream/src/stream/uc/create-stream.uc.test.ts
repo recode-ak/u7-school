@@ -12,7 +12,6 @@ import { StreamNumeratorId } from '../../stream-numerator/stream-numerator-id';
 import { CreateStreamUc } from './create-stream.uc';
 import {
   contentSnapshot,
-  FUTURE_DAY,
   FUTURE_START,
   guestRole,
   MENTOR_ID,
@@ -28,9 +27,9 @@ import {
 // Сохраняется: статус enrollment, необязательные поля, ключа без enrollmentKey нет,
 // schoolId — школа приложения, снимок модуля в момент создания, created после
 // записи, гость и не-ментор — отказ. Новое: ментор — субъект.
-// вход — день школы `startDay`, в состоянии — начало этого дня в зоне
-// школы; «в прошлом» — по дню школы от часов приложения; полей группы на
-// входе нет. Зона школы — Asia/Oral (UTC+5), `T0` — 15:00 местного 01.06.2026.
+// вход — момент старта UTC (дату и время по зоне школы переводит экран),
+// в состоянии — он же; «в прошлом» — раньше часов приложения; место —
+// необязательно; полей группы на входе нет. `T0` — 15:00 местного 01.06.2026.
 
 let env: ReturnType<typeof makeEnv>;
 let uc: CreateStreamUc;
@@ -44,11 +43,11 @@ const input = {
   title: 'Новый курс',
   description: 'Описание',
   moduleId: MODULE,
-  startDay: FUTURE_DAY,
+  startDate: FUTURE_START,
 };
 
 describe('CreateStreamUc — успех', () => {
-  it('ментор создаёт поток: enrollment, mentorId из субъекта, schoolId из школы, старт — начало дня школы, снимок модуля', async () => {
+  it('ментор создаёт поток: enrollment, mentorId из субъекта, schoolId из школы, старт как пришёл, снимок модуля', async () => {
     const { streamId } = expectOk(await uc.handle(input, mentor, REQ));
 
     expect(env.streams.saved).toHaveLength(1);
@@ -81,13 +80,14 @@ describe('CreateStreamUc — успех', () => {
     expect(env.course.received[0]?.input).toEqual({ moduleId: MODULE });
   });
 
-  it('необязательные поля копируются, enrollmentKey сохраняется', async () => {
+  it('необязательные поля копируются, место и enrollmentKey сохраняются', async () => {
     const optional = {
       goal: 'Цель',
       result: 'Результат',
       rules: 'Правила',
       additional: 'Доп',
       targetAudience: 'Студенты',
+      venue: 'ул. Щукина, 5',
       enrollmentKey: 'секретное-слово',
     };
     expectOk(await uc.handle({ ...input, ...optional }, mentor, REQ));
@@ -109,20 +109,16 @@ describe('CreateStreamUc — успех', () => {
   });
 });
 
-describe('CreateStreamUc — день старта', () => {
-  const saved = () => env.streams.saved[0]?.startDate;
+describe('CreateStreamUc — момент старта', () => {
+  it('ровно сейчас — допустим, старт записан как пришёл', async () => {
+    expectOk(await uc.handle({ ...input, startDate: T0 }, mentor, REQ));
 
-  it('сегодня по дню школы — допустим, старт — начало этого дня (уже прошедший момент)', async () => {
-    expectOk(
-      await uc.handle({ ...input, startDay: '2026-06-01' }, mentor, REQ),
-    );
-
-    expect(saved()).toBe(Date.UTC(2026, 4, 31, 19));
+    expect(env.streams.saved[0]?.startDate).toBe(T0);
   });
 
-  it('вчера — STREAM_START_IN_PAST (validation), ничего не записано, события нет', async () => {
+  it('минуту назад — STREAM_START_IN_PAST (validation): ничего не записано, номер не выдан, события нет', async () => {
     const res = await uc.handle(
-      { ...input, startDay: '2026-05-31' },
+      { ...input, startDate: T0 - 60_000 },
       mentor,
       REQ,
     );
@@ -131,29 +127,6 @@ describe('CreateStreamUc — день старта', () => {
     expect(env.streams.saved).toEqual([]);
     expect(env.numerators.saved).toEqual([]);
     expect(env.ctx.published).toEqual([]);
-  });
-
-  it('23:59:59 местного — вчерашний день ещё «сегодня»', async () => {
-    env.ctx.setNow(Date.UTC(2026, 4, 31, 18, 59, 59));
-
-    expectOk(
-      await uc.handle({ ...input, startDay: '2026-05-31' }, mentor, REQ),
-    );
-
-    expect(saved()).toBe(Date.UTC(2026, 4, 30, 19));
-  });
-
-  it('00:00 местного — тот же день уже «в прошлом»', async () => {
-    env.ctx.setNow(Date.UTC(2026, 4, 31, 19));
-
-    const res = await uc.handle(
-      { ...input, startDay: '2026-05-31' },
-      mentor,
-      REQ,
-    );
-
-    expectErr(res, 'STREAM_START_IN_PAST');
-    expect(env.streams.saved).toEqual([]);
   });
 });
 

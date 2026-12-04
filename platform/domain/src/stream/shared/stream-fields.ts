@@ -11,6 +11,24 @@ export const EnrollmentKeyVo = v.pipe(
   v.nonEmpty('Кодовое слово не может быть пустым'),
 );
 
+/**
+ * Место встречи потока: адрес или ссылка свободным текстом; края обрезаются,
+ * пустое — ошибка (нет места — поля нет). Описание стоит до преобразования:
+ * JSON Schema обрывается на первом `transform`.
+ */
+export const VenueVo = v.pipe(
+  v.string(),
+  v.description('Место встречи потока: адрес или ссылка'),
+  v.transform((value) => value.trim()),
+  v.nonEmpty('Место не может быть пустым'),
+);
+
+/** Место во входе правки: `null` — убрать место, не прислано — не менять. */
+export const venueChange = v.pipe(
+  v.nullish(VenueVo),
+  v.description('Место встречи потока; null — убрать'),
+);
+
 /** Слово во входе создания: не задано — запись свободная. */
 export const enrollmentKeyInput = v.pipe(
   v.optional(F.sensitive(EnrollmentKeyVo)),

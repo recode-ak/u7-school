@@ -94,7 +94,7 @@ describe('StreamAr — вопросы о теме', () => {
 });
 
 describe('StreamAr.attachTopic', () => {
-  it('темы нет: attached, handle записан, version и updatedAt растут, событий нет', () => {
+  it('темы нет: attached, handle записан, version и updatedAt растут, событие topicAttached — повод приветствия', () => {
     const ar = restore('enrollment');
 
     expect(expectOk(ar.attachTopic(HANDLE, T1))).toBe('attached');
@@ -104,7 +104,9 @@ describe('StreamAr.attachTopic', () => {
       updatedAt: T1,
       version: 1,
     });
-    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.pullEvents()).toMatchObject([
+      { name: 'stream.stream.topicAttached', payload: { streamId: STREAM } },
+    ]);
   });
 
   it('тема уже привязана тем же handle: unchanged, без записи', () => {

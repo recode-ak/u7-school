@@ -22,6 +22,7 @@ import {
   StreamCompletedNotificationDef,
   StreamModulePickScreenDef,
   StreamTopicFinishedNotificationDef,
+  StreamTopicWelcomeNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
@@ -78,6 +79,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     GroupJoinRequestNotificationDef,
     AlumniReviewDueNotificationDef,
     StreamTopicFinishedNotificationDef,
+    StreamTopicWelcomeNotificationDef,
     StreamCompletedNotificationDef,
   ],
   entries: {

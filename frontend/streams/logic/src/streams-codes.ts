@@ -22,6 +22,7 @@ import {
   StreamProgramScreenDef,
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
+  StreamTopicWelcomeNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentLeftNotificationDef,
@@ -215,6 +216,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./manage-stream/stream-topic-finished.ncode')
         ).StreamTopicFinishedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StreamTopicWelcomeNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/stream-topic-welcome.ncode')
+        ).StreamTopicWelcomeNotificationCode(),
     ),
     CodeLoader.notification(
       StreamCompletedNotificationDef,

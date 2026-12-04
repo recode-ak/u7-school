@@ -34,7 +34,7 @@ describe('MarkStreamTopicFinishedEr', () => {
       {
         op: 'rename',
         topic: HANDLE,
-        title: '🏁 Поток JS-1 · 01.06.2026',
+        title: '🏁 Поток JS-1',
       },
     ]);
     expect(env.streams.saved).toEqual([]);

@@ -8,8 +8,9 @@ const HEAD = '🎉 Запись на поток прошла!';
 const START_HINT = 'Учёба откроется в /start — кнопка «Моя учёба».';
 
 /**
- * «Вы записаны» в беседе: поздравление, название потока, дата начала по зоне
- * школы и — когда пришла ссылка школы — строка про заявку и кнопка-ссылка
+ * «Вы записаны» в беседе: поздравление, название потока, дата и время начала
+ * по зоне места, место встречи (если указано) и — когда пришла ссылка школы —
+ * строка про заявку и кнопка-ссылка
  * «Войти в группу». Без своей живой записи этого потока —
  * только строка «запись не найдена»: адрес открывается по ссылке у любого.
  */
@@ -23,7 +24,12 @@ export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
       .paragraph()
       .bold(`📚 «${enrolled.title}»`)
       .line()
-      .text(`📅 Обучение начнётся: ${zone.formatDate(enrolled.startDate)}`);
+      .text(
+        `📅 Обучение начнётся: ${zone.formatDate(enrolled.startDate)} в ${zone.formatTime(enrolled.startDate)}`,
+      );
+    if (enrolled.venue !== undefined) {
+      text.line().text(`📍 Место: ${enrolled.venue}`);
+    }
     text.paragraph().text(START_HINT);
     const url = enrolled.groupInviteUrl;
     if (url === undefined) return kit.message(text.build());

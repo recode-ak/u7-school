@@ -1,7 +1,6 @@
 import { F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
-import { SchoolDayVo } from '../../school-day';
-import { enrollmentKeyChange } from '../../shared/stream-fields';
+import { enrollmentKeyChange, venueChange } from '../../shared/stream-fields';
 import { StreamArDef } from '../stream.ar';
 import { StreamErrors } from '../stream.errors';
 import { StreamPolicy } from '../stream.policy';
@@ -21,13 +20,13 @@ const text = (label: string) =>
  * `null` очищает необязательный текст и слово. Инвариант по статусу (что
  * можно менять) — в `StreamAr.edit`; здесь только «правку делает ментор
  * потока, организатор школы или администратор» и «старт не в прошлом» на
- * изменённый день.
+ * изменённый старт.
  */
 export const EditStreamUcDef = UseCaseDef.define({
   name: 'editStream',
   label: 'Изменить поток',
   description:
-    'Меняет название, тексты, дату старта и кодовое слово потока в пределах, которые допускает его статус.',
+    'Меняет название, тексты, место, момент старта и кодовое слово потока в пределах, которые допускает его статус.',
   type: 'command',
   aggregate: StreamArDef,
   callers: ['user'],
@@ -43,7 +42,8 @@ export const EditStreamUcDef = UseCaseDef.define({
     rules: text('Правила прохождения'),
     targetAudience: text('Целевая аудитория'),
     additional: text('Дополнительные материалы'),
-    startDay: v.optional(SchoolDayVo),
+    venue: venueChange,
+    startDate: v.optional(entries.startDate),
     enrollmentKey: enrollmentKeyChange,
     expectedVersion: F.expectedVersion('потока'),
   }),

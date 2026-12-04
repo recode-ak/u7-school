@@ -82,7 +82,7 @@ async function openEnrollment(app: TestApp): Promise<void> {
         title: STREAM_TITLE,
         description: 'Набор на первый модуль',
         moduleId: FIRST_MODULE,
-        startDay: '2099-01-01',
+        startDate: Date.UTC(2099, 0, 1, 14),
       }),
       mentor,
       testTrace(),
