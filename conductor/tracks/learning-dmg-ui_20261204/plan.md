@@ -42,8 +42,8 @@
 
 ## Фаза 2: Домен завершения и записей
 
-- [ ] Task: s0 (flash) — агрегат студента, `StepCompletionDcs`, `completeStream`, `wish` (`createModuleWish`, `getModuleEnrollment` для первого модуля), `StudentFate`, `group-bases`, все места `not_advanced`
-- [ ] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet `high`) — формы Д-1…Д-5, UC записей, правило `completeStep`; приёмка — Opus
+- [x] Task: s0 (flash) — агрегат студента `9993f3dc2`, `StepCompletionDcs`, `completeStream`, `wish` (`createModuleWish`, `getModuleEnrollment` для первого модуля), `StudentFate`, `group-bases`, все места `not_advanced`
+- [x] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet `high`) — `slices/f2.md` — формы Д-1…Д-5, UC записей, правило `completeStep`; приёмка — Opus
 - [ ] Task: **Согласование Нурболата** (одним пакетом, без таймаута): Д-1 событие «программа пройдена»; Д-2 имя нового исхода и подписи, `isPassed`/`choosePreference`/допуск по трём исходам; Д-3 реакция `wish` на `nextPreferenceChosen` (D-41), первый модуль, отмена прежнего желания; Д-4/Д-5 одно уведомление при итоге, смена исхода без повтора; UC записей пользователя; `completeStep` — только текущий шаг живой записи
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`): три исхода × `isPassed`/`choosePreference`/допуск; последний шаг → событие один раз; `completeStep` на неживой записи и не текущем шаге — отказ; реакция «дальше/повторить → желание без анкеты», смена выбора, первый модуль; UC записей — порядок и чужой `userId`
 - [ ] Task: Реализация — форма Д-2, Д-3 — Opus; события, UC, ER, бэкенд — flash (`dmg-domain-author`, `dmg-api-author`); тест-киты `student-dmg`, `student-fate`, тесты `peer-review`
