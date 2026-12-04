@@ -25,7 +25,7 @@
 
 ---
 
-## Фаза 1: UX и домен занятия
+## Фаза 1: UX и домен занятия [checkpoint: 0520162]
 
 - [x] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.14.2` / `dmg-core` `0.11.1`; числа — в `summary.md` `cbf576d`
 - [x] Task: Путь человека (`dmg-ux` Sonnet) — «Начал / Закончил», кнопки ФР-1…ФР-12, напоминания и возврат по `docs/ux.md`; результат — `slices/f1-ux.md`; приёмка — Opus, расхождения с spec — Нурболату `b48ec91`
@@ -37,7 +37,7 @@
 - [x] Task: Тесты затронутых модулей — пересмотр по TST-08: фикстуры и тест-киты начинают занятие перед `completeStep` (`student.ar`, `step-completion.dcs`, `stream.module.student`, `complete-step.uc`, `u7-app.student`, `learning-world.test-kit`, `StreamMembersDqs`); e2e — только чтобы гейт был зелёным, переписка сценариев — Ф4 `cebd7a9`
 - [x] Task: Аудит (`dmg-security-auditor` Opus): UC занятия — только своя живая запись, «Вернуть» по чужому и устаревшему занятию, Job `cebd7a9`
 - [x] Task: Ревью (`dmg-reviewer` Opus `high`); правки — flash `cebd7a9`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: UX и домен занятия' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: UX и домен занятия' (Protocol in workflow.md) `0520162`
 
 **Приёмка:** базовая линия в `summary.md`; путь `dmg-ux` принят; ответы согласования — в брифе; тесты агрегата и Job по сценариям red зелёные; тест Job — загружаются только записи с открытым занятием (новый запрос, не `findStudying`); каждый вызов `completeStep` проходит проверку открытого занятия; `students.json` фикстур читается без поля `sessions`; аудит без блокеров; удаления тестов — строками TST-08; гейт зелёный. Закрывает критерии spec 1 (домен), 2, 6.
 
