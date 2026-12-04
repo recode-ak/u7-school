@@ -29,8 +29,8 @@
 
 ## Фаза 1: Основа и перенос программы в `learning`
 
-- [~] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.13.0` / `dmg-core` `0.11.1`; числа — в `summary.md`
-- [ ] Task: Выжимка трека (s0, flash) — инвентарь `controllers/learning/`, импортёры вне папки (расхождение 9 черновика), экраны программы `streams` и их потребители (мост, `shared/`), таблица TST-08 по тестам `learning` — в `slices/`
+- [x] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.13.0` / `dmg-core` `0.11.1`; числа — в `summary.md` `736bb3e`
+- [~] Task: Выжимка трека (s0, flash) — инвентарь `controllers/learning/`, импортёры вне папки (расхождение 9 черновика), экраны программы `streams` и их потребители (мост, `shared/`), таблица TST-08 по тестам `learning` — в `slices/`
 - [ ] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet) — перенос, UI-35, мост, читаемость графа (Р-14); приёмка — Opus
 - [ ] Task: Прототип переноса (`dmg-tech-lead` Sonnet, клон в scratchpad) до зелёного `check`, патч
 - [ ] Task: Red (`dmg-test-designer` Sonnet, патч не читает): экраны программы в `learning` по трём аудиториям, «студент не видит тело недоступного шага», вход `viewProgram` с карточки потока, старые коды программы → экраны `learning`
