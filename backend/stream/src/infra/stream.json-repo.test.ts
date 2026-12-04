@@ -99,39 +99,6 @@ describe('StreamJsonRepo — save и findById', () => {
   });
 });
 
-describe('StreamJsonRepo — прежние поля группы', () => {
-  test('запись с telegramGroup* читается; после сохранения поля исчезают у всех записей, соседи целы', async () => {
-    const old = {
-      ...makeState({ title: 'Старый поток' }),
-      telegramGroupId: '-1001234567890',
-      telegramGroupInvite: 'https://t.me/+old_invite',
-    };
-    const neighbor = {
-      ...makeState({ title: 'Соседний поток' }),
-      telegramGroupId: '-1009876543210',
-    };
-    const repo = await repoWith('streams-drop-group.json', [old, neighbor]);
-
-    expect((await repo.findById(old.uuid))?.snapshot().title).toBe(
-      'Старый поток',
-    );
-
-    await repo.save(makeStream({ title: 'Новый поток' }));
-
-    const rows = JSON.parse(
-      await Bun.file(filePath('streams-drop-group.json')).text(),
-    ) as Array<Record<string, unknown>>;
-    expect(rows).toHaveLength(3);
-    for (const row of rows) {
-      expect('telegramGroupId' in row).toBe(false);
-      expect('telegramGroupInvite' in row).toBe(false);
-    }
-    expect(rows.find((r) => r.uuid === neighbor.uuid)?.title).toBe(
-      'Соседний поток',
-    );
-  });
-});
-
 describe('StreamJsonRepo — тема и завершение', () => {
   test('completedAt, topic со сроком и topicRemovedAt читаются из файла', async () => {
     const completedAt = T0 + 2000;

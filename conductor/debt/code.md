@@ -140,14 +140,6 @@
 - **Критерий снятия:** чтение роли MENTOR вне модуля `user` ловит машинная проверка (`arch:check` или линтер) либо роль MENTOR снята с записи пользователя; признака в Корне нет
 
 
-### C-DEBT-66: разовая миграция групп потоков в `scripts/`
-- **Место:** `scripts/migrate-streams-group.ts`, `backend/stream/src/infra/stream.json-repo.test.ts` (тест скрипта рядом с ним сверка долга не видит); скрипт и его тест импортируют `GroupReviewId` глубоким путём `../backend/stream/src/…` мимо контракта пакета — допустимо только для разового скрипта
-- **Признак:** `telegramGroupId|telegramGroupInvite`
-- **Корень:** `{scripts,backend,platform,frontend,runners}/**`
-- **Причина:** трек `streams-group-wizard` (2026-12-03) убрал поля группы из потока, параметр `attempts` из адреса записи на поток и старый мастер создания; живые записи старого вида чинит разовый скрипт (порядок — инструкция перехода в `docs/`). Скрипт и тест репо «прежние поля группы» обязаны называть старые поля. Ради теста засева круга вход `testing` модуля `stream` отдаёт схему `GroupReviewState`.
-- **Триггер:** выкатка трека на прод с прогоном миграции
-- **Критерий снятия:** миграция на проде выполнена; скрипт, его тест и тест «прежние поля группы» удалены, экспорт `GroupReviewState` из `platform/domain/src/stream/testing.ts` снят, если читателей нет; признака в Корне нет; удалить и `docs/streams-group-transition.md` со строкой в `docs/index.md`
-
 ### C-DEBT-67: `getStream` отдаёт и момент старта, и день и время старта
 - **Место:** `platform/domain/src/stream/stream/uc/get-stream.uc.ts` — выход берёт `StreamView` целиком, с `startDate` (момент), рядом с `startDay` и `startTime` (день и время по зоне школы)
 - **Признак:** `\.\.\.StreamView\.entries`
