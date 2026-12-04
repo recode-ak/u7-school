@@ -324,6 +324,7 @@ export class BridgeWorld {
         streamController: bridge.streamController,
         courseController: bridge.courseController,
         peerReviewController: bridge.peerReviewController,
+        learningController: bridge.learningController,
       },
     );
     const transport = new BotTransport(

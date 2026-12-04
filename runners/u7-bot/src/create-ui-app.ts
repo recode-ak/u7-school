@@ -3,7 +3,6 @@ import { getGlobalLogger } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
 import { AppController } from './controllers/app/app-controller';
-import { LearningController } from './controllers/learning/controller';
 import { MentorController } from './controllers/mentor/controller';
 import { QuestionnaireController } from './controllers/questionnaire/controller';
 import { requestTrace } from './core/dispatch-uc';
@@ -27,7 +26,7 @@ export interface UiAppBundle {
   schoolController: U7BotController;
   streamController: U7BotController;
   courseController: U7BotController;
-  learningController: LearningController;
+  learningController: U7BotController;
   mentorController: MentorController;
   questionnaireController: QuestionnaireController;
   peerReviewController: U7BotController;
@@ -48,6 +47,8 @@ export interface CreateUiAppOptions {
   courseController: U7BotController;
   /** Контроллер `peer-review`: его тоже даёт мост перехода. */
   peerReviewController: U7BotController;
+  /** Контроллер `learning`: его даёт мост перехода — старые коды ведут в беседу. */
+  learningController: U7BotController;
 }
 
 /**
@@ -61,7 +62,7 @@ export async function createUiApp(
   options: CreateUiAppOptions,
 ): Promise<UiAppBundle> {
   const streamController = options.streamController;
-  const learningController = new LearningController();
+  const learningController = options.learningController;
   const mentorController = new MentorController();
   const questionnaireController = new QuestionnaireController();
   const schoolController = options.schoolController;

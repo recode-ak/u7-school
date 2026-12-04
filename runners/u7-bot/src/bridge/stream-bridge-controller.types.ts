@@ -8,7 +8,6 @@ export type StreamGoal =
   | 'catalog:completed'
   | 'catalog:all'
   | 'create'
-  | 'study'
   | `card:${string}`
   | `program:${string}`
   | `details:${string}`

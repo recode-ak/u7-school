@@ -1,8 +1,5 @@
-import { getGlobalLogger } from '@u7-scl/assembly';
 import {
-  GetActiveStudentUcDef,
   GetStudentProgressUcDef,
-  ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -14,7 +11,6 @@ import {
   StreamEnrollScreenDef,
   StreamModulePickScreenDef,
   StreamProgramScreenDef,
-  StudyHubScreenDef,
 } from '@u7-scl/ui';
 import { AddressCodec, type AddressJson } from 'dmg-ui';
 import * as v from 'valibot';
@@ -22,10 +18,10 @@ import { dispatchModuleUc } from '../core/dispatch-uc';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
-import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
+import { ActiveStreamLookup } from './active-stream-lookup';
 import { STREAM_BRIDGE_ANCHOR } from './bridge.codes';
-import { STREAM_BRIDGE, STREAM_BRIDGE_MENU_BUTTON } from './bridge.const';
+import { STREAM_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
 import type { StreamGoal } from './stream-bridge-controller.types';
 
@@ -37,10 +33,9 @@ const UuidSchema = v.pipe(v.string(), v.uuid());
  * из прошлых сообщений ведёт на якорь `stream:bridge:<цель>`, на якоре —
  * передача «в беседу» с адресом экрана-цели; коды монитора уходят сразу в
  * `mentor`. Мост ничего не исполняет — только открывает экран и читает
- * (`getActiveStudent`, `getStudentProgress`, `listOwnStudents`), чтобы найти
- * экран по идентификатору записи: id из кода не доверяем, поток определяет
- * домен. Отсюда же кнопка меню «🎓 Моя учёба» — при любой своей записи, — и
- * цель `study` — хаб учёбы. Сторис нет.
+ * `getStudentProgress`, чтобы найти экран по идентификатору записи: id из кода
+ * не доверяем, поток определяет домен. Меню «🎓 Моя учёба» — у моста
+ * `learning`. Сторис нет.
  * @see runners/u7-bot/src/bridge/stream-bridge-controller.test.ts
  */
 export class StreamBridgeController extends U7BotController {
@@ -50,27 +45,13 @@ export class StreamBridgeController extends U7BotController {
 
   private readonly codec = new AddressCodec(OpenSchoolUiSetDef);
 
+  private readonly activeStream = new ActiveStreamLookup({
+    source: 'stream-bridge',
+    refusal: 'живая запись по коду ухода: отказ чтения, открыт каталог',
+  });
+
   constructor(private readonly handoffs: Handoffs) {
     super();
-  }
-
-  /**
-   * Кнопка «🎓 Моя учёба» при любой своей записи — учится, окончил или ушёл;
-   * отказ `listOwnStudents` — бросок: меню скроет кнопку и запишет warn.
-   */
-  override async menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
-    const res = await dispatchModuleUc(
-      StreamModuleDef,
-      ListOwnStudentsUcDef.command({}),
-      {
-        resolve: this.resolve,
-        caller: actor,
-        telegramId: actor.user.view().telegramId,
-        warn: this.warnUc,
-      },
-    );
-    if (!res.ok) throw new Error(res.error.code);
-    return res.value.length === 0 ? [] : [STREAM_BRIDGE_MENU_BUTTON];
   }
 
   override async handleCallback(
@@ -132,7 +113,6 @@ export class StreamBridgeController extends U7BotController {
     if (story === 'create-stream' && action === 'start' && id === undefined) {
       return 'create';
     }
-    if (story === 'study' && action === 'open') return 'study';
     if (story === 'catalog') {
       if (action === 'list-with-completed') return 'catalog:completed';
       if (action === 'list-with-all') return 'catalog:all';
@@ -158,7 +138,7 @@ export class StreamBridgeController extends U7BotController {
   ): Promise<StreamGoal> {
     if (id === undefined || !v.is(UuidSchema, id)) return 'catalog';
     if (action === 'drop-student' || action === 'drop-student-confirm') {
-      const streamId = await this.activeStream(actor);
+      const streamId = await this.activeStream.streamOf(actor, this.resolve);
       return streamId === undefined ? 'catalog' : `card:${streamId}`;
     }
     if (action === 'mark-abandoned' || action === 'mark-abandoned-confirm') {
@@ -166,32 +146,6 @@ export class StreamBridgeController extends U7BotController {
       return streamId === undefined ? 'catalog' : `remove:${streamId}:${id}`;
     }
     return 'catalog';
-  }
-
-  /** Поток живой записи актора; записи нет или отказ чтения — `undefined`. */
-  private async activeStream(actor: U7BotActor): Promise<string | undefined> {
-    const res = await dispatchModuleUc(
-      StreamModuleDef,
-      GetActiveStudentUcDef.command({ userId: actor.user.uuid }),
-      {
-        resolve: this.resolve,
-        caller: actor,
-        telegramId: actor.user.view().telegramId,
-        warn: this.warnUc,
-      },
-    );
-    if (!res.ok) {
-      StreamBridgeController.warnRefusal(
-        'живая запись по коду ухода: отказ чтения, открыт каталог',
-        res.error.code,
-      );
-      return undefined;
-    }
-    const streamId = res.value.student?.streamId;
-    return typeof streamId === 'string' &&
-      v.is(StreamCardScreenDef.params, { streamId })
-      ? streamId
-      : undefined;
   }
 
   /** Поток записи студента из кода; отказ чтения — `undefined`. */
@@ -206,11 +160,11 @@ export class StreamBridgeController extends U7BotController {
         resolve: this.resolve,
         caller: actor,
         telegramId: actor.user.view().telegramId,
-        warn: this.warnUc,
+        warn: this.activeStream.warnUc,
       },
     );
     if (!res.ok) {
-      StreamBridgeController.warnRefusal(
+      this.activeStream.warnRefusal(
         'запись по коду снятия: отказ чтения, открыт каталог',
         res.error.code,
       );
@@ -223,22 +177,9 @@ export class StreamBridgeController extends U7BotController {
       : undefined;
   }
 
-  /** Отказ чтения при поиске экрана: только код отказа, без данных человека и записи. */
-  private static warnRefusal(message: string, code: string): void {
-    getGlobalLogger()?.warn('stream-bridge', message, { code });
-  }
-
-  /** Отказ UC внутри `dispatchModuleUc`: то же правило — код отказа без идентификаторов. */
-  private readonly warnUc = (message: string, meta: { uc: string }): void => {
-    getGlobalLogger()?.warn('stream-bridge', message, meta);
-  };
-
   /** Адрес экрана цели; id не по схеме экрана или цель неизвестна — каталог. */
   private address(goal: string): AddressJson {
     const [kind, first, second] = goal.split(':');
-    if (kind === 'study' && first === undefined) {
-      return this.codec.encode(StudyHubScreenDef.at({}));
-    }
     if (kind === 'create' && first === undefined) {
       return this.codec.encode(StreamModulePickScreenDef.at({}));
     }

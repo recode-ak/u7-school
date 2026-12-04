@@ -22,6 +22,7 @@ import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
 import type { MenuButton } from '../core/u7-menu';
 import { APP_CODES } from '../shared/app-codes';
+import { LEARNING_CODES } from './bridge.codes';
 import type { LegacyExitCode } from './bridge.types';
 import { ExitCodeById } from './exit-code-by-id';
 
@@ -62,12 +63,20 @@ export const STREAM_BRIDGE = {
   path: 'stream/bridge',
 } as const;
 
+/** Пятый якорь моста — учёба: хаб, программа и прогресс записи открывает беседа. */
+export const LEARNING_BRIDGE = {
+  controller: 'learning',
+  story: 'bridge',
+  path: 'learning/bridge',
+} as const;
+
 /** Пути старой сессии, при которых живой экран человека — у беседы. */
 export const BRIDGE_PATHS: readonly string[] = [
   SCHOOL_BRIDGE.path,
   COURSE_BRIDGE.path,
   PEER_REVIEW_BRIDGE.path,
   STREAM_BRIDGE.path,
+  LEARNING_BRIDGE.path,
 ];
 
 /**
@@ -101,13 +110,13 @@ export const PEER_REVIEW_BRIDGE_MENU_BUTTON: MenuButton = {
 };
 
 /**
- * Кнопка меню моста `stream` — «🎓 Моя учёба»: копия кнопки прежнего хаба.
+ * Кнопка меню моста `learning` — «🎓 Моя учёба»: копия кнопки прежнего хаба.
  * Видна при любой записи человека — учится, окончил или ушёл.
  */
-export const STREAM_BRIDGE_MENU_BUTTON: MenuButton = {
+export const LEARNING_BRIDGE_MENU_BUTTON: MenuButton = {
   kind: 'callback',
   text: '🎓 Моя учёба',
-  action: 'stream:study:open',
+  action: LEARNING_CODES.hub,
   priority: 20,
   description: '🎓 Моя учёба — доступ к твоим учебным материалам',
 };
@@ -117,8 +126,8 @@ export const BRIDGE_ENTER_ID_PREFIX = 'bridge:';
 
 const toMainMenu: LegacyExitCode = () => APP_CODES.mainMenu;
 
-/** «🎓 Моя учёба» — тот же код, что у кнопки меню: беседа отдаёт цель `study` моста `stream`. */
-const toStudy: LegacyExitCode = () => STREAM_BRIDGE_MENU_BUTTON.action;
+/** «🎓 Моя учёба» — тот же код, что у кнопки меню моста `learning`. */
+const toStudy: LegacyExitCode = () => LEARNING_CODES.hub;
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 

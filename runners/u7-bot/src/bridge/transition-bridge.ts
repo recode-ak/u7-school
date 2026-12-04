@@ -11,14 +11,15 @@ import type {
 import { ChatWrites } from './chat-writes';
 import { CourseBridgeController } from './course-bridge-controller';
 import { Handoffs } from './handoffs';
+import { LearningBridgeController } from './learning-bridge-controller';
 import { LegacyExits } from './legacy-exits';
 import { PeerReviewBridgeController } from './peer-review-bridge-controller';
 import { SchoolBridgeController } from './school-bridge-controller';
 import { StreamBridgeController } from './stream-bridge-controller';
 
 /**
- * Сборка моста перехода: мост-контроллеры `school`, `course`, `peer-review` и
- * `stream` старого механизма, приёмник выходов беседы и диспетчер — над одними передачами.
+ * Сборка моста перехода: мост-контроллеры `school`, `course`, `peer-review`,
+ * `stream` и `learning` старого механизма, приёмник выходов беседы и диспетчер — над одними передачами.
  * Порядок сборки бота: мост → `createUiApp` с мост-контроллерами → `BotTransport`
  * → `OpenSchoolBot` с `exits` и `api: bridge.botApi(…)` → `dispatcher` → `bot.use` раньше маршрутов
  * старого механизма.
@@ -33,6 +34,8 @@ export class TransitionBridge {
   readonly peerReviewController = new PeerReviewBridgeController(this.handoffs);
 
   readonly streamController = new StreamBridgeController(this.handoffs);
+
+  readonly learningController = new LearningBridgeController(this.handoffs);
 
   readonly exits = new LegacyExits(this.handoffs);
 
