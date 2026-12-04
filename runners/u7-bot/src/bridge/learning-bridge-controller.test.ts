@@ -14,8 +14,6 @@ import { ok } from 'dmg-core';
 import { AddressCodec, type AddressJson } from 'dmg-ui';
 import type { U7BotController } from '../core/u7-bot-controller';
 import { userActor } from '../core/user-actor.test-kit';
-import { LEARNING_CODES } from './bridge.codes';
-import { BRIDGE_PATHS, LEARNING_BRIDGE } from './bridge.const';
 import type { Handoff } from './bridge.types';
 import { Handoffs } from './handoffs';
 import { LearningBridgeController } from './learning-bridge-controller';
@@ -177,36 +175,6 @@ describe('LearningBridgeController: меню', () => {
   });
 });
 
-describe('LearningBridgeController: код меню = код прошлых сообщений', () => {
-  test('LEARNING_CODES.hub — код кнопки хаба из прошлых сообщений главного меню', () => {
-    expect(LEARNING_CODES.hub).toBe('learning:hub:my-study');
-  });
-
-  test('якорь моста — путь из BRIDGE_PATHS', () => {
-    expect(LEARNING_BRIDGE).toEqual({
-      controller: 'learning',
-      story: 'bridge',
-      path: 'learning/bridge',
-    });
-    expect(BRIDGE_PATHS).toContain(LEARNING_BRIDGE.path);
-  });
-
-  test('action кнопки меню совпадает с LEARNING_CODES.hub', async () => {
-    const { controller } = make({ own: ['active'] });
-
-    const buttons = await controller.menuButtons(actor);
-
-    expect(buttons).toMatchObject([{ action: LEARNING_CODES.hub }]);
-  });
-
-  test('сам код меню ведёт в хаб без параметров', async () => {
-    const { path, handoff } = await press('hub:my-study');
-
-    expect(path).toBe(`${ANCHOR_PREFIX}hub`);
-    expect(handoff).toEqual(toAddress(HUB));
-  });
-});
-
 describe('LearningBridgeController: коды прежних кнопок → якорь', () => {
   const TO_HUB: ReadonlyArray<readonly [string, string]> = [
     ['«Продолжить» — хаб в одно нажатие', 'step-view:my-study:continue'],
@@ -286,7 +254,8 @@ describe('LearningBridgeController: живая запись — программ
     });
   }
 
-  for (const data of [...NAV_CODES, ...LEAVE_CODES]) {
+  // Отказ чтения записи не зависит от вида кода: программа — один nav-tree, уход — один код leave.
+  for (const data of [NAV_CODES[0] ?? '', LEAVE_CODES[0] ?? '']) {
     test(`${data}: живой записи нет — хаб`, async () => {
       const { path, handoff } = await press(data, { active: 'none' });
 

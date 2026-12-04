@@ -171,6 +171,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Срез UI (`dmg-ui`)
 
 - Вход — скил `dmg-ui` (маршрут к листам пакета); фронт проекта (эталон, оболочка, мост, запреты кода) — `conductor/architecture/frontend.md`.
+- Постановка среза UI содержит раздел «Читаемость графа» — правило `node_modules/dmg-ui/docs/process.md` § 3.
 - Ревью среза UI — `conductor/architecture/frontend.md` § 6.
 
 ### Срез UI в u7-school (dmg-ui-author)

@@ -16,8 +16,12 @@ import type { U7BotUiStory } from '../core/u7-bot-ui-story';
 import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
 import { ActiveStreamLookup } from './active-stream-lookup';
-import { LEARNING_BRIDGE_ANCHOR, STREAM_BRIDGE_ANCHOR } from './bridge.codes';
-import { LEARNING_BRIDGE, LEARNING_BRIDGE_MENU_BUTTON } from './bridge.const';
+import { STREAM_BRIDGE_ANCHOR } from './bridge.codes';
+import {
+  LEARNING_BRIDGE,
+  LEARNING_BRIDGE_ANCHOR,
+  LEARNING_BRIDGE_MENU_BUTTON,
+} from './bridge.const';
 import type { Handoffs } from './handoffs';
 
 /** Id из кода прежней кнопки — недоверенная строка: адрес собирается только по схеме экрана. */

@@ -25,6 +25,7 @@ import { APP_CODES } from '../shared/app-codes';
 import { LEARNING_CODES } from './bridge.codes';
 import type { LegacyExitCode } from './bridge.types';
 import { ExitCodeById } from './exit-code-by-id';
+import type { LearningGoal } from './learning-bridge-controller.types';
 
 // Константы моста перехода: бот на двух механизмах UI.
 
@@ -68,6 +69,16 @@ export const LEARNING_BRIDGE = {
   controller: 'learning',
   story: 'bridge',
   path: 'learning/bridge',
+} as const;
+
+/**
+ * Путь якоря моста `learning` — тот же формат, что у `stream`: цель адреса
+ * экрана учёбы. Карточку и программу потока открывает якорь моста `stream`
+ * (`STREAM_BRIDGE_ANCHOR` в `bridge.codes.ts`): его цели уже описаны там.
+ */
+export const LEARNING_BRIDGE_ANCHOR = {
+  /** Якорь с любой целью моста: хаб, хаб потока, прогресс потока. */
+  to: (goal: LearningGoal): string => `learning:bridge:${goal}`,
 } as const;
 
 /** Пути старой сессии, при которых живой экран человека — у беседы. */

@@ -63,34 +63,6 @@ export function mdJoin(parts: MdText[], separator = '\n'): MdText {
 }
 
 /**
- * Экранирует текст по правилам code/pre-entity Telegram:
- * внутри инлайн-кода и пре-блока обязательны к экранированию
- * только `` ` `` и `\`.
- *
- * Порядок важен: сначала удваиваем `\`, потом экранируем бэктики —
- * иначе бэктик-экранирующий `\` сам был бы удвоен.
- */
-function escapeCodeEntity(text: string): string {
-  return text.replace(/\\/g, '\\\\').replace(/`/g, '\\`');
-}
-
-/**
- * Безопасный пре-блок (```...```) из доменных данных.
- *
- * Содержимое экранируется по правилам pre-entity Telegram (` и \).
- * Голый `\` внутри pre «съедает» сам себя и следующий символ
- * (`\n` в коде урока рендерился бы как `n`), голый `` ` `` —
- * преждевременно закрывает блок.
- *
- * @example
- * mdCodeBlock("console.log('\\n=== Оклады ===')")
- * // '```\nconsole.log(\'\\\\n=== Оклады ===\')\n```'
- */
-export function mdCodeBlock(code: string): MdText {
-  return mdRaw(`\`\`\`\n${escapeCodeEntity(code)}\n\`\`\``);
-}
-
-/**
  * Экранирует спецсимволы MarkdownV2 для Telegram.
  *
  * MarkdownV2 резервирует символы: _ * [ ] ( ) ~ ` > # + - = | { } . !

@@ -29,9 +29,9 @@ import { StreamBridgeController } from './stream-bridge-controller';
 // экрана-цели; коды монитора идут в `mentor` без якоря. Мост ничего не
 // исполняет — только открывает экран и читает: вызовы UC по кодам —
 // `getActiveStudent` и `getStudentProgress`, нужные, чтобы найти экран по
-// идентификатору записи; меню и коды учёбы — у моста `learning`. Id из кода — недоверенная строка: в адрес он попадает
-// только по схеме экрана-цели. Сквозные переходы —
-// tests/e2e/streams-bridge.e2e.test.ts.
+// идентификатору записи; меню и коды учёбы — у моста `learning`. Id из кода —
+// недоверенная строка: в адрес он попадает только по схеме экрана-цели.
+// Сквозные переходы — tests/e2e/streams-bridge.e2e.test.ts.
 
 const PEER = '1001';
 const STREAM = 'e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e1e1';
@@ -221,7 +221,6 @@ describe('StreamBridgeController: коды прежних кнопок', () => {
 
   const TO_CATALOG: ReadonlyArray<readonly [string, string]> = [
     ['пустой код', ''],
-    ['код «Моя учёба» перенесён в мост learning — тут каталог', 'study:open'],
     ['неизвестная история', 'ничего:не:значит'],
     ['код чужого контроллера', 'school:hub:open'],
     ['история без действия', 'view-stream'],

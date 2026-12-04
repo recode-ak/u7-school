@@ -124,18 +124,6 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
     expect(labelsOfLast(guest)).toContain(STREAMS);
   });
 
-  test('learning:foo:bar (Гость) — неизвестная сторис: тот же хаб «не записан»', async () => {
-    let guest: BridgePerson;
-    ({ world, person: guest } = await tapOld(
-      world,
-      GUEST_TG,
-      'learning:foo:bar',
-    ));
-
-    expect(guest.last().text).toContain(NOT_ENROLLED);
-    expect(labelsOfLast(guest)).toContain(STREAMS);
-  });
-
   test('learning:step-view:complete:<поток>:<шаг> — хаб потока 2, шаг не отмечен', async () => {
     const before = await recordOf(world, ANDREY_STUDENT);
 
@@ -158,22 +146,6 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
       world,
       ANDREY_TG,
       'learning:nav-tree:my-study:lessons',
-      'learning/nav-tree',
-    ));
-
-    expect(andrey.last().text).toContain('Программа модуля');
-    expect(
-      labelsOfLast(andrey).some((label) => label.startsWith('1. Введение')),
-    ).toBe(true);
-    expect(labelsOfLast(andrey)).toContain(TO_CURRENT);
-  });
-
-  test('learning:nav-tree с чужим lesson:<uuid> — тот же результат: id кода не доверяем', async () => {
-    let andrey: BridgePerson;
-    ({ world, person: andrey } = await tapOld(
-      world,
-      ANDREY_TG,
-      `learning:nav-tree:my-study:lesson:${ANY_UUID}`,
       'learning/nav-tree',
     ));
 

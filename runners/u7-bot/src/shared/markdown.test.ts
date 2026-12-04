@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  md,
-  mdCodeBlock,
-  mdConcat,
-  mdJoin,
-  mdRaw,
-  safeConvert,
-} from './markdown';
+import { md, mdConcat, mdJoin, mdRaw, safeConvert } from './markdown';
 import { validateMarkdownV2 } from './markdown-validator';
 
 describe('safeConvert', () => {
@@ -174,32 +167,6 @@ describe('safeConvert', () => {
     ].join('\n');
 
     const result = safeConvert(input);
-    expect(validateMarkdownV2(result).valid).toBe(true);
-  });
-});
-
-// ── mdCodeBlock — безопасная код-сущность ──
-
-describe('mdCodeBlock — пре-блок по правилам Telegram', () => {
-  test('экранирует бэктик и обратный слеш, обёрнуто в ```-блок', () => {
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: ${y} — код урока с шаблонной строкой, проверяем как есть
-    const result = mdCodeBlock('const s = `x\\n${y}`;');
-
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: ожидание содержит ${y} из кода урока
-    expect(String(result)).toBe('```\nconst s = \\`x\\\\n${y}\\`;\n```');
-  });
-
-  test('прод-кейс: \\n в коде урока не съедается Telegram', () => {
-    // ИЗ steps.json (шаг 0f9136e0): console.log('\n=== Оклады ===');
-    // Голый \ внутри pre съедал 'n' → в Telegram приходило 'n=== Оклады ==='
-    const result = String(mdCodeBlock("console.log('\\n=== Оклады ===');"));
-
-    expect(result).toContain("console.log('\\\\n=== Оклады ===');");
-  });
-
-  test('результат проходит валидатор', () => {
-    const result = mdCodeBlock('const path = `C:\\dir\\x`; const t = `a\\`b`;');
-
     expect(validateMarkdownV2(result).valid).toBe(true);
   });
 });

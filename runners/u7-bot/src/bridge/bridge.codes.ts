@@ -1,7 +1,7 @@
-// Коды прошлых сообщений, которые строят чужие контроллеры. Только строки,
-// без импортов набора UI: контроллеры старого механизма не зависят от
-// описания UI и от `bridge.const.ts`.
-import type { LearningGoal } from './learning-bridge-controller.types';
+// Коды прошлых сообщений, которые строят чужие контроллеры, и якоря мостов,
+// которыми чужие контроллеры пользуются. Только строки, без импортов набора
+// UI: контроллеры старого механизма не зависят от описания UI и от
+// `bridge.const.ts`.
 import type { StreamGoal } from './stream-bridge-controller.types';
 
 /** Коды мост-контроллера `stream`; формат прежний — прошлые сообщения несут тот же код. */
@@ -17,7 +17,10 @@ export const STREAM_CODES = {
  * которых уход в старый механизм ведёт в учёбу.
  */
 export const LEARNING_CODES = {
-  /** Кнопка меню «🎓 Моя учёба» и выход «Остаться» карточки потока → хаб учёбы. */
+  /**
+   * Код кнопки меню «🎓 Моя учёба» из прошлых сообщений: она же выход `study`
+   * экрана «Вы записаны» и «❌ Остаться» прежнего подтверждения ухода.
+   */
   hub: 'learning:hub:my-study',
 } as const;
 
@@ -35,14 +38,4 @@ export const STREAM_BRIDGE_ANCHOR = {
   details: (streamId: string): string => `stream:bridge:details:${streamId}`,
   /** Якорь с любой целью моста: каталог, запись, снятие. */
   to: (goal: StreamGoal): string => `stream:bridge:${goal}`,
-} as const;
-
-/**
- * Путь якоря моста `learning` — тот же формат, что у `stream`: цель адреса
- * экрана учёбы. Карточку и программу потока открывает якорь моста `stream`:
- * его цели уже описаны выше.
- */
-export const LEARNING_BRIDGE_ANCHOR = {
-  /** Якорь с любой целью моста: хаб, хаб потока, прогресс потока. */
-  to: (goal: LearningGoal): string => `learning:bridge:${goal}`,
 } as const;

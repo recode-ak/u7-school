@@ -36,7 +36,7 @@ runners/u7-bot/tests/
 │   ├── test-bot-transport.ts  # TestBotTransport — BotTransport + мок Api + сессии
 │   └── fixture-loader.ts      # loadFixtures() — copy-on-write из кеша материализации миров
 ├── worlds/                    # декларативные тестовые миры (core-education, minimal, world-kit)
-├── <module>/                  # интеграционные тесты модулей (streams/, learning/, mentor/, wish/)
+├── <module>/                  # интеграционные тесты модулей (mentor/, wish/)
 └── e2e/                       # E2E сценарии
 ```
 
@@ -58,16 +58,17 @@ assertBotResponseValid(response);
 
 Примеры живых тестов:
 - unit: `runners/u7-bot/src/controllers/mentor/stories/my-streams.test.ts`;
-- integration: `runners/u7-bot/tests/learning/hub.integration.test.ts`;
+- integration: `runners/u7-bot/tests/mentor/mentor.integration.test.ts`;
 - E2E: `runners/u7-bot/tests/e2e/`.
 
 ### Формат callback_data
 
 ```
-learning:hub:my-study                — HubStory
 mentor:my-streams:list               — MyStreamsStory
 mentor:monitor:students:<uuid>       — MonitorStory
 ```
+
+Код кнопки старого механизма (в мосту — строка без контроллера и сторис, `bridge/bridge.codes.ts`) в этом формате не участвует: его разбирает мост-контроллер по своей таблице.
 
 Первая часть — имя контроллера, вторая — имя стори, третья — экшен.
 Префикс контроллера добавляет `BotController`; сжатие UUID (≤ 64 байт) выполняет
@@ -129,7 +130,7 @@ bun test runners/u7-bot/tests/<module>/                   # интеграцио
 bun test runners/u7-bot/tests/e2e/                        # e2e
 bun test runners/u7-bot/src/legacy-ui/bot/                     # unit (legacy-ui)
 
-KEEP_FIXTURES=1 bun test runners/u7-bot/tests/learning/hub.integration.test.ts  # не удалять фикстуры
+KEEP_FIXTURES=1 bun test runners/u7-bot/tests/e2e/study-hub.e2e.test.ts  # не удалять фикстуры
 ```
 
 ---

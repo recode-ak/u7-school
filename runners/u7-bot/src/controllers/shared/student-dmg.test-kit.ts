@@ -1,5 +1,4 @@
 import type { StudentProgress } from '@u7-scl/domain/stream/contract';
-import { refuse, type UcAnswers } from './stream-dmg.test-kit';
 
 /**
  * Фальшивый ответ UC студента для тестов stories: фикстуры в прежней форме
@@ -294,28 +293,6 @@ export function progressProjection(
             })(),
           },
     lesson: opts.lessonId === undefined ? undefined : lessonOf(opts.lessonId),
-  };
-}
-
-/** Ответы `getStudentByUser` и `getStudentProgress` над записью студента. */
-export function studentAnswers(
-  student: LegacyStudent | undefined,
-  snapshot: Snapshot,
-): UcAnswers {
-  return {
-    getStudentByUser: () =>
-      student ? studentView(student) : refuse('STUDENT_NOT_FOUND', 'not_found'),
-    getStudentProgress: (input) => {
-      if (!student) return refuse('STUDENT_NOT_FOUND', 'not_found');
-      const { stepId, lessonId } = input as {
-        stepId?: string;
-        lessonId?: string;
-      };
-      return {
-        student: studentView(student),
-        progress: progressProjection(snapshot, student, { stepId, lessonId }),
-      };
-    },
   };
 }
 
