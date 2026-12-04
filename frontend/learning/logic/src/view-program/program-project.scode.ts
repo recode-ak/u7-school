@@ -2,6 +2,7 @@ import { CardGuard, CountedNoun, Visible } from '@u7-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
+  ProgramStepScreenDef,
   StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -31,6 +32,8 @@ type LessonRow = ProjectCard['lessons'][number];
  * числом шагов, студенту — со статусом дерева и пройденными шагами из общего
  * числа. Проекта нет в снимке потока или в дереве студента — данных карточки
  * нет, остаётся ход в программу модуля: адрес пришёл от контента до правки.
+ * Живой записи — ещё «К текущему шагу» из дерева (шаг может быть в другом
+ * проекте).
  *
  * @see ./program-project.scode.test.ts
  */
@@ -46,6 +49,21 @@ export class ProgramProjectScreenCode extends ScreenCode<
           projectId: params.projectId,
           lessonId: input.lessonId,
         }),
+    },
+    toCurrent: {
+      done: ({ params, data }) => {
+        const current = CardGuard.required(
+          data.currentStep,
+          'programProject',
+          'текущего шага',
+        );
+        return ProgramStepScreenDef.at({
+          streamId: params.streamId,
+          projectId: current.projectId,
+          lessonId: current.lessonId,
+          stepId: current.stepId,
+        });
+      },
     },
     prev: {
       done: ({ params, data }) =>
@@ -77,6 +95,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
     AvailabilityFns<Project, LearningSubject>
   > = {
     openLesson: ({ data }) => Visible.when(data.project !== undefined),
+    toCurrent: ({ data }) => Visible.when(data.currentStep !== undefined),
     prev: ({ data }) => Visible.when(data.project?.place.prevId !== undefined),
     next: ({ data }) => Visible.when(data.project?.place.nextId !== undefined),
     toProgram: ({ data }) => Visible.when(data.project === undefined),
@@ -95,8 +114,11 @@ export class ProgramProjectScreenCode extends ScreenCode<
       params.streamId,
     );
     if (!source.ok) return source;
+    const currentStep = source.value.currentStep();
     const at = source.value.project(params.projectId);
-    if (at === undefined) return ok({});
+    if (at === undefined) {
+      return ok(currentStep === undefined ? {} : { currentStep });
+    }
     const tree =
       source.value.audience === 'student'
         ? CardGuard.required(
@@ -106,7 +128,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
           )
         : undefined;
     if (tree !== undefined && tree.project(params.projectId) === undefined) {
-      return ok({});
+      return ok(currentStep === undefined ? {} : { currentStep });
     }
     return ok({
       project: {
@@ -119,6 +141,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
           tree,
         ),
       },
+      ...(currentStep === undefined ? {} : { currentStep }),
     });
   }
 

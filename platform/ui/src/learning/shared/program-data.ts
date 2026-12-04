@@ -93,6 +93,55 @@ export const ProgramPlace = v.pipe(
 /** Позиция и соседи уровня в списке родителя. */
 export type ProgramPlaceData = v.InferOutput<typeof ProgramPlace>;
 
+/** Прогресс по шагам: сколько пройдено и сколько всего. */
+export const ProgramStepProgress = v.pipe(
+  v.object({
+    completed: v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(0),
+      v.description('Сколько шагов пройдено'),
+    ),
+    total: v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(0),
+      v.description('Сколько шагов всего'),
+    ),
+  }),
+  v.description('Прогресс по шагам: пройдено и всего'),
+);
+
+/** Прогресс по шагам. */
+export type ProgramStepProgressData = v.InferOutput<typeof ProgramStepProgress>;
+
+/**
+ * Текущий шаг студента: проект, урок и шаг из дерева прогресса — вход
+ * действия «К текущему шагу» и следующий шаг после завершения.
+ */
+export const ProgramCurrentStep = v.pipe(
+  v.object({
+    projectId: F.uuid('проекта текущего шага'),
+    lessonId: F.uuid('урока текущего шага'),
+    stepId: F.uuid('шага текущего'),
+  }),
+  v.description('Текущий шаг студента по дереву прогресса'),
+);
+
+/** Текущий шаг студента. */
+export type ProgramCurrentStepData = v.InferOutput<typeof ProgramCurrentStep>;
+
+/**
+ * Итог завершения устарел: его адрес не сходится с деревом прогресса — старая
+ * ссылка или повторная запись. Такой итог не показывается.
+ */
+export const ProgramStaleResult = v.pipe(
+  v.literal(true),
+  v.description(
+    'Итог завершения устарел: адрес не сходится с деревом прогресса',
+  ),
+);
+
 /** Поля уровня программы, которые видит и по которым действует человек. */
 export const ProgramLevelFields = {
   title: v.pipe(v.string(), v.description('Название текущего уровня')),

@@ -3,6 +3,7 @@ import {
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
+  StepDoneScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
 } from '@u7-scl/ui';
@@ -44,6 +45,13 @@ export const learningCodes = (): CodeLoaders =>
       StudyHubScreenDef,
       async () =>
         new (await import('./my-study/study-hub.scode')).StudyHubScreenCode(),
+    ),
+    CodeLoader.screen(
+      StepDoneScreenDef,
+      async () =>
+        new (
+          await import('./view-program/step-done.scode')
+        ).StepDoneScreenCode(),
     ),
     // gen:codes
   ]);

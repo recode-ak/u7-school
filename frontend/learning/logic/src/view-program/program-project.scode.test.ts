@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { ProgramProjectScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  FINISHED_TREE,
   lessonId,
   movedTo,
   PROGRAM_SUBJECTS,
@@ -9,12 +10,15 @@ import {
   type ProgramAudience,
   programWorld,
   projectId,
+  STUDENT,
+  stepId,
   streamId,
   subjectContext,
 } from '../learning-world.test-kit';
 
 // Код проекта программы: уроки проекта — из снимка потока; аудитория — как на
-// корне (DOM-18); студенту статусы и (c/t) — из дерева, сопоставленного по id.
+// корне (DOM-18); студенту статусы и (c/t) — из дерева, сопоставленного по id;
+// «К текущему шагу» — из того же дерева, только живой записи.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -40,6 +44,13 @@ const actionNames = (screen: Opened) =>
 
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
+
+/** Текущий шаг дерева по умолчанию — шаг 2 урока 1 проекта 1. */
+const CURRENT_STEP = {
+  projectId: projectId(1),
+  lessonId: lessonId(1),
+  stepId: stepId(2),
+};
 
 const COUNTED_LESSONS = [
   {
@@ -74,10 +85,11 @@ describe('проект программы — уроки по аудитория
     expect(callsOf(kit, 'getStreamLessonSteps')).toEqual([]);
   });
 
-  test('студент: статус урока и пройденные шаги из общего числа в подписи, числа шагов нет', async () => {
+  test('пример student: статус урока и пройденные шаги из общего числа в подписи, числа шагов нет, текущий шаг из дерева', async () => {
     const { screen } = await openAs('student');
 
     expect(screen.view().data).toMatchObject({
+      currentStep: CURRENT_STEP,
       project: {
         title: 'Основы JavaScript',
         lessons: [
@@ -107,6 +119,8 @@ describe('проект программы — уроки по аудитория
     expect(screen.view().data).toMatchObject({
       project: { lessons: COUNTED_LESSONS },
     });
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(actionNames(screen)).not.toContain('toCurrent');
     expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
   });
 });
@@ -214,5 +228,62 @@ describe('проект программы — листание и края', () 
 
     expect(screen.view().status).toBe('ready');
     expect(screen.view().data).toEqual({});
+  });
+});
+
+describe('проект программы — «К текущему шагу»', () => {
+  test('студент: действие есть, переход — на текущий шаг дерева с потоком, проектом и уроком', async () => {
+    const { screen } = await openAs('student');
+
+    expect(actionNames(screen)).toContain('toCurrent');
+    expect(
+      await screen.act({ action: 'toCurrent', revision: 1, trace }),
+    ).toEqual(
+      movedTo('programStep', {
+        streamId: STREAM,
+        projectId: projectId(1),
+        lessonId: lessonId(1),
+        stepId: stepId(2),
+      }),
+    );
+  });
+
+  test('проект 2 (текущий шаг в проекте 1): кнопка есть и ведёт на текущий шаг, а не на шаг этого проекта', async () => {
+    const { screen } = await openAs('student', 2);
+
+    expect(screen.view().data).toMatchObject({ currentStep: CURRENT_STEP });
+    expect(actionNames(screen)).toContain('toCurrent');
+  });
+
+  test('нет текущего шага (программа пройдена): currentStep в данных нет, кнопки нет', async () => {
+    const kit = programWorld('student').withTree(FINISHED_TREE).kit();
+
+    const screen = await open(kit, 'student', 1);
+
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(actionNames(screen)).not.toContain('toCurrent');
+  });
+
+  test('запись закрыта (ушёл): статусы по дереву читаются, currentStep и кнопки нет', async () => {
+    const kit = programWorld('student')
+      .withRecord(STUDENT, STREAM, 'closed')
+      .kit();
+
+    const screen = await open(kit, 'student', 1);
+
+    expect(screen.view().data).toMatchObject({
+      project: { lessons: [{ status: 'current' }, { status: 'locked' }] },
+    });
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(actionNames(screen)).not.toContain('toCurrent');
+  });
+
+  test('проекта нет в снимке (устаревший адрес): у студента данных проекта нет, а «К текущему шагу» остаётся', async () => {
+    const { screen } = await openAs('student', 9);
+
+    expect(screen.view().data).toStrictEqual({ currentStep: CURRENT_STEP });
+    expect(actionNames(screen)).toEqual(
+      expect.arrayContaining(['toCurrent', 'toProgram']),
+    );
   });
 });

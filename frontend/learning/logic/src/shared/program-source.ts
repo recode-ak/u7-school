@@ -1,12 +1,16 @@
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import {
-  GetActiveStudentUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
 import { ListPlace } from '@u7-scl/fe-app';
-import type { ProgramPlaceData } from '@u7-scl/ui';
+import type {
+  ProgramCurrentStepData,
+  ProgramPlaceData,
+  ProgramStepProgressData,
+} from '@u7-scl/ui';
 import {
   type DomainError,
   err,
@@ -17,10 +21,10 @@ import {
 } from 'dmg-core';
 import { ProgramTree } from './program-tree';
 
-/** Чтения, на которых стоит программа: поток, живая запись и её дерево. */
+/** Чтения, на которых стоит программа: поток, запись студента и её дерево. */
 type ProgramUcs =
   | typeof GetStreamUcDef
-  | typeof GetActiveStudentUcDef
+  | typeof GetStudentInStreamUcDef
   | typeof GetStudentProgressUcDef;
 
 /** Чтение программы: те же query UC, что объявлены в `reads` каждого экрана. */
@@ -38,11 +42,22 @@ export type ProgramSnapshotLesson = ProgramSnapshotProject['lessons'][number];
 /** Аудитория программы: ментор потока, его студент и все прочие. */
 export type ProgramAudience = 'mentor' | 'student' | 'guest';
 
-/** Что экран программы читает один раз: снимок, аудитория и дерево студента. */
+/** Запись студента в потоке: её ключ дерева прогресса и признак учёбы. */
+export type ProgramStudent = {
+  readonly uuid: string;
+  readonly inProgress: boolean;
+};
+
+/**
+ * Что экран программы читает один раз: снимок, аудитория, запись студента,
+ * её дерево и прогресс по модулю.
+ */
 export type ProgramSourceData = {
   readonly snapshot: ContentSnapshot;
   readonly audience: ProgramAudience;
+  readonly student?: ProgramStudent;
   readonly tree?: ProgramTree;
+  readonly module?: ProgramStepProgressData;
 };
 
 /** Проект снимка с местом в модуле. */
@@ -70,24 +85,23 @@ export type ProgramStepAt = {
 };
 
 /**
- * Источник данных экранов программы (D-72): снимок потока, аудитория и дерево
- * прогресса — статусы и счётчики берутся из дерева, домен здесь не
- * пересчитывается (DOM-18). Ментор — по `canManage`, студент — по живой записи
- * в этом потоке, иначе гость; `getActiveStudent` читает запись самого актора
- * (политика «свой или админ»: чужой `userId` — отказ), а его отказ понижает
- * до гостя — права только уменьшаются. Отказ чтения закрывает экран, отказ
- * по записи без прогресса — тоже (ERR-07).
+ * Источник экранов программы (D-72): снимок, аудитория и дерево прогресса.
+ * Ментор — по `canManage`, студент — своя запись любого статуса (Р3-2): у
+ * `getStudentInStream` политика `allowAll`, во входе только `streamId`, в
+ * ответе — запись актора; иначе гость. Статусы и счётчики — из дерева (DOM-18).
  */
 export class ProgramSource implements ProgramSourceData {
   private constructor(
     readonly snapshot: ContentSnapshot,
     readonly audience: ProgramAudience,
+    readonly student?: ProgramStudent,
     readonly tree?: ProgramTree,
+    readonly module?: ProgramStepProgressData,
   ) {}
 
   /**
-   * Читает поток, аудиторию и дерево прогресса. `subject` — тот, чьи запись и
-   * права читаются; без него экран программы не открывается.
+   * Читает поток, аудиторию, запись студента и дерево прогресса. `subject` —
+   * тот, чьи запись и права читаются; без него экран программы не открывается.
    */
   static async read(
     read: ProgramRead,
@@ -103,9 +117,10 @@ export class ProgramSource implements ProgramSourceData {
     if (stream.value.canManage) {
       return ok(new ProgramSource(snapshot, 'mentor'));
     }
-    const active = await read(GetActiveStudentUcDef, { userId: subject });
-    const student = active.ok ? active.value.student : undefined;
-    if (student === undefined || student.streamId !== streamId) {
+    const own = await read(GetStudentInStreamUcDef, { streamId });
+    if (!own.ok) return own;
+    const student = own.value.student;
+    if (student === undefined) {
       return ok(new ProgramSource(snapshot, 'guest'));
     }
     const progress = await read(GetStudentProgressUcDef, {
@@ -120,9 +135,22 @@ export class ProgramSource implements ProgramSourceData {
       new ProgramSource(
         snapshot,
         'student',
+        { uuid: student.uuid, inProgress: student.inProgress },
         ProgramTree.of(progress.value.progress.tree),
+        {
+          completed: progress.value.progress.module.completed,
+          total: progress.value.progress.module.total,
+        },
       ),
     );
+  }
+
+  /**
+   * Текущий шаг живой записи по дереву прогресса; запись закрыта, программа
+   * пройдена или аудитория не студент — `undefined`.
+   */
+  currentStep(): ProgramCurrentStepData | undefined {
+    return this.student?.inProgress === true ? this.tree?.current() : undefined;
   }
 
   /** Проект снимка и место в модуле; проекта нет — `undefined`. */

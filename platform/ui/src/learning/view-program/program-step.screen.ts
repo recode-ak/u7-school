@@ -1,16 +1,21 @@
 import {
-  GetActiveStudentUcDef,
+  CompleteStepUcDef,
   GetStreamStepUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
+  StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
   ProgramCrumbs,
+  ProgramCurrentStep,
   ProgramLevelFields,
+  ProgramNodeStatus,
   ProgramStepBody,
+  ProgramStepProgress,
 } from '../shared/program-data';
 import {
   LESSON_CRUMB,
@@ -27,21 +32,23 @@ import {
   STEP_REMOVED,
   STEP_TITLE,
   STEP_UNITS,
+  STUDENT_RECORD,
 } from '../shared/program-examples';
+import { ProgramLessonScreenDef } from './program-lesson.screen';
+import { StepDoneScreenDef } from './step-done.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 
 /**
- * Карточка шага программы: крошки, место шага в уроке и тело. Тело читает
- * `GetStreamStepUcDef`: ментору — любой шаг снимка, студенту — только шаг со
- * статусом не `locked` (гость и закрытый шаг UC не зовут — «⚠️ Шаг не найден
- * или недоступен»). Обрезку тела по лимиту сообщения и разметку делает
- * представление (CH-01).
+ * Карточка шага программы: крошки, место в уроке, статус с полосой урока и
+ * тело; состояние выбирают аудитория, запись и дерево (Р3-4, Р3-7).
+ * «✅ Выполнено» — только на текущем шаге живой записи (`CompleteStepUcDef`),
+ * переход — по уровню завершения (Р3-5); обрезка тела — в представлении (CH-01).
  */
 export const ProgramStepScreenDef = ScreenDef.define({
   name: 'programStep',
   label: 'Шаг программы',
   description:
-    'Шаг программы: крошки до урока, место шага в уроке, листание шагов и тело — текст, код или файл. Данные — `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef` (только ментору и студенту на доступном шаге); аудитория — `canManage` и живая запись `GetActiveStudentUcDef`.',
+    'Шаг программы: крошки до урока, место шага в уроке, листание шагов и тело — текст, код или файл, а студенту — статус, полоса урока и «Выполнено» на текущем шаге. Данные — `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef` (только ментору и студенту на доступном шаге); аудитория — `canManage` и запись `GetStudentInStreamUcDef`; `completeStep` отмечает шаг. Состояние карточки выбирает аудитория и запись: ментор потока — тело без статуса и без действий прохождения; студент с записью в потоке — шаг закрыт деревом или не из снимка → данных нет; шаг пройден → статус «Пройден» и полоса урока; шаг текущий и запись жива → статус «В процессе», полоса и «Выполнено»; текущий шаг другой и запись жива → «К текущему шагу»; программа пройдена → ни «Выполнено», ни «К текущему»; запись закрыта → только чтение: статус и тело пройденных шагов, действий прохождения нет; гость и посторонний — данных нет.',
   hint: 'Шаг урока: его тело, место в уроке и соседние шаги',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -51,7 +58,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
   }),
   reads: [
     GetStreamUcDef,
-    GetActiveStudentUcDef,
+    GetStudentInStreamUcDef,
     GetStudentProgressUcDef,
     GetStreamStepUcDef,
   ],
@@ -63,14 +70,57 @@ export const ProgramStepScreenDef = ScreenDef.define({
           title: ProgramLevelFields.title,
           place: ProgramLevelFields.place,
           body: ProgramStepBody,
+          status: v.optional(
+            v.pipe(
+              ProgramNodeStatus,
+              v.description(
+                'Статус шага у студента по дереву; у ментора и гостя его нет',
+              ),
+            ),
+          ),
+          lessonProgress: v.optional(
+            v.pipe(
+              ProgramStepProgress,
+              v.description(
+                'Пройденные шаги урока из общего числа — у студента; у ментора и гостя полосы нет',
+              ),
+            ),
+          ),
+          completion: v.optional(
+            v.pipe(
+              v.object({ studentId: F.uuid('записи студента') }),
+              v.description(
+                'Запись студента для «Выполнено»; есть только на текущем шаге живой записи',
+              ),
+            ),
+          ),
         }),
         v.description(
           'Шаг программы; нет — шага нет в снимке потока или он недоступен',
         ),
       ),
     ),
+    currentStep: v.optional(
+      v.pipe(
+        ProgramCurrentStep,
+        v.description(
+          'Текущий шаг живой записи; нет — на карточке текущего шага, программа пройдена или аудитория не студент',
+        ),
+      ),
+    ),
   }),
   actions: {
+    complete: {
+      label: '✅ Выполнено',
+      description:
+        'Отмечает текущий шаг выполненным: следующий шаг того же урока, завершённый урок, проект или программа.',
+      hint: 'Отметить шаг выполненным',
+      uc: CompleteStepUcDef,
+      to: (): readonly AnyScreenDef[] => [
+        ProgramStepScreenDef,
+        StepDoneScreenDef,
+      ],
+    },
     prev: {
       label: '◀️ Пред. шаг',
       description: 'Предыдущий шаг урока.',
@@ -83,6 +133,19 @@ export const ProgramStepScreenDef = ScreenDef.define({
       hint: 'Соседний шаг урока — экран остаётся тем же',
       to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
     },
+    toCurrent: {
+      label: '▶️ К текущему шагу',
+      description:
+        'Текущий шаг студента по дереву прогресса — карточка шага, с которого он продолжит.',
+      hint: 'Продолжить с шага, на котором остановился',
+      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+    },
+    toLesson: {
+      label: '📖 К уроку',
+      description: 'Урок шага — шаги урока со статусами.',
+      hint: 'К шагам этого урока',
+      to: (): readonly AnyScreenDef[] => [ProgramLessonScreenDef],
+    },
     toProgram: {
       label: '📖 К программе',
       description: 'Программа модуля — проекты потока списком.',
@@ -90,6 +153,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
     },
   },
+  catches: [StudentErrors.STUDY_CLOSED, StudentErrors.STEP_NOT_CURRENT],
   examples: {
     mentor: {
       label: 'Ментор потока: короткий текст',
@@ -114,9 +178,9 @@ export const ProgramStepScreenDef = ScreenDef.define({
       },
     },
     student: {
-      label: 'Студент потока: текст с разметкой',
+      label: 'Студент потока: текущий шаг',
       description:
-        'Живая запись и доступный шаг: тело с заголовком, жирным и строчным кодом — представление разбирает разметку.',
+        'Живая запись и текущий шаг дерева: статус, полоса урока, тело с разметкой и «Выполнено».',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,
@@ -132,6 +196,86 @@ export const ProgramStepScreenDef = ScreenDef.define({
             kind: 'text',
             text: '# Контракт модуля\n\nМодуль отдаёт наружу **только** то, что объявлено в `contract.ts`. Всё остальное — внутреннее дело модуля.',
           },
+          status: 'current',
+          lessonProgress: { completed: 1, total: 2 },
+          completion: { studentId: STUDENT_RECORD },
+        },
+      },
+    },
+    completed: {
+      label: 'Студент потока: пройденный шаг',
+      description:
+        'Живая запись вне текущего шага: шаг пройден, видна полоса урока и шаг «К текущему шагу».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_LAYERS,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: STEP_TITLE,
+          place: STEP_PLACE,
+          body: {
+            kind: 'text',
+            text: 'Слои приложения разделяют ответственность: домен не знает UI, UI не знает хранилища.',
+          },
+          status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
+        },
+        currentStep: {
+          projectId: PROJECT_INTRO,
+          lessonId: LESSON_MODULES,
+          stepId: STEP_CONTRACT,
+        },
+      },
+    },
+    finished: {
+      label: 'Студент потока: программа пройдена',
+      description:
+        'Все шаги пройдены: статус «Пройден», кнопок прохождения и «К текущему шагу» нет.',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: {
+            kind: 'text',
+            text: 'Модуль отдаёт наружу только то, что объявлено в контракте.',
+          },
+          status: 'completed',
+          lessonProgress: { completed: 2, total: 2 },
+        },
+      },
+    },
+    closed: {
+      label: 'Студент потока: запись закрыта',
+      description:
+        'Запись закрыта (студент ушёл): статус и полоса есть, «Выполнено» и «К текущему шагу» нет.',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_LAYERS,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: STEP_TITLE,
+          place: STEP_PLACE,
+          body: {
+            kind: 'text',
+            text: 'Слои приложения разделяют ответственность: домен не знает UI, UI не знает хранилища.',
+          },
+          status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
         },
       },
     },
@@ -210,6 +354,8 @@ export const ProgramStepScreenDef = ScreenDef.define({
           crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
           title: STEP_TITLE,
           place: STEP_PLACE,
+          status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
           body: {
             kind: 'text',
             text: `${'Слой знает только свой контракт и не знает соседа. '.repeat(300)}`.slice(
@@ -235,6 +381,8 @@ export const ProgramStepScreenDef = ScreenDef.define({
           crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
           title: 'Единицы выноса',
           place: { position: { index: 0, total: 1 } },
+          status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
           body: {
             kind: 'code',
             code: `${'function step(value) {\n  return value + 1;\n}\n'.repeat(300)}`.slice(
@@ -261,6 +409,8 @@ export const ProgramStepScreenDef = ScreenDef.define({
           crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
           title: STEP_TITLE,
           place: STEP_PLACE,
+          status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
           body: {
             kind: 'text',
             text: Array.from(
@@ -274,14 +424,20 @@ export const ProgramStepScreenDef = ScreenDef.define({
     missing: {
       label: 'Шага нет',
       description:
-        'Шага нет в снимке потока или он закрыт студенту — данных карточки нет.',
+        'Шага нет в снимке потока или он закрыт студенту — данных карточки нет; у студента остаётся «К текущему шагу».',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,
         lessonId: LESSON_MODULES,
         stepId: STEP_REMOVED,
       },
-      data: {},
+      data: {
+        currentStep: {
+          projectId: PROJECT_INTRO,
+          lessonId: LESSON_MODULES,
+          stepId: STEP_CONTRACT,
+        },
+      },
     },
   },
 });

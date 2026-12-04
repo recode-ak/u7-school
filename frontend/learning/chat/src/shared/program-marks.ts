@@ -25,6 +25,11 @@ export type ProgramRowLine = {
 export class ProgramMarks {
   private constructor() {}
 
+  /** Значок статуса узла: «✅», «▶️», «🔒». */
+  static mark(status: ProgramNodeStatus): string {
+    return MARKS[status];
+  }
+
   /**
    * Строка ребёнка: номер, значок статуса, название и число-дополнение; без
    * номера — строка, чьё название само место в списке (у гостя «Шаг N»).

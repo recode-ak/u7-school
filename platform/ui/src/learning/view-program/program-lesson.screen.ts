@@ -1,7 +1,7 @@
 import {
-  GetActiveStudentUcDef,
   GetStreamLessonStepsUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
@@ -9,6 +9,7 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
   ProgramCrumbs,
+  ProgramCurrentStep,
   ProgramLevelFields,
   ProgramOpenStepRow,
   ProgramStepRow,
@@ -29,18 +30,16 @@ import { ProgramStepScreenDef } from './program-step.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 
 /**
- * Карточка урока программы: шаги урока списком и кнопками доступных шагов.
- * Заголовки шагов — из `GetStreamLessonStepsUcDef`: ментору и студенту он
- * отвечает, гостю политика `canReadContent` отказывает, поэтому гость видит
- * «Шаг N» и UC не зовётся. Студенту кнопками идут только пройденные и текущий
- * шаги — тело закрытого шага не читается вовсе; статусы — из дерева
- * `GetStudentProgressUcDef` (DOM-18).
+ * Урок программы: шаги урока списком и кнопками доступных шагов, место в
+ * проекте и листание уроков. Заголовки шагов — из `GetStreamLessonStepsUcDef`
+ * (гостю UC отказывает), статусы — из дерева (DOM-18); закрытый шаг не
+ * открывается. Живой записи — ещё «К текущему шагу» (Р3-2).
  */
 export const ProgramLessonScreenDef = ScreenDef.define({
   name: 'programLesson',
   label: 'Урок программы',
   description:
-    'Урок программы: шаги урока со статусами и кнопками доступных шагов, место урока в проекте и листание уроков. Данные — `contentSnapshot` из `GetStreamUcDef`, заголовки шагов — `GetStreamLessonStepsUcDef`, прогресс — `GetStudentProgressUcDef`; аудитория — `canManage` и живая запись `GetActiveStudentUcDef`. Видимость: ментор потока видит все тела шагов; студент с записью — статусы и доступные тела; остальные — только заголовки.',
+    'Урок программы: шаги урока со статусами и кнопками доступных шагов, место урока в проекте и листание уроков. Данные — `contentSnapshot` из `GetStreamUcDef`, заголовки шагов — `GetStreamLessonStepsUcDef`, прогресс — `GetStudentProgressUcDef`; аудитория — `canManage` и запись `GetStudentInStreamUcDef`. Видимость: ментор потока видит все тела шагов; студент с записью — статусы и доступные тела; остальные — только заголовки. Живому студенту — ещё «К текущему шагу», если текущий шаг дерева есть.',
   hint: 'Урок модуля: его шаги по порядку и соседние уроки',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -49,7 +48,7 @@ export const ProgramLessonScreenDef = ScreenDef.define({
   }),
   reads: [
     GetStreamUcDef,
-    GetActiveStudentUcDef,
+    GetStudentInStreamUcDef,
     GetStudentProgressUcDef,
     GetStreamLessonStepsUcDef,
   ],
@@ -76,6 +75,14 @@ export const ProgramLessonScreenDef = ScreenDef.define({
         ),
       ),
     ),
+    currentStep: v.optional(
+      v.pipe(
+        ProgramCurrentStep,
+        v.description(
+          'Текущий шаг живой записи; нет — программа пройдена или аудитория не студент',
+        ),
+      ),
+    ),
   }),
   actions: {
     openStep: {
@@ -84,6 +91,13 @@ export const ProgramLessonScreenDef = ScreenDef.define({
       hint: 'Выбери шаг — внутри его тело',
       input: v.object({ stepId: F.uuid('шага') }),
       row: { list: 'lesson.openSteps', key: 'stepId', label: 'label' },
+      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+    },
+    toCurrent: {
+      label: '▶️ К текущему шагу',
+      description:
+        'Текущий шаг студента по дереву прогресса — карточка шага, с которого он продолжит.',
+      hint: 'Продолжить с шага, на котором остановился',
       to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
     },
     prev: {
@@ -134,7 +148,7 @@ export const ProgramLessonScreenDef = ScreenDef.define({
     student: {
       label: 'Студент потока',
       description:
-        'Живая запись: пройденный и текущий шаги — кнопками, закрытый — строкой со значком 🔒.',
+        'Живая запись: пройденный и текущий шаги — кнопками, есть шаг «К текущему шагу».',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,
@@ -154,10 +168,18 @@ export const ProgramLessonScreenDef = ScreenDef.define({
             {
               stepId: STEP_CONTRACT,
               title: 'Контракт модуля',
-              status: 'locked',
+              status: 'current',
             },
           ],
-          openSteps: [{ stepId: STEP_LAYERS, label: '1. Слои приложения' }],
+          openSteps: [
+            { stepId: STEP_LAYERS, label: '1. Слои приложения' },
+            { stepId: STEP_CONTRACT, label: '2. Контракт модуля' },
+          ],
+        },
+        currentStep: {
+          projectId: PROJECT_INTRO,
+          lessonId: LESSON_MODULES,
+          stepId: STEP_CONTRACT,
         },
       },
     },

@@ -1,0 +1,108 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+
+// Прохождение шага на настоящей сборке: студент Андрей (поток 2, один
+// выданный шаг) открывает программу, идёт на текущий шаг кнопкой корня,
+// отмечает его «✅ Выполнено» и получает следующий шаг; у ментора кнопки
+// прохождения нет. Права, переходы по уровням и тексты проверены в
+// `frontend/learning`; здесь — проводка: карточка потока → программа → шаг →
+// действие `complete` → `completeStep` домена → следующий экран.
+
+const MENTOR_TG = 1004; // ментор `dev` потока 2
+const STUDENT_TG = 1003; // Андрей: студент потока 2 с одним выданным шагом
+const STREAM_ROW = '🔵 JS Core — Поток 2';
+const PROGRAM_BUTTON = '📖 Программа модуля';
+const COMPLETE = '✅ Выполнено';
+const TO_CURRENT = '▶️ К текущему шагу';
+const TO_LESSON = '📖 К уроку';
+const NUMBERED = /^\d+\. /;
+const FIRST_STEP_BODY = 'рекомендуется объявлять переменные через const';
+const SECOND_STEP_BODY = 'Язык JavaScript имеет динамическую типизацию';
+
+const labelsOfLast = (person: BridgePerson) =>
+  person
+    .last()
+    .keyboard.flat()
+    .map((button) => button.text);
+
+/** Нажать первую кнопку последнего сообщения, чья подпись подходит под шаблон. */
+async function pressMatching(
+  person: BridgePerson,
+  pattern: RegExp,
+): Promise<void> {
+  const label = labelsOfLast(person).find((text) => pattern.test(text));
+  if (label === undefined) {
+    throw new Error(
+      `нет кнопки по шаблону ${pattern}: ${labelsOfLast(person)}`,
+    );
+  }
+  await person.press(label);
+}
+
+describe('E2E: прохождение шага на мосте', () => {
+  let world: BridgeWorld;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('learning-step-e2e');
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Человек открывает программу потока 2 с карточки потока. */
+  async function openProgram(tg: number): Promise<BridgePerson> {
+    const person = world.person(tg);
+    await person.say('/start');
+    await person.press('🏫 Школа');
+    await person.press('📚 Потоки');
+    await person.press(STREAM_ROW);
+    await person.press(PROGRAM_BUTTON);
+    return person;
+  }
+
+  test('студент: с корня «К текущему шагу» → «Выполнено» → следующий шаг; в уроке открыты уже два шага', async () => {
+    const student = await openProgram(STUDENT_TG);
+
+    expect(labelsOfLast(student)).toContain(TO_CURRENT);
+    await student.press(TO_CURRENT);
+    expect(student.last().text).toContain(FIRST_STEP_BODY);
+    expect(student.last().text).toContain('▶️ В процессе');
+    expect(labelsOfLast(student)).toContain(COMPLETE);
+
+    await student.press(COMPLETE);
+
+    expect(student.last().text).toContain(SECOND_STEP_BODY);
+    expect(labelsOfLast(student)).toContain(COMPLETE);
+
+    await student.press(TO_LESSON);
+    expect(
+      labelsOfLast(student).filter((text) => NUMBERED.test(text)),
+    ).toHaveLength(2);
+  });
+
+  test('студент: пройденный шаг — «Пройден», «Выполнено» нет, «К текущему шагу» ведёт вперёд', async () => {
+    const student = await openProgram(STUDENT_TG);
+    await student.press(TO_CURRENT);
+    await student.press(COMPLETE);
+
+    await student.press(TO_LESSON);
+    await pressMatching(student, /^1\. /);
+
+    expect(student.last().text).toContain('✅ Пройден');
+    expect(labelsOfLast(student)).not.toContain(COMPLETE);
+    expect(labelsOfLast(student)).toContain(TO_CURRENT);
+  });
+
+  test('ментор: на карточке шага «Выполнено» и «К текущему шагу» нет', async () => {
+    const mentor = await openProgram(MENTOR_TG);
+    await pressMatching(mentor, /^1\. Введение$/);
+    await pressMatching(mentor, /^1\. Переменные и типы$/);
+    await pressMatching(mentor, NUMBERED);
+
+    expect(mentor.last().text).toContain(FIRST_STEP_BODY);
+    expect(labelsOfLast(mentor)).not.toContain(COMPLETE);
+    expect(labelsOfLast(mentor)).not.toContain(TO_CURRENT);
+    expect(labelsOfLast(mentor)).toContain(TO_LESSON);
+  });
+});

@@ -1,12 +1,14 @@
-import { CardGuard, CountedNoun } from '@u7-scl/fe-app';
+import { CardGuard, CountedNoun, Visible } from '@u7-scl/fe-app';
 import {
   ProgramProjectScreenDef,
+  ProgramStepScreenDef,
   StreamCardScreenDef,
   type StreamProgramScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
+  type AvailabilityFns,
   type DataOf,
   type LoadContext,
   ScreenCode,
@@ -23,7 +25,8 @@ type ProgramRow = ProgramData['projects'][number];
  * Код корня программы (D-72): проекты снимка потока по порядку и переход в
  * проект. Аудитория — из `ProgramSource` (DOM-18): ментору и гостю строки идут
  * с числом уроков, студенту — со статусом дерева прогресса и пройденными
- * уроками из общего числа; статусы экран не пересчитывает.
+ * уроками из общего числа; статусы экран не пересчитывает. Живой записи —
+ * ещё «К текущему шагу»: адрес целиком из дерева, а не из снимка.
  *
  * @see ./stream-program.scode.test.ts
  */
@@ -39,10 +42,31 @@ export class StreamProgramScreenCode extends ScreenCode<
           projectId: input.projectId,
         }),
     },
+    toCurrent: {
+      done: ({ params, data }) => {
+        const current = CardGuard.required(
+          data.currentStep,
+          'streamProgram',
+          'текущего шага',
+        );
+        return ProgramStepScreenDef.at({
+          streamId: params.streamId,
+          projectId: current.projectId,
+          lessonId: current.lessonId,
+          stepId: current.stepId,
+        });
+      },
+    },
     toStream: {
       done: ({ params }) =>
         StreamCardScreenDef.at({ streamId: params.streamId }),
     },
+  };
+
+  override readonly availability: Partial<
+    AvailabilityFns<Program, LearningSubject>
+  > = {
+    toCurrent: ({ data }) => Visible.when(data.currentStep !== undefined),
   };
 
   override async load({
@@ -58,7 +82,11 @@ export class StreamProgramScreenCode extends ScreenCode<
       params.streamId,
     );
     if (!source.ok) return source;
-    return ok({ projects: StreamProgramScreenCode.rows(source.value) });
+    const currentStep = source.value.currentStep();
+    return ok({
+      projects: StreamProgramScreenCode.rows(source.value),
+      ...(currentStep === undefined ? {} : { currentStep }),
+    });
   }
 
   /** Строки проектов: число уроков у ментора и гостя, прогресс у студента. */

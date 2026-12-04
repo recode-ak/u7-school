@@ -29,10 +29,15 @@ export { WishModuleStoryDef } from './courses/wish-module/wish-module.story';
 export { LearningUiModuleDef } from './learning/learning.ui-module';
 export { MyStudyStoryDef } from './learning/my-study/my-study.story';
 export { StudyHubScreenDef } from './learning/my-study/study-hub.screen';
-export type { ProgramPlaceData } from './learning/shared/program-data';
+export type {
+  ProgramCurrentStepData,
+  ProgramPlaceData,
+  ProgramStepProgressData,
+} from './learning/shared/program-data';
 export { ProgramLessonScreenDef } from './learning/view-program/program-lesson.screen';
 export { ProgramProjectScreenDef } from './learning/view-program/program-project.screen';
 export { ProgramStepScreenDef } from './learning/view-program/program-step.screen';
+export { StepDoneScreenDef } from './learning/view-program/step-done.screen';
 export { StreamProgramScreenDef } from './learning/view-program/stream-program.screen';
 export { ViewProgramStoryDef } from './learning/view-program/view-program.story';
 export { OpenSchoolUiSetDef } from './open-school-ui.set';

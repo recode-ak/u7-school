@@ -2,7 +2,12 @@ import type { StepView } from '@u7-scl/domain/course/contract';
 import { GetStreamStepUcDef } from '@u7-scl/domain/stream/contract';
 import { CardGuard, Visible } from '@u7-scl/fe-app';
 import type { ProgramPlaceData } from '@u7-scl/ui';
-import { ProgramStepScreenDef, StreamProgramScreenDef } from '@u7-scl/ui';
+import {
+  ProgramLessonScreenDef,
+  ProgramStepScreenDef,
+  StepDoneScreenDef,
+  StreamProgramScreenDef,
+} from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -30,12 +35,64 @@ const MAX_CRUMB_LENGTH = 34;
  * снимке потока до чтения тела: гостю и шагу не из снимка данных нет вовсе
  * («⚠️ Шаг не найден или недоступен»). Студенту закрытый деревом шаг тоже
  * данных не даёт — тело читает `getStreamStep`, а листание не ведёт на
- * закрытый сосед; статусы экран не пересчитывает (DOM-18).
+ * закрытый сосед; статусы экран не пересчитывает (DOM-18). Состояние карточки
+ * выбирают аудитория, запись и дерево (Р3-4, Р3-7): `completion` — только на
+ * текущем шаге живой записи, `currentStep` — когда он не совпадает с шагом.
  *
  * @see ./program-step.scode.test.ts
  */
 export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
   override readonly actions: Partial<ActionSteps<Step, LearningSubject>> = {
+    complete: {
+      command: ({ params, data }) => ({
+        studentId: CardGuard.required(
+          ProgramStepScreenCode.card(data).completion?.studentId,
+          'programStep',
+          'записи студента',
+        ),
+        streamId: params.streamId,
+        stepId: params.stepId,
+      }),
+      done: ({ params }, result) => {
+        switch (result.level) {
+          case 'step':
+            return ProgramStepScreenDef.at({
+              streamId: params.streamId,
+              projectId: params.projectId,
+              lessonId: params.lessonId,
+              stepId: result.currentStepId,
+            });
+          case 'lesson':
+            return StepDoneScreenDef.at({
+              streamId: params.streamId,
+              level: 'lesson',
+              projectId: params.projectId,
+              lessonId: result.completedLessonId,
+            });
+          case 'project':
+            return StepDoneScreenDef.at({
+              streamId: params.streamId,
+              level: 'project',
+              projectId: result.completedProjectId,
+              lessonId: params.lessonId,
+            });
+          case 'stream':
+            return StepDoneScreenDef.at({
+              streamId: params.streamId,
+              level: 'program',
+              projectId: params.projectId,
+              lessonId: params.lessonId,
+            });
+          case 'already_completed':
+            return ProgramStepScreenDef.at({
+              streamId: params.streamId,
+              projectId: params.projectId,
+              lessonId: params.lessonId,
+              stepId: params.stepId,
+            });
+        }
+      },
+    },
     prev: {
       done: ({ params, data }) =>
         ProgramStepScreenDef.at({
@@ -60,18 +117,44 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
           ),
         }),
     },
+    toCurrent: {
+      done: ({ params, data }) => {
+        const current = CardGuard.required(
+          data.currentStep,
+          'programStep',
+          'текущего шага',
+        );
+        return ProgramStepScreenDef.at({
+          streamId: params.streamId,
+          projectId: current.projectId,
+          lessonId: current.lessonId,
+          stepId: current.stepId,
+        });
+      },
+    },
     toProgram: {
       done: ({ params }) =>
         StreamProgramScreenDef.at({ streamId: params.streamId }),
+    },
+    toLesson: {
+      done: ({ params }) =>
+        ProgramLessonScreenDef.at({
+          streamId: params.streamId,
+          projectId: params.projectId,
+          lessonId: params.lessonId,
+        }),
     },
   };
 
   override readonly availability: Partial<
     AvailabilityFns<Step, LearningSubject>
   > = {
+    complete: ({ data }) => Visible.when(data.step?.completion !== undefined),
     prev: ({ data }) => Visible.when(data.step?.place.prevId !== undefined),
     next: ({ data }) => Visible.when(data.step?.place.nextId !== undefined),
+    toCurrent: ({ data }) => Visible.when(data.currentStep !== undefined),
     toProgram: ({ data }) => Visible.when(data.step === undefined),
+    toLesson: ({ data }) => Visible.when(data.step !== undefined),
   };
 
   override async load({
@@ -87,49 +170,94 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
       params.streamId,
     );
     if (!source.ok) return source;
+    const currentStep = ProgramStepScreenCode.currentStep(source.value, params);
     const at = source.value.step(
       params.projectId,
       params.lessonId,
       params.stepId,
     );
-    if (at === undefined || source.value.audience === 'guest') return ok({});
-    const place =
+    if (at === undefined || source.value.audience === 'guest') {
+      return ok(currentStep === undefined ? {} : { currentStep });
+    }
+    const tree =
       source.value.audience === 'student'
-        ? ProgramStepScreenCode.openPlace(
-            CardGuard.required(
-              source.value.tree,
-              'programStep',
-              'уровня программы',
-            ),
-            params,
-            at.place,
+        ? CardGuard.required(
+            source.value.tree,
+            'programStep',
+            'уровня программы',
           )
-        : at.place;
-    if (place === undefined) return ok({});
+        : undefined;
+    const place =
+      tree === undefined
+        ? at.place
+        : ProgramStepScreenCode.openPlace(tree, params, at.place);
+    if (place === undefined) {
+      return ok(currentStep === undefined ? {} : { currentStep });
+    }
     const step = await read(GetStreamStepUcDef, {
       streamId: params.streamId,
       stepId: params.stepId,
     });
     if (!step.ok) return step;
+    const card: StepCard = {
+      crumbs: [
+        {
+          level: 'project',
+          title: ProgramStepScreenCode.crumb(at.project.projectTitle),
+          position: at.projectPlace.position,
+        },
+        {
+          level: 'lesson',
+          title: ProgramStepScreenCode.crumb(at.lesson.lessonTitle),
+          position: at.lessonPlace.position,
+        },
+      ],
+      title: ProgramTitle.clean(step.value.description),
+      place,
+      body: ProgramStepScreenCode.body(step.value),
+    };
+    if (tree === undefined) {
+      return ok({
+        step: card,
+        ...(currentStep === undefined ? {} : { currentStep }),
+      });
+    }
+    const node = CardGuard.required(
+      tree.step(params.projectId, params.lessonId, params.stepId),
+      'programStep',
+      'шага дерева',
+    );
+    const lesson = CardGuard.required(
+      tree.lesson(params.projectId, params.lessonId),
+      'programStep',
+      'урока дерева',
+    );
+    const student = source.value.student;
     return ok({
       step: {
-        crumbs: [
-          {
-            level: 'project',
-            title: ProgramStepScreenCode.crumb(at.project.projectTitle),
-            position: at.projectPlace.position,
-          },
-          {
-            level: 'lesson',
-            title: ProgramStepScreenCode.crumb(at.lesson.lessonTitle),
-            position: at.lessonPlace.position,
-          },
-        ],
-        title: ProgramTitle.clean(step.value.description),
-        place,
-        body: ProgramStepScreenCode.body(step.value),
+        ...card,
+        status: node.status,
+        lessonProgress: {
+          completed: lesson.completedSteps,
+          total: lesson.totalSteps,
+        },
+        ...(student?.inProgress === true && node.status === 'current'
+          ? { completion: { studentId: student.uuid } }
+          : {}),
       },
+      ...(currentStep === undefined ? {} : { currentStep }),
     });
+  }
+
+  /** Текущий шаг живой записи, когда он не совпадает с шагом карточки. */
+  private static currentStep(
+    source: ProgramSource,
+    params: { readonly stepId: string },
+  ) {
+    const current = source.currentStep();
+    return current === undefined || current.stepId === params.stepId
+      ? undefined
+      : current;
   }
 
   /** Место шага для студента; `undefined` — шаг закрыт деревом. */

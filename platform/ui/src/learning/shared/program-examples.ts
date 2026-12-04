@@ -18,6 +18,9 @@ export const LESSON_MODULES = 'a2b3c4d5-4444-4a5b-8c6d-7e8f90a1b205';
 /** Второй урок примеров. */
 export const LESSON_INTERFACES = 'a2b3c4d5-4444-4a5b-8c6d-7e8f90a1b206';
 
+/** Урок второго проекта примеров: первый в проекте. */
+export const LESSON_PATTERNS = 'a2b3c4d5-4444-4a5b-8c6d-7e8f90a1b207';
+
 /** Шаг примеров: первый из двух в уроке. */
 export const STEP_LAYERS = 'b3c4d5e6-5555-4a5b-8c6d-7e8f90a1b207';
 
@@ -33,6 +36,12 @@ export const STEP_UNITS = 'b3c4d5e6-5555-4a5b-8c6d-7e8f90a1b210';
 /** Шаг-файл примеров: вид шага `file`. */
 export const STEP_FILE = 'b3c4d5e6-5555-4a5b-8c6d-7e8f90a1b211';
 
+/** Шаг урока второго проекта примеров. */
+export const STEP_PATTERNS = 'b3c4d5e6-5555-4a5b-8c6d-7e8f90a1b214';
+
+/** Шаг второго урока примеров. */
+export const STEP_INTERFACES = 'b3c4d5e6-5555-4a5b-8c6d-7e8f90a1b215';
+
 /** Шаг примеров без тела. */
 export const STEP_EMPTY = 'b3c4d5e6-5555-4a5b-8c6d-7e8f90a1b212';
 
@@ -44,6 +53,9 @@ export const LESSON_TITLE = 'Модули и компоненты';
 
 /** Заголовок шага примеров. */
 export const STEP_TITLE = 'Слои приложения';
+
+/** Запись студента примеров: её `studentId` несёт `completion` карточки шага. */
+export const STUDENT_RECORD = 'c4d5e6f7-6666-4a5b-8c6d-7e8f90a1b213';
 
 /** Предок уровня урока: проект с местом в модуле. */
 export const PROJECT_CRUMB: ProgramCrumbData = {

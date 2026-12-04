@@ -1,4 +1,8 @@
 import type { NavigationTree } from '@u7-scl/domain/stream/contract';
+import type {
+  ProgramCurrentStepData,
+  ProgramStepProgressData,
+} from '@u7-scl/ui';
 
 /** Проект дерева прогресса. */
 export type ProgramTreeProject = NavigationTree['projects'][number];
@@ -45,6 +49,39 @@ export class ProgramTree {
   ): ProgramTreeStep | undefined {
     return this.lesson(projectId, lessonId)?.steps.find(
       (step) => step.stepId === stepId,
+    );
+  }
+
+  /**
+   * Текущий шаг в порядке программы: первый со статусом `current`. Программа
+   * пройдена или дерево пусто — `undefined`. Текущий шаг один по построению
+   * дерева (DOM-18): домен выдаёт шаги по порядку.
+   */
+  current(): ProgramCurrentStepData | undefined {
+    for (const project of this.tree.projects) {
+      for (const lesson of project.lessons) {
+        const step = lesson.steps.find((node) => node.status === 'current');
+        if (step === undefined) continue;
+        return {
+          projectId: project.projectId,
+          lessonId: lesson.lessonId,
+          stepId: step.stepId,
+        };
+      }
+    }
+    return undefined;
+  }
+
+  /** Шаги проекта — сумма счётчиков его уроков; проекта нет — `undefined`. */
+  projectSteps(projectId: string): ProgramStepProgressData | undefined {
+    const project = this.project(projectId);
+    if (project === undefined) return undefined;
+    return project.lessons.reduce<ProgramStepProgressData>(
+      (sum, lesson) => ({
+        completed: sum.completed + lesson.completedSteps,
+        total: sum.total + lesson.totalSteps,
+      }),
+      { completed: 0, total: 0 },
     );
   }
 }

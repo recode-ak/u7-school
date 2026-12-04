@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import { REVIEW_TEXT_MAX_LENGTH } from '@u7-scl/domain/peer-review/contract';
+import { StudentErrors } from '@u7-scl/domain/stream/contract';
 import {
   AlumniReviewDueNotificationDef,
   AlumniReviewScreenDef,
@@ -31,6 +32,7 @@ import {
   SchoolReviewsScreenDef,
   ScopeReviewsScreenDef,
   StageCardScreenDef,
+  StepDoneScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
   StreamCompletedNotificationDef,
@@ -126,6 +128,14 @@ const composed = async (
 const optionsOf = (messages: readonly ViewMessage[]) =>
   messages.flatMap((message) => message.options);
 
+const STEP_DONE_EXAMPLES = [
+  'lesson',
+  'project',
+  'program',
+  'missing',
+  'stale',
+] as const;
+
 describe('снимки примеров экранов набора', () => {
   const cases: readonly [AnyScreenDef, string][] = [
     [SchoolHubScreenDef, 'full'],
@@ -213,6 +223,8 @@ describe('снимки примеров экранов набора', () => {
     [ProgramLessonScreenDef, 'guest'],
     [ProgramStepScreenDef, 'mentor'],
     [ProgramStepScreenDef, 'student'],
+    [ProgramStepScreenDef, 'completed'],
+    [ProgramStepScreenDef, 'finished'],
     [ProgramStepScreenDef, 'code'],
     [ProgramStepScreenDef, 'file'],
     [ProgramStepScreenDef, 'emptyBody'],
@@ -272,6 +284,13 @@ describe('снимки примеров экранов набора', () => {
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
       expect(await preview().screen(def, example)).toMatchSnapshot();
+    });
+  }
+  for (const example of STEP_DONE_EXAMPLES) {
+    test(`stepDone ${example}`, async () => {
+      expect(
+        await preview().screen(StepDoneScreenDef, example),
+      ).toMatchSnapshot();
     });
   }
 });
@@ -769,6 +788,9 @@ const PROGRAM_CASES: readonly [AnyScreenDef, string][] = [
   [ProgramLessonScreenDef, 'guest'],
   [ProgramStepScreenDef, 'mentor'],
   [ProgramStepScreenDef, 'student'],
+  [ProgramStepScreenDef, 'completed'],
+  [ProgramStepScreenDef, 'finished'],
+  [ProgramStepScreenDef, 'closed'],
   [ProgramStepScreenDef, 'code'],
   [ProgramStepScreenDef, 'file'],
   [ProgramStepScreenDef, 'emptyBody'],
@@ -782,6 +804,12 @@ describe('программа модуля — представления', () =>
   test('каждый пример — одно сообщение', async () => {
     for (const [def, example] of PROGRAM_CASES) {
       expect(await composed(def, example)).toHaveLength(1);
+    }
+  });
+
+  test('stepDone: каждый пример — одно сообщение', async () => {
+    for (const example of STEP_DONE_EXAMPLES) {
+      expect(await composed(StepDoneScreenDef, example)).toHaveLength(1);
     }
   });
 
@@ -843,5 +871,210 @@ describe('«Вы записаны» — представление', () => {
     });
 
     expect(programText(messages)).toContain('Обучение начнётся: 02.10.2026');
+  });
+});
+
+const stepLines = (messages: readonly ViewMessage[]) =>
+  programText(messages).split('\n');
+
+/** Строки после крошек: статус, полоса урока, пустая строка, тело. */
+const afterCrumbs = (messages: readonly ViewMessage[]) => {
+  const lines = stepLines(messages);
+  return lines.slice(lines.findIndex((line) => line.startsWith('› Шаг ')) + 1);
+};
+
+const BAR_LINE = /^📊 Прогресс урока: \[[█░]{10}\] \d+\/\d+$/;
+
+describe('карточка шага — статус и полоса урока у студента', () => {
+  test.each([
+    ['student', '▶️ В процессе'],
+    ['completed', '✅ Пройден'],
+    ['finished', '✅ Пройден'],
+    ['closed', '✅ Пройден'],
+  ])(
+    'пример %s: сразу после крошек — строка статуса «%s», строка полосы и пустая строка перед телом',
+    async (example, status) => {
+      const [statusLine, barLine, blank] = afterCrumbs(
+        await composed(ProgramStepScreenDef, example),
+      );
+
+      expect(statusLine).toBe(status);
+      expect(barLine).toMatch(BAR_LINE);
+      expect(blank).toBe('');
+    },
+  );
+
+  test.each(['longText', 'longCode', 'longLines'])(
+    'пример %s: худший случай длины — с шапкой студента (статус и полоса), одно сообщение в пределах 4096',
+    async (example) => {
+      const messages = await composed(ProgramStepScreenDef, example);
+      const [statusLine, barLine] = afterCrumbs(messages);
+
+      expect(statusLine).toMatch(/^(✅ Пройден|▶️ В процессе)$/);
+      expect(barLine).toMatch(BAR_LINE);
+      expect(messages).toHaveLength(1);
+      expect(programText(messages).length).toBeLessThanOrEqual(4096);
+    },
+  );
+
+  test('пример mentor: ни статуса, ни полосы — после крошек пустая строка и тело', async () => {
+    const messages = await composed(ProgramStepScreenDef, 'mentor');
+
+    expect(afterCrumbs(messages)[0]).toBe('');
+    expect(programText(messages)).not.toContain('📊');
+    expect(programText(messages)).not.toContain('Пройден');
+    expect(programText(messages)).not.toContain('В процессе');
+  });
+
+  test('данные студента: текст целиком — крошки, статус, полоса «Прогресс урока», тело', async () => {
+    const messages = await composedWith(ProgramStepScreenDef, 'student', {
+      step: {
+        crumbs: [
+          {
+            level: 'project',
+            title: 'Основы',
+            position: { index: 0, total: 2 },
+          },
+          {
+            level: 'lesson',
+            title: 'Переменные',
+            position: { index: 0, total: 2 },
+          },
+        ],
+        title: 'Объявление',
+        place: { position: { index: 1, total: 3 } },
+        body: { kind: 'text', text: 'Тело шага.' },
+        status: 'current',
+        lessonProgress: { completed: 1, total: 3 },
+      },
+    });
+
+    expect(programText(messages)).toBe(
+      [
+        '📖 Программа модуля',
+        '› Проект 1/2: Основы',
+        '› Урок 1/2: Переменные',
+        '› Шаг 2/3: Объявление',
+        '▶️ В процессе',
+        '📊 Прогресс урока: [███░░░░░░░] 1/3',
+        '',
+        'Тело шага.',
+      ].join('\n'),
+    );
+  });
+});
+
+describe('шаг завершён — представление', () => {
+  const NEXT = {
+    projectId: '00000000-0000-4000-8000-0000000f0001',
+    lessonId: '00000000-0000-4000-8000-0000000f0002',
+    stepId: '00000000-0000-4000-8000-0000000f0003',
+  };
+
+  test('пример lesson: жирный заголовок урока, прогресс по модулю абзацем и по проекту строкой', async () => {
+    const messages = await composedWith(StepDoneScreenDef, 'lesson', {
+      done: {
+        level: 'lesson',
+        title: 'Переменные',
+        module: { completed: 3, total: 5 },
+        project: { completed: 3, total: 4 },
+        next: NEXT,
+      },
+    });
+
+    expect(programText(messages)).toBe(
+      [
+        '🎉 Урок «Переменные» завершён!',
+        '',
+        '📊 Прогресс по модулю: [██████░░░░] 3/5',
+        '📊 Прогресс по проекту: [████████░░] 3/4',
+      ].join('\n'),
+    );
+    expect(
+      messages[0]?.text.find((fragment) => fragment.text.includes('🎉')),
+    ).toMatchObject({ styles: ['bold'] });
+  });
+
+  test('пример project: жирный заголовок проекта и прогресс по модулю, прогресса проекта нет', async () => {
+    const messages = await composedWith(StepDoneScreenDef, 'project', {
+      done: {
+        level: 'project',
+        title: 'Основы JavaScript',
+        module: { completed: 4, total: 5 },
+        next: NEXT,
+      },
+    });
+
+    expect(programText(messages)).toBe(
+      [
+        '🚀 Проект «Основы JavaScript» завершён!',
+        '',
+        '📊 Прогресс по модулю: [████████░░] 4/5',
+      ].join('\n'),
+    );
+    expect(
+      messages[0]?.text.find((fragment) => fragment.text.includes('🚀')),
+    ).toMatchObject({ styles: ['bold'] });
+  });
+
+  test('пример program: «Программа модуля пройдена» — итог ставит ментор, не «поток завершён»', async () => {
+    const messages = await composedWith(StepDoneScreenDef, 'program', {
+      done: { level: 'program', module: { completed: 5, total: 5 } },
+    });
+
+    expect(programText(messages)).toBe(
+      [
+        '🏆 Программа модуля пройдена!',
+        'Итог поставит ментор.',
+        '',
+        '📊 Прогресс по модулю: [██████████] 5/5',
+      ].join('\n'),
+    );
+    expect(programText(messages)).not.toContain('Поток полностью завершён');
+    expect(
+      messages[0]?.text.find((fragment) => fragment.text.includes('🏆')),
+    ).toMatchObject({ styles: ['bold'] });
+  });
+
+  test('пример missing: не студент потока — одна строка предупреждения', async () => {
+    const messages = await composed(StepDoneScreenDef, 'missing');
+
+    expect(programText(messages)).toBe(
+      '⚠️ Страница доступна только студенту потока',
+    );
+  });
+});
+
+describe('«✅ Выполнено» — тексты отказов в беседе (Р3-6)', () => {
+  const composer = () =>
+    new ScreenComposer(OpenSchoolBotViews.ofSet(), TELEGRAM_CAPABILITIES);
+
+  test.each([
+    [
+      StudentErrors.STUDY_CLOSED.code,
+      '🔒 Учёба в этом потоке уже закончена — шаг отметить нельзя. Программу можно читать.',
+    ],
+    [
+      StudentErrors.STEP_NOT_CURRENT.code,
+      'Отметить можно только текущий шаг — открой его и отметь там.',
+    ],
+  ])('%s: тексты представления, а не текст домена', async (code, text) => {
+    const view = await viewOf(ProgramStepScreenDef, 'student');
+
+    expect(
+      composer().refusal(view, { code, text: 'Текст домена', caught: true }),
+    ).toBe(text);
+  });
+
+  test('отказ вне `catches` (caught: false) — текст домена как есть', async () => {
+    const view = await viewOf(ProgramStepScreenDef, 'student');
+
+    expect(
+      composer().refusal(view, {
+        code: StudentErrors.STUDY_CLOSED.code,
+        text: 'Текст домена',
+        caught: false,
+      }),
+    ).toBe('Текст домена');
   });
 });

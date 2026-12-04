@@ -5,10 +5,13 @@ import {
   type StepView,
 } from '@u7-scl/domain/course/contract';
 import {
+  CompleteStepUcDef,
+  type CompletionResult,
   GetActiveStudentUcDef,
   GetStreamLessonStepsUcDef,
   GetStreamStepUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
   type NavigationTree,
   StreamErrors,
@@ -19,9 +22,11 @@ import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { LearningTestSet } from './learning-test-set.test-kit';
 
-// Мир тестов кода экранов программы: что отвечают чтения потока, живой записи
-// студента, дерева прогресса и шагов. Права и аудитория приходят из ответов
-// `getStream`/`getActiveStudent` как есть — тест их не вычисляет. Имена и
+// Мир тестов кода экранов программы: что отвечают чтения потока, записи
+// студента (любого статуса), дерева прогресса и шагов и команда `completeStep`.
+// Права и аудитория приходят из ответов `getStream`/`getStudentInStream` как
+// есть — тест их не вычисляет. Порт `getStudentInStream` не несёт актора:
+// ответ — запись мира в потоке, а кто смотрит, определяет сам тест. Имена и
 // тексты вымышленные.
 
 /** Зритель, ментор и модуль мира. */
@@ -210,72 +215,106 @@ const stepView = (n: number): StepView => {
   };
 };
 
-/**
- * Дерево прогресса студента потока программы: шаг 1 пройден, шаг 2 текущий,
- * шаг 3 и всё дальше закрыто. Проект 1 идёт (0 из 2 уроков пройдено), урок 1
- * идёт (1 из 3 шагов).
- */
-export const PROGRAM_TREE: NavigationTree = {
-  projects: [
-    {
-      projectId: projectId(1),
-      title: '🚀 Проект: Основы JavaScript',
-      status: 'current',
-      completedLessons: 0,
-      totalLessons: 2,
-      lessons: [
-        {
-          lessonId: lessonId(1),
-          title: 'Урок: Переменные',
-          status: 'current',
-          completedSteps: 1,
-          totalSteps: 3,
-          steps: [
-            { stepId: stepId(1), status: 'completed', index: 1 },
-            { stepId: stepId(2), status: 'current', index: 2 },
-            { stepId: stepId(3), status: 'locked', index: 3 },
-          ],
-        },
-        {
-          lessonId: lessonId(2),
-          title: 'Функции',
-          status: 'locked',
-          completedSteps: 0,
-          totalSteps: 1,
-          steps: [{ stepId: stepId(4), status: 'locked', index: 1 }],
-        },
-      ],
-    },
-    {
-      projectId: projectId(2),
-      title: 'Массивы',
-      status: 'locked',
-      completedLessons: 0,
-      totalLessons: 1,
-      lessons: [
-        {
-          lessonId: lessonId(3),
-          title: 'Методы',
-          status: 'locked',
-          completedSteps: 0,
-          totalSteps: 1,
-          steps: [{ stepId: stepId(5), status: 'locked', index: 1 }],
-        },
-      ],
-    },
-  ],
+type NodeStatus = NavigationTree['projects'][number]['status'];
+
+/** Статус узла по статусам детей: все пройдены — пройден, есть текущий — текущий. */
+const nodeStatus = (children: readonly NodeStatus[]): NodeStatus => {
+  if (children.every((status) => status === 'completed')) return 'completed';
+  return children.includes('current') ? 'current' : 'locked';
 };
+
+/**
+ * Дерево прогресса по снимку `PROGRAM_SNAPSHOT`: первые `completed` шагов
+ * (сквозной порядок 1–5) пройдены, следующий текущий, остальные закрыты;
+ * `completed` = 5 — программа пройдена, текущего шага нет.
+ */
+const buildTree = (completed: number): NavigationTree => {
+  let ordinal = 0;
+  return {
+    projects: PROGRAM_SNAPSHOT.map((project) => {
+      const lessons = project.lessons.map((lesson) => {
+        const steps = lesson.stepIds.map((id, index) => {
+          ordinal += 1;
+          const status: NodeStatus =
+            ordinal <= completed
+              ? 'completed'
+              : ordinal === completed + 1
+                ? 'current'
+                : 'locked';
+          return { stepId: id, status, index: index + 1 };
+        });
+        return {
+          lessonId: lesson.lessonId,
+          title: lesson.lessonTitle,
+          status: nodeStatus(steps.map((step) => step.status)),
+          completedSteps: steps.filter((step) => step.status === 'completed')
+            .length,
+          totalSteps: steps.length,
+          steps,
+        };
+      });
+      return {
+        projectId: project.projectId,
+        title: project.projectTitle,
+        status: nodeStatus(lessons.map((lesson) => lesson.status)),
+        completedLessons: lessons.filter(
+          (lesson) => lesson.status === 'completed',
+        ).length,
+        totalLessons: lessons.length,
+        lessons,
+      };
+    }),
+  };
+};
+
+/**
+ * Дерево «студент дошёл до шага `n`» (1–5): шаги до `n` пройдены, `n` текущий,
+ * дальше закрыто. `treeAtStep(2)` — `PROGRAM_TREE`.
+ */
+export const treeAtStep = (n: number): NavigationTree => buildTree(n - 1);
+
+/** Дерево «программа пройдена»: все шаги пройдены, текущего нет. */
+export const FINISHED_TREE: NavigationTree = buildTree(5);
+
+/**
+ * Дерево прогресса студента потока программы по умолчанию: шаг 1 пройден,
+ * шаг 2 текущий, шаг 3 и всё дальше закрыто. Проект 1 идёт (0 из 2 уроков
+ * пройдено), урок 1 идёт (1 из 3 шагов).
+ */
+export const PROGRAM_TREE: NavigationTree = treeAtStep(2);
+
+/** Прогресс по шагам модуля из дерева: числа и процент, как у `getStudentProgress`. */
+const moduleProgress = (tree: NavigationTree) => {
+  const steps = tree.projects.flatMap((project) =>
+    project.lessons.flatMap((lesson) => lesson.steps),
+  );
+  const completed = steps.filter((step) => step.status === 'completed').length;
+  return {
+    completed,
+    total: steps.length,
+    percent:
+      steps.length === 0 ? 0 : Math.round((completed / steps.length) * 100),
+  };
+};
+
+/** Состояние записи студента в мире: учится или закрыта (ушёл, `inProgress: false`). */
+export type RecordState = 'active' | 'closed';
+
+type WorldRecord = { readonly userId: string; readonly state: RecordState };
 
 /** Мир кода экранов программы: потоки, живые записи, дерево прогресса и шаги. */
 export class LearningWorld {
   readonly streams = new Map<string, StreamWithRights>();
-  readonly active = new Map<string, string>();
+  /** Запись студента по потоку (одна на поток): своя запись зрителя любого статуса. */
+  readonly records = new Map<string, WorldRecord>();
   /** Дерево прогресса записи студента; нет — `getStudentProgress` отказывает. */
   tree: NavigationTree | undefined;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
   progressGone = false;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
   readonly refusedSteps = new Set<string>();
+  private completion: CompletionResult | undefined;
+  private completionRefusal: DomainError | undefined;
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -283,9 +322,22 @@ export class LearningWorld {
     return this;
   }
 
-  /** Живая запись человека в потоке. */
-  withActive(userId: string, id: string): this {
-    this.active.set(userId, id);
+  /** Запись человека в потоке `id`: учится (`active`) или закрыта (`closed`, ушёл). */
+  withRecord(userId: string, id: string, state: RecordState = 'active'): this {
+    this.records.set(id, { userId, state });
+    return this;
+  }
+
+  /** `completeStep` отвечает этим результатом. */
+  withCompletion(result: CompletionResult): this {
+    this.completion = result;
+    this.completionRefusal = undefined;
+    return this;
+  }
+
+  /** `completeStep` отказывает этой ошибкой. */
+  withCompletionRefusal(error: DomainError): this {
+    this.completionRefusal = error;
     return this;
   }
 
@@ -317,12 +369,13 @@ export class LearningWorld {
   /** Набор программы с кодом и мир, отвечающий на чтения. */
   kit(): RuntimeKit {
     const kit = new RuntimeKit(LearningTestSet.codes());
-    this.answerActive(kit);
+    this.answerStreams(kit);
     this.answerProgram(kit);
+    this.answerCompletion(kit);
     return kit;
   }
 
-  private answerActive(kit: RuntimeKit): void {
+  private answerStreams(kit: RuntimeKit): void {
     kit.ucs.answer(GetStreamUcDef, (call) => {
       const id = (call.input as { streamId: string }).streamId;
       const stream = this.streams.get(id);
@@ -330,13 +383,25 @@ export class LearningWorld {
         ? refuse(StreamErrors.NOT_FOUND.make({ streamId: id }))
         : ok(stream);
     });
+    kit.ucs.answer(GetStudentInStreamUcDef, (call) => {
+      const id = (call.input as { streamId: string }).streamId;
+      const record = this.records.get(id);
+      return ok(
+        record === undefined ? {} : { student: this.student(record, id) },
+      );
+    });
+    // После Р3-2 экраны программы живую запись не читают: ответ оставлен, чтобы
+    // тесты проверяли «вызова нет» утверждением, а не отсутствием порта.
     kit.ucs.answer(GetActiveStudentUcDef, (call) => {
       const userId = (call.input as { userId: string }).userId;
-      const id = this.active.get(userId);
-      if (id === undefined) return ok({});
+      const live = [...this.records].find(
+        ([, record]) => record.userId === userId && record.state === 'active',
+      );
+      if (live === undefined) return ok({});
+      const [id, record] = live;
       const stream = this.streams.get(id);
       return ok({
-        student: this.student(userId, id),
+        student: this.student(record, id),
         ...(stream === undefined ? {} : { stream }),
       });
     });
@@ -345,13 +410,20 @@ export class LearningWorld {
   private answerProgram(kit: RuntimeKit): void {
     kit.ucs.answer(GetStudentProgressUcDef, (call) => {
       const id = (call.input as { studentId: string }).studentId;
-      if (this.tree === undefined || id !== STUDENT_RECORD) {
+      const entry = [...this.records][0];
+      if (
+        this.tree === undefined ||
+        id !== STUDENT_RECORD ||
+        entry === undefined
+      ) {
         return refuse(StudentErrors.NOT_FOUND.make());
       }
-      const [userId = STUDENT, streamKey = ''] = [...this.active][0] ?? [];
-      const student = this.student(userId, streamKey);
+      const student = this.student(entry[1], entry[0]);
       if (this.progressGone) return ok({ student });
-      return ok({ student, progress: { tree: this.tree } });
+      return ok({
+        student,
+        progress: { module: moduleProgress(this.tree), tree: this.tree },
+      });
     });
     kit.ucs.answer(GetStreamLessonStepsUcDef, (call) => {
       const input = call.input as { lessonIds: readonly string[] };
@@ -390,20 +462,37 @@ export class LearningWorld {
     });
   }
 
-  private student(userId: string, id: string) {
+  /** Результат `completeStep`; ответ не задан тестом — бросок, а не молчаливый успех. */
+  private answerCompletion(kit: RuntimeKit): void {
+    kit.ucs.answer(CompleteStepUcDef, () => {
+      if (this.completionRefusal !== undefined) {
+        return refuse(this.completionRefusal);
+      }
+      if (this.completion === undefined) {
+        throw new Error('мир: ответ completeStep не задан');
+      }
+      return ok(this.completion);
+    });
+  }
+
+  private student(record: WorldRecord, id: string) {
+    const closed = record.state === 'closed';
     return {
       uuid: STUDENT_RECORD,
       streamId: id,
-      userId,
+      userId: record.userId,
       enrolledAt: T0,
-      status: 'active' as const,
+      status: closed ? ('abandoned' as const) : ('active' as const),
       currentStepId: '00000000-0000-4000-8000-0000000e0002',
       steps: [],
       createdAt: T0,
       updatedAt: T0,
       version: 1,
-      outcome: { category: 'in_progress' as const, signs: [] },
-      inProgress: true,
+      outcome: {
+        category: closed ? ('abandoned' as const) : ('in_progress' as const),
+        signs: [],
+      },
+      inProgress: !closed,
       enrolled: false,
       neverStarted: false,
       passed: false,
@@ -432,10 +521,10 @@ export const programWorld = (audience: ProgramAudience): LearningWorld => {
     audience === 'mentor' ? { canManage: true } : {},
   );
   if (audience === 'student') {
-    world.withActive(STUDENT, streamId(1)).withTree();
+    world.withRecord(STUDENT, streamId(1)).withTree();
   }
   if (audience === 'outsider') {
-    world.withStream(streamOf(2)).withActive(OUTSIDER, streamId(2));
+    world.withStream(streamOf(2)).withRecord(OUTSIDER, streamId(2));
   }
   return world;
 };

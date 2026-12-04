@@ -13,6 +13,7 @@ import { CompletionResultVo } from '../student.types';
  * не проверялось), и только текущий шаг живой записи. Исход студента при
  * последнем шаге потока не меняется — его указывает ментор
  * (`completeStudent`), событие `programFinished` зовёт его это сделать.
+ * `visible`: шаг отмечает человек с карточки шага программы — действие экрана.
  */
 export const CompleteStepUcDef = UseCaseDef.define({
   name: 'completeStep',
@@ -22,6 +23,7 @@ export const CompleteStepUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
+  visible: true,
   policy: StudentPolicy.rules.isSelf,
   input: v.object({
     studentId: F.uuid('записи студента'),

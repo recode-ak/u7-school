@@ -2,15 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { StreamProgramScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  FINISHED_TREE,
   LearningWorld,
+  lessonId,
   movedTo,
-  OUTSIDER,
   PROGRAM_SUBJECTS,
   type ProgramAudience,
   programWorld,
   projectId,
   STUDENT,
   STUDENT_RECORD,
+  stepId,
   streamId,
   streamOf,
   subjectContext,
@@ -18,8 +20,10 @@ import {
 } from '../learning-world.test-kit';
 
 // Код корня программы: проекты — из снимка потока, аудитория — из ответов
-// `getStream` (`canManage`) и `getActiveStudent` (DOM-18, D-72); студенту
-// статусы и прогресс — из дерева `getStudentProgress`, без пересчёта.
+// `getStream` (`canManage`) и `getStudentInStream` — запись любого статуса даёт
+// студента, без неё гость (DOM-18, D-72); студенту статусы и прогресс — из
+// дерева `getStudentProgress`, без пересчёта; «К текущему шагу» — из того же
+// дерева, только живой записи.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -40,6 +44,28 @@ const openAs = (audience: ProgramAudience) => {
 
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
+
+/** Текущий шаг дерева по умолчанию — шаг 2 урока 1 проекта 1. */
+const CURRENT_STEP = {
+  projectId: projectId(1),
+  lessonId: lessonId(1),
+  stepId: stepId(2),
+};
+
+const STUDENT_ROWS = [
+  {
+    projectId: projectId(1),
+    title: 'Основы JavaScript',
+    label: '1. Основы JavaScript (0/2)',
+    status: 'current',
+  },
+  {
+    projectId: projectId(2),
+    title: 'Массивы',
+    label: '2. Массивы (0/1)',
+    status: 'locked',
+  },
+];
 
 const MENTOR_ROWS = [
   {
@@ -62,33 +88,37 @@ describe('программа модуля — три аудитории', () => 
 
     expect(screen.view().data).toStrictEqual({ projects: MENTOR_ROWS });
     expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
+    expect(callsOf(kit, 'getStudentInStream')).toEqual([]);
   });
 
-  test('студент потока: статусы дерева и пройденные уроки из общего числа в подписи, числа уроков нет', async () => {
+  test('пример student: статусы дерева, пройденные уроки из общего числа в подписи, числа уроков нет, текущий шаг из дерева', async () => {
     const { kit, screen } = await openAs('student');
 
     expect(screen.view().data).toStrictEqual({
-      projects: [
-        {
-          projectId: projectId(1),
-          title: 'Основы JavaScript',
-          label: '1. Основы JavaScript (0/2)',
-          status: 'current',
-        },
-        {
-          projectId: projectId(2),
-          title: 'Массивы',
-          label: '2. Массивы (0/1)',
-          status: 'locked',
-        },
-      ],
+      projects: STUDENT_ROWS,
+      currentStep: CURRENT_STEP,
     });
-    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
-      { userId: STUDENT },
-    ]);
+    expect(
+      callsOf(kit, 'getStudentInStream').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
     expect(
       callsOf(kit, 'getStudentProgress').map((call) => call.input),
     ).toMatchObject([{ studentId: STUDENT_RECORD }]);
+  });
+
+  test('запись закрыта (ушёл): студент — те же статусы из дерева, текущего шага и кнопки к нему нет', async () => {
+    const kit = new LearningWorld()
+      .withProgram()
+      .withRecord(STUDENT, STREAM, 'closed')
+      .withTree()
+      .kit();
+
+    const screen = await open(kit, STUDENT);
+
+    expect(screen.view().data).toStrictEqual({ projects: STUDENT_ROWS });
+    expect(screen.view().actions.map((action) => action.name)).not.toContain(
+      'toCurrent',
+    );
   });
 
   test('гость: как у ментора — число уроков без статусов; прогресс не читается', async () => {
@@ -103,9 +133,15 @@ describe('программа модуля — три аудитории', () => 
 
     expect(screen.view().data).toStrictEqual({ projects: MENTOR_ROWS });
     expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
-    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
-      { userId: OUTSIDER },
-    ]);
+    expect(
+      callsOf(kit, 'getStudentInStream').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
+  });
+
+  test('запись читается по потоку, а не по пользователю: живая запись getActiveStudent не зовётся', async () => {
+    const { kit } = await openAs('student');
+
+    expect(callsOf(kit, 'getActiveStudent')).toEqual([]);
   });
 });
 
@@ -133,7 +169,7 @@ describe('программа модуля — края', () => {
   test('отказ getStudentProgress у студента потока — экран закрыт его кодом, а не пустым списком', async () => {
     const kit = new LearningWorld()
       .withProgram()
-      .withActive(STUDENT, STREAM)
+      .withRecord(STUDENT, STREAM)
       .kit();
 
     const screen = await open(kit, STUDENT);
@@ -191,6 +227,36 @@ describe('программа модуля — действия', () => {
       'openProject',
       'toStream',
     ]);
+  });
+});
+
+describe('программа модуля — «К текущему шагу»', () => {
+  const namesOf = (screen: Awaited<ReturnType<typeof open>>) =>
+    screen.view().actions.map((action) => action.name);
+
+  test('студент: действие есть, переход — на текущий шаг дерева с потоком, проектом и уроком', async () => {
+    const { screen } = await openAs('student');
+
+    expect(namesOf(screen)).toContain('toCurrent');
+    expect(
+      await screen.act({ action: 'toCurrent', revision: 1, trace }),
+    ).toEqual(
+      movedTo('programStep', {
+        streamId: STREAM,
+        projectId: projectId(1),
+        lessonId: lessonId(1),
+        stepId: stepId(2),
+      }),
+    );
+  });
+
+  test('нет текущего шага (программа пройдена): currentStep в данных нет, кнопки нет', async () => {
+    const kit = programWorld('student').withTree(FINISHED_TREE).kit();
+
+    const screen = await open(kit, STUDENT);
+
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(namesOf(screen)).not.toContain('toCurrent');
   });
 });
 

@@ -13,6 +13,7 @@ import {
   ReviewAlumniStoryDef,
   ReviewOutsidersStoryDef,
   SchoolHubScreenDef,
+  StepDoneScreenDef,
   StreamProgramScreenDef,
   ViewProgramStoryDef,
   WriteReviewsStoryDef,
@@ -127,7 +128,7 @@ describe('дерево приложения `openSchoolBot`', () => {
 });
 
 describe('модуль `learning`', () => {
-  test('состав: четыре экрана программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, вход `study`', () => {
+  test('состав: четыре экрана чтения программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, вход `study`', () => {
     const programScreens = {
       streamProgram: StreamProgramScreenDef,
       programProject: ProgramProjectScreenDef,
@@ -156,6 +157,23 @@ describe('модуль `learning`', () => {
     expect(Object.keys(OpenSchoolBotUiAppDef.entries)).toContain('study');
     expect(OPEN_SCHOOL_BOT_ENTRY_POINTS.map((point) => point.entry)).toContain(
       'study',
+    );
+  });
+});
+
+describe('модуль `learning`: экран «шаг завершён»', () => {
+  test('`stepDone` — шестой экран модуля, входит в сторис `viewProgram` вместе с карточкой шага', () => {
+    expect(ids.screen(StepDoneScreenDef)).toBe(
+      'openSchoolUi/learning/stepDone',
+    );
+    expect(
+      LearningUiModuleDef.screens.map((screen) => screen.name),
+    ).toHaveLength(6);
+    expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toContain(
+      'stepDone',
+    );
+    expect(ViewProgramStoryDef.screens.map((screen) => screen.name)).toEqual(
+      expect.arrayContaining(['programStep', 'stepDone']),
     );
   });
 });

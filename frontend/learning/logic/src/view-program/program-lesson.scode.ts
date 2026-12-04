@@ -40,6 +40,8 @@ const MAX_CRUMB_LENGTH = 34;
  * гостю политика `canReadContent` отказывает, поэтому гость видит «Шаг N» и
  * чтения нет. Студенту кнопками идут только пройденный и текущий шаги: тело
  * закрытого шага не читается вовсе, статусы — из дерева прогресса (DOM-18).
+ * Живой записи — ещё «К текущему шагу» из дерева (шаг может быть в другом
+ * уроке или проекте).
  *
  * @see ./program-lesson.scode.test.ts
  */
@@ -56,6 +58,21 @@ export class ProgramLessonScreenCode extends ScreenCode<
           lessonId: params.lessonId,
           stepId: input.stepId,
         }),
+    },
+    toCurrent: {
+      done: ({ params, data }) => {
+        const current = CardGuard.required(
+          data.currentStep,
+          'programLesson',
+          'текущего шага',
+        );
+        return ProgramStepScreenDef.at({
+          streamId: params.streamId,
+          projectId: current.projectId,
+          lessonId: current.lessonId,
+          stepId: current.stepId,
+        });
+      },
     },
     prev: {
       done: ({ params, data }) =>
@@ -90,6 +107,7 @@ export class ProgramLessonScreenCode extends ScreenCode<
   > = {
     openStep: ({ data }) =>
       Visible.when((data.lesson?.openSteps.length ?? 0) > 0),
+    toCurrent: ({ data }) => Visible.when(data.currentStep !== undefined),
     prev: ({ data }) => Visible.when(data.lesson?.place.prevId !== undefined),
     next: ({ data }) => Visible.when(data.lesson?.place.nextId !== undefined),
     toProgram: ({ data }) => Visible.when(data.lesson === undefined),
@@ -108,8 +126,11 @@ export class ProgramLessonScreenCode extends ScreenCode<
       params.streamId,
     );
     if (!source.ok) return source;
+    const currentStep = source.value.currentStep();
     const at = source.value.lesson(params.projectId, params.lessonId);
-    if (at === undefined) return ok({});
+    if (at === undefined) {
+      return ok(currentStep === undefined ? {} : { currentStep });
+    }
     const tree =
       source.value.audience === 'student'
         ? CardGuard.required(
@@ -122,7 +143,7 @@ export class ProgramLessonScreenCode extends ScreenCode<
       tree !== undefined &&
       tree.lesson(params.projectId, params.lessonId) === undefined
     ) {
-      return ok({});
+      return ok(currentStep === undefined ? {} : { currentStep });
     }
     const list =
       source.value.audience === 'guest'
@@ -145,7 +166,10 @@ export class ProgramLessonScreenCode extends ScreenCode<
       steps: list.value.steps,
       openSteps: list.value.openSteps,
     };
-    return ok({ lesson });
+    return ok({
+      lesson,
+      ...(currentStep === undefined ? {} : { currentStep }),
+    });
   }
 
   /** Шаги гостя: заголовков нет — «Шаг N», кнопок нет. */

@@ -7,6 +7,7 @@ import { ProgramLessonScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  FINISHED_TREE,
   lessonId,
   movedTo,
   PROGRAM_SUBJECTS,
@@ -15,6 +16,7 @@ import {
   programWorld,
   projectId,
   refuse,
+  STUDENT,
   stepId,
   streamId,
   subjectContext,
@@ -22,7 +24,8 @@ import {
 
 // Код урока программы: заголовки шагов — из `getStreamLessonSteps` (только
 // ментору и студенту, гостю — «Шаг N» без вызова); студенту кнопками идут
-// только `completed|current`, закрытый шаг — строкой со статусом.
+// только `completed|current`, закрытый шаг — строкой со статусом; «К текущему
+// шагу» — из дерева, только живой записи.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -76,6 +79,13 @@ const TREE_WITHOUT_STEP_3: NavigationTree = {
   ),
 };
 
+/** Текущий шаг дерева по умолчанию — шаг 2 урока 1 проекта 1. */
+const CURRENT_STEP = {
+  projectId: projectId(1),
+  lessonId: lessonId(1),
+  stepId: stepId(2),
+};
+
 const PROJECT_CRUMB = {
   level: 'project',
   title: 'Основы JavaScript',
@@ -111,10 +121,11 @@ describe('урок программы — три аудитории', () => {
     ).toEqual([{ streamId: STREAM, lessonIds: [lessonId(1)] }]);
   });
 
-  test('студент: все шаги со статусом дерева, кнопками — только пройденные и текущий; закрытый — строкой', async () => {
+  test('пример student: все шаги со статусом дерева, кнопками — только пройденные и текущий; закрытый — строкой; текущий шаг из дерева', async () => {
     const { kit, screen } = await openAs('student');
 
     expect(screen.view().data).toStrictEqual({
+      currentStep: CURRENT_STEP,
       lesson: {
         crumbs: [PROJECT_CRUMB],
         title: 'Переменные',
@@ -182,6 +193,8 @@ describe('урок программы — три аудитории', () => {
     for (const step of steps) expect('title' in step).toBe(false);
     expect(callsOf(kit, 'getStreamLessonSteps')).toEqual([]);
     expect(actionNames(screen)).not.toContain('openStep');
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(actionNames(screen)).not.toContain('toCurrent');
   });
 });
 
@@ -328,5 +341,68 @@ describe('урок программы — края', () => {
       status: 'refused',
       refusal: { code: 'ACCESS_DENIED' },
     });
+  });
+});
+
+describe('урок программы — «К текущему шагу»', () => {
+  test('студент: действие есть, переход — на текущий шаг дерева с потоком, проектом и уроком', async () => {
+    const { screen } = await openAs('student');
+
+    expect(actionNames(screen)).toContain('toCurrent');
+    expect(
+      await screen.act({ action: 'toCurrent', revision: 1, trace }),
+    ).toEqual(
+      movedTo('programStep', {
+        streamId: STREAM,
+        projectId: projectId(1),
+        lessonId: lessonId(1),
+        stepId: stepId(2),
+      }),
+    );
+  });
+
+  test('урок 2 (текущий шаг в уроке 1): кнопка есть и ведёт на текущий шаг, а не на шаг этого урока', async () => {
+    const { screen } = await openAs('student', 1, 2);
+
+    expect(screen.view().data).toMatchObject({ currentStep: CURRENT_STEP });
+    expect(actionNames(screen)).toContain('toCurrent');
+  });
+
+  test('нет текущего шага (программа пройдена): currentStep в данных нет, кнопки нет', async () => {
+    const kit = programWorld('student').withTree(FINISHED_TREE).kit();
+
+    const screen = await openIn(kit, 'student', 1, 1);
+
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(actionNames(screen)).not.toContain('toCurrent');
+  });
+
+  test('запись закрыта (ушёл): статусы шагов по дереву читаются, currentStep и кнопки нет', async () => {
+    const kit = programWorld('student')
+      .withRecord(STUDENT, STREAM, 'closed')
+      .kit();
+
+    const screen = await openIn(kit, 'student', 1, 1);
+
+    expect(screen.view().data).toMatchObject({
+      lesson: {
+        steps: [
+          { stepId: stepId(1), status: 'completed' },
+          { stepId: stepId(2), status: 'current' },
+          { stepId: stepId(3), status: 'locked' },
+        ],
+      },
+    });
+    expect(screen.view().data).not.toHaveProperty('currentStep');
+    expect(actionNames(screen)).not.toContain('toCurrent');
+  });
+
+  test('урока нет в снимке (устаревший адрес): у студента данных урока нет, а «К текущему шагу» остаётся', async () => {
+    const { screen } = await openAs('student', 1, 3);
+
+    expect(screen.view().data).toStrictEqual({ currentStep: CURRENT_STEP });
+    expect(actionNames(screen)).toEqual(
+      expect.arrayContaining(['toCurrent', 'toProgram']),
+    );
   });
 });
