@@ -27,7 +27,7 @@
 
 ## Фаза 1: UX и домен занятия
 
-- [ ] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.14.2` / `dmg-core` `0.11.1`; числа — в `summary.md`
+- [x] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.14.2` / `dmg-core` `0.11.1`; числа — в `summary.md`
 - [ ] Task: Путь человека (`dmg-ux` Sonnet) — «Начал / Закончил», кнопки ФР-1…ФР-12, напоминания и возврат по `docs/ux.md`; результат — `slices/f1-ux.md`; приёмка — Opus, расхождения с spec — Нурболату
 - [ ] Task: s0 (flash) — вызовы `completeStep` / `creditStep` (`StepCompletionDcs`, UC, экран, тесты), `findStudying` и репозиторий записей, места, читающие `steps[].completedAt` и `lastActivityAt`, тесты состава `StudentErrors` / `StudentEvents`, поведение `scheduled-job-runner` при перекрытии `interval`
 - [ ] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`) — состав занятия, UC, ошибки, три события, Job и запрос «записи с открытым занятием», метод «восстановить занятия» для миграции; приёмка — Opus
