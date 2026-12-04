@@ -1,0 +1,442 @@
+import { expect } from 'bun:test';
+import {
+  type ContentSnapshot,
+  StepErrors,
+  type StepView,
+} from '@u7-scl/domain/course/contract';
+import {
+  GetActiveStudentUcDef,
+  GetStreamLessonStepsUcDef,
+  GetStreamStepUcDef,
+  GetStreamUcDef,
+  GetStudentProgressUcDef,
+  type NavigationTree,
+  StreamErrors,
+  type StreamWithRights,
+  StudentErrors,
+} from '@u7-scl/domain/stream/contract';
+import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
+import { RuntimeKit } from 'dmg-ui/testing/fixtures';
+import { LearningTestSet } from './learning-test-set.test-kit';
+
+// Мир тестов кода экранов программы: что отвечают чтения потока, живой записи
+// студента, дерева прогресса и шагов. Права и аудитория приходят из ответов
+// `getStream`/`getActiveStudent` как есть — тест их не вычисляет. Имена и
+// тексты вымышленные.
+
+/** Зритель, ментор и модуль мира. */
+export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
+export const MENTOR = '00000000-0000-4000-8000-0000000a0002';
+export const MODULE = '00000000-0000-4000-8000-0000000a0101';
+
+/** Идентификатор потока по номеру. */
+export const streamId = (n: number): string =>
+  `00000000-0000-4000-8000-0000000b${String(n).padStart(4, '0')}`;
+
+/** Старт потоков мира: 01.10.2026 05:00 UTC. */
+export const START = Date.UTC(2026, 9, 1, 5);
+
+/** День школы (Asia/Oral, UTC+5) у `START`: его отдаёт `getStream`, карточка и форма берут день из него. */
+export const START_DAY = '2026-10-01';
+
+const T0 = Date.UTC(2026, 7, 26, 10);
+
+/** Поток мира: набор, права зрителя (никаких), модуль и ментор мира. */
+export const streamOf = (
+  n: number,
+  extra: Partial<StreamWithRights> = {},
+): StreamWithRights => ({
+  uuid: streamId(n),
+  schoolId: '00000000-0000-4000-8000-0000000a0201',
+  mentorId: MENTOR,
+  moduleId: MODULE,
+  title: `Поток ${n}`,
+  description: `Описание потока ${n}`,
+  startDate: START,
+  startDay: START_DAY,
+  startTime: '19:00 (UTC+5)',
+  status: 'enrollment',
+  contentSnapshot: [],
+  requiresEnrollmentKey: false,
+  canManage: false,
+  canActivate: false,
+  canComplete: false,
+  canArchive: false,
+  canEditDescription: false,
+  canEditEnrollment: false,
+  isEnrolling: true,
+  createdAt: T0,
+  updatedAt: T0,
+  version: 1,
+  ...extra,
+});
+
+/** Отказ UC на проводе. */
+export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
+
+/** Контекст рендера с субъектом `uuid`: экран читает `context.subject.uuid`. */
+export const subjectContext = (uuid: string = VIEWER) => ({
+  subject: { uuid, hasRole: () => false },
+});
+
+/** Ожидаемый исход «перешёл на экран `screen` с этими параметрами». */
+export const movedTo = (screen: string, params: Record<string, unknown>) => ({
+  kind: 'moved' as const,
+  address: { screen: expect.stringMatching(new RegExp(`/${screen}$`)), params },
+});
+
+/** Идентификатор узла программы: `kind` — группа, `n` — номер. */
+const programUuid = (kind: string, n: number): string =>
+  `00000000-0000-4000-8000-${kind}${String(n).padStart(4, '0')}`;
+
+export const projectId = (n: number): string => programUuid('000000f1', n);
+export const lessonId = (n: number): string => programUuid('000000f2', n);
+export const stepId = (n: number): string => programUuid('000000f3', n);
+
+/** Запись студента мира — одна на всех, её `uuid` ключ дерева прогресса. */
+export const STUDENT_RECORD = '00000000-0000-4000-8000-0000000e0001';
+
+/** Студент потока программы и посторонний (учится в другом потоке). */
+export const STUDENT = '00000000-0000-4000-8000-0000000a0003';
+export const OUTSIDER = '00000000-0000-4000-8000-0000000a0004';
+
+/**
+ * Снимок программы: проект 1 «Основы» (урок 1 «Переменные» — шаги 1–3, урок 2
+ * «Функции» — шаг 4) и проект 2 «Массивы» (урок 3 «Методы» — шаг 5).
+ * Названия с декором и префиксами: код чистит их сам.
+ */
+export const PROGRAM_SNAPSHOT: ContentSnapshot = [
+  {
+    projectId: projectId(1),
+    projectTitle: '🚀 Проект: Основы JavaScript',
+    lessons: [
+      {
+        lessonId: lessonId(1),
+        lessonTitle: 'Урок: Переменные',
+        stepIds: [stepId(1), stepId(2), stepId(3)],
+      },
+      {
+        lessonId: lessonId(2),
+        lessonTitle: 'Функции',
+        stepIds: [stepId(4)],
+      },
+    ],
+  },
+  {
+    projectId: projectId(2),
+    projectTitle: 'Массивы',
+    lessons: [
+      { lessonId: lessonId(3), lessonTitle: 'Методы', stepIds: [stepId(5)] },
+    ],
+  },
+];
+
+type StepSeed = {
+  readonly title: string;
+  readonly status: 'draft' | 'published' | 'archived';
+  readonly body:
+    | { readonly kind: 'text'; readonly text: string }
+    | { readonly kind: 'code'; readonly code: string }
+    | { readonly kind: 'file'; readonly name: string };
+};
+
+/** Шаги мира по номеру (`stepId(n)`). */
+export const PROGRAM_STEPS: Readonly<Record<number, StepSeed>> = {
+  1: {
+    title: 'Что такое переменная',
+    status: 'published',
+    body: {
+      kind: 'text',
+      text: '# Переменные\n\nИспользуй `let` и **const**.',
+    },
+  },
+  2: {
+    title: 'Шаг 2: Объявление',
+    status: 'published',
+    body: { kind: 'code', code: 'let a = 1;\nconst b = 2;' },
+  },
+  3: {
+    title: '🚧 Задание',
+    status: 'draft',
+    body: { kind: 'file', name: 'task.pdf' },
+  },
+  4: {
+    title: 'Стрелочные функции',
+    status: 'archived',
+    body: { kind: 'text', text: 'Тело четвёртого шага.' },
+  },
+  5: {
+    title: 'Map и filter',
+    status: 'published',
+    body: { kind: 'text', text: 'Тело пятого шага.' },
+  },
+};
+
+const stepView = (n: number): StepView => {
+  const seed = PROGRAM_STEPS[n];
+  if (seed === undefined) throw new Error(`нет шага ${n} в мире`);
+  const base = {
+    uuid: stepId(n),
+    moduleId: MODULE,
+    description: seed.title,
+    status: seed.status,
+    createdAt: T0,
+    updatedAt: T0,
+    version: 1,
+  };
+  if (seed.body.kind === 'text') {
+    return { ...base, kind: 'text', content: seed.body.text };
+  }
+  if (seed.body.kind === 'code') {
+    return {
+      ...base,
+      kind: 'code',
+      content: '',
+      code: seed.body.code,
+      language: 'js',
+    };
+  }
+  return {
+    ...base,
+    kind: 'file',
+    content: '',
+    file: {
+      uuid: programUuid('000000f4', n),
+      name: seed.body.name,
+      mimeType: 'application/pdf',
+      size: 10,
+    },
+  };
+};
+
+/**
+ * Дерево прогресса студента потока программы: шаг 1 пройден, шаг 2 текущий,
+ * шаг 3 и всё дальше закрыто. Проект 1 идёт (0 из 2 уроков пройдено), урок 1
+ * идёт (1 из 3 шагов).
+ */
+export const PROGRAM_TREE: NavigationTree = {
+  projects: [
+    {
+      projectId: projectId(1),
+      title: '🚀 Проект: Основы JavaScript',
+      status: 'current',
+      completedLessons: 0,
+      totalLessons: 2,
+      lessons: [
+        {
+          lessonId: lessonId(1),
+          title: 'Урок: Переменные',
+          status: 'current',
+          completedSteps: 1,
+          totalSteps: 3,
+          steps: [
+            { stepId: stepId(1), status: 'completed', index: 1 },
+            { stepId: stepId(2), status: 'current', index: 2 },
+            { stepId: stepId(3), status: 'locked', index: 3 },
+          ],
+        },
+        {
+          lessonId: lessonId(2),
+          title: 'Функции',
+          status: 'locked',
+          completedSteps: 0,
+          totalSteps: 1,
+          steps: [{ stepId: stepId(4), status: 'locked', index: 1 }],
+        },
+      ],
+    },
+    {
+      projectId: projectId(2),
+      title: 'Массивы',
+      status: 'locked',
+      completedLessons: 0,
+      totalLessons: 1,
+      lessons: [
+        {
+          lessonId: lessonId(3),
+          title: 'Методы',
+          status: 'locked',
+          completedSteps: 0,
+          totalSteps: 1,
+          steps: [{ stepId: stepId(5), status: 'locked', index: 1 }],
+        },
+      ],
+    },
+  ],
+};
+
+export class LearningWorld {
+  readonly streams = new Map<string, StreamWithRights>();
+  readonly active = new Map<string, string>();
+  /** Дерево прогресса записи студента; нет — `getStudentProgress` отказывает. */
+  tree: NavigationTree | undefined;
+  /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
+  progressGone = false;
+  /** Шаги потока программы: есть — `getStreamLessonSteps`/`getStreamStep` отвечают. */
+  program = false;
+  /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
+  readonly refusedSteps = new Set<string>();
+
+  /** Поток: свойства — как в ответе `getStream`. */
+  withStream(stream: StreamWithRights): this {
+    this.streams.set(stream.uuid, stream);
+    return this;
+  }
+
+  /** Живая запись человека в потоке. */
+  withActive(userId: string, id: string): this {
+    this.active.set(userId, id);
+    return this;
+  }
+
+  /** Дерево прогресса записи студента (её `uuid` — `STUDENT_RECORD`). */
+  withTree(tree: NavigationTree = PROGRAM_TREE): this {
+    this.tree = tree;
+    return this;
+  }
+
+  /** Ответ без `progress`: запись есть, а потока, по чьему снимку он считается, нет. */
+  withProgressGone(): this {
+    this.progressGone = true;
+    return this;
+  }
+
+  /** Поток программы: снимок `PROGRAM_SNAPSHOT`, шаги и тела — `PROGRAM_STEPS`. */
+  withProgram(extra: Partial<StreamWithRights> = {}): this {
+    this.program = true;
+    return this.withStream(
+      streamOf(1, { contentSnapshot: PROGRAM_SNAPSHOT, ...extra }),
+    );
+  }
+
+  /** Чтение тела шага `n` отвечает отказом (после того, как шаг найден). */
+  withRefusedStep(n: number): this {
+    this.refusedSteps.add(stepId(n));
+    return this;
+  }
+
+  /** Набор программы с кодом и мир, отвечающий на чтения. */
+  kit(): RuntimeKit {
+    const kit = new RuntimeKit(LearningTestSet.codes());
+    this.answerActive(kit);
+    this.answerProgram(kit);
+    return kit;
+  }
+
+  private answerActive(kit: RuntimeKit): void {
+    kit.ucs.answer(GetStreamUcDef, (call) => {
+      const id = (call.input as { streamId: string }).streamId;
+      const stream = this.streams.get(id);
+      return stream === undefined
+        ? refuse(StreamErrors.NOT_FOUND.make({ streamId: id }))
+        : ok(stream);
+    });
+    kit.ucs.answer(GetActiveStudentUcDef, (call) => {
+      const userId = (call.input as { userId: string }).userId;
+      const id = this.active.get(userId);
+      if (id === undefined) return ok({});
+      const stream = this.streams.get(id);
+      return ok({
+        student: this.student(userId, id),
+        ...(stream === undefined ? {} : { stream }),
+      });
+    });
+  }
+
+  private answerProgram(kit: RuntimeKit): void {
+    kit.ucs.answer(GetStudentProgressUcDef, (call) => {
+      const id = (call.input as { studentId: string }).studentId;
+      if (this.tree === undefined || id !== STUDENT_RECORD) {
+        return refuse(StudentErrors.NOT_FOUND.make());
+      }
+      const [userId = STUDENT, streamKey = ''] = [...this.active][0] ?? [];
+      const student = this.student(userId, streamKey);
+      if (this.progressGone) return ok({ student });
+      return ok({ student, progress: { tree: this.tree } });
+    });
+    kit.ucs.answer(GetStreamLessonStepsUcDef, (call) => {
+      const input = call.input as { lessonIds: readonly string[] };
+      const byLesson: Record<
+        string,
+        { uuid: string; description: string; status: string }[]
+      > = {};
+      for (const item of PROGRAM_SNAPSHOT.flatMap((p) => p.lessons)) {
+        if (!input.lessonIds.includes(item.lessonId)) continue;
+        byLesson[item.lessonId] = item.stepIds.map((id) => {
+          const n = Number(id.slice(-4));
+          const seed = PROGRAM_STEPS[n];
+          return {
+            uuid: id,
+            description: seed?.title ?? '',
+            status: seed?.status ?? 'published',
+          };
+        });
+      }
+      return ok(byLesson);
+    });
+    kit.ucs.answer(GetStreamStepUcDef, (call) => {
+      const id = (call.input as { stepId: string }).stepId;
+      if (this.refusedSteps.has(id)) {
+        return refuse(
+          CoreErrors.ACCESS_DENIED.make({
+            rule: 'canReadStep',
+            denyMessage: 'Нет',
+          }),
+        );
+      }
+      const n = Number(id.slice(-4));
+      return PROGRAM_STEPS[n] === undefined
+        ? refuse(StepErrors.NOT_FOUND.make({ stepId: id }))
+        : ok(stepView(n));
+    });
+  }
+
+  private student(userId: string, id: string) {
+    return {
+      uuid: STUDENT_RECORD,
+      streamId: id,
+      userId,
+      enrolledAt: T0,
+      status: 'active' as const,
+      currentStepId: '00000000-0000-4000-8000-0000000e0002',
+      steps: [],
+      createdAt: T0,
+      updatedAt: T0,
+      version: 1,
+      outcome: { category: 'in_progress' as const, signs: [] },
+      inProgress: true,
+      enrolled: false,
+      neverStarted: false,
+      passed: false,
+    };
+  }
+}
+
+/** Аудитория программы: ментор потока, его студент, гость и посторонний. */
+export type ProgramAudience = 'mentor' | 'student' | 'guest' | 'outsider';
+
+/** Субъект каждой аудитории; посторонний учится в потоке 2, а не в потоке 1. */
+export const PROGRAM_SUBJECTS: Readonly<Record<ProgramAudience, string>> = {
+  mentor: MENTOR,
+  student: STUDENT,
+  guest: VIEWER,
+  outsider: OUTSIDER,
+};
+
+/**
+ * Мир программы потока 1 для аудитории: у ментора права управления, у студента
+ * живая запись с деревом `PROGRAM_TREE`, гость и посторонний — без записи
+ * в этом потоке. Возвращает мир — его можно донастроить до `kit()`.
+ */
+export const programWorld = (audience: ProgramAudience): LearningWorld => {
+  const world = new LearningWorld().withProgram(
+    audience === 'mentor' ? { canManage: true } : {},
+  );
+  if (audience === 'student') {
+    world.withActive(STUDENT, streamId(1)).withTree();
+  }
+  if (audience === 'outsider') {
+    world.withStream(streamOf(2)).withActive(OUTSIDER, streamId(2));
+  }
+  return world;
+};

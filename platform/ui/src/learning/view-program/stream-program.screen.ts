@@ -6,6 +6,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 import { ProgramProjectRow } from '../shared/program-data';
 import {
   PROGRAM_STREAM,
@@ -14,7 +15,6 @@ import {
   PROJECT_PATTERNS,
 } from '../shared/program-examples';
 import { ProgramProjectScreenDef } from './program-project.screen';
-import { StreamCardScreenDef } from './stream-card.screen';
 
 /** Строки проектов для ментора и гостя: число уроков, статусов нет. */
 const COUNTED_PROJECTS = [

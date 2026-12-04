@@ -1,4 +1,5 @@
 import {
+  LearningUiModuleDef,
   OpenSchoolUiSetDef,
   PeerReviewUiModuleDef,
   StreamsUiModuleDef,
@@ -14,8 +15,8 @@ import { streamsCodes } from './streams-codes';
 
 /**
  * Набор `streams` под именем и приложением полного набора: тесты кода экранов
- * не зависят от прочих модулей (UI-06). Переход карточки на отзывы потока
- * ведёт в чужой модуль, поэтому в наборе и он — с пустым реестром: код чужого
+ * не зависят от прочих модулей (UI-06). Переходы карточки на отзывы потока
+ * и программу ведут в чужие модули, поэтому в наборе и они — с пустым реестром: код чужого
  * экрана в тесте не открывается, адрес перехода — открывается.
  */
 export class StreamsTestSet {
@@ -24,7 +25,7 @@ export class StreamsTestSet {
     label: 'UI платформы',
     description: 'Набор потоков и отзывов для тестов кода потоков.',
     app: OpenSchoolUiSetDef.app,
-    modules: [StreamsUiModuleDef, PeerReviewUiModuleDef],
+    modules: [StreamsUiModuleDef, PeerReviewUiModuleDef, LearningUiModuleDef],
   });
 
   private constructor() {}
@@ -34,6 +35,7 @@ export class StreamsTestSet {
     return AppCodeLoaders.ofSet(StreamsTestSet.SET, [
       streamsCodes(),
       StreamsTestSet.foreign(PeerReviewUiModuleDef),
+      StreamsTestSet.foreign(LearningUiModuleDef),
     ]);
   }
 

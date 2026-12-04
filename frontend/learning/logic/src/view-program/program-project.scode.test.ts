@@ -11,7 +11,7 @@ import {
   projectId,
   streamId,
   subjectContext,
-} from '../streams-world.test-kit';
+} from '../learning-world.test-kit';
 
 // Код проекта программы: уроки проекта — из снимка потока; аудитория — как на
 // корне (DOM-18); студенту статусы и (c/t) — из дерева, сопоставленного по id.

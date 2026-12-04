@@ -12,13 +12,13 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import type { LearningSubject } from '../shared/learning-subject';
 import {
   type ProgramSnapshotLesson,
   ProgramSource,
 } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
 import type { ProgramTree } from '../shared/program-tree';
-import type { StreamsSubject } from '../shared/streams-subject';
 
 type Project = typeof ProgramProjectScreenDef;
 type ProjectData = DataOf<Project>;
@@ -36,9 +36,9 @@ type LessonRow = ProjectCard['lessons'][number];
  */
 export class ProgramProjectScreenCode extends ScreenCode<
   Project,
-  StreamsSubject
+  LearningSubject
 > {
-  override readonly actions: Partial<ActionSteps<Project, StreamsSubject>> = {
+  override readonly actions: Partial<ActionSteps<Project, LearningSubject>> = {
     openLesson: {
       done: ({ params, input }) =>
         ProgramLessonScreenDef.at({
@@ -74,7 +74,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
   };
 
   override readonly availability: Partial<
-    AvailabilityFns<Project, StreamsSubject>
+    AvailabilityFns<Project, LearningSubject>
   > = {
     openLesson: ({ data }) => Visible.when(data.project !== undefined),
     prev: ({ data }) => Visible.when(data.project?.place.prevId !== undefined),
@@ -86,7 +86,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
     params,
     read,
     context,
-  }: LoadContext<Project, StreamsSubject>): Promise<
+  }: LoadContext<Project, LearningSubject>): Promise<
     Result<ProjectData, DomainError>
   > {
     const source = await ProgramSource.read(

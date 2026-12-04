@@ -19,6 +19,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamProgramScreenDef } from '../../learning/view-program/stream-program.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
@@ -38,7 +39,6 @@ import {
 } from '../shared/stream-form';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
-import { StreamProgramScreenDef } from './stream-program.screen';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
 const OTHER_STREAM = 'e1a2b3c4-5555-4a5b-8c6d-7e8f90a1b205';

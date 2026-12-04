@@ -1,4 +1,5 @@
 import { coursesCodes } from '@u7-scl/fe-courses';
+import { learningCodes } from '@u7-scl/fe-learning';
 import { peerReviewCodes } from '@u7-scl/fe-peer-review';
 import { SchoolCodes, type SchoolFacts } from '@u7-scl/fe-school';
 import { streamsCodes } from '@u7-scl/fe-streams';
@@ -31,6 +32,7 @@ export class OpenSchoolBotCodes {
       SchoolCodes.of(facts),
       coursesCodes(),
       streamsCodes(),
+      learningCodes(),
       peerReviewCodes(),
     ];
   }

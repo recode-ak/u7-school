@@ -11,9 +11,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import type { LearningSubject } from '../shared/learning-subject';
 import { ProgramSource } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
-import type { StreamsSubject } from '../shared/streams-subject';
 
 type Program = typeof StreamProgramScreenDef;
 type ProgramData = DataOf<Program>;
@@ -29,9 +29,9 @@ type ProgramRow = ProgramData['projects'][number];
  */
 export class StreamProgramScreenCode extends ScreenCode<
   Program,
-  StreamsSubject
+  LearningSubject
 > {
-  override readonly actions: Partial<ActionSteps<Program, StreamsSubject>> = {
+  override readonly actions: Partial<ActionSteps<Program, LearningSubject>> = {
     openProject: {
       done: ({ params, input }) =>
         ProgramProjectScreenDef.at({
@@ -49,7 +49,7 @@ export class StreamProgramScreenCode extends ScreenCode<
     params,
     read,
     context,
-  }: LoadContext<Program, StreamsSubject>): Promise<
+  }: LoadContext<Program, LearningSubject>): Promise<
     Result<ProgramData, DomainError>
   > {
     const source = await ProgramSource.read(

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { StreamProgramScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  LearningWorld,
   movedTo,
   OUTSIDER,
   PROGRAM_SUBJECTS,
@@ -10,12 +11,11 @@ import {
   projectId,
   STUDENT,
   STUDENT_RECORD,
-  StreamsWorld,
   streamId,
   streamOf,
   subjectContext,
   VIEWER,
-} from '../streams-world.test-kit';
+} from '../learning-world.test-kit';
 
 // Код корня программы: проекты — из снимка потока, аудитория — из ответов
 // `getStream` (`canManage`) и `getActiveStudent` (DOM-18, D-72); студенту
@@ -111,7 +111,7 @@ describe('программа модуля — три аудитории', () => 
 
 describe('программа модуля — края', () => {
   test('пустой снимок — проектов нет', async () => {
-    const kit = new StreamsWorld()
+    const kit = new LearningWorld()
       .withStream(streamOf(1, { contentSnapshot: [] }))
       .kit();
 
@@ -131,7 +131,7 @@ describe('программа модуля — края', () => {
   });
 
   test('отказ getStudentProgress у студента потока — экран закрыт его кодом, а не пустым списком', async () => {
-    const kit = new StreamsWorld()
+    const kit = new LearningWorld()
       .withProgram()
       .withActive(STUDENT, STREAM)
       .kit();
@@ -203,7 +203,7 @@ describe('программа модуля — длинная программа'
   }));
 
   test('24 проекта — все строкой на экране: список не режется и не листается', async () => {
-    const kit = new StreamsWorld()
+    const kit = new LearningWorld()
       .withStream(streamOf(1, { contentSnapshot: LONG_SNAPSHOT }))
       .kit();
 

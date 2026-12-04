@@ -11,10 +11,10 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import type { LearningSubject } from '../shared/learning-subject';
 import { ProgramSource } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
 import type { ProgramTree } from '../shared/program-tree';
-import type { StreamsSubject } from '../shared/streams-subject';
 
 type Step = typeof ProgramStepScreenDef;
 type StepData = DataOf<Step>;
@@ -34,8 +34,8 @@ const MAX_CRUMB_LENGTH = 34;
  *
  * @see ./program-step.scode.test.ts
  */
-export class ProgramStepScreenCode extends ScreenCode<Step, StreamsSubject> {
-  override readonly actions: Partial<ActionSteps<Step, StreamsSubject>> = {
+export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
+  override readonly actions: Partial<ActionSteps<Step, LearningSubject>> = {
     prev: {
       done: ({ params, data }) =>
         ProgramStepScreenDef.at({
@@ -67,7 +67,7 @@ export class ProgramStepScreenCode extends ScreenCode<Step, StreamsSubject> {
   };
 
   override readonly availability: Partial<
-    AvailabilityFns<Step, StreamsSubject>
+    AvailabilityFns<Step, LearningSubject>
   > = {
     prev: ({ data }) => Visible.when(data.step?.place.prevId !== undefined),
     next: ({ data }) => Visible.when(data.step?.place.nextId !== undefined),
@@ -78,7 +78,7 @@ export class ProgramStepScreenCode extends ScreenCode<Step, StreamsSubject> {
     params,
     read,
     context,
-  }: LoadContext<Step, StreamsSubject>): Promise<
+  }: LoadContext<Step, LearningSubject>): Promise<
     Result<StepData, DomainError>
   > {
     const source = await ProgramSource.read(

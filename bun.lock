@@ -128,6 +128,26 @@
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.1",
       },
     },
+    "frontend/learning/chat": {
+      "name": "@u7-scl/fe-learning-chat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.1",
+      },
+    },
+    "frontend/learning/logic": {
+      "name": "@u7-scl/fe-learning",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/fe-app": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.11.1",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.1",
+      },
+    },
     "frontend/peer-review/chat": {
       "name": "@u7-scl/fe-peer-review-chat",
       "version": "0.1.0",
@@ -242,6 +262,8 @@
         "@u7-scl/domain": "workspace:*",
         "@u7-scl/fe-courses": "workspace:*",
         "@u7-scl/fe-courses-chat": "workspace:*",
+        "@u7-scl/fe-learning": "workspace:*",
+        "@u7-scl/fe-learning-chat": "workspace:*",
         "@u7-scl/fe-peer-review": "workspace:*",
         "@u7-scl/fe-peer-review-chat": "workspace:*",
         "@u7-scl/fe-school": "workspace:*",
@@ -364,6 +386,10 @@
     "@u7-scl/fe-courses": ["@u7-scl/fe-courses@workspace:frontend/courses/logic"],
 
     "@u7-scl/fe-courses-chat": ["@u7-scl/fe-courses-chat@workspace:frontend/courses/chat"],
+
+    "@u7-scl/fe-learning": ["@u7-scl/fe-learning@workspace:frontend/learning/logic"],
+
+    "@u7-scl/fe-learning-chat": ["@u7-scl/fe-learning-chat@workspace:frontend/learning/chat"],
 
     "@u7-scl/fe-peer-review": ["@u7-scl/fe-peer-review@workspace:frontend/peer-review/logic"],
 

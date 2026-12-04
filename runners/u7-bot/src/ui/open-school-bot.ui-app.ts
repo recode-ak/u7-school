@@ -12,6 +12,7 @@ import {
   GroupJoinRequestNotificationDef,
   ManageStreamStoryDef,
   MentorInvitedNotificationDef,
+  MyStudyStoryDef,
   NewStreamStoryDef,
   OpenSchoolUiSetDef,
   ReadScopeReviewsStoryDef,
@@ -28,9 +29,11 @@ import {
   StudentGroupSetupNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
+  StudyHubScreenDef,
   StudyStalledNotificationDef,
   SubjectInvitedNotificationDef,
   TopicRemovalSoonNotificationDef,
+  ViewProgramStoryDef,
   ViewStreamStoryDef,
   WishConfirmedNotificationDef,
   WishCourseStoryDef,
@@ -57,6 +60,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     WishModuleStoryDef,
     EnrollInStreamStoryDef,
     ViewStreamStoryDef,
+    ViewProgramStoryDef,
     ManageStreamStoryDef,
     NewStreamStoryDef,
     DecideGroupJoinStoryDef,
@@ -65,6 +69,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     WriteReviewsStoryDef,
     ReadScopeReviewsStoryDef,
     ChooseNextStoryDef,
+    MyStudyStoryDef,
   ],
   notifications: [
     WishInvitedNotificationDef,
@@ -103,6 +108,11 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
       description:
         'Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`.',
       address: CourseCardScreenDef.at({}),
+    },
+    study: {
+      label: 'Моя учёба',
+      description: 'Хаб учёбы студента (заготовка Ф1).',
+      address: StudyHubScreenDef.at({}),
     },
   },
 });

@@ -5,9 +5,6 @@ import {
   GroupJoinRequestNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
-  ProgramLessonScreenDef,
-  ProgramProjectScreenDef,
-  ProgramStepScreenDef,
   RemoveCandidateScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
@@ -19,7 +16,6 @@ import {
   StreamLeftScreenDef,
   StreamModulePickScreenDef,
   StreamNextScreenDef,
-  StreamProgramScreenDef,
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
   StreamTopicWelcomeNotificationDef,
@@ -57,34 +53,6 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./view-stream/stream-details.scode')
         ).StreamDetailsScreenCode(),
-    ),
-    CodeLoader.screen(
-      StreamProgramScreenDef,
-      async () =>
-        new (
-          await import('./view-stream/stream-program.scode')
-        ).StreamProgramScreenCode(),
-    ),
-    CodeLoader.screen(
-      ProgramProjectScreenDef,
-      async () =>
-        new (
-          await import('./view-stream/program-project.scode')
-        ).ProgramProjectScreenCode(),
-    ),
-    CodeLoader.screen(
-      ProgramLessonScreenDef,
-      async () =>
-        new (
-          await import('./view-stream/program-lesson.scode')
-        ).ProgramLessonScreenCode(),
-    ),
-    CodeLoader.screen(
-      ProgramStepScreenDef,
-      async () =>
-        new (
-          await import('./view-stream/program-step.scode')
-        ).ProgramStepScreenCode(),
     ),
     CodeLoader.screen(
       StreamEnrollScreenDef,

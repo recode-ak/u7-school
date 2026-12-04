@@ -30,13 +30,9 @@ import { ReviewOutsidersStoryDef } from './review-outsiders/review-outsiders.sto
 import { GroupJoinRequestNotificationDef } from './student-group/group-join-request.notification';
 import { StudentGroupOutsiderNotificationDef } from './student-group/student-group-outsider.notification';
 import { StudentGroupSetupNotificationDef } from './student-group/student-group-setup.notification';
-import { ProgramLessonScreenDef } from './view-stream/program-lesson.screen';
-import { ProgramProjectScreenDef } from './view-stream/program-project.screen';
-import { ProgramStepScreenDef } from './view-stream/program-step.screen';
 import { StreamCardScreenDef } from './view-stream/stream-card.screen';
 import { StreamDetailsScreenDef } from './view-stream/stream-details.screen';
 import { StreamLeftScreenDef } from './view-stream/stream-left.screen';
-import { StreamProgramScreenDef } from './view-stream/stream-program.screen';
 import { ViewStreamStoryDef } from './view-stream/view-stream.story';
 // gen:imports
 
@@ -50,10 +46,6 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamCatalogScreenDef,
     StreamCardScreenDef,
     StreamDetailsScreenDef,
-    StreamProgramScreenDef,
-    ProgramProjectScreenDef,
-    ProgramLessonScreenDef,
-    ProgramStepScreenDef,
     StreamEnrollScreenDef,
     StreamEnrolledScreenDef,
     StreamLeftScreenDef,

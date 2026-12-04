@@ -14,10 +14,10 @@ import {
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
+import type { LearningSubject } from '../shared/learning-subject';
 import { ProgramSource } from '../shared/program-source';
 import { ProgramTitle } from '../shared/program-title';
 import type { ProgramTree } from '../shared/program-tree';
-import type { StreamsSubject } from '../shared/streams-subject';
 
 type Lesson = typeof ProgramLessonScreenDef;
 type LessonData = DataOf<Lesson>;
@@ -45,9 +45,9 @@ const MAX_CRUMB_LENGTH = 34;
  */
 export class ProgramLessonScreenCode extends ScreenCode<
   Lesson,
-  StreamsSubject
+  LearningSubject
 > {
-  override readonly actions: Partial<ActionSteps<Lesson, StreamsSubject>> = {
+  override readonly actions: Partial<ActionSteps<Lesson, LearningSubject>> = {
     openStep: {
       done: ({ params, input }) =>
         ProgramStepScreenDef.at({
@@ -86,7 +86,7 @@ export class ProgramLessonScreenCode extends ScreenCode<
   };
 
   override readonly availability: Partial<
-    AvailabilityFns<Lesson, StreamsSubject>
+    AvailabilityFns<Lesson, LearningSubject>
   > = {
     openStep: ({ data }) =>
       Visible.when((data.lesson?.openSteps.length ?? 0) > 0),
@@ -99,7 +99,7 @@ export class ProgramLessonScreenCode extends ScreenCode<
     params,
     read,
     context,
-  }: LoadContext<Lesson, StreamsSubject>): Promise<
+  }: LoadContext<Lesson, LearningSubject>): Promise<
     Result<LessonData, DomainError>
   > {
     const source = await ProgramSource.read(

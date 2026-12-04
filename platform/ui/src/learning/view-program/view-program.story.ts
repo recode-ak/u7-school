@@ -1,0 +1,31 @@
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story';
+import { ProgramLessonScreenDef } from './program-lesson.screen';
+import { ProgramProjectScreenDef } from './program-project.screen';
+import { ProgramStepScreenDef } from './program-step.screen';
+import { StreamProgramScreenDef } from './stream-program.screen';
+// gen:imports
+
+/**
+ * Программа модуля потока: проекты, уроки и шаги. Вход — с карточки потока
+ * (`viewStream`), возврат «⬅️ К потоку» — в неё же; потому связь `leads`.
+ */
+export const ViewProgramStoryDef = StoryDef.define({
+  name: 'viewProgram',
+  label: 'Программа модуля',
+  description:
+    'Человек читает программу модуля потока по уровням: проекты, уроки, шаги. Ментор видит тела всех шагов, студент записи — статусы и тела доступных шагов, прочие читатели — только заголовки.',
+  hint: 'Что учат в этом потоке: проекты, уроки и шаги модуля',
+  callers: ['user'],
+  goal: 'чтобы понять, что и в каком порядке изучается в потоке, и пройти шаги',
+  start: StreamProgramScreenDef,
+  screens: [
+    StreamProgramScreenDef,
+    ProgramProjectScreenDef,
+    ProgramLessonScreenDef,
+    ProgramStepScreenDef,
+    // gen:screens
+  ],
+  outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef],
+});

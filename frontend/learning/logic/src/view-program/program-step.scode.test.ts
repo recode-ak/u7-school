@@ -11,7 +11,7 @@ import {
   stepId,
   streamId,
   subjectContext,
-} from '../streams-world.test-kit';
+} from '../learning-world.test-kit';
 
 // Код шага программы: тело читает `getStreamStep` — ментору любой шаг снимка,
 // студенту только шаг не `locked`; гость и закрытый шаг UC не зовут (первый

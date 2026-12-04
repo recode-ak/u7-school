@@ -18,7 +18,7 @@ import {
   stepId,
   streamId,
   subjectContext,
-} from '../streams-world.test-kit';
+} from '../learning-world.test-kit';
 
 // Код урока программы: заголовки шагов — из `getStreamLessonSteps` (только
 // ментору и студенту, гостю — «Шаг N» без вызова); студенту кнопками идут

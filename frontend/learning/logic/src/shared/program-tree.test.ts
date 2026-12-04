@@ -4,11 +4,11 @@ import {
   PROGRAM_TREE,
   projectId,
   stepId,
-} from '../streams-world.test-kit';
+} from '../learning-world.test-kit';
 import { ProgramTree } from './program-tree';
 
-// Дерево прогресса сопоставляется со снимком по id на всех уровнях (приёмка
-// П-4): не нашёл — пусто, а не ошибка — адрес мог устареть.
+// Дерево прогресса сопоставляется со снимком по id на всех уровнях:
+// не нашёл — пусто, а не ошибка — адрес мог устареть.
 
 const tree = ProgramTree.of(PROGRAM_TREE);
 

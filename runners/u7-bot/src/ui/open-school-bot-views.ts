@@ -1,4 +1,5 @@
 import { coursesChatViews } from '@u7-scl/fe-courses-chat';
+import { learningChatViews } from '@u7-scl/fe-learning-chat';
 import { peerReviewChatViews } from '@u7-scl/fe-peer-review-chat';
 import { schoolChatViews } from '@u7-scl/fe-school-chat';
 import { streamsChatViews } from '@u7-scl/fe-streams-chat';
@@ -17,6 +18,7 @@ export class OpenSchoolBotViews {
       coursesChatViews,
       peerReviewChatViews,
       streamsChatViews,
+      learningChatViews,
     ]);
   }
 
@@ -27,6 +29,7 @@ export class OpenSchoolBotViews {
       coursesChatViews,
       peerReviewChatViews,
       streamsChatViews,
+      learningChatViews,
     ]);
   }
 }

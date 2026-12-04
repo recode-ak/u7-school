@@ -1,29 +1,27 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewProgramStoryDef } from '../../learning/view-program/view-program.story';
 import { ReadScopeReviewsStoryDef } from '../../peer-review/read-scope-reviews/read-scope-reviews.story';
 import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
-import { ProgramLessonScreenDef } from './program-lesson.screen';
-import { ProgramProjectScreenDef } from './program-project.screen';
-import { ProgramStepScreenDef } from './program-step.screen';
 import { StreamCardScreenDef } from './stream-card.screen';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
-import { StreamProgramScreenDef } from './stream-program.screen';
 // gen:imports
 
 /**
- * Карточка потока, его детали и программа модуля. Выходы «Студенты», «Мои
+ * Карточка потока и его детали. Программа модуля — соседняя сторис `viewProgram`
+ * (модуль `learning`). Выходы «Студенты», «Мои
  * потоки» и «Главное меню» принимает мост старого механизма — исходы
  * объявлены здесь. Запись, отзывы потока, «Что дальше?» и уход — переходы:
  * «Записаться» ведёт в сторис записи, «Покинуть учёбу» — на экран прощания
  * этой сторис, отзывы — на `readScopeReviews`, выбор выпускника — на
- * `chooseNext`; потому связи `leads`.
+ * `chooseNext`, программа — на `viewProgram`; потому связи `leads`.
  */
 export const ViewStreamStoryDef = StoryDef.define({
   name: 'viewStream',
   label: 'Поток',
   description:
-    'Человек смотрит поток: описание, ментора, старт, студентов, отзывы и программу модуля; записывается, покидает учёбу, читает уроки и шаги программы, а ментор запускает поток, завершает его и отправляет в архив.',
+    'Человек смотрит поток: описание, ментора, старт, студентов, отзывы и программу модуля; записывается, покидает учёбу, переходит к программе, а ментор запускает поток, завершает его и отправляет в архив.',
   hint: 'Узнай о потоке всё и запишись на него',
   callers: ['user'],
   goal: 'чтобы решить, идти ли на поток, или управлять своим потоком',
@@ -31,10 +29,6 @@ export const ViewStreamStoryDef = StoryDef.define({
   screens: [
     StreamCardScreenDef,
     StreamDetailsScreenDef,
-    StreamProgramScreenDef,
-    ProgramProjectScreenDef,
-    ProgramLessonScreenDef,
-    ProgramStepScreenDef,
     StreamLeftScreenDef,
     // gen:screens
   ],
@@ -63,5 +57,6 @@ export const ViewStreamStoryDef = StoryDef.define({
     ReadScopeReviewsStoryDef,
     EnrollInStreamStoryDef,
     ChooseNextStoryDef,
+    ViewProgramStoryDef,
   ],
 });

@@ -24,6 +24,7 @@ export const OPEN_SCHOOL_BOT_ENTRY_POINTS: readonly ChatEntryPointSpec[] = [
   { entry: 'start', via: 'command', key: 'start' },
   { entry: 'courses', via: 'link', key: 'courses' },
   { entry: 'newStream', via: 'link', key: 'newStream' },
+  { entry: 'study', via: 'link', key: 'study' },
 ];
 
 /** Язык представлений беседы. */
