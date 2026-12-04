@@ -14,7 +14,7 @@
   "dependencies": {
     "@u7-scl/domain": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.11.1",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.1",
     "valibot": "^1.5.0"
   },
   "exports": {

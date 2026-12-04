@@ -294,13 +294,13 @@ describe('написать отзыв из хаба', () => {
     expect(written[0]?.text).toBe(REVIEW_TEXT);
   });
 
-  test('7. 5 знаков — заметка и вопрос с «След.» и «❌ Отмена»; /cancel при введённом — подтверждение, «Отменить» — «Ввод отменён.» и экран ввода с кнопками, главного меню нет, отзыва нет; затем текст — отзыв сохранён', async () => {
+  test('7. 5 знаков — заметка и вопрос с «След. ▶️» и «❌ Отмена»; /cancel при введённом — подтверждение, «Отменить» — «Ввод отменён.» и экран ввода с кнопками, главного меню нет, отзыва нет; затем текст — отзыв сохранён', async () => {
     await openInput(marina);
 
     await marina.say(SHORT_TEXT);
 
     expect(marina.last().text).toContain('от 10 символов');
-    expect(labelsOfLast(marina)).toEqual(['🚫 След.', '❌ Отмена']);
+    expect(labelsOfLast(marina)).toEqual(['🚫 След. ▶️', '❌ Отмена']);
 
     await marina.say('/cancel');
 
@@ -338,7 +338,7 @@ describe('написать отзыв из хаба', () => {
     await marina.press('Продолжить ввод');
 
     expect(marina.last().text).toContain('от 10 символов');
-    expect(labelsOfLast(marina)).toEqual(['🚫 След.', '❌ Отмена']);
+    expect(labelsOfLast(marina)).toEqual(['🚫 След. ▶️', '❌ Отмена']);
     expect(world.dialogOf(MARINA_TG)?.path).toBe(ANCHOR);
 
     await marina.say(REVIEW_TEXT);
