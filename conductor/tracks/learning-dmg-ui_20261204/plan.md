@@ -44,13 +44,13 @@
 
 - [x] Task: s0 (flash) — агрегат студента `9993f3dc2`, `StepCompletionDcs`, `completeStream`, `wish` (`createModuleWish`, `getModuleEnrollment` для первого модуля), `StudentFate`, `group-bases`, все места `not_advanced`
 - [x] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet `high`) — `slices/f2.md` — формы Д-1…Д-5, UC записей, правило `completeStep`; приёмка — Opus
-- [ ] Task: **Согласование Нурболата** (одним пакетом, без таймаута): Д-1 событие «программа пройдена»; Д-2 имя нового исхода и подписи, `isPassed`/`choosePreference`/допуск по трём исходам; Д-3 реакция `wish` на `nextPreferenceChosen` (D-41), первый модуль, отмена прежнего желания; Д-4/Д-5 одно уведомление при итоге, смена исхода без повтора; UC записей пользователя; `completeStep` — только текущий шаг живой записи
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): три исхода × `isPassed`/`choosePreference`/допуск; последний шаг → событие один раз; `completeStep` на неживой записи и не текущем шаге — отказ; реакция «дальше/повторить → желание без анкеты», смена выбора, первый модуль; UC записей — порядок и чужой `userId`
-- [ ] Task: Реализация — форма Д-2, Д-3 — Opus; события, UC, ER, бэкенд — flash (`dmg-domain-author`, `dmg-api-author`); тест-киты `student-dmg`, `student-fate`, тесты `peer-review`
-- [ ] Task: Данные (`dmg-data-keeper` flash, по фикстурам): чтение старых `not_advanced` без миграции; нужна запись — стоп, расклад, `bun run backup`, согласие
-- [ ] Task: Аудит (`dmg-security-auditor` Opus): `completeStep`, UC записей, желание из реакции, `getStudentByUser` `allowAll`
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`); правки — flash
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Домен завершения и записей' (Protocol in workflow.md)
+- [x] Task: **Согласование Нурболата** (одним пакетом, без таймаута): Д-1 событие «программа пройдена»; Д-2 имя нового исхода и подписи, `isPassed`/`choosePreference`/допуск по трём исходам; Д-3 реакция `wish` на `nextPreferenceChosen` (D-41), первый модуль, отмена прежнего желания; Д-4/Д-5 одно уведомление при итоге, смена исхода без повтора; UC записей пользователя; `completeStep` — только текущий шаг живой записи
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): три исхода × `isPassed`/`choosePreference`/допуск; последний шаг → событие один раз; `completeStep` на неживой записи и не текущем шаге — отказ; реакция «дальше/повторить → желание без анкеты», смена выбора, первый модуль; UC записей — порядок и чужой `userId`
+- [x] Task: Реализация — форма Д-2, Д-3 — Opus; события, UC, ER, бэкенд — flash (`dmg-domain-author`, `dmg-api-author`); тест-киты `student-dmg`, `student-fate`, тесты `peer-review`
+- [x] Task: Данные (`dmg-data-keeper` flash, по фикстурам): чтение старых `not_advanced` без миграции; нужна запись — стоп, расклад, `bun run backup`, согласие
+- [x] Task: Аудит (`dmg-security-auditor` Opus): `completeStep`, UC записей, желание из реакции, `getStudentByUser` `allowAll`
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`); правки — flash
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Домен завершения и записей' (Protocol in workflow.md)
 
 **Приёмка:** ответы согласования — в брифе; тесты агрегата по таблице исходов зелёные; событие «программа пройдена» — один раз; `completeStep` отказывает вне текущего шага живой записи; ER создаёт желание без анкеты, повтор — одно желание; `grep -rn "'not_advanced'"` вне домена и тестов — только места из брифа; миграции нет (или бэкап и согласие); аудит без блокеров; гейт зелёный. Закрывает критерий 6 (домен), часть 10, НФТ аудита.
 

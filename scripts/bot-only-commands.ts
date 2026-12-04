@@ -64,6 +64,11 @@ export class BotOnlyCommands {
 
   /** Событие бота, до которого доходит команда, или `undefined` — команда безопасна. */
   botEventOf(uc: AnyUseCaseDef): string | undefined {
+    return this.botEventsOf(uc)[0];
+  }
+
+  /** Все события бота, до которых доходит команда (в том числе через цепочку реакций). */
+  botEventsOf(uc: AnyUseCaseDef): string[] {
     const reached = new Set(uc.emits.map((e) => e.name));
     let grown = true;
     while (grown) {
@@ -77,6 +82,6 @@ export class BotOnlyCommands {
         }
       }
     }
-    return [...reached].find((name) => this.#botEvents.has(name));
+    return [...reached].filter((name) => this.#botEvents.has(name));
   }
 }

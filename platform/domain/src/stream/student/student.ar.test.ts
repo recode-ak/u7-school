@@ -147,8 +147,9 @@ describe('StudentAr.markAbandoned', () => {
 
 /** Три исхода модуля: ментор ставит любой из них, в том числе меняет прежний. */
 const OUTCOMES = ['advanced', 'not_advanced', 'unfinished'] as const;
+/** Пары «прежний → новый» без диагонали: повтор того же исхода — отдельный тест. */
 const OUTCOME_PAIRS = OUTCOMES.flatMap((from) =>
-  OUTCOMES.map((to) => [from, to] as const),
+  OUTCOMES.filter((to) => to !== from).map((to) => [from, to] as const),
 );
 
 describe('StudentAr.complete', () => {
