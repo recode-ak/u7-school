@@ -38,6 +38,7 @@ export { CheckStudentGroupJobDef } from './group-setup/job/check-student-group.j
 export * from './status';
 export { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
 export { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';
+export { AnnounceTopicRemovalsJobDef } from './stream/job/announce-topic-removals.job';
 export { RemoveStreamTopicsJobDef } from './stream/job/remove-stream-topics.job';
 export type { StreamView } from './stream/stream.ar';
 export { StreamErrors } from './stream/stream.errors';

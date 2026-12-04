@@ -29,6 +29,7 @@ import {
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyStalledNotificationDef,
+  TopicRemovalSoonNotificationDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
@@ -238,6 +239,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./manage-stream/stream-completed.ncode')
         ).StreamCompletedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      TopicRemovalSoonNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/topic-removal-soon.ncode')
+        ).TopicRemovalSoonNotificationCode(),
     ),
     // gen:codes
   ]);

@@ -52,6 +52,7 @@ import {
   StudentRemovedNotificationDef,
   StudyStalledNotificationDef,
   SubjectInvitedNotificationDef,
+  TopicRemovalSoonNotificationDef,
   WishConfirmedNotificationDef,
   WishInvitedNotificationDef,
 } from '@u7-scl/ui';
@@ -332,6 +333,11 @@ describe('снимки примеров уведомлений набора', ()
     [StreamCompletedNotificationDef, 'noTopic'],
     [StreamCompletedNotificationDef, 'long'],
     [StreamCompletedNotificationDef, 'markdown'],
+    [TopicRemovalSoonNotificationDef, 'advanced'],
+    [TopicRemovalSoonNotificationDef, 'notAdvanced'],
+    [TopicRemovalSoonNotificationDef, 'noDay'],
+    [TopicRemovalSoonNotificationDef, 'long'],
+    [TopicRemovalSoonNotificationDef, 'markdown'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, () => {

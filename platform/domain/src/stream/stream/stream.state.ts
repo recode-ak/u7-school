@@ -55,7 +55,8 @@ export const StreamState = v.object({
   /**
    * Тема потока в группе студентов: `handle` — непрозрачная строка
    * `<chat_id>:<thread_id>`, домен её не разбирает; `removeAt` — момент, с
-   * которого тему удаляет Job (его считает UC завершения). Тема жива, пока
+   * которого тему удаляет Job (его считает UC завершения); `announcedAt` —
+   * момент напоминания «тема скоро удалится» (раз на поток). Тема жива, пока
    * ключ есть: `F.sensitive` — в handle id группы, лог и oplog без него.
    */
   topic: v.optional(
@@ -68,6 +69,9 @@ export const StreamState = v.object({
             v.nonEmpty('Ссылка на тему не может быть пустой'),
           ),
           removeAt: v.optional(F.timestamp('удаления темы')),
+          announcedAt: v.optional(
+            F.timestamp('напоминания выпускникам об удалении темы'),
+          ),
         }),
         v.description(
           'Тема потока в группе студентов: ссылка и момент, с которого её удаляет Job',

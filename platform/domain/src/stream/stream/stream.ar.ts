@@ -30,6 +30,12 @@ const {
 } = StreamErrors;
 
 /**
+ * За сколько до `topic.removeAt` напоминать выпускникам: двое суток. Зона
+ * школы без перехода на летнее время — сутки равны 24 ч.
+ */
+export const TOPIC_ANNOUNCE_LEAD_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
  * Статусы, в которых снимок контента можно заменить (F-80). Это не
  * переход статуса, поэтому не в `transitions`.
  */
@@ -138,7 +144,7 @@ export type StreamTopicPlace = {
 };
 
 /** Исходы переходов темы: тот же вызов второй раз ничего не меняет. */
-type TopicChange = 'attached' | 'removed' | 'unchanged';
+type TopicChange = 'attached' | 'announced' | 'removed' | 'unchanged';
 
 /** Тексты потока и место встречи: правятся, пока поток не в архиве. */
 const TEXT_FIELDS = [
@@ -503,6 +509,19 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return removeAt !== undefined && at >= removeAt;
   }
 
+  /**
+   * Пора ли напомнить об удалении темы в момент `at`: тема жива, срок записан,
+   * напоминания не было и до срока не больше `TOPIC_ANNOUNCE_LEAD_MS`. Статус
+   * не смотрим — как и у удаления.
+   */
+  isTopicAnnounceDue(at: Timestamp): boolean {
+    const topic = this.state.topic;
+    if (topic?.removeAt === undefined || topic.announcedAt !== undefined) {
+      return false;
+    }
+    return at >= topic.removeAt - TOPIC_ANNOUNCE_LEAD_MS && at < topic.removeAt;
+  }
+
   /** Место живой темы в группе студентов; темы нет — нет и места. */
   topicPlace(): StreamTopicPlace | undefined {
     const topic = this.topicHandle();
@@ -572,6 +591,22 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.change(at, (draft) => {
       delete draft.topic;
       return ok();
+    });
+  }
+
+  /**
+   * Напоминание об удалении темы: ставит `topic.announcedAt`, событие
+   * `topicRemovalAnnounced` — повод личного сообщения. Не пора или уже
+   * напомнили — `unchanged` без записи и события.
+   */
+  announceTopicRemoval(at: Timestamp): Result<TopicChange, never> {
+    if (!this.isTopicAnnounceDue(at)) return ok('unchanged');
+    return this.change(at, (draft, emit) => {
+      if (draft.topic !== undefined) draft.topic.announcedAt = at;
+      emit(
+        StreamEvents.topicRemovalAnnounced.make({ streamId: this.state.uuid }),
+      );
+      return ok('announced');
     });
   }
 

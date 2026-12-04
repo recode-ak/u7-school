@@ -68,6 +68,7 @@ export { StudentGroupLeftNotificationDef } from './streams/manage-stream/student
 export { StudentLeftNotificationDef } from './streams/manage-stream/student-left.notification';
 export { StudentRemovedNotificationDef } from './streams/manage-stream/student-removed.notification';
 export { StudyStalledNotificationDef } from './streams/manage-stream/study-stalled.notification';
+export { TopicRemovalSoonNotificationDef } from './streams/manage-stream/topic-removal-soon.notification';
 export { NewStreamStoryDef } from './streams/new-stream/new-stream.story';
 export { StreamCreateScreenDef } from './streams/new-stream/stream-create.screen';
 export { StreamModulePickScreenDef } from './streams/new-stream/stream-module-pick.screen';

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
+  AnnounceTopicRemovalsJobDef,
   CompleteStreamUcDef,
   CreateStreamUcDef,
   RemoveStreamTopicsJobDef,
@@ -28,7 +29,8 @@ import { deterministicUuid } from '../worlds/uuid';
 // не останется основания остаться, с темой и без неё; после срока Job
 // удаляет тему и исключает этих выпускников, остаются выбравшие «дальше» или
 // «повторить» и менторы; при удалении темы никому ничего не пишется; повторный
-// прогон пуст. Только свои темы: чужая (после смены группы) не тронута, привязка
+// прогон пуст. За двое суток до удаления Job напоминает тем же выпускникам
+// один раз — с днём удаления и «Что дальше?». Только свои темы: чужая (после смены группы) не тронута, привязка
 // снимается без удаления и исключения. Ветки текстов и оснований — в тестах
 // видов, DQS и UC; здесь — цепочка событие → тема → сообщения → Job → исключение.
 // «Ничего не придёт» — по тишине `QUIET_MS`. Группа студентов — `TEST_SCHOOL`;
@@ -60,6 +62,10 @@ const TOPIC_TITLE = 'JS Core — Поток с темой';
 const REMOVAL_DAY = '30.09.2026';
 /** Начало дня удаления по школе (Asia/Oral, UTC+5): 29.09 19:00 UTC. */
 const REMOVAL_START = Date.UTC(2026, 8, 29, 19);
+/** Окно напоминания открывается за двое суток до начала дня удаления. */
+const ANNOUNCE_OPENS = REMOVAL_START - 2 * 24 * 60 * 60 * 1000;
+/** Прогон напоминания — 09:00 по школе за два дня до удаления: 28.09 04:00 UTC. */
+const ANNOUNCE_RUN = Date.UTC(2026, 8, 28, 4);
 
 const WHAT_NEXT = '🤔 Что дальше?';
 const WANTS_NEXT = '🎯 Хочу учиться дальше';
@@ -235,6 +241,11 @@ describe('E2E: тема потока в группе студентов', () => 
     );
   };
 
+  const runAnnounce = async () =>
+    expectOk(
+      await world.app.runJob(StreamModuleDef, AnnounceTopicRemovalsJobDef),
+    );
+
   const runRemoval = async () =>
     expectOk(await world.app.runJob(StreamModuleDef, RemoveStreamTopicsJobDef));
 
@@ -384,6 +395,46 @@ describe('E2E: тема потока в группе студентов', () => 
     await Bun.sleep(QUIET_MS);
 
     expect(world.api.journal).toHaveLength(journal);
+  }, 15_000);
+
+  test('за двое суток до удаления — напоминание: выпускникам без выбора одно личное с днём и «Что дальше?»; выбравший «дальше» и менторы — ничего; до окна тихо; повторный прогон пуст', async () => {
+    await completeTopicStream();
+    const warned = [adv().lines().length, not().lines().length];
+
+    clock().set(ANNOUNCE_OPENS - 60_000);
+    await runAnnounce();
+    await Bun.sleep(QUIET_MS);
+
+    expect([adv().lines().length, not().lines().length]).toEqual(warned);
+
+    clock().set(ANNOUNCE_RUN);
+    await runAnnounce();
+    await waitUntil(
+      () =>
+        adv().lines().length > (warned[0] ?? 0) &&
+        not().lines().length > (warned[1] ?? 0),
+    );
+    await Bun.sleep(QUIET_MS);
+
+    expect([adv().lines().length, not().lines().length]).toEqual([
+      (warned[0] ?? 0) + 1,
+      (warned[1] ?? 0) + 1,
+    ]);
+    expect(adv().last().text).toContain(
+      `Тема потока «${TOPIC_TITLE}» удалится ${REMOVAL_DAY}, и бот исключит тебя из группы студентов.`,
+    );
+    expect(labelsOf(adv().last())).toEqual([WHAT_NEXT]);
+    expect(not().last().text).toContain('выбери «Хочу повторить»');
+    for (const tg of [STAYER_TG, MENTOR2_TG, MENTOR_TG]) {
+      expect(world.person(tg).lines()).toEqual([]);
+    }
+    expect(topics()).toHaveLength(2);
+
+    const lines = [adv().lines().length, not().lines().length];
+    await runAnnounce();
+    await Bun.sleep(QUIET_MS);
+
+    expect([adv().lines().length, not().lines().length]).toEqual(lines);
   }, 15_000);
 
   test('поток без темы: выпускнице — личное «темы нет, останешься до пересмотра», в группу ничего; Job её не исключает', async () => {

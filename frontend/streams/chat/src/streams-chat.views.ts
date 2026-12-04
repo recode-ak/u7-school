@@ -14,6 +14,7 @@ import { StudentGroupLeftView } from './manage-stream/student-group-left.view';
 import { StudentLeftView } from './manage-stream/student-left.view';
 import { StudentRemovedView } from './manage-stream/student-removed.view';
 import { StudyStalledView } from './manage-stream/study-stalled.view';
+import { TopicRemovalSoonView } from './manage-stream/topic-removal-soon.view';
 import { StreamCreateView } from './new-stream/stream-create.view';
 import { StreamModulePickView } from './new-stream/stream-module-pick.view';
 import { AlumniReviewView } from './review-alumni/alumni-review.view';
@@ -60,6 +61,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StreamTopicFinishedView,
   StreamTopicWelcomeView,
   StreamCompletedView,
+  TopicRemovalSoonView,
   AlumniReviewView,
   AlumniReviewDueView,
   // gen:views

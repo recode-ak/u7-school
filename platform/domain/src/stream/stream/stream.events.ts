@@ -43,6 +43,14 @@ export const StreamEvents = EventDef.define('stream.stream', {
       streamId: F.uuid('потока'),
     }),
   },
+  topicRemovalAnnounced: {
+    label: 'Скорое удаление темы объявлено',
+    description:
+      'До удаления темы потока осталось не больше двух суток: повод напомнить выпускникам без другого основания выбрать «Что дальше?». Раз на поток; день удаления читается из состояния.',
+    payload: v.object({
+      streamId: F.uuid('потока'),
+    }),
+  },
   topicRemoved: {
     label: 'Тема потока удалена',
     description:

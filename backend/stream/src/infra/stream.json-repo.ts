@@ -52,6 +52,12 @@ export class StreamJsonRepo
       .filter((stream) => stream.isTopicDue(at));
   }
 
+  async findTopicsToAnnounce(at: Timestamp): Promise<StreamAr[]> {
+    return (await this.rows())
+      .map(StreamAr.restore)
+      .filter((stream) => stream.isTopicAnnounceDue(at));
+  }
+
   protected async stored(uuid: string): Promise<StoredRecord | undefined> {
     return (await this.rows()).find((r) => r.uuid === uuid);
   }

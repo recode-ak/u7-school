@@ -26,4 +26,8 @@ export class StreamRepoFake
   /** Срок темы — вопрос Ar (`isTopicDue`), не поля снимка. */
   findTopicsDue = async (at: Timestamp): Promise<StreamAr[]> =>
     this.where(() => true).filter((stream) => stream.isTopicDue(at));
+
+  /** Пора ли напомнить — вопрос Ar (`isTopicAnnounceDue`). */
+  findTopicsToAnnounce = async (at: Timestamp): Promise<StreamAr[]> =>
+    this.where(() => true).filter((stream) => stream.isTopicAnnounceDue(at));
 }

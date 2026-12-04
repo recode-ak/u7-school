@@ -73,7 +73,7 @@ const STREAM_NUMERATOR_UC = ['getNextStreamNumber'];
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('состав: агрегаты, UC, две реакции, четыре Job и зависимости', () => {
+  it('состав: агрегаты, UC, две реакции, пять Job и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.aggregates].sort()).toEqual([
       'enrollment-attempt',
@@ -98,6 +98,7 @@ describe('StreamModuleDef — состав', () => {
       'markStreamTopicFinished',
     ]);
     expect([...def.jobs].sort()).toEqual([
+      'announceTopicRemovals',
       'checkStudentGroup',
       'inactivitySweep',
       'removeStreamTopics',

@@ -25,4 +25,10 @@ export type StreamRepo = Repository<StreamAr> & {
    * Статус не смотрит: после завершения поток мог уйти в архив до срока.
    */
   findTopicsDue(at: Timestamp): Promise<StreamAr[]>;
+
+  /**
+   * Потоки, которым в момент `at` пора напомнить об удалении темы — вопрос Ar
+   * `isTopicAnnounceDue`. Статус не смотрит, как и `findTopicsDue`.
+   */
+  findTopicsToAnnounce(at: Timestamp): Promise<StreamAr[]>;
 };

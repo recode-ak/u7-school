@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
 import { STUDENT_GROUP_KEY } from '../student-group.const';
-import { StreamAr } from './stream.ar';
+import { StreamAr, TOPIC_ANNOUNCE_LEAD_MS } from './stream.ar';
 import { StreamEvents } from './stream.events';
 import { STREAM, stored, T1 } from './stream.fixture';
 import type { StreamState } from './stream.state';
@@ -195,5 +195,74 @@ describe('StreamAr.view — тема наружу не отдаётся', () => 
     }).view();
 
     expect('topicRemovedAt' in view).toBe(false);
+  });
+});
+
+// Напоминание «тема скоро удалится»: за 2 суток до `removeAt` выпускникам без
+// другого основания (получателей решает query). Окно — [removeAt − 2 сут,
+// removeAt); раз на поток — отметка `topic.announcedAt`.
+describe('StreamAr — напоминание об удалении темы', () => {
+  const OPENS = REMOVE_AT - TOPIC_ANNOUNCE_LEAD_MS;
+
+  it('TOPIC_ANNOUNCE_LEAD_MS — двое суток', () => {
+    expect(TOPIC_ANNOUNCE_LEAD_MS).toBe(2 * 24 * 60 * 60 * 1000);
+  });
+
+  it('isTopicAnnounceDue: окно [removeAt − 2 сут, removeAt), статус не смотрим', () => {
+    const ar = restore('archived', live(REMOVE_AT));
+
+    expect(ar.isTopicAnnounceDue(OPENS - 1)).toBe(false);
+    expect(ar.isTopicAnnounceDue(OPENS)).toBe(true);
+    expect(ar.isTopicAnnounceDue(REMOVE_AT - 1)).toBe(true);
+    expect(ar.isTopicAnnounceDue(REMOVE_AT)).toBe(false);
+  });
+
+  it('isTopicAnnounceDue: срока нет, темы нет, уже напомнили — нет', () => {
+    expect(restore('active', live()).isTopicAnnounceDue(OPENS)).toBe(false);
+    expect(restore('completed').isTopicAnnounceDue(OPENS)).toBe(false);
+    expect(
+      restore('completed', {
+        topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: OPENS },
+      }).isTopicAnnounceDue(OPENS + 1),
+    ).toBe(false);
+  });
+
+  it('announceTopicRemoval в окне: announced, announcedAt = at, событие topicRemovalAnnounced', () => {
+    const ar = restore('completed', live(REMOVE_AT));
+
+    expect(expectOk(ar.announceTopicRemoval(OPENS))).toBe('announced');
+
+    expect(ar.snapshot()).toEqual({
+      ...stored('completed', {
+        topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: OPENS },
+      }),
+      updatedAt: OPENS,
+      version: 1,
+    });
+    expect(ar.pullEvents()).toEqual([
+      StreamEvents.topicRemovalAnnounced.make({ streamId: STREAM }),
+    ]);
+  });
+
+  it('announceTopicRemoval вне окна или повтор — unchanged без записи и события', () => {
+    const early = restore('completed', live(REMOVE_AT));
+    const again = restore('completed', {
+      topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: OPENS },
+    });
+
+    expect(expectOk(early.announceTopicRemoval(OPENS - 1))).toBe('unchanged');
+    expect(expectOk(again.announceTopicRemoval(OPENS + 1))).toBe('unchanged');
+
+    expect(early.snapshot()).toEqual(stored('completed', live(REMOVE_AT)));
+    expect(again.pullEvents()).toEqual([]);
+    expect(early.pullEvents()).toEqual([]);
+  });
+
+  it('view: момент напоминания наружу не отдаётся', () => {
+    const view = restore('completed', {
+      topic: { handle: HANDLE, removeAt: REMOVE_AT, announcedAt: REMOVE_AT },
+    }).view();
+
+    expect(JSON.stringify(view)).not.toContain('announcedAt');
   });
 });

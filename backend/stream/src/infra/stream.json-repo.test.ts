@@ -368,3 +368,52 @@ describe('StreamJsonRepo — битая запись', () => {
     expect(await Bun.file(path).text()).toBe(text);
   });
 });
+
+describe('StreamJsonRepo — findTopicsToAnnounce', () => {
+  test('потоки, которым пора напомнить об удалении темы: окно двое суток до срока, без отметки; любой статус', async () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const at = T0 + 10 * DAY;
+    const due = crypto.randomUUID();
+    const archived = crypto.randomUUID();
+    const early = crypto.randomUUID();
+    const announced = crypto.randomUUID();
+    const passed = crypto.randomUUID();
+    const noDeadline = crypto.randomUUID();
+    const repo = await repoWith('streams-topics-announce.json', [
+      makeState({
+        uuid: due,
+        status: 'completed',
+        topic: { handle: HANDLE, removeAt: at + DAY },
+      }),
+      makeState({
+        uuid: archived,
+        status: 'archived',
+        topic: { handle: HANDLE, removeAt: at + 2 * DAY },
+      }),
+      makeState({
+        uuid: early,
+        status: 'completed',
+        topic: { handle: HANDLE, removeAt: at + 2 * DAY + 1 },
+      }),
+      makeState({
+        uuid: announced,
+        status: 'completed',
+        topic: { handle: HANDLE, removeAt: at + DAY, announcedAt: at - 1 },
+      }),
+      makeState({
+        uuid: passed,
+        status: 'completed',
+        topic: { handle: HANDLE, removeAt: at },
+      }),
+      makeState({
+        uuid: noDeadline,
+        status: 'active',
+        topic: { handle: HANDLE },
+      }),
+    ]);
+
+    const found = await repo.findTopicsToAnnounce(at);
+
+    expect(found.map((s) => s.uuid).sort()).toEqual([due, archived].sort());
+  });
+});

@@ -26,6 +26,7 @@ import type { GroupSetupPort } from './group-setup/group-setup.types';
 import { CheckStudentGroupJob } from './group-setup/job/check-student-group.job';
 import { CreateStreamTopicEr } from './stream/er/create-stream-topic.er';
 import { MarkStreamTopicFinishedEr } from './stream/er/mark-stream-topic-finished.er';
+import { AnnounceTopicRemovalsJob } from './stream/job/announce-topic-removals.job';
 import { RemoveStreamTopicsJob } from './stream/job/remove-stream-topics.job';
 import type { StreamRepo } from './stream/stream.repo';
 import { ActivateStreamUc } from './stream/uc/activate-stream.uc';
@@ -184,6 +185,7 @@ export const streamMap = {
   jobs: {
     checkStudentGroup: CheckStudentGroupJob,
     inactivitySweep: InactivitySweepJob,
+    announceTopicRemovals: AnnounceTopicRemovalsJob,
     removeStreamTopics: RemoveStreamTopicsJob,
     requestGroupReview: RequestGroupReviewJob,
   },

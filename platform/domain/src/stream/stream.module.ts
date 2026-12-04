@@ -23,6 +23,7 @@ import { GroupSetupArDef } from './group-setup/group-setup.ar';
 import { CheckStudentGroupJobDef } from './group-setup/job/check-student-group.job';
 import { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
 import { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';
+import { AnnounceTopicRemovalsJobDef } from './stream/job/announce-topic-removals.job';
 import { RemoveStreamTopicsJobDef } from './stream/job/remove-stream-topics.job';
 import { StreamArDef } from './stream/stream.ar';
 import { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
@@ -143,6 +144,7 @@ export const StreamModuleDef = ModuleDef.define({
   ],
   reactions: [CreateStreamTopicErDef, MarkStreamTopicFinishedErDef],
   jobs: [
+    AnnounceTopicRemovalsJobDef,
     CheckStudentGroupJobDef,
     InactivitySweepJobDef,
     RemoveStreamTopicsJobDef,
