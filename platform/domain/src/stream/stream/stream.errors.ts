@@ -1,5 +1,6 @@
 import { ErrorDef, F } from 'dmg-core';
 import * as v from 'valibot';
+import { STUDENT_STATUSES } from '../student/student.state';
 
 /**
  * Ошибки агрегата `stream`. `label` — текст, который видит пользователь
@@ -44,10 +45,7 @@ export const StreamErrors = ErrorDef.define('STREAM', {
         v.array(
           v.object({
             userId: F.uuid('студента без исхода'),
-            status: F.picklist(
-              ['enrolled', 'active', 'abandoned', 'advanced', 'not_advanced'],
-              'статуса студента в потоке',
-            ),
+            status: F.picklist(STUDENT_STATUSES, 'статуса студента в потоке'),
           }),
         ),
         v.description('Студенты без исхода, блокирующие завершение'),

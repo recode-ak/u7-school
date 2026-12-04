@@ -73,6 +73,30 @@ export const AlumniReviewVo = v.pipe(
 );
 
 /**
+ * Исходы модуля, которые ставит ментор: «Пройден», «Пройден, но не освоен»,
+ * «Не пройден». Имя `unfinished` — «не пройден»; `not_advanced` — прежнее
+ * значение данных «не прошёл», теперь «пройден, но не освоен» (без миграции).
+ */
+export const MODULE_OUTCOMES = [
+  'advanced',
+  'not_advanced',
+  'unfinished',
+] as const;
+export type ModuleOutcome = (typeof MODULE_OUTCOMES)[number];
+
+/**
+ * Статусы записи студента — единственный перечень (остальные места
+ * выводятся из него): зачислен, учится, ушёл и исходы модуля.
+ */
+export const STUDENT_STATUSES = [
+  'enrolled',
+  'active',
+  'abandoned',
+  ...MODULE_OUTCOMES,
+] as const;
+export type StudentStatus = (typeof STUDENT_STATUSES)[number];
+
+/**
  * Entity студента (записи на потоке) — единственное место структуры
  * состояния. Записи без полей читаются: нет `updatedAt` → `createdAt`, нет `version` → 0 (D-36).
  */
@@ -82,8 +106,8 @@ export const StudentState = v.object({
   userId: F.uuid('пользователя'),
   enrolledAt: F.timestamp('зачисления'),
   status: F.picklist(
-    ['enrolled', 'active', 'abandoned', 'advanced', 'not_advanced'],
-    'Статус студента: зачислен, учится, ушёл, прошёл, не прошёл',
+    STUDENT_STATUSES,
+    'Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден)',
   ),
   abandonDetails: v.optional(AbandonDetailsVo),
   completionDetails: v.optional(CompletionDetailsVo),

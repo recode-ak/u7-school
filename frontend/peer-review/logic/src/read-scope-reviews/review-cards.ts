@@ -44,6 +44,7 @@ const MEMBER_STATUSES: Readonly<
   active: 'studying',
   advanced: 'completed_passed',
   not_advanced: 'completed_not_passed',
+  unfinished: 'completed_not_passed',
   abandoned: 'dropped',
 };
 

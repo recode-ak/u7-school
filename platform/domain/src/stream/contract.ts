@@ -82,6 +82,7 @@ export { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 export type { StudentView } from './student/student.ar';
 export { StudentErrors } from './student/student.errors';
 export { StudentEvents } from './student/student.events';
+export type { ModuleOutcome, StudentStatus } from './student/student.state';
 export type {
   CompletionResult,
   LagLevel,

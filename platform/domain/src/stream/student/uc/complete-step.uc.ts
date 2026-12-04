@@ -3,14 +3,16 @@ import * as v from 'valibot';
 import { StreamErrors } from '../../stream/stream.errors';
 import { StudentArDef } from '../student.ar';
 import { StudentErrors } from '../student.errors';
+import { StudentEvents } from '../student.events';
 import { StudentPolicy } from '../student.policy';
 import { CompletionResultVo } from '../student.types';
 
 /**
  * Завершение шага студентом. Шаги выдаёт и переходы определяет
  * `StepCompletionDcs`; завершать шаг может только сам студент (в legacy
- * не проверялось). Исход студента при последнем шаге потока не меняется —
- * его указывает ментор (`completeStudent`).
+ * не проверялось), и только текущий шаг живой записи. Исход студента при
+ * последнем шаге потока не меняется — его указывает ментор
+ * (`completeStudent`), событие `programFinished` зовёт его это сделать.
  */
 export const CompleteStepUcDef = UseCaseDef.define({
   name: 'completeStep',
@@ -31,7 +33,10 @@ export const CompleteStepUcDef = UseCaseDef.define({
     StudentErrors.NOT_FOUND,
     StreamErrors.NOT_FOUND,
     StudentErrors.STEP_NOT_IN_STREAM,
+    StudentErrors.STUDY_CLOSED,
     StudentErrors.STEP_NOT_ISSUED,
+    StudentErrors.STEP_NOT_CURRENT,
     StudentErrors.STEP_ALREADY_ISSUED,
   ],
+  emits: [StudentEvents.programFinished],
 });

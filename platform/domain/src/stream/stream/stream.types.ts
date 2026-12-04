@@ -1,3 +1,5 @@
+import type { StudentStatus } from '../student/student.state';
+
 /**
  * Факт о студенте потока для домена потока: чужой агрегат (студент)
  * отвечает за исход, поток спрашивает только итог. Строит UC
@@ -7,12 +9,7 @@ export type StreamStudentFact = {
   readonly studentId: string;
   readonly userId: string;
   /** Сырой статус студента в потоке. */
-  readonly status:
-    | 'enrolled'
-    | 'active'
-    | 'abandoned'
-    | 'advanced'
-    | 'not_advanced';
+  readonly status: StudentStatus;
   /** У студента есть итоговый исход — поток не ждёт его. */
   readonly settled: boolean;
   /** Студент учится или только зачислен. */

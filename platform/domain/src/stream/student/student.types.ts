@@ -17,11 +17,15 @@ export const OutcomeCategoryVo = F.picklist(
 );
 export type OutcomeCategory = v.InferOutput<typeof OutcomeCategoryVo>;
 
-/** Признак исхода: завершения (passed, not_passed) или ухода. */
+/**
+ * Признак исхода: завершения (`passed`, `not_mastered`, `unfinished` — по
+ * исходу модуля) или ухода. Признаки вычисляются, не хранятся.
+ */
 export const OutcomeSignVo = F.picklist(
   [
     'passed',
-    'not_passed',
+    'not_mastered',
+    'unfinished',
     'never_started',
     'left_voluntarily',
     'removed_by_mentor',

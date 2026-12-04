@@ -13,7 +13,11 @@ import {
 import * as v from 'valibot';
 import { StudentErrors } from './student.errors';
 import { StudentEvents } from './student.events';
-import { type StudentNoticeKind, StudentState } from './student.state';
+import {
+  type ModuleOutcome,
+  type StudentNoticeKind,
+  StudentState,
+} from './student.state';
 import {
   NOTICE_EVERY_DAYS,
   type OutcomeCategory,
@@ -31,21 +35,24 @@ const {
   NOT_COMPLETED,
   NEXT_NOT_ALLOWED,
   STEP_ALREADY_ISSUED,
+  STEP_NOT_CURRENT,
   STEP_NOT_ISSUED,
+  STUDY_CLOSED,
 } = StudentErrors;
 
 export const StudentArDef = AggregateDef.define({
   name: 'student',
   label: 'Студент',
   description:
-    'Участие пользователя в потоке: зачисление, прохождение шагов модуля и исход (завершил или ушёл).',
+    'Участие пользователя в потоке: зачисление, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).',
   state: StudentState,
   statuses: {
     enrolled: { label: 'Зачислен' },
     active: { label: 'Учится' },
     abandoned: { label: 'Ушёл' },
-    advanced: { label: 'Прошёл' },
-    not_advanced: { label: 'Не прошёл' },
+    advanced: { label: 'Пройден' },
+    not_advanced: { label: 'Пройден, но не освоен' },
+    unfinished: { label: 'Не пройден' },
   },
   transitions: {
     activate: {
@@ -56,6 +63,7 @@ export const StudentArDef = AggregateDef.define({
         abandoned: NOT_ENROLLED,
         advanced: NOT_ENROLLED,
         not_advanced: NOT_ENROLLED,
+        unfinished: NOT_ENROLLED,
       },
     },
     drop: {
@@ -65,6 +73,7 @@ export const StudentArDef = AggregateDef.define({
         abandoned: NOT_STUDYING,
         advanced: NOT_STUDYING,
         not_advanced: NOT_STUDYING,
+        unfinished: NOT_STUDYING,
       },
     },
     abandon: {
@@ -74,16 +83,22 @@ export const StudentArDef = AggregateDef.define({
         abandoned: NOT_STUDYING,
         advanced: NOT_STUDYING,
         not_advanced: NOT_STUDYING,
+        unfinished: NOT_STUDYING,
       },
     },
     advance: {
-      from: ['active', 'advanced', 'not_advanced'],
+      from: ['active', 'advanced', 'not_advanced', 'unfinished'],
       to: 'advanced',
       rejects: { enrolled: NOT_COMPLETABLE, abandoned: NOT_COMPLETABLE },
     },
     notAdvance: {
-      from: ['active', 'advanced', 'not_advanced'],
+      from: ['active', 'advanced', 'not_advanced', 'unfinished'],
       to: 'not_advanced',
+      rejects: { enrolled: NOT_COMPLETABLE, abandoned: NOT_COMPLETABLE },
+    },
+    markUnfinished: {
+      from: ['active', 'advanced', 'not_advanced', 'unfinished'],
+      to: 'unfinished',
       rejects: { enrolled: NOT_COMPLETABLE, abandoned: NOT_COMPLETABLE },
     },
   },
@@ -93,6 +108,22 @@ export const StudentArDef = AggregateDef.define({
 
 export type StudentError = ErrorsOf<typeof StudentArDef>;
 type StudentEvent = EventsOf<typeof StudentArDef>;
+/** Исход модуля → переход, который его ставит. */
+const OUTCOME_TRANSITIONS = {
+  advanced: 'advance',
+  not_advanced: 'notAdvance',
+  unfinished: 'markUnfinished',
+} as const satisfies Record<
+  ModuleOutcome,
+  keyof typeof StudentArDef.transitions
+>;
+type OutcomeTransition = (typeof OUTCOME_TRANSITIONS)[ModuleOutcome];
+/** Знак исхода модуля (`outcomeSigns`). */
+const OUTCOME_SIGNS = {
+  advanced: 'passed',
+  not_advanced: 'not_mastered',
+  unfinished: 'unfinished',
+} as const satisfies Record<ModuleOutcome, OutcomeSign>;
 /** Пожелание выпускника о следующем шаге обучения. */
 type NextPreference = NonNullable<
   StudentState['completionDetails']
@@ -195,6 +226,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     switch (this.state.status) {
       case 'advanced':
       case 'not_advanced':
+      case 'unfinished':
         return 'completed';
       case 'abandoned':
         return 'abandoned';
@@ -219,12 +251,12 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return !this.isInProgress();
   }
 
-  /** Прошёл модуль (`advanced`) — основание записи на следующий; `not_advanced` не «прошёл». */
+  /** Модуль пройден (`advanced`) — основание записи на следующий; остальные исходы — нет. */
   isPassed(): boolean {
     return this.state.status === 'advanced';
   }
 
-  /** Запись завершена (`advanced` или `not_advanced`) — выпускник потока. */
+  /** Запись завершена (любой исход модуля) — выпускник потока. */
   isGraduate(): boolean {
     return this.outcomeCategory() === 'completed';
   }
@@ -305,13 +337,15 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Признаки исхода: завершения — для завершивших, ухода — для выбывших.
+   * Признаки исхода: завершения — знак исхода модуля, ухода — для выбывших.
    * «Не начал» сочетается с причиной ухода.
    */
   outcomeSigns(): OutcomeSign[] {
-    switch (this.outcomeCategory()) {
-      case 'completed':
-        return [this.state.status === 'advanced' ? 'passed' : 'not_passed'];
+    const { status } = this.state;
+    switch (status) {
+      case 'enrolled':
+      case 'active':
+        return [];
       case 'abandoned': {
         // Legacy-запись abandoned без abandonDetails — без признака причины
         const cause = this.state.abandonDetails?.cause;
@@ -323,8 +357,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         }
         return signs;
       }
-      case 'in_progress':
-        return [];
+      default:
+        return [OUTCOME_SIGNS[status]];
     }
   }
 
@@ -417,19 +451,35 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Исход модуля: учится | уже завершил → прошёл или не прошёл (исход можно
-   * сменить); `nextPreference` сбрасывается в `undecided`; событие `completed`.
+   * Исход модуля: учится | уже завершил → один из трёх исходов (исход можно
+   * сменить), `completedAt` — момент оценки. Событие `completed` — только при
+   * первой постановке (сообщение об итоге одно). `nextPreference`
+   * сбрасывается в `undecided`; сброс выбранного «дальше»/«повторить» —
+   * событием `nextPreferenceChosen`, чтобы отменилось желание прежнего выбора.
    */
   complete(
-    outcome: 'advanced' | 'not_advanced',
+    outcome: ModuleOutcome,
     moduleId: string,
     at: Timestamp,
-  ): Result<void, RejectOf<typeof StudentArDef, 'advance' | 'notAdvance'>> {
-    const op = outcome === 'advanced' ? 'advance' : 'notAdvance';
-    return this.transition(op, at, (draft, emit) => {
+  ): Result<void, RejectOf<typeof StudentArDef, OutcomeTransition>> {
+    const first = !this.isGraduate();
+    const chosen = this.state.completionDetails?.nextPreference ?? 'undecided';
+    return this.transition(OUTCOME_TRANSITIONS[outcome], at, (draft, emit) => {
       draft.completionDetails = { nextPreference: 'undecided' };
       draft.completedAt = at;
-      emit(StudentEvents.completed.make({ ...this.ref(), moduleId, outcome }));
+      const ref = this.ref();
+      if (first) {
+        emit(StudentEvents.completed.make({ ...ref, moduleId, outcome }));
+      }
+      if (chosen !== 'undecided') {
+        emit(
+          StudentEvents.nextPreferenceChosen.make({
+            ...ref,
+            moduleId,
+            preference: 'undecided',
+          }),
+        );
+      }
       return ok();
     });
   }
@@ -451,7 +501,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     ErrorOf<typeof NOT_COMPLETED> | ErrorOf<typeof NEXT_NOT_ALLOWED>
   > {
     if (!this.isGraduate()) return NOT_COMPLETED.err();
-    // Завершённая запись без `isPassed()` — `not_advanced`
+    // Завершённая запись без `isPassed()` — «не освоен» или «не пройден»
     if (!this.isPassed() && preference === 'wants_next') {
       return NEXT_NOT_ALLOWED.err();
     }
@@ -526,9 +576,11 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Завершение шага и выдача следующего (если он ещё не выдан).
-   * Повтор завершённого шага — `already_completed` без изменений; следующего
-   * шага нет — `finished`. Возобновление учёбы сбрасывает уведомления.
+   * Завершение текущего шага живой записи и выдача следующего (если он ещё
+   * не выдан). Живость проверяется первой: иначе «хвост» снимка в
+   * `StepCompletionDcs` выдал бы шаг закрытой записи. Повтор завершённого
+   * шага — `already_completed` без изменений; следующего шага нет —
+   * `finished` и событие `programFinished`. Сбрасывает уведомления.
    */
   completeStep(
     stepId: string,
@@ -536,18 +588,26 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     at: Timestamp,
   ): Result<
     'completed' | 'already_completed' | 'finished',
-    ErrorOf<typeof STEP_NOT_ISSUED>
+    | ErrorOf<typeof STUDY_CLOSED>
+    | ErrorOf<typeof STEP_NOT_ISSUED>
+    | ErrorOf<typeof STEP_NOT_CURRENT>
   > {
+    if (!this.isInProgress()) return STUDY_CLOSED.err();
     const record = this.state.steps.find((step) => step.stepId === stepId);
     if (record === undefined) return STEP_NOT_ISSUED.err();
     if (record.status === 'completed') return ok('already_completed');
-    return this.change(at, (draft) => {
+    // `issueStep` всегда делает шаг текущим: страховка для старых записей
+    if (stepId !== this.currentStepId()) return STEP_NOT_CURRENT.err();
+    return this.change(at, (draft, emit) => {
       const target = draft.steps.find((step) => step.stepId === stepId);
       if (target === undefined) return STEP_NOT_ISSUED.err();
       target.status = 'completed';
       target.completedAt = at;
       draft.notices = [];
-      if (nextStepId === undefined) return ok('finished');
+      if (nextStepId === undefined) {
+        emit(StudentEvents.programFinished.make(this.ref()));
+        return ok('finished');
+      }
       if (!draft.steps.some((step) => step.stepId === nextStepId)) {
         draft.steps.push({
           stepId: nextStepId,

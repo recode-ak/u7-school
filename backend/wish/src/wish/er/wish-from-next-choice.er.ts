@@ -19,7 +19,8 @@ type Def = typeof WishFromNextChoiceErDef;
 /**
  * Желание по выбору «что дальше»: какие желания создать или отменить, решает
  * `WishNextChoiceDcs`; реакция загружает желания человека, спрашивает модуль
- * курсов о следующем модуле (только для «дальше») и регистрирует изменённые.
+ * курсов о месте модуля потока (для «дальше» и «повторить», `needsPlace()`) и
+ * регистрирует изменённые.
  * Повтор события находит желание выбора на месте — записи нет.
  */
 export class WishFromNextChoiceEr extends ReactionFromDef<Def, WishDeps> {
@@ -49,7 +50,7 @@ export class WishFromNextChoiceEr extends ReactionFromDef<Def, WishDeps> {
     return ok();
   }
 
-  /** Место модуля в курсе: следующий модуль для «дальше». */
+  /** Место модуля в курсе: следующий модуль для «дальше», наличие в курсе — для «повторить». */
   private async place(
     moduleId: string,
     caller: SystemCaller,

@@ -1,4 +1,7 @@
-import type { StreamMembersView } from '@u7-scl/domain/stream/contract';
+import type {
+  ModuleOutcome,
+  StreamMembersView,
+} from '@u7-scl/domain/stream/contract';
 import type { StudentOutcome } from '../shared/campaign-fields';
 
 /** Состав потока (ответ `GetStreamMembersUcDef`, поток найден). */
@@ -18,12 +21,13 @@ export class StudentFateDqs {
   constructor(private readonly members: FateMembers) {}
 
   /**
-   * «Завершил»: исход — из события (`advanced` → прошёл); адресаты —
+   * «Завершил»: исход — из события (`advanced` → прошёл, остальные исходы
+   * модуля — не прошёл); адресаты —
    * завершившиеся и ещё учащиеся соученики, без субъекта и без ушедших.
    */
   forCompleted(event: {
     readonly userId: string;
-    readonly outcome: 'advanced' | 'not_advanced';
+    readonly outcome: ModuleOutcome;
   }): StudentFate {
     return {
       outcome:

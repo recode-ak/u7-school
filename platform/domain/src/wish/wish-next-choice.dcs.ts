@@ -5,8 +5,9 @@ import { WishSelectionDqs } from './wish-selection.dqs';
 
 /**
  * Желание по выбору «что дальше» выпускника. Цель: «дальше» — следующий
- * модуль курса (его знает модуль курсов: `needsPlace()` → ответ в `apply`),
- * «повторить» — модуль потока, «не решил» — цели нет. Желания, созданные
+ * модуль курса, «повторить» — модуль потока, если он есть в опубликованном
+ * курсе (иначе приглашения не будет); место знает модуль курсов:
+ * `needsPlace()` → ответ в `apply`. «Не решил» — цели нет. Желания, созданные
  * прошлым выбором после этого же потока, с другой целью отменяются; желание
  * на цель создаётся, если активного на неё ещё нет — выраженное самим или
  * тем же выбором не дублируется. Желания, выраженные самим, и выбор после
@@ -18,9 +19,9 @@ export class WishNextChoiceDcs {
     private readonly wishes: readonly WishAr[],
   ) {}
 
-  /** Нужен ли ответ модуля курсов: только «дальше» ищет следующий модуль. */
+  /** Нужен ли ответ модуля курсов: «дальше» и «повторить» — цель зависит от места модуля. */
   needsPlace(): boolean {
-    return this.choice.preference === 'wants_next';
+    return this.choice.preference !== 'undecided';
   }
 
   /**
@@ -59,15 +60,17 @@ export class WishNextChoiceDcs {
     return ok([...changed, created.value]);
   }
 
-  /** Цель выбора: модуль желания; «не решил» и «дальше» без следующего — нет. */
+  /**
+   * Цель выбора: модуль желания. Нет цели — «не решил», модуль вне
+   * опубликованных курсов (`place` пуст), «дальше» после последнего модуля.
+   */
   private targetOf(
     place: NextModulePlace,
   ): { readonly kind: 'module'; readonly moduleId: string } | undefined {
     const { preference, moduleId } = this.choice;
+    if (preference === 'undecided' || place === undefined) return undefined;
     if (preference === 'wants_repeat') return { kind: 'module', moduleId };
-    if (preference === 'undecided' || place?.nextModuleId === undefined) {
-      return undefined;
-    }
+    if (place.nextModuleId === undefined) return undefined;
     return { kind: 'module', moduleId: place.nextModuleId };
   }
 }
