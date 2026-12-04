@@ -210,7 +210,7 @@ async function writeWorldFiles(
 
   await writeFile(
     path.join(targetDir, 'bot', 'sessions.json'),
-    JSON.stringify(state.sessions ?? [], null, 2),
+    JSON.stringify(state.botSessions ?? [], null, 2),
     'utf-8',
   );
   await writeFile(

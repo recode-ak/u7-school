@@ -469,7 +469,7 @@ export function buildWorldState(
     reviews,
     wishes: def.wishes ?? [],
     questionnaires: def.questionnaires ?? [],
-    sessions: [],
+    botSessions: [],
     shortIds: [],
   };
 

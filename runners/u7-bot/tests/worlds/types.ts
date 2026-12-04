@@ -68,7 +68,7 @@ export interface WorldState {
   reviews: WorldReview[];
   wishes: WishState[];
   questionnaires: QuestionnaireView[];
-  sessions: unknown[];
+  botSessions: unknown[];
   shortIds: unknown[];
 }
 
