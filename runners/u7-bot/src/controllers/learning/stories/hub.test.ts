@@ -1,16 +1,11 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { CourseModuleDef } from '@u7-scl/domain/course/contract';
-import { StreamModuleDef, StudentEvents } from '@u7-scl/domain/stream/contract';
+import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
-import { envelopeOf } from '../../../../tests/helpers/envelope-of';
 import { userActor } from '../../../core/user-actor.test-kit';
 import type { BotSession } from '../../../legacy-ui';
 import { assertDialogResponseMarkdownSafe } from '../../../legacy-ui';
-import {
-  dmgDispatch,
-  moduleNotFound,
-  refuse,
-} from '../../shared/course-dmg.test-kit';
+import { dmgDispatch, refuse } from '../../shared/course-dmg.test-kit';
 import {
   type LegacyStudent,
   studentAnswers,
@@ -241,210 +236,17 @@ describe('HubStory', () => {
   });
 });
 
-// ── Подписка на student.completed (кнопочные 7a/7b — канал invite, ФР-6) ──
-
-describe('HubStory — подписка на StudentEvents.completed', () => {
-  const moduleId = '33333333-3333-4333-8333-333333333333';
-  const nextModuleId = '55555555-5555-4555-8555-555555555555';
-
-  function makeCompletedEvent(outcome: 'advanced' | 'not_advanced') {
-    return envelopeOf(
-      StudentEvents.completed,
-      {
-        studentId: 'student-uuid',
-        userId: '11111111-1111-4111-8111-aaaaaaaab001',
-        streamId: '11111111-1111-1111-1111-111111111111',
-        moduleId,
-        outcome,
-      },
-      { aggregateId: 'student-uuid' },
-    );
-  }
-
-  function makeStoryWithSender(place: unknown = undefined) {
-    const mockAppApi = {
-      dispatch: dmgDispatch(
-        {
-          getModulePlace: () => place,
-          getUser: () => ({
-            uuid: '11111111-1111-4111-8111-aaaaaaaab001',
-            name: 'Студент',
-            telegramId: 123,
-            roles: ['GUEST'],
-            createdAt: 0,
-            updatedAt: 0,
-            version: 0,
-          }),
-        },
-        MODULES,
-      ),
-    };
-
-    const sender = {
-      notify: mock(async () => {}),
-      invite: mock(async () => {}),
-      kickFromGroup: mock(async () => {}),
-    };
-
+// Сообщение об итоге модуля — уведомление `studyOutcome` модуля `streams`
+// (dmg-ui, Ф6): кнопочный `invite` в хабе удалён вместе с подпиской.
+describe('HubStory — события', () => {
+  test('хаб не подписан на события домена: итог модуля шлёт уведомление dmg-ui, а не кнопочный invite', () => {
     const story = new HubStory();
-    story.init(
-      { appApi: mockAppApi, callers: testCallers } as never,
-      sender as never,
-    );
-    return { story, sender };
-  }
+    const subscriptions = (
+      story as unknown as {
+        getEventSubscriptions?: () => readonly unknown[];
+      }
+    ).getEventSubscriptions?.();
 
-  function getSub(story: ReturnType<typeof makeStoryWithSender>['story']) {
-    const sub = story
-      .getEventSubscriptions()
-      .find((s) => s.def.name === StudentEvents.completed.name);
-    if (!sub) throw new Error('подписка на student.completed не найдена');
-    return sub;
-  }
-
-  test('подписка идёт на FQN Def события завершения студента', () => {
-    const { story } = makeStoryWithSender();
-    const sub = getSub(story);
-    expect(sub.def).toBe(StudentEvents.completed);
-    expect(sub.def.name).toBe('stream.student.completed');
-  });
-
-  test('advanced + следующий модуль → invite с кнопкой «➡️ Следующий модуль»', async () => {
-    const { story, sender } = makeStoryWithSender({
-      courseId: 'c-1',
-      isFirst: false,
-      isLast: false,
-      prevModuleId: 'm-0',
-      nextModuleId,
-    });
-
-    await getSub(story).handle(makeCompletedEvent('advanced'));
-
-    // 7a: кнопочный проактив — invite (исключение И3 до tasks-system)
-    expect(sender.notify).not.toHaveBeenCalled();
-    expect(sender.invite).toHaveBeenCalledTimes(1);
-    const [tgId, payload] = (sender.invite as ReturnType<typeof mock>).mock
-      .calls[0] as [
-      number,
-      {
-        text: string;
-        keyboard: { rows: Array<Array<{ text: string; code: string }>> };
-      },
-    ];
-    expect(tgId).toBe(123);
-    expect(payload.text).toContain('Модуль заверш');
-    expect(payload.text).toContain('записаться на следующий');
-    const button = payload.keyboard.rows[0]?.[0];
-    expect(button?.text).toBe('➡️ Следующий модуль');
-    expect(button?.code).toBe(`course:course-catalog:wish:${nextModuleId}`);
-  });
-
-  test('not_advanced → invite с кнопкой «🔁 Пройти модуль снова»', async () => {
-    const { story, sender } = makeStoryWithSender({
-      courseId: 'c-1',
-      isFirst: false,
-      isLast: false,
-      nextModuleId,
-    });
-
-    await getSub(story).handle(makeCompletedEvent('not_advanced'));
-
-    // 7b: повтор того же модуля — кнопка ведёт на текущий moduleId
-    expect(sender.notify).not.toHaveBeenCalled();
-    expect(sender.invite).toHaveBeenCalledTimes(1);
-    const [, payload] = (sender.invite as ReturnType<typeof mock>).mock
-      .calls[0] as [
-      number,
-      {
-        text: string;
-        keyboard: { rows: Array<Array<{ text: string; code: string }>> };
-      },
-    ];
-    expect(payload.text).toContain('не пройден');
-    expect(payload.text).toContain('снова');
-    const button = payload.keyboard.rows[0]?.[0];
-    expect(button?.text).toBe('🔁 Пройти модуль снова');
-    expect(button?.code).toBe(`course:course-catalog:wish:${moduleId}`);
-  });
-
-  test('advanced + последний модуль → безкнопочный notify «Курс завершён» (7c), без invite', async () => {
-    const { story, sender } = makeStoryWithSender({
-      courseId: 'c-1',
-      isFirst: false,
-      isLast: true,
-      prevModuleId: 'm-0',
-    });
-
-    await getSub(story).handle(makeCompletedEvent('advanced'));
-
-    // Уведомление 7c шлёт стори (раньше — UC complete-student)
-    expect(sender.invite).not.toHaveBeenCalled();
-    expect(sender.notify).toHaveBeenCalledTimes(1);
-    const [tgId, payload] = (sender.notify as ReturnType<typeof mock>).mock
-      .calls[0] as [number, { text: unknown; kind: string }];
-    expect(tgId).toBe(123);
-    expect(payload.kind).toBe('info');
-    expect(String(payload.text)).toContain('Курс завершён');
-  });
-
-  test('профиль студента недоступен → сообщения не отправляются', async () => {
-    const { story, sender } = makeStoryWithSender({
-      courseId: 'c-1',
-      isLast: false,
-      nextModuleId,
-    });
-    (
-      story as unknown as { appApi: { dispatch: ReturnType<typeof mock> } }
-    ).appApi.dispatch.mockImplementation(
-      async (_module: unknown, command: { uc: string }) => {
-        if (command.uc === 'getUser') {
-          return {
-            ok: false as const,
-            error: {
-              code: 'USER_NOT_FOUND',
-              kind: 'not_found',
-              payload: {},
-            },
-          };
-        }
-        if (command.uc === 'getModulePlace') {
-          return {
-            ok: true as const,
-            value: { courseId: 'c-1', isLast: false, nextModuleId },
-          };
-        }
-        throw new Error(`неожиданная команда ${command.uc}`);
-      },
-    );
-
-    await getSub(story).handle(makeCompletedEvent('advanced'));
-
-    expect(sender.notify).not.toHaveBeenCalled();
-    expect(sender.invite).not.toHaveBeenCalled();
-  });
-
-  test('place undefined + advanced → безкнопочный notify «Модуль завершён» (7d), без invite', async () => {
-    const { story, sender } = makeStoryWithSender(undefined);
-
-    await getSub(story).handle(makeCompletedEvent('advanced'));
-
-    expect(sender.invite).not.toHaveBeenCalled();
-    expect(sender.notify).toHaveBeenCalledTimes(1);
-    const [, payload] = (sender.notify as ReturnType<typeof mock>).mock
-      .calls[0] as [number, { text: unknown; kind: string }];
-    expect(payload.kind).toBe('info');
-    expect(String(payload.text)).toContain('Модуль завершён');
-  });
-
-  test('advanced, место модуля не определено (отказ UC) → notify «Модуль завершён» (7d)', async () => {
-    const { story, sender } = makeStoryWithSender(moduleNotFound());
-
-    await getSub(story).handle(makeCompletedEvent('advanced'));
-
-    expect(sender.invite).not.toHaveBeenCalled();
-    expect(sender.notify).toHaveBeenCalledTimes(1);
-    const [, payload] = (sender.notify as ReturnType<typeof mock>).mock
-      .calls[0] as [number, { text: unknown; kind: string }];
-    expect(String(payload.text)).toContain('Модуль завершён');
+    expect(subscriptions ?? []).toEqual([]);
   });
 });

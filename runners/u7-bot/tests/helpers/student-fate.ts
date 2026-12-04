@@ -2,6 +2,7 @@ import {
   CompleteStudentUcDef,
   DropStudentUcDef,
   MarkAbandonedUcDef,
+  type ModuleOutcome,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
@@ -20,7 +21,7 @@ export async function completeStudent(
     callerTelegramId: number;
     streamId: string;
     studentId: string;
-    outcome: 'advanced' | 'not_advanced';
+    outcome: ModuleOutcome;
   },
 ): Promise<void> {
   const caller = await app.userByTelegramId(args.callerTelegramId);

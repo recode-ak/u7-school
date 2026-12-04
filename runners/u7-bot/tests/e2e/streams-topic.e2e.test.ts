@@ -30,7 +30,9 @@ import { deterministicUuid } from '../worlds/uuid';
 // удаляет тему и исключает этих выпускников, остаются выбравшие «дальше» или
 // «повторить» и менторы; при удалении темы никому ничего не пишется; повторный
 // прогон пуст. За двое суток до удаления Job напоминает тем же выпускникам
-// один раз — с днём удаления и «Что дальше?». Только свои темы: чужая (после смены группы) не тронута, привязка
+// один раз — с днём удаления и кнопкой «Что дальше?» (в сообщении «Поток
+// завершён» кнопки нет, Д-4: итог и выбор — отдельное сообщение `studyOutcome`).
+// Только свои темы: чужая (после смены группы) не тронута, привязка
 // снимается без удаления и исключения. Ветки текстов и оснований — в тестах
 // видов, DQS и UC; здесь — цепочка событие → тема → сообщения → Job → исключение.
 // «Ничего не придёт» — по тишине `QUIET_MS`. Группа студентов — `TEST_SCHOOL`;
@@ -68,6 +70,9 @@ const ANNOUNCE_OPENS = REMOVAL_START - 2 * 24 * 60 * 60 * 1000;
 const ANNOUNCE_RUN = Date.UTC(2026, 8, 28, 4);
 
 const WHAT_NEXT = '🤔 Что дальше?';
+/** Строка «Поток завершён» про карточку: кнопки у сообщения нет (Д-4). */
+const CARD_LINE =
+  'Решить, что дальше, можно кнопкой «🤔 Что дальше?» на карточке потока.';
 const WANTS_NEXT = '🎯 Хочу учиться дальше';
 const WANTS_REPEAT = '🔁 Хочу повторить';
 const MANUAL_TOPIC = 'Общий разговор';
@@ -331,31 +336,23 @@ describe('E2E: тема потока в группе студентов', () => 
     );
   });
 
-  test('завершение потока с темой: личное — только выпускникам без основания, с датой и ссылкой «Что дальше?»; выбравший «дальше», ментор школы и ментор потока не получают ничего', async () => {
+  test('завершение потока с темой: личное — только выпускникам без основания, с датой и строкой про карточку, без кнопки; выбравший «дальше», ментор школы и ментор потока не получают ничего', async () => {
     await completeTopicStream();
 
     expect(adv().lines()).toHaveLength(1);
     expect(adv().last().text).toContain(
       `${REMOVAL_DAY} тема потока удалится, и бот исключит тебя из группы студентов.`,
     );
-    expect(adv().last().text).toContain(
-      'Чтобы остаться, выбери «Хочу учиться дальше» или «Хочу повторить».',
-    );
-    expect(labelsOf(adv().last())).toEqual([WHAT_NEXT]);
+    expect(adv().last().text).toContain(CARD_LINE);
+    expect(adv().last().text).not.toContain('Чтобы остаться');
+    expect(labelsOf(adv().last())).toEqual([]);
     expect(not().lines()).toHaveLength(1);
-    expect(not().last().text).toContain(
-      'Чтобы остаться, выбери «Хочу повторить» — «дальше» доступно после пройденного модуля.',
-    );
+    expect(not().last().text).toContain(CARD_LINE);
+    expect(not().last().text).not.toContain('Чтобы остаться');
+    expect(labelsOf(not().last())).toEqual([]);
     for (const tg of [STAYER_TG, MENTOR2_TG, MENTOR_TG]) {
       expect(world.person(tg).lines()).toEqual([]);
     }
-
-    await adv().press(WHAT_NEXT);
-
-    expect(adv().last().text).toContain(TOPIC_TITLE);
-    expect(labelsOf(adv().last())).toEqual(
-      expect.arrayContaining([WANTS_NEXT, WANTS_REPEAT]),
-    );
   });
 
   test('срок темы — день из сообщения: за минуту до его начала Job тему не трогает, в начале дня удаляет; исключены выпускники без выбора, остались выбравший и ментор; никому ничего не пишут; повторный прогон пуст', async () => {
@@ -425,6 +422,9 @@ describe('E2E: тема потока в группе студентов', () => 
     );
     expect(labelsOf(adv().last())).toEqual([WHAT_NEXT]);
     expect(not().last().text).toContain('выбери «Хочу повторить»');
+    expect(not().last().text).toContain(
+      '«дальше» доступно только при итоге «Пройден».',
+    );
     for (const tg of [STAYER_TG, MENTOR2_TG, MENTOR_TG]) {
       expect(world.person(tg).lines()).toEqual([]);
     }
@@ -435,6 +435,14 @@ describe('E2E: тема потока в группе студентов', () => 
     await Bun.sleep(QUIET_MS);
 
     expect([adv().lines().length, not().lines().length]).toEqual(lines);
+
+    // Кнопка напоминания открывает «Что дальше?» — «Поток завершён» её не даёт (Д-4).
+    await adv().press(WHAT_NEXT);
+
+    expect(adv().last().text).toContain(TOPIC_TITLE);
+    expect(labelsOf(adv().last())).toEqual(
+      expect.arrayContaining([WANTS_NEXT, WANTS_REPEAT]),
+    );
   }, 15_000);
 
   test('поток без темы: выпускнице — личное «темы нет, останешься до пересмотра», в группу ничего; Job её не исключает', async () => {
@@ -448,7 +456,8 @@ describe('E2E: тема потока в группе студентов', () => 
     expect(bare.last().text).toContain(
       'Темы потока в группе нет — в группе студентов ты останешься до пересмотра выпускников.',
     );
-    expect(labelsOf(bare.last())).toEqual([WHAT_NEXT]);
+    expect(bare.last().text).toContain(CARD_LINE);
+    expect(labelsOf(bare.last())).toEqual([]);
     expect(topics()).toEqual([]);
     expect(world.api.chat(STUDENT_GROUP)).toEqual([]);
 

@@ -188,7 +188,15 @@ export type RecordStatus =
   | 'active'
   | 'abandoned'
   | 'advanced'
-  | 'not_advanced';
+  | 'not_advanced'
+  | 'unfinished';
+
+/** Исходы завершённой записи: у них есть выбор «что дальше» и категория `completed`. */
+const COMPLETED_STATUSES: readonly RecordStatus[] = [
+  'advanced',
+  'not_advanced',
+  'unfinished',
+];
 
 /** Выбор «что дальше» завершённой записи. */
 export type NextPreference = 'wants_next' | 'wants_repeat' | 'undecided';
@@ -289,7 +297,7 @@ export class StreamsWorld {
     status: RecordStatus,
     preference?: NextPreference,
   ): this {
-    const completed = status === 'advanced' || status === 'not_advanced';
+    const completed = COMPLETED_STATUSES.includes(status);
     this.records.set(id, {
       status,
       ...(completed ? { preference: preference ?? 'undecided' } : {}),
@@ -298,7 +306,10 @@ export class StreamsWorld {
   }
 
   /** Завершённая запись зрителя, где выбор «что дальше» не делался (нет `completionDetails`). */
-  withUnchosenRecord(id: string, status: 'advanced' | 'not_advanced'): this {
+  withUnchosenRecord(
+    id: string,
+    status: 'advanced' | 'not_advanced' | 'unfinished',
+  ): this {
     this.records.set(id, { status, unchosen: true });
     return this;
   }
@@ -601,8 +612,7 @@ export class StreamsWorld {
 
   /** Запись зрителя как студент в ответе чтения: исход и выбор — из записи мира. */
   private recordView(id: string, record: WorldRecord) {
-    const completed =
-      record.status === 'advanced' || record.status === 'not_advanced';
+    const completed = COMPLETED_STATUSES.includes(record.status);
     const live = record.status === 'enrolled' || record.status === 'active';
     const category = completed
       ? ('completed' as const)

@@ -649,7 +649,8 @@ describe('карточка потока — «Покинуть учёбу»', ()
       refuse(
         CoreErrors.ACCESS_DENIED.make({
           rule: 'isSelf',
-          denyMessage: 'Вы не можете выйти из чужого потока',
+          denyMessage:
+            'Отметить шаг или выйти из потока может только сам студент',
         }),
       ),
     );

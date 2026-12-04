@@ -20,8 +20,7 @@ const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 
 /**
  * Собеседник беседы мира: его чат в подставном порту Bot API и нажатия
- * кнопок по подписи на живом месте (последнее сообщение с кнопкой-ссылкой
- * беседы).
+ * кнопок по подписи (последнее сообщение с такой кнопкой).
  */
 export class UiChatPerson {
   constructor(
@@ -55,14 +54,25 @@ export class UiChatPerson {
     );
   }
 
-  /** Нажатие кнопки `label` живого места; возвращает сообщение нажатия. */
+  /**
+   * Нажатие кнопки `label` в последнем сообщении чата, где она нажимаема
+   * (как `BridgePerson.press`): к одному событию могут прийти несколько
+   * сообщений с кнопками, порядок их доставки не гарантирован. Возвращает
+   * сообщение нажатия.
+   */
   async press(label: string): Promise<BotChatLine> {
-    const line = this.place();
-    const button = line.keyboard
+    const line = this.lines().findLast((l) =>
+      l.keyboard.flat().some((b) => b.text === label && 'callback_data' in b),
+    );
+    const button = line?.keyboard
       .flat()
       .find((b) => b.text === label && 'callback_data' in b);
-    if (button === undefined || !('callback_data' in button)) {
-      throw new Error(`нет кнопки «${label}» в живом месте`);
+    if (
+      line === undefined ||
+      button === undefined ||
+      !('callback_data' in button)
+    ) {
+      throw new Error(`нет кнопки «${label}» в чате`);
     }
     await this.world.receivePress(
       this.chat,

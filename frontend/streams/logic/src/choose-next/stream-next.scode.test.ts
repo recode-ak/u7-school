@@ -20,8 +20,9 @@ import {
 // Код экрана «Что дальше?»: исход записи и выбор — из ответа
 // `getStudentInStream`, название — из `getStream`; доступность действий
 // экран по статусу не пересчитывает, а берёт из флагов данных (D-72).
-// «Дальше» — только у прошедшего, «повторить» и «не решил» — у любого
-// завершившего; вне завершения действий нет. Команда шлёт литерал выбора,
+// «Дальше» — только у прошедшего (`advanced`), «повторить» и «не решил» — у
+// любого из трёх исходов (`advanced`, `not_advanced`, `unfinished`); подпись
+// исхода — своя у каждого; вне завершения действий нет. Команда шлёт литерал выбора,
 // `done` оставляет на том же адресе и перечитывает. Правила самого выбора —
 // в `StudentAr.choosePreference`; тексты вида — в `stream-next.view.test.ts`.
 
@@ -30,12 +31,14 @@ const STREAM = streamId(1);
 
 const ADVANCED_NOTE = 'Модуль пройден.';
 const NOT_ADVANCED_NOTE =
-  'Модуль не пройден — «дальше» откроется после прохождения.';
+  'Модуль пройден, но не освоен — «дальше» откроется после повторного прохождения.';
+const UNFINISHED_NOTE =
+  'Модуль не пройден — «дальше» откроется после повторного прохождения.';
 const STUDYING_NOTE =
   'Ты ещё учишься в этом потоке — выбор появится, когда поток завершится.';
 const LEFT_NOTE = 'Ты больше не учишься в этом потоке — выбирать нечего.';
 const NOBODY_NOTE = 'Ты не записан на этот поток — выбирать нечего.';
-const NEXT_DISABLED = '«Дальше» доступно после пройденного модуля.';
+const NEXT_DISABLED = '«Дальше» доступно только при итоге «Пройден».';
 
 /** Мир с потоком 1 и записью зрителя; нет `status` — записи нет. */
 const world = (status?: RecordStatus, preference?: NextPreference) => {
@@ -142,6 +145,20 @@ describe('«Что дальше?» — данные по исходу запис
     expect(callsOf(kit, 'getModulePlace')).toEqual([]);
   });
 
+  test('не пройден (unfinished): своя подпись исхода, «дальше» недоступно, «повторить» доступно; курс о следующем модуле не спрашивается', async () => {
+    const kit = world('unfinished').withNextModule().kit();
+    const screen = await open(kit);
+
+    expect(screen.view().data).toStrictEqual({
+      streamTitle: 'Поток 1',
+      choiceNoteLabel: UNFINISHED_NOTE,
+      preferenceLabel: 'Пока не решил',
+      canChooseNext: false,
+      canChooseRepeat: true,
+    });
+    expect(callsOf(kit, 'getModulePlace')).toEqual([]);
+  });
+
   test.each([
     ['wants_next', 'Хочу учиться дальше'],
     ['wants_repeat', 'Хочу повторить'],
@@ -221,6 +238,7 @@ describe('«Что дальше?» — «👥 Войти в группу»', () 
     ['advanced', 'wants_next'],
     ['advanced', 'wants_repeat'],
     ['not_advanced', 'wants_repeat'],
+    ['unfinished', 'wants_repeat'],
   ] as const)(
     'исход %s, выбор %s, ссылка пришла: groupInviteUrl в данных',
     async (status, preference) => {
@@ -244,6 +262,7 @@ describe('«Что дальше?» — «👥 Войти в группу»', () 
   test.each([
     ['advanced', 'undecided'],
     ['not_advanced', 'undecided'],
+    ['unfinished', 'undecided'],
   ] as const)(
     'исход %s, выбор «пока не решил» (%s): поля нет даже при пришедшей ссылке',
     async (status, preference) => {
@@ -256,17 +275,20 @@ describe('«Что дальше?» — «👥 Войти в группу»', () 
     },
   );
 
-  test('завершил, но выбор ещё не делал (в записи нет выбора): поля нет даже при пришедшей ссылке', async () => {
-    const kit = world()
-      .withUnchosenRecord(STREAM, 'advanced')
-      .withGroupInvite(INVITE)
-      .kit();
+  test.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+    'исход %s, но выбор ещё не делал (в записи нет выбора): поля нет даже при пришедшей ссылке',
+    async (status) => {
+      const kit = world()
+        .withUnchosenRecord(STREAM, status)
+        .withGroupInvite(INVITE)
+        .kit();
 
-    const screen = await open(kit);
+      const screen = await open(kit);
 
-    expect(screen.view().data).not.toHaveProperty('preferenceLabel');
-    expect(hasInvite(screen)).toBe(false);
-  });
+      expect(screen.view().data).not.toHaveProperty('preferenceLabel');
+      expect(hasInvite(screen)).toBe(false);
+    },
+  );
 
   test.each([
     ['учится', world('active')],
@@ -329,6 +351,27 @@ describe('«Что дальше?» — доступность действий',
     });
   });
 
+  test('не пройден (unfinished): «дальше» отключено с причиной, «повторить», «не решил» и «К потоку» доступны', async () => {
+    const screen = await open(world('unfinished').kit());
+
+    expect(actionNames(screen)).toEqual([
+      'wantsNext',
+      'wantsRepeat',
+      'undecided',
+      'toStream',
+    ]);
+    expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
+      kind: 'disabled',
+      text: NEXT_DISABLED,
+    });
+    expect(actionOf(screen, 'wantsRepeat')?.availability).toEqual({
+      kind: 'available',
+    });
+    expect(actionOf(screen, 'undecided')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
   test.each([
     ['учится', world('active')],
     ['зачислен', world('enrolled')],
@@ -343,14 +386,17 @@ describe('«Что дальше?» — доступность действий',
     });
   });
 
-  test('причина отключения «дальше» совпадает с текстом ошибки домена NEXT_NOT_ALLOWED', async () => {
-    const screen = await open(world('not_advanced').kit());
+  test.each(['not_advanced', 'unfinished'] as const)(
+    'исход %s: причина отключения «дальше» совпадает с текстом ошибки домена NEXT_NOT_ALLOWED',
+    async (status) => {
+      const screen = await open(world(status).kit());
 
-    expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.NEXT_NOT_ALLOWED.label,
-    });
-  });
+      expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
+        kind: 'disabled',
+        text: StudentErrors.NEXT_NOT_ALLOWED.label,
+      });
+    },
+  );
 });
 
 describe('«Что дальше?» — выбор', () => {
@@ -395,6 +441,26 @@ describe('«Что дальше?» — выбор', () => {
     expect(actionOf(screen, 'wantsNext')?.availability).toMatchObject({
       kind: 'disabled',
     });
+  });
+
+  test('не пройден (unfinished): «повторить» записано, «дальше» остаётся отключённым', async () => {
+    const kit = world('unfinished').kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'wantsRepeat',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(screen.view().data).toMatchObject({
+      preferenceLabel: 'Хочу повторить',
+      canChooseNext: false,
+    });
+    expect(callsOf(kit, 'setNextPreference').map((call) => call.input)).toEqual(
+      [{ streamId: STREAM, preference: 'wants_repeat' }],
+    );
   });
 
   test('повторное нажатие того же выбора — тот же экран, строка выбора прежняя', async () => {
@@ -450,6 +516,26 @@ describe('«Что дальше?» — отказы домена', () => {
     });
   });
 
+  test('NEXT_NOT_ALLOWED перехвачен: исход сменился на «не пройден» — подпись исхода и «дальше» отключено', async () => {
+    const w = world('advanced').withNextRefusal(
+      StudentErrors.NEXT_NOT_ALLOWED.make(),
+    );
+    const screen = await open(w.kit());
+    w.withRecord(STREAM, 'unfinished');
+
+    const outcome = await screen.act({
+      action: 'wantsNext',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(screen.view().data).toMatchObject({
+      choiceNoteLabel: UNFINISHED_NOTE,
+      canChooseNext: false,
+    });
+  });
+
   test('NOT_COMPLETED перехвачен: экран перечитан — запись снова идёт, остаётся «К потоку»', async () => {
     const w = world('advanced').withNextRefusal(
       StudentErrors.NOT_COMPLETED.make(),
@@ -501,4 +587,39 @@ describe('«Что дальше?» — «К потоку» и границы а�
 
     expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
   });
+});
+
+describe('«Что дальше?» — примеры и загрузка', () => {
+  /** Примеры экрана по имени: ожидаемые данные берём из самих примеров (Р4-10). */
+  const examples: Record<string, { params: unknown; data: unknown }> =
+    StreamNextScreenDef.examples;
+
+  test.each([
+    ['notAdvanced', 'not_advanced'],
+    ['unfinished', 'unfinished'],
+  ] as const)(
+    'пример %s: загрузка по записи %s даёт данные примера',
+    async (name, status) => {
+      const example = examples[name];
+      expect(example).toBeDefined();
+      const data = example?.data as {
+        streamTitle: string;
+        topicRemovalDay?: string;
+      };
+      const w = new StreamsWorld()
+        .withStream(
+          streamOf(1, {
+            title: data.streamTitle,
+            ...(data.topicRemovalDay === undefined
+              ? {}
+              : { topicRemovalDay: data.topicRemovalDay }),
+          }),
+        )
+        .withRecord(STREAM, status);
+
+      const screen = await open(w.kit());
+
+      expect(screen.view().data).toStrictEqual(example?.data);
+    },
+  );
 });

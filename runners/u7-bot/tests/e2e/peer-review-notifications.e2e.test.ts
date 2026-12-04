@@ -55,6 +55,21 @@ const INVITE_TITLE = 'Отзывы по потоку';
 
 const REVIEW_TEXT = 'Ментор объяснял терпеливо и по делу.';
 
+/** Кнопка итога студенту («Что дальше?» из `streams`): к приглашению на итог приходит и она. */
+const WHAT_NEXT = '🤔 Что дальше?';
+
+/** Дошли оба сообщения на итог: приглашение окна отзывов и итог модуля. */
+const outcomeArrived = (person: {
+  lines(): readonly {
+    text: string;
+    keyboard: readonly (readonly { text: string }[])[];
+  }[];
+}) =>
+  person.lines().some((line) => line.text.includes(INVITE_TITLE)) &&
+  person
+    .lines()
+    .some((line) => line.keyboard.flat().some((b) => b.text === WHAT_NEXT));
+
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
 
@@ -69,7 +84,7 @@ const MENTOR_INVITE = 'поделись наблюдениями';
  * приходят два уведомления (приглашение отзывов и потока об уходе), поэтому
  * проверяем найденную строку, а не последнее сообщение чата.
  */
-const lineWith = (person: UiChatPerson, marker: string) => {
+const lineWith = (person: Pick<UiChatPerson, 'lines'>, marker: string) => {
   const line = person.lines().find((l) => l.text.includes(marker));
   if (line === undefined) throw new Error(`нет строки «${marker}»`);
   return line;
@@ -214,23 +229,30 @@ describe('приглашения окна отзывов (UiChatWorld)', () => {
     await world.cleanup();
   });
 
-  test('completeStudent: Марине и ментору по одной строке — название потока, тексты по исходу, ссылка «Окно отзывов»', async () => {
+  test('completeStudent: приглашение Марине и ментору — по одной строке: название потока, тексты по исходу, ссылка «Окно отзывов»', async () => {
     const subject = world.person(SUBJECT_TG);
     const mentor = world.person(MENTOR_TG);
 
     await completeMarina(world.app);
     await waitUntil(
       () =>
-        subject.lines().some((line) => line.text.includes(INVITE_TITLE)) &&
+        outcomeArrived(subject) &&
         mentor.lines().some((line) => line.text.includes(INVITE_TITLE)),
     );
     await Bun.sleep(QUIET_MS);
 
-    expect(subject.lines()).toHaveLength(1);
-    expect(subject.place().text).toContain(STREAM_TITLE);
-    expect(subject.place().text).toContain('Ты завершил обучение');
-    expect(subject.place().text).toContain('об одногруппниках и менторе');
-    expect(subject.labels()).toEqual([INVITE_LINK]);
+    // Марине на итог приходит ещё «🎓 итог по модулю» (`streams`,
+    // `study-outcome.e2e.test.ts`): считаем приглашения, порядок двух
+    // сообщений не гарантирован.
+    const subjectInvites = invitesOf(subject.lines());
+    expect(subjectInvites).toHaveLength(1);
+    expect(subjectInvites[0]?.text).toContain(STREAM_TITLE);
+    expect(subjectInvites[0]?.text).toContain('Ты завершил обучение');
+    expect(subjectInvites[0]?.text).toContain('об одногруппниках и менторе');
+    expect(labelsOfLine(subjectInvites[0] ?? { keyboard: [] })).toEqual([
+      INVITE_LINK,
+    ]);
+    expect(subject.lines()).toHaveLength(2);
     expect(mentor.lines()).toHaveLength(1);
     expect(mentor.place().text).toContain(STREAM_TITLE);
     expect(mentor.place().text).toContain(
@@ -242,18 +264,18 @@ describe('приглашения окна отзывов (UiChatWorld)', () => {
   test('ссылка субъекта — кампания: «О ком расскажешь?», три адресата', async () => {
     const subject = world.person(SUBJECT_TG);
     await completeMarina(world.app);
-    await waitUntil(() => subject.lines().length > 0);
+    await waitUntil(() => outcomeArrived(subject));
+    await Bun.sleep(QUIET_MS);
 
     await subject.press(INVITE_LINK);
 
-    expect(subject.place().text).toContain(STREAM_TITLE);
-    expect(subject.place().text).toContain('О ком расскажешь?');
-    const rows = subject
-      .labels()
-      .filter(
-        (label) =>
-          label.startsWith('Одногруппник — ') || label.startsWith('Ментор — '),
-      );
+    // Кампания открывается в сообщении приглашения, а не в последнем чата.
+    const campaign = lineWith(subject, 'О ком расскажешь?');
+    expect(campaign.text).toContain(STREAM_TITLE);
+    const rows = labelsOfLine(campaign).filter(
+      (label) =>
+        label.startsWith('Одногруппник — ') || label.startsWith('Ментор — '),
+    );
     expect(rows).toHaveLength(3);
     expect(rows).toEqual(
       expect.arrayContaining([
@@ -595,7 +617,7 @@ describe('уведомления при двух механизмах (BridgeWor
     );
     await Bun.sleep(QUIET_MS);
 
-    // Судьба шлёт и чужие строки (`learning`: «Модуль завершён»), считаем только приглашения.
+    // Судьба шлёт и чужие строки (`streams`: «🎓 Итог по модулю» студенту), считаем только приглашения.
     for (const person of [subject, mentor]) {
       const invites = person
         .lines()
@@ -646,12 +668,12 @@ describe('уведомления при двух механизмах (BridgeWor
   test('нажатие ссылки приглашения открывает кампанию беседы', async () => {
     const subject = world.person(SUBJECT_TG);
     await completeMarina(world.app);
-    await waitUntil(() => subject.lines().length > 0);
+    await waitUntil(() => outcomeArrived(subject));
     await Bun.sleep(QUIET_MS);
 
     await subject.press(INVITE_LINK);
 
-    const campaign = subject.last();
+    const campaign = lineWith(subject, 'О ком расскажешь?');
     expect(campaign.text).toContain(STREAM_TITLE);
     expect(campaign.text).toContain('О ком расскажешь?');
     expect(labelsOfLine(campaign)).toContain('Ментор — Алексей');

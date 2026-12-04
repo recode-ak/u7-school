@@ -44,6 +44,15 @@ describe('StudentPolicy.isSelf', () => {
   it('без субъекта (гость) — denied', () => {
     expect(isSelf.evaluate(undefined, { student }).allowed).toBe(false);
   });
+
+  it('отказ называет и шаг, и выход: правило читают completeStep и dropStudent', () => {
+    expect(
+      isSelf.evaluate(who(OTHER_USER, 'GUEST'), { student }),
+    ).toMatchObject({
+      allowed: false,
+      denyMessage: 'Отметить шаг или выйти из потока может только сам студент',
+    });
+  });
 });
 
 describe.each([

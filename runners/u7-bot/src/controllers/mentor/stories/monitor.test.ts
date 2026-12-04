@@ -37,7 +37,13 @@ interface TestStudent {
   streamId: string;
   userId: string;
   enrolledAt: number;
-  status: 'enrolled' | 'active' | 'abandoned' | 'advanced' | 'not_advanced';
+  status:
+    | 'enrolled'
+    | 'active'
+    | 'abandoned'
+    | 'advanced'
+    | 'not_advanced'
+    | 'unfinished';
   currentStepId: string | null;
   steps: Array<{
     stepId: string;
@@ -330,7 +336,7 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     expect(texts.some((t) => t.includes('Показать выбывших'))).toBe(true);
   });
 
-  test('students-all: все студенты, метрики по всем, маркеры статусов', async () => {
+  test('students-all: все студенты, метрики по всем (три исхода — три счётчика), маркеры статусов', async () => {
     const { story } = setupStory({
       students: [
         makeStudent({
@@ -353,12 +359,18 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
           userId: 'bbbb0000-0000-4000-8000-000000000004',
           status: 'not_advanced',
         }),
+        makeStudent({
+          uuid: 'aaaa0000-0000-4000-8000-000000000005',
+          userId: 'bbbb0000-0000-4000-8000-000000000005',
+          status: 'unfinished',
+        }),
       ],
       userNames: {
         'bbbb0000-0000-4000-8000-000000000001': 'Активный',
         'bbbb0000-0000-4000-8000-000000000002': 'Прошёл',
         'bbbb0000-0000-4000-8000-000000000003': 'Выбыл',
-        'bbbb0000-0000-4000-8000-000000000004': 'Не прошёл',
+        'bbbb0000-0000-4000-8000-000000000004': 'Не освоил',
+        'bbbb0000-0000-4000-8000-000000000005': 'Не закончил',
       },
     });
     const response = await story.handleCallback(
@@ -368,10 +380,10 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     );
 
     const text = String(response.screen?.text);
-    expect(text).toContain('Всего: 4 студента, из них 1 активный, 3 выбывших');
     expect(text).toContain('В процессе: 1');
-    expect(text).toContain('Прошли: 1');
-    expect(text).toContain('Не прошли: 1');
+    expect(text).toContain('✅ Прошли: 1');
+    expect(text).toContain('🟡 Прошли, но не освоили: 1');
+    expect(text).toContain('❌ Не прошли: 1');
     expect(text).toContain('Выбыли: 1');
 
     const { texts, codes } = flat(response);
@@ -386,6 +398,100 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
       'monitor:students:11111111-1111-4111-8111-111111111111',
     );
   });
+
+  test('students-all: счётчик «Не прошли» — только unfinished; not_advanced считается в «Прошли, но не освоили»', async () => {
+    const { story } = setupStory({
+      students: [
+        makeStudent({
+          uuid: 'aaaa0000-0000-4000-8000-000000000004',
+          userId: 'bbbb0000-0000-4000-8000-000000000004',
+          status: 'not_advanced',
+        }),
+      ],
+      userNames: { 'bbbb0000-0000-4000-8000-000000000004': 'Не освоил' },
+    });
+    const response = await story.handleCallback(
+      'students-all:11111111-1111-4111-8111-111111111111',
+      mentorActor(),
+      session,
+    );
+
+    const text = String(response.screen?.text);
+    expect(text).toContain('Прошли, но не освоили: 1');
+    expect(text).not.toContain('Не прошли: 1');
+    expect(text).not.toContain('Прошли: 1');
+  });
+
+  test('students-all: значки трёх исходов различимы и не совпадают со значками отставания и ухода', async () => {
+    const outcomes = [
+      ['advanced', 'Прошёл'],
+      ['not_advanced', 'Не освоил'],
+      ['unfinished', 'Не закончил'],
+    ] as const;
+    const { story } = setupStory({
+      students: outcomes.map(([status], i) =>
+        makeStudent({
+          uuid: `aaaa0000-0000-4000-8000-00000000010${i}`,
+          userId: `bbbb0000-0000-4000-8000-00000000010${i}`,
+          status,
+        }),
+      ),
+      userNames: Object.fromEntries(
+        outcomes.map(([, name], i) => [
+          `bbbb0000-0000-4000-8000-00000000010${i}`,
+          name,
+        ]),
+      ),
+    });
+    const response = await story.handleCallback(
+      'students-all:11111111-1111-4111-8111-111111111111',
+      mentorActor(),
+      session,
+    );
+    const { rowOf } = flat(response);
+
+    // Значок — текст первой кнопки строки без имени студента.
+    const icons = outcomes.map(([, name]) =>
+      (rowOf(name)?.[0]?.text ?? '').replace(name, '').trim(),
+    );
+
+    expect(new Set(icons).size).toBe(3);
+    for (const icon of icons) {
+      expect(icon).not.toBe('');
+      for (const marker of ['⚠️', '🛑', '🏃', '⛔', '🚫', '🟢']) {
+        expect(icon).not.toContain(marker);
+      }
+    }
+  });
+
+  test.each([
+    ['advanced', 'Студент Прошёл'],
+    ['not_advanced', 'Студент Не освоил'],
+    ['unfinished', 'Студент Не закончил'],
+  ] as const)(
+    'students-all: исход %s в режиме «все» — кнопка 🔄 без ⛔',
+    async (status, name) => {
+      const { story } = setupStory({
+        students: [
+          makeStudent({
+            uuid: 'aaaa0000-0000-4000-8000-000000000002',
+            userId: 'bbbb0000-0000-4000-8000-000000000002',
+            status,
+          }),
+        ],
+        userNames: { 'bbbb0000-0000-4000-8000-000000000002': name },
+      });
+      const response = await story.handleCallback(
+        'students-all:11111111-1111-4111-8111-111111111111',
+        mentorActor(),
+        session,
+      );
+      const { rowOf } = flat(response);
+      const btnTexts = rowOf(name)?.map((b) => b.text) ?? [];
+      expect(btnTexts).toContain('🔄');
+      expect(btnTexts).not.toContain('⛔');
+    },
+  );
 
   test('students-all: ⛔✅ у активного и в режиме «все»', async () => {
     const { story } = setupStory({
@@ -435,29 +541,6 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     );
     const text = String(response.screen?.text);
     expect(text.includes('⚠️') || text.includes('🛑')).toBe(true);
-  });
-
-  test('students: advanced в режиме «все» — кнопка 🔄 без ⛔', async () => {
-    const { story } = setupStory({
-      students: [
-        makeStudent({
-          uuid: 'aaaa0000-0000-4000-8000-000000000002',
-          userId: 'bbbb0000-0000-4000-8000-000000000002',
-          status: 'advanced',
-        }),
-      ],
-      userNames: { 'bbbb0000-0000-4000-8000-000000000002': 'Студент Прошёл' },
-    });
-    const response = await story.handleCallback(
-      'students-all:11111111-1111-4111-8111-111111111111',
-      mentorActor(),
-      session,
-    );
-    const { rowOf } = flat(response);
-    const row = rowOf('Студент Прошёл');
-    const btnTexts = row?.map((b) => b.text) ?? [];
-    expect(btnTexts).toContain('🔄');
-    expect(btnTexts).not.toContain('⛔');
   });
 
   test('students: чужой ментор — без ⛔✅', async () => {
@@ -569,6 +652,40 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     ]);
   });
 
+  test.each([
+    ['advanced', 'окончил'],
+    ['not_advanced', 'пройден, но не освоен'],
+    ['unfinished', 'не пройден'],
+  ] as const)('detail: исход %s — подпись «%s»', async (status, label) => {
+    const { story } = setupStory({
+      students: [makeStudent({ status })],
+    });
+    const response = await story.handleCallback(
+      'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+      mentorActor(),
+      session,
+    );
+
+    const text = String(response.screen?.text);
+    expect(text).toContain(label);
+    expect(text).not.toContain('учится');
+  });
+
+  test('detail: подписи трёх исходов различны (не пройден — не «пройден, но не освоен»)', async () => {
+    const labels = new Set<string>();
+    for (const status of ['advanced', 'not_advanced', 'unfinished'] as const) {
+      const { story } = setupStory({ students: [makeStudent({ status })] });
+      const response = await story.handleCallback(
+        'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+        mentorActor(),
+        session,
+      );
+      labels.add(String(response.screen?.text));
+    }
+
+    expect(labels.size).toBe(3);
+  });
+
   test('detail: поток не найден — экран ошибки', async () => {
     const { story } = setupStory({ stream: null });
     const response = await story.handleCallback(
@@ -657,7 +774,8 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     const { texts, codes } = flat(response);
     expect(texts).toEqual([
       '✅ окончил',
-      '↩️ окончил, не прошёл',
+      '🟡 пройден, но не освоен',
+      '❌ не пройден',
       '🔴 забросил',
       '❌ Отмена',
     ]);
@@ -668,11 +786,33 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
       'monitor:complete-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:not_advanced',
     );
     expect(codes).toContain(
+      'monitor:complete-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:unfinished',
+    );
+    expect(codes).toContain(
       'monitor:complete-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:abandoned',
     );
     expect(codes).toContain(
       'monitor:detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
     );
+  });
+
+  test('complete: три исхода идут перед «забросил» — «не пройден» (остаётся выпускником) не рядом с уходом', async () => {
+    const { story } = setupStory();
+    const response = await story.handleCallback(
+      'complete:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+      mentorActor(),
+      session,
+    );
+
+    const outcomes = flat(response)
+      .codes.filter((code) => code?.includes(':complete-confirm:'))
+      .map((code) => code?.split(':').pop());
+    expect(outcomes).toEqual([
+      'advanced',
+      'not_advanced',
+      'unfinished',
+      'abandoned',
+    ]);
   });
 
   test('complete-confirm (advanced): confirm-диалог', async () => {
@@ -695,14 +835,25 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     );
   });
 
-  test('complete-confirm (not_advanced / abandoned): тексты исходов', async () => {
+  test('complete-confirm (not_advanced / unfinished / abandoned): тексты исходов', async () => {
     const { story } = setupStory();
     const notAdvanced = await story.handleCallback(
       'complete-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:not_advanced',
       mentorActor(),
       session,
     );
-    expect(String(notAdvanced.screen?.text)).toContain('окончил, не прошёл');
+    expect(String(notAdvanced.screen?.text)).toContain('пройден, но не освоен');
+
+    const unfinished = await story.handleCallback(
+      'complete-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:unfinished',
+      mentorActor(),
+      session,
+    );
+    expect(String(unfinished.screen?.text)).toContain('с исходом «не пройден»');
+    const { codes } = flat(unfinished);
+    expect(codes).toContain(
+      'monitor:complete-confirm-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:unfinished',
+    );
 
     const abandoned = await story.handleCallback(
       'complete-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:abandoned',
@@ -732,6 +883,27 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     );
   });
 
+  test('complete-confirm-confirm: unfinished — UC completeStudent с исходом unfinished + delegate на список', async () => {
+    const { story, dispatch } = setupStory();
+    const response = await story.handleCallback(
+      'complete-confirm-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:unfinished',
+      mentorActor(),
+      session,
+    );
+
+    expect(
+      dispatch.mock.calls.find((c) => c[1].uc === 'completeStudent')?.[1].input,
+    ).toEqual({
+      streamId: '11111111-1111-4111-8111-111111111111',
+      studentId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+      outcome: 'unfinished',
+    });
+    expect(response.notify?.text).toContain('завершён');
+    expect(response.delegate?.path).toBe(
+      'monitor:students:11111111-1111-4111-8111-111111111111',
+    );
+  });
+
   test('complete-confirm-confirm: not_advanced и abandoned', async () => {
     const { story } = setupStory();
     const notAdvanced = await story.handleCallback(
@@ -749,15 +921,21 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     expect(String(abandoned.notify?.text)).toContain('завершён');
   });
 
-  test('complete-confirm-confirm: неизвестный исход — экран ошибки', async () => {
-    const { story } = setupStory();
-    const response = await story.handleCallback(
-      'complete-confirm-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:invalid_outcome',
-      mentorActor(),
-      session,
-    );
-    expect(String(response.screen?.text)).toContain('Неизвестный исход');
-  });
+  test.each(['invalid_outcome', 'passed', 'not_passed'])(
+    'complete-confirm-confirm: неизвестный исход «%s» — экран ошибки, UC не вызван',
+    async (outcome) => {
+      const { story, dispatch } = setupStory();
+      const response = await story.handleCallback(
+        `complete-confirm-confirm:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001:${outcome}`,
+        mentorActor(),
+        session,
+      );
+      expect(String(response.screen?.text)).toContain('Неизвестный исход');
+      expect(
+        dispatch.mock.calls.find((c) => c[1].uc === 'completeStudent'),
+      ).toBeUndefined();
+    },
+  );
 
   test('complete-confirm-confirm: ошибка UC — warn-реплика без экрана', async () => {
     const { story } = setupStory({ apiErrors: new Set(['complete-student']) });
