@@ -132,7 +132,6 @@
       "name": "@u7-scl/fe-learning-chat",
       "version": "0.1.0",
       "dependencies": {
-        "@u7-scl/kernel": "workspace:*",
         "@u7-scl/ui": "workspace:*",
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.1",
       },

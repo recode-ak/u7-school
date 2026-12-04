@@ -17,6 +17,8 @@
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/fe-courses": "workspace:*",
     "@u7-scl/fe-courses-chat": "workspace:*",
+    "@u7-scl/fe-learning": "workspace:*",
+    "@u7-scl/fe-learning-chat": "workspace:*",
     "@u7-scl/fe-peer-review": "workspace:*",
     "@u7-scl/fe-peer-review-chat": "workspace:*",
     "@u7-scl/fe-school": "workspace:*",
@@ -29,8 +31,6 @@
     "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.1",
     "grammy": "^1.41.1",
     "markdown-to-telegram": "^0.0.7",
-    "valibot": "^1.5.0",
-    "@u7-scl/fe-learning": "workspace:*",
-    "@u7-scl/fe-learning-chat": "workspace:*"
+    "valibot": "^1.5.0"
   }
 }

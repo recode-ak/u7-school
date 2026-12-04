@@ -50,7 +50,7 @@ export const ProgramProjectScreenDef = ScreenDef.define({
   name: 'programProject',
   label: 'Проект программы',
   description:
-    'Проект программы: уроки проекта со статусами или числом шагов, место проекта в модуле и листание проектов. Данные — `contentSnapshot` из `GetStreamUcDef`, дерево `GetStudentProgressUcDef`; аудитория — `canManage` и живая запись `GetActiveStudentUcDef`.',
+    'Проект программы: уроки проекта со статусами или числом шагов, место проекта в модуле и листание проектов. Данные — `contentSnapshot` из `GetStreamUcDef`, дерево `GetStudentProgressUcDef`; аудитория — `canManage` и живая запись `GetActiveStudentUcDef`. Видимость: ментор потока видит все тела шагов; студент с записью — статусы и доступные тела; остальные — только заголовки.',
   hint: 'Проект модуля: уроки по порядку и соседние проекты',
   params: v.strictObject({
     streamId: F.uuid('потока'),

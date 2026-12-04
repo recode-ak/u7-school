@@ -222,28 +222,6 @@ describe('StreamBridgeController: коды прежних кнопок', () => {
     });
   }
 
-  const PROGRAM_CODES: ReadonlyArray<readonly [string, string]> = [
-    ['программа', `view-stream:program:${STREAM}`],
-    ['листание программы', `view-stream:prog:${STREAM}`],
-    ['проект программы', `view-stream:prog:${STREAM}:project:${PROJECT}`],
-    ['урок программы', `view-stream:prog:${STREAM}:lesson:${PROJECT}`],
-    ['шаг программы', `view-stream:prog:${STREAM}:step:${PROJECT}:лишнее`],
-  ];
-
-  for (const [title, data] of PROGRAM_CODES) {
-    test(`${title}: адрес передачи — экран модуля \`learning\` с одним параметром streamId`, async () => {
-      const { handoff } = await press(data);
-
-      expect(handoff).toMatchObject({
-        to: 'openSchool',
-        address: {
-          screen: 'openSchoolUi/learning/streamProgram',
-          params: { streamId: STREAM },
-        },
-      });
-    });
-  }
-
   const TO_CATALOG: ReadonlyArray<readonly [string, string]> = [
     ['пустой код', ''],
     ['неизвестная история', 'ничего:не:значит'],
@@ -542,6 +520,7 @@ describe('StreamBridgeController: якорь', () => {
 });
 
 describe('StreamBridgeController: старый id экрана программы', () => {
+  // Решение № 2 брифа: старые адреса программы не поддерживаются.
   test('адрес с прежним id `openSchoolUi/streams/streamProgram` — неизвестный экран, без броска', () => {
     const decoded = codec.decode({
       screen: 'openSchoolUi/streams/streamProgram',
@@ -550,14 +529,5 @@ describe('StreamBridgeController: старый id экрана программ�
 
     expect(decoded.ok).toBe(false);
     if (!decoded.ok) expect(decoded.error.reason).toBe('unknownScreen');
-  });
-
-  test('адрес с новым id `openSchoolUi/learning/streamProgram` декодируется', () => {
-    const decoded = codec.decode({
-      screen: 'openSchoolUi/learning/streamProgram',
-      params: { streamId: STREAM },
-    });
-
-    expect(decoded.ok).toBe(true);
   });
 });

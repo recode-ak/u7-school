@@ -4,7 +4,7 @@ import { type DataOf, ScreenCode } from 'dmg-ui';
 
 type StudyHub = typeof StudyHubScreenDef;
 
-/** Код хаба учёбы: ничего не читает и действий не имеет (заготовка Ф1). */
+/** Код хаба учёбы: ничего не читает и действий не имеет. */
 export class StudyHubScreenCode extends ScreenCode<StudyHub> {
   override async load(): Promise<Result<DataOf<StudyHub>, DomainError>> {
     return ok({});

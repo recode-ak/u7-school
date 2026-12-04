@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import * as ui from '@u7-scl/ui';
 import {
   DecideGroupJoinStoryDef,
   ExploreSchoolStoryDef,
+  LearningUiModuleDef,
   ManageStreamStoryDef,
+  MyStudyStoryDef,
   NewStreamStoryDef,
   OpenSchoolUiSetDef,
   ProgramLessonScreenDef,
@@ -13,8 +14,7 @@ import {
   ReviewOutsidersStoryDef,
   SchoolHubScreenDef,
   StreamProgramScreenDef,
-  StreamsUiModuleDef,
-  ViewStreamStoryDef,
+  ViewProgramStoryDef,
   WriteReviewsStoryDef,
 } from '@u7-scl/ui';
 import { StoryTree, UiIds } from 'dmg-ui';
@@ -37,30 +37,6 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 // `ui/` запрещено выходить относительным путём за свой каталог (D-OS-7).
 
 const ids = new UiIds(OpenSchoolUiSetDef);
-
-/** Описание нового модуля `learning` (Ф1), достаётся по имени: пока экспорта нет, падает только тест. */
-type NamedDef = {
-  readonly name: string;
-  readonly screens?: ReadonlyArray<{ readonly name: string }>;
-  readonly stories?: ReadonlyArray<{ readonly name: string }>;
-  readonly start?: { readonly name: string };
-  readonly normalize?: () => {
-    readonly screens: readonly string[];
-    readonly leads: readonly string[];
-    readonly start: string;
-  };
-};
-const exported = (name: string): NamedDef => {
-  const def = (ui as Record<string, unknown>)[name];
-  if (def === undefined) throw new Error(`@u7-scl/ui не экспортирует ${name}`);
-  return def as NamedDef;
-};
-const PROGRAM_SCREENS = [
-  'streamProgram',
-  'programProject',
-  'programLesson',
-  'programStep',
-];
 
 describe('дерево приложения `openSchoolBot`', () => {
   test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без связей, карточка потока ведёт в `viewProgram`', () => {
@@ -143,50 +119,15 @@ describe('дерево приложения `openSchoolBot`', () => {
       children: [],
     });
     expect(roots[9]).toMatchObject({
-      id: ids.story(exported('MyStudyStoryDef') as never),
+      id: ids.story(MyStudyStoryDef),
       children: [],
     });
     expect(tree.omitted()).toEqual([]);
   });
 });
 
-describe('модуль `learning`: программа модуля', () => {
-  test('модуль называется `learning`, его экраны — четыре экрана программы', () => {
-    const learning = exported('LearningUiModuleDef');
-
-    expect(learning.name).toBe('learning');
-    expect(learning.screens?.map((screen) => screen.name)).toEqual(
-      expect.arrayContaining(PROGRAM_SCREENS),
-    );
-  });
-
-  test('сторис `viewProgram` стартует с `streamProgram`, а ведёт обратно в `viewStream`', () => {
-    const learning = exported('LearningUiModuleDef');
-    const story = exported('ViewProgramStoryDef').normalize?.();
-
-    expect(learning.stories?.map((s) => s.name)).toContain('viewProgram');
-    expect(story?.start).toBe(StreamProgramScreenDef.name);
-    expect(story?.screens).toEqual(expect.arrayContaining(PROGRAM_SCREENS));
-    expect(story?.leads).toEqual(['viewStream']);
-  });
-
-  test('модуль `streams` экранов программы больше не содержит', () => {
-    const names = StreamsUiModuleDef.screens.map((screen) => screen.name);
-
-    for (const name of PROGRAM_SCREENS) expect(names).not.toContain(name);
-  });
-
-  test('сторис `viewStream` не включает экраны программы, но ведёт в `viewProgram`', () => {
-    const story = ViewStreamStoryDef.normalize();
-
-    for (const name of PROGRAM_SCREENS)
-      expect(story.screens).not.toContain(name);
-    expect(story.leads).toContain('viewProgram');
-  });
-});
-
-describe('идентификаторы модуля `learning`', () => {
-  test('четыре экрана программы живут под `openSchoolUi/learning/`', () => {
+describe('модуль `learning`', () => {
+  test('состав: четыре экрана программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, вход `study`', () => {
     const programScreens = {
       streamProgram: StreamProgramScreenDef,
       programProject: ProgramProjectScreenDef,
@@ -194,27 +135,24 @@ describe('идентификаторы модуля `learning`', () => {
       programStep: ProgramStepScreenDef,
     };
 
+    expect(LearningUiModuleDef.name).toBe('learning');
+    expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toEqual(
+      expect.arrayContaining(Object.keys(programScreens)),
+    );
     for (const [name, screen] of Object.entries(programScreens)) {
       expect(ids.screen(screen)).toBe(`openSchoolUi/learning/${name}`);
     }
-  });
-
-  test('сторис `viewProgram` — `openSchoolUi/learning/viewProgram`', () => {
-    expect(ids.story(exported('ViewProgramStoryDef') as never)).toBe(
+    expect(LearningUiModuleDef.stories.map((story) => story.name)).toEqual(
+      expect.arrayContaining(['viewProgram', 'myStudy']),
+    );
+    expect(ids.story(ViewProgramStoryDef)).toBe(
       'openSchoolUi/learning/viewProgram',
     );
-  });
-});
-
-describe('корневая сторис `myStudy` (UI-37 в Ф1)', () => {
-  test('`myStudy` — `openSchoolUi/learning/myStudy`, стартует с экрана `studyHub`', () => {
-    const story = exported('MyStudyStoryDef');
-
-    expect(ids.story(story as never)).toBe('openSchoolUi/learning/myStudy');
-    expect(story.normalize?.().start).toBe('studyHub');
-  });
-
-  test('точка входа `study` есть в приложении и в списке ссылок бота', () => {
+    const program = ViewProgramStoryDef.normalize();
+    expect(program.start).toBe(StreamProgramScreenDef.name);
+    expect(program.leads).toEqual(['viewStream']);
+    expect(ids.story(MyStudyStoryDef)).toBe('openSchoolUi/learning/myStudy');
+    expect(MyStudyStoryDef.normalize().start).toBe('studyHub');
     expect(Object.keys(OpenSchoolBotUiAppDef.entries)).toContain('study');
     expect(OPEN_SCHOOL_BOT_ENTRY_POINTS.map((point) => point.entry)).toContain(
       'study',

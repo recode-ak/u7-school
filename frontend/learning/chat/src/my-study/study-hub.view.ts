@@ -1,7 +1,7 @@
 import { StudyHubScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
-/** Хаб учёбы в беседе: заготовка Ф1 — заголовок и пояснение. */
+/** Хаб учёбы в беседе: заголовок и пояснение. */
 export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
   render: (_view, kit) =>
     kit.message(

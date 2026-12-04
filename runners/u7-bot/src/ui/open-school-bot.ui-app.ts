@@ -111,7 +111,8 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     },
     study: {
       label: 'Моя учёба',
-      description: 'Хаб учёбы студента (заготовка Ф1).',
+      description:
+        'Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study`.',
       address: StudyHubScreenDef.at({}),
     },
   },

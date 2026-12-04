@@ -40,7 +40,7 @@ export const ProgramLessonScreenDef = ScreenDef.define({
   name: 'programLesson',
   label: 'Урок программы',
   description:
-    'Урок программы: шаги урока со статусами и кнопками доступных шагов, место урока в проекте и листание уроков. Данные — `contentSnapshot` из `GetStreamUcDef`, заголовки шагов — `GetStreamLessonStepsUcDef`, прогресс — `GetStudentProgressUcDef`; аудитория — `canManage` и живая запись `GetActiveStudentUcDef`.',
+    'Урок программы: шаги урока со статусами и кнопками доступных шагов, место урока в проекте и листание уроков. Данные — `contentSnapshot` из `GetStreamUcDef`, заголовки шагов — `GetStreamLessonStepsUcDef`, прогресс — `GetStudentProgressUcDef`; аудитория — `canManage` и живая запись `GetActiveStudentUcDef`. Видимость: ментор потока видит все тела шагов; студент с записью — статусы и доступные тела; остальные — только заголовки.',
   hint: 'Урок модуля: его шаги по порядку и соседние уроки',
   params: v.strictObject({
     streamId: F.uuid('потока'),

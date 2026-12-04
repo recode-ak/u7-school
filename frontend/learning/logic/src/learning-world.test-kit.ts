@@ -131,6 +131,7 @@ export const PROGRAM_SNAPSHOT: ContentSnapshot = [
   },
 ];
 
+/** Шаг мира: заголовок, статус в курсе и тело (текст, код или файл). */
 type StepSeed = {
   readonly title: string;
   readonly status: 'draft' | 'published' | 'archived';
@@ -265,6 +266,7 @@ export const PROGRAM_TREE: NavigationTree = {
   ],
 };
 
+/** Мир кода экранов программы: потоки, живые записи, дерево прогресса и шаги. */
 export class LearningWorld {
   readonly streams = new Map<string, StreamWithRights>();
   readonly active = new Map<string, string>();
@@ -272,8 +274,6 @@ export class LearningWorld {
   tree: NavigationTree | undefined;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
   progressGone = false;
-  /** Шаги потока программы: есть — `getStreamLessonSteps`/`getStreamStep` отвечают. */
-  program = false;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
   readonly refusedSteps = new Set<string>();
 
@@ -303,7 +303,6 @@ export class LearningWorld {
 
   /** Поток программы: снимок `PROGRAM_SNAPSHOT`, шаги и тела — `PROGRAM_STEPS`. */
   withProgram(extra: Partial<StreamWithRights> = {}): this {
-    this.program = true;
     return this.withStream(
       streamOf(1, { contentSnapshot: PROGRAM_SNAPSHOT, ...extra }),
     );
