@@ -12,7 +12,6 @@
 
 1. Остаток 0.7.x (курсы, второй аккаунт): уведомление `wishConfirmed` обоим менторам курса — «Расклад для общего релиза» итога [courses-dmg-ui](./archive/courses-dmg-ui_20261126/summary.md). Не проверено.
 2. **Релиз 0.8.0** — ручная проверка завершена 2026-12-04; итоги и замечания — «Ручная проверка 0.8.0» в [summary-tails.md](./archive/streams-group-wizard_20261202/summary-tails.md) трека `streams-group-wizard`.
-3. **Перед релизом 0.8.0** — последняя задача: напоминание «не решил» и «Мои потоки» студента — [release-task-next-choice.md](./release-task-next-choice.md).
 
 ## Замечания и решения
 
