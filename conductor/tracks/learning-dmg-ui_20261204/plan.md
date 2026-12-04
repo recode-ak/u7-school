@@ -33,8 +33,8 @@
 - [x] Task: Выжимка трека (s0, flash) — инвентарь `controllers/learning/`, импортёры вне папки (расхождение 9 черновика), экраны программы `streams` и их потребители (мост, `shared/`), таблица TST-08 по тестам `learning` — в `slices/` `89a271c`
 - [x] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet) — перенос, UI-35, мост, читаемость графа (Р-14); приёмка — Opus `194b9c4`
 - [x] Task: Прототип переноса (`dmg-tech-lead` Sonnet, клон в scratchpad) до зелёного `check`, патч — UI-37 красный → минимальный `myStudy` (вариант A), граф 447/714, 5589 pass
-- [ ] Task: Red (`dmg-test-designer` Sonnet, патч не читает): экраны программы в `learning` по трём аудиториям, «студент не видит тело недоступного шага», вход `viewProgram` с карточки потока, старые коды программы → экраны `learning`
-- [ ] Task: Код из патча (flash): каркас `gen` модуля `learning` (`platform/ui/src/learning`, `frontend/learning/{logic,chat}`), сторис `viewProgram`, четыре экрана с `ProgramTree`/`ProgramSource`/`StepBody`, тестами и снимками; карточка `streams` — `leads` на `viewProgram`; мост (`stream-bridge-controller.ts`, коды); набор и сборки — руками
+- [x] Task: Red (`dmg-test-designer` Sonnet, патч не читает): экраны программы в `learning` по трём аудиториям, «студент не видит тело недоступного шага», вход `viewProgram` с карточки потока, старые коды программы → экраны `learning`
+- [x] Task: Код из патча (flash): каркас `gen` модуля `learning` (`platform/ui/src/learning`, `frontend/learning/{logic,chat}`), сторис `viewProgram`, четыре экрана с `ProgramTree`/`ProgramSource`/`StepBody`, тестами и снимками; карточка `streams` — `leads` на `viewProgram`; мост (`stream-bridge-controller.ts`, коды); набор и сборки — руками
 - [ ] Task: Ревью (`dmg-reviewer` Opus) с проверкой читаемости графа (Р-14); правки — flash
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и перенос программы' (Protocol in workflow.md)
 
