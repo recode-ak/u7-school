@@ -23,7 +23,7 @@ export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
       .text(`Поток «${data.streamTitle}».`);
     const note = data.choiceNoteLabel ?? data.noteLabel;
     if (note !== undefined) text.line().text(note);
-    const choices = StreamNextChoices.of(data);
+    const choices = new StreamNextChoices(data).pairs();
     if (choices.length > 0) text.paragraph();
     choices.forEach(([label, consequence], index) => {
       if (index > 0) text.line();
@@ -51,7 +51,10 @@ type Data = NonNullable<DataOf<typeof StreamNextScreenDef>>;
  * Подписи — те же, что у действий экрана, тексты — `STREAM_NEXT_TEXTS`.
  */
 class StreamNextChoices {
-  static of(data: Data): readonly (readonly [string, string])[] {
+  constructor(private readonly data: Data) {}
+
+  pairs(): readonly (readonly [string, string])[] {
+    const { data } = this;
     if (!data.canChooseRepeat) return [];
     const { actions } = StreamNextScreenDef;
     const texts = STREAM_NEXT_TEXTS.consequence;
