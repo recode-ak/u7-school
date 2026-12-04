@@ -56,8 +56,8 @@
 
 ## Фаза 3: Прохождение шага
 
-- [ ] Task: s0 (flash) — `step-view.ts`, `nav-tree.ts`, `student-nav-resolver.ts`, `StepCompletionDcs`
-- [ ] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet); приёмка — Opus
+- [x] Task: s0 (flash) — `step-view.ts`, `nav-tree.ts`, `student-nav-resolver.ts`, `StepCompletionDcs`
+- [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet); приёмка — Opus (В-1 вариант A — решено)
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`): «Выполнено» → следующий шаг или `stepDone` (урок, проект, программа); статус в шапке, полоса урока; «▶️ К текущему шагу» вне текущего; «📖 К уроку»; повтор без ошибки; вне «учится» — только чтение; длинный шаг — CH-01
 - [ ] Task: Реализация (`dmg-ui-author` flash): экран `stepDone`, действие `complete` на карточке шага, «К текущему шагу» на экранах программы
 - [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
