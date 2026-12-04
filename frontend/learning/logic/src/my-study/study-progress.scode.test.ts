@@ -165,7 +165,7 @@ describe('мой прогресс — аудитория', () => {
 });
 
 describe('мой прогресс — действия', () => {
-  test('студент: «К учёбе», «Программа», «Мой поток», «Главное меню» — в этом порядке', async () => {
+  test('студент: «К учёбе», «Программа», «Поток», «Главное меню» — в этом порядке', async () => {
     const screen = await open(studentWorld().kit());
 
     expect(actionNames(screen)).toEqual([
@@ -200,7 +200,7 @@ describe('мой прогресс — действия', () => {
     ).toEqual(movedTo('streamProgram', { streamId: STREAM }));
   });
 
-  test('«Мой поток» — карточка этого потока', async () => {
+  test('«Поток» — карточка этого потока', async () => {
     const screen = await open(studentWorld().kit());
 
     expect(

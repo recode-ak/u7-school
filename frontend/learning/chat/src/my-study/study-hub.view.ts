@@ -32,15 +32,18 @@ export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
     if (record !== undefined) {
       text
         .paragraph()
-        .text(`Поток: ${record.title ?? NO_TITLE}`)
+        .bold('Поток:')
+        .text(` ${record.title ?? NO_TITLE}`)
         .line()
-        .text(STATE_TEXTS[record.state]);
+        .bold('Статус:')
+        .text(` ${STATE_TEXTS[record.state]}`);
       if (record.streamEnded) text.line().text(STREAM_ENDED);
       if (record.module !== undefined) {
         text
           .line()
+          .bold('📊 Прогресс:')
           .text(
-            `📊 Прогресс: ${ProgressBar.of(record.module.completed, record.module.total).text}`,
+            ` ${ProgressBar.of(record.module.completed, record.module.total).text}`,
           );
       }
       return kit.message(text.build());

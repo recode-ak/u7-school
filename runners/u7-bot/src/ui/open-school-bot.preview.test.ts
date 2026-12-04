@@ -927,7 +927,7 @@ describe('карточка шага — статус и полоса урока 
         await composed(ProgramStepScreenDef, example),
       );
 
-      expect(statusLine).toBe(status);
+      expect(statusLine).toBe(`Статус: ${status}`);
       expect(barLine).toMatch(BAR_LINE);
       expect(blank).toBe('');
     },
@@ -939,7 +939,7 @@ describe('карточка шага — статус и полоса урока 
       const messages = await composed(ProgramStepScreenDef, example);
       const [statusLine, barLine] = afterCrumbs(messages);
 
-      expect(statusLine).toMatch(/^(✅ Пройден|▶️ В процессе)$/);
+      expect(statusLine).toMatch(/^Статус: (✅ Пройден|▶️ В процессе)$/);
       expect(barLine).toMatch(BAR_LINE);
       expect(messages).toHaveLength(1);
       expect(programText(messages).length).toBeLessThanOrEqual(4096);
@@ -984,7 +984,7 @@ describe('карточка шага — статус и полоса урока 
         '› Проект 1/2: Основы',
         '› Урок 1/2: Переменные',
         '› Шаг 2/3: Объявление',
-        '▶️ В процессе',
+        'Статус: ▶️ В процессе',
         '📊 Прогресс урока: [███░░░░░░░] 1/3',
         '',
         'Тело шага.',

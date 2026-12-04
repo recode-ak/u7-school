@@ -145,7 +145,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
     },
     toStream: {
-      label: '📋 Мой поток',
+      label: '📋 Поток',
       description: 'Карточка потока своей записи.',
       hint: 'Карточка потока: что дальше, участники и отзывы',
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],

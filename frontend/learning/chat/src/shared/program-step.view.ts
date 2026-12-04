@@ -25,13 +25,17 @@ export const ProgramStepView = ScreenPresenter.of(ProgramStepScreenDef, {
       step.crumbs,
     ).write(new TextBuilder());
     if (step.status !== undefined) {
-      text.line().text(StepStatus.of(step.status, step.stopped).text);
+      text
+        .line()
+        .bold('Статус:')
+        .text(` ${StepStatus.of(step.status, step.stopped).text}`);
     }
     if (step.lessonProgress !== undefined) {
       text
         .line()
+        .bold('📊 Прогресс урока:')
         .text(
-          `📊 Прогресс урока: ${ProgressBar.of(step.lessonProgress.completed, step.lessonProgress.total).text}`,
+          ` ${ProgressBar.of(step.lessonProgress.completed, step.lessonProgress.total).text}`,
         );
     }
     const body = StepBody.of(step.body);

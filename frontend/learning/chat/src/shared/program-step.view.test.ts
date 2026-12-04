@@ -32,7 +32,7 @@ describe('карточка шага — статус', () => {
       step: { ...step, status: 'current', stopped: true },
     });
 
-    expect(lines).toContain('⏸ Остановился здесь');
-    expect(lines).not.toContain('▶️ В процессе');
+    expect(lines).toContain('Статус: ⏸ Остановился здесь');
+    expect(lines).not.toContain('Статус: ▶️ В процессе');
   });
 });
