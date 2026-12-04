@@ -32,6 +32,8 @@ const STUDENT_UC = [
   'endSession',
   'continueSession',
   'returnSession',
+  'previewStudySessionsReconstruction',
+  'reconstructStudySessions',
 ];
 const STREAM_UC = [
   'createStream',

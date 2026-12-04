@@ -96,6 +96,7 @@ export type {
   StepNode,
   StepPosition,
   StudentCard,
+  StudySessionsReport,
   TimeCategory,
 } from './student/student.types';
 export { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
@@ -119,6 +120,8 @@ export { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+export { PreviewStudySessionsReconstructionUcDef } from './student/uc/preview-study-sessions-reconstruction.uc';
+export { ReconstructStudySessionsUcDef } from './student/uc/reconstruct-study-sessions.uc';
 export { ReturnSessionUcDef } from './student/uc/return-session.uc';
 export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 export { StartSessionUcDef } from './student/uc/start-session.uc';

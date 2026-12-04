@@ -1,5 +1,6 @@
 import type { ContentSnapshot } from '@u7-scl/domain/course/contract';
 import type { ReadonlyAr } from 'dmg-core';
+import { DurationSample } from './student/duration-sample';
 import type { StudentAr } from './student/student.ar';
 import type { StepRecord } from './student/student.state';
 import type {
@@ -63,17 +64,6 @@ function nodesOf(stepIds: readonly string[], student: Student): StepNode[] {
           : 'locked';
     return { stepId, status: node, index: index + 1 };
   });
-}
-
-/**
- * Длительность завершённого шага в мс; незавершённые, отрицательные и
- * зачтённые синхронизацией (не работа студента, ФР-6а) — `undefined`.
- */
-function durationOf(step: StepRecord): number | undefined {
-  if (step.completedAt === undefined) return undefined;
-  if (step.completionSource !== undefined) return undefined;
-  const duration = step.completedAt - step.issuedAt;
-  return duration < 0 ? undefined : duration;
 }
 
 function countSteps(snapshot: ContentSnapshot): number {
@@ -245,7 +235,7 @@ export class StudentProgressDqs {
   computeStepTimeStats(): StepTimeStats {
     const stats = { runner: 0, fast: 0, normal: 0, deep: 0 };
     for (const step of stepsOf(this.student)) {
-      const duration = durationOf(step);
+      const duration = this.student.studyTimeOf(step.stepId);
       if (duration === undefined) continue;
       const minutes = duration / MINUTE_MS;
       if (minutes < 1) stats.runner++;
@@ -261,16 +251,12 @@ export class StudentProgressDqs {
     medianMinutes: number | null;
     dominant: TimeCategory | null;
   } {
-    const durations = stepsOf(this.student)
-      .map(durationOf)
-      .filter((d): d is number => d !== undefined)
-      .sort((a, b) => a - b);
-    if (durations.length === 0) return { medianMinutes: null, dominant: null };
-    const mid = Math.floor(durations.length / 2);
-    const medianMs =
-      durations.length % 2 === 0
-        ? ((durations[mid - 1] ?? 0) + (durations[mid] ?? 0)) / 2
-        : (durations[mid] ?? 0);
+    const durations = stepsOf(this.student).flatMap((step) => {
+      const duration = this.student.studyTimeOf(step.stepId);
+      return duration === undefined ? [] : [duration];
+    });
+    const medianMs = new DurationSample(durations).median();
+    if (medianMs === undefined) return { medianMinutes: null, dominant: null };
     const counts = categoriesOf(this.computeStepTimeStats());
     const top = [...counts].sort((a, b) => b.count - a.count)[0];
     return {
@@ -302,6 +288,7 @@ export class StudentProgressDqs {
       timeCategories: categoriesOf(this.computeStepTimeStats()),
       hoursSinceLastActivity: lag?.hoursSinceLastActivity ?? 0,
       lagLevel: lag?.lagLevel ?? 'on_track',
+      sessions: this.student.sessionStats(),
     };
   }
 }

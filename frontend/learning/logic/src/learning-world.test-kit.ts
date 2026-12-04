@@ -385,6 +385,7 @@ const progressCard = (tree: NavigationTree, pace: StudyPace) => {
       timeCategories: pace.categories,
       hoursSinceLastActivity: 1,
       lagLevel: 'on_track' as const,
+      sessions: { count: 0, unclosedPercent: null },
     },
   };
 };

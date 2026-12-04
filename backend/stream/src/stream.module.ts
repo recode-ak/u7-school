@@ -73,6 +73,8 @@ import { ListAlumniReviewUc } from './student/uc/list-alumni-review.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUc } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
+import { PreviewStudySessionsReconstructionUc } from './student/uc/preview-study-sessions-reconstruction.uc';
+import { ReconstructStudySessionsUc } from './student/uc/reconstruct-study-sessions.uc';
 import { ReturnSessionUc } from './student/uc/return-session.uc';
 import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
 import { StartSessionUc } from './student/uc/start-session.uc';
@@ -169,6 +171,8 @@ export const streamMap = {
     continueSession: ContinueSessionUc,
     endSession: EndSessionUc,
     returnSession: ReturnSessionUc,
+    previewStudySessionsReconstruction: PreviewStudySessionsReconstructionUc,
+    reconstructStudySessions: ReconstructStudySessionsUc,
     getStudentInStream: GetStudentInStreamUc,
     listOwnStudents: ListOwnStudentsUc,
     getEnrollmentAttempts: GetEnrollmentAttemptsUc,

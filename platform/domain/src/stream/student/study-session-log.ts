@@ -1,5 +1,6 @@
 import { F, type Timestamp } from 'dmg-core';
 import * as v from 'valibot';
+import { DurationSample } from './duration-sample';
 import {
   STUDY_SESSION_CLOSERS,
   type StudentState,
@@ -8,8 +9,12 @@ import {
 } from './student.state';
 import {
   MINUTE_MS,
+  RECONSTRUCTED_START_MINUTES,
+  SESSION_IDLE_MINUTES,
   SESSION_REMINDERS_MINUTES_LEFT,
   SESSION_RETURN_WINDOW_MINUTES,
+  type SessionSpan,
+  type SessionStats,
   type SessionSummary,
 } from './student.types';
 
@@ -75,13 +80,18 @@ export class StudySessionLog {
   private constructor(
     private readonly sessions: readonly StudySession[],
     private readonly steps: StudentState['steps'],
+    private readonly enrolledAt: Timestamp,
   ) {}
 
   /** Занятия и шаги записи; запись без занятий (D-36) — пустой журнал. */
   static of(
-    state: Pick<StudentState, 'studySessions' | 'steps'>,
+    state: Pick<StudentState, 'studySessions' | 'steps' | 'enrolledAt'>,
   ): StudySessionLog {
-    return new StudySessionLog(state.studySessions ?? [], state.steps);
+    return new StudySessionLog(
+      state.studySessions ?? [],
+      state.steps,
+      state.enrolledAt,
+    );
   }
 
   // ── Вопросы ──
@@ -143,6 +153,61 @@ export class StudySessionLog {
       endedAt,
       durationMinutes: Math.floor((endedAt - session.startedAt) / MINUTE_MS),
       steps,
+    };
+  }
+
+  /**
+   * Время внутри занятий на отрезке `[from, to]` (мс): сумма пересечений с
+   * `[startedAt, endedAt ?? lastActionAt]`, границы включительно;
+   * `undefined` — конец отрезка вне всех занятий (работы в занятиях не было)
+   * или отрезок вывернут (`from` позже `to` — как прежний `durationOf`).
+   */
+  timeIn(from: Timestamp, to: Timestamp): number | undefined {
+    if (from > to) return undefined;
+    let inside = false;
+    let total = 0;
+    for (const session of this.sessions) {
+      const start = session.startedAt;
+      const end = session.endedAt ?? session.lastActionAt;
+      if (to >= start && to <= end) inside = true;
+      total += Math.max(0, Math.min(to, end) - Math.max(from, start));
+    }
+    return inside ? total : undefined;
+  }
+
+  /**
+   * Границы занятий записи: начало первого и конец последнего (открытое — по
+   * последнему действию); занятий нет — `undefined`.
+   */
+  span(): SessionSpan | undefined {
+    const first = this.sessions[0];
+    const last = this.last();
+    if (first === undefined || last === undefined) return undefined;
+    return {
+      firstStartedAt: first.startedAt,
+      lastEndedAt: last.endedAt ?? last.lastActionAt,
+    };
+  }
+
+  /**
+   * Число занятий записи и доля незакрытых (Р-8): незакрыто — закрытое
+   * таймером или возвращённое; база — закрытые не восстановленные, идущее
+   * открытое и восстановленные вне её. База пуста — доли нет.
+   */
+  stats(): SessionStats {
+    const closed = this.sessions.filter(
+      (session) =>
+        session.closedBy !== undefined && session.closedBy !== 'reconstructed',
+    );
+    const unclosed = closed.filter(
+      (session) => session.closedBy === 'timeout' || session.returned === true,
+    ).length;
+    return {
+      count: this.sessions.length,
+      unclosedPercent:
+        closed.length === 0
+          ? null
+          : Math.round((unclosed / closed.length) * 100),
     };
   }
 
@@ -266,7 +331,74 @@ export class StudySessionLog {
     return [...this.sessions, session];
   }
 
+  /**
+   * Занятия по отметкам шагов (Р-7) для записи без занятий: разрыв больше
+   * таймера — новое занятие; начало — на медиану промежутков (не больше
+   * таймера) раньше первой отметки, но не раньше зачисления; промежутков
+   * нет — `RECONSTRUCTED_START_MINUTES`. Запись с занятиями или без
+   * собственных «Выполнено» — пусто, писать нечего.
+   */
+  reconstruction(): StudySession[] {
+    if (this.sessions.length > 0) return [];
+    const marks = this.steps
+      .flatMap((step) =>
+        step.completedAt === undefined || step.completionSource !== undefined
+          ? []
+          : [step.completedAt],
+      )
+      .sort((a, b) => a - b);
+    const idleMs = SESSION_IDLE_MINUTES * MINUTE_MS;
+    const gaps: number[] = [];
+    for (let index = 1; index < marks.length; index++) {
+      const previous = marks[index - 1];
+      const mark = marks[index];
+      if (previous === undefined || mark === undefined) continue;
+      if (mark - previous <= idleMs) gaps.push(mark - previous);
+    }
+    const median =
+      new DurationSample(gaps).median() ??
+      RECONSTRUCTED_START_MINUTES * MINUTE_MS;
+    const reconstructed: StudySession[] = [];
+    for (const group of this.groupedByGap(marks, idleMs)) {
+      const startedMark = group[0];
+      const endedAt = group.at(-1);
+      if (startedMark === undefined || endedAt === undefined) continue;
+      reconstructed.push({
+        startedAt: Math.round(
+          Math.min(
+            startedMark,
+            Math.max(this.enrolledAt, startedMark - median),
+          ),
+        ),
+        lastActionAt: endedAt,
+        endedAt,
+        closedBy: 'reconstructed',
+        idleMinutes: SESSION_IDLE_MINUTES,
+      });
+    }
+    return reconstructed;
+  }
+
   // ── Служебное ──
+
+  /** Отметки по занятиям: разрыв больше `idleMs` начинает новое (ровно — текущее). */
+  private groupedByGap(
+    marks: readonly Timestamp[],
+    idleMs: number,
+  ): Timestamp[][] {
+    const groups: Timestamp[][] = [];
+    let current: Timestamp[] = [];
+    for (const mark of marks) {
+      const previous = current.at(-1);
+      if (previous !== undefined && mark - previous > idleMs) {
+        groups.push(current);
+        current = [];
+      }
+      current.push(mark);
+    }
+    if (current.length > 0) groups.push(current);
+    return groups;
+  }
 
   /** Таймер истёк в `at`: прошло не меньше `idleMinutes` от последнего действия. */
   private expired(session: StudySession, at: Timestamp): boolean {

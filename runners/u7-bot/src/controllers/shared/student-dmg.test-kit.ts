@@ -275,6 +275,7 @@ export function progressProjection(
       })),
       hoursSinceLastActivity: 0,
       lagLevel: 'on_track' as const,
+      sessions: { count: 0, unclosedPercent: null },
     },
     tree,
     step:

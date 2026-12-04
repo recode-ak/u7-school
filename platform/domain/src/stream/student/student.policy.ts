@@ -62,13 +62,14 @@ const isActiveSelf = Rule.of<StudentSubject, ActiveStudentCtx>({
  * сам студент (`isSelf`; в legacy шаг не проверялся). Указывать исход
  * и снимать с учёбы — ментор потока студента или администратор. Живую запись
  * читает сам пользователь или администратор (`canReadActive`; прочие запросы
- * чтения — `allowAll`).
+ * чтения — `allowAll`). Разовую миграцию занятий ведёт администратор
+ * (`canReconstructSessions`).
  */
 export const StudentPolicy = PolicyDef.define({
   name: 'student',
   label: 'Права на студентов',
   description:
-    'Кто завершает шаги, ведёт занятие и выходит из потока — сам студент; кто указывает исход и снимает с учёбы — ментор потока или администратор.',
+    'Кто завершает шаги, ведёт занятие и выходит из потока — сам студент; кто указывает исход и снимает с учёбы — ментор потока или администратор; разовую миграцию занятий — администратор.',
   rules: {
     isSelf,
     canReadActive: Rule.anyOf(
@@ -88,5 +89,11 @@ export const StudentPolicy = PolicyDef.define({
       'canMarkAbandoned',
       'Недостаточно прав для снятия студента с учёбы',
     ),
+    canReconstructSessions: Rule.of<StudentSubject, unknown>({
+      name: 'canReconstructSessions',
+      label: 'Администратор',
+      denyMessage: 'Восстановить занятия студентов может только администратор',
+      check: (subject: StudentSubject) => subject.isAdmin(),
+    }),
   },
 });

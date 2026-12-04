@@ -21,6 +21,12 @@ export type StudentRepo = Repository<StudentAr> & {
    */
   findWithOpenSession(): Promise<StudentAr[]>;
 
+  /**
+   * Все записи студентов, любого статуса, — для разовой миграции занятий;
+   * удаляется вместе с ней (долг Ф5 study-time).
+   */
+  findAll(): Promise<StudentAr[]>;
+
   /** Завершённые записи (любой исход модуля, `isGraduate()`) — кандидаты пересмотра выпускников. */
   findGraduates(): Promise<StudentAr[]>;
 };

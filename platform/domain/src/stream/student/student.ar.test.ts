@@ -2178,3 +2178,432 @@ describe('StudentAr.creditStep — занятие', () => {
     expect(ar.lastActivityAt()).toBe(before);
   });
 });
+
+// ── Время шага и число занятий: study-time Ф2 (Р-6, Р-7, Р-8) ──
+// Время шага по сценариям считает потребитель — `StudentProgressDqs`
+// (student-progress.dqs.test.ts); здесь — границы и отказы самого вопроса.
+
+/** Отметки шагов — через сутки после зачисления (`T0`), `enrolledAt` не мешает. */
+const B = T0 + DAY;
+const AT = B + 10 * DAY;
+const mins = (n: number) => n * MINUTE;
+/** Собственный завершённый шаг: выдача — в момент отметки. */
+const own = (n: number, at: number) => completed(testUuid(n), at, at);
+/** Зачтённый синхронизацией шаг `n`: выдача и зачёт — в момент `at`. */
+const credit = (n: number, at: number) => credited(testUuid(n), at, at);
+
+describe('StudentAr.studyTimeOf (Р-6)', () => {
+  const STEP = testUuid(1);
+  const stepWith = (issuedAt: number, at: number) =>
+    completed(STEP, issuedAt, at);
+  const timeOf = (
+    steps: StudentState['steps'],
+    ...studySessions: StudySession[]
+  ) => restore('active', { steps, studySessions }).studyTimeOf(STEP);
+
+  it('шаг внутри занятия — completedAt − issuedAt в миллисекундах', () => {
+    const lesson = closedSession(B - mins(1), B + mins(30), 'self');
+    expect(timeOf([stepWith(B, B + mins(7))], lesson)).toBe(mins(7));
+  });
+
+  it('границы занятия включительно: completedAt на начале — 0, на конце — время, за концом — undefined', () => {
+    const lesson = closedSession(B, B + mins(10), 'self');
+    expect(timeOf([stepWith(B - mins(5), B)], lesson)).toBe(0);
+    expect(timeOf([stepWith(B, B + mins(10))], lesson)).toBe(mins(10));
+    expect(timeOf([stepWith(B, B + mins(10) + 1)], lesson)).toBeUndefined();
+  });
+
+  it('шаг выдан до начала занятия — считается только часть внутри занятия', () => {
+    // Шаг B…B+10, занятие с B+6: внутри 4 минуты
+    const lesson = closedSession(B + mins(6), B + mins(30), 'self');
+    expect(timeOf([stepWith(B, B + mins(10))], lesson)).toBe(mins(4));
+  });
+
+  it('ожидание старта потока: шаг выдан при зачислении, занятие позже — ожидание не время', () => {
+    const start = B + 3 * 24 * 60 * mins(1);
+    const lesson = closedSession(start, start + mins(30), 'self');
+    expect(timeOf([stepWith(B, start + mins(2))], lesson)).toBe(mins(2));
+  });
+
+  it('шаг через два занятия — сумма частей, перерыв между ними не в счёте', () => {
+    // Шаг B…B+12ч: 30 минут вечером и 60 утром; перерыв 630 минут не входит
+    const evening = closedSession(B, B + mins(30), 'self');
+    const morning = closedSession(
+      B + 11 * 60 * mins(1),
+      B + 12 * 60 * mins(1) + mins(5),
+      'self',
+    );
+    expect(timeOf([stepWith(B, B + 12 * 60 * mins(1))], evening, morning)).toBe(
+      mins(90),
+    );
+  });
+
+  it('возвращённое занятие — время целиком, перерыв не вычитается (Р-4)', () => {
+    // Шаг B−60…B+120, занятие B…B+180: внутри 120 минут
+    const lesson = closedSession(B, B + mins(180), 'self', { returned: true });
+    expect(timeOf([stepWith(B - mins(60), B + mins(120))], lesson)).toBe(
+      mins(120),
+    );
+  });
+
+  it('открытое занятие кончается на lastActionAt: шаг после него не учитывается', () => {
+    const live = openSession(B, { lastActionAt: B + mins(20) });
+    expect(timeOf([stepWith(B, B + mins(20))], live)).toBe(mins(20));
+    expect(
+      timeOf([stepWith(B + mins(20), B + mins(25))], live),
+    ).toBeUndefined();
+  });
+
+  it('completedAt в перерыве между занятиями — не учитывается', () => {
+    const morning = closedSession(B, B + mins(30), 'self');
+    const evening = closedSession(B + mins(100), B + mins(130), 'self');
+    expect(
+      timeOf([stepWith(B + mins(50), B + mins(60))], morning, evening),
+    ).toBeUndefined();
+  });
+
+  it('шаг завершён раньше выдачи — undefined, а не ноль', () => {
+    const lesson = closedSession(B, B + mins(30), 'self');
+    expect(timeOf([stepWith(B + mins(5), B)], lesson)).toBeUndefined();
+  });
+
+  it('шага нет в записи или он только выдан — undefined', () => {
+    const lesson = closedSession(B - mins(1), B + mins(30), 'self');
+    expect(timeOf([], lesson)).toBeUndefined();
+    expect(timeOf([issued(STEP, B)], lesson)).toBeUndefined();
+  });
+
+  it('зачтённый синхронизацией шаг внутри занятия — undefined', () => {
+    const lesson = closedSession(B - mins(1), B + mins(30), 'self');
+    expect(timeOf([credit(1, B)], lesson)).toBeUndefined();
+  });
+});
+
+describe('StudentAr.sessionStats (Р-8)', () => {
+  const stats = (...studySessions: StudySession[]) =>
+    restore('active', { studySessions }).sessionStats();
+  const closed = (
+    closedBy: NonNullable<StudySession['closedBy']>,
+    extra: Partial<StudySession> = {},
+  ) => closedSession(B, B + mins(10), closedBy, extra);
+
+  it('занятий нет — { count: 0, unclosedPercent: null }', () => {
+    expect(stats()).toEqual({ count: 0, unclosedPercent: null });
+  });
+
+  it.each([
+    ['timeout', 100],
+    ['self', 0],
+    ['program_end', 0],
+    ['record_closed', 0],
+  ] as const)('закрыто «%s» — доля незакрытых %s', (closedBy, percent) => {
+    expect(stats(closed(closedBy))).toEqual({
+      count: 1,
+      unclosedPercent: percent,
+    });
+  });
+
+  it('возвращённое и закрытое вручную — незакрытое: пропустило оба напоминания', () => {
+    expect(stats(closed('self', { returned: true }))).toEqual({
+      count: 1,
+      unclosedPercent: 100,
+    });
+  });
+
+  it('восстановленные — ни в числителе, ни в знаменателе, но в числе занятий', () => {
+    expect(stats(closed('reconstructed'), closed('self'))).toEqual({
+      count: 2,
+      unclosedPercent: 0,
+    });
+    expect(
+      stats(
+        closed('reconstructed'),
+        closed('reconstructed'),
+        closed('timeout'),
+      ),
+    ).toEqual({ count: 3, unclosedPercent: 100 });
+    expect(stats(closed('reconstructed'))).toEqual({
+      count: 1,
+      unclosedPercent: null,
+    });
+  });
+
+  it('идущее открытое — вне базы, но в числе занятий; возвращённое открытое — тоже', () => {
+    expect(stats(openSession(B))).toEqual({ count: 1, unclosedPercent: null });
+    expect(stats(closed('timeout'), openSession(B + mins(20)))).toEqual({
+      count: 2,
+      unclosedPercent: 100,
+    });
+    expect(stats(openSession(B, { returned: true }))).toEqual({
+      count: 1,
+      unclosedPercent: null,
+    });
+  });
+
+  it('округление как у прогресса: 1 из 3 — 33, 2 из 3 — 67', () => {
+    expect(
+      stats(closed('timeout'), closed('self'), closed('self')).unclosedPercent,
+    ).toBe(33);
+    expect(
+      stats(closed('timeout'), closed('timeout'), closed('self'))
+        .unclosedPercent,
+    ).toBe(67);
+  });
+});
+
+describe('StudentAr.reconstructSessions (Р-7)', () => {
+  const rebuild = (
+    steps: StudentState['steps'],
+    extra: Partial<StudentState> = {},
+    status: StudentState['status'] = 'active',
+  ) => {
+    const ar = restore(status, { steps, ...extra });
+    const res = expectOk(ar.reconstructSessions(AT));
+    expect(res.status).toBe('reconstructed');
+    return { ar, res, sessions: sessionsOf(ar) };
+  };
+  /** Восстановленное занятие: `lastActionAt` и `endedAt` — последняя отметка. */
+  const rebuilt = (startedAt: number, endedAt: number): StudySession => ({
+    startedAt,
+    lastActionAt: endedAt,
+    endedAt,
+    closedBy: 'reconstructed',
+    idleMinutes: 60,
+  });
+
+  it('разрыв больше 60 минут — новое занятие; конец и lastActionAt — последняя отметка, closedBy reconstructed, idleMinutes 60', () => {
+    const { res, sessions } = rebuild([
+      own(1, B),
+      own(2, B + mins(10)),
+      own(3, B + mins(71)),
+    ]);
+
+    expect(res).toEqual({ status: 'reconstructed', sessions: 2 });
+    // Медиана промежутков внутри занятий — 10 минут (промежуток 61 не входит)
+    expect(sessions).toStrictEqual([
+      rebuilt(B - mins(10), B + mins(10)),
+      rebuilt(B + mins(61), B + mins(71)),
+    ]);
+  });
+
+  it('разрыв ровно 60 минут — одно занятие, и 60 входит в промежутки для медианы', () => {
+    const { res, sessions } = rebuild([own(1, B), own(2, B + mins(60))]);
+
+    expect(res).toEqual({ status: 'reconstructed', sessions: 1 });
+    expect(sessions).toStrictEqual([rebuilt(B - mins(60), B + mins(60))]);
+  });
+
+  it('начало — первая отметка минус медиана промежутков внутри занятия', () => {
+    // Промежутки 2, 4 и 9 минут: медиана 4 (не среднее 5, не первый, не последний)
+    const { sessions } = rebuild([
+      own(1, B),
+      own(2, B + mins(2)),
+      own(3, B + mins(6)),
+      own(4, B + mins(15)),
+    ]);
+
+    expect(sessions).toStrictEqual([rebuilt(B - mins(4), B + mins(15))]);
+  });
+
+  it('медиана — по промежуткам всех занятий записи, а не каждого занятия отдельно', () => {
+    // Промежутки 2, 2 и 10: общая медиана 2 минуты; по второму занятию было бы 10
+    const { sessions } = rebuild([
+      own(1, B),
+      own(2, B + mins(2)),
+      own(3, B + mins(4)),
+      own(4, B + mins(200)),
+      own(5, B + mins(210)),
+    ]);
+
+    expect(sessions).toStrictEqual([
+      rebuilt(B - mins(2), B + mins(4)),
+      rebuilt(B + mins(198), B + mins(210)),
+    ]);
+  });
+
+  it('промежутки длиннее 60 минут в медиану не входят', () => {
+    // Промежутки 10 и 12 → медиана 11; с промежутком 90 было бы 12
+    const { sessions } = rebuild([
+      own(1, B),
+      own(2, B + mins(10)),
+      own(3, B + mins(100)),
+      own(4, B + mins(112)),
+    ]);
+
+    expect(sessions[0]).toStrictEqual(rebuilt(B - mins(11), B + mins(10)));
+  });
+
+  it('одна отметка (промежутков нет) — одно занятие в 10 минут', () => {
+    const { res, sessions } = rebuild([own(1, B)]);
+
+    expect(res).toEqual({ status: 'reconstructed', sessions: 1 });
+    expect(sessions).toStrictEqual([rebuilt(B - mins(10), B)]);
+  });
+
+  it('медиана 0 (отметки в одну миллисекунду) — занятие нулевой длины', () => {
+    const { sessions } = rebuild([own(1, B), own(2, B)]);
+
+    expect(sessions).toStrictEqual([rebuilt(B, B)]);
+  });
+
+  it('начало не раньше зачисления', () => {
+    const { sessions } = rebuild([own(1, B)], { enrolledAt: B - mins(3) });
+
+    expect(sessions).toStrictEqual([rebuilt(B - mins(3), B)]);
+  });
+
+  it('отметка раньше зачисления — начало не позже первой отметки', () => {
+    const { sessions } = rebuild([own(1, B)], { enrolledAt: B + mins(5) });
+
+    expect(sessions).toStrictEqual([rebuilt(B, B)]);
+  });
+
+  it('медиана с половиной миллисекунды — границы занятия целые', () => {
+    // Промежутки 1 и 2 мс: медиана 1,5 мс
+    const { sessions } = rebuild([own(1, B), own(2, B + 1), own(3, B + 3)]);
+
+    const started = sessions[0]?.startedAt ?? Number.NaN;
+    expect(Number.isInteger(started)).toBe(true);
+    expect(started).toBeGreaterThanOrEqual(B - 2);
+    expect(started).toBeLessThanOrEqual(B - 1);
+  });
+
+  it('отметки берутся по возрастанию времени, порядок шагов в записи не важен', () => {
+    const first = own(1, B);
+    const second = own(2, B + mins(10));
+    const third = own(3, B + mins(71));
+
+    expect(rebuild([third, first, second]).sessions).toEqual(
+      rebuild([first, second, third]).sessions,
+    );
+    expect(rebuild([third, first, second]).sessions).toHaveLength(2);
+  });
+
+  it('content_sync занятий не образует и в отметки и медиану не входит', () => {
+    // Свои отметки B и B+20 (медиана 20); зачёт в B+10 дал бы медиану 10,
+    // зачёт в B+500 — второе занятие
+    const { res, sessions } = rebuild([
+      own(1, B),
+      credit(2, B + mins(10)),
+      own(3, B + mins(20)),
+      credit(4, B + mins(500)),
+    ]);
+
+    expect(res).toEqual({ status: 'reconstructed', sessions: 1 });
+    expect(sessions).toStrictEqual([rebuilt(B - mins(20), B + mins(20))]);
+  });
+
+  it.each([
+    ['шагов нет', []],
+    ['шаг только выдан', [issued(STEP_1, B)]],
+    ['только зачтённые синхронизацией', [credit(1, B), credit(2, B + 1)]],
+  ] as const)('%s — skipped, запись не пишется', (_, steps) => {
+    const before = stored('active', { steps: [...steps], updatedAt: T1 });
+    const ar = StudentAr.restore(before);
+
+    expect(expectOk(ar.reconstructSessions(AT))).toEqual({
+      status: 'skipped',
+      sessions: 0,
+    });
+    expect(ar.snapshot()).toEqual(before);
+    expect(ar.snapshot().studySessions).toBeUndefined();
+  });
+
+  it('запись с занятиями — skipped: занятия, версия и updatedAt прежние', () => {
+    const before = stored('active', {
+      steps: [own(1, B)],
+      studySessions: [closedSession(B - mins(5), B, 'self')],
+    });
+    const ar = StudentAr.restore(before);
+
+    expect(expectOk(ar.reconstructSessions(AT))).toEqual({
+      status: 'skipped',
+      sessions: 0,
+    });
+    expect(ar.snapshot()).toEqual(before);
+  });
+
+  it('повторный вызов — skipped, занятия те же', () => {
+    const ar = restore('active', { steps: [own(1, B), own(2, B + mins(5))] });
+    expect(expectOk(ar.reconstructSessions(AT)).status).toBe('reconstructed');
+    const after = structuredClone(ar.snapshot());
+
+    expect(expectOk(ar.reconstructSessions(AT + DAY))).toEqual({
+      status: 'skipped',
+      sessions: 0,
+    });
+    expect(ar.snapshot()).toEqual(after);
+  });
+
+  it('событий нет, открытого занятия нет, notices не тронуты', () => {
+    const notices = [{ kind: 'inactivity_warn_student', sentAt: T0 }] as const;
+    const { ar, sessions } = rebuild([own(1, B)], { notices: [...notices] });
+
+    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.hasOpenSession()).toBe(false);
+    expect(sessions.every((s) => s.endedAt !== undefined)).toBe(true);
+    expect(ar.snapshot().notices).toEqual([...notices]);
+  });
+
+  it.each([
+    'enrolled',
+    'active',
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+  ] as const)(
+    'запись в статусе %s восстанавливается, статус прежний',
+    (status) => {
+      const { ar, res } = rebuild([own(1, B)], {}, status);
+
+      expect(res).toEqual({ status: 'reconstructed', sessions: 1 });
+      expect(ar.snapshot()).toMatchObject({
+        status,
+        updatedAt: AT,
+        version: 1,
+      });
+    },
+  );
+
+  it('завершённая запись без completedAt — момент выпуска фиксируется прежним updatedAt', () => {
+    const graduatedAt = T0 + 5 * DAY;
+    const { ar } = rebuild([own(1, B)], { updatedAt: graduatedAt }, 'advanced');
+
+    expect(ar.snapshot().completedAt).toBe(graduatedAt);
+    expect(ar.graduatedAt()).toBe(graduatedAt);
+  });
+});
+
+describe('StudentAr.studySessionsSpan', () => {
+  it('занятий нет — undefined', () => {
+    const ar = restore('active', { steps: [issued(STEP_1, B)] });
+
+    expect(ar.studySessionsSpan()).toBeUndefined();
+  });
+
+  it('после восстановления — первое начало и последний конец занятий', () => {
+    // Отметки B, B+10 и B+200: два занятия [B−10, B+10] и [B+190, B+200]
+    const ar = restore('active', {
+      steps: [own(1, B), own(2, B + mins(10)), own(3, B + mins(200))],
+    });
+    expectOk(ar.reconstructSessions(AT));
+
+    expect(ar.studySessionsSpan()).toEqual({
+      firstStartedAt: B - mins(10),
+      lastEndedAt: B + mins(200),
+    });
+  });
+
+  it('открытое занятие — конец по последнему действию', () => {
+    const ar = restore('active', {
+      steps: [issued(STEP_1, B)],
+      studySessions: [openSession(B)],
+    });
+
+    expect(ar.studySessionsSpan()).toEqual({
+      firstStartedAt: B,
+      lastEndedAt: B,
+    });
+  });
+});

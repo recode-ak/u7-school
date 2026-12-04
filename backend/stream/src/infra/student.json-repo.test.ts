@@ -329,6 +329,26 @@ describe('StudentJsonRepo — выборки', () => {
   );
 });
 
+describe('StudentJsonRepo — findAll', () => {
+  test('все записи всех статусов в порядке файла, в том числе без занятий', async () => {
+    const statuses = [
+      'enrolled',
+      'active',
+      'abandoned',
+      'advanced',
+      'not_advanced',
+      'unfinished',
+    ] as const;
+    const rows = statuses.map((status) => makeState({ status }));
+    const repo = await repoWith('students-all.json', rows);
+
+    const found = await repo.findAll();
+
+    expect(found.map((s) => s.uuid)).toEqual(rows.map((r) => r.uuid));
+    expect(found.map((s) => s.snapshot().status)).toEqual([...statuses]);
+  });
+});
+
 describe('StudentJsonRepo — выпускники и решение организатора', () => {
   test.each([
     {

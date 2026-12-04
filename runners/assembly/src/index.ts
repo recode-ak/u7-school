@@ -5,6 +5,7 @@ export type {
 } from '@u7-scl/be-stream';
 export { appClock } from './app-clock';
 export { ConsoleLogger } from './console-logger';
+export { DATA_FILES } from './data-layout';
 export type {
   AuditFile,
   AuditIssue,
