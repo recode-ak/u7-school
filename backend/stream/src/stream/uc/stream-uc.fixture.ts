@@ -12,6 +12,8 @@ import { StubFacade, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { GroupReviewRepoFake } from '../../group-review/group-review.repo.fake';
+import { GroupSetupRepoFake } from '../../group-setup/group-setup.repo.fake';
+import { GroupSetupSlot } from '../../group-setup/group-setup.slot';
 import type { StreamUser } from '../../stream.module';
 import { StreamNumeratorRepoFake } from '../../stream-numerator/stream-numerator.repo.fake';
 import { StudentRepoFake } from '../../student/student.repo.fake';
@@ -150,6 +152,8 @@ export function makeEnv(moduleSnapshot = contentSnapshot) {
     alumniReviewMonths: ALUMNI_REVIEW_MONTHS,
     streamNumberBase: STREAM_NUMBER_BASE,
     topics: new StreamTopicsSlot(),
+    groupSetups: new GroupSetupRepoFake(),
+    groupSetup: new GroupSetupSlot(),
   };
   const asked: Answered = {};
   /** Выборки репозитория отвечают потоками из `states`. */

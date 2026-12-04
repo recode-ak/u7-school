@@ -28,6 +28,7 @@ import { GroupOutsidersScreenDef } from './review-outsiders/group-outsiders.scre
 import { ReviewOutsidersStoryDef } from './review-outsiders/review-outsiders.story';
 import { GroupJoinRequestNotificationDef } from './student-group/group-join-request.notification';
 import { StudentGroupOutsiderNotificationDef } from './student-group/student-group-outsider.notification';
+import { StudentGroupSetupNotificationDef } from './student-group/student-group-setup.notification';
 import { ProgramLessonScreenDef } from './view-stream/program-lesson.screen';
 import { ProgramProjectScreenDef } from './view-stream/program-project.screen';
 import { ProgramStepScreenDef } from './view-stream/program-step.screen';
@@ -82,6 +83,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StudentRemovedNotificationDef,
     StudentLeftNotificationDef,
     StudentGroupOutsiderNotificationDef,
+    StudentGroupSetupNotificationDef,
     StudentGroupLeftNotificationDef,
     GroupJoinRequestNotificationDef,
     StreamTopicFinishedNotificationDef,

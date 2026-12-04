@@ -25,6 +25,7 @@ import {
   StreamTopicWelcomeNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
+  StudentGroupSetupNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyStalledNotificationDef,
@@ -146,6 +147,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./student-group/student-group-outsider.ncode')
         ).StudentGroupOutsiderNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentGroupSetupNotificationDef,
+      async () =>
+        new (
+          await import('./student-group/student-group-setup.ncode')
+        ).StudentGroupSetupNotificationCode(),
     ),
     CodeLoader.notification(
       StudentGroupLeftNotificationDef,

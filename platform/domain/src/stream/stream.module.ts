@@ -19,6 +19,8 @@ import { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-or
 import { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
 import { GroupReviewArDef } from './group-review/group-review.ar';
 import { RequestGroupReviewJobDef } from './group-review/job/request-group-review.job';
+import { GroupSetupArDef } from './group-setup/group-setup.ar';
+import { CheckStudentGroupJobDef } from './group-setup/job/check-student-group.job';
 import { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
 import { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';
 import { RemoveStreamTopicsJobDef } from './stream/job/remove-stream-topics.job';
@@ -82,6 +84,7 @@ export const StreamModuleDef = ModuleDef.define({
     EnrollmentAttemptArDef,
     GroupParticipantArDef,
     GroupReviewArDef,
+    GroupSetupArDef,
     StreamNumeratorArDef,
   ],
   useCases: [
@@ -140,6 +143,7 @@ export const StreamModuleDef = ModuleDef.define({
   ],
   reactions: [CreateStreamTopicErDef, MarkStreamTopicFinishedErDef],
   jobs: [
+    CheckStudentGroupJobDef,
     InactivitySweepJobDef,
     RemoveStreamTopicsJobDef,
     RequestGroupReviewJobDef,

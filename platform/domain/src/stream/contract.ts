@@ -31,6 +31,10 @@ export { ListSchoolOrganizersUcDef } from './group-participant/uc/list-school-or
 export { RequestGroupJoinUcDef } from './group-participant/uc/request-group-join.uc';
 export { GroupReviewEvents } from './group-review/group-review.events';
 export { RequestGroupReviewJobDef } from './group-review/job/request-group-review.job';
+export { GROUP_SETUP_PROBLEMS } from './group-setup/group-setup.const';
+export { GroupSetupEvents } from './group-setup/group-setup.events';
+export type { GroupSetupProblem } from './group-setup/group-setup.types';
+export { CheckStudentGroupJobDef } from './group-setup/job/check-student-group.job';
 export * from './status';
 export { CreateStreamTopicErDef } from './stream/er/create-stream-topic.er';
 export { MarkStreamTopicFinishedErDef } from './stream/er/mark-stream-topic-finished.er';

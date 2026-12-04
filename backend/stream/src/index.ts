@@ -1,3 +1,8 @@
+export { GroupSetupSlot } from './group-setup/group-setup.slot';
+export type {
+  GroupSetupFailure,
+  GroupSetupPort,
+} from './group-setup/group-setup.types';
 export * from './infra';
 // DMG: модуль stream
 export * from './stream.module';

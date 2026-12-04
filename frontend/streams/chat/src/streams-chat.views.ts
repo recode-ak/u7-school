@@ -21,6 +21,7 @@ import { AlumniReviewDueView } from './review-alumni/alumni-review-due.view';
 import { GroupOutsidersView } from './review-outsiders/group-outsiders.view';
 import { GroupJoinRequestView } from './student-group/group-join-request.view';
 import { StudentGroupOutsiderView } from './student-group/student-group-outsider.view';
+import { StudentGroupSetupView } from './student-group/student-group-setup.view';
 import { ProgramLessonView } from './view-stream/program-lesson.view';
 import { ProgramProjectView } from './view-stream/program-project.view';
 import { ProgramStepView } from './view-stream/program-step.view';
@@ -48,6 +49,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StudentRemovedView,
   StudentLeftView,
   StudentGroupOutsiderView,
+  StudentGroupSetupView,
   StudentGroupLeftView,
   StreamModulePickView,
   StreamCreateView,

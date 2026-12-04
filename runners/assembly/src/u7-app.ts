@@ -27,6 +27,8 @@ import {
   EnrollmentAttemptJsonRepo,
   GroupParticipantJsonRepo,
   GroupReviewJsonRepo,
+  GroupSetupJsonRepo,
+  GroupSetupSlot,
   type StreamDeps,
   StreamJsonRepo,
   StreamNumeratorJsonRepo,
@@ -88,6 +90,11 @@ export class U7App {
    * сборки мессенджера; до привязки вызовы отказывают — поток без темы.
    */
   readonly streamTopics: StreamTopicsSlot;
+  /**
+   * Порт настроек группы студентов: раннер привязывает адаптер бота; до
+   * привязки проверка группы молчит (сборка без бота).
+   */
+  readonly groupSetup: GroupSetupSlot;
 
   /** Задания модулей по расписанию (D-71): запускает `start()`, снимает `stop()`. */
   readonly #scheduler: InProcJobScheduler;
@@ -129,6 +136,8 @@ export class U7App {
 
     // Держатель порта тем: адаптер бота привяжется после сборки мессенджера.
     const streamTopics = new StreamTopicsSlot();
+    // Держатель порта настроек группы: адаптер бота привяжется там же.
+    const groupSetup = new GroupSetupSlot();
 
     // ══ DMG: модули по `dependsOn` — каждый на своих репозиториях ══
     const context = U7App.dmgContext(env, bus, appClock, logger);
@@ -155,6 +164,9 @@ export class U7App {
       groupReviews: new GroupReviewJsonRepo(
         `${dbDir}/${DATA_FILES['group-review']}`,
       ),
+      groupSetups: new GroupSetupJsonRepo(
+        `${dbDir}/${DATA_FILES['group-setup']}`,
+      ),
       streamNumerators: new StreamNumeratorJsonRepo(
         `${dbDir}/${DATA_FILES['stream-numerator']}`,
       ),
@@ -169,6 +181,7 @@ export class U7App {
       // Последний номер потока «до системы»: первый новый поток школы — 10.
       streamNumberBase: school.streamNumberBase,
       topics: streamTopics,
+      groupSetup,
     });
 
     const startDelayMs = ports.jobStartDelayMs;
@@ -188,6 +201,7 @@ export class U7App {
     this.appResolver = appResolver;
     this.callers = new U7CallerResolver(dmg.api, roster);
     this.streamTopics = streamTopics;
+    this.groupSetup = groupSetup;
 
     // Реакции модулей — на шину до первого `dispatch` (события UC идут в outbox).
     dmg.api.subscribe();
@@ -259,6 +273,8 @@ export class U7App {
       readonly alumniReviewMonths: StreamDeps['alumniReviewMonths'];
       readonly streamNumberBase: StreamDeps['streamNumberBase'];
       readonly topics: StreamDeps['topics'];
+      readonly groupSetups: StreamDeps['groupSetups'];
+      readonly groupSetup: StreamDeps['groupSetup'];
     },
   ) {
     const factories: ModuleFactory<Identified>[] = [
@@ -303,6 +319,8 @@ export class U7App {
             alumniReviewMonths: repos.alumniReviewMonths,
             streamNumberBase: repos.streamNumberBase,
             topics: repos.topics,
+            groupSetups: repos.groupSetups,
+            groupSetup: repos.groupSetup,
           }),
       },
       {

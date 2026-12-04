@@ -682,6 +682,7 @@ const LONG_AGO: Timestamp = Date.UTC(2026, 0, 1);
 
 /** Задания модулей бота — история прогонов ведётся по их именам (D-71). */
 const JOBS = [
+  'checkStudentGroup',
   'inactivitySweep',
   'removeStreamTopics',
   'requestGroupReview',

@@ -21,6 +21,9 @@ import { ListSchoolOrganizersUc } from './group-participant/uc/list-school-organ
 import { RequestGroupJoinUc } from './group-participant/uc/request-group-join.uc';
 import type { GroupReviewRepo } from './group-review/group-review.repo';
 import { RequestGroupReviewJob } from './group-review/job/request-group-review.job';
+import type { GroupSetupRepo } from './group-setup/group-setup.repo';
+import type { GroupSetupPort } from './group-setup/group-setup.types';
+import { CheckStudentGroupJob } from './group-setup/job/check-student-group.job';
 import { CreateStreamTopicEr } from './stream/er/create-stream-topic.er';
 import { MarkStreamTopicFinishedEr } from './stream/er/mark-stream-topic-finished.er';
 import { RemoveStreamTopicsJob } from './stream/job/remove-stream-topics.job';
@@ -92,7 +95,9 @@ export type SchoolRosterPort = {
  * `streamNumerators` — нумератор потоков школы;
  * `streamNumberBase` — последний номер потока «до системы»: от него считается
  * первый номер новой школы, после первой выдачи инертен;
- * `topics` — держатель порта тем, адаптер бота привязывается позже.
+ * `topics` — держатель порта тем, адаптер бота привязывается позже;
+ * `groupSetups` — итог проверки группы студентов, одна запись на школу;
+ * `groupSetup` — держатель порта настроек группы, адаптер бота — позже.
  */
 export type StreamDeps = ModuleDeps & {
   readonly streams: StreamRepo;
@@ -108,6 +113,8 @@ export type StreamDeps = ModuleDeps & {
   readonly streamNumerators: StreamNumeratorRepo;
   readonly streamNumberBase: number;
   readonly topics: StreamTopicsPort;
+  readonly groupSetups: GroupSetupRepo;
+  readonly groupSetup: GroupSetupPort;
 };
 
 /**
@@ -175,6 +182,7 @@ export const streamMap = {
     markStreamTopicFinished: MarkStreamTopicFinishedEr,
   },
   jobs: {
+    checkStudentGroup: CheckStudentGroupJob,
     inactivitySweep: InactivitySweepJob,
     removeStreamTopics: RemoveStreamTopicsJob,
     requestGroupReview: RequestGroupReviewJob,

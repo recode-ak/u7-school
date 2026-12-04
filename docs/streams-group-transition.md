@@ -145,4 +145,4 @@ pm2 logs u7-school-bot --lines 20 --nostream
 3. `cp -p .env.production.before-migration .env.production`.
 4. `bash scripts/deploy.sh <прежняя версия>` — он же запустит бота.
 
-Новые файлы `data/streams/` (`enrollment-attempts`, `group-participants`, `group-reviews`, `stream-numerators`) старый код не читает; перед повторной выкаткой — вопрос Нурболату, удалять ли их.
+Новые файлы `data/streams/` (`enrollment-attempts`, `group-participants`, `group-reviews`, `group-setups`, `stream-numerators`) старый код не читает; перед повторной выкаткой — вопрос Нурболату, удалять ли их.

@@ -83,6 +83,7 @@ export { GROUP_REQUEST_TEXTS } from './streams/shared/student-group-data';
 export { StreamsUiModuleDef } from './streams/streams.ui-module';
 export { GroupJoinRequestNotificationDef } from './streams/student-group/group-join-request.notification';
 export { StudentGroupOutsiderNotificationDef } from './streams/student-group/student-group-outsider.notification';
+export { StudentGroupSetupNotificationDef } from './streams/student-group/student-group-setup.notification';
 export { ProgramLessonScreenDef } from './streams/view-stream/program-lesson.screen';
 export { ProgramProjectScreenDef } from './streams/view-stream/program-project.screen';
 export { ProgramStepScreenDef } from './streams/view-stream/program-step.screen';

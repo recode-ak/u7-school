@@ -16,6 +16,8 @@ import { StubFacade, testAppContext } from 'dmg-core/testing';
 import { EnrollmentAttemptRepoFake } from '../../enrollment-attempt/enrollment-attempt.repo.fake';
 import { GroupParticipantRepoFake } from '../../group-participant/group-participant.repo.fake';
 import { GroupReviewRepoFake } from '../../group-review/group-review.repo.fake';
+import { GroupSetupRepoFake } from '../../group-setup/group-setup.repo.fake';
+import { GroupSetupSlot } from '../../group-setup/group-setup.slot';
 import { StreamRepoFake } from '../../stream/stream.repo.fake';
 import {
   ALUMNI_REVIEW_MONTHS,
@@ -154,6 +156,8 @@ export function makeEnv(at = T0) {
     alumniReviewMonths: ALUMNI_REVIEW_MONTHS,
     streamNumberBase: STREAM_NUMBER_BASE,
     topics: new StreamTopicsSlot(),
+    groupSetups: new GroupSetupRepoFake(),
+    groupSetup: new GroupSetupSlot(),
   };
 
   const known = new Set<string>();
