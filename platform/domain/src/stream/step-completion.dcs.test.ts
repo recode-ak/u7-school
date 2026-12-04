@@ -5,7 +5,7 @@ import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StudentAr } from './student/student.ar';
 import { StudentEvents } from './student/student.events';
-import { stored, T0, T1 } from './student/student.fixture';
+import { openSession, stored, T0, T1 } from './student/student.fixture';
 
 // Перенос `StreamDs.completeStep` / `tryIssueTailStep` (stream-ds.test.ts):
 // уровни step | lesson | project | stream, already_completed, «хвост» расширенного
@@ -49,16 +49,21 @@ const multi = [
 
 const streamOf = (contentSnapshot: typeof small) =>
   StreamAr.restore(streamStored('active', { contentSnapshot }));
-/** Студент с выданным первым шагом. */
+/**
+ * Студент с выданным первым шагом и открытым занятием: шаг отмечается только
+ * внутри занятия.
+ */
 const studentAt = (stepId: string, extra = {}) =>
   StudentAr.restore(
     stored('active', {
       currentStepId: stepId,
       steps: [{ stepId, status: 'issued', issuedAt: T0 }],
+      studySessions: [openSession(T0)],
       ...extra,
     }),
   );
 
+/** Прогон DCS: занятие даёт фикстура, где шаг закрывает его — тест открывает новое. */
 const run = (s: StreamAr, st: StudentAr, stepId: string) =>
   new StepCompletionDcs(s, st).completeStep(stepId, T1);
 
@@ -109,6 +114,21 @@ describe('StepCompletionDcs.completeStep — отказы и повторы', ()
     expect(st.snapshot().steps).toHaveLength(1);
   });
 
+  it('шаг вне потока без занятия — STUDENT_STEP_NOT_IN_STREAM (проверяется раньше «нужно занятие»)', () => {
+    const st = StudentAr.restore(
+      stored('active', {
+        currentStepId: S11a,
+        steps: [{ stepId: S11a, status: 'issued', issuedAt: T0 }],
+      }),
+    );
+
+    expectErr(
+      new StepCompletionDcs(streamOf(small), st).completeStep(S21, T1),
+      'STUDENT_STEP_NOT_IN_STREAM',
+    );
+    expect(st.snapshot().studySessions ?? []).toEqual([]);
+  });
+
   it('шаг в потоке, но студенту не выдан — STUDENT_STEP_NOT_ISSUED', () => {
     expectErr(
       run(streamOf(small), studentAt(S11a), S11b),
@@ -116,9 +136,10 @@ describe('StepCompletionDcs.completeStep — отказы и повторы', ()
     );
   });
 
-  it('повтор завершённого шага — already_completed с currentStepId студента', () => {
+  it('повтор завершённого шага в новом занятии — already_completed с currentStepId студента', () => {
     const st = studentAt(S11a);
     expectOk(run(streamOf(small), st, S11a));
+    expectOk(st.startSession(T1));
     expect(expectOk(run(streamOf(small), st, S11a))).toEqual({
       level: 'already_completed',
       currentStepId: S11b,
@@ -159,7 +180,7 @@ describe('StepCompletionDcs.completeStep — закрытая запись и с
     expect(st.snapshot().steps.some((s) => s.stepId === NEW_S)).toBe(false);
   });
 
-  it('последний шаг публикует programFinished один раз; повтор — already_completed без события', () => {
+  it('последний шаг публикует programFinished один раз; повтор в новом занятии — already_completed без события', () => {
     const st = studentAt(S11a);
     expectOk(run(streamOf(small), st, S11a));
     st.pullEvents();
@@ -170,8 +191,10 @@ describe('StepCompletionDcs.completeStep — закрытая запись и с
     });
     expect(st.pullEvents().map((e) => e.name)).toEqual([
       StudentEvents.programFinished.name,
+      StudentEvents.sessionClosed.name,
     ]);
 
+    expectOk(st.startSession(T1));
     expect(expectOk(run(streamOf(small), st, S11b)).level).toBe(
       'already_completed',
     );
@@ -200,8 +223,9 @@ describe('StepCompletionDcs.completeStep — хвост расширенного
     return st;
   };
 
-  it('проект расширен — выдаётся первый шаг нового проекта, уровень project', () => {
+  it('проект расширен — в новом занятии выдаётся первый шаг нового проекта, уровень project', () => {
     const st = finished();
+    expectOk(st.startSession(T1));
     expect(expectOk(run(streamOf(extended), st, S11b))).toEqual({
       level: 'project',
       currentStepId: NEW_S,
@@ -213,7 +237,7 @@ describe('StepCompletionDcs.completeStep — хвост расширенного
     );
   });
 
-  it('расширение внутри проекта — уровень lesson', () => {
+  it('расширение внутри проекта — в новом занятии уровень lesson', () => {
     const inProject = [
       {
         projectId: P1,
@@ -225,6 +249,7 @@ describe('StepCompletionDcs.completeStep — хвост расширенного
       },
     ];
     const st = finished();
+    expectOk(st.startSession(T1));
     expect(expectOk(run(streamOf(inProject), st, S11b))).toEqual({
       level: 'lesson',
       currentStepId: S12,
@@ -232,8 +257,9 @@ describe('StepCompletionDcs.completeStep — хвост расширенного
     });
   });
 
-  it('снимок не расширялся — already_completed, шаг не выдаётся', () => {
+  it('снимок не расширялся — в новом занятии already_completed, шаг не выдаётся', () => {
     const st = finished();
+    expectOk(st.startSession(T1));
     expect(expectOk(run(streamOf(small), st, S11b))).toEqual({
       level: 'already_completed',
       currentStepId: S11b,
@@ -241,8 +267,9 @@ describe('StepCompletionDcs.completeStep — хвост расширенного
     expect(st.snapshot().steps).toHaveLength(2);
   });
 
-  it('хвостовой шаг уже выдан — already_completed (дубля нет)', () => {
+  it('хвостовой шаг уже выдан — в новом занятии already_completed (дубля нет)', () => {
     const st = finished();
+    expectOk(st.startSession(T1));
     expectOk(run(streamOf(extended), st, S11b));
     const again = expectOk(run(streamOf(extended), st, S11b));
     expect(again.level).toBe('already_completed');

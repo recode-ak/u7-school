@@ -9,6 +9,7 @@ import type {
   StudentAr,
   StudentState,
 } from '@u7-scl/domain/stream';
+import { closedSession, openSession } from '@u7-scl/domain/stream/testing';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { ok, type Result, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
@@ -62,6 +63,7 @@ export const USER = '5e3d1c2b-7a6f-4e8d-b9c0-a1f2e3d4c5b6';
 export const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 export const PREV_MODULE = '12345678-1234-4234-8234-123456789012';
 export const DAY = 24 * 60 * 60 * 1000;
+export const MINUTE = 60_000;
 
 /** Владелец записи студента и посторонний пользователь. */
 export const owner = new UserCaller(
@@ -107,6 +109,11 @@ export const done = (stepId: string, issuedAt = T0, at = T0) => ({
 });
 export const withStep = (extra: Partial<StudentState> = {}) =>
   studentState('active', { steps: [issued(STEP_1)], ...extra });
+
+export { closedSession, openSession };
+/** Учащийся с выданным шагом и открытым занятием, начатым в `T0`. */
+export const inSession = (extra: Partial<StudentState> = {}) =>
+  withStep({ studySessions: [openSession(T0)], ...extra });
 
 /**
  * Стенд UC студента: часы на `T0`, фейки репозиториев потоков и студентов,
@@ -177,6 +184,8 @@ export function makeEnv(at = T0) {
     students.findByUser = async (id: string) =>
       rows().filter((s) => s.isOwnedBy(id));
     students.findStudying = async () => rows().filter((s) => s.isInProgress());
+    students.findWithOpenSession = async () =>
+      rows().filter((s) => s.hasOpenSession());
     students.findGraduates = async () => rows().filter((s) => s.isGraduate());
   };
   const seedStreams = (...states: StreamState[]) => streams.seed(...states);

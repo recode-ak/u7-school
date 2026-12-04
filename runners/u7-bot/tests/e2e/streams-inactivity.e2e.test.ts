@@ -8,6 +8,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
+import { beginSession } from '../helpers/begin-session';
 import { BridgeWorld } from '../helpers/bridge-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import { dropStudent, markAbandoned } from '../helpers/student-fate';
@@ -247,6 +248,11 @@ describe('уведомления о бездействии и об уходе (B
     const student = world.person(ANDREY_TG);
     const mentor = world.person(MENTOR_TG);
     const actor = await world.app.userByTelegramId(ANDREY_TG);
+    await beginSession(world.app, {
+      studentTelegramId: ANDREY_TG,
+      streamId: STREAM_ID,
+      studentId: STUDENT_ID,
+    });
     expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,

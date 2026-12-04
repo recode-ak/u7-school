@@ -1,5 +1,5 @@
 import { MODULE, STEP_1, STREAM } from '../stream/stream.fixture';
-import type { StudentState } from './student.state';
+import type { StudentState, StudySession } from './student.state';
 
 /** Общие идентификаторы и состояния студента для тестов домена. */
 export {
@@ -19,6 +19,7 @@ export const STEP_3 = '55555555-5555-4555-8555-555555555555';
 export const DAY = 24 * 60 * 60 * 1000;
 export const T0 = Date.UTC(2026, 5, 1, 10);
 export const T1 = T0 + 60_000;
+export const MINUTE = 60_000;
 
 export const input = {
   uuid: STUDENT,
@@ -58,3 +59,31 @@ export const stored = (
   version: 0,
   ...extra,
 });
+
+/**
+ * Занятие в хранилище: начато в `startedAt`, последнее действие — оно же,
+ * таймер 60 минут (снимок). Поля `extra` перекрывают умолчания.
+ */
+export const session = (
+  startedAt: number,
+  extra: Partial<StudySession> = {},
+): StudySession => ({
+  startedAt,
+  lastActionAt: startedAt,
+  idleMinutes: 60,
+  ...extra,
+});
+
+/** Открытое занятие: без `endedAt` и `closedBy`. */
+export const openSession = (
+  at: number,
+  extra: Partial<StudySession> = {},
+): StudySession => session(at, extra);
+
+/** Закрытое занятие: `endedAt` и `closedBy` заданы вместе. */
+export const closedSession = (
+  startedAt: number,
+  endedAt: number,
+  closedBy: NonNullable<StudySession['closedBy']>,
+  extra: Partial<StudySession> = {},
+): StudySession => session(startedAt, { endedAt, closedBy, ...extra });

@@ -7,8 +7,31 @@ export const WARN_AFTER_DAYS = 5;
 export const REMOVE_AFTER_DAYS = 7;
 /** Период повтора уведомления после первого, в днях. */
 export const NOTICE_EVERY_DAYS = 2;
+/** Длина минуты в мс: единица таймера занятия и меток уведомлений. */
+export const MINUTE_MS = 60 * 1000;
+/** Таймер занятия: минут без действий до автозакрытия (снимок в занятии, Р-3). */
+export const SESSION_IDLE_MINUTES = 60;
+/**
+ * Напоминания перед автозакрытием: «осталось N минут», по убыванию — в
+ * порядке отправки; номер напоминания — отметка `remindersSent`.
+ */
+export const SESSION_REMINDERS_MINUTES_LEFT = [15, 5] as const;
+/** Окно возврата занятия, закрытого по таймеру: минут от автозакрытия. */
+export const SESSION_RETURN_WINDOW_MINUTES = 180;
 
 const description = v.description;
+
+/** Итог занятия: отрезок, длительность и шаги, отмеченные в нём самим студентом. */
+export const SessionSummaryVo = v.pipe(
+  v.object({
+    startedAt: F.timestamp('начала занятия'),
+    endedAt: F.timestamp('окончания занятия'),
+    durationMinutes: F.int('Полных минут занятия'),
+    steps: F.int('Шагов, отмеченных студентом в занятии'),
+  }),
+  description('Итог занятия'),
+);
+export type SessionSummary = v.InferOutput<typeof SessionSummaryVo>;
 
 /** Категория исхода студента: завершил / забросил / учится. */
 export const OutcomeCategoryVo = F.picklist(

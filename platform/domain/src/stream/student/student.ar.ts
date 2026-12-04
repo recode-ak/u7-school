@@ -19,14 +19,18 @@ import {
   StudentState,
 } from './student.state';
 import {
+  MINUTE_MS,
   NOTICE_EVERY_DAYS,
   type OutcomeCategory,
   OutcomeCategoryVo,
   type OutcomeSign,
   OutcomeSignVo,
   REMOVE_AFTER_DAYS,
+  SESSION_IDLE_MINUTES,
+  type SessionSummary,
   WARN_AFTER_DAYS,
 } from './student.types';
+import { StudySessionLog, StudySessionViewVo } from './study-session-log';
 
 const {
   NOT_ENROLLED,
@@ -34,6 +38,11 @@ const {
   NOT_COMPLETABLE,
   NOT_COMPLETED,
   NEXT_NOT_ALLOWED,
+  NOTHING_TO_RETURN,
+  RETURN_EXPIRED,
+  SESSION_NOT_OPEN,
+  SESSION_REQUIRED,
+  SESSION_SUPERSEDED,
   STEP_ALREADY_ISSUED,
   STEP_NOT_CURRENT,
   STEP_NOT_ISSUED,
@@ -130,12 +139,14 @@ type NextPreference = NonNullable<
 >['nextPreference'];
 
 /**
- * Студент наружу: state без маркеров уведомлений плюс ответы вопросов агрегата.
- * Клиенты не разбирают `status` сами.
+ * Студент наружу: state без маркеров уведомлений и сырых занятий плюс ответы
+ * вопросов агрегата. Клиенты не разбирают `status` и занятия сами.
  */
 export const StudentView = v.pipe(
   v.object({
-    ...v.omit(StudentState, ['notices', 'alumniReview']).entries,
+    ...v.omit(StudentState, ['notices', 'alumniReview', 'studySessions'])
+      .entries,
+    session: StudySessionViewVo,
     outcome: v.pipe(
       v.object({
         category: OutcomeCategoryVo,
@@ -166,11 +177,11 @@ export type EnrollStudent = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MINUTE_MS = 60 * 1000;
 
 /**
  * Агрегат Student — запись пользователя на потоке: выдача и завершение шагов,
- * исход и уведомления о бездействии.
+ * занятия, исход и уведомления о бездействии. Вопросы о занятиях —
+ * `StudySessionLog`; меняет занятия только агрегат.
  *
  * Жизненный цикл — в `StudentArDef.transitions`. Правила зачисления,
  * затрагивающие поток и другие записи пользователя, — `StudentRules` (D-40).
@@ -363,17 +374,30 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Время последней активности: максимум по шагам из `completedAt`,
-   * иначе `issuedAt`; зачтённые синхронизацией — не активность.
-   * `undefined` — своих шагов нет.
+   * Время последней активности: максимум по своим шагам (`completedAt`,
+   * иначе `issuedAt`) и последним действиям занятий; зачтённые
+   * синхронизацией — не активность. `undefined` — ни шагов, ни занятий.
    */
   lastActivityAt(): Timestamp | undefined {
-    let latest: Timestamp | undefined;
+    let latest = this.sessions().lastActionAt();
     for (const step of this.ownSteps()) {
       const at = step.completedAt ?? step.issuedAt;
       if (latest === undefined || at > latest) latest = at;
     }
     return latest;
+  }
+
+  /**
+   * Открытое занятие у живой записи; таймер не важен — истёкшее закрывает
+   * Job. Открытое у закрытой записи — порча данных, его не видно.
+   */
+  hasOpenSession(): boolean {
+    return this.isInProgress() && this.sessions().open() !== undefined;
+  }
+
+  /** Пора ли Job тронуть занятие в `at`: напоминание или автозакрытие. */
+  needsSessionTick(at: Timestamp): boolean {
+    return this.hasOpenSession() && this.sessions().tick(at) !== undefined;
   }
 
   /**
@@ -385,15 +409,20 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return due.student || due.mentor;
   }
 
-  /** Состояние наружу: state без `notices` и `alumniReview` и ответы вопросов. */
+  /**
+   * Состояние наружу: state без `notices`, `alumniReview` и `studySessions`,
+   * блок `session` и ответы вопросов.
+   */
   override view(): StudentView {
     const {
       notices: _,
       alumniReview: __,
+      studySessions: ___,
       ...rest
     } = structuredClone(this.state);
     return {
       ...rest,
+      session: this.sessions().view(this.isInProgress()),
       outcome: {
         category: this.outcomeCategory(),
         signs: this.outcomeSigns(),
@@ -417,10 +446,14 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     });
   }
 
-  /** Самовыход из учёбы: зачислен | учится → ушёл `{ self, voluntary }`; событие `abandoned`. */
+  /**
+   * Самовыход из учёбы: зачислен | учится → ушёл `{ self, voluntary }`;
+   * событие `abandoned`. Открытое занятие закрывается без события.
+   */
   drop(at: Timestamp): Result<void, RejectOf<typeof StudentArDef, 'drop'>> {
     return this.transition('drop', at, (draft, emit) => {
       draft.abandonDetails = { who: 'self', cause: 'voluntary' };
+      this.closeOnRecordEnd(draft, at);
       emit(
         StudentEvents.abandoned.make({
           ...this.ref(),
@@ -432,13 +465,17 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     });
   }
 
-  /** Снятие с учёбы: зачислен | учится → ушёл `{ mentor, cause }`; событие `abandoned`. */
+  /**
+   * Снятие с учёбы: зачислен | учится → ушёл `{ mentor, cause }`; событие
+   * `abandoned`. Открытое занятие закрывается без события.
+   */
   markAbandoned(
     cause: 'inactivity' | 'by_mentor',
     at: Timestamp,
   ): Result<void, RejectOf<typeof StudentArDef, 'abandon'>> {
     return this.transition('abandon', at, (draft, emit) => {
       draft.abandonDetails = { who: 'mentor', cause };
+      this.closeOnRecordEnd(draft, at);
       emit(
         StudentEvents.abandoned.make({
           ...this.ref(),
@@ -456,6 +493,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    * первой постановке (сообщение об итоге одно). `nextPreference`
    * сбрасывается в `undecided`; сброс выбранного «дальше»/«повторить» —
    * событием `nextPreferenceChosen`, чтобы отменилось желание прежнего выбора.
+   * Открытое занятие закрывается без события.
    */
   complete(
     outcome: ModuleOutcome,
@@ -469,6 +507,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.transition(OUTCOME_TRANSITIONS[outcome], at, (draft, emit) => {
       draft.completionDetails = { nextPreference: 'undecided' };
       draft.completedAt = at;
+      this.closeOnRecordEnd(draft, at);
       const ref = this.ref();
       if (first) {
         emit(StudentEvents.completed.make({ ...ref, moduleId, outcome }));
@@ -578,11 +617,10 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Завершение текущего шага живой записи и выдача следующего (если он ещё
-   * не выдан). Живость проверяется первой: иначе «хвост» снимка в
-   * `StepCompletionDcs` выдал бы шаг закрытой записи. Повтор завершённого
-   * шага — `already_completed` без изменений; следующего шага нет —
-   * `finished` и событие `programFinished`. Сбрасывает уведомления.
+   * Завершение текущего шага в живом занятии и выдача следующего. Порядок
+   * отказов — живость записи, занятие (и для повтора), шаг (решение 4 среза
+   * Ф1); последний шаг закрывает занятие `program_end`.
+   * @see student.ar.test.ts — describe `StudentAr.completeStep`
    */
   completeStep(
     stepId: string,
@@ -591,10 +629,14 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   ): Result<
     'completed' | 'already_completed' | 'finished',
     | ErrorOf<typeof STUDY_CLOSED>
+    | ErrorOf<typeof SESSION_REQUIRED>
     | ErrorOf<typeof STEP_NOT_ISSUED>
     | ErrorOf<typeof STEP_NOT_CURRENT>
   > {
     if (!this.isInProgress()) return STUDY_CLOSED.err();
+    const log = this.sessions();
+    const live = log.live(at);
+    if (live === undefined) return SESSION_REQUIRED.err();
     const record = this.state.steps.find((step) => step.stepId === stepId);
     if (record === undefined) return STEP_NOT_ISSUED.err();
     if (record.status === 'completed') return ok('already_completed');
@@ -606,10 +648,16 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       target.status = 'completed';
       target.completedAt = at;
       draft.notices = [];
+      const touched = log.touched(live, at);
       if (nextStepId === undefined) {
+        const closed = log.closed(touched, 'program_end', at);
+        draft.studySessions = log.replacingLast(closed);
+        const summary = StudySessionLog.of(draft).summary(closed);
         emit(StudentEvents.programFinished.make(this.ref()));
+        emit(this.sessionClosed('program_end', summary));
         return ok('finished');
       }
+      draft.studySessions = log.replacingLast(touched);
       if (!draft.steps.some((step) => step.stepId === nextStepId)) {
         draft.steps.push({
           stepId: nextStepId,
@@ -648,6 +696,151 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         target.completionSource = 'content_sync';
       }
       return ok('credited');
+    });
+  }
+
+  // ── Занятие ──
+
+  /**
+   * «Начать занятие» живой записи. Живое занятие уже идёт — `reused`: это
+   * действие, таймер и напоминания сбрасываются. Открытое с истёкшим
+   * таймером (Job ещё не закрыл) закрывается по таймеру без события, и
+   * открывается новое. Сбрасывает уведомления о бездействии.
+   */
+  startSession(
+    at: Timestamp,
+  ): Result<
+    { startedAt: Timestamp; reused: boolean },
+    ErrorOf<typeof STUDY_CLOSED>
+  > {
+    if (!this.isInProgress()) return STUDY_CLOSED.err();
+    const log = this.sessions();
+    const live = log.live(at);
+    const open = log.open();
+    return this.change(at, (draft) => {
+      draft.notices = [];
+      if (live !== undefined) {
+        draft.studySessions = log.replacingLast(log.touched(live, at));
+        return ok({ startedAt: live.startedAt, reused: true });
+      }
+      const fresh = {
+        startedAt: at,
+        lastActionAt: at,
+        idleMinutes: SESSION_IDLE_MINUTES,
+      };
+      draft.studySessions =
+        open === undefined
+          ? log.appending(fresh)
+          : [...log.replacingLast(log.closed(open, 'timeout', at)), fresh];
+      return ok({ startedAt: at, reused: false });
+    });
+  }
+
+  /** «Закончить занятие»: живое занятие закрывает сам студент; итог и `sessionClosed`. */
+  endSession(
+    at: Timestamp,
+  ): Result<
+    SessionSummary,
+    ErrorOf<typeof STUDY_CLOSED> | ErrorOf<typeof SESSION_NOT_OPEN>
+  > {
+    if (!this.isInProgress()) return STUDY_CLOSED.err();
+    const log = this.sessions();
+    const live = log.live(at);
+    if (live === undefined) return SESSION_NOT_OPEN.err();
+    const closed = log.closed(live, 'self', at);
+    const summary = log.summary(closed);
+    return this.change(at, (draft, emit) => {
+      draft.studySessions = log.replacingLast(closed);
+      emit(this.sessionClosed('self', summary));
+      return ok(summary);
+    });
+  }
+
+  /**
+   * «Продолжаю» на напоминание: таймер живого занятия и напоминания
+   * сбрасываются, как и уведомления о бездействии. Ответ — таймер занятия.
+   */
+  continueSession(
+    at: Timestamp,
+  ): Result<
+    { idleMinutes: number },
+    ErrorOf<typeof STUDY_CLOSED> | ErrorOf<typeof SESSION_NOT_OPEN>
+  > {
+    if (!this.isInProgress()) return STUDY_CLOSED.err();
+    const log = this.sessions();
+    const live = log.live(at);
+    if (live === undefined) return SESSION_NOT_OPEN.err();
+    return this.change(at, (draft) => {
+      draft.studySessions = log.replacingLast(log.touched(live, at));
+      draft.notices = [];
+      return ok({ idleMinutes: live.idleMinutes });
+    });
+  }
+
+  /**
+   * Возврат последнего занятия, закрытого по таймеру (и открытого с
+   * истёкшим), в окне возврата: то же занятие снова открыто, `returned`,
+   * таймер заново. Повтор над уже возвращённым — `Ok` без изменений.
+   * @see student.ar.test.ts — describe `StudentAr.returnSession`
+   */
+  returnSession(
+    at: Timestamp,
+  ): Result<
+    { idleMinutes: number },
+    | ErrorOf<typeof STUDY_CLOSED>
+    | ErrorOf<typeof NOTHING_TO_RETURN>
+    | ErrorOf<typeof RETURN_EXPIRED>
+    | ErrorOf<typeof SESSION_SUPERSEDED>
+  > {
+    if (!this.isInProgress()) return STUDY_CLOSED.err();
+    const log = this.sessions();
+    const last = log.settledLast(at);
+    if (last === undefined) return NOTHING_TO_RETURN.err();
+    if (last.endedAt === undefined) {
+      return last.returned === true
+        ? ok({ idleMinutes: last.idleMinutes })
+        : SESSION_SUPERSEDED.err();
+    }
+    const until = log.returnableUntil(last);
+    if (until === undefined) return NOTHING_TO_RETURN.err();
+    if (at > until) return RETURN_EXPIRED.err();
+    return this.change(at, (draft) => {
+      draft.studySessions = log.replacingLast(log.reopened(last, at));
+      draft.notices = [];
+      return ok({ idleMinutes: last.idleMinutes });
+    });
+  }
+
+  /**
+   * Прогон таймера открытого занятия (Job): истёк — закрытие по таймеру и
+   * `sessionTimedOut` с итогом и окном возврата; иначе — пройденное и не
+   * отправленное напоминание `sessionReminder`. Нечего делать — без изменений.
+   */
+  tickSession(at: Timestamp): Result<void, never> {
+    if (!this.hasOpenSession()) return ok();
+    const log = this.sessions();
+    const due = log.tick(at);
+    if (due === undefined) return ok();
+    return this.change(at, (draft, emit) => {
+      draft.studySessions = log.replacingLast(due.session);
+      if (due.kind === 'reminder') {
+        emit(
+          StudentEvents.sessionReminder.make({
+            ...this.ref(),
+            minutesLeft: due.minutesLeft,
+          }),
+        );
+        return ok();
+      }
+      emit(
+        StudentEvents.sessionTimedOut.make({
+          ...this.ref(),
+          ...log.summary(due.session),
+          idleMinutes: due.session.idleMinutes,
+          returnableUntil: due.returnableUntil,
+        }),
+      );
+      return ok();
     });
   }
 
@@ -714,6 +907,36 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         draft.completedAt = graduatedAt;
       }
       return apply(draft, emit);
+    });
+  }
+
+  /** Журнал занятий текущего состояния. */
+  private sessions(): StudySessionLog {
+    return StudySessionLog.of(this.state);
+  }
+
+  /**
+   * Исход записи закрывает открытое занятие черновика (`record_closed`,
+   * истёкшее — по таймеру) без события.
+   */
+  private closeOnRecordEnd(draft: StudentState, at: Timestamp): void {
+    const log = this.sessions();
+    const open = log.open();
+    if (open === undefined) return;
+    draft.studySessions = log.replacingLast(
+      log.closed(open, 'record_closed', at),
+    );
+  }
+
+  /** Событие `sessionClosed` с итогом занятия. */
+  private sessionClosed(
+    closedBy: 'self' | 'program_end',
+    summary: SessionSummary,
+  ) {
+    return StudentEvents.sessionClosed.make({
+      ...this.ref(),
+      closedBy,
+      ...summary,
     });
   }
 

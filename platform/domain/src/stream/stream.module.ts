@@ -50,12 +50,15 @@ import { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
 import { StreamNumeratorArDef } from './stream-numerator/stream-numerator.ar';
 import { GetNextStreamNumberUcDef } from './stream-numerator/uc/get-next-stream-number.uc';
 import { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
+import { SessionSweepJobDef } from './student/job/session-sweep.job';
 import { StudentArDef } from './student/student.ar';
 import { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 import { CompleteStepUcDef } from './student/uc/complete-step.uc';
 import { CompleteStudentUcDef } from './student/uc/complete-student.uc';
+import { ContinueSessionUcDef } from './student/uc/continue-session.uc';
 import { DismissAlumniUcDef } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUcDef } from './student/uc/drop-student.uc';
+import { EndSessionUcDef } from './student/uc/end-session.uc';
 import { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
@@ -67,13 +70,15 @@ import { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+import { ReturnSessionUcDef } from './student/uc/return-session.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
+import { StartSessionUcDef } from './student/uc/start-session.uc';
 
 /**
- * Модуль потоков: поток (22 UC, две реакции темы), студент (18 UC, Job
- * бездействия), участник группы студентов (13 UC), круг пересмотра выпускников
- * (Job пересмотра), попытки ввода кодового слова, нумератор потоков школы
- * (UC номера следующего потока) и Job удаления тем по сроку.
+ * Модуль потоков: поток (22 UC, две реакции темы), студент (22 UC, Jobs
+ * бездействия и занятий), участник группы студентов (13 UC), круг пересмотра
+ * выпускников (Job пересмотра), попытки ввода кодового слова, нумератор
+ * потоков школы (UC номера следующего потока) и Job удаления тем по сроку.
  */
 export const StreamModuleDef = ModuleDef.define({
   name: 'stream',
@@ -125,6 +130,10 @@ export const StreamModuleDef = ModuleDef.define({
     ListGroupExclusionsUcDef,
     ListOwnStudentsUcDef,
     SetNextPreferenceUcDef,
+    StartSessionUcDef,
+    ContinueSessionUcDef,
+    EndSessionUcDef,
+    ReturnSessionUcDef,
     GetStudentInStreamUcDef,
     GetEnrollmentAttemptsUcDef,
     ListAlumniReviewUcDef,
@@ -151,5 +160,6 @@ export const StreamModuleDef = ModuleDef.define({
     InactivitySweepJobDef,
     RemoveStreamTopicsJobDef,
     RequestGroupReviewJobDef,
+    SessionSweepJobDef,
   ],
 });

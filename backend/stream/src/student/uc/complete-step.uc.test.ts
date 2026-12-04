@@ -6,7 +6,9 @@ import type { StreamUser } from '../../stream.module';
 import { CompleteStepUc } from './complete-step.uc';
 import {
   done,
+  inSession,
   issued,
+  MINUTE,
   makeEnv,
   owner,
   REQ,
@@ -17,6 +19,7 @@ import {
   stranger,
   streamOf,
   studentState,
+  T0,
   USER,
   withStep,
 } from './student-uc.fixture';
@@ -38,7 +41,7 @@ const stored = () => env.students.restoredOrThrow(STUDENT).snapshot();
 beforeEach(() => {
   env = makeEnv();
   env.seedStreams(streamOf('active'));
-  env.seedStudents(withStep());
+  env.seedStudents(inSession());
 });
 
 describe('CompleteStepUc', () => {
@@ -58,7 +61,7 @@ describe('CompleteStepUc', () => {
 
   it('повтор завершённого шага — already_completed, запись не пишется', async () => {
     env.seedStudents(
-      withStep({
+      inSession({
         steps: [done(STEP_1), issued(STEP_2)],
         currentStepId: STEP_2,
       }),
@@ -69,27 +72,43 @@ describe('CompleteStepUc', () => {
     });
   });
 
-  it('последний шаг программы: level stream, публикуется programFinished — один раз, повтор события не даёт', async () => {
+  it('последний шаг программы: level stream, публикуются programFinished и sessionClosed (program_end) — по одному разу, занятие закрыто', async () => {
+    // Шаг 1 отмечен до начала занятия: окно `[startedAt, endedAt]` включительно,
+    // иначе он попал бы в итог занятия наравне с последним.
     env.seedStudents(
-      withStep({
-        steps: [done(STEP_1), issued(STEP_2)],
+      inSession({
+        steps: [done(STEP_1, T0 - MINUTE, T0 - MINUTE), issued(STEP_2)],
         currentStepId: STEP_2,
       }),
     );
+    const at = T0 + 25 * MINUTE;
+    env.ctx.setNow(at);
 
     expect(expectOk(await run(STEP_2))).toEqual({
       level: 'stream',
       completed: true,
     });
-    expect(expectOk(await run(STEP_2))).toEqual({
-      level: 'already_completed',
-      currentStepId: STEP_2,
-    });
 
-    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+    expect(stored().studySessions).toMatchObject([
+      { startedAt: T0, endedAt: at, closedBy: 'program_end' },
+    ]);
+    const ids = { studentId: STUDENT, userId: USER, streamId: STREAM };
+    expect(
+      env.ctx.published
+        .map((e) => [e.name, e.payload] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['stream.student.programFinished', ids],
       [
-        'stream.student.programFinished',
-        { studentId: STUDENT, userId: USER, streamId: STREAM },
+        'stream.student.sessionClosed',
+        {
+          ...ids,
+          closedBy: 'program_end',
+          startedAt: T0,
+          endedAt: at,
+          durationMinutes: 25,
+          steps: 1,
+        },
       ],
     ]);
   });
@@ -114,9 +133,20 @@ describe('CompleteStepUc', () => {
     },
   );
 
+  it('занятия нет — STUDENT_SESSION_REQUIRED, запись не меняется, событий нет', async () => {
+    env.seedStudents(withStep());
+
+    const error = expectErr(await run(), 'STUDENT_SESSION_REQUIRED');
+
+    expect(error.kind).toBe('conflict');
+    expect(stored().steps).toEqual([issued(STEP_1)]);
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+  });
+
   it('шаг выдан, но текущий другой — STUDENT_STEP_NOT_CURRENT, запись не меняется', async () => {
     env.seedStudents(
-      withStep({
+      inSession({
         steps: [issued(STEP_1), issued(STEP_2)],
         currentStepId: STEP_2,
       }),
@@ -155,7 +185,7 @@ describe('CompleteStepUc', () => {
 describe('CompleteStepUc — права (Т8)', () => {
   it('чужой студент — ACCESS_DENIED, запись не меняется', async () => {
     expectErr(await run(STEP_1, stranger), 'ACCESS_DENIED');
-    expect(stored()).toEqual(withStep());
+    expect(stored()).toEqual(inSession());
     expect(env.students.saved).toEqual([]);
   });
 });

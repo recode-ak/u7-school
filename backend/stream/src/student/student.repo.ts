@@ -15,6 +15,12 @@ export type StudentRepo = Repository<StudentAr> & {
   /** Записи, которые учатся или зачислены (`active`, `enrolled`) — для обхода Job. */
   findStudying(): Promise<StudentAr[]>;
 
+  /**
+   * Записи с открытым занятием у живой записи — отбор Job занятий (D-87).
+   * Признак формулирует вопрос `StudentAr.hasOpenSession()`.
+   */
+  findWithOpenSession(): Promise<StudentAr[]>;
+
   /** Завершённые записи (любой исход модуля, `isGraduate()`) — кандидаты пересмотра выпускников. */
   findGraduates(): Promise<StudentAr[]>;
 };

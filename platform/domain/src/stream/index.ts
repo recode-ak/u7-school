@@ -57,6 +57,7 @@ export * from './stream-numerator/stream-numerator.types';
 export * from './stream-topic-leavers.dqs';
 export type { TopicLeaverCandidate } from './stream-topic-leavers.types';
 export * from './student/job/inactivity-sweep.job';
+export * from './student/job/session-sweep.job';
 export * from './student/student.ar';
 export { StudentPolicy } from './student/student.policy';
 export { StudentRules } from './student/student.rules';

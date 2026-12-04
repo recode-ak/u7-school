@@ -438,3 +438,73 @@ describe('StudentJsonRepo — битая запись', () => {
     expect(await Bun.file(path).text()).toBe(text);
   });
 });
+
+describe('StudentJsonRepo — занятия', () => {
+  const opened = { startedAt: T0, lastActionAt: T0, idleMinutes: 60 };
+  const closed = {
+    ...opened,
+    endedAt: T0 + 60_000,
+    closedBy: 'self' as const,
+  };
+
+  // D-87: признак «есть открытое занятие» формулирует Ar; выборка репозитория
+  // обязана совпасть с фильтром вопросом `hasOpenSession()` на одном наборе записей.
+  test('findWithOpenSession: закрытое и без поля — нет, открытое — да; выборка = вопрос Ar на всём наборе', async () => {
+    const closedRow = makeState({ status: 'active', studySessions: [closed] });
+    const noFieldRow = makeState({ status: 'active' });
+    const openRow = makeState({
+      status: 'active',
+      studySessions: [closed, opened],
+    });
+    const enrolledRow = makeState({
+      status: 'enrolled',
+      studySessions: [opened],
+    });
+    const rows = [
+      closedRow,
+      noFieldRow,
+      openRow,
+      enrolledRow,
+      makeState({ status: 'abandoned', studySessions: [opened] }),
+    ];
+    const repo = await repoWith('students-open-session.json', rows);
+
+    const found = (await repo.findWithOpenSession()).map((s) => s.uuid).sort();
+
+    const byAr = rows
+      .filter((row) => StudentAr.restore(row).hasOpenSession())
+      .map((row) => row.uuid)
+      .sort();
+    expect(found).toEqual(byAr);
+    expect(found).toContain(openRow.uuid);
+    expect(found).toContain(enrolledRow.uuid);
+    expect(found).not.toContain(closedRow.uuid);
+    expect(found).not.toContain(noFieldRow.uuid);
+  });
+
+  test('round-trip: занятие, начатое и закрытое студентом, переживает save и чтение', async () => {
+    const repo = new StudentJsonRepo(
+      filePath('students-session-roundtrip.json'),
+    );
+    const student = makeStudent();
+    expectOk(student.activate(T0 + 1000));
+    expectOk(student.startSession(T0 + 2000));
+    await repo.save(student);
+
+    const open = await repo.findById(student.uuid);
+    expect(open?.snapshot().studySessions).toMatchObject([
+      { startedAt: T0 + 2000, lastActionAt: T0 + 2000, idleMinutes: 60 },
+    ]);
+    expect(open?.hasOpenSession()).toBe(true);
+
+    if (!open) throw new Error('студент не найден');
+    expectOk(open.endSession(T0 + 5000));
+    await repo.save(open);
+
+    const reread = await repo.findById(student.uuid);
+    expect(reread?.snapshot().studySessions).toMatchObject([
+      { startedAt: T0 + 2000, endedAt: T0 + 5000, closedBy: 'self' },
+    ]);
+    expect(reread?.hasOpenSession()).toBe(false);
+  });
+});

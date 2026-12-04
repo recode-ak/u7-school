@@ -15,6 +15,7 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
+import { beginSession } from '../helpers/begin-session';
 import { BridgeWorld } from '../helpers/bridge-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import { completeStudent, makeStudentActive } from '../helpers/student-fate';
@@ -93,8 +94,13 @@ describe('программа пройдена — ментору (BridgeWorld)',
   });
 
   /** Студент Андрей отмечает шаг `stepId` — от своего имени; результат вызывающему не нужен. */
-  const completeStep = async (stepId: string) =>
-    world.app.apiApp.dispatch(
+  const completeStep = async (stepId: string) => {
+    await beginSession(world.app, {
+      studentTelegramId: ANDREY_TG,
+      streamId: STREAM_ID,
+      studentId: ANDREY_STUDENT,
+    });
+    return world.app.apiApp.dispatch(
       StreamModuleDef,
       CompleteStepUcDef.command({
         studentId: ANDREY_STUDENT,
@@ -104,6 +110,7 @@ describe('программа пройдена — ментору (BridgeWorld)',
       await world.app.userByTelegramId(ANDREY_TG),
       testTrace(),
     );
+  };
 
   /** Андрей проходит всю программу модуля шаг за шагом. */
   const finishProgram = async () => {

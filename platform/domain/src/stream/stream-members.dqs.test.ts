@@ -4,7 +4,7 @@ import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StreamMembersDqs } from './stream-members.dqs';
 import { StudentAr } from './student/student.ar';
-import { stored } from './student/student.fixture';
+import { openSession, stored } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 
 // `facts` — вход правила `studentsSettled` (бывш. порт `StreamStudents.factsOf`,
@@ -136,5 +136,53 @@ describe('StreamMembersDqs.roster', () => {
         withActivity(testUuid(2), 'abandoned', 3 * 24),
       ),
     ).toEqual(['on_track', 'on_track']);
+  });
+});
+
+describe('StreamMembersDqs.roster — занятие (ФР-17)', () => {
+  const withSession = (
+    uuid: string,
+    stepHoursAgo: number | undefined,
+    actionHoursAgo: number,
+  ) =>
+    StudentAr.restore(
+      stored('active', {
+        uuid,
+        userId: `11111111-1111-4111-8111-11111111111${uuid.at(-1)}`,
+        steps:
+          stepHoursAgo === undefined
+            ? []
+            : [
+                {
+                  stepId: STEP,
+                  status: 'completed',
+                  issuedAt: hoursAgo(stepHoursAgo + 1),
+                  completedAt: hoursAgo(stepHoursAgo),
+                },
+              ],
+        studySessions: [
+          openSession(hoursAgo(actionHoursAgo), {
+            lastActionAt: hoursAgo(actionHoursAgo),
+          }),
+        ],
+      }),
+    );
+  const roster = (...students: StudentAr[]) =>
+    new StreamMembersDqs(stream, students).roster(AT);
+
+  it('начатое занятие без отметки шага — не отстаёт: активность по lastActionAt', () => {
+    // Последний шаг 5 суток назад — отстаёт; занятие начато 2 часа назад
+    const [entry] = roster(withSession(testUuid(1), 5 * 24, 2));
+
+    expect(entry).toMatchObject({
+      lagLevel: 'on_track',
+      hoursSinceLastActivity: 2,
+    });
+  });
+
+  it('только занятие, шагов нет — часы считаются от занятия, а не 0', () => {
+    const [entry] = roster(withSession(testUuid(1), undefined, 3));
+
+    expect(entry?.hoursSinceLastActivity).toBe(3);
   });
 });

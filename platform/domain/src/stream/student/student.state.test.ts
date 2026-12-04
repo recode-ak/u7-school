@@ -88,3 +88,41 @@ describe('StudentState — решение организатора и момен
     },
   );
 });
+
+describe('StudentState — занятия (D-36)', () => {
+  const open = { startedAt: T, lastActionAt: T, idleMinutes: 60 };
+  const withSessions = (...studySessions: unknown[]) =>
+    parse({ ...record, studySessions });
+
+  it('запись без studySessions читается: поля в результате нет', () => {
+    const result = parse(record);
+
+    expect(result.success).toBe(true);
+    expect(result.output).not.toHaveProperty('studySessions');
+  });
+
+  it('открытое и закрытое занятия читаются и сохраняются при разборе', () => {
+    const closed = {
+      startedAt: T,
+      lastActionAt: T + 60_000,
+      endedAt: T + 60_000,
+      closedBy: 'timeout',
+      returned: true,
+      idleMinutes: 60,
+      remindersSent: 2,
+    };
+    const result = withSessions(closed, { ...open, startedAt: T + 1 });
+
+    expect(result.success).toBe(true);
+    expect(result.output).toMatchObject({
+      studySessions: [closed, { startedAt: T + 1, idleMinutes: 60 }],
+    });
+  });
+
+  it.each<Row>([
+    { title: 'endedAt без closedBy', patch: { endedAt: T } },
+    { title: 'closedBy без endedAt', patch: { closedBy: 'self' } },
+  ])('занятие: $title — отказ', ({ patch }) => {
+    expect(withSessions({ ...open, ...patch }).success).toBe(false);
+  });
+});

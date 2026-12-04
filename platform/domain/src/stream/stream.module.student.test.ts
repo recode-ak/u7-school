@@ -28,6 +28,10 @@ const STUDENT_UC = [
   'listAlumniReview',
   'dismissAlumni',
   'keepAlumni',
+  'startSession',
+  'endSession',
+  'continueSession',
+  'returnSession',
 ];
 const STREAM_UC = [
   'createStream',
@@ -74,7 +78,7 @@ const STREAM_NUMERATOR_UC = ['getNextStreamNumber'];
 // Единственный тест состава модуля (TST-08): список UC и dependsOn ловят
 // и новую операцию, и новую связь модулей.
 describe('StreamModuleDef — состав', () => {
-  it('состав: агрегаты, UC, две реакции, пять Job и зависимости', () => {
+  it('состав: агрегаты, UC, две реакции, шесть Job и зависимости', () => {
     const def = normalize(StreamModuleDef);
     expect([...def.aggregates].sort()).toEqual([
       'enrollment-attempt',
@@ -104,6 +108,7 @@ describe('StreamModuleDef — состав', () => {
       'inactivitySweep',
       'removeStreamTopics',
       'requestGroupReview',
+      'sessionSweep',
     ]);
   });
 

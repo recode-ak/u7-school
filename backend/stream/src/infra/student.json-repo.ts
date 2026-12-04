@@ -44,6 +44,11 @@ export class StudentJsonRepo
     return all.filter((student) => student.isInProgress());
   }
 
+  async findWithOpenSession(): Promise<StudentAr[]> {
+    const all = await this.select(() => true);
+    return all.filter((student) => student.hasOpenSession());
+  }
+
   async findGraduates(): Promise<StudentAr[]> {
     const all = await this.select(() => true);
     return all.filter((student) => student.isGraduate());

@@ -79,6 +79,7 @@ export { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
 export { StreamModuleDef } from './stream.module';
 export { GetNextStreamNumberUcDef } from './stream-numerator/uc/get-next-stream-number.uc';
 export { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
+export { SessionSweepJobDef } from './student/job/session-sweep.job';
 export type { StudentView } from './student/student.ar';
 export { StudentErrors } from './student/student.errors';
 export { StudentEvents } from './student/student.events';
@@ -91,6 +92,7 @@ export type {
   NodeStatus,
   Progress,
   RosterEntry,
+  SessionSummary,
   StepNode,
   StepPosition,
   StudentCard,
@@ -99,8 +101,10 @@ export type {
 export { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
 export { CompleteStepUcDef } from './student/uc/complete-step.uc';
 export { CompleteStudentUcDef } from './student/uc/complete-student.uc';
+export { ContinueSessionUcDef } from './student/uc/continue-session.uc';
 export { DismissAlumniUcDef } from './student/uc/dismiss-alumni.uc';
 export { DropStudentUcDef } from './student/uc/drop-student.uc';
+export { EndSessionUcDef } from './student/uc/end-session.uc';
 export { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 export { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 export { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
@@ -115,7 +119,9 @@ export { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+export { ReturnSessionUcDef } from './student/uc/return-session.uc';
 export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
+export { StartSessionUcDef } from './student/uc/start-session.uc';
 export { STUDENT_GROUP_KEY } from './student-group.const';
 export type {
   GroupMemberTarget,

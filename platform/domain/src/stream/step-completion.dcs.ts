@@ -8,6 +8,7 @@ import type { CompletionResult } from './student/student.types';
 type StepCompletionError =
   | ErrorOf<typeof StudentErrors.STEP_NOT_IN_STREAM>
   | ErrorOf<typeof StudentErrors.STUDY_CLOSED>
+  | ErrorOf<typeof StudentErrors.SESSION_REQUIRED>
   | ErrorOf<typeof StudentErrors.STEP_NOT_ISSUED>
   | ErrorOf<typeof StudentErrors.STEP_NOT_CURRENT>
   | ErrorOf<typeof StudentErrors.STEP_ALREADY_ISSUED>;

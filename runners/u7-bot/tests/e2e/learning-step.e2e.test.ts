@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { beginSession } from '../helpers/begin-session';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 
 // Прохождение шага на настоящей сборке: студент Андрей (поток 2, один
@@ -10,6 +11,8 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 
 const MENTOR_TG = 1004; // ментор `dev` потока 2
 const STUDENT_TG = 1003; // Андрей: студент потока 2 с одним выданным шагом
+const STUDENT_ID = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0'; // его запись в потоке 2
+const STREAM_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1'; // «JS Core — Поток 2»
 const STREAM_ROW = '🔵 JS Core — Поток 2';
 const PROGRAM_BUTTON = '📖 Программа модуля';
 const COMPLETE = '✅ Выполнено';
@@ -50,6 +53,14 @@ describe('E2E: прохождение шага на мосте', () => {
     await world.cleanup();
   });
 
+  /** Андрей начинает занятие: без него шаг не отмечается (мост до Ф4). */
+  const beginStudying = () =>
+    beginSession(world.app, {
+      studentTelegramId: STUDENT_TG,
+      streamId: STREAM_ID,
+      studentId: STUDENT_ID,
+    });
+
   /** Человек открывает программу потока 2 с карточки потока. */
   async function openProgram(tg: number): Promise<BridgePerson> {
     const person = world.person(tg);
@@ -70,6 +81,7 @@ describe('E2E: прохождение шага на мосте', () => {
     expect(student.last().text).toContain('▶️ В процессе');
     expect(labelsOfLast(student)).toContain(COMPLETE);
 
+    await beginStudying();
     await student.press(COMPLETE);
 
     expect(student.last().text).toContain(SECOND_STEP_BODY);
@@ -84,6 +96,7 @@ describe('E2E: прохождение шага на мосте', () => {
   test('студент: пройденный шаг — «Пройден», «Выполнено» нет, «К текущему шагу» ведёт вперёд', async () => {
     const student = await openProgram(STUDENT_TG);
     await student.press(TO_CURRENT);
+    await beginStudying();
     await student.press(COMPLETE);
 
     await student.press(TO_LESSON);

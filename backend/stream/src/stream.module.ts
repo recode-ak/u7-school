@@ -53,12 +53,15 @@ import { SyncStreamContentUc } from './stream/uc/sync-stream-content.uc';
 import type { StreamNumeratorRepo } from './stream-numerator/stream-numerator.repo';
 import { GetNextStreamNumberUc } from './stream-numerator/uc/get-next-stream-number.uc';
 import { InactivitySweepJob } from './student/job/inactivity-sweep.job';
+import { SessionSweepJob } from './student/job/session-sweep.job';
 import type { StudentRepo } from './student/student.repo';
 import { AcceptGroupLeaveUc } from './student/uc/accept-group-leave.uc';
 import { CompleteStepUc } from './student/uc/complete-step.uc';
 import { CompleteStudentUc } from './student/uc/complete-student.uc';
+import { ContinueSessionUc } from './student/uc/continue-session.uc';
 import { DismissAlumniUc } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUc } from './student/uc/drop-student.uc';
+import { EndSessionUc } from './student/uc/end-session.uc';
 import { EnrollStudentUc } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUc } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUc } from './student/uc/get-student-by-user.uc';
@@ -70,7 +73,9 @@ import { ListAlumniReviewUc } from './student/uc/list-alumni-review.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUc } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
+import { ReturnSessionUc } from './student/uc/return-session.uc';
 import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
+import { StartSessionUc } from './student/uc/start-session.uc';
 import type { StreamTopicsPort } from './topics/stream-topics.types';
 
 /** Субъект потока: права спрашиваются у `UserAr` (`StreamPolicy`). */
@@ -120,9 +125,9 @@ export type StreamDeps = ModuleDeps & {
 };
 
 /**
- * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и три
- * Job — бездействующие студенты, удаление тем по сроку и пересмотр
- * выпускников.
+ * Карта «Def → класс» модуля stream (API-05): две реакции темы потока и Jobs —
+ * бездействующие студенты, занятия, удаление тем по сроку, проверка группы
+ * и пересмотр выпускников.
  */
 export const streamMap = {
   useCases: {
@@ -160,6 +165,10 @@ export const streamMap = {
     acceptGroupLeave: AcceptGroupLeaveUc,
     listGroupExclusions: ListGroupExclusionsUc,
     setNextPreference: SetNextPreferenceUc,
+    startSession: StartSessionUc,
+    continueSession: ContinueSessionUc,
+    endSession: EndSessionUc,
+    returnSession: ReturnSessionUc,
     getStudentInStream: GetStudentInStreamUc,
     listOwnStudents: ListOwnStudentsUc,
     getEnrollmentAttempts: GetEnrollmentAttemptsUc,
@@ -190,6 +199,7 @@ export const streamMap = {
     announceTopicRemovals: AnnounceTopicRemovalsJob,
     removeStreamTopics: RemoveStreamTopicsJob,
     requestGroupReview: RequestGroupReviewJob,
+    sessionSweep: SessionSweepJob,
   },
 } satisfies ModuleMap<typeof StreamModuleDef, StreamDeps, StreamUser>;
 

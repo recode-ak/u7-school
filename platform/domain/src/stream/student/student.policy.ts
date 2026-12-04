@@ -20,7 +20,8 @@ export type ActiveStudentCtx = { readonly userId: string };
 const isSelf = Rule.of({
   name: 'isSelf',
   label: 'Сам студент',
-  denyMessage: 'Отметить шаг или выйти из потока может только сам студент',
+  denyMessage:
+    'Отметить шаг, вести занятие или выйти из потока может только сам студент',
   check: (subject: StudentSubject, ctx: StudentCtx) =>
     ctx.student.isOwnedBy(subject.uuid),
 });
@@ -57,8 +58,8 @@ const isActiveSelf = Rule.of<StudentSubject, ActiveStudentCtx>({
 });
 
 /**
- * Права на студента. Завершать шаг и выходить из потока может сам студент
- * (`isSelf` — для шага и выхода; в legacy шаг не проверялся). Указывать исход
+ * Права на студента. Завершать шаг, вести занятие и выходить из потока может
+ * сам студент (`isSelf`; в legacy шаг не проверялся). Указывать исход
  * и снимать с учёбы — ментор потока студента или администратор. Живую запись
  * читает сам пользователь или администратор (`canReadActive`; прочие запросы
  * чтения — `allowAll`).
@@ -67,7 +68,7 @@ export const StudentPolicy = PolicyDef.define({
   name: 'student',
   label: 'Права на студентов',
   description:
-    'Кто завершает шаги и выходит из потока — сам студент; кто указывает исход и снимает с учёбы — ментор потока или администратор.',
+    'Кто завершает шаги, ведёт занятие и выходит из потока — сам студент; кто указывает исход и снимает с учёбы — ментор потока или администратор.',
   rules: {
     isSelf,
     canReadActive: Rule.anyOf(

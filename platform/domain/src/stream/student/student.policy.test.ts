@@ -45,12 +45,13 @@ describe('StudentPolicy.isSelf', () => {
     expect(isSelf.evaluate(undefined, { student }).allowed).toBe(false);
   });
 
-  it('отказ называет и шаг, и выход: правило читают completeStep и dropStudent', () => {
+  it('отказ называет шаг, занятие и выход: правило читают completeStep, UC занятия и dropStudent', () => {
     expect(
       isSelf.evaluate(who(OTHER_USER, 'GUEST'), { student }),
     ).toMatchObject({
       allowed: false,
-      denyMessage: 'Отметить шаг или выйти из потока может только сам студент',
+      denyMessage:
+        'Отметить шаг, вести занятие или выйти из потока может только сам студент',
     });
   });
 });

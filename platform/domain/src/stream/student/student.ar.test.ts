@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'bun:test';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import type { DomainError, Result } from 'dmg-core';
+import { expectErr, expectOk, testUuid } from 'dmg-core/testing';
 import { StudentAr, StudentArDef } from './student.ar';
 import { StudentEvents } from './student.events';
 import {
+  closedSession,
   completed,
   DAY,
   input,
   issued,
+  MINUTE,
   MODULE,
+  openSession,
   STEP_1,
   STEP_2,
   STEP_3,
@@ -18,7 +22,7 @@ import {
   T1,
   USER,
 } from './student.fixture';
-import type { StudentState } from './student.state';
+import type { StudentState, StudySession } from './student.state';
 
 // Перенос `a-root.test.ts` (Student) на Ar по Def: бросавшие `throwBadRequest`
 // ветки стали `Err` с кодом `STUDENT_*`, события — из `StudentEvents`,
@@ -308,20 +312,20 @@ describe('StudentAr.issueStep', () => {
 });
 
 describe('StudentAr.completeStep', () => {
-  const programFinished = StudentEvents.programFinished.make({
-    studentId: STUDENT,
-    userId: USER,
-    streamId: STREAM,
-  });
+  /** Запись в живом занятии, начатом в `T0` (`T1` — внутри таймера). */
+  const inSession = (
+    status: StudentState['status'],
+    extra: Partial<StudentState> = {},
+  ) => restore(status, { studySessions: [openSession(T0)], ...extra });
 
   it('шаг не выдан — STUDENT_STEP_NOT_ISSUED', () => {
-    const ar = restore('active');
+    const ar = inSession('active');
     expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STEP_NOT_ISSUED');
     expect(ar.snapshot().steps).toEqual([]);
   });
 
   it('завершает шаг и выдаёт следующий → completed, события нет', () => {
-    const ar = restore('active', { steps: [issued(STEP_1, T0)] });
+    const ar = inSession('active', { steps: [issued(STEP_1, T0)] });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
     expect(ar.snapshot().steps).toEqual([
       completed(STEP_1, T0, T1),
@@ -331,17 +335,9 @@ describe('StudentAr.completeStep', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('следующего шага нет → finished, новых записей нет, событие programFinished ровно одно', () => {
-    const ar = restore('active', { steps: [issued(STEP_1, T0)] });
-    expect(expectOk(ar.completeStep(STEP_1, undefined, T1))).toBe('finished');
-    expect(ar.snapshot().steps).toEqual([completed(STEP_1, T0, T1)]);
-    expect(ar.snapshot().currentStepId).toBe(STEP_1);
-    expect(ar.pullEvents()).toEqual([programFinished]);
-  });
-
-  it('повтор завершённого шага → already_completed, состояние не меняется, события нет', () => {
+  it('повтор завершённого шага в занятии → already_completed, состояние не меняется, события нет', () => {
     const steps = [completed(STEP_1, T0, T0), issued(STEP_2, T0)];
-    const ar = restore('active', { steps, currentStepId: STEP_2 });
+    const ar = inSession('active', { steps, currentStepId: STEP_2 });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe(
       'already_completed',
     );
@@ -350,19 +346,20 @@ describe('StudentAr.completeStep', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('повтор последнего шага → already_completed без второго programFinished', () => {
-    const ar = restore('active', { steps: [issued(STEP_1, T0)] });
+  it('повтор последнего шага → STUDENT_SESSION_REQUIRED (занятие закрыто концом программы), второго programFinished нет', () => {
+    const ar = inSession('active', { steps: [issued(STEP_1, T0)] });
     expectOk(ar.completeStep(STEP_1, undefined, T1));
-    expect(ar.pullEvents()).toEqual([programFinished]);
+    ar.pullEvents();
 
-    expect(expectOk(ar.completeStep(STEP_1, undefined, T1 + 1))).toBe(
-      'already_completed',
+    expectErr(
+      ar.completeStep(STEP_1, undefined, T1 + 1),
+      'STUDENT_SESSION_REQUIRED',
     );
     expect(ar.pullEvents()).toEqual([]);
   });
 
   it('следующий шаг уже выдан — дубль не создаётся, currentStepId не меняется', () => {
-    const ar = restore('active', {
+    const ar = inSession('active', {
       steps: [issued(STEP_1, T0), issued(STEP_2, T0)],
       currentStepId: STEP_1,
     });
@@ -371,17 +368,8 @@ describe('StudentAr.completeStep', () => {
     expect(ar.snapshot().currentStepId).toBe(STEP_1);
   });
 
-  it('завершение шага сбрасывает notices', () => {
-    const ar = restore('active', {
-      steps: [issued(STEP_1, T0)],
-      notices: [{ kind: 'inactivity_warn_student', sentAt: T0 }],
-    });
-    expectOk(ar.completeStep(STEP_1, STEP_2, T1));
-    expect(ar.snapshot().notices ?? []).toEqual([]);
-  });
-
   it('enrolled — запись живая: первый шаг можно завершить', () => {
-    const ar = restore('enrolled', { steps: [issued(STEP_1, T0)] });
+    const ar = inSession('enrolled', { steps: [issued(STEP_1, T0)] });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
   });
 
@@ -406,14 +394,14 @@ describe('StudentAr.completeStep', () => {
     expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STUDY_CLOSED');
   });
 
-  it('невыданный шаг неживой записи — STUDENT_STUDY_CLOSED: живость раньше «не выдан»', () => {
+  it('невыданный шаг неживой записи — STUDENT_STUDY_CLOSED: живость раньше «не выдан» и раньше занятия', () => {
     const ar = restore('abandoned');
     expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STUDY_CLOSED');
   });
 
   it('шаг выдан, но текущий другой — STUDENT_STEP_NOT_CURRENT, состояние и события не меняются', () => {
     const steps = [issued(STEP_1, T0), issued(STEP_2, T0)];
-    const ar = restore('active', { steps, currentStepId: STEP_2 });
+    const ar = inSession('active', { steps, currentStepId: STEP_2 });
 
     const error = expectErr(
       ar.completeStep(STEP_1, STEP_3, T1),
@@ -422,9 +410,105 @@ describe('StudentAr.completeStep', () => {
 
     expect(error.kind).toBe('conflict');
     expect(ar.snapshot()).toEqual(
-      stored('active', { steps, currentStepId: STEP_2 }),
+      stored('active', {
+        steps,
+        currentStepId: STEP_2,
+        studySessions: [openSession(T0)],
+      }),
     );
     expect(ar.pullEvents()).toEqual([]);
+  });
+});
+
+describe('StudentAr.completeStep — занятие', () => {
+  const stateWith = (extra: Partial<StudentState>) =>
+    stored('active', { steps: [issued(STEP_1, T0)], ...extra });
+
+  it.each([
+    ['занятий нет', []],
+    ['последнее занятие закрыто', [closedSession(T0, T0 + 5 * MINUTE, 'self')]],
+    ['занятие открыто, но таймер истёк (Job ещё не закрыл)', [openSession(T0)]],
+  ] as const)(
+    '%s — STUDENT_SESSION_REQUIRED, запись и события не меняются',
+    (_, studySessions) => {
+      const ar = StudentAr.restore(
+        stateWith({ studySessions: [...studySessions] }),
+      );
+      const at = T0 + 60 * MINUTE;
+      const error = expectErr(
+        ar.completeStep(STEP_1, STEP_2, at),
+        'STUDENT_SESSION_REQUIRED',
+      );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(
+        stateWith({ studySessions: [...studySessions] }),
+      );
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('занятие проверяется раньше «шаг не выдан»', () => {
+    const ar = restore('active');
+    expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_SESSION_REQUIRED');
+  });
+
+  it('в занятии: lastActionAt = at, remindersSent = 0, занятие остаётся открытым', () => {
+    const ar = StudentAr.restore(
+      stateWith({
+        studySessions: [
+          openSession(T0, { lastActionAt: T0 + 10 * MINUTE, remindersSent: 1 }),
+        ],
+      }),
+    );
+    const at = T0 + 50 * MINUTE;
+
+    expectOk(ar.completeStep(STEP_1, STEP_2, at));
+
+    expect(ar.snapshot().studySessions).toEqual([
+      openSession(T0, { lastActionAt: at, remindersSent: 0 }),
+    ]);
+  });
+
+  it('последний шаг → finished: новых записей нет, занятие закрыто program_end в at, programFinished и sessionClosed — по одному', () => {
+    const ar = StudentAr.restore(
+      stateWith({
+        steps: [completed(STEP_1, T0, T0 + 5 * MINUTE), issued(STEP_2, T0)],
+        currentStepId: STEP_2,
+        studySessions: [openSession(T0, { lastActionAt: T0 + 5 * MINUTE })],
+      }),
+    );
+    const at = T0 + 25 * MINUTE;
+
+    expect(expectOk(ar.completeStep(STEP_2, undefined, at))).toBe('finished');
+
+    expect(ar.snapshot().steps).toEqual([
+      completed(STEP_1, T0, T0 + 5 * MINUTE),
+      completed(STEP_2, T0, at),
+    ]);
+    expect(ar.snapshot().currentStepId).toBe(STEP_2);
+    expect(ar.snapshot().studySessions).toMatchObject([
+      { startedAt: T0, endedAt: at, closedBy: 'program_end' },
+    ]);
+    const ids = { studentId: STUDENT, userId: USER, streamId: STREAM };
+    expect(
+      ar
+        .pullEvents()
+        .map((e) => [e.name, e.payload] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['stream.student.programFinished', ids],
+      [
+        'stream.student.sessionClosed',
+        {
+          ...ids,
+          closedBy: 'program_end',
+          startedAt: T0,
+          endedAt: at,
+          durationMinutes: 25,
+          steps: 2,
+        },
+      ],
+    ]);
   });
 });
 
@@ -1293,4 +1377,804 @@ describe('StudentAr.noteLeftGroup', () => {
       ]);
     },
   );
+});
+
+// ── Занятие: запись «начал заниматься» (study-time, Ф1) ──
+// Время подставное — аргумент `at`; пороги таймера: 60 / 45 / 55 минут, окно возврата 3 часа.
+
+/** Момент через `n` минут после `T0`. */
+const min = (n: number) => T0 + n * MINUTE;
+const sessionsOf = (ar: StudentAr) => ar.snapshot().studySessions ?? [];
+/** Ответ метода Ar в таблице: `Ok` своего вида и свой набор отказов. */
+type AnyResult = Result<unknown, DomainError>;
+/** Коды отказов четырёх методов занятия. */
+type SessionErrorCode =
+  | 'STUDENT_STUDY_CLOSED'
+  | 'STUDENT_SESSION_NOT_OPEN'
+  | 'STUDENT_NOTHING_TO_RETURN'
+  | 'STUDENT_RETURN_EXPIRED'
+  | 'STUDENT_SESSION_SUPERSEDED';
+/** Ответ метода Ar в таблице закрытой записи: `Ok` своего вида, отказы — коды выше. */
+type ClosedResult = Result<
+  unknown,
+  { [K in SessionErrorCode]: DomainError<K, 'conflict'> }[SessionErrorCode]
+>;
+const eventsOf = (ar: StudentAr) =>
+  ar.pullEvents().map((e) => [e.name, e.payload] as const);
+const IDS = { studentId: STUDENT, userId: USER, streamId: STREAM };
+/** Последнее действие занятия и производные моменты автозакрытия. */
+const LAST = min(10);
+const CLOSE_AT = LAST + 60 * MINUTE;
+const RETURN_UNTIL = CLOSE_AT + 180 * MINUTE;
+const autoClosed = (extra: Partial<StudySession> = {}) =>
+  closedSession(T0, LAST, 'timeout', { lastActionAt: LAST, ...extra });
+
+describe('StudentAr.startSession', () => {
+  it.each(['enrolled', 'active'] as const)(
+    'у %s → новое занятие (reused: false): открыто в at, таймер 60 минут, события нет',
+    (status) => {
+      const ar = restore(status);
+      expect(expectOk(ar.startSession(T1))).toEqual({
+        startedAt: T1,
+        reused: false,
+      });
+
+      const list = sessionsOf(ar);
+      expect(list).toHaveLength(1);
+      expect(list[0]).toMatchObject({
+        startedAt: T1,
+        lastActionAt: T1,
+        idleMinutes: 60,
+      });
+      expect(list[0]?.endedAt).toBeUndefined();
+      expect(list[0]?.closedBy).toBeUndefined();
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('при открытом занятии → reused: то же занятие, таймер и отметки напоминаний сброшены', () => {
+    const ar = restore('active', {
+      studySessions: [
+        openSession(T0, { lastActionAt: min(10), remindersSent: 1 }),
+      ],
+    });
+
+    expect(expectOk(ar.startSession(min(30)))).toEqual({
+      startedAt: T0,
+      reused: true,
+    });
+
+    const list = sessionsOf(ar);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ startedAt: T0, lastActionAt: min(30) });
+    expect(list[0]?.remindersSent ?? 0).toBe(0);
+  });
+
+  it('при открытом с истёкшим таймером: старое закрыто timeout (endedAt = lastActionAt) без события, новое открыто', () => {
+    const ar = restore('active', {
+      studySessions: [openSession(T0, { lastActionAt: min(10) })],
+    });
+
+    expect(expectOk(ar.startSession(min(70)))).toEqual({
+      startedAt: min(70),
+      reused: false,
+    });
+
+    const [old, fresh] = sessionsOf(ar);
+    expect(sessionsOf(ar)).toHaveLength(2);
+    expect(old).toMatchObject({
+      startedAt: T0,
+      endedAt: min(10),
+      closedBy: 'timeout',
+    });
+    expect(fresh).toMatchObject({ startedAt: min(70), lastActionAt: min(70) });
+    expect(fresh?.endedAt).toBeUndefined();
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('граница таймера: за миллисекунду до истечения занятие живое → reused', () => {
+    const ar = restore('active', { studySessions: [openSession(T0)] });
+    expect(expectOk(ar.startSession(min(60) - 1))).toEqual({
+      startedAt: T0,
+      reused: true,
+    });
+    expect(sessionsOf(ar)).toHaveLength(1);
+  });
+
+  it('открытое занятие не больше одного при любой последовательности действий', () => {
+    const ar = restore('active');
+    const open = () => sessionsOf(ar).filter((s) => s.endedAt === undefined);
+    const steps = [
+      () => ar.startSession(min(0)),
+      () => ar.startSession(min(5)),
+      () => ar.startSession(min(90)),
+      () => ar.returnSession(min(91)),
+      () => ar.endSession(min(95)),
+      () => ar.startSession(min(100)),
+      () => ar.continueSession(min(101)),
+    ];
+    for (const step of steps) {
+      step();
+      expect(open().length).toBeLessThanOrEqual(1);
+    }
+    expect(open()).toHaveLength(1);
+  });
+});
+
+describe('StudentAr — занятие в закрытой записи', () => {
+  // Живость — одна проверка `isInProgress()` на все закрытые статусы:
+  // достаточно одного. Занятие подобрано так, чтобы без отказа был бы Ok.
+  const cases: [string, StudySession[], (ar: StudentAr) => ClosedResult][] = [
+    ['startSession', [], (ar) => ar.startSession(T1)],
+    ['continueSession', [openSession(T0)], (ar) => ar.continueSession(T1)],
+    ['endSession', [openSession(T0)], (ar) => ar.endSession(T1)],
+    ['returnSession', [autoClosed()], (ar) => ar.returnSession(CLOSE_AT)],
+  ];
+
+  it.each(cases)(
+    '%s — STUDENT_STUDY_CLOSED, запись и события не меняются',
+    (_, studySessions, call) => {
+      const ar = restore('abandoned', { studySessions: [...studySessions] });
+
+      const error = expectErr(call(ar), 'STUDENT_STUDY_CLOSED');
+
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(
+        stored('abandoned', { studySessions: [...studySessions] }),
+      );
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  describe('открытое занятие у закрытой записи (порча данных)', () => {
+    const corrupt = () =>
+      restore('abandoned', { studySessions: [openSession(T0)] });
+
+    it('tickSession после истечения таймера ничего не меняет и событий не публикует', () => {
+      const ar = corrupt();
+
+      expect(ar.needsSessionTick(min(60))).toBe(false);
+      expectOk(ar.tickSession(min(60)));
+
+      expect(ar.snapshot()).toEqual(
+        stored('abandoned', { studySessions: [openSession(T0)] }),
+      );
+      expect(ar.pullEvents()).toEqual([]);
+    });
+
+    it('view().session — без open и returnableUntil', () => {
+      const view = corrupt().view().session;
+
+      expect('open' in view).toBe(false);
+      expect('returnableUntil' in view).toBe(false);
+    });
+  });
+});
+
+describe('StudentAr.endSession', () => {
+  it('закрывает занятие самим студентом: итог со шагами внутри занятия, событие sessionClosed', () => {
+    const [s1, s2, s3] = [testUuid(1), testUuid(2), testUuid(3)];
+    const ar = restore('active', {
+      steps: [
+        completed(s1, T0, min(1)), // до начала занятия — не в итоге
+        completed(s2, T0, min(5)),
+        completed(s3, T0, min(20)),
+        credited(STEP_3, min(10), min(10)), // зачтён синхронизацией — не в итоге
+      ],
+      studySessions: [openSession(min(2), { lastActionAt: min(20) })],
+    });
+    const at = min(37) + 30_000;
+
+    const summary = expectOk(ar.endSession(at));
+
+    expect(summary).toEqual({
+      startedAt: min(2),
+      endedAt: at,
+      durationMinutes: 35,
+      steps: 2,
+    });
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: min(2), endedAt: at, closedBy: 'self' },
+    ]);
+    expect(eventsOf(ar)).toEqual([
+      [
+        'stream.student.sessionClosed',
+        {
+          ...IDS,
+          closedBy: 'self',
+          startedAt: min(2),
+          endedAt: at,
+          durationMinutes: 35,
+          steps: 2,
+        },
+      ],
+    ]);
+  });
+
+  it.each([
+    ['занятий нет', []],
+    ['последнее занятие закрыто', [closedSession(T0, min(5), 'self')]],
+    ['занятие открыто, но таймер истёк', [openSession(T0)]],
+  ] as const)(
+    '%s — STUDENT_SESSION_NOT_OPEN, запись и события не меняются',
+    (_, studySessions) => {
+      const ar = restore('active', { studySessions: [...studySessions] });
+
+      const error = expectErr(
+        ar.endSession(min(60)),
+        'STUDENT_SESSION_NOT_OPEN',
+      );
+
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(
+        stored('active', { studySessions: [...studySessions] }),
+      );
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+});
+
+describe('StudentAr.tickSession', () => {
+  it('таймер 60 минут: тишина на 44-й, напоминания на 45-й и 55-й, закрытие timeout на 60-й', () => {
+    const ar = restore('active', {
+      steps: [completed(STEP_1, T0, LAST)],
+      studySessions: [openSession(T0, { lastActionAt: LAST })],
+    });
+    /** Прогон в момент «idle минут после последнего действия»: нужен ли тик и что опубликовано. */
+    const tick = (idle: number) => {
+      const at = LAST + idle * MINUTE;
+      const needed = ar.needsSessionTick(at);
+      expectOk(ar.tickSession(at));
+      return [needed, eventsOf(ar)] as const;
+    };
+    const reminder = (minutesLeft: number) =>
+      ['stream.student.sessionReminder', { ...IDS, minutesLeft }] as const;
+
+    expect(tick(44)).toEqual([false, []]);
+    expect(tick(45)).toEqual([true, [reminder(15)]]);
+    expect(sessionsOf(ar)[0]?.remindersSent).toBe(1);
+    expect(tick(46)).toEqual([false, []]);
+    expect(tick(55)).toEqual([true, [reminder(5)]]);
+    expect(sessionsOf(ar)[0]?.remindersSent).toBe(2);
+    expect(tick(60)).toEqual([
+      true,
+      [
+        [
+          'stream.student.sessionTimedOut',
+          {
+            ...IDS,
+            startedAt: T0,
+            endedAt: LAST,
+            durationMinutes: 10,
+            steps: 1,
+            idleMinutes: 60,
+            returnableUntil: RETURN_UNTIL,
+          },
+        ],
+      ],
+    ]);
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: T0, endedAt: LAST, closedBy: 'timeout' },
+    ]);
+    expect(ar.needsSessionTick(LAST + 120 * MINUTE)).toBe(false);
+  });
+
+  it.each([
+    // [минут без действий, напоминаний уже отправлено, минут до конца в событии, отправлено после]
+    [57, 0, 5, 2],
+    [57, 1, 5, 2],
+    [50, 1, undefined, 1],
+    [58, 2, undefined, 2],
+  ] as const)(
+    'без действий %i мин, отправлено %i: событие {minutesLeft: %s}, отметка → %i (не больше одного события за прогон)',
+    (idle, sentBefore, minutesLeft, sentAfter) => {
+      const ar = restore('active', {
+        studySessions: [openSession(T0, { remindersSent: sentBefore })],
+      });
+
+      expectOk(ar.tickSession(T0 + idle * MINUTE));
+
+      expect(eventsOf(ar)).toEqual(
+        minutesLeft === undefined
+          ? []
+          : [['stream.student.sessionReminder', { ...IDS, minutesLeft }]],
+      );
+      expect(sessionsOf(ar)[0]?.remindersSent ?? 0).toBe(sentAfter);
+      expect(sessionsOf(ar)[0]?.endedAt).toBeUndefined();
+    },
+  );
+
+  it('без действий 130 мин при пропуске порогов — только закрытие, endedAt = lastActionAt', () => {
+    const ar = restore('active', { studySessions: [openSession(T0)] });
+
+    expectOk(ar.tickSession(T0 + 130 * MINUTE));
+
+    expect(eventsOf(ar).map(([name]) => name)).toEqual([
+      'stream.student.sessionTimedOut',
+    ]);
+    expect(sessionsOf(ar)).toMatchObject([
+      { endedAt: T0, closedBy: 'timeout' },
+    ]);
+  });
+
+  it('пороги считаются от снимка idleMinutes занятия: 30 минут → напоминания на 15-й и 25-й, закрытие на 30-й', () => {
+    const ar = restore('active', {
+      studySessions: [openSession(T0, { idleMinutes: 30 })],
+    });
+    const names = (idle: number) => {
+      expectOk(ar.tickSession(T0 + idle * MINUTE));
+      return eventsOf(ar).map(([name, payload]) => [
+        name,
+        (payload as { minutesLeft?: number }).minutesLeft,
+      ]);
+    };
+
+    expect(names(14)).toEqual([]);
+    expect(names(15)).toEqual([['stream.student.sessionReminder', 15]]);
+    expect(names(25)).toEqual([['stream.student.sessionReminder', 5]]);
+    expect(names(30)).toEqual([['stream.student.sessionTimedOut', undefined]]);
+  });
+
+  it.each([
+    ['занятий нет (старая запись)', []],
+    ['занятие закрыто', [closedSession(T0, min(5), 'self')]],
+  ] as const)('%s — тика не нужно, запись не меняется', (_, studySessions) => {
+    const ar = restore('active', { studySessions: [...studySessions] });
+
+    expect(ar.needsSessionTick(min(500))).toBe(false);
+    expectOk(ar.tickSession(min(500)));
+
+    expect(ar.snapshot()).toEqual(
+      stored('active', { studySessions: [...studySessions] }),
+    );
+    expect(ar.pullEvents()).toEqual([]);
+  });
+});
+
+describe('StudentAr.continueSession', () => {
+  it('сбрасывает lastActionAt и remindersSent; занятие остаётся открытым, события нет', () => {
+    const ar = restore('active', {
+      studySessions: [
+        openSession(T0, { lastActionAt: min(10), remindersSent: 2 }),
+      ],
+    });
+
+    expectOk(ar.continueSession(min(58)));
+
+    expect(sessionsOf(ar)).toEqual([
+      openSession(T0, { lastActionAt: min(58), remindersSent: 0 }),
+    ]);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['занятий нет', []],
+    ['последнее занятие закрыто', [closedSession(T0, min(5), 'self')]],
+    ['занятие открыто, но таймер истёк', [openSession(T0)]],
+  ] as const)(
+    '%s — STUDENT_SESSION_NOT_OPEN, запись не меняется',
+    (_, studySessions) => {
+      const ar = restore('active', { studySessions: [...studySessions] });
+
+      expectErr(ar.continueSession(min(60)), 'STUDENT_SESSION_NOT_OPEN');
+
+      expect(ar.snapshot()).toEqual(
+        stored('active', { studySessions: [...studySessions] }),
+      );
+    },
+  );
+});
+
+describe('StudentAr.returnSession', () => {
+  const withAutoClosed = () =>
+    restore('active', { studySessions: [autoClosed({ remindersSent: 2 })] });
+
+  it('сразу после автозакрытия: то же занятие снова открыто, returned, таймер заново, события нет', () => {
+    const ar = withAutoClosed();
+
+    expectOk(ar.returnSession(CLOSE_AT));
+
+    const list = sessionsOf(ar);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      startedAt: T0,
+      lastActionAt: CLOSE_AT,
+      returned: true,
+    });
+    expect(list[0]?.endedAt).toBeUndefined();
+    expect(list[0]?.closedBy).toBeUndefined();
+    expect(list[0]?.remindersSent ?? 0).toBe(0);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('окно возврата — 3 часа от автозакрытия: на границе ок, на миллисекунду позже — STUDENT_RETURN_EXPIRED', () => {
+    expectOk(withAutoClosed().returnSession(RETURN_UNTIL));
+
+    const late = withAutoClosed();
+    const error = expectErr(
+      late.returnSession(RETURN_UNTIL + 1),
+      'STUDENT_RETURN_EXPIRED',
+    );
+    expect(error.kind).toBe('conflict');
+    expect(late.snapshot()).toEqual(
+      stored('active', { studySessions: [autoClosed({ remindersSent: 2 })] }),
+    );
+  });
+
+  it.each([
+    ['self', 'self'],
+    ['program_end', 'program_end'],
+    ['record_closed', 'record_closed'],
+    ['reconstructed', 'reconstructed'],
+  ] as const)(
+    'занятие закрыто не таймером (%s) — STUDENT_NOTHING_TO_RETURN',
+    (_, closedBy) => {
+      const ar = restore('active', {
+        studySessions: [closedSession(T0, min(5), closedBy)],
+      });
+      expectErr(ar.returnSession(min(6)), 'STUDENT_NOTHING_TO_RETURN');
+    },
+  );
+
+  it('занятий нет — STUDENT_NOTHING_TO_RETURN', () => {
+    expectErr(restore('active').returnSession(T1), 'STUDENT_NOTHING_TO_RETURN');
+  });
+
+  it('значимо только последнее занятие: прежнее автозакрытое, а последнее закрыто вручную — нечего возвращать', () => {
+    const ar = restore('active', {
+      studySessions: [autoClosed(), closedSession(min(300), min(310), 'self')],
+    });
+    expectErr(ar.returnSession(min(311)), 'STUDENT_NOTHING_TO_RETURN');
+  });
+
+  it('есть новое открытое занятие — STUDENT_SESSION_SUPERSEDED, запись не меняется', () => {
+    const studySessions = [autoClosed(), openSession(CLOSE_AT + MINUTE)];
+    const ar = restore('active', { studySessions });
+
+    const error = expectErr(
+      ar.returnSession(CLOSE_AT + 2 * MINUTE),
+      'STUDENT_SESSION_SUPERSEDED',
+    );
+
+    expect(error.kind).toBe('conflict');
+    expect(ar.snapshot()).toEqual(stored('active', { studySessions }));
+  });
+
+  it('возвращённое и снова закрытое по таймеру — снова возвращаемо, returned остаётся true', () => {
+    const ar = withAutoClosed();
+    expectOk(ar.returnSession(CLOSE_AT));
+    const closedAgain = CLOSE_AT + 60 * MINUTE;
+
+    expectOk(ar.tickSession(closedAgain));
+    expect(sessionsOf(ar)).toMatchObject([
+      { endedAt: CLOSE_AT, closedBy: 'timeout', returned: true },
+    ]);
+
+    expectOk(ar.returnSession(closedAgain + 180 * MINUTE));
+    expect(sessionsOf(ar)[0]).toMatchObject({ returned: true });
+    expect(sessionsOf(ar)[0]?.endedAt).toBeUndefined();
+  });
+
+  it('повторное «Вернуть» после возврата — Ok без изменений: запись, версия и события те же', () => {
+    const ar = withAutoClosed();
+    expectOk(ar.returnSession(CLOSE_AT));
+    const before = ar.snapshot();
+
+    expect(expectOk(ar.returnSession(CLOSE_AT + MINUTE))).toEqual({
+      idleMinutes: 60,
+    });
+
+    expect(ar.snapshot()).toEqual(before);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  describe('открытое с истёкшим таймером (Job ещё не закрыл) — как закрытое по таймеру в lastActionAt', () => {
+    const expiredOpen = () =>
+      restore('active', {
+        studySessions: [
+          openSession(T0, { lastActionAt: LAST, remindersSent: 2 }),
+        ],
+      });
+
+    it('в окне — то же занятие возвращено: returned, таймер заново, напоминания сброшены, события нет', () => {
+      const ar = expiredOpen();
+
+      expect(expectOk(ar.returnSession(CLOSE_AT + MINUTE))).toEqual({
+        idleMinutes: 60,
+      });
+
+      expect(sessionsOf(ar)).toEqual([
+        openSession(T0, {
+          lastActionAt: CLOSE_AT + MINUTE,
+          returned: true,
+          remindersSent: 0,
+        }),
+      ]);
+      expect(ar.pullEvents()).toEqual([]);
+    });
+
+    it('окно — 3 часа от lastActionAt + таймер: на границе ок, на миллисекунду позже — STUDENT_RETURN_EXPIRED, запись не меняется', () => {
+      expectOk(expiredOpen().returnSession(RETURN_UNTIL));
+
+      const late = expiredOpen();
+      expectErr(late.returnSession(RETURN_UNTIL + 1), 'STUDENT_RETURN_EXPIRED');
+      expect(late.snapshot()).toEqual(
+        stored('active', {
+          studySessions: [
+            openSession(T0, { lastActionAt: LAST, remindersSent: 2 }),
+          ],
+        }),
+      );
+    });
+  });
+});
+
+describe('StudentAr — исход записи закрывает открытое занятие', () => {
+  const open = () => [openSession(T0)];
+  const cases = [
+    [
+      'drop из enrolled',
+      'enrolled',
+      (ar: StudentAr) => ar.drop(T1),
+      'abandoned',
+    ],
+    [
+      'markAbandoned(by_mentor)',
+      'active',
+      (ar: StudentAr) => ar.markAbandoned('by_mentor', T1),
+      'abandoned',
+    ],
+    [
+      'complete(advanced)',
+      'active',
+      (ar: StudentAr) => ar.complete('advanced', MODULE, T1),
+      'completed',
+    ],
+    [
+      'complete(unfinished)',
+      'active',
+      (ar: StudentAr) => ar.complete('unfinished', MODULE, T1),
+      'completed',
+    ],
+  ] as const;
+
+  it.each(cases)(
+    '%s: занятие закрыто record_closed в at, событие занятия не публикуется',
+    (_, status, call, eventName) => {
+      const ar = restore(status, { studySessions: open() });
+
+      expectOk(call(ar));
+
+      expect(sessionsOf(ar)).toMatchObject([
+        { startedAt: T0, endedAt: T1, closedBy: 'record_closed' },
+      ]);
+      expect(ar.pullEvents().map((e) => e.name)).toEqual([
+        `stream.student.${eventName}`,
+      ]);
+    },
+  );
+
+  it('открытое с истёкшим таймером закрывается по таймеру в lastActionAt, а не record_closed', () => {
+    const ar = restore('active', {
+      studySessions: [openSession(T0, { lastActionAt: LAST })],
+    });
+
+    expectOk(ar.drop(CLOSE_AT + MINUTE));
+
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: T0, endedAt: LAST, closedBy: 'timeout' },
+    ]);
+    expect(ar.pullEvents().map((e) => e.name)).toEqual([
+      'stream.student.abandoned',
+    ]);
+  });
+
+  it('закрытые занятия не трогает', () => {
+    const studySessions = [closedSession(T0, min(5), 'self')];
+    const ar = restore('active', { studySessions });
+
+    expectOk(ar.drop(T1));
+
+    expect(sessionsOf(ar)).toEqual(studySessions);
+  });
+});
+
+describe('StudentAr.view — блок session', () => {
+  const sessionOf = (
+    studySessions: StudySession[],
+    status: StudentState['status'] = 'active',
+    extra: Partial<StudentState> = {},
+  ) => restore(status, { studySessions, ...extra }).view().session;
+
+  it('старая запись без studySessions читается: session = {}, занятия нет, тик не нужен', () => {
+    const ar = restore('active');
+
+    expect(ar.view().session).toEqual({});
+    expect(ar.hasOpenSession()).toBe(false);
+    expect(ar.needsSessionTick(min(1000))).toBe(false);
+  });
+
+  it('сырых studySessions наружу нет, вместо них — session', () => {
+    const view = restore('active', { studySessions: [openSession(T0)] }).view();
+
+    expect('studySessions' in view).toBe(false);
+    expect(view.session).toBeDefined();
+  });
+
+  it('открытое занятие: open со стартом, последним действием и таймером; last и returnableUntil нет', () => {
+    expect(
+      sessionOf([openSession(T0, { lastActionAt: min(7), remindersSent: 1 })]),
+    ).toEqual({
+      open: { startedAt: T0, lastActionAt: min(7), idleMinutes: 60 },
+    });
+  });
+
+  it('автозакрытое занятие: last с итогом и returnableUntil = автозакрытие + 3 часа', () => {
+    expect(sessionOf([autoClosed({})])).toEqual({
+      last: {
+        startedAt: T0,
+        endedAt: LAST,
+        closedBy: 'timeout',
+        returned: false,
+        durationMinutes: 10,
+        steps: 0,
+      },
+      returnableUntil: RETURN_UNTIL,
+    });
+  });
+
+  it('возвращённое и снова автозакрытое: returned = true в last', () => {
+    expect(sessionOf([autoClosed({ returned: true })])?.last?.returned).toBe(
+      true,
+    );
+  });
+
+  it('занятие закрыто вручную: только last, returnableUntil нет', () => {
+    const view = sessionOf([closedSession(T0, min(30), 'self')]);
+
+    expect(view).toEqual({
+      last: {
+        startedAt: T0,
+        endedAt: min(30),
+        closedBy: 'self',
+        returned: false,
+        durationMinutes: 30,
+        steps: 0,
+      },
+    });
+    expect('returnableUntil' in (view ?? {})).toBe(false);
+  });
+
+  it.each(['self', 'timeout'] as const)(
+    'новое занятие открыто, прежнее закрыто (%s): есть open и last, returnableUntil нет',
+    (closedBy) => {
+      const view = sessionOf([
+        closedSession(T0, LAST, closedBy, { lastActionAt: LAST }),
+        openSession(min(500)),
+      ]);
+
+      expect(view?.open?.startedAt).toBe(min(500));
+      expect(view?.last?.closedBy).toBe(closedBy);
+      expect('returnableUntil' in (view ?? {})).toBe(false);
+    },
+  );
+
+  it('закрытая запись: только last — возврата нет, даже если последнее занятие закрыто таймером', () => {
+    const view = sessionOf([autoClosed()], 'abandoned', {
+      abandonDetails: { who: 'self', cause: 'voluntary' },
+    });
+
+    expect(view?.last?.closedBy).toBe('timeout');
+    expect('open' in (view ?? {})).toBe(false);
+    expect('returnableUntil' in (view ?? {})).toBe(false);
+  });
+
+  it('число шагов занятия — свои шаги внутри отрезка, зачтённые синхронизацией не в счёт', () => {
+    const view = restore('active', {
+      steps: [
+        completed(STEP_1, T0, min(3)),
+        completed(STEP_2, T0, min(8)),
+        credited(STEP_3, min(5), min(5)),
+      ],
+      studySessions: [closedSession(T0, min(30), 'self')],
+    }).view();
+
+    expect(view.session.last?.steps).toBe(2);
+  });
+});
+
+describe('StudentAr — занятие и бездействие', () => {
+  it('lastActivityAt — максимум по шагам и lastActionAt занятий, в том числе закрытых', () => {
+    const ar = restore('active', {
+      steps: [completed(STEP_1, T0, T0 + DAY)],
+      studySessions: [
+        closedSession(T0, T0 + 2 * DAY, 'self', { lastActionAt: T0 + 2 * DAY }),
+      ],
+    });
+    expect(ar.lastActivityAt()).toBe(T0 + 2 * DAY);
+  });
+
+  it('шаги новее занятия — активность по шагу', () => {
+    const ar = restore('active', {
+      steps: [completed(STEP_1, T0, T0 + 3 * DAY)],
+      studySessions: [openSession(T0, { lastActionAt: T0 + DAY })],
+    });
+    expect(ar.lastActivityAt()).toBe(T0 + 3 * DAY);
+  });
+
+  it('есть только занятие — его lastActionAt; нет ни шагов, ни занятий — undefined', () => {
+    expect(
+      restore('active', {
+        studySessions: [openSession(T0, { lastActionAt: min(5) })],
+      }).lastActivityAt(),
+    ).toBe(min(5));
+    expect(restore('active').lastActivityAt()).toBeUndefined();
+  });
+
+  it('lastActionAt сдвигает inactiveDays и снимает нужду в уведомлении о бездействии', () => {
+    const steps = [completed(STEP_1, T0, T0)];
+    const now = T0 + 6 * DAY;
+    const quiet = restore('active', { steps });
+    const busy = restore('active', {
+      steps,
+      studySessions: [openSession(T0, { lastActionAt: T0 + 4 * DAY })],
+    });
+
+    expect(quiet.inactiveDays(now)).toBe(6);
+    expect(quiet.needsInactivityNotice(now)).toBe(true);
+    expect(busy.inactiveDays(now)).toBe(2);
+    expect(busy.needsInactivityNotice(now)).toBe(false);
+  });
+
+  const notices = [{ kind: 'inactivity_warn_student' as const, sentAt: T0 }];
+  const cases: [string, Partial<StudentState>, (ar: StudentAr) => AnyResult][] =
+    [
+      ['startSession', { studySessions: [] }, (ar) => ar.startSession(T1)],
+      [
+        'continueSession',
+        { studySessions: [openSession(T0)] },
+        (ar) => ar.continueSession(T1),
+      ],
+      [
+        'returnSession',
+        { studySessions: [autoClosed()] },
+        (ar) => ar.returnSession(CLOSE_AT),
+      ],
+      [
+        'completeStep',
+        { studySessions: [openSession(T0)], steps: [issued(STEP_1, T0)] },
+        (ar) => ar.completeStep(STEP_1, STEP_2, T1),
+      ],
+    ];
+  it.each(cases)('%s сбрасывает notices', (_, extra, call) => {
+    const ar = restore('active', { ...extra, notices });
+
+    expectOk(call(ar));
+
+    expect(ar.snapshot().notices ?? []).toEqual([]);
+  });
+});
+
+describe('StudentAr.creditStep — занятие', () => {
+  it('занятия не требует и не создаёт', () => {
+    const ar = restore('active', { steps: [issued(STEP_1, T0)] });
+
+    expect(expectOk(ar.creditStep(STEP_2, SYNC_AT))).toBe('credited');
+
+    expect(sessionsOf(ar)).toEqual([]);
+  });
+
+  it('открытое занятие и lastActivityAt не меняет', () => {
+    const studySessions = [openSession(T0, { remindersSent: 1 })];
+    const ar = restore('active', {
+      steps: [completed(STEP_1, T0, T0)],
+      studySessions,
+    });
+    const before = ar.lastActivityAt();
+
+    expectOk(ar.creditStep(STEP_2, SYNC_AT));
+
+    expect(sessionsOf(ar)).toEqual(studySessions);
+    expect(ar.lastActivityAt()).toBe(before);
+  });
 });

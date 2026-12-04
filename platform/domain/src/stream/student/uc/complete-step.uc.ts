@@ -36,9 +36,10 @@ export const CompleteStepUcDef = UseCaseDef.define({
     StreamErrors.NOT_FOUND,
     StudentErrors.STEP_NOT_IN_STREAM,
     StudentErrors.STUDY_CLOSED,
+    StudentErrors.SESSION_REQUIRED,
     StudentErrors.STEP_NOT_ISSUED,
     StudentErrors.STEP_NOT_CURRENT,
     StudentErrors.STEP_ALREADY_ISSUED,
   ],
-  emits: [StudentEvents.programFinished],
+  emits: [StudentEvents.programFinished, StudentEvents.sessionClosed],
 });

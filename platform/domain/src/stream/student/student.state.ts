@@ -1,5 +1,6 @@
 import { BaseEntityFields, F } from 'dmg-core';
 import * as v from 'valibot';
+import { SESSION_REMINDERS_MINUTES_LEFT } from './student.types';
 
 /** Детали ухода студента: кто инициировал и по какой причине. */
 export const AbandonDetailsVo = v.pipe(
@@ -57,6 +58,61 @@ export const StudentNoticeVo = v.pipe(
     sentAt: F.timestamp('последней отправки уведомления'),
   }),
   v.description('Маркер отправленного уведомления о бездействии'),
+);
+
+/** Кто или что закрыло занятие. `reconstructed` — восстановлено по шагам. */
+export const STUDY_SESSION_CLOSERS = [
+  'self',
+  'timeout',
+  'program_end',
+  'record_closed',
+  'reconstructed',
+] as const;
+
+/**
+ * Занятие студента: отрезок учёбы с таймером бездействия. Открыто, пока нет
+ * `endedAt`; `closedBy` задаётся ровно с ним — проверка схемы, а не Ar:
+ * запись пишет и миграция, неконсистентная отсекается при разборе. Число
+ * шагов не хранится — выводится из шагов записи.
+ */
+export const StudySessionVo = v.pipe(
+  v.object({
+    startedAt: F.timestamp('начала занятия'),
+    lastActionAt: F.timestamp('последнего действия в занятии'),
+    endedAt: v.optional(F.timestamp('окончания занятия')),
+    closedBy: v.optional(
+      F.picklist(
+        STUDY_SESSION_CLOSERS,
+        'Кто закрыл занятие: сам студент, таймер, конец программы, исход записи или восстановление',
+      ),
+    ),
+    returned: v.optional(
+      F.boolean('занятие возвращено после закрытия по таймеру'),
+    ),
+    idleMinutes: v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(1),
+      v.description('Минут без действий до автозакрытия (снимок при старте)'),
+    ),
+    remindersSent: v.optional(
+      v.pipe(
+        v.number(),
+        v.integer(),
+        v.minValue(0),
+        v.maxValue(SESSION_REMINDERS_MINUTES_LEFT.length),
+        v.description(
+          'Отправлено напоминаний перед автозакрытием: 1 — первое, 2 — второе (в том числе при пропуске первого)',
+        ),
+      ),
+    ),
+  }),
+  v.check(
+    (session) =>
+      (session.endedAt === undefined) === (session.closedBy === undefined),
+    'Время и причина закрытия занятия задаются только вместе',
+  ),
+  v.description('Занятие студента'),
 );
 
 /**
@@ -123,8 +179,18 @@ export const StudentState = v.object({
       v.description('Маркеры уведомлений о бездействии'),
     ),
   ),
+  studySessions: v.optional(
+    v.pipe(
+      v.array(StudySessionVo),
+      v.description(
+        'Занятия студента по времени начала; открытым бывает только последнее',
+      ),
+    ),
+  ),
 });
 
 export type StudentState = v.InferOutput<typeof StudentState>;
 export type StepRecord = StudentState['steps'][number];
 export type StudentNoticeKind = v.InferOutput<typeof StudentNoticeKind>;
+export type StudySession = v.InferOutput<typeof StudySessionVo>;
+export type StudySessionClosedBy = (typeof STUDY_SESSION_CLOSERS)[number];

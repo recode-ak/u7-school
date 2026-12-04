@@ -687,6 +687,7 @@ const JOBS = [
   'inactivitySweep',
   'removeStreamTopics',
   'requestGroupReview',
+  'sessionSweep',
   'sweepAbandonedQuestionnaires',
 ] as const;
 

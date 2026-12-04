@@ -1,6 +1,7 @@
 import { EventDef, F } from 'dmg-core';
 import * as v from 'valibot';
 import { MODULE_OUTCOMES } from './student.state';
+import { SessionSummaryVo } from './student.types';
 
 /**
  * События студента потока. Публикует UoW агрегата `StudentAr`; уведомления
@@ -111,6 +112,45 @@ export const StudentEvents = EventDef.define('stream.student', {
       studentId: F.uuid('записи студента'),
       userId: F.uuid('пользователя'),
       streamId: F.uuid('потока'),
+    }),
+  },
+  sessionReminder: {
+    label: 'Занятие скоро закроется',
+    description:
+      'Студент давно ничего не делал в открытом занятии: до автозакрытия осталось minutesLeft минут (напоминания за 15 и за 5 минут, каждое — один раз). Публикует Job sessionSweep.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      minutesLeft: F.int('Минут до автозакрытия занятия'),
+    }),
+  },
+  sessionTimedOut: {
+    label: 'Занятие закрыто по таймеру',
+    description:
+      'Занятие закрыто по бездействию: окончание — последнее действие студента. Несёт итог, таймер занятия и срок, до которого занятие можно вернуть. Публикует Job sessionSweep.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      ...SessionSummaryVo.entries,
+      idleMinutes: F.int('Минут без действий до автозакрытия (снимок занятия)'),
+      returnableUntil: F.timestamp('до которого занятие можно вернуть'),
+    }),
+  },
+  sessionClosed: {
+    label: 'Занятие закончено',
+    description:
+      'Занятие закрыл сам студент (self) или его закрыл последний шаг программы (program_end). Несёт итог занятия.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      closedBy: F.picklist(
+        ['self', 'program_end'],
+        'Кто закрыл занятие: сам студент или конец программы',
+      ),
+      ...SessionSummaryVo.entries,
     }),
   },
 });

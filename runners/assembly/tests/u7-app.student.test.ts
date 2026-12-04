@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -6,13 +6,16 @@ import {
   CompleteStudentUcDef,
   DropStudentUcDef,
   EnrollStudentUcDef,
+  SessionSweepJobDef,
+  StartSessionUcDef,
   StreamModuleDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { UserCaller } from 'dmg-core';
-import type { OperationRecord } from 'dmg-core/app';
+import { type OperationRecord, Trace } from 'dmg-core/app';
 import { expectOk, TempDir, testTrace } from 'dmg-core/testing';
+import * as Shared from '../src';
 import { ConsoleLogger } from '../src/console-logger';
 import { U7App } from '../src/u7-app';
 import type { U7AppEnv } from '../src/u7-app.types';
@@ -36,6 +39,9 @@ const FINISHER = '12121212-1212-4212-8212-121212121212';
 const FINISHER_ROW = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const UNFINISHED = '34343434-3434-4434-8434-343434343434';
 const UNFINISHED_ROW = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+const TIMER = '56565656-5656-4656-8656-565656565656';
+const TIMER_ROW = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+const MINUTE = 60_000;
 const T0 = Date.UTC(2026, 5, 1, 10);
 
 const snapshot = [
@@ -141,6 +147,7 @@ describe('U7App: события студента от UoW модуля stream д
         studentRow(LEAVER_ROW, LEAVER),
         studentRow(FINISHER_ROW, FINISHER),
         studentRow(UNFINISHED_ROW, UNFINISHED),
+        studentRow(TIMER_ROW, TIMER),
       ]),
     );
     app = new U7App(env(dir), { logger: new ConsoleLogger() });
@@ -188,37 +195,117 @@ describe('U7App: события студента от UoW модуля stream д
     ).not.toHaveLength(0);
   });
 
-  test('completeStep последнего шага → stream.student.programFinished на шине (один раз, повтор события не даёт)', async () => {
+  test('startSession → completeStep последнего шага → programFinished и sessionClosed на шине (по одному разу); повтор шага второго события не даёт', async () => {
     const finished: string[] = [];
-    const unsubscribe = app.eventBus.subscribe(
-      StudentEvents.programFinished,
-      async (envelope) => {
-        finished.push(envelope.payload.studentId);
-      },
+    const closed: string[] = [];
+    const unsubscribe = [
+      app.eventBus.subscribe(
+        StudentEvents.programFinished,
+        async (envelope) => {
+          finished.push(envelope.payload.studentId);
+        },
+      ),
+      app.eventBus.subscribe(StudentEvents.sessionClosed, async (envelope) => {
+        closed.push(
+          `${envelope.payload.studentId}:${envelope.payload.closedBy}`,
+        );
+      }),
+    ];
+    const caller = new UserCaller(
+      userSubject({ uuid: FINISHER, roles: ['GUEST'] }),
     );
-    const finish = () =>
-      app.apiApp.dispatch(
-        StreamModuleDef,
-        CompleteStepUcDef.command({
-          streamId: STREAM,
-          studentId: FINISHER_ROW,
-          stepId: STEP,
-        }),
-        new UserCaller(userSubject({ uuid: FINISHER, roles: ['GUEST'] })),
-        testTrace(),
+    const clock = spyOn(Shared, 'now').mockReturnValue(new Date(T0));
+    try {
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          StartSessionUcDef.command({
+            streamId: STREAM,
+            studentId: FINISHER_ROW,
+          }),
+          caller,
+          testTrace(),
+        ),
       );
+      clock.mockReturnValue(new Date(T0 + 10 * MINUTE));
+      const finish = () =>
+        app.apiApp.dispatch(
+          StreamModuleDef,
+          CompleteStepUcDef.command({
+            streamId: STREAM,
+            studentId: FINISHER_ROW,
+            stepId: STEP,
+          }),
+          caller,
+          testTrace(),
+        );
 
-    expect(expectOk(await finish())).toEqual({
-      level: 'stream',
-      completed: true,
-    });
-    expect(expectOk(await finish())).toMatchObject({
-      level: 'already_completed',
-    });
+      expect(expectOk(await finish())).toEqual({
+        level: 'stream',
+        completed: true,
+      });
+      // Занятие закрыто концом программы: повтор шага шага не отмечает.
+      expect((await finish()).ok).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
     await new Promise((r) => setTimeout(r, 50));
-    unsubscribe();
+    for (const off of unsubscribe) off();
 
     expect(finished).toEqual([FINISHER_ROW]);
+    expect(closed).toEqual([`${FINISHER_ROW}:program_end`]);
+  });
+
+  test('таймер занятия на подставных часах: за 44 минуты тихо, на 60-й Job sessionSweep закрывает занятие и публикует sessionTimedOut', async () => {
+    const timedOut: string[] = [];
+    const unsubscribe = app.eventBus.subscribe(
+      StudentEvents.sessionTimedOut,
+      async (envelope) => {
+        timedOut.push(envelope.payload.studentId);
+      },
+    );
+    const clock = spyOn(Shared, 'now').mockReturnValue(new Date(T0));
+    const sweep = () =>
+      app.apiApp.runJob(
+        StreamModuleDef,
+        SessionSweepJobDef,
+        Trace.forJob(SessionSweepJobDef),
+      );
+    const rows = async () =>
+      JSON.parse(
+        await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
+      ) as Array<{
+        uuid: string;
+        studySessions?: Array<Record<string, unknown>>;
+      }>;
+    try {
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          StartSessionUcDef.command({ streamId: STREAM, studentId: TIMER_ROW }),
+          new UserCaller(userSubject({ uuid: TIMER, roles: ['GUEST'] })),
+          testTrace(),
+        ),
+      );
+
+      clock.mockReturnValue(new Date(T0 + 44 * MINUTE));
+      expectOk(await sweep());
+      await new Promise((r) => setTimeout(r, 50));
+      expect(timedOut).toEqual([]);
+
+      clock.mockReturnValue(new Date(T0 + 60 * MINUTE));
+      expectOk(await sweep());
+      await new Promise((r) => setTimeout(r, 50));
+    } finally {
+      clock.mockRestore();
+      unsubscribe();
+    }
+
+    expect(timedOut).toEqual([TIMER_ROW]);
+    const row = (await rows()).find((r) => r.uuid === TIMER_ROW);
+    expect(row?.studySessions).toMatchObject([
+      { startedAt: T0, endedAt: T0, closedBy: 'timeout' },
+    ]);
   });
 
   test('completeStudent(unfinished) → stream.student.completed → ER createStudentCampaign (peer-review)', async () => {
