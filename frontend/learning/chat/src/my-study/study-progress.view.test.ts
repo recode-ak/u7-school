@@ -41,7 +41,7 @@ describe('мой прогресс — текст беседы', () => {
       '📊 Мой прогресс — Fullstack JavaScript — осень',
       'Общий прогресс:',
       '📊 Пройдено шагов: [██████░░░░] 3/5 | 60%',
-      '📁 Проекты курса: 0 из 2 завершено',
+      '📁 Проекты курса: 0 из 2 пройдено',
       'Текущий этап:',
       '📁 Проект: «Основы JavaScript»',
       '📝 Урок: «Функции»',
@@ -63,7 +63,7 @@ describe('мой прогресс — текст беседы', () => {
     expect(lines.some((line) => line.startsWith('📁 Проект:'))).toBe(false);
     expect(lines.some((line) => line.startsWith('📝 Урок:'))).toBe(false);
     expect(lines).toContain('📊 Пройдено шагов: [██████████] 5/5 | 100%');
-    expect(lines).toContain('📁 Проекты курса: 2 из 2 завершено');
+    expect(lines).toContain('📁 Проекты курса: 2 из 2 пройдено');
     expect(lines).toContain('Темп и усидчивость:');
   });
 

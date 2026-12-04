@@ -31,9 +31,9 @@ export const StepDoneView = ScreenPresenter.of(StepDoneScreenDef, {
       const title = done.title;
       if (title === undefined) return kit.message(MISSING);
       if (done.level === 'lesson') {
-        text.bold(`🎉 Урок «${title}» завершён!`);
+        text.bold(`🎉 Урок «${title}» пройден!`);
       } else {
-        text.bold(`🚀 Проект «${title}» завершён!`);
+        text.bold(`🚀 Проект «${title}» пройден!`);
       }
     }
     text

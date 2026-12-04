@@ -3,7 +3,7 @@ import { StudyOutcomeView } from './study-outcome.view';
 
 // Сообщение студенту «🎓 Итог по модулю»: один тип сообщения на три
 // исхода, текст — по `outcome`. `advanced` зовёт решить, что дальше;
-// последний модуль курса — поздравление «Курс завершён»; `not_advanced` и
+// последний модуль курса — поздравление «Курс пройден»; `not_advanced` и
 // `unfinished` называют итог и единственный путь — «Хочу повторить» (кнопки
 // «дальше» нет). Кнопка «🤔 Что дальше?» — ссылка кода
 // (`study-outcome.ncode.test.ts`), не текст. Лимит сообщения (CH-01) меряют
@@ -24,13 +24,13 @@ describe('итог по модулю — сообщение студенту', (
     expect(text).toContain(`«${TITLE}»`);
     expect(text).toContain('пройден');
     expect(text).toContain('Реши, что дальше');
-    expect(text).not.toContain('Курс завершён');
+    expect(text).not.toContain('Курс пройден');
   });
 
-  test('advanced, последний модуль: поздравление «Курс завершён» (паритет с прежним сообщением, FR-6 #7c)', () => {
+  test('advanced, последний модуль: поздравление «Курс пройден» (паритет с прежним сообщением, FR-6 #7c)', () => {
     const text = textOf({ outcome: 'advanced', isLastModule: true });
 
-    expect(text).toContain('Курс завершён');
+    expect(text).toContain('Курс пройден');
   });
 
   test('not_advanced: «пройден, но не освоен» и путь «Хочу повторить»; «дальше» не предлагается', () => {
@@ -40,7 +40,7 @@ describe('итог по модулю — сообщение студенту', (
     expect(text).toContain('пройден, но не освоен');
     expect(text).toContain('Хочу повторить');
     expect(text).not.toContain('Хочу учиться дальше');
-    expect(text).not.toContain('Курс завершён');
+    expect(text).not.toContain('Курс пройден');
   });
 
   test('unfinished: «не пройден» и путь «Хочу повторить»; «дальше» не предлагается', () => {

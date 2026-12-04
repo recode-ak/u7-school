@@ -13,7 +13,7 @@ import { StreamNextScreenDef } from './stream-next.screen';
 /**
  * Итог по модулю студенту: один тип сообщения на три исхода. Текст
  * выбирается по `outcome` — исходу на момент события; `isLastModule` —
- * поздравление «Курс завершён» вместо приглашения решить, что дальше. Ссылка
+ * поздравление «Курс пройден» вместо приглашения решить, что дальше. Ссылка
  * ведёт в «Что дальше?» потока из события: там выбор читает живое состояние.
  */
 export const StudyOutcomeNotificationDef = NotificationDef.define({
@@ -33,7 +33,7 @@ export const StudyOutcomeNotificationDef = NotificationDef.define({
     isLastModule: v.optional(
       v.pipe(
         v.literal(true),
-        v.description('Модуль последний в курсе: поздравление «Курс завершён»'),
+        v.description('Модуль последний в курсе: поздравление «Курс пройден»'),
       ),
     ),
   }),
@@ -49,7 +49,7 @@ export const StudyOutcomeNotificationDef = NotificationDef.define({
       },
     },
     advancedLastModule: {
-      label: 'Курс завершён',
+      label: 'Курс пройден',
       description:
         'Модуль последний в курсе: поздравление вместо приглашения решить.',
       data: {

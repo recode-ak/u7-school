@@ -25,7 +25,7 @@ import { waitUntil } from '../helpers/wait-until';
 //    «пора поставить итог» со ссылкой на карточку (`programFinished`);
 // 2) ментор поставил итог → студенту ровно одно сообщение «🎓 итог» с кнопкой
 //    «🤔 Что дальше?» по каждому из трёх исходов (`studyOutcome`); на последнем
-//    модуле курса — «Курс завершён»;
+//    модуле курса — «Курс пройден»;
 // 3) смена исхода и повтор того же исхода — второго сообщения нет (домен
 //    публикует `completed` только при первой постановке); экран по ссылке
 //    читает актуальный исход, выбор «дальше» при смене сбрасывается;
@@ -222,7 +222,7 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
     const notices = withButton(marina.lines(), WHAT_NEXT);
     expect(notices).toHaveLength(1);
     expect(notices[0]?.text).toContain(STREAM_TITLE);
-    expect(notices[0]?.text).not.toContain('Курс завершён');
+    expect(notices[0]?.text).not.toContain('Курс пройден');
 
     await marina.press(WHAT_NEXT);
 
@@ -268,7 +268,7 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
     },
   );
 
-  test('advanced на последнем модуле курса: «🎉 Курс завершён» с кнопкой «Что дальше?»', async () => {
+  test('advanced на последнем модуле курса: «🎉 Курс пройден» с кнопкой «Что дальше?»', async () => {
     const marina = world.person(MARINA_TG);
     const mentor = await world.app.userByTelegramId(MENTOR_TG);
     const actor = await world.app.userByTelegramId(MARINA_TG);
@@ -323,7 +323,7 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
 
     const notices = withButton(marina.lines(), WHAT_NEXT);
     expect(notices).toHaveLength(1);
-    expect(notices[0]?.text).toContain('Курс завершён');
+    expect(notices[0]?.text).toContain('Курс пройден');
     expect(notices[0]?.text).toContain('Поздравляем');
   });
 

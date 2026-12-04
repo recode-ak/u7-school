@@ -80,7 +80,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
           ),
           projects: v.pipe(
             ProgramStepProgress,
-            v.description('Сколько проектов модуля завершено из скольких'),
+            v.description('Сколько проектов модуля пройдено из скольких'),
           ),
           currentProject: v.optional(
             v.pipe(
@@ -201,7 +201,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       },
     },
     noTime: {
-      label: 'Шагов ещё не завершено',
+      label: 'Шагов ещё не пройдено',
       description:
         'Только начал: текущие проект и урок есть, медианы нет, категории нулевые.',
       params: { streamId: STREAM },

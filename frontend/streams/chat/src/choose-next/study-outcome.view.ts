@@ -3,7 +3,7 @@ import { NotificationPresenter } from 'dmg-ui/chat-ui';
 
 /** Заголовок и поздравление последнего модуля: приглашать решить некуда. */
 const LAST_MODULE = {
-  label: '🎉 Курс завершён',
+  label: '🎉 Курс пройден',
   body: (streamTitle: string): string =>
     `Ты прошёл всю программу курса в потоке «${streamTitle}». Поздравляем!`,
 };

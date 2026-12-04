@@ -116,7 +116,7 @@ export const StepDoneScreenDef = ScreenDef.define({
   },
   examples: {
     lesson: {
-      label: 'Урок завершён',
+      label: 'Урок пройден',
       description:
         'Студент закончил последний шаг урока: название урока, прогресс модуля и проекта, следующий шаг.',
       params: {
@@ -140,7 +140,7 @@ export const StepDoneScreenDef = ScreenDef.define({
       },
     },
     project: {
-      label: 'Проект завершён',
+      label: 'Проект пройден',
       description:
         'Студент закончил последний шаг проекта: название проекта, прогресс модуля и следующий шаг, прогресса проекта нет.',
       params: {

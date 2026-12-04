@@ -48,7 +48,7 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
       )
       .line()
       .text(
-        `📁 Проекты курса: ${progress.projects.completed} из ${progress.projects.total} завершено`,
+        `📁 Проекты курса: ${progress.projects.completed} из ${progress.projects.total} пройдено`,
       );
     const project = progress.currentProject;
     if (project !== undefined) {
