@@ -15,6 +15,7 @@ const bridgeControllers = () => {
     streamController: bridge.streamController,
     courseController: bridge.courseController,
     peerReviewController: bridge.peerReviewController,
+    learningController: bridge.learningController,
   };
 };
 
@@ -161,6 +162,7 @@ describe('createUiApp — мост-контроллеры', () => {
       streamController: bridge.streamController,
       courseController: bridge.courseController,
       peerReviewController: bridge.peerReviewController,
+      learningController: bridge.learningController,
     });
 
     expect(bundle.peerReviewController).toBe(bridge.peerReviewController);
@@ -180,6 +182,22 @@ describe('createUiApp — мост-контроллеры', () => {
     });
 
     expect(bundle.streamController).toBe(bridge.streamController);
+  });
+
+  test('переданный learningController стоит в сборке и в uiApp под именем learning', async () => {
+    const { source } = makeSource();
+    const bridge = new TransitionBridge();
+
+    const bundle = await createUiApp(source, {
+      botAdminUuid: BOT_ADMIN_UUID,
+      ...bridgeControllers(),
+      learningController: bridge.learningController,
+    });
+
+    expect(bundle.learningController).toBe(bridge.learningController);
+    expect(bundle.uiApp.getController('learning')).toBe(
+      bridge.learningController,
+    );
   });
 
   test('порядок контроллеров uiApp: app, school, stream, course, learning, mentor, questionnaire, peer-review', async () => {

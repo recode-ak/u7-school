@@ -68,9 +68,10 @@ describe('порт моста `LEGACY_EXIT_CODES` и `CONVERSATION_EXITS`', () =
 });
 
 describe('пути-якоря моста `BRIDGE_PATHS`', () => {
-  test('четыре якоря: школа, курсы, отзывы и потоки — по одному пути на мост-контроллер', () => {
+  test('пять якорей: школа, курсы, отзывы, потоки и учёба — по одному пути на мост-контроллер', () => {
     expect([...BRIDGE_PATHS].toSorted()).toEqual([
       'course/bridge',
+      'learning/bridge',
       'peer-review/bridge',
       'school/bridge',
       'stream/bridge',

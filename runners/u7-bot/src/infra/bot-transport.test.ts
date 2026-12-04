@@ -1289,6 +1289,7 @@ describe('BotTransport — notify (проактив, И3)', () => {
     await transport.notify(123, { text: mdRaw('🎓 Ты зачислен') });
 
     const sends = callsOf(api.sendMessage);
+    expect(sends.at(-1)?.[0]).toBe(123);
     expect(sends.at(-1)?.[1]).toBe('🔔 *Уведомление:*\n\n🎓 Ты зачислен');
     expect(callsOf(api.editMessageText).length).toBe(0); // экран не тронут
   });

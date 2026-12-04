@@ -88,7 +88,7 @@ describe('LegacyExits', () => {
     });
   }
 
-  test('«Вы записаны» → «study»: передача в учёбу кодом кнопки меню', async () => {
+  test('«Вы записаны» → «study»: передача в учёбу кодом кнопки меню моста learning (код прошлых сообщений)', async () => {
     const handoffs = new Handoffs();
 
     const accepted = await exitsOf(handoffs).accept(
@@ -99,7 +99,7 @@ describe('LegacyExits', () => {
     expect(accepted).toBe(true);
     expect(handoffs.take(PEER)).toEqual({
       to: 'legacy',
-      code: 'stream:study:open',
+      code: 'learning:hub:my-study',
     });
   });
 

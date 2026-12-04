@@ -134,7 +134,7 @@ describe('TransitionBridge.install', () => {
 });
 
 describe('TransitionBridge: мост-контроллеры', () => {
-  test('четыре контроллера старого механизма под именами school, course, peer-review и stream', () => {
+  test('пять контроллеров старого механизма под именами school, course, peer-review, stream и learning', () => {
     const bridge = new TransitionBridge();
 
     expect(
@@ -143,7 +143,8 @@ describe('TransitionBridge: мост-контроллеры', () => {
         bridge.courseController,
         bridge.peerReviewController,
         bridge.streamController,
+        bridge.learningController,
       ].map((controller) => controller.name),
-    ).toEqual(['school', 'course', 'peer-review', 'stream']);
+    ).toEqual(['school', 'course', 'peer-review', 'stream', 'learning']);
   });
 });

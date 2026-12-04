@@ -237,6 +237,38 @@ describe('шаг программы — студент потока', () => {
     expect(actionNames(screen)).toEqual(['complete', 'prev', 'toLesson']);
   });
 
+  test('статус публикации draft не виден студенту: пройденный черновик-шаг открывается с телом и без метки 🚧', async () => {
+    const kit = programWorld('student').withTree(treeAtStep(4)).kit();
+
+    const screen = await open(kit, 'student', { step: 3 });
+
+    expect(screen.view().data).toMatchObject({
+      step: {
+        title: 'Задание',
+        status: 'completed',
+        body: { kind: 'file', fileName: 'task.pdf' },
+      },
+    });
+    expect(JSON.stringify(screen.view().data)).not.toContain('🚧');
+  });
+
+  test('статус публикации archived не виден студенту: текущий архивный шаг открывается с телом и без метки 🗄 и «В архиве»', async () => {
+    const kit = programWorld('student').withTree(treeAtStep(4)).kit();
+
+    const screen = await open(kit, 'student', { lesson: 2, step: 4 });
+
+    expect(screen.view().data).toMatchObject({
+      step: {
+        title: 'Стрелочные функции',
+        status: 'current',
+        body: { kind: 'text' },
+      },
+    });
+    const json = JSON.stringify(screen.view().data);
+    expect(json).not.toContain('🗄');
+    expect(json).not.toContain('В архиве');
+  });
+
   test('текущий шаг перед закрытым: «След.» скрыта и nextId в данных нет, «Пред.» есть', async () => {
     const { screen } = await openAs('student', { step: 2 });
 

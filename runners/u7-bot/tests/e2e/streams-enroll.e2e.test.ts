@@ -166,6 +166,18 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
   });
 
+  test('1а. «Вы записаны» → «🎓 Моя учёба»: хаб с новой записью (сторож цепочки выход → код → мост → хаб)', async () => {
+    await openCard(guest, PLAIN_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+    expect(guest.last().text).toContain(ENROLLED);
+
+    await guest.press('🎓 Моя учёба');
+
+    expect(guest.last().text).toContain('Моя учёба');
+    expect(guest.last().text).toContain(PLAIN_TITLE);
+  });
+
   test('2. поток со словом: экран просит слово; верное слово сообщением — «Вы записаны», студент в этом потоке', async () => {
     await openEnroll(guest, KEYED_ROW);
 
