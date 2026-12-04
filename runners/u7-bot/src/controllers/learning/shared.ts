@@ -3,11 +3,10 @@ import {
   GetStreamLessonStepsUcDef,
   GetStudentByUserUcDef,
   type Progress,
-  type StreamModuleDef,
   type StudentProgress,
   type StudentView,
 } from '@u7-scl/domain/stream/contract';
-import type { Command, OutputOf, Result, UseCaseErrorOf } from 'dmg-core';
+import type { StreamDispatch } from '../../core/stream-dispatch.types';
 import type { U7BotActor } from '../../core/u7-bot-app-meta';
 import type { DialogResponse, NavNodeStatus } from '../../legacy-ui';
 import {
@@ -26,16 +25,6 @@ import {
 
 /** Студент в представлении контракта `stream`. */
 export type Student = StudentView;
-
-/**
- * Исполнитель команд модуля `stream` от имени актора: стори отдаёт замыкание
- * над `dispatchUc` (метод защищён, хелперы раздела learning его не видят).
- */
-export type StreamDispatch = <
-  D extends (typeof StreamModuleDef)['useCases'][number],
->(
-  command: Command<D>,
-) => Promise<Result<OutputOf<D>, UseCaseErrorOf<D>>>;
 
 /** Расчёты прогресса из `getStudentProgress` (поток есть). */
 export type ProgressView = NonNullable<StudentProgress['progress']>;

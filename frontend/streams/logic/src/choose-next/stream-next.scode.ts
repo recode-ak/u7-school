@@ -6,7 +6,9 @@ import {
   GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
+  type ModuleOutcome,
   StudentErrors,
+  type StudentStatus,
 } from '@u7-scl/domain/stream/contract';
 import {
   STREAM_NEXT_TEXTS,
@@ -28,6 +30,22 @@ import type { StreamsSubject } from '../shared/streams-subject';
 type Next = typeof StreamNextScreenDef;
 
 type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
+
+/** Подпись исхода у завершённой записи: у каждого из трёх итогов — своя (Д-2). */
+const CHOICE_NOTES: Record<ModuleOutcome, string> = {
+  advanced: STREAM_NEXT_TEXTS.advanced,
+  not_advanced: STREAM_NEXT_TEXTS.notAdvanced,
+  unfinished: STREAM_NEXT_TEXTS.unfinished,
+};
+
+/**
+ * Итог модуля ли статус записи: у завершённой записи статус — один из трёх
+ * исходов (Д-2), у остальных — зачисление, учёба или уход. Ключи таблицы
+ * подписей и есть перечень итогов.
+ */
+function isModuleOutcome(status: StudentStatus): status is ModuleOutcome {
+  return status in CHOICE_NOTES;
+}
 
 /** Тот же адрес — экран остаётся и перечитывает данные. */
 const stay = ({
@@ -55,7 +73,9 @@ const choose = (preference: Preference) => ({
  * название потока и день удаления темы — из `GetStreamUcDef`, следующий
  * модуль курса у прошедшего — из `GetModulePlaceUcDef` и `GetModuleUcDef`. Доступность действий берётся из
  * флагов данных, которые `load` выставляет по исходу (D-72): «дальше» — у
- * прошедшего, «повторить» и «не решил» — у любого завершившего. Отказ
+ * прошедшего, «повторить» и «не решил» — у любого завершившего. Подпись
+ * исхода — из таблицы трёх итогов (Д-2), у завершённой записи она есть
+ * всегда. Отказ
  * домена из-за сменившегося исхода перехватывается и перечитывает экран.
  * Ссылка школы в группу студентов (`GetGroupInviteUcDef`) — только после
  * выбора «дальше» или «повторить».
@@ -106,11 +126,17 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
     // Исход и «прошёл» — ответы домена, экран их не пересчитывает (D-72)
     const category = student?.outcome.category;
     const advanced = student?.passed === true;
-    const completed = category === 'completed';
-    const flags = { canChooseNext: advanced, canChooseRepeat: completed };
+    const outcome =
+      student !== undefined && isModuleOutcome(student.status)
+        ? student.status
+        : undefined;
+    const flags = {
+      canChooseNext: advanced,
+      canChooseRepeat: outcome !== undefined,
+    };
 
-    if (completed) {
-      const preference = student?.completionDetails?.nextPreference;
+    if (outcome !== undefined && student !== undefined) {
+      const preference = student.completionDetails?.nextPreference;
       // Вход в группу — после выбора «дальше» или «повторить»; ссылку отдаёт домен при основании
       const groupInviteUrl =
         preference === 'wants_next' || preference === 'wants_repeat'
@@ -119,9 +145,7 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
       const { topicRemovalDay } = stream.value;
       return ok({
         streamTitle,
-        choiceNoteLabel: advanced
-          ? STREAM_NEXT_TEXTS.advanced
-          : STREAM_NEXT_TEXTS.notAdvanced,
+        choiceNoteLabel: CHOICE_NOTES[outcome],
         ...(advanced ? await this.nextModule(read, stream.value.moduleId) : {}),
         ...(topicRemovalDay === undefined ? {} : { topicRemovalDay }),
         ...(preference === undefined

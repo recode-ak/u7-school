@@ -5,6 +5,7 @@ import {
   GroupJoinRequestNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
+  ProgramFinishedNotificationDef,
   RemoveCandidateScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
@@ -24,6 +25,7 @@ import {
   StudentGroupSetupNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
+  StudyOutcomeNotificationDef,
   StudyStalledNotificationDef,
   TopicRemovalSoonNotificationDef,
 } from '@u7-scl/ui';
@@ -214,6 +216,20 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./manage-stream/topic-removal-soon.ncode')
         ).TopicRemovalSoonNotificationCode(),
+    ),
+    CodeLoader.notification(
+      ProgramFinishedNotificationDef,
+      async () =>
+        new (
+          await import('./manage-stream/program-finished.ncode')
+        ).ProgramFinishedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudyOutcomeNotificationDef,
+      async () =>
+        new (
+          await import('./choose-next/study-outcome.ncode')
+        ).StudyOutcomeNotificationCode(),
     ),
     // gen:codes
   ]);

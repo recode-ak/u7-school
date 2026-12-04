@@ -6,6 +6,7 @@ import {
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import type { StreamDispatch } from '../../../core/stream-dispatch.types';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
 import type {
@@ -25,7 +26,6 @@ import {
   getStudent,
   getStudentAndStream,
   type ProgressView,
-  type StreamDispatch,
 } from '../shared';
 
 /**

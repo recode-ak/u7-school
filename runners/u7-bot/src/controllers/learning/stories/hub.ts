@@ -1,31 +1,14 @@
 import {
-  CourseModuleDef,
-  GetModulePlaceUcDef,
-} from '@u7-scl/domain/course/contract';
-import {
   DropStudentUcDef,
   StreamModuleDef,
-  StudentEvents,
 } from '@u7-scl/domain/stream/contract';
-import type { EnvelopeOf } from 'dmg-core/app';
+import type { StreamDispatch } from '../../../core/stream-dispatch.types';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
-import type {
-  BotSession,
-  DialogResponse,
-  KbButton,
-  UiEventSubscription,
-} from '../../../legacy-ui';
-import { eventSubscription } from '../../../legacy-ui';
-import { md, mdRaw, safeConvert } from '../../../shared/markdown';
+import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
+import { md } from '../../../shared/markdown';
 import { buttons } from '../../shared/buttons';
-import { getStudent, type StreamDispatch } from '../shared';
-
-/**
- * Завершение модуля студентом — конверт DMG, `payload` — по схеме
- * `StudentEvents.completed`.
- */
-export type StudentCompletedEvent = EnvelopeOf<typeof StudentEvents.completed>;
+import { getStudent } from '../shared';
 
 /**
  * Хаб «Моя учёба» — главное меню обучения: самовыход (FR-4) через UC
@@ -35,65 +18,6 @@ export type StudentCompletedEvent = EnvelopeOf<typeof StudentEvents.completed>;
  */
 export class HubStory extends U7BotUiStory {
   readonly name = 'hub';
-
-  // ── Подписки на доменные события ──
-
-  override getEventSubscriptions(): UiEventSubscription[] {
-    return [
-      eventSubscription(StudentEvents.completed, (event) =>
-        this.#handleCompletedEvent(event),
-      ),
-    ];
-  }
-
-  /**
-   * StudentEvents.completed — кнопочные ветки 7a/7b через канал invite
-   * (ФР-6, исключение И3 до tasks-system): кнопка ведёт в мост `course`
-   * (экран желания модуля). Безкнопочные
-   * 7c/7d («Курс завершён», место неизвестно) — notify этой же стори.
-   */
-  async #handleCompletedEvent(event: StudentCompletedEvent): Promise<void> {
-    const { userId, moduleId, outcome } = event.payload;
-
-    const user = await this.findUser(userId);
-    if (!user?.telegramId) return;
-
-    // Место модуля в программе — идёт через домен курсов
-    const placeRes = await this.dispatchUcAsGuest(
-      CourseModuleDef,
-      GetModulePlaceUcDef.command({ moduleId }),
-    );
-    const place = placeRes.ok ? placeRes.value : undefined;
-
-    if (outcome === 'not_advanced') {
-      // Повтор того же модуля (7b) — кнопочный проактив, канал invite
-      await this.proactiveSender.invite(user.telegramId, {
-        text: md`🔁 Модуль не пройден до конца\\.\n\nХочешь записаться на него снова\\?`,
-        keyboard: this.kb([
-          [buttons.wishModule(moduleId, '🔁 Пройти модуль снова')],
-        ]),
-      });
-      return;
-    }
-
-    if (place?.nextModuleId) {
-      // advanced + есть следующий модуль (7a) — кнопочный проактив, invite
-      await this.proactiveSender.invite(user.telegramId, {
-        text: md`🏁 Модуль завершён\\!\n\nХочешь записаться на следующий\\?`,
-        keyboard: this.kb([[buttons.wishModule(place.nextModuleId)]]),
-      });
-      return;
-    }
-    // advanced и нет следующего модуля (7c/7d): «Курс завершён» для
-    // последнего модуля программы, иначе «Модуль завершён»
-    const text = place?.isLast
-      ? '🎉 Курс завершён! Поздравляем — ты прошёл всю программу.'
-      : '🏁 Модуль завершён!';
-    await this.proactiveSender.notify(user.telegramId, {
-      text: mdRaw(safeConvert(text)),
-      kind: 'info',
-    });
-  }
 
   // ── Callback ──
 

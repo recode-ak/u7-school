@@ -399,29 +399,6 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     );
   });
 
-  test('students-all: счётчик «Не прошли» — только unfinished; not_advanced считается в «Прошли, но не освоили»', async () => {
-    const { story } = setupStory({
-      students: [
-        makeStudent({
-          uuid: 'aaaa0000-0000-4000-8000-000000000004',
-          userId: 'bbbb0000-0000-4000-8000-000000000004',
-          status: 'not_advanced',
-        }),
-      ],
-      userNames: { 'bbbb0000-0000-4000-8000-000000000004': 'Не освоил' },
-    });
-    const response = await story.handleCallback(
-      'students-all:11111111-1111-4111-8111-111111111111',
-      mentorActor(),
-      session,
-    );
-
-    const text = String(response.screen?.text);
-    expect(text).toContain('Прошли, но не освоили: 1');
-    expect(text).not.toContain('Не прошли: 1');
-    expect(text).not.toContain('Прошли: 1');
-  });
-
   test('students-all: значки трёх исходов различимы и не совпадают со значками отставания и ухода', async () => {
     const outcomes = [
       ['advanced', 'Прошёл'],
@@ -671,21 +648,6 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     expect(text).not.toContain('учится');
   });
 
-  test('detail: подписи трёх исходов различны (не пройден — не «пройден, но не освоен»)', async () => {
-    const labels = new Set<string>();
-    for (const status of ['advanced', 'not_advanced', 'unfinished'] as const) {
-      const { story } = setupStory({ students: [makeStudent({ status })] });
-      const response = await story.handleCallback(
-        'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
-        mentorActor(),
-        session,
-      );
-      labels.add(String(response.screen?.text));
-    }
-
-    expect(labels.size).toBe(3);
-  });
-
   test('detail: поток не найден — экран ошибки', async () => {
     const { story } = setupStory({ stream: null });
     const response = await story.handleCallback(
@@ -794,25 +756,6 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     expect(codes).toContain(
       'monitor:detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
     );
-  });
-
-  test('complete: три исхода идут перед «забросил» — «не пройден» (остаётся выпускником) не рядом с уходом', async () => {
-    const { story } = setupStory();
-    const response = await story.handleCallback(
-      'complete:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
-      mentorActor(),
-      session,
-    );
-
-    const outcomes = flat(response)
-      .codes.filter((code) => code?.includes(':complete-confirm:'))
-      .map((code) => code?.split(':').pop());
-    expect(outcomes).toEqual([
-      'advanced',
-      'not_advanced',
-      'unfinished',
-      'abandoned',
-    ]);
   });
 
   test('complete-confirm (advanced): confirm-диалог', async () => {

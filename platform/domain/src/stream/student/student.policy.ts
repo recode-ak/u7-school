@@ -20,7 +20,7 @@ export type ActiveStudentCtx = { readonly userId: string };
 const isSelf = Rule.of({
   name: 'isSelf',
   label: 'Сам студент',
-  denyMessage: 'Вы не можете выйти из чужого потока',
+  denyMessage: 'Отметить шаг или выйти из потока может только сам студент',
   check: (subject: StudentSubject, ctx: StudentCtx) =>
     ctx.student.isOwnedBy(subject.uuid),
 });

@@ -87,11 +87,11 @@
 
 ## Фаза 6: Уведомления и исходы ментора
 
-- [ ] Task: Бриф Ф6 (`dmg-tech-lead` Sonnet); приёмка — Opus
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`): «программа пройдена» — ментору; итог → одно сообщение студенту со ссылкой на «Что дальше?» по каждому исходу; смена исхода — без второго; «Поток завершён» — тема и группа; «Тема скоро удалится» — ссылка на «Что дальше?» сохранена; без Telegram — пропуск; «Что дальше?» по трём исходам
-- [ ] Task: Реализация (`dmg-ui-author` flash): два `NotificationDef`, сужение `streamCompleted` (примеры, снимки; `GraduateChoice` остаётся у `topicRemovalSoon`), «Что дальше?»; `mentor/stories/monitor.ts` — три кнопки исхода, подписи, счётчик; тип `StreamDispatch` в `core/`
-- [ ] Task: Аудит (`dmg-security-auditor` Opus) — желание из экрана, данные в уведомлениях; ревью (`dmg-reviewer` Opus `high`); правки — flash
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Уведомления и исходы ментора' (Protocol in workflow.md)
+- [x] Task: Бриф Ф6 (`dmg-tech-lead` Sonnet); приёмка — Opus
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`): «программа пройдена» — ментору; итог → одно сообщение студенту со ссылкой на «Что дальше?» по каждому исходу; смена исхода — без второго; «Поток завершён» — тема и группа; «Тема скоро удалится» — ссылка на «Что дальше?» сохранена; без Telegram — пропуск; «Что дальше?» по трём исходам
+- [x] Task: Реализация (`dmg-ui-author` flash): два `NotificationDef`, сужение `streamCompleted` (примеры, снимки; `GraduateChoice` остаётся у `topicRemovalSoon`), «Что дальше?»; `mentor/stories/monitor.ts` — три кнопки исхода, подписи, счётчик; тип `StreamDispatch` в `core/`
+- [x] Task: Аудит (`dmg-security-auditor` Opus) — желание из экрана, данные в уведомлениях; ревью (`dmg-reviewer` Opus `high`); правки — flash
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Уведомления и исходы ментора' (Protocol in workflow.md)
 
 **Приёмка:** уведомления доходят по одному разу; тест «смена исхода — второго сообщения нет»; `monitor.test.ts` покрывает три исхода; кнопочный `invite` конца модуля не вызывается; аудит без блокеров; гейт зелёный. Закрывает критерий 6 (UI), часть 2.
 

@@ -53,7 +53,7 @@ export const StreamNextScreenDef = ScreenDef.define({
     wantsNext: {
       label: '🎯 Хочу учиться дальше',
       description:
-        'Записывает выбор «учиться дальше» — появится желание следующего модуля курса и приглашение при открытии набора; доступно только после пройденного модуля.',
+        'Записывает выбор «учиться дальше» — появится желание следующего модуля курса и приглашение при открытии набора; доступно только при итоге «пройден».',
       hint: 'Приглашение на следующий модуль курса — останешься в группе школы',
       uc: SetNextPreferenceUcDef,
     },
@@ -127,13 +127,27 @@ export const StreamNextScreenDef = ScreenDef.define({
       },
     },
     notAdvanced: {
-      label: 'Не прошёл',
+      label: 'Пройден, но не освоен',
       description:
-        'Завершённая запись без пройденного модуля: «дальше» отключено с причиной, «повторить» и «пока не решил» доступны.',
+        'Завершённая запись с итогом «пройден, но не освоен»: «дальше» отключено с причиной, «повторить» и «пока не решил» доступны.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
         choiceNoteLabel: STREAM_NEXT_TEXTS.notAdvanced,
+        topicRemovalDay: REMOVAL_DAY,
+        preferenceLabel: STREAM_NEXT_TEXTS.preference.undecided,
+        canChooseNext: false,
+        canChooseRepeat: true,
+      },
+    },
+    unfinished: {
+      label: 'Не пройден',
+      description:
+        'Завершённая запись с итогом «не пройден»: «дальше» отключено с причиной, «повторить» и «пока не решил» доступны.',
+      params: { streamId: STREAM },
+      data: {
+        streamTitle: TITLE,
+        choiceNoteLabel: STREAM_NEXT_TEXTS.unfinished,
         topicRemovalDay: REMOVAL_DAY,
         preferenceLabel: STREAM_NEXT_TEXTS.preference.undecided,
         canChooseNext: false,

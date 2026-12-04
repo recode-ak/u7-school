@@ -4,7 +4,8 @@ import { ProgramFinishedView } from './program-finished.view';
 // Сообщение ментору «🏁 Студент прошёл программу»: имя студента, поток и
 // призыв поставить итог. Имени нет — «Студент» (как в уведомлениях о
 // бездействии). Кнопка-ссылка на карточку потока — код уведомления
-// (`program-finished.ncode.test.ts`), не текст.
+// (`program-finished.ncode.test.ts`), не текст. Лимит сообщения (CH-01)
+// меряют примеры `long` — `open-school-bot-views.test.ts` (`ExampleLimits`).
 
 const TITLE = 'Fullstack JavaScript — осень';
 const NAME = 'Иван Студентов';
@@ -29,14 +30,5 @@ describe('студент прошёл программу — сообщение 
     expect(text).not.toContain('undefined');
     expect(text).toContain(`«${TITLE}»`);
     expect(text).toContain('пора поставить итог');
-  });
-
-  test('длинные имя и название потока — в пределах лимита сообщения (CH-01)', () => {
-    const text = ProgramFinishedView.text({
-      studentName: 'И'.repeat(255),
-      streamTitle: 'П'.repeat(255),
-    });
-
-    expect(text.length).toBeLessThanOrEqual(4096);
   });
 });

@@ -330,47 +330,30 @@ describe('«Что дальше?» — доступность действий',
     }
   });
 
-  test('не прошёл: «дальше» отключено с причиной, «повторить», «не решил» и «К потоку» доступны', async () => {
-    const screen = await open(world('not_advanced').kit());
+  test.each(['not_advanced', 'unfinished'] as const)(
+    'исход %s: «дальше» отключено с причиной, «повторить», «не решил» и «К потоку» доступны',
+    async (status) => {
+      const screen = await open(world(status).kit());
 
-    expect(actionNames(screen)).toEqual([
-      'wantsNext',
-      'wantsRepeat',
-      'undecided',
-      'toStream',
-    ]);
-    expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
-      kind: 'disabled',
-      text: NEXT_DISABLED,
-    });
-    expect(actionOf(screen, 'wantsRepeat')?.availability).toEqual({
-      kind: 'available',
-    });
-    expect(actionOf(screen, 'undecided')?.availability).toEqual({
-      kind: 'available',
-    });
-  });
-
-  test('не пройден (unfinished): «дальше» отключено с причиной, «повторить», «не решил» и «К потоку» доступны', async () => {
-    const screen = await open(world('unfinished').kit());
-
-    expect(actionNames(screen)).toEqual([
-      'wantsNext',
-      'wantsRepeat',
-      'undecided',
-      'toStream',
-    ]);
-    expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
-      kind: 'disabled',
-      text: NEXT_DISABLED,
-    });
-    expect(actionOf(screen, 'wantsRepeat')?.availability).toEqual({
-      kind: 'available',
-    });
-    expect(actionOf(screen, 'undecided')?.availability).toEqual({
-      kind: 'available',
-    });
-  });
+      expect(actionNames(screen)).toEqual([
+        'wantsNext',
+        'wantsRepeat',
+        'undecided',
+        'toStream',
+      ]);
+      expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
+        kind: 'disabled',
+        text: NEXT_DISABLED,
+      });
+      expect(NEXT_DISABLED).toBe(StudentErrors.NEXT_NOT_ALLOWED.label);
+      expect(actionOf(screen, 'wantsRepeat')?.availability).toEqual({
+        kind: 'available',
+      });
+      expect(actionOf(screen, 'undecided')?.availability).toEqual({
+        kind: 'available',
+      });
+    },
+  );
 
   test.each([
     ['учится', world('active')],
@@ -385,18 +368,6 @@ describe('«Что дальше?» — доступность действий',
       kind: 'available',
     });
   });
-
-  test.each(['not_advanced', 'unfinished'] as const)(
-    'исход %s: причина отключения «дальше» совпадает с текстом ошибки домена NEXT_NOT_ALLOWED',
-    async (status) => {
-      const screen = await open(world(status).kit());
-
-      expect(actionOf(screen, 'wantsNext')?.availability).toEqual({
-        kind: 'disabled',
-        text: StudentErrors.NEXT_NOT_ALLOWED.label,
-      });
-    },
-  );
 });
 
 describe('«Что дальше?» — выбор', () => {
@@ -423,45 +394,31 @@ describe('«Что дальше?» — выбор', () => {
     },
   );
 
-  test('не прошёл: «повторить» записано, «дальше» остаётся отключённым', async () => {
-    const kit = world('not_advanced').kit();
-    const screen = await open(kit);
+  test.each(['not_advanced', 'unfinished'] as const)(
+    'исход %s: «повторить» записано, «дальше» остаётся отключённым',
+    async (status) => {
+      const kit = world(status).kit();
+      const screen = await open(kit);
 
-    const outcome = await screen.act({
-      action: 'wantsRepeat',
-      revision: 1,
-      trace,
-    });
+      const outcome = await screen.act({
+        action: 'wantsRepeat',
+        revision: 1,
+        trace,
+      });
 
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(screen.view().data).toMatchObject({
-      preferenceLabel: 'Хочу повторить',
-      canChooseNext: false,
-    });
-    expect(actionOf(screen, 'wantsNext')?.availability).toMatchObject({
-      kind: 'disabled',
-    });
-  });
-
-  test('не пройден (unfinished): «повторить» записано, «дальше» остаётся отключённым', async () => {
-    const kit = world('unfinished').kit();
-    const screen = await open(kit);
-
-    const outcome = await screen.act({
-      action: 'wantsRepeat',
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(screen.view().data).toMatchObject({
-      preferenceLabel: 'Хочу повторить',
-      canChooseNext: false,
-    });
-    expect(callsOf(kit, 'setNextPreference').map((call) => call.input)).toEqual(
-      [{ streamId: STREAM, preference: 'wants_repeat' }],
-    );
-  });
+      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+      expect(screen.view().data).toMatchObject({
+        preferenceLabel: 'Хочу повторить',
+        canChooseNext: false,
+      });
+      expect(
+        callsOf(kit, 'setNextPreference').map((call) => call.input),
+      ).toEqual([{ streamId: STREAM, preference: 'wants_repeat' }]);
+      expect(actionOf(screen, 'wantsNext')?.availability).toMatchObject({
+        kind: 'disabled',
+      });
+    },
+  );
 
   test('повторное нажатие того же выбора — тот же экран, строка выбора прежняя', async () => {
     const kit = world('advanced', 'wants_repeat').kit();

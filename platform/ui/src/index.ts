@@ -70,6 +70,7 @@ export { StreamCatalogScreenDef } from './streams/browse-streams/stream-catalog.
 export { ChooseNextStoryDef } from './streams/choose-next/choose-next.story';
 export { StreamNextScreenDef } from './streams/choose-next/stream-next.screen';
 export { STREAM_NEXT_TEXTS } from './streams/choose-next/stream-next-data';
+export { StudyOutcomeNotificationDef } from './streams/choose-next/study-outcome.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
@@ -77,6 +78,7 @@ export { StreamEnrollScreenDef } from './streams/enroll-in-stream/stream-enroll.
 export { StreamEnrolledScreenDef } from './streams/enroll-in-stream/stream-enrolled.screen';
 export { CandidateNoticeNotificationDef } from './streams/manage-stream/candidate-notice.notification';
 export { ManageStreamStoryDef } from './streams/manage-stream/manage-stream.story';
+export { ProgramFinishedNotificationDef } from './streams/manage-stream/program-finished.notification';
 export { RemoveCandidateScreenDef } from './streams/manage-stream/remove-candidate.screen';
 export { StreamCompletedNotificationDef } from './streams/manage-stream/stream-completed.notification';
 export { StreamTopicFinishedNotificationDef } from './streams/manage-stream/stream-topic-finished.notification';

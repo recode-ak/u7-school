@@ -6,7 +6,9 @@ import { StudyOutcomeView } from './study-outcome.view';
 // последний модуль курса — поздравление «Курс завершён»; `not_advanced` и
 // `unfinished` называют итог и единственный путь — «Хочу повторить» (кнопки
 // «дальше» нет). Кнопка «🤔 Что дальше?» — ссылка кода
-// (`study-outcome.ncode.test.ts`), не текст. К студенту — «ты».
+// (`study-outcome.ncode.test.ts`), не текст. Лимит сообщения (CH-01) меряют
+// примеры `long`/`markdown` — `open-school-bot-views.test.ts` (`ExampleLimits`).
+// К студенту — «ты».
 
 const TITLE = 'Fullstack JavaScript — осень';
 
@@ -60,16 +62,4 @@ describe('итог по модулю — сообщение студенту', (
 
     expect(texts.size).toBe(3);
   });
-
-  test.each(['advanced', 'not_advanced', 'unfinished'] as const)(
-    'исход %s: длинное название потока — в пределах лимита сообщения (CH-01)',
-    (outcome) => {
-      const text = StudyOutcomeView.text({
-        streamTitle: 'П'.repeat(255),
-        outcome,
-      });
-
-      expect(text.length).toBeLessThanOrEqual(4096);
-    },
-  );
 });

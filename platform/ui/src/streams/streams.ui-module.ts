@@ -3,6 +3,7 @@ import { BrowseStreamsStoryDef } from './browse-streams/browse-streams.story';
 import { StreamCatalogScreenDef } from './browse-streams/stream-catalog.screen';
 import { ChooseNextStoryDef } from './choose-next/choose-next.story';
 import { StreamNextScreenDef } from './choose-next/stream-next.screen';
+import { StudyOutcomeNotificationDef } from './choose-next/study-outcome.notification';
 import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
 import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
@@ -10,6 +11,7 @@ import { StreamEnrollScreenDef } from './enroll-in-stream/stream-enroll.screen';
 import { StreamEnrolledScreenDef } from './enroll-in-stream/stream-enrolled.screen';
 import { CandidateNoticeNotificationDef } from './manage-stream/candidate-notice.notification';
 import { ManageStreamStoryDef } from './manage-stream/manage-stream.story';
+import { ProgramFinishedNotificationDef } from './manage-stream/program-finished.notification';
 import { RemoveCandidateScreenDef } from './manage-stream/remove-candidate.screen';
 import { StreamCompletedNotificationDef } from './manage-stream/stream-completed.notification';
 import { StreamTopicFinishedNotificationDef } from './manage-stream/stream-topic-finished.notification';
@@ -83,6 +85,8 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamTopicWelcomeNotificationDef,
     StreamCompletedNotificationDef,
     TopicRemovalSoonNotificationDef,
+    ProgramFinishedNotificationDef,
+    StudyOutcomeNotificationDef,
     AlumniReviewDueNotificationDef,
     // gen:notifications
   ],

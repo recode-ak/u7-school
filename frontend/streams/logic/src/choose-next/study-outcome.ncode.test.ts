@@ -101,6 +101,19 @@ describe('studyOutcome — данные по исходам', () => {
     );
   });
 
+  test('advanced, место пусто (ok(undefined)) — модуль вне опубликованных курсов: поля isLastModule нет', async () => {
+    const stub = stubOf().answer(GetModulePlaceUcDef, ok(undefined));
+
+    const result = await code.load({
+      payload: payloadOf('advanced'),
+      read: stub.read,
+    });
+
+    expect(result).toStrictEqual(
+      ok({ streamTitle: 'Поток 1', outcome: 'advanced' }),
+    );
+  });
+
   test('advanced, место модуля не читается — поля нет, загрузка не падает', async () => {
     const stub = stubOf().answer(
       GetModulePlaceUcDef,

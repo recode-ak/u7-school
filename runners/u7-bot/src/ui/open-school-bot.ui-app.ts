@@ -15,6 +15,7 @@ import {
   MyStudyStoryDef,
   NewStreamStoryDef,
   OpenSchoolUiSetDef,
+  ProgramFinishedNotificationDef,
   ReadScopeReviewsStoryDef,
   ReviewAlumniStoryDef,
   ReviewOutsidersStoryDef,
@@ -30,6 +31,7 @@ import {
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyHubScreenDef,
+  StudyOutcomeNotificationDef,
   StudyStalledNotificationDef,
   SubjectInvitedNotificationDef,
   TopicRemovalSoonNotificationDef,
@@ -90,6 +92,8 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     StreamTopicWelcomeNotificationDef,
     StreamCompletedNotificationDef,
     TopicRemovalSoonNotificationDef,
+    ProgramFinishedNotificationDef,
+    StudyOutcomeNotificationDef,
   ],
   entries: {
     start: {

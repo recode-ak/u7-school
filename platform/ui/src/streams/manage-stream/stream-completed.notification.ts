@@ -1,12 +1,10 @@
 import {
   GetStreamUcDef,
-  GetStudentInStreamUcDef,
   ListTopicWarningRecipientsUcDef,
   StreamEvents,
 } from '@u7-scl/domain/stream/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { LONG_STREAM_TITLE, StreamTitle } from '../shared/inactivity-data';
 import {
   MARKDOWN_STREAM_TITLE,
@@ -15,16 +13,16 @@ import {
 } from '../shared/stream-topic-data';
 
 /**
- * Личное сообщение выпускнику завершённого потока: когда тема удалится, бот
- * исключит из группы, и что выбрать, чтобы остаться. Получатели —
- * `ListTopicWarningRecipientsUcDef`. Дня удаления может не быть (темы нет).
- * `canChooseNext` — «дальше» только прошедшему модуль; ссылка — «Что дальше?».
+ * Личное сообщение выпускнику завершённого потока: когда тема удалится и бот
+ * исключит из группы студентов (темы нет — остаётся до пересмотра
+ * выпускников). Получатели — `ListTopicWarningRecipientsUcDef`. Итог модуля и
+ * выбор «что дальше» — отдельным сообщением; ссылок у уведомления нет (Д-4).
  */
 export const StreamCompletedNotificationDef = NotificationDef.define({
   name: 'streamCompleted',
   label: '🎓 Поток завершён',
   description:
-    'Выпускнику, у которого после удаления темы не останется основания остаться в группе студентов, сообщают о завершении потока и ведут в «Что дальше?».',
+    'Выпускнику, у которого после удаления темы не останется основания остаться в группе студентов, сообщают о завершении потока; если у потока есть тема — когда она удалится.',
   event: StreamEvents.completed,
   recipients: {
     from: 'query',
@@ -32,33 +30,19 @@ export const StreamCompletedNotificationDef = NotificationDef.define({
     input: { streamId: 'streamId' },
     fields: ['userId'],
   },
-  reads: [GetStreamUcDef, GetStudentInStreamUcDef],
+  reads: [GetStreamUcDef],
   data: v.object({
     streamTitle: StreamTitle,
     topicRemovalDay: v.optional(TopicRemovalDay),
-    canChooseNext: v.pipe(
-      v.boolean(),
-      v.description('Модуль пройден: «Хочу учиться дальше» доступно'),
-    ),
   }),
-  links: () => [StreamNextScreenDef],
   examples: {
-    advanced: {
-      label: 'Модуль пройден',
-      description: 'Тема живая, выпускник может выбрать «дальше».',
+    withTopic: {
+      label: 'Тема есть',
+      description:
+        'Тема потока удалится в названный день — выпускника исключат.',
       data: {
         streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
         topicRemovalDay: STREAM_TOPIC_EXAMPLE.topicRemovalDay,
-        canChooseNext: true,
-      },
-    },
-    notAdvanced: {
-      label: 'Модуль не пройден',
-      description: 'Тема живая, «дальше» недоступно — только «повторить».',
-      data: {
-        streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
-        topicRemovalDay: STREAM_TOPIC_EXAMPLE.topicRemovalDay,
-        canChooseNext: false,
       },
     },
     noTopic: {
@@ -67,7 +51,6 @@ export const StreamCompletedNotificationDef = NotificationDef.define({
         'У потока нет живой темы — выпускник остаётся до пересмотра выпускников.',
       data: {
         streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
-        canChooseNext: true,
       },
     },
     long: {
@@ -77,7 +60,6 @@ export const StreamCompletedNotificationDef = NotificationDef.define({
       data: {
         streamTitle: LONG_STREAM_TITLE,
         topicRemovalDay: STREAM_TOPIC_EXAMPLE.topicRemovalDay,
-        canChooseNext: false,
       },
     },
     markdown: {
@@ -87,7 +69,6 @@ export const StreamCompletedNotificationDef = NotificationDef.define({
       data: {
         streamTitle: MARKDOWN_STREAM_TITLE,
         topicRemovalDay: STREAM_TOPIC_EXAMPLE.topicRemovalDay,
-        canChooseNext: true,
       },
     },
   },

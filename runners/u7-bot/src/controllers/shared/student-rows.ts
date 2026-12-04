@@ -7,7 +7,7 @@ import {
   type TimeCategory,
 } from '@u7-scl/domain/stream/contract';
 import type { DomainError } from 'dmg-core';
-import type { StreamDispatch } from '../learning/shared';
+import type { StreamDispatch } from '../../core/stream-dispatch.types';
 
 /** Студент потока в списке: запись, имя, прогресс и темп (проекции `getStudentProgress`). */
 export interface StudentRow {
@@ -20,11 +20,35 @@ export interface StudentRow {
   lagLevel: LagLevel;
 }
 
-/** Иконка исхода студента (оформление). */
+/** Признаки исхода записи: три итога модуля и признаки ухода. */
+type OutcomeSigns = StudentView['outcome']['signs'];
+
+/** Значок и подпись итога модуля: у трёх итогов — свои (Д-2). */
+const OUTCOME_MARKS = {
+  passed: { icon: '✅', label: 'окончил' },
+  not_mastered: { icon: '🟡', label: 'пройден, но не освоен' },
+  unfinished: { icon: '❌', label: 'не пройден' },
+} as const;
+
+/** Признаки итогов модуля — в порядке поиска; один из трёх есть у завершённой записи. */
+const MODULE_SIGNS = ['passed', 'not_mastered', 'unfinished'] as const;
+
+/**
+ * Отметка итога модуля — значок и подпись — по признакам записи. Запись без
+ * признака итога пройденной не считается: ей отвечает «не пройден», пocледний
+ * из трёх итогов (Д-2).
+ */
+function outcomeMark(signs: OutcomeSigns) {
+  const sign = MODULE_SIGNS.find((candidate) => signs.includes(candidate));
+  return sign === undefined ? OUTCOME_MARKS.unfinished : OUTCOME_MARKS[sign];
+}
+
+/** Иконка исхода студента (оформление): у трёх итогов модуля — свои значки. */
 export function outcomeIcon(student: StudentView): string {
-  switch (student.outcome.category) {
+  const { category, signs } = student.outcome;
+  switch (category) {
     case 'completed':
-      return student.outcome.signs.includes('passed') ? '✅' : '↩️';
+      return outcomeMark(signs).icon;
     case 'abandoned':
       return '🚫';
     case 'in_progress':
@@ -33,15 +57,15 @@ export function outcomeIcon(student: StudentView): string {
 }
 
 /**
- * Подпись исхода студента. Термины унифицированы по спеке трека
- * (см. spec.md ФР-2): «окончил», «окончил, не прошёл», «забросил»,
- * «не начал», «покинул сам», «снят ментором», «учится».
+ * Подпись исхода студента по трём итогам модуля (spec.md ФР-2): «окончил»,
+ * «пройден, но не освоен», «не пройден»; уход — «забросил», «не начал»,
+ * «покинул сам», «снят ментором»; живая запись — «учится».
  */
 export function outcomeLabel(student: StudentView): string {
   const { category, signs } = student.outcome;
   switch (category) {
     case 'completed':
-      return signs.includes('passed') ? 'окончил' : 'окончил, не прошёл';
+      return outcomeMark(signs).label;
     case 'abandoned':
       // Приоритет «не начал» над причиной ухода
       if (signs.includes('never_started')) return 'не начал';

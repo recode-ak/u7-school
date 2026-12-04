@@ -1,32 +1,26 @@
 import type { StreamEvents } from '@u7-scl/domain/stream/contract';
-import {
-  type StreamCompletedNotificationDef,
-  StreamNextScreenDef,
-} from '@u7-scl/ui';
-import type { EventOf } from 'dmg-core';
-import {
-  type Address,
-  NotificationCode,
-  type NotificationLoadContext,
-} from 'dmg-ui';
-import { GraduateChoice } from './graduate-choice';
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
+import type { StreamCompletedNotificationDef } from '@u7-scl/ui';
+import { type EventOf, ok } from 'dmg-core';
+import { NotificationCode, type NotificationLoadContext } from 'dmg-ui';
 
 type Note = typeof StreamCompletedNotificationDef;
 type Payload = EventOf<typeof StreamEvents.completed>['payload'];
 
 /**
- * Код `streamCompleted`: данные выпускника о выборе — `GraduateChoice`
- * (поток, день удаления темы, исход записи). Ссылка — «Что дальше?» потока
- * из payload.
+ * Код `streamCompleted`: название потока и день удаления темы — из
+ * `getStream`, читается от имени получателя. Дня нет — у потока нет живой
+ * темы. Исход и «Что дальше?» в сообщении не участвуют (Д-4), ссылок нет.
  */
 export class StreamCompletedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
-    return new GraduateChoice(read).load((payload as Payload).streamId);
-  }
-
-  override links(_data: unknown, payload: unknown): readonly Address[] {
-    return [
-      StreamNextScreenDef.at({ streamId: (payload as Payload).streamId }),
-    ];
+    const { streamId } = payload as Payload;
+    const stream = await read(GetStreamUcDef, { streamId });
+    if (!stream.ok) return stream;
+    const { title, topicRemovalDay } = stream.value;
+    return ok({
+      streamTitle: title,
+      ...(topicRemovalDay === undefined ? {} : { topicRemovalDay }),
+    });
   }
 }

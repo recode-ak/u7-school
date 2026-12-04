@@ -2,17 +2,9 @@ import {
   GetStreamUcDef,
   GetStudentInStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
-import type {
-  StreamCompletedNotificationDef,
-  TopicRemovalSoonNotificationDef,
-} from '@u7-scl/ui';
+import type { TopicRemovalSoonNotificationDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import type { ReadPort } from 'dmg-ui';
-
-/** Уведомления выпускнику о выборе «Что дальше?»: одни чтения, одни данные. */
-type GraduateNote =
-  | typeof StreamCompletedNotificationDef
-  | typeof TopicRemovalSoonNotificationDef;
 
 /** Данные выпускника для текста о выборе: поток, день удаления темы, исход. */
 export type GraduateChoiceData = {
@@ -22,14 +14,16 @@ export type GraduateChoiceData = {
 };
 
 /**
- * Данные уведомлений выпускнику о выборе («Поток завершён», «Тема скоро
- * удалится»): название и день удаления темы — из `getStream`, исход записи —
- * из `getStudentInStream`, оба от имени получателя. `canChooseNext` — модуль
- * пройден (как на экране «Что дальше?»); записи нет — «дальше» недоступно.
- * Дня нет — у потока нет живой темы, поля в данных нет.
+ * Данные напоминания «Тема скоро удалится»: название и день удаления темы — из
+ * `getStream`, исход записи — из `getStudentInStream`, оба от имени
+ * получателя. `canChooseNext` — модуль пройден (как на экране «Что дальше?»);
+ * записи нет — «дальше» недоступно. Дня нет — у потока нет живой темы, поля в
+ * данных нет.
  */
 export class GraduateChoice {
-  constructor(private readonly read: ReadPort<GraduateNote>) {}
+  constructor(
+    private readonly read: ReadPort<typeof TopicRemovalSoonNotificationDef>,
+  ) {}
 
   async load(
     streamId: string,

@@ -8,6 +8,7 @@ import {
   type StudentProgress,
 } from '@u7-scl/domain/stream/contract';
 import { STREAM_CODES } from '../../../bridge/bridge.codes';
+import type { StreamDispatch } from '../../../core/stream-dispatch.types';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
 import type { BotSession, DialogResponse, KbButton } from '../../../legacy-ui';
@@ -18,7 +19,6 @@ import {
   mdJoin,
   mdRaw,
 } from '../../../shared/markdown';
-import type { StreamDispatch } from '../../learning/shared';
 import {
   lagMarker,
   loadStudentRows,
@@ -150,10 +150,11 @@ export class MonitorStory extends U7BotUiStory {
       return b.progress.percent - a.progress.percent;
     });
 
-    // Статистика
+    // Статистика: три итога модуля считаются раздельно (Д-2)
     let activeCount = 0;
     let advancedCount = 0;
-    let notAdvancedCount = 0;
+    let notMasteredCount = 0;
+    let unfinishedCount = 0;
     let abandonedCount = 0;
 
     for (const r of rows) {
@@ -164,8 +165,10 @@ export class MonitorStory extends U7BotUiStory {
         abandonedCount++;
       } else if (signs.includes('passed')) {
         advancedCount++;
-      } else {
-        notAdvancedCount++;
+      } else if (signs.includes('not_mastered')) {
+        notMasteredCount++;
+      } else if (signs.includes('unfinished')) {
+        unfinishedCount++;
       }
     }
 
@@ -260,7 +263,9 @@ export class MonitorStory extends U7BotUiStory {
     const metrics: string[] = [];
     if (activeCount > 0) metrics.push(`🏃 В процессе: ${activeCount}`);
     if (advancedCount > 0) metrics.push(`✅ Прошли: ${advancedCount}`);
-    if (notAdvancedCount > 0) metrics.push(`↩️ Не прошли: ${notAdvancedCount}`);
+    if (notMasteredCount > 0)
+      metrics.push(`🟡 Прошли, но не освоили: ${notMasteredCount}`);
+    if (unfinishedCount > 0) metrics.push(`❌ Не прошли: ${unfinishedCount}`);
     if (abandonedCount > 0) metrics.push(`🚫 Выбыли: ${abandonedCount}`);
 
     header.push(md``, md`———`);
@@ -275,7 +280,7 @@ export class MonitorStory extends U7BotUiStory {
     header.push(
       md``,
       md`*Легенда:*`,
-      md`🏃 учится   ✅ прошёл   ↩️ не прошёл   🚫 выбыл`,
+      md`🏃 учится   ✅ прошёл   🟡 пройден, но не освоен   ❌ не пройден   🚫 выбыл`,
       md``,
       md`———`,
       md``,
@@ -287,8 +292,9 @@ export class MonitorStory extends U7BotUiStory {
       md`⚠️ учится, но отстаёт от группы`,
       md`🏃 в норме, учится`,
       md`🚫 выбыл из учёбы`,
-      md`↩️ завершил модуль, но пройдет заново`,
-      md`✅ завершил модуль, проходит дальше`,
+      md`❌ не прошёл программу модуля`,
+      md`🟡 прошёл модуль, но не освоил его — пройдёт заново`,
+      md`✅ прошёл модуль и осваивает следующий`,
     );
 
     return this.screen(mdJoin(header), this.kb(keyboardRows));
@@ -530,8 +536,10 @@ export class MonitorStory extends U7BotUiStory {
   // ── complete-student (выбор исхода) ──
 
   async #handleCompleteChoice(studentId: string): Promise<DialogResponse> {
-    // Термины унифицированы по спеке трека (см. spec.md ФР-2):
-    // «окончил», «окончил, не прошёл», «забросил».
+    // Термины унифицированы по спеке трека (см. spec.md ФР-2): «окончил»,
+    // «пройден, но не освоен», «не пройден», «забросил». Три исхода идут
+    // перед уходом: «не пройден» — выпускник с «Что дальше?», «забросил» —
+    // снятие с учёбы.
     const keyboardRows: KbButton[][] = [
       [
         this.btn(
@@ -541,8 +549,14 @@ export class MonitorStory extends U7BotUiStory {
       ],
       [
         this.btn(
-          '↩️ окончил, не прошёл',
+          '🟡 пройден, но не освоен',
           `${this.cbFor('monitor', 'complete-confirm', studentId)}:not_advanced`,
+        ),
+      ],
+      [
+        this.btn(
+          '❌ не пройден',
+          `${this.cbFor('monitor', 'complete-confirm', studentId)}:unfinished`,
         ),
       ],
       [
@@ -564,7 +578,7 @@ export class MonitorStory extends U7BotUiStory {
   ): Promise<DialogResponse> {
     // action = 'complete-confirm:studentId:outcome'
     const parts = action.split(':');
-    const outcome = parts[2]; // advanced | not_advanced | abandoned
+    const outcome = parts[2]; // advanced | not_advanced | unfinished | abandoned
 
     const loadedStudent = await this.#loadStudent(studentId, actor);
     if (!loadedStudent.ok) return loadedStudent.response;
@@ -573,7 +587,8 @@ export class MonitorStory extends U7BotUiStory {
     // Связка «команда UC → подпись исхода»; термины — унифицированные литералы
     const outcomeLabels: Record<string, string> = {
       advanced: 'окончил',
-      not_advanced: 'окончил, не прошёл',
+      not_advanced: 'пройден, но не освоен',
+      unfinished: 'не пройден',
       abandoned: 'забросил',
     };
 
@@ -598,10 +613,11 @@ export class MonitorStory extends U7BotUiStory {
   ): Promise<DialogResponse> {
     // action = 'complete-confirm-confirm:studentId:outcome'
     const parts = action.split(':');
-    const rawOutcome = parts[2]; // advanced | not_advanced | abandoned
+    const rawOutcome = parts[2]; // advanced | not_advanced | unfinished | abandoned
     if (
       rawOutcome !== 'advanced' &&
       rawOutcome !== 'not_advanced' &&
+      rawOutcome !== 'unfinished' &&
       rawOutcome !== 'abandoned'
     ) {
       return this.screen(md`⚠️ Неизвестный исход`);
