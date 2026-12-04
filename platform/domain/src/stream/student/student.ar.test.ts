@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import { StudentAr } from './student.ar';
+import { StudentAr, StudentArDef } from './student.ar';
 import { StudentEvents } from './student.events';
 import {
   completed,
@@ -59,7 +59,13 @@ describe('StudentAr.activate', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it.each(['active', 'abandoned', 'advanced', 'not_advanced'] as const)(
+  it.each([
+    'active',
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+  ] as const)(
     'из %s — STUDENT_NOT_ENROLLED, состояние не меняется',
     (status) => {
       const ar = restore(status);
@@ -93,7 +99,7 @@ describe('StudentAr.drop', () => {
     },
   );
 
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
+  it.each(['abandoned', 'advanced', 'not_advanced', 'unfinished'] as const)(
     'из %s — STUDENT_NOT_STUDYING, события нет',
     (status) => {
       const ar = restore(status);
@@ -129,7 +135,7 @@ describe('StudentAr.markAbandoned', () => {
     },
   );
 
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
+  it.each(['abandoned', 'advanced', 'not_advanced', 'unfinished'] as const)(
     'из %s — STUDENT_NOT_STUDYING',
     (status) => {
       const ar = restore(status);
@@ -139,18 +145,17 @@ describe('StudentAr.markAbandoned', () => {
   );
 });
 
+/** Три исхода модуля: ментор ставит любой из них, в том числе меняет прежний. */
+const OUTCOMES = ['advanced', 'not_advanced', 'unfinished'] as const;
+const OUTCOME_PAIRS = OUTCOMES.flatMap((from) =>
+  OUTCOMES.map((to) => [from, to] as const),
+);
+
 describe('StudentAr.complete', () => {
-  it.each([
-    ['active', 'advanced'],
-    ['active', 'not_advanced'],
-    ['advanced', 'not_advanced'],
-    ['not_advanced', 'advanced'],
-    ['advanced', 'advanced'],
-    ['not_advanced', 'not_advanced'],
-  ] as const)(
-    'из %s с исходом %s — Ok, nextPreference undecided, событие completed',
-    (status, outcome) => {
-      const ar = restore(status);
+  it.each(OUTCOMES)(
+    'из active с исходом %s — Ok, nextPreference undecided, первая постановка публикует completed',
+    (outcome) => {
+      const ar = restore('active');
       expectOk(ar.complete(outcome, MODULE, T1));
       expect(ar.snapshot().status).toBe(outcome);
       expect(ar.snapshot().completionDetails).toEqual({
@@ -168,24 +173,66 @@ describe('StudentAr.complete', () => {
     },
   );
 
-  it.each([
-    ['enrolled', 'advanced'],
-    ['enrolled', 'not_advanced'],
-    ['abandoned', 'advanced'],
-    ['abandoned', 'not_advanced'],
-  ] as const)(
-    'из %s с исходом %s — STUDENT_NOT_COMPLETABLE',
-    (status, outcome) => {
-      const ar = restore(status);
-      const error = expectErr(
-        ar.complete(outcome, MODULE, T1),
-        'STUDENT_NOT_COMPLETABLE',
-      );
-      expect(error.kind).toBe('conflict');
+  it.each(OUTCOME_PAIRS)(
+    'смена исхода %s → %s — Ok, статус новый, события completed нет',
+    (from, to) => {
+      const ar = restore(from, { completedAt: T0 });
+      expectOk(ar.complete(to, MODULE, T1));
+      expect(ar.snapshot().status).toBe(to);
       expect(ar.pullEvents()).toEqual([]);
-      expect(ar.snapshot().status).toBe(status);
     },
   );
+
+  it.each([
+    ['advanced', 'wants_next', 'not_advanced'],
+    ['advanced', 'wants_repeat', 'unfinished'],
+    ['not_advanced', 'wants_repeat', 'advanced'],
+  ] as const)(
+    'смена исхода %s при выборе %s → %s: выбор сброшен, событие nextPreferenceChosen(undecided), completed нет',
+    (from, preference, to) => {
+      const ar = restore(from, {
+        completedAt: T0,
+        completionDetails: { nextPreference: preference },
+      });
+      expectOk(ar.complete(to, MODULE, T1));
+      expect(ar.snapshot().completionDetails).toEqual({
+        nextPreference: 'undecided',
+      });
+      expect(ar.pullEvents()).toEqual([
+        StudentEvents.nextPreferenceChosen.make({
+          studentId: STUDENT,
+          userId: USER,
+          streamId: STREAM,
+          moduleId: MODULE,
+          preference: 'undecided',
+        }),
+      ]);
+    },
+  );
+
+  it('смена исхода при невыбранном «что дальше» — без события выбора', () => {
+    const ar = restore('advanced', {
+      completedAt: T0,
+      completionDetails: { nextPreference: 'undecided' },
+    });
+    expectOk(ar.complete('unfinished', MODULE, T1));
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it.each(
+    (['enrolled', 'abandoned'] as const).flatMap((status) =>
+      OUTCOMES.map((outcome) => [status, outcome] as const),
+    ),
+  )('из %s с исходом %s — STUDENT_NOT_COMPLETABLE', (status, outcome) => {
+    const ar = restore(status);
+    const error = expectErr(
+      ar.complete(outcome, MODULE, T1),
+      'STUDENT_NOT_COMPLETABLE',
+    );
+    expect(error.kind).toBe('conflict');
+    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.snapshot().status).toBe(status);
+  });
 });
 
 describe('StudentAr.complete — момент завершения', () => {
@@ -244,13 +291,19 @@ describe('StudentAr.issueStep', () => {
 });
 
 describe('StudentAr.completeStep', () => {
+  const programFinished = StudentEvents.programFinished.make({
+    studentId: STUDENT,
+    userId: USER,
+    streamId: STREAM,
+  });
+
   it('шаг не выдан — STUDENT_STEP_NOT_ISSUED', () => {
     const ar = restore('active');
     expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STEP_NOT_ISSUED');
     expect(ar.snapshot().steps).toEqual([]);
   });
 
-  it('завершает шаг и выдаёт следующий → completed', () => {
+  it('завершает шаг и выдаёт следующий → completed, события нет', () => {
     const ar = restore('active', { steps: [issued(STEP_1, T0)] });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
     expect(ar.snapshot().steps).toEqual([
@@ -258,16 +311,18 @@ describe('StudentAr.completeStep', () => {
       issued(STEP_2, T1),
     ]);
     expect(ar.snapshot().currentStepId).toBe(STEP_2);
+    expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('следующего шага нет → finished, новых записей нет', () => {
+  it('следующего шага нет → finished, новых записей нет, событие programFinished ровно одно', () => {
     const ar = restore('active', { steps: [issued(STEP_1, T0)] });
     expect(expectOk(ar.completeStep(STEP_1, undefined, T1))).toBe('finished');
     expect(ar.snapshot().steps).toEqual([completed(STEP_1, T0, T1)]);
     expect(ar.snapshot().currentStepId).toBe(STEP_1);
+    expect(ar.pullEvents()).toEqual([programFinished]);
   });
 
-  it('повтор завершённого шага → already_completed, состояние не меняется', () => {
+  it('повтор завершённого шага → already_completed, состояние не меняется, события нет', () => {
     const steps = [completed(STEP_1, T0, T0), issued(STEP_2, T0)];
     const ar = restore('active', { steps, currentStepId: STEP_2 });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe(
@@ -275,16 +330,28 @@ describe('StudentAr.completeStep', () => {
     );
     expect(ar.snapshot().steps).toEqual(steps);
     expect(ar.snapshot().currentStepId).toBe(STEP_2);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('повтор последнего шага → already_completed без второго programFinished', () => {
+    const ar = restore('active', { steps: [issued(STEP_1, T0)] });
+    expectOk(ar.completeStep(STEP_1, undefined, T1));
+    expect(ar.pullEvents()).toEqual([programFinished]);
+
+    expect(expectOk(ar.completeStep(STEP_1, undefined, T1 + 1))).toBe(
+      'already_completed',
+    );
+    expect(ar.pullEvents()).toEqual([]);
   });
 
   it('следующий шаг уже выдан — дубль не создаётся, currentStepId не меняется', () => {
     const ar = restore('active', {
       steps: [issued(STEP_1, T0), issued(STEP_2, T0)],
-      currentStepId: STEP_3,
+      currentStepId: STEP_1,
     });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
     expect(ar.snapshot().steps.map((s) => s.stepId)).toEqual([STEP_1, STEP_2]);
-    expect(ar.snapshot().currentStepId).toBe(STEP_3);
+    expect(ar.snapshot().currentStepId).toBe(STEP_1);
   });
 
   it('завершение шага сбрасывает notices', () => {
@@ -295,15 +362,71 @@ describe('StudentAr.completeStep', () => {
     expectOk(ar.completeStep(STEP_1, STEP_2, T1));
     expect(ar.snapshot().notices ?? []).toEqual([]);
   });
+
+  it('enrolled — запись живая: первый шаг можно завершить', () => {
+    const ar = restore('enrolled', { steps: [issued(STEP_1, T0)] });
+    expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
+  });
+
+  it.each(['abandoned', 'advanced', 'not_advanced', 'unfinished'] as const)(
+    'запись %s не живая — STUDENT_STUDY_CLOSED, состояние и события не меняются',
+    (status) => {
+      const ar = restore(status, { steps: [issued(STEP_1, T0)] });
+      const error = expectErr(
+        ar.completeStep(STEP_1, STEP_2, T1),
+        'STUDENT_STUDY_CLOSED',
+      );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(
+        stored(status, { steps: [issued(STEP_1, T0)] }),
+      );
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('живость проверяется раньше повтора: завершённый шаг неживой записи — STUDENT_STUDY_CLOSED, не already_completed', () => {
+    const ar = restore('advanced', { steps: [completed(STEP_1, T0, T0)] });
+    expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STUDY_CLOSED');
+  });
+
+  it('невыданный шаг неживой записи — STUDENT_STUDY_CLOSED: живость раньше «не выдан»', () => {
+    const ar = restore('abandoned');
+    expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STUDY_CLOSED');
+  });
+
+  it('шаг выдан, но текущий другой — STUDENT_STEP_NOT_CURRENT, состояние и события не меняются', () => {
+    const steps = [issued(STEP_1, T0), issued(STEP_2, T0)];
+    const ar = restore('active', { steps, currentStepId: STEP_2 });
+
+    const error = expectErr(
+      ar.completeStep(STEP_1, STEP_3, T1),
+      'STUDENT_STEP_NOT_CURRENT',
+    );
+
+    expect(error.kind).toBe('conflict');
+    expect(ar.snapshot()).toEqual(
+      stored('active', { steps, currentStepId: STEP_2 }),
+    );
+    expect(ar.pullEvents()).toEqual([]);
+  });
 });
+
+/**
+ * Исход × функция агрегата (Р2-3): один источник ожиданий для трёх исходов
+ * модуля; код всех трёх идёт через `outcomeCategory()` / `isPassed()`.
+ */
+const OUTCOME_TABLE = [
+  // исход, подпись, знак, isPassed, «дальше» разрешено
+  ['advanced', 'Пройден', 'passed', true, true],
+  ['not_advanced', 'Пройден, но не освоен', 'not_mastered', false, false],
+  ['unfinished', 'Не пройден', 'unfinished', false, false],
+] as const;
 
 describe('StudentAr — вопросы', () => {
   it.each([
     ['enrolled', 'in_progress', true, true, false, false],
     ['active', 'in_progress', true, false, false, false],
     ['abandoned', 'abandoned', false, false, true, false],
-    ['advanced', 'completed', false, false, true, true],
-    ['not_advanced', 'completed', false, false, true, false],
   ] as const)(
     '%s: категория %s, inProgress %s, enrolled %s, terminal %s, passed %s',
     (status, category, inProgress, enrolled, terminal, passed) => {
@@ -313,6 +436,52 @@ describe('StudentAr — вопросы', () => {
       expect(ar.isEnrolled()).toBe(enrolled);
       expect(ar.isTerminal()).toBe(terminal);
       expect(ar.isPassed()).toBe(passed);
+    },
+  );
+
+  it.each(OUTCOME_TABLE)(
+    'исход %s («%s»): завершён, терминален, выпускник с основанием, знак %s, passed %j',
+    (status, label, sign, passed) => {
+      const ar = restore(status);
+      expect(StudentArDef.statuses[status].label).toBe(label);
+      expect(ar.outcomeCategory()).toBe('completed');
+      expect(ar.isInProgress()).toBe(false);
+      expect(ar.isEnrolled()).toBe(false);
+      expect(ar.isTerminal()).toBe(true);
+      expect(ar.isPassed()).toBe(passed);
+      expect(ar.isGraduate()).toBe(true);
+      expect(ar.holdsAlumniBasis()).toBe(true);
+      expect(ar.outcomeSigns()).toEqual([sign]);
+    },
+  );
+
+  it.each(OUTCOME_TABLE)(
+    'исход %s: «повторить» и «не решил» разрешены, «дальше» — по таблице исходов',
+    (status, _label, _sign, _passed, nextAllowed) => {
+      const ar = restore(status);
+
+      if (nextAllowed) {
+        expect(expectOk(ar.choosePreference('wants_next', MODULE, T1))).toBe(
+          'changed',
+        );
+        ar.pullEvents();
+      } else {
+        const error = expectErr(
+          ar.choosePreference('wants_next', MODULE, T1),
+          'STUDENT_NEXT_NOT_ALLOWED',
+        );
+        expect(error.kind).toBe('conflict');
+        expect(ar.wantsToContinue()).toBe(false);
+      }
+
+      expect(expectOk(ar.choosePreference('wants_repeat', MODULE, T1))).toBe(
+        'changed',
+      );
+      expect(ar.wantsToContinue()).toBe(true);
+      expect(expectOk(ar.choosePreference('undecided', MODULE, T1))).toBe(
+        'changed',
+      );
+      expect(ar.wantsToContinue()).toBe(false);
     },
   );
 
@@ -330,9 +499,7 @@ describe('StudentAr — вопросы', () => {
     expect(restore('advanced').neverStarted()).toBe(false);
   });
 
-  it('outcomeSigns: завершение', () => {
-    expect(restore('advanced').outcomeSigns()).toEqual(['passed']);
-    expect(restore('not_advanced').outcomeSigns()).toEqual(['not_passed']);
+  it('outcomeSigns: у учащегося признаков нет (признаки завершения — в таблице исходов)', () => {
     expect(restore('active').outcomeSigns()).toEqual([]);
   });
 

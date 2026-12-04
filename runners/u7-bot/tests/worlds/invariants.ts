@@ -18,7 +18,7 @@ export interface InvariantViolation {
 /** Сопоставление исхода кампании и допустимых статусов студента */
 const OUTCOME_TO_STATUSES: Record<StudentOutcome, string[]> = {
   completed_passed: ['advanced', 'active'],
-  completed_not_passed: ['not_advanced'],
+  completed_not_passed: ['not_advanced', 'unfinished'],
   dropped: ['abandoned', 'active'],
   never_started: ['enrolled'],
 };

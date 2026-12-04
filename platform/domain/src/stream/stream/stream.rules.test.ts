@@ -10,6 +10,7 @@ import type { StreamStudentFact } from './stream.types';
 const U1 = '11111111-1111-4111-8111-111111111111';
 const U2 = '22222222-2222-4222-8222-222222222222';
 const U3 = '99999999-9999-4999-8999-999999999999';
+const U4 = '44444444-4444-4444-8444-444444444444';
 
 const fact = (
   userId: string,
@@ -34,6 +35,7 @@ describe('StreamRules.studentsSettled', () => {
           fact(U1, 'abandoned', true),
           fact(U2, 'advanced', true),
           fact(U3, 'not_advanced', true),
+          fact(U4, 'unfinished', true),
         ],
       }),
     );

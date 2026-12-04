@@ -2,10 +2,12 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  CompleteStepUcDef,
   CompleteStudentUcDef,
   DropStudentUcDef,
   EnrollStudentUcDef,
   StreamModuleDef,
+  StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import { userSubject } from '@u7-scl/domain/user/testing';
 import { UserCaller } from 'dmg-core';
@@ -30,6 +32,10 @@ const LEARNER = '77777777-7777-4777-8777-777777777777';
 const LEARNER_ROW = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const LEAVER = '88888888-8888-4888-8888-888888888888';
 const LEAVER_ROW = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const FINISHER = '12121212-1212-4212-8212-121212121212';
+const FINISHER_ROW = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const UNFINISHED = '34343434-3434-4434-8434-343434343434';
+const UNFINISHED_ROW = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 const T0 = Date.UTC(2026, 5, 1, 10);
 
 const snapshot = [
@@ -133,6 +139,8 @@ describe('U7App: события студента от UoW модуля stream д
       JSON.stringify([
         studentRow(LEARNER_ROW, LEARNER),
         studentRow(LEAVER_ROW, LEAVER),
+        studentRow(FINISHER_ROW, FINISHER),
+        studentRow(UNFINISHED_ROW, UNFINISHED),
       ]),
     );
     app = new U7App(env(dir), { logger: new ConsoleLogger() });
@@ -178,6 +186,68 @@ describe('U7App: события студента от UoW модуля stream д
     expect(
       await waitReaction(dir, 'peer-review', 'createStudentCampaign'),
     ).not.toHaveLength(0);
+  });
+
+  test('completeStep последнего шага → stream.student.programFinished на шине (один раз, повтор события не даёт)', async () => {
+    const finished: string[] = [];
+    const unsubscribe = app.eventBus.subscribe(
+      StudentEvents.programFinished,
+      async (envelope) => {
+        finished.push(envelope.payload.studentId);
+      },
+    );
+    const finish = () =>
+      app.apiApp.dispatch(
+        StreamModuleDef,
+        CompleteStepUcDef.command({
+          streamId: STREAM,
+          studentId: FINISHER_ROW,
+          stepId: STEP,
+        }),
+        new UserCaller(userSubject({ uuid: FINISHER, roles: ['GUEST'] })),
+        testTrace(),
+      );
+
+    expect(expectOk(await finish())).toEqual({
+      level: 'stream',
+      completed: true,
+    });
+    expect(expectOk(await finish())).toMatchObject({
+      level: 'already_completed',
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    unsubscribe();
+
+    expect(finished).toEqual([FINISHER_ROW]);
+  });
+
+  test('completeStudent(unfinished) → stream.student.completed → ER createStudentCampaign (peer-review)', async () => {
+    const count = async () =>
+      (await oplogRecords(dir)).filter(
+        (r) => r.module === 'peer-review' && r.op === 'createStudentCampaign',
+      ).length;
+    const before = await count();
+
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        CompleteStudentUcDef.command({
+          streamId: STREAM,
+          studentId: UNFINISHED_ROW,
+          outcome: 'unfinished',
+        }),
+        new UserCaller(userSubject({ uuid: MENTOR, roles: ['GUEST'] })),
+        testTrace(),
+      ),
+    );
+
+    const deadline = Date.now() + 3000;
+    let after = before;
+    while (Date.now() < deadline && after <= before) {
+      after = await count();
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    expect(after).toBeGreaterThan(before);
   });
 
   test('dropStudent → stream.student.abandoned → ER createStudentCampaign (peer-review)', async () => {

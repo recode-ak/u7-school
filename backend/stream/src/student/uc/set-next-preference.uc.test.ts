@@ -38,7 +38,7 @@ const choose = (
 
 /** Завершённая запись владельца с выбором `preference`. */
 const graduate = (
-  status: 'advanced' | 'not_advanced' = 'advanced',
+  status: 'advanced' | 'not_advanced' | 'unfinished' = 'advanced',
   preference: Preference = 'undecided',
   extra: Parameters<typeof studentState>[1] = {},
 ) =>
@@ -98,14 +98,17 @@ describe('SetNextPreferenceUc — выбор', () => {
     nothingWritten();
   });
 
-  it('not_advanced: «повторить» допустимо — запись и событие', async () => {
-    env.seedStudents(graduate('not_advanced'));
+  it.each(['not_advanced', 'unfinished'] as const)(
+    '%s: «повторить» допустимо — запись и событие',
+    async (status) => {
+      env.seedStudents(graduate(status));
 
-    expect(expectOk(await choose('wants_repeat'))).toEqual({ changed: true });
+      expect(expectOk(await choose('wants_repeat'))).toEqual({ changed: true });
 
-    expect(stored().completionDetails?.nextPreference).toBe('wants_repeat');
-    expect(env.ctx.published).toHaveLength(1);
-  });
+      expect(stored().completionDetails?.nextPreference).toBe('wants_repeat');
+      expect(env.ctx.published).toHaveLength(1);
+    },
+  );
 
   it('смена выбора: «дальше» → «не решил» — changed: true, второе событие с новым значением', async () => {
     env.seedStudents(graduate('advanced', 'wants_next'));
@@ -128,13 +131,16 @@ describe('SetNextPreferenceUc — выбор', () => {
 });
 
 describe('SetNextPreferenceUc — отказ домена проходит как ошибка', () => {
-  it('отказ домена (not_advanced + «дальше») проходит ошибкой STUDENT_NEXT_NOT_ALLOWED, ничего не записано; матрица правил — `StudentAr.choosePreference`', async () => {
-    env.seedStudents(graduate('not_advanced'));
+  it.each(['not_advanced', 'unfinished'] as const)(
+    'отказ домена (%s + «дальше») проходит ошибкой STUDENT_NEXT_NOT_ALLOWED, ничего не записано; матрица правил — `StudentAr.choosePreference`',
+    async (status) => {
+      env.seedStudents(graduate(status));
 
-    expectErr(await choose('wants_next'), 'STUDENT_NEXT_NOT_ALLOWED');
+      expectErr(await choose('wants_next'), 'STUDENT_NEXT_NOT_ALLOWED');
 
-    nothingWritten();
-  });
+      nothingWritten();
+    },
+  );
 });
 
 describe('SetNextPreferenceUc — запись находится по субъекту и потоку', () => {

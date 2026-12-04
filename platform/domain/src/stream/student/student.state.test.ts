@@ -30,7 +30,14 @@ type Row = { title: string; patch: Record<string, unknown>; valid?: boolean };
 describe('StudentState — разбор записи', () => {
   it.each<Row>([
     ...(
-      ['enrolled', 'active', 'abandoned', 'advanced', 'not_advanced'] as const
+      [
+        'enrolled',
+        'active',
+        'abandoned',
+        'advanced',
+        'not_advanced',
+        'unfinished',
+      ] as const
     ).map((status) => ({
       title: `статус ${status} допустим`,
       patch: { status },

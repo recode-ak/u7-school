@@ -16,12 +16,15 @@ import {
   STUDENT,
   stranger,
   streamOf,
+  studentState,
+  USER,
   withStep,
 } from './student-uc.fixture';
 
 // Перенос `api/student/complete-step-uc.test.ts`. Студент своё — Policy isSelf
 // (legacy `canCompleteStep` не применялся). «Студент не найден» —
-// `not_found`, а не `access`.
+// `not_found`, а не `access`. Отметить можно только текущий шаг живой записи;
+// последний шаг публикует `programFinished` (правила — `StudentAr.completeStep`).
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new CompleteStepUc(env.deps, StreamModuleDef);
@@ -64,6 +67,65 @@ describe('CompleteStepUc', () => {
       level: 'already_completed',
       currentStepId: STEP_2,
     });
+  });
+
+  it('последний шаг программы: level stream, публикуется programFinished — один раз, повтор события не даёт', async () => {
+    env.seedStudents(
+      withStep({
+        steps: [done(STEP_1), issued(STEP_2)],
+        currentStepId: STEP_2,
+      }),
+    );
+
+    expect(expectOk(await run(STEP_2))).toEqual({
+      level: 'stream',
+      completed: true,
+    });
+    expect(expectOk(await run(STEP_2))).toEqual({
+      level: 'already_completed',
+      currentStepId: STEP_2,
+    });
+
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.programFinished',
+        { studentId: STUDENT, userId: USER, streamId: STREAM },
+      ],
+    ]);
+  });
+
+  it('не последний шаг — события нет', async () => {
+    expectOk(await run());
+
+    expect(env.ctx.published).toEqual([]);
+  });
+
+  it.each(['advanced', 'not_advanced', 'unfinished', 'abandoned'] as const)(
+    'запись %s закрыта — STUDENT_STUDY_CLOSED, запись не меняется, событий нет',
+    async (status) => {
+      env.seedStudents(studentState(status, { steps: [issued(STEP_1)] }));
+
+      const error = expectErr(await run(), 'STUDENT_STUDY_CLOSED');
+
+      expect(error.kind).toBe('conflict');
+      expect(stored().steps).toEqual([issued(STEP_1)]);
+      expect(env.students.saved).toEqual([]);
+      expect(env.ctx.published).toEqual([]);
+    },
+  );
+
+  it('шаг выдан, но текущий другой — STUDENT_STEP_NOT_CURRENT, запись не меняется', async () => {
+    env.seedStudents(
+      withStep({
+        steps: [issued(STEP_1), issued(STEP_2)],
+        currentStepId: STEP_2,
+      }),
+    );
+
+    const error = expectErr(await run(STEP_1), 'STUDENT_STEP_NOT_CURRENT');
+
+    expect(error.kind).toBe('conflict');
+    expect(env.students.saved).toEqual([]);
   });
 
   it('студента нет — STUDENT_NOT_FOUND (not_found, Т9)', async () => {

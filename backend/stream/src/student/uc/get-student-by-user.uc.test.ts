@@ -1,27 +1,32 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
+import type { StreamUser } from '../../stream.module';
 import { GetStudentByUserUc } from './get-student-by-user.uc';
 import {
+  admin,
   makeEnv,
   OTHER_STREAM,
   owner,
   REQ,
+  stranger,
   studentState,
   USER,
 } from './student-uc.fixture';
 
 // Перенос `api/student/get-student-by-user-uc.test.ts`: сначала живая запись
 // (enrolled/active), иначе первая терминальная; записей нет — NOT_FOUND.
-// Выход — `StudentView`.
+// Выход — `StudentView`. Право — «сам или админ» (`canReadActive`): чужую
+// запись по `userId` читать нельзя; свой вызов — все тесты ниже, где caller — владелец.
 
 const OLD = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const LIVE = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 let env: ReturnType<typeof makeEnv>;
-const ask = (userId = USER) =>
+const ask = (userId = USER, caller: Caller<StreamUser> = owner) =>
   new GetStudentByUserUc(env.deps, StreamModuleDef).handle(
     { userId },
-    owner,
+    caller,
     REQ,
   );
 
@@ -61,5 +66,19 @@ describe('GetStudentByUserUc', () => {
     env.seedStudents();
     const error = expectErr(await ask(), 'STUDENT_NOT_FOUND');
     expect(error.kind).toBe('not_found');
+  });
+});
+
+describe('GetStudentByUserUc — права', () => {
+  it('администратор читает запись другого пользователя', async () => {
+    env.seedStudents(studentState('active', { uuid: LIVE }));
+
+    expect(expectOk(await ask(USER, admin))).toMatchObject({ uuid: LIVE });
+  });
+
+  it('чужой пользователь — ACCESS_DENIED, запись не отдаётся', async () => {
+    env.seedStudents(studentState('active', { uuid: LIVE }));
+
+    expectErr(await ask(USER, stranger), 'ACCESS_DENIED');
   });
 });

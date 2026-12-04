@@ -36,17 +36,17 @@ describe('PassedModulesDqs.moduleIds', () => {
     ).toEqual([MODULE_A]);
   });
 
-  it.each(['not_advanced', 'enrolled', 'active', 'abandoned'] as const)(
-    'запись в статусе %s — не пройден',
-    (status) => {
-      expect(
-        moduleIds(
-          [studentIn(status, STREAM_A)],
-          [streamOf(STREAM_A, MODULE_A)],
-        ),
-      ).toEqual([]);
-    },
-  );
+  it.each([
+    'not_advanced',
+    'unfinished',
+    'enrolled',
+    'active',
+    'abandoned',
+  ] as const)('запись в статусе %s — не пройден', (status) => {
+    expect(
+      moduleIds([studentIn(status, STREAM_A)], [streamOf(STREAM_A, MODULE_A)]),
+    ).toEqual([]);
+  });
 
   it.each<{
     title: string;

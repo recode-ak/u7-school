@@ -6,13 +6,15 @@ import type { StudentState } from './student/student.state';
 
 // Своя запись в потоке: записи пользователя уже отобраны вызывающим
 // (`findByUser`), DQS выбирает среди них запись потока — самую новую по
-// `enrolledAt`. Её же берут команда выбора «что дальше» и запрос чтения.
+// `enrolledAt` (её же берут команда выбора «что дальше» и запрос чтения) и
+// упорядочивает все записи для списка «мои записи».
 
 const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const UUIDS = [
   'a1111111-1111-4111-8111-111111111111',
   'a2222222-2222-4222-8222-222222222222',
   'a3333333-3333-4333-8333-333333333333',
+  'a4444444-4444-4444-8444-444444444444',
 ];
 
 /** Запись с отдельным uuid, потоком и моментом зачисления. */
@@ -74,5 +76,49 @@ describe('OwnStudentDqs.inStream', () => {
     const left = record(1, { enrolledAt: T0 + DAY }, 'abandoned');
 
     expect(new OwnStudentDqs([graduate, left]).inStream(STREAM)).toBe(left);
+  });
+});
+
+describe('OwnStudentDqs.ordered', () => {
+  const uuidsOf = (records: readonly StudentAr[]) =>
+    records.map((r) => r.view().uuid);
+
+  it('записей нет — пусто', () => {
+    expect(new OwnStudentDqs([]).ordered()).toEqual([]);
+  });
+
+  it('живая запись первой, затем остальные по enrolledAt убыванию; ушедшие и снятые включены', () => {
+    const live = record(0, { enrolledAt: T0 }, 'active');
+    const graduate = record(1, { enrolledAt: T0 + 2 * DAY }, 'advanced');
+    const left = record(2, { enrolledAt: T0 + DAY }, 'abandoned');
+    const removed = StudentAr.restore(
+      stored('abandoned', {
+        uuid: UUIDS[3] as string,
+        enrolledAt: T0 + 3 * DAY,
+        abandonDetails: { who: 'mentor', cause: 'by_mentor' },
+      }),
+    );
+
+    const result = new OwnStudentDqs([left, graduate, removed, live]).ordered();
+
+    expect(uuidsOf(result)).toEqual(uuidsOf([live, removed, graduate, left]));
+  });
+
+  it('несколько живых: порядок между ними — по enrolledAt убыванию', () => {
+    const older = record(0, { enrolledAt: T0 }, 'enrolled');
+    const newer = record(1, { enrolledAt: T0 + DAY }, 'active');
+
+    expect(uuidsOf(new OwnStudentDqs([older, newer]).ordered())).toEqual(
+      uuidsOf([newer, older]),
+    );
+  });
+
+  it('равный enrolledAt — порядок не зависит от порядка входа (стабильно, по uuid)', () => {
+    const first = record(0, { enrolledAt: T0 }, 'advanced');
+    const second = record(1, { enrolledAt: T0 }, 'not_advanced');
+
+    expect(uuidsOf(new OwnStudentDqs([first, second]).ordered())).toEqual(
+      uuidsOf(new OwnStudentDqs([second, first]).ordered()),
+    );
   });
 });

@@ -14,7 +14,13 @@ export interface LegacyStudent {
   streamId: string;
   userId: string;
   enrolledAt?: number;
-  status: 'enrolled' | 'active' | 'abandoned' | 'advanced' | 'not_advanced';
+  status:
+    | 'enrolled'
+    | 'active'
+    | 'abandoned'
+    | 'advanced'
+    | 'not_advanced'
+    | 'unfinished';
   currentStepId: string | null;
   steps: Array<{
     stepId: string;
@@ -45,9 +51,19 @@ export function studentView(input: LegacyStudent) {
   );
   const signs: string[] = [];
   let category: 'completed' | 'abandoned' | 'in_progress' = 'in_progress';
-  if (s.status === 'advanced' || s.status === 'not_advanced') {
+  // Зеркало `StudentAr.outcomeSigns()`: знак по исходу, а не «не прошёл»
+  const completedSign = {
+    advanced: 'passed',
+    not_advanced: 'not_mastered',
+    unfinished: 'unfinished',
+  } as const;
+  if (
+    s.status === 'advanced' ||
+    s.status === 'not_advanced' ||
+    s.status === 'unfinished'
+  ) {
     category = 'completed';
-    signs.push(s.status === 'advanced' ? 'passed' : 'not_passed');
+    signs.push(completedSign[s.status]);
   } else if (s.status === 'abandoned') {
     category = 'abandoned';
     if (!hasCompleted) signs.push('never_started');

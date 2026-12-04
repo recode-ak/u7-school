@@ -6,7 +6,8 @@ import { WishNextChoiceDcs } from './wish-next-choice.dcs';
 import type { NextChoice } from './wish-next-choice.types';
 
 // Желание по выбору «что дальше» выпускника: «дальше» — следующий модуль
-// курса, «повторить» — тот же модуль, «не решил» — ничего. Смена выбора
+// курса, «повторить» — тот же модуль (только если он есть в опубликованном
+// курсе: место модуля не пусто), «не решил» — ничего. Смена выбора
 // отменяет желание, созданное прошлым выбором после этого же потока;
 // желания, выраженные человеком сам, и выбор после других потоков не трогаются.
 
@@ -46,21 +47,24 @@ const wish = (
 const chosen = (status: WishStatus, moduleId: string, streamId = STREAM) =>
   wish(status, moduleId, { chosenAfterStreamId: streamId });
 
+/** Место модуля потока в курсе: за ним идёт следующий модуль. */
+const IN_COURSE = { nextModuleId: NEXT_MODULE };
+/** Место модуля — последний (или единственный) в программе курса. */
+const LAST_IN_COURSE = {};
+
 const apply = (
   dcs: WishNextChoiceDcs,
   place: { readonly nextModuleId?: string } | undefined = undefined,
 ) => expectOk(dcs.apply(place, NEW_WISH, T1));
 
 describe('WishNextChoiceDcs.needsPlace — нужен ли модуль курсов', () => {
-  it('только «дальше» спрашивает следующий модуль', () => {
-    expect(new WishNextChoiceDcs(choice('wants_next'), []).needsPlace()).toBe(
-      true,
-    );
-    expect(new WishNextChoiceDcs(choice('wants_repeat'), []).needsPlace()).toBe(
-      false,
-    );
-    expect(new WishNextChoiceDcs(choice('undecided'), []).needsPlace()).toBe(
-      false,
+  it.each([
+    ['wants_next', true],
+    ['wants_repeat', true],
+    ['undecided', false],
+  ] as const)('выбор %s: ответ курсов нужен — %j', (preference, expected) => {
+    expect(new WishNextChoiceDcs(choice(preference), []).needsPlace()).toBe(
+      expected,
     );
   });
 });
@@ -69,6 +73,7 @@ describe('WishNextChoiceDcs.apply — новое желание', () => {
   it('«повторить»: желание на тот же модуль, expressed, с потоком выбора', () => {
     const [created, ...rest] = apply(
       new WishNextChoiceDcs(choice('wants_repeat'), []),
+      IN_COURSE,
     );
 
     expect(rest).toEqual([]);
@@ -93,10 +98,30 @@ describe('WishNextChoiceDcs.apply — новое желание', () => {
     });
   });
 
+  it('«повторить» последний или единственный модуль курса (место без следующего): желание модуля expressed — анкеты нет', () => {
+    const [created, ...rest] = apply(
+      new WishNextChoiceDcs(choice('wants_repeat'), []),
+      LAST_IN_COURSE,
+    );
+
+    expect(rest).toEqual([]);
+    expect(created?.snapshot()).toMatchObject({
+      target: { kind: 'module', moduleId: MODULE },
+      status: 'expressed',
+      chosenAfterStreamId: STREAM,
+    });
+  });
+
+  it('«повторить» модуль вне опубликованных курсов (места нет) — желания нет: приглашения не будет', () => {
+    expect(
+      apply(new WishNextChoiceDcs(choice('wants_repeat'), []), undefined),
+    ).toEqual([]);
+  });
+
   it('«дальше» после последнего модуля или вне курсов — желания нет', () => {
     const dcs = new WishNextChoiceDcs(choice('wants_next'), []);
 
-    expect(apply(dcs, {})).toEqual([]);
+    expect(apply(dcs, LAST_IN_COURSE)).toEqual([]);
     expect(apply(dcs, undefined)).toEqual([]);
   });
 
@@ -107,9 +132,9 @@ describe('WishNextChoiceDcs.apply — новое желание', () => {
   it('активное желание на модуль уже есть (выражено самим) — второе не создаётся', () => {
     const own = wish('expressed', MODULE);
 
-    expect(apply(new WishNextChoiceDcs(choice('wants_repeat'), [own]))).toEqual(
-      [],
-    );
+    expect(
+      apply(new WishNextChoiceDcs(choice('wants_repeat'), [own]), IN_COURSE),
+    ).toEqual([]);
     expect(own.snapshot().status).toBe('expressed');
   });
 
@@ -117,7 +142,7 @@ describe('WishNextChoiceDcs.apply — новое желание', () => {
     const prior = chosen('expressed', MODULE);
 
     expect(
-      apply(new WishNextChoiceDcs(choice('wants_repeat'), [prior])),
+      apply(new WishNextChoiceDcs(choice('wants_repeat'), [prior]), IN_COURSE),
     ).toEqual([]);
   });
 
@@ -126,6 +151,7 @@ describe('WishNextChoiceDcs.apply — новое желание', () => {
       new WishNextChoiceDcs(choice('wants_repeat'), [
         chosen('fulfilled', MODULE),
       ]),
+      IN_COURSE,
     );
 
     expect(created?.snapshot().uuid).toBe(NEW_WISH);

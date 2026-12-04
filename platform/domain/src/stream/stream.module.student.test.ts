@@ -23,6 +23,7 @@ const STUDENT_UC = [
   'listGroupExclusions',
   'setNextPreference',
   'getStudentInStream',
+  'listOwnStudents',
   'getEnrollmentAttempts',
   'listAlumniReview',
   'dismissAlumni',

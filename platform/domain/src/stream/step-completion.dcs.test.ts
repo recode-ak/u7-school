@@ -4,6 +4,7 @@ import { StepCompletionDcs } from './step-completion.dcs';
 import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StudentAr } from './student/student.ar';
+import { StudentEvents } from './student/student.events';
 import { stored, T0, T1 } from './student/student.fixture';
 
 // Перенос `StreamDs.completeStep` / `tryIssueTailStep` (stream-ds.test.ts):
@@ -123,6 +124,58 @@ describe('StepCompletionDcs.completeStep — отказы и повторы', ()
       currentStepId: S11b,
     });
     expect(st.snapshot().steps).toHaveLength(2);
+  });
+});
+
+describe('StepCompletionDcs.completeStep — закрытая запись и событие программы', () => {
+  const tail = [
+    ...small,
+    {
+      projectId: NEW_P,
+      projectTitle: 'П2',
+      lessons: [{ lessonId: NEW_L, lessonTitle: 'У2', stepIds: [NEW_S] }],
+    },
+  ];
+
+  it('запись закрыта (исход поставлен) — STUDENT_STUDY_CLOSED, «хвост» расширенного снимка не выдаётся', () => {
+    const st = StudentAr.restore(
+      stored('advanced', {
+        currentStepId: S11b,
+        steps: [
+          { stepId: S11a, status: 'completed', issuedAt: T0, completedAt: T0 },
+          { stepId: S11b, status: 'completed', issuedAt: T0, completedAt: T0 },
+        ],
+      }),
+    );
+    const before = st.snapshot();
+
+    const error = expectErr(
+      run(streamOf(tail), st, S11b),
+      'STUDENT_STUDY_CLOSED',
+    );
+
+    expect(error.kind).toBe('conflict');
+    expect(st.snapshot()).toEqual(before);
+    expect(st.snapshot().steps.some((s) => s.stepId === NEW_S)).toBe(false);
+  });
+
+  it('последний шаг публикует programFinished один раз; повтор — already_completed без события', () => {
+    const st = studentAt(S11a);
+    expectOk(run(streamOf(small), st, S11a));
+    st.pullEvents();
+
+    expect(expectOk(run(streamOf(small), st, S11b))).toEqual({
+      level: 'stream',
+      completed: true,
+    });
+    expect(st.pullEvents().map((e) => e.name)).toEqual([
+      StudentEvents.programFinished.name,
+    ]);
+
+    expect(expectOk(run(streamOf(small), st, S11b)).level).toBe(
+      'already_completed',
+    );
+    expect(st.pullEvents()).toEqual([]);
   });
 });
 

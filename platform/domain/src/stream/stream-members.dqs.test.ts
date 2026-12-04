@@ -49,6 +49,7 @@ describe('StreamMembersDqs.facts', () => {
       withActivity(testUuid(3), 'abandoned'),
       withActivity(testUuid(4), 'advanced', 2),
       withActivity(testUuid(5), 'not_advanced', 2),
+      withActivity(testUuid(6), 'unfinished', 2),
     ]).facts();
     expect(
       facts.map((f) => [
@@ -64,6 +65,7 @@ describe('StreamMembersDqs.facts', () => {
       [testUuid(3), 'abandoned', true, false, true],
       [testUuid(4), 'advanced', true, false, false],
       [testUuid(5), 'not_advanced', true, false, false],
+      [testUuid(6), 'unfinished', true, false, false],
     ]);
     expect(facts[0]?.userId).toBe(`11111111-1111-4111-8111-111111111111`);
   });

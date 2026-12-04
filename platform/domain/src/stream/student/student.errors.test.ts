@@ -9,10 +9,12 @@ describe('StudentErrors — тексты, видимые пользовател�
       'NOT_ENROLLED',
       'NOT_COMPLETED',
       'NEXT_NOT_ALLOWED',
+      'STUDY_CLOSED',
+      'STEP_NOT_CURRENT',
       'TOO_MANY_ATTEMPTS',
     ] as const) {
       expect(StudentErrors[code].label).not.toMatch(
-        /'(enrolled|active|abandoned|advanced|not_advanced)'/,
+        /'(enrolled|active|abandoned|advanced|not_advanced|unfinished)'/,
       );
     }
   });

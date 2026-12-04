@@ -134,7 +134,7 @@ describe('notStudyingElsewhere', () => {
     expectOk(notStudyingElsewhere.check(baseCtx));
   });
 
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
+  it.each(['abandoned', 'advanced', 'not_advanced', 'unfinished'] as const)(
     'только запись в статусе %s — ok',
     (status) => {
       expectOk(
