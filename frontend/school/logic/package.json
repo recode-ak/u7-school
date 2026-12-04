@@ -15,7 +15,7 @@
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/ui": "workspace:*",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.11.1",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.13.0"
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.14.0"
   },
   "exports": {
     ".": "./src/index.ts"

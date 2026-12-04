@@ -161,7 +161,7 @@ describe('E2E: мастер «Новый поток»', () => {
     await mentor.press(SEND);
 
     expect(mentor.last().text).toContain(PAST_REFUSAL);
-    expect(mentor.last().text).toContain('Шаг 2/3 · Дата старта');
+    expect(mentor.last().text).toContain('Шаг 2/3: Дата старта');
     expect(mentor.last().text).not.toContain('📋 «');
   });
 
