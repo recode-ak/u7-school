@@ -35,10 +35,15 @@
 
 ---
 
-- [?] **Кандидат: дискуссионное и отложенное — учёт учебного времени (занятия), формат потока и подбор адресатов, несколько курсов одновременно; после `learning` или `mentor`**
-*Заготовка: [./roadmap/deferred-features.md](./roadmap/deferred-features.md)*
+- [?] **Кандидат: несколько курсов и школ одновременно; после `mentor`**
+*Заготовка: [./roadmap/multi-enrollment.md](./roadmap/multi-enrollment.md), журнал — [./roadmap/deferred-features.md](./roadmap/deferred-features.md)*
 
 ---
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [./roadmap/ui-screen-logic.md](./roadmap/ui-screen-logic.md)*
+
+---
+
+- [ ] **Track: Учёт учебного времени — занятия, миграция прошлых данных, действия уведомления в `dmg-ui`; релиз с выкаткой**
+*Link: [./tracks/study-time_20261205/](./tracks/study-time_20261205/)*
