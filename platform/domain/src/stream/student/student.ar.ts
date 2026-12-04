@@ -462,6 +462,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     moduleId: string,
     at: Timestamp,
   ): Result<void, RejectOf<typeof StudentArDef, OutcomeTransition>> {
+    // Повтор того же исхода — не смена: выбор и желание студента не трогаем
+    if (outcome === this.state.status) return ok();
     const first = !this.isGraduate();
     const chosen = this.state.completionDetails?.nextPreference ?? 'undecided';
     return this.transition(OUTCOME_TRANSITIONS[outcome], at, (draft, emit) => {

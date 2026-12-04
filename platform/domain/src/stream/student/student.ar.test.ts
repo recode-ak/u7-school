@@ -210,6 +210,22 @@ describe('StudentAr.complete', () => {
     },
   );
 
+  it.each(OUTCOMES)(
+    'повтор того же исхода %s — Ok, выбор «что дальше» и completedAt не тронуты, событий нет',
+    (outcome) => {
+      const ar = restore(outcome, {
+        completedAt: T0,
+        completionDetails: { nextPreference: 'wants_repeat' },
+      });
+      expectOk(ar.complete(outcome, MODULE, T1));
+      expect(ar.snapshot().completionDetails).toEqual({
+        nextPreference: 'wants_repeat',
+      });
+      expect(ar.snapshot().completedAt).toBe(T0);
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
   it('смена исхода при невыбранном «что дальше» — без события выбора', () => {
     const ar = restore('advanced', {
       completedAt: T0,
