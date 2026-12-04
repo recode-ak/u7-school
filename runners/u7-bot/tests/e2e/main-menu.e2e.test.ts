@@ -10,7 +10,6 @@ import { CourseBridgeController } from '../../src/bridge/course-bridge-controlle
 import { Handoffs } from '../../src/bridge/handoffs';
 import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { LearningController } from '../../src/controllers/learning/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { DialogResponse } from '../../src/legacy-ui';
 import { LegacySchoolHub } from '../helpers/legacy-school-hub';
@@ -48,19 +47,16 @@ describe('Главное меню (интеграционные)', () => {
     app = await createTestApp('main-menu-int');
     const courseController = new CourseBridgeController(new Handoffs());
     const appController = new AppController(SCHOOL_GROUP_URL);
-    const learningController = new LearningController();
     transport = createTestBotTransport(app, [
       appController,
       new LegacySchoolHub(),
       courseController,
-      learningController,
     ]);
     // Вход школы — мост-контроллер: состав меню гостя проверяется на нём.
     bridgeTransport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
       new SchoolBridgeController(new Handoffs()),
       new CourseBridgeController(new Handoffs()),
-      new LearningController(),
     ]);
     guest = await app.userByTelegramId(1001);
     student = await app.userByTelegramId(1003);
@@ -172,8 +168,7 @@ describe('Главное меню (интеграционные)', () => {
       transport.makeBotContext(student.user.view().telegramId),
     );
     const text = response.notify?.text ?? '';
-    // Справочник собирается из menuButtons актора: сюда входят
-    // и пункты домена learning (см. describe learning ниже).
+    // Справочник собирается из menuButtons актора.
     expect(text).toContain('Курсы');
     expect(text).toContain('Школа');
     expect(text).not.toContain('Потоки курсов');
@@ -210,135 +205,6 @@ describe('Главное меню (интеграционные)', () => {
   test('в главном меню нет кнопки «Назад» (guest)', async () => {
     const menu = await transport.collectMainMenu(guest);
     expect(menu.some((i) => i.text.includes('Назад'))).toBe(false);
-  });
-});
-
-// ══════════════════════════════════════════════════════════════════
-// E2E домена learning — контракт «Диалог и Экран»:
-// отштампованные коды кнопок из Api-записей, ассерты — по DialogResponse.
-// ══════════════════════════════════════════════════════════════════
-
-describe('E2E: Студент — «Моя учёба» (learning)', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
-  let student: U7BotActor;
-
-  beforeAll(async () => {
-    app = await createTestApp('student-my-study-e2e');
-    const learningController = new LearningController();
-    const appController = new AppController(SCHOOL_GROUP_URL);
-    transport = createTestBotTransport(app, [
-      appController,
-      learningController,
-    ]);
-    student = await app.userByTelegramId(1003);
-  });
-
-  beforeEach(() => {
-    transport.reset();
-  });
-
-  afterAll(async () => {
-    await app.cleanup();
-  });
-
-  /**
-   * Открывает хаб студента кодом старой сторис: кнопка меню «🎓 Моя учёба»
-   * живёт в мосте (`study-hub.e2e.test.ts`), стенд без моста её не видит.
-   */
-  async function openHub(): Promise<DialogResponse> {
-    const tgId = student.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-    return transport.pressRaw(tgId, 'learning:hub:my-study');
-  }
-
-  test('студент: хаб (вход по коду) → кнопки старого хаба', async () => {
-    const hubResp = await openHub();
-    expect(String(hubResp.screen?.text)).toContain('Моя учёба');
-
-    const btns = hubResp.screen?.keyboard?.rows.flat().map((b) => b.text) ?? [];
-    expect(btns.some((t) => t.includes('Начать учёбу'))).toBe(true);
-    expect(btns.some((t) => t.includes('Программа модуля'))).toBe(true);
-    expect(btns.some((t) => t.includes('Мой прогресс'))).toBe(true);
-    expect(btns.some((t) => t.includes('Покинуть учёбу'))).toBe(true);
-  });
-
-  test('студент: хаб → Начать учёбу → просмотр шага → Выполнено', async () => {
-    const tgId = student.user.view().telegramId;
-    const hubResp = await openHub();
-
-    // 2. Нажимаем «▶️ Начать учёбу»
-    const stepResp = await transport.press(tgId, 'Начать учёбу');
-    expect(String(stepResp.screen?.text)).toContain('JS Core');
-    expect(String(stepResp.screen?.text)).toContain('Шаг 1');
-
-    // 3. Нажимаем «✅ Выполнено»
-    const sentBefore = transport.api.sentMessages.length;
-    const editedBefore = transport.api.editedMessages.length;
-    const completeResp = await transport.press(tgId, 'Выполнено');
-    // После выполнения — либо следующий шаг, либо завершение урока
-    const text = String(completeResp.screen?.text);
-    expect(
-      text.includes('Шаг 2') ||
-        text.includes('завершён') ||
-        text.includes('Поток полностью завершён'),
-    ).toBe(true);
-    // Новый учебный экран доставлен новым сообщением, а прежний шаг
-    // погашен в чате (edit со снятой клавиатурой) — история сохраняется
-    expect(transport.api.sentMessages.length).toBeGreaterThan(sentBefore);
-    expect(transport.api.editedMessages.length).toBeGreaterThan(editedBefore);
-  });
-
-  test('студент: хаб → Программа модуля → проект → урок → шаги', async () => {
-    const tgId = student.user.view().telegramId;
-    const hubResp = await openHub();
-
-    // 2. Нажимаем «📖 Программа модуля»
-    const projectsResp = await transport.press(tgId, 'Программа модуля');
-    expect(String(projectsResp.screen?.text)).toContain('Введение');
-
-    // 3. Нажимаем проект «Введение»
-    const lessonsListResp = await transport.press(tgId, 'Введение');
-    expect(String(lessonsListResp.screen?.text)).toContain('Переменные и типы');
-
-    // 4. Нажимаем урок «Переменные и типы»
-    const stepsResp = await transport.press(tgId, 'Переменные и типы');
-    expect(String(stepsResp.screen?.text)).toContain(
-      'знакомство с переменными',
-    );
-  });
-
-  test('студент: хаб → Мой прогресс → детализация метрик студента', async () => {
-    const tgId = student.user.view().telegramId;
-    const _hubResp = await openHub();
-
-    // 2. Нажимаем «📊 Мой прогресс»
-    const progressResp = await transport.press(tgId, 'Мой прогресс');
-
-    const text = String(progressResp.screen?.text);
-    // Заголовок
-    expect(text).toContain('Мой прогресс');
-    // Метрики
-    expect(text).toContain('Общий прогресс:');
-    expect(text).toContain('Пройдено шагов:');
-    expect(text).toContain('Проекты курса:');
-    expect(text).toContain('Темп и усидчивость:');
-    // Кнопка «Главное меню»
-    const menuBtn = progressResp.screen?.keyboard?.rows
-      .flat()
-      .find((b) => b.text.includes('Главное меню'));
-    expect(menuBtn).toBeDefined();
-  });
-
-  test('студент: хаб → Мой прогресс → назад к учёбе', async () => {
-    const tgId = student.user.view().telegramId;
-    await openHub();
-
-    const progressResp = await transport.press(tgId, 'Мой прогресс');
-
-    // 2. «Назад к учёбе» → возврат в хаб
-    const backResp = await transport.press(tgId, 'Назад к учёбе');
-    expect(String(backResp.screen?.text)).toContain('Моя учёба');
   });
 });
 

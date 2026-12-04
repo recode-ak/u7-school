@@ -7,7 +7,7 @@ import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { TelegramGuests } from './telegram-guests';
 
-// Регистрация гостя из апдейтов группы сообщества (Ф7, Р-4): вступивший
+// Регистрация гостя из апдейтов группы сообщества: вступивший
 // (`chat_member`) и добавивший бота (`my_chat_member`). Личный чат — в
 // `telegram-guests.test.ts`.
 

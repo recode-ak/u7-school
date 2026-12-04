@@ -10,7 +10,7 @@ type Payload = EventOf<typeof StreamEvents.completed>['payload'];
 /**
  * Код `streamCompleted`: название потока и день удаления темы — из
  * `getStream`, читается от имени получателя. Дня нет — у потока нет живой
- * темы. Исход и «Что дальше?» в сообщении не участвуют (Д-4), ссылок нет.
+ * темы. Исход и «Что дальше?» в сообщении не участвуют, ссылок нет.
  */
 export class StreamCompletedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {

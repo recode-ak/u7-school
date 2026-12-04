@@ -1074,7 +1074,7 @@ describe('шаг завершён — представление', () => {
   });
 });
 
-describe('«✅ Выполнено» — тексты отказов в беседе (Р3-6)', () => {
+describe('«✅ Выполнено» — тексты отказов в беседе', () => {
   const composer = () =>
     new ScreenComposer(OpenSchoolBotViews.ofSet(), TELEGRAM_CAPABILITIES);
 

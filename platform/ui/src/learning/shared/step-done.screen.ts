@@ -26,10 +26,10 @@ import { ProgramStepScreenDef } from './program-step.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 
 /**
- * Экран «шаг завершён» (Р3-5): уровень и адрес — в параметрах, итог считается
+ * Экран «шаг завершён»: уровень и адрес — в параметрах, итог считается
  * заново по дереву прогресса, поэтому старое открытие идемпотентно. Уровень
  * сверяется с деревом: расхождение — `stale`, итог не показывается. Аудитория —
- * `canManage` и запись студента (Р3-2). `next` — текущий шаг живой записи.
+ * `canManage` и запись студента. `next` — текущий шаг живой записи.
  */
 export const StepDoneScreenDef = ScreenDef.define({
   name: 'stepDone',

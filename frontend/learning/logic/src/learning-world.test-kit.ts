@@ -564,7 +564,7 @@ export class LearningWorld {
         record === undefined ? {} : { student: this.student(record, id) },
       );
     });
-    // После Р3-2 экраны программы живую запись не читают: ответ оставлен, чтобы
+    // Экраны программы живую запись не читают: ответ оставлен, чтобы
     // тесты проверяли «вызова нет» утверждением, а не отсутствием порта.
     kit.ucs.answer(GetActiveStudentUcDef, (call) => {
       const userId = (call.input as { userId: string }).userId;

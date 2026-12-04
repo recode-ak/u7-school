@@ -27,7 +27,7 @@
 - **Критерий снятия:** один инструмент (или пара с общим ядром) вызывает любой UC по имени (D-54) через корень сборки, `Caller` — через резолвер приложения, каталог данных — из окружения; есть тесты старта и вызова; документ — что это, когда что использовать, как работать с живыми данными безопасно; `scripts/call-uc.ts` удалён или переведён на него
 
 ### C-DEBT-45: проактив с кнопками `invite` (маркер `ФР-6`)
-- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/{learning/stories/{hub,hub.test},questionnaire/stories/{invite.story,fill.story,fill.story.events.test}}.ts`
+- **Место:** `runners/u7-bot/src/legacy-ui/bot/{types,ui-app,bot-controller,bot-controller.test}.ts`, `runners/u7-bot/src/infra/{bot-transport,bot-transport.test}.ts`, `runners/u7-bot/src/controllers/questionnaire/stories/{invite.story,fill.story,fill.story.events.test}.ts`
 - **Признак:** `ФР-6(?![а-яё])` (без суффикса: «ФР-6а» трека `stream` в `platform/domain/src` — другое требование)
 - **Корень:** `{platform,runners}/*/src/**`
 - **Причина:** кнопочные приглашения идут каналом `invite` в обход `enterDialog`: у проактива нет сессии-аргумента, получателю без диалога транспорт создаёт диалог-якорь (seq = 1). Модуля `tasks-system` ещё нет. Маркер `ФР-6` — имя требования трека, который ввёл канал; с требованиями текущих треков не связан.
@@ -66,14 +66,6 @@
 - **Погашает:** `dmg-ui` — при переносе экрана монитора (Нурболат, 2026-11-14); раньше — если экран заметно тормозит
 - **Критерий снятия:** чтение `students.json` один раз на UoW либо пакетный запрос прогресса по потоку; `lagById` в `loadStudentRows` не нужен
 
-### C-DEBT-56: презентер навигации знает значки статуса контента
-- **Место:** `runners/u7-bot/src/legacy-ui/content-nav/presenter.ts` — `cleanChildButtonTitle` сохраняет ведущие `🚧`/`🗄`, остальные эмодзи срезает
-- **Признак:** `\(🚧\|🗄\)`
-- **Корень:** `runners/u7-bot/src/legacy-ui/**`
-- **Причина:** метка статуса (Ф4а `pre-dmg-ui-cleanup`) приходит в презентер склеенной с названием, отдельного поля отметки у узла нет; презентер срезал её как декор.
-- **Погашает:** `dmg-ui` — узел навигации с явным полем отметки статуса
-- **Критерий снятия:** отметка — поле узла, презентер не разбирает эмодзи в названии; признака нет
-
 ### C-DEBT-57: ключ `VisitorId` — процесс-глобальная установка
 - **Место:**
   - `runners/u7-bot/src/core/dispatch-uc.ts` — `requestTrace` читает установленный ключ; ставят `runners/u7-bot/src/main.ts` и `scripts/test-preload.ts` (класс — `runners/u7-bot/src/core/visitor-id.ts`)
@@ -86,11 +78,11 @@
 
 ### C-DEBT-58: мост перехода — бот на двух механизмах UI
 - **Место:**
-  - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи (с адресом экрана), приёмник выходов с данными, мост-контроллеры `school`, `stream`, `course` и `peer-review`, перевод кодов ментора прошлых сообщений (`mentor-stream-codes.ts`), якорь `hold`, обёртка `BotApi` «беседа написала в чат» (`chat-writes.ts`)
+  - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи (с адресом экрана), приёмник выходов с данными, мост-контроллеры `school`, `stream`, `course`, `peer-review` и `learning`, перевод кодов ментора прошлых сообщений (`mentor-stream-codes.ts`), якорь `hold`, обёртка `BotApi` «беседа написала в чат» (`chat-writes.ts`)
   - `runners/u7-bot/src/infra/bot-transport{,.test}.ts` — входы моста `dialogOf`, `open` и их тесты
   - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `open` (вход по адресу), `exits`, точки входа графа (`open-school-bot.graph.ts`); в графе «/start → хаб», а в боте `/start` держит старый механизм
   - `runners/u7-bot/src/ui/telegram-guests.ts` — вторая копия правил регистрации гостя (первая — `runners/u7-bot/src/ensure-registered.ts`)
-  - `runners/u7-bot/src/create-ui-app.ts` — контроллеры `school`, `stream`, `course` и `peer-review` — мост-контроллеры (обязательные опции)
+  - `runners/u7-bot/src/create-ui-app.ts` — контроллеры `school`, `stream`, `course`, `peer-review` и `learning` — мост-контроллеры (обязательные опции)
   - `runners/u7-bot/src/main.ts` — сборка моста: `TransitionBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
   - `runners/u7-bot/src/infra/bot-command-menu{,.types}.ts` — меню команд старого механизма (`/start`, `/help`, `/cancel`) публикует раннер, а не `TelegramMenu` пакета
   - `runners/u7-bot/src/legacy-ui/**` — сам старый механизм UI (D-OS-5): контроллер, story, сессии, навигация по контенту; признак — в шапке `index.ts`

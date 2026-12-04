@@ -31,7 +31,7 @@ type Next = typeof StreamNextScreenDef;
 
 type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
 
-/** Подпись исхода у завершённой записи: у каждого из трёх итогов — своя (Д-2). */
+/** Подпись исхода у завершённой записи: у каждого из трёх итогов — своя. */
 const CHOICE_NOTES: Record<ModuleOutcome, string> = {
   advanced: STREAM_NEXT_TEXTS.advanced,
   not_advanced: STREAM_NEXT_TEXTS.notAdvanced,
@@ -40,7 +40,7 @@ const CHOICE_NOTES: Record<ModuleOutcome, string> = {
 
 /**
  * Итог модуля ли статус записи: у завершённой записи статус — один из трёх
- * исходов (Д-2), у остальных — зачисление, учёба или уход. Ключи таблицы
+ * исходов, у остальных — зачисление, учёба или уход. Ключи таблицы
  * подписей и есть перечень итогов.
  */
 function isModuleOutcome(status: StudentStatus): status is ModuleOutcome {
@@ -74,7 +74,7 @@ const choose = (preference: Preference) => ({
  * модуль курса у прошедшего — из `GetModulePlaceUcDef` и `GetModuleUcDef`. Доступность действий берётся из
  * флагов данных, которые `load` выставляет по исходу (D-72): «дальше» — у
  * прошедшего, «повторить» и «не решил» — у любого завершившего. Подпись
- * исхода — из таблицы трёх итогов (Д-2), у завершённой записи она есть
+ * исхода — из таблицы трёх итогов, у завершённой записи она есть
  * всегда. Отказ
  * домена из-за сменившегося исхода перехватывается и перечитывает экран.
  * Ссылка школы в группу студентов (`GetGroupInviteUcDef`) — только после

@@ -7,10 +7,10 @@ import { APP_CODES } from '../../shared/app-codes';
  * Использование:
  * - готовая ссылка: `Routes.app.mainMenu`;
  * - параметризованная ссылка — фабрика, например:
- *     course: {
- *       wishModule: (moduleId: string) => `course:course-catalog:wish:${moduleId}`,
+ *     mentor: {
+ *       monitorStudents: (streamId: string) => `mentor:monitor:students:${streamId}`,
  *     },
- *   тогда вызов `Routes.course.wishModule(id)`.
+ *   тогда вызов `Routes.mentor.monitorStudents(id)`.
  *
  * Внутри одного контроллера сюда ничего не кладём — там `this.cb`/`this.cbFor`.
  */
@@ -28,10 +28,6 @@ export const Routes = {
       `mentor:monitor:students:${streamId}`,
     /** Список потоков ментора: обработчик в my-streams стори mentor-контроллера */
     myStreams: 'mentor:my-streams:list',
-  },
-  course: {
-    /** Запись на модуль: код кнопок `learning`, его разбирает мост `course` */
-    wishModule: (moduleId: string) => `course:course-catalog:wish:${moduleId}`,
   },
   questionnaire: {
     /** Продолжить анкету по курсу: обработчик в fill-стори questionnaire-контроллера */

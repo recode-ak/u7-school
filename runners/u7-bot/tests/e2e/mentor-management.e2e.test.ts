@@ -10,7 +10,6 @@ import {
 import { CourseBridgeController } from '../../src/bridge/course-bridge-controller';
 import { Handoffs } from '../../src/bridge/handoffs';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { LearningController } from '../../src/controllers/learning/controller';
 import { MentorController } from '../../src/controllers/mentor/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { DialogResponse } from '../../src/legacy-ui';
@@ -141,13 +140,8 @@ describe('E2E: Ментор — управление студентами', () =
   beforeAll(async () => {
     app = await createTestApp('e2e-mentor');
     const appController = new AppController(SCHOOL_GROUP_URL);
-    const learningController = new LearningController();
     const mentorController = new MentorController();
-    transport = createTestBotTransport(app, [
-      appController,
-      learningController,
-      mentorController,
-    ]);
+    transport = createTestBotTransport(app, [appController, mentorController]);
     mentor = await app.userByTelegramId(1004);
     tgId = mentor.user.view().telegramId;
   });
@@ -414,7 +408,6 @@ describe('E2E: инструменты ментора — экранные вет
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL),
       new CourseBridgeController(new Handoffs()),
-      new LearningController(),
       new MentorController(),
     ]);
   });

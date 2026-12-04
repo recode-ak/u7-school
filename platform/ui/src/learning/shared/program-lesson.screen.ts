@@ -33,7 +33,7 @@ import { StreamProgramScreenDef } from './stream-program.screen';
  * Урок программы: шаги урока списком и кнопками доступных шагов, место в
  * проекте и листание уроков. Заголовки шагов — из `GetStreamLessonStepsUcDef`
  * (гостю UC отказывает), статусы — из дерева (DOM-18); закрытый шаг не
- * открывается. Живой записи — ещё «К текущему шагу» (Р3-2).
+ * открывается. Живой записи — ещё «К текущему шагу».
  */
 export const ProgramLessonScreenDef = ScreenDef.define({
   name: 'programLesson',
