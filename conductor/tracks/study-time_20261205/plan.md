@@ -41,7 +41,7 @@
 
 **Приёмка:** базовая линия в `summary.md`; путь `dmg-ux` принят; ответы согласования — в брифе; тесты агрегата и Job по сценариям red зелёные; тест Job — загружаются только записи с открытым занятием (новый запрос, не `findStudying`); каждый вызов `completeStep` проходит проверку открытого занятия; `students.json` фикстур читается без поля `sessions`; аудит без блокеров; удаления тестов — строками TST-08; гейт зелёный. Закрывает критерии spec 1 (домен), 2, 6.
 
-## Фаза 2: Время шага и миграция
+## Фаза 2: Время шага и миграция [checkpoint: b9aa5cc]
 
 > **Выкатки из `main` нет до конца Ф4** (ревью и аудит Ф1): с Ф1 `completeStep` требует открытого занятия, а кнопки «Начать занятие» в боте до Ф4 нет — «✅ Выполнено» у всех дал бы `SESSION_REQUIRED`. Ни релиза, ни хотфикса из `main`; хотфикс — веткой от тега `v0.9.0`.
 
@@ -51,7 +51,7 @@
 - [x] Task: Реализация (flash): `StudentProgressDqs` без `completedAt − issuedAt`; `scripts/migrate-study-sessions.ts` по образцу `update-stream-snapshot.ts` — предпросмотр → подтверждение → применение через агрегат и репозиторий модуля, не правкой JSON `4b10cdd`
 - [x] Task: Данные (`dmg-data-keeper` flash): прогон на `data/fixtures` и копии формата, чтение старых записей, путь миграции, бэкап; живые данные не трогает `4b10cdd`
 - [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `4b10cdd`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Время шага и миграция' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Время шага и миграция' (Protocol in workflow.md) `b9aa5cc`
 
 **Приёмка:** тесты DQS и миграции зелёные; `grep -n "completedAt - \|completedAt −" platform/domain/src/stream/student-progress.dqs.ts` пуст; `--dry-run` на копии фикстур (в фикстурах нет `NUR_UUID`) печатает число записей и занятий, `git status data/` чист; отчёт `dmg-data-keeper` — в `slices/`; гейт зелёный. Закрывает критерии 3, 5 (без прода).
 
