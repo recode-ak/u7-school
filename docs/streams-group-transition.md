@@ -9,7 +9,7 @@
 ## Порядок
 
 1. До выкатки: сверка списка менторов и организаторов с Нурболатом.
-2. До выкатки: новая ссылка группы студентов с заявкой; права бота чтением.
+2. До выкатки: настройка группы (темы, история, права бота), новая ссылка с заявкой — не основная; права бота чтением.
 3. Остановка бота, защищённый снимок `before-migration`, копия окружения, контроль данных.
 4. Код нового тега без запуска — скрипт миграции есть только в нём.
 5. Сухой прогон миграции и оценка выпускников — только числа.
@@ -38,9 +38,9 @@ console.log({ listInTag: mentors.length, roleMentor: role.length, roleNotInList:
 
 `roleNotInList` и `envNotInList` больше нуля — показать Нурболату и ждать решения: дописать список новым тегом или принять потерю прав.
 
-## 2. Ссылка с заявкой и права бота
+## 2. Настройка группы, ссылка с заявкой и права бота
 
-Ссылку создаёт Нурболат в группе студентов: «Пригласительные ссылки» → новая ссылка → «Одобрение администратором». Её значение он сам вписывает на шаге 7. Группа — форум, темы включены.
+Группу настраивает Нурболат в Telegram (агент только проверяет чтением ниже): (1) «Управление → Темы» включены — группа форум; (2) «История чата для новых участников: видна» — новичок видит приветствие темы, Bot API этого не включает; (3) бот — администратор: темы, удаление сообщений, блокировка, пригласительные ссылки (без последнего Telegram не присылает боту заявки); (4) **новая** ссылка «Пригласительные ссылки → Создать новую ссылку → Одобрение администратором», без срока и лимита — её значение Нурболат сам вписывает на шаге 7. **Не основная ссылка** (Primary link): у неё одобрения нет, по ней входят сразу, и бот видит вход лишь постфактум как «участник без основания». Срок не ставится: «👥 Войти в группу» выдаёт ссылку всем, после срока она мертва. Основную ссылку можно сбросить («⋮ → Отозвать»). Пункты 1–2 бот сам проверяет при запуске и раз в сутки — лог и уведомление организаторам.
 
 Права бота — чтением, ничего не меняя. Токен берётся из файла окружения и не попадает ни в историю shell, ни в аргументы процесса:
 
@@ -50,10 +50,10 @@ const api = (method, body) => fetch(`https://api.telegram.org/bot${process.env.B
 const chat_id = Number(process.env.STUDENT_GROUP_ID);
 const m = await api("getChatMember", { chat_id, user_id: (await api("getMe", {})).id });
 const c = await api("getChat", { chat_id });
-console.log({ status: m?.status, manage_topics: m?.can_manage_topics, delete_messages: m?.can_delete_messages, restrict_members: m?.can_restrict_members, invite_users: m?.can_invite_users, is_forum: c?.is_forum });'
+console.log({ status: m?.status, manage_topics: m?.can_manage_topics, delete_messages: m?.can_delete_messages, restrict_members: m?.can_restrict_members, invite_users: m?.can_invite_users, is_forum: c?.is_forum, history_visible: c?.has_visible_history });'
 ```
 
-Нужно: `status: administrator`, `manage_topics`, `delete_messages` (удаление темы), `restrict_members` (исключение из группы), `invite_users` (одобрение заявки), `is_forum: true`.
+Нужно: `status: administrator`, `manage_topics`, `delete_messages` (удаление темы), `restrict_members` (исключение из группы), `invite_users` (одобрение заявки), `is_forum: true`, `history_visible: true`.
 
 Служебные темы прода бот не трогает (id — в разделе «Служебные темы сейчас» [schools-system.md](../conductor/roadmap/schools-system.md)): удаляет и переименовывает только темы, которые создал сам для потоков.
 
