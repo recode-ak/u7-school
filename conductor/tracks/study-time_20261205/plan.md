@@ -27,23 +27,25 @@
 
 ## Фаза 1: UX и домен занятия
 
-- [x] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.14.2` / `dmg-core` `0.11.1`; числа — в `summary.md`
-- [x] Task: Путь человека (`dmg-ux` Sonnet) — «Начал / Закончил», кнопки ФР-1…ФР-12, напоминания и возврат по `docs/ux.md`; результат — `slices/f1-ux.md`; приёмка — Opus, расхождения с spec — Нурболату
-- [x] Task: s0 (flash) — вызовы `completeStep` / `creditStep` (`StepCompletionDcs`, UC, экран, тесты), `findStudying` и репозиторий записей, места, читающие `steps[].completedAt` и `lastActivityAt`, тесты состава `StudentErrors` / `StudentEvents`, поведение `scheduled-job-runner` при перекрытии `interval`
-- [x] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`) — состав занятия, UC, ошибки, три события, Job и запрос «записи с открытым занятием», метод «восстановить занятия» для миграции; приёмка — Opus
-- [x] Task: **Согласование Нурболата** (одним пакетом, без таймаута): состав записи занятия (необратим после миграции), имена статусов закрытия, тексты ошибок
-- [ ] Task: Red (`dmg-test-designer` Sonnet `high`, подставное время): таймеры 45 / 55 / 60; «Продолжаю» сбрасывает; «Вернуть» — 3 ч, только автозакрытое, без нового занятия; `completeStep` без занятия — отказ; последний шаг закрывает занятие; уход и снятие закрывают; открытое — одно; старые записи читаются (D-36); напоминание — один раз на порог; `lastActivityAt` учитывает занятие; `creditStep` занятия не требует; Job читает только открытые
-- [ ] Task: Реализация — форма агрегата — Opus; Def, UC, бэкенд, репозиторий, Job — flash (`dmg-domain-author`, `dmg-api-author`); константа таймера в `stream`, снимок `idleMinutes` в занятии
-- [ ] Task: Тесты затронутых модулей — пересмотр по TST-08: фикстуры и тест-киты начинают занятие перед `completeStep` (`student.ar`, `step-completion.dcs`, `stream.module.student`, `complete-step.uc`, `u7-app.student`, `learning-world.test-kit`, `StreamMembersDqs`); e2e — только чтобы гейт был зелёным, переписка сценариев — Ф4
-- [ ] Task: Аудит (`dmg-security-auditor` Opus): UC занятия — только своя живая запись, «Вернуть» по чужому и устаревшему занятию, Job
-- [ ] Task: Ревью (`dmg-reviewer` Opus `high`); правки — flash
+- [x] Task: Базовая линия — `bun run check`, `CI=true bun test` (тесты, снимки), `bun run graph` (узлы, рёбра), версии `dmg-ui` `0.14.2` / `dmg-core` `0.11.1`; числа — в `summary.md` `cbf576d`
+- [x] Task: Путь человека (`dmg-ux` Sonnet) — «Начал / Закончил», кнопки ФР-1…ФР-12, напоминания и возврат по `docs/ux.md`; результат — `slices/f1-ux.md`; приёмка — Opus, расхождения с spec — Нурболату `b48ec91`
+- [x] Task: s0 (flash) — вызовы `completeStep` / `creditStep` (`StepCompletionDcs`, UC, экран, тесты), `findStudying` и репозиторий записей, места, читающие `steps[].completedAt` и `lastActivityAt`, тесты состава `StudentErrors` / `StudentEvents`, поведение `scheduled-job-runner` при перекрытии `interval` `b48ec91`
+- [x] Task: Бриф Ф1 (`dmg-tech-lead` Sonnet `high`) — состав занятия, UC, ошибки, три события, Job и запрос «записи с открытым занятием», метод «восстановить занятия» для миграции; приёмка — Opus `716a4e4`
+- [x] Task: **Согласование Нурболата** (одним пакетом, без таймаута): состав записи занятия (необратим после миграции), имена статусов закрытия, тексты ошибок `716a4e4`
+- [x] Task: Red (`dmg-test-designer` Sonnet `high`, подставное время): таймеры 45 / 55 / 60; «Продолжаю» сбрасывает; «Вернуть» — 3 ч, только автозакрытое, без нового занятия; `completeStep` без занятия — отказ; последний шаг закрывает занятие; уход и снятие закрывают; открытое — одно; старые записи читаются (D-36); напоминание — один раз на порог; `lastActivityAt` учитывает занятие; `creditStep` занятия не требует; Job читает только открытые `cebd7a9`
+- [x] Task: Реализация — форма агрегата — Opus; Def, UC, бэкенд, репозиторий, Job — flash (`dmg-domain-author`, `dmg-api-author`); константа таймера в `stream`, снимок `idleMinutes` в занятии `cebd7a9`
+- [x] Task: Тесты затронутых модулей — пересмотр по TST-08: фикстуры и тест-киты начинают занятие перед `completeStep` (`student.ar`, `step-completion.dcs`, `stream.module.student`, `complete-step.uc`, `u7-app.student`, `learning-world.test-kit`, `StreamMembersDqs`); e2e — только чтобы гейт был зелёным, переписка сценариев — Ф4 `cebd7a9`
+- [x] Task: Аудит (`dmg-security-auditor` Opus): UC занятия — только своя живая запись, «Вернуть» по чужому и устаревшему занятию, Job `cebd7a9`
+- [x] Task: Ревью (`dmg-reviewer` Opus `high`); правки — flash `cebd7a9`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: UX и домен занятия' (Protocol in workflow.md)
 
 **Приёмка:** базовая линия в `summary.md`; путь `dmg-ux` принят; ответы согласования — в брифе; тесты агрегата и Job по сценариям red зелёные; тест Job — загружаются только записи с открытым занятием (новый запрос, не `findStudying`); каждый вызов `completeStep` проходит проверку открытого занятия; `students.json` фикстур читается без поля `sessions`; аудит без блокеров; удаления тестов — строками TST-08; гейт зелёный. Закрывает критерии spec 1 (домен), 2, 6.
 
 ## Фаза 2: Время шага и миграция
 
-- [ ] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet) — формула Р-6, доля Р-8, число занятий в карточке, скрипт Р-7; приёмка — Opus
+> **Выкатки из `main` нет до конца Ф4** (ревью и аудит Ф1): с Ф1 `completeStep` требует открытого занятия, а кнопки «Начать занятие» в боте до Ф4 нет — «✅ Выполнено» у всех дал бы `SESSION_REQUIRED`. Ни релиза, ни хотфикса из `main`; хотфикс — веткой от тега `v0.9.0`.
+
+- [ ] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet) — формула Р-6, доля Р-8, число занятий в карточке, скрипт Р-7; приёмка — Opus. Учесть из Ф1: миграция разбирает каждую запись схемой `StudentArDef.state` до записи (`v.check` занятия — битая запись делает нечитаемым весь `students.json`), перед применением — `bun run backup`; флаг `returned` (возврат засчитывает перерыв до 4 ч — накрутка времени) — учесть в DQS или сознательно принять
 - [ ] Task: Red DQS (`dmg-test-designer` Sonnet `high`, `student-progress.dqs.test.ts`): пересечение «выдан → завершён» с занятиями; возвращённое — целиком; ночь вне занятия не засчитывается; ожидание старта потока не засчитывается; `content_sync` — не время; «восстановлено» не входит в долю незакрытых
 - [ ] Task: Red миграции (`dmg-test-designer` Sonnet): разрыв > 60 мин — новое занятие; начало — первое «Выполнено» минус медиана внутри занятий (нет — 10 мин); `content_sync` занятий не образует; запись с занятиями пропускается; повторный запуск — без изменений; `--dry-run` ничего не пишет
 - [ ] Task: Реализация (flash): `StudentProgressDqs` без `completedAt − issuedAt`; `scripts/migrate-study-sessions.ts` по образцу `update-stream-snapshot.ts` — предпросмотр → подтверждение → применение через агрегат и репозиторий модуля, не правкой JSON
@@ -74,8 +76,8 @@
 - [ ] Task: s0 (flash) — экраны и коды `study-hub`, `program-step`, `step-done`, `study-progress`, виды `frontend/learning/chat`, `study-stalled.notification.ts` (образец), меню команд `bot-command-menu.ts` и путь команды до моста `learning`, e2e `study-outcome`, `streams-inactivity`, `study-hub`, `learning-step`
 - [ ] Task: Бриф Ф4 (`dmg-tech-lead` Sonnet `high`) — состояния хаба и шага именованными примерами, правило выбора в `description` (Р-15 `learning-dmg-ui`), три уведомления с действиями, итог занятия, «Мой прогресс», `/study`; приёмка — Opus
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`): хаб — нет занятия / идёт / автозакрыто с окном возврата; шаг — в занятии / без занятия / не текущий; «шаг завершён» — урок, проект; итог занятия; «Мой прогресс» — число занятий и доля незакрытых; уведомления — напоминание 15 и 5, закрытие с «Вернуть»; устаревшая кнопка — понятный отказ; `/study` в меню и открывает хаб
-- [ ] Task: Реализация (`dmg-ui-author` flash): экраны и коды, действия занятия, три `NotificationDef` с действиями, итог, «Мой прогресс», `/study`; снимки
-- [ ] Task: e2e (Sonnet): переписка сценариев на занятия — `study-outcome`, `streams-inactivity`, `study-hub`, `learning-step`; тесты удалённых кнопок — по TST-08
+- [ ] Task: Реализация (`dmg-ui-author` flash): экраны и коды, действия занятия, три `NotificationDef` с действиями, итог, «Мой прогресс», `/study`; снимки; `visible: true` у четырёх UC занятия (в Ф1 — `false`, UI-11); уведомления учёбы — в UI-модуле `streams` (s0 Ф1 § 9 п. 3), если бриф Ф4 не решит иначе
+- [ ] Task: e2e (Sonnet): переписка сценариев на занятия — `study-outcome`, `streams-inactivity`, `study-hub`, `learning-step`; удалить мост `beginSession` (Ф1); тесты удалённых кнопок — по TST-08
 - [ ] Task: Аудит (`dmg-security-auditor` Opus): кнопки уведомлений — чужое и устаревшее занятие; ревью (`dmg-reviewer` Opus `high`); правки — flash
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: UI learning и уведомления' (Protocol in workflow.md)
 
