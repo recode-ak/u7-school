@@ -60,7 +60,7 @@
 Репо `~/dev/tools/dmg/dmg-ui`, порядок — [platform-edit.md](../../architecture/platform-edit.md); вход пакета — его `llms.txt`.
 
 - [x] Task: s0 (flash) — `NotificationDef` и `NotificationCode`, доставка уведомления в канале Telegram (сообщение, кнопки ссылок, callback), вызов UC из действия экрана (Caller, перепроверка D-UI-29, `catches`), граф уведомлений (`ui-nodes`, `ui-edges`), правила формы, пример `task-assigned` `945a86e`
-- [ ] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high`) — форма действия уведомления (UC, вход из `data`/`payload`, ответ — текст или экран, отказ по `catches`), каналонезависимое ядро (порты D-UI-56/143; в черновике плана ошибочно D-UI-100 — s0 § 11), Telegram, граф, правило формы; черновик решения `D-UI-<n>` (номер — по `numbering.md`); приёмка — Opus
+- [x] Task: Бриф Ф3 (`dmg-tech-lead` Sonnet `high`) — форма действия уведомления (UC, вход из `data`/`payload`, ответ — текст или экран, отказ по `catches`), каналонезависимое ядро (порты D-UI-56/143; в черновике плана ошибочно D-UI-100 — s0 § 11), Telegram, граф, правило формы; черновик решения `D-UI-<n>` (номер — по `numbering.md`); приёмка — Opus `8eb59f8`
 - [ ] Task: **Согласование Нурболата**: решение пакета `D-UI-<n>` — текст до коммита
 - [ ] Task: Red (`dmg-test-designer` Sonnet `high`, в репо пакета): действие уведомления вызывает UC от имени получателя; чужой получатель и устаревший вызов — отказ с текстом; кнопки на сообщении; рёбра графа; правило формы ловит действие без `uc`; пример и снимок
 - [ ] Task: Реализация (`dmg-ui-author` Opus): ядро, канал Telegram, граф, правило, пример в `packages/example`, гайд `story-screen-notification.md`, `decisions.md`; `bun run check` и `bun run smoke` пакета зелёные; коммит в репо пакета
