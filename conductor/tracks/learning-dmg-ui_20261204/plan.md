@@ -97,16 +97,16 @@
 
 ## Фаза 7: Мост, удаление, пакет, итог
 
-- [ ] Task: s0 (flash) — таблица TST-08 по удаляемым тестам, сессии `data/bot` с якорями `learning`
-- [ ] Task: Бриф Ф7 (`dmg-tech-lead` Sonnet `high`); приёмка — Opus
-- [ ] Task: Мост (`dmg-test-designer` Sonnet → `dmg-ui-author` flash): мост-контроллер `learning` — старые коды `learning:*` → ближайший экран, `/link`; e2e моста
-- [ ] Task: Совместимость данных (`dmg-data-keeper` flash): сессии `data/bot`, снимки `data/conversations/` — без записи
-- [ ] Task: Удаление (`migrator` flash): `controllers/learning`, `LearningController` в `create-ui-app.ts`, `Routes` учёбы, `ui-spec.md`; тесты — по таблице, строка на удаление
-- [ ] Task: Пакет `dmg-ui` (Р-14, `platform-edit.md`): правило читаемости графа в процессе пакета — текст согласовать с Нурболатом до коммита; ссылка у ролей проекта; вывод о правках `dmg-core`/`dmg-ui`; находки о логике экрана — в заготовку `roadmap/ui-screen-logic.md` (Р-15, правок пакета нет)
-- [ ] Task: Документы (`documentarian` flash, сверка Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, концепция завершения в `platform/domain/docs/`, `bot-controller.md`, `content-nav.md`, `deepseek.md`, `deferred-features.md`
-- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
-- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии (категории красных), `check`, `arch:check`, `dmg:check`, `graph`
-- [ ] Task: `summary.md` (Opus) — «было → стало», «чего мост не воспроизводит», TST-08, расход моделей, решения по данным исходов, вывод Р-14/Р-15, чек-лист ручной проверки на тестовом мире
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Мост, удаление, пакет, итог' (Protocol in workflow.md)
+- [x] Task: s0 (flash) — таблица TST-08 по удаляемым тестам, сессии `data/bot` с якорями `learning`
+- [x] Task: Бриф Ф7 (`dmg-tech-lead` Sonnet `high`); приёмка — Opus
+- [x] Task: Мост (`dmg-test-designer` Sonnet → `dmg-ui-author` flash): мост-контроллер `learning` — старые коды `learning:*` → ближайший экран, `/link`; e2e моста
+- [x] Task: Совместимость данных (`dmg-data-keeper` flash): сессии `data/bot`, снимки `data/conversations/` — без записи
+- [x] Task: Удаление (`migrator` flash): `controllers/learning`, `LearningController` в `create-ui-app.ts`, `Routes` учёбы, `ui-spec.md`; тесты — по таблице, строка на удаление
+- [x] Task: Пакет `dmg-ui` (Р-14, `platform-edit.md`): правило читаемости графа в процессе пакета — текст согласовать с Нурболатом до коммита; ссылка у ролей проекта; вывод о правках `dmg-core`/`dmg-ui`; находки о логике экрана — в заготовку `roadmap/ui-screen-logic.md` (Р-15, правок пакета нет)
+- [x] Task: Документы (`documentarian` flash, сверка Opus): `controllers-transition.md`, `controller-to-dmg-ui.md`, концепция завершения в `platform/domain/docs/`, `bot-controller.md`, `content-nav.md`, `deepseek.md`, `deferred-features.md`
+- [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [x] Task: Финальный гейт — `CI=true bun test` против базовой линии (категории красных), `check`, `arch:check`, `dmg:check`, `graph`
+- [x] Task: `summary.md` (Opus) — «было → стало», «чего мост не воспроизводит», TST-08, расход моделей, решения по данным исходов, вывод Р-14/Р-15, чек-лист ручной проверки на тестовом мире
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: Мост, удаление, пакет, итог' (Protocol in workflow.md)
 
 **Приёмка:** `grep -rn "controllers/learning\|LearningController" --include=*.ts . | grep -v node_modules` пуст; e2e «старая кнопка → экран» зелёный; падение числа тестов объяснено строками TST-08; данные не записывались; правило в пакете согласовано; находки Р-15 — в заготовке; финальный гейт зелёный. Закрывает критерии 1, 7, 8, 9, 10.
