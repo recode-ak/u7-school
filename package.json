@@ -1,6 +1,6 @@
 {
   "name": "u7-school",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "module": "index.ts",
   "dependencies": {
     "@valibot/to-json-schema": "^1.7.1",
