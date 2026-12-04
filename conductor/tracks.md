@@ -45,5 +45,5 @@
 
 ---
 
-- [ ] **Track: Контроллер `learning` на `dmg-ui` и переделка завершения модуля**
+- [~] **Track: Контроллер `learning` на `dmg-ui` и переделка завершения модуля**
 *Link: [./tracks/learning-dmg-ui_20261204/](./tracks/learning-dmg-ui_20261204/)*
