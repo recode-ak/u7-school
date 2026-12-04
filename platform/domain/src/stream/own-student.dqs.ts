@@ -3,10 +3,11 @@ import type { StudentAr } from './student/student.ar';
 
 /**
  * DQS «своя запись в потоке» (D-40, API-01): единственное место выбора записи
- * пользователя в потоке — самая новая по `enrolledAt`. Записи пользователя уже
- * отобраны вызывающим (`findByUser`), статус не важен: у потока бывает и
- * ушедший, и зачисленный заново. Её спрашивают выбор «что дальше» и чтение
- * для карточки, чтобы оба видели одну запись. Только читает (DOM-14).
+ * пользователя в потоке — самая новая по `enrolledAt` — и порядка показа всех
+ * его записей (`ordered`). Записи пользователя уже отобраны вызывающим
+ * (`findByUser`), статус не важен: у потока бывает и ушедший, и зачисленный
+ * заново. Запись в потоке спрашивают выбор «что дальше» и чтение для карточки,
+ * чтобы оба видели одну запись. Только читает (DOM-14).
  */
 export class OwnStudentDqs<R extends ReadonlyAr<StudentAr>> {
   constructor(private readonly records: readonly R[]) {}
@@ -24,5 +25,26 @@ export class OwnStudentDqs<R extends ReadonlyAr<StudentAr>> {
       }
     }
     return newest;
+  }
+
+  /**
+   * Все записи пользователя в порядке показа: живые (`isInProgress`) первыми,
+   * затем по `enrolledAt` убыванию (свежие сверху), при равенстве — по `uuid`
+   * (порядок не зависит от порядка входа). Брошенные и снятые включены:
+   * «мои записи» — история учёбы, а не только текущая. Только читает (DOM-14).
+   */
+  ordered(): R[] {
+    return [...this.records].sort((a, b) => {
+      const liveA = a.isInProgress();
+      const liveB = b.isInProgress();
+      if (liveA !== liveB) return liveA ? -1 : 1;
+      const first = a.view();
+      const second = b.view();
+      if (first.enrolledAt !== second.enrolledAt) {
+        return second.enrolledAt - first.enrolledAt;
+      }
+      if (first.uuid === second.uuid) return 0;
+      return first.uuid < second.uuid ? -1 : 1;
+    });
   }
 }

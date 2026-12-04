@@ -129,14 +129,21 @@ async function storedCampaigns(
   ) as Array<{ uuid: string; scopeId: string; subjectId: string }>;
 }
 
-/** Марина завершила поток: ER открывает окно, приглашения уходят субъекту и ментору. */
-const completeMarina = (app: TestApp) =>
-  completeStudent(app, {
+/**
+ * Марина завершила поток: ER открывает окно, приглашения уходят субъекту и ментору.
+ * Запись Марины в мире уже `advanced` (её читает `equivalence.test.ts`), а
+ * `completed` теперь публикуется только при первой постановке исхода —
+ * перед итогом возвращаем запись в учёбу в копии стенда.
+ */
+const completeMarina = async (app: TestApp) => {
+  await makeStudentActive(app, STUDENT_ID);
+  return completeStudent(app, {
     callerTelegramId: MENTOR_TG,
     streamId: STREAM_ID,
     studentId: STUDENT_ID,
     outcome: 'advanced',
   });
+};
 
 /** Кампания субъекта в потоке — после того как ER её создал. */
 async function campaignOf(

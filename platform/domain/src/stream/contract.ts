@@ -113,6 +113,7 @@ export {
 export { KeepAlumniUcDef } from './student/uc/keep-alumni.uc';
 export { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
+export { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
 export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 export { STUDENT_GROUP_KEY } from './student-group.const';

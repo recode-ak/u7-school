@@ -1,11 +1,13 @@
-import { allowAll, F, UseCaseDef } from 'dmg-core';
+import { F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { StudentArDef, StudentView } from '../student.ar';
 import { StudentErrors } from '../student.errors';
+import { StudentPolicy } from '../student.policy';
 
 /**
  * Запись студента пользователя: сначала живая (учится или зачислен), иначе
- * первая с исходом. `allowAll`: как в legacy, проверок нет.
+ * первая с исходом. Читает её сам пользователь или администратор
+ * (`canReadActive`): чужую запись по `userId` не отдать.
  */
 export const GetStudentByUserUcDef = UseCaseDef.define({
   name: 'getStudentByUser',
@@ -15,7 +17,7 @@ export const GetStudentByUserUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StudentArDef,
   callers: ['user'],
-  policy: allowAll,
+  policy: StudentPolicy.rules.canReadActive,
   input: v.object({ userId: F.uuid('пользователя') }),
   output: StudentView,
   errors: [StudentErrors.NOT_FOUND],

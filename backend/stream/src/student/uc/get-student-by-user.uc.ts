@@ -3,32 +3,35 @@ import {
   type StreamModuleDef,
   StudentErrors,
 } from '@u7-scl/domain/stream';
-import { type Identified, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import {
   type ParsedInputOf,
   type UnitOfWork,
   UseCaseFromDef,
 } from 'dmg-core/app';
-import type { StreamDeps } from '../../stream.module';
+import type { StreamDeps, StreamUser } from '../../stream.module';
 
 type Input = ParsedInputOf<typeof GetStudentByUserUcDef>;
 
-/** Живая запись пользователя, иначе первая с исходом. */
+type Loaded = { readonly userId: string };
+
+/** Живая запись пользователя, иначе первая с исходом; чужой — `ACCESS_DENIED`. */
 export class GetStudentByUserUc extends UseCaseFromDef<
   typeof GetStudentByUserUcDef,
   StreamDeps,
-  undefined,
-  Identified
+  Loaded,
+  StreamUser
 > {
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(GetStudentByUserUcDef, deps, module);
   }
 
-  protected async load() {
-    return ok(undefined);
+  /** Загруженное — контекст Policy `canReadActive`: чью запись спрашивают. */
+  protected async load({ userId }: Input) {
+    return ok({ userId });
   }
 
-  protected async execute({ userId }: Input, _: undefined, __: UnitOfWork) {
+  protected async execute({ userId }: Input, _: Loaded, __: UnitOfWork) {
     const students = await this.resolve.students.findByUser(userId);
     const found =
       students.find((s) => s.isInProgress()) ??

@@ -26,8 +26,11 @@ describe('BotOnlyCommands: команды, чей эффект в Telegram де�
   });
 
   test('completeStudent — через реакцию домена: приглашение peer-review доставляет бот', () => {
+    // UC публикует и выбор «что дальше» (`nextPreferenceChosen`), а его первым
+    // забирает реакция сообщества группы студентов — её эффект тоже только у бота.
+    // Смысл проверки — «команда только для бота» — цел.
     expect(commands.botEventOf(uc(StreamModuleDef, 'completeStudent'))).toBe(
-      'peer-review.review-campaign.created',
+      'stream.student.nextPreferenceChosen',
     );
   });
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
-import { completeStudent } from '../helpers/student-fate';
+import { completeStudent, makeStudentActive } from '../helpers/student-fate';
 import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
 import {
@@ -89,8 +89,14 @@ async function reviewsBy(
   return rows.filter((row) => row.authorId === authorId);
 }
 
-/** Марина завершила поток: ER открывает окно, приглашения уходят ей и ментору. */
+/**
+ * Марина завершила поток: ER открывает окно, приглашения уходят ей и ментору.
+ * Запись Марины в мире уже `advanced` (её читает `equivalence.test.ts`), а
+ * `completed` теперь публикуется только при первой постановке исхода —
+ * перед итогом возвращаем запись в учёбу в копии стенда.
+ */
 async function completeMarina(world: BridgeWorld): Promise<void> {
+  await makeStudentActive(world.app, STUDENT_ID);
   await completeStudent(world.app, {
     callerTelegramId: MENTOR_TG,
     streamId: STREAM_ID,
@@ -514,6 +520,9 @@ describe('хаб на две страницы (ФР-2)', () => {
     // В мире уже есть отзывы ментора — считаем только новый.
     const before = await reviewsBy(world.app, MENTOR_USER_ID);
     for (const studentId of STUDENT_IDS) {
+      // Записи мира уже `advanced`, а `completed` публикуется только при первой
+      // постановке исхода: возвращаем запись в учёбу в копии стенда.
+      await makeStudentActive(world.app, studentId);
       await completeStudent(world.app, {
         callerTelegramId: MENTOR_TG,
         streamId: STREAM_ID,

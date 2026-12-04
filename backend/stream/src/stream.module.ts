@@ -68,6 +68,7 @@ import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
 import { KeepAlumniUc } from './student/uc/keep-alumni.uc';
 import { ListAlumniReviewUc } from './student/uc/list-alumni-review.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
+import { ListOwnStudentsUc } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
 import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
 import type { StreamTopicsPort } from './topics/stream-topics.types';
@@ -160,6 +161,7 @@ export const streamMap = {
     listGroupExclusions: ListGroupExclusionsUc,
     setNextPreference: SetNextPreferenceUc,
     getStudentInStream: GetStudentInStreamUc,
+    listOwnStudents: ListOwnStudentsUc,
     getEnrollmentAttempts: GetEnrollmentAttemptsUc,
     listAlumniReview: ListAlumniReviewUc,
     dismissAlumni: DismissAlumniUc,

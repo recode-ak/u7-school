@@ -152,7 +152,7 @@ const OUTCOME_PAIRS = OUTCOMES.flatMap((from) =>
 );
 
 describe('StudentAr.complete', () => {
-  it.each(OUTCOMES)(
+  it.each([...OUTCOMES])(
     'из active с исходом %s — Ok, nextPreference undecided, первая постановка публикует completed',
     (outcome) => {
       const ar = restore('active');

@@ -92,11 +92,13 @@ describe('E2E: адресные уведомления stories («Курс за�
         testTrace(),
       ),
     );
+    // Читает сам студент: `getStudentByUser` — только своя запись или админ
+    // (`canReadActive`), ментор чужую по `userId` не получит.
     const record = expectOk(
       await app.apiApp.dispatch(
         StreamModuleDef,
         GetStudentByUserUcDef.command({ userId: studentAdvanced.user.uuid }),
-        mentor,
+        studentAdvanced,
         testTrace(),
       ),
     );
@@ -141,7 +143,7 @@ describe('E2E: адресные уведомления stories («Курс за�
       await app.apiApp.dispatch(
         StreamModuleDef,
         GetStudentByUserUcDef.command({ userId: studentActive.user.uuid }),
-        mentor,
+        studentActive,
         testTrace(),
       ),
     );
@@ -289,7 +291,7 @@ describe('E2E: адресные уведомления stories («Курс за�
       await app.apiApp.dispatch(
         StreamModuleDef,
         GetStudentByUserUcDef.command({ userId: studentAdvanced.user.uuid }),
-        mentor,
+        studentAdvanced,
         testTrace(),
       ),
     );
