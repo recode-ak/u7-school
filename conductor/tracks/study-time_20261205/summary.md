@@ -35,6 +35,11 @@
 | Ф3 выжимка s0 | `migrator` flash | принята (`slices/f3-s0.md`): 195 строк; пути «уведомление → command UC» нет (маршруты уведомителя — только `reads`, `ServerCalls` отвергает command по `eventId`), UI-10 запрещает ребро, кнопке нужен новый вид записи `RefTable`; D-UI-100 в spec — не про каналонезависимость (это D-UI-56/143); свободен D-UI-147, UI-42; 61 ход, hit 98%, $0.085, 2,5 мин |
 | Ф3 бриф | `dmg-tech-lead` Sonnet `high` | принят (`slices/f3.md`): 12 решений, 20 red-сценариев, черновик D-UI-147; узел `notificationAction` (рёбра `invokes`/`catches`, UI-10 цел), вход — из payload, вызывающий — человек сессии, ответ — тост `reply`; нашёл красную базу пакета (константы версий `0.14.1`) → `dmg-ui` `8f7d0cc`; приёмка — 6 уточнений; ≈339k токенов, 14 мин |
 | Ф3 red | `dmg-test-designer` Sonnet `high` | принят: 48 новых тестов, 54 красных по сценариям 1–19 (20 — покрыт историями), удалений нет; эскалаций нет; ≈424k токенов, 17 мин |
+| Ф3 реализация | `dmg-ui-author` Opus | принята: `bun run check` пакета зелёный — 7719 pass (база 7671 + 48 red), снимки не тронуты, red-тесты не менялись; граф примера 76/101 → 77/103; эскалаций нет; 2 сомнения (`UC_VIEW.input` обязательный, перечень «Добавлено» D-UI-147) → ревью; `smoke` по ветке — ok; коммит на ветке `feat/notification-actions` (`485097a`) до согласования D-UI-147; ≈252k токенов, 8,5 мин |
+| Ф3 аудит | `dmg-security-auditor` Opus | блокеров нет; 1 «нужно» — вход действия недоверен (маршрут сессии открыт и странице): фраза в гайд и D-UI-147, DEBT-UI-68, вводная Ф4; 3 «можно» — `Object.hasOwn` для имени действия, подписи до записи в таблицу, `F.sensitive` во входе записи `notice` (вопрос чувствительности — Нурболату, в Ф4 не касается) |
+| Ф3 ревью | `dmg-reviewer` Opus `high` | блокеров нет; 1 major (TST-08: тест транспорта UC — чужое правило), 11 minor (дубли тестов, `actionInputs` → метод `NotificationAction` и один раз на событие, тип-двойник `NoticeAction`, перечень «Добавлено/Сломано» D-UI-147), 1 question (абзац README — на шаг релиза); `UC_VIEW.input` обязательный — оставить (вид `useCase` `dmg-core` строгий); ≈190k токенов, 5 мин |
+| Ф3 правки ревью и аудита | `dmg-ui-author` Sonnet | приняты с первого круга: 17 пунктов, `inputFrom` у `NotificationAction` (без импорта `server` — клиентская сборка), 5 удалений/сужений тестов (TST-08 ниже); `check` — 7715 pass; `dmg-ui` `9e2ee08`; ≈68k токенов, 2,5 мин |
+| Ф3 документы | `documentarian` flash | блокеров нет; 3 мелочи (UI-10 в `rules.md`, формат DISC-UI-29, `UiNotificationActionProps` в «Добавлено») — правка оркестратора `dmg-ui` `3215702`; README — к шагу версии; 51 ход, hit 98%, $0.091, 3,3 мин |
 
 ## Решения без ответа
 
@@ -61,3 +66,8 @@
 | Ф2 | `student-progress.dqs.test.ts` — 4 теста `content_sync` → 1 сквозной; «карточка без занятий» | фильтр — `studyTimeOf` у Ar; `count: 0` → `StudentAr.sessionStats` |
 | Ф2 | `student-progress.dqs.test.ts` — тесты времени «`completedAt − issuedAt` без занятий» (переписаны red-шагом) | отменённое поведение (Р-6) → «шаг вне занятий не учитывается» |
 | Ф2 | `migrate-study-sessions.test.ts` — «запись с занятиями пропущена», «ничего восстанавливать — менять нечего» | пропуск → Ar и UC (`skipped`); ветка `reconstructed === 0` → «повторный запуск» |
+| Ф3 | `dmg-ui` `notification-actions.test.ts` — «сбой транспорта UC — refused SERVER_INTERNAL» | правило `UiSession` → `ui-session.test.ts:468` + «бросок самого порта» |
+| Ф3 | там же — «отказ вне catches — caught: false» | → «чужой получатель» (`ACCESS_DENIED` вне `catches`) |
+| Ф3 | `conversation-notices.test.ts` — вариант «уведомления нет в наборе» | правило ядра → `notification-actions.test.ts` |
+| Ф3 | `conversation-snapshot.test.ts` — «имена 256», «действие длиннее 256» | предел `Name` закреплён на других видах записей (TST-09) |
+| Ф3 | `notification-def.test.ts` — поля конструктора; `ui-graph-provider.test.ts` — `ArchReport`; `example-limits.test.ts` — «в пределах» | тавтология → тест «форма»; → `example-dialog.arch.test.ts`; → `chat-examples.test.ts` |
