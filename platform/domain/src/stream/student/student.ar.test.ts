@@ -210,7 +210,7 @@ describe('StudentAr.complete', () => {
     },
   );
 
-  it.each(OUTCOMES)(
+  it.each([...OUTCOMES])(
     'повтор того же исхода %s — Ok, выбор «что дальше» и completedAt не тронуты, событий нет',
     (outcome) => {
       const ar = restore(outcome, {
