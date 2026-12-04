@@ -338,6 +338,33 @@ describe('шаг программы — запись закрыта: тольк�
     expect(actionNames(screen)).not.toContain('complete');
   });
 
+  test('шаг, текущий в дереве, при закрытой записи: статус «в процессе» и stopped — «⏸ Остановился здесь»', async () => {
+    const kit = closedWorld().kit();
+
+    const screen = await open(kit, 'student', { step: 2 });
+
+    expect(screen.view().data).toMatchObject({
+      step: { status: 'current', stopped: true },
+    });
+  });
+
+  test('пройденный шаг при закрытой записи: stopped нет', async () => {
+    const kit = closedWorld().kit();
+
+    const screen = await open(kit, 'student', { step: 1 });
+
+    expect(screen.view().data).not.toHaveProperty('step.stopped');
+  });
+
+  test('текущий шаг живой записи: stopped нет — подпись «▶️ В процессе» прежняя', async () => {
+    const kit = programWorld('student').kit();
+
+    const screen = await open(kit, 'student', { step: 2 });
+
+    expect(screen.view().data).toMatchObject({ step: { status: 'current' } });
+    expect(screen.view().data).not.toHaveProperty('step.stopped');
+  });
+
   test('закрытый деревом шаг: данных нет, getStreamStep не вызывается, «К текущему шагу» нет', async () => {
     const kit = closedWorld().kit();
 

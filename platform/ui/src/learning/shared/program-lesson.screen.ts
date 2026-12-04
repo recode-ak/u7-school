@@ -13,7 +13,7 @@ import {
   ProgramLevelFields,
   ProgramOpenStepRow,
   ProgramStepRow,
-} from '../shared/program-data';
+} from './program-data';
 import {
   LESSON_INTERFACES,
   LESSON_MODULES,
@@ -25,7 +25,7 @@ import {
   PROJECT_TITLE,
   STEP_CONTRACT,
   STEP_LAYERS,
-} from '../shared/program-examples';
+} from './program-examples';
 import { ProgramStepScreenDef } from './program-step.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 

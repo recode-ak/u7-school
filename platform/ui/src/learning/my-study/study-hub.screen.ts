@@ -1,23 +1,375 @@
-import { ScreenDef } from 'dmg-ui';
+import {
+  GetStudentProgressUcDef,
+  ListOwnStudentsUcDef,
+} from '@u7-scl/domain/stream/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamCatalogScreenDef } from '../../streams/browse-streams/stream-catalog.screen';
+import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
+import {
+  ProgramCurrentStep,
+  ProgramStepProgress,
+} from '../shared/program-data';
+import { ProgramStepScreenDef } from '../shared/program-step.screen';
+import { StreamProgramScreenDef } from '../shared/stream-program.screen';
+
+/** Состояние записи в хабе: живые записи и три исхода плюс «ушёл». */
+export const StudyRecordState = v.pipe(
+  v.picklist(
+    [
+      'studying',
+      'programDone',
+      'advanced',
+      'notAdvanced',
+      'unfinished',
+      'left',
+    ],
+    'состояния записи',
+  ),
+  v.description(
+    'Состояние записи: учится, программа пройдена без итога, три исхода и «ушёл»',
+  ),
+);
+
+/** Состояние записи в хабе. */
+export type StudyRecordStateName = v.InferOutput<typeof StudyRecordState>;
+
+/** Выбранная запись хаба: поток, состояние, прогресс модуля и текущий шаг. */
+const StudyRecord = v.pipe(
+  v.object({
+    streamId: v.pipe(
+      F.uuid('потока записи'),
+      v.description('Поток записи — адрес программы модуля и карточки потока'),
+    ),
+    title: v.optional(
+      v.pipe(
+        v.string(),
+        v.description('Название потока; нет — потока в ответе не нашлось'),
+      ),
+    ),
+    state: StudyRecordState,
+    streamEnded: v.pipe(
+      v.boolean(),
+      v.description(
+        'Поток закрыт (завершён или в архиве), а итог записи уже есть',
+      ),
+    ),
+    module: v.optional(
+      v.pipe(
+        ProgramStepProgress,
+        v.description('Прогресс по шагам модуля; нет — прогресс не прочитан'),
+      ),
+    ),
+    currentStep: v.optional(
+      v.pipe(
+        ProgramCurrentStep,
+        v.description(
+          'Текущий шаг учащегося; нет — учиться некуда или запись закрыта',
+        ),
+      ),
+    ),
+  }),
+  v.description('Запись, которую показывает хаб'),
+);
+
+/** Строка списка записей: поток, готовая подпись кнопки и состояние. */
+const StudyRecordRow = v.pipe(
+  v.object({
+    streamId: v.pipe(F.uuid('потока строки списка')),
+    label: v.pipe(
+      v.string(),
+      v.description(
+        'Готовая подпись кнопки строки: значок, название потока и подпись статуса, всего до 44 знаков',
+      ),
+    ),
+    state: StudyRecordState,
+  }),
+  v.description('Строка списка записей человека'),
+);
 
 /**
- * Хаб «Моя учёба»: корень модуля `learning` без состояний и действий — делает
- * модуль разделом приложения (UI-37).
+ * Хаб учёбы «🎓 Моя учёба»: вход в учёбу человека — одна запись, список
+ * записей или «не записан». Что именно показать, решает правило из
+ * `description`; записи — ответ `listOwnStudents` как есть.
  */
 export const StudyHubScreenDef = ScreenDef.define({
   name: 'studyHub',
   label: '🎓 Моя учёба',
-  description: 'Хаб учёбы студента: пока пустой экран без данных и действий.',
-  hint: 'Твоя учёба',
-  reads: [],
-  data: v.object({}),
+  description:
+    'Хаб учёбы: что человек делает в своих записях. Запись выбирает правило по порядку: `all` — список всех потоков, где человек был студентом, брошенные и снятые тоже, и в ответе они уже идут живой первой, затем свежие сверху; `streamId` из его записей — эта запись; есть живая запись — она открывается сама, без списка; запись одна — она; записей несколько и живой нет — список; записей нет — «не записан» и «📚 Потоки». Одна строка на поток: повторная запись того же потока в списке не появляется второй строкой. Состояние записи: учится (есть текущий шаг — «Продолжить», пройденных шагов нет — «Начать»); программа пройдена, итога нет — ждёт итог ментора; итог — «пройден» / «пройден, но не освоен» / «не пройден»; к итогу добавляется «поток завершён», когда поток закрыт; ушёл — сам или снят ментором. «Продолжить» и «Начать» есть только у живой записи, у остальных — чтение: программа модуля и карточка потока. «🗂 Вся моя учёба» — когда потоков больше одного.',
+  hint: 'Твоя учёба: текущий шаг, программа модуля и твои потоки',
+  params: v.strictObject({
+    streamId: v.optional(
+      v.pipe(
+        F.uuid('потока записи'),
+        v.description(
+          'Показать запись этого потока из списка; нет — правило выбора записи',
+        ),
+      ),
+    ),
+    all: v.optional(
+      v.pipe(
+        v.boolean(),
+        v.description(
+          'Показать список всех потоков человека; нет — правило выбора записи',
+        ),
+      ),
+    ),
+  }),
+  reads: [ListOwnStudentsUcDef, GetStudentProgressUcDef],
+  data: v.object({
+    record: v.optional(
+      v.pipe(StudyRecord, v.description('Выбранная запись — режим записи')),
+    ),
+    records: v.optional(
+      v.pipe(
+        v.array(StudyRecordRow),
+        v.description(
+          'Строки списка записей — режим списка; пусто — записей нет',
+        ),
+      ),
+    ),
+    hasMany: v.pipe(
+      v.boolean(),
+      v.description(
+        'Потоков у человека больше одного — доступна «🗂 Вся моя учёба»',
+      ),
+    ),
+  }),
+  actions: {
+    start: {
+      label: '▶️ Начать учёбу',
+      description: 'Открывает текущий шаг учащегося, который ещё не начинал.',
+      hint: 'Открыть первый шаг и начать учиться',
+      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+    },
+    continue: {
+      label: '▶️ Продолжить учёбу',
+      description: 'Открывает текущий шаг учащегося, который уже прошёл шаги.',
+      hint: 'Продолжить с того шага, на котором остановился',
+      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+    },
+    toProgram: {
+      label: '📖 Программа модуля',
+      description: 'Программа модуля потока: проекты, уроки и шаги.',
+      hint: 'Посмотреть, что ещё предстоит пройти',
+      to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
+    },
+    toStream: {
+      label: '📋 Мой поток',
+      description: 'Карточка потока своей записи.',
+      hint: 'Карточка потока: что дальше, участники и отзывы',
+      to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
+    },
+    toAll: {
+      label: '🗂 Вся моя учёба',
+      description: 'Список всех записей человека, включая закрытые.',
+      hint: 'Посмотреть остальные свои потоки',
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    },
+    toStreams: {
+      label: '📚 Потоки',
+      description: 'Каталог потоков школы — записи ещё нет.',
+      hint: 'Выбрать поток и записаться на него',
+      to: (): readonly AnyScreenDef[] => [StreamCatalogScreenDef],
+    },
+    open: {
+      label: 'Открыть поток',
+      description: 'Открывает запись потока из строки списка.',
+      hint: 'Выбери поток — увидишь свою запись в нём',
+      input: v.object({ streamId: F.uuid('потока из строки списка') }),
+      row: { list: 'records', key: 'streamId', label: 'label' },
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    },
+    mainMenu: {
+      label: '↩️ Главное меню',
+      description: 'Возврат в главное меню.',
+      hint: 'Вернуться в главное меню и выбрать другой раздел',
+    },
+  },
+  exits: {
+    mainMenu: {
+      label: 'В главное меню',
+      description: 'Человек вернулся в главное меню из хаба учёбы.',
+    },
+  },
   examples: {
-    hub: {
-      label: 'Хаб учёбы',
-      description: 'Хаб без данных.',
+    studying: {
+      label: 'Учится, потоков несколько',
+      description:
+        'Живая запись открывается сразу: шаг 4 текущий, 3 шага из 5 пройдено, доступна вся учёба.',
       params: {},
-      data: {},
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'studying',
+          streamEnded: false,
+          module: { completed: 3, total: 5 },
+          currentStep: {
+            projectId: '00000000-0000-4000-8000-000000f10001',
+            lessonId: '00000000-0000-4000-8000-000000f20002',
+            stepId: '00000000-0000-4000-8000-000000f30004',
+          },
+        },
+        hasMany: true,
+      },
+    },
+    starting: {
+      label: 'Начинает учиться',
+      description:
+        'Единственная запись, ни один шаг не пройден: «Начать учёбу» ведёт на первый шаг.',
+      params: {},
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'studying',
+          streamEnded: false,
+          module: { completed: 0, total: 5 },
+          currentStep: {
+            projectId: '00000000-0000-4000-8000-000000f10001',
+            lessonId: '00000000-0000-4000-8000-000000f20001',
+            stepId: '00000000-0000-4000-8000-000000f30001',
+          },
+        },
+        hasMany: false,
+      },
+    },
+    programDone: {
+      label: 'Программа пройдена',
+      description:
+        'Все шаги модуля пройдены, итог ставит ментор: продолжать нечего, программа и поток доступны.',
+      params: {},
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'programDone',
+          streamEnded: false,
+          module: { completed: 5, total: 5 },
+        },
+        hasMany: false,
+      },
+    },
+    advanced: {
+      label: 'Модуль пройден',
+      description:
+        'Итог «пройден», поток ещё идёт: ни продолжать, ни начинать нечего.',
+      params: {},
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'advanced',
+          streamEnded: false,
+          module: { completed: 5, total: 5 },
+        },
+        hasMany: false,
+      },
+    },
+    notAdvanced: {
+      label: 'Модуль пройден, но не освоен',
+      description:
+        'Запись открыта адресом среди нескольких: итог «пройден, но не освоен», 4 шага из 5.',
+      params: { streamId: '00000000-0000-4000-8000-0000000b0002' },
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0002',
+          title: 'Основы JavaScript — лето',
+          state: 'notAdvanced',
+          streamEnded: false,
+          module: { completed: 4, total: 5 },
+        },
+        hasMany: true,
+      },
+    },
+    unfinished: {
+      label: 'Модуль не пройден',
+      description:
+        'Запись открыта адресом среди нескольких: итог «не пройден», 2 шага из 5.',
+      params: { streamId: '00000000-0000-4000-8000-0000000b0002' },
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0002',
+          title: 'Основы JavaScript — лето',
+          state: 'unfinished',
+          streamEnded: false,
+          module: { completed: 2, total: 5 },
+        },
+        hasMany: true,
+      },
+    },
+    streamEnded: {
+      label: 'Поток завершён',
+      description:
+        'Итог «пройден», а поток уже завершён: к состоянию добавляется «поток завершён».',
+      params: {},
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'advanced',
+          streamEnded: true,
+          module: { completed: 5, total: 5 },
+        },
+        hasMany: false,
+      },
+    },
+    left: {
+      label: 'Ушёл из потока',
+      description:
+        'Запись «ушёл» открыта адресом из списка: ни продолжать, ни начинать нечего, программа и поток читаются.',
+      params: { streamId: '00000000-0000-4000-8000-0000000b0002' },
+      data: {
+        record: {
+          streamId: '00000000-0000-4000-8000-0000000b0002',
+          title: 'Основы JavaScript — лето',
+          state: 'left',
+          streamEnded: false,
+          module: { completed: 1, total: 5 },
+        },
+        hasMany: true,
+      },
+    },
+    all: {
+      label: 'Вся учёба',
+      description:
+        'Список записей в порядке ответа домена: учится, пройден, не пройден, ушёл.',
+      params: { all: true },
+      data: {
+        records: [
+          {
+            streamId: '00000000-0000-4000-8000-0000000b0001',
+            label: '▶️ Fullstack JavaScript — осень · Учится',
+            state: 'studying',
+          },
+          {
+            streamId: '00000000-0000-4000-8000-0000000b0002',
+            label: '✅ Основы JavaScript — лето · Пройден',
+            state: 'advanced',
+          },
+          {
+            streamId: '00000000-0000-4000-8000-0000000b0003',
+            label: '⏹ React и SPA — весна · Не пройден',
+            state: 'unfinished',
+          },
+          {
+            streamId: '00000000-0000-4000-8000-0000000b0004',
+            label: '🚪 Node.js — зима · Ушёл',
+            state: 'left',
+          },
+        ],
+        hasMany: true,
+      },
+    },
+    empty: {
+      label: 'Записей нет',
+      description:
+        'Человек ещё никуда не записан: ни записи, ни списка, только каталог потоков.',
+      params: {},
+      data: { hasMany: false },
     },
   },
 });

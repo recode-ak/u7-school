@@ -10,11 +10,15 @@ const MARKS: Readonly<Record<ProgramNodeStatus, string>> = {
   locked: '🔒',
 };
 
+/** Значок текущего шага записи, которая уже не учится: человек остановился здесь. */
+const STOPPED_MARK = '⏸';
+
 /** Строка ребёнка программы: то, что пришло в данных экрана. */
 export type ProgramRowLine = {
   readonly title: string;
   readonly meta?: string;
   readonly status?: ProgramNodeStatus;
+  readonly stopped?: boolean;
 };
 
 /**
@@ -25,9 +29,9 @@ export type ProgramRowLine = {
 export class ProgramMarks {
   private constructor() {}
 
-  /** Значок статуса узла: «✅», «▶️», «🔒». */
-  static mark(status: ProgramNodeStatus): string {
-    return MARKS[status];
+  /** Значок статуса узла: «✅», «▶️», «🔒»; у остановившейся записи — «⏸». */
+  static mark(status: ProgramNodeStatus, stopped = false): string {
+    return stopped && status === 'current' ? STOPPED_MARK : MARKS[status];
   }
 
   /**
@@ -36,7 +40,10 @@ export class ProgramMarks {
    */
   static row(number: number | undefined, row: ProgramRowLine): string {
     const prefix = number === undefined ? '' : `${number}. `;
-    const mark = row.status === undefined ? '' : `${MARKS[row.status]} `;
+    const mark =
+      row.status === undefined
+        ? ''
+        : `${ProgramMarks.mark(row.status, row.stopped)} `;
     const meta = row.meta === undefined ? '' : ` ${row.meta}`;
     return `${prefix}${mark}${row.title}${meta}`;
   }

@@ -353,17 +353,11 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
   const notifyOf = (response: DialogResponse): string =>
     String(response.notify?.text ?? '');
 
-  /** /start → «🎓 Моя учёба»: экран хаба. */
-  async function openHub(tgId: number): Promise<DialogResponse> {
-    await stand.transport.handleStart(stand.transport.makeBotContext(tgId));
-    return stand.transport.press(tgId, 'Моя учёба');
-  }
-
   /**
-   * Хаб кодом со штампом: у завершившего студента живой записи нет, и
-   * пункта «🎓 Моя учёба» в главном меню не появляется.
+   * Хаб кодом со штампом: стенд без моста, кнопка меню «🎓 Моя учёба» живёт в
+   * мосте (`study-hub.e2e.test.ts`), а старый хаб открывается кодом.
    */
-  async function openHubViaCode(tgId: number): Promise<DialogResponse> {
+  async function openHub(tgId: number): Promise<DialogResponse> {
     await stand.transport.handleStart(stand.transport.makeBotContext(tgId));
     return stand.transport.pressRaw(tgId, 'learning:hub:my-study');
   }
@@ -388,13 +382,6 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
 
   // ── Хаб и меню ──
 
-  test('P3-02: главное меню человека без живой записи студента — кнопки «🎓 Моя учёба» нет', async () => {
-    const noRecord = await stand.app.userByTelegramId(TG.noRecord);
-    const menu = await stand.transport.collectMainMenu(noRecord);
-
-    expect(menu.some((item) => item.text.includes('Моя учёба'))).toBe(false);
-  });
-
   test('P3-04: хаб при завершённом шаге — первая кнопка «▶️ Продолжить учёбу»', async () => {
     const hub = await openHub(TG.lesson);
 
@@ -405,7 +392,7 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
   });
 
   test('P3-05: хаб завершившего студента — нет «учёбы» и программы, остаются прогресс, уход и меню', async () => {
-    const hub = await openHubViaCode(TG.finished);
+    const hub = await openHub(TG.finished);
     const buttons = Screen.of(hub).texts();
 
     expect(textOf(hub)).toContain('Моя учёба');
@@ -433,7 +420,7 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
 
   test('P3-08: «Продолжить учёбу» у завершившего студента — «Поздравляю! Вы завершили обучение»', async () => {
     const tgId = TG.finished;
-    await openHubViaCode(tgId);
+    await openHub(tgId);
 
     const response = await stand.transport.pressRaw(
       tgId,
@@ -713,7 +700,7 @@ describe('E2E: «Моя учёба» — хаб, шаги, программа, �
 
   test('P3-34: уход студента с итоговым статусом — отказ «Нельзя снять студента с учёбы»', async () => {
     const tgId = TG.finished;
-    await openHubViaCode(tgId);
+    await openHub(tgId);
     await stand.transport.press(tgId, 'Покинуть учёбу');
 
     const refused = await stand.transport.press(tgId, 'Да, покинуть');

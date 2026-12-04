@@ -13,17 +13,21 @@ import {
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
+  ListOwnStudentsUcDef,
   type NavigationTree,
   StreamErrors,
   type StreamWithRights,
   StudentErrors,
+  type StudentStatus,
 } from '@u7-scl/domain/stream/contract';
 import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { LearningTestSet } from './learning-test-set.test-kit';
 
-// Мир тестов кода экранов программы: что отвечают чтения потока, записи
-// студента (любого статуса), дерева прогресса и шагов и команда `completeStep`.
+// Мир тестов кода экранов программы и хаба учёбы: что отвечают чтения потока,
+// записи студента (любого статуса), дерева прогресса и шагов, `listOwnStudents`
+// (записи человека в порядке добавления — мир их не сортирует) и команда
+// `completeStep`.
 // Права и аудитория приходят из ответов `getStream`/`getStudentInStream` как
 // есть — тест их не вычисляет. Порт `getStudentInStream` не несёт актора:
 // ответ — запись мира в потоке, а кто смотрит, определяет сам тест. Имена и
@@ -297,6 +301,63 @@ const moduleProgress = (tree: NavigationTree) => {
   };
 };
 
+/** Идентификатор своей записи в потоке `n` для `listOwnStudents` (ключ дерева прогресса). */
+export const ownRecordId = (n: number): string =>
+  `00000000-0000-4000-8000-0000000e1${String(n).padStart(3, '0')}`;
+
+/**
+ * Своя запись хаба: поток мира `n` (`streamId(n)`, название «Поток n»), статус
+ * домена, момент зачисления и дерево прогресса. Поток в ответе по умолчанию
+ * идёт (`active`); `stream` переопределяет его поля, `null` — потока в ответе
+ * нет. `progress: false` — ответ `getStudentProgress` без `progress`.
+ */
+export type OwnSeed = {
+  readonly n: number;
+  /** Идентификатор записи; по умолчанию `ownRecordId(n)` — вторая запись того же потока задаёт свой. */
+  readonly uuid?: string;
+  readonly status?: StudentStatus;
+  readonly enrolledAt?: number;
+  readonly tree?: NavigationTree;
+  readonly stream?: Partial<StreamWithRights> | null;
+  readonly progress?: boolean;
+};
+
+type OwnEntry = {
+  readonly seed: OwnSeed;
+  readonly student: ReturnType<typeof ownStudent>;
+  readonly stream: StreamWithRights | undefined;
+};
+
+/** Запись студента как её отдаёт домен: статус, исход и ответы вопросов агрегата. */
+const ownStudent = (seed: OwnSeed) => {
+  const status = seed.status ?? 'active';
+  const live = status === 'enrolled' || status === 'active';
+  return {
+    uuid: seed.uuid ?? ownRecordId(seed.n),
+    streamId: streamId(seed.n),
+    userId: VIEWER,
+    enrolledAt: seed.enrolledAt ?? T0,
+    status,
+    currentStepId: '00000000-0000-4000-8000-0000000e0002',
+    steps: [],
+    createdAt: T0,
+    updatedAt: T0,
+    version: 1,
+    outcome: {
+      category: live
+        ? ('in_progress' as const)
+        : status === 'abandoned'
+          ? ('abandoned' as const)
+          : ('completed' as const),
+      signs: [],
+    },
+    inProgress: live,
+    enrolled: status === 'enrolled',
+    neverStarted: false,
+    passed: status === 'advanced',
+  };
+};
+
 /** Состояние записи студента в мире: учится или закрыта (ушёл, `inProgress: false`). */
 export type RecordState = 'active' | 'closed';
 
@@ -313,6 +374,8 @@ export class LearningWorld {
   progressGone = false;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
   readonly refusedSteps = new Set<string>();
+  /** Свои записи хаба в порядке добавления: ровно в таком порядке их отдаёт `listOwnStudents`. */
+  readonly own: OwnEntry[] = [];
   private completion: CompletionResult | undefined;
   private completionRefusal: DomainError | undefined;
 
@@ -325,6 +388,20 @@ export class LearningWorld {
   /** Запись человека в потоке `id`: учится (`active`) или закрыта (`closed`, ушёл). */
   withRecord(userId: string, id: string, state: RecordState = 'active'): this {
     this.records.set(id, { userId, state });
+    return this;
+  }
+
+  /**
+   * Своя запись хаба: попадает в ответ `listOwnStudents` (в порядке добавления,
+   * без сортировки) и в `getStudentProgress` по её `uuid` с собственным деревом
+   * (по умолчанию `PROGRAM_TREE`).
+   */
+  withOwn(seed: OwnSeed): this {
+    const stream =
+      seed.stream === null
+        ? undefined
+        : streamOf(seed.n, { status: 'active', ...seed.stream });
+    this.own.push({ seed, student: ownStudent(seed), stream });
     return this;
   }
 
@@ -370,6 +447,7 @@ export class LearningWorld {
   kit(): RuntimeKit {
     const kit = new RuntimeKit(LearningTestSet.codes());
     this.answerStreams(kit);
+    this.answerOwn(kit);
     this.answerProgram(kit);
     this.answerCompletion(kit);
     return kit;
@@ -407,9 +485,30 @@ export class LearningWorld {
     });
   }
 
+  /** `listOwnStudents`: записи человека как есть, поток — если он есть в мире записи. */
+  private answerOwn(kit: RuntimeKit): void {
+    kit.ucs.answer(ListOwnStudentsUcDef, () =>
+      ok(
+        this.own.map(({ student, stream }) => ({
+          student,
+          ...(stream === undefined ? {} : { stream }),
+        })),
+      ),
+    );
+  }
+
   private answerProgram(kit: RuntimeKit): void {
     kit.ucs.answer(GetStudentProgressUcDef, (call) => {
       const id = (call.input as { studentId: string }).studentId;
+      const own = this.own.find((entry) => entry.student.uuid === id);
+      if (own !== undefined) {
+        if (own.seed.progress === false) return ok({ student: own.student });
+        const tree = own.seed.tree ?? PROGRAM_TREE;
+        return ok({
+          student: own.student,
+          progress: { module: moduleProgress(tree), tree },
+        });
+      }
       const entry = [...this.records][0];
       if (
         this.tree === undefined ||

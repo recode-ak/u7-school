@@ -1,11 +1,11 @@
 import { UiModuleDef } from 'dmg-ui';
 import { MyStudyStoryDef } from './my-study/my-study.story';
 import { StudyHubScreenDef } from './my-study/study-hub.screen';
-import { ProgramLessonScreenDef } from './view-program/program-lesson.screen';
-import { ProgramProjectScreenDef } from './view-program/program-project.screen';
-import { ProgramStepScreenDef } from './view-program/program-step.screen';
-import { StepDoneScreenDef } from './view-program/step-done.screen';
-import { StreamProgramScreenDef } from './view-program/stream-program.screen';
+import { ProgramLessonScreenDef } from './shared/program-lesson.screen';
+import { ProgramProjectScreenDef } from './shared/program-project.screen';
+import { ProgramStepScreenDef } from './shared/program-step.screen';
+import { StepDoneScreenDef } from './shared/step-done.screen';
+import { StreamProgramScreenDef } from './shared/stream-program.screen';
 import { ViewProgramStoryDef } from './view-program/view-program.story';
 // gen:imports
 

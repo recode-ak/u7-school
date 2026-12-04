@@ -32,13 +32,6 @@ describe('HubStory', () => {
     roles: ['GUEST'],
   });
 
-  const guestActor = userActor({
-    uuid: '11111111-1111-4111-8111-aaaaaaaab0ff',
-    name: 'Гость',
-    telegramId: 456,
-    roles: ['GUEST'],
-  });
-
   const STREAM_ID = '11111111-1111-4111-8111-111111111111';
 
   const mockStudent: LegacyStudent = {
@@ -245,30 +238,6 @@ describe('HubStory', () => {
     expect(response.screen).toBeUndefined();
     expect(String(response.notify?.text)).toContain('уже не учится');
     expect(response.notify?.kind).toBe('warn');
-  });
-
-  test('menuButtons — STUDENT видит «🎓 Моя учёба» (priority 20)', async () => {
-    const { story } = makeStory();
-    const items = await story.menuButtons(studentActor);
-    const item = items.find((i) => i.text.includes('Моя учёба'));
-    expect(item).toBeDefined();
-    expect(item!.priority).toBe(20);
-    if (item!.kind === 'callback') {
-      expect(item!.action).toBe('hub:my-study');
-    }
-  });
-
-  test('menuButtons — GUEST не видит кнопку', async () => {
-    const { story } = makeStory();
-    expect(await story.menuButtons(guestActor)).toEqual([]);
-  });
-
-  test('menuButtons — описание содержит «Моя учёба»', async () => {
-    const { story } = makeStory();
-    const item = (await story.menuButtons(studentActor)).find((i) =>
-      i.text.includes('Моя учёба'),
-    );
-    expect(item?.description).toContain('Моя учёба');
   });
 });
 

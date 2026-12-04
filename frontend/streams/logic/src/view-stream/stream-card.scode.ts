@@ -144,7 +144,12 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   > = {
     reviews: ({ data }) =>
       data.hasReviews ? Availability.yes() : Availability.hidden(),
-    chooseNext: ({ data }) => Visible.when(data.canChooseNext),
+    chooseNext: ({ data }) => {
+      if (!data.hasOwnRecord) return Availability.hidden();
+      return data.canChooseNext
+        ? Availability.yes()
+        : Availability.disabled(StudentErrors.NOT_COMPLETED.label);
+    },
     enroll: ({ params, data }) => {
       if (data.canManage || data.activeStreamId === params.streamId) {
         return Availability.hidden();
@@ -227,6 +232,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const groupInviteUrl = invite?.ok ? invite.value.inviteUrl : undefined;
 
     // Выбор «что дальше» — у завершённой записи этого потока; отказ чтения — как «записи нет».
+    const hasOwnRecord = own.ok && own.value.student !== undefined;
     const canChooseNext =
       own.ok && own.value.student?.outcome.category === 'completed';
 
@@ -260,6 +266,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       canComplete: value.canComplete,
       canArchive: value.canArchive,
       canChooseNext,
+      hasOwnRecord,
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
       ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),

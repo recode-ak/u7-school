@@ -3,6 +3,7 @@ import { type Logger, setGlobalLogger } from '@u7-scl/assembly';
 import {
   GetActiveStudentUcDef,
   GetStudentProgressUcDef,
+  ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -14,6 +15,7 @@ import {
   StreamEnrollScreenDef,
   StreamModulePickScreenDef,
   StreamProgramScreenDef,
+  StudyHubScreenDef,
 } from '@u7-scl/ui';
 import { ok } from 'dmg-core';
 import { AddressCodec, type AddressJson } from 'dmg-ui';
@@ -27,9 +29,11 @@ import { StreamBridgeController } from './stream-bridge-controller';
 // Мост-контроллер `stream`: любой код `stream:*` из прошлых сообщений ведёт на
 // якорь `stream:bridge:<цель>`, на якоре — передача «в беседу» с адресом
 // экрана-цели; коды монитора идут в `mentor` без якоря. Мост ничего не
-// исполняет — только открывает экран и читает: единственные вызовы UC —
+// исполняет — только открывает экран и читает: вызовы UC по кодам —
 // `getActiveStudent` и `getStudentProgress`, нужные, чтобы найти экран по
-// идентификатору записи. Id из кода — недоверенная строка: в адрес он попадает
+// идентификатору записи; кнопка меню «🎓 Моя учёба» (временно здесь до моста
+// `learning`) читает `listOwnStudents`: есть хотя бы одна запись любого
+// статуса — кнопка есть. Id из кода — недоверенная строка: в адрес он попадает
 // только по схеме экрана-цели. Сквозные переходы —
 // tests/e2e/streams-bridge.e2e.test.ts.
 
@@ -61,6 +65,7 @@ const enrollAddress = (streamId: string) =>
 const CREATE = codec.encode(StreamModulePickScreenDef.at({}));
 const removeAddress = (streamId: string, studentId: string) =>
   codec.encode(RemoveCandidateScreenDef.at({ streamId, studentId }));
+const STUDY_HUB = codec.encode(StudyHubScreenDef.at({}));
 
 const actor = userActor({
   uuid: '77777777-7777-4777-8777-777777777777',
@@ -74,7 +79,14 @@ type Active = { readonly streamId: string } | 'none' | 'refused';
 /** Запись по `studentId`: её поток либо отказ UC. */
 type Progress = { readonly streamId: string } | 'refused';
 
-type Reads = { readonly active?: Active; readonly progress?: Progress };
+/** Свои записи актора для `listOwnStudents`: статусы записей либо отказ UC. */
+type Own = readonly string[] | 'refused';
+
+type Reads = {
+  readonly active?: Active;
+  readonly progress?: Progress;
+  readonly own?: Own;
+};
 
 const refusal = {
   ok: false as const,
@@ -83,7 +95,7 @@ const refusal = {
 
 /** Мост-контроллер над подставным `appApi.dispatch`: так его инициализирует uiApp. */
 const make = (reads: Reads = {}, handoffs = new Handoffs()) => {
-  const { active = 'none', progress = 'refused' } = reads;
+  const { active = 'none', progress = 'refused', own = [] } = reads;
   const dispatch = mock(
     async (_module: unknown, command: { readonly uc: string }) => {
       if (command.uc === 'getActiveStudent') {
@@ -97,6 +109,15 @@ const make = (reads: Reads = {}, handoffs = new Handoffs()) => {
       if (command.uc === 'getStudentProgress') {
         if (progress === 'refused') return refusal;
         return ok({ student: { uuid: STUDENT, streamId: progress.streamId } });
+      }
+      if (command.uc === 'listOwnStudents') {
+        if (own === 'refused') return refusal;
+        return ok(
+          own.map((status) => ({
+            student: { uuid: STUDENT, streamId: STREAM, status },
+            stream: { uuid: STREAM },
+          })),
+        );
       }
       throw new Error(`мост не должен вызывать ${command.uc}`);
     },
@@ -133,10 +154,58 @@ const toAddress = (address: AddressJson): Handoff => ({
 });
 
 describe('StreamBridgeController: меню', () => {
-  test('кнопок меню нет: вход в потоки — через «Школу»', async () => {
-    const { controller } = make();
+  /** Прежняя кнопка хаба учёбы: текст, приоритет между «Курсами» и «Отзывами», описание; код — формат моста. */
+  const STUDY_BUTTON = {
+    kind: 'callback' as const,
+    text: '🎓 Моя учёба',
+    action: 'stream:study:open',
+    priority: 20,
+    description: '🎓 Моя учёба — доступ к твоим учебным материалам',
+  };
+
+  test.each([
+    ['учится', ['active']],
+    ['только зачислен', ['enrolled']],
+    ['окончил (исход «пройден»)', ['advanced']],
+    ['окончил («пройден, но не освоен»)', ['not_advanced']],
+    ['окончил («не пройден»)', ['unfinished']],
+    ['ушёл', ['abandoned']],
+    ['записей несколько: ушёл и окончил', ['abandoned', 'advanced']],
+  ])(
+    'студент (%s): одна кнопка «🎓 Моя учёба» с прежними текстом, priority 20 и описанием',
+    async (_name, own) => {
+      const { controller } = make({ own });
+
+      expect(await controller.menuButtons(actor)).toEqual([STUDY_BUTTON]);
+    },
+  );
+
+  test('записей нет (гость, не студент): кнопки нет', async () => {
+    const { controller } = make({ own: [] });
 
     expect(await controller.menuButtons(actor)).toEqual([]);
+  });
+
+  test('отказ listOwnStudents — бросок с кодом ошибки: меню скроет кнопку и запишет warn', async () => {
+    const { controller } = make({ own: 'refused' });
+
+    await expect(controller.menuButtons(actor)).rejects.toThrow(REFUSAL_CODE);
+  });
+
+  test('проверка — один вызов listOwnStudents модуля stream от актора со входом {}', async () => {
+    const { controller, dispatch } = make({ own: ['active'] });
+
+    await controller.menuButtons(actor);
+
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    const [module, command, caller] = dispatch.mock.calls[0] as unknown as [
+      unknown,
+      unknown,
+      { subject(): { uuid: string } },
+    ];
+    expect(module).toBe(StreamModuleDef);
+    expect(command).toEqual(ListOwnStudentsUcDef.command({}));
+    expect(caller.subject().uuid).toBe(actor.user.uuid);
   });
 
   test('код прошлых сообщений строится прежним форматом: карточка', () => {
@@ -200,6 +269,7 @@ describe('StreamBridgeController: коды прежних кнопок', () => {
       `view-stream:cancel:${STREAM}`,
       cardAddress(STREAM),
     ],
+    ['«Моя учёба» из меню — хаб учёбы без параметров', 'study:open', STUDY_HUB],
     [
       'мастер создания потока (кнопка подменю) — выбор модуля',
       'create-stream:start',
@@ -261,6 +331,31 @@ describe('StreamBridgeController: коды прежних кнопок', () => {
       expect(dispatch).not.toHaveBeenCalled();
     });
   }
+});
+
+describe('StreamBridgeController: «Моя учёба» из меню', () => {
+  test('код кнопки идёт на якорь stream:bridge:study, без чтений домена', async () => {
+    const { path, dispatch } = await press('study:open');
+
+    expect(path).toBe('stream:bridge:study');
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  test('код с лишними сегментами остаётся «Моей учёбой» — параметров у хаба из меню нет', async () => {
+    const { path, handoff } = await press(`study:open:${STREAM}`);
+
+    expect(path).toBe('stream:bridge:study');
+    expect(handoff).toEqual(toAddress(STUDY_HUB));
+  });
+
+  test('прямой якорь с целью study — передача на хаб учёбы', async () => {
+    const handoffs = new Handoffs();
+    const { controller } = make({}, handoffs);
+
+    await controller.handleCallback('bridge:study', actor, {});
+
+    expect(handoffs.take(PEER)).toEqual(toAddress(STUDY_HUB));
+  });
 });
 
 describe('StreamBridgeController: мастер создания потока', () => {

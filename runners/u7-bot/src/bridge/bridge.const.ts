@@ -14,6 +14,7 @@ import {
   StreamInviteScreenDef,
   StreamLeftScreenDef,
   StreamModulePickScreenDef,
+  StudyHubScreenDef,
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
@@ -98,6 +99,18 @@ export const PEER_REVIEW_BRIDGE_MENU_BUTTON: MenuButton = {
   description: '💬 Отзывы — расскажи об учёбе участникам потока',
 };
 
+/**
+ * Кнопка меню моста `stream` — «🎓 Моя учёба»: копия кнопки прежнего хаба.
+ * Видна при любой записи человека — учится, окончил или ушёл.
+ */
+export const STREAM_BRIDGE_MENU_BUTTON: MenuButton = {
+  kind: 'callback',
+  text: '🎓 Моя учёба',
+  action: 'stream:study:open',
+  priority: 20,
+  description: '🎓 Моя учёба — доступ к твоим учебным материалам',
+};
+
 /** Приставка id сигнала входа в беседу: с id апдейтов (`String(update_id)`) не пересекается. */
 export const BRIDGE_ENTER_ID_PREFIX = 'bridge:';
 
@@ -159,6 +172,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
   [ids.screen(StreamEnrolledScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(AlumniReviewScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(StudyHubScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**

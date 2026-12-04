@@ -1,14 +1,62 @@
-import { StudyHubScreenDef } from '@u7-scl/ui';
+import { StudyHubScreenDef, type StudyRecordStateName } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ProgressBar } from '../shared/progress-bar';
 
-/** Хаб учёбы в беседе: заголовок и пояснение. */
+/** Строка состояния записи — по одной на каждое состояние хаба. */
+const STATE_TEXTS: Readonly<Record<StudyRecordStateName, string>> = {
+  studying: '▶️ Учишься',
+  programDone: '🏆 Программа модуля пройдена. Итог поставит ментор.',
+  advanced: '✅ Модуль пройден.',
+  notAdvanced: '☑️ Модуль пройден, но не освоен.',
+  unfinished: '⏹ Модуль не пройден.',
+  left: '🚪 Ты ушёл из этого потока.',
+};
+
+/** Название потока, когда его нет в ответе. */
+const NO_TITLE = 'без названия';
+
+/** Признак закрытого потока у записи с итогом. */
+const STREAM_ENDED = '🏁 Поток завершён.';
+
+/**
+ * Хаб учёбы в беседе: три режима данных — одна запись (поток, состояние,
+ * закрытый поток, прогресс модуля), список записей и «записей нет». Строки
+ * списка идут кнопками: подпись и переход приносит код экрана, вид их не
+ * печатает.
+ */
 export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
-  render: (_view, kit) =>
-    kit.message(
-      new TextBuilder()
-        .bold('🎓 Моя учёба')
+  render: ({ data }, kit) => {
+    if (data === undefined) return kit.message(StudyHubScreenDef.label);
+    const text = new TextBuilder().bold(StudyHubScreenDef.label);
+    const record = data.record;
+    if (record !== undefined) {
+      text
         .paragraph()
-        .text('Здесь появится твоя учёба.')
+        .text(`Поток: ${record.title ?? NO_TITLE}`)
+        .line()
+        .text(STATE_TEXTS[record.state]);
+      if (record.streamEnded) text.line().text(STREAM_ENDED);
+      if (record.module !== undefined) {
+        text
+          .line()
+          .text(
+            `📊 Прогресс: ${ProgressBar.of(record.module.completed, record.module.total).text}`,
+          );
+      }
+      return kit.message(text.build());
+    }
+    if (data.records !== undefined) {
+      return kit.message(
+        text.paragraph().text('Выбери поток, чтобы открыть:').build(),
+      );
+    }
+    return kit.message(
+      text
+        .paragraph()
+        .text('📖 Вы не записаны ни на один поток')
+        .line()
+        .text('Выбери поток в каталоге.')
         .build(),
-    ),
+    );
+  },
 });

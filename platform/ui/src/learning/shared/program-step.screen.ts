@@ -16,7 +16,8 @@ import {
   ProgramNodeStatus,
   ProgramStepBody,
   ProgramStepProgress,
-} from '../shared/program-data';
+  ProgramStopped,
+} from './program-data';
 import {
   LESSON_CRUMB,
   LESSON_MODULES,
@@ -33,7 +34,7 @@ import {
   STEP_TITLE,
   STEP_UNITS,
   STUDENT_RECORD,
-} from '../shared/program-examples';
+} from './program-examples';
 import { ProgramLessonScreenDef } from './program-lesson.screen';
 import { StepDoneScreenDef } from './step-done.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
@@ -78,6 +79,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
               ),
             ),
           ),
+          stopped: v.optional(ProgramStopped),
           lessonProgress: v.optional(
             v.pipe(
               ProgramStepProgress,
@@ -275,6 +277,31 @@ export const ProgramStepScreenDef = ScreenDef.define({
             text: 'Слои приложения разделяют ответственность: домен не знает UI, UI не знает хранилища.',
           },
           status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
+        },
+      },
+    },
+    stopped: {
+      label: 'Студент потока: закрытая запись на текущем шаге',
+      description:
+        'Запись закрыта, а шаг остался текущим: статус «в процессе» с признаком «⏸ Остановился здесь», полоса урока есть, «Выполнено» и «К текущему шагу» нет.',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: {
+            kind: 'text',
+            text: '# Контракт модуля\n\nМодуль отдаёт наружу **только** то, что объявлено в `contract.ts`. Всё остальное — внутреннее дело модуля.',
+          },
+          status: 'current',
+          stopped: true,
           lessonProgress: { completed: 1, total: 2 },
         },
       },

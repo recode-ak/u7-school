@@ -106,7 +106,7 @@ describe('программа модуля — три аудитории', () => 
     ).toMatchObject([{ studentId: STUDENT_RECORD }]);
   });
 
-  test('запись закрыта (ушёл): студент — те же статусы из дерева, текущего шага и кнопки к нему нет', async () => {
+  test('запись закрыта (ушёл): те же статусы из дерева, у «в процессе» — stopped («⏸ Остановился здесь»); текущего шага и кнопки к нему нет', async () => {
     const kit = new LearningWorld()
       .withProgram()
       .withRecord(STUDENT, STREAM, 'closed')
@@ -115,7 +115,9 @@ describe('программа модуля — три аудитории', () => 
 
     const screen = await open(kit, STUDENT);
 
-    expect(screen.view().data).toStrictEqual({ projects: STUDENT_ROWS });
+    expect(screen.view().data).toStrictEqual({
+      projects: [{ ...STUDENT_ROWS[0], stopped: true }, STUDENT_ROWS[1]],
+    });
     expect(screen.view().actions.map((action) => action.name)).not.toContain(
       'toCurrent',
     );

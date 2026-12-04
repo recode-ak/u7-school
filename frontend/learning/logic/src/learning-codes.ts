@@ -17,28 +17,28 @@ export const learningCodes = (): CodeLoaders =>
       StreamProgramScreenDef,
       async () =>
         new (
-          await import('./view-program/stream-program.scode')
+          await import('./shared/stream-program.scode')
         ).StreamProgramScreenCode(),
     ),
     CodeLoader.screen(
       ProgramProjectScreenDef,
       async () =>
         new (
-          await import('./view-program/program-project.scode')
+          await import('./shared/program-project.scode')
         ).ProgramProjectScreenCode(),
     ),
     CodeLoader.screen(
       ProgramLessonScreenDef,
       async () =>
         new (
-          await import('./view-program/program-lesson.scode')
+          await import('./shared/program-lesson.scode')
         ).ProgramLessonScreenCode(),
     ),
     CodeLoader.screen(
       ProgramStepScreenDef,
       async () =>
         new (
-          await import('./view-program/program-step.scode')
+          await import('./shared/program-step.scode')
         ).ProgramStepScreenCode(),
     ),
     CodeLoader.screen(
@@ -49,9 +49,7 @@ export const learningCodes = (): CodeLoaders =>
     CodeLoader.screen(
       StepDoneScreenDef,
       async () =>
-        new (
-          await import('./view-program/step-done.scode')
-        ).StepDoneScreenCode(),
+        new (await import('./shared/step-done.scode')).StepDoneScreenCode(),
     ),
     // gen:codes
   ]);

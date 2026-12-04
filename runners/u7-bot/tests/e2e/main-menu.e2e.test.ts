@@ -177,7 +177,6 @@ describe('Главное меню (интеграционные)', () => {
     expect(text).toContain('Курсы');
     expect(text).toContain('Школа');
     expect(text).not.toContain('Потоки курсов');
-    expect(text).toContain('Моя учёба');
   });
 
   // ── app:help кнопкой ──
@@ -243,15 +242,17 @@ describe('E2E: Студент — «Моя учёба» (learning)', () => {
     await app.cleanup();
   });
 
-  /** Открывает хаб студента: /start → «🎓 Моя учёба». */
+  /**
+   * Открывает хаб студента кодом старой сторис: кнопка меню «🎓 Моя учёба»
+   * живёт в мосте (`study-hub.e2e.test.ts`), стенд без моста её не видит.
+   */
   async function openHub(): Promise<DialogResponse> {
-    await transport.handleStart(
-      transport.makeBotContext(student.user.view().telegramId),
-    );
-    return transport.press(student.user.view().telegramId, 'Моя учёба');
+    const tgId = student.user.view().telegramId;
+    await transport.handleStart(transport.makeBotContext(tgId));
+    return transport.pressRaw(tgId, 'learning:hub:my-study');
   }
 
-  test('студент: главное меню → Моя учёба → хаб', async () => {
+  test('студент: хаб (вход по коду) → кнопки старого хаба', async () => {
     const hubResp = await openHub();
     expect(String(hubResp.screen?.text)).toContain('Моя учёба');
 

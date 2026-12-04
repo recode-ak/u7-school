@@ -10,7 +10,7 @@ import {
   ProgramCurrentStep,
   ProgramStaleResult,
   ProgramStepProgress,
-} from '../shared/program-data';
+} from './program-data';
 import {
   LESSON_INTERFACES,
   LESSON_MODULES,
@@ -21,7 +21,7 @@ import {
   PROJECT_TITLE,
   STEP_INTERFACES,
   STEP_PATTERNS,
-} from '../shared/program-examples';
+} from './program-examples';
 import { ProgramStepScreenDef } from './program-step.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 

@@ -13,6 +13,18 @@ export const ProgramNodeStatus = v.pipe(
   v.description('Статус узла у студента: пройден ✅, в процессе ▶️, закрыт 🔒'),
 );
 
+/** Статус узла программы у студента. */
+export type ProgramNodeStatusData = v.InferOutput<typeof ProgramNodeStatus>;
+
+/**
+ * Признак «⏸ Остановился здесь»: у записи, которая уже не учится, текущий шаг
+ * дерева — место, на котором человек остановился, а не «в процессе».
+ */
+export const ProgramStopped = v.pipe(
+  v.literal(true),
+  v.description('Текущий шаг записи, которая уже не учится'),
+);
+
 /** Место уровня в списке родителя: номер с нуля и сколько всего. */
 export const ProgramPosition = v.pipe(
   v.object({
@@ -174,6 +186,7 @@ const childRow = {
       v.description('Статус у студента; у ментора и гостя статусов нет'),
     ),
   ),
+  stopped: v.optional(ProgramStopped),
 };
 
 /** Строка проекта программы: адрес проекта и готовая подпись. */
@@ -206,6 +219,7 @@ export const ProgramStepRow = v.pipe(
         v.description('Статус шага у студента; у ментора и гостя нет'),
       ),
     ),
+    stopped: v.optional(ProgramStopped),
   }),
   v.description('Шаг урока — строка списка, кнопки у неё нет'),
 );

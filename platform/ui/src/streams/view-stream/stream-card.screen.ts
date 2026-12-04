@@ -19,7 +19,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StreamProgramScreenDef } from '../../learning/view-program/stream-program.screen';
+import { StreamProgramScreenDef } from '../../learning/shared/stream-program.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
@@ -68,6 +68,7 @@ const CARD = {
   canEditDescription: false,
   canEditEnrollment: false,
   canChooseNext: false,
+  hasOwnRecord: false,
   version: 3,
 } as const;
 
@@ -128,7 +129,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     chooseNext: {
       label: '🤔 Что дальше?',
       description:
-        'Открывает выбор выпускника: учиться дальше, повторить модуль или пока не решать.',
+        'Выбор выпускника: учиться дальше, повторить модуль или пока не решать. Кнопка видна студенту этого потока при любой своей записи, а до итога недоступна с причиной.',
       hint: 'Скажи, что планируешь после потока',
       to: (): readonly AnyScreenDef[] => [StreamNextScreenDef],
     },
@@ -266,6 +267,7 @@ export const StreamCardScreenDef = ScreenDef.define({
         activeStreamId: STREAM,
         activeStudentId: STUDENT_RECORD,
         groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
+        hasOwnRecord: true,
       },
     },
     graduate: {
@@ -277,6 +279,7 @@ export const StreamCardScreenDef = ScreenDef.define({
         ...CARD,
         statusLabel: '🟢 Завершён',
         canChooseNext: true,
+        hasOwnRecord: true,
       },
     },
     otherStream: {

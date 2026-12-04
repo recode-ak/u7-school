@@ -1,9 +1,9 @@
 import { ProgramStepScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgramCrumbs } from '../shared/program-crumbs';
-import { ProgressBar } from '../shared/progress-bar';
-import { StepBody } from '../shared/step-body';
-import { StepStatus } from '../shared/step-status';
+import { ProgramCrumbs } from './program-crumbs';
+import { ProgressBar } from './progress-bar';
+import { StepBody } from './step-body';
+import { StepStatus } from './step-status';
 
 /**
  * Карточка шага в беседе: крошки до урока, шаг с местом в уроке и тело —
@@ -25,7 +25,7 @@ export const ProgramStepView = ScreenPresenter.of(ProgramStepScreenDef, {
       step.crumbs,
     ).write(new TextBuilder());
     if (step.status !== undefined) {
-      text.line().text(StepStatus.of(step.status).text);
+      text.line().text(StepStatus.of(step.status, step.stopped).text);
     }
     if (step.lessonProgress !== undefined) {
       text

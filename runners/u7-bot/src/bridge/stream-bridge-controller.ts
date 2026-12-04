@@ -2,6 +2,7 @@ import { getGlobalLogger } from '@u7-scl/assembly';
 import {
   GetActiveStudentUcDef,
   GetStudentProgressUcDef,
+  ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -13,6 +14,7 @@ import {
   StreamEnrollScreenDef,
   StreamModulePickScreenDef,
   StreamProgramScreenDef,
+  StudyHubScreenDef,
 } from '@u7-scl/ui';
 import { AddressCodec, type AddressJson } from 'dmg-ui';
 import * as v from 'valibot';
@@ -23,7 +25,7 @@ import type { U7BotUiStory } from '../core/u7-bot-ui-story';
 import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
 import { STREAM_BRIDGE_ANCHOR } from './bridge.codes';
-import { STREAM_BRIDGE } from './bridge.const';
+import { STREAM_BRIDGE, STREAM_BRIDGE_MENU_BUTTON } from './bridge.const';
 import type { Handoffs } from './handoffs';
 import type { StreamGoal } from './stream-bridge-controller.types';
 
@@ -35,9 +37,10 @@ const UuidSchema = v.pipe(v.string(), v.uuid());
  * из прошлых сообщений ведёт на якорь `stream:bridge:<цель>`, на якоре —
  * передача «в беседу» с адресом экрана-цели; коды монитора уходят сразу в
  * `mentor`. Мост ничего не исполняет — только открывает экран и читает
- * (`getActiveStudent`, `getStudentProgress`), чтобы найти экран по
- * идентификатору записи: id из кода не доверяем, поток определяет домен.
- * Сторис нет.
+ * (`getActiveStudent`, `getStudentProgress`, `listOwnStudents`), чтобы найти
+ * экран по идентификатору записи: id из кода не доверяем, поток определяет
+ * домен. Отсюда же кнопка меню «🎓 Моя учёба» — при любой своей записи, — и
+ * цель `study` — хаб учёбы. Сторис нет.
  * @see runners/u7-bot/src/bridge/stream-bridge-controller.test.ts
  */
 export class StreamBridgeController extends U7BotController {
@@ -51,8 +54,23 @@ export class StreamBridgeController extends U7BotController {
     super();
   }
 
-  override async menuButtons(): Promise<MenuButton[]> {
-    return [];
+  /**
+   * Кнопка «🎓 Моя учёба» при любой своей записи — учится, окончил или ушёл;
+   * отказ `listOwnStudents` — бросок: меню скроет кнопку и запишет warn.
+   */
+  override async menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
+    const res = await dispatchModuleUc(
+      StreamModuleDef,
+      ListOwnStudentsUcDef.command({}),
+      {
+        resolve: this.resolve,
+        caller: actor,
+        telegramId: actor.user.view().telegramId,
+        warn: this.warnUc,
+      },
+    );
+    if (!res.ok) throw new Error(res.error.code);
+    return res.value.length === 0 ? [] : [STREAM_BRIDGE_MENU_BUTTON];
   }
 
   override async handleCallback(
@@ -114,6 +132,7 @@ export class StreamBridgeController extends U7BotController {
     if (story === 'create-stream' && action === 'start' && id === undefined) {
       return 'create';
     }
+    if (story === 'study' && action === 'open') return 'study';
     if (story === 'catalog') {
       if (action === 'list-with-completed') return 'catalog:completed';
       if (action === 'list-with-all') return 'catalog:all';
@@ -217,6 +236,9 @@ export class StreamBridgeController extends U7BotController {
   /** Адрес экрана цели; id не по схеме экрана или цель неизвестна — каталог. */
   private address(goal: string): AddressJson {
     const [kind, first, second] = goal.split(':');
+    if (kind === 'study' && first === undefined) {
+      return this.codec.encode(StudyHubScreenDef.at({}));
+    }
     if (kind === 'create' && first === undefined) {
       return this.codec.encode(StreamModulePickScreenDef.at({}));
     }

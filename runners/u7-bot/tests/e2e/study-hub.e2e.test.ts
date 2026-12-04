@@ -1,0 +1,183 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { StudentErrors } from '@u7-scl/domain/stream/contract';
+import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { dropStudent } from '../helpers/student-fate';
+
+// Хаб «🎓 Моя учёба» на беседе (мир `core-education`, люди и записи — его
+// `students`): кнопка меню моста есть у каждого, у кого есть запись любого
+// статуса (учится, окончил, ушёл), и ровно одна — старой кнопки хаба в меню
+// нет. Хаб открывает свою запись сразу (живая, одна) или список, показывает
+// состояние записи и ведёт: «Начать учёбу» — на текущий шаг в одно нажатие,
+// «📋 Мой поток» — на карточку потока, где «🤔 Что дальше?» доступна окончившему
+// и недоступна («🚫») учащемуся и ушедшему. Тексты и права экранов проверены в
+// `frontend/learning`; здесь — сквозные сценарии.
+
+const GUEST_TG = 1001; // «Гость» — записей нет
+const ANDREY_TG = 1003; // «Андрей» — учится в потоке 2, ушёл из потока 3
+const MARINA_TG = 1007; // «Марина» — прошла модуль потока 2 (advanced), единственная запись
+const DMITRY_TG = 100000011; // «Дмитрий» — прошёл модуль завершённого потока 3 (advanced)
+
+/** «JS Core — Поток 2»: идёт обучение; живая запись Андрея, исход Марины. */
+const ACTIVE_STREAM = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
+const ACTIVE_TITLE = 'JS Core — Поток 2';
+/** Запись Андрея в потоке 2. */
+const ANDREY_ACTIVE_RECORD = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
+/** «JS Core — Поток 3»: завершён; брошенная запись Андрея и исход Дмитрия. */
+const DONE_TITLE = 'JS Core — Поток 3';
+
+const STUDY = '🎓 Моя учёба';
+const START = '▶️ Начать учёбу';
+const CONTINUE = '▶️ Продолжить учёбу';
+const PROGRAM = '📖 Программа модуля';
+const MY_STREAM = '📋 Мой поток';
+const ALL = '🗂 Вся моя учёба';
+const MAIN_MENU = '↩️ Главное меню';
+const WHAT_NEXT = '🤔 Что дальше?';
+const DONE_STEP = '✅ Выполнено';
+
+/** Подписи кнопок последнего сообщения человека. */
+const labelsOfLast = (person: BridgePerson) =>
+  person
+    .last()
+    .keyboard.flat()
+    .map((button) => button.text);
+
+describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
+  let world: BridgeWorld;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('study-hub-e2e');
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** `/start` → кнопка меню «🎓 Моя учёба» → экран хаба. */
+  const openHub = async (person: BridgePerson) => {
+    await person.say('/start');
+    await person.press(STUDY);
+  };
+
+  test('окончивший (Марина, advanced, поток идёт): в меню одна кнопка; хаб сразу в состоянии «пройден» без «Продолжить»; «📋 Мой поток» — карточка с доступной «🤔 Что дальше?»', async () => {
+    const marina = world.person(MARINA_TG);
+    await marina.say('/start');
+    expect(
+      labelsOfLast(marina).filter((label) => label === STUDY),
+    ).toHaveLength(1);
+
+    await marina.press(STUDY);
+
+    expect(marina.last().text).toContain('Моя учёба');
+    expect(marina.last().text).toContain(ACTIVE_TITLE);
+    expect(marina.last().text).toContain('Модуль пройден.');
+    expect(marina.last().text).not.toContain('Поток завершён');
+    expect(labelsOfLast(marina)).toEqual(
+      expect.arrayContaining([PROGRAM, MY_STREAM, MAIN_MENU]),
+    );
+    expect(labelsOfLast(marina)).not.toContain(START);
+    expect(labelsOfLast(marina)).not.toContain(CONTINUE);
+    expect(labelsOfLast(marina)).not.toContain(ALL);
+
+    await marina.press(MY_STREAM);
+
+    expect(marina.last().text).toContain(ACTIVE_TITLE);
+    expect(labelsOfLast(marina)).toContain(WHAT_NEXT);
+    expect(labelsOfLast(marina)).not.toContain(`🚫 ${WHAT_NEXT}`);
+  });
+
+  test('ушедший (Андрей, обе записи закрыты): кнопка в меню есть; хаб — список двух потоков, свежий сверху; строка открывает состояние «ушёл»; на карточке «🤔 Что дальше?» — «🚫» с причиной', async () => {
+    await dropStudent(world.app, {
+      studentTelegramId: ANDREY_TG,
+      streamId: ACTIVE_STREAM,
+      studentId: ANDREY_ACTIVE_RECORD,
+    });
+    const andrey = world.person(ANDREY_TG);
+    await andrey.say('/start');
+    expect(labelsOfLast(andrey)).toContain(STUDY);
+
+    await andrey.press(STUDY);
+
+    expect(andrey.last().text).toContain('Выбери поток, чтобы открыть:');
+    expect(labelsOfLast(andrey).slice(0, 2)).toEqual([
+      `🚪 ${ACTIVE_TITLE} · Ушёл`,
+      `🚪 ${DONE_TITLE} · Ушёл`,
+    ]);
+
+    await andrey.press(`🚪 ${ACTIVE_TITLE} · Ушёл`);
+
+    expect(andrey.last().text).toContain(ACTIVE_TITLE);
+    expect(andrey.last().text).toContain('Ты ушёл из этого потока.');
+    expect(labelsOfLast(andrey)).toEqual(
+      expect.arrayContaining([PROGRAM, MY_STREAM, ALL]),
+    );
+    expect(labelsOfLast(andrey)).not.toContain(START);
+    expect(labelsOfLast(andrey)).not.toContain(CONTINUE);
+
+    await andrey.press(MY_STREAM);
+
+    expect(labelsOfLast(andrey)).toContain(`🚫 ${WHAT_NEXT}`);
+    expect(labelsOfLast(andrey)).not.toContain(WHAT_NEXT);
+    await andrey.press(`🚫 ${WHAT_NEXT}`);
+    const shown = [andrey.last().text, world.lastAnswer() ?? ''].join('\n');
+    expect(shown).toContain(StudentErrors.NOT_COMPLETED.label);
+  });
+
+  test('поток завершён (Дмитрий, advanced в завершённом потоке): хаб сразу, состояние «пройден» и «🏁 Поток завершён»', async () => {
+    const dmitry = world.person(DMITRY_TG);
+
+    await openHub(dmitry);
+
+    expect(dmitry.last().text).toContain(DONE_TITLE);
+    expect(dmitry.last().text).toContain('Модуль пройден.');
+    expect(dmitry.last().text).toContain('🏁 Поток завершён.');
+  });
+
+  test('человек без записей (Гость): кнопки «🎓 Моя учёба» в меню нет', async () => {
+    const guest = world.person(GUEST_TG);
+
+    await guest.say('/start');
+
+    expect(labelsOfLast(guest)).not.toContain(STUDY);
+    expect(guest.last().keyboard.length).toBeGreaterThan(0);
+  });
+
+  test('живая запись (Андрей): в меню ровно одна «Моя учёба», без дубля со старым хабом; хаб сразу на живой записи, «🗂 Вся моя учёба» есть, «Начать учёбу» — карточка текущего шага в одно нажатие', async () => {
+    const andrey = world.person(ANDREY_TG);
+    await andrey.say('/start');
+    expect(
+      labelsOfLast(andrey).filter((label) => label === STUDY),
+    ).toHaveLength(1);
+
+    await andrey.press(STUDY);
+
+    expect(andrey.last().text).toContain(ACTIVE_TITLE);
+    expect(labelsOfLast(andrey)).toEqual(
+      expect.arrayContaining([START, PROGRAM, MY_STREAM, ALL, MAIN_MENU]),
+    );
+    expect(labelsOfLast(andrey)).not.toContain(CONTINUE);
+
+    await andrey.press(START);
+
+    expect(andrey.last().text).toContain('знакомство с переменными');
+    expect(labelsOfLast(andrey)).toContain(DONE_STEP);
+  });
+
+  test('«↩️ Главное меню» из хаба — возврат в главное меню старого механизма, кнопка «Моя учёба» в нём на месте', async () => {
+    const marina = world.person(MARINA_TG);
+    await openHub(marina);
+
+    await marina.press(MAIN_MENU);
+
+    expect(labelsOfLast(marina)).toContain(STUDY);
+    expect(labelsOfLast(marina)).toContain('🏫 Школа');
+  });
+
+  test('`/help` студента перечисляет «Моя учёба»: справка собирается из кнопок меню моста', async () => {
+    const andrey = world.person(ANDREY_TG);
+
+    await andrey.say('/help');
+
+    expect(andrey.last().text).toContain('Моя учёба');
+  });
+});

@@ -13,13 +13,10 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { LearningSubject } from '../shared/learning-subject';
-import {
-  type ProgramSnapshotLesson,
-  ProgramSource,
-} from '../shared/program-source';
-import { ProgramTitle } from '../shared/program-title';
-import type { ProgramTree } from '../shared/program-tree';
+import type { LearningSubject } from './learning-subject';
+import { type ProgramSnapshotLesson, ProgramSource } from './program-source';
+import { ProgramTitle } from './program-title';
+import type { ProgramTree } from './program-tree';
 
 type Project = typeof ProgramProjectScreenDef;
 type ProjectData = DataOf<Project>;
@@ -139,6 +136,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
           params.projectId,
           at.project.lessons,
           tree,
+          source.value,
         ),
       },
       ...(currentStep === undefined ? {} : { currentStep }),
@@ -150,6 +148,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
     projectId: string,
     lessons: readonly ProgramSnapshotLesson[],
     tree: ProgramTree | undefined,
+    source: ProgramSource,
   ): LessonRow[] {
     return lessons.map((lesson, index) => {
       const title = ProgramTitle.clean(lesson.lessonTitle);
@@ -178,6 +177,7 @@ export class ProgramProjectScreenCode extends ScreenCode<
           ` (${node.completedSteps}/${node.totalSteps})`,
         ),
         status: node.status,
+        ...(source.stopped(node.status) ? { stopped: true } : {}),
       };
     });
   }

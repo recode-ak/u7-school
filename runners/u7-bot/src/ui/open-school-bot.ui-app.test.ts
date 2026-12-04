@@ -15,6 +15,7 @@ import {
   SchoolHubScreenDef,
   StepDoneScreenDef,
   StreamProgramScreenDef,
+  StudyHubScreenDef,
   ViewProgramStoryDef,
   WriteReviewsStoryDef,
 } from '@u7-scl/ui';
@@ -40,7 +41,7 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без связей, карточка потока ведёт в `viewProgram`', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` с переходами в `viewStream` и `browseStreams`, карточка потока ведёт в `viewProgram`', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -119,16 +120,17 @@ describe('дерево приложения `openSchoolBot`', () => {
       id: ids.story(WriteReviewsStoryDef),
       children: [],
     });
-    expect(roots[9]).toMatchObject({
-      id: ids.story(MyStudyStoryDef),
-      children: [],
-    });
+    expect(roots[9]).toMatchObject({ id: ids.story(MyStudyStoryDef) });
+    expect(roots[9]?.children.map((child) => child.name)).toEqual([
+      'viewStream',
+      'browseStreams',
+    ]);
     expect(tree.omitted()).toEqual([]);
   });
 });
 
 describe('модуль `learning`', () => {
-  test('состав: четыре экрана чтения программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, вход `study`', () => {
+  test('состав: экраны чтения программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, `myStudy` — в `viewStream` и `browseStreams`, вход `study`', () => {
     const programScreens = {
       streamProgram: StreamProgramScreenDef,
       programProject: ProgramProjectScreenDef,
@@ -154,10 +156,46 @@ describe('модуль `learning`', () => {
     expect(program.leads).toEqual(['viewStream']);
     expect(ids.story(MyStudyStoryDef)).toBe('openSchoolUi/learning/myStudy');
     expect(MyStudyStoryDef.normalize().start).toBe('studyHub');
+    expect(MyStudyStoryDef.normalize().leads).toEqual([
+      'viewStream',
+      'browseStreams',
+    ]);
+    expect(Object.keys(MyStudyStoryDef.outcomes)).toEqual(['mainMenu']);
     expect(Object.keys(OpenSchoolBotUiAppDef.entries)).toContain('study');
     expect(OPEN_SCHOOL_BOT_ENTRY_POINTS.map((point) => point.entry)).toContain(
       'study',
     );
+  });
+});
+
+describe('модуль `learning`: хаб учёбы и общие экраны программы', () => {
+  const SHARED = [
+    'streamProgram',
+    'programProject',
+    'programLesson',
+    'programStep',
+    'stepDone',
+  ];
+
+  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — шесть экранов', () => {
+    expect(ids.screen(StudyHubScreenDef)).toBe(
+      'openSchoolUi/learning/studyHub',
+    );
+    expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toEqual(
+      expect.arrayContaining(['studyHub', ...SHARED]),
+    );
+    expect(LearningUiModuleDef.screens).toHaveLength(6);
+  });
+
+  test('пять экранов программы входят и в `viewProgram`, и в `myStudy`: «Продолжить» ведёт на карточку шага в одно нажатие', () => {
+    const names = (story: { screens: readonly { name: string }[] }) =>
+      story.screens.map((screen) => screen.name);
+
+    expect(names(ViewProgramStoryDef)).toEqual(expect.arrayContaining(SHARED));
+    expect(names(MyStudyStoryDef)).toEqual(
+      expect.arrayContaining(['studyHub', ...SHARED]),
+    );
+    expect(names(MyStudyStoryDef)).toHaveLength(6);
   });
 });
 

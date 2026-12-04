@@ -13,9 +13,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { LearningSubject } from '../shared/learning-subject';
-import { ProgramSource } from '../shared/program-source';
-import { ProgramTitle } from '../shared/program-title';
+import type { LearningSubject } from './learning-subject';
+import { ProgramSource } from './program-source';
+import { ProgramTitle } from './program-title';
 
 type Program = typeof StreamProgramScreenDef;
 type ProgramData = DataOf<Program>;
@@ -122,6 +122,7 @@ export class StreamProgramScreenCode extends ScreenCode<
           ` (${node.completedLessons}/${node.totalLessons})`,
         ),
         status: node.status,
+        ...(source.stopped(node.status) ? { stopped: true } : {}),
       };
     });
   }

@@ -1,6 +1,6 @@
 import { StreamProgramScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgramMarks } from '../shared/program-marks';
+import { ProgramMarks } from './program-marks';
 
 /**
  * Программа модуля в беседе (D-UI-108): проекты строками — номер, статус у

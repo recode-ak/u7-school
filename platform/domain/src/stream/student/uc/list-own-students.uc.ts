@@ -4,11 +4,11 @@ import { StreamView } from '../../stream/stream.ar';
 import { StudentArDef, StudentView } from '../student.ar';
 
 /**
- * Все записи вызывающего — для хаба «мои записи». Субъект берётся из вызова
- * (`this.subject(caller)`), `userId` во входе нет: чужую запись запросить
- * нельзя по построению — поэтому `allowAll`. Порядок — правило
- * `OwnStudentDqs.ordered()`; запись без найденного потока не пропадает
- * (отдаётся без `stream`).
+ * Свои записи вызывающего — записи студента во всех потоках: живые, брошенные
+ * и снятые. Субъект берётся из вызова (`this.subject(caller)`), `userId` во
+ * входе нет: чужую запись запросить нельзя по построению — поэтому `allowAll`.
+ * Порядок — правило `OwnStudentDqs.ordered()`; запись без найденного потока
+ * не пропадает (отдаётся без `stream`).
  */
 export const ListOwnStudentsUcDef = UseCaseDef.define({
   name: 'listOwnStudents',
@@ -18,6 +18,7 @@ export const ListOwnStudentsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StudentArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({}),
   output: v.pipe(

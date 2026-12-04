@@ -272,8 +272,11 @@ describe('проект программы — «К текущему шагу»',
     const screen = await open(kit, 'student', 1);
 
     expect(screen.view().data).toMatchObject({
-      project: { lessons: [{ status: 'current' }, { status: 'locked' }] },
+      project: {
+        lessons: [{ status: 'current', stopped: true }, { status: 'locked' }],
+      },
     });
+    expect(screen.view().data).not.toHaveProperty('project.lessons.1.stopped');
     expect(screen.view().data).not.toHaveProperty('currentStep');
     expect(actionNames(screen)).not.toContain('toCurrent');
   });

@@ -59,18 +59,6 @@ describe('LearningController (интеграционный)', () => {
     return transport.pressRaw(student.user.view().telegramId, code);
   }
 
-  // ── Главное меню ──
-
-  test('студент видит кнопку «🎓 Моя учёба» в главном меню', async () => {
-    const menu = await transport.collectMainMenu(student);
-    const btn = menu.find((i) => i.text.includes('Моя учёба'));
-    expect(btn).toBeDefined();
-    expect(btn!.kind).toBe('callback');
-    if (btn!.kind === 'callback') {
-      expect(btn!.action).toBe('learning:hub:my-study');
-    }
-  });
-
   // ── Хаб «Моя учёба» ──
 
   test('learning:hub:my-study — экран хаба с кнопками', async () => {
@@ -197,8 +185,8 @@ describe('LearningController (интеграционный)', () => {
 
     const sentBefore = transport.api.sentMessages.length;
 
-    // Мост в nav-tree: /start → «Моя учёба» (хаб) → «📖 Программа модуля» (смена диалога → send)
-    await transport.press(tgId, 'Моя учёба');
+    // Мост в nav-tree: /start → хаб (вход по коду: кнопка меню — у моста, Ф4) → «📖 Программа модуля» (смена диалога → send)
+    await transport.pressRaw(tgId, 'learning:hub:my-study');
     await transport.press(tgId, 'Программа модуля');
     // send-ы: welcome + хаб + дерево (retire старых экранов — это edit-ы)
     const sentAfterEnter = transport.api.sentMessages.length;
@@ -222,8 +210,8 @@ describe('LearningController (интеграционный)', () => {
     transport.reset();
     await openDialog();
 
-    // Открываем хаб кнопкой из меню
-    await transport.press(tgId, 'Моя учёба');
+    // Открываем хаб по коду (кнопка меню — у моста, Ф4)
+    await transport.pressRaw(tgId, 'learning:hub:my-study');
     const hubScreenMessageId = transport.api.sentMessages.at(-1)!.messageId;
 
     // Мост «📖 Программа модуля» — смена диалога (learning/hub → learning/nav-tree)

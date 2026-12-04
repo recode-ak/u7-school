@@ -388,11 +388,13 @@ describe('урок программы — «К текущему шагу»', () 
       lesson: {
         steps: [
           { stepId: stepId(1), status: 'completed' },
-          { stepId: stepId(2), status: 'current' },
+          { stepId: stepId(2), status: 'current', stopped: true },
           { stepId: stepId(3), status: 'locked' },
         ],
       },
     });
+    expect(screen.view().data).not.toHaveProperty('lesson.steps.0.stopped');
+    expect(screen.view().data).not.toHaveProperty('lesson.steps.2.stopped');
     expect(screen.view().data).not.toHaveProperty('currentStep');
     expect(actionNames(screen)).not.toContain('toCurrent');
   });

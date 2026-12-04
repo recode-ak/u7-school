@@ -4,14 +4,12 @@ import {
 } from '@u7-scl/domain/course/contract';
 import {
   DropStudentUcDef,
-  GetActiveStudentUcDef,
   StreamModuleDef,
   StudentEvents,
 } from '@u7-scl/domain/stream/contract';
 import type { EnvelopeOf } from 'dmg-core/app';
 import type { U7BotActor } from '../../../core/u7-bot-app-meta';
 import { U7BotUiStory } from '../../../core/u7-bot-ui-story';
-import type { MenuButton } from '../../../core/u7-menu';
 import type {
   BotSession,
   DialogResponse,
@@ -114,35 +112,6 @@ export class HubStory extends U7BotUiStory {
       return this.#executeLeave(actor);
     }
     return this.unknownCommand(action, actor, session);
-  }
-
-  // ── Главное меню (декларативные кнопки) ──
-
-  override async menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
-    // Меню — только при живой записи студента (учится или зачислен)
-    let hasActiveStudent = false;
-    try {
-      const active = await this.dispatchUc(
-        StreamModuleDef,
-        GetActiveStudentUcDef.command({ userId: actor.user.uuid }),
-        actor,
-      );
-      hasActiveStudent = active.ok && active.value.student !== undefined;
-    } catch {
-      // отказ модуля потоков не ломает главное меню: кнопки учёбы нет
-    }
-    if (hasActiveStudent) {
-      return [
-        {
-          kind: 'callback',
-          text: '🎓 Моя учёба',
-          action: this.cb('my-study'),
-          priority: 20,
-          description: '🎓 Моя учёба — доступ к твоим учебным материалам',
-        },
-      ];
-    }
-    return [];
   }
 
   /** Команды модуля `stream` от имени актора — для хелперов раздела learning. */

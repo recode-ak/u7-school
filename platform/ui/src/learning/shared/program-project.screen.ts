@@ -11,7 +11,7 @@ import {
   ProgramCurrentStep,
   ProgramLessonRow,
   ProgramLevelFields,
-} from '../shared/program-data';
+} from './program-data';
 import {
   LESSON_INTERFACES,
   LESSON_MODULES,
@@ -21,7 +21,7 @@ import {
   PROJECT_PLACE,
   PROJECT_TITLE,
   STEP_LAYERS,
-} from '../shared/program-examples';
+} from './program-examples';
 import { ProgramLessonScreenDef } from './program-lesson.screen';
 import { ProgramStepScreenDef } from './program-step.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';

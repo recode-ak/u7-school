@@ -8,6 +8,7 @@ import {
 import { ListPlace } from '@u7-scl/fe-app';
 import type {
   ProgramCurrentStepData,
+  ProgramNodeStatusData,
   ProgramPlaceData,
   ProgramStepProgressData,
 } from '@u7-scl/ui';
@@ -142,6 +143,18 @@ export class ProgramSource implements ProgramSourceData {
           total: progress.value.progress.module.total,
         },
       ),
+    );
+  }
+
+  /**
+   * Строка «⏸ Остановился здесь»: шаг текущий по дереву, а запись уже не
+   * учится — человек ушёл или запись закрыта. Живой записи признака нет.
+   */
+  stopped(status: ProgramNodeStatusData | undefined): boolean {
+    return (
+      status === 'current' &&
+      this.student !== undefined &&
+      !this.student.inProgress
     );
   }
 

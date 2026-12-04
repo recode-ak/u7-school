@@ -104,6 +104,7 @@ describe('карточка потока — данные', () => {
       canEditDescription: false,
       canEditEnrollment: false,
       canChooseNext: false,
+      hasOwnRecord: false,
       requiresEnrollmentKey: false,
       version: 1,
     });
@@ -228,7 +229,7 @@ describe('карточка потока — действия по ролям', (
     });
   });
 
-  test('студент этого потока: «Записаться» скрыта, «Покинуть учёбу» доступна, id записи — в данных', async () => {
+  test('студент этого потока: «Записаться» скрыта, «Что дальше?» на своём месте в ряду, «Покинуть учёбу» доступна, id записи — в данных', async () => {
     const kit = world().withActive(VIEWER, STREAM).kit();
 
     const screen = await open(kit);
@@ -238,6 +239,7 @@ describe('карточка потока — действия по ролям', (
       'details',
       'students',
       'reviews',
+      'chooseNext',
       'drop',
       'mainMenu',
     ]);
@@ -676,7 +678,10 @@ describe('карточка потока — «Что дальше?» выпус�
       const screen = await open(kit);
 
       const names = actionNames(screen);
-      expect(screen.view().data).toMatchObject({ canChooseNext: true });
+      expect(screen.view().data).toMatchObject({
+        canChooseNext: true,
+        hasOwnRecord: true,
+      });
       expect(names).toContain('chooseNext');
       expect(names.indexOf('chooseNext')).toBeGreaterThan(
         names.indexOf('reviews'),
@@ -691,12 +696,19 @@ describe('карточка потока — «Что дальше?» выпус�
   );
 
   test.each(['enrolled', 'active', 'abandoned'] as const)(
-    'запись %s: canChooseNext false, действие скрыто',
+    'запись %s: canChooseNext false, hasOwnRecord true — «🤔 Что дальше?» видна и недоступна с причиной домена «только после завершения потока»',
     async (status) => {
       const screen = await open(world().withRecord(STREAM, status).kit());
 
-      expect(screen.view().data).toMatchObject({ canChooseNext: false });
-      expect(actionNames(screen)).not.toContain('chooseNext');
+      expect(screen.view().data).toMatchObject({
+        canChooseNext: false,
+        hasOwnRecord: true,
+      });
+      expect(actionNames(screen)).toContain('chooseNext');
+      expect(actionOf(screen, 'chooseNext')?.availability).toEqual({
+        kind: 'disabled',
+        text: StudentErrors.NOT_COMPLETED.label,
+      });
     },
   );
 
@@ -707,7 +719,10 @@ describe('карточка потока — «Что дальше?» выпус�
     ];
 
     for (const screen of screens) {
-      expect(screen.view().data).toMatchObject({ canChooseNext: false });
+      expect(screen.view().data).toMatchObject({
+        canChooseNext: false,
+        hasOwnRecord: false,
+      });
       expect(actionNames(screen)).not.toContain('chooseNext');
     }
   });
@@ -720,6 +735,7 @@ describe('карточка потока — «Что дальше?» выпус�
 
     const screen = await open(kit);
 
+    expect(screen.view().data).toMatchObject({ hasOwnRecord: false });
     expect(actionNames(screen)).not.toContain('chooseNext');
     expect(
       callsOf(kit, 'getStudentInStream').map((call) => call.input),
@@ -738,7 +754,10 @@ describe('карточка потока — «Что дальше?» выпус�
     const screen = await open(kit);
 
     expect(screen.view().status).toBe('ready');
-    expect(screen.view().data).toMatchObject({ canChooseNext: false });
+    expect(screen.view().data).toMatchObject({
+      canChooseNext: false,
+      hasOwnRecord: false,
+    });
     expect(actionNames(screen)).not.toContain('chooseNext');
   });
 

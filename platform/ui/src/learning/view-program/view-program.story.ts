@@ -1,10 +1,10 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story';
-import { ProgramLessonScreenDef } from './program-lesson.screen';
-import { ProgramProjectScreenDef } from './program-project.screen';
-import { ProgramStepScreenDef } from './program-step.screen';
-import { StepDoneScreenDef } from './step-done.screen';
-import { StreamProgramScreenDef } from './stream-program.screen';
+import { ProgramLessonScreenDef } from '../shared/program-lesson.screen';
+import { ProgramProjectScreenDef } from '../shared/program-project.screen';
+import { ProgramStepScreenDef } from '../shared/program-step.screen';
+import { StepDoneScreenDef } from '../shared/step-done.screen';
+import { StreamProgramScreenDef } from '../shared/stream-program.screen';
 // gen:imports
 
 /**

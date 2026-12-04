@@ -46,14 +46,15 @@ describe('E2E: Самовыход из учёбы (learning/hub, FR-4)', () => {
     await app.cleanup();
   });
 
-  test('сценарий из меню: Моя учёба → Покинуть учёбу → confirm → прощание', async () => {
+  test('сценарий: хаб (вход по коду) → Покинуть учёбу → confirm → прощание', async () => {
     const tgId = student.user.view().telegramId;
 
     // 1. /start — главное меню, диалог открыт
     await transport.handleStart(transport.makeBotContext(tgId));
 
-    // 2. «🎓 Моя учёба» — хаб
-    const hubResp = await transport.press(tgId, 'Моя учёба');
+    // 2. Хаб — вход по коду старой сторис: кнопка меню «🎓 Моя учёба» живёт
+    // в мосте (`study-hub.e2e.test.ts`), стенд без моста её не видит
+    const hubResp = await transport.pressRaw(tgId, 'learning:hub:my-study');
     expect(String(hubResp.screen?.text)).toContain('Моя учёба');
 
     // 3. «🚪 Покинуть учёбу» — confirm-диалог
@@ -77,14 +78,5 @@ describe('E2E: Самовыход из учёбы (learning/hub, FR-4)', () => {
       ),
     );
     expect(studentAfter.status).toBe('abandoned');
-  });
-
-  test('после самовыхода студент теряет кнопку «Моя учёба» в меню (нет живой записи)', async () => {
-    // stream роль STUDENT не снимает: меню опирается на живую запись
-    // студента (getActiveStudent), а не на роль
-    const fresh = await app.userByTelegramId(student.user.view().telegramId);
-
-    const menu = await transport.collectMainMenu(fresh);
-    expect(menu.some((i) => i.text.includes('Моя учёба'))).toBe(false);
   });
 });

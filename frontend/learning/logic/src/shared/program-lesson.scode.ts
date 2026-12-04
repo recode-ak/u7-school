@@ -14,10 +14,10 @@ import {
   type ReadPort,
   ScreenCode,
 } from 'dmg-ui';
-import type { LearningSubject } from '../shared/learning-subject';
-import { ProgramSource } from '../shared/program-source';
-import { ProgramTitle } from '../shared/program-title';
-import type { ProgramTree } from '../shared/program-tree';
+import type { LearningSubject } from './learning-subject';
+import { ProgramSource } from './program-source';
+import { ProgramTitle } from './program-title';
+import type { ProgramTree } from './program-tree';
 
 type Lesson = typeof ProgramLessonScreenDef;
 type LessonData = DataOf<Lesson>;
@@ -148,7 +148,12 @@ export class ProgramLessonScreenCode extends ScreenCode<
     const list =
       source.value.audience === 'guest'
         ? ok(ProgramLessonScreenCode.anonymous(at.lesson.stepIds))
-        : await ProgramLessonScreenCode.headings(params, read, tree);
+        : await ProgramLessonScreenCode.headings(
+            params,
+            read,
+            tree,
+            source.value,
+          );
     if (!list.ok) return list;
     const lesson: LessonCard = {
       crumbs: [
@@ -189,6 +194,7 @@ export class ProgramLessonScreenCode extends ScreenCode<
     },
     read: ReadPort<Lesson>,
     tree: ProgramTree | undefined,
+    source: ProgramSource,
   ): Promise<Result<StepList, DomainError>> {
     const headings = await read(GetStreamLessonStepsUcDef, {
       streamId: params.streamId,
@@ -207,6 +213,7 @@ export class ProgramLessonScreenCode extends ScreenCode<
       stepId: row.stepId,
       title: row.title,
       ...(row.status === undefined ? {} : { status: row.status }),
+      ...(source.stopped(row.status) ? { stopped: true } : {}),
     }));
     const openSteps: OpenStepRow[] = rows.flatMap((row, index) =>
       ProgramLessonScreenCode.canOpen(row.status, tree === undefined)

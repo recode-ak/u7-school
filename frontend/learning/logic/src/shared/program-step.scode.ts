@@ -16,10 +16,10 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { LearningSubject } from '../shared/learning-subject';
-import { ProgramSource } from '../shared/program-source';
-import { ProgramTitle } from '../shared/program-title';
-import type { ProgramTree } from '../shared/program-tree';
+import type { LearningSubject } from './learning-subject';
+import { ProgramSource } from './program-source';
+import { ProgramTitle } from './program-title';
+import type { ProgramTree } from './program-tree';
 
 type Step = typeof ProgramStepScreenDef;
 type StepData = DataOf<Step>;
@@ -237,6 +237,7 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
       step: {
         ...card,
         status: node.status,
+        ...(source.value.stopped(node.status) ? { stopped: true } : {}),
         lessonProgress: {
           completed: lesson.completedSteps,
           total: lesson.totalSteps,

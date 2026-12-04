@@ -12,9 +12,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { LearningSubject } from '../shared/learning-subject';
-import { ProgramSource } from '../shared/program-source';
-import { ProgramTitle } from '../shared/program-title';
+import type { LearningSubject } from './learning-subject';
+import { ProgramSource } from './program-source';
+import { ProgramTitle } from './program-title';
 
 type Done = typeof StepDoneScreenDef;
 type DoneData = DataOf<Done>;

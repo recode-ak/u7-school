@@ -7,7 +7,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
-import { ProgramCurrentStep, ProgramProjectRow } from '../shared/program-data';
+import { ProgramCurrentStep, ProgramProjectRow } from './program-data';
 import {
   LESSON_MODULES,
   PROGRAM_STREAM,
@@ -15,7 +15,7 @@ import {
   PROJECT_INTRO,
   PROJECT_PATTERNS,
   STEP_CONTRACT,
-} from '../shared/program-examples';
+} from './program-examples';
 import { ProgramProjectScreenDef } from './program-project.screen';
 import { ProgramStepScreenDef } from './program-step.screen';
 

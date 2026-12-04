@@ -1,7 +1,7 @@
 import { ProgramProjectScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgramCrumbs } from '../shared/program-crumbs';
-import { ProgramMarks } from '../shared/program-marks';
+import { ProgramCrumbs } from './program-crumbs';
+import { ProgramMarks } from './program-marks';
 
 /**
  * Карточка проекта программы в беседе (D-UI-108): крошки до проекта и уроки
