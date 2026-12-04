@@ -35,8 +35,8 @@
 - [x] Task: Прототип переноса (`dmg-tech-lead` Sonnet, клон в scratchpad) до зелёного `check`, патч — UI-37 красный → минимальный `myStudy` (вариант A), граф 447/714, 5589 pass
 - [x] Task: Red (`dmg-test-designer` Sonnet, патч не читает): экраны программы в `learning` по трём аудиториям, «студент не видит тело недоступного шага», вход `viewProgram` с карточки потока, старые коды программы → экраны `learning`
 - [x] Task: Код из патча (flash): каркас `gen` модуля `learning` (`platform/ui/src/learning`, `frontend/learning/{logic,chat}`), сторис `viewProgram`, четыре экрана с `ProgramTree`/`ProgramSource`/`StepBody`, тестами и снимками; карточка `streams` — `leads` на `viewProgram`; мост (`stream-bridge-controller.ts`, коды); набор и сборки — руками
-- [ ] Task: Ревью (`dmg-reviewer` Opus) с проверкой читаемости графа (Р-14); правки — flash
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: Основа и перенос программы' (Protocol in workflow.md)
+- [x] Task: Ревью (`dmg-reviewer` Opus) с проверкой читаемости графа (Р-14); правки — flash `220c9fe`
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: Основа и перенос программы' (checkpoint по Автопилоту) (Protocol in workflow.md)
 
 **Приёмка:** базовая линия в `summary.md`; в `platform/ui/src/streams/view-stream/` нет экранов программы; `grep -rn "StreamProgramScreenDef\|ProgramTree\|ProgramSource" frontend/streams platform/ui/src/streams` пуст; тестов и снимков не меньше базы; снимки трёх аудиторий зелёные в `learning`; тест моста «старый код программы → экран `learning`»; граф показывает `viewProgram` и вход из `viewStream`, без нарушений; гейт зелёный. Закрывает критерии spec 1 (программа), часть 7, 9.
 
