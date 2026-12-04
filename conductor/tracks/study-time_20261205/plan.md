@@ -46,14 +46,14 @@
 > **Выкатки из `main` нет до конца Ф4** (ревью и аудит Ф1): с Ф1 `completeStep` требует открытого занятия, а кнопки «Начать занятие» в боте до Ф4 нет — «✅ Выполнено» у всех дал бы `SESSION_REQUIRED`. Ни релиза, ни хотфикса из `main`; хотфикс — веткой от тега `v0.9.0`.
 
 - [x] Task: Бриф Ф2 (`dmg-tech-lead` Sonnet) — формула Р-6, доля Р-8, число занятий в карточке, скрипт Р-7; приёмка — Opus. Учесть из Ф1: миграция разбирает каждую запись схемой `StudentArDef.state` до записи (`v.check` занятия — битая запись делает нечитаемым весь `students.json`), перед применением — `bun run backup`; флаг `returned` (возврат засчитывает перерыв до 4 ч — накрутка времени) — учесть в DQS или сознательно принять `97bb012`
-- [ ] Task: Red DQS (`dmg-test-designer` Sonnet `high`, `student-progress.dqs.test.ts`): пересечение «выдан → завершён» с занятиями; возвращённое — целиком; ночь вне занятия не засчитывается; ожидание старта потока не засчитывается; `content_sync` — не время; «восстановлено» не входит в долю незакрытых
-- [ ] Task: Red миграции (`dmg-test-designer` Sonnet): разрыв > 60 мин — новое занятие; начало — первое «Выполнено» минус медиана внутри занятий (нет — 10 мин); `content_sync` занятий не образует; запись с занятиями пропускается; повторный запуск — без изменений; `--dry-run` ничего не пишет
-- [ ] Task: Реализация (flash): `StudentProgressDqs` без `completedAt − issuedAt`; `scripts/migrate-study-sessions.ts` по образцу `update-stream-snapshot.ts` — предпросмотр → подтверждение → применение через агрегат и репозиторий модуля, не правкой JSON
-- [ ] Task: Данные (`dmg-data-keeper` flash): прогон на `data/fixtures` и копии формата, чтение старых записей, путь миграции, бэкап; живые данные не трогает
-- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
+- [x] Task: Red DQS (`dmg-test-designer` Sonnet `high`, `student-progress.dqs.test.ts`): пересечение «выдан → завершён» с занятиями; возвращённое — целиком; ночь вне занятия не засчитывается; ожидание старта потока не засчитывается; `content_sync` — не время; «восстановлено» не входит в долю незакрытых `4b10cdd`
+- [x] Task: Red миграции (`dmg-test-designer` Sonnet): разрыв > 60 мин — новое занятие; начало — первое «Выполнено» минус медиана внутри занятий (нет — 10 мин); `content_sync` занятий не образует; запись с занятиями пропускается; повторный запуск — без изменений; `--dry-run` ничего не пишет `4b10cdd`
+- [x] Task: Реализация (flash): `StudentProgressDqs` без `completedAt − issuedAt`; `scripts/migrate-study-sessions.ts` по образцу `update-stream-snapshot.ts` — предпросмотр → подтверждение → применение через агрегат и репозиторий модуля, не правкой JSON `4b10cdd`
+- [x] Task: Данные (`dmg-data-keeper` flash): прогон на `data/fixtures` и копии формата, чтение старых записей, путь миграции, бэкап; живые данные не трогает `4b10cdd`
+- [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `4b10cdd`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: Время шага и миграция' (Protocol in workflow.md)
 
-**Приёмка:** тесты DQS и миграции зелёные; `grep -n "completedAt - \|completedAt −" platform/domain/src/stream/student-progress.dqs.ts` пуст; `--dry-run` на фикстурах печатает число записей и занятий, `git status data/` чист; отчёт `dmg-data-keeper` — в `slices/`; гейт зелёный. Закрывает критерии 3, 5 (без прода).
+**Приёмка:** тесты DQS и миграции зелёные; `grep -n "completedAt - \|completedAt −" platform/domain/src/stream/student-progress.dqs.ts` пуст; `--dry-run` на копии фикстур (в фикстурах нет `NUR_UUID`) печатает число записей и занятий, `git status data/` чист; отчёт `dmg-data-keeper` — в `slices/`; гейт зелёный. Закрывает критерии 3, 5 (без прода).
 
 ## Фаза 3: `dmg-ui` — действия уведомления
 
