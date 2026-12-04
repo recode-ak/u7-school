@@ -42,8 +42,3 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [./roadmap/ui-screen-logic.md](./roadmap/ui-screen-logic.md)*
-
----
-
-- [~] **Track: Контроллер `learning` на `dmg-ui` и переделка завершения модуля**
-*Link: [./tracks/learning-dmg-ui_20261204/](./tracks/learning-dmg-ui_20261204/)*
