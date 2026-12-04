@@ -1,6 +1,7 @@
 import { UiModuleDef } from 'dmg-ui';
 import { MyStudyStoryDef } from './my-study/my-study.story';
 import { StudyHubScreenDef } from './my-study/study-hub.screen';
+import { StudyProgressScreenDef } from './my-study/study-progress.screen';
 import { ProgramLessonScreenDef } from './shared/program-lesson.screen';
 import { ProgramProjectScreenDef } from './shared/program-project.screen';
 import { ProgramStepScreenDef } from './shared/program-step.screen';
@@ -22,6 +23,7 @@ export const LearningUiModuleDef = UiModuleDef.define({
     ProgramStepScreenDef,
     StudyHubScreenDef,
     StepDoneScreenDef,
+    StudyProgressScreenDef,
     // gen:screens
   ],
   stories: [

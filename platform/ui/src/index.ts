@@ -30,6 +30,7 @@ export { LearningUiModuleDef } from './learning/learning.ui-module';
 export { MyStudyStoryDef } from './learning/my-study/my-study.story';
 export type { StudyRecordStateName } from './learning/my-study/study-hub.screen';
 export { StudyHubScreenDef } from './learning/my-study/study-hub.screen';
+export { StudyProgressScreenDef } from './learning/my-study/study-progress.screen';
 export type {
   ProgramCurrentStepData,
   ProgramNodeStatusData,

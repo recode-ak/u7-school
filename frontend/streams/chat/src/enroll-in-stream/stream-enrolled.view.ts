@@ -5,14 +5,14 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 /** Своей живой записи в этом потоке нет: ни названия, ни кнопки входа в группу. */
 const MISSING = '⚠️ Запись не найдена или недоступна';
 const HEAD = '🎉 Запись на поток прошла!';
-const START_HINT = 'Учёба откроется в /start — кнопка «Моя учёба».';
 
 /**
  * «Вы записаны» в беседе: поздравление, название потока, дата и время начала
  * по зоне места, место встречи (если указано) и — когда пришла ссылка школы —
- * строка про заявку и кнопка-ссылка
- * «Войти в группу». Без своей живой записи этого потока —
- * только строка «запись не найдена»: адрес открывается по ссылке у любого.
+ * строка про заявку и кнопка-ссылка «Войти в группу». В учёбу ведёт кнопка
+ * «🎓 Моя учёба» из действий экрана, а не строка подсказки (Р5-6). Без своей
+ * живой записи этого потока — только строка «запись не найдена»: адрес
+ * открывается по ссылке у любого.
  */
 export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
   render: ({ data, context }, kit) => {
@@ -30,7 +30,6 @@ export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
     if (enrolled.venue !== undefined) {
       text.line().text(`📍 Место: ${enrolled.venue}`);
     }
-    text.paragraph().text(START_HINT);
     const url = enrolled.groupInviteUrl;
     if (url === undefined) return kit.message(text.build());
     text.paragraph().text(GROUP_INVITE_TEXTS.note);

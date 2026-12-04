@@ -15,6 +15,7 @@ import {
   StreamLeftScreenDef,
   StreamModulePickScreenDef,
   StudyHubScreenDef,
+  StudyProgressScreenDef,
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
@@ -116,6 +117,9 @@ export const BRIDGE_ENTER_ID_PREFIX = 'bridge:';
 
 const toMainMenu: LegacyExitCode = () => APP_CODES.mainMenu;
 
+/** «🎓 Моя учёба» — тот же код, что у кнопки меню: беседа отдаёт цель `study` моста `stream`. */
+const toStudy: LegacyExitCode = () => STREAM_BRIDGE_MENU_BUTTON.action;
+
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 /**
@@ -169,10 +173,17 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
     new Map([['myStreams', () => Routes.mentor.myStreams]]),
   ],
   [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(StreamEnrolledScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [
+    ids.screen(StreamEnrolledScreenDef),
+    new Map([
+      ['study', toStudy],
+      ['mainMenu', toMainMenu],
+    ]),
+  ],
   [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(AlumniReviewScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StudyHubScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(StudyProgressScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**

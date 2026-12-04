@@ -13,6 +13,7 @@ import {
 } from '../shared/program-data';
 import { ProgramStepScreenDef } from '../shared/program-step.screen';
 import { StreamProgramScreenDef } from '../shared/stream-program.screen';
+import { StudyProgressScreenDef } from './study-progress.screen';
 
 /** Состояние записи в хабе: живые записи и три исхода плюс «ушёл». */
 export const StudyRecordState = v.pipe(
@@ -155,6 +156,13 @@ export const StudyHubScreenDef = ScreenDef.define({
       description: 'Программа модуля потока: проекты, уроки и шаги.',
       hint: 'Посмотреть, что ещё предстоит пройти',
       to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
+    },
+    toProgress: {
+      label: '📊 Мой прогресс',
+      description:
+        'Прогресс по потоку записи: шаги, проекты, текущий этап и темп. Есть у записи любого состояния.',
+      hint: 'Сколько пройдено и как идёт учёба',
+      to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
     },
     toStream: {
       label: '📋 Мой поток',

@@ -950,12 +950,63 @@ describe('хаб учёбы — «📚 Потоки» и «↩️ Главное
   );
 });
 
+describe('хаб учёбы — «📊 Мой прогресс»', () => {
+  test.each([
+    ['учится — живая', { n: 1, tree: treeAtStep(3) }],
+    ['ушёл — закрытая', { n: 1, status: 'abandoned', tree: treeAtStep(3) }],
+  ] satisfies readonly [string, OwnSeed][])(
+    'запись «%s»: кнопка есть и ведёт на прогресс этого потока',
+    async (_name, seed) => {
+      const screen = await open(worldOf(seed).kit());
+
+      expect(actionNames(screen)).toContain('toProgress');
+      expect(
+        await screen.act({ action: 'toProgress', revision: 1, trace }),
+      ).toEqual(movedTo('studyProgress', { streamId: S1 }));
+    },
+  );
+
+  test('запись выбрана адресом среди нескольких: прогресс — того потока, что выбран', async () => {
+    const screen = await open(
+      worldOf(
+        { n: 1, tree: treeAtStep(2) },
+        { n: 2, status: 'abandoned', tree: treeAtStep(2) },
+      ).kit(),
+      { streamId: S2 },
+    );
+
+    expect(
+      await screen.act({ action: 'toProgress', revision: 1, trace }),
+    ).toEqual(movedTo('studyProgress', { streamId: S2 }));
+  });
+
+  test('учится, а прогресс в ответе не прочитан: кнопка остаётся — отказ покажет сам экран прогресса', async () => {
+    const screen = await open(worldOf({ n: 1, progress: false }).kit());
+
+    expect(actionNames(screen)).toContain('toProgress');
+  });
+
+  test('режим списка и «записей нет»: кнопки нет', async () => {
+    const list = await open(
+      worldOf(
+        { n: 1, status: 'advanced', tree: FINISHED_TREE },
+        { n: 2, status: 'unfinished', tree: treeAtStep(3) },
+      ).kit(),
+    );
+    const empty = await open(new LearningWorld().kit());
+
+    expect(actionNames(list)).not.toContain('toProgress');
+    expect(actionNames(empty)).not.toContain('toProgress');
+  });
+});
+
 describe('хаб учёбы — набор действий', () => {
-  test('восемь действий в порядке манифеста; primary ни у одного (текстовый сигнал беседы не должен уходить в «Продолжить»)', () => {
+  test('девять действий в порядке манифеста; primary ни у одного (текстовый сигнал беседы не должен уходить в «Продолжить»)', () => {
     expect(Object.keys(StudyHubScreenDef.actions)).toEqual([
       'start',
       'continue',
       'toProgram',
+      'toProgress',
       'toStream',
       'toAll',
       'toStreams',
@@ -969,7 +1020,7 @@ describe('хаб учёбы — набор действий', () => {
     ).toBe(false);
   });
 
-  test('порядок кнопок учащегося при нескольких потоках: «Продолжить», программа, поток, вся учёба, меню', async () => {
+  test('порядок кнопок учащегося при нескольких потоках: «Продолжить», программа, прогресс, поток, вся учёба, меню', async () => {
     const screen = await open(
       worldOf(
         { n: 1, tree: treeAtStep(4) },
@@ -980,6 +1031,7 @@ describe('хаб учёбы — набор действий', () => {
     expect(actionNames(screen)).toEqual([
       'continue',
       'toProgram',
+      'toProgress',
       'toStream',
       'toAll',
       'mainMenu',

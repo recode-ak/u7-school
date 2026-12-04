@@ -13,6 +13,7 @@ import {
   StreamCatalogScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
+  StudyProgressScreenDef,
   type StudyRecordStateName,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -72,6 +73,12 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
           streamId: StudyHubScreenCode.recordAt(data).streamId,
         }),
     },
+    toProgress: {
+      done: ({ data }) =>
+        StudyProgressScreenDef.at({
+          streamId: StudyHubScreenCode.recordAt(data).streamId,
+        }),
+    },
     toStream: {
       done: ({ data }) =>
         StreamCardScreenDef.at({
@@ -98,6 +105,7 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
         StudyHubScreenCode.ready(data, (completed) => completed > 0),
       ),
     toProgram: ({ data }) => Visible.when(data.record !== undefined),
+    toProgress: ({ data }) => Visible.when(data.record !== undefined),
     toStream: ({ data }) => Visible.when(data.record !== undefined),
     toAll: ({ data }) =>
       Visible.when(data.record !== undefined && data.hasMany),

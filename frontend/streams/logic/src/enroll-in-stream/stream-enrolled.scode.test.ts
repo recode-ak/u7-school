@@ -126,12 +126,28 @@ describe('«Вы записаны» — после записи', () => {
 });
 
 describe('«Вы записаны» — действия', () => {
-  test('«К потоку» и «Главное меню» есть и со своей записью, и без неё', async () => {
+  test('своя запись: «🎓 Моя учёба», «К потоку», «Главное меню» — в этом порядке', async () => {
     const own = await open(world().withActive(VIEWER, STREAM).kit());
+
+    expect(actionNames(own)).toEqual(['toStudy', 'toStream', 'mainMenu']);
+  });
+
+  test('записи нет (адрес открыт посторонним): «🎓 Моя учёба» скрыта, «К потоку» и «Главное меню» остаются', async () => {
     const none = await open(world().kit());
 
-    expect(actionNames(own)).toEqual(['toStream', 'mainMenu']);
     expect(actionNames(none)).toEqual(['toStream', 'mainMenu']);
+  });
+
+  test('«🎓 Моя учёба» — выход `study`: учёбу открывает кнопка меню, а не переход этой сторис', async () => {
+    const screen = await open(world().withActive(VIEWER, STREAM).kit());
+
+    const outcome = await screen.act({
+      action: 'toStudy',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual({ kind: 'exited', exit: 'study' });
   });
 
   test('«К потоку» — переход на карточку этого потока', async () => {

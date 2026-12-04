@@ -88,6 +88,21 @@ describe('LegacyExits', () => {
     });
   }
 
+  test('«Вы записаны» → «study»: передача в учёбу кодом кнопки меню', async () => {
+    const handoffs = new Handoffs();
+
+    const accepted = await exitsOf(handoffs).accept(
+      exitOf(ids.screen(StreamEnrolledScreenDef), 'study'),
+      testTrace(),
+    );
+
+    expect(accepted).toBe(true);
+    expect(handoffs.take(PEER)).toEqual({
+      to: 'legacy',
+      code: 'stream:study:open',
+    });
+  });
+
   test('карточка потока → «students» с потоком: передача в монитор студентов старого механизма', async () => {
     const handoffs = new Handoffs();
 

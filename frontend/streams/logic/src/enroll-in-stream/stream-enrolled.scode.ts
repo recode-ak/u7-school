@@ -3,10 +3,12 @@ import {
   GetGroupInviteUcDef,
   GetStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
+import { Visible } from '@u7-scl/fe-app';
 import { StreamCardScreenDef, StreamEnrolledScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
+  type AvailabilityFns,
   type DataOf,
   type LoadContext,
   ScreenCode,
@@ -28,6 +30,9 @@ export class StreamEnrolledScreenCode extends ScreenCode<
   StreamsSubject
 > {
   override readonly actions: Partial<ActionSteps<Enrolled, StreamsSubject>> = {
+    toStudy: {
+      done: () => StreamEnrolledScreenDef.exits.study.with(),
+    },
     toStream: {
       done: ({ params }) =>
         StreamCardScreenDef.at({ streamId: params.streamId }),
@@ -35,6 +40,12 @@ export class StreamEnrolledScreenCode extends ScreenCode<
     mainMenu: {
       done: () => StreamEnrolledScreenDef.exits.mainMenu.with(),
     },
+  };
+
+  override readonly availability: Partial<
+    AvailabilityFns<Enrolled, StreamsSubject>
+  > = {
+    toStudy: ({ data }) => Visible.when(data.enrolled !== undefined),
   };
 
   override async load({

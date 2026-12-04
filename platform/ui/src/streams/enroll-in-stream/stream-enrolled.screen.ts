@@ -28,6 +28,12 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
   reads: [GetStreamUcDef, GetActiveStudentUcDef, GetGroupInviteUcDef],
   data: v.object(StreamEnrolledFields),
   actions: {
+    toStudy: {
+      label: '🎓 Моя учёба',
+      description:
+        'Хаб учёбы — только когда запись своя и живая: уводит в учёбу кнопкой меню «🎓 Моя учёба».',
+      hint: 'Открыть учёбу: первый шаг и программа модуля',
+    },
     toStream: {
       label: 'К потоку',
       description:
@@ -42,6 +48,11 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
     },
   },
   exits: {
+    study: {
+      label: 'В мою учёбу',
+      description:
+        'Человек ушёл с экрана «Вы записаны» в свою учёбу — кнопкой меню «🎓 Моя учёба».',
+    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню с экрана «Вы записаны».',

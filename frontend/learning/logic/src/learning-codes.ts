@@ -6,6 +6,7 @@ import {
   StepDoneScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
+  StudyProgressScreenDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
@@ -45,6 +46,13 @@ export const learningCodes = (): CodeLoaders =>
       StudyHubScreenDef,
       async () =>
         new (await import('./my-study/study-hub.scode')).StudyHubScreenCode(),
+    ),
+    CodeLoader.screen(
+      StudyProgressScreenDef,
+      async () =>
+        new (
+          await import('./my-study/study-progress.scode')
+        ).StudyProgressScreenCode(),
     ),
     CodeLoader.screen(
       StepDoneScreenDef,

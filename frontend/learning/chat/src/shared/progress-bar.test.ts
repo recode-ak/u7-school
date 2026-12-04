@@ -38,4 +38,15 @@ describe('полоса прогресса', () => {
   test('отрицательное число — как ноль', () => {
     expect(ProgressBar.of(-3, 10).text).toBe('[░░░░░░░░░░] 0/10');
   });
+
+  test.each([
+    [3, 5, 60],
+    [3, 4, 75],
+    [5, 5, 100],
+    [0, 5, 0],
+    [0, 0, 0],
+    [12, 10, 100],
+  ])('процент пройденного: %i из %i — %i%%', (completed, total, percent) => {
+    expect(ProgressBar.of(completed, total).percent).toBe(percent);
+  });
 });

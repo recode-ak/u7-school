@@ -7,6 +7,7 @@ import { ProgramStepScreenDef } from '../shared/program-step.screen';
 import { StepDoneScreenDef } from '../shared/step-done.screen';
 import { StreamProgramScreenDef } from '../shared/stream-program.screen';
 import { StudyHubScreenDef } from './study-hub.screen';
+import { StudyProgressScreenDef } from './study-progress.screen';
 // gen:imports
 
 /**
@@ -32,13 +33,17 @@ export const MyStudyStoryDef = StoryDef.define({
     ProgramLessonScreenDef,
     ProgramStepScreenDef,
     StepDoneScreenDef,
+    StudyProgressScreenDef,
     // gen:screens
   ],
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню из хаба учёбы.',
-      exits: [StudyHubScreenDef.exits.mainMenu],
+      exits: [
+        StudyHubScreenDef.exits.mainMenu,
+        StudyProgressScreenDef.exits.mainMenu,
+      ],
     },
   },
   leads: (): readonly AnyStoryDef[] => [

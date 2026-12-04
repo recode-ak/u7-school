@@ -50,6 +50,44 @@ export const START_DAY = '2026-10-01';
 
 const T0 = Date.UTC(2026, 7, 26, 10);
 
+/** Момент записи студента мира (`student().enrolledAt`): 26.08.2026 10:00 UTC. */
+export const ENROLLED_AT = T0;
+
+/** Категории времени на шаг как их отдаёт домен: четыре, по порядку. */
+export type TimeCategories = readonly {
+  readonly emoji: string;
+  readonly name: string;
+  readonly count: number;
+}[];
+
+/** Темп студента мира: медиана минут на шаг (`null` — завершённых шагов нет) и категории. */
+export type StudyPace = {
+  readonly median: number | null;
+  readonly categories: TimeCategories;
+};
+
+/** Категории без шагов: так домен отвечает, пока ни один шаг не завершён. */
+export const NO_PACE: StudyPace = {
+  median: null,
+  categories: [
+    { emoji: '🏃', name: 'Бегун', count: 0 },
+    { emoji: '⚡', name: 'Спринтер', count: 0 },
+    { emoji: '🐢', name: 'Вдумчивый', count: 0 },
+    { emoji: '📚', name: 'Исследователь', count: 0 },
+  ],
+};
+
+/** Темп примеров экрана прогресса: медиана 4 мин., один «бегун», два «спринтера». */
+export const TIMED_PACE: StudyPace = {
+  median: 4,
+  categories: [
+    { emoji: '🏃', name: 'Бегун', count: 1 },
+    { emoji: '⚡', name: 'Спринтер', count: 2 },
+    { emoji: '🐢', name: 'Вдумчивый', count: 0 },
+    { emoji: '📚', name: 'Исследователь', count: 0 },
+  ],
+};
+
 /** Поток мира: набор, права зрителя (никаких), модуль и ментор мира. */
 export const streamOf = (
   n: number,
@@ -301,6 +339,56 @@ const moduleProgress = (tree: NavigationTree) => {
   };
 };
 
+/**
+ * Проекты и карточка студента как их считает домен по дереву: проекты — число
+ * пройденных, карточка — текущие проект (шаги внутри него) и урок с названиями
+ * из снимка как есть, темп — заданный миром.
+ */
+const progressCard = (tree: NavigationTree, pace: StudyPace) => {
+  const module = moduleProgress(tree);
+  const done = tree.projects.filter((p) => p.status === 'completed').length;
+  const current = tree.projects.find((p) => p.status === 'current');
+  const stepsOf = (project: NavigationTree['projects'][number]) => {
+    const steps = project.lessons.flatMap((lesson) => lesson.steps);
+    const completed = steps.filter((s) => s.status === 'completed').length;
+    return {
+      completed,
+      total: steps.length,
+      percent:
+        steps.length === 0 ? 0 : Math.round((completed / steps.length) * 100),
+    };
+  };
+  const lesson = current?.lessons.find((l) => l.status === 'current');
+  return {
+    projects: {
+      completed: done,
+      total: tree.projects.length,
+      percent:
+        tree.projects.length === 0
+          ? 0
+          : Math.round((done / tree.projects.length) * 100),
+    },
+    card: {
+      moduleProgress: module,
+      ...(current === undefined
+        ? {}
+        : {
+            currentProject: {
+              title: current.title,
+              progress: stepsOf(current),
+            },
+          }),
+      ...(lesson === undefined
+        ? {}
+        : { currentLesson: { title: lesson.title } }),
+      medianTimeMinutes: pace.median,
+      timeCategories: pace.categories,
+      hoursSinceLastActivity: 1,
+      lagLevel: 'on_track' as const,
+    },
+  };
+};
+
 /** Идентификатор своей записи в потоке `n` для `listOwnStudents` (ключ дерева прогресса). */
 export const ownRecordId = (n: number): string =>
   `00000000-0000-4000-8000-0000000e1${String(n).padStart(3, '0')}`;
@@ -370,6 +458,8 @@ export class LearningWorld {
   readonly records = new Map<string, WorldRecord>();
   /** Дерево прогресса записи студента; нет — `getStudentProgress` отказывает. */
   tree: NavigationTree | undefined;
+  /** Темп студента: медиана и категории времени в карточке прогресса. */
+  pace: StudyPace = NO_PACE;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
   progressGone = false;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
@@ -421,6 +511,12 @@ export class LearningWorld {
   /** Дерево прогресса записи студента (её `uuid` — `STUDENT_RECORD`). */
   withTree(tree: NavigationTree = PROGRAM_TREE): this {
     this.tree = tree;
+    return this;
+  }
+
+  /** Темп студента в карточке прогресса (по умолчанию — завершённых шагов нет). */
+  withPace(pace: StudyPace): this {
+    this.pace = pace;
     return this;
   }
 
@@ -521,7 +617,11 @@ export class LearningWorld {
       if (this.progressGone) return ok({ student });
       return ok({
         student,
-        progress: { module: moduleProgress(this.tree), tree: this.tree },
+        progress: {
+          module: moduleProgress(this.tree),
+          ...progressCard(this.tree, this.pace),
+          tree: this.tree,
+        },
       });
     });
     kit.ucs.answer(GetStreamLessonStepsUcDef, (call) => {

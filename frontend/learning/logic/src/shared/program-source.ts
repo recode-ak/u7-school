@@ -4,6 +4,7 @@ import {
   GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
   StreamErrors,
+  type StudentCard,
 } from '@u7-scl/domain/stream/contract';
 import { ListPlace } from '@u7-scl/fe-app';
 import type {
@@ -43,22 +44,30 @@ export type ProgramSnapshotLesson = ProgramSnapshotProject['lessons'][number];
 /** Аудитория программы: ментор потока, его студент и все прочие. */
 export type ProgramAudience = 'mentor' | 'student' | 'guest';
 
-/** Запись студента в потоке: её ключ дерева прогресса и признак учёбы. */
+/**
+ * Запись студента в потоке: её ключ дерева прогресса, признак учёбы и момент
+ * зачисления.
+ */
 export type ProgramStudent = {
   readonly uuid: string;
   readonly inProgress: boolean;
+  readonly enrolledAt: number;
 };
 
 /**
- * Что экран программы читает один раз: снимок, аудитория, запись студента,
- * её дерево и прогресс по модулю.
+ * Что экран программы читает один раз: название потока, снимок, аудитория,
+ * запись студента, её дерево, прогресс по модулю и проектам и карточка с
+ * текущими проектом и уроком.
  */
 export type ProgramSourceData = {
+  readonly title: string;
   readonly snapshot: ContentSnapshot;
   readonly audience: ProgramAudience;
   readonly student?: ProgramStudent;
   readonly tree?: ProgramTree;
   readonly module?: ProgramStepProgressData;
+  readonly projects?: ProgramStepProgressData;
+  readonly card?: StudentCard;
 };
 
 /** Проект снимка с местом в модуле. */
@@ -92,13 +101,25 @@ export type ProgramStepAt = {
  * ответе — запись актора; иначе гость. Статусы и счётчики — из дерева (DOM-18).
  */
 export class ProgramSource implements ProgramSourceData {
-  private constructor(
-    readonly snapshot: ContentSnapshot,
-    readonly audience: ProgramAudience,
-    readonly student?: ProgramStudent,
-    readonly tree?: ProgramTree,
-    readonly module?: ProgramStepProgressData,
-  ) {}
+  readonly title: string;
+  readonly snapshot: ContentSnapshot;
+  readonly audience: ProgramAudience;
+  readonly student?: ProgramStudent;
+  readonly tree?: ProgramTree;
+  readonly module?: ProgramStepProgressData;
+  readonly projects?: ProgramStepProgressData;
+  readonly card?: StudentCard;
+
+  private constructor(data: ProgramSourceData) {
+    this.title = data.title;
+    this.snapshot = data.snapshot;
+    this.audience = data.audience;
+    this.student = data.student;
+    this.tree = data.tree;
+    this.module = data.module;
+    this.projects = data.projects;
+    this.card = data.card;
+  }
 
   /**
    * Читает поток, аудиторию, запись студента и дерево прогресса. `subject` —
@@ -115,34 +136,46 @@ export class ProgramSource implements ProgramSourceData {
     const stream = await read(GetStreamUcDef, { streamId });
     if (!stream.ok) return stream;
     const snapshot = stream.value.contentSnapshot;
+    const title = stream.value.title;
     if (stream.value.canManage) {
-      return ok(new ProgramSource(snapshot, 'mentor'));
+      return ok(new ProgramSource({ title, snapshot, audience: 'mentor' }));
     }
     const own = await read(GetStudentInStreamUcDef, { streamId });
     if (!own.ok) return own;
     const student = own.value.student;
     if (student === undefined) {
-      return ok(new ProgramSource(snapshot, 'guest'));
+      return ok(new ProgramSource({ title, snapshot, audience: 'guest' }));
     }
     const progress = await read(GetStudentProgressUcDef, {
       studentId: student.uuid,
     });
     if (!progress.ok) return progress;
-    if (progress.value.progress === undefined) {
+    const calc = progress.value.progress;
+    if (calc === undefined) {
       // Прогресс считается по снимку потока: без потока его нет — он и пропал.
       return err(StreamErrors.NOT_FOUND.make({ streamId }));
     }
     return ok(
-      new ProgramSource(
+      new ProgramSource({
+        title,
         snapshot,
-        'student',
-        { uuid: student.uuid, inProgress: student.inProgress },
-        ProgramTree.of(progress.value.progress.tree),
-        {
-          completed: progress.value.progress.module.completed,
-          total: progress.value.progress.module.total,
+        audience: 'student',
+        student: {
+          uuid: student.uuid,
+          inProgress: student.inProgress,
+          enrolledAt: student.enrolledAt,
         },
-      ),
+        tree: ProgramTree.of(calc.tree),
+        module: {
+          completed: calc.module.completed,
+          total: calc.module.total,
+        },
+        projects: {
+          completed: calc.projects.completed,
+          total: calc.projects.total,
+        },
+        card: calc.card,
+      }),
     );
   }
 

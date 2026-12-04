@@ -34,4 +34,11 @@ export class ProgressBar {
       this.total === 0 ? 0 : Math.round((this.completed / this.total) * WIDTH);
     return `[${FILLED.repeat(filled)}${EMPTY.repeat(WIDTH - filled)}] ${this.completed}/${this.total}`;
   }
+
+  /** Пройдено в процентах от итога, с округлением; итог 0 — 0. */
+  get percent(): number {
+    return this.total === 0
+      ? 0
+      : Math.round((this.completed / this.total) * 100);
+  }
 }

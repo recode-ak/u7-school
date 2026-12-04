@@ -34,14 +34,17 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 // `reviewOutsiders` (организаторы группы студентов) — без связей и без
 // исходов: вход только по ссылке уведомления, возврат — «Назад» беседы. Корень
 // `reviewAlumni` (организаторы группы студентов) — без связей, вход только
-// по ссылке уведомления, исход один — `mainMenu`. Совпадение
+// по ссылке уведомления, исход один — `mainMenu`. Корень `myStudy` — вход
+// кнопкой меню «🎓 Моя учёба» старого механизма и выходом `study` экрана
+// «Вы записаны»: переходом беседы она не открывается и в связях другой сторис
+// не стоит. Совпадение
 // исходов с кодом моста проверяет тест файла `bridge/bridge.const.ts`: каналу
 // `ui/` запрещено выходить относительным путём за свой каталог (D-OS-7).
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` с переходами в `viewStream` и `browseStreams`, карточка потока ведёт в `viewProgram`', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без входящих переходов, карточка потока ведёт в `viewProgram`', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -120,8 +123,9 @@ describe('дерево приложения `openSchoolBot`', () => {
       id: ids.story(WriteReviewsStoryDef),
       children: [],
     });
-    expect(roots[9]).toMatchObject({ id: ids.story(MyStudyStoryDef) });
-    expect(roots[9]?.children.map((child) => child.name)).toEqual([
+    const study = roots[9];
+    expect(study?.id).toBe(ids.story(MyStudyStoryDef));
+    expect(study?.children.map((child) => child.name)).toEqual([
       'viewStream',
       'browseStreams',
     ]);
@@ -177,14 +181,14 @@ describe('модуль `learning`: хаб учёбы и общие экраны 
     'stepDone',
   ];
 
-  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — шесть экранов', () => {
+  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — семь экранов', () => {
     expect(ids.screen(StudyHubScreenDef)).toBe(
       'openSchoolUi/learning/studyHub',
     );
     expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toEqual(
-      expect.arrayContaining(['studyHub', ...SHARED]),
+      expect.arrayContaining(['studyHub', 'studyProgress', ...SHARED]),
     );
-    expect(LearningUiModuleDef.screens).toHaveLength(6);
+    expect(LearningUiModuleDef.screens).toHaveLength(7);
   });
 
   test('пять экранов программы входят и в `viewProgram`, и в `myStudy`: «Продолжить» ведёт на карточку шага в одно нажатие', () => {
@@ -193,20 +197,17 @@ describe('модуль `learning`: хаб учёбы и общие экраны 
 
     expect(names(ViewProgramStoryDef)).toEqual(expect.arrayContaining(SHARED));
     expect(names(MyStudyStoryDef)).toEqual(
-      expect.arrayContaining(['studyHub', ...SHARED]),
+      expect.arrayContaining(['studyHub', 'studyProgress', ...SHARED]),
     );
-    expect(names(MyStudyStoryDef)).toHaveLength(6);
+    expect(names(MyStudyStoryDef)).toHaveLength(7);
   });
 });
 
 describe('модуль `learning`: экран «шаг завершён»', () => {
-  test('`stepDone` — шестой экран модуля, входит в сторис `viewProgram` вместе с карточкой шага', () => {
+  test('`stepDone` — экран модуля, входит в сторис `viewProgram` вместе с карточкой шага', () => {
     expect(ids.screen(StepDoneScreenDef)).toBe(
       'openSchoolUi/learning/stepDone',
     );
-    expect(
-      LearningUiModuleDef.screens.map((screen) => screen.name),
-    ).toHaveLength(6);
     expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toContain(
       'stepDone',
     );
