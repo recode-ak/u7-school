@@ -52,6 +52,7 @@ interface TestStudent {
     completedAt?: number;
   }>;
   createdAt: number;
+  sessionStats?: { count: number; unclosedPercent: number | null };
 }
 
 /** Студент с недавними completed шагами (on_track для StreamDs) */
@@ -627,6 +628,58 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
         },
       ],
     ]);
+  });
+
+  test.each([
+    [
+      'есть доля незакрытых',
+      { count: 12, unclosedPercent: 25 },
+      '🗓 Занятий: 12, не закрыто самим: 25%',
+    ],
+    [
+      'доля не считается',
+      { count: 3, unclosedPercent: null },
+      '🗓 Занятий: 3, доля незакрытых пока не считается',
+    ],
+    ['занятий нет', { count: 0, unclosedPercent: null }, '🗓 Занятий: 0'],
+  ] as const)(
+    'detail: строка занятий — %s',
+    async (_name, sessionStats, line) => {
+      const { story } = setupStory({
+        students: [makeStudent({ sessionStats })],
+      });
+      const response = await story.handleCallback(
+        'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+        mentorActor(),
+        session,
+      );
+      assertDialogResponseMarkdownSafe(response);
+
+      const text = String(response.screen?.text);
+      expect(text).toContain(line);
+      // первая строка раздела: после заголовка и пустой строки, до медианы
+      expect(text.indexOf(line)).toBeLessThan(
+        text.indexOf('Типичное время на шаг'),
+      );
+      expect(text.indexOf('Усидчивость студента')).toBeLessThan(
+        text.indexOf(line),
+      );
+    },
+  );
+
+  test('detail: подпись медианы уточнена «(по занятиям)»', async () => {
+    const { story } = setupStory();
+    const response = await story.handleCallback(
+      'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+      mentorActor(),
+      session,
+    );
+    assertDialogResponseMarkdownSafe(response);
+
+    // `(`, `)` и `.` в Markdown V2 экранируются
+    expect(String(response.screen?.text)).toContain(
+      'Типичное время на шаг \\(по занятиям\\):',
+    );
   });
 
   test.each([

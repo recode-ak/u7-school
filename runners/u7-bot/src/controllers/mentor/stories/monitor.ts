@@ -416,11 +416,24 @@ export class MonitorStory extends U7BotUiStory {
     // Усидчивость студента
     lines.push(md``, md`———`, md``, md`*Усидчивость студента:*`);
 
+    // Занятия: число и доля закрытых по таймеру (Р-8)
+    const { count, unclosedPercent } = card.sessions;
+    lines.push(md``);
+    if (count === 0) {
+      lines.push(md`🗓 Занятий: 0`);
+    } else if (unclosedPercent === null) {
+      lines.push(md`🗓 Занятий: ${count}, доля незакрытых пока не считается`);
+    } else {
+      lines.push(
+        md`🗓 Занятий: ${count}, не закрыто самим: ${unclosedPercent}%`,
+      );
+    }
+
     // Среднее время
     if (card.medianTimeMinutes !== null) {
       lines.push(
         md``,
-        md`⏱ Типичное время на шаг: ${card.medianTimeMinutes} мин\\.`,
+        md`⏱ Типичное время на шаг \\(по занятиям\\): ${card.medianTimeMinutes} мин\\.`,
       );
     }
 

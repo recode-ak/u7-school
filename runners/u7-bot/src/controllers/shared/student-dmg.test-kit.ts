@@ -29,6 +29,8 @@ export interface LegacyStudent {
   }>;
   createdAt?: number;
   abandonDetails?: { who: 'self' | 'mentor'; cause: string };
+  /** Готовое значение `card.sessions`; нет — занятий нет. */
+  sessionStats?: { count: number; unclosedPercent: number | null };
 }
 
 type Snapshot = Array<{
@@ -275,7 +277,7 @@ export function progressProjection(
       })),
       hoursSinceLastActivity: 0,
       lagLevel: 'on_track' as const,
-      sessions: { count: 0, unclosedPercent: null },
+      sessions: s.sessionStats ?? { count: 0, unclosedPercent: null },
     },
     tree,
     step:
