@@ -201,7 +201,8 @@ export const StudyHubScreenDef = ScreenDef.define({
     },
     toStream: {
       label: '📋 Поток',
-      description: 'Карточка потока своей записи.',
+      description:
+        'Карточка потока своей записи — у записи с итогом (там «Что дальше?»); учащемуся — через «Мой прогресс».',
       hint: 'Карточка потока: что дальше, участники и отзывы',
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },

@@ -121,7 +121,12 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
       Visible.when(StudyHubScreenCode.returnable(data)),
     toProgram: ({ data }) => Visible.when(data.record !== undefined),
     toProgress: ({ data }) => Visible.when(data.record !== undefined),
-    toStream: ({ data }) => Visible.when(data.record !== undefined),
+    // Учащемуся карточка потока — через «Мой прогресс»; у записи с итогом —
+    // здесь: на ней «Что дальше?».
+    toStream: ({ data }) =>
+      Visible.when(
+        data.record !== undefined && data.record.state !== 'studying',
+      ),
     toAll: ({ data }) =>
       Visible.when(data.record !== undefined && data.hasMany),
     toStreams: ({ data }) =>

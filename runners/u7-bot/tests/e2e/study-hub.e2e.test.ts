@@ -8,8 +8,8 @@ import { dropStudent } from '../helpers/student-fate';
 // статуса (учится, окончил, ушёл), и ровно одна — старой кнопки хаба в меню
 // нет. Хаб открывает свою запись сразу (живая, одна) или список, показывает
 // состояние записи и ведёт: «Начать занятие» — открывает занятие и текущий шаг в одно нажатие,
-// «📋 Поток» — на карточку потока, где «🤔 Что дальше?» доступна окончившему
-// и недоступна («🚫») учащемуся и ушедшему. Тексты и права экранов проверены в
+// «📋 Поток» (у записи с итогом) — на карточку потока, где «🤔 Что дальше?» доступна окончившему
+// и недоступна («🚫») ушедшему; учащемуся кнопки нет. Тексты и права экранов проверены в
 // `frontend/learning`; здесь — сквозные сценарии.
 
 const GUEST_TG = 1001; // «Гость» — записей нет
@@ -144,7 +144,7 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     expect(guest.last().keyboard.length).toBeGreaterThan(0);
   });
 
-  test('живая запись (Андрей): в меню ровно одна «Моя учёба», без дубля со старым хабом; хаб сразу на живой записи, «🗂 Мои потоки» есть, «Начать занятие» — занятие и карточка текущего шага в одно нажатие', async () => {
+  test('живая запись (Андрей): в меню ровно одна «Моя учёба», без дубля со старым хабом; хаб сразу на живой записи, «🗂 Мои потоки» есть, «📋 Поток» нет, «Начать занятие» — занятие и карточка текущего шага в одно нажатие', async () => {
     const andrey = world.person(ANDREY_TG);
     await andrey.say('/start');
     expect(
@@ -155,8 +155,10 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
 
     expect(andrey.last().text).toContain(ACTIVE_TITLE);
     expect(labelsOfLast(andrey)).toEqual(
-      expect.arrayContaining([START, PROGRAM, MY_STREAM, ALL, MAIN_MENU]),
+      expect.arrayContaining([START, PROGRAM, ALL, MAIN_MENU]),
     );
+    // Учащемуся карточка потока — через «Мой прогресс», не с хаба.
+    expect(labelsOfLast(andrey)).not.toContain(MY_STREAM);
     expect(labelsOfLast(andrey)).not.toContain(CONTINUE);
 
     await andrey.press(START);
@@ -184,8 +186,10 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
 
     expect(andrey.last().text).toContain(ACTIVE_TITLE);
     expect(labelsOfLast(andrey)).toEqual(
-      expect.arrayContaining([START, PROGRAM, MY_STREAM, ALL, MAIN_MENU]),
+      expect.arrayContaining([START, PROGRAM, ALL, MAIN_MENU]),
     );
+    // Учащемуся карточка потока — через «Мой прогресс», не с хаба.
+    expect(labelsOfLast(andrey)).not.toContain(MY_STREAM);
   });
 
   test('`/study` гостя: понятный ответ «не записан», как у кнопки', async () => {

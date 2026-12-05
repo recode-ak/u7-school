@@ -1005,6 +1005,17 @@ describe('хаб учёбы — «📖 Программа модуля» и «�
     ).toEqual(movedTo('streamCard', { streamId: S1 }));
   });
 
+  test('учится: «📋 Поток» нет — карточка потока через «Мой прогресс»; кнопка — у записи с итогом (путь к «Что дальше?»)', async () => {
+    const studying = await open(worldOf({ n: 1, tree: treeAtStep(2) }).kit());
+    const advanced = await open(
+      worldOf({ n: 1, status: 'advanced', tree: FINISHED_TREE }).kit(),
+    );
+
+    expect(actionNames(studying)).toContain('toProgram');
+    expect(actionNames(studying)).not.toContain('toStream');
+    expect(actionNames(advanced)).toContain('toStream');
+  });
+
   test('режим списка: ни «Программы», ни «Моего потока»', async () => {
     const screen = await open(
       worldOf(
@@ -1111,7 +1122,7 @@ describe('хаб учёбы — список записей', () => {
   test('в режиме записи строки «открыть» нет', async () => {
     const screen = await open(worldOf({ n: 1, tree: treeAtStep(2) }).kit());
 
-    expect(actionNames(screen)).toContain('toStream');
+    expect(actionNames(screen)).toContain('toProgram');
     expect(actionNames(screen)).not.toContain('open');
   });
 
@@ -1193,7 +1204,7 @@ describe('хаб учёбы — «📚 Потоки» и «↩️ Главное
       ).kit(),
     );
 
-    expect(actionNames(record)).toContain('toStream');
+    expect(actionNames(record)).toContain('toProgram');
     expect(actionNames(list)).toContain('open');
     expect(actionNames(record)).not.toContain('toStreams');
     expect(actionNames(list)).not.toContain('toStreams');
@@ -1304,7 +1315,7 @@ describe('хаб учёбы — набор действий', () => {
       ['startSession', 'returnSession'],
     ],
   ] satisfies readonly [string, WorldSession, string[]][])(
-    'порядок кнопок учащегося при нескольких потоках, %s: занятие, программа, прогресс, поток, вся учёба, меню',
+    'порядок кнопок учащегося при нескольких потоках, %s: занятие, программа, прогресс, вся учёба, меню — «Поток» у учащегося нет',
     async (_name, session, own) => {
       const screen = await open(
         worldOf(
@@ -1317,7 +1328,6 @@ describe('хаб учёбы — набор действий', () => {
         ...own,
         'toProgram',
         'toProgress',
-        'toStream',
         'toAll',
         'mainMenu',
       ]);
