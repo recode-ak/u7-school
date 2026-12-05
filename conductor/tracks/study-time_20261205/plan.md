@@ -89,11 +89,11 @@
 - [x] Task: Red (`dmg-test-designer` Sonnet): `monitor.test.ts` — строка по данным DQS `61aa25d`
 - [x] Task: Реализация (flash): точечно `runners/u7-bot/src/controllers/mentor/stories/monitor.ts`; `shared/student-rows.ts` не менялся — список студентов вне ФР-19 (бриф Ф5) `61aa25d`
 - [~] Task: C-DEBT-64 (herald `q_vz35n3u41l`, по таймауту — A; место — `dmg-core/app`, herald `q_umo8b8aomn`, по таймауту — A): JSON-репозитории пишут через временный файл и `rename` в одном месте, тест на прерванную запись и чтение во время записи; red — Sonnet, реализация — flash; долг снять
-    - Состояние (2026-12-05): шаг 2a сделан — `dmg-core` `996732d` (`JsonFile`, D-118), `v0.12.0` `b3963a3` с тегом локально; ждёт push (herald `q_cth2q08zex`, без таймаута); шаг 2b (подъём в u7-school, 17 репозиториев на `JsonFile`, снятие долга) — после push
+    - Состояние (2026-12-05): шаг 2a сделан — `dmg-core` `996732d` (`JsonFile`, решение пакета об атомарной записи), `v0.12.0` `b3963a3` с тегом локально; ждёт push (herald `q_cth2q08zex`, без таймаута); шаг 2b (подъём в u7-school, 17 репозиториев на `JsonFile`, снятие долга) — после push
 - [x] Task: Документы (`documentarian` flash, сверка Opus): `platform/domain/docs/stream.md` (занятие, время шага), `deferred-features.md` § 1, `docs/backup.md`, `conductor/release-check.md` (шаг миграции), `docs/ux.md` (если `dmg-ux` дал правила), долг «метод восстановления занятий — удалить после выкатки» в `conductor/debt/`; заготовку `study-time.md` удалить, ссылки снять; `docs/ux.md` не менялся — общее правило уже в § 4 (D-UI-147); долг — C-DEBT-71 `af28d31`
 - [x] Task: Ревью (`dmg-reviewer` Opus); правки — flash `5b20cac`, `dmg-core` `996732d`
-- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии (категории красных), `check`, `arch:check`, `dmg:check`, `graph`
-- [ ] Task: `summary.md` (Opus) — «было → стало», TST-08, расход моделей, решения без ответа, чек-лист ручной проверки на тестовом мире
+- [x] Task: Финальный гейт — `CI=true bun test` против базовой линии (категории красных), `check`, `arch:check`, `dmg:check`, `graph` — 6280/0, граф 506/836 (`summary.md`); повтор после шага 2b C-DEBT-64
+- [~] Task: `summary.md` (Opus) — «было → стало», TST-08, расход моделей, решения без ответа, чек-лист ручной проверки на тестовом мире
 - [ ] Task: Релиз с выкаткой и миграцией по [workflow-release.md](../../workflow-release.md) — каждое действие на проде с подтверждения Нурболата: остановка бота, `bun run backup`, миграция `--dry-run` (расклад: записи, занятия), применение, повторный `--dry-run` без изменений, запуск бота, проверка Job в логе
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Монитор, документы, итог, релиз' (Protocol in workflow.md)
 
