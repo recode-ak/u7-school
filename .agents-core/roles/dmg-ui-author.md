@@ -6,7 +6,7 @@ model:
   claude: sonnet
 ---
 
-<!-- dmg-ui@0.14.2: сгенерировано `dmg-core sync` — не править -->
+<!-- dmg-ui@0.15.0: сгенерировано `dmg-core sync` — не править -->
 
 # Роль: dmg-ui-author
 
