@@ -3,7 +3,7 @@ name: dmg-ui
 description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или правке UI на dmg-ui — сторис, экранов, уведомлений, фронт-модулей, пакетов каналов (мессенджер, Telegram, web). Говорит, какой лист открыть по ситуации.
 ---
 
-<!-- dmg-ui@0.15.0: сгенерировано `dmg-core sync` — не править -->
+<!-- dmg-ui@0.16.0: сгенерировано `dmg-core sync` — не править -->
 
 # dmg-ui: куда идти по задаче
 
@@ -19,6 +19,8 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или пр
 
 - Не ясно, это сторис или экран — `docs/concepts/frontend-layers.md`, «Как это работает», п. 7.
 - Действие отключено с причиной, а не скрыто — `docs/guides/frontend-tasks-menu.md` § 3.
+- Какие кнопки ставить на экран и сколько — `docs/guides/story-screen-notification.md` § 3, «Набор действий экрана».
+- Как писать строки карточки (статус, сроки, счётчики) — `docs/guides/channel-package-view.md`, «Подпись строки».
 - Экрану нужны данные приложения (не домена) — `docs/guides/story-screen-notification.md` § 4.
 - Выбираешь метку поля (`F.sensitive` или `F.secret`): читает ли значение кто-то обратно; `F.sensitive` в форме виден в итоге мастера и снимке беседы — `docs/guides/frontend-tasks-form.md` § 11, таблица — `node_modules/dmg-core/docs/reference/oplog.md` § 2.
 - Экран ведёт себя не так, как ждёшь, или пишешь тесты, натолкнулся на ловушку Bun — `docs/guides/story-screen-notification-run.md` § 8–9.
