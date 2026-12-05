@@ -168,8 +168,8 @@
 
 ### C-DEBT-71: метод восстановления занятий — только до миграции на проде
 - **Место:** `platform/domain/src/stream/**`, `backend/stream/src/**`, `scripts/migrate-study-sessions*.ts` — метод восстановления занятий, его два UC (Def и реализация), отчёт предпросмотра, порт и JSON-репозиторий `findAll`, разовый скрипт и их тесты
-- **Признак:** `[Rr]econstruct(?!ed)`
+- **Признак:** `[Rr]econstruct(?!ed)|RECONSTRUCTED_START_MINUTES`
 - **Корень:** `{platform,backend,scripts}/**`
 - **Причина:** модель времени одна для прошлого и нового: прошлые отметки раскладывает по занятиям разовая миграция (Р-7), «старой формулы» в коде нет. Восстановление — единственное место, где занятие пишется без действий студента: `closedBy: 'reconstructed'`, без событий и без открытого занятия. После применения на проде данные под новую модель уже приведены, а метод остаётся вторым входом в занятие мимо UC и путает читателя; повторный запуск ничего не меняет, значит держать его дальше незачем. Вместе с признаком уходят `StudentAr.reconstructSessions`, `StudySessionLog.reconstruction`, два UC (`visible: false`), `findAll` и `scripts/migrate-study-sessions.ts`. Значение `closedBy: 'reconstructed'` остаётся в данных навсегда — признак его не ловит (исключение `(?!ed)`), иначе долг не закрылся бы никогда.
 - **Триггер:** применена миграция занятий на проде (выкатка 0.10.0, трек `study-time`)
-- **Критерий снятия:** метода `reconstructSessions`, `reconstruction`, обоих UC восстановления, `findAll` и `scripts/migrate-study-sessions.ts` нет; признака в Корне нет; `closedBy: 'reconstructed'` читается как прежде
+- **Критерий снятия:** метода `reconstructSessions`, `reconstruction`, обоих UC восстановления, `findAll`, `scripts/migrate-study-sessions.ts` и константы `RECONSTRUCTED_START_MINUTES` нет; признака в Корне нет; `closedBy: 'reconstructed'` читается как прежде

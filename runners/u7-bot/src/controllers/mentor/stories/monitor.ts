@@ -416,7 +416,7 @@ export class MonitorStory extends U7BotUiStory {
     // Усидчивость студента
     lines.push(md``, md`———`, md``, md`*Усидчивость студента:*`);
 
-    // Занятия: число и доля закрытых по таймеру (Р-8)
+    // Занятия: число и доля закрытых таймером или возвращённых среди закрытых (Р-8)
     const { count, unclosedPercent } = card.sessions;
     lines.push(md``);
     if (count === 0) {

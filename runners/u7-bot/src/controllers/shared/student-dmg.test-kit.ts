@@ -2,9 +2,11 @@ import type { StudentProgress } from '@u7-scl/domain/stream/contract';
 
 /**
  * Фальшивый ответ UC студента для тестов stories: фикстуры в прежней форме
- * (ISO-даты, `status`) превращаются в `StudentView`, а проекции
- * `getStudentProgress` считаются по снимку контента так же, как это делает
- * `StudentProgressDqs` (stories видят только контракт, DQS им недоступна).
+ * (ISO-даты, `status`) превращаются в `StudentView`, проекции
+ * `getStudentProgress` — упрощённая подделка для тестов экранов (stories видят
+ * только контракт, DQS им недоступна). Медиана и значки времени считаются по
+ * `issuedAt → completedAt` без занятий, занятия берутся готовым значением
+ * `sessionStats`; правила расчёта держат тесты DQS.
  */
 
 /** Запись студента в прежней форме фикстур. */
