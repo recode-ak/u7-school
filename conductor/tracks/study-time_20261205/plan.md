@@ -55,7 +55,7 @@
 
 **Приёмка:** тесты DQS и миграции зелёные; `grep -n "completedAt - \|completedAt −" platform/domain/src/stream/student-progress.dqs.ts` пуст; `--dry-run` на копии фикстур (в фикстурах нет `NUR_UUID`) печатает число записей и занятий, `git status data/` чист; отчёт `dmg-data-keeper` — в `slices/`; гейт зелёный. Закрывает критерии 3, 5 (без прода).
 
-## Фаза 3: `dmg-ui` — действия уведомления
+## Фаза 3: `dmg-ui` — действия уведомления [checkpoint: 60ef19a]
 
 Репо `~/dev/tools/dmg/dmg-ui`, порядок — [platform-edit.md](../../architecture/platform-edit.md); вход пакета — его `llms.txt`.
 
@@ -67,7 +67,7 @@
 - [x] Task: Аудит (`dmg-security-auditor` Opus): вызов UC из callback уведомления — подмена получателя, повтор нажатия, старое сообщение `dmg-ui` `9e2ee08`
 - [x] Task: Ревью (`dmg-reviewer` Opus `high`); правки — Sonnet; `documentarian` (flash, сверка Opus) — документы пакета против кода `dmg-ui` `9e2ee08`, `3215702`
 - [x] Task: Версия `0.15.0` (`package.json`, константы `*_VERSION`, абзац README «Что сломано») → слияние `feat/notification-actions` в `main` после согласования D-UI-147 → тег → push `main` и тега — **с подтверждения Нурболата**; в u7-school — `#v0.15.0` во всех `package.json` пакета, `bun install`, `dmg:sync`, `agents:sync`, гейт; коммит с тегом и SHA пакета `dmg-ui` `81c7b9e` (`v0.15.0`), `a78e42f`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: dmg-ui — действия уведомления' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: dmg-ui — действия уведомления' (Protocol in workflow.md) `60ef19a`
 
 **Приёмка:** решение `D-UI-<n>` согласовано и записано; тесты пакета (ядро, Telegram, граф, правило) зелёные, `smoke` зелёный; пример с действием уведомления — в `packages/example`; аудит без блокеров; u7-school на `v0.15.0`, `dmg:check` и гейт зелёные. Закрывает критерий 8.
 
