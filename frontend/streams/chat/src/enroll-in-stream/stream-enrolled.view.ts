@@ -24,11 +24,12 @@ export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
       .paragraph()
       .bold(`📚 «${enrolled.title}»`)
       .line()
+      .bold('📅 Обучение начнётся:')
       .text(
-        `📅 Обучение начнётся: ${zone.formatDate(enrolled.startDate)} в ${zone.formatTime(enrolled.startDate)}`,
+        ` ${zone.formatDate(enrolled.startDate)} в ${zone.formatTime(enrolled.startDate)}`,
       );
     if (enrolled.venue !== undefined) {
-      text.line().text(`📍 Место: ${enrolled.venue}`);
+      text.line().bold('📍 Место:').text(` ${enrolled.venue}`);
     }
     const url = enrolled.groupInviteUrl;
     if (url === undefined) return kit.message(text.build());

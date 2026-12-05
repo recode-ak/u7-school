@@ -46,7 +46,8 @@ export const ReviewHubView = ScreenPresenter.of(ReviewHubScreenDef, {
           ),
         )
         .line()
-        .text(`Метрики: ${card.done}/${card.total} (${card.daysLeft} дн.)`);
+        .bold('Метрики:')
+        .text(` ${card.done}/${card.total} (${card.daysLeft} дн.)`);
     }
     const options = kit.options.map((option) => {
       if (option.kind !== 'row' || option.name !== 'open') return option;

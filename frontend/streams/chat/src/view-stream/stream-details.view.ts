@@ -26,7 +26,7 @@ export const StreamDetailsView = ScreenPresenter.of(StreamDetailsScreenDef, {
       return kit.message(text.paragraph().italic(EMPTY).build());
     }
     for (const [label, field] of filled) {
-      text.paragraph().text(`${label}: ${data[field]}`);
+      text.paragraph().bold(`${label}:`).text(` ${data[field]}`);
     }
     return kit.message(text.build());
   },

@@ -13,7 +13,10 @@ export const SchoolHubView = ScreenPresenter.of(SchoolHubScreenDef, {
       .paragraph()
       .text(data.description);
     if (data.mentors.length > 0) {
-      text.paragraph().text(`Наши менторы: ${data.mentors.join(', ')}`);
+      text
+        .paragraph()
+        .bold('Наши менторы:')
+        .text(` ${data.mentors.join(', ')}`);
     }
     return kit.message(text.build());
   },

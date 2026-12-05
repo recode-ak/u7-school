@@ -3,9 +3,14 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { ProgressBar } from '../shared/progress-bar';
 import { SessionTexts } from '../shared/session-texts';
 
-/** Текст полосы: «📊 {подпись}: [███░░░░░░░] 1/5». */
-const bar = (caption: string, completed: number, total: number): string =>
-  `📊 ${caption}: ${ProgressBar.of(completed, total).text}`;
+/** Строка полосы: «**📊 {подпись}:** [███░░░░░░░] 1/5» — подпись жирным. */
+const bar = (
+  text: TextBuilder,
+  caption: string,
+  completed: number,
+  total: number,
+): TextBuilder =>
+  text.bold(`📊 ${caption}:`).text(` ${ProgressBar.of(completed, total).text}`);
 
 /** Предупреждение вместо итога: данных нет или адрес устарел. */
 const MISSING = '⚠️ Страница доступна только студенту потока';
@@ -41,21 +46,19 @@ export const StepDoneView = ScreenPresenter.of(StepDoneScreenDef, {
         text.bold(`🚀 Проект «${title}» пройден!`);
       }
     }
-    text
-      .paragraph()
-      .text(
-        bar('Прогресс по модулю', done.module.completed, done.module.total),
-      );
+    bar(
+      text.paragraph(),
+      'Прогресс по модулю',
+      done.module.completed,
+      done.module.total,
+    );
     if (done.project !== undefined) {
-      text
-        .line()
-        .text(
-          bar(
-            'Прогресс по проекту',
-            done.project.completed,
-            done.project.total,
-          ),
-        );
+      bar(
+        text.line(),
+        'Прогресс по проекту',
+        done.project.completed,
+        done.project.total,
+      );
     }
     return kit.message(text.build());
   },

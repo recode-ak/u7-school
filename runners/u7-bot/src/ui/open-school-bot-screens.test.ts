@@ -42,9 +42,9 @@ describe('экраны школы на Telegram', () => {
     if (hub?.method !== 'sendMessage') throw new Error('нет sendMessage');
     expect(hub.params.text).toContain(HUB_TITLE);
     expect(hub.params.text).not.toContain('Сообщество школы');
-    expect(hub.params.entities ?? []).toEqual([
-      expect.objectContaining({ type: 'bold' }),
-    ]);
+    // Только жирное: заголовок и подпись «Наши менторы:», ссылки нет.
+    const types = (hub.params.entities ?? []).map((entity) => entity.type);
+    expect(types).toEqual(['bold', 'bold']);
     expect(person.labels()).toEqual(
       expect.arrayContaining([
         '📚 Потоки',

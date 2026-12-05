@@ -18,12 +18,19 @@ const CATEGORY_DESCS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Строка полосы с процентом: «📊 Пройдено шагов: [██░░] 1/5 | 20%».
- * Свободная функция — локальная форма строки полосы, состояния нет.
+ * Строка полосы с процентом: «**📊 Пройдено шагов:** [██░░] 1/5 | 20%» — подпись
+ * жирным. Свободная функция — локальная форма строки полосы, состояния нет.
  */
-const bar = (caption: string, completed: number, total: number): string => {
+const bar = (
+  text: TextBuilder,
+  caption: string,
+  completed: number,
+  total: number,
+): TextBuilder => {
   const progress = ProgressBar.of(completed, total);
-  return `📊 ${caption}: ${progress.text} | ${progress.percent}%`;
+  return text
+    .bold(`📊 ${caption}:`)
+    .text(` ${progress.text} | ${progress.percent}%`);
 };
 
 /**
@@ -43,13 +50,17 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
       .bold(`📊 Мой прогресс — ${progress.title}`)
       .paragraph()
       .bold('Общий прогресс:')
+      .line();
+    bar(
+      text,
+      'Пройдено шагов',
+      progress.module.completed,
+      progress.module.total,
+    )
       .line()
+      .bold('📁 Проекты курса:')
       .text(
-        bar('Пройдено шагов', progress.module.completed, progress.module.total),
-      )
-      .line()
-      .text(
-        `📁 Проекты курса: ${progress.projects.completed} из ${progress.projects.total} пройдено`,
+        ` ${progress.projects.completed} из ${progress.projects.total} пройдено`,
       );
     const project = progress.currentProject;
     if (project !== undefined) {
@@ -57,19 +68,21 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
         .paragraph()
         .bold('Текущий этап:')
         .line()
-        .text(`📁 Проект: «${project.title}»`);
+        .bold('📁 Проект:')
+        .text(` «${project.title}»`);
       if (progress.currentLesson !== undefined) {
-        text.line().text(`📝 Урок: «${progress.currentLesson.title}»`);
+        text.line().bold('📝 Урок:').text(` «${progress.currentLesson.title}»`);
       }
-      text
-        .line()
-        .text(bar('Прогресс по проекту', project.completed, project.total));
+      bar(text.line(), 'Прогресс по проекту', project.completed, project.total);
     }
     text.paragraph().bold('Темп и усидчивость:');
-    text.line().text(`🗓 Занятий: ${progress.sessions.count}`);
+    text.line().bold('🗓 Занятий:').text(` ${progress.sessions.count}`);
     const unclosed = progress.sessions.unclosedPercent;
     if (unclosed !== null) {
-      text.line().text(`⏱ Не закрыто самим: ${unclosed}% закрытых занятий`);
+      text
+        .line()
+        .bold('⏱ Не закрыто самим:')
+        .text(` ${unclosed}% закрытых занятий`);
     } else if (progress.sessions.count > 0) {
       text
         .line()
@@ -80,9 +93,8 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
     if (progress.medianMinutes !== undefined) {
       text
         .line()
-        .text(
-          `⏱ Типичное время на шаг (по занятиям): ${progress.medianMinutes} мин.`,
-        );
+        .bold('⏱ Типичное время на шаг (по занятиям):')
+        .text(` ${progress.medianMinutes} мин.`);
     }
     if (progress.categories.length > 0) {
       text.paragraph().bold('Шаги по времени:');
@@ -90,14 +102,16 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
     for (const category of progress.categories) {
       text
         .line()
-        .text(
-          `${category.emoji} ${category.name} (${CATEGORY_DESCS[category.name] ?? ''}): ${category.count} шаг(ов)`,
-        );
+        .bold(
+          `${category.emoji} ${category.name} (${CATEGORY_DESCS[category.name] ?? ''}):`,
+        )
+        .text(` ${category.count} шаг(ов)`);
     }
     if (progress.enrolledAt !== undefined) {
       text
         .paragraph()
-        .text(`📅 В обучении: с ${zone.formatDate(progress.enrolledAt)}`);
+        .bold('📅 В обучении:')
+        .text(` с ${zone.formatDate(progress.enrolledAt)}`);
     }
     return kit.message(text.build());
   },

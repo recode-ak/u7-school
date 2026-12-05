@@ -33,29 +33,32 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
       .italic(cut(data.description))
       .paragraph();
     if (data.mentorName !== undefined) {
-      text.text(`👤 Ментор: ${data.mentorName}`).line();
+      text.bold('👤 Ментор:').text(` ${data.mentorName}`).line();
     }
     const zone = LocalZone.of(context.timeZone);
     text
+      .bold('📅 Старт:')
       .text(
-        `📅 Старт: ${zone.formatDate(data.startDate)} в ${zone.formatTime(data.startDate)}`,
+        ` ${zone.formatDate(data.startDate)} в ${zone.formatTime(data.startDate)}`,
       )
       .line();
     if (data.venue !== undefined) {
-      text.text(`📍 Место: ${data.venue}`).line();
+      text.bold('📍 Место:').text(` ${data.venue}`).line();
     }
     text
-      .text(`👥 Студентов: ${data.studentsCount}`)
+      .bold('👥 Студентов:')
+      .text(` ${data.studentsCount}`)
       .line()
-      .text(`📌 Статус: ${data.statusLabel}`);
+      .bold('📌 Статус:')
+      .text(` ${data.statusLabel}`);
     if (data.moduleTitle !== undefined) {
-      text.line().text(`📚 Модуль: «${data.moduleTitle}»`);
+      text.line().bold('📚 Модуль:').text(` «${data.moduleTitle}»`);
     }
     const mayEdit = data.canEditDescription || data.canEditEnrollment;
     if (mayEdit && data.enrollmentKey !== undefined) {
-      text.line().text(`🔑 Кодовое слово: «${data.enrollmentKey}»`);
+      text.line().bold('🔑 Кодовое слово:').text(` «${data.enrollmentKey}»`);
     } else if (mayEdit && !data.requiresEnrollmentKey) {
-      text.line().text('🔑 Кодовое слово: не задано');
+      text.line().bold('🔑 Кодовое слово:').text(' не задано');
     } else if (!mayEdit && data.requiresEnrollmentKey) {
       text.line().text('🔑 Запись по кодовому слову');
     }

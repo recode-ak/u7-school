@@ -37,28 +37,35 @@ export class ReviewCardText {
       text.paragraph();
     }
     return text
-      .text(`📅 Отзыв написан: ${this.zone.formatDate(card.writtenAt)}`)
+      .bold('📅 Отзыв написан:')
+      .text(` ${this.zone.formatDate(card.writtenAt)}`)
       .line()
-      .text(`✍️ От: ${ReviewCardText.person(card.author)}`)
+      .bold('✍️ От:')
+      .text(` ${ReviewCardText.person(card.author)}`)
       .line()
-      .text(`👤 Кому: ${ReviewCardText.person(card.recipient)}`)
+      .bold('👤 Кому:')
+      .text(` ${ReviewCardText.person(card.recipient)}`)
       .paragraph()
       .text(`💬 «${card.text}»`);
   }
 
   /** Шапка учёбы; начала нет — только дата итога. */
   private occasion(text: TextBuilder, occasion: Occasion): void {
-    text.text(`🎯 Повод: ${OCCASION_LABELS[occasion.context]}`).line();
+    text.bold('🎯 Повод:').text(` ${OCCASION_LABELS[occasion.context]}`).line();
     if (occasion.stream !== undefined) {
-      text.text(`📚 Поток: «${occasion.stream}»`).line();
+      text.bold('📚 Поток:').text(` «${occasion.stream}»`).line();
     }
-    text.text(`🧑‍🏫 Ментор потока: ${occasion.mentor ?? UNKNOWN_NAME}`).line();
+    text
+      .bold('🧑‍🏫 Ментор потока:')
+      .text(` ${occasion.mentor ?? UNKNOWN_NAME}`)
+      .line();
     const settled = this.zone.formatDate(occasion.settledAt);
-    text.text(
-      occasion.studiedFrom === undefined
-        ? `🗓 Итог учёбы: ${settled}`
-        : `🗓 Учёба: ${this.zone.formatDate(occasion.studiedFrom)} — ${settled}`,
-    );
+    if (occasion.studiedFrom === undefined) {
+      text.bold('🗓 Итог учёбы:').text(` ${settled}`);
+    } else {
+      const from = this.zone.formatDate(occasion.studiedFrom);
+      text.bold('🗓 Учёба:').text(` ${from} — ${settled}`);
+    }
   }
 
   /** «Имя (роль, статус)»; нет имени — «неизвестно». */

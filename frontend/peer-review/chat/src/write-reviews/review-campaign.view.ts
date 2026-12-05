@@ -34,9 +34,13 @@ export const ReviewCampaignView = ScreenPresenter.of(ReviewCampaignScreenDef, {
       .paragraph()
       .bold('📊 Прогресс:')
       .line()
-      .text(`• Написано отзывов: ${campaign.done} из ${campaign.total}`)
+      .text('• ')
+      .bold('Написано отзывов:')
+      .text(` ${campaign.done} из ${campaign.total}`)
       .line()
-      .text(`• Осталось времени: ${campaign.daysLeft} дн.`)
+      .text('• ')
+      .bold('Осталось времени:')
+      .text(` ${campaign.daysLeft} дн.`)
       .paragraph()
       .text('О ком расскажешь?');
     const rows = options.map((option) => {
