@@ -163,13 +163,22 @@ describe('шаг занятия — кнопки по состоянию', () =>
     expect(actionNames(stopped)).toEqual(['toStudy']);
   });
 
-  test('пример missing: шаг закрыт деревом — данных карточки нет, «К текущему шагу» есть', async () => {
+  test('шаг закрыт деревом — данных карточки нет, «К текущему шагу» есть', async () => {
     const screen = await open(programWorld('student').kit(), 'student', {
       step: 3,
     });
 
     expect(screen.view().data).toStrictEqual({ currentStep: CURRENT_STEP });
     expect(actionNames(screen)).toEqual(['toCurrent']);
+  });
+
+  test('пример missing: читает гость — данных нет, только «Моя учёба»', async () => {
+    const screen = await open(programWorld('guest').kit(), 'guest', {
+      step: 1,
+    });
+
+    expect(screen.view().data).toStrictEqual({});
+    expect(actionNames(screen)).toEqual(['toStudy']);
   });
 });
 

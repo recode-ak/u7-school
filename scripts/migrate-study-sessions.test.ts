@@ -6,7 +6,7 @@ import { seedWorldFixtures } from '../runners/u7-bot/tests/worlds';
 import { NUR_UUID } from './_app';
 import { type MigrateIo, run } from './migrate-study-sessions';
 
-// Миграция занятий (Р-7) на свежем мире: пять записей, у `f0f0f0f0…` —
+// Миграция занятий на свежем мире: пять записей, у `f0f0f0f0…` —
 // пройденный шаг без занятий, как у записи 0.9.0 (`givenLegacyProgress`). Правила восстановления проверяет
 // `StudentAr.reconstructSessions`, состав отчёта и регистрацию записей — тесты
 // UC; здесь — поток скрипта: предпросмотр, подтверждение, применение, отказы.

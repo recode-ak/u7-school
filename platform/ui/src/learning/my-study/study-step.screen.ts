@@ -205,7 +205,7 @@ export const StudyStepScreenDef = ScreenDef.define({
     missing: {
       label: 'Шага нет',
       description:
-        'Шага нет в снимке потока, он закрыт деревом или читает не студент — данных карточки нет, только «Моя учёба».',
+        'Шага нет в снимке потока или читает гость — данных карточки нет, только «Моя учёба».',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,

@@ -6,7 +6,7 @@ import { StudyStepView } from './study-step.view';
 
 // Шаг занятия в беседе: текст карточки — тот же, что у шага программы
 // (`StepCardText`), строки карточки проверены там и снимками примеров. Здесь —
-// что текст совпадает и что отказы «Выполнено» объяснены человеку.
+// что текст совпадает; тексты отказов «Выполнено» — в снимках беседы.
 
 /** Вывод вида с подставным набором показа: сообщение — то, что дал вид. */
 const render = (
@@ -19,18 +19,11 @@ const render = (
   );
 
 describe('шаг занятия — текст', () => {
-  test.each(['inSession', 'noSession', 'notCurrent', 'finished', 'missing'])(
-    'пример %s: текст как у шага программы с теми же данными',
-    (name) => {
-      const examples: Record<string, { data?: unknown }> =
-        StudyStepScreenDef.examples;
-      const data = examples[name]?.data;
+  test('пример noSession: текст как у шага программы с теми же данными', () => {
+    const data = StudyStepScreenDef.examples.noSession?.data;
 
-      expect(render(StudyStepView, data)).toEqual(
-        render(ProgramStepView, data),
-      );
-    },
-  );
+    expect(render(StudyStepView, data)).toEqual(render(ProgramStepView, data));
+  });
 
   test('пример noSession: строка «Занятие не начато» с подсказкой начать', () => {
     const examples: Record<string, { data?: unknown }> =

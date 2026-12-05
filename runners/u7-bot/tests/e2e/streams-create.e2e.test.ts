@@ -221,7 +221,7 @@ describe('E2E: мастер «Новый поток»', () => {
   });
 });
 
-describe('E2E: правка потока на карточке', () => {
+describe('E2E: правка потока — экран «✏️ Изменить поток»', () => {
   let world: BridgeWorld;
   let mentor: BridgePerson;
 
@@ -235,7 +235,7 @@ describe('E2E: правка потока на карточке', () => {
   });
 
   /** Правка потока набора ментора: подменю → «Мои потоки» → строка потока → «✏️ Изменить». */
-  const openCard = async () => {
+  const openEdit = async () => {
     await mentor.say('/start');
     await mentor.press(TOOLS);
     await mentor.press(MY_STREAMS);
@@ -244,7 +244,7 @@ describe('E2E: правка потока на карточке', () => {
   };
 
   test('«✏️ Набор» нетронутая: итог без изменений — «Ничего не изменилось», экран прежний', async () => {
-    await openCard();
+    await openEdit();
     await mentor.press('✏️ Набор');
     await mentor.press(NEXT);
     await mentor.press(NEXT);
@@ -258,7 +258,7 @@ describe('E2E: правка потока на карточке', () => {
   });
 
   test('устаревшая форма: поток изменили, пока форма открыта — «Данные изменились…», введённое цело, повтор проходит', async () => {
-    await openCard();
+    await openEdit();
     await mentor.press('✏️ Набор');
     await mentor.say('02.01.2099 19:00');
     await mentor.press(NEXT);

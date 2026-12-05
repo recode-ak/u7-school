@@ -189,7 +189,6 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const groupInviteUrl = invite?.ok ? invite.value.inviteUrl : undefined;
 
     // Выбор «что дальше» — у завершённой записи этого потока; отказ чтения — как «записи нет».
-    const hasOwnRecord = own.ok && own.value.student !== undefined;
     const canChooseNext =
       own.ok && own.value.student?.outcome.category === 'completed';
 
@@ -223,7 +222,6 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       canComplete: value.canComplete,
       canArchive: value.canArchive,
       canChooseNext,
-      hasOwnRecord,
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
       ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),

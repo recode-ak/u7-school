@@ -55,7 +55,6 @@ const CARD = {
   canEditDescription: false,
   canEditEnrollment: false,
   canChooseNext: false,
-  hasOwnRecord: false,
   version: 3,
 } as const;
 
@@ -227,7 +226,6 @@ export const StreamCardScreenDef = ScreenDef.define({
         activeStreamId: STREAM,
         activeStudentId: STUDENT_RECORD,
         groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
-        hasOwnRecord: true,
       },
     },
     graduate: {
@@ -239,7 +237,6 @@ export const StreamCardScreenDef = ScreenDef.define({
         ...CARD,
         statusLabel: '🟢 Завершён',
         canChooseNext: true,
-        hasOwnRecord: true,
       },
     },
     otherStream: {

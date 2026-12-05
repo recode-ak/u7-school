@@ -8,9 +8,9 @@ import { StreamProgramScreenDef } from '../shared/stream-program.screen';
 
 /**
  * Программа модуля потока: проекты, уроки и шаги — чтение. Студент живой
- * записи на текущем шаге входит в занятие: шаг отмечают в «Моей учёбе»
- * (`studyStep`), потому связь `leads` к ней. Вход — с карточки потока
- * (`viewStream`), возврат «⬅️ К потоку» — в неё же.
+ * записи на текущем шаге входит в занятие — экран `studyStep` сторис `myStudy`
+ * (переход экрана; экраны программы у сторис общие, UI-35). Вход — с карточки
+ * потока (`viewStream`), возврат «⬅️ К потоку» — в неё же.
  */
 export const ViewProgramStoryDef = StoryDef.define({
   name: 'viewProgram',
