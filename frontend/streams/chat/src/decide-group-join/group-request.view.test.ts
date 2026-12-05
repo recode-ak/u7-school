@@ -30,7 +30,7 @@ const linesOf = (data: Record<string, unknown> | undefined): string[] => {
 };
 
 describe('заявка в группу студентов — текст беседы', () => {
-  test('ждёт решения, имя и ник: заголовок, «Имя (@ник)», момент по зоне школы, причина — именно в этом порядке', () => {
+  test('ждёт решения, имя и ник: заголовок, «Кто: Имя (@ник)», момент по зоне школы, причина — именно в этом порядке', () => {
     const lines = linesOf({
       name: 'Иван Петров',
       nick: 'ivan',
@@ -38,7 +38,7 @@ describe('заявка в группу студентов — текст бес�
       status: 'pending',
     });
 
-    expect(lines).toEqual([HEAD, 'Иван Петров (@ivan)', MOMENT, REASON]);
+    expect(lines).toEqual([HEAD, 'Кто: Иван Петров (@ivan)', MOMENT, REASON]);
   });
 
   test('ника нет — имя без скобок', () => {
@@ -48,7 +48,7 @@ describe('заявка в группу студентов — текст бес�
       status: 'pending',
     });
 
-    expect(lines).toEqual([HEAD, 'Иван Петров', MOMENT, REASON]);
+    expect(lines).toEqual([HEAD, 'Кто: Иван Петров', MOMENT, REASON]);
   });
 
   test('профиля нет — строки с именем нет, момент и причина на месте', () => {
@@ -73,7 +73,7 @@ describe('заявка в группу студентов — текст бес�
 
       expect(lines).toEqual([
         HEAD,
-        'Иван Петров (@ivan)',
+        'Кто: Иван Петров (@ivan)',
         MOMENT,
         decisionLabel,
       ]);

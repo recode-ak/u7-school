@@ -20,9 +20,14 @@ export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
     const text = new TextBuilder()
       .bold(StreamNextScreenDef.label)
       .line()
-      .text(`Поток «${data.streamTitle}».`);
-    const note = data.choiceNoteLabel ?? data.noteLabel;
-    if (note !== undefined) text.line().text(note);
+      .bold('Поток:')
+      .text(` «${data.streamTitle}»`);
+    // Исход учёбы — с подписью; пояснение «выбирать нечего» — фразой.
+    if (data.choiceNoteLabel !== undefined) {
+      text.line().bold('Итог:').text(` ${data.choiceNoteLabel}`);
+    } else if (data.noteLabel !== undefined) {
+      text.line().text(data.noteLabel);
+    }
     const choices = new StreamNextChoices(data).pairs();
     if (choices.length > 0) text.paragraph();
     choices.forEach(([label, consequence], index) => {
@@ -32,7 +37,7 @@ export const StreamNextView = ScreenPresenter.of(StreamNextScreenDef, {
     if (data.preferenceLabel !== undefined) {
       if (choices.length > 0) text.paragraph();
       else text.line();
-      text.text(`Твой выбор: «${data.preferenceLabel}».`);
+      text.bold('Твой выбор:').text(` «${data.preferenceLabel}».`);
     }
     const url = data.groupInviteUrl;
     if (url === undefined) return kit.message(text.build());

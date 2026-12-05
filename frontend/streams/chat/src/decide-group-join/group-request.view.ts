@@ -7,8 +7,8 @@ const HEAD = '🙋 Заявка в группу студентов';
 const REASON = 'Основания войти нет.';
 
 /**
- * Заявка в группу студентов в беседе: заголовок, имя и ник подавшего (если
- * есть), момент подачи по зоне школы и либо причина «Основания войти нет.»,
+ * Заявка в группу студентов в беседе: заголовок, «Кто:» — имя и ник подавшего
+ * (если есть), момент подачи по зоне школы и либо причина «Основания войти нет.»,
  * либо строка итога решённой заявки. Кнопки «Принять» и «Отклонить» — действия
  * экрана, вид их не рисует.
  */
@@ -20,9 +20,10 @@ export const GroupRequestView = ScreenPresenter.of(GroupRequestScreenDef, {
       );
     const text = new TextBuilder().bold(HEAD).paragraph();
     const who = GroupPerson.label(data.name, data.nick);
-    if (who !== '') text.text(who).line();
+    if (who !== '') text.bold('Кто:').text(` ${who}`).line();
     text
-      .text(`Подана: ${GroupMoment.format(data.requestedAt, context.timeZone)}`)
+      .bold('Подана:')
+      .text(` ${GroupMoment.format(data.requestedAt, context.timeZone)}`)
       .paragraph()
       .text(data.decisionLabel ?? REASON);
     return kit.message(text.build());
