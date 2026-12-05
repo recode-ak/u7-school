@@ -7,6 +7,7 @@ import {
   ProgramStepScreenDef,
   StepDoneScreenDef,
   StreamProgramScreenDef,
+  StudyHubScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -36,8 +37,10 @@ const MAX_CRUMB_LENGTH = 34;
  * («⚠️ Шаг не найден или недоступен»). Студенту закрытый деревом шаг тоже
  * данных не даёт — тело читает `getStreamStep`, а листание не ведёт на
  * закрытый сосед; статусы экран не пересчитывает (DOM-18). Состояние карточки
- * выбирают аудитория, запись и дерево: `completion` — только на
- * текущем шаге живой записи, `currentStep` — когда он не совпадает с шагом.
+ * выбирают аудитория, запись, дерево и занятие: `completion` — только на
+ * текущем шаге живой записи, `sessionOpen` решает, что предложить — отметить
+ * шаг или начать занятие, — а `currentStep` появляется, когда он не совпадает
+ * с шагом.
  *
  * @see ./program-step.scode.test.ts
  */
@@ -136,6 +139,31 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
       done: ({ params }) =>
         StreamProgramScreenDef.at({ streamId: params.streamId }),
     },
+    begin: {
+      command: ({ params, data }) => ({
+        studentId: CardGuard.required(
+          ProgramStepScreenCode.card(data).completion?.studentId,
+          'programStep',
+          'записи студента',
+        ),
+        streamId: params.streamId,
+      }),
+      done: ({ params }) => ProgramStepScreenDef.at(params),
+    },
+    end: {
+      command: ({ params, data }) => ({
+        studentId: CardGuard.required(
+          ProgramStepScreenCode.card(data).completion?.studentId,
+          'programStep',
+          'записи студента',
+        ),
+        streamId: params.streamId,
+      }),
+      done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
+    },
+    toStudy: {
+      done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
+    },
     toLesson: {
       done: ({ params }) =>
         ProgramLessonScreenDef.at({
@@ -149,12 +177,32 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Step, LearningSubject>
   > = {
-    complete: ({ data }) => Visible.when(data.step?.completion !== undefined),
-    prev: ({ data }) => Visible.when(data.step?.place.prevId !== undefined),
-    next: ({ data }) => Visible.when(data.step?.place.nextId !== undefined),
+    complete: ({ data }) =>
+      Visible.when(data.step?.completion?.sessionOpen === true),
+    begin: ({ data }) =>
+      Visible.when(data.step?.completion?.sessionOpen === false),
+    end: ({ data }) =>
+      Visible.when(data.step?.completion?.sessionOpen === true),
+    prev: ({ data }) =>
+      Visible.when(
+        data.step?.completion === undefined &&
+          data.step?.place.prevId !== undefined,
+      ),
+    next: ({ data }) =>
+      Visible.when(
+        data.step?.completion === undefined &&
+          data.step?.place.nextId !== undefined,
+      ),
     toCurrent: ({ data }) => Visible.when(data.currentStep !== undefined),
     toProgram: ({ data }) => Visible.when(data.step === undefined),
-    toLesson: ({ data }) => Visible.when(data.step !== undefined),
+    toStudy: ({ data }) =>
+      Visible.when(
+        data.step?.status !== undefined &&
+          data.step.completion === undefined &&
+          data.currentStep === undefined,
+      ),
+    toLesson: ({ data }) =>
+      Visible.when(data.step !== undefined && data.step.status === undefined),
   };
 
   override async load({
@@ -243,7 +291,12 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
           total: lesson.totalSteps,
         },
         ...(student?.inProgress === true && node.status === 'current'
-          ? { completion: { studentId: student.uuid } }
+          ? {
+              completion: {
+                studentId: student.uuid,
+                sessionOpen: source.value.session?.open !== undefined,
+              },
+            }
           : {}),
       },
       ...(currentStep === undefined ? {} : { currentStep }),

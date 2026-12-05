@@ -17,8 +17,7 @@ export const ReturnSessionUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
-  // `visible: true` — с экранами учёбы (Ф4 трека study-time).
-  visible: false,
+  visible: true,
   policy: StudentPolicy.rules.isSelf,
   input: v.object({
     streamId: F.uuid('потока'),

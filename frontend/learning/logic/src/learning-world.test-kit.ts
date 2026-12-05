@@ -7,6 +7,7 @@ import {
 import {
   CompleteStepUcDef,
   type CompletionResult,
+  EndSessionUcDef,
   GetActiveStudentUcDef,
   GetStreamLessonStepsUcDef,
   GetStreamStepUcDef,
@@ -15,10 +16,13 @@ import {
   GetStudentProgressUcDef,
   ListOwnStudentsUcDef,
   type NavigationTree,
+  ReturnSessionUcDef,
+  StartSessionUcDef,
   StreamErrors,
   type StreamWithRights,
   StudentErrors,
   type StudentStatus,
+  type StudentView,
 } from '@u7-scl/domain/stream/contract';
 import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
@@ -50,6 +54,9 @@ export const START_DAY = '2026-10-01';
 
 const T0 = Date.UTC(2026, 7, 26, 10);
 
+/** Начало занятия в ответах команд занятия мира: 05.12.2026 14:40 UTC. */
+const SESSION_AT = Date.UTC(2026, 11, 5, 14, 40);
+
 /** Момент записи студента мира (`student().enrolledAt`): 26.08.2026 10:00 UTC. */
 export const ENROLLED_AT = T0;
 
@@ -59,6 +66,18 @@ export type TimeCategories = readonly {
   readonly name: string;
   readonly count: number;
 }[];
+
+/** Блок занятия записи, как его отдаёт домен на «сейчас» (`StudentView.session`). */
+export type WorldSession = StudentView['session'];
+
+/** Число занятий и доля незакрытых в карточке прогресса, как их отдаёт домен. */
+export type WorldSessions = {
+  readonly count: number;
+  readonly unclosedPercent: number | null;
+};
+
+/** Занятий нет: так домен отвечает у записи без занятий. */
+export const NO_SESSIONS: WorldSessions = { count: 0, unclosedPercent: null };
 
 /** Темп студента мира: медиана минут на шаг (`null` — завершённых шагов нет) и категории. */
 export type StudyPace = {
@@ -344,7 +363,11 @@ const moduleProgress = (tree: NavigationTree) => {
  * пройденных, карточка — текущие проект (шаги внутри него) и урок с названиями
  * из снимка как есть, темп — заданный миром.
  */
-const progressCard = (tree: NavigationTree, pace: StudyPace) => {
+const progressCard = (
+  tree: NavigationTree,
+  pace: StudyPace,
+  sessions: WorldSessions,
+) => {
   const module = moduleProgress(tree);
   const done = tree.projects.filter((p) => p.status === 'completed').length;
   const current = tree.projects.find((p) => p.status === 'current');
@@ -385,7 +408,7 @@ const progressCard = (tree: NavigationTree, pace: StudyPace) => {
       timeCategories: pace.categories,
       hoursSinceLastActivity: 1,
       lagLevel: 'on_track' as const,
-      sessions: { count: 0, unclosedPercent: null },
+      sessions,
     },
   };
 };
@@ -409,6 +432,8 @@ export type OwnSeed = {
   readonly tree?: NavigationTree;
   readonly stream?: Partial<StreamWithRights> | null;
   readonly progress?: boolean;
+  /** Блок занятия записи; по умолчанию занятий нет (`{}`). */
+  readonly session?: WorldSession;
 };
 
 type OwnEntry = {
@@ -444,6 +469,7 @@ const ownStudent = (seed: OwnSeed) => {
     enrolled: status === 'enrolled',
     neverStarted: false,
     passed: status === 'advanced',
+    session: seed.session ?? {},
   };
 };
 
@@ -463,6 +489,11 @@ export class LearningWorld {
   pace: StudyPace = NO_PACE;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
   progressGone = false;
+  /** Блок занятия записи студента программы (`student().session`); по умолчанию занятий нет. */
+  session: WorldSession = {};
+  /** Число занятий и доля незакрытых в карточке прогресса. */
+  sessions: WorldSessions = NO_SESSIONS;
+  private sessionRefusal: DomainError | undefined;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
   readonly refusedSteps = new Set<string>();
   /** Свои записи хаба в порядке добавления: ровно в таком порядке их отдаёт `listOwnStudents`. */
@@ -515,6 +546,24 @@ export class LearningWorld {
     return this;
   }
 
+  /** Блок занятия записи студента программы: идёт, последнее закрытое, окно возврата. */
+  withSession(session: WorldSession): this {
+    this.session = session;
+    return this;
+  }
+
+  /** Число занятий и доля незакрытых в карточке прогресса (по умолчанию — занятий нет). */
+  withSessions(sessions: WorldSessions): this {
+    this.sessions = sessions;
+    return this;
+  }
+
+  /** Все четыре команды занятия отказывают этой ошибкой (по умолчанию отвечают успехом). */
+  withSessionRefusal(error: DomainError): this {
+    this.sessionRefusal = error;
+    return this;
+  }
+
   /** Темп студента в карточке прогресса (по умолчанию — завершённых шагов нет). */
   withPace(pace: StudyPace): this {
     this.pace = pace;
@@ -547,6 +596,7 @@ export class LearningWorld {
     this.answerOwn(kit);
     this.answerProgram(kit);
     this.answerCompletion(kit);
+    this.answerSession(kit);
     return kit;
   }
 
@@ -620,7 +670,7 @@ export class LearningWorld {
         student,
         progress: {
           module: moduleProgress(this.tree),
-          ...progressCard(this.tree, this.pace),
+          ...progressCard(this.tree, this.pace, this.sessions),
           tree: this.tree,
         },
       });
@@ -662,6 +712,22 @@ export class LearningWorld {
     });
   }
 
+  /** Команды занятия: успех по умолчанию, отказ — `withSessionRefusal`. */
+  private answerSession(kit: RuntimeKit): void {
+    const answer =
+      <T>(value: T) =>
+      () =>
+        this.sessionRefusal === undefined
+          ? ok(value)
+          : refuse(this.sessionRefusal);
+    kit.ucs.answer(
+      StartSessionUcDef,
+      answer({ startedAt: SESSION_AT, reused: false }),
+    );
+    kit.ucs.answer(EndSessionUcDef, answer({ durationMinutes: 85 }));
+    kit.ucs.answer(ReturnSessionUcDef, answer({ startedAt: SESSION_AT }));
+  }
+
   /** Результат `completeStep`; ответ не задан тестом — бросок, а не молчаливый успех. */
   private answerCompletion(kit: RuntimeKit): void {
     kit.ucs.answer(CompleteStepUcDef, () => {
@@ -696,6 +762,7 @@ export class LearningWorld {
       enrolled: false,
       neverStarted: false,
       passed: false,
+      session: this.session,
     };
   }
 }

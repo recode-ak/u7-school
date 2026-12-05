@@ -1,6 +1,7 @@
 import { StudyHubScreenDef, type StudyRecordStateName } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { ProgressBar } from '../shared/progress-bar';
+import { SessionTexts } from '../shared/session-texts';
 
 /** Строка состояния записи — по одной на каждое состояние хаба. */
 const STATE_TEXTS: Readonly<Record<StudyRecordStateName, string>> = {
@@ -20,12 +21,13 @@ const STREAM_ENDED = '🏁 Поток завершён.';
 
 /**
  * Хаб учёбы в беседе: три режима данных — одна запись (поток, состояние,
- * закрытый поток, прогресс модуля), список записей и «записей нет». Строки
+ * строка занятия, закрытый поток, прогресс модуля), список записей и «записей
+ * нет». Строки
  * списка идут кнопками: подпись и переход приносит код экрана, вид их не
  * печатает.
  */
 export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
-  render: ({ data }, kit) => {
+  render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(StudyHubScreenDef.label);
     const text = new TextBuilder().bold(StudyHubScreenDef.label);
     const record = data.record;
@@ -37,6 +39,14 @@ export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
         .line()
         .bold('Статус:')
         .text(` ${STATE_TEXTS[record.state]}`);
+      if (record.session !== undefined) {
+        for (const line of SessionTexts.of(
+          record.session,
+          context.timeZone,
+        ).lines()) {
+          text.line().text(line);
+        }
+      }
       if (record.streamEnded) text.line().text(STREAM_ENDED);
       if (record.module !== undefined) {
         text

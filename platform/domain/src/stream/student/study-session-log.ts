@@ -40,6 +40,7 @@ export const StudySessionViewVo = v.pipe(
           returned: F.boolean('занятие возвращалось после автозакрытия'),
           durationMinutes: F.int('Полных минут занятия'),
           steps: F.int('Шагов, отмеченных студентом в занятии'),
+          idleMinutes: F.int('Снимок таймера занятия'),
         }),
         v.description('Последнее закрытое занятие с итогом'),
       ),
@@ -260,10 +261,11 @@ export class StudySessionLog {
   /**
    * Блок `session` во view. Открытое и окно возврата — только у живой
    * записи (`inProgress`): закрытая запись показывает лишь последний итог.
-   * Окно — если последнее занятие закрыто по таймеру; истечение проверяет
-   * `returnSession` в момент вызова.
+   * Окно — если последнее занятие закрыто по таймеру; момент `at` отсекает
+   * истёкший срок (граница включительно, как у `returnSession`), без `at`
+   * окно отдаётся всегда — часов у `view()` нет (DOM-14).
    */
-  view(inProgress: boolean): StudySessionView {
+  view(inProgress: boolean, at?: Timestamp): StudySessionView {
     const view: StudySessionView = {};
     const open = this.open();
     if (inProgress && open !== undefined) {
@@ -285,11 +287,18 @@ export class StudySessionLog {
         returned: session.returned ?? false,
         durationMinutes,
         steps,
+        idleMinutes: session.idleMinutes,
       };
     }
     const last = this.last();
     const until = last === undefined ? undefined : this.returnableUntil(last);
-    if (inProgress && until !== undefined) view.returnableUntil = until;
+    if (
+      inProgress &&
+      until !== undefined &&
+      (at === undefined || at <= until)
+    ) {
+      view.returnableUntil = until;
+    }
     return view;
   }
 

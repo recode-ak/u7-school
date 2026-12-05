@@ -1,0 +1,112 @@
+import { LocalZone } from '@u7-scl/kernel';
+import type { ProgramSessionData, ProgramSessionSummaryData } from '@u7-scl/ui';
+
+/**
+ * Строки занятия в беседе: состояние занятия в хабе, строка карточки шага без
+ * занятия, итог занятия в «шаг завершён» и сообщения уведомлений. Формулировка
+ * итога одна — «Занятие 1 ч 25 мин, пройдено шагов: 4», — её собирает
+ * `summary`. Время — по зоне места: `чч:мм (UTC+5)`, дата `дд.мм.гггг` — только
+ * когда сутки занятия и последнего действия в зоне разные.
+ */
+export class SessionTexts {
+  private constructor(
+    private readonly session: ProgramSessionData,
+    private readonly timeZone: string,
+  ) {}
+
+  /** Строки занятия записи в хабе по блоку `session`. */
+  static of(session: ProgramSessionData, timeZone: string): SessionTexts {
+    return new SessionTexts(session, timeZone);
+  }
+
+  /** Занятия нет: строка хаба. */
+  static readonly notStarted = '⏸ Занятие не начато';
+
+  /** Строка карточки шага: тело читается, отметка шага ждёт занятия. */
+  static readonly noSessionOnStep =
+    '⏸ Занятие не начато — чтобы отметить шаг, начни занятие';
+
+  /** Длительность занятия: «1 ч 25 мин», «45 мин», «2 ч». */
+  static duration(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (hours === 0) return `${rest} мин`;
+    return rest === 0 ? `${hours} ч` : `${hours} ч ${rest} мин`;
+  }
+
+  /** Итог занятия одной формулировкой: «Занятие 1 ч 25 мин, пройдено шагов: 4». */
+  static summary(summary: ProgramSessionSummaryData): string {
+    return `Занятие ${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+  }
+
+  /**
+   * Строки занятия записи: идущее занятие или итог прошлого и строка «занятие
+   * не начато» — начать его можно всегда, пока занятия нет.
+   */
+  lines(): readonly string[] {
+    const open = this.session.open;
+    if (open !== undefined) {
+      return [this.running(open.startedAt, open.lastActionAt)];
+    }
+    const last = this.session.last;
+    if (last === undefined || last.closedBy === 'reconstructed') {
+      return [SessionTexts.notStarted];
+    }
+    const until = this.session.returnableUntil;
+    if (last.closedBy === 'timeout' && until !== undefined) {
+      return [
+        [
+          `⏹ Прошлое занятие закрыто: ${last.idleMinutes} минут без действий.`,
+          `${SessionTexts.summary(last)}.`,
+          `Если ты занимался, его можно вернуть до ${LocalZone.of(this.timeZone).formatTime(until)}.`,
+        ].join(' '),
+      ];
+    }
+    return [this.lastClosed(last), SessionTexts.notStarted];
+  }
+
+  /** «Последнее занятие 04.12.2026: 1 ч 25 мин, пройдено шагов: 4». */
+  private lastClosed(
+    summary: ProgramSessionSummaryData & { readonly endedAt: number },
+  ): string {
+    const date = LocalZone.of(this.timeZone).formatDate(summary.endedAt);
+    return `Последнее занятие ${date}: ${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+  }
+
+  /** «▶️ Занятие идёт с 19:40 (UTC+5)»; дата — когда сутки в зоне разные. */
+  private running(startedAt: number, lastActionAt: number): string {
+    const zone = LocalZone.of(this.timeZone);
+    const time = zone.formatTime(startedAt);
+    const sameDay =
+      zone.formatDate(startedAt) === zone.formatDate(lastActionAt);
+    return `▶️ Занятие идёт с ${sameDay ? time : `${zone.formatDate(startedAt)} ${time}`}`;
+  }
+
+  /** Блок «шаг завершён»: занятие закрыл конец программы. */
+  static closedOnProgramEnd(summary: ProgramSessionSummaryData): string {
+    return `⏱ Занятие закрыто: ${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+  }
+
+  /** Сообщение «Занятие скоро закроется»: число минут — из данных. */
+  static reminder(minutesLeft: number): string {
+    return [
+      `⏳ Занятие закроется через ${minutesLeft} минут без действий.`,
+      'Если ещё занимаешься — нажми «Продолжаю».',
+    ].join('\n\n');
+  }
+
+  /** Сообщение «Занятие закрыто по таймеру»: таймер и окно возврата — из данных. */
+  static timedOut(data: {
+    readonly durationMinutes: number;
+    readonly steps: number;
+    readonly idleMinutes: number;
+    readonly returnMinutes: number;
+  }): string {
+    const hours = Math.round(data.returnMinutes / 60);
+    return [
+      `⏹ Занятие закрыто: ${data.idleMinutes} минут без действий.`,
+      `${SessionTexts.summary(data)}.`,
+      `Если ты занимался, его можно вернуть — в течение ${hours} часов.`,
+    ].join('\n\n');
+  }
+}

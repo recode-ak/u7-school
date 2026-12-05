@@ -26,7 +26,7 @@ export class ListOwnStudentsUc extends UseCaseFromDef<
     return ok(undefined);
   }
 
-  /** Выход — `view()` записи и потока (D-44); ничего не пишет. */
+  /** Выход — `viewAt(now)` записи и потока (D-44); ничего не пишет. */
   protected async execute(
     _: unknown,
     __: undefined,
@@ -39,10 +39,9 @@ export class ListOwnStudentsUc extends UseCaseFromDef<
     const own = new OwnStudentDqs(students).ordered();
     const items = await Promise.all(
       own.map(async (student) => {
-        const stream = await this.resolve.streams.findById(
-          student.view().streamId,
-        );
-        return { student: student.view(), stream: stream?.view() };
+        const view = student.viewAt(this.now());
+        const stream = await this.resolve.streams.findById(view.streamId);
+        return { student: view, stream: stream?.view() };
       }),
     );
     return ok(items);

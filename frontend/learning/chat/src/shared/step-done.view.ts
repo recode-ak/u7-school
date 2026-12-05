@@ -1,6 +1,7 @@
 import { StepDoneScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 import { ProgressBar } from './progress-bar';
+import { SessionTexts } from './session-texts';
 
 /** Текст полосы: «📊 {подпись}: [███░░░░░░░] 1/5». */
 const bar = (caption: string, completed: number, total: number): string =>
@@ -14,7 +15,8 @@ const STALE = '⚠️ Этот итог устарел — откройте пр
 
 /**
  * Итог завершения шага в беседе: что закончилось — урок, проект или
- * программа — и прогресс по модулю (у урока ещё и по проекту). Подписи
+ * программа — и прогресс по модулю (у урока ещё и по проекту); у программы
+ * ещё и блок «⏱ Занятие закрыто», когда занятие закрыл её конец. Подписи
  * действий даёт вид по умолчанию из Def; устаревший итог — предупреждение на
  * одну строку.
  */
@@ -27,6 +29,9 @@ export const StepDoneView = ScreenPresenter.of(StepDoneScreenDef, {
     if (done.level === 'program') {
       text.bold('🏆 Программа модуля пройдена!');
       text.line().text('Итог поставит ментор.');
+      if (done.closed !== undefined) {
+        text.paragraph().text(SessionTexts.closedOnProgramEnd(done.closed));
+      }
     } else {
       const title = done.title;
       if (title === undefined) return kit.message(MISSING);

@@ -86,6 +86,26 @@ describe('мой прогресс — примеры и загрузка', () =>
       world: () => studentWorld(treeAtStep(1), NO_PACE),
     },
     {
+      name: 'withSessions',
+      what: 'двенадцать занятий, четверть закрыта не самим — sessions из карточки как есть',
+      subject: STUDENT,
+      world: () =>
+        studentWorld().withSessions({ count: 12, unclosedPercent: 25 }),
+    },
+    {
+      name: 'noClosed',
+      what: 'занятия есть, закрытых не восстановленных нет — доли нет (null), число остаётся',
+      subject: STUDENT,
+      world: () =>
+        studentWorld().withSessions({ count: 3, unclosedPercent: null }),
+    },
+    {
+      name: 'noSessions',
+      what: 'занятий ещё не было — count: 0 и доли нет',
+      subject: STUDENT,
+      world: () => studentWorld(treeAtStep(2), NO_PACE),
+    },
+    {
       name: 'foreign',
       what: 'не студент потока — данных нет',
       subject: VIEWER,
@@ -113,6 +133,46 @@ describe('мой прогресс — примеры и загрузка', () =>
   test('каждому примеру экрана соответствует тест загрузки и наоборот', () => {
     expect(Object.keys(examples).sort()).toEqual(
       LOADS.map((load) => load.name).sort(),
+    );
+  });
+});
+
+describe('мой прогресс — занятия (sessions)', () => {
+  test.each([
+    [{ count: 12, unclosedPercent: 25 }],
+    [{ count: 7, unclosedPercent: 0 }],
+    [{ count: 3, unclosedPercent: null }],
+    [{ count: 0, unclosedPercent: null }],
+  ])(
+    'sessions из карточки getStudentProgress переносятся как есть: %o (0% и «доли нет» различимы)',
+    async (sessions) => {
+      const screen = await open(studentWorld().withSessions(sessions).kit());
+
+      expect(screen.view().data).toMatchObject({ progress: { sessions } });
+    },
+  );
+
+  test('закрытая запись: занятия те же, что у живой — прогресс виден без различий', async () => {
+    const sessions = { count: 12, unclosedPercent: 25 };
+
+    const closed = await open(
+      studentWorld(treeAtStep(4), TIMED_PACE, 'closed')
+        .withSessions(sessions)
+        .kit(),
+    );
+
+    expect(closed.view().data).toMatchObject({ progress: { sessions } });
+  });
+
+  test('экран занятия не читает: новых чтений нет, занятия берутся из карточки прогресса', async () => {
+    const kit = studentWorld()
+      .withSessions({ count: 12, unclosedPercent: 25 })
+      .kit();
+
+    await open(kit);
+
+    expect([...new Set(kit.ucs.names())].sort()).toEqual(
+      ['getStream', 'getStudentInStream', 'getStudentProgress'].sort(),
     );
   });
 });

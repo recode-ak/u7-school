@@ -5,7 +5,9 @@ import { ProgramStepView } from './program-step.view';
 // Статус в шапке карточки шага: «⏸ Остановился здесь» у не учащейся записи на
 // текущем шаге (признак `stopped` из данных экрана) — вид его сам не выводит.
 // Остальные состояния статуса и остальные строки карточки проверены снимками
-// примеров беседы и тестами `StepStatus`.
+// примеров беседы и тестами `StepStatus`. Строка «⏸ Занятие не начато — …»
+// — только на текущем шаге, пока занятия нет (`completion.sessionOpen`
+// ложно); с занятием, на не текущем шаге и у ментора её нет.
 
 const step = {
   crumbs: [],
@@ -34,5 +36,69 @@ describe('карточка шага — статус', () => {
 
     expect(lines).toContain('Статус: ⏸ Остановился здесь');
     expect(lines).not.toContain('Статус: ▶️ В процессе');
+  });
+});
+
+const NO_SESSION = '⏸ Занятие не начато — чтобы отметить шаг, начни занятие';
+
+const COMPLETION = '00000000-0000-4000-8000-0000000e0001';
+
+describe('карточка шага — строка «Занятие не начато»', () => {
+  test('текущий шаг, занятия нет: строка после статуса и до тела', () => {
+    const lines = linesOf({
+      step: {
+        ...step,
+        status: 'current',
+        completion: { studentId: COMPLETION, sessionOpen: false },
+      },
+    });
+
+    expect(lines).toContain(NO_SESSION);
+    expect(lines.indexOf(NO_SESSION)).toBeGreaterThan(
+      lines.indexOf('Статус: ▶️ В процессе'),
+    );
+    expect(lines.indexOf(NO_SESSION)).toBeLessThan(lines.indexOf('Тело шага.'));
+  });
+
+  test('текущий шаг, занятие идёт: строки нет', () => {
+    const lines = linesOf({
+      step: {
+        ...step,
+        status: 'current',
+        completion: { studentId: COMPLETION, sessionOpen: true },
+      },
+    });
+
+    expect(lines).not.toContain(NO_SESSION);
+  });
+
+  test('не текущий шаг (completion нет): строки нет', () => {
+    const lines = linesOf({ step: { ...step, status: 'completed' } });
+
+    expect(lines).not.toContain(NO_SESSION);
+  });
+
+  test('ментор (нет статуса и completion): строки нет', () => {
+    const { lessonProgress: _, ...mentor } = step;
+
+    expect(linesOf({ step: mentor })).not.toContain(NO_SESSION);
+  });
+});
+
+describe('карточка шага — отказы занятия', () => {
+  test.each(['STUDENT_SESSION_REQUIRED', 'STUDENT_SESSION_NOT_OPEN'])(
+    '%s: своего текста у вида нет — отказ показывает label кода домена (проверка текста — в снимках беседы раннера)',
+    (code) => {
+      expect(ProgramStepView.caught(code)).toBeUndefined();
+    },
+  );
+
+  test('прежние тексты вида остаются: STUDY_CLOSED и STEP_NOT_CURRENT', () => {
+    expect(ProgramStepView.caught('STUDENT_STUDY_CLOSED')).toContain(
+      'Учёба в этом потоке уже закончена',
+    );
+    expect(ProgramStepView.caught('STUDENT_STEP_NOT_CURRENT')).toContain(
+      'Отметить можно только текущий шаг',
+    );
   });
 });

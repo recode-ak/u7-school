@@ -149,6 +149,48 @@ describe('UpdateRoutes.owner: сообщение личного чата', () =>
   });
 });
 
+describe('UpdateRoutes.owner: /study', () => {
+  const dialogs = [undefined, MENU, ANCHOR, { ...ANCHOR, input: {} }];
+
+  test('/study и /study@бот без параметра — беседе при любом диалоге, в том числе при ожидании ввода', () => {
+    for (const dialog of dialogs) {
+      const routes = routesWith(dialog);
+      for (const text of ['/study', '/study@u7_bot']) {
+        expect(routes.owner(updates.text(PERSON, text))).toBe('openSchool');
+      }
+    }
+  });
+
+  test('/study с параметром — старому: команда без аргументов', () => {
+    for (const dialog of dialogs) {
+      const routes = routesWith(dialog);
+      for (const text of ['/study abc', '/study@u7_bot abc']) {
+        expect(routes.owner(updates.text(PERSON, text))).toBe('legacy');
+      }
+    }
+  });
+
+  test('имя команды сверяется целиком: /studyx — старому', () => {
+    expect(routesWith(MENU).owner(updates.text(PERSON, '/studyx'))).toBe(
+      'legacy',
+    );
+  });
+
+  test('прочие команды без ключа точки — по-прежнему старому: /help, /persona, /start без параметра', () => {
+    const routes = routesWith(ANCHOR);
+
+    for (const text of ['/help', '/persona', '/start']) {
+      expect(routes.owner(updates.text(PERSON, text))).toBe('legacy');
+    }
+  });
+
+  test('ссылка /start study остаётся беседе: ключ точки `link` не потерян', () => {
+    expect(routesWith(MENU).owner(updates.text(PERSON, '/start study'))).toBe(
+      'openSchool',
+    );
+  });
+});
+
 describe('UpdateRoutes.owner: /start с параметром и /link', () => {
   const dialogs = [undefined, MENU, ANCHOR, { ...ANCHOR, input: {} }];
 

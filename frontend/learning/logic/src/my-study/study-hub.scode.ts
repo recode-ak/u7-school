@@ -7,6 +7,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
+  type ProgramSessionData,
   type ProgramStepProgressData,
   ProgramStepScreenDef,
   StreamCardScreenDef,
@@ -65,8 +66,25 @@ const CLOSED_STATES: Readonly<Record<StudentStatus, StudyRecordStateName>> = {
  */
 export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
   override readonly actions: Partial<ActionSteps<Hub, LearningSubject>> = {
-    start: { done: ({ data }) => StudyHubScreenCode.stepAt(data) },
-    continue: { done: ({ data }) => StudyHubScreenCode.stepAt(data) },
+    startSession: {
+      command: ({ data }) => StudyHubScreenCode.input(data),
+      done: ({ data }) => StudyHubScreenCode.stepAt(data),
+    },
+    resumeSession: {
+      command: ({ data }) => StudyHubScreenCode.input(data),
+      done: ({ data }) => StudyHubScreenCode.stepAt(data),
+    },
+    endSession: {
+      command: ({ data }) => StudyHubScreenCode.input(data),
+      done: ({ data }) =>
+        StudyHubScreenDef.at({
+          streamId: StudyHubScreenCode.recordAt(data).streamId,
+        }),
+    },
+    returnSession: {
+      command: ({ data }) => StudyHubScreenCode.input(data),
+      done: ({ data }) => StudyHubScreenCode.stepAt(data),
+    },
     toProgram: {
       done: ({ data }) =>
         StreamProgramScreenDef.at({
@@ -96,14 +114,11 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Hub, LearningSubject>
   > = {
-    start: ({ data }) =>
-      Visible.when(
-        StudyHubScreenCode.ready(data, (completed) => completed === 0),
-      ),
-    continue: ({ data }) =>
-      Visible.when(
-        StudyHubScreenCode.ready(data, (completed) => completed > 0),
-      ),
+    startSession: ({ data }) => Visible.when(StudyHubScreenCode.idle(data)),
+    resumeSession: ({ data }) => Visible.when(StudyHubScreenCode.running(data)),
+    endSession: ({ data }) => Visible.when(StudyHubScreenCode.running(data)),
+    returnSession: ({ data }) =>
+      Visible.when(StudyHubScreenCode.returnable(data)),
     toProgram: ({ data }) => Visible.when(data.record !== undefined),
     toProgress: ({ data }) => Visible.when(data.record !== undefined),
     toStream: ({ data }) => Visible.when(data.record !== undefined),
@@ -160,12 +175,14 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
         ? ProgramTree.of(progress.tree).current()
         : undefined;
     return {
+      studentId: line.student.uuid,
       streamId: line.student.streamId,
       ...(line.stream === undefined ? {} : { title: line.stream.title }),
       state,
       streamEnded: StudyHubScreenCode.ended(state, line.stream?.status),
       ...(module === undefined ? {} : { module }),
       ...(current === undefined ? {} : { currentStep: current }),
+      ...(current === undefined ? {} : { session: line.student.session }),
     };
   }
 
@@ -241,16 +258,36 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     return streamStatus === 'completed' || streamStatus === 'archived';
   }
 
-  /** Учиться есть куда: запись учится, текущий шаг известен, шагов пройдено по условию. */
-  private static ready(
-    data: HubData,
-    completed: (count: number) => boolean,
-  ): boolean {
-    const record = data.record;
-    if (record === undefined) return false;
-    if (record.state !== 'studying') return false;
-    if (record.currentStep === undefined) return false;
-    return completed(record.module?.completed ?? 0);
+  /** Блок занятия записи: есть только у живой записи со шагом. */
+  private static sessionOf(data: HubData): ProgramSessionData | undefined {
+    return data.record?.session;
+  }
+
+  /** Занятия нет, а начать можно: блок занятия есть, открытого занятия нет. */
+  private static idle(data: HubData): boolean {
+    const session = StudyHubScreenCode.sessionOf(data);
+    return session !== undefined && session.open === undefined;
+  }
+
+  /** Занятие идёт: блок занятия есть и оно открыто. */
+  private static running(data: HubData): boolean {
+    return StudyHubScreenCode.sessionOf(data)?.open !== undefined;
+  }
+
+  /** Окно возврата открыто: последнее занятие закрыто по таймеру, срок не истёк. */
+  private static returnable(data: HubData): boolean {
+    const session = StudyHubScreenCode.sessionOf(data);
+    if (session?.last?.closedBy !== 'timeout') return false;
+    return session.returnableUntil !== undefined;
+  }
+
+  /** Вход действий занятия: запись и поток выбранной записи. */
+  private static input(data: HubData): {
+    readonly studentId: string;
+    readonly streamId: string;
+  } {
+    const record = StudyHubScreenCode.recordAt(data);
+    return { studentId: record.studentId, streamId: record.streamId };
   }
 
   /** Переход на текущий шаг: поток из записи, адрес шага — из дерева прогресса. */

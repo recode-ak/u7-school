@@ -3,6 +3,8 @@ import {
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
+  SessionReminderNotificationDef,
+  SessionTimedOutNotificationDef,
   StepDoneScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
@@ -58,6 +60,20 @@ export const learningCodes = (): CodeLoaders =>
       StepDoneScreenDef,
       async () =>
         new (await import('./shared/step-done.scode')).StepDoneScreenCode(),
+    ),
+    CodeLoader.notification(
+      SessionReminderNotificationDef,
+      async () =>
+        new (
+          await import('./my-study/session-reminder.ncode')
+        ).SessionReminderNotificationCode(),
+    ),
+    CodeLoader.notification(
+      SessionTimedOutNotificationDef,
+      async () =>
+        new (
+          await import('./my-study/session-timed-out.ncode')
+        ).SessionTimedOutNotificationCode(),
     ),
     // gen:codes
   ]);

@@ -434,28 +434,20 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
+   * Состояние наружу на момент `at`: как `view()`, но окно возврата в блоке
+   * `session` — только пока `at` не позже срока (граница включительно, как у
+   * `returnSession`). Часов у `view()` нет (DOM-14), поэтому момент даёт UC.
+   */
+  viewAt(at: Timestamp): StudentView {
+    return this.stateView(at);
+  }
+
+  /**
    * Состояние наружу: state без `notices`, `alumniReview` и `studySessions`,
    * блок `session` и ответы вопросов.
    */
   override view(): StudentView {
-    const {
-      notices: _,
-      alumniReview: __,
-      studySessions: ___,
-      ...rest
-    } = structuredClone(this.state);
-    return {
-      ...rest,
-      session: this.sessions().view(this.isInProgress()),
-      outcome: {
-        category: this.outcomeCategory(),
-        signs: this.outcomeSigns(),
-      },
-      inProgress: this.isInProgress(),
-      enrolled: this.isEnrolled(),
-      neverStarted: this.neverStarted(),
-      passed: this.isPassed(),
-    };
+    return this.stateView();
   }
 
   // ── Переходы ──
@@ -955,6 +947,31 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   /** Журнал занятий текущего состояния. */
   private sessions(): StudySessionLog {
     return StudySessionLog.of(this.state);
+  }
+
+  /**
+   * Вид записи; `at` отсекает истёкшее окно возврата (правило — в журнале
+   * занятий), без `at` — окно как есть.
+   */
+  private stateView(at?: Timestamp): StudentView {
+    const {
+      notices: _,
+      alumniReview: __,
+      studySessions: ___,
+      ...rest
+    } = structuredClone(this.state);
+    return {
+      ...rest,
+      session: this.sessions().view(this.isInProgress(), at),
+      outcome: {
+        category: this.outcomeCategory(),
+        signs: this.outcomeSigns(),
+      },
+      inProgress: this.isInProgress(),
+      enrolled: this.isEnrolled(),
+      neverStarted: this.neverStarted(),
+      passed: this.isPassed(),
+    };
   }
 
   /**

@@ -144,6 +144,73 @@ export const ProgramCurrentStep = v.pipe(
 export type ProgramCurrentStepData = v.InferOutput<typeof ProgramCurrentStep>;
 
 /**
+ * Занятие записи для экранов учёбы: срез `StudySessionView` домена. Открытое
+ * занятие, последнее закрытое с итогом и срок возврата — отдаёт UC чтения на
+ * «сейчас» (у экрана часов нет, DOM-14).
+ */
+export const ProgramSession = v.pipe(
+  v.object({
+    open: v.optional(
+      v.pipe(
+        v.object({
+          startedAt: F.timestamp('начала занятия'),
+          lastActionAt: F.timestamp('последнего действия в занятии'),
+          idleMinutes: F.int('Минут без действий до автозакрытия'),
+        }),
+        v.description('Открытое занятие'),
+      ),
+    ),
+    last: v.optional(
+      v.pipe(
+        v.object({
+          startedAt: F.timestamp('начала занятия'),
+          endedAt: F.timestamp('окончания занятия'),
+          closedBy: v.pipe(
+            v.picklist(
+              [
+                'self',
+                'timeout',
+                'program_end',
+                'record_closed',
+                'reconstructed',
+              ],
+              'кто закрыл занятие',
+            ),
+            v.description('Кто закрыл занятие'),
+          ),
+          returned: F.boolean('занятие возвращалось после автозакрытия'),
+          durationMinutes: F.int('Полных минут занятия'),
+          steps: F.int('Шагов, отмеченных студентом в занятии'),
+          idleMinutes: F.int('Снимок таймера занятия'),
+        }),
+        v.description('Последнее закрытое занятие с итогом'),
+      ),
+    ),
+    returnableUntil: v.optional(
+      F.timestamp('до которого последнее занятие можно вернуть'),
+    ),
+  }),
+  v.description('Занятие записи: идёт, последнее закрытое и окно возврата'),
+);
+
+/** Занятие записи для экранов учёбы. */
+export type ProgramSessionData = v.InferOutput<typeof ProgramSession>;
+
+/** Итог закрытого занятия: длительность и шаги. */
+export const ProgramSessionSummary = v.pipe(
+  v.object({
+    durationMinutes: F.int('Полных минут занятия'),
+    steps: F.int('Шагов, отмеченных студентом в занятии'),
+  }),
+  v.description('Итог закрытого занятия'),
+);
+
+/** Итог закрытого занятия для экранов учёбы. */
+export type ProgramSessionSummaryData = v.InferOutput<
+  typeof ProgramSessionSummary
+>;
+
+/**
  * Итог завершения устарел: его адрес не сходится с деревом прогресса — старая
  * ссылка или повторная запись. Такой итог не показывается.
  */

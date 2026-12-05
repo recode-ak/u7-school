@@ -28,8 +28,9 @@ const bar = (caption: string, completed: number, total: number): string => {
 
 /**
  * «Мой прогресс» в беседе (паритет с S06): общий прогресс шагов и проектов,
- * текущий этап (пока программа не пройдена), темп и усидчивость — медиана и
- * категории с подписями-диапазонами, дата записи по зоне места. Счётчика дней
+ * текущий этап (пока программа не пройдена), темп и усидчивость — число
+ * занятий и доля закрытых не самим, медиана и категории с
+ * подписями-диапазонами, дата записи по зоне места. Счётчика дней
  * нет: у вида нет часов. Данных нет — одна строка предупреждения:
  * что и кому показывать, решает код экрана (`study-progress.scode.ts`).
  */
@@ -65,10 +66,23 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
         .text(bar('Прогресс по проекту', project.completed, project.total));
     }
     text.paragraph().bold('Темп и усидчивость:');
+    text.line().text(`🗓 Занятий: ${progress.sessions.count}`);
+    const unclosed = progress.sessions.unclosedPercent;
+    if (unclosed !== null) {
+      text.line().text(`⏱ Не закрыто самим: ${unclosed}% закрытых занятий`);
+    } else if (progress.sessions.count > 0) {
+      text
+        .line()
+        .text(
+          '⏱ Доля незакрытых пока не считается: нет закрытых занятий (восстановленные по отметкам не в счёт)',
+        );
+    }
     if (progress.medianMinutes !== undefined) {
       text
         .line()
-        .text(`⏱ Типичное время на шаг: ${progress.medianMinutes} мин.`);
+        .text(
+          `⏱ Типичное время на шаг (по занятиям): ${progress.medianMinutes} мин.`,
+        );
     }
     for (const category of progress.categories) {
       text

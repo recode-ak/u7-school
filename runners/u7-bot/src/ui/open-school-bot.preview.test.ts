@@ -32,6 +32,8 @@ import {
   SchoolInfoScreenDef,
   SchoolReviewsScreenDef,
   ScopeReviewsScreenDef,
+  SessionReminderNotificationDef,
+  SessionTimedOutNotificationDef,
   StageCardScreenDef,
   StepDoneScreenDef,
   StreamCardScreenDef,
@@ -133,9 +135,10 @@ const optionsOf = (messages: readonly ViewMessage[]) =>
   messages.flatMap((message) => message.options);
 
 const STEP_DONE_EXAMPLES = [
-  'lesson',
-  'project',
-  'program',
+  'lessonInSession',
+  'projectInSession',
+  'lessonNoSession',
+  'programClosed',
   'missing',
   'stale',
 ] as const;
@@ -227,7 +230,8 @@ describe('снимки примеров экранов набора', () => {
     [ProgramLessonScreenDef, 'student'],
     [ProgramLessonScreenDef, 'guest'],
     [ProgramStepScreenDef, 'mentor'],
-    [ProgramStepScreenDef, 'student'],
+    [ProgramStepScreenDef, 'studentInSession'],
+    [ProgramStepScreenDef, 'studentNoSession'],
     [ProgramStepScreenDef, 'completed'],
     [ProgramStepScreenDef, 'finished'],
     [ProgramStepScreenDef, 'stopped'],
@@ -238,8 +242,11 @@ describe('снимки примеров экранов набора', () => {
     [ProgramStepScreenDef, 'longCode'],
     [ProgramStepScreenDef, 'longLines'],
     [ProgramStepScreenDef, 'missing'],
-    [StudyHubScreenDef, 'studying'],
-    [StudyHubScreenDef, 'starting'],
+    [StudyHubScreenDef, 'sessionNone'],
+    [StudyHubScreenDef, 'sessionOpen'],
+    [StudyHubScreenDef, 'sessionTimedOut'],
+    [StudyHubScreenDef, 'sessionLast'],
+    [StudyHubScreenDef, 'sessionReconstructed'],
     [StudyHubScreenDef, 'programDone'],
     [StudyHubScreenDef, 'advanced'],
     [StudyHubScreenDef, 'notAdvanced'],
@@ -251,6 +258,9 @@ describe('снимки примеров экранов набора', () => {
     [StudyProgressScreenDef, 'full'],
     [StudyProgressScreenDef, 'noCurrent'],
     [StudyProgressScreenDef, 'noTime'],
+    [StudyProgressScreenDef, 'withSessions'],
+    [StudyProgressScreenDef, 'noClosed'],
+    [StudyProgressScreenDef, 'noSessions'],
     [StudyProgressScreenDef, 'foreign'],
     [ReviewHubScreenDef, 'empty'],
     [ReviewHubScreenDef, 'student'],
@@ -333,6 +343,9 @@ describe('снимки примеров уведомлений набора', ()
     [ReviewReceivedNotificationDef, 'noName'],
     [StudyStalledNotificationDef, 'first'],
     [StudyStalledNotificationDef, 'repeat'],
+    [SessionReminderNotificationDef, 'at15'],
+    [SessionReminderNotificationDef, 'at5'],
+    [SessionTimedOutNotificationDef, 'default'],
     [CandidateNoticeNotificationDef, 'candidate'],
     [CandidateNoticeNotificationDef, 'neverWarned'],
     [CandidateNoticeNotificationDef, 'noName'],
@@ -815,7 +828,8 @@ const PROGRAM_CASES: readonly [AnyScreenDef, string][] = [
   [ProgramLessonScreenDef, 'student'],
   [ProgramLessonScreenDef, 'guest'],
   [ProgramStepScreenDef, 'mentor'],
-  [ProgramStepScreenDef, 'student'],
+  [ProgramStepScreenDef, 'studentInSession'],
+  [ProgramStepScreenDef, 'studentNoSession'],
   [ProgramStepScreenDef, 'completed'],
   [ProgramStepScreenDef, 'finished'],
   [ProgramStepScreenDef, 'closed'],
@@ -916,7 +930,8 @@ const BAR_LINE = /^📊 Прогресс урока: \[[█░]{10}\] \d+\/\d+$/
 
 describe('карточка шага — статус и полоса урока у студента', () => {
   test.each([
-    ['student', '▶️ В процессе'],
+    ['studentInSession', '▶️ В процессе'],
+    ['studentNoSession', '▶️ В процессе'],
     ['completed', '✅ Пройден'],
     ['finished', '✅ Пройден'],
     ['closed', '✅ Пройден'],
@@ -956,27 +971,31 @@ describe('карточка шага — статус и полоса урока 
   });
 
   test('данные студента: текст целиком — крошки, статус, полоса «Прогресс урока», тело', async () => {
-    const messages = await composedWith(ProgramStepScreenDef, 'student', {
-      step: {
-        crumbs: [
-          {
-            level: 'project',
-            title: 'Основы',
-            position: { index: 0, total: 2 },
-          },
-          {
-            level: 'lesson',
-            title: 'Переменные',
-            position: { index: 0, total: 2 },
-          },
-        ],
-        title: 'Объявление',
-        place: { position: { index: 1, total: 3 } },
-        body: { kind: 'text', text: 'Тело шага.' },
-        status: 'current',
-        lessonProgress: { completed: 1, total: 3 },
+    const messages = await composedWith(
+      ProgramStepScreenDef,
+      'studentInSession',
+      {
+        step: {
+          crumbs: [
+            {
+              level: 'project',
+              title: 'Основы',
+              position: { index: 0, total: 2 },
+            },
+            {
+              level: 'lesson',
+              title: 'Переменные',
+              position: { index: 0, total: 2 },
+            },
+          ],
+          title: 'Объявление',
+          place: { position: { index: 1, total: 3 } },
+          body: { kind: 'text', text: 'Тело шага.' },
+          status: 'current',
+          lessonProgress: { completed: 1, total: 3 },
+        },
       },
-    });
+    );
 
     expect(programText(messages)).toBe(
       [
@@ -1000,8 +1019,8 @@ describe('шаг завершён — представление', () => {
     stepId: '00000000-0000-4000-8000-0000000f0003',
   };
 
-  test('пример lesson: жирный заголовок урока, прогресс по модулю абзацем и по проекту строкой', async () => {
-    const messages = await composedWith(StepDoneScreenDef, 'lesson', {
+  test('пример lessonInSession: жирный заголовок урока, прогресс по модулю абзацем и по проекту строкой', async () => {
+    const messages = await composedWith(StepDoneScreenDef, 'lessonInSession', {
       done: {
         level: 'lesson',
         title: 'Переменные',
@@ -1024,8 +1043,8 @@ describe('шаг завершён — представление', () => {
     ).toMatchObject({ styles: ['bold'] });
   });
 
-  test('пример project: жирный заголовок проекта и прогресс по модулю, прогресса проекта нет', async () => {
-    const messages = await composedWith(StepDoneScreenDef, 'project', {
+  test('пример projectInSession: жирный заголовок проекта и прогресс по модулю, прогресса проекта нет', async () => {
+    const messages = await composedWith(StepDoneScreenDef, 'projectInSession', {
       done: {
         level: 'project',
         title: 'Основы JavaScript',
@@ -1046,8 +1065,8 @@ describe('шаг завершён — представление', () => {
     ).toMatchObject({ styles: ['bold'] });
   });
 
-  test('пример program: «Программа модуля пройдена» — итог ставит ментор, не «поток завершён»', async () => {
-    const messages = await composedWith(StepDoneScreenDef, 'program', {
+  test('пример programClosed: «Программа модуля пройдена» — итог ставит ментор, не «поток завершён»', async () => {
+    const messages = await composedWith(StepDoneScreenDef, 'programClosed', {
       done: { level: 'program', module: { completed: 5, total: 5 } },
     });
 
@@ -1088,15 +1107,50 @@ describe('«✅ Выполнено» — тексты отказов в бесе
       'Отметить можно только текущий шаг — открой его и отметь там.',
     ],
   ])('%s: тексты представления, а не текст домена', async (code, text) => {
-    const view = await viewOf(ProgramStepScreenDef, 'student');
+    const view = await viewOf(ProgramStepScreenDef, 'studentInSession');
 
     expect(
       composer().refusal(view, { code, text: 'Текст домена', caught: true }),
     ).toBe(text);
   });
 
+  test.each([StudentErrors.SESSION_REQUIRED, StudentErrors.SESSION_NOT_OPEN])(
+    'шаг, отказ занятия %s: у вида своего текста нет — беседа показывает label кода домена',
+    async (error) => {
+      const view = await viewOf(ProgramStepScreenDef, 'studentNoSession');
+
+      expect(
+        composer().refusal(view, {
+          code: error.code,
+          text: error.label,
+          caught: true,
+        }),
+      ).toBe(error.label);
+    },
+  );
+
+  test.each([
+    StudentErrors.NOTHING_TO_RETURN,
+    StudentErrors.RETURN_EXPIRED,
+    StudentErrors.SESSION_SUPERSEDED,
+    StudentErrors.SESSION_NOT_OPEN,
+  ])(
+    'хаб, отказ занятия %s: у вида своего текста нет — беседа показывает label кода домена',
+    async (error) => {
+      const view = await viewOf(StudyHubScreenDef, 'sessionTimedOut');
+
+      expect(
+        composer().refusal(view, {
+          code: error.code,
+          text: error.label,
+          caught: true,
+        }),
+      ).toBe(error.label);
+    },
+  );
+
   test('отказ вне `catches` (caught: false) — текст домена как есть', async () => {
-    const view = await viewOf(ProgramStepScreenDef, 'student');
+    const view = await viewOf(ProgramStepScreenDef, 'studentInSession');
 
     expect(
       composer().refusal(view, {

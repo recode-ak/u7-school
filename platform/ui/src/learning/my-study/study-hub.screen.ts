@@ -1,6 +1,10 @@
 import {
+  EndSessionUcDef,
   GetStudentProgressUcDef,
   ListOwnStudentsUcDef,
+  ReturnSessionUcDef,
+  StartSessionUcDef,
+  StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
@@ -9,6 +13,7 @@ import { StreamCatalogScreenDef } from '../../streams/browse-streams/stream-cata
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 import {
   ProgramCurrentStep,
+  ProgramSession,
   ProgramStepProgress,
 } from '../shared/program-data';
 import { ProgramStepScreenDef } from '../shared/program-step.screen';
@@ -43,6 +48,10 @@ const StudyRecord = v.pipe(
       F.uuid('потока записи'),
       v.description('Поток записи — адрес программы модуля и карточки потока'),
     ),
+    studentId: v.pipe(
+      F.uuid('записи студента'),
+      v.description('Запись студента — вход действий занятия'),
+    ),
     title: v.optional(
       v.pipe(
         v.string(),
@@ -67,6 +76,14 @@ const StudyRecord = v.pipe(
         ProgramCurrentStep,
         v.description(
           'Текущий шаг учащегося; нет — учиться некуда или запись закрыта',
+        ),
+      ),
+    ),
+    session: v.optional(
+      v.pipe(
+        ProgramSession,
+        v.description(
+          'Занятие записи; есть только у живой записи со шагом, у прочих блока нет',
         ),
       ),
     ),
@@ -98,7 +115,7 @@ export const StudyHubScreenDef = ScreenDef.define({
   name: 'studyHub',
   label: '🎓 Моя учёба',
   description:
-    'Хаб учёбы: что человек делает в своих записях. Запись выбирает правило по порядку: `all` — список всех потоков, где человек был студентом, брошенные и снятые тоже, и в ответе они уже идут живой первой, затем свежие сверху; `streamId` из его записей — эта запись; есть живая запись — она открывается сама, без списка; запись одна — она; записей несколько и живой нет — список; записей нет — «не записан» и «📚 Потоки». Одна строка на поток: повторная запись того же потока в списке не появляется второй строкой. Состояние записи: учится (есть текущий шаг — «Продолжить», пройденных шагов нет — «Начать»); программа пройдена, итога нет — ждёт итог ментора; итог — «пройден» / «пройден, но не освоен» / «не пройден»; к итогу добавляется «поток завершён», когда поток закрыт; ушёл — сам или снят ментором. «Продолжить» и «Начать» есть только у живой записи, у остальных — чтение: программа модуля и карточка потока. «🗂 Мои потоки» — когда потоков больше одного.',
+    'Хаб учёбы: что человек делает в своих записях. Запись выбирает правило по порядку: `all` — список всех потоков, где человек был студентом, брошенные и снятые тоже, и в ответе они уже идут живой первой, затем свежие сверху; `streamId` из его записей — эта запись; есть живая запись — она открывается сама, без списка; запись одна — она; записей несколько и живой нет — список; записей нет — «не записан» и «📚 Потоки». Одна строка на поток: повторная запись того же потока в списке не появляется второй строкой. Состояние записи: учится — есть текущий шаг; программа пройдена, итога нет — ждёт итог ментора; итог — «пройден» / «пройден, но не освоен» / «не пройден»; к итогу добавляется «поток завершён», когда поток закрыт; ушёл — сам или снят ментором. Занятие: блок занятия есть только у живой записи со шагом; идёт — есть открытое занятие, и тогда «Продолжить занятие» и «Завершить занятие»; занятия нет — «Начать занятие»; окно возврата — последнее занятие закрыто по таймеру и срок возврата не истёк, — ещё «Вернуть занятие»; восстановленное занятие «последним» не считается. У остальных состояний — чтение: программа модуля и карточка потока. «🗂 Мои потоки» — когда потоков больше одного.',
   hint: 'Твоя учёба: текущий шаг, программа модуля и твои потоки',
   params: v.strictObject({
     streamId: v.optional(
@@ -139,16 +156,34 @@ export const StudyHubScreenDef = ScreenDef.define({
     ),
   }),
   actions: {
-    start: {
-      label: '▶️ Начать учёбу',
-      description: 'Открывает текущий шаг учащегося, который ещё не начинал.',
-      hint: 'Открыть первый шаг и начать учиться',
+    startSession: {
+      label: '▶️ Начать занятие',
+      description: 'Открывает занятие и текущий шаг учащегося.',
+      hint: 'Начать занятие и открыть текущий шаг',
+      uc: StartSessionUcDef,
       to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
     },
-    continue: {
-      label: '▶️ Продолжить учёбу',
-      description: 'Открывает текущий шаг учащегося, который уже прошёл шаги.',
-      hint: 'Продолжить с того шага, на котором остановился',
+    resumeSession: {
+      label: '▶️ Продолжить занятие',
+      description:
+        'Продолжает занятие — идущее или начатое без шагов: текущий шаг учащегося.',
+      hint: 'Продолжить занятие с текущего шага',
+      uc: StartSessionUcDef,
+      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+    },
+    endSession: {
+      label: '⏹ Завершить занятие',
+      description: 'Закрывает идущее занятие; итог — в хабе.',
+      hint: 'Закончить занятие, время перестанет идти',
+      uc: EndSessionUcDef,
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    },
+    returnSession: {
+      label: '↩️ Вернуть занятие',
+      description:
+        'Возвращает закрытое по таймеру занятие, пока не прошёл срок возврата.',
+      hint: 'Занятие закрылось само, а ты занимался — вернуть его',
+      uc: ReturnSessionUcDef,
       to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
     },
     toProgram: {
@@ -196,6 +231,13 @@ export const StudyHubScreenDef = ScreenDef.define({
       hint: 'Вернуться в главное меню и выбрать другой раздел',
     },
   },
+  catches: [
+    StudentErrors.STUDY_CLOSED,
+    StudentErrors.SESSION_NOT_OPEN,
+    StudentErrors.NOTHING_TO_RETURN,
+    StudentErrors.RETURN_EXPIRED,
+    StudentErrors.SESSION_SUPERSEDED,
+  ],
   exits: {
     mainMenu: {
       label: 'В главное меню',
@@ -203,13 +245,14 @@ export const StudyHubScreenDef = ScreenDef.define({
     },
   },
   examples: {
-    studying: {
-      label: 'Учится, потоков несколько',
+    sessionNone: {
+      label: 'Занятия нет',
       description:
-        'Живая запись открывается сразу: шаг 4 текущий, 3 шага из 5 пройдено, доступна вся учёба.',
+        'Живая запись, занятие не начато: «Начать занятие» ведёт на текущий шаг.',
       params: {},
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
           streamId: '00000000-0000-4000-8000-0000000b0001',
           title: 'Fullstack JavaScript — осень',
           state: 'studying',
@@ -220,26 +263,135 @@ export const StudyHubScreenDef = ScreenDef.define({
             lessonId: '00000000-0000-4000-8000-000000f20002',
             stepId: '00000000-0000-4000-8000-000000f30004',
           },
+          session: {},
         },
         hasMany: true,
       },
     },
-    starting: {
-      label: 'Начинает учиться',
+    sessionOpen: {
+      label: 'Занятие идёт',
       description:
-        'Единственная запись, ни один шаг не пройден: «Начать учёбу» ведёт на первый шаг.',
+        'Открытое занятие: «Продолжить» и «Завершить», время начала по зоне человека.',
       params: {},
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
           streamId: '00000000-0000-4000-8000-0000000b0001',
           title: 'Fullstack JavaScript — осень',
           state: 'studying',
           streamEnded: false,
-          module: { completed: 0, total: 5 },
+          module: { completed: 3, total: 5 },
           currentStep: {
             projectId: '00000000-0000-4000-8000-000000f10001',
-            lessonId: '00000000-0000-4000-8000-000000f20001',
-            stepId: '00000000-0000-4000-8000-000000f30001',
+            lessonId: '00000000-0000-4000-8000-000000f20002',
+            stepId: '00000000-0000-4000-8000-000000f30004',
+          },
+          session: {
+            open: {
+              startedAt: Date.UTC(2026, 11, 5, 14, 40),
+              lastActionAt: Date.UTC(2026, 11, 5, 15, 10),
+              idleMinutes: 60,
+            },
+          },
+        },
+        hasMany: false,
+      },
+    },
+    sessionTimedOut: {
+      label: 'Занятие закрыто по таймеру',
+      description:
+        'Прошлое занятие закрыто по бездействию, срок возврата не истёк: «Начать занятие» и «Вернуть занятие».',
+      params: {},
+      data: {
+        record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'studying',
+          streamEnded: false,
+          module: { completed: 3, total: 5 },
+          currentStep: {
+            projectId: '00000000-0000-4000-8000-000000f10001',
+            lessonId: '00000000-0000-4000-8000-000000f20002',
+            stepId: '00000000-0000-4000-8000-000000f30004',
+          },
+          session: {
+            last: {
+              startedAt: Date.UTC(2026, 11, 5, 12, 15),
+              endedAt: Date.UTC(2026, 11, 5, 13, 40),
+              closedBy: 'timeout',
+              returned: false,
+              durationMinutes: 85,
+              steps: 4,
+              idleMinutes: 60,
+            },
+            returnableUntil: Date.UTC(2026, 11, 5, 17, 40),
+          },
+        },
+        hasMany: false,
+      },
+    },
+    sessionLast: {
+      label: 'Последнее занятие закрыто',
+      description:
+        'Прошлое занятие закрыто самим студентом: строка «Последнее занятие» с итогом, возврата нет.',
+      params: {},
+      data: {
+        record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'studying',
+          streamEnded: false,
+          module: { completed: 3, total: 5 },
+          currentStep: {
+            projectId: '00000000-0000-4000-8000-000000f10001',
+            lessonId: '00000000-0000-4000-8000-000000f20002',
+            stepId: '00000000-0000-4000-8000-000000f30004',
+          },
+          session: {
+            last: {
+              startedAt: Date.UTC(2026, 11, 4, 9, 0),
+              endedAt: Date.UTC(2026, 11, 4, 10, 25),
+              closedBy: 'self',
+              returned: false,
+              durationMinutes: 85,
+              steps: 4,
+              idleMinutes: 60,
+            },
+          },
+        },
+        hasMany: false,
+      },
+    },
+    sessionReconstructed: {
+      label: 'Занятие восстановлено',
+      description:
+        'Последнее занятие восстановлено по отметкам шагов: «последним» не показывается, как при пустом блоке.',
+      params: {},
+      data: {
+        record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'studying',
+          streamEnded: false,
+          module: { completed: 3, total: 5 },
+          currentStep: {
+            projectId: '00000000-0000-4000-8000-000000f10001',
+            lessonId: '00000000-0000-4000-8000-000000f20002',
+            stepId: '00000000-0000-4000-8000-000000f30004',
+          },
+          session: {
+            last: {
+              startedAt: Date.UTC(2026, 10, 20, 9, 0),
+              endedAt: Date.UTC(2026, 10, 20, 10, 0),
+              closedBy: 'reconstructed',
+              returned: false,
+              durationMinutes: 60,
+              steps: 3,
+              idleMinutes: 60,
+            },
           },
         },
         hasMany: false,
@@ -252,6 +404,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       params: {},
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
           streamId: '00000000-0000-4000-8000-0000000b0001',
           title: 'Fullstack JavaScript — осень',
           state: 'programDone',
@@ -268,6 +421,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       params: {},
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
           streamId: '00000000-0000-4000-8000-0000000b0001',
           title: 'Fullstack JavaScript — осень',
           state: 'advanced',
@@ -284,6 +438,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       params: { streamId: '00000000-0000-4000-8000-0000000b0002' },
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1002',
           streamId: '00000000-0000-4000-8000-0000000b0002',
           title: 'Основы JavaScript — лето',
           state: 'notAdvanced',
@@ -300,6 +455,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       params: { streamId: '00000000-0000-4000-8000-0000000b0002' },
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1002',
           streamId: '00000000-0000-4000-8000-0000000b0002',
           title: 'Основы JavaScript — лето',
           state: 'unfinished',
@@ -316,6 +472,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       params: {},
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
           streamId: '00000000-0000-4000-8000-0000000b0001',
           title: 'Fullstack JavaScript — осень',
           state: 'advanced',
@@ -332,6 +489,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       params: { streamId: '00000000-0000-4000-8000-0000000b0002' },
       data: {
         record: {
+          studentId: '00000000-0000-4000-8000-0000000e1002',
           streamId: '00000000-0000-4000-8000-0000000b0002',
           title: 'Основы JavaScript — лето',
           state: 'left',

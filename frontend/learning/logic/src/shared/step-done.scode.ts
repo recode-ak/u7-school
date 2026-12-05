@@ -2,7 +2,7 @@ import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   ProgramStepScreenDef,
   type StepDoneScreenDef,
-  StreamProgramScreenDef,
+  StudyHubScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -25,7 +25,9 @@ type DoneData = DataOf<Done>;
  * потока: урока или проекта нет — данных нет (адрес устарел), а не ошибка;
  * прогресс — из дерева (DOM-18), поэтому старая ссылка открывается так же, как
  * свежая, а `next` — текущий шаг дерева. `next` есть только у живой записи:
- * ушедшему студенту итог виден, а идти ему некуда.
+ * ушедшему студенту итог виден, а идти ему некуда. Дальше ведёт занятие:
+ * идёт — «Следующий урок» или «Завершить занятие», закрыто — «Начать
+ * занятие» на `next`; без `next` — «Моя учёба».
  *
  * @see ./step-done.scode.test.ts
  */
@@ -39,9 +41,31 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
       done: ({ params, data }) =>
         StepDoneScreenCode.toNext(params.streamId, data),
     },
-    toProgram: {
-      done: ({ params }) =>
-        StreamProgramScreenDef.at({ streamId: params.streamId }),
+    begin: {
+      command: ({ params, data }) => ({
+        studentId: CardGuard.required(
+          data.done?.studentId,
+          'stepDone',
+          'записи студента',
+        ),
+        streamId: params.streamId,
+      }),
+      done: ({ params, data }) =>
+        StepDoneScreenCode.toNext(params.streamId, data),
+    },
+    end: {
+      command: ({ params, data }) => ({
+        studentId: CardGuard.required(
+          data.done?.studentId,
+          'stepDone',
+          'записи студента',
+        ),
+        streamId: params.streamId,
+      }),
+      done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
+    },
+    toStudy: {
+      done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
     },
   };
 
@@ -50,12 +74,22 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
   > = {
     nextLesson: ({ data }) =>
       Visible.when(
-        data.done?.next !== undefined && data.done.level === 'lesson',
+        data.done?.next !== undefined &&
+          data.done.level === 'lesson' &&
+          data.done.sessionOpen,
       ),
     nextProject: ({ data }) =>
       Visible.when(
-        data.done?.next !== undefined && data.done.level === 'project',
+        data.done?.next !== undefined &&
+          data.done.level === 'project' &&
+          data.done.sessionOpen,
       ),
+    begin: ({ data }) =>
+      Visible.when(
+        data.done?.next !== undefined && data.done.sessionOpen === false,
+      ),
+    end: ({ data }) => Visible.when(data.done?.sessionOpen === true),
+    toStudy: ({ data }) => Visible.when(data.done?.next === undefined),
   };
 
   override async load({
@@ -83,6 +117,12 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
       'прогресса модуля',
     );
     const next = source.value.currentStep();
+    const studentId = CardGuard.required(
+      source.value.student,
+      'stepDone',
+      'записи студента',
+    ).uuid;
+    const sessionOpen = source.value.session?.open !== undefined;
     switch (params.level) {
       case 'lesson': {
         const lesson = source.value.lesson(params.projectId, params.lessonId);
@@ -103,6 +143,8 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
               'прогресса проекта',
             ),
             ...(next === undefined ? {} : { next }),
+            studentId,
+            sessionOpen,
           },
         });
       }
@@ -118,16 +160,35 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
             title: ProgramTitle.clean(project.project.projectTitle),
             module,
             ...(next === undefined ? {} : { next }),
+            studentId,
+            sessionOpen,
           },
         });
       }
-      case 'program':
+      case 'program': {
         if (tree.current() !== undefined) return ok({ stale: true });
-        return ok({ done: { level: 'program', module } });
+        const closed = source.value.session?.last;
+        return ok({
+          done: {
+            level: 'program',
+            module,
+            studentId,
+            sessionOpen,
+            ...(closed?.closedBy === 'program_end'
+              ? {
+                  closed: {
+                    durationMinutes: closed.durationMinutes,
+                    steps: closed.steps,
+                  },
+                }
+              : {}),
+          },
+        });
+      }
     }
   }
 
-  /** Переход «Начать следующий…»: текущий шаг дерева — он же `next` данных. */
+  /** Переход «Следующий урок» и «Начать занятие»: текущий шаг — он же `next`. */
   private static toNext(streamId: string, data: DoneData) {
     const next = CardGuard.required(
       data.done?.next,

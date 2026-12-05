@@ -126,6 +126,17 @@ export const StudyProgressScreenDef = ScreenDef.define({
               v.description('Когда записан в поток, мс; нет — не известно'),
             ),
           ),
+          sessions: v.pipe(
+            v.object({
+              count: F.int('Занятий записи, восстановленные тоже'),
+              unclosedPercent: v.nullable(
+                F.int('Доля занятий, закрытых не самим студентом, процентов'),
+              ),
+            }),
+            v.description(
+              'Занятия записи: число и доля незакрытых самим; доли нет, пока нет закрытых не восстановленных занятий',
+            ),
+          ),
         }),
         v.description('Прогресс; нет — не студент потока'),
       ),
@@ -182,6 +193,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
           medianMinutes: 4,
           categories: TIMED_CATEGORIES,
           enrolledAt: ENROLLED_AT,
+          sessions: { count: 0, unclosedPercent: null },
         },
       },
     },
@@ -197,6 +209,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
           medianMinutes: 4,
           categories: TIMED_CATEGORIES,
           enrolledAt: ENROLLED_AT,
+          sessions: { count: 0, unclosedPercent: null },
         },
       },
     },
@@ -218,6 +231,74 @@ export const StudyProgressScreenDef = ScreenDef.define({
           currentLesson: { title: 'Переменные' },
           categories: EMPTY_CATEGORIES,
           enrolledAt: ENROLLED_AT,
+          sessions: { count: 0, unclosedPercent: null },
+        },
+      },
+    },
+    withSessions: {
+      label: 'Занятия есть',
+      description:
+        'Двенадцать занятий, четверть закрыта не самим: «Не закрыто самим: 25%».',
+      params: { streamId: STREAM },
+      data: {
+        progress: {
+          title: TITLE,
+          module: { completed: 3, total: 5 },
+          projects: { completed: 0, total: 2 },
+          currentProject: {
+            title: 'Основы JavaScript',
+            completed: 3,
+            total: 4,
+          },
+          currentLesson: { title: 'Функции' },
+          medianMinutes: 4,
+          categories: TIMED_CATEGORIES,
+          enrolledAt: ENROLLED_AT,
+          sessions: { count: 12, unclosedPercent: 25 },
+        },
+      },
+    },
+    noClosed: {
+      label: 'Закрытых занятий нет',
+      description:
+        'Занятия есть, но все восстановлены по отметкам: доля не считается.',
+      params: { streamId: STREAM },
+      data: {
+        progress: {
+          title: TITLE,
+          module: { completed: 3, total: 5 },
+          projects: { completed: 0, total: 2 },
+          currentProject: {
+            title: 'Основы JavaScript',
+            completed: 3,
+            total: 4,
+          },
+          currentLesson: { title: 'Функции' },
+          medianMinutes: 4,
+          categories: TIMED_CATEGORIES,
+          enrolledAt: ENROLLED_AT,
+          sessions: { count: 3, unclosedPercent: null },
+        },
+      },
+    },
+    noSessions: {
+      label: 'Занятий ещё не было',
+      description: 'Шаг пройден, а занятий нет: «Занятий: 0», доли нет.',
+      params: { streamId: STREAM },
+      data: {
+        progress: {
+          title: TITLE,
+          module: { completed: 1, total: 5 },
+          projects: { completed: 0, total: 2 },
+          currentProject: {
+            title: 'Основы JavaScript',
+            completed: 1,
+            total: 4,
+          },
+          currentLesson: { title: 'Переменные' },
+          categories: EMPTY_CATEGORIES,
+          enrolledAt: ENROLLED_AT,
+          sessions: { count: 0, unclosedPercent: null },
         },
       },
     },

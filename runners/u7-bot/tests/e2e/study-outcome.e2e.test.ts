@@ -15,10 +15,13 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { beginSession } from '../helpers/begin-session';
 import { BridgeWorld } from '../helpers/bridge-world';
 import { envelopeOf } from '../helpers/envelope-of';
-import { completeStudent, makeStudentActive } from '../helpers/student-fate';
+import {
+  completeStudent,
+  makeStudentActive,
+  startSession,
+} from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
 // Итог модуля и конец программы на `dmg-ui` (Ф6 трека learning-dmg-ui):
@@ -95,7 +98,7 @@ describe('программа пройдена — ментору (BridgeWorld)',
 
   /** Студент Андрей отмечает шаг `stepId` — от своего имени; результат вызывающему не нужен. */
   const completeStep = async (stepId: string) => {
-    await beginSession(world.app, {
+    await startSession(world.app, {
       studentTelegramId: ANDREY_TG,
       streamId: STREAM_ID,
       studentId: ANDREY_STUDENT,

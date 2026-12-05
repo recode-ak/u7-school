@@ -8,7 +8,9 @@ import { expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { ListOwnStudentsUc } from './list-own-students.uc';
 import {
+  closedSession,
   DAY,
+  MINUTE,
   makeEnv,
   OTHER_ID,
   OTHER_STREAM,
@@ -118,5 +120,39 @@ describe('ListOwnStudentsUc', () => {
 
   it('во входе нет userId: субъект берётся из вызова', () => {
     expect(Object.keys(ListOwnStudentsUcDef.input.entries)).toEqual([]);
+  });
+});
+
+// Окно возврата на «сейчас»: `StudentAr.view()` часов не знает,
+// поэтому UC чтения отдаёт `session` на `this.now()` — `returnableUntil` только до
+// срока, граница включительно. Правило срока — в домене, UC лишь передаёт время.
+
+const LAST = T0 + 10 * MINUTE;
+const UNTIL = LAST + (60 + 180) * MINUTE;
+const autoClosed = () =>
+  closedSession(T0, LAST, 'timeout', { lastActionAt: LAST });
+
+describe('ListOwnStudentsUc — окно возврата на «сейчас»', () => {
+  const sessionAt = async (now: number) => {
+    env = makeEnv(now);
+    env.seedStreams(streamOf('active'));
+    env.seedStudents(studentState('active', { studySessions: [autoClosed()] }));
+    return expectOk(await ask())[0]?.student.session;
+  };
+
+  it('срок не истёк: returnableUntil в session записи', async () => {
+    expect((await sessionAt(UNTIL - 1))?.returnableUntil).toBe(UNTIL);
+  });
+
+  it('граница срока включительно: в момент returnableUntil окно открыто', async () => {
+    expect((await sessionAt(UNTIL))?.returnableUntil).toBe(UNTIL);
+  });
+
+  it('срок истёк: returnableUntil нет, итог last остаётся', async () => {
+    const session = await sessionAt(UNTIL + 1);
+
+    expect(session).toBeDefined();
+    expect(session && 'returnableUntil' in session).toBe(false);
+    expect(session?.last?.closedBy).toBe('timeout');
   });
 });

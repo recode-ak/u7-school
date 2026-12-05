@@ -27,8 +27,8 @@ const ANDREY_STUDENT = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
 const ANY_UUID = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
 const ANCHOR = 'learning/bridge';
-const CONTINUE = '▶️ Продолжить учёбу';
-const START = '▶️ Начать учёбу';
+const CONTINUE = '▶️ Продолжить занятие';
+const START = '▶️ Начать занятие';
 const TO_CURRENT = '▶️ К текущему шагу';
 const STREAMS = '📚 Потоки';
 const DROP = '🚪 Покинуть учёбу';

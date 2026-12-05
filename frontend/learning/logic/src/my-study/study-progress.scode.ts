@@ -119,6 +119,10 @@ export class StudyProgressScreenCode extends ScreenCode<
           : { medianMinutes: card.medianTimeMinutes }),
         categories: card.timeCategories,
         enrolledAt: student.enrolledAt,
+        sessions: {
+          count: card.sessions.count,
+          unclosedPercent: card.sessions.unclosedPercent,
+        },
       },
     });
   }

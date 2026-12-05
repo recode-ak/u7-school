@@ -2,10 +2,14 @@ import { describe, expect, it } from 'bun:test';
 import { normalize } from 'dmg-core/graph';
 import * as contract from './contract';
 import {
+  ContinueSessionUcDef,
+  EndSessionUcDef,
   GetGroupInviteUcDef,
   GetGroupJoinRequestUcDef,
   GetNextStreamNumberUcDef,
   ListGroupOutsidersUcDef,
+  ReturnSessionUcDef,
+  StartSessionUcDef,
   StreamModuleDef,
 } from './contract';
 
@@ -119,6 +123,13 @@ describe('StreamModuleDef — состав', () => {
     expect(ListGroupOutsidersUcDef.visible).toBe(true);
     expect(GetGroupInviteUcDef.visible).toBe(true);
     expect(GetNextStreamNumberUcDef.visible).toBe(true);
+  });
+
+  it('команды занятия видны UI (UI-11, UI-12): экраны учёбы и действия уведомлений вызывают их от имени человека', () => {
+    expect(StartSessionUcDef.visible).toBe(true);
+    expect(ContinueSessionUcDef.visible).toBe(true);
+    expect(EndSessionUcDef.visible).toBe(true);
+    expect(ReturnSessionUcDef.visible).toBe(true);
   });
 
   it('контракт не экспортирует классы и DQS (D-45)', () => {

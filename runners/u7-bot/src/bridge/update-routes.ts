@@ -15,6 +15,16 @@ const LINK_KEYS: ReadonlySet<string> = new Set(
 );
 
 /**
+ * Команды точек входа: `/study` без параметров ведёт беседе и открывает экран
+ * точки. `/start` — исключение: без параметра его держит старый механизм.
+ */
+const COMMAND_NAMES: ReadonlySet<string> = new Set(
+  OPEN_SCHOOL_BOT_ENTRY_POINTS.filter(
+    (point) => point.via === 'command' && point.key !== 'start',
+  ).map((point) => point.key),
+);
+
+/**
  * Правило моста перехода «чей апдейт»: нажатие решает форма данных (коды
  * старого механизма всегда с двоеточием, ссылки беседы — без), команда
  * идёт старому (кроме `/start` со ссылкой — беседе, и `/link`, `/cancel` при
@@ -58,8 +68,8 @@ export class UpdateRoutes {
 
   /**
    * Команда: `/start <параметр>` с кодом ссылки или ключом точки `link` —
-   * беседе, `/link` и `/cancel` — беседе при живом экране беседы; прочие —
-   * старому.
+   * беседе, `/link` и `/cancel` — беседе при живом экране беседы, команда
+   * точки входа без параметров (`/study`) — беседе всегда; прочие — старому.
    * Параметр — недоверенный текст: сверяется целиком.
    */
   private static commandOwner(
@@ -69,6 +79,13 @@ export class UpdateRoutes {
     const [, name, args] = COMMAND.exec(text) ?? [];
     if (name === 'link' || name === 'cancel') {
       return UpdateRoutes.onBridge(path) ? 'openSchool' : 'legacy';
+    }
+    if (
+      name !== undefined &&
+      COMMAND_NAMES.has(name) &&
+      (args ?? '').trim() === ''
+    ) {
+      return 'openSchool';
     }
     // `/start <один параметр>`: больше слов — не ссылка.
     const param = name === 'start' ? args?.trim() : undefined;

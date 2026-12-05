@@ -1,5 +1,7 @@
 import { UiModuleDef } from 'dmg-ui';
 import { MyStudyStoryDef } from './my-study/my-study.story';
+import { SessionReminderNotificationDef } from './my-study/session-reminder.notification';
+import { SessionTimedOutNotificationDef } from './my-study/session-timed-out.notification';
 import { StudyHubScreenDef } from './my-study/study-hub.screen';
 import { StudyProgressScreenDef } from './my-study/study-progress.screen';
 import { ProgramLessonScreenDef } from './shared/program-lesson.screen';
@@ -32,6 +34,8 @@ export const LearningUiModuleDef = UiModuleDef.define({
     // gen:stories
   ],
   notifications: [
+    SessionReminderNotificationDef,
+    SessionTimedOutNotificationDef,
     // gen:notifications
   ],
 });

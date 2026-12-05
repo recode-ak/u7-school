@@ -28,6 +28,8 @@ export { ModuleWishScreenDef } from './courses/wish-module/module-wish.screen';
 export { WishModuleStoryDef } from './courses/wish-module/wish-module.story';
 export { LearningUiModuleDef } from './learning/learning.ui-module';
 export { MyStudyStoryDef } from './learning/my-study/my-study.story';
+export { SessionReminderNotificationDef } from './learning/my-study/session-reminder.notification';
+export { SessionTimedOutNotificationDef } from './learning/my-study/session-timed-out.notification';
 export type { StudyRecordStateName } from './learning/my-study/study-hub.screen';
 export { StudyHubScreenDef } from './learning/my-study/study-hub.screen';
 export { StudyProgressScreenDef } from './learning/my-study/study-progress.screen';
@@ -35,6 +37,8 @@ export type {
   ProgramCurrentStepData,
   ProgramNodeStatusData,
   ProgramPlaceData,
+  ProgramSessionData,
+  ProgramSessionSummaryData,
   ProgramStepProgressData,
 } from './learning/shared/program-data';
 export { ProgramLessonScreenDef } from './learning/shared/program-lesson.screen';

@@ -42,8 +42,9 @@ export class GetStudentProgressUc extends UseCaseFromDef<
     const { students, streams } = this.resolve;
     const student = await students.findById(studentId);
     if (!student) return StudentErrors.NOT_FOUND.err();
-    const stream = await streams.findById(student.view().streamId);
-    if (!stream) return ok({ student: student.view() });
+    const view = student.viewAt(this.now());
+    const stream = await streams.findById(view.streamId);
+    if (!stream) return ok({ student: view });
 
     // Медиана отставания — по учащимся потока, поэтому нужен весь состав.
     const lag = new StreamMembersDqs(
@@ -55,7 +56,7 @@ export class GetStudentProgressUc extends UseCaseFromDef<
 
     const dqs = new StudentProgressDqs(stream.view().contentSnapshot, student);
     return ok({
-      student: student.view(),
+      student: view,
       progress: {
         module: dqs.computeProgress(),
         projects: dqs.computeStreamProjectProgress(),

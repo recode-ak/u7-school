@@ -2018,6 +2018,7 @@ describe('StudentAr.view — блок session', () => {
         returned: false,
         durationMinutes: 10,
         steps: 0,
+        idleMinutes: 60,
       },
       returnableUntil: RETURN_UNTIL,
     });
@@ -2040,6 +2041,7 @@ describe('StudentAr.view — блок session', () => {
         returned: false,
         durationMinutes: 30,
         steps: 0,
+        idleMinutes: 60,
       },
     });
     expect('returnableUntil' in (view ?? {})).toBe(false);
@@ -2080,6 +2082,82 @@ describe('StudentAr.view — блок session', () => {
     }).view();
 
     expect(view.session.last?.steps).toBe(2);
+  });
+});
+
+describe('StudentAr.viewAt — окно возврата на момент «сейчас»', () => {
+  const closedAr = (...studySessions: StudySession[]) =>
+    restore('active', { studySessions });
+
+  it('срок не истёк: returnableUntil в блоке session — автозакрытие + 3 часа', () => {
+    expect(closedAr(autoClosed()).viewAt(RETURN_UNTIL - 1).session).toEqual({
+      last: expect.objectContaining({ closedBy: 'timeout' }),
+      returnableUntil: RETURN_UNTIL,
+    });
+  });
+
+  it('граница срока включительно: в момент returnableUntil окно ещё открыто', () => {
+    expect(
+      closedAr(autoClosed()).viewAt(RETURN_UNTIL).session.returnableUntil,
+    ).toBe(RETURN_UNTIL);
+  });
+
+  it('срок истёк (на миллисекунду позже): returnableUntil нет, итог last остаётся', () => {
+    const session = closedAr(autoClosed()).viewAt(RETURN_UNTIL + 1).session;
+
+    expect('returnableUntil' in session).toBe(false);
+    expect(session.last).toMatchObject({
+      closedBy: 'timeout',
+      endedAt: LAST,
+      durationMinutes: 10,
+    });
+  });
+
+  it('окно закрыто или нет — остальной вид записи тот же, что у view()', () => {
+    const ar = closedAr(autoClosed());
+    const { session: _, ...expired } = ar.viewAt(RETURN_UNTIL + 1);
+    const { session: __, ...plain } = ar.view();
+
+    expect(expired).toEqual(plain);
+  });
+
+  it('занятие закрыто не таймером: окна нет в любой момент, вид как у view()', () => {
+    const ar = closedAr(closedSession(T0, LAST, 'self'));
+
+    expect(ar.viewAt(LAST + MINUTE)).toEqual(ar.view());
+    expect(ar.viewAt(RETURN_UNTIL + 1)).toEqual(ar.view());
+  });
+
+  it('после автозакрытия начато новое занятие: окна нет и до срока', () => {
+    const ar = closedAr(autoClosed(), openSession(CLOSE_AT - MINUTE));
+
+    expect('returnableUntil' in ar.viewAt(CLOSE_AT).session).toBe(false);
+  });
+
+  it('закрытая запись: окна нет и до срока', () => {
+    const ar = restore('abandoned', {
+      studySessions: [autoClosed()],
+      abandonDetails: { who: 'self', cause: 'voluntary' },
+    });
+
+    expect('returnableUntil' in ar.viewAt(CLOSE_AT).session).toBe(false);
+  });
+
+  it('согласовано с returnSession: окно есть — возврат Ok, окна нет — RETURN_EXPIRED', () => {
+    const open = closedAr(autoClosed());
+    expect(open.viewAt(RETURN_UNTIL).session.returnableUntil).toBe(
+      RETURN_UNTIL,
+    );
+    expectOk(open.returnSession(RETURN_UNTIL));
+
+    const expired = closedAr(autoClosed());
+    expect('returnableUntil' in expired.viewAt(RETURN_UNTIL + 1).session).toBe(
+      false,
+    );
+    expectErr(
+      expired.returnSession(RETURN_UNTIL + 1),
+      'STUDENT_RETURN_EXPIRED',
+    );
   });
 });
 

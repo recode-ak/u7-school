@@ -11,6 +11,7 @@ import type {
   ProgramCurrentStepData,
   ProgramNodeStatusData,
   ProgramPlaceData,
+  ProgramSessionData,
   ProgramStepProgressData,
 } from '@u7-scl/ui';
 import {
@@ -68,6 +69,7 @@ export type ProgramSourceData = {
   readonly module?: ProgramStepProgressData;
   readonly projects?: ProgramStepProgressData;
   readonly card?: StudentCard;
+  readonly session?: ProgramSessionData;
 };
 
 /** Проект снимка с местом в модуле. */
@@ -109,6 +111,7 @@ export class ProgramSource implements ProgramSourceData {
   readonly module?: ProgramStepProgressData;
   readonly projects?: ProgramStepProgressData;
   readonly card?: StudentCard;
+  readonly session?: ProgramSessionData;
 
   private constructor(data: ProgramSourceData) {
     this.title = data.title;
@@ -119,6 +122,7 @@ export class ProgramSource implements ProgramSourceData {
     this.module = data.module;
     this.projects = data.projects;
     this.card = data.card;
+    this.session = data.session;
   }
 
   /**
@@ -175,6 +179,7 @@ export class ProgramSource implements ProgramSourceData {
           total: calc.projects.total,
         },
         card: calc.card,
+        session: progress.value.student.session,
       }),
     );
   }

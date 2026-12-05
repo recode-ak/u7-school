@@ -18,14 +18,15 @@ export const OPEN_SCHOOL_CHANNELS: readonly UiChannelSpec[] = [
  * (`TelegramUpdates`, TG-05). Граф показывает «/start → хаб» этой сборки,
  * а в боте `/start` без параметра принимает прежний механизм: долг моста
  * перехода. Ссылки `t.me/<бот>?start=<ключ>`: `courses` — каталог, `newStream` —
- * мастер нового потока, `study` — хаб «Моя учёба». Точек `menu` нет — меню
- * публикует раннер.
+ * мастер нового потока, `study` — хаб «Моя учёба»; команда `/study` открывает
+ * тот же хаб без ссылки. Точек `menu` нет — меню публикует раннер.
  */
 export const OPEN_SCHOOL_BOT_ENTRY_POINTS: readonly ChatEntryPointSpec[] = [
   { entry: 'start', via: 'command', key: 'start' },
   { entry: 'courses', via: 'link', key: 'courses' },
   { entry: 'newStream', via: 'link', key: 'newStream' },
   { entry: 'study', via: 'link', key: 'study' },
+  { entry: 'study', via: 'command', key: 'study' },
 ];
 
 /** Язык представлений беседы. */

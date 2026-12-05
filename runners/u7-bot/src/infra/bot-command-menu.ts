@@ -8,6 +8,7 @@ import type {
 /** Команды старого механизма в общем меню; служебные (`/persona`, `/log_level`) — не здесь. */
 const BOT_COMMANDS: readonly MenuCommand[] = [
   { command: 'start', description: 'Главное меню' },
+  { command: 'study', description: 'Моя учёба' },
   { command: 'help', description: 'Справка' },
   { command: 'cancel', description: 'Отменить ввод' },
   { command: 'link', description: 'Ссылка на этот экран' },

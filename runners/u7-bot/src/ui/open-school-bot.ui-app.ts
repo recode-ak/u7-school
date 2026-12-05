@@ -21,6 +21,8 @@ import {
   ReviewOutsidersStoryDef,
   ReviewReceivedNotificationDef,
   SchoolHubScreenDef,
+  SessionReminderNotificationDef,
+  SessionTimedOutNotificationDef,
   StreamCompletedNotificationDef,
   StreamModulePickScreenDef,
   StreamTopicFinishedNotificationDef,
@@ -94,6 +96,8 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     TopicRemovalSoonNotificationDef,
     ProgramFinishedNotificationDef,
     StudyOutcomeNotificationDef,
+    SessionReminderNotificationDef,
+    SessionTimedOutNotificationDef,
   ],
   entries: {
     start: {
@@ -116,7 +120,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     study: {
       label: 'Моя учёба',
       description:
-        'Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study`.',
+        'Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`.',
       address: StudyHubScreenDef.at({}),
     },
   },

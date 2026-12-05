@@ -5,9 +5,12 @@ import { expectErr, expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { GetStudentProgressUc } from './get-student-progress.uc';
 import {
+  closedSession,
   done,
   issued,
+  MINUTE,
   makeEnv,
+  OTHER_STREAM,
   owner,
   REQ,
   STEP_1,
@@ -139,5 +142,48 @@ describe('GetStudentProgressUc — отставание в card', () => {
 
     expect(card?.lagLevel).toBe('lagging');
     expect(card?.hoursSinceLastActivity).toBe(100);
+  });
+});
+
+// Окно возврата на «сейчас»: `session` записи — на `this.now()`,
+// `returnableUntil` только до срока (граница включительно), и с потоком, и без него.
+
+describe('GetStudentProgressUc — окно возврата на «сейчас»', () => {
+  const LAST = T0 + 10 * MINUTE;
+  const UNTIL = LAST + (60 + 180) * MINUTE;
+  const autoClosed = () =>
+    closedSession(T0, LAST, 'timeout', { lastActionAt: LAST });
+
+  const sessionAt = async (now: number, streamId?: string) => {
+    env = makeEnv(now);
+    env.seedStreams(streamOf('active'));
+    env.seedStudents(
+      studentState('active', {
+        studySessions: [autoClosed()],
+        ...(streamId === undefined ? {} : { streamId }),
+      }),
+    );
+    return expectOk(await ask()).student.session;
+  };
+
+  it('срок не истёк: returnableUntil в session записи', async () => {
+    expect((await sessionAt(UNTIL - 1)).returnableUntil).toBe(UNTIL);
+  });
+
+  it('граница срока включительно: в момент returnableUntil окно открыто', async () => {
+    expect((await sessionAt(UNTIL)).returnableUntil).toBe(UNTIL);
+  });
+
+  it('срок истёк: returnableUntil нет, итог last остаётся', async () => {
+    const session = await sessionAt(UNTIL + 1);
+
+    expect('returnableUntil' in session).toBe(false);
+    expect(session.last?.closedBy).toBe('timeout');
+  });
+
+  it('потока нет (ответ без progress): срок истёк — returnableUntil тоже нет', async () => {
+    const session = await sessionAt(UNTIL + 1, OTHER_STREAM);
+
+    expect('returnableUntil' in session).toBe(false);
   });
 });

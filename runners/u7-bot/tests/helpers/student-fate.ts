@@ -3,6 +3,7 @@ import {
   DropStudentUcDef,
   MarkAbandonedUcDef,
   type ModuleOutcome,
+  StartSessionUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
@@ -32,6 +33,28 @@ export async function completeStudent(
         streamId: args.streamId,
         studentId: args.studentId,
         outcome: args.outcome,
+      }),
+      caller,
+      testTrace(),
+    ),
+  );
+}
+
+/**
+ * Студент начинает занятие (или продолжает идущее — `reused`): шаг
+ * отмечается только внутри занятия. Подготовка мира через настоящий UC.
+ */
+export async function startSession(
+  app: TestApp,
+  args: { studentTelegramId: number; streamId: string; studentId: string },
+): Promise<void> {
+  const caller = await app.userByTelegramId(args.studentTelegramId);
+  expectOk(
+    await app.apiApp.dispatch(
+      StreamModuleDef,
+      StartSessionUcDef.command({
+        streamId: args.streamId,
+        studentId: args.studentId,
       }),
       caller,
       testTrace(),

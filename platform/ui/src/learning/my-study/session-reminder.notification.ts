@@ -1,0 +1,59 @@
+import {
+  ContinueSessionUcDef,
+  EndSessionUcDef,
+  StudentErrors,
+  StudentEvents,
+} from '@u7-scl/domain/stream/contract';
+import { F } from 'dmg-core';
+import { NotificationDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { StudyHubScreenDef } from './study-hub.screen';
+
+/**
+ * Студент узнаёт, что занятие скоро закроется по таймеру: напоминания за 15 и
+ * за 5 минут — одно определение, число минут — в данных. Кнопки «Продолжаю» и
+ * «Завершить занятие» — действия уведомления: вход UC собирается из payload
+ * события, ответ на нажатие — `reply`.
+ */
+export const SessionReminderNotificationDef = NotificationDef.define({
+  name: 'sessionReminder',
+  label: 'Занятие скоро закроется',
+  description:
+    'Студенту напоминают, что занятие закроется через столько-то минут без действий.',
+  event: StudentEvents.sessionReminder,
+  recipients: { from: 'payload', fields: ['userId'] },
+  reads: [],
+  data: v.object({ minutesLeft: F.int('Минут до автозакрытия занятия') }),
+  links: () => [StudyHubScreenDef],
+  actions: {
+    continue: {
+      label: '▶️ Продолжаю',
+      description:
+        'Студент подтверждает, что занимается: занятие продолжается, таймер начинается заново.',
+      uc: ContinueSessionUcDef,
+      input: { studentId: 'studentId', streamId: 'streamId' },
+      catches: [StudentErrors.SESSION_NOT_OPEN, StudentErrors.STUDY_CLOSED],
+      reply: '▶️ Занятие продолжается. Таймер начался заново.',
+    },
+    end: {
+      label: '⏹ Завершить занятие',
+      description: 'Студент закрывает занятие сам и получает его итог.',
+      uc: EndSessionUcDef,
+      input: { studentId: 'studentId', streamId: 'streamId' },
+      catches: [StudentErrors.SESSION_NOT_OPEN, StudentErrors.STUDY_CLOSED],
+      reply: '⏹ Занятие завершено. Итог — в «🎓 Моя учёба».',
+    },
+  },
+  examples: {
+    at15: {
+      label: 'За 15 минут',
+      description: 'Первое напоминание: до закрытия занятия 15 минут.',
+      data: { minutesLeft: 15 },
+    },
+    at5: {
+      label: 'За 5 минут',
+      description: 'Второе напоминание: до закрытия занятия 5 минут.',
+      data: { minutesLeft: 5 },
+    },
+  },
+});

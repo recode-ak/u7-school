@@ -7,7 +7,7 @@ import { dropStudent } from '../helpers/student-fate';
 // `students`): кнопка меню моста есть у каждого, у кого есть запись любого
 // статуса (учится, окончил, ушёл), и ровно одна — старой кнопки хаба в меню
 // нет. Хаб открывает свою запись сразу (живая, одна) или список, показывает
-// состояние записи и ведёт: «Начать учёбу» — на текущий шаг в одно нажатие,
+// состояние записи и ведёт: «Начать занятие» — открывает занятие и текущий шаг в одно нажатие,
 // «📋 Поток» — на карточку потока, где «🤔 Что дальше?» доступна окончившему
 // и недоступна («🚫») учащемуся и ушедшему. Тексты и права экранов проверены в
 // `frontend/learning`; здесь — сквозные сценарии.
@@ -26,14 +26,16 @@ const ANDREY_ACTIVE_RECORD = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
 const DONE_TITLE = 'JS Core — Поток 3';
 
 const STUDY = '🎓 Моя учёба';
-const START = '▶️ Начать учёбу';
-const CONTINUE = '▶️ Продолжить учёбу';
+const START = '▶️ Начать занятие';
+const CONTINUE = '▶️ Продолжить занятие';
 const PROGRAM = '📖 Программа модуля';
 const MY_STREAM = '📋 Поток';
 const ALL = '🗂 Мои потоки';
 const MAIN_MENU = '↩️ Главное меню';
 const WHAT_NEXT = '🤔 Что дальше?';
 const DONE_STEP = '✅ Выполнено';
+const END_SESSION = '⏹ Завершить занятие';
+const NOT_ENROLLED = 'Вы не записаны ни на один поток';
 
 /** Подписи кнопок последнего сообщения человека. */
 const labelsOfLast = (person: BridgePerson) =>
@@ -142,7 +144,7 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     expect(guest.last().keyboard.length).toBeGreaterThan(0);
   });
 
-  test('живая запись (Андрей): в меню ровно одна «Моя учёба», без дубля со старым хабом; хаб сразу на живой записи, «🗂 Мои потоки» есть, «Начать учёбу» — карточка текущего шага в одно нажатие', async () => {
+  test('живая запись (Андрей): в меню ровно одна «Моя учёба», без дубля со старым хабом; хаб сразу на живой записи, «🗂 Мои потоки» есть, «Начать занятие» — занятие и карточка текущего шага в одно нажатие', async () => {
     const andrey = world.person(ANDREY_TG);
     await andrey.say('/start');
     expect(
@@ -161,6 +163,37 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
 
     expect(andrey.last().text).toContain('знакомство с переменными');
     expect(labelsOfLast(andrey)).toContain(DONE_STEP);
+    expect(labelsOfLast(andrey)).toContain(END_SESSION);
+  });
+
+  test('занятие идёт (Андрей): хаб показывает «Продолжить занятие» вместо «Начать»', async () => {
+    const andrey = world.person(ANDREY_TG);
+    await openHub(andrey);
+    await andrey.press(START);
+
+    await andrey.say('/study');
+
+    expect(labelsOfLast(andrey)).toContain(CONTINUE);
+    expect(labelsOfLast(andrey)).not.toContain(START);
+  });
+
+  test('`/study` студента (Андрей) открывает хаб его живой записи', async () => {
+    const andrey = world.person(ANDREY_TG);
+
+    await andrey.say('/study');
+
+    expect(andrey.last().text).toContain(ACTIVE_TITLE);
+    expect(labelsOfLast(andrey)).toEqual(
+      expect.arrayContaining([START, PROGRAM, MY_STREAM, ALL, MAIN_MENU]),
+    );
+  });
+
+  test('`/study` гостя: понятный ответ «не записан», как у кнопки', async () => {
+    const guest = world.person(GUEST_TG);
+
+    await guest.say('/study');
+
+    expect(guest.last().text).toContain(NOT_ENROLLED);
   });
 
   test('«↩️ Главное меню» из хаба — возврат в главное меню старого механизма, кнопка «Моя учёба» в нём на месте', async () => {
