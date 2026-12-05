@@ -8,7 +8,7 @@
 
 ## 1. Учёт учебного времени — занятия
 
-Трек `study-time` создан 2026-12-05 — [spec](../tracks/study-time_20261205/spec.md); заготовка [study-time.md](./study-time.md) удаляется в конце трека.
+Реализовано треком `study-time` (2026-12-05), итог — [summary.md](../tracks/study-time_20261205/summary.md).
 
 ## 2. Несколько курсов и школ одновременно
 
