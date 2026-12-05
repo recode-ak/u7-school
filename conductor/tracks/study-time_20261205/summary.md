@@ -45,6 +45,10 @@
 | Ф4 выжимка s0 | `migrator` flash | принята (`slices/f4-s0.md`): 232 строки; UC занятия — `visible: false`, `studentId` во входе (Policy `isSelf` сверяет с Caller), `/study` нет, уведомления учёбы — в `streams`, старые подписи и имена действий тянут снимок, e2e и коды моста (`learning-bridge-controller.ts:125-140`); 54 хода, hit 96%, $0.112, 3 мин |
 | Ф4 бриф | `dmg-tech-lead` Sonnet `high` | принят с правками (`slices/f4.md`): 9 расхождений (у экрана нет «сейчас» — окно возврата; s0 о мосте, `/study` и payload неверен; Р-10 — только студент), 13 решений, 11 red-сценариев; приёмка — О-1 → вариант A (окно возврата на `now` в UC чтения); ≈264k токенов, 9 мин |
 | Ф4 базовая линия | оркестратор | `check` — 6121 pass / 1 fail: снова `peer-review-bridge` «хаб на две страницы … 6», отдельно 3/3 зелёный; причина — `JSON Parse error: Unterminated string` в `getStreamMembers` (чтение во время неатомарной `Bun.write`) → дописано в C-DEBT-64; граф 493/794 |
+| Ф4 red | `dmg-test-designer` Sonnet `high` | принят: 151 красный по сценариям 0–9, 18 файлов тестов (5 новых), заглушки Def/кодов; сомнение «60 минут» → `idleMinutes` в `last` (домен); удалений — 8 (TST-08 ниже); эскалаций нет; ≈441k токенов, 23 мин |
+| Ф4 домен (0) | `dmg-domain-author` flash | зелёный с первого круга: `StudySessionLog.view(inProgress, at?)`, `StudentAr.viewAt`, UC чтения на `now`, `idleMinutes` в `last`, `visible: true` ×4; 40 ходов, hit 98%, $0.044, 2.9 мин |
+| Ф4 UI (б)–(ж) | `dmg-ui-author` flash | зелёный с первого круга: хаб, шаг, итог, прогресс, 2 уведомления с действиями, `SessionTexts`, `/study`; снимок −6/+17 записей (только `learning`); 1 правка red-теста (листание на текущем шаге — противоречие ФР-4, принято); граф 493/794 → 506/836; 247 ходов, hit 99%, $0.356, 15 мин |
+| Ф4 e2e | `dmg-test-designer` Sonnet | принят: 4 красных e2e переведены на занятия, мост `beginSession` удалён (`startSession` в `student-fate.ts`), `/study` — 3 сценария, новый `study-session-notifications` (8 тестов: «Продолжаю», «Вернуть» одним нажатием, тост, отказы `SESSION_SUPERSEDED`/`RETURN_EXPIRED`/`SESSION_NOT_OPEN`, чужая кнопка — косвенно); эскалаций нет; `check` — 6313 pass / 0 fail, граф 506/836; ≈86k токенов, 5,5 мин |
 
 ## Решения без ответа
 
@@ -80,3 +84,6 @@
 | Ф3 | `conversation-notices.test.ts` — вариант «уведомления нет в наборе» | правило ядра → `notification-actions.test.ts` |
 | Ф3 | `conversation-snapshot.test.ts` — «имена 256», «действие длиннее 256» | предел `Name` закреплён на других видах записей (TST-09) |
 | Ф3 | `notification-def.test.ts` — поля конструктора; `ui-graph-provider.test.ts` — `ArchReport`; `example-limits.test.ts` — «в пределах» | тавтология → тест «форма»; → `example-dialog.arch.test.ts`; → `chat-examples.test.ts` |
+| Ф4 | `study-hub.scode.test.ts` — describe «Продолжить» и «Начать» (7 тестов) | различие «Начать/Продолжить учёбу» по числу шагов отменено (ФР-1) → describe «занятие: доступные кнопки», «занятие: действия» |
+| Ф4 | `step-done.scode.test.ts` — «К программе — переход в корень» | кнопка удалена (Р-10) → `toStudy` («🎓 Моя учёба») |
+| Ф4 | `learning-step.e2e.test.ts` — «в уроке открыты уже два шага» через «📖 К уроку» студента | кнопки у студента нет (Р-10) → сценарий «пройденный шаг»: путь через программу, на уроке 2 шага |
