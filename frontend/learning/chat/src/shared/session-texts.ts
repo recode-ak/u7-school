@@ -2,6 +2,9 @@ import { LocalZone } from '@u7-scl/kernel';
 import type { ProgramSessionData, ProgramSessionSummaryData } from '@u7-scl/ui';
 import { SessionPlural } from './session-plural';
 
+/** Строка группы занятия в хабе: подпись жирным и значение. */
+export type SessionRow = { readonly label: string; readonly value: string };
+
 /**
  * Строки занятия в беседе: состояние занятия в хабе, строка карточки шага без
  * занятия, итог занятия в «шаг завершён» и сообщения уведомлений. Формулировка
@@ -15,7 +18,7 @@ export class SessionTexts {
     private readonly timeZone: string,
   ) {}
 
-  /** Строки занятия записи в хабе по блоку `session`. */
+  /** Группа занятия записи в хабе по блоку `session`. */
   static of(session: ProgramSessionData, timeZone: string): SessionTexts {
     return new SessionTexts(session, timeZone);
   }
@@ -41,42 +44,45 @@ export class SessionTexts {
   }
 
   /**
-   * Строки занятия записи: идущее занятие или итог прошлого и строка «занятие
-   * не начато» — начать его можно всегда, пока занятия нет.
+   * Группа занятия в хабе — строки «подпись: значение»: «Сейчас» всегда (идёт
+   * или не начато — начать можно, пока занятия нет), «Последнее занятие» —
+   * итог прошлого, а закрытого таймером — ещё срок возврата.
    */
-  lines(): readonly string[] {
+  rows(): readonly SessionRow[] {
     const open = this.session.open;
     if (open !== undefined) {
-      return [this.running(open.startedAt, open.lastActionAt)];
+      return [
+        {
+          label: 'Сейчас:',
+          value: this.running(open.startedAt, open.lastActionAt),
+        },
+      ];
     }
+    const now = { label: 'Сейчас:', value: SessionTexts.notStarted };
     const last = this.session.last;
-    if (last === undefined || last.closedBy === 'reconstructed') {
-      return [SessionTexts.notStarted];
-    }
+    if (last === undefined || last.closedBy === 'reconstructed') return [now];
+    return [now, { label: 'Последнее занятие:', value: this.lastValue(last) }];
+  }
+
+  /**
+   * Значение «Последнего занятия»: «04.12.2026, 1 ч 25 мин, пройдено шагов: 4»;
+   * закрытое таймером с открытым окном — причина, итог и срок возврата.
+   */
+  private lastValue(last: NonNullable<ProgramSessionData['last']>): string {
     const until = this.session.returnableUntil;
     if (last.closedBy === 'timeout' && until !== undefined) {
       return [
-        [
-          `⏹ Прошлое занятие закрыто: ${SessionPlural.minutes(last.idleMinutes)} без действий.`,
-          `${SessionTexts.summary(last)}.`,
-          `Если ты занимался, его можно вернуть до ${LocalZone.of(this.timeZone).formatTime(until)}.`,
-        ].join(' '),
-      ];
+        `⏹ закрыто — ${SessionPlural.minutes(last.idleMinutes)} без действий; ${SessionTexts.summaryOf(last)}.`,
+        `Если ты занимался, его можно вернуть до ${LocalZone.of(this.timeZone).formatTime(until)}.`,
+      ].join(' ');
     }
-    return [this.lastClosed(last), SessionTexts.notStarted];
+    const date = LocalZone.of(this.timeZone).formatDate(last.endedAt);
+    return `${date}, ${SessionTexts.summaryOf(last)}`;
   }
 
   /** Части итога занятия: «1 ч 25 мин, пройдено шагов: 4». */
   private static summaryOf(summary: ProgramSessionSummaryData): string {
     return `${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
-  }
-
-  /** «Последнее занятие 04.12.2026: 1 ч 25 мин, пройдено шагов: 4». */
-  private lastClosed(
-    summary: ProgramSessionSummaryData & { readonly endedAt: number },
-  ): string {
-    const date = LocalZone.of(this.timeZone).formatDate(summary.endedAt);
-    return `Последнее занятие ${date}: ${SessionTexts.summaryOf(summary)}`;
   }
 
   /** «▶️ Занятие идёт с 19:40 (UTC+5)»; дата — когда сутки в зоне разные. */

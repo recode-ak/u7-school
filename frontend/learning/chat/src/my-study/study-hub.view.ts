@@ -20,9 +20,9 @@ const NO_TITLE = 'без названия';
 const STREAM_ENDED = '🏁 Поток завершён.';
 
 /**
- * Хаб учёбы в беседе: три режима данных — одна запись (поток, состояние,
- * строка занятия, закрытый поток, прогресс модуля), список записей и «записей
- * нет». Строки
+ * Хаб учёбы в беседе: три режима данных — одна запись (группа учёбы: поток,
+ * «Учёба», закрытый поток, прогресс модуля; группа занятия: «Сейчас»,
+ * «Последнее занятие»), список записей и «записей нет». Строки
  * списка идут кнопками: подпись и переход приносит код экрана, вид их не
  * печатает.
  */
@@ -37,16 +37,8 @@ export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
         .bold('Поток:')
         .text(` ${record.title ?? NO_TITLE}`)
         .line()
-        .bold('Статус:')
+        .bold('Учёба:')
         .text(` ${STATE_TEXTS[record.state]}`);
-      if (record.session !== undefined) {
-        for (const line of SessionTexts.of(
-          record.session,
-          context.timeZone,
-        ).lines()) {
-          text.line().text(line);
-        }
-      }
       if (record.streamEnded) text.line().text(STREAM_ENDED);
       if (record.module !== undefined) {
         text
@@ -55,6 +47,14 @@ export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
           .text(
             ` ${ProgressBar.of(record.module.completed, record.module.total).text}`,
           );
+      }
+      if (record.session !== undefined) {
+        text.paragraph();
+        const rows = SessionTexts.of(record.session, context.timeZone).rows();
+        rows.forEach((row, index) => {
+          if (index > 0) text.line();
+          text.bold(row.label).text(` ${row.value}`);
+        });
       }
       return kit.message(text.build());
     }
