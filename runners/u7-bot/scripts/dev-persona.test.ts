@@ -147,6 +147,28 @@ describe('createDevPersonaPanel (точка подключения main.ts)', ()
     expect(nexted).toBe(false); // next не вызван — домен не увидит команду
   });
 
+  test('доп. команда dev-режима (/clock): ответ в чат, в домен не уходит', async () => {
+    const clock = {
+      handleCommand: (t: string) => (t === '/clock' ? '🕰 часы' : null),
+    };
+    const panel = createDevPersonaPanel(DEV_TG, [clock]);
+    const bot = botStub();
+    panel.installCommandInterceptor(bot as never);
+
+    const replies: string[] = [];
+    const ctx = {
+      ...ctxOf(DEV_TG, '/clock'),
+      reply: (t: string) => {
+        replies.push(t);
+        return Promise.resolve({});
+      },
+    };
+    const { nexted } = await bot.dispatch(ctx);
+
+    expect(replies).toEqual(['🕰 часы']);
+    expect(nexted).toBe(false);
+  });
+
   test('обычное сообщение от dev: подмена from.id, уходит в домен', async () => {
     const panel = createDevPersonaPanel(DEV_TG);
     const bot = botStub();

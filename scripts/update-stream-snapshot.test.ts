@@ -1,14 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { seedWorldFixtures } from '../runners/u7-bot/tests/worlds';
 import { NUR_UUID } from './_app';
 import { run, type SyncIo } from './update-stream-snapshot';
 
 let dir: string;
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'stream-sync-'));
-  await cp('data/fixtures', dir, { recursive: true });
+  // Свой свежий мир: dev-мир `data/fixtures` меняется ручной проверкой.
+  await seedWorldFixtures({ targetDir: dir, force: true });
   // Фикстуры без администратора: скрипт работает от имени Nur.
   const usersFile = join(dir, 'users/users.json');
   const users = (await Bun.file(usersFile).json()) as unknown[];

@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { seedWorldFixtures } from '../runners/u7-bot/tests/worlds';
 import { NUR_UUID } from './_app';
 import { type MigrateIo, run } from './migrate-study-sessions';
 
-// Миграция занятий (Р-7) на копии `data/fixtures`: в фикстурах пять записей,
-// шаги только у `f0f0f0f0…`. Правила восстановления проверяет
+// Миграция занятий (Р-7) на свежем мире: пять записей, у `f0f0f0f0…` —
+// пройденный шаг без занятий, как у записи 0.9.0 (`givenLegacyProgress`). Правила восстановления проверяет
 // `StudentAr.reconstructSessions`, состав отчёта и регистрацию записей — тесты
 // UC; здесь — поток скрипта: предпросмотр, подтверждение, применение, отказы.
 
@@ -25,10 +26,32 @@ const readRows = async () => JSON.parse(await readText()) as Row[];
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'migrate-sessions-'));
-  await cp('data/fixtures', dir, { recursive: true });
+  // Свой свежий мир: dev-мир `data/fixtures` меняется ручной проверкой.
+  await seedWorldFixtures({ targetDir: dir, force: true });
+  await givenLegacyProgress();
   // Фикстуры без администратора: скрипт работает от имени Nur.
   await setNur(['ADMIN', 'MENTOR']);
 });
+
+/** Запись 0.9.0: первый шаг пройден, второй выдан, занятий ещё нет. */
+async function givenLegacyProgress() {
+  const rows = await readRows();
+  const row = rows.find((r) => r.uuid === WITH_STEPS);
+  const steps = row?.steps as
+    | { stepId: string; issuedAt: number }[]
+    | undefined;
+  const first = steps?.[0];
+  if (!row || !first) throw new Error('в мире нет записи с выданным шагом');
+  const completedAt = first.issuedAt + 30 * 60_000;
+  const next = 'd1d1d1d1-d1d1-d1d1-d1d1-d1d1d1d1d1d1';
+  row.steps = [
+    { ...first, status: 'completed', completedAt },
+    { stepId: next, status: 'issued', issuedAt: completedAt },
+  ];
+  row.currentStepId = next;
+  delete row.studySessions;
+  await Bun.write(studentsFile(), JSON.stringify(rows, null, 2));
+}
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
 async function setNur(roles: string[]) {

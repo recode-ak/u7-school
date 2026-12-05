@@ -243,6 +243,12 @@ export class DevPersonaBotApi implements BotApi {
   }
 }
 
+/** Ещё одна служебная команда dev-режима (например, `/clock`). */
+export interface DevCommand {
+  /** Ответ в dev-чат; `null` — текст не эта команда. */
+  handleCommand(text: string): string | null;
+}
+
 /** Панель dev-режима — контракт точки подключения в main.ts. */
 export interface DevPersonaPanel {
   /** Список персон (текущая роль + ключи) — для лога и приветствия. */
@@ -253,7 +259,7 @@ export interface DevPersonaPanel {
   substitute(update: unknown): unknown;
   /** Порт Bot API `dmg-ui` с редиректом ответов персонам в dev-чат. */
   wrapBotApi(api: BotApi): BotApi;
-  /** Перехватчик /persona + подмена автора ДО транспорта. */
+  /** Перехватчик /persona и команд dev-режима + подмена автора ДО транспорта. */
   installCommandInterceptor(bot: Composer<BotContext>): void;
 }
 
@@ -261,8 +267,12 @@ export interface DevPersonaPanel {
  * Точка входа dev-режима для main.ts: собирает переключатель персон
  * и всё, что нужно прод-скрипту для подключения (динамический импорт).
  */
-export function createDevPersonaPanel(devTelegramId: number): DevPersonaPanel {
+export function createDevPersonaPanel(
+  devTelegramId: number,
+  commands: readonly DevCommand[] = [],
+): DevPersonaPanel {
   const sw = new DevPersonaSwitch(devTelegramId);
+  const handlers: readonly DevCommand[] = [sw, ...commands];
   return {
     listText: () => sw.listText(),
     wrapApi: (api) => sw.wrapApi(api),
@@ -275,7 +285,10 @@ export function createDevPersonaPanel(devTelegramId: number): DevPersonaPanel {
         if (ctx.from?.id !== devTelegramId) return next();
         const text = ctx.message?.text;
         if (text) {
-          const reply = sw.handleCommand(text);
+          const reply = handlers.reduce<string | null>(
+            (found, h) => found ?? h.handleCommand(text),
+            null,
+          );
           if (reply !== null) {
             await ctx.reply(reply);
             return;

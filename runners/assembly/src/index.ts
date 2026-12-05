@@ -4,6 +4,7 @@ export type {
   TopicOutcome,
 } from '@u7-scl/be-stream';
 export { appClock } from './app-clock';
+export { ClockOffset, clockOffset } from './clock-offset';
 export { ConsoleLogger } from './console-logger';
 export { DATA_FILES } from './data-layout';
 export type {

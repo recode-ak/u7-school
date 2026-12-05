@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import {
   appClock,
   ConsoleLogger,
+  clockOffset,
   FileReplayStore,
   type Logger,
   LogLevel,
@@ -134,10 +135,20 @@ const botSessionRepo = new JsonBotSessionRepo(
 // динамическим импортом и только при DEV_TELEGRAM_ID вне production.
 // Прод-путь кода подмены не содержит; утечка DEV_TELEGRAM_ID в
 // прод-env ничего не активирует (guard по NODE_ENV).
+// Часы тестового мира (`/clock`) — только при `world.json` в каталоге данных:
+// сохранённый сдвиг применяется до старта заданий.
 let devPanel: DevPersonaPanel | null = null;
+let devClockText: string | null = null;
 if (config.devTelegramId && process.env.NODE_ENV !== 'production') {
   const { createDevPersonaPanel } = await import('../scripts/dev-persona');
-  devPanel = createDevPersonaPanel(config.devTelegramId);
+  const { DevClock } = await import('../scripts/dev-clock');
+  const devClock = DevClock.load(`${config.dbDir}/world.json`, clockOffset);
+  devClockText = devClock?.statusText() ?? null;
+  if (devClockText) logger.info('main', devClockText);
+  devPanel = createDevPersonaPanel(
+    config.devTelegramId,
+    devClock ? [devClock] : [],
+  );
 }
 
 const transport = new BotTransport(
@@ -287,7 +298,10 @@ if (config.botMode === 'webhook') {
 
 // ══ Dev-режим: список персон — приветствием в чат ══
 if (devPanel && config.devTelegramId) {
-  const hello = `🎭 Dev-режим подмены личности активен.\n\n${devPanel.listText()}`;
+  const clockText = devClockText
+    ? `\n\n${devClockText} Перевести вперёд: /clock +46m`
+    : '';
+  const hello = `🎭 Dev-режим подмены личности активен.\n\n${devPanel.listText()}${clockText}`;
   // В чат бота — исходный api (не обёрнутый редиректом персон)
   await bot.api.sendMessage(config.devTelegramId, hello).catch(() => {
     logger.warn(
