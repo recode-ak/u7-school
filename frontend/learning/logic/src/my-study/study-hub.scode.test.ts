@@ -38,7 +38,8 @@ import { StudyRecordMarks } from './study-record-marks';
 // Занятие: блок `session` записи приходит ответом `listOwnStudents`
 // на «сейчас» — окно возврата уже отсечено UC (у экрана часов нет, DOM-14);
 // экран переносит блок в данные только у живой записи со шагом и выбирает
-// кнопки занятия по нему. «Начать» и «Вернуть» ведут на текущий шаг.
+// кнопки занятия по нему. «Начать» и «Вернуть» ведут на текущий шаг в занятии
+// (`studyStep`).
 //
 // Мир примеров (названия потоков — `TITLE`, дерево — `treeAtStep`):
 //  sessionNone — запись потока 1 учится (шаг 4 текущий, 3/5), занятия нет, запись потока 2 ушла;
@@ -900,9 +901,7 @@ describe('хаб учёбы — занятие: действия', () => {
     expect(callsOf(kit, 'startSession').map((call) => call.input)).toEqual([
       INPUT,
     ]);
-    expect(outcome).toEqual(
-      movedTo('programStep', { streamId: S1, ...STEP_4 }),
-    );
+    expect(outcome).toEqual(movedTo('studyStep', { streamId: S1, ...STEP_4 }));
   });
 
   test('«Продолжить занятие» — тот же StartSession (идемпотентен, сбрасывает таймер), а не ContinueSession; переход на текущий шаг', async () => {
@@ -918,9 +917,7 @@ describe('хаб учёбы — занятие: действия', () => {
       INPUT,
     ]);
     expect(callsOf(kit, 'continueSession')).toEqual([]);
-    expect(outcome).toEqual(
-      movedTo('programStep', { streamId: S1, ...STEP_4 }),
-    );
+    expect(outcome).toEqual(movedTo('studyStep', { streamId: S1, ...STEP_4 }));
   });
 
   test('«Завершить занятие» — EndSession с записью и потоком, переход в хаб этого потока', async () => {
@@ -950,9 +947,7 @@ describe('хаб учёбы — занятие: действия', () => {
     expect(callsOf(kit, 'returnSession').map((call) => call.input)).toEqual([
       INPUT,
     ]);
-    expect(outcome).toEqual(
-      movedTo('programStep', { streamId: S1, ...STEP_4 }),
-    );
+    expect(outcome).toEqual(movedTo('studyStep', { streamId: S1, ...STEP_4 }));
   });
 
   test('запись выбрана адресом среди нескольких: вход действия — запись и поток выбранной записи', async () => {

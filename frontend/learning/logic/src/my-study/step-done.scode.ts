@@ -1,8 +1,8 @@
 import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
-  ProgramStepScreenDef,
   type StepDoneScreenDef,
   StudyHubScreenDef,
+  StudyStepScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -12,9 +12,9 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import type { LearningSubject } from './learning-subject';
-import { ProgramSource } from './program-source';
-import { ProgramTitle } from './program-title';
+import type { LearningSubject } from '../shared/learning-subject';
+import { ProgramSource } from '../shared/program-source';
+import { ProgramTitle } from '../shared/program-title';
 
 type Done = typeof StepDoneScreenDef;
 type DoneData = DataOf<Done>;
@@ -199,7 +199,7 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
       'stepDone',
       'следующего шага',
     );
-    return ProgramStepScreenDef.at({
+    return StudyStepScreenDef.at({
       streamId,
       projectId: next.projectId,
       lessonId: next.lessonId,

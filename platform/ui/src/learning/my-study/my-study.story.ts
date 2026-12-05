@@ -4,16 +4,18 @@ import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story'
 import { ProgramLessonScreenDef } from '../shared/program-lesson.screen';
 import { ProgramProjectScreenDef } from '../shared/program-project.screen';
 import { ProgramStepScreenDef } from '../shared/program-step.screen';
-import { StepDoneScreenDef } from '../shared/step-done.screen';
 import { StreamProgramScreenDef } from '../shared/stream-program.screen';
+import { StepDoneScreenDef } from './step-done.screen';
 import { StudyHubScreenDef } from './study-hub.screen';
 import { StudyProgressScreenDef } from './study-progress.screen';
+import { StudyStepScreenDef } from './study-step.screen';
 // gen:imports
 
 /**
  * Учёба студента: хаб «Моя учёба» с записью, списком записей и «записей нет»,
- * и общая программа модуля — из хаба до шага одно нажатие, потому экраны
- * программы те же, что у `viewProgram` (UI-35). Вход — хаб; возврат
+ * занятие — шаг занятия (`studyStep`) и итог «шаг завершён» — и общая
+ * программа модуля для чтения: экраны программы те же, что у `viewProgram`
+ * (UI-35). Вход — хаб; возврат
  * «↩️ Главное меню» — исход `mainMenu`; в каталог и к карточке потока —
  * связь `leads`.
  */
@@ -21,7 +23,7 @@ export const MyStudyStoryDef = StoryDef.define({
   name: 'myStudy',
   label: 'Моя учёба',
   description:
-    'Человек открывает свою учёбу: поток, где учится, состояние записи и прогресс модуля, список прошлых записей или «вы не записаны». Отсюда — «Продолжить» на текущий шаг, программа модуля, карточка потока и каталог потоков.',
+    'Человек открывает свою учёбу: поток, где учится, состояние записи и прогресс модуля, список прошлых записей или «вы не записаны». Отсюда — занятие на текущем шаге (шаг занятия: отметка шагов и итог урока, проекта, программы), программа модуля для чтения, карточка потока и каталог потоков.',
   hint: 'Открой свою учёбу',
   callers: ['user'],
   goal: 'чтобы увидеть свою запись, её состояние и продолжить учёбу с текущего шага',
@@ -34,6 +36,7 @@ export const MyStudyStoryDef = StoryDef.define({
     ProgramStepScreenDef,
     StepDoneScreenDef,
     StudyProgressScreenDef,
+    StudyStepScreenDef,
     // gen:screens
   ],
   outcomes: {

@@ -9,13 +9,12 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StudyHubScreenDef } from '../my-study/study-hub.screen';
 import {
   ProgramCurrentStep,
   ProgramSessionSummary,
   ProgramStaleResult,
   ProgramStepProgress,
-} from './program-data';
+} from '../shared/program-data';
 import {
   LESSON_INTERFACES,
   LESSON_MODULES,
@@ -27,8 +26,9 @@ import {
   STEP_INTERFACES,
   STEP_PATTERNS,
   STUDENT_RECORD,
-} from './program-examples';
-import { ProgramStepScreenDef } from './program-step.screen';
+} from '../shared/program-examples';
+import { StudyHubScreenDef } from './study-hub.screen';
+import { StudyStepScreenDef } from './study-step.screen';
 
 /**
  * Экран «шаг завершён»: уровень и адрес — в параметрах, итог считается
@@ -113,14 +113,14 @@ export const StepDoneScreenDef = ScreenDef.define({
       label: '▶️ Следующий урок',
       description: 'Текущий шаг студента по дереву прогресса — урок закончен.',
       hint: 'Перейти к следующему уроку модуля',
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     nextProject: {
       label: '▶️ Следующий проект',
       description:
         'Текущий шаг студента по дереву прогресса — проект закончен.',
       hint: 'Перейти к следующему проекту модуля',
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     begin: {
       label: '▶️ Начать занятие',
@@ -128,7 +128,7 @@ export const StepDoneScreenDef = ScreenDef.define({
         'Открывает занятие и ведёт на текущий шаг: занятие закрыто, а следующий шаг ждёт.',
       hint: 'Начать занятие и перейти к текущему шагу',
       uc: StartSessionUcDef,
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     end: {
       label: '⏹ Завершить занятие',

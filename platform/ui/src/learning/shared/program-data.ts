@@ -334,3 +334,59 @@ export const ProgramStepBody = v.variant('kind', [
     fileName: v.pipe(v.string(), v.description('Имя файла шага')),
   }),
 ]);
+
+/**
+ * Данные карточки шага — общие у шага программы (`programStep`, чтение) и шага
+ * занятия (`studyStep`, прохождение): один загрузчик, одно представление.
+ */
+export const ProgramStepData = v.object({
+  step: v.optional(
+    v.pipe(
+      v.object({
+        crumbs: ProgramCrumbs,
+        title: ProgramLevelFields.title,
+        place: ProgramLevelFields.place,
+        body: ProgramStepBody,
+        status: v.optional(
+          v.pipe(
+            ProgramNodeStatus,
+            v.description(
+              'Статус шага у студента по дереву; у ментора и гостя его нет',
+            ),
+          ),
+        ),
+        stopped: v.optional(ProgramStopped),
+        lessonProgress: v.optional(
+          v.pipe(
+            ProgramStepProgress,
+            v.description(
+              'Пройденные шаги урока из общего числа — у студента; у ментора и гостя полосы нет',
+            ),
+          ),
+        ),
+        completion: v.optional(
+          v.pipe(
+            v.object({
+              studentId: F.uuid('записи студента'),
+              sessionOpen: F.boolean('занятие идёт'),
+            }),
+            v.description(
+              'Запись студента и состояние занятия: что предложить на шаге — начать, продолжить или отметить; есть только на текущем шаге живой записи',
+            ),
+          ),
+        ),
+      }),
+      v.description(
+        'Шаг программы; нет — шага нет в снимке потока или он недоступен',
+      ),
+    ),
+  ),
+  currentStep: v.optional(
+    v.pipe(
+      ProgramCurrentStep,
+      v.description(
+        'Текущий шаг живой записи; нет — на карточке текущего шага, программа пройдена или аудитория не студент',
+      ),
+    ),
+  ),
+});

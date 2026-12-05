@@ -1,6 +1,4 @@
 import {
-  CompleteStepUcDef,
-  EndSessionUcDef,
   GetStreamStepUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
@@ -12,15 +10,8 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StudyHubScreenDef } from '../my-study/study-hub.screen';
-import {
-  ProgramCrumbs,
-  ProgramCurrentStep,
-  ProgramLevelFields,
-  ProgramNodeStatus,
-  ProgramStepBody,
-  ProgramStepProgress,
-  ProgramStopped,
-} from './program-data';
+import { StudyStepScreenDef } from '../my-study/study-step.screen';
+import { ProgramStepData } from './program-data';
 import {
   LESSON_CRUMB,
   LESSON_MODULES,
@@ -39,20 +30,19 @@ import {
   STUDENT_RECORD,
 } from './program-examples';
 import { ProgramLessonScreenDef } from './program-lesson.screen';
-import { StepDoneScreenDef } from './step-done.screen';
 import { StreamProgramScreenDef } from './stream-program.screen';
 
 /**
- * Карточка шага программы: крошки, место в уроке, статус с полосой урока и
- * тело; состояние выбирают аудитория, запись и дерево.
- * «✅ Выполнено» — только на текущем шаге живой записи (`CompleteStepUcDef`),
- * переход — по уровню завершения; обрезка тела — в представлении (CH-01).
+ * Карточка шага программы — чтение: крошки, место в уроке, статус с полосой
+ * урока и тело; листание и «К уроку» есть всегда. Шаг отмечают в занятии
+ * (`studyStep`): на текущем шаге живой записи — вход в него. Состояние
+ * выбирают аудитория, запись и дерево; обрезка тела — в представлении (CH-01).
  */
 export const ProgramStepScreenDef = ScreenDef.define({
   name: 'programStep',
   label: 'Шаг программы',
   description:
-    'Шаг программы: крошки до урока, место шага в уроке, листание шагов и тело — текст, код или файл, а студенту — статус, полоса урока и «Выполнено» на текущем шаге. Данные — `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef` (только ментору и студенту на доступном шаге); аудитория — `canManage` и запись `GetStudentInStreamUcDef`; `completeStep` отмечает шаг. Состояние карточки выбирает аудитория и запись: ментор потока — тело без статуса и без действий прохождения; студент с записью в потоке — шаг закрыт деревом или не из снимка → данных нет; шаг пройден → статус «Пройден» и полоса урока; шаг текущий и запись жива → статус «В процессе», полоса и «Выполнено»; текущий шаг другой и запись жива → «К текущему шагу»; программа пройдена → ни «Выполнено», ни «К текущему»; запись закрыта → только чтение: статус и тело пройденных шагов, действий прохождения нет; гость и посторонний — данных нет. Кнопки студента выбирают шаг и занятие: текущий шаг живой записи — занятие идёт: «Выполнено» и «Завершить занятие», занятия нет — «Начать занятие»; иначе чтение: «Пред. шаг», «След. шаг» по месту и «К текущему шагу», а законченное («программа пройдена», «запись закрыта», «остановился») — ещё «Моя учёба». «К уроку» у студента нет нигде, «К программе» — только когда шага нет; экран ментора не меняется.',
+    'Шаг программы для чтения: крошки до урока, место шага в уроке, листание шагов и тело — текст, код или файл, а студенту — статус и полоса урока. Данные — `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef` (только ментору и студенту на доступном шаге); аудитория — `canManage` и запись `GetStudentInStreamUcDef`. Состояние карточки выбирает аудитория и запись: ментор потока — тело без статуса; студент с записью в потоке — шаг закрыт деревом или не из снимка → данных нет; шаг пройден → статус «Пройден» и полоса урока; шаг текущий и запись жива → статус «В процессе», полоса и вход в занятие; текущий шаг другой и запись жива → «К текущему шагу»; запись закрыта → только чтение; гость и посторонний — данных нет. Кнопки: «Пред. шаг» и «След. шаг» по месту и «К уроку» — всем, у кого есть шаг; на текущем шаге живой записи — «Начать занятие» (занятия нет) или «Продолжить занятие» (идёт): оба ведут на этот шаг в занятии (`studyStep`), где его отмечают; законченное («программа пройдена», «запись закрыта», «остановился») — ещё «Моя учёба»; «К программе» — только когда шага нет.',
   hint: 'Шаг урока: его тело, место в уроке и соседние шаги',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -66,69 +56,8 @@ export const ProgramStepScreenDef = ScreenDef.define({
     GetStudentProgressUcDef,
     GetStreamStepUcDef,
   ],
-  data: v.object({
-    step: v.optional(
-      v.pipe(
-        v.object({
-          crumbs: ProgramCrumbs,
-          title: ProgramLevelFields.title,
-          place: ProgramLevelFields.place,
-          body: ProgramStepBody,
-          status: v.optional(
-            v.pipe(
-              ProgramNodeStatus,
-              v.description(
-                'Статус шага у студента по дереву; у ментора и гостя его нет',
-              ),
-            ),
-          ),
-          stopped: v.optional(ProgramStopped),
-          lessonProgress: v.optional(
-            v.pipe(
-              ProgramStepProgress,
-              v.description(
-                'Пройденные шаги урока из общего числа — у студента; у ментора и гостя полосы нет',
-              ),
-            ),
-          ),
-          completion: v.optional(
-            v.pipe(
-              v.object({
-                studentId: F.uuid('записи студента'),
-                sessionOpen: F.boolean('занятие идёт'),
-              }),
-              v.description(
-                'Запись студента и состояние занятия для «Выполнено» и «Начать занятие»; есть только на текущем шаге живой записи',
-              ),
-            ),
-          ),
-        }),
-        v.description(
-          'Шаг программы; нет — шага нет в снимке потока или он недоступен',
-        ),
-      ),
-    ),
-    currentStep: v.optional(
-      v.pipe(
-        ProgramCurrentStep,
-        v.description(
-          'Текущий шаг живой записи; нет — на карточке текущего шага, программа пройдена или аудитория не студент',
-        ),
-      ),
-    ),
-  }),
+  data: ProgramStepData,
   actions: {
-    complete: {
-      label: '✅ Выполнено',
-      description:
-        'Отмечает текущий шаг выполненным: следующий шаг того же урока, завершённый урок, проект или программа.',
-      hint: 'Отметить шаг выполненным',
-      uc: CompleteStepUcDef,
-      to: (): readonly AnyScreenDef[] => [
-        ProgramStepScreenDef,
-        StepDoneScreenDef,
-      ],
-    },
     prev: {
       label: '◀️ Пред. шаг',
       description: 'Предыдущий шаг урока.',
@@ -137,45 +66,42 @@ export const ProgramStepScreenDef = ScreenDef.define({
     },
     next: {
       label: 'След. шаг ▶️',
-      description: 'Следующий шаг урока.',
+      description: 'Следующий открытый шаг урока.',
       hint: 'Соседний шаг урока — экран остаётся тем же',
       to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
     },
     toCurrent: {
       label: '▶️ К текущему шагу',
       description:
-        'Текущий шаг студента по дереву прогресса — карточка шага, с которого он продолжит.',
+        'Текущий шаг студента по дереву прогресса — карточка шага программы, с которого он продолжит.',
       hint: 'Продолжить с шага, на котором остановился',
       to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
     },
-    // Остаётся на своём же адресе: в графе это петля — экран перечитывается,
-    // а не уходит на другой.
     begin: {
       label: '▶️ Начать занятие',
       description:
-        'Открывает занятие и остаётся на том же шаге: после него доступно «Выполнено».',
-      hint: 'Начать занятие, чтобы отмечать шаги',
+        'Открывает занятие и ведёт на этот же шаг в занятии — там его отмечают.',
+      hint: 'Начать занятие с этого шага',
       uc: StartSessionUcDef,
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
-    end: {
-      label: '⏹ Завершить занятие',
-      description: 'Закрывает идущее занятие; итог — в хабе учёбы.',
-      hint: 'Закончить занятие, время перестанет идти',
-      uc: EndSessionUcDef,
-      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
-    },
-    toStudy: {
-      label: '🎓 Моя учёба',
-      description: 'Хаб учёбы своей записи.',
-      hint: 'К учёбе: занятие, программа и прогресс',
-      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    resume: {
+      label: '▶️ Продолжить занятие',
+      description: 'Занятие идёт — этот же шаг в занятии, где его отмечают.',
+      hint: 'Вернуться в занятие на этом шаге',
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     toLesson: {
       label: '📖 К уроку',
       description: 'Урок шага — шаги урока со статусами.',
       hint: 'К шагам этого урока',
       to: (): readonly AnyScreenDef[] => [ProgramLessonScreenDef],
+    },
+    toStudy: {
+      label: '🎓 Моя учёба',
+      description: 'Хаб учёбы своей записи.',
+      hint: 'К учёбе: занятие, программа и прогресс',
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
     },
     toProgram: {
       label: '📖 К программе',
@@ -184,12 +110,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
     },
   },
-  catches: [
-    StudentErrors.STUDY_CLOSED,
-    StudentErrors.STEP_NOT_CURRENT,
-    StudentErrors.SESSION_REQUIRED,
-    StudentErrors.SESSION_NOT_OPEN,
-  ],
+  catches: [StudentErrors.STUDY_CLOSED],
   examples: {
     mentor: {
       label: 'Ментор потока: короткий текст',
@@ -216,7 +137,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
     studentInSession: {
       label: 'Студент потока: текущий шаг, занятие идёт',
       description:
-        'Живая запись и текущий шаг дерева, занятие идёт: статус, полоса урока, тело с разметкой, «Выполнено» и «Завершить занятие».',
+        'Живая запись и текущий шаг дерева, занятие идёт: статус, полоса урока, тело с разметкой, листание, «К уроку» и «Продолжить занятие» — шаг отмечают в занятии.',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,
@@ -241,7 +162,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
     studentNoSession: {
       label: 'Студент потока: текущий шаг, занятия нет',
       description:
-        'Живая запись и текущий шаг дерева, занятие не начато: тело читается, «Выполнено» нет — есть «Начать занятие».',
+        'Живая запись и текущий шаг дерева, занятие не начато: тело читается, листание, «К уроку» и «Начать занятие» — шаг отмечают в занятии.',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,
@@ -319,7 +240,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
     closed: {
       label: 'Студент потока: запись закрыта',
       description:
-        'Запись закрыта (студент ушёл): статус и полоса есть, «Выполнено» и «К текущему шагу» нет.',
+        'Запись закрыта (студент ушёл): статус и полоса есть, входа в занятие и «К текущему шагу» нет.',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,
@@ -343,7 +264,7 @@ export const ProgramStepScreenDef = ScreenDef.define({
     stopped: {
       label: 'Студент потока: закрытая запись на текущем шаге',
       description:
-        'Запись закрыта, а шаг остался текущим: статус «в процессе» с признаком «⏸ Остановился здесь», полоса урока есть, «Выполнено» и «К текущему шагу» нет.',
+        'Запись закрыта, а шаг остался текущим: статус «в процессе» с признаком «⏸ Остановился здесь», полоса урока есть, входа в занятие и «К текущему шагу» нет.',
       params: {
         streamId: PROGRAM_STREAM,
         projectId: PROJECT_INTRO,

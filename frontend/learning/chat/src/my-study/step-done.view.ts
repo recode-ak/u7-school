@@ -1,7 +1,7 @@
 import { StepDoneScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgressBar } from './progress-bar';
-import { SessionTexts } from './session-texts';
+import { ProgressBar } from '../shared/progress-bar';
+import { SessionTexts } from '../shared/session-texts';
 
 /** Текст полосы: «📊 {подпись}: [███░░░░░░░] 1/5». */
 const bar = (caption: string, completed: number, total: number): string =>

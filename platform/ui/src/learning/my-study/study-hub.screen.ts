@@ -16,9 +16,9 @@ import {
   ProgramSession,
   ProgramStepProgress,
 } from '../shared/program-data';
-import { ProgramStepScreenDef } from '../shared/program-step.screen';
 import { StreamProgramScreenDef } from '../shared/stream-program.screen';
 import { StudyProgressScreenDef } from './study-progress.screen';
+import { StudyStepScreenDef } from './study-step.screen';
 
 /** Состояние записи в хабе: живые записи и три исхода плюс «ушёл». */
 export const StudyRecordState = v.pipe(
@@ -161,7 +161,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       description: 'Открывает занятие и текущий шаг учащегося.',
       hint: 'Начать занятие и открыть текущий шаг',
       uc: StartSessionUcDef,
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     resumeSession: {
       label: '▶️ Продолжить занятие',
@@ -169,7 +169,7 @@ export const StudyHubScreenDef = ScreenDef.define({
         'Продолжает занятие — идущее или начатое без шагов: текущий шаг учащегося.',
       hint: 'Продолжить занятие с текущего шага',
       uc: StartSessionUcDef,
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     endSession: {
       label: '⏹ Завершить занятие',
@@ -184,7 +184,7 @@ export const StudyHubScreenDef = ScreenDef.define({
         'Возвращает закрытое по таймеру занятие, пока не прошёл срок возврата.',
       hint: 'Занятие закрылось само, а ты занимался — вернуть его',
       uc: ReturnSessionUcDef,
-      to: (): readonly AnyScreenDef[] => [ProgramStepScreenDef],
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
     },
     toProgram: {
       label: '📖 Программа модуля',

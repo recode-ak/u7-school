@@ -1,0 +1,218 @@
+import {
+  CompleteStepUcDef,
+  EndSessionUcDef,
+  GetStreamStepUcDef,
+  GetStreamUcDef,
+  GetStudentInStreamUcDef,
+  GetStudentProgressUcDef,
+  StartSessionUcDef,
+  StudentErrors,
+} from '@u7-scl/domain/stream/contract';
+import { F } from 'dmg-core';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { ProgramStepData } from '../shared/program-data';
+import {
+  LESSON_CRUMB,
+  LESSON_MODULES,
+  PROGRAM_STREAM,
+  PROJECT_CRUMB,
+  PROJECT_INTRO,
+  STEP_CONTRACT,
+  STEP_LAYERS,
+  STEP_PLACE,
+  STEP_PLACE_LAST,
+  STEP_TITLE,
+  STUDENT_RECORD,
+} from '../shared/program-examples';
+import { StepDoneScreenDef } from './step-done.screen';
+import { StudyHubScreenDef } from './study-hub.screen';
+
+/** Тело шага примеров: короткий текст с разметкой. */
+const CONTRACT_BODY = {
+  kind: 'text',
+  text: '# Контракт модуля\n\nМодуль отдаёт наружу **только** то, что объявлено в `contract.ts`. Всё остальное — внутреннее дело модуля.',
+} as const;
+
+/**
+ * Шаг занятия — прохождение: та же карточка шага, что у программы
+ * (`ProgramStepData`), но кнопки — только занятия: «✅ Выполнено» и
+ * «⏹ Завершить занятие», без занятия — «▶️ Начать занятие». Читать программу и
+ * листать шаги — `programStep`; сюда ведут хаб, «шаг завершён» и вход в
+ * занятие со шага программы.
+ */
+export const StudyStepScreenDef = ScreenDef.define({
+  name: 'studyStep',
+  label: 'Шаг занятия',
+  description:
+    'Шаг в занятии: крошки до урока, место шага, статус, полоса урока и тело — как у шага программы, но действия — только прохождения. Данные — те же, что у `programStep`: `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef`, запись — `GetStudentInStreamUcDef`. Текущий шаг живой записи: занятие идёт — «Выполнено» (`completeStep`, переход по уровню завершения) и «Завершить занятие»; занятия нет — «Начать занятие», шаг остаётся. Не текущий шаг (устаревшая кнопка, повтор отметки) — «К текущему шагу» в занятии; текущего нет (программа пройдена, запись закрыта) или шага нет — «Моя учёба». Ментор и гость сюда не ходят: им данных прохождения нет.',
+  hint: 'Шаг в занятии: прочитать и отметить выполненным',
+  params: v.strictObject({
+    streamId: F.uuid('потока'),
+    projectId: F.uuid('проекта'),
+    lessonId: F.uuid('урока'),
+    stepId: F.uuid('шага'),
+  }),
+  reads: [
+    GetStreamUcDef,
+    GetStudentInStreamUcDef,
+    GetStudentProgressUcDef,
+    GetStreamStepUcDef,
+  ],
+  data: ProgramStepData,
+  actions: {
+    complete: {
+      label: '✅ Выполнено',
+      description:
+        'Отмечает текущий шаг выполненным: следующий шаг того же урока в занятии или итог урока, проекта, программы.',
+      hint: 'Отметить шаг выполненным',
+      uc: CompleteStepUcDef,
+      to: (): readonly AnyScreenDef[] => [
+        StudyStepScreenDef,
+        StepDoneScreenDef,
+      ],
+    },
+    // Остаётся на своём же адресе: в графе это петля — экран перечитывается.
+    begin: {
+      label: '▶️ Начать занятие',
+      description:
+        'Открывает занятие и остаётся на том же шаге: после него доступно «Выполнено».',
+      hint: 'Начать занятие, чтобы отмечать шаги',
+      uc: StartSessionUcDef,
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
+    },
+    end: {
+      label: '⏹ Завершить занятие',
+      description: 'Закрывает идущее занятие; итог — в хабе учёбы.',
+      hint: 'Закончить занятие, время перестанет идти',
+      uc: EndSessionUcDef,
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    },
+    toCurrent: {
+      label: '▶️ К текущему шагу',
+      description: 'Текущий шаг студента по дереву прогресса — в занятии.',
+      hint: 'Продолжить с шага, на котором остановился',
+      to: (): readonly AnyScreenDef[] => [StudyStepScreenDef],
+    },
+    toStudy: {
+      label: '🎓 Моя учёба',
+      description: 'Хаб учёбы своей записи.',
+      hint: 'К учёбе: занятие, программа и прогресс',
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    },
+  },
+  catches: [
+    StudentErrors.STUDY_CLOSED,
+    StudentErrors.STEP_NOT_CURRENT,
+    StudentErrors.SESSION_REQUIRED,
+    StudentErrors.SESSION_NOT_OPEN,
+  ],
+  examples: {
+    inSession: {
+      label: 'Текущий шаг, занятие идёт',
+      description:
+        'Живая запись и текущий шаг дерева, занятие идёт: статус, полоса урока, тело с разметкой, «Выполнено» и «Завершить занятие».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: CONTRACT_BODY,
+          status: 'current',
+          lessonProgress: { completed: 1, total: 2 },
+          completion: { studentId: STUDENT_RECORD, sessionOpen: true },
+        },
+      },
+    },
+    noSession: {
+      label: 'Текущий шаг, занятия нет',
+      description:
+        'Живая запись и текущий шаг дерева, занятие не начато (закрылось по таймеру): тело читается, «Выполнено» нет — есть «Начать занятие».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: CONTRACT_BODY,
+          status: 'current',
+          lessonProgress: { completed: 1, total: 2 },
+          completion: { studentId: STUDENT_RECORD, sessionOpen: false },
+        },
+      },
+    },
+    notCurrent: {
+      label: 'Шаг уже пройден',
+      description:
+        'Устаревшая кнопка или повтор отметки: шаг пройден, текущий — другой; только «К текущему шагу».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_LAYERS,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: STEP_TITLE,
+          place: STEP_PLACE,
+          body: {
+            kind: 'text',
+            text: 'Слои приложения разделяют ответственность: домен не знает UI, UI не знает хранилища.',
+          },
+          status: 'completed',
+          lessonProgress: { completed: 1, total: 2 },
+        },
+        currentStep: {
+          projectId: PROJECT_INTRO,
+          lessonId: LESSON_MODULES,
+          stepId: STEP_CONTRACT,
+        },
+      },
+    },
+    finished: {
+      label: 'Программа пройдена',
+      description:
+        'Все шаги пройдены (повтор отметки последнего шага): статус «Пройден», только «Моя учёба».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: CONTRACT_BODY,
+          status: 'completed',
+          lessonProgress: { completed: 2, total: 2 },
+        },
+      },
+    },
+    missing: {
+      label: 'Шага нет',
+      description:
+        'Шага нет в снимке потока, он закрыт деревом или читает не студент — данных карточки нет, только «Моя учёба».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+      },
+      data: {},
+    },
+  },
+});

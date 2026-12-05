@@ -187,17 +187,17 @@ describe('модуль `learning`: хаб учёбы и общие экраны 
     'programProject',
     'programLesson',
     'programStep',
-    'stepDone',
   ];
+  const STUDY = ['studyHub', 'studyProgress', 'studyStep', 'stepDone'];
 
-  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — семь экранов и два уведомления занятия', () => {
+  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — восемь экранов и два уведомления занятия', () => {
     expect(ids.screen(StudyHubScreenDef)).toBe(
       'openSchoolUi/learning/studyHub',
     );
     expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toEqual(
-      expect.arrayContaining(['studyHub', 'studyProgress', ...SHARED]),
+      expect.arrayContaining([...STUDY, ...SHARED]),
     );
-    expect(LearningUiModuleDef.screens).toHaveLength(7);
+    expect(LearningUiModuleDef.screens).toHaveLength(8);
     const notes = (LearningUiModuleDef.notifications ?? []).map(
       (note) => note.name,
     );
@@ -207,28 +207,28 @@ describe('модуль `learning`: хаб учёбы и общие экраны 
     ).toEqual(expect.arrayContaining(notes));
   });
 
-  test('пять экранов программы входят и в `viewProgram`, и в `myStudy`: «Продолжить» ведёт на карточку шага в одно нажатие', () => {
+  test('четыре экрана программы (чтение) входят и в `viewProgram`, и в `myStudy`; шаг занятия и «шаг завершён» — только в `myStudy`', () => {
     const names = (story: { screens: readonly { name: string }[] }) =>
       story.screens.map((screen) => screen.name);
 
-    expect(names(ViewProgramStoryDef)).toEqual(expect.arrayContaining(SHARED));
+    expect(names(ViewProgramStoryDef)).toEqual(SHARED);
     expect(names(MyStudyStoryDef)).toEqual(
-      expect.arrayContaining(['studyHub', 'studyProgress', ...SHARED]),
+      expect.arrayContaining([...STUDY, ...SHARED]),
     );
-    expect(names(MyStudyStoryDef)).toHaveLength(7);
+    expect(names(MyStudyStoryDef)).toHaveLength(8);
   });
 });
 
 describe('модуль `learning`: экран «шаг завершён»', () => {
-  test('`stepDone` — экран модуля, входит в сторис `viewProgram` вместе с карточкой шага', () => {
+  test('`stepDone` — экран модуля, входит в сторис `myStudy` вместе с шагом занятия', () => {
     expect(ids.screen(StepDoneScreenDef)).toBe(
       'openSchoolUi/learning/stepDone',
     );
     expect(LearningUiModuleDef.screens.map((screen) => screen.name)).toContain(
       'stepDone',
     );
-    expect(ViewProgramStoryDef.screens.map((screen) => screen.name)).toEqual(
-      expect.arrayContaining(['programStep', 'stepDone']),
+    expect(MyStudyStoryDef.screens.map((screen) => screen.name)).toEqual(
+      expect.arrayContaining(['studyStep', 'stepDone']),
     );
   });
 });

@@ -1,0 +1,24 @@
+import { StudyStepScreenDef } from '@u7-scl/ui';
+import { ScreenPresenter } from 'dmg-ui/chat-ui';
+import { StepCardText } from '../shared/step-card-text';
+
+/**
+ * Шаг занятия в беседе: тот же текст карточки, что у шага программы
+ * (`StepCardText`), кнопки — занятия. Отказы «Выполнено» — своя причина
+ * человеку, а не текст домена.
+ */
+export const StudyStepView = ScreenPresenter.of(StudyStepScreenDef, {
+  render: ({ data }, kit) => {
+    if (data === undefined) return kit.message(StudyStepScreenDef.label);
+    if (data.step === undefined) {
+      return kit.message('⚠️ Шаг не найден или недоступен');
+    }
+    return kit.message(StepCardText.of(data.step).build());
+  },
+  caught: {
+    STUDENT_STUDY_CLOSED:
+      '🔒 Учёба в этом потоке уже закончена — шаг отметить нельзя. Программу можно читать.',
+    STUDENT_STEP_NOT_CURRENT:
+      'Отметить можно только текущий шаг — открой его и отметь там.',
+  },
+});

@@ -22,7 +22,8 @@ import {
 // Код экрана «шаг завершён»: уровень (урок, проект, программа) и адрес
 // завершённого проекта и урока — в параметрах; всё остальное экран считает
 // заново по дереву прогресса, поэтому повторное открытие (старая ссылка,
-// перезапуск) идемпотентно, а `next` всегда ведёт на текущий шаг дерева, а не
+// перезапуск) идемпотентно, а `next` всегда ведёт на текущий шаг дерева в
+// занятии (`studyStep`), а не
 // на «следующий по моменту завершения». Данных нет — не студент потока или
 // адрес не из снимка. Тесты `пример <имя>:` — по одному на пример экрана.
 //
@@ -362,7 +363,7 @@ describe('шаг завершён — действия', () => {
     expect(
       await screen.act({ action: 'nextLesson', revision: 1, trace }),
     ).toEqual(
-      movedTo('programStep', {
+      movedTo('studyStep', {
         streamId: STREAM,
         projectId: projectId(1),
         lessonId: lessonId(2),
@@ -378,7 +379,7 @@ describe('шаг завершён — действия', () => {
     expect(
       await screen.act({ action: 'nextProject', revision: 1, trace }),
     ).toEqual(
-      movedTo('programStep', {
+      movedTo('studyStep', {
         streamId: STREAM,
         projectId: projectId(2),
         lessonId: lessonId(3),
@@ -400,7 +401,7 @@ describe('шаг завершён — действия', () => {
       INPUT,
     ]);
     expect(outcome).toEqual(
-      movedTo('programStep', {
+      movedTo('studyStep', {
         streamId: STREAM,
         projectId: projectId(1),
         lessonId: lessonId(2),

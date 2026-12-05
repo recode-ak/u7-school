@@ -59,6 +59,7 @@ import {
   StudyOutcomeNotificationDef,
   StudyProgressScreenDef,
   StudyStalledNotificationDef,
+  StudyStepScreenDef,
   SubjectInvitedNotificationDef,
   TopicRemovalSoonNotificationDef,
   WishConfirmedNotificationDef,
@@ -242,6 +243,11 @@ describe('снимки примеров экранов набора', () => {
     [ProgramStepScreenDef, 'longCode'],
     [ProgramStepScreenDef, 'longLines'],
     [ProgramStepScreenDef, 'missing'],
+    [StudyStepScreenDef, 'inSession'],
+    [StudyStepScreenDef, 'noSession'],
+    [StudyStepScreenDef, 'notCurrent'],
+    [StudyStepScreenDef, 'finished'],
+    [StudyStepScreenDef, 'missing'],
     [StudyHubScreenDef, 'sessionNone'],
     [StudyHubScreenDef, 'sessionOpen'],
     [StudyHubScreenDef, 'sessionTimedOut'],
@@ -1107,7 +1113,7 @@ describe('«✅ Выполнено» — тексты отказов в бесе
       'Отметить можно только текущий шаг — открой его и отметь там.',
     ],
   ])('%s: тексты представления, а не текст домена', async (code, text) => {
-    const view = await viewOf(ProgramStepScreenDef, 'studentInSession');
+    const view = await viewOf(StudyStepScreenDef, 'inSession');
 
     expect(
       composer().refusal(view, { code, text: 'Текст домена', caught: true }),
@@ -1117,7 +1123,7 @@ describe('«✅ Выполнено» — тексты отказов в бесе
   test('отказ занятия — label ошибки домена: своего текста у видов шага и хаба нет', async () => {
     const error = StudentErrors.SESSION_REQUIRED.make();
     const views = [
-      await viewOf(ProgramStepScreenDef, 'studentNoSession'),
+      await viewOf(StudyStepScreenDef, 'noSession'),
       await viewOf(StudyHubScreenDef, 'sessionTimedOut'),
     ];
 
@@ -1133,7 +1139,7 @@ describe('«✅ Выполнено» — тексты отказов в бесе
   });
 
   test('отказ вне `catches` (caught: false) — текст домена как есть', async () => {
-    const view = await viewOf(ProgramStepScreenDef, 'studentInSession');
+    const view = await viewOf(StudyStepScreenDef, 'inSession');
 
     expect(
       composer().refusal(view, {

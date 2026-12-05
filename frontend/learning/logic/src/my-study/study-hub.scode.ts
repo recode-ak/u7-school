@@ -9,13 +9,13 @@ import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   type ProgramSessionData,
   type ProgramStepProgressData,
-  ProgramStepScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
   StudyProgressScreenDef,
   type StudyRecordStateName,
+  StudyStepScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -296,7 +296,7 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
       'studyHub',
       'текущего шага',
     );
-    return ProgramStepScreenDef.at({
+    return StudyStepScreenDef.at({
       streamId: record.streamId,
       projectId: current.projectId,
       lessonId: current.lessonId,

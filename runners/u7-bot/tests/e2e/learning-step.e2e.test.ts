@@ -3,10 +3,11 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 
 // Прохождение шага на настоящей сборке: студент Андрей (поток 2, один
 // выданный шаг) открывает программу, идёт на текущий шаг кнопкой корня,
-// отмечает его «✅ Выполнено» и получает следующий шаг; у ментора кнопки
-// прохождения нет. Права, переходы по уровням и тексты проверены в
-// `frontend/learning`; здесь — проводка: карточка потока → программа → шаг →
-// действие `complete` → `completeStep` домена → следующий экран.
+// с шага программы входит в занятие, отмечает шаг «✅ Выполнено» и получает
+// следующий шаг в занятии; у ментора входа в занятие нет. Права, переходы по
+// уровням и тексты проверены в `frontend/learning`; здесь — проводка: карточка
+// потока → программа → шаг программы → «Начать занятие» → шаг занятия →
+// `completeStep` домена → следующий экран.
 
 const MENTOR_TG = 1004; // ментор `dev` потока 2
 const STUDENT_TG = 1003; // Андрей: студент потока 2 с одним выданным шагом
@@ -67,7 +68,7 @@ describe('E2E: прохождение шага на мосте', () => {
     return person;
   }
 
-  test('студент: шаг без занятия — «Начать занятие»; затем «Выполнено» → следующий шаг; «К уроку» и «Пред. шаг» на текущем шаге нет', async () => {
+  test('студент: шаг программы — навигация и «Начать занятие»; занятие — шаг только с «Выполнено» и «Завершить занятие»', async () => {
     const student = await openProgram(STUDENT_TG);
 
     expect(labelsOfLast(student)).toContain(TO_CURRENT);
@@ -75,42 +76,37 @@ describe('E2E: прохождение шага на мосте', () => {
     expect(student.last().text).toContain(FIRST_STEP_BODY);
     expect(student.last().text).toContain('▶️ В процессе');
     expect(labelsOfLast(student)).toContain(START);
+    expect(labelsOfLast(student)).toContain(TO_LESSON);
     expect(labelsOfLast(student)).not.toContain(COMPLETE);
-    expect(labelsOfLast(student)).not.toContain(TO_LESSON);
-    expect(labelsOfLast(student)).not.toContain(PREV);
 
     await student.press(START);
     expect(student.last().text).toContain(FIRST_STEP_BODY);
-    expect(labelsOfLast(student)).toContain(COMPLETE);
-    expect(labelsOfLast(student)).toContain(END_SESSION);
-    expect(labelsOfLast(student)).not.toContain(START);
+    expect(labelsOfLast(student)).toEqual([COMPLETE, END_SESSION, 'Назад']);
 
     await student.press(COMPLETE);
 
     expect(student.last().text).toContain(SECOND_STEP_BODY);
-    expect(labelsOfLast(student)).toContain(COMPLETE);
-    expect(labelsOfLast(student)).toContain(END_SESSION);
-    expect(labelsOfLast(student)).not.toContain(TO_LESSON);
-    expect(labelsOfLast(student)).not.toContain(PREV);
+    expect(labelsOfLast(student)).toEqual([COMPLETE, END_SESSION, 'Назад']);
   });
 
-  test('студент: пройденный шаг — «Пройден», «Выполнено» нет, «К текущему шагу» ведёт вперёд', async () => {
+  test('студент: «Назад» из занятия — шаг программы: пройденный, с навигацией, «К текущему шагу» и «К уроку»', async () => {
     const student = await openProgram(STUDENT_TG);
     await student.press(TO_CURRENT);
     await student.press(START);
     await student.press(COMPLETE);
 
     await student.press('Назад');
-    await pressMatching(student, /^1\. Введение/);
-    await pressMatching(student, /^1\. Переменные и типы/);
-    expect(
-      labelsOfLast(student).filter((text) => NUMBERED.test(text)),
-    ).toHaveLength(2);
-    await pressMatching(student, NUMBERED);
 
+    expect(student.last().text).toContain(FIRST_STEP_BODY);
     expect(student.last().text).toContain('✅ Пройден');
     expect(labelsOfLast(student)).not.toContain(COMPLETE);
     expect(labelsOfLast(student)).toContain(TO_CURRENT);
+    expect(labelsOfLast(student)).toContain(TO_LESSON);
+
+    await student.press(TO_LESSON);
+    expect(
+      labelsOfLast(student).filter((text) => NUMBERED.test(text)),
+    ).toHaveLength(2);
   });
 
   test('студент: последний шаг урока — «Следующий урок» и «Завершить занятие»; завершение занятия ведёт в хаб', async () => {

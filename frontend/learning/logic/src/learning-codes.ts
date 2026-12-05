@@ -9,6 +9,7 @@ import {
   StreamProgramScreenDef,
   StudyHubScreenDef,
   StudyProgressScreenDef,
+  StudyStepScreenDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
 // gen:imports
@@ -59,7 +60,7 @@ export const learningCodes = (): CodeLoaders =>
     CodeLoader.screen(
       StepDoneScreenDef,
       async () =>
-        new (await import('./shared/step-done.scode')).StepDoneScreenCode(),
+        new (await import('./my-study/step-done.scode')).StepDoneScreenCode(),
     ),
     CodeLoader.notification(
       SessionReminderNotificationDef,
@@ -74,6 +75,11 @@ export const learningCodes = (): CodeLoaders =>
         new (
           await import('./my-study/session-timed-out.ncode')
         ).SessionTimedOutNotificationCode(),
+    ),
+    CodeLoader.screen(
+      StudyStepScreenDef,
+      async () =>
+        new (await import('./my-study/study-step.scode')).StudyStepScreenCode(),
     ),
     // gen:codes
   ]);
