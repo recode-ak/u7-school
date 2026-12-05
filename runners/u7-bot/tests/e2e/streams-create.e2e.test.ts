@@ -119,7 +119,7 @@ describe('E2E: мастер «Новый поток»', () => {
     expect(mentor.last().text).not.toContain('📍');
     expect(mentor.last().text).toContain(`📚 Модуль: «${MODULE_TITLE}»`);
     expect(labelsOfLast(mentor)).toEqual(
-      expect.arrayContaining(['✏️ Описание', '✏️ Набор', MY_STREAMS]),
+      expect.arrayContaining(['✏️ Изменить', MY_STREAMS]),
     );
   });
 
@@ -234,15 +234,16 @@ describe('E2E: правка потока на карточке', () => {
     await world.cleanup();
   });
 
-  /** Карточка потока набора ментора: подменю → «Мои потоки» → строка потока. */
+  /** Правка потока набора ментора: подменю → «Мои потоки» → строка потока → «✏️ Изменить». */
   const openCard = async () => {
     await mentor.say('/start');
     await mentor.press(TOOLS);
     await mentor.press(MY_STREAMS);
     await mentor.press(PLAIN_ROW);
+    await mentor.press('✏️ Изменить');
   };
 
-  test('«✏️ Набор» нетронутая: итог без изменений — «Ничего не изменилось», карточка прежняя', async () => {
+  test('«✏️ Набор» нетронутая: итог без изменений — «Ничего не изменилось», экран прежний', async () => {
     await openCard();
     await mentor.press('✏️ Набор');
     await mentor.press(NEXT);

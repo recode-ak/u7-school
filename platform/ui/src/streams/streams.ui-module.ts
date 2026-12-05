@@ -34,6 +34,7 @@ import { StudentGroupOutsiderNotificationDef } from './student-group/student-gro
 import { StudentGroupSetupNotificationDef } from './student-group/student-group-setup.notification';
 import { StreamCardScreenDef } from './view-stream/stream-card.screen';
 import { StreamDetailsScreenDef } from './view-stream/stream-details.screen';
+import { StreamEditScreenDef } from './view-stream/stream-edit.screen';
 import { StreamLeftScreenDef } from './view-stream/stream-left.screen';
 import { ViewStreamStoryDef } from './view-stream/view-stream.story';
 // gen:imports
@@ -58,6 +59,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     GroupRequestScreenDef,
     GroupOutsidersScreenDef,
     AlumniReviewScreenDef,
+    StreamEditScreenDef,
     // gen:screens
   ],
   stories: [

@@ -12,6 +12,7 @@ import {
   StreamCompletedNotificationDef,
   StreamCreateScreenDef,
   StreamDetailsScreenDef,
+  StreamEditScreenDef,
   StreamEnrolledScreenDef,
   StreamEnrollScreenDef,
   StreamLeftScreenDef,
@@ -230,6 +231,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./choose-next/study-outcome.ncode')
         ).StudyOutcomeNotificationCode(),
+    ),
+    CodeLoader.screen(
+      StreamEditScreenDef,
+      async () =>
+        new (
+          await import('./view-stream/stream-edit.scode')
+        ).StreamEditScreenCode(),
     ),
     // gen:codes
   ]);

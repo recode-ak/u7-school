@@ -5,6 +5,7 @@ import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
 import { StreamCardScreenDef } from './stream-card.screen';
 import { StreamDetailsScreenDef } from './stream-details.screen';
+import { StreamEditScreenDef } from './stream-edit.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
 // gen:imports
 
@@ -29,6 +30,7 @@ export const ViewStreamStoryDef = StoryDef.define({
     StreamCardScreenDef,
     StreamDetailsScreenDef,
     StreamLeftScreenDef,
+    StreamEditScreenDef,
     // gen:screens
   ],
   outcomes: {

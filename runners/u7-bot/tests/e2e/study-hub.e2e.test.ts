@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { StudentErrors } from '@u7-scl/domain/stream/contract';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import { dropStudent } from '../helpers/student-fate';
 
@@ -9,7 +8,7 @@ import { dropStudent } from '../helpers/student-fate';
 // нет. Хаб открывает свою запись сразу (живая, одна) или список, показывает
 // состояние записи и ведёт: «Начать занятие» — открывает занятие и текущий шаг в одно нажатие,
 // «📋 Поток» (у записи с итогом) — на карточку потока, где «🤔 Что дальше?» доступна окончившему
-// и недоступна («🚫») ушедшему; учащемуся кнопки нет. Тексты и права экранов проверены в
+// и скрыта у ушедшего; учащемуся «📋 Поток» нет. Тексты и права экранов проверены в
 // `frontend/learning`; здесь — сквозные сценарии.
 
 const GUEST_TG = 1001; // «Гость» — записей нет
@@ -88,7 +87,7 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     expect(labelsOfLast(marina)).not.toContain(`🚫 ${WHAT_NEXT}`);
   });
 
-  test('ушедший (Андрей, обе записи закрыты): кнопка в меню есть; хаб — список двух потоков, свежий сверху; строка открывает состояние «ушёл»; на карточке «🤔 Что дальше?» — «🚫» с причиной', async () => {
+  test('ушедший (Андрей, обе записи закрыты): кнопка в меню есть; хаб — список двух потоков, свежий сверху; строка открывает состояние «ушёл»; на карточке «🤔 Что дальше?» нет', async () => {
     await dropStudent(world.app, {
       studentTelegramId: ANDREY_TG,
       streamId: ACTIVE_STREAM,
@@ -118,11 +117,9 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
 
     await andrey.press(MY_STREAM);
 
-    expect(labelsOfLast(andrey)).toContain(`🚫 ${WHAT_NEXT}`);
+    // Ушедшему выбирать нечего: кнопки нет совсем — недоступное скрыто.
+    expect(labelsOfLast(andrey)).not.toContain(`🚫 ${WHAT_NEXT}`);
     expect(labelsOfLast(andrey)).not.toContain(WHAT_NEXT);
-    await andrey.press(`🚫 ${WHAT_NEXT}`);
-    const shown = [andrey.last().text, world.lastAnswer() ?? ''].join('\n');
-    expect(shown).toContain(StudentErrors.NOT_COMPLETED.label);
   });
 
   test('поток завершён (Дмитрий, advanced в завершённом потоке): хаб сразу, состояние «пройден» и «🏁 Поток завершён»', async () => {

@@ -7,8 +7,6 @@ import {
   GetStreamMembersUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
-  StreamErrors,
-  StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { CardGuard, Visible } from '@u7-scl/fe-app';
@@ -16,6 +14,7 @@ import {
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
   StreamDetailsScreenDef,
+  StreamEditScreenDef,
   StreamEnrollScreenDef,
   StreamLeftScreenDef,
   StreamNextScreenDef,
@@ -23,12 +22,10 @@ import {
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
-  type ActionEditing,
   type ActionSteps,
   Availability,
   type AvailabilityFns,
   type DataOf,
-  type FieldValues,
   type LoadContext,
   ScreenCode,
   type Transition,
@@ -49,17 +46,11 @@ const stay = ({
  * Код карточки потока: права, признаки и статус — из ответа `GetStreamUcDef`,
  * живая запись — `GetActiveStudentUcDef`; экран их не пересчитывает (D-72).
  * Отказ `GetStreamUcDef` закрывает экран, отказ декоративных чтений — нет.
+ * Недоступное человеку скрыто; правка потока — отдельный экран `streamEdit`.
  *
  * @see ./stream-card.scode.test.ts
  */
 export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
-  /** Присланные поля правки: «не прислано» — не менять, `null` — очистить, ключ остаётся. */
-  private static present<T extends object>(values: T): Partial<T> {
-    return Object.fromEntries(
-      Object.entries(values).filter(([, value]) => value !== undefined),
-    ) as Partial<T>;
-  }
-
   override readonly actions: Partial<ActionSteps<Card, StreamsSubject>> = {
     program: {
       done: ({ params }) =>
@@ -112,28 +103,9 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       command: ({ params }) => ({ streamId: params.streamId }),
       done: stay,
     },
-    editDescription: {
-      command: ({ params, input, expectedVersion }) => ({
-        streamId: params.streamId,
-        ...StreamCardScreenCode.present(input),
-        ...(expectedVersion === undefined ? {} : { expectedVersion }),
-      }),
-      done: stay,
-      caught: stay,
-    },
-    editEnrollment: {
-      command: ({ params, input, expectedVersion }) => ({
-        streamId: params.streamId,
-        ...(input.startDate === undefined
-          ? {}
-          : { startDate: Date.parse(input.startDate) }),
-        ...(input.enrollmentKey === undefined
-          ? {}
-          : { enrollmentKey: input.enrollmentKey }),
-        ...(expectedVersion === undefined ? {} : { expectedVersion }),
-      }),
-      done: stay,
-      caught: stay,
+    edit: {
+      done: ({ params }) =>
+        StreamEditScreenDef.at({ streamId: params.streamId }),
     },
     myStreams: { done: () => StreamCardScreenDef.exits.myStreams.with() },
     mainMenu: { done: () => StreamCardScreenDef.exits.mainMenu.with() },
@@ -144,24 +116,15 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   > = {
     reviews: ({ data }) =>
       data.hasReviews ? Availability.yes() : Availability.hidden(),
-    chooseNext: ({ data }) => {
-      if (!data.hasOwnRecord) return Availability.hidden();
-      return data.canChooseNext
-        ? Availability.yes()
-        : Availability.disabled(StudentErrors.NOT_COMPLETED.label);
-    },
-    enroll: ({ params, data }) => {
-      if (data.canManage || data.activeStreamId === params.streamId) {
-        return Availability.hidden();
-      }
-      if (!data.isEnrolling) {
-        return Availability.disabled(StudentErrors.ENROLLMENT_CLOSED.label);
-      }
-      if (data.activeStreamId !== undefined) {
-        return Availability.disabled(StudentErrors.ALREADY_STUDYING.label);
-      }
-      return Availability.yes();
-    },
+    // Недоступное человеку скрыто, а не отключено: кнопка видна, только когда
+    // её можно нажать — карточка короче (статус и набор видны в тексте).
+    chooseNext: ({ data }) => Visible.when(data.canChooseNext),
+    enroll: ({ data }) =>
+      Visible.when(
+        !data.canManage &&
+          data.isEnrolling &&
+          data.activeStreamId === undefined,
+      ),
     drop: ({ data }) => Visible.when(data.activeStudentId !== undefined),
     activate: ({ data }) =>
       data.canActivate ? Availability.yes() : Availability.hidden(),
@@ -169,14 +132,8 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       data.canComplete ? Availability.yes() : Availability.hidden(),
     archive: ({ data }) =>
       data.canArchive ? Availability.yes() : Availability.hidden(),
-    editDescription: ({ data }) =>
-      data.canEditDescription ? Availability.yes() : Availability.hidden(),
-    editEnrollment: ({ data }) => {
-      if (data.canEditEnrollment) return Availability.yes();
-      return data.canEditDescription
-        ? Availability.disabled(StreamErrors.ENROLLMENT_FIELDS_LOCKED.label)
-        : Availability.hidden();
-    },
+    edit: ({ data }) =>
+      Visible.when(data.canEditDescription || data.canEditEnrollment),
     myStreams: ({ data }) =>
       data.canManage ? Availability.yes() : Availability.hidden(),
   };
@@ -271,38 +228,5 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
       ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
     });
-  }
-
-  /** Начальные значения форм правки — из данных карточки; нет значения — нет ключа. */
-  override defaults(name: string, data: DataOf<Card>): FieldValues {
-    if (name === 'editDescription') {
-      return StreamCardScreenCode.present({
-        title: data.title,
-        venue: data.venue,
-        description: data.description,
-        goal: data.goal,
-        result: data.result,
-        rules: data.rules,
-        targetAudience: data.targetAudience,
-        additional: data.additional,
-      });
-    }
-    if (name === 'editEnrollment') {
-      return StreamCardScreenCode.present({
-        startDate: new Date(data.startDate).toISOString(),
-        enrollmentKey: data.enrollmentKey,
-      });
-    }
-    return {};
-  }
-
-  /** Версия потока, которую человек видел: её несут обе формы правки (D-57). */
-  override editing(
-    name: string,
-    data: DataOf<Card>,
-  ): ActionEditing | undefined {
-    return name === 'editDescription' || name === 'editEnrollment'
-      ? { version: data.version }
-      : undefined;
   }
 }

@@ -4,7 +4,6 @@ import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   CompleteStreamUcDef,
   DropStudentUcDef,
-  EditStreamUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStudentInStreamUcDef,
   StreamErrors,
@@ -39,8 +38,10 @@ import {
 // старт — момент из `getStream` (дату и время по зоне места пишет вид), место —
 // как есть;
 // кодовое слово читает отдельный query — только когда человек вправе править
-// (`canEditDescription` или `canEditEnrollment`); «✏️ Описание» и «✏️ Набор» —
-// формы на карточке, версия потока едет в UC (D-57), `done` остаётся на карточке.
+// (`canEditDescription` или `canEditEnrollment`); правка — одна кнопка
+// «✏️ Изменить» на экран `streamEdit` (формы — `stream-edit.scode.test.ts`).
+// Недоступное человеку скрыто: «Записаться» и «Что дальше?» видны, только когда
+// их можно нажать.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -229,7 +230,7 @@ describe('карточка потока — действия по ролям', (
     });
   });
 
-  test('студент этого потока: «Записаться» скрыта, «Что дальше?» на своём месте в ряду, «Покинуть учёбу» доступна, id записи — в данных', async () => {
+  test('студент этого потока: «Записаться» и «Что дальше?» (ещё учится) скрыты, «Покинуть учёбу» доступна, id записи — в данных', async () => {
     const kit = world().withActive(VIEWER, STREAM).kit();
 
     const screen = await open(kit);
@@ -239,7 +240,6 @@ describe('карточка потока — действия по ролям', (
       'details',
       'students',
       'reviews',
-      'chooseNext',
       'drop',
       'mainMenu',
     ]);
@@ -252,44 +252,34 @@ describe('карточка потока — действия по ролям', (
     });
   });
 
-  test('студент другого потока: «Записаться» отключена с причиной', async () => {
+  test('студент другого потока: «Записаться» скрыта — уже учится', async () => {
     const kit = world().withStream(streamOf(2)).withActive(VIEWER, OTHER).kit();
 
     const screen = await open(kit);
 
-    expect(actionNames(screen)).toContain('enroll');
+    expect(actionNames(screen)).not.toContain('enroll');
     expect(actionNames(screen)).not.toContain('drop');
-    expect(actionOf(screen, 'enroll')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ALREADY_STUDYING.label,
-    });
     expect('activeStudentId' in (screen.view().data as object)).toBe(false);
   });
 
-  test('ответ без потока (поле stream пусто, запись есть) — «Записаться» отключена по потоку записи', async () => {
+  test('ответ без потока (поле stream пусто, запись есть) — «Записаться» скрыта по потоку записи', async () => {
     const kit = world().withActive(VIEWER, OTHER).kit();
 
     const screen = await open(kit);
 
     expect(screen.view().data).toMatchObject({ activeStreamId: OTHER });
     expect(actionNames(screen)).not.toContain('drop');
-    expect(actionOf(screen, 'enroll')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ALREADY_STUDYING.label,
-    });
+    expect(actionNames(screen)).not.toContain('enroll');
   });
 
-  test('набор закрыт: «Записаться» отключена причиной домена', async () => {
+  test('набор закрыт: «Записаться» скрыта — статус потока виден в тексте карточки', async () => {
     const kit = new StreamsWorld()
       .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
       .kit();
 
     const screen = await open(kit);
 
-    expect(actionOf(screen, 'enroll')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ENROLLMENT_CLOSED.label,
-    });
+    expect(actionNames(screen)).not.toContain('enroll');
   });
 
   test('без отзывов «💬 Отзывы» скрыта', async () => {
@@ -697,7 +687,7 @@ describe('карточка потока — «Что дальше?» выпус�
   );
 
   test.each(['enrolled', 'active', 'abandoned'] as const)(
-    'запись %s: canChooseNext false, hasOwnRecord true — «🤔 Что дальше?» видна и недоступна с причиной домена «только после завершения потока»',
+    'запись %s: canChooseNext false, hasOwnRecord true — «🤔 Что дальше?» скрыта до завершения потока',
     async (status) => {
       const screen = await open(world().withRecord(STREAM, status).kit());
 
@@ -705,11 +695,7 @@ describe('карточка потока — «Что дальше?» выпус�
         canChooseNext: false,
         hasOwnRecord: true,
       });
-      expect(actionNames(screen)).toContain('chooseNext');
-      expect(actionOf(screen, 'chooseNext')?.availability).toEqual({
-        kind: 'disabled',
-        text: StudentErrors.NOT_COMPLETED.label,
-      });
+      expect(actionNames(screen)).not.toContain('chooseNext');
     },
   );
 
@@ -971,47 +957,28 @@ describe('карточка потока — слово потока', () => {
   });
 });
 
-describe('карточка потока — «✏️ Описание» и «✏️ Набор»: доступность', () => {
-  const LOCKED = StreamErrors.ENROLLMENT_FIELDS_LOCKED.label;
-  const availabilities = async (world: StreamsWorld) => {
-    const screen = await open(withKeyQuery(world), MENTOR);
-    return {
-      description: actionOf(screen, 'editDescription')?.availability,
-      enrollment: actionOf(screen, 'editEnrollment')?.availability,
-    };
-  };
-
-  test('без права правки обе кнопки скрыты', async () => {
+describe('карточка потока — «✏️ Изменить»', () => {
+  test('без права правки кнопки нет', async () => {
     const screen = await open(world().kit());
 
+    expect(actionNames(screen)).not.toContain('edit');
+  });
+
+  test.each([
+    ['набор, правится всё', {}],
+    [
+      'поток идёт, правится только описание',
+      { status: 'active', isEnrolling: false, canEditEnrollment: false },
+    ],
+  ] as const)('%s: одна кнопка «✏️ Изменить»', async (_name, extra) => {
+    const screen = await open(withKeyQuery(editable(extra)), MENTOR);
+
+    expect(actionNames(screen)).toContain('edit');
     expect(actionNames(screen)).not.toContain('editDescription');
     expect(actionNames(screen)).not.toContain('editEnrollment');
   });
 
-  test('набор, право есть: обе доступны', async () => {
-    expect(await availabilities(editable())).toEqual({
-      description: { kind: 'available' },
-      enrollment: { kind: 'available' },
-    });
-  });
-
-  test.each(['active', 'completed'] as const)(
-    'статус %s: «Описание» доступно, «Набор» отключена с причиной ENROLLMENT_FIELDS_LOCKED',
-    async (status) => {
-      const world = editable({
-        status,
-        isEnrolling: false,
-        canEditEnrollment: false,
-      });
-
-      expect(await availabilities(world)).toEqual({
-        description: { kind: 'available' },
-        enrollment: { kind: 'disabled', text: LOCKED },
-      });
-    },
-  );
-
-  test('архив: обе скрыты, хотя право правки у человека есть', async () => {
+  test('архив: кнопки нет, хотя право правки у человека есть', async () => {
     const world = editable({
       status: 'archived',
       isEnrolling: false,
@@ -1022,8 +989,7 @@ describe('карточка потока — «✏️ Описание» и «✏
 
     const screen = await open(withKeyQuery(world), MENTOR);
 
-    expect(actionNames(screen)).not.toContain('editDescription');
-    expect(actionNames(screen)).not.toContain('editEnrollment');
+    expect(actionNames(screen)).not.toContain('edit');
   });
 
   test('организатор школы: правка есть, управления потоком (запуск, завершение, архив) нет', async () => {
@@ -1031,205 +997,16 @@ describe('карточка потока — «✏️ Описание» и «✏
 
     const screen = await open(withKeyQuery(world), MENTOR);
 
-    expect(actionNames(screen)).toEqual(
-      expect.arrayContaining(['editDescription', 'editEnrollment']),
-    );
+    expect(actionNames(screen)).toContain('edit');
     expect(actionNames(screen)).not.toContain('activate');
     expect(actionNames(screen)).not.toContain('myStreams');
   });
 
-  test('подписи и подсказки действий: тексты дословно', async () => {
+  test('«✏️ Изменить» — переход на правку этого потока', async () => {
     const screen = await open(withKeyQuery(editable()), MENTOR);
 
-    expect(StreamCardScreenDef.actions.editDescription.label).toBe(
-      '✏️ Описание',
-    );
-    expect(actionOf(screen, 'editDescription')?.hint).toBe(
-      'Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»',
-    );
-    expect(StreamCardScreenDef.actions.editEnrollment.label).toBe('✏️ Набор');
-    expect(actionOf(screen, 'editEnrollment')?.hint).toBe(
-      'Старт и кодовое слово — до старта потока',
+    expect(await screen.act({ action: 'edit', revision: 1, trace })).toEqual(
+      movedTo('streamEdit', { streamId: STREAM }),
     );
   });
-});
-
-describe('карточка потока — формы правки: поля, версия, вызов UC', () => {
-  const full = () =>
-    withKeyQuery(
-      editable({
-        goal: 'Цель потока',
-        result: 'Результат потока',
-        rules: 'Правила потока',
-        targetAudience: 'Аудитория потока',
-        additional: 'Дополнительно',
-        venue: 'ул. Щукина, 5',
-        version: 4,
-      }).withKeyedStream(1, KEY, {
-        canEditDescription: true,
-        canEditEnrollment: true,
-        goal: 'Цель потока',
-        result: 'Результат потока',
-        rules: 'Правила потока',
-        targetAudience: 'Аудитория потока',
-        additional: 'Дополнительно',
-        venue: 'ул. Щукина, 5',
-        version: 4,
-      }),
-    );
-
-  test('«Описание»: восемь полей, начальные значения из данных, режим правки с версией', async () => {
-    const screen = await open(full(), MENTOR);
-
-    const action = actionOf(screen, 'editDescription');
-
-    expect(action?.editing).toEqual({ version: 4 });
-    expect(action?.fields?.map((f) => f.name)).toEqual([
-      'title',
-      'venue',
-      'description',
-      'goal',
-      'result',
-      'rules',
-      'targetAudience',
-      'additional',
-    ]);
-    expect(action?.fields).toMatchObject([
-      { name: 'title', initial: 'Поток 1' },
-      { name: 'venue', initial: 'ул. Щукина, 5' },
-      { name: 'description', initial: 'Описание потока 1' },
-      { name: 'goal', initial: 'Цель потока' },
-      { name: 'result', initial: 'Результат потока' },
-      { name: 'rules', initial: 'Правила потока' },
-      { name: 'targetAudience', initial: 'Аудитория потока' },
-      { name: 'additional', initial: 'Дополнительно' },
-    ]);
-  });
-
-  test('«Набор»: поля старта и слова, начальные — момент старта строкой ISO и слово, режим правки с версией', async () => {
-    const screen = await open(full(), MENTOR);
-
-    const action = actionOf(screen, 'editEnrollment');
-
-    expect(action?.editing).toEqual({ version: 4 });
-    expect(action?.fields).toMatchObject([
-      { name: 'startDate', initial: new Date(START).toISOString() },
-      { name: 'enrollmentKey', initial: KEY },
-    ]);
-  });
-
-  test('«Набор» у потока без слова: начального слова нет', async () => {
-    const screen = await open(withKeyQuery(editable()), MENTOR);
-
-    const field = actionOf(screen, 'editEnrollment')?.fields?.find(
-      (f) => f.name === 'enrollmentKey',
-    );
-
-    expect(field).toBeDefined();
-    expect(field).not.toHaveProperty('initial');
-  });
-
-  test('«Описание»: UC editStream получает поток, введённое и версию экрана; остаёмся на карточке', async () => {
-    const kit = full();
-    kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
-    const screen = await open(kit, MENTOR);
-
-    const outcome = await screen.act({
-      action: 'editDescription',
-      input: { title: 'Новое название', goal: null },
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(callsOf(kit, 'editStream').map((c) => c.input)).toEqual([
-      {
-        streamId: STREAM,
-        title: 'Новое название',
-        goal: null,
-        expectedVersion: 4,
-      },
-    ]);
-  });
-
-  test('«Набор»: старт из поля уходит числом, слово — как есть, версия экрана', async () => {
-    const kit = full();
-    kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
-    const screen = await open(kit, MENTOR);
-
-    const outcome = await screen.act({
-      action: 'editEnrollment',
-      input: {
-        startDate: '2099-01-01T14:00:00.000Z',
-        enrollmentKey: 'новое-слово',
-      },
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    const [call] = callsOf(kit, 'editStream');
-    expect(call?.input).toStrictEqual({
-      streamId: STREAM,
-      startDate: Date.UTC(2099, 0, 1, 14),
-      enrollmentKey: 'новое-слово',
-      expectedVersion: 4,
-    });
-  });
-
-  test('«Набор»: слово null — очистка доходит до UC', async () => {
-    const kit = full();
-    kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
-    const screen = await open(kit, MENTOR);
-
-    await screen.act({
-      action: 'editEnrollment',
-      input: { startDate: new Date(START).toISOString(), enrollmentKey: null },
-      revision: 1,
-      trace,
-    });
-
-    expect(callsOf(kit, 'editStream')[0]?.input).toMatchObject({
-      enrollmentKey: null,
-    });
-  });
-
-  test('«Набор»: STREAM_START_IN_PAST ложится на поле startDate, перехода нет', async () => {
-    const kit = full();
-    kit.ucs.answer(EditStreamUcDef, refuse(StreamErrors.START_IN_PAST.make()));
-    const screen = await open(kit, MENTOR);
-
-    const outcome = await screen.act({
-      action: 'editEnrollment',
-      input: { startDate: '2000-01-01T14:00:00.000Z', enrollmentKey: KEY },
-      revision: 1,
-      trace,
-    });
-
-    expect(outcome).toMatchObject({
-      kind: 'refused',
-      refusal: { code: 'STREAM_START_IN_PAST', field: 'startDate' },
-    });
-  });
-
-  test.each([
-    ['ENROLLMENT_FIELDS_LOCKED', StreamErrors.ENROLLMENT_FIELDS_LOCKED.make()],
-    ['ARCHIVED_READONLY', StreamErrors.ARCHIVED_READONLY.make()],
-  ])(
-    'отказ статуса %s (поток ушёл вперёд) перехвачен: карточка перечитана',
-    async (_, error) => {
-      const kit = full();
-      kit.ucs.answer(EditStreamUcDef, refuse(error));
-      const screen = await open(kit, MENTOR);
-
-      const outcome = await screen.act({
-        action: 'editEnrollment',
-        input: { startDate: '2099-01-01T14:00:00.000Z', enrollmentKey: KEY },
-        revision: 1,
-        trace,
-      });
-
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    },
-  );
 });

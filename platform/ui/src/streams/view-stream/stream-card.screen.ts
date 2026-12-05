@@ -5,14 +5,12 @@ import {
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
   DropStudentUcDef,
-  EditStreamUcDef,
   GetActiveStudentUcDef,
   GetGroupInviteUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
-  StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -25,19 +23,8 @@ import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardFields } from '../shared/stream-data';
-import {
-  STREAM_ADDITIONAL_SCHEMA,
-  STREAM_AUDIENCE_SCHEMA,
-  STREAM_DESCRIPTION_SCHEMA,
-  STREAM_GOAL_SCHEMA,
-  STREAM_KEY_EDIT_SCHEMA,
-  STREAM_RESULT_SCHEMA,
-  STREAM_RULES_SCHEMA,
-  STREAM_START_SCHEMA,
-  STREAM_TITLE_SCHEMA,
-  STREAM_VENUE_EDIT_SCHEMA,
-} from '../shared/stream-form';
 import { StreamDetailsScreenDef } from './stream-details.screen';
+import { StreamEditScreenDef } from './stream-edit.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
@@ -85,7 +72,7 @@ export const StreamCardScreenDef = ScreenDef.define({
   name: 'streamCard',
   label: 'Карточка потока',
   description:
-    'Поток: описание, ментор, старт, студенты, отзывы и действия по правам — запись, уход из потока, программа, детали, запуск, завершение и архив.',
+    'Поток: описание, ментор, старт, студенты, отзывы и действия по правам — запись, уход из потока, программа, детали, запуск, завершение, архив и правка (отдельный экран). Недоступное человеку — скрыто: «Записаться» и «Что дальше?» видны, только когда их можно нажать.',
   hint: 'Что за поток, кто ведёт и как записаться',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -181,33 +168,12 @@ export const StreamCardScreenDef = ScreenDef.define({
           'Поток будет скрыт из витрины. Студенты потеряют доступ к обучению.',
       },
     },
-    editDescription: {
-      label: '✏️ Описание',
+    edit: {
+      label: '✏️ Изменить',
       description:
-        'Правка названия, места и текстов потока: описание, цель, результат, правила, аудитория, дополнительно. Недоступна в архиве.',
-      hint: 'Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»',
-      uc: EditStreamUcDef,
-      input: v.object({
-        title: v.optional(STREAM_TITLE_SCHEMA),
-        venue: STREAM_VENUE_EDIT_SCHEMA,
-        description: v.optional(STREAM_DESCRIPTION_SCHEMA),
-        goal: STREAM_GOAL_SCHEMA,
-        result: STREAM_RESULT_SCHEMA,
-        rules: STREAM_RULES_SCHEMA,
-        targetAudience: STREAM_AUDIENCE_SCHEMA,
-        additional: STREAM_ADDITIONAL_SCHEMA,
-      }),
-    },
-    editEnrollment: {
-      label: '✏️ Набор',
-      description:
-        'Правка даты и времени старта и кодового слова потока; только пока идёт набор.',
-      hint: 'Старт и кодовое слово — до старта потока',
-      uc: EditStreamUcDef,
-      input: v.object({
-        startDate: v.optional(STREAM_START_SCHEMA),
-        enrollmentKey: STREAM_KEY_EDIT_SCHEMA,
-      }),
+        'Правка потока: описание (название, место, тексты) и набор (старт и кодовое слово) — на отдельном экране.',
+      hint: 'Изменить описание, старт или кодовое слово',
+      to: (): readonly AnyScreenDef[] => [StreamEditScreenDef],
     },
     myStreams: {
       label: '📋 Мои потоки',
@@ -220,13 +186,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       hint: 'Вернуться в главное меню и выбрать другой раздел',
     },
   },
-  catches: [
-    StudentErrors.NOT_STUDYING,
-    StudentErrors.NOT_FOUND,
-    { error: StreamErrors.START_IN_PAST, field: 'startDate' },
-    StreamErrors.ENROLLMENT_FIELDS_LOCKED,
-    StreamErrors.ARCHIVED_READONLY,
-  ],
+  catches: [StudentErrors.NOT_STUDYING, StudentErrors.NOT_FOUND],
   exits: {
     students: {
       label: 'К студентам',
@@ -297,7 +257,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     mentor: {
       label: 'Ментор потока',
       description:
-        'Права управления: запуск, «✏️ Описание», «✏️ Набор» и «Мои потоки»; слово потока на карточке; записи нет.',
+        'Права управления: запуск, «✏️ Изменить» и «Мои потоки»; слово потока на карточке; записи нет.',
       params: { streamId: STREAM },
       data: {
         ...CARD,
@@ -316,7 +276,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     organizer: {
       label: 'Организатор школы',
       description:
-        'Вправе править поток, но не управлять им: «✏️ Описание» и «✏️ Набор», слово не задано, запуска нет.',
+        'Вправе править поток, но не управлять им: «✏️ Изменить», слово не задано, запуска нет.',
       params: { streamId: STREAM },
       data: {
         ...CARD,
@@ -329,7 +289,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     started: {
       label: 'Поток идёт, правка',
       description:
-        'Набор закрыт: «✏️ Описание» доступно, «✏️ Набор» отключена с причиной.',
+        'Поток идёт: «Завершить» и «✏️ Изменить» (набор там отключён с причиной).',
       params: { streamId: STREAM },
       data: {
         ...CARD,

@@ -110,6 +110,7 @@ export { StudentGroupOutsiderNotificationDef } from './streams/student-group/stu
 export { StudentGroupSetupNotificationDef } from './streams/student-group/student-group-setup.notification';
 export { StreamCardScreenDef } from './streams/view-stream/stream-card.screen';
 export { StreamDetailsScreenDef } from './streams/view-stream/stream-details.screen';
+export { StreamEditScreenDef } from './streams/view-stream/stream-edit.screen';
 export { StreamLeftScreenDef } from './streams/view-stream/stream-left.screen';
 export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
 // gen:exports

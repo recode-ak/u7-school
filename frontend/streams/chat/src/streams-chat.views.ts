@@ -27,6 +27,7 @@ import { StudentGroupOutsiderView } from './student-group/student-group-outsider
 import { StudentGroupSetupView } from './student-group/student-group-setup.view';
 import { StreamCardView } from './view-stream/stream-card.view';
 import { StreamDetailsView } from './view-stream/stream-details.view';
+import { StreamEditView } from './view-stream/stream-edit.view';
 import { StreamLeftView } from './view-stream/stream-left.view';
 // gen:imports
 
@@ -60,5 +61,6 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StudyOutcomeView,
   AlumniReviewView,
   AlumniReviewDueView,
+  StreamEditView,
   // gen:views
 ]);
