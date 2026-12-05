@@ -1,6 +1,6 @@
 import { LocalZone } from '@u7-scl/kernel';
 import { ScopeReviewsScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ReviewCardText } from '../shared/review-card-text';
 
 /** Пустой поток. */
@@ -20,6 +20,9 @@ export const ScopeReviewsView = ScreenPresenter.of(ScopeReviewsScreenDef, {
       text,
       data.review,
     );
-    return kit.message(text.build(), kit.options);
+    return kit.message(
+      text.build(),
+      ViewRows.of(kit.options).join('pages', ['prev', 'next']).options,
+    );
   },
 });

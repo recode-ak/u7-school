@@ -1153,3 +1153,43 @@ describe('«✅ Выполнено» — тексты отказов в бесе
     ).toBe('Текст домена');
   });
 });
+
+/** Раскладка кнопок: соседи с одним ключом ряда — одна строка, без ключа — своя. */
+const layoutOf = (messages: readonly ViewMessage[]): string[][] => {
+  const layout: { row?: string; labels: string[] }[] = [];
+  for (const option of optionsOf(messages)) {
+    const row = 'row' in option ? option.row : undefined;
+    const last = layout.at(-1);
+    if (row !== undefined && last?.row === row) last.labels.push(option.label);
+    else layout.push({ row, labels: [option.label] });
+  }
+  return layout.map((line) => line.labels);
+};
+
+describe('ряды однотипных кнопок — ставит представление', () => {
+  test('хаб «Моя учёба», занятие идёт: пара занятия, разделы учёбы, выход', async () => {
+    expect(layoutOf(await composed(StudyHubScreenDef, 'sessionOpen'))).toEqual([
+      ['▶️ Продолжить занятие', '⏹ Завершить занятие'],
+      ['📖 Программа модуля', '📊 Мой прогресс'],
+      ['↩️ Главное меню'],
+      ['Назад'],
+    ]);
+  });
+
+  test('шаг занятия: «Выполнено» и «Завершить занятие» одним рядом', async () => {
+    expect(layoutOf(await composed(StudyStepScreenDef, 'inSession'))).toEqual([
+      ['✅ Выполнено', '⏹ Завершить занятие'],
+      ['Назад'],
+    ]);
+  });
+
+  test('карточка потока у ментора: сведения, управление, выходы — рядами', async () => {
+    expect(layoutOf(await composed(StreamCardScreenDef, 'mentor'))).toEqual([
+      ['📖 Программа модуля'],
+      ['📋 Детали', '👥 Студенты', '💬 Отзывы'],
+      ['🚀 Запустить', '✏️ Изменить'],
+      ['📋 Мои потоки', '↩️ Главное меню'],
+      ['Назад'],
+    ]);
+  });
+});

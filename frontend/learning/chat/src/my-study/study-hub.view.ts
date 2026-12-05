@@ -1,5 +1,5 @@
 import { StudyHubScreenDef, type StudyRecordStateName } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ProgressBar } from '../shared/progress-bar';
 import { SessionTexts } from '../shared/session-texts';
 
@@ -29,6 +29,16 @@ const STREAM_ENDED = '🏁 Поток завершён.';
 export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(StudyHubScreenDef.label);
+    // Однотипные — рядом: занятие, разделы учёбы, переходы из хаба.
+    const options = ViewRows.of(kit.options)
+      .join('session', [
+        'startSession',
+        'resumeSession',
+        'endSession',
+        'returnSession',
+      ])
+      .join('study', ['toProgram', 'toProgress'])
+      .join('exits', ['toAll', 'toStreams', 'mainMenu']).options;
     const text = new TextBuilder().bold(StudyHubScreenDef.label);
     const record = data.record;
     if (record !== undefined) {
@@ -56,11 +66,12 @@ export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
           text.bold(row.label).text(` ${row.value}`);
         });
       }
-      return kit.message(text.build());
+      return kit.message(text.build(), options);
     }
     if (data.records !== undefined) {
       return kit.message(
         text.paragraph().text('Выбери поток, чтобы открыть:').build(),
+        options,
       );
     }
     return kit.message(
@@ -70,6 +81,7 @@ export const StudyHubView = ScreenPresenter.of(StudyHubScreenDef, {
         .line()
         .text('Выбери поток в каталоге.')
         .build(),
+      options,
     );
   },
 });

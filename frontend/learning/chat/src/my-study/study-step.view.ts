@@ -1,5 +1,5 @@
 import { StudyStepScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, ViewRows } from 'dmg-ui/chat-ui';
 import { StepCardText } from '../shared/step-card-text';
 
 /**
@@ -13,7 +13,10 @@ export const StudyStepView = ScreenPresenter.of(StudyStepScreenDef, {
     if (data.step === undefined) {
       return kit.message('⚠️ Шаг не найден или недоступен');
     }
-    return kit.message(StepCardText.of(data.step).build());
+    return kit.message(
+      StepCardText.of(data.step).build(),
+      ViewRows.of(kit.options).join('session', ['complete', 'end']).options,
+    );
   },
   caught: {
     STUDENT_STUDY_CLOSED:

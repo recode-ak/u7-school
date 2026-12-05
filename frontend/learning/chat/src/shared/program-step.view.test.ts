@@ -84,3 +84,33 @@ describe('карточка шага — строка «Занятие не на�
     expect(linesOf({ step: mentor })).not.toContain(NO_SESSION);
   });
 });
+
+describe('карточка шага — ряды кнопок', () => {
+  const action = (name: string) => ({ kind: 'action', name, label: name });
+
+  test('«Пред.» и «След.» — один ряд, «К уроку» и «К программе» — другой; прочие — своей строкой', () => {
+    let options: readonly { name?: string; row?: string }[] = [];
+    ProgramStepView.render(
+      {
+        data: { step: { ...step, status: 'completed' } },
+        context: { timeZone: 'Asia/Oral' },
+      } as never,
+      {
+        message: (_: unknown, given: typeof options) => {
+          options = given;
+        },
+        options: ['prev', 'next', 'toCurrent', 'toLesson', 'toProgram'].map(
+          action,
+        ),
+      } as never,
+    );
+
+    expect(options.map(({ name, row }) => [name, row])).toEqual([
+      ['prev', 'pages'],
+      ['next', 'pages'],
+      ['toCurrent', undefined],
+      ['toLesson', 'up'],
+      ['toProgram', 'up'],
+    ]);
+  });
+});

@@ -1,5 +1,5 @@
 import { CourseCardScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ChildRows } from '../shared/child-rows';
 import { CoursesCrumbs } from '../shared/courses-crumbs';
 
@@ -50,6 +50,9 @@ export const CourseCardView = ScreenPresenter.of(CourseCardScreenDef, {
             singleStage === undefined ? 'Модули курса' : 'Модули этапа',
             course.moduleRows,
           );
-    return kit.message(rows.write(crumbs.write(new TextBuilder())).build());
+    return kit.message(
+      rows.write(crumbs.write(new TextBuilder())).build(),
+      ViewRows.of(kit.options).join('pages', ['prev', 'next']).options,
+    );
   },
 });

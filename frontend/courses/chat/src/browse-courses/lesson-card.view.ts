@@ -1,5 +1,5 @@
 import { LessonCardScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ChildRows } from '../shared/child-rows';
 import { CoursesCrumbs } from '../shared/courses-crumbs';
 
@@ -21,6 +21,9 @@ export const LessonCardView = ScreenPresenter.of(LessonCardScreenDef, {
         lesson.crumbs,
       ).write(new TextBuilder()),
     );
-    return kit.message(text.build());
+    return kit.message(
+      text.build(),
+      ViewRows.of(kit.options).join('pages', ['prev', 'next']).options,
+    );
   },
 });

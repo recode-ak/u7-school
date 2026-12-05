@@ -1,7 +1,7 @@
 import { ReviewCardText } from '@u7-scl/fe-peer-review-chat/public';
 import { LocalZone } from '@u7-scl/kernel';
 import { SchoolReviewsScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
 /**
  * Отзывы о школе в беседе: заголовок с «· i/N» при нескольких отзывах и
@@ -22,6 +22,9 @@ export const SchoolReviewsView = ScreenPresenter.of(SchoolReviewsScreenDef, {
       text,
       data.review,
     );
-    return kit.message(text.build());
+    return kit.message(
+      text.build(),
+      ViewRows.of(kit.options).join('pages', ['prev', 'next']).options,
+    );
   },
 });

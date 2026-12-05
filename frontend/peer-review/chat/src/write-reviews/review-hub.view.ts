@@ -1,6 +1,6 @@
 import { REVIEW_WINDOW_DAYS } from '@u7-scl/domain/peer-review/contract';
 import { ReviewHubScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { CampaignProfiles } from '../shared/campaign-profiles';
 
 /**
@@ -60,6 +60,9 @@ export const ReviewHubView = ScreenPresenter.of(ReviewHubScreenDef, {
           : profile.hubSubjectLabel(card.no, card.title);
       return { ...option, label: `${card.reviewed ? '✅ ' : ''}${label}` };
     });
-    return kit.message(text.build(), options);
+    return kit.message(
+      text.build(),
+      ViewRows.of(options).join('pages', ['prev', 'next']).options,
+    );
   },
 });

@@ -1,5 +1,5 @@
 import { ProgramProjectScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ProgramCrumbs } from './program-crumbs';
 import { ProgramMarks } from './program-marks';
 
@@ -28,6 +28,9 @@ export const ProgramProjectView = ScreenPresenter.of(ProgramProjectScreenDef, {
       'Уроки проекта',
       project.lessons.map((row, index) => ProgramMarks.row(index + 1, row)),
     );
-    return kit.message(text.build());
+    return kit.message(
+      text.build(),
+      ViewRows.of(kit.options).join('pages', ['prev', 'next']).options,
+    );
   },
 });

@@ -1,6 +1,6 @@
 import { LocalZone } from '@u7-scl/kernel';
 import { GROUP_INVITE_TEXTS, StreamCardScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 
 /**
  * Предел описания в карточке, знаков: остальные строки карточки укладываются
@@ -27,6 +27,11 @@ const cut = (text: string): string => {
 export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(StreamCardScreenDef.label);
+    // Однотипные — рядом: сведения о потоке, управление, переходы.
+    const options = ViewRows.of(kit.options)
+      .join('about', ['details', 'students', 'reviews'])
+      .join('manage', ['edit', 'activate', 'complete', 'archive'])
+      .join('exits', ['myStreams', 'mainMenu']).options;
     const text = new TextBuilder()
       .bold(`📋 «${data.title}»`)
       .paragraph()
@@ -63,9 +68,9 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
       text.line().text('🔑 Запись по кодовому слову');
     }
     const url = data.groupInviteUrl;
-    if (url === undefined) return kit.message(text.build());
+    if (url === undefined) return kit.message(text.build(), options);
     text.paragraph().text(GROUP_INVITE_TEXTS.note);
-    return kit.message(text.build(), kit.options, [
+    return kit.message(text.build(), options, [
       kit.link(GROUP_INVITE_TEXTS.button, url),
     ]);
   },

@@ -25,7 +25,7 @@ const base = {
 const textOf = (data: Record<string, unknown>): string => {
   const output = StreamCardView.render(
     { data, context: { timeZone: 'Asia/Oral' } } as never,
-    { message: (text: unknown) => text } as never,
+    { message: (text: unknown) => text, options: [] } as never,
   );
   return PlainText.of(output as never);
 };
