@@ -1,5 +1,5 @@
 import { UserAr, UserArDef } from '@u7-scl/domain/user';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { UserFilter, UserRepo, UserSort } from '../user/user.repo';
 
@@ -23,8 +23,9 @@ function comparator(sort: UserSort): (a: Row, b: Row) => number {
 /**
  * Пользователи в JSON-файле: массив снапшотов. Только хранение — запись
  * разбирает `UserArDef.state`, агрегат восстанавливает `UserAr.restore`.
- * Битая запись — исключение, файл не перезаписывается. Запись — под замком:
- * чтение → сверка версии → запись атомарны в процессе.
+ * Битая запись — исключение, файл не перезаписывается. Запись — через
+ * `JsonFile` (D-118) и под замком: чтение → сверка версии → запись
+ * атомарны в процессе.
  */
 export class UserJsonRepo
   extends VersionedRepository<UserAr>
@@ -32,8 +33,11 @@ export class UserJsonRepo
 {
   readonly aggregate = UserArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<UserAr | undefined> {
@@ -65,7 +69,7 @@ export class UserJsonRepo
   protected async write(ar: UserAr): Promise<void> {
     const next = (await this.rows()).filter((r) => r.uuid !== ar.uuid);
     next.push(ar.snapshot());
-    await Bun.write(this.filePath, JSON.stringify(next, undefined, 2));
+    await this.file.write(next);
   }
 
   private async where(match: (row: Row) => boolean): Promise<UserAr[]> {
@@ -89,8 +93,7 @@ export class UserJsonRepo
   }
 
   private async rows(): Promise<Row[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

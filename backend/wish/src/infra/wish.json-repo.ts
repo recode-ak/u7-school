@@ -1,6 +1,6 @@
 import type { WishState, WishTargetVo } from '@u7-scl/domain/wish';
 import { WishAr, WishArDef } from '@u7-scl/domain/wish';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { WishRepo } from '../wish/wish.repo';
 
@@ -24,8 +24,8 @@ function isSameTarget(a: WishTargetVo, b: WishTargetVo): boolean {
  * Желания в JSON-файле: массив снапшотов. Только хранение — запись разбирает
  * `WishArDef.state` (он же дописывает `updatedAt`/`version` legacy-записям,
  * D-36), агрегат восстанавливает `WishAr.restore`. Битая запись — исключение,
- * файл не перезаписывается. Запись — под замком: чтение → сверка версии →
- * запись атомарны в процессе.
+ * файл не перезаписывается. Запись — через `JsonFile` (D-118) и под замком:
+ * чтение → сверка версии → запись атомарны в процессе.
  */
 export class WishJsonRepo
   extends VersionedRepository<WishAr>
@@ -33,8 +33,11 @@ export class WishJsonRepo
 {
   readonly aggregate = WishArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<WishAr | undefined> {
@@ -66,7 +69,7 @@ export class WishJsonRepo
   protected async write(ar: WishAr): Promise<void> {
     const next = (await this.rows()).filter((r) => r.uuid !== ar.uuid);
     next.push(ar.snapshot());
-    await Bun.write(this.filePath, JSON.stringify(next, undefined, 2));
+    await this.file.write(next);
   }
 
   private async where(match: (row: WishState) => boolean): Promise<WishAr[]> {
@@ -74,8 +77,7 @@ export class WishJsonRepo
   }
 
   private async rows(): Promise<WishState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

@@ -3,7 +3,7 @@ import {
   StudentArDef,
   type StudentState,
 } from '@u7-scl/domain/stream';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { StudentRepo } from '../student/student.repo';
 
@@ -15,6 +15,7 @@ const Rows = v.array(StudentArDef.state);
  * `updatedAt`/`version`, D-36), агрегат восстанавливает `StudentAr.restore`.
  * Битая запись — исключение, файл не перезаписывается. Первая запись
  * переписывает весь файл в новом формате.
+ * Запись — через `JsonFile` (D-118).
  */
 export class StudentJsonRepo
   extends VersionedRepository<StudentAr>
@@ -22,8 +23,11 @@ export class StudentJsonRepo
 {
   readonly aggregate = StudentArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<StudentAr | undefined> {
@@ -68,7 +72,7 @@ export class StudentJsonRepo
     const at = rows.findIndex((r) => r.uuid === ar.uuid);
     if (at === -1) rows.push(snapshot);
     else rows[at] = snapshot;
-    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+    await this.file.write(rows);
   }
 
   private async select(
@@ -78,8 +82,7 @@ export class StudentJsonRepo
   }
 
   private async rows(): Promise<StudentState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

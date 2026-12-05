@@ -3,7 +3,7 @@ import {
   QuestionnaireArDef,
   type QuestionnaireState,
 } from '@u7-scl/domain/questionnaire';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type {
   QuestionnaireFilter,
@@ -18,6 +18,7 @@ const Rows = v.array(QuestionnaireArDef.state);
  * `QuestionnaireArDef.state` (он же дописывает `updatedAt`/`version`, D-36), агрегат восстанавливает
  * `QuestionnaireAr.restore`. Битая запись — исключение, файл не
  * перезаписывается. Первая запись переписывает весь файл в новом формате.
+ * Запись — через `JsonFile` (D-118).
  */
 export class QuestionnaireJsonRepo
   extends VersionedRepository<QuestionnaireAr>
@@ -25,8 +26,11 @@ export class QuestionnaireJsonRepo
 {
   readonly aggregate = QuestionnaireArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<QuestionnaireAr | undefined> {
@@ -72,12 +76,11 @@ export class QuestionnaireJsonRepo
     const at = rows.findIndex((r) => r.uuid === ar.uuid);
     if (at === -1) rows.push(snapshot);
     else rows[at] = snapshot;
-    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+    await this.file.write(rows);
   }
 
   private async rows(): Promise<QuestionnaireState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

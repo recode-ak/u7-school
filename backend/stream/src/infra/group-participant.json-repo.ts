@@ -3,7 +3,7 @@ import {
   GroupParticipantArDef,
   type GroupParticipantState,
 } from '@u7-scl/domain/stream';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { GroupParticipantRepo } from '../group-participant/group-participant.repo';
 
@@ -15,6 +15,7 @@ const Rows = v.array(GroupParticipantArDef.state);
  * `updatedAt`/`version`, D-36), агрегат восстанавливает
  * `GroupParticipantAr.restore`. Битая запись — исключение, файл не
  * перезаписывается.
+ * Запись — через `JsonFile` (D-118).
  */
 export class GroupParticipantJsonRepo
   extends VersionedRepository<GroupParticipantAr>
@@ -22,8 +23,11 @@ export class GroupParticipantJsonRepo
 {
   readonly aggregate = GroupParticipantArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<GroupParticipantAr | undefined> {
@@ -45,7 +49,7 @@ export class GroupParticipantJsonRepo
     const at = rows.findIndex((r) => r.uuid === ar.uuid);
     if (at === -1) rows.push(snapshot);
     else rows[at] = snapshot;
-    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+    await this.file.write(rows);
   }
 
   private async select(
@@ -57,8 +61,7 @@ export class GroupParticipantJsonRepo
   }
 
   private async rows(): Promise<GroupParticipantState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

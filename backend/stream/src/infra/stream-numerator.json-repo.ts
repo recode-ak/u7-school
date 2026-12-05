@@ -3,7 +3,7 @@ import {
   StreamNumeratorArDef,
   type StreamNumeratorState,
 } from '@u7-scl/domain/stream';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { StreamNumeratorRepo } from '../stream-numerator/stream-numerator.repo';
 
@@ -15,6 +15,7 @@ const Rows = v.array(StreamNumeratorArDef.state);
  * дописывает `updatedAt`/`version`, D-36), агрегат восстанавливает
  * `StreamNumeratorAr.restore`. Битая запись — исключение, файл не
  * перезаписывается.
+ * Запись — через `JsonFile` (D-118).
  */
 export class StreamNumeratorJsonRepo
   extends VersionedRepository<StreamNumeratorAr>
@@ -22,8 +23,11 @@ export class StreamNumeratorJsonRepo
 {
   readonly aggregate = StreamNumeratorArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<StreamNumeratorAr | undefined> {
@@ -41,12 +45,11 @@ export class StreamNumeratorJsonRepo
     const at = rows.findIndex((r) => r.uuid === ar.uuid);
     if (at === -1) rows.push(snapshot);
     else rows[at] = snapshot;
-    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+    await this.file.write(rows);
   }
 
   private async rows(): Promise<StreamNumeratorState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

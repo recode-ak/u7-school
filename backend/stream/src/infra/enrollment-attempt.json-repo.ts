@@ -3,7 +3,7 @@ import {
   EnrollmentAttemptArDef,
   type EnrollmentAttemptState,
 } from '@u7-scl/domain/stream';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { EnrollmentAttemptRepo } from '../enrollment-attempt/enrollment-attempt.repo';
 
@@ -14,6 +14,7 @@ const Rows = v.array(EnrollmentAttemptArDef.state);
  * запись разбирает `EnrollmentAttemptArDef.state` (он же дописывает
  * `updatedAt`/`version`, D-36), агрегат восстанавливает `EnrollmentAttemptAr`.
  * Битая запись — исключение, файл не перезаписывается.
+ * Запись — через `JsonFile` (D-118).
  */
 export class EnrollmentAttemptJsonRepo
   extends VersionedRepository<EnrollmentAttemptAr>
@@ -21,8 +22,11 @@ export class EnrollmentAttemptJsonRepo
 {
   readonly aggregate = EnrollmentAttemptArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findByPair(
@@ -46,12 +50,11 @@ export class EnrollmentAttemptJsonRepo
     const at = rows.findIndex((row) => row.uuid === ar.uuid);
     if (at === -1) rows.push(snapshot);
     else rows[at] = snapshot;
-    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+    await this.file.write(rows);
   }
 
   private async rows(): Promise<EnrollmentAttemptState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

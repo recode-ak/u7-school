@@ -4,7 +4,7 @@ import {
   CourseProgramInvariant,
   type CourseState,
 } from '@u7-scl/domain/course';
-import { type StoredRecord, VersionedRepository } from 'dmg-core/app';
+import { JsonFile, type StoredRecord, VersionedRepository } from 'dmg-core/app';
 import * as v from 'valibot';
 import type { CourseFilter, CourseRepo } from '../course/course.repo';
 
@@ -18,6 +18,7 @@ const compareText = (a: string, b: string): number =>
  * Курсы в JSON-файле: массив снапшотов. Только хранение — запись разбирает
  * `CourseArDef.state`, инвариант программы проверяется у каждой строки при
  * чтении; нарушение у любой записи — исключение, файл не перезаписывается.
+ * Запись — через `JsonFile` (D-118).
  */
 export class CourseJsonRepo
   extends VersionedRepository<CourseAr>
@@ -25,8 +26,11 @@ export class CourseJsonRepo
 {
   readonly aggregate = CourseArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<CourseAr | undefined> {
@@ -71,7 +75,7 @@ export class CourseJsonRepo
     const at = rows.findIndex((r) => r.uuid === ar.uuid);
     if (at === -1) rows.push(snapshot);
     else rows[at] = snapshot;
-    await Bun.write(this.filePath, JSON.stringify(rows, undefined, 2));
+    await this.file.write(rows);
   }
 
   /** Поле сортировки из строки `field:dir`; неизвестное — порядок не меняется. */
@@ -88,9 +92,9 @@ export class CourseJsonRepo
   }
 
   private async rows(): Promise<CourseState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    const rows = v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    if (raw === undefined) return [];
+    const rows = v.parse(Rows, raw);
     for (const row of rows) {
       v.parse(CourseProgramInvariant, {
         moduleIds: row.moduleIds,

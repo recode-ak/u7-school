@@ -4,6 +4,7 @@ import {
   type ReviewCampaignState,
 } from '@u7-scl/domain/peer-review';
 import {
+  JsonFile,
   type StoredRecord,
   VersionConflict,
   VersionedRepository,
@@ -15,9 +16,10 @@ const Rows = v.array(ReviewCampaignArDef.state);
 
 /**
  * Кампании отзывов в JSON-файле: массив снапшотов. Только хранение — запись
- * разбирает `ReviewCampaignArDef.state` (он же дописывает `updatedAt`/`version`, D-36), агрегат восстанавливает
- * `ReviewCampaignAr.restore`. Битая запись — исключение, файл не
- * читается и не перезаписывается. Запись — под замком.
+ * разбирает `ReviewCampaignArDef.state` (он же дописывает
+ * `updatedAt`/`version`, D-36), агрегат восстанавливает
+ * `ReviewCampaignAr.restore`. Битая запись — исключение, файл не читается и
+ * не перезаписывается. Запись — через `JsonFile` (D-118) и под замком.
  *
  * Ключ окна (скоуп, субъект) уникален: штатный отказ даёт правило `unique`,
  * дубль на записи — гонка двух создателей, оба прошли правило, —
@@ -29,8 +31,11 @@ export class ReviewCampaignJsonRepo
 {
   readonly aggregate = ReviewCampaignArDef;
 
-  constructor(private readonly filePath: string) {
+  private readonly file: JsonFile;
+
+  constructor(filePath: string) {
     super();
+    this.file = new JsonFile(filePath);
   }
 
   async findById(uuid: string): Promise<ReviewCampaignAr | undefined> {
@@ -85,7 +90,7 @@ export class ReviewCampaignJsonRepo
       throw new VersionConflict(this.aggregate, ar.uuid);
     }
     others.push(state);
-    await Bun.write(this.filePath, JSON.stringify(others, undefined, 2));
+    await this.file.write(others);
   }
 
   private async where(
@@ -95,8 +100,7 @@ export class ReviewCampaignJsonRepo
   }
 
   private async rows(): Promise<ReviewCampaignState[]> {
-    const file = Bun.file(this.filePath);
-    if (!(await file.exists())) return [];
-    return v.parse(Rows, await file.json());
+    const raw = await this.file.read();
+    return raw === undefined ? [] : v.parse(Rows, raw);
   }
 }

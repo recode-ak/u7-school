@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { getGlobalLogger, now } from '@u7-scl/assembly';
+import { JsonFile } from 'dmg-core/app';
 import type { GenericSchema } from 'valibot';
 import * as v from 'valibot';
 
@@ -22,12 +23,14 @@ export class JsonFileRepoError extends Error {
 /**
  * Универсальный JSON-файловый репозиторий.
  * Хранит массив объектов в JSON-файле с валидацией через Valibot-схему.
+ * Запись — через `JsonFile` (D-118).
  *
  * @typeParam T — DTO-тип хранимых объектов
  */
 export class JsonFileRepo<T> {
   readonly #schema: GenericSchema<T>;
   readonly #filePath: string;
+  readonly #file: JsonFile;
   /** Уже создан бэкап текущих невалидных данных (защита от дублей) */
   #invalidBackedUp = false;
 
@@ -43,6 +46,7 @@ export class JsonFileRepo<T> {
   constructor(schema: GenericSchema<T>, filePath: string) {
     this.#schema = schema;
     this.#filePath = filePath;
+    this.#file = new JsonFile(filePath);
   }
 
   /**
@@ -53,21 +57,19 @@ export class JsonFileRepo<T> {
    *   обнаружении невалидных записей создаётся бэкап файла (см. #backupInvalid)
    */
   async readAll(): Promise<T[]> {
-    let raw: unknown[];
-
-    const file = Bun.file(this.#filePath);
-
-    if (!(await file.exists())) {
-      return [];
-    }
+    let raw: unknown;
 
     try {
-      raw = await file.json();
+      raw = await this.#file.read();
     } catch (cause) {
       throw new JsonFileRepoError(
         `Не удалось распарсить JSON: ${cause instanceof Error ? cause.message : String(cause)}`,
         this.#filePath,
       );
+    }
+
+    if (raw === undefined) {
+      return [];
     }
 
     if (!Array.isArray(raw)) {
@@ -110,7 +112,7 @@ export class JsonFileRepo<T> {
   async writeAll(items: T[]): Promise<void> {
     this.#invalidBackedUp = false;
 
-    await Bun.write(this.#filePath, JSON.stringify(items, null, 2));
+    await this.#file.write(items);
   }
 
   /**
