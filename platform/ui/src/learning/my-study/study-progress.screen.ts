@@ -8,7 +8,6 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 import { ProgramStepProgress } from '../shared/program-data';
-import { StreamProgramScreenDef } from '../shared/stream-program.screen';
 import { StudyHubScreenDef } from './study-hub.screen';
 
 /** Категория времени на шаг: значок, прозвище и число шагов. */
@@ -148,12 +147,6 @@ export const StudyProgressScreenDef = ScreenDef.define({
       description: 'Хаб учёбы с записью этого потока.',
       hint: 'Вернуться к учёбе',
       to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
-    },
-    toProgram: {
-      label: '📖 Программа',
-      description: 'Программа модуля потока: проекты, уроки и шаги.',
-      hint: 'Посмотреть, что ещё предстоит пройти',
-      to: (): readonly AnyScreenDef[] => [StreamProgramScreenDef],
     },
     toStream: {
       label: '📋 Поток',

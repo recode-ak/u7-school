@@ -667,6 +667,29 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     },
   );
 
+  test('detail: группа занятий — «Занятий» и медиана подряд, категории времени — отдельной группой', async () => {
+    const { story } = setupStory({
+      students: [
+        makeStudent({ sessionStats: { count: 12, unclosedPercent: 25 } }),
+      ],
+    });
+    const response = await story.handleCallback(
+      'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
+      mentorActor(),
+      session,
+    );
+
+    const text = String(response.screen?.text);
+    const median = text.indexOf('⏱ Типичное время на шаг');
+    const sessions = text.indexOf('🗓 Занятий: 12');
+    expect(median).toBeGreaterThan(sessions);
+    // между строкой занятий и медианой — только перевод строки
+    expect(text.slice(sessions, median)).not.toContain('\n\n');
+    // перед первой категорией — пустая строка
+    expect(text.slice(median).split('\n')[1]).toBe('');
+    expect(text.slice(median).split('\n')[2]).toMatch(/^🏃 Бегун/);
+  });
+
   test('detail: подпись медианы уточнена «(по занятиям)»', async () => {
     const { story } = setupStory();
     const response = await story.handleCallback(

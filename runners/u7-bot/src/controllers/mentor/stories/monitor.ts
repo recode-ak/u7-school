@@ -429,15 +429,15 @@ export class MonitorStory extends U7BotUiStory {
       );
     }
 
-    // Среднее время
+    // Медиана — в одной группе с занятиями: обе строки о темпе по занятиям
     if (card.medianTimeMinutes !== null) {
       lines.push(
-        md``,
         md`⏱ Типичное время на шаг \\(по занятиям\\): ${card.medianTimeMinutes} мин\\.`,
       );
     }
 
-    // Категории времени с описаниями (каждая с новой строки)
+    // Категории времени с описаниями — отдельной группой, каждая с новой строки
+    if (card.timeCategories.length > 0) lines.push(md``);
     const catDescs: Record<string, string> = {
       Бегун: '< 1 мин\\.',
       Спринтер: '< 5 мин\\.',

@@ -195,15 +195,10 @@ describe('мой прогресс — аудитория', () => {
 });
 
 describe('мой прогресс — действия', () => {
-  test('студент: «К учёбе», «Программа», «Поток», «Главное меню» — в этом порядке', async () => {
+  test('студент: «К учёбе», «Поток», «Главное меню» — в этом порядке; программы нет: она в одно нажатие из хаба', async () => {
     const screen = await open(studentWorld().kit());
 
-    expect(actionNames(screen)).toEqual([
-      'toStudy',
-      'toProgram',
-      'toStream',
-      'mainMenu',
-    ]);
+    expect(actionNames(screen)).toEqual(['toStudy', 'toStream', 'mainMenu']);
   });
 
   test('данных нет (ментор, гость): ни одного действия', async () => {
@@ -220,14 +215,6 @@ describe('мой прогресс — действия', () => {
     expect(await screen.act({ action: 'toStudy', revision: 1, trace })).toEqual(
       movedTo('studyHub', { streamId: STREAM }),
     );
-  });
-
-  test('«Программа» — корень программы этого потока', async () => {
-    const screen = await open(studentWorld().kit());
-
-    expect(
-      await screen.act({ action: 'toProgram', revision: 1, trace }),
-    ).toEqual(movedTo('streamProgram', { streamId: STREAM }));
   });
 
   test('«Поток» — карточка этого потока', async () => {

@@ -1,7 +1,6 @@
 import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   StreamCardScreenDef,
-  StreamProgramScreenDef,
   StudyHubScreenDef,
   StudyProgressScreenDef,
 } from '@u7-scl/ui';
@@ -37,10 +36,6 @@ export class StudyProgressScreenCode extends ScreenCode<
     toStudy: {
       done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
     },
-    toProgram: {
-      done: ({ params }) =>
-        StreamProgramScreenDef.at({ streamId: params.streamId }),
-    },
     toStream: {
       done: ({ params }) =>
         StreamCardScreenDef.at({ streamId: params.streamId }),
@@ -52,7 +47,6 @@ export class StudyProgressScreenCode extends ScreenCode<
     AvailabilityFns<Progress, LearningSubject>
   > = {
     toStudy: ({ data }) => Visible.when(data.progress !== undefined),
-    toProgram: ({ data }) => Visible.when(data.progress !== undefined),
     toStream: ({ data }) => Visible.when(data.progress !== undefined),
     mainMenu: ({ data }) => Visible.when(data.progress !== undefined),
   };
