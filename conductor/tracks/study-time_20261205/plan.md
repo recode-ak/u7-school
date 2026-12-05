@@ -85,12 +85,12 @@
 
 ## Фаза 5: Монитор, документы, итог, релиз
 
-- [ ] Task: Постановка среза (оркестратор, По образцу) — строка «занятий N, не закрыто X%» в карточке монитора
-- [ ] Task: Red (`dmg-test-designer` Sonnet): `monitor.test.ts` — строка по данным DQS
-- [ ] Task: Реализация (flash): точечно `runners/u7-bot/src/controllers/mentor/stories/monitor.ts`, `shared/student-rows.ts`
-- [ ] Task: C-DEBT-64 (herald `q_vz35n3u41l`, по таймауту — A): JSON-репозитории пишут через временный файл и `rename` в одном месте, тест на прерванную запись и чтение во время записи; red — Sonnet, реализация — flash; долг снять
+- [x] Task: Постановка среза (оркестратор, По образцу) — строка «занятий N, не закрыто X%» в карточке монитора; бриф — `slices/f5.md`
+- [x] Task: Red (`dmg-test-designer` Sonnet): `monitor.test.ts` — строка по данным DQS `61aa25d`
+- [x] Task: Реализация (flash): точечно `runners/u7-bot/src/controllers/mentor/stories/monitor.ts`; `shared/student-rows.ts` не менялся — список студентов вне ФР-19 (бриф Ф5) `61aa25d`
+- [~] Task: C-DEBT-64 (herald `q_vz35n3u41l`, по таймауту — A; место — `dmg-core/app`, herald `q_umo8b8aomn`, по таймауту — A): JSON-репозитории пишут через временный файл и `rename` в одном месте, тест на прерванную запись и чтение во время записи; red — Sonnet, реализация — flash; долг снять
 - [ ] Task: Документы (`documentarian` flash, сверка Opus): `platform/domain/docs/stream.md` (занятие, время шага), `deferred-features.md` § 1, `docs/backup.md`, `conductor/release-check.md` (шаг миграции), `docs/ux.md` (если `dmg-ux` дал правила), долг «метод восстановления занятий — удалить после выкатки» в `conductor/debt/`; заготовку `study-time.md` удалить, ссылки снять
-- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash `fee988885`
+- [ ] Task: Ревью (`dmg-reviewer` Opus); правки — flash
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии (категории красных), `check`, `arch:check`, `dmg:check`, `graph`
 - [ ] Task: `summary.md` (Opus) — «было → стало», TST-08, расход моделей, решения без ответа, чек-лист ручной проверки на тестовом мире
 - [ ] Task: Релиз с выкаткой и миграцией по [workflow-release.md](../../workflow-release.md) — каждое действие на проде с подтверждения Нурболата: остановка бота, `bun run backup`, миграция `--dry-run` (расклад: записи, занятия), применение, повторный `--dry-run` без изменений, запуск бота, проверка Job в логе
