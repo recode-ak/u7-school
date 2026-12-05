@@ -53,6 +53,14 @@
 | Ф4 ревью | `dmg-reviewer` Opus `high` | блокеров нет; 10 major (тесты TST-08/09), 12 minor, 1 вопрос (`returnMinutes` → поле `returnWindowMinutes` в payload); кандидаты в машинную проверку TST-09/TST-08 — повтор Ф1; ≈217k токенов, 5,5 мин |
 | Ф4 правки: домен | `dmg-domain-author` flash | `StudySessionLog.canReturn` — одна граница срока, `returnWindowMinutes` в payload, 8 тестов-дублей удалены; 2335 pass |
 | Ф4 правки: UI и тесты | `dmg-ui-author` flash | приняты с первого круга: 17 пунктов (`returnWindowMinutes` из payload, `EventOf`, склонение — `session-plural.ts`, вход `begin`/`end` методом, `SessionTexts` — одна формулировка итога, тост в e2e — `lastAnswer`, тест `/study` в группе); ≈30 тестов сведено/удалено (таблица ниже); `check` — 6276 pass / 0 fail, граф 506/836; 103 хода, hit 99%, $0.145, 7 мин |
+| Ф5 постановка | оркестратор (Opus) | `slices/f5.md`: срез 1 — строка монитора; срез 2 — C-DEBT-64 в `dmg-core/app` (вопрос `q_umo8b8aomn`) |
+| Ф5 red монитора | `dmg-test-designer` Sonnet | 4 красных по сути; 1 круг правки: тест-кит повторял правило доли из домена (`StudySessionLog.stats`) → готовое значение `card.sessions`; ≈51k токенов, 2 мин |
+| Ф5 монитор | `migrator` flash | зелёный с первого круга; $0.011, 14 ходов, hit 96% |
+| Ф5 документы | `migrator` flash, сверка Opus | приняты: `stream.md` § 8 по коду, C-DEBT-71 (признак с исключением `reconstructed`), п. 5 `release-check`; `docs/ux.md` не менялся; $0.069, 38 ходов, hit 98% |
+| Ф5 red `JsonFile` | `dmg-test-designer` Sonnet | 9 красных (8 `JsonFile`, 1 шаблон); гонку «чтение во время записи» ловит только читатель в Worker (однопоточный — нет до ~96 МБ): наивная запись падает 6/6; ≈53k токенов, 7 мин |
+| Ф5 `JsonFile` | `migrator` flash (`--cwd` `dmg-core`) | зелёный с первого круга; $0.024, 20 ходов |
+| Ф5 ревью | `dmg-reviewer` Opus | блокеров нет; 1 major (уборка `.tmp` без теста), 12 minor, 3 вопроса; ≈138k токенов, 6 мин |
+| Ф5 правки ревью | `migrator` flash ×2 (`dmg-core`, u7-school) | приняты с первого круга: $0.013 + $0.022 |
 
 ## Решения без ответа
 
