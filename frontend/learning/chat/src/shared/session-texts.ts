@@ -1,12 +1,13 @@
 import { LocalZone } from '@u7-scl/kernel';
 import type { ProgramSessionData, ProgramSessionSummaryData } from '@u7-scl/ui';
+import { SessionPlural } from './session-plural';
 
 /**
  * Строки занятия в беседе: состояние занятия в хабе, строка карточки шага без
  * занятия, итог занятия в «шаг завершён» и сообщения уведомлений. Формулировка
- * итога одна — «Занятие 1 ч 25 мин, пройдено шагов: 4», — её собирает
- * `summary`. Время — по зоне места: `чч:мм (UTC+5)`, дата `дд.мм.гггг` — только
- * когда сутки занятия и последнего действия в зоне разные.
+ * итога одна — «Занятие 1 ч 25 мин, пройдено шагов: 4», — её части собирает
+ * `summaryOf`. Время — по зоне места: `чч:мм (UTC+5)`, дата `дд.мм.гггг` —
+ * только когда сутки занятия и последнего действия в зоне разные.
  */
 export class SessionTexts {
   private constructor(
@@ -36,7 +37,7 @@ export class SessionTexts {
 
   /** Итог занятия одной формулировкой: «Занятие 1 ч 25 мин, пройдено шагов: 4». */
   static summary(summary: ProgramSessionSummaryData): string {
-    return `Занятие ${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+    return `Занятие ${SessionTexts.summaryOf(summary)}`;
   }
 
   /**
@@ -56,7 +57,7 @@ export class SessionTexts {
     if (last.closedBy === 'timeout' && until !== undefined) {
       return [
         [
-          `⏹ Прошлое занятие закрыто: ${last.idleMinutes} минут без действий.`,
+          `⏹ Прошлое занятие закрыто: ${SessionPlural.minutes(last.idleMinutes)} без действий.`,
           `${SessionTexts.summary(last)}.`,
           `Если ты занимался, его можно вернуть до ${LocalZone.of(this.timeZone).formatTime(until)}.`,
         ].join(' '),
@@ -65,12 +66,17 @@ export class SessionTexts {
     return [this.lastClosed(last), SessionTexts.notStarted];
   }
 
+  /** Части итога занятия: «1 ч 25 мин, пройдено шагов: 4». */
+  private static summaryOf(summary: ProgramSessionSummaryData): string {
+    return `${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+  }
+
   /** «Последнее занятие 04.12.2026: 1 ч 25 мин, пройдено шагов: 4». */
   private lastClosed(
     summary: ProgramSessionSummaryData & { readonly endedAt: number },
   ): string {
     const date = LocalZone.of(this.timeZone).formatDate(summary.endedAt);
-    return `Последнее занятие ${date}: ${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+    return `Последнее занятие ${date}: ${SessionTexts.summaryOf(summary)}`;
   }
 
   /** «▶️ Занятие идёт с 19:40 (UTC+5)»; дата — когда сутки в зоне разные. */
@@ -84,13 +90,13 @@ export class SessionTexts {
 
   /** Блок «шаг завершён»: занятие закрыл конец программы. */
   static closedOnProgramEnd(summary: ProgramSessionSummaryData): string {
-    return `⏱ Занятие закрыто: ${SessionTexts.duration(summary.durationMinutes)}, пройдено шагов: ${summary.steps}`;
+    return `⏱ Занятие закрыто: ${SessionTexts.summaryOf(summary)}`;
   }
 
   /** Сообщение «Занятие скоро закроется»: число минут — из данных. */
   static reminder(minutesLeft: number): string {
     return [
-      `⏳ Занятие закроется через ${minutesLeft} минут без действий.`,
+      `⏳ Занятие закроется через ${SessionPlural.minutes(minutesLeft)} без действий.`,
       'Если ещё занимаешься — нажми «Продолжаю».',
     ].join('\n\n');
   }
@@ -102,11 +108,14 @@ export class SessionTexts {
     readonly idleMinutes: number;
     readonly returnMinutes: number;
   }): string {
-    const hours = Math.round(data.returnMinutes / 60);
+    const window =
+      data.returnMinutes % 60 === 0
+        ? `в течение ${SessionPlural.hours(data.returnMinutes / 60)}`
+        : `в течение ${SessionPlural.minutes(data.returnMinutes)}`;
     return [
-      `⏹ Занятие закрыто: ${data.idleMinutes} минут без действий.`,
+      `⏹ Занятие закрыто: ${SessionPlural.minutes(data.idleMinutes)} без действий.`,
       `${SessionTexts.summary(data)}.`,
-      `Если ты занимался, его можно вернуть — в течение ${hours} часов.`,
+      `Если ты занимался, его можно вернуть — ${window}.`,
     ].join('\n\n');
   }
 }

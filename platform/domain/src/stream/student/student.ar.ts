@@ -27,6 +27,7 @@ import {
   OutcomeSignVo,
   REMOVE_AFTER_DAYS,
   SESSION_IDLE_MINUTES,
+  SESSION_RETURN_WINDOW_MINUTES,
   type SessionSpan,
   type SessionStats,
   type SessionSummary,
@@ -817,9 +818,10 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         ? ok({ idleMinutes: last.idleMinutes })
         : SESSION_SUPERSEDED.err();
     }
-    const until = log.returnableUntil(last);
-    if (until === undefined) return NOTHING_TO_RETURN.err();
-    if (at > until) return RETURN_EXPIRED.err();
+    if (log.returnableUntil(last) === undefined) {
+      return NOTHING_TO_RETURN.err();
+    }
+    if (!log.canReturn(last, at)) return RETURN_EXPIRED.err();
     return this.change(at, (draft) => {
       draft.studySessions = log.replacingLast(log.reopened(last, at));
       draft.notices = [];
@@ -854,6 +856,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
           ...log.summary(due.session),
           idleMinutes: due.session.idleMinutes,
           returnableUntil: due.returnableUntil,
+          returnWindowMinutes: SESSION_RETURN_WINDOW_MINUTES,
         }),
       );
       return ok();

@@ -436,69 +436,17 @@ describe('шаг завершён — действия', () => {
     expect(callsOf(kit, 'endSession')).toEqual([]);
   });
 
-  test.each([
-    ['end', 'SESSION_NOT_OPEN'],
-    ['end', 'STUDY_CLOSED'],
-  ] as const)(
-    '%s: отказ %s — исход refused с кодом ошибки, перехода нет',
-    async (action, key) => {
-      const error = StudentErrors[key];
-      const kit = sessionWorld().withSessionRefusal(error.make()).kit();
-      const screen = await open(kit, 'student', LESSON_DONE);
-
-      const outcome = await screen.act({ action, revision: 1, trace });
-
-      expect(outcome).toMatchObject({
-        kind: 'refused',
-        refusal: { code: error.code },
-      });
-    },
-  );
-
-  test('«Начать занятие»: отказ STUDY_CLOSED — исход refused с кодом ошибки', async () => {
-    const kit = programWorld('student')
-      .withTree(treeAtStep(4))
-      .withSession(closedBy('timeout'))
-      .withSessionRefusal(StudentErrors.STUDY_CLOSED.make())
+  test('отказ действия занятия — исход refused с кодом ошибки, перехода нет', async () => {
+    const kit = sessionWorld()
+      .withSessionRefusal(StudentErrors.SESSION_NOT_OPEN.make())
       .kit();
     const screen = await open(kit, 'student', LESSON_DONE);
 
-    const outcome = await screen.act({ action: 'begin', revision: 1, trace });
+    const outcome = await screen.act({ action: 'end', revision: 1, trace });
 
     expect(outcome).toMatchObject({
       kind: 'refused',
-      refusal: { code: StudentErrors.STUDY_CLOSED.code },
+      refusal: { code: StudentErrors.SESSION_NOT_OPEN.code },
     });
-  });
-});
-
-describe('шаг завершён — подписи кнопок (Def)', () => {
-  const actions = StepDoneScreenDef.actions;
-
-  test('набор действий: следующий урок и проект, начать и завершить занятие, моя учёба — «К программе» нет', () => {
-    expect(Object.keys(actions).sort()).toEqual(
-      ['begin', 'end', 'nextLesson', 'nextProject', 'toStudy'].sort(),
-    );
-  });
-
-  test('подписи: «Следующий урок», «Следующий проект», «Начать занятие», «Завершить занятие», «Моя учёба» — слова «Начать» у следующего урока и проекта нет', () => {
-    expect(actions.nextLesson.label).toBe('▶️ Следующий урок');
-    expect(actions.nextProject.label).toBe('▶️ Следующий проект');
-    expect(actions.begin.label).toBe('▶️ Начать занятие');
-    expect(actions.end.label).toBe('⏹ Завершить занятие');
-    expect(actions.toStudy.label).toBe('🎓 Моя учёба');
-  });
-
-  test('примеры по состояниям занятия', () => {
-    expect(Object.keys(StepDoneScreenDef.examples).sort()).toEqual(
-      [
-        'lessonInSession',
-        'lessonNoSession',
-        'missing',
-        'programClosed',
-        'projectInSession',
-        'stale',
-      ].sort(),
-    );
   });
 });

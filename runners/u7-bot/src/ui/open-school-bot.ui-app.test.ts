@@ -173,38 +173,11 @@ describe('модуль `learning`', () => {
 });
 
 describe('точка входа `study`: ссылка и команда /study', () => {
-  test('у `study` две точки — ссылка `?start=study` и команда `/study` (пространства раздельны, TG-03)', () => {
-    const points = OPEN_SCHOOL_BOT_ENTRY_POINTS.filter(
-      (point) => point.entry === 'study',
-    );
-
-    expect(points).toEqual([
-      { entry: 'study', via: 'link', key: 'study' },
-      { entry: 'study', via: 'command', key: 'study' },
-    ]);
-  });
-
   test('вход `study` открывает хаб «Моя учёба» и называет `/study` в описании', () => {
     const entry = OpenSchoolBotUiAppDef.entries.study;
 
     expect(entry?.address).toEqual(StudyHubScreenDef.at({}));
     expect(entry?.description).toContain('/study');
-  });
-});
-
-describe('модуль `learning`: уведомления занятия', () => {
-  const NAMES = ['sessionReminder', 'sessionTimedOut'];
-
-  test('модуль несёт два уведомления занятия — `sessionReminder` и `sessionTimedOut`', () => {
-    expect(
-      (LearningUiModuleDef.notifications ?? []).map((note) => note.name),
-    ).toEqual(NAMES);
-  });
-
-  test('приложение доставляет оба уведомления занятия', () => {
-    const names = OpenSchoolBotUiAppDef.notifications.map((note) => note.name);
-
-    expect(names).toEqual(expect.arrayContaining(NAMES));
   });
 });
 
@@ -217,7 +190,7 @@ describe('модуль `learning`: хаб учёбы и общие экраны 
     'stepDone',
   ];
 
-  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — семь экранов', () => {
+  test('`studyHub` — экран модуля с id `openSchoolUi/learning/studyHub`; модуль — семь экранов и два уведомления занятия', () => {
     expect(ids.screen(StudyHubScreenDef)).toBe(
       'openSchoolUi/learning/studyHub',
     );
@@ -225,6 +198,13 @@ describe('модуль `learning`: хаб учёбы и общие экраны 
       expect.arrayContaining(['studyHub', 'studyProgress', ...SHARED]),
     );
     expect(LearningUiModuleDef.screens).toHaveLength(7);
+    const notes = (LearningUiModuleDef.notifications ?? []).map(
+      (note) => note.name,
+    );
+    expect(notes).toEqual(['sessionReminder', 'sessionTimedOut']);
+    expect(
+      OpenSchoolBotUiAppDef.notifications.map((note) => note.name),
+    ).toEqual(expect.arrayContaining(notes));
   });
 
   test('пять экранов программы входят и в `viewProgram`, и в `myStudy`: «Продолжить» ведёт на карточку шага в одно нажатие', () => {

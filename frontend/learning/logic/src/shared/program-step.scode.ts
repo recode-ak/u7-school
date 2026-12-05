@@ -140,25 +140,11 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
         StreamProgramScreenDef.at({ streamId: params.streamId }),
     },
     begin: {
-      command: ({ params, data }) => ({
-        studentId: CardGuard.required(
-          ProgramStepScreenCode.card(data).completion?.studentId,
-          'programStep',
-          'записи студента',
-        ),
-        streamId: params.streamId,
-      }),
+      command: ProgramStepScreenCode.sessionInput,
       done: ({ params }) => ProgramStepScreenDef.at(params),
     },
     end: {
-      command: ({ params, data }) => ({
-        studentId: CardGuard.required(
-          ProgramStepScreenCode.card(data).completion?.studentId,
-          'programStep',
-          'записи студента',
-        ),
-        streamId: params.streamId,
-      }),
+      command: ProgramStepScreenCode.sessionInput,
       done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
     },
     toStudy: {
@@ -358,6 +344,24 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
       case 'file':
         return { kind: 'file', fileName: step.file.name };
     }
+  }
+
+  /** Вход действий занятия: запись студента из данных шага, поток из адреса. */
+  private static sessionInput({
+    params,
+    data,
+  }: {
+    readonly params: { readonly streamId: string };
+    readonly data: StepData;
+  }): { readonly studentId: string; readonly streamId: string } {
+    return {
+      studentId: CardGuard.required(
+        ProgramStepScreenCode.card(data).completion?.studentId,
+        'programStep',
+        'записи студента',
+      ),
+      streamId: params.streamId,
+    };
   }
 
   private static card(data: StepData): StepCard {

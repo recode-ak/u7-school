@@ -5,7 +5,7 @@ import type {
   MenuScope,
 } from './bot-command-menu.types';
 
-/** Команды старого механизма в общем меню; служебные (`/persona`, `/log_level`) — не здесь. */
+/** Команды бота в общем меню; служебные (`/persona`, `/log_level`) — не здесь. */
 const BOT_COMMANDS: readonly MenuCommand[] = [
   { command: 'start', description: 'Главное меню' },
   { command: 'study', description: 'Моя учёба' },

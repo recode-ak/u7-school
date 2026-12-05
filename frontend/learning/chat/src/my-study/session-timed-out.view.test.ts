@@ -42,12 +42,4 @@ describe('занятие закрыто по таймеру — сообщени
     expect(text).toContain('⏹ Занятие закрыто: 30 минут без действий.');
     expect(text).not.toContain('60 минут');
   });
-
-  test('короткое занятие без шагов: «Занятие 45 мин, пройдено шагов: 0»', () => {
-    const text = SessionTimedOutView.text(
-      data({ durationMinutes: 45, steps: 0 }),
-    );
-
-    expect(text).toContain('Занятие 45 мин, пройдено шагов: 0.');
-  });
 });

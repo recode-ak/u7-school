@@ -42,26 +42,12 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
         StepDoneScreenCode.toNext(params.streamId, data),
     },
     begin: {
-      command: ({ params, data }) => ({
-        studentId: CardGuard.required(
-          data.done?.studentId,
-          'stepDone',
-          'записи студента',
-        ),
-        streamId: params.streamId,
-      }),
+      command: StepDoneScreenCode.sessionInput,
       done: ({ params, data }) =>
         StepDoneScreenCode.toNext(params.streamId, data),
     },
     end: {
-      command: ({ params, data }) => ({
-        studentId: CardGuard.required(
-          data.done?.studentId,
-          'stepDone',
-          'записи студента',
-        ),
-        streamId: params.streamId,
-      }),
+      command: StepDoneScreenCode.sessionInput,
       done: ({ params }) => StudyHubScreenDef.at({ streamId: params.streamId }),
     },
     toStudy: {
@@ -189,6 +175,24 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
   }
 
   /** Переход «Следующий урок» и «Начать занятие»: текущий шаг — он же `next`. */
+  /** Вход действий занятия: запись студента из данных итога, поток из адреса. */
+  private static sessionInput({
+    params,
+    data,
+  }: {
+    readonly params: { readonly streamId: string };
+    readonly data: DoneData;
+  }): { readonly studentId: string; readonly streamId: string } {
+    return {
+      studentId: CardGuard.required(
+        data.done?.studentId,
+        'stepDone',
+        'записи студента',
+      ),
+      streamId: params.streamId,
+    };
+  }
+
   private static toNext(streamId: string, data: DoneData) {
     const next = CardGuard.required(
       data.done?.next,

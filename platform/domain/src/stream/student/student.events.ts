@@ -128,7 +128,7 @@ export const StudentEvents = EventDef.define('stream.student', {
   sessionTimedOut: {
     label: 'Занятие закрыто по таймеру',
     description:
-      'Занятие закрыто по бездействию: окончание — последнее действие студента. Несёт итог, таймер занятия и срок, до которого занятие можно вернуть. Публикует Job sessionSweep.',
+      'Занятие закрыто по бездействию: окончание — последнее действие студента. Несёт итог, таймер занятия, окно возврата и срок, до которого занятие можно вернуть. Публикует Job sessionSweep.',
     payload: v.object({
       studentId: F.uuid('записи студента'),
       userId: F.uuid('пользователя'),
@@ -136,6 +136,9 @@ export const StudentEvents = EventDef.define('stream.student', {
       ...SessionSummaryVo.entries,
       idleMinutes: F.int('Минут без действий до автозакрытия (снимок занятия)'),
       returnableUntil: F.timestamp('до которого занятие можно вернуть'),
+      returnWindowMinutes: F.int(
+        'Минут от автозакрытия до срока возврата — окно возврата занятия',
+      ),
     }),
   },
   sessionClosed: {

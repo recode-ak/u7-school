@@ -274,11 +274,9 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     return StudyHubScreenCode.sessionOf(data)?.open !== undefined;
   }
 
-  /** Окно возврата открыто: последнее занятие закрыто по таймеру, срок не истёк. */
+  /** Окно возврата открыто: в блоке занятия есть срок возврата (DOM-18). */
   private static returnable(data: HubData): boolean {
-    const session = StudyHubScreenCode.sessionOf(data);
-    if (session?.last?.closedBy !== 'timeout') return false;
-    return session.returnableUntil !== undefined;
+    return StudyHubScreenCode.sessionOf(data)?.returnableUntil !== undefined;
   }
 
   /** Вход действий занятия: запись и поток выбранной записи. */

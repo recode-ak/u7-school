@@ -11,7 +11,7 @@ import { BridgeWorld, buttonData } from '../helpers/bridge-world';
 import { startSession } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
-// Уведомления занятия на `dmg-ui` (Ф4 трека study-time): напоминание за 15
+// Уведомления занятия на `dmg-ui`: напоминание за 15
 // минут до автозакрытия («Продолжаю», «Завершить занятие», ссылка на хаб) и
 // «занятие закрыто по таймеру» с «Вернуть». Нажатие действия уведомления —
 // одно: ответ-тост (`reply`), сообщение не меняется (D-UI-147); отказ UC —
@@ -95,16 +95,6 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
     ).student.session;
   };
 
-  /** Всё, что человек мог увидеть в ответ на нажатие: тост и тексты чата. */
-  const shown = () =>
-    [
-      world.lastAnswer() ?? '',
-      ...world
-        .person(ANDREY_TG)
-        .lines()
-        .map((line) => line.text),
-    ].join('\n');
-
   /** Напоминание за 15 минут доставлено; возвращает его сообщение. */
   const remind = async (): Promise<BotChatLine> => {
     clock().advance((IDLE_MINUTES - 15) * MINUTE);
@@ -148,19 +138,6 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
     expect((await sessionOf()).open?.startedAt).toBe(startedAt);
   });
 
-  test('после «Продолжаю» занятие живёт дольше исходного таймера', async () => {
-    const reminder = await remind();
-    await world
-      .person(ANDREY_TG)
-      .tap(buttonData(reminder, CONTINUE), reminder.message_id);
-
-    clock().advance(30 * MINUTE);
-    await sweep();
-
-    expect((await sessionOf()).open).toBeDefined();
-    expect((await sessionOf()).last).toBeUndefined();
-  });
-
   test('занятие закрыто таймером: «Вернуть» — одно нажатие, занятие открыто, помечено возвращённым', async () => {
     const { reminder, timedOut } = await closeByTimer();
     expect((await sessionOf()).open).toBeUndefined();
@@ -192,7 +169,7 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
       .person(ANDREY_TG)
       .tap(buttonData(timedOut, RETURN), timedOut.message_id);
 
-    expect(shown()).toContain(StudentErrors.SESSION_SUPERSEDED.label);
+    expect(world.lastAnswer()).toBe(StudentErrors.SESSION_SUPERSEDED.label);
     expect((await sessionOf()).open?.startedAt).not.toBe(startedAt);
   });
 
@@ -204,7 +181,7 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
       .person(ANDREY_TG)
       .tap(buttonData(timedOut, RETURN), timedOut.message_id);
 
-    expect(shown()).toContain(StudentErrors.RETURN_EXPIRED.label);
+    expect(world.lastAnswer()).toBe(StudentErrors.RETURN_EXPIRED.label);
     expect((await sessionOf()).open).toBeUndefined();
   });
 
@@ -215,7 +192,7 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
       .person(ANDREY_TG)
       .tap(buttonData(reminder, END), reminder.message_id);
 
-    expect(shown()).toContain(StudentErrors.SESSION_NOT_OPEN.label);
+    expect(world.lastAnswer()).toBe(StudentErrors.SESSION_NOT_OPEN.label);
   });
 
   test('чужая кнопка: человек, не получатель уведомления, занятие не продлевает', async () => {

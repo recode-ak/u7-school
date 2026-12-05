@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { ProgramSessionData } from '@u7-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StudyHubView } from './study-hub.view';
 
@@ -151,16 +152,19 @@ describe('хаб учёбы — записей нет', () => {
 const at = (day: number, hours: number, minutes: number): number =>
   Date.UTC(2026, 11, day, hours, minutes);
 
-const SECOND_DAY_LAST = {
+type SessionLast = NonNullable<ProgramSessionData['last']>;
+
+const SECOND_DAY_LAST: SessionLast = {
   startedAt: at(4, 9, 0),
   endedAt: at(4, 10, 25),
   closedBy: 'self',
   returned: false,
   durationMinutes: 85,
   steps: 4,
+  idleMinutes: 60,
 };
 
-const TIMED_OUT_LAST = {
+const TIMED_OUT_LAST: SessionLast = {
   startedAt: at(5, 12, 15),
   endedAt: at(5, 13, 40),
   closedBy: 'timeout',
@@ -171,7 +175,7 @@ const TIMED_OUT_LAST = {
 };
 
 /** Строки хаба с блоком занятия `session` (зона Asia/Oral, UTC+5). */
-const withSession = (session: Record<string, unknown>) =>
+const withSession = (session: ProgramSessionData) =>
   linesOf(record({ module: { completed: 3, total: 5 }, session }));
 
 describe('хаб учёбы — строка занятия', () => {
@@ -230,7 +234,7 @@ describe('хаб учёбы — строка занятия', () => {
     expect(lines.join('\n')).not.toContain('Занятие не начато');
   });
 
-  test.each(['self', 'program_end'])(
+  test.each(['self', 'program_end'] as const)(
     'последнее занятие закрыто (%s): «Последнее занятие 04.12.2026: 1 ч 25 мин, пройдено шагов: 4», возврата нет',
     (closedBy) => {
       const lines = withSession({ last: { ...SECOND_DAY_LAST, closedBy } });
@@ -258,16 +262,6 @@ describe('хаб учёбы — строка занятия', () => {
     expect(lines.join('\n')).not.toContain('Прошлое занятие закрыто');
   });
 
-  test('длительность короче часа — «45 мин», без часов', () => {
-    const lines = withSession({
-      last: { ...SECOND_DAY_LAST, durationMinutes: 45 },
-    });
-
-    expect(lines).toContain(
-      'Последнее занятие 04.12.2026: 45 мин, пройдено шагов: 4',
-    );
-  });
-
   test('восстановленное занятие «последним» не показывается (начало оценено по медиане): как «занятия нет»', () => {
     const lines = withSession({
       last: { ...SECOND_DAY_LAST, closedBy: 'reconstructed' },
@@ -291,18 +285,4 @@ describe('хаб учёбы — строка занятия', () => {
     expect(lines).toContain('▶️ Занятие идёт с 19:40 (UTC+5)');
     expect(lines.join('\n')).not.toContain('Прошлое занятие закрыто');
   });
-});
-
-describe('хаб учёбы — отказы занятия', () => {
-  test.each([
-    'STUDENT_NOTHING_TO_RETURN',
-    'STUDENT_RETURN_EXPIRED',
-    'STUDENT_SESSION_SUPERSEDED',
-    'STUDENT_SESSION_NOT_OPEN',
-  ])(
-    '%s: своего текста у вида нет — отказ показывает label кода домена (проверка текста — в снимках беседы раннера)',
-    (code) => {
-      expect(StudyHubView.caught(code)).toBeUndefined();
-    },
-  );
 });

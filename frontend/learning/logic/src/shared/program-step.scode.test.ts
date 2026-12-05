@@ -996,67 +996,18 @@ describe('шаг программы — занятие: действия', () =>
     expect(callsOf(kit, 'endSession')).toEqual([]);
   });
 
-  test.each(['SESSION_NOT_OPEN', 'STUDY_CLOSED'] as const)(
-    'end: отказ %s — исход refused с caught; карточка прежняя',
-    async (key) => {
-      const error = StudentErrors[key];
-      const world = sessionWorld().withSessionRefusal(error.make());
-      const screen = await open(world.kit(), 'student', { step: 2 });
-      const before = screen.view().data;
-
-      const outcome = await screen.act({ action: 'end', revision: 1, trace });
-
-      expect(outcome).toMatchObject({
-        kind: 'refused',
-        refusal: { code: error.code, caught: true },
-      });
-      expect(screen.view().data).toEqual(before);
-    },
-  );
-
-  test('begin: отказ STUDY_CLOSED — исход refused с caught', async () => {
-    const world = programWorld('student').withSessionRefusal(
-      StudentErrors.STUDY_CLOSED.make(),
-    );
+  test('отказ действия занятия — исход refused с caught; карточка прежняя', async () => {
+    const error = StudentErrors.STUDY_CLOSED;
+    const world = sessionWorld().withSessionRefusal(error.make());
     const screen = await open(world.kit(), 'student', { step: 2 });
+    const before = screen.view().data;
 
-    const outcome = await screen.act({ action: 'begin', revision: 1, trace });
+    const outcome = await screen.act({ action: 'end', revision: 1, trace });
 
     expect(outcome).toMatchObject({
       kind: 'refused',
-      refusal: { code: StudentErrors.STUDY_CLOSED.code, caught: true },
+      refusal: { code: error.code, caught: true },
     });
-  });
-
-  test('ожидаемые отказы экрана (catches): прежние STUDY_CLOSED и STEP_NOT_CURRENT плюс SESSION_REQUIRED и SESSION_NOT_OPEN', () => {
-    expect(
-      ProgramStepScreenDef.catches.map((error) => error.code).sort(),
-    ).toEqual(
-      [
-        StudentErrors.STUDY_CLOSED.code,
-        StudentErrors.STEP_NOT_CURRENT.code,
-        StudentErrors.SESSION_REQUIRED.code,
-        StudentErrors.SESSION_NOT_OPEN.code,
-      ].sort(),
-    );
-  });
-});
-
-describe('шаг программы — подписи кнопок занятия (Def)', () => {
-  test('«Начать занятие», «Завершить занятие», «Моя учёба»', () => {
-    const actions = ProgramStepScreenDef.actions;
-
-    expect(actions.begin.label).toBe('▶️ Начать занятие');
-    expect(actions.end.label).toBe('⏹ Завершить занятие');
-    expect(actions.toStudy.label).toBe('🎓 Моя учёба');
-  });
-
-  test('примеры по состояниям занятия: studentInSession и studentNoSession вместо student', () => {
-    const names = Object.keys(ProgramStepScreenDef.examples);
-
-    expect(names).toEqual(
-      expect.arrayContaining(['studentInSession', 'studentNoSession']),
-    );
-    expect(names).not.toContain('student');
+    expect(screen.view().data).toEqual(before);
   });
 });

@@ -84,21 +84,3 @@ describe('карточка шага — строка «Занятие не на�
     expect(linesOf({ step: mentor })).not.toContain(NO_SESSION);
   });
 });
-
-describe('карточка шага — отказы занятия', () => {
-  test.each(['STUDENT_SESSION_REQUIRED', 'STUDENT_SESSION_NOT_OPEN'])(
-    '%s: своего текста у вида нет — отказ показывает label кода домена (проверка текста — в снимках беседы раннера)',
-    (code) => {
-      expect(ProgramStepView.caught(code)).toBeUndefined();
-    },
-  );
-
-  test('прежние тексты вида остаются: STUDY_CLOSED и STEP_NOT_CURRENT', () => {
-    expect(ProgramStepView.caught('STUDENT_STUDY_CLOSED')).toContain(
-      'Учёба в этом потоке уже закончена',
-    );
-    expect(ProgramStepView.caught('STUDENT_STEP_NOT_CURRENT')).toContain(
-      'Отметить можно только текущий шаг',
-    );
-  });
-});

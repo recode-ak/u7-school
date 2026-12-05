@@ -124,8 +124,8 @@ describe('ListOwnStudentsUc', () => {
 });
 
 // Окно возврата на «сейчас»: `StudentAr.view()` часов не знает,
-// поэтому UC чтения отдаёт `session` на `this.now()` — `returnableUntil` только до
-// срока, граница включительно. Правило срока — в домене, UC лишь передаёт время.
+// поэтому UC чтения отдаёт `session` на `this.now()`. Здесь — только транзит
+// времени; правило срока и его граница — у `StudentAr.viewAt` (student.ar.test.ts).
 
 const LAST = T0 + 10 * MINUTE;
 const UNTIL = LAST + (60 + 180) * MINUTE;
@@ -140,15 +140,7 @@ describe('ListOwnStudentsUc — окно возврата на «сейчас»'
     return expectOk(await ask())[0]?.student.session;
   };
 
-  it('срок не истёк: returnableUntil в session записи', async () => {
-    expect((await sessionAt(UNTIL - 1))?.returnableUntil).toBe(UNTIL);
-  });
-
-  it('граница срока включительно: в момент returnableUntil окно открыто', async () => {
-    expect((await sessionAt(UNTIL))?.returnableUntil).toBe(UNTIL);
-  });
-
-  it('срок истёк: returnableUntil нет, итог last остаётся', async () => {
+  it('срок истёк — returnableUntil в session записи нет', async () => {
     const session = await sessionAt(UNTIL + 1);
 
     expect(session).toBeDefined();

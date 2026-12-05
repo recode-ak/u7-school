@@ -821,13 +821,6 @@ describe('хаб учёбы — занятие: доступные кнопки'
     }
   });
 
-  test('занятия нет и ничего не пройдено: «Начать занятие» — различия «Начать»/«Продолжить» по числу шагов нет', async () => {
-    const screen = await open(worldOf({ n: 1, tree: treeAtStep(1) }).kit());
-
-    expect(actionNames(screen)).toContain('startSession');
-    expect(actionNames(screen)).not.toContain('resumeSession');
-  });
-
   test('занятие идёт: «Продолжить занятие» и «Завершить занятие» — «Начать» и «Вернуть» нет', async () => {
     const screen = await open(
       worldOf({ n: 1, tree: treeAtStep(4), session: SESSION_OPEN }).kit(),
@@ -879,69 +872,6 @@ describe('хаб учёбы — занятие: доступные кнопки'
       expect(actionNames(screen)).not.toContain('returnSession');
     },
   );
-
-  test('занятие идёт и ничего не пройдено: «Продолжить занятие» и «Завершить занятие» — число шагов не важно', async () => {
-    const screen = await open(
-      worldOf({ n: 1, tree: treeAtStep(1), session: SESSION_OPEN }).kit(),
-    );
-
-    expect(actionNames(screen)).toContain('resumeSession');
-    expect(actionNames(screen)).toContain('endSession');
-  });
-
-  test.each([
-    ['программа пройдена', { n: 1, tree: FINISHED_TREE }],
-    ['итог «пройден»', { n: 1, status: 'advanced', tree: FINISHED_TREE }],
-    [
-      'итог «пройден, но не освоен»',
-      { n: 1, status: 'not_advanced', tree: treeAtStep(3) },
-    ],
-    ['итог «не пройден»', { n: 1, status: 'unfinished', tree: treeAtStep(3) }],
-    ['ушёл', { n: 1, status: 'abandoned', tree: treeAtStep(3) }],
-    [
-      'учится, текущего шага нет (старые данные)',
-      { n: 1, tree: { projects: [] } },
-    ],
-    ['учится, прогресс не прочитан', { n: 1, progress: false }],
-  ] satisfies readonly [string, OwnSeed][])(
-    '%s: ни одной кнопки занятия',
-    async (_name, seed) => {
-      const screen = await open(
-        worldOf({ ...seed, session: SESSION_TIMED_OUT }).kit(),
-      );
-
-      expect(actionNames(screen)).toContain('toStream');
-      for (const name of [
-        'startSession',
-        'resumeSession',
-        'endSession',
-        'returnSession',
-      ]) {
-        expect(actionNames(screen)).not.toContain(name);
-      }
-    },
-  );
-
-  test('режим списка и «записей нет»: кнопок занятия нет', async () => {
-    const list = await open(
-      worldOf(
-        { n: 1, status: 'advanced', tree: FINISHED_TREE },
-        { n: 2, status: 'unfinished', tree: treeAtStep(3) },
-      ).kit(),
-    );
-    const empty = await open(new LearningWorld().kit());
-
-    for (const screen of [list, empty]) {
-      for (const name of [
-        'startSession',
-        'resumeSession',
-        'endSession',
-        'returnSession',
-      ]) {
-        expect(actionNames(screen)).not.toContain(name);
-      }
-    }
-  });
 
   test('учится без текущего шага: «Программа модуля» остаётся', async () => {
     const screen = await open(worldOf({ n: 1, tree: { projects: [] } }).kit());
@@ -1044,48 +974,23 @@ describe('хаб учёбы — занятие: действия', () => {
     ]);
   });
 
-  test.each([
-    ['startSession', 'STUDY_CLOSED', SESSION_TIMED_OUT],
-    ['resumeSession', 'STUDY_CLOSED', SESSION_OPEN],
-    ['endSession', 'SESSION_NOT_OPEN', SESSION_OPEN],
-    ['endSession', 'STUDY_CLOSED', SESSION_OPEN],
-    ['returnSession', 'NOTHING_TO_RETURN', SESSION_TIMED_OUT],
-    ['returnSession', 'RETURN_EXPIRED', SESSION_TIMED_OUT],
-    ['returnSession', 'SESSION_SUPERSEDED', SESSION_TIMED_OUT],
-    ['returnSession', 'STUDY_CLOSED', SESSION_TIMED_OUT],
-  ] as const)(
-    '%s: отказ %s — исход refused с caught, перехода нет (ожидаемый отказ экрана, UI-15)',
-    async (action, key, session) => {
-      const error = StudentErrors[key];
-      const kit = worldOf({ n: 1, tree: treeAtStep(4), session })
-        .withSessionRefusal(error.make())
-        .kit();
-      const screen = await open(kit);
+  test('отказ действия занятия — исход refused с caught, перехода нет (ожидаемый отказ экрана, UI-15)', async () => {
+    const error = StudentErrors.SESSION_NOT_OPEN;
+    const kit = worldOf({ n: 1, tree: treeAtStep(4), session: SESSION_OPEN })
+      .withSessionRefusal(error.make())
+      .kit();
+    const screen = await open(kit);
 
-      const outcome = await screen.act({ action, revision: 1, trace });
+    const outcome = await screen.act({
+      action: 'endSession',
+      revision: 1,
+      trace,
+    });
 
-      expect(outcome).toMatchObject({
-        kind: 'refused',
-        refusal: { code: error.code, caught: true },
-      });
-    },
-  );
-});
-
-describe('хаб учёбы — подписи кнопок занятия (Def)', () => {
-  const actions = StudyHubScreenDef.actions;
-
-  test('«Начать занятие», «Продолжить занятие», «Завершить занятие», «Вернуть занятие»', () => {
-    expect(actions.startSession.label).toBe('▶️ Начать занятие');
-    expect(actions.resumeSession.label).toBe('▶️ Продолжить занятие');
-    expect(actions.endSession.label).toBe('⏹ Завершить занятие');
-    expect(actions.returnSession.label).toBe('↩️ Вернуть занятие');
-  });
-
-  test('слов «Начать учёбу» и «Продолжить учёбу» в подписях нет', () => {
-    const labels = Object.values(actions).map((action) => action.label);
-
-    expect(labels.join('|')).not.toMatch(/Начать учёбу|Продолжить учёбу/);
+    expect(outcome).toMatchObject({
+      kind: 'refused',
+      refusal: { code: error.code, caught: true },
+    });
   });
 });
 

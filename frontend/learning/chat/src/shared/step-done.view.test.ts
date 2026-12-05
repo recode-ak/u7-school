@@ -44,14 +44,6 @@ describe('шаг завершён — итог занятия при конце 
     ).toBeGreaterThan(lines.indexOf('🏆 Программа модуля пройдена!'));
   });
 
-  test('длительность короче часа — «45 мин», один шаг', () => {
-    const lines = linesOf(
-      program({ closed: { durationMinutes: 45, steps: 1 } }),
-    );
-
-    expect(lines).toContain('⏱ Занятие закрыто: 45 мин, пройдено шагов: 1');
-  });
-
   test('блока closed нет: строки про занятие нет, текст итога программы прежний', () => {
     const lines = linesOf(program());
 

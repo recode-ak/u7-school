@@ -224,6 +224,16 @@ export class StudySessionLog {
   }
 
   /**
+   * Можно ли вернуть занятие в момент `at`: срок известен и не истёк, граница
+   * включительно. Единственное место правила срока — им пользуются
+   * `returnSession` и `view`.
+   */
+  canReturn(session: StudySession, at: Timestamp): boolean {
+    const until = this.returnableUntil(session);
+    return until !== undefined && at <= until;
+  }
+
+  /**
    * Что пора сделать с открытым занятием в `at`: таймер истёк — закрыть;
    * иначе — последнее пройденное напоминание, если оно ещё не отправлено
    * (пропущенное раннее не догоняется). Не больше одного действия за прогон.
@@ -262,8 +272,8 @@ export class StudySessionLog {
    * Блок `session` во view. Открытое и окно возврата — только у живой
    * записи (`inProgress`): закрытая запись показывает лишь последний итог.
    * Окно — если последнее занятие закрыто по таймеру; момент `at` отсекает
-   * истёкший срок (граница включительно, как у `returnSession`), без `at`
-   * окно отдаётся всегда — часов у `view()` нет (DOM-14).
+   * истёкший срок (`canReturn` — то же правило, что у `returnSession`), без
+   * `at` окно отдаётся всегда — часов у `view()` нет (DOM-14).
    */
   view(inProgress: boolean, at?: Timestamp): StudySessionView {
     const view: StudySessionView = {};
@@ -291,13 +301,14 @@ export class StudySessionLog {
       };
     }
     const last = this.last();
-    const until = last === undefined ? undefined : this.returnableUntil(last);
-    if (
-      inProgress &&
-      until !== undefined &&
-      (at === undefined || at <= until)
-    ) {
-      view.returnableUntil = until;
+    if (inProgress && last !== undefined) {
+      const until = this.returnableUntil(last);
+      if (
+        until !== undefined &&
+        (at === undefined || this.canReturn(last, at))
+      ) {
+        view.returnableUntil = until;
+      }
     }
     return view;
   }

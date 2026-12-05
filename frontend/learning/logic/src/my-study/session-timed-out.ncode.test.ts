@@ -5,9 +5,8 @@ import { SessionTimedOutNotificationDef, StudyHubScreenDef } from '@u7-scl/ui';
 import { SessionTimedOutNotificationCode } from './session-timed-out.ncode';
 
 // Код уведомления студенту «Занятие закрыто»: итог, таймер и срок возврата — из
-// payload события, чтений нет. `returnMinutes` код считает сам: окно возврата
-// считается от автозакрытия, поэтому из `returnableUntil` вычитаются конец
-// занятия и таймер (константу домена код не импортирует). Ссылка — хаб потока.
+// payload события, чтений нет. `returnMinutes` — готовое `returnWindowMinutes`
+// payload: правило срока возврата знает домен. Ссылка — хаб потока.
 
 const STREAM = '00000000-0000-4000-8000-0000000b0001';
 const STUDENT = '00000000-0000-4000-8000-0000000e1001';
@@ -25,12 +24,13 @@ const payloadOf = (idleMinutes: number, windowMinutes: number) => ({
   steps: 4,
   idleMinutes,
   returnableUntil: ENDED_AT + (idleMinutes + windowMinutes) * MINUTE,
+  returnWindowMinutes: windowMinutes,
 });
 
 const code = new SessionTimedOutNotificationCode();
 
 describe('sessionTimedOut — данные', () => {
-  test('итог, таймер и окно возврата из payload: returnMinutes = (returnableUntil − endedAt) − idleMinutes = 180, чтений нет', async () => {
+  test('итог, таймер и окно возврата из payload: returnMinutes = returnWindowMinutes = 180, чтений нет', async () => {
     const stub = new ReadStub();
 
     const result = await code.load({

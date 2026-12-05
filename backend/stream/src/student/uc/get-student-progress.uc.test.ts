@@ -145,8 +145,9 @@ describe('GetStudentProgressUc — отставание в card', () => {
   });
 });
 
-// Окно возврата на «сейчас»: `session` записи — на `this.now()`,
-// `returnableUntil` только до срока (граница включительно), и с потоком, и без него.
+// Окно возврата на «сейчас»: `session` записи — на `this.now()`. Здесь — только
+// транзит времени в обеих ветвях ответа (с потоком и без); правило срока и его
+// граница — у `StudentAr.viewAt` (student.ar.test.ts).
 
 describe('GetStudentProgressUc — окно возврата на «сейчас»', () => {
   const LAST = T0 + 10 * MINUTE;
@@ -166,15 +167,7 @@ describe('GetStudentProgressUc — окно возврата на «сейчас
     return expectOk(await ask()).student.session;
   };
 
-  it('срок не истёк: returnableUntil в session записи', async () => {
-    expect((await sessionAt(UNTIL - 1)).returnableUntil).toBe(UNTIL);
-  });
-
-  it('граница срока включительно: в момент returnableUntil окно открыто', async () => {
-    expect((await sessionAt(UNTIL)).returnableUntil).toBe(UNTIL);
-  });
-
-  it('срок истёк: returnableUntil нет, итог last остаётся', async () => {
+  it('срок истёк (поток есть) — returnableUntil нет', async () => {
     const session = await sessionAt(UNTIL + 1);
 
     expect('returnableUntil' in session).toBe(false);

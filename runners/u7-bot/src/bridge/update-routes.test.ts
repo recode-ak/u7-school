@@ -170,6 +170,16 @@ describe('UpdateRoutes.owner: /study', () => {
     }
   });
 
+  test('/study в группе — старому: команда точки работает в личном чате', () => {
+    const routes = routesWith(MENU);
+
+    for (const text of ['/study', '/study@u7_bot']) {
+      expect(routes.owner(updates.groupText(GROUP, PERSON, text))).toBe(
+        'legacy',
+      );
+    }
+  });
+
   test('имя команды сверяется целиком: /studyx — старому', () => {
     expect(routesWith(MENU).owner(updates.text(PERSON, '/studyx'))).toBe(
       'legacy',

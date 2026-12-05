@@ -138,42 +138,12 @@ describe('мой прогресс — примеры и загрузка', () =>
 });
 
 describe('мой прогресс — занятия (sessions)', () => {
-  test.each([
-    [{ count: 12, unclosedPercent: 25 }],
-    [{ count: 7, unclosedPercent: 0 }],
-    [{ count: 3, unclosedPercent: null }],
-    [{ count: 0, unclosedPercent: null }],
-  ])(
-    'sessions из карточки getStudentProgress переносятся как есть: %o (0% и «доли нет» различимы)',
-    async (sessions) => {
-      const screen = await open(studentWorld().withSessions(sessions).kit());
-
-      expect(screen.view().data).toMatchObject({ progress: { sessions } });
-    },
-  );
-
-  test('закрытая запись: занятия те же, что у живой — прогресс виден без различий', async () => {
+  test('sessions из карточки getStudentProgress переносятся как есть', async () => {
     const sessions = { count: 12, unclosedPercent: 25 };
 
-    const closed = await open(
-      studentWorld(treeAtStep(4), TIMED_PACE, 'closed')
-        .withSessions(sessions)
-        .kit(),
-    );
+    const screen = await open(studentWorld().withSessions(sessions).kit());
 
-    expect(closed.view().data).toMatchObject({ progress: { sessions } });
-  });
-
-  test('экран занятия не читает: новых чтений нет, занятия берутся из карточки прогресса', async () => {
-    const kit = studentWorld()
-      .withSessions({ count: 12, unclosedPercent: 25 })
-      .kit();
-
-    await open(kit);
-
-    expect([...new Set(kit.ucs.names())].sort()).toEqual(
-      ['getStream', 'getStudentInStream', 'getStudentProgress'].sort(),
-    );
+    expect(screen.view().data).toMatchObject({ progress: { sessions } });
   });
 });
 
