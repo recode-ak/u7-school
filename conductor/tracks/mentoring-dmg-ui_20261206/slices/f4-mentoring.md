@@ -180,3 +180,11 @@ error нет. warning — 6, все TST-08/TST-09 (лишние и дублир�
 ## Данные — `dmg-data-keeper` (Sonnet, по коду и тестам)
 
 Миграции нет. Снимки `data/conversations/` и ссылки `data/links/` совместимы: экраны и их `params`/`data` те же, меняется цель вариантов (`to` вместо выхода) — после перезапуска старое нажатие даёт «Экран обновился.» (D-UI-46, `tests/data-capsule.test.ts`); вариант старого выхода в мосте — мягкий отказ без передачи (`legacy-exits.test.ts`). Откат: снимок с новым экраном `mentoring` у старого кода — «экран не восстановлен», вход в начало. Бэкап — по общему правилу выкатки.
+
+## Хвосты Ф4 (для `summary-tails.md`)
+
+- **Флап e2e `peer-review-bridge`** «хаб на две страницы … 6» — `JSON Parse error: Invalid number` при чтении `student.json-repo.ts:81` (2026-12-07, перед коммитом брифа Ф4); повтор зелёный. Ловушка K-20261205-o5zt говорит «атомарная запись внедрена (8cc24ff)» — значит, остался неатомарный писатель или гонка иного рода → проверить писателей `students.json` в e2e; кандидат в `conductor/debt/`.
+- **Листание страниц — 4 копии** (`mentor-streams`, `student-history`, `stream-students`, `review-hub`) → класс в `fe-app` (D-OS-8, D-OS-11) — в брифе Ф4б.
+- **Брифам UI:** доступ формулировать «нет `canManage`», роли — тестам Policy (ревью Ф4, сомнение 2) → строка в гайд брифа (`conductor/architecture/agents.md` или `token-economy.md`).
+- **TST-09 в третий раз** — кандидат в машинную проверку (тесты схемы `params` и состава в `*.ui-app.test.ts`).
+- **`legacy-exits.test.ts`:** нет кейсов ушедших выходов `streamModulePick`, `streamCreate`, `studyProgress/history` (та же ветка, `dmg-data-keeper`) — не добавлять (TST-08), записать «покрыто веткой».
