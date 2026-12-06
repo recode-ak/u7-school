@@ -14,6 +14,7 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
+import { StreamNextChosenScreenDef } from './stream-next-chosen.screen';
 import { STREAM_NEXT_TEXTS, StreamNextFields } from './stream-next-data';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
@@ -28,7 +29,8 @@ const REMOVAL_DAY = '2026-12-11';
  * `GetModulePlaceUcDef` и `GetModuleUcDef` (только у прошедшего), ссылка школы в
  * группу — из `GetGroupInviteUcDef` (после
  * выбора «дальше» или «повторить»); доступность действий экран из статуса не выводит, её
- * несут флаги данных (D-72). После выбора экран остаётся и перечитывает себя.
+ * несут флаги данных (D-72). Выбор ведёт на итог `streamNextChosen`: что
+ * записано и что дальше; отказ домена — экран остаётся и перечитывает себя.
  *
  * @see ../../../../../frontend/streams/logic/src/choose-next/stream-next.scode.test.ts
  */
@@ -56,6 +58,7 @@ export const StreamNextScreenDef = ScreenDef.define({
         'Записывает выбор «учиться дальше» — появится желание следующего модуля курса и приглашение при открытии набора; доступно только при итоге «пройден».',
       hint: 'Приглашение на следующий модуль курса — останешься в группе студентов',
       uc: SetNextPreferenceUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamNextChosenScreenDef],
     },
     wantsRepeat: {
       label: '🔁 Хочу повторить',
@@ -63,6 +66,7 @@ export const StreamNextScreenDef = ScreenDef.define({
         'Записывает выбор «повторить модуль» — появится желание этого модуля и приглашение при открытии набора; доступно после любого исхода завершённой записи.',
       hint: 'Приглашение в следующий поток этого модуля — останешься в группе студентов',
       uc: SetNextPreferenceUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamNextChosenScreenDef],
     },
     undecided: {
       label: '🤔 Пока не решил',
@@ -70,6 +74,7 @@ export const StreamNextScreenDef = ScreenDef.define({
         'Записывает выбор «пока не решил» — желание прошлого выбора отменяется; доступно после любого исхода завершённой записи.',
       hint: 'Останешься в группе, пока жива тема потока; приглашений не будет',
       uc: SetNextPreferenceUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamNextChosenScreenDef],
     },
     toStream: {
       label: 'К потоку',

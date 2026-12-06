@@ -1,6 +1,7 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewStreamStoryDef } from '../view-stream/view-stream.story';
 import { StreamNextScreenDef } from './stream-next.screen';
+import { StreamNextChosenScreenDef } from './stream-next-chosen.screen';
 // gen:imports
 
 /**
@@ -19,6 +20,7 @@ export const ChooseNextStoryDef = StoryDef.define({
   start: StreamNextScreenDef,
   screens: [
     StreamNextScreenDef,
+    StreamNextChosenScreenDef,
     // gen:screens
   ],
   outcomes: {},

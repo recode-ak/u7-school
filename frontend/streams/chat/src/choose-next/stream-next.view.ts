@@ -1,11 +1,7 @@
-import {
-  GROUP_INVITE_TEXTS,
-  STREAM_NEXT_TEXTS,
-  StreamNextScreenDef,
-} from '@u7-scl/ui';
+import { GROUP_INVITE_TEXTS, StreamNextScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { DayText } from '../shared/day-text';
+import { NextChoiceTexts } from './next-choice-texts';
 
 /**
  * «Что дальше?» в беседе: заголовок, строка про поток, одно пояснение по
@@ -53,7 +49,7 @@ type Data = NonNullable<DataOf<typeof StreamNextScreenDef>>;
 /**
  * Что ждёт после каждой кнопки выбора: пары «подпись кнопки — последствие»
  * в порядке кнопок. Только у завершившего; «дальше» — только у прошедшего.
- * Подписи — те же, что у действий экрана, тексты — `STREAM_NEXT_TEXTS`.
+ * Подписи — те же, что у действий экрана, последствия — `NextChoiceTexts`.
  */
 class StreamNextChoices {
   constructor(private readonly data: Data) {}
@@ -62,18 +58,13 @@ class StreamNextChoices {
     const { data } = this;
     if (!data.canChooseRepeat) return [];
     const { actions } = StreamNextScreenDef;
-    const texts = STREAM_NEXT_TEXTS.consequence;
-    const day =
-      data.topicRemovalDay === undefined
-        ? undefined
-        : DayText.format(data.topicRemovalDay);
-    const next = data.isLastModule
-      ? texts.lastModule
-      : texts.next(data.nextModuleTitle);
+    const texts = NextChoiceTexts.of(data);
     return [
-      ...(data.canChooseNext ? [[actions.wantsNext.label, next] as const] : []),
-      [actions.wantsRepeat.label, texts.repeat],
-      [actions.undecided.label, texts.undecided(day)],
+      ...(data.canChooseNext
+        ? [[actions.wantsNext.label, texts.consequence('wants_next')] as const]
+        : []),
+      [actions.wantsRepeat.label, texts.consequence('wants_repeat')],
+      [actions.undecided.label, texts.consequence('undecided')],
     ];
   }
 }

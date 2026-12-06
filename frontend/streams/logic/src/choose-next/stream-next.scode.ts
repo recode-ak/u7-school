@@ -1,9 +1,4 @@
 import {
-  GetModulePlaceUcDef,
-  GetModuleUcDef,
-} from '@u7-scl/domain/course/contract';
-import {
-  GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   type ModuleOutcome,
@@ -13,6 +8,7 @@ import {
 import {
   STREAM_NEXT_TEXTS,
   StreamCardScreenDef,
+  StreamNextChosenScreenDef,
   StreamNextScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -26,6 +22,7 @@ import {
   type Transition,
 } from 'dmg-ui';
 import type { StreamsSubject } from '../shared/streams-subject';
+import { NextChoiceReads } from './next-choice-reads';
 
 type Next = typeof StreamNextScreenDef;
 
@@ -54,7 +51,10 @@ const stay = ({
   readonly params: { readonly streamId: string };
 }): Transition => StreamNextScreenDef.at({ streamId: params.streamId });
 
-/** Шаг выбора: литерал ставит код, человек его не вводит. */
+/**
+ * Шаг выбора: литерал ставит код, человек его не вводит. Записанный выбор —
+ * итог `streamNextChosen`, отказ домена — тот же адрес, экран перечитан.
+ */
 const choose = (preference: Preference) => ({
   command: ({
     params,
@@ -64,7 +64,11 @@ const choose = (preference: Preference) => ({
     streamId: params.streamId,
     preference,
   }),
-  done: stay,
+  done: ({
+    params,
+  }: {
+    readonly params: { readonly streamId: string };
+  }): Transition => StreamNextChosenScreenDef.at({ streamId: params.streamId }),
   caught: stay,
 });
 
@@ -75,8 +79,8 @@ const choose = (preference: Preference) => ({
  * флагов данных, которые `load` выставляет по исходу (D-72): «дальше» — у
  * прошедшего, «повторить» и «не решил» — у любого завершившего. Подпись
  * исхода — из таблицы трёх итогов, у завершённой записи она есть
- * всегда. Отказ
- * домена из-за сменившегося исхода перехватывается и перечитывает экран.
+ * всегда. Выбор ведёт на итог `streamNextChosen`; отказ домена из-за
+ * сменившегося исхода перехватывается и перечитывает экран.
  * Ссылка школы в группу студентов (`GetGroupInviteUcDef`) — только после
  * выбора «дальше» или «повторить».
  *
@@ -136,17 +140,18 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
     };
 
     if (outcome !== undefined && student !== undefined) {
+      const reads = new NextChoiceReads(read);
       const preference = student.completionDetails?.nextPreference;
       // Вход в группу — после выбора «дальше» или «повторить»; ссылку отдаёт домен при основании
       const groupInviteUrl =
         preference === 'wants_next' || preference === 'wants_repeat'
-          ? await this.inviteUrl(read)
+          ? await reads.inviteUrl()
           : undefined;
       const { topicRemovalDay } = stream.value;
       return ok({
         streamTitle,
         choiceNoteLabel: CHOICE_NOTES[outcome],
-        ...(advanced ? await this.nextModule(read, stream.value.moduleId) : {}),
+        ...(advanced ? await reads.nextModule(stream.value.moduleId) : {}),
         ...(topicRemovalDay === undefined ? {} : { topicRemovalDay }),
         ...(preference === undefined
           ? {}
@@ -160,31 +165,6 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
       noteLabel: StreamNextScreenCode.noteFor(category),
       ...flags,
     });
-  }
-
-  /**
-   * Следующий модуль курса для «дальше»: название — на него придёт
-   * приглашение, или признак последнего модуля. Отказ чтения — ни того, ни
-   * другого: строка «дальше» говорит о следующем модуле без названия.
-   */
-  private async nextModule(
-    read: LoadContext<Next, StreamsSubject>['read'],
-    moduleId: string,
-  ): Promise<{ nextModuleTitle?: string; isLastModule?: true }> {
-    const place = await read(GetModulePlaceUcDef, { moduleId });
-    if (!place.ok) return {};
-    const nextModuleId = place.value?.nextModuleId;
-    if (nextModuleId === undefined) return { isLastModule: true };
-    const next = await read(GetModuleUcDef, { moduleId: nextModuleId });
-    return next.ok ? { nextModuleTitle: next.value.title } : {};
-  }
-
-  /** Ссылка школы в группу студентов; отказ чтения — как «ссылки нет». */
-  private async inviteUrl(
-    read: LoadContext<Next, StreamsSubject>['read'],
-  ): Promise<string | undefined> {
-    const invite = await read(GetGroupInviteUcDef, {});
-    return invite.ok ? invite.value.inviteUrl : undefined;
   }
 
   /** Строка-причина, почему выбирать нечего: запись не завершена, снята или её нет. */

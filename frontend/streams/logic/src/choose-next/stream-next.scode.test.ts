@@ -23,7 +23,8 @@ import {
 // «Дальше» — только у прошедшего (`advanced`), «повторить» и «не решил» — у
 // любого из трёх исходов (`advanced`, `not_advanced`, `unfinished`); подпись
 // исхода — своя у каждого; вне завершения действий нет. Команда шлёт литерал выбора,
-// `done` оставляет на том же адресе и перечитывает. Правила самого выбора —
+// `done` ведёт на итог выбора `streamNextChosen`; отказ домена — тот же адрес,
+// экран перечитан. Правила самого выбора —
 // в `StudentAr.choosePreference`; тексты вида — в `stream-next.view.test.ts`.
 
 const trace = requestTrace('r-act');
@@ -302,14 +303,16 @@ describe('«Что дальше?» — «👥 Войти в группу»', () 
     expect(JSON.stringify(screen.view())).not.toContain(INVITE);
   });
 
-  test('выбор «дальше» нажат на экране: после перечитывания groupInviteUrl появляется', async () => {
+  test('выбор «дальше» сделан: при новом открытии groupInviteUrl есть', async () => {
     const kit = world('advanced').withGroupInvite(INVITE).kit();
     const screen = await open(kit);
     expect(hasInvite(screen)).toBe(false);
 
     await screen.act({ action: 'wantsNext', revision: 1, trace });
 
-    expect(screen.view().data).toMatchObject({ groupInviteUrl: INVITE });
+    expect((await open(kit)).view().data).toMatchObject({
+      groupInviteUrl: INVITE,
+    });
   });
 });
 
@@ -376,7 +379,7 @@ describe('«Что дальше?» — выбор', () => {
     ['wantsRepeat', 'wants_repeat', 'Хочу повторить'],
     ['undecided', 'undecided', 'Пока не решил'],
   ] as const)(
-    '«%s» — setNextPreference с потоком и литералом %s без ввода человека, экран остаётся и показывает «%s»',
+    '«%s» — setNextPreference с потоком и литералом %s без ввода человека, переход на итог выбора; «Что дальше?» потом показывает «%s»',
     async (action, preference, label) => {
       // Начало — другой выбор, чтобы строка выбора заметно сменилась.
       const start = preference === 'undecided' ? 'wants_next' : 'undecided';
@@ -385,12 +388,15 @@ describe('«Что дальше?» — выбор', () => {
 
       const outcome = await screen.act({ action, revision: 1, trace });
 
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+      expect(outcome).toEqual(
+        movedTo('streamNextChosen', { streamId: STREAM }),
+      );
       expect(
         callsOf(kit, 'setNextPreference').map((call) => call.input),
       ).toEqual([{ streamId: STREAM, preference }]);
-      expect(screen.view().data).toMatchObject({ preferenceLabel: label });
-      expect(callsOf(kit, 'getStudentInStream')).toHaveLength(2);
+      expect((await open(kit)).view().data).toMatchObject({
+        preferenceLabel: label,
+      });
     },
   );
 
@@ -406,21 +412,24 @@ describe('«Что дальше?» — выбор', () => {
         trace,
       });
 
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(screen.view().data).toMatchObject({
+      expect(outcome).toEqual(
+        movedTo('streamNextChosen', { streamId: STREAM }),
+      );
+      const reopened = await open(kit);
+      expect(reopened.view().data).toMatchObject({
         preferenceLabel: 'Хочу повторить',
         canChooseNext: false,
       });
       expect(
         callsOf(kit, 'setNextPreference').map((call) => call.input),
       ).toEqual([{ streamId: STREAM, preference: 'wants_repeat' }]);
-      expect(actionOf(screen, 'wantsNext')?.availability).toMatchObject({
+      expect(actionOf(reopened, 'wantsNext')?.availability).toMatchObject({
         kind: 'disabled',
       });
     },
   );
 
-  test('повторное нажатие того же выбора — тот же экран, строка выбора прежняя', async () => {
+  test('повторное нажатие того же выбора — тоже итог выбора, строка выбора прежняя', async () => {
     const kit = world('advanced', 'wants_repeat').kit();
     const screen = await open(kit);
 
@@ -430,22 +439,22 @@ describe('«Что дальше?» — выбор', () => {
       trace,
     });
 
-    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-    expect(screen.view().data).toMatchObject({
+    expect(outcome).toEqual(movedTo('streamNextChosen', { streamId: STREAM }));
+    expect((await open(kit)).view().data).toMatchObject({
       preferenceLabel: 'Хочу повторить',
     });
   });
 
   test('смена выбора: «повторить», затем «не решил» — строка выбора обновляется каждый раз', async () => {
-    const screen = await open(world('advanced').kit());
+    const kit = world('advanced').kit();
 
-    await screen.act({ action: 'wantsRepeat', revision: 1, trace });
-    expect(screen.view().data).toMatchObject({
+    await (await open(kit)).act({ action: 'wantsRepeat', revision: 1, trace });
+    expect((await open(kit)).view().data).toMatchObject({
       preferenceLabel: 'Хочу повторить',
     });
 
-    await screen.act({ action: 'undecided', revision: 2, trace });
-    expect(screen.view().data).toMatchObject({
+    await (await open(kit)).act({ action: 'undecided', revision: 1, trace });
+    expect((await open(kit)).view().data).toMatchObject({
       preferenceLabel: 'Пока не решил',
     });
   });

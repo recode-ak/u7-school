@@ -17,6 +17,7 @@ import {
   StreamEnrollScreenDef,
   StreamLeftScreenDef,
   StreamModulePickScreenDef,
+  StreamNextChosenScreenDef,
   StreamNextScreenDef,
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
@@ -238,6 +239,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./view-stream/stream-edit.scode')
         ).StreamEditScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamNextChosenScreenDef,
+      async () =>
+        new (
+          await import('./choose-next/stream-next-chosen.scode')
+        ).StreamNextChosenScreenCode(),
     ),
     // gen:codes
   ]);

@@ -3,6 +3,7 @@ import { BrowseStreamsStoryDef } from './browse-streams/browse-streams.story';
 import { StreamCatalogScreenDef } from './browse-streams/stream-catalog.screen';
 import { ChooseNextStoryDef } from './choose-next/choose-next.story';
 import { StreamNextScreenDef } from './choose-next/stream-next.screen';
+import { StreamNextChosenScreenDef } from './choose-next/stream-next-chosen.screen';
 import { StudyOutcomeNotificationDef } from './choose-next/study-outcome.notification';
 import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
 import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
@@ -60,6 +61,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     GroupOutsidersScreenDef,
     AlumniReviewScreenDef,
     StreamEditScreenDef,
+    StreamNextChosenScreenDef,
     // gen:screens
   ],
   stories: [

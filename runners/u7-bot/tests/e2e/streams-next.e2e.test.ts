@@ -50,6 +50,7 @@ const WANTS_REPEAT = '🔁 Хочу повторить';
 const UNDECIDED = '🤔 Пока не решил';
 const WANTS_NEXT = '🎯 Хочу учиться дальше';
 const TO_STREAM = 'К потоку';
+const CHOSEN_TO_STREAM = '📋 К потоку';
 
 /** Мир `core-education` плюс живые записи Марины и Новобранца в потоке 1. */
 const NEXT_WORLD: WorldDefinition = {
@@ -180,15 +181,18 @@ describe('E2E: «Что дальше?» выпускника (беседа)', ()
     expect(labelsOfLast(rookie)).not.toContain(WHAT_NEXT);
   });
 
-  test('«🔁 Хочу повторить» записан и подтверждён строкой; «К потоку» возвращает на карточку; при уходе по другой записи Марина остаётся в группе студентов', async () => {
+  test('«🔁 Хочу повторить» записан — экран итога: выбор и что дальше, без «Назад»; «📋 К потоку» возвращает на карточку; при уходе по другой записи Марина остаётся в группе студентов', async () => {
     await openNext(marina);
 
     await marina.press(WANTS_REPEAT);
 
-    expect(marina.last().text).toContain('Твой выбор: «Хочу повторить».');
+    expect(marina.last().text).toContain('✅ Выбор записан');
+    expect(marina.last().text).toContain('Твой выбор: «Хочу повторить»');
+    expect(marina.last().text).toContain('Что дальше:');
+    expect(labelsOfLast(marina)).not.toContain('Назад');
     expect(await nextOf(world, MARINA_TG)).toBe('wants_repeat');
 
-    await marina.press(TO_STREAM);
+    await marina.press(CHOSEN_TO_STREAM);
     expect(marina.last().text).toContain(ACTIVE_TITLE);
 
     await leave(MARINA_TG, MARINA_LIVE);
@@ -203,9 +207,10 @@ describe('E2E: «Что дальше?» выпускника (беседа)', ()
     await openNext(marina);
 
     await marina.press(WANTS_REPEAT);
+    await openNext(marina);
     await marina.press(UNDECIDED);
 
-    expect(marina.last().text).toContain('Твой выбор: «Пока не решил».');
+    expect(marina.last().text).toContain('Твой выбор: «Пока не решил»');
     expect(await nextOf(world, MARINA_TG)).toBe('undecided');
 
     await controlExclusion();
@@ -291,6 +296,7 @@ describe('E2E: «Что дальше?» выпускника (беседа)', ()
       { kind: 'module', moduleId: ACTIVE_MODULE },
     ]);
 
+    await openNext(marina);
     await marina.press(UNDECIDED);
     await waitUntil(async () => (await activeWishes(MARINA_TG)).length === 0);
 

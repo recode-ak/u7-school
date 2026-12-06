@@ -74,6 +74,7 @@ export { BrowseStreamsStoryDef } from './streams/browse-streams/browse-streams.s
 export { StreamCatalogScreenDef } from './streams/browse-streams/stream-catalog.screen';
 export { ChooseNextStoryDef } from './streams/choose-next/choose-next.story';
 export { StreamNextScreenDef } from './streams/choose-next/stream-next.screen';
+export { StreamNextChosenScreenDef } from './streams/choose-next/stream-next-chosen.screen';
 export { STREAM_NEXT_TEXTS } from './streams/choose-next/stream-next-data';
 export { StudyOutcomeNotificationDef } from './streams/choose-next/study-outcome.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
