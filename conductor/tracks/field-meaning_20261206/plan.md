@@ -72,7 +72,7 @@
 
 - [x] Task: Документы проекта (`documentarian` Sonnet, сверка Opus) — `conductor/architecture/` (фронт, решения проекта, если есть), `docs/`; п. 14 в `queue.md` и строка `roadmap.md` — закрыть ссылкой на итог; `controllers-transition.md` — «форма по схеме → `mentor`» снять — `df9ee30`; ссылки на итог ведут в `tracks/` — при архивации перевести на `archive/`
 - [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph` (узлы и рёбра); ручная проверка на тестовом мире — мастер потока, правка потока, запись в поток, отзыв; кейсы — в `release-check.md` — `5ec82a0`: 6306 pass / 0 fail (база 6291), граф 512/855
-- [ ] Task: `summary.md` (Opus) — «было → стало», TST-08, расход моделей, решения без ответа; архив по [workflow.md](../../workflow.md)
+- [x] Task: `summary.md` (Opus) — «было → стало», TST-08, расход моделей, решения без ответа; архив по [workflow.md](../../workflow.md) — `b579e64`; хвосты — `summary-tails.md` (13, `dmg-core` `9d9f500`); архив — после контрольной точки
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Документы и итог' (Protocol in workflow.md)
 
 **Приёмка:** критерий 4 spec; число узлов и рёбер графа совпадает с базовой линией; `docs --check` чист; трек в архиве, следующий в очереди — `mentor`.
