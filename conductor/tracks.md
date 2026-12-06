@@ -10,6 +10,11 @@
 ---
 
 
+- [?] **Кандидат: главное меню и `/start` на `dmg-ui` — меню собирает приложение UI, мост-контроллеры перестают давать кнопки; после `mentoring`**
+*Заготовка: [./roadmap/main-menu-dmg-ui.md](./roadmap/main-menu-dmg-ui.md)*
+
+---
+
 - [?] **Кандидат: переход контроллеров на `dmg-ui` — `courses` → `peer-review` → `streams` → `learning`, затем `mentor`; трек на контроллер, после вехи `school`**
 *Заготовка: [./roadmap/controllers-transition.md](./roadmap/controllers-transition.md)*
 
@@ -42,3 +47,8 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [./roadmap/ui-screen-logic.md](./roadmap/ui-screen-logic.md)*
+
+---
+
+- [ ] **Track: Хаб ментора на `dmg-ui` — модуль UI `mentoring` («🛠️ Менторинг»): мои потоки, итог и снятие, история шагов; прогресс студента — один экран; удаление старого `mentor`**
+*Link: [./tracks/mentoring-dmg-ui_20261206/](./tracks/mentoring-dmg-ui_20261206/)*

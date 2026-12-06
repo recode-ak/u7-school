@@ -2,7 +2,7 @@
 
 **Назначение:** порядок перехода оставшихся контроллеров бота после вехи `school` и что обязана учесть spec каждого. Контроллеры идут после треков сторис: образец — `school` на новой форме сторис ([итог](../archive/school-stories-form_20261121/summary.md)). Этап 3, п. 2 [roadmap.md](../roadmap.md). Образец — веха `school`: [ui/controller-to-dmg-ui.md](../architecture/ui/controller-to-dmg-ui.md) и итог трека `dmg-ui-school` (`summary.md`).
 
-> Статус: **в работе** — переведены `courses`, `peer-review`, `streams`, `learning`; последним остаётся `mentor`. Один контроллер — один трек. Размеры — строки кода без тестов на 2026-11-18.
+> Статус: **в работе** — переведены `courses`, `peer-review`, `streams`, `learning`; последним остаётся `mentor` — трек `mentoring-dmg-ui` ([spec](../tracks/mentoring-dmg-ui_20261206/spec.md)). Один контроллер — один трек. Размеры — строки кода без тестов на 2026-11-18.
 
 ---
 
@@ -15,7 +15,7 @@
 | 3 | `streams` | 2417 | каталог потоков, карточка потока, неактивность, группа студентов | **переведён** — трек `streams-dmg-ui` (2026-11-29, [итог](../archive/streams-dmg-ui_20261127/summary.md)): модуль UI `streams`, мост-контроллер `stream` (старые коды ведут на ближайший экран, ничего не исполняют), общий код фронта — `@u7-scl/fe-app`; старый `StreamsController` и `ViewStreamStory` удалены |
 | 4 | `learning` | 1671 | хаб, дерево уроков, шаг, прогресс | **переведён** — трек `learning-dmg-ui` (2026-12-04, [spec](../archive/learning-dmg-ui_20261204/spec.md)): модуль UI `learning` (программа модуля для любого читателя и учёба студента), мост-контроллер `learning` (старые коды ведут на ближайший экран, ничего не исполняют), старый `LearningController`, `legacy-ui/content-nav` и `ui-spec.md` удалены |
 
-Смысл поля в `dmg-core` готов (трек `field-meaning`, 2026-12-06, [итог](../archive/field-meaning_20261206/summary.md)); дальше — `mentor` (2093) последним. `questionnaire` (1316) не переводится — его заменяет трек «анкета заново» ([questionnaire-redesign.md](./questionnaire-redesign.md)).
+Смысл поля в `dmg-core` готов (трек `field-meaning`, 2026-12-06, [итог](../archive/field-meaning_20261206/summary.md)); дальше — `mentor` (2093) последним, трек `mentoring-dmg-ui` (2026-12-06); главное меню и `/start` — отдельным треком ([main-menu-dmg-ui.md](./main-menu-dmg-ui.md)). `questionnaire` (1316) не переводится — его заменяет трек «анкета заново» ([questionnaire-redesign.md](./questionnaire-redesign.md)).
 
 ## 2. Что учесть в spec каждого
 

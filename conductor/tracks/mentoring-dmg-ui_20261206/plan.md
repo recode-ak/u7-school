@@ -1,6 +1,6 @@
 # План: `mentoring-dmg-ui_20261206` — хаб ментора на `dmg-ui`, последний контроллер бота
 
-> **Черновик** (`dmg-tech-lead`, Sonnet, 2026-12-06, ветка `mentor-prep`). Приёмка плана — Opus; трек стартует после `field-meaning` (п. 14 очереди).
+> Черновик — `dmg-tech-lead` (Sonnet), приёмка — Opus, 2026-12-06; подготовлен параллельно с `field-meaning` (ветка `mentor-prep`).
 
 [Spec](./spec.md). Процесс — [workflow.md](../../workflow.md), роли — [agents.md](../../architecture/agents.md), режимы — [phase-modes.md](../../architecture/phase-modes.md), DeepSeek — [deepseek.md](../../architecture/deepseek.md), токены — [token-economy.md](../../architecture/token-economy.md), перевод контроллера — [ui/controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md). Образец объёма — `learning-dmg-ui` ([spec](../../archive/learning-dmg-ui_20261204/spec.md), [итог](../../archive/learning-dmg-ui_20261204/summary.md)). Гейт фазы — `bun run check`, `arch:check`, `dmg:check`, `graph` без нарушений. Коммиты — только файлы трека. Пакеты — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0`; правок пакетов план не предполагает (если бриф Ф2 найдёт нужду — эскалация, [platform-edit.md](../../architecture/platform-edit.md)).
 

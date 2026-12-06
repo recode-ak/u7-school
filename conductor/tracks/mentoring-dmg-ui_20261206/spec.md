@@ -1,7 +1,5 @@
 # Spec: `mentoring-dmg-ui` — хаб ментора на `dmg-ui`, последний контроллер бота
 
-> **Черновик** (ветка `mentor-prep`, 2026-12-06). Трек ещё не создан: его создаёт `/conductor:newtrack` после завершения `field-meaning` (п. 14 [очереди](../../queue.md)). Тогда же — запись в `tracks.md`, `queue.md` и дата в имени папки.
-
 ## Обзор
 
 П. 15 [очереди](../../queue.md), заготовка [controllers-transition.md](../../roadmap/controllers-transition.md) §2, хвосты — [deferred-features.md](../../roadmap/deferred-features.md) §3. Образец — `learning-dmg-ui` ([spec](../../archive/learning-dmg-ui_20261204/spec.md), [итог](../../archive/learning-dmg-ui_20261204/summary.md)). Пакеты на старте — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0` (после трека `field-meaning`).
