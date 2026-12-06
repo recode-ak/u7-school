@@ -34,6 +34,7 @@ const END = '⏹ Завершить занятие';
 const RETURN = '↩️ Я занимался — вернуть';
 const HUB = '🎓 Моя учёба';
 const CONTINUE_REPLY = '▶️ Занятие продолжается. Таймер начался заново.';
+const END_REPLY = '⏹ Занятие завершено. Итог — в «🎓 Моя учёба».';
 const RETURN_REPLY =
   '↩️ Занятие возвращено: перерыв засчитан. Таймер начался заново.';
 
@@ -83,6 +84,16 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
   };
 
   /** Занятие записи Андрея глазами ментора. */
+  /** Сообщение Андрея по id — после правки на месте. */
+  const lineById = (messageId: number): BotChatLine => {
+    const line = world
+      .person(ANDREY_TG)
+      .lines()
+      .find((candidate) => candidate.message_id === messageId);
+    if (line === undefined) throw new Error(`нет сообщения ${messageId}`);
+    return line;
+  };
+
   const sessionOf = async () => {
     const mentor = await world.app.userByTelegramId(MENTOR_TG);
     return expectOk(
@@ -118,9 +129,8 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
     );
   });
 
-  test('одно нажатие «Продолжаю»: ответ-тост, сообщение не меняется, таймер заново', async () => {
+  test('одно нажатие «Продолжаю»: ответ-тост, напоминание сменилось ответом без кнопок (D-UI-150), таймер заново', async () => {
     const reminder = await remind();
-    const textBefore = reminder.text;
     const continuedAt = clock().now();
 
     await world
@@ -128,14 +138,25 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
       .tap(buttonData(reminder, CONTINUE), reminder.message_id);
 
     expect(world.lastAnswer()).toBe(CONTINUE_REPLY);
-    const after = world
-      .person(ANDREY_TG)
-      .lines()
-      .find((line) => line.message_id === reminder.message_id);
-    expect(after?.text).toBe(textBefore);
-    expect(labelsOf(after as BotChatLine)).toContain(CONTINUE);
+    const after = lineById(reminder.message_id);
+    expect(after.text).toBe(CONTINUE_REPLY);
+    expect(labelsOf(after)).toEqual([]);
     expect((await sessionOf()).open?.lastActionAt).toBe(continuedAt);
     expect((await sessionOf()).open?.startedAt).toBe(startedAt);
+  });
+
+  test('«Завершить занятие» из напоминания: занятие закрыто, напоминание сменилось ответом без кнопок', async () => {
+    const reminder = await remind();
+
+    await world
+      .person(ANDREY_TG)
+      .tap(buttonData(reminder, END), reminder.message_id);
+
+    expect(world.lastAnswer()).toBe(END_REPLY);
+    const after = lineById(reminder.message_id);
+    expect(after.text).toBe(END_REPLY);
+    expect(labelsOf(after)).toEqual([]);
+    expect((await sessionOf()).open).toBeUndefined();
   });
 
   test('занятие закрыто таймером: «Вернуть» — одно нажатие, занятие открыто, помечено возвращённым', async () => {
@@ -193,6 +214,10 @@ describe('E2E: уведомления занятия (BridgeWorld, часы ми
       .tap(buttonData(reminder, END), reminder.message_id);
 
     expect(world.lastAnswer()).toBe(StudentErrors.SESSION_NOT_OPEN.label);
+    // Отказ ожидаемый (catches): напоминание закрыто текстом отказа.
+    const after = lineById(reminder.message_id);
+    expect(after.text).toBe(StudentErrors.SESSION_NOT_OPEN.label);
+    expect(labelsOf(after)).toEqual([]);
   });
 
   test('чужая кнопка: человек, не получатель уведомления, занятие не продлевает', async () => {
