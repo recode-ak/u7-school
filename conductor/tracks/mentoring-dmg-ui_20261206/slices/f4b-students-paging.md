@@ -184,3 +184,57 @@ UI-01…UI-07, UI-11, UI-24, UI-35, UI-36, UI-37, UI-38 (строка-кнопк
 2. **Слова канала в `fe-app`** — принято (решение 6): прецедент `RowLabel`, новый пакет ради двух классов — нет; оговорка в `frontend.md`.
 3. **Причина ухода** — вопрос Нурболату (herald `q_4slxlhuuqo`): A — всем мягко, B — только `canManage`, C — не показывать. Рекомендован A (данные публичны по умолчанию; значок 🚫 и так виден всем; «не обеднять»). **Решено: A** (по таймауту, 2026-12-07; переиграть — одна правка `StudyStatusLines` и снимков). Затрагивает `StudyStatusLines` (общая строка статуса — и на `studyProgress`), данные — `StudentView.outcome.signs`, домен не меняется.
    Шаг: red — тесты строки статуса выбывшего по признаку причины (три варианта + «🚪 Ушёл из потока», если причины нет) в тесте `StudyStatusLines`; автор — правка `StudyStatusLines` (после переноса в `fe-app`) и чтение признака из данных `studyProgress`/карточки; снимки `studyProgress` с выбывшим меняются ожидаемо.
+
+## Подготовка (flash, `migrator`)
+
+- **`md-F4b-prep1` — `PageWindow`** [50e2b33] ($0.042, 32 хода): класс и тест в `fe-app` (тип `PageWindowData<T>`), четыре экрана на нём. Удалены тесты границ окна (покрыто `page-window.test.ts`): `mentor-streams` — «вторая страница — 9…16; последняя — остаток», «номер за концом — последняя страница»; `student-history` — те же два; `review-hub` — «страница за концом — последняя», «пять карточек ровно — одна страница» (размер 5 держат тесты «страница 0/1 из семи»). Тестов 683 → 685 в затронутых пакетах.
+- **`md-F4b-prep2` — перенос классов** [e9e446c] ($0.024, 25 ходов): `StudyRecordStates`, `StudyStatus`, `StudyStatusLines`, `ProgressBar` → `fe-app` (`R100`), `fe-learning-chat` + `@u7-scl/fe-app`; тестов 569 = 569. Сомнение: одноимённый `StudyStatusData` в `study-status.ts` и `study-status-lines.ts` — наружу отданы только классы; при внешнем потребителе типов — переименовать один.
+
+## Red — отчёт `dmg-test-designer` (Sonnet `high`, ≈258k, 13 мин)
+
+Файлы: `stream-students.scode.test.ts` (переписан), `stream-compare.scode.test.ts` (новый), `shared/student-sort.test.ts`, `stream-students.view.test.ts`, `stream-compare.view.test.ts`, `streams-students-world.test-kit.ts` (расширен: `getStudentProgress` по записи, `withStudents`, `withoutProgressCalc`), `student-outcome.scode.test.ts` (по месту), `frontend/app/src/study-status-lines.test.ts` (новый), e2e `streams-catalog`, `mentor-management`, `mentoring`. TST-09 и ARC-12 соблюдены.
+
+**Ожидается от автора (имена из тестов):**
+- Карточка: данные `streamTitle`, `summary`, `student?`, `place?`; `student` — `studentId`, `name`, `mark`, `state`, `status?`, `lastActivity?`, `signs`, `module`/`projects` `{completed,total}`, `currentProject? {title,completed,total}`, `currentLesson? {title}`, `medianMinutes?`, `category? {emoji,name}`. Действия `prev`, `next`, `progress`, `result`, `history`, `compare`, `showLeft`, `hideLeft`, `toStream`. Запись без расчётов → `STREAM_NOT_FOUND` (как `ProgressSource`).
+- Сравнение: адрес `{streamId, sort?: 'standing'|'progress'|'activity', showLeft?, page?}` («по состоянию» — адрес без `sort`); действия `sortStanding`, `sortProgress`, `sortActivity`, `prev`, `next`, `showLeft`, `hideLeft`, `toStudents`; данные `streamTitle`, `summary`, `sort`, `students: {label, note?}[]`, `legend`, `page`, `pages`; `note` — `{kind:'pause', days}` (`Math.round(часы/24)`) | `{kind:'awaitsOutcome'}`.
+- `StudentSort.of(rows, sort)` — стабильно, вход не меняется.
+- `StudyStatusLines.of(state, status, lastActivity, signs?)`: приоритет `never_started` → `left_voluntarily` → `removed_by_mentor` → «Ушёл из потока».
+
+**TST-08:** удалены «список публичен» (мир не моделирует актора — тест не мог упасть; различие держит `canManage` в таблице кнопок), «строка → прогресс» (scode и e2e — строки-кнопки нет, переход `progress` карточки); остальное перенесено или переписано по таблице брифа.
+
+**Решения оркестратора по сомнениям red:**
+1. **После итога — следующий студент, а не тот же.** Домен ставит завершивших в конец: «итог → та же карточка → След.» вёл бы не к следующему ждущему. `studentOutcome` получает необязательный `nextStudentId` (сосед по карточке до итога); `result` карточки передаёт `place.nextId`; успех → карточка `nextStudentId`, без него — текущего; «⬅️ К студенту» — всегда текущий. Из «🏁» (через прогресс) соседа нет — карточка того же студента. Переиграть — убрать параметр, одна правка экрана итога и тестов.
+2. **Признаки ухода на `studyProgress`** — тесты scode и вида дописываются (общая строка статуса).
+
+Доработка red (≈23k сверх, 1.5 мин): `nextStudentId` в тестах итога, карточки и e2e `mentoring` (итог последнему — его карточка, «След.» нет); `withSigns` в `LearningWorld`, `signs` в данных и виде `studyProgress` (4 + 4 теста).
+
+## Отчёт автора (`dmg-ui-author` Sonnet, ≈200k, 9 мин)
+
+Red зелёные без правки тестов; `check` 6862 теста; `arch:check`, `dmg:check` чисто; граф 551/925 → 563/938. Файлы: описание карточки и `stream-compare.screen.ts` (11 и 8 примеров), `leads` двух сторис, адрес `studentOutcome` + `nextStudentId?`, `study-progress.screen.ts` (`student.signs`), код `streams` (карточка, сравнение, `StudentSort`), виды, `StudyStatusLines` (+ `signs?`), `studyProgress` передаёт признаки, preview — 19 примеров и снимки (`studyProgress` без изменений).
+
+Отклонения: `canManage` — поле данных карточки; `summary` сравнения — `{total, left}`; схема места объявлена локально (у `learning` своя копия, модули по общей схеме не связаны); `place` у единственного студента есть, «i/N» рисуется при `total > 1`; «**Проект «…»:** k/m»; сортировки — один ряд, страницы — рядом. Сомнения: два `StudyStatusData` в `fe-app`; «кандидат на снятие» остаётся только в экранах `remove-candidate`/`candidate-notice` (вне среза).
+
+## Ревью (`dmg-reviewer` Opus `high`, ≈200k, 5 мин)
+
+Поведение и безопасность адреса по брифу: решение 3 (а–д), чтения (критерий 2), «🎯 Итог» по `canManage` и не у выбывшего, `nextStudentId` (карточка сверяет его заново — чужую запись не прочитать), `PageWindow` на четырёх экранах, TST-09 и ARC-12 соблюдены; `check` 6872, `arch:check` 0, граф 563/938. Отклонения автора приняты (кроме `signs: []` во всех примерах `studyProgress`).
+
+- **error ×3 (TST-08):** тесты вызывающего повторяют правила вызываемых — сортировки в `stream-compare.scode.test.ts` (= `student-sort.test.ts`), значки/состояния/статусы в `stream-students.scode.test.ts` (у `StudyStatus` в `fe-app` своего теста нет), слова статуса и причины ухода в `stream-students.view.test.ts` (причины — в трёх местах). → `dmg-test-designer`: по одному случаю проводки, таблицы правил — в `study-status.test.ts` / `study-status-lines.test.ts` (переносом, вместе с дублями из `learning`).
+- **warn:** e2e сверх таблицы TST-08 (листание, сравнение, «итог последнему») — оставить одну проводку сравнения; «нет действия `open`» (не может упасть); `reread` с `nextStudentId` без теста; пример `paged` сравнения (3 строки на средней странице, худший случай CH-01 не покрыт); соседи в примерах карточки ссылаются на самого студента; у `studyProgress` нет выбывшего с причиной; свободные функции `addStudent`, `noteText` без обоснования.
+- **info:** `D-72` не в первом предложении JSDoc; `signs?` необязателен (новый вызывающий молча потеряет причину) → обязательный; тест «единственный студент» на данных, которых код не выдаёт; фикстура проверяет фикстуру; «отключённая сортировка не исполняется» (и `mentor-streams.scode.test.ts:306`) — проверка фреймворка; на пустой таблице видны сортировки.
+- **Решения оркестратора:** все `error`/`warn` и дешёвые `info` — правка в срезе (тесты — `dmg-test-designer`, затем код и примеры — `dmg-ui-author`); сортировки на пустой таблице скрыть. `showLeft` теряется на круге «карточка → итог → карточка» — оставить: «Итог» у выбывших скрыт, скрытый фильтром студент всё равно показывается. Граф «до» 551/925 — по отчёту Ф4 (не 551/938, опечатка вызова).
+- **Хвосты:** схема места — три локальные копии (`courses/shared` `PlaceFields`, `learning` `ProgramPlace`, `streams` карточка) → общий `PlaceFields` рядом с `ListPlace`/`PlaceData` — в долг; кандидат в машинную проверку — «тест отсутствия действия, которого нет в Def».
+
+## Правка ревью и итог (2026-12-07)
+
+- Тесты (`dmg-test-designer`, продолжение): дубли сведены к проводке; таблицы правил — `frontend/app/src/study-status.test.ts` (новый, 12), `study-status-lines.test.ts` (27); e2e — одна проводка сравнения; тест `reread` с `nextStudentId`; `signs` во всех вызовах явно.
+- Код и примеры (`dmg-ui-author`, продолжение): `signs` обязательный (`StudyStatusLines.of`, схема `studyProgress`); выбывшие примеры `studyProgress` с причиной; `paged` — 20 длинных строк с заметками и легендой из 8 значков; соседи в примерах согласованы; обоснование свободных функций; `D-72` из JSDoc убран; сортировки скрыты на пустой таблице.
+- Повторное ревью (Opus, ≈30k): `error`/`warn` закрыты. Осталось `info`: «сортировки скрыты на пустой таблице» держат только снимки `empty`/`allLeft` — без теста кода (хвост).
+- Коммит среза `bb0c11c`; `check` 6840 pass (6718 до фазы: +122 — карточка, сравнение, `StudentSort`, `PageWindow`, `study-status`), `arch:check`/`dmg:check` чисто, граф 563/938.
+
+## Хвосты Ф4б (для `summary-tails.md`)
+
+- **Схема места листания — три копии** (`courses/shared` `PlaceFields`, `learning` `ProgramPlace`, `streams` карточка студентов) → общая рядом с `ListPlace`/`PlaceData` — в долг.
+- **Тест «сортировки скрыты на пустой таблице»** (`stream-compare.scode.test.ts` «студентов нет»/«все выбыли») — одна строка, info повторного ревью.
+- **Машинная проверка:** «тест отсутствия действия, которого нет в Def» (`not.toContain('<имя>')`) — ловится статически; рядом с кандидатом TST-09 (Ф4).
+- **Два `StudyStatusData`** в `fe-app` (`study-status.ts`, `study-status-lines.ts`) — переименовать один при внешнем потребителе типов.
+- **`showLeft` теряется на круге «карточка → итог → карточка»** — оставлено (итог у выбывших скрыт).

@@ -90,16 +90,17 @@
 
 - [x] Task: Бриф Ф4б (`dmg-tech-lead`) — адрес карточки (поток + студент, не номер; `ListPlace`), состав блока студента (кратко, но не обеднённо — Р-22), кнопки по состоянию и зрителю (ментору «🎯 Итог» → `mentoring`, «📜 История шагов» — всем, «📊 Прогресс» → `studyProgress`), экран «📋 Сравнить всех» (таблица текстом, сортировка трёх видов, выбывшие, страницы), источник данных (пакетное чтение Ф1 + чтение текущего студента, без N+1), направление `streams` → `mentoring` (UI-37), судьба тестов и снимков Ф3, правка e2e Ф4 (путь до итога), коды моста для Ф5. **Критерий:** бриф принят [a6fbe7b]
     - Причина ухода выбывшего — всем, мягко (вопрос q_4slxlhuuqo, A по таймауту); возврат из «Итога» — карточка студентов (приёмка Opus)
-- [ ] Task: Red (`dmg-test-designer`) — листание, позиция, края, порядок Р-6, кнопки по состоянию и зрителю, выбывшие, сравнение (сортировки, страницы, выбывшие), число чтений. **Критерий:** red падают по существу
-- [ ] Task: Реализация — экраны (Sonnet), примеры и снимки (flash). **Критерий:** red зелёные, гейт зелёный, граф без нарушений
-- [ ] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет
+- [x] Task: Red (`dmg-test-designer`) — листание, позиция, края, порядок Р-6, кнопки по состоянию и зрителю, выбывшие, сравнение (сортировки, страницы, выбывшие), число чтений. **Критерий:** red падают по существу [bb0c11c]
+- [x] Task: Реализация — экраны (Sonnet), примеры и снимки (flash). **Критерий:** red зелёные, гейт зелёный, граф без нарушений [bb0c11c]
+    - Подготовка (flash): `PageWindow` [50e2b33], перенос `StudyRecordStates`/`StudyStatus`/`StudyStatusLines`/`ProgressBar` в `fe-app` [e9e446c]; примеры и снимки — Sonnet вместе с экранами; после итога — карточка следующего студента (`nextStudentId`)
+- [x] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет [bb0c11c]
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4б: Листание студентов' (Protocol in workflow.md)
 
 **Приёмка:** карточка «👥 Студенты» — метрики и один студент, без столбика кнопок по студентам; «📋 Сравнить всех» — таблица текстом; до итога первого студента от «Мои потоки» — три нажатия; снимки на каждый пример.
 
 ## Фаза 5: Мост-контроллер `mentor` и удаление старого (Р-11, ФР-8)
 
-- [ ] Task: Бриф Ф5 (`dmg-tech-lead`) — коды `mentor:*`, `monitor:*`, `my-streams:*` → ближайший экран (перенос `mentor-stream-codes.ts` в мост-контроллер `mentor`); кнопка меню; список удаляемого (ФР-8) с TST-08 «что защищал → где покрыто» по каждому тесту (`mentor/stories/*.test.ts`, `mentor-stream-codes.test.ts`, `mentor-management.e2e.test.ts`, части `legacy-exits`/`stream-bridge-controller`/`create-ui-app`/`config`/`submenu` тестов); эталон — мост `learning`; приёмка — Opus. **Критерий:** каждый удаляемый тест со строкой «где покрыто»
+- [ ] Task: Бриф Ф5 (`dmg-tech-lead`) — коды `mentor:*`, `monitor:*`, `my-streams:*` → ближайший экран (таблица «Коды моста для Ф5» — [f4b-students-paging.md](./slices/f4b-students-paging.md)) (перенос `mentor-stream-codes.ts` в мост-контроллер `mentor`); кнопка меню; список удаляемого (ФР-8) с TST-08 «что защищал → где покрыто» по каждому тесту (`mentor/stories/*.test.ts`, `mentor-stream-codes.test.ts`, `mentor-management.e2e.test.ts`, части `legacy-exits`/`stream-bridge-controller`/`create-ui-app`/`config`/`submenu` тестов); эталон — мост `learning`; приёмка — Opus. **Критерий:** каждый удаляемый тест со строкой «где покрыто»
 - [ ] Task: Red (`dmg-test-designer`) — мост: каждый старый код → экран; сессия `data/bot` со старым путём `mentor/*` не падает; кнопка меню открывает «Мои потоки» по `isSchoolMentor()`/админу. **Критерий:** red падают по существу
 - [ ] Task: Реализация (flash, по образцу) — мост-контроллер, удаление `controllers/mentor/**` (с `ui-spec.md`), `controllers/shared/student-rows.ts`, `core/stream-dispatch.types.ts`, `bridge/mentor-stream-codes.ts`, мёртвый код C-DEBT-69 (`status-mark.ts`, `buttons.backToSchool`), `Routes.mentor`, выходов `students`/`myStreams` `StreamCardScreenDef` в старый механизм, `monitorPath` моста `stream`, `mentorController` в `create-ui-app.ts`. **Критерий:** `grep controllers/mentor|MentorController|student-rows|StreamDispatch` по коду пуст; гейт зелёный
 - [ ] Task: `dmg-data-keeper` — сессии `data/bot`, снимки `data/conversations/` (фикстуры). **Критерий:** вердикт «старый путь переживается»
