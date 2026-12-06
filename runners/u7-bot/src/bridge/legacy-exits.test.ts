@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   CourseCardScreenDef,
   CourseWishScreenDef,
+  MentorStreamsScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
   ReviewHubScreenDef,
@@ -10,11 +11,9 @@ import {
   SchoolReviewsScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
-  StreamCreateScreenDef,
   StreamEnrolledScreenDef,
   StreamInviteScreenDef,
   StreamLeftScreenDef,
-  StreamModulePickScreenDef,
   StudyProgressScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
@@ -35,8 +34,8 @@ const HUB = ids.screen(SchoolHubScreenDef);
 const exitsOf = (handoffs: Handoffs): ConversationExits =>
   new LegacyExits(handoffs);
 
-const COURSE_ID = '0b9d3a52-6f0e-4c1c-9d58-2f4f0e1a7a01';
 const STUDENT_ID = 'a3d2b6c1-4e5f-4a7b-8c9d-0e1f2a3b4c5d';
+const COURSE_ID = '0b9d3a52-6f0e-4c1c-9d58-2f4f0e1a7a01';
 
 const exitOf = (screen: string, exit: string, data?: unknown) => ({
   peer: PEER,
@@ -67,6 +66,7 @@ describe('LegacyExits', () => {
     ['желания модуля', ModuleWishScreenDef],
     ['приглашения на поток', StreamInviteScreenDef],
     ['хаба отзывов', ReviewHubScreenDef],
+    ['списка потоков ментора', MentorStreamsScreenDef],
     ['каталога потоков', StreamCatalogScreenDef],
     ['«Вы записаны»', StreamEnrolledScreenDef],
     ['«Вы покинули учёбу»', StreamLeftScreenDef],
@@ -104,62 +104,6 @@ describe('LegacyExits', () => {
       code: 'learning:hub:my-study',
     });
   });
-
-  test.each([
-    ['result', `mentor:monitor:complete:${STUDENT_ID}`],
-    ['history', `mentor:monitor:history:${STUDENT_ID}`],
-  ])(
-    'прогресс студента → «%s» с записью студента: передача в монитор старого механизма — %s',
-    async (exit, code) => {
-      const handoffs = new Handoffs();
-
-      const accepted = await exitsOf(handoffs).accept(
-        exitOf(ids.screen(StudyProgressScreenDef), exit, {
-          studentId: STUDENT_ID,
-        }),
-        testTrace(),
-      );
-
-      expect(accepted).toBe(true);
-      expect(handoffs.take(PEER)).toEqual({ to: 'legacy', code });
-    },
-  );
-
-  test('карточка потока → «myStreams»: передача в список потоков ментора', async () => {
-    const handoffs = new Handoffs();
-
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(ids.screen(StreamCardScreenDef), 'myStreams'),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: 'mentor:my-streams:list',
-    });
-  });
-
-  test.each([
-    ['выбор модуля мастера потока', StreamModulePickScreenDef],
-    ['форма мастера потока', StreamCreateScreenDef],
-  ] as const)(
-    '%s → «myStreams»: передача в список потоков ментора',
-    async (_, screen) => {
-      const handoffs = new Handoffs();
-
-      const accepted = await exitsOf(handoffs).accept(
-        exitOf(ids.screen(screen), 'myStreams'),
-        testTrace(),
-      );
-
-      expect(accepted).toBe(true);
-      expect(handoffs.take(PEER)).toEqual({
-        to: 'legacy',
-        code: 'mentor:my-streams:list',
-      });
-    },
-  );
 
   test('желание курса → «questionnaire» с курсом: передача на продолжение анкеты курса', async () => {
     const handoffs = new Handoffs();
@@ -232,9 +176,20 @@ describe('LegacyExits', () => {
         exitOf(ids.screen(CourseCardScreenDef), 'enroll'),
         testTrace(),
       ),
+      // Выходы из прошлых снимков беседы: «Мои потоки» и «Итог» стали переходами.
+      await exits.accept(
+        exitOf(ids.screen(StreamCardScreenDef), 'myStreams'),
+        testTrace(),
+      ),
+      await exits.accept(
+        exitOf(ids.screen(StudyProgressScreenDef), 'result', {
+          studentId: STUDENT_ID,
+        }),
+        testTrace(),
+      ),
     ];
 
-    expect(answers).toEqual([false, false, false]);
+    expect(answers).toEqual([false, false, false, false, false]);
     expect(handoffs.take(PEER)).toBeUndefined();
   });
 });

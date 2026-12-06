@@ -13,6 +13,7 @@ import {
   GroupRequestScreenDef,
   LessonCardScreenDef,
   MentorInvitedNotificationDef,
+  MentorStreamsScreenDef,
   ModuleCardScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
@@ -56,7 +57,9 @@ import {
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentGroupSetupNotificationDef,
+  StudentHistoryScreenDef,
   StudentLeftNotificationDef,
+  StudentOutcomeScreenDef,
   StudentRemovedNotificationDef,
   StudyHubScreenDef,
   StudyOutcomeChangedNotificationDef,
@@ -448,6 +451,24 @@ describe('снимки примеров списка студентов пото
         await preview().screen(StreamStudentsScreenDef, example),
       ).toMatchSnapshot();
     });
+  }
+});
+
+describe('снимки примеров «Мои потоки», «Итог» и «История шагов»', () => {
+  const cases: readonly [AnyScreenDef, readonly string[]][] = [
+    [MentorStreamsScreenDef, ['live', 'completed', 'all', 'empty']],
+    [
+      StudentOutcomeScreenDef,
+      ['studying', 'completed', 'enrolled', 'left', 'noName', 'viewer'],
+    ],
+    [StudentHistoryScreenDef, ['full', 'paged', 'removed', 'noName', 'empty']],
+  ];
+  for (const [def, examples] of cases) {
+    for (const example of examples) {
+      test(`${def.name} ${example}`, async () => {
+        expect(await preview().screen(def, example)).toMatchSnapshot();
+      });
+    }
   }
 });
 

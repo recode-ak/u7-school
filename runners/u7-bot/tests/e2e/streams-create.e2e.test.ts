@@ -184,13 +184,16 @@ describe('E2E: мастер «Новый поток»', () => {
     expect(mentor.last().text).toContain(PICK_TEXT);
   });
 
-  test('«📋 Мои потоки» с формы — список потоков старого механизма', async () => {
+  test('«📋 Мои потоки» с формы — экран «Мои потоки» беседы: потоки ментора и «➕ Создать поток», не список старого механизма', async () => {
     await toForm(mentor);
 
     await mentor.press(MY_STREAMS);
 
-    expect(labelsOfLast(mentor)).toContain(PLAIN_ROW);
-    expect(world.dialogOf(MENTOR_TG)?.path).toBe('mentor/my-streams');
+    expect(mentor.last().text).toContain('Мои потоки');
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([PLAIN_ROW, CREATE_BUTTON]),
+    );
+    expect(world.dialogOf(MENTOR_TG)?.path).not.toBe('mentor/my-streams');
   });
 
   test('ADMIN вне списка школы проходит мастер и получает отказ UC на отправке', async () => {

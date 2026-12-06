@@ -1,4 +1,9 @@
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
+import {
+  RowLabel,
+  StreamStatusMarks,
+  type StreamStatusName,
+} from '@u7-scl/fe-app';
 import { StreamCardScreenDef, StreamCatalogScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -9,11 +14,6 @@ import {
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
-import { RowLabel } from '../shared/row-label';
-import {
-  StreamStatusMarks,
-  type StreamStatusName,
-} from '../shared/stream-status';
 import type { StreamsSubject } from '../shared/streams-subject';
 
 type Catalog = typeof StreamCatalogScreenDef;

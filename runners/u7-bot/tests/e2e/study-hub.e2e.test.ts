@@ -180,7 +180,7 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
       expect.arrayContaining([BACK_TO_STUDY, MY_STREAM, MAIN_MENU]),
     );
     expect(labelsOfLast(andrey)).not.toContain('🎯 Итог');
-    expect(labelsOfLast(andrey)).not.toContain('📜 История шагов');
+    expect(labelsOfLast(andrey)).toContain('📜 История шагов');
 
     await andrey.press(BACK_TO_STUDY);
 

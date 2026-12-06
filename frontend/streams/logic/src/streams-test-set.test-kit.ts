@@ -1,5 +1,6 @@
 import {
   LearningUiModuleDef,
+  MentoringUiModuleDef,
   OpenSchoolUiSetDef,
   PeerReviewUiModuleDef,
   StreamsUiModuleDef,
@@ -26,7 +27,12 @@ export class StreamsTestSet {
     label: 'UI платформы',
     description: 'Набор потоков и отзывов для тестов кода потоков.',
     app: OpenSchoolUiSetDef.app,
-    modules: [StreamsUiModuleDef, PeerReviewUiModuleDef, LearningUiModuleDef],
+    modules: [
+      StreamsUiModuleDef,
+      PeerReviewUiModuleDef,
+      LearningUiModuleDef,
+      MentoringUiModuleDef,
+    ],
   });
 
   private constructor() {}
@@ -37,6 +43,7 @@ export class StreamsTestSet {
       streamsCodes(),
       StreamsTestSet.foreign(PeerReviewUiModuleDef),
       StreamsTestSet.foreign(LearningUiModuleDef),
+      StreamsTestSet.foreign(MentoringUiModuleDef),
     ]);
   }
 

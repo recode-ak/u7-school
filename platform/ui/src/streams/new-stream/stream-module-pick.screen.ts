@@ -2,6 +2,7 @@ import { ListModulesUcDef } from '@u7-scl/domain/course/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { StreamCreateScreenDef } from './stream-create.screen';
 
 const MODULE_JS = 'e1a2b3c4-7777-4a5b-8c6d-7e8f90a1b207';
@@ -58,12 +59,7 @@ export const StreamModulePickScreenDef = ScreenDef.define({
       label: '📋 Мои потоки',
       description: 'Список потоков ментора.',
       hint: 'Вернуться к списку своих потоков',
-    },
-  },
-  exits: {
-    myStreams: {
-      label: 'К моим потокам',
-      description: 'Ментор отказался от нового потока и пошёл к своим потокам.',
+      to: (): readonly AnyScreenDef[] => [MentorStreamsScreenDef],
     },
   },
   examples: {

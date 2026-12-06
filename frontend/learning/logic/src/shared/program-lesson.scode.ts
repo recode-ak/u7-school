@@ -1,5 +1,5 @@
 import { GetStreamLessonStepsUcDef } from '@u7-scl/domain/stream/contract';
-import { CardGuard, Visible } from '@u7-scl/fe-app';
+import { CardGuard, ProgramTitle, Visible } from '@u7-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramStepScreenDef,
@@ -16,7 +16,6 @@ import {
 } from 'dmg-ui';
 import type { LearningSubject } from './learning-subject';
 import { ProgramSource } from './program-source';
-import { ProgramTitle } from './program-title';
 import type { ProgramTree } from './program-tree';
 
 type Lesson = typeof ProgramLessonScreenDef;

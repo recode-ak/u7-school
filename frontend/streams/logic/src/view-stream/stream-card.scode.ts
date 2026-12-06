@@ -9,8 +9,9 @@ import {
   GetStudentInStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { CardGuard, Visible } from '@u7-scl/fe-app';
+import { CardGuard, StreamStatusMarks, Visible } from '@u7-scl/fe-app';
 import {
+  MentorStreamsScreenDef,
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
   StreamDetailsScreenDef,
@@ -31,7 +32,6 @@ import {
   ScreenCode,
   type Transition,
 } from 'dmg-ui';
-import { StreamStatusMarks } from '../shared/stream-status';
 import type { StreamsSubject } from '../shared/streams-subject';
 
 type Card = typeof StreamCardScreenDef;
@@ -106,7 +106,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       done: ({ params }) =>
         StreamEditScreenDef.at({ streamId: params.streamId }),
     },
-    myStreams: { done: () => StreamCardScreenDef.exits.myStreams.with() },
+    myStreams: { done: () => MentorStreamsScreenDef.at({}) },
     mainMenu: { done: () => StreamCardScreenDef.exits.mainMenu.with() },
   };
 

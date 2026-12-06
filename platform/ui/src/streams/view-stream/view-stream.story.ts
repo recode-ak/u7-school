@@ -1,5 +1,6 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewProgramStoryDef } from '../../learning/view-program/view-program.story';
+import { MyStreamsStoryDef } from '../../mentoring/my-streams/my-streams.story';
 import { ReadScopeReviewsStoryDef } from '../../peer-review/read-scope-reviews/read-scope-reviews.story';
 import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
@@ -11,8 +12,8 @@ import { StreamLeftScreenDef } from './stream-left.screen';
 // gen:imports
 
 /**
- * Карточка потока и его детали. Выходы «Мои потоки» и «Главное меню» принимает
- * мост старого механизма. Студенты, запись, отзывы, «Что дальше?», программа и
+ * Карточка потока и его детали. «Мои потоки» — переход в сторис `myStreams`, выход «Главное меню»
+ * принимает мост старого механизма. Студенты, запись, отзывы, «Что дальше?», программа и
  * уход — переходы в другие сторис (`leads`) или на экран этой.
  */
 export const ViewStreamStoryDef = StoryDef.define({
@@ -32,11 +33,6 @@ export const ViewStreamStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {
-    myStreams: {
-      label: 'К моим потокам',
-      description: 'Ментор пошёл к списку своих потоков.',
-      exits: [StreamCardScreenDef.exits.myStreams],
-    },
     mainMenu: {
       label: 'В главное меню',
       description:
@@ -53,5 +49,6 @@ export const ViewStreamStoryDef = StoryDef.define({
     ChooseNextStoryDef,
     ViewProgramStoryDef,
     ViewStreamStudentsStoryDef,
+    MyStreamsStoryDef,
   ],
 });

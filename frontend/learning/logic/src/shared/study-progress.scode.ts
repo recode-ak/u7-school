@@ -1,6 +1,8 @@
-import { Visible } from '@u7-scl/fe-app';
+import { ProgramTitle, Visible } from '@u7-scl/fe-app';
 import {
   StreamCardScreenDef,
+  StudentHistoryScreenDef,
+  StudentOutcomeScreenDef,
   StudyHubScreenDef,
   StudyProgressScreenDef,
 } from '@u7-scl/ui';
@@ -13,7 +15,6 @@ import {
   ScreenCode,
 } from 'dmg-ui';
 import type { LearningSubject } from './learning-subject';
-import { ProgramTitle } from './program-title';
 import { ProgressSource } from './progress-source';
 import { StudyRecordStates } from './study-record-states';
 import { StudyStatus } from './study-status';
@@ -26,8 +27,9 @@ type ProgressData = DataOf<Progress>;
  * поток берётся из её прогресса. Видят все; аудиторию и имя даёт
  * `ProgressSource`, состояние записи — `StudyRecordStates` (то же, что в
  * хабе). Числа переносит домен, экран чистит названия проекта и урока;
- * проценты и подписи категорий считает вид. «Итог» и «История шагов» — только
- * ментору потока, «Итог» не ставится выбывшему, «К учёбе» — только студенту.
+ * проценты и подписи категорий считает вид. «Итог» — только ментору потока и
+ * не выбывшему, «История шагов» — всем (история публична), «К учёбе» — только
+ * студенту.
  *
  * @see ./study-progress.scode.test.ts
  */
@@ -43,14 +45,16 @@ export class StudyProgressScreenCode extends ScreenCode<
       done: ({ data }) => StreamCardScreenDef.at({ streamId: data.streamId }),
     },
     result: {
-      done: ({ params }) =>
-        StudyProgressScreenDef.exits.result.with({
+      done: ({ params, data }) =>
+        StudentOutcomeScreenDef.at({
+          streamId: data.streamId,
           studentId: params.studentId,
         }),
     },
     history: {
-      done: ({ params }) =>
-        StudyProgressScreenDef.exits.history.with({
+      done: ({ params, data }) =>
+        StudentHistoryScreenDef.at({
+          streamId: data.streamId,
           studentId: params.studentId,
         }),
     },
@@ -63,7 +67,6 @@ export class StudyProgressScreenCode extends ScreenCode<
     toStudy: ({ data }) => Visible.when(data.audience === 'student'),
     result: ({ data }) =>
       Visible.when(data.audience === 'mentor' && data.student.state !== 'left'),
-    history: ({ data }) => Visible.when(data.audience === 'mentor'),
   };
 
   override async load({

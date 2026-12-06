@@ -141,3 +141,42 @@ UI-01…UI-09, UI-11, UI-16, UI-20…UI-25, UI-28…UI-37 (`node_modules/dmg-ui/
 8. Выходы `myStreams` заменены на `to`; строк `myStreams` и заглушек Ф2 в `LEGACY_EXIT_CODES` нет.
 9. Снимки на каждый пример (ФР-9), CH-01; вердикты `dmg-data-keeper`, `dmg-security-auditor`.
 10. Тесты базовой линии зелёные либо по таблице TST-08.
+
+## Red — отчёт `dmg-test-designer` (Sonnet `high`, ≈348k, 14 мин)
+
+27 red по существу (13 `study-progress`, по 1 — `stream-card`, `stream-module-pick`, `stream-create`, домен `GetStudentHistory`; 3 переписанных e2e; 7 нового e2e `mentoring`); по импорту — 3 файла новых экранов (≈117 тестов) и `legacy-exits.test.ts` (на копии без импорта — 5 red по существу). Зелёная сторона новых экранов не проверена (заглушку отклонил классификатор) — опечатки в ожиданиях возможны, автор эскалирует.
+
+Файлы: новые — `frontend/mentoring/logic/src/{mentoring-world,mentoring-test-set}.test-kit.ts`, `my-streams/mentor-streams.scode.test.ts`, `set-student-outcome/student-outcome.scode.test.ts`, `view-student-history/student-history.scode.test.ts`, `runners/u7-bot/tests/e2e/mentoring.e2e.test.ts`; изменённые — `study-progress.scode.test.ts`, `stream-card`/`stream-module-pick`/`stream-create.scode.test.ts`, `stream.module.student.test.ts`, `legacy-exits.test.ts`, e2e `streams-create`, `mentor-management`, `study-hub` (последние два — вне списка брифа: ждали старый список и отсутствие «📜 История шагов» у студента).
+
+Допущения (имена и данные) — для автора: `mentorStreams` — адрес `{ filter?, page? }` (страница с нуля, канонический адрес без умолчаний), данные `{ filter, streams: { streamId, label }[], page, pages }`, действия `open`, `create`, `live`, `completed`, `archived`, `all`, `prev`, `next`, `mainMenu`; `studentOutcome` — адрес `{ streamId, studentId }`, данные `{ streamTitle, studentName?, current? }`, действия `advanced`, `notAdvanced`, `unfinished`, `abandon`, `toStudent`, отказы через `catches` с тем же адресом (образец `remove-candidate`); `studentHistory` — адрес `{ streamId, studentId, page? }`, данные `{ streamTitle, studentName?, steps, page, pages }`, шаг `{ place?, issuedAt, completedAt?, studyMs?, credited }`, действия `prev`, `next`, `toStudent`.
+
+Для автора и аудитора: тест «дерево приложения» в `open-school-bot.ui-app.test.ts` (≈60–140) упадёт от новых связей — переписать механически или удалить, если дерево покрывает граф (TST-09); примеры, снимки и тесты видов `chat` — за автором. `GetStudentProgress` не сверяет `streamId` адреса с потоком записи: `canManage` берётся по адресному потоку — автор вправе проверить `student.streamId === params.streamId` при загрузке (аудитор Ф5).
+
+TST-08 (удалено и переписано): строки `myStreams` и `result`/`history` в `legacy-exits` → один `test.each` «старый выход не принят» (5 случаев) + scode `to`; `study-progress` «history скрыта студенту и гостю» → показ всем (Р-20); scode трёх экранов `streams` «`myStreams` — выход» → `to mentorStreams`; `visible: false` → `true`; `bridge.const.test.ts` — без правок (сверяет с исходами сторис динамически).
+
+## Реализация — отчёт `dmg-ui-author` (Sonnet, ≈314k, 19 мин с правкой)
+
+Каркас `gen ui-module mentoring` (dry-run → `--write`), `arch:check` после каркаса чист (UI-37 прошёл). Экраны `mentorStreams`, `studentOutcome`, `studentHistory`, сторис `myStreams`, `setStudentOutcome`, `viewStudentHistory`; классы `OutcomeAvailability`, `StudentOutcomeStanding`, `StepPlace` (logic), `HistoryStepText`, `StudyDuration` (chat). Примеры 4 + 6 + 5, снимки превью. `studentOutcome` сверяет поток записи с адресом (`NOT_FOUND`, без чтения `getStream`/`getUsersByIds`). Граф 527/881 → 551/925, нарушений нет.
+
+Решения автора (приняты оркестратором): данные `studentOutcome` — `{ streamTitle, studentName?, state, current?, canManage }`, имя только при `canManage`; «Сейчас: …» — подписи действий экрана (`OutcomeWords` в `streams/chat`, импорт запрещён UI-31); имя в истории — через `getStudentProgress`, отказ убирает имя, экран открыт; пустые тексты «Мои потоки» по фильтру; `viewStudentHistory.callers: ['user']`; отказы — `label` ошибки.
+
+Отклонения (приняты): `CompleteStudentUcDef.visible: true` (UI-12); вынос `ProgramTitle`, `StreamStatusMarks`, `RowLabel` в `fe-app` (D-OS-8; документы — оркестратор); удалён тест «дерево приложения» (`ui-app.test.ts`) — связи держат граф и UI-02/07/24/37; правка red «гость — `history`» (противоречила Р-20); `MentoringUiModuleDef` в тест-наборах `learning`/`streams`; + тест «запись другого потока → `NOT_FOUND`».
+
+Тактика оркестратора (меняет решение 6): «🚫 🚫 Снять с учёбы» в снимке (отметка `disabled` канала + эмодзи подписи) → при итоге «Снять» `hidden`, у выбывшего все четыре `hidden` (текст экрана объясняет); у зачисленного итоги `disabled` с причиной. Переиграть — `OutcomeAvailability`.
+
+TST-08: тест «дерево приложения» — что защищал: состав корней и потомков `StoryTree` → где покрыто: граф и `arch:check`; в `student-outcome.scode.test.ts` ожидания `disabled` → `hidden` для итога и выбывшего, «не исполняется» параметризован на три случая.
+
+## Ревью — отчёт `dmg-reviewer` (Opus `high`, ≈208k, 5 мин)
+
+error нет. warning — 6, все TST-08/TST-09 (лишние и дублирующие тесты: состав и `params` в `ui-app.test.ts` — третий раз; перебор ролей без `canManage`; дубли истории, листания, моста) → автору. minor — итог из `outcome.signs`, заголовок по `state`; устаревшие комментарии `fe-app`; противоречие JSDoc «Моих потоков»; порядок зависимостей; точка в `confirm` → автору. Права, чужая запись, `confirm`, `by_mentor`, публичность истории, D-72, D-OS-10, ARC-12, перенос в `fe-app` (байт в байт) — в порядке.
+
+Вопросы ревью — решил оркестратор (очевидное, откат дёшев):
+- доступное «🚫 Снять с учёбы» рядом с отключёнными «🚫 ✅ …» выглядит отключённым → подпись «⛔ Снять с учёбы» (словарь `stream.md` значков не задаёт);
+- имя на «Итоге» только при `canManage` («Студент: Студент» у остальных) → читать всем (D-OS-10, как прогресс и история);
+- значки итога у студента ☑️/⏹ против 🟡/❌ у ментора и в списке (☑️ в истории — «зачтён») → у студента те же ✅ 🟡 ❌ (D-OS-10 «что видят о тебе другие, видишь и ты»).
+
+Хвосты (в `summary-tails`): листание страниц — 4 копии (`mentor-streams`, `student-history`, `stream-students`, `review-hub`) → вынос класса в `fe-app` (D-OS-8), кандидат в Ф4б (листание студентов) или отдельный срез; брифам UI — доступ формулировать как «нет `canManage`», роли — тестам Policy; TST-09 — кандидат в машинную проверку (третий раз).
+
+## Данные — `dmg-data-keeper` (Sonnet, по коду и тестам)
+
+Миграции нет. Снимки `data/conversations/` и ссылки `data/links/` совместимы: экраны и их `params`/`data` те же, меняется цель вариантов (`to` вместо выхода) — после перезапуска старое нажатие даёт «Экран обновился.» (D-UI-46, `tests/data-capsule.test.ts`); вариант старого выхода в мосте — мягкий отказ без передачи (`legacy-exits.test.ts`). Откат: снимок с новым экраном `mentoring` у старого кода — «экран не восстановлен», вход в начало. Бэкап — по общему правилу выкатки.

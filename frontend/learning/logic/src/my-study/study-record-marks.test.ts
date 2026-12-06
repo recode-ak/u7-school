@@ -14,8 +14,8 @@ const MARKS: readonly [StudentStatus, string, string][] = [
   ['enrolled', '▶️', 'Зачислен'],
   ['active', '▶️', 'Учится'],
   ['advanced', '✅', 'Пройден'],
-  ['not_advanced', '☑️', 'Пройден, но не освоен'],
-  ['unfinished', '⏹', 'Не пройден'],
+  ['not_advanced', '🟡', 'Пройден, но не освоен'],
+  ['unfinished', '❌', 'Не пройден'],
   ['abandoned', '🚪', 'Ушёл'],
 ];
 
@@ -50,7 +50,7 @@ describe('подпись строки списка', () => {
 
     const label = StudyRecordMarks.label('not_advanced', title);
 
-    expect(label).toBe(`☑️ ${title} · Пройден, но не освоен`);
+    expect(label).toBe(`🟡 ${title} · Пройден, но не освоен`);
     expect(label.length).toBe(LIMIT);
   });
 
@@ -58,7 +58,7 @@ describe('подпись строки списка', () => {
     const label = StudyRecordMarks.label('not_advanced', 'a'.repeat(18));
 
     expect(label.length).toBeLessThanOrEqual(LIMIT);
-    expect(label.startsWith('☑️ ')).toBe(true);
+    expect(label.startsWith('🟡 ')).toBe(true);
     expect(label).toContain('...');
     expect(label.endsWith(' · Пройден, но не освоен')).toBe(true);
   });

@@ -1,4 +1,4 @@
-import { CardGuard, Visible } from '@u7-scl/fe-app';
+import { CardGuard, ProgramTitle, Visible } from '@u7-scl/fe-app';
 import {
   type StepDoneScreenDef,
   StudyHubScreenDef,
@@ -14,7 +14,6 @@ import {
 } from 'dmg-ui';
 import type { LearningSubject } from '../shared/learning-subject';
 import { ProgramSource } from '../shared/program-source';
-import { ProgramTitle } from '../shared/program-title';
 
 type Done = typeof StepDoneScreenDef;
 type DoneData = DataOf<Done>;

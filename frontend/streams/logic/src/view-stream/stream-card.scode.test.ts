@@ -377,7 +377,7 @@ describe('карточка потока — переходы и выходы', (
     expect(outcome).toEqual(movedTo('streamEnroll', { streamId: STREAM }));
   });
 
-  test('«К моим потокам» — выход без данных', async () => {
+  test('«К моим потокам» — переход на экран «Мои потоки» ментора', async () => {
     const screen = await open(managed().kit(), MENTOR);
 
     const outcome = await screen.act({
@@ -386,7 +386,7 @@ describe('карточка потока — переходы и выходы', (
       trace,
     });
 
-    expect(outcome).toEqual({ kind: 'exited', exit: 'myStreams' });
+    expect(outcome).toEqual(movedTo('mentorStreams', {}));
   });
 
   test('«Главное меню» — выход без данных', async () => {

@@ -2,6 +2,7 @@ import { OpenSchoolAppDef } from '@u7-scl/domain';
 import { UiSetDef } from 'dmg-ui';
 import { CoursesUiModuleDef } from './courses/courses.ui-module';
 import { LearningUiModuleDef } from './learning/learning.ui-module';
+import { MentoringUiModuleDef } from './mentoring/mentoring.ui-module';
 import { PeerReviewUiModuleDef } from './peer-review/peer-review.ui-module';
 import { SchoolUiModuleDef } from './school/school.ui-module';
 import { StreamsUiModuleDef } from './streams/streams.ui-module';
@@ -18,5 +19,6 @@ export const OpenSchoolUiSetDef = UiSetDef.define({
     StreamsUiModuleDef,
     PeerReviewUiModuleDef,
     LearningUiModuleDef,
+    MentoringUiModuleDef,
   ],
 });

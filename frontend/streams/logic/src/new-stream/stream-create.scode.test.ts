@@ -350,7 +350,7 @@ describe('форма потока — переходы', () => {
     expect(outcome).toEqual(movedTo('streamModulePick', {}));
   });
 
-  test('«Мои потоки» — выход myStreams', async () => {
+  test('«Мои потоки» — переход на экран «Мои потоки» ментора', async () => {
     const screen = await open(kitWith());
 
     const outcome = await screen.act({
@@ -359,6 +359,6 @@ describe('форма потока — переходы', () => {
       trace,
     });
 
-    expect(outcome).toEqual({ kind: 'exited', exit: 'myStreams' });
+    expect(outcome).toEqual(movedTo('mentorStreams', {}));
   });
 });

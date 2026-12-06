@@ -3,7 +3,7 @@ import {
   type GetStreamStepUcDef as GetStreamStepUc,
   GetStreamStepUcDef,
 } from '@u7-scl/domain/stream/contract';
-import { CardGuard } from '@u7-scl/fe-app';
+import { CardGuard, ProgramTitle } from '@u7-scl/fe-app';
 import type { ProgramPlaceData, ProgramStepScreenDef } from '@u7-scl/ui';
 import {
   type DomainError,
@@ -14,7 +14,6 @@ import {
 } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { type ProgramRead, ProgramSource } from './program-source';
-import { ProgramTitle } from './program-title';
 import type { ProgramTree } from './program-tree';
 
 /** Данные карточки шага — общие у `programStep` и `studyStep` (`ProgramStepData`). */

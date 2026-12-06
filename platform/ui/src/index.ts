@@ -49,6 +49,13 @@ export { StudyProgressScreenDef } from './learning/shared/study-progress.screen'
 export type { StudyRecordStateName } from './learning/shared/study-record-state';
 export { ViewProgramStoryDef } from './learning/view-program/view-program.story';
 export { ViewStudentProgressStoryDef } from './learning/view-student-progress/view-student-progress.story';
+export { MentoringUiModuleDef } from './mentoring/mentoring.ui-module';
+export { MentorStreamsScreenDef } from './mentoring/my-streams/mentor-streams.screen';
+export { MyStreamsStoryDef } from './mentoring/my-streams/my-streams.story';
+export { SetStudentOutcomeStoryDef } from './mentoring/set-student-outcome/set-student-outcome.story';
+export { StudentOutcomeScreenDef } from './mentoring/set-student-outcome/student-outcome.screen';
+export { StudentHistoryScreenDef } from './mentoring/view-student-history/student-history.screen';
+export { ViewStudentHistoryStoryDef } from './mentoring/view-student-history/view-student-history.story';
 export { OpenSchoolUiSetDef } from './open-school-ui.set';
 export { PeerReviewUiModuleDef } from './peer-review/peer-review.ui-module';
 export { ReadScopeReviewsStoryDef } from './peer-review/read-scope-reviews/read-scope-reviews.story';

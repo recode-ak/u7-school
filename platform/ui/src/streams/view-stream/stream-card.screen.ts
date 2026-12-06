@@ -18,6 +18,7 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamProgramScreenDef } from '../../learning/shared/stream-program.screen';
+import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
@@ -180,6 +181,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       label: '📋 Мои потоки',
       description: 'Список потоков ментора.',
       hint: 'Вернуться к списку своих потоков',
+      to: (): readonly AnyScreenDef[] => [MentorStreamsScreenDef],
     },
     mainMenu: {
       label: '↩️ Главное меню',
@@ -189,10 +191,6 @@ export const StreamCardScreenDef = ScreenDef.define({
   },
   catches: [StudentErrors.NOT_STUDYING, StudentErrors.NOT_FOUND],
   exits: {
-    myStreams: {
-      label: 'К моим потокам',
-      description: 'Ментор пошёл к списку своих потоков.',
-    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню из карточки потока.',

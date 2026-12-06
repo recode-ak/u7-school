@@ -1,0 +1,26 @@
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewStudentProgressStoryDef } from '../../learning/view-student-progress/view-student-progress.story';
+import { StudentOutcomeScreenDef } from './student-outcome.screen';
+// gen:imports
+
+/**
+ * Итог студента: один экран. Любое действие — после успеха или возврата —
+ * ведёт к прогрессу студента (`viewStudentProgress`, связь `leads`). Вход —
+ * «🎯 Итог» на прогрессе студента и `/link`.
+ */
+export const SetStudentOutcomeStoryDef = StoryDef.define({
+  name: 'setStudentOutcome',
+  label: 'Итог студента',
+  description:
+    'Ментор потока ставит студенту итог по модулю, меняет его или снимает студента с учёбы; каждое решение подтверждается, студент получает сообщение.',
+  hint: 'Поставь итог по модулю или сними студента с учёбы',
+  callers: ['user'],
+  goal: 'чтобы зафиксировать результат студента, а студент о нём узнал',
+  start: StudentOutcomeScreenDef,
+  screens: [
+    StudentOutcomeScreenDef,
+    // gen:screens
+  ],
+  outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [ViewStudentProgressStoryDef],
+});

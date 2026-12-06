@@ -1,5 +1,9 @@
 import { ListModulesUcDef } from '@u7-scl/domain/course/contract';
-import { StreamCreateScreenDef, StreamModulePickScreenDef } from '@u7-scl/ui';
+import {
+  MentorStreamsScreenDef,
+  StreamCreateScreenDef,
+  StreamModulePickScreenDef,
+} from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -34,7 +38,7 @@ export class StreamModulePickScreenCode extends ScreenCode<
         StreamCreateScreenDef.at({ moduleId: input.moduleId }),
     },
     refresh: { done: () => StreamModulePickScreenDef.at({}) },
-    myStreams: { done: () => StreamModulePickScreenDef.exits.myStreams.with() },
+    myStreams: { done: () => MentorStreamsScreenDef.at({}) },
   };
 
   override readonly availability: Partial<

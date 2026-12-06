@@ -4,8 +4,8 @@ import type { StreamView } from '@u7-scl/domain/stream/contract';
 export type StreamStatusName = StreamView['status'];
 
 /**
- * Пометки статуса потока: значок строки каталога, подпись статуса карточки и
- * слова легенды. Канал берёт легенду и подпись из данных — таблицу пометок он
+ * Пометки статуса потока: значок строки списка потоков, подпись статуса
+ * карточки и слова легенды. Канал берёт легенду и подпись из данных — таблицу пометок он
  * не дублирует.
  */
 const STATUS: Readonly<
@@ -30,11 +30,11 @@ const LEGEND = LEGEND_ORDER.map(
   (status) => `${STATUS[status].mark} — ${STATUS[status].legend}`,
 ).join('   ');
 
-/** Пометки статуса потока: значок, подпись карточки и легенда каталога. */
+/** Пометки статуса потока: значок, подпись карточки и легенда списков потоков. */
 export class StreamStatusMarks {
   private constructor() {}
 
-  /** Значок статуса строки каталога. */
+  /** Значок статуса строки списка потоков. */
   static mark(status: StreamStatusName): string {
     return STATUS[status].mark;
   }

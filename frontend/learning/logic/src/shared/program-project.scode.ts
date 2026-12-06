@@ -1,4 +1,4 @@
-import { CardGuard, CountedNoun, Visible } from '@u7-scl/fe-app';
+import { CardGuard, CountedNoun, ProgramTitle, Visible } from '@u7-scl/fe-app';
 import {
   ProgramLessonScreenDef,
   ProgramProjectScreenDef,
@@ -15,7 +15,6 @@ import {
 } from 'dmg-ui';
 import type { LearningSubject } from './learning-subject';
 import { type ProgramSnapshotLesson, ProgramSource } from './program-source';
-import { ProgramTitle } from './program-title';
 import type { ProgramTree } from './program-tree';
 
 type Project = typeof ProgramProjectScreenDef;

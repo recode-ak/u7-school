@@ -7,6 +7,8 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StudentOutcomeScreenDef } from '../../mentoring/set-student-outcome/student-outcome.screen';
+import { StudentHistoryScreenDef } from '../../mentoring/view-student-history/student-history.screen';
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 import { StudyHubScreenDef } from '../my-study/study-hub.screen';
 import { ProgramStepProgress } from './program-data';
@@ -107,7 +109,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
   name: 'studyProgress',
   label: '📊 Прогресс студента',
   description:
-    'Общий экран прогресса записи студента: шаги и проекты модуля, текущий проект и урок, типичное время на шаг, шаги по категориям времени, дата записи, состояние записи, отставание и последняя активность. Адрес — запись студента; поток берётся из прогресса записи. Данные — `GetStudentProgressUcDef` (запись, модуль, проекты, карточка, признак «ждёт итога»), поток — `GetStreamUcDef`. Аудитория по ответам UC: `student` — своя запись (`GetStudentInStreamUcDef` вернул эту же запись), `mentor` — `canManage` потока записи, `guest` — все прочие (студент того же потока на чужой записи, ментор другого потока, организатор). Имя студента — `GetUsersByIdsUcDef`, только не студенту. Закрытая запись видна как живая. Скрытые действия: «Итог» и «История шагов» — только ментору, «Итог» не ставится выбывшему, «К учёбе» — только студенту. Записи нет — отказ домена.',
+    'Общий экран прогресса записи студента: шаги и проекты модуля, текущий проект и урок, типичное время на шаг, шаги по категориям времени, дата записи, состояние записи, отставание и последняя активность. Адрес — запись студента; поток берётся из прогресса записи. Данные — `GetStudentProgressUcDef` (запись, модуль, проекты, карточка, признак «ждёт итога»), поток — `GetStreamUcDef`. Аудитория по ответам UC: `student` — своя запись (`GetStudentInStreamUcDef` вернул эту же запись), `mentor` — `canManage` потока записи, `guest` — все прочие (студент того же потока на чужой записи, ментор другого потока, организатор). Имя студента — `GetUsersByIdsUcDef`, только не студенту. Закрытая запись видна как живая. «📜 История шагов» — всем аудиториям (история публична); скрытые действия: «Итог» — только ментору и не выбывшему, «К учёбе» — только студенту. Записи нет — отказ домена.',
   hint: 'Как идёт учёба студента: шаги, проекты, текущий этап и темп',
   params: v.strictObject({
     studentId: F.uuid('записи студента'),
@@ -258,13 +260,16 @@ export const StudyProgressScreenDef = ScreenDef.define({
     result: {
       label: '🎯 Итог',
       description:
-        'Поставить итог модуля студенту; только ментору потока, выбывшему итог не ставится.',
+        'Экран итога студента: поставить или сменить итог по модулю, снять с учёбы; только ментору потока, выбывшему не показывается.',
       hint: 'Поставить итог по модулю',
+      to: (): readonly AnyScreenDef[] => [StudentOutcomeScreenDef],
     },
     history: {
       label: '📜 История шагов',
-      description: 'История шагов студента; только ментору потока.',
+      description:
+        'История шагов студента: когда выдан и пройден каждый шаг, время на шаг; публична, видна всем аудиториям.',
       hint: 'Когда и какие шаги прошёл студент',
+      to: (): readonly AnyScreenDef[] => [StudentHistoryScreenDef],
     },
     mainMenu: {
       label: '↩️ Главное меню',
@@ -274,16 +279,6 @@ export const StudyProgressScreenDef = ScreenDef.define({
   },
   primary: 'result',
   exits: {
-    result: {
-      label: 'К итогу',
-      description: 'Ментор пошёл ставить итог студенту.',
-      data: v.object({ studentId: F.uuid('записи студента') }),
-    },
-    history: {
-      label: 'К истории шагов',
-      description: 'Ментор пошёл смотреть историю шагов студента.',
-      data: v.object({ studentId: F.uuid('записи студента') }),
-    },
     mainMenu: {
       label: 'В главное меню',
       description: 'Человек вернулся в главное меню с экрана прогресса.',
@@ -483,7 +478,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
     mentorLeft: {
       label: 'Ментор: запись закрыта',
       description:
-        'Ментор потока: студент ушёл — «Итог» скрыт, «История шагов» осталась.',
+        'Ментор потока: студент ушёл — «Итог» скрыт, «История шагов» осталась, как у любой аудитории.',
       params: { studentId: RECORD },
       data: {
         audience: 'mentor',

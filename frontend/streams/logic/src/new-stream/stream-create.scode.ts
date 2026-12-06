@@ -1,8 +1,9 @@
 import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
 import { GetNextStreamNumberUcDef } from '@u7-scl/domain/stream/contract';
 import {
+  MentorStreamsScreenDef,
   StreamCardScreenDef,
-  StreamCreateScreenDef,
+  type StreamCreateScreenDef,
   StreamModulePickScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -53,7 +54,7 @@ export class StreamCreateScreenCode extends ScreenCode<Create, StreamsSubject> {
         StreamCardScreenDef.at({ streamId: output.streamId }),
     },
     otherModule: { done: () => StreamModulePickScreenDef.at({}) },
-    myStreams: { done: () => StreamCreateScreenDef.exits.myStreams.with() },
+    myStreams: { done: () => MentorStreamsScreenDef.at({}) },
   };
 
   override async load({

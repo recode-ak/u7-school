@@ -125,7 +125,7 @@ describe('StreamModuleDef — состав', () => {
     expect(GetNextStreamNumberUcDef.visible).toBe(true);
   });
 
-  it('список студентов потока виден UI (UI-11) — его читает экран списка; история шагов открыта гостю и пользователю, обе — чтения; история видима UI станет с экраном', () => {
+  it('список студентов потока и история шагов видны UI (UI-11) — их читают экраны; оба открыты гостю и пользователю и оба — чтения', () => {
     const { GetStreamProgressUcDef, GetStudentHistoryUcDef } = contract;
     expect(GetStreamProgressUcDef).toMatchObject({
       type: 'query',
@@ -135,7 +135,7 @@ describe('StreamModuleDef — состав', () => {
     expect(GetStudentHistoryUcDef).toMatchObject({
       type: 'query',
       callers: ['user', 'guest'],
-      visible: false,
+      visible: true,
     });
   });
 

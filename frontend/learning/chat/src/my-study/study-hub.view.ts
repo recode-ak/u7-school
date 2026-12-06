@@ -9,8 +9,8 @@ const STATE_TEXTS: Readonly<Record<StudyRecordStateName, string>> = {
   waiting: '⏳ Поток ещё не начался — занятия откроются со стартом.',
   programDone: '🏆 Программа модуля пройдена. Итог поставит ментор.',
   advanced: '✅ Модуль пройден.',
-  notAdvanced: '☑️ Модуль пройден, но не освоен.',
-  unfinished: '⏹ Модуль не пройден.',
+  notAdvanced: '🟡 Модуль пройден, но не освоен.',
+  unfinished: '❌ Модуль не пройден.',
   left: '🚪 Ты ушёл из этого потока.',
 };
 

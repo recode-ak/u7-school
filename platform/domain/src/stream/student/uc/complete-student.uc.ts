@@ -23,6 +23,7 @@ export const CompleteStudentUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canComplete,
+  visible: true,
   input: v.object({
     streamId: F.uuid('потока'),
     studentId: F.uuid('записи студента'),

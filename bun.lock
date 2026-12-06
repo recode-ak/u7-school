@@ -101,6 +101,7 @@
       "name": "@u7-scl/fe-app",
       "version": "0.1.0",
       "dependencies": {
+        "@u7-scl/domain": "workspace:*",
         "@u7-scl/ui": "workspace:*",
         "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.13.0",
         "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.19.0",
@@ -139,6 +140,27 @@
     },
     "frontend/learning/logic": {
       "name": "@u7-scl/fe-learning",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/domain": "workspace:*",
+        "@u7-scl/fe-app": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.13.0",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.19.0",
+      },
+    },
+    "frontend/mentoring/chat": {
+      "name": "@u7-scl/fe-mentoring-chat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@u7-scl/fe-app": "workspace:*",
+        "@u7-scl/kernel": "workspace:*",
+        "@u7-scl/ui": "workspace:*",
+        "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.19.0",
+      },
+    },
+    "frontend/mentoring/logic": {
+      "name": "@u7-scl/fe-mentoring",
       "version": "0.1.0",
       "dependencies": {
         "@u7-scl/domain": "workspace:*",
@@ -264,6 +286,8 @@
         "@u7-scl/fe-courses-chat": "workspace:*",
         "@u7-scl/fe-learning": "workspace:*",
         "@u7-scl/fe-learning-chat": "workspace:*",
+        "@u7-scl/fe-mentoring": "workspace:*",
+        "@u7-scl/fe-mentoring-chat": "workspace:*",
         "@u7-scl/fe-peer-review": "workspace:*",
         "@u7-scl/fe-peer-review-chat": "workspace:*",
         "@u7-scl/fe-school": "workspace:*",
@@ -390,6 +414,10 @@
     "@u7-scl/fe-learning": ["@u7-scl/fe-learning@workspace:frontend/learning/logic"],
 
     "@u7-scl/fe-learning-chat": ["@u7-scl/fe-learning-chat@workspace:frontend/learning/chat"],
+
+    "@u7-scl/fe-mentoring": ["@u7-scl/fe-mentoring@workspace:frontend/mentoring/logic"],
+
+    "@u7-scl/fe-mentoring-chat": ["@u7-scl/fe-mentoring-chat@workspace:frontend/mentoring/chat"],
 
     "@u7-scl/fe-peer-review": ["@u7-scl/fe-peer-review@workspace:frontend/peer-review/logic"],
 

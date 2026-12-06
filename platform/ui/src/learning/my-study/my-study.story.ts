@@ -1,4 +1,6 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { SetStudentOutcomeStoryDef } from '../../mentoring/set-student-outcome/set-student-outcome.story';
+import { ViewStudentHistoryStoryDef } from '../../mentoring/view-student-history/view-student-history.story';
 import { BrowseStreamsStoryDef } from '../../streams/browse-streams/browse-streams.story';
 import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story';
 import { ProgramLessonScreenDef } from '../shared/program-lesson.screen';
@@ -48,21 +50,12 @@ export const MyStudyStoryDef = StoryDef.define({
         StudyProgressScreenDef.exits.mainMenu,
       ],
     },
-    result: {
-      label: 'К итогу',
-      description: 'Ментор пошёл ставить итог студенту с экрана прогресса.',
-      exits: [StudyProgressScreenDef.exits.result],
-    },
-    history: {
-      label: 'К истории шагов',
-      description:
-        'Ментор пошёл смотреть историю шагов студента с экрана прогресса.',
-      exits: [StudyProgressScreenDef.exits.history],
-    },
   },
   leads: (): readonly AnyStoryDef[] => [
     ViewStreamStoryDef,
     BrowseStreamsStoryDef,
     ViewStudentProgressStoryDef,
+    SetStudentOutcomeStoryDef,
+    ViewStudentHistoryStoryDef,
   ],
 });

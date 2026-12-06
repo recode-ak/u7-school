@@ -8,7 +8,7 @@ import { StepHistoryEntryVo } from '../student.types';
 /**
  * История шагов студента: расчёт — `StudentProgressDqs.buildStepHistory`.
  * Публична (`allowAll`), как прогресс. Запись другого потока — `NOT_FOUND`,
- * а не её история; названия шагов экран берёт у `getStreamLessonSteps`.
+ * а не её история; место шага («Проект · Урок — шаг k/M») несёт `position`.
  */
 export const GetStudentHistoryUcDef = UseCaseDef.define({
   name: 'getStudentHistory',
@@ -18,7 +18,7 @@ export const GetStudentHistoryUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StudentArDef,
   callers: ['user', 'guest'],
-  visible: false,
+  visible: true,
   policy: allowAll,
   input: v.object({
     streamId: F.uuid('потока'),

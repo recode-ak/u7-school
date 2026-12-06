@@ -14,8 +14,8 @@ export type StudyStatusData = {
 /** Итог и выбывание — подписи по словарю домена (`stream.md` §5). */
 const END_LINES: Readonly<Partial<Record<StudyRecordStateName, string>>> = {
   advanced: '✅ Модуль пройден',
-  notAdvanced: '☑️ Модуль пройден, но не освоен',
-  unfinished: '⏹ Модуль не пройден',
+  notAdvanced: '🟡 Модуль пройден, но не освоен',
+  unfinished: '❌ Модуль не пройден',
   left: '🚪 Ушёл из потока',
 };
 

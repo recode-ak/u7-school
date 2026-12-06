@@ -7,6 +7,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { START_INPUT } from '../shared/stream-start';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamModulePickScreenDef } from './stream-module-pick.screen';
@@ -78,16 +79,11 @@ export const StreamCreateScreenDef = ScreenDef.define({
       label: '📋 Мои потоки',
       description: 'Список потоков ментора.',
       hint: 'Вернуться к списку своих потоков',
+      to: (): readonly AnyScreenDef[] => [MentorStreamsScreenDef],
     },
   },
   primary: 'create',
   catches: [{ error: StreamErrors.START_IN_PAST, field: 'startDate' }],
-  exits: {
-    myStreams: {
-      label: 'К моим потокам',
-      description: 'Ментор отказался от нового потока и пошёл к своим потокам.',
-    },
-  },
   examples: {
     full: {
       label: 'Модуль с описанием',

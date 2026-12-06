@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ROW_LABEL_LIMIT } from './row-label';
+import { ROW_LABEL_LIMIT } from '@u7-scl/fe-app';
 import { StudentRowLabel } from './student-row-label';
 
 // Подпись строки списка студентов: «{значок} {имя} — N%». Длинное имя

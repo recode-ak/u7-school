@@ -1,5 +1,6 @@
 import {
   LearningUiModuleDef,
+  MentoringUiModuleDef,
   OpenSchoolUiSetDef,
   StreamsUiModuleDef,
 } from '@u7-scl/ui';
@@ -14,8 +15,8 @@ import { learningCodes } from './learning-codes';
 
 /**
  * Набор `learning` под именем и приложением полного набора: тесты кода экранов
- * не зависят от прочих модулей (UI-06). «⬅️ К потоку» ведёт в чужой модуль,
- * поэтому в наборе и он — с пустым реестром: код чужого экрана в тесте не
+ * не зависят от прочих модулей (UI-06). «⬅️ К потоку», итог и история шагов ведут
+ * в чужие модули, поэтому в наборе и они — с пустым реестром: код чужого экрана в тесте не
  * открывается, адрес перехода — открывается.
  */
 export class LearningTestSet {
@@ -24,7 +25,7 @@ export class LearningTestSet {
     label: 'UI платформы',
     description: 'Набор учёбы и потоков для тестов кода программы.',
     app: OpenSchoolUiSetDef.app,
-    modules: [LearningUiModuleDef, StreamsUiModuleDef],
+    modules: [LearningUiModuleDef, StreamsUiModuleDef, MentoringUiModuleDef],
   });
 
   private constructor() {}
@@ -34,6 +35,7 @@ export class LearningTestSet {
     return AppCodeLoaders.ofSet(LearningTestSet.SET, [
       learningCodes(),
       LearningTestSet.foreign(StreamsUiModuleDef),
+      LearningTestSet.foreign(MentoringUiModuleDef),
     ]);
   }
 

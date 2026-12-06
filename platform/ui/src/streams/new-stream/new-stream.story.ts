@@ -1,4 +1,5 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { MyStreamsStoryDef } from '../../mentoring/my-streams/my-streams.story';
 import { ViewStreamStoryDef } from '../view-stream/view-stream.story';
 import { StreamCreateScreenDef } from './stream-create.screen';
 import { StreamModulePickScreenDef } from './stream-module-pick.screen';
@@ -9,7 +10,7 @@ import { StreamModulePickScreenDef } from './stream-module-pick.screen';
  * старта и кодовое слово — поток создаётся в наборе, человек попадает на его
  * карточку. Дверь — «➕ Создать поток» в инструментах ментора, мост ведёт её на
  * выбор модуля; право создавать исполняет `createStream` (отказ — на отправке
- * формы). Выход «Мои потоки» принимает мост старого механизма.
+ * формы). «Мои потоки» — переход в сторис `myStreams`.
  */
 export const NewStreamStoryDef = StoryDef.define({
   name: 'newStream',
@@ -25,15 +26,6 @@ export const NewStreamStoryDef = StoryDef.define({
     StreamCreateScreenDef,
     // gen:screens
   ],
-  outcomes: {
-    myStreams: {
-      label: 'К моим потокам',
-      description: 'Ментор отказался от нового потока и пошёл к своим потокам.',
-      exits: [
-        StreamModulePickScreenDef.exits.myStreams,
-        StreamCreateScreenDef.exits.myStreams,
-      ],
-    },
-  },
-  leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef],
+  outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef, MyStreamsStoryDef],
 });

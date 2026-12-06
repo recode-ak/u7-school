@@ -1,0 +1,267 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import {
+  GetStudentProgressUcDef,
+  StreamModuleDef,
+} from '@u7-scl/domain/stream/contract';
+import { expectOk, testTrace } from 'dmg-core/testing';
+import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
+import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { waitUntil } from '../helpers/wait-until';
+
+// Менторинг на `dmg-ui` сквозь мост: «Мои потоки» ментора → поток → «👥 Студенты»
+// → студент → «🎯 Итог»; итог и его смена — с подтверждением и сообщением
+// студенту, снятие — по решению ментора, с подтверждением и сообщением;
+// «📜 История шагов» публична. Мир `core-education`: Алексей — ментор потока 2,
+// Андрей учится в нём, Марина прошла модуль, Виктор — ментор другого потока,
+// Ольга — организатор школы, Администратор — вне списка школы. Вход в
+// «Мои потоки» — с карточки потока: меню старого механизма ещё прежнее.
+// Права и состояния проверены в `frontend/mentoring`; здесь — путь человека,
+// сообщения студентам и запись в домене. «Ничего не придёт» — по тишине
+// `QUIET_MS`.
+
+const MENTOR_TG = 1004; // «Алексей» — ментор потока 2
+const ANDREY_TG = 1003; // «Андрей» — учится в потоке 2 (запись `f0f0…`)
+const MARINA_TG = 1007; // «Марина» — прошла модуль потока 2 (запись `f1f1…`)
+const OTHER_MENTOR_TG = 1009; // «Виктор» — ментор школы, потока 2 не ведёт
+const ORGANIZER_TG = 1099; // «Ольга» — организатор школы
+const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
+
+const STREAM_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
+const STREAM_TITLE = 'JS Core — Поток 2';
+const ACTIVE_ROW = `🔵 ${STREAM_TITLE}`;
+const ANDREY_RECORD = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
+const MARINA_RECORD = 'f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1';
+
+/** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
+const QUIET_MS = 200;
+
+const TOOLS = '🛠️ Инструменты ментора';
+const MY_STREAMS = '📋 Мои потоки';
+const STUDENTS = '👥 Студенты';
+const OUTCOME = '🎯 Итог';
+const HISTORY = '📜 История шагов';
+const STUDY = '🎓 Моя учёба';
+const MY_PROGRESS = '📊 Мой прогресс';
+const ADVANCED = '✅ Пройден';
+const NOT_ADVANCED = '🟡 Пройден, но не освоен';
+const UNFINISHED = '❌ Не пройден';
+const ABANDON = '⛔ Снять с учёбы';
+const YES = 'Да';
+const NO = 'Нет';
+
+const labelsOfLast = (person: BridgePerson) =>
+  person
+    .last()
+    .keyboard.flat()
+    .map((button) => button.text);
+
+const withText = (lines: readonly BotChatLine[], text: string) =>
+  lines.filter((line) => line.text.includes(text));
+
+/** Подпись кнопки последнего сообщения, в которой есть `part`: строки списка несут имя и значок. */
+const labelWith = (person: BridgePerson, part: string): string => {
+  const label = labelsOfLast(person).find((text) => text.includes(part));
+  if (label === undefined) throw new Error(`нет кнопки с «${part}»`);
+  return label;
+};
+
+describe('E2E: менторинг — «Мои потоки», итог, снятие, история шагов', () => {
+  let world: BridgeWorld;
+  let mentor: BridgePerson;
+
+  beforeEach(async () => {
+    world = await BridgeWorld.create('mentoring-e2e');
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Запись студента после сценария — глазами ментора потока. */
+  const studentRecord = async (studentId: string) => {
+    const owner = await world.app.userByTelegramId(MENTOR_TG);
+    return expectOk(
+      await world.app.apiApp.dispatch(
+        StreamModuleDef,
+        GetStudentProgressUcDef.command({ studentId }),
+        owner,
+        testTrace(),
+      ),
+    ).student;
+  };
+
+  /** Экран «Мои потоки»: с карточки потока, старое меню ведёт к ней списком. */
+  const toMyStreams = async (person: BridgePerson) => {
+    await person.say('/start');
+    await person.press(TOOLS);
+    await person.press(MY_STREAMS);
+    await person.press(ACTIVE_ROW);
+    await person.press(MY_STREAMS);
+  };
+
+  /** Прогресс студента `name` потока 2 — с экрана «Мои потоки», четыре нажатия до «Итога». */
+  const toProgress = async (person: BridgePerson, name: string) => {
+    await person.press(ACTIVE_ROW);
+    await person.press(STUDENTS);
+    await person.press(labelWith(person, name));
+  };
+
+  /** Кнопка карточки потока из прошлого сообщения старого механизма: потока человек не ведёт. */
+  const toStudentsByOldButton = async (tg: number, name: string) => {
+    const planted = await world.plantLegacyScreen(
+      tg,
+      { path: 'mentor/my-streams', seq: 4 },
+      {
+        text: 'Кнопка из прошлого',
+        code: `stream:view-stream:view:${STREAM_ID}`,
+      },
+    );
+    world = await world.restart();
+    const person = world.person(tg);
+    await person.tap(planted.data, planted.line.message_id);
+    await person.press(STUDENTS);
+    await person.press(labelWith(person, name));
+    return person;
+  };
+
+  /** Сообщений «ничего нового» студент не получил: тишина `QUIET_MS`. */
+  const quiet = () => Bun.sleep(QUIET_MS);
+
+  test('«Мои потоки» → поток → «Студенты» → студент → «Итог»: четыре нажатия, на экране итога четыре действия по словарю и возврат к студенту', async () => {
+    await toMyStreams(mentor);
+    expect(mentor.last().text).toContain('Мои потоки');
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([ACTIVE_ROW, '➕ Создать поток']),
+    );
+    const pressed: string[] = [];
+    const press = async (label: string) => {
+      pressed.push(label);
+      await mentor.press(label);
+    };
+
+    await press(ACTIVE_ROW);
+    await press(STUDENTS);
+    await press(labelWith(mentor, 'Андрей'));
+    await press(OUTCOME);
+
+    expect(pressed).toHaveLength(4);
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([ADVANCED, NOT_ADVANCED, UNFINISHED, ABANDON]),
+    );
+    expect(labelsOfLast(mentor).some((l) => l.includes('К студенту'))).toBe(
+      true,
+    );
+  });
+
+  test('итог «Не пройден»: подтверждение со словами «получит сообщение», «Нет» ничего не меняет, «Да» — запись с итогом, прогресс студента, студенту ровно одно сообщение', async () => {
+    const andrey = world.person(ANDREY_TG);
+    await toMyStreams(mentor);
+    await toProgress(mentor, 'Андрей');
+    await mentor.press(OUTCOME);
+
+    await mentor.press(UNFINISHED);
+
+    expect(mentor.last().text).toContain('получит сообщение');
+    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining([YES, NO]));
+    await mentor.press(NO);
+    expect((await studentRecord(ANDREY_RECORD)).status).toBe('active');
+    expect(andrey.lines()).toEqual([]);
+
+    await mentor.press(UNFINISHED);
+    await mentor.press(YES);
+    await waitUntil(() => andrey.lines().length > 0);
+    await quiet();
+
+    expect((await studentRecord(ANDREY_RECORD)).status).toBe('unfinished');
+    expect(mentor.last().text).toContain('Андрей');
+    expect(labelsOfLast(mentor)).not.toContain(UNFINISHED);
+    expect(andrey.lines()).toHaveLength(1);
+  });
+
+  test('смена итога (Марина, «пройден»): заголовок «Сменить итог» и «Сейчас», тот же комплект с подтверждением; студентке — сообщение «итог изменён»', async () => {
+    const marina = world.person(MARINA_TG);
+    await toMyStreams(mentor);
+    await toProgress(mentor, 'Марина');
+    await mentor.press(OUTCOME);
+
+    expect(mentor.last().text).toContain('Сменить итог');
+    expect(mentor.last().text).toContain('Сейчас:');
+
+    await mentor.press(NOT_ADVANCED);
+
+    expect(mentor.last().text).toContain('получит сообщение');
+    await mentor.press(YES);
+    await waitUntil(() => withText(marina.lines(), 'изменён').length > 0);
+    await quiet();
+
+    expect((await studentRecord(MARINA_RECORD)).status).toBe('not_advanced');
+    expect(withText(marina.lines(), 'изменён')).toHaveLength(1);
+  });
+
+  test('снятие: подтверждение «исключён из группы студентов и получит сообщение»; «Да» — запись закрыта, студенту «Ментор снял тебя с учёбы»', async () => {
+    const andrey = world.person(ANDREY_TG);
+    await toMyStreams(mentor);
+    await toProgress(mentor, 'Андрей');
+    await mentor.press(OUTCOME);
+
+    await mentor.press(ABANDON);
+
+    expect(mentor.last().text).toContain(
+      'Студент будет исключён из группы студентов и получит сообщение.',
+    );
+    expect((await studentRecord(ANDREY_RECORD)).status).toBe('active');
+    await mentor.press(YES);
+    await waitUntil(
+      () => withText(andrey.lines(), 'Ментор снял тебя').length > 0,
+    );
+    await quiet();
+
+    expect((await studentRecord(ANDREY_RECORD)).status).toBe('abandoned');
+    expect(withText(andrey.lines(), 'Ментор снял тебя')).toHaveLength(1);
+    expect(labelsOfLast(mentor)).not.toContain(OUTCOME);
+  });
+
+  test('администратор вне списка школы: те же действия на чужом потоке', async () => {
+    const admin = await toStudentsByOldButton(ADMIN_TG, 'Андрей');
+
+    await admin.press(OUTCOME);
+
+    expect(labelsOfLast(admin)).toEqual(
+      expect.arrayContaining([ADVANCED, NOT_ADVANCED, UNFINISHED, ABANDON]),
+    );
+  });
+
+  test.each([
+    ['организатор школы', ORGANIZER_TG],
+    ['ментор другого потока', OTHER_MENTOR_TG],
+  ])(
+    '%s: на прогрессе студента «Итога» нет, а «История шагов» есть',
+    async (_, tg) => {
+      const person = await toStudentsByOldButton(tg, 'Андрей');
+
+      expect(labelsOfLast(person)).not.toContain(OUTCOME);
+      expect(labelsOfLast(person)).toContain(HISTORY);
+    },
+  );
+
+  test('история шагов публична: ментор и сам студент видят одну историю — выдан, ещё не пройден', async () => {
+    await toMyStreams(mentor);
+    await toProgress(mentor, 'Андрей');
+    await mentor.press(HISTORY);
+    const andrey = world.person(ANDREY_TG);
+    await andrey.say('/start');
+    await andrey.press(STUDY);
+    await andrey.press(MY_PROGRESS);
+
+    await andrey.press(HISTORY);
+
+    expect(mentor.last().text).toContain('ещё не пройден');
+    expect(andrey.last().text).toContain('ещё не пройден');
+    expect(labelsOfLast(andrey).some((l) => l.includes('К студенту'))).toBe(
+      true,
+    );
+    expect(labelsOfLast(andrey)).not.toContain(ABANDON);
+    expect(labelsOfLast(mentor)).not.toContain(ABANDON);
+  });
+});

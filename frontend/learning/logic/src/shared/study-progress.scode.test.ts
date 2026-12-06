@@ -371,7 +371,7 @@ describe('прогресс студента — аудитория и чтени
       const data = dataOf(screen);
       expect(data.audience).toBe('guest');
       expect(data.student.name).toBe(NAME);
-      expect(actionNames(screen)).toEqual(['toStream', 'mainMenu']);
+      expect(actionNames(screen)).toEqual(['toStream', 'history', 'mainMenu']);
     },
   );
 
@@ -524,20 +524,20 @@ describe('прогресс студента — отказы', () => {
 describe('прогресс студента — действия', () => {
   /** Набор кнопок по зрителю и судьбе записи; порядок — как на экране. */
   const SETS: readonly (readonly [Viewer, Fate, readonly string[]])[] = [
-    ['student', 'studying', ['toStudy', 'toStream', 'mainMenu']],
-    ['student', 'programDone', ['toStudy', 'toStream', 'mainMenu']],
-    ['student', 'advanced', ['toStudy', 'toStream', 'mainMenu']],
-    ['student', 'left', ['toStudy', 'toStream', 'mainMenu']],
+    ['student', 'studying', ['toStudy', 'toStream', 'history', 'mainMenu']],
+    ['student', 'programDone', ['toStudy', 'toStream', 'history', 'mainMenu']],
+    ['student', 'advanced', ['toStudy', 'toStream', 'history', 'mainMenu']],
+    ['student', 'left', ['toStudy', 'toStream', 'history', 'mainMenu']],
     ['mentor', 'studying', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'programDone', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'advanced', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'notAdvanced', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'unfinished', ['toStream', 'result', 'history', 'mainMenu']],
     ['mentor', 'left', ['toStream', 'history', 'mainMenu']],
-    ['guest', 'studying', ['toStream', 'mainMenu']],
-    ['guest', 'programDone', ['toStream', 'mainMenu']],
-    ['guest', 'advanced', ['toStream', 'mainMenu']],
-    ['guest', 'left', ['toStream', 'mainMenu']],
+    ['guest', 'studying', ['toStream', 'history', 'mainMenu']],
+    ['guest', 'programDone', ['toStream', 'history', 'mainMenu']],
+    ['guest', 'advanced', ['toStream', 'history', 'mainMenu']],
+    ['guest', 'left', ['toStream', 'history', 'mainMenu']],
   ];
 
   test.each(SETS)('%s, запись «%s»: кнопки %j', async (viewer, fate, names) => {
@@ -554,9 +554,7 @@ describe('прогресс студента — действия', () => {
 
   test.each([
     ['student', 'studying', 'result'],
-    ['student', 'studying', 'history'],
     ['guest', 'studying', 'result'],
-    ['guest', 'programDone', 'history'],
     ['mentor', 'left', 'result'],
   ] as const)(
     '%s, запись «%s»: скрытое «%s» не исполняется',
@@ -586,27 +584,37 @@ describe('прогресс студента — действия', () => {
     ).toEqual(movedTo('streamCard', { streamId: STREAM }));
   });
 
-  test('ментор: «Итог» — выход result с записью студента (пока в старый монитор)', async () => {
+  test('ментор: «Итог» — переход на экран итога с потоком и записью студента', async () => {
     const screen = await open(worldOf('mentor').kit(), MENTOR);
 
-    expect(await screen.act({ action: 'result', revision: 1, trace })).toEqual({
-      kind: 'exited',
-      exit: 'result',
-      data: { studentId: STUDENT_RECORD },
-    });
-  });
-
-  test('ментор: «История шагов» — выход с записью студента, у ушедшего тоже', async () => {
-    const screen = await open(worldOf('mentor', 'left').kit(), MENTOR);
-
-    expect(await screen.act({ action: 'history', revision: 1, trace })).toEqual(
-      {
-        kind: 'exited',
-        exit: 'history',
-        data: { studentId: STUDENT_RECORD },
-      },
+    expect(await screen.act({ action: 'result', revision: 1, trace })).toEqual(
+      movedTo('studentOutcome', {
+        streamId: STREAM,
+        studentId: STUDENT_RECORD,
+      }),
     );
   });
+
+  test.each([
+    ['ментор', 'mentor', 'studying'],
+    ['ментор, запись закрыта', 'mentor', 'left'],
+    ['студент', 'student', 'studying'],
+    ['гость', 'guest', 'programDone'],
+  ] as const)(
+    '%s: «История шагов» — переход на историю с потоком и записью студента; история публична',
+    async (_, viewer, fate) => {
+      const screen = await open(worldOf(viewer, fate).kit(), SUBJECTS[viewer]);
+
+      expect(
+        await screen.act({ action: 'history', revision: 1, trace }),
+      ).toEqual(
+        movedTo('studentHistory', {
+          streamId: STREAM,
+          studentId: STUDENT_RECORD,
+        }),
+      );
+    },
+  );
 
   test('«Главное меню» — исход mainMenu', async () => {
     const screen = await open(worldOf('student').kit());

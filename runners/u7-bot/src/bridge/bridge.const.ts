@@ -2,6 +2,7 @@ import {
   AlumniReviewScreenDef,
   CourseCardScreenDef,
   CourseWishScreenDef,
+  MentorStreamsScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
   ReviewHubScreenDef,
@@ -9,11 +10,9 @@ import {
   SchoolHubScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
-  StreamCreateScreenDef,
   StreamEnrolledScreenDef,
   StreamInviteScreenDef,
   StreamLeftScreenDef,
-  StreamModulePickScreenDef,
   StudyHubScreenDef,
   StudyProgressScreenDef,
 } from '@u7-scl/ui';
@@ -22,7 +21,7 @@ import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
 import type { MenuButton } from '../core/u7-menu';
 import { APP_CODES } from '../shared/app-codes';
-import { LEARNING_CODES, MENTOR_MONITOR_CODES } from './bridge.codes';
+import { LEARNING_CODES } from './bridge.codes';
 import type { LegacyExitCode } from './bridge.types';
 import { ExitCodeById } from './exit-code-by-id';
 import type { LearningGoal } from './learning-bridge-controller.types';
@@ -169,21 +168,8 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
   ],
   [ids.screen(StreamInviteScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StreamCatalogScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [
-    ids.screen(StreamCardScreenDef),
-    new Map([
-      ['myStreams', () => Routes.mentor.myStreams],
-      ['mainMenu', toMainMenu],
-    ]),
-  ],
-  [
-    ids.screen(StreamModulePickScreenDef),
-    new Map([['myStreams', () => Routes.mentor.myStreams]]),
-  ],
-  [
-    ids.screen(StreamCreateScreenDef),
-    new Map([['myStreams', () => Routes.mentor.myStreams]]),
-  ],
+  [ids.screen(StreamCardScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [ids.screen(MentorStreamsScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
   [
     ids.screen(StreamEnrolledScreenDef),
@@ -195,28 +181,7 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
   [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(AlumniReviewScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StudyHubScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [
-    ids.screen(StudyProgressScreenDef),
-    new Map([
-      [
-        'result',
-        ExitCodeById.of(
-          StudyProgressScreenDef.exits.result.data,
-          'studentId',
-          MENTOR_MONITOR_CODES.complete,
-        ),
-      ],
-      [
-        'history',
-        ExitCodeById.of(
-          StudyProgressScreenDef.exits.history.data,
-          'studentId',
-          MENTOR_MONITOR_CODES.history,
-        ),
-      ],
-      ['mainMenu', toMainMenu],
-    ]),
-  ],
+  [ids.screen(StudyProgressScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**

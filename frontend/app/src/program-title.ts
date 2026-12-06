@@ -1,4 +1,4 @@
-import { LevelTitle } from '@u7-scl/fe-app';
+import { LevelTitle } from './level-title';
 
 /** Служебный префикс уровня в названии контента программы потока. */
 const LEVEL_PREFIX = /^(?:Проект|Урок|Шаг)(?:\s*\d+)?:\s*/iu;

@@ -516,7 +516,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           },
           {
             streamId: '00000000-0000-4000-8000-0000000b0003',
-            label: '⏹ React и SPA — весна · Не пройден',
+            label: '❌ React и SPA — весна · Не пройден',
             state: 'unfinished',
           },
           {

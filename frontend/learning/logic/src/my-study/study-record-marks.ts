@@ -1,5 +1,5 @@
 import type { StudentStatus } from '@u7-scl/domain/stream/contract';
-import { ProgramTitle } from '../shared/program-title';
+import { ProgramTitle } from '@u7-scl/fe-app';
 
 /** Предел подписи кнопки беседы в знаках — тот же, что у названий уровней программы. */
 const LABEL_LIMIT = 44;
@@ -15,8 +15,8 @@ const MARKS: Readonly<Record<StudentStatus, string>> = {
   enrolled: '▶️',
   active: '▶️',
   advanced: '✅',
-  not_advanced: '☑️',
-  unfinished: '⏹',
+  not_advanced: '🟡',
+  unfinished: '❌',
   abandoned: '🚪',
 };
 
