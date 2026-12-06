@@ -2,14 +2,13 @@
 // которыми чужие контроллеры пользуются. Только строки, без импортов набора
 // UI: контроллеры старого механизма не зависят от описания UI и от
 // `bridge.const.ts`.
+import type { MentorGoal } from './mentor-bridge-controller.types';
 import type { StreamGoal } from './stream-bridge-controller.types';
 
-/** Коды мост-контроллера `stream`; формат прежний — прошлые сообщения несут тот же код. */
-export const STREAM_CODES = {
-  /** Кнопка «➕ Создать поток» подменю ментора → выбор модуля мастера. */
-  create: 'stream:create-stream:start',
-  /** Строка потока в списках ментора и «Назад к потоку» мониторинга → карточка потока. */
-  card: (streamId: string): string => `stream:view-stream:view:${streamId}`,
+/** Коды мост-контроллера `mentor`: кнопка меню и цель экранов менторинга из прошлых сообщений. */
+export const MENTOR_CODES = {
+  /** Кнопка меню «🛠️ Менторинг» — код прежнего списка потоков ментора. */
+  streams: 'mentor:my-streams:list',
 } as const;
 
 /**
@@ -26,8 +25,7 @@ export const LEARNING_CODES = {
 
 /**
  * Путь якоря моста `stream`: по нему старая сессия отдаёт апдейт беседе, а
- * беседа открывает экран цели. Формат — один на мост и на перевод менторских
- * кодов: `bridge.const.ts` второму не годится, он тянет набор UI.
+ * беседа открывает экран цели.
  */
 export const STREAM_BRIDGE_ANCHOR = {
   /** Карточка потока. */
@@ -38,4 +36,15 @@ export const STREAM_BRIDGE_ANCHOR = {
   details: (streamId: string): string => `stream:bridge:details:${streamId}`,
   /** Якорь с любой целью моста: каталог, запись, снятие. */
   to: (goal: StreamGoal): string => `stream:bridge:${goal}`,
+} as const;
+
+/**
+ * Путь якоря моста `mentor`: цель — что открыть беседе; по пути старая сессия
+ * отдаёт апдейт беседе. Строки якоря без импортов набора UI — их собирают мост
+ * `mentor` и мост `stream`, который отдаёт этому якорю студентов потока и
+ * прогресс записи.
+ */
+export const MENTOR_BRIDGE_ANCHOR = {
+  /** Якорь с любой целью моста: список с фильтром, студенты потока, прогресс записи. */
+  to: (goal: MentorGoal): string => `mentor:bridge:${goal}`,
 } as const;

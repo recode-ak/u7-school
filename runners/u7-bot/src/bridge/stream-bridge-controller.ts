@@ -20,9 +20,10 @@ import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
 import type { DialogResponse } from '../legacy-ui';
 import { ActiveStreamLookup } from './active-stream-lookup';
-import { STREAM_BRIDGE_ANCHOR } from './bridge.codes';
+import { MENTOR_BRIDGE_ANCHOR, STREAM_BRIDGE_ANCHOR } from './bridge.codes';
 import { STREAM_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
+import type { MentorGoal } from './mentor-bridge-controller.types';
 import type { StreamGoal } from './stream-bridge-controller.types';
 
 /** Id из кода прежней кнопки — недоверенная строка: адрес собирается только по схеме экрана. */
@@ -31,11 +32,11 @@ const UuidSchema = v.pipe(v.string(), v.uuid());
 /**
  * Контроллер `stream` старого механизма на время моста: любой код `stream:*`
  * из прошлых сообщений ведёт на якорь `stream:bridge:<цель>`, на якоре —
- * передача «в беседу» с адресом экрана-цели; коды монитора уходят сразу в
- * `mentor`. Мост ничего не исполняет — только открывает экран и читает
- * `getStudentProgress`, чтобы найти экран по идентификатору записи: id из кода
- * не доверяем, поток определяет домен. Меню «🎓 Моя учёба» — у моста
- * `learning`. Сторис нет.
+ * передача «в беседу» с адресом экрана-цели; «Студенты» и карточка студента —
+ * делегат якорю моста `mentor`, у которого эти экраны есть. Мост ничего не
+ * исполняет — только открывает экран и читает `getStudentProgress`, чтобы
+ * найти экран по идентификатору записи: id из кода не доверяем, поток
+ * определяет домен. Меню «🎓 Моя учёба» — у моста `learning`. Сторис нет.
  * @see runners/u7-bot/src/bridge/stream-bridge-controller.test.ts
  */
 export class StreamBridgeController extends U7BotController {
@@ -69,15 +70,17 @@ export class StreamBridgeController extends U7BotController {
     return {};
   }
 
-  /** Код прежней кнопки: `delegate` на экран монитора или на якорь с целью. */
+  /** Код прежней кнопки: делегат якорю `stream` с целью либо якорю моста `mentor`. */
   private async route(
     data: string,
     actor: U7BotActor,
   ): Promise<DialogResponse> {
     const [story, action, id] = data.split(':');
     if (story === 'view-stream') {
-      const monitor = StreamBridgeController.monitorPath(action, id);
-      if (monitor !== undefined) return { delegate: { path: monitor } };
+      const mentor = StreamBridgeController.mentorGoal(action, id);
+      if (mentor !== undefined) {
+        return { delegate: { path: MENTOR_BRIDGE_ANCHOR.to(mentor) } };
+      }
     }
     if (story === 'inactivity') {
       return this.delegateTo(await this.inactivityGoal(action, id, actor));
@@ -89,14 +92,14 @@ export class StreamBridgeController extends U7BotController {
     return { delegate: { path: STREAM_BRIDGE_ANCHOR.to(goal) } };
   }
 
-  /** Публичный список студентов и карточка студента — экраны монитора `mentor`. */
-  private static monitorPath(
+  /** Публичный список студентов и карточка студента — цели якоря моста `mentor`. */
+  private static mentorGoal(
     action: string | undefined,
     id: string | undefined,
-  ): string | undefined {
+  ): MentorGoal | undefined {
     if (id === undefined || !v.is(UuidSchema, id)) return undefined;
-    if (action === 'students') return `mentor:monitor:students:${id}`;
-    if (action === 'student-detail') return `mentor:monitor:detail:${id}`;
+    if (action === 'students') return `students:${id}`;
+    if (action === 'student-detail') return `progress:${id}`;
     return undefined;
   }
 

@@ -7,7 +7,7 @@ import { U7BotController } from './core/u7-bot-controller';
 import type { U7BotUiStory } from './core/u7-bot-ui-story';
 import { createUiApp, type UiAppSource } from './create-ui-app';
 
-/** Мост-контроллеры одной сборки моста: школа, потоки, курсы, отзывы. */
+/** Мост-контроллеры одной сборки моста: школа, потоки, курсы, отзывы, учёба, менторинг. */
 const bridgeControllers = () => {
   const bridge = new TransitionBridge();
   return {
@@ -16,6 +16,7 @@ const bridgeControllers = () => {
     courseController: bridge.courseController,
     peerReviewController: bridge.peerReviewController,
     learningController: bridge.learningController,
+    mentorController: bridge.mentorController,
   };
 };
 
@@ -163,6 +164,7 @@ describe('createUiApp — мост-контроллеры', () => {
       courseController: bridge.courseController,
       peerReviewController: bridge.peerReviewController,
       learningController: bridge.learningController,
+      mentorController: bridge.mentorController,
     });
 
     expect(bundle.peerReviewController).toBe(bridge.peerReviewController);
@@ -198,6 +200,20 @@ describe('createUiApp — мост-контроллеры', () => {
     expect(bundle.uiApp.getController('learning')).toBe(
       bridge.learningController,
     );
+  });
+
+  test('переданный mentorController стоит в сборке и в uiApp под именем mentor', async () => {
+    const { source } = makeSource();
+    const bridge = new TransitionBridge();
+
+    const bundle = await createUiApp(source, {
+      botAdminUuid: BOT_ADMIN_UUID,
+      ...bridgeControllers(),
+      mentorController: bridge.mentorController,
+    });
+
+    expect(bundle.mentorController).toBe(bridge.mentorController);
+    expect(bundle.uiApp.getController('mentor')).toBe(bridge.mentorController);
   });
 
   test('порядок контроллеров uiApp: app, school, stream, course, learning, mentor, questionnaire, peer-review', async () => {

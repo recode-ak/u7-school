@@ -6,7 +6,7 @@ import {
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 
-// Мастер «Новый поток» и правка потока на карточке, сквозь мост: «🛠️ Инструменты ментора → ➕ Создать
+// Мастер «Новый поток» и правка потока на карточке, сквозь мост: «🛠️ Менторинг → ➕ Создать
 // поток» → выбор модуля → форма из четырёх шагов → карточка. Экраны, поля и
 // вызовы UC проверены в `frontend/streams`; здесь — путь человека через два
 // механизма: отказ на поле даты, отказ UC администратору вне списка школы,
@@ -20,7 +20,7 @@ const MENTOR_TG = 1004; // «Алексей» — ментор школы по �
 const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
 
 const MODULE_TITLE = 'JavaScript Основы';
-const TOOLS = '🛠️ Инструменты ментора';
+const MENTORING = '🛠️ Менторинг';
 const CREATE_BUTTON = '➕ Создать поток';
 const CREATE_ACTION = '📝 Создать поток';
 const OTHER_MODULE = '⬅️ Другой модуль';
@@ -49,10 +49,10 @@ const labelsOfLast = (person: BridgePerson) =>
     .keyboard.flat()
     .map((button) => button.text);
 
-/** Мастер до формы: подменю → «➕ Создать поток» → модуль мира. */
+/** Мастер до формы: «🛠️ Менторинг» → «➕ Создать поток» → модуль мира. */
 async function toForm(person: BridgePerson): Promise<void> {
   await person.say('/start');
-  await person.press(TOOLS);
+  await person.press(MENTORING);
   await person.press(CREATE_BUTTON);
   await person.press(MODULE_TITLE);
 }
@@ -86,9 +86,9 @@ describe('E2E: мастер «Новый поток»', () => {
     await world.cleanup();
   });
 
-  test('подменю → «➕ Создать поток» → список опубликованных модулей с обновлением и выходом', async () => {
+  test('«🛠️ Менторинг» → «➕ Создать поток» → список опубликованных модулей с обновлением и выходом', async () => {
     await mentor.say('/start');
-    await mentor.press(TOOLS);
+    await mentor.press(MENTORING);
     await mentor.press(CREATE_BUTTON);
 
     expect(mentor.last().text).toContain(PICK_TEXT);
@@ -237,11 +237,10 @@ describe('E2E: правка потока — экран «✏️ Изменит�
     await world.cleanup();
   });
 
-  /** Правка потока набора ментора: подменю → «Мои потоки» → строка потока → «✏️ Изменить». */
+  /** Правка потока набора ментора: «🛠️ Менторинг» → строка потока → «✏️ Изменить». */
   const openEdit = async () => {
     await mentor.say('/start');
-    await mentor.press(TOOLS);
-    await mentor.press(MY_STREAMS);
+    await mentor.press(MENTORING);
     await mentor.press(PLAIN_ROW);
     await mentor.press('✏️ Изменить');
   };

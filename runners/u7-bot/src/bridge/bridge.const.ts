@@ -21,7 +21,7 @@ import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
 import type { MenuButton } from '../core/u7-menu';
 import { APP_CODES } from '../shared/app-codes';
-import { LEARNING_CODES } from './bridge.codes';
+import { LEARNING_CODES, MENTOR_CODES } from './bridge.codes';
 import type { LegacyExitCode } from './bridge.types';
 import { ExitCodeById } from './exit-code-by-id';
 import type { LearningGoal } from './learning-bridge-controller.types';
@@ -70,6 +70,13 @@ export const LEARNING_BRIDGE = {
   path: 'learning/bridge',
 } as const;
 
+/** Шестой якорь моста — менторинг: свои потоки, студенты потока и прогресс записи. */
+export const MENTOR_BRIDGE = {
+  controller: 'mentor',
+  story: 'bridge',
+  path: 'mentor/bridge',
+} as const;
+
 /**
  * Путь якоря моста `learning` — тот же формат, что у `stream`: цель адреса
  * экрана учёбы. Карточку и программу потока открывает якорь моста `stream`
@@ -87,6 +94,7 @@ export const BRIDGE_PATHS: readonly string[] = [
   PEER_REVIEW_BRIDGE.path,
   STREAM_BRIDGE.path,
   LEARNING_BRIDGE.path,
+  MENTOR_BRIDGE.path,
 ];
 
 /**
@@ -129,6 +137,18 @@ export const LEARNING_BRIDGE_MENU_BUTTON: MenuButton = {
   action: LEARNING_CODES.hub,
   priority: 20,
   description: '🎓 Моя учёба — доступ к твоим учебным материалам',
+};
+
+/**
+ * Кнопка меню моста `mentor` — «🛠️ Менторинг»: копия кнопки прежнего подменю.
+ * Видна ментору школы и администратору.
+ */
+export const MENTOR_BRIDGE_MENU_BUTTON: MenuButton = {
+  kind: 'callback',
+  text: '🛠️ Менторинг',
+  action: MENTOR_CODES.streams,
+  priority: 30,
+  description: '🛠️ Менторинг — твои потоки, студенты, итоги и создание потока',
 };
 
 /** Приставка id сигнала входа в беседу: с id апдейтов (`String(update_id)`) не пересекается. */

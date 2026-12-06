@@ -237,3 +237,37 @@
 5. **Решение 6 принято** (неизвестное → «Мои потоки»): у не-ментора пустой список, утечки нет; строкой в «чего мост не воспроизводит».
 6. **Расхождения 1–2:** ФР-8 «выходы `students`/`myStreams`» уже выполнен в Ф3/Ф4 — в Ф5 только grep (критерий 3); `mentorController` остаётся опцией сборки — ревью не ищет его удаления.
 7. Вопросов к Нурболату нет.
+
+## Red (`dmg-test-designer` Sonnet, ≈178k, 2026-12-07)
+
+Новые: `src/bridge/mentor-bridge-controller.test.ts`, `tests/e2e/mentor-bridge.e2e.test.ts`; правки по «Судьбе тестов». Приёмка оркестратора: `admin.e2e.test.ts` удалён целиком (P5-08 «админ — пусто» — `stream-lifecycle.e2e` P4-69, `mentor-streams.scode.test.ts:173`, кнопка админа — `mentor-bridge.e2e`; P5-11 — `mentoring.e2e`), из e2e моста убран дубль `bridge.const.test.ts` (`BRIDGE_PATHS`). Падали по существу: нет класса, кнопки, пути `mentor/bridge`.
+
+## Реализация (flash, `md-F5-impl`, 76 ходов, $0.12)
+
+Гейт и `check` зелёные с первого круга: 6871 pass (6840 до фазы), граф 563/938 без изменений, grep-критерии 1–4, 10 пусты. Отклонения автора: делегат моста `stream` — `MENTOR_BRIDGE_ANCHOR.to(goal)`; в `stream-lifecycle.e2e` хелпер `pressRow` (новые «Мои потоки» листаются по 8, в мире 12 потоков); ожидание «id не uuid» → «Мои потоки» (решение 6). Оркестратор в том же коммите: C-DEBT-53, C-DEBT-69, D-DEBT-5 закрыты (D-DEBT-5 — раньше Ф6: Место ссылалось на удалённый `monitor.ts`), C-DEBT-58 — Место (+ мост `mentor`).
+
+## `dmg-data-keeper` (flash, $0.09)
+
+Старый путь переживается, миграции и копии нет: сессия `mentor/*` без `input` — текст получает подсказку транспорта, команды — уровень приложения, кнопка — делегат на `mentor:bridge:*`, путь самоисправляется; снимки и ссылки — новых адресов нет (экраны в Ф5 не менялись). Фикстура капсулы со старым `studyProgress{streamId}` — разобрано в Ф2 (не декодируется → «начнём сначала»).
+
+## `dmg-security-auditor` (Opus, ≈129k)
+
+Блокирующих 0. Мост не исполняет и не читает; якорь строит адрес только по схеме трёх экранов; права — UC (`belongsToStream`, `StudentPolicy`, `StreamPolicy.canManage`). `info`: публичный прогресс открывается по старым кодам кому угодно (как и раньше по `student-detail`); «➕ Создать поток» виден не-ментору на пустых «Мои потоки» (создание режет `canCreate` в UC) — хвост.
+
+## Ревью (`dmg-reviewer` Opus, ≈168k)
+
+`error` нет. `warn`: два устаревших JSDoc (`stream-bridge-controller.ts:73`, `bridge.codes.ts:41-45`), дубли TST-08 в юните и e2e моста, в `stream-lifecycle.e2e` и `streams-bridge.e2e`; `info`: два способа собрать якорь, недостижимая ветка разбора, тесты-некрологи. Всё `warn` и часть `info` — одна правка flash (`md-F5-impl --continue`).
+
+## Хвосты Ф5 (для `summary-tails.md`)
+
+- **«➕ Создать поток» на «Мои потоки» без права создания** (аудит, info): скрыть по `canCreate` в `frontend/mentoring` — мелкая правка UI вне границ Ф5.
+- **`tests/mentor/mentor.integration.test.ts`** — smoke модуля `stream` на настоящих репозиториях в раннере; по пирамиде — `backend/stream` (ревью, сомнение) → долг тестов.
+- **Якоря мостов в двух файлах** (`LEARNING_BRIDGE_ANCHOR` в `bridge.const.ts`, `STREAM_`/`MENTOR_BRIDGE_ANCHOR` в `bridge.codes.ts`) — одно правило размещения (ревью, сомнение); уходит со снятием моста (C-DEBT-58).
+- **Мёртвый код до среза:** `U7BotUiStory.formatDate`/`formatTime` (`core/u7-bot-ui-story.ts:85-93`), `truncateByWords` (`shared/string-utility.ts:8`) — только в своих тестах; `UiAppBundle.mentorController`/`learningController` читает только тест.
+- **Ф6:** `controllers-transition.md:40` (ссылки на закрытые C-DEBT-53, D-DEBT-5), `frontend.md` §4 (`MentorStreamCodes`, `STREAM_CODES.card`, «монитор»).
+- **Кандидат в машинную проверку:** строка `test.each`, повторяющая строку другой таблицы того же файла (тесты мостов `stream`, `learning`, `mentor`).
+
+## Правка ревью и итог (2026-12-07)
+
+- flash (`md-F5-impl --continue`, 52 хода, $0.09): два JSDoc; `MENTOR_BRIDGE_ANCHOR` — только `to(goal)`; разбор кода в одном месте, без недостижимой ветки; дубли TST-08 удалены: юнит моста 94 → 68 (битые id — строка на ветку, валидные цели якоря — в таблице кодов, меню без «автора» и «админа-ментора»), `stream-bridge-controller.test.ts` 61 → 59, e2e моста 38 → 19 (по представителю; меню — пара Алексей/Ольга, старые пути — два), `streams-bridge.e2e` 38 → 37, `stream-lifecycle.e2e` 21 → 13 (неисполнение `activate`/`archive` — в `streams-bridge.e2e`). Повторное ревью не требовалось (`error` не было); код моста сверен оркестратором.
+- `check` 6812 pass (6840 до фазы: −28 нетто — удалены тесты старого монитора, подменю, «Моих потоков», `mentor-stream-codes`, e2e `mentor-management`, `mentor-monitor`, `admin`; добавлены юнит и e2e моста), `arch:check`/`dmg:check` чисто, граф 563/938 без изменений.

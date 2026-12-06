@@ -7,6 +7,7 @@ import {
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import { StreamStudentsScreenDef } from '@u7-scl/ui';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
@@ -301,7 +302,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
     expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
   });
 
-  test('stream:view-stream:students:<id> — монитор студентов потока (mentor), публичный список без кнопок управления', async () => {
+  test('stream:view-stream:students:<id> — список студентов потока от моста mentor, публичный', async () => {
     let guest: BridgePerson;
     ({ world, person: guest } = await tapOld(
       world,
@@ -309,13 +310,12 @@ describe('E2E: старые кнопки потоков → экраны бес�
       `stream:view-stream:students:${STREAM}`,
     ));
 
-    expect(guest.last().text).toContain('Студенты потока');
+    expect(guest.last().text).toContain(StreamStudentsScreenDef.label);
     expect(guest.last().text).toContain(STREAM_TITLE);
-    expect(labelsOfLast(guest)).not.toContain('⛔');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('mentor/monitor');
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('mentor/bridge');
   });
 
-  test('stream:view-stream:student-detail:<studentId> — карточка студента в мониторе (mentor)', async () => {
+  test('stream:view-stream:student-detail:<studentId> — прогресс студента от моста mentor', async () => {
     let guest: BridgePerson;
     ({ world, person: guest } = await tapOld(
       world,
@@ -324,9 +324,8 @@ describe('E2E: старые кнопки потоков → экраны бес�
     ));
 
     expect(guest.last().text).toContain('Андрей');
-    expect(guest.last().text).toContain('Прогресс студента');
-    expect(labelsOfLast(guest)).toEqual(['⬅️ Назад к списку']);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('mentor/monitor');
+    expect(guest.last().text).toContain('Прогресс');
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('mentor/bridge');
   });
 });
 
@@ -596,7 +595,7 @@ describe('E2E: старая сессия с ожиданием кодового 
   /** Сессия прошлой жизни бота на пути сторис, которых больше нет. */
   const leftoverDialog = (oldPath: string) => ({ path: oldPath, seq: 4 });
 
-  test.each(['stream/view-stream', 'mentor/view-stream-mentor'])(
+  test.each(['stream/view-stream', 'mentor/monitor'])(
     'текст в старой сессии %s без ожидания ввода — «работаю с кнопками», слово не в логе',
     async (oldPath) => {
       await world.saveSession(GUEST_TG, { dialog: leftoverDialog(oldPath) });

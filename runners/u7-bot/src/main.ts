@@ -119,6 +119,7 @@ const uiBundle = await createUiApp(app, {
   courseController: bridge.courseController,
   peerReviewController: bridge.peerReviewController,
   learningController: bridge.learningController,
+  mentorController: bridge.mentorController,
 });
 
 // ══ BotTransport — единый слой Grammy ↔ UiApp (контракт «Диалог и Экран») ══

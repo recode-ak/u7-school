@@ -15,7 +15,7 @@ import { waitUntil } from '../helpers/wait-until';
 // «📜 История шагов» публична. Мир `core-education`: Алексей — ментор потока 2,
 // Андрей учится в нём, Марина прошла модуль, Виктор — ментор другого потока,
 // Ольга — организатор школы, Администратор — вне списка школы. Вход в
-// «Мои потоки» — с карточки потока: меню старого механизма ещё прежнее.
+// «Мои потоки» — кнопка меню «🛠️ Менторинг».
 // Права и состояния проверены в `frontend/mentoring`; здесь — путь человека,
 // сообщения студентам и запись в домене. «Ничего не придёт» — по тишине
 // `QUIET_MS`.
@@ -36,8 +36,7 @@ const MARINA_RECORD = 'f1f1f1f1-f1f1-f1f1-f1f1-f1f1f1f1f1f1';
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
 
-const TOOLS = '🛠️ Инструменты ментора';
-const MY_STREAMS = '📋 Мои потоки';
+const MENTORING = '🛠️ Менторинг';
 const STUDENTS = '👥 Студенты';
 const NEXT = 'След. ▶️';
 const PROGRESS = '📊 Прогресс';
@@ -87,13 +86,10 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     ).student;
   };
 
-  /** Экран «Мои потоки»: с карточки потока, старое меню ведёт к ней списком. */
+  /** Экран «Мои потоки»: одно нажатие кнопки меню. */
   const toMyStreams = async (person: BridgePerson) => {
     await person.say('/start');
-    await person.press(TOOLS);
-    await person.press(MY_STREAMS);
-    await person.press(ACTIVE_ROW);
-    await person.press(MY_STREAMS);
+    await person.press(MENTORING);
   };
 
   /** Карточка студента `name` потока 2: «Студенты», затем «След. ▶️», пока на карточке не он. */

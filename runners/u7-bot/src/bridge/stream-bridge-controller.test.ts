@@ -19,14 +19,13 @@ import { ok } from 'dmg-core';
 import { AddressCodec, type AddressJson } from 'dmg-ui';
 import type { U7BotController } from '../core/u7-bot-controller';
 import { userActor } from '../core/user-actor.test-kit';
-import { STREAM_CODES } from './bridge.codes';
 import type { Handoff } from './bridge.types';
 import { Handoffs } from './handoffs';
 import { StreamBridgeController } from './stream-bridge-controller';
 
 // Мост-контроллер `stream`: любой код `stream:*` из прошлых сообщений ведёт на
 // якорь `stream:bridge:<цель>`, на якоре — передача «в беседу» с адресом
-// экрана-цели; коды монитора идут в `mentor` без якоря. Мост ничего не
+// экрана-цели; «Студенты» и карточка студента — делегат на якорь моста `mentor`. Мост ничего не
 // исполняет — только открывает экран и читает: вызовы UC по кодам —
 // `getActiveStudent` и `getStudentProgress`, нужные, чтобы найти экран по
 // идентификатору записи; меню и коды учёбы — у моста `learning`. Id из кода —
@@ -133,16 +132,6 @@ const press = async (data: string, reads: Reads = {}) => {
 const toAddress = (address: AddressJson): Handoff => ({
   to: 'openSchool',
   address,
-});
-
-describe('StreamBridgeController: коды мостов', () => {
-  test('код прошлых сообщений строится прежним форматом: карточка', () => {
-    expect(STREAM_CODES.card(STREAM)).toBe(`stream:view-stream:view:${STREAM}`);
-  });
-
-  test('код кнопки «➕ Создать поток» подменю — формат моста, не старой сторис', () => {
-    expect(STREAM_CODES.create).toBe('stream:create-stream:start');
-  });
 });
 
 describe('StreamBridgeController: коды прежних кнопок', () => {
@@ -275,8 +264,8 @@ describe('StreamBridgeController: мастер создания потока', (
   });
 });
 
-describe('StreamBridgeController: «Студенты» и карточка студента — монитор mentor', () => {
-  test('students: делегат сразу на mentor:monitor:students:<id>, якоря и передачи нет', async () => {
+describe('StreamBridgeController: «Студенты» и карточка студента — якорь моста mentor', () => {
+  test('students: делегат сразу на mentor:bridge:students:<id>, якоря моста stream и передачи нет', async () => {
     const { controller, handoffs, dispatch } = make();
 
     const response = await controller.handleCallback(
@@ -286,13 +275,13 @@ describe('StreamBridgeController: «Студенты» и карточка ст�
     );
 
     expect(response).toEqual({
-      delegate: { path: `mentor:monitor:students:${STREAM}` },
+      delegate: { path: `mentor:bridge:students:${STREAM}` },
     });
     expect(handoffs.take(PEER)).toBeUndefined();
     expect(dispatch).not.toHaveBeenCalled();
   });
 
-  test('student-detail: делегат сразу на mentor:monitor:detail:<studentId>', async () => {
+  test('student-detail: делегат сразу на mentor:bridge:progress:<studentId>', async () => {
     const { controller, handoffs, dispatch } = make();
 
     const response = await controller.handleCallback(
@@ -302,7 +291,7 @@ describe('StreamBridgeController: «Студенты» и карточка ст�
     );
 
     expect(response).toEqual({
-      delegate: { path: `mentor:monitor:detail:${STUDENT}` },
+      delegate: { path: `mentor:bridge:progress:${STUDENT}` },
     });
     expect(handoffs.take(PEER)).toBeUndefined();
     expect(dispatch).not.toHaveBeenCalled();

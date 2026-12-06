@@ -7,27 +7,16 @@ import { APP_CODES } from '../../shared/app-codes';
  * Использование:
  * - готовая ссылка: `Routes.app.mainMenu`;
  * - параметризованная ссылка — фабрика, например:
- *     mentor: {
- *       monitorStudents: (streamId: string) => `mentor:monitor:students:${streamId}`,
+ *     questionnaire: {
+ *       resume: (courseId: string) => `questionnaire:fill:resume:${courseId}`,
  *     },
- *   тогда вызов `Routes.mentor.monitorStudents(id)`.
+ *   тогда вызов `Routes.questionnaire.resume(id)`.
  *
  * Внутри одного контроллера сюда ничего не кладём — там `this.cb`/`this.cbFor`.
  */
 export const Routes = {
   app: {
     mainMenu: APP_CODES.mainMenu,
-  },
-  school: {
-    /** Хаб школы: карточка школы */
-    hub: 'school:hub:open',
-  },
-  mentor: {
-    /** Публичный список студентов потока: обработчик в monitor стори mentor-контроллера */
-    monitorStudents: (streamId: string) =>
-      `mentor:monitor:students:${streamId}`,
-    /** Список потоков ментора: обработчик в my-streams стори mentor-контроллера */
-    myStreams: 'mentor:my-streams:list',
   },
   questionnaire: {
     /** Продолжить анкету по курсу: обработчик в fill-стори questionnaire-контроллера */

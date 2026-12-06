@@ -7,7 +7,6 @@ import {
   test,
 } from 'bun:test';
 import { AppController } from '../../src/controllers/app/app-controller';
-import { MentorController } from '../../src/controllers/mentor/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { md, mdRaw } from '../../src/shared/markdown';
 import { LegacySchoolHub } from '../helpers/legacy-school-hub';
@@ -68,7 +67,6 @@ describe('E2E: транспорт — нажатия и ввод', () => {
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
       new LegacySchoolHub(),
-      new MentorController(),
     ]);
     guest = await app.userByTelegramId(GUEST_TG);
   });
@@ -273,7 +271,6 @@ describe('E2E: транспорт — сбои, очередь, callback_data, �
     transport = createTestBotTransport(app, [
       new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
       new LegacySchoolHub(),
-      new MentorController(),
       new WaitingInputController(),
     ]);
     guest = await app.userByTelegramId(GUEST_TG);
@@ -448,11 +445,7 @@ describe('E2E: транспорт — команда без записи пол�
     transport = new TestBotTransport(
       app.apiApp,
       async (tgId) => (tgId === GHOST_TG ? null : app.userByTelegramId(tgId)),
-      [
-        new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]),
-        new LegacySchoolHub(),
-        new MentorController(),
-      ],
+      [new AppController(SCHOOL_GROUP_URL, [ADMIN_TG]), new LegacySchoolHub()],
       { eventBus: app.eventBus, callers: app.callers },
     );
   });

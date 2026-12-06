@@ -58,14 +58,6 @@
 - **Триггер:** рост числа курсов и модулей или объёма `oplog`, заметный на показе каталога; вариант решения — один `listModules` для заголовков и снимок только на уровне модуля
 - **Критерий снятия:** показ карточки курса и этапа — без вызова `getModuleSnapshot` на каждый модуль
 
-### C-DEBT-53: список монитора студентов — ≈2N+1 полных разборов `students.json`
-- **Место:** `runners/u7-bot/src/controllers/shared/student-rows.ts` — `loadStudentRows` собирает `lagById` отдельным вызовом прогресса на каждого студента
-- **Признак:** `lagById`
-- **Корень:** `runners/u7-bot/src/**`
-- **Причина:** `GetStudentProgressUc` считает отставание по всему составу потока, а `StudentJsonRepo` читает файл без кэша; при десятках студентов терпимо, оптимизация без замеров не делалась (ревизия v0.3.0).
-- **Погашает:** `dmg-ui` — при переносе экрана монитора (Нурболат, 2026-11-14); раньше — если экран заметно тормозит
-- **Критерий снятия:** чтение `students.json` один раз на UoW либо пакетный запрос прогресса по потоку; `lagById` в `loadStudentRows` не нужен
-
 ### C-DEBT-57: ключ `VisitorId` — процесс-глобальная установка
 - **Место:**
   - `runners/u7-bot/src/core/dispatch-uc.ts` — `requestTrace` читает установленный ключ; ставят `runners/u7-bot/src/main.ts` и `scripts/test-preload.ts` (класс — `runners/u7-bot/src/core/visitor-id.ts`)
@@ -78,11 +70,11 @@
 
 ### C-DEBT-58: мост перехода — бот на двух механизмах UI
 - **Место:**
-  - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи (с адресом экрана), приёмник выходов с данными, мост-контроллеры `school`, `stream`, `course`, `peer-review` и `learning`, перевод кодов ментора прошлых сообщений (`mentor-stream-codes.ts`), якорь `hold`, обёртка `BotApi` «беседа написала в чат» (`chat-writes.ts`)
+  - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи (с адресом экрана), приёмник выходов с данными, мост-контроллеры `school`, `stream`, `course`, `peer-review`, `learning` и `mentor` (коды ментора прошлых сообщений — `mentor-bridge-controller.ts`), якорь `hold`, обёртка `BotApi` «беседа написала в чат» (`chat-writes.ts`)
   - `runners/u7-bot/src/infra/bot-transport{,.test}.ts` — входы моста `dialogOf`, `open` и их тесты
   - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `open` (вход по адресу), `exits`, точки входа графа (`open-school-bot.graph.ts`); в графе «/start → хаб», а в боте `/start` держит старый механизм
   - `runners/u7-bot/src/ui/telegram-guests.ts` — вторая копия правил регистрации гостя (первая — `runners/u7-bot/src/ensure-registered.ts`)
-  - `runners/u7-bot/src/create-ui-app.ts` — контроллеры `school`, `stream`, `course`, `peer-review` и `learning` — мост-контроллеры (обязательные опции)
+  - `runners/u7-bot/src/create-ui-app.ts` — контроллеры `school`, `stream`, `course`, `peer-review`, `learning` и `mentor` — мост-контроллеры (обязательные опции)
   - `runners/u7-bot/src/main.ts` — сборка моста: `TransitionBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
   - `runners/u7-bot/src/infra/bot-command-menu{,.types}.ts` — меню команд старого механизма (`/start`, `/help`, `/cancel`) публикует раннер, а не `TelegramMenu` пакета
   - `runners/u7-bot/src/legacy-ui/**` — сам старый механизм UI (D-OS-5): контроллер, story, сессии; признак — в шапке `index.ts`
@@ -139,16 +131,6 @@
 - **Причина:** найдено ревью Ф6 трека `streams-group-wizard` (2026-12-03). Ар уже отвечает на вопросы `isTopicDue(at)` и `topicPlace()`; геттеры остались для ER и Job, которым нужен день удаления для текста. Замена — `topicPlace()` и день удаления по аргументу `SchoolDay` — меняет сигнатуру Ar и тесты ER/Job, вне объёма фазы.
 - **Триггер:** следующая правка темы потока в `StreamAr` (переименование темы — DISC-OS-18, новое поле темы)
 - **Критерий снятия:** читатели берут `topicPlace()` и день удаления методом Ar с `SchoolDay`; геттеров нет; признака в Корне нет
-
-### C-DEBT-69: мёртвый код старого механизма после перевода контроллеров
-- **Место:**
-  - `runners/u7-bot/src/controllers/shared/status-mark.ts` — `withStatusIcon`, `withStatusLabel`: мёртв, удалить
-  - `runners/u7-bot/src/controllers/shared/buttons.ts` — `buttons.backToSchool`: мёртв, удалить
-- **Признак:** `withStatusIcon|withStatusLabel|backToSchool`
-- **Корень:** `runners/u7-bot/src/controllers/shared/**`
-- **Причина:** потребителей не осталось после удаления старого контроллера `learning` (Ф7 трека `learning-dmg-ui`, 2026-12-04); найдено ревью той же фазы, удаление — вне объёма среза.
-- **Погашает:** трек `mentoring-dmg-ui` — Ф5, вместе с `student-rows.ts` (Нурболат, 2026-12-06)
-- **Критерий снятия:** `status-mark.ts` и `buttons.backToSchool` удалены, признака в Корне нет
 
 ### C-DEBT-70: `short-ids.json` растёт без предела и срока
 - **Место:** `runners/u7-bot/src/infra/json-bot-session-repo.ts` — запись соответствий «короткий код → uuid» для сжатых кнопок (`data/bot/short-ids.json`)

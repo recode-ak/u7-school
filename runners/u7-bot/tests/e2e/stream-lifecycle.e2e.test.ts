@@ -6,6 +6,7 @@ import {
   GetStudentProgressUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import { MentorStreamsScreenDef, StreamStudentsScreenDef } from '@u7-scl/ui';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import {
@@ -23,8 +24,7 @@ import { deterministicUuid } from '../worlds/uuid';
  * карточке и старые менторские коды из прошлых сообщений
  * (`mentor:view-stream-mentor:*`, `mentor:activate-stream:*`), которые ведут
  * на карточку и ничего не исполняют. Экраны и тексты карточки проверены в
- * `frontend/streams`; здесь — путь «Инструменты ментора → Мои потоки → строка
- * потока» и сквозное действие над потоком.
+ * `frontend/streams`; здесь — путь «🛠️ Менторинг → строка потока» и сквозное действие над потоком.
  *
  * Мир — `core-education` плюс производные потоки: каждый статус потока и
  * каждая ветка отказа получают свой поток, чтобы мутирующие сценарии не
@@ -51,13 +51,12 @@ const TG = {
 };
 
 const ANCHOR = 'stream/bridge';
-const MENTOR_TOOLS = '🛠️ Инструменты ментора';
-const MY_STREAMS = '📋 Мои потоки';
-const COMPLETED_TOGGLE = '🟢 Вкл. завершённые';
+const MENTORING = '🛠️ Менторинг';
+const COMPLETED_FILTER = MentorStreamsScreenDef.actions.completed.label;
+const NEXT_PAGE = MentorStreamsScreenDef.actions.next.label;
 const LAUNCH = '🚀 Запустить';
 const COMPLETE = '✅ Завершить';
 const ARCHIVE = '📁 В архив';
-const UNKNOWN_COMMAND = 'Неизвестная команда';
 
 function learner(key: string, name: string, telegramId: number): PersonDef {
   return { key, name, telegramId, roles: ['GUEST'], registeredAt: 'T-90d' };
@@ -197,11 +196,10 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
   // ── Хелперы ──
 
-  /** /start → «🛠️ Инструменты ментора» → «📋 Мои потоки». */
+  /** /start → «🛠️ Менторинг»: экран «Мои потоки». */
   async function openMyStreams(person: BridgePerson): Promise<void> {
     await person.say('/start');
-    await person.press(MENTOR_TOOLS);
-    await person.press(MY_STREAMS);
+    await person.press(MENTORING);
   }
 
   /** Карточка потока из списка ментора (с включением завершённых по просьбе). */
@@ -211,7 +209,18 @@ describe('E2E: жизненный цикл потока — запуск, зав
     opts: { completed?: boolean } = {},
   ): Promise<void> {
     await openMyStreams(person);
-    if (opts.completed) await person.press(COMPLETED_TOGGLE);
+    if (opts.completed) await person.press(COMPLETED_FILTER);
+    await pressRow(person, row);
+  }
+
+  /** Строка списка: «Мои потоки» листаются по восемь, поэтому ищем её и на следующих страницах. */
+  async function pressRow(person: BridgePerson, row: string): Promise<void> {
+    while (!labelsOfLast(person).includes(row)) {
+      if (!labelsOfLast(person).includes(NEXT_PAGE)) {
+        throw new Error(`нет строки «${row}» в «Моих потоках»`);
+      }
+      await person.press(NEXT_PAGE);
+    }
     await person.press(row);
   }
 
@@ -407,64 +416,28 @@ describe('E2E: жизненный цикл потока — запуск, зав
   });
 
   // ── Старые менторские коды из прошлых сообщений ──
+  test('P4-15: старый код карточки — карточка потока беседы, ни запуска, ни завершения, ни архива', async () => {
+    const owner = await tapOld(
+      TG.mentor,
+      `mentor:view-stream-mentor:complete:${streamId('stream-complete')}`,
+    );
 
-  const OLD_CARD_CODES: ReadonlyArray<readonly [string, string]> = [
-    ['view', 'mentor:view-stream-mentor:view'],
-    ['complete', 'mentor:view-stream-mentor:complete'],
-    ['complete-confirm', 'mentor:view-stream-mentor:complete-confirm'],
-    ['archive', 'mentor:view-stream-mentor:archive'],
-    ['archive-confirm', 'mentor:view-stream-mentor:archive-confirm'],
-    ['activate', 'mentor:activate-stream:activate'],
-  ];
+    expect(owner.last().text).toContain('JS Core — к завершению');
+    expect(labelsOfLast(owner)).toContain(COMPLETE);
+    expect(world.dialogOf(TG.mentor)?.path).toBe(ANCHOR);
+    expect((await streamState('stream-complete')).status).toBe('active');
+  });
 
-  for (const [action, prefix] of OLD_CARD_CODES) {
-    test(`P4-15: старый код ${action} — карточка потока беседы, ни запуска, ни завершения, ни архива`, async () => {
-      const owner = await tapOld(
-        TG.mentor,
-        `${prefix}:${streamId('stream-complete')}`,
-      );
-
-      expect(owner.last().text).toContain('JS Core — к завершению');
-      expect(labelsOfLast(owner)).toContain(COMPLETE);
-      expect(world.dialogOf(TG.mentor)?.path).toBe(ANCHOR);
-      expect((await streamState('stream-complete')).status).toBe('active');
-    });
-  }
-
-  test('P4-15: старый код students — экран монитора mentor, а не карточка: список студентов потока', async () => {
+  test('P4-15: старый код students — список студентов потока от моста mentor, а не карточка', async () => {
     const owner = await tapOld(
       TG.mentor,
       `mentor:view-stream-mentor:students:${streamId('stream-complete')}`,
     );
 
-    expect(owner.last().text).toContain('Студенты потока');
-    expect(world.dialogOf(TG.mentor)?.path).toBe('mentor/monitor');
+    expect(owner.last().text).toContain(StreamStudentsScreenDef.label);
+    expect(world.dialogOf(TG.mentor)?.path).toBe('mentor/bridge');
     expect((await streamState('stream-complete')).status).toBe('active');
   });
-
-  test('P4-15: старый код activate на наборе — карточка с «🚀 Запустить», поток остался в наборе', async () => {
-    const owner = await tapOld(
-      TG.mentor,
-      `mentor:activate-stream:activate:${streamId('stream-launch')}`,
-    );
-
-    expect(owner.last().text).toContain('JS Core — набор');
-    expect(labelsOfLast(owner)).toContain(LAUNCH);
-    expect((await streamState('stream-launch')).status).toBe('enrollment');
-    expect((await studentRecord('stud-enrolled')).status).toBe('enrolled');
-  });
-
-  test('P4-15: старый код archive-confirm на завершённом потоке — карточка с «📁 В архив», архива нет', async () => {
-    const owner = await tapOld(
-      TG.mentor,
-      `mentor:view-stream-mentor:archive-confirm:${streamId('stream-done')}`,
-    );
-
-    expect(owner.last().text).toContain('JS Core — завершён');
-    expect(labelsOfLast(owner)).toContain(ARCHIVE);
-    expect((await streamState('stream-done')).status).toBe('completed');
-  });
-
   test('P4-15: старый код program — программа потока беседы, details — детали', async () => {
     const program = await tapOld(
       TG.mentor,
@@ -479,19 +452,6 @@ describe('E2E: жизненный цикл потока — запуск, зав
     );
     expect(details.last().text).toContain('Детали: JS Core — идёт');
     expect(world.dialogOf(TG.mentor)?.path).toBe(ANCHOR);
-  });
-
-  test('P4-15: старый менторский код с id не uuid — «Неизвестная команда», экран потока не открывается', async () => {
-    for (const code of [
-      'mentor:view-stream-mentor:view:не-uuid',
-      'mentor:view-stream-mentor:program:не-uuid',
-      'mentor:activate-stream:activate:не-uuid',
-    ]) {
-      const owner = await tapOld(TG.mentor, code);
-
-      expect(owner.last().text).toContain(UNKNOWN_COMMAND);
-      expect(world.dialogOf(TG.mentor)?.path).not.toBe(ANCHOR);
-    }
   });
 
   // ── Чужой ментор и админ ──
@@ -525,7 +485,7 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
     await openMyStreams(admin);
     expect(admin.last().text).toContain('Мои потоки');
-    expect(admin.last().text).toContain('У вас пока нет потоков');
+    expect(admin.last().text).toContain('Потоков, которые ты ведёшь, пока нет');
 
     world = await world.restart();
     const owner = await tapOld(

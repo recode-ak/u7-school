@@ -18,14 +18,4 @@ export const buttons = {
     text: text ?? '↩️ Главное меню',
     code: Routes.app.mainMenu,
   }),
-
-  /**
-   * Кнопка «⬅️ Назад в школу» (возврат в хаб школы).
-   *
-   * @param text — переопределить подпись (по умолчанию «⬅️ Назад в школу»)
-   */
-  backToSchool: (text?: string) => ({
-    text: text ?? '⬅️ Назад в школу',
-    code: Routes.school.hub,
-  }),
 } as const;

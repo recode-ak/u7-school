@@ -15,7 +15,7 @@ import { createTestApp } from '../helpers/test-app';
  * Фикстура: четыре потока ментора 4444... со статусами enrollment, active,
  * completed, archived; ментор — telegramId 1004.
  */
-describe('MentorController (интеграционный)', () => {
+describe('Мои потоки ментора (интеграционный)', () => {
   let app: TestApp;
   let mentor: U7BotActor;
 
