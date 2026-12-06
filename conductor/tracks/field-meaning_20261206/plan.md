@@ -28,10 +28,11 @@
 
 - [x] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); пакеты: `check`/`e2e` `dmg-core`, `check`/`smoke` `dmg-ui`; версии `dmg-core` `0.12.0`, `dmg-ui` `0.18.0`, `@valibot/to-json-schema` по репо; числа — в `summary.md` `7be1bd4`
 - [x] Task: Бриф Ф1 (`dmg-tech-lead`) — форма API: `F.*(label, meaning)` и метка для любой схемы; класс чтения смысла (два слоя обёртки, вложенные `pipe`, внешний слой побеждает); уточнение во входе UC; ключи `title` / `hint` / `examples`, уточнение примера отдельным ключом; `F.sensitive`/`F.secret` с примером — ошибка определения; правило текстов `DOM-NN`; новое решение `D-NN` пакета; тесты, закрепляющие состав `F`, экспорты и JSON Schema входов; приёмка — Opus `6d0e732` — [бриф](./slices/f1-dmg-core-meaning.md)
-- [~] Task: Red (`dmg-test-designer`) — смысл задаётся в `F.*` и меткой; переживает `v.pick`, `v.optional`, `v.nullish`, перенос во вход UC; уточнение во входе UC побеждает; чтение в простые данные; JSON Schema содержит `title`, `hint`, `examples`; метка до `transform` видна, после — нет (поведение зафиксировано); `F.sensitive` + пример — отказ
-- [ ] Task: Реализация (`dmg-domain-author` Opus) — класс чтения, `F.*` и метка, уточнение входа, проверка примера у чувствительного поля; подъём `@valibot/to-json-schema` до `^1.8.0`
-- [ ] Task: Ревью (`dmg-reviewer` Opus); документы пакета (`documentarian`) — `rules.md` (`DOM-NN`), `decisions.md` (новое решение), гайд полей, `llms.txt`, `docs:impact`
-- [ ] Task: Гейт пакета, коммит, версия `0.13.0`, тег; push `main` и тега (разрешён), `herald notify`
+- [x] Task: Red (`dmg-test-designer`) — смысл задаётся в `F.*` и меткой; переживает `v.pick`, `v.optional`, `v.nullish`, перенос во вход UC; уточнение во входе UC побеждает; чтение в простые данные; JSON Schema содержит `title`, `hint`, `examples`; метка до `transform` видна, после — нет (поведение зафиксировано); `F.sensitive` + пример — отказ
+- [x] Task: Реализация (`dmg-domain-author` Opus) — класс чтения, `F.*` и метка, уточнение входа, проверка примера у чувствительного поля; подъём `@valibot/to-json-schema` до `^1.8.0` — `dmg-core` `10db415`
+- [x] Task: Ревью (`dmg-reviewer` Opus); документы пакета (`documentarian`) — `rules.md` (`DOM-NN`), `decisions.md` (новое решение), гайд полей, `llms.txt`, `docs:impact` — `dmg-core` `10db415` (срез и документы), `db0d0ca` (В-1)
+- [~] Task: Гейт пакета, коммит, версия `0.13.0`, тег; push `main` и тега (разрешён), `herald notify`
+    - `dmg-core` `1dde3f7` (v0.13.0), тег `v0.13.0` локально; push отклонён авто-режимом Claude Code — вопрос herald `q_7nwmqdirf1`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — смысл поля в схеме' (Protocol in workflow.md)
 
 **Приёмка:** `check` и `e2e` `dmg-core` зелёные; удаления тестов — по таблице TST-08; JSON Schema с `title`, `hint`, `examples` на версии `^1.8.0`; чувствительное поле с примером отвергается; решение и `DOM-NN` записаны; тег `v0.13.0` опубликован. Закрывает ФР-1…ФР-6, критерий 1.

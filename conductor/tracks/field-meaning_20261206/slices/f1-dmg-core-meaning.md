@@ -182,3 +182,25 @@ DOM-11 (`F.*` — единственный способ базовых поле�
 - В шапке `decisions.md` пакета нет строки «последний выданный ID» — номер взят по заголовкам.
 
 ## Отчёты
+
+### Автор (`dmg-domain-author`, Opus), 2026-12-06
+
+Сделано по брифу: `FieldMeaning` (+ `.types.ts`, `.const.ts`), `F.meaning`, смысл последним аргументом `F.*`, проверки Р-6, `overrideAction` `examplesOfOne`, экспорты, peer `^1.8.0`. 2850 pass, `tsc` чист; `docs:check` красный до записи D-119 (документы — оркестратор). Две правки red-тестов ради `tsc` без ослабления: `not.toContain(undefined)`; хелпер `property()` → `JsonSchema | undefined`. Сомнения: `lazy` считается чувствительным (принято, D-116); `FieldMeaningMetadata` через mapped type (исправлено по ревью).
+
+### Ревью (`dmg-reviewer`, Opus `high`), 2026-12-06
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| D-119 Р-6 | `field-meaning.ts:32`, `index.ts:163` | публичный `FieldMeaning.action` пишет пример поверх `F.sensitive` в обход проверки | warning | исправить до тега: запись — внутренний юнит, наружу только чтение |
+| Р-6 | `fields.ts:115-119` | сырые `v.metadata`/`v.examples` и пример в поддереве не ловятся | note | принято; класс назван в D-119 «Цена» |
+| — | `fields.ts:109-110` | `F.meaning` на `lazy` бросает с текстом про чувствительное поле | note | уточнить текст |
+| TST-09 | `json-schema.test.ts:85-88` | `property()` молча даёт `undefined` — тест «после transform» вхолостую | note | хелпер роняет тест |
+| DOM-12 | `field-meaning.test.ts:100` | пример `F.timestamp` числом | note | строкой показа |
+| TST-08 | `json-schema.test.ts:121-144` | шесть строк «без смысла — прежняя» — цена Р-2 | note | оставить |
+| TST-08 | `field-meaning.test.ts:34-36, 272-282` | мелкие пересечения, разные пути | note | оставить |
+| простые типы | `field-meaning.types.ts:18-20` | mapped type с `as` | note | плоский литерал |
+| CODE-04 | `field-meaning.ts:29-30, 40` | пересказ сигнатуры в JSDoc | note | убрать |
+
+### Документы (`documentarian`, Sonnet), 2026-12-06
+
+Расхождений с кодом нет. Миноры: обратные ссылки «Уточнено D-119» в D-86 и D-115, D-119 в «Назначении» `oplog.md` — сделано; комментарий `sensitive-mask.ts:29` («после `transform` (`F.timestamp`)») — вне границ, хвост. В-1: шесть документов верны, `verified: 996732d` (`dmg-core` `db0d0ca`).
