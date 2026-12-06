@@ -6,9 +6,9 @@ import {
   GetMyCampaignsUcDef,
   GetMyReviewUcDef,
   REVIEW_TEXT_MAX_LENGTH,
-  REVIEW_TEXT_MIN_LENGTH,
   ReviewCampaignErrors,
   ReviewErrors,
+  ReviewTextSchema,
   StudentOutcomeSchema,
 } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
@@ -103,23 +103,11 @@ export const ReviewInputScreenDef = ScreenDef.define({
       hint: 'Просто отправь текст отзыва сообщением',
       uc: CreateReviewUcDef,
       input: v.object({
-        // Маска oplog — на входе UC `createReview`; метка `F.sensitive` здесь спрятала бы от человека текст замечания схемы.
-        text: F.meaning(
-          v.pipe(
-            v.string(),
-            v.minLength(
-              REVIEW_TEXT_MIN_LENGTH,
-              `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
-            ),
-            v.maxLength(
-              REVIEW_TEXT_MAX_LENGTH,
-              `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
-            ),
-            v.title('Отзыв'),
-            v.description('Текст отзыва'),
-          ),
-          { hint: 'Конкретно: что помогло, что можно улучшить' },
-        ),
+        // Действие на своём `input`, а не на ключе `fields`: поле UC с меткой
+        // `F.sensitive` прячет тексты замечаний формы, а своя схема без метки
+        // при `fields` — бросок (D-UI-151 (4)). Маска oplog — на входе
+        // UC `createReview`.
+        text: v.pipe(ReviewTextSchema, v.description('Текст отзыва')),
       }),
     },
     guide: {

@@ -13,6 +13,8 @@ export { ReviewErrors } from './review/review.errors';
 export { ReviewEvents } from './review/review.events';
 /** Кто: stories и тесты бота. Зачем: направление отзывов и их снимки. */
 export type { ReviewDirection } from './review/review.state';
+/** Кто: форма ввода отзыва. Зачем: смысл и пределы поля текста. */
+export { ReviewTextSchema } from './review/review.state';
 export type {
   RecipientReviewsGroup,
   ReviewFilter,

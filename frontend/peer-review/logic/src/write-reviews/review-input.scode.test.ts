@@ -61,6 +61,9 @@ const actionNames = (screen: Opened) =>
     .actions.map((action) => action.name)
     .sort();
 
+const actionOf = (screen: Opened, name: string) =>
+  screen.view().actions.find((action) => action.name === name);
+
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
@@ -241,10 +244,33 @@ describe('ввод отзыва — состояния', () => {
 
     const screen = await openInput(kitOf(world), id, recipientId);
 
-    const write = screen
-      .view()
-      .actions.find((action) => action.name === 'write');
+    const write = actionOf(screen, 'write');
     expect(write?.availability).toEqual(expected);
+  });
+});
+
+describe('ввод отзыва — поле текста', () => {
+  test('действие write: поле «Отзыв» с подсказкой смысла и пределами длины, без секрета и примера', async () => {
+    const world = new ReviewWorld();
+    const screen = await openInput(kitOf(world), world.add());
+
+    const action = actionOf(screen, 'write');
+
+    expect(action?.fields).toMatchObject([
+      {
+        name: 'text',
+        label: 'Отзыв',
+        kind: 'string',
+        optional: false,
+        hint: 'Конкретно: что помогло, что можно улучшить',
+        limits: {
+          minLength: REVIEW_TEXT_MIN_LENGTH,
+          maxLength: REVIEW_TEXT_MAX_LENGTH,
+        },
+      },
+    ]);
+    expect(action?.fields?.[0]).not.toHaveProperty('secret');
+    expect(action?.fields?.[0]).not.toHaveProperty('example');
   });
 });
 

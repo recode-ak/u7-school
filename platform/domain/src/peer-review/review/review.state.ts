@@ -6,11 +6,24 @@ import {
   REVIEW_TEXT_MIN_LENGTH,
 } from './review.constants';
 
-/** Схема текста отзыва. */
+/**
+ * Текст отзыва со смыслом для человека (D-119) и человеческими сообщениями
+ * проверок. Метки `F.sensitive` нет: маску oplog ставит поле state, а форма
+ * без метки показывает человеку тексты замечаний.
+ */
 export const ReviewTextSchema = v.pipe(
-  v.string(),
-  v.minLength(REVIEW_TEXT_MIN_LENGTH, 'Отзыв слишком короткий'),
-  v.maxLength(REVIEW_TEXT_MAX_LENGTH, 'Отзыв слишком длинный'),
+  F.meaning(v.string(), {
+    label: 'Отзыв',
+    hint: 'Конкретно: что помогло, что можно улучшить',
+  }),
+  v.minLength(
+    REVIEW_TEXT_MIN_LENGTH,
+    `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
+  ),
+  v.maxLength(
+    REVIEW_TEXT_MAX_LENGTH,
+    `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
+  ),
 );
 
 /**
