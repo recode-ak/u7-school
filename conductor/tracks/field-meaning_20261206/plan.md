@@ -41,7 +41,7 @@
 Репо `~/dev/tools/dmg/dmg-ui`, тег `v0.19.0`. Начало — после тега `dmg-core` и `bun install` в `dmg-ui`.
 
 - [x] Task: Бриф Ф2 (`dmg-tech-lead`) — `fields: [...]` действия с правкой отдельных полей, без списка — все поля UC; приоритет экран → вход UC → поле сущности; поле со своим типом берёт смысл у поля домена (ФР-9); `FieldDescription` читает смысл через класс ядра, а сам добавляет показ; удаление `fieldHint` без реэкспорта; `peerDependencies` `dmg-core ^0.13.0`; правило совместимости `input` ↔ UC — не вводить, запись `DISC-UI`; приёмка — Opus — `dmg-ui` `d2b47dc` (подъём `dmg-core` v0.13.0); `fields: 'all'` вместо неявного «все поля» — [бриф](./slices/f2-dmg-ui-action-fields.md)
-- [ ] Task: Red (`dmg-test-designer`) — форма из списка полей UC; правка поля поверх (подпись, тип, варианты); приоритет трёх уровней; поле с иным типом и смыслом домена; без списка — все поля; `fieldHint` нет в экспортах
+- [x] Task: Red (`dmg-test-designer`) — форма из списка полей UC; правка поля поверх (подпись, тип, варианты); приоритет трёх уровней; поле с иным типом и смыслом домена; без списка — все поля; `fieldHint` нет в экспортах
 - [ ] Task: Реализация (`dmg-ui-author` Opus) — действие экрана со списком полей входа UC; `FieldDescription` через ядро; удалить `fieldHint`; `packages/example` на форме из UC
 - [ ] Task: Ревью (`dmg-reviewer` Opus); документы (`documentarian`) — `frontend-tasks-fields.md`, `-form.md`, `-status.md`, `story-screen-notification.md`, `decisions.md` (новое решение `D-UI`, поломки перечислены), `llms.txt`
 - [ ] Task: Гейт пакета, коммит, версия `0.19.0`, тег; push `main` и тега (разрешён), `herald notify`
