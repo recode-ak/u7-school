@@ -22,7 +22,7 @@
 
 ---
 
-## Фаза 1: `dmg-core` — смысл поля в схеме
+## Фаза 1: `dmg-core` — смысл поля в схеме [checkpoint: cd87c1f]
 
 Репо `~/dev/tools/dmg/dmg-core`, тег `v0.13.0`.
 
@@ -32,7 +32,7 @@
 - [x] Task: Реализация (`dmg-domain-author` Opus) — класс чтения, `F.*` и метка, уточнение входа, проверка примера у чувствительного поля; подъём `@valibot/to-json-schema` до `^1.8.0` — `dmg-core` `10db415`
 - [x] Task: Ревью (`dmg-reviewer` Opus); документы пакета (`documentarian`) — `rules.md` (`DOM-NN`), `decisions.md` (новое решение), гайд полей, `llms.txt`, `docs:impact` — `dmg-core` `10db415` (срез и документы), `db0d0ca` (В-1)
 - [x] Task: Гейт пакета, коммит, версия `0.13.0`, тег; push `main` и тега (разрешён), `herald notify` — `dmg-core` `1dde3f7`, тег `v0.13.0` опубликован (push — по команде Нурболата в терминале: авто-режим отклонил разрешение плана)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — смысл поля в схеме' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: `dmg-core` — смысл поля в схеме' (Protocol in workflow.md)
 
 **Приёмка:** `check` и `e2e` `dmg-core` зелёные; удаления тестов — по таблице TST-08; JSON Schema с `title`, `hint`, `examples` на версии `^1.8.0`; чувствительное поле с примером отвергается; решение и `DOM-NN` записаны; тег `v0.13.0` опубликован. Закрывает ФР-1…ФР-6, критерий 1.
 
