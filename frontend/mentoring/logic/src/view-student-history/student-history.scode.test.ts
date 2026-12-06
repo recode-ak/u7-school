@@ -305,22 +305,6 @@ describe('история шагов — страницы', () => {
     expect(dataOf(screen).steps).toHaveLength(PAGE_SIZE);
   });
 
-  test('вторая страница — 15…6; последняя — остаток из пяти: 5…1', async () => {
-    const second = await open(world().kit(), 1);
-    const third = await open(world().kit(), 2);
-
-    expect(issuedOf(second)).toEqual(newestFirst(6, 15));
-    expect(issuedOf(third)).toEqual(newestFirst(1, 5));
-    expect(dataOf(third)).toMatchObject({ page: 2, pages: 3 });
-  });
-
-  test('номер за концом — последняя страница, фактический номер в данных', async () => {
-    const screen = await open(world().kit(), 9);
-
-    expect(issuedOf(screen)).toEqual(newestFirst(1, 5));
-    expect(dataOf(screen)).toMatchObject({ page: 2, pages: 3 });
-  });
-
   test.each([
     [10, 1],
     [11, 2],

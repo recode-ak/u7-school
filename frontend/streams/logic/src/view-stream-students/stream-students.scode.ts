@@ -4,6 +4,7 @@ import {
   type StreamProgressRow,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { PageWindow } from '@u7-scl/fe-app';
 import {
   StreamCardScreenDef,
   StreamStudentsScreenDef,
@@ -68,9 +69,13 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
     open: ({ data }) =>
       data.students.length > 0 ? Availability.yes() : Availability.hidden(),
     prev: ({ data }) =>
-      data.page > 0 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasPrev(data.page)
+        ? Availability.yes()
+        : Availability.hidden(),
     next: ({ data }) =>
-      data.page < data.pages - 1 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasNext(data.page, data.pages)
+        ? Availability.yes()
+        : Availability.hidden(),
     showLeft: ({ params, data }) =>
       data.summary.left > 0 && params.showLeft !== true
         ? Availability.yes()
@@ -96,9 +101,7 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
       params.showLeft === true
         ? progress.value.students
         : progress.value.students.filter((row) => row.standing !== 'left');
-    const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-    const page = Math.min(params.page ?? 0, pages - 1);
-    const rows = shown.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const { rows, page, pages } = PageWindow.of(shown, params.page, PAGE_SIZE);
 
     const names = await this.namesOf(read, rows);
 

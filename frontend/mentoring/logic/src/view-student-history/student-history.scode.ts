@@ -5,6 +5,7 @@ import {
   type StepHistoryEntry,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { PageWindow } from '@u7-scl/fe-app';
 import { StudentHistoryScreenDef, StudyProgressScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -47,9 +48,13 @@ export class StudentHistoryScreenCode extends ScreenCode<Screen> {
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     prev: ({ data }) =>
-      data.page > 0 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasPrev(data.page)
+        ? Availability.yes()
+        : Availability.hidden(),
     next: ({ data }) =>
-      data.page < data.pages - 1 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasNext(data.page, data.pages)
+        ? Availability.yes()
+        : Availability.hidden(),
   };
 
   override async load({
@@ -66,9 +71,11 @@ export class StudentHistoryScreenCode extends ScreenCode<Screen> {
     const studentName = await this.nameOf(read, params.studentId);
 
     const newestFirst = [...history.value].reverse();
-    const pages = Math.max(1, Math.ceil(newestFirst.length / PAGE_SIZE));
-    const page = Math.min(params.page ?? 0, pages - 1);
-    const rows = newestFirst.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const { rows, page, pages } = PageWindow.of(
+      newestFirst,
+      params.page,
+      PAGE_SIZE,
+    );
     return ok({
       streamTitle: stream.value.title,
       ...(studentName === undefined ? {} : { studentName }),

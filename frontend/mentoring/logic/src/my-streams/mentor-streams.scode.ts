@@ -2,7 +2,7 @@ import {
   ListStreamsUcDef,
   type StreamView,
 } from '@u7-scl/domain/stream/contract';
-import { RowLabel, StreamStatusMarks } from '@u7-scl/fe-app';
+import { PageWindow, RowLabel, StreamStatusMarks } from '@u7-scl/fe-app';
 import {
   MentorStreamsScreenDef,
   StreamCardScreenDef,
@@ -71,9 +71,13 @@ export class MentorStreamsScreenCode extends ScreenCode<
     archived: ({ data }) => this.filterChoice(data.filter, 'archived'),
     all: ({ data }) => this.filterChoice(data.filter, 'all'),
     prev: ({ data }) =>
-      data.page > 0 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasPrev(data.page)
+        ? Availability.yes()
+        : Availability.hidden(),
     next: ({ data }) =>
-      data.page < data.pages - 1 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasNext(data.page, data.pages)
+        ? Availability.yes()
+        : Availability.hidden(),
   };
 
   override async load({
@@ -90,9 +94,11 @@ export class MentorStreamsScreenCode extends ScreenCode<
     const listed = await this.list(read, filter, mentorId);
     if (!listed.ok) return listed;
 
-    const pages = Math.max(1, Math.ceil(listed.value.length / PAGE_SIZE));
-    const page = Math.min(params.page ?? 0, pages - 1);
-    const rows = listed.value.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const { rows, page, pages } = PageWindow.of(
+      listed.value,
+      params.page,
+      PAGE_SIZE,
+    );
     return ok({
       filter,
       streams: rows.map((stream) => ({

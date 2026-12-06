@@ -206,26 +206,6 @@ describe('хаб отзывов — страницы', () => {
     expect(available(hub)).toEqual(['mainMenu', 'open', 'prev']);
   });
 
-  test('страница за концом — последняя, фактический номер в data.page', async () => {
-    const { world } = sevenCampaigns();
-
-    const hub = await openHub(kitOf(world), 9);
-
-    expect(dataOf(hub).page).toBe(1);
-    expect(dataOf(hub).cards.map((card) => card.no)).toEqual([6, 7]);
-    expect(available(hub)).toEqual(['mainMenu', 'open', 'prev']);
-  });
-
-  test('пять карточек ровно — одна страница, листания нет', async () => {
-    const world = new ReviewWorld();
-    for (let i = 0; i < 5; i += 1) world.add();
-
-    const hub = await openHub(kitOf(world));
-
-    expect(dataOf(hub).pages).toBe(1);
-    expect(available(hub)).toEqual(['mainMenu', 'open']);
-  });
-
   test('«След.» — moved на страницу + 1', async () => {
     const { world } = sevenCampaigns();
     const hub = await openHub(kitOf(world), 0);

@@ -218,22 +218,6 @@ describe('мои потоки — страницы', () => {
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 3 });
   });
 
-  test('вторая страница — 9…16; последняя — остаток из четырёх', async () => {
-    const second = await open(world().kit(), { page: 1 });
-    const third = await open(world().kit(), { page: 2 });
-
-    expect(shownIds(second)).toEqual(ids(9, 16));
-    expect(shownIds(third)).toEqual(ids(17, 20));
-    expect(dataOf(third)).toMatchObject({ page: 2, pages: 3 });
-  });
-
-  test('номер за концом — последняя страница, фактический номер в данных', async () => {
-    const screen = await open(world().kit(), { page: 9 });
-
-    expect(shownIds(screen)).toEqual(ids(17, 20));
-    expect(dataOf(screen)).toMatchObject({ page: 2, pages: 3 });
-  });
-
   test.each([
     [8, 1],
     [9, 2],

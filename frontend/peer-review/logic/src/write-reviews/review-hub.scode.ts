@@ -5,6 +5,7 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { PageWindow } from '@u7-scl/fe-app';
 import {
   ReviewCampaignScreenDef,
   ReviewHubScreenDef,
@@ -60,9 +61,13 @@ export class ReviewHubScreenCode extends ScreenCode<Screen> {
     open: ({ data }) =>
       data.cards.length > 0 ? Availability.yes() : Availability.hidden(),
     prev: ({ data }) =>
-      data.page > 0 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasPrev(data.page)
+        ? Availability.yes()
+        : Availability.hidden(),
     next: ({ data }) =>
-      data.page < data.pages - 1 ? Availability.yes() : Availability.hidden(),
+      PageWindow.hasNext(data.page, data.pages)
+        ? Availability.yes()
+        : Availability.hidden(),
   };
 
   override async load({
@@ -72,10 +77,12 @@ export class ReviewHubScreenCode extends ScreenCode<Screen> {
     const listed = await read(GetMyCampaignsUcDef, {});
     if (!listed.ok) return listed;
     const size = ReviewHubScreenCode.PAGE_SIZE;
-    const pages = Math.max(1, Math.ceil(listed.value.length / size));
-    // Номер за концом — последняя страница; фактический — в данных.
-    const page = Math.min(params.page, pages - 1);
-    const shown = listed.value.slice(page * size, (page + 1) * size);
+    const {
+      rows: shown,
+      page,
+      pages,
+      offset,
+    } = PageWindow.of(listed.value, params.page, size);
 
     const names = await this.subjectNames(read, shown);
     if (!names.ok) return names;
@@ -100,7 +107,7 @@ export class ReviewHubScreenCode extends ScreenCode<Screen> {
       }
       const subjectName =
         card.myRole === 'mentor' ? names.value.get(card.subjectId) : undefined;
-      const no = page * size + index + 1;
+      const no = offset + index + 1;
       cards.push({
         campaignId: card.campaignId,
         no,
