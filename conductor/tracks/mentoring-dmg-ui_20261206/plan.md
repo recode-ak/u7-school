@@ -110,13 +110,13 @@
 
 **Приёмка:** критерии 1, 7, 8 spec; число тестов — сигнал (падение объяснено списком TST-08, рост — новым поведением). Закрывает ФР-7, ФР-8.
 
-## Фаза 6: Документы и итог
+## Фаза 6: Документы и итог [checkpoint: ea82faa]
 
 - [x] Task: Документы (`documentarian` Sonnet, сверка Opus) — `controllers-transition.md` («`mentor` переведён, этап закрыт»), `deferred-features.md` §3, закрыть C-DEBT-53 и D-DEBT-5, переписать C-DEBT-58 («остаток — главное меню и анкета»), кандидат «главное меню и `/start` на `dmg-ui`», `release-check.md` (кейсы хаба), `ui-spec`/`docs/` модуля, п. 15 `queue.md` и строка `roadmap.md`. **Критерий:** `docs --check` чист, ссылки целы [513cb0c]
     - Аудит `documentarian` Sonnet (≈49k), правки — оркестратор; кандидат «переход контроллеров» снят из `tracks.md`; листа `platform/ui/docs/mentoring.md` нет — как у соседних модулей UI (хвост)
 - [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph`; ручная проверка на тестовом мире (меню → поток → студент → итог/история; «🏁»; старые кнопки). **Критерий:** критерии 1–8 spec [0eb9127]
 - [x] Task: `summary.md` (Opus) — «было → стало», «чего мост не воспроизводит», TST-08, расход моделей, чек-лист ручной проверки, решения без ответа; архив по workflow.md. **Критерий:** критерий 9 spec [577648b]
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Документы и итог' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Документы и итог' (Protocol in workflow.md) [ea82faa]
 
 **Приёмка:** критерии 1–9 spec; граф сверен с базовой линией (объяснён прирост узлов).
 
