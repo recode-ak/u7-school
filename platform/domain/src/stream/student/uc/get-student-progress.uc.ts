@@ -47,6 +47,9 @@ export const GetStudentProgressUcDef = UseCaseDef.define({
             ProgressVo,
             v.description('Прогресс по проектам модуля'),
           ),
+          awaitsOutcome: F.boolean(
+            'Программа пройдена, итога нет — запись ждёт решения ментора',
+          ),
           card: StudentCardVo,
           tree: NavigationTreeVo,
           step: v.optional(

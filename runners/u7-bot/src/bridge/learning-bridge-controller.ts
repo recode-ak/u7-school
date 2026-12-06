@@ -1,4 +1,5 @@
 import {
+  GetStudentInStreamUcDef,
   ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
@@ -32,7 +33,9 @@ const UuidSchema = v.pipe(v.string(), v.uuid());
  * `learning:*` из прошлых сообщений учёбы ведёт на экран беседы — хаб учёбы,
  * хаб и прогресс записи, — а программа и карточка потока открываются
  * делегатом мосту `stream` по живой записи актора. Мост ничего не исполняет:
- * читает `listOwnStudents` (меню) и `getActiveStudent` (программа, уход).
+ * читает `listOwnStudents` (меню), `getActiveStudent` (программа, уход) и
+ * `getStudentInStream` (прогресс: код несёт поток, а адрес общего экрана —
+ * запись студента).
  * Кнопка меню «🎓 Моя учёба» несёт код прошлых сообщений меню. Сторис нет.
  * @see runners/u7-bot/src/bridge/learning-bridge-controller.test.ts
  */
@@ -107,7 +110,7 @@ export class LearningBridgeController extends U7BotController {
         first !== undefined &&
         second === undefined &&
         v.is(UuidSchema, first)
-        ? LEARNING_BRIDGE_ANCHOR.to(`progress:${first}`)
+        ? this.progressAnchor(first, actor)
         : LEARNING_BRIDGE_ANCHOR.to('hub');
     }
     if (story === 'nav-tree') return this.liveStreamAnchor(actor, 'program');
@@ -141,6 +144,39 @@ export class LearningBridgeController extends U7BotController {
     return undefined;
   }
 
+  /**
+   * Якорь прогресса своей записи в потоке из кода: id записи берёт домен
+   * (`getStudentInStream`), не код. Записи нет, отказ чтения или id записи не
+   * по схеме экрана — хаб.
+   */
+  private async progressAnchor(
+    streamId: string,
+    actor: U7BotActor,
+  ): Promise<string> {
+    const res = await dispatchModuleUc(
+      StreamModuleDef,
+      GetStudentInStreamUcDef.command({ streamId }),
+      {
+        resolve: this.resolve,
+        caller: actor,
+        telegramId: actor.user.view().telegramId,
+        warn: this.activeStream.warnUc,
+      },
+    );
+    if (!res.ok) {
+      this.activeStream.warnRefusal(
+        'запись актора по коду прогресса: отказ чтения, открыт хаб',
+        res.error.code,
+      );
+      return LEARNING_BRIDGE_ANCHOR.to('hub');
+    }
+    const studentId = res.value.student?.uuid;
+    return typeof studentId === 'string' &&
+      v.is(StudyProgressScreenDef.params, { studentId })
+      ? LEARNING_BRIDGE_ANCHOR.to(`progress:${studentId}`)
+      : LEARNING_BRIDGE_ANCHOR.to('hub');
+  }
+
   /** Делегат мосту `stream` на карточку или программу потока живой записи. */
   private async liveStreamAnchor(
     actor: U7BotActor,
@@ -167,9 +203,9 @@ export class LearningBridgeController extends U7BotController {
       if (
         kind === 'progress' &&
         id !== undefined &&
-        v.is(StudyProgressScreenDef.params, { streamId: id })
+        v.is(StudyProgressScreenDef.params, { studentId: id })
       ) {
-        return this.codec.encode(StudyProgressScreenDef.at({ streamId: id }));
+        return this.codec.encode(StudyProgressScreenDef.at({ studentId: id }));
       }
     }
     return this.codec.encode(StudyHubScreenDef.at({}));

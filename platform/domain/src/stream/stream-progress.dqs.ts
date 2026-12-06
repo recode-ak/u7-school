@@ -54,10 +54,7 @@ export class StreamProgressDqs {
     const lags = new Map(
       new StreamMembersDqs(this.stream, this.students)
         .roster(at)
-        .map(({ studentId, lagLevel, hoursSinceLastActivity }) => [
-          studentId,
-          { lagLevel, hoursSinceLastActivity },
-        ]),
+        .map(({ studentId, ...lag }) => [studentId, lag]),
     );
     const snapshot = this.stream.view().contentSnapshot;
     const rows = this.students.flatMap((student) => {

@@ -1,10 +1,9 @@
 import { LocalZone } from '@u7-scl/kernel';
 import { StudyProgressScreenDef } from '@u7-scl/ui';
+import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgressBar } from '../shared/progress-bar';
-
-/** Своей записи в этом потоке нет: ментору и гостю прогресс не показывается. */
-const MISSING = '⚠️ Страница доступна только студенту потока';
+import { ProgressBar } from './progress-bar';
+import { StudyStatusLines } from './study-status-lines';
 
 /**
  * Подпись категории времени по её прозвищу: диапазон минут на шаг. Прозвища —
@@ -34,20 +33,41 @@ const bar = (
 };
 
 /**
- * «Мой прогресс» в беседе (паритет с S06): прогресс по модулю — проекты и шаги,
- * прогресс по текущему проекту (пока программа не пройдена), темп и усидчивость — число
- * занятий, доля закрытых не самим и медиана; отдельной группой — категории
- * с подписями-диапазонами; дата записи по зоне места. Счётчика дней
- * нет: у вида нет часов. Данных нет — одна строка предупреждения:
- * что и кому показывать, решает код экрана (`study-progress.scode.ts`).
+ * Заголовок по аудитории: студенту — «Мой прогресс» с названием потока,
+ * остальным — «Прогресс» с именем студента (нет имени — «студента») и потоком.
+ */
+const heading = (
+  audience: DataOf<typeof StudyProgressScreenDef>['audience'],
+  title: string,
+  name: string | undefined,
+): string =>
+  audience === 'student'
+    ? `📊 Мой прогресс — ${title}`
+    : `📊 Прогресс${name === undefined ? ' студента' : ` — ${name}`} (${title})`;
+
+/**
+ * Общий прогресс студента в беседе (паритет с S06): заголовок по аудитории,
+ * строки состояния и последнего занятия, прогресс по модулю, по текущему
+ * проекту (пока программа не пройдена), темп и усидчивость, категории с
+ * подписями-диапазонами и дата записи по зоне места. Раскладка от аудитории
+ * не зависит. Что и кому показывать, решает код экрана
+ * (`study-progress.scode.ts`).
  */
 export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
   render: ({ data, context }, kit) => {
-    const progress = data?.progress;
-    if (progress === undefined) return kit.message(TextBuilder.of(MISSING));
+    if (data === undefined) return kit.message(StudyProgressScreenDef.label);
+    const progress = data.progress;
     const zone = LocalZone.of(context.timeZone);
-    const text = new TextBuilder()
-      .bold(`📊 Мой прогресс — ${progress.title}`)
+    const text = new TextBuilder().bold(
+      heading(data.audience, progress.title, data.student.name),
+    );
+    const status = StudyStatusLines.of(
+      data.student.state,
+      data.status,
+      data.lastActivity,
+    );
+    for (const line of status) text.line().text(line);
+    text
       .paragraph()
       .bold('Прогресс по модулю:')
       .line()

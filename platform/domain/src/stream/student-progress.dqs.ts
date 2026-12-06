@@ -318,6 +318,8 @@ export class StudentProgressDqs {
       timeCategories: categoriesOf(this.computeStepTimeStats()),
       hoursSinceLastActivity: lag?.hoursSinceLastActivity ?? 0,
       lagLevel: lag?.lagLevel ?? 'on_track',
+      lagReason: lag?.lagReason,
+      hasActivity: lag?.hasActivity ?? false,
       sessions: this.student.sessionStats(),
     };
   }

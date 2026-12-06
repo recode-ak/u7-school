@@ -16,10 +16,12 @@ import {
   StepDoneScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
+  StudyProgressScreenDef,
   ViewProgramStoryDef,
   WriteReviewsStoryDef,
 } from '@u7-scl/ui';
 import { StoryTree, UiIds } from 'dmg-ui';
+import * as v from 'valibot';
 import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from './open-school-bot.const';
 import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 
@@ -43,8 +45,18 @@ import { OpenSchoolBotUiAppDef } from './open-school-bot.ui-app';
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
+/** Сторис `viewStudentProgress` модуля `learning`: общий экран прогресса студента. */
+const viewStudentProgress = () => {
+  const story = LearningUiModuleDef.stories.find(
+    (item) => item.name === 'viewStudentProgress',
+  );
+  if (story === undefined)
+    throw new Error('в learning нет viewStudentProgress');
+  return story;
+};
+
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без входящих переходов, карточка потока ведёт в `viewProgram`', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без входящих переходов (ведёт в `viewStream`, `browseStreams` и `viewStudentProgress`), карточка потока ведёт в `viewProgram`', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -128,13 +140,19 @@ describe('дерево приложения `openSchoolBot`', () => {
     expect(study?.children.map((child) => child.name)).toEqual([
       'viewStream',
       'browseStreams',
+      'viewStudentProgress',
+    ]);
+    const studentProgress = study?.children[2];
+    expect(studentProgress?.id).toBe(ids.story(viewStudentProgress()));
+    expect(studentProgress?.children.map((child) => child.name)).toEqual([
+      'viewStream',
     ]);
     expect(tree.omitted()).toEqual([]);
   });
 });
 
 describe('модуль `learning`', () => {
-  test('состав: экраны чтения программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, `myStudy` — в `viewStream` и `browseStreams`, вход `study`', () => {
+  test('состав: экраны чтения программы, сторис `viewProgram` и `myStudy`, `viewProgram` ведёт в `viewStream`, `myStudy` — в `viewStream`, `browseStreams` и `viewStudentProgress`, вход `study`', () => {
     const programScreens = {
       streamProgram: StreamProgramScreenDef,
       programProject: ProgramProjectScreenDef,
@@ -150,7 +168,7 @@ describe('модуль `learning`', () => {
       expect(ids.screen(screen)).toBe(`openSchoolUi/learning/${name}`);
     }
     expect(LearningUiModuleDef.stories.map((story) => story.name)).toEqual(
-      expect.arrayContaining(['viewProgram', 'myStudy']),
+      expect.arrayContaining(['viewProgram', 'myStudy', 'viewStudentProgress']),
     );
     expect(ids.story(ViewProgramStoryDef)).toBe(
       'openSchoolUi/learning/viewProgram',
@@ -163,8 +181,8 @@ describe('модуль `learning`', () => {
     expect(MyStudyStoryDef.normalize().leads).toEqual([
       'viewStream',
       'browseStreams',
+      'viewStudentProgress',
     ]);
-    expect(Object.keys(MyStudyStoryDef.outcomes)).toEqual(['mainMenu']);
     expect(Object.keys(OpenSchoolBotUiAppDef.entries)).toContain('study');
     expect(OPEN_SCHOOL_BOT_ENTRY_POINTS.map((point) => point.entry)).toContain(
       'study',
@@ -269,5 +287,18 @@ describe('подсказки для человека (D-UI-100)', () => {
       expect(action.hint).not.toBe(action.description);
       expect(action.hint).not.toBe(action.label);
     }
+  });
+});
+
+describe('модуль `learning`: общий экран прогресса студента', () => {
+  test('адрес — строго запись студента `{ studentId }`: старый адрес с потоком не принимается', () => {
+    const studentId = '00000000-0000-4000-8000-0000000e0001';
+    const streamId = '00000000-0000-4000-8000-0000000b0001';
+
+    expect(v.is(StudyProgressScreenDef.params, { studentId })).toBe(true);
+    expect(v.is(StudyProgressScreenDef.params, { streamId })).toBe(false);
+    expect(v.is(StudyProgressScreenDef.params, { studentId, streamId })).toBe(
+      false,
+    );
   });
 });

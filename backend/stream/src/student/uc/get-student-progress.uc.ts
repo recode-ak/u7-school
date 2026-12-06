@@ -60,6 +60,7 @@ export class GetStudentProgressUc extends UseCaseFromDef<
       progress: {
         module: dqs.computeProgress(),
         projects: dqs.computeStreamProjectProgress(),
+        awaitsOutcome: dqs.awaitsOutcome(),
         card: dqs.computeStudentCard(lag),
         tree: dqs.buildNavigationTree(),
         step:

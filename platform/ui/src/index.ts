@@ -31,9 +31,7 @@ export { MyStudyStoryDef } from './learning/my-study/my-study.story';
 export { SessionReminderNotificationDef } from './learning/my-study/session-reminder.notification';
 export { SessionTimedOutNotificationDef } from './learning/my-study/session-timed-out.notification';
 export { StepDoneScreenDef } from './learning/my-study/step-done.screen';
-export type { StudyRecordStateName } from './learning/my-study/study-hub.screen';
 export { StudyHubScreenDef } from './learning/my-study/study-hub.screen';
-export { StudyProgressScreenDef } from './learning/my-study/study-progress.screen';
 export { StudyStepScreenDef } from './learning/my-study/study-step.screen';
 export type {
   ProgramCurrentStepData,
@@ -47,7 +45,10 @@ export { ProgramLessonScreenDef } from './learning/shared/program-lesson.screen'
 export { ProgramProjectScreenDef } from './learning/shared/program-project.screen';
 export { ProgramStepScreenDef } from './learning/shared/program-step.screen';
 export { StreamProgramScreenDef } from './learning/shared/stream-program.screen';
+export { StudyProgressScreenDef } from './learning/shared/study-progress.screen';
+export type { StudyRecordStateName } from './learning/shared/study-record-state';
 export { ViewProgramStoryDef } from './learning/view-program/view-program.story';
+export { ViewStudentProgressStoryDef } from './learning/view-student-progress/view-student-progress.story';
 export { OpenSchoolUiSetDef } from './open-school-ui.set';
 export { PeerReviewUiModuleDef } from './peer-review/peer-review.ui-module';
 export { ReadScopeReviewsStoryDef } from './peer-review/read-scope-reviews/read-scope-reviews.story';

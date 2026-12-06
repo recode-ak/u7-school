@@ -91,7 +91,31 @@ describe('StreamMembersDqs.roster', () => {
     expect(res[0]).toMatchObject({
       lagLevel: 'on_track',
       hoursSinceLastActivity: 0,
+      hasActivity: false,
     });
+    expect(res[0]?.lagReason).toBeUndefined();
+  });
+
+  it('есть шаги — hasActivity true', () => {
+    expect(roster(withActivity(testUuid(1), 'active', 3))[0]?.hasActivity).toBe(
+      true,
+    );
+  });
+
+  it('lagReason: по часам — pause, по медиане — pace, иначе нет', () => {
+    const reasons = (...s: StudentAr[]) => roster(...s).map((r) => r.lagReason);
+    expect(reasons(withActivity(testUuid(1), 'active', 4 * 24 + 1))).toEqual([
+      'pause',
+    ]);
+    expect(
+      reasons(
+        withActivity(testUuid(1), 'active', 1),
+        withActivity(testUuid(2), 'active', 50),
+      ),
+    ).toEqual([undefined, 'pace']);
+    expect(reasons(withActivity(testUuid(1), 'active', 7 * 24 + 1))).toEqual([
+      undefined,
+    ]);
   });
 
   it('больше 7 суток — critical', () => {

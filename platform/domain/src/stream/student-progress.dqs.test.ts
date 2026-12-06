@@ -331,7 +331,12 @@ describe('StudentProgressDqs.computeStudentCard', () => {
     const timeout = closedSession(T + 2000 * MIN, T + 2010 * MIN, 'timeout');
     const card = dqs(
       timed([done(A, 3), open(B)], WHOLE, timeout),
-    ).computeStudentCard({ lagLevel: 'lagging', hoursSinceLastActivity: 2 });
+    ).computeStudentCard({
+      lagLevel: 'lagging',
+      lagReason: 'pace',
+      hoursSinceLastActivity: 2,
+      hasActivity: true,
+    });
     expect(card.moduleProgress).toEqual({
       completed: 1,
       total: 4,
@@ -346,6 +351,8 @@ describe('StudentProgressDqs.computeStudentCard', () => {
     expect(card.timeCategories).toHaveLength(4);
     expect(card.sessions).toEqual({ count: 2, unclosedPercent: 50 });
     expect(card.lagLevel).toBe('lagging');
+    expect(card.lagReason).toBe('pace');
+    expect(card.hasActivity).toBe(true);
     expect(card.hoursSinceLastActivity).toBe(2);
   });
 
@@ -353,6 +360,8 @@ describe('StudentProgressDqs.computeStudentCard', () => {
     const card = dqs(studentOf([])).computeStudentCard();
     expect(card.lagLevel).toBe('on_track');
     expect(card.hoursSinceLastActivity).toBe(0);
+    expect(card.lagReason).toBeUndefined();
+    expect(card.hasActivity).toBe(false);
   });
 
   it('текущего шага нет в снимке — без проекта и урока', () => {

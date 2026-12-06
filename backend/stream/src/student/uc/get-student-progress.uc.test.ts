@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import type { StudentState } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
@@ -178,5 +179,38 @@ describe('GetStudentProgressUc — окно возврата на «сейчас
     const session = await sessionAt(UNTIL + 1, OTHER_STREAM);
 
     expect('returnableUntil' in session).toBe(false);
+  });
+});
+
+// «Ждёт итога» (Д-2): признак домена `StudentProgressDqs.awaitsOutcome()`
+// — учится и все шаги снимка пройдены. Он нужен экранам прогресса и хаба,
+// чтобы состояние записи не считалось на экране; лежит рядом с `module` внутри
+// `progress` (его считает снимок потока): без потока `progress` нет вовсе —
+// это проверяет тест «нет потока» выше.
+// Правила самого признака — `student-progress.dqs.test.ts`; здесь — что UC его
+// отдаёт и для каких записей.
+
+describe('GetStudentProgressUc — «ждёт итога» (awaitsOutcome)', () => {
+  const seed = (
+    status: StudentState['status'],
+    steps: StudentState['steps'],
+  ) => {
+    env = makeEnv();
+    env.seedStreams(streamOf('active'));
+    env.seedStudents(studentState(status, { steps }));
+  };
+
+  const awaits = async () => expectOk(await ask()).progress?.awaitsOutcome;
+
+  it('учится, пройден не весь снимок (1 из 2 шагов) — не ждёт', async () => {
+    seed('active', [done(STEP_1), issued(STEP_2)]);
+
+    expect(await awaits()).toBe(false);
+  });
+
+  it('учится, пройдены все шаги снимка, итога нет — ждёт', async () => {
+    seed('active', [done(STEP_1), done(STEP_2)]);
+
+    expect(await awaits()).toBe(true);
   });
 });

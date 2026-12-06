@@ -2,7 +2,7 @@ import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type { StreamAr } from './stream/stream.ar';
 import type { StreamStudentFact } from './stream/stream.types';
 import type { StudentAr } from './student/student.ar';
-import type { LagLevel, RosterEntry } from './student/student.types';
+import type { LagInfo, RosterEntry } from './student/student.types';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_HOURS = 24;
@@ -24,13 +24,19 @@ function median(values: readonly number[]): number {
   return ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
-function lagLevel(hours: number, studyingMedian: number): LagLevel {
-  if (hours > CRITICAL_AFTER_HOURS) return 'critical';
-  if (hours > LAGGING_AFTER_HOURS) return 'lagging';
-  if (studyingMedian > 0 && hours >= studyingMedian * MEDIAN_LAG_FACTOR) {
-    return 'lagging';
+/** Уровень и причина: по часам — `pause`, по медиане — `pace`. */
+function lagOf(
+  hours: number,
+  studyingMedian: number,
+): Pick<LagInfo, 'lagLevel' | 'lagReason'> {
+  if (hours > CRITICAL_AFTER_HOURS) return { lagLevel: 'critical' };
+  if (hours > LAGGING_AFTER_HOURS) {
+    return { lagLevel: 'lagging', lagReason: 'pause' };
   }
-  return 'on_track';
+  if (studyingMedian > 0 && hours >= studyingMedian * MEDIAN_LAG_FACTOR) {
+    return { lagLevel: 'lagging', lagReason: 'pace' };
+  }
+  return { lagLevel: 'on_track' };
 }
 
 /**
@@ -80,10 +86,11 @@ export class StreamMembersDqs {
       const sinceLast = hours[index] ?? 0;
       return {
         studentId: student.uuid,
-        lagLevel: student.isInProgress()
-          ? lagLevel(sinceLast, studying)
-          : 'on_track',
+        ...(student.isInProgress()
+          ? lagOf(sinceLast, studying)
+          : { lagLevel: 'on_track' as const }),
         hoursSinceLastActivity: sinceLast,
+        hasActivity: student.lastActivityAt() !== undefined,
       };
     });
   }

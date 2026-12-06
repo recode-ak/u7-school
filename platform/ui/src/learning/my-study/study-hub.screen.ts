@@ -17,30 +17,9 @@ import {
   ProgramStepProgress,
 } from '../shared/program-data';
 import { StreamProgramScreenDef } from '../shared/stream-program.screen';
-import { StudyProgressScreenDef } from './study-progress.screen';
+import { StudyProgressScreenDef } from '../shared/study-progress.screen';
+import { StudyRecordState } from '../shared/study-record-state';
 import { StudyStepScreenDef } from './study-step.screen';
-
-/** Состояние записи в хабе: живые записи и три исхода плюс «ушёл». */
-export const StudyRecordState = v.pipe(
-  v.picklist(
-    [
-      'studying',
-      'waiting',
-      'programDone',
-      'advanced',
-      'notAdvanced',
-      'unfinished',
-      'left',
-    ],
-    'состояния записи',
-  ),
-  v.description(
-    'Состояние записи: учится, ждёт старта потока, программа пройдена без итога, три исхода и «ушёл»',
-  ),
-);
-
-/** Состояние записи в хабе. */
-export type StudyRecordStateName = v.InferOutput<typeof StudyRecordState>;
 
 /** Выбранная запись хаба: поток, состояние, прогресс модуля и текущий шаг. */
 const StudyRecord = v.pipe(
@@ -196,7 +175,7 @@ export const StudyHubScreenDef = ScreenDef.define({
     toProgress: {
       label: '📊 Мой прогресс',
       description:
-        'Прогресс по потоку записи: шаги, проекты, текущий этап и темп. Есть у записи любого состояния.',
+        'Прогресс этой записи: шаги, проекты, текущий этап и темп. Есть у записи любого состояния.',
       hint: 'Сколько пройдено и как идёт учёба',
       to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
     },

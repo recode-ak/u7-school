@@ -5,9 +5,10 @@ import { ProgramLessonScreenDef } from '../shared/program-lesson.screen';
 import { ProgramProjectScreenDef } from '../shared/program-project.screen';
 import { ProgramStepScreenDef } from '../shared/program-step.screen';
 import { StreamProgramScreenDef } from '../shared/stream-program.screen';
+import { StudyProgressScreenDef } from '../shared/study-progress.screen';
+import { ViewStudentProgressStoryDef } from '../view-student-progress/view-student-progress.story';
 import { StepDoneScreenDef } from './step-done.screen';
 import { StudyHubScreenDef } from './study-hub.screen';
-import { StudyProgressScreenDef } from './study-progress.screen';
 import { StudyStepScreenDef } from './study-step.screen';
 // gen:imports
 
@@ -47,9 +48,21 @@ export const MyStudyStoryDef = StoryDef.define({
         StudyProgressScreenDef.exits.mainMenu,
       ],
     },
+    result: {
+      label: 'К итогу',
+      description: 'Ментор пошёл ставить итог студенту с экрана прогресса.',
+      exits: [StudyProgressScreenDef.exits.result],
+    },
+    history: {
+      label: 'К истории шагов',
+      description:
+        'Ментор пошёл смотреть историю шагов студента с экрана прогресса.',
+      exits: [StudyProgressScreenDef.exits.history],
+    },
   },
   leads: (): readonly AnyStoryDef[] => [
     ViewStreamStoryDef,
     BrowseStreamsStoryDef,
+    ViewStudentProgressStoryDef,
   ],
 });

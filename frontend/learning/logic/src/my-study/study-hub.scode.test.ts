@@ -602,19 +602,6 @@ describe('хаб учёбы — порядок и состав списка = о
 });
 
 describe('хаб учёбы — состояние записи', () => {
-  test.each([
-    ['abandoned', 'left'],
-    ['advanced', 'advanced'],
-    ['not_advanced', 'notAdvanced'],
-    ['unfinished', 'unfinished'],
-  ] as const)('статус домена %s — состояние %s', async (status, state) => {
-    const kit = worldOf({ n: 1, status, tree: treeAtStep(3) }).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({ record: { state } });
-  });
-
   test('живая запись, пройдены не все шаги: учится, есть текущий шаг', async () => {
     const screen = await open(worldOf({ n: 1, tree: treeAtStep(5) }).kit());
 
@@ -638,6 +625,22 @@ describe('хаб учёбы — состояние записи', () => {
       record: { state: 'programDone', module: { completed: 5, total: 5 } },
     });
     expect(screen.view().data).not.toHaveProperty('record.currentStep');
+  });
+
+  test('«ждёт итога» — признак домена (`awaitsOutcome` в ответе getStudentProgress), а не счёт шагов на экране', async () => {
+    const waiting = await open(
+      worldOf({ n: 1, tree: treeAtStep(3), awaitsOutcome: true }).kit(),
+    );
+    const notWaiting = await open(
+      worldOf({ n: 1, tree: FINISHED_TREE, awaitsOutcome: false }).kit(),
+    );
+
+    expect(waiting.view().data).toMatchObject({
+      record: { state: 'programDone' },
+    });
+    expect(notWaiting.view().data).toMatchObject({
+      record: { state: 'studying' },
+    });
   });
 
   test('в дереве нет шагов (total 0): не «программа пройдена» — учится, текущего шага нет', async () => {
@@ -1255,18 +1258,18 @@ describe('хаб учёбы — «📊 Мой прогресс»', () => {
     ['учится — живая', { n: 1, tree: treeAtStep(3) }],
     ['ушёл — закрытая', { n: 1, status: 'abandoned', tree: treeAtStep(3) }],
   ] satisfies readonly [string, OwnSeed][])(
-    'запись «%s»: кнопка есть и ведёт на прогресс этого потока',
+    'запись «%s»: кнопка есть и ведёт на прогресс этой записи',
     async (_name, seed) => {
       const screen = await open(worldOf(seed).kit());
 
       expect(actionNames(screen)).toContain('toProgress');
       expect(
         await screen.act({ action: 'toProgress', revision: 1, trace }),
-      ).toEqual(movedTo('studyProgress', { streamId: S1 }));
+      ).toEqual(movedTo('studyProgress', { studentId: ownRecordId(1) }));
     },
   );
 
-  test('запись выбрана адресом среди нескольких: прогресс — того потока, что выбран', async () => {
+  test('запись выбрана адресом среди нескольких: прогресс — выбранной записи, а не живой', async () => {
     const screen = await open(
       worldOf(
         { n: 1, tree: treeAtStep(2) },
@@ -1277,7 +1280,7 @@ describe('хаб учёбы — «📊 Мой прогресс»', () => {
 
     expect(
       await screen.act({ action: 'toProgress', revision: 1, trace }),
-    ).toEqual(movedTo('studyProgress', { streamId: S2 }));
+    ).toEqual(movedTo('studyProgress', { studentId: ownRecordId(2) }));
   });
 
   test('учится, а прогресс в ответе не прочитан: кнопка остаётся — отказ покажет сам экран прогресса', async () => {

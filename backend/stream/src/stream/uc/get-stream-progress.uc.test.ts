@@ -138,7 +138,11 @@ describe('GetStreamProgressUc — ответ', () => {
       userId: testUuid(1, '11111111'),
       standing: 'on_track',
       progress: { completed: 1, total: 2, percent: 50 },
-      lag: { lagLevel: 'on_track', hoursSinceLastActivity: 1 },
+      lag: {
+        lagLevel: 'on_track',
+        hoursSinceLastActivity: 1,
+        hasActivity: true,
+      },
     });
   });
 

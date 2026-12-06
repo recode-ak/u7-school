@@ -35,6 +35,8 @@ const WHAT_NEXT = '🤔 Что дальше?';
 const DONE_STEP = '✅ Выполнено';
 const END_SESSION = '⏹ Завершить занятие';
 const NOT_ENROLLED = 'Вы не записаны ни на один поток';
+const PROGRESS = '📊 Мой прогресс';
+const BACK_TO_STUDY = '⬅️ К учёбе';
 
 /** Подписи кнопок последнего сообщения человека. */
 const labelsOfLast = (person: BridgePerson) =>
@@ -163,6 +165,37 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     expect(andrey.last().text).toContain('знакомство с переменными');
     expect(labelsOfLast(andrey)).toContain(DONE_STEP);
     expect(labelsOfLast(andrey)).toContain(END_SESSION);
+  });
+
+  test('«📊 Мой прогресс» (Андрей): общий экран прогресса его записи — «⬅️ К учёбе» возвращает в хаб', async () => {
+    const andrey = world.person(ANDREY_TG);
+    await openHub(andrey);
+
+    await andrey.press(PROGRESS);
+
+    expect(andrey.last().text).toContain('📊 Мой прогресс — ');
+    expect(andrey.last().text).toContain(ACTIVE_TITLE);
+    expect(andrey.last().text).toContain('Прогресс по модулю');
+    expect(labelsOfLast(andrey)).toEqual(
+      expect.arrayContaining([BACK_TO_STUDY, MY_STREAM, MAIN_MENU]),
+    );
+    expect(labelsOfLast(andrey)).not.toContain('🎯 Итог');
+    expect(labelsOfLast(andrey)).not.toContain('📜 История шагов');
+
+    await andrey.press(BACK_TO_STUDY);
+
+    expect(andrey.last().text).toContain('Моя учёба');
+    expect(andrey.last().text).toContain(ACTIVE_TITLE);
+    expect(labelsOfLast(andrey)).toContain(PROGRESS);
+  });
+
+  test('«📊 Мой прогресс» (Марина, итог «пройден»): прогресс закрытой записи виден', async () => {
+    const marina = world.person(MARINA_TG);
+    await openHub(marina);
+
+    await marina.press(PROGRESS);
+
+    expect(marina.last().text).toContain('Прогресс по модулю');
   });
 
   test('занятие идёт (Андрей): хаб показывает «Продолжить занятие» вместо «Начать»', async () => {

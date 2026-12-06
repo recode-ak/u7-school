@@ -2,7 +2,6 @@ import {
   GetStudentProgressUcDef,
   ListOwnStudentsUcDef,
   type NavigationTree,
-  type StudentStatus,
   type StudentView,
 } from '@u7-scl/domain/stream/contract';
 import { CardGuard, Visible } from '@u7-scl/fe-app';
@@ -27,6 +26,7 @@ import {
 } from 'dmg-ui';
 import type { LearningSubject } from '../shared/learning-subject';
 import { ProgramTree } from '../shared/program-tree';
+import { StudyRecordStates } from '../shared/study-record-states';
 import { StudyRecordMarks } from './study-record-marks';
 
 type Hub = typeof StudyHubScreenDef;
@@ -39,19 +39,6 @@ type HubModule = ProgramStepProgressData;
 type OwnLine = {
   readonly student: StudentView;
   readonly stream?: { readonly title: string; readonly status: string };
-};
-
-/**
- * Состояние закрытой записи по статусу домена: живые записи (`enrolled`,
- * `active`) сюда не доходят — у них состояние считается по прогрессу модуля.
- */
-const CLOSED_STATES: Readonly<Record<StudentStatus, StudyRecordStateName>> = {
-  enrolled: 'waiting',
-  active: 'studying',
-  advanced: 'advanced',
-  not_advanced: 'notAdvanced',
-  unfinished: 'unfinished',
-  abandoned: 'left',
 };
 
 /**
@@ -94,7 +81,7 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     toProgress: {
       done: ({ data }) =>
         StudyProgressScreenDef.at({
-          streamId: StudyHubScreenCode.recordAt(data).streamId,
+          studentId: StudyHubScreenCode.recordAt(data).studentId,
         }),
     },
     toStream: {
@@ -165,7 +152,13 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
   /** Запись режима записи: состояние, итог потока, прогресс модуля и текущий шаг. */
   private static record(
     line: OwnLine,
-    progress: { module: HubModule; tree: NavigationTree } | undefined,
+    progress:
+      | {
+          module: HubModule;
+          tree: NavigationTree;
+          awaitsOutcome: boolean;
+        }
+      | undefined,
   ): HubRecord {
     const module: HubModule | undefined =
       progress === undefined
@@ -174,7 +167,10 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
             completed: progress.module.completed,
             total: progress.module.total,
           };
-    const state = StudyHubScreenCode.state(line.student, module);
+    const state = StudyRecordStates.of(
+      line.student,
+      progress?.awaitsOutcome ?? false,
+    );
     const current =
       state === 'studying' && progress !== undefined
         ? ProgramTree.of(progress.tree).current()
@@ -196,7 +192,7 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     return lines.map((line) => ({
       streamId: line.student.streamId,
       label: StudyRecordMarks.label(line.student.status, line.stream?.title),
-      state: StudyHubScreenCode.state(line.student),
+      state: StudyRecordStates.of(line.student, false),
     }));
   }
 
@@ -233,21 +229,6 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     const live = lines.find((line) => line.student.inProgress);
     if (live !== undefined) return live;
     return lines.length === 1 ? lines[0] : undefined;
-  }
-
-  /** Состояние записи хаба: у живых его даёт прогресс модуля, у прочих — статус домена. */
-  private static state(
-    student: StudentView,
-    module?: HubModule,
-  ): StudyRecordStateName {
-    if (!student.inProgress) return CLOSED_STATES[student.status];
-    // Зачислен, поток не запущен: ни шага, ни занятия — ждёт старта.
-    if (student.enrolled) return 'waiting';
-    const full =
-      module !== undefined &&
-      module.total > 0 &&
-      module.completed >= module.total;
-    return full ? 'programDone' : 'studying';
   }
 
   /** Поток закрыт и у записи уже есть итог — «поток завершён». */

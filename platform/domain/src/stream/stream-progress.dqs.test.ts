@@ -91,7 +91,11 @@ describe('StreamProgressDqs.build: строки — состав строки', 
         userId: testUuid(1, '11111111'),
         standing: 'on_track',
         progress: { completed: 1, total: 4, percent: 25 },
-        lag: { lagLevel: 'on_track', hoursSinceLastActivity: 3 },
+        lag: {
+          lagLevel: 'on_track',
+          hoursSinceLastActivity: 3,
+          hasActivity: true,
+        },
       },
     ]);
   });
@@ -112,7 +116,11 @@ describe('StreamProgressDqs.build: строки — состав строки', 
     expect(row).toMatchObject({
       standing: 'on_track',
       progress: { completed: 0, total: 4, percent: 0 },
-      lag: { lagLevel: 'on_track', hoursSinceLastActivity: 0 },
+      lag: {
+        lagLevel: 'on_track',
+        hoursSinceLastActivity: 0,
+        hasActivity: false,
+      },
     });
   });
 

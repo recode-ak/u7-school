@@ -22,7 +22,7 @@ import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
 import type { MenuButton } from '../core/u7-menu';
 import { APP_CODES } from '../shared/app-codes';
-import { LEARNING_CODES } from './bridge.codes';
+import { LEARNING_CODES, MENTOR_MONITOR_CODES } from './bridge.codes';
 import type { LegacyExitCode } from './bridge.types';
 import { ExitCodeById } from './exit-code-by-id';
 import type { LearningGoal } from './learning-bridge-controller.types';
@@ -77,7 +77,7 @@ export const LEARNING_BRIDGE = {
  * (`STREAM_BRIDGE_ANCHOR` в `bridge.codes.ts`): его цели уже описаны там.
  */
 export const LEARNING_BRIDGE_ANCHOR = {
-  /** Якорь с любой целью моста: хаб, хаб потока, прогресс потока. */
+  /** Якорь с любой целью моста: хаб, хаб потока, прогресс записи студента. */
   to: (goal: LearningGoal): string => `learning:bridge:${goal}`,
 } as const;
 
@@ -203,7 +203,28 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
   [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(AlumniReviewScreenDef), new Map([['mainMenu', toMainMenu]])],
   [ids.screen(StudyHubScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(StudyProgressScreenDef), new Map([['mainMenu', toMainMenu]])],
+  [
+    ids.screen(StudyProgressScreenDef),
+    new Map([
+      [
+        'result',
+        ExitCodeById.of(
+          StudyProgressScreenDef.exits.result.data,
+          'studentId',
+          MENTOR_MONITOR_CODES.complete,
+        ),
+      ],
+      [
+        'history',
+        ExitCodeById.of(
+          StudyProgressScreenDef.exits.history.data,
+          'studentId',
+          MENTOR_MONITOR_CODES.history,
+        ),
+      ],
+      ['mainMenu', toMainMenu],
+    ]),
+  ],
 ]);
 
 /**

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { type Logger, setGlobalLogger } from '@u7-scl/assembly';
 import {
   GetActiveStudentUcDef,
+  GetStudentInStreamUcDef,
   ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
@@ -23,8 +24,11 @@ import { LearningBridgeController } from './learning-bridge-controller';
 // адресом экрана-цели) либо делегатом на якорь моста `stream` (карточка и
 // программа живой записи). Кнопка меню «🎓 Моя учёба» несёт код прошлых
 // сообщений `learning:hub:my-study`. Мост ничего не исполняет: вызовы UC —
-// `listOwnStudents` (меню) и `getActiveStudent` (nav-tree, уход). Id из кода —
-// недоверенная строка: в адрес он попадает только по схеме экрана-цели.
+// `listOwnStudents` (меню), `getActiveStudent` (nav-tree, уход) и
+// `getStudentInStream` (прогресс: адрес общего экрана — запись студента, а код
+// несёт поток; запись актора в потоке читает мост, больше он ничего не
+// читает). Id из кода — недоверенная строка: в адрес он попадает только по
+// схеме экрана-цели.
 // Сквозные переходы — tests/e2e/learning-bridge.e2e.test.ts.
 
 const PEER = '1001';
@@ -35,14 +39,18 @@ const STUDENT = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
 const STEP = 'b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1';
 const ANCHOR_PREFIX = 'learning:bridge:';
 const REFUSAL_CODE = 'STUDENT_NOT_FOUND';
-const ALLOWED_UCS = ['listOwnStudents', 'getActiveStudent'];
+const ALLOWED_UCS = [
+  'listOwnStudents',
+  'getActiveStudent',
+  'getStudentInStream',
+];
 
 const codec = new AddressCodec(OpenSchoolUiSetDef);
 const HUB = codec.encode(StudyHubScreenDef.at({}));
 const hubOf = (streamId: string) =>
   codec.encode(StudyHubScreenDef.at({ streamId }));
-const progressOf = (streamId: string) =>
-  codec.encode(StudyProgressScreenDef.at({ streamId }));
+const progressOf = (studentId: string) =>
+  codec.encode(StudyProgressScreenDef.at({ studentId }));
 
 const actor = userActor({
   uuid: '77777777-7777-4777-8777-777777777777',
@@ -56,7 +64,17 @@ type Active = { readonly streamId: string } | 'none' | 'refused';
 /** Свои записи актора для `listOwnStudents`: статусы записей либо отказ UC. */
 type Own = readonly string[] | 'refused';
 
-type Reads = { readonly active?: Active; readonly own?: Own };
+/**
+ * Своя запись актора в потоке из кода (`getStudentInStream`): запись, `none` —
+ * записи нет (ответ без `student`), `refused` — отказ UC.
+ */
+type InStream = { readonly studentId: string } | 'none' | 'refused';
+
+type Reads = {
+  readonly active?: Active;
+  readonly own?: Own;
+  readonly inStream?: InStream;
+};
 
 const refusal = {
   ok: false as const,
@@ -65,7 +83,7 @@ const refusal = {
 
 /** Мост-контроллер над подставным `appApi.dispatch`: так его инициализирует uiApp. */
 const make = (reads: Reads = {}, handoffs = new Handoffs()) => {
-  const { active = 'none', own = [] } = reads;
+  const { active = 'none', own = [], inStream = 'none' } = reads;
   const dispatch = mock(
     async (_module: unknown, command: { readonly uc: string }) => {
       if (command.uc === 'getActiveStudent') {
@@ -84,6 +102,13 @@ const make = (reads: Reads = {}, handoffs = new Handoffs()) => {
             stream: { uuid: STREAM },
           })),
         );
+      }
+      if (command.uc === 'getStudentInStream') {
+        if (inStream === 'refused') return refusal;
+        if (inStream === 'none') return ok({});
+        return ok({
+          student: { uuid: inStream.studentId, streamId: STREAM },
+        });
       }
       throw new Error(`мост не должен вызывать ${command.uc}`);
     },
@@ -214,15 +239,91 @@ describe('LearningBridgeController: коды прежних кнопок → я�
       expect(dispatch).not.toHaveBeenCalled();
     });
   }
+});
 
-  test('прогресс потока — экран «Мой прогресс» этого потока, без чтений домена', async () => {
-    const { path, handoff, dispatch } = await press(
-      `progress:progress:${STREAM}`,
+describe('LearningBridgeController: прогресс — запись актора в потоке из кода', () => {
+  const CODE = `progress:progress:${STREAM}`;
+
+  test('поток из кода, запись актора есть: общий экран прогресса этой записи — id записи из ответа домена, а не из кода', async () => {
+    const { path, handoff } = await press(CODE, {
+      inStream: { studentId: STUDENT },
+    });
+
+    expect(path).toBe(`${ANCHOR_PREFIX}progress:${STUDENT}`);
+    expect(handoff).toEqual(toAddress(progressOf(STUDENT)));
+  });
+
+  test('запись ищется getStudentInStream модуля stream от актора со входом { streamId из кода }; других чтений нет', async () => {
+    const { dispatch } = await press(CODE, {
+      inStream: { studentId: STUDENT },
+    });
+
+    expect(calledUcs(dispatch)).toEqual(['getStudentInStream']);
+    const [module, command, caller] = dispatch.mock.calls[0] as unknown as [
+      unknown,
+      unknown,
+      { subject(): { uuid: string } },
+    ];
+    expect(module).toBe(StreamModuleDef);
+    expect(command).toEqual(
+      GetStudentInStreamUcDef.command({ streamId: STREAM }),
     );
+    expect(caller.subject().uuid).toBe(actor.user.uuid);
+  });
 
-    expect(path).toBe(`${ANCHOR_PREFIX}progress:${STREAM}`);
-    expect(handoff).toEqual(toAddress(progressOf(STREAM)));
-    expect(dispatch).not.toHaveBeenCalled();
+  test('записи актора в потоке нет (гость старой кнопки): хаб — «не записан», а не отказ экрана', async () => {
+    const { path, handoff } = await press(CODE, { inStream: 'none' });
+
+    expect(path).toBe(`${ANCHOR_PREFIX}hub`);
+    expect(handoff).toEqual(toAddress(HUB));
+  });
+
+  describe('отказ чтения — warn', () => {
+    const warns: Array<[string, string, Record<string, unknown> | undefined]> =
+      [];
+    const logger: Logger = {
+      debug() {},
+      info() {},
+      warn(source, message, meta) {
+        warns.push([source, message, meta]);
+      },
+      error() {},
+      setLogLevel() {},
+      getLogLevel: () => 0,
+      setSourceLevel() {},
+    };
+
+    afterEach(() => {
+      warns.length = 0;
+      setGlobalLogger(undefined as unknown as Logger);
+    });
+
+    test('отказ getStudentInStream — хаб и warn только с кодом отказа, без идентификаторов потока, записи и человека (ERR-07)', async () => {
+      setGlobalLogger(logger);
+
+      const { handoff } = await press(CODE, { inStream: 'refused' });
+
+      expect(handoff).toEqual(toAddress(HUB));
+      const refusals = warns.filter(
+        ([, , meta]) => meta?.code === REFUSAL_CODE,
+      );
+      expect(refusals).toHaveLength(1);
+      expect(refusals[0]?.[2]).toEqual({ code: REFUSAL_CODE });
+      const dump = JSON.stringify(warns);
+      expect(dump).not.toContain(STREAM);
+      expect(dump).not.toContain(STUDENT);
+      expect(dump).not.toContain(actor.user.uuid);
+      expect(dump).not.toContain(PEER);
+    });
+  });
+
+  test('id записи из ответа не uuid: хаб — строка домена в адрес проходит только по схеме экрана', async () => {
+    const { path, handoff } = await press(CODE, {
+      inStream: { studentId: 'не-uuid' },
+    });
+
+    expect(path).toBe(`${ANCHOR_PREFIX}hub`);
+    expect(handoff).toEqual(toAddress(HUB));
   });
 });
 
@@ -356,7 +457,7 @@ describe('LearningBridgeController: якорь', () => {
   const ANCHORS: ReadonlyArray<readonly [string, string, AddressJson]> = [
     ['хаб', 'bridge:hub', HUB],
     ['хаб потока', `bridge:hub:${STREAM}`, hubOf(STREAM)],
-    ['прогресс потока', `bridge:progress:${STREAM}`, progressOf(STREAM)],
+    ['прогресс записи', `bridge:progress:${STUDENT}`, progressOf(STUDENT)],
     ['неизвестная цель — хаб', 'bridge:school:hub:open', HUB],
     ['пустая цель — хаб', 'bridge:', HUB],
     ['хаб, id не uuid — хаб без параметров', 'bridge:hub:не-uuid', HUB],
@@ -369,7 +470,7 @@ describe('LearningBridgeController: якорь', () => {
     ],
     [
       'лишние сегменты после id прогресса — хаб',
-      `bridge:progress:${STREAM}:лишнее`,
+      `bridge:progress:${STUDENT}:лишнее`,
       HUB,
     ],
   ];
@@ -404,11 +505,12 @@ describe('LearningBridgeController: мост ничего не исполняе�
     '',
   ];
 
-  test('все коды таблицы: вызваны только чтения listOwnStudents и getActiveStudent', async () => {
+  test('все коды таблицы: вызваны только чтения listOwnStudents, getActiveStudent и getStudentInStream', async () => {
     const called: string[] = [];
     for (const data of CODES) {
       const { dispatch } = await press(data, {
         active: { streamId: OWN_STREAM },
+        inStream: { studentId: STUDENT },
       });
       called.push(...calledUcs(dispatch));
     }

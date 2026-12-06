@@ -24,6 +24,7 @@ import {
   type StudentStatus,
   type StudentView,
 } from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { CoreErrors, type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { LearningTestSet } from './learning-test-set.test-kit';
@@ -34,8 +35,9 @@ import { LearningTestSet } from './learning-test-set.test-kit';
 // `completeStep`.
 // Права и аудитория приходят из ответов `getStream`/`getStudentInStream` как
 // есть — тест их не вычисляет. Порт `getStudentInStream` не несёт актора:
-// ответ — запись мира в потоке, а кто смотрит, определяет сам тест. Имена и
-// тексты вымышленные.
+// ответ — запись мира в потоке, а кто смотрит, определяет сам тест
+// (`withViewerRecord`: своя запись, записи нет, чужая запись того же потока).
+// Имена и тексты вымышленные.
 
 /** Зритель, ментор и модуль мира. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
@@ -78,6 +80,23 @@ export type WorldSessions = {
 
 /** Занятий нет: так домен отвечает у записи без занятий. */
 export const NO_SESSIONS: WorldSessions = { count: 0, unclosedPercent: null };
+
+/** Часов без активности, после которых отставание — пауза (4 суток, как у домена). */
+const LAGGING_AFTER_HOURS = 96;
+
+/** Отставание и активность в карточке прогресса, как их отдаёт домен. */
+export type WorldWatch = {
+  readonly lagLevel: 'critical' | 'lagging' | 'on_track';
+  readonly hoursSinceLastActivity: number;
+  /** Была ли активность; по умолчанию была. */
+  readonly hasActivity?: boolean;
+};
+
+/** Отставания нет, последняя активность час назад: так мир отвечает по умолчанию. */
+export const ON_TRACK: WorldWatch = {
+  lagLevel: 'on_track',
+  hoursSinceLastActivity: 1,
+};
 
 /** Темп студента мира: медиана минут на шаг (`null` — завершённых шагов нет) и категории. */
 export type StudyPace = {
@@ -359,6 +378,15 @@ const moduleProgress = (tree: NavigationTree) => {
 };
 
 /**
+ * «Ждёт итога» как его отдаёт домен (`StudentProgressDqs.awaitsOutcome`): запись
+ * учится и все шаги снимка пройдены; пустой снимок — не ждёт.
+ */
+const awaitsOutcomeOf = (live: boolean, tree: NavigationTree): boolean => {
+  const { completed, total } = moduleProgress(tree);
+  return live && total > 0 && completed === total;
+};
+
+/**
  * Проекты и карточка студента как их считает домен по дереву: проекты — число
  * пройденных, карточка — текущие проект (шаги внутри него) и урок с названиями
  * из снимка как есть, темп — заданный миром.
@@ -367,6 +395,7 @@ const progressCard = (
   tree: NavigationTree,
   pace: StudyPace,
   sessions: WorldSessions,
+  watch: WorldWatch,
 ) => {
   const module = moduleProgress(tree);
   const done = tree.projects.filter((p) => p.status === 'completed').length;
@@ -406,8 +435,18 @@ const progressCard = (
         : { currentLesson: { title: lesson.title } }),
       medianTimeMinutes: pace.median,
       timeCategories: pace.categories,
-      hoursSinceLastActivity: 1,
-      lagLevel: 'on_track' as const,
+      hoursSinceLastActivity: watch.hoursSinceLastActivity,
+      lagLevel: watch.lagLevel,
+      // Как у домена: отставание по часам — пауза, по медиане группы — темп.
+      ...(watch.lagLevel === 'lagging'
+        ? {
+            lagReason:
+              watch.hoursSinceLastActivity > LAGGING_AFTER_HOURS
+                ? ('pause' as const)
+                : ('pace' as const),
+          }
+        : {}),
+      hasActivity: watch.hasActivity ?? true,
       sessions,
     },
   };
@@ -434,6 +473,8 @@ export type OwnSeed = {
   readonly progress?: boolean;
   /** Блок занятия записи; по умолчанию занятий нет (`{}`). */
   readonly session?: WorldSession;
+  /** Признак домена «ждёт итога»; по умолчанию — как считает домен: учится и дерево пройдено. */
+  readonly awaitsOutcome?: boolean;
 };
 
 type OwnEntry = {
@@ -473,10 +514,28 @@ const ownStudent = (seed: OwnSeed) => {
   };
 };
 
-/** Состояние записи студента в мире: учится или закрыта (ушёл, `inProgress: false`). */
-export type RecordState = 'active' | 'closed';
+/**
+ * Состояние записи студента в мире: учится, закрыта (ушёл, `abandoned`) или
+ * с итогом (статус домена); все, кроме `active`, — `inProgress: false`.
+ */
+export type RecordState =
+  | 'active'
+  | 'closed'
+  | 'advanced'
+  | 'not_advanced'
+  | 'unfinished';
 
 type WorldRecord = { readonly userId: string; readonly state: RecordState };
+
+/**
+ * Запись вызывающего в потоке, как её видит `getStudentInStream`: `self` — та же
+ * запись мира, `none` — записи нет (гость, ментор, организатор), `other` —
+ * другая запись того же потока (однокурсник).
+ */
+export type ViewerRecord = 'self' | 'none' | 'other';
+
+/** Идентификатор «чужой» записи того же потока (`viewerRecord: 'other'`). */
+export const OTHER_RECORD = '00000000-0000-4000-8000-0000000e0009';
 
 /** Мир кода экранов программы: потоки, живые записи, дерево прогресса и шаги. */
 export class LearningWorld {
@@ -493,6 +552,14 @@ export class LearningWorld {
   session: WorldSession = {};
   /** Число занятий и доля незакрытых в карточке прогресса. */
   sessions: WorldSessions = NO_SESSIONS;
+  /** Отставание и последняя активность в карточке прогресса. */
+  watch: WorldWatch = ON_TRACK;
+  /** Признак «ждёт итога» ответом домена; `undefined` — как считает домен по дереву и записи. */
+  awaitsOutcome: boolean | undefined;
+  /** Что `getStudentInStream` отвечает вызывающему: его запись, «записи нет» или чужая запись потока. */
+  viewerRecord: ViewerRecord = 'self';
+  /** Профили людей для `getUsersByIds`: имя по id; прочие — без профиля. */
+  private readonly people = new Map<string, string>();
   private sessionRefusal: DomainError | undefined;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
   readonly refusedSteps = new Set<string>();
@@ -570,6 +637,30 @@ export class LearningWorld {
     return this;
   }
 
+  /** Отставание и последняя активность в карточке прогресса (по умолчанию — в темпе, час назад). */
+  withWatch(watch: WorldWatch): this {
+    this.watch = watch;
+    return this;
+  }
+
+  /** Признак «ждёт итога» ответом домена: тест задаёт его сам, а не выводит из дерева. */
+  withAwaitsOutcome(flag: boolean): this {
+    this.awaitsOutcome = flag;
+    return this;
+  }
+
+  /** Что `getStudentInStream` отвечает вызывающему (по умолчанию — запись мира, она же его). */
+  withViewerRecord(viewer: ViewerRecord): this {
+    this.viewerRecord = viewer;
+    return this;
+  }
+
+  /** Профиль человека для `getUsersByIds`; без него пакет его не находит. */
+  withPerson(userId: string, name: string): this {
+    this.people.set(userId, name);
+    return this;
+  }
+
   /** Ответ без `progress`: запись есть, а потока, по чьему снимку он считается, нет. */
   withProgressGone(): this {
     this.progressGone = true;
@@ -597,6 +688,7 @@ export class LearningWorld {
     this.answerProgram(kit);
     this.answerCompletion(kit);
     this.answerSession(kit);
+    this.answerUsers(kit);
     return kit;
   }
 
@@ -611,9 +703,17 @@ export class LearningWorld {
     kit.ucs.answer(GetStudentInStreamUcDef, (call) => {
       const id = (call.input as { streamId: string }).streamId;
       const record = this.records.get(id);
-      return ok(
-        record === undefined ? {} : { student: this.student(record, id) },
-      );
+      if (record === undefined || this.viewerRecord === 'none') return ok({});
+      if (this.viewerRecord === 'other') {
+        return ok({
+          student: {
+            ...this.student(record, id),
+            uuid: OTHER_RECORD,
+            userId: VIEWER,
+          },
+        });
+      }
+      return ok({ student: this.student(record, id) });
     });
     // Экраны программы живую запись не читают: ответ оставлен, чтобы
     // тесты проверяли «вызова нет» утверждением, а не отсутствием порта.
@@ -653,7 +753,13 @@ export class LearningWorld {
         const tree = own.seed.tree ?? PROGRAM_TREE;
         return ok({
           student: own.student,
-          progress: { module: moduleProgress(tree), tree },
+          progress: {
+            module: moduleProgress(tree),
+            tree,
+            awaitsOutcome:
+              own.seed.awaitsOutcome ??
+              awaitsOutcomeOf(own.student.inProgress, tree),
+          },
         });
       }
       const entry = [...this.records][0];
@@ -670,8 +776,11 @@ export class LearningWorld {
         student,
         progress: {
           module: moduleProgress(this.tree),
-          ...progressCard(this.tree, this.pace, this.sessions),
+          ...progressCard(this.tree, this.pace, this.sessions, this.watch),
           tree: this.tree,
+          awaitsOutcome:
+            this.awaitsOutcome ??
+            awaitsOutcomeOf(student.inProgress, this.tree),
         },
       });
     });
@@ -712,6 +821,31 @@ export class LearningWorld {
     });
   }
 
+  /** `getUsersByIds`: профили известных людей по порядку входа, прочие пропущены. */
+  private answerUsers(kit: RuntimeKit): void {
+    kit.ucs.answer(GetUsersByIdsUcDef, (call) => {
+      const ids = (call.input as { userIds: readonly string[] }).userIds;
+      return ok(
+        ids.flatMap((id) => {
+          const name = this.people.get(id);
+          return name === undefined
+            ? []
+            : [
+                {
+                  uuid: id,
+                  name,
+                  telegramId: 4_000_000_200,
+                  roles: ['GUEST'],
+                  createdAt: T0,
+                  updatedAt: T0,
+                  version: 1,
+                },
+              ];
+        }),
+      );
+    });
+  }
+
   /** Команды занятия: успех по умолчанию, отказ — `withSessionRefusal`. */
   private answerSession(kit: RuntimeKit): void {
     const answer =
@@ -742,26 +876,36 @@ export class LearningWorld {
   }
 
   private student(record: WorldRecord, id: string) {
-    const closed = record.state === 'closed';
+    const status: StudentStatus =
+      record.state === 'closed'
+        ? 'abandoned'
+        : record.state === 'active'
+          ? 'active'
+          : record.state;
+    const live = status === 'active';
     return {
       uuid: STUDENT_RECORD,
       streamId: id,
       userId: record.userId,
       enrolledAt: T0,
-      status: closed ? ('abandoned' as const) : ('active' as const),
+      status,
       currentStepId: '00000000-0000-4000-8000-0000000e0002',
       steps: [],
       createdAt: T0,
       updatedAt: T0,
       version: 1,
       outcome: {
-        category: closed ? ('abandoned' as const) : ('in_progress' as const),
+        category: live
+          ? ('in_progress' as const)
+          : status === 'abandoned'
+            ? ('abandoned' as const)
+            : ('completed' as const),
         signs: [],
       },
-      inProgress: !closed,
+      inProgress: live,
       enrolled: false,
       neverStarted: false,
-      passed: false,
+      passed: status === 'advanced',
       session: this.session,
     };
   }

@@ -33,7 +33,6 @@ const TO_CURRENT = '▶️ К текущему шагу';
 const STREAMS = '📚 Потоки';
 const DROP = '🚪 Покинуть учёбу';
 const NOT_ENROLLED = 'Вы не записаны ни на один поток';
-const ONLY_STUDENT = 'Страница доступна только студенту потока';
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
@@ -156,7 +155,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
     expect(labelsOfLast(andrey)).toContain(TO_CURRENT);
   });
 
-  test('learning:progress:progress:<поток> (Андрей) — «Мой прогресс»', async () => {
+  test('learning:progress:progress:<поток> (Андрей) — «Мой прогресс» его записи в потоке: общий экран по записи', async () => {
     let andrey: BridgePerson;
     ({ world, person: andrey } = await tapOld(
       world,
@@ -165,10 +164,12 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
       'learning/progress',
     ));
 
+    expect(andrey.last().text).toContain('📊 Мой прогресс');
     expect(andrey.last().text).toContain('Прогресс по модулю');
+    expect(world.dialogOf(ANDREY_TG)?.path).toBe(ANCHOR);
   });
 
-  test('learning:progress:progress:<поток> (Гость) — «только студенту потока»: отказывает сам экран, не мост', async () => {
+  test('learning:progress:progress:<поток> (Гость) — записи в потоке нет: хаб «не записан», а не отказ экрана; чужой прогресс по коду не открывается', async () => {
     let guest: BridgePerson;
     ({ world, person: guest } = await tapOld(
       world,
@@ -177,7 +178,35 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
       'learning/progress',
     ));
 
-    expect(guest.last().text).toContain(ONLY_STUDENT);
+    expect(guest.last().text).toContain(NOT_ENROLLED);
+    expect(guest.last().text).not.toContain('Прогресс по модулю');
+    expect(labelsOfLast(guest)).toContain(STREAMS);
+  });
+
+  test('learning:progress:progress:<поток> (Марина, итог «пройден») — прогресс её закрытой записи виден', async () => {
+    let marina: BridgePerson;
+    ({ world, person: marina } = await tapOld(
+      world,
+      MARINA_TG,
+      `learning:progress:progress:${STREAM}`,
+      'learning/progress',
+    ));
+
+    expect(marina.last().text).toContain('📊 Мой прогресс');
+    expect(marina.last().text).toContain('Прогресс по модулю');
+  });
+
+  test('learning:progress:progress:<поток> (Марина, записи в этом потоке нет) — хаб её учёбы, а не прогресс чужой записи', async () => {
+    let marina: BridgePerson;
+    ({ world, person: marina } = await tapOld(
+      world,
+      MARINA_TG,
+      `learning:progress:progress:${ANY_UUID}`,
+      'learning/progress',
+    ));
+
+    expect(marina.last().text).toContain('Модуль пройден');
+    expect(marina.last().text).not.toContain('Прогресс по модулю');
   });
 
   for (const code of [

@@ -15,6 +15,7 @@ import {
   StreamInviteScreenDef,
   StreamLeftScreenDef,
   StreamModulePickScreenDef,
+  StudyProgressScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
 import { UiIds } from 'dmg-ui';
@@ -36,6 +37,7 @@ const exitsOf = (handoffs: Handoffs): ConversationExits =>
 
 const COURSE_ID = '0b9d3a52-6f0e-4c1c-9d58-2f4f0e1a7a01';
 const STREAM_ID = '5c1f7a40-2b8e-4d6a-9f13-7e0c4b2a8d11';
+const STUDENT_ID = 'a3d2b6c1-4e5f-4a7b-8c9d-0e1f2a3b4c5d';
 
 const exitOf = (screen: string, exit: string, data?: unknown) => ({
   peer: PEER,
@@ -69,6 +71,7 @@ describe('LegacyExits', () => {
     ['каталога потоков', StreamCatalogScreenDef],
     ['«Вы записаны»', StreamEnrolledScreenDef],
     ['«Вы покинули учёбу»', StreamLeftScreenDef],
+    ['прогресса студента', StudyProgressScreenDef],
   ] as const;
 
   for (const [title, screen] of MAIN_MENU_SCREENS) {
@@ -119,6 +122,26 @@ describe('LegacyExits', () => {
       code: `mentor:monitor:students:${STREAM_ID}`,
     });
   });
+
+  test.each([
+    ['result', `mentor:monitor:complete:${STUDENT_ID}`],
+    ['history', `mentor:monitor:history:${STUDENT_ID}`],
+  ])(
+    'прогресс студента → «%s» с записью студента: передача в монитор старого механизма — %s',
+    async (exit, code) => {
+      const handoffs = new Handoffs();
+
+      const accepted = await exitsOf(handoffs).accept(
+        exitOf(ids.screen(StudyProgressScreenDef), exit, {
+          studentId: STUDENT_ID,
+        }),
+        testTrace(),
+      );
+
+      expect(accepted).toBe(true);
+      expect(handoffs.take(PEER)).toEqual({ to: 'legacy', code });
+    },
+  );
 
   test('карточка потока → «myStreams»: передача в список потоков ментора', async () => {
     const handoffs = new Handoffs();

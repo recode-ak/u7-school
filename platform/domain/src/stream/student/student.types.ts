@@ -162,6 +162,10 @@ export const LagLevelVo = F.picklist(
 );
 export type LagLevel = v.InferOutput<typeof LagLevelVo>;
 
+/** Причина отставания: пауза в учёбе или темп ниже, чем у группы. */
+export const LagReasonVo = F.picklist(['pause', 'pace'], 'причины отставания');
+export type LagReason = v.InferOutput<typeof LagReasonVo>;
+
 /** Отставание студента на момент расчёта. */
 export const LagInfoVo = v.pipe(
   v.object({
@@ -169,6 +173,16 @@ export const LagInfoVo = v.pipe(
     hoursSinceLastActivity: v.pipe(
       v.number(),
       description('Часов с последней активности'),
+    ),
+    hasActivity: v.pipe(
+      v.boolean(),
+      description(
+        'Была ли активность; false — часы 0 не означают «только что»',
+      ),
+    ),
+    lagReason: v.pipe(
+      v.optional(LagReasonVo),
+      description('Причина отставания; задана только при lagLevel = lagging'),
     ),
   }),
   description('Отставание студента'),
@@ -248,6 +262,16 @@ export const StudentCardVo = v.pipe(
       description('Часов с последней активности'),
     ),
     lagLevel: LagLevelVo,
+    lagReason: v.pipe(
+      v.optional(LagReasonVo),
+      description('Причина отставания; задана только при lagLevel = lagging'),
+    ),
+    hasActivity: v.pipe(
+      v.boolean(),
+      description(
+        'Была ли активность; false — часы 0 не означают «только что»',
+      ),
+    ),
     sessions: SessionStatsVo,
   }),
   description('Карточка студента'),

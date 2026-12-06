@@ -54,7 +54,7 @@ export const learningCodes = (): CodeLoaders =>
       StudyProgressScreenDef,
       async () =>
         new (
-          await import('./my-study/study-progress.scode')
+          await import('./shared/study-progress.scode')
         ).StudyProgressScreenCode(),
     ),
     CodeLoader.screen(

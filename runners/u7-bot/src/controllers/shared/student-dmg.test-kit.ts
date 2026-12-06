@@ -257,6 +257,10 @@ export function progressProjection(
         .length,
       snapshot.length,
     ),
+    awaitsOutcome:
+      (s.status === 'enrolled' || s.status === 'active') &&
+      moduleSteps > 0 &&
+      moduleDone >= moduleSteps,
     card: {
       moduleProgress: progressOf(moduleDone, moduleSteps),
       currentProject: current
@@ -279,6 +283,7 @@ export function progressProjection(
       })),
       hoursSinceLastActivity: 0,
       lagLevel: 'on_track' as const,
+      hasActivity: false,
       sessions: s.sessionStats ?? { count: 0, unclosedPercent: null },
     },
     tree,

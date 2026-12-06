@@ -39,6 +39,7 @@ import {
   TopicRemovalSoonNotificationDef,
   ViewProgramStoryDef,
   ViewStreamStoryDef,
+  ViewStudentProgressStoryDef,
   WishConfirmedNotificationDef,
   WishCourseStoryDef,
   WishInvitedNotificationDef,
@@ -74,6 +75,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     ReadScopeReviewsStoryDef,
     ChooseNextStoryDef,
     MyStudyStoryDef,
+    ViewStudentProgressStoryDef,
   ],
   notifications: [
     WishInvitedNotificationDef,
