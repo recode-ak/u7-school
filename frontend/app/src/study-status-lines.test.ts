@@ -1,0 +1,106 @@
+import { describe, expect, test } from 'bun:test';
+import { StudyStatusLines } from './study-status-lines';
+
+// Слова строк записи: итог, причина ухода, положение учёбы и последнее занятие.
+// Что показывать, решает код экрана; здесь — слова и формат дней и часов.
+// Причина ухода выбирается признаками исхода записи, которые отдаёт домен:
+// «не начинал» сильнее причины, нет признаков — «Ушёл из потока». У записи не в
+// уходе признаки ничего не меняют.
+
+describe('строка выбывшего — причина ухода по признакам исхода', () => {
+  test.each([
+    [['left_voluntarily'], '🚪 Ушёл сам'],
+    [['removed_by_mentor'], '🚪 Снят ментором'],
+    [['never_started'], '🚪 Не начинал'],
+    [['never_started', 'left_voluntarily'], '🚪 Не начинал'],
+    [['never_started', 'removed_by_mentor'], '🚪 Не начинал'],
+    [[], '🚪 Ушёл из потока'],
+  ] as const)('признаки %j — «%s»', (signs, line) => {
+    expect(StudyStatusLines.of('left', undefined, undefined, signs)).toEqual([
+      line,
+    ]);
+  });
+
+  test('у записи не в уходе признаки ничего не меняют: итог и учёба называются по состоянию', () => {
+    expect(
+      StudyStatusLines.of('advanced', undefined, undefined, ['passed']),
+    ).toEqual(['✅ Модуль пройден']);
+    expect(
+      StudyStatusLines.of('studying', { kind: 'onTrack' }, undefined, [
+        'left_voluntarily',
+      ]),
+    ).toEqual(['🏃 Учёба идёт в темпе']);
+  });
+});
+
+describe('строка итога записи', () => {
+  test.each([
+    ['advanced', '✅ Модуль пройден'],
+    ['notAdvanced', '🟡 Модуль пройден, но не освоен'],
+    ['unfinished', '❌ Модуль не пройден'],
+  ] as const)('%s — «%s»', (state, line) => {
+    expect(StudyStatusLines.of(state, undefined, undefined, [])).toEqual([
+      line,
+    ]);
+  });
+
+  test.each(['studying', 'waiting', 'programDone'] as const)(
+    'запись %s без статуса и занятия — строк нет',
+    (state) => {
+      expect(StudyStatusLines.of(state, undefined, undefined, [])).toEqual([]);
+    },
+  );
+});
+
+describe('строка положения учёбы', () => {
+  test.each([
+    [{ kind: 'onTrack' }, '🏃 Учёба идёт в темпе'],
+    [{ kind: 'pause', days: 5 }, '⚠️ Пауза в учёбе: 5 дн.'],
+    [{ kind: 'slowPace' }, '⚠️ Темп ниже, чем у группы'],
+    [{ kind: 'longPause', days: 9 }, '🛑 Долгая пауза: 9 дн.'],
+    [{ kind: 'awaitsOutcome' }, '⏳ Программа пройдена, ждёт итога'],
+  ] as const)('%j — «%s»', (status, line) => {
+    expect(StudyStatusLines.of('studying', status, undefined, [])).toEqual([
+      line,
+    ]);
+  });
+
+  test('слова мягкие: ни «отстаёт», ни «критическое»', () => {
+    const lines = [
+      { kind: 'pause', days: 5 },
+      { kind: 'slowPace' },
+      { kind: 'longPause', days: 9 },
+    ].flatMap((status) =>
+      StudyStatusLines.of('studying', status as never, undefined, []),
+    );
+
+    expect(lines.join('\n')).not.toMatch(/отстаёт|отстает|критическ/i);
+  });
+});
+
+describe('последнее занятие', () => {
+  test.each([
+    [5, '5 ч.'],
+    [0.2, '1 ч.'],
+    [23, '23 ч.'],
+    [24, '1 дн.'],
+    [72, '3 дн.'],
+    [100, '4 дн.'],
+  ] as const)('%s ч назад — «📅 Последнее занятие: %s назад»', (hours, ago) => {
+    expect(StudyStatusLines.of('studying', undefined, { hours }, [])).toEqual([
+      `📅 Последнее занятие: ${ago} назад`,
+    ]);
+  });
+
+  test('порядок: итог или причина, положение, последнее занятие', () => {
+    expect(
+      StudyStatusLines.of('studying', { kind: 'onTrack' }, { hours: 72 }, []),
+    ).toEqual(['🏃 Учёба идёт в темпе', '📅 Последнее занятие: 3 дн. назад']);
+  });
+
+  test('занятия не было — строки нет', () => {
+    expect(
+      StudyStatusLines.of('studying', { kind: 'onTrack' }, undefined, []),
+    ).toEqual(['🏃 Учёба идёт в темпе']);
+  });
+});

@@ -123,6 +123,7 @@ export { StreamDetailsScreenDef } from './streams/view-stream/stream-details.scr
 export { StreamEditScreenDef } from './streams/view-stream/stream-edit.screen';
 export { StreamLeftScreenDef } from './streams/view-stream/stream-left.screen';
 export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
+export { StreamCompareScreenDef } from './streams/view-stream-students/stream-compare.screen';
 export { StreamStudentsScreenDef } from './streams/view-stream-students/stream-students.screen';
 export { ViewStreamStudentsStoryDef } from './streams/view-stream-students/view-stream-students.story';
 // gen:exports

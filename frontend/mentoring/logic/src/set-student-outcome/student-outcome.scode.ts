@@ -5,7 +5,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { StudentOutcomeScreenDef, StudyProgressScreenDef } from '@u7-scl/ui';
+import { StreamStudentsScreenDef, StudentOutcomeScreenDef } from '@u7-scl/ui';
 import { type DomainError, err, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -37,7 +37,9 @@ const OUTCOME_OF: Readonly<
  * DOM-18). Запись другого потока, чем в адресе, — «студент не найден»: права
  * проверены на адресный поток, и чужая запись под них не подпадает. Три
  * итога — один комплект и для постановки, и для смены; снятие — всегда по
- * решению ментора. После успеха — прогресс студента; отказы домена, о которых
+ * решению ментора. После успеха — карточка студентов: следующий студент, если
+ * адрес его назвал (итоги ставят подряд), иначе текущий; «К студенту» ведёт на
+ * текущего. Отказы домена, о которых
  * кнопка не знала, перехвачены: адрес перечитывается и показывает новое
  * положение.
  *
@@ -57,10 +59,12 @@ export class StudentOutcomeScreenCode extends ScreenCode<
         studentId: params.studentId,
         cause: 'by_mentor',
       }),
-      done: ({ params }) => this.progressOf(params.studentId),
+      done: ({ params }) => this.afterOutcome(params),
       caught: ({ params }) => this.reread(params),
     },
-    toStudent: { done: ({ params }) => this.progressOf(params.studentId) },
+    toStudent: {
+      done: ({ params }) => this.cardOf(params.streamId, params.studentId),
+    },
   };
 
   override readonly availability: Partial<
@@ -113,19 +117,30 @@ export class StudentOutcomeScreenCode extends ScreenCode<
         studentId: params.studentId,
         outcome: OUTCOME_OF[action],
       }),
-      done: ({ params }) => this.progressOf(params.studentId),
+      done: ({ params }) => this.afterOutcome(params),
       caught: ({ params }) => this.reread(params),
     };
   }
 
-  private progressOf(studentId: string): Transition {
-    return StudyProgressScreenDef.at({ studentId });
+  /** После успеха — карточка следующего студента, если адрес его назвал, иначе текущего. */
+  private afterOutcome(params: Params): Transition {
+    return this.cardOf(
+      params.streamId,
+      params.nextStudentId ?? params.studentId,
+    );
+  }
+
+  private cardOf(streamId: string, studentId: string): Transition {
+    return StreamStudentsScreenDef.at({ streamId, studentId });
   }
 
   private reread(params: Params): Transition {
     return StudentOutcomeScreenDef.at({
       streamId: params.streamId,
       studentId: params.studentId,
+      ...(params.nextStudentId === undefined
+        ? {}
+        : { nextStudentId: params.nextStudentId }),
     });
   }
 }

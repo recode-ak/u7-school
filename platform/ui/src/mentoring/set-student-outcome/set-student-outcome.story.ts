@@ -1,12 +1,12 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
-import { ViewStudentProgressStoryDef } from '../../learning/view-student-progress/view-student-progress.story';
+import { ViewStreamStudentsStoryDef } from '../../streams/view-stream-students/view-stream-students.story';
 import { StudentOutcomeScreenDef } from './student-outcome.screen';
 // gen:imports
 
 /**
  * Итог студента: один экран. Любое действие — после успеха или возврата —
- * ведёт к прогрессу студента (`viewStudentProgress`, связь `leads`). Вход —
- * «🎯 Итог» на прогрессе студента и `/link`.
+ * ведёт к карточке студентов потока (`viewStreamStudents`, связь `leads`).
+ * Вход — «🎯 Итог» на прогрессе студента, на карточке студентов и `/link`.
  */
 export const SetStudentOutcomeStoryDef = StoryDef.define({
   name: 'setStudentOutcome',
@@ -22,5 +22,5 @@ export const SetStudentOutcomeStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {},
-  leads: (): readonly AnyStoryDef[] => [ViewStudentProgressStoryDef],
+  leads: (): readonly AnyStoryDef[] => [ViewStreamStudentsStoryDef],
 });

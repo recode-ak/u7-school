@@ -105,7 +105,8 @@ export const StreamCardScreenDef = ScreenDef.define({
     },
     students: {
       label: '👥 Студенты',
-      description: 'Публичный список студентов потока с прогрессом.',
+      description:
+        'Студенты потока: метрики и один студент с листанием, сравнение всех в таблице; видят все.',
       hint: 'Кто учится в потоке и как продвигается',
       to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
     },

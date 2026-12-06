@@ -31,6 +31,7 @@ import { StreamCardView } from './view-stream/stream-card.view';
 import { StreamDetailsView } from './view-stream/stream-details.view';
 import { StreamEditView } from './view-stream/stream-edit.view';
 import { StreamLeftView } from './view-stream/stream-left.view';
+import { StreamCompareView } from './view-stream-students/stream-compare.view';
 import { StreamStudentsView } from './view-stream-students/stream-students.view';
 // gen:imports
 
@@ -67,6 +68,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StreamEditView,
   StreamNextChosenView,
   StreamStudentsView,
+  StreamCompareView,
   StudyOutcomeChangedView,
   // gen:views
 ]);

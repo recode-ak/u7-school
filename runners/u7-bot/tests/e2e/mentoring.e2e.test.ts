@@ -9,8 +9,9 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 import { waitUntil } from '../helpers/wait-until';
 
 // Менторинг на `dmg-ui` сквозь мост: «Мои потоки» ментора → поток → «👥 Студенты»
-// → студент → «🎯 Итог»; итог и его смена — с подтверждением и сообщением
-// студенту, снятие — по решению ментора, с подтверждением и сообщением;
+// (карточка студента, «След. ▶️» к следующему) → «🎯 Итог»; итог и его смена —
+// с подтверждением и сообщением студенту, после них карточка следующего
+// студента; снятие — по решению ментора, с подтверждением и сообщением;
 // «📜 История шагов» публична. Мир `core-education`: Алексей — ментор потока 2,
 // Андрей учится в нём, Марина прошла модуль, Виктор — ментор другого потока,
 // Ольга — организатор школы, Администратор — вне списка школы. Вход в
@@ -38,6 +39,8 @@ const QUIET_MS = 200;
 const TOOLS = '🛠️ Инструменты ментора';
 const MY_STREAMS = '📋 Мои потоки';
 const STUDENTS = '👥 Студенты';
+const NEXT = 'След. ▶️';
+const PROGRESS = '📊 Прогресс';
 const OUTCOME = '🎯 Итог';
 const HISTORY = '📜 История шагов';
 const STUDY = '🎓 Моя учёба';
@@ -57,13 +60,6 @@ const labelsOfLast = (person: BridgePerson) =>
 
 const withText = (lines: readonly BotChatLine[], text: string) =>
   lines.filter((line) => line.text.includes(text));
-
-/** Подпись кнопки последнего сообщения, в которой есть `part`: строки списка несут имя и значок. */
-const labelWith = (person: BridgePerson, part: string): string => {
-  const label = labelsOfLast(person).find((text) => text.includes(part));
-  if (label === undefined) throw new Error(`нет кнопки с «${part}»`);
-  return label;
-};
 
 describe('E2E: менторинг — «Мои потоки», итог, снятие, история шагов', () => {
   let world: BridgeWorld;
@@ -100,11 +96,19 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     await person.press(MY_STREAMS);
   };
 
-  /** Прогресс студента `name` потока 2 — с экрана «Мои потоки», четыре нажатия до «Итога». */
-  const toProgress = async (person: BridgePerson, name: string) => {
+  /** Карточка студента `name` потока 2: «Студенты», затем «След. ▶️», пока на карточке не он. */
+  const openStudent = async (person: BridgePerson, name: string) => {
+    for (let step = 0; step < 5 && !person.last().text.includes(name); step++) {
+      await person.press(NEXT);
+    }
+    expect(person.last().text).toContain(name);
+  };
+
+  /** Карточка студента `name` потока 2 — с экрана «Мои потоки»: поток, «Студенты», листание до имени. */
+  const toStudentCard = async (person: BridgePerson, name: string) => {
     await person.press(ACTIVE_ROW);
     await person.press(STUDENTS);
-    await person.press(labelWith(person, name));
+    await openStudent(person, name);
   };
 
   /** Кнопка карточки потока из прошлого сообщения старого механизма: потока человек не ведёт. */
@@ -121,14 +125,14 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     const person = world.person(tg);
     await person.tap(planted.data, planted.line.message_id);
     await person.press(STUDENTS);
-    await person.press(labelWith(person, name));
+    await openStudent(person, name);
     return person;
   };
 
   /** Сообщений «ничего нового» студент не получил: тишина `QUIET_MS`. */
   const quiet = () => Bun.sleep(QUIET_MS);
 
-  test('«Мои потоки» → поток → «Студенты» → студент → «Итог»: четыре нажатия, на экране итога четыре действия по словарю и возврат к студенту', async () => {
+  test('«Мои потоки» → поток → «Студенты» → «Итог»: три нажатия до итога первого студента, на экране итога четыре действия по словарю и возврат к студенту', async () => {
     await toMyStreams(mentor);
     expect(mentor.last().text).toContain('Мои потоки');
     expect(labelsOfLast(mentor)).toEqual(
@@ -142,10 +146,10 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
 
     await press(ACTIVE_ROW);
     await press(STUDENTS);
-    await press(labelWith(mentor, 'Андрей'));
+    expect(mentor.last().text).toContain('Андрей');
     await press(OUTCOME);
 
-    expect(pressed).toHaveLength(4);
+    expect(pressed).toHaveLength(3);
     expect(labelsOfLast(mentor)).toEqual(
       expect.arrayContaining([ADVANCED, NOT_ADVANCED, UNFINISHED, ABANDON]),
     );
@@ -154,10 +158,10 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     );
   });
 
-  test('итог «Не пройден»: подтверждение со словами «получит сообщение», «Нет» ничего не меняет, «Да» — запись с итогом, прогресс студента, студенту ровно одно сообщение', async () => {
+  test('итог «Не пройден»: подтверждение со словами «получит сообщение», «Нет» ничего не меняет, «Да» — запись с итогом, карточка следующего студента, студенту ровно одно сообщение', async () => {
     const andrey = world.person(ANDREY_TG);
     await toMyStreams(mentor);
-    await toProgress(mentor, 'Андрей');
+    await toStudentCard(mentor, 'Андрей');
     await mentor.press(OUTCOME);
 
     await mentor.press(UNFINISHED);
@@ -174,15 +178,18 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     await quiet();
 
     expect((await studentRecord(ANDREY_RECORD)).status).toBe('unfinished');
-    expect(mentor.last().text).toContain('Андрей');
-    expect(labelsOfLast(mentor)).not.toContain(UNFINISHED);
+    expect(mentor.last().text).toContain('✅ Марина');
+    expect(mentor.last().text).not.toContain('Андрей');
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([PROGRESS, OUTCOME]),
+    );
     expect(andrey.lines()).toHaveLength(1);
   });
 
-  test('смена итога (Марина, «пройден»): заголовок «Сменить итог» и «Сейчас», тот же комплект с подтверждением; студентке — сообщение «итог изменён»', async () => {
+  test('смена итога (Марина по «След. ▶️», «пройден»): заголовок «Сменить итог» и «Сейчас», тот же комплект с подтверждением; студентке — сообщение «итог изменён»', async () => {
     const marina = world.person(MARINA_TG);
     await toMyStreams(mentor);
-    await toProgress(mentor, 'Марина');
+    await toStudentCard(mentor, 'Марина');
     await mentor.press(OUTCOME);
 
     expect(mentor.last().text).toContain('Сменить итог');
@@ -197,12 +204,13 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
 
     expect((await studentRecord(MARINA_RECORD)).status).toBe('not_advanced');
     expect(withText(marina.lines(), 'изменён')).toHaveLength(1);
+    expect(mentor.last().text).toContain('Олег');
   });
 
   test('снятие: подтверждение «исключён из группы студентов и получит сообщение»; «Да» — запись закрыта, студенту «Ментор снял тебя с учёбы»', async () => {
     const andrey = world.person(ANDREY_TG);
     await toMyStreams(mentor);
-    await toProgress(mentor, 'Андрей');
+    await toStudentCard(mentor, 'Андрей');
     await mentor.press(OUTCOME);
 
     await mentor.press(ABANDON);
@@ -219,7 +227,8 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
 
     expect((await studentRecord(ANDREY_RECORD)).status).toBe('abandoned');
     expect(withText(andrey.lines(), 'Ментор снял тебя')).toHaveLength(1);
-    expect(labelsOfLast(mentor)).not.toContain(OUTCOME);
+    expect(mentor.last().text).toContain('✅ Марина');
+    expect(mentor.last().text).not.toContain('Андрей');
   });
 
   test('администратор вне списка школы: те же действия на чужом потоке', async () => {
@@ -236,7 +245,7 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     ['организатор школы', ORGANIZER_TG],
     ['ментор другого потока', OTHER_MENTOR_TG],
   ])(
-    '%s: на прогрессе студента «Итога» нет, а «История шагов» есть',
+    '%s: на карточке студента «Итога» нет, а «История шагов» есть',
     async (_, tg) => {
       const person = await toStudentsByOldButton(tg, 'Андрей');
 
@@ -247,7 +256,7 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
 
   test('история шагов публична: ментор и сам студент видят одну историю — выдан, ещё не пройден', async () => {
     await toMyStreams(mentor);
-    await toProgress(mentor, 'Андрей');
+    await toStudentCard(mentor, 'Андрей');
     await mentor.press(HISTORY);
     const andrey = world.person(ANDREY_TG);
     await andrey.say('/start');

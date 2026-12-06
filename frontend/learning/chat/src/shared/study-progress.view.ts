@@ -64,6 +64,7 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
       data.student.state,
       data.status,
       data.lastActivity,
+      data.student.signs,
     );
     for (const line of status) text.line().text(line);
     text

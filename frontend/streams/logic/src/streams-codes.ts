@@ -9,6 +9,7 @@ import {
   RemoveCandidateScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamCompareScreenDef,
   StreamCompletedNotificationDef,
   StreamCreateScreenDef,
   StreamDetailsScreenDef,
@@ -255,6 +256,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./view-stream-students/stream-students.scode')
         ).StreamStudentsScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamCompareScreenDef,
+      async () =>
+        new (
+          await import('./view-stream-students/stream-compare.scode')
+        ).StreamCompareScreenCode(),
     ),
     CodeLoader.notification(
       StudyOutcomeChangedNotificationDef,

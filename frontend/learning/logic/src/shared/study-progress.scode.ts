@@ -90,6 +90,7 @@ export class StudyProgressScreenCode extends ScreenCode<
       student: {
         ...(name === undefined ? {} : { name }),
         state,
+        signs: student.outcome.signs,
       },
       ...StudyStatus.of(state, card),
       progress: {

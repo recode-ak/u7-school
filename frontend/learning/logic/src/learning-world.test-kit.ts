@@ -548,6 +548,8 @@ export class LearningWorld {
   pace: StudyPace = NO_PACE;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
   progressGone = false;
+  /** Признаки исхода записи студента программы (`student().outcome.signs`). */
+  signs: Readonly<StudentView['outcome']['signs']> = [];
   /** Блок занятия записи студента программы (`student().session`); по умолчанию занятий нет. */
   session: WorldSession = {};
   /** Число занятий и доля незакрытых в карточке прогресса. */
@@ -658,6 +660,12 @@ export class LearningWorld {
   /** Профиль человека для `getUsersByIds`; без него пакет его не находит. */
   withPerson(userId: string, name: string): this {
     this.people.set(userId, name);
+    return this;
+  }
+
+  /** Признаки исхода записи студента (причина ухода, «не начинал»); по умолчанию их нет. */
+  withSigns(signs: Readonly<StudentView['outcome']['signs']>): this {
+    this.signs = signs;
     return this;
   }
 
@@ -900,7 +908,7 @@ export class LearningWorld {
           : status === 'abandoned'
             ? ('abandoned' as const)
             : ('completed' as const),
-        signs: [],
+        signs: [...this.signs],
       },
       inProgress: live,
       enrolled: false,

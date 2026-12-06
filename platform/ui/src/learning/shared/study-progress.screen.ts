@@ -139,8 +139,23 @@ export const StudyProgressScreenDef = ScreenDef.define({
           ),
         ),
         state: StudyRecordState,
+        signs: v.pipe(
+          v.array(
+            v.picklist([
+              'passed',
+              'not_mastered',
+              'unfinished',
+              'never_started',
+              'left_voluntarily',
+              'removed_by_mentor',
+            ]),
+          ),
+          v.description(
+            'Признаки исхода записи; по ним выбывшему называется причина ухода',
+          ),
+        ),
       }),
-      v.description('Студент записи: имя и состояние записи'),
+      v.description('Студент записи: имя, состояние и признаки исхода записи'),
     ),
     status: v.optional(
       v.pipe(
@@ -293,7 +308,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'student',
         streamId: STREAM,
-        student: { state: 'studying' },
+        student: { state: 'studying', signs: [] },
         status: { kind: 'onTrack' },
         lastActivity: { hours: 72 },
         progress: STUDYING,
@@ -307,7 +322,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'student',
         streamId: STREAM,
-        student: { state: 'programDone' },
+        student: { state: 'programDone', signs: [] },
         status: { kind: 'awaitsOutcome' },
         lastActivity: { hours: 72 },
         progress: FINISHED,
@@ -321,7 +336,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'student',
         streamId: STREAM,
-        student: { state: 'studying' },
+        student: { state: 'studying', signs: [] },
         status: { kind: 'onTrack' },
         lastActivity: { hours: 30 },
         progress: {
@@ -348,7 +363,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'student',
         streamId: STREAM,
-        student: { state: 'studying' },
+        student: { state: 'studying', signs: [] },
         status: { kind: 'pause', days: 5 },
         lastActivity: { hours: 120 },
         progress: { ...STUDYING, sessions: { count: 12, unclosedPercent: 25 } },
@@ -362,7 +377,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'student',
         streamId: STREAM,
-        student: { state: 'studying' },
+        student: { state: 'studying', signs: [] },
         status: { kind: 'onTrack' },
         lastActivity: { hours: 5 },
         progress: {
@@ -379,7 +394,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'student',
         streamId: STREAM,
-        student: { state: 'studying' },
+        student: { state: 'studying', signs: [] },
         status: { kind: 'onTrack' },
         progress: {
           title: TITLE,
@@ -405,7 +420,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'guest',
         streamId: STREAM,
-        student: { name: NAME, state: 'studying' },
+        student: { name: NAME, state: 'studying', signs: [] },
         status: { kind: 'longPause', days: 9 },
         lastActivity: { hours: 216 },
         progress: STUDYING,
@@ -419,7 +434,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'guest',
         streamId: STREAM,
-        student: { name: NAME, state: 'programDone' },
+        student: { name: NAME, state: 'programDone', signs: [] },
         status: { kind: 'awaitsOutcome' },
         lastActivity: { hours: 72 },
         progress: FINISHED,
@@ -432,7 +447,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'guest',
         streamId: STREAM,
-        student: { name: NAME, state: 'left' },
+        student: { name: NAME, state: 'left', signs: ['left_voluntarily'] },
         progress: LEFT,
       },
     },
@@ -444,7 +459,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'mentor',
         streamId: STREAM,
-        student: { name: NAME, state: 'studying' },
+        student: { name: NAME, state: 'studying', signs: [] },
         status: { kind: 'pause', days: 5 },
         lastActivity: { hours: 120 },
         progress: STUDYING,
@@ -457,7 +472,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'mentor',
         streamId: STREAM,
-        student: { name: NAME, state: 'programDone' },
+        student: { name: NAME, state: 'programDone', signs: [] },
         status: { kind: 'awaitsOutcome' },
         lastActivity: { hours: 72 },
         progress: FINISHED,
@@ -471,7 +486,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'mentor',
         streamId: STREAM,
-        student: { name: NAME, state: 'advanced' },
+        student: { name: NAME, state: 'advanced', signs: [] },
         progress: FINISHED,
       },
     },
@@ -483,7 +498,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
       data: {
         audience: 'mentor',
         streamId: STREAM,
-        student: { name: NAME, state: 'left' },
+        student: { name: NAME, state: 'left', signs: ['removed_by_mentor'] },
         progress: LEFT,
       },
     },

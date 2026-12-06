@@ -2,22 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamStudentsView } from './stream-students.view';
 
-// Текст экрана «Студенты потока» в беседе: заголовок с названием потока,
-// «Студентов N, учатся M, выбыли P», итоги — только ненулевые, «Страница k из
-// n» — только когда страниц больше одной, легенда из данных, два пустых
-// состояния. Строки — действие row, вид их не рисует; подпись строки и числа —
-// код экрана (`stream-students.scode.test.ts`).
-
-const ALL_LEGEND = [
-  { mark: '🛑', standing: 'critical' },
-  { mark: '⏳', standing: 'awaiting_outcome' },
-  { mark: '⚠️', standing: 'lagging' },
-  { mark: '🏃', standing: 'on_track' },
-  { mark: '✅', standing: 'passed' },
-  { mark: '🟡', standing: 'not_mastered' },
-  { mark: '❌', standing: 'unfinished' },
-  { mark: '🚫', standing: 'left' },
-] as const;
+// Текст карточки «Студенты потока» в беседе: заголовок с названием потока,
+// «Студентов N, учатся M, выбыли P», итоги — только ненулевые, затем блок
+// одного студента: «значок имя» и «i/N», строка статуса и последнего занятия,
+// модуль, проекты, проект и урок, темп и категория; строки без данных не
+// рисуются. Два пустых состояния. Кнопки и данные — код экрана
+// (`stream-students.scode.test.ts`).
 
 const NONE = {
   total: 0,
@@ -29,17 +19,38 @@ const NONE = {
   awaitingOutcome: 0,
 };
 
-const ROW = {
-  studentId: '00000000-0000-4000-8000-0000000f0000',
-  label: '🏃 А',
+const STUDENT = {
+  studentId: '00000000-0000-4000-8000-0000000f0001',
+  name: 'Алия Сеитова',
+  mark: '🏃',
+  state: 'studying',
+  status: { kind: 'onTrack' },
+  lastActivity: { hours: 5 },
+  module: { completed: 7, total: 20 },
+  projects: { completed: 2, total: 5 },
+  currentProject: { title: 'Функции', completed: 3, total: 8 },
+  currentLesson: { title: 'Замыкания' },
+  medianMinutes: 7,
+  category: { emoji: '🏃', name: 'Бегун' },
 };
+
+type Student = Partial<typeof STUDENT> & { signs?: readonly string[] };
 
 type Data = {
   summary?: Partial<typeof NONE>;
-  students?: readonly { studentId: string; label: string }[];
-  legend?: typeof ALL_LEGEND | readonly { mark: string; standing: string }[];
-  page?: number;
-  pages?: number;
+  /** `null` — блока студента нет. */
+  student?: Student | null;
+  /** Поля блока, которых нет в данных. */
+  without?: readonly (keyof typeof STUDENT)[];
+  place?: { position: { index: number; total: number } } | null;
+};
+
+/** Блок студента: полный по умолчанию, поля из `without` убраны. */
+const studentOf = (data: Data) => {
+  if (data.student === null) return undefined;
+  const student: Record<string, unknown> = { ...STUDENT, ...data.student };
+  for (const field of data.without ?? []) delete student[field];
+  return student;
 };
 
 /** Непустые строки текста по данным: набор показа подставной, возможности канала не нужны. */
@@ -48,11 +59,12 @@ const linesOf = (data: Data = {}): string[] => {
     {
       data: {
         streamTitle: 'Поток 1',
-        summary: { ...NONE, total: 1, studying: 1, ...data.summary },
-        students: data.students ?? [ROW],
-        legend: data.legend ?? ALL_LEGEND.slice(3, 4),
-        page: data.page ?? 0,
-        pages: data.pages ?? 1,
+        summary: { ...NONE, total: 3, studying: 3, ...data.summary },
+        student: studentOf(data),
+        place:
+          data.place === null
+            ? undefined
+            : (data.place ?? { position: { index: 1, total: 3 } }),
       },
       context: { timeZone: 'Asia/Oral' },
     } as never,
@@ -65,7 +77,7 @@ const linesOf = (data: Data = {}): string[] => {
 
 const textOf = (data?: Data) => linesOf(data).join('\n');
 
-describe('студенты потока — заголовок и сводка', () => {
+describe('карточка студентов — заголовок и сводка', () => {
   test('первая строка — «👥 Студенты — «название»», затем «Студентов N, учатся M, выбыли P»', () => {
     const lines = linesOf({
       summary: { total: 7, studying: 5, left: 1, passed: 1 },
@@ -75,40 +87,6 @@ describe('студенты потока — заголовок и сводка',
     expect(lines).toContain('Студентов 7, учатся 5, выбыли 1');
   });
 
-  test('легенда — значки данных с мягкими словами через « · », по порядку данных', () => {
-    expect(textOf({ legend: ALL_LEGEND })).toContain(
-      [
-        '🛑 долгая пауза',
-        '⏳ программа пройдена, ждёт итога',
-        '⚠️ пауза или темп ниже, чем у группы',
-        '🏃 учится в темпе',
-        '✅ модуль пройден',
-        '🟡 пройден, но не освоен',
-        '❌ модуль не пройден',
-        '🚫 выбыл',
-      ].join(' · '),
-    );
-  });
-
-  test('легенда называет только значки данных', () => {
-    const text = textOf({ legend: [ALL_LEGEND[3], ALL_LEGEND[7]] });
-
-    expect(text).toContain('🏃 учится в темпе · 🚫 выбыл');
-    expect(text).not.toContain('долгая пауза');
-  });
-
-  test.each([
-    'отстаёт',
-    'отстает',
-    'отставание',
-    'критическое',
-    'кандидат на снятие',
-  ])('в словах легенды нет оценочного «%s»', (word) => {
-    expect(textOf({ legend: ALL_LEGEND }).toLowerCase()).not.toContain(word);
-  });
-});
-
-describe('студенты потока — итоги', () => {
   test('ненулевые итоги названы с числом, нулевые отсутствуют', () => {
     const text = textOf({
       summary: {
@@ -146,35 +124,115 @@ describe('студенты потока — итоги', () => {
   });
 });
 
-describe('студенты потока — страницы', () => {
-  test('страниц несколько — «Страница k из n», номер в данных с нуля', () => {
-    expect(textOf({ page: 1, pages: 3 })).toContain('Страница 2 из 3');
+describe('карточка студентов — блок студента', () => {
+  test('заголовок блока — «значок имя» и место «i/N» (в данных индекс с нуля)', () => {
+    const lines = linesOf({ place: { position: { index: 1, total: 3 } } });
+
+    const header = lines.find((line) => line.includes('🏃 Алия Сеитова'));
+    expect(header).toBeDefined();
+    expect(header).toContain('2/3');
   });
 
-  test('страница одна — строки про страницу нет', () => {
-    expect(textOf({ page: 0, pages: 1 })).not.toContain('Страница');
+  test('единственный студент: место из одного — «1/1» не рисуется', () => {
+    const header = linesOf({
+      place: { position: { index: 0, total: 1 } },
+    }).find((line) => line.includes('🏃 Алия Сеитова'));
+
+    expect(header).toBeDefined();
+    expect(header).not.toContain('1/1');
+  });
+
+  test('строки статуса и последнего занятия выведены по данным', () => {
+    const text = textOf();
+
+    expect(text).toContain('🏃 Учёба идёт в темпе');
+    expect(text).toContain('📅 Последнее занятие: 5 ч. назад');
+  });
+
+  test('модуль — полоса с числом шагов и процентом, проекты — «N из M»', () => {
+    const lines = linesOf();
+
+    const module = lines.find((line) => line.includes('Модуль'));
+    expect(module).toContain('7/20');
+    expect(module).toContain('35%');
+    expect(lines.find((line) => line.includes('Проекты'))).toMatch(
+      /📁 Проекты:.*2 из 5/,
+    );
+  });
+
+  test('проект и урок названы, у проекта — пройдено шагов из всех', () => {
+    const lines = linesOf();
+
+    expect(lines.find((line) => line.includes('Проект «'))).toMatch(
+      /«Функции».*3\/8/,
+    );
+    expect(lines.find((line) => line.includes('Урок'))).toContain(
+      '«Замыкания»',
+    );
+  });
+
+  test('темп — «⏱ Типичное время на шаг: N мин.» и преобладающая категория', () => {
+    const text = textOf();
+
+    expect(text).toContain('⏱ Типичное время на шаг: 7 мин.');
+    expect(text).toContain('🏃 Бегун');
+  });
+
+  test('нет данных — нет строки: проекта, урока, темпа, категории, последнего занятия, статуса', () => {
+    const text = textOf({
+      without: [
+        'currentProject',
+        'currentLesson',
+        'medianMinutes',
+        'category',
+        'lastActivity',
+        'status',
+      ],
+    });
+
+    for (const absent of [
+      'Проект «',
+      'Урок',
+      'Типичное время',
+      'Бегун',
+      'Последнее занятие',
+      'Учёба идёт',
+    ]) {
+      expect(text).not.toContain(absent);
+    }
+    expect(text).toContain('Модуль');
+  });
+
+  test('выбывший: признаки исхода переданы в строку состояния — причина ухода названа', () => {
+    const text = textOf({
+      student: { state: 'left', signs: ['removed_by_mentor'] },
+      without: ['status', 'lastActivity'],
+    });
+
+    expect(text).toContain('🚪 Снят ментором');
   });
 });
 
-describe('студенты потока — пустые состояния', () => {
-  test('студентов в потоке нет — «Студентов пока нет»', () => {
-    const text = textOf({ summary: { total: 0, studying: 0 }, students: [] });
+describe('карточка студентов — пустые состояния', () => {
+  test('студентов в потоке нет — «Студентов пока нет», блока студента нет', () => {
+    const text = textOf({ summary: { total: 0, studying: 0 }, student: null });
 
     expect(text).toContain('Студентов пока нет');
     expect(text).not.toContain('Все студенты выбыли');
+    expect(text).not.toContain('Модуль');
   });
 
   test('все выбыли и скрыты — «Все студенты выбыли»', () => {
     const text = textOf({
       summary: { total: 3, studying: 0, left: 3 },
-      students: [],
+      student: null,
     });
 
     expect(text).toContain('Все студенты выбыли');
     expect(text).not.toContain('Студентов пока нет');
   });
 
-  test('строки есть — ни одного пустого состояния', () => {
+  test('студент есть — ни одного пустого состояния', () => {
     const text = textOf();
 
     expect(text).not.toContain('Студентов пока нет');

@@ -39,6 +39,7 @@ import { StreamDetailsScreenDef } from './view-stream/stream-details.screen';
 import { StreamEditScreenDef } from './view-stream/stream-edit.screen';
 import { StreamLeftScreenDef } from './view-stream/stream-left.screen';
 import { ViewStreamStoryDef } from './view-stream/view-stream.story';
+import { StreamCompareScreenDef } from './view-stream-students/stream-compare.screen';
 import { StreamStudentsScreenDef } from './view-stream-students/stream-students.screen';
 import { ViewStreamStudentsStoryDef } from './view-stream-students/view-stream-students.story';
 // gen:imports
@@ -66,6 +67,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamEditScreenDef,
     StreamNextChosenScreenDef,
     StreamStudentsScreenDef,
+    StreamCompareScreenDef,
     // gen:screens
   ],
   stories: [

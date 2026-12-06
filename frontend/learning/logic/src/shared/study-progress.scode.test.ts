@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import type { NavigationTree } from '@u7-scl/domain/stream/contract';
+import type {
+  NavigationTree,
+  StudentView,
+} from '@u7-scl/domain/stream/contract';
 import { StudyProgressScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
@@ -38,6 +41,8 @@ const TITLE = 'Fullstack JavaScript — осень';
 const NAME = 'Алия Сеитова';
 const UNKNOWN_RECORD = '00000000-0000-4000-8000-0000000e0099';
 
+type OutcomeSign = StudentView['outcome']['signs'][number];
+
 type Viewer = 'student' | 'mentor' | 'guest';
 
 const SUBJECTS: Readonly<Record<Viewer, string>> = {
@@ -68,7 +73,11 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
 type Data = {
   readonly audience: Viewer;
   readonly streamId: string;
-  readonly student: { readonly name?: string; readonly state: string };
+  readonly student: {
+    readonly name?: string;
+    readonly state: string;
+    readonly signs?: readonly OutcomeSign[];
+  };
   readonly status?: { readonly kind: string; readonly days?: number };
   readonly lastActivity?: { readonly hours: number };
   readonly progress: Record<string, unknown>;
@@ -287,7 +296,8 @@ describe('прогресс студента — примеры и загрузк
 
       const world = load
         .world(data.student.state as Fate)
-        .withWatch(watchOf(data));
+        .withWatch(watchOf(data))
+        .withSigns(data.student.signs ?? []);
       const screen = await open(world.kit(), SUBJECTS[load.viewer]);
 
       expect(screen.view().status).toBe('ready');
@@ -408,67 +418,16 @@ describe('прогресс студента — аудитория и чтени
     expect(dataOf(waiting).student.state).toBe('programDone');
   });
 
-  test.each([
-    [
-      'в темпе',
-      { lagLevel: 'on_track', hoursSinceLastActivity: 72 },
-      { kind: 'onTrack' },
-      { hours: 72 },
-    ],
-    [
-      'пауза по часам',
-      { lagLevel: 'lagging', hoursSinceLastActivity: 120 },
-      { kind: 'pause', days: 5 },
-      { hours: 120 },
-    ],
-    [
-      'темп ниже группы',
-      { lagLevel: 'lagging', hoursSinceLastActivity: 60 },
-      { kind: 'slowPace' },
-      { hours: 60 },
-    ],
-    [
-      'долгая пауза',
-      { lagLevel: 'critical', hoursSinceLastActivity: 216 },
-      { kind: 'longPause', days: 9 },
-      { hours: 216 },
-    ],
-    [
-      'активности не было',
-      { lagLevel: 'on_track', hoursSinceLastActivity: 0, hasActivity: false },
-      { kind: 'onTrack' },
-      undefined,
-    ],
-  ] as const satisfies readonly [string, WorldWatch, unknown, unknown][])(
-    'учится, %s: статус и последнее занятие выбирает код экрана по карточке',
-    async (_title, watch, status, lastActivity) => {
-      const screen = await open(worldOf('student').withWatch(watch).kit());
-      const data = dataOf(screen);
+  test('учится: статус и последнее занятие выбирает по карточке прогресса — правила в `StudyStatus`', async () => {
+    const screen = await open(
+      worldOf('student')
+        .withWatch({ lagLevel: 'lagging', hoursSinceLastActivity: 120 })
+        .kit(),
+    );
 
-      expect(data.status).toEqual(status);
-      expect(data.lastActivity).toEqual(lastActivity);
-    },
-  );
-
-  test.each([
-    ['программа пройдена', 'programDone', { kind: 'awaitsOutcome' }],
-    ['итог поставлен', 'advanced', undefined],
-    ['ушёл', 'left', undefined],
-  ] as const)(
-    '%s: «ждёт итога» важнее отставания, у итога и выбывшего статуса нет',
-    async (_title, fate, status) => {
-      const screen = await open(
-        worldOf('student', fate)
-          .withWatch({ lagLevel: 'critical', hoursSinceLastActivity: 216 })
-          .kit(),
-      );
-
-      expect(dataOf(screen).status).toEqual(status);
-      if (status === undefined) {
-        expect(dataOf(screen).lastActivity).toBeUndefined();
-      }
-    },
-  );
+    expect(dataOf(screen).status).toEqual({ kind: 'pause', days: 5 });
+    expect(dataOf(screen).lastActivity).toEqual({ hours: 120 });
+  });
 
   test('закрытая запись (ушёл): прогресс виден, как у живой, состояние — «ушёл»', async () => {
     const live = await open(studentWorld().kit());
@@ -479,6 +438,17 @@ describe('прогресс студента — аудитория и чтени
     expect(closed.view().status).toBe('ready');
     expect(dataOf(closed).progress).toStrictEqual(dataOf(live).progress);
     expect(dataOf(closed).student.state).toBe('left');
+  });
+
+  test('ушёл: признаки исхода записи переданы в данные как есть — причину ухода назовёт вид', async () => {
+    const signs = ['never_started', 'left_voluntarily'] as const;
+    const world = studentWorld(treeAtStep(4), TIMED_PACE, 'closed').withSigns(
+      signs,
+    );
+
+    const screen = await open(world.kit());
+
+    expect(dataOf(screen).student.signs).toEqual(signs);
   });
 });
 

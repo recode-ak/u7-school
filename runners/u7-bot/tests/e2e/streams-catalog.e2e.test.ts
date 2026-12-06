@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 
 // Каталог и карточка потоков на мосте перехода: от хаба школы до отзывов и
-// обратно, «Студенты» — публичный список беседы с переходом в прогресс
-// студента, ссылка `/link` на экран. Экраны, права и тексты проверены в `frontend/streams`;
+// обратно, «Студенты» — публичная карточка беседы: метрики потока и один
+// студент, листание, переход в его прогресс и сравнение всех, ссылка `/link`
+// на экран. Экраны, права и тексты проверены в `frontend/streams`;
 // здесь — проводка сборки и мост.
 
 const GUEST_TG = 1001; // «Гость» — читатель каталога
@@ -68,7 +69,7 @@ describe('E2E: каталог и карточка потоков на мосте
     expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
   });
 
-  test('«👥 Студенты» карточки — список студентов беседы: шапка, сводка, строки «значок имя — N%»; путь моста не меняется', async () => {
+  test('«👥 Студенты» карточки — карточка студентов беседы: шапка, сводка, первый студент и «i/N»; кнопок на студентов нет, «Итога» нет; путь моста не меняется', async () => {
     await guest.press('📚 Потоки');
     await guest.press(STREAM_ROW);
 
@@ -76,26 +77,46 @@ describe('E2E: каталог и карточка потоков на мосте
 
     expect(guest.last().text).toContain(`👥 Студенты — «${STREAM_TITLE}»`);
     expect(guest.last().text).toContain('Студентов 3, учатся 1, выбыли 0');
+    expect(guest.last().text).toContain('Андрей');
+    expect(guest.last().text).toContain('1/3');
     const labels = labelsOfLast(guest);
-    expect(
-      labels.find((label) => /^\S+ Андрей — \d+%$/.test(label)),
-    ).toBeDefined();
-    expect(labels.some((label) => /^✅ Марина — \d+%$/.test(label))).toBe(true);
-    expect(labels.some((label) => /^🟡 Олег — \d+%$/.test(label))).toBe(true);
-    expect(labels).toContain('⬅️ К потоку');
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        '📊 Прогресс',
+        '📜 История шагов',
+        '📋 Сравнить всех',
+        'След. ▶️',
+        '⬅️ К потоку',
+      ]),
+    );
+    expect(labels).not.toContain('🎯 Итог');
+    expect(labels).not.toContain('◀️ Пред.');
     expect(labels).not.toContain('🚪 Показать выбывших');
+    expect(labels.some((label) => /— \d+%$/.test(label))).toBe(false);
     expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
   });
 
-  test('строка списка — прогресс этого студента', async () => {
+  test('«📊 Прогресс» карточки — прогресс этого студента', async () => {
     await guest.press('📚 Потоки');
     await guest.press(STREAM_ROW);
     await guest.press('👥 Студенты');
 
-    await pressMatching(guest, /^✅ Марина — \d+%$/);
+    await guest.press('📊 Прогресс');
 
     expect(guest.last().text).toContain('Прогресс');
+    expect(guest.last().text).toContain('Андрей');
     expect(guest.last().text).toContain(STREAM_TITLE);
+  });
+
+  test('«📋 Сравнить всех» карточки — открывает сравнение: таблица текстом по всем студентам', async () => {
+    await guest.press('📚 Потоки');
+    await guest.press(STREAM_ROW);
+    await guest.press('👥 Студенты');
+
+    await guest.press('📋 Сравнить всех');
+
+    expect(guest.last().text).toMatch(/✅ Марина — \d+%/);
+    expect(guest.last().text).toMatch(/🟡 Олег — \d+%/);
   });
 
   test('/link на карточке — ссылка; у другого человека та же карточка', async () => {

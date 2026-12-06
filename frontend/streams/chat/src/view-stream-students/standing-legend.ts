@@ -1,7 +1,7 @@
-import type { StreamStudentsScreenDef } from '@u7-scl/ui';
+import type { StreamCompareScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 
-type Legend = DataOf<typeof StreamStudentsScreenDef>['legend'];
+type Legend = DataOf<typeof StreamCompareScreenDef>['legend'];
 
 /** Слова легенды по положению: мягкие, без оценок. */
 const WORDS: Readonly<Record<Legend[number]['standing'], string>> = {

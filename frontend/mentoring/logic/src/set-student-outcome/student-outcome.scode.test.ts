@@ -33,7 +33,7 @@ import {
 // правила: границу держит Policy UC, а кнопка не заменяет её. Каждый из трёх
 // итогов — один комплект и для постановки, и для смены, с подтверждением:
 // студент получит сообщение. Снятие — всегда по решению ментора, с
-// подтверждением. После успеха — прогресс студента; отказы домена, о которых
+// подтверждением. После успеха — карточка студентов: на следующем студенте, если адрес его называет, иначе на том же; «К студенту» — всегда на текущем; отказы домена, о которых
 // кнопка не знала заранее, перехвачены: тот же адрес перечитан, и экран
 // показывает новое положение записи.
 
@@ -66,9 +66,19 @@ const worldOf = (status: StudentStatus = 'active', canManage = true) =>
     .withStudent({ status })
     .withPerson(STUDENT_USER, STUDENT_NAME);
 
-const open = (kit: RuntimeKit, subject: string = MENTOR) =>
+const NEXT_RECORD = '00000000-0000-4000-8000-0000000e0002';
+
+const open = (
+  kit: RuntimeKit,
+  subject: string = MENTOR,
+  nextStudentId?: string,
+) =>
   kit.runtime.open(
-    StudentOutcomeScreenDef.at({ streamId: STREAM, studentId: STUDENT_RECORD }),
+    StudentOutcomeScreenDef.at({
+      streamId: STREAM,
+      studentId: STUDENT_RECORD,
+      ...(nextStudentId === undefined ? {} : { nextStudentId }),
+    }),
     RuntimeKit.options(subjectContext(subject)),
   );
 
@@ -93,7 +103,17 @@ const act = (screen: Opened, action: string, confirmed?: true) =>
     trace,
   });
 
-const TO_PROGRESS = movedTo('studyProgress', { studentId: STUDENT_RECORD });
+/** Без следующего студента в адресе возврат — карточка студентов на том же студенте. */
+const TO_STUDENTS = movedTo('streamStudents', {
+  streamId: STREAM,
+  studentId: STUDENT_RECORD,
+});
+
+/** Следующий студент назван в адресе: после успеха ментор идёт к нему, итоги ставят подряд. */
+const TO_NEXT = movedTo('streamStudents', {
+  streamId: STREAM,
+  studentId: NEXT_RECORD,
+});
 
 describe('итог — данные', () => {
   test('поток, имя студента и итога ещё нет: название из getStream, имя из профиля, «Сейчас» нет', async () => {
@@ -337,7 +357,7 @@ describe('итог — постановка и смена итога', () => {
   );
 
   test.each(OUTCOMES)(
-    '%s с подтверждением: completeStudent с потоком, записью и итогом %s, переход на прогресс студента',
+    '%s с подтверждением: completeStudent с потоком, записью и итогом %s, переход на карточку студентов',
     async (action, outcome) => {
       const kit = worldOf('active').kit();
       const screen = await open(kit);
@@ -347,7 +367,7 @@ describe('итог — постановка и смена итога', () => {
       expect(callsOf(kit, 'completeStudent').map((call) => call.input)).toEqual(
         [{ streamId: STREAM, studentId: STUDENT_RECORD, outcome }],
       );
-      expect(done).toEqual(TO_PROGRESS);
+      expect(done).toEqual(TO_STUDENTS);
     },
   );
 
@@ -366,7 +386,7 @@ describe('итог — постановка и смена итога', () => {
       expect(callsOf(kit, 'completeStudent').map((call) => call.input)).toEqual(
         [{ streamId: STREAM, studentId: STUDENT_RECORD, outcome }],
       );
-      expect(done).toEqual(TO_PROGRESS);
+      expect(done).toEqual(TO_STUDENTS);
     },
   );
 
@@ -381,7 +401,7 @@ describe('итог — постановка и смена итога', () => {
 
       expect(asked).toMatchObject({ kind: 'confirm' });
       expect(callsOf(kit, 'completeStudent')).toHaveLength(1);
-      expect(done).toEqual(TO_PROGRESS);
+      expect(done).toEqual(TO_STUDENTS);
     },
   );
 });
@@ -401,7 +421,7 @@ describe('итог — снятие с учёбы', () => {
     expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });
 
-  test('с подтверждением — markAbandoned с причиной by_mentor, переход на прогресс студента', async () => {
+  test('с подтверждением — markAbandoned с причиной by_mentor, переход на карточку студентов', async () => {
     const kit = worldOf('active').kit();
     const screen = await open(kit);
 
@@ -410,7 +430,7 @@ describe('итог — снятие с учёбы', () => {
     expect(callsOf(kit, 'markAbandoned').map((call) => call.input)).toEqual([
       { streamId: STREAM, studentId: STUDENT_RECORD, cause: 'by_mentor' },
     ]);
-    expect(done).toEqual(TO_PROGRESS);
+    expect(done).toEqual(TO_STUDENTS);
   });
 
   test('зачисленного, ещё не начавшего, снять можно', async () => {
@@ -420,7 +440,7 @@ describe('итог — снятие с учёбы', () => {
     const done = await act(screen, 'abandon', true);
 
     expect(callsOf(kit, 'markAbandoned')).toHaveLength(1);
-    expect(done).toEqual(TO_PROGRESS);
+    expect(done).toEqual(TO_STUDENTS);
   });
 });
 
@@ -436,6 +456,17 @@ describe('итог — отказы домена', () => {
     expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
     expect(callsOf(kit, 'getStudentProgress')).toHaveLength(2);
     expect(actionNames(screen)).toEqual(['toStudent']);
+  });
+
+  test('NOT_COMPLETABLE при названном следующем студенте: перечитан тот же адрес вместе с nextStudentId — экран остаётся, а не уходит на карточку', async () => {
+    const kit = worldOf('active')
+      .withCompleteRefusal(StudentErrors.NOT_COMPLETABLE.make())
+      .kit();
+    const screen = await open(kit, MENTOR, NEXT_RECORD);
+
+    const outcome = await act(screen, 'advanced', true);
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
   });
 
   test('NOT_STUDYING: адрес перечитан, снятие скрыто', async () => {
@@ -514,14 +545,38 @@ describe('итог — отказы домена', () => {
   });
 });
 
+describe('итог — переход после успеха к следующему студенту', () => {
+  test.each([
+    ['advanced', 'итога'],
+    ['abandon', 'снятия'],
+  ] as const)(
+    '%s: после успеха %s при nextStudentId в адресе — карточка следующего студента',
+    async (action) => {
+      const screen = await open(worldOf('active').kit(), MENTOR, NEXT_RECORD);
+
+      const done = await act(screen, action, true);
+
+      expect(done).toEqual(TO_NEXT);
+    },
+  );
+
+  test('«⬅️ К студенту» остаётся на текущем, даже если следующий назван: ментор передумал', async () => {
+    const screen = await open(worldOf('active').kit(), MENTOR, NEXT_RECORD);
+
+    const outcome = await act(screen, 'toStudent');
+
+    expect(outcome).toEqual(TO_STUDENTS);
+  });
+});
+
 describe('итог — возврат', () => {
-  test('«⬅️ К студенту» — прогресс этой записи, без вызова команд', async () => {
+  test('«⬅️ К студенту» — карточка студентов на этой записи, без вызова команд', async () => {
     const kit = worldOf('active').kit();
     const screen = await open(kit);
 
     const outcome = await act(screen, 'toStudent');
 
-    expect(outcome).toEqual(TO_PROGRESS);
+    expect(outcome).toEqual(TO_STUDENTS);
     expect(callsOf(kit, 'completeStudent')).toEqual([]);
     expect(callsOf(kit, 'markAbandoned')).toEqual([]);
   });

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   GetStreamProgressUcDef,
+  GetStudentProgressUcDef,
   type Standing,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -15,7 +16,6 @@ import {
   studentUserOf,
 } from '../streams-students-world.test-kit';
 import {
-  MENTOR,
   movedTo,
   refuse,
   streamId,
@@ -24,20 +24,21 @@ import {
   VIEWER,
 } from '../streams-world.test-kit';
 
-// Код списка студентов потока: всё из одного чтения прогресса потока (порядок,
-// положение, процент, сводка) — экран ничего не пересчитывает и не
-// сортирует (DOM-18). Страница и фильтр «выбывшие» — в адресе: канонический
-// адрес без `page` и `showLeft`; смена фильтра сбрасывает страницу, номер за
-// концом — последняя страница. Имена — одним чтением по пользователям
-// показанной страницы. Список публичен: код не смотрит на роль. Подпись
-// строки и значки — классы `StudentRowLabel` и `StandingMarks` (свои тесты).
+// Код карточки «Студенты потока»: метрики потока и один студент. Порядок,
+// положение, процент и сводка — из одного чтения прогресса потока, экран их
+// не пересчитывает и не сортирует (DOM-18); листание — по записи студента
+// (`studentId` в адресе), а не по номеру: состав меняется, студент остаётся на
+// месте. Прогресс читается только у одного студента — текущего, и только если
+// запись есть в списке потока (адрес — недоверенные данные). Выбывшие скрыты,
+// пока в адресе нет `showLeft`, но студент из адреса показан всегда. Видят все:
+// различается только «🎯 Итог» — нужен признак `canManage` потока и невыбывший
+// студент.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
 const TITLE = 'Поток 1';
-const PAGE_SIZE = 20;
 
-type Params = { page?: number; showLeft?: boolean };
+type Params = { studentId?: string; showLeft?: boolean };
 
 type Data = {
   streamTitle: string;
@@ -50,20 +51,38 @@ type Data = {
     unfinished: number;
     awaitingOutcome: number;
   };
-  students: { studentId: string; label: string }[];
-  legend: { mark: string; standing: string }[];
-  page: number;
-  pages: number;
+  student?: {
+    studentId: string;
+    name: string;
+    mark: string;
+    state: string;
+    status?: { kind: string; days?: number };
+    lastActivity?: { hours: number };
+    signs?: string[];
+    module: { completed: number; total: number };
+    projects: { completed: number; total: number };
+    currentProject?: { title: string; completed: number; total: number };
+    currentLesson?: { title: string };
+    medianMinutes?: number;
+    category?: { emoji: string; name: string };
+  };
+  place?: {
+    position: { index: number; total: number };
+    prevId?: string;
+    nextId?: string;
+  };
 };
 
-/** Мир с потоком 1 и студентами `seeds` в порядке ответа домена. */
-const worldOf = (seeds: readonly StudentSeed[]) =>
-  new StudentsWorld().withStream(streamOf(1)).withStudents(STREAM, seeds);
+/** Мир с потоком 1 и студентами `seeds` в порядке ответа домена; `canManage` — признак из `getStream`. */
+const worldOf = (seeds: readonly StudentSeed[], canManage = false) =>
+  new StudentsWorld()
+    .withStream(streamOf(1, { canManage }))
+    .withStudents(STREAM, seeds);
 
-const open = (kit: RuntimeKit, params: Params = {}, subject: string = VIEWER) =>
+const open = (kit: RuntimeKit, params: Params = {}) =>
   kit.runtime.open(
     StreamStudentsScreenDef.at({ streamId: STREAM, ...params }),
-    RuntimeKit.options(subjectContext(subject)),
+    RuntimeKit.options(subjectContext(VIEWER)),
   );
 
 type Opened = Awaited<ReturnType<typeof open>>;
@@ -76,39 +95,22 @@ const actionNames = (screen: Opened) =>
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
-/** Значки легенды показанной страницы. */
-const marksOf = (screen: Opened) =>
-  dataOf(screen).legend.map((item) => item.mark);
+const act = (screen: Opened, action: string) =>
+  screen.act({ action, revision: 1, trace });
 
-/** Записи студентов на показанной странице, в порядке показа. */
-const shownIds = (screen: Opened) =>
-  dataOf(screen).students.map((row) => row.studentId);
+/** Запись показанного студента. */
+const shownId = (screen: Opened) => dataOf(screen).student?.studentId;
 
-/** Записи студентов мира с номерами `from…to-1`. */
-const ids = (from: number, to: number) =>
-  Array.from({ length: to - from }, (_, i) => studentRecordOf(from + i));
+const record = studentRecordOf;
 
-const act = (screen: Opened, action: string, input?: object) =>
-  screen.act({
-    action,
-    ...(input === undefined ? {} : { input }),
-    revision: 1,
-    trace,
-  });
+/** Студент в положении `standing`: процент 50, прочее — из `extra`. */
+const seed = (
+  standing: Standing,
+  extra: Partial<StudentSeed> = {},
+): StudentSeed => ({ standing, percent: 50, ...extra });
 
-const ALL_STANDINGS: readonly Standing[] = [
-  'critical',
-  'awaiting_outcome',
-  'lagging',
-  'on_track',
-  'passed',
-  'not_mastered',
-  'unfinished',
-  'left',
-];
-
-describe('список студентов — шапка, порядок, строки', () => {
-  test('название потока и сводка — по всему потоку, не по странице и не по фильтру', async () => {
+describe('карточка студентов — шапка и выбор студента', () => {
+  test('без студента в адресе показан первый по порядку домена; название потока и сводка — по всему потоку', async () => {
     const seeds: StudentSeed[] = [
       ...students(25, 'on_track'),
       ...students(2, 'awaiting_outcome'),
@@ -117,9 +119,7 @@ describe('список студентов — шапка, порядок, стр
       ...students(1, 'not_mastered'),
       ...students(1, 'unfinished'),
     ];
-    const world = worldOf(seeds);
-
-    const screen = await open(world.kit());
+    const screen = await open(worldOf(seeds).kit());
 
     expect(dataOf(screen).streamTitle).toBe(TITLE);
     expect(dataOf(screen).summary).toEqual({
@@ -131,113 +131,289 @@ describe('список студентов — шапка, порядок, стр
       unfinished: 1,
       awaitingOutcome: 2,
     });
-    expect(dataOf(screen).summary).toEqual(world.summaryFor(STREAM));
+    expect(shownId(screen)).toBe(record(0));
   });
 
-  test('порядок строк — как в ответе домена, экран не сортирует: все 8 положений в обратном порядке внимания, процент по возрастанию', async () => {
-    const seeds: StudentSeed[] = [...ALL_STANDINGS]
-      .reverse()
-      .map((standing, i) => ({ standing, percent: i * 10 }));
+  test('студент из адреса — он и показан, позиция «i из N» по порядку домена', async () => {
+    const screen = await open(worldOf(students(5)).kit(), {
+      studentId: record(3),
+    });
 
-    const screen = await open(worldOf(seeds).kit(), { showLeft: true });
-
-    expect(shownIds(screen)).toEqual(ids(0, 8));
+    expect(shownId(screen)).toBe(record(3));
+    expect(dataOf(screen).place).toEqual({
+      position: { index: 3, total: 5 },
+      prevId: record(2),
+      nextId: record(4),
+    });
   });
 
-  test('подпись строки — значок положения, имя из профиля и процент прогресса', async () => {
+  test('порядок листания — как в ответе домена: экран не сортирует, все 8 положений в обратном порядке внимания', async () => {
+    const all: readonly Standing[] = [
+      'left',
+      'unfinished',
+      'not_mastered',
+      'passed',
+      'on_track',
+      'lagging',
+      'awaiting_outcome',
+      'critical',
+    ];
+    const seeds = all.map((standing, i) => seed(standing, { percent: i * 10 }));
+
+    const screen = await open(worldOf(seeds).kit(), {
+      studentId: record(0),
+      showLeft: true,
+    });
+
+    expect(dataOf(screen).place).toEqual({
+      position: { index: 0, total: 8 },
+      nextId: record(1),
+    });
+  });
+
+  test('адрес держит студента при смене состава: добавили студента впереди — тот же студент, позиция новая', async () => {
+    const before = worldOf([
+      seed('on_track', { no: 1 }),
+      seed('on_track', { no: 2 }),
+    ]);
+    const after = worldOf([
+      seed('on_track', { no: 0 }),
+      seed('on_track', { no: 1 }),
+      seed('on_track', { no: 2 }),
+    ]);
+
+    const was = await open(before.kit(), { studentId: record(2) });
+    const now = await open(after.kit(), { studentId: record(2) });
+
+    expect(shownId(was)).toBe(record(2));
+    expect(dataOf(was).place?.position).toEqual({ index: 1, total: 2 });
+    expect(shownId(now)).toBe(record(2));
+    expect(dataOf(now).place?.position).toEqual({ index: 2, total: 3 });
+    expect(dataOf(now).place?.prevId).toBe(record(1));
+  });
+});
+
+describe('карточка студентов — блок студента', () => {
+  test('блок строится по полям прогресса: имя, значок, состояние, статус, модуль, проекты, проект, урок, темп, категория', async () => {
     const world = worldOf([
-      { standing: 'critical', percent: 12, name: 'Алия Ментор' },
-      { standing: 'awaiting_outcome', percent: 100, name: 'Берик Студентов' },
-      { standing: 'left', percent: 40, name: 'Дана Вымышленная' },
+      seed('lagging', {
+        percent: 35,
+        name: 'Дана Вымышленная',
+        hours: 100,
+        lagReason: 'pause',
+        median: 7,
+        category: { emoji: '🏃', name: 'Бегун' },
+        detail: {
+          module: { completed: 7, total: 20 },
+          projects: { completed: 2, total: 5 },
+          project: { title: 'Проект 2: Функции', completed: 3, total: 8 },
+          lesson: 'Урок 4: Замыкания',
+        },
+      }),
+    ]);
+
+    const screen = await open(world.kit());
+
+    expect(dataOf(screen).student).toMatchObject({
+      studentId: record(0),
+      name: 'Дана Вымышленная',
+      mark: '⚠️',
+      state: 'studying',
+      status: { kind: 'pause', days: 4 },
+      lastActivity: { hours: 100 },
+      module: { completed: 7, total: 20 },
+      projects: { completed: 2, total: 5 },
+      currentProject: { title: 'Функции', completed: 3, total: 8 },
+      currentLesson: { title: 'Замыкания' },
+      medianMinutes: 7,
+      category: { emoji: '🏃', name: 'Бегун' },
+    });
+  });
+
+  test('нет данных — нет и поля: проекта, урока, темпа, категории и последнего занятия', async () => {
+    const world = worldOf([
+      seed('on_track', { name: 'Алия', noActivity: true }),
+    ]);
+
+    const student = dataOf(await open(world.kit())).student;
+
+    for (const absent of [
+      'currentProject',
+      'currentLesson',
+      'medianMinutes',
+      'category',
+      'lastActivity',
+    ]) {
+      expect(student).not.toHaveProperty(absent);
+    }
+  });
+
+  test('профиля нет — «Студент» вместо имени', async () => {
+    const screen = await open(worldOf([seed('on_track')]).kit());
+
+    expect(dataOf(screen).student?.name).toBe('Студент');
+  });
+
+  test('выбывший: состояние «ушёл», статуса и последнего занятия нет даже при свежей активности, признаки исхода переданы — по ним вид назовёт причину ухода', async () => {
+    const world = worldOf([
+      seed('left', {
+        hours: 30,
+        detail: { signs: ['never_started', 'left_voluntarily'] },
+      }),
     ]);
 
     const screen = await open(world.kit(), { showLeft: true });
 
-    expect(dataOf(screen).students).toEqual([
-      { studentId: studentRecordOf(0), label: '🛑 Алия Ментор — 12%' },
-      { studentId: studentRecordOf(1), label: '⏳ Берик Студентов — 100%' },
-      { studentId: studentRecordOf(2), label: '🚫 Дана Вымышленная — 40%' },
-    ]);
+    const student = dataOf(screen).student;
+    expect(student?.state).toBe('left');
+    expect(student?.signs).toEqual(['never_started', 'left_voluntarily']);
+    expect(student).not.toHaveProperty('status');
+    expect(student).not.toHaveProperty('lastActivity');
   });
+});
 
-  test('профиля нет — «Студент» вместо имени', async () => {
-    const screen = await open(
-      worldOf([{ standing: 'on_track', percent: 70 }]).kit(),
+describe('карточка студентов — листание', () => {
+  const three = () => worldOf(students(3));
+
+  test('у первого скрыта «◀️ Пред.», «След. ▶️» есть; у последнего наоборот; у среднего обе', async () => {
+    const first = await open(three().kit(), { studentId: record(0) });
+    const middle = await open(three().kit(), { studentId: record(1) });
+    const last = await open(three().kit(), { studentId: record(2) });
+
+    expect(actionNames(first)).toContain('next');
+    expect(actionNames(first)).not.toContain('prev');
+    expect(actionNames(middle)).toEqual(
+      expect.arrayContaining(['prev', 'next']),
     );
-
-    expect(dataOf(screen).students).toEqual([
-      { studentId: studentRecordOf(0), label: '🏃 Студент — 70%' },
-    ]);
+    expect(actionNames(last)).toContain('prev');
+    expect(actionNames(last)).not.toContain('next');
   });
 
-  test('список публичен: студент потока и ментор видят одни и те же данные', async () => {
-    const world = worldOf(ALL_STANDINGS.map((standing) => ({ standing })));
+  test('единственный студент — листания нет', async () => {
+    const screen = await open(worldOf(students(1)).kit());
 
-    const asStudent = await open(world.kit(), { showLeft: true }, VIEWER);
-    const asMentor = await open(world.kit(), { showLeft: true }, MENTOR);
+    expect(actionNames(screen)).not.toContain('prev');
+    expect(actionNames(screen)).not.toContain('next');
+  });
 
-    expect(dataOf(asStudent)).toEqual(dataOf(asMentor));
-    expect(actionNames(asStudent)).toEqual(actionNames(asMentor));
+  test('«След. ▶️» и «◀️ Пред.» — карточка соседа по записи', async () => {
+    const screen = await open(three().kit(), { studentId: record(1) });
+
+    const next = await act(screen, 'next');
+    const prev = await act(screen, 'prev');
+
+    expect(next).toEqual(
+      movedTo('streamStudents', { streamId: STREAM, studentId: record(2) }),
+    );
+    expect(prev).toEqual(
+      movedTo('streamStudents', { streamId: STREAM, studentId: record(0) }),
+    );
+  });
+
+  test('листание не теряет фильтр: showLeft остаётся в адресе соседа', async () => {
+    const world = worldOf([...students(2, 'on_track'), seed('left')]);
+    const screen = await open(world.kit(), {
+      studentId: record(1),
+      showLeft: true,
+    });
+
+    const next = await act(screen, 'next');
+
+    expect(next).toEqual(
+      movedTo('streamStudents', {
+        streamId: STREAM,
+        studentId: record(2),
+        showLeft: true,
+      }),
+    );
+  });
+
+  test('выбывшие скрыты — листание их пропускает; показаны — идёт по ним на месте домена', async () => {
+    const world = worldOf([seed('on_track'), seed('left'), seed('on_track')]);
+
+    const hidden = await open(world.kit(), { studentId: record(0) });
+    const shown = await open(world.kit(), {
+      studentId: record(0),
+      showLeft: true,
+    });
+
+    expect(dataOf(hidden).place).toEqual({
+      position: { index: 0, total: 2 },
+      nextId: record(2),
+    });
+    expect(dataOf(shown).place).toEqual({
+      position: { index: 0, total: 3 },
+      nextId: record(1),
+    });
   });
 });
 
-describe('список студентов — легенда', () => {
-  test('только значки показанной страницы: выбывшие скрыты — 🚫 в легенде нет, показаны — есть', async () => {
+describe('карточка студентов — студент вне выборки', () => {
+  test('студент скрыт фильтром, но назван в адресе — показан на своём месте порядка домена, прочие выбывшие скрыты', async () => {
     const world = worldOf([
-      { standing: 'critical' },
-      { standing: 'on_track' },
-      { standing: 'left' },
+      seed('on_track'),
+      seed('on_track'),
+      seed('left'),
+      seed('left'),
     ]);
 
-    const hidden = await open(world.kit());
-    const shown = await open(world.kit(), { showLeft: true });
+    const screen = await open(world.kit(), { studentId: record(2) });
 
-    for (const mark of ['🛑', '🏃']) expect(marksOf(hidden)).toContain(mark);
-    expect(marksOf(hidden)).not.toContain('🚫');
-    for (const mark of ['🛑', '🏃', '🚫']) {
-      expect(marksOf(shown)).toContain(mark);
-    }
-    for (const absent of ['⏳', '⚠️', '✅', '🟡', '❌']) {
-      expect(marksOf(shown)).not.toContain(absent);
-    }
+    expect(shownId(screen)).toBe(record(2));
+    expect(dataOf(screen).place).toEqual({
+      position: { index: 2, total: 3 },
+      prevId: record(1),
+    });
   });
 
-  test('легенда следует за страницей: значок 🛑 из второй страницы на первой не показан', async () => {
-    const world = worldOf([
-      ...students(PAGE_SIZE, 'on_track'),
-      { standing: 'critical' },
-    ]);
+  test('записи нет в потоке — отказ «студент не найден», прогресс студента не читается', async () => {
+    const kit = worldOf(students(3)).kit();
 
-    const first = await open(world.kit());
-    const second = await open(world.kit(), { page: 1 });
+    const screen = await open(kit, { studentId: record(77) });
 
-    expect(marksOf(first)).toContain('🏃');
-    expect(marksOf(first)).not.toContain('🛑');
-    expect(marksOf(second)).toContain('🛑');
-    expect(marksOf(second)).not.toContain('🏃');
+    expect(screen.view()).toMatchObject({
+      status: 'refused',
+      refusal: { code: 'STUDENT_NOT_FOUND' },
+    });
+    expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
+  });
+
+  test('запись другого потока — тот же отказ, прогресс студента не читается', async () => {
+    const kit = worldOf(students(3))
+      .withStream(streamOf(2))
+      .withStudents(streamId(2), students(2), 100)
+      .kit();
+
+    const screen = await open(kit, { studentId: record(100) });
+
+    expect(screen.view()).toMatchObject({
+      status: 'refused',
+      refusal: { code: 'STUDENT_NOT_FOUND' },
+    });
+    expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
   });
 });
 
-describe('список студентов — фильтр «выбывшие»', () => {
+describe('карточка студентов — фильтр «выбывшие»', () => {
   const mixed = (): readonly StudentSeed[] => [
-    { standing: 'on_track' },
-    { standing: 'awaiting_outcome' },
-    { standing: 'passed' },
-    { standing: 'not_mastered' },
-    { standing: 'unfinished' },
-    { standing: 'left' },
+    seed('on_track'),
+    seed('awaiting_outcome'),
+    seed('passed'),
+    seed('not_mastered'),
+    seed('unfinished'),
+    seed('left'),
   ];
 
-  test('по умолчанию скрыты только выбывшие: окончившие и ждущие итога видны всегда', async () => {
+  test('по умолчанию скрыты только выбывшие: окончившие и ждущие итога в листании всегда', async () => {
     const screen = await open(worldOf(mixed()).kit());
 
-    expect(shownIds(screen)).toEqual(ids(0, 5));
+    expect(dataOf(screen).place?.position).toEqual({ index: 0, total: 5 });
   });
 
-  test('showLeft — выбывшие показаны вместе со всеми', async () => {
+  test('showLeft — выбывшие в листании вместе со всеми', async () => {
     const screen = await open(worldOf(mixed()).kit(), { showLeft: true });
 
-    expect(shownIds(screen)).toEqual(ids(0, 6));
+    expect(dataOf(screen).place?.position).toEqual({ index: 0, total: 6 });
   });
 
   test('выбывшие есть, скрыты — предлагается «показать»; «скрыть» нет', async () => {
@@ -257,35 +433,59 @@ describe('список студентов — фильтр «выбывшие»'
   test.each([false, true])(
     'выбывших нет (showLeft: %s) — переключателей нет',
     async (showLeft) => {
-      const world = worldOf(students(3, 'on_track'));
-
-      const screen = await open(world.kit(), { showLeft });
+      const screen = await open(worldOf(students(3)).kit(), { showLeft });
 
       expect(actionNames(screen)).not.toContain('showLeft');
       expect(actionNames(screen)).not.toContain('hideLeft');
     },
   );
 
-  test('«Показать выбывших» с третьей страницы — адрес с showLeft, страница сброшена', async () => {
-    const world = worldOf([
-      ...students(2 * PAGE_SIZE + 1, 'on_track'),
-      { standing: 'left' },
-    ]);
-    const screen = await open(world.kit(), { page: 2 });
+  test('«Показать выбывших» — тот же студент остаётся на карточке, в адресе showLeft', async () => {
+    const screen = await open(worldOf(mixed()).kit(), { studentId: record(2) });
 
     const outcome = await act(screen, 'showLeft');
 
     expect(outcome).toEqual(
-      movedTo('streamStudents', { streamId: STREAM, showLeft: true }),
+      movedTo('streamStudents', {
+        streamId: STREAM,
+        studentId: record(2),
+        showLeft: true,
+      }),
     );
   });
 
-  test('«Скрыть выбывших» — канонический адрес без showLeft и page', async () => {
-    const world = worldOf([
-      ...students(2 * PAGE_SIZE, 'on_track'),
-      { standing: 'left' },
-    ]);
-    const screen = await open(world.kit(), { page: 1, showLeft: true });
+  test('«Показать выбывших» с первой карточки (студента в адресе нет) — остаётся первый студент', async () => {
+    const screen = await open(worldOf(mixed()).kit());
+
+    const outcome = await act(screen, 'showLeft');
+
+    expect(outcome).toEqual(
+      movedTo('streamStudents', {
+        streamId: STREAM,
+        studentId: record(0),
+        showLeft: true,
+      }),
+    );
+  });
+
+  test('«Скрыть выбывших» на невыбывшем — тот же студент, без showLeft', async () => {
+    const screen = await open(worldOf(mixed()).kit(), {
+      studentId: record(2),
+      showLeft: true,
+    });
+
+    const outcome = await act(screen, 'hideLeft');
+
+    expect(outcome).toEqual(
+      movedTo('streamStudents', { streamId: STREAM, studentId: record(2) }),
+    );
+  });
+
+  test('«Скрыть выбывших» на выбывшем — канонический адрес: первый невыбывший, без showLeft', async () => {
+    const screen = await open(worldOf(mixed()).kit(), {
+      studentId: record(5),
+      showLeft: true,
+    });
 
     const outcome = await act(screen, 'hideLeft');
 
@@ -293,125 +493,136 @@ describe('список студентов — фильтр «выбывшие»'
   });
 });
 
-describe('список студентов — страницы', () => {
-  const world = () => worldOf(students(45, 'on_track'));
-
-  test('по 20 строк: первая страница — записи 0…19, страниц три', async () => {
-    const screen = await open(world().kit());
-
-    expect(shownIds(screen)).toEqual(ids(0, 20));
-    expect(dataOf(screen)).toMatchObject({ page: 0, pages: 3 });
-  });
-
-  test('вторая страница — записи 20…39; последняя — остаток из пяти', async () => {
-    const second = await open(world().kit(), { page: 1 });
-    const third = await open(world().kit(), { page: 2 });
-
-    expect(shownIds(second)).toEqual(ids(20, 40));
-    expect(shownIds(third)).toEqual(ids(40, 45));
-    expect(dataOf(third)).toMatchObject({ page: 2, pages: 3 });
-  });
-
-  test('номер за концом — последняя страница, фактический номер в данных', async () => {
-    const screen = await open(world().kit(), { page: 9 });
-
-    expect(shownIds(screen)).toEqual(ids(40, 45));
-    expect(dataOf(screen)).toMatchObject({ page: 2, pages: 3 });
-  });
+describe('карточка студентов — кнопки', () => {
+  const ALWAYS = ['progress', 'history', 'compare', 'toStream'];
 
   test.each([
-    [20, 1],
-    [21, 2],
-  ])('студентов %i — страниц %i', async (count, pages) => {
-    const screen = await open(worldOf(students(count)).kit());
+    [false, 'on_track', undefined, false],
+    [false, 'awaiting_outcome', undefined, false],
+    [false, 'passed', undefined, false],
+    [false, 'on_track', { enrolled: true as const }, false],
+    [false, 'left', undefined, false],
+    [true, 'on_track', undefined, true],
+    [true, 'awaiting_outcome', undefined, true],
+    [true, 'passed', undefined, true],
+    [true, 'on_track', { enrolled: true as const }, true],
+    [true, 'left', undefined, false],
+  ] as const)(
+    'canManage %s, положение %s, признаки %j: «🎯 Итог» %s; прогресс, история, сравнение и «К потоку» — всегда',
+    async (canManage, standing, detail, withResult) => {
+      const world = worldOf(
+        [seed(standing, detail ? { detail } : {})],
+        canManage,
+      );
 
-    expect(dataOf(screen).pages).toBe(pages);
+      const screen = await open(world.kit(), {
+        studentId: record(0),
+        showLeft: true,
+      });
+
+      expect(actionNames(screen).includes('result')).toBe(withResult);
+      expect(actionNames(screen)).toEqual(expect.arrayContaining(ALWAYS));
+    },
+  );
+});
+
+describe('карточка студентов — переходы', () => {
+  const world = () => worldOf(students(3), true);
+
+  test('«📊 Прогресс» — прогресс текущего студента по записи', async () => {
+    const screen = await open(world().kit(), { studentId: record(1) });
+
+    const outcome = await act(screen, 'progress');
+
+    expect(outcome).toEqual(movedTo('studyProgress', { studentId: record(1) }));
   });
 
-  test('страниц считает показанный список: выбывшие скрыты — страниц меньше', async () => {
-    const seeds = [...students(15, 'on_track'), ...students(10, 'left')];
+  test('«🎯 Итог» — итог текущего студента этого потока; следующий по карточке назван в адресе, чтобы после итога идти к нему', async () => {
+    const screen = await open(world().kit(), { studentId: record(1) });
 
-    const hidden = await open(worldOf(seeds).kit());
-    const shown = await open(worldOf(seeds).kit(), { showLeft: true });
-
-    expect(dataOf(hidden)).toMatchObject({ page: 0, pages: 1 });
-    expect(shownIds(hidden)).toEqual(ids(0, 15));
-    expect(dataOf(shown)).toMatchObject({ page: 0, pages: 2 });
-    expect(shownIds(shown)).toEqual(ids(0, 20));
-  });
-
-  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней', async () => {
-    const first = await open(world().kit());
-    const middle = await open(world().kit(), { page: 1 });
-    const last = await open(world().kit(), { page: 2 });
-
-    expect(actionNames(first)).toContain('next');
-    expect(actionNames(first)).not.toContain('prev');
-    expect(actionNames(middle)).toEqual(
-      expect.arrayContaining(['prev', 'next']),
-    );
-    expect(actionNames(last)).toContain('prev');
-    expect(actionNames(last)).not.toContain('next');
-  });
-
-  test('одна страница — листания нет', async () => {
-    const screen = await open(worldOf(students(3)).kit());
-
-    expect(actionNames(screen)).not.toContain('prev');
-    expect(actionNames(screen)).not.toContain('next');
-  });
-
-  test('«След. ▶️» и «◀️ Пред.» — адрес соседней страницы с тем же фильтром', async () => {
-    const seeds = [...students(45, 'on_track'), { standing: 'left' as const }];
-    const screen = await open(worldOf(seeds).kit(), {
-      page: 1,
-      showLeft: true,
-    });
-
-    const next = await act(screen, 'next');
-    const prev = await act(screen, 'prev');
-
-    expect(next).toEqual(
-      movedTo('streamStudents', { streamId: STREAM, page: 2, showLeft: true }),
-    );
-    expect(prev).toEqual(
-      movedTo('streamStudents', { streamId: STREAM, showLeft: true }),
-    );
-  });
-
-  test('листание — от фактической страницы: адрес за концом, «◀️ Пред.» ведёт на предпоследнюю', async () => {
-    const screen = await open(world().kit(), { page: 9 });
-
-    const outcome = await act(screen, 'prev');
+    const outcome = await act(screen, 'result');
 
     expect(outcome).toEqual(
-      movedTo('streamStudents', { streamId: STREAM, page: 1 }),
+      movedTo('studentOutcome', {
+        streamId: STREAM,
+        studentId: record(1),
+        nextStudentId: record(2),
+      }),
     );
+  });
+
+  test('«🎯 Итог» у последнего студента — следующего в адресе нет', async () => {
+    const screen = await open(world().kit(), { studentId: record(2) });
+
+    const outcome = await act(screen, 'result');
+
+    expect(outcome).toEqual(
+      movedTo('studentOutcome', { streamId: STREAM, studentId: record(2) }),
+    );
+  });
+
+  test('«📜 История шагов» — история текущего студента этого потока', async () => {
+    const screen = await open(world().kit(), { studentId: record(1) });
+
+    const outcome = await act(screen, 'history');
+
+    expect(outcome).toEqual(
+      movedTo('studentHistory', { streamId: STREAM, studentId: record(1) }),
+    );
+  });
+
+  test('«📋 Сравнить всех» — сравнение потока; фильтр выбывших переходит вместе с ним', async () => {
+    const plain = await open(world().kit());
+    const shown = await open(world().kit(), { showLeft: true });
+
+    const to = await act(plain, 'compare');
+    const toShown = await act(shown, 'compare');
+
+    expect(to).toEqual(movedTo('streamCompare', { streamId: STREAM }));
+    expect(toShown).toEqual(
+      movedTo('streamCompare', { streamId: STREAM, showLeft: true }),
+    );
+  });
+
+  test('«⬅️ К потоку» — карточка этого потока', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await act(screen, 'toStream');
+
+    expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
   });
 });
 
-describe('список студентов — состояния', () => {
-  test('студентов нет — пустой список, сводка с нулями, переключателей и листания нет; «К потоку» остаётся', async () => {
+describe('карточка студентов — состояния', () => {
+  test('студентов нет — блока и места нет, сводка с нулями; остаётся только «⬅️ К потоку»', async () => {
     const screen = await open(worldOf([]).kit());
 
-    expect(dataOf(screen).students).toEqual([]);
+    expect(dataOf(screen).student).toBeUndefined();
+    expect(dataOf(screen).place).toBeUndefined();
     expect(dataOf(screen).summary.total).toBe(0);
-    expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
     expect(actionNames(screen)).toEqual(['toStream']);
   });
 
-  test('все выбыли и скрыты — список пуст, а «Показать выбывших» есть', async () => {
-    const screen = await open(worldOf(students(3, 'left')).kit());
+  test('все выбыли и скрыты — блока и места нет, сводка посчитала всех; есть «Показать выбывших» и «К потоку»', async () => {
+    const screen = await open(worldOf(students(3, 'left'), true).kit());
 
-    expect(dataOf(screen).students).toEqual([]);
+    expect(dataOf(screen).student).toBeUndefined();
+    expect(dataOf(screen).place).toBeUndefined();
     expect(dataOf(screen).summary).toMatchObject({ total: 3, left: 3 });
-    expect(actionNames(screen)).toContain('showLeft');
+    expect([...actionNames(screen)].sort()).toEqual(['showLeft', 'toStream']);
   });
 
-  test('потока нет — отказ «не найден», а не пустой список', async () => {
-    const world = new StudentsWorld();
+  test('все выбыли, показаны — карточка первого из них, «Скрыть выбывших» есть', async () => {
+    const screen = await open(worldOf(students(3, 'left')).kit(), {
+      showLeft: true,
+    });
 
-    const screen = await open(world.kit());
+    expect(shownId(screen)).toBe(record(0));
+    expect(actionNames(screen)).toContain('hideLeft');
+  });
+
+  test('потока нет — отказ «не найден», а не пустая карточка', async () => {
+    const screen = await open(new StudentsWorld().kit());
 
     expect(screen.view()).toMatchObject({
       status: 'refused',
@@ -419,10 +630,8 @@ describe('список студентов — состояния', () => {
     });
   });
 
-  test('отказ чтения имён не закрывает список: строки с именем «Студент»', async () => {
-    const kit = worldOf([
-      { standing: 'on_track', percent: 70, name: 'Алия' },
-    ]).kit();
+  test('отказ чтения имён не закрывает карточку: имя «Студент»', async () => {
+    const kit = worldOf([seed('on_track', { name: 'Алия' })]).kit();
     kit.ucs.answer(
       GetUsersByIdsUcDef,
       refuse(
@@ -432,9 +641,7 @@ describe('список студентов — состояния', () => {
 
     const screen = await open(kit);
 
-    expect(dataOf(screen).students).toEqual([
-      { studentId: studentRecordOf(0), label: '🏃 Студент — 70%' },
-    ]);
+    expect(dataOf(screen).student?.name).toBe('Студент');
   });
 
   test('отказ чтения прогресса потока — отказ экрана', async () => {
@@ -453,75 +660,60 @@ describe('список студентов — состояния', () => {
       refusal: { code: 'ACCESS_DENIED' },
     });
   });
+
+  test('отказ чтения прогресса студента — отказ экрана текстом, а не карточка без блока', async () => {
+    const kit = worldOf(students(2)).kit();
+    kit.ucs.answer(
+      GetStudentProgressUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view()).toMatchObject({
+      status: 'refused',
+      refusal: { code: 'ACCESS_DENIED' },
+    });
+  });
+
+  test('у записи нет расчётов по программе потока — отказ «поток не найден»', async () => {
+    const world = worldOf(students(2)).withoutProgressCalc();
+
+    const screen = await open(world.kit());
+
+    expect(screen.view()).toMatchObject({
+      status: 'refused',
+      refusal: { code: 'STREAM_NOT_FOUND' },
+    });
+  });
 });
 
-describe('список студентов — число чтений', () => {
+describe('карточка студентов — число чтений', () => {
   test.each([2, 5, 25])(
-    'студентов %i: прогресс потока читается один раз, имена — одним вызовом по показанной странице, состав и прогресс по одному не читаются',
+    'студентов %i: прогресс потока и прогресс студента — по одному чтению, состав не читается, имя — только текущего',
     async (count) => {
       const kit = worldOf(students(count)).kit();
+      const current = Math.floor(count / 2);
 
-      const screen = await open(kit);
+      const screen = await open(kit, { studentId: record(current) });
 
-      const shown = Math.min(count, PAGE_SIZE);
-      expect(shownIds(screen)).toHaveLength(shown);
+      expect(shownId(screen)).toBe(record(current));
+      expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
+        { streamId: STREAM },
+      ]);
       expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
       expect(callsOf(kit, 'getStreamMembers')).toHaveLength(0);
-      expect(callsOf(kit, 'getStudentProgress')).toHaveLength(0);
+      expect(
+        callsOf(kit, 'getStudentProgress').map((call) => call.input),
+      ).toEqual([{ studentId: record(current) }]);
       const named = callsOf(kit, 'getUsersByIds');
-      expect(named).toHaveLength(1);
+      expect(named.length).toBeLessThanOrEqual(1);
       const asked = named.flatMap(
         (call) => (call.input as { userIds: string[] }).userIds,
       );
-      expect([...asked].sort()).toEqual(
-        Array.from({ length: shown }, (_, i) => studentUserOf(i)).sort(),
-      );
+      expect(asked).toEqual([studentUserOf(current)]);
     },
   );
-
-  test('имена читаются только у показанных строк: скрытые выбывшие в запрос не попадают', async () => {
-    const kit = worldOf([
-      ...students(2, 'on_track'),
-      ...students(3, 'left'),
-    ]).kit();
-
-    await open(kit);
-
-    const asked = callsOf(kit, 'getUsersByIds').flatMap(
-      (call) => (call.input as { userIds: string[] }).userIds,
-    );
-    expect([...asked].sort()).toEqual([studentUserOf(0), studentUserOf(1)]);
-  });
-
-  test('название потока — одно чтение getStream', async () => {
-    const kit = worldOf(students(3)).kit();
-
-    await open(kit);
-
-    expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
-      { streamId: STREAM },
-    ]);
-  });
-});
-
-describe('список студентов — переходы', () => {
-  test('строка — прогресс этого студента по записи', async () => {
-    const screen = await open(worldOf(students(3)).kit());
-
-    const outcome = await act(screen, 'open', {
-      studentId: studentRecordOf(1),
-    });
-
-    expect(outcome).toEqual(
-      movedTo('studyProgress', { studentId: studentRecordOf(1) }),
-    );
-  });
-
-  test('«⬅️ К потоку» — карточка этого потока', async () => {
-    const screen = await open(worldOf(students(3)).kit());
-
-    const outcome = await act(screen, 'toStream');
-
-    expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
-  });
 });

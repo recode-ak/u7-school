@@ -55,6 +55,8 @@ type Variant = {
   readonly audience?: Audience;
   readonly state?: string;
   readonly name?: string;
+  /** Признаки исхода записи: причина ухода. */
+  readonly signs?: readonly string[];
   /** `null` — статуса нет (итог, ушёл, ждёт старта). */
   readonly status?: Status | null;
   readonly lastActivity?: { readonly hours: number };
@@ -74,6 +76,7 @@ const dataFor = (variant: Variant = {}): Data => {
     student: {
       state: variant.state ?? 'studying',
       ...(variant.name === undefined ? {} : { name: variant.name }),
+      signs: variant.signs ?? [],
     },
     ...(variant.status === undefined
       ? { status: { kind: 'onTrack' }, lastActivity: { hours: 72 } }
@@ -299,64 +302,21 @@ describe('общий прогресс — раскладка не зависит
 });
 
 describe('общий прогресс — строки статуса', () => {
-  const TEMPO = '🏃 Учёба идёт в темпе';
-  const WAITING = '⏳ Программа пройдена, ждёт итога';
+  const PAUSE: Omit<Variant, 'audience' | 'name'> = {
+    status: { kind: 'pause', days: 5 },
+    lastActivity: { hours: 120 },
+  };
 
-  const CASES: readonly (readonly [
-    string,
-    Omit<Variant, 'audience' | 'name'>,
-    readonly string[],
-  ])[] = [
-    [
-      'в темпе, 3 дня',
-      { status: { kind: 'onTrack' }, lastActivity: { hours: 72 } },
-      [TEMPO, '📅 Последнее занятие: 3 дн. назад'],
-    ],
-    [
-      'пауза 5 дней',
-      { status: { kind: 'pause', days: 5 }, lastActivity: { hours: 120 } },
-      ['⚠️ Пауза в учёбе: 5 дн.', '📅 Последнее занятие: 5 дн. назад'],
-    ],
-    [
-      'темп ниже группы',
-      { status: { kind: 'slowPace' }, lastActivity: { hours: 60 } },
-      ['⚠️ Темп ниже, чем у группы', '📅 Последнее занятие: 3 дн. назад'],
-    ],
-    [
-      'долгая пауза 9 дней',
-      { status: { kind: 'longPause', days: 9 }, lastActivity: { hours: 216 } },
-      ['🛑 Долгая пауза: 9 дн.', '📅 Последнее занятие: 9 дн. назад'],
-    ],
-    [
-      'последнее занятие меньше суток назад',
-      { status: { kind: 'onTrack' }, lastActivity: { hours: 5 } },
-      [TEMPO, '📅 Последнее занятие: 5 ч. назад'],
-    ],
-    [
-      'программа пройдена',
-      { state: 'programDone', status: { kind: 'awaitsOutcome' } },
-      [WAITING],
-    ],
-  ];
+  test('строки статуса и последнего занятия выведены по данным — слова в `StudyStatusLines`', () => {
+    const lines = allLinesOf(viewerData('student', PAUSE));
 
-  test.each(CASES)('%s', (_title, variant, expected) => {
-    const lines = allLinesOf(viewerData('student', variant));
-
-    for (const line of expected) expect(lines).toContain(line);
-  });
-
-  test('активности не было: строки «Последнее занятие» нет', () => {
-    const lines = allLinesOf(
-      viewerData('student', { status: { kind: 'onTrack' } }),
-    );
-
-    expect(lines).toContain(TEMPO);
-    expect(lines.some((line) => line.startsWith('📅 Последнее'))).toBe(false);
+    expect(lines).toContain('⚠️ Пауза в учёбе: 5 дн.');
+    expect(lines).toContain('📅 Последнее занятие: 5 дн. назад');
   });
 
   test('строки статуса одни и те же у студента, ментора и гостя', () => {
     const [student, mentor, guest] = AUDIENCES.map((audience) =>
-      allLinesOf(viewerData(audience, CASES[1]?.[1])).filter((line) =>
+      allLinesOf(viewerData(audience, PAUSE)).filter((line) =>
         STATUS_LINE.test(line),
       ),
     );
@@ -384,20 +344,23 @@ describe('общий прогресс — строки статуса', () => {
     },
   );
 
+  test('ушёл: признаки исхода переданы в строку состояния — причина ухода названа', () => {
+    const lines = allLinesOf(
+      viewerData('student', {
+        state: 'left',
+        status: null,
+        signs: ['removed_by_mentor'],
+      }),
+    );
+
+    expect(lines).toContain('🚪 Снят ментором');
+  });
+
   test('ждёт старта потока (`waiting`): строк статуса нет', () => {
     const lines = allLinesOf(
       viewerData('student', { state: 'waiting', status: null }),
     );
 
     expect(lines.filter((line) => STATUS_LINE.test(line))).toEqual([]);
-  });
-
-  test('оценочных слов нет: «отстаёт», «критическое отставание», «Последняя активность»', () => {
-    for (const [, variant] of CASES) {
-      const text = allLinesOf(viewerData('student', variant)).join('\n');
-
-      expect(text).not.toMatch(/Отстаёт|отстаёт|Критическое|критическое/);
-      expect(text).not.toContain('Последняя активность');
-    }
   });
 });

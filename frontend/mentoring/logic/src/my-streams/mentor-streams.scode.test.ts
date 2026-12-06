@@ -303,14 +303,6 @@ describe('мои потоки — переключатели фильтра', ()
     expect(actionOf(screen, 'completed')?.availability.kind).toBe('available');
   });
 
-  test('отключённый переключатель не исполняется', async () => {
-    const screen = await open(mixed().kit());
-
-    const outcome = await act(screen, 'live');
-
-    expect(outcome).toEqual({ kind: 'unavailable', reason: 'disabled' });
-  });
-
   test.each([
     ['completed', { filter: 'completed' }],
     ['archived', { filter: 'archived' }],

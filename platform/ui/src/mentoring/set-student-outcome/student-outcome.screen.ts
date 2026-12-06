@@ -9,7 +9,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { StudyProgressScreenDef } from '../../learning/shared/study-progress.screen';
+import { StreamStudentsScreenDef } from '../../streams/view-stream-students/stream-students.screen';
 
 /** Поток примеров: поток хаба. */
 const STREAM = '00000000-0000-4000-8000-0000000b0001';
@@ -46,6 +46,9 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
   params: v.strictObject({
     streamId: F.uuid('потока записи'),
     studentId: F.uuid('записи студента'),
+    nextStudentId: v.optional(
+      F.uuid('записи следующего студента карточки; после итога открывается он'),
+    ),
   }),
   reads: [GetStreamUcDef, GetStudentProgressUcDef, GetUsersByIdsUcDef],
   data: v.object({
@@ -79,10 +82,10 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     advanced: {
       label: '✅ Пройден',
       description:
-        'Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — прогресс студента.',
+        'Итог «пройден»; нужны права на поток и учащийся или завершённый студент. Студент получает сообщение; после — карточка студентов.',
       hint: 'Студент прошёл модуль',
       uc: CompleteStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
       confirm: {
         label: 'Поставить итог «Пройден»?',
         description: OUTCOME_NOTICE,
@@ -91,10 +94,10 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     notAdvanced: {
       label: '🟡 Пройден, но не освоен',
       description:
-        'Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — прогресс студента.',
+        'Итог «пройден, но не освоен»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов.',
       hint: 'Студент прошёл модуль, но не освоил его',
       uc: CompleteStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
       confirm: {
         label: 'Поставить итог «Пройден, но не освоен»?',
         description: OUTCOME_NOTICE,
@@ -103,10 +106,10 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     unfinished: {
       label: '❌ Не пройден',
       description:
-        'Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — прогресс студента.',
+        'Итог «не пройден»; те же условия, что у «Пройден». Студент получает сообщение; после — карточка студентов.',
       hint: 'Студент не прошёл модуль',
       uc: CompleteStudentUcDef,
-      to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
       confirm: {
         label: 'Поставить итог «Не пройден»?',
         description: OUTCOME_NOTICE,
@@ -115,10 +118,10 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     abandon: {
       label: '⛔ Снять с учёбы',
       description:
-        'Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — прогресс студента.',
+        'Снимает студента с учёбы по решению ментора: причина `by_mentor`, студент получает сообщение; доступно зачисленному и учащемуся, после итога и у ушедшего скрыто; после — карточка студентов.',
       hint: 'Снять студента с учёбы',
       uc: MarkAbandonedUcDef,
-      to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
       confirm: {
         label: 'Снять студента с учёбы?',
         description:
@@ -127,9 +130,9 @@ export const StudentOutcomeScreenDef = ScreenDef.define({
     },
     toStudent: {
       label: '⬅️ К студенту',
-      description: 'Возврат к прогрессу студента.',
-      hint: 'Вернуться к прогрессу студента',
-      to: (): readonly AnyScreenDef[] => [StudyProgressScreenDef],
+      description: 'Возврат к карточке студента в списке студентов потока.',
+      hint: 'Вернуться к студенту',
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
     },
   },
   catches: [

@@ -39,6 +39,7 @@ import {
   StepDoneScreenDef,
   StreamCardScreenDef,
   StreamCatalogScreenDef,
+  StreamCompareScreenDef,
   StreamCompletedNotificationDef,
   StreamCreateScreenDef,
   StreamDetailsScreenDef,
@@ -433,24 +434,44 @@ describe('снимки примеров уведомлений набора', ()
   }
 });
 
-describe('снимки примеров списка студентов потока', () => {
-  const examples = [
-    'studying',
-    'awaiting',
-    'paged',
-    'leftHidden',
-    'leftShown',
-    'allLeft',
-    'empty',
-    'noNames',
-    'longest',
-  ] as const;
-  for (const example of examples) {
-    test(`streamStudents ${example}`, async () => {
-      expect(
-        await preview().screen(StreamStudentsScreenDef, example),
-      ).toMatchSnapshot();
-    });
+describe('снимки примеров студентов потока', () => {
+  const cases: readonly [AnyScreenDef, readonly string[]][] = [
+    [
+      StreamStudentsScreenDef,
+      [
+        'studying',
+        'studyingGuest',
+        'awaiting',
+        'outcome',
+        'left',
+        'single',
+        'noName',
+        'longest',
+        'waiting',
+        'allLeft',
+        'empty',
+      ],
+    ],
+    [
+      StreamCompareScreenDef,
+      [
+        'standing',
+        'progress',
+        'activity',
+        'paged',
+        'leftShown',
+        'longest',
+        'allLeft',
+        'empty',
+      ],
+    ],
+  ];
+  for (const [def, examples] of cases) {
+    for (const example of examples) {
+      test(`${def.name} ${example}`, async () => {
+        expect(await preview().screen(def, example)).toMatchSnapshot();
+      });
+    }
   }
 });
 
