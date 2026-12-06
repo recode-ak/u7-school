@@ -422,10 +422,10 @@ export class MonitorStory extends U7BotUiStory {
     if (count === 0) {
       lines.push(md`🗓 Занятий: 0`);
     } else if (unclosedPercent === null) {
-      lines.push(md`🗓 Занятий: ${count}, доля незакрытых пока не считается`);
+      lines.push(md`🗓 Занятий: ${count}, закрыто таймером: пока не считается`);
     } else {
       lines.push(
-        md`🗓 Занятий: ${count}, не закрыто самим: ${unclosedPercent}%`,
+        md`🗓 Занятий: ${count}, закрыто таймером: ${unclosedPercent}%`,
       );
     }
 

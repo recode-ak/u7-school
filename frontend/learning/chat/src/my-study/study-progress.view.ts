@@ -78,15 +78,13 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
     text.paragraph().bold('Темп и усидчивость:');
     text.line().bold('🗓 Занятий:').text(` ${progress.sessions.count}`);
     const unclosed = progress.sessions.unclosedPercent;
-    if (unclosed !== null) {
+    if (progress.sessions.count > 0) {
       text
         .line()
-        .bold('⏱ Не закрыто самим:')
-        .text(` ${unclosed}% закрытых занятий`);
-    } else if (progress.sessions.count > 0) {
-      text
-        .line()
-        .text('⏱ Доля незакрытых пока не считается: нет закрытых занятий');
+        .bold('⏱ Закрыто таймером:')
+        .text(
+          unclosed === null ? ' пока не считается' : ` ${unclosed}% занятий`,
+        );
     }
     if (progress.medianMinutes !== undefined) {
       text

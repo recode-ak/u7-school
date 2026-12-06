@@ -231,7 +231,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
     withSessions: {
       label: 'Занятия есть',
       description:
-        'Двенадцать занятий, четверть закрыта не самим: «Не закрыто самим: 25%».',
+        'Двенадцать занятий, четверть закрыта таймером: «Закрыто таймером: 25% занятий».',
       params: { streamId: STREAM },
       data: {
         progress: {

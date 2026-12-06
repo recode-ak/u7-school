@@ -130,10 +130,7 @@ describe('мой прогресс — текст беседы', () => {
     expect(lines).toContain('📅 В обучении: с 26.08.2026');
   });
 
-  const SESSION_LINES = [
-    '🗓 Занятий: 12',
-    '⏱ Не закрыто самим: 25% закрытых занятий',
-  ];
+  const SESSION_LINES = ['🗓 Занятий: 12', '⏱ Закрыто таймером: 25% занятий'];
 
   const withSessions = (sessions: unknown) => {
     const full = exampleData('full') as {
@@ -142,7 +139,7 @@ describe('мой прогресс — текст беседы', () => {
     return linesOf({ progress: { ...full.progress, sessions } });
   };
 
-  test('пример withSessions: «🗓 Занятий: 12» и «⏱ Не закрыто самим: 25% закрытых занятий» — сразу под заголовком «Темп и усидчивость», до времени на шаг', () => {
+  test('пример withSessions: «🗓 Занятий: 12» и «⏱ Закрыто таймером: 25% занятий» — сразу под заголовком «Темп и усидчивость», до времени на шаг', () => {
     const lines = linesOf(exampleData('withSessions'));
     const head = lines.indexOf('Темп и усидчивость:');
 
@@ -153,29 +150,26 @@ describe('мой прогресс — текст беседы', () => {
     expect(lines.join('\n')).not.toContain('(3 из 12)');
   });
 
-  test('пример noClosed: занятия есть, закрытых нет — «Доля незакрытых пока не считается: нет закрытых занятий», «Не закрыто самим» нет', () => {
+  test('пример noClosed: занятия есть, закрытых нет — та же подпись «Закрыто таймером», значение «пока не считается», без процента', () => {
     const lines = linesOf(exampleData('noClosed'));
 
     expect(lines).toContain('🗓 Занятий: 3');
-    expect(lines).toContain(
-      '⏱ Доля незакрытых пока не считается: нет закрытых занятий',
-    );
-    expect(lines.join('\n')).not.toContain('Не закрыто самим');
+    expect(lines).toContain('⏱ Закрыто таймером: пока не считается');
+    expect(lines.join('\n')).not.toContain('% занятий');
   });
 
   test('пример noSessions: «🗓 Занятий: 0», доли нет — ни процента, ни «пока не считается»', () => {
     const lines = linesOf(exampleData('noSessions'));
 
     expect(lines).toContain('🗓 Занятий: 0');
-    expect(lines.join('\n')).not.toContain('Не закрыто самим');
-    expect(lines.join('\n')).not.toContain('Доля незакрытых');
+    expect(lines.join('\n')).not.toContain('Закрыто таймером');
   });
 
-  test('доля 0% при закрытых занятиях — «Не закрыто самим: 0% закрытых занятий», а не «не считается»', () => {
+  test('доля 0% при закрытых занятиях — «Закрыто таймером: 0% занятий», а не «не считается»', () => {
     const lines = withSessions({ count: 7, unclosedPercent: 0 });
 
     expect(lines).toContain('🗓 Занятий: 7');
-    expect(lines).toContain('⏱ Не закрыто самим: 0% закрытых занятий');
+    expect(lines).toContain('⏱ Закрыто таймером: 0% занятий');
     expect(lines.join('\n')).not.toContain('не считается');
   });
 
