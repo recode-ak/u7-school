@@ -1,4 +1,9 @@
-import { ProgramTitle, Visible } from '@u7-scl/fe-app';
+import {
+  ProgramTitle,
+  StudyRecordStates,
+  StudyStatus,
+  Visible,
+} from '@u7-scl/fe-app';
 import {
   StreamCardScreenDef,
   StudentHistoryScreenDef,
@@ -16,8 +21,6 @@ import {
 } from 'dmg-ui';
 import type { LearningSubject } from './learning-subject';
 import { ProgressSource } from './progress-source';
-import { StudyRecordStates } from './study-record-states';
-import { StudyStatus } from './study-status';
 
 type Progress = typeof StudyProgressScreenDef;
 type ProgressData = DataOf<Progress>;

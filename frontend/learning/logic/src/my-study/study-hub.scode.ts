@@ -4,7 +4,7 @@ import {
   type NavigationTree,
   type StudentView,
 } from '@u7-scl/domain/stream/contract';
-import { CardGuard, Visible } from '@u7-scl/fe-app';
+import { CardGuard, StudyRecordStates, Visible } from '@u7-scl/fe-app';
 import {
   type ProgramSessionData,
   type ProgramStepProgressData,
@@ -26,7 +26,6 @@ import {
 } from 'dmg-ui';
 import type { LearningSubject } from '../shared/learning-subject';
 import { ProgramTree } from '../shared/program-tree';
-import { StudyRecordStates } from '../shared/study-record-states';
 import { StudyRecordMarks } from './study-record-marks';
 
 type Hub = typeof StudyHubScreenDef;

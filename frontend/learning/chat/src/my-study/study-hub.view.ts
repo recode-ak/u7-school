@@ -1,6 +1,6 @@
+import { ProgressBar } from '@u7-scl/fe-app';
 import { StudyHubScreenDef, type StudyRecordStateName } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
-import { ProgressBar } from '../shared/progress-bar';
 import { SessionTexts } from '../shared/session-texts';
 
 /** Строка состояния записи — по одной на каждое состояние хаба. */

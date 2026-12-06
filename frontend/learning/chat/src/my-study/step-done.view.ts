@@ -1,6 +1,6 @@
+import { ProgressBar } from '@u7-scl/fe-app';
 import { StepDoneScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgressBar } from '../shared/progress-bar';
 import { SessionTexts } from '../shared/session-texts';
 
 /** Строка полосы: «**📊 {подпись}:** [███░░░░░░░] 1/5» — подпись жирным. */

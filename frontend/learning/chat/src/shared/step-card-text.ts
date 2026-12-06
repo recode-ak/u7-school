@@ -1,8 +1,8 @@
+import { ProgressBar } from '@u7-scl/fe-app';
 import type { ProgramStepScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { TextBuilder } from 'dmg-ui/chat-ui';
 import { ProgramCrumbs } from './program-crumbs';
-import { ProgressBar } from './progress-bar';
 import { SessionTexts } from './session-texts';
 import { StepBody } from './step-body';
 import { StepStatus } from './step-status';

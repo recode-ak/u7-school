@@ -12,6 +12,7 @@
     "check": "bun run lint && bun run tslint && bun test --pass-with-no-tests"
   },
   "dependencies": {
+    "@u7-scl/fe-app": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
     "@u7-scl/ui": "workspace:*",
     "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.19.0"

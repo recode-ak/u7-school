@@ -1,9 +1,8 @@
+import { ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { StudyProgressScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
-import { ProgressBar } from './progress-bar';
-import { StudyStatusLines } from './study-status-lines';
 
 /**
  * Подпись категории времени по её прозвищу: диапазон минут на шаг. Прозвища —
