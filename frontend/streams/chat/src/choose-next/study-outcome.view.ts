@@ -1,5 +1,6 @@
 import { StudyOutcomeNotificationDef } from '@u7-scl/ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
+import { OutcomeWords } from './outcome-words';
 
 /** Заголовок и поздравление последнего модуля: приглашать решить некуда. */
 const LAST_MODULE = {
@@ -11,11 +12,11 @@ const LAST_MODULE = {
 /** Текст итога по исходу: исход зафиксирован на момент события. */
 const TEXTS = {
   advanced: (streamTitle: string): string =>
-    `Модуль в потоке «${streamTitle}» пройден. Реши, что дальше: учиться дальше или повторить.`,
+    `Модуль в потоке «${streamTitle}» ${OutcomeWords.of('advanced')}. Реши, что дальше: учиться дальше или повторить.`,
   not_advanced: (streamTitle: string): string =>
-    `Модуль в потоке «${streamTitle}» пройден, но не освоен. Повторить его можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».`,
+    `Модуль в потоке «${streamTitle}» ${OutcomeWords.of('not_advanced')}. Повторить его можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».`,
   unfinished: (streamTitle: string): string =>
-    `Модуль в потоке «${streamTitle}» не пройден. Начать заново можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».`,
+    `Модуль в потоке «${streamTitle}» ${OutcomeWords.of('unfinished')}. Начать заново можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».`,
 };
 
 /**

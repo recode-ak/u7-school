@@ -5,7 +5,7 @@ import { InactivityTexts } from './inactivity-texts';
 /**
  * «🏁 Студент прошёл программу» ментору: кто прошёл, в каком потоке и что
  * делать дальше — поставить итог. Имени нет — «Студент». Ссылка ведёт на
- * карточку потока, откуда ментор открывает список студентов.
+ * прогресс студента, откуда ментор ставит итог.
  */
 export const ProgramFinishedView = NotificationPresenter.for(
   ProgramFinishedNotificationDef,

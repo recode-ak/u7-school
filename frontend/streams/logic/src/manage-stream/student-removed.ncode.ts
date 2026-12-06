@@ -17,16 +17,19 @@ type Note = typeof StudentRemovedNotificationDef;
 type Payload = EventOf<typeof StudentEvents.abandoned>['payload'];
 
 /**
- * Код `studentRemoved`: название потока читается от имени студента.
- * Получателя и пропуск по причине решает `listAbandonmentRecipients`; ссылка —
- * карточка потока из payload.
+ * Код `studentRemoved`: название потока читается от имени студента,
+ * `byMentor` — из причины в payload. Получателя и пропуск по причине решает
+ * `listAbandonmentRecipients`; ссылка — карточка потока из payload.
  */
 export class StudentRemovedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
     const gone = payload as Payload;
     const stream = await read(GetStreamUcDef, { streamId: gone.streamId });
     if (!stream.ok) return stream;
-    return ok({ streamTitle: stream.value.title });
+    return ok({
+      streamTitle: stream.value.title,
+      byMentor: gone.cause === 'by_mentor',
+    });
   }
 
   override links(_data: unknown, payload: unknown): readonly Address[] {

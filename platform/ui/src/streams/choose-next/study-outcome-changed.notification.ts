@@ -1,0 +1,72 @@
+import { GetStreamUcDef, StudentEvents } from '@u7-scl/domain/stream/contract';
+import { F } from 'dmg-core';
+import { NotificationDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { LONG_STREAM_TITLE, StreamTitle } from '../shared/inactivity-data';
+import {
+  MARKDOWN_STREAM_TITLE,
+  STREAM_TOPIC_EXAMPLE,
+} from '../shared/stream-topic-data';
+import { StreamNextScreenDef } from './stream-next.screen';
+
+/**
+ * Итог по модулю пересмотрен: студенту сообщают новый итог. Событие — смена
+ * уже поставленного итога (`outcomeChanged`): первая постановка и повтор того
+ * же итога событий не дают. Текст называет только новый итог; ссылка, как у
+ * первого сообщения об итоге, ведёт в «Что дальше?» потока из события.
+ */
+export const StudyOutcomeChangedNotificationDef = NotificationDef.define({
+  name: 'studyOutcomeChanged',
+  label: '🎓 Итог по модулю изменён',
+  description:
+    'Студенту сообщают, что ментор изменил итог по модулю, и называют новый итог; из сообщения можно перейти в «Что дальше?».',
+  event: StudentEvents.outcomeChanged,
+  recipients: { from: 'payload', fields: ['userId'] },
+  reads: [GetStreamUcDef],
+  data: v.object({
+    streamTitle: StreamTitle,
+    outcome: F.picklist(
+      ['advanced', 'not_advanced', 'unfinished'],
+      'Новый итог по модулю на момент события',
+    ),
+  }),
+  links: () => [StreamNextScreenDef],
+  examples: {
+    advanced: {
+      label: 'Теперь пройден',
+      description: 'Итог изменён на «пройден».',
+      data: {
+        streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
+        outcome: 'advanced',
+      },
+    },
+    notAdvanced: {
+      label: 'Теперь пройден, но не освоен',
+      description: 'Итог изменён на «пройден, но не освоен».',
+      data: {
+        streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
+        outcome: 'not_advanced',
+      },
+    },
+    unfinished: {
+      label: 'Теперь не пройден',
+      description: 'Итог изменён на «не пройден».',
+      data: {
+        streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
+        outcome: 'unfinished',
+      },
+    },
+    long: {
+      label: 'Длинное название',
+      description:
+        'Длинное название потока — проверка лимита сообщения мессенджера.',
+      data: { streamTitle: LONG_STREAM_TITLE, outcome: 'not_advanced' },
+    },
+    markdown: {
+      label: 'Спецсимволы MarkdownV2',
+      description:
+        'Название потока со спецсимволами MarkdownV2 — экранирование.',
+      data: { streamTitle: MARKDOWN_STREAM_TITLE, outcome: 'unfinished' },
+    },
+  },
+});

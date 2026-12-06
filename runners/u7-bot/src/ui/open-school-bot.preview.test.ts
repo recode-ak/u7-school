@@ -50,6 +50,7 @@ import {
   StreamNextChosenScreenDef,
   StreamNextScreenDef,
   StreamProgramScreenDef,
+  StreamStudentsScreenDef,
   StreamTopicFinishedNotificationDef,
   StreamTopicWelcomeNotificationDef,
   StudentGroupLeftNotificationDef,
@@ -58,6 +59,7 @@ import {
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
   StudyHubScreenDef,
+  StudyOutcomeChangedNotificationDef,
   StudyOutcomeNotificationDef,
   StudyProgressScreenDef,
   StudyStalledNotificationDef,
@@ -373,6 +375,7 @@ describe('снимки примеров уведомлений набора', ()
     [CandidateNoticeNotificationDef, 'long'],
     [StudentRemovedNotificationDef, 'removed'],
     [StudentRemovedNotificationDef, 'otherStream'],
+    [StudentRemovedNotificationDef, 'byMentor'],
     [StudentLeftNotificationDef, 'left'],
     [StudentLeftNotificationDef, 'noName'],
     [StudentGroupOutsiderNotificationDef, 'outsider'],
@@ -423,6 +426,44 @@ describe('снимки примеров уведомлений набора', ()
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, () => {
       expect(preview().notification(def, example)).toMatchSnapshot();
+    });
+  }
+});
+
+describe('снимки примеров списка студентов потока', () => {
+  const examples = [
+    'studying',
+    'awaiting',
+    'paged',
+    'leftHidden',
+    'leftShown',
+    'allLeft',
+    'empty',
+    'noNames',
+    'longest',
+  ] as const;
+  for (const example of examples) {
+    test(`streamStudents ${example}`, async () => {
+      expect(
+        await preview().screen(StreamStudentsScreenDef, example),
+      ).toMatchSnapshot();
+    });
+  }
+});
+
+describe('снимки примеров уведомления «итог изменён»', () => {
+  const examples = [
+    'advanced',
+    'notAdvanced',
+    'unfinished',
+    'long',
+    'markdown',
+  ] as const;
+  for (const example of examples) {
+    test(`studyOutcomeChanged ${example}`, () => {
+      expect(
+        preview().notification(StudyOutcomeChangedNotificationDef, example),
+      ).toMatchSnapshot();
     });
   }
 });

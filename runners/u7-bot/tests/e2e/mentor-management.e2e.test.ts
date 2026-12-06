@@ -59,8 +59,8 @@ function pressedCodeBy(
 
 /**
  * E2E на мосте перехода: «Мои потоки» (старый механизм) → строка потока →
- * карточка беседы → «📋 Мои потоки» → «👥 Студенты» (монитор старого механизма)
- * → «⬅️ Назад к потоку» → карточка беседы. Каждая кнопка ведёт на ближайший
+ * карточка беседы → «📋 Мои потоки» → «👥 Студенты» (список студентов беседы)
+ * → «⬅️ К потоку» → карточка беседы. Каждая кнопка ведёт на ближайший
  * экран; путь старой сессии показывает, чей экран сейчас живой.
  */
 describe('E2E: ментор — «Мои потоки» ↔ карточка беседы ↔ монитор (мост)', () => {
@@ -83,7 +83,7 @@ describe('E2E: ментор — «Мои потоки» ↔ карточка б�
       .keyboard.flat()
       .map((button) => button.text);
 
-  test('мои потоки → строка потока → карточка → «📋 Мои потоки» → строка → «👥 Студенты» с ⛔✅ → «⬅️ Назад к потоку» → карточка', async () => {
+  test('мои потоки → строка потока → карточка → «📋 Мои потоки» → строка → «👥 Студенты» (список беседы, без ⛔✅) → «⬅️ К потоку» → карточка', async () => {
     await mentor.say('/start');
     await mentor.press('🛠️ Инструменты ментора');
     await mentor.press('📋 Мои потоки');
@@ -107,11 +107,12 @@ describe('E2E: ментор — «Мои потоки» ↔ карточка б�
     await mentor.press(ACTIVE_ROW);
     await mentor.press('👥 Студенты');
 
-    expect(mentor.last().text).toContain('Студенты потока');
-    expect(labels()).toEqual(expect.arrayContaining(['⛔', '✅']));
-    expect(world.dialogOf(1004)?.path).toBe('mentor/monitor');
+    expect(mentor.last().text).toContain(`👥 Студенты — «${ACTIVE_TITLE}»`);
+    expect(labels()).toContain('⬅️ К потоку');
+    expect(labels()).not.toContain('⛔');
+    expect(world.dialogOf(1004)?.path).toBe('stream/bridge');
 
-    await mentor.press('⬅️ Назад к потоку');
+    await mentor.press('⬅️ К потоку');
 
     expect(mentor.last().text).toContain(ACTIVE_TITLE);
     expect(labels()).toContain('👥 Студенты');

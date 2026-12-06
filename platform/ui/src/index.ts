@@ -78,6 +78,7 @@ export { StreamNextScreenDef } from './streams/choose-next/stream-next.screen';
 export { StreamNextChosenScreenDef } from './streams/choose-next/stream-next-chosen.screen';
 export { STREAM_NEXT_TEXTS } from './streams/choose-next/stream-next-data';
 export { StudyOutcomeNotificationDef } from './streams/choose-next/study-outcome.notification';
+export { StudyOutcomeChangedNotificationDef } from './streams/choose-next/study-outcome-changed.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
@@ -115,4 +116,6 @@ export { StreamDetailsScreenDef } from './streams/view-stream/stream-details.scr
 export { StreamEditScreenDef } from './streams/view-stream/stream-edit.screen';
 export { StreamLeftScreenDef } from './streams/view-stream/stream-left.screen';
 export { ViewStreamStoryDef } from './streams/view-stream/view-stream.story';
+export { StreamStudentsScreenDef } from './streams/view-stream-students/stream-students.screen';
+export { ViewStreamStudentsStoryDef } from './streams/view-stream-students/view-stream-students.story';
 // gen:exports

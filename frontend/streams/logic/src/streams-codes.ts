@@ -19,6 +19,7 @@ import {
   StreamModulePickScreenDef,
   StreamNextChosenScreenDef,
   StreamNextScreenDef,
+  StreamStudentsScreenDef,
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
   StreamTopicWelcomeNotificationDef,
@@ -27,6 +28,7 @@ import {
   StudentGroupSetupNotificationDef,
   StudentLeftNotificationDef,
   StudentRemovedNotificationDef,
+  StudyOutcomeChangedNotificationDef,
   StudyOutcomeNotificationDef,
   StudyStalledNotificationDef,
   TopicRemovalSoonNotificationDef,
@@ -246,6 +248,20 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./choose-next/stream-next-chosen.scode')
         ).StreamNextChosenScreenCode(),
+    ),
+    CodeLoader.screen(
+      StreamStudentsScreenDef,
+      async () =>
+        new (
+          await import('./view-stream-students/stream-students.scode')
+        ).StreamStudentsScreenCode(),
+    ),
+    CodeLoader.notification(
+      StudyOutcomeChangedNotificationDef,
+      async () =>
+        new (
+          await import('./choose-next/study-outcome-changed.ncode')
+        ).StudyOutcomeChangedNotificationCode(),
     ),
     // gen:codes
   ]);

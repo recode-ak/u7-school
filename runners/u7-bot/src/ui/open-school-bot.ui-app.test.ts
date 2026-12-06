@@ -56,7 +56,7 @@ const viewStudentProgress = () => {
 };
 
 describe('дерево приложения `openSchoolBot`', () => {
-  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без входящих переходов (ведёт в `viewStream`, `browseStreams` и `viewStudentProgress`), карточка потока ведёт в `viewProgram`', () => {
+  test('корни дерева — `exploreSchool` с цепочкой потоков, отзывов, записи и «Что дальше?», `answerInvite` с желаниями и записью, `browseCourses` с желаниями, `manageStream` и `newStream` с переходом на карточку, `decideGroupJoin`, `reviewOutsiders` и `reviewAlumni` без связей, `writeReviews` без связей, `myStudy` без входящих переходов (ведёт в `viewStream`, `browseStreams` и `viewStudentProgress`), карточка потока ведёт в `viewProgram` и `viewStreamStudents`, список студентов — в `viewStudentProgress` и обратно в `viewStream`; повтор `viewStudentProgress` под `myStudy` — без потомков', () => {
     const tree = StoryTree.of(OpenSchoolBotUiAppDef);
     const roots = tree.roots();
 
@@ -86,6 +86,7 @@ describe('дерево приложения `openSchoolBot`', () => {
       'enrollInStream',
       'chooseNext',
       'viewProgram',
+      'viewStreamStudents',
     ]);
     const program = card?.children[3];
     expect(program?.children.map((child) => child.name)).toEqual([
@@ -103,6 +104,16 @@ describe('дерево приложения `openSchoolBot`', () => {
     const next = card?.children[2];
     expect(next?.children.map((child) => child.name)).toEqual(['viewStream']);
     expect(next?.children[0]?.again).toBe(true);
+    const list = card?.children[4];
+    expect(list?.children.map((child) => child.name)).toEqual([
+      'viewStudentProgress',
+      'viewStream',
+    ]);
+    expect(list?.children[0]?.again).toBe(false);
+    expect(list?.children[0]?.children.map((child) => child.name)).toEqual([
+      'viewStream',
+    ]);
+    expect(list?.children[1]?.again).toBe(true);
     expect(roots[1]?.children.map((child) => child.name)).toEqual([
       'wishCourse',
       'wishModule',
@@ -144,9 +155,8 @@ describe('дерево приложения `openSchoolBot`', () => {
     ]);
     const studentProgress = study?.children[2];
     expect(studentProgress?.id).toBe(ids.story(viewStudentProgress()));
-    expect(studentProgress?.children.map((child) => child.name)).toEqual([
-      'viewStream',
-    ]);
+    expect(studentProgress?.again).toBe(true);
+    expect(studentProgress?.children).toEqual([]);
     expect(tree.omitted()).toEqual([]);
   });
 });

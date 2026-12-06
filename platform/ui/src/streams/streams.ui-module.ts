@@ -5,6 +5,7 @@ import { ChooseNextStoryDef } from './choose-next/choose-next.story';
 import { StreamNextScreenDef } from './choose-next/stream-next.screen';
 import { StreamNextChosenScreenDef } from './choose-next/stream-next-chosen.screen';
 import { StudyOutcomeNotificationDef } from './choose-next/study-outcome.notification';
+import { StudyOutcomeChangedNotificationDef } from './choose-next/study-outcome-changed.notification';
 import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
 import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
@@ -38,6 +39,8 @@ import { StreamDetailsScreenDef } from './view-stream/stream-details.screen';
 import { StreamEditScreenDef } from './view-stream/stream-edit.screen';
 import { StreamLeftScreenDef } from './view-stream/stream-left.screen';
 import { ViewStreamStoryDef } from './view-stream/view-stream.story';
+import { StreamStudentsScreenDef } from './view-stream-students/stream-students.screen';
+import { ViewStreamStudentsStoryDef } from './view-stream-students/view-stream-students.story';
 // gen:imports
 
 /** UI-модуль `streams`: каталог потоков школы, карточка потока и его детали. */
@@ -62,6 +65,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     AlumniReviewScreenDef,
     StreamEditScreenDef,
     StreamNextChosenScreenDef,
+    StreamStudentsScreenDef,
     // gen:screens
   ],
   stories: [
@@ -74,6 +78,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     DecideGroupJoinStoryDef,
     ReviewOutsidersStoryDef,
     ReviewAlumniStoryDef,
+    ViewStreamStudentsStoryDef,
     // gen:stories
   ],
   notifications: [
@@ -92,6 +97,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     ProgramFinishedNotificationDef,
     StudyOutcomeNotificationDef,
     AlumniReviewDueNotificationDef,
+    StudyOutcomeChangedNotificationDef,
     // gen:notifications
   ],
 });

@@ -1,0 +1,79 @@
+import { describe, expect, test } from 'bun:test';
+import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
+import { ReadStub } from '@u7-scl/fe-app/testing';
+import { StreamNextScreenDef } from '@u7-scl/ui';
+import { err, ok } from 'dmg-core';
+import {
+  CANDIDATE_RECORD,
+  CANDIDATE_USER,
+  MODULE,
+  streamId,
+  streamOf,
+} from '../streams-world.test-kit';
+import { StudyOutcomeChangedNotificationCode } from './study-outcome-changed.ncode';
+
+// Код сообщения студенту «итог по модулю изменён»: название потока читается от
+// имени студента, новый исход — из payload события `outcomeChanged` (прежний
+// исход в сообщение не идёт). Других чтений нет: у последнего модуля курса
+// поздравления в смене итога не будет. Получатель — владелец записи
+// (`userId` из payload), «один раз на смену, повтор и первая постановка — без
+// сообщения» решает домен (события) и проверено сквозным тестом
+// `study-outcome.e2e.test.ts`; тексты — `study-outcome-changed.view.test.ts`.
+// Ссылка — «Что дальше?» потока из события, как у первого сообщения об итоге.
+
+const STREAM = streamId(1);
+
+type Outcome = 'advanced' | 'not_advanced' | 'unfinished';
+
+const payloadOf = (outcome: Outcome, previousOutcome: Outcome) => ({
+  studentId: CANDIDATE_RECORD,
+  userId: CANDIDATE_USER,
+  streamId: STREAM,
+  moduleId: MODULE,
+  outcome,
+  previousOutcome,
+});
+
+const code = new StudyOutcomeChangedNotificationCode();
+
+const stubOf = () => new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
+
+describe('studyOutcomeChanged — данные', () => {
+  test('новый исход — в data.outcome, название — из getStream, прежнего исхода в данных нет; чтение одно, место модуля не читается даже при advanced', async () => {
+    const stub = stubOf();
+
+    const result = await code.load({
+      payload: payloadOf('advanced', 'not_advanced'),
+      read: stub.read,
+    });
+
+    expect(result).toStrictEqual(
+      ok({ streamTitle: 'Поток 1', outcome: 'advanced' }),
+    );
+    expect(stub.calls).toEqual([
+      { uc: 'getStream', input: { streamId: STREAM } },
+    ]);
+  });
+
+  test('отказ getStream — отказ загрузки, сообщения нет', async () => {
+    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
+    const stub = stubOf().answer(GetStreamUcDef, err(refused));
+
+    const result = await code.load({
+      payload: payloadOf('advanced', 'unfinished'),
+      read: stub.read,
+    });
+
+    expect(result).toEqual(err(refused));
+  });
+});
+
+describe('studyOutcomeChanged — ссылка', () => {
+  test('одна ссылка — «Что дальше?» потока из события', () => {
+    const data = { streamTitle: 'Поток 1', outcome: 'not_advanced' };
+
+    expect(code.links(data, payloadOf('not_advanced', 'advanced'))).toEqual([
+      StreamNextScreenDef.at({ streamId: STREAM }),
+    ]);
+  });
+});

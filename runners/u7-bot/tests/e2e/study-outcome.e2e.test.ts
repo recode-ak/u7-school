@@ -24,15 +24,17 @@ import {
 } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
-// Итог модуля и конец программы на `dmg-ui` (Ф6 трека learning-dmg-ui):
+// Итог модуля и конец программы на `dmg-ui`:
 // 1) студент отметил последний шаг → ментору потока ровно одно сообщение
-//    «пора поставить итог» со ссылкой на карточку (`programFinished`);
+//    «пора поставить итог» со ссылкой на «📊 Прогресс студента» (`programFinished`);
 // 2) ментор поставил итог → студенту ровно одно сообщение «🎓 итог» с кнопкой
 //    «🤔 Что дальше?» по каждому из трёх исходов (`studyOutcome`); на последнем
 //    модуле курса — «Курс пройден»;
-// 3) смена исхода и повтор того же исхода — второго сообщения нет (домен
-//    публикует `completed` только при первой постановке); экран по ссылке
-//    читает актуальный исход, выбор «дальше» при смене сбрасывается;
+// 3) первая постановка — только «🎓 итог»; смена исхода — студенту ещё одно
+//    сообщение «итог изменён» с новым исходом (`studyOutcomeChanged`), повтор
+//    того же исхода — ничего (домен публикует `completed` при первой
+//    постановке, `outcomeChanged` — при смене); экран по ссылке читает
+//    актуальный исход, выбор «дальше» при смене сбрасывается;
 // 4) получатель без собеседника — тишина и `warn` в логе; поток без ментора —
 //    тишина. «Ничего не придёт» — по тишине `QUIET_MS`. Тексты видов закреплены
 //    снимками и тестами видов; здесь — доставка, исходы, ссылки и порядок.
@@ -66,7 +68,8 @@ const LOST_USER_ID = 'dead0002-0000-4000-8000-000000000002';
 const QUIET_MS = 200;
 
 const WHAT_NEXT = '🤔 Что дальше?';
-const CARD_LINK = 'Карточка потока';
+const PROGRESS_LINK = '📊 Прогресс студента';
+const CHANGED = 'изменён';
 const WANTS_NEXT = '🎯 Хочу учиться дальше';
 const WANTS_NEXT_DISABLED = '🚫 🎯 Хочу учиться дальше';
 const WANTS_REPEAT = '🔁 Хочу повторить';
@@ -122,7 +125,7 @@ describe('программа пройдена — ментору (BridgeWorld)',
     }
   };
 
-  test('последний шаг: ментору ровно одно сообщение «пора поставить итог» со ссылкой на карточку потока; студенту этого сообщения нет', async () => {
+  test('последний шаг: ментору ровно одно сообщение «пора поставить итог» со ссылкой на прогресс студента; студенту этого сообщения нет', async () => {
     const mentor = world.person(MENTOR_TG);
     const andrey = world.person(ANDREY_TG);
 
@@ -134,17 +137,18 @@ describe('программа пройдена — ментору (BridgeWorld)',
     expect(notices).toHaveLength(1);
     expect(notices[0]?.text).toContain('Андрей');
     expect(notices[0]?.text).toContain(STREAM_TITLE);
-    expect(labelsOf(notices[0] as BotChatLine)).toEqual([CARD_LINK]);
+    expect(labelsOf(notices[0] as BotChatLine)).toEqual([PROGRESS_LINK]);
     expect(withText(andrey.lines(), FINISHED)).toEqual([]);
   });
 
-  test('ссылка сообщения открывает карточку потока', async () => {
+  test('ссылка сообщения открывает прогресс студента, прошедшего программу', async () => {
     const mentor = world.person(MENTOR_TG);
     await finishProgram();
     await waitUntil(() => withText(mentor.lines(), FINISHED).length > 0);
 
-    await mentor.press(CARD_LINK);
+    await mentor.press(PROGRESS_LINK);
 
+    expect(mentor.last().text).toContain('Андрей');
     expect(mentor.last().text).toContain(STREAM_TITLE);
   });
 
@@ -233,6 +237,7 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
     expect(notices).toHaveLength(1);
     expect(notices[0]?.text).toContain(STREAM_TITLE);
     expect(notices[0]?.text).not.toContain('Курс пройден');
+    expect(withText(marina.lines(), CHANGED)).toEqual([]);
 
     await marina.press(WHAT_NEXT);
 
@@ -337,7 +342,7 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
     expect(notices[0]?.text).toContain('Поздравляем');
   });
 
-  test('смена исхода и повтор того же — второго сообщения нет; экран по ссылке показывает актуальный исход', async () => {
+  test('смена исхода: студенту ещё одно сообщение «итог изменён» с новым исходом и кнопкой «Что дальше?»; прежнее «итог» не повторяется; экран по ссылке показывает актуальный исход', async () => {
     const marina = world.person(MARINA_TG);
     await reopen(MARINA_STUDENT);
     await setOutcome(MARINA_STUDENT, 'advanced');
@@ -345,16 +350,41 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
     await Bun.sleep(QUIET_MS);
 
     await setOutcome(MARINA_STUDENT, 'not_advanced');
-    await setOutcome(MARINA_STUDENT, 'not_advanced');
+    await waitUntil(() => withText(marina.lines(), CHANGED).length > 0);
     await Bun.sleep(QUIET_MS);
 
-    expect(withButton(marina.lines(), WHAT_NEXT)).toHaveLength(1);
+    const changed = withText(marina.lines(), CHANGED);
+    expect(changed).toHaveLength(1);
+    expect(changed[0]?.text).toContain(STREAM_TITLE);
+    expect(changed[0]?.text).toContain('пройден, но не освоен');
+    expect(labelsOf(changed[0] as BotChatLine)).toEqual([WHAT_NEXT]);
+    const first = withButton(marina.lines(), WHAT_NEXT).filter(
+      (line) => !line.text.includes(CHANGED),
+    );
+    expect(first).toHaveLength(1);
 
     await marina.press(WHAT_NEXT);
 
     expect(marina.last().text).toContain('пройден, но не освоен');
     expect(labelsOf(marina.last())).toContain(WANTS_NEXT_DISABLED);
     expect(labelsOf(marina.last())).not.toContain(WANTS_NEXT);
+  });
+
+  test('повтор того же исхода — нового сообщения нет: «итог изменён» остаётся одно', async () => {
+    const marina = world.person(MARINA_TG);
+    await reopen(MARINA_STUDENT);
+    await setOutcome(MARINA_STUDENT, 'advanced');
+    await waitUntil(() => withButton(marina.lines(), WHAT_NEXT).length > 0);
+    await setOutcome(MARINA_STUDENT, 'not_advanced');
+    await waitUntil(() => withText(marina.lines(), CHANGED).length > 0);
+    await Bun.sleep(QUIET_MS);
+    const before = marina.lines().length;
+
+    await setOutcome(MARINA_STUDENT, 'not_advanced');
+    await Bun.sleep(QUIET_MS);
+
+    expect(withText(marina.lines(), CHANGED)).toHaveLength(1);
+    expect(marina.lines()).toHaveLength(before);
   });
 
   test('смена исхода сбрасывает выбор «дальше»: желание отменено, выбор — «не решил»', async () => {

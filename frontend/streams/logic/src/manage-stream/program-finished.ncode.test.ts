@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import { StreamCardScreenDef } from '@u7-scl/ui';
+import { StudyProgressScreenDef } from '@u7-scl/ui';
 import { CoreErrors, err, ok } from 'dmg-core';
 import {
   CANDIDATE_NAME,
@@ -17,8 +17,8 @@ import { ProgramFinishedNotificationCode } from './program-finished.ncode';
 // Код уведомления ментору «Студент прошёл программу»: название потока и имя
 // студента читаются от имени ментора, больше данных нет. Нет профиля —
 // данные без имени (представление пишет «Студент»). Получателя (ментора
-// потока) выбирает `listStreamMentors`. Ссылка — карточка потока из payload:
-// с неё ментор идёт к студентам и ставит итог.
+// потока) выбирает `listStreamMentors`. Ссылка — прогресс студента, прошедшего
+// программу, по записи из payload: оттуда ментор ставит итог.
 
 const STREAM = streamId(1);
 
@@ -92,11 +92,11 @@ describe('programFinished — данные', () => {
 });
 
 describe('programFinished — ссылка', () => {
-  test('одна ссылка — карточка потока из payload', () => {
+  test('одна ссылка — прогресс студента по записи из payload', () => {
     const data = { studentName: CANDIDATE_NAME, streamTitle: 'Поток 1' };
 
     expect(code.links(data, payload)).toEqual([
-      StreamCardScreenDef.at({ streamId: STREAM }),
+      StudyProgressScreenDef.at({ studentId: CANDIDATE_RECORD }),
     ]);
   });
 });

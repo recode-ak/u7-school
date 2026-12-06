@@ -357,7 +357,7 @@ describe('карточка потока — переходы и выходы', (
     expect(outcome).toEqual(movedTo('streamProgram', { streamId: STREAM }));
   });
 
-  test('«Студенты» — выход с потоком', async () => {
+  test('«Студенты» — переход на список студентов этого потока', async () => {
     const screen = await open(world().kit());
 
     const outcome = await screen.act({
@@ -366,11 +366,7 @@ describe('карточка потока — переходы и выходы', (
       trace,
     });
 
-    expect(outcome).toEqual({
-      kind: 'exited',
-      exit: 'students',
-      data: { streamId: STREAM },
-    });
+    expect(outcome).toEqual(movedTo('streamStudents', { streamId: STREAM }));
   });
 
   test('«Записаться» — переход на экран записи этого потока: адрес — только поток, счёта попыток в нём нет', async () => {

@@ -49,6 +49,7 @@ const REMOVE_BUTTON = '⚠️ Снять с учёбы';
 const STALLED = 'Учёба стоит';
 const CANDIDATE = 'Кандидат на снятие с учёбы';
 const REMOVED = 'Ты снят с учёбы';
+const REMOVED_BY_MENTOR = 'Ментор снял тебя с учёбы';
 const LEFT = 'покинул учёбу';
 
 /** Андрей бездействует 5 дней: зачислен за 15 дней до якоря, шагов нет. */
@@ -202,6 +203,7 @@ describe('уведомления о бездействии и об уходе (B
     expect(removed).toHaveLength(1);
     expect(removed[0]?.text).toContain(STREAM_TITLE);
     expect(removed[0]?.text).toContain('за бездействие');
+    expect(removed[0]?.text).not.toContain(REMOVED_BY_MENTOR);
     expect(labelsOf(removed[0] as BotChatLine)).toEqual([CARD_LINK]);
     expect(withText(mentor.lines(), LEFT)).toEqual([]);
   });
@@ -229,7 +231,7 @@ describe('уведомления о бездействии и об уходе (B
     expect(withText(student.lines(), LEFT)).toEqual([]);
   });
 
-  test('снятие по усмотрению ментора (by_mentor): ни студенту, ни ментору текста', async () => {
+  test('снятие по усмотрению ментора (by_mentor): студенту одно «Ментор снял тебя…» со ссылкой на карточку, ментору ничего', async () => {
     const student = world.person(ANDREY_TG);
     const mentor = world.person(MENTOR_TG);
 
@@ -239,12 +241,21 @@ describe('уведомления о бездействии и об уходе (B
       studentId: STUDENT_ID,
       cause: 'by_mentor',
     });
+    await waitUntil(
+      () => withText(student.lines(), REMOVED_BY_MENTOR).length > 0,
+    );
     await Bun.sleep(QUIET_MS);
 
-    for (const person of [student, mentor]) {
-      expect(withText(person.lines(), REMOVED)).toEqual([]);
-      expect(withText(person.lines(), LEFT)).toEqual([]);
-    }
+    const removed = withText(student.lines(), REMOVED_BY_MENTOR);
+    expect(removed).toHaveLength(1);
+    expect(removed[0]?.text).toContain(`«${STREAM_TITLE}»`);
+    expect(removed[0]?.text).toContain('Если это ошибка — напиши ментору.');
+    expect(removed[0]?.text).not.toContain('за бездействие');
+    expect(labelsOf(removed[0] as BotChatLine)).toEqual([CARD_LINK]);
+    expect(withText(student.lines(), REMOVED)).toEqual([]);
+    expect(withText(mentor.lines(), REMOVED_BY_MENTOR)).toEqual([]);
+    expect(withText(mentor.lines(), REMOVED)).toEqual([]);
+    expect(withText(mentor.lines(), LEFT)).toEqual([]);
   });
 
   test('шаг сбрасывает цепочку: после завершения шага через 3 дня Job молчит', async () => {

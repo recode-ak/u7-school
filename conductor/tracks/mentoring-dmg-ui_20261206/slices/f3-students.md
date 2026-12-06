@@ -153,3 +153,62 @@ UI-01…UI-07, UI-11, UI-13, UI-14, UI-16, UI-19, UI-20, UI-24, UI-25, UI-28…U
 8. Примеры и снимки; `ExampleLimits` зелёный.
 9. Тесты базовой линии зелёные либо по таблице TST-08.
 10. `dmg-data-keeper` — вердикт (а)–(в); ревью без «блокирует».
+
+## Red — отчёт `dmg-test-designer` (Sonnet `high`, ≈265k, 13 мин)
+
+40 red по существу (4165 pass в `frontend/streams`, домене `stream`, `backend/stream`, `runners/u7-bot`); по импорту — 6 новых файлов юнитов (экран, вид, `StandingMarks`, `StudentRowLabel`, ncode и вид «итог изменён»). Зелёная сторона проверена только у `StandingMarks` и `StudentRowLabel` (заглушки вне репо) — опечатки в ожиданиях остальных возможны, автор эскалирует.
+
+Файлы: `abandonment-recipients.dqs.test.ts`, `list-abandonment-recipients.uc.test.ts`; `frontend/streams/logic` — `view-students/stream-students.scode.test.ts` (33), `streams-students-world.test-kit.ts`, `shared/{standing-marks,student-row-label}.test.ts`, `manage-stream/{program-finished,student-removed}.ncode.test.ts`, `choose-next/study-outcome-changed.ncode.test.ts`, `view-stream/stream-card.scode.test.ts`; `frontend/streams/chat` — `view-students/stream-students.view.test.ts`, `manage-stream/{student-removed,program-finished}.view.test.ts`, `choose-next/study-outcome-changed.view.test.ts`; `runners/u7-bot` — `legacy-exits.test.ts`, `open-school-bot.{preview,ui-app}.test.ts`, e2e `streams-catalog`, `mentor-management`, `study-outcome`, `streams-inactivity`.
+
+TST-08 — по таблице брифа; удалён «карточка → students → монитор» (`legacy-exits`), прочие переписаны. Дубли сняты: значки и слова легенды — только `StandingMarks`, подпись — только `StudentRowLabel`, экран — проводка; схема адреса — `ui-app.test.ts` (у `fe-streams` нет `valibot`, ARC-14).
+
+Допущения автору (меняются с правкой тестов):
+1. Имена: экран `streamStudents` (`view-students/`), сторис `viewStreamStudents` (в конец `viewStream.leads`), `StreamStudentsScreenCode`, `StreamStudentsView`; уведомление `studyOutcomeChanged` (`choose-next/`).
+2. Адрес `{ streamId, page?, showLeft? }`, страница с нуля; канонический — без `page`/`showLeft`.
+3. `data` экрана: `streamTitle`, `summary` (как у UC), `students: { studentId, label }[]`, `legend`, `page` (фактическая), `pages`; пустые состояния — из `summary.total` и пустых `students`.
+4. Действия: `open`, `prev`, `next`, `showLeft`, `hideLeft`, `toStream`; при `total = 0` — только `toStream`.
+5. `StandingMarks.mark(standing)`, `.legend(standings[])` (порядок таблицы, « · », пусто → `''`); `StudentRowLabel.of(mark, name?, percent)` — усечение «…» внутри имени.
+6. `studyOutcomeChanged`: `data = { streamTitle, outcome }`, одно чтение `getStream`, ссылка `StreamNextScreenDef`.
+7. `studentRemoved`: `data = { streamTitle, byMentor }`.
+8. Примеры: список — `studying`, `awaiting`, `paged`, `leftHidden`, `leftShown`, `allLeft`, `empty`, `noNames`, `longest`; «итог изменён» — `advanced`, `notAdvanced`, `unfinished`, `long`, `markdown`; `studentRemoved` — `byMentor`.
+
+Сомнение агента: плавающая `[listStreams] JSON Parse error` в одном прогоне `mentor-management.e2e` (гонка чтения/записи `stream.json-repo.ts`), повтор чистый — следить.
+
+## Отчёт автора (`dmg-ui-author` Sonnet, ≈177k, 9 мин)
+
+Отклонение от плана: уведомления, примеры и снимки — тем же Sonnet, не flash (один исполнитель в дереве, один круг; запись — «Пилот ролей» `summary.md`).
+
+- Д-6: `AbandonmentRecipientsDqs` (`mentor` + `by_mentor` → студент), шапка-док, `description` UC, `docs/stream.md` § 6; `GetStreamProgressUcDef.visible: true`.
+- `platform/ui/src/streams/view-stream-students/` — экран `streamStudents` (9 примеров) и сторис `viewStreamStudents` (`leads` — прогресс студента, поток); `choose-next/study-outcome-changed.notification.ts` (5 примеров); карточка — `students` → `to`, выход и исход удалены; «🏁» → `StudyProgressScreenDef`; `studentRemoved` — `byMentor`.
+- `frontend/streams/logic` — `StandingMarks`, `StudentRowLabel`, `StreamStudentsScreenCode`, `StudyOutcomeChangedNotificationCode`; `chat` — виды, класс `OutcomeWords` (общие слова итогов, через него пересобран `studyOutcome`, тексты прежние).
+- Оболочка: `open-school-bot.ui-app.ts`, запись `students` в `bridge.const.ts` удалена; снимки +104 строки, удалений нет.
+- Правки red: папки `view-students/` → `view-stream-students/` (NM-01, имя сторис); `stream.module.student.test.ts` — `visible: true` (решение 0г).
+- Решения без постановки: `open` скрыто без строк; итоги шапки одной строкой через « · »; `prev`/`next` от фактической страницы.
+- Граф: 518 / 866 → 527 / 881.
+
+## `dmg-data-keeper` (Sonnet, ≈51k)
+
+Миграции нет. (а) старые «🏁» ведут на `streamCard { streamId }` — экран и адрес прежние; своей очереди уведомлений нет (`chat-queues`, `bot-dispatcher` — в памяти). (б) снимок `streamCard` восстанавливается: выходов в снимке нет, действие `students` осталось; отпечаток сменился (новая цель) → первое нажатие — «Экран обновился», второе — новый список. (в) `data/links` — прежние адреса валидны, `streamStudents` пишется только новым. (г) `data` уведомлений (`byMentor`, «итог изменён») не хранится. Резервная копия — только штатная перед выкаткой. Предложенный тест «старый снимок `streamCard`» не добавлен (решение оркестратора, как в Ф2: путь покрыт тестами `dmg-ui`).
+
+## Ревью (`dmg-reviewer` Opus, ≈157k, 5 мин)
+
+error — 0. Права, чтения (ровно 3), DOM-18, Д-6, текст «за бездействие», критерий 5 — без замечаний; `check` 6573 pass, граф 527 / 881.
+
+warning (TST-08/09), возвращены автору: тесты схемы адреса, состава `studyOutcomeChanged` и `start`/`leads` в `ui-app.test.ts` (повтор `arch:check` и дерева — вторую фазу подряд); 40-значное имя в тесте экрана (правило — `StudentRowLabel`).
+
+question → решения оркестратора:
+- UC-тест `by_mentor` — удалить (правило — DQS, сквозь — e2e);
+- «🎓 Итог по модулю «{поток}» изменён» выдаёт поток за модуль → «Итог по модулю в потоке «…» изменён»;
+- сбой `getUsersByIds` закрывал публичный список — как в Ф2: строки без имени, «Студент» (ERR-07).
+
+info → решение оркестратора: легенда строкой из `fe-logic` нарушает нейтральность к каналу (D-100) → код отдаёт `{ mark, standing }[]`, слова — в виде `chat` (как строки статуса Ф2).
+
+minor — тем же шагом: дубли тестов вида/ncode/e2e каталога; прямые импорты Def вместо поиска по имени в тестах `runners`; мёртвый `rowOf`; тип итога — из домена; `Summary` — из `DataOf`; «отстающий» в описании примера; длинные JSDoc; «Ф6 трека» в шапке e2e.
+
+Кандидаты в машинную проверку (хвосты): TST-09 — тесты схемы `params` и состава приложения в `ui-app.test.ts`; CODE-04 — «Ф<n> трека» в шапках e2e.
+
+## Правка по ревью (`dmg-ui-author` Sonnet, ≈27k сверх, 8 мин)
+
+Пункты сделаны: удалены 3 теста `ui-app.test.ts` (схема, состав, start/leads), «40-значное имя» (scode), UC `by_mentor`, «три исхода — три текста» (вид), `test.each` ncode слит с «чтение одно», шаги «Назад»/«К потоку» e2e каталога; текст «Итог по модулю в потоке «…» изменён»; сбой `getUsersByIds` → «Студент» (+1 тест); легенда — `{ mark, standing }[]` (`standing-marks.types.ts`), слова — класс `StandingLegend` в `chat`, тесты слов и запрета — в тесте вида; прямые импорты Def в тестах `runners`; тип итога — `NotificationDataOf<…>['outcome']` (домен в `chat` — ARC-14). Удалённые тесты — таблица TST-08 в `summary.md`.
+
+Гейт, `check` (6566 pass; было 6573 до правки), `arch:check`, `dmg:check` — зелёные; граф 527 / 881. Повторное ревью не запускалось: error не было, правки сверены оркестратором (grep оценочных слов в коде пуст).

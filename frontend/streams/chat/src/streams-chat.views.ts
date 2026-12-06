@@ -4,6 +4,7 @@ import { StreamCatalogView } from './browse-streams/stream-catalog.view';
 import { StreamNextView } from './choose-next/stream-next.view';
 import { StreamNextChosenView } from './choose-next/stream-next-chosen.view';
 import { StudyOutcomeView } from './choose-next/study-outcome.view';
+import { StudyOutcomeChangedView } from './choose-next/study-outcome-changed.view';
 import { GroupRequestView } from './decide-group-join/group-request.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
@@ -30,6 +31,7 @@ import { StreamCardView } from './view-stream/stream-card.view';
 import { StreamDetailsView } from './view-stream/stream-details.view';
 import { StreamEditView } from './view-stream/stream-edit.view';
 import { StreamLeftView } from './view-stream/stream-left.view';
+import { StreamStudentsView } from './view-stream-students/stream-students.view';
 // gen:imports
 
 /** Представления модуля `streams` в канале `chat`. */
@@ -64,5 +66,7 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   AlumniReviewDueView,
   StreamEditView,
   StreamNextChosenView,
+  StreamStudentsView,
+  StudyOutcomeChangedView,
   // gen:views
 ]);

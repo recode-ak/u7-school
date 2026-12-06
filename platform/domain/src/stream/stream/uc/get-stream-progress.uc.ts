@@ -17,7 +17,7 @@ export const GetStreamProgressUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user', 'guest'],
-  visible: false,
+  visible: true,
   policy: allowAll,
   input: v.object({
     streamId: F.uuid('потока'),

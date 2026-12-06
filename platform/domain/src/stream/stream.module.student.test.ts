@@ -125,12 +125,12 @@ describe('StreamModuleDef — состав', () => {
     expect(GetNextStreamNumberUcDef.visible).toBe(true);
   });
 
-  it('список студентов потока и история шагов открыты гостю и пользователю (spec Р-6, Р-20); обе — чтения; видимы UI станут с экранами (UI-11)', () => {
+  it('список студентов потока виден UI (UI-11) — его читает экран списка; история шагов открыта гостю и пользователю, обе — чтения; история видима UI станет с экраном', () => {
     const { GetStreamProgressUcDef, GetStudentHistoryUcDef } = contract;
     expect(GetStreamProgressUcDef).toMatchObject({
       type: 'query',
       callers: ['user', 'guest'],
-      visible: false,
+      visible: true,
     });
     expect(GetStudentHistoryUcDef).toMatchObject({
       type: 'query',

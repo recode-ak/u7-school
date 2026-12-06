@@ -5,7 +5,7 @@ import {
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import {
   type ProgramFinishedNotificationDef,
-  StreamCardScreenDef,
+  StudyProgressScreenDef,
 } from '@u7-scl/ui';
 import { type EventOf, ok } from 'dmg-core';
 import {
@@ -20,8 +20,8 @@ type Payload = EventOf<typeof StudentEvents.programFinished>['payload'];
 /**
  * Код `programFinished`: название потока и имя студента читаются от имени
  * ментора. Профиля студента нет — данных без имени (представление пишет
- * «Студент»). Ссылка — карточка потока из payload: с неё ментор идёт к
- * студентам и ставит итог.
+ * «Студент»). Ссылка — прогресс студента по записи из payload: оттуда
+ * ментор ставит итог.
  */
 export class ProgramFinishedNotificationCode extends NotificationCode<Note> {
   override async load({ payload, read }: NotificationLoadContext<Note>) {
@@ -43,6 +43,6 @@ export class ProgramFinishedNotificationCode extends NotificationCode<Note> {
 
   override links(_data: unknown, payload: unknown): readonly Address[] {
     const finished = payload as Payload;
-    return [StreamCardScreenDef.at({ streamId: finished.streamId })];
+    return [StudyProgressScreenDef.at({ studentId: finished.studentId })];
   }
 }

@@ -6,6 +6,7 @@ import {
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { NotificationDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StudyProgressScreenDef } from '../../learning/shared/study-progress.screen';
 import {
   INACTIVITY_EXAMPLE,
   LONG_STREAM_TITLE,
@@ -13,19 +14,18 @@ import {
   StreamTitle,
   StudentName,
 } from '../shared/inactivity-data';
-import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 
 /**
  * Ментор потока узнаёт, что студент прошёл программу модуля: все шаги
- * отмечены — пора поставить итог. Ссылка ведёт на карточку потока, откуда
- * ментор открывает список студентов. Получатель — `ListStreamMentorsUcDef`:
+ * отмечены — пора поставить итог. Ссылка ведёт на прогресс этого студента,
+ * откуда ментор ставит итог. Получатель — `ListStreamMentorsUcDef`:
  * ментор у потока один, выход UC — массив из 0–1 элемента.
  */
 export const ProgramFinishedNotificationDef = NotificationDef.define({
   name: 'programFinished',
   label: '🏁 Студент прошёл программу',
   description:
-    'Ментору потока сообщают, что студент прошёл программу модуля, и ведут на карточку потока: поставить итог.',
+    'Ментору потока сообщают, что студент прошёл программу модуля, и ведут на прогресс студента: поставить итог.',
   event: StudentEvents.programFinished,
   recipients: {
     from: 'query',
@@ -38,7 +38,7 @@ export const ProgramFinishedNotificationDef = NotificationDef.define({
     studentName: StudentName,
     streamTitle: StreamTitle,
   }),
-  links: () => [StreamCardScreenDef],
+  links: () => [StudyProgressScreenDef],
   examples: {
     finished: {
       label: 'Программа пройдена',

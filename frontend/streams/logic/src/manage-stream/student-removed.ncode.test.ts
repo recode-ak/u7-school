@@ -11,33 +11,45 @@ import {
 } from '../streams-world.test-kit';
 import { StudentRemovedNotificationCode } from './student-removed.ncode';
 
-// Код уведомления студенту «Ты снят с учёбы»: название потока читается от
-// имени студента. Получателя и пропуск по причине решает
+// Код уведомления студенту о снятии с учёбы: название потока читается от имени
+// студента; причина из payload различает «снял ментор» и «за бездействие»
+// (`byMentor`). Получателя и пропуск по причине решает
 // `listAbandonmentRecipients`. Ссылка — карточка потока из payload.
 
 const STREAM = streamId(1);
 
-const payload = {
+const payloadOf = (cause: 'inactivity' | 'by_mentor') => ({
   studentId: CANDIDATE_RECORD,
   userId: CANDIDATE_USER,
   streamId: STREAM,
   who: 'mentor',
-  cause: 'inactivity',
-} as const;
+  cause,
+});
+
+const payload = payloadOf('inactivity');
 
 const code = new StudentRemovedNotificationCode();
 
 describe('studentRemoved — данные', () => {
-  test('название потока из чтения getStream по streamId', async () => {
-    const stub = new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
+  test.each([
+    ['inactivity', false],
+    ['by_mentor', true],
+  ] as const)(
+    'причина %s: byMentor выводится из payload.cause; название — из getStream по streamId, чтение одно',
+    async (cause, byMentor) => {
+      const stub = new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
 
-    const result = await code.load({ payload, read: stub.read });
+      const result = await code.load({
+        payload: payloadOf(cause),
+        read: stub.read,
+      });
 
-    expect(result).toEqual(ok({ streamTitle: 'Поток 1' }));
-    expect(stub.calls).toEqual([
-      { uc: 'getStream', input: { streamId: STREAM } },
-    ]);
-  });
+      expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1', byMentor }));
+      expect(stub.calls).toEqual([
+        { uc: 'getStream', input: { streamId: STREAM } },
+      ]);
+    },
+  );
 
   test('отказ getStream — отказ загрузки, уведомления нет', async () => {
     const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
@@ -51,8 +63,8 @@ describe('studentRemoved — данные', () => {
 
 describe('studentRemoved — ссылка', () => {
   test('карточка потока из payload', () => {
-    expect(code.links({ streamTitle: 'Поток 1' }, payload)).toEqual([
-      StreamCardScreenDef.at({ streamId: STREAM }),
-    ]);
+    expect(
+      code.links({ streamTitle: 'Поток 1', byMentor: false }, payload),
+    ).toEqual([StreamCardScreenDef.at({ streamId: STREAM })]);
   });
 });

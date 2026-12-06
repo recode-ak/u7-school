@@ -3,6 +3,7 @@ import { ViewProgramStoryDef } from '../../learning/view-program/view-program.st
 import { ReadScopeReviewsStoryDef } from '../../peer-review/read-scope-reviews/read-scope-reviews.story';
 import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
+import { ViewStreamStudentsStoryDef } from '../view-stream-students/view-stream-students.story';
 import { StreamCardScreenDef } from './stream-card.screen';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamEditScreenDef } from './stream-edit.screen';
@@ -10,12 +11,9 @@ import { StreamLeftScreenDef } from './stream-left.screen';
 // gen:imports
 
 /**
- * Карточка потока и его детали. Программа модуля — соседняя сторис
- * `viewProgram` (модуль `learning`). Выходы «Студенты», «Мои потоки» и
- * «Главное меню» принимает мост старого механизма — исходы объявлены здесь. Запись, отзывы потока, «Что дальше?» и уход — переходы:
- * «Записаться» ведёт в сторис записи, «Покинуть учёбу» — на экран прощания
- * этой сторис, отзывы — на `readScopeReviews`, выбор выпускника — на
- * `chooseNext`, программа — на `viewProgram`; потому связи `leads`.
+ * Карточка потока и его детали. Выходы «Мои потоки» и «Главное меню» принимает
+ * мост старого механизма. Студенты, запись, отзывы, «Что дальше?», программа и
+ * уход — переходы в другие сторис (`leads`) или на экран этой.
  */
 export const ViewStreamStoryDef = StoryDef.define({
   name: 'viewStream',
@@ -34,11 +32,6 @@ export const ViewStreamStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {
-    students: {
-      label: 'К студентам',
-      description: 'Человек пошёл смотреть публичный список студентов потока.',
-      exits: [StreamCardScreenDef.exits.students],
-    },
     myStreams: {
       label: 'К моим потокам',
       description: 'Ментор пошёл к списку своих потоков.',
@@ -59,5 +52,6 @@ export const ViewStreamStoryDef = StoryDef.define({
     EnrollInStreamStoryDef,
     ChooseNextStoryDef,
     ViewProgramStoryDef,
+    ViewStreamStudentsStoryDef,
   ],
 });

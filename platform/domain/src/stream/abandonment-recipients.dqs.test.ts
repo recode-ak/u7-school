@@ -29,8 +29,11 @@ describe('AbandonmentRecipientsDqs', () => {
     expect(asking('mentor', 'inactivity')).toEqual([{ userId: STUDENT_USER }]);
   });
 
+  it('mentor + by_mentor — адресат сам студент из входа, как при бездействии', () => {
+    expect(asking('mentor', 'by_mentor')).toEqual([{ userId: STUDENT_USER }]);
+  });
+
   it.each([
-    ['mentor', 'by_mentor'],
     ['self', 'inactivity'],
     ['self', 'by_mentor'],
   ] as const)('%s + %s — сообщать некому', (who, cause) => {

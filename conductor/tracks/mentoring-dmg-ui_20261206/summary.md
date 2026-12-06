@@ -31,8 +31,15 @@
 | Ф2 | ревью | `dmg-reviewer` Opus `high` | ≈190k, 6 мин | blocker 0; major 11 (1 устройство, 10 — дубли тестов) → правка |
 | Ф2 | правка ревью: домен | `dmg-domain-author` Sonnet | ≈44k, 5 мин | `lagReason`, `hasActivity` — с первого круга |
 | Ф2 | правка ревью: UI | `dmg-ui-author` Sonnet | ≈52k, 7 мин | гейт зелёный с первого круга |
+| Ф3 | сверка брифа с кодом | оркестратор Opus | — | + уведомление «итог изменён» (Д-7) в шаги и критерии |
+| Ф3 | red | `dmg-test-designer` Sonnet `high` | ≈265k, 13 мин | 40 red по существу, 6 файлов по импорту |
+| Ф3 | Д-6 + UI + уведомления | `dmg-ui-author` Sonnet | ≈177k, 9 мин | гейт зелёный с первого круга; 2 правки red (NM-01, `visible`) |
+| Ф3 | данные | `dmg-data-keeper` Sonnet | ≈51k, 1 мин | миграции нет |
+| Ф3 | ревью | `dmg-reviewer` Opus | ≈157k, 5 мин | error 0; warning 5 (дубли тестов), 3 вопроса, легенда → канал |
+| Ф3 | правка ревью | `dmg-ui-author` Sonnet | ≈27k, 8 мин | гейт зелёный с первого круга |
 
 Отклонение от плана: брифы Ф2–Ф4 написаны в начале трека (по просьбе Нурболата — вопросы до его ухода); брифы следующих фаз сверяются с кодом в начале фазы. Д-6 перенесён из Ф1 в Ф3 (текст уведомления о снятии причину не различал); добавлены Д-5, Д-7. Ф2: примеры и снимки сделал тот же Sonnet-автор UI, что и экран (flash не звали — снимки шли с «Сохраняемым поведением» студента, `deepseek.md` §2); выбор строки статуса по ревью перенесён из вида в код экрана, причина отставания — аддитивно в домене (`lagReason`, `hasActivity`).
+Ф3: Д-6 (одна ветка DQS по готовому тесту), уведомления, примеры и снимки — тот же Sonnet-автор UI, а не flash: один исполнитель в дереве, один круг; легенда списка по ревью — значки в коде экрана, слова в виде канала (D-100), как строки статуса Ф2.
 
 ## Граф по фазам
 
@@ -41,6 +48,7 @@
 | базовая линия | 512 | 855 | — |
 | Ф1 | 515 | 861 | 2 UC, событие `outcomeChanged`; рёбра агрегатов, ошибок, `emits`, `allowAll` |
 | Ф2 | 518 | 866 | сторис `viewStudentProgress`, экран `studyProgress` во второй сторис, класс состояния `StudyRecordState` |
+| Ф3 | 527 | 881 | сторис `viewStreamStudents`, экран `streamStudents`, уведомление `studyOutcomeChanged`, связи на `getStreamProgress`, прогресс студента и поток; выход `students` карточки удалён |
 
 ## Тесты: удалено (TST-08)
 
@@ -58,3 +66,10 @@
 | Ф2 | `study-progress.scode.test.ts`: `sessions` как есть; отставание ×3; «записи нет» у ментора/гостя; «Поток»/«Меню» ×3 | примеры `withSessions`/`noClosed`; таблица статуса (5 кейсов); отказ для студента; по одному тесту на действие |
 | Ф2 | `learning-bridge-controller.test.ts` «отказ чтения записи: хаб» | тест warn (хаб + код) |
 | Ф2 | e2e `learning-bridge`, `study-hub`: проверки строк статуса и кнопок | тесты кода и вида; сценарии оставлены |
+| Ф3 | `abandonment-recipients.dqs.test.ts` `mentor`+`by_mentor` в «сообщать некому» | отменено (Р-15) → тест «адресат — студент» |
+| Ф3 | `legacy-exits.test.ts` «карточка → students → монитор» | выход отменён переходом → `stream-card.scode.test.ts`, `bridge.const.test.ts` |
+| Ф3 | `open-school-bot.ui-app.test.ts`: схема адреса `streamStudents`, состав `studyOutcomeChanged`, `start`/`leads` `viewStreamStudents` (новые red) | UI-19, UI-06, UI-23/24 в `arch:check`; дерево приложения; e2e и снимки |
+| Ф3 | `stream-students.scode.test.ts` «40-значное имя» (новый red) | `student-row-label.test.ts` |
+| Ф3 | `list-abandonment-recipients.uc.test.ts` `by_mentor` (новый red) | DQS-тест; e2e `streams-inactivity` |
+| Ф3 | `study-outcome-changed.view.test.ts` «три исхода — три текста»; ncode `test.each` по исходам (новые red) | `test.each` вида; один тест ncode (данные + одно чтение) |
+| Ф3 | e2e `streams-catalog` «Назад», «⬅️ К потоку» | переходы `stream-students.scode.test.ts`, e2e `mentor-management` |

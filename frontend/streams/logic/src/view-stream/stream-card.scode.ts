@@ -19,6 +19,7 @@ import {
   StreamLeftScreenDef,
   StreamNextScreenDef,
   StreamProgramScreenDef,
+  StreamStudentsScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -62,9 +63,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     },
     students: {
       done: ({ params }) =>
-        StreamCardScreenDef.exits.students.with({
-          streamId: params.streamId,
-        }),
+        StreamStudentsScreenDef.at({ streamId: params.streamId }),
     },
     reviews: {
       done: ({ params }) =>

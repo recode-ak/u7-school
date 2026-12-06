@@ -23,6 +23,7 @@ import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardFields } from '../shared/stream-data';
+import { StreamStudentsScreenDef } from '../view-stream-students/stream-students.screen';
 import { StreamDetailsScreenDef } from './stream-details.screen';
 import { StreamEditScreenDef } from './stream-edit.screen';
 import { StreamLeftScreenDef } from './stream-left.screen';
@@ -105,6 +106,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       label: '👥 Студенты',
       description: 'Публичный список студентов потока с прогрессом.',
       hint: 'Кто учится в потоке и как продвигается',
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
     },
     reviews: {
       label: '💬 Отзывы',
@@ -187,11 +189,6 @@ export const StreamCardScreenDef = ScreenDef.define({
   },
   catches: [StudentErrors.NOT_STUDYING, StudentErrors.NOT_FOUND],
   exits: {
-    students: {
-      label: 'К студентам',
-      description: 'Человек пошёл смотреть публичный список студентов потока.',
-      data: v.object({ streamId: F.uuid('потока') }),
-    },
     myStreams: {
       label: 'К моим потокам',
       description: 'Ментор пошёл к списку своих потоков.',
