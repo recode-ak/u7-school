@@ -14,7 +14,7 @@ export const StudyStepView = ScreenPresenter.of(StudyStepScreenDef, {
       return kit.message('⚠️ Шаг не найден или недоступен');
     }
     return kit.message(
-      StepCardText.of(data.step).build(),
+      StepCardText.session(data.step).build(),
       ViewRows.of(kit.options).join('session', ['complete', 'end']).options,
     );
   },

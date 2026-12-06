@@ -5,9 +5,8 @@ import { ProgramStepView } from './program-step.view';
 // Статус в шапке карточки шага: «⏸ Остановился здесь» у не учащейся записи на
 // текущем шаге (признак `stopped` из данных экрана) — вид его сам не выводит.
 // Остальные состояния статуса и остальные строки карточки проверены снимками
-// примеров беседы и тестами `StepStatus`. Строка «⏸ Занятие не начато — …»
-// — только на текущем шаге, пока занятия нет (`completion.sessionOpen`
-// ложно); с занятием, на не текущем шаге и у ментора её нет.
+// примеров беседы и тестами `StepStatus`. О занятии шаг программы не пишет:
+// строка «⏸ Занятие не начато» — у шага занятия (`study-step.view.test.ts`).
 
 const step = {
   crumbs: [],
@@ -43,8 +42,8 @@ const NO_SESSION = '⏸ Занятие не начато — чтобы отме
 
 const COMPLETION = '00000000-0000-4000-8000-0000000e0001';
 
-describe('карточка шага — строка «Занятие не начато»', () => {
-  test('текущий шаг, занятия нет: строка после статуса и до тела', () => {
+describe('шаг программы — только материал (P2)', () => {
+  test('текущий шаг без занятия: строки «Занятие не начато» нет', () => {
     const lines = linesOf({
       step: {
         ...step,
@@ -53,35 +52,28 @@ describe('карточка шага — строка «Занятие не на�
       },
     });
 
-    expect(lines).toContain(NO_SESSION);
-    expect(lines.indexOf(NO_SESSION)).toBeGreaterThan(
-      lines.indexOf('Статус: ▶️ В процессе'),
+    expect(lines).not.toContain(NO_SESSION);
+  });
+});
+
+describe('карточка шага — крошки и статус (P1)', () => {
+  /** Текст карточки целиком, с пустыми строками. */
+  const textOf = (data: Record<string, unknown>): string =>
+    PlainText.of(
+      ProgramStepView.render(
+        { data, context: { timeZone: 'Asia/Oral' } } as never,
+        { message: (text: unknown) => text, options: [] } as never,
+      ) as never,
     );
-    expect(lines.indexOf(NO_SESSION)).toBeLessThan(lines.indexOf('Тело шага.'));
+
+  test('корень крошек — «📖 Программа модуля»', () => {
+    expect(textOf({ step }).split('\n')[0]).toBe('📖 Программа модуля');
   });
 
-  test('текущий шаг, занятие идёт: строки нет', () => {
-    const lines = linesOf({
-      step: {
-        ...step,
-        status: 'current',
-        completion: { studentId: COMPLETION, sessionOpen: true },
-      },
-    });
+  test('крошки и «Статус:» разделены пустой строкой', () => {
+    const text = textOf({ step: { ...step, status: 'completed' } });
 
-    expect(lines).not.toContain(NO_SESSION);
-  });
-
-  test('не текущий шаг (completion нет): строки нет', () => {
-    const lines = linesOf({ step: { ...step, status: 'completed' } });
-
-    expect(lines).not.toContain(NO_SESSION);
-  });
-
-  test('ментор (нет статуса и completion): строки нет', () => {
-    const { lessonProgress: _, ...mentor } = step;
-
-    expect(linesOf({ step: mentor })).not.toContain(NO_SESSION);
+    expect(text).toContain(`› Шаг 2/2: Контракт модуля\n\nСтатус:`);
   });
 });
 

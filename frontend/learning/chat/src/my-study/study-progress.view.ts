@@ -34,8 +34,8 @@ const bar = (
 };
 
 /**
- * «Мой прогресс» в беседе (паритет с S06): общий прогресс шагов и проектов,
- * текущий этап (пока программа не пройдена), темп и усидчивость — число
+ * «Мой прогресс» в беседе (паритет с S06): прогресс по модулю — проекты и шаги,
+ * прогресс по текущему проекту (пока программа не пройдена), темп и усидчивость — число
  * занятий, доля закрытых не самим и медиана; отдельной группой — категории
  * с подписями-диапазонами; дата записи по зоне места. Счётчика дней
  * нет: у вида нет часов. Данных нет — одна строка предупреждения:
@@ -49,31 +49,31 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
     const text = new TextBuilder()
       .bold(`📊 Мой прогресс — ${progress.title}`)
       .paragraph()
-      .bold('Общий прогресс:')
+      .bold('Прогресс по модулю:')
+      .line()
+      .bold('📁 Проекты модуля:')
+      .text(
+        ` ${progress.projects.completed} из ${progress.projects.total} пройдено`,
+      )
       .line();
     bar(
       text,
       'Пройдено шагов',
       progress.module.completed,
       progress.module.total,
-    )
-      .line()
-      .bold('📁 Проекты курса:')
-      .text(
-        ` ${progress.projects.completed} из ${progress.projects.total} пройдено`,
-      );
+    );
     const project = progress.currentProject;
     if (project !== undefined) {
       text
         .paragraph()
-        .bold('Текущий этап:')
+        .bold('Прогресс по проекту:')
         .line()
         .bold('📁 Проект:')
         .text(` «${project.title}»`);
       if (progress.currentLesson !== undefined) {
         text.line().bold('📝 Урок:').text(` «${progress.currentLesson.title}»`);
       }
-      bar(text.line(), 'Прогресс по проекту', project.completed, project.total);
+      bar(text.line(), 'Пройдено шагов', project.completed, project.total);
     }
     text.paragraph().bold('Темп и усидчивость:');
     text.line().bold('🗓 Занятий:').text(` ${progress.sessions.count}`);

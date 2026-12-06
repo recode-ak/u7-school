@@ -4,7 +4,6 @@ import {
   ProgramStepScreenDef,
   StreamProgramScreenDef,
   StudyHubScreenDef,
-  StudyStepScreenDef,
 } from '@u7-scl/ui';
 import type { DomainError, Result } from 'dmg-core';
 import {
@@ -19,11 +18,10 @@ import { StepCard, type StepData } from './step-card';
 type Step = typeof ProgramStepScreenDef;
 
 /**
- * Код карточки шага программы — чтение. Данные — общая карточка шага
- * (`StepCard`). Листание и «К уроку» — всем, у кого есть шаг; на текущем шаге
- * живой записи — вход в занятие: «Начать занятие» (`startSession`) или
- * «Продолжить занятие», оба — на этот же шаг в занятии (`studyStep`), где его
- * отмечают.
+ * Код карточки шага программы — только материал. Данные — общая карточка шага
+ * (`StepCard`). Листание и «К уроку» — всем, у кого есть шаг, на текущем — так
+ * же; в занятие отсюда не ведут — оно в «Моей учёбе». «🎓 Моя учёба» — когда
+ * текущего шага живой записи нет (пройдено, закрыто, остановился).
  *
  * @see ./program-step.scode.test.ts
  */
@@ -64,14 +62,6 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
         });
       },
     },
-    begin: {
-      command: ({ params, data }) =>
-        StepCard.sessionInput(params, data, 'programStep'),
-      done: ({ params }) => StudyStepScreenDef.at(params),
-    },
-    resume: {
-      done: ({ params }) => StudyStepScreenDef.at(params),
-    },
     toLesson: {
       done: ({ params }) =>
         ProgramLessonScreenDef.at({
@@ -95,10 +85,6 @@ export class ProgramStepScreenCode extends ScreenCode<Step, LearningSubject> {
     prev: ({ data }) => Visible.when(data.step?.place.prevId !== undefined),
     next: ({ data }) => Visible.when(data.step?.place.nextId !== undefined),
     toCurrent: ({ data }) => Visible.when(data.currentStep !== undefined),
-    begin: ({ data }) =>
-      Visible.when(data.step?.completion?.sessionOpen === false),
-    resume: ({ data }) =>
-      Visible.when(data.step?.completion?.sessionOpen === true),
     toLesson: ({ data }) => Visible.when(data.step !== undefined),
     toStudy: ({ data }) =>
       Visible.when(

@@ -10,18 +10,31 @@ import { StepStatus } from './step-status';
 /** Карточка шага из данных — общая у шага программы и шага занятия. */
 type Card = NonNullable<DataOf<typeof ProgramStepScreenDef>['step']>;
 
+/** Корень крошек шага занятия: здесь проходят учёбу, а не читают программу. */
+const SESSION_ROOT = '🎓 Занятие';
+
 /**
- * Текст карточки шага в беседе — один на шаг программы и шаг занятия:
+ * Текст карточки шага в беседе — общий у шага программы и шага занятия:
  * крошки до урока, шаг с местом в уроке и тело — текст с разметкой, блок кода
- * или «📎 имя файла». Студенту между крошками и телом — статус шага, полоса
- * урока и строка «занятие не начато» под ними (пока занятия нет); у ментора и
- * гостя их нет. Тело обрезается по лимиту канала с пометкой в конце (CH-01).
+ * или «📎 имя файла». Студенту абзацем после крошек — статус шага и полоса
+ * урока; у ментора и гостя их нет. Шаг программы — только материал; шаг
+ * занятия — свой корень крошек «🎓 Занятие» и строка «занятие не начато»
+ * (пока занятия нет). Тело обрезается по лимиту канала с пометкой (CH-01).
  */
 export class StepCardText {
-  private constructor(private readonly step: Card) {}
+  private constructor(
+    private readonly step: Card,
+    private readonly inSession: boolean,
+  ) {}
 
-  static of(step: Card): StepCardText {
-    return new StepCardText(step);
+  /** Шаг программы — чтение материала, о занятии ни слова. */
+  static program(step: Card): StepCardText {
+    return new StepCardText(step, false);
+  }
+
+  /** Шаг занятия — прохождение: корень «🎓 Занятие», состояние занятия. */
+  static session(step: Card): StepCardText {
+    return new StepCardText(step, true);
   }
 
   /** Строит текст карточки. */
@@ -30,10 +43,11 @@ export class StepCardText {
     const text = ProgramCrumbs.of(
       { level: 'step', title: step.title, position: step.place.position },
       step.crumbs,
+      this.inSession ? SESSION_ROOT : undefined,
     ).write(new TextBuilder());
     if (step.status !== undefined) {
       text
-        .line()
+        .paragraph()
         .bold('Статус:')
         .text(` ${StepStatus.of(step.status, step.stopped).text}`);
     }
@@ -46,7 +60,7 @@ export class StepCardText {
         );
     }
     const completion = step.completion;
-    if (completion !== undefined && !completion.sessionOpen) {
+    if (this.inSession && completion !== undefined && !completion.sessionOpen) {
       text.paragraph().text(SessionTexts.noSessionOnStep);
     }
     const body = StepBody.of(step.body);

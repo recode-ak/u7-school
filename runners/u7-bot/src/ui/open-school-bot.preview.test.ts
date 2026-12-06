@@ -234,8 +234,7 @@ describe('снимки примеров экранов набора', () => {
     [ProgramLessonScreenDef, 'student'],
     [ProgramLessonScreenDef, 'guest'],
     [ProgramStepScreenDef, 'mentor'],
-    [ProgramStepScreenDef, 'studentInSession'],
-    [ProgramStepScreenDef, 'studentNoSession'],
+    [ProgramStepScreenDef, 'student'],
     [ProgramStepScreenDef, 'completed'],
     [ProgramStepScreenDef, 'finished'],
     [ProgramStepScreenDef, 'stopped'],
@@ -837,8 +836,7 @@ const PROGRAM_CASES: readonly [AnyScreenDef, string][] = [
   [ProgramLessonScreenDef, 'student'],
   [ProgramLessonScreenDef, 'guest'],
   [ProgramStepScreenDef, 'mentor'],
-  [ProgramStepScreenDef, 'studentInSession'],
-  [ProgramStepScreenDef, 'studentNoSession'],
+  [ProgramStepScreenDef, 'student'],
   [ProgramStepScreenDef, 'completed'],
   [ProgramStepScreenDef, 'finished'],
   [ProgramStepScreenDef, 'closed'],
@@ -929,7 +927,7 @@ describe('«Вы записаны» — представление', () => {
 const stepLines = (messages: readonly ViewMessage[]) =>
   programText(messages).split('\n');
 
-/** Строки после крошек: статус, полоса урока, пустая строка, тело. */
+/** Строки после крошек: пустая строка, статус, полоса урока, пустая строка, тело. */
 const afterCrumbs = (messages: readonly ViewMessage[]) => {
   const lines = stepLines(messages);
   return lines.slice(lines.findIndex((line) => line.startsWith('› Шаг ')) + 1);
@@ -939,18 +937,18 @@ const BAR_LINE = /^📊 Прогресс урока: \[[█░]{10}\] \d+\/\d+$/
 
 describe('карточка шага — статус и полоса урока у студента', () => {
   test.each([
-    ['studentInSession', '▶️ В процессе'],
-    ['studentNoSession', '▶️ В процессе'],
+    ['student', '▶️ В процессе'],
     ['completed', '✅ Пройден'],
     ['finished', '✅ Пройден'],
     ['closed', '✅ Пройден'],
   ])(
-    'пример %s: сразу после крошек — строка статуса «%s», строка полосы и пустая строка перед телом',
+    'пример %s: абзацем после крошек — строка статуса «%s», строка полосы и пустая строка перед телом',
     async (example, status) => {
-      const [statusLine, barLine, blank] = afterCrumbs(
+      const [gap, statusLine, barLine, blank] = afterCrumbs(
         await composed(ProgramStepScreenDef, example),
       );
 
+      expect(gap).toBe('');
       expect(statusLine).toBe(`Статус: ${status}`);
       expect(barLine).toMatch(BAR_LINE);
       expect(blank).toBe('');
@@ -961,7 +959,7 @@ describe('карточка шага — статус и полоса урока 
     'пример %s: худший случай длины — с шапкой студента (статус и полоса), одно сообщение в пределах 4096',
     async (example) => {
       const messages = await composed(ProgramStepScreenDef, example);
-      const [statusLine, barLine] = afterCrumbs(messages);
+      const [, statusLine, barLine] = afterCrumbs(messages);
 
       expect(statusLine).toMatch(/^Статус: (✅ Пройден|▶️ В процессе)$/);
       expect(barLine).toMatch(BAR_LINE);
@@ -980,31 +978,27 @@ describe('карточка шага — статус и полоса урока 
   });
 
   test('данные студента: текст целиком — крошки, статус, полоса «Прогресс урока», тело', async () => {
-    const messages = await composedWith(
-      ProgramStepScreenDef,
-      'studentInSession',
-      {
-        step: {
-          crumbs: [
-            {
-              level: 'project',
-              title: 'Основы',
-              position: { index: 0, total: 2 },
-            },
-            {
-              level: 'lesson',
-              title: 'Переменные',
-              position: { index: 0, total: 2 },
-            },
-          ],
-          title: 'Объявление',
-          place: { position: { index: 1, total: 3 } },
-          body: { kind: 'text', text: 'Тело шага.' },
-          status: 'current',
-          lessonProgress: { completed: 1, total: 3 },
-        },
+    const messages = await composedWith(ProgramStepScreenDef, 'student', {
+      step: {
+        crumbs: [
+          {
+            level: 'project',
+            title: 'Основы',
+            position: { index: 0, total: 2 },
+          },
+          {
+            level: 'lesson',
+            title: 'Переменные',
+            position: { index: 0, total: 2 },
+          },
+        ],
+        title: 'Объявление',
+        place: { position: { index: 1, total: 3 } },
+        body: { kind: 'text', text: 'Тело шага.' },
+        status: 'current',
+        lessonProgress: { completed: 1, total: 3 },
       },
-    );
+    });
 
     expect(programText(messages)).toBe(
       [
@@ -1012,6 +1006,7 @@ describe('карточка шага — статус и полоса урока 
         '› Проект 1/2: Основы',
         '› Урок 1/2: Переменные',
         '› Шаг 2/3: Объявление',
+        '',
         'Статус: ▶️ В процессе',
         '📊 Прогресс урока: [███░░░░░░░] 1/3',
         '',

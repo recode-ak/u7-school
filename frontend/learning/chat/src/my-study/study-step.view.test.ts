@@ -1,36 +1,41 @@
 import { describe, expect, test } from 'bun:test';
 import { StudyStepScreenDef } from '@u7-scl/ui';
 import { PlainText } from 'dmg-ui/chat-ui';
-import { ProgramStepView } from '../shared/program-step.view';
 import { StudyStepView } from './study-step.view';
 
-// Шаг занятия в беседе: текст карточки — тот же, что у шага программы
+// Шаг занятия в беседе: текст карточки — общий с шагом программы
 // (`StepCardText`), строки карточки проверены там и снимками примеров. Здесь —
-// что текст совпадает; тексты отказов «Выполнено» — в снимках беседы.
+// чем шаг занятия отличается: корень крошек «🎓 Занятие» и строка «Занятие не
+// начато» на текущем шаге без занятия; тексты отказов «Выполнено» — в снимках
+// беседы.
 
-/** Вывод вида с подставным набором показа: сообщение — то, что дал вид. */
-const render = (
-  view: typeof StudyStepView | typeof ProgramStepView,
-  data: unknown,
-): unknown =>
-  view.render(
-    { data, context: { timeZone: 'Asia/Oral' } } as never,
-    { message: (text: unknown) => text, options: [] } as never,
+const NO_SESSION = '⏸ Занятие не начато — чтобы отметить шаг, начни занятие';
+
+/** Текст вида по данным экрана: набор показа подставной. */
+const textOf = (data: unknown): string =>
+  PlainText.of(
+    StudyStepView.render(
+      { data, context: { timeZone: 'Asia/Oral' } } as never,
+      { message: (text: unknown) => text, options: [] } as never,
+    ) as never,
   );
 
-describe('шаг занятия — текст', () => {
-  test('пример noSession: текст как у шага программы с теми же данными', () => {
-    const data = StudyStepScreenDef.examples.noSession?.data;
+const examples: Record<string, { data?: unknown }> =
+  StudyStepScreenDef.examples;
 
-    expect(render(StudyStepView, data)).toEqual(render(ProgramStepView, data));
+describe('шаг занятия — текст', () => {
+  test('корень крошек — «🎓 Занятие», а не «Программа модуля» (P1)', () => {
+    const text = textOf(examples.inSession?.data);
+
+    expect(text.split('\n')[0]).toBe('🎓 Занятие');
+    expect(text).not.toContain('Программа модуля');
   });
 
   test('пример noSession: строка «Занятие не начато» с подсказкой начать', () => {
-    const examples: Record<string, { data?: unknown }> =
-      StudyStepScreenDef.examples;
+    expect(textOf(examples.noSession?.data)).toContain(NO_SESSION);
+  });
 
-    expect(
-      PlainText.of(render(StudyStepView, examples.noSession?.data) as never),
-    ).toContain('⏸ Занятие не начато — чтобы отметить шаг, начни занятие');
+  test('занятие идёт: строки «Занятие не начато» нет', () => {
+    expect(textOf(examples.inSession?.data)).not.toContain(NO_SESSION);
   });
 });

@@ -165,7 +165,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
       'learning/progress',
     ));
 
-    expect(andrey.last().text).toContain('Общий прогресс');
+    expect(andrey.last().text).toContain('Прогресс по модулю');
   });
 
   test('learning:progress:progress:<поток> (Гость) — «только студенту потока»: отказывает сам экран, не мост', async () => {
