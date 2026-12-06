@@ -60,11 +60,11 @@
 
 **Приёмка:** `stream-form.ts` удалён; в `platform/ui/src/streams` нет `fieldHint` и ручных `v.title` / `v.examples` у полей UC; снимки превью совпадают или расхождения объяснены построчно; гейт зелёный. Закрывает ФР-11, ФР-12 (поток).
 
-## Фаза 4: u7-school — форма отзыва
+## Фаза 4: u7-school — форма отзыва [checkpoint: a6c3c81c1]
 
 - [x] Task: Срез (оркестратор, по образцу Ф3) — смысл и сообщение проверки текста отзыва в `ReviewState` и входе `CreateReview`; форма `write` экрана `review-input` через `fields`; удалить `fieldHint`; реализация — flash — `dee7d7550`; [бриф](./slices/f4-u7-review-meaning.md); В-1 (Нурболат): `F.sensitive` текста оставить — форма на своём `input` со схемой домена, не `fields` (иначе замечания маскируются); `DISC-UI-31` `dmg-ui` `5381ac3`
 - [x] Task: Ревью (`dmg-reviewer` Opus); гейт — `dee7d7550` (срез и правки по ревью: D2 удалён как тавтология); check 6306 pass, граф 512/855, снимки не тронуты
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: u7-school — форма отзыва' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: u7-school — форма отзыва' (Protocol in workflow.md)
 
 **Приёмка:** `grep -r fieldHint platform/ui/src` пусто; снимок формы отзыва совпадает; 15 ключей строк не тронуты; гейт зелёный. Закрывает ФР-11, ФР-12 (отзыв), критерий 3.
 
