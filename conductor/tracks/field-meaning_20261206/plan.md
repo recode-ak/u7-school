@@ -49,14 +49,14 @@
 
 **Приёмка:** `check` и `smoke` `dmg-ui` зелёные; в `packages/` и `docs/` нет `fieldHint`; пример использует форму из UC; решение `D-UI` записано, тег `v0.19.0`. Закрывает ФР-7…ФР-10, критерий 2.
 
-## Фаза 3: u7-school — домен потока и 4 формы потока (эталон)
+## Фаза 3: u7-school — домен потока и 4 формы потока (эталон) [checkpoint: f24d509a2]
 
 - [x] Task: Подъём пакетов по [platform-edit.md](../../architecture/platform-edit.md) — `dmg-core#v0.13.0`, `dmg-ui#v0.19.0`, `@valibot/to-json-schema ^1.8.0` (запись в `tech-stack.md`), `bun install`, `dmg:sync`, `agents:sync`; `check` зелёный; граф: появились `hint` и `sensitive` во входах UC, UI-26 видит чувствительные поля — новые нарушения разобрать — граф 512/855 (как база), нарушений нет; `check` 6291 pass; `fieldHint` (удалён в 0.19.0) в 3 файлах заменён мостом `F.meaning(схема, { hint })` до задач Ф3/Ф4 — `55a5852`
 - [x] Task: Бриф Ф3 (`dmg-tech-lead`) — тексты `entries` `StreamState` (до `transform`), уточнения входов `CreateStream`, `EditStream` (место и кодовое слово: «пусто — убрать»), сообщения проверок в домене, формы `streamCreate`, `streamEdit` ×2, `streamEnroll` через `fields`, `startDate` по зоне школы (ФР-9), `key` → `enrollmentKey` в `frontend/streams/logic`; приёмка — Opus — [бриф](./slices/f3-u7-stream-meaning.md); В-1 (подсказки правки «Пусто — убрать …») — вариант А оркестратором
 - [x] Task: Red (`dmg-test-designer`) — смысл полей потока и уточнения входов; сообщения проверок входа UC; снимки превью четырёх форм не меняются — 55 red по существу (D1–D4, F1–F2), тесты — в коммите реализации
 - [x] Task: Реализация — домен (`dmg-domain-author` Opus): смысл и сообщения в `entries` и входах UC; формы (`dmg-ui-author` flash): `fields`, правки поверх домена, `scode` и тесты, удаление `stream-form.ts` и ручных `v.title` / `v.examples` / `fieldHint` — `e36133709`
 - [x] Task: Ревью (`dmg-reviewer` Opus); гейт — `e36133709` (срез, правки по ревью); check 6304 pass, граф 512/855, снимки не тронуты
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: u7-school — домен потока и 4 формы потока (эталон)' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: u7-school — домен потока и 4 формы потока (эталон)' (Protocol in workflow.md)
 
 **Приёмка:** `stream-form.ts` удалён; в `platform/ui/src/streams` нет `fieldHint` и ручных `v.title` / `v.examples` у полей UC; снимки превью совпадают или расхождения объяснены построчно; гейт зелёный. Закрывает ФР-11, ФР-12 (поток).
 
