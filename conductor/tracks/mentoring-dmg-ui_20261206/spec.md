@@ -52,7 +52,7 @@
 - **ФР-6. Уведомление** — Р-10.
 - **ФР-7. Мост** — Р-11, `/link` на экранах хаба.
 - **ФР-8. Удаление:**
-  - код: `controllers/mentor/**` с `ui-spec.md` (D-80), `controllers/shared/student-rows.ts`, `core/stream-dispatch.types.ts`, `bridge/mentor-stream-codes.ts` (перевод кодов — в мост-контроллер `mentor`), `Routes.mentor`, выходы `students`/`myStreams` экранов `StreamCardScreenDef`, `StreamModulePickScreenDef`, `StreamCreateScreenDef` в старый механизм (`bridge.const.ts`), `monitorPath` моста `stream`, поле `mentorController` в `create-ui-app.ts`;
+  - код: `controllers/mentor/**` с `ui-spec.md` (D-80), `controllers/shared/student-rows.ts`, `core/stream-dispatch.types.ts`, `bridge/mentor-stream-codes.ts` (перевод кодов — в мост-контроллер `mentor`), мёртвый код C-DEBT-69 (`controllers/shared/status-mark.ts`, `buttons.backToSchool`), `Routes.mentor`, выходы `students`/`myStreams` экранов `StreamCardScreenDef`, `StreamModulePickScreenDef`, `StreamCreateScreenDef` в старый механизм (`bridge.const.ts`), `monitorPath` моста `stream`, поле `mentorController` в `create-ui-app.ts`;
   - тесты: по TST-08 («что защищал → где покрыто»);
   - отчёт: каждое удаление — строкой в `summary.md`.
 - **ФР-9. Примеры и снимки** у каждого экрана и уведомления.

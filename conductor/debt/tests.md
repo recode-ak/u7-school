@@ -30,7 +30,7 @@
 - **Файлы:** `runners/u7-bot/src/ui/telegram-guests.test.ts` (`TelegramGuests`), `runners/u7-bot/src/ensure-registered.test.ts` (`ensureRegisteredGuest`); сценарий «незнакомый зарегистрирован до приёма» в `runners/u7-bot/src/ui/open-school-bot-story.test.ts` — тот же путь уровнем сборки.
 - **Дублирует:** правила регистрации (личный чат, не бот, имя по умолчанию «друг», ник, `TELEGRAM_ID_TAKEN` — успех) живут в двух местах на время перехода бота на `dmg-ui`, тесты повторяют друг друга.
 - **Решение:** при удалении старой регистрации (`ensure-registered.ts`) удалить её тест; сценарий сборки оставить, если `telegram-guests.test.ts` покрывает правила, иначе — наоборот.
-- **Триггер:** переход последнего контроллера на `dmg-ui` (погашение долга моста).
+- **Погашает:** трек «Главное меню и `/start` на `dmg-ui`» ([main-menu-dmg-ui.md](../roadmap/main-menu-dmg-ui.md), Нурболат, 2026-12-06)
 
 ### T-DEBT-17: «`dialogOf` сессию не создаёт» — проверка приватного поля
 - **Файлы:** `runners/u7-bot/src/infra/bot-transport.test.ts` — тест «dialogOf — … чужую сессию не создаёт» читает приватные `sessions` приведением типа.
@@ -42,7 +42,7 @@
 - **Файлы:** `runners/u7-bot/tests/helpers/legacy-school-hub.ts` и её потребители — `tests/e2e/{main-menu,transport}.e2e.test.ts`, `tests/helpers/test-bot-transport.test.ts`.
 - **Дублирует:** не дубль — тестам старого транспорта нужен «второй диалог», а настоящая школа идёт через мост и беседу `dmg-ui`, которых на `TestBotTransport` нет; путь «Школа → Потоки» ушёл с кнопкой (Ф7 трека `streams-dmg-ui`).
 - **Решение:** удалить заглушку со старым механизмом; сценарии потоков уже переехали на `dmg-ui` (`streams-group`, `streams-*` e2e), оставшиеся (`main-menu`, `transport`) — сценарии старого механизма и уходят вместе с мостом.
-- **Триггер:** погашение долга моста C-DEBT-58 (переход последнего контроллера на `dmg-ui`).
+- **Погашает:** трек «Главное меню и `/start` на `dmg-ui`» ([main-menu-dmg-ui.md](../roadmap/main-menu-dmg-ui.md), Нурболат, 2026-12-06)
 
 ### T-DEBT-19: сообщество школы — один сценарий на двух уровнях
 - **Файлы:** `runners/u7-bot/src/bridge/transition-bridge.community.test.ts` (роли при вступлении, выходе, добавлении бота; группа студентов → ментору) ↔ `runners/u7-bot/src/ui/open-school-bot-community.test.ts` (R4; прежнее имя — `open-school-community-story.test.ts`) и `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts` («группа студентов: вступление и уход»; было `P4-63` в `group-events.e2e.test.ts` — удалён в Ф6 трека `streams-dmg-ui`); `runners/u7-bot/src/ui/telegram-guests.community.test.ts` («личный чат при заданной группе») ↔ `runners/u7-bot/src/ui/telegram-guests.test.ts` (рядом — `telegram-guests.student-group.test.ts`, Ф6).

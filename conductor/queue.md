@@ -31,6 +31,7 @@
 13а. ~~Трек «Дискуссионное и отложенное»~~ — журнал разобран 2026-12-05 ([deferred-features.md](./roadmap/deferred-features.md)): учёт учебного времени — трек `study-time` (2026-12-05), выкачен в 0.10.0 2026-12-06, [итог](./archive/study-time_20261205/summary.md); несколько курсов — после `mentor`
 14. ~~Смысл поля в `dmg-core`, показ — в `dmg-ui`~~ — трек `field-meaning` завершён 2026-12-06, [итог](./archive/field-meaning_20261206/summary.md); `dmg-core` `v0.13.0` (D-119, DOM-20), `dmg-ui` `v0.19.0` (D-UI-151)
 15. Контроллер `mentor` — трек `mentoring-dmg-ui` создан 2026-12-06, [план](./tracks/mentoring-dmg-ui_20261206/plan.md); модуль UI `mentoring` (хаб ментора), меню и `/start` — отдельный кандидат ([main-menu-dmg-ui.md](./roadmap/main-menu-dmg-ui.md))
+15а. Главное меню и `/start` на `dmg-ui` — [заготовка](./roadmap/main-menu-dmg-ui.md); после `mentoring`, до анкеты (Нурболат, 2026-12-06); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
 16. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
 17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`runners/u7-bot/src/legacy-ui`, D-OS-5) и перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
 
