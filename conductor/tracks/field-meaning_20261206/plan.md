@@ -26,7 +26,7 @@
 
 Репо `~/dev/tools/dmg/dmg-core`, тег `v0.13.0`.
 
-- [~] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); пакеты: `check`/`e2e` `dmg-core`, `check`/`smoke` `dmg-ui`; версии `dmg-core` `0.12.0`, `dmg-ui` `0.18.0`, `@valibot/to-json-schema` по репо; числа — в `summary.md`
+- [x] Task: Базовая линия — u7-school: `bun run check`, `CI=true bun test`, `bun run graph` (узлы, рёбра); пакеты: `check`/`e2e` `dmg-core`, `check`/`smoke` `dmg-ui`; версии `dmg-core` `0.12.0`, `dmg-ui` `0.18.0`, `@valibot/to-json-schema` по репо; числа — в `summary.md` `7be1bd4`
 - [ ] Task: Бриф Ф1 (`dmg-tech-lead`) — форма API: `F.*(label, meaning)` и метка для любой схемы; класс чтения смысла (два слоя обёртки, вложенные `pipe`, внешний слой побеждает); уточнение во входе UC; ключи `title` / `hint` / `examples`, уточнение примера отдельным ключом; `F.sensitive`/`F.secret` с примером — ошибка определения; правило текстов `DOM-NN`; новое решение `D-NN` пакета; тесты, закрепляющие состав `F`, экспорты и JSON Schema входов; приёмка — Opus
 - [ ] Task: Red (`dmg-test-designer`) — смысл задаётся в `F.*` и меткой; переживает `v.pick`, `v.optional`, `v.nullish`, перенос во вход UC; уточнение во входе UC побеждает; чтение в простые данные; JSON Schema содержит `title`, `hint`, `examples`; метка до `transform` видна, после — нет (поведение зафиксировано); `F.sensitive` + пример — отказ
 - [ ] Task: Реализация (`dmg-domain-author` Opus) — класс чтения, `F.*` и метка, уточнение входа, проверка примера у чувствительного поля; подъём `@valibot/to-json-schema` до `^1.8.0`
