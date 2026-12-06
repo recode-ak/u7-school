@@ -1,5 +1,5 @@
 import { F } from 'dmg-core';
-import { fieldHint, fieldLong } from 'dmg-ui';
+import { fieldLong } from 'dmg-ui';
 import * as v from 'valibot';
 
 // Поля формы потока, общие для мастера «Новый поток» и правки на карточке:
@@ -10,27 +10,31 @@ import * as v from 'valibot';
 // пределов (UI-26).
 
 /** Название потока; в мастере по умолчанию — «{модуль} - {номер}». */
-export const STREAM_TITLE_SCHEMA = v.pipe(
-  v.string(),
-  v.nonEmpty('Название не может быть пустым'),
-  v.title('Название потока'),
-  fieldHint('Так поток увидят студенты в каталоге'),
-  v.examples(['Fullstack JavaScript — зима']),
-  v.description('Название потока'),
+export const STREAM_TITLE_SCHEMA = F.meaning(
+  v.pipe(
+    v.string(),
+    v.nonEmpty('Название не может быть пустым'),
+    v.title('Название потока'),
+    v.examples(['Fullstack JavaScript — зима']),
+    v.description('Название потока'),
+  ),
+  { hint: 'Так поток увидят студенты в каталоге' },
 );
 
 /**
  * Старт потока — дата и время первого занятия; формат и зону ввода
  * показывает форма канала.
  */
-export const STREAM_START_SCHEMA = v.pipe(
-  v.string(),
-  // biome-ignore lint/plugin: DOM-12: поле формы вида «дата и время» — ввод человека по зоне места; в число момент переводит код экрана
-  v.isoTimestamp('Дата и время старта: формат ДД.ММ.ГГГГ ЧЧ:ММ'),
-  v.title('Дата и время старта'),
-  fieldHint('Когда первое занятие — по времени школы'),
-  v.examples(['05.12.2026 19:00']),
-  v.description('Момент старта потока: дата и время первого занятия'),
+export const STREAM_START_SCHEMA = F.meaning(
+  v.pipe(
+    v.string(),
+    // biome-ignore lint/plugin: DOM-12: поле формы вида «дата и время» — ввод человека по зоне места; в число момент переводит код экрана
+    v.isoTimestamp('Дата и время старта: формат ДД.ММ.ГГГГ ЧЧ:ММ'),
+    v.title('Дата и время старта'),
+    v.examples(['05.12.2026 19:00']),
+    v.description('Момент старта потока: дата и время первого занятия'),
+  ),
+  { hint: 'Когда первое занятие — по времени школы' },
 );
 
 /** Подсказка места: что писать и где его увидят. */
@@ -38,21 +42,25 @@ const VENUE_HINT =
   'Адрес или ссылка на встречу. Увидят студенты при записи и в теме потока';
 
 /** Место встречи в мастере: необязательное. */
-export const STREAM_VENUE_SCHEMA = v.pipe(
-  v.optional(v.string()),
-  v.title('Место'),
-  fieldHint(VENUE_HINT),
-  v.examples(['ул. Щукина, 5']),
-  v.description('Место встречи потока: адрес или ссылка; пусто — не указано'),
+export const STREAM_VENUE_SCHEMA = F.meaning(
+  v.pipe(
+    v.optional(v.string()),
+    v.title('Место'),
+    v.examples(['ул. Щукина, 5']),
+    v.description('Место встречи потока: адрес или ссылка; пусто — не указано'),
+  ),
+  { hint: VENUE_HINT },
 );
 
 /** Место встречи в правке: `null` («Очистить») убирает место. */
-export const STREAM_VENUE_EDIT_SCHEMA = v.pipe(
-  v.nullish(v.string()),
-  v.title('Место'),
-  fieldHint(VENUE_HINT),
-  v.examples(['ул. Щукина, 5']),
-  v.description('Место встречи потока: адрес или ссылка; пусто — не указано'),
+export const STREAM_VENUE_EDIT_SCHEMA = F.meaning(
+  v.pipe(
+    v.nullish(v.string()),
+    v.title('Место'),
+    v.examples(['ул. Щукина, 5']),
+    v.description('Место встречи потока: адрес или ссылка; пусто — не указано'),
+  ),
+  { hint: VENUE_HINT },
 );
 
 /** Подсказка слова набора: кто его увидит и что значит пусто. */
@@ -60,39 +68,47 @@ const KEY_HINT =
   'Слово увидят менторы и организаторы школы на карточке потока. Пусто — запись без слова';
 
 /** Кодовое слово в мастере: необязательное. */
-export const STREAM_KEY_SCHEMA = v.pipe(
-  v.optional(F.sensitive(v.string())),
-  v.title('Кодовое слово'),
-  fieldHint(KEY_HINT),
-  v.description('Кодовое слово набора; пусто — свободная запись'),
+export const STREAM_KEY_SCHEMA = F.meaning(
+  v.pipe(
+    v.optional(F.sensitive(v.string())),
+    v.title('Кодовое слово'),
+    v.description('Кодовое слово набора; пусто — свободная запись'),
+  ),
+  { hint: KEY_HINT },
 );
 
 /** Кодовое слово в правке: `null` («Очистить») убирает слово. */
-export const STREAM_KEY_EDIT_SCHEMA = v.pipe(
-  v.nullish(F.sensitive(v.string())),
-  v.title('Кодовое слово'),
-  fieldHint(KEY_HINT),
-  v.description('Кодовое слово набора; пусто — свободная запись'),
+export const STREAM_KEY_EDIT_SCHEMA = F.meaning(
+  v.pipe(
+    v.nullish(F.sensitive(v.string())),
+    v.title('Кодовое слово'),
+    v.description('Кодовое слово набора; пусто — свободная запись'),
+  ),
+  { hint: KEY_HINT },
 );
 
 /** Описание потока в правке: непустое. */
-export const STREAM_DESCRIPTION_SCHEMA = v.pipe(
-  v.string(),
-  v.nonEmpty('Описание не может быть пустым'),
-  v.title('Описание'),
-  fieldHint('О чём поток и что в нём происходит'),
-  fieldLong(),
-  v.description('Описание потока'),
+export const STREAM_DESCRIPTION_SCHEMA = F.meaning(
+  v.pipe(
+    v.string(),
+    v.nonEmpty('Описание не может быть пустым'),
+    v.title('Описание'),
+    fieldLong(),
+    v.description('Описание потока'),
+  ),
+  { hint: 'О чём поток и что в нём происходит' },
 );
 
 /** Необязательный текст потока в правке: `null` очищает. */
 const optionalText = (title: string, hint: string, description: string) =>
-  v.pipe(
-    v.nullish(v.string()),
-    v.title(title),
-    fieldHint(hint),
-    fieldLong(),
-    v.description(description),
+  F.meaning(
+    v.pipe(
+      v.nullish(v.string()),
+      v.title(title),
+      fieldLong(),
+      v.description(description),
+    ),
+    { hint: hint },
   );
 
 /** Цель обучения. */

@@ -6,7 +6,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
-import { type AnyScreenDef, fieldHint, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ENROLL_EXAMPLE, StreamEnrollFields } from '../shared/enroll-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
@@ -45,13 +45,15 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [StreamEnrolledScreenDef],
       input: v.object({
         key: F.secret(
-          v.pipe(
-            v.string(),
-            v.title('Кодовое слово'),
-            fieldHint('Слово выдаёт ментор потока — символ в символ'),
-            v.description(
-              'Кодовое слово набора: домен сравнивает его строго, без обрезки пробелов и смены регистра',
+          F.meaning(
+            v.pipe(
+              v.string(),
+              v.title('Кодовое слово'),
+              v.description(
+                'Кодовое слово набора: домен сравнивает его строго, без обрезки пробелов и смены регистра',
+              ),
             ),
+            { hint: 'Слово выдаёт ментор потока — символ в символ' },
           ),
         ),
       }),

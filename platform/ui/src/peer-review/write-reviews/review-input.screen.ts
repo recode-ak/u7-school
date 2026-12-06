@@ -14,7 +14,7 @@ import {
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
-import { type AnyScreenDef, fieldHint, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ReviewRecipientRole } from '../shared/review-data';
 import {
@@ -104,19 +104,21 @@ export const ReviewInputScreenDef = ScreenDef.define({
       uc: CreateReviewUcDef,
       input: v.object({
         // Маска oplog — на входе UC `createReview`; метка `F.sensitive` здесь спрятала бы от человека текст замечания схемы.
-        text: v.pipe(
-          v.string(),
-          v.minLength(
-            REVIEW_TEXT_MIN_LENGTH,
-            `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
+        text: F.meaning(
+          v.pipe(
+            v.string(),
+            v.minLength(
+              REVIEW_TEXT_MIN_LENGTH,
+              `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
+            ),
+            v.maxLength(
+              REVIEW_TEXT_MAX_LENGTH,
+              `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
+            ),
+            v.title('Отзыв'),
+            v.description('Текст отзыва'),
           ),
-          v.maxLength(
-            REVIEW_TEXT_MAX_LENGTH,
-            `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
-          ),
-          v.title('Отзыв'),
-          fieldHint('Конкретно: что помогло, что можно улучшить'),
-          v.description('Текст отзыва'),
+          { hint: 'Конкретно: что помогло, что можно улучшить' },
         ),
       }),
     },
