@@ -7,6 +7,17 @@
 
 `gen ui-module mentoring` при разведке запретил классификатор — автор запускает его сам (dry-run → `--write`); состав файлов ниже — по образцу `learning` и `naming.md`.
 
+## Сверка с кодом после Ф3 (оркестратор, 2026-12-07)
+
+Бриф в силе; уточнения по факту Ф2–Ф3:
+
+1. **`studyProgress`** (`platform/ui/src/learning/shared/study-progress.screen.ts`): действия `result`/`history` — выходы с данными `{ studentId }`, `primary: 'result'`; описания действий и пример `mentorLeft` ещё говорят «только ментору» про историю — Ф4 переписывает (Р-20: история у всех аудиторий, «🎯 Итог» — только `mentor`). Снимки студента и гостя меняются — появляется «📜 История шагов»; это ожидаемо.
+2. **Мост:** строки `myStreams` — `bridge.const.ts:172-186` (три экрана), заглушки `result`/`history` — `:198-216` через `MENTOR_MONITOR_CODES` (`bridge.codes.ts`); сам `MENTOR_MONITOR_CODES` остаётся до Ф5, если у него есть другие потребители, иначе — удаляется вместе со строками.
+3. **Список студентов Ф3** — сторис `viewStreamStudents` (`platform/ui/src/streams/view-stream-students/`), адрес `{ streamId, page?, showLeft? }`, `leads` → `viewStudentProgress`, `viewStream`. Путь хаба — через карточку потока: `mentorStreams` → `streamCard` → `streamStudents` → `studyProgress` → `studentOutcome`; прямой связи `myStreams` → `viewStreamStudents` не нужно (действия на список в «Моих потоках» нет).
+4. **`GetStudentHistoryUcDef`** — уже `allowAll`, `callers: ['user','guest']`, `visible: false` → `true`. `position` несёт `projectTitle`/`lessonTitle`/`stepIndex`/`totalSteps` — подпись «Проект · Урок — шаг k/M» строится без `GetStreamLessonSteps`; комментарий UC («названия шагов экран берёт у `getStreamLessonSteps`») устарел — поправить вместе с `visible`.
+5. **Уведомление смены итога** — `studyOutcomeChanged` (Ф3) есть, слова итогов — `OutcomeWords` (`frontend/streams/chat`); экран «Итог» берёт подписи по словарю (решение 3), общие слова — переиспользовать, если совпадают, не копировать.
+6. **Red-агенту:** в `open-school-bot.ui-app.test.ts` не писать тесты схемы `params` экранов и перечня состава приложения (TST-09 — ревьюер ловил дважды); состав проверяется графом и `ui-app` сборкой. В коде и тестах — без ссылок на бриф, фазы и решения (ARC-12).
+
 ## Расхождения spec и плана с кодом
 
 1. **Нажатия (критерий 2):** «🛠️ Менторинг» (1) → поток (2) → «👥 Студенты» (3) → студент (4) → «🎯 Итог» (5). Критерий уточнён: **четыре нажатия после кнопки меню**; из «🏁» — два (ссылка, «Итог»). Тест считает от «Мои потоки».
