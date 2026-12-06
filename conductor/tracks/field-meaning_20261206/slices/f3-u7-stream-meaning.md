@@ -236,3 +236,19 @@ TST-09: проверяется код проекта (тексты и соста
 - Подписи, подсказки и примеры форм потока не закреплены ни снимками превью, ни `scode`-тестами. Путь к `FieldShape` — `actionOf(screen, …).fields` (образец `stream-edit.scode.test.ts:148`). Ошибки `fields` — `node_modules/dmg-ui/packages/core/src/manifest/action-fields.ts`; D-UI-151 — `node_modules/dmg-ui/docs/decisions.md:859`; D-119 — `node_modules/dmg-core/docs/decisions.md:808`.
 
 ## Отчёты
+
+### Тесты (`dmg-test-designer`, Sonnet `high`), 2026-12-06
+
+55 fail по существу (D1–D4, F1–F2), 378 pass; `tsc` чист (F3 ловит `tslint` после правки экрана); удалений нет.
+
+### Домен (`dmg-domain-author`, Opus), 2026-12-06
+
+Один круг, 1674 pass в домене и `backend/stream`. Отступление: общая константа `ENROLLMENT_KEY_MEANING` вместо копии `new FieldMeaning(…)` (Р-2) — принято. `dmg-data-keeper`: совместимо, миграция и бэкап не нужны.
+
+### Формы (`dmg-ui-author`, flash), 2026-12-06
+
+Один круг, отступлений нет; check 6336 pass; граф 512/855; снимки не тронуты; `stream-start.ts` принят NM-01.
+
+### Ревью (`dmg-reviewer`, Opus), 2026-12-06
+
+blocker 0, major 1, minor 6, question 1. Решения оркестратора: дубли и тавтологии удалить (state — текст в `stream.state.test.ts`; D1/D2 — оставить копию смысла слова, смысл не показанных формой полей, D4); ссылку «CODE-02» у `textVo` убрать (правило о членах класса); JSDoc `ENROLLMENT_KEY_INPUT` уточнить; подсказки правки собрать из констант; видимое различие 3 — классом в `summary.md`. Сделано flash одним кругом — `e36133709`. Принято без правки: `anyOf[0]` JSON Schema правки несёт прежнюю подсказку — ограничение D-119 («подъём смысла из anyOf — нет потребителей»).
