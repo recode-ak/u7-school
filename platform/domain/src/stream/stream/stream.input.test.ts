@@ -22,6 +22,11 @@ const editInput = { streamId: STREAM };
 const parse = (schema: v.GenericSchema, input: unknown) =>
   v.safeParse(schema, input);
 
+const TITLE_EMPTY = 'Название не может быть пустым';
+const DESCRIPTION_EMPTY = 'Описание не может быть пустым';
+const VENUE_EMPTY = 'Место не может быть пустым';
+const KEY_EMPTY = 'Кодовое слово не может быть пустым';
+
 describe('createStream — вход', () => {
   it('момент старта принимается, место и слово необязательны', () => {
     expect(parse(CreateStreamUcDef.input, createInput).success).toBe(true);
@@ -35,9 +40,12 @@ describe('createStream — вход', () => {
     expect(parsed.success && (parsed.output as { venue: string }).venue).toBe(
       'ул. Щукина, 5',
     );
-    expect(
-      parse(CreateStreamUcDef.input, { ...createInput, venue: '  ' }).success,
-    ).toBe(false);
+    const blank = parse(CreateStreamUcDef.input, {
+      ...createInput,
+      venue: '  ',
+    });
+    expect(blank.success).toBe(false);
+    expect(blank.issues?.[0]?.message).toBe(VENUE_EMPTY);
   });
 
   it('поля темы из входа убраны: поток создаётся без них', () => {
@@ -64,10 +72,19 @@ describe('createStream — вход', () => {
     expect(parse(CreateStreamUcDef.input, rest).success).toBe(false);
   });
 
-  it('пустое название — отказ', () => {
-    expect(
-      parse(CreateStreamUcDef.input, { ...createInput, title: '  ' }).success,
-    ).toBe(false);
+  it.each([
+    ['название', 'title', TITLE_EMPTY],
+    ['описание', 'description', DESCRIPTION_EMPTY],
+    ['кодовое слово', 'enrollmentKey', KEY_EMPTY],
+  ])('пустое %s — отказ с человеческим текстом', (_, field, message) => {
+    const value = field === 'enrollmentKey' ? '' : '  ';
+    const parsed = parse(CreateStreamUcDef.input, {
+      ...createInput,
+      [field]: value,
+    });
+
+    expect(parsed.success).toBe(false);
+    expect(parsed.issues?.[0]?.message).toBe(message);
   });
 });
 
@@ -110,15 +127,28 @@ describe('editStream — вход', () => {
   });
 
   it.each([
-    ['название', 'title'],
-    ['описание', 'description'],
-  ])('%s: пустое и из пробелов — отказ, null — отказ', (_, field) => {
-    for (const value of ['', '   ', null]) {
-      expect(
-        parse(EditStreamUcDef.input, { ...editInput, [field]: value }).success,
-      ).toBe(false);
-    }
-  });
+    ['название', 'title', TITLE_EMPTY],
+    ['описание', 'description', DESCRIPTION_EMPTY],
+  ])(
+    '%s: пустое и из пробелов — отказ с текстом пустоты, null — отказ без него',
+    (_, field, message) => {
+      for (const value of ['', '   ']) {
+        const parsed = parse(EditStreamUcDef.input, {
+          ...editInput,
+          [field]: value,
+        });
+        expect(parsed.success).toBe(false);
+        expect(parsed.issues?.[0]?.message).toBe(message);
+      }
+
+      const nulled = parse(EditStreamUcDef.input, {
+        ...editInput,
+        [field]: null,
+      });
+      expect(nulled.success).toBe(false);
+      expect(nulled.issues?.[0]?.message).not.toBe(message);
+    },
+  );
 
   it('название обрезается по краям', () => {
     const parsed = parse(EditStreamUcDef.input, {
@@ -131,10 +161,14 @@ describe('editStream — вход', () => {
     );
   });
 
-  it('слово: пустая строка — отказ (acceptsEnrollmentKey при «» ведёт себя как слово)', () => {
-    expect(
-      parse(EditStreamUcDef.input, { ...editInput, enrollmentKey: '' }).success,
-    ).toBe(false);
+  it('слово: пустая строка — отказ с текстом (acceptsEnrollmentKey при «» ведёт себя как слово)', () => {
+    const parsed = parse(EditStreamUcDef.input, {
+      ...editInput,
+      enrollmentKey: '',
+    });
+
+    expect(parsed.success).toBe(false);
+    expect(parsed.issues?.[0]?.message).toBe(KEY_EMPTY);
   });
 
   it.each([

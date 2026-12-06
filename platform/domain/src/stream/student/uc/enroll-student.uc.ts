@@ -1,6 +1,7 @@
 import { GetModulePrerequisiteUcDef } from '@u7-scl/domain/course/contract';
 import { allowAll, F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
+import { ENROLLMENT_KEY_MEANING } from '../../shared/stream-fields';
 import { StreamErrors } from '../../stream/stream.errors';
 import { StudentArDef } from '../student.ar';
 import { StudentErrors } from '../student.errors';
@@ -51,11 +52,17 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   calls: [GetModulePrerequisiteUcDef],
   input: v.object({
     streamId: F.uuid('потока'),
-    enrollmentKey: F.sensitive(
-      v.pipe(
-        v.optional(v.string()),
-        v.description('Кодовое слово потока, если оно задано'),
+    enrollmentKey: F.meaning(
+      F.sensitive(
+        v.pipe(
+          v.optional(v.string()),
+          v.description('Кодовое слово потока, если оно задано'),
+        ),
       ),
+      {
+        label: ENROLLMENT_KEY_MEANING.label,
+        hint: 'Слово выдаёт ментор потока — символ в символ',
+      },
     ),
   }),
   output: EnrollOutcomeVo,

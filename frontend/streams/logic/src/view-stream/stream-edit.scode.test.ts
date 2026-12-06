@@ -148,14 +148,65 @@ describe('правка потока — формы: поля, версия, вы
 
     expect(action?.editing).toEqual({ version: 4 });
     expect(action?.fields).toMatchObject([
-      { name: 'title', initial: 'Поток 1' },
-      { name: 'venue', initial: 'ул. Щукина, 5' },
-      { name: 'description', initial: 'Описание потока 1' },
-      { name: 'goal', initial: 'Цель потока' },
-      { name: 'result', initial: 'Результат потока' },
-      { name: 'rules', initial: 'Правила потока' },
-      { name: 'targetAudience', initial: 'Аудитория потока' },
-      { name: 'additional', initial: 'Дополнительно' },
+      {
+        name: 'title',
+        label: 'Название потока',
+        kind: 'string',
+        optional: true,
+        hint: 'Так поток увидят студенты в каталоге',
+        example: 'Fullstack JavaScript — зима',
+        limits: { minLength: 1 },
+        initial: 'Поток 1',
+      },
+      {
+        name: 'venue',
+        label: 'Место',
+        kind: 'string',
+        optional: true,
+        nullable: true,
+        hint: 'Адрес или ссылка на встречу. Увидят студенты при записи и в теме потока. Пусто — убрать место',
+        example: 'ул. Щукина, 5',
+        limits: { minLength: 1 },
+        initial: 'ул. Щукина, 5',
+      },
+      {
+        name: 'description',
+        label: 'Описание',
+        kind: 'string',
+        optional: true,
+        hint: 'О чём поток и что в нём происходит',
+        limits: { minLength: 1 },
+        long: true,
+        initial: 'Описание потока 1',
+      },
+      ...(
+        [
+          ['goal', 'Цель', 'Чего достигнет студент', 'Цель потока'],
+          [
+            'result',
+            'Результат',
+            'Что студент получит на выходе',
+            'Результат потока',
+          ],
+          ['rules', 'Правила', 'Как проходит обучение', 'Правила потока'],
+          ['targetAudience', 'Аудитория', 'Для кого поток', 'Аудитория потока'],
+          [
+            'additional',
+            'Дополнительно',
+            'Всё, что не вошло выше',
+            'Дополнительно',
+          ],
+        ] as const
+      ).map(([name, label, hint, initial]) => ({
+        name,
+        label,
+        kind: 'string',
+        optional: true,
+        nullable: true,
+        hint,
+        long: true,
+        initial,
+      })),
     ]);
   });
 
@@ -166,8 +217,26 @@ describe('правка потока — формы: поля, версия, вы
 
     expect(action?.editing).toEqual({ version: 4 });
     expect(action?.fields).toMatchObject([
-      { name: 'startDate', initial: new Date(START).toISOString() },
-      { name: 'enrollmentKey', initial: KEY },
+      {
+        name: 'startDate',
+        label: 'Дата и время старта',
+        kind: 'date',
+        optional: true,
+        hint: 'Когда первое занятие — по времени школы',
+        example: '05.12.2026 19:00',
+        format: 'timestamp',
+        initial: new Date(START).toISOString(),
+      },
+      {
+        name: 'enrollmentKey',
+        label: 'Кодовое слово',
+        kind: 'string',
+        optional: true,
+        nullable: true,
+        hint: 'Слово увидят менторы и организаторы школы на карточке потока. Пусто — убрать слово: запись станет свободной',
+        limits: { minLength: 1 },
+        initial: KEY,
+      },
     ]);
   });
 

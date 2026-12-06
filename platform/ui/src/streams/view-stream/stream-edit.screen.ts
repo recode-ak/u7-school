@@ -5,21 +5,10 @@ import {
   StreamErrors,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
-import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, fieldLong, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StreamCardFields } from '../shared/stream-data';
-import {
-  STREAM_ADDITIONAL_SCHEMA,
-  STREAM_AUDIENCE_SCHEMA,
-  STREAM_DESCRIPTION_SCHEMA,
-  STREAM_GOAL_SCHEMA,
-  STREAM_KEY_EDIT_SCHEMA,
-  STREAM_RESULT_SCHEMA,
-  STREAM_RULES_SCHEMA,
-  STREAM_START_SCHEMA,
-  STREAM_TITLE_SCHEMA,
-  STREAM_VENUE_EDIT_SCHEMA,
-} from '../shared/stream-form';
+import { START_INPUT } from '../shared/stream-start';
 import { StreamCardScreenDef } from './stream-card.screen';
 
 const STREAM = 'e1a2b3c4-2222-4a5b-8c6d-7e8f90a1b202';
@@ -79,16 +68,16 @@ export const StreamEditScreenDef = ScreenDef.define({
         'Правка названия, места и текстов потока: описание, цель, результат, правила, аудитория, дополнительно.',
       hint: 'Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»',
       uc: EditStreamUcDef,
-      input: v.object({
-        title: v.optional(STREAM_TITLE_SCHEMA),
-        venue: STREAM_VENUE_EDIT_SCHEMA,
-        description: v.optional(STREAM_DESCRIPTION_SCHEMA),
-        goal: STREAM_GOAL_SCHEMA,
-        result: STREAM_RESULT_SCHEMA,
-        rules: STREAM_RULES_SCHEMA,
-        targetAudience: STREAM_AUDIENCE_SCHEMA,
-        additional: STREAM_ADDITIONAL_SCHEMA,
-      }),
+      fields: [
+        'title',
+        'venue',
+        { name: 'description', show: [fieldLong()] },
+        { name: 'goal', show: [fieldLong()] },
+        { name: 'result', show: [fieldLong()] },
+        { name: 'rules', show: [fieldLong()] },
+        { name: 'targetAudience', show: [fieldLong()] },
+        { name: 'additional', show: [fieldLong()] },
+      ],
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
     editEnrollment: {
@@ -97,10 +86,10 @@ export const StreamEditScreenDef = ScreenDef.define({
         'Правка даты и времени старта и кодового слова потока; только пока идёт набор.',
       hint: 'Старт и кодовое слово — до старта потока',
       uc: EditStreamUcDef,
-      input: v.object({
-        startDate: v.optional(STREAM_START_SCHEMA),
-        enrollmentKey: STREAM_KEY_EDIT_SCHEMA,
-      }),
+      fields: [
+        { name: 'startDate', schema: v.optional(START_INPUT) },
+        'enrollmentKey',
+      ],
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
     toCard: {

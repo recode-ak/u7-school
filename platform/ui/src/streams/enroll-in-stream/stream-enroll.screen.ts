@@ -13,6 +13,20 @@ import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamEnrolledScreenDef } from './stream-enrolled.screen';
 
 /**
+ * Поле слова в форме: тип и проверка — свои (обязательная строка, секрет формы
+ * `F.secret`, без отвергающих проверок — D-UI-135); от входа `enrollStudent`
+ * приходит только смысл поля — подпись и подсказка (D-UI-151).
+ */
+const ENROLLMENT_KEY_INPUT = F.secret(
+  v.pipe(
+    v.string(),
+    v.description(
+      'Кодовое слово набора: домен сравнивает его строго, без обрезки пробелов и смены регистра',
+    ),
+  ),
+);
+
+/**
  * Запись на поток: поле кодового слова, если оно задано, остаток попыток и
  * подтверждение записи. Слово идёт только входом `enrollStudent`:
  * схема поля без отвергающих проверок, у действия нет `confirm` и `row` —
@@ -43,20 +57,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       hint: 'Отправь слово сообщением — как его выдал ментор',
       uc: EnrollStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StreamEnrolledScreenDef],
-      input: v.object({
-        key: F.secret(
-          F.meaning(
-            v.pipe(
-              v.string(),
-              v.title('Кодовое слово'),
-              v.description(
-                'Кодовое слово набора: домен сравнивает его строго, без обрезки пробелов и смены регистра',
-              ),
-            ),
-            { hint: 'Слово выдаёт ментор потока — символ в символ' },
-          ),
-        ),
-      }),
+      fields: [{ name: 'enrollmentKey', schema: ENROLLMENT_KEY_INPUT }],
     },
     join: {
       label: '📝 Записаться',
@@ -74,7 +75,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     },
   },
   primary: 'enterKey',
-  catches: [{ error: StudentErrors.TOO_MANY_ATTEMPTS, field: 'key' }],
+  catches: [{ error: StudentErrors.TOO_MANY_ATTEMPTS, field: 'enrollmentKey' }],
   examples: {
     openKey: {
       label: 'Поток со словом',

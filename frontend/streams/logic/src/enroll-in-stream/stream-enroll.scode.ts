@@ -53,7 +53,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
     enterKey: {
       command: ({ params, input }) => ({
         streamId: params.streamId,
-        enrollmentKey: input.key,
+        enrollmentKey: input.enrollmentKey,
       }),
       done: ({ params }, output) =>
         output.outcome === 'enrolled'

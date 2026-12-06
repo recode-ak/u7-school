@@ -7,12 +7,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import {
-  STREAM_KEY_SCHEMA,
-  STREAM_START_SCHEMA,
-  STREAM_TITLE_SCHEMA,
-  STREAM_VENUE_SCHEMA,
-} from '../shared/stream-form';
+import { START_INPUT } from '../shared/stream-start';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamModulePickScreenDef } from './stream-module-pick.screen';
 
@@ -66,12 +61,12 @@ export const StreamCreateScreenDef = ScreenDef.define({
       hint: 'Название, старт, место и кодовое слово — остальное возьму из модуля',
       uc: CreateStreamUcDef,
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
-      input: v.object({
-        title: STREAM_TITLE_SCHEMA,
-        startDate: STREAM_START_SCHEMA,
-        venue: STREAM_VENUE_SCHEMA,
-        enrollmentKey: STREAM_KEY_SCHEMA,
-      }),
+      fields: [
+        'title',
+        { name: 'startDate', schema: START_INPUT },
+        'venue',
+        'enrollmentKey',
+      ],
     },
     otherModule: {
       label: '⬅️ Другой модуль',

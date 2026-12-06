@@ -1,6 +1,16 @@
 import { F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
-import { enrollmentKeyChange, venueChange } from '../../shared/stream-fields';
+import {
+  AdditionalVo,
+  enrollmentKeyChange,
+  enrollmentKeyChangeHint,
+  GoalVo,
+  ResultVo,
+  RulesVo,
+  TargetAudienceVo,
+  venueChange,
+  venueChangeHint,
+} from '../../shared/stream-fields';
 import { StreamArDef } from '../stream.ar';
 import { StreamErrors } from '../stream.errors';
 import { StreamPolicy } from '../stream.policy';
@@ -8,10 +18,6 @@ import { StreamRules } from '../stream.rules';
 import { StreamState } from '../stream.state';
 
 const { entries } = StreamState;
-
-/** Необязательный текст правки: `null` — очистить, не прислано — не менять. */
-const text = (label: string) =>
-  v.pipe(v.nullish(v.string()), v.description(`${label}; null — очистить`));
 
 /**
  * D-57: `expectedVersion` — устаревшая форма не применяется молча.
@@ -37,14 +43,31 @@ export const EditStreamUcDef = UseCaseDef.define({
     streamId: entries.uuid,
     title: v.optional(entries.title),
     description: v.optional(entries.description),
-    goal: text('Цель обучения'),
-    result: text('Результат обучения'),
-    rules: text('Правила прохождения'),
-    targetAudience: text('Целевая аудитория'),
-    additional: text('Дополнительные материалы'),
-    venue: venueChange,
+    goal: v.pipe(
+      v.nullish(GoalVo),
+      v.description('Цель обучения; null — очистить'),
+    ),
+    result: v.pipe(
+      v.nullish(ResultVo),
+      v.description('Результат обучения; null — очистить'),
+    ),
+    rules: v.pipe(
+      v.nullish(RulesVo),
+      v.description('Правила прохождения; null — очистить'),
+    ),
+    targetAudience: v.pipe(
+      v.nullish(TargetAudienceVo),
+      v.description('Целевая аудитория; null — очистить'),
+    ),
+    additional: v.pipe(
+      v.nullish(AdditionalVo),
+      v.description('Дополнительные материалы; null — очистить'),
+    ),
+    venue: F.meaning(venueChange, { hint: venueChangeHint }),
     startDate: v.optional(entries.startDate),
-    enrollmentKey: enrollmentKeyChange,
+    enrollmentKey: F.meaning(enrollmentKeyChange, {
+      hint: enrollmentKeyChangeHint,
+    }),
     expectedVersion: F.expectedVersion('потока'),
   }),
   output: v.object({

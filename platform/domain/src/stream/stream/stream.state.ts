@@ -1,23 +1,32 @@
 import { ContentSnapshotVo } from '@u7-scl/domain/course/contract';
-import { BaseEntityFields, F } from 'dmg-core';
+import { BaseEntityFields, F, type FieldMeaningJson } from 'dmg-core';
 import * as v from 'valibot';
-import { VenueVo } from '../shared/stream-fields';
+import {
+  AdditionalVo,
+  ENROLLMENT_KEY_MEANING,
+  GoalVo,
+  ResultVo,
+  RulesVo,
+  TargetAudienceVo,
+  VenueVo,
+} from '../shared/stream-fields';
 
 /**
- * Заголовок или описание: края обрезаются. Описание стоит до преобразования —
- * JSON Schema (`toJsonSchema`) обрывается на первом `transform`.
+ * Заголовок или описание: края обрезаются; `noun` — имя поля в сообщении
+ * для человека. Смысл и описание стоят до преобразования — JSON Schema
+ * (`toJsonSchema`) обрывается на первом `transform`.
  */
-const trimmed = (label: string) =>
+const trimmed = (
+  description: string,
+  noun: string,
+  meaning: FieldMeaningJson,
+) =>
   v.pipe(
-    v.string(),
-    v.description(label),
+    F.meaning(v.string(), meaning),
+    v.description(description),
     v.transform((value) => value.trim()),
-    v.nonEmpty(`${label} не может быть пустым`),
+    v.nonEmpty(`${noun} не может быть пустым`),
   );
-
-/** Необязательный текст потока: поле приходит из карточки потока как есть. */
-const text = (label: string) =>
-  v.pipe(v.optional(v.string()), v.description(label));
 
 /**
  * Entity потока — единственное место структуры состояния. Legacy-записи
@@ -29,9 +38,20 @@ export const StreamState = v.object({
   schoolId: F.uuid('школы'),
   mentorId: F.uuid('ментора потока'),
   moduleId: F.uuid('модуля потока'),
-  title: trimmed('Заголовок потока'),
-  description: trimmed('Описание потока'),
-  startDate: F.timestamp('начала потока'),
+  title: trimmed('Заголовок потока', 'Название', {
+    label: 'Название потока',
+    hint: 'Так поток увидят студенты в каталоге',
+    example: 'Fullstack JavaScript — зима',
+  }),
+  description: trimmed('Описание потока', 'Описание', {
+    label: 'Описание',
+    hint: 'О чём поток и что в нём происходит',
+  }),
+  startDate: F.timestamp('начала потока', {
+    label: 'Дата и время старта',
+    hint: 'Когда первое занятие — по времени школы',
+    example: '05.12.2026 19:00',
+  }),
   /** Место встречи: необязательно — у потоков до поля его нет. */
   venue: v.pipe(
     v.optional(VenueVo),
@@ -41,12 +61,27 @@ export const StreamState = v.object({
     ['enrollment', 'active', 'completed', 'archived'],
     'Статус потока: набор, идёт, завершён, в архиве',
   ),
-  goal: text('Цель обучения'),
-  result: text('Результат обучения'),
-  rules: text('Правила прохождения'),
-  additional: text('Дополнительные материалы'),
-  targetAudience: text('Целевая аудитория'),
-  enrollmentKey: F.sensitive(text('Кодовое слово для зачисления')),
+  goal: v.pipe(v.optional(GoalVo), v.description('Цель обучения')),
+  result: v.pipe(v.optional(ResultVo), v.description('Результат обучения')),
+  rules: v.pipe(v.optional(RulesVo), v.description('Правила прохождения')),
+  additional: v.pipe(
+    v.optional(AdditionalVo),
+    v.description('Дополнительные материалы'),
+  ),
+  targetAudience: v.pipe(
+    v.optional(TargetAudienceVo),
+    v.description('Целевая аудитория'),
+  ),
+  /**
+   * Не `EnrollmentKeyVo`: его `nonEmpty` ужесточил бы чтение хранимых
+   * записей; смысл — тот же, что у поля входов.
+   */
+  enrollmentKey: F.sensitive(
+    v.pipe(
+      v.optional(F.meaning(v.string(), ENROLLMENT_KEY_MEANING)),
+      v.description('Кодовое слово для зачисления'),
+    ),
+  ),
   /**
    * Момент завершения потока: факт, ставит переход `complete`. Наружу
    * отдаётся — карточка показывает дату.

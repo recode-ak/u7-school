@@ -6,7 +6,6 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { StreamEnrollScreenDef } from '@u7-scl/ui';
 import type { DomainError } from 'dmg-core';
-import { FieldDescription } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { EnrollWorld } from '../streams-enroll-world.test-kit';
 import {
@@ -25,7 +24,7 @@ import {
 // Счёт неверных слов ведёт домен: неверное слово — не отказ, а исход
 // `wrong_key` — экран остаётся и перечитывает остаток; блокировка приходит
 // данными (`lockedUntil`), отключает ввод и держится 15 минут, а в гонке —
-// отказ `TOO_MANY_ATTEMPTS` на поле `key`. Счёт и его ветки — домен
+// отказ `TOO_MANY_ATTEMPTS` на поле `enrollmentKey`. Счёт и его ветки — домен
 // (`enrollment-attempt.ar.test.ts`, `enroll-student.uc.test.ts`), фейк мира
 // ведёт простой счёт: экран только перечитывает. В данные экран кладёт признак
 // `failedInSeries` — «уже ошибался в серии» (`attemptsLeft` меньше предела и
@@ -63,7 +62,12 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 const enterKey = (screen: Opened, key: string) =>
-  screen.act({ action: 'enterKey', input: { key }, revision: 1, trace });
+  screen.act({
+    action: 'enterKey',
+    input: { enrollmentKey: key },
+    revision: 1,
+    trace,
+  });
 
 describe('запись на поток — данные', () => {
   test('поток без слова, попыток не было — признаки из ответов чтений, предел попыток, в серии не ошибался, блокировки нет', async () => {
@@ -288,15 +292,24 @@ describe('запись на поток — без слова', () => {
 });
 
 describe('запись на поток — со словом', () => {
-  test('поле `key` действия ввода слова — секрет формы (F.secret), а не обычное поле', async () => {
+  test('поле `enrollmentKey` действия ввода слова — секрет формы (F.secret), а не обычное поле; подпись и подсказка из домена, без пределов и примера', async () => {
     const screen = await open(keyed().kit());
 
-    const field = actionOf(screen, 'enterKey')?.fields?.find(
-      (item) => item.name === 'key',
-    );
+    const fields = actionOf(screen, 'enterKey')?.fields;
+    const field = fields?.find((item) => item.name === 'enrollmentKey');
 
-    expect(field).toBeDefined();
-    expect(field && FieldDescription.secret(field)).toBe(true);
+    expect(fields).toMatchObject([
+      {
+        name: 'enrollmentKey',
+        label: 'Кодовое слово',
+        kind: 'string',
+        optional: false,
+        hint: 'Слово выдаёт ментор потока — символ в символ',
+        secret: true,
+      },
+    ]);
+    expect(field).not.toHaveProperty('limits');
+    expect(field).not.toHaveProperty('example');
   });
 
   test('верное слово — enrollStudent с этим словом, переход на «Вы записаны» без слова в адресе', async () => {
@@ -336,7 +349,7 @@ describe('запись на поток — со словом', () => {
     ]);
   });
 
-  test('отказ TOO_MANY_ATTEMPTS в гонке (устаревший вид) — на поле key, перехода нет', async () => {
+  test('отказ TOO_MANY_ATTEMPTS в гонке (устаревший вид) — на поле enrollmentKey, перехода нет', async () => {
     const world = keyed().withEnrollRefusal(
       StudentErrors.TOO_MANY_ATTEMPTS.make({ lockedUntil: LOCKED_UNTIL }),
     );
@@ -346,7 +359,7 @@ describe('запись на поток — со словом', () => {
 
     expect(outcome).toMatchObject({
       kind: 'refused',
-      refusal: { code: 'STUDENT_TOO_MANY_ATTEMPTS', field: 'key' },
+      refusal: { code: 'STUDENT_TOO_MANY_ATTEMPTS', field: 'enrollmentKey' },
     });
     expect(JSON.stringify(screen.snapshot())).not.toContain(KEY);
   });

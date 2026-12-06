@@ -152,21 +152,53 @@ describe('форма потока — данные и поля', () => {
     expect(actions.myStreams.label).toBe('📋 Мои потоки');
   });
 
-  test('«Создать поток»: четыре поля по порядку, название по умолчанию — «модуль - номер», не правка; getNextStreamNumber зван с пустым входом', async () => {
+  test('«Создать поток»: четыре поля по порядку с подписями, подсказками и примерами, название по умолчанию — «модуль - номер», не правка; getNextStreamNumber зван с пустым входом', async () => {
     const kit = kitWith();
     const screen = await open(kit);
 
     const action = actionOf(screen, 'create');
 
-    expect(action?.fields?.map((f) => f.name)).toEqual([
-      'title',
-      'startDate',
-      'venue',
-      'enrollmentKey',
+    expect(action?.fields).toMatchObject([
+      {
+        name: 'title',
+        label: 'Название потока',
+        kind: 'string',
+        optional: false,
+        hint: 'Так поток увидят студенты в каталоге',
+        example: 'Fullstack JavaScript — зима',
+        limits: { minLength: 1 },
+        initial: `${MODULE_TITLE} - ${NEXT_NUMBER}`,
+      },
+      {
+        name: 'startDate',
+        label: 'Дата и время старта',
+        kind: 'date',
+        optional: false,
+        hint: 'Когда первое занятие — по времени школы',
+        example: '05.12.2026 19:00',
+        format: 'timestamp',
+      },
+      {
+        name: 'venue',
+        label: 'Место',
+        kind: 'string',
+        optional: true,
+        hint: 'Адрес или ссылка на встречу. Увидят студенты при записи и в теме потока',
+        example: 'ул. Щукина, 5',
+        limits: { minLength: 1 },
+      },
+      {
+        name: 'enrollmentKey',
+        label: 'Кодовое слово',
+        kind: 'string',
+        optional: true,
+        hint: 'Слово увидят менторы и организаторы школы на карточке потока. Пусто — запись без слова',
+        limits: { minLength: 1 },
+      },
     ]);
-    expect(action?.fields?.[0]).toMatchObject({
-      initial: `${MODULE_TITLE} - ${NEXT_NUMBER}`,
-    });
+    // Слово: не секрет формы создания и без примера (UI-26).
+    expect(action?.fields?.[3]).not.toHaveProperty('secret');
+    expect(action?.fields?.[3]).not.toHaveProperty('example');
     expect(action).not.toHaveProperty('editing');
     expect(
       callsOf(kit, 'getNextStreamNumber').map((call) => call.input),

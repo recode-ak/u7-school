@@ -38,6 +38,8 @@ type Row = {
   value: unknown;
   valid?: boolean;
   output?: (out: StreamState) => void;
+  /** Первое замечание разбора — текст для человека у отказа (DOM-20). */
+  issue?: string;
 };
 
 const REQUIRED = [
@@ -124,10 +126,15 @@ describe('StreamState — поля', () => {
       title: 'отклоняет тему без handle',
       value: { ...record, topic: { removeAt: Date.UTC(2026, 5, 9) } },
     },
-    { title: 'отклоняет пустой заголовок', value: { ...record, title: '   ' } },
+    {
+      title: 'отклоняет пустой заголовок',
+      value: { ...record, title: '   ' },
+      issue: 'Название не может быть пустым',
+    },
     {
       title: 'отклоняет пустое описание',
       value: { ...record, description: '' },
+      issue: 'Описание не может быть пустым',
     },
     {
       title: 'отклоняет неизвестный статус',
@@ -144,9 +151,10 @@ describe('StreamState — поля', () => {
       title: `отклоняет запись без обязательного поля ${key}`,
       value: without(key),
     })),
-  ])('$title', ({ value, valid = false, output }) => {
+  ])('$title', ({ value, valid = false, output, issue }) => {
     const res = parse(value);
     expect(res.success).toBe(valid);
     if (res.success) output?.(res.output);
+    else if (issue) expect(res.issues?.[0]?.message).toBe(issue);
   });
 });
