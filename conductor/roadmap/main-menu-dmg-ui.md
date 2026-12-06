@@ -23,6 +23,8 @@
 - **Долг:** C-DEBT-58 после `mentoring` переписан («остаток — главное меню и анкета», [debt/code.md](../debt/code.md)). Этот трек снимает меню, оставшееся гасит «анкета заново». C-DEBT-41 сужается до читателей анкеты.
 - **Видимость кнопок** — по правам субъекта, как в мостах сейчас: «🎓 Моя учёба» видна при записях, «🛠️ Менторинг» — по `isSchoolMentor()` или админу; роль MENTOR записи не читается (C-DEBT-65).
 - **Порядок и приоритет кнопок** сейчас задаёт `priority` у мостов. В `dmg-ui` его нужно задать явно и закрепить снимком.
+- **Мёртвый код после `mentoring`** (ревью Ф5, 2026-12-07) — удалить попутно: `U7BotUiStory.formatDate`/`formatTime` (`core/u7-bot-ui-story.ts`), `truncateByWords` (`shared/string-utility.ts`) — читают только свои тесты; поля `UiAppBundle.mentorController`/`learningController` (`create-ui-app.ts`) читает только тест. Якоря мостов живут в двух файлах (`LEARNING_BRIDGE_ANCHOR` — `bridge.const.ts`, `STREAM_`/`MENTOR_BRIDGE_ANCHOR` — `bridge.codes.ts`); не выравнивать — уходят со снятием моста.
+- **Машинная проверка TST-09** (третий повтор в ревью, DISC-OS-12; Автопилот, `q_04y5z8xgqi`): тесты схемы `params` и состава приложения в `*.ui-app.test.ts` ловит `arch:check` или тест-сканер — задача трека, меню переписывает эти тесты.
 - **Тесты состава меню:** `core/ui-app.test.ts`, `create-ui-app.test.ts`, `ui/open-school-bot*.test.ts` — по TST-08.
 - **Живые данные:** сессии `data/bot` со старыми путями меню не должны падать. Снимки `data/conversations/` — проверка `dmg-data-keeper`.
 
