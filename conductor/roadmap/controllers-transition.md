@@ -15,7 +15,7 @@
 | 3 | `streams` | 2417 | каталог потоков, карточка потока, неактивность, группа студентов | **переведён** — трек `streams-dmg-ui` (2026-11-29, [итог](../archive/streams-dmg-ui_20261127/summary.md)): модуль UI `streams`, мост-контроллер `stream` (старые коды ведут на ближайший экран, ничего не исполняют), общий код фронта — `@u7-scl/fe-app`; старый `StreamsController` и `ViewStreamStory` удалены |
 | 4 | `learning` | 1671 | хаб, дерево уроков, шаг, прогресс | **переведён** — трек `learning-dmg-ui` (2026-12-04, [spec](../archive/learning-dmg-ui_20261204/spec.md)): модуль UI `learning` (программа модуля для любого читателя и учёба студента), мост-контроллер `learning` (старые коды ведут на ближайший экран, ничего не исполняют), старый `LearningController`, `legacy-ui/content-nav` и `ui-spec.md` удалены |
 
-Дальше по roadmap: форма по схеме (`dmg-core`) → `mentor` (2093) последним. `questionnaire` (1316) не переводится — его заменяет трек «анкета заново» ([questionnaire-redesign.md](./questionnaire-redesign.md)).
+Дальше по roadmap: смысл поля в `dmg-core` (трек `field-meaning`) → `mentor` (2093) последним. `questionnaire` (1316) не переводится — его заменяет трек «анкета заново» ([questionnaire-redesign.md](./questionnaire-redesign.md)).
 
 ## 2. Что учесть в spec каждого
 

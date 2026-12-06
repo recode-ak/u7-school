@@ -24,7 +24,7 @@
 
 3. **Остальные контроллеры.** Каждый инструмент `dmg-core` — перед тем, кому он нужен (Нурболат, 2026-11-18). Образец контроллера — `school` на новой форме сторис ([ui/controller-to-dmg-ui.md](./architecture/ui/controller-to-dmg-ui.md)).
    1. Переход контроллеров по образцу — `courses` → `peer-review` → `streams` → `learning` — **выполнено** (по треку на контроллер, [controllers-transition.md](./roadmap/controllers-transition.md); последний — `learning`, трек `learning-dmg-ui`, 2026-12-04). `ui-spec.md` контроллера удаляется в его треке: правда — пример в манифесте и snapshot превью (D-80).
-   2. В `dmg-core`: форма по схеме входа UC.
+   2. В `dmg-core`: смысл поля в схеме, показ — в `dmg-ui` (трек `field-meaning`).
    3. Контроллер `mentor` (мастер создания потока).
    4. Анкета — заново ([questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)).
    5. В `dmg-core`: генерация документации из графа; затем удаляется старый механизм UI (`runners/u7-bot/src/legacy-ui`).
@@ -42,7 +42,7 @@
 | Этап | Фича `dmg-core` | Сейчас | Зачем |
 |---|---|---|---|
 | 3 | генерация документации из графа (`docs:domain`); превью экранов даёт `dmg-ui` | генерации нет; превью есть — примеры манифеста и `ScreenPreview` | условие удаления `ui-spec.md` (D-80) |
-| 3 | форма по схеме входа UC: метаданные полей поверх JSON Schema | JSON Schema есть; описание поля и подсказка — в `packages/core/src/schema/` пакета `dmg-ui` (по триггеру переносятся в `dmg-core`, [queue.md](./queue.md) п. 14) | мастер создания потока (`mentor` переходит последним); то же ядро — у `dmg-cli` (D-79) |
+| 3 | смысл поля в схеме (подпись, подсказка, пример) нейтрально к каналу, в JSON Schema входа; показ и форма из входа UC — `dmg-ui` | JSON Schema есть; описание поля и подсказка — в `packages/core/src/schema/` пакета `dmg-ui`, тексты — в формах UI проекта; трек `field-meaning` ([queue.md](./queue.md) п. 14) | мастер создания потока (`mentor` переходит последним); то же ядро — у `dmg-cli` (D-79) |
 | 3 | логгер, `serializeError`, `now` — сверка с `dmg-core/app` | логгер и `now` — в сборке `@u7-scl/assembly`, `serializeError` — в раннере (D-OS-3, D-OS-5) | что из них заменит `dmg-core/app` |
 | 4 | запросы к графу: `ls`, `show`, `impact`, `who-calls`, `--check` (D-81) | нет | агентам и моделированию фич |
 | 4 | diff графа между релизами, глоссарий из `label` | нет | журнал изменений домена |
