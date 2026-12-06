@@ -70,7 +70,7 @@
 
 ## Фаза 5: Документы и итог
 
-- [ ] Task: Документы проекта (`documentarian` Sonnet, сверка Opus) — `conductor/architecture/` (фронт, решения проекта, если есть), `docs/`; п. 14 в `queue.md` и строка `roadmap.md` — закрыть ссылкой на итог; `controllers-transition.md` — «форма по схеме → `mentor`» снять
+- [x] Task: Документы проекта (`documentarian` Sonnet, сверка Opus) — `conductor/architecture/` (фронт, решения проекта, если есть), `docs/`; п. 14 в `queue.md` и строка `roadmap.md` — закрыть ссылкой на итог; `controllers-transition.md` — «форма по схеме → `mentor`» снять — `df9ee30`; ссылки на итог ведут в `tracks/` — при архивации перевести на `archive/`
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph` (узлы и рёбра); ручная проверка на тестовом мире — мастер потока, правка потока, запись в поток, отзыв; кейсы — в `release-check.md`
 - [ ] Task: `summary.md` (Opus) — «было → стало», TST-08, расход моделей, решения без ответа; архив по [workflow.md](../../workflow.md)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Документы и итог' (Protocol in workflow.md)
