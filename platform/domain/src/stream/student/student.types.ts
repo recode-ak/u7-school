@@ -1,4 +1,4 @@
-import { F, type Timestamp } from 'dmg-core';
+import { F } from 'dmg-core';
 import * as v from 'valibot';
 
 /** День без активности, с которого студенту уходит предупреждение. */
@@ -18,11 +18,6 @@ export const SESSION_IDLE_MINUTES = 60;
 export const SESSION_REMINDERS_MINUTES_LEFT = [15, 5] as const;
 /** Окно возврата занятия, закрытого по таймеру: минут от автозакрытия. */
 export const SESSION_RETURN_WINDOW_MINUTES = 180;
-/**
- * Оценка начала восстановленного занятия, когда промежутков между отметками
- * нет (одна отметка): медиану взять не из чего (Р-7).
- */
-export const RECONSTRUCTED_START_MINUTES = 10;
 
 const description = v.description;
 
@@ -215,35 +210,6 @@ export const SessionStatsVo = v.pipe(
   description('Занятия студента: число и доля незакрытых'),
 );
 export type SessionStats = v.InferOutput<typeof SessionStatsVo>;
-
-/** Границы занятий записи: первое начало и последний конец (открытое — по действию). */
-export type SessionSpan = {
-  readonly firstStartedAt: Timestamp;
-  readonly lastEndedAt: Timestamp;
-};
-
-/** Отчёт миграции занятий: записи, исходы и до 5 примеров восстановленных. */
-export const StudySessionsReportVo = v.pipe(
-  v.object({
-    records: F.int('записей студентов всех статусов'),
-    reconstructed: F.int('записей, которым восстановлены занятия'),
-    skipped: F.int('записей, оставленных как есть'),
-    sessions: F.int('восстановленных занятий в сумме'),
-    examples: v.pipe(
-      v.array(
-        v.object({
-          studentId: F.uuid('записи студента'),
-          sessions: F.int('восстановленных занятий записи'),
-          firstStartedAt: F.timestamp('начала первого занятия'),
-          lastEndedAt: F.timestamp('окончания последнего занятия'),
-        }),
-      ),
-      description('Не больше 5 примеров восстановленных записей'),
-    ),
-  }),
-  description('Отчёт восстановления занятий студентов'),
-);
-export type StudySessionsReport = v.InferOutput<typeof StudySessionsReportVo>;
 
 /** Данные карточки студента. */
 export const StudentCardVo = v.pipe(

@@ -28,7 +28,6 @@ import {
   REMOVE_AFTER_DAYS,
   SESSION_IDLE_MINUTES,
   SESSION_RETURN_WINDOW_MINUTES,
-  type SessionSpan,
   type SessionStats,
   type SessionSummary,
   WARN_AFTER_DAYS,
@@ -405,11 +404,6 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   /** Число занятий записи и доля незакрытых (Р-8, решение 5 брифа Ф2). */
   sessionStats(): SessionStats {
     return this.sessions().stats();
-  }
-
-  /** Границы занятий записи (Р-7): начало первого и конец последнего. */
-  studySessionsSpan(): SessionSpan | undefined {
-    return this.sessions().span();
   }
 
   /**
@@ -860,24 +854,6 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         }),
       );
       return ok();
-    });
-  }
-
-  /**
-   * Восстановление занятий по отметкам шагов (Р-7), для миграции: запись без
-   * занятий и хотя бы с одним собственным «Выполнено» получает занятия
-   * `reconstructed`; иначе `skipped` без записи. События не эмитятся.
-   * @see student.ar.test.ts — describe `StudentAr.reconstructSessions`
-   */
-  reconstructSessions(
-    at: Timestamp,
-  ): Result<{ status: 'reconstructed' | 'skipped'; sessions: number }, never> {
-    const reconstructed = this.sessions().reconstruction();
-    if (reconstructed.length === 0)
-      return ok({ status: 'skipped', sessions: 0 });
-    return this.changeRecord(at, (draft) => {
-      draft.studySessions = reconstructed;
-      return ok({ status: 'reconstructed', sessions: reconstructed.length });
     });
   }
 

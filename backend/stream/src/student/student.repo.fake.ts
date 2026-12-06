@@ -26,5 +26,4 @@ export class StudentRepoFake
   findStudying = this.unanswered<[], StudentAr[]>('findStudying');
   findWithOpenSession = this.unanswered<[], StudentAr[]>('findWithOpenSession');
   findGraduates = this.unanswered<[], StudentAr[]>('findGraduates');
-  findAll = this.unanswered<[], StudentAr[]>('findAll');
 }

@@ -22,13 +22,8 @@ const student = StudentAr.restore(stored('active'));
 const stream = StreamAr.restore(streamStored('active'));
 const ctx = { student, stream };
 
-const {
-  isSelf,
-  canComplete,
-  canMarkAbandoned,
-  canReadActive,
-  canReconstructSessions,
-} = StudentPolicy.rules;
+const { isSelf, canComplete, canMarkAbandoned, canReadActive } =
+  StudentPolicy.rules;
 
 describe('StudentPolicy.isSelf', () => {
   it.each(['SUBSCRIBER', 'GUEST'] as const)(
@@ -113,27 +108,5 @@ describe('StudentPolicy.canReadActive', () => {
 
   it('без субъекта (гость) — denied', () => {
     expect(canReadActive.evaluate(undefined, ofUser).allowed).toBe(false);
-  });
-});
-
-describe('StudentPolicy.canReconstructSessions', () => {
-  // Право без записи в контексте: миграция занятий идёт по всем записям.
-  it('администратор — allowed', () => {
-    expect(
-      canReconstructSessions.evaluate(who(OTHER_USER, 'ADMIN'), {}),
-    ).toEqual(allowed);
-  });
-
-  it('не администратор — denied, отказ называет администратора', () => {
-    expect(
-      canReconstructSessions.evaluate(who(MENTOR, 'GUEST'), {}),
-    ).toMatchObject({
-      allowed: false,
-      denyMessage: 'Восстановить занятия студентов может только администратор',
-    });
-  });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(canReconstructSessions.evaluate(undefined, {}).allowed).toBe(false);
   });
 });

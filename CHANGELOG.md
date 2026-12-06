@@ -10,6 +10,10 @@ Added / Changed / Fixed / Migration.
 
 ## [Unreleased]
 
+### Removed
+
+- **Миграция занятий 0.10.0** (`scripts/migrate-study-sessions.ts`, UC восстановления, `StudentAr.reconstructSessions`): применена на проде 2026-12-06, повторно не нужна (C-DEBT-71). Восстановленные занятия в данных читаются как прежде.
+
 ## [0.10.0] — 2026-12-06
 
 ### Added

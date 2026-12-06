@@ -123,6 +123,5 @@ ADHOC_BACKUP_DIR=~/u7-backups bun run backup:adhoc before-x data/courses
 ## Правила
 
 - Перед массовой правкой данных — `bun run backup` (или `--name=`).
-- Миграция занятий (`scripts/migrate-study-sessions.ts`) применяется только после `bun run backup` и с остановленным ботом: пишет записи студентов, `--dry-run` ничего не меняет (порядок — [release-check.md](../conductor/release-check.md)).
 - Не удалять/не перезаписывать файлы в `data/` и `data/backup/` без явного
   подтверждения.
