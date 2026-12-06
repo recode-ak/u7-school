@@ -8,7 +8,6 @@ import {
 } from './student.state';
 import {
   MINUTE_MS,
-  SESSION_IDLE_MINUTES,
   SESSION_REMINDERS_MINUTES_LEFT,
   SESSION_RETURN_WINDOW_MINUTES,
   type SessionStats,

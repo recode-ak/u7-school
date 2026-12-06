@@ -401,7 +401,7 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.sessions().timeIn(step.issuedAt, step.completedAt);
   }
 
-  /** Число занятий записи и доля незакрытых (Р-8, решение 5 брифа Ф2). */
+  /** Число занятий записи и доля незакрытых (Р-8). */
   sessionStats(): SessionStats {
     return this.sessions().stats();
   }
@@ -629,8 +629,9 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
 
   /**
    * Завершение текущего шага в живом занятии и выдача следующего. Порядок
-   * отказов — живость записи, занятие (и для повтора), шаг (решение 4 среза
-   * Ф1); последний шаг закрывает занятие `program_end`.
+   * отказов — живость записи, занятие (и для повтора), шаг: повтор последнего
+   * шага после конца программы — `SESSION_REQUIRED`; последний шаг закрывает
+   * занятие `program_end`.
    * @see student.ar.test.ts — describe `StudentAr.completeStep`
    */
   completeStep(
