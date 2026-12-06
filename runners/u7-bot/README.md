@@ -24,13 +24,8 @@ runners/u7-bot/
       ui-app.ts                   # U7BotUiApp — специализация BotUiApp (init/start)
       u7-menu.ts                  # Декларативные кнопки главного меню
     controllers/
-      app/                        # /start, /help, главное меню, сообщество
-      courses/                    # Каталог курсов (S00)
-      streams/                    # Потоки: каталог, карточка, программа; inactivity-проактивы
-      learning/                   # «Моя учёба»: хаб, дерево уроков, шаги, прогресс
-      mentor/                     # Инструменты ментора: мои потоки, monitor, wizard создания, активация
+      app/                        # «❓ Помощь», /log_level (меню и /start — старый механизм, C-DEBT-58)
       questionnaire/              # Анкета: invite/fill стори, render
-      peer-review/                # Взаимная проверка работ
       shared/
         routes.ts                 # Канонические кросс-контроллерные маршруты
         buttons.ts                # Готовые кнопки (buttons.mainMenu и др.)
@@ -44,7 +39,7 @@ runners/u7-bot/
       markdown-validator.ts       # Валидатор MarkdownV2
     legacy-ui/                    # Старый механизм UI контроллеров: BotController, BotUiStory, сессии (D-OS-5, C-DEBT-58)
     ui/                           # Оболочка канала dmg-ui: приложение UI, точки входа, сборки реестров, вход графа (D-OS-7)
-    bridge/                       # Мост: школа на dmg-ui рядом со старыми контроллерами (C-DEBT-58)
+    bridge/                       # Мост: диспетчер и мост-контроллеры school, course, peer-review, stream, learning, mentor (C-DEBT-58)
   scripts/                        # dev-persona, seed-fixtures, world-check/list — инструменты фикстурного мира
   tests/
     helpers/
@@ -52,7 +47,7 @@ runners/u7-bot/
       test-bot-transport.ts       # TestBotTransport (обёртка реального BotTransport), RecordingBotApi
       fixture-loader.ts           # copy-on-write фикстуры
     fixtures/templates/           # Эталонные JSON-фикстуры
-    courses/ streams/ learning/ mentor/   # Интеграционные тесты
+    mentor/ wish/                 # Интеграционные тесты
     e2e/                          # Сквозные сценарии «пользователь жмёт кнопки»
 ```
 
@@ -102,7 +97,7 @@ NODE_ENV=production bun run runners/u7-bot/src/main.ts
 bun test runners/u7-bot/
 
 # Только конкретный файл
-bun test runners/u7-bot/tests/learning/hub.integration.test.ts
+bun test runners/u7-bot/tests/mentor/mentor.integration.test.ts
 ```
 
 ## Связанные документы

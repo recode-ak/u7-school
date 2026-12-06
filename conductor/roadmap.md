@@ -25,7 +25,7 @@
 3. **Остальные контроллеры.** Каждый инструмент `dmg-core` — перед тем, кому он нужен (Нурболат, 2026-11-18). Образец контроллера — `school` на новой форме сторис ([ui/controller-to-dmg-ui.md](./architecture/ui/controller-to-dmg-ui.md)).
    1. Переход контроллеров по образцу — `courses` → `peer-review` → `streams` → `learning` — **выполнено** (по треку на контроллер, [controllers-transition.md](./roadmap/controllers-transition.md); последний — `learning`, трек `learning-dmg-ui`, 2026-12-04). `ui-spec.md` контроллера удаляется в его треке: правда — пример в манифесте и snapshot превью (D-80).
    2. В `dmg-core`: смысл поля в схеме, показ — в `dmg-ui` — **выполнено** (трек `field-meaning`, 2026-12-06, [итог](./archive/field-meaning_20261206/summary.md); `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0`).
-   3. Контроллер `mentor` — трек `mentoring-dmg-ui` (2026-12-06, [spec](./tracks/mentoring-dmg-ui_20261206/spec.md)): хаб ментора, модуль UI `mentoring`.
+   3. Контроллер `mentor` — **выполнено** (трек `mentoring-dmg-ui`, 2026-12-07, [итог](./tracks/mentoring-dmg-ui_20261206/summary.md)): хаб ментора — модуль UI `mentoring`, прогресс студента — один экран `learning`; переход контроллеров модулей закрыт.
    3а. Главное меню и `/start` на `dmg-ui` — после `mentor`, до анкеты (Нурболат, 2026-12-06), кандидат ([main-menu-dmg-ui.md](./roadmap/main-menu-dmg-ui.md)); после него на старом механизме остаётся только анкета.
    4. Анкета — заново ([questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)).
    5. В `dmg-core`: генерация документации из графа; затем удаляется старый механизм UI (`runners/u7-bot/src/legacy-ui`).

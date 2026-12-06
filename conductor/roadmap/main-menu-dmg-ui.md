@@ -2,7 +2,7 @@
 
 **Назначение:** что обязана учесть spec трека, который переводит главное меню и `/start` бота со старого механизма на `dmg-ui`. Отрезано от трека `mentoring-dmg-ui` (Нурболат, 2026-12-06): меню затрагивает все модули, трек `mentor` и без того большой. Этап 3, п. 3а [roadmap.md](../roadmap.md).
 
-> Статус: **заготовка**, п. 15а [очереди](../queue.md): после `mentoring-dmg-ui`, до «анкеты заново» ([questionnaire-redesign.md](./questionnaire-redesign.md)). Так решил Нурболат 2026-12-06: новую анкету пишем при готовом меню, и мост сжимается по шагам.
+> Статус: **заготовка**, п. 15а [очереди](../queue.md): следующий после `mentoring-dmg-ui` (завершён 2026-12-07), до «анкеты заново» ([questionnaire-redesign.md](./questionnaire-redesign.md)). Так решил Нурболат 2026-12-06: новую анкету пишем при готовом меню, и мост сжимается по шагам.
 
 ---
 
@@ -13,7 +13,7 @@
 - **Меню и `/start`** — старый механизм:
   - `AppController` (`controllers/app/app-controller.ts`: «❓ Помощь», `/log_level`);
   - `core/ui-app.ts`, `core/u7-bot-ui-story.ts`;
-  - кнопки меню дают мост-контроллеры `school`, `stream`, `course`, `learning`, `peer-review` (`bridge/bridge.const.ts`), после `mentoring` к ним добавится `mentor`.
+  - кнопки меню дают мост-контроллеры `school`, `stream`, `course`, `learning`, `peer-review` и `mentor` (`bridge/bridge.const.ts`; «🛠️ Менторинг» — ментору школы и администратору).
 - **Мост в целом:** `BotDispatcher`, `UpdateRoutes`, `Handoffs`, `LegacyExits`, `ChatWrites`, якоря `hold`/`bridge`, `bot-transport`, `bot-command-menu`, `json-bot-session-repo`, `BotRequestContext`/`UiEventContext` (C-DEBT-41).
 - **Анкета** (`controllers/questionnaire/**`) остаётся на старом механизме до трека «анкета заново». Выход «Продолжить анкету» ведёт из беседы в старый механизм.
 

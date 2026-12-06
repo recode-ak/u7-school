@@ -33,7 +33,7 @@
 
 9. **Время — через зону** (правило выбора — D-90): `this.formatDate`/`this.formatTime`/`this.zone` из `U7BotUiStory` — зона школы; показа в личной зоне пользователя пока нет ([DISC-OS-3](../../roadmap/discussion.md)). Время — с подписью (`18:00 (UTC+5)`), дата — без. Локальные геттеры `Date` и `toISOString` для показа и разбора ввода не используются.
 
-Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/mentor/stories/my-streams.ts`; базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
+Живой образец стори на контракте «Диалог и Экран»: `runners/u7-bot/src/controllers/questionnaire/stories/fill.story.ts` (последний контроллер на сторис старого механизма); базовый класс с докой — `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`.
 
 ---
 
@@ -87,17 +87,17 @@ Fail-fast: `assertDialogResponseMarkdownSafe(response)` (тесты, транс�
 
 **Живые образцы** (мигрированные стори):
 
-Список с клавиатурой — `runners/u7-bot/src/controllers/mentor/stories/my-streams.ts`:
+Клавиатура по частям — `runners/u7-bot/src/controllers/questionnaire/stories/fill.story.ts`:
 ```typescript
-const rows: KbButton[][] = myStreams.map((s) => [
-  this.btn(
-    `${STATUS_EMOJI[s.status] ?? '❓'} ${s.title}`,
-    STREAM_CODES.card(s.uuid),
-  ),
+const rows: KbButton[][] = [];
+if (typeof courseId === 'string') {
+  rows.push([
+    this.btn(continueText, Routes.questionnaire.resume(courseId)),
+  ]);
+}
+rows.push([
+  this.btn('⏭️ Прервать', Routes.questionnaire.fillCancel(questionnaireId)),
 ]);
-// ...
-rows.push([this.btn('🔙 Назад', this.cbFor('submenu', 'start'))]);
-return this.screen(mdJoin([md`📋 *Мои потоки*`, LEGEND]), this.kb(rows));
 ```
 
 Ожидание ввода (экран + `awaitInput` с контекстом) — `runners/u7-bot/src/controllers/questionnaire/stories/fill.story.ts`; фабрика `ask()` (`legacy-ui/bot/response-builders.ts`) осталась в ядре, прод-вызовов нет:
@@ -146,7 +146,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - **Без вызовов API** (например, `menuButtons`) — `init()` не нужен.
 - **MarkdownV2:** `assertDialogResponseMarkdownSafe(response)` после каждого `handle*`.
 
-Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/mentor/stories/my-streams.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
+Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/questionnaire/stories/fill.dialog.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
 
 ---
 

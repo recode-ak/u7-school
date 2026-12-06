@@ -57,15 +57,15 @@ assertBotResponseValid(response);
 ```
 
 Примеры живых тестов:
-- unit: `runners/u7-bot/src/controllers/mentor/stories/my-streams.test.ts`;
+- unit: `runners/u7-bot/src/controllers/questionnaire/stories/fill.dialog.test.ts`;
 - integration: `runners/u7-bot/tests/mentor/mentor.integration.test.ts`;
 - E2E: `runners/u7-bot/tests/e2e/`.
 
 ### Формат callback_data
 
 ```
-mentor:my-streams:list               — MyStreamsStory
-mentor:monitor:students:<uuid>       — MonitorStory
+questionnaire:fill:resume:<courseId>   — FillStory
+questionnaire:invite:start:<qId>       — InviteStory
 ```
 
 Код кнопки старого механизма (в мосту — строка без контроллера и сторис, `bridge/bridge.codes.ts`) в этом формате не участвует: его разбирает мост-контроллер по своей таблице.

@@ -28,7 +28,7 @@
 | уведомление со ссылкой на экран | описание `platform/ui/src/<модуль>/…notification.ts`, код `frontend/<модуль>/logic/src/…ncode.ts` | `courses`: `wish-invited.notification.ts` → экран `streamInvite` |
 | выход экрана в старый механизм | `LEGACY_EXIT_CODES` в `runners/u7-bot/src/bridge/bridge.const.ts` | без данных — выходы хаба школы; с данными — `courseWish` → `questionnaire`, `streamInvite` → `enroll` (`ExitCodeById`) |
 | выход, который беседа исполняет сама | `CONVERSATION_EXITS` там же | `reviewInput`: `sent`, `updated` — возврат к родителю |
-| код кнопки чужого старого контроллера, ведущей в модуль | `runners/u7-bot/src/bridge/bridge.codes.ts` — только строки, без импортов набора UI | `STREAM_CODES.card` — строка потока в «Моих потоках» ментора и «Назад к потоку» мониторинга; `LEARNING_CODES.hub` — «🎓 Моя учёба», она же прежний код меню и кнопки «❌ Остаться» |
+| код кнопки чужого старого контроллера, ведущей в модуль | `runners/u7-bot/src/bridge/bridge.codes.ts` — только строки, без импортов набора UI | `MENTOR_CODES.streams` — кнопка меню «🛠️ Менторинг»; `LEARNING_CODES.hub` — «🎓 Моя учёба», она же прежний код меню и кнопки «❌ Остаться» |
 | вход из старого меню и чужих экранов | мост-контроллер | без адреса — `SchoolBridgeController`; по адресу экрана — `CourseBridgeController`, `PeerReviewBridgeController`, `LearningBridgeController` (код кнопки меню — код прошлых сообщений, ниже) |
 | правило «чей апдейт» | `runners/u7-bot/src/bridge/update-routes.ts` | — |
 
@@ -72,7 +72,7 @@
 - **подтверждающие коды** (`…-confirm`, `complete-confirm`, `activate`) ведут на экран, где действие и подтверждение уже есть: человек нажимает ещё раз. Старый confirm исполнял сразу — это изменение в духе «без тупиков» (D-OS-8);
 - **цель — строка `<вид>[:<id>]`**, любой id — недоверенная строка: в адрес он попадает только по схеме экрана-цели (`v.is(<Screen>.params, …)`), иначе — вход модуля; хвост адреса (номер страницы, проект/урок/шаг) не переносится;
 - **якорь моста — свой путь** (`stream/bridge`) в `BRIDGE_PATHS`: `/link` и текст на экране записи идут беседе без новых правил; вход по старому коду ставит его сразу — `#resolveDelegate` старого UI исполняет один делегат;
-- **коды чужого старого контроллера на модуль** перехватывает сам чужой контроллер: `MentorStreamCodes` (в `bridge/`, один класс, проверка uuid) переводит `mentor:view-stream-mentor:*` и `mentor:activate-stream:*` сразу в путь беседы — якорь моста `STREAM_BRIDGE_ANCHOR` (`bridge.codes.ts`: старый контроллер не зависит от моста и набора UI) или экран монитора `mentor` для студентов; id не uuid — прежнее «Неизвестная команда».
+- **коды экрана другого моста** — `delegate` на его якорь: строки якорей — в `bridge.codes.ts` (без импортов набора UI), так `stream` отдаёт студентов потока и прогресс записи якорю `mentor` (`MENTOR_BRIDGE_ANCHOR`), а `mentor` карточку и мастер создания потока — якорю `stream` (`STREAM_BRIDGE_ANCHOR`).
 
 **Мост-контроллер `learning`** (`LearningBridgeController`):
 
