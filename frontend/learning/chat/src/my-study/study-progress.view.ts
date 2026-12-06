@@ -89,7 +89,7 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
     if (progress.medianMinutes !== undefined) {
       text
         .line()
-        .bold('⏱ Типичное время на шаг (по занятиям):')
+        .bold('⏱ Типичное время на шаг:')
         .text(` ${progress.medianMinutes} мин.`);
     }
     if (progress.categories.length > 0) {

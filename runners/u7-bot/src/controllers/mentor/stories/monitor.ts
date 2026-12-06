@@ -431,9 +431,7 @@ export class MonitorStory extends U7BotUiStory {
 
     // Медиана — в одной группе с занятиями: обе строки о темпе по занятиям
     if (card.medianTimeMinutes !== null) {
-      lines.push(
-        md`⏱ Типичное время на шаг \\(по занятиям\\): ${card.medianTimeMinutes} мин\\.`,
-      );
+      lines.push(md`⏱ Типичное время на шаг: ${card.medianTimeMinutes} мин\\.`);
     }
 
     // Категории времени с описаниями — отдельной группой, каждая с новой строки

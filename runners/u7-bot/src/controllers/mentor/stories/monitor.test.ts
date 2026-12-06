@@ -690,7 +690,7 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     expect(text.slice(median).split('\n')[2]).toMatch(/^🏃 Бегун/);
   });
 
-  test('detail: подпись медианы уточнена «(по занятиям)»', async () => {
+  test('detail: подпись медианы без уточнения «(по занятиям)»', async () => {
     const { story } = setupStory();
     const response = await story.handleCallback(
       'detail:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0001',
@@ -699,9 +699,9 @@ describe('MonitorStory (S07/S08) — контракт «Диалог и Экра
     );
     assertDialogResponseMarkdownSafe(response);
 
-    // `(`, `)` и `.` в Markdown V2 экранируются
-    expect(String(response.screen?.text)).toContain(
-      'Типичное время на шаг \\(по занятиям\\):',
+    // `.` в Markdown V2 экранируется
+    expect(String(response.screen?.text)).toMatch(
+      /Типичное время на шаг: \d+ мин\\\./,
     );
   });
 
