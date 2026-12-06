@@ -13,12 +13,22 @@
 3. **Выход `students` карточки потока получает `to` уже в Ф3**; `myStreams` — Ф4/Ф5.
 4. **C-DEBT-53 в Ф3 не закрывается:** `lagById` в `controllers/shared/student-rows.ts` живёт до Ф5. Закрытие — после Ф5 (строки плана Ф3/Ф6 поправлены оркестратором).
 
+## Сверка с кодом после Ф1/Ф2 (оркестратор, Opus, 2026-12-06)
+
+1. **`GetStreamProgressUcDef`** (`platform/domain/src/stream/stream/uc/get-stream-progress.uc.ts`, VO — `stream-progress.types.ts`): `standing` — ровно 8 значений решения 7 (`critical`, `awaiting_outcome`, `lagging`, `on_track`, `passed`, `not_mastered`, `unfinished`, `left`); `summary` — `total`, `studying` (включая ждущих), `left`, `passed`, `notMastered`, `unfinished`, `awaitingOutcome` — хватает решению 9 без правки домена. `visible: false` — ставим `true` (0г).
+2. **Строка `lag`** после Ф2 несёт `lagReason?: 'pause' | 'pace'` и `hasActivity`. Список их не использует: маркер — только по `standing`, легенда ⚠️ одна («пауза или темп ниже, чем у группы»). Выбор строк статуса Ф2 (`StudyStatus` в `frontend/learning/logic/src/shared/study-status.ts`, тексты — `StudyStatusLines`) — код модуля `learning`, `streams` его не импортирует; `StandingMarks` — свой класс в `frontend/streams/logic/src/shared/`.
+3. **Карточка студента** — `StudyProgressScreenDef` (`platform/ui/src/learning/shared/study-progress.screen.ts`), адрес `{ studentId }`, сторис `ViewStudentProgressStoryDef` (`learning/view-student-progress/`). Совпадает с решениями 2, 6, 13.
+4. **`programFinished`** несёт `studentId` — решение 13 без правки домена.
+5. **Д-7 (`outcomeChanged`) в Ф1 сделан:** payload `studentId`, `userId`, `streamId`, `moduleId`, `outcome`, `previousOutcome`; в `emits` `CompleteStudentUcDef`. Уведомление (решение 0в) **не было в «Шагах», «Границах» и критериях** — добавлено ниже. Получатель — как у `studyOutcome` (студент по `userId`); слова итогов — те же, что у `studyOutcome` (один источник в виде, не копия).
+6. **Р-16 пересмотрен Р-21** (подтверждение и постановки, и смены итога) — касается Ф4, не Ф3.
+7. **CODE-04 / ARC-12:** в коде и тестах нет ссылок на бриф, фазы и решения трека («Р-15», «Ф3», «брифа», «D-OS-10») — в Ф2 `arch:check` их ловил. Описания — по смыслу.
+
 ## Границы
 
 - **Трогаем:**
   - **Д-6, домен:** `platform/domain/src/stream/abandonment-recipients.dqs.ts` (+ тест), описание `ListAbandonmentRecipientsUcDef` (`platform/domain/src/stream/stream/uc/list-abandonment-recipients.uc.ts`), `platform/domain/docs/stream.md` (кто получает уведомление о снятии);
-  - `platform/ui/src/streams/` — новая сторис и экран списка, `streams.ui-module.ts`, `view-stream/{stream-card.screen,view-stream.story}.ts`, `manage-stream/{program-finished,student-removed}.notification.ts`, `platform/ui/src/index.ts`;
-  - `frontend/streams/{logic,chat}/src/` — код и вид списка, коды и виды двух уведомлений, `stream-card.scode.ts`, реестры `streams-codes.ts`, `streams-chat.views.ts`, тесты;
+  - `platform/ui/src/streams/` — новая сторис и экран списка, `streams.ui-module.ts`, `view-stream/{stream-card.screen,view-stream.story}.ts`, `manage-stream/{program-finished,student-removed}.notification.ts`, `choose-next/` — новое уведомление «итог изменён» рядом со `study-outcome.notification.ts` (Д-7), `platform/ui/src/index.ts`;
+  - `frontend/streams/{logic,chat}/src/` — код и вид списка, коды и виды трёх уведомлений (`programFinished`, `studentRemoved`, «итог изменён»), `stream-card.scode.ts`, реестры `streams-codes.ts`, `streams-chat.views.ts`, тесты;
   - `runners/u7-bot/src/ui/open-school-bot.ui-app.ts` (список сторис), `src/ui/*.test.ts` (снимки, дерево);
   - `runners/u7-bot/src/bridge/bridge.const.ts` — только запись выхода `students` карточки; `legacy-exits.test.ts`;
   - e2e `streams-catalog`, `mentor-management`, `study-outcome`, `streams-inactivity`.
@@ -60,6 +70,7 @@
    - `StandingMarks` и класс подписи — свои тесты;
    - `program-finished.ncode.test.ts`: ссылка `studyProgress { studentId }`;
    - `student-removed.ncode.test.ts`: `by_mentor` → `byMentor: true`, `inactivity` → `false`; чтение одно (`getStream`); вид — два текста;
+   - уведомление «итог изменён» (Д-7): получатель — студент записи, одно сообщение на смену; повтор того же итога — ничего; первая постановка — только прежнее `studyOutcome`; текст с новым итогом (слова итогов — общие с `studyOutcome`); ссылка — как у `studyOutcome`; чтения;
    - `stream-card.scode.test.ts`: «Студенты» → `movedTo('streamStudents', { streamId })`;
    - снимки `open-school-bot.preview.test.ts`: примеры списка и `byMentor`; дерево `open-school-bot.ui-app.test.ts`;
    - e2e по таблице TST-08.
@@ -138,6 +149,7 @@ UI-01…UI-07, UI-11, UI-13, UI-14, UI-16, UI-19, UI-20, UI-24, UI-25, UI-28…U
 5. Строка и «🏁» → `studyProgress { studentId }`; «👥 Студенты» → `streamStudents`; `grep "exits.students"` по `platform`, `frontend`, `runners` пуст.
 6. Подпись строки ≤ 44 знаков с процентом (40-значное имя).
 7. Снятие ментором: студенту одно сообщение по Р-15, ментору ничего; за бездействие — прежнее.
+7а. Смена итога: студенту одно «итог изменён» с новым итогом; повтор и первая постановка его не дают (e2e `study-outcome`).
 8. Примеры и снимки; `ExampleLimits` зелёный.
 9. Тесты базовой линии зелёные либо по таблице TST-08.
 10. `dmg-data-keeper` — вердикт (а)–(в); ревью без «блокирует».
