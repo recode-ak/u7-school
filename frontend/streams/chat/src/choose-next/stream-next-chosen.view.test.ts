@@ -4,9 +4,8 @@ import { PlainText } from 'dmg-ui/chat-ui';
 import { StreamNextChosenView } from './stream-next-chosen.view';
 
 // Итог выбора «Что дальше?» в беседе: заголовок, поток, «Твой выбор» и
-// «Что дальше» — то же последствие, что у кнопки на «Что дальше?». После
-// «дальше» и «повторить» — что за кнопка «👥 Войти в группу», строка про
-// заявку и кнопка-ссылка. «Назад» вид гасит: он вёл бы в уже сделанный
+// «Что дальше» — то же последствие, что у кнопки на «Что дальше?». Кнопки
+// группы нет: выпускник в ней с записи. «Назад» вид гасит: он вёл бы в уже сделанный
 // выбор (`docs/ux.md` § 2); «📋 К потоку» остаётся. Что положено выбору —
 // решает код экрана (`stream-next-chosen.scode.test.ts`).
 
@@ -46,14 +45,12 @@ const examples: Record<string, { data?: unknown }> =
   StreamNextChosenScreenDef.examples;
 
 describe('итог выбора — текст', () => {
-  test('пример next: заголовок, поток, выбор, что дальше, что за группа и заявка — в этом порядке', () => {
+  test('пример next: заголовок, поток, выбор, что дальше — в этом порядке', () => {
     expect(linesOf(examples.next?.data)).toEqual([
       '✅ Выбор записан',
       'Поток: «Fullstack JavaScript — осень»',
       'Твой выбор: «Хочу учиться дальше»',
       'Что дальше: останешься в группе студентов; когда откроется набор на модуль «React и SPA», бот пришлёт приглашение',
-      '👥 Войти в группу — группа студентов школы: в ней общаются все, кто учится и учился, у каждого потока — своя тема.',
-      'Заявку в группу студентов бот одобрит сам — ждать не придётся.',
     ]);
   });
 
@@ -69,12 +66,11 @@ describe('итог выбора — текст', () => {
     );
   });
 
-  test('пример undecided: срок в группе, без группы и заявки', () => {
+  test('пример undecided: срок в группе', () => {
     const lines = linesOf(examples.undecided?.data);
 
     expect(lines).toContain('Твой выбор: «Пока не решил»');
     expect(lines.some((line) => line.includes('до 11.12.2026'))).toBe(true);
-    expect(lines.some((line) => line.startsWith('👥'))).toBe(false);
   });
 
   test('пример noChoice: поток и «выбор не найден», без заголовка «записан»', () => {
@@ -86,19 +82,8 @@ describe('итог выбора — текст', () => {
 });
 
 describe('итог выбора — кнопки', () => {
-  test('ссылка пришла: кнопка-ссылка «👥 Войти в группу»', () => {
-    expect(render(examples.next?.data).links).toEqual([
-      { label: '👥 Войти в группу', url: 'https://t.me/+schoolStudentsInvite' },
-    ]);
-  });
-
-  test('ссылки нет: ни кнопки, ни строк о группе', () => {
-    const rendered = render(examples.noInvite?.data);
-
-    expect(rendered.links).toEqual([]);
-    expect(
-      linesOf(examples.noInvite?.data).some((l) => l.startsWith('👥')),
-    ).toBe(false);
+  test.each(['next', 'repeat'])('пример %s: кнопки-ссылки нет', (name) => {
+    expect(render(examples[name]?.data).links).toEqual([]);
   });
 
   test.each(['next', 'undecided', 'noChoice'])(

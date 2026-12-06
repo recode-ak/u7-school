@@ -22,8 +22,7 @@ type Choice = NonNullable<DataOf<Chosen>['choice']>;
 /**
  * Код итога выбора «Что дальше?»: записанный выбор своей записи
  * (`GetStudentInStreamUcDef`) и что из него следует — следующий модуль курса
- * для «дальше», день удаления темы для «не решил», ссылка в группу для
- * «дальше» и «повторить». Без записанного выбора — только название потока.
+ * для «дальше», день удаления темы для «не решил». Без записанного выбора — только название потока.
  *
  * @see ./stream-next-chosen.scode.test.ts
  */
@@ -54,23 +53,15 @@ export class StreamNextChosenScreenCode extends ScreenCode<
     const preference = own.value.student?.completionDetails?.nextPreference;
     if (preference === undefined) return ok({ streamTitle });
 
-    const reads = new NextChoiceReads(read);
     const { topicRemovalDay } = stream.value;
-    let choice: Choice;
-    if (preference === 'undecided') {
-      choice = {
-        preference,
-        ...(topicRemovalDay === undefined ? {} : { topicRemovalDay }),
-      };
-    } else {
-      const groupInviteUrl = await reads.inviteUrl();
-      choice = {
-        preference,
-        ...(preference === 'wants_next'
-          ? await reads.nextModule(stream.value.moduleId)
-          : {}),
-        ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
-      };
+    let choice: Choice = { preference };
+    if (preference === 'undecided' && topicRemovalDay !== undefined) {
+      choice = { preference, topicRemovalDay };
+    } else if (preference === 'wants_next') {
+      const next = await new NextChoiceReads(read).nextModule(
+        stream.value.moduleId,
+      );
+      choice = { preference, ...next };
     }
     return ok({ streamTitle, choice });
   }

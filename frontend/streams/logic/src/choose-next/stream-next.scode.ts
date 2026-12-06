@@ -142,11 +142,6 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
     if (outcome !== undefined && student !== undefined) {
       const reads = new NextChoiceReads(read);
       const preference = student.completionDetails?.nextPreference;
-      // Вход в группу — после выбора «дальше» или «повторить»; ссылку отдаёт домен при основании
-      const groupInviteUrl =
-        preference === 'wants_next' || preference === 'wants_repeat'
-          ? await reads.inviteUrl()
-          : undefined;
       const { topicRemovalDay } = stream.value;
       return ok({
         streamTitle,
@@ -156,7 +151,6 @@ export class StreamNextScreenCode extends ScreenCode<Next, StreamsSubject> {
         ...(preference === undefined
           ? {}
           : { preferenceLabel: STREAM_NEXT_TEXTS.preference[preference] }),
-        ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
         ...flags,
       });
     }

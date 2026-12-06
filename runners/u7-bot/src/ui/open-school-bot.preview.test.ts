@@ -225,7 +225,6 @@ describe('снимки примеров экранов набора', () => {
     [StreamNextChosenScreenDef, 'lastModule'],
     [StreamNextChosenScreenDef, 'repeat'],
     [StreamNextChosenScreenDef, 'undecided'],
-    [StreamNextChosenScreenDef, 'noInvite'],
     [StreamNextChosenScreenDef, 'noChoice'],
     [StreamDetailsScreenDef, 'filled'],
     [StreamDetailsScreenDef, 'empty'],

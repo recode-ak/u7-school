@@ -15,8 +15,8 @@ import {
 
 // Код итога выбора «Что дальше?»: выбор своей записи и что из него следует.
 // «Дальше» — следующий модуль курса (или признак последнего), «не решил» —
-// день удаления темы; ссылка в группу — только после «дальше» или
-// «повторить». У выпускника выбор есть всегда (по умолчанию — «не решил»);
+// день удаления темы. Ссылки в группу нет: выпускник в группе с записи, а
+// если вышел — ссылку даст ментор. У выпускника выбор есть всегда (по умолчанию — «не решил»);
 // без него — запись идёт или её нет — только название потока. Тексты —
 // в `stream-next-chosen.view.test.ts`.
 
@@ -44,7 +44,7 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('итог выбора — данные по выбору', () => {
-  test('«дальше»: выбор, следующий модуль и ссылка в группу', async () => {
+  test('«дальше»: выбор и следующий модуль; ссылка в группу не читается', async () => {
     const kit = world('advanced', 'wants_next')
       .withNextModule()
       .withGroupInvite(INVITE)
@@ -54,12 +54,9 @@ describe('итог выбора — данные по выбору', () => {
 
     expect(screen.view().data).toStrictEqual({
       streamTitle: 'Поток 1',
-      choice: {
-        preference: 'wants_next',
-        nextModuleTitle: MODULE_TITLE,
-        groupInviteUrl: INVITE,
-      },
+      choice: { preference: 'wants_next', nextModuleTitle: MODULE_TITLE },
     });
+    expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
   });
 
   test('«дальше» после последнего модуля курса: признак последнего, названия нет', async () => {
@@ -70,7 +67,7 @@ describe('итог выбора — данные по выбору', () => {
     });
   });
 
-  test('«повторить»: ссылка в группу, курс о следующем модуле не спрашивается', async () => {
+  test('«повторить»: только выбор — ни ссылки в группу, ни следующего модуля', async () => {
     const kit = world('not_advanced', 'wants_repeat')
       .withGroupInvite(INVITE)
       .kit();
@@ -79,27 +76,19 @@ describe('итог выбора — данные по выбору', () => {
 
     expect(screen.view().data).toStrictEqual({
       streamTitle: 'Поток 1',
-      choice: { preference: 'wants_repeat', groupInviteUrl: INVITE },
+      choice: { preference: 'wants_repeat' },
     });
     expect(callsOf(kit, 'getModulePlace')).toEqual([]);
+    expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
   });
 
-  test('«не решил»: день удаления темы, ссылки в группу нет и она не читается', async () => {
-    const kit = world('advanced', 'undecided').withGroupInvite(INVITE).kit();
-
-    const screen = await open(kit);
+  test('«не решил»: день удаления темы', async () => {
+    const screen = await open(world('advanced', 'undecided').kit());
 
     expect(screen.view().data).toStrictEqual({
       streamTitle: 'Поток 1',
       choice: { preference: 'undecided', topicRemovalDay: '2026-12-11' },
     });
-    expect(callsOf(kit, 'getGroupInvite')).toEqual([]);
-  });
-
-  test('«дальше», ссылка не пришла: поля ссылки нет', async () => {
-    const screen = await open(world('advanced', 'wants_next').kit());
-
-    expect(screen.view().data).not.toHaveProperty('choice.groupInviteUrl');
   });
 
   test.each([

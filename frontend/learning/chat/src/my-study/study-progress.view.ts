@@ -86,9 +86,7 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
     } else if (progress.sessions.count > 0) {
       text
         .line()
-        .text(
-          '⏱ Доля незакрытых пока не считается: нет закрытых занятий (восстановленные по отметкам не в счёт)',
-        );
+        .text('⏱ Доля незакрытых пока не считается: нет закрытых занятий');
     }
     if (progress.medianMinutes !== undefined) {
       text

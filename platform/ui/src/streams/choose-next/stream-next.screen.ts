@@ -3,7 +3,6 @@ import {
   GetModuleUcDef,
 } from '@u7-scl/domain/course/contract';
 import {
-  GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
   SetNextPreferenceUcDef,
@@ -12,7 +11,6 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamNextChosenScreenDef } from './stream-next-chosen.screen';
 import { STREAM_NEXT_TEXTS, StreamNextFields } from './stream-next-data';
@@ -26,10 +24,10 @@ const REMOVAL_DAY = '2026-12-11';
  * «Что дальше?»: выпускник решает, оставаться ли в группе студентов после
  * потока. Исход записи и выбор — из `GetStudentInStreamUcDef`, название —
  * и день удаления темы — из `GetStreamUcDef`, следующий модуль курса — из
- * `GetModulePlaceUcDef` и `GetModuleUcDef` (только у прошедшего), ссылка школы в
- * группу — из `GetGroupInviteUcDef` (после
- * выбора «дальше» или «повторить»); доступность действий экран из статуса не выводит, её
- * несут флаги данных (D-72). Выбор ведёт на итог `streamNextChosen`: что
+ * `GetModulePlaceUcDef` и `GetModuleUcDef` (только у прошедшего). Ссылки в
+ * группу нет: выпускник в ней с записи, вышел — ссылку даст ментор.
+ * Доступность действий экран из статуса не выводит, её несут флаги данных
+ * (D-72). Выбор ведёт на итог `streamNextChosen`: что
  * записано и что дальше; отказ домена — экран остаётся и перечитывает себя.
  *
  * @see ../../../../../frontend/streams/logic/src/choose-next/stream-next.scode.test.ts
@@ -46,7 +44,6 @@ export const StreamNextScreenDef = ScreenDef.define({
   reads: [
     GetStreamUcDef,
     GetStudentInStreamUcDef,
-    GetGroupInviteUcDef,
     GetModulePlaceUcDef,
     GetModuleUcDef,
   ],
@@ -118,7 +115,7 @@ export const StreamNextScreenDef = ScreenDef.define({
     advancedChosen: {
       label: 'Прошёл, выбор сделан',
       description:
-        'Выбор «повторить» записан: строка «Твой выбор» его называет, ниже — кнопка «Войти в группу» со ссылкой школы.',
+        'Выбор «повторить» записан: строка «Твой выбор» его называет.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
@@ -128,7 +125,6 @@ export const StreamNextScreenDef = ScreenDef.define({
         preferenceLabel: STREAM_NEXT_TEXTS.preference.wants_repeat,
         canChooseNext: true,
         canChooseRepeat: true,
-        groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
     },
     notAdvanced: {

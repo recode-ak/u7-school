@@ -3,14 +3,12 @@ import {
   GetModuleUcDef,
 } from '@u7-scl/domain/course/contract';
 import {
-  GetGroupInviteUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamNextChosenFields } from './stream-next-data';
 
@@ -19,8 +17,8 @@ const TITLE = 'Fullstack JavaScript — осень';
 
 /**
  * Итог выбора «Что дальше?»: какой выбор записан и что из него следует. Сюда
- * ведёт любой из трёх выборов, чтобы человек видел результат нажатия. После
- * «дальше» или «повторить» — ссылка школы в группу студентов. Назад, в уже
+ * ведёт любой из трёх выборов, чтобы человек видел результат нажатия. Ссылки
+ * в группу нет: выпускник в ней с записи, вышел — ссылку даст ментор. Назад, в уже
  * сделанный выбор, экран не ведёт: «Назад» гасит представление (`docs/ux.md`
  * § 2), передумать можно с карточки потока.
  *
@@ -30,7 +28,7 @@ export const StreamNextChosenScreenDef = ScreenDef.define({
   name: 'streamNextChosen',
   label: '✅ Выбор записан',
   description:
-    'Итог выбора выпускника после потока: записанный выбор и что из него следует — приглашение на следующий модуль или на повтор, срок в группе у «пока не решил». После «дальше» или «повторить» — ссылка школы в группу студентов (`GetGroupInviteUcDef`). Выбор и исход — своей записи (`GetStudentInStreamUcDef`): без записанного выбора — только строка «выбор не найден».',
+    'Итог выбора выпускника после потока: записанный выбор и что из него следует — приглашение на следующий модуль или на повтор, срок в группе у «пока не решил». Выбор и исход — своей записи (`GetStudentInStreamUcDef`): без записанного выбора — только строка «выбор не найден».',
   hint: 'Что записано и что будет дальше',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -38,7 +36,6 @@ export const StreamNextChosenScreenDef = ScreenDef.define({
   reads: [
     GetStreamUcDef,
     GetStudentInStreamUcDef,
-    GetGroupInviteUcDef,
     GetModulePlaceUcDef,
     GetModuleUcDef,
   ],
@@ -56,14 +53,13 @@ export const StreamNextChosenScreenDef = ScreenDef.define({
     next: {
       label: 'Учиться дальше',
       description:
-        '«Хочу учиться дальше»: приглашение на следующий модуль курса и ссылка в группу студентов.',
+        '«Хочу учиться дальше»: приглашение на следующий модуль курса.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
         choice: {
           preference: 'wants_next',
           nextModuleTitle: 'React и SPA',
-          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
         },
       },
     },
@@ -77,41 +73,26 @@ export const StreamNextChosenScreenDef = ScreenDef.define({
         choice: {
           preference: 'wants_next',
           isLastModule: true,
-          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
         },
       },
     },
     repeat: {
       label: 'Повторить',
-      description:
-        '«Хочу повторить»: приглашение на этот модуль и ссылка в группу студентов.',
+      description: '«Хочу повторить»: приглашение на этот модуль.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
-        choice: {
-          preference: 'wants_repeat',
-          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
-        },
+        choice: { preference: 'wants_repeat' },
       },
     },
     undecided: {
       label: 'Пока не решил',
       description:
-        '«Пока не решил»: в группе до удаления темы потока, приглашений нет; ссылки в группу нет.',
+        '«Пока не решил»: в группе до удаления темы потока, приглашений нет.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
         choice: { preference: 'undecided', topicRemovalDay: '2026-12-11' },
-      },
-    },
-    noInvite: {
-      label: 'Дальше, ссылки нет',
-      description:
-        '«Хочу учиться дальше», а ссылку в группу школа не задала: без кнопки «Войти в группу».',
-      params: { streamId: STREAM },
-      data: {
-        streamTitle: TITLE,
-        choice: { preference: 'wants_next', nextModuleTitle: 'React и SPA' },
       },
     },
     noChoice: {
