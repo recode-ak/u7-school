@@ -44,8 +44,7 @@
 - [x] Task: Red (`dmg-test-designer`) — форма из списка полей UC; правка поля поверх (подпись, тип, варианты); приоритет трёх уровней; поле с иным типом и смыслом домена; без списка — все поля; `fieldHint` нет в экспортах
 - [x] Task: Реализация (`dmg-ui-author` Opus) — действие экрана со списком полей входа UC; `FieldDescription` через ядро; удалить `fieldHint`; `packages/example` на форме из UC — `dmg-ui` `ded6e0f`
 - [x] Task: Ревью (`dmg-reviewer` Opus); документы (`documentarian`) — `frontend-tasks-fields.md`, `-form.md`, `-status.md`, `story-screen-notification.md`, `decisions.md` (новое решение `D-UI`, поломки перечислены), `llms.txt` — `dmg-ui` `ded6e0f` (срез, документы, правки по ревью; D-UI-151, DISC-UI-30)
-- [~] Task: Гейт пакета, коммит, версия `0.19.0`, тег; push `main` и тега (разрешён), `herald notify`
-    - Передача (2026-12-06, claude, `e47def9`): сделано — `check` 7795 pass, `smoke` ok, коммит релиза `e47def9`, тег `v0.19.0` локально; осталось — push `main` и тега (авто-режим отклонил, ждём «запушивай» Нурболата в терминале), `herald notify`; check — зелёный
+- [x] Task: Гейт пакета, коммит, версия `0.19.0`, тег; push `main` и тега (разрешён), `herald notify` — `dmg-ui` `e47def9`, тег `v0.19.0` опубликован (push — по «запушивай» Нурболата в терминале)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: `dmg-ui` — форма действия из входа UC' (Protocol in workflow.md)
 
 **Приёмка:** `check` и `smoke` `dmg-ui` зелёные; в `packages/` и `docs/` нет `fieldHint`; пример использует форму из UC; решение `D-UI` записано, тег `v0.19.0`. Закрывает ФР-7…ФР-10, критерий 2.
