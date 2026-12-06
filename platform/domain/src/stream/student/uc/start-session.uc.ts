@@ -5,7 +5,7 @@ import { StudentErrors } from '../student.errors';
 import { StudentPolicy } from '../student.policy';
 
 /**
- * «Начать занятие»: у живой записи открывает занятие или продолжает идущее
+ * «Начать занятие»: у учащегося (поток запущен) открывает занятие или продолжает идущее
  * (`reused` — это тоже действие, таймер сбрасывается). Истёкшее занятие
  * закрывается по таймеру без события; таймер и отметки напоминаний —
  * `StudentAr.startSession`.
@@ -28,6 +28,10 @@ export const StartSessionUcDef = UseCaseDef.define({
     startedAt: F.timestamp('начала занятия'),
     reused: F.boolean('занятие уже шло — продолжено'),
   }),
-  errors: [StudentErrors.NOT_FOUND, StudentErrors.STUDY_CLOSED],
+  errors: [
+    StudentErrors.NOT_FOUND,
+    StudentErrors.STUDY_CLOSED,
+    StudentErrors.STREAM_NOT_STARTED,
+  ],
   emits: [],
 });

@@ -49,6 +49,7 @@ const {
   STEP_NOT_CURRENT,
   STEP_NOT_ISSUED,
   STUDY_CLOSED,
+  STREAM_NOT_STARTED,
 } = StudentErrors;
 
 export const StudentArDef = AggregateDef.define({
@@ -714,7 +715,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   // ── Занятие ──
 
   /**
-   * «Начать занятие» живой записи. Живое занятие уже идёт — `reused`: это
+   * «Начать занятие» учащегося: зачисленный ждёт запуска потока
+   * (`STREAM_NOT_STARTED`). Живое занятие уже идёт — `reused`: это
    * действие, таймер и напоминания сбрасываются. Открытое с истёкшим
    * таймером (Job ещё не закрыл) закрывается по таймеру без события, и
    * открывается новое. Сбрасывает уведомления о бездействии.
@@ -723,9 +725,10 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     at: Timestamp,
   ): Result<
     { startedAt: Timestamp; reused: boolean },
-    ErrorOf<typeof STUDY_CLOSED>
+    ErrorOf<typeof STUDY_CLOSED> | ErrorOf<typeof STREAM_NOT_STARTED>
   > {
     if (!this.isInProgress()) return STUDY_CLOSED.err();
+    if (this.isEnrolled()) return STREAM_NOT_STARTED.err();
     const log = this.sessions();
     const live = log.live(at);
     const open = log.open();

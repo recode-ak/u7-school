@@ -75,6 +75,12 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
     description:
       'Шаги отмечает только учащийся или зачисленный: после исхода или ухода запись закрыта.',
   },
+  STREAM_NOT_STARTED: {
+    kind: 'conflict',
+    label: 'Поток ещё не начался — занятия откроются со стартом.',
+    description:
+      'Занятие начинает только учащийся: зачисленный ждёт запуска потока.',
+  },
   SESSION_REQUIRED: {
     kind: 'conflict',
     label: 'Сначала начни занятие — шаг отмечается только внутри занятия.',

@@ -261,6 +261,7 @@ describe('снимки примеров экранов набора', () => {
     [StudyHubScreenDef, 'sessionTimedOut'],
     [StudyHubScreenDef, 'sessionLast'],
     [StudyHubScreenDef, 'sessionReconstructed'],
+    [StudyHubScreenDef, 'waiting'],
     [StudyHubScreenDef, 'programDone'],
     [StudyHubScreenDef, 'advanced'],
     [StudyHubScreenDef, 'notAdvanced'],

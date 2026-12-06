@@ -1393,6 +1393,7 @@ type SessionErrorCode =
   | 'STUDENT_SESSION_NOT_OPEN'
   | 'STUDENT_NOTHING_TO_RETURN'
   | 'STUDENT_RETURN_EXPIRED'
+  | 'STUDENT_STREAM_NOT_STARTED'
   | 'STUDENT_SESSION_SUPERSEDED';
 /** Ответ метода Ar в таблице закрытой записи: `Ok` своего вида, отказы — коды выше. */
 type ClosedResult = Result<
@@ -1410,27 +1411,30 @@ const autoClosed = (extra: Partial<StudySession> = {}) =>
   closedSession(T0, LAST, 'timeout', { lastActionAt: LAST, ...extra });
 
 describe('StudentAr.startSession', () => {
-  it.each(['enrolled', 'active'] as const)(
-    'у %s → новое занятие (reused: false): открыто в at, таймер 60 минут, события нет',
-    (status) => {
-      const ar = restore(status);
-      expect(expectOk(ar.startSession(T1))).toEqual({
-        startedAt: T1,
-        reused: false,
-      });
+  it('зачислен, поток не начался → STREAM_NOT_STARTED, занятия нет', () => {
+    const ar = restore('enrolled');
+    expectErr(ar.startSession(T1), 'STUDENT_STREAM_NOT_STARTED');
+    expect(sessionsOf(ar)).toEqual([]);
+  });
 
-      const list = sessionsOf(ar);
-      expect(list).toHaveLength(1);
-      expect(list[0]).toMatchObject({
-        startedAt: T1,
-        lastActionAt: T1,
-        idleMinutes: 60,
-      });
-      expect(list[0]?.endedAt).toBeUndefined();
-      expect(list[0]?.closedBy).toBeUndefined();
-      expect(ar.pullEvents()).toEqual([]);
-    },
-  );
+  it('учится → новое занятие (reused: false): открыто в at, таймер 60 минут, события нет', () => {
+    const ar = restore('active');
+    expect(expectOk(ar.startSession(T1))).toEqual({
+      startedAt: T1,
+      reused: false,
+    });
+
+    const list = sessionsOf(ar);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      startedAt: T1,
+      lastActionAt: T1,
+      idleMinutes: 60,
+    });
+    expect(list[0]?.endedAt).toBeUndefined();
+    expect(list[0]?.closedBy).toBeUndefined();
+    expect(ar.pullEvents()).toEqual([]);
+  });
 
   it('при открытом занятии → reused: то же занятие, таймер и отметки напоминаний сброшены', () => {
     const ar = restore('active', {
@@ -2219,16 +2223,13 @@ describe('StudentAr.creditStep — занятие', () => {
   });
 });
 
-// ── Время шага и число занятий: study-time Ф2 (Р-6, Р-7, Р-8) ──
+// ── Время шага и число занятий (Р-6, Р-8) ──
 // Время шага по сценариям считает потребитель — `StudentProgressDqs`
 // (student-progress.dqs.test.ts); здесь — границы и отказы самого вопроса.
 
 /** Отметки шагов — через сутки после зачисления (`T0`), `enrolledAt` не мешает. */
 const B = T0 + DAY;
-const AT = B + 10 * DAY;
 const mins = (n: number) => n * MINUTE;
-/** Собственный завершённый шаг: выдача — в момент отметки. */
-const own = (n: number, at: number) => completed(testUuid(n), at, at);
 /** Зачтённый синхронизацией шаг `n`: выдача и зачёт — в момент `at`. */
 const credit = (n: number, at: number) => credited(testUuid(n), at, at);
 

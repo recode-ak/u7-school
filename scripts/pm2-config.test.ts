@@ -1,0 +1,34 @@
+import { describe, expect, test } from 'bun:test';
+import { createRequire } from 'node:module';
+
+/**
+ * Конфиг pm2 — только прод: бот запускается с `--env-file .env.production`,
+ * а заданный процессу `NODE_ENV` файл не перезаписывает (D-DEBT-14). Любой
+ * запуск по конфигу — с флагом окружения или без — обязан дать production.
+ */
+type Pm2App = {
+  readonly name: string;
+  readonly args: string;
+  readonly env?: Record<string, string>;
+  readonly env_production?: Record<string, string>;
+};
+
+const require = createRequire(import.meta.url);
+const config: { apps: Pm2App[] } = require('../pm2.config.cjs');
+const bot = config.apps.find((app) => app.name === 'u7-school-bot');
+
+describe('pm2.config.cjs — окружение бота', () => {
+  test('бот читает .env.production', () => {
+    expect(bot?.args).toContain('--env-file .env.production');
+  });
+
+  test('запуск без --env production — тоже production', () => {
+    expect(bot?.env?.NODE_ENV).toBe('production');
+  });
+
+  test('запуск с --env production — production', () => {
+    expect(bot?.env_production?.NODE_ENV ?? bot?.env?.NODE_ENV).toBe(
+      'production',
+    );
+  });
+});

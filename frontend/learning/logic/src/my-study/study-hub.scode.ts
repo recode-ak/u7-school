@@ -46,7 +46,7 @@ type OwnLine = {
  * `active`) сюда не доходят — у них состояние считается по прогрессу модуля.
  */
 const CLOSED_STATES: Readonly<Record<StudentStatus, StudyRecordStateName>> = {
-  enrolled: 'studying',
+  enrolled: 'waiting',
   active: 'studying',
   advanced: 'advanced',
   not_advanced: 'notAdvanced',
@@ -241,6 +241,8 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     module?: HubModule,
   ): StudyRecordStateName {
     if (!student.inProgress) return CLOSED_STATES[student.status];
+    // Зачислен, поток не запущен: ни шага, ни занятия — ждёт старта.
+    if (student.enrolled) return 'waiting';
     const full =
       module !== undefined &&
       module.total > 0 &&

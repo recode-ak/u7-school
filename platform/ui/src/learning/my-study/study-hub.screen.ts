@@ -25,6 +25,7 @@ export const StudyRecordState = v.pipe(
   v.picklist(
     [
       'studying',
+      'waiting',
       'programDone',
       'advanced',
       'notAdvanced',
@@ -34,7 +35,7 @@ export const StudyRecordState = v.pipe(
     'состояния записи',
   ),
   v.description(
-    'Состояние записи: учится, программа пройдена без итога, три исхода и «ушёл»',
+    'Состояние записи: учится, ждёт старта потока, программа пройдена без итога, три исхода и «ушёл»',
   ),
 );
 
@@ -394,6 +395,23 @@ export const StudyHubScreenDef = ScreenDef.define({
               idleMinutes: 60,
             },
           },
+        },
+        hasMany: false,
+      },
+    },
+    waiting: {
+      label: 'Ждёт старта потока',
+      description:
+        'Зачислен, поток ещё не запущен: занятия нет и начать его нельзя; программа и поток (дата старта) доступны.',
+      params: {},
+      data: {
+        record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'waiting',
+          streamEnded: false,
+          module: { completed: 0, total: 5 },
         },
         hasMany: false,
       },

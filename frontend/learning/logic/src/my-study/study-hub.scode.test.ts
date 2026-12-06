@@ -226,6 +226,14 @@ describe('хаб учёбы — примеры и загрузка', () => {
         }),
     },
     {
+      name: 'waiting',
+      what: 'зачислен, поток не начался — ни текущего шага, ни блока занятия',
+      params: {},
+      state: 'waiting',
+      world: () =>
+        worldOf({ n: 1, status: 'enrolled', tree: treeAtStep(1), session: {} }),
+    },
+    {
       name: 'programDone',
       what: 'программа пройдена, итога нет — без «Продолжить»',
       params: {},
@@ -378,7 +386,7 @@ describe('хаб учёбы — правило выбора записи', () =>
     const screen = await open(kit);
 
     expect(screen.view().data).toMatchObject({
-      record: { streamId: S2, state: 'studying' },
+      record: { streamId: S2, state: 'waiting' },
     });
   });
 
@@ -632,20 +640,6 @@ describe('хаб учёбы — состояние записи', () => {
     expect(screen.view().data).not.toHaveProperty('record.currentStep');
   });
 
-  test('зачисленная запись без пройденных шагов — учится, а не «программа пройдена»', async () => {
-    const screen = await open(
-      worldOf({ n: 1, status: 'enrolled', tree: treeAtStep(1) }).kit(),
-    );
-
-    expect(screen.view().data).toMatchObject({
-      record: {
-        state: 'studying',
-        module: { completed: 0, total: 5 },
-        currentStep: STEP_1,
-      },
-    });
-  });
-
   test('в дереве нет шагов (total 0): не «программа пройдена» — учится, текущего шага нет', async () => {
     const screen = await open(worldOf({ n: 1, tree: { projects: [] } }).kit());
 
@@ -873,6 +867,28 @@ describe('хаб учёбы — занятие: доступные кнопки'
       expect(actionNames(screen)).not.toContain('returnSession');
     },
   );
+
+  test('зачислен, поток не начался: ни одной кнопки занятия; «Программа модуля» и «Поток» — есть', async () => {
+    const screen = await open(
+      worldOf({
+        n: 1,
+        status: 'enrolled',
+        tree: treeAtStep(1),
+        session: {},
+      }).kit(),
+    );
+
+    for (const name of [
+      'startSession',
+      'resumeSession',
+      'endSession',
+      'returnSession',
+    ]) {
+      expect(actionNames(screen)).not.toContain(name);
+    }
+    expect(actionNames(screen)).toContain('toProgram');
+    expect(actionNames(screen)).toContain('toStream');
+  });
 
   test('учится без текущего шага: «Программа модуля» остаётся', async () => {
     const screen = await open(worldOf({ n: 1, tree: { projects: [] } }).kit());
@@ -1134,7 +1150,7 @@ describe('хаб учёбы — список записей', () => {
   });
 
   test.each([
-    ['enrolled', 'studying'],
+    ['enrolled', 'waiting'],
     ['active', 'studying'],
     ['advanced', 'advanced'],
     ['not_advanced', 'notAdvanced'],

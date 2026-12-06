@@ -21,8 +21,11 @@ module.exports = {
       cwd: __dirname,
 
       // ══ Окружение ══
+      // Конфиг — только прод. По умолчанию тоже production: `--env-file` не
+      // перезаписывает заданный процессу NODE_ENV, и запуск без
+      // `--env production` молча шёл в development (D-DEBT-14, 0.10.0).
       env: {
-        NODE_ENV: 'development',
+        NODE_ENV: 'production',
       },
       env_production: {
         NODE_ENV: 'production',
