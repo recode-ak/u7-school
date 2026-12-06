@@ -14,12 +14,15 @@ import * as v from 'valibot';
 import { StudentErrors } from './student.errors';
 import { StudentEvents } from './student.events';
 import {
+  MODULE_OUTCOMES,
   type ModuleOutcome,
   type StudentNoticeKind,
   StudentState,
 } from './student.state';
 import {
+  type InactivityFacts,
   MINUTE_MS,
+  type ModuleSign,
   NOTICE_EVERY_DAYS,
   type OutcomeCategory,
   OutcomeCategoryVo,
@@ -135,7 +138,7 @@ const OUTCOME_SIGNS = {
   advanced: 'passed',
   not_advanced: 'not_mastered',
   unfinished: 'unfinished',
-} as const satisfies Record<ModuleOutcome, OutcomeSign>;
+} as const satisfies Record<ModuleOutcome, ModuleSign>;
 /** Пожелание выпускника о следующем шаге обучения. */
 type NextPreference = NonNullable<
   StudentState['completionDetails']
@@ -376,6 +379,12 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     }
   }
 
+  /** Знак исхода модуля у завершённой записи; иначе `undefined`. */
+  moduleSign(): ModuleSign | undefined {
+    const outcome = MODULE_OUTCOMES.find((it) => it === this.state.status);
+    return outcome && OUTCOME_SIGNS[outcome];
+  }
+
   /**
    * Время последней активности: максимум по своим шагам (`completedAt`,
    * иначе `issuedAt`) и последним действиям занятий; зачтённые
@@ -421,11 +430,11 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Пора ли уведомить о бездействии: студент учится и пришло время хотя бы
-   * одного уведомления — студенту или ментору.
+   * Пора ли уведомить о бездействии: студент учится, не ждёт итога и пришло
+   * время хотя бы одного уведомления — студенту или ментору.
    */
-  needsInactivityNotice(at: Timestamp): boolean {
-    const due = this.dueNotices(at);
+  needsInactivityNotice(at: Timestamp, facts: InactivityFacts): boolean {
+    const due = this.dueNotices(at, facts);
     return due.student || due.mentor;
   }
 
@@ -501,8 +510,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
 
   /**
    * Исход модуля: учится | уже завершил → один из трёх исходов (исход можно
-   * сменить), `completedAt` — момент оценки. Событие `completed` — только при
-   * первой постановке (сообщение об итоге одно). `nextPreference`
+   * сменить), `completedAt` — момент оценки. Первая постановка — событие
+   * `completed`, смена на другой исход — `outcomeChanged` с прежним. `nextPreference`
    * сбрасывается в `undecided`; сброс выбранного «дальше»/«повторить» —
    * событием `nextPreferenceChosen`, чтобы отменилось желание прежнего выбора.
    * Открытое занятие закрывается без события.
@@ -514,14 +523,24 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   ): Result<void, RejectOf<typeof StudentArDef, OutcomeTransition>> {
     // Повтор того же исхода — не смена: выбор и желание студента не трогаем
     if (outcome === this.state.status) return ok();
-    const first = !this.isGraduate();
+    // Прежний исход: у учащегося нет — это первая постановка
+    const previous = MODULE_OUTCOMES.find((it) => it === this.state.status);
     const chosen = this.state.completionDetails?.nextPreference ?? 'undecided';
     return this.transition(OUTCOME_TRANSITIONS[outcome], at, (draft, emit) => {
       draft.completionDetails = { nextPreference: 'undecided' };
       draft.completedAt = at;
       this.closeOnRecordEnd(draft, at);
       const ref = this.ref();
-      if (first) {
+      if (previous !== undefined) {
+        emit(
+          StudentEvents.outcomeChanged.make({
+            ...ref,
+            moduleId,
+            outcome,
+            previousOutcome: previous,
+          }),
+        );
+      } else {
         emit(StudentEvents.completed.make({ ...ref, moduleId, outcome }));
       }
       if (chosen !== 'undecided') {
@@ -865,10 +884,11 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    * Уведомления о бездействии: студенту с 5-го дня, ментору с 7-го, затем
    * каждые 2 дня (цепочки независимы). Ставит маркеры с временем до минуты и
    * публикует `inactivityWarning` / `inactivityRemoveCandidate`; `wasWarned` —
-   * был ли маркер студента до этого прогона. Нечего слать — без изменений.
+   * был ли маркер студента до этого прогона. Ждущему итога (`facts`) не
+   * шлётся ничего, выданные маркеры остаются. Нечего слать — без изменений.
    */
-  noticeInactivity(at: Timestamp): Result<void, never> {
-    const due = this.dueNotices(at);
+  noticeInactivity(at: Timestamp, facts: InactivityFacts): Result<void, never> {
+    const due = this.dueNotices(at, facts);
     if (!due.student && !due.mentor) return ok();
     const wasWarned =
       this.lastNoticeAt('inactivity_warn_student') !== undefined;
@@ -1012,13 +1032,17 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     );
   }
 
-  private dueNotices(at: Timestamp): {
+  private dueNotices(
+    at: Timestamp,
+    { awaitsOutcome }: InactivityFacts,
+  ): {
     days: number;
     student: boolean;
     mentor: boolean;
   } {
     const days = this.inactiveDays(at);
-    const studying = this.isInProgress() && days >= WARN_AFTER_DAYS;
+    const studying =
+      this.isInProgress() && !awaitsOutcome && days >= WARN_AFTER_DAYS;
     return {
       days,
       student: studying && this.noticeDue('inactivity_warn_student', at),

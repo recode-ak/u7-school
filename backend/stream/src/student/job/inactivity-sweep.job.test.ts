@@ -4,10 +4,16 @@ import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { Trace } from 'dmg-core/app';
 import { expectOk } from 'dmg-core/testing';
 import {
+  contentSnapshot,
   DAY,
+  done,
   makeEnv,
+  OTHER_STREAM,
+  STEP_1,
+  STEP_2,
   STREAM,
   STUDENT,
+  streamOf,
   studentState,
   T0,
   USER,
@@ -18,6 +24,9 @@ import { InactivitySweepJob } from './inactivity-sweep.job';
 // день и расписание повтора через 2 дня. Пороги и отбор записей — в домене
 // (`student.ar.test.ts`, `student.json-repo.test.ts`). Job доменный:
 // пользователя и ментора не читает, события — по одному на запись (UoW).
+// Ждущему итога (spec Р-14, `docs/stream.md` §4) отметки бездействия не
+// выдаются: правило — в Ar и `StudentProgressDqs`, здесь — что Job берёт
+// снимок своего потока каждой записи и читает потоки пакетно.
 
 const OTHER = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 let env: ReturnType<typeof makeEnv>;
@@ -69,5 +78,132 @@ describe('InactivitySweepJob — повтор «через 2 дня»', () => {
       [],
       ['inactivityWarning', 'inactivityRemoveCandidate'],
     ]);
+  });
+});
+
+const STEP_3 = '55555555-5555-4555-8555-555555555555';
+const uuid = (n: number) =>
+  `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+/** Идущий студент потока `streamId`; `steps` — пройденные в `T0`. */
+const walker = (
+  n: number,
+  stepIds: string[],
+  streamId = STREAM,
+  extra: Parameters<typeof studentState>[1] = {},
+) =>
+  studentState('active', {
+    uuid: uuid(n),
+    userId: uuid(100 + n),
+    streamId,
+    steps: stepIds.map((stepId) => done(stepId)),
+    ...extra,
+  });
+const noticed = (n: number) =>
+  env.students.restoredOrThrow(uuid(n)).snapshot().notices ?? [];
+/** Поток `OTHER_STREAM`: тот же снимок плюс третий шаг. */
+const longer = () =>
+  streamOf('active', {
+    uuid: OTHER_STREAM,
+    contentSnapshot: [
+      {
+        ...(contentSnapshot[0] as (typeof contentSnapshot)[number]),
+        lessons: [
+          {
+            lessonId: '22222222-2222-4222-8222-222222222222',
+            lessonTitle: 'Урок 1',
+            stepIds: [STEP_1, STEP_2, STEP_3],
+          },
+        ],
+      },
+    ],
+  });
+
+describe('InactivitySweepJob — ждущий итога', () => {
+  beforeEach(() => env.seedStreams(streamOf('active')));
+
+  it('в одном обходе: ждущему итога отметок нет, учащемуся с непройденным шагом — как раньше (студенту и ментору)', async () => {
+    env.seedStudents(walker(1, [STEP_1, STEP_2]), walker(2, [STEP_1]));
+
+    await sweepAt(7);
+
+    expect(
+      env.ctx.published.map((e) => [
+        e.name.split('.').at(-1),
+        (e.payload as { studentId: string }).studentId,
+      ]),
+    ).toEqual([
+      ['inactivityWarning', uuid(2)],
+      ['inactivityRemoveCandidate', uuid(2)],
+    ]);
+    expect(noticed(1)).toEqual([]);
+    expect(
+      noticed(2)
+        .map((n) => n.kind)
+        .sort(),
+    ).toEqual(['inactivity_warn_mentor', 'inactivity_warn_student']);
+  });
+
+  it('«ждёт итога» — по снимку своего потока: в потоке с лишним шагом те же пройденные шаги не освобождают от отметки', async () => {
+    env.seedStreams(longer());
+    env.seedStudents(
+      walker(1, [STEP_1, STEP_2]),
+      walker(2, [STEP_1, STEP_2], OTHER_STREAM),
+    );
+
+    await sweepAt(5);
+
+    expect(
+      env.ctx.published.map(
+        (e) => (e.payload as { studentId: string }).studentId,
+      ),
+    ).toEqual([uuid(2)]);
+    expect(noticed(1)).toEqual([]);
+  });
+
+  describe('потоки читаются не на каждого студента', () => {
+    /** Сколько потоков запросил Job: `findById` — по одному, `findByIds` — по числу id. */
+    const readStreams = () => {
+      let read = 0;
+      const { findById, findByIds } = env.streams;
+      env.streams.findById = (id) => {
+        read++;
+        return findById(id);
+      };
+      env.streams.findByIds = (ids) => {
+        read += ids.length;
+        return findByIds(ids);
+      };
+      return () => read;
+    };
+
+    it('пять студентов одного потока — поток прочитан не более одного раза', async () => {
+      env.seedStudents(
+        ...[1, 2, 3, 4, 5].map((n) => walker(n, [STEP_1, STEP_2])),
+      );
+      const reads = readStreams();
+
+      await sweepAt(5);
+
+      expect(reads()).toBeLessThanOrEqual(1);
+      expect(names()).toEqual([]);
+    });
+
+    it('два потока по три студента — не более двух чтений, у каждого свой снимок', async () => {
+      env.seedStreams(longer());
+      env.seedStudents(
+        ...[1, 2, 3].map((n) => walker(n, [STEP_1, STEP_2])),
+        ...[4, 5, 6].map((n) => walker(n, [STEP_1, STEP_2], OTHER_STREAM)),
+      );
+      const reads = readStreams();
+
+      await sweepAt(5);
+
+      expect(reads()).toBeLessThanOrEqual(2);
+      expect(
+        env.ctx.published
+          .map((e) => (e.payload as { studentId: string }).studentId)
+          .sort(),
+      ).toEqual([uuid(4), uuid(5), uuid(6)]);
+    });
   });
 });

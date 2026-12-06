@@ -33,6 +33,9 @@ const restore = (
   extra: Partial<StudentState> = {},
 ) => StudentAr.restore(stored(status, extra));
 
+/** Признак для отметок бездействия: программа не пройдена — пороги действуют. */
+const LEARNING = { awaitsOutcome: false };
+
 describe('StudentAr.enroll', () => {
   it('студент enrolled: шагов нет, currentStepId = первый шаг, enrolledAt = at, version 0', () => {
     const ar = expectOk(StudentAr.enroll(input, T0));
@@ -156,6 +159,20 @@ const OUTCOME_PAIRS = OUTCOMES.flatMap((from) =>
   OUTCOMES.filter((to) => to !== from).map((to) => [from, to] as const),
 );
 
+/** Событие смены итога `from` → `to` записи `STUDENT`. */
+const changed = (
+  from: (typeof OUTCOMES)[number],
+  to: (typeof OUTCOMES)[number],
+) =>
+  StudentEvents.outcomeChanged.make({
+    studentId: STUDENT,
+    userId: USER,
+    streamId: STREAM,
+    moduleId: MODULE,
+    outcome: to,
+    previousOutcome: from,
+  });
+
 describe('StudentAr.complete', () => {
   it.each([...OUTCOMES])(
     'из active с исходом %s — Ok, nextPreference undecided, первая постановка публикует completed',
@@ -179,12 +196,12 @@ describe('StudentAr.complete', () => {
   );
 
   it.each(OUTCOME_PAIRS)(
-    'смена исхода %s → %s — Ok, статус новый, события completed нет',
+    'смена исхода %s → %s — Ok, статус новый, вместо completed — outcomeChanged с прежним исходом',
     (from, to) => {
       const ar = restore(from, { completedAt: T0 });
       expectOk(ar.complete(to, MODULE, T1));
       expect(ar.snapshot().status).toBe(to);
-      expect(ar.pullEvents()).toEqual([]);
+      expect(ar.pullEvents()).toEqual([changed(from, to)]);
     },
   );
 
@@ -193,7 +210,7 @@ describe('StudentAr.complete', () => {
     ['advanced', 'wants_repeat', 'unfinished'],
     ['not_advanced', 'wants_repeat', 'advanced'],
   ] as const)(
-    'смена исхода %s при выборе %s → %s: выбор сброшен, событие nextPreferenceChosen(undecided), completed нет',
+    'смена исхода %s при выборе %s → %s: выбор сброшен — outcomeChanged, затем nextPreferenceChosen(undecided)',
     (from, preference, to) => {
       const ar = restore(from, {
         completedAt: T0,
@@ -204,6 +221,7 @@ describe('StudentAr.complete', () => {
         nextPreference: 'undecided',
       });
       expect(ar.pullEvents()).toEqual([
+        changed(from, to),
         StudentEvents.nextPreferenceChosen.make({
           studentId: STUDENT,
           userId: USER,
@@ -231,13 +249,13 @@ describe('StudentAr.complete', () => {
     },
   );
 
-  it('смена исхода при невыбранном «что дальше» — без события выбора', () => {
+  it('смена исхода при невыбранном «что дальше» — только outcomeChanged, без события выбора', () => {
     const ar = restore('advanced', {
       completedAt: T0,
       completionDetails: { nextPreference: 'undecided' },
     });
     expectOk(ar.complete('unfinished', MODULE, T1));
-    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.pullEvents()).toEqual([changed('advanced', 'unfinished')]);
   });
 
   it.each(
@@ -254,6 +272,23 @@ describe('StudentAr.complete', () => {
     expect(ar.pullEvents()).toEqual([]);
     expect(ar.snapshot().status).toBe(status);
   });
+});
+
+describe('StudentAr.moduleSign', () => {
+  it.each([
+    ['advanced', 'passed'],
+    ['not_advanced', 'not_mastered'],
+    ['unfinished', 'unfinished'],
+  ] as const)('исход %s — знак %s', (status, sign) => {
+    expect(restore(status).moduleSign()).toBe(sign);
+  });
+
+  it.each(['enrolled', 'active', 'abandoned'] as const)(
+    'без исхода модуля (%s) — знака нет',
+    (status) => {
+      expect(restore(status).moduleSign()).toBeUndefined();
+    },
+  );
 });
 
 describe('StudentAr.complete — момент завершения', () => {
@@ -1116,13 +1151,13 @@ describe('StudentAr — бездействие', () => {
 
   it('порог 5 дней: в 4 дня 23 ч уведомлять нечего, в 5 дней — пора', () => {
     const ar = restore('enrolled');
-    expect(ar.needsInactivityNotice(at(5) - 3_600_000)).toBe(false);
-    expect(ar.needsInactivityNotice(at(5))).toBe(true);
+    expect(ar.needsInactivityNotice(at(5) - 3_600_000, LEARNING)).toBe(false);
+    expect(ar.needsInactivityNotice(at(5), LEARNING)).toBe(true);
   });
 
   it('5 дней без шагов (от enrolledAt): предупреждение студенту, ментору ещё нет', () => {
     const ar = restore('enrolled');
-    expectOk(ar.noticeInactivity(at(5)));
+    expectOk(ar.noticeInactivity(at(5), LEARNING));
     expect(pull(ar)).toEqual([
       [
         StudentEvents.inactivityWarning.name,
@@ -1136,7 +1171,7 @@ describe('StudentAr — бездействие', () => {
 
   it('7 дней впервые: студенту и ментору, wasWarned = false', () => {
     const ar = restore('active');
-    expectOk(ar.noticeInactivity(at(7)));
+    expectOk(ar.noticeInactivity(at(7), LEARNING));
     expect(pull(ar)).toEqual([
       [
         StudentEvents.inactivityWarning.name,
@@ -1165,7 +1200,7 @@ describe('StudentAr — бездействие', () => {
     const ar = restore('active', {
       notices: [{ kind: 'inactivity_warn_student', sentAt: at(5) }],
     });
-    expectOk(ar.noticeInactivity(at(7)));
+    expectOk(ar.noticeInactivity(at(7), LEARNING));
     const events = pull(ar);
     expect(events.map(([name]) => name)).toEqual([
       StudentEvents.inactivityWarning.name,
@@ -1181,18 +1216,18 @@ describe('StudentAr — бездействие', () => {
     const ar = restore('active', {
       notices: [{ kind: 'inactivity_warn_student', sentAt: at(5) }],
     });
-    expect(ar.needsInactivityNotice(at(6))).toBe(false);
-    expectOk(ar.noticeInactivity(at(6)));
+    expect(ar.needsInactivityNotice(at(6), LEARNING)).toBe(false);
+    expectOk(ar.noticeInactivity(at(6), LEARNING));
     expect(pull(ar)).toEqual([]);
-    expect(ar.needsInactivityNotice(at(7))).toBe(true);
+    expect(ar.needsInactivityNotice(at(7), LEARNING)).toBe(true);
   });
 
   it('цепочки независимы: после 7 дней — пусто на 8-й, оба повтора на 9-й', () => {
     const ar = restore('active');
-    expectOk(ar.noticeInactivity(at(7)));
+    expectOk(ar.noticeInactivity(at(7), LEARNING));
     ar.pullEvents();
-    expect(ar.needsInactivityNotice(at(8))).toBe(false);
-    expectOk(ar.noticeInactivity(at(9)));
+    expect(ar.needsInactivityNotice(at(8), LEARNING)).toBe(false);
+    expectOk(ar.noticeInactivity(at(9), LEARNING));
     expect(pull(ar).map(([name]) => name)).toEqual([
       StudentEvents.inactivityWarning.name,
       StudentEvents.inactivityRemoveCandidate.name,
@@ -1203,7 +1238,7 @@ describe('StudentAr — бездействие', () => {
 
   it('sentAt округляется вниз до минуты (legacy slice(0,16))', () => {
     const ar = restore('enrolled');
-    expectOk(ar.noticeInactivity(at(5, 37_000)));
+    expectOk(ar.noticeInactivity(at(5, 37_000), LEARNING));
     expect(ar.snapshot().notices).toEqual([
       { kind: 'inactivity_warn_student', sentAt: at(5) },
     ]);
@@ -1214,16 +1249,16 @@ describe('StudentAr — бездействие', () => {
       notices: [{ kind: 'inactivity_warn_student', sentAt: at(5, 59_000) }],
     });
     // sentAt записан как есть; сравнение — по целым дням от sentAt
-    expect(ar.needsInactivityNotice(at(7, 59_000))).toBe(true);
+    expect(ar.needsInactivityNotice(at(7, 59_000), LEARNING)).toBe(true);
   });
 
   it('дни считаются от последней активности по шагам, а не от enrolledAt', () => {
     const ar = restore('active', {
       steps: [completed(STEP_1, at(1), at(3))],
     });
-    expect(ar.needsInactivityNotice(at(7))).toBe(false); // 4 дня от шага
-    expect(ar.needsInactivityNotice(at(8))).toBe(true); // 5 дней
-    expectOk(ar.noticeInactivity(at(8)));
+    expect(ar.needsInactivityNotice(at(7), LEARNING)).toBe(false); // 4 дня от шага
+    expect(ar.needsInactivityNotice(at(8), LEARNING)).toBe(true); // 5 дней
+    expectOk(ar.noticeInactivity(at(8), LEARNING));
     expect(pull(ar)).toEqual([
       [
         StudentEvents.inactivityWarning.name,
@@ -1236,20 +1271,48 @@ describe('StudentAr — бездействие', () => {
     const ar = restore('active', {
       steps: [issued(STEP_2, at(4)), completed(STEP_1, at(0), at(2))],
     });
-    expect(ar.needsInactivityNotice(at(8))).toBe(false); // 4 дня от выдачи
-    expect(ar.needsInactivityNotice(at(9))).toBe(true);
+    expect(ar.needsInactivityNotice(at(8), LEARNING)).toBe(false); // 4 дня от выдачи
+    expect(ar.needsInactivityNotice(at(9), LEARNING)).toBe(true);
   });
 
   it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
     'студент в статусе %s уведомлений не требует',
     (status) => {
-      expect(restore(status).needsInactivityNotice(at(30))).toBe(false);
+      expect(restore(status).needsInactivityNotice(at(30), LEARNING)).toBe(
+        false,
+      );
     },
   );
 
+  describe('ждёт итога (spec Р-14): признак по снимку потока даёт `StudentProgressDqs`', () => {
+    const awaiting = { awaitsOutcome: true };
+
+    it.each([5, 7])(
+      '%d дней тишины: уведомлять нечего — ни студенту, ни ментору',
+      (days) => {
+        expect(
+          restore('active').needsInactivityNotice(at(days), awaiting),
+        ).toBe(false);
+      },
+    );
+
+    it('noticeInactivity — Ok без событий, маркеры не ставятся и выданные не снимаются', () => {
+      const earlier = {
+        kind: 'inactivity_warn_student' as const,
+        sentAt: at(5),
+      };
+      const ar = restore('active', { notices: [earlier] });
+
+      expectOk(ar.noticeInactivity(at(9), awaiting));
+
+      expect(pull(ar)).toEqual([]);
+      expect(ar.snapshot().notices).toEqual([earlier]);
+    });
+  });
+
   it('noticeInactivity, когда нечего слать, — Ok без событий и без изменений', () => {
     const ar = restore('active');
-    expectOk(ar.noticeInactivity(at(1)));
+    expectOk(ar.noticeInactivity(at(1), LEARNING));
     expect(pull(ar)).toEqual([]);
     expect(ar.snapshot()).toEqual(stored('active'));
   });
@@ -2165,9 +2228,9 @@ describe('StudentAr — занятие и бездействие', () => {
     });
 
     expect(quiet.inactiveDays(now)).toBe(6);
-    expect(quiet.needsInactivityNotice(now)).toBe(true);
+    expect(quiet.needsInactivityNotice(now, LEARNING)).toBe(true);
     expect(busy.inactiveDays(now)).toBe(2);
-    expect(busy.needsInactivityNotice(now)).toBe(false);
+    expect(busy.needsInactivityNotice(now, LEARNING)).toBe(false);
   });
 
   const notices = [{ kind: 'inactivity_warn_student' as const, sentAt: T0 }];

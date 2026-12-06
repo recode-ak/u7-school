@@ -22,13 +22,26 @@ export const StudentEvents = EventDef.define('stream.student', {
   completed: {
     label: 'Студент завершил модуль потока',
     description:
-      'Ментор впервые поставил исход модуля: пройден (advanced), пройден, но не освоен (not_advanced) или не пройден (unfinished). Смена исхода события не даёт — сообщение об итоге одно. Потребители — окна отзывов о судьбе студента.',
+      'Ментор впервые поставил исход модуля: пройден (advanced), пройден, но не освоен (not_advanced) или не пройден (unfinished). Смена исхода — событие outcomeChanged, не это. Потребители — окна отзывов о судьбе студента и сообщение об итоге.',
     payload: v.object({
       studentId: F.uuid('записи студента'),
       userId: F.uuid('пользователя'),
       streamId: F.uuid('потока'),
       moduleId: F.uuid('завершённого модуля'),
       outcome: F.picklist(MODULE_OUTCOMES, 'исхода завершения'),
+    }),
+  },
+  outcomeChanged: {
+    label: 'Ментор сменил исход модуля',
+    description:
+      'Ментор сменил уже поставленный исход модуля на другой; повтор того же исхода события не даёт, первая постановка — событие completed. Несёт новый и прежний исход.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      moduleId: F.uuid('модуля потока'),
+      outcome: F.picklist(MODULE_OUTCOMES, 'нового исхода модуля'),
+      previousOutcome: F.picklist(MODULE_OUTCOMES, 'прежнего исхода модуля'),
     }),
   },
   programFinished: {

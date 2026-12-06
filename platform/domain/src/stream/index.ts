@@ -54,6 +54,8 @@ export * from './stream-members.dqs';
 export * from './stream-numerator/stream-numerator.ar';
 export type { StreamNumeratorState } from './stream-numerator/stream-numerator.state';
 export * from './stream-numerator/stream-numerator.types';
+export * from './stream-progress.dqs';
+export * from './stream-progress.types';
 export * from './stream-topic-leavers.dqs';
 export type { TopicLeaverCandidate } from './stream-topic-leavers.types';
 export * from './student/job/inactivity-sweep.job';

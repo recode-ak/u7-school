@@ -36,6 +36,7 @@ import { GetStreamEnrollmentKeyUcDef } from './stream/uc/get-stream-enrollment-k
 import { GetStreamLessonStepsUcDef } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUcDef } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUcDef } from './stream/uc/get-stream-presence.uc';
+import { GetStreamProgressUcDef } from './stream/uc/get-stream-progress.uc';
 import { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
 import { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
@@ -62,6 +63,7 @@ import { EndSessionUcDef } from './student/uc/end-session.uc';
 import { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
+import { GetStudentHistoryUcDef } from './student/uc/get-student-history.uc';
 import { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
@@ -75,7 +77,7 @@ import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 import { StartSessionUcDef } from './student/uc/start-session.uc';
 
 /**
- * Модуль потоков: поток (22 UC, две реакции темы), студент (24 UC, Jobs
+ * Модуль потоков: поток (23 UC, две реакции темы), студент (25 UC, Jobs
  * бездействия и занятий), участник группы студентов (13 UC), круг пересмотра
  * выпускников (Job пересмотра), попытки ввода кодового слова, нумератор
  * потоков школы (UC номера следующего потока) и Job удаления тем по сроку.
@@ -105,6 +107,7 @@ export const StreamModuleDef = ModuleDef.define({
     GetStreamEnrollmentKeyUcDef,
     ListStreamsUcDef,
     GetStreamMembersUcDef,
+    GetStreamProgressUcDef,
     GetStreamPresenceUcDef,
     GetStreamStepUcDef,
     GetStreamLessonStepsUcDef,
@@ -124,6 +127,7 @@ export const StreamModuleDef = ModuleDef.define({
     MarkAbandonedUcDef,
     GetStudentByUserUcDef,
     GetStudentProgressUcDef,
+    GetStudentHistoryUcDef,
     GetStudentInactivityUcDef,
     GetActiveStudentUcDef,
     AcceptGroupLeaveUcDef,

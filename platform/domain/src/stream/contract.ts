@@ -65,6 +65,7 @@ export {
   GetStreamPresenceUcDef,
   type StreamPresence,
 } from './stream/uc/get-stream-presence.uc';
+export { GetStreamProgressUcDef } from './stream/uc/get-stream-progress.uc';
 export { GetStreamStepUcDef } from './stream/uc/get-stream-step.uc';
 export { ListAbandonmentRecipientsUcDef } from './stream/uc/list-abandonment-recipients.uc';
 export { ListCourseMentorsUcDef } from './stream/uc/list-course-mentors.uc';
@@ -78,6 +79,12 @@ export { PreviewStreamContentSyncUcDef } from './stream/uc/preview-stream-conten
 export { SyncStreamContentUcDef } from './stream/uc/sync-stream-content.uc';
 export { StreamModuleDef } from './stream.module';
 export { GetNextStreamNumberUcDef } from './stream-numerator/uc/get-next-stream-number.uc';
+export type {
+  Standing,
+  StreamProgress,
+  StreamProgressRow,
+  StreamProgressSummary,
+} from './stream-progress.types';
 export { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 export { SessionSweepJobDef } from './student/job/session-sweep.job';
 export type { StudentView } from './student/student.ar';
@@ -93,6 +100,7 @@ export type {
   Progress,
   RosterEntry,
   SessionSummary,
+  StepHistoryEntry,
   StepNode,
   StepPosition,
   StudentCard,
@@ -108,6 +116,10 @@ export { EndSessionUcDef } from './student/uc/end-session.uc';
 export { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
 export { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
 export { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
+export {
+  GetStudentHistoryUcDef,
+  type StudentHistory,
+} from './student/uc/get-student-history.uc';
 export { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 export { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
 export {

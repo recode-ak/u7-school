@@ -21,6 +21,7 @@ const STUDENT_UC = [
   'markAbandoned',
   'getStudentByUser',
   'getStudentProgress',
+  'getStudentHistory',
   'getStudentInactivity',
   'getActiveStudent',
   'acceptGroupLeave',
@@ -47,6 +48,7 @@ const STREAM_UC = [
   'getStreamEnrollmentKey',
   'listStreams',
   'getStreamMembers',
+  'getStreamProgress',
   'getStreamPresence',
   'getStreamStep',
   'getStreamLessonSteps',
@@ -123,6 +125,20 @@ describe('StreamModuleDef — состав', () => {
     expect(GetNextStreamNumberUcDef.visible).toBe(true);
   });
 
+  it('список студентов потока и история шагов открыты гостю и пользователю (spec Р-6, Р-20); обе — чтения; видимы UI станут с экранами (UI-11)', () => {
+    const { GetStreamProgressUcDef, GetStudentHistoryUcDef } = contract;
+    expect(GetStreamProgressUcDef).toMatchObject({
+      type: 'query',
+      callers: ['user', 'guest'],
+      visible: false,
+    });
+    expect(GetStudentHistoryUcDef).toMatchObject({
+      type: 'query',
+      callers: ['user', 'guest'],
+      visible: false,
+    });
+  });
+
   it('команды занятия видны UI (UI-11, UI-12): экраны учёбы и действия уведомлений вызывают их от имени человека', () => {
     expect(StartSessionUcDef.visible).toBe(true);
     expect(ContinueSessionUcDef.visible).toBe(true);
@@ -136,6 +152,7 @@ describe('StreamModuleDef — состав', () => {
       'StreamAr',
       'StudentProgressDqs',
       'StreamMembersDqs',
+      'StreamProgressDqs',
       'StreamLaunchDcs',
       'StepCompletionDcs',
       'StreamContentSyncDcs',

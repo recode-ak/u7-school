@@ -24,7 +24,8 @@ import {
 // из команды (теперь `markAbandoned`); уведомления студенту шлёт story.
 // Студент должен принадлежать потоку из входа. Три исхода: advanced,
 // not_advanced, unfinished; `completed` публикуется только при первой
-// постановке исхода, смена исхода выбор «что дальше» сбрасывает событием.
+// постановке исхода, смена — `outcomeChanged`; смена исхода выбор «что
+// дальше» сбрасывает событием.
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new CompleteStudentUc(env.deps, StreamModuleDef);
@@ -67,17 +68,18 @@ describe('CompleteStudentUc', () => {
     },
   );
 
-  it('смена исхода: второго completed нет, статус новый', async () => {
+  it('смена исхода: второго completed нет — outcomeChanged, статус новый', async () => {
     expectOk(await run('advanced'));
     expectOk(await run('unfinished'));
 
     expect(stored().status).toBe('unfinished');
     expect(env.ctx.published.map((e) => e.name)).toEqual([
       'stream.student.completed',
+      'stream.student.outcomeChanged',
     ]);
   });
 
-  it('смена исхода при выбранном «что дальше»: выбор сброшен, публикуется nextPreferenceChosen(undecided), completed нет', async () => {
+  it('смена исхода при выбранном «что дальше»: выбор сброшен — outcomeChanged и nextPreferenceChosen(undecided), completed нет', async () => {
     env.seedStudents(
       studentState('advanced', {
         steps: [],
@@ -92,6 +94,17 @@ describe('CompleteStudentUc', () => {
       nextPreference: 'undecided',
     });
     expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.outcomeChanged',
+        {
+          studentId: STUDENT,
+          userId: USER,
+          streamId: STREAM,
+          moduleId: MODULE,
+          outcome: 'not_advanced',
+          previousOutcome: 'advanced',
+        },
+      ],
       [
         'stream.student.nextPreferenceChosen',
         {

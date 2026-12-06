@@ -9,7 +9,8 @@ import { MODULE_OUTCOMES } from '../student.state';
 
 /**
  * Исход студента, который указывает ментор потока или администратор (исход
- * можно сменить). `completed` — только при первой постановке; сброс
+ * можно сменить). `completed` — первая постановка, `outcomeChanged` — смена
+ * на другой исход; сброс
  * выбранного «что дальше» при смене — `nextPreferenceChosen`. Уход с учёбы —
  * `markAbandoned`.
  */
@@ -33,5 +34,9 @@ export const CompleteStudentUcDef = UseCaseDef.define({
     StreamErrors.NOT_FOUND,
     StudentErrors.NOT_COMPLETABLE,
   ],
-  emits: [StudentEvents.completed, StudentEvents.nextPreferenceChosen],
+  emits: [
+    StudentEvents.completed,
+    StudentEvents.outcomeChanged,
+    StudentEvents.nextPreferenceChosen,
+  ],
 });

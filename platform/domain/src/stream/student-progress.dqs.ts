@@ -9,6 +9,7 @@ import type {
   NavigationTree,
   NodeStatus,
   Progress,
+  StepHistoryEntry,
   StepNode,
   StepPosition,
   StepTimeStats,
@@ -102,6 +103,35 @@ export class StudentProgressDqs {
       (step) => step.status === 'completed' && inSnapshot.has(step.stepId),
     ).length;
     return progressOf(done, countSteps(this.snapshot));
+  }
+
+  /**
+   * Ждёт итога: учится, а все шаги снимка пройдены (в том числе зачтены
+   * синхронизацией). Состояние, а не событие: синхронизация, добавившая шаги,
+   * его снимает, постановка итога — тоже. Пустой снимок — не ждёт.
+   */
+  awaitsOutcome(): boolean {
+    if (!this.student.isInProgress()) return false;
+    const { completed, total } = this.computeProgress();
+    return total > 0 && completed === total;
+  }
+
+  /**
+   * История шагов по возрастанию выдачи: даты, время в занятиях
+   * (`studyTimeOf`), зачёт синхронизацией и позиция в снимке. Шаг вне снимка
+   * остаётся в истории без позиции.
+   */
+  buildStepHistory(): StepHistoryEntry[] {
+    return [...stepsOf(this.student)]
+      .sort((a, b) => a.issuedAt - b.issuedAt)
+      .map((step) => ({
+        stepId: step.stepId,
+        issuedAt: step.issuedAt,
+        completedAt: step.completedAt,
+        studyMs: this.student.studyTimeOf(step.stepId),
+        credited: step.completionSource !== undefined,
+        position: this.stepPosition(step.stepId) ?? undefined,
+      }));
   }
 
   /** Дерево навигации: проекты → уроки → шаги со статусами completed/current/locked. */

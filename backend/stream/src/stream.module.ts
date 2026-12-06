@@ -39,6 +39,7 @@ import { GetStreamEnrollmentKeyUc } from './stream/uc/get-stream-enrollment-key.
 import { GetStreamLessonStepsUc } from './stream/uc/get-stream-lesson-steps.uc';
 import { GetStreamMembersUc } from './stream/uc/get-stream-members.uc';
 import { GetStreamPresenceUc } from './stream/uc/get-stream-presence.uc';
+import { GetStreamProgressUc } from './stream/uc/get-stream-progress.uc';
 import { GetStreamStepUc } from './stream/uc/get-stream-step.uc';
 import { ListAbandonmentRecipientsUc } from './stream/uc/list-abandonment-recipients.uc';
 import { ListCourseMentorsUc } from './stream/uc/list-course-mentors.uc';
@@ -65,6 +66,7 @@ import { EndSessionUc } from './student/uc/end-session.uc';
 import { EnrollStudentUc } from './student/uc/enroll-student.uc';
 import { GetActiveStudentUc } from './student/uc/get-active-student.uc';
 import { GetStudentByUserUc } from './student/uc/get-student-by-user.uc';
+import { GetStudentHistoryUc } from './student/uc/get-student-history.uc';
 import { GetStudentInStreamUc } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
@@ -141,6 +143,7 @@ export const streamMap = {
     getStreamEnrollmentKey: GetStreamEnrollmentKeyUc,
     listStreams: ListStreamsUc,
     getStreamMembers: GetStreamMembersUc,
+    getStreamProgress: GetStreamProgressUc,
     getStreamPresence: GetStreamPresenceUc,
     getStreamStep: GetStreamStepUc,
     getStreamLessonSteps: GetStreamLessonStepsUc,
@@ -160,6 +163,7 @@ export const streamMap = {
     markAbandoned: MarkAbandonedUc,
     getStudentByUser: GetStudentByUserUc,
     getStudentProgress: GetStudentProgressUc,
+    getStudentHistory: GetStudentHistoryUc,
     getStudentInactivity: GetStudentInactivityUc,
     getActiveStudent: GetActiveStudentUc,
     acceptGroupLeave: AcceptGroupLeaveUc,

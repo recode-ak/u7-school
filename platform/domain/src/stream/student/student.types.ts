@@ -56,6 +56,11 @@ export const OutcomeSignVo = F.picklist(
   'признака исхода студента',
 );
 export type OutcomeSign = v.InferOutput<typeof OutcomeSignVo>;
+/** Признак исхода модуля — подмножество `OutcomeSign` у завершённой записи. */
+export type ModuleSign = Extract<
+  OutcomeSign,
+  'passed' | 'not_mastered' | 'unfinished'
+>;
 
 /** Прогресс: завершено / всего / процент. */
 export const ProgressVo = v.pipe(
@@ -281,3 +286,39 @@ export const CompletionResultVo = v.pipe(
   description('Результат завершения шага'),
 );
 export type CompletionResult = v.InferOutput<typeof CompletionResultVo>;
+
+/**
+ * Запись истории шагов студента. `studyMs` — время в занятиях, а не
+ * `completedAt − issuedAt`: ночи и ожидание в него не входят.
+ */
+export const StepHistoryEntryVo = v.pipe(
+  v.object({
+    stepId: F.uuid('шага'),
+    issuedAt: F.timestamp('выдачи шага'),
+    completedAt: v.optional(F.timestamp('завершения шага')),
+    studyMs: v.pipe(
+      v.optional(v.number()),
+      description(
+        'Время на шаг в занятиях, мс; пусто — шаг не завершён, зачтён синхронизацией или завершён вне занятий',
+      ),
+    ),
+    credited: F.boolean(
+      'Шаг зачтён синхронизацией контента, а не пройден студентом',
+    ),
+    position: v.pipe(
+      v.optional(StepPositionVo),
+      description('Позиция шага в программе потока; шага нет в снимке — пусто'),
+    ),
+  }),
+  description('Шаг в истории студента'),
+);
+export type StepHistoryEntry = v.InferOutput<typeof StepHistoryEntryVo>;
+
+/**
+ * Что отметкам бездействия нужно знать о студенте сверх записи: снимок
+ * программы знает поток (DOM-04), признак считает `StudentProgressDqs`.
+ */
+export type InactivityFacts = {
+  /** Программа пройдена, итога нет — `StudentProgressDqs.awaitsOutcome()`. */
+  readonly awaitsOutcome: boolean;
+};
