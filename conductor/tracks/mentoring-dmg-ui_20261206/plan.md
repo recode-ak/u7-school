@@ -112,7 +112,8 @@
 
 ## Фаза 6: Документы и итог
 
-- [ ] Task: Документы (`documentarian` Sonnet, сверка Opus) — `controllers-transition.md` («`mentor` переведён, этап закрыт»), `deferred-features.md` §3, закрыть C-DEBT-53 и D-DEBT-5, переписать C-DEBT-58 («остаток — главное меню и анкета»), кандидат «главное меню и `/start` на `dmg-ui`», `release-check.md` (кейсы хаба), `ui-spec`/`docs/` модуля, п. 15 `queue.md` и строка `roadmap.md`. **Критерий:** `docs --check` чист, ссылки целы
+- [x] Task: Документы (`documentarian` Sonnet, сверка Opus) — `controllers-transition.md` («`mentor` переведён, этап закрыт»), `deferred-features.md` §3, закрыть C-DEBT-53 и D-DEBT-5, переписать C-DEBT-58 («остаток — главное меню и анкета»), кандидат «главное меню и `/start` на `dmg-ui`», `release-check.md` (кейсы хаба), `ui-spec`/`docs/` модуля, п. 15 `queue.md` и строка `roadmap.md`. **Критерий:** `docs --check` чист, ссылки целы [513cb0c]
+    - Аудит `documentarian` Sonnet (≈49k), правки — оркестратор; кандидат «переход контроллеров» снят из `tracks.md`; листа `platform/ui/docs/mentoring.md` нет — как у соседних модулей UI (хвост)
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, `check`, `arch:check`, `dmg:check`, `graph`; ручная проверка на тестовом мире (меню → поток → студент → итог/история; «🏁»; старые кнопки). **Критерий:** критерии 1–8 spec
 - [ ] Task: `summary.md` (Opus) — «было → стало», «чего мост не воспроизводит», TST-08, расход моделей, чек-лист ручной проверки, решения без ответа; архив по workflow.md. **Критерий:** критерий 9 spec
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: Документы и итог' (Protocol in workflow.md)
