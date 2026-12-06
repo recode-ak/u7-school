@@ -482,6 +482,7 @@ export class TestBotTransport {
         old_chat_member: { status: opts.oldStatus, user: opts.user },
         new_chat_member: { status: opts.newStatus, user: opts.user },
       },
+      update: { update_id: ++this.#updateSeq },
     } as unknown as BotContext;
     await this.transport.handleChatMember(ctx);
   }
@@ -501,6 +502,7 @@ export class TestBotTransport {
         old_chat_member: { status: opts.oldStatus, user: bot },
         new_chat_member: { status: opts.newStatus, user: bot },
       },
+      update: { update_id: ++this.#updateSeq },
     } as unknown as BotContext;
     await this.transport.handleMyChatMember(ctx);
   }

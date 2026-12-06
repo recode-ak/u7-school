@@ -1175,6 +1175,50 @@ describe('BotTransport — контекст апдейта', () => {
 
     expect(order).toEqual(['tg:11', 'tg:12']);
   });
+
+  test('событие участника группы исполняется в контексте своего update_id', async () => {
+    let inside: string | undefined;
+    const uiApp = makeUiApp({
+      handleMessengerEvent: mock(async () => {
+        inside = seen();
+      }),
+    });
+    const transport = new BotTransport(uiApp, makeMockBotApi());
+    const user = { id: 777, first_name: 'Иван' };
+
+    await transport.handleChatMember({
+      chatMember: {
+        chat: { id: -1001234567 },
+        old_chat_member: { status: 'left', user },
+        new_chat_member: { status: 'member', user },
+      },
+      update: { update_id: 504 },
+    } as unknown as BotContext);
+
+    expect(inside).toBe('tg:504');
+  });
+
+  test('смена членства бота (блокировка в личке) исполняется в контексте своего update_id', async () => {
+    let inside: string | undefined;
+    const uiApp = makeUiApp({
+      handleMessengerEvent: mock(async () => {
+        inside = seen();
+      }),
+    });
+    const transport = new BotTransport(uiApp, makeMockBotApi());
+
+    await transport.handleMyChatMember({
+      myChatMember: {
+        chat: { id: 777 },
+        old_chat_member: { status: 'member' },
+        new_chat_member: { status: 'kicked' },
+        from: { id: 777, first_name: 'Иван' },
+      },
+      update: { update_id: 505 },
+    } as unknown as BotContext);
+
+    expect(inside).toBe('tg:505');
+  });
 });
 
 describe('parseCommandText — конверт слэш-команды', () => {
@@ -1836,6 +1880,7 @@ describe('BotTransport — handleChatMember', () => {
         from: { id: 777, first_name: 'Иван', username: 'ivan' },
         ...overrides,
       },
+      update: { update_id: 1 },
     } as unknown as BotContext;
   }
 
@@ -1977,6 +2022,7 @@ describe('BotTransport — handleMyChatMember', () => {
         from: { id: 888, first_name: 'Admin', username: 'admin' },
         ...overrides,
       },
+      update: { update_id: 1 },
     } as unknown as BotContext;
   }
 

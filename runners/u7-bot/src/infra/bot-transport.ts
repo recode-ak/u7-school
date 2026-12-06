@@ -367,9 +367,16 @@ export class BotTransport implements BotUpdateHandler, ProactiveSender {
   }
 
   /**
-   * Обработка событий изменения статуса участника группы (chat_member).
+   * Обработка событий изменения статуса участника группы (chat_member) —
+   * в контексте `update_id` (`BotRequestContext`), как прочие апдейты.
    */
-  async handleChatMember(ctx: BotContext): Promise<void> {
+  handleChatMember(ctx: BotContext): Promise<void> {
+    return BotRequestContext.run(ctx.update.update_id, () =>
+      this.#chatMember(ctx),
+    );
+  }
+
+  async #chatMember(ctx: BotContext): Promise<void> {
     const member = ctx.chatMember;
     if (!member) return;
 
@@ -404,9 +411,17 @@ export class BotTransport implements BotUpdateHandler, ProactiveSender {
   }
 
   /**
-   * Обработка событий изменения статуса членства бота в группе (my_chat_member).
+   * Обработка событий изменения статуса членства бота (my_chat_member):
+   * группа или личка (блокировка бота) — в контексте `update_id`
+   * (`BotRequestContext`), как прочие апдейты.
    */
-  async handleMyChatMember(ctx: BotContext): Promise<void> {
+  handleMyChatMember(ctx: BotContext): Promise<void> {
+    return BotRequestContext.run(ctx.update.update_id, () =>
+      this.#myChatMember(ctx),
+    );
+  }
+
+  async #myChatMember(ctx: BotContext): Promise<void> {
     const member = ctx.myChatMember;
     if (!member) return;
 
