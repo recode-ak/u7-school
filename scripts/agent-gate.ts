@@ -9,7 +9,7 @@
  * Пакеты проверяются не больше `AGENT_GATE_JOBS` одновременно (по умолчанию
  * `DEFAULT_JOBS`): `check` пакета — `tsc` и тесты, 0,4–1 ГБ каждый, и все
  * пакеты сразу на машине 8 ГБ исчерпывают память (замер —
- * `conductor/architecture/environments.md`, «Память»).
+ * `process/environments.md`, «Память»).
  *
  * Запуск: `bun run scripts/agent-gate.ts`.
  */

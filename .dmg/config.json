@@ -14,7 +14,7 @@
     "refs": {
       "dmg-ui-author": [
         "conductor/architecture/frontend.md",
-        "conductor/architecture/naming.md"
+        "process/naming.md"
       ],
       "dmg-ux": ["docs/ux.md", "platform/ui/docs/index.md"],
       "dmg-reviewer": ["conductor/architecture/frontend.md"]

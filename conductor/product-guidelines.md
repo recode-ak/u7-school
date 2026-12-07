@@ -10,7 +10,7 @@
 
 ## Контент курса
 
-Нумерация папок уроков (`p<N>-l<M>-<название>`), видео-ссылки, порядок уроков (`lessonIds` в `data/courses/modules.json`), создание урока и шаги — [guides/lesson-design](./guides/lesson-design/index.md).
+Нумерация папок уроков (`p<N>-l<M>-<название>`), видео-ссылки, порядок уроков (`lessonIds` в `data/courses/modules.json`), создание урока и шаги — [guides/lesson-design](../process/content/lesson-design/index.md).
 
 ## Разработка
 

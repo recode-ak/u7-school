@@ -9,6 +9,6 @@
 - **Линтинг и форматирование:** Biome; архитектурные правила — `noRestrictedImports` и GritQL-плагины `dmg-core` (`node_modules/dmg-core/biome-plugins/*.grit`)
 
 ## Агентная инфраструктура
-- **Среды:** Claude Code (основная), pi (внешний исполнитель) — [environments.md](./architecture/environments.md)
+- **Среды:** Claude Code (основная), pi (внешний исполнитель) — [environments.md](../process/environments.md)
 - **Роли агентов:** источник `.agents-core/roles/` (роли платформы — копии поставки `dmg:sync`, проектные — свои); копии сред — `bun run agents:sync` (`scripts/agents-sync.ts`)
 - **Гейт после субагента:** `scripts/agent-gate.ts` — хук `SubagentStop` в Claude Code, расширение `.pi/extensions/subagent/` в pi

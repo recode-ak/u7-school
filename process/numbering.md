@@ -21,8 +21,8 @@
 | `ARC`, `DOM`, `MAN`, `ERR`, `API`, `CODE`, `TST` (`-NN`) | dmg-core | `docs/reference/rules.md` |
 | `DEBT-<n>` | dmg-core | `debt.md` |
 | `GR-NN` (сценарии роста) | dmg-core | `docs/concepts/layers.md`, раздел «Сценарии роста» (D-109); у поставщиков — с суффиксом репо (`GR-UI-NN`) |
-| `D-OS-<n>` | u7-school | [decisions.md](./decisions.md) |
-| `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | u7-school | [roadmap/debt/](../../roadmap/debt/README.md) |
+| `D-OS-<n>` | u7-school | [decisions.md](../conductor/architecture/decisions.md) |
+| `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | u7-school | [roadmap/debt/](../roadmap/debt/README.md) |
 | `D-UI-<n>` | dmg-ui | `docs/decisions.md` |
 | `GR-UI-NN` (сценарии роста фронта) | dmg-ui | `docs/concepts/frontend-layers.md`, раздел «Сценарии роста» (D-UI-116) |
 | `UI-NN`, `PG-NN`, `CH-NN`, `TG-NN`, `NM-NN` | dmg-ui | `docs/reference/rules.md` (`PG` — правила страничного канала `web-ui`, `CH` — общей части мессенджеров, `TG` — Telegram, `NM` — имена файлов UI, тестовая проверка потребителя `UiFileNames`) |

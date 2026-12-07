@@ -6,15 +6,15 @@
 
 - [layout.md](./layout.md) — ищешь, в каком пакете лежит ось, или что из приложения уже есть
 - [frontend.md](./frontend.md) — пишешь UI на `dmg-ui` в этом проекте
-- [naming.md](./naming.md) — создаёшь файл генератором или заводишь новый пакет бэка или фронта
+- [naming.md](../../process/naming.md) — создаёшь файл генератором или заводишь новый пакет бэка или фронта
 - [extract.md](./extract.md) — выносишь модуль бэка, фронт-модуль канала или общий кирпич в свой репо
-- [platform-edit.md](./platform-edit.md) — проекту нужна правка в `dmg-core` или `dmg-ui`
+- [platform-edit.md](../../process/platform-edit.md) — проекту нужна правка в `dmg-core` или `dmg-ui`
 
 ## Решения и правила
 
 - [decisions.md](./decisions.md) — ищешь, почему в проекте принято так; запись — `bunx dmg-core docs show <ID>`
-- [rules.md](./rules.md) — проверяешь, как правило пакета ложится на пакеты проекта
-- [numbering.md](./numbering.md) — заводишь новый ID решения, долга или правила
+- [rules.md](../../process/rules.md) — проверяешь, как правило пакета ложится на пакеты проекта
+- [numbering.md](../../process/numbering.md) — заводишь новый ID решения, долга или правила
 - [Долг](../../roadmap/debt/README.md) — заводишь, разбираешь или гасишь запись долга
 - [vision.md](./vision.md) — решаешь, как вписать работу в один граф системы и порядок этапов
 - [system-landscape.md](../../roadmap/system-landscape.md) — думаешь о размещении, наблюдении или росте системы за пределы одного процесса
@@ -22,14 +22,14 @@
 
 ## Процесс агентов
 
-- [agents.md](./agents.md) — ведёшь трек оркестратором: кто куда пишет, гейт, связь с conductor
-- [phase-modes.md](./phase-modes.md) — назначаешь режим фазы в плане или ведёшь спайк и прототип
-- [environments.md](./environments.md) — работаешь в Claude Code или pi, передаёшь трек между средами
-- [token-economy.md](./token-economy.md) — выбираешь модель и усилие шага, сжимаешь или сбрасываешь сессию
-- [agent-roles.md](./agent-roles.md) — добавляешь, встраиваешь или обкатываешь роль агента
-- [questions.md](./questions.md) — готовишь вопрос Нурболату
-- [deepseek.md](./deepseek.md) — отдаёшь шаг роли в DeepSeek
-- [team-roles.md](./team-roles.md) — распределяешь работу между людьми и агентами (черновик)
+- [agents.md](../../process/agents.md) — ведёшь трек оркестратором: кто куда пишет, гейт, связь с conductor
+- [phase-modes.md](../phase-modes.md) — назначаешь режим фазы в плане или ведёшь спайк и прототип
+- [environments.md](../../process/environments.md) — работаешь в Claude Code или pi, передаёшь трек между средами
+- [token-economy.md](../../process/token-economy.md) — выбираешь модель и усилие шага, сжимаешь или сбрасываешь сессию
+- [agent-roles.md](../../process/agent-roles.md) — добавляешь, встраиваешь или обкатываешь роль агента
+- [questions.md](../../process/questions.md) — готовишь вопрос Нурболату
+- [deepseek.md](../../process/deepseek.md) — отдаёшь шаг роли в DeepSeek
+- [team-roles.md](../../process/team-roles.md) — распределяешь работу между людьми и агентами (черновик)
 - [feature-modeling.md](../../roadmap/feature-modeling.md) — моделируешь фичу до spec трека (черновик)
 - [feature-model.md](../../roadmap/feature-model.md) — пишешь модель фичи по формату (черновик)
 

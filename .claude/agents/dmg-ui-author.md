@@ -65,7 +65,7 @@ model: sonnet
 Пути — от корня проекта; прочитай до начала работы:
 
 - `conductor/architecture/frontend.md`
-- `conductor/architecture/naming.md`
+- `process/naming.md`
 
 ## Общие правила роли (dmg-core)
 
@@ -137,7 +137,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 
 ## Правила проекта u7-school
 
-Дополняют общие правила `dmg-core` выше. Процесс и роли — `conductor/architecture/agents.md`.
+Дополняют общие правила `dmg-core` выше. Процесс и роли — `process/agents.md`.
 
 ### Перед началом
 
@@ -158,12 +158,12 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 
 ### Документы и эталоны проекта
 
-- Spec и план трека — `conductor/tracks/<track>/{spec,plan}.md`, бриф среза — `conductor/tracks/<track>/slices/<slice>.md`. План готовится в `conductor-newtrack`, брифы — в `conductor-implement` в начале фазы; конвейер ролей — `conductor/architecture/agents.md` §3, стратегические вопросы — §9.
+- Spec и план трека — `conductor/tracks/<track>/{spec,plan}.md`, бриф среза — `conductor/tracks/<track>/slices/<slice>.md`. План готовится в `conductor-newtrack`, брифы — в `conductor-implement` в начале фазы; конвейер ролей — `process/agents.md` §3, стратегические вопросы — §9.
 - Проектные документы — оглавление `conductor/architecture/index.md`; долг — `roadmap/debt/README.md` (правила и форматы реестров).
-- Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); формат брифа — `conductor/architecture/agents.md` §5, свежие образцы — `slices/` текущих треков.
-- Открытые вопросы к Нурболату (в брифе, плане, эскалации) — по `conductor/architecture/questions.md`: что выносить, отсев очевидного, вопрос — через тех, для кого он важен (пользователь, программист, продукт и аналитик, devops, платформа), глубина — по месту.
+- Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); формат брифа — `process/agents.md` §5, свежие образцы — `slices/` текущих треков.
+- Открытые вопросы к Нурболату (в брифе, плане, эскалации) — по `process/questions.md`: что выносить, отсев очевидного, вопрос — через тех, для кого он важен (пользователь, программист, продукт и аналитик, devops, платформа), глубина — по месту.
 - Эталон поведения при переносе — релиз в worktree `../u7-school-v0.2.6` (только чтение).
-- Правка `dmg-core` или `dmg-ui` — в репо пакета, порядок — `conductor/architecture/platform-edit.md`.
+- Правка `dmg-core` или `dmg-ui` — в репо пакета, порядок — `process/platform-edit.md`.
 - Лишние тесты (TST-08) удаляются сразу, в срезе, без записи в долг; реестр `roadmap/debt/tests.md` — только то, чего удалить сейчас нельзя (каталог признаков `Б-1…Б-20` — `roadmap/debt/README.md` §3.1). Замеченный вне границ задачи случай пиши в отчёт строкой «Дубль вне границ: файл — что дублирует»: orchestrator удаляет его отдельным коммитом, если файл в области трека (пакеты и модули из spec и плана трека), иначе дописывает путь в `T-DEBT-15`.
 
 ### Срез UI (`dmg-ui`)
@@ -191,5 +191,5 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Команды проекта
 
 - `check` проекта — `bun run check`.
-- Генератор — `bun run gen …` = `dmg-core gen …` из документации пакета; раскладка проекта, виды фронта `dmg-ui` и заготовка нового прикладного пакета — `conductor/architecture/naming.md`.
+- Генератор — `bun run gen …` = `dmg-core gen …` из документации пакета; раскладка проекта, виды фронта `dmg-ui` и заготовка нового прикладного пакета — `process/naming.md`.
 - Неожиданная ошибка инструмента — сначала `chronicle search "<дословный текст ошибки>"`.

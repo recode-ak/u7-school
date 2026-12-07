@@ -21,12 +21,12 @@
 | **dmg-tech-lead**, **dmg-test-designer** | `dmg-core` | эталон `wish`, раскладка проекта — общий блок |
 | **dmg-data-keeper** | `dmg-core` | `data/`, `docs/backup.md`, правило данных `AGENTS.md` — общий блок |
 | **dmg-security-auditor**, **documentarian** | проект (пилот) | охват документов проекта — текстом вызова |
-| **methodist** — контент курса по правилам обучения, отчёт по уроку и mentor-файлам | проект | `conductor/guides/lesson-design/index.md` |
-| **dmg-ui-author** | `dmg-ui` (с 0.7.0) | `roles.refs` ([frontend.md](./frontend.md), [naming.md](./naming.md)), поведение — `.agents-core/common.md` |
+| **methodist** — контент курса по правилам обучения, отчёт по уроку и mentor-файлам | проект | `process/content/lesson-design/index.md` |
+| **dmg-ui-author** | `dmg-ui` (с 0.7.0) | `roles.refs` ([frontend.md](../conductor/architecture/frontend.md), [naming.md](./naming.md)), поведение — `.agents-core/common.md` |
 
 ## 3. Место в процессе проекта
 
-- **Постановка** (`conductor-newtrack`): цепочка ролей — процесс `dmg-core` § 3.1; `dmg-architect` — по триггеру: новое хранилище, транспорт, внешняя система, процесс ОС, удалённый UI, заметный объём или время. Над spec трека — [моделирование фичи](../../roadmap/feature-modeling.md). Для чистого переноса модуля (поведение и устройство не меняются) не вызываются.
+- **Постановка** (`conductor-newtrack`): цепочка ролей — процесс `dmg-core` § 3.1; `dmg-architect` — по триггеру: новое хранилище, транспорт, внешняя система, процесс ОС, удалённый UI, заметный объём или время. Над spec трека — [моделирование фичи](../roadmap/feature-modeling.md). Для чистого переноса модуля (поведение и устройство не меняются) не вызываются.
 - **Приёмка персоной** (кандидат, решается при внедрении волны 3).
 - **Планирование и реализация** — `conductor-newtrack` и `conductor-implement` ([agents.md](./agents.md) § 3–4). Мост перехода у следующих контроллеров — `dmg-ui-author` в объёме брифа: строка выхода и мост-контроллер по образцу школы (`streams-dmg-ui` Ф7, 2026-11-29: мост-контроллер `stream` и переключение `createUiApp` на flash — принято со второго круга, круг — ошибки red-тестов, а не модели).
 - **Условные проверки после гейта** — по путям в diff (триггеры — в описаниях ролей); подсказку `dmg-data-keeper` уже даёт `scripts/agent-gate.ts`, для `dmg-security-auditor` — пока нет.
@@ -66,7 +66,7 @@
 | Роль | Пишется | Первое применение | Пилот | Перенос в пакет |
 |---|---|---|---|---|
 | `dmg-ux` | каркас — в `dmg-ui` (0.8.0, D-UI-125), продуктовое — `roles.refs` проекта | постановка `peer-review-dmg-ui` (2026-11-27): сценарий экранов и «было → стало» на языке манифестов `dmg-ui`, сведён в Р-6–Р-8 spec — 1 из 2 | пройден: `peer-review` (1 из 2) и `streams-dmg-ui` (2 из 2, 2026-11-27, flash, $0.16): сценарий сведён в Р-4–Р-9 spec, правки оркестратора, промпт не правился | каркас уже в пакете (отступление от «сначала проект» — по прецеденту `dmg-ui-author`) |
-| `dmg-user`, `dmg-product`, `dmg-architect` | `conductor-newtrack` первой постановки с нуля («анкета заново» или новая функциональность) | постановка этого трека | этот трек и следующая постановка с нуля | в `dmg-core` — этап 5 ([roadmap/stages.md](../../roadmap/stages.md): «роли постановки — в пакет») |
+| `dmg-user`, `dmg-product`, `dmg-architect` | `conductor-newtrack` первой постановки с нуля («анкета заново» или новая функциональность) | постановка этого трека | этот трек и следующая постановка с нуля | в `dmg-core` — этап 5 ([roadmap/stages.md](../roadmap/stages.md): «роли постановки — в пакет») |
 | `dmg-security-auditor`, `documentarian` | написаны, в пилоте | — | по строкам §4 | в `dmg-core` — после итога пилота |
 | `methodist` | по боли | — | по месту | остаётся в проекте |
 
@@ -84,12 +84,12 @@
 
 6. **Обобщается:** в промпте нет специфики u7-school — она вынесена в параметры (персона) или общий блок проекта; роль даёт осмысленный отчёт на учебном модуле `dmg-core`.
 
-Не годна после двух треков — роль удаляется или сливается с соседней; решение, несущее знание, — в [decisions.md](./decisions.md) или гайд. Перенос в пакет и смена формата ролей — стратегические (форма API `dmg-core`, [agents.md](./agents.md) §9): только с Нурболатом.
+Не годна после двух треков — роль удаляется или сливается с соседней; решение, несущее знание, — в [decisions.md](../conductor/architecture/decisions.md) или гайд. Перенос в пакет и смена формата ролей — стратегические (форма API `dmg-core`, [agents.md](./agents.md) §9): только с Нурболатом.
 
 ## 6. Связанные файлы
 
-- [process.md](../../node_modules/dmg-core/docs/process.md) — общее видение процесса без специфики проекта (в пакете `dmg-core`).
+- [process.md](../node_modules/dmg-core/docs/process.md) — общее видение процесса без специфики проекта (в пакете `dmg-core`).
 - [agents.md](./agents.md) — роли в проекте, срез, гейт, связь с conductor.
 - [team-roles.md](./team-roles.md) — роли людей, реестр команды, кому из людей агент задаёт вопрос.
-- [feature-modeling.md](../../roadmap/feature-modeling.md) — моделирование фичи: уровень над spec трека.
+- [feature-modeling.md](../roadmap/feature-modeling.md) — моделирование фичи: уровень над spec трека.
 - `.agents-core/README.md` — формат ролей проекта; `node_modules/dmg-core/agents/README.md` — формат пакета.

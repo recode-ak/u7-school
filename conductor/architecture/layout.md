@@ -1,6 +1,6 @@
 # Раскладка монорепо и состояние
 
-**Назначение:** какие пакеты u7-school на каких осях `dmg-core` лежат и что из приложения уже есть. Оси и форма `monorepo` — [layers.md](../../node_modules/dmg-core/docs/reference/layers.md) пакета; места каталогов задаёт `.dmg/config.json` ([naming.md](./naming.md)).
+**Назначение:** какие пакеты u7-school на каких осях `dmg-core` лежат и что из приложения уже есть. Оси и форма `monorepo` — [layers.md](../../node_modules/dmg-core/docs/reference/layers.md) пакета; места каталогов задаёт `.dmg/config.json` ([naming.md](../../process/naming.md)).
 
 ---
 
@@ -10,13 +10,13 @@
 
 | Ось | Пакеты u7-school |
 |---|---|
-| Фреймворк | `dmg-core`, `dmg-ui` — по git-тегу (D-61), в проекте только для чтения; как править — [platform-edit.md](./platform-edit.md) |
+| Фреймворк | `dmg-core`, `dmg-ui` — по git-тегу (D-61), в проекте только для чтения; как править — [platform-edit.md](../../process/platform-edit.md) |
 | Платформа приложения | `@u7-scl/kernel` (`platform/kernel`, D-OS-3); `@u7-scl/domain` (`platform/domain/src/<m>`, вход модуля — `@u7-scl/domain/<m>/contract`); описание фронта `@u7-scl/ui` (`platform/ui/src`, D-OS-7) |
 | Реализации: бэк | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
 | Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`); сейчас `frontend/{school,courses,streams,peer-review}/{logic,chat}` (D-OS-7); общий код над доменом двух и более модулей — `frontend/app/src` (`@u7-scl/fe-app`, слой `fe-app`, D-OS-8); канал бота Telegram в проекте — `chat` (D-OS-2), web-канал (`web-ui`) не подключён; как устроен — [frontend.md](./frontend.md) |
 | Раннеры | сборка `@u7-scl/assembly` (`runners/assembly`, D-OS-4); процесс бота `@u7-scl/bot` (`runners/u7-bot`: оболочка канала `src/ui/`; старый UI и мост сняты 2026-12-07, D-OS-5); операции — через `appApi` |
 
-`authoring/*` — инструменты авторов контента вне осей (проверяются как раннеры, ARC-08). Как правила с ID ложатся на пакеты — [rules.md](./rules.md).
+`authoring/*` — инструменты авторов контента вне осей (проверяются как раннеры, ARC-08). Как правила с ID ложатся на пакеты — [rules.md](../../process/rules.md).
 
 ## 2. Состояние
 

@@ -1,12 +1,12 @@
 # Генератор в проекте
 
-**Назначение:** как генератор пакета работает в u7-school. Сокращения, структура, имена и сам генератор — документация платформы: [naming.md](../../node_modules/dmg-core/docs/reference/naming.md), генератор — [gen.md](../../node_modules/dmg-core/docs/reference/gen.md).
+**Назначение:** как генератор пакета работает в u7-school. Сокращения, структура, имена и сам генератор — документация платформы: [naming.md](../node_modules/dmg-core/docs/reference/naming.md), генератор — [gen.md](../node_modules/dmg-core/docs/reference/gen.md).
 
 ---
 
 ## Команда и раскладка
 
-`bun run gen …` проекта — это `dmg-core gen …` из документации пакета. Раскладка — секция `gen` в [`.dmg/config.json`](../../.dmg/config.json) (до `dmg-core` 0.9.0 — `dmg-core.json`, D-113 пакета):
+`bun run gen …` проекта — это `dmg-core gen …` из документации пакета. Раскладка — секция `gen` в [`.dmg/config.json`](../.dmg/config.json) (до `dmg-core` 0.9.0 — `dmg-core.json`, D-113 пакета):
 
 | Поле | Значение в проекте |
 |---|---|

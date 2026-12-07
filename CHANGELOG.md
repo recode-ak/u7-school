@@ -126,7 +126,7 @@ Added / Changed / Fixed / Migration.
 
 ### Migration
 
-- **Выкатка — по [release-check.md](conductor/release-check.md), раздел «Выкатка 0.10.0», не одним `scripts/deploy.sh`:** миграция занятий `scripts/migrate-study-sessions.ts` идёт между checkout тега и запуском, бот остановлен, перед ней — `bun run backup`. Прошлые отметки шагов раскладываются в занятия (`closedBy: 'reconstructed'`); запись с занятиями пропускается, повторный прогон ничего не меняет.
+- **Выкатка — по [release-check.md](process/release-check.md), раздел «Выкатка 0.10.0», не одним `scripts/deploy.sh`:** миграция занятий `scripts/migrate-study-sessions.ts` идёт между checkout тега и запуском, бот остановлен, перед ней — `bun run backup`. Прошлые отметки шагов раскладываются в занятия (`closedBy: 'reconstructed'`); запись с занятиями пропускается, повторный прогон ничего не меняет.
 - **Откат — только код вместе с данными снимка до миграции:** код 0.9.0 не знает занятий и при первой записи студента стирает их.
 
 ## [0.9.0] — 2026-12-04

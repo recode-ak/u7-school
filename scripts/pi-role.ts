@@ -12,7 +12,7 @@
  * Вывод pi — `.cache/pi-runs/<label>.<n>.jsonl`, строка расхода —
  * `.cache/pi-runs/usage.jsonl`. Гейт после запуска гоняет orchestrator.
  *
- * Правила постановки задач: `conductor/architecture/deepseek.md`.
+ * Правила постановки задач: `process/deepseek.md`.
  *
  * Запуск: `bun run scripts/pi-role.ts <role> <prompt-file> [--model flash|pro] [--label <имя>] [--continue] [--cwd <каталог>] [--no-ext] [--stall <мин>] [--timeout <мин>]`.
  */

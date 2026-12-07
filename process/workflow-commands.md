@@ -1,6 +1,6 @@
 # Команды и коммиты
 
-Справочник к [workflow.md](./workflow.md): чем проверять и как оформлять коммит.
+Справочник к [workflow.md](../conductor/workflow.md): чем проверять и как оформлять коммит.
 
 ## Команды
 
@@ -31,7 +31,7 @@ bun run tslint:w <путь>     # tsc пакета
 bun run check:w <путь>      # все три
 ```
 
-Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([guides/test-worlds.md](./guides/test-worlds.md)). Данные и прод — команды и запреты в `AGENTS.md` («Сервер и данные пользователей»).
+Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([guides/test-worlds.md](./test-worlds.md)). Данные и прод — команды и запреты в `AGENTS.md` («Сервер и данные пользователей»).
 
 ## Коммит
 
@@ -55,6 +55,6 @@ Co-Authored-By: <модель> <noreply@anthropic.com>
 | `conductor(plan\|checkpoint\|summary)` | отметки плана, контрольная точка, итог трека |
 
 - Коммит — при зелёном `bun run check` (кроме `wip`); строка `Co-Authored-By` — та, что задаёт подсказка сессии агента.
-- После коммита задачи — git note со сводкой (`git notes add -m "<задача, что изменено, файлы, причина>" <sha>`), затем отдельный коммит `conductor(plan)` с отметкой `[x]` и SHA ([workflow.md](./workflow.md) «Рабочий процесс задач», шаги 6–7).
+- После коммита задачи — git note со сводкой (`git notes add -m "<задача, что изменено, файлы, причина>" <sha>`), затем отдельный коммит `conductor(plan)` с отметкой `[x]` и SHA ([workflow.md](../conductor/workflow.md) «Рабочий процесс задач», шаги 6–7).
 - Автор — глобальная настройка git; опубликованную историю не переписывать.
 - Push — только релиз ([workflow-release.md](./workflow-release.md)); промежуточные коммиты не пушатся.

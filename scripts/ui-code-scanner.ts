@@ -76,7 +76,7 @@ export class UiCodeScanner {
    * относительным путём или по имени пакета раннера (`<имя>/src/…`
    * разрешается через ссылку workspace): беседа и представления — `dmg-ui`.
    * Исключение — тест канала: относительный путь в `runners/<r>/tests/` не
-   * выход за канал, а общий тестовый вход (D-OS-7, `conductor/architecture/rules.md`).
+   * выход за канал, а общий тестовый вход (D-OS-7, `process/rules.md`).
    */
   private channelImports(file: SourceFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);

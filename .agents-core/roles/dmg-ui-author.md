@@ -66,4 +66,4 @@ model:
 Пути — от корня проекта; прочитай до начала работы:
 
 - `conductor/architecture/frontend.md`
-- `conductor/architecture/naming.md`
+- `process/naming.md`

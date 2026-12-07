@@ -1,6 +1,6 @@
 # Правила в проекте
 
-**Назначение:** как каталог правил платформы применяется в u7-school. Сам каталог с ID (ARC, DOM, MAN, ERR, API, CODE, TST) — в пакете: [rules.md](../../node_modules/dmg-core/docs/reference/rules.md). Своих ID правил у проекта нет: строка с ID решения (`D-OS-N`) — проверка проекта по этому решению; правило меняется через решение D-NN ([decisions.md](./decisions.md) проекта или пакета).
+**Назначение:** как каталог правил платформы применяется в u7-school. Сам каталог с ID (ARC, DOM, MAN, ERR, API, CODE, TST) — в пакете: [rules.md](../node_modules/dmg-core/docs/reference/rules.md). Своих ID правил у проекта нет: строка с ID решения (`D-OS-N`) — проверка проекта по этому решению; правило меняется через решение D-NN ([decisions.md](../conductor/architecture/decisions.md) проекта или пакета).
 
 ---
 
@@ -35,4 +35,4 @@
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 
-Тестирование бота — [ui/ui-module.md](./ui/ui-module.md) § 3 и [test-worlds.md](../guides/test-worlds.md).
+Тестирование бота — [ui/ui-module.md](../conductor/architecture/ui/ui-module.md) § 3 и [test-worlds.md](test-worlds.md).

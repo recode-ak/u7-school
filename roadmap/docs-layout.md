@@ -35,7 +35,7 @@
 | `architecture/ui/*`, `guides/bot-ui-concept.md` | рядом со старым UI: `runners/u7-bot/src/legacy-ui/docs/`, удаляются вместе с ним (D-OS-5) | документация уходящего кода |
 | `product.md`, `product-guidelines.md` | `docs/product/` (`index.md`, принципы); UX — уже `docs/ux.md` | как устроено |
 | `tech-stack.md` | `docs/tech-stack.md` | как устроено |
-| `guides/lesson-design/`, `course-project-structure.md`, `test-worlds.md` | `conductor/guides/` — остаются | как делать |
+| `guides/lesson-design/`, `course-project-structure.md`, `test-worlds.md` | `process/content/`, `process/test-worlds.md` | как делать |
 | `docs/backup.md` | `docs/ops/backup.md` | устройство и восстановление |
 | `research/`, `debt/`, `tracks/`, `archive/`, `workflow.md`, `queue.md`, `tracks.md` | остаются в `conductor/` | процесс |
 | `roadmap/discussion.md` (сомнения и идеи без решения, создаёт `docs-tree`, Р-13) | `roadmap/discussion.md` | кандидаты на пересмотр |
@@ -45,15 +45,15 @@
 
 ## 3. Ограничения и ловушки
 
-- **Скилы conductor** ищут файлы через `conductor/index.md` («Универсальный протокол поиска файлов») и прямыми путями (`conductor/architecture/agents.md` — ~70 ссылок в скилах и документах): обновить `conductor/index.md` и скилы в одном коммите с переносом.
+- **Скилы conductor** ищут файлы через `conductor/index.md` («Универсальный протокол поиска файлов») и прямыми путями (`process/agents.md` — ~70 ссылок в скилах и документах): обновить `conductor/index.md` и скилы в одном коммите с переносом.
 - **Ссылки из кода:** комментарии `.ts` ссылаются на `conductor/architecture/decisions.md` (~90) и `naming.md` (~90) — `docs --check` их не видит; замена — скриптом, сверка — `grep` по старым путям (ноль вне `conductor/archive/`).
 - **Архив треков** не правится: история; `docs.exempt` или вне `docs.entries`.
-- Перенос — механика (DeepSeek flash по [deepseek.md](../conductor/architecture/deepseek.md)); разрезы смешанных файлов — Opus.
+- Перенос — механика (DeepSeek flash по [deepseek.md](../process/deepseek.md)); разрезы смешанных файлов — Opus.
 - Ничего из `data/` не затрагивается.
 
 ## 4. Открыто (вопросы spec)
 
-1. Решения процесса (D-NN о треках, ролях, методиках) — в общем реестре `docs/decisions.md` или отдельным реестром `conductor/process/decisions.md`? Предложение: один реестр — номер у репо один ([numbering.md](../conductor/architecture/numbering.md)), читается по ID.
+1. Решения процесса (D-NN о треках, ролях, методиках) — в общем реестре `docs/decisions.md` или отдельным реестром `conductor/process/decisions.md`? Предложение: один реестр — номер у репо один ([numbering.md](../process/numbering.md)), читается по ID.
 2. Где место генерируемого состояния: `docs/domain/` в корне или рядом с концепцией модуля в пакетах описания (`platform/*/docs/<m>/state/`)? Зависит от генератора `dmg-core` (roadmap, этап 3, п. 5) — решить к его треку; здесь — только значение `docs.generated`.
 3. `conductor/process/` после переноса: что в нём — привязка к conductor, что — принятое для школы; остаток, общий для любого продукта на `dmg-*`, — кандидат в пакет (строкой в `discussion.md` пакета).
 
