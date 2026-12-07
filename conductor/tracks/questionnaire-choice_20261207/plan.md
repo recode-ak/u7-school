@@ -21,7 +21,7 @@
 - новые тесты красные до правки, зелёные после; `bun run check` и `bun run smoke` `dmg-ui` зелёные; D-UI-148 дополнен; DISC-UI про ряд строк закрыт;
 - тег `v0.21.1`, u7-school поднят по [platform-edit.md](../../architecture/platform-edit.md) (все `package.json`, `bun install`, `dmg:sync`, `agents:sync`), `bun run check` u7-school зелёный.
 
-- [~] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run graph`; числа — в `summary.md`
+- [x] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run graph`; числа — в `summary.md` `c42903c`
 - [ ] Task: Red — тесты ряда строк в `dmg-ui` (`ViewRows`, `ScreenComposer`, отпечаток, `MessageRows` Telegram)
     - [ ] `dmg-test-designer`: ряд из строк (значения и имена сохранены, подряд на месте первой), ключ в отпечатке, пустой ключ — дефект, строки без ключа — прежний вид; запуск — красные
 - [ ] Task: Green — ряд строк в `dmg-ui`
