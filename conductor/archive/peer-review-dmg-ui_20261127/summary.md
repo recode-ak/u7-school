@@ -102,7 +102,7 @@
 Контроллер `peer-review` старого механизма переведён на `dmg-ui`. На `dmg-ui` теперь:
 - модуль UI `peer-review`, две сторис: `writeReviews` (хаб, кампания, ввод, справка) и `readScopeReviews` (отзывы потока);
 - уведомления `subjectInvited`, `mentorInvited`, `reviewReceived`;
-- первый экран `dmg-ui`, принимающий текст (`reviewInput`), — образец для `streams`, `learning`, `mentor` ([controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md) §2).
+- первый экран `dmg-ui`, принимающий текст (`reviewInput`), — образец для `streams`, `learning`, `mentor` ([controller-to-dmg-ui.md](../../architecture/ui/ui-module.md) §2).
 
 Старый код удалён (Ф6); мост-контроллер `peer-review` открывает экраны беседы по адресу, правило «чей апдейт» поправлено для ввода текста (якорь по показу, `/cancel` беседе). Пакет `dmg-ui` не правился (`v0.11.0`). «Отзывы мне» — в заготовку «Мой профиль». Тестов 3738 → 3877, снимков 40 → 79, граф 241/341 → 263/385. Построчно — «Было → стало». Хвосты приёмки — [summary-tails.md](./summary-tails.md).
 

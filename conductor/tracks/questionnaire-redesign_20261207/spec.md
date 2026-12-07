@@ -2,7 +2,7 @@
 
 ## Обзор
 
-П. 16 [очереди](../../queue.md), заготовка [questionnaire-redesign.md](../../roadmap/questionnaire-redesign.md). Трек идёт после `main-menu-dmg-ui` (п. 15а) и стартует, когда его ветка слита в `main`. Пакеты на старте — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0` (сверить в Ф1).
+П. 16 [очереди](../../queue.md), заготовка `questionnaire-redesign.md`. Трек идёт после `main-menu-dmg-ui` (п. 15а) и стартует, когда его ветка слита в `main`. Пакеты на старте — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0` (сверить в Ф1).
 
 > **Статус:** в работе с 2026-12-07 — ветка `questionnaire-redesign`, рабочая копия `/home/nur/dev/kalki/u7-school-questionnaire`; идёт параллельно ручной проверке и выкатке меню в `main` (Нурболат, 2026-12-07). Spec и план подготовлены по коду ветки `main-menu-dmg-ui` (`dc9faf5`); сверены с `main` (`c072b88`) в Ф1 — раздел «Сверка с `main`».
 

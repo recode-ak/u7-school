@@ -18,7 +18,7 @@
 
 | ID | В проекте |
 |---|---|
-| ARC-01 | платформа — `dmg-core`; общего пакета приложения нет: логгер и часы — сборка `@u7-scl/assembly`, markdown — раннер (D-OS-3, D-OS-5); старый UI — `runners/u7-bot/src/legacy-ui` (D-OS-5) |
+| ARC-01 | платформа — `dmg-core`; общего пакета приложения нет: логгер и часы — сборка `@u7-scl/assembly`, markdown — раннер (D-OS-3, D-OS-5); старый UI снят, вернуть нельзя — D-OS-14 |
 | ARC-02 | домен — `@u7-scl/domain` (`platform/domain`), под ним `@u7-scl/kernel` (`platform/kernel`: `TimeZoneVo`, `LocalZone`; видит только корень `dmg-core` и `valibot` — lint, D-OS-3) |
 | ARC-04 | контракт модуля — `@u7-scl/domain/<m>/contract` (публичны только `contract` и `testing`); фронту (`platform/ui`, `frontend/*/*`) — тоже, плюс корень `@u7-scl/domain` (`AppDef`); файлы вне слоёв (`scripts/`, вход графа) — тоже только `contract`: отступлений у правил фреймворка нет (D-111 пакета); модуль домена не импортирует корень `@u7-scl/domain` — ARC-04, `LayerChecker` `dmg-core` 0.8.1 (D-112) |
 | ARC-06 | прикладной пакет модуля — `backend/<m>` (`@u7-scl/be-<m>`); чужие пакеты, сборка и раннеры — `arch:check` (`LayerChecker`, каталоги слоёв — `gen` и `layers` в `.dmg/config.json`, `OpenSchoolArch` в `scripts/domain-arch.ts`) |
@@ -27,12 +27,12 @@
 | ARC-13 | каталог на месте `{m}` шаблона `gen` без модуля в `AppDef` — нарушение (общее под доменом — `platform/kernel`, D-OS-3); слой поставщика графа без места в `layers` `.dmg/config.json` — тоже (`OpenSchoolArch`) |
 | ARC-14…16 | единицы — пакеты `workspaces`: каждый импорт объявлен в `package.json` единицы (ARC-14), между пакетами — только `exports` (ARC-15; раннер бота без поверхности — `"exports": {}`), вход графа `scripts/open-school.graph.ts` не доходит до реализаций и сборки (ARC-16; вход графа видит описание `@u7-scl/ui` и оболочку, сборок представлений нет — D-UI-118) |
 | ARC-09 | окружение читает только `runners/*/src/main.ts` (lint на `platform/*/src` — в том числе домен и `kernel`, `backend/*/src`, `runners/*/src`, `frontend/*/*/src`); `authoring/*` и `scripts/` — отдельные утилиты, вне правила (на `authoring/*/src` из карты линтера включён только DOM-17: CODE-02, DOM-12, API-05 там не стоят — инструменты авторов без модулей DMG); данные школы — через резолвер (`resolve.school`) или, в коде на `dmg-ui`, данными при сборке кода экранов |
-| D-OS-7 | описание и код модуля фронта импортируют из npm только `dmg-ui` (корень), `dmg-core`, `valibot`; канал — ещё `dmg-ui/chat-ui`; тесты — ещё `bun:test`, `dmg-ui/chat-ui` и тестовые входы — lint; пакеты проекта — слои UI-28…UI-34; канал оболочки (`runners/*/src/ui/`) не импортирует прежний UI (`src/legacy-ui/`) и файлы раннера вне `src/ui/` (тесту — открыт `runners/<r>/tests/`); фронт и оболочка — без `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage` — `UiCodeScanner` |
-| NM-01 | имена и места файлов UI — `scripts/ui-file-names.test.ts` (`UiNamesLayout`: описание, код, канал `chat`, оболочка `runners/u7-bot/src/{ui,bridge}`) |
+| D-OS-7 | описание и код модуля фронта импортируют из npm только `dmg-ui` (корень), `dmg-core`, `valibot`; канал — ещё `dmg-ui/chat-ui`; тесты — ещё `bun:test`, `dmg-ui/chat-ui` и тестовые входы — lint; пакеты проекта — слои UI-28…UI-34; канал оболочки (`runners/*/src/ui/`) не импортирует файлы раннера вне `src/ui/` (тесту — открыт `runners/<r>/tests/`); фронт и оболочка — без `MdText`, `init(resolve)`, полей с `!`, `AsyncLocalStorage` — `UiCodeScanner` |
+| NM-01 | имена и места файлов UI — `scripts/ui-file-names.test.ts` (`UiNamesLayout`: описание, код, канал `chat`, оболочка `runners/u7-bot/src/ui`) |
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
 | TST-09 | тест `*.ui-app.test.ts` не читает Def как данные (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 — ревью |
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 
-Тестирование бота — [ui/bot-test.md](./ui/bot-test.md).
+Тестирование бота — [ui/ui-module.md](./ui/ui-module.md) § 3 и [test-worlds.md](../guides/test-worlds.md).

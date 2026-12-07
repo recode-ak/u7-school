@@ -36,5 +36,4 @@
 ## UI бота
 
 - [ui-manifests.md](./ui-manifests.md) — разбираешься, что проект берёт из манифестов UI `dmg-ui`
-- [ui/controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md) — переносишь контроллер старого UI на `dmg-ui`
-- [ui/bot-architecture.md](./ui/bot-architecture.md) — правишь старый механизм бота до его перехода
+- [ui/ui-module.md](./ui/ui-module.md) — заводишь или правишь UI-модуль проекта: сколько сторис, где что лежит, формы, тесты

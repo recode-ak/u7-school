@@ -2,7 +2,7 @@
 
 ## Обзор
 
-П. 12 [очереди](../../queue.md), заготовка [controllers-transition.md](../../roadmap/controllers-transition.md) §1 № 3 и §2. Образцы — `courses-dmg-ui` ([итог](../../archive/courses-dmg-ui_20261126/summary.md)) и `peer-review-dmg-ui` ([spec](../../archive/peer-review-dmg-ui_20261127/spec.md), [итог](../../archive/peer-review-dmg-ui_20261127/summary.md)). Пакеты на старте — `dmg-ui` `v0.11.0`, `dmg-core` `v0.10.0`.
+П. 12 [очереди](../../queue.md), заготовка `controllers-transition.md` §1 № 3 и §2. Образцы — `courses-dmg-ui` ([итог](../../archive/courses-dmg-ui_20261126/summary.md)) и `peer-review-dmg-ui` ([spec](../../archive/peer-review-dmg-ui_20261127/spec.md), [итог](../../archive/peer-review-dmg-ui_20261127/summary.md)). Пакеты на старте — `dmg-ui` `v0.11.0`, `dmg-core` `v0.10.0`.
 
 **Цель:** каталог потоков, карточка (зрителя и ментора), программа, детали, запись с кодовым словом, уведомления о бездействии и о группе потока работают на `dmg-ui`; старый `StreamsController` удалён целиком. Вход в обучение переведён — следующий `learning`.
 

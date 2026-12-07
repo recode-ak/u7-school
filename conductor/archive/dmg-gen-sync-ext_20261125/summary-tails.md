@@ -30,7 +30,7 @@
 | `tech-stack.md:12` «Google GenAI / Gemini» | Ф9 | → DeepSeek через SDK `openai`, `d63c9a681` |
 | `@google/genai` в `package.json` нигде не импортируется | Ф9 | удалён, `d63c9a681` |
 | Корневой `openai` — импортирует только `authoring/w3school`, у него своя зависимость | найдено при разборе | удалён из корня; пакет остаётся в `node_modules` через `authoring/w3school` |
-| Вход трека `courses`: маркеры `// gen:*`, место `gen` в конвейере, имя модуля, мост и снимки, канал `web` | Ф9 | [controllers-transition.md](../../roadmap/controllers-transition.md) §2, «Генератор фронта» |
+| Вход трека `courses`: маркеры `// gen:*`, место `gen` в конвейере, имя модуля, мост и снимки, канал `web` | Ф9 | `controllers-transition.md` §2, «Генератор фронта» |
 | Теги пакетов с правками хвостов | разбор | `dmg-core` `v0.9.1`, `dmg-ui` `v0.7.1`; u7-school поднят, роль `dmg-ui-author` доставлена `dmg:sync` |
 
 ## Хвосты треков за неделю

@@ -2,7 +2,7 @@
 
 ## Обзор
 
-П. 15 [очереди](../../queue.md), заготовка [controllers-transition.md](../../roadmap/controllers-transition.md) §2, хвосты — [deferred-features.md](../../roadmap/deferred-features.md) §3. Образец — `learning-dmg-ui` ([spec](../../archive/learning-dmg-ui_20261204/spec.md), [итог](../../archive/learning-dmg-ui_20261204/summary.md)). Пакеты на старте — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0` (после трека `field-meaning`).
+П. 15 [очереди](../../queue.md), заготовка `controllers-transition.md` §2, хвосты — [deferred-features.md](../../roadmap/deferred-features.md) §3. Образец — `learning-dmg-ui` ([spec](../../archive/learning-dmg-ui_20261204/spec.md), [итог](../../archive/learning-dmg-ui_20261204/summary.md)). Пакеты на старте — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0` (после трека `field-meaning`).
 
 **Цель:** то, что ментор делает с потоком, — свои потоки, студенты, итог, история шагов — работает на `dmg-ui`. Прогресс студента одинаков для студента и ментора: это один экран. Уведомление «🏁 программа пройдена» ведёт прямо к студенту. Старый `MentorController` удалён, на старом механизме остаются только главное меню и анкета.
 

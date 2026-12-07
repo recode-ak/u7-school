@@ -1,6 +1,6 @@
 # Манифесты UI
 
-**Назначение:** концепция манифестов UI-слоя — тот же принцип DMG, что в домене: декларация рядом с кодом, граф, генерируемая документация. Общая картина и последовательность — [vision.md](./vision.md); решения — D-26, D-79, D-80. Реализация — пакет `dmg-ui` (отдельный репо рядом с `dmg-core`), эталон — один контроллер бота; до него UI живёт по [ui/](./ui/bot-architecture.md).
+**Назначение:** концепция манифестов UI-слоя — тот же принцип DMG, что в домене: декларация рядом с кодом, граф, генерируемая документация. Общая картина и последовательность — [vision.md](./vision.md); решения — D-26, D-79, D-80. Реализация — пакет `dmg-ui` (отдельный репо рядом с `dmg-core`), эталон — один контроллер бота.
 
 > Статус: **реализована в пакете `dmg-ui`** (вход — `node_modules/dmg-ui/llms.txt`); эталон проекта — UI-модуль `school` (описание `platform/ui/src/school`, код `frontend/school/logic`, канал `frontend/school/chat`; D-OS-7). Здесь — концепция; API и правила — в пакете.
 
@@ -57,5 +57,4 @@
 - [manifests.md](../../node_modules/dmg-core/docs/reference/manifests.md) — доменные манифесты
 - [graph.md](../../node_modules/dmg-core/docs/reference/graph.md) — формат графа и поставщики
 - [docs-strategy.md](./docs-strategy.md) — куда попадает генерируемая документация
-- [ui/controller-to-dmg-ui.md](./ui/controller-to-dmg-ui.md) — перенос контроллера на `dmg-ui`
-- [ui/bot-architecture.md](./ui/bot-architecture.md) — старый механизм бота
+- [ui/ui-module.md](./ui/ui-module.md) — UI-модуль проекта: соглашения и образцы

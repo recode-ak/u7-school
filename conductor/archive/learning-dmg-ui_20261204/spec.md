@@ -2,7 +2,7 @@
 
 ## Обзор
 
-П. 13 [очереди](../../queue.md), заготовка [controllers-transition.md](../../roadmap/controllers-transition.md) §1 № 4 и §2. Образец — `streams-dmg-ui` ([spec](../../archive/streams-dmg-ui_20261127/spec.md), [итог](../../archive/streams-dmg-ui_20261127/summary.md)). Пакеты на старте — `dmg-ui` `v0.13.0`, `dmg-core` `v0.11.1`.
+П. 13 [очереди](../../queue.md), заготовка `controllers-transition.md` §1 № 4 и §2. Образец — `streams-dmg-ui` ([spec](../../archive/streams-dmg-ui_20261127/spec.md), [итог](../../archive/streams-dmg-ui_20261127/summary.md)). Пакеты на старте — `dmg-ui` `v0.13.0`, `dmg-core` `v0.11.1`.
 
 **Цель:** путь студента «Моя учёба» — хаб, программа с прохождением шага, завершение, прогресс — работает на `dmg-ui`; завершение модуля переделано в домене: «программа пройдена», три исхода, одно «Что дальше?» при итоге. Старый `LearningController` удалён. Следующий — `mentor`.
 

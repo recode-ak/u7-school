@@ -7,7 +7,7 @@
 - **`dmg-ui/chat-ui`** — канал «беседа» без транспорта: общее для Telegram, WhatsApp, Slack.
 - **`dmg-ui/tg-bot`** — Telegram поверх `chat-ui` через узкий порт Bot API.
 
-Модель и разбор — заготовки `roadmap/dmg-ui-chat.md` и `roadmap/dmg-ui-tg-bot.md` (удалены при завершении трека, 2026-11-18; содержание — в гайдах пакета `docs/guides/messenger-package.md`, `docs/guides/telegram.md` и в [controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md); последняя версия — `git show e0660f960:conductor/roadmap/dmg-ui-chat.md`). Контракт ядра — документы пакета (`~/dev/tools/dmg/dmg-ui`): `docs/guides/channel-package.md`, решения `D-UI-N`, `debt.md`.
+Модель и разбор — заготовки `roadmap/dmg-ui-chat.md` и `roadmap/dmg-ui-tg-bot.md` (удалены при завершении трека, 2026-11-18; содержание — в гайдах пакета `docs/guides/messenger-package.md`, `docs/guides/telegram.md` и в [controller-to-dmg-ui.md](../../architecture/ui/ui-module.md); последняя версия — `git show e0660f960:conductor/roadmap/dmg-ui-chat.md`). Контракт ядра — документы пакета (`~/dev/tools/dmg/dmg-ui`): `docs/guides/channel-package.md`, решения `D-UI-N`, `debt.md`.
 
 База — репо `dmg-ui` на `c8bdc2f`: после тега `v0.1.0` там два коммита (уведомитель пишет в лог безопасный текст, тесты лога сверяют `meta`) и `dmg-core@0.6.2`; они не запушены и уйдут с релизом трека.
 

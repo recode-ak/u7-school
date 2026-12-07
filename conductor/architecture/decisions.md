@@ -180,6 +180,8 @@ orchestrator (spec трека `u7-layout`, Р-6, ФР-4), 2026-11-25.
 
 ### D-OS-5. Старый механизм UI — каталог раннера бота `runners/u7-bot/src/legacy-ui/`; пакета `@u7-scl/core` нет.
 
+*Снято 2026-12-07 (трек `questionnaire-redesign`): старого механизма и каталога `legacy-ui/` нет, вернуть путь не даёт D-OS-14. Живо из записи: пакета `@u7-scl/core` нет; markdown — `runners/u7-bot/src/shared/` (`safeConvert` для `scripts/distribute-lesson.ts`); логгер и `now` — сборка `@u7-scl/assembly`. Ниже — история решения.*
+
 Опирается на D-OS-3 (что из бывшего `core/shared` куда) и D-OS-4 (логгер — в сборке); уточняет D-OS-1 (заменено D-OS-7; запрет прежнего UI каналу — по пути).
 - `runners/u7-bot/src/legacy-ui/` — бывший `platform/core/src/ui`: контроллер, story, сессии, пагинация, события UI. На нём работают контроллеры бота до перехода на `dmg-ui`. Вход — `index.ts`, раннер импортирует его относительным путём.
 - Из бывшего `platform/core/src/shared`:
