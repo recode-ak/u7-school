@@ -93,3 +93,9 @@ D-OS-14 (новое), D-OS-7 (не дублировать), D-OS-12 и TST-09 (�
 5. Нет static-only классов, `-ignore`, «П-/Р-/Ф-N» в комментариях тестов; `data/` не тронут.
 
 ## Отчёты
+
+**Red** — `dmg-test-designer`, Sonnet (42 тыс. токенов, 6 вызовов, 0.7 мин): `scripts/legacy-ui-import-scanner.test.ts`, 34 теста (`test.each` нарушений и чистых случаев), имя теста чистого дерева в `arch-check.test.ts` — с D-OS-14; падение — нет модуля `./legacy-ui-import-scanner`.
+
+**Реализация** — `general-purpose`, Sonnet (63 тыс. токенов, 6 вызовов, 2 мин; кругов 0): `ImportTargets` (`importsOf`, `byName`, `target`; `byName` открыт — D-OS-7 различает выход по имени пакета), `LegacyUiImportScanner`, подключение в `runProjectChecks` с чтением кода раннера вне раскладки долга; `UiCodeScanner` на `ImportTargets` без правки его тестов. Ручной красный прогон (критерий 2): `import './legacy-ui/x'` в `src/main.ts` и `import './bridge-world'` в `tests/helpers/bot-world.ts` → `arch:check` код 1, 2 строки D-OS-14; откат — 0.
+
+**Ревью** — `dmg-reviewer`, Opus (63 тыс. токенов, 12 вызовов, 2.5 мин): `error` нет; 4 warn, 7 info. Приняты и закрыты одним кругом (`general-purpose`, Sonnet, 52 тыс. токенов, 1.5 мин): импорт `…/index` мимо `STALE_FILES` (red → исправлено: имя каталога), зона расширена на `runners/*/scripts/**`, свободная `core` → приватный `nameCore`, docstring `runProjectChecks`, тесты −8 (дубль «из `src/ui`», кейсы содержимого `STALE_FILES`, голые спецификаторы одной ветки, неиспользуемый пакет). Оставлены осознанно (цена — в D-OS-14): `src/core` сборки, общие имена `waiting-input`/`visitor-id`, токен `bridge` только в kebab-case, двойной `byName` в `UiCodeScanner`. Итог — 26 тестов сканера, `check` 6191/0.

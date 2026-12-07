@@ -1,6 +1,7 @@
 /**
  * Контрактные проверки архитектуры (TST-06): граф Def, слои, единицы выноса,
- * долг, код UI, чтение роли MENTOR и тесты `*.ui-app.test.ts`.
+ * долг, код UI, чтение роли MENTOR, тесты `*.ui-app.test.ts` и снятые пути
+ * старого UI (D-OS-14).
  * Запуск — `bun run arch:check`, код выхода 1 при нарушениях.
  * @see conductor/architecture/naming.md
  */
@@ -11,8 +12,10 @@ import {
   type DebtLayout,
   RULES_DOC,
   reportArchCheck,
+  type SourceFile,
 } from 'dmg-core/arch';
 import { DEBT_MD, DomainArch } from './domain-arch';
+import { LegacyUiImportScanner } from './legacy-ui-import-scanner';
 import { MentorRoleScanner } from './mentor-role-scanner';
 import { UiAppTestScanner } from './ui-app-test-scanner';
 import { UiCodeScanner } from './ui-code-scanner';
@@ -60,18 +63,35 @@ async function runnerPackages(root: string): Promise<Record<string, string>> {
   return byDir;
 }
 
+/** Код раннеров вне раскладки долга (тесты и скрипты): снятые пути ищутся и в нём (D-OS-14). */
+async function runnerExtraCode(root: string): Promise<SourceFile[]> {
+  const files: SourceFile[] = [];
+  for await (const path of new Glob('runners/*/{tests,scripts}/**/*.ts').scan(
+    root,
+  )) {
+    files.push({ path, text: await Bun.file(`${root}/${path}`).text() });
+  }
+  return files;
+}
+
 /**
  * Проверки проекта сверх `ArchChecker`: поля записей долга, код UI (D-OS-7),
- * чтение роли MENTOR записи (D-OS-12) и тесты `*.ui-app.test.ts` (TST-09)
- * по исходникам раскладки долга. Возвращает строки нарушений.
+ * чтение роли MENTOR записи (D-OS-12), тесты `*.ui-app.test.ts` (TST-09),
+ * снятые пути старого UI (D-OS-14). Читают исходники раскладки долга;
+ * D-OS-14 — ещё тесты и скрипты раннеров. Возвращает строки нарушений.
  */
 export async function runProjectChecks(root = '.'): Promise<string[]> {
   const input = await DebtChecker.read(root, DEBT_LAYOUT);
+  const packages = await runnerPackages(root);
   return [
     ...DEBT_CHECKER.report(input),
-    ...new UiCodeScanner(await runnerPackages(root)).check(input.code),
+    ...new UiCodeScanner(packages).check(input.code),
     ...new MentorRoleScanner().check(input.code),
     ...new UiAppTestScanner().check(input.code),
+    ...new LegacyUiImportScanner(packages).check([
+      ...input.code,
+      ...(await runnerExtraCode(root)),
+    ]),
   ];
 }
 

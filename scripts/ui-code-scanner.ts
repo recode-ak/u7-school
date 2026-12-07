@@ -5,19 +5,8 @@
  * @see ./ui-code-scanner.test.ts
  */
 
-import { posix } from 'node:path';
 import type { SourceFile } from 'dmg-core/arch';
-
-const IMPORT_RE =
-  /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
-
-/** Импорты и реэкспорты файла (в том числе динамические и многострочные) с номером строки. */
-function importsOf(text: string): { spec: string; line: number }[] {
-  return [...text.matchAll(IMPORT_RE)].map((m) => ({
-    spec: m[2] ?? '',
-    line: text.slice(0, (m.index ?? 0) + m[0].length).split('\n').length,
-  }));
-}
+import { ImportTargets } from './import-targets';
 
 /** Описание и пакеты фронта: только запреты текста. */
 const FRONT_ZONE = /^(platform\/ui|frontend\/[^/]+\/[^/]+)\/src\/.+\.ts$/;
@@ -58,13 +47,15 @@ const TEXT_BANS: readonly TextBan[] = [
 
 /** Сканер импортов и текста зон UI; файлы вне зон не проверяются. */
 export class UiCodeScanner {
+  private readonly targets: ImportTargets;
+
   /**
    * @param runnerPackages — пакеты раннеров, закрытые каналу по имени: имя по
    *   каталогу `runners/<r>/` (без сборки — её вход каналу открыт).
    */
-  constructor(
-    private readonly runnerPackages: Readonly<Record<string, string>>,
-  ) {}
+  constructor(runnerPackages: Readonly<Record<string, string>>) {
+    this.targets = new ImportTargets(runnerPackages);
+  }
 
   /** Строки нарушений `<файл>:<строка>: <что> — <почему>`. */
   check(files: readonly SourceFile[]): string[] {
@@ -90,11 +81,9 @@ export class UiCodeScanner {
   private channelImports(file: SourceFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);
     const runner = runnerOf(channel);
-    return importsOf(file.text).flatMap(({ spec, line }) => {
-      const byName = this.packageTarget(spec);
-      const target =
-        byName ??
-        (spec.startsWith('.') ? UiCodeScanner.resolve(file.path, spec) : null);
+    return this.targets.importsOf(file.text).flatMap(({ spec, line }) => {
+      const byName = this.targets.byName(spec);
+      const target = this.targets.target(file.path, spec);
       if (target === null) return [];
       const at = `${file.path}:${line}: import '${spec}' — D-OS-7:`;
       if (byName === null) {
@@ -105,21 +94,6 @@ export class UiCodeScanner {
       }
       return [`${at} канал UI не выходит относительным путём за свой каталог`];
     });
-  }
-
-  /** Путь в раннере по импорту его пакета (`<имя>`, `<имя>/…`); прочий спецификатор — `null`. */
-  private packageTarget(spec: string): string | null {
-    for (const [dir, name] of Object.entries(this.runnerPackages)) {
-      if (spec === name) return dir;
-      if (spec.startsWith(`${name}/`)) {
-        return posix.normalize(`${dir}${spec.slice(name.length + 1)}`);
-      }
-    }
-    return null;
-  }
-
-  private static resolve(path: string, spec: string): string {
-    return posix.normalize(posix.join(posix.dirname(path), spec));
   }
 
   /** Путь `target` — каталог `dir` (`…/`) или внутри него (`..` — вход `index`). */
