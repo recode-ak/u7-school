@@ -76,8 +76,8 @@
 - финальный гейт: `CI=true bun test` против базовой линии с триажем, `bun run check`, `bun run graph`; удалённые тесты — таблица;
 - ручная проверка Нурболатом пп. 1–8 `release-check.md` (не пропускается, вне Автопилота).
 
-- [ ] Task: e2e — `dmg-test-designer` (red) → `dmg-ui-author` (зелёный, если нужен код)
-- [ ] Task: Документы — концепция модуля, `release-check.md`, хвосты приёмки (`workflow.md`)
+- [x] Task: e2e — `dmg-test-designer` (red) → `dmg-ui-author` (зелёный, если нужен код) — [slices/f4-e2e.md](./slices/f4-e2e.md) `14f6d7d`
+- [~] Task: Документы — концепция модуля, `release-check.md`, хвосты приёмки (`workflow.md`)
     - [ ] `release-check.md`, «Порядок» выкатки: на копии прод-бэкапа анкет (не на живых файлах) — проверка старых записей по критерию 26 брифа Ф2 (разбор `QuestionnaireArDef.state` и `restore`, нет дублей `questionCode`, нет ответов вне пула и вне `route`, текущий вопрос `in_progress` в `route`); на машине разработки живых анкет нет (`dmg-data-keeper`, Ф2)
 - [ ] Task: Финальный гейт и `summary.md`
 - [ ] Task: Conductor - User Manual Verification 'Ф4 e2e и итог' (Protocol in workflow.md) — ручная проверка пп. 1–8 с Нурболатом
