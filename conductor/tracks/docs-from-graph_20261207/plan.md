@@ -31,7 +31,7 @@
 
 ## Фаза 2: `dmg-ui` — разделы экрана, сторис, уведомления
 
-- [ ] Task: Ветка `docs-from-graph` в `dmg-ui`; `dmg-ui` на локальный `dmg-core` Ф1
+- [x] Task: Ветка `docs-from-graph` в `dmg-ui`; `dmg-ui` на локальный `dmg-core` Ф1 (dmg-ui от `v0.21.1` 537f6c8; `node_modules/dmg-core` → симлинк на `~/dev/tools/dmg/dmg-core`, копия тега — в scratchpad; `check` зелёный, 7775 тестов)
 - [ ] Task: Бриф — `dmg-tech-lead`: какой поставщик регистрирует `screen`, `story`, `notification` (ядро `dmg-ui/graph` или `chat-ui`), формат разделов, Mermaid переходов сторис (`startsFrom`, действия), черновик `D-UI-NN`
 - [ ] Task: Red — `dmg-test-designer`: экран (имя, `description`, примеры, действия → UC и переходы), сторис (вход, экраны, Mermaid), уведомление (событие-источник, получатель, экран); виды `chat*` без раздела — общим рендером
 - [ ] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui`
