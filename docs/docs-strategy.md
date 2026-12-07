@@ -37,7 +37,7 @@
 | Что | Где |
 |---|---|
 | Вход (L0) | `llms.txt` |
-| Продукт, устройство, решения | `docs/` (`product/`, `architecture/`, `decisions.md`) |
+| Продукт, устройство, решения | `docs/` (`product/`, `architecture/`, `decisions.md`, `ux.md`, `vision.md`, `tech-stack.md`) |
 | Эксплуатация, исследования | `docs/ops/`, `docs/research/` |
 | Концепции модулей | `platform/domain/docs/`, `platform/ui/docs/` |
 | Состояние из графа | `docs/state/` |

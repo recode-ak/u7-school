@@ -31,9 +31,9 @@
 | `DISC-<n>` | dmg-core | `discussion.md` |
 | `DISC-UI-<n>` | dmg-ui | `discussion.md` |
 | `DISC-OS-<n>` | u7-school | `roadmap/discussion.md` (с трека `docs-tree`) |
-| `D-PL-<n>` | polis | `docs/decisions.md` |
-| `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | polis | `roadmap/debt/` |
-| `DISC-PL-<n>` | polis | `roadmap/discussion.md` |
+| `D-PL-<n>` | polis | `~/dev/kalki/polis/docs/decisions.md` |
+| `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | polis | `~/dev/kalki/polis/conductor/debt/` |
+| `DISC-PL-<n>` | polis | `~/dev/kalki/polis/roadmap/discussion.md` |
 
 ## 3. Почему без нумератора
 

@@ -10,7 +10,7 @@
 
 | Роль | Откуда | Пишет в |
 |---|---|---|
-| **orchestrator** — основная сессия с Нурболатом | проект | `conductor/`, коммиты |
+| **orchestrator** — основная сессия с Нурболатом | проект | `conductor/`, документы проекта (`docs/`, `process/`, `roadmap/`), коммиты |
 | **dmg-domain-author** | `dmg-core` | `platform/domain` |
 | **dmg-api-author** | `dmg-core` | `backend/<m>` |
 | **migrator** | проект | `platform/domain`, `backend/<m>`, точечно вызывающие stories |
@@ -25,7 +25,7 @@
 ## 2. Гейт
 
 - **Генератор** — `bun run gen <kind> …` (раскладка проекта — [naming.md](./naming.md)): агент заполняет заготовку, а не придумывает форму.
-- **Машинный гейт** — `bun run check` (lint, типы, тесты, `arch:check`, копии ролей, `docs:check`); хук завершения субагента гоняет гейт по затронутым пакетам ([environments.md](./environments.md)). Новая машинная проверка по ratchet — правило проекта в [rules.md](./rules.md).
+- **Машинный гейт** — `bun run check` (lint, типы, тесты, `arch:check`, копии ролей, `docs:check`, `docs:links`, `docs:gen --check`); хук завершения субагента гоняет гейт по затронутым пакетам ([environments.md](./environments.md)). Новая машинная проверка по ratchet — правило проекта в [rules.md](./rules.md).
 
 ## 3. Срез в проекте
 

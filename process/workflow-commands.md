@@ -11,6 +11,8 @@ bun run check               # гейт перед коммитом: всё ни�
 bun run dmg:check           # копии ролей и скилов пакетов (dmg-core sync --check)
 bun run agents:check        # копии ролей по средам (claude, pi)
 bun run docs:check          # дерево документации: бюджеты, подписи, ссылки, ID
+bun run docs:links          # ссылки и пути в кавычках во всех документах, скилах и ролях
+bun run docs:gen            # пересобрать docs/state/ после правки Def; в check — с --check
 bun run lint                # biome, только проверка
 bun run format              # biome с автофиксом
 bun run tslint              # tsc --noEmit

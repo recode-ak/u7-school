@@ -13,7 +13,7 @@
 | Фреймворк | `dmg-core`, `dmg-ui` — по git-тегу (D-61), в проекте только для чтения; как править — [platform-edit.md](../../process/platform-edit.md) |
 | Платформа приложения | `@u7-scl/kernel` (`platform/kernel`, D-OS-3); `@u7-scl/domain` (`platform/domain/src/<m>`, вход модуля — `@u7-scl/domain/<m>/contract`); описание фронта `@u7-scl/ui` (`platform/ui/src`, D-OS-7) |
 | Реализации: бэк | `backend/<m>/src` (`@u7-scl/be-<m>`, 1:1 с модулем домена) |
-| Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`); сейчас `frontend/{school,courses,streams,peer-review}/{logic,chat}` (D-OS-7); общий код над доменом двух и более модулей — `frontend/app/src` (`@u7-scl/fe-app`, слой `fe-app`, D-OS-8); канал бота Telegram в проекте — `chat` (D-OS-2), web-канал (`web-ui`) не подключён; как устроен — [frontend.md](./frontend.md) |
+| Реализации: фронт | `frontend/<m>/logic/src` (`@u7-scl/fe-<m>`) и `frontend/<m>/<канал>/src` (`@u7-scl/fe-<m>-<канал>`); модули — каталоги `frontend/` (D-OS-7); общий код над доменом двух и более модулей — `frontend/app/src` (`@u7-scl/fe-app`, слой `fe-app`, D-OS-8); канал бота Telegram в проекте — `chat` (D-OS-2), web-канал (`web-ui`) не подключён; как устроен — [frontend.md](./frontend.md) |
 | Раннеры | сборка `@u7-scl/assembly` (`runners/assembly`, D-OS-4); процесс бота `@u7-scl/bot` (`runners/u7-bot`: оболочка канала `src/ui/`; старый UI и мост сняты 2026-12-07, D-OS-5); операции — через `appApi` |
 
 `authoring/*` — инструменты авторов контента вне осей (проверяются как раннеры, ARC-08). Как правила с ID ложатся на пакеты — [rules.md](../../process/rules.md).
@@ -25,4 +25,4 @@
 - **Лог операций** (D-86 пакета, [oplog.md](../../node_modules/dmg-core/docs/reference/oplog.md)): `data/oplog`, срок 90 дней, чтение — `bun run oplog`. Персональные поля — `F.sensitive` в state, VO и схемах операций (в логе — `[redacted]`); Telegram ID в `trace` — непрозрачный `VisitorId`. Новое поле с ПД — сразу `F.sensitive`; схема операции не из полей state или VO помечается сама.
 - **Состав приложения** — `AppDef` (`platform/domain/src/open-school.app.ts`); граф — `bun run graph` (вход `scripts/open-school.graph.ts` — обёртка над `runners/u7-bot/src/ui/open-school-bot.graph.ts`; `.dmg/graph.json` не коммитится); `arch:check` берёт состав из входа графа (D-97 пакета) и сверяет код с реестром долга [code.md](../../roadmap/debt/code.md).
 - **Остаток** — [реестры долга](../../roadmap/debt/README.md) и [roadmap/stages.md](../../roadmap/stages.md): `call-uc` — ручной вход до `dmg-cli` (`C-DEBT-42`).
-- **Деплой и релиз** — `README.md`, «Деплой»; релиз с миграцией данных — по своему документу выкатки, каждый шаг с данными — с подтверждения Нурболата.
+- **Деплой и релиз** — [workflow-release.md](../../process/workflow-release.md), `README.md` «Релизы и деплой»; релиз с миграцией данных — по своему документу выкатки, каждый шаг с данными — с подтверждения Нурболата.

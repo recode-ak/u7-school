@@ -32,7 +32,7 @@ u7-school — это современная LMS (Learning Management System), п
 
 ### Реализации (`backend/`, `frontend/`)
 - **`backend/<m>`** (`@u7-scl/be-<m>`, 1:1 с модулем домена): `user`, `wish`, `course`, `stream`, `questionnaire`, `peer-review`, `dossier`.
-- **`frontend/school/logic`** (`@u7-scl/fe-school`) — код экранов школы; **`frontend/school/chat`** (`@u7-scl/fe-school-chat`) — представления мессенджера (D-OS-7).
+- **`frontend/<m>/logic`** (`@u7-scl/fe-<m>`) — код экранов модуля; **`frontend/<m>/chat`** (`@u7-scl/fe-<m>-chat`) — представления мессенджера (D-OS-7); модули — [layout.md](./docs/architecture/layout.md).
 
 ### Раннеры (`runners/`)
 - **[assembly](./runners/assembly/)** (`@u7-scl/assembly`): сборка приложения — `U7App`, резолвер `Caller`, файловые адаптеры, логгер, часы, сведения школы (D-OS-4).
@@ -243,6 +243,6 @@ bun test           # Запуск всех тестов
 bun test:bot       # Тесты бота
 bun run lint       # Проверка линтером (Biome)
 bun run tslint     # Проверка типов (TSC)
-bun run check      # Полная проверка: dmg:check, agents:check, lint, tslint, arch:check, gen:e2e, test
+bun run check      # Полная проверка: копии ролей, документация (docs:check, docs:links, docs:gen --check), lint, tslint, arch:check, gen:e2e, test
 bun run graph      # Граф приложения (домен и UI бота) → .dmg/graph.json; файл в git не попадает
 ```

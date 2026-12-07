@@ -11,32 +11,32 @@
 
 
 - [?] **Кандидат: структурный текст — блоки сообщения в `chat-ui` (заголовок, список, таблица, код), разбор markdown контента, «богатые» сообщения Telegram; отложен надолго (вне этапа 3, [roadmap/stages.md](../roadmap/stages.md)). Медиа и вложения — не входят**
-*Заготовка: [./roadmap/dmg-ui-tg-rich.md](../roadmap/dmg-ui-tg-rich.md)*
+*Заготовка: [roadmap/dmg-ui-tg-rich.md](../roadmap/dmg-ui-tg-rich.md)*
 
 ---
 
 - [?] **Кандидат: перенос документации u7-school — `conductor/` (процесс), `docs/` (концепция), `roadmap/` (будущее); с треком п. 17 очереди**
-*Заготовка: [./roadmap/docs-layout.md](../roadmap/docs-layout.md)*
+*Заготовка: [roadmap/docs-layout.md](../roadmap/docs-layout.md)*
 
 ---
 
 - [?] **Кандидат: аудит тестов u7-school по принципу «польза на тест» (T-DEBT-15): e2e раннера бота, два мира тестов, UC против Policy и Ar**
-*Заготовка: [./roadmap/test-audit.md](../roadmap/test-audit.md)*
+*Заготовка: [roadmap/test-audit.md](../roadmap/test-audit.md)*
 
 ---
 
 - [?] **Кандидат: модуль «Мой профиль» — «Отзывы мне» (S08) и экраны о себе**
-*Заготовка: [./roadmap/my-profile.md](../roadmap/my-profile.md)*
+*Заготовка: [roadmap/my-profile.md](../roadmap/my-profile.md)*
 
 ---
 
 - [?] **Кандидат: несколько курсов и школ одновременно; после `mentor`**
-*Заготовка: [./roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [./roadmap/deferred-features.md](../roadmap/deferred-features.md)*
+*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
 
 ---
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
-*Заготовка: [./roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
+*Заготовка: [roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
 
 ---
 

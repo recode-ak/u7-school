@@ -17,8 +17,8 @@
 
 ## Инициативы и заготовки треков
 
-- [metrics-system.md](./metrics/metrics-system.md) — что измеряем о человеке и как модули складывают это в профиль
-- [metrics-conception.md](./metrics/metrics-conception.md) — категории, шкала, веса и формулы метрик студента
+- [metrics-system.md](./metrics/metrics-system.md) — видение: что и откуда собираем о человеке, как модули складывают это в профиль
+- [metrics-conception.md](./metrics/metrics-conception.md) — замысел метрик студента: категории, шкала, веса, формулы
 - [peer-review-system.md](./metrics/peer-review-system.md) — что модуль `peer-review` собирает по мероприятиям школы
 - [digital-passport.md](./metrics/digital-passport.md) — концепция цифрового паспорта
 - [contribution-system.md](./contribution-system.md) — концепция системы вклада

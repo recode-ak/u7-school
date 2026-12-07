@@ -16,7 +16,7 @@
 
 ## Устройство
 
-- [layout.md](./architecture/layout.md) — ищешь, в каком пакете лежит ось, или что из приложения уже есть
+- [layout.md](./architecture/layout.md) — ищешь, в каком пакете монорепо лежит домен, бэк, фронт или раннер модуля
 - [frontend.md](./architecture/frontend.md) — пишешь UI на `dmg-ui` в этом проекте
 - [ui.md](./architecture/ui.md) — разбираешься, что проект берёт из манифестов UI `dmg-ui`
 - [ui-module.md](./architecture/ui-module.md) — заводишь или правишь UI-модуль проекта: сторис, раскладка, формы, тесты

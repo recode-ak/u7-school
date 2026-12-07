@@ -1,6 +1,6 @@
 ---
 name: conductor-docs
-description: Правила создания и ведения документации в conductor/. Используй при создании, перемещении, удалении или реорганизации любых .md-файлов в conductor/.
+description: Правила создания и ведения документации проекта — docs/, process/, roadmap/, conductor/. Используй при создании, перемещении, удалении или реорганизации любых .md-файлов в них.
 ---
 
 # conductor-docs — маршрут и правила проекта
@@ -12,7 +12,8 @@ description: Правила создания и ведения документ�
 | Задача | Где |
 |---|---|
 | вид документа, бюджет, подпись, реестр по ID | `docs-format.md` пакета (выше) |
-| новый лист или раздел `conductor/` | строка с подписью в оглавлении раздела ([conductor/index.md](../../../conductor/index.md) или `index.md` каталога) |
+| новый лист: устройство, процесс, план | строка с подписью в оглавлении части: [docs/](../../../docs/index.md), [process/](../../../process/index.md), [roadmap/](../../../roadmap/index.md) или `index.md` каталога; вход — `llms.txt` |
+| новый лист треков | [conductor/index.md](../../../conductor/index.md) |
 | архив трека: что остаётся, куда живое знание | [workflow.md](../../../conductor/workflow.md) «Завершение трека», шаг «Архивация» |
 | заготовка трека, сомнение без решения | [roadmap/](../../../roadmap/), [roadmap/discussion.md](../../../roadmap/discussion.md) |
 | запись долга | [debt/README.md](../../../roadmap/debt/README.md) |
