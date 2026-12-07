@@ -43,8 +43,9 @@
 - новые входы и `answerText` — `F.sensitive`, маска в oplog (`u7-app.oplog.test.ts`); состав UC — `questionnaire.module.test.ts`;
 - `bun run check` зелёный, `bun run graph` без нарушений; удалённые тесты — таблица в `summary.md`.
 
-- [ ] Task: Бриф Ф2 — `dmg-tech-lead` (поле шага уточнения, UC «назад» и «пропустить уточнение», «оставить» прежний ответ, маршрут по условиям; решения черновика плана — вход)
+- [x] Task: Бриф Ф2 — `dmg-tech-lead` (поле шага уточнения, UC «назад» и «пропустить уточнение», «оставить» прежний ответ, маршрут по условиям; решения черновика плана — вход) — [slices/f2-domain.md](./slices/f2-domain.md)
 - [ ] Task: Red — домен и UC анкеты
+    - [ ] `dmg-domain-author`: Def-скелеты (ошибки, схемы, Def `goBack`, `skipClarification`, `keepAnswer`) — чтобы red-тесты UC компилировались
     - [ ] `dmg-test-designer`: «Другое» одиночный и множественный (уточнение, пропуск), «Пред.» (2-й, 3-й, первый, вне работы, с шага уточнения), переответ и «оставить», Р-7 (снятие вне маршрута, итог и `likertScores`), старая запись, `QUESTION_NOT_CURRENT`, маски; пересмотр тестов модуля целиком (TST-08); запуск — красные
 - [ ] Task: Green — домен (`dmg-domain-author`) и прикладной слой (`dmg-api-author`); `course.json`; `bun run scripts/agent-gate.ts`
 - [ ] Task: Данные — `dmg-data-keeper` (старые записи, без миграции)
@@ -96,6 +97,6 @@
 
 ## Риски
 
-- Состав модуля закреплён тестами (`questionnaire.module.test.ts`, `u7-app.oplog.test.ts`, `frontend/app/src/read-stub.test-kit.ts`) — правятся в Ф2–Ф3.
+- Состав модуля закреплён тестами (`questionnaire.module.test.ts`, `u7-app.oplog.test.ts`) — правятся в Ф2–Ф3.
 - `course.json` — данные модуля `wish`: `withText` только у новых анкет (пул копируется в запись); на проде в работе 0 анкет.
 - После выкатки — откат на код до трека не читает поле шага уточнения: `bun run backup` до выкатки (уже в чек-листе).
