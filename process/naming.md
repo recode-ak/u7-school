@@ -32,7 +32,7 @@
 | `fe-logic` | `frontend/{m}/logic/src` | `@u7-scl/fe-{m}` |
 | `fe-chat` | `frontend/{m}/chat/src` | `@u7-scl/fe-{m}-chat` |
 | `fe-app` | `frontend/app/src` | `@u7-scl/fe-app` |
-| `chat-kit` (пакета пока нет) | `frontend/chat-kit/src` | `@u7-scl/chat-kit` |
+| `chat-kit` (пакета пока нет) | frontend/chat-kit/src (будет) | `@u7-scl/chat-kit` |
 
 Виды, суффиксы, дерево — `node_modules/dmg-ui/docs/reference/naming.md`, пакет канала, тесты и генератор — `naming-package.md`, проверка `NM-01` — `naming-check.md`; здесь — только привязка к монорепо.
 

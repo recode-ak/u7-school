@@ -16,7 +16,7 @@ description: Правила создания и ведения документ�
 | архив трека: что остаётся, куда живое знание | [workflow.md](../../../conductor/workflow.md) «Завершение трека», шаг «Архивация» |
 | заготовка трека, сомнение без решения | [roadmap/](../../../roadmap/), [roadmap/discussion.md](../../../roadmap/discussion.md) |
 | запись долга | [debt/README.md](../../../roadmap/debt/README.md) |
-| серийный ID (решение, долг, правило) | [architecture/numbering.md](../../../process/numbering.md) |
+| серийный ID (решение, долг, правило) | [numbering.md](../../../process/numbering.md) |
 
 ## Бюджет — рекомендация
 

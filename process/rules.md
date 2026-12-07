@@ -35,4 +35,4 @@
 | D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 | D-OS-14 | импорт снятого старого UI (каталог `legacy-ui`, `runners/<r>/src/{core,bridge,controllers}`, токен `bridge` в имени, файлы `bot-transport`, `json-bot-session-repo`, `short-id` и др.) относительным путём или по пакету раннера — из кода пакетов, `scripts/`, тестов и скриптов раннеров — `LegacyUiImportScanner` |
 
-Тестирование бота — [ui/ui-module.md](../docs/architecture/ui-module.md) § 3 и [test-worlds.md](test-worlds.md).
+Тестирование бота — [ui-module.md](../docs/architecture/ui-module.md) § 3 и [test-worlds.md](test-worlds.md).

@@ -14,4 +14,4 @@
 
 ## Разработка
 
-Где что искать, правила кода и обработка ошибок — [AGENTS.md](../../AGENTS.md) в корне; архитектура — [architecture/index.md](../../conductor/architecture/index.md).
+Где что искать, правила кода и обработка ошибок — [AGENTS.md](../../AGENTS.md) в корне; архитектура — [docs/index.md](../index.md).

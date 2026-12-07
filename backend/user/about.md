@@ -54,7 +54,7 @@ bun run scripts/call-uc.ts getUser '{"uuid":"<uuid>"}'
 - **`leaveCommunity`** — выход из сообщества: снимает роль `SUBSCRIBER`.
 
 Вызываются сигналами сообщества (`callers: ['system']`); человеку закрыты,
-`scripts/call-uc` их не вызывает.
+`scripts/call-uc.ts` их не вызывает.
 
 ## Ошибки
 

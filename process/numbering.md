@@ -17,17 +17,17 @@
 
 | Префикс | Репо | Реестр |
 |---|---|---|
-| `D-NN` (с D-102) | dmg-core | `docs/decisions.md` |
-| `ARC`, `DOM`, `MAN`, `ERR`, `API`, `CODE`, `TST` (`-NN`) | dmg-core | `docs/reference/rules.md` |
+| `D-NN` (с D-102) | dmg-core | `node_modules/dmg-core/docs/decisions.md` |
+| `ARC`, `DOM`, `MAN`, `ERR`, `API`, `CODE`, `TST` (`-NN`) | dmg-core | `node_modules/dmg-core/docs/reference/rules.md` |
 | `DEBT-<n>` | dmg-core | `debt.md` |
-| `GR-NN` (сценарии роста) | dmg-core | `docs/concepts/layers.md`, раздел «Сценарии роста» (D-109); у поставщиков — с суффиксом репо (`GR-UI-NN`) |
+| `GR-NN` (сценарии роста) | dmg-core | `node_modules/dmg-core/docs/concepts/layers.md`, раздел «Сценарии роста» (D-109); у поставщиков — с суффиксом репо (`GR-UI-NN`) |
 | `D-OS-<n>` | u7-school | [decisions.md](../docs/decisions.md) |
 | `C-DEBT-<n>`, `T-DEBT-<n>`, `D-DEBT-<n>` | u7-school | [roadmap/debt/](../roadmap/debt/README.md) |
-| `D-UI-<n>` | dmg-ui | `docs/decisions.md` |
-| `GR-UI-NN` (сценарии роста фронта) | dmg-ui | `docs/concepts/frontend-layers.md`, раздел «Сценарии роста» (D-UI-116) |
-| `UI-NN`, `PG-NN`, `CH-NN`, `TG-NN`, `NM-NN` | dmg-ui | `docs/reference/rules.md` (`PG` — правила страничного канала `web-ui`, `CH` — общей части мессенджеров, `TG` — Telegram, `NM` — имена файлов UI, тестовая проверка потребителя `UiFileNames`) |
+| `D-UI-<n>` | dmg-ui | `node_modules/dmg-ui/docs/decisions.md` |
+| `GR-UI-NN` (сценарии роста фронта) | dmg-ui | `node_modules/dmg-ui/docs/concepts/frontend-layers.md`, раздел «Сценарии роста» (D-UI-116) |
+| `UI-NN`, `PG-NN`, `CH-NN`, `TG-NN`, `NM-NN` | dmg-ui | `node_modules/dmg-ui/docs/reference/rules.md` (`PG` — правила страничного канала `web-ui`, `CH` — общей части мессенджеров, `TG` — Telegram, `NM` — имена файлов UI, тестовая проверка потребителя `UiFileNames`) |
 | `DEBT-UI-<n>` | dmg-ui | `debt.md` |
-| `DOC-NN` (правила формата документации, D-114) | dmg-core | `docs/reference/rules.md`, раздел «DOC» |
+| `DOC-NN` (правила формата документации, D-114) | dmg-core | `node_modules/dmg-core/docs/reference/rules.md`, раздел «DOC» |
 | `DISC-<n>` | dmg-core | `discussion.md` |
 | `DISC-UI-<n>` | dmg-ui | `discussion.md` |
 | `DISC-OS-<n>` | u7-school | `roadmap/discussion.md` (с трека `docs-tree`) |

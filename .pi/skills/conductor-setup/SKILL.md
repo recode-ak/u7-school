@@ -30,14 +30,14 @@ description: Инициализирует проект и настраивает
 
 1.  **Объяви об аудите:** Сообщи пользователю, что ты проводишь аудит проекта на наличие существующей конфигурации Conductor.
 
-2.  **Аудит артефактов:** Проверь файловую систему на наличие следующих файлов/директорий в `conductor/`:
-    - `product.md`
-    - `product-guidelines.md`
-    - `tech-stack.md`
-    - `code_styleguides/`
-    - `workflow.md`
-    - `index.md`
-    - `tracks/*/` (в частности `plan.md` и `index.md`)
+2.  **Аудит артефактов:** Проверь файловую систему на наличие следующих файлов/директорий:
+    - `docs/product/product.md`
+    - `docs/product/product-guidelines.md`
+    - `docs/tech-stack.md`
+    - `conductor/code_styleguides/`
+    - `conductor/workflow.md`
+    - `conductor/index.md`
+    - `conductor/tracks/*/` (в частности `plan.md` и `index.md`)
 
 3.  **Определи целевую секцию:** Сопоставь состояние проекта с целевой секцией, используя таблицу приоритетов ниже (наибольшее совпадение побеждает). **НЕ ПЕРЕХОДИ ПОКА.** Сохрани эту цель.
 
@@ -316,9 +316,9 @@ description: Инициализирует проект и настраивает
         # Контекст проекта
 
         ## Определение
-        - [Определение продукта](./product.md)
-        - [Руководства по продукту](./product-guidelines.md)
-        - [Технологический стек](./tech-stack.md)
+        - [Определение продукта](../docs/product/product.md)
+        - [Руководства по продукту](../docs/product/product-guidelines.md)
+        - [Технологический стек](../docs/tech-stack.md)
 
         ## Рабочий процесс
         - [Рабочий процесс](./workflow.md)

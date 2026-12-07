@@ -111,7 +111,7 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
 
   it('белый список пропускает записи и всё внутри них', () => {
     const text =
-      '`conductor/process/kinship.md` `conductor/code_styleguides/x.md` `data/db.json` `data/`';
+      '`conductor/process/kinship.md` `conductor/process/workflow.md` `conductor/code_styleguides/x.md` `data/db.json` `data/`';
 
     expect(check(file('docs/index.md', text))).toEqual([]);
   });
@@ -133,8 +133,8 @@ describe('DocLinkChecker: история — только относительн
     expect(lines[0]).toStartWith('conductor/tracks/t/plan.md:2: ');
   });
 
-  it.each(['docs/decisions.md', 'docs/research/r.md'])(
-    '%s: пути в кавычках — на момент записи, не проверяются',
+  it.each(['docs/decisions.md', 'docs/research/r.md', 'roadmap/debt/code.md'])(
+    '%s: пути в кавычках — на момент записи или план, не проверяются',
     (path) => {
       const lines = check(file(path, '`platform/core/x.ts`\n[a](missing.md)'));
 

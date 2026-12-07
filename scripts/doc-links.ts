@@ -34,15 +34,16 @@ const ROOT_FILES = new Set([
 const TEMPLATE = /[*<>{}…]|NN|XXX/;
 const LINE_SUFFIX = /:\d+(?:[-,]\d+)*$/;
 /**
- * История: пути в кавычках — состояние на момент записи (треки, реестр
- * решений, разовые отчёты); проверяются только ссылки.
+ * История и планы: пути в кавычках — состояние на момент записи (треки, реестр
+ * решений, разовые отчёты) или будущее (`roadmap/`); проверяются только ссылки.
  */
-const HISTORY = /^(conductor\/tracks\/|docs\/decisions\.md$|docs\/research\/)/;
+const HISTORY =
+  /^(conductor\/tracks\/|docs\/decisions\.md$|docs\/research\/|roadmap\/)/;
 
 export class DocLinkChecker {
   /** Пути, которые репо не содержит; префикс → причина. */
   static readonly ALLOWED: Readonly<Record<string, string>> = {
-    'conductor/process/kinship.md': 'polis — чужой репо',
+    'conductor/process/': 'процесс polis — чужой репо',
     'conductor/code_styleguides': 'общий скил conductor, не файл репо',
     'data/': 'данные проекта вне git',
   };

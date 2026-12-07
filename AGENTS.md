@@ -23,17 +23,14 @@
 
 ## Где искать
 
+Вход документации проекта — `llms.txt`: концепция и устройство (`docs/`), состояние из графа (`docs/state/`), процесс (`process/`), планы (`roadmap/`), треки (`conductor/`). Как устроено дерево — `node_modules/dmg-core/docs/reference/docs-format.md`.
+
 | Вопрос в работе | Где ответ |
 |---|---|
 | как устроен пакет `dmg-*` | вход пакета `node_modules/dmg-core/llms.txt`, `node_modules/dmg-ui/llms.txt` → оглавление → лист |
-| как задумано приложение | `docs/index.md`: UX, концепции модулей (`platform/domain/docs/`, `platform/ui/docs/`) |
-| что есть сейчас | состояние из графа `docs/state/index.md` (`bun run docs:gen`); Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `docs/architecture/layout.md` |
+| что есть в коде | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
-| что планируется | `roadmap/stages.md`, долг — `roadmap/debt/README.md`, сомнения и идеи без решения — `roadmap/discussion.md` |
 | как сделать артефакт вида | скил `architecture` → скил пакета → гайд вида |
-| как делать в этом проекте | `conductor/index.md` (процесс, `workflow.md`), `conductor/architecture/index.md` (устройство, процесс агентов) |
-
-Вход документации проекта — `llms.txt`. Как устроено дерево — `node_modules/dmg-core/docs/reference/docs-format.md`.
 
 ## Код и платформа
 

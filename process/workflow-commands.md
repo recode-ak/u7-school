@@ -31,7 +31,7 @@ bun run tslint:w <путь>     # tsc пакета
 bun run check:w <путь>      # все три
 ```
 
-Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([guides/test-worlds.md](./test-worlds.md)). Данные и прод — команды и запреты в `AGENTS.md` («Сервер и данные пользователей»).
+Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([test-worlds.md](./test-worlds.md)). Данные и прод — команды и запреты в `AGENTS.md` («Сервер и данные пользователей»).
 
 ## Коммит
 

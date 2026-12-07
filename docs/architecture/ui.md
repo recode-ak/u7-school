@@ -56,4 +56,4 @@
 - [manifests.md](../../node_modules/dmg-core/docs/reference/manifests.md) — доменные манифесты
 - [graph.md](../../node_modules/dmg-core/docs/reference/graph.md) — формат графа и поставщики
 - [docs-strategy.md](../docs-strategy.md) — куда попадает генерируемая документация
-- [ui/ui-module.md](./ui-module.md) — UI-модуль проекта: соглашения и образцы
+- [ui-module.md](./ui-module.md) — UI-модуль проекта: соглашения и образцы

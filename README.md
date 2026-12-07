@@ -11,12 +11,12 @@ u7-school — это современная LMS (Learning Management System), п
 Проект следует многоуровневой структуре документации:
 
 1.  **README.md (этот файл)**: Обзор проекта, инструкции по установке и быстрому старту.
-2.  **Conductor (`./conductor/`)**: Основной хаб документации о разработке.
-    -   [Точка входа (Index)](./conductor/index.md) — ссылки на все ключевые документы и правила их обновления.
-    -   [Определение продукта](./docs/product/product.md).
-    -   [Технологический стек](./docs/tech-stack.md).
-    -   [Рабочий процесс (Workflow)](./conductor/workflow.md).
-3.  **Архитектура (`./conductor/architecture/`)**: раскладка, решения и правила проекта ([index.md](./conductor/architecture/index.md)); гайды по видам артефактов (Aggregate, UseCase, Repo и др.) — в пакете: `node_modules/dmg-core/docs/guides/`.
+2.  **[llms.txt](./llms.txt)** — вход документации:
+    -   [docs/](./docs/index.md) — концепция и устройство: продукт, UX, модули, архитектура, решения, эксплуатация; состояние из графа — [docs/state/](./docs/state/index.md).
+    -   [process/](./process/index.md) — процесс разработки: агенты, правила, команды, релиз, контент курса.
+    -   [roadmap/](./roadmap/index.md) — планы, долг, открытые вопросы.
+    -   [conductor/](./conductor/index.md) — треки: очередь, [рабочий процесс](./conductor/workflow.md), архив.
+3.  **Платформа** — гайды по видам артефактов (Aggregate, UseCase, Repo и др.) — в пакете: `node_modules/dmg-core/docs/guides/`.
 
 ## Модули проекта
 

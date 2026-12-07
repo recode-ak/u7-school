@@ -138,7 +138,7 @@ Reviewer вместо «Сделано» даёт таблицу замечан�
 ### Документы и эталоны проекта
 
 - Spec и план трека — `conductor/tracks/<track>/{spec,plan}.md`, бриф среза — `conductor/tracks/<track>/slices/<slice>.md`. План готовится в `conductor-newtrack`, брифы — в `conductor-implement` в начале фазы; конвейер ролей — `process/agents.md` §3, стратегические вопросы — §9.
-- Проектные документы — оглавление `conductor/architecture/index.md`; долг — `roadmap/debt/README.md` (правила и форматы реестров).
+- Проектные документы — вход `llms.txt` (`docs/`, `process/`, `roadmap/`); долг — `roadmap/debt/README.md` (правила и форматы реестров).
 - Эталон проекта — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); формат брифа — `process/agents.md` §5, свежие образцы — `slices/` текущих треков.
 - Открытые вопросы к Нурболату (в брифе, плане, эскалации) — по `process/questions.md`: что выносить, отсев очевидного, вопрос — через тех, для кого он важен (пользователь, программист, продукт и аналитик, devops, платформа), глубина — по месту.
 - Эталон поведения при переносе — релиз в worktree `../u7-school-v0.2.6` (только чтение).
