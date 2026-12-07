@@ -138,13 +138,13 @@
 
 **Приёмка:** критерии 1, 4, 5 spec; гейт зелёный.
 
-## Фаза 5: Снятие старого меню (ФР-7, T-DEBT-16, T-DEBT-18, C-DEBT-60)
+## Фаза 5: Снятие старого меню (ФР-7, T-DEBT-16, T-DEBT-18, C-DEBT-60) [checkpoint: 2be839b]
 
 - [x] Task: Бриф Ф5 (`dmg-tech-lead`) — список удаляемого: `AppController`, меню и команды в `U7BotUiApp` (что остаётся анкете), `core/u7-menu.ts`, `collectMenuButtons`, `ensure-registered.ts`, `BotCommandMenu` (по Р-9), `LegacySchoolHub` и e2e `main-menu`/`transport`/`guest-registration`, мёртвый код заготовки, поля `UiAppBundle`; тесты — «что защищал → где покрыто»; C-DEBT-60 — `#`/`public` в правленых файлах `core/**`, `infra/**`; приёмка — Opus. **Критерий:** бриф принят — [slices/f5-removal.md](./slices/f5-removal.md)
 - [x] Task: Red/пересмотр тестов (`dmg-test-designer`) — стенд старого мира со своим `/start` (Р5-1, Р5-2), пять e2e анкеты без `AppController`, `ui-app.test.ts`, `u7-bot-ui-story.test.ts`, перенос P8-31; red — `create-ui-app.test.ts` (порядок без `app`, `UiAppBundle`); переписывать на беседу нечего (бриф, расхождение 2). **Критерий:** список согласован с брифом `e0aec11`
 - [x] Task: Удаление (flash). **Критерий:** `grep` критерия 6 spec пуст; гейт зелёный `e0aec11`
 - [x] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет `e0aec11`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: Снятие старого меню' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: Снятие старого меню' (Protocol in workflow.md) `2be839b`
 
 **Приёмка:** критерий 6 spec; строки TST-08 — в `summary.md`.
 
