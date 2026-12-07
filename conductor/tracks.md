@@ -15,11 +15,6 @@
 
 ---
 
-- [?] **Кандидат: перенос документации u7-school — `conductor/` (процесс), `docs/` (концепция), `roadmap/` (будущее); с треком п. 17 очереди**
-*Заготовка: [roadmap/docs-layout.md](../roadmap/docs-layout.md)*
-
----
-
 - [?] **Кандидат: аудит тестов u7-school по принципу «польза на тест» (T-DEBT-15): e2e раннера бота, два мира тестов, UC против Policy и Ar**
 *Заготовка: [roadmap/test-audit.md](../roadmap/test-audit.md)*
 

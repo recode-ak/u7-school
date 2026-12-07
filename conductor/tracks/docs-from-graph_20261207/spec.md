@@ -1,7 +1,7 @@
 # Спецификация: генерация документации из графа и перенос документации u7-school
 
 **Трек:** `docs-from-graph_20261207` · п. 17 [очереди](../../queue.md) · этап 4 [roadmap](../../../roadmap/stages.md)
-**Вход:** [docs-from-graph.md](../../../roadmap/docs-from-graph.md) (генератор), [docs-layout.md](../../../roadmap/docs-layout.md) (перенос).
+**Вход:** заготовки `roadmap/docs-from-graph.md` (генератор), `roadmap/docs-layout.md` (перенос) — удалены по итогу трека, в git до f63a90dfd.
 **Где:** u7-school — ветка `docs-from-graph`, рабочая копия `../u7-school-docs-from-graph` (от `questionnaire-redesign`); `dmg-core`, `dmg-ui` — ветки `docs-from-graph`. Теги и push пакетов — только с подтверждения Нурболата.
 
 ## 1. Обзор
