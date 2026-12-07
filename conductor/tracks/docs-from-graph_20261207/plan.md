@@ -14,7 +14,7 @@
 | 5 перенос: механика и приёмка | Прототип-исполнение — перенос целиком задан таблицей Ф4 и скриптом | — | Sonnet (скрипт ссылок, грепы) | скрипт + оркестратор; остаток — flash | Opus + свежий читатель |
 | 6 итог | — | — | — | оркестратор | — |
 
-## Фаза 1: `dmg-core` — порт раздела, общий рендер, `docs gen`
+## Фаза 1: `dmg-core` — порт раздела, общий рендер, `docs gen` [checkpoint: 98413e1]
 
 - [x] Task: Базовая линия — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека) и в `dmg-core`; числа — в `summary.md` e8dd9e8
 - [x] Task: Ветка `docs-from-graph` в `dmg-core` от `v0.14.0` (dmg-core 343df2c)
@@ -25,7 +25,7 @@
 - [x] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core` (dmg-core 5c1979a; D-121 — оркестратор)
 - [x] Task: Документы пакета — `documentarian`: `docs-format.md` (вид «генерируемое», команда), гайд поставщика, `D-NN` в `decisions.md`, `llms.txt` (dmg-core 3eed43a, c564d3f)
 - [x] Task: Ревью — `dmg-reviewer`; правки (dmg-core 93f9015)
-- [ ] Task: Conductor - User Manual Verification 'dmg-core — порт раздела, общий рендер, docs gen' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'dmg-core — порт раздела, общий рендер, docs gen' (Protocol in workflow.md) 98413e1
 
 **Приёмка Ф1:** `bun run check` `dmg-core` зелёный; тест на фиктивном поставщике — раздел на странице его вида, неизвестный вид — общим рендером; повторный `docs gen` без diff; `--check` — ненулевой код и файлы при расхождении; отказ без `docs.generated` с понятным текстом; в `src/**` нет `u7`/`open-school` (НФР-2); `D-NN` записан, `docs --check` пакета зелёный; порог В-7 и список видов — в брифе.
 
