@@ -6,6 +6,7 @@ import {
   StartSessionUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
+import { JsonFile } from 'dmg-core/app';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { TestApp } from './test-app';
 
@@ -108,16 +109,17 @@ export async function markAbandoned(
  * Дополнение фикстуры стенда: студент потока «учится» и успел пройти шаг
  * (иначе уход классифицируется как `never_started`, а не «забросил»).
  * Правит временную копию `students.json` стенда, общий мир не меняется
- * (иначе Job бездействия подхватил бы студента во всех стендах).
+ * (иначе Job бездействия подхватил бы студента во всех стендах). Запись —
+ * атомарная (`JsonFile`, D-118): бот стенда читает файл параллельно, и
+ * `Bun.write` поверх живого файла давал ему обрезанный JSON (флап
+ * `peer-review-bridge`, K-20261205-o5zt).
  */
 export async function makeStudentActive(
   app: TestApp,
   studentId: string,
 ): Promise<void> {
-  const path = `${app.fixtures.dbDir}/streams/students.json`;
-  const students = JSON.parse(await Bun.file(path).text()) as Array<
-    Record<string, unknown>
-  >;
+  const file = new JsonFile(`${app.fixtures.dbDir}/streams/students.json`);
+  const students = (await file.read()) as Array<Record<string, unknown>>;
   const student = students.find((s) => s.uuid === studentId);
   if (!student) throw new Error(`Нет студента фикстуры ${studentId}`);
   const stepId = 'd0d0d0d0-d0d0-d0d0-d0d0-d0d0d0d0d0d0';
@@ -131,5 +133,5 @@ export async function makeStudentActive(
       completedAt: student.enrolledAt,
     },
   ];
-  await Bun.write(path, JSON.stringify(students, null, 2));
+  await file.write(students);
 }
