@@ -41,3 +41,22 @@
 | Ф4 | `dmg-security-auditor` | Opus | 118 тыс. токенов, 25 вызовов, 3.6 мин; `error` нет, 1 warn (разделитель аргументов команды) |
 | Ф4 | ревью | `dmg-reviewer`, Opus `high` | 213 тыс. токенов, 53 вызова, 6.3 мин; `error` нет, 3 warn + 10 info — приняты (кроме `publishMenu` «не бросает» — оставлен) |
 | Ф4 | правка по ревью и аудиту | `dmg-ui-author`, flash (pi) | $0.060, 57 ходов, 300 с; кругов 0; −8 тестов (дубли сессий, TST-08) |
+| Ф5 | бриф | `dmg-tech-lead`, Sonnet `high` | 230 тыс. токенов, 64 вызова, 8 мин; принят без правок по существу (О-1…О-5 — тактика); нашёл 5 e2e анкеты на старом `/start` вне плана |
+| Ф5 | пересмотр тестов, red | `dmg-test-designer`, Sonnet | 134 тыс. токенов, 40 вызовов, 4.3 мин; стенд `StandUiApp`, 2 red; отклонение — ожидание приглашения в `questionnaire-ux` (гонка) |
+| Ф5 | удаление | `migrator`, flash (pi) | $0.067, 41 ход, 346 с; кругов 0; эскалация ARC-12 (T-DEBT-18) — верная |
+| Ф5 | ревью | `dmg-reviewer`, Opus | 164 тыс. токенов, 46 вызовов, 4.8 мин; `error` нет, 7 warn — закрыты |
+| Ф5 | правка по ревью | `migrator`, flash (pi) | $0.045, 34 хода, 196 с; кругов 0 |
+
+## Удалённые тесты Ф5 (TST-08)
+
+Полная таблица «тест → что защищал → где покрыто» — [slices/f5-removal.md](./slices/f5-removal.md), «Тесты по TST-08» (номера строк — HEAD `5e790d7`; сдвиги после Ф5 — в отчёте ревью там же). Сводно (−86, 6878 → 6792):
+
+| Что удалено | Где покрыто / почему не нужно |
+|---|---|
+| `ensure-registered.test.ts` ×9 | `telegram-guests.test.ts` (имя, ник, «друг», гонка, отказы, сбой поиска); #9 (`requestId` старого контекста) — не нужен: у `TelegramGuests` свой след |
+| `app-controller.test.ts` ×3, `u7-bot-controller.test.ts` ×5, сбор `menuButtons` в `ui-app.test.ts` ×2, `u7-bot-ui-story.test.ts` (меню, сторож `/start`, `contextHelp`, зона) ×5 | отменено: меню — модуль UI `home` (`open-school-bot-home.test.ts`); форматирование зоны — `local-zone.test.ts` |
+| `ui-app.test.ts`: `/start` ×4, `/help` ×3 → 1, контекстная справка ×3 | `/start` — беседа (`update-routes.test.ts`, `entry-bridge.e2e`); общий справочник — слитый тест; `/help` при живой анкете — `entry-bridge.e2e` |
+| `main-menu.e2e` ×10, `guest-registration.e2e` ×2 | снимки и сценарии `home` (`open-school-bot-home.test.ts`), `entry-bridge.e2e` («/start: новый человек»), `ui-errors.e2e` P8-24, `ui-app.test.ts` |
+| `transport.e2e` ×21 | `bot-transport.test.ts` (штамп, shortId, дубль-тап, очередь, retire, сбой API, `app:`, notify, invite); P8-31 перенесён (+1) |
+| `test-bot-transport.test.ts` ×17 | тест фикстуры (TST-09); `chatMember`/`myChatMember` — `bot-transport.test.ts` |
+| `string-utility.test.ts` ×3 | мёртвый код |
