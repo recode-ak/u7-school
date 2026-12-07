@@ -60,6 +60,65 @@
 ## Фаза 3: Отзывы на хабах и C-DEBT-72 (Р-2, Р-11)
 
 - [ ] Task: Постановка (оркестратор) — дверь «✍️ Написать отзывы» на хабе «Моя учёба» (`frontend/learning/logic/src/my-study/study-hub.scode.ts`) по живым кампаниям с ролью субъекта и на «Мои потоки» (`frontend/mentoring/logic/src/my-streams/`) с ролью ментора; переход в хаб отзывов `write-reviews`; «➕ Создать поток» — по праву создания. **Критерий:** постановка в `plan.md` под задачей
+
+### Постановка Ф3 (оркестратор, Opus, 2026-12-07; режим «По образцу»)
+
+Вход: spec Р-2, Р-11, ФР-4, ФР-8, критерии 3 и 8; ответ Нурболата `q_ct6mi61mzi` (приёмка [f1-spike.md](./slices/f1-spike.md), В-2); S6 спайка — студента с кампанией без записей по домену нет; образец двери по чтению с изоляцией отказа — `frontend/home/logic/src/open-menu/home-menu.scode.ts` (`hasStudy`), образец экрана — [f2-home.md](./slices/f2-home.md). Сокращения: `L` = `learning`, `M` = `mentoring`, `PR` = `peer-review`. Отчёты ролей — в `slices/f3-reviews.md` (заводит оркестратор).
+
+**Было → станет.**
+
+| Где | Было | Станет |
+|---|---|---|
+| «🎓 Моя учёба» (`StudyHubScreenDef`) | отзывы — только кнопка «💬 Отзывы» старого меню (мост `PR`) | дверь `writeReviews` «✍️ Написать отзывы» → `ReviewHubScreenDef.at({ page: 0 })`; видна, если `getMyCampaigns` вернул кампанию с `myRole === 'subject'` и `progress.total > 0` |
+| «📋 Мои потоки» (`MentorStreamsScreenDef`) | то же | та же дверь при кампании с `myRole === 'mentor'` и `progress.total > 0` |
+| «➕ Создать поток» (`create`) | видна всем (C-DEBT-72) | `Availability.policy(StreamPolicy.rules.canCreate, subject, …)`: ментор школы — видна; админ, прочие, без субъекта — скрыта |
+| `StreamPolicy` | только `@u7-scl/domain/stream` (index), фронту недоступен | экспорт из `stream/contract.ts` с JSDoc «кто и зачем» (D-104 `dmg-core`, guide `module.md`) |
+| сторис `myStudy`, `myStreams` | `leads` без отзывов; `writeReviews` — корень графа | `leads` += `WriteReviewsStoryDef` (UI-24); `writeReviews` перестаёт быть корнем; `PR` — вспомогательный с источниками `L`, `M` (+ `streams` к `readScopeReviews`), UI-37 |
+
+**Решения постановки (тактика, переиграть дёшево).**
+- Признак «есть адресаты» — `progress.total > 0` (spec, путь человека п. 5): окно, где писать некому, двери не даёт.
+- Чтение — `GetMyCampaignsUcDef` с `{}` (только живые окна — поведение UC), в `reads` обоих экранов; роль сверяется в коде экрана. Данные экрана — обязательное `reviews: boolean` с описанием (UI-14); у всех существующих примеров — `reviews: false`.
+- **Отказ чтения кампаний скрывает только дверь** (`reviews: false`), экран не падает — как `hasStudy` меню. На «Моя учёба» кампании читаются после успешного `listOwnStudents`, во всех режимах (записи, список, «не записан»).
+- Дверь «Мои потоки» — без проверки `isSchoolMentor()`: ментора отбирает вход «🛠️ Менторинг» (решение школы, C-DEBT-74); роль `mentor` в кампании уже значит «ментор потока». Через старые коды моста `mentor` экран видит и не-ментор — дверь у него скрыта (кампаний с ролью ментора нет).
+- `MentoringSubject` расширяется до `Pick<ReadonlyAr<UserAr>, 'uuid' | 'isSchoolMentor' | 'isSchoolOrganizer' | 'isAdmin'>` (форма `StreamSubject` из `stream.policy.ts`); `LearningSubject` не меняется. Копии правила `canCreate` в UI нет (D-UI-98).
+- Кнопка «💬 Отзывы» старого меню (`menuButtons` моста `PR`) в Ф3 остаётся — снимается в Ф4 вместе с кнопками остальных мостов; мост продолжает принимать старые коды (Р-6).
+- Имя действия — `writeReviews` на обоих экранах (UI-21: с локальными не пересекается); подпись «✍️ Написать отзывы», своя `hint` (D-UI-107) — про открытое окно отзывов. Порядок в Def: «Моя учёба» — после `toStream`, до `toAll`; «Мои потоки» — после `create`. В виде беседы — отдельным рядом, вне групп `ViewRows`.
+
+**Границы.**
+- Домен (одна строка экспорта): `platform/domain/src/stream/contract.ts`.
+- Описание: `platform/ui/src/learning/my-study/{study-hub.screen.ts,my-study.story.ts}`, `platform/ui/src/mentoring/my-streams/{mentor-streams.screen.ts,my-streams.story.ts}`.
+- Код: `frontend/learning/logic/src/my-study/study-hub.scode{,.test}.ts`, `frontend/mentoring/logic/src/my-streams/mentor-streams.scode{,.test}.ts`, `frontend/mentoring/logic/src/mentoring-subject.ts`, тест-киты `L`/`M` (ответ `getMyCampaigns`, субъект ментора с ролями).
+- Канал: `frontend/learning/chat/src/my-study/study-hub.view{,.test}.ts`, `frontend/mentoring/chat/src/my-streams/mentor-streams.view{,.test}.ts`.
+- Оболочка: `runners/u7-bot/src/ui/open-school-bot.preview.test.ts` и снимок; мировой тест — в `runners/u7-bot/src/ui/` (новый файл или существующий мир `L`/`M` — решает `dmg-test-designer`).
+- **Не трогать:** `runners/u7-bot/src/{bridge,core,controllers,infra,legacy-ui}/**`, `platform/ui/src/peer-review/**`, `frontend/peer-review/**`, `backend/**`, `data/**`, `scripts/arch-check.ts`; домен — кроме строки экспорта.
+
+**Тесты (red, `dmg-test-designer` Sonnet).**
+1. scode «Моя учёба»: дверь видна при кампании `subject` с адресатами; скрыта — кампаний нет / только `mentor` / `subject` с `total: 0` / отказ чтения кампаний (экран открыт, данные записи на месте); нажатие → `ReviewHubScreenDef.at({ page: 0 })`.
+2. scode «Мои потоки»: то же зеркально по роли `mentor`; `create` — видна ментору школы, скрыта админу (не ментору школы), обычному человеку и без субъекта.
+3. Вид: дверь — отдельной кнопкой в порядке ряда (по одному тесту на экран; не дублировать scode).
+4. Снимки превью: по новому примеру `reviews: true` на каждый экран; кейсы `mentorStreams` снимаются с субъектом — ментором школы (**существующие снимки не меняются**), плюс один снимок «без права создания».
+5. Мир (живая беседа, фикстуры core-education): студент с живой кампанией видит дверь на «Моя учёба» и попадает в «💬 Мои отзывы»; ментор 1004 — дверь на «Мои потоки» и «➕ Создать поток»; админ 1005 — «Мои потоки» без «➕ Создать поток». Кампания — настоящими UC, как S6 спайка (`completeStudent` / `dropStudent` → событие → кампания). Без данных `data/`.
+
+Тесты на схему `params`/`data` и состав Def не пишем (TST-09).
+
+**Шаги и роли.**
+1. Red — `dmg-test-designer` (Sonnet). Ожидание: падают по существу (двери и `reviews` нет, `create` видна).
+2. Экспорт `StreamPolicy` — flash (`pi-role.ts dmg-domain-author`, метка `mm-F3-policy`), по точному указанию: экспорт + JSDoc.
+3. Реализация — `dmg-ui-author` (Sonnet): описание, код, виды, примеры, снимки.
+4. Гейт оркестратора: `scripts/agent-gate.ts`, `git diff --numstat`, grep-критерии; затем `dmg-reviewer` (Opus) по diff фазы; полный `bun run check` перед коммитом.
+
+**Критерии приёмки.**
+1. `bun run check` зелёный; `arch:check` 0 нарушений. C-DEBT-72: тест scode «`create` скрыт без права» зелёный; запись закрывается в Ф7 (её признак — шаг `done`, он остаётся и в исправленном коде, поэтому снятие — по тесту, признак при закрытии не проверяется).
+2. `grep -n "writeReviews" platform/ui/src/{learning,mentoring}` — по одному действию на экран; `grep -n "WriteReviewsStoryDef" platform/ui/src/{learning,mentoring}` — в `leads` обеих сторис.
+3. `grep -rn "isSchoolMentor\|canCreate" frontend/mentoring` — только `StreamPolicy.rules.canCreate` в `mentor-streams.scode.ts` (и тесты); копии правила нет.
+4. `git diff --stat -- '*.snap'` — только добавленные снимки; существующие строки снимков не изменены.
+5. Граф: без нарушений; `writeReviews` ушёл из `props.roots`; числа узлов и рёбер — в отчёт.
+6. Границы: `git diff --name-only` — только файлы из «Границ»; `grep -rnE "legacy-ui|MdText|AsyncLocalStorage|[A-Za-z]!:"` по правленым файлам пуст.
+7. Строка расхода — «Пилот ролей» `summary.md`.
+
+**Правила.** UI-02, UI-03, UI-08, UI-11/12 (`getMyCampaigns`: `callers: ['user']`, `visible: true`), UI-14, UI-20, UI-21, UI-24, UI-28…UI-31 (`fe-learning`/`fe-mentoring` не видят `fe-peer-review`: дверь — через `@u7-scl/ui`), UI-36, UI-37; D-UI-29 (показ — не защита: `createStream` режет `canCreate`, отзыв — Policy `PR`), D-UI-98, D-UI-107; D-104 `dmg-core` (Policy в `contract.ts`); ERR-07; TST-05, TST-08, TST-09; NM-01; ARC-14.
+
+**Риски.** Мир с кампанией — тяжёлая подготовка (UC завершения и событие): не уложится в ≤ 30 строк — один мировой тест на студента, ментор и админ — scode и снимки, решение записать в отчёт. Тип `Rule` с контекстом `canCreate` — если `policy` не принимает `{}`, автор берёт контекст по типу правила, без приведения `as`.
 - [ ] Task: Red (`dmg-test-designer`) — видимость двери (кампании нет / есть с ролью / есть с чужой ролью / отказ чтения), «➕ Создать поток» без права. **Критерий:** red падают по существу
 - [ ] Task: Реализация (Sonnet); примеры и снимки. **Критерий:** red зелёные
 - [ ] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет
