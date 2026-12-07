@@ -9,6 +9,7 @@ import {
   DecideGroupJoinStoryDef,
   EnrollInStreamStoryDef,
   ExploreSchoolStoryDef,
+  FillQuestionnaireStoryDef,
   GroupJoinRequestNotificationDef,
   HomeMenuScreenDef,
   ManageStreamStoryDef,
@@ -19,6 +20,10 @@ import {
   OpenMenuStoryDef,
   OpenSchoolUiSetDef,
   ProgramFinishedNotificationDef,
+  QuestionnaireClosedNotificationDef,
+  QuestionnaireContinueNotificationDef,
+  QuestionnaireInvitedNotificationDef,
+  QuestionnaireWarningNotificationDef,
   ReadScopeReviewsStoryDef,
   ReviewAlumniStoryDef,
   ReviewOutsidersStoryDef,
@@ -87,6 +92,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     MyStreamsStoryDef,
     SetStudentOutcomeStoryDef,
     ViewStudentHistoryStoryDef,
+    FillQuestionnaireStoryDef,
   ],
   notifications: [
     WishInvitedNotificationDef,
@@ -112,6 +118,10 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     StudyOutcomeChangedNotificationDef,
     SessionReminderNotificationDef,
     SessionTimedOutNotificationDef,
+    QuestionnaireContinueNotificationDef,
+    QuestionnaireWarningNotificationDef,
+    QuestionnaireClosedNotificationDef,
+    QuestionnaireInvitedNotificationDef,
   ],
   entries: {
     start: {

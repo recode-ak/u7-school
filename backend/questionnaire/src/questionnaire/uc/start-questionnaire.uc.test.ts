@@ -35,7 +35,7 @@ beforeEach(() => {
 
 describe('StartQuestionnaireUc', () => {
   it('создаёт анкету in_progress за субъекта вызова и публикует started', async () => {
-    expect(expectOk(await run())).toEqual({});
+    expectOk(await run());
 
     const saved = env.questionnaires.saved[0];
     expect(env.questionnaires.saved).toHaveLength(1);
@@ -60,6 +60,15 @@ describe('StartQuestionnaireUc', () => {
         },
       ],
     ]);
+  });
+
+  it('выход — questionnaireId: uuid записанной анкеты', async () => {
+    const res = expectOk(await run());
+
+    const saved = env.questionnaires.saved[0];
+    expect(env.questionnaires.saved).toHaveLength(1);
+    expect(res).toEqual({ questionnaireId: saved?.uuid ?? '' });
+    expect(res.questionnaireId).toMatch(/^[0-9a-f-]{36}$/);
   });
 
   it('системный вызов без человека — ACCESS_DENIED, ничего не записано и не опубликовано', async () => {

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
-// Каталог и карточка потоков на мосте перехода: от хаба школы до отзывов и
+// Каталог и карточка потоков в беседе: от хаба школы до отзывов и
 // обратно, «Студенты» — публичная карточка беседы: метрики потока и один
 // студент, листание, переход в его прогресс и сравнение всех, ссылка `/link`
 // на экран. Экраны, права и тексты проверены в `frontend/streams`;
-// здесь — проводка сборки и мост.
+// здесь — проводка сборки.
 
 const GUEST_TG = 1001; // «Гость» — читатель каталога
 const CANDIDATE_TG = 1002; // чужой человек, открывающий ссылку
@@ -15,11 +15,10 @@ const STREAM_ROW = `🔵 ${STREAM_TITLE}`;
 const ENROLLING_ROW = '🟡 JS Core — Поток 1';
 /** Отзыв фикстур по потоку: автор Андрей, адресат ментор. */
 const FIXTURE_REVIEW = 'Ментор давал понятную обратную связь по коду';
-const ANCHOR = 'school/bridge';
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
@@ -31,12 +30,12 @@ function linkCodeOf(text: string): string {
   return raw.replaceAll('\\', '').split(/\s/)[0] ?? '';
 }
 
-describe('E2E: каталог и карточка потоков на мосте', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+describe('E2E: каталог и карточка потоков', () => {
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-catalog-e2e');
+    world = await BotWorld.create('streams-catalog-e2e');
     guest = world.person(GUEST_TG);
     await guest.say('/start');
     await guest.press('🏫 Школа');
@@ -50,7 +49,6 @@ describe('E2E: каталог и карточка потоков на мосте
     await guest.press('📚 Потоки');
     expect(labelsOfLast(guest)).toContain(ENROLLING_ROW);
     expect(labelsOfLast(guest)).toContain(STREAM_ROW);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
 
     await guest.press(STREAM_ROW);
     expect(guest.last().text).toContain(STREAM_TITLE);
@@ -66,10 +64,9 @@ describe('E2E: каталог и карточка потоков на мосте
 
     await guest.press('Назад');
     expect(labelsOfLast(guest)).toContain(STREAM_ROW);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
   });
 
-  test('«👥 Студенты» карточки — карточка студентов беседы: шапка, сводка, первый студент и «i/N»; кнопок на студентов нет, «Итога» нет; путь моста не меняется', async () => {
+  test('«👥 Студенты» карточки — карточка студентов беседы: шапка, сводка, первый студент и «i/N»; кнопок на студентов нет, «Итога» нет', async () => {
     await guest.press('📚 Потоки');
     await guest.press(STREAM_ROW);
 
@@ -93,7 +90,6 @@ describe('E2E: каталог и карточка потоков на мосте
     expect(labels).not.toContain('◀️ Пред.');
     expect(labels).not.toContain('🚪 Показать выбывших');
     expect(labels.some((label) => /— \d+%$/.test(label))).toBe(false);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
   });
 
   test('«📊 Прогресс» карточки — прогресс этого студента', async () => {
@@ -147,7 +143,7 @@ const SECOND_STEP_BODY = 'Язык JavaScript имеет динамическу�
 
 /** Нажать первую кнопку последнего сообщения, чья подпись подходит под шаблон. */
 async function pressMatching(
-  person: BridgePerson,
+  person: BotPerson,
   pattern: RegExp,
 ): Promise<string> {
   const label = labelsOfLast(person).find((text) => pattern.test(text));
@@ -160,11 +156,11 @@ async function pressMatching(
   return label;
 }
 
-describe('E2E: программа модуля на мосте', () => {
-  let world: BridgeWorld;
+describe('E2E: программа модуля', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-program-e2e');
+    world = await BotWorld.create('streams-program-e2e');
   });
 
   afterEach(async () => {
@@ -172,7 +168,7 @@ describe('E2E: программа модуля на мосте', () => {
   });
 
   /** Человек открывает карточку потока 2 из каталога школы. */
-  async function openCard(tg: number): Promise<BridgePerson> {
+  async function openCard(tg: number): Promise<BotPerson> {
     const person = world.person(tg);
     await person.say('/start');
     await person.press('🏫 Школа');

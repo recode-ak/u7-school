@@ -1,4 +1,5 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { FillQuestionnaireStoryDef } from '../../questionnaire/fill-questionnaire/fill-questionnaire.story';
 import { WishCourseStoryDef } from '../wish-course/wish-course.story';
 import { CourseCardScreenDef } from './course-card.screen';
 import { LessonCardScreenDef } from './lesson-card.screen';
@@ -37,5 +38,8 @@ export const BrowseCoursesStoryDef = StoryDef.define({
       after: 'home',
     },
   },
-  leads: (): readonly AnyStoryDef[] => [WishCourseStoryDef],
+  leads: (): readonly AnyStoryDef[] => [
+    WishCourseStoryDef,
+    FillQuestionnaireStoryDef,
+  ],
 });

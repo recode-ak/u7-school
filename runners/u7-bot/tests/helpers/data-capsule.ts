@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import type { BridgeWorld } from './bridge-world';
+import type { BotWorld } from './bot-world';
 
 /** Каталог бесед в раскладке 0.5.0: капсула хранит именно её. */
 const CAPSULE_CONVERSATIONS = 'conversations/open-school-bot';
@@ -30,9 +30,9 @@ export class DataCapsule {
 
   /** Раскладка капсулы: `db/conversations`, `db/bot`, `telegram.json`. */
   async mount(
-    world: BridgeWorld,
+    world: BotWorld,
     prepare?: ConversationsPrepare,
-  ): Promise<BridgeWorld> {
+  ): Promise<BotWorld> {
     await cp(join(this.dir, 'db', CAPSULE_CONVERSATIONS), world.conversations, {
       recursive: true,
     });
@@ -49,7 +49,7 @@ export class DataCapsule {
    * Ломается стенд, а не капсула: нумерация `message_id` в подставном Telegram
    * изменилась, и ссылки беседы из капсулы указывают мимо.
    */
-  private async replayTelegram(world: BridgeWorld): Promise<void> {
+  private async replayTelegram(world: BotWorld): Promise<void> {
     const telegram = (await Bun.file(
       join(this.dir, 'telegram.json'),
     ).json()) as TelegramSide;

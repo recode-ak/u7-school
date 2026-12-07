@@ -14,8 +14,7 @@ import type {
   SetMyCommandsParams,
   UnbanChatMemberParams,
 } from 'dmg-ui/tg-bot';
-import type { Api, Composer } from 'grammy';
-import type { BotContext } from '../src/context';
+import * as v from 'valibot';
 import { CORE_EDUCATION_WORLD } from '../tests/worlds/core-education';
 import { extractDevPersonasFromWorld } from '../tests/worlds/dev-persona-loader';
 
@@ -103,13 +102,6 @@ export class DevPersonaSwitch {
     return `🎭 Теперь ты — ${found.name}: ${found.about}.\nВсе следующие сообщения — от его имени.`;
   }
 
-  /** Подменить автора апдейта на текущую персону (вход в транспорт). */
-  applyFrom(ctx: BotContext): void {
-    if (ctx.from?.id === this.devTelegramId) {
-      ctx.from.id = this.#current.telegramId;
-    }
-  }
-
   /**
    * Копия сырого апдейта для половины `dmg-ui`: у апдейта от dev-чата
    * автор и чат — текущая персона. Чужие апдейты и исходный объект не меняются.
@@ -122,32 +114,6 @@ export class DevPersonaSwitch {
     from.id = this.#current.telegramId;
     if (message?.chat) message.chat.id = this.#current.telegramId;
     return copy;
-  }
-
-  /**
-   * Обёртка BotApi: любой вызов с chat_id фикстурной персоны уходит в
-   * dev-чат. Первый аргумент всех адресных методов Bot API (sendMessage,
-   * editMessageText, sendPhoto, deleteMessage, ...) — chat_id, поэтому
-   * универсальная проверка покрывает их все: иначе edit* вызовы по tgId
-   * персоны падают с «400: chat not found».
-   * Прочие вызовы (группы, реальные пользователи) — без изменений.
-   */
-  wrapApi(api: Api): Api {
-    const redirects = this.redirects;
-    return new Proxy(api, {
-      get(target, prop) {
-        const value: unknown = Reflect.get(target, prop, target);
-        if (typeof value !== 'function') return value;
-        const fn = (value as (...a: unknown[]) => unknown).bind(target);
-        return (...args: unknown[]) => {
-          const [first, ...rest] = args;
-          if (typeof first === 'number' && redirects.has(first)) {
-            return fn(redirects.get(first), ...rest);
-          }
-          return fn(...args);
-        };
-      },
-    });
   }
 }
 
@@ -243,6 +209,15 @@ export class DevPersonaBotApi implements BotApi {
   }
 }
 
+/** Личный текст: только такой апдейт может быть командой панели. */
+const DEV_COMMAND_SCHEMA = v.looseObject({
+  message: v.looseObject({
+    chat: v.looseObject({ type: v.string() }),
+    from: v.looseObject({ id: v.number() }),
+    text: v.string(),
+  }),
+});
+
 /** Ещё одна служебная команда dev-режима (например, `/clock`). */
 export interface DevCommand {
   /** Ответ в dev-чат; `null` — текст не эта команда. */
@@ -253,14 +228,15 @@ export interface DevCommand {
 export interface DevPersonaPanel {
   /** Список персон (текущая роль + ключи) — для лога и приветствия. */
   listText(): string;
-  /** Обёртка BotApi с редиректом проактивов персонам в dev-чат. */
-  wrapApi(api: Api): Api;
   /** Копия сырого апдейта с подменой автора и чата — для половины `dmg-ui`. */
   substitute(update: unknown): unknown;
   /** Порт Bot API `dmg-ui` с редиректом ответов персонам в dev-чат. */
   wrapBotApi(api: BotApi): BotApi;
-  /** Перехватчик /persona и команд dev-режима + подмена автора ДО транспорта. */
-  installCommandInterceptor(bot: Composer<BotContext>): void;
+  /**
+   * Ответ команды панели (`/persona`, `/clock`) на личный текст от dev-чата;
+   * `null` — не команда панели или апдейт не от dev.
+   */
+  command(update: unknown): string | null;
 }
 
 /**
@@ -275,28 +251,17 @@ export function createDevPersonaPanel(
   const handlers: readonly DevCommand[] = [sw, ...commands];
   return {
     listText: () => sw.listText(),
-    wrapApi: (api) => sw.wrapApi(api),
     substitute: (update) => sw.substitute(update),
     wrapBotApi: (api) => new DevPersonaBotApi(api, sw.redirects),
-    installCommandInterceptor(bot) {
-      // Ответы команды — в реальный dev-чат (chat.id не подменяется);
-      // прочие пользователи — без изменений.
-      bot.use(async (ctx, next) => {
-        if (ctx.from?.id !== devTelegramId) return next();
-        const text = ctx.message?.text;
-        if (text) {
-          const reply = handlers.reduce<string | null>(
-            (found, h) => found ?? h.handleCommand(text),
-            null,
-          );
-          if (reply !== null) {
-            await ctx.reply(reply);
-            return;
-          }
-        }
-        sw.applyFrom(ctx);
-        return next();
-      });
+    command(update) {
+      const parsed = v.safeParse(DEV_COMMAND_SCHEMA, update);
+      if (!parsed.success) return null;
+      const { chat, from, text } = parsed.output.message;
+      if (chat.type !== 'private' || from.id !== devTelegramId) return null;
+      return handlers.reduce<string | null>(
+        (found, h) => found ?? h.handleCommand(text),
+        null,
+      );
     },
   };
 }

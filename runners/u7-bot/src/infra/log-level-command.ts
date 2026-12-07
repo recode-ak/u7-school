@@ -1,38 +1,57 @@
 import { parseLogLevel } from '@u7-scl/assembly';
-import type { Bot } from 'grammy';
-import type { BotContext } from '../context';
+import * as v from 'valibot';
 import type { LogLevelCommandSpec } from './log-level-command.types';
 
 const USAGE =
   'Использование: /log_level <уровень>\n\nДоступные уровни: debug, info, warn, error, all';
 
+/** Личный текст `/log_level` или `/log_level@бот` с необязательными аргументами. */
+const COMMAND = /^\/log_level(?:@\S+)?(?:\s+([\s\S]*))?$/;
+
+/** Личное текстовое сообщение: автор и текст. */
+const COMMAND_UPDATE_SCHEMA = v.looseObject({
+  message: v.looseObject({
+    chat: v.looseObject({ type: v.string() }),
+    from: v.looseObject({ id: v.number() }),
+    text: v.string(),
+  }),
+});
+
 /**
  * Админ-команда `/log_level <уровень>` — меняет уровень логирования на лету.
- * Обработчик ставится до диспетчера моста: команда не доходит ни до беседы,
- * ни до старого механизма. Отвечает только администратору из
- * `adminTelegramIds` в личном чате; не-админу — молчание, команда дальше не
- * идёт. Ответ — простой текст без `parse_mode`; в лог — уровень и имя ошибки,
- * без telegramId и введённого текста (ERR-07).
+ * Разбирает готовый апдейт (после подмены dev, автор — из него): `matches` —
+ * его ли это команда, `answer` — ответ админу из `adminTelegramIds`. Не
+ * админу — тишина (`undefined`). Отправку ответа делает вызывающий. В лог —
+ * уровень, без telegramId и введённого текста (ERR-07).
  */
 export class LogLevelCommand {
   constructor(private readonly spec: LogLevelCommandSpec) {}
 
-  install(bot: Bot<BotContext>): void {
-    bot.command('log_level', async (ctx, next) => {
-      if (ctx.chat.type !== 'private') return next();
-      const sender = ctx.from?.id;
-      if (
-        sender === undefined ||
-        !this.spec.adminTelegramIds.includes(sender)
-      ) {
-        return;
-      }
-      await this.reply(ctx, this.answer(ctx.match.trim()));
-    });
+  matches(update: unknown): boolean {
+    return this.parse(update) !== undefined;
+  }
+
+  answer(update: unknown): string | undefined {
+    const parsed = this.parse(update);
+    if (parsed === undefined) return undefined;
+    if (!this.spec.adminTelegramIds.includes(parsed.sender)) return undefined;
+    return this.apply(parsed.args);
+  }
+
+  private parse(
+    update: unknown,
+  ): { readonly sender: number; readonly args: string } | undefined {
+    const parsed = v.safeParse(COMMAND_UPDATE_SCHEMA, update);
+    if (!parsed.success) return undefined;
+    const { chat, from, text } = parsed.output.message;
+    if (chat.type !== 'private') return undefined;
+    const match = COMMAND.exec(text);
+    if (match === null) return undefined;
+    return { sender: from.id, args: (match[1] ?? '').trim() };
   }
 
   /** Меняет уровень по тексту аргумента и возвращает ответ человеку. */
-  private answer(args: string): string {
+  private apply(args: string): string {
     if (args === '') return USAGE;
     const level = parseLogLevel(args);
     if (level === undefined) {
@@ -43,16 +62,5 @@ export class LogLevelCommand {
       level: args.toLowerCase(),
     });
     return `✅ Уровень логирования изменён на: ${args}`;
-  }
-
-  /** Отправляет ответ; сбой порта не бросается, в лог — только имя ошибки (в тексте адрес Bot API с токеном). */
-  private async reply(ctx: BotContext, text: string): Promise<void> {
-    try {
-      await ctx.reply(text);
-    } catch (error) {
-      this.spec.logger.warn('log_level', 'ответ не отправлен', {
-        name: error instanceof Error ? error.name : typeof error,
-      });
-    }
   }
 }

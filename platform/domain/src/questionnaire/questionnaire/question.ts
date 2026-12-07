@@ -108,9 +108,6 @@ export const QuestionnairePoolSchema = v.object({
   completionText: v.optional(
     v.pipe(v.string(), v.description('Текст после завершения анкеты')),
   ),
-  cancelWarning: v.optional(
-    v.pipe(v.string(), v.description('Предупреждение при отмене анкеты')),
-  ),
   questions: v.pipe(
     v.array(QuestionSchema),
     v.minLength(1, 'Пул должен содержать хотя бы один вопрос'),

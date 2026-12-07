@@ -2,7 +2,7 @@
 
 ## Обзор
 
-П. 11 [очереди](../../queue.md), заготовка [controllers-transition.md](../../roadmap/controllers-transition.md) §1 № 2 и §2 (в том числе «Решить в spec `peer-review`»). Образец — трек `courses-dmg-ui` ([spec](../../archive/courses-dmg-ui_20261126/spec.md), [итог](../../archive/courses-dmg-ui_20261126/summary.md)). Пакеты на старте — `dmg-ui` `v0.11.0`, `dmg-core` `v0.10.0`.
+П. 11 [очереди](../../queue.md), заготовка `controllers-transition.md` §1 № 2 и §2 (в том числе «Решить в spec `peer-review`»). Образец — трек `courses-dmg-ui` ([spec](../../archive/courses-dmg-ui_20261126/spec.md), [итог](../../archive/courses-dmg-ui_20261126/summary.md)). Пакеты на старте — `dmg-ui` `v0.11.0`, `dmg-core` `v0.10.0`.
 
 **Цель:** кампании отзывов, ввод отзыва, просмотр отзывов потока и уведомления работают на `dmg-ui`, старый `PeerReviewController` удалён. Впервые экран `dmg-ui` принимает текст — образец для `streams`, `learning`, `mentor`.
 

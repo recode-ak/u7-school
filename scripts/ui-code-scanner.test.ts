@@ -2,8 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { UiCodeScanner } from './ui-code-scanner';
 
 // Проверка кода UI на файлах в памяти: канал оболочки `runners/*/src/ui` —
-// запрет прежнего UI (`runners/<r>/src/legacy-ui/`, D-OS-5) и выхода
-// относительным путём за свой каталог; описание `platform/ui/src` и фронт
+// запрет выхода относительным путём за свой каталог; описание `platform/ui/src` и фронт
 // `frontend/<m>/<зона>/src` — только запреты текста (импорты фронта держат
 // слои `dmg-ui` и lint D-OS-7); во всех трёх зонах — запреты текста.
 // Формулировку «почему» тест не фиксирует: строка — `<файл>:<строка>: …`, с ID
@@ -28,42 +27,7 @@ const scan = (...files: { path: string; text: string }[]) =>
 const at = (lines: readonly string[], path: string, line: number) =>
   lines.filter((entry) => entry.includes(`${path}:${line}: `));
 
-describe('UiCodeScanner: канал — запрет прежнего UI и выхода за каталог', () => {
-  it('прежний UI раннера src/legacy-ui/ — нарушение «прежний UI», и в тесте канала', () => {
-    const cases = [
-      {
-        path: CHANNEL,
-        text: "import type { BotSession } from '../../legacy-ui';",
-      },
-      {
-        path: 'runners/u7-bot/src/ui/school/b.view.ts',
-        text: "import type { DialogState } from '../../legacy-ui/bot/types';",
-      },
-      {
-        path: 'runners/u7-bot/src/ui/a.test.ts',
-        text: "import { UiApp } from '../legacy-ui/ui-app';",
-      },
-      {
-        path: 'runners/u7-bot/src/ui/c.view.ts',
-        text: "import type { DialogState } from '@u7-scl/bot/src/legacy-ui/bot/types';",
-      },
-      {
-        path: 'runners/wa-bot/src/ui/wa/a.view.ts',
-        text: "import type { DialogState } from '@u7-scl/bot/src/legacy-ui/bot/types';",
-      },
-    ];
-    const lines = scan(...cases.map(({ path, text }) => file(path, text)));
-
-    expect(lines).toHaveLength(cases.length);
-    for (const { path, text } of cases) {
-      const found = at(lines, path, 1);
-      expect(found).toHaveLength(1);
-      expect(found[0]).toContain('D-OS-7');
-      expect(found[0]).toContain('не импортирует прежний UI');
-      expect(found[0]).toContain(/from '([^']+)'/.exec(text)?.[1] ?? '');
-    }
-  });
-
+describe('UiCodeScanner: канал — запрет выхода за каталог', () => {
   it('@u7-scl/assembly и dmg-ui/tg-bot — без нарушений', () => {
     const text = [
       "import { U7App } from '@u7-scl/assembly';",
@@ -74,11 +38,11 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
     expect(scan(file(CHANNEL, text))).toEqual([]);
   });
 
-  it('выход за каталог канала (core/, controllers/ раннера) относительным путём и по имени пакета раннера — нарушения', () => {
+  it('выход за каталог канала (infra/ раннера) относительным путём и по имени пакета раннера — нарушения', () => {
     const imports = [
-      "import { U7BotUiStory } from '../../core/u7-bot-ui-story';",
-      "import { buttons } from '../../controllers/shared/buttons';",
-      "import type { U7BotActor } from '@u7-scl/bot/src/core/u7-bot-app-meta';",
+      "import { clock } from '../../infra/x';",
+      "import { buttons } from '../../infra/y';",
+      "import type { Actor } from '@u7-scl/bot/src/infra/z';",
     ];
     const lines = scan(file(CHANNEL, imports.join('\n')));
 
@@ -94,15 +58,15 @@ describe('UiCodeScanner: канал — запрет прежнего UI и вы
 
   it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
     const text =
-      "import {\n  A,\n  B,\n} from '../../core/x';\nexport * from '../../controllers/y';";
+      "import {\n  A,\n  B,\n} from '../../infra/x';\nexport * from '../../infra/y';";
     const lines = scan(file(CHANNEL, text));
 
     expect(lines).toHaveLength(2);
     expect(at(lines, CHANNEL, 4)).toEqual([
-      expect.stringContaining("'../../core/x'"),
+      expect.stringContaining("'../../infra/x'"),
     ]);
     expect(at(lines, CHANNEL, 5)).toEqual([
-      expect.stringContaining("'../../controllers/y'"),
+      expect.stringContaining("'../../infra/y'"),
     ]);
   });
 
@@ -206,7 +170,7 @@ describe('UiCodeScanner: охват', () => {
 
     expect(
       scan(
-        file('runners/u7-bot/src/controllers/school/a.ts', text),
+        file('runners/u7-bot/src/infra/x.ts', text),
         file('backend/wish/src/a.ts', text),
         file('scripts/a.ts', text),
       ),

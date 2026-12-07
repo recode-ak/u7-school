@@ -73,7 +73,6 @@ export function onePool(): QuestionnairePool {
 export function mixedPool(): QuestionnairePool {
   return {
     inviteText: 'Приглашаем пройти опрос',
-    cancelWarning: 'Прогресс будет потерян',
     questions: [
       single('q1', [
         ['yes', 'Да'],
@@ -120,6 +119,98 @@ export function likertPool(
   return { questions };
 }
 
+/**
+ * Миниатюра реального пула курса: 11 вопросов, три условных от `intensity`.
+ * Маршрут зависит от ветки: до ответа на `intensity` — 8, base — 10, intensive — 9.
+ */
+export const jumpQuestions = (): Question[] => [
+  {
+    question: 'Как ты нашел нас?',
+    questionCode: 'how_found',
+    type: 'choice',
+    multiple: true,
+    answers: [{ answer: 'Телеграм', answerCode: 'telegram' }],
+  },
+  {
+    question: 'Почему мы заинтересовали?',
+    questionCode: 'interest_reason',
+    type: 'choice',
+    multiple: true,
+    answers: [{ answer: 'Профессионалы', answerCode: 'professionals' }],
+  },
+  {
+    question: 'Опыт?',
+    questionCode: 'experience',
+    type: 'choice',
+    multiple: false,
+    answers: [{ answer: 'Новичок', answerCode: 'beginner' }],
+  },
+  {
+    question: 'Язык?',
+    questionCode: 'language',
+    type: 'choice',
+    multiple: false,
+    answers: [{ answer: 'JS/TS', answerCode: 'js_ts' }],
+  },
+  {
+    question: 'Формат?',
+    questionCode: 'format',
+    type: 'choice',
+    multiple: false,
+    answers: [{ answer: 'Офлайн', answerCode: 'offline' }],
+  },
+  {
+    question: 'Темп и цели?',
+    questionCode: 'goals',
+    type: 'choice',
+    multiple: false,
+    answers: [{ answer: 'Fullstack', answerCode: 'fullstack' }],
+  },
+  {
+    question: 'Интенсивность?',
+    questionCode: 'intensity',
+    type: 'choice',
+    multiple: false,
+    answers: [
+      { answer: 'Базовый', answerCode: 'base' },
+      { answer: 'Интенсивный', answerCode: 'intensive' },
+    ],
+  },
+  {
+    question: 'Дни недели?',
+    questionCode: 'base_days',
+    type: 'choice',
+    multiple: true,
+    condition: { questionCode: 'intensity', answerCodes: ['base'] },
+    answers: [{ answer: 'Пн', answerCode: 'mon' }],
+  },
+  {
+    question: 'Время занятий?',
+    questionCode: 'base_time',
+    type: 'choice',
+    multiple: true,
+    condition: { questionCode: 'intensity', answerCodes: ['base'] },
+    answers: [{ answer: '9-11 утра', answerCode: '9_11' }],
+  },
+  {
+    question: 'Время занятий?',
+    questionCode: 'intensive_time',
+    type: 'choice',
+    multiple: false,
+    condition: { questionCode: 'intensity', answerCodes: ['intensive'] },
+    answers: [{ answer: 'До обеда', answerCode: 'before_noon' }],
+  },
+  {
+    question: 'Чего хочешь достичь?',
+    questionCode: 'goal_text',
+    type: 'text',
+  },
+];
+
+export const jumpPool = (): QuestionnairePool => ({
+  questions: jumpQuestions(),
+});
+
 export const standardInput = (
   pool: QuestionnairePool = simplePool(),
   ownerInfo: Record<string, unknown> = OWNER_INFO,
@@ -140,7 +231,6 @@ export const stored = (
   respondentId: RESPONDENT,
   status,
   currentQuestionCode: status === 'in_progress' ? 'q1' : null,
-  draftAnswers: {},
   answers: [],
   questionPool: simplePool(),
   ownerInfo: OWNER_INFO,

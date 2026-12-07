@@ -12,22 +12,20 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
 } from '../../src/ui/open-school-bot.const';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 
-// Запись на поток и уход из него на мосте перехода:
-// «📝 Записаться» карточки и приглашения ведёт на экран записи беседы, слово
-// набирают сообщением, «Покинуть учёбу» — с подтверждением и прощанием.
-// Сценарии экранов (тексты отказов, доступность) проверены в `frontend/streams`,
-// счёт неверных слов — в домене; здесь — переходы между механизмами, лимит
-// попыток сквозь настоящий домен и часы, якорь текста и страж секрета:
-// кодовое слово нигде вне данных потока не остаётся.
+// Запись на поток и уход из него в беседе: «📝 Записаться» карточки и
+// приглашения ведёт на экран записи, слово набирают сообщением, «Покинуть
+// учёбу» — с подтверждением и прощанием. Сценарии экранов (тексты отказов,
+// доступность) проверены в `frontend/streams`, счёт неверных слов — в домене;
+// здесь — лимит попыток сквозь настоящий домен и часы, слово идёт беседе и
+// страж секрета: кодовое слово нигде вне данных потока не остаётся.
 
 const GUEST_TG = 1001; // «Гость» — записывается
 const CANDIDATE_TG = 1002; // «Кандидат» — открывает ссылку и приглашение
@@ -68,14 +66,14 @@ const INVITE_LINK = 'Приглашение на поток';
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 /** Адрес кнопки-ссылки `label` последнего сообщения человека; кнопки-ссылки нет — `undefined`. */
-const urlOf = (person: BridgePerson, label: string): string | undefined => {
+const urlOf = (person: BotPerson, label: string): string | undefined => {
   const button = person
     .last()
     .keyboard.flat()
@@ -90,7 +88,7 @@ function linkCodeOf(text: string): string {
 }
 
 /** `/start` → «🏫 Школа» → «📚 Потоки» → карточка потока по строке каталога. */
-async function openCard(person: BridgePerson, row: string): Promise<void> {
+async function openCard(person: BotPerson, row: string): Promise<void> {
   await person.say('/start');
   await person.press('🏫 Школа');
   await person.press('📚 Потоки');
@@ -98,13 +96,13 @@ async function openCard(person: BridgePerson, row: string): Promise<void> {
 }
 
 /** Карточка потока → «📝 Записаться» → экран записи беседы. */
-async function openEnroll(person: BridgePerson, row: string): Promise<void> {
+async function openEnroll(person: BotPerson, row: string): Promise<void> {
   await openCard(person, row);
   await person.press(ENROLL);
 }
 
 /** Запись студента человека по `GetStudentByUser`: живая, иначе с исходом, нет — `undefined`. */
-async function studentOf(world: BridgeWorld, tg: number) {
+async function studentOf(world: BotWorld, tg: number) {
   const actor = await world.app.userByTelegramId(tg);
   const result = await world.app.apiApp.dispatch(
     StreamModuleDef,
@@ -116,11 +114,11 @@ async function studentOf(world: BridgeWorld, tg: number) {
 }
 
 describe('E2E: запись на поток (экран беседы)', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-e2e');
+    world = await BotWorld.create('streams-enroll-e2e');
     guest = world.person(GUEST_TG);
   });
 
@@ -134,7 +132,6 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     await guest.press(ENROLL);
 
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
     expect(labelsOfLast(guest)).toContain(ENROLL);
     expect(labelsOfLast(guest)).toContain(TO_STREAM);
     expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
@@ -163,7 +160,6 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(guest.last().text).toContain(
       'Здесь — школа, курсы и учёба. Выбери раздел.',
     );
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
   test('1а. «Вы записаны» → «🎓 Моя учёба»: хаб с новой записью, заметка выхода «Открываю твою учёбу.»', async () => {
@@ -186,7 +182,6 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     expect(guest.last().text.toLowerCase()).toContain('кодовое слово');
     expect(labelsOfLast(guest)).not.toContain(ENROLL);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
 
     await guest.say(KEY);
 
@@ -260,10 +255,10 @@ describe('E2E: запись на поток (экран беседы)', () => {
 });
 
 describe('E2E: приглашение → запись', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-invite-e2e');
+    world = await BotWorld.create('streams-enroll-invite-e2e');
   });
 
   afterEach(async () => {
@@ -302,7 +297,6 @@ describe('E2E: приглашение → запись', () => {
 
     await wisher.press(ENROLL);
 
-    expect(BRIDGE_PATHS).toContain(world.dialogOf(CANDIDATE_TG)?.path ?? '');
     expect(wisher.last().text).not.toContain(ENROLLED);
     expect(labelsOfLast(wisher)).toContain(TO_STREAM);
     expect(await studentOf(world, CANDIDATE_TG)).toBeUndefined();
@@ -317,18 +311,18 @@ describe('E2E: приглашение → запись', () => {
   });
 });
 
-function clockOf(world: BridgeWorld): TestClock {
+function clockOf(world: BotWorld): TestClock {
   const { clock } = world.app;
   if (clock === undefined) throw new Error('у мира нет часов');
   return clock;
 }
 
 describe('E2E: лимит попыток кодового слова', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-limit-e2e', { clock: {} });
+    world = await BotWorld.create('streams-enroll-limit-e2e', { clock: {} });
     guest = world.person(GUEST_TG);
   });
 
@@ -394,27 +388,19 @@ describe('E2E: лимит попыток кодового слова', () => {
   });
 });
 
-describe('E2E: якорь текста — слово идёт беседе', () => {
-  let world: BridgeWorld;
+describe('E2E: слово идёт беседе', () => {
+  let world: BotWorld;
 
   afterEach(async () => {
     await world.cleanup();
   });
 
-  test('7. при вводе старой сессии (ожидание слова старой записи) ссылка на экран записи снимает его: слово — беседе, ввод старого снят', async () => {
-    world = await BridgeWorld.create('streams-enroll-hold-e2e');
+  test('7. ссылка на экран записи: слово после неё — беседе, запись создана', async () => {
+    world = await BotWorld.create('streams-enroll-link-e2e');
     const other = world.person(CANDIDATE_TG);
     await openEnroll(other, KEYED_ROW);
     await other.say('/link');
     const code = linkCodeOf(other.last().text);
-    await world.saveSession(GUEST_TG, {
-      dialog: {
-        path: 'stream/view-stream',
-        seq: 4,
-        input: { context: { streamId: KEYED_STREAM } },
-      },
-    });
-    world = await world.restart();
     const guest = world.person(GUEST_TG);
 
     await guest.say(`/start ${code}`);
@@ -424,13 +410,10 @@ describe('E2E: якорь текста — слово идёт беседе', ()
     expect(await studentOf(world, GUEST_TG)).toMatchObject({
       streamId: KEYED_STREAM,
     });
-    const dialog = world.dialogOf(GUEST_TG);
-    expect(BRIDGE_PATHS).toContain(dialog?.path ?? '');
-    expect(dialog?.input).toBeUndefined();
   });
 
   test('8. на экране записи /start — меню беседы; слово после этого — «Выбери вариант.», запись не создана', async () => {
-    world = await BridgeWorld.create('streams-enroll-start-e2e');
+    world = await BotWorld.create('streams-enroll-start-e2e');
     const guest = world.person(GUEST_TG);
     await openEnroll(guest, KEYED_ROW);
 
@@ -439,7 +422,6 @@ describe('E2E: якорь текста — слово идёт беседе', ()
     expect(guest.last().text).toContain(
       'Здесь — школа, курсы и учёба. Выбери раздел.',
     );
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
 
     await guest.say(KEY);
 
@@ -449,10 +431,10 @@ describe('E2E: якорь текста — слово идёт беседе', ()
 });
 
 describe('E2E: страж секрета — кодового слова нет вне данных потока', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-secret-e2e');
+    world = await BotWorld.create('streams-enroll-secret-e2e');
   });
 
   afterEach(async () => {
@@ -480,7 +462,7 @@ describe('E2E: страж секрета — кодового слова нет 
   }
 
   // oplog — `runners/assembly/tests/u7-app.oplog.test.ts`, replay — юнит `FileReplayStore`.
-  test('9. после неверного слова, `/link`, верного слова и ещё одного `/link` — ни слова, ни неверного значения в беседах, ссылках, сессиях бота и логе', async () => {
+  test('9. после неверного слова, `/link`, верного слова и ещё одного `/link` — ни слова, ни неверного значения в беседах, ссылках и логе', async () => {
     const guest = world.person(GUEST_TG);
     const WRONG = 'wrong-word-77';
     await openEnroll(guest, KEYED_ROW);

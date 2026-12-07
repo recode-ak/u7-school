@@ -1,6 +1,7 @@
 import {
   CoursesUiModuleDef,
   OpenSchoolUiSetDef,
+  QuestionnaireUiModuleDef,
   StreamsUiModuleDef,
 } from '@u7-scl/ui';
 import {
@@ -16,8 +17,8 @@ import { coursesCodes } from './courses-codes';
  * Набор `courses` под именем и приложением полного набора: тесты кода экранов
  * не зависят от прочих модулей набора (UI-06). Приглашение ведёт переходом на
  * экран записи на поток, поэтому в наборе и модуль потоков — с пустым
- * реестром: код чужого экрана в тесте не открывается, адрес перехода —
- * открывается.
+ * реестром; так же модуль анкеты, на экран которого ведёт «Хочу»: код
+ * чужого экрана в тесте не открывается, адрес перехода — открывается.
  */
 export class CoursesTestSet {
   private static readonly SET = UiSetDef.define({
@@ -25,7 +26,7 @@ export class CoursesTestSet {
     label: 'UI платформы',
     description: 'Набор курсов и потоков для тестов кода курсов.',
     app: OpenSchoolUiSetDef.app,
-    modules: [CoursesUiModuleDef, StreamsUiModuleDef],
+    modules: [CoursesUiModuleDef, StreamsUiModuleDef, QuestionnaireUiModuleDef],
   });
 
   private constructor() {}
@@ -35,6 +36,7 @@ export class CoursesTestSet {
     return AppCodeLoaders.ofSet(CoursesTestSet.SET, [
       coursesCodes(),
       CoursesTestSet.foreign(StreamsUiModuleDef),
+      CoursesTestSet.foreign(QuestionnaireUiModuleDef),
     ]);
   }
 

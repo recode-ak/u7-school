@@ -39,7 +39,6 @@ describe('QuestionnaireAr.createStandard (Т6, Р7)', () => {
       respondentId: RESPONDENT,
       status: 'in_progress',
       currentQuestionCode: 'q1',
-      draftAnswers: {},
       answers: [],
       questionPool: simplePool(),
       ownerInfo: OWNER_INFO,
@@ -89,45 +88,6 @@ describe('QuestionnaireAr.createLikert (Т6)', () => {
   });
 });
 
-describe('QuestionnaireAr.screen — приглашение и итоговые статусы', () => {
-  it('invited: приглашение с inviteText, whyText и cancelWarning', () => {
-    const ar = restore('invited', {
-      questionPool: simplePool({ cancelWarning: 'Прогресс будет потерян' }),
-    });
-    expect(ar.screen()).toEqual({
-      type: 'invited',
-      questionnaireId: QUESTIONNAIRE,
-      inviteText: 'Приглашаем пройти опрос',
-      whyText: 'Это улучшит твои метрики',
-      cancelWarning: 'Прогресс будет потерян',
-    });
-  });
-
-  it('in_progress: текущий вопрос с прогрессом', () => {
-    const screen = restore('in_progress').screen();
-    expect(screen).toMatchObject({
-      type: 'new_question',
-      questionnaireId: QUESTIONNAIRE,
-      selectedAnswers: [],
-      questionIndex: 1,
-      poolSize: 2,
-    });
-  });
-
-  it.each(['completed', 'abandoned'] as const)(
-    '%s: { type: completed } без вопроса',
-    (status) => {
-      const ar = restore(status, {
-        abandonReason: status === 'abandoned' ? 'timeout' : undefined,
-      });
-      expect(ar.screen()).toEqual({
-        type: 'completed',
-        questionnaireId: QUESTIONNAIRE,
-      });
-    },
-  );
-});
-
 describe('QuestionnaireAr.start (invited → in_progress)', () => {
   it('выдаёт первый вопрос, статус in_progress, updatedAt = at', () => {
     const ar = restore('invited');
@@ -137,11 +97,7 @@ describe('QuestionnaireAr.start (invited → in_progress)', () => {
       currentQuestionCode: 'q1',
       updatedAt: T1,
     });
-    const screen = ar.screen();
-    expect(screen.type).toBe('new_question');
-    if (screen.type === 'new_question') {
-      expect(screen.question.questionCode).toBe('q1');
-    }
+    expect(ar.respondentView().question).toMatchObject({ code: 'q1' });
   });
 
   it('событий не публикует — started только при создании (Т5)', () => {
@@ -156,11 +112,7 @@ describe('QuestionnaireAr.start (invited → in_progress)', () => {
     expectOk(ar.start(T1));
     expect(ar.snapshot().status).toBe('in_progress');
     expect(ar.pullEvents()).toEqual([]);
-    const screen = ar.screen();
-    expect(screen.type).toBe('new_question');
-    if (screen.type === 'new_question') {
-      expect(screen.question.questionCode).toBe('m1');
-    }
+    expect(ar.respondentView().question).toMatchObject({ code: 'm1' });
   });
 
   it.each(['in_progress', 'completed', 'abandoned'] as const)(

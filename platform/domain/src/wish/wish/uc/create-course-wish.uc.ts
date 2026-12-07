@@ -12,7 +12,7 @@ import { WishCourseTargetVo } from '../wish.state';
  * входа), поэтому `allowAll` (см. `WishPolicy`). Порядок отказов — как
  * у legacy: сначала курс (`courseEnrollable`), затем дубль (`unique`).
  * У курса с пулом анкеты желание ждёт анкету — UC запускает её через
- * модуль анкет; событий создания желания нет.
+ * модуль анкет и возвращает её id; событий создания желания нет.
  */
 export const CreateCourseWishUcDef = UseCaseDef.define({
   name: 'createCourseWish',
@@ -31,6 +31,12 @@ export const CreateCourseWishUcDef = UseCaseDef.define({
     outcome: F.picklist(
       ['instant', 'questionnaire'],
       'Исход: желание зафиксировано сразу или запущена анкета',
+    ),
+    questionnaireId: v.optional(
+      v.pipe(
+        F.uuid('анкеты'),
+        v.description('Запущенная анкета; нет — желание зафиксировано сразу'),
+      ),
     ),
   }),
   errors: [WishErrors.COURSE_NOT_FOUND, WishErrors.ALREADY_EXISTS],

@@ -12,7 +12,7 @@ export const CourseWishView = ScreenPresenter.of(CourseWishScreenDef, {
     const texts = {
       none: `🎓 Курс «${title}». Нажми «Хочу пройти курс» — напишем, когда откроется набор.`,
       expressed: `🎯 Желание пройти курс «${title}» зафиксировано. Напишем, когда откроется набор.`,
-      pending: `📝 Анкета по курсу «${title}» пришла отдельным сообщением. Заполни её — и желание закрепится.`,
+      pending: `📝 Анкета по курсу «${title}» ждёт ответов. Продолжи её — и желание закрепится.`,
       confirmed: `✅ Желание пройти курс «${title}» подтверждено анкетой. Напишем, когда откроется набор.`,
     };
     return kit.message(new TextBuilder().text(texts[data.wish]).build());

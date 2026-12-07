@@ -30,6 +30,9 @@ import {
 
 const trace = requestTrace('r-act');
 
+/** Анкета, запущенная желанием на курс с пулом. */
+const QUESTIONNAIRE_ID = '3f6c9a1e-5b24-4d7a-9c80-e1d2b3a4f5c6';
+
 const oneProject = (n: number) => snapshotOf([[n, `Проект ${n}`, []]]);
 
 /** Каталог: курс 1 без этапов (модули 1–2), курс 2 с этапами (модули 3–5). */
@@ -252,7 +255,7 @@ describe('карточка курса — каталог', () => {
 });
 
 describe('карточка курса — желание', () => {
-  test('желания нет — «Хочу» пишет желание и ведёт на courseWish, «Моё желание» скрыто', async () => {
+  test('желания нет, курс без анкеты — «Хочу» пишет желание и ведёт на courseWish, «Моё желание» скрыто', async () => {
     const kit = world().kit();
     kit.ucs.answer(CreateCourseWishUcDef, ok({ outcome: 'instant' }));
     const screen = await open(kit, { courseId: courseId(1) });
@@ -265,6 +268,22 @@ describe('карточка курса — желание', () => {
     expect(callsOf(kit, 'createCourseWish').map((call) => call.input)).toEqual([
       { courseId: courseId(1) },
     ]);
+  });
+
+  test('желание запустило анкету — «Хочу» ведёт на «Приглашение» анкеты по её id', async () => {
+    const kit = world().kit();
+    kit.ucs.answer(
+      CreateCourseWishUcDef,
+      ok({ outcome: 'questionnaire', questionnaireId: QUESTIONNAIRE_ID }),
+    );
+    const screen = await open(kit, { courseId: courseId(1) });
+
+    expect(await screen.act({ action: 'want', revision: 1, trace })).toEqual(
+      movedTo('questionnaire', {
+        questionnaireId: QUESTIONNAIRE_ID,
+        intro: true,
+      }),
+    );
   });
 
   test('гонка WISH_ALREADY_EXISTS перехвачена — тоже на courseWish, без отказа', async () => {

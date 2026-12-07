@@ -5,6 +5,7 @@ import { HomeUiModuleDef } from './home/home.ui-module';
 import { LearningUiModuleDef } from './learning/learning.ui-module';
 import { MentoringUiModuleDef } from './mentoring/mentoring.ui-module';
 import { PeerReviewUiModuleDef } from './peer-review/peer-review.ui-module';
+import { QuestionnaireUiModuleDef } from './questionnaire/questionnaire.ui-module';
 import { SchoolUiModuleDef } from './school/school.ui-module';
 import { StreamsUiModuleDef } from './streams/streams.ui-module';
 
@@ -22,5 +23,6 @@ export const OpenSchoolUiSetDef = UiSetDef.define({
     PeerReviewUiModuleDef,
     LearningUiModuleDef,
     MentoringUiModuleDef,
+    QuestionnaireUiModuleDef,
   ],
 });

@@ -68,8 +68,6 @@ export interface WorldState {
   reviews: WorldReview[];
   wishes: WishState[];
   questionnaires: QuestionnaireView[];
-  botSessions: unknown[];
-  shortIds: unknown[];
 }
 
 /** Персона dev-режима (для реестра /persona). */

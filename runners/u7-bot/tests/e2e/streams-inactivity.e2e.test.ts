@@ -8,7 +8,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import {
   dropStudent,
@@ -19,10 +19,9 @@ import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_ANCHOR } from '../worlds';
 
-// Уведомления о бездействии и об уходе студента на `dmg-ui` (Ф5 трека
-// streams-dmg-ui): доставка одна — сообщение беседы, поэтому «ровно одно
-// сообщение» проверяет, что кнопочной доставки прежнего механизма нет,
-// а старая кнопка из прошлого сообщения ведёт на экран беседы.
+// Уведомления о бездействии и об уходе студента на `dmg-ui`: доставка одна —
+// сообщение беседы, поэтому «ровно одно сообщение» проверяет, что второй
+// доставки нет.
 // Время — управляемые часы мира: Андрей зачислен за 15 дней до якоря и не
 // завершил ни одного шага, так что `startAt` = якорь − 10 дней — его 5-й день
 // без активности. «Ничего не придёт» — по тишине `QUIET_MS`. Тексты экранов и
@@ -65,16 +64,16 @@ const withText = (lines: readonly BotChatLine[], text: string) =>
 const allLabels = (lines: readonly BotChatLine[]): string[] =>
   lines.flatMap(labelsOf);
 
-function clockOf(world: BridgeWorld): TestClock {
+function clockOf(world: BotWorld): TestClock {
   const { clock } = world.app;
   if (clock === undefined) throw new Error('у мира нет часов');
   return clock;
 }
 
-const sweep = async (world: BridgeWorld) =>
+const sweep = async (world: BotWorld) =>
   expectOk(await world.app.runJob(StreamModuleDef, InactivitySweepJobDef));
 
-const studentRecord = async (world: BridgeWorld) => {
+const studentRecord = async (world: BotWorld) => {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -86,11 +85,11 @@ const studentRecord = async (world: BridgeWorld) => {
   ).student;
 };
 
-describe('уведомления о бездействии и об уходе (BridgeWorld, два механизма)', () => {
-  let world: BridgeWorld;
+describe('уведомления о бездействии и об уходе (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-inactivity-e2e', {
+    world = await BotWorld.create('streams-inactivity-e2e', {
       clock: { startAt: FIFTH_DAY },
     });
   });
@@ -325,30 +324,5 @@ describe('уведомления о бездействии и об уходе (B
     await Bun.sleep(QUIET_MS);
 
     expect(withText(student.lines(), STALLED)).toHaveLength(1);
-  });
-
-  test('старая кнопка из прошлого сообщения жива: «Снять с учёбы» старого механизма открывает экран кандидата беседы со свежими днями, студент не снят', async () => {
-    clockOf(world).advance(2 * DAY);
-    const planted = await world.plantLegacyScreen(
-      MENTOR_TG,
-      { path: 'stream/inactivity', seq: 4 },
-      {
-        text: REMOVE_BUTTON,
-        code: `stream:inactivity:mark-abandoned:${STUDENT_ID}`,
-      },
-    );
-    world = await world.restart();
-    const mentor = world.person(MENTOR_TG);
-
-    await mentor.tap(planted.data, planted.line.message_id);
-
-    const screen = mentor.last();
-    expect(screen.text).toContain('Андрей');
-    expect(screen.text).toContain('7 дней');
-    expect(screen.text).not.toContain('Снять студента');
-    expect(labelsOf(screen)).toContain(REMOVE_BUTTON);
-    expect(labelsOf(screen)).not.toContain('❌ Отмена');
-    expect(world.dialogOf(MENTOR_TG)?.path).toBe('stream/bridge');
-    expect((await studentRecord(world)).status).toBe('active');
   });
 });

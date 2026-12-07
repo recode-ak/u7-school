@@ -5,10 +5,10 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { waitUntil } from '../helpers/wait-until';
 
-// Менторинг на `dmg-ui` сквозь мост: «Мои потоки» ментора → поток → «👥 Студенты»
+// Менторинг на `dmg-ui`: «Мои потоки» ментора → поток → «👥 Студенты»
 // (карточка студента, «След. ▶️» к следующему) → «🎯 Итог»; итог и его смена —
 // с подтверждением и сообщением студенту, после них карточка следующего
 // студента; снятие — по решению ментора, с подтверждением и сообщением;
@@ -51,7 +51,7 @@ const ABANDON = '⛔ Снять с учёбы';
 const YES = 'Да';
 const NO = 'Нет';
 
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
@@ -61,11 +61,11 @@ const withText = (lines: readonly BotChatLine[], text: string) =>
   lines.filter((line) => line.text.includes(text));
 
 describe('E2E: менторинг — «Мои потоки», итог, снятие, история шагов', () => {
-  let world: BridgeWorld;
-  let mentor: BridgePerson;
+  let world: BotWorld;
+  let mentor: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('mentoring-e2e');
+    world = await BotWorld.create('mentoring-e2e');
     mentor = world.person(MENTOR_TG);
   });
 
@@ -87,13 +87,13 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
   };
 
   /** Экран «Мои потоки»: одно нажатие кнопки меню. */
-  const toMyStreams = async (person: BridgePerson) => {
+  const toMyStreams = async (person: BotPerson) => {
     await person.say('/start');
     await person.press(MENTORING);
   };
 
   /** Карточка студента `name` потока 2: «Студенты», затем «След. ▶️», пока на карточке не он. */
-  const openStudent = async (person: BridgePerson, name: string) => {
+  const openStudent = async (person: BotPerson, name: string) => {
     for (let step = 0; step < 5 && !person.last().text.includes(name); step++) {
       await person.press(NEXT);
     }
@@ -101,25 +101,19 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
   };
 
   /** Карточка студента `name` потока 2 — с экрана «Мои потоки»: поток, «Студенты», листание до имени. */
-  const toStudentCard = async (person: BridgePerson, name: string) => {
+  const toStudentCard = async (person: BotPerson, name: string) => {
     await person.press(ACTIVE_ROW);
     await person.press(STUDENTS);
     await openStudent(person, name);
   };
 
-  /** Кнопка карточки потока из прошлого сообщения старого механизма: потока человек не ведёт. */
-  const toStudentsByOldButton = async (tg: number, name: string) => {
-    const planted = await world.plantLegacyScreen(
-      tg,
-      { path: 'mentor/my-streams', seq: 4 },
-      {
-        text: 'Кнопка из прошлого',
-        code: `stream:view-stream:view:${STREAM_ID}`,
-      },
-    );
-    world = await world.restart();
+  /** Карточка студента `name` потока 2 по публичному каталогу: школа → потоки → поток → «Студенты»; потока человек не ведёт. */
+  const toStudentsFromCatalog = async (tg: number, name: string) => {
     const person = world.person(tg);
-    await person.tap(planted.data, planted.line.message_id);
+    await person.say('/start');
+    await person.press('🏫 Школа');
+    await person.press('📚 Потоки');
+    await person.press(ACTIVE_ROW);
     await person.press(STUDENTS);
     await openStudent(person, name);
     return person;
@@ -228,7 +222,7 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
   });
 
   test('администратор вне списка школы: те же действия на чужом потоке', async () => {
-    const admin = await toStudentsByOldButton(ADMIN_TG, 'Андрей');
+    const admin = await toStudentsFromCatalog(ADMIN_TG, 'Андрей');
 
     await admin.press(OUTCOME);
 
@@ -243,7 +237,7 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
   ])(
     '%s: на карточке студента «Итога» нет, а «История шагов» есть',
     async (_, tg) => {
-      const person = await toStudentsByOldButton(tg, 'Андрей');
+      const person = await toStudentsFromCatalog(tg, 'Андрей');
 
       expect(labelsOfLast(person)).not.toContain(OUTCOME);
       expect(labelsOfLast(person)).toContain(HISTORY);

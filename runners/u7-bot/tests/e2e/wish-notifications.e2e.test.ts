@@ -11,7 +11,7 @@ import {
 import type { AnyEventDef } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import type { TestApp } from '../helpers/test-app';
 import { UiChatWorld } from '../helpers/ui-chat-world';
@@ -191,18 +191,18 @@ describe('желание подтверждено (UiChatWorld)', () => {
   });
 });
 
-describe('приглашение при двух механизмах (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('приглашение (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('wish-invite-bridge');
+    world = await BotWorld.create('wish-invite');
   });
 
   afterEach(async () => {
     await world.cleanup();
   });
 
-  test('открытие набора — в чат желающего ровно одно приглашение: беседа `dmg-ui`, не карточка старого механизма', async () => {
+  test('открытие набора — в чат желающего ровно одно приглашение: беседа `dmg-ui`', async () => {
     const wisher = world.person(WISHER_TG);
 
     await openEnrollment(world.app);

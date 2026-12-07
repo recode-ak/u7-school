@@ -11,6 +11,7 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { QuestionnaireScreenDef } from '../../questionnaire/fill-questionnaire/questionnaire.screen';
 import {
   BrowseItemId,
   ItemPosition,
@@ -132,10 +133,14 @@ export const CourseCardScreenDef = ScreenDef.define({
     },
     want: {
       label: '🎓 Хочу пройти курс',
-      description: 'Записывает желание пройти курс и открывает экран желания.',
+      description:
+        'Записывает желание пройти курс; с анкетой открывает её приглашение, без — экран желания.',
       hint: 'Мы напишем, когда откроется набор',
       uc: CreateCourseWishUcDef,
-      to: (): readonly AnyScreenDef[] => [CourseWishScreenDef],
+      to: (): readonly AnyScreenDef[] => [
+        QuestionnaireScreenDef,
+        CourseWishScreenDef,
+      ],
     },
     myWish: {
       label: '🎯 Моё желание',

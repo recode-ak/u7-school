@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
-import type { Api } from 'grammy';
 import {
   createDevPersonaPanel,
   DEV_PERSONAS,
@@ -9,14 +8,14 @@ import {
 } from './dev-persona';
 
 const DEV_TG = 999_111;
+const STRANGER = 123_456;
+const GROUP = -100_123;
 
-/** Минимальная ctx-заглушка: dev-persona касается только from и message.text. */
-function ctxOf(fromId: number | undefined, text?: string) {
-  return {
-    from: fromId === undefined ? undefined : { id: fromId },
-    message: text === undefined ? undefined : { text },
-  };
-}
+const updates = new TestUpdates();
+
+/** Автор и чат подменённого апдейта-текста. */
+const authorOf = (update: unknown) =>
+  (update as ReturnType<TestUpdates['text']>).message.from.id;
 
 describe('DevPersonaSwitch', () => {
   test('по умолчанию — первая персона (dev)', () => {
@@ -38,10 +37,8 @@ describe('DevPersonaSwitch', () => {
     const sw = new DevPersonaSwitch(DEV_TG);
     const reply = sw.handleCommand('/persona oleg');
     expect(reply).toContain('Теперь ты — Олег');
-    const ctx = ctxOf(DEV_TG);
-    sw.applyFrom(ctx as never);
-    expect(ctx.from?.id).toBe(sw.current.telegramId);
     expect(sw.current.telegramId).toBe(1008);
+    expect(authorOf(sw.substitute(updates.text(DEV_TG, 'привет')))).toBe(1008);
   });
 
   test('неизвестный ключ — подсказка, роль не меняется', () => {
@@ -57,46 +54,6 @@ describe('DevPersonaSwitch', () => {
     expect(sw.handleCommand('/start')).toBeNull();
   });
 
-  test('подмена from.id — только для dev-аккаунта', () => {
-    const sw = new DevPersonaSwitch(DEV_TG);
-    sw.handleCommand('/persona marina');
-    const stranger = ctxOf(123_456);
-    sw.applyFrom(stranger as never);
-    expect(stranger.from?.id).toBe(123_456); // чужой tg не трогаем
-  });
-
-  test('wrapApi: sendMessage персонам уходит в dev-чат, прочие — как есть', async () => {
-    const sw = new DevPersonaSwitch(DEV_TG);
-    const sent: Array<{ chatId: number | string; text: string }> = [];
-    const edited: number[] = [];
-    const api = {
-      sendMessage: async (chatId: number | string, text: string) => {
-        sent.push({ chatId, text });
-        return { message_id: 1 };
-      },
-      editMessageText: async (chatId: number | string) => {
-        edited.push(chatId as number);
-        return true;
-      },
-    } as unknown as Api;
-
-    const wrapped = sw.wrapApi(api);
-    await wrapped.sendMessage(1007, 'приглашение Марине'); // персона
-    await wrapped.sendMessage(1003, 'приглашение Андрею'); // персона
-    await wrapped.sendMessage(777_777, 'реальному юзеру'); // не персона
-    await wrapped.sendMessage('-100123', 'в группу'); // группа (строка)
-    await wrapped.editMessageText(1004, 5, 'обновлённый экран'); // персона
-    await wrapped.editMessageText(777_777, 6, 'обновлённый экран'); // не персона
-
-    expect(sent.map((s) => s.chatId)).toEqual([
-      DEV_TG,
-      DEV_TG,
-      777_777,
-      '-100123',
-    ]);
-    expect(edited).toEqual([DEV_TG, 777_777]);
-  });
-
   test('редирект покрывает всех персон (белый список)', () => {
     const sw = new DevPersonaSwitch(DEV_TG);
     for (const p of DEV_PERSONAS) {
@@ -106,92 +63,102 @@ describe('DevPersonaSwitch', () => {
   });
 });
 
-describe('createDevPersonaPanel (точка подключения main.ts)', () => {
-  /** Мини-заглушка grammy-bot: собирает middleware, вызывает вручную. */
-  function botStub() {
-    const middlewares: Array<
-      (ctx: object, next: () => Promise<void>) => Promise<void>
-    > = [];
-    return {
-      use(fn: (ctx: object, next: () => Promise<void>) => Promise<void>) {
-        middlewares.push(fn);
-      },
-      async dispatch(ctx: object) {
-        let nexted = false;
-        for (const fn of middlewares) {
-          await fn(ctx, async () => {
-            nexted = true;
-          });
-        }
-        return { nexted };
-      },
-    };
-  }
-
-  test('команда /persona от dev: ответ в реальный чат, в домен не уходит', async () => {
+describe('createDevPersonaPanel.command (точка подключения main.ts)', () => {
+  test('/persona от dev: ответ команды, роль сменилась — подмена даёт персону', () => {
     const panel = createDevPersonaPanel(DEV_TG);
-    const bot = botStub();
-    panel.installCommandInterceptor(bot as never);
 
-    const replies: string[] = [];
-    const ctx = {
-      ...ctxOf(DEV_TG, '/persona oleg'),
-      reply: (t: string) => {
-        replies.push(t);
-        return Promise.resolve({});
-      },
-    };
-    const { nexted } = await bot.dispatch(ctx);
+    const reply = panel.command(updates.text(DEV_TG, '/persona oleg'));
 
-    expect(replies[0]).toContain('Теперь ты — Олег');
-    expect(nexted).toBe(false); // next не вызван — домен не увидит команду
+    expect(reply).toContain('Теперь ты — Олег');
+    expect(authorOf(panel.substitute(updates.text(DEV_TG, 'привет')))).toBe(
+      1008,
+    );
   });
 
-  test('доп. команда dev-режима (/clock): ответ в чат, в домен не уходит', async () => {
+  test('/persona без аргумента — список ролей, роль не меняется', () => {
+    const panel = createDevPersonaPanel(DEV_TG);
+
+    const reply = panel.command(updates.text(DEV_TG, '/persona'));
+
+    expect(reply).toContain('Текущая роль: ');
+    expect(reply).toContain('/persona marina');
+    expect(authorOf(panel.substitute(updates.text(DEV_TG, 'привет')))).toBe(
+      1004,
+    );
+  });
+
+  test('доп. команда dev-режима (/clock): ответ в чат', () => {
     const clock = {
       handleCommand: (t: string) => (t === '/clock' ? '🕰 часы' : null),
     };
     const panel = createDevPersonaPanel(DEV_TG, [clock]);
-    const bot = botStub();
-    panel.installCommandInterceptor(bot as never);
 
-    const replies: string[] = [];
-    const ctx = {
-      ...ctxOf(DEV_TG, '/clock'),
-      reply: (t: string) => {
-        replies.push(t);
-        return Promise.resolve({});
+    expect(panel.command(updates.text(DEV_TG, '/clock'))).toBe('🕰 часы');
+  });
+
+  test('обычный текст от dev — не команда: null, роль не меняется', () => {
+    const panel = createDevPersonaPanel(DEV_TG);
+
+    expect(
+      panel.command(updates.text(DEV_TG, 'Мой отзыв о менторе')),
+    ).toBeNull();
+    expect(panel.command(updates.text(DEV_TG, '/start'))).toBeNull();
+    expect(authorOf(panel.substitute(updates.text(DEV_TG, 'привет')))).toBe(
+      1004,
+    );
+  });
+
+  test('команда от чужого пользователя — null: роль не меняется', () => {
+    const panel = createDevPersonaPanel(DEV_TG);
+
+    expect(panel.command(updates.text(STRANGER, '/persona oleg'))).toBeNull();
+    expect(authorOf(panel.substitute(updates.text(DEV_TG, 'привет')))).toBe(
+      1004,
+    );
+  });
+
+  test('команда в группе от dev — null: панель отвечает только в личном чате', () => {
+    const panel = createDevPersonaPanel(DEV_TG);
+
+    expect(
+      panel.command(updates.groupText(GROUP, DEV_TG, '/persona oleg')),
+    ).toBeNull();
+    expect(authorOf(panel.substitute(updates.text(DEV_TG, 'привет')))).toBe(
+      1004,
+    );
+  });
+
+  test('нажатие и вложение от dev — не команда: null', () => {
+    const panel = createDevPersonaPanel(DEV_TG);
+    const photo = {
+      update_id: 5,
+      message: {
+        message_id: 1,
+        date: 0,
+        chat: { id: DEV_TG, type: 'private' },
+        from: { id: DEV_TG, is_bot: false, first_name: 'Dev' },
+        photo: [{ file_id: 'f1', file_unique_id: 'u1', width: 9, height: 9 }],
       },
     };
-    const { nexted } = await bot.dispatch(ctx);
 
-    expect(replies).toEqual(['🕰 часы']);
-    expect(nexted).toBe(false);
+    expect(panel.command(updates.press(DEV_TG, '/persona oleg', 1))).toBeNull();
+    expect(panel.command(photo)).toBeNull();
   });
 
-  test('обычное сообщение от dev: подмена from.id, уходит в домен', async () => {
+  test('не апдейт — null, не бросает', () => {
     const panel = createDevPersonaPanel(DEV_TG);
-    const bot = botStub();
-    panel.installCommandInterceptor(bot as never);
-    panel; // (панель уже установила interceptor с персоной dev)
+    const broken: unknown[] = [
+      null,
+      undefined,
+      'апдейт',
+      42,
+      {},
+      { update_id: 1 },
+    ];
 
-    const ctx = { ...ctxOf(DEV_TG, 'Мой отзыв о менторе') };
-    const { nexted } = await bot.dispatch(ctx);
-
-    expect(ctx.from?.id).toBe(1004); // подменён на Dev
-    expect(nexted).toBe(true);
-  });
-
-  test('сообщение от чужого пользователя: без подмены, уходит в домен', async () => {
-    const panel = createDevPersonaPanel(DEV_TG);
-    const bot = botStub();
-    panel.installCommandInterceptor(bot as never);
-
-    const ctx = { ...ctxOf(123_456, '/persona oleg') };
-    const { nexted } = await bot.dispatch(ctx);
-
-    expect(ctx.from?.id).toBe(123_456); // чужой не подменяется
-    expect(nexted).toBe(true); // команда уйдёт в домен как обычный текст
+    expect(broken.map((update) => panel.command(update))).toEqual(
+      broken.map(() => null),
+    );
   });
 });
 

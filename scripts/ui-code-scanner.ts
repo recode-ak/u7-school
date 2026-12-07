@@ -1,24 +1,12 @@
 /**
- * Код UI сверх слоёв фронта: канал бота `runners/<r>/src/ui` не импортирует
- * прежний UI (`src/legacy-ui/`, D-OS-5) и не выходит за свой каталог (тесту
- * канала открыт `runners/<r>/tests/`, D-OS-7); в канале, описании и пакетах
- * фронта — запреты текста прежнего UI (D-OS-7). Исполняет `arch:check`.
+ * Код UI сверх слоёв фронта: канал бота `runners/<r>/src/ui` не выходит за
+ * свой каталог (тесту канала открыт `runners/<r>/tests/`, D-OS-7); в канале,
+ * описании и пакетах фронта — запреты текста (D-OS-7). Исполняет `arch:check`.
  * @see ./ui-code-scanner.test.ts
  */
 
-import { posix } from 'node:path';
 import type { SourceFile } from 'dmg-core/arch';
-
-const IMPORT_RE =
-  /(?:\b(?:import|export)\b[^;'"]*?\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])([^'"\n]+)\1/g;
-
-/** Импорты и реэкспорты файла (в том числе динамические и многострочные) с номером строки. */
-function importsOf(text: string): { spec: string; line: number }[] {
-  return [...text.matchAll(IMPORT_RE)].map((m) => ({
-    spec: m[2] ?? '',
-    line: text.slice(0, (m.index ?? 0) + m[0].length).split('\n').length,
-  }));
-}
+import { ImportTargets } from './import-targets';
 
 /** Описание и пакеты фронта: только запреты текста. */
 const FRONT_ZONE = /^(platform\/ui|frontend\/[^/]+\/[^/]+)\/src\/.+\.ts$/;
@@ -31,21 +19,19 @@ export const TEST_FILE = /\.test(-kit)?\.ts$/;
 const runnerOf = (channel: string): string =>
   `${channel.split('/', 2).join('/')}/`;
 
-/** Прежний UI любого раннера (D-OS-5). */
-const LEGACY_UI_DIR = /^runners\/[^/]+\/src\/legacy-ui\//;
-
 /** Запрет строки текста: шаблон и пояснение «что — почему». */
 type TextBan = { readonly pattern: RegExp; readonly reason: string };
 
 const TEXT_BANS: readonly TextBan[] = [
   {
     pattern: /\bMdText\b/,
-    reason: 'MdText — разметка прежнего UI; текст строит TextBuilder',
+    reason:
+      'MdText — своя разметка вместо TextBuilder; текст строит TextBuilder',
   },
   {
     pattern: /\binit\(resolve\b/,
     reason:
-      'init(resolve) — зависимости прежнего UI; данные идут в конструктор',
+      'init(resolve) — зависимости через резолвер; данные идут в конструктор',
   },
   {
     pattern:
@@ -55,19 +41,21 @@ const TEXT_BANS: readonly TextBan[] = [
   {
     pattern: /\bAsyncLocalStorage\b/,
     reason:
-      'AsyncLocalStorage — скрытое состояние вызова старого механизма бота (D-76); контекст идёт параметром',
+      'AsyncLocalStorage — скрытое состояние вызова (D-76); контекст идёт параметром',
   },
 ];
 
 /** Сканер импортов и текста зон UI; файлы вне зон не проверяются. */
 export class UiCodeScanner {
+  private readonly targets: ImportTargets;
+
   /**
    * @param runnerPackages — пакеты раннеров, закрытые каналу по имени: имя по
    *   каталогу `runners/<r>/` (без сборки — её вход каналу открыт).
    */
-  constructor(
-    private readonly runnerPackages: Readonly<Record<string, string>>,
-  ) {}
+  constructor(runnerPackages: Readonly<Record<string, string>>) {
+    this.targets = new ImportTargets(runnerPackages);
+  }
 
   /** Строки нарушений `<файл>:<строка>: <что> — <почему>`. */
   check(files: readonly SourceFile[]): string[] {
@@ -84,8 +72,7 @@ export class UiCodeScanner {
   }
 
   /**
-   * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI
-   * (`src/legacy-ui/` любого раннера, D-OS-5) и не выходит за свой каталог —
+   * Канал `channel` (`runners/<r>/src/ui/`) не выходит за свой каталог —
    * относительным путём или по имени пакета раннера (`<имя>/src/…`
    * разрешается через ссылку workspace): беседа и представления — `dmg-ui`.
    * Исключение — тест канала: относительный путь в `runners/<r>/tests/` не
@@ -94,16 +81,11 @@ export class UiCodeScanner {
   private channelImports(file: SourceFile, channel: string): string[] {
     const isTest = TEST_FILE.test(file.path);
     const runner = runnerOf(channel);
-    return importsOf(file.text).flatMap(({ spec, line }) => {
-      const byName = this.packageTarget(spec);
-      const target =
-        byName ??
-        (spec.startsWith('.') ? UiCodeScanner.resolve(file.path, spec) : null);
+    return this.targets.importsOf(file.text).flatMap(({ spec, line }) => {
+      const byName = this.targets.byName(spec);
+      const target = this.targets.target(file.path, spec);
       if (target === null) return [];
       const at = `${file.path}:${line}: import '${spec}' — D-OS-7:`;
-      if (LEGACY_UI_DIR.test(`${target}/`)) {
-        return [`${at} канал UI не импортирует прежний UI`];
-      }
       if (byName === null) {
         if (UiCodeScanner.within(target, channel)) return [];
         if (isTest && UiCodeScanner.within(target, `${runner}tests/`)) {
@@ -114,22 +96,7 @@ export class UiCodeScanner {
     });
   }
 
-  /** Путь в раннере по импорту его пакета (`<имя>`, `<имя>/…`); прочий спецификатор — `null`. */
-  private packageTarget(spec: string): string | null {
-    for (const [dir, name] of Object.entries(this.runnerPackages)) {
-      if (spec === name) return dir;
-      if (spec.startsWith(`${name}/`)) {
-        return posix.normalize(`${dir}${spec.slice(name.length + 1)}`);
-      }
-    }
-    return null;
-  }
-
-  private static resolve(path: string, spec: string): string {
-    return posix.normalize(posix.join(posix.dirname(path), spec));
-  }
-
-  /** Путь `target` — каталог `dir` (`…/`) или внутри него (`../legacy-ui` — вход `index`). */
+  /** Путь `target` — каталог `dir` (`…/`) или внутри него (`..` — вход `index`). */
   private static within(target: string, dir: string): boolean {
     return `${target}/`.startsWith(dir);
   }

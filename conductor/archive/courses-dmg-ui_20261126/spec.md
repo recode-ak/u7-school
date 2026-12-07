@@ -2,7 +2,7 @@
 
 ## Обзор
 
-П. 10 [очереди](../../queue.md), заготовка [controllers-transition.md](../../roadmap/controllers-transition.md) §1 № 1 и §2 (в том числе «Генератор фронта»). Образец — веха `school` ([controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md)). Пакеты на старте — `dmg-ui` `v0.7.1`, `dmg-core` `v0.9.1`. Правка `dmg-ui` — фаза трека в репо пакета (Р-8) по разделу «Правка платформы `dmg-core`» ([architecture/index.md](../../architecture/index.md)); push и тег пакета — с подтверждения Нурболата.
+П. 10 [очереди](../../queue.md), заготовка `controllers-transition.md` §1 № 1 и §2 (в том числе «Генератор фронта»). Образец — веха `school` ([controller-to-dmg-ui.md](../../architecture/ui/ui-module.md)). Пакеты на старте — `dmg-ui` `v0.7.1`, `dmg-core` `v0.9.1`. Правка `dmg-ui` — фаза трека в репо пакета (Р-8) по разделу «Правка платформы `dmg-core`» ([architecture/index.md](../../architecture/index.md)); push и тег пакета — с подтверждения Нурболата.
 
 **Цель:** каталог курсов, желания пройти курс или модуль и два уведомления работают на `dmg-ui`, старый `CoursesController` удалён. Бот впервые доставляет уведомление `dmg-ui` и впервые открывает экран по внешнему адресу (вход с параметром, `/link`) — образец для `peer-review` и следующих.
 

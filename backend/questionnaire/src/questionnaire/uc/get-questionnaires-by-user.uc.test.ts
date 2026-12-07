@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
 import { QuestionnaireModuleDef } from '@u7-scl/domain/questionnaire/contract';
-import type { Caller } from 'dmg-core';
-import { expectOk } from 'dmg-core/testing';
+import { type Caller, GuestCaller } from 'dmg-core';
+import { expectErr, expectOk } from 'dmg-core/testing';
 import type { QuestionnaireUser } from '../../questionnaire.module';
 import { GetQuestionnairesByUserUc } from './get-questionnaires-by-user.uc';
 import {
@@ -9,6 +9,7 @@ import {
   makeEnv,
   OTHER_QUESTIONNAIRE,
   OTHER_USER,
+  outsider,
   QUESTIONNAIRE,
   REQ,
   RESPONDENT,
@@ -18,7 +19,7 @@ import {
 } from './questionnaire-uc.fixture';
 
 // Перенос `api/module.test.ts` (get-questionnaires-by-user): свои — респонденту;
-// порядок записей — как в файле.
+// порядок записей — как в файле; чужой список — отказ Policy `canListFor`.
 
 let env: ReturnType<typeof makeEnv>;
 const run = (
@@ -50,5 +51,13 @@ describe('GetQuestionnairesByUserUc', () => {
       [QUESTIONNAIRE, 'standard'],
       [OTHER_QUESTIONNAIRE, 'likert'],
     ]);
+  });
+
+  it('чужой человек — ACCESS_DENIED, список чужих анкет не отдан', async () => {
+    expectErr(await run(outsider), 'ACCESS_DENIED');
+  });
+
+  it('гость — UNAUTHORIZED', async () => {
+    expectErr(await run(new GuestCaller()), 'UNAUTHORIZED');
   });
 });

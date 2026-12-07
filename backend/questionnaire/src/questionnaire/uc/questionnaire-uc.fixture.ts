@@ -16,6 +16,7 @@ export const QUESTIONNAIRE = '00000000-0000-4000-8000-000000000042';
 export const OTHER_QUESTIONNAIRE = '00000000-0000-4000-8000-000000000043';
 export const RESPONDENT = '00000000-0000-4000-8000-000000000007';
 export const OTHER_USER = '00000000-0000-4000-8000-000000000008';
+export const ADMIN_USER = '00000000-0000-4000-8000-000000000009';
 export const MISSING = '00000000-0000-4000-8000-0000000000ff';
 export const COURSE = '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f';
 export const OWNER_INFO = { courseId: COURSE };
@@ -28,6 +29,14 @@ export const respondent = new UserCaller(
     uuid: RESPONDENT,
     roles: ['GUEST'],
   }),
+);
+
+/** Чужой человек и администратор: не респонденты анкеты `RESPONDENT`. */
+export const outsider = new UserCaller(
+  userSubject({ uuid: OTHER_USER, roles: ['GUEST'] }),
+);
+export const admin = new UserCaller(
+  userSubject({ uuid: ADMIN_USER, roles: ['ADMIN'] }),
 );
 
 const FROM: OperationRef = { kind: 'useCase', module: 'probe', name: 'probe' };
@@ -98,7 +107,6 @@ export const state = (
   respondentId: RESPONDENT,
   status,
   currentQuestionCode: status === 'in_progress' ? 'q1' : null,
-  draftAnswers: {},
   answers: [],
   questionPool: pool(),
   ownerInfo: OWNER_INFO,
@@ -119,7 +127,6 @@ export const likertState = (
   respondentId: RESPONDENT,
   status,
   currentQuestionCode: status === 'in_progress' ? 'm1' : null,
-  draftAnswers: {},
   answers: [],
   questionPool: likertPool(),
   ownerInfo: { context: 'module_completed', subjectId: OTHER_USER },

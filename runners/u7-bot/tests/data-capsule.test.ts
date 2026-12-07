@@ -4,14 +4,14 @@ import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ConsoleLogger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import { type BridgePerson, BridgeWorld } from './helpers/bridge-world';
+import { type BotPerson, BotWorld } from './helpers/bot-world';
 import { DataCapsule } from './helpers/data-capsule';
 import { createTestApp, type TestApp } from './helpers/test-app';
 import { waitUntil } from './helpers/wait-until';
 
-// Капсула данных: записи релиза 0.5.0 читаются текущим кодом, диалог
-// продолжается. Утверждения не меняются при переездах; капсулу не
-// перегенерировать (README).
+// Капсула данных: записи релиза 0.5.0 читаются текущим кодом, беседа
+// продолжается; файлы сессий прежнего механизма лежат рядом и не мешают.
+// Капсулу не перегенерировать (README).
 
 const CAPSULE = join(import.meta.dir, 'fixtures', 'data-capsule');
 const DB = join(CAPSULE, 'db');
@@ -19,7 +19,7 @@ const OPLOG_SCRIPT = join(import.meta.dir, '../../../scripts/oplog.ts');
 
 /** Гость: беседа школы открыта на отзывах (1/3). */
 const SCHOOL_TG = 1001;
-/** Кандидат: старый механизм на карточке курса «Основы программирования». */
+/** Кандидат: в истории чата карточка курса прежнего механизма и его сессия в `db/bot`. */
 const LEGACY_TG = 1002;
 const JOB = 'inactivitySweep';
 /** Прогон Job в капсуле: 2026-11-25 18:59:59.990 UTC. */
@@ -27,15 +27,17 @@ const CAPSULE_JOB_RUN = Date.UTC(2026, 10, 25, 18, 59, 59, 990);
 /** Сутки спустя после 19:00: запуск 2026-11-26 упущен. */
 const AFTER_MISSED_RUN = Date.UTC(2026, 10, 26, 20);
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
+const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
+const STALE = 'Кнопка устарела.';
 
-const lineOf = (person: BridgePerson, messageId: number) =>
+const lineOf = (person: BotPerson, messageId: number) =>
   person.lines().find((line) => line.message_id === messageId);
 
-describe('Капсула 0.5.0: беседа школы и сессия старого механизма продолжаются', () => {
-  let world: BridgeWorld;
+describe('Капсула 0.5.0: беседа школы продолжается, кнопки прежнего механизма устарели', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('data-capsule');
+    world = await BotWorld.create('data-capsule');
     world = await DataCapsule.at(CAPSULE).mount(world);
   });
 
@@ -64,13 +66,12 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     expect(school.last().text).toContain('Отзывы о школе · 2/3');
   });
 
-  test('«Назад» на отзывах из капсулы — хаб школы, путь старой сессии — якорь моста', async () => {
+  test('«Назад» на отзывах из капсулы — хаб школы', async () => {
     const school = world.person(SCHOOL_TG);
 
     await school.press('Назад');
 
     expect(school.last().text).toContain(HUB_TITLE);
-    expect(world.dialogOf(SCHOOL_TG)?.path).toBe('school/bridge');
   });
 
   test('текст при экране школы из капсулы — «Выбери вариант.» беседы', async () => {
@@ -81,18 +82,20 @@ describe('Капсула 0.5.0: беседа школы и сессия стар
     expect(school.last().text).toBe('Выбери вариант.');
   });
 
-  test('«1. Синтаксис» карточки курса из капсулы — каталог беседы с начала, путь — якорь курсов: штамп и shortId прошлой жизни приняты', async () => {
+  // Сообщение и сессия прежнего механизма пережили выкладку: кнопка со старым
+  // кодом и штампом — не переход «к ближайшему экрану», а «Кнопка устарела.»
+  // и меню; сообщение остаётся как было.
+  test('«1. Синтаксис» карточки курса из капсулы — «Кнопка устарела.» и меню беседы; карточка не тронута', async () => {
     const legacy = world.person(LEGACY_TG);
-    expect(world.dialogOf(LEGACY_TG)).toEqual({
-      path: 'course/course-catalog',
-      seq: 2,
-    });
+    const card = legacy.last();
+    expect(card.text).toContain('Курс 1/');
 
     await legacy.press('1. Синтаксис');
 
-    expect(world.lastAnswer()).toBeUndefined();
-    expect(legacy.last().text).toContain('Курс 1/');
-    expect(world.dialogOf(LEGACY_TG)?.path).toBe('course/bridge');
+    expect(world.lastAnswer()).toBe(STALE);
+    expect(legacy.last().message_id).not.toBe(card.message_id);
+    expect(legacy.last().text).toContain(MENU_HINT);
+    expect(lineOf(legacy, card.message_id)).toEqual(card);
   });
 });
 

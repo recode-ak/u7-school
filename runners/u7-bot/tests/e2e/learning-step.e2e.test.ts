@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Прохождение шага на настоящей сборке: студент Андрей (поток 2, один
 // выданный шаг) читает программу — текущий шаг кнопкой корня, с навигацией и
@@ -28,7 +28,7 @@ const NUMBERED = /^\d+\. /;
 const FIRST_STEP_BODY = 'рекомендуется объявлять переменные через const';
 const SECOND_STEP_BODY = 'Язык JavaScript имеет динамическую типизацию';
 
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
@@ -36,7 +36,7 @@ const labelsOfLast = (person: BridgePerson) =>
 
 /** Нажать первую кнопку последнего сообщения, чья подпись подходит под шаблон. */
 async function pressMatching(
-  person: BridgePerson,
+  person: BotPerson,
   pattern: RegExp,
 ): Promise<void> {
   const label = labelsOfLast(person).find((text) => pattern.test(text));
@@ -48,11 +48,11 @@ async function pressMatching(
   await person.press(label);
 }
 
-describe('E2E: прохождение шага на мосте', () => {
-  let world: BridgeWorld;
+describe('E2E: прохождение шага', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('learning-step-e2e');
+    world = await BotWorld.create('learning-step-e2e');
   });
 
   afterEach(async () => {
@@ -60,7 +60,7 @@ describe('E2E: прохождение шага на мосте', () => {
   });
 
   /** Человек открывает программу потока 2 с карточки потока. */
-  async function openProgram(tg: number): Promise<BridgePerson> {
+  async function openProgram(tg: number): Promise<BotPerson> {
     const person = world.person(tg);
     await person.say('/start');
     await person.press('🏫 Школа');
@@ -71,7 +71,7 @@ describe('E2E: прохождение шага на мосте', () => {
   }
 
   /** Человек начинает занятие из хаба: меню → «🎓 Моя учёба» → «Начать занятие». */
-  async function startSession(tg: number): Promise<BridgePerson> {
+  async function startSession(tg: number): Promise<BotPerson> {
     const person = world.person(tg);
     await person.say('/start');
     await person.press(STUDY);

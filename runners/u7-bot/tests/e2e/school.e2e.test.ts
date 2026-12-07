@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Сквозной путь школы на боевой сборке моста: меню беседы → хаб →
+// Сквозной путь школы на боевой сборке бота: меню беседы → хаб →
 // отзывы → листание → каталог потоков беседы → хаб → главное меню беседы. Экраны и ветки
 // школы покрывают `runners/u7-bot/src/ui/open-school-bot-screens.test.ts` и снимки; здесь —
-// проводка домена и фикстур мира до экрана и переходы между механизмами.
+// проводка домена и фикстур мира до экрана.
 
 const GUEST_TG = 1001;
 
@@ -57,15 +57,15 @@ const WORLD_WITH_UNKNOWN_NAMES: WorldDefinition = {
   ],
 };
 
-describe('E2E: школа на мосте перехода', () => {
-  let world: BridgeWorld;
+describe('E2E: школа', () => {
+  let world: BotWorld;
 
   afterEach(async () => {
     await world.cleanup();
   });
 
   test('сквозной: меню → хаб → отзывы → листание → каталог потоков → хаб → главное меню', async () => {
-    world = await BridgeWorld.create('school-e2e');
+    world = await BotWorld.create('school-e2e');
     const guest = world.person(GUEST_TG);
 
     await guest.say('/start');
@@ -106,11 +106,10 @@ describe('E2E: школа на мосте перехода', () => {
     expect(guest.last().text).toContain(
       'Здесь — школа, курсы и учёба. Выбери раздел.',
     );
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
   test('хаб → Сообщество → Назад — возврат в хаб', async () => {
-    world = await BridgeWorld.create('school-community-e2e');
+    world = await BotWorld.create('school-community-e2e');
     const guest = world.person(GUEST_TG);
     await guest.say('/start');
     await guest.press('🏫 Школа');
@@ -136,8 +135,8 @@ describe('E2E: школа на мосте перехода', () => {
     ).toBe(true);
   });
 
-  test('P1-18: у школы нет отзывов — заглушка с кнопкой «Назад»', async () => {
-    world = await BridgeWorld.create('school-empty-e2e', {
+  test('у школы нет отзывов — заглушка с кнопкой «Назад»', async () => {
+    world = await BotWorld.create('school-empty-e2e', {
       world: WORLD_WITHOUT_REVIEWS,
     });
     const guest = world.person(GUEST_TG);
@@ -156,8 +155,8 @@ describe('E2E: школа на мосте перехода', () => {
     ).toBe(true);
   });
 
-  test('P1-19: имя ментора и автора не нашлось — подставляется «неизвестно»', async () => {
-    world = await BridgeWorld.create('school-unknown-names-e2e', {
+  test('имя ментора и автора не нашлось — подставляется «неизвестно»', async () => {
+    world = await BotWorld.create('school-unknown-names-e2e', {
       world: WORLD_WITH_UNKNOWN_NAMES,
     });
     const guest = world.person(GUEST_TG);

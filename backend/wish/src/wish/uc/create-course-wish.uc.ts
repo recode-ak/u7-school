@@ -96,6 +96,7 @@ export class CreateCourseWishUc extends UseCaseFromDef<
     uow.register(wish, this.resolve.wishes);
     const questionnaire = wish.questionnaire();
 
+    let questionnaireId: string | undefined;
     if (questionnaire) {
       const started = await this.call(
         StartQuestionnaireUcDef,
@@ -104,7 +105,12 @@ export class CreateCourseWishUc extends UseCaseFromDef<
         trace,
       );
       if (!started.ok) return started;
+      questionnaireId = started.value.questionnaireId;
     }
-    return ok({ outcome: wish.outcome() });
+    return ok(
+      questionnaireId === undefined
+        ? { outcome: wish.outcome() }
+        : { outcome: wish.outcome(), questionnaireId },
+    );
   }
 }

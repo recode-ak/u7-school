@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { CourseErrors, GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import {
+  GetQuestionnairesByUserUcDef,
+  type QuestionnaireView,
+} from '@u7-scl/domain/questionnaire/contract';
+import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
   ListUserWishesUcDef,
@@ -25,17 +29,48 @@ import {
 } from '../courses-wishes.test-kit';
 
 // Код экрана желания курса: состояние и признаки доступности — по активному
-// желанию субъекта на курс, исходы UC — перечитывание (`stayed`), гонки
-// `WISH_ALREADY_EXISTS` и `WISH_NOT_FOUND` перехвачены. Правила выбора
-// желания — тесты DQS домена.
+// желанию субъекта на курс, исходы UC — перечитывание (`stayed`) или переход
+// на анкету по её id, гонки `WISH_ALREADY_EXISTS` и `WISH_NOT_FOUND`
+// перехвачены. «Продолжить анкету» берёт id из чтения открытых анкет курса.
+// Правила выбора желания — тесты DQS домена.
 
 const trace = requestTrace('r-act');
 
-/** Курс отвечает, желания — по `wishes` (его правят действия: перечитывание видит). */
-const kitOf = (wishes: WishState[] = []) => {
+/** Анкета, запущенная желанием на курс. */
+const QUESTIONNAIRE_ID = '3f6c9a1e-5b24-4d7a-9c80-e1d2b3a4f5c6';
+
+/** Открытая стандартная анкета пользователя по курсу — как её отдаёт `getQuestionnairesByUser`. */
+const openQuestionnaire = (): QuestionnaireView => ({
+  kind: 'standard',
+  uuid: QUESTIONNAIRE_ID,
+  respondentId: USER,
+  status: 'in_progress',
+  currentQuestionCode: 'q1',
+  answers: [],
+  questionPool: {
+    questions: [
+      { question: 'Любишь JavaScript?', questionCode: 'q1', type: 'text' },
+    ],
+  },
+  ownerInfo: { courseId: COURSE_ID },
+  completedAt: null,
+  createdAt: Date.UTC(2026, 7, 26, 10),
+  updatedAt: Date.UTC(2026, 7, 26, 10),
+  version: 0,
+});
+
+/**
+ * Курс отвечает, желания — по `wishes` (его правят действия: перечитывание
+ * видит), открытые анкеты — по `questionnaires`.
+ */
+const kitOf = (
+  wishes: WishState[] = [],
+  questionnaires: QuestionnaireView[] = [],
+) => {
   const kit = new RuntimeKit(CoursesTestSet.codes());
   serveCourse(kit);
   serveWishes(kit, wishes);
+  kit.ucs.answer(GetQuestionnairesByUserUcDef, ok(questionnaires));
   return kit;
 };
 
@@ -87,8 +122,9 @@ describe('желание курса — открытие', () => {
     expect(actionNames(screen)).toEqual(['cancel']);
   });
 
-  test('pending — отменить нельзя; доступно «Продолжить анкету»', async () => {
-    const screen = await openWish(kitOf([course('pending')]));
+  test('pending с открытой анкетой — отменить нельзя; доступно «Продолжить анкету», id анкеты в данных', async () => {
+    const kit = kitOf([course('pending')], [openQuestionnaire()]);
+    const screen = await openWish(kit);
 
     expect(screen.view().data).toEqual({
       title: COURSE_TITLE,
@@ -96,8 +132,61 @@ describe('желание курса — открытие', () => {
       canWant: false,
       canResume: true,
       canCancel: false,
+      questionnaireId: QUESTIONNAIRE_ID,
     });
     expect(actionNames(screen)).toEqual(['questionnaire']);
+  });
+
+  test('pending: анкеты читаются по пользователю, курсу, виду standard и статусу in_progress', async () => {
+    const kit = kitOf([course('pending')], [openQuestionnaire()]);
+
+    await openWish(kit);
+
+    expect(
+      callsOf(kit, 'getQuestionnairesByUser').map((call) => call.input),
+    ).toEqual([
+      {
+        userId: USER,
+        courseId: COURSE_ID,
+        kind: 'standard',
+        status: 'in_progress',
+      },
+    ]);
+  });
+
+  test('не pending — анкеты не читаются', async () => {
+    for (const status of ['expressed', 'confirmed'] as const) {
+      const kit = kitOf([course(status)]);
+
+      await openWish(kit);
+
+      expect(callsOf(kit, 'getQuestionnairesByUser')).toEqual([]);
+    }
+  });
+
+  test('pending без открытой анкеты — «Продолжить анкету» скрыто, экран открыт', async () => {
+    const screen = await openWish(kitOf([course('pending')]));
+
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({ wish: 'pending' });
+    expect(screen.view().data).not.toHaveProperty('questionnaireId');
+    expect(actionNames(screen)).toEqual([]);
+  });
+
+  test('pending, отказ чтения анкет — экран не закрыт, «Продолжить анкету» скрыто', async () => {
+    const kit = kitOf([course('pending')]);
+    kit.ucs.answer(
+      GetQuestionnairesByUserUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await openWish(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({ wish: 'pending' });
+    expect(actionNames(screen)).toEqual([]);
   });
 
   test('confirmed — можно отменить', async () => {
@@ -167,7 +256,7 @@ describe('желание курса — отказ чтения желаний',
 });
 
 describe('желание курса — «Хочу»', () => {
-  test('createCourseWish с курсом, перечитывание: stayed, wish expressed', async () => {
+  test('курс без анкеты: createCourseWish с курсом, перечитывание — остаётся на экране, wish expressed', async () => {
     const wishes: WishState[] = [];
     const kit = kitOf(wishes);
     kit.ucs.answer(CreateCourseWishUcDef, () => {
@@ -183,6 +272,25 @@ describe('желание курса — «Хочу»', () => {
       { courseId: COURSE_ID },
     ]);
     expect(screen.view().data).toMatchObject({ wish: 'expressed' });
+  });
+
+  test('курс с анкетой: «Хочу» ведёт на «Приглашение» анкеты по её id', async () => {
+    const kit = kitOf();
+    kit.ucs.answer(
+      CreateCourseWishUcDef,
+      ok({ outcome: 'questionnaire', questionnaireId: QUESTIONNAIRE_ID }),
+    );
+    const screen = await openWish(kit);
+
+    const outcome = await screen.act({ action: 'want', revision: 1, trace });
+
+    expect(outcome).toEqual({
+      kind: 'moved',
+      address: {
+        screen: expect.stringMatching(/\/questionnaire$/),
+        params: { questionnaireId: QUESTIONNAIRE_ID, intro: true },
+      },
+    });
   });
 
   test('гонка WISH_ALREADY_EXISTS перехвачена — stayed, существующее желание, без отказа', async () => {
@@ -210,8 +318,10 @@ describe('желание курса — «Хочу»', () => {
 });
 
 describe('желание курса — «Продолжить анкету»', () => {
-  test('pending — exited с выходом questionnaire и курсом', async () => {
-    const screen = await openWish(kitOf([course('pending')]));
+  test('pending — переход на «Вопрос» по id анкеты из чтения, без приглашения', async () => {
+    const screen = await openWish(
+      kitOf([course('pending')], [openQuestionnaire()]),
+    );
 
     const outcome = await screen.act({
       action: 'questionnaire',
@@ -220,9 +330,11 @@ describe('желание курса — «Продолжить анкету»', 
     });
 
     expect(outcome).toEqual({
-      kind: 'exited',
-      exit: 'questionnaire',
-      data: { courseId: COURSE_ID },
+      kind: 'moved',
+      address: {
+        screen: expect.stringMatching(/\/questionnaire$/),
+        params: { questionnaireId: QUESTIONNAIRE_ID },
+      },
     });
   });
 });

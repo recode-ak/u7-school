@@ -22,8 +22,8 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import {
   AbandonUcDef,
+  AnswerUcDef,
   GetQuestionnairesByUserUcDef,
-  HandleActionUcDef,
   QuestionnaireModuleDef,
   type QuestionnairePool,
   StartQuestionnaireUcDef,
@@ -507,17 +507,17 @@ describe('U7App: события студента доходят до ER DMG-мо
     tmp.dispose();
   });
 
-  test('enrollStudent, createStream, startQuestionnaire, handleAction/abandon → fulfillWish, inviteWishers, confirmWish, abandonWish', async () => {
+  test('enrollStudent, createStream, startQuestionnaire, answer/abandon → fulfillWish, inviteWishers, confirmWish, abandonWish', async () => {
     const streamId = await createStream(bundle);
     await enroll(bundle, streamId, RESPONDENT);
 
     const completed = await startQuestionnaire(bundle, RESPONDENT);
     const answered = await bundle.apiApp.dispatch(
       QuestionnaireModuleDef,
-      HandleActionUcDef.command({
+      AnswerUcDef.command({
         questionnaireId: completed,
-        type: 'callback',
-        value: 'yes',
+        questionCode: 'q1',
+        answer: 'yes',
       }),
       new UserCaller({ ...ACTOR, uuid: RESPONDENT }),
       testTrace(),

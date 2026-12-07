@@ -38,6 +38,13 @@ export class UiChatPerson {
     return this.world.api.chat(this.chat);
   }
 
+  /** Последнее сообщение чата. */
+  last(): BotChatLine {
+    const line = this.lines().at(-1);
+    if (line === undefined) throw new Error('чат пуст');
+    return line;
+  }
+
   /** Живое место — последнее сообщение с нажимаемой кнопкой. */
   place(): BotChatLine {
     const line = this.lines().findLast((l) =>
@@ -56,7 +63,7 @@ export class UiChatPerson {
 
   /**
    * Нажатие кнопки `label` в последнем сообщении чата, где она нажимаема
-   * (как `BridgePerson.press`): к одному событию могут прийти несколько
+   * (как `BotPerson.press`): к одному событию могут прийти несколько
    * сообщений с кнопками, порядок их доставки не гарантирован. Возвращает
    * сообщение нажатия.
    */
@@ -103,7 +110,8 @@ export class UiChatWorld {
   readonly api = new MemoryBotApi();
   readonly logger = new MemoryLogger();
   readonly observer = new MemoryUiObserver();
-  private readonly updates = new TestUpdates();
+  /** Построитель апдейтов мира: `update_id` общий, растёт с каждым. */
+  readonly updates = new TestUpdates();
   private readonly bot: OpenSchoolBot;
   private requests = 0;
   private epochs = 0;
@@ -154,6 +162,12 @@ export class UiChatWorld {
     messageId: number,
   ): Promise<void> {
     await this.bot.receive(this.updates.press(chat, data, messageId));
+    await this.bot.settled();
+  }
+
+  /** Сырой апдейт узлу бота и всё, что беседы приняли: нестандартные нажатия, повтор `update_id`. */
+  async receive(update: unknown): Promise<void> {
+    await this.bot.receive(update);
     await this.bot.settled();
   }
 

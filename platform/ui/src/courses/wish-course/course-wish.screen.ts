@@ -1,4 +1,5 @@
 import { GetCourseUcDef } from '@u7-scl/domain/course/contract';
+import { GetQuestionnairesByUserUcDef } from '@u7-scl/domain/questionnaire/contract';
 import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
@@ -6,8 +7,9 @@ import {
   WishErrors,
   WishEvents,
 } from '@u7-scl/domain/wish/contract';
-import { ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { QuestionnaireScreenDef } from '../../questionnaire/fill-questionnaire/questionnaire.screen';
 import { WishScreenFields, WishTargetId } from '../shared/wish-data';
 
 const COURSE_ID = '0b9d3a52-6f0e-4c1c-9d58-2f4f0e1a7a01';
@@ -27,19 +29,35 @@ export const CourseWishScreenDef = ScreenDef.define({
   params: v.strictObject({
     courseId: WishTargetId('Курс'),
   }),
-  reads: [GetCourseUcDef, ListUserWishesUcDef],
-  data: v.object(WishScreenFields),
+  reads: [GetCourseUcDef, ListUserWishesUcDef, GetQuestionnairesByUserUcDef],
+  data: v.object({
+    ...WishScreenFields,
+    questionnaireId: v.optional(
+      v.pipe(
+        v.string(),
+        v.uuid(),
+        v.description('Открытая анкета желания; нет — продолжать нечего'),
+      ),
+    ),
+  }),
   actions: {
     want: {
       label: '🎓 Хочу пройти курс',
-      description: 'Фиксирует желание пройти курс; без активного желания.',
+      description:
+        'Фиксирует желание пройти курс без активного желания; с анкетой открывает её приглашение.',
       hint: 'Мы напишем, когда откроется набор',
       uc: CreateCourseWishUcDef,
+      to: (): readonly AnyScreenDef[] => [
+        QuestionnaireScreenDef,
+        CourseWishScreenDef,
+      ],
     },
     questionnaire: {
       label: '▶️ Продолжить анкету',
-      description: 'Выход к анкете курса; желание ждёт анкету.',
+      description:
+        'Открывает текущий вопрос открытой анкеты курса; желание ждёт анкету.',
       hint: 'Заверши анкету — и желание закрепится',
+      to: (): readonly AnyScreenDef[] => [QuestionnaireScreenDef],
     },
     cancel: {
       label: '🗑️ Отменить желание',
@@ -60,15 +78,6 @@ export const CourseWishScreenDef = ScreenDef.define({
     },
   ],
   catches: [WishErrors.ALREADY_EXISTS, WishErrors.NOT_FOUND],
-  exits: {
-    questionnaire: {
-      label: 'К анкете',
-      description: 'Человек пошёл заполнять анкету курса.',
-      data: v.object({
-        courseId: WishTargetId('Курс'),
-      }),
-    },
-  },
   examples: {
     none: {
       label: 'Желания нет',
@@ -96,7 +105,7 @@ export const CourseWishScreenDef = ScreenDef.define({
     },
     pending: {
       label: 'Ждёт анкету',
-      description: 'Анкета пришла отдельным сообщением — доступно продолжение.',
+      description: 'Анкета ждёт ответов — доступно продолжение.',
       params: { courseId: COURSE_ID },
       data: {
         title: TITLE,
@@ -104,6 +113,7 @@ export const CourseWishScreenDef = ScreenDef.define({
         canWant: false,
         canResume: true,
         canCancel: false,
+        questionnaireId: '3f6c9a1e-5b24-4d7a-9c80-e1d2b3a4f5c6',
       },
     },
     confirmed: {

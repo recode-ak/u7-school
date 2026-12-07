@@ -1,12 +1,9 @@
 import type { Context } from 'grammy';
 
-// Единый тип сессии старого механизма UI (владелец — BotTransport, не Grammy)
-export type { BotSession } from './legacy-ui';
-
 /**
  * Контекст Grammy-бота.
  *
- * Grammy-session удалены: сессиями BotSession владеет транспорт
- * (контракт «Диалог и Экран») — ctx.session никем не читается.
+ * Grammy-session удалены: `ctx.session` никем не читается, а состояние
+ * беседы живёт в снимке `dmg-ui`.
  */
 export type BotContext = Context;

@@ -20,13 +20,13 @@
 
 ---
 
-- [?] **Кандидат: модуль «Мой профиль» — «Отзывы мне» (S08) и экраны о себе**
-*Заготовка: [./roadmap/my-profile.md](./roadmap/my-profile.md)*
+- [?] **Кандидат: аудит тестов u7-school по принципу «польза на тест» (T-DEBT-15): e2e раннера бота, два мира тестов, UC против Policy и Ar**
+*Заготовка: [./roadmap/test-audit.md](./roadmap/test-audit.md)*
 
 ---
 
-- [~] **Track: Анкета заново — домен (одна команда «ответить»), модуль UI `questionnaire` на `dmg-ui`, одно сообщение после «Хочу», снятие `legacy-ui` и моста; ветка `questionnaire-redesign`**
-*Link: [./tracks/questionnaire-redesign_20261207/](./tracks/questionnaire-redesign_20261207/)*
+- [?] **Кандидат: модуль «Мой профиль» — «Отзывы мне» (S08) и экраны о себе**
+*Заготовка: [./roadmap/my-profile.md](./roadmap/my-profile.md)*
 
 ---
 

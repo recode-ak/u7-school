@@ -27,14 +27,16 @@ export const QuestionnaireErrors = ErrorDef.define('QUESTIONNAIRE', {
     label: 'Анкета не активна',
     description: 'Прервать можно только приглашённую или заполняемую анкету.',
   },
-  CHOICE_EXPECTED: {
+  INVALID_ANSWER: {
     kind: 'validation',
-    label: 'Ожидался ответ с выбором (нажатием кнопки)',
-    description: 'Свободный текст не принимается на вопросе с выбором.',
+    label: 'Ответ не подходит к вопросу',
+    description:
+      'Код не из вариантов, пустой выбор, пустой текст или не тот вид ответа.',
   },
-  EMPTY_ANSWER_CODE: {
-    kind: 'validation',
-    label: 'Код ответа не может быть пустым',
-    description: 'Callback без кода ответа не принимается.',
+  QUESTION_NOT_CURRENT: {
+    kind: 'conflict',
+    label: 'Вопрос не текущий',
+    description:
+      'Отвечать можно только на текущий вопрос: ответ на закрытый или чужой не записывается.',
   },
 });

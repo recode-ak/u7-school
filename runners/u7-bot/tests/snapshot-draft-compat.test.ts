@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { type BridgePerson, BridgeWorld } from './helpers/bridge-world';
+import { type BotPerson, BotWorld } from './helpers/bot-world';
 import { DataCapsule } from './helpers/data-capsule';
 
 // Приёмка миграции снимков бесед на сборке беседы школы: `FileConversationStore`
@@ -27,14 +27,14 @@ const OLD_DRAFT = {
   address: { screen: 'openSchoolUi/streams/streamEnroll', params: {} },
 };
 
-const mentions = (person: BridgePerson, phrase: string): number =>
+const mentions = (person: BotPerson, phrase: string): number =>
   person.lines().filter((line) => line.text.includes(phrase)).length;
 
-describe('Р-20: снимок версии 1 с черновиком — «Ввод прервался — начни заново.»', () => {
-  let world: BridgeWorld;
+describe('снимок версии 1 с черновиком — «Ввод прервался — начни заново.»', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('snapshot-draft-compat');
+    world = await BotWorld.create('snapshot-draft-compat');
     world = await DataCapsule.at(CAPSULE).mount(
       world,
       async (conversations) => {

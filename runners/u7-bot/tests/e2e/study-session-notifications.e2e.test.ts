@@ -7,7 +7,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld, buttonData } from '../helpers/bridge-world';
+import { BotWorld, buttonData } from '../helpers/bot-world';
 import { startSession } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
@@ -41,12 +41,12 @@ const RETURN_REPLY =
 const labelsOf = (line: BotChatLine) =>
   line.keyboard.flat().map((button) => button.text);
 
-describe('E2E: уведомления занятия (BridgeWorld, часы мира)', () => {
-  let world: BridgeWorld;
+describe('E2E: уведомления занятия (BotWorld, часы мира)', () => {
+  let world: BotWorld;
   let startedAt: number;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('study-session-notifications-e2e', {
+    world = await BotWorld.create('study-session-notifications-e2e', {
       clock: {},
     });
     startedAt = clock().now();

@@ -1,53 +1,58 @@
 # U7 Bot — Telegram-бот школы
 
-Telegram-бот платформы u7-school на grammy. Работает на контракте
-**«Диалог и Экран»** (см. [bot-architecture.md](../../conductor/architecture/ui/bot-architecture.md)
-и [bot-ui-concept.md](../../conductor/guides/bot-ui-concept.md)):
-Grammy-слой — тонкий адаптер апдейтов, состоянием диалогов владеет `BotTransport`,
-сценарии отвечают `DialogResponse`, транспорт исполняет его по рендер-политике (bot-architecture §3.3).
+Telegram-бот платформы u7-school на grammy. Экраны, беседа и тексты —
+пакет `dmg-ui` (см. `node_modules/dmg-ui/llms.txt`):
+Grammy-слой — тонкий адаптер апдейтов, беседу, экраны и тексты собирает
+`dmg-ui`, домен вызывается экранами через UC.
 
 ## Структура
 
 ```
 runners/u7-bot/
   src/
-    main.ts                       # Точка входа: config → U7AppEnv → U7App (@u7-scl/assembly) → UiApp → BotTransport → jobs
-    bot.ts                        # createBot(token) — Grammy-бот без сессий (диалогами владеет транспорт)
-    context.ts                    # BotContext = Context (реэкспорт BotSession из legacy-ui)
+    main.ts                       # Точка входа: config → U7App → OpenSchoolBot → UpdateDispatcher → бот
+    bot.ts                        # createBot(token) — Grammy-бот без сессий
+    context.ts                    # BotContext = Context
     config.ts                     # BotConfig (токены, группа школы, админы)
-    create-ui-app.ts              # Фабрика U7BotUiApp (контроллеры + actorResolver + transport)
-    core/
-      u7-bot-controller.ts        # U7BotController — базовый контроллер (префиксация кодов)
-      u7-bot-ui-story.ts          # U7BotUiStory — базовая стори (контракт команд ФР-4)
-      u7-bot-app-meta.ts          # UI-типы бота: U7BotActor, U7BotUiAppResolve (над School, U7CallerResolver сборки)
-      ui-app.ts                   # U7BotUiApp — специализация BotUiApp: /help, /cancel, коды app:* → меню беседы через мост
-      visitor-id.ts               # Идентификатор посетителя
-      dispatch-uc.ts              # Вызов UC из стори
-    controllers/
-      questionnaire/              # Анкета: invite/fill стори, render
-      shared/
-        routes.ts                 # Канонические кросс-контроллерные маршруты
-        buttons.ts                # Готовые кнопки (buttons.mainMenu и др.)
+    ui/                           # Оболочка канала dmg-ui (D-OS-7): не выходит за свой каталог
+      open-school-bot.ts          # OpenSchoolBot — беседа dmg-ui: приём апдейтов, меню команд, тексты
+      open-school-bot.types.ts    # типы сборки беседы и её портов
+      open-school-bot.const.ts    # точки входа, зарезервированные команды, каталоги данных, тексты
+      open-school-bot.graph.ts    # вход графа: точки входа и экраны беседы
+      update-dispatcher.ts        # UpdateDispatcher — единственная дверь апдейтов (очередь чата → dev → /log_level → беседа)
+      update-keys.ts              # UpdateKeys — ключ очереди и признак личного апдейта
+      chat-queues.ts              # ChatQueues — порядок апдейтов одного чата
+      stale-buttons.ts            # StaleButtons — заглушка кнопок прошлых версий: ответ и вход /start
+      telegram-guests.ts          # TelegramGuests — регистрация гостя до приёма апдейта
+      open-school-communities.ts  # сообщество школы и студенческая группа: события групп
+      group-community.ts          # привязка группы школы к сообществу
+      group-stream-topics.ts      # темы потоков в группе
+      telegram-people.ts          # человек Telegram по апдейту
+      file-conversation-store.ts  # снимки бесед (DB_DIR/conversations)
+      file-link-store.ts          # ссылки на экраны (DB_DIR/links)
+      grammy-bot-api.ts           # порт BotApi поверх grammy
+      logged-ui-observer.ts       # логи наблюдателя UI без данных человека
+      repeat-signals.ts           # отсев повторов входов беседы
+      open-school-bot-views.ts    # представления школы для беседы
     infra/
-      bot-transport.ts            # BotTransport — сессии, штампы, сжатие UUID, рендер §3.3, notify/invite, execute, messenger-events
-      short-id.ts                 # Сжатие UUID ↔ короткие id для callback_data
-      log-level-command.ts        # LogLevelCommand — /log_level (админы, личный чат), до диспетчера
+      log-level-command.ts        # LogLevelCommand — /log_level (админы, личный чат)
       bot-command-menu.ts         # BotCommandMenu — clear(): снимает область default меню команд
-      logger/                     # TelegramLogger
+      telegram-webhook.ts         # вебхук grammy (прод)
+      start-guard.ts              # сторож старта: единственный экземпляр бота
+      telegram-group-setup.ts     # настройка группы школы
+      logger/                     # TelegramLogger, FileLogger, CompositeLogger
     shared/
-      app-codes.ts                # Якоря диалогов приложения (app:main-menu, app/invite, ...)
-      markdown.ts                 # MdText, md/mdRaw, escapeMarkdown (D-OS-5)
-      markdown-validator.ts       # Валидатор MarkdownV2
-    legacy-ui/                    # Старый механизм UI контроллеров: BotController, BotUiStory, сессии (D-OS-5, C-DEBT-58)
-    ui/                           # Оболочка канала dmg-ui: приложение UI, точки входа, сборки реестров, вход графа, TelegramGuests (регистрация гостя) (D-OS-7)
-    bridge/                       # Мост: диспетчер, UpdateRoutes (чей апдейт) и мост-контроллеры school, course, peer-review, stream, learning, mentor (C-DEBT-58)
+      markdown.ts                 # safeConvert: Markdown → Telegram MarkdownV2 (рассылка уроков)
+      markdown-validator.ts       # валидатор MarkdownV2 — оракул тестов safeConvert
   scripts/                        # dev-persona, seed-fixtures, world-check/list — инструменты фикстурного мира
   tests/
     helpers/
-      test-app.ts                 # createTestApp() — мир бота над TestU7App (@u7-scl/assembly/testing, D-OS-6)
-      test-bot-transport.ts       # TestBotTransport (обёртка реального BotTransport), RecordingBotApi
+      bot-world.ts                # BotWorld/BotPerson — боевая сборка на grammy с MemoryBotApi
+      ui-chat-world.ts            # UiChatWorld — беседа без grammy: апдейт входит в узел
+      test-app.ts                 # createTestApp() — мир бота над TestU7App (@u7-scl/assembly/testing)
       fixture-loader.ts           # copy-on-write фикстуры
-    fixtures/templates/           # Эталонные JSON-фикстуры
+    worlds/                       # декларативные миры фикстур
+    fixtures/data-capsule/        # Капсула данных релиза 0.5.0
     mentor/ wish/                 # Интеграционные тесты
     e2e/                          # Сквозные сценарии «пользователь жмёт кнопки»
 ```
@@ -55,29 +60,31 @@ runners/u7-bot/
 ## Поток данных
 
 ```
-Grammy → BotTransport (сессии, штампы, shortId, per-chat очередь)
-       → U7BotUiApp → Controller → Story → appApi (доменные UseCase)
-       ← DialogResponse ← ...       ← BotTransport рендерит по §3.3
+Telegram (polling / вебхук) → grammy → UpdateDispatcher
+  → ChatQueues (ключ чата) → панель dev (только личные) → /log_level → OpenSchoolBot.receive
+  → беседа dmg-ui → экран фронта → UC домена
 ```
 
-- **BotTransport** владеет `BotSession` (диалог + активный экран), ставит штампы
-  `:~<seq36>` в `callback_data`, сжимает UUID, сериализует апдейты per-chat очередью.
-  Превышение лимита Telegram (64 байта) — fail-fast, битая кнопка не уходит.
-- **U7BotUiApp** (только анкета) маршрутизирует команды (`/help`, `/cancel` — конвейер uiApp;
-  `/start` и меню — беседа `dmg-ui`, модуль `home`), кнопки и текстовый ввод — активным стори.
-- **Контроллер** префиксирует коды кнопок своих стори (`controller:story:action:...`).
+- **`UpdateDispatcher`** — единственный middleware бота: апдейт одного чата
+  обрабатывается по порядку, разные чаты друг друга не ждут. Команды панели dev
+  (`/persona`, `/clock`) отвечают в реальный чат и дальше не идут; автор личного
+  апдейта на стенде подменяется персоной.
+- **`OpenSchoolBot`** принимает апдейт беседой `dmg-ui`: разбор команд и нажатий —
+  `TelegramSignals` пакета, повтор доставки отсеивает снимок беседы (`SeenIds`).
+- **`StaleButtons`** отвечает на нажатие кнопки прошлых версий бота и заменяет
+  апдейт входом `/start`; данные кнопки не читаются и не логируются.
+- **Домен** вызывается экранами беседы через UC; раннер своего домена не держит.
 
 ## Соглашения
 
-- **Ответы стори** — только `DialogResponse`: `screen` / `finalize` / `notify` /
-  `awaitInput` / `release` / `delegate` / `pass`. Ошибки валидации — `errorNotify`.
-- **MarkdownV2:** тексты — `MdText`-литералы (`md` / `mdRaw` из `src/shared/markdown.ts`);
-  динамические вставки экранируются `escapeMarkdown`. Текст кнопок — всегда plain.
-- **Проактивы:** `notify` (без кнопок, вид-заголовок 🔔/ℹ️/⚠️); `invite` — временный
-  канал с кнопками (удаляется с tasks-system).
-- **Межмодульные вызовы:** через `this.appApi.execute()`.
-- **Кросс-стори ссылки:** `this.cbFor(storyName, action, ...args)` внутри контроллера;
-  кросс-контроллерные — адрес из `Routes` или готовая кнопка `buttons.mainMenu(text?)`.
+- **Тексты и разметка** — `TextBuilder`/`dmg-ui`: раннер не собирает `parse_mode`
+  сам. Из `shared/markdown.ts` живая одна `safeConvert` — ею пользуется рассылка
+  уроков (`scripts/distribute-lesson.ts`).
+- **Лог без данных:** ни telegramId, ни текстов сообщений, ни `callback_data`
+  (ERR-07).
+- **Канал `src/ui/`** не импортирует `../infra` и `../context` (D-OS-7,
+  `UiCodeScanner`): зависимости приходят портами через конструктор, сборка — в
+  `main.ts` и `BotWorld`. Сторож — `bun run arch:check`.
 
 ## Запуск
 
@@ -95,16 +102,14 @@ NODE_ENV=production bun run runners/u7-bot/src/main.ts
 
 ```bash
 # Все тесты бота
-bun test runners/u7-bot/
+bun test runners/u7-bot
 
 # Только конкретный файл
-bun test runners/u7-bot/tests/mentor/mentor.integration.test.ts
+bun test runners/u7-bot/tests/e2e/entry.e2e.test.ts
 ```
 
 ## Связанные документы
 
-- [Архитектура bot-level](../../conductor/architecture/ui/bot-architecture.md)
-- [BotController Styleguide](../../conductor/architecture/ui/bot-controller.md) — иерархия, API
-- [BotUiStory Styleguide](../../conductor/architecture/ui/bot-ui-story.md) — написание стори
-- [Тестирование бота](../../conductor/architecture/ui/bot-test.md) — уровни и правила
-- [UI Specs](./src/controllers/) — спецификации экранов по модулям
+- [Фронт проекта](../../conductor/architecture/frontend.md) — эталон, оболочка, запреты кода
+- [Устройство репозитория](../../conductor/architecture/layout.md) — пакеты по осям
+- `node_modules/dmg-ui/llms.txt` — вход документации беседы и каналов

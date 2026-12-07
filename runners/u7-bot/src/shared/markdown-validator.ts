@@ -2,11 +2,10 @@
  * Валидатор MarkdownV2 для Telegram — линейный сканер.
  *
  * Роли функций:
- * - `escapeMarkdown` (markdown.ts) — producer: экранирует спецсимволы перед сборкой текста.
  * - `validateMarkdownV2` — диагностика: возвращает список issues без исключений.
- * - `assertMarkdownV2Safe` / `assertDialogResponseMarkdownSafe` — fail-fast: бросают
- *   `MarkdownV2ValidationError` (issues + фрагмент текста) в тестах и в проде
- *   перед отправкой в Telegram.
+ *
+ * Потребитель — тесты `safeConvert` (`markdown.test.ts`): валидатор служит
+ * оракулом «выход конвертера — валидный MarkdownV2».
  *
  * Семантика Telegram (Bot API, MarkdownV2):
  *   - вне сущностей: любой символ с кодом 1–126 можно экранировать `\`;
@@ -210,47 +209,4 @@ export function validateMarkdownV2(text: string): MarkdownValidationResult {
   }
 
   return { valid: issues.length === 0, issues };
-}
-
-/**
- * Ошибка невалидного MarkdownV2-текста.
- *
- * Несёт список issues и фрагмент проблемного текста — достаточно для
- * диагностики по логам. Бросается fail-fast проверками
- * (`assertMarkdownV2Safe` / `assertDialogResponseMarkdownSafe`) как в тестах,
- * так и в продакшене (`executeResponses` → глобальный обработчик).
- */
-export class MarkdownV2ValidationError extends Error {
-  /** Список проблем валидации (символ + причина) */
-  readonly issues: MarkdownIssue[];
-
-  /** Фрагмент проблемного текста (первые символы) для диагностики */
-  readonly textSnippet: string;
-
-  constructor(issues: MarkdownIssue[], text: string, snippetLength = 200) {
-    const details = issues
-      .map(
-        (i) =>
-          `${i.reason === 'unescaped' ? 'неэкранированный' : 'непарный'} '${i.char}'`,
-      )
-      .join(', ');
-    super(
-      `MarkdownV2 validation failed (${issues.length} issue(s)): ${details}\nText: ${text.slice(0, snippetLength)}`,
-    );
-    this.name = 'MarkdownV2ValidationError';
-    this.issues = issues;
-    this.textSnippet = text.slice(0, snippetLength);
-  }
-}
-
-/**
- * Бросает `MarkdownV2ValidationError`, если MarkdownV2-текст содержит
- * неэкранированные символы или непарное форматирование.
- * Fail-fast: используется в тестах и в проде перед отправкой.
- */
-export function assertMarkdownV2Safe(text: string): void {
-  const result = validateMarkdownV2(text);
-  if (!result.valid) {
-    throw new MarkdownV2ValidationError(result.issues, text);
-  }
 }
