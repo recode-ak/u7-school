@@ -1,0 +1,8 @@
+{
+  "track_id": "questionnaire-redesign_20261207",
+  "type": "feature",
+  "status": "draft",
+  "created_at": "2026-12-07T09:56:14Z",
+  "updated_at": "2026-12-07T09:56:14Z",
+  "description": "Анкета заново (п. 16 очереди): домен (одна команда «ответить», без черновика; Лайкерт переносится), модуль UI questionnaire на dmg-ui, одно сообщение после «Хочу», снятие legacy-ui и моста; долг C-DEBT-58, 41, 45, 70, T-DEBT-17, 19. Болванка: не зарегистрирован, держит только слияние main-menu-dmg-ui в main"
+}
