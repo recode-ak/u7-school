@@ -5,9 +5,12 @@ import { StepCardText } from '../shared/step-card-text';
 /**
  * Шаг занятия в беседе: тот же текст карточки, что у шага программы
  * (`StepCardText`), кнопки — занятия. Отказы «Выполнено» — своя причина
- * человеку, а не текст домена.
+ * человеку, а не текст домена. След — адрес шага (D-UI-52): после
+ * «Выполнено» следующий шаг приходит новым сообщением, пройденный остаётся
+ * в беседе с отметкой нажатого — студент видит историю шагов.
  */
 export const StudyStepView = ScreenPresenter.of(StudyStepScreenDef, {
+  history: 'address',
   render: ({ data }, kit) => {
     if (data === undefined) return kit.message(StudyStepScreenDef.label);
     if (data.step === undefined) {

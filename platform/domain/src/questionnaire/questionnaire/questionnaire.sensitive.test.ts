@@ -3,6 +3,7 @@ import { SensitiveMask } from 'dmg-core';
 import { QuestionnaireEvents } from './questionnaire.events';
 import { QuestionnaireState } from './questionnaire.state';
 import { AnswerUcDef } from './uc/answer.uc';
+import { GetRespondentViewUcDef } from './uc/get-respondent-view.uc';
 import { SendLikertInviteUcDef } from './uc/send-likert-invite.uc';
 import { StartQuestionnaireUcDef } from './uc/start-questionnaire.uc';
 
@@ -40,6 +41,12 @@ describe('questionnaire: места с персональными данными
 
   test('answer: вход answer', () => {
     expect(mask.isSensitive(AnswerUcDef.input, 'answer')).toBe(true);
+  });
+
+  test('getRespondentView: выход question.answer (прежний ответ респондента)', () => {
+    expect(
+      mask.isSensitive(GetRespondentViewUcDef.output, 'question.answer'),
+    ).toBe(true);
   });
 
   test('каждое событие анкеты: payload.ownerInfo', () => {

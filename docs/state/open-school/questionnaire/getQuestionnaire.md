@@ -158,6 +158,10 @@
           "minimum": 0,
           "description": "Когда отправлено приглашение продолжить анкету"
         },
+        "awaitingClarification": {
+          "const": true,
+          "description": "Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет"
+        },
         "completedAt": {
           "anyOf": [
             {
@@ -261,6 +265,10 @@
                               "type": "string",
                               "minLength": 1,
                               "description": "Код варианта ответа"
+                            },
+                            "withText": {
+                              "type": "boolean",
+                              "description": "Вариант требует уточнения: после выбора респондент по желанию пишет пояснение текстом"
                             }
                           },
                           "required": [
@@ -458,6 +466,10 @@
           "type": "integer",
           "minimum": 0,
           "description": "Когда отправлено приглашение продолжить анкету"
+        },
+        "awaitingClarification": {
+          "const": true,
+          "description": "Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет"
         },
         "completedAt": {
           "anyOf": [

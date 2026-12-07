@@ -1682,7 +1682,7 @@ describe('StudentAr.endSession', () => {
 });
 
 describe('StudentAr.tickSession', () => {
-  it('таймер 60 минут: тишина на 44-й, напоминания на 45-й и 55-й, закрытие timeout на 60-й', () => {
+  it('таймер 60 минут: тишина на 39-й, напоминания на 40-й и 50-й, закрытие timeout на 60-й', () => {
     const ar = restore('active', {
       steps: [completed(STEP_1, T0, LAST)],
       studySessions: [openSession(T0, { lastActionAt: LAST })],
@@ -1697,11 +1697,11 @@ describe('StudentAr.tickSession', () => {
     const reminder = (minutesLeft: number) =>
       ['stream.student.sessionReminder', { ...IDS, minutesLeft }] as const;
 
-    expect(tick(44)).toEqual([false, []]);
-    expect(tick(45)).toEqual([true, [reminder(15)]]);
+    expect(tick(39)).toEqual([false, []]);
+    expect(tick(40)).toEqual([true, [reminder(20)]]);
     expect(sessionsOf(ar)[0]?.remindersSent).toBe(1);
-    expect(tick(46)).toEqual([false, []]);
-    expect(tick(55)).toEqual([true, [reminder(5)]]);
+    expect(tick(41)).toEqual([false, []]);
+    expect(tick(50)).toEqual([true, [reminder(10)]]);
     expect(sessionsOf(ar)[0]?.remindersSent).toBe(2);
     expect(tick(60)).toEqual([
       true,
@@ -1729,9 +1729,9 @@ describe('StudentAr.tickSession', () => {
 
   it.each([
     // [минут без действий, напоминаний уже отправлено, минут до конца в событии, отправлено после]
-    [57, 0, 5, 2],
-    [57, 1, 5, 2],
-    [50, 1, undefined, 1],
+    [55, 0, 10, 2],
+    [55, 1, 10, 2],
+    [45, 1, undefined, 1],
     [58, 2, undefined, 2],
   ] as const)(
     'без действий %i мин, отправлено %i: событие {minutesLeft: %s}, отметка → %i (не больше одного события за прогон)',
@@ -1765,7 +1765,7 @@ describe('StudentAr.tickSession', () => {
     ]);
   });
 
-  it('пороги считаются от снимка idleMinutes занятия: 30 минут → напоминания на 15-й и 25-й, закрытие на 30-й', () => {
+  it('пороги считаются от снимка idleMinutes занятия: 30 минут → напоминания на 10-й и 20-й, закрытие на 30-й', () => {
     const ar = restore('active', {
       studySessions: [openSession(T0, { idleMinutes: 30 })],
     });
@@ -1777,9 +1777,9 @@ describe('StudentAr.tickSession', () => {
       ]);
     };
 
-    expect(names(14)).toEqual([]);
-    expect(names(15)).toEqual([['stream.student.sessionReminder', 15]]);
-    expect(names(25)).toEqual([['stream.student.sessionReminder', 5]]);
+    expect(names(9)).toEqual([]);
+    expect(names(10)).toEqual([['stream.student.sessionReminder', 20]]);
+    expect(names(20)).toEqual([['stream.student.sessionReminder', 10]]);
     expect(names(30)).toEqual([['stream.student.sessionTimedOut', undefined]]);
   });
 

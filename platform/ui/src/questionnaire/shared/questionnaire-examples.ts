@@ -1,3 +1,5 @@
+import type { RespondentQuestion } from '@u7-scl/domain/questionnaire/contract';
+
 /** Идентификаторы и тексты примеров экрана и уведомлений анкеты (вымышленные). */
 export const QUESTIONNAIRE_EXAMPLE_ID = '00000000-0000-4000-8000-0000000e0001';
 export const COURSE_EXAMPLE_ID = '00000000-0000-4000-8000-0000000e0002';
@@ -19,6 +21,23 @@ export const TOPIC_OPTIONS = [
   { code: 'ops', label: 'DevOps' },
 ];
 
+/** Вариант «Другое»: после выбора просит уточнение текстом. */
+const OTHER_OPTION = {
+  code: 'other',
+  label: 'Другое',
+  withText: true,
+} as const;
+
+/** Варианты вопроса «Как ты узнал о школе?» с «Другое». */
+export const HEARD_OTHER_OPTIONS = [
+  { code: 'friends', label: 'Через знакомых' },
+  { code: 'instagram', label: 'Инстаграм' },
+  OTHER_OPTION,
+];
+
+/** Варианты множественного вопроса с «Другое». */
+export const TOPIC_OTHER_OPTIONS = [...TOPIC_OPTIONS, OTHER_OPTION];
+
 /** Шкала Лайкерта от 1 до 5 — подписи как в домене. */
 export const SCALE_OPTIONS = [
   { code: '1', label: 'Полностью не согласен' },
@@ -38,6 +57,11 @@ export const LONG_OPTIONS = Array.from({ length: 8 }, (_, index) => ({
 export const LONG_QUESTION_TEXT =
   'Расскажи подробно, какие темы тебе больше всего интересны в программировании и почему именно они, какой у тебя опыт работы с ними и чему ты хотел бы научиться за время обучения на курсе, если выбирать из всего, что мы предлагаем';
 
+type ExampleOption = RespondentQuestion['options'][number];
+type ExampleQuestionExtra = Partial<
+  Pick<RespondentQuestion, 'answer' | 'clarifying' | 'hasPrevious'>
+>;
+
 /** Сборщики примеров экрана «Анкета»: адрес, вопрос, строки отметок. */
 export class QuestionnaireExamples {
   private constructor() {}
@@ -47,21 +71,19 @@ export class QuestionnaireExamples {
     return { questionnaireId: QUESTIONNAIRE_EXAMPLE_ID, ...extra };
   }
 
-  /** Текущий вопрос примера: позиция `index` из `total`. */
+  /** Текущий вопрос примера: позиция `index` из `total`, прежний ответ и признаки — в `extra`. */
   static question(
     kind: 'single' | 'multiple' | 'text',
     text: string,
-    options: { code: string; label: string }[],
+    options: ExampleOption[],
     position: { index: number; total: number } = { index: 1, total: 3 },
+    extra: ExampleQuestionExtra = {},
   ) {
-    return { code: 'q1', kind, text, options, ...position };
+    return { code: 'q1', kind, text, options, ...position, ...extra };
   }
 
-  /** Строки отметок примера: у отмеченных метка «✅ ». */
-  static marks(picked: readonly string[]) {
-    return TOPIC_OPTIONS.map((option) => ({
-      code: option.code,
-      label: picked.includes(option.code) ? `✅ ${option.label}` : option.label,
-    }));
+  /** Строки отметок примера: варианты множественного вопроса без меток. */
+  static marks(options: readonly ExampleOption[] = TOPIC_OPTIONS) {
+    return options.map(({ code, label }) => ({ code, label }));
   }
 }

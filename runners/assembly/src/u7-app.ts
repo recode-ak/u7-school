@@ -45,7 +45,7 @@ import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { UserModuleDef } from '@u7-scl/domain/user/contract';
 import { WishModuleDef } from '@u7-scl/domain/wish/contract';
 import { LocalZone } from '@u7-scl/kernel';
-import type { Identified } from 'dmg-core';
+import type { Identified, Timestamp } from 'dmg-core';
 import {
   ApiApp,
   type AppContext,
@@ -98,6 +98,10 @@ export class U7App {
 
   /** Задания модулей по расписанию (D-71): запускает `start()`, снимает `stop()`. */
   readonly #scheduler: InProcJobScheduler;
+  /** История прогонов заданий: точка отсчёта расписания после перевода часов. */
+  readonly #jobRuns: JobRunJsonRepo;
+  /** Имена заданий модулей — ключи истории прогонов. */
+  readonly #jobNames: readonly string[];
 
   constructor(env: U7AppEnv, ports: U7AppPorts = {}) {
     const { dbDir } = env;
@@ -186,12 +190,14 @@ export class U7App {
 
     const startDelayMs = ports.jobStartDelayMs;
 
+    this.#jobRuns = new JobRunJsonRepo(`${dbDir}/${JOB_RUNS_FILE}`, logger);
+    this.#jobNames = dmg.modules.flatMap((m) => m.jobs.map((j) => j.name));
     this.#scheduler = new InProcJobScheduler({
       api: dmg.api,
       modules: dmg.modules,
       clock: appClock,
       logger,
-      store: new JobRunJsonRepo(`${dbDir}/${JOB_RUNS_FILE}`, logger),
+      store: this.#jobRuns,
       ...(startDelayMs === undefined ? {} : { startDelayMs }),
     });
 
@@ -215,6 +221,24 @@ export class U7App {
   /** Останавливает задания; идущий прогон не прерывает. */
   stop(): void {
     this.#scheduler.stop();
+  }
+
+  /**
+   * Перевзводит задания после перевода часов тестового мира (dev `/clock`):
+   * таймер прогона идёт по реальному времени, и скачок часов его не приближает.
+   * Задание без истории прогонов получает точку отсчёта `before` — момент до
+   * перевода, иначе ему не от чего считать упущенный запуск. Перезапуск
+   * планировщика догоняет каждое упущенное задание одним прогоном через
+   * стартовую задержку. В проде часы не переводятся — метод не вызывается.
+   */
+  rescheduleJobs(before: Timestamp): void {
+    for (const name of this.#jobNames) {
+      if (this.#jobRuns.getLastRunAt(name) === undefined) {
+        this.#jobRuns.setLastRunAt(name, before);
+      }
+    }
+    this.#scheduler.stop();
+    this.#scheduler.start();
   }
 
   /**

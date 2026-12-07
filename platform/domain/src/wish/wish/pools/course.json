@@ -31,7 +31,8 @@
           },
           {
             "answer": "Другое",
-            "answerCode": "other"
+            "answerCode": "other",
+            "withText": true
           }
         ]
       },
@@ -63,7 +64,8 @@
           },
           {
             "answer": "Другое",
-            "answerCode": "other"
+            "answerCode": "other",
+            "withText": true
           }
         ]
       },

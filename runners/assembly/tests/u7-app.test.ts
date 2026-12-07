@@ -831,3 +831,37 @@ describe('U7App: часы', () => {
     expect(records[0]?.at).toBe(frozen.getTime());
   });
 });
+
+describe('U7App: перевод часов мира (dev `/clock`)', () => {
+  let tmp: TempDir;
+
+  beforeEach(() => {
+    tmp = TempDir.create('u7-app-clock-');
+  });
+
+  afterEach(() => {
+    Shared.clockOffset.reset();
+    tmp.dispose();
+  });
+
+  test('rescheduleJobs: задания без истории считают от момента до перевода и догоняются после скачка часов', async () => {
+    const app = new U7App(makeEnv(tmp.path), {
+      logger: new ConsoleLogger(),
+      jobStartDelayMs: 10,
+    });
+    app.start();
+    try {
+      const before = Shared.appClock();
+      Shared.clockOffset.advance(2 * 24 * 60 * 60 * 1000);
+      app.rescheduleJobs(before);
+      await waitRunsAfter(tmp.path, before);
+    } finally {
+      app.stop();
+    }
+
+    const runs = await readLastRuns(tmp.path);
+    for (const name of JOBS) {
+      expect(runs[name] ?? 0).toBeGreaterThan(Shared.appClock() - 60_000);
+    }
+  });
+});

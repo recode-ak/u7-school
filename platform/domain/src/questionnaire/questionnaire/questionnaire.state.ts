@@ -58,6 +58,14 @@ const baseEntries = {
       v.description('Когда отправлено приглашение продолжить анкету'),
     ),
   ),
+  awaitingClarification: v.optional(
+    v.pipe(
+      v.literal(true),
+      v.description(
+        'Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет',
+      ),
+    ),
+  ),
   completedAt: v.pipe(
     v.nullable(F.timestamp('завершения')),
     v.description('Когда анкета завершена; null — не завершена'),

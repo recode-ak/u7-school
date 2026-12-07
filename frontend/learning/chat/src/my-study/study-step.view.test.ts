@@ -39,3 +39,20 @@ describe('шаг занятия — текст', () => {
     expect(textOf(examples.inSession?.data)).not.toContain(NO_SESSION);
   });
 });
+
+describe('шаг занятия — след в истории (D-UI-52)', () => {
+  test('ключ следа — адрес шага: следующий шаг приходит новым сообщением, прошлый остаётся', () => {
+    const address = {
+      streamId: 's',
+      projectId: 'p',
+      lessonId: 'l',
+      stepId: 'a',
+    };
+    const next = { ...address, stepId: 'b' };
+    const keyOf = (addr: unknown) =>
+      StudyStepView.history({ address: addr } as never);
+
+    expect(keyOf(address)).toBeDefined();
+    expect(keyOf(address)).not.toBe(keyOf(next));
+  });
+});

@@ -1,6 +1,6 @@
 {
   "name": "u7-school",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "module": "index.ts",
   "dependencies": {
     "@valibot/to-json-schema": "^1.8.0",
@@ -13,7 +13,7 @@
     "@types/bun": "latest",
     "@types/markdown-it": "^14.2.0",
     "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.14.0",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.21.0"
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.21.1"
   },
   "private": true,
   "scripts": {

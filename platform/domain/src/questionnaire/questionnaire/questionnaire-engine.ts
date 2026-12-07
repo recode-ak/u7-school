@@ -21,48 +21,81 @@ export class QuestionnaireEngine {
   }
 
   /**
-   * Определяет следующий вопрос с учётом ветвления.
-   * @param currentCode Код текущего вопроса (null если начало)
-   * @param answers Список уже полученных ответов
+   * Следующий вопрос маршрута после `currentCode` (null — первый вопрос).
+   * Код вне пула — null.
    */
   getNextQuestion(
     currentCode: string | null,
     answers: AnswerVo[],
   ): Question | null {
-    let foundCurrent = currentCode === null;
-
-    for (const question of this.pool) {
-      if (!foundCurrent) {
-        if (question.questionCode === currentCode) {
-          foundCurrent = true;
-        }
-        continue;
-      }
-
-      if (this.isConditionMet(question.condition, answers)) {
-        return question;
-      }
-    }
-
-    return null;
+    const start =
+      currentCode === null
+        ? 0
+        : this.pool.findIndex((q) => q.questionCode === currentCode) + 1;
+    if (start === 0 && currentCode !== null) return null;
+    const onRoute = new Set(this.route(answers));
+    return (
+      this.pool.slice(start).find((q) => onRoute.has(q.questionCode)) ?? null
+    );
   }
 
   /**
-   * Выполнено ли условие показа вопроса по уже полученным ответам.
-   * Вопрос без условия показывается всегда. Условие матчится any-of:
-   * multiple-ответ хранится склейкой кодов через запятую ('mon,wed'),
-   * поэтому достаточно пересечения хотя бы одного кода с answerCodes.
+   * Коды вопросов активного маршрута по ответам, в порядке показа. Один проход
+   * по пулу: условный вопрос входит, только если вопрос-источник уже вошёл в
+   * маршрут и его ответ совпадает по any-of. Условие ссылается только назад
+   * (`validate`), поэтому ответ вопроса вне маршрута не включает зависимых —
+   * цепочка рвётся целиком. Дубли по `questionCode` — берётся первый ответ.
    */
-  private isConditionMet(
-    condition: Condition | undefined,
-    answers: AnswerVo[],
-  ): boolean {
-    if (!condition) return true;
-    const conditionAnswer = answers.find(
-      (a: AnswerVo) => a.questionCode === condition.questionCode,
-    );
-    if (!conditionAnswer) return false;
-    const selectedCodes = conditionAnswer.answerCode.split(',').filter(Boolean);
+  route(answers: AnswerVo[]): string[] {
+    const byCode = new Map<string, AnswerVo>();
+    for (const answer of answers) {
+      if (!byCode.has(answer.questionCode)) {
+        byCode.set(answer.questionCode, answer);
+      }
+    }
+    const route: string[] = [];
+    const onRoute = new Set<string>();
+    for (const question of this.pool) {
+      const { condition } = question;
+      const shown =
+        condition === undefined ||
+        (onRoute.has(condition.questionCode) &&
+          this.matches(condition, byCode.get(condition.questionCode)));
+      if (shown) {
+        route.push(question.questionCode);
+        onRoute.add(question.questionCode);
+      }
+    }
+    return route;
+  }
+
+  /** Ответы вопросов маршрута в прежнем порядке; прочие снимаются. */
+  retainOnRoute(answers: AnswerVo[]): AnswerVo[] {
+    const onRoute = new Set(this.route(answers));
+    return answers.filter((a) => onRoute.has(a.questionCode));
+  }
+
+  /**
+   * Вопрос маршрута перед `code`; у первого — null. Код вне маршрута —
+   * дефект записи (текущий вопрос не на маршруте ответов), исключение.
+   */
+  getPrevious(code: string, answers: AnswerVo[]): Question | null {
+    const route = this.route(answers);
+    const idx = route.indexOf(code);
+    if (idx === -1) {
+      throw new Error(`Вопрос "${code}" вне маршрута ответов`);
+    }
+    const previous = route[idx - 1];
+    return previous === undefined ? null : this.getRequiredByCode(previous);
+  }
+
+  /**
+   * Совпадает ли ответ с условием any-of: multiple-ответ хранится склейкой
+   * кодов через запятую ('mon,wed'), достаточно пересечения хотя бы одного.
+   */
+  private matches(condition: Condition, answer: AnswerVo | undefined): boolean {
+    if (answer === undefined) return false;
+    const selectedCodes = answer.answerCode.split(',').filter(Boolean);
     return condition.answerCodes.some((code) => selectedCodes.includes(code));
   }
 
@@ -81,22 +114,15 @@ export class QuestionnaireEngine {
   }
 
   /**
-   * Прогресс вопроса: позиция (1-based) и total — по активному маршруту,
-   * а не по полному пулу. Маршрут строится с начала пула применением
-   * условий к уже известным ответам, поэтому total честно отражает
-   * реальную ветку (напр., base — 10, intensive — 9 при пуле в 11).
-   * Вопрос чужой ветки в маршрут не входит — undefined.
+   * Прогресс вопроса: позиция (1-based) и total — по активному маршруту
+   * (`route`), а не по полному пулу: base — 10, intensive — 9 при пуле в 11.
+   * Вопрос вне маршрута — undefined.
    */
   getProgress(
     questionCode: string,
     answers: AnswerVo[],
   ): { index: number; total: number } | undefined {
-    const route: string[] = [];
-    for (const question of this.pool) {
-      if (this.isConditionMet(question.condition, answers)) {
-        route.push(question.questionCode);
-      }
-    }
+    const route = this.route(answers);
     const idx = route.indexOf(questionCode);
     if (idx === -1) return undefined;
     return { index: idx + 1, total: route.length };

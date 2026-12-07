@@ -56,6 +56,12 @@ describe('QuestionnaireState — числовая запись и ветки kin
       output: (out) => expect([out.updatedAt, out.version]).toEqual([T + 5, 7]),
     },
     {
+      title: 'запись с шагом уточнения: флаг сохраняется',
+      value: { ...legacyStandard, awaitingClarification: true },
+      valid: true,
+      output: (out) => expect(out.awaitingClarification).toBe(true),
+    },
+    {
       title: 'отклоняет likert-вопросы у standard',
       value: { ...legacyStandard, questionPool: likertPool() },
     },

@@ -11,7 +11,7 @@ import { BotWorld, buttonData } from '../helpers/bot-world';
 import { startSession } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 
-// Уведомления занятия на `dmg-ui`: напоминание за 15
+// Уведомления занятия на `dmg-ui`: напоминание за 20
 // минут до автозакрытия («Продолжаю», «Завершить занятие», ссылка на хаб) и
 // «занятие закрыто по таймеру» с «Вернуть». Нажатие действия уведомления —
 // одно: ответ-тост (`reply`), сообщение не меняется (D-UI-147); отказ UC —
@@ -106,9 +106,9 @@ describe('E2E: уведомления занятия (BotWorld, часы мир�
     ).student.session;
   };
 
-  /** Напоминание за 15 минут доставлено; возвращает его сообщение. */
+  /** Напоминание за 20 минут доставлено; возвращает его сообщение. */
   const remind = async (): Promise<BotChatLine> => {
-    clock().advance((IDLE_MINUTES - 15) * MINUTE);
+    clock().advance((IDLE_MINUTES - 20) * MINUTE);
     await sweep();
     return lineWith(CONTINUE);
   };
@@ -116,12 +116,12 @@ describe('E2E: уведомления занятия (BotWorld, часы мир�
   /** Занятие закрыто таймером: напоминание и сообщение «Вернуть» доставлены. */
   const closeByTimer = async () => {
     const reminder = await remind();
-    clock().advance(15 * MINUTE);
+    clock().advance(20 * MINUTE);
     await sweep();
     return { reminder, timedOut: await lineWith(RETURN) };
   };
 
-  test('напоминание за 15 минут: «Продолжаю», «Завершить занятие» и ссылка на хаб', async () => {
+  test('напоминание за 20 минут: «Продолжаю», «Завершить занятие» и ссылка на хаб', async () => {
     const reminder = await remind();
 
     expect(labelsOf(reminder)).toEqual(

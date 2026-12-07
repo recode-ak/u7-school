@@ -1,6 +1,6 @@
 /**
  * Контракт модуля questionnaire для других модулей и входных адаптеров
- * (D-42, D-45): паспорт модуля, 9 UC, Job, события, ошибки и ответ респондента.
+ * (D-42, D-45): паспорт модуля, 12 UC, Job, события, ошибки и ответ респондента.
  */
 export {
   ABANDON_AFTER_HOURS,
@@ -38,7 +38,10 @@ export { DeclineInviteUcDef } from './questionnaire/uc/decline-invite.uc';
 export { GetQuestionnaireUcDef } from './questionnaire/uc/get-questionnaire.uc';
 export { GetQuestionnairesByUserUcDef } from './questionnaire/uc/get-questionnaires-by-user.uc';
 export { GetRespondentViewUcDef } from './questionnaire/uc/get-respondent-view.uc';
+export { GoBackUcDef } from './questionnaire/uc/go-back.uc';
+export { KeepAnswerUcDef } from './questionnaire/uc/keep-answer.uc';
 export { SendLikertInviteUcDef } from './questionnaire/uc/send-likert-invite.uc';
+export { SkipClarificationUcDef } from './questionnaire/uc/skip-clarification.uc';
 export { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';
 export { QuestionnaireModuleDef } from './questionnaire.module';

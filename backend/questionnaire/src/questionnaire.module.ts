@@ -10,7 +10,10 @@ import { DeclineInviteUc } from './questionnaire/uc/decline-invite.uc';
 import { GetQuestionnaireUc } from './questionnaire/uc/get-questionnaire.uc';
 import { GetQuestionnairesByUserUc } from './questionnaire/uc/get-questionnaires-by-user.uc';
 import { GetRespondentViewUc } from './questionnaire/uc/get-respondent-view.uc';
+import { GoBackUc } from './questionnaire/uc/go-back.uc';
+import { KeepAnswerUc } from './questionnaire/uc/keep-answer.uc';
 import { SendLikertInviteUc } from './questionnaire/uc/send-likert-invite.uc';
+import { SkipClarificationUc } from './questionnaire/uc/skip-clarification.uc';
 import { StartByInviteUc } from './questionnaire/uc/start-by-invite.uc';
 import { StartQuestionnaireUc } from './questionnaire/uc/start-questionnaire.uc';
 
@@ -31,6 +34,9 @@ export const questionnaireMap = {
     declineInvite: DeclineInviteUc,
     abandon: AbandonUc,
     answer: AnswerUc,
+    goBack: GoBackUc,
+    skipClarification: SkipClarificationUc,
+    keepAnswer: KeepAnswerUc,
     getQuestionnaire: GetQuestionnaireUc,
     getRespondentView: GetRespondentViewUc,
     getQuestionnairesByUser: GetQuestionnairesByUserUc,

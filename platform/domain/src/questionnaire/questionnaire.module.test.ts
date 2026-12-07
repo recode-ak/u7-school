@@ -7,8 +7,11 @@ import {
   GetQuestionnairesByUserUcDef,
   GetQuestionnaireUcDef,
   GetRespondentViewUcDef,
+  GoBackUcDef,
+  KeepAnswerUcDef,
   QuestionnaireModuleDef,
   SendLikertInviteUcDef,
+  SkipClarificationUcDef,
   StartByInviteUcDef,
   StartQuestionnaireUcDef,
 } from './contract';
@@ -23,10 +26,13 @@ const UC = [
   'getQuestionnaire',
   'getRespondentView',
   'getQuestionnairesByUser',
+  'goBack',
+  'skipClarification',
+  'keepAnswer',
 ];
 
 describe('QuestionnaireModuleDef — состав', () => {
-  it('состав: зависит от user, 9 UC, один Job, ER нет', () => {
+  it('состав: зависит от user, 12 UC, один Job, ER нет', () => {
     const def = normalize(QuestionnaireModuleDef);
     expect(def).toMatchObject({
       dependsOn: ['user'],
@@ -36,9 +42,12 @@ describe('QuestionnaireModuleDef — состав', () => {
     expect([...def.useCases].sort()).toEqual([...UC].sort());
   });
 
-  it('видимые экранам UC — ровно ответ, отказ, чтение вида, списка и приглашения', () => {
+  it('видимые экранам UC — ответ, возврат, оставить ответ, пропуск уточнения, отказ, чтение вида, списка и приглашения; служебные скрыты', () => {
     const visible = [
       AnswerUcDef,
+      GoBackUcDef,
+      KeepAnswerUcDef,
+      SkipClarificationUcDef,
       AbandonUcDef,
       DeclineInviteUcDef,
       StartByInviteUcDef,

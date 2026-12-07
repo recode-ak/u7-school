@@ -14,7 +14,7 @@
 
 ## Свойства
 
-- `examples`: at15, at5
+- `examples`: at20, at10
 
 ### `recipients`
 

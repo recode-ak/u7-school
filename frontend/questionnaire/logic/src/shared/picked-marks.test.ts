@@ -27,18 +27,3 @@ describe('отметка варианта — переключение', () => {
     ]);
   });
 });
-
-describe('отметка варианта — подписи строк', () => {
-  test('отмеченные — «✅ » перед подписью, остальные без метки; порядок вариантов', () => {
-    expect(PickedMarks.rows(OPTIONS, ['ops', 'fe'])).toEqual([
-      { code: 'fe', label: '✅ Фронтенд' },
-      { code: 'be', label: 'Бэкенд' },
-      { code: 'ops', label: '✅ DevOps' },
-    ]);
-  });
-
-  test('ничего не отмечено и код не из вариантов — строки без метки', () => {
-    expect(PickedMarks.rows(OPTIONS, ['zzz'])).toEqual(OPTIONS);
-    expect(PickedMarks.rows(OPTIONS, [])).toEqual(OPTIONS);
-  });
-});

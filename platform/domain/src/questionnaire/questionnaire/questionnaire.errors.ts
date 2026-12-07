@@ -39,4 +39,20 @@ export const QuestionnaireErrors = ErrorDef.define('QUESTIONNAIRE', {
     description:
       'Отвечать можно только на текущий вопрос: ответ на закрытый или чужой не записывается.',
   },
+  NO_PREVIOUS_QUESTION: {
+    kind: 'conflict',
+    label: 'Предыдущего вопроса нет',
+    description: 'Текущий вопрос — первый на маршруте, вернуться некуда.',
+  },
+  CLARIFICATION_NOT_PENDING: {
+    kind: 'conflict',
+    label: 'Уточнение не ожидается',
+    description: 'Пропустить можно только ожидаемое уточнение к ответу.',
+  },
+  NO_ANSWER_TO_KEEP: {
+    kind: 'conflict',
+    label: 'Нет ответа, который можно оставить',
+    description:
+      'У текущего вопроса нет прежнего ответа или ждётся уточнение к нему.',
+  },
 });

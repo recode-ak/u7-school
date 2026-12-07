@@ -337,10 +337,8 @@ describe('QuestionnaireJsonRepo — старая запись с чернови�
       completedAt: T0 + 5000,
       currentQuestionCode: null,
       version: 1,
-      answers: [
-        { questionCode: 'q0', answerCode: 'a' },
-        { questionCode: 'q1', answerCode: 'a', answeredAt: T0 + 5000 },
-      ],
+      // Ответ на q0 вне пула снят: принятый ответ снимает ответы вне маршрута.
+      answers: [{ questionCode: 'q1', answerCode: 'a', answeredAt: T0 + 5000 }],
     });
     expect((await reread.findById(likertId))?.snapshot()).toEqual(likertBefore);
 

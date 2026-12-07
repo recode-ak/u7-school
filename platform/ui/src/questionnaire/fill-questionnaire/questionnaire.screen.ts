@@ -3,7 +3,10 @@ import {
   AnswerUcDef,
   DeclineInviteUcDef,
   GetRespondentViewUcDef,
+  GoBackUcDef,
+  KeepAnswerUcDef,
   QuestionnaireErrors,
+  SkipClarificationUcDef,
   StartByInviteUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
 import { F } from 'dmg-core';
@@ -12,11 +15,13 @@ import * as v from 'valibot';
 import { QuestionnaireData } from '../shared/questionnaire-data';
 import {
   EXPERIENCE_OPTIONS,
+  HEARD_OTHER_OPTIONS,
   LONG_OPTIONS,
   LONG_QUESTION_TEXT,
   QuestionnaireExamples,
   SCALE_OPTIONS,
   TOPIC_OPTIONS,
+  TOPIC_OTHER_OPTIONS,
 } from '../shared/questionnaire-examples';
 
 const inProgress = {
@@ -51,7 +56,9 @@ export const QuestionnaireScreenDef = ScreenDef.define({
       F.sensitive(
         v.pipe(
           v.array(v.string()),
-          v.description('Коды отмеченных вариантов множественного вопроса'),
+          v.description(
+            'Набор отмеченных вариантов множественного вопроса: нет — не правили, пустой массив — сняли все отметки',
+          ),
         ),
       ),
     ),
@@ -131,6 +138,32 @@ export const QuestionnaireScreenDef = ScreenDef.define({
         text: v.pipe(v.string(), v.description('Текст ответа')),
       }),
     },
+    prev: {
+      label: '◀️ Пред.',
+      description: 'Возвращает к предыдущему вопросу; ответ на него сохранён.',
+      hint: 'Вернуться к предыдущему вопросу',
+      uc: GoBackUcDef,
+    },
+    next: {
+      label: 'След. ▶️',
+      description:
+        'Записывает отмеченные варианты и открывает следующий вопрос.',
+      hint: 'Записать отмеченное и открыть следующий вопрос',
+      uc: AnswerUcDef,
+    },
+    keep: {
+      label: 'След. ▶️',
+      description:
+        'Оставляет прежний ответ на вопрос и открывает следующий вопрос.',
+      hint: 'Оставить прежний ответ и открыть следующий вопрос',
+      uc: KeepAnswerUcDef,
+    },
+    skip: {
+      label: '⏭️ Пропустить',
+      description: 'Пропускает уточнение выбранного варианта.',
+      hint: 'Пропустить уточнение и открыть следующий вопрос',
+      uc: SkipClarificationUcDef,
+    },
     abandon: {
       label: '⏹ Прервать анкету',
       description: 'Прерывает анкету: желание пройти курс не закрепится.',
@@ -140,13 +173,6 @@ export const QuestionnaireScreenDef = ScreenDef.define({
         label: 'Прервать анкету?',
         description: 'Желание пройти курс не закрепится.',
       },
-    },
-    next: {
-      label: 'След. ▶️',
-      description:
-        'Записывает отмеченные варианты и открывает следующий вопрос.',
-      hint: 'Записать отмеченное и открыть следующий вопрос',
-      uc: AnswerUcDef,
     },
     finish: {
       label: '🎓 К курсу',
@@ -165,6 +191,9 @@ export const QuestionnaireScreenDef = ScreenDef.define({
     QuestionnaireErrors.NOT_IN_PROGRESS,
     QuestionnaireErrors.NOT_ACTIVE,
     QuestionnaireErrors.NOT_INVITED,
+    QuestionnaireErrors.NO_PREVIOUS_QUESTION,
+    QuestionnaireErrors.CLARIFICATION_NOT_PENDING,
+    QuestionnaireErrors.NO_ANSWER_TO_KEEP,
     { error: QuestionnaireErrors.INVALID_ANSWER, field: 'text' },
   ],
   exits: {
@@ -225,12 +254,10 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           'multiple',
           'Что тебе интересно?',
           TOPIC_OPTIONS,
-          {
-            index: 2,
-            total: 3,
-          },
+          { index: 2, total: 3 },
+          { hasPrevious: true },
         ),
-        marks: QuestionnaireExamples.marks([]),
+        marks: QuestionnaireExamples.marks(),
       },
     },
     multipleMarked: {
@@ -243,12 +270,104 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           'multiple',
           'Что тебе интересно?',
           TOPIC_OPTIONS,
+          { index: 2, total: 3 },
+          { hasPrevious: true },
+        ),
+        chosen: ['fe', 'ops'],
+        marks: QuestionnaireExamples.marks(),
+      },
+    },
+    other: {
+      label: 'Одиночный выбор с «Другое»',
+      description:
+        'Вариант «Другое» просит уточнение: после нажатия бот ждёт текст.',
+      params: QuestionnaireExamples.params(),
+      data: {
+        ...inProgress,
+        question: QuestionnaireExamples.question(
+          'single',
+          'Как ты узнал о школе?',
+          HEARD_OTHER_OPTIONS,
+        ),
+      },
+    },
+    otherMultiple: {
+      label: 'Множественный выбор с «Другое»',
+      description: 'Отмечены «Фронтенд» и «Другое»: «След.» записывает набор.',
+      params: QuestionnaireExamples.params({ picked: ['fe', 'other'] }),
+      data: {
+        ...inProgress,
+        question: QuestionnaireExamples.question(
+          'multiple',
+          'Что тебе интересно?',
+          TOPIC_OTHER_OPTIONS,
+          { index: 2, total: 3 },
+          { hasPrevious: true },
+        ),
+        chosen: ['fe', 'other'],
+        marks: QuestionnaireExamples.marks(TOPIC_OTHER_OPTIONS),
+      },
+    },
+    clarify: {
+      label: 'Шаг уточнения',
+      description:
+        'Выбрано «Другое»: бот просит уточнение текстом, его можно пропустить.',
+      params: QuestionnaireExamples.params(),
+      data: {
+        ...inProgress,
+        question: QuestionnaireExamples.question(
+          'single',
+          'Как ты узнал о школе?',
+          HEARD_OTHER_OPTIONS,
+          { index: 2, total: 3 },
           {
-            index: 2,
-            total: 3,
+            answer: { codes: ['other'] },
+            clarifying: true,
+            hasPrevious: true,
           },
         ),
-        marks: QuestionnaireExamples.marks(['fe', 'ops']),
+        chosen: ['other'],
+      },
+    },
+    returned: {
+      label: 'Возврат к одиночному вопросу',
+      description:
+        'Вернулись к вопросу с записанным ответом «Другое: Telegram-канал»: «След.» оставляет его.',
+      params: QuestionnaireExamples.params(),
+      data: {
+        ...inProgress,
+        question: QuestionnaireExamples.question(
+          'single',
+          'Как ты узнал о школе?',
+          HEARD_OTHER_OPTIONS,
+          { index: 2, total: 3 },
+          {
+            answer: { codes: ['other'], text: 'Telegram-канал' },
+            hasPrevious: true,
+          },
+        ),
+        chosen: ['other'],
+      },
+    },
+    returnedMultiple: {
+      label: 'Возврат к множественному вопросу',
+      description:
+        'Вернулись к вопросу с записанным набором: «След.» оставляет его, отметки можно править.',
+      params: QuestionnaireExamples.params(),
+      data: {
+        ...inProgress,
+        question: QuestionnaireExamples.question(
+          'multiple',
+          'Что тебе интересно?',
+          TOPIC_OTHER_OPTIONS,
+          { index: 2, total: 3 },
+          {
+            answer: { codes: ['fe', 'other'], text: 'Rust' },
+            hasPrevious: true,
+          },
+        ),
+        chosen: ['fe', 'other'],
+        marks: QuestionnaireExamples.marks(TOPIC_OTHER_OPTIONS),
       },
     },
     text: {
@@ -261,16 +380,14 @@ export const QuestionnaireScreenDef = ScreenDef.define({
           'text',
           'Расскажи о себе',
           [],
-          {
-            index: 3,
-            total: 3,
-          },
+          { index: 3, total: 3 },
+          { hasPrevious: true },
         ),
       },
     },
     scale: {
       label: 'Шкала Лайкерта',
-      description: 'Вопрос Лайкерта: пять вариантов шкалы колонкой.',
+      description: 'Вопрос Лайкерта: пять вариантов шкалы цифрами в ряд.',
       params: QuestionnaireExamples.params(),
       data: {
         kind: 'likert',

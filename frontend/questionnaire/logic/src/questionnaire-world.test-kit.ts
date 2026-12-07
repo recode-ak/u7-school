@@ -33,6 +33,16 @@ export const TOPICS = [
   { code: 'ops', label: 'DevOps' },
 ] as const;
 
+/** Вариант «Другое»: после выбора просит уточнение текстом. */
+const OTHER = { code: 'other', label: 'Другое', withText: true } as const;
+/** Источники знакомства со школой и «Другое» — вопрос возврата и уточнения (одиночный). */
+export const HEARD_OTHER = [
+  { code: 'friends', label: 'Через знакомых' },
+  { code: 'instagram', label: 'Инстаграм' },
+  OTHER,
+] as const;
+export const TOPICS_OTHER = [...TOPICS, OTHER] as const;
+
 /** Шкала Лайкерта 1–5: подписи как в домене. */
 export const SCALE = [
   { code: '1', label: 'Полностью не согласен' },
@@ -52,7 +62,7 @@ const base = {
 export class RespondentViews {
   private constructor() {}
 
-  /** Вопрос 1 из 3, один выбор; пул дал приглашение, которое экран «Вопроса» не берёт. */
+  /** Первый вопрос 1 из 3, один выбор, без прежнего ответа и без предыдущего; пул дал приглашение, которое экран «Вопроса» не берёт. */
   static single(extra: Partial<RespondentView> = {}): RespondentView {
     return {
       ...base,
@@ -69,7 +79,7 @@ export class RespondentViews {
     };
   }
 
-  /** Вопрос 2 из 3, несколько вариантов. */
+  /** Вопрос 2 из 3, несколько вариантов, без прежнего ответа; предыдущий вопрос есть. */
   static multiple(): RespondentView {
     return {
       ...base,
@@ -80,11 +90,12 @@ export class RespondentViews {
         options: [...TOPICS],
         index: 2,
         total: 3,
+        hasPrevious: true,
       },
     };
   }
 
-  /** Вопрос 3 из 3, свободный текст. */
+  /** Вопрос 3 из 3, свободный текст, без прежнего ответа; предыдущий вопрос есть. */
   static text(): RespondentView {
     return {
       ...base,
@@ -95,6 +106,77 @@ export class RespondentViews {
         options: [],
         index: 3,
         total: 3,
+        hasPrevious: true,
+      },
+    };
+  }
+
+  /** Возврат к одиночному вопросу 2 из 3: прежний ответ «Другое: «Telegram-канал»», предыдущий вопрос есть. */
+  static returned(): RespondentView {
+    return {
+      ...base,
+      question: {
+        code: 'q2',
+        kind: 'single',
+        text: 'Как ты узнал о школе?',
+        options: [...HEARD_OTHER],
+        index: 2,
+        total: 3,
+        answer: { codes: ['other'], text: 'Telegram-канал' },
+        hasPrevious: true,
+      },
+    };
+  }
+
+  /** Возврат к множественному вопросу 2 из 3: прежний ответ «Фронтенд» и «Другое: «Rust»». */
+  static returnedMultiple(): RespondentView {
+    return {
+      ...base,
+      question: {
+        code: 'q2',
+        kind: 'multiple',
+        text: 'Что интересно?',
+        options: [...TOPICS_OTHER],
+        index: 2,
+        total: 3,
+        answer: { codes: ['fe', 'other'], text: 'Rust' },
+        hasPrevious: true,
+      },
+    };
+  }
+
+  /** Возврат к текстовому вопросу 3 из 3: прежний ответ-текст. */
+  static returnedText(): RespondentView {
+    return {
+      ...base,
+      question: {
+        code: 'q3',
+        kind: 'text',
+        text: 'Расскажи о себе',
+        options: [],
+        index: 3,
+        total: 3,
+        answer: { codes: [], text: 'Люблю JavaScript' },
+        hasPrevious: true,
+      },
+    };
+  }
+
+  /** Шаг уточнения: выбор «Другое» записан, ждётся текст; предыдущий вопрос есть. */
+  static clarify(kind: 'single' | 'multiple' = 'single'): RespondentView {
+    const multiple = kind === 'multiple';
+    return {
+      ...base,
+      question: {
+        code: 'q2',
+        kind,
+        text: multiple ? 'Что интересно?' : 'Как ты узнал о школе?',
+        options: [...(multiple ? TOPICS_OTHER : HEARD_OTHER)],
+        index: 2,
+        total: 3,
+        answer: { codes: multiple ? ['fe', 'other'] : ['other'] },
+        clarifying: true,
+        hasPrevious: true,
       },
     };
   }
@@ -157,6 +239,10 @@ export const REFUSALS = {
   notActive: () => refuse(QuestionnaireErrors.NOT_ACTIVE.make()),
   notInvited: () => refuse(QuestionnaireErrors.NOT_INVITED.make()),
   invalidAnswer: () => refuse(QuestionnaireErrors.INVALID_ANSWER.make()),
+  noPrevious: () => refuse(QuestionnaireErrors.NO_PREVIOUS_QUESTION.make()),
+  notPending: () =>
+    refuse(QuestionnaireErrors.CLARIFICATION_NOT_PENDING.make()),
+  noAnswer: () => refuse(QuestionnaireErrors.NO_ANSWER_TO_KEEP.make()),
 };
 
 /** Мир анкеты: что сейчас видит респондент; действия теста подменяют вид. */

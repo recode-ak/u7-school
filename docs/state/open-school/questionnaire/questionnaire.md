@@ -119,6 +119,10 @@
           "minimum": 0,
           "description": "Когда отправлено приглашение продолжить анкету"
         },
+        "awaitingClarification": {
+          "const": true,
+          "description": "Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет"
+        },
         "completedAt": {
           "anyOf": [
             {
@@ -222,6 +226,10 @@
                               "type": "string",
                               "minLength": 1,
                               "description": "Код варианта ответа"
+                            },
+                            "withText": {
+                              "type": "boolean",
+                              "description": "Вариант требует уточнения: после выбора респондент по желанию пишет пояснение текстом"
                             }
                           },
                           "required": [
@@ -419,6 +427,10 @@
           "type": "integer",
           "minimum": 0,
           "description": "Когда отправлено приглашение продолжить анкету"
+        },
+        "awaitingClarification": {
+          "const": true,
+          "description": "Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет"
         },
         "completedAt": {
           "anyOf": [
@@ -618,7 +630,10 @@
 - [Получить анкету](getQuestionnaire.md)
 - [Получить анкеты пользователя](getQuestionnairesByUser.md)
 - [Получить анкету для респондента](getRespondentView.md)
+- [Вернуться к предыдущему вопросу анкеты](goBack.md)
+- [Оставить прежний ответ](keepAnswer.md)
 - [Пригласить на likert-анкету](sendLikertInvite.md)
+- [Пропустить уточнение к ответу](skipClarification.md)
 - [Запустить анкету по приглашению](startByInvite.md)
 - [Запустить анкету](startQuestionnaire.md)
 - [Продолжение, предупреждение и закрытие брошенных анкет](index.md#open-school/questionnaire/sweepAbandonedQuestionnaires)
@@ -628,4 +643,4 @@
 | Вид | Узлов |
 |---|---|
 | [Событие](../../events.md#open-school/questionnaire) | 6 |
-| [Ошибка](../../errors.md#open-school/questionnaire) | 6 |
+| [Ошибка](../../errors.md#open-school/questionnaire) | 9 |

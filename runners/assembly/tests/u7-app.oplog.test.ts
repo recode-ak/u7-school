@@ -7,6 +7,7 @@ import {
 } from '@u7-scl/domain/peer-review/contract';
 import {
   AnswerUcDef,
+  GetRespondentViewUcDef,
   QuestionnaireModuleDef,
   type QuestionnairePool,
   StartQuestionnaireUcDef,
@@ -59,6 +60,7 @@ const SECRET = {
   editedKey: 'EDITED-KEY-SECRET-61',
   createdKey: 'CREATED-KEY-SECRET-73',
   answerCode: 'ANSWER-SECRET-code-77',
+  clarification: 'CLARIFICATION-SECRET-текст-уточнения-88',
   ownerNote: 'OWNER-SECRET-note-55',
 };
 
@@ -71,7 +73,9 @@ const pool: QuestionnairePool = {
       questionCode: 'q1',
       type: 'choice',
       multiple: false,
-      answers: [{ answer: 'Да', answerCode: SECRET.answerCode }],
+      answers: [
+        { answer: 'Другое', answerCode: SECRET.answerCode, withText: true },
+      ],
     },
   ],
 };
@@ -265,6 +269,11 @@ describe('U7App: в логе операций нет персональных д
       .flatMap((r) => r.writes ?? [])
       .find((w) => w.aggregate.includes('questionnaire'))?.uuid;
     if (questionnaireId === undefined) throw new Error('нет записи анкеты');
+    // Выбор «Другое» включает шаг уточнения; вид читается на шаге; текст
+    // уточнения — вторым `answer`, он же завершает анкету.
+    const asRespondent = new UserCaller(
+      userSubject({ uuid: RESPONDENT, roles: ['GUEST'] }),
+    );
     await app.apiApp.dispatch(
       QuestionnaireModuleDef,
       AnswerUcDef.command({
@@ -272,7 +281,23 @@ describe('U7App: в логе операций нет персональных д
         questionCode: 'q1',
         answer: SECRET.answerCode,
       }),
-      new UserCaller(userSubject({ uuid: RESPONDENT, roles: ['GUEST'] })),
+      asRespondent,
+      testTrace(),
+    );
+    await app.apiApp.dispatch(
+      QuestionnaireModuleDef,
+      GetRespondentViewUcDef.command({ questionnaireId }),
+      asRespondent,
+      testTrace(),
+    );
+    await app.apiApp.dispatch(
+      QuestionnaireModuleDef,
+      AnswerUcDef.command({
+        questionnaireId,
+        questionCode: 'q1',
+        answer: SECRET.clarification,
+      }),
+      asRespondent,
       testTrace(),
     );
 
@@ -343,6 +368,7 @@ describe('U7App: в логе операций нет персональных д
       'user.listUsers',
       'questionnaire.startQuestionnaire',
       'questionnaire.answer',
+      'questionnaire.getRespondentView',
       'peer-review.createReview',
       'stream.enrollStudent',
       'stream.getStreamEnrollmentKey',
@@ -379,15 +405,17 @@ describe('U7App: в логе операций нет персональных д
     { what: 'новое слово в правке потока', value: SECRET.editedKey },
     { what: 'слово при создании потока', value: SECRET.createdKey },
     { what: 'ownerInfo анкеты', value: SECRET.ownerNote },
+    { what: 'текст уточнения к «Другое»', value: SECRET.clarification },
   ])('в строках JSONL нет: $what', ({ value }) => {
     for (const line of lines) expect(line).not.toContain(value);
   });
 
-  // Вход `answer` помечен `F.sensitive`, выход пуст: кода ответа в записи нет.
-  test('в записи answer нет ответа анкеты', () => {
+  // Вход `answer` помечен `F.sensitive`, выход пуст: кода ответа в записи
+  // нет (текст уточнения — в `test.each` выше). Ответов два: выбор и уточнение.
+  test('в записях answer нет ответа анкеты и текста уточнения', () => {
     const own = lines.filter((l) => l.includes('"op":"answer"'));
-    expect(own).toHaveLength(1);
-    expect(own[0]).not.toContain(SECRET.answerCode);
+    expect(own).toHaveLength(2);
+    for (const line of own) expect(line).not.toContain(SECRET.answerCode);
   });
 });
 

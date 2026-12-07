@@ -10,6 +10,7 @@ import {
   setGlobalLogger,
   U7App,
 } from '@u7-scl/assembly';
+import { LocalZone } from '@u7-scl/kernel';
 import { Trace } from 'dmg-core/app';
 import { TELEGRAM_ALLOWED_UPDATES, TelegramLinks } from 'dmg-ui/tg-bot';
 import { webhookCallback } from 'grammy';
@@ -78,6 +79,10 @@ const replay = await FileReplayStore.open({
   dir: `${config.dbDir}/replay`,
   clock: appClock,
 });
+// Dev-режим: один человек играет все роли фикстурного мира (ниже).
+const devMode = Boolean(
+  config.devTelegramId && process.env.NODE_ENV !== 'production',
+);
 // Корень сборки (D-50): окружение — простые данные из конфига (ARC-09).
 const app = new U7App(
   {
@@ -95,7 +100,12 @@ const app = new U7App(
   },
   // Списки школы вне production — для ручной проверки, НЕ УДАЛЯТЬ
   // (`schoolListsOf`, config.ts); в production порт не передаётся.
-  { logger, school: schoolListsOf(config) },
+  // В dev упущенный прогон заданий — через 5 с, а не 3 мин: `/clock` проверяется сразу.
+  {
+    logger,
+    school: schoolListsOf(config),
+    ...(devMode ? { jobStartDelayMs: 5_000 } : {}),
+  },
 );
 if (
   config.mode === 'production' &&
@@ -116,10 +126,13 @@ if (
 // сохранённый сдвиг применяется до старта заданий.
 let devPanel: DevPersonaPanel | null = null;
 let devClockText: string | null = null;
-if (config.devTelegramId && process.env.NODE_ENV !== 'production') {
+if (devMode && config.devTelegramId) {
   const { createDevPersonaPanel } = await import('../scripts/dev-persona');
   const { DevClock } = await import('../scripts/dev-clock');
-  const devClock = DevClock.load(`${config.dbDir}/world.json`, clockOffset);
+  const devClock = DevClock.load(`${config.dbDir}/world.json`, clockOffset, {
+    zone: LocalZone.of(app.school.timeZone),
+    onJump: (before) => app.rescheduleJobs(before),
+  });
   devClockText = devClock?.statusText() ?? null;
   if (devClockText) logger.info('main', devClockText);
   devPanel = createDevPersonaPanel(
@@ -263,7 +276,7 @@ if (config.botMode === 'webhook') {
 // ══ Dev-режим: список персон — приветствием в чат ══
 if (devPanel && config.devTelegramId) {
   const clockText = devClockText
-    ? `\n\n${devClockText} Перевести вперёд: /clock +46m`
+    ? `\n\n${devClockText} Перевести вперёд: /clock +46m или /clock 00:00`
     : '';
   const hello = `🎭 Dev-режим подмены личности активен.\n\n${devPanel.listText()}${clockText}`;
   // В чат бота — исходный api (не обёрнутый редиректом персон)

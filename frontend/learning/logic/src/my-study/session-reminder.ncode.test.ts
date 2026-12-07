@@ -23,7 +23,7 @@ const payloadOf = (minutesLeft: number) => ({
 const code = new SessionReminderNotificationCode();
 
 describe('sessionReminder — данные', () => {
-  test.each([15, 5])(
+  test.each([20, 10])(
     'за %i минут: данные — minutesLeft из payload, чтений нет',
     async (minutesLeft) => {
       const stub = new ReadStub();
@@ -41,7 +41,7 @@ describe('sessionReminder — данные', () => {
 
 describe('sessionReminder — ссылка', () => {
   test('хаб учёбы потока из payload', () => {
-    expect(code.links({ minutesLeft: 15 }, payloadOf(15))).toEqual([
+    expect(code.links({ minutesLeft: 20 }, payloadOf(20))).toEqual([
       StudyHubScreenDef.at({ streamId: STREAM }),
     ]);
   });
@@ -57,8 +57,8 @@ describe('sessionReminder — манифест: примеры, ссылки, д
   const actionOf = (name: string) =>
     def.normalize().actions.find((action) => action.name === name);
 
-  test('примеры — at15 и at5; получатель — userId из payload; ссылка — хаб учёбы', () => {
-    expect(Object.keys(def.examples)).toEqual(['at15', 'at5']);
+  test('примеры — at20 и at10; получатель — userId из payload; ссылка — хаб учёбы', () => {
+    expect(Object.keys(def.examples)).toEqual(['at20', 'at10']);
     expect(def.normalize().recipients).toEqual({
       from: 'payload',
       fields: ['userId'],

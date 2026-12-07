@@ -18,7 +18,7 @@
 | Сторис | 1 |
 | Экран | 1 |
 | Уведомление | 4 |
-| Действие экрана | 11 |
+| Действие экрана | 14 |
 
 ## Сторис
 
@@ -30,7 +30,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Анкета](questionnaire.md) `questionnaire` | Анкета респондента: приглашение, вопросы по одному, итог и закрытая анкета. | hint: Отвечай на вопросы по одному — когда анкета закончится, желание закрепится; primary: write; locals: []; examples: intro, single, multiple, multipleMarked, text, scale, likertInvite, completed, abandoned, longQuestion |
+| [Анкета](questionnaire.md) `questionnaire` | Анкета респондента: приглашение, вопросы по одному, итог и закрытая анкета. | hint: Отвечай на вопросы по одному — когда анкета закончится, желание закрепится; primary: write; locals: []; examples: intro, single, multiple, multipleMarked, other, otherMultiple, clarify, returned, returnedMultiple, text, scale, likertInvite, completed, abandoned, longQuestion |
 
 ## Уведомление
 
