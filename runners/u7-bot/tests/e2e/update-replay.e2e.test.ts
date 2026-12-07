@@ -14,13 +14,12 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import type { OperationRecord } from 'dmg-core/app';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
 import type { BotSession, DialogResponse } from '../../src/legacy-ui';
 import { md } from '../../src/shared/markdown';
 import type { TestApp } from '../helpers/test-app';
-import { createTestApp } from '../helpers/test-app';
+import { createTestApp, type TestActor } from '../helpers/test-app';
 import {
   createTestBotTransport,
   type TestBotTransport,
@@ -45,7 +44,7 @@ class TwoCallsStory extends U7BotUiStory {
 
   override async handleCallback(
     _action: string,
-    actor: U7BotActor,
+    actor: TestActor,
     _session: BotSession,
   ): Promise<DialogResponse> {
     await this.dispatchUc(
@@ -68,7 +67,7 @@ class OneWishStory extends U7BotUiStory {
 
   override async handleCallback(
     _action: string,
-    actor: U7BotActor,
+    actor: TestActor,
     _session: BotSession,
   ): Promise<DialogResponse> {
     const result = await this.dispatchUc(
@@ -93,7 +92,7 @@ class ProbeController extends U7BotController {
 describe('Бот: requestId из update_id (e2e)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
-  let guest: U7BotActor;
+  let guest: TestActor;
 
   beforeAll(async () => {
     app = await createTestApp('update-replay-e2e');

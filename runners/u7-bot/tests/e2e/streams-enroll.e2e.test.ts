@@ -17,7 +17,7 @@ import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
 } from '../../src/ui/open-school-bot.const';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 
@@ -68,14 +68,14 @@ const INVITE_LINK = 'Приглашение на поток';
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 /** Адрес кнопки-ссылки `label` последнего сообщения человека; кнопки-ссылки нет — `undefined`. */
-const urlOf = (person: BridgePerson, label: string): string | undefined => {
+const urlOf = (person: BotPerson, label: string): string | undefined => {
   const button = person
     .last()
     .keyboard.flat()
@@ -90,7 +90,7 @@ function linkCodeOf(text: string): string {
 }
 
 /** `/start` → «🏫 Школа» → «📚 Потоки» → карточка потока по строке каталога. */
-async function openCard(person: BridgePerson, row: string): Promise<void> {
+async function openCard(person: BotPerson, row: string): Promise<void> {
   await person.say('/start');
   await person.press('🏫 Школа');
   await person.press('📚 Потоки');
@@ -98,13 +98,13 @@ async function openCard(person: BridgePerson, row: string): Promise<void> {
 }
 
 /** Карточка потока → «📝 Записаться» → экран записи беседы. */
-async function openEnroll(person: BridgePerson, row: string): Promise<void> {
+async function openEnroll(person: BotPerson, row: string): Promise<void> {
   await openCard(person, row);
   await person.press(ENROLL);
 }
 
 /** Запись студента человека по `GetStudentByUser`: живая, иначе с исходом, нет — `undefined`. */
-async function studentOf(world: BridgeWorld, tg: number) {
+async function studentOf(world: BotWorld, tg: number) {
   const actor = await world.app.userByTelegramId(tg);
   const result = await world.app.apiApp.dispatch(
     StreamModuleDef,
@@ -116,11 +116,11 @@ async function studentOf(world: BridgeWorld, tg: number) {
 }
 
 describe('E2E: запись на поток (экран беседы)', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-e2e');
+    world = await BotWorld.create('streams-enroll-e2e');
     guest = world.person(GUEST_TG);
   });
 
@@ -260,10 +260,10 @@ describe('E2E: запись на поток (экран беседы)', () => {
 });
 
 describe('E2E: приглашение → запись', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-invite-e2e');
+    world = await BotWorld.create('streams-enroll-invite-e2e');
   });
 
   afterEach(async () => {
@@ -317,18 +317,18 @@ describe('E2E: приглашение → запись', () => {
   });
 });
 
-function clockOf(world: BridgeWorld): TestClock {
+function clockOf(world: BotWorld): TestClock {
   const { clock } = world.app;
   if (clock === undefined) throw new Error('у мира нет часов');
   return clock;
 }
 
 describe('E2E: лимит попыток кодового слова', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-limit-e2e', { clock: {} });
+    world = await BotWorld.create('streams-enroll-limit-e2e', { clock: {} });
     guest = world.person(GUEST_TG);
   });
 
@@ -395,14 +395,14 @@ describe('E2E: лимит попыток кодового слова', () => {
 });
 
 describe('E2E: якорь текста — слово идёт беседе', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   afterEach(async () => {
     await world.cleanup();
   });
 
   test('7. при вводе старой сессии (ожидание слова старой записи) ссылка на экран записи снимает его: слово — беседе, ввод старого снят', async () => {
-    world = await BridgeWorld.create('streams-enroll-hold-e2e');
+    world = await BotWorld.create('streams-enroll-hold-e2e');
     const other = world.person(CANDIDATE_TG);
     await openEnroll(other, KEYED_ROW);
     await other.say('/link');
@@ -430,7 +430,7 @@ describe('E2E: якорь текста — слово идёт беседе', ()
   });
 
   test('8. на экране записи /start — меню беседы; слово после этого — «Выбери вариант.», запись не создана', async () => {
-    world = await BridgeWorld.create('streams-enroll-start-e2e');
+    world = await BotWorld.create('streams-enroll-start-e2e');
     const guest = world.person(GUEST_TG);
     await openEnroll(guest, KEYED_ROW);
 
@@ -449,10 +449,10 @@ describe('E2E: якорь текста — слово идёт беседе', ()
 });
 
 describe('E2E: страж секрета — кодового слова нет вне данных потока', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-enroll-secret-e2e');
+    world = await BotWorld.create('streams-enroll-secret-e2e');
   });
 
   afterEach(async () => {

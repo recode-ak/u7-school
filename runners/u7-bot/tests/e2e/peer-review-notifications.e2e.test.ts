@@ -9,7 +9,7 @@ import { StudentEvents } from '@u7-scl/domain/stream/contract';
 import type { AnyEventDef } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import {
   completeStudent,
@@ -25,7 +25,7 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 // окна судьбы и менторам потока — приглашение ссылкой на кампанию беседы,
 // адресату первого отзыва — «новый отзыв» ссылкой на отзывы потока.
 // Доставку проверяем по чату `MemoryBotApi`. «Ровно одно, не старым
-// механизмом» — на `BridgeWorld` (старого контроллера нет),
+// механизмом» — на `BotWorld` (старого контроллера нет),
 // «ничего не придёт» — по тишине `QUIET_MS`. Повтор конверта не проверяем:
 // это отсев беседы (D-UI-56).
 
@@ -596,11 +596,11 @@ describe('новый отзыв (UiChatWorld)', () => {
   });
 });
 
-describe('уведомления при двух механизмах (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('уведомления при двух механизмах (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('pr-notify-bridge');
+    world = await BotWorld.create('pr-notify-bridge');
   });
 
   afterEach(async () => {

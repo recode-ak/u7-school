@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { completeStudent, makeStudentActive } from '../helpers/student-fate';
 import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
@@ -59,17 +59,17 @@ const LINK_PREFIX = 'start=';
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
 const QUIET_MS = 200;
 
-type Seed = { readonly world: BridgeWorld; readonly person: BridgePerson };
+type Seed = { readonly world: BotWorld; readonly person: BotPerson };
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 /** Сообщение чата по `message_id` — как его видит человек сейчас. */
-const lineOf = (person: BridgePerson, messageId: number) =>
+const lineOf = (person: BotPerson, messageId: number) =>
   person.lines().find((line) => line.message_id === messageId);
 
 /** Код ссылки из текста заметки `/link`: Telegram мог экранировать знаки. */
@@ -95,7 +95,7 @@ async function reviewsBy(
  * `completed` теперь публикуется только при первой постановке исхода —
  * перед итогом возвращаем запись в учёбу в копии стенда.
  */
-async function completeMarina(world: BridgeWorld): Promise<void> {
+async function completeMarina(world: BotWorld): Promise<void> {
   await makeStudentActive(world.app, STUDENT_ID);
   await completeStudent(world.app, {
     callerTelegramId: MENTOR_TG,
@@ -132,7 +132,7 @@ async function marinaCampaignId(app: TestApp): Promise<string> {
  * сообщения прошлой версии бота, нажатой после перезапуска; путь старой
  * сессии — якорь `peer-review/bridge`.
  */
-async function openHub(world: BridgeWorld, tg: number): Promise<Seed> {
+async function openHub(world: BotWorld, tg: number): Promise<Seed> {
   const planted = await world.plantLegacyScreen(
     tg,
     { path: 'app/menu', seq: 4 },
@@ -145,13 +145,13 @@ async function openHub(world: BridgeWorld, tg: number): Promise<Seed> {
 }
 
 /** Хаб (уже открыт) → кампания Марины → «Ментор — Алексей»: экран ввода отзыва. */
-async function openInput(person: BridgePerson): Promise<void> {
+async function openInput(person: BotPerson): Promise<void> {
   await person.press(HUB_CARD);
   await person.press(TO_MENTOR);
 }
 
 /** Прошлая кнопка карточки потока, нажатая после перезапуска: карточка беседы, путь старой сессии — якорь `stream/bridge`. */
-async function openStreamCard(world: BridgeWorld, tg: number): Promise<Seed> {
+async function openStreamCard(world: BotWorld, tg: number): Promise<Seed> {
   const planted = await world.plantLegacyScreen(
     tg,
     { path: 'stream/catalog', seq: 4 },
@@ -164,10 +164,10 @@ async function openStreamCard(world: BridgeWorld, tg: number): Promise<Seed> {
 }
 
 describe('отзывы потока из карточки потока (критерий 5)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('pr-bridge-scope');
+    world = await BotWorld.create('pr-bridge-scope');
   });
 
   afterEach(async () => {
@@ -175,7 +175,7 @@ describe('отзывы потока из карточки потока (крит
   });
 
   test('4. «💬 Отзывы» карточки — отзывы потока беседы, «⬅️ К потоку» — карточка потока беседы', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await openStreamCard(world, GUEST_TG));
     expect(guest.last().text).toContain(STREAM_TITLE);
     expect(world.dialogOf(GUEST_TG)?.path).toBe(STREAM_ANCHOR);
@@ -193,7 +193,7 @@ describe('отзывы потока из карточки потока (крит
   });
 
   test('12. /link на отзывах потока — ссылка; у другого человека — те же отзывы: они публичны', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await openStreamCard(world, GUEST_TG));
     expect(world.dialogOf(GUEST_TG)?.path).toBe(STREAM_ANCHOR);
     await guest.press(MENU_BUTTON);
@@ -211,11 +211,11 @@ describe('отзывы потока из карточки потока (крит
 });
 
 describe('написать отзыв из хаба', () => {
-  let world: BridgeWorld;
-  let marina: BridgePerson;
+  let world: BotWorld;
+  let marina: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('pr-bridge-write');
+    world = await BotWorld.create('pr-bridge-write');
     await completeMarina(world);
     ({ world, person: marina } = await openHub(world, MARINA_TG));
   });
@@ -367,7 +367,7 @@ describe('написать отзыв из хаба', () => {
 });
 
 describe('«не тому адресату»: ссылка, затем текст при вводе старой сессии', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   afterEach(async () => {
     await world.cleanup();
@@ -388,7 +388,7 @@ describe('«не тому адресату»: ссылка, затем текс�
 
   for (const old of OLD_INPUTS) {
     test(`${old.scenario}. ${old.title}: ссылка «Окно отзывов» → кампания → адресат → текст — отзыв Алексею, а не старому вводу; ввод снят`, async () => {
-      world = await BridgeWorld.create(`pr-bridge-hold-${old.scenario}`);
+      world = await BotWorld.create(`pr-bridge-hold-${old.scenario}`);
       await completeMarina(world);
       const campaignId = await marinaCampaignId(world.app);
       await world.saveSession(MARINA_TG, {
@@ -450,10 +450,10 @@ describe('хаб на две страницы (ФР-2)', () => {
     persons: [...(CORE_EDUCATION_WORLD.persons ?? []), ...PERSONS],
     students: [...(CORE_EDUCATION_WORLD.students ?? []), ...STUDENTS],
   };
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('pr-bridge-pager', { world: PAGER_WORLD });
+    world = await BotWorld.create('pr-bridge-pager', { world: PAGER_WORLD });
   });
 
   afterEach(async () => {
@@ -510,10 +510,10 @@ describe('хаб на две страницы (ФР-2)', () => {
 });
 
 describe('прошлые кнопки приглашений', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('pr-bridge-legacy');
+    world = await BotWorld.create('pr-bridge-legacy');
   });
 
   afterEach(async () => {
@@ -521,7 +521,7 @@ describe('прошлые кнопки приглашений', () => {
   });
 
   /** Прошлая кнопка отзывов в сообщении старого механизма, нажатая после перезапуска. */
-  async function pressLegacy(tg: number, code: string): Promise<BridgePerson> {
+  async function pressLegacy(tg: number, code: string): Promise<BotPerson> {
     const planted = await world.plantLegacyScreen(
       tg,
       { path: 'peer-review/my-reviews', seq: 4 },
@@ -606,14 +606,14 @@ describe('сессия прошлой версии: ввод старой кам
     campaignId: EXPIRED_CAMPAIGN_ID,
     recipientId: MENTOR_USER_ID,
   };
-  let world: BridgeWorld;
-  let andrey: BridgePerson;
+  let world: BotWorld;
+  let andrey: BotPerson;
   /** Данные кнопки и `message_id` сообщения прошлой жизни бота. */
   let pastButton: string;
   let pastMessage: number;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('pr-bridge-legacy-data');
+    world = await BotWorld.create('pr-bridge-legacy-data');
     await new JsonBotSessionRepo(
       `${world.dbDir}/bot/sessions.json`,
       `${world.dbDir}/bot/short-ids.json`,

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { dropStudent } from '../helpers/student-fate';
 
 // Хаб «🎓 Моя учёба» на беседе (мир `core-education`, люди и записи — его
@@ -39,17 +39,17 @@ const PROGRESS = '📊 Мой прогресс';
 const BACK_TO_STUDY = '⬅️ К учёбе';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('study-hub-e2e');
+    world = await BotWorld.create('study-hub-e2e');
   });
 
   afterEach(async () => {
@@ -57,7 +57,7 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
   });
 
   /** `/start` → кнопка меню «🎓 Моя учёба» → экран хаба. */
-  const openHub = async (person: BridgePerson) => {
+  const openHub = async (person: BotPerson) => {
     await person.say('/start');
     await person.press(STUDY);
   };

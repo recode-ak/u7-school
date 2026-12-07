@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Программа модуля живёт в UI-модуле `learning`, а в карточку потока и обратно
 // ведёт связь `viewStream` ↔ `viewProgram`. Права трёх аудиторий, тексты и
@@ -14,17 +14,17 @@ const STREAM_ROW = `🔵 ${STREAM_TITLE}`;
 const PROGRAM_BUTTON = '📖 Программа модуля';
 const TO_STREAM = '⬅️ К потоку';
 
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 describe('E2E: программа модуля — UI-модуль `learning`', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('learning-program-e2e');
+    world = await BotWorld.create('learning-program-e2e');
   });
 
   afterEach(async () => {
@@ -32,7 +32,7 @@ describe('E2E: программа модуля — UI-модуль `learning`', 
   });
 
   /** Человек открывает карточку потока 2 из каталога школы. */
-  async function openCard(tg: number): Promise<BridgePerson> {
+  async function openCard(tg: number): Promise<BotPerson> {
     const person = world.person(tg);
     await person.say('/start');
     await person.press('🏫 Школа');

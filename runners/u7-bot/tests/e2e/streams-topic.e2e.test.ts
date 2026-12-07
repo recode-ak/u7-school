@@ -12,7 +12,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { waitUntil } from '../helpers/wait-until';
 import {
   CORE_EDUCATION_WORLD,
@@ -180,7 +180,7 @@ const labelsOf = (line: BotChatLine) =>
   line.keyboard.flat().map((button) => button.text);
 
 describe('E2E: тема потока в группе студентов', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   const adv = () => world.person(ADV_TG);
   const not = () => world.person(NOT_TG);
@@ -279,7 +279,7 @@ describe('E2E: тема потока в группе студентов', () => 
     }>;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-topic-e2e', {
+    world = await BotWorld.create('streams-topic-e2e', {
       world: TOPIC_WORLD,
       clock: {},
     });
@@ -471,10 +471,10 @@ describe('E2E: тема потока в группе студентов', () => 
 });
 
 describe('E2E: тема потока — смена группы', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-topic-foreign-e2e', {
+    world = await BotWorld.create('streams-topic-foreign-e2e', {
       world: FOREIGN_WORLD,
       clock: {},
     });

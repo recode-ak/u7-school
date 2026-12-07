@@ -1,20 +1,27 @@
 import type { U7App, U7CallerResolver } from '@u7-scl/assembly';
 import { TestU7App } from '@u7-scl/assembly/testing';
+import type { UserAr } from '@u7-scl/domain/user/contract';
 import {
   type AnyModuleDef,
   type DomainError,
+  type ReadonlyAr,
   type Result,
   UserCaller,
 } from 'dmg-core';
 import { type EventBus, type JobReport, Trace } from 'dmg-core/app';
 import { testTrace } from 'dmg-core/testing';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { getWorld, type WorldDefinition } from '../worlds';
 import { deterministicUuid } from '../worlds/uuid';
 import type { FixturePaths } from './fixture-loader';
 import { cleanupFixtures, loadFixtures } from './fixture-loader';
 import { ForwardedStreamTopics } from './forwarded-stream-topics';
 import { TestClock } from './test-clock';
+
+/**
+ * Актор бота в тестах: зарегистрированный пользователь. Гостя регистрирует
+ * `TelegramGuests`.
+ */
+export type TestActor = UserCaller<ReadonlyAr<UserAr>>;
 
 export interface TestApp {
   /** Полноценный ApiApp со всеми модулями */
@@ -40,7 +47,7 @@ export interface TestApp {
    * Актор бота по telegramId фикстуры: `Caller` — боевым резолвером
    * приложения; не человек (`UserCaller`) — ошибка теста.
    */
-  userByTelegramId(telegramId: number): Promise<U7BotActor>;
+  userByTelegramId(telegramId: number): Promise<TestActor>;
   /** Управляемые часы — только если заданы опцией `clock` */
   clock?: TestClock;
   /** Пути к временным фикстурам */

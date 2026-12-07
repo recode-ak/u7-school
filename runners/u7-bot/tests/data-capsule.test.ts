@@ -4,7 +4,7 @@ import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ConsoleLogger, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
-import { type BridgePerson, BridgeWorld } from './helpers/bridge-world';
+import { type BotPerson, BotWorld } from './helpers/bot-world';
 import { DataCapsule } from './helpers/data-capsule';
 import { createTestApp, type TestApp } from './helpers/test-app';
 import { waitUntil } from './helpers/wait-until';
@@ -28,14 +28,14 @@ const CAPSULE_JOB_RUN = Date.UTC(2026, 10, 25, 18, 59, 59, 990);
 const AFTER_MISSED_RUN = Date.UTC(2026, 10, 26, 20);
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 
-const lineOf = (person: BridgePerson, messageId: number) =>
+const lineOf = (person: BotPerson, messageId: number) =>
   person.lines().find((line) => line.message_id === messageId);
 
 describe('Капсула 0.5.0: беседа школы и сессия старого механизма продолжаются', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('data-capsule');
+    world = await BotWorld.create('data-capsule');
     world = await DataCapsule.at(CAPSULE).mount(world);
   });
 

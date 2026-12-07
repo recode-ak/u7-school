@@ -5,7 +5,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { MentorStreamsScreenDef, StreamStudentsScreenDef } from '@u7-scl/ui';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Мост-контроллер `mentor`: кнопки старого механизма из прошлых сообщений
 // менторинга (`mentor:<сторис>:…`) ведут на экран беседы и ничего не
@@ -37,11 +37,11 @@ const NO_STREAMS = 'Потоков, которые ты ведёшь, пока �
  * перезапуска бота: так её видит человек, нажавший кнопку из истории чата.
  */
 async function tapOld(
-  world: BridgeWorld,
+  world: BotWorld,
   tg: number,
   code: string,
   dialogPath: string,
-): Promise<{ readonly world: BridgeWorld; readonly person: BridgePerson }> {
+): Promise<{ readonly world: BotWorld; readonly person: BotPerson }> {
   const planted = await world.plantLegacyScreen(
     tg,
     { path: dialogPath, seq: 4 },
@@ -54,7 +54,7 @@ async function tapOld(
 }
 
 /** Запись студента по её id — глазами ментора. */
-async function recordOf(world: BridgeWorld, studentId: string) {
+async function recordOf(world: BotWorld, studentId: string) {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -67,10 +67,10 @@ async function recordOf(world: BridgeWorld, studentId: string) {
 }
 
 describe('E2E: старые кнопки менторинга → экраны беседы', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('mentor-bridge-e2e');
+    world = await BotWorld.create('mentor-bridge-e2e');
   });
 
   afterEach(async () => {
@@ -90,7 +90,7 @@ describe('E2E: старые кнопки менторинга → экраны �
   ])(
     '%s (Алексей, сессия %s) — «Мои потоки» с фильтром «%s»; путь сессии — якорь',
     async (code, dialogPath, filter) => {
-      let mentor: BridgePerson;
+      let mentor: BotPerson;
       ({ world, person: mentor } = await tapOld(
         world,
         MENTOR_TG,
@@ -105,7 +105,7 @@ describe('E2E: старые кнопки менторинга → экраны �
   );
 
   test('неизвестный код — «Мои потоки», экран потока не открывается', async () => {
-    let mentor: BridgePerson;
+    let mentor: BotPerson;
     ({ world, person: mentor } = await tapOld(
       world,
       MENTOR_TG,
@@ -118,7 +118,7 @@ describe('E2E: старые кнопки менторинга → экраны �
   });
 
   test('кнопка подменю у не-ментора (Гость) — пустые «Мои потоки»', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -132,7 +132,7 @@ describe('E2E: старые кнопки менторинга → экраны �
   });
 
   test('студенты потока — «Студенты» потока 2; путь сессии — якорь', async () => {
-    let mentor: BridgePerson;
+    let mentor: BotPerson;
     ({ world, person: mentor } = await tapOld(
       world,
       MENTOR_TG,
@@ -152,7 +152,7 @@ describe('E2E: старые кнопки менторинга → экраны �
     '%s — только прогресс Андрея: итог и снятие не исполнены, студенту ничего не пришло',
     async (code) => {
       const before = await recordOf(world, ANDREY_STUDENT);
-      let mentor: BridgePerson;
+      let mentor: BotPerson;
       ({ world, person: mentor } = await tapOld(
         world,
         MENTOR_TG,

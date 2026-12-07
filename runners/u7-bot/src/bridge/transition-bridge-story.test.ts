@@ -6,10 +6,10 @@ import { TEST_SCHOOL } from '@u7-scl/assembly';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { DEV_PERSONAS } from '../../scripts/dev-persona';
 import {
-  type BridgePerson,
-  BridgeWorld,
+  type BotPerson,
+  BotWorld,
   buttonData,
-} from '../../tests/helpers/bridge-world';
+} from '../../tests/helpers/bot-world';
 
 /** Текст проекта на кнопку ушедшего экрана `dmg-ui` (замена текстов беседы). */
 const STALE_BUTTON =
@@ -35,7 +35,7 @@ const BUTTONS_ONLY =
   'Сейчас я работаю с кнопками — сообщения не принимаются. Наберите /help — справка.';
 
 /** `/start` и «🏫 Школа» меню беседы; возвращает меню до нажатия (беседа правит его в хаб). */
-async function enterSchool(person: BridgePerson): Promise<BotChatLine> {
+async function enterSchool(person: BotPerson): Promise<BotChatLine> {
   await person.say('/start');
   const menu = person.last();
   await person.tap(buttonData(menu, '🏫 Школа'), menu.message_id);
@@ -43,15 +43,15 @@ async function enterSchool(person: BridgePerson): Promise<BotChatLine> {
 }
 
 /** Сообщение чата с `message_id`. */
-const lineOf = (person: BridgePerson, messageId: number) =>
+const lineOf = (person: BotPerson, messageId: number) =>
   person.lines().find((line) => line.message_id === messageId);
 
 describe('Мост: переходы старый механизм ↔ беседа школы', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('school-bridge-story');
+    world = await BotWorld.create('school-bridge-story');
     guest = world.person(KNOWN);
   });
 
@@ -272,10 +272,10 @@ describe('Мост: переходы старый механизм ↔ бесе�
 });
 
 describe('Мост: подмена личности в dev-чате', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('school-bridge-dev', { dev: DEV_TG });
+    world = await BotWorld.create('school-bridge-dev', { dev: DEV_TG });
   });
 
   afterEach(async () => {

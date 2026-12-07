@@ -10,7 +10,7 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { dropStudent } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
@@ -91,14 +91,14 @@ const NEXT_WORLD: WorldDefinition = {
 };
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 /** `/start` → «🏫 Школа» → «📚 Потоки» → карточка потока 2 → «🤔 Что дальше?». */
-async function openNext(person: BridgePerson): Promise<void> {
+async function openNext(person: BotPerson): Promise<void> {
   await person.say('/start');
   await person.press('🏫 Школа');
   await person.press('📚 Потоки');
@@ -108,7 +108,7 @@ async function openNext(person: BridgePerson): Promise<void> {
 
 /** Бан и разбан человека `tg` в группе студентов. */
 const exclusionsOf = (
-  world: BridgeWorld,
+  world: BotWorld,
   method: 'banChatMember' | 'unbanChatMember',
   tg: number,
 ) =>
@@ -120,7 +120,7 @@ const exclusionsOf = (
   );
 
 /** Свой выбор «что дальше» человека `tg` в потоке 2 — глазами домена. */
-const nextOf = async (world: BridgeWorld, tg: number) => {
+const nextOf = async (world: BotWorld, tg: number) => {
   const actor = await world.app.userByTelegramId(tg);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -133,11 +133,11 @@ const nextOf = async (world: BridgeWorld, tg: number) => {
 };
 
 describe('E2E: «Что дальше?» выпускника (беседа)', () => {
-  let world: BridgeWorld;
-  let marina: BridgePerson;
+  let world: BotWorld;
+  let marina: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-next-e2e', { world: NEXT_WORLD });
+    world = await BotWorld.create('streams-next-e2e', { world: NEXT_WORLD });
     marina = world.person(MARINA_TG);
   });
 

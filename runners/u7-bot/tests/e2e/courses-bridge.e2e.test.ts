@@ -9,7 +9,7 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
@@ -96,10 +96,10 @@ function linkCodeOf(text: string): string {
 }
 
 describe('каталог курсов на мосте', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('courses-bridge-catalog');
+    world = await BotWorld.create('courses-bridge-catalog');
   });
 
   afterEach(async () => {
@@ -172,7 +172,7 @@ describe('каталог курсов на мосте', () => {
 });
 
 describe('кнопки уведомлений learning: желание модуля (критерий 4)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   afterEach(async () => {
     await world.cleanup();
@@ -185,7 +185,7 @@ describe('кнопки уведомлений learning: желание моду�
 
   for (const [label, moduleId, title] of BUTTONS) {
     test(`«${label}» открывает экран желания модуля, желание фиксирует «Хочу пройти модуль»`, async () => {
-      world = await BridgeWorld.create('courses-bridge-module-wish');
+      world = await BotWorld.create('courses-bridge-module-wish');
       const planted = await world.plantLegacyScreen(
         CANDIDATE_TG,
         { path: 'learning/hub', seq: 4 },
@@ -216,10 +216,10 @@ describe('кнопки уведомлений learning: желание моду�
 });
 
 describe('ссылки на экраны (критерий 5)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('courses-bridge-links', {
+    world = await BotWorld.create('courses-bridge-links', {
       world: WISHES_WORLD,
     });
   });
@@ -284,10 +284,10 @@ describe('ссылки на экраны (критерий 5)', () => {
 });
 
 describe('ссылка уведомления, затем /link', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('courses-bridge-notice-link');
+    world = await BotWorld.create('courses-bridge-notice-link');
   });
 
   afterEach(async () => {

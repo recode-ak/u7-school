@@ -1,5 +1,5 @@
 /**
- * Генератор капсулы данных: боевой сборкой бота (`BridgeWorld`) во временном
+ * Генератор капсулы данных: боевой сборкой бота (`BotWorld`) во временном
  * `DB_DIR` пишет беседу школы, сессию старого механизма, лог операций и историю
  * прогона Job — и копирует их в `db/`.
  * Запуск: `bun runners/u7-bot/tests/fixtures/data-capsule/generate.ts`; если
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { ConsoleLogger, LogLevel, TEST_SCHOOL, U7App } from '@u7-scl/assembly';
 import { VisitorId } from '../../../src/core/visitor-id';
 import { OPEN_SCHOOL_BOT_CONVERSATIONS } from '../../../src/ui/open-school-bot.const';
-import { BridgeWorld, buttonData } from '../../helpers/bridge-world';
+import { BotWorld, buttonData } from '../../helpers/bot-world';
 import { TestClock } from '../../helpers/test-clock';
 
 /** Гость мира `core-education`: беседа школы (`dmg-ui`) открыта на отзывах. */
@@ -60,7 +60,7 @@ crypto.getRandomValues = <T extends ArrayBufferView | null>(array: T): T => {
 };
 
 const clock = new TestClock(DIALOGS_AT);
-const world = await BridgeWorld.create('data-capsule');
+const world = await BotWorld.create('data-capsule');
 let app: U7App | undefined;
 try {
   const school = world.person(SCHOOL_TG);

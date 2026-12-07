@@ -3,10 +3,7 @@ import { ConsoleLogger, TEST_SCHOOL, type U7App } from '@u7-scl/assembly';
 import { InProcEventBus } from 'dmg-core/app';
 import type { Api } from 'grammy';
 import type { BotContext } from '../../src/context';
-import type {
-  U7BotActor,
-  U7BotUiAppResolve,
-} from '../../src/core/u7-bot-app-meta';
+import type { U7BotUiAppResolve } from '../../src/core/u7-bot-app-meta';
 import type { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiApp } from '../../src/core/ui-app';
 import { BotTransport } from '../../src/infra/bot-transport';
@@ -18,7 +15,7 @@ import type {
   KeyboardDescription,
 } from '../../src/legacy-ui';
 import { mdRaw } from '../../src/shared/markdown';
-import type { TestApp } from './test-app';
+import type { TestActor, TestApp } from './test-app';
 
 /** Администратор мира `core-education` (tg 1005) — uuid админа бота, проверяется при сборке uiApp. */
 const WORLD_ADMIN_UUID = '55555555-5555-5555-5555-555555555555';
@@ -213,7 +210,7 @@ export class TestBotTransport {
 
   constructor(
     apiApp: U7App['apiApp'],
-    actorResolver: (tgId: number) => Promise<U7BotActor | null>,
+    actorResolver: (tgId: number) => Promise<TestActor | null>,
     controllers: U7BotController[],
     opts: {
       eventBus?: U7BotUiAppResolve['eventBus'];

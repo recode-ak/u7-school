@@ -1,4 +1,3 @@
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
 import type {
@@ -7,6 +6,7 @@ import type {
   MessageUpdate,
 } from '../../src/legacy-ui';
 import { md } from '../../src/shared/markdown';
+import type { TestActor } from './test-app';
 
 /** Кнопка входа в тестовую сторис: параметр `startButtons` стенда. */
 export const WAITING_INPUT_BUTTON = '🧪 Ожидание ввода';
@@ -28,7 +28,7 @@ export class WaitingInputStory extends U7BotUiStory {
 
   override async handleCallback(
     action: string,
-    actor: U7BotActor,
+    actor: TestActor,
     session: BotSession,
   ): Promise<DialogResponse> {
     if (action === 'start') {
@@ -41,7 +41,7 @@ export class WaitingInputStory extends U7BotUiStory {
 
   override async handleMessage(
     _update: MessageUpdate,
-    _actor: U7BotActor,
+    _actor: TestActor,
     _session: BotSession,
   ): Promise<DialogResponse> {
     return this.screen(md`${WAITING_INPUT_SCREEN}: принято`);

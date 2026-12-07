@@ -5,9 +5,8 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import type { Command } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { TestApp } from '../helpers/test-app';
-import { createTestApp } from '../helpers/test-app';
+import { createTestApp, type TestActor } from '../helpers/test-app';
 
 /**
  * Интеграционный тест: ментор видит свои потоки (все четыре статуса).
@@ -17,7 +16,7 @@ import { createTestApp } from '../helpers/test-app';
  */
 describe('Мои потоки ментора (интеграционный)', () => {
   let app: TestApp;
-  let mentor: U7BotActor;
+  let mentor: TestActor;
 
   beforeAll(async () => {
     app = await createTestApp('mentor-int');

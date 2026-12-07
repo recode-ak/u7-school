@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Каталог и карточка потоков на мосте перехода: от хаба школы до отзывов и
 // обратно, «Студенты» — публичная карточка беседы: метрики потока и один
@@ -19,7 +19,7 @@ const ANCHOR = 'school/bridge';
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
@@ -32,11 +32,11 @@ function linkCodeOf(text: string): string {
 }
 
 describe('E2E: каталог и карточка потоков на мосте', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
+  let world: BotWorld;
+  let guest: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-catalog-e2e');
+    world = await BotWorld.create('streams-catalog-e2e');
     guest = world.person(GUEST_TG);
     await guest.say('/start');
     await guest.press('🏫 Школа');
@@ -147,7 +147,7 @@ const SECOND_STEP_BODY = 'Язык JavaScript имеет динамическу�
 
 /** Нажать первую кнопку последнего сообщения, чья подпись подходит под шаблон. */
 async function pressMatching(
-  person: BridgePerson,
+  person: BotPerson,
   pattern: RegExp,
 ): Promise<string> {
   const label = labelsOfLast(person).find((text) => pattern.test(text));
@@ -161,10 +161,10 @@ async function pressMatching(
 }
 
 describe('E2E: программа модуля на мосте', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-program-e2e');
+    world = await BotWorld.create('streams-program-e2e');
   });
 
   afterEach(async () => {
@@ -172,7 +172,7 @@ describe('E2E: программа модуля на мосте', () => {
   });
 
   /** Человек открывает карточку потока 2 из каталога школы. */
-  async function openCard(tg: number): Promise<BridgePerson> {
+  async function openCard(tg: number): Promise<BotPerson> {
     const person = world.person(tg);
     await person.say('/start');
     await person.press('🏫 Школа');

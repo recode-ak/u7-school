@@ -8,7 +8,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import {
   dropStudent,
@@ -65,16 +65,16 @@ const withText = (lines: readonly BotChatLine[], text: string) =>
 const allLabels = (lines: readonly BotChatLine[]): string[] =>
   lines.flatMap(labelsOf);
 
-function clockOf(world: BridgeWorld): TestClock {
+function clockOf(world: BotWorld): TestClock {
   const { clock } = world.app;
   if (clock === undefined) throw new Error('у мира нет часов');
   return clock;
 }
 
-const sweep = async (world: BridgeWorld) =>
+const sweep = async (world: BotWorld) =>
   expectOk(await world.app.runJob(StreamModuleDef, InactivitySweepJobDef));
 
-const studentRecord = async (world: BridgeWorld) => {
+const studentRecord = async (world: BotWorld) => {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -86,11 +86,11 @@ const studentRecord = async (world: BridgeWorld) => {
   ).student;
 };
 
-describe('уведомления о бездействии и об уходе (BridgeWorld, два механизма)', () => {
-  let world: BridgeWorld;
+describe('уведомления о бездействии и об уходе (BotWorld, два механизма)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-inactivity-e2e', {
+    world = await BotWorld.create('streams-inactivity-e2e', {
       clock: { startAt: FIFTH_DAY },
     });
   });

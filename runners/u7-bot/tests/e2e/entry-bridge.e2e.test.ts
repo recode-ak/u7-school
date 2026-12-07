@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Вход в бота после переключения: `/start` и команды отвечает беседа `dmg-ui`.
 // Мир `core-education` на боевой сборке моста: новый человек, прежние кнопки
@@ -32,17 +32,17 @@ const LEGACY_UNKNOWN = 'Неизвестная команда';
 const LEGACY_LINK_NOTE = 'Ссылку можно получить только на экранах школы';
 
 /** Записи лога о сбоях и отказах: `info` беседы («экран открыт по ссылке») — не сбой. */
-const problemsOf = (world: BridgeWorld) =>
+const problemsOf = (world: BotWorld) =>
   world.logger.records.filter((r) => r.level === 'warn' || r.level === 'error');
 
 /** Тексты всех сообщений чата. */
-const textsOf = (person: BridgePerson) => person.lines().map((l) => l.text);
+const textsOf = (person: BotPerson) => person.lines().map((l) => l.text);
 
 describe('/start: новый человек', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('entry-bridge-newcomer');
+    world = await BotWorld.create('entry-bridge-newcomer');
   });
 
   afterEach(async () => {
@@ -115,10 +115,10 @@ describe('/start: новый человек', () => {
 // Команды беседы разбираются как у `TelegramSignals` пакета: регистр и
 // `@бот` не мешают, аргументы `/start` — не ссылка, а вход в меню.
 describe('команды: роутер моста и беседа одинаково читают имя', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('entry-bridge-parity');
+    world = await BotWorld.create('entry-bridge-parity');
   });
 
   afterEach(async () => {
@@ -149,10 +149,10 @@ describe('команды: роутер моста и беседа одинако
 });
 
 describe('/help, /cancel, /link, /back', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('entry-bridge-commands');
+    world = await BotWorld.create('entry-bridge-commands');
   });
 
   afterEach(async () => {
@@ -160,7 +160,7 @@ describe('/help, /cancel, /link, /back', () => {
   });
 
   describe('экран беседы при брошенной старой сессии меню — отвечает беседа', () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
 
     // Хаб школы живёт у беседы, а старая сессия — прежнее меню: так выглядит
     // человек, чья сессия осталась от прошлых версий бота.
@@ -213,10 +213,10 @@ describe('/help, /cancel, /link, /back', () => {
 // `app:*`: прежние сообщения их несут, ведут они в меню беседы (общая справка
 // живёт на самом меню, отдельной передачи «справка» нет).
 describe('прежние коды app:main-menu и app:help', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('entry-bridge-app-codes');
+    world = await BotWorld.create('entry-bridge-app-codes');
   });
 
   afterEach(async () => {
@@ -251,10 +251,10 @@ describe('прежние коды app:main-menu и app:help', () => {
 // Выход «В главное меню» несёт заметку выхода и ведёт в начало беседы — меню;
 // у «В мою учёбу» — в хаб «Моя учёба». Экраны разных модулей, не все тринадцать.
 describe('выходы модулей в меню беседы', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('entry-bridge-exits');
+    world = await BotWorld.create('entry-bridge-exits');
   });
 
   afterEach(async () => {
@@ -286,10 +286,10 @@ describe('выходы модулей в меню беседы', () => {
 // Сообщения прошлых версий живут в чате: их кнопки несут прежние коды, а
 // сессия старого механизма стоит на путях, которых больше нет.
 describe('прежние сессии и кнопки', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('entry-bridge-old-sessions');
+    world = await BotWorld.create('entry-bridge-old-sessions');
   });
 
   afterEach(async () => {

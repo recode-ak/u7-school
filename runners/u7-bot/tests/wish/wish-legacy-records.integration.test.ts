@@ -5,9 +5,8 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { TestApp } from '../helpers/test-app';
-import { createTestApp } from '../helpers/test-app';
+import { createTestApp, type TestActor } from '../helpers/test-app';
 
 /**
  * Интеграционный тест чтения и перезаписи записей желаний без `updatedAt` и
@@ -16,7 +15,7 @@ import { createTestApp } from '../helpers/test-app';
  */
 describe('Wish: записи без updatedAt и version в wishes.json (интеграционный)', () => {
   let app: TestApp;
-  let guest: U7BotActor;
+  let guest: TestActor;
 
   const INSTANT_COURSE_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   const OTHER_COURSE_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';

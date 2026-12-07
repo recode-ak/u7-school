@@ -78,9 +78,9 @@ export function buttonData(line: BotChatLine, label: string): string {
 }
 
 /** Человек мира: его личный чат с ботом. */
-export class BridgePerson {
+export class BotPerson {
   constructor(
-    private readonly world: BridgeWorld,
+    private readonly world: BotWorld,
     readonly chat: number,
   ) {}
 
@@ -158,7 +158,7 @@ export class BridgePerson {
  * Сессии старого — `JsonBotSessionRepo`, беседы — файлы, всё в `dbDir` мира.
  * Перезапуск — пересборка процесса на тех же файлах и том же Telegram.
  */
-export class BridgeWorld {
+export class BotWorld {
   private constructor(
     private readonly parts: WorldParts,
     private readonly running: BotProcess,
@@ -176,7 +176,7 @@ export class BridgeWorld {
       readonly world?: string | WorldDefinition;
       readonly clock?: { readonly startAt?: number | Date };
     } = {},
-  ): Promise<BridgeWorld> {
+  ): Promise<BotWorld> {
     const parts: WorldParts = {
       app:
         options.clock === undefined
@@ -189,7 +189,7 @@ export class BridgeWorld {
       logger: new MemoryLogger(),
       ...(options.dev !== undefined ? { dev: options.dev } : {}),
     };
-    return new BridgeWorld(parts, await BridgeWorld.start(parts));
+    return new BotWorld(parts, await BotWorld.start(parts));
   }
 
   /** Приложение мира: диспетчер UC и шина событий над фикстурами. */
@@ -219,8 +219,8 @@ export class BridgeWorld {
     return `${this.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`;
   }
 
-  person(chat: number): BridgePerson {
-    return new BridgePerson(this, chat);
+  person(chat: number): BotPerson {
+    return new BotPerson(this, chat);
   }
 
   /** Диалог старой сессии человека. */
@@ -282,13 +282,13 @@ export class BridgeWorld {
 
   /** Запись сессии старого механизма в файл; видна после перезапуска. */
   async saveSession(tgId: number, session: BotSession): Promise<void> {
-    await BridgeWorld.sessions(this.parts).save(tgId, session);
+    await BotWorld.sessions(this.parts).save(tgId, session);
   }
 
   /** Перезапуск процесса: те же файлы, тот же Telegram. */
-  async restart(): Promise<BridgeWorld> {
+  async restart(): Promise<BotWorld> {
     await this.stop();
-    return new BridgeWorld(this.parts, await BridgeWorld.start(this.parts));
+    return new BotWorld(this.parts, await BotWorld.start(this.parts));
   }
 
   async cleanup(): Promise<void> {
@@ -312,7 +312,7 @@ export class BridgeWorld {
   /** Сборка процесса в порядке боевой: мост, uiApp, транспорт, беседы, диспетчер, маршруты. */
   private static async start(parts: WorldParts): Promise<BotProcess> {
     const { app, api, logger } = parts;
-    const bot = BridgeWorld.bot(api);
+    const bot = BotWorld.bot(api);
     const panel: DevPersonaPanel | undefined =
       parts.dev === undefined ? undefined : createDevPersonaPanel(parts.dev);
     const bridge = new TransitionBridge();
@@ -331,7 +331,7 @@ export class BridgeWorld {
     const transport = new BotTransport(
       bundle.uiApp,
       panel ? panel.wrapApi(bot.api) : bot.api,
-      BridgeWorld.sessions(parts),
+      BotWorld.sessions(parts),
     );
     const grammyApi = new GrammyBotApi(bot.api);
     const openSchool = new OpenSchoolBot({

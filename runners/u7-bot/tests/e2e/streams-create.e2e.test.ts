@@ -4,7 +4,7 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Мастер «Новый поток» и правка потока на карточке, сквозь мост: «🛠️ Менторинг → ➕ Создать
 // поток» → выбор модуля → форма из четырёх шагов → карточка. Экраны, поля и
@@ -43,14 +43,14 @@ const PLAIN_ROW = '🟡 JS Core — Поток 1';
 const PLAIN_STREAM = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 /** Мастер до формы: «🛠️ Менторинг» → «➕ Создать поток» → модуль мира. */
-async function toForm(person: BridgePerson): Promise<void> {
+async function toForm(person: BotPerson): Promise<void> {
   await person.say('/start');
   await person.press(MENTORING);
   await person.press(CREATE_BUTTON);
@@ -62,7 +62,7 @@ const offered = (number: number) => `Сейчас: ${MODULE_TITLE} - ${number}\n
 
 /** Форма: название, старт; место и слово пропущены — до итога. */
 async function fill(
-  person: BridgePerson,
+  person: BotPerson,
   start: string,
   title = STREAM_TITLE,
 ): Promise<void> {
@@ -74,11 +74,11 @@ async function fill(
 }
 
 describe('E2E: мастер «Новый поток»', () => {
-  let world: BridgeWorld;
-  let mentor: BridgePerson;
+  let world: BotWorld;
+  let mentor: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-create-e2e');
+    world = await BotWorld.create('streams-create-e2e');
     mentor = world.person(MENTOR_TG);
   });
 
@@ -235,11 +235,11 @@ describe('E2E: мастер «Новый поток»', () => {
 });
 
 describe('E2E: правка потока — экран «✏️ Изменить поток»', () => {
-  let world: BridgeWorld;
-  let mentor: BridgePerson;
+  let world: BotWorld;
+  let mentor: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-edit-e2e');
+    world = await BotWorld.create('streams-edit-e2e');
     mentor = world.person(MENTOR_TG);
   });
 

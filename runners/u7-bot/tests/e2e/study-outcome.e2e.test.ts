@@ -15,7 +15,7 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import {
   completeStudent,
@@ -88,11 +88,11 @@ const withButton = (lines: readonly BotChatLine[], label: string) =>
 const withText = (lines: readonly BotChatLine[], text: string) =>
   lines.filter((line) => line.text.includes(text));
 
-describe('программа пройдена — ментору (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('программа пройдена — ментору (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('study-outcome-finished-e2e');
+    world = await BotWorld.create('study-outcome-finished-e2e');
   });
 
   afterEach(async () => {
@@ -173,11 +173,11 @@ describe('программа пройдена — ментору (BridgeWorld)',
   });
 });
 
-describe('итог по модулю — студенту (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('итог по модулю — студенту (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('study-outcome-e2e');
+    world = await BotWorld.create('study-outcome-e2e');
   });
 
   afterEach(async () => {
@@ -406,11 +406,11 @@ describe('итог по модулю — студенту (BridgeWorld)', () => 
   });
 });
 
-describe('получатель без собеседника и поток без ментора (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('получатель без собеседника и поток без ментора (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('study-outcome-quiet-e2e');
+    world = await BotWorld.create('study-outcome-quiet-e2e');
   });
 
   afterEach(async () => {

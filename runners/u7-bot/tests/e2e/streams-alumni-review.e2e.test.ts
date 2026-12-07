@@ -8,7 +8,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { waitUntil } from '../helpers/wait-until';
 import {
   CORE_EDUCATION_WORLD,
@@ -171,7 +171,7 @@ const labelsOf = (line: BotChatLine) =>
   line.keyboard.flat().map((button) => button.text);
 
 describe('E2E: пересмотр выпускников', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   const organizer = () => world.person(ORGANIZER_TG);
   const alexey = () => world.person(MENTOR_TG);
@@ -261,7 +261,7 @@ describe('E2E: пересмотр выпускников', () => {
   };
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-alumni-review-e2e', {
+    world = await BotWorld.create('streams-alumni-review-e2e', {
       world: ALUMNI_WORLD,
       clock: {},
     });

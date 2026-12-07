@@ -5,7 +5,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
 // Мост-контроллер `learning`: кнопки старого механизма из прошлых сообщений
 // учёбы (`learning:<сторис>:…`) ведут на экран беседы и ничего не исполняют.
@@ -36,7 +36,7 @@ const NOT_ENROLLED = 'Вы не записаны ни на один поток';
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
@@ -48,14 +48,14 @@ function linkCodeOf(text: string): string {
   return raw.replaceAll('\\', '').split(/\s/)[0] ?? '';
 }
 
-type Seed = { readonly world: BridgeWorld; readonly person: BridgePerson };
+type Seed = { readonly world: BotWorld; readonly person: BotPerson };
 
 /**
  * Прошлая кнопка `code` (путь старой сессии — `path`), нажатая после
  * перезапуска бота: так её видит человек, нажавший кнопку из истории чата.
  */
 async function tapOld(
-  world: BridgeWorld,
+  world: BotWorld,
   tg: number,
   code: string,
   dialogPath = 'learning/hub',
@@ -72,7 +72,7 @@ async function tapOld(
 }
 
 /** Запись студента по её id — глазами ментора. */
-async function recordOf(world: BridgeWorld, studentId: string) {
+async function recordOf(world: BotWorld, studentId: string) {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -85,10 +85,10 @@ async function recordOf(world: BridgeWorld, studentId: string) {
 }
 
 describe('E2E: старые кнопки учёбы → экраны беседы (таблица кодов)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('learning-bridge-e2e');
+    world = await BotWorld.create('learning-bridge-e2e');
   });
 
   afterEach(async () => {
@@ -96,7 +96,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:hub:my-study (Андрей) — хаб его живой записи; путь старой сессии — якорь learning/bridge', async () => {
-    let andrey: BridgePerson;
+    let andrey: BotPerson;
     ({ world, person: andrey } = await tapOld(
       world,
       ANDREY_TG,
@@ -112,7 +112,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:hub:my-study (Гость) — хаб «не записан» с «📚 Потоки»', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -126,7 +126,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   test('learning:step-view:complete:<поток>:<шаг> — хаб потока 2, шаг не отмечен', async () => {
     const before = await recordOf(world, ANDREY_STUDENT);
 
-    let andrey: BridgePerson;
+    let andrey: BotPerson;
     ({ world, person: andrey } = await tapOld(
       world,
       ANDREY_TG,
@@ -140,7 +140,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:nav-tree:my-study:lessons — верх программы потока 2 с «▶️ К текущему шагу»', async () => {
-    let andrey: BridgePerson;
+    let andrey: BotPerson;
     ({ world, person: andrey } = await tapOld(
       world,
       ANDREY_TG,
@@ -156,7 +156,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:progress:progress:<поток> (Андрей) — «Мой прогресс» его записи в потоке: общий экран по записи', async () => {
-    let andrey: BridgePerson;
+    let andrey: BotPerson;
     ({ world, person: andrey } = await tapOld(
       world,
       ANDREY_TG,
@@ -170,7 +170,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:progress:progress:<поток> (Гость) — записи в потоке нет: хаб «не записан», а не отказ экрана; чужой прогресс по коду не открывается', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -184,7 +184,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:progress:progress:<поток> (Марина, итог «пройден») — прогресс её закрытой записи виден', async () => {
-    let marina: BridgePerson;
+    let marina: BotPerson;
     ({ world, person: marina } = await tapOld(
       world,
       MARINA_TG,
@@ -197,7 +197,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
   });
 
   test('learning:progress:progress:<поток> (Марина, записи в этом потоке нет) — хаб её учёбы, а не прогресс чужой записи', async () => {
-    let marina: BridgePerson;
+    let marina: BotPerson;
     ({ world, person: marina } = await tapOld(
       world,
       MARINA_TG,
@@ -214,7 +214,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
     'learning:hub:my-study:leave',
   ]) {
     test(`${code} (Андрей) — карточка потока 2 с «🚪 Покинуть учёбу», запись не снята`, async () => {
-      let andrey: BridgePerson;
+      let andrey: BotPerson;
       ({ world, person: andrey } = await tapOld(world, ANDREY_TG, code));
 
       expect(andrey.last().text).toContain(STREAM_TITLE);
@@ -223,7 +223,7 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
     });
 
     test(`${code} (Марина, живой записи нет) — хаб`, async () => {
-      let marina: BridgePerson;
+      let marina: BotPerson;
       ({ world, person: marina } = await tapOld(world, MARINA_TG, code));
 
       expect(marina.last().text).toContain('Модуль пройден');
@@ -233,10 +233,10 @@ describe('E2E: старые кнопки учёбы → экраны бесед�
 });
 
 describe('E2E: /link после входа по старому коду учёбы', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('learning-bridge-link-e2e');
+    world = await BotWorld.create('learning-bridge-link-e2e');
   });
 
   afterEach(async () => {
@@ -244,7 +244,7 @@ describe('E2E: /link после входа по старому коду учёб
   });
 
   test('хаб по старой кнопке — /link даёт ссылку (22 знака); у Марины по ней открывается её хаб', async () => {
-    let andrey: BridgePerson;
+    let andrey: BotPerson;
     ({ world, person: andrey } = await tapOld(
       world,
       ANDREY_TG,

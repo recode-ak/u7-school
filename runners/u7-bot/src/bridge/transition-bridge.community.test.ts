@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import { BridgeWorld } from '../../tests/helpers/bridge-world';
+import { BotWorld } from '../../tests/helpers/bot-world';
 
 // Мост на боевой сборке: группы школы (сообщества и студентов) — беседе
 // `dmg-ui` (роли меняет сигнал), прочие группы, в том числе группы потоков, —
@@ -18,10 +18,10 @@ const MENTOR = 1004;
 const NEWCOMER = 424_242;
 
 describe('Мост: группы сообщества и потока', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('school-bridge-community');
+    world = await BotWorld.create('school-bridge-community');
   });
 
   afterEach(async () => {

@@ -8,7 +8,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
-import { BridgeWorld } from '../helpers/bridge-world';
+import { BotWorld } from '../helpers/bot-world';
 import { envelopeOf } from '../helpers/envelope-of';
 import { dropStudent, markAbandoned } from '../helpers/student-fate';
 import { waitUntil } from '../helpers/wait-until';
@@ -188,7 +188,7 @@ const labelsOf = (line: BotChatLine): string[] =>
 
 /** Вступление `user` в группу `chat` с именем и ником из Telegram (профиль заведёт регистрация гостя). */
 const joinedAs = (
-  world: BridgeWorld,
+  world: BotWorld,
   chat: number,
   user: number,
   profile: { readonly first_name: string; readonly username?: string },
@@ -208,7 +208,7 @@ const joinedAs = (
 
 /** Заявка `user` в группу `chat` с именем и ником из Telegram (профиль заведёт регистрация гостя). */
 const requestedAs = (
-  world: BridgeWorld,
+  world: BotWorld,
   chat: number,
   user: number,
   profile: { readonly first_name: string; readonly username?: string },
@@ -225,7 +225,7 @@ const requestedAs = (
 
 /** Журнал ответов на заявку (`approve`/`decline`) человеку `tg` в группе `chat`. */
 const decisionsOf = (
-  world: BridgeWorld,
+  world: BotWorld,
   method: 'approveChatJoinRequest' | 'declineChatJoinRequest',
   tg: number,
   chat: number | string = STUDENT_GROUP,
@@ -238,7 +238,7 @@ const decisionsOf = (
   );
 
 /** Отказы Telegram в журнале пакета: `warn` «Bot API отказал». */
-const refusalWarns = (world: BridgeWorld) =>
+const refusalWarns = (world: BotWorld) =>
   world.logger.records.filter(
     (record) =>
       record.level === 'warn' && record.message.includes('Bot API отказал'),
@@ -246,7 +246,7 @@ const refusalWarns = (world: BridgeWorld) =>
 
 /** Журнал бана и разбана человека `tg` в группе `chat`. */
 const exclusionsOf = (
-  world: BridgeWorld,
+  world: BotWorld,
   method: 'banChatMember' | 'unbanChatMember',
   chat: number | string = STUDENT_GROUP,
   tg: number = ANDREY_TG,
@@ -259,7 +259,7 @@ const exclusionsOf = (
   );
 
 /** Статус записи Андрея глазами ментора. */
-const andreyStatus = async (world: BridgeWorld) => {
+const andreyStatus = async (world: BotWorld) => {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -271,8 +271,8 @@ const andreyStatus = async (world: BridgeWorld) => {
   ).student.status;
 };
 
-describe('группа студентов: вступление и уход (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('группа студентов: вступление и уход (BotWorld)', () => {
+  let world: BotWorld;
 
   const mentor = () => world.person(MENTOR_TG);
   const mentor2 = () => world.person(MENTOR2_TG);
@@ -297,7 +297,7 @@ describe('группа студентов: вступление и уход (Bri
   };
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-group-e2e', {
+    world = await BotWorld.create('streams-group-e2e', {
       world: GROUP_WORLD,
     });
   });
@@ -602,11 +602,11 @@ describe('группа студентов: вступление и уход (Bri
   );
 });
 
-describe('группа студентов: получатель без собеседника (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('группа студентов: получатель без собеседника (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-group-ghost-e2e', {
+    world = await BotWorld.create('streams-group-ghost-e2e', {
       world: GHOST_WORLD,
     });
   });
@@ -644,8 +644,8 @@ describe('группа студентов: получатель без собе�
   });
 });
 
-describe('группа студентов: заявки на вход (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('группа студентов: заявки на вход (BotWorld)', () => {
+  let world: BotWorld;
 
   const organizer = () => world.person(ORGANIZER_TG);
 
@@ -675,7 +675,7 @@ describe('группа студентов: заявки на вход (BridgeWor
   };
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-group-requests-e2e', {
+    world = await BotWorld.create('streams-group-requests-e2e', {
       world: GROUP_WORLD,
     });
   });
@@ -886,11 +886,11 @@ describe('группа студентов: заявки на вход (BridgeWor
   });
 });
 
-describe('группа студентов: два организатора и роли (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('группа студентов: два организатора и роли (BotWorld)', () => {
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-group-dual-e2e', {
+    world = await BotWorld.create('streams-group-dual-e2e', {
       world: DUAL_WORLD,
     });
   });
@@ -932,8 +932,8 @@ describe('группа студентов: два организатора и р
   });
 });
 
-describe('группа студентов: исключение постороннего (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('группа студентов: исключение постороннего (BotWorld)', () => {
+  let world: BotWorld;
 
   const organizer = () => world.person(ORGANIZER_TG);
 
@@ -950,7 +950,7 @@ describe('группа студентов: исключение посторон
   };
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-group-exclude-e2e', {
+    world = await BotWorld.create('streams-group-exclude-e2e', {
       world: GROUP_WORLD,
     });
   });
@@ -1043,8 +1043,8 @@ describe('группа студентов: исключение посторон
   });
 });
 
-describe('группа студентов: ошибка Telegram не ломает команду домена (BridgeWorld)', () => {
-  let world: BridgeWorld;
+describe('группа студентов: ошибка Telegram не ломает команду домена (BotWorld)', () => {
+  let world: BotWorld;
 
   const organizer = () => world.person(ORGANIZER_TG);
 
@@ -1079,7 +1079,7 @@ describe('группа студентов: ошибка Telegram не ломае
   };
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-group-telegram-failure-e2e', {
+    world = await BotWorld.create('streams-group-telegram-failure-e2e', {
       world: GROUP_WORLD,
     });
   });

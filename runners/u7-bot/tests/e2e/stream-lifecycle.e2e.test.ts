@@ -8,7 +8,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { MentorStreamsScreenDef, StreamStudentsScreenDef } from '@u7-scl/ui';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import {
   CORE_EDUCATION_WORLD,
   type PersonDef,
@@ -173,18 +173,18 @@ const LIFECYCLE_WORLD: WorldDefinition = {
 };
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
     .map((button) => button.text);
 
 describe('E2E: жизненный цикл потока — запуск, завершение, архив', () => {
-  let world: BridgeWorld;
-  let mentor: BridgePerson;
+  let world: BotWorld;
+  let mentor: BotPerson;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('stream-lifecycle-e2e', {
+    world = await BotWorld.create('stream-lifecycle-e2e', {
       world: LIFECYCLE_WORLD,
     });
     mentor = world.person(TG.mentor);
@@ -197,14 +197,14 @@ describe('E2E: жизненный цикл потока — запуск, зав
   // ── Хелперы ──
 
   /** /start → «🛠️ Менторинг»: экран «Мои потоки». */
-  async function openMyStreams(person: BridgePerson): Promise<void> {
+  async function openMyStreams(person: BotPerson): Promise<void> {
     await person.say('/start');
     await person.press(MENTORING);
   }
 
   /** Карточка потока из списка ментора (с включением завершённых по просьбе). */
   async function openStreamCard(
-    person: BridgePerson,
+    person: BotPerson,
     row: string,
     opts: { completed?: boolean } = {},
   ): Promise<void> {
@@ -214,7 +214,7 @@ describe('E2E: жизненный цикл потока — запуск, зав
   }
 
   /** Строка списка: «Мои потоки» листаются по восемь, поэтому ищем её и на следующих страницах. */
-  async function pressRow(person: BridgePerson, row: string): Promise<void> {
+  async function pressRow(person: BotPerson, row: string): Promise<void> {
     while (!labelsOfLast(person).includes(row)) {
       if (!labelsOfLast(person).includes(NEXT_PAGE)) {
         throw new Error(`нет строки «${row}» в «Моих потоках»`);
@@ -228,7 +228,7 @@ describe('E2E: жизненный цикл потока — запуск, зав
    * Прошлая кнопка `code` в сообщении старого механизма, нажатая после
    * перезапуска бота (`mentor:*` — коды прошлых менторских карточек).
    */
-  async function tapOld(tg: number, code: string): Promise<BridgePerson> {
+  async function tapOld(tg: number, code: string): Promise<BotPerson> {
     const planted = await world.plantLegacyScreen(
       tg,
       { path: 'mentor/my-streams', seq: 4 },

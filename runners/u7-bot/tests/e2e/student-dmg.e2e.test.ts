@@ -7,8 +7,11 @@ import {
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
-import { createTestApp, type TestApp } from '../helpers/test-app';
+import {
+  createTestApp,
+  type TestActor,
+  type TestApp,
+} from '../helpers/test-app';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 /**
@@ -58,7 +61,7 @@ const ROLES_WORLD: WorldDefinition = {
 
 interface Stand {
   app: TestApp;
-  mentor: U7BotActor;
+  mentor: TestActor;
 }
 
 async function createStandWithWorld(

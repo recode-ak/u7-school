@@ -10,7 +10,7 @@ import {
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { BRIDGE_PATHS } from '../../src/bridge/bridge.const';
-import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
+import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { waitUntil } from '../helpers/wait-until';
 
 // Мост-контроллер `stream`: кнопки старого механизма
@@ -62,7 +62,7 @@ const BUTTONS_ONLY =
 const LINK_PREFIX = 'start=';
 
 /** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
+const labelsOfLast = (person: BotPerson) =>
   person
     .last()
     .keyboard.flat()
@@ -74,14 +74,14 @@ function linkCodeOf(text: string): string {
   return raw.replaceAll('\\', '').split(/\s/)[0] ?? '';
 }
 
-type Seed = { readonly world: BridgeWorld; readonly person: BridgePerson };
+type Seed = { readonly world: BotWorld; readonly person: BotPerson };
 
 /**
  * Прошлая кнопка `code` (путь старой сессии — `path`), нажатая после
  * перезапуска бота: так её видит человек, нажавший кнопку из истории чата.
  */
 async function tapOld(
-  world: BridgeWorld,
+  world: BotWorld,
   tg: number,
   code: string,
   dialogPath = 'stream/catalog',
@@ -98,7 +98,7 @@ async function tapOld(
 }
 
 /** Запись студента человека по `GetStudentByUser`: живая, иначе с исходом, нет — `undefined`. */
-async function studentOf(world: BridgeWorld, tg: number) {
+async function studentOf(world: BotWorld, tg: number) {
   const actor = await world.app.userByTelegramId(tg);
   const result = await world.app.apiApp.dispatch(
     StreamModuleDef,
@@ -110,7 +110,7 @@ async function studentOf(world: BridgeWorld, tg: number) {
 }
 
 /** Запись студента по её id — глазами ментора. */
-async function recordOf(world: BridgeWorld, studentId: string) {
+async function recordOf(world: BotWorld, studentId: string) {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -123,7 +123,7 @@ async function recordOf(world: BridgeWorld, studentId: string) {
 }
 
 /** Статус потока — глазами ментора. */
-async function statusOf(world: BridgeWorld, streamId: string) {
+async function statusOf(world: BotWorld, streamId: string) {
   const mentor = await world.app.userByTelegramId(MENTOR_TG);
   return expectOk(
     await world.app.apiApp.dispatch(
@@ -136,10 +136,10 @@ async function statusOf(world: BridgeWorld, streamId: string) {
 }
 
 describe('E2E: старые кнопки потоков → экраны беседы (таблица кодов)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-bridge-e2e');
+    world = await BotWorld.create('streams-bridge-e2e');
   });
 
   afterEach(async () => {
@@ -147,7 +147,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:catalog:list — каталог: оба тумблера; путь старой сессии — якорь stream/bridge', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -167,7 +167,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:catalog:list-with-completed — каталог с завершёнными: тумблера завершённых нет, архивный есть', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -182,7 +182,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:catalog:list-with-all — каталог со всеми потоками: тумблеров нет', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -213,7 +213,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
 
   for (const [title, code] of TO_CATALOG) {
     test(`${title} (${code}) — каталог, а не ошибка и не «Неизвестная команда»`, async () => {
-      let guest: BridgePerson;
+      let guest: BotPerson;
       ({ world, person: guest } = await tapOld(world, GUEST_TG, code));
 
       expect(labelsOfLast(guest)).toEqual(
@@ -225,7 +225,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   }
 
   test('stream:view-stream:view:<id> — карточка потока', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -244,7 +244,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:view-stream:program:<id> — программа потока', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -263,7 +263,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
     'root',
   ]) {
     test(`stream:view-stream:prog:<id>:${tail.split(':')[0]}… — верхний уровень программы потока, хвост адреса не переносится`, async () => {
-      let guest: BridgePerson;
+      let guest: BotPerson;
       ({ world, person: guest } = await tapOld(
         world,
         GUEST_TG,
@@ -277,7 +277,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   }
 
   test('stream:view-stream:details:<id> — детали потока', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -289,7 +289,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:view-stream:cancel:<id> — карточка потока, а не экран записи: отмена ввода ведёт назад', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -303,7 +303,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:view-stream:students:<id> — список студентов потока от моста mentor, публичный', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -316,7 +316,7 @@ describe('E2E: старые кнопки потоков → экраны бес�
   });
 
   test('stream:view-stream:student-detail:<studentId> — прогресс студента от моста mentor', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -330,10 +330,10 @@ describe('E2E: старые кнопки потоков → экраны бес�
 });
 
 describe('E2E: запись по старой кнопке — экран записи беседы, слово — беседе', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-bridge-enroll-e2e');
+    world = await BotWorld.create('streams-bridge-enroll-e2e');
   });
 
   afterEach(async () => {
@@ -341,7 +341,7 @@ describe('E2E: запись по старой кнопке — экран зап
   });
 
   test('stream:view-stream:enroll:<id> — экран записи просит слово, текст идёт беседе: «Вы записаны», студент создан', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -362,7 +362,7 @@ describe('E2E: запись по старой кнопке — экран зап
   });
 
   test('неверное слово после старой кнопки — «Осталось попыток», запись не создана', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -377,10 +377,10 @@ describe('E2E: запись по старой кнопке — экран зап
 });
 
 describe('E2E: подтверждающие коды ничего не исполняют', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-bridge-noexec-e2e');
+    world = await BotWorld.create('streams-bridge-noexec-e2e');
   });
 
   afterEach(async () => {
@@ -389,7 +389,7 @@ describe('E2E: подтверждающие коды ничего не испо�
 
   for (const action of ['drop-student', 'drop-student-confirm']) {
     test(`stream:inactivity:${action}:<id> у студента — карточка потока его записи с «Покинуть учёбу», запись жива; id из кода не доверяем`, async () => {
-      let andrey: BridgePerson;
+      let andrey: BotPerson;
       ({ world, person: andrey } = await tapOld(
         world,
         ANDREY_TG,
@@ -410,7 +410,7 @@ describe('E2E: подтверждающие коды ничего не испо�
   }
 
   test('stream:inactivity:drop-student-confirm:<id> у человека без живой записи — каталог, ничего не исполнено', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -427,7 +427,7 @@ describe('E2E: подтверждающие коды ничего не испо�
 
   // Код без `-confirm` и свежие дни на экране — streams-inactivity.e2e.
   test('stream:inactivity:mark-abandoned-confirm:<id> у ментора — экран кандидата на снятие с «Снять с учёбы», студент не снят', async () => {
-    let mentor: BridgePerson;
+    let mentor: BotPerson;
     ({ world, person: mentor } = await tapOld(
       world,
       MENTOR_TG,
@@ -445,7 +445,7 @@ describe('E2E: подтверждающие коды ничего не испо�
   });
 
   test('stream:inactivity:mark-abandoned-confirm:<id> у не-ментора потока — экран без «Снять с учёбы», студент не снят', async () => {
-    let candidate: BridgePerson;
+    let candidate: BotPerson;
     ({ world, person: candidate } = await tapOld(
       world,
       CANDIDATE_TG,
@@ -459,7 +459,7 @@ describe('E2E: подтверждающие коды ничего не испо�
   });
 
   test('stream:inactivity:mark-abandoned:<id> с записью, которой нет, — каталог', async () => {
-    let mentor: BridgePerson;
+    let mentor: BotPerson;
     ({ world, person: mentor } = await tapOld(
       world,
       MENTOR_TG,
@@ -474,7 +474,7 @@ describe('E2E: подтверждающие коды ничего не испо�
   });
 
   test('mentor:activate-stream:activate:<id> набора — карточка потока, поток остался в наборе', async () => {
-    let mentor: BridgePerson;
+    let mentor: BotPerson;
     ({ world, person: mentor } = await tapOld(
       world,
       MENTOR_TG,
@@ -489,7 +489,7 @@ describe('E2E: подтверждающие коды ничего не испо�
   });
 
   test('mentor:view-stream-mentor:archive-confirm:<id> завершённого потока — карточка потока, архива нет', async () => {
-    let mentor: BridgePerson;
+    let mentor: BotPerson;
     ({ world, person: mentor } = await tapOld(
       world,
       MENTOR_TG,
@@ -505,10 +505,10 @@ describe('E2E: подтверждающие коды ничего не испо�
 });
 
 describe('E2E: /link после входа по старому коду', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-bridge-link-e2e');
+    world = await BotWorld.create('streams-bridge-link-e2e');
   });
 
   afterEach(async () => {
@@ -516,7 +516,7 @@ describe('E2E: /link после входа по старому коду', () => 
   });
 
   test('карточка по старой кнопке — /link даёт ссылку, у другого человека та же карточка', async () => {
-    let guest: BridgePerson;
+    let guest: BotPerson;
     ({ world, person: guest } = await tapOld(
       world,
       GUEST_TG,
@@ -536,10 +536,10 @@ describe('E2E: /link после входа по старому коду', () => 
 });
 
 describe('E2E: старая сессия с ожиданием кодового слова (stream/view-stream)', () => {
-  let world: BridgeWorld;
+  let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BridgeWorld.create('streams-bridge-input-e2e');
+    world = await BotWorld.create('streams-bridge-input-e2e');
   });
 
   afterEach(async () => {
