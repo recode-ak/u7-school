@@ -67,6 +67,7 @@
 - [x] Task: Перенос по частям — `git mv` + замены путей скриптом в одном коммите на часть: `roadmap/` (с `debt/`), `process/` (с `content/`, тестовыми мирами), `docs/` (`architecture/`, `decisions.md`, `product/`, `tech-stack.md`, `ops/`, `research/`); скилы и копии, роли, `AGENTS.md`, `.dmg/config.json`, комментарии `.ts`; `agents:check`, `docs --check` на каждой части 944c45fb9 799e514e8 9a506c815 (A/B/C; Р-2 — в A; `check` 6379 pass; `docs:links` 87 → 35, остаток — в D)
 - [x] Task: Входы: тонкий `conductor/index.md` (скилы conductor находят `product`, `tech-stack`, `workflow`); корневой `llms.txt` (L0) → `docs/`, `process/`, `conductor/`, `roadmap/`, `docs/state/`; `AGENTS.md` ссылается на него; оглавления `process/`, `docs/`, `roadmap/index.md` 47d087d3d (`docs:links` — в `check`, 0 нарушений; `reach.ts` — 0 архивных документов в дереве; `check` 6380 pass)
 - [ ] Task: Приёмка — параллельно `documentarian` (документы ↔ код) и свежий читатель: замер пути входа на пяти задачах `docs-tree` против 48 491 токена; хвосты — по workflow
+- [ ] Task: Сжатие пути входа до ≤ 48 491 токена (решение Нурболата `q_97r1osnlun`, B): замер после переноса — 53 726 (до переноса 54 587); прирост с `docs-tree` — `docs/ux.md` (914 → 3 198), роли, `frontend.md`, `naming.md`; знание не теряется — в листы по DOC-03
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'Перенос — механика, ссылки, приёмка' (Protocol in workflow.md)
 
