@@ -1,0 +1,8 @@
+{
+  "track_id": "docs-from-graph_20261207",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-12-07T18:03:43Z",
+  "updated_at": "2026-12-07T18:03:43Z",
+  "description": "Генерация документации из графа (dmg-core docs gen, разделы dmg-ui) и перенос документации u7-school по частям conductor/ / process/ / docs/ / roadmap/ — п. 17 очереди"
+}

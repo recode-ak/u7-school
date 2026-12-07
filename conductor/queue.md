@@ -33,7 +33,7 @@
 15. ~~Контроллер `mentor`~~ — трек `mentoring-dmg-ui` завершён и выкачен в `0.12.0` 2026-12-07, [итог](./archive/mentoring-dmg-ui_20261206/summary.md); модуль UI `mentoring` («🛠️ Менторинг»), прогресс студента — один экран; переход контроллеров закрыт
 15а. ~~Главное меню и `/start` на `dmg-ui`~~ — трек `main-menu-dmg-ui` выполнен 2026-12-07 в ветке `main-menu-dmg-ui` ([spec](./archive/main-menu-dmg-ui_20261207/spec.md), [итог](./archive/main-menu-dmg-ui_20261207/summary.md); слияние в `main` — Нурболат); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
 16. ~~Анкета заново~~ — трек `questionnaire-redesign_20261207` выполнен 2026-12-07 в ветке `questionnaire-redesign` ([spec](./archive/questionnaire-redesign_20261207/spec.md), [итог](./archive/questionnaire-redesign_20261207/summary.md); слияние в `main` и выкатка — Нурболат); модуль UI `questionnaire`, старый механизм UI и мост сняты (D-OS-14); `dmg-ui` `v0.21.0` (D-UI-153)
-17. `dmg-core`: генерация документации из графа — **другой репо**; затем перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
+17. `dmg-core`: генерация документации из графа — **в работе**: трек `docs-from-graph` (Нурболат, терминал, 2026-12-07: «создать трек и начать выполнять параллельно с ручной проверкой и выкаткой релиза, закрывающего этап 3»; ветка `docs-from-graph`, рабочая копия `../u7-school-docs-from-graph`, `dmg-core` — ветка `docs-from-graph`); затем перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
 
 ## Правила
 

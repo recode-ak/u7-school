@@ -1,0 +1,87 @@
+# План: генерация документации из графа и перенос документации u7-school
+
+**Трек:** `docs-from-graph_20261207` · [spec](./spec.md)
+**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в `~/dev/tools/dmg/*` (каталоги добавлены в сессию `/add-dir` 2026-12-07). Пакеты в u7-school — локальной связкой ([platform-edit.md](../../architecture/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
+
+## Модели и усилие
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| 1 `dmg-core` | Стандарт — API пакета и порт поставщика | Sonnet, high (с замером В-7) | Sonnet, high | Opus | Opus |
+| 2 `dmg-ui` | Стандарт — раздел поставщика по порту Ф1 | Sonnet, high | Sonnet | flash (Sonnet, если порт отклоняется от образца) | Opus |
+| 3 u7-school | По образцу — конфиг, скрипт, ссылки; один круг | оркестратор | Sonnet (проверка `--check`) | flash; первый `docs gen` — оркестратор | Opus |
+| 4 перенос: слияние и разрезы | Стандарт — разрез смешанных листов требует суждения | Sonnet, high (таблица «путь → путь») | — (проверки) | Opus (разрезы) | Opus |
+| 5 перенос: механика и приёмка | Прототип-исполнение — перенос целиком задан таблицей Ф4 и скриптом | — | Sonnet (скрипт ссылок, грепы) | скрипт + оркестратор; остаток — flash | Opus + свежий читатель |
+| 6 итог | — | — | — | оркестратор | — |
+
+## Фаза 1: `dmg-core` — порт раздела, общий рендер, `docs gen`
+
+- [ ] Task: Базовая линия — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека) и в `dmg-core`; числа — в `summary.md`
+- [ ] Task: Ветка `docs-from-graph` в `dmg-core` от `v0.14.0`
+- [ ] Task: Замер графа u7-school (В-7) и бриф среза — `dmg-tech-lead`
+    - [ ] собрать граф (`bun run graph`), посчитать узлы по видам и модулям, решить «страница на UC или таблица на модуль» порогом; список видов для L1
+    - [ ] бриф: необязательный метод порта `GraphProvider` для разделов страницы; общий класс загрузки приложения, вынесенный из `GraphCommand`; рендер L0/L1/L2 и каталоги `events.md`, `errors.md`; запись и `--check` через `DocsSettings`; черновик `D-NN`
+- [ ] Task: Red — `dmg-test-designer`: детерминизм (повтор без diff), `--check` при расхождении (код и список файлов), отказ без `docs.generated`, узел без `description` — пометка, фиктивный поставщик с разделом, узел неизвестного вида — общим рендером, стабильные имена и порядок
+- [ ] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core`
+- [ ] Task: Документы пакета — `documentarian`: `docs-format.md` (вид «генерируемое», команда), гайд поставщика, `D-NN` в `decisions.md`, `llms.txt`
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'dmg-core — порт раздела, общий рендер, docs gen' (Protocol in workflow.md)
+
+**Приёмка Ф1:** `bun run check` `dmg-core` зелёный; тест на фиктивном поставщике — раздел на странице его вида, неизвестный вид — общим рендером; повторный `docs gen` без diff; `--check` — ненулевой код и файлы при расхождении; отказ без `docs.generated` с понятным текстом; в `src/**` нет `u7`/`open-school` (НФР-2); `D-NN` записан, `docs --check` пакета зелёный; порог В-7 и список видов — в брифе.
+
+## Фаза 2: `dmg-ui` — разделы экрана, сторис, уведомления
+
+- [ ] Task: Ветка `docs-from-graph` в `dmg-ui`; `dmg-ui` на локальный `dmg-core` Ф1
+- [ ] Task: Бриф — `dmg-tech-lead`: какой поставщик регистрирует `screen`, `story`, `notification` (ядро `dmg-ui/graph` или `chat-ui`), формат разделов, Mermaid переходов сторис (`startsFrom`, действия), черновик `D-UI-NN`
+- [ ] Task: Red — `dmg-test-designer`: экран (имя, `description`, примеры, действия → UC и переходы), сторис (вход, экраны, Mermaid), уведомление (событие-источник, получатель, экран); виды `chat*` без раздела — общим рендером
+- [ ] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui`
+- [ ] Task: Документы пакета — `documentarian`: `D-UI-NN`, гайд, кандидат `ScreenPreview` в `discussion.md` `dmg-ui`
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'dmg-ui — разделы экрана, сторис, уведомления' (Protocol in workflow.md)
+
+**Приёмка Ф2:** `bun run check` `dmg-ui` зелёный; на фикстурном графе у трёх видов — ожидаемые факты, Mermaid детерминирован; зависимость от `dmg-core` — только публичный порт; новых npm-зависимостей нет (НФР-1); `D-UI-NN` записан.
+
+## Фаза 3: подключение в u7-school
+
+- [ ] Task: Локальная связка `dmg-core` и `dmg-ui` веток трека в рабочей копии (`platform-edit.md`)
+- [ ] Task: Red — проверка: `docs:gen --check` падает при ручной правке файла в `docs/state/`
+- [ ] Task: Green — `.dmg/config.json` `docs.generated: ["docs/state/"]`; скрипт `bun run docs:gen` (файл приложения `scripts/open-school.graph.ts`), `--check` — в `bun run check` рядом с `docs:check`; первый `docs gen`, `docs/state/` закоммичено
+- [ ] Task: Концепции и вход: `platform/domain/docs/{course,stream}.md`, `platform/ui/docs/school.md` — «Текущее состояние» ссылкой на `docs/state/<m>/`, перечней UC и экранов нет; `docs/index.md`, `llms.txt` — на состояние
+- [ ] Task: Ревью — `dmg-reviewer`; размер `docs/state/` (файлы, строки) — в `summary.md`
+- [ ] Task: Conductor - User Manual Verification 'Подключение в u7-school' (Protocol in workflow.md)
+
+**Приёмка Ф3:** `docs gen` повторно — `git diff --exit-code docs/state/` чист; `bun run check` падает на устаревшем состоянии и зелёный после пересборки; в концепциях нет перечней UC и экранов; `bun run check` зелёный.
+
+## Фаза 4: перенос — слияние, таблица, разрезы
+
+- [ ] Task: `git merge main` в ветку (ФР-9, [workflow.md](../../workflow.md) «Трек в отдельной ветке»); конфликты, полный `bun run check`; статус релиза этапа 3 — в `summary.md`
+- [ ] Task: Бриф переноса — `dmg-tech-lead`: таблица «путь → путь» по ВП-2 и ФР-10 (все файлы `conductor/` кроме машинерии треков), место `architecture/ui/ui-module.md`, список мест ссылок (скилы и копии, роли, `AGENTS.md`, `.dmg/config.json`, `.ts`), скрипт замен
+- [ ] Task: Разрез смешанных листов (Opus): `vision.md`, `docs-strategy.md` (Статус и roadmap этап 4 — к В-2), `ui-manifests.md` — по признаку «как устроено» / «что планируем»
+- [ ] Task: Conductor - User Manual Verification 'Перенос — слияние, таблица, разрезы' (Protocol in workflow.md)
+
+**Приёмка Ф4:** ветка содержит `main`, `check` зелёный; таблица покрывает каждый файл `conductor/` вне машинерии треков; разрезанные листы — без смеси, `docs-strategy.md` и roadmap приведены к В-2.
+
+## Фаза 5: перенос — механика, ссылки, приёмка
+
+- [ ] Task: Проверочный скрипт ссылок (`dmg-test-designer`): каждый путь в обратных кавычках и относительная ссылка существуют; грепы старых путей — сначала красные
+- [ ] Task: Перенос по частям — `git mv` + замены путей скриптом в одном коммите на часть: `roadmap/` (с `debt/`), `process/` (с `content/`, тестовыми мирами), `docs/` (`architecture/`, `decisions.md`, `product/`, `tech-stack.md`, `ops/`, `research/`); скилы и копии, роли, `AGENTS.md`, `.dmg/config.json`, комментарии `.ts`; `agents:check`, `docs --check` на каждой части
+- [ ] Task: Входы: тонкий `conductor/index.md` (скилы conductor находят `product`, `tech-stack`, `workflow`); корневой `llms.txt` (L0) → `docs/`, `process/`, `conductor/`, `roadmap/`, `docs/state/`; `AGENTS.md` ссылается на него; оглавления `process/`, `docs/`, `roadmap/index.md`
+- [ ] Task: Приёмка — параллельно `documentarian` (документы ↔ код) и свежий читатель: замер пути входа на пяти задачах `docs-tree` против 48 491 токена; хвосты — по workflow
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'Перенос — механика, ссылки, приёмка' (Protocol in workflow.md)
+
+**Приёмка Ф5:** `grep` старых путей (`conductor/architecture/`, `conductor/roadmap`, `conductor/guides`, `conductor/research`, `conductor/debt`, перенесённые `conductor/*.md`) — ноль вне `conductor/archive/`; в `conductor/` — `tracks/`, `archive/`, `tracks.md`, `queue.md`, `workflow.md`, `phase-modes.md`, `index.md`; скрипт ссылок — ноль битых; `docs --check`, `agents:check`, `bun run check` зелёные; замер ≤ 48 491 токена; `git status data/` пуст (НФР-3).
+
+## Фаза 6: итог
+
+- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow
+- [ ] Task: Хвосты приёмки → `summary-tails.md`; заготовки `docs-from-graph.md`, `docs-layout.md` удалить, кандидат `[?]` в `tracks.md` снять; roadmap этап 4 — строка о сделанном
+- [ ] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 17 — вычеркнуть
+- [ ] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md)
+
+## Риски
+
+- Объём `docs/state/` в git и шум diff — порог В-7 в Ф1; `--check` в `check` ловит любое незавершённое изменение графа.
+- Детерминизм: порядок `Map`, время, абсолютные пути — в рендер не попадают (тест Ф1).
+- Конфликты переноса с правками выкатки этапа 3 — `git merge main` перед Ф4 и повторно перед слиянием ветки.
+- Копии скилов и роли ломаются тихо — `agents:check` на каждой части Ф5.
