@@ -3,6 +3,7 @@ import { SensitiveMask } from 'dmg-core';
 import { QuestionnaireEvents } from './questionnaire.events';
 import { QuestionnaireState } from './questionnaire.state';
 import { QuestionnaireActionResponseSchema } from './questionnaire.types';
+import { AnswerUcDef } from './uc/answer.uc';
 import { HandleActionUcDef } from './uc/handle-action.uc';
 import { SendLikertInviteUcDef } from './uc/send-likert-invite.uc';
 import { StartQuestionnaireUcDef } from './uc/start-questionnaire.uc';
@@ -53,6 +54,10 @@ describe('questionnaire: места с персональными данными
     },
   ])('$place', ({ schema, path }) => {
     expect(mask.isSensitive(schema, path)).toBe(true);
+  });
+
+  test('answer: вход answer', () => {
+    expect(mask.isSensitive(AnswerUcDef.input, 'answer')).toBe(true);
   });
 
   test('каждое событие анкеты: payload.ownerInfo', () => {

@@ -10,7 +10,7 @@ export const StartQuestionnaireUcDef = UseCaseDef.define({
   name: 'startQuestionnaire',
   label: 'Запустить анкету',
   description:
-    'Создаёт обычную анкету сразу в работе и публикует started. Вызывается владельцем анкеты (wish, peer-review) за респондента.',
+    'Создаёт обычную анкету сразу в работе, публикует started и возвращает её идентификатор. Вызывается владельцем анкеты (wish, peer-review) за респондента.',
   type: 'command',
   aggregate: QuestionnaireArDef,
   callers: ['system'],
@@ -26,7 +26,12 @@ export const StartQuestionnaireUcDef = UseCaseDef.define({
       ),
     ),
   }),
-  output: v.object({}),
+  output: v.object({
+    questionnaireId: v.pipe(
+      F.uuid('анкеты'),
+      v.description('Созданная анкета'),
+    ),
+  }),
   errors: [],
   emits: [QuestionnaireEvents.started],
 });

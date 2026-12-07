@@ -30,7 +30,10 @@ import {
   type QuestionnaireState,
   QuestionnaireState as QuestionnaireStateSchema,
 } from './questionnaire.state';
-import type { QuestionnaireActionResponse } from './questionnaire.types';
+import type {
+  QuestionnaireActionResponse,
+  RespondentView,
+} from './questionnaire.types';
 import { QuestionnaireEngine } from './questionnaire-engine';
 import {
   NEXT_BUTTON_PREFIX,
@@ -52,13 +55,30 @@ export const WARN_AFTER_IDLE_MS = WARN_AFTER_HOURS * HOUR_MS;
 export const ABANDON_AFTER_IDLE_MS = ABANDON_AFTER_HOURS * HOUR_MS;
 export const INTERVAL_MS = INVITE_AFTER_IDLE_MS;
 
-const { NOT_ACTIVE, NOT_IN_PROGRESS, CHOICE_EXPECTED, EMPTY_ANSWER_CODE } =
-  QuestionnaireErrors;
+const {
+  NOT_ACTIVE,
+  NOT_IN_PROGRESS,
+  CHOICE_EXPECTED,
+  EMPTY_ANSWER_CODE,
+  INVALID_ANSWER,
+  QUESTION_NOT_CURRENT,
+} = QuestionnaireErrors;
 
 type ActionError =
   | ErrorOf<typeof NOT_IN_PROGRESS>
   | ErrorOf<typeof CHOICE_EXPECTED>
   | ErrorOf<typeof EMPTY_ANSWER_CODE>;
+
+export type AnswerError =
+  | ErrorOf<typeof NOT_IN_PROGRESS>
+  | ErrorOf<typeof QUESTION_NOT_CURRENT>
+  | ErrorOf<typeof INVALID_ANSWER>;
+
+/** Ответ на текущий вопрос: код, массив кодов (множественный) или текст. */
+export type QuestionnaireAnswer = {
+  readonly questionCode: string;
+  readonly answer: string | readonly string[];
+};
 
 export type QuestionnaireAction = {
   readonly type: 'callback' | 'text';
@@ -259,6 +279,60 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     return this.screenBuilder().current();
   }
 
+  /**
+   * Анкета глазами респондента (ответ «под сценарий», D-72). `view()` базы —
+   * состояние — не трогается; `draftAnswers` не читается.
+   */
+  respondentView(): RespondentView {
+    const { uuid, kind, status, questionPool: pool } = this.state;
+    const view: RespondentView = {
+      questionnaireId: uuid,
+      kind,
+      status,
+      ...(pool.inviteText !== undefined && { inviteText: pool.inviteText }),
+      ...(pool.whyText !== undefined && { whyText: pool.whyText }),
+      ...(pool.cancelWarning !== undefined && {
+        cancelWarning: pool.cancelWarning,
+      }),
+      ...(status === 'completed' &&
+        pool.completionText !== undefined && {
+          completionText: pool.completionText,
+        }),
+    };
+    if (status !== 'in_progress') return view;
+    const code = this.currentQuestionCode();
+    const question = this.engine.getRequiredByCode(code);
+    const progress = this.engine.getProgress(code, this.state.answers);
+    if (progress === undefined) {
+      // biome-ignore lint/plugin: текущий вопрос вне маршрута — дефект записи, а не отказ операции
+      throw new Error(
+        `Анкета ${uuid}: текущий вопрос ${code} вне маршрута ответов`,
+      );
+    }
+    return {
+      ...view,
+      question: {
+        code,
+        kind:
+          question.type === 'text'
+            ? 'text'
+            : question.multiple
+              ? 'multiple'
+              : 'single',
+        text: question.question,
+        options:
+          question.type === 'text'
+            ? []
+            : question.answers.map((a) => ({
+                code: a.answerCode,
+                label: a.answer,
+              })),
+        index: progress.index,
+        total: progress.total,
+      },
+    };
+  }
+
   // ── Переходы ──
 
   /** Запуск приглашённой анкеты: первый вопрос, флаги простоя сброшены. */
@@ -345,6 +419,62 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     }
     if (question.multiple) return this.toggleDraftAnswer(at, question, value);
     return this.submit(at, question, value, [value]);
+  }
+
+  /**
+   * Ответ на текущий вопрос по его коду. Порядок отказов: статус, «текущий ли
+   * вопрос», форма ответа. Принятый ответ сбрасывает флаги простоя в той же
+   * мутации; отклонённый состояние не меняет. `draftAnswers` не трогается.
+   */
+  answer(at: Timestamp, input: QuestionnaireAnswer): Result<void, AnswerError> {
+    if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
+    const code = this.currentQuestionCode();
+    if (input.questionCode !== code) return QUESTION_NOT_CURRENT.err();
+    const question = this.engine.getRequiredByCode(code);
+    const multiple = question.type === 'choice' && question.multiple;
+    const raw =
+      multiple && typeof input.answer !== 'string'
+        ? [...new Set(input.answer)]
+        : input.answer;
+    const parsed = v.safeParse(this.engine.buildValidationSchema(code), raw);
+    if (!parsed.success) return INVALID_ANSWER.err();
+
+    const entry: AnswerVo =
+      question.type === 'text'
+        ? {
+            questionCode: code,
+            answerCode: 'text',
+            answerText: String(parsed.output),
+            answeredAt: at,
+          }
+        : {
+            questionCode: code,
+            answerCode: multiple
+              ? (parsed.output as string[]).join(',')
+              : String(parsed.output),
+            answeredAt: at,
+          };
+    const answers = [...this.state.answers, entry];
+    const next = this.engine.getNextQuestion(code, answers);
+
+    if (next !== null) {
+      return this.change(at, (draft) => {
+        delete draft.warnedAt;
+        delete draft.continueInvitedAt;
+        draft.answers.push(entry);
+        draft.currentQuestionCode = next.questionCode;
+        return ok();
+      });
+    }
+    return this.transition('complete', at, (draft, emit) => {
+      delete draft.warnedAt;
+      delete draft.continueInvitedAt;
+      draft.answers.push(entry);
+      draft.currentQuestionCode = null;
+      draft.completedAt = at;
+      emit(this.completedEvent(draft.answers));
+      return ok();
+    });
   }
 
   /** Ступень обхода простоя: приглашение, предупреждение или закрытие. */

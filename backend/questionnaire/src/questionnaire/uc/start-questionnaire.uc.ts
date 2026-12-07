@@ -51,6 +51,6 @@ export class StartQuestionnaireUc extends UseCaseFromDef<
     );
     if (!created.ok) return created;
     uow.register(created.value, this.resolve.questionnaires);
-    return ok({});
+    return ok({ questionnaireId: created.value.uuid });
   }
 }

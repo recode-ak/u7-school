@@ -5,10 +5,12 @@ import { type ModuleDeps, ModuleFromDef, type ModuleMap } from 'dmg-core/app';
 import { SweepAbandonedQuestionnairesJob } from './questionnaire/job/sweep-abandoned-questionnaires.job';
 import type { QuestionnaireRepo } from './questionnaire/questionnaire.repo';
 import { AbandonUc } from './questionnaire/uc/abandon.uc';
+import { AnswerUc } from './questionnaire/uc/answer.uc';
 import { DeclineInviteUc } from './questionnaire/uc/decline-invite.uc';
 import { GetCurrentUc } from './questionnaire/uc/get-current.uc';
 import { GetQuestionnaireUc } from './questionnaire/uc/get-questionnaire.uc';
 import { GetQuestionnairesByUserUc } from './questionnaire/uc/get-questionnaires-by-user.uc';
+import { GetRespondentViewUc } from './questionnaire/uc/get-respondent-view.uc';
 import { HandleActionUc } from './questionnaire/uc/handle-action.uc';
 import { SendLikertInviteUc } from './questionnaire/uc/send-likert-invite.uc';
 import { StartByInviteUc } from './questionnaire/uc/start-by-invite.uc';
@@ -31,8 +33,10 @@ export const questionnaireMap = {
     declineInvite: DeclineInviteUc,
     handleAction: HandleActionUc,
     abandon: AbandonUc,
+    answer: AnswerUc,
     getQuestionnaire: GetQuestionnaireUc,
     getCurrent: GetCurrentUc,
+    getRespondentView: GetRespondentViewUc,
     getQuestionnairesByUser: GetQuestionnairesByUserUc,
   },
   reactions: {},

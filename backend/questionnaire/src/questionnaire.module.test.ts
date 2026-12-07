@@ -1,10 +1,12 @@
 import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
 import {
   AbandonUcDef,
+  AnswerUcDef,
   DeclineInviteUcDef,
   GetCurrentUcDef,
   GetQuestionnairesByUserUcDef,
   GetQuestionnaireUcDef,
+  GetRespondentViewUcDef,
   HandleActionUcDef,
   SendLikertInviteUcDef,
   StartByInviteUcDef,
@@ -50,11 +52,11 @@ describe('smoke: каждый UC на реальном репозитории (�
   const dir = TempDir.create('questionnaire-module-test-');
   afterAll(() => dir.dispose());
 
-  it('запуск → ответ → завершение → список; likert → отказ; abandon; get*', async () => {
+  it('запуск (с id) → ответ → завершение → список; likert → отказ; abandon; get*', async () => {
     const repo = new QuestionnaireJsonRepo(dir.file('questionnaires.json'));
     const mod = moduleOn(repo);
 
-    expectOk(
+    const started = expectOk(
       await mod.dispatch(
         StartQuestionnaireUcDef.command({
           pool: pool(),
@@ -83,6 +85,7 @@ describe('smoke: каждый UC на реальном репозитории (�
     const [standard, likert] = list;
     if (!standard || !likert) throw new Error('анкеты не созданы');
     const id = (questionnaireId: string) => ({ questionnaireId });
+    expect(started).toEqual({ questionnaireId: standard.uuid });
 
     const current = expectOk(
       await mod.dispatch(
@@ -103,18 +106,36 @@ describe('smoke: каждый UC на реальном репозитории (�
         testTrace(),
       ),
     );
-    const done = expectOk(
+    const second = expectOk(
       await mod.dispatch(
-        HandleActionUcDef.command({
-          ...id(standard.uuid),
-          type: 'callback',
-          value: 'ok',
-        }),
+        GetRespondentViewUcDef.command(id(standard.uuid)),
         respondent,
         testTrace(),
       ),
     );
-    expect(done.type).toBe('completed');
+    expect(second.question).toMatchObject({ code: 'q2', index: 2, total: 2 });
+    expect(
+      expectOk(
+        await mod.dispatch(
+          AnswerUcDef.command({
+            ...id(standard.uuid),
+            questionCode: 'q2',
+            answer: 'ok',
+          }),
+          respondent,
+          testTrace(),
+        ),
+      ),
+    ).toEqual({});
+    expect(
+      expectOk(
+        await mod.dispatch(
+          GetRespondentViewUcDef.command(id(standard.uuid)),
+          respondent,
+          testTrace(),
+        ),
+      ),
+    ).toMatchObject({ status: 'completed' });
     expect(
       expectOk(
         await mod.dispatch(
@@ -132,8 +153,8 @@ describe('smoke: каждый UC на реальном репозитории (�
           respondent,
           testTrace(),
         ),
-      ).type,
-    ).toBe('new_question');
+      ),
+    ).toEqual({});
     expectOk(
       await mod.dispatch(
         AbandonUcDef.command(id(likert.uuid)),

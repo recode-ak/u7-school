@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { expectOk } from 'dmg-core/testing';
+import { expectErr, expectOk } from 'dmg-core/testing';
 import { QuestionnaireAr } from './questionnaire.ar';
 import { QuestionnaireEvents } from './questionnaire.events';
 import { HOUR, refOf, stored, T0 } from './questionnaire.fixture';
@@ -191,5 +191,49 @@ describe('сброс флагов при активности', () => {
     ar.pullEvents();
     expectOk(ar.sweepIdle(T0 + 9 * HOUR));
     expect(eventNames(ar)).toEqual([QuestionnaireEvents.continueInvite.name]);
+  });
+});
+
+describe('сброс флагов принятым answer', () => {
+  const flagged = { warnedAt: T0 + 5 * HOUR, continueInvitedAt: T0 + 3 * HOUR };
+
+  it('принятый answer сбрасывает оба флага и сдвигает updatedAt', () => {
+    const ar = restore('in_progress', flagged);
+    expectOk(ar.answer(T0 + 6 * HOUR, { questionCode: 'q1', answer: 'yes' }));
+    const state = ar.snapshot();
+    expect(state.warnedAt).toBeUndefined();
+    expect(state.continueInvitedAt).toBeUndefined();
+    expect(state.updatedAt).toBe(T0 + 6 * HOUR);
+  });
+
+  it('после принятого answer цепочка ступеней начинается заново', () => {
+    const ar = restore('in_progress', flagged);
+    expectOk(ar.answer(T0 + 6 * HOUR, { questionCode: 'q1', answer: 'yes' }));
+    ar.pullEvents();
+    expectOk(ar.sweepIdle(T0 + 9 * HOUR));
+    expect(eventNames(ar)).toEqual([QuestionnaireEvents.continueInvite.name]);
+  });
+
+  it.each([
+    ['QUESTIONNAIRE_INVALID_ANSWER', 'q1', 'alien'],
+    ['QUESTIONNAIRE_QUESTION_NOT_CURRENT', 'q2', 'ok'],
+  ] as const)(
+    'отклонённый answer (%s) не сбрасывает флаги и не сдвигает updatedAt',
+    (code, questionCode, answer) => {
+      const ar = restore('in_progress', flagged);
+      const before = ar.snapshot();
+      expectErr(ar.answer(T0 + 6 * HOUR, { questionCode, answer }), code);
+      expect(ar.snapshot()).toEqual(before);
+    },
+  );
+
+  it('answer на закрытую анкету флаги не трогает', () => {
+    const ar = restore('completed', { ...flagged, completedAt: T0 });
+    const before = ar.snapshot();
+    expectErr(
+      ar.answer(T0 + 6 * HOUR, { questionCode: 'q1', answer: 'yes' }),
+      'QUESTIONNAIRE_NOT_IN_PROGRESS',
+    );
+    expect(ar.snapshot()).toEqual(before);
   });
 });

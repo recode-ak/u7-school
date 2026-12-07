@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import * as v from 'valibot';
 import type { Question } from './question';
+import { jumpQuestions } from './questionnaire.fixture';
 import type { AnswerVo } from './questionnaire.state';
 import { QuestionnaireEngine } from './questionnaire-engine';
 
@@ -237,89 +238,7 @@ describe('QuestionnaireEngine.getProgress — динамический марш�
   // Миниатюра реального пула курса (platform/domain/src/wish/wish/pools/course.json):
   // 11 вопросов, из них 3 условных от intensity. Полный пул — 11,
   // но активный маршрут зависит от ветки: base — 10, intensive — 9.
-  const pool: Question[] = [
-    {
-      question: 'Как ты нашел нас?',
-      questionCode: 'how_found',
-      type: 'choice',
-      multiple: true,
-      answers: [{ answer: 'Телеграм', answerCode: 'telegram' }],
-    },
-    {
-      question: 'Почему мы заинтересовали?',
-      questionCode: 'interest_reason',
-      type: 'choice',
-      multiple: true,
-      answers: [{ answer: 'Профессионалы', answerCode: 'professionals' }],
-    },
-    {
-      question: 'Опыт?',
-      questionCode: 'experience',
-      type: 'choice',
-      multiple: false,
-      answers: [{ answer: 'Новичок', answerCode: 'beginner' }],
-    },
-    {
-      question: 'Язык?',
-      questionCode: 'language',
-      type: 'choice',
-      multiple: false,
-      answers: [{ answer: 'JS/TS', answerCode: 'js_ts' }],
-    },
-    {
-      question: 'Формат?',
-      questionCode: 'format',
-      type: 'choice',
-      multiple: false,
-      answers: [{ answer: 'Офлайн', answerCode: 'offline' }],
-    },
-    {
-      question: 'Темп и цели?',
-      questionCode: 'goals',
-      type: 'choice',
-      multiple: false,
-      answers: [{ answer: 'Fullstack', answerCode: 'fullstack' }],
-    },
-    {
-      question: 'Интенсивность?',
-      questionCode: 'intensity',
-      type: 'choice',
-      multiple: false,
-      answers: [
-        { answer: 'Базовый', answerCode: 'base' },
-        { answer: 'Интенсивный', answerCode: 'intensive' },
-      ],
-    },
-    {
-      question: 'Дни недели?',
-      questionCode: 'base_days',
-      type: 'choice',
-      multiple: true,
-      condition: { questionCode: 'intensity', answerCodes: ['base'] },
-      answers: [{ answer: 'Пн', answerCode: 'mon' }],
-    },
-    {
-      question: 'Время занятий?',
-      questionCode: 'base_time',
-      type: 'choice',
-      multiple: true,
-      condition: { questionCode: 'intensity', answerCodes: ['base'] },
-      answers: [{ answer: '9-11 утра', answerCode: '9_11' }],
-    },
-    {
-      question: 'Время занятий?',
-      questionCode: 'intensive_time',
-      type: 'choice',
-      multiple: false,
-      condition: { questionCode: 'intensity', answerCodes: ['intensive'] },
-      answers: [{ answer: 'До обеда', answerCode: 'before_noon' }],
-    },
-    {
-      question: 'Чего хочешь достичь?',
-      questionCode: 'goal_text',
-      type: 'text',
-    },
-  ];
+  const pool = jumpQuestions;
 
   const answeredAt = Date.parse('2024-01-01T00:00Z');
   const answer = (questionCode: string, answerCode: string): AnswerVo => ({

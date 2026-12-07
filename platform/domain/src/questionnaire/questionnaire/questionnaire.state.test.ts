@@ -4,9 +4,10 @@ import { QuestionnaireArDef } from './questionnaire.ar';
 import { likertPool, simplePool } from './questionnaire.fixture';
 import type { QuestionnaireState } from './questionnaire.state';
 
-// Перенос `entity.test.ts`-контракта на state по Def (DOM-11/12): даты — числа (UTC),
-// ISO отвергается (D-16), нет `updatedAt` → `createdAt`, нет `version` → 0;
-// обе ветки `kind` (variant).
+// Контракт state по Def (DOM-11/12): числовая запись, обе ветки `kind` (variant),
+// запись с непустым `draftAnswers` читается (ключ уходит в Ф4).
+// Фолбэки `updatedAt`/`version` — `BaseEntityFields` фреймворка (TST-09), на записи
+// через репозиторий — `questionnaire.json-repo.test.ts`.
 
 const T = Date.UTC(2026, 5, 1, 10);
 const legacyStandard = {
@@ -38,45 +39,6 @@ const legacyLikert = {
 
 const parse = (value: unknown) => v.safeParse(QuestionnaireArDef.state, value);
 
-describe('QuestionnaireState — даты и фолбэки', () => {
-  it.each([
-    ['standard', legacyStandard],
-    ['likert', legacyLikert],
-  ] as const)(
-    '%s: нет updatedAt и version → updatedAt = createdAt, version = 0',
-    (kind, row) => {
-      const res = parse(row);
-      expect(res.success).toBe(true);
-      if (res.success) {
-        expect(res.output.kind).toBe(kind);
-        expect(res.output.createdAt).toBe(T);
-        expect(res.output.updatedAt).toBe(T);
-        expect(res.output.version).toBe(0);
-        expect(res.output.completedAt).toBeNull();
-      }
-    },
-  );
-
-  it('даты ответов, warnedAt, continueInvitedAt и completedAt — числа как есть', () => {
-    const res = parse({
-      ...legacyStandard,
-      status: 'completed',
-      updatedAt: T + 60 * 60_000,
-      warnedAt: T + 20 * 60_000,
-      continueInvitedAt: T + 10 * 60_000,
-      completedAt: T + 60 * 60_000,
-    });
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.output.answers[0]?.answeredAt).toBe(T + 30 * 60_000);
-      expect(res.output.updatedAt).toBe(T + 60 * 60_000);
-      expect(res.output.warnedAt).toBe(T + 20 * 60_000);
-      expect(res.output.continueInvitedAt).toBe(T + 10 * 60_000);
-      expect(res.output.completedAt).toBe(T + 60 * 60_000);
-    }
-  });
-});
-
 type Row = {
   title: string;
   value: unknown;
@@ -104,5 +66,19 @@ describe('QuestionnaireState — числовая запись и ветки kin
     const res = parse(value);
     expect(res.success).toBe(valid);
     if (res.success) output?.(res.output);
+  });
+});
+
+describe('QuestionnaireState — запись с черновиком', () => {
+  it.each([
+    ['standard', { ...legacyStandard, draftAnswers: { q2: 'fe,be' } }],
+    ['likert', { ...legacyLikert, draftAnswers: { m1: '3' } }],
+  ] as const)('%s: непустой draftAnswers читается как есть', (kind, row) => {
+    const res = parse(row);
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.output.kind).toBe(kind);
+      expect(res.output.draftAnswers).toEqual(row.draftAnswers);
+    }
   });
 });

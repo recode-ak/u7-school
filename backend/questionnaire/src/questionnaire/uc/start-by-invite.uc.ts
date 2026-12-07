@@ -47,6 +47,6 @@ export class StartByInviteUc extends UseCaseFromDef<
     const started = questionnaire.start(this.now());
     if (!started.ok) return started;
     uow.register(questionnaire, this.resolve.questionnaires);
-    return ok(questionnaire.screen());
+    return ok({});
   }
 }

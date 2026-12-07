@@ -8,14 +8,16 @@ const UC = [
   'startByInvite',
   'declineInvite',
   'handleAction',
+  'answer',
   'abandon',
   'getQuestionnaire',
   'getCurrent',
+  'getRespondentView',
   'getQuestionnairesByUser',
 ];
 
 describe('QuestionnaireModuleDef — состав', () => {
-  it('состав: зависит от user, 9 UC, один Job, ER нет', () => {
+  it('состав: зависит от user, 11 UC, один Job, ER нет', () => {
     const def = normalize(QuestionnaireModuleDef);
     expect(def).toMatchObject({
       dependsOn: ['user'],

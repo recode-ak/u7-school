@@ -39,7 +39,7 @@ function makeModule() {
   );
   const questionnaire = new StubFacade(QuestionnaireModuleDef).answer(
     StartQuestionnaireUcDef,
-    () => ok({}),
+    () => ok({ questionnaireId: crypto.randomUUID() }),
   );
   const facades = new ModuleFacades([course, questionnaire]);
   const module = createWishModule({ app, facades, wishes });

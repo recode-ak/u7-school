@@ -37,4 +37,16 @@ export const QuestionnaireErrors = ErrorDef.define('QUESTIONNAIRE', {
     label: 'Код ответа не может быть пустым',
     description: 'Callback без кода ответа не принимается.',
   },
+  INVALID_ANSWER: {
+    kind: 'validation',
+    label: 'Ответ не подходит к вопросу',
+    description:
+      'Код не из вариантов, пустой выбор, пустой текст или не тот вид ответа.',
+  },
+  QUESTION_NOT_CURRENT: {
+    kind: 'conflict',
+    label: 'Вопрос не текущий',
+    description:
+      'Отвечать можно только на текущий вопрос: ответ на закрытый или чужой не записывается.',
+  },
 });

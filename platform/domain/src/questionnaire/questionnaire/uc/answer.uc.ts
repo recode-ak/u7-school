@@ -1,0 +1,40 @@
+import { F, UseCaseDef } from 'dmg-core';
+import * as v from 'valibot';
+import { QuestionnaireArDef } from '../questionnaire.ar';
+import { QuestionnaireErrors } from '../questionnaire.errors';
+import { QuestionnaireEvents } from '../questionnaire.events';
+import { QuestionnairePolicy } from '../questionnaire.policy';
+
+/** Ответ респондента на текущий вопрос анкеты. */
+export const AnswerUcDef = UseCaseDef.define({
+  name: 'answer',
+  label: 'Ответить на вопрос анкеты',
+  description:
+    'Записывает ответ на текущий вопрос; на последнем завершает анкету событием completed. Чужие ответы писать нельзя, администратору тоже.',
+  type: 'command',
+  aggregate: QuestionnaireArDef,
+  callers: ['user'],
+  policy: QuestionnairePolicy.rules.isRespondent,
+  input: v.object({
+    questionnaireId: v.pipe(F.uuid('анкеты'), v.description('Анкета')),
+    questionCode: v.pipe(
+      v.string(),
+      v.nonEmpty(),
+      v.description('Код вопроса, на который отвечают: должен быть текущим'),
+    ),
+    answer: F.sensitive(
+      v.pipe(
+        v.union([v.string(), v.array(v.string())]),
+        v.description('Код варианта, массив кодов (несколько) или текст'),
+      ),
+    ),
+  }),
+  output: v.object({}),
+  errors: [
+    QuestionnaireErrors.NOT_FOUND,
+    QuestionnaireErrors.NOT_IN_PROGRESS,
+    QuestionnaireErrors.QUESTION_NOT_CURRENT,
+    QuestionnaireErrors.INVALID_ANSWER,
+  ],
+  emits: [QuestionnaireEvents.completed],
+});

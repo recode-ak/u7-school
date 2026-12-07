@@ -10,7 +10,8 @@ import { QuestionnaireJsonRepo } from './questionnaire.json-repo';
 // `infra/db/questionnaire-json-repo.test.ts` и `questionnaire-repo-idle.test.ts`
 // (`getIdle` → `findIdle`) + контракт новой записи: нет
 // `updatedAt` → `createdAt`, нет `version` → 0, round-trip обеих веток `kind`,
-// невалидная запись — исключение, файл цел. `getActive` не переносится (Т18).
+// невалидная запись — исключение, файл цел; запись с непустым `draftAnswers`
+// читается и принимает `answer`. `getActive` не переносится (Т18).
 // Каталог — временный, живые данные не читаются.
 
 let tmpDir: TempDir;
@@ -285,5 +286,91 @@ describe('QuestionnaireJsonRepo — битая запись', () => {
     await expect(repo.save(makeStandard())).rejects.toThrow();
 
     expect(await Bun.file(path).text()).toBe(before);
+  });
+});
+
+describe('QuestionnaireJsonRepo — запись с черновиком', () => {
+  const likertRecord = (uuid: string) => ({
+    kind: 'likert',
+    uuid,
+    respondentId: USER,
+    status: 'in_progress',
+    currentQuestionCode: 'lq1',
+    draftAnswers: { lq1: '3' },
+    answers: [],
+    questionPool: likertPool(),
+    ownerInfo: { context: 'module_completed' },
+    createdAt: T0,
+    completedAt: null,
+  });
+  const withDrafts = async (name: string) => {
+    const standardId = crypto.randomUUID();
+    const likertId = crypto.randomUUID();
+    const rows = [
+      record(standardId, { draftAnswers: { q1: 'a' } }),
+      likertRecord(likertId),
+    ];
+    const { repo, path } = await repoWith(name, rows);
+    return { repo, path, standardId, likertId };
+  };
+
+  test('файл с записями обоих видов и непустым draftAnswers читается', async () => {
+    const { repo, standardId, likertId } = await withDrafts('draft-read.json');
+    const standard = await repo.findById(standardId);
+    const likert = await repo.findById(likertId);
+
+    expect(standard?.snapshot()).toMatchObject({
+      kind: 'standard',
+      draftAnswers: { q1: 'a' },
+    });
+    expect(likert?.snapshot()).toMatchObject({
+      kind: 'likert',
+      draftAnswers: { lq1: '3' },
+    });
+  });
+
+  test('answer поверх записи с черновиком: ответ записан, черновик цел, чтение заново без потерь', async () => {
+    const { repo, path, standardId, likertId } =
+      await withDrafts('draft-answer.json');
+    const likertBefore = (await repo.findById(likertId))?.snapshot();
+
+    const loaded = await repo.findById(standardId);
+    if (!loaded) throw new Error('анкета не найдена');
+    expectOk(loaded.answer(T0 + 5000, { questionCode: 'q1', answer: 'a' }));
+    await repo.save(loaded);
+
+    const reread = new QuestionnaireJsonRepo(path);
+    expect((await reread.findById(standardId))?.snapshot()).toMatchObject({
+      status: 'completed',
+      completedAt: T0 + 5000,
+      currentQuestionCode: null,
+      draftAnswers: { q1: 'a' },
+      version: 1,
+      answers: [
+        { questionCode: 'q0', answerCode: 'a' },
+        { questionCode: 'q1', answerCode: 'a', answeredAt: T0 + 5000 },
+      ],
+    });
+    expect((await reread.findById(likertId))?.snapshot()).toEqual(likertBefore);
+  });
+
+  test('answer на likert-записи с черновиком: балл записан, черновик цел', async () => {
+    const { repo, path, likertId } = await withDrafts('draft-likert.json');
+
+    const loaded = await repo.findById(likertId);
+    if (!loaded) throw new Error('анкета не найдена');
+    expectOk(loaded.answer(T0 + 5000, { questionCode: 'lq1', answer: '4' }));
+    await repo.save(loaded);
+
+    expect(
+      (await new QuestionnaireJsonRepo(path).findById(likertId))?.snapshot(),
+    ).toMatchObject({
+      kind: 'likert',
+      status: 'completed',
+      draftAnswers: { lq1: '3' },
+      answers: [
+        { questionCode: 'lq1', answerCode: '4', answeredAt: T0 + 5000 },
+      ],
+    });
   });
 });

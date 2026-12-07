@@ -46,6 +46,7 @@ const asActor = new UserCaller<Identified>(ACTOR);
 
 const plainCourseId = crypto.randomUUID();
 const pooledCourseId = Object.keys(coursePools)[0]!;
+const QUESTIONNAIRE_ID = crypto.randomUUID();
 
 let wishes: WishRepoFake;
 let course: StubFacade<typeof CourseModuleDef>;
@@ -62,7 +63,7 @@ beforeEach(() => {
   enrollment({ enrollable: true, startModuleId: START_MODULE });
   questionnaire = new StubFacade(QuestionnaireModuleDef).answer(
     StartQuestionnaireUcDef,
-    () => ok({}),
+    () => ok({ questionnaireId: QUESTIONNAIRE_ID }),
   );
 });
 
@@ -120,7 +121,7 @@ describe('CreateCourseWishUc', () => {
         TEST_TRACE,
       );
 
-      expect(expectOk(res)).toEqual({ outcome: 'instant' });
+      expect(expectOk(res)).toStrictEqual({ outcome: 'instant' });
       const stored = await storedFor(plainCourseId);
       expect(stored).toHaveLength(1);
       expect(stored[0]).toMatchObject({
@@ -133,14 +134,17 @@ describe('CreateCourseWishUc', () => {
   });
 
   describe('курс с пулом — анкетная ветка', () => {
-    it('создаёт pending-желание, запускает анкету с { courseId }, outcome questionnaire', async () => {
+    it('создаёт pending-желание, запускает анкету с { courseId }, отдаёт outcome questionnaire и id анкеты из ответа фасада', async () => {
       const res = await makeUc().handle(
         { courseId: pooledCourseId },
         asActor,
         TEST_TRACE,
       );
 
-      expect(expectOk(res)).toEqual({ outcome: 'questionnaire' });
+      expect(expectOk(res)).toStrictEqual({
+        outcome: 'questionnaire',
+        questionnaireId: QUESTIONNAIRE_ID,
+      });
       const stored = await storedFor(pooledCourseId);
       expect(stored).toHaveLength(1);
       expect(stored[0]?.status).toBe('pending');

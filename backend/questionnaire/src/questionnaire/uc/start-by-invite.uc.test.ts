@@ -33,10 +33,8 @@ beforeEach(() => {
 });
 
 describe('StartByInviteUc', () => {
-  it('invited → in_progress, возвращает первый вопрос', async () => {
-    const res = expectOk(await run());
-    expect(res.type).toBe('new_question');
-    expect(res.type === 'new_question' && res.question.questionCode).toBe('q1');
+  it('invited → in_progress, первый вопрос текущий; выход {} (экран читает getRespondentView)', async () => {
+    expect(expectOk(await run())).toEqual({});
     expect(env.stored()).toMatchObject({
       status: 'in_progress',
       currentQuestionCode: 'q1',
