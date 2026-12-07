@@ -21,14 +21,17 @@ import { OpenSchoolBot } from './open-school-bot';
 
 // Сборка `OpenSchoolBot` целиком на подставном порте Bot API и хранилище
 // бесед в файлах: регистрация до приёма, беседа переживает пересборку,
-// битый файл — новая беседа, dev-чат с персоной, лог без данных.
+// битый файл — новая беседа, dev-чат с персоной, лог без данных. Вход `start`
+// беседы — главное меню; переход в «🏫 Школа» правит то же сообщение.
 
 const BOT = 7350009000;
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 const DEV_TG = 999_111;
 const NEWCOMER = 424_242;
 const KNOWN = 1001;
-const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
+/** Приветствие меню новичка (имя из Telegram — «Тест») и строка «что здесь», общая для всех. */
+const MENU_GREETING = '👋 Привет, Тест!';
+const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
 
 const fileOf = (dir: string, peer: string) =>
   join(dir, `${createHash('sha256').update(peer).digest('hex')}.json`);
@@ -76,9 +79,9 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     return found.callback_data;
   };
 
-  const hubOf = (api: MemoryBotApi, chat: number): BotChatLine => {
+  const placeOf = (api: MemoryBotApi, chat: number): BotChatLine => {
     const line = api.chat(chat).at(-1);
-    if (line === undefined) throw new Error('хаба нет');
+    if (line === undefined) throw new Error('экрана в чате нет');
     return line;
   };
 
@@ -97,7 +100,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     await app.cleanup();
   });
 
-  test('незнакомый человек зарегистрирован до приёма: хаб приходит в его чат', async () => {
+  test('незнакомый человек зарегистрирован до приёма: меню приходит в его чат', async () => {
     const api = new MemoryBotApi();
     const { bot } = assemble(api);
 
@@ -109,7 +112,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     const sent = api.journal.filter((call) => call.method === 'sendMessage');
     expect(sent).toHaveLength(1);
     expect(sent[0]?.params.chat_id).toBe(NEWCOMER);
-    expect(hubOf(api, NEWCOMER).text).toContain(HUB_TITLE);
+    expect(placeOf(api, NEWCOMER).text).toContain(MENU_GREETING);
   });
 
   test('беседа после пересборки на тех же файлах: кнопка прежнего сообщения правит его же', async () => {
@@ -117,12 +120,12 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     const first = assemble(api);
     await first.bot.receive(updates.text(KNOWN, '/start'));
     await first.bot.settled();
-    const hub = hubOf(api, KNOWN);
+    const menu = placeOf(api, KNOWN);
     await first.close();
 
     const second = assemble(api);
     await second.bot.receive(
-      updates.press(KNOWN, button(hub, '💬 Отзывы'), hub.message_id),
+      updates.press(KNOWN, button(menu, '🏫 Школа'), menu.message_id),
     );
     await second.bot.settled();
 
@@ -131,7 +134,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     );
     expect(edits).toHaveLength(1);
     expect(edits[0]?.params).toEqual(
-      expect.objectContaining({ chat_id: KNOWN, message_id: hub.message_id }),
+      expect.objectContaining({ chat_id: KNOWN, message_id: menu.message_id }),
     );
     const answers = api.journal.filter(
       (call) => call.method === 'answerCallbackQuery',
@@ -149,7 +152,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     await bot.receive(updates.text(KNOWN, '/start'));
     await bot.settled();
 
-    expect(hubOf(api, KNOWN).text).toContain(HUB_TITLE);
+    expect(placeOf(api, KNOWN).text).toContain(MENU_HINT);
     expect(logger.records.some((r) => r.level === 'warn')).toBe(true);
     expect(logger.records.filter((r) => r.level === 'error')).toEqual([]);
     const raw = await readFile(file, 'utf8');
@@ -173,10 +176,10 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     );
     expect(api.chat(persona)).toEqual([]);
 
-    const hub = hubOf(api, DEV_TG);
+    const menu = placeOf(api, DEV_TG);
     await bot.receive(
       sw.substitute(
-        updates.press(DEV_TG, button(hub, '💬 Отзывы'), hub.message_id),
+        updates.press(DEV_TG, button(menu, '🏫 Школа'), menu.message_id),
       ),
     );
     await bot.settled();
@@ -186,11 +189,11 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     );
     expect(edits).toHaveLength(1);
     expect(edits[0]?.params).toEqual(
-      expect.objectContaining({ chat_id: DEV_TG, message_id: hub.message_id }),
+      expect.objectContaining({ chat_id: DEV_TG, message_id: menu.message_id }),
     );
   });
 
-  test('лог без данных: ни telegramId, ни имени, ни текста хаба', async () => {
+  test('лог без данных: ни telegramId, ни имени, ни текста меню', async () => {
     const api = new MemoryBotApi();
     const { bot } = assemble(api);
 
@@ -200,11 +203,11 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     const dump = JSON.stringify(logger.records);
     expect(dump).not.toContain(String(NEWCOMER));
     expect(dump).not.toContain('Тест');
-    expect(dump).not.toContain(HUB_TITLE);
-    expect(dump).not.toContain('Сообщество школы');
+    expect(dump).not.toContain(MENU_GREETING);
+    expect(dump).not.toContain(MENU_HINT);
   });
 
-  test('enter: вход моста — хаб в чат собеседника', async () => {
+  test('enter: вход моста — меню в чат собеседника', async () => {
     const api = new MemoryBotApi();
     const { bot } = assemble(api);
 
@@ -214,7 +217,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     const sent = api.journal.filter((call) => call.method === 'sendMessage');
     expect(sent).toHaveLength(1);
     expect(sent[0]?.params.chat_id).toBe(KNOWN);
-    expect(hubOf(api, KNOWN).text).toContain(HUB_TITLE);
+    expect(placeOf(api, KNOWN).text).toContain(MENU_HINT);
   });
 
   test('enter: повтор того же id — ничего', async () => {

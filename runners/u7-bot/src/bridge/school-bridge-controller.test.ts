@@ -1,19 +1,27 @@
 import { describe, expect, test } from 'bun:test';
+import { OpenSchoolUiSetDef, SchoolHubScreenDef } from '@u7-scl/ui';
+import { AddressCodec } from 'dmg-ui';
 import type { U7BotController } from '../core/u7-bot-controller';
 import { userActor } from '../core/user-actor.test-kit';
 import type { CommandUpdate } from '../legacy-ui';
 import { Handoffs } from './handoffs';
 import { SchoolBridgeController } from './school-bridge-controller';
 
-// Мост-контроллер `school`: меню — прежняя кнопка «🏫 Школа»; якорь `hold`
-// занимает путь старой сессии без передачи; `/link` на экране старого — ответ
-// без ссылки. Группа
+// Мост-контроллер `school`: меню — прежняя кнопка «🏫 Школа»; якорь `open`
+// передаёт собеседника в беседу с явным адресом хаба школы (вход `start` ведёт
+// на главное меню, а школа через мост открывает хаб); якорь `hold` занимает
+// путь старой сессии без передачи; `/link` на экране старого — ответ без
+// ссылки. Группа
 // сообщества — сигналы `dmg-ui` (`src/ui/open-school-bot-community.test.ts`).
 // Переходы через якорь проверяет мир моста (transition-bridge-story.test.ts).
 
 /** Мост-контроллер через контракт контроллера: так его зовёт uiApp. */
 const bridgeController = (handoffs = new Handoffs()): U7BotController =>
   new SchoolBridgeController(handoffs);
+
+const HUB = new AddressCodec(OpenSchoolUiSetDef).encode(
+  SchoolHubScreenDef.at({}),
+);
 
 const link: CommandUpdate = {
   type: 'command',
@@ -58,6 +66,19 @@ describe('SchoolBridgeController', () => {
 
     expect(response).toEqual({});
     expect(handoffs.take('1001')).toBeUndefined();
+  });
+
+  test('якорь open — передача в беседу с адресом хаба школы, а не вход «в начало»', async () => {
+    const handoffs = new Handoffs();
+
+    const response = await bridgeController(handoffs).handleCallback(
+      'bridge:open',
+      actor,
+      {},
+    );
+
+    expect(response).toEqual({});
+    expect(handoffs.take('1001')).toEqual({ to: 'openSchool', address: HUB });
   });
 
   test('/link — stop с заметкой «ссылку можно получить только на экранах школы, потоков, учёбы, курсов и отзывов»', async () => {

@@ -1,4 +1,5 @@
 import { coursesChatViews } from '@u7-scl/fe-courses-chat';
+import { homeChatViews } from '@u7-scl/fe-home-chat';
 import { learningChatViews } from '@u7-scl/fe-learning-chat';
 import { mentoringChatViews } from '@u7-scl/fe-mentoring-chat';
 import { peerReviewChatViews } from '@u7-scl/fe-peer-review-chat';
@@ -15,6 +16,7 @@ export class OpenSchoolBotViews {
   /** Приложение `openSchoolBot` — исполнитель беседы. */
   static of(): AppChatViews {
     return AppChatViews.of(OpenSchoolBotUiAppDef, [
+      homeChatViews,
       schoolChatViews,
       coursesChatViews,
       peerReviewChatViews,
@@ -27,6 +29,7 @@ export class OpenSchoolBotViews {
   /** Набор целиком — превью и примеры CH-01. */
   static ofSet(): AppChatViews {
     return AppChatViews.ofSet(OpenSchoolUiSetDef, [
+      homeChatViews,
       schoolChatViews,
       coursesChatViews,
       peerReviewChatViews,

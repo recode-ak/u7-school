@@ -1,0 +1,99 @@
+import { ListOwnStudentsUcDef } from '@u7-scl/domain/stream/contract';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { CourseCardScreenDef } from '../../courses/browse-courses/course-card.screen';
+import { StudyHubScreenDef } from '../../learning/my-study/study-hub.screen';
+import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
+import { SchoolHubScreenDef } from '../../school/explore-school/school-hub.screen';
+
+/**
+ * Главное меню: приветствие по имени и двери в разделы. «Школа» и «Курсы» —
+ * всем; «Моя учёба» — тем, у кого есть записи студента (данные экрана);
+ * «Менторинг» — ментору школы и админу (по субъекту). Показ — не защита:
+ * права проверяет UC раздела.
+ */
+export const HomeMenuScreenDef = ScreenDef.define({
+  name: 'homeMenu',
+  label: 'Главное меню',
+  description:
+    'Приветствие и разделы школы: «Школа» и «Курсы» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; «Помощь» показывает или скрывает, что делает каждая кнопка.',
+  hint: 'Выбери раздел',
+  params: v.strictObject({}),
+  reads: [ListOwnStudentsUcDef],
+  data: v.object({
+    name: v.pipe(
+      v.string(),
+      v.description('Имя человека для приветствия; пусто — без имени'),
+    ),
+    hasStudy: v.pipe(
+      v.boolean(),
+      v.description('Есть ли у человека записи студента'),
+    ),
+  }),
+  state: v.strictObject({
+    help: v.pipe(
+      v.boolean(),
+      v.description('Показан ли под приветствием блок справки о кнопках'),
+    ),
+  }),
+  actions: {
+    school: {
+      label: '🏫 Школа',
+      description: 'Визитная карточка школы: кто мы, где учим, отзывы.',
+      to: (): readonly AnyScreenDef[] => [SchoolHubScreenDef],
+    },
+    courses: {
+      label: '📖 Курсы',
+      description: 'Каталог курсов школы.',
+      to: (): readonly AnyScreenDef[] => [CourseCardScreenDef],
+    },
+    study: {
+      label: '🎓 Моя учёба',
+      description: 'Учёба студента; кнопка видна, когда есть записи студента.',
+      to: (): readonly AnyScreenDef[] => [StudyHubScreenDef],
+    },
+    mentoring: {
+      label: '🛠️ Менторинг',
+      description: 'Потоки ментора; кнопка видна ментору школы и админу.',
+      to: (): readonly AnyScreenDef[] => [MentorStreamsScreenDef],
+    },
+  },
+  locals: {
+    help: {
+      label: '❓ Помощь',
+      description:
+        'Показывает или скрывает под приветствием, что делает каждая кнопка меню.',
+      hint: 'Что делает каждая кнопка меню — показать и скрыть',
+    },
+  },
+  examples: {
+    guest: {
+      label: 'Гость',
+      description: 'Записей студента нет: «Школа» и «Курсы».',
+      params: {},
+      data: { name: 'Алия', hasStudy: false },
+      state: { help: false },
+    },
+    student: {
+      label: 'Студент',
+      description: 'Есть записи студента: добавляется «Моя учёба».',
+      params: {},
+      data: { name: 'Алия', hasStudy: true },
+      state: { help: false },
+    },
+    helpOpen: {
+      label: 'Справка открыта',
+      description: 'Под приветствием блок «Что здесь есть:» по кнопкам.',
+      params: {},
+      data: { name: 'Алия', hasStudy: true },
+      state: { help: true },
+    },
+    anonymous: {
+      label: 'Без имени',
+      description: 'Имени нет — приветствие без имени.',
+      params: {},
+      data: { name: '', hasStudy: false },
+      state: { help: false },
+    },
+  },
+});

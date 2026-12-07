@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
   CreateStreamUcDef,
   StreamModuleDef,
@@ -41,7 +40,7 @@ const MODULE_ALGORITHMS = 'a1a1a1a1-b1b1-4b1b-8b1b-b1b1b1b1b1b1'; // «Базо�
 const LESSON_VARIABLES = 'c0c0c0c0-c0c0-c0c0-c0c0-c0c0c0c0c0c0';
 
 const INVITE_LINK = 'Приглашение на поток';
-const SCHOOL_HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
+const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
 const CATALOG_MARK = 'Курс 1/';
 const LINK_PREFIX = 'start=';
 const WISH_AT = Date.UTC(2026, 8, 20, 12, 0, 0);
@@ -363,7 +362,7 @@ describe('ссылки на экраны (критерий 5)', () => {
     expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
-  test('неизвестный код по формату — заметка «Ссылка не найдена» и хаб школы, без падения', async () => {
+  test('неизвестный код по формату — заметка «Ссылка не найдена» и меню, без падения', async () => {
     const guest = world.person(GUEST_TG);
 
     await guest.say('/start Zz9_-Zz9_-Zz9_-Zz9_-Zz');
@@ -371,7 +370,7 @@ describe('ссылки на экраны (критерий 5)', () => {
     expect(
       guest.lines().some((l) => l.text.includes('Ссылка не найдена')),
     ).toBe(true);
-    expect(guest.last().text).toContain(SCHOOL_HUB_TITLE);
+    expect(guest.last().text).toContain(MENU_HINT);
   });
 
   test('/start courses — ссылка на каталог без кода: каталог беседы', async () => {

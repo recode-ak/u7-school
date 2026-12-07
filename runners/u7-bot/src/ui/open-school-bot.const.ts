@@ -15,7 +15,7 @@ export const OPEN_SCHOOL_CHANNELS: readonly UiChannelSpec[] = [
 
 /**
  * Точки входа `openSchoolBot` — один массив для графа и приёма апдейтов
- * (`TelegramUpdates`, TG-05). Граф показывает «/start → хаб» этой сборки,
+ * (`TelegramUpdates`, TG-05). Граф показывает «/start → меню» этой сборки,
  * а в боте `/start` без параметра принимает прежний механизм: долг моста
  * перехода. Ссылки `t.me/<бот>?start=<ключ>`: `courses` — каталог, `newStream` —
  * мастер нового потока, `study` — хаб «Моя учёба»; команда `/study` открывает

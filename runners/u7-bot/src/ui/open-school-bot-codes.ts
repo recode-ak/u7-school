@@ -1,4 +1,5 @@
 import { coursesCodes } from '@u7-scl/fe-courses';
+import { homeCodes } from '@u7-scl/fe-home';
 import { learningCodes } from '@u7-scl/fe-learning';
 import { mentoringCodes } from '@u7-scl/fe-mentoring';
 import { peerReviewCodes } from '@u7-scl/fe-peer-review';
@@ -30,6 +31,7 @@ export class OpenSchoolBotCodes {
 
   private static modules(facts: SchoolFacts): readonly CodeLoaders[] {
     return [
+      homeCodes(),
       SchoolCodes.of(facts),
       coursesCodes(),
       streamsCodes(),

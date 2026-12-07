@@ -84,7 +84,7 @@ describe('arch:check open-school: правила UI на подложенном 
 
     expect(code).toBe(1);
     expect(lines).toContain(
-      'UI-05: приложение openSchoolBot: вход ведёт на openSchoolUi/school/schoolHub, которого нет в его сторис',
+      'UI-05: приложение openSchoolBot: вход ведёт на openSchoolUi/home/homeMenu, которого нет в его сторис',
     );
   });
 });

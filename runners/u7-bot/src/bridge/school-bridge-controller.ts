@@ -1,3 +1,5 @@
+import { OpenSchoolUiSetDef, SchoolHubScreenDef } from '@u7-scl/ui';
+import { AddressCodec } from 'dmg-ui';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
@@ -23,6 +25,11 @@ export class SchoolBridgeController extends U7BotController {
 
   protected override readonly stories: U7BotUiStory[] = [];
 
+  private readonly codec = new AddressCodec(OpenSchoolUiSetDef);
+
+  /** Адрес хаба школы: `school` в беседе открывает его, а не вход приложения. */
+  private readonly hub = this.codec.encode(SchoolHubScreenDef.at({}));
+
   constructor(private readonly handoffs: Handoffs) {
     super();
   }
@@ -39,7 +46,10 @@ export class SchoolBridgeController extends U7BotController {
       return { delegate: { path: SCHOOL_BRIDGE.code } };
     }
     if (`${SCHOOL_BRIDGE.controller}:${data}` !== SCHOOL_BRIDGE.hold) {
-      this.handoffs.toOpenSchool(String(actor.user.view().telegramId));
+      this.handoffs.toOpenSchool(
+        String(actor.user.view().telegramId),
+        this.hub,
+      );
     }
     return {};
   }

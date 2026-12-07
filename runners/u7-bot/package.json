@@ -17,6 +17,8 @@
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/fe-courses": "workspace:*",
     "@u7-scl/fe-courses-chat": "workspace:*",
+    "@u7-scl/fe-home": "workspace:*",
+    "@u7-scl/fe-home-chat": "workspace:*",
     "@u7-scl/fe-learning": "workspace:*",
     "@u7-scl/fe-learning-chat": "workspace:*",
     "@u7-scl/fe-mentoring": "workspace:*",

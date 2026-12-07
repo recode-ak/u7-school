@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import { UiChatWorld } from '../../tests/helpers/ui-chat-world';
+import {
+  type UiChatPerson,
+  UiChatWorld,
+} from '../../tests/helpers/ui-chat-world';
 
 // Сценарий экранов школы на порте Bot API: апдейты
 // Telegram через `TelegramUpdates` в узел бесед `openSchoolBot` на
 // `MemoryBotApi`, домен — боевая сборка над миром `core-education` (в нём
 // три отзыва студентов о менторах в потоках школы). Проверки — в терминах
-// Telegram: текст, сущности, кнопки, правка на месте.
+// Telegram: текст, сущности, кнопки, правка на месте. Вход `start` — главное
+// меню, хаб школы открывается из него кнопкой «🏫 Школа» правкой того же
+// сообщения.
 
 /** Зарегистрированный человек мира: отзывы читает вызывающий `user`. */
 const PERSON_TG = 1001;
@@ -20,6 +25,12 @@ const counterOf = (text: string) => {
   return { index: Number(match[1]), total: Number(match[2]) };
 };
 
+/** `/start` → главное меню → «🏫 Школа»: хаб правкой сообщения меню. */
+const openHub = async (person: UiChatPerson): Promise<void> => {
+  await person.say('/start');
+  await person.press('🏫 Школа');
+};
+
 describe('экраны школы на Telegram', () => {
   let world: UiChatWorld;
 
@@ -31,15 +42,18 @@ describe('экраны школы на Telegram', () => {
     await world.cleanup();
   });
 
-  test('/start — хаб: sendMessage без ссылки на сообщество, кнопка «Сообщество» и кнопки разделов', async () => {
+  test('/start → «🏫 Школа» — хаб: правка сообщения меню без ссылки на сообщество, кнопка «Сообщество» и кнопки разделов', async () => {
     const person = world.person(PERSON_TG);
 
-    await person.say('/start');
+    await openHub(person);
 
     const sent = person.calls().filter((call) => call.method === 'sendMessage');
     expect(sent).toHaveLength(1);
-    const [hub] = sent;
-    if (hub?.method !== 'sendMessage') throw new Error('нет sendMessage');
+    const hub = person.calls().at(-1);
+    if (hub?.method !== 'editMessageText') {
+      throw new Error('хаб — не правка сообщения');
+    }
+    expect(hub.params.message_id).toBe(person.place().message_id);
     expect(hub.params.text).toContain(HUB_TITLE);
     expect(hub.params.text).not.toContain('Сообщество школы');
     // Только жирное: заголовок и подпись «Наши менторы:», ссылки нет.
@@ -58,7 +72,7 @@ describe('экраны школы на Telegram', () => {
 
   test('«Отзывы» — карточка 1/N, «След.» правит то же сообщение, последняя без «След.», «Пред.» назад', async () => {
     const person = world.person(PERSON_TG);
-    await person.say('/start');
+    await openHub(person);
 
     await person.press('💬 Отзывы');
     const first = person.place();
@@ -94,7 +108,7 @@ describe('экраны школы на Telegram', () => {
 
   test('«Назад» из отзывов — хаб, «ℹ️ Инфо» — сведения, оттуда снова хаб', async () => {
     const person = world.person(PERSON_TG);
-    await person.say('/start');
+    await openHub(person);
     await person.press('💬 Отзывы');
 
     await person.press('Назад');
@@ -117,7 +131,7 @@ describe('экраны школы на Telegram', () => {
 
   test('отзывы: «След.» → «Назад» → хаб — замена страницы, а не возврат на предыдущую', async () => {
     const person = world.person(PERSON_TG);
-    await person.say('/start');
+    await openHub(person);
     await person.press('💬 Отзывы');
     await person.press('След. ▶️');
     expect(counterOf(person.place().text)).toEqual({ index: 2, total: 3 });
@@ -131,7 +145,7 @@ describe('экраны школы на Telegram', () => {
 
   test('хаб → Сообщество → /back → хаб', async () => {
     const person = world.person(PERSON_TG);
-    await person.say('/start');
+    await openHub(person);
     await person.press('👥 Сообщество');
     expect(person.place().text).toContain('👥 Сообщество школы');
     expect(person.labels()).toContain('Назад');

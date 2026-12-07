@@ -10,18 +10,19 @@ import {
   EnrollInStreamStoryDef,
   ExploreSchoolStoryDef,
   GroupJoinRequestNotificationDef,
+  HomeMenuScreenDef,
   ManageStreamStoryDef,
   MentorInvitedNotificationDef,
   MyStreamsStoryDef,
   MyStudyStoryDef,
   NewStreamStoryDef,
+  OpenMenuStoryDef,
   OpenSchoolUiSetDef,
   ProgramFinishedNotificationDef,
   ReadScopeReviewsStoryDef,
   ReviewAlumniStoryDef,
   ReviewOutsidersStoryDef,
   ReviewReceivedNotificationDef,
-  SchoolHubScreenDef,
   SessionReminderNotificationDef,
   SessionTimedOutNotificationDef,
   SetStudentOutcomeStoryDef,
@@ -54,7 +55,7 @@ import {
 import { UiAppDef } from 'dmg-ui';
 import { DIALOG_CHANNEL } from 'dmg-ui/chat-ui';
 
-/** Приложение UI платформы в Telegram-боте: беседа мессенджера, входы — хаб школы и каталог курсов. */
+/** Приложение UI платформы в Telegram-боте: беседа мессенджера, входы — главное меню, каталог курсов, учёба, новый поток. */
 export const OpenSchoolBotUiAppDef = UiAppDef.define({
   name: 'openSchoolBot',
   label: 'Бот платформы',
@@ -62,6 +63,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
   set: OpenSchoolUiSetDef,
   channel: DIALOG_CHANNEL,
   stories: [
+    OpenMenuStoryDef,
     ExploreSchoolStoryDef,
     AnswerInviteStoryDef,
     BrowseCoursesStoryDef,
@@ -113,9 +115,9 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
   ],
   entries: {
     start: {
-      label: 'Школа',
-      description: 'Визитная карточка школы с начала.',
-      address: SchoolHubScreenDef.at({}),
+      label: 'Главное меню',
+      description: 'Главное меню: разделы школы по правам человека',
+      address: HomeMenuScreenDef.at({}),
     },
     newStream: {
       label: 'Новый поток',
