@@ -213,3 +213,27 @@ TST-08, TST-09, CODE-02 (через C-DEBT-60), CODE-04, D-41. UI-/DQS-прав�
 - **Сигнал по числу** ≈ 6793 — сверка после удаления; расхождение больше ±3 — объяснение в отчёте автора.
 
 ## Отчёты ролей (сжато, оркестратор)
+
+### Red / пересмотр тестов (`dmg-test-designer`, Sonnet)
+
+- **Файлы:** `tests/helpers/test-bot-transport.ts` (`ExposedMenuUiApp` → `StandUiApp`: `/start` стенда — `enterDialog(…, menuPath, 'reopen')` + экран «Стенд» с `startButtons`, по умолчанию одна инертная `stand:noop:open`; убраны `collectMainMenu`, опция `botAdminUuid`), `tests/helpers/waiting-input.story.ts` (без `menuButtons`, экспорт `WAITING_INPUT_CODE`), пять e2e анкеты без `AppController`, `ui-app.test.ts` (29 → 18), `u7-bot-ui-story.test.ts` (−5), `create-ui-app.test.ts` (red + `uiApp.getController`), `bot-transport.test.ts` (+1, перенос P8-31, :1328).
+- **Отклонение (принято):** `questionnaire-ux.e2e` — `createStandard` ждёт приглашение анкеты («Для вас подготовлена анкета»): `/start` стенда стал мгновенным, приглашение по событию ложилось поверх следующего экрана (P7-06, P7-36, P7-37, P7-39 «Кнопка «1» не найдена»); 3 прогона подряд зелёные.
+- **Прогон оркестратора:** `bun test runners/u7-bot` — 1961 pass, 22 fail, 311 снимков: 2 — red `create-ui-app.test.ts`, 20 — в удаляемых файлах (`main-menu` 6, `guest-registration` 2, `transport` 10, `test-bot-transport.test.ts` 2).
+- **Число:** до шага 2 −15; шаг 2 удаляет файлами 73 → итого −88 против сигнала брифа −85 (расхождение 3 — сверка после удаления).
+- Дублей вне границ нет.
+
+### Удаление (flash, `migrator`, `mm-F5-remove`: 41 ход, 346 с, $0.067, hitRate 98%)
+
+- **Удалено:** 13 строк таблицы «Удалить файлы» (каталог `controllers/app/` исчез); правки части — по таблице; хелперы Р5-10 удалены все, кроме `pressedCode`, `stampedCode`, `currentStamp` (внутренние вызовы `press`/`pressRaw`).
+- **Отклонения (приняты):** удалены типы `TgUser`, `ChatMemberStatus` (жили только для `chatMember`/`myChatMember`); `commandHelp` без `session` (не используется).
+- **Эскалации — закрыл оркестратор:** ARC-12 по `T-DEBT-18` (запись указывала на удалённый файл) — T-DEBT-16 и T-DEBT-18 удалены из `conductor/debt/tests.md` (погашены Ф5); комментарий `ui-app.test.ts:207` («экс-ветки AppController») → «→ мост school». Критерий «`Вот что я умею` пусто» читается по прод-коду: в `ui-app.test.ts` это тест-страж отсутствия хвоста.
+- **Документы:** `conductor/architecture/ui/bot-controller.md` (дерево без `AppController`, строка о `app:*` → мост `school`), `bot-ui-story.md:149` (без пути удалённого теста) — по О-1.
+- **Гейт и check (оркестратор):** `agent-gate` зелёный; `arch:check` 0; полный `bun run check` — 6792 pass, 0 fail, 311 снимков (база 6878 − 86, сигнал брифа ≈ 6793).
+
+### Ревью (`dmg-reviewer`, Opus)
+
+- **error нет.** Таблица TST-08 проверена построчно (`ensure-registered` #1–#9 → `telegram-guests.test.ts`; P1-xx → `bot-transport.test.ts`; F-40; P8-31 → `bot-transport.test.ts:1328`); мост анкеты цел; стенд не подменяет прод-поведение; C-DEBT-60 по трём файлам пуст.
+- **warning (7) — закрыты** правками flash `mm-F5-review-fix` (комментарии о `botAdminUuid` без ложного назначения, `/start@` в JSDoc, JSDoc ≤ 6 строк с `@see`, ссылки `ФР-4` сняты, `waitUntil` вместо ручного опроса в `questionnaire-ux`, тавтология в `create-ui-app.test.ts` снята, `StandStartButton` без `export`) и оркестратором (имя теста `UiAppBundle`; `bot-controller.md` — `U7BotController` без «системы меню», правило 3 без `AppController`, строка таблицы `menuButtons` снята, `/start` — беседа).
+- **question** (гонка приглашения в `ui-errors.e2e`): 3 прогона подряд — 7 pass ×3.
+- **Вне границ → Ф7:** `frontend.md:31`, `runners/u7-bot/README.md:19,25`, `conductor/debt/code.md:83` (C-DEBT-58: `ensure-registered.ts`) — в списке документов прежнего положения (f4-entry); `U7BotUiAppResolve.botAdminUuid`/`school` без читателей — строка C-DEBT-58 (О-2 приёмки); машинная проверка `ФР-N` в `runners/**` — расширение Корня C-DEBT-62 (хвост приёмки).
+- **Итог:** полный `bun run check` — 6792 pass, 0 fail, 311 снимков; `graph` 575/956 без изменений.

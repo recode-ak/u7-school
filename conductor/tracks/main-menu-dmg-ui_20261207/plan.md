@@ -141,9 +141,9 @@
 ## Фаза 5: Снятие старого меню (ФР-7, T-DEBT-16, T-DEBT-18, C-DEBT-60)
 
 - [x] Task: Бриф Ф5 (`dmg-tech-lead`) — список удаляемого: `AppController`, меню и команды в `U7BotUiApp` (что остаётся анкете), `core/u7-menu.ts`, `collectMenuButtons`, `ensure-registered.ts`, `BotCommandMenu` (по Р-9), `LegacySchoolHub` и e2e `main-menu`/`transport`/`guest-registration`, мёртвый код заготовки, поля `UiAppBundle`; тесты — «что защищал → где покрыто»; C-DEBT-60 — `#`/`public` в правленых файлах `core/**`, `infra/**`; приёмка — Opus. **Критерий:** бриф принят — [slices/f5-removal.md](./slices/f5-removal.md)
-- [ ] Task: Red/пересмотр тестов (`dmg-test-designer`) — стенд старого мира со своим `/start` (Р5-1, Р5-2), пять e2e анкеты без `AppController`, `ui-app.test.ts`, `u7-bot-ui-story.test.ts`, перенос P8-31; red — `create-ui-app.test.ts` (порядок без `app`, `UiAppBundle`); переписывать на беседу нечего (бриф, расхождение 2). **Критерий:** список согласован с брифом
-- [ ] Task: Удаление (flash). **Критерий:** `grep` критерия 6 spec пуст; гейт зелёный
-- [ ] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет
+- [x] Task: Red/пересмотр тестов (`dmg-test-designer`) — стенд старого мира со своим `/start` (Р5-1, Р5-2), пять e2e анкеты без `AppController`, `ui-app.test.ts`, `u7-bot-ui-story.test.ts`, перенос P8-31; red — `create-ui-app.test.ts` (порядок без `app`, `UiAppBundle`); переписывать на беседу нечего (бриф, расхождение 2). **Критерий:** список согласован с брифом `e0aec11`
+- [x] Task: Удаление (flash). **Критерий:** `grep` критерия 6 spec пуст; гейт зелёный `e0aec11`
+- [x] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет `e0aec11`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: Снятие старого меню' (Protocol in workflow.md)
 
 **Приёмка:** критерий 6 spec; строки TST-08 — в `summary.md`.
@@ -160,8 +160,9 @@
 
 ## Фаза 7: Документы и итог
 
-- [ ] Task: Долг — C-DEBT-58 переписан, C-DEBT-41 сужен, C-DEBT-65, C-DEBT-72, T-DEBT-16, T-DEBT-18 закрыты, C-DEBT-60 — Место сужено. **Критерий:** `docs --check` зелёный
+- [ ] Task: Долг — C-DEBT-58 переписан, C-DEBT-41 сужен, C-DEBT-65, C-DEBT-72 закрыты (T-DEBT-16, T-DEBT-18 — закрыты в Ф5), C-DEBT-60 — Место сужено. **Критерий:** `docs --check` зелёный
 - [ ] Task: Документы — `controllers-transition.md`, `questionnaire-redesign.md` (что осталось на мосте), `release-check.md` (кейсы меню, отзывов, `/start`), `docs/ux.md` (если меняется принцип), `tech-stack.md` (если меняется меню команд), решения — `decisions.md`; заготовка `main-menu-dmg-ui.md` и кандидат в `tracks.md` сняты. **Критерий:** `docs --check` и `check` зелёные
+- [ ] Task: Справка меню (решение Нурболата, 2026-12-07) — блок «❓ Помощь» экрана `homeMenu` показывает не «что делает каждая кнопка», а «как со мной работать» по `docs/ux.md` (кнопки, ввод «След.»/«❌ Отмена» и продолжение, `/cancel`, `/link`, `/start`, уведомление со ссылкой, кнопки старых сообщений); 3–5 строк; примеры и снимки. Пакет — `discussion.md` `dmg-ui`: устройство беседы (ввод, команды) добавляет к `/help` канал, вместе с О-2. **Критерий:** снимки `home` с новым блоком; запись в `discussion.md` `dmg-ui`
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж. **Критерий:** регрессов нет
 - [ ] Task: `summary.md` — «было → стало», TST-08, расход моделей, чек-лист ручной проверки, решения без ответа. **Критерий:** критерий 10 spec
 - [ ] Task: Conductor - User Manual Verification 'Фаза 7: Документы и итог' (Protocol in workflow.md)
