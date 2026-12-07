@@ -105,6 +105,32 @@ describe('E2E: прохождение шага', () => {
     expect(labelsOfLast(student)).toEqual([COMPLETE, END_SESSION, 'Назад']);
   });
 
+  test('студент: «Выполнено» — следующий шаг и итог урока новыми сообщениями; прошлые остаются в беседе без кнопок, с отметкой нажатого (D-UI-52)', async () => {
+    const student = await startSession(STUDENT_TG);
+    const first = student.last();
+
+    await student.press(COMPLETE);
+
+    const second = student.last();
+    expect(second.message_id).not.toBe(first.message_id);
+    expect(second.text).toContain(SECOND_STEP_BODY);
+    const kept = student.lines().find((l) => l.message_id === first.message_id);
+    expect(kept?.text).toContain(FIRST_STEP_BODY);
+    expect(kept?.text).toContain(COMPLETE);
+    expect(kept?.keyboard.flat()).toEqual([]);
+
+    await student.press(COMPLETE);
+    const done = student.last();
+    expect(done.message_id).not.toBe(second.message_id);
+    expect(done.text).toContain('Урок «Переменные и типы» пройден');
+
+    await student.press(NEXT_LESSON);
+    expect(student.last().message_id).not.toBe(done.message_id);
+    expect(
+      student.lines().find((l) => l.message_id === done.message_id)?.text,
+    ).toContain('Урок «Переменные и типы» пройден');
+  });
+
   test('студент: после отметки в занятии программа показывает пройденный шаг с навигацией, «К текущему шагу» и «К уроку»', async () => {
     await startSession(STUDENT_TG);
     await world.person(STUDENT_TG).press(COMPLETE);
