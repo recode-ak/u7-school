@@ -40,7 +40,7 @@ function makeMockBotApi(overrides: Record<string, unknown> = {}): Api {
   } as unknown as Api;
 }
 
-/** Контекст со слэш-текстом (единственный вход команд — ФР-4). */
+/** Контекст со слэш-текстом (единственный вход команд). */
 function makeCommandCtx(text: string, tgId = 123): BotContext {
   return makeCtx({
     from: { id: tgId, first_name: 'Test', is_bot: false } as BotContext['from'],

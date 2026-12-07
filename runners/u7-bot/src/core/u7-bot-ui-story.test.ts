@@ -218,7 +218,7 @@ describe('U7BotController — errorExitRows (§10.20)', () => {
   });
 });
 
-// ── Контракт команд u7-стори (ФР-4) ──
+// ── Контракт команд u7-стори ──
 
 describe('U7BotUiStory — контракт handleCommand', () => {
   /** Стори со счётчиком сброса. */

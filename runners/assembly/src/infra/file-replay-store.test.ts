@@ -11,7 +11,7 @@ const KEY = 'wish/user:u-1/tg:100#1';
 const INPUT = '{"input":{"courseId":"c-1"},"uc":"addWish"}';
 const OTHER_INPUT = '{"input":{"courseId":"c-2"},"uc":"addWish"}';
 const ANSWER = { ok: true, value: { wishId: 'w-1' } };
-/** Значение, которого на диске быть не должно: кодовое слово во входе команды (О-1 Ф4). */
+/** Значение, которого на диске быть не должно: кодовое слово во входе команды. */
 const SECRET = 'слово-на-диск-не-идёт-7f3a';
 const SECRET_INPUT = `{"input":{"enrollmentKey":"${SECRET}"},"uc":"enrollStudent"}`;
 
@@ -203,7 +203,7 @@ describe('FileReplayStore — файлы', () => {
     return parts.join('\n');
   };
 
-  test('в файле записи нет сырого входа — ни «в работе», ни после ответа (О-1)', async () => {
+  test('в файле записи нет сырого входа — ни «в работе», ни после ответа', async () => {
     const replay = await open();
     const token = tokenOf(await replay.claim(KEY, SECRET_INPUT));
 

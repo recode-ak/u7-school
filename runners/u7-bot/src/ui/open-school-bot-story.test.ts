@@ -233,7 +233,7 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     expect(api.journal).toHaveLength(before);
   });
 
-  // Меню команд (Р-9): точки `menu` приложения, затем зарезервированные
+  // Меню команд: точки `menu` приложения, затем зарезервированные
   // команды беседы с описаниями проекта; область — личные чаты.
   test('publishMenu: один setMyCommands — start, study, cancel, help, link для личных чатов', async () => {
     const api = new MemoryBotApi();
