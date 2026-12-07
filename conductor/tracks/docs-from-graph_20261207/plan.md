@@ -61,7 +61,7 @@
 
 **Приёмка Ф4:** ветка содержит `main`, `check` зелёный; таблица покрывает каждый файл `conductor/` вне машинерии треков; разрезанные листы — без смеси, `docs-strategy.md` и roadmap приведены к В-2.
 
-## Фаза 5: перенос — механика, ссылки, приёмка
+## Фаза 5: перенос — механика, ссылки, приёмка [checkpoint: e5e2c86]
 
 - [x] Task: Проверочный скрипт ссылок (`dmg-test-designer`): каждый путь в обратных кавычках и относительная ссылка существуют; грепы старых путей — сначала красные bc0d4f92e (`bun run docs:links`, 14 тестов; база — 87 нарушений, грепы — 134 строки; в `check` — в части D)
 - [x] Task: Перенос по частям — `git mv` + замены путей скриптом в одном коммите на часть: `roadmap/` (с `debt/`), `process/` (с `content/`, тестовыми мирами), `docs/` (`architecture/`, `decisions.md`, `product/`, `tech-stack.md`, `ops/`, `research/`); скилы и копии, роли, `AGENTS.md`, `.dmg/config.json`, комментарии `.ts`; `agents:check`, `docs --check` на каждой части 944c45fb9 799e514e8 9a506c815 (A/B/C; Р-2 — в A; `check` 6379 pass; `docs:links` 87 → 35, остаток — в D)
@@ -69,7 +69,7 @@
 - [x] Task: Приёмка — параллельно `documentarian` (документы ↔ код) и свежий читатель: замер пути входа на пяти задачах `docs-tree` против 48 491 токена; хвосты — по workflow 16a52d972 (свежий читатель — 8/8 с первого оглавления; `documentarian` — 2 error, 8 major закрыты; замер — 53 726 > планки → задача сжатия)
 - [x] Task: Сжатие пути входа до ≤ 48 491 токена (решение Нурболата `q_97r1osnlun`, B): замер после переноса — 53 726 (до переноса 54 587); прирост с `docs-tree` — `docs/ux.md` (914 → 3 198), роли, `frontend.md`, `naming.md`; знание не теряется — в листы по DOC-03 8cec5d1a3 (44 294 токена; `AGENTS.md` 2432 → ~1100, общий блок ролей — разделы по адресатам; `check` 6383 pass)
 - [x] Task: Ревью — `dmg-reviewer`; правки 0520df0b1 (0 error, 2 major — адресация общего блока по уровню заголовка, ссылка «Данные пользователей»; minor закрыты; `check` 6405 pass, замер 44 197)
-- [ ] Task: Conductor - User Manual Verification 'Перенос — механика, ссылки, приёмка' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Перенос — механика, ссылки, приёмка' (Protocol in workflow.md) e5e2c86
 
 **Приёмка Ф5:** `grep` старых путей (`conductor/architecture/`, `conductor/roadmap`, `conductor/guides`, `conductor/research`, `conductor/debt`, перенесённые `conductor/*.md`) — ноль вне `conductor/archive/`; в `conductor/` — `tracks/`, `archive/`, `tracks.md`, `queue.md`, `workflow.md`, `phase-modes.md`, `index.md`; скрипт ссылок — ноль битых; `docs --check`, `agents:check`, `bun run check` зелёные; замер ≤ 48 491 токена; `git status data/` пуст (НФР-3).
 
