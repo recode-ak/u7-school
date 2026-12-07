@@ -35,7 +35,7 @@
 - [x] Task: Бриф — `dmg-tech-lead`: какой поставщик регистрирует `screen`, `story`, `notification` (ядро `dmg-ui/graph` или `chat-ui`), формат разделов, Mermaid переходов сторис (`startsFrom`, действия), черновик `D-UI-NN` 8c270aea8 ([бриф](./slices/dmg-ui-docs.md))
 - [x] Task: Red — `dmg-test-designer`: экран (имя, `description`, примеры, действия → UC и переходы), сторис (вход, экраны, Mermaid), уведомление (событие-источник, получатель, экран); виды `chat*` без раздела — общим рендером (dmg-ui c935b9e, вместе с green)
 - [x] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui` (dmg-ui c935b9e; D-UI-155 — оркестратор; 7850 тестов)
-- [ ] Task: Документы пакета — `documentarian`: `D-UI-NN`, гайд, кандидат `ScreenPreview` в `discussion.md` `dmg-ui`
+- [x] Task: Документы пакета — `documentarian`: `D-UI-NN`, гайд, кандидат `ScreenPreview` в `discussion.md` `dmg-ui` (dmg-ui 966564a, D-UI-155, DISC-UI-41; dmg-core 3b3e702 — пример раздела в `state.md`)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'dmg-ui — разделы экрана, сторис, уведомления' (Protocol in workflow.md)
 
