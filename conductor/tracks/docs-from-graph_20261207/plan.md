@@ -29,7 +29,7 @@
 
 **Приёмка Ф1:** `bun run check` `dmg-core` зелёный; тест на фиктивном поставщике — раздел на странице его вида, неизвестный вид — общим рендером; повторный `docs gen` без diff; `--check` — ненулевой код и файлы при расхождении; отказ без `docs.generated` с понятным текстом; в `src/**` нет `u7`/`open-school` (НФР-2); `D-NN` записан, `docs --check` пакета зелёный; порог В-7 и список видов — в брифе.
 
-## Фаза 2: `dmg-ui` — разделы экрана, сторис, уведомления
+## Фаза 2: `dmg-ui` — разделы экрана, сторис, уведомления [checkpoint: fc14da1]
 
 - [x] Task: Ветка `docs-from-graph` в `dmg-ui`; `dmg-ui` на локальный `dmg-core` Ф1 (dmg-ui от `v0.21.1` 537f6c8; `node_modules/dmg-core` → симлинк на `~/dev/tools/dmg/dmg-core`, копия тега — в scratchpad; `check` зелёный, 7775 тестов)
 - [x] Task: Бриф — `dmg-tech-lead`: какой поставщик регистрирует `screen`, `story`, `notification` (ядро `dmg-ui/graph` или `chat-ui`), формат разделов, Mermaid переходов сторис (`startsFrom`, действия), черновик `D-UI-NN` 8c270aea8 ([бриф](./slices/dmg-ui-docs.md))
@@ -37,7 +37,7 @@
 - [x] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui` (dmg-ui c935b9e; D-UI-155 — оркестратор; 7850 тестов)
 - [x] Task: Документы пакета — `documentarian`: `D-UI-NN`, гайд, кандидат `ScreenPreview` в `discussion.md` `dmg-ui` (dmg-ui 966564a, D-UI-155, DISC-UI-41; dmg-core 3b3e702 — пример раздела в `state.md`)
 - [x] Task: Ревью — `dmg-reviewer`; правки (dmg-ui eaf7013; 0 error, 4 major, все приняты; −16 тестов-повторов — таблица в `summary.md`)
-- [ ] Task: Conductor - User Manual Verification 'dmg-ui — разделы экрана, сторис, уведомления' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'dmg-ui — разделы экрана, сторис, уведомления' (Protocol in workflow.md) fc14da1
 
 **Приёмка Ф2:** `bun run check` `dmg-ui` зелёный; на фикстурном графе у трёх видов — ожидаемые факты, Mermaid детерминирован; зависимость от `dmg-core` — только публичный порт; новых npm-зависимостей нет (НФР-1); `D-UI-NN` записан.
 
