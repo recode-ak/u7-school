@@ -72,4 +72,4 @@
 - [feature-modeling.md](./feature-modeling.md) — методика: этапы, роли, вопросы, вход в spec
 - [agent-roles.md](./agent-roles.md) — роли агентов постановки и их границы знания
 - [team-roles.md](./team-roles.md) — роли людей: кто решает какой пласт
-- [vision.md](./vision.md) — граф системы, процессы, UI-манифесты
+- [vision.md](./vision.md) — граф системы и UI-манифесты; процессы — [vision-roadmap.md](./vision-roadmap.md)
