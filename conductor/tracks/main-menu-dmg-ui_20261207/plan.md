@@ -158,7 +158,7 @@
 
 **Приёмка:** критерий 7 spec.
 
-## Фаза 7: Документы и итог
+## Фаза 7: Документы и итог [checkpoint: 70e46e3]
 
 - [x] Task: Долг — C-DEBT-58 переписан, C-DEBT-41 сужен, C-DEBT-65, C-DEBT-72 закрыты (T-DEBT-16, T-DEBT-18 — закрыты в Ф5), C-DEBT-60 — Место сужено. **Критерий:** `docs --check` зелёный [5009840]
     - C-DEBT-62: Корень расширен на `runners/**` (Место — `legacy-ui`, анкета, `bot-transport`), ссылки сняты в пяти тестах; T-DEBT-17, T-DEBT-19 — триггер и текст
@@ -170,6 +170,6 @@
     - 6801 pass / 0 fail, 311 снимков (база 6812/300: трек −32, слияние `main` +21); регрессов нет
 - [x] Task: `summary.md` — «было → стало», TST-08, расход моделей, чек-лист ручной проверки, решения без ответа. **Критерий:** критерий 10 spec [6cf0508]
     - хвосты — `summary-tails.md`, T-DEBT-26; `dmg-ui` — `5f754ab`, `f934577`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 7: Документы и итог' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 7: Документы и итог' (Protocol in workflow.md) [70e46e3]
 
 **Приёмка:** критерии 9, 10 spec; хвосты приёмки разобраны (`summary-tails.md`).
