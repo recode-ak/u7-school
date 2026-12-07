@@ -2,7 +2,7 @@
 
 **Назначение:** зачем UI-модуль `school` человеку, как устроен путь любопытного, почему это одна сторис с экранами и откуда берутся данные школы.
 
-**Текущее состояние:** паспорт — [school.ui-module.ts](../src/school/school.ui-module.ts), сторис — [explore-school](../src/school/explore-school/explore-school.story.ts) с экранами рядом. Перечни экранов и действий — там, не здесь.
+**Текущее состояние:** [docs/state/openSchoolUi/school/](../../../docs/state/openSchoolUi/school/index.md) — сторис, экраны, действия и переходы из графа; паспорт — [school.ui-module.ts](../src/school/school.ui-module.ts), сторис — [explore-school](../src/school/explore-school/explore-school.story.ts) с экранами рядом. Перечней здесь нет.
 
 ---
 

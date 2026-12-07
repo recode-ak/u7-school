@@ -2,7 +2,7 @@
 
 **Назначение:** почему и как задуман доменный модуль `stream`: что такое поток и запись студента, как идёт учёба, кто и когда ставит исход модуля и что случается после него.
 
-**Текущее состояние:** паспорт — [`stream.module.ts`](../src/stream/stream.module.ts), вход для других модулей — [`contract.ts`](../src/stream/contract.ts); хранилище — `backend/stream/src`. Перечни операций, полей и событий — в Def модуля, не здесь. Тема потока и группа студентов школы — [school.md](./school.md).
+**Текущее состояние:** [docs/state/open-school/stream/](../../../docs/state/open-school/stream/index.md) — агрегаты, UC, события и ошибки из графа; паспорт — [`stream.module.ts`](../src/stream/stream.module.ts), вход для других модулей — [`contract.ts`](../src/stream/contract.ts); хранилище — `backend/stream/src`. Перечней здесь нет. Тема потока и группа студентов школы — [school.md](./school.md).
 
 ---
 

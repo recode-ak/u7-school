@@ -2,7 +2,7 @@
 
 **Назначение:** почему и как задуман доменный модуль `course`: что такое курс, модуль, урок и шаг, как контент меняется, не ломая идущие потоки, и что решает сам модуль.
 
-**Текущее состояние:** паспорт — [course.module.ts](../src/course/course.module.ts), вход для других модулей — [contract.ts](../src/course/contract.ts); хранилище — `backend/course/src`. Перечни операций и полей — там, не здесь.
+**Текущее состояние:** [docs/state/open-school/course/](../../../docs/state/open-school/course/index.md) — агрегаты, UC, события и ошибки из графа; паспорт — [course.module.ts](../src/course/course.module.ts), вход для других модулей — [contract.ts](../src/course/contract.ts); хранилище — `backend/course/src`. Перечней здесь нет.
 
 ---
 
