@@ -83,6 +83,14 @@ describe('buildCopies', () => {
       ]),
     ).toThrow(`${SRC}: роль dmg-reviewer уже задана в ${SRC}`);
   });
+
+  test('неизвестная роль в адресе общего блока — ошибка с именем и известными ролями', () => {
+    const common = CommonBlock.parse('### Ревью (роли: dmg-reviewr)\n\nтекст');
+
+    expect(() => buildCopies([{ path: SRC, text: REVIEWER }], common)).toThrow(
+      'общий блок: неизвестная роль «dmg-reviewr» в адресе раздела; известные: dmg-reviewer',
+    );
+  });
 });
 
 describe('CommonBlock', () => {
@@ -126,6 +134,46 @@ describe('CommonBlock', () => {
         '- check',
       ].join('\n'),
     );
+  });
+
+  test('вложенный заголовок остаётся в адресованном разделе, раздел того же уровня его завершает', () => {
+    const nested = CommonBlock.parse(
+      [
+        '### Только ревью (роли: dmg-reviewer)',
+        '#### Подраздел',
+        'вложенное',
+        '### Всем',
+        'общее',
+      ].join('\n'),
+    );
+
+    expect(nested.forRole('dmg-api-author')).toBe('### Всем\nобщее');
+    expect(nested.forRole('dmg-reviewer')).toContain('#### Подраздел');
+  });
+
+  test('заголовок более высокого уровня завершает адресованный раздел', () => {
+    const high = CommonBlock.parse(
+      ['### Свой (роли: a)', 'тут', '## Верх', 'всем'].join('\n'),
+    );
+
+    expect(high.forRole('b')).toBe('## Верх\nвсем');
+  });
+
+  test('строка # внутри блока кода — не заголовок', () => {
+    const fenced = CommonBlock.parse(
+      [
+        '### Свой (роли: a)',
+        '```sh',
+        '# комментарий',
+        '### не заголовок (роли: b)',
+        '```',
+        'хвост',
+      ].join('\n'),
+    );
+
+    expect(fenced.forRole('b')).toBe('');
+    expect(fenced.forRole('a')).toContain('хвост');
+    expect(fenced.unknownRoles(new Set(['a']))).toEqual([]);
   });
 
   test('роль вне адреса раздела его не получает', () => {

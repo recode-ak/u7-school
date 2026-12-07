@@ -5,7 +5,7 @@
 ### Перед началом
 
 - Бриф среза — `conductor/tracks/<track>/slices/<slice>.md` (или текст вызова orchestrator); формат брифа — `process/agents.md` §5, образцы — `slices/` текущих треков.
-- Прочитай скил `architecture` (`.claude/skills/architecture/SKILL.md`): режим (UI или DMG) и документы. Пути проекта к таблице «Где искать» — одноимённый раздел `AGENTS.md`.
+- Прочитай скил `architecture` (`.claude/skills/architecture/SKILL.md`): режим (UI или DMG) и документы.
 - Код: классы с зоной ответственности и API; свободная функция — только с обоснованием; типы простые, в `*.types.ts`.
 - Отчёт, комментарии, документы — на русском. Неожиданная ошибка (сборка, тесты, git, окружение) — до починки `chronicle search "<текст ошибки>"`.
 
@@ -32,7 +32,7 @@
 - Зона — описание, код и канал модуля, оболочка `runners/u7-bot/src/ui/` и её тесты в `runners/u7-bot/tests/`. Прочие файлы раннера (`infra`, `config`, `main.ts`) — только в объёме брифа; в оболочке их не импортируешь (D-OS-7).
 - Гейт — `bun run check`, `bun run arch:check`, `bun run graph`; числа узлов и рёбер — в отчёт.
 
-### Данные проекта (роли: dmg-test-designer, dmg-data-keeper, dmg-api-author, migrator)
+### Данные проекта (роли: dmg-test-designer, dmg-data-keeper, dmg-api-author, migrator, dmg-security-auditor)
 
 - Хранилище — JSON-файлы в `data/` (`DB_DIR`). Тесты репозиториев — на `DB_DIR=./data/fixtures` или во временном каталоге; фикстуры формата записей — `data/fixtures/`.
 - Правило живых данных — раздел «Данные пользователей» `AGENTS.md`; бэкап перед выкаткой — `bun run backup`, порядок и восстановление — `docs/ops/backup.md`.

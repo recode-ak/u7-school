@@ -286,7 +286,7 @@ describe('dataKeeperHint', () => {
   test.each([
     'platform/domain/src/stream/stream.state.test.ts',
     'backend/wish/src/wish.json-repo.test.ts',
-    'docs/state/index.md',
+    'docs/architecture/state.md',
     'backend/stream/src/get-module-snapshot.uc.ts',
     'backend/stream/src/create-stream.uc.ts',
   ])('%s — без подсказки', (path) => {

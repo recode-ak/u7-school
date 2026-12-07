@@ -52,6 +52,44 @@ describe('DocLinkChecker: ссылки Markdown', () => {
     expect(lines[0]).toStartWith('docs/index.md:2: docs/nope.md');
   });
 
+  it('сноска [^1]: текст — не определение ссылки', () => {
+    expect(check(file('docs/index.md', '[^1]: Пояснение к тексту'))).toEqual(
+      [],
+    );
+  });
+
+  it('%-коды в цели ссылки декодируются перед проверкой', () => {
+    const known = new DocLinkChecker((p) => p === 'docs/my file.md');
+
+    expect(known.check([file('docs/index.md', '[a](my%20file.md)')])).toEqual(
+      [],
+    );
+  });
+
+  it('ограда задаёт символ и длину: короткая и чужая ограда не закрывают блок', () => {
+    const text = [
+      '````md',
+      '```',
+      '[a](missing.md)',
+      '~~~~',
+      '````',
+      '[b](gone.md)',
+    ].join('\n');
+    const lines = check(file('docs/index.md', text));
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toStartWith('docs/index.md:6: ');
+  });
+
+  it('ограда с отступом пункта списка открывает блок кода', () => {
+    const text =
+      '1.  Шаблон:\n        ```md\n        [a](missing.md)\n        ```\n[b](gone.md)';
+    const lines = check(file('docs/index.md', text));
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toStartWith('docs/index.md:5: ');
+  });
+
   it('блок кода ``` не проверяется', () => {
     const text = '```md\n[a](missing.md)\n`docs/missing.md`\n```\n[b](gone.md)';
     const lines = check(file('docs/index.md', text));
@@ -73,6 +111,18 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
 
     expect(lines).toHaveLength(1);
     expect(lines[0]).toStartWith('docs/index.md:2: docs/missing.md — ');
+  });
+
+  it('NN — только отдельная заглушка, не часть слова', () => {
+    const text = '`docs/D-NN.md` `docs/NN.md` `docs/PLANNING.md`';
+    const lines = check(file('docs/index.md', text));
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain('docs/PLANNING.md');
+  });
+
+  it('суффикс :строка:колонка отрезается целиком', () => {
+    expect(check(file('docs/index.md', '`scripts/tool.ts:12:5`'))).toEqual([]);
   });
 
   it('суффиксы :строка, :строка-строка и #якорь отрезаются', () => {
@@ -101,8 +151,22 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
     expect(lines[0]).toContain('README.md');
   });
 
-  it('корни репо распознаются все, чужой каталог — нет', () => {
-    const roots = ['roadmap', 'platform', 'runners', '.agents-core', '.claude'];
+  it('все корни репо из регулярки распознаются, чужой каталог — нет', () => {
+    const roots = [
+      'conductor',
+      'docs',
+      'process',
+      'roadmap',
+      'scripts',
+      'platform',
+      'runners',
+      'frontend',
+      'backend',
+      '.agents-core',
+      '.pi',
+      '.dmg',
+      '.claude',
+    ];
     const text = roots.map((r) => `\`${r}/z.md\``).join(' ');
 
     expect(check(file('docs/index.md', text))).toHaveLength(roots.length);
@@ -114,13 +178,6 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
       '`conductor/process/kinship.md` `conductor/process/workflow.md` `conductor/code_styleguides/x.md` `data/db.json` `data/`';
 
     expect(check(file('docs/index.md', text))).toEqual([]);
-  });
-
-  it('у каждой записи белого списка есть причина', () => {
-    for (const [prefix, reason] of Object.entries(DocLinkChecker.ALLOWED)) {
-      expect(prefix).not.toBe('');
-      expect(reason).not.toBe('');
-    }
   });
 });
 
@@ -142,4 +199,29 @@ describe('DocLinkChecker: история — только относительн
       expect(lines[0]).toStartWith(`${path}:2: `);
     },
   );
+});
+
+describe('DocLinkChecker.isChecked', () => {
+  it.each([
+    'docs/index.md',
+    'llms.txt',
+    'docs/llms.txt',
+    '.claude/skills/x/SKILL.md',
+    '.agents-core/roles/own.md',
+  ])('%s — проверяется', (path) => {
+    expect(DocLinkChecker.isChecked(path)).toBe(true);
+  });
+
+  it.each([
+    'conductor/archive/t/spec.md',
+    'docs/state/index.md',
+    '.claude/agents/role.md',
+    '.pi/agents/role.md',
+    '.agents-core/roles/dmg-reviewer.md',
+    '.pi/skills/dmg-ui/SKILL.md',
+    'CHANGELOG.md',
+    'scripts/tool.ts',
+  ])('%s — не проверяется', (path) => {
+    expect(DocLinkChecker.isChecked(path)).toBe(false);
+  });
 });

@@ -49,42 +49,70 @@ export interface SyncResult {
   messages: string[];
 }
 
-/** Раздел общего блока: строки от заголовка до следующего; roles — адрес или все */
-interface CommonSection {
+/** Строка общего блока; roles — адрес раздела, к которому она относится, или все */
+interface CommonLine {
   roles: string[] | null;
-  lines: string[];
+  text: string;
 }
 
-/** Общий блок ролей: разделы с адресом `(роли: a, b)` в заголовке — только этим ролям */
+/**
+ * Общий блок ролей: раздел с адресом `(роли: a, b)` в заголовке — только этим
+ * ролям; он длится до заголовка того же или более высокого уровня (вложенные
+ * заголовки остаются в нём). Строки в блоках кода — не заголовки.
+ */
 export class CommonBlock {
-  private static readonly HEADING = /^#{2,6} /;
+  private static readonly HEADING = /^(#{1,6}) /;
   private static readonly ADDRESS = /\s*\(роли: ([^)]+)\)\s*$/;
+  private static readonly FENCE = /^\s{0,3}(`{3,}|~{3,})/;
 
-  private constructor(private readonly sections: CommonSection[]) {}
+  private constructor(private readonly lines: CommonLine[]) {}
 
   static parse(text: string): CommonBlock {
-    const sections: CommonSection[] = [{ roles: null, lines: [] }];
-    for (const line of text.split('\n')) {
-      if (!CommonBlock.HEADING.test(line)) {
-        sections.at(-1)?.lines.push(line);
+    const lines: CommonLine[] = [];
+    let active: { level: number; roles: string[] } | null = null;
+    let fence: string | null = null;
+    for (const raw of text.split('\n')) {
+      const mark = CommonBlock.FENCE.exec(raw)?.[1];
+      if (mark !== undefined) {
+        if (fence === null) fence = mark;
+        else if (mark[0] === fence[0] && mark.length >= fence.length) {
+          fence = null;
+        }
+      }
+      const level =
+        fence === null && mark === undefined
+          ? CommonBlock.HEADING.exec(raw)?.[1]?.length
+          : undefined;
+      if (level === undefined) {
+        lines.push({ roles: active?.roles ?? null, text: raw });
         continue;
       }
-      const address = CommonBlock.ADDRESS.exec(line);
-      sections.push({
-        roles: address?.[1]?.split(',').map((r) => r.trim()) ?? null,
-        lines: [line.replace(CommonBlock.ADDRESS, '')],
+      if (active !== null && level <= active.level) active = null;
+      const address = CommonBlock.ADDRESS.exec(raw);
+      if (address?.[1] !== undefined) {
+        active = { level, roles: address[1].split(',').map((r) => r.trim()) };
+      }
+      lines.push({
+        roles: active?.roles ?? null,
+        text: raw.replace(CommonBlock.ADDRESS, ''),
       });
     }
-    return new CommonBlock(sections);
+    return new CommonBlock(lines);
   }
 
   /** Текст блока для роли: разделы без адреса и адресованные ей */
   forRole(name: string): string {
-    return this.sections
-      .filter((s) => s.roles === null || s.roles.includes(name))
-      .flatMap((s) => s.lines)
+    return this.lines
+      .filter((l) => l.roles === null || l.roles.includes(name))
+      .map((l) => l.text)
       .join('\n')
       .trim();
+  }
+
+  /** Имена из адресов разделов, которых нет среди известных ролей */
+  unknownRoles(known: ReadonlySet<string>): string[] {
+    const names = this.lines.flatMap((l) => l.roles ?? []);
+    return [...new Set(names)].filter((n) => !known.has(n));
   }
 }
 
@@ -113,6 +141,13 @@ export function buildCopies(
         role.renderEnv(env, commentOf(path), common.forRole(role.name)),
       );
     }
+  }
+  const [unknown] = common.unknownRoles(new Set(seen.keys()));
+  if (unknown !== undefined) {
+    const known = [...seen.keys()].sort().join(', ');
+    throw new Error(
+      `общий блок: неизвестная роль «${unknown}» в адресе раздела; известные: ${known}`,
+    );
   }
   return copies;
 }
