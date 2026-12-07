@@ -126,7 +126,7 @@
 
 **Приёмка:** критерии 3 и 8 spec; гейт зелёный. Закрывает ФР-4 (двери), ФР-8.
 
-## Фаза 4: Переключение входа (ФР-2, ФР-3, ФР-5, ФР-6)
+## Фаза 4: Переключение входа (ФР-2, ФР-3, ФР-5, ФР-6) [checkpoint: c24eb23]
 
 - [x] Task: Бриф Ф4 (`dmg-tech-lead`) — `UpdateRoutes` (`/start`, `/help`, `/cancel`; живая анкета), выходы `mainMenu`/`study` из `LEGACY_EXIT_CODES` → переходы, тексты `closed`/`unknownRef`, `app:main-menu`/`app:help` анкеты и старых сообщений → беседа, регистрация только `TelegramGuests` (покрытие против `ensure-registered.ts`), `/log_level` в оболочке раннера (Р-7), меню команд (Р-9 по выводу Ф1), кнопки меню мост-контроллеров сняты (`menuButtons` мостов `school`, `course`, `learning`, `peer-review`, `mentor`); тесты маршрутизации и мостов по TST-08; приёмка — Opus. **Критерий:** бриф принят — [slices/f4-entry.md](./slices/f4-entry.md)
 - [x] Task: Red (`dmg-test-designer`) — маршруты команд (с анкетой и без), `/start` новым человеком регистрирует гостя, «🏠 Меню» из модулей и «⬅️ Меню» анкеты → меню беседы, старые `app:*`, `/log_level` админ / не-админ, сессия со старыми путями `app/menu` и якорями мостов не падает. **Критерий:** red падают по существу `ee27405`
@@ -134,7 +134,7 @@
 - [x] Task: `dmg-data-keeper` — снимки `data/conversations/` и `data/links/` после смены входа `start`, сессии `data/bot` (по схеме и фикстурам, живые данные не читать). **Критерий:** вердикт записан `ee27405`
 - [x] Task: `dmg-security-auditor` — маршрутизация апдейтов, доступность дверей, `/log_level`, регистрация гостя. **Критерий:** находок `error` нет или закрыты `ee27405`
 - [x] Task: Ревью (Opus `high`); гейт. **Критерий:** замечаний «блокирует» нет `ee27405`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: Переключение входа' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: Переключение входа' (Protocol in workflow.md) `c24eb23`
 
 **Приёмка:** критерии 1, 4, 5 spec; гейт зелёный.
 
