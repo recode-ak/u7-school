@@ -22,9 +22,9 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 |---|---|---|---|
 | Адаптер | `createBot`, `BotContext` | `runners/u7-bot/src/bot.ts`, `context.ts` | Grammy-бот; `Context` без сессий (Grammy-session нет) |
 | Транспорт | `BotTransport` | `runners/u7-bot/src/infra/bot-transport.ts` | Сессии `BotSession`, штампы `:~seq`, shortId-сжатие, рендер `DialogResponse` (§3.3), per-chat очередь, `ProactiveSender` |
-| Хаб | `BotUiApp` / `U7BotUiApp` | `runners/u7-bot/src/legacy-ui/bot/ui-app.ts`, `runners/u7-bot/src/core/ui-app.ts` | legacy-ui: `dialog.path/seq`, `enterDialog`, `dispatch`, delegate-склейка, pipe команд (ФР-4). U7: `/start`, `/help`, `/cancel`, системные коды `app:*`, меню из `menuButtons` |
+| Хаб | `BotUiApp` / `U7BotUiApp` | `runners/u7-bot/src/legacy-ui/bot/ui-app.ts`, `runners/u7-bot/src/core/ui-app.ts` | legacy-ui: `dialog.path/seq`, `enterDialog`, `dispatch`, delegate-склейка, pipe команд (ФР-4). U7: `/help`, `/cancel`, системные коды `app:*` → меню беседы `dmg-ui` через мост; `/start` и меню — беседа |
 | Диспетчер | `BotController` / `U7BotController` | `runners/u7-bot/src/legacy-ui/bot/bot-controller.ts`, `runners/u7-bot/src/core/u7-bot-controller.ts` | Реестр сторис, префиксация кодов `name:`, `handleError`, `errorExitRows` |
-| Сценарий | `BotUiStory` / `U7BotUiStory` | `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`, `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Логика экрана: UC → `DialogResponse`; `awaitInput`-ввод, `contextHelp`, `menuButtons`, `/cancel` в pipe |
+| Сценарий | `BotUiStory` / `U7BotUiStory` | `runners/u7-bot/src/legacy-ui/bot/bot-ui-story.ts`, `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Логика экрана: UC → `DialogResponse`; `awaitInput`-ввод, `/cancel` в pipe |
 | Данные | `DialogResponse` / `Screen` / `BotSession` / `ProactiveSender` | `runners/u7-bot/src/legacy-ui/bot/types.ts` | Типы между слоями |
 | Домен | `ApiApp.execute()` | `dmg-core/app` (`ApiApp`) | UseCase'ы доменных модулей |
 
@@ -42,7 +42,7 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 `runners/u7-bot/src/infra/bot-transport.ts`. Владеет:
 
 - **сессиями `BotSession`** — внутренняя мапа `tgId → { dialog, screen }`
-  (создаётся лениво пустой: до первого `/start` диалог не открыт — ФР-1);
+  (создаётся лениво пустой: пока не открыт диалог анкеты, диалога нет);
 - **единым входом слэш-команд (ФР-4)** — перехват `/`-текста в `message:text`
   (`parseCommandText`), без поимённой grammy-регистрации;
 - **валидацией callback без исключений (ФР-3)** — порядок: диалог открыт →
@@ -61,7 +61,7 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 
 - **`enterDialog(session, path, mode)`** — единственная точка инкремента `seq`
   (ФР-2): `switch` (кнопки/мосты/delegate) — смена пути растит seq и сбрасывает
-  ввод; `reopen` (`/start`, `/cancel`) — всегда seq++. Штампы прежнего экрана
+  ввод; `reopen` (`/cancel`) — всегда seq++. Штампы прежнего экрана
   становятся мёртвыми — транспорт отправляет send и ретирит старую клавиатуру.
 - **`dispatch(data)`** — маршрутизация `controller:story:action...`: вход в
   диалог `controller/story` + делегирование контроллеру.
@@ -71,12 +71,13 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
   первым), реакции `pass/continue/stop`; stop с `delegate` исполняется ядром.
 
 `U7BotUiApp` (`runners/u7-bot/src/core/ui-app.ts`) добавляет U7-специфику:
-`/start` (гост-регистрация → reopen якоря `app/menu` → welcome из `menuButtons`),
-`/help` (контекстная справка активной стори `contextHelp()` или общий справочник),
-`/cancel` (сброс активной стори в pipe + глобальный reopen меню; ответ без
-`screen` дополняется экраном меню), дефолт «неизвестная команда», перехват
-системных кодов `app:main-menu` / `app:help` в `dispatch` (единая точка для
-кнопок и delegate).
+`/help` (общий справочник; доходит, только пока жива анкета),
+`/cancel` (сброс активной стори в pipe + глобальный reopen якоря `app/menu`;
+ответ без `screen` дополняется меню беседы через мост `school`), дефолт
+«неизвестная команда», перехват системных кодов `app:main-menu` / `app:help`
+в `dispatch` (единая точка для кнопок и delegate) — меню беседы через мост.
+`/start` и главное меню — беседа `dmg-ui` (модуль UI `home`), гостя
+регистрирует `TelegramGuests`.
 
 ### 2.3. `BotController` / `U7BotController` (диспетчер)
 
@@ -86,10 +87,6 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 - `handleMessage` — делегирует стори активного диалога (`dialog.path`);
   `null` — адресата нет.
 - `handleCommand` — pipe стори (активная первой), `pass/continue/stop`.
-- `U7BotController.menuButtons(actor): Promise<MenuButton[]>` — сбор кнопок
-  главного меню от стори (`Promise.all`, параллельно) с префиксацией и
-  сортировкой по приоритету; упавшая проверка видимости скрывает свою кнопку
-  (+ warn), меню в целом живо.
 
 ### 2.4. `BotUiStory` / `U7BotUiStory` (сценарий)
 
@@ -99,8 +96,7 @@ Grammy (адаптер) → BotTransport (сессии, штампы, ренде
 диалога — ФР-5, для переспросов при живом `awaitInput`).
 
 `U7BotUiStory` добавляет: `dialogPath`/`isActive` (для `/cancel` в pipe —
-сброс себя + stop-реплика), `contextHelp` (контекстная справка), `menuButtons`
-(кнопка главного меню), `errorExitRows` — «⬅️ Меню» на экранах ошибок,
+сброс себя + stop-реплика), `errorExitRows` — «⬅️ Меню» на экранах ошибок,
 `zone`/`formatDate`/`formatTime` — время в зоне школы с подписью (D-90).
 
 ### 2.5. Типы (`runners/u7-bot/src/legacy-ui/bot/types.ts`)
@@ -125,8 +121,9 @@ CommandReaction // pass | continue{notice} | stop{response}   (pipe команд
 
 Регистрация без поимённых команд: `privateBot.on('callback_query:data')`,
 `privateBot.on('message:text')` → транспорт. Слэш-тексты перехватываются
-транспортом по `/`-префиксу и уходят в pipe uiApp; `/start` — приветствие +
-меню (reopen), `/help` — справка, `/cancel` — сброс + короткое меню. Прочие
+транспортом по `/`-префиксу; `/start` и команды точек входа принимает беседа
+`dmg-ui` (`UpdateRoutes`), остальные идут в pipe uiApp: `/help` — справка,
+`/cancel` — сброс + меню беседы. Прочие
 тексты — ввод только при живом `dialog.input`, иначе подсказка. Групповые
 события (`chat_member`, FR-7) — обработчики `BotTransport.handleChatMember`/`handleMyChatMember` (регистрация — `runners/u7-bot/src/infra/legacy-bot-routes.ts`).
 
@@ -208,10 +205,10 @@ Grammy callback_query.data
 
 ## 6. Принятые решения
 
-- Диалог не открыт до `/start`; ленивого фиктивного меню нет, якорь `app/menu` нужен только для `seq`.
+- Диалог старого механизма не открыт, пока не открыта анкета; ленивого фиктивного меню нет, якорь `app/menu` нужен только для `seq`.
 - Проактивный запуск диалога запрещён: диалог открывает только действие пользователя, сервер лишь зовёт.
-- `/start` и `/help` идут мимо pipe команд: активность стори проверяет uiApp, неактивная стори на `/help` не отвечает.
-- Ядро имён команд не знает; меню — декларативные `menuButtons`, словаря команд и `setMyCommands` нет.
+- `/help` идёт мимо pipe команд: активность стори проверяет uiApp, неактивная стори на `/help` не отвечает.
+- Ядро имён команд не знает; меню команд Telegram публикует `OpenSchoolBot.publishMenu()` (`TelegramMenu` пакета `dmg-ui`); словаря команд в старом механизме нет.
 - Серия экранов в контракт не входит (`newMessage` — единственный путь пошаговой выдачи); TTL ввода удалён как мёртвый — бездействие обслуживают доменные sweep и задачи.
 - Системные коды и якоря (`app:main-menu`, `app:help`, `app/menu`, `app/invite`) — один модуль `runners/u7-bot/src/shared/app-codes.ts`.
 - Экраны ошибок получают кнопку выхода от приложения (`errorExitRows`); `errorNotify` — реплика-переспрос без захвата экрана.

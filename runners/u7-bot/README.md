@@ -16,15 +16,14 @@ runners/u7-bot/
     context.ts                    # BotContext = Context (реэкспорт BotSession из legacy-ui)
     config.ts                     # BotConfig (токены, группа школы, админы)
     create-ui-app.ts              # Фабрика U7BotUiApp (контроллеры + actorResolver + transport)
-    ensure-registered.ts          # Гост-регистрация пользователя по telegramId
     core/
       u7-bot-controller.ts        # U7BotController — базовый контроллер (префиксация кодов)
       u7-bot-ui-story.ts          # U7BotUiStory — базовая стори (контракт команд ФР-4)
       u7-bot-app-meta.ts          # UI-типы бота: U7BotActor, U7BotUiAppResolve (над School, U7CallerResolver сборки)
-      ui-app.ts                   # U7BotUiApp — специализация BotUiApp (init/start)
-      u7-menu.ts                  # Декларативные кнопки главного меню
+      ui-app.ts                   # U7BotUiApp — специализация BotUiApp: /help, /cancel, коды app:* → меню беседы через мост
+      visitor-id.ts               # Идентификатор посетителя
+      dispatch-uc.ts              # Вызов UC из стори
     controllers/
-      app/                        # «❓ Помощь», /log_level (меню и /start — старый механизм, C-DEBT-58)
       questionnaire/              # Анкета: invite/fill стори, render
       shared/
         routes.ts                 # Канонические кросс-контроллерные маршруты
@@ -32,14 +31,16 @@ runners/u7-bot/
     infra/
       bot-transport.ts            # BotTransport — сессии, штампы, сжатие UUID, рендер §3.3, notify/invite, execute, messenger-events
       short-id.ts                 # Сжатие UUID ↔ короткие id для callback_data
+      log-level-command.ts        # LogLevelCommand — /log_level (админы, личный чат), до диспетчера
+      bot-command-menu.ts         # BotCommandMenu — clear(): снимает область default меню команд
       logger/                     # TelegramLogger
     shared/
       app-codes.ts                # Якоря диалогов приложения (app:main-menu, app/invite, ...)
       markdown.ts                 # MdText, md/mdRaw, escapeMarkdown (D-OS-5)
       markdown-validator.ts       # Валидатор MarkdownV2
     legacy-ui/                    # Старый механизм UI контроллеров: BotController, BotUiStory, сессии (D-OS-5, C-DEBT-58)
-    ui/                           # Оболочка канала dmg-ui: приложение UI, точки входа, сборки реестров, вход графа (D-OS-7)
-    bridge/                       # Мост: диспетчер и мост-контроллеры school, course, peer-review, stream, learning, mentor (C-DEBT-58)
+    ui/                           # Оболочка канала dmg-ui: приложение UI, точки входа, сборки реестров, вход графа, TelegramGuests (регистрация гостя) (D-OS-7)
+    bridge/                       # Мост: диспетчер, UpdateRoutes (чей апдейт) и мост-контроллеры school, course, peer-review, stream, learning, mentor (C-DEBT-58)
   scripts/                        # dev-persona, seed-fixtures, world-check/list — инструменты фикстурного мира
   tests/
     helpers/
@@ -62,8 +63,8 @@ Grammy → BotTransport (сессии, штампы, shortId, per-chat очер�
 - **BotTransport** владеет `BotSession` (диалог + активный экран), ставит штампы
   `:~<seq36>` в `callback_data`, сжимает UUID, сериализует апдейты per-chat очередью.
   Превышение лимита Telegram (64 байта) — fail-fast, битая кнопка не уходит.
-- **U7BotUiApp** маршрутизирует команды (`/start`, `/help`, `/cancel` — конвейер uiApp,
-  доменные команды — стори через `handleCommand`), кнопки и текстовый ввод — активным стори.
+- **U7BotUiApp** (только анкета) маршрутизирует команды (`/help`, `/cancel` — конвейер uiApp;
+  `/start` и меню — беседа `dmg-ui`, модуль `home`), кнопки и текстовый ввод — активным стори.
 - **Контроллер** префиксирует коды кнопок своих стори (`controller:story:action:...`).
 
 ## Соглашения

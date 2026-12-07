@@ -26,7 +26,7 @@
    1. Переход контроллеров по образцу — `courses` → `peer-review` → `streams` → `learning` — **выполнено** (по треку на контроллер, [controllers-transition.md](./roadmap/controllers-transition.md); последний — `learning`, трек `learning-dmg-ui`, 2026-12-04). `ui-spec.md` контроллера удаляется в его треке: правда — пример в манифесте и snapshot превью (D-80).
    2. В `dmg-core`: смысл поля в схеме, показ — в `dmg-ui` — **выполнено** (трек `field-meaning`, 2026-12-06, [итог](./archive/field-meaning_20261206/summary.md); `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0`).
    3. Контроллер `mentor` — **выполнено** (трек `mentoring-dmg-ui`, 2026-12-07, [итог](./archive/mentoring-dmg-ui_20261206/summary.md)): хаб ментора — модуль UI `mentoring`, прогресс студента — один экран `learning`; переход контроллеров модулей закрыт.
-   3а. Главное меню и `/start` на `dmg-ui` — после `mentor`, до анкеты (Нурболат, 2026-12-06), кандидат ([main-menu-dmg-ui.md](./roadmap/main-menu-dmg-ui.md)); после него на старом механизме остаётся только анкета.
+   3а. Главное меню и `/start` на `dmg-ui` — **выполнено** (трек `main-menu-dmg-ui`, 2026-12-07): меню — модуль UI `home`, `/start` — точка входа приложения UI; на старом механизме осталась только анкета.
    4. Анкета — заново ([questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)).
    5. В `dmg-core`: генерация документации из графа; затем удаляется старый механизм UI (`runners/u7-bot/src/legacy-ui`).
 
@@ -67,6 +67,6 @@
 | **Контент** | frozen snapshot защищает потоки; `basedOn`, edit vs fork, Import/Export; история модулей курса | D-64, D-65, D-85 | — | [content-management.md](./roadmap/content-management.md), [course-module-history.md](./roadmap/course-module-history.md) |
 | **Школы** | школа — множественная сущность; связка автор–школа–ментор–поток | D-53, D-54, D-82 | — | [schools-system.md](./roadmap/schools-system.md) |
 
-Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md), дискуссионное и отложенное — [deferred-features.md](./roadmap/deferred-features.md), логика экрана — [ui-screen-logic.md](./roadmap/ui-screen-logic.md), главное меню и `/start` на `dmg-ui` — [main-menu-dmg-ui.md](./roadmap/main-menu-dmg-ui.md).
+Кандидаты в треки (`[?]` в [tracks.md](./tracks.md)) — разборы в `roadmap/`: структурный текст (блоки и «богатые» сообщения Telegram) — [dmg-ui-tg-rich.md](./roadmap/dmg-ui-tg-rich.md), анкета заново — [questionnaire-redesign.md](./roadmap/questionnaire-redesign.md), дискуссионное и отложенное — [deferred-features.md](./roadmap/deferred-features.md), логика экрана — [ui-screen-logic.md](./roadmap/ui-screen-logic.md).
 
 Треки — [tracks.md](./tracks.md), завершённые — `conductor/archive/` (spec, summary и summary-tails).

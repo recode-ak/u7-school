@@ -49,7 +49,7 @@ reset(): void                  // сброс временного состоян
 
 Контроллер сохраняет зависимости:
 - `this.appApi` — для межмодульных вызовов (`appApi.execute(...)`)
-- `this.uiApp` — только в `U7BotController`: сбор меню и доступ к контроллерам (`uiApp.getController(name)`)
+- `this.uiApp` — только в `U7BotController`: доступ к контроллерам (`uiApp.getController(name)`)
 
 ---
 

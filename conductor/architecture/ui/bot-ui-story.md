@@ -10,7 +10,7 @@
 |---|---|---|
 | `UiStory` | `runners/u7-bot/src/legacy-ui` | Канально-независимая базовая стори; объявляет подписки на доменные события (`getEventSubscriptions()`) |
 | `BotUiStory<TAppMeta, TActor>` | `runners/u7-bot/src/legacy-ui` | Абстрактный сценарий бота (extends `UiStory`) |
-| `U7BotUiStory` | `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Специализация для U7-бота: `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller<ReadonlyAr<UserAr>>`), добавляет `menuButtons` (кнопка меню), `contextHelp`, `/cancel` в pipe |
+| `U7BotUiStory` | `runners/u7-bot/src/core/u7-bot-ui-story.ts` | Специализация для U7-бота: `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller<ReadonlyAr<UserAr>>`), добавляет `/cancel` в pipe |
 
 Контроллер, в котором живёт стори — см. [bot-controller.md](./bot-controller.md).
 
@@ -130,9 +130,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - Финальный шаг (`#handleConfirm`) оборачивай в `try/catch`: при ошибке валидации покажи детали, верни `release: true`, предложи начать заново.
 
 Также у стори:
-- `handleCommand(update, actor, session): Promise<CommandReaction>` — команды в pipe (ФР-4). Дефолт `U7BotUiStory`: `/cancel` при активном диалоге стори — сброс себя + `stop{notify}`; `/start` — исключение-сторож (обрабатывает uiApp); прочее — `pass`. Доменные команды (например, `/log_level`) — override.
-- `contextHelp(actor, session): Promise<MdText | null>` — контекстная справка активной стори для `/help`; `null` — общий справочник. Публичный мост uiApp → стори: спрашивается только активная стори.
-- `menuButtons(actor): Promise<MenuButton[]>` — кнопка стори в главном меню (декларативные данные: `text`, `action`, `priority`, `description`; видимость может быть асинхронной — например, фасад); экран собирает uiApp, упавшая проверка скрывает кнопку + warn-лог.
+- `handleCommand(update, actor, session): Promise<CommandReaction>` — команды в pipe (ФР-4). Дефолт `U7BotUiStory`: `/cancel` при активном диалоге стори — сброс себя + `stop{notify}`; прочее — `pass`. Доменные команды — override.
 
 ---
 
@@ -143,7 +141,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - **Актор:** `userActor({ uuid, roles })` (`runners/u7-bot/src/core/user-actor.test-kit.ts`) — `UserCaller` над `userSubject` (`@u7-scl/domain/user/testing`); чтения пользователей — ответы `getUser`/`getUsersByIds` в `dmgDispatch` кита.
 - **Моки API:** `as unknown as <реальный тип>` (`StreamApiModule`, `U7BotApp`). Никаких `as any` и общих `test-helpers.ts` — каждый тест самодостаточен.
 - **Локальный хелпер** внутри `describe` для одинаковых моков — допустим и поощряется.
-- **Без вызовов API** (например, `menuButtons`) — `init()` не нужен.
+- **Без вызовов API** — `init()` не нужен.
 - **MarkdownV2:** `assertDialogResponseMarkdownSafe(response)` после каждого `handle*`.
 
 Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/questionnaire/stories/fill.dialog.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
