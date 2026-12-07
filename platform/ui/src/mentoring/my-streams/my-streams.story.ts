@@ -1,4 +1,5 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { WriteReviewsStoryDef } from '../../peer-review/write-reviews/write-reviews.story';
 import { NewStreamStoryDef } from '../../streams/new-stream/new-stream.story';
 import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story';
 import { MentorStreamsScreenDef } from './mentor-streams.screen';
@@ -7,8 +8,9 @@ import { MentorStreamsScreenDef } from './mentor-streams.screen';
 /**
  * Список потоков ментора: один экран. Строка ведёт в карточку потока
  * (`viewStream`), «➕ Создать поток» — в мастер нового потока (`newStream`):
- * обе связи — `leads`. Входы — «Мои потоки» карточки потока и двух экранов
- * мастера, главное меню ментора.
+ * «✍️ Написать отзывы» — в отзывы (`writeReviews`): все связи — `leads`.
+ * Входы — «Мои потоки» карточки потока и двух экранов мастера, главное меню
+ * ментора.
  */
 export const MyStreamsStoryDef = StoryDef.define({
   name: 'myStreams',
@@ -30,5 +32,9 @@ export const MyStreamsStoryDef = StoryDef.define({
       exits: [MentorStreamsScreenDef.exits.mainMenu],
     },
   },
-  leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef, NewStreamStoryDef],
+  leads: (): readonly AnyStoryDef[] => [
+    ViewStreamStoryDef,
+    NewStreamStoryDef,
+    WriteReviewsStoryDef,
+  ],
 });

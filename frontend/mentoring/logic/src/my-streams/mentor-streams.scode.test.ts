@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { MentorStreamsScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   ADMIN,
+  campaignOf,
   MENTOR,
   MentoringWorld,
   movedTo,
   OTHER_MENTOR,
   refuse,
+  type SubjectRoles,
   streamId,
   streamOf,
   subjectContext,
@@ -22,7 +25,11 @@ import {
 // набор раньше идущих) и первая страница. Прочие фильтры — одно чтение; `all` —
 // без статуса. Страница — 8 строк, номер за концом — последняя. Текущий
 // переключатель фильтра отключён. Экран открыт любому: чужих потоков в нём нет,
-// потому что чтение отбирает по человеку, а не по роли.
+// потому что чтение отбирает по человеку, а не по роли. «➕ Создать поток» —
+// показ по праву `StreamPolicy.rules.canCreate` (ментор школы; админ без роли
+// ментора не создаёт; защита — в `createStream`, D-UI-29). «✍️ Написать отзывы» —
+// по живой кампании с ролью `mentor` и адресатами; отказ чтения кампаний
+// скрывает только эту дверь (`data.hasReviews`).
 
 const trace = requestTrace('r-act');
 const PAGE_SIZE = 8;
@@ -32,6 +39,7 @@ type Filter = 'live' | 'completed' | 'archived' | 'all';
 type Params = { filter?: Filter; page?: number };
 
 type Data = {
+  hasReviews: boolean;
   filter: Filter;
   streams: { streamId: string; label: string }[];
   page: number;
@@ -40,10 +48,15 @@ type Data = {
 
 const FILTERS: Filter[] = ['live', 'completed', 'archived', 'all'];
 
-const open = (kit: RuntimeKit, params: Params = {}, subject: string = MENTOR) =>
+const open = (
+  kit: RuntimeKit,
+  params: Params = {},
+  subject: string = MENTOR,
+  roles?: SubjectRoles,
+) =>
   kit.runtime.open(
     MentorStreamsScreenDef.at(params),
-    RuntimeKit.options(subjectContext(subject)),
+    RuntimeKit.options(subjectContext(subject, roles)),
   );
 
 type Opened = Awaited<ReturnType<typeof open>>;
@@ -171,7 +184,7 @@ describe('мои потоки — чтения', () => {
   });
 
   test('администратор без своих потоков — пусто, чужие потоки не показываются', async () => {
-    const screen = await open(mixed().kit(), {}, ADMIN);
+    const screen = await open(mixed().kit(), {}, ADMIN, { admin: true });
 
     expect(dataOf(screen).streams).toEqual([]);
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
@@ -356,7 +369,7 @@ describe('мои потоки — состояния и переходы', () =>
     expect(outcome).toEqual(movedTo('streamCard', { streamId: streamId(3) }));
   });
 
-  test('«➕ Создать поток» — выбор модуля мастера потока; доступна и при потоках, и без них', async () => {
+  test('«➕ Создать поток» у ментора школы — выбор модуля мастера потока; доступна и при потоках, и без них', async () => {
     const withStreams = await open(mixed().kit());
     const without = await open(new MentoringWorld().kit());
 
@@ -375,5 +388,94 @@ describe('мои потоки — состояния и переходы', () =>
     const outcome = await act(screen, 'mainMenu');
 
     expect(outcome).toEqual({ kind: 'exited', exit: 'mainMenu' });
+  });
+});
+
+describe('мои потоки — «➕ Создать поток» по праву создания', () => {
+  test.each([
+    ['администратор без роли ментора школы', { admin: true }],
+    ['организатор школы', { organizer: true }],
+    ['человек без ролей школы', {}],
+  ])('%s: кнопки нет', async (_who, roles) => {
+    const screen = await open(mixed().kit(), {}, ADMIN, roles);
+
+    expect(actionNames(screen)).not.toContain('create');
+  });
+});
+
+describe('мои потоки — «✍️ Написать отзывы»', () => {
+  test('кампания с ролью mentor и адресатами: дверь видна, данные hasReviews: true; читается getMyCampaigns без входа', async () => {
+    const kit = mixed().withCampaigns(campaignOf('mentor', 3)).kit();
+
+    const screen = await open(kit);
+
+    expect(dataOf(screen).hasReviews).toBe(true);
+    expect(actionNames(screen)).toContain('writeReviews');
+    expect(callsOf(kit, 'getMyCampaigns')).toHaveLength(1);
+    expect(callsOf(kit, 'getMyCampaigns')[0]?.input).toEqual({});
+  });
+
+  test.each([
+    ['кампаний нет', []],
+    ['кампания только с ролью subject', [campaignOf('subject', 3)]],
+    ['кампания ментора без адресатов (total 0)', [campaignOf('mentor', 0)]],
+  ])('%s: двери нет, hasReviews: false', async (_case, cards) => {
+    const screen = await open(
+      mixed()
+        .withCampaigns(...cards)
+        .kit(),
+    );
+
+    expect(dataOf(screen).hasReviews).toBe(false);
+    expect(actionNames(screen)).not.toContain('writeReviews');
+  });
+
+  test('среди кампаний есть подходящая (чужая роль первой): дверь видна', async () => {
+    const screen = await open(
+      mixed()
+        .withCampaigns(campaignOf('subject', 2, 1), campaignOf('mentor', 1, 2))
+        .kit(),
+    );
+
+    expect(dataOf(screen).hasReviews).toBe(true);
+  });
+
+  test('отказ чтения кампаний скрывает только дверь: экран открыт, список потоков на месте', async () => {
+    const kit = mixed().kit();
+    kit.ucs.answer(
+      GetMyCampaignsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).not.toBe('refused');
+    expect(dataOf(screen).hasReviews).toBe(false);
+    expect(shownIds(screen)).toEqual([streamId(4), streamId(2)]);
+    expect(actionNames(screen)).not.toContain('writeReviews');
+  });
+
+  test('дверь не зависит от права создания: админ с кампанией ментора видит её без «➕ Создать поток»', async () => {
+    const screen = await open(
+      mixed().withCampaigns(campaignOf('mentor', 1)).kit(),
+      {},
+      ADMIN,
+      { admin: true },
+    );
+
+    expect(actionNames(screen)).toContain('writeReviews');
+    expect(actionNames(screen)).not.toContain('create');
+  });
+
+  test('«✍️ Написать отзывы» — хаб отзывов, первая страница', async () => {
+    const screen = await open(
+      mixed().withCampaigns(campaignOf('mentor', 2)).kit(),
+    );
+
+    expect(await act(screen, 'writeReviews')).toEqual(
+      movedTo('reviewHub', { page: 0 }),
+    );
   });
 });

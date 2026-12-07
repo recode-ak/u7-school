@@ -2,6 +2,7 @@ import {
   LearningUiModuleDef,
   MentoringUiModuleDef,
   OpenSchoolUiSetDef,
+  PeerReviewUiModuleDef,
   StreamsUiModuleDef,
 } from '@u7-scl/ui';
 import {
@@ -16,7 +17,7 @@ import { mentoringCodes } from './mentoring-codes';
 /**
  * Набор `mentoring` под именем и приложением полного набора: тесты кода
  * экранов не зависят от прочих модулей (UI-06). Переходы ведут в карточку
- * потока, мастер потока и прогресс студента — чужие модули, поэтому в наборе и
+ * потока, мастер потока, прогресс студента и хаб отзывов — чужие модули, поэтому в наборе и
  * они, с пустым реестром: код чужого экрана в тесте не открывается, адрес
  * перехода — открывается.
  */
@@ -27,7 +28,12 @@ export class MentoringTestSet {
     description:
       'Набор менторинга, потоков и учёбы для тестов кода менторинга.',
     app: OpenSchoolUiSetDef.app,
-    modules: [MentoringUiModuleDef, StreamsUiModuleDef, LearningUiModuleDef],
+    modules: [
+      MentoringUiModuleDef,
+      StreamsUiModuleDef,
+      LearningUiModuleDef,
+      PeerReviewUiModuleDef,
+    ],
   });
 
   private constructor() {}
@@ -38,6 +44,7 @@ export class MentoringTestSet {
       mentoringCodes(),
       MentoringTestSet.foreign(StreamsUiModuleDef),
       MentoringTestSet.foreign(LearningUiModuleDef),
+      MentoringTestSet.foreign(PeerReviewUiModuleDef),
     ]);
   }
 

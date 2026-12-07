@@ -1,10 +1,13 @@
+import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   ListStreamsUcDef,
+  StreamPolicy,
   type StreamView,
 } from '@u7-scl/domain/stream/contract';
 import { PageWindow, RowLabel, StreamStatusMarks } from '@u7-scl/fe-app';
 import {
   MentorStreamsScreenDef,
+  ReviewHubScreenDef,
   StreamCardScreenDef,
   StreamModulePickScreenDef,
 } from '@u7-scl/ui';
@@ -32,10 +35,12 @@ const ALREADY_CHOSEN = 'Этот фильтр уже выбран';
 /**
  * Код списка «Мои потоки»: потоки субъекта чтениями `ListStreamsUcDef`
  * с его `mentorId` — отбор и порядок внутри статуса дело домена, экран их не
- * пересчитывает (DOM-18, D-72). Фильтр `live` — два чтения по статусу: набор, затем
- * идущие; остальные фильтры — по одному. Номер страницы за концом — последняя
- * страница. Адрес записывает фильтр и страницу, только когда они не по
- * умолчанию; смена фильтра сбрасывает страницу.
+ * пересчитывает (DOM-18, D-72). Фильтр `live` — два чтения по статусу: набор,
+ * затем идущие; остальные фильтры — по одному. Номер страницы за концом —
+ * последняя страница. «➕ Создать поток» — по `StreamPolicy.rules.canCreate`,
+ * «✍️ Написать отзывы» — по живой кампании с ролью `mentor`. Адрес записывает
+ * фильтр и страницу, только когда они не по умолчанию; смена фильтра сбрасывает
+ * страницу.
  *
  * @see ./mentor-streams.scode.test.ts
  */
@@ -48,6 +53,7 @@ export class MentorStreamsScreenCode extends ScreenCode<
       done: ({ input }) => StreamCardScreenDef.at({ streamId: input.streamId }),
     },
     create: { done: () => StreamModulePickScreenDef.at({}) },
+    writeReviews: { done: () => ReviewHubScreenDef.at({ page: 0 }) },
     live: { done: () => this.listAt('live', 0) },
     completed: { done: () => this.listAt('completed', 0) },
     archived: { done: () => this.listAt('archived', 0) },
@@ -64,6 +70,11 @@ export class MentorStreamsScreenCode extends ScreenCode<
   override readonly availability: Partial<
     AvailabilityFns<Screen, MentoringSubject>
   > = {
+    // Показ по праву, а не защита: создание режет `createStream` (D-UI-29).
+    create: ({ subject }) =>
+      Availability.policy(StreamPolicy.rules.canCreate, subject, undefined),
+    writeReviews: ({ data }) =>
+      data.hasReviews ? Availability.yes() : Availability.hidden(),
     open: ({ data }) =>
       data.streams.length > 0 ? Availability.yes() : Availability.hidden(),
     live: ({ data }) => this.filterChoice(data.filter, 'live'),
@@ -99,7 +110,9 @@ export class MentorStreamsScreenCode extends ScreenCode<
       params.page,
       PAGE_SIZE,
     );
+    const hasReviews = await this.hasReviews(read);
     return ok({
+      hasReviews,
       filter,
       streams: rows.map((stream) => ({
         streamId: stream.uuid,
@@ -110,6 +123,22 @@ export class MentorStreamsScreenCode extends ScreenCode<
       page,
       pages,
     });
+  }
+
+  /**
+   * Дверь отзывов: живое окно с ролью `mentor` и адресатами. Отказ чтения
+   * скрывает только дверь.
+   */
+  private async hasReviews(
+    read: LoadContext<Screen, MentoringSubject>['read'],
+  ): Promise<boolean> {
+    const campaigns = await read(GetMyCampaignsUcDef, {});
+    return (
+      campaigns.ok &&
+      campaigns.value.some(
+        (card) => card.myRole === 'mentor' && card.progress.total > 0,
+      )
+    );
   }
 
   /** Потоки ментора по фильтру; отказ любого чтения закрывает экран целиком. */

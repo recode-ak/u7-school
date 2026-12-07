@@ -107,7 +107,15 @@ const context: RenderContext = {
 
 const codes = () => OpenSchoolBotCodes.ofSet(TEST_SCHOOL);
 
-const preview = () =>
+/** Субъект с ролями школы: «Мои потоки» показывают «➕ Создать поток» по `isSchoolMentor()`. */
+const subjectWith = (roles: { mentor?: boolean; admin?: boolean }) => ({
+  uuid: '00000000-0000-4000-8000-0000000a0002',
+  isSchoolMentor: () => roles.mentor === true,
+  isSchoolOrganizer: () => false,
+  isAdmin: () => roles.admin === true,
+});
+
+const preview = (subject?: ReturnType<typeof subjectWith>) =>
   new ExamplePreview({
     set: OpenSchoolUiSetDef,
     codes: codes(),
@@ -115,7 +123,7 @@ const preview = () =>
       OpenSchoolBotViews.ofSet(),
       TELEGRAM_CAPABILITIES,
     ),
-    context,
+    context: { ...context, ...(subject === undefined ? {} : { subject }) },
   });
 
 /** Вид примера без `load` и портов. */
@@ -276,6 +284,7 @@ describe('снимки примеров экранов набора', () => {
     [StudyHubScreenDef, 'left'],
     [StudyHubScreenDef, 'all'],
     [StudyHubScreenDef, 'empty'],
+    [StudyHubScreenDef, 'withReviews'],
     [StudyProgressScreenDef, 'full'],
     [StudyProgressScreenDef, 'noCurrent'],
     [StudyProgressScreenDef, 'noTime'],
@@ -477,17 +486,22 @@ describe('снимки примеров студентов потока', () => 
 
 describe('снимки примеров «Мои потоки», «Итог» и «История шагов»', () => {
   const cases: readonly [AnyScreenDef, readonly string[]][] = [
-    [MentorStreamsScreenDef, ['live', 'completed', 'all', 'empty']],
+    [
+      MentorStreamsScreenDef,
+      ['live', 'completed', 'all', 'empty', 'withReviews'],
+    ],
     [
       StudentOutcomeScreenDef,
       ['studying', 'completed', 'enrolled', 'left', 'noName', 'viewer'],
     ],
     [StudentHistoryScreenDef, ['full', 'paged', 'removed', 'noName', 'empty']],
   ];
+  // «Мои потоки» снимаются ментором школы: у него «➕ Создать поток» видна.
+  const mentor = subjectWith({ mentor: true });
   for (const [def, examples] of cases) {
     for (const example of examples) {
       test(`${def.name} ${example}`, async () => {
-        expect(await preview().screen(def, example)).toMatchSnapshot();
+        expect(await preview(mentor).screen(def, example)).toMatchSnapshot();
       });
     }
   }

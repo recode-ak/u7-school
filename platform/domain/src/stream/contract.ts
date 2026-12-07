@@ -1,4 +1,4 @@
-/** Контракт модуля stream: паспорт, Def UC, события, ошибки и виды (D-45). */
+/** Контракт модуля stream: паспорт, Def UC, события, ошибки и виды (D-45); Policy — по нужде клиентов. */
 
 export { ALUMNI_REVIEW_BATCH } from './alumni-review.const';
 export type {
@@ -43,6 +43,12 @@ export { RemoveStreamTopicsJobDef } from './stream/job/remove-stream-topics.job'
 export type { StreamView } from './stream/stream.ar';
 export { StreamErrors } from './stream/stream.errors';
 export { StreamEvents } from './stream/stream.events';
+/**
+ * Кто: клиентский код экранов (доступность действий по праву субъекта).
+ * Зачем: `StreamPolicy.rules.canCreate` — то же правило, что исполняет UC
+ * `createStream`: кнопка «Создать поток» и сервер не расходятся копией условия.
+ */
+export { StreamPolicy } from './stream/stream.policy';
 export { ActivateStreamUcDef } from './stream/uc/activate-stream.uc';
 export { ArchiveStreamUcDef } from './stream/uc/archive-stream.uc';
 export { CompleteStreamUcDef } from './stream/uc/complete-stream.uc';

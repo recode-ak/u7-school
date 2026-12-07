@@ -1,5 +1,9 @@
 import { expect } from 'bun:test';
 import {
+  GetMyCampaignsUcDef,
+  type MyCampaignCard,
+} from '@u7-scl/domain/peer-review/contract';
+import {
   CompleteStudentUcDef,
   GetStreamUcDef,
   GetStudentHistoryUcDef,
@@ -88,9 +92,48 @@ export const managedStream = (
 /** Отказ UC на проводе. */
 export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
 
-/** Контекст рендера с субъектом `uuid`: экран читает `context.subject.uuid`. */
-export const subjectContext = (uuid: string = MENTOR) => ({
-  subject: { uuid, hasRole: () => false },
+/** Роли школы субъекта: что отвечают `isSchoolMentor()`, `isSchoolOrganizer()` и `isAdmin()`. */
+export type SubjectRoles = {
+  readonly mentor?: boolean;
+  readonly organizer?: boolean;
+  readonly admin?: boolean;
+};
+
+/** Ментор школы: роли по умолчанию у субъекта «Моих потоков». */
+export const SCHOOL_MENTOR: SubjectRoles = { mentor: true };
+
+/**
+ * Контекст рендера с субъектом `uuid` и его ролями школы (по умолчанию —
+ * ментор школы): экран читает `context.subject.uuid` и права `StreamPolicy`.
+ */
+export const subjectContext = (
+  uuid: string = MENTOR,
+  roles: SubjectRoles = SCHOOL_MENTOR,
+) => ({
+  subject: {
+    uuid,
+    hasRole: () => false,
+    isSchoolMentor: () => roles.mentor === true,
+    isSchoolOrganizer: () => roles.organizer === true,
+    isAdmin: () => roles.admin === true,
+  },
+});
+
+/** Живая кампания отзывов, как её отдаёт `getMyCampaigns`: роль и число адресатов. */
+export const campaignOf = (
+  myRole: MyCampaignCard['myRole'],
+  total: number,
+  n = 1,
+): MyCampaignCard => ({
+  campaignId: `00000000-0000-4000-8000-0000000c${String(n).padStart(4, '0')}`,
+  context: 'stream_fate',
+  scopeId: streamId(1),
+  subjectId: STUDENT_USER,
+  myRole,
+  expiresAt: Date.UTC(2026, 11, 20, 8),
+  subjectOutcome: 'completed_passed',
+  daysLeft: 7,
+  progress: { done: 0, total },
 });
 
 /** Ожидаемый исход «перешёл на экран `screen` с этими параметрами». */
@@ -165,6 +208,7 @@ export class MentoringWorld {
   private readonly people = new Map<string, string>();
   private completeRefusal: DomainError | undefined;
   private abandonRefusal: DomainError | undefined;
+  private campaigns: readonly MyCampaignCard[] = [];
 
   /** Поток: свойства — как в ответе `getStream` и `listStreams`. */
   withStream(stream: StreamWithRights): this {
@@ -219,6 +263,12 @@ export class MentoringWorld {
     return this;
   }
 
+  /** Живые кампании отзывов субъекта: так отвечает `getMyCampaigns` (по умолчанию — окон нет). */
+  withCampaigns(...cards: readonly MyCampaignCard[]): this {
+    this.campaigns = cards;
+    return this;
+  }
+
   /** Набор менторинга с кодом и мир, отвечающий на чтения и команды. */
   kit(): RuntimeKit {
     const kit = new RuntimeKit(MentoringTestSet.codes());
@@ -226,7 +276,12 @@ export class MentoringWorld {
     this.answerStudents(kit);
     this.answerCommands(kit);
     this.answerUsers(kit);
+    this.answerCampaigns(kit);
     return kit;
+  }
+
+  private answerCampaigns(kit: RuntimeKit): void {
+    kit.ucs.answer(GetMyCampaignsUcDef, () => ok(this.campaigns));
   }
 
   private answerStreams(kit: RuntimeKit): void {

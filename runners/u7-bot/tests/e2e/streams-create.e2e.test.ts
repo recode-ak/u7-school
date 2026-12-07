@@ -17,7 +17,6 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 // поэтому первый поток — 10.
 
 const MENTOR_TG = 1004; // «Алексей» — ментор школы по списку мира
-const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
 
 const MODULE_TITLE = 'JavaScript Основы';
 const MENTORING = '🛠️ Менторинг';
@@ -33,7 +32,6 @@ const FORM_NOTE =
   'Описание, цель, результат, правила, аудитория и «Дополнительно» возьмутся из модуля. Спрошу название, дату и время старта, место и кодовое слово.';
 const PAST_REFUSAL =
   'Время старта уже прошло — укажи дату и время позже текущих';
-const ADMIN_REFUSAL = 'Создать поток может ментор школы';
 const UNCHANGED = 'Ничего не изменилось';
 const CONFLICT =
   'Данные изменились — свежие значения подставлены, введённое осталось';
@@ -194,18 +192,6 @@ describe('E2E: мастер «Новый поток»', () => {
       expect.arrayContaining([PLAIN_ROW, CREATE_BUTTON]),
     );
     expect(world.dialogOf(MENTOR_TG)?.path).not.toBe('mentor/my-streams');
-  });
-
-  test('ADMIN вне списка школы проходит мастер и получает отказ UC на отправке', async () => {
-    const admin = world.person(ADMIN_TG);
-    await toForm(admin);
-    await fill(admin, '01.01.2099 19:00');
-
-    await admin.press(SEND);
-
-    const shown = [admin.last().text, world.lastAnswer() ?? ''].join('\n');
-    expect(shown).toContain(ADMIN_REFUSAL);
-    expect(admin.last().text).not.toContain('📋 «');
   });
 
   test('кнопка «➕ Создать поток» из старого сообщения (mentor:create-stream:start) открывает мастер', async () => {

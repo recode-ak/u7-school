@@ -5,6 +5,10 @@ import {
   type StepView,
 } from '@u7-scl/domain/course/contract';
 import {
+  GetMyCampaignsUcDef,
+  type MyCampaignCard,
+} from '@u7-scl/domain/peer-review/contract';
+import {
   CompleteStepUcDef,
   type CompletionResult,
   EndSessionUcDef,
@@ -162,6 +166,23 @@ export const refuse = (error: DomainError) => err(ErrorDef.serialize(error));
 /** Контекст рендера с субъектом `uuid`: экран читает `context.subject.uuid`. */
 export const subjectContext = (uuid: string = VIEWER) => ({
   subject: { uuid, hasRole: () => false },
+});
+
+/** Живая кампания отзывов, как её отдаёт `getMyCampaigns`: роль и число адресатов. */
+export const campaignOf = (
+  myRole: MyCampaignCard['myRole'],
+  total: number,
+  n = 1,
+): MyCampaignCard => ({
+  campaignId: `00000000-0000-4000-8000-0000000c${String(n).padStart(4, '0')}`,
+  context: 'stream_fate',
+  scopeId: streamId(1),
+  subjectId: VIEWER,
+  myRole,
+  expiresAt: Date.UTC(2026, 11, 20, 8),
+  subjectOutcome: 'completed_passed',
+  daysLeft: 7,
+  progress: { done: 0, total },
 });
 
 /** Ожидаемый исход «перешёл на экран `screen` с этими параметрами». */
@@ -569,6 +590,7 @@ export class LearningWorld {
   readonly own: OwnEntry[] = [];
   private completion: CompletionResult | undefined;
   private completionRefusal: DomainError | undefined;
+  private campaigns: readonly MyCampaignCard[] = [];
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -593,6 +615,12 @@ export class LearningWorld {
         ? undefined
         : streamOf(seed.n, { status: 'active', ...seed.stream });
     this.own.push({ seed, student: ownStudent(seed), stream });
+    return this;
+  }
+
+  /** Живые кампании отзывов человека: так отвечает `getMyCampaigns` (по умолчанию — окон нет). */
+  withCampaigns(...cards: readonly MyCampaignCard[]): this {
+    this.campaigns = cards;
     return this;
   }
 
@@ -693,6 +721,7 @@ export class LearningWorld {
     const kit = new RuntimeKit(LearningTestSet.codes());
     this.answerStreams(kit);
     this.answerOwn(kit);
+    kit.ucs.answer(GetMyCampaignsUcDef, () => ok(this.campaigns));
     this.answerProgram(kit);
     this.answerCompletion(kit);
     this.answerSession(kit);

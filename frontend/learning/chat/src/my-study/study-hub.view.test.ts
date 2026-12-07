@@ -307,3 +307,30 @@ describe('хаб учёбы — строка занятия', () => {
     expect(lines.join('\n')).not.toContain('Последнее занятие');
   });
 });
+
+describe('хаб учёбы — «✍️ Написать отзывы» среди кнопок', () => {
+  /** Варианты в порядке Def: между «Потоком» и «Мои потоки» — дверь отзывов. */
+  const NAMES = [
+    'toProgram',
+    'toProgress',
+    'toStream',
+    'writeReviews',
+    'toAll',
+    'toStreams',
+    'mainMenu',
+  ];
+
+  test('дверь — отдельной кнопкой вне рядов: ключа ряда нет, место между «Поток» и «Мои потоки»', () => {
+    const output = StudyHubView.render(
+      { data: record(), context: { timeZone: 'Asia/Oral' } } as never,
+      {
+        message: (_text: unknown, options: unknown) => options,
+        options: NAMES.map((name) => ({ kind: 'action', name, label: name })),
+      } as never,
+    ) as unknown as { name: string; row?: string }[];
+
+    expect(output.map((option) => option.name)).toEqual(NAMES);
+    expect(output.find((o) => o.name === 'writeReviews')?.row).toBeUndefined();
+    expect(output.find((o) => o.name === 'toStream')?.row).toBeUndefined();
+  });
+});

@@ -58,3 +58,33 @@ describe('мои потоки — текст', () => {
     expect(lines.some((line) => line.includes('идёт набор'))).toBe(false);
   });
 });
+
+describe('мои потоки — «✍️ Написать отзывы» среди кнопок', () => {
+  /** Варианты в порядке Def: после «Создать поток» — дверь отзывов, затем фильтры. */
+  const NAMES = [
+    'create',
+    'writeReviews',
+    'live',
+    'completed',
+    'prev',
+    'next',
+    'mainMenu',
+  ];
+
+  test('дверь — отдельной кнопкой вне рядов фильтров и листания: ключа ряда нет, порядок Def сохранён', () => {
+    const output = MentorStreamsView.render(
+      {
+        data: { filter: 'live', streams: [ROW], page: 0, pages: 2 },
+        context: { timeZone: 'Asia/Oral' },
+      } as never,
+      {
+        message: (_text: unknown, options: unknown) => options,
+        options: NAMES.map((name) => ({ kind: 'action', name, label: name })),
+      } as never,
+    ) as unknown as { name: string; row?: string }[];
+
+    expect(output.map((option) => option.name)).toEqual(NAMES);
+    expect(output.find((o) => o.name === 'writeReviews')?.row).toBeUndefined();
+    expect(output.find((o) => o.name === 'create')?.row).toBeUndefined();
+  });
+});

@@ -1,7 +1,9 @@
+import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ReviewHubScreenDef } from '../../peer-review/write-reviews/review-hub.screen';
 import { StreamModulePickScreenDef } from '../../streams/new-stream/stream-module-pick.screen';
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 
@@ -26,7 +28,7 @@ export const MentorStreamsScreenDef = ScreenDef.define({
   name: 'mentorStreams',
   label: '📋 Мои потоки',
   description:
-    'Потоки, которые человек ведёт как ментор: значок статуса и название в строке, фильтр одним выбором («набор и идёт» по умолчанию, завершённые, архив, все) и листание по 8. Строка открывает карточку потока, «➕ Создать поток» — мастер нового потока. Чужих потоков в списке нет.',
+    'Потоки, которые человек ведёт как ментор: значок статуса и название в строке, фильтр одним выбором («набор и идёт» по умолчанию, завершённые, архив, все) и листание по 8. Строка открывает карточку потока, «➕ Создать поток» — мастер нового потока, виден ментору школы. «✍️ Написать отзывы» — когда открыто окно отзывов с ролью ментора и есть кому писать; отказ чтения окон скрывает только её. Чужих потоков в списке нет.',
   hint: 'Потоки, которые ты ведёшь',
   params: v.strictObject({
     filter: v.optional(
@@ -46,8 +48,14 @@ export const MentorStreamsScreenDef = ScreenDef.define({
       ),
     ),
   }),
-  reads: [ListStreamsUcDef],
+  reads: [ListStreamsUcDef, GetMyCampaignsUcDef],
   data: v.object({
+    hasReviews: v.pipe(
+      v.boolean(),
+      v.description(
+        'Открыто окно отзывов, где человек ментор и есть адресаты — доступна «✍️ Написать отзывы»',
+      ),
+    ),
     filter: v.pipe(
       v.picklist(FILTERS),
       v.description('Применённый фильтр: из адреса или live'),
@@ -88,6 +96,13 @@ export const MentorStreamsScreenDef = ScreenDef.define({
       description: 'Мастер нового потока с выбора модуля.',
       hint: 'Открыть набор на новый поток',
       to: (): readonly AnyScreenDef[] => [StreamModulePickScreenDef],
+    },
+    writeReviews: {
+      label: '✍️ Написать отзывы',
+      description:
+        'Хаб отзывов: открытые окна, где ментор пишет отзывы студентам потока.',
+      hint: 'Открыто окно отзывов — напиши о студентах своего потока',
+      to: (): readonly AnyScreenDef[] => [ReviewHubScreenDef],
     },
     live: {
       label: '🔵 Набор и идёт',
@@ -141,6 +156,7 @@ export const MentorStreamsScreenDef = ScreenDef.define({
         'Фильтр по умолчанию: поток в наборе и идущий, «Набор и идёт» отключено.',
       params: {},
       data: {
+        hasReviews: false,
         filter: 'live',
         streams: [
           { streamId: stream(1), label: '🟡 Fullstack JavaScript — осень' },
@@ -155,6 +171,7 @@ export const MentorStreamsScreenDef = ScreenDef.define({
       description: 'Выбран фильтр «Завершённые»: одна строка.',
       params: { filter: 'completed' },
       data: {
+        hasReviews: false,
         filter: 'completed',
         streams: [{ streamId: stream(3), label: '🟢 Основы Node.js — весна' }],
         page: 0,
@@ -167,6 +184,7 @@ export const MentorStreamsScreenDef = ScreenDef.define({
         'Потоков больше восьми: вторая страница из трёх, доступны оба листания.',
       params: { filter: 'all', page: 1 },
       data: {
+        hasReviews: false,
         filter: 'all',
         streams: [
           { streamId: stream(9), label: '⚫ Python для начинающих — зима' },
@@ -181,7 +199,28 @@ export const MentorStreamsScreenDef = ScreenDef.define({
       description:
         'Своих потоков пока нет: только «Создать поток», фильтры и главное меню.',
       params: {},
-      data: { filter: 'live', streams: [], page: 0, pages: 1 },
+      data: {
+        hasReviews: false,
+        filter: 'live',
+        streams: [],
+        page: 0,
+        pages: 1,
+      },
+    },
+    withReviews: {
+      label: 'Открыто окно отзывов',
+      description:
+        'Открыто окно отзывов с адресатами: ещё «Написать отзывы» — вход в хаб отзывов.',
+      params: {},
+      data: {
+        hasReviews: true,
+        filter: 'live',
+        streams: [
+          { streamId: stream(1), label: '🟡 Fullstack JavaScript — осень' },
+        ],
+        page: 0,
+        pages: 1,
+      },
     },
   },
 });

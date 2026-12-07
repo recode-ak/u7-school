@@ -1,6 +1,7 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { SetStudentOutcomeStoryDef } from '../../mentoring/set-student-outcome/set-student-outcome.story';
 import { ViewStudentHistoryStoryDef } from '../../mentoring/view-student-history/view-student-history.story';
+import { WriteReviewsStoryDef } from '../../peer-review/write-reviews/write-reviews.story';
 import { BrowseStreamsStoryDef } from '../../streams/browse-streams/browse-streams.story';
 import { ViewStreamStoryDef } from '../../streams/view-stream/view-stream.story';
 import { ProgramLessonScreenDef } from '../shared/program-lesson.screen';
@@ -19,7 +20,7 @@ import { StudyStepScreenDef } from './study-step.screen';
  * занятие — шаг занятия (`studyStep`) и итог «шаг завершён» — и общая
  * программа модуля для чтения: экраны программы те же, что у `viewProgram`
  * (UI-35). Вход — хаб; возврат «↩️ Главное меню» — исход `mainMenu`; в
- * каталог и к карточке потока — связь `leads`.
+ * каталог, к карточке потока и к отзывам («✍️ Написать отзывы») — связь `leads`.
  */
 export const MyStudyStoryDef = StoryDef.define({
   name: 'myStudy',
@@ -57,5 +58,6 @@ export const MyStudyStoryDef = StoryDef.define({
     ViewStudentProgressStoryDef,
     SetStudentOutcomeStoryDef,
     ViewStudentHistoryStoryDef,
+    WriteReviewsStoryDef,
   ],
 });

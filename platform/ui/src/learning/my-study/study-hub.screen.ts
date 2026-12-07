@@ -1,3 +1,4 @@
+import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   EndSessionUcDef,
   GetStudentProgressUcDef,
@@ -9,6 +10,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { ReviewHubScreenDef } from '../../peer-review/write-reviews/review-hub.screen';
 import { StreamCatalogScreenDef } from '../../streams/browse-streams/stream-catalog.screen';
 import { StreamCardScreenDef } from '../../streams/view-stream/stream-card.screen';
 import {
@@ -95,7 +97,7 @@ export const StudyHubScreenDef = ScreenDef.define({
   name: 'studyHub',
   label: '🎓 Моя учёба',
   description:
-    'Хаб учёбы: что человек делает в своих записях. Запись выбирает правило по порядку: `all` — список всех потоков, где человек был студентом, брошенные и снятые тоже, и в ответе они уже идут живой первой, затем свежие сверху; `streamId` из его записей — эта запись; есть живая запись — она открывается сама, без списка; запись одна — она; записей несколько и живой нет — список; записей нет — «не записан» и «📚 Потоки». Одна строка на поток: повторная запись того же потока в списке не появляется второй строкой. Состояние записи: учится — есть текущий шаг; программа пройдена, итога нет — ждёт итог ментора; итог — «пройден» / «пройден, но не освоен» / «не пройден»; к итогу добавляется «поток завершён», когда поток закрыт; ушёл — сам или снят ментором. Занятие: блок занятия есть только у живой записи со шагом; идёт — есть открытое занятие, и тогда «Продолжить занятие» и «Завершить занятие»; занятия нет — «Начать занятие»; окно возврата — последнее занятие закрыто по таймеру и срок возврата не истёк, — ещё «Вернуть занятие»; восстановленное занятие «последним» не считается. У остальных состояний — чтение: программа модуля и карточка потока. «🗂 Мои потоки» — когда потоков больше одного.',
+    'Хаб учёбы: что человек делает в своих записях. Запись выбирает правило по порядку: `all` — список всех потоков, где человек был студентом, брошенные и снятые тоже, и в ответе они уже идут живой первой, затем свежие сверху; `streamId` из его записей — эта запись; есть живая запись — она открывается сама, без списка; запись одна — она; записей несколько и живой нет — список; записей нет — «не записан» и «📚 Потоки». Одна строка на поток: повторная запись того же потока в списке не появляется второй строкой. Состояние записи: учится — есть текущий шаг; программа пройдена, итога нет — ждёт итог ментора; итог — «пройден» / «пройден, но не освоен» / «не пройден»; к итогу добавляется «поток завершён», когда поток закрыт; ушёл — сам или снят ментором. Занятие: блок занятия есть только у живой записи со шагом; идёт — есть открытое занятие, и тогда «Продолжить занятие» и «Завершить занятие»; занятия нет — «Начать занятие»; окно возврата — последнее занятие закрыто по таймеру и срок возврата не истёк, — ещё «Вернуть занятие»; восстановленное занятие «последним» не считается. У остальных состояний — чтение: программа модуля и карточка потока. «🗂 Мои потоки» — когда потоков больше одного. «✍️ Написать отзывы» — когда у человека открыто окно о нём самом (человек — субъект окна) с адресатами: дверь не зависит от выбранной записи и режима, а отказ чтения окон скрывает только её.',
   hint: 'Твоя учёба: текущий шаг, программа модуля и твои потоки',
   params: v.strictObject({
     streamId: v.optional(
@@ -115,7 +117,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       ),
     ),
   }),
-  reads: [ListOwnStudentsUcDef, GetStudentProgressUcDef],
+  reads: [ListOwnStudentsUcDef, GetStudentProgressUcDef, GetMyCampaignsUcDef],
   data: v.object({
     record: v.optional(
       v.pipe(StudyRecord, v.description('Выбранная запись — режим записи')),
@@ -132,6 +134,12 @@ export const StudyHubScreenDef = ScreenDef.define({
       v.boolean(),
       v.description(
         'Потоков у человека больше одного — доступна «🗂 Мои потоки»',
+      ),
+    ),
+    hasReviews: v.pipe(
+      v.boolean(),
+      v.description(
+        'Открыто окно о нём самом (человек — субъект окна) с адресатами — доступна «✍️ Написать отзывы»',
       ),
     ),
   }),
@@ -185,6 +193,13 @@ export const StudyHubScreenDef = ScreenDef.define({
         'Карточка потока своей записи — когда учёба кончилась (программа пройдена, итог, ушёл); у итога там «Что дальше?». Учащемуся — через «Мой прогресс».',
       hint: 'Карточка потока: что дальше, участники и отзывы',
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
+    },
+    writeReviews: {
+      label: '✍️ Написать отзывы',
+      description:
+        'Хаб отзывов: открытые окна, где человек пишет отзывы ментору и одногруппникам.',
+      hint: 'Открыто окно отзывов — расскажи о менторе и одногруппниках',
+      to: (): readonly AnyScreenDef[] => [ReviewHubScreenDef],
     },
     toAll: {
       label: '🗂 Мои потоки',
@@ -247,6 +262,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           session: {},
         },
         hasMany: true,
+        hasReviews: false,
       },
     },
     sessionOpen: {
@@ -276,6 +292,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     sessionTimedOut: {
@@ -310,6 +327,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     sessionLast: {
@@ -343,6 +361,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     sessionReconstructed: {
@@ -376,6 +395,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     waiting: {
@@ -393,6 +413,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 0, total: 5 },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     programDone: {
@@ -410,6 +431,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 5, total: 5 },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     advanced: {
@@ -427,6 +449,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 5, total: 5 },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     notAdvanced: {
@@ -444,6 +467,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 4, total: 5 },
         },
         hasMany: true,
+        hasReviews: false,
       },
     },
     unfinished: {
@@ -461,6 +485,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 2, total: 5 },
         },
         hasMany: true,
+        hasReviews: false,
       },
     },
     streamEnded: {
@@ -478,6 +503,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 5, total: 5 },
         },
         hasMany: false,
+        hasReviews: false,
       },
     },
     left: {
@@ -495,6 +521,7 @@ export const StudyHubScreenDef = ScreenDef.define({
           module: { completed: 1, total: 5 },
         },
         hasMany: true,
+        hasReviews: false,
       },
     },
     all: {
@@ -526,6 +553,31 @@ export const StudyHubScreenDef = ScreenDef.define({
           },
         ],
         hasMany: true,
+        hasReviews: false,
+      },
+    },
+    withReviews: {
+      label: 'Открыто окно отзывов',
+      description:
+        'Живая запись и открытое окно отзывов с адресатами: ещё «Написать отзывы» — вход в хаб отзывов.',
+      params: {},
+      data: {
+        record: {
+          studentId: '00000000-0000-4000-8000-0000000e1001',
+          streamId: '00000000-0000-4000-8000-0000000b0001',
+          title: 'Fullstack JavaScript — осень',
+          state: 'studying',
+          streamEnded: false,
+          module: { completed: 3, total: 5 },
+          currentStep: {
+            projectId: '00000000-0000-4000-8000-000000f10001',
+            lessonId: '00000000-0000-4000-8000-000000f20002',
+            stepId: '00000000-0000-4000-8000-000000f30004',
+          },
+          session: {},
+        },
+        hasMany: false,
+        hasReviews: true,
       },
     },
     empty: {
@@ -533,7 +585,7 @@ export const StudyHubScreenDef = ScreenDef.define({
       description:
         'Человек ещё никуда не записан: ни записи, ни списка, только каталог потоков.',
       params: {},
-      data: { hasMany: false },
+      data: { hasMany: false, hasReviews: false },
     },
   },
 });
