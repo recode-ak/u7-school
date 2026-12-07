@@ -15,7 +15,6 @@ import {
 import { type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
-import { AppController } from '../../src/controllers/app/app-controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
@@ -51,7 +50,6 @@ import {
  */
 
 const MARINA_TG = 1007;
-const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 const PROBE_FROM: OperationRef = {
   kind: 'useCase',
   module: 'probe',
@@ -150,7 +148,6 @@ describe('E2E: экраны ошибок UI-слоя (F-33)', () => {
   beforeAll(async () => {
     app = await createTestApp('e2e-ui-errors');
     transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
       new QuestionnaireController(),
       new LabController(),
     ]);

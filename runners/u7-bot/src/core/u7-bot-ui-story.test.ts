@@ -29,7 +29,6 @@ import {
   UiEventContext,
 } from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
-import { type MdText, md } from '../shared/markdown';
 import { assertMarkdownV2Safe } from '../shared/markdown-validator';
 import type { U7BotActor } from './u7-bot-app-meta';
 import { U7BotController } from './u7-bot-controller';
@@ -167,16 +166,6 @@ describe('U7BotUiStory.handleError', () => {
   });
 
   describe('наследник U7BotUiStory', () => {
-    test('menuButtons по умолчанию — пусто (стори не участвует в меню)', async () => {
-      const s = new TestStory();
-      expect(await s.menuButtons(actor)).toEqual([]);
-    });
-
-    test('menuButtons — асинхронный контракт Promise<MenuButton[]> (ФР-7)', () => {
-      const s = new TestStory();
-      expect(s.menuButtons(actor)).toBeInstanceOf(Promise);
-    });
-
     test('экран ошибки содержит кнопку «⬅️ Меню» с кодом из APP_CODES (§10.20)', () => {
       const resp = story.testHandleError(new Error('Модуль не найден'));
 
@@ -232,11 +221,10 @@ describe('U7BotController — errorExitRows (§10.20)', () => {
 // ── Контракт команд u7-стори (ФР-4) ──
 
 describe('U7BotUiStory — контракт handleCommand', () => {
-  /** Стори с контекстной справкой и счётчиком сброса. */
+  /** Стори со счётчиком сброса. */
   class ContractStory extends U7BotUiStory {
     readonly name = 'fill';
     resetCalls = 0;
-    help: MdText | null = null;
 
     override reset(): void {
       this.resetCalls++;
@@ -246,9 +234,6 @@ describe('U7BotUiStory — контракт handleCommand', () => {
       throw new Error('Не используется');
     }
     // handleMessage не переопределена — дефолт ядра (реплика-отказ)
-    override async contextHelp(): Promise<MdText | null> {
-      return this.help;
-    }
   }
 
   class ContractController extends U7BotController {
@@ -293,16 +278,8 @@ describe('U7BotUiStory — контракт handleCommand', () => {
     expect(story.isActive({} as BotSession)).toBe(false);
   });
 
-  test('/start → исключение-сторож: команда обрабатывается uiApp, до стори не доходит', async () => {
-    const story = makeStory();
-    await expect(
-      story.handleCommand(cmd('start'), actor, activeSession),
-    ).rejects.toThrow();
-  });
-
   test('/help → pass: команда обрабатывает uiApp, до pipe не доходит', async () => {
     const story = makeStory();
-    story.help = md`Справка анкеты`;
 
     const reaction = await story.handleCommand(
       cmd('help'),
@@ -310,20 +287,8 @@ describe('U7BotUiStory — контракт handleCommand', () => {
       activeSession,
     );
 
-    // Ни активная, ни неактивная стори в /help не вовлечены — даже со справкой
+    // Стори в /help не вовлечена: общий справочник отдаёт uiApp
     expect(reaction).toEqual({ reaction: 'pass' });
-  });
-
-  test('contextHelp по умолчанию — null (uiApp уйдёт в общий help)', async () => {
-    class BareStory extends U7BotUiStory {
-      readonly name = 'bare';
-      override handleCallback(): Promise<DialogResponse> {
-        throw new Error('Не используется');
-      }
-    }
-    const bare = new BareStory();
-
-    expect(await bare.contextHelp(actor, activeSession)).toBeNull();
   });
 
   test('/cancel активна → сброс себя + stop{notify: «Отменено. Наберите /start»}', async () => {
@@ -704,43 +669,5 @@ describe('U7BotUiStory.findUser', () => {
     const sent: Sent[] = [];
     await makeStory(() => ok(profile(PROFILE_ID)), sent).one(PROFILE_ID);
     expect(sent[0]?.caller).toBeInstanceOf(GuestCaller);
-  });
-});
-describe('U7BotUiStory — зона школы (formatDate/formatTime)', () => {
-  /** Доступ к protected formatDate/formatTime. */
-  class FormatStory extends U7BotUiStory {
-    readonly name = 'test-format';
-
-    handleCallback(): Promise<DialogResponse> {
-      throw new Error('Не используется');
-    }
-
-    callFormatDate(at: number): string {
-      return this.formatDate(at);
-    }
-
-    callFormatTime(at: number): string {
-      return this.formatTime(at);
-    }
-  }
-
-  function makeStory(timeZone: string): FormatStory {
-    const story = new FormatStory();
-    story.init({ school: { timeZone } } as never);
-    return story;
-  }
-
-  test('Asia/Oral: Timestamp показывается по зоне школы с подписью смещения', () => {
-    const story = makeStory('Asia/Oral');
-    const at = Date.parse('2026-09-17T05:00:00.000Z');
-    expect(story.callFormatDate(at)).toBe('17.09.2026');
-    expect(story.callFormatTime(at)).toBe('10:00 (UTC+5)');
-  });
-
-  test('другая зона школы (Europe/Berlin, лето): зона берётся из resolve.school', () => {
-    const story = makeStory('Europe/Berlin');
-    const at = Date.parse('2026-07-01T05:00:00.000Z');
-    expect(story.callFormatDate(at)).toBe('01.07.2026');
-    expect(story.callFormatTime(at)).toBe('07:00 (UTC+2)');
   });
 });

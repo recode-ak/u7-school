@@ -18,14 +18,13 @@ BotController<TAppMeta, TActor>                        (legacy-ui, абстра�
        ├─ LearningBridgeController                     (runners/u7-bot) — мост `learning`: «🎓 Моя учёба» и коды `learning:*` → экран `dmg-ui` по адресу
        ├─ MentorBridgeController                       (runners/u7-bot) — мост `mentor`: «🛠️ Менторинг» и коды `mentor:*` → экран `dmg-ui` по адресу
        ├─ QuestionnaireController                      (runners/u7-bot) — реестр стори анкеты
-       ├─ PeerReviewBridgeController                   (runners/u7-bot) — мост `peer-review`: «💬 Отзывы» и коды `peer-review:*` → экран `dmg-ui` по адресу
-       └─ AppController                                (runners/u7-bot) — системные сценарии (/start, /help, сообщество)
+       └─ PeerReviewBridgeController                   (runners/u7-bot) — мост `peer-review`: коды `peer-review:*` → экран `dmg-ui` по адресу
 ```
 
 - **`BotController`** (`runners/u7-bot/src/legacy-ui`) — базовый класс. Общие механизмы: префиксация кнопок, диспетчеризация в сторис, `handleError`.
-- **`U7BotController`** (`runners/u7-bot/src/core/u7-bot-controller.ts`) — специализация для U7-бота: фиксирует `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller`, см. [bot-ui-story.md](./bot-ui-story.md) §2 п. 5), добавляет систему меню (`menuButtons`, `errorExitRows`), `uiApp`.
+- **`U7BotController`** (`runners/u7-bot/src/core/u7-bot-controller.ts`) — специализация для U7-бота: фиксирует `TAppMeta = U7BotAppMeta`, `TActor = U7BotActor` (`UserCaller`, см. [bot-ui-story.md](./bot-ui-story.md) §2 п. 5), добавляет кнопки выхода при ошибке (`errorExitRows`), `uiApp`.
 - **Доменный контроллер** (`QuestionnaireController`, последний на сторис старого механизма) — тонкий реестр: объявляет `name` и массив `stories`, делегирует всю логику в `U7BotUiStory`.
-- **`AppController`** (`runners/u7-bot/src/controllers/app/app-controller.ts`) — контроллер уровня приложения для сценариев, не привязанных к доменному модулю: кнопка «❓ Помощь», скрытая админ-команда `/log_level` (override `handleCommand`); сторис нет. Сообщество школы — экран на `dmg-ui` ([controller-to-dmg-ui.md](./controller-to-dmg-ui.md)). Системные коды `app:main-menu`/`app:help` перехватывает `U7BotUiApp.dispatch` — до контроллера они не доезжают.
+- Системные коды `app:main-menu`/`app:help` (кнопки анкеты и прошлых сообщений) перехватывает `U7BotUiApp.dispatch` и передаёт мосту `school` (`bridge:menu`) — меню беседы `dmg-ui`. `/start` и главное меню — беседа `dmg-ui` (модуль UI `home`).
 
 ---
 
@@ -33,7 +32,7 @@ BotController<TAppMeta, TActor>                        (legacy-ui, абстра�
 
 1. **Контроллер тонкий.** Доменный контроллер — только `name` + `stories`. Вся логика сценария — в `BotUiStory`.
 2. **Стори не знают имени контроллера.** Стори возвращают коды без префикса (`story:action`); контроллер на выходе добавляет префикс `name:` через `#prefixResponse`/`#prefixCode`. Сжатие/разжатие UUID — зона `BotTransport`, не стори и не контроллера.
-3. **Один контроллер = один модуль** (кроме `AppController` — уровень приложения).
+3. **Один контроллер = один модуль.**
 4. **Необработанные ошибки стори** перехватываются в `handleCallback`/`handleMessage` и идут в `handleError`.
 5. **Кросс-контроллерные коды.** Код с префиксом другого контроллера (`app:main-menu`) проходит префиксацию без изменений (`#prefixCode` видит, что первый сегмент — не стори текущего контроллера). Для кросс-контроллерных переходов используй реестр `Routes` (`runners/u7-bot/src/controllers/shared/routes.ts`) и готовые кнопки `buttons.mainMenu(text?)` (`runners/u7-bot/src/controllers/shared/buttons.ts`). `delegate.path` — всегда полный маршрут `controller:story:action:...`: стори пишет относительный путь через `this.cb`/`this.cbFor`, контроллер префиксует его в `#prefixResponse`.
 
@@ -61,11 +60,10 @@ reset(): void                  // сброс временного состоян
 | `handleCallback(data, actor, session)` | Снимает префикс стори, делегирует в стори, префиксирует коды ответа |
 | `handleMessage(update, actor, session)` | Делегирует стори по `session.dialog.path`; `null` — стори отказалась |
 | `handleCommand(update, actor, session)` | Pipe команд стори (активная первой): `pass`/`continue{notice}`/`stop{response}` |
-| `menuButtons(actor): Promise<MenuButton[]>` (U7) | Сбор кнопок главного меню от стори (параллельно), префиксация + сортировка по приоритету; упавшая проверка скрывает свою кнопку + warn |
 
 Диспетчеризация callback: ищет стори по префиксу `${story.name}:`. Если не найдено —
 экран «⚠️ Неизвестная команда» + warn-лог. Все сигнатуры принимают `BotSession`.
-`/start`, `/help`, `/cancel` и системные коды обрабатывает `U7BotUiApp` —
+`/help`, `/cancel` и системные коды `app:*` обрабатывает `U7BotUiApp` (`/start` — беседа `dmg-ui`) —
 контроллеров они не касаются.
 
 ---

@@ -2,7 +2,6 @@ import type { U7App } from '@u7-scl/assembly';
 import { getGlobalLogger } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
-import { AppController } from './controllers/app/app-controller';
 import { QuestionnaireController } from './controllers/questionnaire/controller';
 import { requestTrace } from './core/dispatch-uc';
 import type { U7BotActor, U7BotUiAppResolve } from './core/u7-bot-app-meta';
@@ -21,14 +20,6 @@ export type UiAppSource = Pick<
 export interface UiAppBundle {
   uiApp: U7BotUiApp;
   resolve: U7BotUiAppResolve;
-  appController: AppController;
-  schoolController: U7BotController;
-  streamController: U7BotController;
-  courseController: U7BotController;
-  learningController: U7BotController;
-  mentorController: U7BotController;
-  questionnaireController: QuestionnaireController;
-  peerReviewController: U7BotController;
 }
 
 /**
@@ -37,7 +28,6 @@ export interface UiAppBundle {
  */
 export interface CreateUiAppOptions {
   botAdminUuid: string;
-  adminTelegramIds?: number[];
   /** Контроллер `stream`: его тоже даёт мост перехода — старые коды ведут в беседу. */
   streamController: U7BotController;
   /** Контроллер `school`: его даёт мост перехода (общие с беседой передачи). */
@@ -53,7 +43,7 @@ export interface CreateUiAppOptions {
 }
 
 /**
- * Создаёт U7BotUiApp и все контроллеры, собирает resolve для init.
+ * Создаёт U7BotUiApp из готовых контроллеров, собирает resolve для init.
  *
  * Создание и init разделены: init (с передачей transport) выполняется
  * вызывающим кодом (main.ts) после создания BotTransport.
@@ -69,12 +59,8 @@ export async function createUiApp(
   const schoolController = options.schoolController;
   const courseController = options.courseController;
   const peerReviewController = options.peerReviewController;
-  // /log_level — `infra/log-level-command.ts` до диспетчера; у app-контроллера
-  // остаются сообщество школы и плумбинг `adminTelegramIds` до снятия старого меню.
-  const appController = new AppController();
 
   const uiApp = new U7BotUiApp([
-    appController,
     schoolController,
     streamController,
     courseController,
@@ -85,8 +71,8 @@ export async function createUiApp(
   ]);
 
   // resolve для каскадной инициализации UiApp → контроллеры → стори.
-  // actorResolver — `UserCaller` по telegramId; botAdminUuid — гост-регистрация
-  // на /start и роли сообщества от имени бота.
+  // actorResolver — `UserCaller` по telegramId; botAdminUuid — uuid админа
+  // бота, его субъект проверяется при сборке ниже.
   const adminTrace = Trace.fromRequest({ requestId: crypto.randomUUID() });
   const adminCaller = await app.callers.resolve(
     options.botAdminUuid,
@@ -112,19 +98,7 @@ export async function createUiApp(
     botAdminUuid: options.botAdminUuid,
     school: app.school,
     callers: app.callers,
-    adminTelegramIds: options.adminTelegramIds,
   };
 
-  return {
-    uiApp,
-    resolve,
-    appController,
-    schoolController,
-    streamController,
-    courseController,
-    learningController,
-    mentorController,
-    questionnaireController,
-    peerReviewController,
-  };
+  return { uiApp, resolve };
 }

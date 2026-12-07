@@ -114,7 +114,6 @@ if (
 const bridge = new TransitionBridge();
 const uiBundle = await createUiApp(app, {
   botAdminUuid: config.botAdminUuid,
-  adminTelegramIds: config.adminTelegramIds,
   schoolController: bridge.schoolController,
   streamController: bridge.streamController,
   courseController: bridge.courseController,

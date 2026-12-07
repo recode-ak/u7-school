@@ -1324,6 +1324,22 @@ describe('BotTransport — единый вход команд (ФР-4)', () => {
     expect(uiApp.handleCommand).toHaveBeenCalledTimes(1);
     expect(uiApp.handleMessage).not.toHaveBeenCalled();
   });
+
+  test('«/» и «/@bot» (не команда) — игнор: ни uiApp, ни Telegram, и через handleMessage тоже', async () => {
+    const api = makeMockBotApi();
+    const uiApp = makeUiApp();
+    const transport = new BotTransport(uiApp, api);
+
+    for (const text of ['/', '/@bot']) {
+      const ctx = makeCtx({ message: { text } as BotContext['message'] });
+      await transport.handleCommand(ctx);
+      await transport.handleMessage(ctx);
+    }
+
+    expect(uiApp.handleCommand).not.toHaveBeenCalled();
+    expect(uiApp.handleMessage).not.toHaveBeenCalled();
+    expect(callsOf(api.sendMessage).length).toBe(0);
+  });
 });
 
 describe('BotTransport — notify (проактив, И3)', () => {

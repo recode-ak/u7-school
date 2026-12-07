@@ -14,7 +14,6 @@ import {
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import type { OperationRecord } from 'dmg-core/app';
-import { AppController } from '../../src/controllers/app/app-controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
@@ -39,7 +38,6 @@ import {
  */
 
 const INSTANT_COURSE_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
 /** Story-зонд: один апдейт — два вызова UC модуля wish. */
 class TwoCallsStory extends U7BotUiStory {
@@ -99,10 +97,7 @@ describe('Бот: requestId из update_id (e2e)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('update-replay-e2e');
-    transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new ProbeController(),
-    ]);
+    transport = createTestBotTransport(app, [new ProbeController()]);
     guest = await app.userByTelegramId(1001);
   });
 

@@ -17,7 +17,6 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import type { WishStatus } from '@u7-scl/domain/wish/testing';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { AppController } from '../../src/controllers/app/app-controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
 import { Routes } from '../../src/controllers/shared/routes';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
@@ -41,7 +40,6 @@ import { createTestBotTransport } from '../helpers/test-bot-transport';
 
 // Фикстурный курс с опасным названием и малым пулом анкеты (3 вопроса)
 const QUESTIONNAIRE_COURSE_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
-const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
 describe('Wish: анкетная ветка (e2e)', () => {
   let app: TestApp;
@@ -54,12 +52,8 @@ describe('Wish: анкетная ветка (e2e)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('wish-questionnaire-e2e');
-    const appController = new AppController(SCHOOL_GROUP_URL);
     const questionnaireController = new QuestionnaireController();
-    transport = createTestBotTransport(app, [
-      appController,
-      questionnaireController,
-    ]);
+    transport = createTestBotTransport(app, [questionnaireController]);
     guest = await app.userByTelegramId(1001);
     candidate = await app.userByTelegramId(1002);
     student = await app.userByTelegramId(1003);

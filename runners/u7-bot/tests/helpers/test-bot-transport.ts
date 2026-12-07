@@ -12,14 +12,15 @@ import { U7BotUiApp } from '../../src/core/ui-app';
 import { BotTransport } from '../../src/infra/bot-transport';
 import type {
   BotSession,
+  CommandUpdate,
   DialogResponse,
   DialogState,
   KeyboardDescription,
 } from '../../src/legacy-ui';
+import { mdRaw } from '../../src/shared/markdown';
 import type { TestApp } from './test-app';
-import { waitUntil } from './wait-until';
 
-/** Администратор мира `core-education` (tg 1005) — от его имени бот регистрирует гостей. */
+/** Администратор мира `core-education` (tg 1005) — uuid админа бота, проверяется при сборке uiApp. */
 const WORLD_ADMIN_UUID = '55555555-5555-5555-5555-555555555555';
 
 // ── Записи вызовов мок-Api ──
@@ -44,29 +45,6 @@ export interface CallbackAnswer {
   text?: string;
 }
 
-/** Методы мок-Api, у которых можно запросить сбой (`failNext`). */
-export type FailableApiMethod =
-  | 'sendMessage'
-  | 'editMessageText'
-  | 'banChatMember'
-  | 'unbanChatMember';
-
-/** Статус участника чата для `chatMember`/`myChatMember`. */
-export type ChatMemberStatus =
-  | 'creator'
-  | 'administrator'
-  | 'member'
-  | 'restricted'
-  | 'left'
-  | 'kicked';
-
-interface TgUser {
-  id: number;
-  first_name: string;
-  last_name?: string;
-  username?: string;
-}
-
 interface RawReplyMarkup {
   inline_keyboard: Array<
     Array<{ text: string; callback_data?: string; url?: string }>
@@ -86,28 +64,8 @@ export class RecordingBotApi {
   readonly sentMessages: SentMessage[] = [];
   readonly editedMessages: EditedMessage[] = [];
   #nextMessageId = 1;
-  readonly #failures = new Map<FailableApiMethod, Error[]>();
-
-  /**
-   * Следующий вызов `method` бросит `error` (одноразово; вызовы можно
-   * поставить в очередь). Неудавшийся вызов в записи не попадает.
-   */
-  failNext(
-    method: FailableApiMethod,
-    error: Error = new Error(`RecordingBotApi: сбой ${method}`),
-  ): void {
-    const queue = this.#failures.get(method) ?? [];
-    queue.push(error);
-    this.#failures.set(method, queue);
-  }
-
-  #throwIfFailing(method: FailableApiMethod): void {
-    const error = this.#failures.get(method)?.shift();
-    if (error) throw error;
-  }
 
   reset(): void {
-    this.#failures.clear();
     this.sentMessages.length = 0;
     this.editedMessages.length = 0;
     this.#nextMessageId = 1;
@@ -118,7 +76,6 @@ export class RecordingBotApi {
     text: string,
     other?: { reply_markup?: RawReplyMarkup; parse_mode?: 'MarkdownV2' },
   ): Promise<{ message_id: number }> {
-    this.#throwIfFailing('sendMessage');
     const messageId = this.#nextMessageId++;
     this.sentMessages.push({
       telegramId,
@@ -135,7 +92,6 @@ export class RecordingBotApi {
     text: string,
     other?: { reply_markup?: RawReplyMarkup; parse_mode?: 'MarkdownV2' },
   ): Promise<{ message_id: number }> {
-    this.#throwIfFailing('editMessageText');
     this.editedMessages.push({
       telegramId,
       messageId,
@@ -151,7 +107,6 @@ export class RecordingBotApi {
     _telegramId: number,
     _other?: { until_date?: number },
   ): Promise<true> {
-    this.#throwIfFailing('banChatMember');
     return true;
   }
 
@@ -159,7 +114,6 @@ export class RecordingBotApi {
     _chatId: string | number,
     _telegramId: number,
   ): Promise<true> {
-    this.#throwIfFailing('unbanChatMember');
     return true;
   }
 
@@ -178,14 +132,52 @@ export class RecordingBotApi {
   }
 }
 
+/** Кнопка экрана-заглушки `/start` стенда (код — «сырой», без штампа). */
+interface StandStartButton {
+  text: string;
+  code: string;
+}
+
+/** Единственная инертная кнопка: нужна, чтобы у экрана был штамп `:~seq36`. */
+const DEFAULT_START_BUTTONS: StandStartButton[] = [
+  { text: 'Стенд', code: 'stand:noop:open' },
+];
+
 /**
- * Тестовый подкласс U7BotUiApp: открывает сбор menuButtons (в проде меню
- * собирается только внутри welcome/short/help-экранов). Прод-API не
- * расширяет — метод открывается protected-членом подкласса.
+ * uiApp тестового стенда: `/start` — открывалка экрана — reopen диалога
+ * `app/menu` и экран «стенд» с кнопками `startButtons`. Заглушка нужна, пока
+ * `press`/`pressRaw` требуют открытый экран со штампом; в проде `/start`
+ * обслуживает беседа `dmg-ui`.
  */
-class ExposedMenuUiApp extends U7BotUiApp {
-  collectMainMenu(actor: U7BotActor) {
-    return this.collectMenuButtons(actor);
+class StandUiApp extends U7BotUiApp {
+  readonly #startButtons: StandStartButton[];
+
+  constructor(
+    controllers: U7BotController[],
+    startButtons: StandStartButton[] = DEFAULT_START_BUTTONS,
+  ) {
+    super(controllers);
+    this.#startButtons = startButtons;
+  }
+
+  override async handleCommand(
+    update: CommandUpdate,
+    tgId: number,
+    session: BotSession,
+  ): Promise<DialogResponse | null> {
+    if (update.command !== 'start') {
+      return super.handleCommand(update, tgId, session);
+    }
+    this.enterDialog(session, tgId, this.menuPath, 'reopen');
+    return {
+      screen: {
+        text: mdRaw('Стенд'),
+        keyboard: {
+          rows: this.#startButtons.map((b) => [{ ...b }]),
+          isMultiple: false,
+        },
+      },
+    };
   }
 }
 
@@ -201,7 +193,7 @@ class ExposedMenuUiApp extends U7BotUiApp {
  */
 export class TestBotTransport {
   readonly api = new RecordingBotApi();
-  readonly uiApp: ExposedMenuUiApp;
+  readonly uiApp: StandUiApp;
   readonly transport: BotTransport;
   /** Ответы на нажатия (`answerCallbackQuery`) — alert-ы и подтверждения. */
   readonly answers: CallbackAnswer[] = [];
@@ -227,11 +219,11 @@ export class TestBotTransport {
       eventBus?: U7BotUiAppResolve['eventBus'];
       /** Резолвер `Caller` приложения — субъект команд DMG из stories (`dispatchUc`). */
       callers?: U7BotUiAppResolve['callers'];
-      /** Админ бота: от его имени регистрируются гости (по умолчанию — админ мира). */
-      botAdminUuid?: string;
+      /** Кнопки экрана `/start` стенда (по умолчанию — одна инертная). */
+      startButtons?: StandStartButton[];
     } = {},
   ) {
-    this.uiApp = new ExposedMenuUiApp(controllers);
+    this.uiApp = new StandUiApp(controllers, opts.startButtons);
     this.transport = new BotTransport(this.uiApp, this.api as unknown as Api);
     this.uiApp.init(
       {
@@ -240,7 +232,7 @@ export class TestBotTransport {
         eventBus: opts.eventBus ?? new InProcEventBus(new ConsoleLogger()),
         actorResolver,
         appApi: apiApp,
-        botAdminUuid: opts.botAdminUuid ?? WORLD_ADMIN_UUID,
+        botAdminUuid: WORLD_ADMIN_UUID,
         school: TEST_SCHOOL,
         callers: opts.callers ?? {
           resolve: async () => {
@@ -255,15 +247,10 @@ export class TestBotTransport {
     this.#captureResponses();
   }
 
-  /** Сбрасывает записи Api, ответы на нажатия и заданные сбои (изоляция тестов). */
+  /** Сбрасывает записи Api и ответы на нажатия (изоляция тестов). */
   reset(): void {
     this.api.reset();
     this.answers.length = 0;
-  }
-
-  /** Тексты alert-ов (`answerCallbackQuery` с текстом), по порядку. */
-  get alerts(): string[] {
-    return this.answers.flatMap((a) => (a.text ? [a.text] : []));
   }
 
   // ── Доступ к сессиям (e2e: ассерты диалога, эмуляция рестарта) ──
@@ -325,23 +312,11 @@ export class TestBotTransport {
     } as unknown as BotContext;
   }
 
-  // ── Меню ──
-
-  /** menuButtons актора (приоритеты, kind, action) — сбор реального uiApp. */
-  collectMainMenu(actor: U7BotActor) {
-    return this.uiApp.collectMainMenu(actor);
-  }
-
   // ── Обработчики (маршруты main.ts) ──
 
-  /** /start — команда (в бою: transport.handleCommand, конверт парсится). */
+  /** /start — команда: заглушка стенда открывает экран (`StandUiApp`). */
   async handleStart(ctx: BotContext): Promise<DialogResponse> {
     return this.#command(ctx, '/start');
-  }
-
-  /** /help — команда. */
-  async handleHelp(ctx: BotContext): Promise<DialogResponse> {
-    return this.#command(ctx, '/help');
   }
 
   /** /cancel — команда. */
@@ -368,63 +343,6 @@ export class TestBotTransport {
     return this.#run(ctx, () => this.transport.handleMessage(ctx));
   }
 
-  // ── Граничные случаи транспорта (F-03) ──
-
-  /**
-   * Нажатие до /start: сессия сброшена, диалога нет — транспорт отвечает
-   * alert-ом «Наберите /start» и до uiApp не доходит.
-   */
-  async pressWithoutDialog(
-    tgId: number,
-    callbackData: string,
-  ): Promise<DialogResponse> {
-    this.dropSession(tgId);
-    return this.handleCallback(this.makeBotContext(tgId, { callbackData }));
-  }
-
-  /**
-   * Кнопка с shortId, которого нет в мапе (из прошлой жизни сервиса), при
-   * живом диалоге: штамп актуальный, поэтому срабатывает именно разжатие.
-   * Диалог должен быть открыт (`/start`).
-   */
-  async pressUnknownShortId(
-    tgId: number,
-    action: string,
-  ): Promise<DialogResponse> {
-    const callbackData = `${action}:~deadbeef:${currentStamp(this, tgId)}`;
-    return this.handleCallback(this.makeBotContext(tgId, { callbackData }));
-  }
-
-  /** Дубль-тап: одна кнопка нажата дважды подряд (второй — со старым штампом). */
-  async doubleTap(
-    tgId: number,
-    code: string,
-  ): Promise<[DialogResponse, DialogResponse]> {
-    const first = await this.handleCallback(
-      this.makeBotContext(tgId, { callbackData: code }),
-    );
-    const second = await this.handleCallback(
-      this.makeBotContext(tgId, { callbackData: code }),
-    );
-    return [first, second];
-  }
-
-  /**
-   * `count` апдейтов с одним кодом без `await` между ними (гонка в очереди
-   * чата). Ответы — в порядке доставки.
-   */
-  async pressConcurrently(
-    tgId: number,
-    code: string,
-    count = 2,
-  ): Promise<DialogResponse[]> {
-    return Promise.all(
-      Array.from({ length: count }, () =>
-        this.handleCallback(this.makeBotContext(tgId, { callbackData: code })),
-      ),
-    );
-  }
-
   /** Нажатие кнопки с последнего экрана по фрагменту текста (код — из клавиатуры). */
   async press(tgId: number, textContains: string): Promise<DialogResponse> {
     return this.handleCallback(
@@ -443,68 +361,9 @@ export class TestBotTransport {
     );
   }
 
-  /**
-   * Ждёт проактивное сообщение адресату (опрос `api.sentMessages`, 20 мс);
-   * `contains` — фрагмент текста. Не найдено за таймаут — `undefined`.
-   */
-  async waitForMessage(
-    tgId: number,
-    opts: { contains?: string; timeoutMs?: number } = {},
-  ): Promise<string | undefined> {
-    const find = () =>
-      this.api.sentMessages.find(
-        (m) =>
-          m.telegramId === tgId &&
-          (opts.contains === undefined || m.text.includes(opts.contains)),
-      );
-    await waitUntil(() => find() !== undefined, opts.timeoutMs ?? 3000);
-    return find()?.text;
-  }
-
   /** Текст без «/» (ввод в ожидающий диалог или подсказка). */
   async sendText(tgId: number, text: string): Promise<DialogResponse> {
     return this.handleMessage(this.makeBotContext(tgId, { text }));
-  }
-
-  // ── События групп (F-02): через обработчики транспорта, как в main.ts ──
-
-  /** Апдейт `chat_member`: идёт в `transport.handleChatMember`. */
-  async chatMember(opts: {
-    chatId: number | string;
-    user: TgUser;
-    oldStatus: ChatMemberStatus;
-    newStatus: ChatMemberStatus;
-  }): Promise<void> {
-    const ctx = {
-      chatMember: {
-        chat: { id: opts.chatId, type: 'supergroup' },
-        from: opts.user,
-        old_chat_member: { status: opts.oldStatus, user: opts.user },
-        new_chat_member: { status: opts.newStatus, user: opts.user },
-      },
-      update: { update_id: ++this.#updateSeq },
-    } as unknown as BotContext;
-    await this.transport.handleChatMember(ctx);
-  }
-
-  /** Апдейт `my_chat_member` (статус бота): идёт в `transport.handleMyChatMember`. */
-  async myChatMember(opts: {
-    chatId: number | string;
-    from?: TgUser;
-    oldStatus: ChatMemberStatus;
-    newStatus: ChatMemberStatus;
-  }): Promise<void> {
-    const bot: TgUser = { id: 1, first_name: 'bot' };
-    const ctx = {
-      myChatMember: {
-        chat: { id: opts.chatId, type: 'supergroup' },
-        ...(opts.from ? { from: opts.from } : {}),
-        old_chat_member: { status: opts.oldStatus, user: bot },
-        new_chat_member: { status: opts.newStatus, user: bot },
-      },
-      update: { update_id: ++this.#updateSeq },
-    } as unknown as BotContext;
-    await this.transport.handleMyChatMember(ctx);
   }
 
   /** update_id последнего апдейта (`tg:<update_id>` — его correlationId). */
@@ -597,6 +456,7 @@ export class TestBotTransport {
 export function createTestBotTransport(
   app: TestApp,
   controllers: U7BotController[],
+  opts: { startButtons?: StandStartButton[] } = {},
 ): TestBotTransport {
   return new TestBotTransport(
     app.apiApp,
@@ -605,6 +465,7 @@ export function createTestBotTransport(
     {
       eventBus: app.eventBus,
       callers: app.callers,
+      ...(opts.startButtons ? { startButtons: opts.startButtons } : {}),
     },
   );
 }

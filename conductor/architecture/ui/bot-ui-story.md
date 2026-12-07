@@ -146,7 +146,7 @@ Wizard (пошаговый ввод) — конечный автомат на `a
 - **Без вызовов API** (например, `menuButtons`) — `init()` не нужен.
 - **MarkdownV2:** `assertDialogResponseMarkdownSafe(response)` после каждого `handle*`.
 
-Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/questionnaire/stories/fill.dialog.test.ts`, `runners/u7-bot/src/controllers/app/app-controller.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
+Живые образцы тестов на новом контракте: `runners/u7-bot/src/controllers/questionnaire/stories/fill.dialog.test.ts`; базовые сценарии (awaitInput/release, delegate, /help, /cancel) — `runners/u7-bot/src/legacy-ui/bot/ui-app.test.ts`.
 
 ---
 

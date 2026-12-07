@@ -22,7 +22,6 @@ import {
 import { type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
-import { AppController } from '../../src/controllers/app/app-controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { envelopeOf } from '../helpers/envelope-of';
@@ -37,8 +36,10 @@ import {
   createTestBotTransport,
   screensNewFirst,
 } from '../helpers/test-bot-transport';
+import { waitUntil } from '../helpers/wait-until';
 import {
   WAITING_INPUT_BUTTON,
+  WAITING_INPUT_CODE,
   WAITING_INPUT_SCREEN,
   WaitingInputController,
 } from '../helpers/waiting-input.story';
@@ -55,7 +56,6 @@ import {
  */
 
 const QUESTIONNAIRE_COURSE_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
-const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
 describe('Questionnaire UX (e2e)', () => {
   let app: TestApp;
@@ -66,11 +66,15 @@ describe('Questionnaire UX (e2e)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('questionnaire-ux-e2e');
-    transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new QuestionnaireController(),
-      new WaitingInputController(),
-    ]);
+    transport = createTestBotTransport(
+      app,
+      [new QuestionnaireController(), new WaitingInputController()],
+      {
+        startButtons: [
+          { text: WAITING_INPUT_BUTTON, code: WAITING_INPUT_CODE },
+        ],
+      },
+    );
     fillMentor = await app.userByTelegramId(1004);
   });
 
@@ -323,10 +327,7 @@ describe('E2E анкеты: состояния и отказы (F-31)', () => {
 
   beforeAll(async () => {
     app = await createTestApp('questionnaire-ux-gaps-e2e');
-    transport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new QuestionnaireController(),
-    ]);
+    transport = createTestBotTransport(app, [new QuestionnaireController()]);
     marina = await app.userByTelegramId(MARINA_TG);
     oleg = await app.userByTelegramId(OLEG_TG);
   });
@@ -389,8 +390,26 @@ describe('E2E анкеты: состояния и отказы (F-31)', () => {
   const sendText = (tgId: number, text: string) =>
     transport.handleMessage(ctx(tgId, { text }));
 
-  /** Настоящий `startQuestionnaire` — анкета сразу в работе, с первого вопроса. */
+  const invitesCount = () =>
+    transport.api.sentMessages.filter((m) =>
+      m.text.includes('Для вас подготовлена анкета'),
+    ).length;
+
+  /**
+   * Настоящий `startQuestionnaire` — анкета сразу в работе, с первого вопроса.
+   * Ждёт проактивное приглашение: оно приходит по событию асинхронно и иначе
+   * может лечь поверх экрана, который тест открыл следом (`/start` стенда мгновенный).
+   */
   async function createStandard(
+    ownerInfo: Record<string, unknown>,
+  ): Promise<void> {
+    const invitesBefore = invitesCount();
+    await dispatchStandard(ownerInfo);
+    await waitUntil(() => invitesCount() > invitesBefore);
+    expect(invitesCount()).toBeGreaterThan(invitesBefore);
+  }
+
+  async function dispatchStandard(
     ownerInfo: Record<string, unknown>,
   ): Promise<void> {
     expectOk(

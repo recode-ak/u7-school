@@ -67,7 +67,7 @@ type ParsedMember = v.InferOutput<typeof MemberSchema>;
  * (`my_chat_member`) в группу сообщества; бот-участник не регистрируется.
  * Сырой апдейт разбирается схемой, типам транспорта класс не верит.
  * Не бросает: отказ или сбой — запись без данных человека. Единственная копия
- * правил регистрации: прежняя в `ensure-registered.ts` недостижима.
+ * правил регистрации гостя.
  */
 export class TelegramGuests {
   constructor(private readonly spec: TelegramGuestsSpec) {}

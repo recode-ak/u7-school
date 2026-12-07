@@ -7,10 +7,7 @@ import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { TelegramGuests } from './telegram-guests';
 
 // Регистрация гостя до приёма апдейта: личный чат, не бот, от имени
-// бота-админа. Единственная копия правил регистрации (прежняя —
-// `ensure-registered.ts` — недостижима: апдейты личного чата дошли бы до неё
-// только через старый механизм, а `/start` теперь всегда у беседы); её тест
-// `ensure-registered.test.ts` уйдёт вместе с файлом.
+// бота-админа. Единственная копия правил регистрации гостя.
 
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 const NEWCOMER = 424_242;

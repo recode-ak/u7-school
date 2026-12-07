@@ -66,15 +66,14 @@ function makeSource(opts: { unresolvable?: string[] } = {}) {
 }
 
 describe('createUiApp — контроллер school (мост)', () => {
-  test('собирает UiAppBundle с schoolController и school в resolve', async () => {
+  test('UiAppBundle — только { uiApp, resolve }; school и callers в resolve', async () => {
     const { source } = makeSource();
     const uiBundle = await createUiApp(source, {
       botAdminUuid: BOT_ADMIN_UUID,
       ...bridgeControllers(),
     });
 
-    expect(uiBundle.schoolController).toBeDefined();
-    expect(uiBundle.schoolController.name).toBe('school');
+    expect(Object.keys(uiBundle).sort()).toEqual(['resolve', 'uiApp']);
     expect(uiBundle.resolve.school).toEqual(TEST_SCHOOL);
     expect(uiBundle.resolve.callers).toBe(source.callers);
   });
@@ -139,7 +138,7 @@ describe('createUiApp — мост-контроллеры', () => {
     protected override readonly stories: U7BotUiStory[] = [];
   }
 
-  test('переданный schoolController стоит в сборке и в uiApp', async () => {
+  test('переданный schoolController стоит в uiApp', async () => {
     const { source } = makeSource();
     const stub = new StubSchoolSlot();
 
@@ -149,11 +148,10 @@ describe('createUiApp — мост-контроллеры', () => {
       schoolController: stub,
     });
 
-    expect(bundle.schoolController).toBe(stub);
     expect(bundle.uiApp.getController('school')).toBe(stub);
   });
 
-  test('переданный peerReviewController стоит в сборке и в uiApp под именем peer-review', async () => {
+  test('переданный peerReviewController стоит в uiApp под именем peer-review', async () => {
     const { source } = makeSource();
     const bridge = new TransitionBridge();
 
@@ -167,13 +165,12 @@ describe('createUiApp — мост-контроллеры', () => {
       mentorController: bridge.mentorController,
     });
 
-    expect(bundle.peerReviewController).toBe(bridge.peerReviewController);
     expect(bundle.uiApp.getController('peer-review')).toBe(
       bridge.peerReviewController,
     );
   });
 
-  test('переданный streamController стоит в сборке', async () => {
+  test('переданный streamController стоит в uiApp под именем stream', async () => {
     const { source } = makeSource();
     const bridge = new TransitionBridge();
 
@@ -183,10 +180,10 @@ describe('createUiApp — мост-контроллеры', () => {
       streamController: bridge.streamController,
     });
 
-    expect(bundle.streamController).toBe(bridge.streamController);
+    expect(bundle.uiApp.getController('stream')).toBe(bridge.streamController);
   });
 
-  test('переданный learningController стоит в сборке и в uiApp под именем learning', async () => {
+  test('переданный learningController стоит в uiApp под именем learning', async () => {
     const { source } = makeSource();
     const bridge = new TransitionBridge();
 
@@ -196,13 +193,12 @@ describe('createUiApp — мост-контроллеры', () => {
       learningController: bridge.learningController,
     });
 
-    expect(bundle.learningController).toBe(bridge.learningController);
     expect(bundle.uiApp.getController('learning')).toBe(
       bridge.learningController,
     );
   });
 
-  test('переданный mentorController стоит в сборке и в uiApp под именем mentor', async () => {
+  test('переданный mentorController стоит в uiApp под именем mentor', async () => {
     const { source } = makeSource();
     const bridge = new TransitionBridge();
 
@@ -212,11 +208,10 @@ describe('createUiApp — мост-контроллеры', () => {
       mentorController: bridge.mentorController,
     });
 
-    expect(bundle.mentorController).toBe(bridge.mentorController);
     expect(bundle.uiApp.getController('mentor')).toBe(bridge.mentorController);
   });
 
-  test('порядок контроллеров uiApp: app, school, stream, course, learning, mentor, questionnaire, peer-review', async () => {
+  test('порядок контроллеров uiApp: school, stream, course, learning, mentor, questionnaire, peer-review', async () => {
     const { source } = makeSource();
 
     const { uiApp } = await createUiApp(source, {
@@ -229,7 +224,6 @@ describe('createUiApp — мост-контроллеры', () => {
       uiApp as unknown as { controllers: Map<string, unknown> }
     ).controllers;
     expect([...registered.keys()]).toEqual([
-      'app',
       'school',
       'stream',
       'course',

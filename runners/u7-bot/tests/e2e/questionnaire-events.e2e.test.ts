@@ -21,7 +21,6 @@ import {
 import { type AnyEventDef, type OperationRef, SystemCaller } from 'dmg-core';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import * as v from 'valibot';
-import { AppController } from '../../src/controllers/app/app-controller';
 import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { userActor } from '../../src/core/user-actor.test-kit';
@@ -332,10 +331,9 @@ interface SweepStand {
  */
 async function createSweepStand(tag: string): Promise<SweepStand> {
   const app = await createTestApp(tag, CORE_EDUCATION_WORLD, { clock: {} });
-  // AppController — чтобы после /start был экран с кнопкой (штамп для
-  // прямого вызова стори), анкета — чтобы пришёл приглашённый диалог
+  // /start стенда открывает экран с кнопкой (штамп для прямого вызова
+  // стори), анкета — чтобы пришёл приглашённый диалог
   const transport = createTestBotTransport(app, [
-    new AppController('https://t.me/u7_school_group'),
     new QuestionnaireController(),
   ]);
   const marina = await app.userByTelegramId(SWEEP_MARINA_TG);

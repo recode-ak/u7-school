@@ -1,7 +1,6 @@
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
-import type { MenuButton } from '../../src/core/u7-menu';
 import type {
   BotSession,
   DialogResponse,
@@ -9,8 +8,11 @@ import type {
 } from '../../src/legacy-ui';
 import { md } from '../../src/shared/markdown';
 
-/** Кнопка входа в тестовую сторис (главное меню). */
+/** Кнопка входа в тестовую сторис: параметр `startButtons` стенда. */
 export const WAITING_INPUT_BUTTON = '🧪 Ожидание ввода';
+
+/** Сырой код кнопки входа (`<контроллер>:<стори>:<действие>`). */
+export const WAITING_INPUT_CODE = 'waiting-input:input:start';
 
 /** Экран, на котором сторис держит текстовый ввод. */
 export const WAITING_INPUT_SCREEN = '🧪 Тестовое ожидание ввода';
@@ -43,17 +45,6 @@ export class WaitingInputStory extends U7BotUiStory {
     _session: BotSession,
   ): Promise<DialogResponse> {
     return this.screen(md`${WAITING_INPUT_SCREEN}: принято`);
-  }
-
-  override async menuButtons(_actor: U7BotActor): Promise<MenuButton[]> {
-    return [
-      {
-        kind: 'callback',
-        text: WAITING_INPUT_BUTTON,
-        action: this.cb('start'),
-        priority: 90,
-      },
-    ];
   }
 }
 

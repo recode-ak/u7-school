@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { setGlobalLogger, TEST_SCHOOL } from '@u7-scl/assembly';
-import { AppController } from '../controllers/app/app-controller';
 import {
   assertDialogResponseMarkdownSafe,
   type BotSession,
@@ -9,17 +8,15 @@ import {
   type DialogResponse,
 } from '../legacy-ui';
 import { APP_CODES } from '../shared/app-codes';
-import { type MdText, md } from '../shared/markdown';
+import { md } from '../shared/markdown';
 import { mockLogger } from './logger.test-kit';
 import type { U7BotActor } from './u7-bot-app-meta';
 import { U7BotController } from './u7-bot-controller';
 import { U7BotUiStory } from './u7-bot-ui-story';
-import type { MenuButton } from './u7-menu';
 import { U7BotUiApp } from './ui-app';
 import { userActor } from './user-actor.test-kit';
-import { BOT_ADMIN_UUID, userApiMock, userView } from './user-api.test-kit';
 
-const SCHOOL_URL = 'https://t.me/u7_school_group';
+const BOT_ADMIN_UUID = '99999999-9999-4999-8999-999999999999';
 
 const actor = userActor({
   uuid: '11111111-1111-4111-8111-111111111111',
@@ -28,18 +25,8 @@ const actor = userActor({
   roles: ['GUEST'],
 });
 
-function makeCommand(
-  command: string,
-  args = '',
-  extra: { telegramId?: number; name?: string } = {},
-): CommandUpdate {
-  return {
-    type: 'command',
-    command,
-    args,
-    telegramId: extra.telegramId ?? 123,
-    ...(extra.name ? { name: extra.name } : {}),
-  };
+function makeCommand(command: string, args = ''): CommandUpdate {
+  return { type: 'command', command, args, telegramId: 123 };
 }
 
 /** Контроллер-шпион: настраиваемая реакция в pipe. */
@@ -59,29 +46,6 @@ class SpyController extends U7BotController {
   }
 }
 
-/** Стори с настраиваемой контекстной справкой (для /help). */
-class HelpStory extends U7BotUiStory {
-  readonly name = 'fill';
-  help: MdText | null = null;
-
-  override handleCallback(): Promise<DialogResponse> {
-    throw new Error('Не используется');
-  }
-  override async contextHelp(): Promise<MdText | null> {
-    return this.help;
-  }
-}
-
-/** Контроллер с одной стори (dialog.path = questionnaire/fill). */
-class HelpController extends U7BotController {
-  readonly name = 'questionnaire';
-
-  constructor(story: U7BotUiStory) {
-    super();
-    this.stories.push(story);
-  }
-}
-
 /**
  * Мост-контроллер `school` на подставе: принимает код, как принимает
  * `SchoolBridgeController`. Код `bridge:menu` — передача собеседника меню беседы
@@ -97,114 +61,37 @@ class SchoolStub extends U7BotController {
   }
 }
 
-function makeUiApp(
-  opts: {
-    adminTelegramIds?: number[];
-    /** Модуль `user` на моках; по умолчанию пользователь уже есть. */
-    userApi?: ReturnType<typeof userApiMock>;
-    spy?: SpyController;
-    extra?: U7BotController[];
-  } = {},
+/** Оболочка на подставах: зависимости, которых команды и кнопки не читают, — пустые. */
+function initUiApp(
+  uiApp: U7BotUiApp,
+  actorResolver: () => Promise<U7BotActor | null>,
 ): U7BotUiApp {
-  const controllers: U7BotController[] = [
-    new AppController(SCHOOL_URL, opts.adminTelegramIds ?? []),
-  ];
-  if (opts.spy) controllers.push(opts.spy);
-  if (opts.extra) controllers.push(...opts.extra);
-  const uiApp = new U7BotUiApp(controllers);
-  const userApi = opts.userApi ?? userApiMock({ lookup: userView() });
   uiApp.init({
-    eventBus: { subscribe: () => () => {} } as never,
-    actorResolver: async () => actor,
-    appApi: userApi.appApi,
-    callers: userApi.callers,
+    eventBus: { subscribe: () => () => {} },
+    actorResolver,
+    appApi: {},
+    callers: {},
     botAdminUuid: BOT_ADMIN_UUID,
     school: TEST_SCHOOL,
-    adminTelegramIds: opts.adminTelegramIds,
   } as never);
   return uiApp;
 }
 
-// ── /start: напрямую в uiApp, без pipe (ФР-4) ──
-
-describe('U7BotUiApp — /start', () => {
-  test('гость регистрируется, диалог reopen меню seq++, welcome из menuButtons', async () => {
-    setGlobalLogger(mockLogger());
-    const api = userApiMock();
-    const spy = new SpyController();
-    const uiApp = makeUiApp({ userApi: api, spy });
-    const session = { dialog: { path: 'zz/old', seq: 4 } } as BotSession;
-
-    const response = await uiApp.handleCommand(
-      makeCommand('start', '', { telegramId: 777, name: 'Анна' }),
-      777,
-      session,
-    );
-
-    // состав и субъекты команд регистрации — в ensure-registered.test.ts
-    expect(api.commands().map((c) => c.uc)).toContain('registerGuest');
-
-    // welcome-экран: приветствие + клавиатура menuButtons
-    expect(String(response?.screen?.text)).toContain('Привет');
-    expect(String(response?.screen?.text)).toContain('u7 schools');
-    const codes = response?.screen?.keyboard?.rows.flatMap((r) =>
-      r.map((b) => [b.code, b.url]),
-    );
-    expect(codes).toContainEqual(['app:help', undefined]);
-    // reopen: seq++ даже с чужого пути
-    expect(session.dialog?.path).toBe('app/menu');
-    expect(session.dialog?.seq).toBe(5);
-    // pipe не задействуется: контроллеры не опрашиваются
-    expect(spy.commandCalls).toBe(0);
-  });
-
-  test('знакомый пользователь → регистрация не вызывается', async () => {
-    setGlobalLogger(mockLogger());
-    const api = userApiMock({ lookup: userView({ telegramId: 123 }) });
-    const uiApp = makeUiApp({ userApi: api });
-
-    await uiApp.handleCommand(makeCommand('start'), 123, {} as BotSession);
-
-    expect(api.commands().map((c) => c.uc)).toEqual(['getUserByTelegramId']);
-  });
-
-  test('первый /start при закрытом диалоге → меню с seq=1', async () => {
-    setGlobalLogger(mockLogger());
-    const uiApp = makeUiApp();
-    const session = {} as BotSession;
-
-    await uiApp.handleCommand(makeCommand('start'), 123, session);
-
-    expect(session.dialog?.path).toBe('app/menu');
-    expect(session.dialog?.seq).toBe(1);
-  });
-
-  test('повторный /start — reopen: seq++ даже «меню → меню»', async () => {
-    setGlobalLogger(mockLogger());
-    const uiApp = makeUiApp();
-    const session = { dialog: { path: 'app/menu', seq: 5 } } as BotSession;
-
-    await uiApp.handleCommand(makeCommand('start'), 123, session);
-
-    expect(session.dialog?.seq).toBe(6);
-  });
-});
+function makeUiApp(
+  opts: { spy?: SpyController; extra?: U7BotController[] } = {},
+): U7BotUiApp {
+  const controllers: U7BotController[] = [];
+  if (opts.spy) controllers.push(opts.spy);
+  if (opts.extra) controllers.push(...opts.extra);
+  return initUiApp(new U7BotUiApp(controllers), async () => actor);
+}
 
 // ── дефолты u7 после пустого pipe ──
 
 describe('U7BotUiApp — дефолты команд', () => {
-  test('/help при пустом pipe → общий help: инструкция + описания menuButtons', async () => {
+  test('/help → общий справочник без хвоста «Вот что я умею», диалог не тронут (в том числе закрытый)', async () => {
     setGlobalLogger(mockLogger());
-    const dummy = new MenuController('dummy', async () => [
-      {
-        kind: 'callback',
-        text: 'Тест',
-        action: 'test:act',
-        priority: 10,
-        description: 'Тестовая кнопка — для проверки справки',
-      },
-    ]);
-    const uiApp = makeUiApp({ extra: [dummy] });
+    const uiApp = makeUiApp();
     const session = { dialog: { path: 'app/menu', seq: 2 } } as BotSession;
 
     const response = await uiApp.handleCommand(
@@ -214,36 +101,19 @@ describe('U7BotUiApp — дефолты команд', () => {
     );
 
     expect(String(response?.notify?.text)).toContain('Как со мной работать');
-    // описание кнопки — из menuButtons
-    expect(String(response?.notify?.text)).toContain('Тестовая кнопка');
-    expect(response?.screen).toBeUndefined();
-    // диалог не тронут
-    expect(session.dialog?.seq).toBe(2);
-  });
-
-  test('/help без описаний кнопок — справка без хвоста «Вот что я умею»', async () => {
-    setGlobalLogger(mockLogger());
-    const uiApp = makeUiApp();
-
-    const response = await uiApp.handleCommand(makeCommand('help'), 123, {
-      dialog: { path: 'app/menu', seq: 2 },
-    } as BotSession);
-
-    expect(String(response?.notify?.text)).toContain('Как со мной работать');
     expect(String(response?.notify?.text)).not.toContain('Вот что я умею');
-  });
+    expect(response?.screen).toBeUndefined();
+    expect(session.dialog?.seq).toBe(2);
 
-  test('/help при закрытом диалоге → общий help (без фиктивной сессии)', async () => {
-    setGlobalLogger(mockLogger());
-    const uiApp = makeUiApp();
-
-    const response = await uiApp.handleCommand(
+    const closed = {} as BotSession;
+    const afterClosed = await uiApp.handleCommand(
       makeCommand('help'),
       123,
-      {} as BotSession,
+      closed,
     );
 
-    expect(String(response?.notify?.text)).toContain('Как со мной работать');
+    expect(String(afterClosed?.notify?.text)).toContain('Как со мной работать');
+    expect(closed.dialog).toBeUndefined();
   });
 
   test('/cancel при пустом pipe → меню беседы через мост school, короткого меню старого нет', async () => {
@@ -332,47 +202,9 @@ describe('U7BotUiApp — pipe перед дефолтами', () => {
     expect(school.received).toEqual([]);
     expect(session.dialog?.seq).toBe(8);
   });
-
-  test('/help активной стори со справкой → ТОЛЬКО её контекстная справка', async () => {
-    setGlobalLogger(mockLogger());
-    const story = new HelpStory();
-    story.help = md`Вы в анкете, вопрос 3 из 10`;
-    const uiApp = makeUiApp({ extra: [new HelpController(story)] });
-
-    const response = await uiApp.handleCommand(makeCommand('help'), 123, {
-      dialog: { path: 'questionnaire/fill', seq: 2 },
-    } as BotSession);
-
-    expect(String(response?.notify?.text)).toBe('Вы в анкете, вопрос 3 из 10');
-  });
-
-  test('/help активной стори БЕЗ справки → общий help (fallback)', async () => {
-    setGlobalLogger(mockLogger());
-    const uiApp = makeUiApp({ extra: [new HelpController(new HelpStory())] });
-
-    const response = await uiApp.handleCommand(makeCommand('help'), 123, {
-      dialog: { path: 'questionnaire/fill', seq: 2 },
-    } as BotSession);
-
-    expect(String(response?.notify?.text)).toContain('Как со мной работать');
-  });
-
-  test('/help при неактивной стори → общий help, даже при наличии справки', async () => {
-    setGlobalLogger(mockLogger());
-    const story = new HelpStory();
-    story.help = md`Справка анкеты`;
-    const uiApp = makeUiApp({ extra: [new HelpController(story)] });
-
-    // чужой диалог — вопрос активности решает uiApp, не стори
-    const response = await uiApp.handleCommand(makeCommand('help'), 123, {
-      dialog: { path: 'zz/old', seq: 2 },
-    } as BotSession);
-
-    expect(String(response?.notify?.text)).toContain('Как со мной работать');
-  });
 });
 
-// ── системные кнопки app:main-menu / app:help (экс-ветки AppController) ──
+// ── системные кнопки app:main-menu / app:help → мост school ──
 
 describe('U7BotUiApp — системные кнопки', () => {
   test.each([
@@ -396,83 +228,6 @@ describe('U7BotUiApp — системные кнопки', () => {
       expect(session.dialog?.seq).toBe(seq + 1);
     },
   );
-});
-
-// ── сбор menuButtons: параллельный, отказоустойчивый (ФР-7 outcomes) ──
-
-/** Контроллер с настраиваемым menuButtons (эмуляция async-проверок). */
-class MenuController extends U7BotController {
-  readonly name: string;
-  readonly #impl: (actor: U7BotActor) => Promise<MenuButton[]>;
-
-  constructor(
-    name: string,
-    impl: (actor: U7BotActor) => Promise<MenuButton[]>,
-  ) {
-    super();
-    this.name = name;
-    this.#impl = impl;
-  }
-
-  override menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
-    return this.#impl(actor);
-  }
-}
-
-/** Подкласс-экспонент protected-сбора меню. */
-class ExposedMenuUiApp extends U7BotUiApp {
-  collect(actor: U7BotActor): Promise<MenuButton[]> {
-    return this.collectMenuButtons(actor);
-  }
-}
-
-describe('U7BotUiApp — сбор menuButtons', () => {
-  test('параллельный сбор контроллеров: обе проверки стартуют до резолва первой', async () => {
-    setGlobalLogger(mockLogger());
-    let release!: () => void;
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    let started = 0;
-    const gated = (name: string): MenuController =>
-      new MenuController(name, async () => {
-        started++;
-        await gate;
-        return [];
-      });
-
-    const uiApp = new ExposedMenuUiApp([
-      new AppController(SCHOOL_URL, []),
-      gated('first'),
-      gated('second'),
-    ]);
-
-    const pending = uiApp.collect(actor);
-    expect(started).toBe(2); // последовательный сбор не стартовал бы вторую
-    release();
-    expect(await pending).toEqual(
-      expect.arrayContaining([expect.objectContaining({ text: '❓ Помощь' })]),
-    );
-  });
-
-  test('упавший контроллер скрывает свои кнопки — меню остальных цело + warn', async () => {
-    const logger = mockLogger();
-    setGlobalLogger(logger);
-    const uiApp = new ExposedMenuUiApp([
-      new AppController(SCHOOL_URL, []),
-      new MenuController('boom', async () => {
-        throw new Error('фасад недоступен');
-      }),
-    ]);
-
-    const buttons = await uiApp.collect(actor);
-
-    // кнопки app-контроллера остались, упавший ничего не внёс
-    const texts = buttons.map((b) => b.text);
-    expect(texts).toContain('❓ Помощь');
-    expect(texts).toHaveLength(1);
-    expect(logger.warn).toHaveBeenCalledTimes(1);
-  });
 });
 
 // ── delegate на системные коды (§10.19: delegate ≡ handleCallback) ──
@@ -574,18 +329,7 @@ describe('U7BotUiApp — актор не найден (actorResolver → null)',
   const NO_ACTOR_TEXT = 'Наберите /start';
 
   function makeGhostUiApp(spy: SpyController): U7BotUiApp {
-    const uiApp = new U7BotUiApp([new AppController(SCHOOL_URL, []), spy]);
-    const userApi = userApiMock({ lookup: userView() });
-    uiApp.init({
-      eventBus: { subscribe: () => () => {} } as never,
-      actorResolver: async () => null,
-      appApi: userApi.appApi,
-      callers: userApi.callers,
-      botAdminUuid: BOT_ADMIN_UUID,
-      school: TEST_SCHOOL,
-      adminTelegramIds: [],
-    } as never);
-    return uiApp;
+    return initUiApp(new U7BotUiApp([spy]), async () => null);
   }
 
   for (const command of ['help', 'cancel', 'unknown-cmd']) {
