@@ -21,8 +21,8 @@
 - [x] Task: Замер графа u7-school (В-7) и бриф среза — `dmg-tech-lead` ed9ebf3 ([бриф](./slices/dmg-core-docs-gen.md))
     - [x] собрать граф (`bun run graph`), посчитать узлы по видам и модулям, решить «страница на UC или таблица на модуль» порогом; список видов для L1
     - [x] бриф: необязательный метод порта `GraphProvider` для разделов страницы; общий класс загрузки приложения, вынесенный из `GraphCommand`; рендер L0/L1/L2 и каталоги `events.md`, `errors.md`; запись и `--check` через `DocsSettings`; черновик `D-NN`
-- [~] Task: Red — `dmg-test-designer`: детерминизм (повтор без diff), `--check` при расхождении (код и список файлов), отказ без `docs.generated`, узел без `description` — пометка, фиктивный поставщик с разделом, узел неизвестного вида — общим рендером, стабильные имена и порядок
-- [ ] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core`
+- [x] Task: Red — `dmg-test-designer`: детерминизм (повтор без diff), `--check` при расхождении (код и список файлов), отказ без `docs.generated`, узел без `description` — пометка, фиктивный поставщик с разделом, узел неизвестного вида — общим рендером, стабильные имена и порядок (dmg-core 5c1979a, вместе с green)
+- [x] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core` (dmg-core 5c1979a; D-121 — оркестратор)
 - [ ] Task: Документы пакета — `documentarian`: `docs-format.md` (вид «генерируемое», команда), гайд поставщика, `D-NN` в `decisions.md`, `llms.txt`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'dmg-core — порт раздела, общий рендер, docs gen' (Protocol in workflow.md)
