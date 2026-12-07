@@ -31,7 +31,7 @@
 - [x] Task: Выпуск `dmg-ui` `v0.21.1` и подъём в u7-school (`platform-edit.md`); `bun run check` u7-school `67cdc45`
 - [x] Task: Conductor - User Manual Verification 'Ф1 dmg-ui: ряд строк' (Protocol in workflow.md) `5c82a74`
 
-## Фаза 2: домен анкеты — «Другое», «Пред.», переответ
+## Фаза 2: домен анкеты — «Другое», «Пред.», переответ [checkpoint: 7d8fff1]
 
 Критерии приёмки:
 - `AnswerOptionSchema.withText?`; `course.json` (модуль `wish`) — `withText: true` у двух «Другое» (`grep -c withText` = 2), `course-pool.test.ts` зелёный;
@@ -50,7 +50,7 @@
 - [x] Task: Green — домен (`dmg-domain-author`) и прикладной слой (`dmg-api-author`); `course.json`; `bun run scripts/agent-gate.ts` `6b784b9`
 - [x] Task: Данные — `dmg-data-keeper` (старые записи, без миграции) — фикстура: 0 нарушений, миграция не нужна; прод — в Ф4 (`release-check.md`)
 - [x] Task: Ревью — `dmg-reviewer`; правки — один круг `6b784b9`
-- [ ] Task: Conductor - User Manual Verification 'Ф2 Домен анкеты' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Ф2 Домен анкеты' (Protocol in workflow.md) `7d8fff1`
 
 ## Фаза 3: экран «Анкета» и представление в беседе
 
