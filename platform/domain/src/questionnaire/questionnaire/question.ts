@@ -28,6 +28,14 @@ export const AnswerOptionSchema = v.object({
     v.nonEmpty('Код ответа не может быть пустым'),
     v.description('Код варианта ответа'),
   ),
+  withText: v.optional(
+    v.pipe(
+      v.boolean(),
+      v.description(
+        'Вариант требует уточнения: после выбора респондент по желанию пишет пояснение текстом',
+      ),
+    ),
+  ),
 });
 
 export type AnswerOption = v.InferOutput<typeof AnswerOptionSchema>;

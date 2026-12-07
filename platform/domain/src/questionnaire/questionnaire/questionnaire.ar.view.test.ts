@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { expectOk } from 'dmg-core/testing';
+import * as v from 'valibot';
 import { QuestionnaireAr } from './questionnaire.ar';
 import {
+  clarifyPool,
   jumpPool,
   likertInput,
   likertPool,
@@ -11,6 +13,8 @@ import {
   stored,
   T0,
 } from './questionnaire.fixture';
+import type { AnswerVo } from './questionnaire.state';
+import { RespondentViewSchema } from './questionnaire.types';
 
 // Контракт `respondentView()`: плоский ответ «под сценарий»
 // для экрана респондента. `view()` базы — состояние — не трогается. В виде нет
@@ -71,6 +75,7 @@ describe('respondentView — in_progress', () => {
         ],
         index: 2,
         total: 3,
+        hasPrevious: true,
       },
     });
   });
@@ -91,6 +96,7 @@ describe('respondentView — in_progress', () => {
       options: [],
       index: 3,
       total: 3,
+      hasPrevious: true,
     });
   });
 
@@ -263,8 +269,8 @@ describe('respondentView — Лайкерт', () => {
   });
 });
 
-describe('respondentView — что в виде не показывается', () => {
-  it('вопрос содержит только code, kind, text, options, index, total', () => {
+describe('respondentView — ключей без значения нет', () => {
+  it('первый вопрос без ответа: только code, kind, text, options, index, total', () => {
     const question = restore('in_progress').respondentView().question;
     expect(Object.keys(question ?? {}).sort()).toEqual([
       'code',
@@ -274,6 +280,89 @@ describe('respondentView — что в виде не показывается', 
       'text',
       'total',
     ]);
+  });
+});
+
+describe('respondentView — прежний ответ, уточнение, «Пред.»', () => {
+  const answered = (
+    current: string,
+    answers: AnswerVo[],
+    extra: Parameters<typeof stored>[1] = {},
+  ) =>
+    restore('in_progress', {
+      questionPool: mixedPool(),
+      currentQuestionCode: current,
+      answers,
+      ...extra,
+    }).respondentView().question;
+
+  it('множественный: answer.codes — коды выбора, text нет; hasPrevious', () => {
+    const question = answered('q2', [
+      { questionCode: 'q1', answerCode: 'yes', answeredAt: T0 },
+      { questionCode: 'q2', answerCode: 'fe,be', answeredAt: T0 },
+    ]);
+    expect(question?.answer).toStrictEqual({ codes: ['fe', 'be'] });
+    expect(question?.hasPrevious).toBe(true);
+    expect(question).not.toHaveProperty('clarifying');
+  });
+
+  it('текстовый: answer.codes пуст, text — прежний ответ', () => {
+    const question = answered('q3', [
+      { questionCode: 'q1', answerCode: 'yes', answeredAt: T0 },
+      { questionCode: 'q2', answerCode: 'fe', answeredAt: T0 },
+      {
+        questionCode: 'q3',
+        answerCode: 'text',
+        answerText: 'Про себя',
+        answeredAt: T0,
+      },
+    ]);
+    expect(question?.answer).toStrictEqual({ codes: [], text: 'Про себя' });
+  });
+
+  it('«Другое» с уточнением: codes и text; options[].withText только у варианта с withText', () => {
+    const view = restore('in_progress', {
+      questionPool: clarifyPool(),
+      answers: [
+        {
+          questionCode: 'q1',
+          answerCode: 'other',
+          answerText: 'Своё',
+          answeredAt: T0,
+        },
+      ],
+    }).respondentView();
+    expect(view.question?.answer).toStrictEqual({
+      codes: ['other'],
+      text: 'Своё',
+    });
+    expect(view.question?.options).toStrictEqual([
+      { code: 'yes', label: 'Да' },
+      { code: 'other', label: 'Другое', withText: true },
+    ]);
+  });
+
+  it('на шаге уточнения: clarifying, answer.codes без text', () => {
+    const question = restore('in_progress', {
+      questionPool: clarifyPool(),
+      answers: [{ questionCode: 'q1', answerCode: 'other', answeredAt: T0 }],
+      awaitingClarification: true,
+    }).respondentView().question;
+    expect(question?.clarifying).toBe(true);
+    expect(question?.answer).toStrictEqual({ codes: ['other'] });
+  });
+
+  it('вид с ответом, шагом и «Пред.» проходит RespondentViewSchema', () => {
+    const view = restore('in_progress', {
+      questionPool: clarifyPool(),
+      currentQuestionCode: 'q2',
+      answers: [
+        { questionCode: 'q1', answerCode: 'yes', answeredAt: T0 },
+        { questionCode: 'q2', answerCode: 'fe,other', answeredAt: T0 },
+      ],
+      awaitingClarification: true,
+    }).respondentView();
+    expect(v.safeParse(RespondentViewSchema, view).success).toBe(true);
   });
 });
 

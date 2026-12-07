@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import * as v from 'valibot';
 import type { Question } from './question';
-import { jumpQuestions } from './questionnaire.fixture';
+import { chainPool, jumpQuestions } from './questionnaire.fixture';
 import type { AnswerVo } from './questionnaire.state';
 import { QuestionnaireEngine } from './questionnaire-engine';
 
@@ -234,67 +234,47 @@ describe('QuestionnaireEngine.getNextQuestion — any-of на multiple-вопр�
   });
 });
 
-describe('QuestionnaireEngine.getProgress — динамический маршрут (реальный пул)', () => {
-  const pool = jumpQuestions();
+const answeredAt = Date.parse('2024-01-01T00:00Z');
+const answer = (questionCode: string, answerCode: string): AnswerVo => ({
+  questionCode,
+  answerCode,
+  answeredAt,
+});
 
-  const answeredAt = Date.parse('2024-01-01T00:00Z');
-  const answer = (questionCode: string, answerCode: string): AnswerVo => ({
-    questionCode,
-    answerCode,
-    answeredAt,
-  });
+// Ответы на все вопросы до intensity включительно (как в реальном флоу)
+const baseAnswers: AnswerVo[] = [
+  answer('how_found', 'telegram'),
+  answer('interest_reason', 'professionals'),
+  answer('experience', 'beginner'),
+  answer('language', 'js_ts'),
+  answer('format', 'offline'),
+  answer('goals', 'fullstack'),
+  answer('intensity', 'base'),
+];
 
-  // Ответы на все вопросы до intensity включительно (как в реальном флоу)
-  const baseAnswers: AnswerVo[] = [
-    answer('how_found', 'telegram'),
-    answer('interest_reason', 'professionals'),
-    answer('experience', 'beginner'),
-    answer('language', 'js_ts'),
-    answer('format', 'offline'),
-    answer('goals', 'fullstack'),
-    answer('intensity', 'base'),
-  ];
+const intensiveAnswers: AnswerVo[] = baseAnswers.map((a) =>
+  a.questionCode === 'intensity' ? answer('intensity', 'intensive') : a,
+);
 
-  const intensiveAnswers: AnswerVo[] = baseAnswers.map((a) =>
-    a.questionCode === 'intensity' ? answer('intensity', 'intensive') : a,
-  );
+const beforeIntensity = [
+  'how_found',
+  'interest_reason',
+  'experience',
+  'language',
+  'format',
+  'goals',
+];
 
-  const branches = [
-    {
-      title: 'base-ветка: total = 10 (без intensive_time)',
-      answers: baseAnswers,
-      lastStep: 'base_time',
-      step: { index: 9, total: 10 },
-      end: { index: 10, total: 10 },
-    },
-    {
-      title: 'intensive-ветка: total = 9 (без base_days и base_time)',
-      answers: intensiveAnswers,
-      lastStep: 'intensive_time',
-      step: { index: 8, total: 9 },
-      end: { index: 9, total: 9 },
-    },
-  ];
-
-  test.each(branches)(
-    '$title, позиция по маршруту',
-    ({ answers, lastStep, step, end }) => {
-      const engine = new QuestionnaireEngine(pool);
-      expect(engine.getProgress(lastStep, answers)).toEqual(step);
-      expect(engine.getProgress('goal_text', answers)).toEqual(end);
-    },
-  );
-
-  test('вопрос чужой ветки не входит в активный маршрут — undefined', () => {
-    const engine = new QuestionnaireEngine(pool);
-    expect(engine.getProgress('base_days', intensiveAnswers)).toBeUndefined();
-  });
-
-  test('до ответа на intensity условные вопросы не в маршруте: total = 8', () => {
-    const engine = new QuestionnaireEngine(pool);
-    expect(engine.getProgress('intensity', baseAnswers.slice(0, 6))).toEqual({
-      index: 7,
-      total: 8,
+describe('QuestionnaireEngine.getProgress — позиция по маршруту', () => {
+  test('индекс и total считаются по активной ветке (base — 10, intensive — 9)', () => {
+    const engine = new QuestionnaireEngine(jumpQuestions());
+    expect(engine.getProgress('base_time', baseAnswers)).toEqual({
+      index: 9,
+      total: 10,
+    });
+    expect(engine.getProgress('intensive_time', intensiveAnswers)).toEqual({
+      index: 8,
+      total: 9,
     });
   });
 });
@@ -308,5 +288,120 @@ describe('QuestionnaireEngine.getProgress', () => {
   test('неизвестный код вопроса — undefined', () => {
     const engine = new QuestionnaireEngine(pool);
     expect(engine.getProgress('nope', [])).toBeUndefined();
+  });
+});
+
+describe('QuestionnaireEngine.route — маршрут по ответам', () => {
+  const jump = () => new QuestionnaireEngine(jumpQuestions());
+  const chain = () => new QuestionnaireEngine(chainPool().questions);
+
+  test('ветка base: 10 кодов в порядке показа', () => {
+    expect(jump().route(baseAnswers)).toEqual([
+      ...beforeIntensity,
+      'intensity',
+      'base_days',
+      'base_time',
+      'goal_text',
+    ]);
+  });
+
+  test('ветка intensive: 9 кодов без base_days и base_time', () => {
+    expect(jump().route(intensiveAnswers)).toEqual([
+      ...beforeIntensity,
+      'intensity',
+      'intensive_time',
+      'goal_text',
+    ]);
+  });
+
+  test('до ответа на intensity условные вопросы не в маршруте: 8 кодов', () => {
+    expect(jump().route(baseAnswers.slice(0, 6))).toEqual([
+      ...beforeIntensity,
+      'intensity',
+      'goal_text',
+    ]);
+  });
+
+  test('цепочка: ответ q1 = a, q2 = x включает q2 и q3', () => {
+    expect(
+      chain().route([answer('q1', 'a'), answer('q2', 'x'), answer('q3', 'm')]),
+    ).toEqual(['q1', 'q2', 'q3', 'q4']);
+  });
+
+  test('цепочка рвётся целиком: смена q1 на b выбрасывает q2 и q3, висячий ответ q2 не возвращает q3', () => {
+    expect(
+      chain().route([answer('q1', 'b'), answer('q2', 'x'), answer('q3', 'm')]),
+    ).toEqual(['q1', 'q4']);
+  });
+
+  test('getNextQuestion и getProgress идут по маршруту: висячий ответ q2 не включает q3', () => {
+    const engine = chain();
+    const answers = [answer('q1', 'b'), answer('q2', 'x')];
+    expect(engine.getNextQuestion('q1', answers)?.questionCode).toBe('q4');
+    expect(engine.getProgress('q3', answers)).toBeUndefined();
+    expect(engine.getProgress('q4', answers)).toEqual({ index: 2, total: 2 });
+  });
+});
+
+describe('QuestionnaireEngine.retainOnRoute — снятие ответов вне маршрута', () => {
+  test('цепочка: ответы q2 и q3 при q1 = b сняты, порядок остальных прежний', () => {
+    const engine = new QuestionnaireEngine(chainPool().questions);
+    const answers = [
+      answer('q1', 'b'),
+      answer('q2', 'x'),
+      answer('q3', 'm'),
+      answer('q4', 'ok'),
+    ];
+    expect(engine.retainOnRoute(answers)).toEqual([
+      answer('q1', 'b'),
+      answer('q4', 'ok'),
+    ]);
+  });
+
+  test('ветка intensive: ответы base_days и base_time сняты', () => {
+    const engine = new QuestionnaireEngine(jumpQuestions());
+    const answers = [
+      ...intensiveAnswers,
+      answer('base_days', 'mon'),
+      answer('base_time', '9_11'),
+    ];
+    expect(engine.retainOnRoute(answers)).toEqual(intensiveAnswers);
+  });
+
+  test('все ответы на маршруте — список без изменений', () => {
+    const engine = new QuestionnaireEngine(jumpQuestions());
+    const answers = [...baseAnswers, answer('base_days', 'mon')];
+    expect(engine.retainOnRoute(answers)).toEqual(answers);
+  });
+});
+
+describe('QuestionnaireEngine.getPrevious — предыдущий на маршруте', () => {
+  test('у первого вопроса — null', () => {
+    const engine = new QuestionnaireEngine(jumpQuestions());
+    expect(engine.getPrevious('how_found', [])).toBeNull();
+  });
+
+  test('безусловный вопрос — предыдущий по пулу', () => {
+    const engine = new QuestionnaireEngine(jumpQuestions());
+    expect(engine.getPrevious('language', baseAnswers)?.questionCode).toBe(
+      'experience',
+    );
+  });
+
+  test('условный вопрос — предыдущий на маршруте, а не в пуле', () => {
+    const engine = new QuestionnaireEngine(jumpQuestions());
+    expect(engine.getPrevious('goal_text', baseAnswers)?.questionCode).toBe(
+      'base_time',
+    );
+    expect(
+      engine.getPrevious('goal_text', intensiveAnswers)?.questionCode,
+    ).toBe('intensive_time');
+  });
+
+  test('цепочка при q1 = b: перед q4 — q1, пропущенные q2 и q3 не в счёт', () => {
+    const engine = new QuestionnaireEngine(chainPool().questions);
+    expect(engine.getPrevious('q4', [answer('q1', 'b')])?.questionCode).toBe(
+      'q1',
+    );
   });
 });

@@ -17,6 +17,19 @@ describe('findCoursePool', () => {
     }
   });
 
+  test('вариант «Другое» (answerCode: other) каждого пула требует уточнения: withText === true', () => {
+    const others = pooledCourseIds.flatMap((courseId) =>
+      (findCoursePool(courseId)?.questions ?? []).flatMap((question) =>
+        question.type === 'choice'
+          ? question.answers.filter((option) => option.answerCode === 'other')
+          : [],
+      ),
+    );
+
+    expect(others.length).toBeGreaterThan(0);
+    for (const option of others) expect(option.withText).toBe(true);
+  });
+
   test('курс без пула — undefined', () => {
     const pool = findCoursePool(crypto.randomUUID());
 

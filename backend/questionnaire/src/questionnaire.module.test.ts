@@ -6,7 +6,11 @@ import {
   GetQuestionnairesByUserUcDef,
   GetQuestionnaireUcDef,
   GetRespondentViewUcDef,
+  GoBackUcDef,
+  KeepAnswerUcDef,
+  type QuestionnairePool,
   SendLikertInviteUcDef,
+  SkipClarificationUcDef,
   StartByInviteUcDef,
   StartQuestionnaireUcDef,
 } from '@u7-scl/domain/questionnaire/contract';
@@ -170,5 +174,93 @@ describe('smoke: каждый UC на реальном репозитории (�
       ),
       'QUESTIONNAIRE_NOT_INVITED',
     );
+  });
+  it('«Другое» → пропуск уточнения → назад → оставить ответ: каждый новый UC по разу', async () => {
+    const repo = new QuestionnaireJsonRepo(dir.file('navigation.json'));
+    const mod = moduleOn(repo);
+    const withOther: QuestionnairePool = {
+      questions: [
+        {
+          question: 'Q1',
+          questionCode: 'q1',
+          type: 'choice',
+          multiple: false,
+          answers: [
+            { answer: 'Да', answerCode: 'yes' },
+            { answer: 'Другое', answerCode: 'other', withText: true },
+          ],
+        },
+        ...pool().questions.slice(1),
+      ],
+    };
+    expectOk(
+      await mod.dispatch(
+        StartQuestionnaireUcDef.command({
+          pool: withOther,
+          ownerInfo: OWNER_INFO,
+        }),
+        systemFor(),
+        testTrace(),
+      ),
+    );
+    const [saved] = expectOk(
+      await mod.dispatch(
+        GetQuestionnairesByUserUcDef.command({ userId: RESPONDENT }),
+        respondent,
+        testTrace(),
+      ),
+    );
+    if (!saved) throw new Error('анкета не создана');
+    const nav = (questionCode: string) => ({
+      questionnaireId: saved.uuid,
+      questionCode,
+    });
+    const view = async () =>
+      expectOk(
+        await mod.dispatch(
+          GetRespondentViewUcDef.command({ questionnaireId: saved.uuid }),
+          respondent,
+          testTrace(),
+        ),
+      ).question;
+
+    expectOk(
+      await mod.dispatch(
+        AnswerUcDef.command({ ...nav('q1'), answer: 'other' }),
+        respondent,
+        testTrace(),
+      ),
+    );
+    expect(await view()).toMatchObject({ code: 'q1', clarifying: true });
+
+    expectOk(
+      await mod.dispatch(
+        SkipClarificationUcDef.command(nav('q1')),
+        respondent,
+        testTrace(),
+      ),
+    );
+    expect(await view()).toMatchObject({ code: 'q2', hasPrevious: true });
+
+    expectOk(
+      await mod.dispatch(
+        GoBackUcDef.command(nav('q2')),
+        respondent,
+        testTrace(),
+      ),
+    );
+    expect(await view()).toMatchObject({
+      code: 'q1',
+      answer: { codes: ['other'] },
+    });
+
+    expectOk(
+      await mod.dispatch(
+        KeepAnswerUcDef.command(nav('q1')),
+        respondent,
+        testTrace(),
+      ),
+    );
+    expect(await view()).toMatchObject({ code: 'q2', index: 2, total: 2 });
   });
 });

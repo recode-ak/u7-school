@@ -4,6 +4,7 @@ import type { QuestionnairePool } from './question';
 import { QuestionnaireAr } from './questionnaire.ar';
 import { QuestionnaireEvents } from './questionnaire.events';
 import {
+  chainPool,
   mixedPool,
   OWNER_INFO,
   QUESTIONNAIRE,
@@ -43,29 +44,6 @@ const atMultiple = () =>
       answers: [{ questionCode: 'q1', answerCode: 'yes', answeredAt: T0 }],
     }),
   );
-
-/** Множественный `days` и условный вопрос, показываемый при ответе `mon`. */
-const daysPool: QuestionnairePool = {
-  questions: [
-    {
-      question: 'Дни',
-      questionCode: 'days',
-      type: 'choice',
-      multiple: true,
-      answers: [
-        { answerCode: 'mon', answer: 'Пн' },
-        { answerCode: 'tue', answer: 'Вт' },
-      ],
-    },
-    {
-      question: 'Про понедельник',
-      questionCode: 'mon_followup',
-      type: 'text',
-      condition: { questionCode: 'days', answerCodes: ['mon'] },
-    },
-    { question: 'Итог', questionCode: 'final', type: 'text' },
-  ],
-};
 
 /** Пул из одного вопроса: единственный ответ завершает анкету. */
 function singleQuestionPool(): QuestionnairePool {
@@ -133,32 +111,6 @@ describe('answer — принятые ответы', () => {
     const ar = atMultiple();
     expectOk(ar.answer(at(1), { questionCode: 'q2', answer: ['be'] }));
     expect(ar.snapshot().answers.at(-1)?.answerCode).toBe('be');
-  });
-
-  it.each([['mon,tue'], ['tue,mon']])(
-    'множественный ответ читается условием any-of независимо от порядка кодов: %s',
-    (joined) => {
-      const codes = joined.split(',');
-      const ar = QuestionnaireAr.restore(
-        stored('in_progress', {
-          questionPool: daysPool,
-          currentQuestionCode: 'days',
-        }),
-      );
-      expectOk(ar.answer(at(1), { questionCode: 'days', answer: codes }));
-      expect(ar.snapshot().currentQuestionCode).toBe('mon_followup');
-    },
-  );
-
-  it('условный вопрос пропускается, если ответ не пересекается с условием', () => {
-    const ar = QuestionnaireAr.restore(
-      stored('in_progress', {
-        questionPool: daysPool,
-        currentQuestionCode: 'days',
-      }),
-    );
-    expectOk(ar.answer(at(1), { questionCode: 'days', answer: ['tue'] }));
-    expect(ar.snapshot().currentQuestionCode).toBe('final');
   });
 });
 
@@ -403,4 +355,41 @@ describe('answer — повреждённая запись', () => {
       ar.answer(at(1), { questionCode: 'нет-такого', answer: 'yes' }),
     ).toThrow('не найден в пуле');
   });
+
+  it.each([
+    [
+      'answer',
+      (ar: QuestionnaireAr) =>
+        ar.answer(at(1), { questionCode: 'q3', answer: 'm' }),
+    ],
+    [
+      'keepAnswer',
+      (ar: QuestionnaireAr) => ar.keepAnswer(at(1), { questionCode: 'q3' }),
+    ],
+    [
+      'skipClarification',
+      (ar: QuestionnaireAr) =>
+        ar.skipClarification(at(1), { questionCode: 'q3' }),
+    ],
+    [
+      'goBack',
+      (ar: QuestionnaireAr) => ar.goBack(at(1), { questionCode: 'q3' }),
+    ],
+  ])(
+    'текущий вопрос вне маршрута ответов: %s — исключение, а не отказ и не молчаливое снятие ответа',
+    (_, operation) => {
+      const ar = QuestionnaireAr.restore(
+        stored('in_progress', {
+          questionPool: chainPool(),
+          currentQuestionCode: 'q3',
+          answers: [
+            { questionCode: 'q1', answerCode: 'b', answeredAt: T0 },
+            { questionCode: 'q3', answerCode: 'm', answeredAt: T0 },
+          ],
+          awaitingClarification: true,
+        }),
+      );
+      expect(() => operation(ar)).toThrow('вне маршрута ответов');
+    },
+  );
 });

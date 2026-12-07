@@ -1,5 +1,5 @@
 import type { LikertQuestionPool } from './likert/likert-question';
-import type { Question, QuestionnairePool } from './question';
+import type { ChoiceQuestion, Question, QuestionnairePool } from './question';
 import type { QuestionnaireState } from './questionnaire.state';
 
 /** Общие данные тестов домена анкет: идентификаторы, время, пулы, состояния. */
@@ -29,7 +29,7 @@ export type StandardState = Extract<QuestionnaireState, { kind: 'standard' }>;
 const single = (
   questionCode: string,
   answers: [string, string][],
-): Question => ({
+): ChoiceQuestion => ({
   question: `Вопрос ${questionCode}`,
   questionCode,
   type: 'choice',
@@ -89,6 +89,95 @@ export function mixedPool(): QuestionnairePool {
         ],
       },
       { question: 'Расскажи о себе', questionCode: 'q3', type: 'text' },
+    ],
+  };
+}
+
+/** Вариант «Другое» с уточнением текстом. */
+const OTHER_OPTION = { answerCode: 'other', answer: 'Другое', withText: true };
+
+/**
+ * Пул с «Другое»: одиночный q1 (yes / other) → множественный q2
+ * (fe / be / other) → одиночный q3 (ok).
+ */
+export function clarifyPool(): QuestionnairePool {
+  return {
+    questions: [
+      {
+        ...single('q1', [['yes', 'Да']]),
+        answers: [{ answerCode: 'yes', answer: 'Да' }, OTHER_OPTION],
+      },
+      {
+        question: 'Что интересно?',
+        questionCode: 'q2',
+        type: 'choice',
+        multiple: true,
+        answers: [
+          { answerCode: 'fe', answer: 'Фронтенд' },
+          { answerCode: 'be', answer: 'Бэкенд' },
+          OTHER_OPTION,
+        ],
+      },
+      single('q3', [['ok', 'OK']]),
+    ],
+  };
+}
+
+/** Пул из одного одиночного вопроса q1 (yes / other с уточнением). */
+export function lastOtherPool(): QuestionnairePool {
+  return {
+    questions: [
+      {
+        ...single('q1', [['yes', 'Да']]),
+        answers: [{ answerCode: 'yes', answer: 'Да' }, OTHER_OPTION],
+      },
+    ],
+  };
+}
+
+/** Пул: q1 (a/b) → q2 (ok) → q3 (ok), показываемый только при q1 = a. */
+export function tailBranchPool(): QuestionnairePool {
+  return {
+    questions: [
+      single('q1', [
+        ['a', 'А'],
+        ['b', 'Б'],
+      ]),
+      single('q2', [['ok', 'OK']]),
+      {
+        ...single('q3', [['ok', 'OK']]),
+        condition: { questionCode: 'q1', answerCodes: ['a'] },
+      },
+    ],
+  };
+}
+
+/**
+ * Цепочка условий: q1 (a/b) → q2 (x/y, при q1 = a) → q3 (m/n, при q2 = x) →
+ * q4 (ok, всегда).
+ */
+export function chainPool(): QuestionnairePool {
+  return {
+    questions: [
+      single('q1', [
+        ['a', 'А'],
+        ['b', 'Б'],
+      ]),
+      {
+        ...single('q2', [
+          ['x', 'Икс'],
+          ['y', 'Игрек'],
+        ]),
+        condition: { questionCode: 'q1', answerCodes: ['a'] },
+      },
+      {
+        ...single('q3', [
+          ['m', 'М'],
+          ['n', 'Н'],
+        ]),
+        condition: { questionCode: 'q2', answerCodes: ['x'] },
+      },
+      single('q4', [['ok', 'OK']]),
     ],
   };
 }

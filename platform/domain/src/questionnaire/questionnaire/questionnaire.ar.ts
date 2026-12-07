@@ -30,7 +30,11 @@ import {
   type QuestionnaireState,
   QuestionnaireState as QuestionnaireStateSchema,
 } from './questionnaire.state';
-import type { RespondentView } from './questionnaire.types';
+import type {
+  QuestionnaireAnswer,
+  QuestionnaireNavigation,
+  RespondentView,
+} from './questionnaire.types';
 import { QuestionnaireEngine } from './questionnaire-engine';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -47,19 +51,35 @@ export const WARN_AFTER_IDLE_MS = WARN_AFTER_HOURS * HOUR_MS;
 export const ABANDON_AFTER_IDLE_MS = ABANDON_AFTER_HOURS * HOUR_MS;
 export const INTERVAL_MS = INVITE_AFTER_IDLE_MS;
 
-const { NOT_ACTIVE, NOT_IN_PROGRESS, INVALID_ANSWER, QUESTION_NOT_CURRENT } =
-  QuestionnaireErrors;
+const {
+  NOT_ACTIVE,
+  NOT_IN_PROGRESS,
+  INVALID_ANSWER,
+  QUESTION_NOT_CURRENT,
+  NO_PREVIOUS_QUESTION,
+  CLARIFICATION_NOT_PENDING,
+  NO_ANSWER_TO_KEEP,
+} = QuestionnaireErrors;
+
+export type GoBackError =
+  | ErrorOf<typeof NOT_IN_PROGRESS>
+  | ErrorOf<typeof QUESTION_NOT_CURRENT>
+  | ErrorOf<typeof NO_PREVIOUS_QUESTION>;
+
+export type SkipClarificationError =
+  | ErrorOf<typeof NOT_IN_PROGRESS>
+  | ErrorOf<typeof QUESTION_NOT_CURRENT>
+  | ErrorOf<typeof CLARIFICATION_NOT_PENDING>;
+
+export type KeepAnswerError =
+  | ErrorOf<typeof NOT_IN_PROGRESS>
+  | ErrorOf<typeof QUESTION_NOT_CURRENT>
+  | ErrorOf<typeof NO_ANSWER_TO_KEEP>;
 
 export type AnswerError =
   | ErrorOf<typeof NOT_IN_PROGRESS>
   | ErrorOf<typeof QUESTION_NOT_CURRENT>
   | ErrorOf<typeof INVALID_ANSWER>;
-
-/** Ответ на текущий вопрос: код, массив кодов (множественный) или текст. */
-export type QuestionnaireAnswer = {
-  readonly questionCode: string;
-  readonly answer: string | readonly string[];
-};
 
 export type CreateStandardQuestionnaire = {
   readonly uuid: string;
@@ -266,15 +286,9 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
         }),
     };
     if (status !== 'in_progress') return view;
-    const code = this.currentQuestionCode();
-    const question = this.engine.getRequiredByCode(code);
-    const progress = this.engine.getProgress(code, this.state.answers);
-    if (progress === undefined) {
-      // biome-ignore lint/plugin: текущий вопрос вне маршрута — дефект записи, а не отказ операции
-      throw new Error(
-        `Анкета ${uuid}: текущий вопрос ${code} вне маршрута ответов`,
-      );
-    }
+    const { question, ...progress } = this.current();
+    const code = question.questionCode;
+    const answer = this.answerOf(code);
     return {
       ...view,
       question: {
@@ -292,9 +306,20 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
             : question.answers.map((a) => ({
                 code: a.answerCode,
                 label: a.answer,
+                ...(a.withText === true && { withText: true as const }),
               })),
         index: progress.index,
         total: progress.total,
+        ...(answer !== undefined && {
+          answer: {
+            codes: question.type === 'text' ? [] : answer.answerCode.split(','),
+            ...(answer.answerText !== undefined && { text: answer.answerText }),
+          },
+        }),
+        ...(this.state.awaitingClarification && { clarifying: true as const }),
+        ...(this.engine.getPrevious(code, this.state.answers) !== null && {
+          hasPrevious: true as const,
+        }),
       },
     };
   }
@@ -344,14 +369,19 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
 
   /**
    * Ответ на текущий вопрос по его коду. Порядок отказов: статус, «текущий ли
-   * вопрос», форма ответа. Принятый ответ сбрасывает флаги простоя в той же
-   * мутации; отклонённый состояние не меняет.
+   * вопрос», затем ветка по шагу уточнения. Вне шага запись вопроса
+   * заменяется на месте, ответы вне нового маршрута снимаются; выбор варианта
+   * с `withText` включает шаг. На шаге строка — уточнение. Отклонённый ответ
+   * состояние не меняет.
    */
   answer(at: Timestamp, input: QuestionnaireAnswer): Result<void, AnswerError> {
     if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
-    const code = this.currentQuestionCode();
+    const { question } = this.current();
+    const code = question.questionCode;
     if (input.questionCode !== code) return QUESTION_NOT_CURRENT.err();
-    const question = this.engine.getRequiredByCode(code);
+    if (this.state.awaitingClarification) {
+      return this.clarify(at, code, input.answer);
+    }
     const multiple = question.type === 'choice' && question.multiple;
     const raw =
       multiple && typeof input.answer !== 'string'
@@ -375,27 +405,74 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
               : String(parsed.output),
             answeredAt: at,
           };
-    const answers = [...this.state.answers, entry];
-    const next = this.engine.getNextQuestion(code, answers);
-
-    if (next !== null) {
+    const answers = this.engine.retainOnRoute(this.withEntry(entry));
+    if (this.needsClarification(question, entry)) {
       return this.change(at, (draft) => {
         delete draft.warnedAt;
         delete draft.continueInvitedAt;
-        draft.answers.push(entry);
-        draft.currentQuestionCode = next.questionCode;
+        draft.answers = answers;
+        draft.awaitingClarification = true;
         return ok();
       });
     }
-    return this.transition('complete', at, (draft, emit) => {
+    return this.proceed(at, code, answers);
+  }
+
+  /**
+   * Возврат к предыдущему вопросу маршрута. Ответы не меняются, шаг уточнения
+   * снимается. Порядок отказов: статус, «текущий ли вопрос», «есть ли
+   * предыдущий».
+   */
+  goBack(
+    at: Timestamp,
+    input: QuestionnaireNavigation,
+  ): Result<void, GoBackError> {
+    if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
+    const { question } = this.current();
+    const code = question.questionCode;
+    if (input.questionCode !== code) return QUESTION_NOT_CURRENT.err();
+    const previous = this.engine.getPrevious(code, this.state.answers);
+    if (previous === null) return NO_PREVIOUS_QUESTION.err();
+    return this.change(at, (draft) => {
       delete draft.warnedAt;
       delete draft.continueInvitedAt;
-      draft.answers.push(entry);
-      draft.currentQuestionCode = null;
-      draft.completedAt = at;
-      emit(this.completedEvent(draft.answers));
+      delete draft.awaitingClarification;
+      draft.currentQuestionCode = previous.questionCode;
       return ok();
     });
+  }
+
+  /** Пропуск ожидаемого уточнения без текста: дальше — следующий или завершение. */
+  skipClarification(
+    at: Timestamp,
+    input: QuestionnaireNavigation,
+  ): Result<void, SkipClarificationError> {
+    if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
+    const { question } = this.current();
+    const code = question.questionCode;
+    if (input.questionCode !== code) return QUESTION_NOT_CURRENT.err();
+    if (!this.state.awaitingClarification) {
+      return CLARIFICATION_NOT_PENDING.err();
+    }
+    return this.proceed(at, code, this.state.answers);
+  }
+
+  /**
+   * Оставить прежний ответ текущего вопроса без правок: запись не меняется,
+   * дальше — следующий вопрос маршрута или завершение.
+   */
+  keepAnswer(
+    at: Timestamp,
+    input: QuestionnaireNavigation,
+  ): Result<void, KeepAnswerError> {
+    if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
+    const { question } = this.current();
+    const code = question.questionCode;
+    if (input.questionCode !== code) return QUESTION_NOT_CURRENT.err();
+    if (this.state.awaitingClarification || this.answerOf(code) === undefined) {
+      return NO_ANSWER_TO_KEEP.err();
+    }
+    return this.proceed(at, code, this.state.answers);
   }
 
   /** Ступень обхода простоя: приглашение, предупреждение или закрытие. */
@@ -425,6 +502,76 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
   }
 
   // ── Внутреннее ──
+
+  /**
+   * Уточнение на шаге: непустая строка — в `answerText` записи текущего
+   * вопроса; `answerCode` и `answeredAt` остаются от выбора.
+   */
+  private clarify(
+    at: Timestamp,
+    code: string,
+    text: QuestionnaireAnswer['answer'],
+  ): Result<void, AnswerError> {
+    if (typeof text !== 'string' || text === '') return INVALID_ANSWER.err();
+    const answers = this.state.answers.map((a) =>
+      a.questionCode === code ? { ...a, answerText: text } : a,
+    );
+    return this.proceed(at, code, answers);
+  }
+
+  /**
+   * Общий путь `answer`, `skipClarification`, `keepAnswer`: шаг уточнения
+   * снят, текущим — следующий вопрос маршрута; его нет — завершение.
+   */
+  private proceed(
+    at: Timestamp,
+    code: string,
+    answers: AnswerVo[],
+  ): Result<void, ErrorOf<typeof NOT_IN_PROGRESS>> {
+    const next = this.engine.getNextQuestion(code, answers);
+    if (next !== null) {
+      return this.change(at, (draft) => {
+        delete draft.warnedAt;
+        delete draft.continueInvitedAt;
+        delete draft.awaitingClarification;
+        draft.answers = answers;
+        draft.currentQuestionCode = next.questionCode;
+        return ok();
+      });
+    }
+    return this.transition('complete', at, (draft, emit) => {
+      delete draft.warnedAt;
+      delete draft.continueInvitedAt;
+      delete draft.awaitingClarification;
+      draft.answers = answers;
+      draft.currentQuestionCode = null;
+      draft.completedAt = at;
+      emit(this.completedEvent(answers));
+      return ok();
+    });
+  }
+
+  /** Ответы с записью `entry`: замена на месте или добавление в конец. */
+  private withEntry(entry: AnswerVo): AnswerVo[] {
+    const { answers } = this.state;
+    const idx = answers.findIndex((a) => a.questionCode === entry.questionCode);
+    if (idx === -1) return [...answers, entry];
+    return answers.map((a, i) => (i === idx ? entry : a));
+  }
+
+  /** Выбран ли вариант, требующий уточнения (`withText`). */
+  private needsClarification(question: Question, entry: AnswerVo): boolean {
+    if (question.type !== 'choice') return false;
+    const codes = entry.answerCode.split(',');
+    return question.answers.some(
+      (a) => a.withText === true && codes.includes(a.answerCode),
+    );
+  }
+
+  /** Запись ответа вопроса; у согласованной записи — не больше одной. */
+  private answerOf(code: string): AnswerVo | undefined {
+    return this.state.answers.find((a) => a.questionCode === code);
+  }
 
   private completedEvent(answers: AnswerVo[]): QuestionnaireEvent {
     if (this.state.kind === 'likert') {
@@ -477,6 +624,24 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
         score: group.weighted / group.weight,
       }));
     return v.parse(v.array(LikertScoreSchema), scores);
+  }
+
+  /**
+   * Текущий вопрос анкеты в работе и его место на маршруте ответов — одна
+   * проверка для вида и всех операций. Вопрос вне пула или вне маршрута —
+   * дефект записи: операция над ним молча сняла бы его ответ.
+   */
+  private current(): { question: Question; index: number; total: number } {
+    const code = this.currentQuestionCode();
+    const question = this.engine.getRequiredByCode(code);
+    const progress = this.engine.getProgress(code, this.state.answers);
+    if (progress === undefined) {
+      // biome-ignore lint/plugin: текущий вопрос вне маршрута — дефект записи, а не отказ операции
+      throw new Error(
+        `Анкета ${this.state.uuid}: текущий вопрос ${code} вне маршрута ответов`,
+      );
+    }
+    return { question, ...progress };
   }
 
   /** Код текущего вопроса; анкета в работе без вопроса — дефект записи. */
