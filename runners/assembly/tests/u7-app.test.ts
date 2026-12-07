@@ -714,26 +714,32 @@ async function readLastRuns(dir: string): Promise<Record<string, number>> {
   return parsed.lastRuns;
 }
 
-/** Ждёт, пока даты всех заданий станут новее `after` (не дольше 3 с). */
+/** Ждёт, пока даты всех заданий станут новее `after`; не дождался за 3 с — ошибка с отставшими заданиями. */
 async function waitRunsAfter(dir: string, after: Timestamp): Promise<void> {
   const deadline = Date.now() + 3000;
+  let pending: string[] = [...JOBS];
   while (Date.now() < deadline) {
     const runs = await readLastRuns(dir);
-    if (JOBS.every((name) => (runs[name] ?? 0) > after)) return;
+    pending = JOBS.filter((name) => (runs[name] ?? 0) <= after);
+    if (pending.length === 0) return;
     await new Promise((r) => setTimeout(r, 10));
   }
+  throw new Error(
+    `Задания не прогнались за 3 с: ${pending.join(', ')} (${lastRunsPath(dir)})`,
+  );
 }
 
+// Свой каталог на тест: прогоны одного теста не протекают в историю другого.
 describe('U7App: планировщик заданий', () => {
   let tmp: TempDir;
   let dir: string;
 
-  beforeAll(async () => {
+  beforeEach(() => {
     tmp = TempDir.create('u7-app-jobs-');
     dir = tmp.path;
   });
 
-  afterAll(async () => {
+  afterEach(() => {
     tmp.dispose();
   });
 

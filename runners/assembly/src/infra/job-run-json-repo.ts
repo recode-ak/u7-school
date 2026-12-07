@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname } from 'node:path';
 import type { Timestamp } from 'dmg-core';
 import type { JobRunRepo } from 'dmg-core/app';
@@ -17,7 +25,9 @@ type JobRunFile = {
  * История прогонов заданий в JSON-файле (порт `JobRunRepo`): переживает
  * рестарт, поэтому упущенный запуск догоняется один раз, а не на каждом старте.
  * Файл читается лениво при первом обращении и кэшируется — один экземпляр на
- * файл в процессе; пишется синхронно после каждого прогона.
+ * файл в процессе; пишется синхронно после каждого прогона, атомарно — схемой
+ * `JsonFile` пакета (временный файл рядом и `rename`), но синхронно: порт
+ * `JobRunRepo` синхронный. Читатель видит прежний файл или новый целиком.
  * @see docs/guides/job.md
  */
 export class JobRunJsonRepo implements JobRunRepo {
@@ -83,9 +93,17 @@ export class JobRunJsonRepo implements JobRunRepo {
     return this.#cache;
   }
 
+  /** Запись целиком: `<path>.<pid>.<uuid>.tmp`, затем `rename`; сбой — временный файл удаляется. */
   #write(data: JobRunFile): void {
     this.#cache = data;
+    const tmp = `${this.#filePath}.${process.pid}.${randomUUID()}.tmp`;
     mkdirSync(dirname(this.#filePath), { recursive: true });
-    writeFileSync(this.#filePath, `${JSON.stringify(data, null, 2)}\n`);
+    try {
+      writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`);
+      renameSync(tmp, this.#filePath);
+    } catch (error) {
+      rmSync(tmp, { force: true });
+      throw error;
+    }
   }
 }
