@@ -40,5 +40,5 @@
 
 ---
 
-- [~] **Track: Главное меню и `/start` на `dmg-ui` — модуль UI `home`, «✍️ Написать отзывы» на хабах учёбы и ментора, снятие старого меню и `ensure-registered`; T-DEBT-16, T-DEBT-18, C-DEBT-65**
+- [x] **Track: Главное меню и `/start` на `dmg-ui` — модуль UI `home`, «✍️ Написать отзывы» на хабах учёбы и ментора, снятие старого меню и `ensure-registered`; T-DEBT-16, T-DEBT-18, C-DEBT-65**
 *Link: [./tracks/main-menu-dmg-ui_20261207/](./tracks/main-menu-dmg-ui_20261207/)*
