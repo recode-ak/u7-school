@@ -3,37 +3,34 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 const GREETING = 'Здесь — школа, курсы и учёба. Выбери раздел.';
 
-/** Подпись двери из Def: имя действия вида известно манифесту. */
-const labelOf = (name: string): string => {
-  const actions: Readonly<Record<string, { readonly label: string }>> =
-    HomeMenuScreenDef.actions;
-  return actions[name]?.label ?? name;
-};
+/**
+ * Блок справки: слова беседы мессенджера (команды, «След.», «❌ Отмена»),
+ * поэтому он в виде канала, а не в Def.
+ */
+const HELP_TITLE = 'Как со мной работать:';
+const HELP_LINES = [
+  '• Кнопки под сообщением ведут по разделам, «🏠 Меню» вернёт сюда.',
+  '• Прошу ввести — отвечай сообщением; «След.» — дальше, «❌ Отмена» или /cancel — прервать. Уйдёшь посреди ввода — потом предложу продолжить.',
+  '• Уведомления приходят сами, кнопка в них открывает нужный экран.',
+  '• /start — это меню, /link — ссылка на экран, где ты сейчас.',
+  '• Кнопки старых сообщений тоже работают — ведут к ближайшему разделу.',
+] as const;
 
 /**
  * «Главное меню» в беседе: приветствие (с именем или без), строка «что
- * здесь» и — при открытой справке — блок «Что здесь есть:» по дверям вида
- * (подпись из Def, подсказка из вида). Кнопки — действия и «Помощь» по
- * умолчанию.
+ * здесь» и — при открытой справке — блок «Как со мной работать:» о беседе.
+ * Двери — кнопками под сообщением: подписей и подсказок в блоке нет.
  */
 export const HomeMenuView = ScreenPresenter.of(HomeMenuScreenDef, {
-  render: ({ data, state, actions }, kit) => {
+  render: ({ data, state }, kit) => {
     if (data === undefined) return kit.message(HomeMenuScreenDef.label);
     const text = new TextBuilder()
       .bold(data.name === '' ? '👋 Привет!' : `👋 Привет, ${data.name}!`)
       .paragraph()
       .text(GREETING);
     if (state?.help === true) {
-      text.paragraph().text('Что здесь есть:');
-      for (const action of actions) {
-        text
-          .line()
-          .text(
-            action.hint === undefined
-              ? labelOf(action.name)
-              : `${labelOf(action.name)} — ${action.hint}`,
-          );
-      }
+      text.paragraph().text(HELP_TITLE);
+      for (const line of HELP_LINES) text.line().text(line);
     }
     return kit.message(text.build());
   },

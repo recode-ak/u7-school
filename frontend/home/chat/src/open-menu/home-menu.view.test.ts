@@ -3,7 +3,7 @@ import { PlainText } from 'dmg-ui/chat-ui';
 import { HomeMenuView } from './home-menu.view';
 
 // Текст «Главного меню» в беседе: приветствие (с именем или без), строка «что
-// здесь» и — при открытой справке — блок «Что здесь есть:» по дверям вида.
+// здесь» и — при открытой справке — блок «Как со мной работать:» (константа вида).
 // Состав дверей и их доступность — код экрана (`home-menu.scode.test.ts`).
 
 type Door = { name: string; hint?: string };
@@ -12,7 +12,6 @@ const SCHOOL_HINT = 'Кто мы и что говорят выпускники';
 const COURSES_HINT = 'Чему учат на курсах';
 const SCHOOL: Door = { name: 'school', hint: SCHOOL_HINT };
 const COURSES: Door = { name: 'courses', hint: COURSES_HINT };
-const STUDY: Door = { name: 'study' };
 
 /** Строки текста по виду: набор показа подставной, возможности канала не нужны. */
 const textOf = (view: {
@@ -52,42 +51,38 @@ describe('главное меню — приветствие', () => {
   });
 });
 
+const HELP_BLOCK = [
+  'Как со мной работать:',
+  '• Кнопки под сообщением ведут по разделам, «🏠 Меню» вернёт сюда.',
+  '• Прошу ввести — отвечай сообщением; «След.» — дальше, «❌ Отмена» или /cancel — прервать. Уйдёшь посреди ввода — потом предложу продолжить.',
+  '• Уведомления приходят сами, кнопка в них открывает нужный экран.',
+  '• /start — это меню, /link — ссылка на экран, где ты сейчас.',
+  '• Кнопки старых сообщений тоже работают — ведут к ближайшему разделу.',
+];
+
 describe('главное меню — справка', () => {
-  test('справка закрыта — блока «Что здесь есть:» нет, подсказок дверей в тексте нет', () => {
+  test('справка закрыта — блока «Как со мной работать:» нет', () => {
     const text = textOf({ state: { help: false } });
+
+    expect(text).not.toContain('Как со мной работать:');
+    expect(text).not.toContain('/cancel');
+  });
+
+  test('справка открыта — после строки «что здесь» пустая строка и ровно шесть строк блока по порядку', () => {
+    const text = textOf({ state: { help: true } });
+
+    expect(text).toContain(`${GREETING}\n\n${HELP_BLOCK[0]}`);
+    expect(linesOf(text).slice(2)).toEqual(HELP_BLOCK);
+  });
+
+  test('подписи и подсказки дверей и локальное действие в блок не попадают', () => {
+    const text = textOf({ state: { help: true } });
 
     expect(text).not.toContain('Что здесь есть:');
     expect(text).not.toContain(SCHOOL_HINT);
-  });
-
-  test('справка открыта — после пустой строки «Что здесь есть:» и по строке на дверь: подпись из Def, подсказка из вида', () => {
-    const text = textOf({ state: { help: true } });
-
-    expect(text).toContain(`${GREETING}\n\nЧто здесь есть:`);
-    expect(linesOf(text).slice(2)).toEqual([
-      'Что здесь есть:',
-      `🏫 Школа — ${SCHOOL_HINT}`,
-      `📖 Курсы — ${COURSES_HINT}`,
-    ]);
-  });
-
-  test('дверь без подсказки — только подпись; порядок — как в виде', () => {
-    const text = textOf({
-      state: { help: true },
-      doors: [SCHOOL, STUDY, { name: 'mentoring', hint: 'Твои потоки' }],
-    });
-
-    expect(linesOf(text).slice(3)).toEqual([
-      `🏫 Школа — ${SCHOOL_HINT}`,
-      '🎓 Моя учёба',
-      '🛠️ Менторинг — Твои потоки',
-    ]);
-  });
-
-  test('локальное действие «Помощь» в блок не попадает', () => {
-    const text = textOf({ state: { help: true } });
-
+    expect(text).not.toContain(COURSES_HINT);
+    expect(text).not.toContain('Школа');
+    expect(text).not.toContain('Курсы');
     expect(text).not.toContain('Не должно попасть в блок справки');
-    expect(text).not.toContain('Помощь');
   });
 });
