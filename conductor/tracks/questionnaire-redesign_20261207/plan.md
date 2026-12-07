@@ -50,14 +50,14 @@
 
 **Приёмка:** трек зарегистрирован, spec сверен, базовая линия в `summary.md`, форма «Вопроса» решена.
 
-## Фаза 2: Домен анкеты — новый контракт (ФР-1, ФР-2, Р-5, Р-9)
+## Фаза 2: Домен анкеты — новый контракт (ФР-1, ФР-2, Р-5, Р-9) [checkpoint: cc1c2bf]
 
 - [x] Task: Бриф Ф2 (`dmg-tech-lead`) — команда `answer` (код вопроса, коды или текст; проверка `engine.buildValidationSchema`; одна ошибка ответа; повтор на закрытый вопрос не пишется); `view()` — текущий вопрос, N из M, статус, `inviteText`, `completionText`, `cancelWarning`; ответы без черновика в агрегате; `createCourseWish` возвращает id анкеты (Р-5); Лайкерт на новом контракте (Р-2): `answer` и `view()` для `kind: likert`, `sendLikertInvite`/`startByInvite`/`declineInvite`, `invited` и баллы остаются; Job — по видам, как сейчас; старый контракт (`handleAction`, `getCurrent`) **не удаляется** — его снимает Ф4; перечень тестов — «что защищал → где покрыто» (тесты состава модуля); приёмка — Opus. **Критерий:** бриф принят, перечень тестов вне модуля составлен — [slices/f2-questionnaire-domain.md](./slices/f2-questionnaire-domain.md); `view()` занят базой → `respondentView()`/`getRespondentView`, `visible` — в Ф3 `206bb19`
 - [x] Task: Red (`dmg-test-designer`) — `answer` по видам (одиночный, множественный, текст; недопустимый код; повтор на закрытый вопрос; чужая анкета; закрытая анкета), `respondentView()` по состояниям, чтение старой записи с `draftAnswers` обоих видов (Р-9), `createCourseWish` возвращает id, Job 3/6/9 ч, Лайкерт: приглашение → `startByInvite` → ответы шкалой через `answer` → баллы, `declineInvite`. **Критерий:** red падают по существу `d9acf83`
 - [x] Task: Реализация (`dmg-domain-author` Sonnet). **Критерий:** red зелёные; старые сторис работают; тесты состава модуля обновлены; `bun run check` зелёный — домен `dmg-domain-author`, прикладной слой `dmg-api-author` `d9acf83`
 - [x] Task: `dmg-data-keeper` — чтение старых записей `data/questionnaires` (по схеме и фикстурам, живые данные не читать), события `started`/`completed`/`abandoned` для `wish`, ER `confirm-wish`/`abandon-wish`. **Критерий:** вердикт записан — миграция не нужна, `bun run backup` перед выкаткой (бриф, «Данные»)
 - [x] Task: Ревью (Opus `high`); гейт. **Критерий:** замечаний «блокирует» нет `5b69542`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: Домен анкеты' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: Домен анкеты' (Protocol in workflow.md)
 
 **Приёмка:** критерий 3 (домен) spec; гейт зелёный.
 
