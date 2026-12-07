@@ -173,3 +173,51 @@ UI-11, UI-12, UI-13, UI-14, UI-15, UI-20, UI-21, UI-26, UI-38 (`dmg-ui`); CH-01 
 3. **Уточнение и прежний текстовый ответ в последнем сообщении места снимка беседы** (`data/conversations/`, в бэкапе). Принято: человек видит то же в чате, а сами ответы уже лежат в записи анкеты (`data/questionnaires/`, тот же бэкап) — нового класса данных нет. Переиграть — убрать прежний текстовый ответ из сообщения (одна правка `QuestionnaireText`).
 
 ## Отчёты ролей
+
+### `dmg-ui-author` — скелет (Sonnet, 2026-12-08)
+
+Манифест: действия `prev` («◀️ Пред.»), `keep` («След. ▶️»), `skip` («⏭️ Пропустить») с `description` и `hint`; порядок по решению 7; три ошибки в `catches`; описание `params.picked`. `chosen` — `v.pipe(F.sensitive(…), v.description(…))`. Заглушки шагов `prev`/`keep`/`skip` в коде экрана (`command`, `done`/`caught` → `opened(params)`). `visible: true` у трёх UC. tsc — чисто, `arch:check` — 0. Гейт оркестратора: 1121/12 — красные ожидаемо (перечень `visible`, доступность, 10 снимков preview, 2 бот-теста).
+
+### `dmg-test-designer` — red (Sonnet `high`, 2026-12-08)
+
+- Файлы: test-kit (`returned`, `returnedMultiple`, `returnedText`, `clarify(single|multiple)`, `EXPERIENCE_OTHER`, `TOPICS_OTHER`, отказы `noPrevious`/`notPending`/`noAnswer`; `multiple()`/`text()` — с `hasPrevious`), `questionnaire.scode.test.ts`, `picked-marks.test.ts`, `questionnaire.view.test.ts` (переписан), домен `questionnaire.module.test.ts`, `open-school-bot-questionnaire.test.ts`, `open-school-bot.preview.test.ts`, e2e `wish-questionnaire`.
+- Сценарии: таблица доступности (17 строк, вкл. `picked: []`, возврат с равным/изменённым набором, шаг уточнения, `intro` с `hasPrevious`); `chosen`/`marks`; `mark` с базой — прежний ответ; `next`/`keep`/`prev`/`skip`/`write` на шаге; гонки трёх новых ошибок и `QUESTION_NOT_CURRENT`; представление — список, приписки, «Другое: «текст»», обрезки, кнопки `digits` (`2•`, `3✓`) и `nav`, нет `back`/`write`/`history`; бот — цифры, нет автокнопки «Назад», Лайкерт на втором вопросе — три ряда, `/help`.
+- Удалённые тесты — по «Судьбе тестов» (в `summary.md` в конце фазы).
+- Запуск: logic 70/35, chat 5/23, бот 5/9, e2e 5/4, preview 384/15; домен 2/0 (зелёный на скелете). Падения — по существу, не компиляция.
+- Допущения: «три ряда» Лайкерта — со второго вопроса (на первом `prev` скрыт); метка на цифре — `2•`/`3✓`; не закреплены: `chosen` без ответа, вытеснение приписки вида припиской шага, порядок «прежний ответ»/приписка. Дублей вне границ нет.
+
+### `dmg-ui-author` — green (Sonnet, 2026-12-08)
+
+- Описание: `MarkRow` без «✅»; `QuestionnaireExamples` — варианты «Другое» (`EXPERIENCE_OTHER_OPTIONS`, `TOPIC_OTHER_OPTIONS`), `question(…, extra)` с `answer`/`clarifying`/`hasPrevious`, `marks` — чистые `{code, label}`; примеры `other`, `otherMultiple`, `clarify`, `returned`, `returnedMultiple`; `hasPrevious` у `multiple`, `multipleMarked`, `text`.
+- Код: доступность по решению 2; `mark` — база `picked ?? answer.codes ?? []`, `picked: []` сохраняется; `dataOf` — `chosen`, `marks`; `NOTHING_MARKED` удалён; `PickedMarks` — `rows` удалён, `same` добавлен.
+- Канал: `questionnaire.view.ts`, `QuestionnaireText`, новый `QuestionnaireButtons` (фильтр `back`/`write`, цифры с «•»/«✓», ряды `digits`/`nav`).
+- Снимки: пересозданы только снимки анкеты (`single`, `multiple`, `multipleMarked`, `scale`, `longQuestion`, `text`), добавлены 5 новых.
+- Решения сверх брифа: на шаге уточнения `chosen` множественного = `answer.codes`; без ответа и `picked` ключа `chosen` нет; приписка шага вытесняет приписку вида; порядок — список, «Твой прежний ответ», приписка; уточнение у варианта — только если вариант в `answer.codes`, отмечен и с `withText`; шаг без варианта `withText` — приписка без имени; обрезка 80/200 с «…»; `keep` — у любого вида.
+- Гейт автора и оркестратора — зелёный; `arch:check` 0; граф 602/1020 (было 599/1014).
+
+### `dmg-reviewer` — ревью (Opus, 2026-12-08)
+
+Критерии 1–10 и Р-1…Р-8 выполнены; `bun test frontend/questionnaire` 133/0; чужие `.snap` не тронуты; решения автора сверх брифа допустимы; удалённые тесты совпадают с «Судьбой тестов»; дублей вне границ нет.
+
+| Замечание | Severity | Решение оркестратора |
+|---|---|---|
+| `QuestionnaireText.cut` режет по UTF-16 — эмодзи на границе даёт одинокий суррогат, Telegram отвергнет сообщение | error | исправить: `TextTrimmer` (графемы), тест с эмодзи на границе |
+| `view.data === undefined` (`refused`) — `kit.message` с автокнопкой «Назад» | warning | оставить «Назад»: анкета не загружена, уйти без прерывания нечего, а без кнопки человек застрянет; Р-6 защищает от ухода из идущей анкеты. Пояснить в коде |
+| примеры `other`/`clarify`/`returned`: «Как ты узнал о школе?» при вариантах опыта | warning | исправить: варианты по образцу spec («Через знакомых», «Инстаграм», «Другое»), уточнение «Telegram-канал»; test-kit — так же |
+| дубли таблицы доступности (`act → unavailable`), второй `test.each` с `QUESTION_NOT_CURRENT` | warning | удалить; `QUESTION_NOT_CURRENT` — строкой в первый `CASES` |
+| утверждение `available` в «След. с отметками»; `toEqual` клавиатуры в бот-тесте «продолжим»; имя «вид вопроса целиком»; «Оставить» в именах; текст вопроса в view-тесте | info | исправить |
+| недостижимая ветка `index === -1` в `QuestionnaireButtons`; JSDoc `QuestionnaireData` без `chosen`; описание `chosen` без шага уточнения; свои типы в `questionnaire-examples.ts`; описание `skip` с «Другое» (Р-4) | info | исправить |
+| повторное нажатие той же цифры одиночного на возврате — переответ, уточнение теряется | info | не меняем: решение 4 оркестратора Ф2 |
+| кандидат в правило сканера: обрезка текста человека — через `TextTrimmer` | — | в хвосты приёмки (`discussion.md`) |
+
+### `dmg-test-designer` — круг по ревью (Sonnet, 2026-12-08)
+
+Red обрезки: `test.each` (уточнение 80, прежний ответ 200), граница внутри пары `😀`, нет одиноких суррогатов и есть «…» — оба красные. Удалены дубли таблицы доступности (`next` при равном наборе, `prev` на первом вопросе, `pick`/`mark`/`keep`/`next` на шаге уточнения — покрыты строками таблицы), второй `test.each` с `QUESTION_NOT_CURRENT` (строка `keep` + `notCurrent` в первом `CASES`), утверждение `available` и хелпер `actionOf`. Бот «продолжим» — `arrayContaining`. Названия: «След. (оставить, keep)», «Что тебе интересно?», «данные берут `question` из вида целиком». Test-kit: `HEARD_OTHER` («Через знакомых», «Инстаграм», «Другое»), уточнение «Telegram-канал». `bun test frontend/questionnaire runners/u7-bot/src/ui` — 797/2 (только новый тест).
+
+### `dmg-ui-author` — круг по ревью (Sonnet, 2026-12-08)
+
+Обрезка — `TextTrimmer` целыми графемами, `QuestionnaireText.of(data, unit)` с единицей `kit.capabilities.textWithOptions.unit`; ветка `refused` — комментарий; примеры `other`/`clarify`/`returned` — `HEARD_OTHER_OPTIONS`, уточнение «Telegram-канал» (`EXPERIENCE_OTHER_OPTIONS` удалена, `OTHER_OPTION` — `as const`); типы примеров — из контракта (`RespondentQuestion`); `QuestionnaireButtons` без ветки `index === -1`; JSDoc и `description` `chosen`; `description` `skip` — «Пропускает уточнение выбранного варианта.». Снимки — только анкеты. Гейт зелёный, `arch:check` 0, граф 602/1020.
+
+### `dmg-reviewer` — повторное ревью круга (Opus, 2026-12-08)
+
+Все решения таблицы выполнены, новых дефектов нет; можно коммитить. Мелочи (minor): тест с эмодзи ловит только `slice(0, max-1)` — по две строки на предел (`max-2`, `max-1`); одинаковые имена двух строк `keep` в `CASES`; «Оставить» в имени теста `/help` — исправлены тест-дизайнером. Комментарий ветки `refused` тяжеловат — оставлен (смысл передан).

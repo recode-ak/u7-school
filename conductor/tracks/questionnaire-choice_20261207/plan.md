@@ -62,9 +62,9 @@
 - `bun run check`, `arch:check`, `bun run graph` зелёные (узлы/рёбра — в отчёте); удалённые тесты — таблица.
 
 - [x] Task: Бриф Ф3 — `dmg-tech-lead` — [slices/f3-screen.md](./slices/f3-screen.md)
-- [ ] Task: Red — `dmg-test-designer`: код экрана (доступность, отметки, возврат, уточнение), представление (список, ряды, приписки, без автокнопки, Лайкерт), примеры; запуск — красные
-- [ ] Task: Green — `dmg-ui-author`: манифест, код экрана, данные, представление, снимки; `bun run scripts/agent-gate.ts`
-- [ ] Task: Ревью — `dmg-reviewer`; правки — один круг
+- [x] Task: Red — `dmg-test-designer`: код экрана (доступность, отметки, возврат, уточнение), представление (список, ряды, приписки, без автокнопки, Лайкерт), примеры; запуск — красные `938e913`
+- [x] Task: Green — `dmg-ui-author`: манифест, код экрана, данные, представление, снимки; `bun run scripts/agent-gate.ts` `938e913`
+- [x] Task: Ревью — `dmg-reviewer`; правки — один круг `938e913`
 - [ ] Task: Conductor - User Manual Verification 'Ф3 Экран и представление' (Protocol in workflow.md)
 
 ## Фаза 4: e2e, документы, финальный гейт
