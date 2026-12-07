@@ -18,9 +18,9 @@
 
 - [x] Task: Базовая линия — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека) и в `dmg-core`; числа — в `summary.md` e8dd9e8
 - [x] Task: Ветка `docs-from-graph` в `dmg-core` от `v0.14.0` (dmg-core 343df2c)
-- [ ] Task: Замер графа u7-school (В-7) и бриф среза — `dmg-tech-lead`
-    - [ ] собрать граф (`bun run graph`), посчитать узлы по видам и модулям, решить «страница на UC или таблица на модуль» порогом; список видов для L1
-    - [ ] бриф: необязательный метод порта `GraphProvider` для разделов страницы; общий класс загрузки приложения, вынесенный из `GraphCommand`; рендер L0/L1/L2 и каталоги `events.md`, `errors.md`; запись и `--check` через `DocsSettings`; черновик `D-NN`
+- [x] Task: Замер графа u7-school (В-7) и бриф среза — `dmg-tech-lead` ed9ebf3 ([бриф](./slices/dmg-core-docs-gen.md))
+    - [x] собрать граф (`bun run graph`), посчитать узлы по видам и модулям, решить «страница на UC или таблица на модуль» порогом; список видов для L1
+    - [x] бриф: необязательный метод порта `GraphProvider` для разделов страницы; общий класс загрузки приложения, вынесенный из `GraphCommand`; рендер L0/L1/L2 и каталоги `events.md`, `errors.md`; запись и `--check` через `DocsSettings`; черновик `D-NN`
 - [ ] Task: Red — `dmg-test-designer`: детерминизм (повтор без diff), `--check` при расхождении (код и список файлов), отказ без `docs.generated`, узел без `description` — пометка, фиктивный поставщик с разделом, узел неизвестного вида — общим рендером, стабильные имена и порядок
 - [ ] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core`
 - [ ] Task: Документы пакета — `documentarian`: `docs-format.md` (вид «генерируемое», команда), гайд поставщика, `D-NN` в `decisions.md`, `llms.txt`
