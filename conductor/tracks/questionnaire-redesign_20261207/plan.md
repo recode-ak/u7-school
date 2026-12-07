@@ -69,7 +69,7 @@
 - [x] Task: Red и реализация в пакетах (Opus) — TDD в репо пакета; `bun run check` и `e2e`/`smoke` пакета зелёные; коммиты в репо пакета. **Критерий:** нарушение графа с разрешённым ID снимается записью долга с Местом-узлом; лишняя запись — ARC-12; ID без разрешения — не снимается `dmg-core` `7875b6f`, `fe3d797`, `343df2c` (v0.14.0); `dmg-ui` `23f9c53`, `d4b0a03` (v0.20.0)
 - [x] Task: Ревью (Opus `high`) и `documentarian` по документам пакета. **Критерий:** замечаний «блокирует» нет; документы сходятся с кодом — отчёты в брифе; `dmg-ui` без блокеров, minor — правка, R37-5 оставлен
 - [x] Task: Выпуск — версии, теги, push пакетов (вопрос Нурболату без таймаута); в u7-school — подъём тегов, `bun install`, `dmg:sync`, `agents:sync`, `bun run check`. **Критерий:** u7-school на новых тегах, `check` зелёный; запись долга под UI-37 — в Ф3 вместе с модулем — `dmg-ui` `v0.20.0` запушен (Нурболат, `q_mqo0mi0pnv`), smoke на теге ok; u7-school: теги `#v0.14.0`/`#v0.20.0` в 28 `package.json`, `dmg:sync`, `agents:sync`, `AGENTS.md:104`, `conductor/debt/README.md` § 2 (поле «Узел»); `check` зелёный (6897/0)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2а: Отступление для правил графа' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2а: Отступление для правил графа' (Protocol in workflow.md) — Автопилот, план проверки — в git note контрольной точки
 
 **Приёмка:** UI-37 гасится записью долга по решению пакета; гейт u7-school зелёный.
 
