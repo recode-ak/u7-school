@@ -46,6 +46,11 @@
 | Ф5 | удаление | `migrator`, flash (pi) | $0.067, 41 ход, 346 с; кругов 0; эскалация ARC-12 (T-DEBT-18) — верная |
 | Ф5 | ревью | `dmg-reviewer`, Opus | 164 тыс. токенов, 46 вызовов, 4.8 мин; `error` нет, 7 warn — закрыты |
 | Ф5 | правка по ревью | `migrator`, flash (pi) | $0.045, 34 хода, 196 с; кругов 0 |
+| Ф6 | бриф | `dmg-tech-lead`, Sonnet | 96 тыс. токенов, 22 вызова, 2.8 мин; приёмка: ID `D-OS-12` вместо закрываемого C-DEBT-65, узкий признак TST-09 |
+| Ф6 | red | `dmg-test-designer`, Sonnet | 45 тыс. токенов, 6 вызовов, 0.6 мин; 13 тестов (+1 по ревью; всего 6792 → 6802), −4 (`open-school-bot.ui-app.test.ts`) |
+| Ф6 | реализация | `general-purpose`, Sonnet | 68 тыс. токенов, 6 вызовов, 0.8 мин; кругов 0; сузил признак `isMentor` по ложным на дереве — верно |
+| Ф6 | ревью | `dmg-reviewer`, Opus | 79 тыс. токенов, 17 вызовов, 3.1 мин; `error` нет, 3 warn — закрыты |
+| Ф6 | правка по ревью | `dmg-test-designer` + `general-purpose`, Sonnet (те же агенты, параллельно) | 48 + 72 тыс. токенов, 0.3 + 0.5 мин; `LineScanner`, +1 тест |
 
 ## Удалённые тесты Ф5 (TST-08)
 
@@ -60,3 +65,14 @@
 | `transport.e2e` ×21 | `bot-transport.test.ts` (штамп, shortId, дубль-тап, очередь, retire, сбой API, `app:`, notify, invite); P8-31 перенесён (+1) |
 | `test-bot-transport.test.ts` ×17 | тест фикстуры (TST-09); `chatMember`/`myChatMember` — `bot-transport.test.ts` |
 | `string-utility.test.ts` ×3 | мёртвый код |
+
+## Удалённые тесты Ф6 (TST-08)
+
+`runners/u7-bot/src/ui/open-school-bot.ui-app.test.ts` удалён целиком (−4): все четыре теста читали Def как данные — нарушения TST-09, которые теперь ловит `UiAppTestScanner` ([slices/f6-checks.md](./slices/f6-checks.md)).
+
+| Что удалено | Где покрыто / почему не нужно |
+|---|---|
+| вход `study`: адрес хаба, `/study` в описании | `/study` открывает хаб живой записи — `runners/u7-bot/tests/e2e/study-hub.e2e.test.ts`; маршрут — `bridge/update-routes.test.ts`; вход — граф (CH-02, TG-05) |
+| исходы `exploreSchool` = `['mainMenu']` | состав Def — граф; исходы против кода моста — `bridge/bridge.const.test.ts` |
+| подсказка сторис `exploreSchool` ≠ описание | проверка текста Def, не кода (TST-09); пустые тексты — UI-13; кандидат «UI-13: `hint` = `description`/`label`» — `discussion.md` `dmg-ui` (Ф7) |
+| двери хаба школы: состав, порядок, подсказки | состав — граф (UI-06); порядок — снимки `SchoolHubScreenDef` `full`/`noMentors` (`open-school-bot.preview.test.ts`); подсказки — как строкой выше |
