@@ -60,7 +60,7 @@ export class DevClock {
     }
     this.offset.advance(Number(match[1]) * unit);
     this.writeWorld({ ...this.readWorld(), clockOffsetMs: this.offset.ms });
-    return `${this.statusText()}\nЗадания увидят новое время в течение минуты.`;
+    return `${this.statusText()}\nЗадания увидят новое время на своём следующем прогоне: его таймер идёт по реальному времени, перевод часов прогон не приближает.`;
   }
 
   /** `+1 д 3 ч 10 мин` — сдвиг крупными единицами. */
