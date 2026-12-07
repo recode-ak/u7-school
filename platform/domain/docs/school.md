@@ -2,7 +2,7 @@
 
 **Назначение:** как задумана школа как место: две группы Telegram, тема потока, кто и на каком основании состоит в группе студентов, какие свойства у школы.
 
-**Текущее состояние:** [docs/state/open-school/stream/](../../../docs/state/open-school/stream/index.md) (из графа). Концепция реализована треком `streams-group-wizard` (2026-12-03) в доменном модуле `stream`: участник группы и заявки — агрегат `group-participant`; основания членства — `GroupBasesDqs`; пересмотр выпускников — агрегат-часы `group-review` и его Job; номер потока — агрегат `stream-numerator`; тема потока — поле потока, реакции на создание и завершение и Job удаления по сроку. Доменного модуля школы по-прежнему нет: сведения о школе лежат в сборке, `runners/assembly/src/school/school.ts` ([C-DEBT-59](../../../conductor/debt/code.md)). Множественность школ и путь к модулю — [schools-system.md](../../../conductor/roadmap/schools-system.md).
+**Текущее состояние:** [docs/state/open-school/stream/](../../../docs/state/open-school/stream/index.md) — школа живёт в модуле потоков: агрегаты, UC, события и ошибки из графа. Концепция реализована треком `streams-group-wizard` (2026-12-03) в доменном модуле `stream`: участник группы и заявки — агрегат `group-participant`; основания членства — `GroupBasesDqs`; пересмотр выпускников — агрегат-часы `group-review` и его Job; номер потока — агрегат `stream-numerator`; тема потока — поле потока, реакции на создание и завершение и Job удаления по сроку. Доменного модуля школы по-прежнему нет: сведения о школе лежат в сборке, `runners/assembly/src/school/school.ts` ([C-DEBT-59](../../../conductor/debt/code.md)). Множественность школ и путь к модулю — [schools-system.md](../../../conductor/roadmap/schools-system.md).
 
 ---
 

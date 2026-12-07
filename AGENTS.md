@@ -27,7 +27,7 @@
 |---|---|
 | как устроен пакет `dmg-*` | вход пакета `node_modules/dmg-core/llms.txt`, `node_modules/dmg-ui/llms.txt` → оглавление → лист |
 | как задумано приложение | `docs/index.md`: UX, концепции модулей (`platform/domain/docs/`, `platform/ui/docs/`) |
-| что есть сейчас | Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `conductor/architecture/layout.md` |
+| что есть сейчас | состояние из графа `docs/state/index.md` (`bun run docs:gen`); Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `conductor/architecture/layout.md` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
 | что планируется | `conductor/roadmap.md`, долг — `conductor/debt/README.md`, сомнения и идеи без решения — `conductor/roadmap/discussion.md` |
 | как сделать артефакт вида | скил `architecture` → скил пакета → гайд вида |
