@@ -30,7 +30,7 @@
 
 ---
 
-- [~] **Track: Анкета заново — домен (одна команда «ответить»), модуль UI `questionnaire` на `dmg-ui`, одно сообщение после «Хочу», снятие `legacy-ui` и моста; ветка `questionnaire-redesign`**
+- [x] **Track: Анкета заново — домен (одна команда «ответить»), модуль UI `questionnaire` на `dmg-ui`, одно сообщение после «Хочу», снятие `legacy-ui` и моста; ветка `questionnaire-redesign`**
 *Link: [./tracks/questionnaire-redesign_20261207/](./tracks/questionnaire-redesign_20261207/)*
 
 ---
