@@ -47,7 +47,7 @@
 - [x] Task: Red — проверка: `docs:gen --check` падает при ручной правке файла в `docs/state/` d13ae1814 (ручная проверка гейта: до конфига — код 1 с подсказкой; правка `stream/index.md` → `изменён: …`, код 1; пересборка → 0. Тест в u7-school не заводим — повтор `main-docs-gen.test.ts` пакета)
 - [x] Task: Green — `.dmg/config.json` `docs.generated: ["docs/state/"]`; скрипт `bun run docs:gen` (файл приложения `scripts/open-school.graph.ts`), `--check` — в `bun run check` рядом с `docs:check`; первый `docs gen`, `docs/state/` закоммичено d13ae1814 (240 файлов, 21 195 строк; повтор без diff; `check` 6178 pass)
 - [x] Task: Концепции и вход: `platform/domain/docs/{course,stream}.md`, `platform/ui/docs/school.md` — «Текущее состояние» ссылкой на `docs/state/<m>/`, перечней UC и экранов нет; `docs/index.md`, `llms.txt` — на состояние c2ab3935c (и доменный `school.md`, оглавления концепций)
-- [ ] Task: Ревью — `dmg-reviewer`; размер `docs/state/` (файлы, строки) — в `summary.md`
+- [x] Task: Ревью — `dmg-reviewer`; размер `docs/state/` (файлы, строки) — в `summary.md` 2e6571926 (0 error, 0 major, 4 minor — закрыты; dmg-core 015fe91; вопрос о тегах — задача Ф6)
 - [ ] Task: Conductor - User Manual Verification 'Подключение в u7-school' (Protocol in workflow.md)
 
 **Приёмка Ф3:** `docs gen` повторно — `git diff --exit-code docs/state/` чист; `bun run check` падает на устаревшем состоянии и зелёный после пересборки; в концепциях нет перечней UC и экранов; `bun run check` зелёный.
@@ -74,6 +74,7 @@
 
 ## Фаза 6: итог
 
+- [ ] Task: Теги `dmg-core` и `dmg-ui` веток трека и подъём `#vX.Y.Z` в u7-school вместо локальной связки ([platform-edit.md](../../architecture/platform-edit.md), шаги 3–4) — с подтверждения Нурболата; до слияния ветки в `main`
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow
 - [ ] Task: Хвосты приёмки → `summary-tails.md`; заготовки `docs-from-graph.md`, `docs-layout.md` удалить, кандидат `[?]` в `tracks.md` снять; roadmap этап 4 — строка о сделанном
 - [ ] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 17 — вычеркнуть
