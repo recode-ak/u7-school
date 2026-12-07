@@ -253,3 +253,73 @@
 7. Порядок шагов: Def-скелеты до red (`dmg-domain-author`), затем red, green домена, UC; `dmg-data-keeper` — параллельно с UC.
 
 ## Отчёты ролей
+
+### `dmg-domain-author` — Def-скелеты (Sonnet, 2026-12-07)
+
+Готово. `withText?` (`question.ts`), `awaitingClarification?: true` (`questionnaire.state.ts`, без `F.sensitive`), три ошибки `conflict`, `RespondentQuestionSchema` — `options[].withText`, `answer` (`F.sensitive`), `clarifying`, `hasPrevious`; Def `GoBackUcDef`, `SkipClarificationUcDef`, `KeepAnswerUcDef` (вход `{questionnaireId, questionCode}`, выход `{}`, без `visible`), экспорт в `contract.ts`; методы Ar и движка (`route`, `retainOnRoute`, `getPrevious`) — заглушки `throw`. Модуль, `course.json`, поведение `answer`/`respondentView` не тронуты. Гейт зелёный.
+
+Сомнение (для green): заглушки в Ar — с `biome-ignore lint/plugin`, параметры с `_` — при green заменить телом и переименовать.
+
+### `dmg-test-designer` — red (Sonnet `high`, 2026-12-08)
+
+Готово. Новые: `questionnaire.ar.{clarification,back,reanswer,keep}.test.ts`, backend `uc/{go-back,skip-clarification,keep-answer}.uc.test.ts`. Правки: `questionnaire-engine.test.ts`, `.ar.answer`, `.ar.view`, `.state`, `.sensitive`, `questionnaire.fixture.ts` (`clarifyPool`, `lastOtherPool`, `tailBranchPool`, `chainPool`; `single()` → `ChoiceQuestion`), оба `questionnaire.module.test.ts`, backend `answer.uc.test.ts`, `get-respondent-view.uc.test.ts`, `course-pool.test.ts`, `u7-app.oplog.test.ts`.
+
+Красные (проверено оркестратором): домен анкет 173/63, `backend/questionnaire` 63/6, `wish` 154/1, `u7-app.oplog` 13/1. Причины — заглушки, нет поведения (флаг, замена, снятие, вид), нет UC в модуле и классов backend, нет `withText` в `course.json`. Прежние красные по новым ожиданиям: состав модуля (12 UC), `toStrictEqual` вида (`hasPrevious`), «операции прогона успешны» в oplog. `tsc` backend: три TS2345 в дымовом тесте (UC не в `QuestionnaireModuleDef`) и «нет модуля» трёх `*.uc` — уйдут в green.
+
+Отклонения: крит. 5 (без `withText`), 8, 20, 23 (метка) — зелёные уже на скелете, защита от регресса. Состояние шага для большинства тестов собрано через `restore` с флагом.
+
+Удалённые тесты:
+
+| Тест | Что защищал → где покрыто |
+|---|---|
+| `.ar.answer` `it.each(['mon,tue'],['tue,mon'])` «читается условием any-of» | any-of составного кода → `questionnaire-engine.test.ts` «any-of на multiple-вопросах» |
+| `.ar.answer` «условный вопрос пропускается при ответе без пересечения» (с `daysPool`) | пропуск условного → engine «`tue,wed` без пересечения», тесты `route` и Р-7 в `.ar.reanswer` |
+| `u7-app.oplog` «в записи getRespondentView нет кода ответа и текста уточнения» (написан и снят в этом же шаге) | у query oplog пишет только `result.size` (`operation-record.ts`) — проверка всегда зелёная; метку держит `questionnaire.sensitive.test.ts` |
+
+Сомнение (принято оркестратором): крит. 23 брифа ошибался — выход query в oplog не пишется; защита `answer` выхода — метка `F.sensitive`. Дубли вне границ: нет.
+
+### `dmg-domain-author` — green домена (Opus, 2026-12-08)
+
+Готово. Движок: `route` (один проход по пулу; при дублях одного вопроса берётся первый ответ), `retainOnRoute`, `getPrevious` (код вне маршрута — исключение, дефект записи); `getNextQuestion` и `getProgress` — на `route`, `isConditionMet` → `matches`. Ar: `answer` — статус → текущий → шаг (`clarify`); вне шага `withEntry` (замена или добавление) → `retainOnRoute` → флаг при `withText` (`needsClarification`) либо `proceed`; `goBack`, `skipClarification`, `keepAnswer`; `proceed` — общий путь «следующий или завершение»; `respondentView` — ключи только при значении. Модуль домена — 12 UC; описание `GetRespondentViewUcDef`; `course.json` — `withText` ×2. Тесты не правил.
+
+Эскалация (решена оркестратором): `backend/.../infra/questionnaire.json-repo.test.ts` «старая запись обоих видов…» держал ответ на `q0` вне пула; снятие ответов вне маршрута его убирает. Решение — ожидание теста под новое поведение (+ явная проверка снятия), правка — `dmg-test-designer`; живые записи вне пула ответов не содержат (пул копируется в запись) — проверка `dmg-data-keeper`. Сомнение: «Р-7» в `questionnaire.ar.reanswer.test.ts` ловит ARC-12 (C-DEBT-62) — заменено словами (`dmg-test-designer`).
+
+### `dmg-api-author` — прикладной слой (Sonnet, 2026-12-08)
+
+Готово. `GoBackUc`, `SkipClarificationUc`, `KeepAnswerUc` по образцу `AnswerUc` (load/`NOT_FOUND` → метод Ar → `uow.register`, без `if`); карта `useCases` модуля. MAN-10 ушли. Тесты не правил.
+
+### `dmg-data-keeper` — старые записи (Sonnet, 2026-12-08)
+
+Источник — `data/fixtures/questionnaires/questionnaires.json` (1 запись, `completed`); бэкапа анкет на машине нет (`data/backup/` пуст, в `backup-adhoc` — только курс), `data/questionnaires/` нет. Разбор и `restore` — 0 падений; дублей `questionCode` 0; ответов вне пула 0; вне `route` 0 (`retainOnRoute` 9 из 9). `in_progress`, собранный в памяти: `answer`, `goBack`, `keepAnswer` — ok.
+
+Вывод: миграция не нужна (поля аддитивные, необязательные). Откат кода до трека безопасен: `v.object` молча отбрасывает `awaitingClarification`; запись на шаге уточнения после отката — текущий вопрос с выбранным вариантом, уточнение теряется, данных не теряется. `bun run backup` до выкатки — по правилу проекта.
+
+Эскалация (решена оркестратором): прод не проверен — живых анкет здесь нет. Проверка по критерию 26 на копии прод-бэкапа — пунктом в `release-check.md` (задача «Документы» Ф4).
+
+### Гейт оркестратора (2026-12-08)
+
+`agent-gate` зелёный; `bun run check` зелёный — 6283 pass / 0 fail (базовая линия 6178); `bun run graph` — 599 узлов, 1014 рёбер (было 593/997), нарушений нет.
+
+### `dmg-reviewer` — ревью (Opus `high`, 2026-12-08)
+
+Ошибок (`error`) нет; решения брифа пп. 1–8 реализованы, в UC `if` по состоянию нет, свободных функций нет, тексты нейтральны. Краевые случаи проверены скриптом: переответ, сдвигающий конец маршрута на текущий (`b` — `completed` один раз; `other` — шаг, затем уточнение завершает); множественный «Другое» с пустым уточнением — `INVALID_ANSWER`; цепочки и Лайкерт — без удвоения.
+
+| ID | Место | Суть | severity | Решение оркестратора |
+|---|---|---|---|---|
+| ERR-01 | `questionnaire.ar.ts` `answer` | текущий вопрос вне маршрута (дефект записи) — `answer` молча снимает принятый ответ; `goBack` и `respondentView` бросают | warn | одна проверка «текущий на маршруте» для всех операций (red-тест → автор) |
+| TST-08 ×7, TST-09 ×2 | движок, `.ar.back`, `.ar.reanswer`, `.ar.view`, `.ar.clarification`, backend `answer.uc`, `get-respondent-view.uc`, `json-repo`, `.state`, `u7-app.oplog` | дубли между уровнями и тесты поведения valibot | warn / info | удалены (таблица в `summary.md`) |
+| — | `uc/answer.uc.ts` | описание не говорит о замене, шаге и уточнении (отклонение от «Границ» брифа) | info | поправить |
+| — | `uc/{go-back,keep-answer,skip-clarification}.uc.ts` | описание `questionCode` неоднозначно | info | поправить |
+| — | `questionnaire.ar.ts` | `QuestionnaireNavigation` в `*.ar.ts`, а не в `*.types.ts` | info | перенести |
+| — | `questionnaire.ar.ts` `clarify` | флаг без записи — молча дальше | info | закрывается проверкой маршрута |
+| TST-04 | `.ar.reanswer` (Лайкерт) | тест ~33 строки | info | оставить: объём — ожидаемый payload |
+
+Сомнение (процесс, не берём в треке): бриф заказал проверки одного сценария на двух уровнях (критерии 11, 17, «один тест на уровне UC») — шаблон брифа мог бы требовать сценарий на одном уровне, а у вызывающего — только проводку. Решение — запись в `discussion.md` при хвостах приёмки трека.
+
+### `dmg-test-designer` — круг по ревью (2026-12-08)
+
+Red-тест защиты: `.ar.answer.test.ts`, «повреждённая запись» — `it.each` по `answer`, `keepAnswer`, `skipClarification`, `goBack` на записи с текущим вне `route` (красные три, `goBack` уже бросал). Удалены 11 дублей — таблица в `summary.md`.
+
+### `dmg-domain-author` — круг по ревью (Opus, 2026-12-08)
+
+Приватный `current()` Ar (`{ question, index, total }`; нет текущего, вне пула или вне маршрута — исключение «…вне маршрута ответов») — в `respondentView`, `answer` (до `clarify`), `goBack`, `skipClarification`, `keepAnswer` после проверки статуса. Отдельной защиты «флаг без записи» нет: флаг ставится вместе с записью, текущий на маршруте — запись не снимается. Описания `AnswerUcDef` (и поля `answer`) и `questionCode` трёх UC поправлены; `QuestionnaireNavigation`, `QuestionnaireAnswer` — в `questionnaire.types.ts`. Гейт оркестратора: `check` 6276/0, граф 599/1014, `arch:check` чистый.

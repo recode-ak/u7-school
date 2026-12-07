@@ -44,12 +44,12 @@
 - `bun run check` зелёный, `bun run graph` без нарушений; удалённые тесты — таблица в `summary.md`.
 
 - [x] Task: Бриф Ф2 — `dmg-tech-lead` (поле шага уточнения, UC «назад» и «пропустить уточнение», «оставить» прежний ответ, маршрут по условиям; решения черновика плана — вход) — [slices/f2-domain.md](./slices/f2-domain.md)
-- [ ] Task: Red — домен и UC анкеты
-    - [ ] `dmg-domain-author`: Def-скелеты (ошибки, схемы, Def `goBack`, `skipClarification`, `keepAnswer`) — чтобы red-тесты UC компилировались
-    - [ ] `dmg-test-designer`: «Другое» одиночный и множественный (уточнение, пропуск), «Пред.» (2-й, 3-й, первый, вне работы, с шага уточнения), переответ и «оставить», Р-7 (снятие вне маршрута, итог и `likertScores`), старая запись, `QUESTION_NOT_CURRENT`, маски; пересмотр тестов модуля целиком (TST-08); запуск — красные
-- [ ] Task: Green — домен (`dmg-domain-author`) и прикладной слой (`dmg-api-author`); `course.json`; `bun run scripts/agent-gate.ts`
-- [ ] Task: Данные — `dmg-data-keeper` (старые записи, без миграции)
-- [ ] Task: Ревью — `dmg-reviewer`; правки — один круг
+- [x] Task: Red — домен и UC анкеты `6b784b9`
+    - [x] `dmg-domain-author`: Def-скелеты (ошибки, схемы, Def `goBack`, `skipClarification`, `keepAnswer`) — чтобы red-тесты UC компилировались
+    - [x] `dmg-test-designer`: «Другое» одиночный и множественный (уточнение, пропуск), «Пред.» (2-й, 3-й, первый, вне работы, с шага уточнения), переответ и «оставить», Р-7 (снятие вне маршрута, итог и `likertScores`), старая запись, `QUESTION_NOT_CURRENT`, маски; пересмотр тестов модуля целиком (TST-08); запуск — красные
+- [x] Task: Green — домен (`dmg-domain-author`) и прикладной слой (`dmg-api-author`); `course.json`; `bun run scripts/agent-gate.ts` `6b784b9`
+- [x] Task: Данные — `dmg-data-keeper` (старые записи, без миграции) — фикстура: 0 нарушений, миграция не нужна; прод — в Ф4 (`release-check.md`)
+- [x] Task: Ревью — `dmg-reviewer`; правки — один круг `6b784b9`
 - [ ] Task: Conductor - User Manual Verification 'Ф2 Домен анкеты' (Protocol in workflow.md)
 
 ## Фаза 3: экран «Анкета» и представление в беседе
@@ -78,6 +78,7 @@
 
 - [ ] Task: e2e — `dmg-test-designer` (red) → `dmg-ui-author` (зелёный, если нужен код)
 - [ ] Task: Документы — концепция модуля, `release-check.md`, хвосты приёмки (`workflow.md`)
+    - [ ] `release-check.md`, «Порядок» выкатки: на копии прод-бэкапа анкет (не на живых файлах) — проверка старых записей по критерию 26 брифа Ф2 (разбор `QuestionnaireArDef.state` и `restore`, нет дублей `questionCode`, нет ответов вне пула и вне `route`, текущий вопрос `in_progress` в `route`); на машине разработки живых анкет нет (`dmg-data-keeper`, Ф2)
 - [ ] Task: Финальный гейт и `summary.md`
 - [ ] Task: Conductor - User Manual Verification 'Ф4 e2e и итог' (Protocol in workflow.md) — ручная проверка пп. 1–8 с Нурболатом
 
