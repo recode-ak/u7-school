@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { assertMarkdownV2Safe, validateMarkdownV2 } from './markdown-validator';
+import { validateMarkdownV2 } from './markdown-validator';
 
 describe('validateMarkdownV2 — полный набор резервных символов', () => {
   // ── Символы, которые должны ВСЕГДА быть экранированы (никогда не форматируют) ──
@@ -73,18 +73,6 @@ describe('validateMarkdownV2 — полный набор резервных си
   test('экранированные "\\{ \\}" — OK', () => {
     const result = validateMarkdownV2('Объект \\{ key: value \\}');
     expect(result.valid).toBe(true);
-  });
-});
-
-describe('assertMarkdownV2Safe — бросает ошибку на неэкранированные скобки', () => {
-  test('assertMarkdownV2Safe бросает ошибку на "("', () => {
-    expect(() => assertMarkdownV2Safe('Прогресс (0%)')).toThrow(
-      /MarkdownV2 validation failed/,
-    );
-  });
-
-  test('assertMarkdownV2Safe НЕ бросает ошибку на экранированные скобки', () => {
-    expect(() => assertMarkdownV2Safe('Прогресс \\(0\\%\\)')).not.toThrow();
   });
 });
 

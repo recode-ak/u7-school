@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { md, mdConcat, mdJoin, mdRaw, safeConvert } from './markdown';
+import { safeConvert } from './markdown';
 import { validateMarkdownV2 } from './markdown-validator';
 
 describe('safeConvert', () => {
@@ -168,96 +168,5 @@ describe('safeConvert', () => {
 
     const result = safeConvert(input);
     expect(validateMarkdownV2(result).valid).toBe(true);
-  });
-});
-
-describe('escapeMarkdown — обратный слеш', () => {
-  test('экранирует \\ в plain-данных — Telegram не съедает следующий символ', () => {
-    expect(String(md`Путь: ${'C:\\temp'}`)).toBe('Путь: C:\\\\temp');
-  });
-});
-
-// ── md / mdRaw / MdText — безопасный конструктор MarkdownV2 ──
-
-describe('md — тегированный шаблон', () => {
-  test('интерполяция экранирует доменные данные', () => {
-    const userName = 'Иван_5 + 5 = 10.';
-    const text = md`Привет, ${userName}!`;
-
-    expect(String(text)).toBe('Привет, Иван\\_5 \\+ 5 \\= 10\\.!');
-  });
-
-  test('литеральные части не экранируются — разметка сохраняется', () => {
-    const text = md`*Жирный* и ${'точка.'}`;
-
-    // Разметка литерала жива, данные экранированы
-    expect(String(text)).toBe('*Жирный* и точка\\.');
-  });
-
-  test('несколько интерполяций подряд', () => {
-    const text = md`${'a_b'} и ${'c(d)'} и ${'e.f'}`;
-
-    expect(String(text)).toBe('a\\_b и c\\(d\\) и e\\.f');
-  });
-
-  test('не-строковые значения приводятся к строке', () => {
-    const text = md`Количество: ${42}, флаг: ${null}`;
-
-    expect(String(text)).toBe('Количество: 42, флаг: null');
-  });
-
-  test('результат проходит валидатор MarkdownV2 при опасных данных', () => {
-    const text = md`Ответ: ${'5 + 5 = 10. Отлично_1!'}`;
-
-    expect(validateMarkdownV2(text).valid).toBe(true);
-  });
-});
-
-describe('mdRaw — явный «уже с разметкой»', () => {
-  test('пропускает текст как есть, без экранирования', () => {
-    const raw = '*Жирный* и `код` и [ссылка](https://example.com)\\.';
-
-    expect(String(mdRaw(raw))).toBe(raw);
-  });
-
-  test('валидный размеченный текст проходит валидатор', () => {
-    const text = mdRaw('*Заголовок*\\. Точка экранирована\\.');
-
-    expect(validateMarkdownV2(text).valid).toBe(true);
-  });
-});
-
-// ── Композиция: mdConcat / mdJoin ──
-
-describe('mdConcat / mdJoin — композиция MdText', () => {
-  test('mdConcat склеивает без повторного экранирования', () => {
-    const part1 = md`Курс: *${'Java_5'}*`;
-    const part2 = md`\nСтатус: ${'запись (открыта)'}`;
-
-    const result = mdConcat(part1, part2);
-
-    expect(String(result)).toBe(
-      'Курс: *Java\\_5*\nСтатус: запись \\(открыта\\)',
-    );
-  });
-
-  test('mdJoin склеивает списком с разделителем', () => {
-    const lines = [md`• ${'Первая'}`, md`• ${'Вторая_2'}`];
-
-    const result = mdJoin(lines, '\n');
-
-    expect(String(result)).toBe('• Первая\n• Вторая\\_2');
-  });
-
-  test('интерполяция MdText в md экранирует повторно — потому нужна композиция', () => {
-    const part = md`*${'bold_имя'}*`; // уже безопасный фрагмент
-
-    const wrong = md`Заголовок\n${part}`;
-    const right = mdConcat(md`Заголовок\n`, part);
-
-    // wrong: разметка part экранирована повторно (звёзды, подчёрки и слеши удвоены)
-    expect(String(wrong)).toBe('Заголовок\n\\*bold\\\\\\_имя\\*');
-    // right: композиция сохраняет разметку, экранирование одинарное
-    expect(String(right)).toBe('Заголовок\n*bold\\_имя*');
   });
 });

@@ -1,85 +1,5 @@
 import { convert } from 'markdown-to-telegram';
 
-// ── MdText — безопасный MarkdownV2 ──
-
-/**
- * Брендированный тип «безопасного» MarkdownV2-текста для Telegram.
- *
- * Производится ТОЛЬКО хелперами `md`/`mdRaw`: доменные данные вставляются
- * через `${}`-интерполяцию `md` и экранируются автоматически. Присвоить
- * обычную строку в поля `Screen.text` и `NotificationPayload.text`
- * компилятор не даст — забывание экранирования невозможно типами.
- */
-export type MdText = string & { readonly __md: never };
-
-/**
- * Тегированный шаблон безопасного MarkdownV2.
- *
- * Литеральные части проходят как есть (разметка разрешена и остаётся
- * на совести автора текста), интерполированные `${значения}` экранируются
- * целиком — доменные данные не могут сломать разметку.
- *
- * @example
- * const name = 'Иван_5';
- * md`Привет, *${name}*!` // 'Привет, *Иван\\_5*!'
- */
-export function md(
-  strings: TemplateStringsArray,
-  ...values: unknown[]
-): MdText {
-  let result = '';
-  for (let i = 0; i < strings.length; i++) {
-    result += strings[i];
-    if (i < values.length) {
-      result += escapeMarkdown(String(values[i]));
-    }
-  }
-  return result as MdText;
-}
-
-/**
- * Явный «этот текст уже корректный MarkdownV2» (редкие случаи: вставка
- * заранее размеченного блока). Ответственность за экранирование — на
- * вызывающем.
- */
-export function mdRaw(text: string): MdText {
-  return text as MdText;
-}
-
-/**
- * Конкатенация MdText-фрагментов — композиция разметки.
- *
- * Бренд MdText существует только в типах, поэтому `md`-интерполяция не может
- * отличить «уже безопасный» фрагмент и экранирует его повторно. Склейку
- * готовых MdText делайте здесь — без повторного экранирования.
- */
-export function mdConcat(...parts: MdText[]): MdText {
-  return parts.join('') as MdText;
-}
-
-/** Склейка MdText-строк с разделителем (по умолчанию \n) — композиция. */
-export function mdJoin(parts: MdText[], separator = '\n'): MdText {
-  return parts.join(separator) as MdText;
-}
-
-/**
- * Экранирует спецсимволы MarkdownV2 для Telegram.
- *
- * MarkdownV2 резервирует символы: _ * [ ] ( ) ~ ` > # + - = | { } . !
- * и обратный слеш `\`: любой из них в plain text должен быть
- * экранирован — иначе Telegram либо отвечает 400 (зарезервированный
- * символ), либо «съедает» `\` вместе со следующим символом
- * (например, `\n` в данных отрендерится как `n`).
- *
- * @example
- * escapeMarkdown('Анкета прервана.') // 'Анкета прервана\\.'
- * escapeMarkdown('5 + 5 = 10')      // '5 \\+ 5 \\= 10'
- * escapeMarkdown('C:\\temp')         // 'C:\\\\temp'
- */
-export function escapeMarkdown(text: string): string {
-  return text.replace(/[_*[\]()~`>#+\-=|{}.!\\]/g, '\\$&');
-}
-
 /**
  * Безопасная конвертация Markdown → Telegram MarkdownV2.
  *
@@ -213,9 +133,9 @@ function convertTablesInText(text: string): string {
  *
  * `convert()` рендерит markdown hard break (два пробела или `\` в конце
  * строки) как `\` перед переводом строки. Голый `\` перед переносом —
- * issue для валидатора (`assertMarkdownV2Safe` в проде ловит это
- * fail-fast, и экран не уходит пользователю). Обычный LF Telegram
- * рендерит тем же переносом, поэтому экранирование избыточно — снимаем.
+ * issue для валидатора (markdown-validator.ts), а Telegram такой `\`
+ * «съедает» вместе со следующим символом. Обычный LF Telegram рендерит
+ * тем же переносом, поэтому экранирование избыточно — снимаем.
  *
  * Код-сущности не трогаем: внутри pre и инлайн-кода `\\` — легитимно
  * экранированный слеш (например, перенос строки в bash-команде), снятие
