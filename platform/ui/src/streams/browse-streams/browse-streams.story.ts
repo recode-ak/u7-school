@@ -4,7 +4,7 @@ import { StreamCatalogScreenDef } from './stream-catalog.screen';
 
 /**
  * Каталог потоков школы: строка списка открывает карточку — связь `leads` на
- * `viewStream`. Возврат в главное меню — выход; вход из хаба школы даёт
+ * `viewStream`. Переход в главное меню — выход; вход из хаба школы даёт
  * автокнопку «Назад».
  */
 export const BrowseStreamsStoryDef = StoryDef.define({
@@ -20,8 +20,9 @@ export const BrowseStreamsStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню из каталога потоков.',
+      description: 'Человек открывает главное меню из каталога потоков.',
       exits: [StreamCatalogScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef],

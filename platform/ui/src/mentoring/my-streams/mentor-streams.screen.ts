@@ -145,7 +145,7 @@ export const MentorStreamsScreenDef = ScreenDef.define({
   exits: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Ментор вернулся в главное меню из списка своих потоков.',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

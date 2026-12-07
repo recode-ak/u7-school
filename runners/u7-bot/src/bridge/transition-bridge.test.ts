@@ -107,10 +107,18 @@ describe('TransitionBridge.install', () => {
     expect(journal).toEqual(['handleCallback']);
   });
 
-  test('/start — старому транспорту (handleMessage), беседа не вызвана', async () => {
+  test('/start — беседе, старый транспорт не вызван', async () => {
     const { journal, updates, handle } = rig();
 
     await handle(updates.text(CHAT, '/start'));
+
+    expect(journal).toEqual(['openSchool.receive']);
+  });
+
+  test('/persona — старому транспорту (handleMessage), беседа не вызвана', async () => {
+    const { journal, updates, handle } = rig();
+
+    await handle(updates.text(CHAT, '/persona'));
 
     expect(journal).toEqual(['handleMessage']);
   });

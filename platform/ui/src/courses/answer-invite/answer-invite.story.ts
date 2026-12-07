@@ -26,8 +26,9 @@ export const AnswerInviteStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню.',
+      description: 'Человек открывает главное меню.',
       exits: [StreamInviteScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [

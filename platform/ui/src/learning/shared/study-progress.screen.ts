@@ -296,7 +296,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
   exits: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню с экрана прогресса.',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

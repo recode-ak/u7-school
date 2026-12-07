@@ -9,10 +9,9 @@ import * as v from 'valibot';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
-import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
 import { MENTOR_BRIDGE_ANCHOR, STREAM_BRIDGE_ANCHOR } from './bridge.codes';
-import { MENTOR_BRIDGE, MENTOR_BRIDGE_MENU_BUTTON } from './bridge.const';
+import { MENTOR_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
 import type { MentorGoal } from './mentor-bridge-controller.types';
 
@@ -58,8 +57,7 @@ const FILTERS: ReadonlySet<string> = new Set(['completed', 'archived']);
  * запуск, завершение, архив, итог и снятие студента открывают экран, где
  * действие и подтверждение есть, — права решает экран. Неизвестный или битый
  * код ведёт в «Мои потоки»; id из кода в адрес попадает только по схеме
- * экрана-цели. Кнопка меню «🛠️ Менторинг» несёт код прежнего списка потоков.
- * Сторис нет.
+ * экрана-цели. Сторис нет.
  * @see runners/u7-bot/src/bridge/mentor-bridge-controller.test.ts
  */
 export class MentorBridgeController extends U7BotController {
@@ -71,16 +69,6 @@ export class MentorBridgeController extends U7BotController {
 
   constructor(private readonly handoffs: Handoffs) {
     super();
-  }
-
-  /**
-   * Кнопка «🛠️ Менторинг» — ментору школы и администратору; роль ментора в
-   * записи без списка школы инструментов не даёт, поэтому такой человек видит
-   * меню без кнопки. Готовность кнопки не зависит от чтений домена.
-   */
-  override async menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
-    const visible = actor.user.isSchoolMentor() || actor.user.isAdmin();
-    return visible ? [MENTOR_BRIDGE_MENU_BUTTON] : [];
   }
 
   override async handleCallback(

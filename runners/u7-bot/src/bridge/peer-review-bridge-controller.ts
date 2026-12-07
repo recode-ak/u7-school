@@ -15,19 +15,15 @@ import { dispatchModuleUc } from '../core/dispatch-uc';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
-import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
-import {
-  PEER_REVIEW_BRIDGE,
-  PEER_REVIEW_BRIDGE_MENU_BUTTON,
-} from './bridge.const';
+import { PEER_REVIEW_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
 
 /**
- * Контроллер `peer-review` старого механизма на время моста: кнопка меню —
- * только при живых кампаниях; любой код `peer-review:*` ведёт на якорь
- * `peer-review:bridge:<цель>`, на якоре — передача «в беседу» с адресом
- * экрана (хаб, своя живая кампания, отзывы потока). Сторис нет. Id из кода —
+ * Контроллер `peer-review` старого механизма на время моста: любой код
+ * `peer-review:*` ведёт на якорь `peer-review:bridge:<цель>`, на якоре —
+ * передача «в беседу» с адресом экрана (хаб, своя живая кампания, отзывы
+ * потока). Сторис нет. Id из кода —
  * недоверенная строка: в адрес он попадает только по схеме экрана-цели, а
  * кампания — только из живых кампаний актора.
  * @see runners/u7-bot/src/bridge/peer-review-bridge-controller.test.ts
@@ -41,13 +37,6 @@ export class PeerReviewBridgeController extends U7BotController {
 
   constructor(private readonly handoffs: Handoffs) {
     super();
-  }
-
-  /** Кнопка — при живых кампаниях; отказ UC — бросок (меню скроет кнопку и запишет `warn`). */
-  override async menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
-    const live = await this.liveCampaigns(actor);
-    if (!live.ok) throw new Error(live.code);
-    return live.ids.length === 0 ? [] : [PEER_REVIEW_BRIDGE_MENU_BUTTON];
   }
 
   override async handleCallback(

@@ -13,11 +13,12 @@ import {
   type WorldDefinition,
 } from '../worlds';
 
-// «Отзывы» на мосте перехода (Ф5 трека peer-review-dmg-ui): кнопка меню
-// «💬 Отзывы» видна только при живых кампаниях и ведёт в хаб беседы, кнопка
-// карточки потока — в отзывы потока и обратно в карточку беседы, прошлые
-// кнопки — по адресу, текст на экране ввода идёт беседе даже при вводе старой
-// сессии, `/cancel` и `/link` на экране беседы — беседе. Экраны и тексты
+// «Отзывы» на мосте перехода (Ф5 трека peer-review-dmg-ui): хаб беседы
+// открывает прошлая кнопка «💬 Отзывы» (`peer-review:my-reviews:hub`; дверь в
+// меню беседы — на хабах «Моя учёба» и «Мои потоки», `open-school-bot-reviews.test.ts`),
+// кнопка карточки потока — в отзывы потока и обратно в карточку беседы,
+// прошлые кнопки — по адресу, текст на экране ввода идёт беседе даже при
+// вводе старой сессии, `/start`, `/cancel` и `/link` — беседе. Экраны и тексты
 // беседы проверены в `frontend/peer-review`; здесь — переходы между
 // механизмами.
 
@@ -29,7 +30,6 @@ const MENTOR_TG = 1004; // «Алексей» — ментор потока
 const MENTOR_USER_ID = '44444444-4444-4444-4444-444444444444';
 const MARINA_TG = 1007; // «Марина» — субъект новой кампании
 const MARINA_USER_ID = '77777777-7777-4777-8777-777777777777';
-const BOT_ADMIN_TG = 8781337572; // адресат фикстурного отзыва, живых кампаний нет
 
 const STREAM_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
 const STREAM_TITLE = 'JS Core — Поток 2';
@@ -127,15 +127,25 @@ async function marinaCampaignId(app: TestApp): Promise<string> {
   return campaign.uuid;
 }
 
-/** `/start` и «💬 Отзывы» меню: хаб беседы новым сообщением. */
-async function openHub(person: BridgePerson): Promise<void> {
-  await person.say('/start');
-  await person.press(MENU_BUTTON);
+/**
+ * Хаб беседы по прошлой кнопке «💬 Отзывы» (`peer-review:my-reviews:hub`) из
+ * сообщения прошлой версии бота, нажатой после перезапуска; путь старой
+ * сессии — якорь `peer-review/bridge`.
+ */
+async function openHub(world: BridgeWorld, tg: number): Promise<Seed> {
+  const planted = await world.plantLegacyScreen(
+    tg,
+    { path: 'app/menu', seq: 4 },
+    { text: MENU_BUTTON, code: 'peer-review:my-reviews:hub' },
+  );
+  const restarted = await world.restart();
+  const person = restarted.person(tg);
+  await person.tap(planted.data, planted.line.message_id);
+  return { world: restarted, person };
 }
 
-/** Хаб → кампания Марины → «Ментор — Алексей»: экран ввода отзыва. */
+/** Хаб (уже открыт) → кампания Марины → «Ментор — Алексей»: экран ввода отзыва. */
 async function openInput(person: BridgePerson): Promise<void> {
-  await openHub(person);
   await person.press(HUB_CARD);
   await person.press(TO_MENTOR);
 }
@@ -152,64 +162,6 @@ async function openStreamCard(world: BridgeWorld, tg: number): Promise<Seed> {
   await person.tap(planted.data, planted.line.message_id);
   return { world: restarted, person };
 }
-
-describe('кнопка меню «💬 Отзывы» — только при живых кампаниях (критерий 6)', () => {
-  let world: BridgeWorld;
-
-  beforeEach(async () => {
-    world = await BridgeWorld.create('pr-bridge-menu');
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('1. до судьбы у Марины кнопки нет; у человека с отзывами о себе, но без живых кампаний, — тоже', async () => {
-    for (const tg of [MARINA_TG, BOT_ADMIN_TG]) {
-      const person = world.person(tg);
-
-      await person.say('/start');
-
-      expect(labelsOfLast(person)).not.toContain(MENU_BUTTON);
-    }
-  });
-
-  test('2. после судьбы кнопка есть в порядке priority; нажатие — меню погашено маркером, хаб беседы новым сообщением, путь — якорь', async () => {
-    const marina = world.person(MARINA_TG);
-    await completeMarina(world);
-    await marina.say('/start');
-    const menu = marina.last();
-    const labels = labelsOfLast(marina);
-    expect(labels).toContain(MENU_BUTTON);
-    expect(labels.indexOf('📖 Курсы')).toBeLessThan(
-      labels.indexOf(MENU_BUTTON),
-    );
-    expect(labels.indexOf(MENU_BUTTON)).toBeLessThan(
-      labels.indexOf('❓ Помощь'),
-    );
-
-    await marina.press(MENU_BUTTON);
-
-    const [retired, hub] = marina.lines().slice(-2);
-    expect(retired?.message_id).toBe(menu.message_id);
-    expect(retired?.text.endsWith(`Вы выбрали: ${MENU_BUTTON}`)).toBe(true);
-    expect(retired?.keyboard).toEqual([]);
-    expect(hub?.message_id).toBeGreaterThan(menu.message_id);
-    expect(hub?.text).toContain(HUB_TITLE);
-    expect(world.dialogOf(MARINA_TG)?.path).toBe(ANCHOR);
-  });
-
-  test('3. «↩️ Главное меню» хаба — главное меню старого механизма', async () => {
-    const marina = world.person(MARINA_TG);
-    await completeMarina(world);
-    await openHub(marina);
-
-    await marina.press('↩️ Главное меню');
-
-    expect(marina.last().text).toContain('Главное меню');
-    expect(world.dialogOf(MARINA_TG)?.path).toBe('app/menu');
-  });
-});
 
 describe('отзывы потока из карточки потока (критерий 5)', () => {
   let world: BridgeWorld;
@@ -264,8 +216,8 @@ describe('написать отзыв из хаба', () => {
 
   beforeEach(async () => {
     world = await BridgeWorld.create('pr-bridge-write');
-    marina = world.person(MARINA_TG);
     await completeMarina(world);
+    ({ world, person: marina } = await openHub(world, MARINA_TG));
   });
 
   afterEach(async () => {
@@ -273,7 +225,6 @@ describe('написать отзыв из хаба', () => {
   });
 
   test('5. хаб → кампания → адресат → ввод; «Назад» — кампания; текст — «✅ Отзыв отправлен», ✅ у адресата, «Назад» — хаб с метриками; один отзыв нужному адресату', async () => {
-    await openHub(marina);
     await marina.press(HUB_CARD);
     await marina.press(TO_MENTOR);
     expect(marina.last().text).toContain('✍️ Отзыв');
@@ -353,26 +304,21 @@ describe('написать отзыв из хаба', () => {
     expect(written.map((row) => row.text)).toEqual([REVIEW_TEXT]);
   });
 
-  test('8. критерий 7: на экране ввода /start — приветствие старого; текст после этого — «работаю с кнопками», в отзыв не попадает, экран ввода не изменён', async () => {
+  test('8. критерий 7: на экране ввода /start — меню беседы; текст после этого — «Выбери вариант.», в отзыв не попадает', async () => {
     await openInput(marina);
-    const input = marina.last();
-    const snapshot = lineOf(marina, input.message_id);
 
     await marina.say('/start');
 
     expect(marina.last().text).toContain('Привет, Марина');
-    expect(world.dialogOf(MARINA_TG)?.path).toBe('app/menu');
+    expect(marina.last().text).toContain(
+      'Здесь — школа, курсы и учёба. Выбери раздел.',
+    );
+    expect(world.dialogOf(MARINA_TG)?.path).toBe(ANCHOR);
 
     await marina.say(REVIEW_TEXT);
 
-    await world.api.reached((journal) =>
-      journal.some(
-        (call) =>
-          call.method === 'sendMessage' && call.params.text === BUTTONS_ONLY,
-      ),
-    );
+    expect(marina.last().text).toBe('Выбери вариант.');
     expect(await reviewsBy(world.app, MARINA_USER_ID)).toEqual([]);
-    expect(lineOf(marina, input.message_id)).toEqual(snapshot);
   });
 
   test('11. /link на экране ввода — ссылка; у другого человека /start <код> — «Кампания не найдена» без имён и названия потока', async () => {
@@ -393,7 +339,6 @@ describe('написать отзыв из хаба', () => {
   });
 
   test('11. /link на экране кампании — ссылка; у другого человека — «Кампания не найдена» без прогресса, имён и названия потока', async () => {
-    await openHub(marina);
     await marina.press(HUB_CARD);
 
     await marina.say('/link');
@@ -516,7 +461,7 @@ describe('хаб на две страницы (ФР-2)', () => {
   });
 
   test('6. «След. ▶️» — стр. 2, карточка с одним адресатом — сразу ввод; после текста возврат на ту же стр. 2, ✅ у карточки, «Метрики: 1/1»', async () => {
-    const mentor = world.person(MENTOR_TG);
+    let mentor = world.person(MENTOR_TG);
     // В мире уже есть отзывы ментора — считаем только новый.
     const before = await reviewsBy(world.app, MENTOR_USER_ID);
     for (const studentId of STUDENT_IDS) {
@@ -536,7 +481,7 @@ describe('хаб на две страницы (ФР-2)', () => {
           .length >= PAGE_STUDENTS,
     );
     await Bun.sleep(QUIET_MS);
-    await openHub(mentor);
+    ({ world, person: mentor } = await openHub(world, MENTOR_TG));
     expect(labelsOfLast(mentor)).toContain('След. ▶️');
 
     await mentor.press('След. ▶️');
@@ -587,6 +532,19 @@ describe('прошлые кнопки приглашений', () => {
     await person.tap(planted.data, planted.line.message_id);
     return person;
   }
+
+  test('3. «↩️ Главное меню» хаба — меню беседы, путь старой сессии прежний — якорь отзывов', async () => {
+    await completeMarina(world);
+    const marina = await pressLegacy(MARINA_TG, 'peer-review:my-reviews:hub');
+    expect(marina.last().text).toContain(HUB_TITLE);
+
+    await marina.press('↩️ Главное меню');
+
+    expect(marina.last().text).toContain(
+      'Здесь — школа, курсы и учёба. Выбери раздел.',
+    );
+    expect(world.dialogOf(MARINA_TG)?.path).toBe(ANCHOR);
+  });
 
   test('13. peer-review:campaign:list:<своя живая> — кампания беседы', async () => {
     await completeMarina(world);
@@ -644,7 +602,6 @@ describe('сессия прошлой версии: ввод старой кам
   const LEGACY_SEQ = 7;
   const LEGACY_BUTTON = 'Кампании отзывов';
   const SHORT_CAMPAIGN = `~${EXPIRED_CAMPAIGN_ID.slice(0, 8)}`;
-  const MAIN_MENU = 'Главное меню';
   const OLD_CONTEXT = {
     campaignId: EXPIRED_CAMPAIGN_ID,
     recipientId: MENTOR_USER_ID,
@@ -720,11 +677,18 @@ describe('сессия прошлой версии: ввод старой кам
     expect(world.dialogOf(ANDREY_TG)?.path).toBe(ANCHOR);
   });
 
-  test('П-55. /cancel — главное меню старого механизма, ввод старой кампании снят', async () => {
+  test('/cancel на протухшем вводе — тишина, ввод остаётся до /start', async () => {
+    expect(world.dialogOf(ANDREY_TG)?.input).toBeDefined();
+    const before = andrey.lines();
+
     await andrey.say('/cancel');
 
-    expect(andrey.last().text).toContain(MAIN_MENU);
-    expect(world.dialogOf(ANDREY_TG)?.path).toBe('app/menu');
+    expect(andrey.lines()).toEqual(before);
+    expect(world.dialogOf(ANDREY_TG)?.input).toBeDefined();
+
+    await andrey.say('/start');
+
+    expect(labelsOfLast(andrey)).toContain('🏫 Школа');
     expect(world.dialogOf(ANDREY_TG)?.input).toBeUndefined();
   });
 });

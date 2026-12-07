@@ -8,7 +8,6 @@ import {
 import { AddressCodec, type AddressJson } from 'dmg-ui';
 import type { U7BotController } from '../core/u7-bot-controller';
 import { userActor } from '../core/user-actor.test-kit';
-import { MENTOR_BRIDGE_MENU_BUTTON } from './bridge.const';
 import type { Handoff } from './bridge.types';
 import { Handoffs } from './handoffs';
 import { MentorBridgeController } from './mentor-bridge-controller';
@@ -16,8 +15,7 @@ import { MentorBridgeController } from './mentor-bridge-controller';
 // Мост-контроллер `mentor`: любой код `mentor:*` из прошлых сообщений
 // менторинга ведёт на якорь `mentor:bridge:<цель>` (передача «в беседу» с
 // адресом экрана-цели) либо делегатом на якорь моста `stream` (карточка,
-// программа, детали потока и мастер создания). Кнопка меню «🛠️ Менторинг»
-// несёт код прежнего списка потоков. Мост ничего не читает в домене и ничего
+// программа, детали потока и мастер создания). Мост ничего не читает в домене и ничего
 // не исполняет: подтверждения завершения, архива, запуска и снятия остаются
 // на экранах беседы; права решает экран. Неизвестный или битый код — «Мои
 // потоки»; id из кода — недоверенная строка: в адрес он попадает только по
@@ -91,60 +89,6 @@ describe('MentorBridgeController: имя', () => {
     const { controller } = make();
 
     expect(controller.name).toBe('mentor');
-  });
-});
-
-describe('MentorBridgeController: меню', () => {
-  const user = (
-    roles: ReadonlyArray<
-      'GUEST' | 'SUBSCRIBER' | 'MENTOR' | 'AUTHOR' | 'ADMIN'
-    >,
-    schoolRoles: ReadonlyArray<'MENTOR' | 'ORGANIZER'> = [],
-  ) =>
-    userActor(
-      {
-        uuid: '88888888-8888-4888-8888-888888888888',
-        name: 'Тест',
-        telegramId: 123,
-        roles: [...roles],
-      },
-      [...schoolRoles],
-    );
-
-  test('кнопка — «🛠️ Менторинг» с кодом прежнего списка потоков, priority 30', () => {
-    expect(MENTOR_BRIDGE_MENU_BUTTON).toMatchObject({
-      kind: 'callback',
-      text: '🛠️ Менторинг',
-      action: 'mentor:my-streams:list',
-      priority: 30,
-    });
-  });
-
-  test.each([
-    ['ментор школы', user(['MENTOR'], ['MENTOR'])],
-    ['админ', user(['ADMIN'])],
-  ])(
-    '%s: ровно одна кнопка «Менторинг», без чтений домена',
-    async (_n, who) => {
-      const { controller, dispatch } = make();
-
-      expect(await controller.menuButtons(who)).toEqual([
-        MENTOR_BRIDGE_MENU_BUTTON,
-      ]);
-      expect(dispatch).not.toHaveBeenCalled();
-    },
-  );
-
-  test.each([
-    ['роль MENTOR записи без списка школы — не ментор школы', user(['MENTOR'])],
-    ['организатор школы без роли MENTOR', user(['GUEST'], ['ORGANIZER'])],
-    ['гость', user(['GUEST'])],
-    ['подписчик', user(['SUBSCRIBER'])],
-  ])('%s: кнопки нет', async (_n, who) => {
-    const { controller, dispatch } = make();
-
-    expect(await controller.menuButtons(who)).toEqual([]);
-    expect(dispatch).not.toHaveBeenCalled();
   });
 });
 

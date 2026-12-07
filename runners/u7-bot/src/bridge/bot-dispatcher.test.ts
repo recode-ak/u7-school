@@ -155,7 +155,7 @@ describe('BotDispatcher: кому апдейт', () => {
     });
 
     await dispatcher.receive(original, legacyBranch());
-    await dispatcher.receive(updates.text(DEV, '/start'), legacyBranch());
+    await dispatcher.receive(updates.text(DEV, '/persona'), legacyBranch());
 
     expect(received).toEqual([seen]);
     expect(received[0]).toBe(seen);
@@ -252,9 +252,9 @@ describe('BotDispatcher: передачи', () => {
     };
 
     await expect(
-      dispatcher.receive(updates.text(PERSON, '/start'), failing),
+      dispatcher.receive(updates.text(PERSON, '/persona'), failing),
     ).rejects.toThrow('сбой старого механизма');
-    await dispatcher.receive(updates.text(PERSON, '/help'), legacyBranch());
+    await dispatcher.receive(updates.text(PERSON, '/persona'), legacyBranch());
 
     expect(journal).toEqual(['legacy', 'legacy']);
   });
@@ -431,12 +431,12 @@ describe('BotDispatcher: общая очередь чата', () => {
     const first = heldBranch(journal, 'первый');
 
     const pending = dispatcher.receive(
-      updates.text(PERSON, '/start'),
+      updates.text(PERSON, '/persona'),
       first.branch,
     );
     await first.started;
     const second = dispatcher.receive(
-      updates.text(PERSON, '/help'),
+      updates.text(PERSON, '/persona'),
       async () => {
         journal.push('второй');
       },

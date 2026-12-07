@@ -15,19 +15,29 @@ export const OPEN_SCHOOL_CHANNELS: readonly UiChannelSpec[] = [
 
 /**
  * Точки входа `openSchoolBot` — один массив для графа и приёма апдейтов
- * (`TelegramUpdates`, TG-05). Граф показывает «/start → меню» этой сборки,
- * а в боте `/start` без параметра принимает прежний механизм: долг моста
- * перехода. Ссылки `t.me/<бот>?start=<ключ>`: `courses` — каталог, `newStream` —
+ * (`TelegramUpdates`, TG-05). Граф показывает «/start → меню» этой сборки.
+ * Ссылки `t.me/<бот>?start=<ключ>`: `courses` — каталог, `newStream` —
  * мастер нового потока, `study` — хаб «Моя учёба»; команда `/study` открывает
- * тот же хаб без ссылки. Точек `menu` нет — меню публикует раннер.
+ * тот же хаб без ссылки. Точки `menu` — команды `/start` и `/study` в меню
+ * команд бота (`OpenSchoolBot.publishMenu`).
  */
 export const OPEN_SCHOOL_BOT_ENTRY_POINTS: readonly ChatEntryPointSpec[] = [
-  { entry: 'start', via: 'command', key: 'start' },
+  { entry: 'start', via: 'menu', key: 'start' },
   { entry: 'courses', via: 'link', key: 'courses' },
   { entry: 'newStream', via: 'link', key: 'newStream' },
   { entry: 'study', via: 'link', key: 'study' },
-  { entry: 'study', via: 'command', key: 'study' },
+  { entry: 'study', via: 'menu', key: 'study' },
 ];
+
+/**
+ * Описания зарезервированных команд беседы для меню команд (D-UI-127);
+ * `/back` не публикуется.
+ */
+export const OPEN_SCHOOL_BOT_RESERVED_COMMANDS = {
+  cancel: 'Отменить ввод',
+  help: 'Справка',
+  link: 'Ссылка на этот экран',
+} as const;
 
 /** Язык представлений беседы. */
 export const OPEN_SCHOOL_BOT_LOCALE = 'ru-RU';
@@ -41,7 +51,7 @@ export const OPEN_SCHOOL_BOT_LINKS = 'links/open-school-bot';
 /** Имя гостя, когда Telegram не дал пригодного (`first_name` пуст или из пробелов). */
 export const TELEGRAM_GUEST_DEFAULT_NAME = 'друг';
 
-/** Ответ на кнопку ушедшего экрана: `/start` открывает главное меню старого механизма. */
+/** Ответ на кнопку ушедшего экрана: `/start` открывает главное меню. */
 const STALE_BUTTON =
   'Эта кнопка устарела. Наберите /start — откроется главное меню.';
 

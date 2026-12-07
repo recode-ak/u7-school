@@ -32,8 +32,9 @@ export const BrowseCoursesStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню.',
+      description: 'Человек открывает главное меню.',
       exits: [CourseCardScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [WishCourseStoryDef],

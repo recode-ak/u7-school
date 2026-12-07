@@ -230,21 +230,16 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     expect(guest.last().text).toContain(NOT_ENROLLED);
   });
 
-  test('«↩️ Главное меню» из хаба — возврат в главное меню старого механизма, кнопка «Моя учёба» в нём на месте', async () => {
+  test('«↩️ Главное меню» из хаба — меню беседы, кнопка «Моя учёба» в нём на месте', async () => {
     const marina = world.person(MARINA_TG);
     await openHub(marina);
 
     await marina.press(MAIN_MENU);
 
+    expect(marina.last().text).toContain(
+      'Здесь — школа, курсы и учёба. Выбери раздел.',
+    );
     expect(labelsOfLast(marina)).toContain(STUDY);
     expect(labelsOfLast(marina)).toContain('🏫 Школа');
-  });
-
-  test('`/help` студента перечисляет «Моя учёба»: справка собирается из кнопок меню моста', async () => {
-    const andrey = world.person(ANDREY_TG);
-
-    await andrey.say('/help');
-
-    expect(andrey.last().text).toContain('Моя учёба');
   });
 });

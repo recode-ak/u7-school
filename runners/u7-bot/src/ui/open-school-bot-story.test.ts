@@ -233,6 +233,47 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     expect(api.journal).toHaveLength(before);
   });
 
+  // Меню команд (Р-9): точки `menu` приложения, затем зарезервированные
+  // команды беседы с описаниями проекта; область — личные чаты.
+  test('publishMenu: один setMyCommands — start, study, cancel, help, link для личных чатов', async () => {
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+
+    await bot.publishMenu();
+
+    const calls = api.journal.filter((call) => call.method === 'setMyCommands');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.params).toEqual({
+      commands: [
+        { command: 'start', description: 'Главное меню' },
+        { command: 'study', description: 'Моя учёба' },
+        { command: 'cancel', description: 'Отменить ввод' },
+        { command: 'help', description: 'Справка' },
+        { command: 'link', description: 'Ссылка на этот экран' },
+      ],
+      scope: { type: 'all_private_chats' },
+    });
+  });
+
+  test('publishMenu: отказ и сбой порта не бросают; в лог — без текста ошибки (токен в адресе)', async () => {
+    const TOKEN = '123456:AAH-secret_token';
+    const api = new MemoryBotApi();
+    const { bot } = assemble(api);
+    api.failOn('setMyCommands', {
+      error_code: 400,
+      description: 'Bad Request',
+    });
+    await bot.publishMenu();
+    api.throwNext(
+      new TypeError(`https://api.telegram.org/bot${TOKEN}/setMyCommands`),
+    );
+
+    await bot.publishMenu();
+
+    expect(logger.records.length).toBeGreaterThan(0);
+    expect(JSON.stringify(logger.records)).not.toContain(TOKEN);
+  });
+
   test('start: повтор не бросает; close снимает подписку уведомителя — start после него снова допустим', async () => {
     const { bot } = assemble(new MemoryBotApi());
 

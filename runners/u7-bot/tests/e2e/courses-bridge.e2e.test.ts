@@ -123,35 +123,27 @@ describe('каталог курсов на мосте', () => {
     await world.cleanup();
   });
 
-  test('«📖 Курсы» главного меню: меню погашено маркером, каталог беседы — новым сообщением, путь старой сессии — якорь курсов', async () => {
+  test('«📖 Курсы» меню беседы: каталог правит меню на месте, путь старой сессии — якорь школы', async () => {
     const guest = world.person(GUEST_TG);
     await guest.say('/start');
     const menu = guest.last();
-    expect(menu.keyboard.flat().map((b) => b.text)).toEqual([
-      '🏫 Школа',
-      '📖 Курсы',
-      '❓ Помощь',
-    ]);
 
     await guest.press('📖 Курсы');
 
-    const [retired, catalog] = guest.lines().slice(-2);
-    expect(retired?.message_id).toBe(menu.message_id);
-    expect(retired?.text.endsWith('Вы выбрали: 📖 Курсы')).toBe(true);
-    expect(retired?.keyboard).toEqual([]);
-    expect(catalog?.text).toContain(CATALOG_MARK);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('course/bridge');
+    expect(guest.last().message_id).toBe(menu.message_id);
+    expect(guest.last().text).toContain(CATALOG_MARK);
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
-  test('«↩️ Главное меню» каталога: экран старого — главное меню', async () => {
+  test('«↩️ Главное меню» каталога — меню беседы', async () => {
     const guest = world.person(GUEST_TG);
     await guest.say('/start');
     await guest.press('📖 Курсы');
 
     await guest.press('↩️ Главное меню');
 
-    expect(guest.last().text).toContain('Главное меню');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
+    expect(guest.last().text).toContain(MENU_HINT);
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
   test('прошлая кнопка каталога «lessons» — каталог беседы с начала', async () => {
@@ -380,18 +372,6 @@ describe('ссылки на экраны (критерий 5)', () => {
 
     expect(guest.last().text).toContain(CATALOG_MARK);
     expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
-  });
-
-  test('/link на экране старого механизма — ответ без ссылки', async () => {
-    const guest = world.person(GUEST_TG);
-    await guest.say('/start');
-
-    await guest.say('/link');
-
-    expect(guest.last().text).toContain(
-      'Ссылку можно получить только на экранах школы, потоков, учёбы, курсов и отзывов',
-    );
-    expect(guest.last().text).not.toContain(LINK_PREFIX);
   });
 });
 

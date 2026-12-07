@@ -8,7 +8,6 @@ import {
 } from 'bun:test';
 import { CourseBridgeController } from '../../src/bridge/course-bridge-controller';
 import { Handoffs } from '../../src/bridge/handoffs';
-import { SchoolBridgeController } from '../../src/bridge/school-bridge-controller';
 import { AppController } from '../../src/controllers/app/app-controller';
 import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import type { DialogResponse } from '../../src/legacy-ui';
@@ -22,7 +21,7 @@ import {
 
 const SCHOOL_GROUP_URL = 'https://t.me/u7_school_group';
 
-/** Администратор мира `core-education` — имеет доступ к /log_level. */
+/** Администратор мира `core-education`. */
 const ADMIN_TELEGRAM_ID = 1005;
 
 /**
@@ -38,7 +37,6 @@ const ADMIN_TELEGRAM_ID = 1005;
 describe('Главное меню (интеграционные)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
-  let bridgeTransport: TestBotTransport;
   let guest: U7BotActor;
   let student: U7BotActor;
   let mentor: U7BotActor;
@@ -52,12 +50,6 @@ describe('Главное меню (интеграционные)', () => {
       new LegacySchoolHub(),
       courseController,
     ]);
-    // Вход школы — мост-контроллер: состав меню гостя проверяется на нём.
-    bridgeTransport = createTestBotTransport(app, [
-      new AppController(SCHOOL_GROUP_URL),
-      new SchoolBridgeController(new Handoffs()),
-      new CourseBridgeController(new Handoffs()),
-    ]);
     guest = await app.userByTelegramId(1001);
     student = await app.userByTelegramId(1003);
     mentor = await app.userByTelegramId(1004);
@@ -69,27 +61,6 @@ describe('Главное меню (интеграционные)', () => {
 
   afterAll(async () => {
     await app.cleanup();
-  });
-
-  test('состав меню гостя: «🏫 Школа» (10), «📖 Курсы» (12), нет «📚 Потоки курсов» и «💬 Сообщество школы»', async () => {
-    const menu = await bridgeTransport.collectMainMenu(guest);
-
-    const schoolBtn = menu.find((i) => i.text === '🏫 Школа');
-    expect(schoolBtn).toBeDefined();
-    expect(schoolBtn?.priority).toBe(10);
-    if (schoolBtn?.kind === 'callback') {
-      expect(schoolBtn.action).toBe('school:hub:open');
-    }
-
-    const courseBtn = menu.find((i) => i.text === '📖 Курсы');
-    expect(courseBtn).toBeDefined();
-    expect(courseBtn?.priority).toBe(12);
-    if (courseBtn?.kind === 'callback') {
-      expect(courseBtn.action).toBe('course:course-catalog:list');
-    }
-
-    expect(menu.some((i) => i.text.includes('Потоки курсов'))).toBe(false);
-    expect(menu.some((i) => i.text.includes('Сообщество школы'))).toBe(false);
   });
 
   // ── Кнопка «Сообщество школы» ──
@@ -147,44 +118,6 @@ describe('Главное меню (интеграционные)', () => {
     expect(response.screen?.keyboard).toBeDefined();
   });
 
-  // ── /help: общий справочник — реплика без клавиатуры (ФР-5) ──
-
-  test('/help возвращает инструкцию и описания menuButtons', async () => {
-    const response = await transport.handleHelp(
-      transport.makeBotContext(guest.user.view().telegramId),
-    );
-    const text = response.notify?.text ?? '';
-    expect(text).toContain('Как со мной работать?');
-    expect(text).toContain('Курсы');
-    expect(text).toContain('Школа');
-    expect(text).not.toContain('Потоки курсов');
-    expect(text).toContain('/cancel');
-    // Реплика не захватывает экран — клавиатуры у notify нет
-    expect(response.screen).toBeUndefined();
-  });
-
-  test('/help для студента: список menuButtons', async () => {
-    const response = await transport.handleHelp(
-      transport.makeBotContext(student.user.view().telegramId),
-    );
-    const text = response.notify?.text ?? '';
-    // Справочник собирается из menuButtons актора.
-    expect(text).toContain('Курсы');
-    expect(text).toContain('Школа');
-    expect(text).not.toContain('Потоки курсов');
-  });
-
-  // ── app:help кнопкой ──
-
-  test('app:help возвращает инструкцию (реплика, без экрана)', async () => {
-    const tgId = guest.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-    const response = await transport.press(tgId, 'Помощь');
-
-    expect(response.notify?.text).toContain('Как со мной работать?');
-    expect(response.screen).toBeUndefined();
-  });
-
   // ── Сырой код без штампа transport не пропускает (ФР-3, И2) ──
 
   test('нажатие сырым кодом (без штампа) не доезжает до uiApp', async () => {
@@ -209,9 +142,9 @@ describe('Главное меню (интеграционные)', () => {
 });
 
 // ══════════════════════════════════════════════════════════════════
-// E2E системных сценариев приложения (P1-07, P1-09, P1-11, P1-23…P1-27):
-// /help в активной стори, /cancel вне диалога, неизвестная команда,
-// callback с неизвестным префиксом, админ-команда /log_level.
+// E2E системных сценариев приложения (P1-07, P1-11, P1-23):
+// /help в активной стори, неизвестная команда,
+// callback с неизвестным префиксом.
 // ══════════════════════════════════════════════════════════════════
 
 describe('E2E: системные команды приложения (app)', () => {
@@ -265,24 +198,6 @@ describe('E2E: системные команды приложения (app)', ()
     expect(response.screen).toBeUndefined();
   });
 
-  test('P1-09: /cancel вне диалога — короткое меню без приветствия', async () => {
-    const tgId = guest.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-
-    const response = await transport.handleCancel(
-      transport.makeBotContext(tgId),
-    );
-
-    expect(String(response.screen?.text)).toBe(
-      '🏫 *Главное меню*\n\nВыберите раздел:',
-    );
-    expect(response.screen?.text).not.toContain('Привет');
-    expect(response.screen?.keyboard).toBeDefined();
-    expect(response.notify).toBeUndefined();
-    // Диалог снова на якоре меню
-    expect(transport.dialogOf(tgId)?.path).toBe('app/menu');
-  });
-
   test('P1-11: неизвестная команда — подсказка про /help', async () => {
     const tgId = guest.user.view().telegramId;
     await transport.handleStart(transport.makeBotContext(tgId));
@@ -306,74 +221,5 @@ describe('E2E: системные команды приложения (app)', ()
       const response = await transport.pressRaw(tgId, raw);
       expect(String(response.screen?.text)).toContain('Неизвестная команда');
     }
-  });
-
-  test('P1-24: /log_level без аргумента (админ) — инструкция со списком уровней', async () => {
-    const tgId = admin.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-
-    const response = await transport.handleCommand(
-      transport.makeBotContext(tgId),
-      '/log_level',
-    );
-
-    const text = response.notify?.text ?? '';
-    expect(text).toContain('Использование');
-    expect(text).toContain('log\\_level');
-    expect(text).toContain('Доступные уровни: debug, info, warn, error, all');
-    expect(response.screen).toBeUndefined();
-  });
-
-  test('P1-25: /log_level <уровень> (админ) — реплика об изменении уровня в чат', async () => {
-    const tgId = admin.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-
-    const sentBefore = transport.api.sentMessages.length;
-    const response = await transport.handleCommand(
-      transport.makeBotContext(tgId),
-      '/log_level info',
-    );
-
-    expect(response.notify?.text).toContain(
-      'Уровень логирования изменён на: info',
-    );
-    // Реплика доставлена в чат отдельным сообщением (экран не перерисован)
-    const delivered = transport.api.sentMessages.slice(sentBefore);
-    expect(
-      delivered.some((m) => m.text.includes('Уровень логирования изменён')),
-    ).toBe(true);
-  });
-
-  // P1-26 (F-49): реплика целиком экранируется — прежде статическая точка
-  // ломала MarkdownV2, и в чат ничего не уходило.
-  test('P1-26: /log_level <неизвестный> (админ) — реплика про неизвестный уровень', async () => {
-    const tgId = admin.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-
-    const response = await transport.handleCommand(
-      transport.makeBotContext(tgId),
-      '/log_level bogus',
-    );
-
-    const text = response.notify?.text ?? '';
-    expect(text).toContain('Неизвестный уровень: "bogus"');
-    expect(text).toContain('Доступные: debug, info, warn, error, all');
-  });
-
-  test('P1-27: /log_level не-админом — тишина в чате', async () => {
-    const tgId = student.user.view().telegramId;
-    await transport.handleStart(transport.makeBotContext(tgId));
-    const sentBefore = transport.api.sentMessages.length;
-    const editedBefore = transport.api.editedMessages.length;
-
-    const response = await transport.handleCommand(
-      transport.makeBotContext(tgId),
-      '/log_level debug',
-    );
-
-    // Пустой ответ: команда поглощена (stop{}), но в чат ничего не ушло
-    expect(response).toEqual({});
-    expect(transport.api.sentMessages.length).toBe(sentBefore);
-    expect(transport.api.editedMessages.length).toBe(editedBefore);
   });
 });

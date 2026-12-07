@@ -19,9 +19,6 @@ import {
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
 import { Routes } from '../controllers/shared/routes';
-import type { MenuButton } from '../core/u7-menu';
-import { APP_CODES } from '../shared/app-codes';
-import { LEARNING_CODES, MENTOR_CODES } from './bridge.codes';
 import type { LegacyExitCode } from './bridge.types';
 import { ExitCodeById } from './exit-code-by-id';
 import type { LearningGoal } from './learning-bridge-controller.types';
@@ -97,67 +94,8 @@ export const BRIDGE_PATHS: readonly string[] = [
   MENTOR_BRIDGE.path,
 ];
 
-/**
- * Кнопка меню мост-контроллера — копия кнопки прежнего хаба школы.
- * `action` — полный код: меню моста не префиксуется именем контроллера.
- */
-export const SCHOOL_BRIDGE_MENU_BUTTON: MenuButton = {
-  kind: 'callback',
-  text: '🏫 Школа',
-  action: 'school:hub:open',
-  priority: 10,
-  description: '🏫 Школа — визитная карточка, менторы, потоки и сообщество',
-};
-
-/** Кнопка меню мост-контроллера курсов — копия кнопки прежнего каталога. */
-export const COURSE_BRIDGE_MENU_BUTTON: MenuButton = {
-  kind: 'callback',
-  text: '📖 Курсы',
-  action: 'course:course-catalog:list',
-  priority: 12,
-  description: '📖 Курсы — каталог учебных курсов и их структура',
-};
-
-/** Кнопка меню мост-контроллера отзывов — копия кнопки прежнего хаба; показывается при живых кампаниях. */
-export const PEER_REVIEW_BRIDGE_MENU_BUTTON: MenuButton = {
-  kind: 'callback',
-  text: '💬 Отзывы',
-  action: 'peer-review:my-reviews:hub',
-  priority: 25,
-  description: '💬 Отзывы — расскажи об учёбе участникам потока',
-};
-
-/**
- * Кнопка меню моста `learning` — «🎓 Моя учёба»: копия кнопки прежнего хаба.
- * Видна при любой записи человека — учится, окончил или ушёл.
- */
-export const LEARNING_BRIDGE_MENU_BUTTON: MenuButton = {
-  kind: 'callback',
-  text: '🎓 Моя учёба',
-  action: LEARNING_CODES.hub,
-  priority: 20,
-  description: '🎓 Моя учёба — доступ к твоим учебным материалам',
-};
-
-/**
- * Кнопка меню моста `mentor` — «🛠️ Менторинг»: копия кнопки прежнего подменю.
- * Видна ментору школы и администратору.
- */
-export const MENTOR_BRIDGE_MENU_BUTTON: MenuButton = {
-  kind: 'callback',
-  text: '🛠️ Менторинг',
-  action: MENTOR_CODES.streams,
-  priority: 30,
-  description: '🛠️ Менторинг — твои потоки, студенты, итоги и создание потока',
-};
-
 /** Приставка id сигнала входа в беседу: с id апдейтов (`String(update_id)`) не пересекается. */
 export const BRIDGE_ENTER_ID_PREFIX = 'bridge:';
-
-const toMainMenu: LegacyExitCode = () => APP_CODES.mainMenu;
-
-/** «🎓 Моя учёба» — тот же код, что у кнопки меню моста `learning`. */
-const toStudy: LegacyExitCode = () => LEARNING_CODES.hub;
 
 const ids = new UiIds(OpenSchoolUiSetDef);
 
@@ -165,14 +103,13 @@ const ids = new UiIds(OpenSchoolUiSetDef);
  * Выходы беседы в старый механизм: экран беседы → имя выхода → код экрана
  * старого. Данные выхода — недоверенная строка кода: схема выхода экрана
  * проверяется повторно.
+ *
+ * Единственный выход в старый механизм — анкета.
  */
 export const LEGACY_EXIT_CODES: ReadonlyMap<
   string,
   ReadonlyMap<string, LegacyExitCode>
 > = new Map<string, ReadonlyMap<string, LegacyExitCode>>([
-  [ids.screen(SchoolHubScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(CourseCardScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(ModuleWishScreenDef), new Map([['mainMenu', toMainMenu]])],
   [
     ids.screen(CourseWishScreenDef),
     new Map([
@@ -186,22 +123,6 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
       ],
     ]),
   ],
-  [ids.screen(StreamInviteScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(StreamCatalogScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(StreamCardScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(MentorStreamsScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(ReviewHubScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [
-    ids.screen(StreamEnrolledScreenDef),
-    new Map([
-      ['study', toStudy],
-      ['mainMenu', toMainMenu],
-    ]),
-  ],
-  [ids.screen(StreamLeftScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(AlumniReviewScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(StudyHubScreenDef), new Map([['mainMenu', toMainMenu]])],
-  [ids.screen(StudyProgressScreenDef), new Map([['mainMenu', toMainMenu]])],
 ]);
 
 /**
@@ -211,7 +132,22 @@ export const LEGACY_EXIT_CODES: ReadonlyMap<
 export const CONVERSATION_EXITS: ReadonlyMap<
   string,
   ReadonlySet<string>
-> = new Map([[ids.screen(ReviewInputScreenDef), new Set(['sent', 'updated'])]]);
+> = new Map<string, ReadonlySet<string>>([
+  [ids.screen(ReviewInputScreenDef), new Set(['sent', 'updated'])],
+  [ids.screen(SchoolHubScreenDef), new Set(['mainMenu'])],
+  [ids.screen(CourseCardScreenDef), new Set(['mainMenu'])],
+  [ids.screen(ModuleWishScreenDef), new Set(['mainMenu'])],
+  [ids.screen(StreamInviteScreenDef), new Set(['mainMenu'])],
+  [ids.screen(StreamCatalogScreenDef), new Set(['mainMenu'])],
+  [ids.screen(StreamCardScreenDef), new Set(['mainMenu'])],
+  [ids.screen(MentorStreamsScreenDef), new Set(['mainMenu'])],
+  [ids.screen(ReviewHubScreenDef), new Set(['mainMenu'])],
+  [ids.screen(StreamEnrolledScreenDef), new Set(['study', 'mainMenu'])],
+  [ids.screen(StreamLeftScreenDef), new Set(['mainMenu'])],
+  [ids.screen(AlumniReviewScreenDef), new Set(['mainMenu'])],
+  [ids.screen(StudyHubScreenDef), new Set(['mainMenu'])],
+  [ids.screen(StudyProgressScreenDef), new Set(['mainMenu'])],
+]);
 
 const BridgeChatSchema = v.looseObject({ id: v.number(), type: v.string() });
 

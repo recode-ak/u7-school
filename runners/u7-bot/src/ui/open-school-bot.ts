@@ -16,7 +16,12 @@ import {
   UiNotifier,
   UiServer,
 } from 'dmg-ui/server';
-import { TelegramMessenger, TelegramUpdates } from 'dmg-ui/tg-bot';
+import {
+  type BotApi,
+  TelegramMenu,
+  TelegramMessenger,
+  TelegramUpdates,
+} from 'dmg-ui/tg-bot';
 import { GroupCommunity } from './group-community';
 import { GroupStreamTopics } from './group-stream-topics';
 import { LoggedUiObserver } from './logged-ui-observer';
@@ -24,6 +29,7 @@ import { OPEN_SCHOOL_COMMUNITY } from './open-school-bot.community';
 import {
   OPEN_SCHOOL_BOT_ENTRY_POINTS,
   OPEN_SCHOOL_BOT_LOCALE,
+  OPEN_SCHOOL_BOT_RESERVED_COMMANDS,
   OPEN_SCHOOL_BOT_TEXTS,
 } from './open-school-bot.const';
 import type { OpenSchoolBotSpec } from './open-school-bot.types';
@@ -66,10 +72,12 @@ export class OpenSchoolBot {
   >;
   private stopNotifier: (() => void) | undefined;
   private readonly logger: OpenSchoolBotSpec['logger'];
+  private readonly api: BotApi;
 
   constructor(spec: OpenSchoolBotSpec) {
     const { app, school, api, logger } = spec;
     this.logger = logger;
+    this.api = api;
     const channel = OpenSchoolBotUiAppDef.channel;
     const people = new TelegramPeople(app.callers, channel);
     const dispatch = new ApiAppDispatch(app.apiApp);
@@ -196,6 +204,21 @@ export class OpenSchoolBot {
     if (this.stopNotifier !== undefined) return;
     this.communities.start();
     this.stopNotifier = this.notifier.start();
+  }
+
+  /**
+   * Публикует меню команд бота для личных чатов: точки `menu` приложения,
+   * затем зарезервированные команды беседы. Не бросает: отказ и сбой порта
+   * пакет пишет в лог без текста ошибки.
+   */
+  async publishMenu(): Promise<void> {
+    await new TelegramMenu({
+      api: this.api,
+      logger: this.logger,
+      app: OpenSchoolBotUiAppDef,
+      entryPoints: OPEN_SCHOOL_BOT_ENTRY_POINTS,
+      reserved: OPEN_SCHOOL_BOT_RESERVED_COMMANDS,
+    }).publish();
   }
 
   /** Один апдейт Telegram: регистрация гостя, затем приём; не бросает, сбой — запись без данных. */

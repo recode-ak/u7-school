@@ -36,8 +36,9 @@ export const WriteReviewsStoryDef = StoryDef.define({
     },
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню из хаба отзывов.',
+      description: 'Человек открывает главное меню из хаба отзывов.',
       exits: [ReviewHubScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
 });

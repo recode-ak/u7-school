@@ -2,18 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import {
   CourseCardScreenDef,
   CourseWishScreenDef,
-  MentorStreamsScreenDef,
-  ModuleWishScreenDef,
   OpenSchoolUiSetDef,
-  ReviewHubScreenDef,
   ReviewInputScreenDef,
   SchoolHubScreenDef,
   SchoolReviewsScreenDef,
   StreamCardScreenDef,
-  StreamCatalogScreenDef,
   StreamEnrolledScreenDef,
-  StreamInviteScreenDef,
-  StreamLeftScreenDef,
   StudyProgressScreenDef,
 } from '@u7-scl/ui';
 import { testTrace } from 'dmg-core/testing';
@@ -46,63 +40,25 @@ const exitOf = (screen: string, exit: string, data?: unknown) => ({
 });
 
 describe('LegacyExits', () => {
-  test('хаб → «mainMenu»: принят, собеседнику передача в главное меню', async () => {
+  // Выходы «В главное меню» и «В мою учёбу» исполняет беседа (`after` у
+  // исхода): в старый механизм они не идут.
+  test('«mainMenu» и «study» — не приняты, передачи нет: их исполняет беседа', async () => {
     const handoffs = new Handoffs();
+    const exits = exitsOf(handoffs);
+    const enrolled = ids.screen(StreamEnrolledScreenDef);
 
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(HUB, 'mainMenu'),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: 'app:main-menu',
-    });
-  });
-
-  const MAIN_MENU_SCREENS = [
-    ['каталога курсов', CourseCardScreenDef],
-    ['желания модуля', ModuleWishScreenDef],
-    ['приглашения на поток', StreamInviteScreenDef],
-    ['хаба отзывов', ReviewHubScreenDef],
-    ['списка потоков ментора', MentorStreamsScreenDef],
-    ['каталога потоков', StreamCatalogScreenDef],
-    ['«Вы записаны»', StreamEnrolledScreenDef],
-    ['«Вы покинули учёбу»', StreamLeftScreenDef],
-    ['прогресса студента', StudyProgressScreenDef],
-  ] as const;
-
-  for (const [title, screen] of MAIN_MENU_SCREENS) {
-    test(`${title} → «mainMenu»: принят, передача в главное меню`, async () => {
-      const handoffs = new Handoffs();
-
-      const accepted = await exitsOf(handoffs).accept(
-        exitOf(ids.screen(screen), 'mainMenu'),
+    const answers = [
+      await exits.accept(exitOf(HUB, 'mainMenu'), testTrace()),
+      await exits.accept(
+        exitOf(ids.screen(CourseCardScreenDef), 'mainMenu'),
         testTrace(),
-      );
+      ),
+      await exits.accept(exitOf(enrolled, 'mainMenu'), testTrace()),
+      await exits.accept(exitOf(enrolled, 'study'), testTrace()),
+    ];
 
-      expect(accepted).toBe(true);
-      expect(handoffs.take(PEER)).toEqual({
-        to: 'legacy',
-        code: 'app:main-menu',
-      });
-    });
-  }
-
-  test('«Вы записаны» → «study»: передача в учёбу кодом кнопки меню моста learning (код прошлых сообщений)', async () => {
-    const handoffs = new Handoffs();
-
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(ids.screen(StreamEnrolledScreenDef), 'study'),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: 'learning:hub:my-study',
-    });
+    expect(answers).toEqual([false, false, false, false]);
+    expect(handoffs.take(PEER)).toBeUndefined();
   });
 
   test('желание курса → «questionnaire» с курсом: передача на продолжение анкеты курса', async () => {

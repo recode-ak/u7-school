@@ -774,14 +774,13 @@ describe('E2E анкеты: состояния и отказы (F-31)', () => {
     }
   });
 
-  test('P7-44: /cancel без активного fill-диалога — меню, анкета не тронута', async () => {
+  test('P7-44: /cancel без активного fill-диалога — подтверждения нет, анкета не тронута', async () => {
     const courseId = crypto.randomUUID();
     await createStandard({ courseId });
     await startMenu(MARINA_TG);
 
     const response = await transport.handleCancel(ctx(MARINA_TG));
 
-    expect(Screen.of(response).texts()).toContain('❓ Помощь');
     expect(textOf(response)).not.toContain('Вы уверены');
     expect(transport.dialogOf(MARINA_TG)?.path).toBe('app/menu');
     const qId = await idByCourse(courseId);

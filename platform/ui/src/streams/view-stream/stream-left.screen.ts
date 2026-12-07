@@ -37,7 +37,7 @@ export const StreamLeftScreenDef = ScreenDef.define({
   exits: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню после ухода из потока.',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

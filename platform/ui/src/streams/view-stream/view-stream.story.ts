@@ -12,9 +12,9 @@ import { StreamLeftScreenDef } from './stream-left.screen';
 // gen:imports
 
 /**
- * Карточка потока и его детали. «Мои потоки» — переход в сторис `myStreams`, выход «Главное меню»
- * принимает мост старого механизма. Студенты, запись, отзывы, «Что дальше?», программа и
- * уход — переходы в другие сторис (`leads`) или на экран этой.
+ * Карточка потока и его детали. «Мои потоки» — переход в сторис `myStreams`, «Главное меню» —
+ * переход в меню беседы. Студенты, запись, отзывы, «Что дальше?», программа и уход — переходы
+ * в другие сторис (`leads`) или на экран этой.
  */
 export const ViewStreamStoryDef = StoryDef.define({
   name: 'viewStream',
@@ -36,11 +36,12 @@ export const ViewStreamStoryDef = StoryDef.define({
     mainMenu: {
       label: 'В главное меню',
       description:
-        'Человек вернулся в главное меню из карточки потока или после ухода из него.',
+        'Человек открывает главное меню из карточки потока или после ухода из него.',
       exits: [
         StreamCardScreenDef.exits.mainMenu,
         StreamLeftScreenDef.exits.mainMenu,
       ],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [

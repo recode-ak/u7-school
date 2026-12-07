@@ -50,12 +50,11 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
   exits: {
     study: {
       label: 'В мою учёбу',
-      description:
-        'Человек ушёл с экрана «Вы записаны» в свою учёбу — кнопкой меню «🎓 Моя учёба».',
+      description: 'Открываю твою учёбу.',
     },
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню с экрана «Вы записаны».',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

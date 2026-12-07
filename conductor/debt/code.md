@@ -72,11 +72,9 @@
 - **Место:**
   - `runners/u7-bot/src/bridge/**` — диспетчер, правило «чей апдейт», общая очередь, передачи (с адресом экрана), приёмник выходов с данными, мост-контроллеры `school`, `stream`, `course`, `peer-review`, `learning` и `mentor` (коды ментора прошлых сообщений — `mentor-bridge-controller.ts`), якорь `hold`, обёртка `BotApi` «беседа написала в чат» (`chat-writes.ts`)
   - `runners/u7-bot/src/infra/bot-transport{,.test}.ts` — входы моста `dialogOf`, `open` и их тесты
-  - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `open` (вход по адресу), `exits`, точки входа графа (`open-school-bot.graph.ts`); в графе «/start → хаб», а в боте `/start` держит старый механизм
-  - `runners/u7-bot/src/ui/telegram-guests.ts` — вторая копия правил регистрации гостя (первая — `runners/u7-bot/src/ensure-registered.ts`)
+  - `runners/u7-bot/src/ui/open-school-bot{,.types,.const,.graph}.ts` — `enter`, `open` (вход по адресу), `exits`, точки входа графа (`open-school-bot.graph.ts`)
   - `runners/u7-bot/src/create-ui-app.ts` — контроллеры `school`, `stream`, `course`, `peer-review`, `learning` и `mentor` — мост-контроллеры (обязательные опции)
   - `runners/u7-bot/src/main.ts` — сборка моста: `TransitionBridge`, `exits`, установка диспетчера раньше маршрутов старого механизма
-  - `runners/u7-bot/src/infra/bot-command-menu{,.types}.ts` — меню команд старого механизма (`/start`, `/help`, `/cancel`) публикует раннер, а не `TelegramMenu` пакета
   - `runners/u7-bot/src/legacy-ui/**` — сам старый механизм UI (D-OS-5): контроллер, story, сессии; признак — в шапке `index.ts`
 - **Признак:** `мост[а-я]* перехода`
 - **Корень:** `runners/u7-bot/src/**`

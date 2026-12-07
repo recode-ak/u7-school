@@ -1,4 +1,5 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { StudyHubScreenDef } from '../../learning/my-study/study-hub.screen';
 import { ViewStreamStoryDef } from '../view-stream/view-stream.story';
 import { StreamEnrollScreenDef } from './stream-enroll.screen';
 import { StreamEnrolledScreenDef } from './stream-enrolled.screen';
@@ -8,8 +9,8 @@ import { StreamEnrolledScreenDef } from './stream-enrolled.screen';
  * Запись на поток: экран записи с кодовым словом и подтверждение записи.
  * Вход — «Записаться» карточки потока и приглашения; «К потоку» с обоих
  * экранов ведёт в карточку, поэтому связь `leads` на сторис потока. «🎓 Моя
- * учёба» с экрана «Вы записаны» — выход: учёба открывается кнопкой меню
- * старого механизма, а не переходом этой сторис.
+ * учёба» с экрана «Вы записаны» — выход в хаб учёбы, «Главное меню» — в меню
+ * беседы (оба — `after` исхода).
  */
 export const EnrollInStreamStoryDef = StoryDef.define({
   name: 'enrollInStream',
@@ -28,14 +29,15 @@ export const EnrollInStreamStoryDef = StoryDef.define({
   outcomes: {
     study: {
       label: 'В мою учёбу',
-      description:
-        'Человек ушёл с экрана «Вы записаны» в свою учёбу — кнопкой меню «🎓 Моя учёба».',
+      description: 'Человек переходит с экрана «Вы записаны» в свою учёбу.',
       exits: [StreamEnrolledScreenDef.exits.study],
+      after: StudyHubScreenDef.at({}),
     },
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню с экрана «Вы записаны».',
+      description: 'Человек открывает главное меню с экрана «Вы записаны».',
       exits: [StreamEnrolledScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef],

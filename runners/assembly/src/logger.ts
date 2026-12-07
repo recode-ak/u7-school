@@ -54,7 +54,7 @@ export function getGlobalLogger(): Logger | undefined {
   return globalLogger;
 }
 
-/** Парсит строковое представление уровня */
+/** Парсит строковое представление уровня; имена прототипа объекта (`constructor`) — не уровни */
 export function parseLogLevel(value: string): LogLevel | undefined {
   const map: Record<string, LogLevel> = {
     debug: LogLevel.DEBUG,
@@ -63,5 +63,6 @@ export function parseLogLevel(value: string): LogLevel | undefined {
     error: LogLevel.ERROR,
     all: LogLevel.DEBUG,
   };
-  return map[value.toLowerCase()];
+  const key = value.toLowerCase();
+  return Object.hasOwn(map, key) ? map[key] : undefined;
 }

@@ -83,7 +83,7 @@ export const AlumniReviewScreenDef = ScreenDef.define({
   exits: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Организатор вернулся в главное меню.',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

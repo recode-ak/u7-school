@@ -194,7 +194,7 @@ export const StreamCardScreenDef = ScreenDef.define({
   exits: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню из карточки потока.',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

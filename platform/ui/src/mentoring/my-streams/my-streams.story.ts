@@ -9,8 +9,8 @@ import { MentorStreamsScreenDef } from './mentor-streams.screen';
  * Список потоков ментора: один экран. Строка ведёт в карточку потока
  * (`viewStream`), «➕ Создать поток» — в мастер нового потока (`newStream`):
  * «✍️ Написать отзывы» — в отзывы (`writeReviews`): все связи — `leads`.
- * Входы — «Мои потоки» карточки потока и двух экранов мастера, главное меню
- * ментора.
+ * Входы — «Мои потоки» карточки потока и двух экранов мастера,
+ * главное меню ментора.
  */
 export const MyStreamsStoryDef = StoryDef.define({
   name: 'myStreams',
@@ -28,8 +28,9 @@ export const MyStreamsStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Ментор вернулся в главное меню из списка своих потоков.',
+      description: 'Ментор открывает главное меню из списка своих потоков.',
       exits: [MentorStreamsScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [

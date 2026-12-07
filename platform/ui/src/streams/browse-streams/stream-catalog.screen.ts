@@ -106,7 +106,7 @@ export const StreamCatalogScreenDef = ScreenDef.define({
   exits: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню из каталога потоков.',
+      description: 'Открываю главное меню.',
     },
   },
   examples: {

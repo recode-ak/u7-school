@@ -23,8 +23,9 @@ export const ReviewAlumniStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Организатор вернулся в главное меню с экрана пересмотра.',
+      description: 'Организатор открывает главное меню с экрана пересмотра.',
       exits: [AlumniReviewScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
 });

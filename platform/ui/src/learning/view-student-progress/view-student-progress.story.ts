@@ -27,8 +27,9 @@ export const ViewStudentProgressStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню с экрана прогресса.',
+      description: 'Человек открывает главное меню с экрана прогресса.',
       exits: [StudyProgressScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [

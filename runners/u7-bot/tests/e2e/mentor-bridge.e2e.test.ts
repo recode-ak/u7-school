@@ -12,8 +12,7 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 // исполняют. Экраны, права и тексты проверены в `frontend/mentoring` и
 // `frontend/streams`; таблица «код → экран» — в юните моста; здесь — по
 // представителю на экран (маркер экрана и путь старой сессии), неисполнение
-// итога и снятия студента, сессии со старыми путями `mentor/*`, кнопка меню
-// «🛠️ Менторинг» по ролям и `/link`. Карточка, программа и детали потока по
+// итога и снятия студента. Карточка, программа и детали потока по
 // кодам `mentor:view-stream-mentor:*` и `mentor:activate-stream:*` проверены в
 // `stream-lifecycle.e2e.test.ts` и `streams-bridge.e2e.test.ts`. Каждый тест:
 // сообщение прошлой жизни бота → перезапуск → нажатие.
@@ -21,7 +20,6 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 const GUEST_TG = 1001; // «Гость» — не ментор
 const ANDREY_TG = 1003; // «Андрей» — студент потока 2
 const MENTOR_TG = 1004; // «Алексей» — ментор потоков мира
-const ORGANIZER_TG = 1099; // «Ольга» — организатор школы
 
 /** «JS Core — Поток 2»: идёт обучение, в нём учится Андрей. */
 const STREAM = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
@@ -30,19 +28,9 @@ const STREAM_TITLE = 'JS Core — Поток 2';
 const ANDREY_STUDENT = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
 
 const ANCHOR = 'mentor/bridge';
-const MENTORING = '🛠️ Менторинг';
 const MY_STREAMS = MentorStreamsScreenDef.label;
 const STUDENTS = StreamStudentsScreenDef.label;
 const NO_STREAMS = 'Потоков, которые ты ведёшь, пока нет';
-const BUTTONS_ONLY_NOTE = 'Ссылку можно получить только';
-const LINK_PREFIX = 'start=';
-
-/** Подписи кнопок последнего сообщения человека. */
-const labelsOfLast = (person: BridgePerson) =>
-  person
-    .last()
-    .keyboard.flat()
-    .map((button) => button.text);
 
 /**
  * Прошлая кнопка `code` (путь старой сессии — `dialogPath`), нажатая после
@@ -178,99 +166,4 @@ describe('E2E: старые кнопки менторинга → экраны �
       expect(world.person(ANDREY_TG).lines()).toEqual([]);
     },
   );
-});
-
-describe('E2E: сессия со старым путём mentor/* не падает', () => {
-  let world: BridgeWorld;
-
-  beforeEach(async () => {
-    world = await BridgeWorld.create('mentor-bridge-session-e2e');
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  const OLD_PATHS = ['mentor/monitor', 'mentor/my-streams'];
-
-  /** Сессия прошлой жизни бота на пути сторис, которых больше нет; процесс перезапущен. */
-  const withOldSession = async (oldPath: string) => {
-    await world.saveSession(MENTOR_TG, { dialog: { path: oldPath, seq: 4 } });
-    world = await world.restart();
-    return world.person(MENTOR_TG);
-  };
-
-  test.each(OLD_PATHS)(
-    '/start в сессии %s — главное меню с кнопкой «🛠️ Менторинг»',
-    async (oldPath) => {
-      const mentor = await withOldSession(oldPath);
-
-      await mentor.say('/start');
-
-      expect(labelsOfLast(mentor)).toContain(MENTORING);
-    },
-  );
-
-  test.each(OLD_PATHS)(
-    '/cancel в сессии %s — короткое главное меню с кнопкой «🛠️ Менторинг»',
-    async (oldPath) => {
-      const mentor = await withOldSession(oldPath);
-
-      await mentor.say('/cancel');
-
-      expect(mentor.last().text).toContain('Главное меню');
-      expect(labelsOfLast(mentor)).toContain(MENTORING);
-    },
-  );
-
-  test.each(OLD_PATHS)(
-    '/help в сессии %s — справка, в ней «Менторинг»',
-    async (oldPath) => {
-      const mentor = await withOldSession(oldPath);
-
-      await mentor.say('/help');
-
-      expect(mentor.last().text).toContain('Менторинг');
-    },
-  );
-
-  test('/link на сессии mentor/monitor до нажатия — заметка школы, а не ссылка', async () => {
-    const mentor = await withOldSession('mentor/monitor');
-
-    await mentor.say('/link');
-
-    expect(mentor.last().text).toContain(BUTTONS_ONLY_NOTE);
-    expect(mentor.last().text).not.toContain(LINK_PREFIX);
-  });
-});
-
-describe('E2E: кнопка меню «🛠️ Менторинг» по ролям', () => {
-  let world: BridgeWorld;
-
-  beforeEach(async () => {
-    world = await BridgeWorld.create('mentor-bridge-menu-e2e');
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('Алексей (ментор школы): кнопка есть, нажатие открывает «Мои потоки»; путь сессии — якорь', async () => {
-    const mentor = world.person(MENTOR_TG);
-    await mentor.say('/start');
-
-    expect(labelsOfLast(mentor)).toContain(MENTORING);
-    await mentor.press(MENTORING);
-
-    expect(mentor.last().text).toContain(MY_STREAMS);
-    expect(world.dialogOf(MENTOR_TG)?.path).toBe(ANCHOR);
-  });
-
-  test('Ольга (организатор): кнопки нет', async () => {
-    const organizer = world.person(ORGANIZER_TG);
-
-    await organizer.say('/start');
-
-    expect(labelsOfLast(organizer)).not.toContain(MENTORING);
-  });
 });

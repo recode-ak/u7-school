@@ -7,7 +7,7 @@ import type { CommandUpdate } from '../legacy-ui';
 import { Handoffs } from './handoffs';
 import { SchoolBridgeController } from './school-bridge-controller';
 
-// Мост-контроллер `school`: меню — прежняя кнопка «🏫 Школа»; якорь `open`
+// Мост-контроллер `school`: якорь `open`
 // передаёт собеседника в беседу с явным адресом хаба школы (вход `start` ведёт
 // на главное меню, а школа через мост открывает хаб); якорь `hold` занимает
 // путь старой сессии без передачи; `/link` на экране старого — ответ без
@@ -38,23 +38,6 @@ const actor = userActor({
 });
 
 describe('SchoolBridgeController', () => {
-  test('menuButtons — прежняя кнопка «🏫 Школа» с теми же полями', async () => {
-    const controller = bridgeController();
-
-    const buttons = await controller.menuButtons(actor);
-
-    expect(buttons).toEqual([
-      {
-        kind: 'callback',
-        text: '🏫 Школа',
-        action: 'school:hub:open',
-        priority: 10,
-        description:
-          '🏫 Школа — визитная карточка, менторы, потоки и сообщество',
-      },
-    ]);
-  });
-
   test('якорь hold — ответ без экрана, передачи нет', async () => {
     const handoffs = new Handoffs();
 
@@ -66,6 +49,21 @@ describe('SchoolBridgeController', () => {
 
     expect(response).toEqual({});
     expect(handoffs.take('1001')).toBeUndefined();
+  });
+
+  // Вход `start` беседы — главное меню: так «⬅️ Меню» анкеты и прошлые кнопки
+  // `app:main-menu` и `app:help` (через `U7BotUiApp`) возвращают в меню беседы.
+  test('якорь menu — передача в беседу без адреса: вход start, то есть главное меню', async () => {
+    const handoffs = new Handoffs();
+
+    const response = await bridgeController(handoffs).handleCallback(
+      'bridge:menu',
+      actor,
+      {},
+    );
+
+    expect(response).toEqual({});
+    expect(handoffs.take('1001')).toStrictEqual({ to: 'openSchool' });
   });
 
   test('якорь open — передача в беседу с адресом хаба школы, а не вход «в начало»', async () => {

@@ -7,8 +7,10 @@ import { createTestApp, type TestApp } from '../../tests/helpers/test-app';
 import { TelegramGuests } from './telegram-guests';
 
 // Регистрация гостя до приёма апдейта: личный чат, не бот, от имени
-// бота-админа. Правила на переходе повторяют ensure-registered.test.ts
-// (TST-08 допускает до удаления старой регистрации).
+// бота-админа. Единственная копия правил регистрации (прежняя —
+// `ensure-registered.ts` — недостижима: апдейты личного чата дошли бы до неё
+// только через старый механизм, а `/start` теперь всегда у беседы); её тест
+// `ensure-registered.test.ts` уйдёт вместе с файлом.
 
 const BOT_ADMIN_UUID = 'ae00f3f6-1392-4b98-b178-41c27e794b7f';
 const NEWCOMER = 424_242;
@@ -157,5 +159,30 @@ describe('TelegramGuests', () => {
     expect(errors).toHaveLength(1);
     expect(JSON.stringify(errors)).toContain('USER_FORBIDDEN');
     expect(JSON.stringify(logger.records)).not.toContain(String(NEWCOMER));
+  });
+
+  test('сбой поиска человека — error без telegramId и текста ошибки, без броска, регистрации нет', async () => {
+    const lookup = new TelegramGuests({
+      api: { dispatch: app.apiApp.dispatch.bind(app.apiApp) },
+      callers: {
+        resolve: (uuid, trace) => app.callers.resolve(uuid, trace),
+        resolveByTelegramId: async () => {
+          throw new TypeError(`поиск ${NEWCOMER} недоступен`);
+        },
+      },
+      botAdminUuid: BOT_ADMIN_UUID,
+      channel: CHANNEL,
+      logger,
+      community: COMMUNITY,
+      bot: BOT,
+    });
+
+    await lookup.register(updates.text(NEWCOMER, 'привет'));
+
+    const errors = logger.records.filter((r) => r.level === 'error');
+    expect(errors).toHaveLength(1);
+    expect(JSON.stringify(errors)).toContain('TypeError');
+    expect(JSON.stringify(logger.records)).not.toContain(String(NEWCOMER));
+    expect(await found(NEWCOMER)).toBeUndefined();
   });
 });

@@ -9,9 +9,8 @@ import * as v from 'valibot';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
-import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
-import { COURSE_BRIDGE, COURSE_BRIDGE_MENU_BUTTON } from './bridge.const';
+import { COURSE_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
 
 /** Id из кода прежней кнопки — недоверенная строка: адрес собирается только из uuid. */
@@ -32,10 +31,6 @@ export class CourseBridgeController extends U7BotController {
 
   constructor(private readonly handoffs: Handoffs) {
     super();
-  }
-
-  override async menuButtons(): Promise<MenuButton[]> {
-    return [COURSE_BRIDGE_MENU_BUTTON];
   }
 
   override async handleCallback(

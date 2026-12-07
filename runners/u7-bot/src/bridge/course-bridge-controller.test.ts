@@ -11,7 +11,7 @@ import { userActor } from '../core/user-actor.test-kit';
 import { CourseBridgeController } from './course-bridge-controller';
 import { Handoffs } from './handoffs';
 
-// Мост-контроллер `course`: кнопка «📖 Курсы» меню, любой код `course:*`
+// Мост-контроллер `course`: любой код `course:*`
 // ведёт на свой якорь с целью, на якоре — передача «в беседу» с адресом
 // экрана. Сквозные переходы — tests/e2e/courses-bridge.e2e.test.ts.
 
@@ -54,24 +54,6 @@ const press = async (data: string) => {
 };
 
 describe('CourseBridgeController', () => {
-  test('menuButtons — копия прежней кнопки «📖 Курсы» с теми же полями', async () => {
-    const controller: U7BotController = new CourseBridgeController(
-      new Handoffs(),
-    );
-
-    const buttons = await controller.menuButtons(actor);
-
-    expect(buttons).toEqual([
-      {
-        kind: 'callback',
-        text: '📖 Курсы',
-        action: 'course:course-catalog:list',
-        priority: 12,
-        description: '📖 Курсы — каталог учебных курсов и их структура',
-      },
-    ]);
-  });
-
   const TARGETS: ReadonlyArray<readonly [string, string, AddressJson]> = [
     ['желание модуля', `course-catalog:wish:${MODULE_ID}`, MODULE_WISH],
     [

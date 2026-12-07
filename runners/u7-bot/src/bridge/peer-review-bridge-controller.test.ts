@@ -17,8 +17,8 @@ import type { Handoff } from './bridge.types';
 import { Handoffs } from './handoffs';
 import { PeerReviewBridgeController } from './peer-review-bridge-controller';
 
-// Мост-контроллер `peer-review`: кнопка «💬 Отзывы» меню только при живых
-// кампаниях, любой код `peer-review:*` ведёт на якорь `peer-review:bridge:<цель>`
+// Мост-контроллер `peer-review`: любой код `peer-review:*` ведёт на якорь
+// `peer-review:bridge:<цель>`
 // с целью, на якоре — передача «в беседу» с адресом экрана. Id из кода —
 // недоверенная строка: в адрес он попадает только по схеме экрана-цели, чужая
 // и истёкшая кампания неотличимы от несуществующей (хаб). Сквозные переходы —
@@ -101,52 +101,6 @@ const press = async (data: string, campaigns: Campaigns = [OWN]) => {
 const toAddress = (address: AddressJson): Handoff => ({
   to: 'openSchool',
   address,
-});
-
-describe('PeerReviewBridgeController: кнопка меню', () => {
-  test('есть живые кампании — одна кнопка «💬 Отзывы» с прежними action, priority и description', async () => {
-    const { controller } = make([OWN]);
-
-    const buttons = await controller.menuButtons(actor);
-
-    expect(buttons).toEqual([
-      {
-        kind: 'callback',
-        text: '💬 Отзывы',
-        action: 'peer-review:my-reviews:hub',
-        priority: 25,
-        description: '💬 Отзывы — расскажи об учёбе участникам потока',
-      },
-    ]);
-  });
-
-  test('живых кампаний нет — кнопки нет', async () => {
-    const { controller } = make([]);
-
-    expect(await controller.menuButtons(actor)).toEqual([]);
-  });
-
-  test('отказ getMyCampaigns — бросок с кодом ошибки: меню скроет кнопку и запишет warn', async () => {
-    const { controller } = make('refused');
-
-    await expect(controller.menuButtons(actor)).rejects.toThrow(REFUSAL_CODE);
-  });
-
-  test('проверка — один вызов getMyCampaigns модуля peer-review от актора со входом {}', async () => {
-    const { controller, dispatch } = make([OWN]);
-
-    await controller.menuButtons(actor);
-
-    expect(dispatch).toHaveBeenCalledTimes(1);
-    const [module, command, caller] = dispatch.mock.calls[0] as unknown as [
-      unknown,
-      unknown,
-      { subject(): { uuid: string } },
-    ];
-    expect(module).toBe(PeerReviewModuleDef);
-    expect(command).toEqual(GetMyCampaignsUcDef.command({}));
-    expect(caller.subject().uuid).toBe(actor.user.uuid);
-  });
 });
 
 describe('PeerReviewBridgeController: коды прежних кнопок', () => {

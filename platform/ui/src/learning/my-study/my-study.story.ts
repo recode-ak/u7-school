@@ -19,8 +19,8 @@ import { StudyStepScreenDef } from './study-step.screen';
  * Учёба студента: хаб «Моя учёба» с записью, списком записей и «записей нет»,
  * занятие — шаг занятия (`studyStep`) и итог «шаг завершён» — и общая
  * программа модуля для чтения: экраны программы те же, что у `viewProgram`
- * (UI-35). Вход — хаб; возврат «↩️ Главное меню» — исход `mainMenu`; в
- * каталог, к карточке потока и к отзывам («✍️ Написать отзывы») — связь `leads`.
+ * (UI-35). Вход — хаб; «↩️ Главное меню» — исход `mainMenu`; в каталог, к
+ * карточке потока и к отзывам («✍️ Написать отзывы») — связь `leads`.
  */
 export const MyStudyStoryDef = StoryDef.define({
   name: 'myStudy',
@@ -45,11 +45,12 @@ export const MyStudyStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню из хаба учёбы.',
+      description: 'Человек открывает главное меню из хаба учёбы.',
       exits: [
         StudyHubScreenDef.exits.mainMenu,
         StudyProgressScreenDef.exits.mainMenu,
       ],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [

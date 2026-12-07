@@ -69,7 +69,8 @@ export async function createUiApp(
   const schoolController = options.schoolController;
   const courseController = options.courseController;
   const peerReviewController = options.peerReviewController;
-  // Админ-гейт /log_level и сообщество школы — app-контроллер (данные из resolve)
+  // /log_level — `infra/log-level-command.ts` до диспетчера; у app-контроллера
+  // остаются сообщество школы и плумбинг `adminTelegramIds` до снятия старого меню.
   const appController = new AppController();
 
   const uiApp = new U7BotUiApp([

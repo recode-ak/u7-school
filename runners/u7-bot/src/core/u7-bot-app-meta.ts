@@ -6,22 +6,22 @@ import type { BotUiAppResolve } from '../legacy-ui';
 // ================= UI layer ===================
 
 /**
- * Актор бота: зарегистрированный пользователь. Регистрацию гарантирует
- * `ensureRegisteredGuest` на `/start` и входе в группу.
+ * Актор бота: зарегистрированный пользователь. Гостя регистрирует
+ * `TelegramGuests`; `ensureRegisteredGuest` старого `/start` недостижим до снятия.
  */
 export type U7BotActor = UserCaller<ReadonlyAr<UserAr>>;
 
 /**
- * Зависимости UI-слоя u7-бота: базовый резолв ядра + идемпотентная
- * гост-регистрация на /start (от имени системного актора-бота).
+ * Зависимости UI-слоя u7-бота: базовый резолв ядра и системный актор-бот
+ * для ролей сообщества.
  */
 export interface U7BotUiAppResolve extends BotUiAppResolve<U7BotActor> {
-  /** uuid системного актора-бота (BOT_ADMIN_UUID) — регистрация гостя и роли от его имени */
+  /** uuid системного актора-бота (BOT_ADMIN_UUID) — роли сообщества от его имени */
   botAdminUuid: string;
   /** сущность школы (FR-4) */
   school: School;
   /** резолвер `Caller` приложения (D-50): субъект команд DMG из `dispatchUc` */
   callers: Pick<U7CallerResolver, 'resolve'>;
-  /** telegramId администраторов для админ-команд (/log_level и др.) (FR-4) */
+  /** telegramId администраторов (FR-4): командами не используется, плумбинг до снятия старого меню */
   adminTelegramIds?: number[];
 }

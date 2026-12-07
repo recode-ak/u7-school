@@ -3,8 +3,11 @@ import { MemoryLogger } from 'dmg-core/testing';
 import { BotCommandMenu } from './bot-command-menu';
 import type { CommandMenuApi } from './bot-command-menu.types';
 
-// Меню команд бота при старте: прежние списки (в том числе чужие — от пробных
-// запусков на том же токене) снимаются, ставится список бота.
+// Меню команд бота при старте: список публикует `OpenSchoolBot.publishMenu`
+// (`TelegramMenu` пакета, личные чаты), а `BotCommandMenu` снимает только
+// область «по умолчанию» — там остаются команды пробных запусков на том же
+// токене. Область личных чатов не снимается: сбой публикации после снятия
+// оставил бы бота без меню.
 
 class RecordingMenuApi implements CommandMenuApi {
   readonly calls: unknown[] = [];
@@ -24,26 +27,12 @@ class RecordingMenuApi implements CommandMenuApi {
 }
 
 describe('BotCommandMenu', () => {
-  test('снимает списки по умолчанию и личных чатов, ставит /start, /study, /help, /cancel, /link для личных чатов', async () => {
+  test('clear снимает область по умолчанию — один вызов; областей личных чатов и списка команд не трогает', async () => {
     const api = new RecordingMenuApi();
 
-    await new BotCommandMenu(api, new MemoryLogger()).publish();
+    await new BotCommandMenu(api, new MemoryLogger()).clear();
 
-    expect(api.calls).toEqual([
-      ['delete', { scope: { type: 'default' } }],
-      ['delete', { scope: { type: 'all_private_chats' } }],
-      [
-        'set',
-        [
-          { command: 'start', description: 'Главное меню' },
-          { command: 'study', description: 'Моя учёба' },
-          { command: 'help', description: 'Справка' },
-          { command: 'cancel', description: 'Отменить ввод' },
-          { command: 'link', description: 'Ссылка на этот экран' },
-        ],
-        { scope: { type: 'all_private_chats' } },
-      ],
-    ]);
+    expect(api.calls).toEqual([['delete', { scope: { type: 'default' } }]]);
   });
 
   test('сбой Bot API — warn без текста ошибки, старт не прерывается', async () => {
@@ -53,7 +42,7 @@ describe('BotCommandMenu', () => {
     );
     const logger = new MemoryLogger();
 
-    await new BotCommandMenu(api, logger).publish();
+    await new BotCommandMenu(api, logger).clear();
 
     expect(logger.records.map((r) => r.level)).toEqual(['warn']);
     expect(JSON.stringify(logger.records)).not.toContain(TOKEN);

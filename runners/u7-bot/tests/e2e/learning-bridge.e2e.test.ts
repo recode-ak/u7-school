@@ -259,20 +259,4 @@ describe('E2E: /link после входа по старому коду учёб
 
     expect(marina.last().text).toContain('Модуль пройден');
   });
-
-  test('/link на старой сессии learning/hub до нажатия — заметка школы со словом «учёбы»', async () => {
-    const planted = await world.plantLegacyScreen(
-      ANDREY_TG,
-      { path: 'learning/hub', seq: 4 },
-      { text: 'Кнопка из прошлого', code: 'learning:hub:my-study' },
-    );
-    expect(planted.data).toBeTruthy();
-    world = await world.restart();
-    const andrey = world.person(ANDREY_TG);
-
-    await andrey.say('/link');
-
-    expect(andrey.last().text).toContain('учёбы');
-    expect(andrey.last().text).not.toContain(LINK_PREFIX);
-  });
 });

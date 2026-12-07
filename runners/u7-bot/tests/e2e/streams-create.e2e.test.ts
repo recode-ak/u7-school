@@ -17,6 +17,7 @@ import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
 // поэтому первый поток — 10.
 
 const MENTOR_TG = 1004; // «Алексей» — ментор школы по списку мира
+const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
 
 const MODULE_TITLE = 'JavaScript Основы';
 const MENTORING = '🛠️ Менторинг';
@@ -32,6 +33,7 @@ const FORM_NOTE =
   'Описание, цель, результат, правила, аудитория и «Дополнительно» возьмутся из модуля. Спрошу название, дату и время старта, место и кодовое слово.';
 const PAST_REFUSAL =
   'Время старта уже прошло — укажи дату и время позже текущих';
+const ADMIN_REFUSAL = 'Создать поток может ментор школы';
 const UNCHANGED = 'Ничего не изменилось';
 const CONFLICT =
   'Данные изменились — свежие значения подставлены, введённое осталось';
@@ -206,6 +208,28 @@ describe('E2E: мастер «Новый поток»', () => {
     await person.tap(planted.data, planted.line.message_id);
 
     expect(person.last().text).toContain(PICK_TEXT);
+    world = restarted;
+  });
+
+  // Двери «➕ Создать поток» у админа нет (право создания — только у ментора
+  // школы), но кнопка прежнего сообщения ведёт в мастер: защита — политика UC.
+  test('админ вне списка школы по старой кнопке mentor:create-stream:start проходит мастер и получает отказ UC на отправке', async () => {
+    const planted = await world.plantLegacyScreen(
+      ADMIN_TG,
+      { path: 'mentor/submenu', seq: 4 },
+      { text: 'Кнопка из прошлого', code: 'mentor:create-stream:start' },
+    );
+    const restarted = await world.restart();
+    const admin = restarted.person(ADMIN_TG);
+    await admin.tap(planted.data, planted.line.message_id);
+    await admin.press(MODULE_TITLE);
+    await fill(admin, '01.01.2099 19:00');
+
+    await admin.press(SEND);
+
+    const shown = [admin.last().text, restarted.lastAnswer() ?? ''].join('\n');
+    expect(shown).toContain(ADMIN_REFUSAL);
+    expect(admin.last().text).not.toContain('📋 «');
     world = restarted;
   });
 });

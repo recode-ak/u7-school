@@ -25,12 +25,6 @@ describe('исходы сторис `exploreSchool`', () => {
   test('исход один — `mainMenu`: в потоки хаб ведёт переходом, не выходом', () => {
     expect(Object.keys(ExploreSchoolStoryDef.outcomes)).toEqual(['mainMenu']);
   });
-
-  test('`after` в исходе не задан — цель исхода оставляет платформа', () => {
-    for (const outcome of Object.values(ExploreSchoolStoryDef.outcomes)) {
-      expect(outcome.after).toBeUndefined();
-    }
-  });
 });
 
 describe('подсказки для человека (D-UI-100)', () => {

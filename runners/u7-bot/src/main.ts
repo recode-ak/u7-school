@@ -22,6 +22,7 @@ import { createUiApp } from './create-ui-app';
 import { BotCommandMenu } from './infra/bot-command-menu';
 import { BotTransport } from './infra/bot-transport';
 import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
+import { LogLevelCommand } from './infra/log-level-command';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
 import { TelegramGroupSetup } from './infra/telegram-group-setup';
@@ -161,8 +162,8 @@ const transport = new BotTransport(
 // ══ Новая половина бота (dmg-ui): сборка без приёма апдейтов ══
 // Беседы и порт Bot API собираются при старте — ошибки сборки видны сразу.
 await new StartGuard(logger).run('bot.init', () => bot.init());
-// Меню команд: прежние списки снимаются, ставится список бота.
-await new BotCommandMenu(bot.api, logger).publish();
+// Меню команд: область «по умолчанию» снимается, список личных чатов — после сборки бота.
+await new BotCommandMenu(bot.api, logger).clear();
 // Настройки группы студентов для Job проверки (форум, история для новичков):
 // проблемы — предупреждение в лог и напоминание организаторам при каждом старте.
 app.groupSetup.bind(
@@ -188,6 +189,8 @@ const openSchoolBot = new OpenSchoolBot({
     url: TelegramLinks.url(bot.botInfo.username),
   },
 });
+
+await openSchoolBot.publishMenu();
 
 // Персистентность: восстановление ДО запуска polling/webhook.
 // Битый файл — fail-fast (JsonFileRepoError): падение старта с явной
@@ -246,6 +249,10 @@ logger.info('main', 'Верификация бота пройдена: ADMIN п�
 // ══ Диспетчер апдейтов раньше маршрутов старого механизма (мост перехода) ══
 // Маршруты (личные чаты, события групп, catch) ставит сам мост; dev-режим:
 // перехват /persona и подмена автора — до транспорта.
+new LogLevelCommand({
+  adminTelegramIds: config.adminTelegramIds,
+  logger,
+}).install(bot);
 bridge.install(bot, {
   legacy: transport,
   openSchool: openSchoolBot,

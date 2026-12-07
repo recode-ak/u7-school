@@ -3,7 +3,6 @@ import { AddressCodec } from 'dmg-ui';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
-import type { MenuButton } from '../core/u7-menu';
 import type {
   BotSession,
   CommandReaction,
@@ -11,13 +10,15 @@ import type {
   DialogResponse,
 } from '../legacy-ui';
 import { md } from '../shared/markdown';
-import { SCHOOL_BRIDGE, SCHOOL_BRIDGE_MENU_BUTTON } from './bridge.const';
+import { SCHOOL_BRIDGE_ANCHOR } from './bridge.codes';
+import { SCHOOL_BRIDGE } from './bridge.const';
 import type { Handoffs } from './handoffs';
 
 /**
  * Контроллер `school` старого механизма на время моста: любой код `school:*`
- * ведёт на якорь, на якоре — передача «в беседу»; якорь `hold` только
- * занимает путь старой сессии. `/link` на экране старого — без ссылки. Сторис нет.
+ * ведёт на якорь, на якоре — передача «в беседу» (`open` — хаб школы, `menu` —
+ * меню беседы); якорь `hold` только занимает путь старой сессии. `/link` на
+ * экране старого — без ссылки. Сторис нет.
  * @see runners/u7-bot/src/bridge/school-bridge-controller.test.ts
  */
 export class SchoolBridgeController extends U7BotController {
@@ -34,10 +35,6 @@ export class SchoolBridgeController extends U7BotController {
     super();
   }
 
-  override async menuButtons(): Promise<MenuButton[]> {
-    return [SCHOOL_BRIDGE_MENU_BUTTON];
-  }
-
   override async handleCallback(
     data: string,
     actor: U7BotActor,
@@ -45,11 +42,12 @@ export class SchoolBridgeController extends U7BotController {
     if (!data.startsWith(`${SCHOOL_BRIDGE.story}:`)) {
       return { delegate: { path: SCHOOL_BRIDGE.code } };
     }
-    if (`${SCHOOL_BRIDGE.controller}:${data}` !== SCHOOL_BRIDGE.hold) {
-      this.handoffs.toOpenSchool(
-        String(actor.user.view().telegramId),
-        this.hub,
-      );
+    const code = `${SCHOOL_BRIDGE.controller}:${data}`;
+    const peer = String(actor.user.view().telegramId);
+    if (code === SCHOOL_BRIDGE_ANCHOR.menu) {
+      this.handoffs.toOpenSchool(peer);
+    } else if (code !== SCHOOL_BRIDGE.hold) {
+      this.handoffs.toOpenSchool(peer, this.hub);
     }
     return {};
   }

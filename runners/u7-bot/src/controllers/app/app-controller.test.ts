@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { LogLevel, setGlobalLogger } from '@u7-scl/assembly';
-import { mockLogger } from '../../core/logger.test-kit';
 import { userActor } from '../../core/user-actor.test-kit';
 import type { CommandReaction, CommandUpdate } from '../../legacy-ui';
 import { AppController } from './app-controller';
@@ -37,74 +35,6 @@ describe('AppController — menuButtons', () => {
     expect(buttons[0]!.kind).toBe('callback');
     expect(buttons[0]!.priority).toBe(100);
     expect((buttons[0]! as { action?: string }).action).toBe('app:help');
-  });
-});
-
-describe('AppController — handleCommand: /log_level', () => {
-  test('от НЕ-админа → stop{} (тишина), уровень не меняется', async () => {
-    const logger = mockLogger();
-    setGlobalLogger(logger);
-    const ctrl = makeCtrl([999]);
-
-    const reaction = await ctrl.handleCommand(
-      makeCommand('log_level', 'debug'),
-      actor,
-      { dialog: { path: 'app/menu', seq: 1 } },
-    );
-
-    expect(reaction.reaction).toBe('stop');
-    if (reaction.reaction === 'stop') {
-      expect(reaction.response).toEqual({});
-    }
-    expect(logger.setLogLevel).not.toHaveBeenCalled();
-  });
-
-  test('от админа с аргументом → stop{notify}, уровень изменён', async () => {
-    const logger = mockLogger();
-    setGlobalLogger(logger);
-    const ctrl = makeCtrl([123]);
-
-    const reaction = await ctrl.handleCommand(
-      makeCommand('log_level', 'debug'),
-      actor,
-      { dialog: { path: 'app/menu', seq: 1 } },
-    );
-
-    expect(logger.setLogLevel).toHaveBeenCalledWith(LogLevel.DEBUG);
-    expect(reaction.reaction).toBe('stop');
-    if (reaction.reaction !== 'stop') throw new Error('ожидался stop');
-    expect(String(reaction.response.notify?.text)).toContain('debug');
-  });
-
-  test('от админа без аргументов → stop{notify} с инструкцией', async () => {
-    setGlobalLogger(mockLogger());
-    const ctrl = makeCtrl([123]);
-
-    const reaction = await ctrl.handleCommand(
-      makeCommand('log_level', ''),
-      actor,
-      { dialog: { path: 'app/menu', seq: 1 } },
-    );
-
-    if (reaction.reaction !== 'stop') throw new Error('ожидался stop');
-    expect(String(reaction.response.notify?.text)).toContain('Использование');
-    // MarkdownV2: подчёркивание экранировано
-    expect(String(reaction.response.notify?.text)).toContain('log\\_level');
-  });
-
-  test('от админа с неизвестным уровнем → stop{notify} со списком уровней', async () => {
-    setGlobalLogger(mockLogger());
-    const ctrl = makeCtrl([123]);
-
-    const reaction = await ctrl.handleCommand(
-      makeCommand('log_level', 'bogus'),
-      actor,
-      { dialog: { path: 'app/menu', seq: 1 } },
-    );
-
-    if (reaction.reaction !== 'stop') throw new Error('ожидался stop');
-    expect(String(reaction.response.notify?.text)).toContain('bogus');
-    expect(String(reaction.response.notify?.text)).toContain('debug');
   });
 });
 

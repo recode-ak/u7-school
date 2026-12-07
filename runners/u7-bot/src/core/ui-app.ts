@@ -1,4 +1,5 @@
 import { getGlobalLogger, type Logger } from '@u7-scl/assembly';
+import { SCHOOL_BRIDGE_ANCHOR } from '../bridge/bridge.codes';
 import {
   DEFAULT_GUEST_NAME,
   ensureRegisteredGuest,
@@ -10,7 +11,6 @@ import {
   type DialogResponse,
   type KeyboardDescription,
   kb,
-  type MessengerEvent,
   notify,
   type ProactiveSender,
   type Screen,
@@ -30,8 +30,9 @@ import type { MenuButton } from './u7-menu';
  * здесь U7-специфика: якорь меню (APP_DIALOG_PATHS.menu), `/start` и
  * `/help` напрямую (гость → лог → reopen → welcome из menuButtons; help —
  * контекстная справка активной стори или общий справочник), дефолты команд
- * после пустого pipe (/cancel — короткое меню, прочее — подсказка), системные
- * кнопки из `APP_CODES` (mainMenu / help).
+ * после пустого pipe (/cancel — меню беседы через мост `school`, прочее —
+ * подсказка), системные кнопки из `APP_CODES` (mainMenu / help) — тоже меню
+ * беседы.
  *
  * Зависимости (приложение `user`, uuid актора-бота для гост-регистрации) —
  * в `U7BotUiAppResolve`, приходят через init.
@@ -54,20 +55,6 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
     super.init(resolve, transport);
   }
 
-  // ── События мессенджера (гост-регистрация + цепочка контроллеров) ──
-
-  override async handleMessengerEvent(event: MessengerEvent): Promise<void> {
-    const member = event.kind === 'bot_membership' ? event.byUser : event.user;
-    if (member) {
-      await ensureRegisteredGuest(this.resolve, {
-        id: member.id,
-        first_name: member.firstName,
-        ...(member.username !== undefined ? { username: member.username } : {}),
-      });
-    }
-    await super.handleMessengerEvent(event);
-  }
-
   // ── Команды: /start напрямую, прочее — pipe + дефолты u7 (ФР-4) ──
 
   /**
@@ -77,12 +64,12 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
    * право ответить (контекстная справка), общий справочник — во всех
    * остальных случаях (меню, закрытый диалог, активная без справки).
    * Прочие команды — pipe контроллеров (`super`); пустой pipe →
-   * дефолты u7: `/cancel` — reopen(menu) + короткое меню, прочее —
-   * подсказка о неизвестной команде.
+   * дефолты u7: `/cancel` — reopen(menu) + меню беседы через мост `school`,
+   * прочее — подсказка о неизвестной команде.
    * При `/cancel` с ответом pipe (активная стори отменила себя) —
    * глобальный сброс диалога на меню делает uiApp; ответ без `screen`
-   * дополняется экраном меню — прежняя клавиатура умерла вместе с
-   * seq++, пользователь не остаётся с мёртвыми кнопками.
+   * дополняется передачей в меню беседы — прежняя клавиатура умерла вместе
+   * с seq++, пользователь не остаётся с мёртвыми кнопками.
    */
   override async handleCommand(
     update: CommandUpdate,
@@ -123,16 +110,15 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
     // Глобальный сброс диалога — всегда: сброс активной делает
     // стори в pipe, меню — уровень приложения.
     this.enterDialog(session, tgId, this.menuPath, 'reopen');
-    if (!response) {
-      const menu = await this.#shortMenuScreen(actor);
-      return screen(menu.text, menu.keyboard);
-    }
-    // Ответ стори без экрана — дополняем экраном меню (notify сохраняется:
-    // транспорт рендерит реплику первой, затем retire+send меню — уже умеет).
-    if (!response.screen) {
-      return { ...response, screen: await this.#shortMenuScreen(actor) };
-    }
-    return response;
+    if (response?.screen) return response;
+    // Без экрана-ответа — меню беседы (notify стори сохраняется).
+    const menu = await this.dispatch(
+      SCHOOL_BRIDGE_ANCHOR.menu,
+      tgId,
+      actor,
+      session,
+    );
+    return { ...response, ...menu };
   }
 
   /**
@@ -199,10 +185,8 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
    * и для нажатий кнопок, и для delegate (§10.19): оба входа маршрутизации
    * сходятся в dispatch, поэтому перехват здесь покрывает оба. Актор уже
    * разрешён ядром — двойного резолва нет.
-   * - меню — виртуальный якорь `app/menu` (сущностной стори нет),
-   *   короткое меню собирает uiApp;
-   * - help — общий справочник из menuButtons (контекстная справка активной
-   *   стори — уровень команды /help в #commandHelp, не кнопки).
+   * - меню и справка — меню беседы: передача через мост `school`
+   *   (`school:bridge:menu`); справка живёт на самом меню беседы.
    */
   protected override async dispatch(
     data: string,
@@ -210,13 +194,8 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
     actor: U7BotActor,
     session: BotSession,
   ): Promise<DialogResponse> {
-    if (data === APP_CODES.mainMenu) {
-      this.enterDialog(session, tgId, this.menuPath, 'switch');
-      const menu = await this.#shortMenuScreen(actor);
-      return screen(menu.text, menu.keyboard);
-    }
-    if (data === APP_CODES.help) {
-      return notify(await this.#commonHelpScreen(actor));
+    if (data === APP_CODES.mainMenu || data === APP_CODES.help) {
+      return super.dispatch(SCHOOL_BRIDGE_ANCHOR.menu, tgId, actor, session);
     }
     return super.dispatch(data, tgId, actor, session);
   }
@@ -257,9 +236,7 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
 
 📌 Информационные сообщения \\(как эта справка\\) появляются новым текстом в чате, а кнопки управления остаются на экране выше — нажимай на них для перехода\\.
 📌 После выбора кнопки я убираю клавиатуру и добавляю пометку «Вы выбрали: \\.\\.\\.» — чтобы экран оставался чистым\\.
-📌 В некоторых сценариях \\(например, заполнение анкеты\\) работает команда /cancel — она вернёт тебя обратно к выбору\\.
-
-Вот что я умею:`;
+📌 В некоторых сценариях \\(например, заполнение анкеты\\) работает команда /cancel — она вернёт тебя обратно к выбору\\.`;
 
     const descriptions = (await this.collectMenuButtons(actor))
       .map((b) => b.description)
@@ -268,7 +245,7 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
     if (descriptions.length === 0) return header;
     // Описания — доменные данные: экранируются интерполяцией
     const parts = descriptions.map((d) => md`${d}`);
-    return mdConcat(header, md`\n\n`, mdJoin(parts, '\n\n'));
+    return mdConcat(header, md`\n\nВот что я умею:\n\n`, mdJoin(parts, '\n\n'));
   }
 
   /** Welcome-экран /start: приветствие + клавиатура из menuButtons. */
@@ -283,15 +260,6 @@ export class U7BotUiApp extends BotUiApp<U7BotActor, U7BotUiAppResolve> {
 
     const keyboard = this.#toKeyboard(await this.collectMenuButtons(actor));
     return { text: greeting, ...(keyboard ? { keyboard } : {}) };
-  }
-
-  /** Короткий экран меню (/cancel, «В меню», delegate): текст + клавиатура. */
-  async #shortMenuScreen(actor: U7BotActor): Promise<Screen> {
-    const keyboard = this.#toKeyboard(await this.collectMenuButtons(actor));
-    return {
-      text: md`🏫 *Главное меню*\n\nВыберите раздел:`,
-      ...(keyboard ? { keyboard } : {}),
-    };
   }
 
   // ── Приватные хелперы ──

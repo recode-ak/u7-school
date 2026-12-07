@@ -147,21 +147,13 @@ describe('E2E: транспорт — нажатия и ввод', () => {
     expect(hint?.text).toContain('/help');
   });
 
-  test('P1-35: слэш-текст через message:text — команда с суффиксом @bot и args', async () => {
+  test('P1-35: слэш-текст через message:text — команда с суффиксом @bot', async () => {
     const guestTg = guest.user.view().telegramId;
     await transport.handleStart(transport.makeBotContext(guestTg));
 
     // `/help@bot` — суффикс срезается, команда распознана
     const help = await transport.sendText(guestTg, '/help@u7_school_bot');
     expect(help.notify?.text).toContain('Как со мной работать?');
-
-    // args — остаток строки: /log_level получает уровень
-    const adminTg = ADMIN_TG;
-    await transport.handleStart(transport.makeBotContext(adminTg));
-    const logLevel = await transport.sendText(adminTg, '/log_level   info  ');
-    expect(logLevel.notify?.text).toContain(
-      'Уровень логирования изменён на: info',
-    );
   });
 
   test('P8-31: слэш-текст, не разбираемый как команда, тихо игнорируется', async () => {

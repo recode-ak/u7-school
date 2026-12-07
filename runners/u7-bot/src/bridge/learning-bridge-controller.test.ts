@@ -3,7 +3,6 @@ import { type Logger, setGlobalLogger } from '@u7-scl/assembly';
 import {
   GetActiveStudentUcDef,
   GetStudentInStreamUcDef,
-  ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -22,9 +21,8 @@ import { LearningBridgeController } from './learning-bridge-controller';
 // Мост-контроллер `learning`: любой код `learning:*` из прошлых сообщений
 // учёбы ведёт на якорь `learning:bridge:<цель>` (передача «в беседу» с
 // адресом экрана-цели) либо делегатом на якорь моста `stream` (карточка и
-// программа живой записи). Кнопка меню «🎓 Моя учёба» несёт код прошлых
-// сообщений `learning:hub:my-study`. Мост ничего не исполняет: вызовы UC —
-// `listOwnStudents` (меню), `getActiveStudent` (nav-tree, уход) и
+// программа живой записи). Мост ничего не исполняет: вызовы UC —
+// `getActiveStudent` (nav-tree, уход) и
 // `getStudentInStream` (прогресс: адрес общего экрана — запись студента, а код
 // несёт поток; запись актора в потоке читает мост, больше он ничего не
 // читает). Id из кода — недоверенная строка: в адрес он попадает только по
@@ -142,62 +140,6 @@ const press = async (data: string, reads: Reads = {}) => {
 const toAddress = (address: AddressJson): Handoff => ({
   to: 'openSchool',
   address,
-});
-
-describe('LearningBridgeController: меню', () => {
-  /** Кнопка хаба учёбы: прежние текст, приоритет и описание; код — код прошлых сообщений меню. */
-  const STUDY_BUTTON = {
-    kind: 'callback' as const,
-    text: '🎓 Моя учёба',
-    action: 'learning:hub:my-study',
-    priority: 20,
-    description: '🎓 Моя учёба — доступ к твоим учебным материалам',
-  };
-
-  test.each([
-    ['учится', ['active']],
-    ['только зачислен', ['enrolled']],
-    ['окончил (исход «пройден»)', ['advanced']],
-    ['окончил («пройден, но не освоен»)', ['not_advanced']],
-    ['окончил («не пройден»)', ['unfinished']],
-    ['ушёл', ['abandoned']],
-    ['записей несколько: ушёл и окончил', ['abandoned', 'advanced']],
-  ])(
-    'студент (%s): одна кнопка «🎓 Моя учёба» с прежними текстом, priority 20 и описанием',
-    async (_name, own) => {
-      const { controller } = make({ own });
-
-      expect(await controller.menuButtons(actor)).toEqual([STUDY_BUTTON]);
-    },
-  );
-
-  test('записей нет (гость, не студент): кнопки нет', async () => {
-    const { controller } = make({ own: [] });
-
-    expect(await controller.menuButtons(actor)).toEqual([]);
-  });
-
-  test('отказ listOwnStudents — бросок с кодом ошибки: меню скроет кнопку и запишет warn', async () => {
-    const { controller } = make({ own: 'refused' });
-
-    await expect(controller.menuButtons(actor)).rejects.toThrow(REFUSAL_CODE);
-  });
-
-  test('проверка — один вызов listOwnStudents модуля stream от актора со входом {}', async () => {
-    const { controller, dispatch } = make({ own: ['active'] });
-
-    await controller.menuButtons(actor);
-
-    expect(dispatch).toHaveBeenCalledTimes(1);
-    const [module, command, caller] = dispatch.mock.calls[0] as unknown as [
-      unknown,
-      unknown,
-      { subject(): { uuid: string } },
-    ];
-    expect(module).toBe(StreamModuleDef);
-    expect(command).toEqual(ListOwnStudentsUcDef.command({}));
-    expect(caller.subject().uuid).toBe(actor.user.uuid);
-  });
 });
 
 describe('LearningBridgeController: коды прежних кнопок → якорь', () => {

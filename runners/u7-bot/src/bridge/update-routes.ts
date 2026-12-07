@@ -1,37 +1,37 @@
-import { LINK_CODE } from 'dmg-ui/chat-ui';
 import * as v from 'valibot';
 import { OPEN_SCHOOL_BOT_ENTRY_POINTS } from '../ui/open-school-bot.const';
 import { BRIDGE_PATHS, BRIDGE_UPDATE_SCHEMA } from './bridge.const';
 import type { BridgeDialogs, UpdateOwner } from './bridge.types';
 
-/** Команда Telegram: `/имя`, `/имя@бот`, затем необязательный текст аргументов. */
-const COMMAND = /^\/([A-Za-z0-9_]+)(?:@\S+)?(?: +(.*))?$/s;
-
-/** Ключи точек входа приложения по ссылке: `/start <ключ>` ведёт беседу на вход точки. */
-const LINK_KEYS: ReadonlySet<string> = new Set(
-  OPEN_SCHOOL_BOT_ENTRY_POINTS.filter((point) => point.via === 'link').map(
-    (point) => point.key,
-  ),
-);
+/** Команда Telegram: `/имя`, `/имя@бот`, затем необязательный текст аргументов через любой пробельный символ. */
+const COMMAND = /^\/([A-Za-z0-9_]+)(?:@\S+)?(?:\s+([\s\S]*))?$/;
 
 /**
- * Команды точек входа: `/study` без параметров ведёт беседе и открывает экран
- * точки. `/start` — исключение: без параметра его держит старый механизм.
+ * Команды точек входа (`command` и `menu`): `/start`, `/study` ведут беседе и
+ * открывают экран точки. Все, кроме `/start`, — только без аргументов.
  */
 const COMMAND_NAMES: ReadonlySet<string> = new Set(
   OPEN_SCHOOL_BOT_ENTRY_POINTS.filter(
-    (point) => point.via === 'command' && point.key !== 'start',
+    (point) => point.via === 'command' || point.via === 'menu',
   ).map((point) => point.key),
 );
 
+/** Команды, зарезервированные беседой (TG-04): сигналы раньше таблицы входов. */
+const RESERVED_NAMES: ReadonlySet<string> = new Set([
+  'help',
+  'cancel',
+  'back',
+  'link',
+]);
+
+/** Начало пути старой сессии живой анкеты: у неё своя справка и отмена. */
+const QUESTIONNAIRE_PATH = 'questionnaire/';
+
 /**
- * Правило моста перехода «чей апдейт»: нажатие решает форма данных (коды
- * старого механизма всегда с двоеточием, ссылки беседы — без), команда
- * идёт старому (кроме `/start` со ссылкой — беседе, и `/link`, `/cancel` при
- * живом экране беседы), текст и вложение личного чата — владельцу живого экрана
- * по старой сессии отправителя. Участники групп школы — сообщества и
- * студентов (вступил, вышел, статус бота, заявка) — беседе `dmg-ui`. Всё
- * прочее — старому.
+ * Правило моста перехода «чей апдейт»: нажатие решает форма данных, команда —
+ * таблица входов и зарезервированных имён, текст и вложение — диалог старого
+ * механизма, события групп школы — сообщество и студенты; прочее — старому.
+ * @see update-routes.test.ts — таблица правил по видам диалога и команд.
  */
 export class UpdateRoutes {
   constructor(
@@ -67,32 +67,23 @@ export class UpdateRoutes {
   }
 
   /**
-   * Команда: `/start <параметр>` с кодом ссылки или ключом точки `link` —
-   * беседе, `/link` и `/cancel` — беседе при живом экране беседы, команда
-   * точки входа без параметров (`/study`) — беседе всегда; прочие — старому.
-   * Параметр — недоверенный текст: сверяется целиком.
+   * Команда личного чата. Имя — без `@бот`, в нижнем регистре, как у
+   * `TelegramSignals` пакета. `/start` с любыми аргументами — беседе (ссылку
+   * разбирает она); зарезервированные — беседе, пока анкета не жива; команда
+   * точки без аргументов — беседе; прочие — старому.
    */
   private static commandOwner(
     text: string,
     path: string | undefined,
   ): UpdateOwner {
-    const [, name, args] = COMMAND.exec(text) ?? [];
-    if (name === 'link' || name === 'cancel') {
-      return UpdateRoutes.onBridge(path) ? 'openSchool' : 'legacy';
+    const [, rawName, args] = COMMAND.exec(text) ?? [];
+    const name = rawName?.toLowerCase();
+    if (name === undefined) return 'legacy';
+    if (name === 'start') return 'openSchool';
+    if (RESERVED_NAMES.has(name)) {
+      return path?.startsWith(QUESTIONNAIRE_PATH) ? 'legacy' : 'openSchool';
     }
-    if (
-      name !== undefined &&
-      COMMAND_NAMES.has(name) &&
-      (args ?? '').trim() === ''
-    ) {
-      return 'openSchool';
-    }
-    // `/start <один параметр>`: больше слов — не ссылка.
-    const param = name === 'start' ? args?.trim() : undefined;
-    if (param === undefined || param === '' || /\s/.test(param)) {
-      return 'legacy';
-    }
-    return LINK_CODE.test(param) || LINK_KEYS.has(param)
+    return COMMAND_NAMES.has(name) && (args ?? '').trim() === ''
       ? 'openSchool'
       : 'legacy';
   }

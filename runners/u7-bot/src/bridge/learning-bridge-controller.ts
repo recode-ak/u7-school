@@ -1,6 +1,5 @@
 import {
   GetStudentInStreamUcDef,
-  ListOwnStudentsUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -14,15 +13,10 @@ import { dispatchModuleUc } from '../core/dispatch-uc';
 import type { U7BotActor } from '../core/u7-bot-app-meta';
 import { U7BotController } from '../core/u7-bot-controller';
 import type { U7BotUiStory } from '../core/u7-bot-ui-story';
-import type { MenuButton } from '../core/u7-menu';
 import type { DialogResponse } from '../legacy-ui';
 import { ActiveStreamLookup } from './active-stream-lookup';
 import { STREAM_BRIDGE_ANCHOR } from './bridge.codes';
-import {
-  LEARNING_BRIDGE,
-  LEARNING_BRIDGE_ANCHOR,
-  LEARNING_BRIDGE_MENU_BUTTON,
-} from './bridge.const';
+import { LEARNING_BRIDGE, LEARNING_BRIDGE_ANCHOR } from './bridge.const';
 import type { Handoffs } from './handoffs';
 
 /** Id из кода прежней кнопки — недоверенная строка: адрес собирается только по схеме экрана. */
@@ -33,10 +27,8 @@ const UuidSchema = v.pipe(v.string(), v.uuid());
  * `learning:*` из прошлых сообщений учёбы ведёт на экран беседы — хаб учёбы,
  * хаб и прогресс записи, — а программа и карточка потока открываются
  * делегатом мосту `stream` по живой записи актора. Мост ничего не исполняет:
- * читает `listOwnStudents` (меню), `getActiveStudent` (программа, уход) и
- * `getStudentInStream` (прогресс: код несёт поток, а адрес общего экрана —
- * запись студента).
- * Кнопка меню «🎓 Моя учёба» несёт код прошлых сообщений меню. Сторис нет.
+ * читает `getActiveStudent` (программа, уход) и `getStudentInStream` (прогресс:
+ * код несёт поток, а адрес общего экрана — запись студента). Сторис нет.
  * @see runners/u7-bot/src/bridge/learning-bridge-controller.test.ts
  */
 export class LearningBridgeController extends U7BotController {
@@ -53,25 +45,6 @@ export class LearningBridgeController extends U7BotController {
 
   constructor(private readonly handoffs: Handoffs) {
     super();
-  }
-
-  /**
-   * Кнопка «🎓 Моя учёба» при любой своей записи — учится, окончил или ушёл;
-   * отказ `listOwnStudents` — бросок: меню скроет кнопку и запишет warn.
-   */
-  override async menuButtons(actor: U7BotActor): Promise<MenuButton[]> {
-    const res = await dispatchModuleUc(
-      StreamModuleDef,
-      ListOwnStudentsUcDef.command({}),
-      {
-        resolve: this.resolve,
-        caller: actor,
-        telegramId: actor.user.view().telegramId,
-        warn: this.activeStream.warnUc,
-      },
-    );
-    if (!res.ok) throw new Error(res.error.code);
-    return res.value.length === 0 ? [] : [LEARNING_BRIDGE_MENU_BUTTON];
   }
 
   override async handleCallback(

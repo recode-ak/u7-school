@@ -27,8 +27,9 @@ export const ExploreSchoolStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню.',
+      description: 'Человек открывает главное меню.',
       exits: [SchoolHubScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
   leads: (): readonly AnyStoryDef[] => [BrowseStreamsStoryDef],

@@ -14,8 +14,9 @@ export const WishModuleStoryDef = StoryDef.define({
   outcomes: {
     mainMenu: {
       label: 'В главное меню',
-      description: 'Человек вернулся в главное меню.',
+      description: 'Человек открывает главное меню.',
       exits: [ModuleWishScreenDef.exits.mainMenu],
+      after: 'home',
     },
   },
 });

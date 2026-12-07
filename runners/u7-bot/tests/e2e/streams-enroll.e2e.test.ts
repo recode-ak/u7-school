@@ -64,8 +64,6 @@ const LOCK_NOTE = 'Попробуй снова после';
 const LOCK_REASON = 'Слишком много неверных слов — запись закрыта на 15 минут.';
 const MENTOR_REFUSAL =
   'Вы ведёте этот поток — записаться в него студентом нельзя';
-const BUTTONS_ONLY =
-  'Сейчас я работаю с кнопками — сообщения не принимаются. Наберите /help — справка.';
 const INVITE_LINK = 'Приглашение на поток';
 const LINK_PREFIX = 'start=';
 
@@ -130,7 +128,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     await world.cleanup();
   });
 
-  test('1. поток без слова: «Записаться» карточки — экран записи с «Записаться»; ещё раз — «Вы записаны» с датой и кнопкой-ссылкой «Войти в группу» на ссылку школы (t.me потока в тексте нет), студент enrolled; «Главное меню» — меню старого механизма', async () => {
+  test('1. поток без слова: «Записаться» карточки — экран записи с «Записаться»; ещё раз — «Вы записаны» с датой и кнопкой-ссылкой «Войти в группу» на ссылку школы (t.me потока в тексте нет), студент enrolled; «Главное меню» — меню беседы', async () => {
     await openCard(guest, PLAIN_ROW);
     expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
 
@@ -162,11 +160,13 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     await guest.press(MAIN_MENU);
 
-    expect(guest.last().text).toContain('Главное меню');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
+    expect(guest.last().text).toContain(
+      'Здесь — школа, курсы и учёба. Выбери раздел.',
+    );
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
-  test('1а. «Вы записаны» → «🎓 Моя учёба»: хаб с новой записью (сторож цепочки выход → код → мост → хаб)', async () => {
+  test('1а. «Вы записаны» → «🎓 Моя учёба»: хаб с новой записью, заметка выхода «Открываю твою учёбу.»', async () => {
     await openCard(guest, PLAIN_ROW);
     await guest.press(ENROLL);
     await guest.press(ENROLL);
@@ -176,6 +176,9 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     expect(guest.last().text).toContain('Моя учёба');
     expect(guest.last().text).toContain(PLAIN_TITLE);
+    expect(
+      guest.lines().some((l) => l.text.includes('Открываю твою учёбу.')),
+    ).toBe(true);
   });
 
   test('2. поток со словом: экран просит слово; верное слово сообщением — «Вы записаны», студент в этом потоке', async () => {
@@ -426,23 +429,21 @@ describe('E2E: якорь текста — слово идёт беседе', ()
     expect(dialog?.input).toBeUndefined();
   });
 
-  test('8. на экране записи /start — приветствие старого механизма; слово после этого — «работаю с кнопками», запись не создана', async () => {
+  test('8. на экране записи /start — меню беседы; слово после этого — «Выбери вариант.», запись не создана', async () => {
     world = await BridgeWorld.create('streams-enroll-start-e2e');
     const guest = world.person(GUEST_TG);
     await openEnroll(guest, KEYED_ROW);
 
     await guest.say('/start');
 
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
+    expect(guest.last().text).toContain(
+      'Здесь — школа, курсы и учёба. Выбери раздел.',
+    );
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
 
     await guest.say(KEY);
 
-    await world.api.reached((journal) =>
-      journal.some(
-        (call) =>
-          call.method === 'sendMessage' && call.params.text === BUTTONS_ONLY,
-      ),
-    );
+    expect(guest.last().text).toBe('Выбери вариант.');
     expect(await studentOf(world, GUEST_TG)).toBeUndefined();
   });
 });

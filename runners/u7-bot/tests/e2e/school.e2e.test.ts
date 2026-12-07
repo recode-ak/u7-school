@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { BridgeWorld } from '../helpers/bridge-world';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-// Сквозной путь школы на боевой сборке моста: старое меню → хаб беседы →
-// отзывы → листание → каталог потоков беседы → хаб → главное меню. Экраны и ветки
+// Сквозной путь школы на боевой сборке моста: меню беседы → хаб →
+// отзывы → листание → каталог потоков беседы → хаб → главное меню беседы. Экраны и ветки
 // школы покрывают `runners/u7-bot/src/ui/open-school-bot-screens.test.ts` и снимки; здесь —
 // проводка домена и фикстур мира до экрана и переходы между механизмами.
 
@@ -70,9 +70,8 @@ describe('E2E: школа на мосте перехода', () => {
 
     await guest.say('/start');
     const menu = await guest.press('🏫 Школа');
-    expect(
-      guest.lines().find((l) => l.message_id === menu.message_id)?.keyboard,
-    ).toEqual([]);
+    // Беседа правит меню в хаб на месте: сообщение то же.
+    expect(guest.last().message_id).toBe(menu.message_id);
     expect(guest.last().text).toContain('U7 School');
 
     const hub = await guest.press('💬 Отзывы');
@@ -102,14 +101,12 @@ describe('E2E: школа на мосте перехода', () => {
     await guest.press('Назад');
     expect(guest.last().text).toContain('U7 School');
 
-    const lastHub = await guest.press('↩️ Главное меню');
-    const lastRetired = guest
-      .lines()
-      .find((l) => l.message_id === lastHub.message_id);
-    expect(lastRetired?.text.endsWith('Твой выбор: ↩️ Главное меню')).toBe(true);
-    expect(lastRetired?.keyboard).toEqual([]);
-    expect(guest.last().text).toContain('Главное меню');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('app/menu');
+    await guest.press('↩️ Главное меню');
+
+    expect(guest.last().text).toContain(
+      'Здесь — школа, курсы и учёба. Выбери раздел.',
+    );
+    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
   });
 
   test('хаб → Сообщество → Назад — возврат в хаб', async () => {
