@@ -31,7 +31,7 @@
 13а. ~~Трек «Дискуссионное и отложенное»~~ — журнал разобран 2026-12-05 ([deferred-features.md](./roadmap/deferred-features.md)): учёт учебного времени — трек `study-time` (2026-12-05), выкачен в 0.10.0 2026-12-06, [итог](./archive/study-time_20261205/summary.md); несколько курсов — после `mentor`
 14. ~~Смысл поля в `dmg-core`, показ — в `dmg-ui`~~ — трек `field-meaning` завершён 2026-12-06, [итог](./archive/field-meaning_20261206/summary.md); `dmg-core` `v0.13.0` (D-119, DOM-20), `dmg-ui` `v0.19.0` (D-UI-151)
 15. ~~Контроллер `mentor`~~ — трек `mentoring-dmg-ui` завершён и выкачен в `0.12.0` 2026-12-07, [итог](./archive/mentoring-dmg-ui_20261206/summary.md); модуль UI `mentoring` («🛠️ Менторинг»), прогресс студента — один экран; переход контроллеров закрыт
-15а. ~~Главное меню и `/start` на `dmg-ui`~~ — трек `main-menu-dmg-ui` начат 2026-12-07 в ветке `main-menu-dmg-ui` ([spec](./tracks/main-menu-dmg-ui_20261207/spec.md)); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
+15а. ~~Главное меню и `/start` на `dmg-ui`~~ — трек `main-menu-dmg-ui` выполнен 2026-12-07 в ветке `main-menu-dmg-ui` ([spec](./archive/main-menu-dmg-ui_20261207/spec.md), [итог](./archive/main-menu-dmg-ui_20261207/summary.md); слияние в `main` — Нурболат); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
 16. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
 17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`runners/u7-bot/src/legacy-ui`, D-OS-5) и перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
 
