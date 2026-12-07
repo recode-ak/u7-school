@@ -284,13 +284,13 @@ describe('мои потоки — страницы', () => {
 
 describe('мои потоки — переключатели фильтра', () => {
   test.each(FILTERS)(
-    'текущий фильтр %s отключён, три остальных доступны',
+    'текущий фильтр %s скрыт, три остальных доступны',
     async (current) => {
       const screen = await open(mixed().kit(), { filter: current });
 
       for (const name of FILTERS) {
         expect(actionOf(screen, name)?.availability.kind).toBe(
-          name === current ? 'disabled' : 'available',
+          name === current ? undefined : 'available',
         );
       }
     },
@@ -299,7 +299,7 @@ describe('мои потоки — переключатели фильтра', ()
   test('без фильтра в адресе текущий — «набор и идёт»', async () => {
     const screen = await open(mixed().kit());
 
-    expect(actionOf(screen, 'live')?.availability.kind).toBe('disabled');
+    expect(actionOf(screen, 'live')).toBeUndefined();
     expect(actionOf(screen, 'completed')?.availability.kind).toBe('available');
   });
 
@@ -336,7 +336,7 @@ describe('мои потоки — состояния и переходы', () =>
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
     expect(actionNames(screen)).not.toContain('open');
     expect(actionNames(screen)).toEqual(
-      expect.arrayContaining(['create', 'mainMenu', ...FILTERS]),
+      expect.arrayContaining(['create', 'mainMenu', 'completed', 'all']),
     );
   });
 

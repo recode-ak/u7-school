@@ -53,6 +53,11 @@ describe('LocalZone Asia/Oral — Уральск, UTC+5', () => {
     expect(zone.formatTime(at)).toBe('01:00 (UTC+5)');
   });
 
+  test('dayOf — местный календарный день `YYYY-MM-DD`: 18:59Z ещё 05.09, 19:00Z уже 06.09', () => {
+    expect(zone.dayOf(utc('2026-09-05T18:59:00.000Z'))).toBe('2026-09-05');
+    expect(zone.dayOf(utc('2026-09-05T19:00:00.000Z'))).toBe('2026-09-06');
+  });
+
   test('formatDate/formatTime дополняют нулями', () => {
     const at = utc('2026-01-02T00:05:00.000Z');
     expect(zone.formatDate(at)).toBe('02.01.2026');

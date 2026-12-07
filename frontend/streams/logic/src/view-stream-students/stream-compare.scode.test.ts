@@ -187,22 +187,18 @@ describe('сравнение — сортировки', () => {
     );
   });
 
-  test('текущая сортировка отключена, прочие доступны; без sort в адресе текущая — «по состоянию»', async () => {
+  test('текущая сортировка скрыта, прочие доступны; без sort в адресе текущая — «по состоянию»', async () => {
     const byDefault = await open(shuffled().kit());
     const byProgress = await open(shuffled().kit(), { sort: 'progress' });
 
-    expect(actionOf(byDefault, 'sortStanding')?.availability.kind).toBe(
-      'disabled',
-    );
+    expect(actionOf(byDefault, 'sortStanding')).toBeUndefined();
     expect(actionOf(byDefault, 'sortProgress')?.availability.kind).toBe(
       'available',
     );
     expect(actionOf(byDefault, 'sortActivity')?.availability.kind).toBe(
       'available',
     );
-    expect(actionOf(byProgress, 'sortProgress')?.availability.kind).toBe(
-      'disabled',
-    );
+    expect(actionOf(byProgress, 'sortProgress')).toBeUndefined();
     expect(actionOf(byProgress, 'sortStanding')?.availability.kind).toBe(
       'available',
     );

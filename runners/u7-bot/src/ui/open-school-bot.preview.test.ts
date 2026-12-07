@@ -482,7 +482,10 @@ describe('снимки примеров «Мои потоки», «Итог» и
       StudentOutcomeScreenDef,
       ['studying', 'completed', 'enrolled', 'left', 'noName', 'viewer'],
     ],
-    [StudentHistoryScreenDef, ['full', 'paged', 'removed', 'noName', 'empty']],
+    [
+      StudentHistoryScreenDef,
+      ['full', 'paged', 'removed', 'noName', 'empty', 'day', 'longDay', 'week'],
+    ],
   ];
   for (const [def, examples] of cases) {
     for (const example of examples) {

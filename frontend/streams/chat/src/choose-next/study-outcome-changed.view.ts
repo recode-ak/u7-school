@@ -1,14 +1,41 @@
 import { StudyOutcomeChangedNotificationDef } from '@u7-scl/ui';
+import type { NotificationDataOf } from 'dmg-ui';
 import { NotificationPresenter } from 'dmg-ui/chat-ui';
 import { OutcomeWords } from './outcome-words';
 
+type ModuleOutcome = NotificationDataOf<
+  typeof StudyOutcomeChangedNotificationDef
+>['outcome'];
+
 /**
- * «🎓 Итог по модулю изменён» студенту: название потока и новый итог теми же
- * словами, что в первом сообщении об итоге. Кнопка «🤔 Что дальше?» — ссылка
- * кода, не текст.
+ * Что новый итог значит для студента и что можно сделать. О следующем модуле
+ * не говорим: у последнего модуля курса его нет, а «Что дальше?» знает это сам.
+ */
+const MEANING: Readonly<Record<ModuleOutcome, string>> = {
+  advanced:
+    'Модуль засчитан. Что делать дальше, реши кнопкой «🤔 Что дальше?».',
+  not_advanced:
+    'Модуль закрыт, но материал стоит закрепить. Повторить модуль можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».',
+  unfinished:
+    'Модуль не засчитан. Пройти его заново можно кнопкой «🤔 Что дальше?»: выбери «Хочу повторить».',
+};
+
+/** Куда идти, если итог непонятен или кажется неверным. */
+const QUESTIONS = 'Если есть вопросы по итогу — напиши ментору потока.';
+
+/**
+ * «🎓 Итог по модулю изменён» студенту: каким итог был и каким стал — теми же
+ * словами, что в первом сообщении об итоге, — что новый итог значит и куда
+ * идти с вопросом (docs/ux.md § 4). Кнопка «🤔 Что дальше?» — ссылка кода, не
+ * текст.
  */
 export const StudyOutcomeChangedView = NotificationPresenter.for(
   StudyOutcomeChangedNotificationDef,
-  ({ streamTitle, outcome }) =>
-    `🎓 Итог по модулю в потоке «${streamTitle}» изменён: ${OutcomeWords.of(outcome)}.`,
+  ({ streamTitle, outcome, previousOutcome }) =>
+    [
+      StudyOutcomeChangedNotificationDef.label,
+      `Ментор пересмотрел итог модуля в потоке «${streamTitle}»: было — «${OutcomeWords.of(previousOutcome)}», теперь — «${OutcomeWords.of(outcome)}».`,
+      MEANING[outcome],
+      QUESTIONS,
+    ].join('\n\n'),
 );

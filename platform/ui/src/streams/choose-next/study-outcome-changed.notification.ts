@@ -9,64 +9,78 @@ import {
 } from '../shared/stream-topic-data';
 import { StreamNextScreenDef } from './stream-next.screen';
 
+/** Итог по модулю: значения события `outcomeChanged`. */
+const outcomeField = (about: string) =>
+  F.picklist(['advanced', 'not_advanced', 'unfinished'], about);
+
 /**
- * Итог по модулю пересмотрен: студенту сообщают новый итог. Событие — смена
- * уже поставленного итога (`outcomeChanged`): первая постановка и повтор того
- * же итога событий не дают. Текст называет только новый итог; ссылка, как у
- * первого сообщения об итоге, ведёт в «Что дальше?» потока из события.
+ * Итог по модулю пересмотрен: студенту сообщают, каким итог был и каким стал,
+ * что новый итог для него значит и что можно сделать. Событие — смена уже
+ * поставленного итога (`outcomeChanged`): первая постановка и повтор того же
+ * итога событий не дают. Ссылка, как у первого сообщения об итоге, ведёт в
+ * «Что дальше?» потока из события.
  */
 export const StudyOutcomeChangedNotificationDef = NotificationDef.define({
   name: 'studyOutcomeChanged',
   label: '🎓 Итог по модулю изменён',
   description:
-    'Студенту сообщают, что ментор изменил итог по модулю, и называют новый итог; из сообщения можно перейти в «Что дальше?».',
+    'Студенту сообщают, что ментор пересмотрел итог по модулю: каким итог был и каким стал, что новый итог значит и что можно сделать; из сообщения можно перейти в «Что дальше?».',
   event: StudentEvents.outcomeChanged,
   recipients: { from: 'payload', fields: ['userId'] },
   reads: [GetStreamUcDef],
   data: v.object({
     streamTitle: StreamTitle,
-    outcome: F.picklist(
-      ['advanced', 'not_advanced', 'unfinished'],
-      'Новый итог по модулю на момент события',
-    ),
+    outcome: outcomeField('Новый итог по модулю на момент события'),
+    previousOutcome: outcomeField('Прежний итог по модулю, до пересмотра'),
   }),
   links: () => [StreamNextScreenDef],
   examples: {
     advanced: {
       label: 'Теперь пройден',
-      description: 'Итог изменён на «пройден».',
+      description: 'Итог изменён с «пройден, но не освоен» на «пройден».',
       data: {
         streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
         outcome: 'advanced',
+        previousOutcome: 'not_advanced',
       },
     },
     notAdvanced: {
       label: 'Теперь пройден, но не освоен',
-      description: 'Итог изменён на «пройден, но не освоен».',
+      description: 'Итог изменён с «пройден» на «пройден, но не освоен».',
       data: {
         streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
         outcome: 'not_advanced',
+        previousOutcome: 'advanced',
       },
     },
     unfinished: {
       label: 'Теперь не пройден',
-      description: 'Итог изменён на «не пройден».',
+      description: 'Итог изменён с «пройден» на «не пройден».',
       data: {
         streamTitle: STREAM_TOPIC_EXAMPLE.streamTitle,
         outcome: 'unfinished',
+        previousOutcome: 'advanced',
       },
     },
     long: {
       label: 'Длинное название',
       description:
         'Длинное название потока — проверка лимита сообщения мессенджера.',
-      data: { streamTitle: LONG_STREAM_TITLE, outcome: 'not_advanced' },
+      data: {
+        streamTitle: LONG_STREAM_TITLE,
+        outcome: 'not_advanced',
+        previousOutcome: 'unfinished',
+      },
     },
     markdown: {
       label: 'Спецсимволы MarkdownV2',
       description:
         'Название потока со спецсимволами MarkdownV2 — экранирование.',
-      data: { streamTitle: MARKDOWN_STREAM_TITLE, outcome: 'unfinished' },
+      data: {
+        streamTitle: MARKDOWN_STREAM_TITLE,
+        outcome: 'unfinished',
+        previousOutcome: 'not_advanced',
+      },
     },
   },
 });

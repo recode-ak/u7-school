@@ -94,6 +94,12 @@ export class LocalZone {
     return `${p.hour}:${p.minute} (${this.offsetLabel(at)})`;
   }
 
+  /** Местный календарный день `YYYY-MM-DD`: ключ группировки по дням. */
+  dayOf(at: Timestamp): string {
+    const p = this.local(at);
+    return `${p.year}-${p.month}-${p.day}`;
+  }
+
   /** `YYYY-MM-DDTHH:mm` без подписи — формат ввода, обратный `parseLocal`. */
   formatInput(at: Timestamp): string {
     const p = this.local(at);
