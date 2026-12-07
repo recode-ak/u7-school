@@ -49,7 +49,8 @@ export const ABANDON_AFTER_HOURS = 9;
 export const INVITE_AFTER_IDLE_MS = INVITE_AFTER_HOURS * HOUR_MS;
 export const WARN_AFTER_IDLE_MS = WARN_AFTER_HOURS * HOUR_MS;
 export const ABANDON_AFTER_IDLE_MS = ABANDON_AFTER_HOURS * HOUR_MS;
-export const INTERVAL_MS = INVITE_AFTER_IDLE_MS;
+/** Шаг обхода простоя — 5 минут: точность ступеней, не сама ступень. */
+export const INTERVAL_MS = 5 * 60 * 1000;
 
 const {
   NOT_ACTIVE,
