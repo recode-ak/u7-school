@@ -1,8 +1,0 @@
-{
-  "track_id": "questionnaire-redesign_20261207",
-  "type": "feature",
-  "status": "in_progress",
-  "created_at": "2026-12-07T09:56:14Z",
-  "updated_at": "2026-12-07T10:30:00Z",
-  "description": "Анкета заново (п. 16 очереди): домен (одна команда «ответить», без черновика; Лайкерт переносится), модуль UI questionnaire на dmg-ui, одно сообщение после «Хочу», снятие legacy-ui и моста; долг C-DEBT-58, 41, 45, 70, T-DEBT-17, 19. Ветка questionnaire-redesign, рабочая копия ../u7-school-questionnaire"
-}
