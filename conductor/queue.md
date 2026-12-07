@@ -1,6 +1,6 @@
 # Очередь треков
 
-**Разрешение: нет** (трек п. 15а — «запусти новый агент в другом окне tmux, пусть начнет работу над след треком в другой ветке», Нурболат, herald, 2026-12-07; ветка `main-menu-dmg-ui`, на следующие треки не распространяется)
+**Разрешение: нет** (трек п. 16 — «в другой сессии параллельно работать над текущим треком» в ветке, отличной от `main`, пока в `main` идут ручная проверка и выкатка меню, Нурболат, терминал, 2026-12-07; ветка `questionnaire-redesign`, рабочая копия `../u7-school-questionnaire`; на следующие треки не распространяется)
 
 > Агент ставит «да — <дата>, <указание Нурболата дословно>» только по явному указанию
 > («ухожу спать, делай следующие треки»); снимает («нет»), когда очередь кончилась
@@ -32,8 +32,8 @@
 14. ~~Смысл поля в `dmg-core`, показ — в `dmg-ui`~~ — трек `field-meaning` завершён 2026-12-06, [итог](./archive/field-meaning_20261206/summary.md); `dmg-core` `v0.13.0` (D-119, DOM-20), `dmg-ui` `v0.19.0` (D-UI-151)
 15. ~~Контроллер `mentor`~~ — трек `mentoring-dmg-ui` завершён и выкачен в `0.12.0` 2026-12-07, [итог](./archive/mentoring-dmg-ui_20261206/summary.md); модуль UI `mentoring` («🛠️ Менторинг»), прогресс студента — один экран; переход контроллеров закрыт
 15а. ~~Главное меню и `/start` на `dmg-ui`~~ — трек `main-menu-dmg-ui` выполнен 2026-12-07 в ветке `main-menu-dmg-ui` ([spec](./archive/main-menu-dmg-ui_20261207/spec.md), [итог](./archive/main-menu-dmg-ui_20261207/summary.md); слияние в `main` — Нурболат); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
-16. Анкета заново — [roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)
-17. `dmg-core`: генерация документации из графа — **другой репо**; затем удаление старого механизма UI (`runners/u7-bot/src/legacy-ui`, D-OS-5) и перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
+16. Анкета заново — трек `questionnaire-redesign_20261207` в работе с 2026-12-07 в ветке `questionnaire-redesign` ([spec](./tracks/questionnaire-redesign_20261207/spec.md), [plan](./tracks/questionnaire-redesign_20261207/plan.md), [заготовка](./roadmap/questionnaire-redesign.md)); снимает и старый механизм UI с мостом (Р-1 spec)
+17. `dmg-core`: генерация документации из графа — **другой репо**; затем перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
 
 ## Правила
 

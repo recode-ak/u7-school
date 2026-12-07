@@ -25,8 +25,8 @@
 
 ---
 
-- [?] **Кандидат: анкета заново — домен, UC, UI, миграция данных; после вехи `school`**
-*Заготовка: [./roadmap/questionnaire-redesign.md](./roadmap/questionnaire-redesign.md)*
+- [~] **Track: Анкета заново — домен (одна команда «ответить»), модуль UI `questionnaire` на `dmg-ui`, одно сообщение после «Хочу», снятие `legacy-ui` и моста; ветка `questionnaire-redesign`**
+*Link: [./tracks/questionnaire-redesign_20261207/](./tracks/questionnaire-redesign_20261207/)*
 
 ---
 
