@@ -16,7 +16,7 @@
 
 ## Фаза 1: `dmg-core` — порт раздела, общий рендер, `docs gen`
 
-- [ ] Task: Базовая линия — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека) и в `dmg-core`; числа — в `summary.md`
+- [~] Task: Базовая линия — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека) и в `dmg-core`; числа — в `summary.md`
 - [ ] Task: Ветка `docs-from-graph` в `dmg-core` от `v0.14.0`
 - [ ] Task: Замер графа u7-school (В-7) и бриф среза — `dmg-tech-lead`
     - [ ] собрать граф (`bun run graph`), посчитать узлы по видам и модулям, решить «страница на UC или таблица на модуль» порогом; список видов для L1
