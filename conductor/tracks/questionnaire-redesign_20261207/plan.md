@@ -1,13 +1,13 @@
 # План: `questionnaire-redesign_20261207` — анкета заново на `dmg-ui`
 
-> Черновик фаз — `dmg-tech-lead` (Sonnet, 2026-12-07), сборка и приёмка — Opus, 2026-12-07. Основа — spec, [recon.md](./recon.md), [ux.md](./ux.md) по коду ветки `main-menu-dmg-ui` (после Ф6 меню, `5857ef6`). **Болванка:** трек не зарегистрирован; старт — Ф1, задача «Сверка и регистрация».
+> Черновик фаз — `dmg-tech-lead` (Sonnet, 2026-12-07), сборка и приёмка — Opus, 2026-12-07. Основа — spec, [recon.md](./recon.md), [ux.md](./ux.md) по коду ветки `main-menu-dmg-ui` (после Ф6 меню, `5857ef6`). **Болванка:** трек не зарегистрирован; старт — Ф1, задача «Сверка и регистрация»; что держит — [spec](./spec.md), «Что держит трек» (кратко: слияние `main-menu-dmg-ui` в `main`; ручная проверка и выкатка меню не держат; перед брифом Ф4 — влить `main`).
 
 [Spec](./spec.md), [заготовка](../../roadmap/questionnaire-redesign.md). Процесс — [workflow.md](../../workflow.md), роли — [agents.md](../../architecture/agents.md), режимы — [phase-modes.md](../../architecture/phase-modes.md), токены — [token-economy.md](../../architecture/token-economy.md), DeepSeek — [deepseek.md](../../architecture/deepseek.md), перевод контроллера — [ui/controller-to-dmg-ui.md](../../architecture/ui/controller-to-dmg-ui.md). Образец — `main-menu-dmg-ui` (spec и итог в `archive/` после его закрытия). Гейт фазы — `bun run check` (с `arch:check`, `dmg:check`), `bun run graph` без нарушений. Коммиты — только файлы трека, явными путями, ветка трека от `main`, без push. Пакеты — `dmg-core` `v0.13.0`, `dmg-ui` `v0.19.0` (сверить в Ф1); правка пакета — только по выводу спайка ([platform-edit.md](../../architecture/platform-edit.md)). Живые данные не трогаем; любое действие с `data/` — вопрос Нурболату без таймаута и `bun run backup` перед ним.
 
 ## Модели и усилие
 
 - **Бриф — Sonnet** (`dmg-tech-lead`), **приёмка брифа — Opus**. **Red — Sonnet** (`dmg-test-designer`).
-- **Домен — Sonnet** (`dmg-domain-author`); удаление старого контракта и Лайкерта — flash по точному списку брифа. **UI — Sonnet** (`dmg-ui-author`). **Flash** — механика: удаление, перенос тестов, примеры и снимки по готовым экранам.
+- **Домен — Sonnet** (`dmg-domain-author`); удаление старого контракта — flash по точному списку брифа. **UI — Sonnet** (`dmg-ui-author`). **Flash** — механика: удаление, перенос тестов, примеры и снимки по готовым экранам.
 - **Ревью фазы — Opus.** Два красных круга flash по одной причине — шаг на Sonnet; по разным — разбор оркестратора.
 - После каждого автора — `scripts/agent-gate.ts`, `git diff --numstat`, grep-критерии брифа; перед коммитом — полный `bun run check`; расход — «Пилот ролей» `summary.md`.
 
@@ -26,7 +26,7 @@
 ## Риски
 
 - **Форма «Вопроса» (Р-11, `ux.md` § 6):** поля `ScreenDef` статичны, а вид вопроса — данные пула. Нужны одиночный выбор одним нажатием, ввод сразу без шага «✍️ Ответить», стабильность «из N» при условных вопросах. Возможна правка `dmg-ui` или временная цена в `debt.md` пакета; решает спайк Ф1.
-- **Зелёный гейт между Ф2 и Ф4:** старые сторис анкеты живут до Ф4 и зовут `handleAction`, `getCurrent`, `startByInvite`, `declineInvite`. Поэтому Ф2 только добавляет новый контракт, а старый удаляется в Ф4 вместе со сторис (решение оркестратора при сборке плана).
+- **Зелёный гейт между Ф2 и Ф4:** старые сторис анкеты живут до Ф4 и зовут `handleAction`, `getCurrent`. Поэтому Ф2 только добавляет новый контракт, а старый удаляется в Ф4 вместе со сторис (решение оркестратора при сборке плана).
 - **Версия экрана и повтор нажатия:** замена `stale_answer`. Если `VERSION_CONFLICT` пакета не покрывает «ответ на закрытый вопрос», защита ложится на `answer` (код вопроса в команде). Критерий 3 spec.
 - **Снятие моста затрагивает все апдейты** (`UpdateRoutes`, `ChatQueues`, события групп сообщества и студентов, `TelegramGuests`, `/start@бот`, `/persona`, `/log_level`, `hold`). Тесты частично живут на мосте (`*-bridge.e2e`, `bridge-world`, `test-bot-transport`) — судьба по TST-08 в брифе Ф5; ручная проверка на стенде (release-check).
 - **Данные:** чтение старых записей `data/questionnaires` без миграции (Р-9) — тестом на фикстуре; перезапись при первой записи агрегата. `data/bot/*` — Р-8, вопрос без таймаута.
@@ -50,8 +50,8 @@
 
 ## Фаза 2: Домен анкеты — новый контракт (ФР-1, ФР-2, Р-5, Р-9)
 
-- [ ] Task: Бриф Ф2 (`dmg-tech-lead`) — команда `answer` (код вопроса, коды или текст; проверка `engine.buildValidationSchema`; одна ошибка ответа; повтор на закрытый вопрос не пишется); `view()` — текущий вопрос, N из M, статус, `inviteText`, `completionText`, `cancelWarning`; ответы без черновика в агрегате; `createCourseWish` возвращает id анкеты (Р-5); Job без фильтра `kinds`; старый контракт (`handleAction`, `getCurrent`, Лайкерт) **не удаляется** — его снимает Ф4; перечень тестов — «что защищал → где покрыто» (тесты состава модуля); приёмка — Opus. **Критерий:** бриф принят, перечень тестов вне модуля составлен
-- [ ] Task: Red (`dmg-test-designer`) — `answer` по видам (одиночный, множественный, текст; недопустимый код; повтор на закрытый вопрос; чужая анкета; закрытая анкета), `view()` по состояниям, чтение старой записи с `draftAnswers` и `kind` (Р-9), `createCourseWish` возвращает id, Job 3/6/9 ч. **Критерий:** red падают по существу
+- [ ] Task: Бриф Ф2 (`dmg-tech-lead`) — команда `answer` (код вопроса, коды или текст; проверка `engine.buildValidationSchema`; одна ошибка ответа; повтор на закрытый вопрос не пишется); `view()` — текущий вопрос, N из M, статус, `inviteText`, `completionText`, `cancelWarning`; ответы без черновика в агрегате; `createCourseWish` возвращает id анкеты (Р-5); Лайкерт на новом контракте (Р-2): `answer` и `view()` для `kind: likert`, `sendLikertInvite`/`startByInvite`/`declineInvite`, `invited` и баллы остаются; Job — по видам, как сейчас; старый контракт (`handleAction`, `getCurrent`) **не удаляется** — его снимает Ф4; перечень тестов — «что защищал → где покрыто» (тесты состава модуля); приёмка — Opus. **Критерий:** бриф принят, перечень тестов вне модуля составлен
+- [ ] Task: Red (`dmg-test-designer`) — `answer` по видам (одиночный, множественный, текст; недопустимый код; повтор на закрытый вопрос; чужая анкета; закрытая анкета), `view()` по состояниям, чтение старой записи с `draftAnswers` и `kind` (Р-9), `createCourseWish` возвращает id, Job 3/6/9 ч, Лайкерт: приглашение → `startByInvite` → ответы шкалой через `answer` → баллы, `declineInvite`. **Критерий:** red падают по существу
 - [ ] Task: Реализация (`dmg-domain-author` Sonnet). **Критерий:** red зелёные; старые сторис работают; тесты состава модуля обновлены; `bun run check` зелёный
 - [ ] Task: `dmg-data-keeper` — чтение старых записей `data/questionnaires` (по схеме и фикстурам, живые данные не читать), события `started`/`completed`/`abandoned` для `wish`, ER `confirm-wish`/`abandon-wish`. **Критерий:** вердикт записан
 - [ ] Task: Ревью (Opus `high`); гейт. **Критерий:** замечаний «блокирует» нет
@@ -61,8 +61,8 @@
 
 ## Фаза 3: Модуль UI `questionnaire` (ФР-3, Р-6, Р-10, Р-11)
 
-- [ ] Task: Бриф Ф3 (`dmg-tech-lead`) — `gen ui-module questionnaire` (D-OS-7), сторис «Заполнение анкеты», экраны «Приглашение» и «Вопрос» по форме из спайка, исходы «Завершена», «Прервана», «Передумал» → `courseWish`, подтверждения как свойство действий, `NotificationDef` простоя (3/6/9 ч, ссылки, без «Прервать», тексты на «ты», курс и число оставшихся вопросов), примеры и снимки по видам вопроса, связь с `courses`; приёмка — Opus. **Критерий:** бриф принят
-- [ ] Task: Red (`dmg-test-designer`) — сценарии экранов по видам вопроса, исходы, `/cancel` остаётся на «Вопросе», уведомления (тексты, ссылки, отсутствие «Прервать»), снимки превью. **Критерий:** red падают по существу
+- [ ] Task: Бриф Ф3 (`dmg-tech-lead`) — `gen ui-module questionnaire` (D-OS-7), сторис «Заполнение анкеты», экраны «Приглашение» и «Вопрос» по форме из спайка, исходы «Завершена», «Прервана», «Передумал» → `courseWish`, подтверждения как свойство действий, `NotificationDef` простоя (3/6/9 ч, ссылки, без «Прервать», тексты на «ты», курс и число оставшихся вопросов), ветка Лайкерта (Р-2: уведомление `invited` со ссылкой, «Начать», пояснение, «Пропустить» с подтверждением, исход «Пропущена», шкала `fieldLayout('row')`), примеры и снимки по видам вопроса и по Лайкерту, связь с `courses`; приёмка — Opus. **Критерий:** бриф принят
+- [ ] Task: Red (`dmg-test-designer`) — сценарии экранов по видам вопроса и по Лайкерту, исходы, `/cancel` остаётся на «Вопросе», уведомления (тексты, ссылки, отсутствие «Прервать»), снимки превью. **Критерий:** red падают по существу
 - [ ] Task: Реализация — каркас и примеры (flash), экраны и уведомления (Sonnet, `dmg-ui-author`); при пробеле пакета — правка `dmg-ui` по `platform-edit.md`. **Критерий:** red зелёные, граф без нарушений
 - [ ] Task: Ревью (Opus `high`); гейт. **Критерий:** замечаний «блокирует» нет
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: Модуль UI questionnaire' (Protocol in workflow.md)
@@ -71,9 +71,9 @@
 
 ## Фаза 4: Переключение входа и вычистка старого контракта (ФР-1, ФР-4, ФР-6, Р-2, Р-3, Р-5)
 
-- [ ] Task: Бриф Ф4 (`dmg-tech-lead`) — `courseWish`: «Хочу» → «Приглашение» по id, «Продолжить анкету» → «Вопрос» (чтение `getQuestionnairesByUser` с `ownerInfo` `wish`); снятие выхода `courseWish.questionnaire` из `LEGACY_EXIT_CODES`, `Routes.questionnaire`, `QUESTIONNAIRE_PATH` в `UpdateRoutes`, старых сторис (`controllers/questionnaire/`, `ui-spec.md`), уведомления по `started`; вычистка домена: `handleAction` и виды ответа фронта, `draftAnswers`, `toggleDraftAnswer`, `getCurrent`, `questionnaire-screen.ts`, Лайкерт целиком (`sendLikertInvite`, `startByInvite`, `declineInvite`, `invited`, `Ar.start`/`decline`, `createLikert`, `likert/*`, вариант `kind`); пулы `inviteText`, `cancelWarning` (Р-6); e2e анкеты на беседе (`questionnaire-ux`, `questionnaire-events`, `wish-questionnaire`) и тесты Лайкерта — по TST-08; приёмка — Opus. **Критерий:** бриф принят
+- [ ] Task: Бриф Ф4 (`dmg-tech-lead`) — `courseWish`: «Хочу» → «Приглашение» по id, «Продолжить анкету» → «Вопрос» (чтение `getQuestionnairesByUser` с `ownerInfo` `wish`); снятие выхода `courseWish.questionnaire` из `LEGACY_EXIT_CODES`, `Routes.questionnaire`, `QUESTIONNAIRE_PATH` в `UpdateRoutes`, старых сторис (`controllers/questionnaire/`, `ui-spec.md`), уведомления по `started`; вычистка домена: `handleAction` и виды ответа фронта, `draftAnswers`, `toggleDraftAnswer`, `getCurrent`, `questionnaire-screen.ts`; Лайкерт не удаляется (Р-2); пулы `inviteText`, `cancelWarning` (Р-6); e2e анкеты на беседе (`questionnaire-ux`, `questionnaire-events`, `wish-questionnaire`) и тесты Лайкерта на старом контракте — перенос на `answer`/`view()` по TST-08; приёмка — Opus. **Критерий:** бриф принят
 - [ ] Task: Red (`dmg-test-designer`) — e2e: «Хочу» → одно сообщение «Приглашение»; «Я передумал» закрывает анкету и желание, «Хочу» снова доступно; три вида вопроса и завершение закрепляют желание; продолжение из `pending`; `/start` посреди анкеты → меню, возврат → продолжить ввод. **Критерий:** red падают по существу
-- [ ] Task: Реализация (Sonnet); удаление старых сторис, старого контракта и Лайкерта, тексты пулов — flash по списку брифа. **Критерий:** red зелёные; `LEGACY_EXIT_CODES` пуст; `controllers/questionnaire` и `QUESTIONNAIRE_PATH` удалены; `grep -rnE "handleAction|getCurrent|draftAnswers|toggleDraftAnswer|[Ll]ikert|NEXT_BUTTON_PREFIX" platform/domain/src/questionnaire backend/questionnaire/src` пуст
+- [ ] Task: Реализация (Sonnet); удаление старых сторис и старого контракта, тексты пулов — flash по списку брифа. **Критерий:** red зелёные; `LEGACY_EXIT_CODES` пуст; `controllers/questionnaire` и `QUESTIONNAIRE_PATH` удалены; `grep -rnE "handleAction|getCurrent|draftAnswers|toggleDraftAnswer|NEXT_BUTTON_PREFIX" platform/domain/src/questionnaire backend/questionnaire/src` пуст
 - [ ] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: Переключение входа' (Protocol in workflow.md)
 
@@ -122,7 +122,7 @@
 | 2. Три вида вопроса отвечаются на беседе, одиночный — одним нажатием | Ф1 (форма), Ф3 (экраны), Ф4 (e2e) |
 | 3. Ответ на закрытый вопрос не пишется второй раз | Ф2 (тест команды), Ф4 (e2e), Ф5 (аудит) |
 | 4. Напоминания 3/6/9 ч со ссылками, без «Прервать» | Ф2 (Job), Ф3 (уведомления) |
-| 5. В домене нет `handleAction`, `getCurrent`, `draftAnswers`, Лайкерта; старые записи читаются | Ф2 (чтение), Ф4 (вычистка) |
+| 5. В домене нет `handleAction`, `getCurrent`, `draftAnswers`; старые записи читаются; Лайкерт на новом контракте | Ф2 (чтение, Лайкерт в домене), Ф3 (экраны Лайкерта), Ф4 (вычистка) |
 | 6. `grep` по снятым именам пуст, каталоги удалены | Ф4 (`controllers/questionnaire`), Ф5 (остальное) |
 | 7. Старая кнопка → «Кнопка устарела» и меню; гость, группы, `/start@бот`, `/persona`, `/log_level` | Ф5 |
 | 8. `arch:check` падает на снятом пути | Ф6 |
