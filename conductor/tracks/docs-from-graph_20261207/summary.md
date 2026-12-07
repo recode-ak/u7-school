@@ -19,8 +19,17 @@
 - Ф1 red — `dmg-test-designer`, Sonnet high: 37 вызовов, ≈174k токенов, 9,5 мин; 12 файлов, 14 сценариев брифа, причина красного верная.
 - Ф1 green — автор `general-purpose`, Opus: 65 вызовов, ≈235k токенов, 13,5 мин; гейт с первого круга (кроме записи D-121), 2 правки тестов — явные ошибки (число ошибок `todo`, приведение типа).
 - Ф1 документы — автор `general-purpose`, Sonnet: 32 вызова, ≈109k, 3 мин; аудит `documentarian`: 15 вызовов, ≈86k, 1,7 мин — 0 error, 4 warning, 7 note, все закрыты оркестратором.
+- Ф1 ревью — `dmg-reviewer`, Opus: 32 вызова, ≈166k, 7,5 мин — 0 error, 6 warning, 12 note; правки — тот же автор Opus (`SendMessage`): 21 вызов, 4,5 мин, один круг.
 
 ## Удалённые тесты
+
+| Тест (`dmg-core`) | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+| `src/graph/docs/project-names.test.ts` | нет `u7`/`open-school` в файлах среза (НФР-2) | разовая проверка приёмки: grep оркестратора на Ф1 (0 совпадений); понятие трека не держим в тестах пакета |
+| `src/graph/domain/domain-provider.docs.test.ts` (3 теста) | раскладка видов домена, валидность объявления | `EXPECTED_PATHS` в `state-docs.test.ts`; строки ER/job/правил и каталоги — `docs-catalog.test.ts`; валидность — `DocsLayout` на каждом рендере |
+| `app-loader.test.ts`, «нет файла» | префикс `docs gen:` | `main-docs-gen.test.ts` «файла приложения нет» (+ код 1, без стека) |
+| `state-docs.edges.test.ts`, «внешний конец без ссылки», «ссылка на строку» | `link` вне графа и на строку | `state-docs.section.test.ts` — контракт `context.link` |
+| `src/testing/example/screen-docs.test.ts` (сверка литерала) | объявление `ScreenProvider.docs()` | заменён рендером `StateDocs` с `ScreenProvider` |
 
 ## Решения без ответа (Автопилот)
 
