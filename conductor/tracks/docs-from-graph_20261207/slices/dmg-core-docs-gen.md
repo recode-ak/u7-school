@@ -314,3 +314,89 @@ MAN-01, MAN-02 (пометка без описания); DOC-01 (вид «ген
 ## Отчёт dmg-tech-lead
 
 Статус: готово (черновик брифа среза Ф1; файлы не правил, git в обоих репо чист, `data/` не трогал)
+
+## Отчёт dmg-test-designer (red)
+
+Статус: готово. Red-тесты среза Ф1 написаны, прод-код не тронут, ничего не закоммичено.
+
+Репо: `/home/nur/dev/tools/dmg/dmg-core`, ветка `docs-from-graph`.
+
+**Проверки**
+- `bun test` по пакету: 2874 pass. 29 fail и 6 «Cannot find module» — это только мои новые тесты, существующие зелёные (`main-graph`, `main-docs`, `kind-switch` в их числе).
+- `bunx biome check` по моим файлам: чисто.
+- `bunx tsc --noEmit`: остаются только ошибки «нет модуля/свойства `docs`» от ненаписанной реализации и следующие из них неявные `any`.
+- Фикстуру проверил на живом `AppGraph`: граф собирается (52 узла, 59 рёбер), обратный порядок вклада даёт тот же граф.
+
+**Файлы** (всё в `dmg-core`)
+- `src/graph/docs/docs.fixture.ts`
+- `src/graph/docs/docs.test-kit.ts`
+- `src/graph/docs/state-docs.test.ts`
+- `src/graph/docs/state-docs.section.test.ts`
+- `src/graph/docs/state-docs.edges.test.ts`
+- `src/graph/docs/state-docs.props.test.ts`
+- `src/graph/docs/docs-catalog.test.ts`
+- `src/graph/docs/project-names.test.ts`
+- `src/graph/domain/domain-provider.docs.test.ts`
+- `src/testing/example/screen-docs.test.ts` (рядом с `screen.test.ts`, не в каталоге слоя `screen/`)
+- `src/cli/app-loader.test.ts`
+- `src/cli/main-docs-gen.test.ts`
+
+Фикстура: учебный домен `ExampleAppDef` плюс два нейтральных поставщика.
+- Поставщик `shop` (магазин, товар) с портом `docs()`:
+  - `tag` — строка;
+  - `item` — страница с разделом;
+  - `dept` и `order` без объявления, `order` несёт схему, блок JSON и скаляры;
+  - объявления идут в порядке `tag`, `item` — против алфавита, чтобы проверить порядок секций.
+- Поставщик `annex` без порта `docs`.
+
+**Сценарии → тесты и статус**
+
+Все ниже красные, причина — нет `./state-docs`, `./docs-gen-error`, `./app-loader`, `GraphDocsKind`, `docs()` и ветки `docs gen`.
+
+| № брифа | Сценарий | Тест | Статус |
+|---|---|---|---|
+| 1 | Детерминизм | `state-docs.test.ts`: два прогона; обратный порядок поставщиков и вклада; нет cwd, tmp, home, версий и дат; маркер, LF, один `\n` в конце | red |
+| 2 | Стабильные имена | `state-docs.test.ts`: точный набор путей; нет файлов у корней и строк; коллизия `index` и коллизия регистра — `DocsGenError` с обоими id | red |
+| 3 | Пометка без `description` | `state-docs.test.ts`: страница и строка несут `/MAN-0[12]/`, у узлов с описанием её нет | red |
+| 4 | Раздел поставщика | `state-docs.section.test.ts`: порядок «шапка → раздел → свойства и связи»; `link()` на страницу, в другой корень, на строку (`путь#id`), вне графа без ссылки; чужие виды и домен раздела не получают | red |
+| 5 | Общий рендер и валидация | `state-docs.section.test.ts`: вид без объявления и вид поставщика без порта — страница; вид не из `kinds()` и повтор — `DocsGenError` | red |
+| 6 | Раскладка | `state-docs.test.ts`: строка на странице ближайшего предка; корень — секция `index.md`; страничный узел — строка таблицы родителя; порядок секций L1; якорь по id; `visible`; ссылка на Def у `module` | red |
+| 7 | Каталоги | `docs-catalog.test.ts`: якоря только в `events.md`/`errors.md`, секции по модулям, строки события и ошибки, на L1 счётчик и ссылка | red |
+| 8 | Рёбра | `state-docs.edges.test.ts`: порядок групп по виду, label из поставщика ребра, исходящие раньше входящих, внешний конец без ссылки, свойства ребра в скобках, ссылки через `..` | red |
+| 9 | Свойства | `state-docs.props.test.ts`: скаляры, таблица из 4 колонок, вложенность и `[]`, предел глубины, блок JSON с порядком ключей, строчная раскладка, экранирование `\|` и перевода строки | red |
+| 10 | `GeneratedTree` и `--check` | `main-docs-gen.test.ts`: через CLI, юнит-API `GeneratedTree` не пинил | red |
+| 11 | Отказ без `docs.generated` | `main-docs-gen.test.ts`: нет секции, нет конфига, два каталога, файловое место | red |
+| 12 | Ввод | `main-docs-gen.test.ts`: код 2 и `USAGE` для 4 случаев; код 1 для отсутствующего файла, `GraphError`, `DocsGenError` | red |
+| 12 | Префикс загрузчика | `app-loader.test.ts`: один тест, оба отказа с префиксом `docs gen:` | red |
+| 13 | Конец-в-конец | `main-docs-gen.test.ts`: повтор даёт побайтово то же дерево и `записано 0`, затем `--check` код 0 | red |
+| 14 | НФР-2 | `project-names.test.ts`: имена проектов ищутся по файлам среза | red (нет `app-loader.ts` и других файлов среза) |
+| — | Раскладка видов домена | `domain-provider.docs.test.ts`: 3 теста по таблице брифа | red |
+| — | Образец `ScreenProvider.docs()` | `screen-docs.test.ts`: вид `screen` — страница | red |
+
+В `main-docs-gen.test.ts` сценарий 10 раскрыт так:
+- три вида строк `лишний файл` / `нет файла` / `изменён` и их порядок по пути;
+- `--check` ничего не пишет;
+- каталога ещё нет — все файлы `нет файла`;
+- неизменённые файлы не перезаписываются (mtime сброшен в прошлое);
+- устаревший файл с маркером удаляется, чужой остаётся и в `--check` не попадает.
+
+**Контракт, который я зафиксировал сверх брифа** (автору — сверить; расхождение лечится правкой теста)
+- `new StateDocs(app: GraphApp, sourceOf?: (node: GraphNode) => string | undefined).files(): readonly DocsFile[]`. `DocsFile` = `{ path, text }`, `path` относительно каталога состояния, разделитель `/`. `DocsGenError` может лететь из конструктора или из `files()`.
+- `sourceOf` вызывается и для не-`module` узлов, но ссылка рисуется только у `module`; тест проверяет, что строка пути входит в страницу.
+- `GraphDocsKind` = `{ kind, layout?: 'page' | 'row', section?(node, { graph, link }) }`.
+- `AppLoader(root, prefix).load(file)` и `AppLoadError`. Тексты скопированы с `graph:` с заменой префикса: `docs gen: нет файла X` и `docs gen: X — нужен export default { def: AppDef, providers?: GraphProvider[] }`.
+- Тексты ошибок ввода: `docs gen: не указан файл приложения`, плюс имя флага или аргумента в сообщении.
+- Итоговая строка: `docs gen: docs/state/ — файлов N, записано K, удалено D`. Каталог — как в `docs.generated`, с `/` на конце.
+- Строки `--check`: путь от корня проекта (`docs/state/index.md`). Итог: `docs gen --check: расхождений — N; пересобери: dmg-core docs gen <файл как передан>`. Расхождения идут в stderr, порядок — по обычному `.sort()` строк пути.
+- Подсказка при отказе содержит дословно `"docs": { "generated": ["docs/state/"] }`.
+- Не закреплено, потому что бриф не называет: формат заголовков, вид свойств в списке, текст пометки (проверяю только `MAN-01`/`MAN-02`), порог глубины (проверяю «шестой уровень не раскрыт»).
+
+**Судьба существующих тестов:** не менял и не удалял, как требовал бриф.
+
+**Дубль вне границ:** нет.
+
+**Сомнение:** `docs.fixture.ts` и `docs.test-kit.ts` лежат в `src/graph/docs/` и попадают под скан `src/arch/kind-switch.test.ts` (проверено, зелёный). Автору нельзя писать в них `switch (x.kind)`. `docs.fixture.ts` уходит в пакет (как `graph.fixture.ts`), `docs.test-kit.ts` — нет (маска `*.test-kit.ts` в `files`).
+
+**Навигация:** нет.
+
+Проверка оркестратора: `bun test` — 2874 pass, 29 fail + 4 «Cannot find module» (только новые); `tsc` — только отсутствие реализации.
