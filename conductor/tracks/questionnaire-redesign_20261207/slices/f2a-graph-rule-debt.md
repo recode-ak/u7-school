@@ -226,3 +226,34 @@
 Сомнение ревьюера (`nodes()` корректен только после `check()`) — не дефект, оставлено.
 
 Итог `dmg-core`: `7875b6f` (код, тесты, документы), `fe3d797` (`verified`); `bun run check` — 2874 pass (было 2850, +24), `docs:covers` чист; `bun run e2e` — ok. Не запушено.
+
+### Red `dmg-ui` — `dmg-test-designer` (Opus, 2026-12-07)
+
+84 тыс. токенов, 27 вызовов, 3 мин. Статус — готово, эскалаций и дублей нет. Проверено оркестратором: `bun test` — 7795 pass, 4 fail (все новые; до — 7795/0), `tsc` чист. Red прогнан автором на черновой реализации (8/8), исходник возвращён.
+
+- chat-ui (`entry-point.rule.test.ts`, `community-capabilities.rule.test.ts`): переменная — тип порта `readonly (string | GraphFinding)[]`, утверждения прежние; web-ui `page-graph-provider.url-rules.test.ts` — правка не нужна (конкретные классы правил, `string[]`).
+- UI-37: `ui-rules.test.ts` — `debt` только у UI-37; `auxiliary-module.rule.test.ts` R37-4 (запись «Узел `miniUi/people`» + «Правило `UI-37`» снимает), R37-5 (второй источник — ARC-12 «не нашло»), R37-6 («не ведёт ни один» не снимается). R37-1…3 — прежние утверждения, сцены вынесены в функции.
+- Реестр в сцену — `{ ...scene.arch(), debt: { root: app.project, code, idPrefix } }` во временном каталоге; `ui-arch.ts` не тронут. Механика реестра не повторяется (TST-08, покрыта в `dmg-core`).
+
+### Код и документы `dmg-ui` — автор (Opus, 2026-12-07)
+
+101 тыс. токенов, 40 вызовов, 3,5 мин. Статус — готово, эскалаций и дублей нет; утверждения red не менялись. Проверено оркестратором: `bun run check` пакета зелёный — 7799 pass (было 7795 + 4 red), `docs:check` 46 документов.
+
+- `AuxiliaryModuleRule`: `debt = true`, «ведёт только X» — `{ message, node: node.id }`, «не ведёт ни один» — строка; JSDoc — D-UI-152.
+- D-UI-152 после D-UI-120; «Уточнено D-UI-152» у D-UI-119, D-UI-120. Документы: `rules.md` (назначение, UI-37, «Что правило не покрывает» — норма здравого смысла), `frontend-layers.md` (:56, сценарий GR-UI-01), `story-screen-notification-project.md:21`, `discussion.md` DISC-UI-28. Не затронуто: `llms.txt` (нет UI-37 и версий), `debt.md` (DEBT-UI-37 — посторонняя запись).
+- Версия 0.20.0: `package.json` и константы `UI_VERSION`, `CHAT_VERSION`, `TELEGRAM_VERSION`, `PAGE_VERSION` (по образцу `e47def9`). Вне брифа — `README.md` (команда установки, «Версия», «Что сломано»).
+- `smoke` — на временной копии с тегом `v0.20.0` (ok, 13 входов); повторить на настоящем теге после push.
+
+### Ревью `dmg-ui` — `dmg-reviewer` (Opus `high`) и `documentarian` (Sonnet), 2026-12-07
+
+Блокеров и major нет.
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| — | `docs/decisions.md` D-UI-152 «Что сломано», `README.md:98` | не назван публичный `UiGraphProvider.rules()`: у UI-37 отдаёт `GraphFinding` — читающий `check` как `string[]` получит TS2322 (в u7-school таких нет) | minor | фраза со ссылкой на D-120 |
+| CODE-04 | `auxiliary-module.rule.ts:10-11` | ID решения не в первом предложении JSDoc | minor | правка |
+| TST-08/09 | `auxiliary-module.rule.test.ts` R37-5 | одиночно не падает ни от одной ошибки UI-37 — механика реестра в `dmg-core` | question | оставить: сквозной тест сигнала-триггера D-UI-152, требование шага 3 брифа |
+| — | `docs/reference/rules.md:3` | вводная обобщает «нарушение с узлом» | minor | «снимаемое нарушение» |
+| — | `docs/concepts/frontend-layers.md:47`, `:95` (`documentarian`) | абзац о вспомогательном модуле без отступления; норма — ссылкой на `rules.md` | minor | правка |
+
+`documentarian`: прочее сходится; `verified:`/`covers:` в `dmg-ui` нет (DISC-UI-27). README и константы версий — в границах по образцу прошлых выпусков.
