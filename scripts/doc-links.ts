@@ -1,0 +1,145 @@
+/**
+ * Проверка ссылок документов: относительные ссылки Markdown и пути репо в
+ * обратных кавычках. `dmg-core docs --check` видит только ссылки документов,
+ * достижимых от входов; этот сканер ловит и недостижимые файлы (скилы, роли),
+ * и пути в кавычках. Якоря не проверяются. Запуск — `bun run docs:links`.
+ * @see ./doc-links.test.ts
+ */
+
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, posix } from 'node:path';
+
+/** Файл в памяти: путь от корня репо и текст. */
+export interface DocFile {
+  readonly path: string;
+  readonly text: string;
+}
+
+/** Ссылка `](цель)`; необязательный заголовок после пробела отбрасывается. */
+const INLINE_LINK = /\]\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+/** Определение `[id]: цель` в начале строки. */
+const REF_LINK = /^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?/;
+const CODE_SPAN = /`([^`\n]+)`/g;
+const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
+const REPO_ROOTS =
+  /^(?:conductor|docs|process|roadmap|scripts|platform|runners|frontend|backend|\.agents-core|\.pi|\.dmg|\.claude)\//;
+const ROOT_FILES = new Set([
+  'AGENTS.md',
+  'README.md',
+  'llms.txt',
+  'CHANGELOG.md',
+  'package.json',
+]);
+/** Шаблоны и заглушки вместо реального пути. */
+const TEMPLATE = /[*<>{}…]|NN|XXX/;
+const LINE_SUFFIX = /:\d+(?:[-,]\d+)*$/;
+/** Каталог истории: пути в кавычках — состояние на момент трека. */
+const TRACKS = 'conductor/tracks/';
+
+export class DocLinkChecker {
+  /** Пути, которые репо не содержит; префикс → причина. */
+  static readonly ALLOWED: Readonly<Record<string, string>> = {
+    'conductor/process/kinship.md': 'polis — чужой репо',
+    'conductor/code_styleguides': 'общий скил conductor, не файл репо',
+    'data/': 'данные проекта вне git',
+  };
+
+  /** @param exists — путь от корня репо существует (файл или каталог). */
+  constructor(private readonly exists: (path: string) => boolean) {}
+
+  /** Строки нарушений `<файл>:<строка>: <путь> — <причина>`. */
+  check(files: readonly DocFile[]): string[] {
+    return files.flatMap((file) => this.fileLines(file));
+  }
+
+  private fileLines(file: DocFile): string[] {
+    const quoted = !file.path.startsWith(TRACKS);
+    const lines: string[] = [];
+    let fenced = false;
+    file.text.split('\n').forEach((text, i) => {
+      if (/^\s*(```|~~~)/.test(text)) {
+        fenced = !fenced;
+        return;
+      }
+      if (fenced) return;
+      const spans = [...text.matchAll(CODE_SPAN)].map((m) => m[1] ?? '');
+      const prose = text.replace(CODE_SPAN, (m) => ' '.repeat(m.length));
+      const found = [
+        ...this.links(file.path, prose),
+        ...(quoted ? this.quotes(spans) : []),
+      ];
+      for (const path of found) {
+        lines.push(`${file.path}:${i + 1}: ${path} — путь не найден`);
+      }
+    });
+    return lines;
+  }
+
+  /** Разрешённые пути битых относительных ссылок строки. */
+  private links(from: string, text: string): string[] {
+    const targets = [...text.matchAll(INLINE_LINK)].map((m) => m[1] ?? '');
+    const ref = REF_LINK.exec(text)?.[1];
+    if (ref !== undefined) targets.push(ref);
+    return targets.flatMap((target) => {
+      if (EXTERNAL.test(target) || target.startsWith('#')) return [];
+      if (TEMPLATE.test(target)) return [];
+      const rel = target.replace(/[#?].*$/, '');
+      if (rel === '') return [];
+      const path = posix.normalize(posix.join(dirname(from), rel));
+      return this.missing(path) ? [path] : [];
+    });
+  }
+
+  /** Битые пути репо среди содержимого обратных кавычек. */
+  private quotes(spans: readonly string[]): string[] {
+    return spans.flatMap((span) => {
+      if (/\s/.test(span) || TEMPLATE.test(span)) return [];
+      const path = posix.normalize(
+        span
+          .replace(/^\.\//, '')
+          .replace(/[#].*$/, '')
+          .replace(LINE_SUFFIX, ''),
+      );
+      const isPath = REPO_ROOTS.test(path) || ROOT_FILES.has(path);
+      return isPath && this.missing(path) ? [path] : [];
+    });
+  }
+
+  private missing(path: string): boolean {
+    const bare = path.replace(/\/$/, '');
+    const allowed = Object.keys(DocLinkChecker.ALLOWED).some((prefix) => {
+      const base = prefix.replace(/\/$/, '');
+      return bare === base || bare.startsWith(`${base}/`);
+    });
+    return !allowed && !this.exists(bare);
+  }
+}
+
+/**
+ * Файлы под проверку: `*.md` и `llms.txt` без архива, производных, данных,
+ * скачанного w3school и доставленных из пакетов `dmg-*` (там `docs/` —
+ * документация пакета).
+ */
+export const isChecked = (path: string): boolean =>
+  /(\.md$|(^|\/)llms\.txt$)/.test(path) &&
+  !/^(conductor\/archive\/|node_modules\/|data\/|authoring\/w3school\/|\.agents-core\/(roles\/)?dmg-|\.pi\/skills\/dmg-|docs\/state\/|\.claude\/agents\/|\.pi\/agents\/)/.test(
+    path,
+  ) &&
+  path !== 'CHANGELOG.md';
+
+if (import.meta.main) {
+  const listed = Bun.spawnSync(['git', 'ls-files'], { cwd: process.cwd() });
+  const files = listed.stdout
+    .toString()
+    .split('\n')
+    .filter((path) => path !== '' && isChecked(path) && existsSync(path))
+    .map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+  const lines = new DocLinkChecker((path) => existsSync(path)).check(files);
+  for (const line of lines) console.error(line);
+  console.log(
+    lines.length === 0
+      ? `Ссылки документов: ${files.length} файлов, нарушений нет`
+      : `Ссылки документов: нарушений ${lines.length} в ${files.length} файлах`,
+  );
+  if (lines.length > 0) process.exit(1);
+}

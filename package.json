@@ -26,6 +26,7 @@
     "dmg:sync": "dmg-core sync",
     "dmg:check": "dmg-core sync --check",
     "docs:check": "dmg-core docs --check",
+    "docs:links": "bun run scripts/doc-links.ts",
     "docs:gen": "dmg-core docs gen scripts/open-school.graph.ts",
     "agents:sync": "bun run scripts/agents-sync.ts",
     "agents:check": "bun run scripts/agents-sync.ts --check",
