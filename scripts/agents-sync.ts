@@ -2,7 +2,8 @@
  * Генератор ролей агентов: роли из `.agents-core/roles` (проектные и роли
  * пакетов — `dmg-core` и поставщиков `providers` из `.dmg/config.json`,
  * доставленные `bun run dmg:sync`) → копии под Claude Code и pi. Общий блок
- * копии — общий блок `dmg-core`, затем проектный.
+ * копии — общий блок `dmg-core`, затем проектный; раздел общего блока с
+ * адресом `### Заголовок (роли: a, b)` попадает только в названные роли.
  *
  *   bun run agents:sync   — пересобрать копии
  *   bun run agents:check  — проверить, что копии совпадают с источником
@@ -48,6 +49,45 @@ export interface SyncResult {
   messages: string[];
 }
 
+/** Раздел общего блока: строки от заголовка до следующего; roles — адрес или все */
+interface CommonSection {
+  roles: string[] | null;
+  lines: string[];
+}
+
+/** Общий блок ролей: разделы с адресом `(роли: a, b)` в заголовке — только этим ролям */
+export class CommonBlock {
+  private static readonly HEADING = /^#{2,6} /;
+  private static readonly ADDRESS = /\s*\(роли: ([^)]+)\)\s*$/;
+
+  private constructor(private readonly sections: CommonSection[]) {}
+
+  static parse(text: string): CommonBlock {
+    const sections: CommonSection[] = [{ roles: null, lines: [] }];
+    for (const line of text.split('\n')) {
+      if (!CommonBlock.HEADING.test(line)) {
+        sections.at(-1)?.lines.push(line);
+        continue;
+      }
+      const address = CommonBlock.ADDRESS.exec(line);
+      sections.push({
+        roles: address?.[1]?.split(',').map((r) => r.trim()) ?? null,
+        lines: [line.replace(CommonBlock.ADDRESS, '')],
+      });
+    }
+    return new CommonBlock(sections);
+  }
+
+  /** Текст блока для роли: разделы без адреса и адресованные ей */
+  forRole(name: string): string {
+    return this.sections
+      .filter((s) => s.roles === null || s.roles.includes(name))
+      .flatMap((s) => s.lines)
+      .join('\n')
+      .trim();
+  }
+}
+
 /** Метка копии проекта: источник роли и команда сборки */
 function commentOf(source: string): string {
   return `<!-- Сгенерировано из ${source} ${GENERATED_MARK} -->`;
@@ -56,7 +96,7 @@ function commentOf(source: string): string {
 /** Ожидаемые копии всех ролей: путь от корня → содержимое */
 export function buildCopies(
   sources: SourceFile[],
-  common = '',
+  common: CommonBlock = CommonBlock.parse(''),
 ): Map<string, string> {
   const copies = new Map<string, string>();
   const seen = new Map<string, string>();
@@ -70,7 +110,7 @@ export function buildCopies(
     for (const env of ENVS) {
       copies.set(
         `${TARGET_DIRS[env]}/${role.name}.md`,
-        role.renderEnv(env, commentOf(path), common),
+        role.renderEnv(env, commentOf(path), common.forRole(role.name)),
       );
     }
   }
@@ -127,10 +167,12 @@ export async function runSync(
       Marker.strip(await readFile(join(root, file), 'utf8').catch(() => '')),
     ),
   );
-  const common = commons
-    .map((text) => text.trim())
-    .filter((text) => text !== '')
-    .join('\n\n');
+  const common = CommonBlock.parse(
+    commons
+      .map((text) => text.trim())
+      .filter((text) => text !== '')
+      .join('\n\n'),
+  );
   let expected: Map<string, string>;
   try {
     expected = buildCopies(sources, common);

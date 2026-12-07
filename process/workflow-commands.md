@@ -33,7 +33,9 @@ bun run tslint:w <путь>     # tsc пакета
 bun run check:w <путь>      # все три
 ```
 
-Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([test-worlds.md](./test-worlds.md)). Данные и прод — команды и запреты в `AGENTS.md` («Сервер и данные пользователей»).
+Ручная проверка бота — тестовый мир: `bun run dev:fixtures` ([test-worlds.md](./test-worlds.md)). Данные и прод — запреты в `AGENTS.md` («Данные пользователей»), каталоги и скрипты — [data.md](../docs/ops/data.md).
+
+Ошибка `biome` или `tsc` — чинится причина: `organizeImports` — переставь импорты; `format` — переформатируй; `noUnusedVariables`/`noUnusedImports` — удали мёртвый код, а не ставь `_`; `useExhaustiveDependencies` — добавь зависимость или перепиши логику, без глушения комментарием.
 
 ## Коммит
 

@@ -6,6 +6,7 @@ import { TempDir } from 'dmg-core/testing';
 import {
   buildCopies,
   COMMON_FILE,
+  CommonBlock,
   compareCopies,
   DMG_COMMON_FILE,
   runSync,
@@ -30,7 +31,10 @@ const REVIEWER = source(
 
 // Разбор формата роли — `Role.parse` пакета (`dmg-core/src/cli/role.test.ts`).
 describe('buildCopies', () => {
-  const copies = buildCopies([{ path: SRC, text: REVIEWER }], '## Общее');
+  const copies = buildCopies(
+    [{ path: SRC, text: REVIEWER }],
+    CommonBlock.parse('## Общее'),
+  );
 
   test('каждая роль даёт копию для обеих сред', () => {
     expect([...copies.keys()].sort()).toEqual([
@@ -78,6 +82,57 @@ describe('buildCopies', () => {
         { path: SRC, text: REVIEWER },
       ]),
     ).toThrow(`${SRC}: роль dmg-reviewer уже задана в ${SRC}`);
+  });
+});
+
+describe('CommonBlock', () => {
+  const block = CommonBlock.parse(
+    [
+      '## Правила проекта',
+      '',
+      'Вступление.',
+      '',
+      '### Всем',
+      '',
+      '- общее',
+      '',
+      '### Срез UI (роли: dmg-ui-author, dmg-reviewer)',
+      '',
+      '- только UI',
+      '',
+      '### Команды',
+      '',
+      '- check',
+    ].join('\n'),
+  );
+
+  test('раздел без адреса — каждой роли, адресованный — только своим, без пометки в заголовке', () => {
+    expect(block.forRole('dmg-reviewer')).toBe(
+      [
+        '## Правила проекта',
+        '',
+        'Вступление.',
+        '',
+        '### Всем',
+        '',
+        '- общее',
+        '',
+        '### Срез UI',
+        '',
+        '- только UI',
+        '',
+        '### Команды',
+        '',
+        '- check',
+      ].join('\n'),
+    );
+  });
+
+  test('роль вне адреса раздела его не получает', () => {
+    const text = block.forRole('dmg-api-author');
+    expect(text).not.toContain('Срез UI');
+    expect(text).not.toContain('только UI');
+    expect(text).toContain('### Всем\n\n- общее\n\n### Команды');
   });
 });
 
@@ -201,6 +256,24 @@ describe('runSync', () => {
       expect(claude.indexOf('Правило проекта.')).toBeGreaterThan(
         claude.indexOf('Правило пакета.'),
       );
+    });
+  });
+
+  test('раздел общего блока с адресом попадает только в названные роли', async () => {
+    await withRepo(async (root) => {
+      await Bun.write(
+        join(root, '.agents-core/roles/dmg-api-author.md'),
+        source('name: dmg-api-author\ndescription: d\ntools: [read]'),
+      );
+      await Bun.write(
+        join(root, COMMON_FILE),
+        '### Ревью (роли: dmg-reviewer)\n\nСверка с эталоном.\n',
+      );
+      await runSync(root, 'sync');
+      const read = (role: string) =>
+        readFile(join(root, `.claude/agents/${role}.md`), 'utf8');
+      expect(await read('dmg-reviewer')).toContain('Сверка с эталоном.');
+      expect(await read('dmg-api-author')).not.toContain('Сверка с эталоном.');
     });
   });
 
