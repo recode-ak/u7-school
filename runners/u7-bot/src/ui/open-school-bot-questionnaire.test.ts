@@ -27,7 +27,8 @@ import { waitUntil } from '../../tests/helpers/wait-until';
 // Тексты экранов — `questionnaire.view.test.ts`, ветки кода —
 // `questionnaire.scode.test.ts`; здесь — что видит и нажимает человек: доставка
 // и ссылки уведомлений, правка одного сообщения, защита от повтора, ввод по
-// виду вопроса, исходы, `/cancel` и `/help`.
+// виду вопроса (варианты — кнопки-цифры), исходы, `/cancel` и `/help`, форма
+// клавиатуры на живом Def.
 
 const MARINA_TG = 1007;
 const MARINA_UUID = '77777777-7777-4777-8777-777777777777';
@@ -121,13 +122,9 @@ const hintOf = (hint: string | undefined): string => {
   return hint;
 };
 
-const SCALE_LABELS = [
-  'Полностью не согласен',
-  'Скорее не согласен',
-  'Нейтрально / затрудняюсь ответить',
-  'Скорее согласен',
-  'Полностью согласен',
-];
+const PREV = '◀️ Пред.';
+const ABANDON = '⏹ Прервать анкету';
+const BACK_BUTTON = 'Назад';
 
 describe('анкета в беседе', () => {
   let world: UiChatWorld;
@@ -275,7 +272,7 @@ describe('анкета в беседе', () => {
       expect(person.place().text).toContain('Вопрос 1 из 3');
       expect(person.place().text).toContain('Любишь JavaScript?');
       expect(person.labels()).toEqual(
-        expect.arrayContaining(['Да', 'Нет', '⏹ Прервать анкету']),
+        expect.arrayContaining(['1', '2', ABANDON]),
       );
     });
 
@@ -313,7 +310,7 @@ describe('анкета в беседе', () => {
       await openByLink(id);
       const question = person.place();
 
-      await person.press('Да');
+      await person.press('1');
 
       expect(person.calls().at(-1)).toEqual(
         expect.objectContaining({
@@ -332,8 +329,8 @@ describe('анкета в беседе', () => {
     test('повтор нажатия на прошлый вопрос не пишет второй ответ (у вопросов одни коды ответов)', async () => {
       const id = await startStandard(SINGLES());
       await openByLink(id);
-      const stale = buttonOf('Да');
-      await person.press('Да');
+      const stale = buttonOf('1');
+      await person.press('1');
 
       await world.receivePress(MARINA_TG, stale.data, stale.line.message_id);
 
@@ -341,24 +338,27 @@ describe('анкета в беседе', () => {
       expect(person.place().text).toContain('Вопрос 2 из 3');
     });
 
-    test('множественный: отметка и снятие правят то же сообщение без ответа, «След.» пишет один ответ и открывает следующий вопрос', async () => {
+    test('множественный: отметка и снятие правят то же сообщение без ответа (цифра «✓» и «[x]» в тексте), «След.» пишет один ответ и открывает следующий вопрос', async () => {
       const id = await startStandard(MULTI_FIRST());
       await openByLink(id);
       const question = person.place();
+      expect(person.place().text).toContain('1. [ ] Фронтенд');
 
-      await person.press('Фронтенд');
-      expect(person.labels()).toContain('✅ Фронтенд');
+      await person.press('1');
+      expect(person.labels()).toContain('1✓');
+      expect(person.place().text).toContain('1. [x] Фронтенд');
       expect(person.place().message_id).toBe(question.message_id);
 
-      await person.press('✅ Фронтенд');
-      expect(person.labels()).toContain('Фронтенд');
-      expect(person.labels()).not.toContain('✅ Фронтенд');
+      await person.press('1✓');
+      expect(person.labels()).toContain('1');
+      expect(person.labels()).not.toContain('1✓');
+      expect(person.place().text).toContain('1. [ ] Фронтенд');
 
-      await person.press('Бэкенд');
-      await person.press('Фронтенд');
+      await person.press('2');
+      await person.press('1');
       expect((await viewOf(id)).question?.index).toBe(1);
       expect(person.labels()).toEqual(
-        expect.arrayContaining(['✅ Фронтенд', '✅ Бэкенд', 'DevOps']),
+        expect.arrayContaining(['1✓', '2✓', '3']),
       );
 
       await person.press('След. ▶️');
@@ -367,29 +367,29 @@ describe('анкета в беседе', () => {
       expect((await viewOf(id)).question?.index).toBe(2);
     });
 
-    test('серия отметок не растит путь: «Назад» ведёт на экран до анкеты, а не на прошлую отметку', async () => {
+    test('автокнопки «Назад» на «Вопросе» нет: ни сразу, ни после серии отметок', async () => {
       const id = await startStandard(MULTI_FIRST());
       await person.say('/start');
       await openByLink(id);
-      await person.press('Фронтенд');
-      await person.press('Бэкенд');
+      expect(person.labels()).not.toContain(BACK_BUTTON);
 
-      await person.press('Назад');
+      await person.press('1');
+      await person.press('2');
 
-      expect(person.labels()).toContain(MENU_BUTTON);
+      expect(person.labels()).not.toContain(BACK_BUTTON);
+      expect(person.labels()).not.toContain(MENU_BUTTON);
     });
 
-    test('шкала Лайкерта — пять вариантов колонкой, по одному в строке', async () => {
+    test('шкала Лайкерта на живом Def — три ряда: пять цифр, «Пред.», «Прервать» отдельно', async () => {
       await inviteLikert();
       await person.press(LINK);
       await person.press('▶️ Начать');
+      await person.press('4');
 
-      const rows = person
-        .place()
-        .keyboard.slice(0, SCALE_LABELS.length)
-        .map((row) => row.map((button) => button.text));
-
-      expect(rows).toEqual(SCALE_LABELS.map((label) => [label]));
+      expect(person.place().text).toContain('Вопрос 2 из 2');
+      expect(
+        person.place().keyboard.map((row) => row.map((button) => button.text)),
+      ).toEqual([['1', '2', '3', '4', '5'], [PREV], [ABANDON]]);
     });
   });
 
@@ -399,7 +399,7 @@ describe('анкета в беседе', () => {
       await openByLink(id);
 
       expect(person.place().text).toContain('Расскажи о себе');
-      expect(person.labels()).toContain('⏹ Прервать анкету');
+      expect(person.labels()).toContain(ABANDON);
       expect(person.labels()).not.toContain('✍️ Ответить');
 
       await person.say('Люблю JavaScript');
@@ -414,7 +414,7 @@ describe('анкета в беседе', () => {
       const id = await startStandard(ONE());
       await openByLink(id);
 
-      await person.press('Да');
+      await person.press('1');
 
       expect(person.place().text).toContain('✅ Анкета завершена');
       expect(person.place().text).toContain('Спасибо, что ответил!');
@@ -445,9 +445,9 @@ describe('анкета в беседе', () => {
       await person.press('▶️ Начать');
       expect(person.place().text).toContain('Вопрос 1 из 2');
       expect(person.place().text).toContain('Пишет код чисто');
-      await person.press('Скорее согласен');
+      await person.press('4');
       expect(person.place().text).toContain('Вопрос 2 из 2');
-      await person.press('Нейтрально / затрудняюсь ответить');
+      await person.press('3');
 
       expect(person.place().text).toContain('✅ Анкета завершена');
       expect(person.labels()).toEqual(['🎓 К курсу']);
@@ -486,7 +486,7 @@ describe('анкета в беседе', () => {
       expect((await viewOf(id)).question?.index).toBe(1);
     });
 
-    test('/help на «Вопросе» — справка экрана: подсказка экрана и доступных действий, скрытых действий нет', async () => {
+    test('/help на «Вопросе» — справка экрана: подсказка экрана и доступных действий, скрытых нет (на первом вопросе нет ни «Пред.», ни «След. (оставить, keep)», ни «Пропустить»)', async () => {
       const id = await startStandard(SINGLES());
       await openByLink(id);
 
@@ -498,7 +498,15 @@ describe('анкета в беседе', () => {
       expect(help).toContain(
         hintOf(QuestionnaireScreenDef.actions.abandon.hint),
       );
-      for (const hidden of ['mark', 'next', 'begin', 'finish'] as const) {
+      for (const hidden of [
+        'mark',
+        'next',
+        'prev',
+        'keep',
+        'skip',
+        'begin',
+        'finish',
+      ] as const) {
         expect(help).not.toContain(
           hintOf(QuestionnaireScreenDef.actions[hidden].hint),
         );

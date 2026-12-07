@@ -1,8 +1,5 @@
 import type { MarkOption } from './picked-marks.types';
 
-/** Метка отмеченного варианта: канал показывает её в подписи строки. */
-const MARK = '✅ ';
-
 /**
  * Отметки вариантов множественного вопроса. Ответ копится в адресе экрана
  * кодами, а не нажатиями, поэтому порядок отметок — порядок вариантов:
@@ -28,16 +25,9 @@ export class PickedMarks {
       .filter((optionCode) => marked.has(optionCode));
   }
 
-  /** Строки отметок в порядке вариантов: у отмеченных метка «✅ » перед подписью. */
-  static rows(
-    options: readonly MarkOption[],
-    picked: readonly string[],
-  ): MarkOption[] {
-    return options.map((option) => ({
-      code: option.code,
-      label: picked.includes(option.code)
-        ? `${MARK}${option.label}`
-        : option.label,
-    }));
+  /** Наборы кодов равны, порядок не важен. */
+  static same(left: readonly string[], right: readonly string[]): boolean {
+    const set = new Set(left);
+    return set.size === new Set(right).size && right.every((c) => set.has(c));
   }
 }

@@ -42,9 +42,12 @@ describe('QuestionnaireModuleDef — состав', () => {
     expect([...def.useCases].sort()).toEqual([...UC].sort());
   });
 
-  it('видимые экранам UC — ответ, отказ, чтение вида, списка и приглашения; навигация без visible до экрана (Ф3)', () => {
+  it('видимые экранам UC — ответ, возврат, оставить ответ, пропуск уточнения, отказ, чтение вида, списка и приглашения; служебные скрыты', () => {
     const visible = [
       AnswerUcDef,
+      GoBackUcDef,
+      KeepAnswerUcDef,
+      SkipClarificationUcDef,
       AbandonUcDef,
       DeclineInviteUcDef,
       StartByInviteUcDef,
@@ -55,9 +58,6 @@ describe('QuestionnaireModuleDef — состав', () => {
       StartQuestionnaireUcDef,
       SendLikertInviteUcDef,
       GetQuestionnaireUcDef,
-      GoBackUcDef,
-      SkipClarificationUcDef,
-      KeepAnswerUcDef,
     ];
     expect(visible.map((uc) => uc.visible)).toEqual(visible.map(() => true));
     expect(hidden.map((uc) => uc.visible === true)).toEqual(

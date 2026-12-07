@@ -19,16 +19,14 @@ type Screen = typeof QuestionnaireScreenDef;
 type Data = DataOf<Screen>;
 type Params = ParamsOf<Screen>;
 
-/** Заметка отключённого «След.»: отметок ещё нет. */
-const NOTHING_MARKED = 'Отметь хотя бы один вариант';
-
 /**
  * Код экрана «Анкета»: один `getRespondentView` на открытие, состояние
  * выбирают статус анкеты, параметр `intro` и вид вопроса — доступны только
  * действия своего состояния. Ответ уходит с кодом вопроса из данных, а не из
  * адреса: устаревшая кнопка упирается в `QUESTION_NOT_CURRENT`, экран
  * перечитывается. Отметки множественного вопроса копятся в параметре `picked`
- * без вызова UC; повтор нажатия отсекает ревизия экрана.
+ * без вызова UC: нет ключа — «не правили» (действует прежний ответ), пустой
+ * массив — «сняли все». Повтор нажатия отсекает ревизия экрана.
  */
 export class QuestionnaireScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
@@ -59,14 +57,15 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
     },
     mark: {
       done: ({ params, data, input }) => {
+        const question = this.question(data);
         const picked = PickedMarks.toggle(
-          this.question(data).options,
-          params.picked ?? [],
+          question.options,
+          params.picked ?? question.answer?.codes ?? [],
           input.code,
         );
         return QuestionnaireScreenDef.at({
           questionnaireId: params.questionnaireId,
-          ...(picked.length === 0 ? {} : { picked }),
+          picked,
         });
       },
     },
@@ -88,6 +87,30 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
       done: ({ params }) => QuestionnaireScreenDef.at(params),
       caught: ({ params }) => QuestionnaireScreenDef.at(params),
     },
+    prev: {
+      command: ({ params, data }) => ({
+        questionnaireId: params.questionnaireId,
+        questionCode: this.question(data).code,
+      }),
+      done: ({ params }) => this.opened(params),
+      caught: ({ params }) => this.opened(params),
+    },
+    keep: {
+      command: ({ params, data }) => ({
+        questionnaireId: params.questionnaireId,
+        questionCode: this.question(data).code,
+      }),
+      done: ({ params }) => this.opened(params),
+      caught: ({ params }) => this.opened(params),
+    },
+    skip: {
+      command: ({ params, data }) => ({
+        questionnaireId: params.questionnaireId,
+        questionCode: this.question(data).code,
+      }),
+      done: ({ params }) => this.opened(params),
+      caught: ({ params }) => this.opened(params),
+    },
     abandon: {
       command: ({ params }) => ({ questionnaireId: params.questionnaireId }),
       done: () => QuestionnaireScreenDef.exits.abandoned.with(),
@@ -102,16 +125,37 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
     reconsider: ({ params, data }) => this.when(this.intro(params, data)),
     accept: ({ data }) => this.when(data.status === 'invited'),
     decline: ({ data }) => this.when(data.status === 'invited'),
-    pick: ({ params, data }) => this.when(this.asks(params, data, 'single')),
-    mark: ({ params, data }) => this.when(this.asks(params, data, 'multiple')),
-    next: ({ params, data }) => {
-      if (!this.asks(params, data, 'multiple')) return Availability.hidden();
-      return Availability.when(
-        (params.picked ?? []).length > 0,
-        NOTHING_MARKED,
-      );
-    },
-    write: ({ params, data }) => this.when(this.asks(params, data, 'text')),
+    pick: ({ params, data }) =>
+      this.when(this.asks(params, data, 'single') && !this.clarifying(data)),
+    mark: ({ params, data }) =>
+      this.when(this.asks(params, data, 'multiple') && !this.clarifying(data)),
+    prev: ({ params, data }) =>
+      this.when(
+        this.inQuestion(params, data) && data.question?.hasPrevious === true,
+      ),
+    next: ({ params, data }) =>
+      this.when(
+        this.asks(params, data, 'multiple') &&
+          !this.clarifying(data) &&
+          params.picked !== undefined &&
+          params.picked.length > 0 &&
+          !PickedMarks.same(params.picked, data.question?.answer?.codes ?? []),
+      ),
+    keep: ({ params, data }) =>
+      this.when(
+        this.inQuestion(params, data) &&
+          !this.clarifying(data) &&
+          data.question?.answer !== undefined &&
+          (params.picked === undefined ||
+            PickedMarks.same(params.picked, data.question.answer.codes)),
+      ),
+    skip: ({ params, data }) =>
+      this.when(this.inQuestion(params, data) && this.clarifying(data)),
+    write: ({ params, data }) =>
+      this.when(
+        this.inQuestion(params, data) &&
+          (this.clarifying(data) || data.question?.kind === 'text'),
+      ),
     abandon: ({ params, data }) =>
       this.when(data.status === 'in_progress' && params.intro !== true),
     finish: ({ data }) => this.when(data.status === 'completed'),
@@ -129,9 +173,10 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
     return ok(this.dataOf(result.value, params));
   }
 
-  /** Данные экрана из вида анкеты: предупреждение отмены не берётся, строки отметок — только у множественного вопроса. */
+  /** Данные экрана из вида анкеты: предупреждение отмены не берётся; `chosen` — только у вопросов с вариантами, `marks` — у множественного. */
   private dataOf(view: RespondentView, params: Params): Data {
     const { question } = view;
+    const chosen = this.chosenOf(question, params);
     return {
       kind: view.kind,
       status: view.status,
@@ -143,9 +188,27 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
         : { completionText: view.completionText }),
       ...(question === undefined ? {} : { question }),
       ...(question?.kind === 'multiple'
-        ? { marks: PickedMarks.rows(question.options, params.picked ?? []) }
+        ? {
+            marks: question.options.map(({ code, label }) => ({
+              code,
+              label,
+            })),
+          }
         : {}),
+      ...(chosen === undefined ? {} : { chosen }),
     };
+  }
+
+  /** Отмеченные коды: у одиночного — прежний ответ, у множественного — отметки адреса, а без них прежний ответ; на шаге уточнения — записанный ответ. */
+  private chosenOf(
+    question: RespondentView['question'],
+    params: Params,
+  ): string[] | undefined {
+    if (question === undefined || question.kind === 'text') return undefined;
+    const recorded = question.answer?.codes;
+    if (question.kind === 'single' || question.clarifying === true)
+      return recorded;
+    return params.picked ?? recorded;
   }
 
   /** Тот же экран без `intro` и без отметок: «Вопрос» вместо приглашения или следующий вопрос. */
@@ -167,17 +230,27 @@ export class QuestionnaireScreenCode extends ScreenCode<Screen> {
     return data.status === 'in_progress' && params.intro === true;
   }
 
+  /** Анкета в работе, не приглашение, вопрос есть. */
+  private inQuestion(params: Params, data: Data): boolean {
+    return (
+      data.status === 'in_progress' &&
+      params.intro !== true &&
+      data.question !== undefined
+    );
+  }
+
   /** Анкета в работе, не приглашение, вопрос этого вида. */
   private asks(
     params: Params,
     data: Data,
     kind: 'single' | 'multiple' | 'text',
   ): boolean {
-    return (
-      data.status === 'in_progress' &&
-      params.intro !== true &&
-      data.question?.kind === kind
-    );
+    return this.inQuestion(params, data) && data.question?.kind === kind;
+  }
+
+  /** Шаг уточнения: выбор записан, ждётся текст. */
+  private clarifying(data: Data): boolean {
+    return data.question?.clarifying === true;
   }
 
   private when(shown: boolean) {

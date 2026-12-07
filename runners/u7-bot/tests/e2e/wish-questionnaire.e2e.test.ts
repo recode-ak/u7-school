@@ -33,7 +33,13 @@ const RESUME = '▶️ Продолжить анкету';
 const NEXT = 'След. ▶️';
 const TO_COURSE = '🎓 К курсу';
 const ABANDON = '⏹ Прервать анкету';
-const BACK = 'Назад';
+/** Кнопки вариантов — номера по порядку пула: опыт «Новичок»/«Средний», формат «Вечером»/«Выходные». */
+const NOVICE = '1';
+const MIDDLE = '2';
+const EVENING = '1';
+const WEEKEND = '2';
+/** Команда беседы: уводит с экрана анкеты без прерывания анкеты (автокнопки «Назад» на экране нет). */
+const BACK = '/back';
 const CANCEL_WISH = '🗑️ Отменить желание';
 
 /** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
@@ -186,10 +192,10 @@ describe('желание на анкетный курс (беседа)', () => {
   /** Ответы на три вопроса пула: одиночный, текст, множественный. */
   const answerAll = async (person: UiChatPerson = guest): Promise<void> => {
     await person.press(BEGIN);
-    await person.press('Средний');
+    await person.press(MIDDLE);
     await person.say('Хочу стать разработчиком');
-    await person.press('Вечером');
-    await person.press('Выходные');
+    await person.press(EVENING);
+    await person.press(WEEKEND);
     await person.press(NEXT);
   };
 
@@ -289,10 +295,10 @@ describe('желание на анкетный курс (беседа)', () => {
       await wantFromCard();
 
       await guest.press(BEGIN);
-      await guest.press('Средний');
+      await guest.press(MIDDLE);
       await guest.say('Хочу стать разработчиком');
-      await guest.press('Вечером');
-      await guest.press('Выходные');
+      await guest.press(EVENING);
+      await guest.press(WEEKEND);
       await guest.press(NEXT);
 
       expect(guest.place().text).toContain('✅ Анкета завершена');
@@ -321,13 +327,13 @@ describe('желание на анкетный курс (беседа)', () => {
   // ── Продолжение ──
 
   describe('продолжение', () => {
-    test('из pending: «Хочу» → «Назад» → карточка → «Моё желание» → «Продолжить анкету» — текущий вопрос, принятые ответы на месте', async () => {
+    test('из pending: «Хочу» → «/back» → карточка → «Моё желание» → «Продолжить анкету» — текущий вопрос, принятые ответы на месте', async () => {
       await wantFromCard();
       await guest.press(BEGIN);
-      await guest.press('Новичок');
+      await guest.press(NOVICE);
       expect(guest.place().text).toContain('Вопрос 2 из 3');
 
-      await guest.press(BACK);
+      await guest.say(BACK);
       await waitUntil(() => guest.labels().includes(MY_WISH));
       expect(guest.place().text).toContain(POOL_CARD);
       await guest.press(MY_WISH);
@@ -379,10 +385,10 @@ describe('желание на анкетный курс (беседа)', () => {
     test('меню; возврат через «Курсы» и «Моё желание» — на текущем вопросе, неотправленные отметки пропали, принятые ответы целы', async () => {
       await wantFromCard();
       await guest.press(BEGIN);
-      await guest.press('Средний');
+      await guest.press(MIDDLE);
       await guest.say('Хочу стать разработчиком');
-      await guest.press('Вечером');
-      expect(guest.labels()).toContain('✅ Вечером');
+      await guest.press(EVENING);
+      expect(guest.labels()).toContain(`${EVENING}✓`);
 
       await guest.say('/start');
       expect(guest.labels()).toContain('📖 Курсы');
@@ -392,8 +398,8 @@ describe('желание на анкетный курс (беседа)', () => {
       await guest.press(RESUME);
 
       expect(guest.place().text).toContain('Вопрос 3 из 3');
-      expect(guest.labels()).toContain('Вечером');
-      expect(guest.labels()).not.toContain('✅ Вечером');
+      expect(guest.labels()).toContain(EVENING);
+      expect(guest.labels()).not.toContain(`${EVENING}✓`);
       const kept = await onlyQuestionnaire();
       expect(kept.status).toBe('in_progress');
       expect(kept.answers.map((answer) => answer.questionCode)).toEqual([
