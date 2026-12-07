@@ -292,8 +292,190 @@
 Бриф принят. Решения по открытым вопросам и сомнениям:
 
 - **В-1 (правило двери «🛠️ Менторинг»)** — вариант А, тактика: `isSchoolMentor() || isAdmin()` в коде экрана на узком `HomeSubject`, как прежний мост; копия правила в UI — запись долга в Ф2 (переиграть на `Availability.policy` — дёшево).
-- **В-2 (ментор вне списка школы с живой кампанией)** — серьёзное для пользователя, вопрос Нурболату `q_ct6mi61mzi` (рекомендован А: принять, записать в «чего не воспроизводим»). На спайк не влияет.
+- **В-2 (ментор вне списка школы с живой кампанией)** — ответ Нурболата `q_ct6mi61mzi`: «✍️ Написать отзывы» — в «Менторинг» (хаб «Мои потоки»), доступна только ментору, видна при живых кампаниях с ролью ментора; кто ментор — решает школа (список менторов школы). Ментор вне списка входа не получает — это решение школы, не потеря; строка в «чего не воспроизводим» итога. Вход Ф3.
 - **Сомнение «пробел `TelegramMenu` — `debt.md` или `discussion.md`»** — `discussion.md` `dmg-ui`: это идея к пакету, а не отступление от правила. Формулировка Р-9 уточняется в Ф7.
 - **Сомнение «текст выхода для человека»** — вход Ф4: сначала правка текстов `exits.mainMenu` проекта; поле выхода для человека в пакете — идея в `discussion.md` `dmg-ui` (хвост приёмки).
 - **Навигация (`after: 'home'`, изоляция отказа чтения)** — хвосты приёмки трека: подпись в оглавлении гайдов `dmg-ui`.
 - **Риск «`entries.start` в Ф2 меняет мост»** — принят рекомендованный путь: `SchoolBridgeController` передаёт адрес хаба школы (Ф2).
+
+
+Спайк выполнил `dmg-tech-lead` (Sonnet `high`) на копии в scratchpad; код спайка выброшен, ниже — вывод как есть.
+
+## Прототип (спайк Ф1, 2026-12-07)
+
+Копия: `/tmp/claude-1000/s/037012200804/scratchpad/spike-f1/repo` (`git archive HEAD` + `cp -a node_modules`; относительные символьные ссылки `@u7-scl/*` резолвятся; для двух новых пакетов `fe-home`, `fe-home-chat` ссылки в `node_modules/@u7-scl` созданы руками вместо `bun install`). `seed:fixtures` — один раз, в `data/fixtures` копии (нужен только `DataDirAudit`; тестам `BridgeWorld`/`UiChatWorld` не нужен). Основное дерево не менялось, `bun install` не запускался, пакеты `dmg-*` не правились, копия не коммитилась. Пробелов пакета не найдено — эскалации нет.
+
+### Сводка
+
+| № | Вопрос | Ответ | Основание |
+|---|---|---|---|
+| 1 | Доступность двери по праву | **да** | S2: пять составов и `subject = undefined`, порядок = порядок объявления; то же на боевой сборке (`UiChatWorld`) |
+| 2 | Отказ одной двери | **да** | S2 (а) значение `err`, (б) бросок UC: кадр `ready`, дверь скрыта, `error` в логе |
+| 3 | `TelegramMenu` вместо `BotCommandMenu` | **частично** | S4: список равен с точностью до порядка `cancel`/`help`; снятие области `default` пакет не покрывает |
+| 4 | `/start` при живой анкете | **да** (после правки `UpdateRoutes`) | S5: все пять сценариев зелёные; без правки красный, тест различает |
+| 5 | `home` ↔ модули | **да, путь V1** (`after: 'home'`) | S1: V1 — 0 нарушений; V2 — UI-37 на `school`, корни меняются |
+| 6 | «❓ Помощь» | **да, вариант Л** | S3: локальное действие, правка на месте, UI-13/14/19/21 зелёные |
+| 7 | Отзывы без записей | **да** (невозможно по домену) | S6: `completed` и `abandoned` — у субъекта и кампания, и запись |
+
+### S0. Базовая линия копии
+
+```
+$ bun run arch:check
+arch:check open-school: нарушений — 0
+arch:check: нарушений нет
+arch:check project: нарушений — 0
+$ bun test runners/u7-bot/src/bridge     → 355 pass, 0 fail (17 файлов)
+$ bun run graph                          → узлов — 563, рёбер — 938, внешних ссылок — 0
+```
+
+### S1. Путь возврата в меню (вопрос 5)
+
+Каркас: `gen ui-module home runners/u7-bot --write` в копии (dry-run сначала), затем руками: экран `HomeMenuScreenDef` (имя `homeMenu`) с четырьмя дверями `to` и локальным `help`, сторис с `leads` на `exploreSchool`, `browseCourses`, `myStudy`, `myStreams`, модуль, код, представление, `OpenSchoolUiSetDef`, `OpenSchoolBotUiAppDef` (`entries.start` → `HomeMenuScreenDef`), сборки `OpenSchoolBotCodes`/`OpenSchoolBotViews`.
+
+**V1** — `home` корневая, `leads` на четыре сторис, `after: 'home'` у исходов `mainMenu` двенадцати сторис, `after: StudyHubScreenDef.at({})` у исхода `study`:
+
+```
+$ bun run arch:check
+arch:check open-school: нарушений — 0
+arch:check: нарушений нет
+arch:check project: нарушений — 0
+$ bun run graph   → Записан: .dmg/graph.json (узлов — 570, рёбер — 950, внешних ссылок — 0)
+```
+- Прирост к базе: +7 узлов (модуль, сторис, экран, 4 действия), +12 рёбер: `leads` 4, `leadsTo` 4, `includes` 2, `reads` 1 и `redirects` 1 (от адреса `after` у `study`; без него рёбер 949).
+- `props.roots` приложения: `home` вошла (`openSchoolUi/home/<сторис>`); `exploreSchool`, `browseCourses`, `myStudy` корнями быть перестали (в них ведёт `home`); остались `answerInvite`, `manageStream`, `decideGroupJoin`, `reviewOutsiders`, `reviewAlumni`, `writeReviews`. Модуль `home` — `section: true`; `mentoring` `section: false` уже в базе (так и было).
+
+**V2** — минимум: `HomeStoryDef` в `leads` четырёх сторис-целей и `to: HomeMenuScreenDef` в действии `mainMenu` их четырёх стартовых экранов:
+
+```
+arch:check open-school: нарушений — 1
+UI-37: модуль openSchoolUi/school: вспомогательный, в него ведёт только openSchoolUi/home — сторис у единственного пользователя
+arch:check: нарушений — 1
+$ bun run graph   → узлов — 570, рёбер — 957, внешних ссылок — 0
+```
+`props.roots` без `home` (остались шесть: `answerInvite`, `manageStream`, `decideGroupJoin`, `reviewOutsiders`, `reviewAlumni`, `writeReviews`); три модуля перестали быть разделами (`home: false`, `learning: false`, `school: false`); общая справка (`ScreenHelp.general()`) лишилась меню. **Выбран V1.** V2 и в минимальном виде ломает UI-37 и корни; для `to` назад нужно править экраны всех модулей.
+
+**Поведение выхода (V1).**
+- `UiChatWorld`: `/start` → «🏫 Школа» → «↩️ Главное меню» — то же сообщение правится на месте: `«В главное меню\n\nЧеловек вернулся в главное меню.\n\n🏫 Привет, Гость!\n\nВыбери раздел:»`, кнопки «🏫 Школа», «📖 Курсы», «❓ Помощь». Из каталога потоков: заметка «…из каталога потоков.», путь сброшен.
+- `BridgeWorld` (боевая сборка моста): тот же сценарий — тот же текст; мост выход не принял, беседа исполнила `after`; в логе пусто.
+- `bridge.const.test.ts`: с одним `after: 'home'` — **4 pass** (зелёный). После удаления выходов `mainMenu` и `study` из `LEGACY_EXIT_CODES` — **2 fail** («вместе покрывают ровно экраны выходов…», «объединение имён выходов…»); после переноса тринадцати экранов в `CONVERSATION_EXITS` — **4 pass**. Остаётся только `CourseWishScreenDef.questionnaire` в `LEGACY_EXIT_CODES`. `toMainMenu` и `toStudy` становятся неиспользуемыми — удалить.
+
+### S2. Доступность и изоляция (вопросы 1 и 2)
+
+Тесты: `frontend/home/logic/src/open-menu/home-menu.spike.test.ts` на `RuntimeKit` (набор — `OpenSchoolUiSetDef`, чужие модули — реестры-заглушки по образцу `LearningTestSet`), 7 тестов зелёные; `runners/u7-bot/src/ui/home-spike.test.ts` на `UiChatWorld` (боевые `UiServer`, `ServerCalls`, `ApiAppDispatch`).
+
+| Состав | Действия в `view().actions` | Локальные |
+|---|---|---|
+| гость | `school`, `courses` | `help` |
+| студент (запись есть) | `school`, `courses`, `study` | `help` |
+| ментор школы | `school`, `courses`, `mentoring` | `help` |
+| админ | `school`, `courses`, `mentoring` | `help` |
+| студент и ментор | `school`, `courses`, `study`, `mentoring` | `help` |
+| `subject === undefined` | `school`, `courses`; `status: ready`, `data.name === ''`, `faults` пуст | `help` |
+
+Порядок = порядок объявления в Def (`present()` идёт по `Object.values(def.actions)`).
+- Боевая сборка (мир `core-education`): гость 1001 — «Школа, Курсы, Помощь»; Андрей 1003 (запись есть) — «Школа, Курсы, Моя учёба, Помощь»; ментор 1004 и админ 1005 — «Школа, Курсы, Менторинг, Помощь».
+- (а) `read` отдаёт `err(SERVER_INTERNAL)`: `ready`, `['school','courses','mentoring']`, «Моя учёба» скрыта, `faults` пуст.
+- (б) `dispatchByName` бросает на `listOwnStudents` (патч `app.apiApp` в тесте): Андрей видит «Школа, Курсы, Помощь»; запись лога: `{"level":"error","source":"ui:openSchoolUi","message":"сбой вызова UC","meta":{"module":"stream","uc":"listOwnStudents","correlationId":"r-2","error":"вызов UC: бросок Error"}}`. `defect` нет — пробела `server-calls.ts` нет, отдельный `warn` не нужен. Базовая линия: Марина 1007 без патча видит «Моя учёба».
+- Тип `HomeSubject = Pick<ReadonlyAr<UserAr>, 'isSchoolMentor' | 'isAdmin' | 'view'>` компилируется (`tsc --noEmit` в `frontend/home/logic` без ошибок).
+
+### S3. «❓ Помощь» — решение: вариант Л (локальное действие)
+
+`state: { help: boolean }`, локальное `help` переключает; представление дописывает блок «Что здесь есть:» по `view.actions` (подпись из Def, `hint` из вида). Узел `local` в графе есть (`props.locals`), `arch:check` — 0 нарушений (UI-13/14/19/21 зелёные).
+
+Журнал (`UiChatWorld`): нажатие — `editMessageText` того же сообщения (`message_id` тот же, строк в чате по-прежнему 1); повторное нажатие блок скрывает (переключатель).
+- Гость, меню: `🏫 Привет, Гость!\n\nВыбери раздел:`; после нажатия: `…\n\nЧто здесь есть:\n🏫 Школа — Кто мы, где учим и что говорят выпускники\n📖 Курсы — Чему учат на курсах`.
+- Ментор (Алексей): те же две строки плюс `🛠️ Менторинг — Потоки, которые ты ведёшь`.
+- `/help` на меню — справка экрана новым сообщением: `Справка: Главное меню\nВыбери раздел\n\nЧто можно сделать:\n• ❓ Помощь — Что делает каждая кнопка меню\n\nКуда можно пойти:\n• 🏫 Школа — …\n• 📖 Курсы — …` (у ментора + `• 🛠️ Менторинг`). Общая справка на живом меню не наступает, как и сказано в брифе. «❓ Помощь» попадает в справку экрана как пункт — дублирует себя; учесть в Ф2 (текст `hint`).
+
+### S4. Меню команд (вопрос 3)
+
+Точки: `start` и `study` — `via: 'menu'` (`entry: 'study'` с `via: 'command'` заменён, `link`-точки остались); `entries.start.label` = «Главное меню»; `TelegramMenu` с `reserved: { cancel: 'Отменить ввод', help: 'Справка', link: 'Ссылка на этот экран' }`. `arch:check` — 0 нарушений (поставщик `TelegramGraphProvider` в графе: TG-03…TG-06 без нарушений).
+
+`BotCommandMenu.publish()` (старое):
+```
+delete {scope:{type:default}}
+delete {scope:{type:all_private_chats}}
+set [start:Главное меню, study:Моя учёба, help:Справка, cancel:Отменить ввод, link:Ссылка на этот экран] {scope:{type:all_private_chats}}
+```
+`TelegramMenu.publish()` (новое), `MemoryBotApi.journal`:
+```
+setMyCommands {commands:[start:Главное меню, study:Моя учёба, cancel:Отменить ввод, help:Справка, link:Ссылка на этот экран], scope:{type:all_private_chats}}
+```
+Вывод: пары (имя, описание) равны; порядок `help,cancel` → `cancel,help`; область одна, `all_private_chats`; вызовов `delete*` у `TelegramMenu` ноль, метода `deleteMyCommands` нет в `BotApi` (`grep -c deleteMyCommands` в `bot-api.types.ts` и `memory-bot-api.ts` — 0). Пробел «снять область `default`» **подтверждён**; обход — урезанный `BotCommandMenu.clear()` (Р-9). `setMyCommands` для `all_private_chats` заменяет список области, поэтому прежний `deleteMyCommands(private)` избыточен (страховка по желанию).
+
+**Ловушка Ф4 подтверждена запуском** (`UpdateRoutes.owner`, `routes-spike.test.ts`): при `via: 'menu'` без правки фильтра `COMMAND_NAMES` — `/study` → `legacy` (раньше `openSchool`), `/start` → `legacy`; с правкой — оба `openSchool`; `/start courses` — `openSchool` в обоих случаях; `/help`, `/link`, `/cancel` без живого диалога — `legacy` в обоих.
+
+### S5. `/start` при живой анкете (вопрос 4) — все пять сценариев зелёные
+
+Правка: `UpdateRoutes.COMMAND_NAMES` = точки `command` **и** `menu` без исключения `start` (`/start` без параметра → `openSchool`; ссылки — прежний путь). Сам якорь `hold` правок не потребовал. Сценарии — `runners/u7-bot/tests/e2e/s5-spike.e2e.test.ts` на `BridgeWorld`; анкета: `plantLegacyScreen` (путь `questionnaire/fullstack`, `seq: 4`) плюс `saveSession` с `input: { context }`, мир перезапущен.
+
+| № | Сценарий | Журнал |
+|---|---|---|
+| 1 | `/start` при живой анкете | диалог до: `{"path":"questionnaire/fullstack","seq":4,"input":{"context":{"q":1}}}`; после: `{"path":"school/bridge","seq":5}` (ввода нет); последнее сообщение — «🏫 Привет, Андрей!…» с «Школа, Курсы, Моя учёба, Помощь»; клавиатура сообщения анкеты `[]` |
+| 2 | следующий текст | один ответ беседы «Выбери вариант.»; «Сейчас я работаю с кнопками…» не появилась |
+| 3 | кнопка старого экрана анкеты | `lastAnswer`: «Экран устарел — нажмите /start» |
+| 4 | новый человек (tg 424242) | `/start` регистрирует гостя: меню «Привет, Тест!», диалог `{"path":"school/bridge","seq":1}`, лог пуст |
+| 5 | повтор `update_id` | число строк чата 1 → 1, лог пуст |
+
+Контроль: без правки `/start` идёт старому — сценарий 1: диалог `app/menu`, меню старого механизма; сценарий 2: «Сейчас я работаю с кнопками — сообщения не принимаются…» (тест различает); сценарий 5: 1 → 2 строк (старый механизм).
+
+### S6. Отзывы без записей (вопрос 7) — да
+
+`tests/e2e/s6-spike.e2e.test.ts`: настоящие UC `completeStudent` (Марина) и `dropStudent` (Олег) на `createTestApp`; кампания открывается событием (`waitUntil`). Результат: `completed` — `getMyCampaigns`: 1 (поля `campaignId, context, scopeId, subjectId, myRole, expiresAt, subjectOutcome, daysLeft, progress`), `listOwnStudents`: 1; `abandoned` (drop) — 1 и 1. Студента с живой кампанией и без записей по домену нет. Остаётся только В-2 (ментор вне списка школы).
+
+### Перечень правок проекта (имена и места; патча нет, код спайка выброшен)
+
+**Описание `platform/ui/src`**
+- Новое: `home/home.ui-module.ts` (`HomeUiModuleDef`), `home/open-menu/home-menu.screen.ts` (`HomeMenuScreenDef`, `reads: [ListOwnStudentsUcDef]`, `data { name, hasStudy }`, `state { help }`, действия `school/courses/study/mentoring` с `to`, `locals.help`, примеры `guest`, `student`, `helpOpen`), `home/open-menu/open-menu.story.ts` (`OpenMenuStoryDef`; `leads`: `ExploreSchool`, `BrowseCourses`, `MyStudy`, `MyStreams`; `outcomes: {}` принят).
+- Правки: `index.ts` (экспорты), `open-school-ui.set.ts` (`HomeUiModuleDef` в `modules`).
+- `outcomes.mainMenu.after: 'home'` — 12 сторис: `exploreSchool`, `browseStreams`, `viewStream`, `enrollInStream`, `reviewAlumni`, `browseCourses`, `wishModule`, `answerInvite`, `writeReviews`, `myStudy`, `viewStudentProgress`, `myStreams`; в `enroll-in-stream.story.ts` у `outcomes.study` — `after: StudyHubScreenDef.at({})`.
+
+**Код и канал**
+- `frontend/home/logic/src/`: `home-codes.ts` (`CodeLoader.screen` с ленивым `import()`), `home-subject.ts` (`HomeSubject`), `open-menu/home-menu.scode.ts` (`HomeMenuScreenCode`: `locals.help`, `availability.study` по `data.hasStudy`, `availability.mentoring` по `subject`, `load` с `own.ok && own.value.length > 0`), `index.ts`; `package.json` — добавить `@u7-scl/domain` и `dmg-core` (генератор их не пишет; без них ARC-14 ×2).
+- `frontend/home/chat/src/`: `open-menu/home-menu.view.ts` (`HomeMenuView`), `home-chat.views.ts`.
+
+**Оболочка `runners/u7-bot`**
+- `package.json` (зависимости `fe-home`, `fe-home-chat` — делает `gen`), `src/ui/open-school-bot.ui-app.ts` (`OpenMenuStoryDef` в `stories`; `entries.start`: `label: 'Главное меню'`, `address: HomeMenuScreenDef.at({})`; импорт `SchoolHubScreenDef` удалить), `open-school-bot-codes.ts` (`homeCodes()`), `open-school-bot-views.ts` (`homeChatViews` в `of` и `ofSet`), `open-school-bot.const.ts` (`start`, `study` — `via: 'menu'`; шапку-комментарий поправить).
+- `src/bridge/update-routes.ts` (`COMMAND_NAMES`), `src/bridge/bridge.const.ts` (`LEGACY_EXIT_CODES` только `questionnaire`; `CONVERSATION_EXITS` +13 экранов: `SchoolHub`, `CourseCard`, `ModuleWish`, `StreamInvite`, `StreamCatalog`, `StreamCard`, `MentorStreams`, `ReviewHub`, `StreamEnrolled` (`study`, `mainMenu`), `StreamLeft`, `AlumniReview`, `StudyHub`, `StudyProgress`).
+- Не делалось в спайке, но идёт в Ф2/Ф4: `SchoolBridgeController` с адресом хаба, `main.ts` — `TelegramMenu` + урезанный `BotCommandMenu`, тексты `exits.mainMenu`, признак «анкета жива» для `/help`.
+
+Размер: полный `bun test` копии со всеми правками — 6771 pass, 60 fail из 6831 (559 файлов). Красные закрепляют ожидаемое: `bridge.const.test.ts`/`LegacyExits`, `update-routes.test.ts` (`/study`, `/start`), `bot-dispatcher.test.ts`, `transition-bridge.test.ts`, `open-school-bot*.test.ts` и снимки, e2e «школа»/«каталог»/«запись» (входной экран — меню вместо хаба: `Expected "U7 School"`, `Received "🏫 Привет, Гость!…"`), `explore-school` «исходы сторис» (`after` теперь `home`), «ссылки на экраны» (`/link` на меню теперь отдаёт ссылку), `arch-check.test.ts` (сцена «вход ведёт на `schoolHub`»), NM-01 (имена файлов тестов спайка).
+
+### Расхождения с брифом
+
+1. **UI-37 на V2 — один модуль**, не три: `school`. У `courses` остаётся корень `answerInvite` (раздел), у `mentoring` ведут `streams` и `learning` (`section: false` уже в базе).
+2. **`bridge.const.test.ts` при `after: 'home'` зелёный**; красным он становится при удалении `mainMenu`/`study` из `LEGACY_EXIT_CODES` (2 теста), зелёным снова — после переноса в `CONVERSATION_EXITS`.
+3. **NM-01**: в корне UI-модуля допустимы только `<модуль>.ui-module.ts` и папки сторис — экран и сторис `home` нельзя положить в `home/`; имена выводятся из папки: сторис `openMenu` → `home/open-menu/open-menu.story.ts`, `OpenMenuStoryDef`; код/представление — в той же папке сторис (`open-menu/…scode.ts`, `…view.ts`). Бриф называл сторис `home`/`HomeStoryDef` — имя выбирает Ф2.
+4. **`gen ui-module`** создаёт пакеты без `@u7-scl/domain` и `dmg-core` в `dependencies` (ARC-14 ×2) и без ссылок в `node_modules` (нужен `bun install`).
+5. **«Студент» в мире `core-education`**: persona `student-passed` (1010) записей не имеет; записи — у Андрея 1003, Марины 1007, Олега 1008 (ловушка для тестов Ф2).
+6. **S2 (а) не требует** валидной записи: `ListOwnStudentsUcDef` в `StubUcPort` принимает неполную запись (`restoreResult` формы не проверяет); для проверки состава это допустимо, для теста данных — нет.
+7. `/help` на меню включает «❓ Помощь» как пункт справки экрана (самоссылка): `hint` локального действия писать с учётом этого.
+
+### Ловушки
+
+- `UiFileNames` (NM-01) красный от любого файла в корне модуля — тест `scripts/ui-file-names.test.ts` ловит и тестовые файлы спайка.
+- `bun test` целиком в копии без `data/fixtures` красный на `DataDirAudit` (5 тестов); лечится `seed:fixtures` в копии.
+- `graph` перезаписывает `.dmg/graph.json` (в копии — безопасно).
+- Циклические импорты `home-menu.screen` ↔ экраны модулей (V2) и `leads`-thunk работают без правок: `to`/`leads` — thunk.
+
+### Сомнение / Навигация
+
+Сомнение: `scripts/ui-file-names.test.ts` (NM-01) → сообщение «в корне модуля «home» — только home.ui-module.ts и папки сторис» не говорит, что имя сторис выводится из папки, а `gen story` с корневой сторис меню не описан в гайде → альтернатива: строка в `gen-kinds.md`/`naming.md` пакета `dmg-ui` про корневое меню → выгода: Ф2 не гадает с именем; цена: правка документации пакета.
+Сомнение: `bot-api.types.ts` пакета `dmg-ui` → нет `deleteMyCommands` и очистки областей в `TelegramMenuSpec` → запись в `discussion.md` `dmg-ui` (как решил оркестратор) → выгода: раннер отказывается от `BotCommandMenu`; цена: аддитивная правка `BotApi`.
+Навигация: «как собрать тест кода экрана с чужими модулями набора» → нашёл по образцу `frontend/school/logic/src/school-test-set.test-kit.ts` и `frontend/learning/logic/src/learning-test-set.test-kit.ts`, а не в оглавлении гайдов; «боевой мир для проверки меню/моста» → `runners/u7-bot/tests/helpers/ui-chat-world.ts`, `bridge-world.ts` (поиском по `UiChatWorld`).
+
+---
+Проверка основного дерева: `git -C /home/nur/dev/kalki/u7-school-main-menu status --short` показал одну строку — ` M conductor/tracks/main-menu-dmg-ui_20261207/slices/f1-spike.md` (правка брифа оркестратором: коммиты 10:06, mtime 10:10, я в основном дереве ничего не писал). Моих изменений в основном дереве нет.
+
+## Приёмка спайка (оркестратор, Opus, 2026-12-07)
+
+Вывод принят: на все семь вопросов — ответ запуском, правка пакета не нужна.
+
+- **Возврат в меню** — V1: `home` — корневая сторис, `after: 'home'` у исходов `mainMenu` двенадцати сторис, `after: StudyHubScreenDef.at({})` у `study`. Запасной путь «выход через сборку раннера» снят.
+- **Доступность и отказ** — приём `own.ok && own.value.length > 0` в `load`, «Менторинг» — по `subject` (`HomeSubject`); отдельный `warn` не нужен (сервер пишет `error`).
+- **«❓ Помощь»** — вариант Л (локальное действие, правка сообщения на месте); `hint` пишется с учётом самоссылки в `/help`.
+- **Меню команд (Р-9)** — `TelegramMenu` публикует список, `BotCommandMenu` урезается до снятия области `default`. Пробел пакета (нет `deleteMyCommands`, очистки областей в `TelegramMenuSpec`) — запись в `discussion.md` `dmg-ui` в Ф4, вместе с правкой меню; правки пакета в треке нет.
+- **`/start` при анкете** — правка `UpdateRoutes.COMMAND_NAMES` (точки `command` и `menu`, без исключения `start`), сценарии S5 — образец red Ф4.
+- **Имена (NM-01)** — сторис меню выводится из папки (`home/open-menu/…`, `OpenMenuStoryDef` или иное по брифу Ф2); `gen ui-module` не пишет `@u7-scl/domain` и `dmg-core` в `dependencies` (ARC-14) и требует `bun install` — учесть в Ф2.
+- **Тестовый мир** — записи студента у Андрея 1003, Марины 1007, Олега 1008; `student-passed` (1010) записей не имеет.
+- Сомнения отчёта (строка о корневой сторис меню в `gen-kinds.md`/`naming.md` `dmg-ui`, поле выхода для человека) — хвосты приёмки трека.
