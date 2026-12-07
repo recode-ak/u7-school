@@ -15,9 +15,11 @@ export const SESSION_IDLE_MINUTES = 60;
  * Напоминания перед автозакрытием: «осталось N минут», по убыванию — в
  * порядке отправки; номер напоминания — отметка `remindersSent`.
  */
-export const SESSION_REMINDERS_MINUTES_LEFT = [15, 5] as const;
+export const SESSION_REMINDERS_MINUTES_LEFT = [20, 10] as const;
 /** Окно возврата занятия, закрытого по таймеру: минут от автозакрытия. */
 export const SESSION_RETURN_WINDOW_MINUTES = 180;
+/** Шаг обхода занятий (`sessionSweep`), минут: меньше промежутков между порогами напоминаний. */
+export const SWEEP_INTERVAL_MINUTES = 2;
 
 const description = v.description;
 

@@ -130,7 +130,7 @@ export const StudentEvents = EventDef.define('stream.student', {
   sessionReminder: {
     label: 'Занятие скоро закроется',
     description:
-      'Студент давно ничего не делал в открытом занятии: до автозакрытия осталось minutesLeft минут (напоминания за 15 и за 5 минут, каждое — один раз). Публикует Job sessionSweep.',
+      'Студент давно ничего не делал в открытом занятии: до автозакрытия осталось minutesLeft минут (напоминания за 20 и за 10 минут, каждое — один раз). Публикует Job sessionSweep.',
     payload: v.object({
       studentId: F.uuid('записи студента'),
       userId: F.uuid('пользователя'),

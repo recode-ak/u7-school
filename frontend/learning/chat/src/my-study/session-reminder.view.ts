@@ -4,7 +4,7 @@ import { SessionTexts } from '../shared/session-texts';
 
 /**
  * «⏳ Занятие закроется» студенту: одно представление на оба порога, число
- * минут до автозакрытия приходит в данных уведомления (15 и 5).
+ * минут до автозакрытия приходит в данных уведомления (20 и 10).
  */
 export const SessionReminderView = NotificationPresenter.for(
   SessionReminderNotificationDef,

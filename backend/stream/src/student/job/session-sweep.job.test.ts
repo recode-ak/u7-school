@@ -44,7 +44,7 @@ describe('SessionSweepJob', () => {
   it('тик только у записей, которым пора: остальные не пишутся, findStudying не вызывается', async () => {
     let studyingCalls = 0;
     env.seedStudents(
-      inSession(), // идёт с T0 — на 45-й минуте пора напомнить
+      inSession(), // идёт с T0 — на 40-й минуте пора напомнить
       { ...studentState('enrolled'), uuid: OTHER }, // занятий нет
       {
         ...withStep({
@@ -55,7 +55,7 @@ describe('SessionSweepJob', () => {
     );
     env.seedStudents(
       {
-        ...withStep({ studySessions: [openSession(T0 + 40 * MINUTE)] }),
+        ...withStep({ studySessions: [openSession(T0 + 35 * MINUTE)] }),
         uuid: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
       }, // начато недавно — тик не нужен
     );
@@ -64,14 +64,14 @@ describe('SessionSweepJob', () => {
       return [];
     };
 
-    await sweepAt(45);
+    await sweepAt(40);
 
     expect(studyingCalls).toBe(0);
     expect(env.students.saved.map((s) => s.uuid)).toEqual([STUDENT]);
     expect(events()).toEqual([
       [
         'stream.student.sessionReminder',
-        { studentId: STUDENT, userId: USER, streamId: STREAM, minutesLeft: 15 },
+        { studentId: STUDENT, userId: USER, streamId: STREAM, minutesLeft: 20 },
       ],
     ]);
   });
@@ -86,11 +86,11 @@ describe('SessionSweepJob', () => {
     };
     const names = () => events().map(([name]) => name);
 
-    await sweepAt(45);
+    await sweepAt(40);
     expect(names()).toEqual(['stream.student.sessionReminder']);
 
     next();
-    await sweepAt(45);
+    await sweepAt(40);
     expect(events()).toEqual([]);
     expect(savedSince()).toEqual([]);
 
