@@ -1,6 +1,7 @@
 /**
  * Контрактные проверки архитектуры (TST-06): граф Def, слои, единицы выноса,
- * долг и код UI. Запуск — `bun run arch:check`, код выхода 1 при нарушениях.
+ * долг, код UI, чтение роли MENTOR и тесты `*.ui-app.test.ts`.
+ * Запуск — `bun run arch:check`, код выхода 1 при нарушениях.
  * @see conductor/architecture/naming.md
  */
 import { Glob } from 'bun';
@@ -12,6 +13,8 @@ import {
   reportArchCheck,
 } from 'dmg-core/arch';
 import { DEBT_MD, DomainArch } from './domain-arch';
+import { MentorRoleScanner } from './mentor-role-scanner';
+import { UiAppTestScanner } from './ui-app-test-scanner';
 import { UiCodeScanner } from './ui-code-scanner';
 
 /** Приложения под проверкой (D-97): состав — из входа графа. */
@@ -58,7 +61,8 @@ async function runnerPackages(root: string): Promise<Record<string, string>> {
 }
 
 /**
- * Проверки проекта сверх `ArchChecker`: поля записей долга и код UI (D-OS-7)
+ * Проверки проекта сверх `ArchChecker`: поля записей долга, код UI (D-OS-7),
+ * чтение роли MENTOR записи (D-OS-12) и тесты `*.ui-app.test.ts` (TST-09)
  * по исходникам раскладки долга. Возвращает строки нарушений.
  */
 export async function runProjectChecks(root = '.'): Promise<string[]> {
@@ -66,6 +70,8 @@ export async function runProjectChecks(root = '.'): Promise<string[]> {
   return [
     ...DEBT_CHECKER.report(input),
     ...new UiCodeScanner(await runnerPackages(root)).check(input.code),
+    ...new MentorRoleScanner().check(input.code),
+    ...new UiAppTestScanner().check(input.code),
   ];
 }
 

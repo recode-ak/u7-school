@@ -33,7 +33,7 @@ describe('arch:check', () => {
 });
 
 describe('arch:check project', () => {
-  it('репозиторий — без нарушений долга и кода UI', async () => {
+  it('репозиторий — без нарушений долга, кода UI, роли MENTOR (D-OS-12) и тестов *.ui-app.test.ts (TST-09)', async () => {
     expect(await runProjectChecks()).toEqual([]);
   });
 });

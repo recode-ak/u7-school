@@ -31,5 +31,7 @@
 | NM-01 | имена и места файлов UI — `scripts/ui-file-names.test.ts` (`UiNamesLayout`: описание, код, канал `chat`, оболочка `runners/u7-bot/src/{ui,bridge}`) |
 | ARC-10 | код приложения — `@u7-scl/*` (отсекает белый список импортов в `biome.json` пакета) |
 | TST-06 | `bun run check` и `bun run arch:check` |
+| TST-09 | тест `*.ui-app.test.ts` не читает Def как данные (`…Def.entries`, `.outcomes`, `.actions`, `.screens`, `.stories`, `.notifications`, `.modules`, `.params`, `.leads`, `.normalize`, `Object.keys/values/entries(…Def`, `ids.screen/story/notification(`; `…Def.at(…)` открыт) — `UiAppTestScanner`; остальное TST-09 — ревью |
+| D-OS-12 | роль MENTOR записи (`.isMentor()` или ссылка `.isMentor` — вызов с аргументом не в счёт; `.hasRole(…)`/`.roles.includes(…)` с литералом `MENTOR`) вне `platform/domain/src/user/`, тестов и комментариев — `MentorRoleScanner` |
 
 Тестирование бота — [ui/bot-test.md](./ui/bot-test.md).

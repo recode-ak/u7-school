@@ -25,7 +25,7 @@ const FRONT_ZONE = /^(platform\/ui|frontend\/[^/]+\/[^/]+)\/src\/.+\.ts$/;
 /** Канал раннера: группа — каталог канала `runners/<r>/src/ui/`. */
 const CHANNEL_ZONE = /^(runners\/[^/]+\/src\/ui\/).+\.ts$/;
 /** Файл тестов или тестовых данных: ему открыты тестовые входы. */
-const TEST_FILE = /\.test(-kit)?\.ts$/;
+export const TEST_FILE = /\.test(-kit)?\.ts$/;
 
 /** Каталог раннера канала `runners/<r>/src/ui/`: `runners/<r>/`. */
 const runnerOf = (channel: string): string =>
