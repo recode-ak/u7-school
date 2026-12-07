@@ -8,32 +8,32 @@
 
 ## Очередь
 
-Порядок — по [roadmap.md](./roadmap.md); правит Нурболат. Пункт в очереди — согласие создать трек из кандидата.
+Порядок — по [roadmap/stages.md](../roadmap/stages.md); правит Нурболат. Пункт в очереди — согласие создать трек из кандидата.
 
-1. ~~`dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф)~~ — трек завершён 2026-11-19, [итог](./archive/dmg-ui-stories-core_20261119/summary.md)
-2. ~~`dmg-ui`: сторис — каналы и гайд «Задачи фронта»~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-stories-channels_20261119/summary.md)
-3. ~~`dmg-ui`: структура и именование~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-naming_20261120/summary.md)
-4. ~~`school` на новую форму сторис — трек 3~~ — трек завершён 2026-11-21, [итог](./archive/school-stories-form_20261121/summary.md); исполнение — DeepSeek flash
-5. ~~`dmg-core`: оси и единица выноса — заготовка раскладки проекта, трек 1~~ — трек завершён 2026-11-24, [итог](./archive/dmg-core-axes_20261124/summary.md); `dmg-core` `v0.7.0`
-6. ~~`dmg-ui`: раскладка фронта — там же, трек 2~~ — трек завершён 2026-11-25, [итог](./archive/dmg-ui-layout_20261124/summary.md); `dmg-ui` `v0.6.0`, `dmg-core` `v0.8.0`
-7. ~~Раскладка бэка u7-school — там же, трек 3~~ — слит с п. 8 в один трек (Нурболат, 2026-11-25): `u7-layout` — трек завершён 2026-11-25, [итог](./archive/u7-layout_20261125/summary.md); u7-school `v0.6.0` на проде
+1. ~~`dmg-ui`: сторис — ядро (связи, доступность, поле из схемы, граф)~~ — трек завершён 2026-11-19, [итог](./archive/dmg-ui-stories-core_20261119/)
+2. ~~`dmg-ui`: сторис — каналы и гайд «Задачи фронта»~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-stories-channels_20261119/)
+3. ~~`dmg-ui`: структура и именование~~ — трек завершён 2026-11-20, [итог](./archive/dmg-ui-naming_20261120/)
+4. ~~`school` на новую форму сторис — трек 3~~ — трек завершён 2026-11-21, [итог](./archive/school-stories-form_20261121/); исполнение — DeepSeek flash
+5. ~~`dmg-core`: оси и единица выноса — заготовка раскладки проекта, трек 1~~ — трек завершён 2026-11-24, [итог](./archive/dmg-core-axes_20261124/); `dmg-core` `v0.7.0`
+6. ~~`dmg-ui`: раскладка фронта — там же, трек 2~~ — трек завершён 2026-11-25, [итог](./archive/dmg-ui-layout_20261124/); `dmg-ui` `v0.6.0`, `dmg-core` `v0.8.0`
+7. ~~Раскладка бэка u7-school — там же, трек 3~~ — слит с п. 8 в один трек (Нурболат, 2026-11-25): `u7-layout` — трек завершён 2026-11-25, [итог](./archive/u7-layout_20261125/); u7-school `v0.6.0` на проде
 8. ~~Раскладка фронта u7-school и приёмка документации — там же, трек 4~~ — в треке п. 7
-9. ~~`dmg-core`: `gen` и `sync` принимают виды и роли от пакетов~~ — трек завершён 2026-11-26, [итог](./archive/dmg-gen-sync-ext_20261125/summary.md); `dmg-core` `v0.9.0`, `dmg-ui` `v0.7.0` (три репо)
-9а. ~~Документация: дерево и знания агентов (`docs-tree`)~~ — трек завершён 2026-11-26, [итог](./archive/docs-tree_20261126/summary.md); `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0`; `courses` приостановлен до п. 9б (Нурболат, 2026-11-26)
-9б. ~~Раскладка документации u7-school (`docs-layout`) — облегчённый~~ — трек `docs-layout-lite` завершён 2026-11-26, [итог](./archive/docs-layout-lite_20261126/summary.md); большой перенос — в п. 17 ([roadmap/docs-layout.md](./roadmap/docs-layout.md)); затем продолжение п. 10
-10. ~~Контроллер `courses`~~ — трек завершён 2026-11-27, [итог](./archive/courses-dmg-ui_20261126/summary.md); `dmg-ui` `v0.9.0`–`v0.10.2`
-10а. ~~`dmg-ui`: входы сторис в графе — производное свойство `startsFrom` узла `story`~~ — трек завершён 2026-11-27, [итог](./archive/dmg-ui-story-entries_20261127/summary.md); `dmg-ui` `v0.11.0` (D-UI-133, D-UI-134)
-11. ~~Контроллер `peer-review`~~ — трек `peer-review-dmg-ui` завершён 2026-11-27, [итог](./archive/peer-review-dmg-ui_20261127/summary.md)
-12. ~~Контроллер `streams`~~ — трек `streams-dmg-ui` завершён 2026-11-29, [итог](./archive/streams-dmg-ui_20261127/summary.md)
-12ф. ~~`dmg-ui`: форма — каналонезависимое ядро (создание и правка), мастер чата, форма web~~ — трек `dmg-ui-form` завершён 2026-12-02, [итог](./archive/dmg-ui-form_20261128/summary.md); `dmg-core` `v0.11.0`, `dmg-ui` `v0.12.0`
-12а. ~~Группа потока (автоподключение, доработки сообщества `dmg-ui`) и мастер создания потока~~ — трек `streams-group-wizard` завершён 2026-12-03, [итог](./archive/streams-group-wizard_20261202/summary.md); `dmg-ui` `v0.13.0` (D-UI-140…144), `dmg-core` `v0.11.1` (D-117); выкачен в 0.8.0 2026-12-04
-13. ~~Контроллер `learning`~~ — трек `learning-dmg-ui` завершён 2026-12-04, [итог](./archive/learning-dmg-ui_20261204/summary.md); вместе с переделкой завершения модуля в домене (Нурболат, 2026-12-04); `dmg-ui` `v0.14.2`; выкачен в 0.9.0 2026-12-04
-13а. ~~Трек «Дискуссионное и отложенное»~~ — журнал разобран 2026-12-05 ([deferred-features.md](./roadmap/deferred-features.md)): учёт учебного времени — трек `study-time` (2026-12-05), выкачен в 0.10.0 2026-12-06, [итог](./archive/study-time_20261205/summary.md); несколько курсов — после `mentor`
-14. ~~Смысл поля в `dmg-core`, показ — в `dmg-ui`~~ — трек `field-meaning` завершён 2026-12-06, [итог](./archive/field-meaning_20261206/summary.md); `dmg-core` `v0.13.0` (D-119, DOM-20), `dmg-ui` `v0.19.0` (D-UI-151)
-15. ~~Контроллер `mentor`~~ — трек `mentoring-dmg-ui` завершён и выкачен в `0.12.0` 2026-12-07, [итог](./archive/mentoring-dmg-ui_20261206/summary.md); модуль UI `mentoring` («🛠️ Менторинг»), прогресс студента — один экран; переход контроллеров закрыт
-15а. ~~Главное меню и `/start` на `dmg-ui`~~ — трек `main-menu-dmg-ui` выполнен 2026-12-07 в ветке `main-menu-dmg-ui` ([spec](./archive/main-menu-dmg-ui_20261207/spec.md), [итог](./archive/main-menu-dmg-ui_20261207/summary.md); слияние в `main` — Нурболат); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
-16. ~~Анкета заново~~ — трек `questionnaire-redesign_20261207` выполнен 2026-12-07 в ветке `questionnaire-redesign` ([spec](./archive/questionnaire-redesign_20261207/spec.md), [итог](./archive/questionnaire-redesign_20261207/summary.md); выкачен в `0.14.0` 2026-12-08 вместе с треком `questionnaire-choice` — [его хвосты](./archive/questionnaire-choice_20261207/summary-tails.md)); модуль UI `questionnaire`, старый механизм UI и мост сняты (D-OS-14); `dmg-ui` `v0.21.0` (D-UI-153)
-17. `dmg-core`: генерация документации из графа — **в работе**: трек `docs-from-graph` (Нурболат, терминал, 2026-12-07: «создать трек и начать выполнять параллельно с ручной проверкой и выкаткой релиза, закрывающего этап 3»; ветка `docs-from-graph`, рабочая копия `../u7-school-docs-from-graph`, `dmg-core` — ветка `docs-from-graph`); затем перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](./roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
+9. ~~`dmg-core`: `gen` и `sync` принимают виды и роли от пакетов~~ — трек завершён 2026-11-26, [итог](./archive/dmg-gen-sync-ext_20261125/); `dmg-core` `v0.9.0`, `dmg-ui` `v0.7.0` (три репо)
+9а. ~~Документация: дерево и знания агентов (`docs-tree`)~~ — трек завершён 2026-11-26, [итог](./archive/docs-tree_20261126/); `dmg-core` `v0.10.0`, `dmg-ui` `v0.8.0`; `courses` приостановлен до п. 9б (Нурболат, 2026-11-26)
+9б. ~~Раскладка документации u7-school (`docs-layout`) — облегчённый~~ — трек `docs-layout-lite` завершён 2026-11-26, [итог](./archive/docs-layout-lite_20261126/); большой перенос — в п. 17 ([roadmap/docs-layout.md](../roadmap/docs-layout.md)); затем продолжение п. 10
+10. ~~Контроллер `courses`~~ — трек завершён 2026-11-27, [итог](./archive/courses-dmg-ui_20261126/); `dmg-ui` `v0.9.0`–`v0.10.2`
+10а. ~~`dmg-ui`: входы сторис в графе — производное свойство `startsFrom` узла `story`~~ — трек завершён 2026-11-27, [итог](./archive/dmg-ui-story-entries_20261127/); `dmg-ui` `v0.11.0` (D-UI-133, D-UI-134)
+11. ~~Контроллер `peer-review`~~ — трек `peer-review-dmg-ui` завершён 2026-11-27, [итог](./archive/peer-review-dmg-ui_20261127/)
+12. ~~Контроллер `streams`~~ — трек `streams-dmg-ui` завершён 2026-11-29, [итог](./archive/streams-dmg-ui_20261127/)
+12ф. ~~`dmg-ui`: форма — каналонезависимое ядро (создание и правка), мастер чата, форма web~~ — трек `dmg-ui-form` завершён 2026-12-02, [итог](./archive/dmg-ui-form_20261128/); `dmg-core` `v0.11.0`, `dmg-ui` `v0.12.0`
+12а. ~~Группа потока (автоподключение, доработки сообщества `dmg-ui`) и мастер создания потока~~ — трек `streams-group-wizard` завершён 2026-12-03, [итог](./archive/streams-group-wizard_20261202/); `dmg-ui` `v0.13.0` (D-UI-140…144), `dmg-core` `v0.11.1` (D-117); выкачен в 0.8.0 2026-12-04
+13. ~~Контроллер `learning`~~ — трек `learning-dmg-ui` завершён 2026-12-04, [итог](./archive/learning-dmg-ui_20261204/); вместе с переделкой завершения модуля в домене (Нурболат, 2026-12-04); `dmg-ui` `v0.14.2`; выкачен в 0.9.0 2026-12-04
+13а. ~~Трек «Дискуссионное и отложенное»~~ — журнал разобран 2026-12-05 ([deferred-features.md](../roadmap/deferred-features.md)): учёт учебного времени — трек `study-time` (2026-12-05), выкачен в 0.10.0 2026-12-06, [итог](./archive/study-time_20261205/); несколько курсов — после `mentor`
+14. ~~Смысл поля в `dmg-core`, показ — в `dmg-ui`~~ — трек `field-meaning` завершён 2026-12-06, [итог](./archive/field-meaning_20261206/); `dmg-core` `v0.13.0` (D-119, DOM-20), `dmg-ui` `v0.19.0` (D-UI-151)
+15. ~~Контроллер `mentor`~~ — трек `mentoring-dmg-ui` завершён и выкачен в `0.12.0` 2026-12-07, [итог](./archive/mentoring-dmg-ui_20261206/); модуль UI `mentoring` («🛠️ Менторинг»), прогресс студента — один экран; переход контроллеров закрыт
+15а. ~~Главное меню и `/start` на `dmg-ui`~~ — трек `main-menu-dmg-ui` выполнен 2026-12-07 в ветке `main-menu-dmg-ui` ([spec](./archive/main-menu-dmg-ui_20261207/), [итог](./archive/main-menu-dmg-ui_20261207/); слияние в `main` — Нурболат); с долгом T-DEBT-16, T-DEBT-18, C-DEBT-65
+16. ~~Анкета заново~~ — трек `questionnaire-redesign_20261207` выполнен 2026-12-07 в ветке `questionnaire-redesign` ([spec](./archive/questionnaire-redesign_20261207/), [итог](./archive/questionnaire-redesign_20261207/); выкачен в `0.14.0` 2026-12-08 вместе с треком `questionnaire-choice` — [его хвосты](./archive/questionnaire-choice_20261207/)); модуль UI `questionnaire`, старый механизм UI и мост сняты (D-OS-14); `dmg-ui` `v0.21.0` (D-UI-153)
+17. `dmg-core`: генерация документации из графа — **в работе**: трек `docs-from-graph` (Нурболат, терминал, 2026-12-07: «создать трек и начать выполнять параллельно с ручной проверкой и выкаткой релиза, закрывающего этап 3»; ветка `docs-from-graph`, рабочая копия `../u7-school-docs-from-graph`, `dmg-core` — ветка `docs-from-graph`); затем перенос документации u7-school по частям `conductor/` / `docs/` / `roadmap/` ([заготовка](../roadmap/docs-layout.md), кандидат `[?]` в [tracks.md](./tracks.md))
 
 ## Правила
 

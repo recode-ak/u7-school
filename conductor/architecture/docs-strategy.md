@@ -1,6 +1,6 @@
 # Стратегия документации
 
-**Назначение:** какая документация бывает, для кого, где лежит и как не устаревает. Общая картина — [vision.md](./vision.md) §5, решение — D-81; что планируется дальше (`docs:llm`, `docs:tech`, запросы к графу) — [docs-strategy-roadmap.md](./docs-strategy-roadmap.md).
+**Назначение:** какая документация бывает, для кого, где лежит и как не устаревает. Общая картина — [vision.md](./vision.md) §5, решение — D-81; что планируется дальше (`docs:llm`, `docs:tech`, запросы к графу) — [roadmap/docs-strategy.md](../../roadmap/docs-strategy.md).
 
 > Статус: **действует.** Граф приложения — `bun run graph` → `.dmg/graph.json`; состояние из графа — `bun run docs:gen` (команда `dmg-core docs gen`, пути — `docs.generated` в `.dmg/config.json`) → `docs/state/`, коммитится, `docs gen --check` — в `bun run check` рядом с `docs --check`.
 
@@ -30,7 +30,7 @@
 - не дублирует сгенерированное и код — ссылается на эталон и файлы;
 - бюджет — рекомендация по скилу `conductor-docs`.
 
-Генерируемая техническая (`docs:tech`) — план: [docs-strategy-roadmap.md](./docs-strategy-roadmap.md) §3.
+Генерируемая техническая (`docs:tech`) — план: [roadmap/docs-strategy.md](../../roadmap/docs-strategy.md) §3.
 
 ## 4. Где что лежит
 
@@ -47,4 +47,4 @@
 
 - Def несут документацию в `label`/`description` — JSDoc их не дублирует.
 - Комментарий объясняет *почему*, а не *что*. На русском.
-- Что допустимо в комментарии и предел JSDoc — CODE-04 пакета (`node_modules/dmg-core/docs/reference/rules.md`, решение D-59 пакета); действует и в u7-school. Маркеры `C-DEBT-<n>` — по [conductor/debt/](../debt/README.md).
+- Что допустимо в комментарии и предел JSDoc — CODE-04 пакета (`node_modules/dmg-core/docs/reference/rules.md`, решение D-59 пакета); действует и в u7-school. Маркеры `C-DEBT-<n>` — по [roadmap/debt/](../../roadmap/debt/README.md).

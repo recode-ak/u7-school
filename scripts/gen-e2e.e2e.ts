@@ -59,7 +59,7 @@ function copyProject(): void {
     'package.json',
     'tsconfig.json',
     '.dmg/config.json',
-    'conductor/debt/code.md',
+    'roadmap/debt/code.md',
   ]) {
     mkdirSync(dirname(join(project, file)), { recursive: true });
     cpSync(join(REPO, file), join(project, file));

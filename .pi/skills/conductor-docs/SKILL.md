@@ -14,8 +14,8 @@ description: Правила создания и ведения документ�
 | вид документа, бюджет, подпись, реестр по ID | `docs-format.md` пакета (выше) |
 | новый лист или раздел `conductor/` | строка с подписью в оглавлении раздела ([conductor/index.md](../../../conductor/index.md) или `index.md` каталога) |
 | архив трека: что остаётся, куда живое знание | [workflow.md](../../../conductor/workflow.md) «Завершение трека», шаг «Архивация» |
-| заготовка трека, сомнение без решения | [roadmap/](../../../conductor/roadmap/), [roadmap/discussion.md](../../../conductor/roadmap/discussion.md) |
-| запись долга | [debt/README.md](../../../conductor/debt/README.md) |
+| заготовка трека, сомнение без решения | [roadmap/](../../../roadmap/), [roadmap/discussion.md](../../../roadmap/discussion.md) |
+| запись долга | [debt/README.md](../../../roadmap/debt/README.md) |
 | серийный ID (решение, долг, правило) | [architecture/numbering.md](../../../conductor/architecture/numbering.md) |
 
 ## Бюджет — рекомендация

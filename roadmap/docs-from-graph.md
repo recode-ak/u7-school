@@ -1,22 +1,22 @@
 # Вход для трека «Генерация документации из графа» (`docs-from-graph`)
 
-**Назначение:** что обязана решить spec трека п. 17 [очереди](../queue.md) (первая часть — генератор состояния; вторая — перенос документации, [docs-layout.md](./docs-layout.md)), что уже решено и с чем трек пересекается.
+**Назначение:** что обязана решить spec трека п. 17 [очереди](../conductor/queue.md) (первая часть — генератор состояния; вторая — перенос документации, [docs-layout.md](./docs-layout.md)), что уже решено и с чем трек пересекается.
 
-> Статус: **черновик заготовки** (orchestrator, 2026-12-07, по просьбе Нурболата — подготовить, пока идёт п. 16). Трек не зарегистрирован. Этап 4 ([roadmap.md](../roadmap.md)): регистрация — после релиза, закрывающего этап 3 (выкатка анкеты, п. 16), и выпуска `dmg-core` `0.14.0` из Ф2а анкеты (§ 5).
+> Статус: **черновик заготовки** (orchestrator, 2026-12-07, по просьбе Нурболата — подготовить, пока идёт п. 16). Трек не зарегистрирован. Этап 4 ([roadmap/stages.md](stages.md)): регистрация — после релиза, закрывающего этап 3 (выкатка анкеты, п. 16), и выпуска `dmg-core` `0.14.0` из Ф2а анкеты (§ 5).
 
 ---
 
 ## 1. Что уже есть
 
 - **Граф** — `bun run graph` → `.dmg/graph.json` (D-96 пакета, в `.gitignore`), 1,3 МБ на 2026-12-07: 563 узла 22 видов (домен: `module`, `aggregate`, `useCase` 107, `event`, `error`, `domainRule`, `job`, `eventReaction`; UI: `uiApp`, `uiModule`, `story` 23, `screen` 45, `action` 174, `notification` 23, виды чата) и 938 рёбер 20 видов (`reads`, `failsWith`, `touches`, `leadsTo`, `includes`, `emits`, `invokes`, `notifiedBy`, …). Узел — `kind`, `id`, `label`, `description`, родитель, свойства (у экранов — `examples`).
-- **Формат дерева** (D-114 пакета, [docs-format.md](../../node_modules/dmg-core/docs/reference/docs-format.md) § 1, § 5, § 7): вид «генерируемое» — путь из `docs.generated` в `.dmg/config.json`, без бюджета и подписей; часть проекта «состояние — из графа и Def». В проекте `docs.generated` не задан, генератора нет.
+- **Формат дерева** (D-114 пакета, [docs-format.md](../node_modules/dmg-core/docs/reference/docs-format.md) § 1, § 5, § 7): вид «генерируемое» — путь из `docs.generated` в `.dmg/config.json`, без бюджета и подписей; часть проекта «состояние — из графа и Def». В проекте `docs.generated` не задан, генератора нет.
 - **Концепция модулей руками** (Р-3 `docs-layout`): `platform/domain/docs/` — `course`, `school`, `stream`; `platform/ui/docs/` — `school`. В концепции нет перечней UC и экранов — только ссылка на состояние (Р-2 `docs-layout`), а ссылаться пока не на что.
 - **Требование к UI — пример в манифесте** (D-80): все `ui-spec.md` контроллеров уже сняты, кроме анкеты (`runners/u7-bot/src/controllers/questionnaire/ui-spec.md`) — её снимает п. 16.
-- **Замысел** — D-81, [docs-strategy.md](../architecture/docs-strategy.md) § 2–4, [vision.md](../architecture/vision.md) § 5: факты — детерминированно из графа; смысл — моделью (`docs:llm`, `defHash`); агенту — запросы к графу; техническая часть — `docs:tech`.
+- **Замысел** — D-81, [docs-strategy.md](../conductor/architecture/docs-strategy.md) § 2–4, [vision.md](../conductor/architecture/vision.md) § 5: факты — детерминированно из графа; смысл — моделью (`docs:llm`, `defHash`); агенту — запросы к графу; техническая часть — `docs:tech`.
 
 ## 2. Расхождения в документах (снять в spec)
 
-1. **Где живёт генератор.** [roadmap.md](../roadmap.md) — в таблице «Что нужно от `dmg-core`» (этап 4); `docs-strategy.md` (Статус) — «строит `dmg-cli` над `graph.json`, пакеты не дают», этап 4. `dmg-cli` — нерабочая заготовка (`~/dev/tools/dmg/dmg-cli/README.md`).
+1. **Где живёт генератор.** [roadmap/stages.md](stages.md) — в таблице «Что нужно от `dmg-core`» (этап 4); `docs-strategy.md` (Статус) — «строит `dmg-cli` над `graph.json`, пакеты не дают», этап 4. `dmg-cli` — нерабочая заготовка (`~/dev/tools/dmg/dmg-cli/README.md`).
 2. ~~Зачем трек в этапе 3~~ — снято В-1: условие D-80 отпало (`ui-spec.md` снимались без генератора), мотив — Р-2 `docs-layout` (ссылка концепции на состояние, значение `docs.generated` для переноса); roadmap поправлен 2026-12-07.
 3. `queue.md` п. 17 ещё говорит об этапе 3 и снятии `legacy-ui` — формулировку правит п. 16 при закрытии (ФР-8 его spec); здесь не трогаем, чтобы не конфликтовать с веткой анкеты.
 

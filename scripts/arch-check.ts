@@ -37,8 +37,8 @@ const DEBT_LAYOUT: DebtLayout = {
   exclude: ['scripts/**/*.test.ts'],
   registries: {
     code: DEBT_MD,
-    tests: 'conductor/debt/tests.md',
-    product: 'conductor/debt/product.md',
+    tests: 'roadmap/debt/tests.md',
+    product: 'roadmap/debt/product.md',
   },
 };
 

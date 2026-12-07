@@ -1,7 +1,7 @@
 # Спецификация: генерация документации из графа и перенос документации u7-school
 
-**Трек:** `docs-from-graph_20261207` · п. 17 [очереди](../../queue.md) · этап 4 [roadmap](../../roadmap.md)
-**Вход:** [docs-from-graph.md](../../roadmap/docs-from-graph.md) (генератор), [docs-layout.md](../../roadmap/docs-layout.md) (перенос).
+**Трек:** `docs-from-graph_20261207` · п. 17 [очереди](../../queue.md) · этап 4 [roadmap](../../../roadmap/stages.md)
+**Вход:** [docs-from-graph.md](../../../roadmap/docs-from-graph.md) (генератор), [docs-layout.md](../../../roadmap/docs-layout.md) (перенос).
 **Где:** u7-school — ветка `docs-from-graph`, рабочая копия `../u7-school-docs-from-graph` (от `questionnaire-redesign`); `dmg-core`, `dmg-ui` — ветки `docs-from-graph`. Теги и push пакетов — только с подтверждения Нурболата.
 
 ## 1. Обзор
@@ -75,6 +75,6 @@
 
 - `docs:llm` (смысл моделью), `docs:tech`, запросы к графу (`ls`, `show`, `impact`, `who-calls`), diff графа между релизами, `dmg-cli` — этап 4, отдельные треки.
 - Текстовое превью примеров экранов (`ScreenPreview`) в состоянии — кандидат в `discussion.md` `dmg-ui`.
-- Проверка полноты логики экрана ([ui-screen-logic.md](../../roadmap/ui-screen-logic.md)) — генератор показывает написанное.
+- Проверка полноты логики экрана ([ui-screen-logic.md](../../../roadmap/ui-screen-logic.md)) — генератор показывает написанное.
 - Новые концепции модулей без концепции (`dossier`, `peer-review`, `questionnaire`, `user`, `wish`, UI-модули кроме `school`).
 - Слияние ветки в `main`, теги и push пакетов, выкатка — по решению Нурболата.

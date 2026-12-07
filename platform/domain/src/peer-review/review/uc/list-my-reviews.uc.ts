@@ -8,7 +8,7 @@ import { ReviewFilterSchema, ReviewSnapshotSchema } from '../review.types';
  * (`createdAt` ↓, затем `uuid` ↓). Адресат — субъект, поэтому `allowAll`.
  * Фильтр передаётся репозиторию. Ждёт модуль «Мой профиль»; в UI
  * peer-review не используется.
- * @see conductor/roadmap/my-profile.md
+ * @see roadmap/my-profile.md
  */
 export const ListMyReviewsUcDef = UseCaseDef.define({
   name: 'listMyReviews',

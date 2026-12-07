@@ -2,7 +2,7 @@
 
 **Назначение:** объединяющий документ: что измеряем о человеке в школе, откуда берутся данные и как модули складывают их в профиль.
 
-> Модуль агрегации — **`dossier`** («досье»): обобщённый объект по модулю учёбы (метрики + отзывы по сессиям и модулю) и досье студента в целом. Пока в нём только схемы навыков (`platform/domain/src/dossier`). «Метрики» — название данных (likert-баллы), не модуля. Карта модулей — [roadmap](../../roadmap.md).
+> Модуль агрегации — **`dossier`** («досье»): обобщённый объект по модулю учёбы (метрики + отзывы по сессиям и модулю) и досье студента в целом. Пока в нём только схемы навыков (`platform/domain/src/dossier`). «Метрики» — название данных (likert-баллы), не модуля. Карта модулей — [roadmap](../stages.md).
 
 ---
 
@@ -40,4 +40,4 @@
 - [metrics-conception](./metrics-conception.md) — категории, шкала, веса, формулы агрегации
 - [peer-review-system](./peer-review-system.md) — кампании и отзывы
 - [digital-passport](./digital-passport.md) — предъявление; [sessions-system](../sessions-system.md); [contribution-system](../contribution-system.md); [tasks-system](../tasks-system.md)
-- [Определение продукта](../../product.md); [Архитектура](../../architecture/index.md) и [решения](../../architecture/decisions.md)
+- [Определение продукта](../../conductor/product.md); [Архитектура](../../conductor/architecture/index.md) и [решения](../../conductor/architecture/decisions.md)

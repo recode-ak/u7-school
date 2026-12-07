@@ -107,4 +107,4 @@
 
 - [course.md](./course.md) — снимок программы в потоке, допуск к модулю.
 - [school.md](./school.md) — тема потока, группа студентов, основания членства.
-- Решения по домену — `conductor/architecture/decisions.md` (D-41, D-63, D-65), долг — `conductor/debt/product.md` (`D-DEBT-7`).
+- Решения по домену — `conductor/architecture/decisions.md` (D-41, D-63, D-65), долг — `roadmap/debt/product.md` (`D-DEBT-7`).

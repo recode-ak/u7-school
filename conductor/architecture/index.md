@@ -15,9 +15,9 @@
 - [decisions.md](./decisions.md) — ищешь, почему в проекте принято так; запись — `bunx dmg-core docs show <ID>`
 - [rules.md](./rules.md) — проверяешь, как правило пакета ложится на пакеты проекта
 - [numbering.md](./numbering.md) — заводишь новый ID решения, долга или правила
-- [Долг](../debt/README.md) — заводишь, разбираешь или гасишь запись долга
+- [Долг](../../roadmap/debt/README.md) — заводишь, разбираешь или гасишь запись долга
 - [vision.md](./vision.md) — решаешь, как вписать работу в один граф системы и порядок этапов
-- [system-landscape.md](./system-landscape.md) — думаешь о размещении, наблюдении или росте системы за пределы одного процесса
+- [system-landscape.md](../../roadmap/system-landscape.md) — думаешь о размещении, наблюдении или росте системы за пределы одного процесса
 - [docs-strategy.md](./docs-strategy.md) — решаешь, где место доменному или техническому документу
 
 ## Процесс агентов
@@ -30,8 +30,8 @@
 - [questions.md](./questions.md) — готовишь вопрос Нурболату
 - [deepseek.md](./deepseek.md) — отдаёшь шаг роли в DeepSeek
 - [team-roles.md](./team-roles.md) — распределяешь работу между людьми и агентами (черновик)
-- [feature-modeling.md](./feature-modeling.md) — моделируешь фичу до spec трека (черновик)
-- [feature-model.md](./feature-model.md) — пишешь модель фичи по формату (черновик)
+- [feature-modeling.md](../../roadmap/feature-modeling.md) — моделируешь фичу до spec трека (черновик)
+- [feature-model.md](../../roadmap/feature-model.md) — пишешь модель фичи по формату (черновик)
 
 ## UI бота
 

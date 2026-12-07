@@ -45,7 +45,7 @@ describe('OpenSchoolArch: слой поставщика без места в к�
     mono
       .root({ name: 'u7-school', workspaces })
       .file('.dmg/config.json', JSON.stringify(config))
-      .file('conductor/debt/code.md', '# Долг кода\n')
+      .file('roadmap/debt/code.md', '# Долг кода\n')
       .unit('platform/kernel', {
         name: '@u7-scl/kernel',
         exports: { '.': './src/index.ts' },
@@ -91,7 +91,7 @@ describe('OpenSchoolArch на мини-монорепо проекта: един
     mono
       .root({ name: 'u7-school', workspaces })
       .file('.dmg/config.json', gen)
-      .file('conductor/debt/code.md', '# Долг кода\n')
+      .file('roadmap/debt/code.md', '# Долг кода\n')
       .unit('platform/kernel', {
         name: '@u7-scl/kernel',
         exports: { '.': './src/index.ts' },

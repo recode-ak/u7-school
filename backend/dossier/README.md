@@ -1,11 +1,11 @@
 # dossier — модуль агрегации «досье»
 
 Модуль агрегации фактов по модулю учёбы и по студенту в целом (бывш. `metrics`
-— карта модулей: [conductor/roadmap.md](../../conductor/roadmap.md)). Потребляет
+— карта модулей: [roadmap/stages.md](../../roadmap/stages.md)). Потребляет
 факты из peer-review, sessions, stream и сводит их в досье; предъявление —
-модуль `passport` ([digital-passport.md](../../conductor/roadmap/metrics/digital-passport.md)).
+модуль `passport` ([digital-passport.md](../../roadmap/metrics/digital-passport.md)).
 Концепция:
-[conductor/roadmap/metrics/peer-review-system.md](../../conductor/roadmap/metrics/peer-review-system.md).
+[roadmap/metrics/peer-review-system.md](../../roadmap/metrics/peer-review-system.md).
 
 ## Состояние
 

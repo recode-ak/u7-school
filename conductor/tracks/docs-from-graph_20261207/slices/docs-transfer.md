@@ -1,6 +1,6 @@
 # Бриф переноса: u7-school / документация по частям `conductor/` → `roadmap/`, `process/`, `docs/`
 
-**Трек:** `docs-from-graph_20261207` · Фаза 4 · [spec](../spec.md) · [plan](../plan.md) · заготовка — [docs-layout](../../../roadmap/docs-layout.md)
+**Трек:** `docs-from-graph_20261207` · Фаза 4 · [spec](../spec.md) · [plan](../plan.md) · заготовка — [docs-layout](../../../../roadmap/docs-layout.md)
 **Черновик:** `dmg-tech-lead` (Sonnet, high), 2026-12-08, после слияния `main`; файлы не правил, записывает оркестратор. Замеры — по `git ls-files` (без `conductor/archive/`, `node_modules/`, `data/`, `docs/state/`); скрипты замеров (`map.ts` — таблица кодом, `count.ts`, `reach.ts`) — в scratchpad сессии, в репо не попадают; источник истины — таблица ниже.
 
 ## Решения оркестратора
