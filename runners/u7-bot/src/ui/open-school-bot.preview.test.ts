@@ -22,6 +22,11 @@ import {
   ProgramProjectScreenDef,
   ProgramStepScreenDef,
   ProjectCardScreenDef,
+  QuestionnaireClosedNotificationDef,
+  QuestionnaireContinueNotificationDef,
+  QuestionnaireInvitedNotificationDef,
+  QuestionnaireScreenDef,
+  QuestionnaireWarningNotificationDef,
   RemoveCandidateScreenDef,
   ReviewCampaignScreenDef,
   ReviewGuideScreenDef,
@@ -346,6 +351,16 @@ describe('снимки примеров экранов набора', () => {
     [AlumniReviewScreenDef, 'empty'],
     [AlumniReviewScreenDef, 'full'],
     [AlumniReviewScreenDef, 'long'],
+    [QuestionnaireScreenDef, 'intro'],
+    [QuestionnaireScreenDef, 'single'],
+    [QuestionnaireScreenDef, 'multiple'],
+    [QuestionnaireScreenDef, 'multipleMarked'],
+    [QuestionnaireScreenDef, 'text'],
+    [QuestionnaireScreenDef, 'scale'],
+    [QuestionnaireScreenDef, 'likertInvite'],
+    [QuestionnaireScreenDef, 'completed'],
+    [QuestionnaireScreenDef, 'abandoned'],
+    [QuestionnaireScreenDef, 'longQuestion'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, async () => {
@@ -435,6 +450,13 @@ describe('снимки примеров уведомлений набора', ()
     [StudyOutcomeNotificationDef, 'unfinished'],
     [StudyOutcomeNotificationDef, 'long'],
     [StudyOutcomeNotificationDef, 'markdown'],
+    [QuestionnaireContinueNotificationDef, 'course'],
+    [QuestionnaireContinueNotificationDef, 'noCourse'],
+    [QuestionnaireWarningNotificationDef, 'course'],
+    [QuestionnaireWarningNotificationDef, 'noCourse'],
+    [QuestionnaireClosedNotificationDef, 'course'],
+    [QuestionnaireClosedNotificationDef, 'noCourse'],
+    [QuestionnaireInvitedNotificationDef, 'sample'],
   ];
   for (const [def, example] of cases) {
     test(`${def.name} ${example}`, () => {

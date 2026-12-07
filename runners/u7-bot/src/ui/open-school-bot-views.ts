@@ -3,6 +3,7 @@ import { homeChatViews } from '@u7-scl/fe-home-chat';
 import { learningChatViews } from '@u7-scl/fe-learning-chat';
 import { mentoringChatViews } from '@u7-scl/fe-mentoring-chat';
 import { peerReviewChatViews } from '@u7-scl/fe-peer-review-chat';
+import { questionnaireChatViews } from '@u7-scl/fe-questionnaire-chat';
 import { schoolChatViews } from '@u7-scl/fe-school-chat';
 import { streamsChatViews } from '@u7-scl/fe-streams-chat';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
@@ -23,6 +24,7 @@ export class OpenSchoolBotViews {
       streamsChatViews,
       learningChatViews,
       mentoringChatViews,
+      questionnaireChatViews,
     ]);
   }
 
@@ -36,6 +38,7 @@ export class OpenSchoolBotViews {
       streamsChatViews,
       learningChatViews,
       mentoringChatViews,
+      questionnaireChatViews,
     ]);
   }
 }

@@ -5,6 +5,7 @@ import {
   MentorStreamsScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
+  QuestionnaireScreenDef,
   ReviewHubScreenDef,
   ReviewInputScreenDef,
   SchoolHubScreenDef,
@@ -147,6 +148,10 @@ export const CONVERSATION_EXITS: ReadonlyMap<
   [ids.screen(AlumniReviewScreenDef), new Set(['mainMenu'])],
   [ids.screen(StudyHubScreenDef), new Set(['mainMenu'])],
   [ids.screen(StudyProgressScreenDef), new Set(['mainMenu'])],
+  [
+    ids.screen(QuestionnaireScreenDef),
+    new Set(['completed', 'reconsidered', 'abandoned', 'skipped']),
+  ],
 ]);
 
 const BridgeChatSchema = v.looseObject({ id: v.number(), type: v.string() });

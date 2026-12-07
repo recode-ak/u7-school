@@ -13,6 +13,7 @@ export const StartByInviteUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: QuestionnaireArDef,
   callers: ['user'],
+  visible: true,
   policy: QuestionnairePolicy.rules.canAccess,
   input: v.object({
     questionnaireId: v.pipe(F.uuid('анкеты'), v.description('Анкета')),

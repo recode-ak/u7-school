@@ -328,3 +328,45 @@
 
 - **Сомнение:** (1) запись UI-37 в Ф3 → перенос в Ф4 — принято; (2) `RespondentView.cancelWarning` не используется → Ф4; (3) `ownerInfo` разбирается своим `OwnerCourse`, `WishQuestionnaireOwner` не в контракте → Ф4; (4) П-5 — отказ `load` кодом не по смыслу → фильтр в пакете, хвост Ф7; (5) `picked` (ответы) в адресе → `locals`, если аудитор Ф5 заметит.
 - **Навигация:** dry-run `bun run gen` запрещён классификатором — план файлов из `dmg-ui/docs/guides/gen-kinds.md` § 3; `row` в рядах, UI-38 и справка экрана найдены поиском по исходникам пакета (`view-rows.ts`, `row-action.rule.ts`, `screen-help.ts`) — формулировка UI-38 в `docs/reference/rules.md` неточна (хвост Ф7).
+
+### Каркас — flash (`dmg-ui-author`, 2026-12-07)
+
+$0.06, 50 ходов, 2 запуска. Генератор: модуль, сторис, экран, 4 уведомления; подключение к набору, приложению, реестрам; `visible: true` у пяти UC; запись `CONVERSATION_EXITS`. Эскалация: шаблонные уведомления без `event` роняют `UiNotifier` и сборку графа — оркестратор: заполнить `event` и `recipients` (решение 8). `arch:check` — 24 нарушения шаблона (UI-13 ×18, UI-11 ×5, UI-07 ×1), **UI-37 нет**; граф — 586 узлов, 974 ребра.
+
+### Red — `dmg-test-designer` (Sonnet `high`, 2026-12-07)
+
+294 тыс. токенов, 94 вызова, 14 мин. 105 тестов в 8 файлах (44 — `scode`, строки `test.each`), тест-киты `questionnaire-test-set` (восьмая копия `foreign`, набор без `streams`) и `questionnaire-world`. Падают по существу: заглушки шага 1, нет `owner-course.ts`/`picked-marks.ts`; один тест вида зелёный — сторож порядка кнопок.
+
+- API: `OwnerCourse.idOf(ownerInfo): string | undefined`; `PickedMarks.toggle(options, picked, code): string[]` (порядок вариантов), `PickedMarks.rows(options, picked)` (`✅ ` у отмеченных).
+- Данные уведомлений: continue/warning — `{ remaining, course? }`, closed — `{ course? }`, invited — `{}` (`toStrictEqual`); closed не на `timeout` — `err(NOT_ACTIVE)` без чтений.
+- **Сомнение:** (1) `frontend/questionnaire/logic` импортирует `@u7-scl/fe-app/testing` без зависимости в `package.json` — автору шага 3 добавить (ARC-14); (2) зелёная ветка мира не исполнялась — при расхождении автор сверяет с `ConversationScreens`/`ConversationReplies` пакета и возвращает тест, а не подгоняет.
+
+### Экраны и уведомления — `dmg-ui-author` (Sonnet, 2026-12-07)
+
+201 тыс. токенов, 50 вызовов, 8 мин. Эскалация «тест неверен»: гонка в `openByLink` мира (`waitUntil(lines().length > 0)` истинно после `/start`) — правка flash ($0.01): счёт от исходного числа строк. Правка red: из комментария `questionnaire-closed.ncode.test.ts` убрано «П-5» (признак C-DEBT-62 → ARC-12).
+
+- `F.sensitive` у `picked` в `params` пакет принял.
+- `intro` читается видом из адреса (`QuestionnaireText.introOf` сужает `unknown`), в `data` не добавлен.
+- `longQuestion`: подписи вариантов ≤ 55 знаков (CH-01, лимит кнопки 64).
+- `QuestionnaireScreenCode.question()` бросает при отсутствии вопроса — доступность действий это исключает.
+- Проверочный шаг решения 4: **UI-37 нет**, долг в Ф3 не пишется. Граф — 597 узлов, 998 рёбер.
+
+### Снимки — flash (`dmg-ui-author`, 2026-12-07)
+
+$0.014. 10 строк экрана и 7 уведомлений в `open-school-bot.preview.test.ts`, 17 снимков, прежние без изменений. `bun run check` — 7019 pass (база Ф2а — 6897), `arch:check` 0.
+
+### Ревью — `dmg-reviewer` (Opus `high`, 2026-12-07)
+
+196 тыс. токенов, 48 вызовов, 6 мин. Блокирующих нет. Подтверждено: `questionCode` из `data` экземпляра + ревизия пакета; `picked` с `F.sensitive` (в `InstanceRecords` — только имя экрана, `mark` без UC); `closed` — только `timeout`, без чтений; отказ чтения курса не отменяет доставку; мост — одна запись; ARC-14; `visible` ровно у пяти UC.
+
+- **major (TST-08/09), ≈20–25 лишних тестов:** «`hint` ≠ `label`/`description`» (DISC-UI-33 — место правилу графа); `mark` на трёх уровнях; «повтор — `stale`» (пакет); тексты состояний вида дублируют снимки; `titleOf`/`NOT_IN_PROGRESS` проверены 2–3 раза.
+- **minor:** `intro` — в `data`, а не чтение адреса видом; пример `last` → `closed noCourse`; `next` после `abandon` (кнопка не прыгает); «закрыта»/«прервана» — одно слово; заметка `completed` повторяет итог; `hint` у `leave`; CODE-04 в двух JSDoc; простые типы (`MarkOption`/`MarkRow`, `ReminderData`); `movedTo({})` строго.
+- **question:** Лайкерт на экране А2 видит тексты про желание и курс («🎓 К курсу», подтверждения) — **решение оркестратора:** не ветвить сейчас (потребителей в проде нет, Р-2), вход трека потребителей Лайкерта — хвост Ф7.
+- **вне границ:** раздел «Читаемость графа» брифа UI (`dmg-ui/docs/process.md` § 3) — по существу закрыт (входы — ссылки уведомлений, состояния — в `description` и примерах); не дописываем.
+- **Кандидат в машинную проверку:** DISC-UI-33 — проект второй раз пишет тест «`hint` повторяет `label`/`description`» — хвост Ф7 (`discussion.md` `dmg-ui`).
+
+Правки — тот же автор, один круг (п. 1–14 сообщения оркестратора).
+
+### Правки ревью — `dmg-ui-author` (Sonnet, 2026-12-07)
+
+229 тыс. токенов, 14 вызовов, 6 мин; один круг, п. 1–14 выполнены. Тестов модуля: `frontend/questionnaire` 90 → 69, мир 15 → 14 (red-тесты в историю не попадали — строки TST-08 не нужны, таблица — в отчёте автора). Оставлены ради своих веток кода: `data.marks` в `dataOf`, `availability: disabled` у «След.». `intro` — поле `data`; пример `closed noCourse` вместо `continue last`; `next` после `abandon`; «⏹ Анкета прервана»; исход `completed` — «✅ Анкета пройдена / Желание пройти курс закреплено.»; `QuestionnaireExamples`. `bun run check` — 6997 pass (база Ф2а — 6897, +100), `arch:check` 0, граф 597/998; `.snap` — только добавления; `frontend/courses`, `platform/ui/src/courses`, `controllers`, `legacy-ui`, `wish`, `data/` не тронуты.
