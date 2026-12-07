@@ -61,7 +61,7 @@
 - примеры: `other`, `otherMultiple`, шаг уточнения, возврат с отмеченным ответом, `longQuestion` — `ExampleLimits` без обрезки подписей;
 - `bun run check`, `arch:check`, `bun run graph` зелёные (узлы/рёбра — в отчёте); удалённые тесты — таблица.
 
-- [ ] Task: Бриф Ф3 — `dmg-tech-lead`
+- [x] Task: Бриф Ф3 — `dmg-tech-lead` — [slices/f3-screen.md](./slices/f3-screen.md)
 - [ ] Task: Red — `dmg-test-designer`: код экрана (доступность, отметки, возврат, уточнение), представление (список, ряды, приписки, без автокнопки, Лайкерт), примеры; запуск — красные
 - [ ] Task: Green — `dmg-ui-author`: манифест, код экрана, данные, представление, снимки; `bun run scripts/agent-gate.ts`
 - [ ] Task: Ревью — `dmg-reviewer`; правки — один круг
