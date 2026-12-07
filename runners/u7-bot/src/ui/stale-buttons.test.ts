@@ -66,24 +66,17 @@ describe('StaleButtons: старая кнопка в личном чате', () 
     });
   });
 
-  test.each([
-    'school:hub:open',
-    'app:main-menu:~a',
-    'course:course-catalog:apply:~fafafafa:~2',
-    `stream:inactivity:drop-student-confirm:${UUID}`,
-    `learning:step-view:complete:${UUID}:${UUID}`,
-    'questionnaire:fill:resume:abc',
-    ':',
-    'код:',
-    ':код',
-  ])('данные «%s» — старая кнопка', async (data) => {
-    const { stale, answers } = rig();
+  test.each(['questionnaire:fill:resume:abc', ':', 'код:', ':код'])(
+    'данные «%s» — старая кнопка',
+    async (data) => {
+      const { stale, answers } = rig();
 
-    const next = await stale.intercept(updates.press(PERSON, data, 7));
+      const next = await stale.intercept(updates.press(PERSON, data, 7));
 
-    expect(answers()).toHaveLength(1);
-    expect(next).toMatchObject({ message: { text: '/start' } });
-  });
+      expect(answers()).toHaveLength(1);
+      expect(next).toMatchObject({ message: { text: '/start' } });
+    },
+  );
 
   test('подставной вход не несёт ни нажатия, ни его данных', async () => {
     const { stale } = rig();

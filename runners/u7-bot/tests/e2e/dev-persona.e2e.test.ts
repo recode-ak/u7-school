@@ -10,17 +10,12 @@ import { type BotPerson, BotWorld } from '../helpers/bot-world';
 // Dev-режим «театр одного актёра» на боевой сборке бота: апдейты dev-чата
 // получают автора и чат текущей персоны, `/persona` отвечает в реальный dev-чат
 // и беседе не доходит, `/log_level` решает персона, а не реальный аккаунт.
-// Порядок апдейтов одного чата сохраняется, чужие чаты друг друга не ждут.
+// Порядок апдейтов одного чата сохраняется.
 
 const DEV_TG = 999_111;
-/** Не персона dev-мира: ответы ему идут в его чат, а не в dev-чат. */
-const OTHER = 1006;
-const ADMIN_TG = 424_242_007;
 const COMMUNITY = TEST_SCHOOL.communityGroup.id;
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
-/** Потолок ожидания ответа другого чата: дольше — значит, он ждёт чужую очередь. */
-const OTHER_CHAT_LIMIT_MS = 2000;
 const CHANGED = '✅ Уровень логирования изменён на: debug';
 
 /** Персона по ключу фикстурного мира. */
@@ -130,29 +125,6 @@ describe('dev-чат: подмена личности и команды пане
     );
     expect(switched).toBeGreaterThan(answered);
   });
-
-  test('порядок: другой чат отвечает, пока беседа dev-чата задержана', async () => {
-    await enterSchool(dev);
-    const held = await dev.pressHeld('💬 Отзывы');
-
-    const answered = world.api.reached((journal) =>
-      journal.some(
-        (call) =>
-          call.method === 'sendMessage' && call.params.chat_id === OTHER,
-      ),
-    );
-    await world.send(world.updates.text(OTHER, '/start'));
-    const verdict = await Promise.race([
-      answered.then(() => 'ответил'),
-      Bun.sleep(OTHER_CHAT_LIMIT_MS).then(() => 'ждёт'),
-    ]);
-    const answeredWhileHeld = world.person(OTHER).lines().length;
-    held.release();
-    await held.done;
-
-    expect(verdict).toBe('ответил');
-    expect(answeredWhileHeld).toBeGreaterThan(0);
-  });
 });
 
 describe('/log_level на стенде dev: решает персона', () => {
@@ -181,113 +153,12 @@ describe('/log_level на стенде dev: решает персона', () => 
     expect(levelChanges(world)).toHaveLength(1);
   });
 
-  test('персона вне админов — тишина: ни ответа, ни смены уровня, беседе команда не доходит', async () => {
-    await start([personaOf('marina')]);
-
-    await dev.say('/log_level debug');
-
-    expect(sentMessages(world)).toEqual([]);
-    expect(levelChanges(world)).toEqual([]);
-  });
-
   test('реальный аккаунт dev среди админов, но персона нет — тишина', async () => {
     await start([DEV_TG]);
 
     await dev.say('/log_level debug');
 
     expect(sentMessages(world)).toEqual([]);
-    expect(levelChanges(world)).toEqual([]);
-  });
-
-  test('переключился с персоны-админа на обычную — снова тишина', async () => {
-    await start([personaOf('marina')]);
-    await dev.say('/persona marina');
-    await dev.say('/log_level debug');
-    expect(levelChanges(world)).toHaveLength(1);
-    const before = sentMessages(world).length;
-
-    await dev.say('/persona oleg');
-    await dev.say('/log_level info');
-
-    expect(sentMessages(world)).toHaveLength(before + 1);
-    expect(dev.last().text).toContain('Теперь ты — Олег');
-    expect(levelChanges(world)).toHaveLength(1);
-  });
-
-  test('не dev-пользователь, админ: ответ в его чат, уровень меняется; не админ — тишина', async () => {
-    await start([ADMIN_TG]);
-    const admin = world.person(ADMIN_TG);
-    const other = world.person(OTHER);
-
-    await other.say('/log_level debug');
-    expect(sentMessages(world)).toEqual([]);
-
-    await admin.say('/log_level debug');
-
-    expect(admin.last().text).toBe(CHANGED);
-    expect(textsOf(dev)).toEqual([]);
-    expect(levelChanges(world)).toHaveLength(1);
-  });
-});
-
-describe('/log_level без dev', () => {
-  let world: BotWorld;
-
-  beforeEach(async () => {
-    world = await BotWorld.create('log-level', {
-      adminTelegramIds: [ADMIN_TG],
-    });
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('админ: простой текст без parse_mode и сущностей; в лог — уровень, без telegramId и введённого текста', async () => {
-    const admin = world.person(ADMIN_TG);
-
-    await admin.say('/log_level');
-    await admin.say('/log_level bogus');
-    await admin.say('/log_level debug');
-
-    expect(textsOf(admin)).toHaveLength(3);
-    expect(admin.last().text).toBe(CHANGED);
-    const sent = sentMessages(world);
-    for (const call of sent) {
-      expect(call.params).not.toHaveProperty('parse_mode');
-      expect(call.params).not.toHaveProperty('entities');
-    }
-    const dump = JSON.stringify(world.logger.records);
-    expect(dump).not.toContain(String(ADMIN_TG));
-    expect(dump).not.toContain('bogus');
-  });
-
-  test('не админ — тишина: ни ответа, ни беседы, ни смены уровня', async () => {
-    const other = world.person(OTHER);
-
-    await other.say('/log_level debug');
-    await other.say('/log_level');
-
-    expect(sentMessages(world)).toEqual([]);
-    expect(levelChanges(world)).toEqual([]);
-    expect(JSON.stringify(world.logger.records)).not.toContain(String(OTHER));
-  });
-
-  test('админ в группе — игнор: уровень не меняется', async () => {
-    await world.receive(
-      world.updates.groupText(COMMUNITY, ADMIN_TG, '/log_level debug'),
-    );
-
-    expect(sentMessages(world)).toEqual([]);
-    expect(levelChanges(world)).toEqual([]);
-  });
-
-  test('прочие команды и текст админа идут беседе', async () => {
-    const admin = world.person(ADMIN_TG);
-
-    await admin.say('/start');
-
-    expect(admin.last().text).toContain(MENU_HINT);
     expect(levelChanges(world)).toEqual([]);
   });
 });

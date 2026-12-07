@@ -1,6 +1,9 @@
 import type { Bot, Context } from 'grammy';
 import { ChatQueues } from './chat-queues';
-import type { UpdateDispatcherSpec } from './update-dispatcher.types';
+import type {
+  UpdateDispatcherInstallSpec,
+  UpdateDispatcherSpec,
+} from './update-dispatcher.types';
 import { UpdateKeys } from './update-keys';
 
 /**
@@ -16,8 +19,13 @@ export class UpdateDispatcher {
   constructor(private readonly spec: UpdateDispatcherSpec) {}
 
   /** Ставит диспетчер единственным middleware бота и общий обработчик ошибок. */
-  static install(bot: Bot<Context>, spec: UpdateDispatcherSpec): void {
-    const dispatcher = new UpdateDispatcher(spec);
+  static install(bot: Bot<Context>, spec: UpdateDispatcherInstallSpec): void {
+    const dispatcher = new UpdateDispatcher({
+      ...spec,
+      reply: async (chat, text) => {
+        await bot.api.sendMessage(chat, text);
+      },
+    });
     bot.use((ctx) => dispatcher.receive(ctx.update));
     bot.catch((error) => {
       spec.logger.error('UpdateDispatcher', 'необработанная ошибка бота', {
@@ -34,18 +42,16 @@ export class UpdateDispatcher {
       this.spec.communityChat,
       this.spec.studentChat,
     );
-    const task = () => this.handle(update);
+    const task = () => this.handle(update, chat);
     await (chat === undefined ? task() : this.queues.run(chat, task));
   }
 
-  private async handle(update: unknown): Promise<void> {
+  private async handle(
+    update: unknown,
+    chat: number | undefined,
+  ): Promise<void> {
     const { dev, admin, bot } = this.spec;
     const personal = UpdateKeys.isPrivate(update);
-    const chat = UpdateKeys.chat(
-      update,
-      this.spec.communityChat,
-      this.spec.studentChat,
-    );
     if (dev && personal) {
       const command = dev.command(update);
       if (command !== null) {

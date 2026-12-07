@@ -60,11 +60,11 @@ describe('UiAppTestScanner: без нарушений', () => {
 
     expect(
       scan(
-        file('runners/u7-bot/src/core/ui-app.test.ts', text),
-        file('runners/u7-bot/src/core/create-ui-app.test.ts', text),
+        file('runners/u7-bot/src/infra/ui-app.test.ts', text),
+        file('runners/u7-bot/src/infra/create-ui-app.test.ts', text),
         file('runners/u7-bot/src/ui/open-school-bot.ui-app.ts', text),
         file('runners/u7-bot/src/ui/ui-app.test.ts', text),
-        file('runners/u7-bot/src/bridge/bridge.const.test.ts', text),
+        file('runners/u7-bot/src/infra/infra.const.test.ts', text),
       ),
     ).toEqual([]);
   });

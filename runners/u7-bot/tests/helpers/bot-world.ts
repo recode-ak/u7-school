@@ -300,9 +300,6 @@ export class BotWorld {
       bot: openSchool,
       communityChat: String(TEST_SCHOOL.communityGroup.id),
       studentChat: String(TEST_SCHOOL.studentGroup.id),
-      reply: async (chat, text) => {
-        await bot.api.sendMessage(chat, text);
-      },
       logger,
       admin: new LogLevelCommand({
         adminTelegramIds: parts.adminTelegramIds,

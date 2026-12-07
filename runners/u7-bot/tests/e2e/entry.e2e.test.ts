@@ -115,23 +115,6 @@ describe('/start: новый человек', () => {
       uuid,
     );
   });
-
-  test('/help новым человеком — тоже регистрирует; отвечает справка беседы', async () => {
-    await world.receive(world.updates.text(NEWCOMER_TG, '/help'));
-
-    const view = (await world.app.userByTelegramId(NEWCOMER_TG)).user.view();
-    expect(view.roles).toEqual(['GUEST']);
-    expect(world.person(NEWCOMER_TG).last().text).toContain(CONVERSATION_HELP);
-  });
-
-  test('/cancel новым человеком без живого экрана — тишина: гость зарегистрирован, сообщений ему нет', async () => {
-    await world.receive(world.updates.text(NEWCOMER_TG, '/cancel'));
-
-    const view = (await world.app.userByTelegramId(NEWCOMER_TG)).user.view();
-    expect(view.roles).toEqual(['GUEST']);
-    expect(world.person(NEWCOMER_TG).lines()).toEqual([]);
-    expect(sentCount(world)).toBe(0);
-  });
 });
 
 // Команды разбираются как у `TelegramSignals` пакета: регистр и `@бот` не

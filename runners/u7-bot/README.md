@@ -1,7 +1,7 @@
 # U7 Bot — Telegram-бот школы
 
-Telegram-бот платформы u7-school на grammy. Работает на контракте
-**«Диалог и Экран»** пакета `dmg-ui` (см. `node_modules/dmg-ui/llms.txt`):
+Telegram-бот платформы u7-school на grammy. Экраны, беседа и тексты —
+пакет `dmg-ui` (см. `node_modules/dmg-ui/llms.txt`):
 Grammy-слой — тонкий адаптер апдейтов, беседу, экраны и тексты собирает
 `dmg-ui`, домен вызывается экранами через UC.
 
@@ -52,7 +52,6 @@ runners/u7-bot/
       test-app.ts                 # createTestApp() — мир бота над TestU7App (@u7-scl/assembly/testing)
       fixture-loader.ts           # copy-on-write фикстуры
     worlds/                       # декларативные миры фикстур
-    fixtures/templates/           # Эталонные JSON-фикстуры
     fixtures/data-capsule/        # Капсула данных релиза 0.5.0
     mentor/ wish/                 # Интеграционные тесты
     e2e/                          # Сквозные сценарии «пользователь жмёт кнопки»
@@ -111,6 +110,6 @@ bun test runners/u7-bot/tests/e2e/entry.e2e.test.ts
 
 ## Связанные документы
 
-- [Фронт проекта](../../conductor/architecture/frontend.md) — эталон, оболочка, мост, запреты кода
+- [Фронт проекта](../../conductor/architecture/frontend.md) — эталон, оболочка, запреты кода
 - [Устройство репозитория](../../conductor/architecture/layout.md) — пакеты по осям
 - `node_modules/dmg-ui/llms.txt` — вход документации беседы и каналов

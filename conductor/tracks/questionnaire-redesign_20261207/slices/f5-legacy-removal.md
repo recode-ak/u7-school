@@ -304,3 +304,25 @@ $0.02, 21 ход, hitRate 96 %. 41 файл, 1816 тестов раннера д
 ### Шаг 4 — оркестратор (2026-12-07)
 
 Закрыты C-DEBT-41, -45, -57, -58, -70, T-DEBT-17, -19; C-DEBT-60 — Место `infra/**` и `assembly/src/**` (10 файлов), без триггера по C-DEBT-58; C-DEBT-62 — без места старого механизма; T-DEBT-15 — без `bot-transport.test.ts`, триггер сработал (разбор — Ф7). Ссылки на закрытые ID сняты из `layout.md`, `decisions.md`, `frontend.md`, `ui/controller-to-dmg-ui.md`, `roadmap/{controllers-transition,docs-from-graph,ui-screen-logic,discussion,metrics/metrics-system}.md`; полная правка этих документов — Ф7. `frontend.md` § 4 — «Приём апдейтов» вместо «Старый механизм и мост». `.agents-core/common.md` (зона `dmg-ui-author`) → `agents:sync`; скил `architecture` — без строки «UI (старый)».
+
+### Шаг 3 — flash (`migrator`, 2026-12-07)
+
+$0.11, 73 хода, 8 мин. ≈100 файлов удалено; grep-критерии п. 2, 3 (кроме `markdown-validator`), 12 пусты; `tsc`, biome чистые; `check` 6198/0 с первого раза. Отклонение — `shared/markdown-validator{,.test}.ts` оставлены: оракул тестов живой `safeConvert` (`markdown.test.ts`), удалить — потерять 63 теста; принято, сужение `markdown.ts` — хвост Ф7. `tests/worlds/*.test.ts` правок не потребовали. README капсулы — раздел «Как получена капсула» вместо «Перегенерация». Коммит `27dc14b`.
+
+### Данные — `dmg-data-keeper` (flash, 2026-12-07)
+
+$0.09. `error` нет. (а) `data/bot/*` никто не читает и не пишет; старт их не ищет. (б) Снимки бесед — формат не тронут, мост снимков не писал; старый `courseWish` до Ф4 → «Экран обновился.» и свежий вид. (в) Бэкап не меняется. (г) Логи заглушки и диспетчера без данных человека. (д) Откат на код до Ф5 безопасен при Р-8 A. (е) `bun run backup` до выкатки обязателен (Ф4 переписывает `data/questionnaires`), миграция не нужна. `warn`: экран `pending` без открытой анкеты — «Продолжи её…» без действий (появилось в Ф4) — реальность проверяется счётом на проде перед выкаткой (хвост «Выкатка» в `summary.md`). `info`: `platform/domain/docs/stream.md:77` ссылается на `data/bot/sessions.json` — Ф7.
+
+### Безопасность — `dmg-security-auditor` (Sonnet, 2026-12-07)
+
+96 тыс. токенов, 29 вызовов, 2 мин. Находок `error` нет. (а) один путь на каждый вид апдейта, `main.ts` и `BotWorld` собирают одинаково; апдейты вне `allowed_updates` идут беседе без очереди — допустимо. (б) заглушка данных кнопки не читает и не логирует, чужого не регистрирует. (в) dev-подмена только вне production; `/log_level` — по автору после подмены. (г) `answer`: чужая анкета, закрытый вопрос, повтор, подделанный `questionCode` — отказ, тесты есть; экран желания читает только свой список. (д) уведомления простоя — респонденту, без чужих данных. `warn`: (1) окно повтора команды после падения — DEBT-UI-18 пакета, триггер сработал, `FileReplayStore` при случайном `requestId` беседы ничего не отсеивает — вопрос Нурболату `q_w5x7pic8mu`; (2) `String(err)` в `main.ts:314` при остановке; (3) нет теста UC `getQuestionnairesByUser` на чужого и гостя; (4) получатель уведомлений простоя (`respondentId`) — проверить тест. (2)–(4) — круг правок после ревью.
+
+### Ревью — `dmg-reviewer` (Opus `high`, 2026-12-07)
+
+Блокирующих нет. `major` (TST-08): `community-groups.e2e` повторяет `open-school-bot-community.test.ts` и `telegram-guests*` — оставить три сквозных (вступление в сообщество, в группу студентов, `my_chat_member`); `dev-persona.e2e` — блок «без dev» и :134, :184, :202, :217, :257 дублируют юниты — оставить :113, :174, :193; `streams-catalog.e2e:72` — дубль `stream-catalog.scode.test.ts`. `minor`: дубли `update-dispatcher.test.ts:348,379`, параметры `stale-buttons.test.ts:69-79`, `log-level-command.test.ts:217`, `stale-buttons.e2e:281`, `entry.e2e:119,127`; `UiChatPerson.last()` не используется (в e2e свой `lastOf`); `parse` в `update-keys.ts` — член объекта; `UpdateKeys.chat` дважды в диспетчере; комментарий `main.ts:73-74` о `FileReplayStore` неверен; «два механизма» в трёх e2e; README раннера и корня; пути-примеры `core`/`bridge` в `ui-app-test-scanner.test.ts`. Вопросы: таблица 15 кодов e2e заглушки → сжать до 3–4 представителей (решение оркестратора: сжать — код смотрит только на `:`); `reply` собран дважды (`main.ts`, `BotWorld`) → строить в `UpdateDispatcher.install` из `bot.api` (решение: да).
+
+Круг правок: код — `dmg-ui-author`, затем тесты — `dmg-test-designer`; плюс `warn` аудитора (2)–(4).
+
+### Правки ревью (2026-12-07)
+
+`dmg-ui-author` (43 тыс. токенов): `UpdateKeys.parse` — член объекта; ключ очереди считается один раз; `reply` строится в `UpdateDispatcher.install` из `bot.api` (`UpdateDispatcherInstallSpec`), `main.ts` и `BotWorld` его не собирают; комментарий `FileReplayStore` в `main.ts` верен (решение C по повтору); `String(err)` при остановке → имя ошибки; README; пути-примеры сканера. `dmg-test-designer` (72 тыс. токенов): −37 тестов по замечаниям, +2 UC `getQuestionnairesByUser` (чужой — `ACCESS_DENIED`, гость — `UNAUTHORIZED`), +1 `test.each` получателя уведомлений простоя (`respondentId`). `check` 6165/0.

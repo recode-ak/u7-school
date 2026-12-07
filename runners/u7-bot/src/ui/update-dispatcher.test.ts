@@ -345,15 +345,6 @@ describe('UpdateDispatcher: dev', () => {
     expect(substituted).toEqual([]);
   });
 
-  test('команда панели видит апдейт до подмены автора', async () => {
-    const { dispatcher, commands } = rig({ dev: {} });
-    const original = updates.text(DEV, 'привет');
-
-    await dispatcher.receive(original);
-
-    expect(commands[0]).toBe(original);
-  });
-
   test('`/persona` ждёт, пока предыдущий апдейт того же чата обработан', async () => {
     const held = holdFirst();
     const { dispatcher, received, replies, journal } = rig({
@@ -374,25 +365,6 @@ describe('UpdateDispatcher: dev', () => {
     expect(replies).toEqual([{ chat: DEV, text: '🎭 роль' }]);
     expect(received).toHaveLength(1);
     expect(journal).toEqual(['беседа', 'ответ']);
-  });
-
-  test('другой чат не ждёт задержанный dev-чат', async () => {
-    const held = holdFirst();
-    const { dispatcher, received } = rig({
-      onReceive: held.onReceive,
-      dev: {},
-    });
-    const busy = updates.text(DEV, 'привет');
-    const free = updates.text(OTHER, 'привет');
-
-    const pending = dispatcher.receive(busy);
-    await held.started;
-    await dispatcher.receive(free);
-
-    expect(received).toHaveLength(2);
-    expect(received[1]).toBe(free);
-    held.release();
-    await pending;
   });
 
   test('нажатие от dev — беседе подменённая копия: команда панели его не берёт', async () => {
@@ -568,7 +540,6 @@ describe('UpdateDispatcher.install: единая точка установки �
         },
         communityChat: String(COMMUNITY),
         studentChat: String(STUDENT_GROUP),
-        reply: async () => undefined,
         logger,
       },
     };

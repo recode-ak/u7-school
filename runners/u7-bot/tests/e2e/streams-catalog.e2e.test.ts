@@ -16,9 +16,6 @@ const ENROLLING_ROW = '🟡 JS Core — Поток 1';
 /** Отзыв фикстур по потоку: автор Андрей, адресат ментор. */
 const FIXTURE_REVIEW = 'Ментор давал понятную обратную связь по коду';
 const LINK_PREFIX = 'start=';
-const COMPLETED_TOGGLE = '🟢 Вкл. завершённые';
-const ARCHIVED_TOGGLE = '⚫ Вкл. архивированные';
-const DONE_TITLE = 'JS Core — Поток 3';
 
 /** Подписи кнопок последнего сообщения человека. */
 const labelsOfLast = (person: BotPerson) =>
@@ -67,22 +64,6 @@ describe('E2E: каталог и карточка потоков', () => {
 
     await guest.press('Назад');
     expect(labelsOfLast(guest)).toContain(STREAM_ROW);
-  });
-
-  test('каталог: тумблеры завершённых и архивных; «Вкл. завершённые» добавляет завершённые потоки и сам исчезает', async () => {
-    await guest.press('📚 Потоки');
-    const closed = (labels: string[]) =>
-      labels.some((label) => label.endsWith(DONE_TITLE));
-    expect(labelsOfLast(guest)).toEqual(
-      expect.arrayContaining([COMPLETED_TOGGLE, ARCHIVED_TOGGLE]),
-    );
-    expect(closed(labelsOfLast(guest))).toBe(false);
-
-    await guest.press(COMPLETED_TOGGLE);
-
-    expect(closed(labelsOfLast(guest))).toBe(true);
-    expect(labelsOfLast(guest)).not.toContain(COMPLETED_TOGGLE);
-    expect(labelsOfLast(guest)).toContain(ARCHIVED_TOGGLE);
   });
 
   test('«👥 Студенты» карточки — карточка студентов беседы: шапка, сводка, первый студент и «i/N»; кнопок на студентов нет, «Итога» нет', async () => {

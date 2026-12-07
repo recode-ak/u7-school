@@ -70,8 +70,10 @@ try {
 
 const bot = createBot(config.botToken);
 
-// Отсев повторов команд DMG (D-56) переживает рестарт: Telegram повторно
-// доставляет апдейт, не дождавшись ответа упавшего процесса.
+// Отсев повторов команд DMG по `requestId` переживает рестарт. У беседы `dmg-ui`
+// `requestId` случаен на каждое исполнение, поэтому повторная доставка апдейта
+// после падения процесса до записи снимка беседы им не отсеивается (известный
+// долг пакета `dmg-ui` о повторе действия; решение — до первого замеченного дубля).
 const replay = await FileReplayStore.open({
   dir: `${config.dbDir}/replay`,
   clock: appClock,
@@ -209,9 +211,6 @@ UpdateDispatcher.install(bot, {
   bot: openSchoolBot,
   communityChat: String(app.school.communityGroup.id),
   studentChat: String(app.school.studentGroup.id),
-  reply: async (chat, text) => {
-    await bot.api.sendMessage(chat, text);
-  },
   logger,
   admin: new LogLevelCommand({
     adminTelegramIds: config.adminTelegramIds,
@@ -311,7 +310,10 @@ async function shutdown(signal: string): Promise<void> {
       await bot.stop();
     }
   } catch (err) {
-    logger.error('main', `Ошибка при завершении: ${String(err)}`);
+    logger.error(
+      'main',
+      `Ошибка при завершении: ${err instanceof Error ? err.name : typeof err}`,
+    );
   }
 
   logger.info('main', 'Graceful shutdown завершён');

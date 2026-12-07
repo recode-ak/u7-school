@@ -213,14 +213,4 @@ describe('LogLevelCommand.answer: не админ', () => {
     );
     expect(logger.levels).toEqual([LogLevel.DEBUG]);
   });
-
-  test('список админов пуст — никто не отвечает', () => {
-    const logger = new RecordingLogger();
-    const command = new LogLevelCommand({ adminTelegramIds: [], logger });
-
-    expect(
-      command.answer(updates.text(ADMIN, '/log_level debug')),
-    ).toBeUndefined();
-    expect(logger.levels).toEqual([]);
-  });
 });

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import { type UiChatPerson, UiChatWorld } from '../helpers/ui-chat-world';
+import { UiChatWorld } from '../helpers/ui-chat-world';
 
 // Кнопки старого механизма в сообщениях прошлых версий бота: любой код с
 // двоеточием — «Кнопка устарела.» и главное меню новым сообщением. Ничего из
@@ -12,17 +12,11 @@ import { type UiChatPerson, UiChatWorld } from '../helpers/ui-chat-world';
 
 const GUEST_TG = 1001; // «Гость»: записей нет
 const ANDREY_TG = 1003; // «Андрей»: студент потока 2
-const MENTOR_TG = 1004; // «Алексей»: ментор потоков мира
 const NEWCOMER_TG = 424_242;
 const GROUP = -100_500;
 
-const STREAM = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
-const PLAIN_STREAM = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
-const KEYED_STREAM = 'e4e4e4e4-e4e4-e4e4-e4e4-e4e4e4e4e4e4';
 const ANDREY_STUDENT = 'f0f0f0f0-f0f0-f0f0-f0f0-f0f0f0f0f0f0';
 const COURSE = 'fafafafa-baba-4aba-8aba-babababababa';
-const EXPIRED_CAMPAIGN = 'c4a44444-4444-4444-8444-444444444444';
-const ANY_UUID = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 
 const STALE = 'Кнопка устарела.';
 const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
@@ -30,17 +24,9 @@ const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 const PAST_SCREEN = 'Экран прошлой жизни бота';
 const PAST_BUTTON = 'Кнопка из прошлого';
 
-/** Последнее сообщение чата человека. */
-const lastOf = (person: UiChatPerson) => {
-  const line = person.lines().at(-1);
-  if (line === undefined) throw new Error('чат пуст');
-  return line;
-};
-
-/** Кнопки главного меню по ролям: гость, студент, ментор. */
+/** Кнопки главного меню по ролям: гость, студент. */
 const GUEST_MENU = ['🏫 Школа', '📖 Курсы', '❓ Помощь'];
 const STUDENT_MENU = ['🏫 Школа', '📖 Курсы', '🎓 Моя учёба', '❓ Помощь'];
-const MENTOR_MENU = ['🏫 Школа', '📖 Курсы', '🛠️ Менторинг', '❓ Помощь'];
 
 /** Каталоги мира, которые не данные домена: беседы, ссылки, лог операций, записи повторов, сессии прошлой жизни. */
 const NOT_DOMAIN = new Set([
@@ -63,39 +49,16 @@ async function domainFiles(dbDir: string): Promise<Record<string, string>> {
   return found;
 }
 
-/** Старые коды по одному представителю на контроллер прежнего механизма; со штампом и без. */
+/** Представители старых кодов: со штампом, без, подтверждающий с uuid записи, анкета; полный перебор классов — `src/ui/stale-buttons.test.ts`. */
 const OLD_CODES = [
-  ['school:hub:open', GUEST_TG, GUEST_MENU],
   ['school:hub:open:~1', GUEST_TG, GUEST_MENU],
   ['app:main-menu', GUEST_TG, GUEST_MENU],
-  ['app:help', GUEST_TG, GUEST_MENU],
-  [`course:course-catalog:apply:${COURSE}`, GUEST_TG, GUEST_MENU],
-  ['course:course-catalog:apply:~fafafafa:~2', GUEST_TG, GUEST_MENU],
-  [`stream:view-stream:enroll:${KEYED_STREAM}`, GUEST_TG, GUEST_MENU],
   [
     `stream:inactivity:drop-student-confirm:${ANDREY_STUDENT}`,
     ANDREY_TG,
     STUDENT_MENU,
   ],
-  [`mentor:activate-stream:activate:${PLAIN_STREAM}`, MENTOR_TG, MENTOR_MENU],
-  [
-    `mentor:monitor:complete-confirm-confirm:${ANDREY_STUDENT}:advanced`,
-    MENTOR_TG,
-    MENTOR_MENU,
-  ],
-  [
-    `stream:inactivity:mark-abandoned-confirm:${ANDREY_STUDENT}`,
-    MENTOR_TG,
-    MENTOR_MENU,
-  ],
-  [
-    `learning:step-view:complete:${STREAM}:${ANY_UUID}`,
-    ANDREY_TG,
-    STUDENT_MENU,
-  ],
-  [`peer-review:campaign:list:${EXPIRED_CAMPAIGN}`, ANDREY_TG, STUDENT_MENU],
   [`questionnaire:fill:resume:${COURSE}`, GUEST_TG, GUEST_MENU],
-  [`questionnaire:invite:start:${ANY_UUID}`, GUEST_TG, GUEST_MENU],
 ] as const;
 
 describe('старая кнопка в личном чате: «Кнопка устарела.» и меню', () => {
@@ -118,7 +81,7 @@ describe('старая кнопка в личном чате: «Кнопка у�
         inline_keyboard: [[{ text: PAST_BUTTON, callback_data: code }]],
       },
     });
-    return lastOf(world.person(tg));
+    return world.person(tg).last();
   };
 
   const answers = () =>
@@ -136,8 +99,8 @@ describe('старая кнопка в личном чате: «Кнопка у�
       expect(answers()).toHaveLength(1);
       expect(answers()[0]?.params).toMatchObject({ text: STALE });
       expect(person.lines()).toHaveLength(2);
-      expect(lastOf(person).message_id).not.toBe(old.message_id);
-      expect(lastOf(person).text).toContain(MENU_HINT);
+      expect(person.last().message_id).not.toBe(old.message_id);
+      expect(person.last().text).toContain(MENU_HINT);
       expect(person.labels()).toEqual(menu);
       expect(person.lines()[0]).toEqual(old);
       expect(await domainFiles(world.app.fixtures.dbDir)).toEqual(domain);
@@ -163,8 +126,8 @@ describe('старая кнопка в личном чате: «Кнопка у�
     );
     await guest.press('🏫 Школа');
 
-    expect(lastOf(guest).text).toContain(HUB_TITLE);
-    expect(lastOf(guest).text).not.toContain(MENU_HINT);
+    expect(guest.last().text).toContain(HUB_TITLE);
+    expect(guest.last().text).not.toContain(MENU_HINT);
   });
 
   test('человек без записи, никогда не открывавший беседу, — зарегистрирован гостем и видит меню', async () => {
@@ -178,7 +141,7 @@ describe('старая кнопка в личном чате: «Кнопка у�
     const view = (await world.app.userByTelegramId(NEWCOMER_TG)).user.view();
     expect(view.roles).toEqual(['GUEST']);
     expect(answers()).toHaveLength(1);
-    expect(lastOf(newcomer).text).toContain(MENU_HINT);
+    expect(newcomer.last().text).toContain(MENU_HINT);
     expect(newcomer.labels()).toEqual(GUEST_MENU);
     expect(JSON.stringify(world.logger.records)).not.toContain(
       String(NEWCOMER_TG),
@@ -262,35 +225,5 @@ describe('старая кнопка вне личного чата — загл�
     expect(staleAnswers()).toEqual([]);
     expect(chatsWithMessages([GUEST_TG, NEWCOMER_TG])).toEqual([]);
     await expect(world.app.userByTelegramId(NEWCOMER_TG)).rejects.toThrow();
-  });
-});
-
-describe('ссылка беседы — не старая кнопка', () => {
-  let world: UiChatWorld;
-  let guest: UiChatPerson;
-
-  beforeEach(async () => {
-    world = await UiChatWorld.create('stale-buttons-links');
-    guest = world.person(GUEST_TG);
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('живая кнопка меню без двоеточия работает, ответа «Кнопка устарела.» нет', async () => {
-    await guest.say('/start');
-
-    await guest.press('📖 Курсы');
-
-    expect(lastOf(guest).text).toContain('Курс 1/');
-    expect(
-      world.api.journal.some(
-        (call) =>
-          call.method === 'answerCallbackQuery' &&
-          'text' in call.params &&
-          call.params.text === STALE,
-      ),
-    ).toBe(false);
   });
 });

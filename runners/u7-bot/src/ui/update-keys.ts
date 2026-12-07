@@ -9,6 +9,12 @@ type ParsedUpdate = v.InferOutput<typeof UPDATE_KEYS_SCHEMA>;
  * Не класс: только статические члены (`noStaticOnlyClass`).
  */
 export const UpdateKeys = {
+  /** Разбор для `chat` и `isPrivate`: кривой апдейт — `undefined`, без броска. */
+  parse(update: unknown): ParsedUpdate | undefined {
+    const parsed = v.safeParse(UPDATE_KEYS_SCHEMA, update);
+    return parsed.success ? parsed.output : undefined;
+  },
+
   /**
    * Ключ общей очереди: чат сообщения или нажатия, у нажатия без сообщения —
    * отправитель; у апдейта участников группы школы — `chat.id` своей группы
@@ -19,7 +25,7 @@ export const UpdateKeys = {
     community: string,
     studentChat: string,
   ): number | undefined {
-    const parsed = parse(update);
+    const parsed = UpdateKeys.parse(update);
     if (parsed === undefined) return undefined;
     const member =
       parsed.chat_member?.chat.id ??
@@ -37,14 +43,8 @@ export const UpdateKeys = {
 
   /** Апдейт личного чата: только такие проходят подмену dev. */
   isPrivate(update: unknown): boolean {
-    const parsed = parse(update);
+    const parsed = UpdateKeys.parse(update);
     const chat = parsed?.message?.chat ?? parsed?.callback_query?.message?.chat;
     return chat?.type === 'private';
   },
 };
-
-/** Разбор по схеме: кривой апдейт — `undefined`, без броска. */
-function parse(update: unknown): ParsedUpdate | undefined {
-  const parsed = v.safeParse(UPDATE_KEYS_SCHEMA, update);
-  return parsed.success ? parsed.output : undefined;
-}

@@ -52,6 +52,10 @@
 | Ф5 | red | `dmg-test-designer`, Sonnet `high` | 473 тыс. токенов, 165 вызовов, 25 мин; 66 красных + 4 модуля по существу; `UiChatPerson.last` забыт — добавил автор оболочки |
 | Ф5 | оболочка | `dmg-ui-author`, Sonnet | 139 тыс. токенов, 29 вызовов, 4 мин; red зелёные с первого раза |
 | Ф5 | удаление | flash (`migrator`) | $0.11, 73 хода, 8 мин; ≈100 файлов; `check` зелёный с первого раза; `markdown-validator` оставлен — оракул тестов `safeConvert` |
+| Ф5 | данные | flash (`dmg-data-keeper`) | $0.09; `error` нет, миграция не нужна, бэкап до выкатки |
+| Ф5 | аудит | `dmg-security-auditor`, Sonnet | 96 тыс. токенов, 29 вызовов, 2 мин; `error` нет, 4 `warn` (окно повтора — вопрос Нурболату, C) |
+| Ф5 | ревью | `dmg-reviewer`, Opus `high` | 243 тыс. токенов, 62 вызова, 6 мин; блокеров нет, 3 major (лишние e2e) |
+| Ф5 | правки ревью | `dmg-ui-author` + `dmg-test-designer`, Sonnet | 43 + 72 тыс. токенов, последовательно; один круг; тестов 6198 → 6165 |
 
 ## Удалённые тесты (TST-08)
 
@@ -80,6 +84,7 @@
 | Ф5 | e2e `ui-errors` (4), `update-replay` (3) | экран ошибки старого механизма → `observer` `dmg-ui`; повтор апдейта → `SeenIds` беседы (`entry`: повтор `update_id`); «UC не исполнен повторно после падения» — пункт аудитора |
 | Ф5 | e2e `learning-bridge` (13), `mentor-bridge` (10), `streams-bridge` (37); из `courses`, `peer-review-write`, `entry`, `stream-lifecycle`, `streams-create`, `streams-enroll`, `streams-inactivity` — тесты старых кодов и сессий (≈30) | старые коды → заглушка; `/link` хаба — `study-hub`; тумблеры каталога — `streams-catalog`; запись и слово — `streams-enroll`; права на студента — `mentoring` через каталог; «текст при старой сессии» и `/cancel` без экрана — `entry`; `want` модуля — `module-wish.scode.test` |
 | Ф5 | `open-school-bot-story.test.ts` — `enter` (2); `telegram-guests.community.test.ts` — «личный чат при заданной группе»; `ui-code-scanner.test.ts` — «прежний UI раннера» | `enter` снят; повтор — `entry`, `stale-buttons.e2e`; дубль `telegram-guests.test.ts` (T-DEBT-19); запрет пути `legacy-ui` — правило Ф6 |
+| Ф5 | ревью: `community-groups.e2e` (6), `dev-persona.e2e` (8), `streams-catalog.e2e` — тумблеры, `update-dispatcher.test.ts` (2), `stale-buttons.test.ts` (5 кодов), `log-level-command.test.ts` — «список админов пуст», `stale-buttons.e2e` (11 кодов, «живая кнопка без `:`»), `entry.e2e` — `/help`, `/cancel` нового человека | роли групп — `open-school-bot-community.test.ts`, `telegram-guests.{community,student-group}.test.ts`; права `/log_level` и очередь чатов — `log-level-command.test.ts`, `update-dispatcher.test.ts`; тумблеры — `stream-catalog.scode.test.ts`; класс «код с `:`» — оставшиеся представители; регистрация гостя — `telegram-guests.test.ts` |
 
 ## Решения оркестратора (очевидные)
 
@@ -105,6 +110,7 @@
 | `shared/markdown.ts` с мёртвыми `md`, `mdRaw`, `MdText`; `markdown-validator.ts` — только оракул тестов `safeConvert` (читатель — `scripts/distribute-lesson.ts`) | бриф и удаление Ф5 | Ф7: сузить до `safeConvert` и перенести к потребителю или долг |
 | Два мира тестов бота — `UiChatWorld` (без grammy) и `BotWorld` (grammy) — дублируют сборку; теги миров `*-bridge` в `peer-review-notifications`, `wish-notifications` | бриф и удаление Ф5 | Ф7: слить или T-DEBT; теги — мелкая правка |
 | Действие `want` экрана желания модуля (`module-wish.screen.ts`) без живой двери в чате: экран достижим только из приглашения, где `want` недоступно | red Ф5 | Ф7: решить — убрать действие или дать дверь |
+| DEBT-UI-18 `dmg-ui` (повтор команды после падения до записи снимка беседы): Нурболат — C, оставить до первого замеченного дубля (`q_w5x7pic8mu`); `FileReplayStore` в `main.ts` при случайном `requestId` беседы ничего не отсеивает | аудит Ф5 | Ф7: в `debt.md` `dmg-ui` триггер DEBT-UI-18 — только «первый замеченный дубль» (часть «подключение мессенджера» сработала), заметка про `FileReplayStore`; выпуск 0.21.0 |
 | Карточка курса не перечитывается по `WishEvents.abandoned`/`confirmed`: после «Я передумал» или итога анкеты возможна устаревшая «Моё желание», пока не пришла реакция (безвредно, экран желания перечитывает сам); текст `pending` «Продолжи её…» при скрытой кнопке в том же окне | ревью Ф4, «Сомнение» | Ф7 — решить: `refresh` карточки по событиям желания (одна строка Def) или принять |
 
 ## Решения без ответа

@@ -85,7 +85,7 @@ const studentRecord = async (world: BotWorld) => {
   ).student;
 };
 
-describe('уведомления о бездействии и об уходе (BotWorld, два механизма)', () => {
+describe('уведомления о бездействии и об уходе (BotWorld)', () => {
   let world: BotWorld;
 
   beforeEach(async () => {

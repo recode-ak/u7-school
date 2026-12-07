@@ -30,3 +30,6 @@ export type UpdateDispatcherSpec = {
   readonly dev?: UpdateDispatcherDev;
   readonly admin?: UpdateDispatcherAdmin;
 };
+
+/** Состав для `install`: `reply` строится из `bot.api.sendMessage` самим диспетчером. */
+export type UpdateDispatcherInstallSpec = Omit<UpdateDispatcherSpec, 'reply'>;

@@ -596,11 +596,11 @@ describe('новый отзыв (UiChatWorld)', () => {
   });
 });
 
-describe('уведомления при двух механизмах (BotWorld)', () => {
+describe('уведомления (BotWorld)', () => {
   let world: BotWorld;
 
   beforeEach(async () => {
-    world = await BotWorld.create('pr-notify-bridge');
+    world = await BotWorld.create('pr-notify');
   });
 
   afterEach(async () => {
