@@ -43,7 +43,7 @@
 
 ## Фаза 3: подключение в u7-school
 
-- [ ] Task: Локальная связка `dmg-core` и `dmg-ui` веток трека в рабочей копии (`platform-edit.md`)
+- [x] Task: Локальная связка `dmg-core` и `dmg-ui` веток трека в рабочей копии (`platform-edit.md`) 5ed8ccd (симлинки `node_modules/dmg-{core,ui}` → worktree; копии тегов — в scratchpad; `dmg:sync`; `check` 6178 pass)
 - [ ] Task: Red — проверка: `docs:gen --check` падает при ручной правке файла в `docs/state/`
 - [ ] Task: Green — `.dmg/config.json` `docs.generated: ["docs/state/"]`; скрипт `bun run docs:gen` (файл приложения `scripts/open-school.graph.ts`), `--check` — в `bun run check` рядом с `docs:check`; первый `docs gen`, `docs/state/` закоммичено
 - [ ] Task: Концепции и вход: `platform/domain/docs/{course,stream}.md`, `platform/ui/docs/school.md` — «Текущее состояние» ссылкой на `docs/state/<m>/`, перечней UC и экранов нет; `docs/index.md`, `llms.txt` — на состояние
