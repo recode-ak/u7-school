@@ -1,0 +1,60 @@
+<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+
+<a id="openSchoolUi/streams/removeCandidate"></a>
+# 🛑 Кандидат на снятие
+
+Вид: Экран (`screen`) · id: `openSchoolUi/streams/removeCandidate` · поставщик: `dmg-ui`
+
+Студент без активности: название потока, имя и свежие дни из чтений, действие «Снять с учёбы» с подтверждением при правах и учащемся студенте, возврат к карточке потока.
+
+## Свойства
+
+- `hint`: Посмотри, сколько студент не занимается, и реши, снимать ли его
+- `primary`: markAbandoned
+- `locals`: []
+- `exits`: []
+- `examples`: candidate, viewer, alreadyGone, noName, long
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `streamId` | string (uuid) | да | Идентификатор потока |
+| `studentId` | string (uuid) | да | Идентификатор записи студента |
+
+## Связи
+
+### Исходящие
+
+#### Перехватывает ошибку
+
+- [Нельзя снять студента с учёбы: он уже не учится.](../../errors.md#open-school/stream/student/STUDENT_NOT_STUDYING)
+
+#### Читает UC
+
+- [Поток](../../open-school/stream/getStream.md)
+- [Дни без активности студента](../../open-school/stream/getStudentInactivity.md)
+- [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
+
+### Входящие
+
+#### Включает
+
+- [Управление потоком](manageStream.md)
+
+#### Ведёт на экран
+
+- [Кандидат на снятие](candidateNotice.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 2 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="openSchoolUi/streams/removeCandidate/markAbandoned"></a>⚠️ Снять с учёбы `markAbandoned` | Снимает студента с учёбы за бездействие: причина снятия `inactivity`, студент получает уведомление; после снятия — карточка потока. | hint: Снять студента с учёбы за бездействие | → Вызывает UC: [Снять студента с учёбы](../../open-school/stream/markAbandoned.md)<br>→ Ведёт на экран: [Карточка потока](streamCard.md) |
+| <a id="openSchoolUi/streams/removeCandidate/toStream"></a>К потоку `toStream` | Возврат к карточке потока — для входа по ссылке, когда студента не снимают. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |

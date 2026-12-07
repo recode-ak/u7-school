@@ -1,0 +1,210 @@
+<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+
+<a id="open-school/stream/student"></a>
+# Студент
+
+Вид: Агрегат (`aggregate`) · id: `open-school/stream/student` · поставщик: `dmg-core`
+
+Участие пользователя в потоке: зачисление, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).
+
+## Свойства
+
+### `state`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
+| `streamId` | string (uuid) | да | Идентификатор потока |
+| `userId` | string (uuid) | да | Идентификатор пользователя |
+| `enrolledAt` | integer | да | Время зачисления |
+| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" | да | Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден) |
+| `abandonDetails` | object | нет | Детали ухода студента |
+| `abandonDetails.who` | "self" \| "mentor" | да | инициатора ухода |
+| `abandonDetails.cause` | "voluntary" \| "inactivity" \| "by_mentor" | да | причины ухода |
+| `completionDetails` | object | нет | Детали завершения модуля потока |
+| `completionDetails.nextPreference` | "wants_next" \| "wants_repeat" \| "undecided" | да | пожелания о следующем шаге обучения |
+| `completedAt` | integer | нет | Время завершения модуля |
+| `alumniReview` | object | нет | Решение организатора о выпускнике |
+| `alumniReview.decision` | "kept" \| "removed" | да | решения о выпускнике |
+| `alumniReview.at` | integer | да | Время принятия решения |
+| `currentStepId` | string (uuid) | да | Идентификатор текущего шага |
+| `steps` | object[] | да | Шаги студента |
+| `steps[].stepId` | string (uuid) | да | Идентификатор шага |
+| `steps[].status` | "issued" \| "completed" | да | статуса прохождения шага |
+| `steps[].issuedAt` | integer | да | Время выдачи шага |
+| `steps[].completedAt` | integer | нет | Время завершения шага |
+| `steps[].completionSource` | "content_sync" | нет | источника завершения шага |
+| `notices` | object[] | нет | Маркеры уведомлений о бездействии |
+| `notices[].kind` | "inactivity_warn_student" \| "inactivity_warn_mentor" | да | вида уведомления о бездействии |
+| `notices[].sentAt` | integer | да | Время последней отправки уведомления |
+| `studySessions` | object[] | нет | Занятия студента по времени начала; открытым бывает только последнее |
+| `studySessions[].startedAt` | integer | да | Время начала занятия |
+| `studySessions[].lastActionAt` | integer | да | Время последнего действия в занятии |
+| `studySessions[].endedAt` | integer | нет | Время окончания занятия |
+| `studySessions[].closedBy` | "self" \| "timeout" \| "program_end" \| "record_closed" \| "reconstructed" | нет | Кто закрыл занятие: сам студент, таймер, конец программы, исход записи или восстановление |
+| `studySessions[].returned` | boolean | нет | занятие возвращено после закрытия по таймеру |
+| `studySessions[].idleMinutes` | integer | да | Минут без действий до автозакрытия (снимок при старте) |
+| `studySessions[].remindersSent` | integer | нет | Отправлено напоминаний перед автозакрытием: 1 — первое, 2 — второе (в том числе при пропуске первого) |
+
+### `statuses`
+
+```json
+{
+  "enrolled": {
+    "label": "Зачислен"
+  },
+  "active": {
+    "label": "Учится"
+  },
+  "abandoned": {
+    "label": "Ушёл"
+  },
+  "advanced": {
+    "label": "Пройден"
+  },
+  "not_advanced": {
+    "label": "Пройден, но не освоен"
+  },
+  "unfinished": {
+    "label": "Не пройден"
+  }
+}
+```
+
+### `transitions`
+
+```json
+{
+  "activate": {
+    "from": [
+      "enrolled"
+    ],
+    "to": "active",
+    "rejects": {
+      "active": "STUDENT_NOT_ENROLLED",
+      "abandoned": "STUDENT_NOT_ENROLLED",
+      "advanced": "STUDENT_NOT_ENROLLED",
+      "not_advanced": "STUDENT_NOT_ENROLLED",
+      "unfinished": "STUDENT_NOT_ENROLLED"
+    }
+  },
+  "drop": {
+    "from": [
+      "enrolled",
+      "active"
+    ],
+    "to": "abandoned",
+    "rejects": {
+      "abandoned": "STUDENT_NOT_STUDYING",
+      "advanced": "STUDENT_NOT_STUDYING",
+      "not_advanced": "STUDENT_NOT_STUDYING",
+      "unfinished": "STUDENT_NOT_STUDYING"
+    }
+  },
+  "abandon": {
+    "from": [
+      "enrolled",
+      "active"
+    ],
+    "to": "abandoned",
+    "rejects": {
+      "abandoned": "STUDENT_NOT_STUDYING",
+      "advanced": "STUDENT_NOT_STUDYING",
+      "not_advanced": "STUDENT_NOT_STUDYING",
+      "unfinished": "STUDENT_NOT_STUDYING"
+    }
+  },
+  "advance": {
+    "from": [
+      "active",
+      "advanced",
+      "not_advanced",
+      "unfinished"
+    ],
+    "to": "advanced",
+    "rejects": {
+      "enrolled": "STUDENT_NOT_COMPLETABLE",
+      "abandoned": "STUDENT_NOT_COMPLETABLE"
+    }
+  },
+  "notAdvance": {
+    "from": [
+      "active",
+      "advanced",
+      "not_advanced",
+      "unfinished"
+    ],
+    "to": "not_advanced",
+    "rejects": {
+      "enrolled": "STUDENT_NOT_COMPLETABLE",
+      "abandoned": "STUDENT_NOT_COMPLETABLE"
+    }
+  },
+  "markUnfinished": {
+    "from": [
+      "active",
+      "advanced",
+      "not_advanced",
+      "unfinished"
+    ],
+    "to": "unfinished",
+    "rejects": {
+      "enrolled": "STUDENT_NOT_COMPLETABLE",
+      "abandoned": "STUDENT_NOT_COMPLETABLE"
+    }
+  }
+}
+```
+
+## Связи
+
+### Входящие
+
+#### Работает с агрегатом
+
+- [Принять уход из группы студентов](acceptGroupLeave.md)
+- [Завершить шаг](completeStep.md)
+- [Указать исход студента](completeStudent.md)
+- [Продолжить занятие](continueSession.md)
+- [Убрать выпускников из группы](dismissAlumni.md)
+- [Выйти из потока](dropStudent.md)
+- [Закончить занятие](endSession.md)
+- [Записаться на поток](enrollStudent.md)
+- [Живая запись студента](getActiveStudent.md)
+- [Запись студента пользователя](getStudentByUser.md)
+- [История шагов студента](getStudentHistory.md)
+- [Запись студента в потоке](getStudentInStream.md)
+- [Дни без активности студента](getStudentInactivity.md)
+- [Прогресс студента](getStudentProgress.md)
+- [Мониторинг бездействующих студентов](index.md#open-school/stream/inactivitySweep)
+- [Оставить выпускников в группе](keepAlumni.md)
+- [Пересмотр выпускников](listAlumniReview.md)
+- [Кого исключить из группы студентов](listGroupExclusions.md)
+- [Мои записи](listOwnStudents.md)
+- [Снять студента с учёбы](markAbandoned.md)
+- [Вернуть занятие](returnSession.md)
+- [Мониторинг занятий](index.md#open-school/stream/sessionSweep)
+- [Выбрать, что дальше](setNextPreference.md)
+- [Начать занятие](startSession.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Доменное правило | 6 |
+| [Событие](../../events.md#open-school/stream) | 13 |
+| [Ошибка](../../errors.md#open-school/stream) | 23 |
+
+## Доменное правило
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="open-school/stream/student/attemptsAvailable"></a>Попытки не исчерпаны `attemptsAvailable` | После трёх неверных слов подряд запись закрывается на время; смена кодового слова потока блокировку снимает. |  | → Отказывает ошибкой: [Слишком много неверных слов](../../errors.md#open-school/stream/student/STUDENT_TOO_MANY_ATTEMPTS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/notStreamMentor"></a>Не ментор потока `notStreamMentor` | Ментор потока не записывается в него студентом. |  | → Отказывает ошибкой: [Вы ведёте этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/notStudyingElsewhere"></a>Нет живой записи студента `notStudyingElsewhere` | Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке. |  | → Отказывает ошибкой: [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/prerequisitePassed"></a>Предыдущий модуль пройден `prerequisitePassed` | Зачислить на модуль можно, только если пройден предыдущий модуль курса (если он есть). |  | → Отказывает ошибкой: [Сначала пройдите предыдущий модуль](../../errors.md#open-school/stream/student/STUDENT_PREREQUISITE_NOT_PASSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/streamEnrolling"></a>Поток в наборе `streamEnrolling` | Зачислить можно только в поток, который находится в наборе. |  | → Отказывает ошибкой: [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/streamHasSteps"></a>В потоке есть шаги `streamHasSteps` | Зачислить можно только в поток, в снимке контента которого есть шаг. |  | → Отказывает ошибкой: [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |

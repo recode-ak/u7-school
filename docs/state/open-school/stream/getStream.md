@@ -1,0 +1,127 @@
+<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+
+<a id="open-school/stream/getStream"></a>
+# Поток
+
+Вид: UC (`useCase`) · id: `open-school/stream/getStream` · поставщик: `dmg-core` · открыт человеку
+
+Поток по идентификатору с признаками права правки, управления и допустимых переходов.
+
+## Свойства
+
+- `exposed`: false
+- `type`: query
+- `callers`: user, guest, system
+- `personal`: false
+
+### `policy`
+
+```json
+{
+  "dmg": "rule",
+  "op": "allowAll"
+}
+```
+
+### `input`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `streamId` | string (uuid) | да | Идентификатор потока |
+
+### `output`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
+| `schoolId` | string (uuid) | да | Идентификатор школы |
+| `mentorId` | string (uuid) | да | Идентификатор ментора потока |
+| `moduleId` | string (uuid) | да | Идентификатор модуля потока |
+| `title` | string | да | Заголовок потока |
+| `description` | string | да | Описание потока |
+| `startDate` | integer | да | Время начала потока |
+| `venue` | string | нет | Место встречи потока: адрес или ссылка; нет — не указано |
+| `status` | "enrollment" \| "active" \| "completed" \| "archived" | да | Статус потока: набор, идёт, завершён, в архиве |
+| `goal` | string | нет | Цель обучения |
+| `result` | string | нет | Результат обучения |
+| `rules` | string | нет | Правила прохождения |
+| `additional` | string | нет | Дополнительные материалы |
+| `targetAudience` | string | нет | Целевая аудитория |
+| `completedAt` | integer | нет | Время завершения потока |
+| `enrollmentKeyChangedAt` | integer | нет | Время последней смены кодового слова |
+| `contentSnapshot` | object[] | да | Снимок контента модуля на момент создания потока |
+| `contentSnapshot[].projectId` | string (uuid) | да | Идентификатор проекта |
+| `contentSnapshot[].projectTitle` | string | да | Заголовок проекта |
+| `contentSnapshot[].lessons` | object[] | да | Уроки проекта по порядку |
+| `contentSnapshot[].lessons[].lessonId` | string (uuid) | да | Идентификатор урока |
+| `contentSnapshot[].lessons[].lessonTitle` | string | да | Заголовок урока |
+| `contentSnapshot[].lessons[].stepIds` | string (uuid)[] | да | Шаги урока по порядку |
+| `requiresEnrollmentKey` | boolean | да | Для зачисления нужно кодовое слово |
+| `startDay` | string | да | День старта потока в зоне школы: ГГГГ-ММ-ДД |
+| `startTime` | string | да | Время старта потока в зоне школы с подписью зоны: ЧЧ:ММ (UTC+5) |
+| `topicRemovalDay` | string | нет | День удаления темы потока в зоне школы: ГГГГ-ММ-ДД; живой темы или срока нет — поля нет |
+| `canManage` | boolean | да | Вызывающий управляет потоком |
+| `canActivate` | boolean | да | Управляет потоком и его можно запустить |
+| `canComplete` | boolean | да | Управляет потоком и его можно завершить |
+| `canArchive` | boolean | да | Управляет потоком и его можно отправить в архив |
+| `canEditDescription` | boolean | да | Вправе править тексты потока: право правки и поток не в архиве |
+| `canEditEnrollment` | boolean | да | Вправе править дату старта и кодовое слово: право правки и поток в наборе |
+| `isEnrolling` | boolean | да | Поток в наборе: студент может записаться |
+
+## Связи
+
+### Исходящие
+
+#### Отказывает ошибкой
+
+- [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
+
+#### Работает с агрегатом
+
+- [Поток](stream.md)
+
+### Входящие
+
+#### Читает UC
+
+- [Приглашение на поток](../../openSchoolUi/courses/streamInvite.md)
+- [Открылся набор](../../openSchoolUi/courses/wishInvited.md)
+- [Урок программы](../../openSchoolUi/learning/programLesson.md)
+- [Проект программы](../../openSchoolUi/learning/programProject.md)
+- [Шаг программы](../../openSchoolUi/learning/programStep.md)
+- [Шаг завершён](../../openSchoolUi/learning/stepDone.md)
+- [📖 Программа модуля](../../openSchoolUi/learning/streamProgram.md)
+- [📊 Прогресс студента](../../openSchoolUi/learning/studyProgress.md)
+- [Шаг занятия](../../openSchoolUi/learning/studyStep.md)
+- [📜 История шагов](../../openSchoolUi/mentoring/studentHistory.md)
+- [🎯 Итог](../../openSchoolUi/mentoring/studentOutcome.md)
+- [Окно отзывов о подопечном](../../openSchoolUi/peer-review/mentorInvited.md)
+- [Окно отзывов](../../openSchoolUi/peer-review/reviewCampaign.md)
+- [💬 Мои отзывы](../../openSchoolUi/peer-review/reviewHub.md)
+- [Отзыв](../../openSchoolUi/peer-review/reviewInput.md)
+- [💬 Отзывы потока](../../openSchoolUi/peer-review/scopeReviews.md)
+- [Окно отзывов открыто](../../openSchoolUi/peer-review/subjectInvited.md)
+- [Кандидат на снятие](../../openSchoolUi/streams/candidateNotice.md)
+- [🏁 Студент прошёл программу](../../openSchoolUi/streams/programFinished.md)
+- [🛑 Кандидат на снятие](../../openSchoolUi/streams/removeCandidate.md)
+- [Карточка потока](../../openSchoolUi/streams/streamCard.md)
+- [📋 Сравнение студентов](../../openSchoolUi/streams/streamCompare.md)
+- [🎓 Поток завершён](../../openSchoolUi/streams/streamCompleted.md)
+- [📋 Детали потока](../../openSchoolUi/streams/streamDetails.md)
+- [✏️ Изменить поток](../../openSchoolUi/streams/streamEdit.md)
+- [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md)
+- [✅ Запись прошла](../../openSchoolUi/streams/streamEnrolled.md)
+- [🤔 Что дальше?](../../openSchoolUi/streams/streamNext.md)
+- [✅ Выбор записан](../../openSchoolUi/streams/streamNextChosen.md)
+- [👥 Студенты](../../openSchoolUi/streams/streamStudents.md)
+- [Поток завершён: сообщение в тему](../../openSchoolUi/streams/streamTopicFinished.md)
+- [Тема потока создана: приветствие](../../openSchoolUi/streams/streamTopicWelcome.md)
+- [Студент покинул группу](../../openSchoolUi/streams/studentGroupLeft.md)
+- [Студент покинул учёбу](../../openSchoolUi/streams/studentLeft.md)
+- [Ты снят с учёбы](../../openSchoolUi/streams/studentRemoved.md)
+- [🎓 Итог по модулю](../../openSchoolUi/streams/studyOutcome.md)
+- [🎓 Итог по модулю изменён](../../openSchoolUi/streams/studyOutcomeChanged.md)
+- [⏳ Тема потока скоро удалится](../../openSchoolUi/streams/topicRemovalSoon.md)

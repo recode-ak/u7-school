@@ -54,6 +54,7 @@
   },
   "docs": {
     "entries": ["llms.txt"],
+    "generated": ["docs/state/"],
     "exempt": [
       {
         "path": "CHANGELOG.md",
