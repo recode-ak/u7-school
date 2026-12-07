@@ -37,6 +37,7 @@
 - [x] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui` (dmg-ui c935b9e; D-UI-155 — оркестратор; 7850 тестов)
 - [x] Task: Документы пакета — `documentarian`: `D-UI-NN`, гайд, кандидат `ScreenPreview` в `discussion.md` `dmg-ui` (dmg-ui 966564a, D-UI-155, DISC-UI-41; dmg-core 3b3e702 — пример раздела в `state.md`)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
+    - Передача (2026-12-08, claude, dmg-ui 966564a): сделано — red, green, документы, аудит `documentarian` (всё закоммичено, `check` зелёный, 7850 тестов); ревью Opus запущено и остановлено ради квоты, отчёта нет; осталось — ревью заново (diff `v0.21.1..HEAD` в worktree `~/dev/tools/dmg/docs-from-graph/dmg-ui`; известное — неинъективность `mermaidId` для символов ≥ U+0100, предложение `_u` + 6 hex — в правки), затем правки автору, checkpoint Ф2; check — зелёный
 - [ ] Task: Conductor - User Manual Verification 'dmg-ui — разделы экрана, сторис, уведомления' (Protocol in workflow.md)
 
 **Приёмка Ф2:** `bun run check` `dmg-ui` зелёный; на фикстурном графе у трёх видов — ожидаемые факты, Mermaid детерминирован; зависимость от `dmg-core` — только публичный порт; новых npm-зависимостей нет (НФР-1); `D-UI-NN` записан.
