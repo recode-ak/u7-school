@@ -22,13 +22,13 @@
 - тег `v0.21.1`, u7-school поднят по [platform-edit.md](../../architecture/platform-edit.md) (все `package.json`, `bun install`, `dmg:sync`, `agents:sync`), `bun run check` u7-school зелёный.
 
 - [x] Task: Базовая линия — `bun run check`, `CI=true bun test`, `bun run graph`; числа — в `summary.md` `c42903c`
-- [ ] Task: Red — тесты ряда строк в `dmg-ui` (`ViewRows`, `ScreenComposer`, отпечаток, `MessageRows` Telegram)
-    - [ ] `dmg-test-designer`: ряд из строк (значения и имена сохранены, подряд на месте первой), ключ в отпечатке, пустой ключ — дефект, строки без ключа — прежний вид; запуск — красные
-- [ ] Task: Green — ряд строк в `dmg-ui`
-    - [ ] `dmg-ui-author`: `ViewOption.row` у строки, `ViewRows.join`, `ScreenComposer.row`, `screen-fingerprint`; документы — D-UI-148, гайд представления (раздел «Ряд кнопок»), `discussion.md`
-    - [ ] гейт пакета: `bun run check`, `bun run smoke`; `documentarian` по изменённым документам
-- [ ] Task: Ревью `dmg-ui` — `dmg-reviewer`; правки — один круг
-- [ ] Task: Выпуск `dmg-ui` `v0.21.1` и подъём в u7-school (`platform-edit.md`); `bun run check` u7-school
+- [x] Task: Red — тесты ряда строк в `dmg-ui` (`ViewRows`, `ScreenComposer`, отпечаток, `MessageRows` Telegram) `dmg-ui 54f3ea2`
+    - [x] `dmg-test-designer`: ряд из строк (значения и имена сохранены, подряд на месте первой), ключ в отпечатке, пустой ключ — дефект, строки без ключа — прежний вид; запуск — красные
+- [x] Task: Green — ряд строк в `dmg-ui` `dmg-ui 54f3ea2`
+    - [x] `dmg-ui-author`: `ViewOption.row` у строки, `ViewRows.join`, `ScreenComposer.row`, `screen-fingerprint`; документы — D-UI-148, гайд представления (раздел «Ряд кнопок»), `discussion.md`
+    - [x] гейт пакета: `bun run check`, `bun run smoke`; `documentarian` по изменённым документам
+- [x] Task: Ревью `dmg-ui` — `dmg-reviewer`; правки — один круг `dmg-ui 54f3ea2`
+- [~] Task: Выпуск `dmg-ui` `v0.21.1` и подъём в u7-school (`platform-edit.md`); `bun run check` u7-school
 - [ ] Task: Conductor - User Manual Verification 'Ф1 dmg-ui: ряд строк' (Protocol in workflow.md)
 
 ## Фаза 2: домен анкеты — «Другое», «Пред.», переответ
