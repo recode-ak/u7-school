@@ -4,21 +4,21 @@
 
 ## Устройство
 
-- [layout.md](./layout.md) — ищешь, в каком пакете лежит ось, или что из приложения уже есть
-- [frontend.md](./frontend.md) — пишешь UI на `dmg-ui` в этом проекте
+- [layout.md](../../docs/architecture/layout.md) — ищешь, в каком пакете лежит ось, или что из приложения уже есть
+- [frontend.md](../../docs/architecture/frontend.md) — пишешь UI на `dmg-ui` в этом проекте
 - [naming.md](../../process/naming.md) — создаёшь файл генератором или заводишь новый пакет бэка или фронта
-- [extract.md](./extract.md) — выносишь модуль бэка, фронт-модуль канала или общий кирпич в свой репо
+- [extract.md](../../docs/architecture/extract.md) — выносишь модуль бэка, фронт-модуль канала или общий кирпич в свой репо
 - [platform-edit.md](../../process/platform-edit.md) — проекту нужна правка в `dmg-core` или `dmg-ui`
 
 ## Решения и правила
 
-- [decisions.md](./decisions.md) — ищешь, почему в проекте принято так; запись — `bunx dmg-core docs show <ID>`
+- [decisions.md](../../docs/decisions.md) — ищешь, почему в проекте принято так; запись — `bunx dmg-core docs show <ID>`
 - [rules.md](../../process/rules.md) — проверяешь, как правило пакета ложится на пакеты проекта
 - [numbering.md](../../process/numbering.md) — заводишь новый ID решения, долга или правила
 - [Долг](../../roadmap/debt/README.md) — заводишь, разбираешь или гасишь запись долга
-- [vision.md](./vision.md) — решаешь, как вписать работу в один граф системы и порядок этапов
+- [vision.md](../../docs/vision.md) — решаешь, как вписать работу в один граф системы и порядок этапов
 - [system-landscape.md](../../roadmap/system-landscape.md) — думаешь о размещении, наблюдении или росте системы за пределы одного процесса
-- [docs-strategy.md](./docs-strategy.md) — решаешь, где место доменному или техническому документу
+- [docs-strategy.md](../../docs/docs-strategy.md) — решаешь, где место доменному или техническому документу
 
 ## Процесс агентов
 
@@ -35,5 +35,5 @@
 
 ## UI бота
 
-- [ui-manifests.md](./ui-manifests.md) — разбираешься, что проект берёт из манифестов UI `dmg-ui`
-- [ui/ui-module.md](./ui/ui-module.md) — заводишь или правишь UI-модуль проекта: сколько сторис, где что лежит, формы, тесты
+- [ui-manifests.md](../../docs/architecture/ui.md) — разбираешься, что проект берёт из манифестов UI `dmg-ui`
+- [ui/ui-module.md](../../docs/architecture/ui-module.md) — заводишь или правишь UI-модуль проекта: сколько сторис, где что лежит, формы, тесты

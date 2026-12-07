@@ -1,6 +1,6 @@
 # История модулей курса — заготовка трека
 
-Отложено до окончания перехода на новую архитектуру; трек создаётся из [roadmap/stages.md](stages.md). Опора: D-64 (этап — метка программы), D-65 (клиент спрашивает `course`) в [decisions.md](../conductor/architecture/decisions.md); общий контур — [content-management.md](./content-management.md).
+Отложено до окончания перехода на новую архитектуру; трек создаётся из [roadmap/stages.md](stages.md). Опора: D-64 (этап — метка программы), D-65 (клиент спрашивает `course`) в [decisions.md](../docs/decisions.md); общий контур — [content-management.md](./content-management.md).
 
 ## 1. Проблема
 

@@ -13,14 +13,14 @@ u7-school — это современная LMS (Learning Management System), п
 1.  **README.md (этот файл)**: Обзор проекта, инструкции по установке и быстрому старту.
 2.  **Conductor (`./conductor/`)**: Основной хаб документации о разработке.
     -   [Точка входа (Index)](./conductor/index.md) — ссылки на все ключевые документы и правила их обновления.
-    -   [Определение продукта](./conductor/product.md).
-    -   [Технологический стек](./conductor/tech-stack.md).
+    -   [Определение продукта](./docs/product/product.md).
+    -   [Технологический стек](./docs/tech-stack.md).
     -   [Рабочий процесс (Workflow)](./conductor/workflow.md).
 3.  **Архитектура (`./conductor/architecture/`)**: раскладка, решения и правила проекта ([index.md](./conductor/architecture/index.md)); гайды по видам артефактов (Aggregate, UseCase, Repo и др.) — в пакете: `node_modules/dmg-core/docs/guides/`.
 
 ## Модули проекта
 
-Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [conductor/architecture/layout.md](./conductor/architecture/layout.md).
+Проект — монорепозиторий на Bun Workspaces в форме `monorepo` `dmg-core` (D-OS-2): каталог оси — пакет со своим `src/` и `package.json`, между пакетами — только `exports`. Карта осей и пакетов — [docs/architecture/layout.md](./docs/architecture/layout.md).
 
 ### Фреймворк
 - **dmg-core**, **dmg-ui** (внешние пакеты, репо `~/dev/tools/dmg/`, D-61): платформа DMG — Def, Ar, Policy, UC/ER/Job, генератор, проверки архитектуры (`node_modules/dmg-core/docs/index.md`); UI на манифестах (`node_modules/dmg-ui/llms.txt`).

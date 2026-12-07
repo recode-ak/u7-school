@@ -1,6 +1,6 @@
 # Правка платформы из u7-school
 
-**Назначение:** как u7-school правит `dmg-core` и `dmg-ui`, когда нужное проекту принадлежит платформе. Выпуск версии `dmg-core` — его `RELEASING.md`; почему по тегу — D-61 ([decisions.md](../conductor/architecture/decisions.md)).
+**Назначение:** как u7-school правит `dmg-core` и `dmg-ui`, когда нужное проекту принадлежит платформе. Выпуск версии `dmg-core` — его `RELEASING.md`; почему по тегу — D-61 ([decisions.md](../docs/decisions.md)).
 
 ---
 

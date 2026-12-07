@@ -33,8 +33,11 @@ const ROOT_FILES = new Set([
 /** Шаблоны и заглушки вместо реального пути. */
 const TEMPLATE = /[*<>{}…]|NN|XXX/;
 const LINE_SUFFIX = /:\d+(?:[-,]\d+)*$/;
-/** Каталог истории: пути в кавычках — состояние на момент трека. */
-const TRACKS = 'conductor/tracks/';
+/**
+ * История: пути в кавычках — состояние на момент записи (треки, реестр
+ * решений, разовые отчёты); проверяются только ссылки.
+ */
+const HISTORY = /^(conductor\/tracks\/|docs\/decisions\.md$|docs\/research\/)/;
 
 export class DocLinkChecker {
   /** Пути, которые репо не содержит; префикс → причина. */
@@ -53,7 +56,7 @@ export class DocLinkChecker {
   }
 
   private fileLines(file: DocFile): string[] {
-    const quoted = !file.path.startsWith(TRACKS);
+    const quoted = !HISTORY.test(file.path);
     const lines: string[] = [];
     let fenced = false;
     file.text.split('\n').forEach((text, i) => {

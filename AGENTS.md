@@ -27,7 +27,7 @@
 |---|---|
 | как устроен пакет `dmg-*` | вход пакета `node_modules/dmg-core/llms.txt`, `node_modules/dmg-ui/llms.txt` → оглавление → лист |
 | как задумано приложение | `docs/index.md`: UX, концепции модулей (`platform/domain/docs/`, `platform/ui/docs/`) |
-| что есть сейчас | состояние из графа `docs/state/index.md` (`bun run docs:gen`); Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `conductor/architecture/layout.md` |
+| что есть сейчас | состояние из графа `docs/state/index.md` (`bun run docs:gen`); Def модулей и `AppDef` (`platform/domain/src/open-school.app.ts`), `bun run graph`; пакеты по осям — `docs/architecture/layout.md` |
 | почему так | `bunx dmg-core docs show <ID>` — решения, правила, долг трёх репо |
 | что планируется | `roadmap/stages.md`, долг — `roadmap/debt/README.md`, сомнения и идеи без решения — `roadmap/discussion.md` |
 | как сделать артефакт вида | скил `architecture` → скил пакета → гайд вида |
@@ -67,12 +67,12 @@
 
 **Где данные.** Данные БД — JSON-файлы в `data/` (каталог задаётся переменной `DB_DIR`, по умолчанию `./data`).
 
-- **НЕ защищены git (живые данные, git их не хранит):** `data/users/`, `data/streams/`, `data/jobs/`, `data/wish/`, `data/questionnaires/`, `data/peer-review/`, `data/bot/`, `data/conversations/` (снимки бесед `dmg-ui`, файл на собеседника, имя — sha256 собеседника; входит в бэкап), `data/links/` (ссылки на экраны бота: `open-school-bot/<код>.json` с адресом экрана; параметры адреса — данные человека; входит в бэкап), `data/backup/`, `data/backup-adhoc/`, `data/oplog/` (лог операций DMG, JSONL по дням; в бэкап не входит — `docs/backup.md`; хранится 90 дней — старше бот удаляет сам, D-86 пакета; чтение — `bun run oplog`), `data/replay/` (записи отсева повторов команд DMG, TTL 24 ч, D-56 пакета `dmg-core`; в бэкап не входит, просроченные удаляет сам бот). Удаление или перезапись = безвозвратная потеря.
+- **НЕ защищены git (живые данные, git их не хранит):** `data/users/`, `data/streams/`, `data/jobs/`, `data/wish/`, `data/questionnaires/`, `data/peer-review/`, `data/bot/`, `data/conversations/` (снимки бесед `dmg-ui`, файл на собеседника, имя — sha256 собеседника; входит в бэкап), `data/links/` (ссылки на экраны бота: `open-school-bot/<код>.json` с адресом экрана; параметры адреса — данные человека; входит в бэкап), `data/backup/`, `data/backup-adhoc/`, `data/oplog/` (лог операций DMG, JSONL по дням; в бэкап не входит — `docs/ops/backup.md`; хранится 90 дней — старше бот удаляет сам, D-86 пакета; чтение — `bun run oplog`), `data/replay/` (записи отсева повторов команд DMG, TTL 24 ч, D-56 пакета `dmg-core`; в бэкап не входит, просроченные удаляет сам бот). Удаление или перезапись = безвозвратная потеря.
 - **Защищены git (контент):** `data/courses/*.json`, `data/sources/`, `data/fullstack-js/` — с ними обычный gitflow, но не затирать незакоммиченные правки.
 - Если не уверен, отслеживается ли файл — проверь `git ls-files <путь>`; при сомнениях считай файл незащищённым.
 
 **Спец-скрипты и команды (использовать их, а не ручные операции):**
-- `bun run backup` (= `bash scripts/backup.sh <причина>`) — **системный** бэкап в `data/backup/` (ротация, offsite; server-ops). `bun run backup:adhoc <причина> <путь...>` (или `--courses`) — ручная копия «на всякий случай» в `data/backup-adhoc/`. Это разные каталоги: ad-hoc не попадает в ротацию/offsite. Детали и восстановление — `docs/backup.md`.
+- `bun run backup` (= `bash scripts/backup.sh <причина>`) — **системный** бэкап в `data/backup/` (ротация, offsite; server-ops). `bun run backup:adhoc <причина> <путь...>` (или `--courses`) — ручная копия «на всякий случай» в `data/backup-adhoc/`. Это разные каталоги: ad-hoc не попадает в ротацию/offsite. Детали и восстановление — `docs/ops/backup.md`.
 - Точечные операции с данными — через готовые скрипты `scripts/` (`call-uc.ts`, `distribute-lesson.ts`, `distribute-mentor.ts`, `update-stream-snapshot.ts`, `list-lessons.ts`; чтение лога операций — `bun run oplog`), а не через ручное редактирование JSON. `update-stream-snapshot.ts` — привести идущий поток к текущей версии модуля через UC `stream` (предпросмотр → подтверждение → применение, `--dry-run` — только предпросмотр); перед применением на живых данных — остановить бота и `bun run backup`. `call-uc.ts` отказывает в командах, чью Telegram-часть делает только бот (тема, уведомления, группа: `create-stream`, `complete-stream`, `drop-student` и др.) — их выполняют через бота.
 - `bun run seed:fixtures` и `DB_DIR=./data/fixtures` — тестовые фикстуры; НИКОГДА не запускать генерацию/seed в сторону реальных данных.
 - `bun run start:prod` / `start:prod:stop` / `start:prod:restart` — прод работает под pm2; перезапуск влияет на живой сервис.

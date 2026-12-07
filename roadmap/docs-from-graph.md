@@ -12,7 +12,7 @@
 - **Формат дерева** (D-114 пакета, [docs-format.md](../node_modules/dmg-core/docs/reference/docs-format.md) § 1, § 5, § 7): вид «генерируемое» — путь из `docs.generated` в `.dmg/config.json`, без бюджета и подписей; часть проекта «состояние — из графа и Def». В проекте `docs.generated` не задан, генератора нет.
 - **Концепция модулей руками** (Р-3 `docs-layout`): `platform/domain/docs/` — `course`, `school`, `stream`; `platform/ui/docs/` — `school`. В концепции нет перечней UC и экранов — только ссылка на состояние (Р-2 `docs-layout`), а ссылаться пока не на что.
 - **Требование к UI — пример в манифесте** (D-80): все `ui-spec.md` контроллеров уже сняты, кроме анкеты (`runners/u7-bot/src/controllers/questionnaire/ui-spec.md`) — её снимает п. 16.
-- **Замысел** — D-81, [docs-strategy.md](../conductor/architecture/docs-strategy.md) § 2–4, [vision.md](../conductor/architecture/vision.md) § 5: факты — детерминированно из графа; смысл — моделью (`docs:llm`, `defHash`); агенту — запросы к графу; техническая часть — `docs:tech`.
+- **Замысел** — D-81, [docs-strategy.md](../docs/docs-strategy.md) § 2–4, [vision.md](../docs/vision.md) § 5: факты — детерминированно из графа; смысл — моделью (`docs:llm`, `defHash`); агенту — запросы к графу; техническая часть — `docs:tech`.
 
 ## 2. Расхождения в документах (снять в spec)
 

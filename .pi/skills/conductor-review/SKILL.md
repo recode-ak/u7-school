@@ -55,8 +55,8 @@ description: Проверяет завершённую работу трека �
 ### 2.2 Получи контекст
 1.  **Загрузи контекст проекта:**
     -   Прочитай `product-guidelines.md` и `tech-stack.md`.
-    -   **КРИТИЧНО:** Загрузи skill `architecture` и прочитай `conductor/architecture/layout.md`, `process/rules.md`, `naming.md` и в `node_modules/dmg-core/docs/reference/` — `rules.md`, `layers.md`, `domain-modeling.md`. Каталог `rules.md` — это **Закон**: каждое замечание ссылается на ID правила; нарушения машинно-проверяемых правил — **Высокая** серьёзность.
-    -   Для бота сверяйся с `conductor/architecture/ui/`.
+    -   **КРИТИЧНО:** Загрузи skill `architecture` и прочитай `docs/architecture/layout.md`, `process/rules.md`, `naming.md` и в `node_modules/dmg-core/docs/reference/` — `rules.md`, `layers.md`, `domain-modeling.md`. Каталог `rules.md` — это **Закон**: каждое замечание ссылается на ID правила; нарушения машинно-проверяемых правил — **Высокая** серьёзность.
+    -   Для бота сверяйся с `docs/architecture/ui-module.md`.
 2.  **Загрузи контекст трека (если проверяется трек):**
     -   Прочитай `plan.md` трека.
     -   **Извлеки коммиты:** Разбери `plan.md`, чтобы найти записанные хеши git-коммитов.

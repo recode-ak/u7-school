@@ -110,6 +110,6 @@ bun test runners/u7-bot/tests/e2e/entry.e2e.test.ts
 
 ## Связанные документы
 
-- [Фронт проекта](../../conductor/architecture/frontend.md) — эталон, оболочка, запреты кода
-- [Устройство репозитория](../../conductor/architecture/layout.md) — пакеты по осям
+- [Фронт проекта](../../docs/architecture/frontend.md) — эталон, оболочка, запреты кода
+- [Устройство репозитория](../../docs/architecture/layout.md) — пакеты по осям
 - `node_modules/dmg-ui/llms.txt` — вход документации беседы и каналов

@@ -124,7 +124,7 @@ describe('DocLinkChecker: пути в обратных кавычках', () => 
   });
 });
 
-describe('DocLinkChecker: треки — только относительные ссылки', () => {
+describe('DocLinkChecker: история — только относительные ссылки', () => {
   it('путь в кавычках в conductor/tracks не проверяется, ссылка — проверяется', () => {
     const text = '`docs/missing.md`\n[a](missing.md)\n[ok](spec.md)';
     const lines = check(file('conductor/tracks/t/plan.md', text));
@@ -132,4 +132,14 @@ describe('DocLinkChecker: треки — только относительные
     expect(lines).toHaveLength(1);
     expect(lines[0]).toStartWith('conductor/tracks/t/plan.md:2: ');
   });
+
+  it.each(['docs/decisions.md', 'docs/research/r.md'])(
+    '%s: пути в кавычках — на момент записи, не проверяются',
+    (path) => {
+      const lines = check(file(path, '`platform/core/x.ts`\n[a](missing.md)'));
+
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toStartWith(`${path}:2: `);
+    },
+  );
 });

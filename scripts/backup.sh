@@ -5,7 +5,7 @@
 # пишет manifest.json (тип, причина, git-версия, sha256 файлов, verify) плюс
 # meta.txt для обратной совместимости с scripts/deploy.sh и README.
 #
-# Каждый снимок самодостаточен и самоописан. Подробности — docs/backup.md;
+# Каждый снимок самодостаточен и самоописан. Подробности — docs/ops/backup.md;
 # общая система — ~/server-ops/docs/plans/backup-system.md.
 #
 # Коды возврата (контракт):
@@ -50,8 +50,8 @@ PROTECTED=0
 # Каталоги верхнего уровня data/, которые НЕ бэкапятся. Всё остальное — бэкапится.
 EXCLUDE=(
   "backup"        # сами снимки
-  "backup-adhoc"  # ручные копии (docs/backup.md)
-  "oplog"         # лог операций DMG, в бэкап не входит (docs/backup.md)
+  "backup-adhoc"  # ручные копии (docs/ops/backup.md)
+  "oplog"         # лог операций DMG, в бэкап не входит (docs/ops/backup.md)
   "replay"        # отсев повторов команд DMG, TTL 24 ч (D-56 dmg-core)
   "fixtures"      # тестовые фикстуры (seed:fixtures), не живые данные
   "sources"       # контент курсов, защищён git

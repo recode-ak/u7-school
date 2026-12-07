@@ -59,4 +59,4 @@
 
 ## 6. Связанные документы
 
-[deferred-features.md](./deferred-features.md), [schools-system.md](./schools-system.md), [school.md](../platform/domain/docs/school.md) (основания членства), [stream.md](../platform/domain/docs/stream.md) (запись), D-40, D-82 (школа как масштаб) — [decisions.md](../conductor/architecture/decisions.md).
+[deferred-features.md](./deferred-features.md), [schools-system.md](./schools-system.md), [school.md](../platform/domain/docs/school.md) (основания членства), [stream.md](../platform/domain/docs/stream.md) (запись), D-40, D-82 (школа как масштаб) — [decisions.md](../docs/decisions.md).

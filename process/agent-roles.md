@@ -16,13 +16,13 @@
 |---|---|---|
 | **dmg-user** (персона) | пакет (каркас, волна 3) | персоны `.agents-core/personas/<name>.md`: любопытный, студент, автор, ментор… |
 | **dmg-ux** | `dmg-ui` (с 0.8.0) | `roles.refs`: `docs/ux.md`, концепции UI-модулей |
-| **dmg-product** | пакет (волна 3) | продукт `conductor/product.md`, доменный граф проекта |
+| **dmg-product** | пакет (волна 3) | продукт `docs/product/product.md`, доменный граф проекта |
 | **dmg-architect** | пакет (волна 3) | инфраструктура проекта (`docs/`, server-ops) |
 | **dmg-tech-lead**, **dmg-test-designer** | `dmg-core` | эталон `wish`, раскладка проекта — общий блок |
-| **dmg-data-keeper** | `dmg-core` | `data/`, `docs/backup.md`, правило данных `AGENTS.md` — общий блок |
+| **dmg-data-keeper** | `dmg-core` | `data/`, `docs/ops/backup.md`, правило данных `AGENTS.md` — общий блок |
 | **dmg-security-auditor**, **documentarian** | проект (пилот) | охват документов проекта — текстом вызова |
 | **methodist** — контент курса по правилам обучения, отчёт по уроку и mentor-файлам | проект | `process/content/lesson-design/index.md` |
-| **dmg-ui-author** | `dmg-ui` (с 0.7.0) | `roles.refs` ([frontend.md](../conductor/architecture/frontend.md), [naming.md](./naming.md)), поведение — `.agents-core/common.md` |
+| **dmg-ui-author** | `dmg-ui` (с 0.7.0) | `roles.refs` ([frontend.md](../docs/architecture/frontend.md), [naming.md](./naming.md)), поведение — `.agents-core/common.md` |
 
 ## 3. Место в процессе проекта
 
@@ -84,7 +84,7 @@
 
 6. **Обобщается:** в промпте нет специфики u7-school — она вынесена в параметры (персона) или общий блок проекта; роль даёт осмысленный отчёт на учебном модуле `dmg-core`.
 
-Не годна после двух треков — роль удаляется или сливается с соседней; решение, несущее знание, — в [decisions.md](../conductor/architecture/decisions.md) или гайд. Перенос в пакет и смена формата ролей — стратегические (форма API `dmg-core`, [agents.md](./agents.md) §9): только с Нурболатом.
+Не годна после двух треков — роль удаляется или сливается с соседней; решение, несущее знание, — в [decisions.md](../docs/decisions.md) или гайд. Перенос в пакет и смена формата ролей — стратегические (форма API `dmg-core`, [agents.md](./agents.md) §9): только с Нурболатом.
 
 ## 6. Связанные файлы
 

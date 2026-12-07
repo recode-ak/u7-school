@@ -1,6 +1,6 @@
 # Руководство по продукту
 
-**Open School** — платформа для запуска школ и курсов (приложение `open-school`, `AppDef` — `platform/domain/src/open-school.app.ts`). **U7 School** — физическая школа в Уральске, первая школа на платформе. Единственный канал сейчас — Telegram-бот (`runners/u7-bot`); как задуман опыт человека — [docs/ux.md](../docs/ux.md).
+**Open School** — платформа для запуска школ и курсов (приложение `open-school`, `AppDef` — `platform/domain/src/open-school.app.ts`). **U7 School** — физическая школа в Уральске, первая школа на платформе. Единственный канал сейчас — Telegram-бот (`runners/u7-bot`); как задуман опыт человека — [docs/ux.md](../ux.md).
 
 Состав и устройство — граф и Def модулей (`bun run graph`), UC и экраны здесь не перечисляются.
 

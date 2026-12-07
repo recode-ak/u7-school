@@ -36,7 +36,7 @@
 | `product.md`, `product-guidelines.md` | `docs/product/` (`index.md`, принципы); UX — уже `docs/ux.md` | как устроено |
 | `tech-stack.md` | `docs/tech-stack.md` | как устроено |
 | `guides/lesson-design/`, `course-project-structure.md`, `test-worlds.md` | `process/content/`, `process/test-worlds.md` | как делать |
-| `docs/backup.md` | `docs/ops/backup.md` | устройство и восстановление |
+| `docs/ops/backup.md` | `docs/ops/backup.md` | устройство и восстановление |
 | `research/`, `debt/`, `tracks/`, `archive/`, `workflow.md`, `queue.md`, `tracks.md` | остаются в `conductor/` | процесс |
 | `roadmap/discussion.md` (сомнения и идеи без решения, создаёт `docs-tree`, Р-13) | `roadmap/discussion.md` | кандидаты на пересмотр |
 | `AGENTS.md`, `.agents-core/`, скилы проекта | на месте; проверка — что не пересказывают листы (Р-9 `docs-tree`) | инструкции агентов |
@@ -46,7 +46,7 @@
 ## 3. Ограничения и ловушки
 
 - **Скилы conductor** ищут файлы через `conductor/index.md` («Универсальный протокол поиска файлов») и прямыми путями (`process/agents.md` — ~70 ссылок в скилах и документах): обновить `conductor/index.md` и скилы в одном коммите с переносом.
-- **Ссылки из кода:** комментарии `.ts` ссылаются на `conductor/architecture/decisions.md` (~90) и `naming.md` (~90) — `docs --check` их не видит; замена — скриптом, сверка — `grep` по старым путям (ноль вне `conductor/archive/`).
+- **Ссылки из кода:** комментарии `.ts` ссылаются на `docs/decisions.md` (~90) и `naming.md` (~90) — `docs --check` их не видит; замена — скриптом, сверка — `grep` по старым путям (ноль вне `conductor/archive/`).
 - **Архив треков** не правится: история; `docs.exempt` или вне `docs.entries`.
 - Перенос — механика (DeepSeek flash по [deepseek.md](../process/deepseek.md)); разрезы смешанных файлов — Opus.
 - Ничего из `data/` не затрагивается.

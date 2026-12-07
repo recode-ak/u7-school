@@ -12,12 +12,9 @@
       }
     ],
     "refs": {
-      "dmg-ui-author": [
-        "conductor/architecture/frontend.md",
-        "process/naming.md"
-      ],
+      "dmg-ui-author": ["docs/architecture/frontend.md", "process/naming.md"],
       "dmg-ux": ["docs/ux.md", "platform/ui/docs/index.md"],
-      "dmg-reviewer": ["conductor/architecture/frontend.md"]
+      "dmg-reviewer": ["docs/architecture/frontend.md"]
     }
   },
   "instructions": "AGENTS.md",
@@ -67,10 +64,6 @@
       {
         "path": "conductor/tracks/",
         "reason": "документы живых треков: spec, план и брифы растут с треком и уходят в архив при закрытии — постоянное исключение процесса"
-      },
-      {
-        "path": "conductor/architecture/ui/",
-        "reason": "документация старого UI бота: уходит вместе с ним (D-OS-5), перенос — с треком п. 17 очереди"
       }
     ]
   }

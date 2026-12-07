@@ -1,6 +1,6 @@
 /**
  * Тесты линт-правил архитектуры (rules.md: ARC, DOM, ERR, API, CODE, TST) и
- * правил проекта (D-OS — `conductor/architecture/decisions.md`).
+ * правил проекта (D-OS — `docs/decisions.md`).
  *
  * Фикстуры лежат в `lint-fixtures/` (расширение `.txt` — чтобы их не видели
  * biome и tsc) по путям, повторяющим реальные. Первая строка — ожидание:

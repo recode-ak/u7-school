@@ -12,11 +12,11 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или ре
 | Ситуация | Режим | Читай |
 |---|---|---|
 | Модуль домена или прикладного слоя (существующий или новый) | **DMG** | скил `dmg-architecture`, затем §2 |
-| UI на `dmg-ui`: описание, код, канал фронт-модуля, оболочка раннера, мост | **UI** | скил `dmg-ui`; фронт проекта — `conductor/architecture/frontend.md`; новый фронт-модуль — `process/naming.md`, «Фронт» |
+| UI на `dmg-ui`: описание, код, канал фронт-модуля, оболочка раннера, мост | **UI** | скил `dmg-ui`; фронт проекта — `docs/architecture/frontend.md`; новый фронт-модуль — `process/naming.md`, «Фронт» |
 
 ## 2. Привязка к монорепо
 
-- Где какой пакет — `conductor/architecture/layout.md`; как правила с ID ложатся на пакеты — `process/rules.md`.
+- Где какой пакет — `docs/architecture/layout.md`; как правила с ID ложатся на пакеты — `process/rules.md`.
 - Генератор и раскладка `.dmg/config.json` — `process/naming.md`.
 - Эталон проекта и образцы — `process/agents.md` § 6.
 
