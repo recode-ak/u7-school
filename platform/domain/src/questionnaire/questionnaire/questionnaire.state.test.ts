@@ -5,7 +5,7 @@ import { likertPool, simplePool } from './questionnaire.fixture';
 import type { QuestionnaireState } from './questionnaire.state';
 
 // Контракт state по Def (DOM-11/12): числовая запись, обе ветки `kind` (variant),
-// запись с непустым `draftAnswers` читается (ключ уходит в Ф4).
+// запись с непустым `draftAnswers` читается.
 // Фолбэки `updatedAt`/`version` — `BaseEntityFields` фреймворка (TST-09), на записи
 // через репозиторий — `questionnaire.json-repo.test.ts`.
 

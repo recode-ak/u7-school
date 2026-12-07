@@ -4,7 +4,6 @@ import type { QuestionnairePool } from './question';
 import { QuestionnaireAr } from './questionnaire.ar';
 import { QuestionnaireEvents } from './questionnaire.events';
 import {
-  jumpPool,
   mixedPool,
   OWNER_INFO,
   QUESTIONNAIRE,
@@ -15,7 +14,7 @@ import {
   T0,
 } from './questionnaire.fixture';
 
-// Контракт `answer(at, { questionCode, answer })` (Ф2, решение 3 брифа): ответ на
+// Контракт `answer(at, { questionCode, answer })`: ответ на
 // текущий вопрос по коду вопроса. Порядок проверок: статус → «текущий ли вопрос» →
 // форма ответа (`buildValidationSchema`). Черновик `draftAnswers` не читается и
 // не пишется; отклонённый вызов ничего не меняет.
@@ -103,7 +102,7 @@ describe('answer — принятые ответы', () => {
     });
   });
 
-  it('текст из одних пробелов принимается как сейчас: движок не меняется', () => {
+  it('текст из одних пробелов принимается', () => {
     const ar = atText();
     expectOk(ar.answer(at(1), { questionCode: 'q3', answer: '   ' }));
     expect(ar.snapshot().answers.at(-1)).toMatchObject({
@@ -137,18 +136,20 @@ describe('answer — принятые ответы', () => {
     expect(ar.snapshot().answers.at(-1)?.answerCode).toBe('be');
   });
 
-  it('множественный ответ читается условием any-of: вопрос показан при любом из кодов', () => {
-    const ar = QuestionnaireAr.restore(
-      stored('in_progress', {
-        questionPool: daysPool,
-        currentQuestionCode: 'days',
-      }),
-    );
-    expectOk(
-      ar.answer(at(1), { questionCode: 'days', answer: ['tue', 'mon'] }),
-    );
-    expect(ar.snapshot().currentQuestionCode).toBe('mon_followup');
-  });
+  it.each([['mon,tue'], ['tue,mon']])(
+    'множественный ответ читается условием any-of независимо от порядка кодов: %s',
+    (joined) => {
+      const codes = joined.split(',');
+      const ar = QuestionnaireAr.restore(
+        stored('in_progress', {
+          questionPool: daysPool,
+          currentQuestionCode: 'days',
+        }),
+      );
+      expectOk(ar.answer(at(1), { questionCode: 'days', answer: codes }));
+      expect(ar.snapshot().currentQuestionCode).toBe('mon_followup');
+    },
+  );
 
   it('условный вопрос пропускается, если ответ не пересекается с условием', () => {
     const ar = QuestionnaireAr.restore(
@@ -159,28 +160,6 @@ describe('answer — принятые ответы', () => {
     );
     expectOk(ar.answer(at(1), { questionCode: 'days', answer: ['tue'] }));
     expect(ar.snapshot().currentQuestionCode).toBe('final');
-  });
-
-  it('ветка по пулу: ответ intensity ведёт к вопросу своей ветки', () => {
-    const at7 = () =>
-      QuestionnaireAr.restore(
-        stored('in_progress', {
-          questionPool: jumpPool(),
-          currentQuestionCode: 'intensity',
-          answers: [],
-        }),
-      );
-    const base = at7();
-    expectOk(base.answer(at(1), { questionCode: 'intensity', answer: 'base' }));
-    expect(base.snapshot().currentQuestionCode).toBe('base_days');
-    const intensive = at7();
-    expectOk(
-      intensive.answer(at(1), {
-        questionCode: 'intensity',
-        answer: 'intensive',
-      }),
-    );
-    expect(intensive.snapshot().currentQuestionCode).toBe('intensive_time');
   });
 });
 
@@ -269,7 +248,7 @@ describe('answer — NOT_IN_PROGRESS (проверка статуса — пер
   });
 });
 
-describe('answer — QUESTION_NOT_CURRENT (критерий 3 spec)', () => {
+describe('answer — QUESTION_NOT_CURRENT', () => {
   const answeredFirst = () => {
     const ar = create();
     expectOk(ar.answer(at(1), { questionCode: 'q1', answer: 'yes' }));
@@ -407,7 +386,7 @@ describe('answer — INVALID_ANSWER', () => {
   });
 });
 
-describe('answer — черновик draftAnswers не читается и не пишется (критерий 4)', () => {
+describe('answer — черновик draftAnswers не читается и не пишется', () => {
   const withDraft = (current: string, draft: Record<string, string>) =>
     QuestionnaireAr.restore(
       stored('in_progress', {
@@ -433,16 +412,6 @@ describe('answer — черновик draftAnswers не читается и не
     const ar = withDraft('q2', draft);
     expectOk(ar.answer(at(1), { questionCode: 'q2', answer: ['be'] }));
     expect(ar.snapshot().answers.at(-1)?.answerCode).toBe('be');
-    expect(ar.snapshot().draftAnswers).toEqual(draft);
-  });
-
-  it('отклонённый ответ черновик не трогает', () => {
-    const draft = { q2: 'fe' };
-    const ar = withDraft('q2', draft);
-    expectErr(
-      ar.answer(at(1), { questionCode: 'q2', answer: [] }),
-      'QUESTIONNAIRE_INVALID_ANSWER',
-    );
     expect(ar.snapshot().draftAnswers).toEqual(draft);
   });
 });

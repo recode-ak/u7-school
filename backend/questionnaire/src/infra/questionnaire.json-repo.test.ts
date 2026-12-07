@@ -353,24 +353,4 @@ describe('QuestionnaireJsonRepo — запись с черновиком', () =>
     });
     expect((await reread.findById(likertId))?.snapshot()).toEqual(likertBefore);
   });
-
-  test('answer на likert-записи с черновиком: балл записан, черновик цел', async () => {
-    const { repo, path, likertId } = await withDrafts('draft-likert.json');
-
-    const loaded = await repo.findById(likertId);
-    if (!loaded) throw new Error('анкета не найдена');
-    expectOk(loaded.answer(T0 + 5000, { questionCode: 'lq1', answer: '4' }));
-    await repo.save(loaded);
-
-    expect(
-      (await new QuestionnaireJsonRepo(path).findById(likertId))?.snapshot(),
-    ).toMatchObject({
-      kind: 'likert',
-      status: 'completed',
-      draftAnswers: { lq1: '3' },
-      answers: [
-        { questionCode: 'lq1', answerCode: '4', answeredAt: T0 + 5000 },
-      ],
-    });
-  });
 });

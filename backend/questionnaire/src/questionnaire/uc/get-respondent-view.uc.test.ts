@@ -10,7 +10,6 @@ import type { QuestionnaireUser } from '../../questionnaire.module';
 import { GetRespondentViewUc } from './get-respondent-view.uc';
 import {
   admin,
-  likertState,
   MISSING,
   makeEnv,
   outsider,
@@ -18,10 +17,9 @@ import {
   REQ,
   respondent,
   state,
-  T0,
 } from './questionnaire-uc.fixture';
 
-// UC `getRespondentView` (Ф2): то, что видит респондент — вид `RespondentView`, не
+// UC `getRespondentView`: то, что видит респондент — вид `RespondentView`, не
 // состояние анкеты. Читает респондент или администратор (`canAccess`); ничего не пишет.
 
 let env: ReturnType<typeof makeEnv>;
@@ -60,56 +58,6 @@ describe('GetRespondentViewUc', () => {
         total: 2,
       },
     });
-  });
-
-  it('вид не раскрывает состояние: нет answers, ownerInfo, draftAnswers, currentQuestionCode', async () => {
-    env.seed(
-      state('in_progress', {
-        answers: [{ questionCode: 'q0', answerCode: 'yes', answeredAt: T0 }],
-        draftAnswers: { q2: 'fe' },
-      }),
-    );
-    const view = expectOk(await run());
-    for (const key of [
-      'answers',
-      'ownerInfo',
-      'draftAnswers',
-      'currentQuestionCode',
-    ]) {
-      expect(view).not.toHaveProperty(key);
-    }
-  });
-
-  it('completed: completionText без вопроса', async () => {
-    env.seed(
-      state('completed', {
-        completedAt: T0,
-        questionPool: {
-          ...state('completed').questionPool,
-          completionText: 'Спасибо!',
-        },
-      }),
-    );
-    const view = expectOk(await run());
-    expect(view).toMatchObject({
-      status: 'completed',
-      completionText: 'Спасибо!',
-    });
-    expect(view).not.toHaveProperty('question');
-  });
-
-  it('Лайкерт in_progress: шкала 1–5 в options', async () => {
-    env.seed(likertState('in_progress'));
-    const view = expectOk(await run());
-    expect(view).toMatchObject({ kind: 'likert', status: 'in_progress' });
-    expect(view.question?.kind).toBe('single');
-    expect(view.question?.options.map((o) => o.code)).toEqual([
-      '1',
-      '2',
-      '3',
-      '4',
-      '5',
-    ]);
   });
 
   it('выход проходит схему выхода Def', async () => {

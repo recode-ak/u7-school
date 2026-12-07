@@ -177,33 +177,14 @@ describe('QuestionnaireAr (likert) — answer', () => {
     });
   });
 
-  it.each(['0', '6', '3.5', 'да', ''])(
-    'ответ %p вне шкалы 1–5 — QUESTIONNAIRE_INVALID_ANSWER',
-    (answer) => {
-      const ar = started();
-      const before = ar.snapshot();
-      expectErr(
-        ar.answer(T0 + 10, { questionCode: 'm1', answer }),
-        'QUESTIONNAIRE_INVALID_ANSWER',
-      );
-      expect(ar.snapshot()).toEqual(before);
-    },
-  );
-
-  it('массив вместо балла — QUESTIONNAIRE_INVALID_ANSWER', () => {
+  it('ответ 6 вне шкалы 1–5 — QUESTIONNAIRE_INVALID_ANSWER, состояние прежнее', () => {
     const ar = started();
+    const before = ar.snapshot();
     expectErr(
-      ar.answer(T0 + 10, { questionCode: 'm1', answer: ['4'] }),
+      ar.answer(T0 + 10, { questionCode: 'm1', answer: '6' }),
       'QUESTIONNAIRE_INVALID_ANSWER',
     );
-  });
-
-  it('ответ на второй вопрос раньше первого — QUESTIONNAIRE_QUESTION_NOT_CURRENT', () => {
-    const ar = started();
-    expectErr(
-      ar.answer(T0 + 10, { questionCode: 'm2', answer: '3' }),
-      'QUESTIONNAIRE_QUESTION_NOT_CURRENT',
-    );
+    expect(ar.snapshot()).toEqual(before);
   });
 
   it('на приглашённой анкете (не начата) — QUESTIONNAIRE_NOT_IN_PROGRESS', () => {

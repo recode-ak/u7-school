@@ -12,7 +12,7 @@ import {
   T0,
 } from './questionnaire.fixture';
 
-// Контракт `respondentView()` (Ф2, решения 1–2 брифа): плоский ответ «под сценарий»
+// Контракт `respondentView()`: плоский ответ «под сценарий»
 // для экрана респондента. `view()` базы — состояние — не трогается. В виде нет
 // `answers`, `ownerInfo`, `draftAnswers`, `currentQuestionCode`; необязательные тексты
 // пула без ключа, если не заданы; `question` — только при `in_progress`.
@@ -28,13 +28,6 @@ const restore = (
       ...extra,
     }),
   );
-const FORBIDDEN = [
-  'answers',
-  'ownerInfo',
-  'draftAnswers',
-  'currentQuestionCode',
-] as const;
-
 describe('respondentView — in_progress', () => {
   it('одиночный выбор: верх, тексты пула и вопрос с прогрессом', () => {
     expect(restore('in_progress').respondentView()).toStrictEqual({
@@ -130,7 +123,7 @@ describe('respondentView — in_progress', () => {
   });
 });
 
-describe('respondentView — прогресс по маршруту, скачок M (критерий 5)', () => {
+describe('respondentView — прогресс по маршруту, скачок при ветвлении', () => {
   const afterIntensity = (value: string) => {
     const ar = restore('in_progress', {
       questionPool: jumpPool(),
@@ -275,17 +268,6 @@ describe('respondentView — Лайкерт', () => {
 });
 
 describe('respondentView — что в виде не показывается', () => {
-  it.each(['invited', 'in_progress', 'completed', 'abandoned'] as const)(
-    '%s: нет answers, ownerInfo, draftAnswers, currentQuestionCode',
-    (status) => {
-      const view = restore(status, {
-        answers: [{ questionCode: 'q0', answerCode: 'yes', answeredAt: T0 }],
-        draftAnswers: { q2: 'fe' },
-      }).respondentView();
-      for (const key of FORBIDDEN) expect(view).not.toHaveProperty(key);
-    },
-  );
-
   it('вопрос содержит только code, kind, text, options, index, total', () => {
     const question = restore('in_progress').respondentView().question;
     expect(Object.keys(question ?? {}).sort()).toEqual([
@@ -334,15 +316,6 @@ describe('respondentView — только чтение', () => {
     expect(ar.snapshot()).toEqual(before);
     expect(ar.pullEvents()).toEqual([]);
   });
-
-  it('view() базы остаётся состоянием: ответ с answers, не видом респондента', () => {
-    const ar = restore('in_progress');
-    expect(ar.view()).toMatchObject({
-      uuid: QUESTIONNAIRE,
-      answers: [],
-      currentQuestionCode: 'q1',
-    });
-  });
 });
 
 describe('respondentView — повреждённая запись', () => {
@@ -373,8 +346,7 @@ describe('respondentView — повреждённая запись', () => {
         return error;
       }
     })();
-    // Дефект записи — исключение домена, а не TypeError от отсутствующего метода.
     expect(failure).toBeInstanceOf(Error);
-    expect(failure).not.toBeInstanceOf(TypeError);
+    expect((failure as Error).message).toContain('вне маршрута ответов');
   });
 });

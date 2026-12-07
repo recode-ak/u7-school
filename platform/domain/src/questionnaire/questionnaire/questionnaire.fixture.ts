@@ -124,7 +124,7 @@ export function likertPool(
  * Миниатюра реального пула курса: 11 вопросов, три условных от `intensity`.
  * Маршрут зависит от ветки: до ответа на `intensity` — 8, base — 10, intensive — 9.
  */
-export const jumpQuestions: Question[] = [
+export const jumpQuestions = (): Question[] => [
   {
     question: 'Как ты нашел нас?',
     questionCode: 'how_found',
@@ -208,7 +208,9 @@ export const jumpQuestions: Question[] = [
   },
 ];
 
-export const jumpPool = (): QuestionnairePool => ({ questions: jumpQuestions });
+export const jumpPool = (): QuestionnairePool => ({
+  questions: jumpQuestions(),
+});
 
 export const standardInput = (
   pool: QuestionnairePool = simplePool(),

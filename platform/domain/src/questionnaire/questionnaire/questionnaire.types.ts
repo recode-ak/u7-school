@@ -75,7 +75,10 @@ export type QuestionnaireActionResponse =
 
 export const InviteResponseSchema = v.object({
   type: v.pipe(v.literal('invited'), v.description('Вид экрана: приглашение')),
-  questionnaireId: v.pipe(v.string(), v.description('Идентификатор анкеты')),
+  questionnaireId: v.pipe(
+    F.uuid('анкеты'),
+    v.description('Идентификатор анкеты'),
+  ),
   inviteText: v.optional(
     v.pipe(v.string(), v.description('Текст приглашения к анкете')),
   ),
@@ -92,7 +95,10 @@ export const WaitNextResponseSchema = v.object({
     v.literal('wait_next'),
     v.description('Вид экрана: ожидание кнопки «Далее»'),
   ),
-  questionnaireId: v.pipe(v.string(), v.description('Идентификатор анкеты')),
+  questionnaireId: v.pipe(
+    F.uuid('анкеты'),
+    v.description('Идентификатор анкеты'),
+  ),
   currentQuestion: v.pipe(QuestionSchema, v.description('Текущий вопрос')),
   selectedAnswers: F.sensitive(
     v.pipe(v.array(v.string()), v.description('Выбранные коды ответов')),
@@ -116,7 +122,10 @@ export const NewQuestionResponseSchema = v.object({
     v.literal('new_question'),
     v.description('Вид экрана: новый вопрос'),
   ),
-  questionnaireId: v.pipe(v.string(), v.description('Идентификатор анкеты')),
+  questionnaireId: v.pipe(
+    F.uuid('анкеты'),
+    v.description('Идентификатор анкеты'),
+  ),
   question: v.pipe(QuestionSchema, v.description('Новый вопрос')),
   selectedAnswers: F.sensitive(
     v.optional(
@@ -150,7 +159,10 @@ export const CompletedResponseSchema = v.object({
     v.literal('completed'),
     v.description('Вид экрана: анкета завершена'),
   ),
-  questionnaireId: v.pipe(v.string(), v.description('Идентификатор анкеты')),
+  questionnaireId: v.pipe(
+    F.uuid('анкеты'),
+    v.description('Идентификатор анкеты'),
+  ),
   selectedAnswers: F.sensitive(
     v.optional(
       v.pipe(v.array(v.string()), v.description('Ответ на последний вопрос')),
@@ -174,7 +186,10 @@ export const StaleAnswerResponseSchema = v.object({
     v.literal('stale_answer'),
     v.description('Вид экрана: неактуальный ответ'),
   ),
-  questionnaireId: v.pipe(v.string(), v.description('Идентификатор анкеты')),
+  questionnaireId: v.pipe(
+    F.uuid('анкеты'),
+    v.description('Идентификатор анкеты'),
+  ),
   question: v.pipe(QuestionSchema, v.description('Актуальный вопрос')),
   selectedAnswers: F.sensitive(
     v.pipe(
@@ -229,16 +244,24 @@ export const RespondentQuestionSchema = v.object({
   ),
   index: v.pipe(
     v.number(),
+    v.integer(),
     v.description('Позиция вопроса на маршруте анкеты (с 1)'),
   ),
-  total: v.pipe(v.number(), v.description('Длина маршрута анкеты')),
+  total: v.pipe(
+    v.number(),
+    v.integer(),
+    v.description('Длина маршрута анкеты'),
+  ),
 });
 
 export type RespondentQuestion = v.InferOutput<typeof RespondentQuestionSchema>;
 
 /** Анкета глазами респондента: приглашение, текущий вопрос или завершение. */
 export const RespondentViewSchema = v.object({
-  questionnaireId: v.pipe(v.string(), v.description('Идентификатор анкеты')),
+  questionnaireId: v.pipe(
+    F.uuid('анкеты'),
+    v.description('Идентификатор анкеты'),
+  ),
   kind: v.pipe(
     v.picklist(['standard', 'likert']),
     v.description('Вид анкеты: обычная или likert'),

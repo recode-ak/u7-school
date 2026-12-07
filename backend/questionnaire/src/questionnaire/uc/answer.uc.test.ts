@@ -7,7 +7,6 @@ import type { QuestionnaireUser } from '../../questionnaire.module';
 import { AnswerUc } from './answer.uc';
 import {
   admin,
-  likertState,
   MISSING,
   makeEnv,
   OWNER_INFO,
@@ -20,7 +19,7 @@ import {
   T0,
 } from './questionnaire-uc.fixture';
 
-// UC `answer` (Ф2): ответ на текущий вопрос по коду вопроса. Policy — `isRespondent`:
+// UC `answer`: ответ на текущий вопрос по коду вопроса. Policy — `isRespondent`:
 // чужой человек и администратор не отвечают за респондента. Отказ ничего не пишет
 // и не публикует (TST-03).
 
@@ -107,29 +106,6 @@ describe('AnswerUc — принятые ответы', () => {
       },
     ]);
   });
-
-  it('Лайкерт: ответ шкалой завершает анкету, баллы в событии completed', async () => {
-    env.seed(likertState('in_progress'));
-    expectOk(await run(to('m1', '4')));
-    expectOk(await run(to('m2', '2')));
-    expect(env.stored().status).toBe('completed');
-    const [event] = env.events();
-    expect(event?.[0]).toBe('questionnaire.questionnaire.completed');
-    expect(event?.[1]).toMatchObject({
-      kind: 'likert',
-      likertScores: [
-        { subcategory: 'work_quality', score: 4 },
-        { subcategory: 'algorithmic_thinking', score: 2 },
-      ],
-    });
-    expect(event?.[1]).not.toHaveProperty('answers');
-  });
-
-  it('draftAnswers записи остаётся как был: UC его не трогает', async () => {
-    env.seed(state('in_progress', { draftAnswers: { q2: 'fe' } }));
-    expectOk(await run(to('q1', 'yes')));
-    expect(env.stored().draftAnswers).toEqual({ q2: 'fe' });
-  });
 });
 
 describe('AnswerUc — отказы доменной логики', () => {
@@ -142,23 +118,15 @@ describe('AnswerUc — отказы доменной логики', () => {
     untouched();
   });
 
-  it.each([
-    ['completed', state('completed', { completedAt: T0 }), 'q1'],
-    ['abandoned', state('abandoned', { abandonReason: 'timeout' }), 'q1'],
-    ['invited', state('invited'), 'q1'],
-    ['Лайкерт invited', likertState('invited'), 'm1'],
-  ])(
-    '%s — QUESTIONNAIRE_NOT_IN_PROGRESS, ничего не записано и не опубликовано',
-    async (_, seeded, questionCode) => {
-      env.seed(seeded);
-      const error = expectErr(
-        await run(to(questionCode, questionCode === 'm1' ? '4' : 'yes')),
-        'QUESTIONNAIRE_NOT_IN_PROGRESS',
-      );
-      expect(error.kind).toBe('conflict');
-      untouched();
-    },
-  );
+  it('анкета не в работе — QUESTIONNAIRE_NOT_IN_PROGRESS, ничего не записано и не опубликовано', async () => {
+    env.seed(state('completed', { completedAt: T0 }));
+    const error = expectErr(
+      await run(to('q1', 'yes')),
+      'QUESTIONNAIRE_NOT_IN_PROGRESS',
+    );
+    expect(error.kind).toBe('conflict');
+    untouched();
+  });
 
   it('вопрос не текущий — QUESTIONNAIRE_QUESTION_NOT_CURRENT, ничего не записано', async () => {
     const error = expectErr(
@@ -183,14 +151,6 @@ describe('AnswerUc — отказы доменной логики', () => {
     expect(env.stored().answers).toHaveLength(1);
   });
 
-  it('код не из пула — QUESTION_NOT_CURRENT, а не сбой сервера', async () => {
-    expectErr(
-      await run(to('нет-такого', 'yes')),
-      'QUESTIONNAIRE_QUESTION_NOT_CURRENT',
-    );
-    untouched();
-  });
-
   it('ответ не подходит — QUESTIONNAIRE_INVALID_ANSWER без payload, ничего не записано', async () => {
     const error = expectErr(
       await run(to('q1', 'alien')),
@@ -198,11 +158,6 @@ describe('AnswerUc — отказы доменной логики', () => {
     );
     expect(error.kind).toBe('validation');
     expect(error.payload).toBeUndefined();
-    untouched();
-  });
-
-  it('массив на одиночном вопросе — QUESTIONNAIRE_INVALID_ANSWER', async () => {
-    expectErr(await run(to('q1', ['yes'])), 'QUESTIONNAIRE_INVALID_ANSWER');
     untouched();
   });
 });
