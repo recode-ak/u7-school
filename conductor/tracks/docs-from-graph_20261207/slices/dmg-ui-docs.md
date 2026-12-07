@@ -232,3 +232,155 @@
 Эскалации: нет.
 Сомнение: `dmg-core` порт `GraphDocsKind` → раздел не скрывает свойства, `MarkdownText` не экспортируется, раздел корня невозможен, уровень заголовка не передаётся → альтернативы — п. 2, 3, 5, 6 раздела «Сомнения по порту» → выгода: чище состояние без дубля JSON; цена: расширение порта Ф1 (решать после первого `docs gen` в Ф3).
 Навигация: нет (маршрут «llms.txt → оглавление → лист» для dmg-ui сработал; места упоминаний поставщиков нашёл grep по `docs/**`).
+
+## Отчёт dmg-test-designer (red)
+
+Статус: готово (red-тесты написаны, все красные из-за отсутствия реализации). Работал только в /home/nur/dev/tools/dmg/dmg-ui-docs-from-graph (ветка docs-from-graph). Не коммитил, прод-код не писал, `conductor/` не трогал.
+
+Оговорка: реализацию я не писал, поэтому ожидаемые строки в тестах сверены только с текущим выводом `docs gen` и брифом. Прогнать их на живом коде было нельзя.
+
+**Файлы**
+
+Новые (все в `packages/core/`):
+- `testing/ui-docs.fixture.ts` — `ExampleUiState(reversed?)` с методами `app()`, `graph()`, `files()` и `UiGraphSketch`. Это набросок графа `dmg-ui` вручную, без проверки схем: узлы, рёбра, `story`, `notification`, `build(reversed)`, `context(graph)` со ссылкой-заглушкой `«id»`. Положен в `testing/`, потому что `CoreImportScanner` и `PackageDirections` запрещают импорт `dmg-core/testing/example` и `dmg-ui/example` в `src` вне `*.test.ts`. Имя `.fixture.ts` соответствует naming.md, в NM-01 это место замечаний нет.
+- `src/graph/mermaid-text.test.ts`
+- `src/graph/ui-story-diagram.test.ts`
+- `src/graph/ui-story-docs.test.ts`
+- `src/graph/ui-notification-docs.test.ts`
+- `src/graph/ui-docs.test.ts`
+
+Расширены:
+- `src/graph/ui-graph-reader.test.ts`
+- `packages/chat-ui/src/graph/chat-graph-provider.test.ts`
+- `packages/web-ui/src/graph/page-graph-provider.test.ts`
+
+**Сценарии брифа → тесты**
+
+| Сценарий | Вид | Файл | Статус |
+|---|---|---|---|
+| 1 Раскладка на example-графе: точный набор путей, нет файлов у `action` и `notificationAction`, корни секциями `index.md`, порядок таблиц в модуле «сторис → экраны → уведомления»; плюс порядок и `layout` в `UiDocs.kinds()` | red | `ui-docs.test.ts` | red: нет модуля `./ui-docs` |
+| 2 Экран общим рендером: описание и `examples`, строки действий с якорем, `Вызывает UC` и `Ведёт на экран` со ссылками, `(field: …)`, `Включает`, нет «Вход» и «Переходы» | red | `ui-docs.test.ts` | red: нет `./ui-docs`, файл не грузится; строки действий появятся только после реализации |
+| 3 Раздел сторис: порядок шапка → Вход → Переходы → Свойства → Связи; Старт; entry/notification/action/redirect (на ручном графе); пустой `startsFrom`; JSON `startsFrom` остался; Mermaid в ограде; свойства не по схеме — одна константа | red | `ui-story-docs.test.ts` | red: нет `./ui-story-diagram` и `./ui-story-docs` |
+| 4 Mermaid: полный литерал на двух сторис (`finishTasks`, `viewUser` с внешней целью), повтор побайтно, перемешанный вклад, склейка подписей через `, `, петля, старт вне экранов, `id` вне графа, сторис без переходов, экранирование | red | `ui-story-diagram.test.ts` | red: нет модуля |
+| 5 `MermaidText.id` и `MermaidText.label` | red | `mermaid-text.test.ts` | red: нет модуля |
+| 6 Раздел уведомления: payload и query на example, `place`, нет `links`, события и UC ссылками, порядок раздела, константа при свойствах не по схеме | red | `ui-notification-docs.test.ts` | red: нет модуля `./ui-notification-docs` |
+| 7 `UiGraphReader.story` и `notification`: свойства, другой вид, нет узла, не по схеме | red | `ui-graph-reader.test.ts` | red: 5 красных (`reader.story is not a function`) |
+| 8 Строчные виды chat и pageRoute: `docs()` равен `CHAT_DOCS` и `PAGE_DOCS`, виды совпадают с `kinds()`, `layout: 'row'`, нет файлов, якорь и связь с экраном в `index.md`, порядок таблиц по объявлению | red | `chat-graph-provider.test.ts`, `page-graph-provider.test.ts` | red: нет экспортов `CHAT_DOCS` и `PAGE_DOCS`, файлы не грузятся |
+| 9 Сквозной: два прогона, обратный вклад узлов и рёбер, обратный порядок поставщиков (`ExampleDialogArch`), нет времени и абсолютных путей | регрессия | `ui-docs.test.ts` | сам файл красный из-за импорта `./ui-docs`; после реализации это регрессионный тест |
+
+**Результат прогона новых файлов**
+
+`bun test` по 8 файлам: 1 pass, 12 fail.
+- 3 файла не грузятся (`mermaid-text`, `ui-docs`, `ui-notification-docs` и два файла с `./ui-story-diagram`), ещё 2 — из-за отсутствия `CHAT_DOCS` и `PAGE_DOCS`. Всё это отсутствие модулей и экспортов.
+- 5 красных в `ui-graph-reader.test.ts` — отсутствуют методы `story` и `notification`.
+- Ошибок самих тестов нет.
+
+**Проверки**
+- `bun run lint` чистый, форматирование своих файлов применено.
+- `bun run tslint`: остались только TS2307, TS2305, TS2339, TS2551 и TS7006. Все они из-за ненаписанных модулей и методов (`TS7006` — каскад от них). Других ошибок типов нет.
+- `bun test checks/`: 900 pass, 1 fail. Падает только `repo-file-names` (NM-01) — требует `mermaid-text.ts`, `ui-docs.ts`, `ui-notification-docs.ts`, `ui-story-diagram.ts`, `ui-story-docs.ts` рядом с тестами. Позеленеет сам, когда автор создаст эти файлы. Из-за положения fixture в `testing/` NM-01 не падает.
+- `ChannelWordScanner` зелёный: слова канала («страниц*», `page` и т. п.) убраны из названий тестов и комментариев в `packages/core/src`. Слов трека и `u7`/`open-school` в тестах нет.
+
+**Допущения по API, которых нет в брифе** — автору держаться за тесты:
+- `MermaidText.id(id)` и `MermaidText.label(text)` — статические методы. `label` возвращает экранированный текст без кавычек.
+- `new UiStoryDiagram(graph).lines(storyId)` возвращает строки диаграммы без ограды ```` ```mermaid ````. Ограду добавляет раздел сторис.
+- Порядок строк: `flowchart LR`, затем `  start(("Старт")) --> <старт>`, затем узлы экранов сторис, затем внешние узлы, затем рёбра. Отступ — 2 пробела.
+- Форматы строк: узел экрана — `  n["Подпись"]`, внешний — `  n(["Подпись"])`, ребро — `  a -->|"подписи, через, запятую"| b`.
+- Раздел сторис возвращает строки `## Вход`, `- Старт: …`, записи списка, затем `## Переходы` и ограда. Пустой `startsFrom` — строка `Входов снаружи нет.` без маркера списка.
+- Раздел уведомления возвращает `## Кому и когда` и три строки списка. Точные тексты для `payload`, `query` и `place` — в `ui-notification-docs.test.ts`.
+- Константа при свойствах не по схеме: ``_Свойства не по схеме `dmg-ui` — раздел не построен._``, и раздел возвращает только её.
+- `UiDocs.kinds()` — статический метод; порядок `story, screen, notification, action, notificationAction, uiModule`. `layout: 'row'` только у двух действий, у остальных `layout` не задан. Секции — только у `story` и `notification`.
+- `CHAT_DOCS` экспортируется из `chat-kinds.ts`, `PAGE_DOCS` — из `page-kinds.ts`. `docs()` возвращает их тем же массивом (проверка `toBe`).
+- Порядок таблиц `chat*` на странице: по порядку `CHAT_DOCS`.
+
+**Что из брифа не покрыто**
+- «Свойства не по схеме: страница остальное выводит»: граф через `AppGraph` такие свойства не пропускает, поэтому проверен только `section()` на ручном графе. Сам вывод страницы — поведение порта Ф1, защищено его тестами.
+- Отдельный тест «`StateDocs` не бросает при валидных объявлениях» не писал (TST-09 в брифе).
+
+**Судьба существующих тестов:** ни один не удалён и не переписан, `ui-graph-reader.test.ts` расширен. Устаревших тестов в границах среза нет. Дублей вне границ не замечено.
+
+**Сомнения**
+- Точные форматы диаграммы и разделов — мои допущения, в брифе описаны словами. Если автор или оркестратор хочет иной формат, правится в тестах.
+- Тест 9 с `ExampleDialogArch` в `ui-docs.test.ts` в `core/src` использует `dmg-ui/example` — это разрешено для `*.test.ts`.
+- `UiGraphSketch` строит `new Graph(parts)` напрямую и обходит проверку схем свойств. Иначе сценарии «не по схеме» не воспроизвести.
+
+## Отчёт автора (green, DeepSeek flash, круг 1)
+
+## Сделано
+
+**Новые файлы реализации** (`packages/core/src/graph/`):
+- `mermaid-text.ts` — `MermaidText.id()` (префикс `n_`, символ вне `[A-Za-z0-9]` → `_` + hex двумя знаками) и `MermaidText.label()` (один проход по таблице `Map`, `\n`/`\r` → пробел).
+- `ui-story-diagram.ts` — `UiStoryDiagram(graph).lines(storyId)`: `flowchart LR`, строка старта, узлы экранов сторис (`n["…"]`), внешние узлы (`n(["…"])`), рёбра переходов действий; порядок — `GraphId.compare` по `(from, to)` и по `id` действия, склейка подписей через `, ` без повторов, петли — ребро в себя.
+- `ui-story-docs.ts` — `UiStoryDocs` (`kind: 'story'`, `section`): «## Вход» (старт + записи `startsFrom`, `switch` по `via` с `never`-веткой) и «## Переходы» (Mermaid в ограде); пустой `startsFrom` — константа; свойства не по схеме — одна пометка. Экспортирует `SECTION_NOT_BY_SCHEMA`.
+- `ui-notification-docs.ts` — `UiNotificationDocs` («## Кому и когда»: событие, получатели `switch` по `from` с `never`-веткой, экран); ключи `input` — по `GraphId.compare`.
+- `ui-docs.ts` — `UiDocs.kinds()`: `story, screen, notification, action (row), notificationAction (row), uiModule`.
+
+**Изменённые:**
+- `ui-graph-reader.ts` — `+ story(id)`, `+ notification(id)` (по образцу `startOf`, через приватный `parse`).
+- `ui-graph-provider.ts` — `+ docs()` → `UiDocs.kinds()`.
+- `packages/chat-ui/src/graph/chat-kinds.ts` — `+ CHAT_DOCS` (пять видов `chat*`, `layout: 'row'`); `chat-graph-provider.ts` — `+ docs()` → `CHAT_DOCS`.
+- `packages/web-ui/src/graph/page-kinds.ts` — `+ PAGE_DOCS` (`pageRoute`, `row`); `page-graph-provider.ts` — `+ docs()` → `PAGE_DOCS`.
+
+Тесты и мир теста не правил (`git diff --numstat`: только `+` в тестах; минусовые строки — импорты: `+51/−2`, `+43/−1`, `+35/−1`).
+
+## Отклонения от брифа
+
+1. `SECTION_NOT_BY_SCHEMA` лежит в `ui-story-docs.ts` и импортируется в `ui-notification-docs.ts` — бриф место константы не называл; отдельный `ui-docs.const.ts` был бы файлом вне таблицы «Границы».
+2. Нет ребра `recipients`/`notifiedBy` — строка «нет» (бриф предполагал наличие ребра); `payload` с пустым `fields` — прочерк.
+3. `input` получателей сортируется по кодовым единицам (правило «без порядка вставки»), хотя бриф формат `input` порядком не оговаривал.
+
+## Проверки
+
+- `bun run lint` — 0 ошибок, 2 предупреждения `noStaticOnlyClass` (`MermaidText`, `UiDocs`; статический API задан брифом и тестами).
+- `bun run tslint` — 0 ошибок.
+- `bun test` — **7845 pass, 4 fail**, 22 snapshots, 24471 expect, 369 файлов (база 7775 + 74 новых).
+- `bun run docs:check` — **7 × DOC-07** (D-UI-155 без записи в реестре), см. эскалацию 2.
+- `git diff --numstat` — см. выше; тесты не удалены и не ослаблены.
+- `arch:check`/`graph` в репо `dmg-ui` нет (это гейты проекта u7-school).
+
+## Эскалации
+
+1. **Тест `ui-docs.test.ts:155–158` невыполним.** `expect(list).not.toContain('## Вход')` — ложное срабатывание: файл экрана `taskList` содержит `#### Вход` (заголовок группы входящих рёбер вида «Вход», `DocsLinks.edgeLines`, уровень 3–4), а `'#### Вход'.includes('## Вход')` — истина. Никакая реализация в `dmg-ui` это не снимет (заголовок раздела любого уровня ≥2 сам содержит `## `). Правку не делал. Рекомендую правку в тесте: `expect(list).not.toMatch(/^## (Вход|Переходы)$/m)`.
+2. **`docs:check` красный до шага documentarian.** Код ссылается на D-UI-155 (черновик решения брифа, CODE-04), записи в `docs/decisions.md` ещё нет → 7 × DOC-07. Закроется записью D-UI-155. Альтернатива — убрать ссылки (сейчас зелено, теряется привязка к решению); рекомендую записать решение.
+3. **Две красные `ClientBundle`-проверки — не мои.** `client-bundle.test.ts:173` и `client-bundle.domain.test.ts:70` (`dmg-core/src/app/` не попадает во входы сборки) падают и на чистом `git archive HEAD` (копия в `/tmp` с тем же `node_modules`): причина — состояние worktree `dmg-core` (симлинк на ветку `docs-from-graph`), не этот срез. Чинить не стал.
+
+## Сомнение
+
+- `MermaidText` и `UiDocs` → только статические члены дают предупреждение biome `noStaticOnlyClass`; бриф и тесты требуют ровно `MermaidText.id(...)` и `UiDocs.kinds()` → альтернатива — свободные функции или модуль-объект → выгода: ноль предупреждений; цена: нарушение «классы с API, без свободных функций» и правка red-тестов. Оставил как есть.
+- `dmg-core` порт `GraphDocsKind` → раздел не может скрыть свойства (`startsFrom`, `recipients` дублируются блоками JSON) и не получает уровень заголовка → расширение `hideProps`/`heading(level)` → выгода: состояние без дубля; цена: правка порта Ф1 и релиз `dmg-core` (уже вынесено в «Сомнения по порту» брифа).
+
+## Навигация
+
+нет — маршрут «вход `llms.txt` → лист» для гайдов не понадобился; форму раздела и раскладки сверял по коду порта `node_modules/dmg-core/src/graph/docs/` (`docs-layout.ts`, `state-docs.ts`, `docs-links.ts`, `props-text.ts`), расхождений с брифом не нашёл.
+
+
+## Отчёт автора (правки, круг 2)
+
+**Статус: готово**
+
+**Сделано**
+
+| Файл | Правка |
+|---|---|
+| `packages/core/src/graph/ui-docs.ts` | класс `UiDocs` → константа `UI_DOCS: readonly GraphDocsKind[]` (как `CHAT_DOCS`/`PAGE_DOCS`), порядок видов и JSDoc сохранены |
+| `packages/core/src/graph/ui-graph-provider.ts` | импорт `UI_DOCS`, `docs()` возвращает константу, JSDoc ссылается на `UI_DOCS` |
+| `packages/core/src/graph/mermaid-text.ts` | класс `MermaidText` → функции `mermaidId(id)`, `mermaidLabel(text)` и модульная константа `ESCAPED` + `isPlain`; JSDoc-пометка «Функция, а не класс: преобразование без состояния (biome `noStaticOnlyClass`)» по образцу `json-record.ts`, логика и порядок символов прежние |
+| `packages/core/src/graph/ui-story-diagram.ts` | вызывающие переведены на `mermaidId`/`mermaidLabel` |
+| `packages/core/src/graph/mermaid-text.test.ts` | те же проверки на функции (`mermaidId`, `mermaidLabel`), ослаблений нет |
+| `packages/core/src/graph/ui-docs.test.ts` | проверки на `UI_DOCS`; ложная проверка раздела экрана — `expect(list).not.toMatch(/^## (Вход|Переходы)$/m)`; добавлен тест «поставщик отдаёт ту же константу» (`docs()` → `toBe(UI_DOCS)`, как у каналов) |
+
+Решения, которых постановка не называла: в `ui-docs.test.ts` не было проверки `docs()` — добавил её там (у каналов она лежит в тесте поставщика; здесь поставщик строится через `ExampleUiState`, без новых фикстур). `provider.docs?.()` — `docs` в `GraphProvider` необязательный, `tsc` не даёт иначе.
+
+**Отклонения:** нет.
+
+**Проверки**
+- `bun run check` — зелёный целиком: `biome check .` — 1126 файлов, 0 предупреждений и 0 ошибок; `tsc --noEmit` (корень + `packages/example/src/runners/web`) — чисто; `bun test` — **7850 pass, 0 fail**, 22 снапшота, 24478 `expect()`, 369 файлов (до правки: 7848 pass, 1 fail); `docs:check` — «нарушений нет (документов — 46)».
+- `git diff --numstat` — тестовые файлы не удалены: удаления только заменённые строки (`chat-graph-provider.test.ts` 51/2, `ui-graph-reader.test.ts` 43/1, `page-graph-provider.test.ts` 35/1, `ui-graph-provider.ts` 7/0 …); новые тесты — untracked (`ui-docs.test.ts`, `mermaid-text.test.ts` и др.).
+- Слова канала в `packages/core/src` (`page`, «страниц*», `chat`, `bot`, `url`) — grep по правленым файлам: нет.
+
+**Эскалации:** нет.
+
+**Сомнение:** нет.
+
+**Навигация:** нет.
+

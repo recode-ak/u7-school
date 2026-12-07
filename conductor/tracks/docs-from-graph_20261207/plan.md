@@ -1,7 +1,7 @@
 # План: генерация документации из графа и перенос документации u7-school
 
 **Трек:** `docs-from-graph_20261207` · [spec](./spec.md)
-**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в git worktree `~/dev/tools/dmg/dmg-core-docs-from-graph`, `~/dev/tools/dmg/dmg-ui-docs-from-graph` (с 2026-12-08; основные каталоги `~/dev/tools/dmg/dmg-*` — на `main`, в них работают другие сессии — не трогать); в worktree `dmg-ui` `node_modules/dmg-core` — симлинк на worktree `dmg-core`, `bun install` там не запускать до тега. Пакеты в u7-school — локальной связкой ([platform-edit.md](../../architecture/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
+**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в git worktree `~/dev/tools/dmg/docs-from-graph/dmg-core`, `~/dev/tools/dmg/docs-from-graph/dmg-ui` (имя каталога — как у пакета: проверки `ClientBundle` ищут `dmg-core/src/` в пути) (с 2026-12-08; основные каталоги `~/dev/tools/dmg/dmg-*` — на `main`, в них работают другие сессии — не трогать); в worktree `dmg-ui` `node_modules/dmg-core` — симлинк на worktree `dmg-core`, `bun install` там не запускать до тега. Пакеты в u7-school — локальной связкой ([platform-edit.md](../../architecture/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
 
 ## Модели и усилие
 
@@ -33,8 +33,8 @@
 
 - [x] Task: Ветка `docs-from-graph` в `dmg-ui`; `dmg-ui` на локальный `dmg-core` Ф1 (dmg-ui от `v0.21.1` 537f6c8; `node_modules/dmg-core` → симлинк на `~/dev/tools/dmg/dmg-core`, копия тега — в scratchpad; `check` зелёный, 7775 тестов)
 - [x] Task: Бриф — `dmg-tech-lead`: какой поставщик регистрирует `screen`, `story`, `notification` (ядро `dmg-ui/graph` или `chat-ui`), формат разделов, Mermaid переходов сторис (`startsFrom`, действия), черновик `D-UI-NN` 8c270aea8 ([бриф](./slices/dmg-ui-docs.md))
-- [ ] Task: Red — `dmg-test-designer`: экран (имя, `description`, примеры, действия → UC и переходы), сторис (вход, экраны, Mermaid), уведомление (событие-источник, получатель, экран); виды `chat*` без раздела — общим рендером
-- [ ] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui`
+- [x] Task: Red — `dmg-test-designer`: экран (имя, `description`, примеры, действия → UC и переходы), сторис (вход, экраны, Mermaid), уведомление (событие-источник, получатель, экран); виды `chat*` без раздела — общим рендером (dmg-ui c935b9e, вместе с green)
+- [x] Task: Green — автор (flash; Sonnet при отклонении от порта); `bun run check` `dmg-ui` (dmg-ui c935b9e; D-UI-155 — оркестратор; 7850 тестов)
 - [ ] Task: Документы пакета — `documentarian`: `D-UI-NN`, гайд, кандидат `ScreenPreview` в `discussion.md` `dmg-ui`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'dmg-ui — разделы экрана, сторис, уведомления' (Protocol in workflow.md)
