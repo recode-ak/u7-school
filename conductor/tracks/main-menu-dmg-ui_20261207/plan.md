@@ -150,7 +150,7 @@
 
 ## Фаза 6: Машинные проверки (ФР-9, C-DEBT-65, TST-09)
 
-- [ ] Task: Постановка (`dmg-tech-lead`) — правило C-DEBT-65 (признак `isMentor\(\)|hasRole\('MENTOR'\)` в Корне вне `platform/domain/src/user/` и тестов) и TST-09 (тесты схемы `params` и состава приложения в `*.ui-app.test.ts`, DISC-OS-12) в `runProjectChecks` (`scripts/arch-check.ts`, образец — `scripts/ui-code-scanner.ts`); прогон по дереву — нарушения перечислить. **Критерий:** признаки и исключения заданы
+- [x] Task: Постановка (`dmg-tech-lead`) — правило C-DEBT-65 (признак `isMentor\(\)|hasRole\('MENTOR'\)` в Корне вне `platform/domain/src/user/` и тестов) и TST-09 (тесты схемы `params` и состава приложения в `*.ui-app.test.ts`, DISC-OS-12) в `runProjectChecks` (`scripts/arch-check.ts`, образец — `scripts/ui-code-scanner.ts`); прогон по дереву — нарушения перечислить. **Критерий:** признаки и исключения заданы — [slices/f6-checks.md](./slices/f6-checks.md)
 - [ ] Task: Red (`dmg-test-designer`) — пример нарушения для каждого правила ловится, чистое дерево проходит. **Критерий:** red падают по существу
 - [ ] Task: Реализация (Sonnet); найденные на дереве нарушения — исправлены или в долг. **Критерий:** `arch:check` зелёный
 - [ ] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет
