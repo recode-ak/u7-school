@@ -28,7 +28,7 @@
     - [x] `dmg-ui-author`: `ViewOption.row` у строки, `ViewRows.join`, `ScreenComposer.row`, `screen-fingerprint`; документы — D-UI-148, гайд представления (раздел «Ряд кнопок»), `discussion.md`
     - [x] гейт пакета: `bun run check`, `bun run smoke`; `documentarian` по изменённым документам
 - [x] Task: Ревью `dmg-ui` — `dmg-reviewer`; правки — один круг `dmg-ui 54f3ea2`
-- [~] Task: Выпуск `dmg-ui` `v0.21.1` и подъём в u7-school (`platform-edit.md`); `bun run check` u7-school
+- [x] Task: Выпуск `dmg-ui` `v0.21.1` и подъём в u7-school (`platform-edit.md`); `bun run check` u7-school `67cdc45`
 - [ ] Task: Conductor - User Manual Verification 'Ф1 dmg-ui: ряд строк' (Protocol in workflow.md)
 
 ## Фаза 2: домен анкеты — «Другое», «Пред.», переответ
