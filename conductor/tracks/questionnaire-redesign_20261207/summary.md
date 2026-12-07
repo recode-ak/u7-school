@@ -22,6 +22,29 @@
 | Ф1 | спайк Э1–Э5 | `dmg-tech-lead`, Sonnet `high` | 372 тыс. токенов, 129 вызовов, 20 мин; 36 тестов опытов; все 8 вопросов сняты, правка пакета не нужна; новые пробелы П-5…П-7; найдено «Хочу» на карточке курса |
 | Ф2 | бриф | `dmg-tech-lead`, Sonnet `high` | 258 тыс. токенов, 54 вызова, 9 мин; принят без доработки; расхождения со spec: `view()` занят базой, `visible` — в Ф3, две ошибки ответа |
 | Ф2а | бриф | `dmg-tech-lead`, Sonnet `high` | 154 тыс. токенов, 36 вызовов, 5 мин; принят без доработки; параллельно red Ф2 |
+| Ф2 | red | `dmg-test-designer`, Sonnet `high` | 197 тыс. токенов, 60 вызовов, 7 мин; без доработки; ссылки «Р-N» в тестах — правка на шаге API |
+| Ф2 | домен | `dmg-domain-author`, Sonnet | 90 тыс. токенов, 17 вызовов, 3 мин; зелёный с первого раза |
+| Ф2 | прикладной слой | `dmg-api-author`, Sonnet | 50 тыс. токенов, 11 вызовов, 7 мин; гейт зелёный с первого раза |
+| Ф2 | данные | `dmg-data-keeper`, Sonnet | 52 тыс. токенов, 8 вызовов, 1 мин; миграция не нужна |
+| Ф2 | ревью | `dmg-reviewer`, Opus `high` | 145 тыс. токенов, 30 вызовов, 4 мин; блокирующих нет; CODE-04 «Ф2/критерий» (признак ловит только «Р-N»), TST-08 — 23 дубля |
+| Ф2 | правки ревью | `dmg-domain-author` + `dmg-api-author`, Sonnet | 37 + ≈60 тыс. токенов, параллельно; один круг |
+| Ф2а | red `dmg-core` | `dmg-test-designer`, Opus | 145 тыс. токенов, 39 вызовов, 6 мин |
+| Ф2а | код `dmg-core` | general-purpose, Opus | 121 тыс. токенов, 32 вызова, 5 мин |
+| Ф2а | документы `dmg-core` | general-purpose, Sonnet | 91 тыс. токенов, 21 вызов, 2 мин |
+| Ф2а | `documentarian` | Sonnet | 66 тыс. токенов, 9 вызовов, 1 мин; 7 мелких |
+| Ф2а | ревью `dmg-core` | `dmg-reviewer`, Opus `high` | 129 тыс. токенов, 29 вызовов, 4 мин; блокер: шире тип `GraphRule.check` у читающих — решено «A»: тесты `dmg-ui` в его шаге, слом — в D-120 |
+
+## Удалённые тесты (TST-08)
+
+| Фаза | Тест | Что защищал → где покрыто |
+|---|---|---|
+| Ф2 | `questionnaire.state.test.ts` — «даты и фолбэки» (2 теста, 3 прогона) | фолбэки `updatedAt → createdAt`, `version → 0` и числа дат (`warnedAt`, `continueInvitedAt`, `completedAt`) — поля `BaseEntityFields`/`F.timestamp` фреймворка (TST-09); через разбор записи — `questionnaire.json-repo.test.ts` («нет updatedAt и version…»), даты простоя — `questionnaire.ar.idle.test.ts` |
+| Ф2 | `answer.uc.test.ts` — Лайкерт и баллы, `draftAnswers` не меняется, `NOT_IN_PROGRESS` ×3 из 4 статусов, код не из пула, массив на одиночном | правила агрегата — `questionnaire.ar.answer.test.ts`, `questionnaire.ar.likert.test.ts`; у UC — по одному коду на ошибку |
+| Ф2 | `get-respondent-view.uc.test.ts` — нет `answers`/`ownerInfo`, `completed`, шкала Лайкерта | `questionnaire.ar.view.test.ts` (`toStrictEqual` по состояниям) |
+| Ф2 | `questionnaire.json-repo.test.ts` — `answer` на likert-записи с черновиком | соседний «`answer` поверх записи с черновиком» и «файл с записями обоих видов» |
+| Ф2 | `questionnaire.ar.view.test.ts` — запрещённые поля ×4 статуса; «`view()` базы — состояние» | `toStrictEqual` в тестах по состояниям и тесты с непустыми `answers`/`draftAnswers`; `view()` — фреймворк (TST-09), потребители — `get-questionnaire.uc`, e2e |
+| Ф2 | `questionnaire.ar.likert.test.ts` — вне шкалы `0`, `3.5`, `да`, пусто; массив; ответ раньше первого | одна строка `6` осталась; общая таблица `INVALID_ANSWER`/`QUESTION_NOT_CURRENT` в `.ar.answer.` |
+| Ф2 | `questionnaire.ar.answer.test.ts` — «ветка по пулу», «отклонённый ответ черновик не трогает» | `questionnaire-engine.test.ts` (`jumpQuestions`) и скачок M в `.ar.view.`; снимок «ничего не меняет» в таблице `INVALID_ANSWER` |
 
 ## Решения оркестратора (очевидные)
 

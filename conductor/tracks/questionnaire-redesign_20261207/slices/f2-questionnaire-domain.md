@@ -226,3 +226,31 @@
 ### Прикладной слой — `dmg-api-author` (Sonnet, 2026-12-07)
 
 50 тыс. токенов, 11 вызовов, 7 мин. Статус — готово, эскалаций нет. `AnswerUc`, `GetRespondentViewUc`, выходы `startQuestionnaire`/`startByInvite`, карта модуля, `createCourseWish` с `questionnaireId`. Ссылки требований трека убраны из текстов red (4 файла, утверждения те же); статический импорт в `questionnaire.sensitive.test.ts`; правка типа в `start-questionnaire.uc.test.ts:70` (`saved?.uuid ?? ''`). Проверено оркестратором: `agent-gate` зелёный; полный `bun run check` — 6920 pass (база 6801, +119 — новые тесты `answer`/`respondentView`/UC); `arch:check` чист; `visible` нет; старый путь в 23 файлах; старые сторис и e2e анкеты — 113 pass без правок. Коммит `d9acf83`.
+
+### Данные — `dmg-data-keeper` (Sonnet, 2026-12-07)
+
+52 тыс. токенов, 8 вызовов, 1 мин; живые данные не читались. **Вердикт: миграция не нужна, данные Ф2 не портит.** (а) старые записи с `draftAnswers` обоих видов читаются без миграции — тест `questionnaire.json-repo.test.ts`, блок «запись с черновиком»; схема state не менялась. (б) `answer` пишет `answers` в формате `submit`; продолжение старый ↔ новый путь безопасно; после `answer` в черновике остаётся мёртвый ключ отвеченного вопроса — безвреден, уходит с `draftAnswers` в Ф4. (в) события и ER не тронуты; снимки бесед хранят адреса экранов и черновик ввода, не выходы UC (по `runners/u7-bot/tests/snapshot-draft-compat.test.ts`). (г) `QuestionnaireJsonRepo.write` нормализует все записи при первой записи (`updatedAt`, `version`), ключей не убавляется; битая запись — исключение до записи. Перед выкаткой — `bun run backup` (правило проекта). Для Ф4: снятие `draftAnswers` — схема должна принимать старые файлы (отдельный вердикт). Пробел-кандидат: порядок кодов множественного ответа не влияет на условия (`['b','a']` против `['a','b']`) — передан в круг ревью.
+
+### Ревью — `dmg-reviewer` (Opus `high`, 2026-12-07)
+
+Блокирующих нет. Код домена и прикладного слоя — по брифу; критерии 3–8 выполнены; безопасность (`isRespondent`, sensitive-вход, ошибки без payload) — да; дубль `submit`/`answer` — риск низкий, в бриф Ф4: удалить `submit` первым шагом.
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| CODE-04 | `questionnaire.ar.answer.test.ts:18,272,410`, `questionnaire.ar.view.test.ts:15,133`, `answer.uc.test.ts:23`, `get-respondent-view.uc.test.ts:24`, `questionnaire.state.test.ts:8` | ссылки «Ф2», «критерий N», «бриф», «ключ уходит в Ф4» | warning | правка |
+| TST-08 | `answer.uc.test.ts:111-132,145-161,186-207` | UC повторяет правила Ar (Лайкерт, черновик, `NOT_IN_PROGRESS` ×4, код не из пула, массив на одиночном) | warning | правка |
+| TST-08 | `get-respondent-view.uc.test.ts:65-113` | повтор `.ar.view.` | warning | правка |
+| TST-08 | `questionnaire.ar.view.test.ts:277-299,218-222` | FORBIDDEN по статусам повторяет `toStrictEqual` | warning | правка |
+| TST-08 | `questionnaire.ar.likert.test.ts:180-207` | вне шкалы ×5, массив, NOT_CURRENT — повтор общей таблицы; оставить одну строку | warning | правка |
+| TST-08 | `questionnaire.ar.view.test.ts:338-345` | `view()` базы — тест фреймворка (TST-09) | info | удалить |
+| TST-08 | `questionnaire.ar.answer.test.ts:164-184,439-447` | ветка по пулу и «черновик не трогает» — повтор | info | правка (порядок кодов множественного ответа для условий — оставить одним тестом, пункт `dmg-data-keeper`) |
+| TST-08 | `questionnaire.json-repo.test.ts` (последний в «запись с черновиком») | `answer` на likert-записи — повтор | info | удалить |
+| TST-08 | `questionnaire.state.test.ts` | обоснование удаления без дат `warnedAt`/`continueInvitedAt`/`completedAt` | info | строка в `summary.md` |
+| — | `questionnaire.ar.answer.test.ts:106` | имя «как сейчас» — время, а не поведение | info | переименовать |
+| — | `questionnaire.ar.view.test.ts:361-379` | «чужая ветка» — проверить текст дефекта | info | правка |
+| — | `questionnaire.types.ts` | `questionnaireId` — `v.string()` вместо `F.uuid`; `index`/`total` без целочисленности | info | правка |
+| — | `questionnaire.ar.ts:286-334` | `respondentView` 50 строк с вложенным тернарником в большом Ar | info | в бриф Ф4: вынести сборку в класс вместе с удалением `QuestionnaireScreen` |
+| — | `questionnaire.fixture.ts` (`jumpQuestions`) | константа вместо фабрики | info | правка |
+| — | `questionnaire-engine.test.ts:238-240` | комментарий повторяет JSDoc фикстуры | info | удалить |
+
+Кандидат в машинную проверку: CODE-04 ловит только «Р-N» (признак C-DEBT-62), «Ф2» и «критерий N» проходят — хвост Ф7 (расширить признак или правило ревьюера).

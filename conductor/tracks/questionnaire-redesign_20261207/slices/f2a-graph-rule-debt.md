@@ -194,3 +194,35 @@
 - Тексты ARC-12: «правило X по Узлу/Месту отступления не допускает — нарушение остаётся»; «узел `g` не найден — сними узел или закрой запись»; «отступление X не нашло нарушения (`g`) — сними узел или закрой запись»; `DebtChecker` — «поле <Место|Признак|Корень> несовместно с полем Узел».
 - Файлы: `src/arch/{arch.fixture (FindingRule),provider-rule-checker.test,deviation-registry.test,debt-checker.test,violation.test}.ts`, `src/testing/example/screen.test.ts` (сквозной SCR-01 с реестром во временном каталоге).
 - Сомнение (принято «оставить»): без правил графа `nodes()` пуст — запись с «Узлом» молчит как чужая; UI-37 — правило, граф строится.
+
+### Код `dmg-core` — автор (Opus, 2026-12-07)
+
+121 тыс. токенов, 32 вызова, 5 мин. Статус — готово, эскалаций нет; утверждения red не менялись. Проверено оркестратором: `bun test` — 2875 pass (было 2850, +25), `tsc` чист. `check` пакета красный только на DOC-07 (D-новое в JSDoc без записи в `decisions.md`) — закрывает шаг документов; `e2e` с временной заглушкой D-новое — ok.
+
+- `GraphFinding`, `GraphRule.debt`, `Violation.atNode`/`node`, `ProviderRuleChecker.nodeDebtIds`/`nodes()`, `DeviationRegistry.apply(…, nodes = NO_NODES)` с веткой `matchNodes`, `DebtChecker.checkNodeEntry`, `ArchChecker.check()` передаёт узлы; SCR-01 — `debt` и узел экрана.
+- Сомнения (переданы в документы как ограничения): «узел не найден» выдаётся и при ID без разрешения (две строки); без правил поставщиков граф не строится — записи с «Узлом» молчат; `checkTempMarkers` берёт «Место» у всех записей (у записи с «Узлом» «Место» уже ARC-12); текст ARC-12 по «Месту» получил уточнение «по Месту» только для ID правила графа.
+- Документы `dmg-core` — отдельным автором (Sonnet) по таблице брифа.
+
+### Документы `dmg-core` — автор (Sonnet) и `documentarian` (Sonnet), 2026-12-07
+
+Автор: 91 тыс. токенов, 21 вызов, 2 мин; D-новое между D-111 и D-112, «Уточнено D-новое» у D-111, ARC-12/ARC-13, `graph-extension.md` (пример записи `DEBT-2` на `example-ui/about`), `project.md`, `reference/layers.md`, `concepts/layers.md`, `reference/example.md`; ограничения — абзацем в D-новое. Проверено оркестратором: `bun run check` пакета зелёный (2875 pass, 64 документа).
+
+`documentarian`: эскалаций нет, 7 мелких расхождений — `concepts/layers.md:56` и `reference/manifests.md:58` (не упомянуты правила графа), `graph-extension.md:108` («две строки ARC-12» — только если узла нет), D-97 без «Уточнено D-новое», «Что сломано» — `check` шире для читающего напрямую, версия `0.14.0` — сверить при выпуске, `concepts/layers.md:88` (имя поля — норма reference, по желанию). `verified:` — после коммита кода по `docs:covers`. Правки — в круг вместе с замечаниями ревью.
+
+### Ревью `dmg-core` — `dmg-reviewer` (Opus `high`, 2026-12-07)
+
+| ID | файл:строка | суть | severity | решение |
+|---|---|---|---|---|
+| — | `src/graph/graph-rule.types.ts:18` | `check` → `readonly (string \| GraphFinding)[]` ломает читающих через порт (тесты chat-ui `entry-point.rule.test.ts:233,235`, `community-capabilities.rule.test.ts:246,269`; web-ui `page-graph-provider.url-rules.test.ts`) — TS2322; D-120 «Что сломано: Нет» | blocker | оркестратор, вариант A: форма порта остаётся (читающих в u7-school нет, 0.x), тесты `dmg-ui` — в его шаге, «Что сломано» D-120 переписано |
+| — | `docs/decisions.md:152` | «Что сломано» неверно | major | правка |
+| — | `docs/guides/graph-extension.md:108` | ловушка расходится с кодом | major | правка (и ограничение (1) D-120) |
+| TST-08 | `src/testing/example/screen.test.ts:890` | второй сквозной — повтор `deviation-registry.test.ts` | major | удалён |
+| TST-09 | `src/arch/violation.test.ts:740` | `atNode` — тавтология | minor | удалён |
+| — | `docs/decisions.md` D-97 | нет «Уточнено D-120» | minor | правка |
+| ARC-12 | `provider-rule-checker.ts:67` | ветка «правил нет — графа нет» без теста | minor | тест добавлен |
+| — | `deviation-registry.ts:133-135` | glob «Узла» с опечаткой в корне или шаблоном молчит всегда | question | оставить; ограничение (2) в D-120 и ARC-12 |
+| — | `reference/graph.md`, `concepts/manifests.md` | причина «не затронуто» | question | названа; `verified: 7875b6f` (+ `reference/testing.md`) |
+
+Сомнение ревьюера (`nodes()` корректен только после `check()`) — не дефект, оставлено.
+
+Итог `dmg-core`: `7875b6f` (код, тесты, документы), `fe3d797` (`verified`); `bun run check` — 2874 pass (было 2850, +24), `docs:covers` чист; `bun run e2e` — ok. Не запушено.
