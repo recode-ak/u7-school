@@ -494,7 +494,10 @@ describe('снимки примеров «Мои потоки», «Итог» и
       StudentOutcomeScreenDef,
       ['studying', 'completed', 'enrolled', 'left', 'noName', 'viewer'],
     ],
-    [StudentHistoryScreenDef, ['full', 'paged', 'removed', 'noName', 'empty']],
+    [
+      StudentHistoryScreenDef,
+      ['full', 'paged', 'removed', 'noName', 'empty', 'day', 'longDay', 'week'],
+    ],
   ];
   // «Мои потоки» снимаются ментором школы: у него «➕ Создать поток» видна.
   const mentor = subjectWith({ mentor: true });

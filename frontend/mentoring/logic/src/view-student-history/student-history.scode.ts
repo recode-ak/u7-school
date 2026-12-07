@@ -5,7 +5,8 @@ import {
   type StepHistoryEntry,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { PageWindow } from '@u7-scl/fe-app';
+import { PageWindow, Visible } from '@u7-scl/fe-app';
+import { LocalZone } from '@u7-scl/kernel';
 import { StudentHistoryScreenDef, StudyProgressScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -17,29 +18,46 @@ import {
   ScreenCode,
   type Transition,
 } from 'dmg-ui';
+import { HistoryCalendar } from './history-calendar';
 import { StepPlace } from './step-place';
 
 type Screen = typeof StudentHistoryScreenDef;
-type Row = DataOf<Screen>['steps'][number];
+type Data = DataOf<Screen>;
+type Row = Data['steps'][number];
+type View = Data['view'];
+type Params = LoadContext<Screen>['params'];
 
-/** Шагов на странице истории. */
+/** Шагов на странице истории и в части дня: так страница не упирается в лимит сообщения. */
 const PAGE_SIZE = 10;
+
+/** Страница режима: что показать и сколько страниц всего. */
+type ViewPage = Pick<Data, 'steps' | 'day' | 'week' | 'page' | 'pages'>;
 
 /**
  * Код экрана «История шагов»: публичный, права не нужны. Шаги отдаёт домен по
  * возрастанию выдачи (`GetStudentHistoryUcDef`, он же отвергает запись чужого
- * потока), экран показывает их свежими сверху и режет на страницы; числа и
- * даты не пересчитываются (DOM-18), оформляет их представление. Название
- * потока — `GetStreamUcDef`, имя студента — по записи из прогресса: имя —
- * украшение, отказ его чтения экран не закрывает. Номер страницы за концом —
- * последняя страница.
+ * потока), экран показывает их свежими сверху в одном из режимов: по 10 шагов,
+ * по дням выдачи частями по 10 или сводкой по неделям (`HistoryCalendar`, по
+ * зоне места беседы). Числа и даты шагов не пересчитываются (DOM-18),
+ * оформляет их представление. Название потока — `GetStreamUcDef`, имя
+ * студента — по записи из прогресса: имя — украшение, отказ его чтения экран
+ * не закрывает. Номер страницы за концом — последняя страница. Адрес пишет
+ * режим и страницу, только когда они не по умолчанию; смена режима сбрасывает
+ * страницу, выбранный режим скрыт, при пустой истории режимов нет.
  *
  * @see ./student-history.scode.test.ts
  */
 export class StudentHistoryScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
-    prev: { done: ({ params, data }) => this.pageAt(params, data.page - 1) },
-    next: { done: ({ params, data }) => this.pageAt(params, data.page + 1) },
+    bySteps: { done: ({ params }) => this.pageAt(params, 'steps', 0) },
+    byDay: { done: ({ params }) => this.pageAt(params, 'day', 0) },
+    byWeek: { done: ({ params }) => this.pageAt(params, 'week', 0) },
+    prev: {
+      done: ({ params, data }) => this.pageAt(params, data.view, data.page - 1),
+    },
+    next: {
+      done: ({ params, data }) => this.pageAt(params, data.view, data.page + 1),
+    },
     toStudent: {
       done: ({ params }) =>
         StudyProgressScreenDef.at({ studentId: params.studentId }),
@@ -47,6 +65,9 @@ export class StudentHistoryScreenCode extends ScreenCode<Screen> {
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    bySteps: ({ data }) => this.viewChoice(data, 'steps'),
+    byDay: ({ data }) => this.viewChoice(data, 'day'),
+    byWeek: ({ data }) => this.viewChoice(data, 'week'),
     prev: ({ data }) =>
       PageWindow.hasPrev(data.page)
         ? Availability.yes()
@@ -60,7 +81,8 @@ export class StudentHistoryScreenCode extends ScreenCode<Screen> {
   override async load({
     params,
     read,
-  }: LoadContext<Screen>): Promise<Result<DataOf<Screen>, DomainError>> {
+    context,
+  }: LoadContext<Screen>): Promise<Result<Data, DomainError>> {
     const history = await read(GetStudentHistoryUcDef, {
       streamId: params.streamId,
       studentId: params.studentId,
@@ -70,19 +92,62 @@ export class StudentHistoryScreenCode extends ScreenCode<Screen> {
     if (!stream.ok) return stream;
     const studentName = await this.nameOf(read, params.studentId);
 
-    const newestFirst = [...history.value].reverse();
-    const { rows, page, pages } = PageWindow.of(
-      newestFirst,
-      params.page,
-      PAGE_SIZE,
-    );
+    const view = params.view ?? 'steps';
+    const calendar = new HistoryCalendar(LocalZone.of(context.timeZone));
     return ok({
       streamTitle: stream.value.title,
       ...(studentName === undefined ? {} : { studentName }),
-      steps: rows.map((entry) => this.rowOf(entry)),
-      page,
-      pages,
+      view,
+      ...this.pageOf(view, history.value, calendar, params.page),
     });
+  }
+
+  /** Страница режима `view` из истории по возрастанию выдачи. */
+  private pageOf(
+    view: View,
+    history: readonly StepHistoryEntry[],
+    calendar: HistoryCalendar,
+    requested: number | undefined,
+  ): ViewPage {
+    const newestFirst = [...history].reverse();
+    if (view === 'week') {
+      const weeks = PageWindow.of(calendar.weekPages(history), requested, 1);
+      const [week] = weeks.rows;
+      return {
+        steps: [],
+        ...(week === undefined ? {} : { week }),
+        page: weeks.page,
+        pages: weeks.pages,
+      };
+    }
+    if (view === 'day') {
+      const days = PageWindow.of(
+        calendar.dayPages(newestFirst, PAGE_SIZE),
+        requested,
+        1,
+      );
+      const [day] = days.rows;
+      if (day === undefined) return { steps: [], page: 0, pages: 1 };
+      const { entries, ...shown } = day;
+      return {
+        steps: entries.map((entry) => this.rowOf(entry)),
+        day: shown,
+        page: days.page,
+        pages: days.pages,
+      };
+    }
+    const { rows, page, pages } = PageWindow.of(
+      newestFirst,
+      requested,
+      PAGE_SIZE,
+    );
+    return { steps: rows.map((entry) => this.rowOf(entry)), page, pages };
+  }
+
+  /** Кнопка режима: выбранный скрыт, при пустой истории смотреть нечего. */
+  private viewChoice(data: Data, own: View): Availability {
+    const empty = data.steps.length === 0 && data.week === undefined;
+    return Visible.when(!empty && data.view !== own);
   }
 
   /** Имя студента записи; запись или профиль не прочитались — `undefined` (ERR-07). */
@@ -111,13 +176,11 @@ export class StudentHistoryScreenCode extends ScreenCode<Screen> {
     };
   }
 
-  private pageAt(
-    params: LoadContext<Screen>['params'],
-    page: number,
-  ): Transition {
+  private pageAt(params: Params, view: View, page: number): Transition {
     return StudentHistoryScreenDef.at({
       streamId: params.streamId,
       studentId: params.studentId,
+      ...(view === 'steps' ? {} : { view }),
       ...(page > 0 ? { page } : {}),
     });
   }

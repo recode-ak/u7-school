@@ -29,9 +29,6 @@ type Screen = typeof MentorStreamsScreenDef;
 /** Строк на странице списка. */
 const PAGE_SIZE = 8;
 
-/** Причина, по которой выбранный фильтр нельзя выбрать снова. */
-const ALREADY_CHOSEN = 'Этот фильтр уже выбран';
-
 /**
  * Код списка «Мои потоки»: потоки субъекта чтениями `ListStreamsUcDef`
  * с его `mentorId` — отбор и порядок внутри статуса дело домена, экран их не
@@ -161,10 +158,9 @@ export class MentorStreamsScreenCode extends ScreenCode<
     return ok([...enrollment.value, ...active.value]);
   }
 
+  /** Выбранный фильтр скрыт: «Показаны:» уже называет его, место в ряду — остальным. */
   private filterChoice(current: StreamFilter, own: StreamFilter) {
-    return current === own
-      ? Availability.disabled(ALREADY_CHOSEN)
-      : Availability.yes();
+    return current === own ? Availability.hidden() : Availability.yes();
   }
 
   private listAt(filter: StreamFilter, page: number): Transition {

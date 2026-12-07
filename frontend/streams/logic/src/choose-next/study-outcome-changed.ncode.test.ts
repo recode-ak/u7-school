@@ -13,9 +13,9 @@ import {
 import { StudyOutcomeChangedNotificationCode } from './study-outcome-changed.ncode';
 
 // Код сообщения студенту «итог по модулю изменён»: название потока читается от
-// имени студента, новый исход — из payload события `outcomeChanged` (прежний
-// исход в сообщение не идёт). Других чтений нет: у последнего модуля курса
-// поздравления в смене итога не будет. Получатель — владелец записи
+// имени студента, новый и прежний исходы — из payload события `outcomeChanged`.
+// Других чтений нет: у последнего модуля курса поздравления в смене итога не
+// будет, текст нового итога о следующем модуле не говорит. Получатель — владелец записи
 // (`userId` из payload), «один раз на смену, повтор и первая постановка — без
 // сообщения» решает домен (события) и проверено сквозным тестом
 // `study-outcome.e2e.test.ts`; тексты — `study-outcome-changed.view.test.ts`.
@@ -39,7 +39,7 @@ const code = new StudyOutcomeChangedNotificationCode();
 const stubOf = () => new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
 
 describe('studyOutcomeChanged — данные', () => {
-  test('новый исход — в data.outcome, название — из getStream, прежнего исхода в данных нет; чтение одно, место модуля не читается даже при advanced', async () => {
+  test('новый и прежний исходы — из payload, название — из getStream; чтение одно, место модуля не читается даже при advanced', async () => {
     const stub = stubOf();
 
     const result = await code.load({
@@ -48,7 +48,11 @@ describe('studyOutcomeChanged — данные', () => {
     });
 
     expect(result).toStrictEqual(
-      ok({ streamTitle: 'Поток 1', outcome: 'advanced' }),
+      ok({
+        streamTitle: 'Поток 1',
+        outcome: 'advanced',
+        previousOutcome: 'not_advanced',
+      }),
     );
     expect(stub.calls).toEqual([
       { uc: 'getStream', input: { streamId: STREAM } },

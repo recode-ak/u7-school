@@ -34,6 +34,14 @@ import {
 // Зачтённый синхронизацией шаг — без времени; шаг, которого нет в программе, —
 // без места; не пройденный — без даты завершения. Запись другого потока
 // домен отвергает `NOT_FOUND`, экран отказ не прячет.
+//
+// Режимы: по 10 шагов (по умолчанию, без `view` в адресе), по дням выдачи и
+// сводкой по неделям. Дни и недели — по зоне места беседы (в тестах
+// `Asia/Oral`, UTC+5: `issuedAtOf(1…10)` — 01.12.2026, `11…34` — 02.12,
+// `131` — 07.12, понедельник). День больше 10 шагов делится на части; в
+// сводке недели выдача считается по дню выдачи, прохождение и время — по дню
+// прохождения. Выбранный режим скрыт, смена режима сбрасывает страницу; при
+// пустой истории режимов нет.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -53,6 +61,19 @@ type Data = {
   streamTitle: string;
   studentName?: string;
   steps: Row[];
+  view: 'steps' | 'day' | 'week';
+  day?: { date: string; part: number; parts: number };
+  week?: {
+    from: string;
+    to: string;
+    days: {
+      date: string;
+      issued: number;
+      completed: number;
+      credited: number;
+      studyMs: number;
+    }[];
+  };
   page: number;
   pages: number;
 };
@@ -99,6 +120,18 @@ const open = (kit: RuntimeKit, page?: number, subject: string = GUEST) =>
     RuntimeKit.options(subjectContext(subject)),
   );
 
+/** Экран в режиме `view` на странице `page`. */
+const openIn = (kit: RuntimeKit, view: 'day' | 'week', page?: number) =>
+  kit.runtime.open(
+    StudentHistoryScreenDef.at({
+      streamId: STREAM,
+      studentId: STUDENT_RECORD,
+      view,
+      ...(page === undefined ? {} : { page }),
+    }),
+    RuntimeKit.options(subjectContext(GUEST)),
+  );
+
 type Opened = Awaited<ReturnType<typeof open>>;
 
 const dataOf = (screen: Opened) => screen.view().data as Data;
@@ -143,7 +176,7 @@ describe('история шагов — публичность', () => {
 
     const screen = await open(world.kit(), undefined, MENTOR);
 
-    expect(actionNames(screen)).toEqual(['toStudent']);
+    expect(actionNames(screen)).toEqual(['byDay', 'byWeek', 'toStudent']);
   });
 });
 
@@ -368,13 +401,30 @@ describe('история шагов — страницы', () => {
 });
 
 describe('история шагов — пусто и возврат', () => {
-  test('шагов нет: список пуст, страница одна, листания нет, «К студенту» остаётся', async () => {
+  test('шагов нет: список пуст, страница одна, листания и режимов нет, «К студенту» остаётся', async () => {
     const screen = await open(worldOf([]).kit());
 
     expect(dataOf(screen).steps).toEqual([]);
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
     expect(actionNames(screen)).toEqual(['toStudent']);
   });
+
+  test.each(['day', 'week'] as const)(
+    'шагов нет в режиме %s: ни дня, ни недели, страница одна, режимов нет',
+    async (view) => {
+      const screen = await openIn(worldOf([]).kit(), view);
+
+      expect(dataOf(screen)).toEqual({
+        streamTitle: 'Fullstack JavaScript — осень',
+        studentName: STUDENT_NAME,
+        steps: [],
+        view,
+        page: 0,
+        pages: 1,
+      });
+      expect(actionNames(screen)).toEqual(['toStudent']);
+    },
+  );
 
   test('«⬅️ К студенту» — прогресс этой записи', async () => {
     const screen = await open(worldOf(history(2)).kit());
@@ -383,6 +433,170 @@ describe('история шагов — пусто и возврат', () => {
 
     expect(outcome).toEqual(
       movedTo('studyProgress', { studentId: STUDENT_RECORD }),
+    );
+  });
+});
+
+describe('история шагов — режимы', () => {
+  const at = (extra: Record<string, unknown> = {}) => ({
+    streamId: STREAM,
+    studentId: STUDENT_RECORD,
+    ...extra,
+  });
+
+  test('по умолчанию — по 10 шагов: ни дня, ни недели в данных; кнопка этого режима скрыта, две другие есть', async () => {
+    const screen = await open(worldOf(history(3)).kit());
+
+    expect(dataOf(screen).view).toBe('steps');
+    expect(dataOf(screen).day).toBeUndefined();
+    expect(dataOf(screen).week).toBeUndefined();
+    expect(actionNames(screen)).not.toContain('bySteps');
+    expect(actionNames(screen)).toEqual(
+      expect.arrayContaining(['byDay', 'byWeek']),
+    );
+  });
+
+  test.each([
+    ['day', 'byDay'],
+    ['week', 'byWeek'],
+  ] as const)('в режиме %s скрыта только его кнопка', async (view, own) => {
+    const screen = await openIn(worldOf(history(3)).kit(), view);
+
+    const modes = actionNames(screen).filter((name) => name.startsWith('by'));
+    expect(modes).toHaveLength(2);
+    expect(modes).not.toContain(own);
+  });
+
+  test('смена режима — адрес режима без страницы; «по 10 шагов» — канонический адрес без режима', async () => {
+    const steps = await open(worldOf(history(25)).kit(), 1);
+    const day = await openIn(worldOf(history(25)).kit(), 'day', 1);
+
+    expect(await act(steps, 'byDay')).toEqual(
+      movedTo('studentHistory', at({ view: 'day' })),
+    );
+    expect(await act(steps, 'byWeek')).toEqual(
+      movedTo('studentHistory', at({ view: 'week' })),
+    );
+    expect(await act(day, 'bySteps')).toEqual(movedTo('studentHistory', at()));
+  });
+
+  test('по дням: страница — день выдачи, свежий сверху; день больше 10 шагов делится на части', async () => {
+    const kit = () => worldOf(history(25)).kit();
+
+    const first = await openIn(kit(), 'day');
+    const second = await openIn(kit(), 'day', 1);
+    const third = await openIn(kit(), 'day', 2);
+
+    expect(dataOf(first)).toMatchObject({
+      view: 'day',
+      day: { date: '2026-12-02', part: 0, parts: 2 },
+      page: 0,
+      pages: 3,
+    });
+    expect(issuedOf(first)).toEqual(newestFirst(16, 25));
+    expect(dataOf(second).day).toEqual({
+      date: '2026-12-02',
+      part: 1,
+      parts: 2,
+    });
+    expect(issuedOf(second)).toEqual(newestFirst(11, 15));
+    expect(dataOf(third).day).toEqual({
+      date: '2026-12-01',
+      part: 0,
+      parts: 1,
+    });
+    expect(issuedOf(third)).toEqual(newestFirst(1, 10));
+    expect(dataOf(first).week).toBeUndefined();
+  });
+
+  test('по дням: листание сохраняет режим; адрес за концом — последний день', async () => {
+    const first = await openIn(worldOf(history(25)).kit(), 'day');
+    const beyond = await openIn(worldOf(history(25)).kit(), 'day', 9);
+
+    expect(await act(first, 'next')).toEqual(
+      movedTo('studentHistory', at({ view: 'day', page: 1 })),
+    );
+    expect(dataOf(beyond).page).toBe(2);
+    expect(await act(beyond, 'prev')).toEqual(
+      movedTo('studentHistory', at({ view: 'day', page: 1 })),
+    );
+  });
+
+  test('по неделям: страница — неделя с понедельника, свежая сверху; шагов в данных нет', async () => {
+    const world = worldOf([
+      entry(1),
+      entry(2, { credited: true, studyMs: undefined }),
+      entry(3),
+      entry(131),
+      entry(132, { completedAt: undefined, studyMs: undefined }),
+    ]);
+
+    const fresh = await openIn(world.kit(), 'week');
+    const older = await openIn(world.kit(), 'week', 1);
+
+    expect(dataOf(fresh)).toMatchObject({
+      steps: [],
+      view: 'week',
+      page: 0,
+      pages: 2,
+      week: {
+        from: '2026-12-07',
+        to: '2026-12-13',
+        days: [
+          {
+            date: '2026-12-07',
+            issued: 2,
+            completed: 1,
+            credited: 0,
+            studyMs: 20 * MINUTE,
+          },
+        ],
+      },
+    });
+    expect(dataOf(older).week).toEqual({
+      from: '2026-11-30',
+      to: '2026-12-06',
+      days: [
+        {
+          date: '2026-12-01',
+          issued: 3,
+          completed: 3,
+          credited: 1,
+          studyMs: 40 * MINUTE,
+        },
+      ],
+    });
+    expect(dataOf(fresh).day).toBeUndefined();
+  });
+
+  test('по неделям: выдача — по дню выдачи, прохождение и время — по дню прохождения; дни от понедельника', async () => {
+    // Шаг 10 выдан 01.12 в 23:00 местного, пройден 02.12 в 00:00
+    const screen = await openIn(worldOf([entry(10), entry(11)]).kit(), 'week');
+
+    expect(dataOf(screen).week?.days).toEqual([
+      {
+        date: '2026-12-01',
+        issued: 1,
+        completed: 0,
+        credited: 0,
+        studyMs: 0,
+      },
+      {
+        date: '2026-12-02',
+        issued: 1,
+        completed: 2,
+        credited: 0,
+        studyMs: 40 * MINUTE,
+      },
+    ]);
+  });
+
+  test('по неделям: листание сохраняет режим', async () => {
+    const world = worldOf([entry(1), entry(131)]);
+    const fresh = await openIn(world.kit(), 'week');
+
+    expect(await act(fresh, 'next')).toEqual(
+      movedTo('studentHistory', at({ view: 'week', page: 1 })),
     );
   });
 });

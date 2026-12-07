@@ -31,9 +31,6 @@ const PAGE_SIZE = 20;
 /** Часов в сутках: паузу в заметке называем днями. */
 const DAY_HOURS = 24;
 
-/** Причина, по которой текущая сортировка не выбирается заново. */
-const ALREADY_CHOSEN = 'Таблица уже в этом порядке';
-
 /**
  * Код сравнения студентов потока: таблица текстом по всему показанному
  * списку. Порядок, положение, процент и сводка — из одного чтения
@@ -169,11 +166,10 @@ export class StreamCompareScreenCode extends ScreenCode<Screen> {
     return new Map(users.value.map((user) => [user.uuid, user.name]));
   }
 
-  /** Пустая таблица не сортируется: кнопок нет; текущая сортировка отключена. */
+  /** Пустая таблица не сортируется: кнопок нет; текущая сортировка скрыта — её называет текст экрана. */
   private sortChoice(data: Data, own: StudentSortName) {
-    if (data.students.length === 0) return Availability.hidden();
-    return data.sort === own
-      ? Availability.disabled(ALREADY_CHOSEN)
+    return data.students.length === 0 || data.sort === own
+      ? Availability.hidden()
       : Availability.yes();
   }
 

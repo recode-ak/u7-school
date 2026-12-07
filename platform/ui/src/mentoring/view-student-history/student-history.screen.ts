@@ -19,6 +19,12 @@ const RECORD = '00000000-0000-4000-8000-0000000e0001';
 const TITLE = 'Fullstack JavaScript — осень';
 const NAME = 'Алия Сеитова';
 
+/** Длинные названия: проверка лимита сообщения на большом дне. */
+const LONG_TITLE =
+  'Fullstack JavaScript для начинающих разработчиков — осенний поток выходного дня';
+const LONG_PLACE = (k: number): string =>
+  `Основы JavaScript и асинхронное программирование в браузере · Функции высшего порядка и замыкания на практике — шаг ${k}/40`;
+
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
@@ -56,28 +62,79 @@ const FIRST_PAGE = [
 const index = (about: string) =>
   v.pipe(v.number(), v.integer(), v.minValue(0), v.description(about));
 
+/** Целое от единицы: число страниц, частей. */
+const count = (about: string) =>
+  v.pipe(v.number(), v.integer(), v.minValue(1), v.description(about));
+
 /**
- * «История шагов»: шаги студента от свежего к давнему по 10 на странице —
- * когда выдан, когда пройден, сколько времени ушло в занятиях. Публична, как
- * прогресс студента: читает любой, кнопок управления нет. Шаги, их порядок и
- * числа отдаёт домен (`GetStudentHistoryUcDef`), экран только переворачивает
- * порядок, режет на страницы и подписывает место шага (DOM-18).
+ * Календарный день места беседы, `ГГГГ-ММ-ДД`: день, а не момент — момент
+ * (DOM-12) зависел бы от зоны, а границы дня уже посчитаны по зоне места.
+ */
+const day = (about: string) =>
+  v.pipe(
+    v.string(),
+    v.regex(/^\d{4}-\d{2}-\d{2}$/),
+    v.description(`${about}, ГГГГ-ММ-ДД по зоне места`),
+  );
+
+/** Число шагов за день. */
+const steps = (about: string) =>
+  v.pipe(v.number(), v.integer(), v.minValue(0), v.description(about));
+
+/** Режимы просмотра: шагами подряд, по дням выдачи, сводкой по неделям. */
+const VIEWS = ['steps', 'day', 'week'] as const;
+
+/** Неделя примеров: 30.11–06.12.2026, шаги во вторник и в среду. */
+const WEEK = {
+  from: '2026-11-30',
+  to: '2026-12-06',
+  days: [
+    {
+      date: '2026-12-01',
+      issued: 5,
+      completed: 4,
+      credited: 1,
+      studyMs: 60 * MINUTE,
+    },
+    { date: '2026-12-02', issued: 0, completed: 1, credited: 0, studyMs: 0 },
+  ],
+};
+
+/**
+ * «История шагов»: шаги студента от свежего к давнему — когда выдан, когда
+ * пройден, сколько времени ушло в занятиях. Три режима: по 10 шагов (по
+ * умолчанию), по дням выдачи (день больше 10 шагов делится на части) и сводкой
+ * по неделям (по дню недели: выдано, пройдено, время) — ни один не упирается
+ * в лимит сообщения. Публична, как прогресс студента: читает любой, кнопок
+ * управления нет. Шаги, их порядок и числа отдаёт домен
+ * (`GetStudentHistoryUcDef`), экран переворачивает порядок, раскладывает по
+ * дням места беседы, суммирует для сводки и подписывает место шага (DOM-18).
  */
 export const StudentHistoryScreenDef = ScreenDef.define({
   name: 'studentHistory',
   label: '📜 История шагов',
   description:
-    'История шагов студента потока: место шага («Проект · Урок — шаг k/M»), когда выдан и когда пройден, время на шаг; зачтённый синхронизацией помечен, шаг без места — «убран из программы», непройденный — «ещё не пройден». Свежие шаги сверху, листание по 10. История публична: её видят все, кнопок управления нет. Запись должна быть из потока адреса, иначе — «студент не найден».',
+    'История шагов студента потока: место шага («Проект · Урок — шаг k/M»), когда выдан и когда пройден, время на шаг; зачтённый синхронизацией помечен, шаг без места — «убран из программы», непройденный — «ещё не пройден». Свежие сверху. Режимы: по 10 шагов (по умолчанию); по дням — шаги, выданные в день, большой день листается частями по 10; по неделям — сводка по дням недели: сколько шагов выдано, пройдено (из них зачтено синхронизацией) и времени в занятиях. Листание — по шагам, дням или неделям; выбранный режим скрыт. История публична: её видят все, кнопок управления нет. Запись должна быть из потока адреса, иначе — «студент не найден».',
   hint: 'Когда и какие шаги прошёл студент',
   params: v.strictObject({
     streamId: F.uuid('потока записи'),
     studentId: F.uuid('записи студента'),
+    view: v.optional(
+      v.pipe(
+        v.picklist(['day', 'week']),
+        v.description(
+          'Режим просмотра: по дням или по неделям; нет — по 10 шагов',
+        ),
+      ),
+    ),
     page: v.optional(
       v.pipe(
         v.number(),
         v.integer(),
         v.minValue(0),
-        v.description('Номер страницы, с нуля; нет — первая'),
+        v.description(
+          'Номер страницы режима, с нуля: десяток шагов, часть дня или неделя; нет — первая',
+        ),
       ),
     ),
   }),
@@ -132,26 +189,85 @@ export const StudentHistoryScreenDef = ScreenDef.define({
           ),
         }),
       ),
-      v.description('Шаги показанной страницы: свежие сверху'),
+      v.description(
+        'Шаги показанной страницы: свежие сверху; в режиме «по неделям» — пусто',
+      ),
     ),
-    page: index('Фактический номер страницы, с нуля'),
-    pages: v.pipe(
-      v.number(),
-      v.integer(),
-      v.minValue(1),
-      v.description('Число страниц истории; не меньше одной'),
+    view: v.pipe(v.picklist(VIEWS), v.description('Показанный режим')),
+    day: v.optional(
+      v.pipe(
+        v.object({
+          date: day('День выдачи показанных шагов'),
+          part: index('Часть дня, с нуля'),
+          parts: count('Число частей дня; день больше 10 шагов делится'),
+        }),
+        v.description('Показанный день; только в режиме «по дням» с шагами'),
+      ),
     ),
+    week: v.optional(
+      v.pipe(
+        v.object({
+          from: day('Понедельник недели'),
+          to: day('Воскресенье недели'),
+          days: v.pipe(
+            v.array(
+              v.object({
+                date: day('День недели'),
+                issued: steps('Шагов выдано в этот день'),
+                completed: steps('Шагов пройдено в этот день, с зачтёнными'),
+                credited: steps('Из пройденных — зачтено синхронизацией'),
+                studyMs: v.pipe(
+                  v.number(),
+                  v.minValue(0),
+                  v.description(
+                    'Время в занятиях на шаги, пройденные в этот день, мс',
+                  ),
+                ),
+              }),
+            ),
+            v.description(
+              'Дни недели, когда шаг выдан или пройден, от понедельника; дней без событий нет',
+            ),
+          ),
+        }),
+        v.description(
+          'Показанная неделя сводкой; только в режиме «по неделям» с шагами',
+        ),
+      ),
+    ),
+    page: index('Фактический номер страницы режима, с нуля'),
+    pages: count('Число страниц режима; не меньше одной'),
   }),
   actions: {
+    bySteps: {
+      label: '📜 По 10 шагов',
+      description:
+        'Режим «по 10 шагов»: шаги подряд, свежие сверху; скрыто, когда режим уже выбран.',
+      hint: 'Смотреть шаги подряд',
+    },
+    byDay: {
+      label: '📅 По дням',
+      description:
+        'Режим «по дням»: шаги, выданные в один день; скрыто, когда режим уже выбран.',
+      hint: 'Смотреть шаги по дням',
+    },
+    byWeek: {
+      label: '🗓️ По неделям',
+      description:
+        'Режим «по неделям»: сводка недели по дням; скрыто, когда режим уже выбран.',
+      hint: 'Смотреть сводку по неделям',
+    },
     prev: {
       label: '◀️ Пред.',
-      description: 'Предыдущая страница истории: более свежие шаги.',
-      hint: 'Показать более свежие шаги',
+      description:
+        'Предыдущая страница режима: более свежие шаги, день или неделя.',
+      hint: 'Показать более свежее',
     },
     next: {
       label: 'След. ▶️',
-      description: 'Следующая страница истории: более давние шаги.',
-      hint: 'Показать более давние шаги',
+      description:
+        'Следующая страница режима: более давние шаги, день или неделя.',
+      hint: 'Показать более давнее',
     },
     toStudent: {
       label: '⬅️ К студенту',
@@ -168,6 +284,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD },
       data: {
         streamTitle: TITLE,
+        view: 'steps',
         studentName: NAME,
         steps: FIRST_PAGE,
         page: 0,
@@ -181,6 +298,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD, page: 1 },
       data: {
         streamTitle: TITLE,
+        view: 'steps',
         studentName: NAME,
         steps: [
           passed(2, 'Основы JavaScript · Переменные — шаг 2/3'),
@@ -197,6 +315,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD },
       data: {
         streamTitle: TITLE,
+        view: 'steps',
         studentName: NAME,
         steps: [
           {
@@ -216,6 +335,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD },
       data: {
         streamTitle: TITLE,
+        view: 'steps',
         steps: [passed(1, 'Основы JavaScript · Переменные — шаг 1/3')],
         page: 0,
         pages: 1,
@@ -227,10 +347,58 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD },
       data: {
         streamTitle: TITLE,
+        view: 'steps',
         studentName: NAME,
         steps: [],
         page: 0,
         pages: 1,
+      },
+    },
+    day: {
+      label: 'По дням',
+      description:
+        'Шаги одного дня выдачи: день помещается целиком, листание к соседним дням.',
+      params: { streamId: STREAM, studentId: RECORD, view: 'day', page: 1 },
+      data: {
+        streamTitle: TITLE,
+        studentName: NAME,
+        steps: FIRST_PAGE,
+        view: 'day',
+        day: { date: '2026-12-01', part: 0, parts: 1 },
+        page: 1,
+        pages: 4,
+      },
+    },
+    longDay: {
+      label: 'Большой день',
+      description:
+        'В день выдано больше 10 шагов с длинными названиями: первая часть из двух — проверка лимита сообщения мессенджера.',
+      params: { streamId: STREAM, studentId: RECORD, view: 'day' },
+      data: {
+        streamTitle: LONG_TITLE,
+        studentName: NAME,
+        steps: Array.from({ length: 10 }, (_, i) =>
+          passed(10 - i, LONG_PLACE(10 - i)),
+        ),
+        view: 'day',
+        day: { date: '2026-12-01', part: 0, parts: 2 },
+        page: 0,
+        pages: 2,
+      },
+    },
+    week: {
+      label: 'По неделям',
+      description:
+        'Сводка недели: по дням — выдано, пройдено, из них зачтено, время в занятиях.',
+      params: { streamId: STREAM, studentId: RECORD, view: 'week' },
+      data: {
+        streamTitle: TITLE,
+        studentName: NAME,
+        steps: [],
+        view: 'week',
+        week: WEEK,
+        page: 0,
+        pages: 3,
       },
     },
   },
