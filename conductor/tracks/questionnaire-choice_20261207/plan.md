@@ -13,7 +13,7 @@
 
 Ф1 и Ф2 независимы (разные репо и модули) — можно параллельно; Ф3 — после обеих.
 
-## Фаза 1: `dmg-ui` — ряд строк-вариантов и базовая линия
+## Фаза 1: `dmg-ui` — ряд строк-вариантов и базовая линия [checkpoint: 5c82a74]
 
 Критерии приёмки:
 - базовая линия u7-school записана в `summary.md` (`bun run check`, `CI=true bun test`, `bun run graph`);
@@ -29,7 +29,7 @@
     - [x] гейт пакета: `bun run check`, `bun run smoke`; `documentarian` по изменённым документам
 - [x] Task: Ревью `dmg-ui` — `dmg-reviewer`; правки — один круг `dmg-ui 54f3ea2`
 - [x] Task: Выпуск `dmg-ui` `v0.21.1` и подъём в u7-school (`platform-edit.md`); `bun run check` u7-school `67cdc45`
-- [ ] Task: Conductor - User Manual Verification 'Ф1 dmg-ui: ряд строк' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Ф1 dmg-ui: ряд строк' (Protocol in workflow.md) `5c82a74`
 
 ## Фаза 2: домен анкеты — «Другое», «Пред.», переответ
 
