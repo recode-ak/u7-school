@@ -207,3 +207,22 @@
 ## Отчёты
 
 <!-- отчёты авторов, data-keeper и ревьюера — ниже по ходу фазы -->
+
+### Red — `dmg-test-designer` (Sonnet `high`, 2026-12-07)
+
+197 тыс. токенов, 60 вызовов, 7 мин. Статус — готово, эскалаций и дублей вне границ нет. Проверено оркестратором: `bun test platform/domain backend/questionnaire backend/wish` — 1866 pass, 89 fail, 3 ошибки загрузки (нет `./answer.uc`, `./get-respondent-view.uc`); вне зоны Ф2 красного нет; старые сторис (`runners/u7-bot/src/controllers/questionnaire`) — 79 pass.
+
+- Новые: `questionnaire.ar.answer.test.ts` (36), `questionnaire.ar.view.test.ts` (27, один зелёный — `view()` базы остаётся состоянием), `answer.uc.test.ts` (≈25), `get-respondent-view.uc.test.ts` (10).
+- Дополнены: idle (+5), likert (+12), sensitive (+1, динамический импорт — автор вправе заменить статическим), state (+2 Р-9, зелёные), module ×2, start-questionnaire (+1), start-by-invite (1 заменён), json-repo (+3 Р-9, характеризация зелёная, `answer` поверх — red), `create-course-wish` (ветка «анкета» red), `wish.module` (стаб).
+- Фикстура: `jumpQuestions`/`jumpPool()` в `questionnaire.fixture.ts`; `questionnaire-engine.test.ts` импортирует её (отступление от «без изменений» брифа — следствие выноса, 17/17 зелёные). В `questionnaire-uc.fixture.ts` — `ADMIN_USER`, `outsider`, `admin`.
+- TST-08: удалены «даты и фолбэки» `questionnaire.state.test.ts` (2 теста, 3 прогона) — фолбэки `BaseEntityFields` фреймворка (TST-09), через разбор записи покрыто `questionnaire.json-repo.test.ts` («нет updatedAt и version…», стр. 131).
+- Сомнения: тест «пробельный текст принимается как сейчас» — поведение отдано аудитору Ф5; «текущий вопрос чужой ветки» — текст исключения не задан, автор вправе назвать.
+- Рост: домен 136 → 216 (+83, −3).
+
+### Домен — `dmg-domain-author` (Sonnet, 2026-12-07)
+
+Статус — готово, эскалаций нет. `bun test platform/domain` — 1811 pass, 0 fail; `tsc` и `biome` в `platform/domain` чисты; `visible` нет. Вход `answer` — `union` (запасной не понадобился). Общий шаг записи ответа не вынесен — временный дубль с `submit` до Ф4. `gen uc` отказал (тест `backend/…/answer.uc.test.ts` уже есть) — Def по образцу соседних. Механическая правка red: `as const` в таблице `questionnaire.ar.idle.test.ts` (~стр. 217) ради `tsc`. `arch:check`: MAN-10 ×2 (нет реализаций — следующий шаг), ARC-12 ×4 — ссылки «Р-9»/«Р-5» в red-тестах (CODE-04, признак C-DEBT-62) — передано `dmg-api-author`.
+
+### Прикладной слой — `dmg-api-author` (Sonnet, 2026-12-07)
+
+50 тыс. токенов, 11 вызовов, 7 мин. Статус — готово, эскалаций нет. `AnswerUc`, `GetRespondentViewUc`, выходы `startQuestionnaire`/`startByInvite`, карта модуля, `createCourseWish` с `questionnaireId`. Ссылки требований трека убраны из текстов red (4 файла, утверждения те же); статический импорт в `questionnaire.sensitive.test.ts`; правка типа в `start-questionnaire.uc.test.ts:70` (`saved?.uuid ?? ''`). Проверено оркестратором: `agent-gate` зелёный; полный `bun run check` — 6920 pass (база 6801, +119 — новые тесты `answer`/`respondentView`/UC); `arch:check` чист; `visible` нет; старый путь в 23 файлах; старые сторис и e2e анкеты — 113 pass без правок. Коммит `d9acf83`.
