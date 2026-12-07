@@ -1,34 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { type Logger, LogLevel } from '@u7-scl/assembly';
-import { MemoryBotApi, TestUpdates } from 'dmg-ui/tg-bot/testing';
-import { Bot } from 'grammy';
-import type { Update, UserFromGetMe } from 'grammy/types';
-import type { BotContext } from '../context';
+import { TestUpdates } from 'dmg-ui/tg-bot/testing';
 import { LogLevelCommand } from './log-level-command';
 
-// Админ-команда `/log_level <уровень>`: обработчик оболочки до диспетчера
-// моста. Отвечает только админ (по `adminTelegramIds`) в личном чате;
-// остальным — молчание, и команда никуда не идёт дальше. Ответ — простой
-// текст без `parse_mode`; в лог — уровень и имя ошибки, без telegramId и
-// текстов (ERR-07).
+// Админ-команда `/log_level <уровень>` — меняет уровень логирования на лету.
+// Класс разбирает готовый апдейт (диспетчер отдаёт ему апдейт после подмены
+// dev, автор — из него): `matches` — апдейт её команда, `answer` — ответ
+// админу. Не админу — тишина (`undefined`), команда дальше не идёт. Ответ —
+// простой текст; в лог — уровень, без telegramId и введённого текста (ERR-07).
+// Отправка ответа — порт диспетчера, здесь её нет.
 
 const ADMIN = 424_242_007;
 const OTHER = 1001;
 const GROUP = -100_123;
-const TOKEN = '123456:AAH-secret_token';
-const BOT_INFO: UserFromGetMe = {
-  id: 7_350_009_000,
-  is_bot: true,
-  first_name: 'Open School',
-  username: 'open_school_test_bot',
-  can_join_groups: true,
-  can_read_all_group_messages: false,
-  supports_inline_queries: false,
-  can_connect_to_business: false,
-  has_main_web_app: false,
-  has_topics_enabled: false,
-  allows_users_to_create_topics: false,
-};
 
 const USAGE =
   'Использование: /log_level <уровень>\n\nДоступные уровни: debug, info, warn, error, all';
@@ -59,174 +43,184 @@ class RecordingLogger implements Logger {
   setSourceLevel(): void {}
 }
 
-/** Бот grammy на подставном порту, обработчик установлен; всё, что дошло дальше, — в `reached`. */
-function rig() {
-  const api = new MemoryBotApi();
-  const logger = new RecordingLogger();
-  const reached: string[] = [];
-  const bot = new Bot<BotContext>('1:TEST', { botInfo: BOT_INFO });
-  const methods = api as unknown as Record<
-    string,
-    ((payload: unknown) => Promise<unknown>) | undefined
-  >;
-  bot.api.config.use((_prev, method, payload) => {
-    const call = methods[method];
-    if (typeof call !== 'function') throw new Error(`нет метода ${method}`);
-    return call.call(api, payload) as never;
-  });
-  new LogLevelCommand({ adminTelegramIds: [ADMIN], logger }).install(bot);
-  bot.use((ctx, next) => {
-    reached.push(ctx.message?.text ?? '');
-    return next();
-  });
-  const updates = new TestUpdates();
-  const handle = (update: unknown) => bot.handleUpdate(update as Update);
-  return { api, logger, reached, updates, handle };
-}
+const updates = new TestUpdates();
 
-/** Тексты ответов боту в чат `chat`. */
-const repliesTo = (api: MemoryBotApi, chat: number) =>
-  api.chat(chat).map((line) => line.text);
+const rig = () => {
+  const logger = new RecordingLogger();
+  const command = new LogLevelCommand({ adminTelegramIds: [ADMIN], logger });
+  return { logger, command };
+};
 
 /** Всё, что ушло в лог, одной строкой. */
 const logged = (logger: RecordingLogger) => JSON.stringify(logger.records);
 
-describe('LogLevelCommand: админ', () => {
-  test('без аргумента — инструкция, уровень не тронут', async () => {
-    const { api, logger, updates, handle } = rig();
+describe('LogLevelCommand.matches: чья команда', () => {
+  test.each([
+    '/log_level',
+    '/log_level debug',
+    '/log_level@open_school_test_bot info',
+    '/log_level    warn',
+  ])('«%s» в личном чате — команда', (text) => {
+    const { command } = rig();
 
-    await handle(updates.text(ADMIN, '/log_level'));
+    expect(command.matches(updates.text(ADMIN, text))).toBe(true);
+    expect(command.matches(updates.text(OTHER, text))).toBe(true);
+  });
 
-    expect(repliesTo(api, ADMIN)).toEqual([USAGE]);
+  test.each([
+    '/start',
+    'привет',
+    '/log_levels',
+    '/log_level_x debug',
+    'log_level debug',
+    '/loglevel debug',
+  ])('«%s» — не команда: идёт дальше', (text) => {
+    const { command } = rig();
+
+    expect(command.matches(updates.text(ADMIN, text))).toBe(false);
+  });
+
+  test('в группе — не команда, даже админа', () => {
+    const { command } = rig();
+
+    expect(
+      command.matches(updates.groupText(GROUP, ADMIN, '/log_level debug')),
+    ).toBe(false);
+  });
+
+  test('нажатие, участники группы, не апдейт — не команда, не бросает', () => {
+    const { command } = rig();
+    const others: unknown[] = [
+      updates.press(ADMIN, 'log_level', 1),
+      updates.joined(GROUP, ADMIN, ADMIN),
+      updates.joinRequest(GROUP, ADMIN),
+      null,
+      undefined,
+      'апдейт',
+      42,
+      {},
+    ];
+
+    expect(others.map((update) => command.matches(update))).toEqual(
+      others.map(() => false),
+    );
+  });
+});
+
+describe('LogLevelCommand.answer: админ', () => {
+  test('без аргумента — инструкция, уровень не тронут', () => {
+    const { command, logger } = rig();
+
+    expect(command.answer(updates.text(ADMIN, '/log_level'))).toBe(USAGE);
     expect(logger.levels).toEqual([]);
   });
 
-  test('с уровнем — уровень изменён, ответ «✅ Уровень логирования изменён на: debug»', async () => {
-    const { api, logger, updates, handle } = rig();
+  test('с уровнем — уровень изменён, ответ «✅ Уровень логирования изменён на: debug»', () => {
+    const { command, logger } = rig();
 
-    await handle(updates.text(ADMIN, '/log_level debug'));
+    const answer = command.answer(updates.text(ADMIN, '/log_level debug'));
 
     expect(logger.levels).toEqual([LogLevel.DEBUG]);
-    expect(repliesTo(api, ADMIN)).toEqual([
-      '✅ Уровень логирования изменён на: debug',
-    ]);
+    expect(answer).toBe('✅ Уровень логирования изменён на: debug');
   });
 
-  test('«all» — уровень debug; «WARN» — без учёта регистра', async () => {
-    const { logger, updates, handle } = rig();
+  test('«all» — уровень debug; «WARN» — без учёта регистра', () => {
+    const { command, logger } = rig();
 
-    await handle(updates.text(ADMIN, '/log_level all'));
-    await handle(updates.text(ADMIN, '/log_level WARN'));
+    command.answer(updates.text(ADMIN, '/log_level all'));
+    command.answer(updates.text(ADMIN, '/log_level WARN'));
 
     expect(logger.levels).toEqual([LogLevel.DEBUG, LogLevel.WARN]);
   });
 
-  test('/log_level@бот — как /log_level', async () => {
-    const { logger, updates, handle } = rig();
+  test('/log_level@бот — как /log_level', () => {
+    const { command, logger } = rig();
 
-    await handle(updates.text(ADMIN, '/log_level@open_school_test_bot info'));
+    command.answer(updates.text(ADMIN, '/log_level@open_school_test_bot info'));
 
     expect(logger.levels).toEqual([LogLevel.INFO]);
   });
 
-  test('неизвестный уровень — ответ со списком уровней, уровень не тронут', async () => {
-    const { api, logger, updates, handle } = rig();
+  test('неизвестный уровень — ответ со списком уровней, уровень не тронут', () => {
+    const { command, logger } = rig();
 
-    await handle(updates.text(ADMIN, '/log_level bogus'));
+    const answer = command.answer(updates.text(ADMIN, '/log_level bogus'));
 
-    expect(repliesTo(api, ADMIN)).toEqual([
+    expect(answer).toBe(
       'Неизвестный уровень: "bogus". Доступные: debug, info, warn, error, all',
-    ]);
+    );
     expect(logger.levels).toEqual([]);
   });
 
   test.each(['constructor', '__proto__', 'toString'])(
     'имя прототипа %s — неизвестный уровень, уровень не тронут',
-    async (name) => {
-      const { api, logger, updates, handle } = rig();
+    (name) => {
+      const { command, logger } = rig();
 
-      await handle(updates.text(ADMIN, `/log_level ${name}`));
+      const answer = command.answer(updates.text(ADMIN, `/log_level ${name}`));
 
-      expect(repliesTo(api, ADMIN)).toEqual([
+      expect(answer).toBe(
         `Неизвестный уровень: "${name}". Доступные: debug, info, warn, error, all`,
-      ]);
+      );
       expect(logger.levels).toEqual([]);
     },
   );
 
-  test('ответы — простой текст: ни parse_mode, ни сущностей', async () => {
-    const { api, updates, handle } = rig();
+  test('лог без данных: уровень есть, telegramId админа и введённого текста нет', () => {
+    const { command, logger } = rig();
 
-    await handle(updates.text(ADMIN, '/log_level'));
-    await handle(updates.text(ADMIN, '/log_level bogus'));
-    await handle(updates.text(ADMIN, '/log_level debug'));
-
-    const sent = api.journal.filter((call) => call.method === 'sendMessage');
-    expect(sent).toHaveLength(3);
-    for (const call of sent) {
-      expect(call.params).not.toHaveProperty('parse_mode');
-      expect(call.params).not.toHaveProperty('entities');
-    }
-  });
-
-  test('лог без данных: уровень есть, telegramId админа и введённого текста нет', async () => {
-    const { logger, updates, handle } = rig();
-
-    await handle(updates.text(ADMIN, '/log_level warn'));
-    await handle(updates.text(ADMIN, '/log_level bogus'));
+    command.answer(updates.text(ADMIN, '/log_level warn'));
+    command.answer(updates.text(ADMIN, '/log_level bogus'));
 
     const dump = logged(logger);
+    expect(dump).toContain('warn');
     expect(dump).not.toContain(String(ADMIN));
     expect(dump).not.toContain('bogus');
   });
 });
 
-describe('LogLevelCommand: не админ и не личный чат', () => {
-  test('не админ — тишина: ни ответа, ни смены уровня, команда не идёт дальше', async () => {
-    const { api, logger, reached, updates, handle } = rig();
+describe('LogLevelCommand.answer: не админ', () => {
+  test('тишина: ни ответа, ни смены уровня, ни следа в логе', () => {
+    const { command, logger } = rig();
 
-    await handle(updates.text(OTHER, '/log_level debug'));
-    await handle(updates.text(OTHER, '/log_level'));
+    expect(
+      command.answer(updates.text(OTHER, '/log_level debug')),
+    ).toBeUndefined();
+    expect(command.answer(updates.text(OTHER, '/log_level'))).toBeUndefined();
 
-    expect(api.journal).toEqual([]);
     expect(logger.levels).toEqual([]);
-    expect(reached).toEqual([]);
-    expect(logged(logger)).not.toContain(String(OTHER));
+    expect(logger.records).toEqual([]);
   });
 
-  test('админ в группе — игнор: ни ответа, ни смены уровня', async () => {
-    const { api, logger, updates, handle } = rig();
+  test('автор — from апдейта, а не чат: подменённый апдейт решает, кто админ', () => {
+    const { command, logger } = rig();
+    const text = updates.text(OTHER, '/log_level debug');
+    const asAdmin = {
+      ...text,
+      message: { ...text.message, from: { ...text.message.from, id: ADMIN } },
+    };
+    const asOther = {
+      ...updates.text(ADMIN, '/log_level debug'),
+    };
+    asOther.message = {
+      ...asOther.message,
+      from: { ...asOther.message.from, id: OTHER },
+    };
 
-    await handle(updates.groupText(GROUP, ADMIN, '/log_level debug'));
-
-    expect(api.journal).toEqual([]);
-    expect(logger.levels).toEqual([]);
-  });
-
-  test('прочие команды и текст идут дальше по цепочке', async () => {
-    const { api, reached, updates, handle } = rig();
-
-    await handle(updates.text(ADMIN, '/start'));
-    await handle(updates.text(ADMIN, 'привет'));
-    await handle(updates.text(ADMIN, '/log_levels'));
-
-    expect(reached).toEqual(['/start', 'привет', '/log_levels']);
-    expect(api.journal).toEqual([]);
-  });
-});
-
-describe('LogLevelCommand: сбой отправки', () => {
-  test('ответ не ушёл — не бросает, в лог имя ошибки без текста (адрес Bot API несёт токен)', async () => {
-    const { api, logger, updates, handle } = rig();
-    api.throwNext(
-      new TypeError(`https://api.telegram.org/bot${TOKEN}/sendMessage`),
+    expect(command.answer(asOther)).toBeUndefined();
+    expect(command.answer(asAdmin)).toBe(
+      '✅ Уровень логирования изменён на: debug',
     );
+    expect(logger.levels).toEqual([LogLevel.DEBUG]);
+  });
 
-    await handle(updates.text(ADMIN, '/log_level debug'));
+  test('список админов пуст — никто не отвечает', () => {
+    const logger = new RecordingLogger();
+    const command = new LogLevelCommand({ adminTelegramIds: [], logger });
 
-    const dump = logged(logger);
-    expect(dump).toContain('TypeError');
-    expect(dump).not.toContain(TOKEN);
-    expect(dump).not.toContain(String(ADMIN));
+    expect(
+      command.answer(updates.text(ADMIN, '/log_level debug')),
+    ).toBeUndefined();
+    expect(logger.levels).toEqual([]);
   });
 });

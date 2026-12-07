@@ -243,12 +243,6 @@ describe('TelegramGuests: группа сообщества', () => {
     expect(await found(ADDER)).toBeUndefined();
   });
 
-  test('личный чат при заданной группе — работает как раньше', async () => {
-    await guests().register(updates.text(NEWCOMER, 'привет'));
-
-    expect((await found(NEWCOMER))?.name).toBe('Тест');
-  });
-
   test('TELEGRAM_ID_TAKEN (гонка) — успех, записи об ошибке нет', async () => {
     await guests({
       code: UserErrors.TELEGRAM_ID_TAKEN.code,

@@ -15,13 +15,8 @@ import { TELEGRAM_ALLOWED_UPDATES, TelegramLinks } from 'dmg-ui/tg-bot';
 import { webhookCallback } from 'grammy';
 import type { DevPersonaPanel } from '../scripts/dev-persona';
 import { createBot } from './bot';
-import { TransitionBridge } from './bridge/transition-bridge';
 import { loadConfig, schoolListsOf } from './config';
-import { VisitorId } from './core/visitor-id';
-import { createUiApp } from './create-ui-app';
 import { BotCommandMenu } from './infra/bot-command-menu';
-import { BotTransport } from './infra/bot-transport';
-import { JsonBotSessionRepo } from './infra/json-bot-session-repo';
 import { LogLevelCommand } from './infra/log-level-command';
 import { CompositeLogger, FileLogger, TelegramLogger } from './infra/logger';
 import { StartGuard } from './infra/start-guard';
@@ -35,6 +30,7 @@ import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
 } from './ui/open-school-bot.const';
+import { UpdateDispatcher } from './ui/update-dispatcher';
 
 /** Потолок тела вебхука: апдейт Telegram много меньше. */
 const WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
@@ -72,8 +68,6 @@ try {
   // На проде или без тестового мира — файла нет, это ожидаемо
 }
 
-// Посетитель в следе вызова — HMAC от Telegram ID с ключом из токена (D-86).
-VisitorId.install(config.botToken);
 const bot = createBot(config.botToken);
 
 // Отсев повторов команд DMG (D-56) переживает рестарт: Telegram повторно
@@ -110,27 +104,7 @@ if (
     'SCHOOL_MENTOR_IDS / SCHOOL_ORGANIZER_IDS в production не действуют: списки школы — в коде сборки (school.ts); удали переменные из окружения',
   );
 }
-// Контроллер, выходы и диспетчер — над одними передачами: мост перехода.
-const bridge = new TransitionBridge();
-const uiBundle = await createUiApp(app, {
-  botAdminUuid: config.botAdminUuid,
-  schoolController: bridge.schoolController,
-  streamController: bridge.streamController,
-  courseController: bridge.courseController,
-  peerReviewController: bridge.peerReviewController,
-  learningController: bridge.learningController,
-  mentorController: bridge.mentorController,
-});
-
-// ══ BotTransport — единый слой Grammy ↔ UiApp (контракт «Диалог и Экран») ══
-// Сессии и shortId-мапа переживают рестарт (JsonBotSessionRepo, трек
-// bot-ui-session-persist): старые кнопки остаются нажимаемыми, диалоги
-// продолжаются. Запись — синхронно после каждого обработанного апдейта.
-const botSessionRepo = new JsonBotSessionRepo(
-  `${config.dbDir}/bot/sessions.json`,
-  `${config.dbDir}/bot/short-ids.json`,
-);
-// ══ Dev-режим: подмена личности на входе транспорта ══
+// ══ Dev-режим: подмена личности на входе диспетчера ══
 // «Театр одного актёра»: все роли фикстурного мира — один человек.
 // Логика — в scripts/dev-persona.ts (вне прод-пути): подключается
 // динамическим импортом и только при DEV_TELEGRAM_ID вне production.
@@ -152,13 +126,7 @@ if (config.devTelegramId && process.env.NODE_ENV !== 'production') {
   );
 }
 
-const transport = new BotTransport(
-  uiBundle.uiApp,
-  devPanel ? devPanel.wrapApi(bot.api) : bot.api,
-  botSessionRepo,
-);
-
-// ══ Новая половина бота (dmg-ui): сборка без приёма апдейтов ══
+// ══ Бот (dmg-ui): сборка без приёма апдейтов ══
 // Беседы и порт Bot API собираются при старте — ошибки сборки видны сразу.
 await new StartGuard(logger).run('bot.init', () => bot.init());
 // Меню команд: область «по умолчанию» снимается, список личных чатов — после сборки бота.
@@ -172,16 +140,13 @@ const openSchoolApi = new GrammyBotApi(bot.api);
 const openSchoolBot = new OpenSchoolBot({
   app,
   school: app.school,
-  api: bridge.botApi(
-    devPanel ? devPanel.wrapBotApi(openSchoolApi) : openSchoolApi,
-  ),
+  api: devPanel ? devPanel.wrapBotApi(openSchoolApi) : openSchoolApi,
   bot: bot.botInfo.id,
   store: new FileConversationStore(
     `${config.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`,
   ),
   logger,
   botAdminUuid: config.botAdminUuid,
-  exits: bridge.exits,
   // Имя бота — из `getMe` после `bot.init()`, не из конфига.
   links: {
     store: new FileLinkStore(`${config.dbDir}/${OPEN_SCHOOL_BOT_LINKS}`),
@@ -191,16 +156,8 @@ const openSchoolBot = new OpenSchoolBot({
 
 await openSchoolBot.publishMenu();
 
-// Персистентность: восстановление ДО запуска polling/webhook.
-// Битый файл — fail-fast (JsonFileRepoError): падение старта с явной
-// ошибкой, никаких молчаливых пересозданий.
-await transport.restore();
-
-// ══ Жизненный цикл: init → start ══
-// transport передаётся отдельным аргументом (ProactiveSender).
-uiBundle.uiApp.init(uiBundle.resolve, transport);
-uiBundle.uiApp.start(); // подписки стори на доменные события — раньше старта job'ов
-openSchoolBot.start(); // подписки уведомлений dmg-ui — там же
+// ══ Жизненный цикл ══
+openSchoolBot.start(); // подписки уведомлений dmg-ui — раньше старта job'ов
 
 // ══ Старт периодических заданий (Job) ══
 // Ошибка одиночного прогона логируется внутри планировщика, процесс не падает.
@@ -245,21 +202,22 @@ if (!adminSubject.isAdmin()) {
 }
 logger.info('main', 'Верификация бота пройдена: ADMIN подтверждён');
 
-// ══ Диспетчер апдейтов раньше маршрутов старого механизма (мост перехода) ══
-// Маршруты (личные чаты, события групп, catch) ставит сам мост; dev-режим:
-// перехват /persona и подмена автора — до транспорта.
-new LogLevelCommand({
-  adminTelegramIds: config.adminTelegramIds,
-  logger,
-}).install(bot);
-bridge.install(bot, {
-  legacy: transport,
-  openSchool: openSchoolBot,
+// ══ Приём апдейтов: единственный middleware бота ══
+// Порядок внутри очереди чата: dev (команды панели, подмена автора) →
+// `/log_level` → беседа.
+UpdateDispatcher.install(bot, {
+  bot: openSchoolBot,
   communityChat: String(app.school.communityGroup.id),
   studentChat: String(app.school.studentGroup.id),
+  reply: async (chat, text) => {
+    await bot.api.sendMessage(chat, text);
+  },
   logger,
-  routesLogger: logger,
-  ...(devPanel ? { devPanel } : {}),
+  admin: new LogLevelCommand({
+    adminTelegramIds: config.adminTelegramIds,
+    logger,
+  }),
+  ...(devPanel ? { dev: devPanel } : {}),
 });
 
 // ══ Запуск: polling или webhook ══
@@ -342,13 +300,11 @@ async function shutdown(signal: string): Promise<void> {
   logger.info('main', `Получен ${signal} — graceful shutdown`);
 
   try {
-    // 1. UI: отписка стори от доменных событий
-    uiBundle.uiApp.stop();
-    // 2. API: остановка периодических заданий
+    // 1. API: остановка периодических заданий
     app.stop();
-    // 3. Новая половина бота: отписка уведомлений, затем беседы
+    // 2. Бот: отписка уведомлений, затем беседы
     await openSchoolBot.close();
-    // 4. Транспорт бота
+    // 3. Транспорт бота
     if (config.botMode === 'webhook') {
       server?.stop(true);
     } else {

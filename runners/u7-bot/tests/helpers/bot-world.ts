@@ -1,4 +1,4 @@
-import { TEST_SCHOOL } from '@u7-scl/assembly';
+import { type Logger, LogLevel, TEST_SCHOOL } from '@u7-scl/assembly';
 import { MemoryLogger } from 'dmg-core/testing';
 import { TelegramLinks } from 'dmg-ui/tg-bot';
 import {
@@ -12,13 +12,8 @@ import {
   createDevPersonaPanel,
   type DevPersonaPanel,
 } from '../../scripts/dev-persona';
-import { TransitionBridge } from '../../src/bridge/transition-bridge';
 import type { BotContext } from '../../src/context';
-import type { U7BotUiApp } from '../../src/core/ui-app';
-import { createUiApp } from '../../src/create-ui-app';
-import { BotTransport } from '../../src/infra/bot-transport';
-import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import type { BotSession, DialogState } from '../../src/legacy-ui';
+import { LogLevelCommand } from '../../src/infra/log-level-command';
 import { FileConversationStore } from '../../src/ui/file-conversation-store';
 import { FileLinkStore } from '../../src/ui/file-link-store';
 import { GrammyBotApi } from '../../src/ui/grammy-bot-api';
@@ -27,6 +22,7 @@ import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
 } from '../../src/ui/open-school-bot.const';
+import { UpdateDispatcher } from '../../src/ui/update-dispatcher';
 import type { WorldDefinition } from '../worlds';
 import { createTestApp, type TestApp } from './test-app';
 
@@ -48,12 +44,29 @@ const BOT_INFO: UserFromGetMe = {
   allows_users_to_create_topics: false,
 };
 
+/** Лог мира: записи — как у `MemoryLogger`, уровень — запоминается и ничего не отсекает. */
+class WorldLogger extends MemoryLogger implements Logger {
+  private level = LogLevel.DEBUG;
+
+  setLogLevel(level: LogLevel): void {
+    this.level = level;
+  }
+
+  getLogLevel(): LogLevel {
+    return this.level;
+  }
+
+  setSourceLevel(): void {}
+}
+
 /** Что переживает перезапуск: приложение, Telegram (журнал и счётчики) и лог. */
 type WorldParts = {
   readonly app: TestApp;
   readonly api: MemoryBotApi;
   readonly updates: TestUpdates;
-  readonly logger: MemoryLogger;
+  readonly logger: WorldLogger;
+  /** Администраторы `/log_level`. */
+  readonly adminTelegramIds: readonly number[];
   /** dev-чат подмены личности; нет — без подмены. */
   readonly dev?: number;
 };
@@ -61,9 +74,7 @@ type WorldParts = {
 /** Собранный процесс бота: умирает при перезапуске. */
 type BotProcess = {
   readonly bot: Bot<BotContext>;
-  readonly transport: BotTransport;
   readonly openSchool: OpenSchoolBot;
-  readonly uiApp: U7BotUiApp;
 };
 
 /** `callback_data` кнопки `label` сообщения. */
@@ -153,10 +164,9 @@ export class BotPerson {
 }
 
 /**
- * Боевая сборка моста на grammy с подменённым транспортом: оба
- * механизма пишут в один `MemoryBotApi`, апдейт — `bot.handleUpdate`.
- * Сессии старого — `JsonBotSessionRepo`, беседы — файлы, всё в `dbDir` мира.
- * Перезапуск — пересборка процесса на тех же файлах и том же Telegram.
+ * Боевая сборка бота на grammy с подменённым транспортом: беседы пишут в
+ * `MemoryBotApi`, апдейт — `bot.handleUpdate`, приём — `UpdateDispatcher`.
+ * Беседы и ссылки — файлы в `dbDir` мира. Перезапуск — пересборка процесса на тех же файлах и том же Telegram.
  */
 export class BotWorld {
   private constructor(
@@ -173,6 +183,7 @@ export class BotWorld {
     tag: string,
     options: {
       readonly dev?: number;
+      readonly adminTelegramIds?: readonly number[];
       readonly world?: string | WorldDefinition;
       readonly clock?: { readonly startAt?: number | Date };
     } = {},
@@ -186,7 +197,8 @@ export class BotWorld {
             }),
       api: new MemoryBotApi(),
       updates: new TestUpdates(),
-      logger: new MemoryLogger(),
+      logger: new WorldLogger(),
+      adminTelegramIds: options.adminTelegramIds ?? [],
       ...(options.dev !== undefined ? { dev: options.dev } : {}),
     };
     return new BotWorld(parts, await BotWorld.start(parts));
@@ -223,11 +235,6 @@ export class BotWorld {
     return new BotPerson(this, chat);
   }
 
-  /** Диалог старой сессии человека. */
-  dialogOf(tgId: number): Readonly<DialogState> | undefined {
-    return this.running.transport.dialogOf(tgId);
-  }
-
   /** Текст последнего ответа на нажатие. */
   lastAnswer(): string | undefined {
     const call = this.api.journal.findLast(
@@ -249,42 +256,6 @@ export class BotWorld {
     await this.running.openSchool.settled();
   }
 
-  /**
-   * Экран старого механизма из прошлой жизни бота: сообщение с одной кнопкой
-   * (код со штампом `seq`) и сессия с этим экраном в файле. Виден после перезапуска.
-   */
-  async plantLegacyScreen(
-    tgId: number,
-    dialog: { readonly path: string; readonly seq: number },
-    button: { readonly text: string; readonly code: string },
-  ): Promise<{ readonly line: BotChatLine; readonly data: string }> {
-    const data = `${button.code}:~${dialog.seq.toString(36)}`;
-    const text = 'Экран прошлой жизни бота';
-    await this.api.sendMessage({
-      chat_id: tgId,
-      text,
-      reply_markup: {
-        inline_keyboard: [[{ text: button.text, callback_data: data }]],
-      },
-    });
-    const line = this.person(tgId).last();
-    await this.saveSession(tgId, {
-      dialog: { path: dialog.path, seq: dialog.seq },
-      screen: {
-        messageId: line.message_id,
-        ownerSeq: dialog.seq,
-        text,
-        keyboard: { rows: [[button]], isMultiple: false },
-      },
-    });
-    return { line, data };
-  }
-
-  /** Запись сессии старого механизма в файл; видна после перезапуска. */
-  async saveSession(tgId: number, session: BotSession): Promise<void> {
-    await BotWorld.sessions(this.parts).save(tgId, session);
-  }
-
   /** Перезапуск процесса: те же файлы, тот же Telegram. */
   async restart(): Promise<BotWorld> {
     await this.stop();
@@ -297,54 +268,26 @@ export class BotWorld {
   }
 
   private async stop(): Promise<void> {
-    this.running.uiApp.stop();
     await this.running.openSchool.close();
   }
 
-  private static sessions(parts: WorldParts): JsonBotSessionRepo {
-    const dir = `${parts.app.fixtures.dbDir}/bot`;
-    return new JsonBotSessionRepo(
-      `${dir}/sessions.json`,
-      `${dir}/short-ids.json`,
-    );
-  }
-
-  /** Сборка процесса в порядке боевой: мост, uiApp, транспорт, беседы, диспетчер, маршруты. */
+  /** Сборка процесса в порядке боевой: беседы, затем диспетчер апдейтов. */
   private static async start(parts: WorldParts): Promise<BotProcess> {
     const { app, api, logger } = parts;
     const bot = BotWorld.bot(api);
     const panel: DevPersonaPanel | undefined =
       parts.dev === undefined ? undefined : createDevPersonaPanel(parts.dev);
-    const bridge = new TransitionBridge();
-    const bundle = await createUiApp(
-      { ...app, school: TEST_SCHOOL },
-      {
-        botAdminUuid: BOT_ADMIN_UUID,
-        schoolController: bridge.schoolController,
-        streamController: bridge.streamController,
-        courseController: bridge.courseController,
-        peerReviewController: bridge.peerReviewController,
-        learningController: bridge.learningController,
-        mentorController: bridge.mentorController,
-      },
-    );
-    const transport = new BotTransport(
-      bundle.uiApp,
-      panel ? panel.wrapApi(bot.api) : bot.api,
-      BotWorld.sessions(parts),
-    );
     const grammyApi = new GrammyBotApi(bot.api);
     const openSchool = new OpenSchoolBot({
       app,
       school: TEST_SCHOOL,
-      api: bridge.botApi(panel ? panel.wrapBotApi(grammyApi) : grammyApi),
+      api: panel ? panel.wrapBotApi(grammyApi) : grammyApi,
       bot: BOT_INFO.id,
       store: new FileConversationStore(
         `${app.fixtures.dbDir}/${OPEN_SCHOOL_BOT_CONVERSATIONS}`,
       ),
       logger,
       botAdminUuid: BOT_ADMIN_UUID,
-      exits: bridge.exits,
       links: {
         store: new FileLinkStore(
           `${app.fixtures.dbDir}/${OPEN_SCHOOL_BOT_LINKS}`,
@@ -352,19 +295,22 @@ export class BotWorld {
         url: TelegramLinks.url(BOT_INFO.username),
       },
     });
-    await transport.restore();
-    bundle.uiApp.init(bundle.resolve, transport);
-    bundle.uiApp.start();
     openSchool.start();
-    bridge.install(bot, {
-      legacy: transport,
-      openSchool,
+    UpdateDispatcher.install(bot, {
+      bot: openSchool,
       communityChat: String(TEST_SCHOOL.communityGroup.id),
       studentChat: String(TEST_SCHOOL.studentGroup.id),
+      reply: async (chat, text) => {
+        await bot.api.sendMessage(chat, text);
+      },
       logger,
-      ...(panel ? { devPanel: panel } : {}),
+      admin: new LogLevelCommand({
+        adminTelegramIds: parts.adminTelegramIds,
+        logger,
+      }),
+      ...(panel ? { dev: panel } : {}),
     });
-    return { bot, transport, openSchool, uiApp: bundle.uiApp };
+    return { bot, openSchool };
   }
 
   /** Бот grammy, чей транспорт — `MemoryBotApi`: `api` и `api.raw` идут через тот же преобразователь. */

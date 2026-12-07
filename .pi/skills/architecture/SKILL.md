@@ -13,7 +13,6 @@ description: ЗАГРУЖАТЬ ПЕРВЫМ при создании или ре
 |---|---|---|
 | Модуль домена или прикладного слоя (существующий или новый) | **DMG** | скил `dmg-architecture`, затем §2 |
 | UI на `dmg-ui`: описание, код, канал фронт-модуля, оболочка раннера, мост | **UI** | скил `dmg-ui`; фронт проекта — `conductor/architecture/frontend.md`; новый фронт-модуль — `conductor/architecture/naming.md`, «Фронт» |
-| Старый механизм бота (`runners/u7-bot/src/legacy-ui`) — до перехода контроллера | **UI (старый)** | `conductor/architecture/ui/bot-architecture.md`; новые экраны здесь не пишутся |
 
 ## 2. Привязка к монорепо
 

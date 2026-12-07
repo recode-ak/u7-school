@@ -136,7 +136,6 @@ async function writeWorldFiles(
   await mkdir(path.join(targetDir, 'peer-review'), { recursive: true });
   await mkdir(path.join(targetDir, 'wish'), { recursive: true });
   await mkdir(path.join(targetDir, 'questionnaires'), { recursive: true });
-  await mkdir(path.join(targetDir, 'bot'), { recursive: true });
 
   const paths = getPathsForDbDir(targetDir);
 
@@ -205,17 +204,6 @@ async function writeWorldFiles(
   await writeFile(
     path.join(targetDir, 'questionnaires', 'questionnaires.json'),
     JSON.stringify(state.questionnaires ?? [], null, 2),
-    'utf-8',
-  );
-
-  await writeFile(
-    path.join(targetDir, 'bot', 'sessions.json'),
-    JSON.stringify(state.botSessions ?? [], null, 2),
-    'utf-8',
-  );
-  await writeFile(
-    path.join(targetDir, 'bot', 'short-ids.json'),
-    JSON.stringify(state.shortIds ?? [], null, 2),
     'utf-8',
   );
 

@@ -6,11 +6,11 @@ import {
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BotPerson, BotWorld } from '../helpers/bot-world';
 
-// Мастер «Новый поток» и правка потока на карточке, сквозь мост: «🛠️ Менторинг → ➕ Создать
+// Мастер «Новый поток» и правка потока на карточке: «🛠️ Менторинг → ➕ Создать
 // поток» → выбор модуля → форма из четырёх шагов → карточка. Экраны, поля и
-// вызовы UC проверены в `frontend/streams`; здесь — путь человека через два
-// механизма: отказ на поле даты, отказ UC администратору вне списка школы,
-// кнопка старого сообщения, «Ничего не изменилось» и конфликт версии формы.
+// вызовы UC проверены в `frontend/streams`; здесь — путь человека: отказ на
+// поле даты, отказ UC администратору вне списка школы, «Ничего не изменилось»
+// и конфликт версии формы.
 // Даты — только далёкого будущего (2099) и заведомо прошлого (2000): часы
 // мира настоящие; время вводится по зоне школы (UTC+5). Номер потока: первый
 // шаг предлагает «<модуль> - <номер школы>»; основание тестовой школы 9,
@@ -184,7 +184,7 @@ describe('E2E: мастер «Новый поток»', () => {
     expect(mentor.last().text).toContain(PICK_TEXT);
   });
 
-  test('«📋 Мои потоки» с формы — экран «Мои потоки» беседы: потоки ментора и «➕ Создать поток», не список старого механизма', async () => {
+  test('«📋 Мои потоки» с формы — экран «Мои потоки» беседы: потоки ментора и «➕ Создать поток»', async () => {
     await toForm(mentor);
 
     await mentor.press(MY_STREAMS);
@@ -193,44 +193,29 @@ describe('E2E: мастер «Новый поток»', () => {
     expect(labelsOfLast(mentor)).toEqual(
       expect.arrayContaining([PLAIN_ROW, CREATE_BUTTON]),
     );
-    expect(world.dialogOf(MENTOR_TG)?.path).not.toBe('mentor/my-streams');
-  });
-
-  test('кнопка «➕ Создать поток» из старого сообщения (mentor:create-stream:start) открывает мастер', async () => {
-    const planted = await world.plantLegacyScreen(
-      MENTOR_TG,
-      { path: 'mentor/submenu', seq: 4 },
-      { text: 'Кнопка из прошлого', code: 'mentor:create-stream:start' },
-    );
-    const restarted = await world.restart();
-    const person = restarted.person(MENTOR_TG);
-
-    await person.tap(planted.data, planted.line.message_id);
-
-    expect(person.last().text).toContain(PICK_TEXT);
-    world = restarted;
   });
 
   // Двери «➕ Создать поток» у админа нет (право создания — только у ментора
-  // школы), но кнопка прежнего сообщения ведёт в мастер: защита — политика UC.
-  test('админ вне списка школы по старой кнопке mentor:create-stream:start проходит мастер и получает отказ UC на отправке', async () => {
-    const planted = await world.plantLegacyScreen(
-      ADMIN_TG,
-      { path: 'mentor/submenu', seq: 4 },
-      { text: 'Кнопка из прошлого', code: 'mentor:create-stream:start' },
-    );
-    const restarted = await world.restart();
-    const admin = restarted.person(ADMIN_TG);
-    await admin.tap(planted.data, planted.line.message_id);
+  // школы), но ссылка на экран выбора модуля открывает мастер и ему: защита —
+  // политика UC.
+  test('админ вне списка школы по ссылке на мастер проходит его и получает отказ UC на отправке', async () => {
+    await mentor.say('/start');
+    await mentor.press(MENTORING);
+    await mentor.press(CREATE_BUTTON);
+    await mentor.say('/link');
+    const raw = mentor.last().text.split('start=')[1] ?? '';
+    const code = raw.replaceAll('\\', '').split(/\s/)[0] ?? '';
+    const admin = world.person(ADMIN_TG);
+    await admin.say(`/start ${code}`);
+    expect(admin.last().text).toContain(PICK_TEXT);
     await admin.press(MODULE_TITLE);
     await fill(admin, '01.01.2099 19:00');
 
     await admin.press(SEND);
 
-    const shown = [admin.last().text, restarted.lastAnswer() ?? ''].join('\n');
+    const shown = [admin.last().text, world.lastAnswer() ?? ''].join('\n');
     expect(shown).toContain(ADMIN_REFUSAL);
     expect(admin.last().text).not.toContain('📋 «');
-    world = restarted;
   });
 });
 

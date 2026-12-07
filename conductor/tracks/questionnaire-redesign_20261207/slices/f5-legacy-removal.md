@@ -278,3 +278,29 @@
 3. **Исполнители.** Шаг 0 — flash (`scripts/pi-role.ts migrator`). Шаг 1 — `dmg-test-designer` Sonnet `high`. Шаг 2 — `dmg-ui-author` Sonnet. Шаг 3 — flash (`migrator`) по таблицам брифа; два красных круга по одной причине — Sonnet. `dmg-data-keeper` — flash, `dmg-security-auditor` — Sonnet, ревью — Opus `high`.
 4. **Р-8** задаётся сразу после приёмки (без таймаута), чтобы ответ шёл параллельно работе; расклад — `ls -l` на сервере, без чтения содержимого.
 5. **Критерий плана «Удаление»** заменяется п. 2–4 «Критериев приёмки» брифа (расширенный grep, сканер остаётся).
+
+## Отчёты
+
+### Бриф — `dmg-tech-lead` (Sonnet `high`, 2026-12-07)
+
+426 тыс. токенов, 119 вызовов, 19 мин. Главное — в «Расхождениях» и «Решениях брифа» выше. Сомнения: сканер сужается (принято); два мира тестов `UiChatWorld` и `BotWorld` — слияние хвостом Ф7 (кандидат T-DEBT); `shared/markdown.ts` с мёртвым `MdText` — сузить до `safeConvert` хвостом Ф7.
+
+### Шаг 0 — flash (`migrator`, 2026-12-07)
+
+$0.02, 21 ход, hitRate 96 %. 41 файл, 1816 тестов раннера до и после. `U7BotActor` нашёлся ещё в трёх файлах (`update-replay.e2e`, `waiting-input.story.ts`, `test-bot-transport.ts`) — заменён там же; расхождение 8 перечисляло не все. Коммит `f79c0e9`.
+
+### Шаг 1 — `dmg-test-designer` (Sonnet `high`, 2026-12-07)
+
+473 тыс. токенов, 165 вызовов, 25 мин. Раннер и скрипты: 1945 pass / 66 fail + 4 файла без модуля (`update-keys`, `update-dispatcher`, `stale-buttons`, `chat-queues`) — все по существу. Новое: `src/ui/{stale-buttons,update-dispatcher,update-keys}.test.ts`, `chat-queues.test.ts` (`git mv`), e2e `stale-buttons` (21), `dev-persona` (15, H8), `community-groups` (9), `entry` (из `entry-bridge`, 27), `tests/snapshot-wish-compat.test.ts`; переписаны `log-level-command.test.ts` (`matches/answer`), `dev-persona.test.ts` (`command`); `ui-chat-world.ts` получил `receive(update)` (вне перечня брифа — нужно для e2e заглушки). Удалены e2e `learning-bridge`, `mentor-bridge`, `streams-bridge`; `courses-bridge` → `courses`, `peer-review-bridge` → `peer-review-write`; таблица «что защищал → где покрыто» — перенос в `summary.md` при коммите.
+
+Контракты для шага 2 (выбор автора тестов, принят): `UpdateKeys.chat/isPrivate`; `StaleButtons({ api, logger }).intercept(update)` (не старая кнопка — тот же объект); `UpdateDispatcher(spec).receive`, `static install(bot, spec)`, `UpdateDispatcherSpec` с портами `dev?: { command, substitute }`, `admin?: { matches, answer }`; `LogLevelCommand.matches(update)`, `.answer(update)`; `DevPersonaPanel.command(update)`; `BotWorld.create(tag, { dev?, adminTelegramIds? })`.
+
+Сомнения → оркестратор: (1) действие `want` экрана желания модуля (`module-wish.screen.ts`) без живой двери в чате — хвост Ф7; (2) снимок `courseWish` до Ф4 с `pending` без открытой анкеты — «Продолжи её…» без кнопки, тупик для человека — `dmg-data-keeper` шага 5; (3) тест «кнопки уведомлений `learning`» шёл через старый код — удалён по правилу отбора, логика `want` — `module-wish.scode.test`.
+
+### Шаг 2 — `dmg-ui-author` (Sonnet, 2026-12-07)
+
+139 тыс. токенов, 29 вызовов, 4 мин. Новое `src/ui/{update-keys,update-keys.const,stale-buttons,stale-buttons.types,update-dispatcher,update-dispatcher.types}.ts`, `chat-queues.ts` (`git mv`); `OpenSchoolBot.receive` — заглушка → гость → приём, без `enter`/`open`/`exits`; `LogLevelCommand.matches/answer` (без `install`); `DevPersonaPanel.command`; `main.ts` и `BotWorld` — через `UpdateDispatcher.install`; `UiChatPerson.last()` (по просьбе оркестратора: e2e заглушки его звали). Раннер и скрипты: 2076 pass / 11 fail (мост `transition-bridge-story` — 10, `arch-check` — погашенный C-DEBT-58); граф 593/997. Вне брифа: вход `/start` заглушки с `message_id: 0`, `date: 0` (данные нажатия в апдейт не идут). Сомнение `noStaticOnlyClass` у `UpdateKeys` → объект-константа по образцу `backend/stream/src/enrollment-attempt/enrollment-attempt-id.ts` (поручено шагу 3).
+
+### Шаг 4 — оркестратор (2026-12-07)
+
+Закрыты C-DEBT-41, -45, -57, -58, -70, T-DEBT-17, -19; C-DEBT-60 — Место `infra/**` и `assembly/src/**` (10 файлов), без триггера по C-DEBT-58; C-DEBT-62 — без места старого механизма; T-DEBT-15 — без `bot-transport.test.ts`, триггер сработал (разбор — Ф7). Ссылки на закрытые ID сняты из `layout.md`, `decisions.md`, `frontend.md`, `ui/controller-to-dmg-ui.md`, `roadmap/{controllers-transition,docs-from-graph,ui-screen-logic,discussion,metrics/metrics-system}.md`; полная правка этих документов — Ф7. `frontend.md` § 4 — «Приём апдейтов» вместо «Старый механизм и мост». `.agents-core/common.md` (зона `dmg-ui-author`) → `agents:sync`; скил `architecture` — без строки «UI (старый)».

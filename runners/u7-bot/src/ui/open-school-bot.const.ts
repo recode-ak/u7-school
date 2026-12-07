@@ -55,6 +55,9 @@ export const TELEGRAM_GUEST_DEFAULT_NAME = 'друг';
 const STALE_BUTTON =
   'Эта кнопка устарела. Наберите /start — откроется главное меню.';
 
+/** Ответ на нажатие кнопки прежнего механизма; следом приходит главное меню. */
+export const OPEN_SCHOOL_BOT_STALE_ANSWER = 'Кнопка устарела.';
+
 /** Тексты беседы, которые приложение заменяет (D-UI-92 пакета). */
 export const OPEN_SCHOOL_BOT_TEXTS: ConversationTextOverrides = {
   closed: STALE_BUTTON,

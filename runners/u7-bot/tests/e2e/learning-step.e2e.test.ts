@@ -48,7 +48,7 @@ async function pressMatching(
   await person.press(label);
 }
 
-describe('E2E: прохождение шага на мосте', () => {
+describe('E2E: прохождение шага', () => {
   let world: BotWorld;
 
   beforeEach(async () => {

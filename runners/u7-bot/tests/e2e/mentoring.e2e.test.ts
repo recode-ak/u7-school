@@ -8,7 +8,7 @@ import type { BotChatLine } from 'dmg-ui/tg-bot/testing';
 import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { waitUntil } from '../helpers/wait-until';
 
-// Менторинг на `dmg-ui` сквозь мост: «Мои потоки» ментора → поток → «👥 Студенты»
+// Менторинг на `dmg-ui`: «Мои потоки» ментора → поток → «👥 Студенты»
 // (карточка студента, «След. ▶️» к следующему) → «🎯 Итог»; итог и его смена —
 // с подтверждением и сообщением студенту, после них карточка следующего
 // студента; снятие — по решению ментора, с подтверждением и сообщением;
@@ -107,19 +107,13 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
     await openStudent(person, name);
   };
 
-  /** Кнопка карточки потока из прошлого сообщения старого механизма: потока человек не ведёт. */
-  const toStudentsByOldButton = async (tg: number, name: string) => {
-    const planted = await world.plantLegacyScreen(
-      tg,
-      { path: 'mentor/my-streams', seq: 4 },
-      {
-        text: 'Кнопка из прошлого',
-        code: `stream:view-stream:view:${STREAM_ID}`,
-      },
-    );
-    world = await world.restart();
+  /** Карточка студента `name` потока 2 по публичному каталогу: школа → потоки → поток → «Студенты»; потока человек не ведёт. */
+  const toStudentsFromCatalog = async (tg: number, name: string) => {
     const person = world.person(tg);
-    await person.tap(planted.data, planted.line.message_id);
+    await person.say('/start');
+    await person.press('🏫 Школа');
+    await person.press('📚 Потоки');
+    await person.press(ACTIVE_ROW);
     await person.press(STUDENTS);
     await openStudent(person, name);
     return person;
@@ -228,7 +222,7 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
   });
 
   test('администратор вне списка школы: те же действия на чужом потоке', async () => {
-    const admin = await toStudentsByOldButton(ADMIN_TG, 'Андрей');
+    const admin = await toStudentsFromCatalog(ADMIN_TG, 'Андрей');
 
     await admin.press(OUTCOME);
 
@@ -243,7 +237,7 @@ describe('E2E: менторинг — «Мои потоки», итог, сня�
   ])(
     '%s: на карточке студента «Итога» нет, а «История шагов» есть',
     async (_, tg) => {
-      const person = await toStudentsByOldButton(tg, 'Андрей');
+      const person = await toStudentsFromCatalog(tg, 'Андрей');
 
       expect(labelsOfLast(person)).not.toContain(OUTCOME);
       expect(labelsOfLast(person)).toContain(HISTORY);

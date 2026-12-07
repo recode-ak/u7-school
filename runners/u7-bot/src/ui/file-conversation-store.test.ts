@@ -112,7 +112,7 @@ describe('FileConversationStore', () => {
           label: '↩️ Главное меню',
         },
       ],
-      seen: ['270309090', 'bridge:270309092'],
+      seen: ['270309090', '270309092'],
       screen: {
         serial: 1,
         instance: {

@@ -48,6 +48,10 @@
 | Ф4 | данные | `dmg-data-keeper`, Sonnet | 69 тыс. токенов, 20 вызовов, 1 мин; миграция не нужна, бэкап до выкатки (откат на старый код не читает новые записи) |
 | Ф4 | ревью | `dmg-reviewer`, Opus | 198 тыс. токенов, 47 вызовов, 4 мин; блокеров нет; 1 major (дубль e2e), 9 minor — один круг правок (test-designer + ui-author) |
 | Ф5 | бриф | `dmg-tech-lead`, Sonnet `high` | 426 тыс. токенов, 119 вызовов, 19 мин; принят без доработки; долг закрывается в Ф5, сканер сужается, DEBT-UI-45 — в Ф7 |
+| Ф5 | шаг 0, переименование мира | flash (`migrator`) | $0.02, 21 ход; 41 файл, тесты без изменений |
+| Ф5 | red | `dmg-test-designer`, Sonnet `high` | 473 тыс. токенов, 165 вызовов, 25 мин; 66 красных + 4 модуля по существу; `UiChatPerson.last` забыт — добавил автор оболочки |
+| Ф5 | оболочка | `dmg-ui-author`, Sonnet | 139 тыс. токенов, 29 вызовов, 4 мин; red зелёные с первого раза |
+| Ф5 | удаление | flash (`migrator`) | $0.11, 73 хода, 8 мин; ≈100 файлов; `check` зелёный с первого раза; `markdown-validator` оставлен — оракул тестов `safeConvert` |
 
 ## Удалённые тесты (TST-08)
 
@@ -70,6 +74,12 @@
 | Ф4 | e2e `ui-errors` P8-33/34/35 | отказ UC через старые маршруты — `legacy-ui/bot/bot-ui-story.test.ts` (`validation`, `internal`, `conflict`) |
 | Ф4 | `legacy-exits.test.ts` — «желание → questionnaire», «данные не по схеме»; `update-routes.test.ts` — диалоги анкеты | приёмник выхода удалён (`LEGACY_EXIT_CODES` пуст); чужой выход старых снимков — «чужой экран или неизвестный выход»; команды — «беседе при любом диалоге» |
 | Ф4 | ревью: e2e `wish-questionnaire` «старая кнопка прошлого вопроса», `json-repo.test.ts` — первый тест Р-9 | повтор нажатия — `open-school-bot-questionnaire.test.ts` («повтор нажатия на прошлый вопрос не пишет второй ответ»); чтение старой записи — слито со вторым тестом Р-9 (чтение → `answer` → файл без ключей) |
+| Ф5 | `src/legacy-ui/**` (146), `src/core/**` (56), `create-ui-app.test.ts` (11) | старый механизм, `U7BotUiApp`, `/help`/`/cancel` и коды `app:*`, сборка контроллеров → механизма нет; команды — e2e `entry` на `BotWorld` и `conversation-help` пакета; `VisitorId` — читателя нет |
+| Ф5 | `src/bridge/**` (≈300, кроме переехавших `chat-queues` и кейсов `chat`/`isPrivate` → `update-keys.test.ts`) | «чей апдейт», передачи, якорь `hold`, таблицы «старый код → экран», выходы в старый механизм → отменено Р-4: любой старый код — заглушка (`stale-buttons.e2e`, представитель на контроллер, включая подтверждающие коды); порядок чата, группы, dev — `update-dispatcher.test.ts`; роли групп — `community-groups.e2e`, `open-school-bot-community.test.ts` |
+| Ф5 | `infra/bot-transport{,-persist}.test.ts` (113), `json-bot-session-repo`, `json-file-repo`, `short-id` (46), `tests/helpers/screen.test.ts` (4) | сессии, штампы, shortId, рендер `DialogResponse`, хранилище `data/bot` → формат не читается (Р-8); очередь чата — `chat-queues.test.ts` |
+| Ф5 | e2e `ui-errors` (4), `update-replay` (3) | экран ошибки старого механизма → `observer` `dmg-ui`; повтор апдейта → `SeenIds` беседы (`entry`: повтор `update_id`); «UC не исполнен повторно после падения» — пункт аудитора |
+| Ф5 | e2e `learning-bridge` (13), `mentor-bridge` (10), `streams-bridge` (37); из `courses`, `peer-review-write`, `entry`, `stream-lifecycle`, `streams-create`, `streams-enroll`, `streams-inactivity` — тесты старых кодов и сессий (≈30) | старые коды → заглушка; `/link` хаба — `study-hub`; тумблеры каталога — `streams-catalog`; запись и слово — `streams-enroll`; права на студента — `mentoring` через каталог; «текст при старой сессии» и `/cancel` без экрана — `entry`; `want` модуля — `module-wish.scode.test` |
+| Ф5 | `open-school-bot-story.test.ts` — `enter` (2); `telegram-guests.community.test.ts` — «личный чат при заданной группе»; `ui-code-scanner.test.ts` — «прежний UI раннера» | `enter` снят; повтор — `entry`, `stale-buttons.e2e`; дубль `telegram-guests.test.ts` (T-DEBT-19); запрет пути `legacy-ui` — правило Ф6 |
 
 ## Решения оркестратора (очевидные)
 
@@ -92,6 +102,9 @@
 | Выкатка: `bun run backup` до выкатки обязателен — откат на код до Ф4 не читает переписанные записи `data/questionnaires`; перед выкаткой — счёт `pending`-желаний без `in_progress`-анкеты (с разрешения) | Ф4, `dmg-data-keeper` | Ф7, `release-check.md` и чек-лист выкатки |
 | Руководства `conductor/architecture/ui/{bot-ui-story,bot-test,bot-controller,bot-architecture}.md` ссылаются на удалённые `controllers/` как на образец | бриф Ф4 | Ф5/Ф7 — со старым механизмом |
 | Комментарии мёртвого пути: `bridge/legacy-exits.ts:5-9` (передача в старое и разбор данных выхода при пустой карте), `tests/helpers/waiting-input.story.ts:23`, `test-bot-transport.ts:230` («живая анкета», `questionnaire:start`) | ревью Ф4 | Ф5 — удаляются с мостом |
+| `shared/markdown.ts` с мёртвыми `md`, `mdRaw`, `MdText`; `markdown-validator.ts` — только оракул тестов `safeConvert` (читатель — `scripts/distribute-lesson.ts`) | бриф и удаление Ф5 | Ф7: сузить до `safeConvert` и перенести к потребителю или долг |
+| Два мира тестов бота — `UiChatWorld` (без grammy) и `BotWorld` (grammy) — дублируют сборку; теги миров `*-bridge` в `peer-review-notifications`, `wish-notifications` | бриф и удаление Ф5 | Ф7: слить или T-DEBT; теги — мелкая правка |
+| Действие `want` экрана желания модуля (`module-wish.screen.ts`) без живой двери в чате: экран достижим только из приглашения, где `want` недоступно | red Ф5 | Ф7: решить — убрать действие или дать дверь |
 | Карточка курса не перечитывается по `WishEvents.abandoned`/`confirmed`: после «Я передумал» или итога анкеты возможна устаревшая «Моё желание», пока не пришла реакция (безвредно, экран желания перечитывает сам); текст `pending` «Продолжи её…» при скрытой кнопке в том же окне | ревью Ф4, «Сомнение» | Ф7 — решить: `refresh` карточки по событиям желания (одна строка Def) или принять |
 
 ## Решения без ответа

@@ -1,8 +1,7 @@
 /**
- * Код UI сверх слоёв фронта: канал бота `runners/<r>/src/ui` не импортирует
- * прежний UI (`src/legacy-ui/`, D-OS-5) и не выходит за свой каталог (тесту
- * канала открыт `runners/<r>/tests/`, D-OS-7); в канале, описании и пакетах
- * фронта — запреты текста прежнего UI (D-OS-7). Исполняет `arch:check`.
+ * Код UI сверх слоёв фронта: канал бота `runners/<r>/src/ui` не выходит за
+ * свой каталог (тесту канала открыт `runners/<r>/tests/`, D-OS-7); в канале,
+ * описании и пакетах фронта — запреты текста (D-OS-7). Исполняет `arch:check`.
  * @see ./ui-code-scanner.test.ts
  */
 
@@ -31,21 +30,19 @@ export const TEST_FILE = /\.test(-kit)?\.ts$/;
 const runnerOf = (channel: string): string =>
   `${channel.split('/', 2).join('/')}/`;
 
-/** Прежний UI любого раннера (D-OS-5). */
-const LEGACY_UI_DIR = /^runners\/[^/]+\/src\/legacy-ui\//;
-
 /** Запрет строки текста: шаблон и пояснение «что — почему». */
 type TextBan = { readonly pattern: RegExp; readonly reason: string };
 
 const TEXT_BANS: readonly TextBan[] = [
   {
     pattern: /\bMdText\b/,
-    reason: 'MdText — разметка прежнего UI; текст строит TextBuilder',
+    reason:
+      'MdText — своя разметка вместо TextBuilder; текст строит TextBuilder',
   },
   {
     pattern: /\binit\(resolve\b/,
     reason:
-      'init(resolve) — зависимости прежнего UI; данные идут в конструктор',
+      'init(resolve) — зависимости через резолвер; данные идут в конструктор',
   },
   {
     pattern:
@@ -55,7 +52,7 @@ const TEXT_BANS: readonly TextBan[] = [
   {
     pattern: /\bAsyncLocalStorage\b/,
     reason:
-      'AsyncLocalStorage — скрытое состояние вызова старого механизма бота (D-76); контекст идёт параметром',
+      'AsyncLocalStorage — скрытое состояние вызова (D-76); контекст идёт параметром',
   },
 ];
 
@@ -84,8 +81,7 @@ export class UiCodeScanner {
   }
 
   /**
-   * Канал `channel` (`runners/<r>/src/ui/`) не импортирует прежний UI
-   * (`src/legacy-ui/` любого раннера, D-OS-5) и не выходит за свой каталог —
+   * Канал `channel` (`runners/<r>/src/ui/`) не выходит за свой каталог —
    * относительным путём или по имени пакета раннера (`<имя>/src/…`
    * разрешается через ссылку workspace): беседа и представления — `dmg-ui`.
    * Исключение — тест канала: относительный путь в `runners/<r>/tests/` не
@@ -101,9 +97,6 @@ export class UiCodeScanner {
         (spec.startsWith('.') ? UiCodeScanner.resolve(file.path, spec) : null);
       if (target === null) return [];
       const at = `${file.path}:${line}: import '${spec}' — D-OS-7:`;
-      if (LEGACY_UI_DIR.test(`${target}/`)) {
-        return [`${at} канал UI не импортирует прежний UI`];
-      }
       if (byName === null) {
         if (UiCodeScanner.within(target, channel)) return [];
         if (isTest && UiCodeScanner.within(target, `${runner}tests/`)) {
@@ -129,7 +122,7 @@ export class UiCodeScanner {
     return posix.normalize(posix.join(posix.dirname(path), spec));
   }
 
-  /** Путь `target` — каталог `dir` (`…/`) или внутри него (`../legacy-ui` — вход `index`). */
+  /** Путь `target` — каталог `dir` (`…/`) или внутри него (`..` — вход `index`). */
   private static within(target: string, dir: string): boolean {
     return `${target}/`.startsWith(dir);
   }

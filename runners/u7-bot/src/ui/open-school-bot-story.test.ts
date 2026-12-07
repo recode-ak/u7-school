@@ -207,32 +207,6 @@ describe('OpenSchoolBot: беседа в Telegram', () => {
     expect(dump).not.toContain(MENU_HINT);
   });
 
-  test('enter: вход моста — меню в чат собеседника', async () => {
-    const api = new MemoryBotApi();
-    const { bot } = assemble(api);
-
-    await bot.enter(String(KNOWN), 'bridge:1');
-    await bot.settled();
-
-    const sent = api.journal.filter((call) => call.method === 'sendMessage');
-    expect(sent).toHaveLength(1);
-    expect(sent[0]?.params.chat_id).toBe(KNOWN);
-    expect(placeOf(api, KNOWN).text).toContain(MENU_HINT);
-  });
-
-  test('enter: повтор того же id — ничего', async () => {
-    const api = new MemoryBotApi();
-    const { bot } = assemble(api);
-    await bot.enter(String(KNOWN), 'bridge:1');
-    await bot.settled();
-    const before = api.journal.length;
-
-    await bot.enter(String(KNOWN), 'bridge:1');
-    await bot.settled();
-
-    expect(api.journal).toHaveLength(before);
-  });
-
   // Меню команд: точки `menu` приложения, затем зарезервированные
   // команды беседы с описаниями проекта; область — личные чаты.
   test('publishMenu: один setMyCommands — start, study, cancel, help, link для личных чатов', async () => {

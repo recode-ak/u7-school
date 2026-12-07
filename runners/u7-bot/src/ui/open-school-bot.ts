@@ -1,7 +1,6 @@
 import { STUDENT_GROUP_KEY } from '@u7-scl/domain/stream/contract';
 import { OpenSchoolUiSetDef } from '@u7-scl/ui';
 import { type Identified, ok } from 'dmg-core';
-import type { AddressJson } from 'dmg-ui';
 import {
   type ChatCommunitySpec,
   Communities,
@@ -38,6 +37,7 @@ import { OpenSchoolBotCodes } from './open-school-bot-codes';
 import { OpenSchoolBotViews } from './open-school-bot-views';
 import { OpenSchoolCommunities } from './open-school-communities';
 import { OPEN_SCHOOL_STUDENT_GROUP_COMMUNITY } from './open-school-student-group.community';
+import { StaleButtons } from './stale-buttons';
 import { TelegramGuests } from './telegram-guests';
 import { TelegramPeople } from './telegram-people';
 
@@ -63,6 +63,7 @@ export class OpenSchoolBot {
   private readonly conversations: Conversations<Identified>;
   private readonly telegram: TelegramUpdates;
   private readonly guests: TelegramGuests;
+  private readonly stale: StaleButtons;
   private readonly notifier: UiNotifier<Identified>;
   private readonly communities: OpenSchoolCommunities;
   /** Что нужно каждому исполнителю сообщества, кроме манифеста и портов групп. */
@@ -119,7 +120,6 @@ export class OpenSchoolBot {
       texts: OPEN_SCHOOL_BOT_TEXTS,
       ...(spec.requestIds !== undefined ? { requestIds: spec.requestIds } : {}),
       ...(spec.epochs !== undefined ? { epochs: spec.epochs } : {}),
-      ...(spec.exits !== undefined ? { exits: spec.exits } : {}),
       ...(spec.links !== undefined ? { links: spec.links } : {}),
     });
     const handle = String(school.communityGroup.id);
@@ -171,6 +171,7 @@ export class OpenSchoolBot {
       bot: spec.bot,
       communities: this.communities,
     });
+    this.stale = new StaleButtons({ api: spec.api, logger });
     this.guests = new TelegramGuests({
       api: app.apiApp,
       callers: app.callers,
@@ -221,55 +222,17 @@ export class OpenSchoolBot {
     }).publish();
   }
 
-  /** Один апдейт Telegram: регистрация гостя, затем приём; не бросает, сбой — запись без данных. */
+  /**
+   * Один апдейт Telegram: заглушка кнопок прежнего механизма, регистрация
+   * гостя, затем приём; не бросает, сбой — запись без данных.
+   */
   async receive(update: unknown): Promise<void> {
     try {
-      await this.guests.register(update);
-      await this.telegram.receive(update);
+      const seen = await this.stale.intercept(update);
+      await this.guests.register(seen);
+      await this.telegram.receive(seen);
     } catch (error) {
       this.logger.error('OpenSchoolBot', 'сбой приёма апдейта', {
-        error: error instanceof Error ? error.name : typeof error,
-      });
-    }
-  }
-
-  /**
-   * Вход моста перехода: экран входа `start` собеседнику без апдейта (`id` — id сигнала,
-   * повтор отсеивается). Гостя не регистрирует: человек пришёл из старого
-   * механизма. Не бросает, сбой — запись без данных.
-   */
-  async enter(peer: string, id: string): Promise<void> {
-    try {
-      await this.conversations.receive({
-        id,
-        peer,
-        sender: peer,
-        kind: 'enter',
-        entry: 'start',
-      });
-    } catch (error) {
-      this.logger.error('OpenSchoolBot', 'сбой входа в беседу', {
-        error: error instanceof Error ? error.name : typeof error,
-      });
-    }
-  }
-
-  /**
-   * Вход моста перехода по адресу (D-UI-127): беседа открывает экран адреса
-   * (`id` — id сигнала, повтор отсеивается); разбор адреса и отказ «Ссылка не
-   * найдена» — у беседы. Не бросает, сбой — запись без данных.
-   */
-  async open(peer: string, id: string, address: AddressJson): Promise<void> {
-    try {
-      await this.conversations.receive({
-        id,
-        peer,
-        sender: peer,
-        kind: 'open',
-        address,
-      });
-    } catch (error) {
-      this.logger.error('OpenSchoolBot', 'сбой открытия экрана в беседе', {
         error: error instanceof Error ? error.name : typeof error,
       });
     }

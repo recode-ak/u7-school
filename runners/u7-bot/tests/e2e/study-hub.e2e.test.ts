@@ -3,9 +3,8 @@ import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { dropStudent } from '../helpers/student-fate';
 
 // Хаб «🎓 Моя учёба» на беседе (мир `core-education`, люди и записи — его
-// `students`): кнопка меню моста есть у каждого, у кого есть запись любого
-// статуса (учится, окончил, ушёл), и ровно одна — старой кнопки хаба в меню
-// нет. Хаб открывает свою запись сразу (живая, одна) или список, показывает
+// `students`): кнопка меню есть у каждого, у кого есть запись любого статуса
+// (учится, окончил, ушёл), и ровно одна. Хаб открывает свою запись сразу (живая, одна) или список, показывает
 // состояние записи и ведёт: «Начать занятие» — открывает занятие и текущий шаг в одно нажатие,
 // «📋 Поток» (у записи с итогом) — на карточку потока, где «🤔 Что дальше?» доступна окончившему
 // и скрыта у ушедшего; учащемуся «📋 Поток» нет. Тексты и права экранов проверены в
@@ -45,7 +44,7 @@ const labelsOfLast = (person: BotPerson) =>
     .keyboard.flat()
     .map((button) => button.text);
 
-describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
+describe('E2E: хаб «Моя учёба» (беседа)', () => {
   let world: BotWorld;
 
   beforeEach(async () => {
@@ -143,7 +142,7 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     expect(guest.last().keyboard.length).toBeGreaterThan(0);
   });
 
-  test('живая запись (Андрей): в меню ровно одна «Моя учёба», без дубля со старым хабом; хаб сразу на живой записи, «🗂 Мои потоки» есть, «📋 Поток» нет, «Начать занятие» — занятие и карточка текущего шага в одно нажатие', async () => {
+  test('живая запись (Андрей): в меню ровно одна «Моя учёба»; хаб сразу на живой записи, «🗂 Мои потоки» есть, «📋 Поток» нет, «Начать занятие» — занятие и карточка текущего шага в одно нажатие', async () => {
     const andrey = world.person(ANDREY_TG);
     await andrey.say('/start');
     expect(
@@ -241,5 +240,20 @@ describe('E2E: хаб «Моя учёба» (беседа, мост)', () => {
     );
     expect(labelsOfLast(marina)).toContain(STUDY);
     expect(labelsOfLast(marina)).toContain('🏫 Школа');
+  });
+
+  test('`/link` на хабе (Андрей): ссылка в 22 знака; у Марины по ней открывается её хаб, а не хаб Андрея', async () => {
+    const andrey = world.person(ANDREY_TG);
+    await openHub(andrey);
+
+    await andrey.say('/link');
+    const raw = andrey.last().text.split('start=')[1] ?? '';
+    const code = raw.replaceAll('\\', '').split(/\s/)[0] ?? '';
+    expect(code).toHaveLength(22);
+    const marina = world.person(MARINA_TG);
+    await marina.say(`/start ${code}`);
+
+    expect(marina.last().text).toContain('Модуль пройден.');
+    expect(marina.last().text).not.toContain('Учёба: ▶️ Учишься');
   });
 });

@@ -112,7 +112,7 @@ export async function markAbandoned(
  * (иначе Job бездействия подхватил бы студента во всех стендах). Запись —
  * атомарная (`JsonFile`, D-118): бот стенда читает файл параллельно, и
  * `Bun.write` поверх живого файла давал ему обрезанный JSON (флап
- * `peer-review-bridge`, K-20261205-o5zt).
+ * `peer-review-write`, K-20261205-o5zt).
  */
 export async function makeStudentActive(
   app: TestApp,

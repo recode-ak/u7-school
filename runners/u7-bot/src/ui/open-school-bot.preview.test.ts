@@ -141,7 +141,7 @@ const viewOf = (def: AnyScreenDef, example: string) =>
 
 /**
  * Сообщения показа примера; по умолчанию путь беседы не пуст и «Назад»
- * предложен, `withBack: false` — путь пуст (вход по ссылке или коду моста).
+ * предложен, `withBack: false` — путь пуст (вход по ссылке).
  */
 const composed = async (
   def: AnyScreenDef,

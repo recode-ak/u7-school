@@ -24,7 +24,7 @@ import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 const MENTOR_TG = 1004;
 const STUDENT_TG = 1003;
 
-// ── Мир ролей (сценарии P5-44/P5-45) ──
+// ── Мир ролей ──
 
 const STREAM2_ID = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
 const STREAM0_ID = 'e0e0e0e0-e0e0-e0e0-e0e0-e0e0e0e0e0e0';
@@ -77,7 +77,7 @@ async function createStandWithWorld(
  * Роль `STUDENT` из модели убрана (роли пользователя — только GUEST,
  * SUBSCRIBER, MENTOR, AUTHOR, ADMIN): доступ к учёбе определяется живой
  * записью студента, а зачисление и снятие роли не выдают и не снимают.
- * Сценарии P5-44/P5-45 сверяют это поведение (осознанное расхождение с
+ * Сценарии сверяют это поведение (осознанное расхождение с
  * v0.2.6, где UC менял роль через `add-role-to-user`/`remove-role-to-user`).
  */
 describe('E2E: роли пользователя при зачислении и снятии студента', () => {
@@ -96,7 +96,7 @@ describe('E2E: роли пользователя при зачислении и 
     return [...actor.user.view().roles];
   }
 
-  test('P5-44: зачисление на поток не добавляет роль STUDENT — роли прежние', async () => {
+  test('зачисление на поток не добавляет роль STUDENT — роли прежние', async () => {
     const { app } = stand;
     const actor = await app.userByTelegramId(ENROLLING_TG);
 
@@ -115,7 +115,7 @@ describe('E2E: роли пользователя при зачислении и 
     expect(await rolesOf(ENROLLING_TG)).toEqual(['GUEST']);
   });
 
-  test('P5-45: завершение, самовыход и снятие «выбыл» не снимают роль STUDENT — роли прежние', async () => {
+  test('завершение, самовыход и снятие «выбыл» не снимают роль STUDENT — роли прежние', async () => {
     const { app, mentor } = stand;
 
     // Исход студента ментором: advanced → not_advanced

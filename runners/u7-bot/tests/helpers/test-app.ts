@@ -26,7 +26,7 @@ export type TestActor = UserCaller<ReadonlyAr<UserAr>>;
 export interface TestApp {
   /** Полноценный ApiApp со всеми модулями */
   apiApp: U7App['apiApp'];
-  /** Общая шина событий (та же, что внутри apiApp) — для TestBotTransport */
+  /** Общая шина событий (та же, что внутри apiApp) — подписки тестов мира */
   eventBus: EventBus;
   /** Резолвер `Caller` приложения — субъект команд DMG из stories */
   callers: U7CallerResolver;

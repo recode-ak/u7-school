@@ -30,7 +30,7 @@ const OLD_DRAFT = {
 const mentions = (person: BotPerson, phrase: string): number =>
   person.lines().filter((line) => line.text.includes(phrase)).length;
 
-describe('Р-20: снимок версии 1 с черновиком — «Ввод прервался — начни заново.»', () => {
+describe('снимок версии 1 с черновиком — «Ввод прервался — начни заново.»', () => {
   let world: BotWorld;
 
   beforeEach(async () => {
