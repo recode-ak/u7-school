@@ -30,16 +30,8 @@ import {
   type QuestionnaireState,
   QuestionnaireState as QuestionnaireStateSchema,
 } from './questionnaire.state';
-import type {
-  QuestionnaireActionResponse,
-  RespondentView,
-} from './questionnaire.types';
+import type { RespondentView } from './questionnaire.types';
 import { QuestionnaireEngine } from './questionnaire-engine';
-import {
-  NEXT_BUTTON_PREFIX,
-  QuestionnaireScreen,
-  splitAnswerCodes,
-} from './questionnaire-screen';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -55,19 +47,8 @@ export const WARN_AFTER_IDLE_MS = WARN_AFTER_HOURS * HOUR_MS;
 export const ABANDON_AFTER_IDLE_MS = ABANDON_AFTER_HOURS * HOUR_MS;
 export const INTERVAL_MS = INVITE_AFTER_IDLE_MS;
 
-const {
-  NOT_ACTIVE,
-  NOT_IN_PROGRESS,
-  CHOICE_EXPECTED,
-  EMPTY_ANSWER_CODE,
-  INVALID_ANSWER,
-  QUESTION_NOT_CURRENT,
-} = QuestionnaireErrors;
-
-type ActionError =
-  | ErrorOf<typeof NOT_IN_PROGRESS>
-  | ErrorOf<typeof CHOICE_EXPECTED>
-  | ErrorOf<typeof EMPTY_ANSWER_CODE>;
+const { NOT_ACTIVE, NOT_IN_PROGRESS, INVALID_ANSWER, QUESTION_NOT_CURRENT } =
+  QuestionnaireErrors;
 
 export type AnswerError =
   | ErrorOf<typeof NOT_IN_PROGRESS>
@@ -78,11 +59,6 @@ export type AnswerError =
 export type QuestionnaireAnswer = {
   readonly questionCode: string;
   readonly answer: string | readonly string[];
-};
-
-export type QuestionnaireAction = {
-  readonly type: 'callback' | 'text';
-  readonly value: string;
 };
 
 export type CreateStandardQuestionnaire = {
@@ -164,7 +140,7 @@ type QuestionnaireEvent = EventsOf<typeof QuestionnaireArDef>;
 
 /**
  * Анкета респондента. Жизненный цикл — в `QuestionnaireArDef.transitions`;
- * ответы и черновики — через `change`; экран собирает `QuestionnaireScreen`.
+ * ответы — через `change`.
  */
 export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
   private readonly engine: QuestionnaireEngine;
@@ -199,7 +175,6 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
       respondentId: input.respondentId,
       status: 'in_progress',
       currentQuestionCode: first.questionCode,
-      draftAnswers: {},
       answers: [],
       questionPool: pool,
       ownerInfo: input.ownerInfo,
@@ -224,7 +199,6 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
       respondentId: input.respondentId,
       status: 'invited',
       currentQuestionCode: null,
-      draftAnswers: {},
       answers: [],
       questionPool: pool,
       ownerInfo: input.ownerInfo,
@@ -274,14 +248,9 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     return false;
   }
 
-  /** Экран анкеты: приглашение, текущий вопрос или завершение. */
-  screen(): QuestionnaireActionResponse {
-    return this.screenBuilder().current();
-  }
-
   /**
    * Анкета глазами респондента (ответ «под сценарий», D-72). `view()` базы —
-   * состояние — не трогается; `draftAnswers` не читается.
+   * состояние — не трогается.
    */
   respondentView(): RespondentView {
     const { uuid, kind, status, questionPool: pool } = this.state;
@@ -291,9 +260,6 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
       status,
       ...(pool.inviteText !== undefined && { inviteText: pool.inviteText }),
       ...(pool.whyText !== undefined && { whyText: pool.whyText }),
-      ...(pool.cancelWarning !== undefined && {
-        cancelWarning: pool.cancelWarning,
-      }),
       ...(status === 'completed' &&
         pool.completionText !== undefined && {
           completionText: pool.completionText,
@@ -376,55 +342,10 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
     });
   }
 
-  /** Ответ пользователя: черновик, следующий вопрос или завершение. */
-  handleAction(
-    at: Timestamp,
-    action: QuestionnaireAction,
-  ): Result<QuestionnaireActionResponse, ActionError> {
-    if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
-    this.resetIdleFlags();
-    const code = this.currentQuestionCode();
-    const question = this.engine.getRequiredByCode(code);
-    const screen = this.screenBuilder();
-    const { type, value } = action;
-
-    if (type === 'text') {
-      if (question.type === 'choice') return CHOICE_EXPECTED.err();
-      return this.submit(at, question, value, []);
-    }
-
-    if (value.startsWith(NEXT_BUTTON_PREFIX)) {
-      if (
-        value !== QuestionnaireScreen.getNextButtonText(code) ||
-        question.type !== 'choice' ||
-        !question.multiple
-      ) {
-        return ok(screen.stale(question, 'stale_button', this.state.answers));
-      }
-      const draftCodes = splitAnswerCodes(this.state.draftAnswers[code]);
-      if (draftCodes.length === 0) {
-        return ok(
-          screen.stale(question, 'empty_selection', this.state.answers),
-        );
-      }
-      return this.submit(at, question, draftCodes.join(','), draftCodes);
-    }
-
-    if (question.type === 'text') {
-      return ok(screen.stale(question, 'stale_button', this.state.answers));
-    }
-    if (value === '') return EMPTY_ANSWER_CODE.err();
-    if (!screen.isKnownAnswerCode(question, value)) {
-      return ok(screen.stale(question, 'stale_button', this.state.answers));
-    }
-    if (question.multiple) return this.toggleDraftAnswer(at, question, value);
-    return this.submit(at, question, value, [value]);
-  }
-
   /**
    * Ответ на текущий вопрос по его коду. Порядок отказов: статус, «текущий ли
    * вопрос», форма ответа. Принятый ответ сбрасывает флаги простоя в той же
-   * мутации; отклонённый состояние не меняет. `draftAnswers` не трогается.
+   * мутации; отклонённый состояние не меняет.
    */
   answer(at: Timestamp, input: QuestionnaireAnswer): Result<void, AnswerError> {
     if (this.state.status !== 'in_progress') return NOT_IN_PROGRESS.err();
@@ -505,111 +426,6 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
 
   // ── Внутреннее ──
 
-  /** Переключение выбора multiple-вопроса в черновике. */
-  private toggleDraftAnswer(
-    at: Timestamp,
-    question: ChoiceQuestion,
-    answerCode: string,
-  ): Result<QuestionnaireActionResponse, never> {
-    const code = question.questionCode;
-    const current = splitAnswerCodes(this.state.draftAnswers[code]);
-    const next = current.includes(answerCode)
-      ? current.filter((item) => item !== answerCode)
-      : [...current, answerCode];
-    const draftAnswers = { ...this.state.draftAnswers };
-    if (next.length === 0) delete draftAnswers[code];
-    else draftAnswers[code] = next.join(',');
-    const response = this.screenBuilder().waitNext(
-      question,
-      next,
-      this.state.answers,
-    );
-    return this.change(at, (draft) => {
-      draft.draftAnswers = draftAnswers;
-      return ok(response);
-    });
-  }
-
-  /** Фиксация ответа: следующий вопрос или завершение анкеты. */
-  private submit(
-    at: Timestamp,
-    question: Question,
-    rawValue: string,
-    selected: string[],
-  ): Result<QuestionnaireActionResponse, ActionError> {
-    const code = question.questionCode;
-    const parsed = v.safeParse(
-      this.engine.buildValidationSchema(code),
-      question.type === 'choice' && question.multiple ? selected : rawValue,
-    );
-    if (!parsed.success) {
-      return ok(
-        this.screenBuilder().stale(
-          question,
-          question.type === 'choice' && question.multiple
-            ? 'empty_selection'
-            : 'stale_button',
-          this.state.answers,
-        ),
-      );
-    }
-    const answerCode =
-      question.type === 'choice' && question.multiple
-        ? selected.join(',')
-        : String(parsed.output);
-    const entry: AnswerVo =
-      question.type === 'text'
-        ? {
-            questionCode: code,
-            answerCode: 'text',
-            answerText: String(parsed.output),
-            answeredAt: at,
-          }
-        : { questionCode: code, answerCode, answeredAt: at };
-    const answers = [...this.state.answers, entry];
-    const next = this.engine.getNextQuestion(code, answers);
-
-    if (next !== null) {
-      const response = this.screenBuilder().afterAnswer(
-        question,
-        selected,
-        next,
-        answers,
-      );
-      return this.change(at, (draft) => {
-        draft.answers.push(entry);
-        delete draft.draftAnswers[code];
-        draft.currentQuestionCode = next.questionCode;
-        return ok(response);
-      });
-    }
-
-    const response = this.screenBuilder().afterLastAnswer(question, selected);
-    return this.transition('complete', at, (draft, emit) => {
-      draft.answers.push(entry);
-      delete draft.draftAnswers[code];
-      draft.currentQuestionCode = null;
-      draft.completedAt = at;
-      emit(this.completedEvent(draft.answers));
-      return ok(response);
-    });
-  }
-
-  /** Сброс флагов простоя при активности: `updatedAt` не сдвигается. */
-  private resetIdleFlags(): void {
-    if (
-      this.state.warnedAt === undefined &&
-      this.state.continueInvitedAt === undefined
-    ) {
-      return;
-    }
-    this.change(this.lastActivityAt(), (draft) => {
-      delete draft.warnedAt;
-      delete draft.continueInvitedAt;
-      return ok();
-    });
-  }
-
   private completedEvent(answers: AnswerVo[]): QuestionnaireEvent {
     if (this.state.kind === 'likert') {
       return QuestionnaireEvents.completed.make({
@@ -681,10 +497,6 @@ export class QuestionnaireAr extends Aggregate<typeof QuestionnaireArDef> {
 
   private ref(): QuestionnaireRef {
     return refOf(this.state);
-  }
-
-  private screenBuilder(): QuestionnaireScreen {
-    return new QuestionnaireScreen(this.state, this.engine);
   }
 }
 

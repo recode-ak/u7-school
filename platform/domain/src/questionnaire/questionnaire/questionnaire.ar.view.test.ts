@@ -14,7 +14,7 @@ import {
 
 // Контракт `respondentView()`: плоский ответ «под сценарий»
 // для экрана респондента. `view()` базы — состояние — не трогается. В виде нет
-// `answers`, `ownerInfo`, `draftAnswers`, `currentQuestionCode`; необязательные тексты
+// `answers`, `ownerInfo`, `currentQuestionCode`; необязательные тексты
 // пула без ключа, если не заданы; `question` — только при `in_progress`.
 
 const at = (n: number) => T0 + n * 1000;
@@ -50,7 +50,7 @@ describe('respondentView — in_progress', () => {
     });
   });
 
-  it('множественный выбор: kind multiple, прогресс по маршруту, cancelWarning из пула', () => {
+  it('множественный выбор: kind multiple, прогресс по маршруту', () => {
     const ar = restore('in_progress', {
       questionPool: mixedPool(),
       currentQuestionCode: 'q2',
@@ -61,7 +61,6 @@ describe('respondentView — in_progress', () => {
       kind: 'standard',
       status: 'in_progress',
       inviteText: 'Приглашаем пройти опрос',
-      cancelWarning: 'Прогресс будет потерян',
       question: {
         code: 'q2',
         kind: 'multiple',
@@ -109,7 +108,7 @@ describe('respondentView — in_progress', () => {
     const view = restore('in_progress', {
       questionPool: { questions: simplePool().questions },
     }).respondentView();
-    for (const key of ['inviteText', 'whyText', 'cancelWarning']) {
+    for (const key of ['inviteText', 'whyText']) {
       expect(view).not.toHaveProperty(key);
     }
     expect(view).not.toHaveProperty('completionText');
@@ -160,16 +159,13 @@ describe('respondentView — прогресс по маршруту, скачо�
 
 describe('respondentView — invited, completed, abandoned', () => {
   it('invited: тексты приглашения, без вопроса', () => {
-    const view = restore('invited', {
-      questionPool: simplePool({ cancelWarning: 'Прогресс будет потерян' }),
-    }).respondentView();
+    const view = restore('invited').respondentView();
     expect(view).toStrictEqual({
       questionnaireId: QUESTIONNAIRE,
       kind: 'standard',
       status: 'invited',
       inviteText: 'Приглашаем пройти опрос',
       whyText: 'Это улучшит твои метрики',
-      cancelWarning: 'Прогресс будет потерян',
     });
   });
 
@@ -278,32 +274,6 @@ describe('respondentView — что в виде не показывается', 
       'text',
       'total',
     ]);
-  });
-
-  it('запись standard с непустым draftAnswers: вид совпадает с видом без черновика', () => {
-    const build = (draftAnswers: Record<string, string>) =>
-      restore('in_progress', {
-        questionPool: mixedPool(),
-        currentQuestionCode: 'q2',
-        answers: [{ questionCode: 'q1', answerCode: 'yes', answeredAt: T0 }],
-        draftAnswers,
-      }).respondentView();
-    expect(build({ q2: 'fe,be' })).toStrictEqual(build({}));
-  });
-
-  it('запись likert с непустым draftAnswers: вид совпадает с видом без черновика', () => {
-    const base = expectOk(
-      QuestionnaireAr.createLikert(likertInput(), T0),
-    ).snapshot();
-    const build = (draftAnswers: Record<string, string>) =>
-      QuestionnaireAr.restore({
-        ...base,
-        status: 'in_progress',
-        currentQuestionCode: 'm1',
-        draftAnswers,
-      }).respondentView();
-    expect(build({ m1: '3' })).toStrictEqual(build({}));
-    expect(build({ m1: '3' }).question?.code).toBe('m1');
   });
 });
 

@@ -9,6 +9,7 @@ import {
   CourseCardScreenDef,
   CourseWishScreenDef,
   ModuleCardScreenDef,
+  QuestionnaireScreenDef,
   StageCardScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
@@ -72,10 +73,15 @@ export class CourseCardScreenCode extends ScreenCode<Card, CoursesSubject> {
       command: ({ data }) => ({
         courseId: CourseCardScreenCode.card(data).courseId,
       }),
-      done: ({ data }) =>
-        CourseWishScreenDef.at({
-          courseId: CourseCardScreenCode.card(data).courseId,
-        }),
+      done: ({ data }, output) =>
+        output.questionnaireId === undefined
+          ? CourseWishScreenDef.at({
+              courseId: CourseCardScreenCode.card(data).courseId,
+            })
+          : QuestionnaireScreenDef.at({
+              questionnaireId: output.questionnaireId,
+              intro: true,
+            }),
       caught: ({ data }) =>
         CourseWishScreenDef.at({
           courseId: CourseCardScreenCode.card(data).courseId,

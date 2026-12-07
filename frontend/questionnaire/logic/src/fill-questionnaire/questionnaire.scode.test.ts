@@ -91,7 +91,7 @@ describe('анкета — состояния и доступность дейс
     expect(namesOf(screen)).toEqual(names);
   });
 
-  test('вопрос: данные по виду, кроме предупреждения отмены; одно чтение getRespondentView', async () => {
+  test('вопрос: данные по виду; одно чтение getRespondentView', async () => {
     const kit = new QuestionnaireWorld(RespondentViews.single()).kit();
 
     const screen = await open(kit, {});
@@ -109,7 +109,6 @@ describe('анкета — состояния и доступность дейс
         total: 3,
       },
     });
-    expect('cancelWarning' in data).toBe(false);
     expect('marks' in data).toBe(false);
     expect(callsOf(kit, 'getRespondentView').map((call) => call.input)).toEqual(
       [{ questionnaireId: QUESTIONNAIRE_ID }],

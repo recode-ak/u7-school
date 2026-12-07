@@ -30,7 +30,6 @@ describe('QuestionnairePool', () => {
         inviteText: 'Приглашаем пройти опрос',
         whyText: 'Это поможет улучшить метрики',
         completionText: 'Спасибо за ответы!',
-        cancelWarning: 'Метрики не будут обновлены',
         questions: minimal.questions,
       },
       valid: true,

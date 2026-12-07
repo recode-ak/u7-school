@@ -1,391 +1,405 @@
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
   GetQuestionnairesByUserUcDef,
   QuestionnaireModuleDef,
   type QuestionnaireView,
 } from '@u7-scl/domain/questionnaire/contract';
-import {
-  CreateCourseWishUcDef,
-  WishModuleDef,
-} from '@u7-scl/domain/wish/contract';
 import type { WishStatus } from '@u7-scl/domain/wish/testing';
 import { expectOk, testTrace } from 'dmg-core/testing';
-import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
-import { Routes } from '../../src/controllers/shared/routes';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
-import type { TestApp } from '../helpers/test-app';
-import { createTestApp } from '../helpers/test-app';
-import type {
-  SentMessage,
-  TestBotTransport,
-} from '../helpers/test-bot-transport';
-import { createTestBotTransport } from '../helpers/test-bot-transport';
+import { type UiChatPerson, UiChatWorld } from '../helpers/ui-chat-world';
+import { waitUntil } from '../helpers/wait-until';
+import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
-/**
- * E2E тест wish-флоу (ветка B — анкетная):
- *   желание на анкетный курс (UC `createCourseWish`) → приглашение «заполнить
- *   анкету» (вариант A) → анкета (FillStory) → ответы → ER confirm/abandon
- *
- * Полный контур: QuestionnaireController + общая с apiApp шина событий.
- * Экраны ассертятся по DialogResponse (захват на границе uiApp)
- * и Api-записям; статусы желаний — по фактическому содержимому wishRepo.
- */
+// Желание на анкетный курс в беседе: мир `core-education` на боевой сборке
+// `OpenSchoolBot`, человек нажимает «Хочу» в карточке курса или на экране
+// желания и попадает на «Приглашение» анкеты. Тексты экранов анкеты — тесты
+// её вида и кода, здесь — вход, возврат на экран-источник, продолжение и
+// реакции желания на закрытие анкеты.
 
-// Фикстурный курс с опасным названием и малым пулом анкеты (3 вопроса)
-const QUESTIONNAIRE_COURSE_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const GUEST_TG = 1001;
 
-describe('Wish: анкетная ветка (e2e)', () => {
-  let app: TestApp;
-  let transport: TestBotTransport;
-  let guest: U7BotActor;
-  let candidate: U7BotActor;
-  let student: U7BotActor;
-  let mentor: U7BotActor;
-  let admin: U7BotActor;
+/** Курс с анкетой из трёх вопросов: одиночный, текстовый, множественный. */
+const POOL_COURSE_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const POOL_CARD = 'Тест. Курс';
+/** Курс без пула анкеты: желание фиксируется сразу. */
+const INSTANT_COURSE_ID = 'fafafafa-baba-4aba-8aba-babababababa';
+const INSTANT_CARD = 'Основы программирования';
 
-  beforeAll(async () => {
-    app = await createTestApp('wish-questionnaire-e2e');
-    const questionnaireController = new QuestionnaireController();
-    transport = createTestBotTransport(app, [questionnaireController]);
-    guest = await app.userByTelegramId(1001);
-    candidate = await app.userByTelegramId(1002);
-    student = await app.userByTelegramId(1003);
-    mentor = await app.userByTelegramId(1004);
-    admin = await app.userByTelegramId(1005);
+const WANT = '🎓 Хочу пройти курс';
+const MY_WISH = '🎯 Моё желание';
+const BEGIN = '▶️ Начать анкету';
+const RECONSIDER = '🙅 Я передумал';
+const RESUME = '▶️ Продолжить анкету';
+const NEXT = 'След. ▶️';
+const TO_COURSE = '🎓 К курсу';
+const ABANDON = '⏹ Прервать анкету';
+const BACK = 'Назад';
+const CANCEL_WISH = '🗑️ Отменить желание';
+
+/** Ожидание «ничего не придёт» — у подставного Telegram нет события «тишина». */
+const QUIET_MS = 200;
+
+const GUEST_UUID = '11111111-1111-1111-1111-111111111111';
+const WISH_AT = Date.UTC(2026, 8, 20, 12, 0, 0);
+
+/** Мир, где у Гостя уже есть выраженное желание на курс с анкетой (оно старше пула). */
+const WISHED: WorldDefinition = {
+  ...CORE_EDUCATION_WORLD,
+  name: 'wish-questionnaire-wished',
+  description: 'core-education с выраженным желанием Гостя на курс с анкетой',
+  wishes: [
+    {
+      uuid: 'aa000001-0000-4000-8000-000000000001',
+      userId: GUEST_UUID,
+      target: { kind: 'course', courseId: POOL_COURSE_ID },
+      status: 'expressed',
+      createdAt: WISH_AT,
+      updatedAt: WISH_AT,
+      version: 0,
+    },
+  ],
+};
+
+describe('желание на анкетный курс (беседа)', () => {
+  let world: UiChatWorld;
+  let guest: UiChatPerson;
+
+  beforeEach(async () => {
+    world = await UiChatWorld.create('wish-questionnaire-chat');
+    guest = world.person(GUEST_TG);
   });
 
-  beforeEach(() => {
-    transport.reset();
-  });
-
-  afterAll(async () => {
-    await app.cleanup();
+  afterEach(async () => {
+    await world.cleanup();
   });
 
   // ── Хелперы ──
 
-  /**
-   * Ожидает, пока probe не вернёт значение. Приглашения FillStory
-   * и ER-реакции доставляются асинхронно (fire-and-forget eventBus) —
-   * ждём poll'ом с таймаутом, а не «сном наугад».
-   */
-  async function waitFor<T>(
-    what: string,
-    probe: () => T | undefined | Promise<T | undefined>,
-    timeoutMs = 3000,
-  ): Promise<T> {
-    const deadline = Date.now() + timeoutMs;
-    for (;;) {
-      const found = await probe();
-      if (found !== undefined) return found;
-      if (Date.now() > deadline) {
-        throw new Error(`Таймаут ожидания: ${what}`);
-      }
-      await Bun.sleep(25);
+  /** Карточка курса: меню → «Курсы» → листание, пока в тексте нет названия. */
+  const openCard = async (
+    person: UiChatPerson,
+    title: string,
+  ): Promise<void> => {
+    await person.say('/start');
+    await person.press('📖 Курсы');
+    for (let step = 0; step < 8; step += 1) {
+      if (person.place().text.includes(title)) return;
+      await person.press('След. курс ▶️');
     }
-  }
+    throw new Error(`карточка «${title}» не найдена`);
+  };
 
-  /** Сообщение пользователю с подстрокой в тексте (канал приглашений). */
-  function waitForSent(
-    tgId: number,
-    textContains: string,
-  ): Promise<SentMessage> {
-    return waitFor(`сообщение «${textContains}» для ${tgId}`, () =>
-      transport.api.sentMessages.find(
-        (m) => m.telegramId === tgId && m.text.includes(textContains),
-      ),
-    );
-  }
+  const userOf = async (telegramId: number) =>
+    world.app.userByTelegramId(telegramId);
 
-  /** Статус желания пользователя на курс (по репозиторию). */
-  async function wishStatuses(
-    user: U7BotActor,
+  const wishStatuses = async (
+    telegramId: number,
     courseId: string,
-  ): Promise<WishStatus[]> {
-    return (
-      await app.wishRepo.findAllByUserAndTarget(user.user.uuid, {
-        kind: 'course',
-        courseId,
-      })
-    ).map((w) => w.snapshot().status);
-  }
+  ): Promise<WishStatus[]> => {
+    const { user } = await userOf(telegramId);
+    const wishes = await world.app.wishRepo.findAllByUserAndTarget(user.uuid, {
+      kind: 'course',
+      courseId,
+    });
+    return wishes.map((wish) => wish.snapshot().status);
+  };
 
-  /** Ожидает появления статуса желания в репозитории (асинхронная ER). */
-  function waitForWishStatus(
-    user: U7BotActor,
-    courseId: string,
+  /** Реакции `confirm-wish` и `abandon-wish` асинхронны: ждём статус, не спим. */
+  const waitWish = async (
     status: WishStatus,
-  ): Promise<WishStatus> {
-    return waitFor(`статус желания ${status}`, async () =>
-      (await wishStatuses(user, courseId)).includes(status)
-        ? status
-        : undefined,
+    courseId = POOL_COURSE_ID,
+    telegramId = GUEST_TG,
+  ): Promise<void> => {
+    await waitUntil(async () =>
+      (await wishStatuses(telegramId, courseId)).includes(status),
     );
-  }
+    expect(await wishStatuses(telegramId, courseId)).toContain(status);
+  };
 
-  /** Статус standard-анкеты пользователя по курсу (по UC модуля). */
-  async function questionnaireStatus(
-    user: U7BotActor,
-    courseId: string,
-  ): Promise<QuestionnaireView['status'] | undefined> {
-    const states = expectOk(
-      await app.apiApp.dispatch(
+  /** Стандартные анкеты человека по курсу — что считает домен. */
+  const questionnaires = async (
+    telegramId = GUEST_TG,
+    courseId = POOL_COURSE_ID,
+  ): Promise<QuestionnaireView[]> => {
+    const caller = await userOf(telegramId);
+    return expectOk(
+      await world.app.apiApp.dispatch(
         QuestionnaireModuleDef,
-        GetQuestionnairesByUserUcDef.command({ userId: user.user.uuid }),
-        user,
+        GetQuestionnairesByUserUcDef.command({
+          userId: caller.user.uuid,
+          kind: 'standard',
+          courseId,
+        }),
+        caller,
         testTrace(),
       ),
     );
-    return states.find(
-      (s) => s.kind === 'standard' && s.ownerInfo.courseId === courseId,
-    )?.status;
-  }
+  };
 
-  /**
-   * Сбрасывает сессию пользователя — эмуляция перезапуска бота
-   * (сессии хранятся в памяти процесса).
-   */
-  function dropSession(tgId: number): void {
-    transport.dropSession(tgId);
-  }
+  const onlyQuestionnaire = async (): Promise<QuestionnaireView> => {
+    const list = await questionnaires();
+    expect(list).toHaveLength(1);
+    const [one] = list;
+    if (one === undefined) throw new Error('анкеты нет');
+    return one;
+  };
 
-  /** Клик по кнопке с текстом (код — отштампованный, из Api-записи). */
-  function click(tgId: number, buttonText: string) {
-    return transport.press(tgId, buttonText);
-  }
-
-  /** Желание на анкетный курс — как «Хочу» экрана `courseWish`: UC `createCourseWish`. */
-  async function wishQuestionnaireCourse(user: U7BotActor): Promise<void> {
-    expectOk(
-      await app.apiApp.dispatch(
-        WishModuleDef,
-        CreateCourseWishUcDef.command({ courseId: QUESTIONNAIRE_COURSE_ID }),
-        user,
-        testTrace(),
-      ),
+  /** Текст приглашения — из пула открытой анкеты (так его выбрал домен). */
+  const inviteTextOf = async (): Promise<string> => {
+    const open = (await questionnaires()).find(
+      (one) => one.status === 'in_progress',
     );
-  }
+    const text = open?.questionPool.inviteText;
+    if (text === undefined)
+      throw new Error('у открытой анкеты нет приглашения');
+    return text;
+  };
 
-  /** Контекст анкеты активного ввода (questionnaireId). */
-  function fillContext(tgId: number): { questionnaireId?: string } | undefined {
-    return transport.dialogOf(tgId)?.input?.context as
-      | { questionnaireId?: string }
-      | undefined;
-  }
+  const said = (person: UiChatPerson, words: string): boolean =>
+    person.lines().some((line) => line.text.includes(words));
 
-  /**
-   * Вход в анкету: желание на курс → приглашение «заполнить анкету»
-   * (вариант A) → кнопка-мост → Q1. Возвращает сообщение Q1.
-   */
-  async function startQuestionnaire(tgId: number): Promise<SentMessage> {
-    await wishQuestionnaireCourse(await app.userByTelegramId(tgId));
-    const invite = await waitForSent(tgId, 'Для вас подготовлена анкета');
-    const fillBtn = invite.keyboard?.rows
-      .flat()
-      .find((b) => b.text === '▶️ Заполнить анкету');
-    expect(fillBtn, 'Кнопка «▶️ Заполнить анкету» не найдена').toBeDefined();
-    await transport.handleCallback(
-      transport.makeBotContext(tgId, { callbackData: fillBtn!.code }),
+  /** Кнопка живого места по подписи: данные нажатия и сообщение. */
+  const buttonOf = (person: UiChatPerson, label: string) => {
+    const line = person.place();
+    const button = line.keyboard.flat().find((one) => one.text === label);
+    if (button === undefined || !('callback_data' in button)) {
+      throw new Error(`нет кнопки «${label}»`);
+    }
+    return { line, data: button.callback_data };
+  };
+
+  /** Желание на курс с анкетой с его карточки: человек на «Приглашении». */
+  const wantFromCard = async (person: UiChatPerson = guest): Promise<void> => {
+    await openCard(person, POOL_CARD);
+    await person.press(WANT);
+  };
+
+  /** Тело «Приглашения»: текст пула без `/cancel`, кнопки входа и отказа. */
+  const expectInvitation = async (person: UiChatPerson): Promise<void> => {
+    expect(person.place().text).toContain(await inviteTextOf());
+    expect(person.place().text).not.toContain('/cancel');
+    expect(person.labels()).toEqual(
+      expect.arrayContaining([BEGIN, RECONSIDER]),
     );
-    return waitForSent(tgId, 'Вопрос 1 из 3');
-  }
+  };
 
-  // ── B.1: желание → приглашение (вариант A) → вход кнопкой-мостом ──
+  /** Ответы на три вопроса пула: одиночный, текст, множественный. */
+  const answerAll = async (person: UiChatPerson = guest): Promise<void> => {
+    await person.press(BEGIN);
+    await person.press('Средний');
+    await person.say('Хочу стать разработчиком');
+    await person.press('Вечером');
+    await person.press('Выходные');
+    await person.press(NEXT);
+  };
 
-  test('желание на анкетный курс → приглашение «заполнить анкету» → кнопка-мост → Q1, желание pending', async () => {
-    await wishQuestionnaireCourse(guest);
+  // ── Вход ──
 
-    // Приглашение (вариант A): сервер только зовёт, диалог открывает
-    // пользователь
-    const invite = await waitForSent(
-      guest.user.view().telegramId,
-      'Для вас подготовлена анкета',
-    );
-    expect(invite.text).toContain('заполните, пожалуйста');
-    expect(invite.keyboard?.rows.flat().map((b) => b.text)).toEqual([
-      '▶️ Заполнить анкету',
-    ]);
+  describe('вход', () => {
+    test('«Хочу» в карточке курса с анкетой — одно сообщение: «Приглашение» без /cancel; желание pending; других сообщений нет', async () => {
+      await openCard(guest, POOL_CARD);
+      const before = guest.lines().length;
 
-    // Кнопка-мост открывает анкету: Q1 с подсказкой /cancel
-    const q1 = await startQuestionnaireContinue(
-      guest.user.view().telegramId,
-      invite,
-    );
-    expect(q1.text).toContain('Какой у тебя опыт?');
-    expect(q1.text).toContain('/cancel');
-    // single-choice: кнопки-варианты «1»…«3»
-    expect(q1.keyboard?.rows[0]?.map((b) => b.text)).toEqual(['1', '2', '3']);
+      await guest.press(WANT);
+      await waitUntil(() => guest.labels().includes(BEGIN));
+      await Bun.sleep(QUIET_MS);
 
-    // Сессия: захват ввода fill-диалогом с questionnaireId в контексте
-    expect(transport.dialogOf(guest.user.view().telegramId)?.path).toBe(
-      'questionnaire/fill',
-    );
-    expect(
-      fillContext(guest.user.view().telegramId)?.questionnaireId,
-    ).toBeDefined();
+      await expectInvitation(guest);
+      expect(guest.lines()).toHaveLength(before);
+      expect(said(guest, 'Для вас подготовлена анкета')).toBe(false);
+      expect(await wishStatuses(GUEST_TG, POOL_COURSE_ID)).toEqual(['pending']);
+      expect((await onlyQuestionnaire()).status).toBe('in_progress');
+    });
 
-    // Анкетная ветка создаёт желание в pending (по репозиторию)
-    expect(
-      await waitForWishStatus(guest, QUESTIONNAIRE_COURSE_ID, 'pending'),
-    ).toBe('pending');
+    test('«Хочу» на экране желания (после отмены прежнего желания) — то же «Приглашение», одно сообщение', async () => {
+      await world.cleanup();
+      world = await UiChatWorld.create('wish-questionnaire-chat-wish', WISHED);
+      guest = world.person(GUEST_TG);
+      await openCard(guest, POOL_CARD);
+      await guest.press(MY_WISH);
+      await guest.press(CANCEL_WISH);
+      await guest.press('Да');
+      await waitUntil(() => guest.labels().includes(WANT));
+      expect(guest.place().text).toContain('Курс «');
+      const before = guest.lines().length;
+
+      await guest.press(WANT);
+      await waitUntil(() => guest.labels().includes(BEGIN));
+      await Bun.sleep(QUIET_MS);
+
+      await expectInvitation(guest);
+      expect(guest.lines()).toHaveLength(before);
+      expect(said(guest, 'Для вас подготовлена анкета')).toBe(false);
+      expect(await wishStatuses(GUEST_TG, POOL_COURSE_ID)).toContain('pending');
+    });
+
+    test('«Хочу» на курсе без анкеты — желание expressed, экран желания, анкеты нет', async () => {
+      await openCard(guest, INSTANT_CARD);
+
+      await guest.press(WANT);
+      await Bun.sleep(QUIET_MS);
+
+      expect(guest.place().text).toContain('зафиксировано');
+      expect(guest.labels()).toContain('🗑️ Отменить желание');
+      expect(await wishStatuses(GUEST_TG, INSTANT_COURSE_ID)).toEqual([
+        'expressed',
+      ]);
+      expect(await questionnaires(GUEST_TG, INSTANT_COURSE_ID)).toEqual([]);
+      expect(said(guest, 'Анкета')).toBe(false);
+    });
   });
 
-  /** Продолжение входа: клик по кнопке приглашения из B.1. */
-  async function startQuestionnaireContinue(
-    tgId: number,
-    invite: SentMessage,
-  ): Promise<SentMessage> {
-    const fillBtn = invite.keyboard?.rows
-      .flat()
-      .find((b) => b.text === '▶️ Заполнить анкету')!;
-    await transport.handleCallback(
-      transport.makeBotContext(tgId, { callbackData: fillBtn.code }),
-    );
-    return waitForSent(tgId, 'Вопрос 1 из 3');
-  }
+  // ── «Я передумал» ──
 
-  // ── B.2: «Вопрос 2 из 3» без подсказки + опасный текст-ответ ──
+  describe('«Я передумал»', () => {
+    test('закрывает анкету и желание, возвращает на карточку; «Хочу» снова доступно и даёт новое «Приглашение»', async () => {
+      await wantFromCard();
+      const first = await onlyQuestionnaire();
 
-  test('выбор в вопросе 1 → текстовый «Вопрос 2 из 3» без подсказки; опасный ответ не ломает бота', async () => {
-    await startQuestionnaire(candidate.user.view().telegramId);
-    const q1 = await waitForSent(
-      candidate.user.view().telegramId,
-      'Вопрос 1 из 3',
-    );
+      await guest.press(RECONSIDER);
+      expect(guest.labels()).toEqual(['Да', 'Нет']);
+      await guest.press('Да');
 
-    // Выбор «1» (Новичок) → текстовый вопрос 2
-    const q2 = await click(candidate.user.view().telegramId, '2');
-    expect(q2.screen?.text).toContain('Вопрос 2 из 3');
-    expect(q2.screen?.text).toContain('Опиши свою цель');
-    // Подсказка про /cancel — только на первом вопросе
-    expect(q2.screen?.text).not.toContain('/cancel');
-    // text-вопрос рендерится без клавиатуры (ввод с клавиатуры)
-    expect(q2.screen?.keyboard).toBeUndefined();
+      expect(said(guest, '🙅 Анкета закрыта')).toBe(true);
+      expect(guest.place().text).toContain(POOL_CARD);
+      await waitWish('abandoned');
+      expect((await onlyQuestionnaire()).status).toBe('abandoned');
+      expect(await onlyQuestionnaire()).toMatchObject({
+        uuid: first.uuid,
+        abandonReason: 'by_user',
+      });
 
-    // Опасный ответ (спецсимволы MarkdownV2) — бот не падает:
-    // битый md не ушёл бы в Telegram (fail-fast транспорта), Q3 не пришёл бы
-    const q3 = await transport.handleMessage(
-      transport.makeBotContext(candidate.user.view().telegramId, {
-        text: 'Да. Конечно - (тест) #1! +2=2',
-      }),
-    );
-    expect(q3.screen?.text).toContain('Вопрос 3 из 3');
-    expect(q3.screen?.text).toContain('Как удобнее учиться');
-    await waitForSent(candidate.user.view().telegramId, 'Вопрос 3 из 3');
+      await waitUntil(() => guest.labels().includes(WANT));
+      await guest.press(WANT);
+
+      await expectInvitation(guest);
+      const all = await questionnaires();
+      expect(all).toHaveLength(2);
+      expect(all.filter((one) => one.status === 'in_progress')).toHaveLength(1);
+      expect(all.find((one) => one.status === 'in_progress')?.uuid).not.toBe(
+        first.uuid,
+      );
+    });
   });
 
-  // ── B.3: /cancel посреди анкеты → abandoned (ER abandon-wish) ──
+  // ── Вопросы и завершение ──
 
-  test('/cancel посреди анкеты → подтверждение → анкета и желание abandoned', async () => {
-    await startQuestionnaire(student.user.view().telegramId);
-    await waitForSent(student.user.view().telegramId, 'Вопрос 1 из 3');
+  describe('заполнение', () => {
+    test('три вида вопроса и завершение: итог, желание confirmed, «К курсу» — карточка с «Моё желание»', async () => {
+      await wantFromCard();
 
-    // /cancel при активной анкете — экран подтверждения с cancelWarning из пула
-    const confirmScreen = await transport.handleCancel(
-      transport.makeBotContext(student.user.view().telegramId),
-    );
-    expect(confirmScreen.screen?.text).toContain('хотите прервать анкету');
-    expect(confirmScreen.screen?.text).toContain('начать заново');
-    // Анкета ещё не брошена
-    expect(await questionnaireStatus(student, QUESTIONNAIRE_COURSE_ID)).toBe(
-      'in_progress',
-    );
+      await guest.press(BEGIN);
+      await guest.press('Средний');
+      await guest.say('Хочу стать разработчиком');
+      await guest.press('Вечером');
+      await guest.press('Выходные');
+      await guest.press(NEXT);
 
-    // «✅ Да, прервать» → abandon UC + ER abandon-wish
-    const done = await click(student.user.view().telegramId, '✅ Да, прервать');
-    expect(done.screen?.text).toContain('Анкета прервана');
-    expect(done.release).toBe(true);
-    expect(
-      transport.dialogOf(student.user.view().telegramId)?.input,
-    ).toBeUndefined();
+      expect(guest.place().text).toContain('✅ Анкета завершена');
+      expect(guest.labels()).toContain(TO_COURSE);
+      await waitWish('confirmed');
+      const done = await onlyQuestionnaire();
+      expect(done.status).toBe('completed');
+      expect(done.answers.map((answer) => answer.questionCode)).toEqual([
+        'experience_level',
+        'goal_text',
+        'study_format',
+      ]);
+      expect(done.answers[0]?.answerCode).toBe('middle');
+      expect(done.answers[2]?.answerCode).toBe('evening,weekend');
 
-    // ER: желание pending → abandoned (по репозиторию)
-    expect(
-      await waitForWishStatus(student, QUESTIONNAIRE_COURSE_ID, 'abandoned'),
-    ).toBe('abandoned');
-    expect(await questionnaireStatus(student, QUESTIONNAIRE_COURSE_ID)).toBe(
-      'abandoned',
-    );
+      await guest.press(TO_COURSE);
+
+      expect(said(guest, 'Желание пройти курс закреплено.')).toBe(true);
+      expect(guest.place().text).toContain(POOL_CARD);
+      await waitUntil(() => guest.labels().includes(MY_WISH));
+      expect(guest.labels()).toContain(MY_WISH);
+      expect(guest.labels()).not.toContain(WANT);
+    });
   });
 
-  // ── B.4: незавершённая анкета → resume ──
+  // ── Продолжение ──
 
-  test('«Продолжить анкету» после потери сессии → тот же вопрос', async () => {
-    await startQuestionnaire(mentor.user.view().telegramId);
-    await waitForSent(mentor.user.view().telegramId, 'Вопрос 1 из 3');
+  describe('продолжение', () => {
+    test('из pending: «Хочу» → «Назад» → карточка → «Моё желание» → «Продолжить анкету» — текущий вопрос, принятые ответы на месте', async () => {
+      await wantFromCard();
+      await guest.press(BEGIN);
+      await guest.press('Новичок');
+      expect(guest.place().text).toContain('Вопрос 2 из 3');
 
-    // Сессия потеряна (рестарт бота): анкета осталась in_progress
-    dropSession(mentor.user.view().telegramId);
-    await transport.handleStart(
-      transport.makeBotContext(mentor.user.view().telegramId),
-    );
+      await guest.press(BACK);
+      await waitUntil(() => guest.labels().includes(MY_WISH));
+      expect(guest.place().text).toContain(POOL_CARD);
+      await guest.press(MY_WISH);
+      expect(guest.place().text).toContain('ждёт ответов');
+      expect(guest.labels()).toContain(RESUME);
+      await guest.press(RESUME);
 
-    // «Продолжить анкету» → resume → текущий (первый) вопрос
-    const resume = await transport.pressRaw(
-      mentor.user.view().telegramId,
-      Routes.questionnaire.resume(QUESTIONNAIRE_COURSE_ID),
-    );
-    expect(resume.screen?.text).toContain('Вопрос 1 из 3');
-    expect(resume.screen?.text).toContain('Какой у тебя опыт?');
-    // Сессия восстановлена: захват ввода fill-диалогом
-    expect(transport.dialogOf(mentor.user.view().telegramId)?.path).toBe(
-      'questionnaire/fill',
-    );
-    expect(
-      fillContext(mentor.user.view().telegramId)?.questionnaireId,
-    ).toBeDefined();
+      expect(guest.place().text).toContain('Вопрос 2 из 3');
+      expect(guest.place().text).not.toContain('📋 Анкета');
+      const kept = await onlyQuestionnaire();
+      expect(kept.status).toBe('in_progress');
+      expect(kept.answers.map((answer) => answer.answerCode)).toEqual([
+        'novice',
+      ]);
+    });
+
+    test('завершённая анкета — «Продолжить анкету» на экране желания нет', async () => {
+      await wantFromCard();
+      await answerAll();
+      await waitWish('confirmed');
+      await guest.press(TO_COURSE);
+      await waitUntil(() => guest.labels().includes(MY_WISH));
+
+      await guest.press(MY_WISH);
+
+      expect(guest.place().text).toContain('подтверждено');
+      expect(guest.labels()).not.toContain(RESUME);
+    });
+
+    test('прерванная анкета — «Продолжить анкету» не предлагается, карточка снова с «Хочу»', async () => {
+      await wantFromCard();
+      await guest.press(BEGIN);
+      await guest.press(ABANDON);
+      await guest.press('Да');
+
+      await waitWish('abandoned');
+      await waitUntil(() => guest.labels().includes(WANT));
+
+      expect(guest.labels()).toContain(WANT);
+      expect(guest.labels()).not.toContain(MY_WISH);
+      expect(guest.labels()).not.toContain(RESUME);
+      expect((await onlyQuestionnaire()).status).toBe('abandoned');
+    });
   });
 
-  // ── B.5: полное прохождение → completed, желание confirmed (ER) ──
+  // ── /start посреди анкеты ──
 
-  test('полное прохождение: 3 вопроса → completed-экран, желание confirmed', async () => {
-    // Вход в анкету: желание → приглашение → Q1
-    await startQuestionnaire(admin.user.view().telegramId);
-    const resume = await waitForSent(
-      admin.user.view().telegramId,
-      'Вопрос 1 из 3',
-    );
+  describe('/start посреди анкеты', () => {
+    test('меню; возврат через «Курсы» и «Моё желание» — на текущем вопросе, неотправленные отметки пропали, принятые ответы целы', async () => {
+      await wantFromCard();
+      await guest.press(BEGIN);
+      await guest.press('Средний');
+      await guest.say('Хочу стать разработчиком');
+      await guest.press('Вечером');
+      expect(guest.labels()).toContain('✅ Вечером');
 
-    // В1 (single choice): «Средний» → В2
-    const q2 = await click(admin.user.view().telegramId, '2');
-    expect(q2.screen?.text).toContain('Вопрос 2 из 3');
+      await guest.say('/start');
+      expect(guest.labels()).toContain('📖 Курсы');
+      await openCard(guest, POOL_CARD);
+      await waitUntil(() => guest.labels().includes(MY_WISH));
+      await guest.press(MY_WISH);
+      await guest.press(RESUME);
 
-    // В2 (text): свободный ответ → В3
-    const q3 = await transport.handleMessage(
-      transport.makeBotContext(admin.user.view().telegramId, {
-        text: 'Хочу стать разработчиком',
-      }),
-    );
-    expect(q3.screen?.text).toContain('Вопрос 3 из 3');
-
-    // В3 (multiple): отметить оба варианта
-    const sel1 = await click(admin.user.view().telegramId, '1');
-    expect(sel1.screen?.text).toContain('\\[x\\]');
-    const sel2 = await click(admin.user.view().telegramId, '2');
-    expect(sel2.screen?.text).toContain('\\[x\\]');
-    expect(sel2.screen?.keyboard?.rows.flat().some((b) => b.text === '1')).toBe(
-      true,
-    );
-
-    // «Далее -->» → completed: шапка S04 + completionText из пула
-    const done = await click(admin.user.view().telegramId, 'Далее -->');
-    expect(done.screen?.text).toContain('Анкета завершена');
-    expect(done.screen?.text).toContain('Желание пройти курс закреплено');
-    expect(done.release).toBe(true);
-
-    // ER confirm-wish: желание pending → confirmed (по репозиторию)
-    expect(
-      await waitForWishStatus(admin, QUESTIONNAIRE_COURSE_ID, 'confirmed'),
-    ).toBe('confirmed');
-    expect(await questionnaireStatus(admin, QUESTIONNAIRE_COURSE_ID)).toBe(
-      'completed',
-    );
+      expect(guest.place().text).toContain('Вопрос 3 из 3');
+      expect(guest.labels()).toContain('Вечером');
+      expect(guest.labels()).not.toContain('✅ Вечером');
+      const kept = await onlyQuestionnaire();
+      expect(kept.status).toBe('in_progress');
+      expect(kept.answers.map((answer) => answer.questionCode)).toEqual([
+        'experience_level',
+        'goal_text',
+      ]);
+    });
   });
 });

@@ -10,8 +10,9 @@ import { QuestionnaireJsonRepo } from './questionnaire.json-repo';
 // `infra/db/questionnaire-json-repo.test.ts` и `questionnaire-repo-idle.test.ts`
 // (`getIdle` → `findIdle`) + контракт новой записи: нет
 // `updatedAt` → `createdAt`, нет `version` → 0, round-trip обеих веток `kind`,
-// невалидная запись — исключение, файл цел; запись с непустым `draftAnswers`
-// читается и принимает `answer`. `getActive` не переносится (Т18).
+// невалидная запись — исключение, файл цел; старая запись с `draftAnswers` и
+// `cancelWarning` в пуле читается и принимает `answer`, а после записи этих
+// ключей нет в файле ни у одной записи. `getActive` не переносится (Т18).
 // Каталог — временный, живые данные не читаются.
 
 let tmpDir: TempDir;
@@ -244,9 +245,7 @@ describe('QuestionnaireJsonRepo — findIdle (брошенные анкеты)',
 
   test('простой считается от updatedAt, а не от createdAt', async () => {
     const touched = makeStandard({ at: T0 });
-    expectOk(
-      touched.handleAction(NOW - HOUR, { type: 'callback', value: 'a' }),
-    );
+    expectOk(touched.answer(NOW - HOUR, { questionCode: 'q1', answer: 'a' }));
     const stale = makeStandard({ at: T0 });
     const repo = await stored('idle-updated.json', touched, stale);
     expect((await idle(repo)).map((q) => q.uuid)).toEqual([stale.uuid]);
@@ -289,7 +288,8 @@ describe('QuestionnaireJsonRepo — битая запись', () => {
   });
 });
 
-describe('QuestionnaireJsonRepo — запись с черновиком', () => {
+describe('QuestionnaireJsonRepo — старая запись с черновиком и предупреждением', () => {
+  const WARNING = 'Анкета прервана. Ты можешь начать заново в карточке курса.';
   const likertRecord = (uuid: string) => ({
     kind: 'likert',
     uuid,
@@ -298,41 +298,33 @@ describe('QuestionnaireJsonRepo — запись с черновиком', () =>
     currentQuestionCode: 'lq1',
     draftAnswers: { lq1: '3' },
     answers: [],
-    questionPool: likertPool(),
+    questionPool: { ...likertPool(), cancelWarning: WARNING },
     ownerInfo: { context: 'module_completed' },
     createdAt: T0,
     completedAt: null,
   });
-  const withDrafts = async (name: string) => {
+  const withOldKeys = async (name: string) => {
     const standardId = crypto.randomUUID();
     const likertId = crypto.randomUUID();
     const rows = [
-      record(standardId, { draftAnswers: { q1: 'a' } }),
+      record(standardId, {
+        draftAnswers: { q1: 'a' },
+        questionPool: { ...standardPool(), cancelWarning: WARNING },
+      }),
       likertRecord(likertId),
     ];
     const { repo, path } = await repoWith(name, rows);
     return { repo, path, standardId, likertId };
   };
 
-  test('файл с записями обоих видов и непустым draftAnswers читается', async () => {
-    const { repo, standardId, likertId } = await withDrafts('draft-read.json');
-    const standard = await repo.findById(standardId);
-    const likert = await repo.findById(likertId);
-
-    expect(standard?.snapshot()).toMatchObject({
-      kind: 'standard',
-      draftAnswers: { q1: 'a' },
-    });
-    expect(likert?.snapshot()).toMatchObject({
-      kind: 'likert',
-      draftAnswers: { lq1: '3' },
-    });
-  });
-
-  test('answer поверх записи с черновиком: ответ записан, черновик цел, чтение заново без потерь', async () => {
+  test('старая запись обоих видов читается, answer пишет ответ, в файле ключей нет ни у одной записи', async () => {
     const { repo, path, standardId, likertId } =
-      await withDrafts('draft-answer.json');
+      await withOldKeys('old-answer.json');
     const likertBefore = (await repo.findById(likertId))?.snapshot();
+    expect(Object.keys(likertBefore ?? {})).not.toContain('draftAnswers');
+    expect(Object.keys(likertBefore?.questionPool ?? {})).not.toContain(
+      'cancelWarning',
+    );
 
     const loaded = await repo.findById(standardId);
     if (!loaded) throw new Error('анкета не найдена');
@@ -344,7 +336,6 @@ describe('QuestionnaireJsonRepo — запись с черновиком', () =>
       status: 'completed',
       completedAt: T0 + 5000,
       currentQuestionCode: null,
-      draftAnswers: { q1: 'a' },
       version: 1,
       answers: [
         { questionCode: 'q0', answerCode: 'a' },
@@ -352,5 +343,9 @@ describe('QuestionnaireJsonRepo — запись с черновиком', () =>
       ],
     });
     expect((await reread.findById(likertId))?.snapshot()).toEqual(likertBefore);
+
+    const file = await Bun.file(path).text();
+    expect(file).not.toContain('draftAnswers');
+    expect(file).not.toContain('cancelWarning');
   });
 });

@@ -1,7 +1,8 @@
-import { StoryDef } from 'dmg-ui';
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { FillQuestionnaireStoryDef } from '../../questionnaire/fill-questionnaire/fill-questionnaire.story';
 import { CourseWishScreenDef } from './course-wish.screen';
 
-/** Сторис «Желание пройти курс»: один экран; исход — анкета, возврат — «Назад» беседы. */
+/** Сторис «Желание пройти курс»: один экран; исходов нет, анкета — переход в сторис анкеты, возврат — «Назад» беседы. */
 export const WishCourseStoryDef = StoryDef.define({
   name: 'wishCourse',
   label: 'Желание пройти курс',
@@ -12,11 +13,6 @@ export const WishCourseStoryDef = StoryDef.define({
   goal: 'чтобы пройти курс, когда откроется набор',
   start: CourseWishScreenDef,
   screens: [CourseWishScreenDef],
-  outcomes: {
-    questionnaire: {
-      label: 'К анкете',
-      description: 'Человек пошёл заполнять анкету курса.',
-      exits: [CourseWishScreenDef.exits.questionnaire],
-    },
-  },
+  outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [FillQuestionnaireStoryDef],
 });

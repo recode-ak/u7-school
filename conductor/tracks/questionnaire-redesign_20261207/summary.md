@@ -41,6 +41,12 @@
 | Ф3 | ревью | `dmg-reviewer`, Opus `high` | 196 тыс. токенов, 48 вызовов, 6 мин; блокеров нет, 5 major — лишние тесты (≈20) |
 | Ф3 | правки ревью | `dmg-ui-author`, Sonnet | 229 тыс. токенов, 14 вызовов, 6 мин; один круг; тестов 105 → 83 |
 | Ф4 | бриф | `dmg-tech-lead`, Sonnet | 334 тыс. токенов, 74 вызова, 11 мин; принят с правками: H7-1 снят ответом Нурболата (C), `controllers/` целиком в Ф4, исключение grep для тестов Р-9 |
+| Ф4 | red | `dmg-test-designer`, Sonnet | 261 тыс. токенов, 99 вызовов, 12 мин; 26 красных по существу; + правка трёх e2e после реализации (хелпер приглашения, «Назад» на итоге, удаление `/cancel` старой сессии) |
+| Ф4 | домен и backend | `dmg-domain-author`, Sonnet | 66 тыс. токенов, 13 вызовов, 4 мин; зелёный с первого раза; параллельно UI |
+| Ф4 | UI `courses` | `dmg-ui-author`, Sonnet | 75 тыс. токенов, 12 вызовов, 4 мин; UI-37 снят записью C-DEBT-75 |
+| Ф4 | раннер и удаление | `migrator`, Sonnet | 48 тыс. токенов, 7 вызовов, 5 мин; удаление 28 файлов — вместо flash (удаление сцеплено с правками раннера) |
+| Ф4 | данные | `dmg-data-keeper`, Sonnet | 69 тыс. токенов, 20 вызовов, 1 мин; миграция не нужна, бэкап до выкатки (откат на старый код не читает новые записи) |
+| Ф4 | ревью | `dmg-reviewer`, Opus | 198 тыс. токенов, 47 вызовов, 4 мин; блокеров нет; 1 major (дубль e2e), 9 minor — один круг правок (test-designer + ui-author) |
 
 ## Удалённые тесты (TST-08)
 
@@ -53,6 +59,16 @@
 | Ф2 | `questionnaire.ar.view.test.ts` — запрещённые поля ×4 статуса; «`view()` базы — состояние» | `toStrictEqual` в тестах по состояниям и тесты с непустыми `answers`/`draftAnswers`; `view()` — фреймворк (TST-09), потребители — `get-questionnaire.uc`, e2e |
 | Ф2 | `questionnaire.ar.likert.test.ts` — вне шкалы `0`, `3.5`, `да`, пусто; массив; ответ раньше первого | одна строка `6` осталась; общая таблица `INVALID_ANSWER`/`QUESTION_NOT_CURRENT` в `.ar.answer.` |
 | Ф2 | `questionnaire.ar.answer.test.ts` — «ветка по пулу», «отклонённый ответ черновик не трогает» | `questionnaire-engine.test.ts` (`jumpQuestions`) и скачок M в `.ar.view.`; снимок «ничего не меняет» в таблице `INVALID_ANSWER` |
+| Ф4 | `questionnaire.ar.answers.test.ts` (весь, 21) | `handleAction`: выбор, текст, завершение, повреждённая запись → `questionnaire.ar.answer.test.ts`; `CHOICE_EXPECTED` → `INVALID_ANSWER` там же; черновик и устаревший ответ — отменённое поведение |
+| Ф4 | `questionnaire.ar.test.ts` — `screen` (3); `.ar.idle.` — `handleAction` и «после возобновления»; `.ar.likert.` — «завершение», «вопросы по шкале»; `.ar.answer.` — `draftAnswers` (3); `.ar.view.` — черновик (2) | состояния экрана → `.ar.view.test.ts`; сброс флагов простоя → блок «принятым answer» и `start`; баллы и веса Лайкерта → блок `answer` в `.ar.likert.`, шкала → `.ar.view.`; черновик → Р-9 в `questionnaire.state.test.ts` и `questionnaire.json-repo.test.ts` |
+| Ф4 | `questionnaire-screen.test.ts`; backend `handle-action.uc.test.ts` (3), `get-current.uc.test.ts` (2) | удалены с кодом; UC — `answer.uc.test.ts`, `get-respondent-view.uc.test.ts`; сквозной smoke — `backend/questionnaire/src/questionnaire.module.test.ts` на `Answer`/`GetRespondentView` |
+| Ф4 | `runners/u7-bot/src/controllers/questionnaire/stories/*.test.ts` (67) | старые сторис удалены; заполнение, отказы UC, уведомления, Лайкерт-приглашение → `questionnaire.scode.test.ts`, `*.ncode.test.ts`, `open-school-bot-questionnaire.test.ts`; экран ошибки старой сторис — `legacy-ui/bot/bot-ui-story.test.ts` до снятия старого механизма |
+| Ф4 | e2e `questionnaire-ux` (21), `questionnaire-events` (8) | вход и путь — e2e `wish-questionnaire` (беседа) и мир `open-school-bot-questionnaire`; события → сообщения — `*.ncode.test.ts`; простой 3/6/9 ч — `sweep-abandoned-questionnaires.job.test.ts`, `.ar.idle.`, `tests/helpers/test-app.test.ts` |
+| Ф4 | e2e `entry-bridge`: «`/start` при живой анкете» (4), «при живой анкете — старый» (3), «прерывание анкеты → меню», «`/cancel` анкеты без ответа-экрана» | живая старая анкета отменена; `/start` посреди анкеты — e2e `wish-questionnaire`; команды при брошенной сессии анкеты — `update-routes.test.ts` («беседе при любом диалоге»), «сессия %s: /help, /cancel, /link» в `entry-bridge` |
+| Ф4 | e2e `courses-bridge`: выходы в старый механизм (2), «якорь hold при анкете» (2) | «Хочу» → «Приглашение», продолжение — e2e `wish-questionnaire`; старая сессия анкеты без контроллера — `update-routes.test.ts` |
+| Ф4 | e2e `ui-errors` P8-33/34/35 | отказ UC через старые маршруты — `legacy-ui/bot/bot-ui-story.test.ts` (`validation`, `internal`, `conflict`) |
+| Ф4 | `legacy-exits.test.ts` — «желание → questionnaire», «данные не по схеме»; `update-routes.test.ts` — диалоги анкеты | приёмник выхода удалён (`LEGACY_EXIT_CODES` пуст); чужой выход старых снимков — «чужой экран или неизвестный выход»; команды — «беседе при любом диалоге» |
+| Ф4 | ревью: e2e `wish-questionnaire` «старая кнопка прошлого вопроса», `json-repo.test.ts` — первый тест Р-9 | повтор нажатия — `open-school-bot-questionnaire.test.ts` («повтор нажатия на прошлый вопрос не пишет второй ответ»); чтение старой записи — слито со вторым тестом Р-9 (чтение → `answer` → файл без ключей) |
 
 ## Решения оркестратора (очевидные)
 
@@ -67,6 +83,14 @@
 |---|---|---|
 | Лайкерт на экране «Анкета» видит тексты про желание и курс («🎓 К курсу», подтверждения, заметки исходов) | ревью Ф3 | вход трека потребителей Лайкерта (тексты по `kind` или из пула) |
 | П-2, П-5, П-6, П-7; DISC-UI-15 — восьмая копия `foreign`; формулировка UI-38 в `docs/reference/rules.md`; DISC-UI-33 — второй тест «`hint` повторяет `label`/`description`» (кандидат в правило графа) | спайк Ф1, бриф и ревью Ф3 | `discussion.md` `dmg-ui` |
+| Автокнопка «Назад» на итоге анкеты рядом с «🎓 К курсу» (исход `back`), когда вход с карточки курса | Ф4, e2e | `discussion.md` `dmg-ui` (скрывать «Назад» на итоговом состоянии с исходом `back`) |
+| Старые кнопки `questionnaire:fill:*`/`invite:*` и текст при сессии `questionnaire/*` → «Неизвестная команда» / подсказка ввода; `/cancel` без живого экрана беседы — без ответа | Ф4, `dmg-data-keeper`, migrator | вход брифа Ф5 (заглушка Р-4, тест на старые коды анкеты) |
+| Старый снимок `courseWish` с действием `questionnaire` без `questionnaireId` — защита только доступностью (бросок в `done` недостижим), сквозного теста нет | Ф4, `dmg-data-keeper` | вход брифа Ф5 (аудитор) |
+| Чтение полных записей анкет экраном желания ради id | приёмка брифа Ф4 | пункт `dmg-security-auditor` Ф5 |
+| Выкатка: `bun run backup` до выкатки обязателен — откат на код до Ф4 не читает переписанные записи `data/questionnaires`; перед выкаткой — счёт `pending`-желаний без `in_progress`-анкеты (с разрешения) | Ф4, `dmg-data-keeper` | Ф7, `release-check.md` и чек-лист выкатки |
+| Руководства `conductor/architecture/ui/{bot-ui-story,bot-test,bot-controller,bot-architecture}.md` ссылаются на удалённые `controllers/` как на образец | бриф Ф4 | Ф5/Ф7 — со старым механизмом |
+| Комментарии мёртвого пути: `bridge/legacy-exits.ts:5-9` (передача в старое и разбор данных выхода при пустой карте), `tests/helpers/waiting-input.story.ts:23`, `test-bot-transport.ts:230` («живая анкета», `questionnaire:start`) | ревью Ф4 | Ф5 — удаляются с мостом |
+| Карточка курса не перечитывается по `WishEvents.abandoned`/`confirmed`: после «Я передумал» или итога анкеты возможна устаревшая «Моё желание», пока не пришла реакция (безвредно, экран желания перечитывает сам); текст `pending` «Продолжи её…» при скрытой кнопке в том же окне | ревью Ф4, «Сомнение» | Ф7 — решить: `refresh` карточки по событиям желания (одна строка Def) или принять |
 
 ## Решения без ответа
 

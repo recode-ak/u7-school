@@ -5,7 +5,8 @@ import { likertPool, simplePool } from './questionnaire.fixture';
 import type { QuestionnaireState } from './questionnaire.state';
 
 // Контракт state по Def (DOM-11/12): числовая запись, обе ветки `kind` (variant),
-// запись с непустым `draftAnswers` читается.
+// старая запись с `draftAnswers` и `cancelWarning` в пуле читается, лишние ключи
+// в разобранном состоянии отброшены.
 // Фолбэки `updatedAt`/`version` — `BaseEntityFields` фреймворка (TST-09), на записи
 // через репозиторий — `questionnaire.json-repo.test.ts`.
 
@@ -69,16 +70,40 @@ describe('QuestionnaireState — числовая запись и ветки kin
   });
 });
 
-describe('QuestionnaireState — запись с черновиком', () => {
+describe('QuestionnaireState — старая запись с черновиком и предупреждением', () => {
+  const OLD_WARNING =
+    'Анкета прервана. Ты можешь начать заново в карточке курса.';
+
   it.each([
-    ['standard', { ...legacyStandard, draftAnswers: { q2: 'fe,be' } }],
-    ['likert', { ...legacyLikert, draftAnswers: { m1: '3' } }],
-  ] as const)('%s: непустой draftAnswers читается как есть', (kind, row) => {
-    const res = parse(row);
-    expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.output.kind).toBe(kind);
-      expect(res.output.draftAnswers).toEqual(row.draftAnswers);
-    }
-  });
+    [
+      'standard',
+      {
+        ...legacyStandard,
+        draftAnswers: { q2: 'fe,be' },
+        questionPool: { ...simplePool(), cancelWarning: OLD_WARNING },
+      },
+    ],
+    [
+      'likert',
+      {
+        ...legacyLikert,
+        draftAnswers: { m1: '3' },
+        questionPool: { ...likertPool(), cancelWarning: OLD_WARNING },
+      },
+    ],
+  ] as const)(
+    '%s: запись читается, ключей черновика и предупреждения в состоянии нет',
+    (kind, row) => {
+      const res = parse(row);
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.output.kind).toBe(kind);
+        expect(Object.keys(res.output)).not.toContain('draftAnswers');
+        expect(Object.keys(res.output.questionPool)).not.toContain(
+          'cancelWarning',
+        );
+        expect(res.output.answers).toEqual(row.answers);
+      }
+    },
+  );
 });

@@ -6,7 +6,7 @@ import {
   PeerReviewModuleDef,
 } from '@u7-scl/domain/peer-review/contract';
 import {
-  HandleActionUcDef,
+  AnswerUcDef,
   QuestionnaireModuleDef,
   type QuestionnairePool,
   StartQuestionnaireUcDef,
@@ -267,10 +267,10 @@ describe('U7App: в логе операций нет персональных д
     if (questionnaireId === undefined) throw new Error('нет записи анкеты');
     await app.apiApp.dispatch(
       QuestionnaireModuleDef,
-      HandleActionUcDef.command({
+      AnswerUcDef.command({
         questionnaireId,
-        type: 'callback',
-        value: SECRET.answerCode,
+        questionCode: 'q1',
+        answer: SECRET.answerCode,
       }),
       new UserCaller(userSubject({ uuid: RESPONDENT, roles: ['GUEST'] })),
       testTrace(),
@@ -342,7 +342,7 @@ describe('U7App: в логе операций нет персональных д
       'user.registerGuest',
       'user.listUsers',
       'questionnaire.startQuestionnaire',
-      'questionnaire.handleAction',
+      'questionnaire.answer',
       'peer-review.createReview',
       'stream.enrollStudent',
       'stream.getStreamEnrollmentKey',
@@ -383,15 +383,11 @@ describe('U7App: в логе операций нет персональных д
     for (const line of lines) expect(line).not.toContain(value);
   });
 
-  // `previousQuestion` — контент анкеты, не ПД: выход handleAction возвращает
-  // вопрос с вариантами, код ответа лежит и в нём — его исключаем, остальное
-  // (вход `value`, `selectedAnswers`, патч `answers`) ответа содержать не должно.
-  test('в записи handleAction нет ответа анкеты (previousQuestion — контент анкеты, не ПД)', () => {
-    const own = lines.filter((l) => l.includes('"op":"handleAction"'));
+  // Вход `answer` помечен `F.sensitive`, выход пуст: кода ответа в записи нет.
+  test('в записи answer нет ответа анкеты', () => {
+    const own = lines.filter((l) => l.includes('"op":"answer"'));
     expect(own).toHaveLength(1);
-    const record = JSON.parse(own[0] ?? '{}');
-    delete record.result.output.previousQuestion;
-    expect(JSON.stringify(record)).not.toContain(SECRET.answerCode);
+    expect(own[0]).not.toContain(SECRET.answerCode);
   });
 });
 

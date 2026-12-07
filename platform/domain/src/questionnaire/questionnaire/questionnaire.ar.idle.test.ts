@@ -163,17 +163,6 @@ describe('needsSweep и idleFor', () => {
 describe('сброс флагов при активности', () => {
   const flagged = { warnedAt: T0 + 5 * HOUR, continueInvitedAt: T0 + 3 * HOUR };
 
-  it('handleAction сбрасывает оба флага и сдвигает updatedAt', () => {
-    const ar = restore('in_progress', flagged);
-    expectOk(
-      ar.handleAction(T0 + 6 * HOUR, { type: 'callback', value: 'yes' }),
-    );
-    const state = ar.snapshot();
-    expect(state.warnedAt).toBeUndefined();
-    expect(state.continueInvitedAt).toBeUndefined();
-    expect(state.updatedAt).toBe(T0 + 6 * HOUR);
-  });
-
   it('start (invited, стандартная) сбрасывает оба флага', () => {
     const ar = restore('invited', flagged);
     expectOk(ar.start(T0 + 6 * HOUR));
@@ -181,16 +170,6 @@ describe('сброс флагов при активности', () => {
     expect(state.status).toBe('in_progress');
     expect(state.warnedAt).toBeUndefined();
     expect(state.continueInvitedAt).toBeUndefined();
-  });
-
-  it('после возобновления цепочка ступеней начинается заново', () => {
-    const ar = restore('in_progress', flagged);
-    expectOk(
-      ar.handleAction(T0 + 6 * HOUR, { type: 'callback', value: 'yes' }),
-    );
-    ar.pullEvents();
-    expectOk(ar.sweepIdle(T0 + 9 * HOUR));
-    expect(eventNames(ar)).toEqual([QuestionnaireEvents.continueInvite.name]);
   });
 });
 

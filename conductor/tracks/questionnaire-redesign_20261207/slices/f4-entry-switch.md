@@ -290,3 +290,38 @@
 
 - **Сомнение:** (1) grep `draftAnswers` мешает тестам Р-9 → исключение двух файлов — принято; (2) `getQuestionnairesByUser` отдаёт полную запись ради id → лёгкий query — не берём (приёмка 6); (3) `wishCourse` без исходов читается неловко → исход «В главное меню» запасной — принято; (4) `WishQuestionnaireOwner` не через контракт — принято.
 - **Навигация:** правило UI-37 и корневые сторис — `node_modules/dmg-ui/docs/reference/rules.md:167`; `ActionStep.done(ctx, output)` — `packages/core/src/screen/screen-code.types.ts:128`; правила «сторис без исходов» в `dmg-ui` нет.
+
+### Red — `dmg-test-designer` (Sonnet, 2026-12-07)
+
+261 тыс. токенов, 99 вызовов, 12 мин. Полный `bun test`: 6923 pass, 26 fail (6949; база 6997) — все красные новые или переписанные, по существу; `tsc`, `biome`, `arch:check` чисты.
+
+- **Красные:** e2e `wish-questionnaire` (сценарии 1–7, 9 тестов; сценарий 3 зелёный), `course-card.scode` (1), `course-wish.scode` (7), Р-9 в `state.test` (2) и `json-repo.test` (2), состав и `visible` модуля (2), `update-routes` (2), `legacy-exits` (1), `create-ui-app` (1).
+- **Удалено (TST-08):** `questionnaire.ar.answers.test.ts` целиком; блоки старого контракта в `ar`, `ar.idle`, `ar.likert`, `ar.answer`, `ar.view`; `entry-bridge` (живая старая анкета), `courses-bridge` (выходы в старый механизм, describe «якорь hold» — вне брифа: старая сессия анкеты без контроллера), `ui-errors` P8-33/34/35, `legacy-exits` ×2, `update-routes` (диалоги анкеты). Строки «что защищал → где покрыто» — в `summary.md` при коммите.
+- **Отклонения:** сценарий 1 — переход правит то же сообщение, поэтому «одно сообщение» = «число строк чата не выросло, текст — «Приглашение»»; сценарий 2 — экран желания без желания достигается отменой прежнего желания (в `UiChatWorld` нет ссылок). Смежно: `cancelWarning` убран из `questionnaire-world.test-kit.ts` и `questionnaire.scode.test.ts`, код кнопки в `entry-bridge` — `school:hub:open`.
+- **Сомнение:** удалённый describe «hold» в `courses-bridge` — принято оркестратором: проверка «сессия `questionnaire/fill` уходит беседе» есть в `update-routes` и `entry-bridge`.
+- **Навигация:** нет.
+
+### Домен и backend — `dmg-domain-author` (Sonnet, 2026-12-07)
+
+66 тыс. токенов, 13 вызовов, 4 мин. Старый контракт удалён (Ar, state, types, errors, схемы пулов, UC `handleAction`/`getCurrent` домена и backend, `questionnaire-screen.ts`), `cancelWarning` и фраза про `/cancel` из пулов, `visible: true` у `getQuestionnairesByUser`. `bun test platform/domain backend/questionnaire backend/wish` — 1919 pass; `tsc` чист. `QuestionnaireJsonRepo` не менялся — Р-9 зеленеет от схемы state. Отклонение: `json-repo.test.ts:248` — вызов удалённого `handleAction` заменён на `answer` (те же проверки) — принято.
+
+### UI `courses` — `dmg-ui-author` (Sonnet, 2026-12-07)
+
+75 тыс. токенов, 12 вызовов, 4 мин (+ правка фикстуры). «Хочу» на карточке и экране желания → «Приглашение» по id; «Продолжить анкету» — чтение `getQuestionnairesByUser` (`kind: 'standard'`, `in_progress`); `wishCourse` — `outcomes: {}`, `leads` на анкету; изменён один снимок (`courseWish pending`). UI-37 дословно: «модуль openSchoolUi/questionnaire: вспомогательный, в него ведёт только openSchoolUi/courses — сторис у единственного пользователя» — снят записью C-DEBT-75 (оркестратор), без записи возвращается. Граф: 593 узла, 997 рёбер (было 597/998: ушли старые UC и выход). Сомнение: защитный бросок в `questionnaire.done` при пустом id (действие скрыто) — принято.
+
+### Раннер и удаление — `migrator` (Sonnet, 2026-12-07)
+
+48 тыс. токенов, 7 вызовов, 5 мин. `create-ui-app` без `QuestionnaireController`, `UpdateRoutes` без `QUESTIONNAIRE_PATH` (зарезервированные команды — всегда беседе), `LEGACY_EXIT_CODES` пуст, `call-uc` — `get-respondent-view`; `git rm` 28 файлов (`controllers/` целиком, `exit-code-by-id.ts`, e2e `questionnaire-ux`, `questionnaire-events`). Эскалация: `entry-bridge` «/cancel анкеты без ответа-экрана» красный — `/cancel` теперь идёт беседе, у беседы без экрана ответа нет; решение оркестратора — тест удалить (брошенная сессия старой анкеты — снятие старого механизма, Ф5). Совпадение grep в `scripts/ui-code-scanner.test.ts:80` — строковая фикстура сканера, не импорт.
+
+### Оркестратор
+
+- Запись C-DEBT-75 (`code.md`), «Места» C-DEBT-45/60/62 и «Причины» C-DEBT-41/58 — по выводу `arch:check`; `frontend.md` § 4; `biome.json` — снято исключение `controllers/**`.
+- e2e «итог анкеты»: при входе с карточки курса на итоге автокнопка беседы «Назад» рядом с «🎓 К курсу» (путь не пуст) — принято, тест правится; хвост Ф7 — `discussion.md` `dmg-ui` (автокнопка «Назад» на итоге с исходом `back` дублирует исход).
+
+### Данные — `dmg-data-keeper` (Sonnet, 2026-12-07)
+
+69 тыс. токенов, 20 вызовов, 1 мин. Старые записи обоих видов читаются без потери ответов, первая запись переписывает файл без ключей (закреплено Р-9). Миграция не нужна; **бэкап до выкатки обязателен** — код до Ф4 не читает записи, переписанные новым (`draftAnswers` обязателен в старой схеме). Старые снимки `courseWish` и сессии `questionnaire/*` деградируют без падений («Неизвестная команда», подсказка ввода) — хвосты Ф5 в `summary.md`.
+
+### Ревью — `dmg-reviewer` (Opus, 2026-12-07)
+
+198 тыс. токенов, 47 вызовов, 4 мин. Блокеров нет. Major: дубль e2e «старая кнопка прошлого вопроса» с миром анкеты — удалён. Minor: пошаговые проверки сценария 5, слияние тестов Р-9 в `json-repo`, лишняя проверка входа в `course-card.scode`, шапки `entry-bridge`/`update-routes`, JSDoc сторис анкеты, `want.description` экрана желания (MAN-02), длинная строка тест-кита, «Причина» C-DEBT-58 (`StandUiApp`) — исправлены одним кругом. Вне границ: `controller-to-dmg-ui.md` (исправлено оркестратором), комментарии мёртвого пути моста и тест-хелперов — Ф5. Сомнения (карточка не перечитывается по событиям желания; текст `pending` при скрытой кнопке) — хвост Ф7. e2e `wish-questionnaire` прогнан 5 раз — стабилен.

@@ -52,12 +52,11 @@ const base = {
 export class RespondentViews {
   private constructor() {}
 
-  /** Вопрос 1 из 3, один выбор; пул дал и приглашение, и предупреждение отмены (экран его не берёт). */
+  /** Вопрос 1 из 3, один выбор; пул дал приглашение, которое экран «Вопроса» не берёт. */
   static single(extra: Partial<RespondentView> = {}): RespondentView {
     return {
       ...base,
       inviteText: 'Приглашаем пройти короткий опрос',
-      cancelWarning: 'Прогресс будет потерян',
       question: {
         code: 'q1',
         kind: 'single',

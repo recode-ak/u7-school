@@ -1,7 +1,6 @@
 import {
   AlumniReviewScreenDef,
   CourseCardScreenDef,
-  CourseWishScreenDef,
   MentorStreamsScreenDef,
   ModuleWishScreenDef,
   OpenSchoolUiSetDef,
@@ -19,9 +18,7 @@ import {
 } from '@u7-scl/ui';
 import { UiIds } from 'dmg-ui';
 import * as v from 'valibot';
-import { Routes } from '../controllers/shared/routes';
 import type { LegacyExitCode } from './bridge.types';
-import { ExitCodeById } from './exit-code-by-id';
 import type { LearningGoal } from './learning-bridge-controller.types';
 
 // Константы моста перехода: бот на двух механизмах UI.
@@ -102,29 +99,12 @@ const ids = new UiIds(OpenSchoolUiSetDef);
 
 /**
  * Выходы беседы в старый механизм: экран беседы → имя выхода → код экрана
- * старого. Данные выхода — недоверенная строка кода: схема выхода экрана
- * проверяется повторно.
- *
- * Единственный выход в старый механизм — анкета.
+ * старого. Выходов в старый механизм не осталось — карта пуста.
  */
 export const LEGACY_EXIT_CODES: ReadonlyMap<
   string,
   ReadonlyMap<string, LegacyExitCode>
-> = new Map<string, ReadonlyMap<string, LegacyExitCode>>([
-  [
-    ids.screen(CourseWishScreenDef),
-    new Map([
-      [
-        'questionnaire',
-        ExitCodeById.of(
-          CourseWishScreenDef.exits.questionnaire.data,
-          'courseId',
-          Routes.questionnaire.resume,
-        ),
-      ],
-    ]),
-  ],
-]);
+> = new Map();
 
 /**
  * Выходы, которые беседа исполняет сама: экран беседы → имена выходов. В

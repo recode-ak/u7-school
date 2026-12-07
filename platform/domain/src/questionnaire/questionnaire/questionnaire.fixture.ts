@@ -73,7 +73,6 @@ export function onePool(): QuestionnairePool {
 export function mixedPool(): QuestionnairePool {
   return {
     inviteText: 'Приглашаем пройти опрос',
-    cancelWarning: 'Прогресс будет потерян',
     questions: [
       single('q1', [
         ['yes', 'Да'],
@@ -232,7 +231,6 @@ export const stored = (
   respondentId: RESPONDENT,
   status,
   currentQuestionCode: status === 'in_progress' ? 'q1' : null,
-  draftAnswers: {},
   answers: [],
   questionPool: simplePool(),
   ownerInfo: OWNER_INFO,

@@ -1,18 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
-import {
-  GetQuestionnairesByUserUcDef,
-  QuestionnaireModuleDef,
-} from '@u7-scl/domain/questionnaire/contract';
-import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BridgePerson, BridgeWorld } from '../helpers/bridge-world';
-import { waitUntil } from '../helpers/wait-until';
 
-// Вход в бота после переключения: `/start` и команды отвечает беседа `dmg-ui`,
-// старый механизм держит только анкету (путь старой сессии `questionnaire/*`).
-// Мир `core-education` на боевой сборке моста: новый человек, живая анкета
-// (настоящим путём: желание курса с анкетой → приглашение → «Продолжить»),
-// прежние кнопки `app:*`, выходы модулей «↩️ Главное меню», старые сессии.
+// Вход в бота после переключения: `/start` и команды отвечает беседа `dmg-ui`.
+// Мир `core-education` на боевой сборке моста: новый человек, прежние кнопки
+// `app:*`, выходы модулей «↩️ Главное меню», старые сессии.
 // Правила маршрутов — `bridge/update-routes.test.ts`, разбор команд беседой —
 // в пакете `dmg-ui`; здесь — что видит человек и что остаётся в старой сессии.
 
@@ -22,8 +14,6 @@ const MENTOR_TG = 1004;
 const MARINA_TG = 1007;
 const NEWCOMER_TG = 424_242;
 
-const COURSE_WITH_QUESTIONNAIRE = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
-
 const ANCHOR = 'school/bridge';
 const HUB_TITLE = `🏫 ${TEST_SCHOOL.name}`;
 const MENU_HINT = 'Здесь — школа, курсы и учёба. Выбери раздел.';
@@ -31,7 +21,6 @@ const MENU_NOTE = 'Открываю главное меню.';
 const MAIN_MENU = '↩️ Главное меню';
 const CATALOG_MARK = 'Курс 1/';
 const LINK_PREFIX = 'start=';
-const STALE = 'Экран устарел — нажмите /start';
 // Тексты старого механизма: их не должно быть там, где отвечает беседа.
 /** Справка беседы начинается с «Справка: <название экрана>». */
 const CONVERSATION_HELP = 'Справка: ';
@@ -42,63 +31,12 @@ const LEGACY_WELCOME = '«u7 schools»';
 const LEGACY_UNKNOWN = 'Неизвестная команда';
 const LEGACY_LINK_NOTE = 'Ссылку можно получить только на экранах школы';
 
-const LEGACY_CATALOG_PATH = { path: 'course/course-catalog', seq: 4 };
-
 /** Записи лога о сбоях и отказах: `info` беседы («экран открыт по ссылке») — не сбой. */
 const problemsOf = (world: BridgeWorld) =>
   world.logger.records.filter((r) => r.level === 'warn' || r.level === 'error');
 
 /** Тексты всех сообщений чата. */
 const textsOf = (person: BridgePerson) => person.lines().map((l) => l.text);
-
-/** Сообщение чата с `text`; нет — ошибка теста. */
-const lineWith = (person: BridgePerson, text: string) => {
-  const line = person.lines().findLast((l) => l.text.includes(text));
-  if (line === undefined) throw new Error(`нет сообщения «${text}»`);
-  return line;
-};
-
-/**
- * Гость мира с живой анкетой курса: желание курса с анкетой, приглашение,
- * «Продолжить» — вопрос 1 у старого механизма, путь `questionnaire/fill`, ввод ждёт.
- */
-async function withLiveQuestionnaire(
-  world: BridgeWorld,
-): Promise<{ world: BridgeWorld; guest: BridgePerson }> {
-  const planted = await world.plantLegacyScreen(GUEST_TG, LEGACY_CATALOG_PATH, {
-    text: '📝 Записаться',
-    code: `course:course-catalog:apply:${COURSE_WITH_QUESTIONNAIRE}`,
-  });
-  const restarted = await world.restart();
-  const guest = restarted.person(GUEST_TG);
-  await guest.tap(planted.data, planted.line.message_id);
-  await guest.press('🎓 Хочу пройти курс');
-  await waitUntil(() =>
-    guest.lines().some((l) => l.text.includes('Для вас подготовлена анкета')),
-  );
-  await guest.press('▶️ Продолжить анкету');
-  await waitUntil(() =>
-    guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
-  );
-  return { world: restarted, guest };
-}
-
-/** Анкеты гостя в работе: что видит домен до и после действий человека. */
-async function inProgress(world: BridgeWorld) {
-  const guest = await world.app.userByTelegramId(GUEST_TG);
-  return expectOk(
-    await world.app.apiApp.dispatch(
-      QuestionnaireModuleDef,
-      GetQuestionnairesByUserUcDef.command({
-        userId: guest.user.uuid,
-        status: 'in_progress',
-        kind: 'standard',
-      }),
-      guest,
-      testTrace(),
-    ),
-  );
-}
 
 describe('/start: новый человек', () => {
   let world: BridgeWorld;
@@ -210,68 +148,7 @@ describe('команды: роутер моста и беседа одинако
   });
 });
 
-describe('/start при живой анкете', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
-
-  beforeEach(async () => {
-    ({ world, guest } = await withLiveQuestionnaire(
-      await BridgeWorld.create('entry-bridge-start-questionnaire'),
-    ));
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
-    expect(world.dialogOf(GUEST_TG)?.input).toBeDefined();
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('меню беседы, путь — якорь без ожидания ввода, клавиатура вопроса погашена', async () => {
-    await guest.say('/start');
-
-    expect(guest.last().text).toContain(MENU_HINT);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
-    expect(world.dialogOf(GUEST_TG)?.input).toBeUndefined();
-    expect(lineWith(guest, 'Вопрос 1 из 3').keyboard).toEqual([]);
-  });
-
-  test('следующий текст идёт беседе, а не анкете', async () => {
-    await guest.say('/start');
-
-    await guest.say('привет');
-
-    expect(guest.last().text).toBe('Выбери вариант.');
-    expect(textsOf(guest).some((t) => t.includes('Ошибка валидации'))).toBe(
-      false,
-    );
-  });
-
-  test('кнопка прежнего экрана анкеты — «Экран устарел», экран не меняется', async () => {
-    const question = lineWith(guest, 'Вопрос 1 из 3');
-    const data = question.keyboard.flat().find((b) => 'callback_data' in b);
-    if (data === undefined || !('callback_data' in data)) {
-      throw new Error('у вопроса нет кнопок');
-    }
-    await guest.say('/start');
-    const before = guest.lines();
-
-    await guest.tap(data.callback_data, question.message_id);
-
-    expect(world.lastAnswer()).toBe(STALE);
-    expect(guest.lines()).toEqual(before);
-  });
-
-  test('домен анкеты не тронут: анкета в работе, ответов не прибавилось', async () => {
-    const before = await inProgress(world);
-    expect(before).toHaveLength(1);
-
-    await guest.say('/start');
-
-    expect(await inProgress(world)).toEqual(before);
-  });
-});
-
-describe('/help, /cancel, /link, /back по виду живого экрана', () => {
+describe('/help, /cancel, /link, /back', () => {
   let world: BridgeWorld;
 
   beforeEach(async () => {
@@ -282,7 +159,7 @@ describe('/help, /cancel, /link, /back по виду живого экрана',
     await world.cleanup();
   });
 
-  describe('без анкеты — отвечает беседа', () => {
+  describe('экран беседы при брошенной старой сессии меню — отвечает беседа', () => {
     let guest: BridgePerson;
 
     // Хаб школы живёт у беседы, а старая сессия — прежнее меню: так выглядит
@@ -330,44 +207,9 @@ describe('/help, /cancel, /link, /back по виду живого экрана',
       );
     });
   });
-
-  describe('при живой анкете — отвечает старый механизм', () => {
-    let guest: BridgePerson;
-
-    beforeEach(async () => {
-      ({ world, guest } = await withLiveQuestionnaire(world));
-    });
-
-    test('/help — общий справочник без хвоста «Вот что я умею»', async () => {
-      await guest.say('/help');
-
-      expect(guest.last().text).toContain(LEGACY_HELP);
-      expect(guest.last().text).not.toContain('Вот что я умею');
-    });
-
-    test('/cancel — подтверждение прерывания анкеты', async () => {
-      await guest.say('/cancel');
-
-      expect(guest.last().text).toContain('прервать анкету');
-      expect(
-        guest
-          .last()
-          .keyboard.flat()
-          .map((b) => b.text),
-      ).toContain('✅ Да, прервать');
-    });
-
-    test('/link и /back — ответы старого механизма', async () => {
-      await guest.say('/link');
-      expect(guest.last().text).toContain(LEGACY_LINK_NOTE);
-
-      await guest.say('/back');
-      expect(guest.last().text).toContain(LEGACY_UNKNOWN);
-    });
-  });
 });
 
-// «⬅️ Меню» и «↩️ Главное меню» анкеты, «❓ Помощь» прежнего меню — коды
+// «⬅️ Меню» и «↩️ Главное меню» прежних экранов, «❓ Помощь» прежнего меню — коды
 // `app:*`: прежние сообщения их несут, ведут они в меню беседы (общая справка
 // живёт на самом меню, отдельной передачи «справка» нет).
 describe('прежние коды app:main-menu и app:help', () => {
@@ -379,20 +221,6 @@ describe('прежние коды app:main-menu и app:help', () => {
 
   afterEach(async () => {
     await world.cleanup();
-  });
-
-  test('прерывание анкеты → «↩️ Главное меню» — меню беседы, путь — якорь, ввод снят', async () => {
-    let guest: BridgePerson;
-    ({ world, guest } = await withLiveQuestionnaire(world));
-    await guest.say('/cancel');
-    await guest.press('✅ Да, прервать');
-    expect(guest.last().text).toContain('Анкета прервана');
-
-    await guest.press(MAIN_MENU);
-
-    expect(guest.last().text).toContain(MENU_HINT);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
-    expect(world.dialogOf(GUEST_TG)?.input).toBeUndefined();
   });
 
   test.each([
@@ -418,28 +246,6 @@ describe('прежние коды app:main-menu и app:help', () => {
       );
     },
   );
-
-  test('/cancel анкеты без ответа-экрана — меню беседы, а не короткое меню старого', async () => {
-    // Сессия анкеты без контекста ввода: отменять нечего, ответ — только реплика.
-    await world.plantLegacyScreen(
-      GUEST_TG,
-      { path: 'questionnaire/fill', seq: 4 },
-      {
-        text: 'Вопрос',
-        code: 'questionnaire:fill:current:00000000-0000-4000-8000-000000000000',
-      },
-    );
-    world = await world.restart();
-    const guest = world.person(GUEST_TG);
-
-    await guest.say('/cancel');
-
-    expect(guest.last().text).toContain(MENU_HINT);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe(ANCHOR);
-    expect(textsOf(guest).some((t) => t.includes(LEGACY_SHORT_MENU))).toBe(
-      false,
-    );
-  });
 });
 
 // Выход «В главное меню» несёт заметку выхода и ведёт в начало беседы — меню;

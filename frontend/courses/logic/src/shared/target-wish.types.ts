@@ -11,4 +11,7 @@ export type WishTarget =
   | { readonly kind: 'module'; readonly moduleId: string };
 
 /** Данные желания на цель — часть данных экрана без названия; у экрана модуля та же форма. */
-export type TargetWishData = Omit<DataOf<typeof CourseWishScreenDef>, 'title'>;
+export type TargetWishData = Omit<
+  DataOf<typeof CourseWishScreenDef>,
+  'title' | 'questionnaireId'
+>;

@@ -1,6 +1,6 @@
 /**
  * Контракт модуля questionnaire для других модулей и входных адаптеров
- * (D-42, D-45): паспорт модуля, 11 UC, Job, события, ошибки и типы экранов.
+ * (D-42, D-45): паспорт модуля, 9 UC, Job, события, ошибки и ответ респондента.
  */
 export {
   ABANDON_AFTER_HOURS,
@@ -25,15 +25,8 @@ export { QuestionnaireErrors } from './questionnaire/questionnaire.errors';
 export { QuestionnaireEvents } from './questionnaire/questionnaire.events';
 export { QuestionnaireView } from './questionnaire/questionnaire.state';
 export type {
-  CompletedResponse,
-  InviteResponse,
-  NewQuestionResponse,
-  QuestionnaireActionResponse,
   RespondentQuestion,
   RespondentView,
-  StaleAnswerResponse,
-  StaleReason,
-  WaitNextResponse,
 } from './questionnaire/questionnaire.types';
 export {
   RespondentQuestionSchema,
@@ -42,11 +35,9 @@ export {
 export { AbandonUcDef } from './questionnaire/uc/abandon.uc';
 export { AnswerUcDef } from './questionnaire/uc/answer.uc';
 export { DeclineInviteUcDef } from './questionnaire/uc/decline-invite.uc';
-export { GetCurrentUcDef } from './questionnaire/uc/get-current.uc';
 export { GetQuestionnaireUcDef } from './questionnaire/uc/get-questionnaire.uc';
 export { GetQuestionnairesByUserUcDef } from './questionnaire/uc/get-questionnaires-by-user.uc';
 export { GetRespondentViewUcDef } from './questionnaire/uc/get-respondent-view.uc';
-export { HandleActionUcDef } from './questionnaire/uc/handle-action.uc';
 export { SendLikertInviteUcDef } from './questionnaire/uc/send-likert-invite.uc';
 export { StartByInviteUcDef } from './questionnaire/uc/start-by-invite.uc';
 export { StartQuestionnaireUcDef } from './questionnaire/uc/start-questionnaire.uc';

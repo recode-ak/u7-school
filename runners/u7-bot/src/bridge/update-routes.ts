@@ -24,9 +24,6 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'link',
 ]);
 
-/** Начало пути старой сессии живой анкеты: у неё своя справка и отмена. */
-const QUESTIONNAIRE_PATH = 'questionnaire/';
-
 /**
  * Правило моста перехода «чей апдейт»: нажатие решает форма данных, команда —
  * таблица входов и зарезервированных имён, текст и вложение — диалог старого
@@ -55,7 +52,7 @@ export class UpdateRoutes {
     }
     const dialog = this.dialogs.dialogOf(message.from.id);
     if (typeof message.text === 'string' && message.text.startsWith('/')) {
-      return UpdateRoutes.commandOwner(message.text, dialog?.path);
+      return UpdateRoutes.commandOwner(message.text);
     }
     if (dialog?.input !== undefined) return 'legacy';
     return UpdateRoutes.onBridge(dialog?.path) ? 'openSchool' : 'legacy';
@@ -69,20 +66,15 @@ export class UpdateRoutes {
   /**
    * Команда личного чата. Имя — без `@бот`, в нижнем регистре, как у
    * `TelegramSignals` пакета. `/start` с любыми аргументами — беседе (ссылку
-   * разбирает она); зарезервированные — беседе, пока анкета не жива; команда
+   * разбирает она); зарезервированные — беседе; команда
    * точки без аргументов — беседе; прочие — старому.
    */
-  private static commandOwner(
-    text: string,
-    path: string | undefined,
-  ): UpdateOwner {
+  private static commandOwner(text: string): UpdateOwner {
     const [, rawName, args] = COMMAND.exec(text) ?? [];
     const name = rawName?.toLowerCase();
     if (name === undefined) return 'legacy';
     if (name === 'start') return 'openSchool';
-    if (RESERVED_NAMES.has(name)) {
-      return path?.startsWith(QUESTIONNAIRE_PATH) ? 'legacy' : 'openSchool';
-    }
+    if (RESERVED_NAMES.has(name)) return 'openSchool';
     return COMMAND_NAMES.has(name) && (args ?? '').trim() === ''
       ? 'openSchool'
       : 'legacy';

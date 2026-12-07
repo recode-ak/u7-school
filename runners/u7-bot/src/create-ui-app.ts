@@ -2,7 +2,6 @@ import type { U7App } from '@u7-scl/assembly';
 import { getGlobalLogger } from '@u7-scl/assembly';
 import { UserCaller } from 'dmg-core';
 import { Trace } from 'dmg-core/app';
-import { QuestionnaireController } from './controllers/questionnaire/controller';
 import { requestTrace } from './core/dispatch-uc';
 import type { U7BotActor, U7BotUiAppResolve } from './core/u7-bot-app-meta';
 import type { U7BotController } from './core/u7-bot-controller';
@@ -55,7 +54,6 @@ export async function createUiApp(
   const streamController = options.streamController;
   const learningController = options.learningController;
   const mentorController = options.mentorController;
-  const questionnaireController = new QuestionnaireController();
   const schoolController = options.schoolController;
   const courseController = options.courseController;
   const peerReviewController = options.peerReviewController;
@@ -66,7 +64,6 @@ export async function createUiApp(
     courseController,
     learningController,
     mentorController,
-    questionnaireController,
     peerReviewController,
   ]);
 

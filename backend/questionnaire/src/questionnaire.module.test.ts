@@ -3,11 +3,9 @@ import {
   AbandonUcDef,
   AnswerUcDef,
   DeclineInviteUcDef,
-  GetCurrentUcDef,
   GetQuestionnairesByUserUcDef,
   GetQuestionnaireUcDef,
   GetRespondentViewUcDef,
-  HandleActionUcDef,
   SendLikertInviteUcDef,
   StartByInviteUcDef,
   StartQuestionnaireUcDef,
@@ -52,7 +50,7 @@ describe('smoke: каждый UC на реальном репозитории (�
   const dir = TempDir.create('questionnaire-module-test-');
   afterAll(() => dir.dispose());
 
-  it('запуск (с id) → ответ → завершение → список; likert → отказ; abandon; get*', async () => {
+  it('запуск (с id) → два ответа → завершение → список; likert → отказ; abandon; get*', async () => {
     const repo = new QuestionnaireJsonRepo(dir.file('questionnaires.json'));
     const mod = moduleOn(repo);
 
@@ -87,25 +85,27 @@ describe('smoke: каждый UC на реальном репозитории (�
     const id = (questionnaireId: string) => ({ questionnaireId });
     expect(started).toEqual({ questionnaireId: standard.uuid });
 
-    const current = expectOk(
+    const first = expectOk(
       await mod.dispatch(
-        GetCurrentUcDef.command(id(standard.uuid)),
+        GetRespondentViewUcDef.command(id(standard.uuid)),
         respondent,
         testTrace(),
       ),
     );
-    expect(current.type).toBe('new_question');
-    expectOk(
-      await mod.dispatch(
-        HandleActionUcDef.command({
-          ...id(standard.uuid),
-          type: 'callback',
-          value: 'yes',
-        }),
-        respondent,
-        testTrace(),
+    expect(first.question).toMatchObject({ code: 'q1', index: 1, total: 2 });
+    expect(
+      expectOk(
+        await mod.dispatch(
+          AnswerUcDef.command({
+            ...id(standard.uuid),
+            questionCode: 'q1',
+            answer: 'yes',
+          }),
+          respondent,
+          testTrace(),
+        ),
       ),
-    );
+    ).toEqual({});
     const second = expectOk(
       await mod.dispatch(
         GetRespondentViewUcDef.command(id(standard.uuid)),

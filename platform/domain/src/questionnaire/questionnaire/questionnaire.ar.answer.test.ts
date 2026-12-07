@@ -16,8 +16,7 @@ import {
 
 // Контракт `answer(at, { questionCode, answer })`: ответ на
 // текущий вопрос по коду вопроса. Порядок проверок: статус → «текущий ли вопрос» →
-// форма ответа (`buildValidationSchema`). Черновик `draftAnswers` не читается и
-// не пишется; отклонённый вызов ничего не меняет.
+// форма ответа (`buildValidationSchema`). Отклонённый вызов ничего не меняет.
 
 const at = (n: number) => T0 + n * 1000;
 type Answer = string | string[];
@@ -383,36 +382,6 @@ describe('answer — INVALID_ANSWER', () => {
     expect(error.payload).toBeUndefined();
     expect(ar.snapshot()).toEqual(before);
     expect(ar.pullEvents()).toEqual([]);
-  });
-});
-
-describe('answer — черновик draftAnswers не читается и не пишется', () => {
-  const withDraft = (current: string, draft: Record<string, string>) =>
-    QuestionnaireAr.restore(
-      stored('in_progress', {
-        questionPool: mixedPool(),
-        currentQuestionCode: current,
-        draftAnswers: draft,
-        answers:
-          current === 'q1'
-            ? []
-            : [{ questionCode: 'q1', answerCode: 'yes', answeredAt: T0 }],
-      }),
-    );
-
-  it('одиночный ответ: draftAnswers до и после равны', () => {
-    const draft = { q2: 'fe' };
-    const ar = withDraft('q1', draft);
-    expectOk(ar.answer(at(1), { questionCode: 'q1', answer: 'yes' }));
-    expect(ar.snapshot().draftAnswers).toEqual(draft);
-  });
-
-  it('множественный ответ не берёт выбор из черновика и не очищает его', () => {
-    const draft = { q2: 'fe' };
-    const ar = withDraft('q2', draft);
-    expectOk(ar.answer(at(1), { questionCode: 'q2', answer: ['be'] }));
-    expect(ar.snapshot().answers.at(-1)?.answerCode).toBe('be');
-    expect(ar.snapshot().draftAnswers).toEqual(draft);
   });
 });
 

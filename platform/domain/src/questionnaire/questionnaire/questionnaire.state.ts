@@ -35,14 +35,6 @@ const baseEntries = {
       'Код текущего вопроса; null — вопроса нет (приглашение или завершение)',
     ),
   ),
-  draftAnswers: F.sensitive(
-    v.pipe(
-      v.record(v.string(), v.string()),
-      v.description(
-        'Черновик выбранных кодов по коду вопроса (multiple-выбор)',
-      ),
-    ),
-  ),
   answers: F.sensitive(
     v.pipe(v.array(AnswerVo), v.description('Полученные ответы')),
   ),

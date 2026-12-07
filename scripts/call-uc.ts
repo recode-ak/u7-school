@@ -17,7 +17,7 @@
  *   bun run scripts/call-uc.ts get-lesson '{"lessonId":"<uuid>"}'
  *   bun run scripts/call-uc.ts get-step '{"stepId":"<uuid>"}'
  *   bun run scripts/call-uc.ts get-questionnaires-by-user '{"userId":"<uuid>"}'
- *   bun run scripts/call-uc.ts get-current '{"questionnaireId":"<uuid>"}'
+ *   bun run scripts/call-uc.ts get-respondent-view '{"questionnaireId":"<uuid>"}'
  *   bun run scripts/call-uc.ts create-course-wish '{"courseId":"<uuid>"}'
  *
  * UC модулей user, course, wish, questionnaire и stream — DMG: команда через
@@ -100,7 +100,7 @@ function printHelp() {
   bun run scripts/call-uc.ts get-step '{"stepId":"<uuid>"}'
   bun run scripts/call-uc.ts list-courses '{}'
   bun run scripts/call-uc.ts get-questionnaires-by-user '{"userId":"<uuid>"}'
-  bun run scripts/call-uc.ts get-current '{"questionnaireId":"<uuid>"}'
+  bun run scripts/call-uc.ts get-respondent-view '{"questionnaireId":"<uuid>"}'
   bun run scripts/call-uc.ts create-course-wish '{"courseId":"<uuid>"}'
   bun run scripts/call-uc.ts list-streams '{"status":"active"}'
   bun run scripts/call-uc.ts --help

@@ -16,9 +16,8 @@ import type { ConversationExits } from 'dmg-ui/chat-ui';
 import { Handoffs } from './handoffs';
 import { LegacyExits } from './legacy-exits';
 
-// Приёмник выходов беседы: известный выход — передача «в старое» с кодом
-// экрана старого механизма (у выходов с данными — по данным), прочее и данные
-// не по схеме — отказ без передачи.
+// Приёмник выходов беседы: выходов, которые передавали бы в старый механизм,
+// не осталось — любой выход не принят и передачи нет.
 
 const PEER = '1001';
 const ids = new UiIds(OpenSchoolUiSetDef);
@@ -61,23 +60,6 @@ describe('LegacyExits', () => {
     expect(handoffs.take(PEER)).toBeUndefined();
   });
 
-  test('желание курса → «questionnaire» с курсом: передача на продолжение анкеты курса', async () => {
-    const handoffs = new Handoffs();
-
-    const accepted = await exitsOf(handoffs).accept(
-      exitOf(ids.screen(CourseWishScreenDef), 'questionnaire', {
-        courseId: COURSE_ID,
-      }),
-      testTrace(),
-    );
-
-    expect(accepted).toBe(true);
-    expect(handoffs.take(PEER)).toEqual({
-      to: 'legacy',
-      code: `questionnaire:fill:resume:${COURSE_ID}`,
-    });
-  });
-
   test('ввод отзыва → «sent» и «updated»: не принят — их исполняет беседа, передачи нет', async () => {
     const handoffs = new Handoffs();
     const exits = exitsOf(handoffs);
@@ -92,32 +74,6 @@ describe('LegacyExits', () => {
     expect(handoffs.take(PEER)).toBeUndefined();
   });
 
-  test('выход с данными не по схеме или без данных: не принят, передачи нет', async () => {
-    const handoffs = new Handoffs();
-    const exits = exitsOf(handoffs);
-    const course = ids.screen(CourseWishScreenDef);
-
-    const answers = [
-      await exits.accept(exitOf(course, 'questionnaire'), testTrace()),
-      await exits.accept(
-        exitOf(course, 'questionnaire', { courseId: 'не-uuid' }),
-        testTrace(),
-      ),
-      await exits.accept(
-        exitOf(course, 'questionnaire', { courseId: 'a:b' }),
-        testTrace(),
-      ),
-      await exits.accept(exitOf(course, 'questionnaire', {}), testTrace()),
-      await exits.accept(
-        exitOf(course, 'questionnaire', { courseId: 42 }),
-        testTrace(),
-      ),
-    ];
-
-    expect(answers).toEqual([false, false, false, false, false]);
-    expect(handoffs.take(PEER)).toBeUndefined();
-  });
-
   test('чужой экран или неизвестный выход: не принят, передачи нет', async () => {
     const handoffs = new Handoffs();
     const exits = exitsOf(handoffs);
@@ -128,6 +84,13 @@ describe('LegacyExits', () => {
         testTrace(),
       ),
       await exits.accept(exitOf(HUB, 'info'), testTrace()),
+      // Выход из прошлых снимков беседы: анкета открывается переходом, а не выходом.
+      await exits.accept(
+        exitOf(ids.screen(CourseWishScreenDef), 'questionnaire', {
+          courseId: COURSE_ID,
+        }),
+        testTrace(),
+      ),
       await exits.accept(
         exitOf(ids.screen(CourseCardScreenDef), 'enroll'),
         testTrace(),
@@ -145,7 +108,7 @@ describe('LegacyExits', () => {
       ),
     ];
 
-    expect(answers).toEqual([false, false, false, false, false]);
+    expect(answers).toEqual([false, false, false, false, false, false]);
     expect(handoffs.take(PEER)).toBeUndefined();
   });
 });

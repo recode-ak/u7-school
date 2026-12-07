@@ -9,32 +9,24 @@ import {
 } from '@u7-scl/domain/wish/contract';
 import { expectOk, testTrace } from 'dmg-core/testing';
 import { JsonBotSessionRepo } from '../../src/infra/json-bot-session-repo';
-import {
-  type BridgePerson,
-  BridgeWorld,
-  buttonData,
-} from '../helpers/bridge-world';
+import { BridgeWorld } from '../helpers/bridge-world';
 import type { TestApp } from '../helpers/test-app';
 import { waitUntil } from '../helpers/wait-until';
 import { CORE_EDUCATION_WORLD, type WorldDefinition } from '../worlds';
 
 // Курсы на мосте перехода: «📖 Курсы» и прошлые
 // кнопки каталога ведут в каталог беседы, кнопки уведомлений `learning` —
-// на экран желания модуля, выходы беседы — в старый механизм с данными
-// (запись на поток — уже переход на экран записи беседы),
+// на экран желания модуля (запись на поток — переход на экран записи беседы),
 // `/link` и `/start <код>` — ссылки на экран между двумя людьми. Транзит
 // пакета (разбор кода, коллизия, отказ внутри беседы) проверен в `dmg-ui`.
 
 const GUEST_TG = 1001; // «Гость»
 const CANDIDATE_TG = 1002; // «Кандидат»
-const MARINA_TG = 1007; // «Марина»
 
 const CANDIDATE_UUID = '22222222-2222-2222-2222-222222222222';
-const MARINA_UUID = '77777777-7777-4777-8777-777777777777';
 
 const COURSE_JS = 'fafafafa-baba-4aba-8aba-babababababa'; // «Основы программирования»
 const COURSE_TITLE = 'Основы программирования';
-const COURSE_WITH_QUESTIONNAIRE = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const MODULE_JS_SYNTAX = 'a0a0a0a0-a0a0-a0a0-a0a0-a0a0a0a0a0a0'; // «JavaScript Основы»
 const MODULE_ALGORITHMS = 'a1a1a1a1-b1b1-4b1b-8b1b-b1b1b1b1b1b1'; // «Базовые алгоритмы и поиск»
 const LESSON_VARIABLES = 'c0c0c0c0-c0c0-c0c0-c0c0-c0c0c0c0c0c0';
@@ -45,26 +37,17 @@ const CATALOG_MARK = 'Курс 1/';
 const LINK_PREFIX = 'start=';
 const WISH_AT = Date.UTC(2026, 8, 20, 12, 0, 0);
 
-/** Мир желаний: Кандидат выразил желание пройти курс, Марина ждёт анкету курса. */
+/** Мир желаний: Кандидат выразил желание пройти курс. */
 const WISHES_WORLD: WorldDefinition = {
   ...CORE_EDUCATION_WORLD,
   name: 'courses-bridge-wishes',
-  description: 'core-education с желанием Кандидата и «ждущим анкету» Марины',
+  description: 'core-education с желанием Кандидата',
   wishes: [
     {
       uuid: 'aa000001-0000-4000-8000-000000000001',
       userId: CANDIDATE_UUID,
       target: { kind: 'course', courseId: COURSE_JS },
       status: 'expressed',
-      createdAt: WISH_AT,
-      updatedAt: WISH_AT,
-      version: 0,
-    },
-    {
-      uuid: 'aa000002-0000-4000-8000-000000000002',
-      userId: MARINA_UUID,
-      target: { kind: 'course', courseId: COURSE_WITH_QUESTIONNAIRE },
-      status: 'pending',
       createdAt: WISH_AT,
       updatedAt: WISH_AT,
       version: 0,
@@ -232,81 +215,6 @@ describe('кнопки уведомлений learning: желание моду�
   }
 });
 
-describe('выходы беседы в старый механизм с данными', () => {
-  let world: BridgeWorld;
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('«▶️ Продолжить анкету» экрана желания курса — анкета курса старого механизма', async () => {
-    world = await BridgeWorld.create('courses-bridge-exit-questionnaire', {
-      world: WISHES_WORLD,
-    });
-    const planted = await world.plantLegacyScreen(
-      MARINA_TG,
-      LEGACY_CATALOG_PATH,
-      legacyCatalogButton(
-        '📝 Записаться',
-        `apply:${COURSE_WITH_QUESTIONNAIRE}`,
-      ),
-    );
-    world = await world.restart();
-    const marina = world.person(MARINA_TG);
-    await marina.tap(planted.data, planted.line.message_id);
-    expect(marina.last().text).toContain('Анкета по курсу');
-
-    await marina.press('▶️ Продолжить анкету');
-
-    expect(world.dialogOf(MARINA_TG)?.path).toBe('questionnaire/fill');
-  });
-
-  test('«🎓 Хочу пройти курс» анкетного курса — желание pending, приглашение анкеты старого механизма, кнопка открывает Q1', async () => {
-    world = await BridgeWorld.create('courses-bridge-wish-questionnaire');
-    const planted = await world.plantLegacyScreen(
-      GUEST_TG,
-      LEGACY_CATALOG_PATH,
-      legacyCatalogButton(
-        '📝 Записаться',
-        `apply:${COURSE_WITH_QUESTIONNAIRE}`,
-      ),
-    );
-    world = await world.restart();
-    const guest = world.person(GUEST_TG);
-    const guestUuid = '11111111-1111-1111-1111-111111111111';
-    const statuses = async () =>
-      (
-        await world.app.wishRepo.findAllByUserAndTarget(guestUuid, {
-          kind: 'course',
-          courseId: COURSE_WITH_QUESTIONNAIRE,
-        })
-      ).map((wish) => wish.snapshot().status);
-    await guest.tap(planted.data, planted.line.message_id);
-    expect(await statuses()).toEqual([]);
-
-    const screen = await guest.press('🎓 Хочу пройти курс');
-
-    expect(await statuses()).toEqual(['pending']);
-    expect(
-      guest.lines().find((l) => l.message_id === screen.message_id)?.text,
-    ).toContain('пришла отдельным сообщением');
-    await waitUntil(() =>
-      guest.lines().some((l) => l.text.includes('Для вас подготовлена анкета')),
-    );
-    const invite = guest
-      .lines()
-      .findLast((l) => l.text.includes('Для вас подготовлена анкета'));
-    expect(invite?.message_id).not.toBe(screen.message_id);
-
-    await guest.press('▶️ Заполнить анкету');
-
-    await waitUntil(() =>
-      guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
-    );
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
-  });
-});
-
 describe('ссылки на экраны (критерий 5)', () => {
   let world: BridgeWorld;
 
@@ -396,74 +304,5 @@ describe('ссылка уведомления, затем /link', () => {
     await wisher.say('/link');
 
     expect(wisher.last().text).toContain(LINK_PREFIX);
-  });
-});
-
-describe('анкета и общий диспетчер: якорь hold по показу экрана беседы', () => {
-  let world: BridgeWorld;
-  let guest: BridgePerson;
-
-  beforeEach(async () => {
-    world = await BridgeWorld.create('courses-bridge-questionnaire-hold');
-    const planted = await world.plantLegacyScreen(
-      GUEST_TG,
-      LEGACY_CATALOG_PATH,
-      legacyCatalogButton(
-        '📝 Записаться',
-        `apply:${COURSE_WITH_QUESTIONNAIRE}`,
-      ),
-    );
-    world = await world.restart();
-    guest = world.person(GUEST_TG);
-    await guest.tap(planted.data, planted.line.message_id);
-    await guest.press('🎓 Хочу пройти курс');
-    await waitUntil(() =>
-      guest.lines().some((l) => l.text.includes('Для вас подготовлена анкета')),
-    );
-  });
-
-  afterEach(async () => {
-    await world.cleanup();
-  });
-
-  test('кнопка ушедшего экрана courseWish после «▶️ Продолжить анкету» — «Эта кнопка устарела», ввод анкеты цел, следующий текст — ответ анкеты', async () => {
-    const screen = await guest.press('▶️ Продолжить анкету');
-    await waitUntil(() =>
-      guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
-    );
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
-
-    await guest.tap(
-      buttonData(screen, '▶️ Продолжить анкету'),
-      screen.message_id,
-    );
-
-    expect(world.lastAnswer()).toContain('Эта кнопка устарела');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
-    expect(world.dialogOf(GUEST_TG)?.input).toBeDefined();
-
-    await guest.say('2');
-
-    // Вопрос 1 — с выбором: текст не принимает анкета, а не беседа («Выбери вариант.»).
-    expect(guest.last().text).toContain('Ошибка валидации');
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('questionnaire/fill');
-  });
-
-  test('ссылка беседы с показом экрана посреди анкеты — ввод старого снят, экран у беседы, текст идёт беседе', async () => {
-    await guest.press('▶️ Продолжить анкету');
-    await waitUntil(() =>
-      guest.lines().some((l) => l.text.includes('Вопрос 1 из 3')),
-    );
-    expect(world.dialogOf(GUEST_TG)?.input).toBeDefined();
-
-    await guest.say('/start courses');
-
-    expect(guest.last().text).toContain(CATALOG_MARK);
-    expect(world.dialogOf(GUEST_TG)?.path).toBe('school/bridge');
-    expect(world.dialogOf(GUEST_TG)?.input).toBeUndefined();
-
-    await guest.say('привет');
-
-    expect(guest.last().text).toBe('Выбери вариант.');
   });
 });

@@ -4,9 +4,10 @@ import type { DialogState } from '../legacy-ui';
 import type { UpdateOwner } from './bridge.types';
 import { UpdateRoutes } from './update-routes';
 
-// Правило «чей апдейт»: нажатие решает форма данных; команды — по таблице
-// Р4-1 брифа Ф4 (`/start` и команды точек — беседе, `/help`, `/cancel`,
-// `/back`, `/link` — беседе, пока не жива анкета старого механизма); текст и
+// Правило «чей апдейт»: нажатие решает форма данных; `/start`,
+// `/help`, `/cancel`, `/back`, `/link` — беседе при любом диалоге старой сессии
+// (в том числе брошенной сессии анкеты) и с аргументами; `/study` — беседе
+// только без аргументов; текст и
 // вложение — по диалогу старой сессии отправителя.
 
 const PERSON = 1001;
@@ -21,20 +22,23 @@ const STREAM_ANCHOR: DialogState = { path: 'stream/bridge', seq: 3 };
 const ANCHORS = [ANCHOR, COURSE_ANCHOR, PEER_REVIEW_ANCHOR, STREAM_ANCHOR];
 const ANCHOR_INPUT: DialogState = { ...ANCHOR, input: {} };
 const MENU: DialogState = { path: 'app/menu', seq: 2 };
-/** Приглашение в анкету без начатого диалога: живой анкетой не считается. */
+/** Приглашение в анкету без начатого диалога. */
 const INVITE: DialogState = { path: 'app/invite', seq: 2 };
-/** Живая анкета: путь `questionnaire/*`, экран без ввода и с ожиданием ввода. */
-const QUESTIONNAIRE: DialogState = { path: 'questionnaire/fill', seq: 5 };
-const QUESTIONNAIRE_INPUT: DialogState = { ...QUESTIONNAIRE, input: {} };
-/** Все виды диалога отправителя: нет сессии, старые экраны, якоря, анкета. */
+/** Сессия анкеты старого механизма, оставшаяся в сохранённых данных бота. */
+const OLD_QUESTIONNAIRE: DialogState = { path: 'questionnaire/fill', seq: 5 };
+const OLD_QUESTIONNAIRE_INPUT: DialogState = {
+  ...OLD_QUESTIONNAIRE,
+  input: {},
+};
+/** Все виды диалога отправителя: нет сессии, старые экраны, якоря, сессия анкеты. */
 const ALL_DIALOGS: (DialogState | undefined)[] = [
   undefined,
   MENU,
   INVITE,
   ...ANCHORS,
   ANCHOR_INPUT,
-  QUESTIONNAIRE,
-  QUESTIONNAIRE_INPUT,
+  OLD_QUESTIONNAIRE,
+  OLD_QUESTIONNAIRE_INPUT,
 ];
 /** Код ссылки на экран: 22 знака `[A-Za-z0-9_-]`. */
 const LINK_CODE = 'Ab3_-Ab3_-Ab3_-Ab3_-Ab';
@@ -156,9 +160,8 @@ describe('UpdateRoutes.owner: сообщение личного чата', () =>
   });
 });
 
-// Команды (Р4-1): `/start` — беседе всегда; `/help`, `/cancel`, `/back`,
-// `/link` — беседе, а при живой анкете (путь старой сессии `questionnaire/*`)
-// — старому; команда точки без аргументов — беседе при любом диалоге.
+// Команды: `/start`, `/help`, `/cancel`, `/back`, `/link` — беседе всегда;
+// команда точки без аргументов — беседе при любом диалоге.
 describe('UpdateRoutes.owner: /start', () => {
   const texts = [
     '/start',
@@ -172,7 +175,7 @@ describe('UpdateRoutes.owner: /start', () => {
     '/start\tx',
   ];
 
-  test('любые аргументы — беседе при любом диалоге: без сессии, меню, приглашение, якоря, анкета', () => {
+  test('любые аргументы — беседе при любом диалоге: без сессии, меню, приглашение, якоря, брошенная сессия анкеты', () => {
     for (const dialog of ALL_DIALOGS) {
       const routes = routesWith(dialog);
       const owners = texts.map((text) =>
@@ -195,8 +198,8 @@ describe('UpdateRoutes.owner: /help, /cancel, /back, /link', () => {
     `/${name}\tx`,
   ];
 
-  test('без живой анкеты — беседе при любом диалоге, в том числе без сессии, на меню и приглашении', () => {
-    for (const dialog of [undefined, MENU, INVITE, ...ANCHORS, ANCHOR_INPUT]) {
+  test('беседе при любом диалоге: без сессии, меню, приглашение, якоря, брошенная сессия анкеты с вводом и без', () => {
+    for (const dialog of ALL_DIALOGS) {
       for (const name of names) {
         const owners = forms(name).map((text) =>
           routesWith(dialog).owner(updates.text(PERSON, text)),
@@ -205,37 +208,10 @@ describe('UpdateRoutes.owner: /help, /cancel, /back, /link', () => {
       }
     }
   });
-
-  test('при живой анкете, с вводом и без, — старому', () => {
-    for (const dialog of [QUESTIONNAIRE, QUESTIONNAIRE_INPUT]) {
-      for (const name of names) {
-        const owners = forms(name).map((text) =>
-          routesWith(dialog).owner(updates.text(PERSON, text)),
-        );
-        expect(owners).toEqual(forms(name).map(() => 'legacy'));
-      }
-    }
-  });
-
-  test('«анкета жива» — только путь `questionnaire/*`: приглашение `app/invite`, меню и якоря не живые, соседний путь — нет', () => {
-    const notAlive = [
-      INVITE,
-      MENU,
-      ...ANCHORS,
-      { path: 'questionnaires/fill', seq: 5 },
-      { path: 'app/questionnaire/fill', seq: 5 },
-    ];
-
-    const owners = notAlive.map((dialog) =>
-      routesWith(dialog).owner(updates.text(PERSON, '/help')),
-    );
-
-    expect(owners).toEqual(notAlive.map(() => 'openSchool'));
-  });
 });
 
 describe('UpdateRoutes.owner: /study', () => {
-  test('/study и /study@бот без параметра — беседе при любом диалоге, в том числе при ожидании ввода и живой анкете', () => {
+  test('/study и /study@бот без параметра — беседе при любом диалоге, в том числе при ожидании ввода и брошенной сессии анкеты', () => {
     for (const dialog of ALL_DIALOGS) {
       const routes = routesWith(dialog);
       for (const text of ['/study', '/study@u7_bot']) {
@@ -294,23 +270,23 @@ describe('UpdateRoutes.owner: прочие команды', () => {
 // Разбор имени — как у `TelegramSignals` пакета: без `@бот`, в нижнем регистре.
 describe('UpdateRoutes.owner: регистр и @бот в имени команды', () => {
   test('/START, /Help@бот, /CANCEL, /Link, /BACK, /Study — как строчные', () => {
-    const beside = routesWith(MENU);
-    const alive = routesWith(QUESTIONNAIRE);
+    const routes = routesWith(MENU);
+    const abandoned = routesWith(OLD_QUESTIONNAIRE);
 
-    const cases: [string, UpdateOwner, UpdateOwner][] = [
-      ['/START', 'openSchool', 'openSchool'],
-      ['/Start@U7_Bot x y', 'openSchool', 'openSchool'],
-      ['/Help@u7_bot', 'openSchool', 'legacy'],
-      ['/CANCEL', 'openSchool', 'legacy'],
-      ['/Link', 'openSchool', 'legacy'],
-      ['/BACK', 'openSchool', 'legacy'],
-      ['/Study', 'openSchool', 'openSchool'],
-      ['/STUDY abc', 'legacy', 'legacy'],
+    const cases: [string, UpdateOwner][] = [
+      ['/START', 'openSchool'],
+      ['/Start@U7_Bot x y', 'openSchool'],
+      ['/Help@u7_bot', 'openSchool'],
+      ['/CANCEL', 'openSchool'],
+      ['/Link', 'openSchool'],
+      ['/BACK', 'openSchool'],
+      ['/Study', 'openSchool'],
+      ['/STUDY abc', 'legacy'],
     ];
 
-    for (const [text, besideOwner, aliveOwner] of cases) {
-      expect(beside.owner(updates.text(PERSON, text))).toBe(besideOwner);
-      expect(alive.owner(updates.text(PERSON, text))).toBe(aliveOwner);
+    for (const [text, owner] of cases) {
+      expect(routes.owner(updates.text(PERSON, text))).toBe(owner);
+      expect(abandoned.owner(updates.text(PERSON, text))).toBe(owner);
     }
   });
 });

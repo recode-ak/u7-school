@@ -438,7 +438,6 @@
         "runners/*/src/**",
         "frontend/*/*/src/**",
         "frontend/app/src/**",
-        "!runners/u7-bot/src/controllers/**",
         "!runners/u7-bot/src/core/**",
         "!runners/u7-bot/src/infra/**",
         "!runners/u7-bot/src/legacy-ui/**",

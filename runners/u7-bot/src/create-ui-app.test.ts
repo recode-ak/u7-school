@@ -211,7 +211,7 @@ describe('createUiApp — мост-контроллеры', () => {
     expect(bundle.uiApp.getController('mentor')).toBe(bridge.mentorController);
   });
 
-  test('порядок контроллеров uiApp: school, stream, course, learning, mentor, questionnaire, peer-review', async () => {
+  test('порядок контроллеров uiApp: school, stream, course, learning, mentor, peer-review', async () => {
     const { source } = makeSource();
 
     const { uiApp } = await createUiApp(source, {
@@ -229,7 +229,6 @@ describe('createUiApp — мост-контроллеры', () => {
       'course',
       'learning',
       'mentor',
-      'questionnaire',
       'peer-review',
     ]);
   });

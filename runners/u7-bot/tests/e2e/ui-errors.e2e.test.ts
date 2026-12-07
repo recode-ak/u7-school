@@ -6,17 +6,6 @@ import {
   expect,
   test,
 } from 'bun:test';
-import {
-  GetQuestionnairesByUserUcDef,
-  QuestionnaireModuleDef,
-  QuestionnairePoolSchema,
-  StartQuestionnaireUcDef,
-} from '@u7-scl/domain/questionnaire/contract';
-import { type OperationRef, SystemCaller } from 'dmg-core';
-import { expectOk, testTrace } from 'dmg-core/testing';
-import * as v from 'valibot';
-import { QuestionnaireController } from '../../src/controllers/questionnaire/controller';
-import type { U7BotActor } from '../../src/core/u7-bot-app-meta';
 import { U7BotController } from '../../src/core/u7-bot-controller';
 import { U7BotUiStory } from '../../src/core/u7-bot-ui-story';
 import {
@@ -40,21 +29,14 @@ import {
  * - маршрутизация: неизвестный контроллер/стори (P8-24);
  * - команды: исключение стори в pipe + склейка `continue`-нотисов над
  *   ответом `stop` (P8-32);
- * - отказы UC в стори: validation (P8-33), conflict (P8-34), internal
- *   (P8-35) — через реальные анкетные маршруты;
  * - ввод: `errorNotify` поверх диалога, `awaitInput` сохраняется (P8-36)
  *   — стори-лаборатория в этом же файле.
  *
- * Статус сверки P8-33…P8-36 в сценариях отмечен «≠ намеренно»: тесты
+ * Статус сверки P8-24, P8-32, P8-36 в сценариях отмечен «≠ намеренно»: тесты
  * фиксируют НЫНЕШНЕЕ поведение платформы.
  */
 
 const MARINA_TG = 1007;
-const PROBE_FROM: OperationRef = {
-  kind: 'useCase',
-  module: 'probe',
-  name: 'probe',
-};
 
 /** Стори «уведомление»: продолжает pipe и оставляет notice. */
 class LabNoticeStory extends U7BotUiStory {
@@ -125,33 +107,13 @@ class LabController extends U7BotController {
   ];
 }
 
-/** Пул одного вопроса — для настоящей анкеты в статусе in_progress. */
-const oneQuestionPool = () =>
-  v.parse(QuestionnairePoolSchema, {
-    inviteText: 'Анкета',
-    questions: [
-      {
-        question: 'Какой у тебя опыт?',
-        questionCode: 'q1',
-        type: 'choice',
-        multiple: false,
-        answers: [{ answer: 'Новичок', answerCode: 'novice' }],
-      },
-    ],
-  });
-
 describe('E2E: экраны ошибок UI-слоя (F-33)', () => {
   let app: TestApp;
   let transport: TestBotTransport;
-  let marina: U7BotActor;
 
   beforeAll(async () => {
     app = await createTestApp('e2e-ui-errors');
-    transport = createTestBotTransport(app, [
-      new QuestionnaireController(),
-      new LabController(),
-    ]);
-    marina = await app.userByTelegramId(MARINA_TG);
+    transport = createTestBotTransport(app, [new LabController()]);
   });
 
   beforeEach(() => {
@@ -174,32 +136,6 @@ describe('E2E: экраны ошибок UI-слоя (F-33)', () => {
     String(response.screen?.text ?? '');
 
   const startMenu = () => transport.handleStart(ctx(MARINA_TG));
-
-  /** Настоящий `startQuestionnaire` — анкета in_progress (для conflict). */
-  async function createStandard(courseId: string): Promise<string> {
-    expectOk(
-      await app.apiApp.dispatch(
-        QuestionnaireModuleDef,
-        StartQuestionnaireUcDef.command({
-          pool: oneQuestionPool(),
-          ownerInfo: { courseId },
-        }),
-        new SystemCaller(PROBE_FROM, marina),
-        testTrace(),
-      ),
-    );
-    const list = expectOk(
-      await app.apiApp.dispatch(
-        QuestionnaireModuleDef,
-        GetQuestionnairesByUserUcDef.command({ userId: marina.user.uuid }),
-        marina,
-        testTrace(),
-      ),
-    );
-    const created = list.find((q) => String(q.ownerInfo.courseId) === courseId);
-    if (!created) throw new Error('Созданная анкета не найдена');
-    return created.uuid;
-  }
 
   // ── Маршрутизация ──
 
@@ -240,59 +176,6 @@ describe('E2E: экраны ошибок UI-слоя (F-33)', () => {
     expect(String(response.screen?.text)).toContain(
       'Произошла внутренняя ошибка',
     );
-  });
-
-  // ── Отказы UC в стори ──
-
-  test('P8-33: validation — «Ошибка валидации» со списком полей и выходом', async () => {
-    await startMenu();
-
-    const response = await transport.pressRaw(
-      MARINA_TG,
-      'questionnaire:invite:start:not-a-uuid',
-    );
-
-    expect(textOf(response)).toContain('Ошибка валидации');
-    expect(textOf(response)).toContain('questionnaireId');
-    expect(Screen.of(response).texts()).toContain('⬅️ Меню');
-    assertDialogResponseMarkdownSafe(response);
-  });
-
-  test('P8-34: conflict — «⚠️» с текстом ошибки и выходом в меню', async () => {
-    const qId = await createStandard(crypto.randomUUID());
-    await startMenu();
-
-    const response = await transport.pressRaw(
-      MARINA_TG,
-      `questionnaire:invite:start:${qId}`,
-    );
-
-    expect(textOf(response)).toContain('⚠️');
-    expect(textOf(response)).toContain('не в статусе invited');
-    expect(Screen.of(response).texts()).toContain('⬅️ Меню');
-    assertDialogResponseMarkdownSafe(response);
-  });
-
-  test('P8-35: internal — общий экран без доменных деталей', async () => {
-    const file = `${app.fixtures.dbDir}/questionnaires/questionnaires.json`;
-    const original = await Bun.file(file).text();
-    try {
-      await Bun.write(file, '{{{ not json');
-      await startMenu();
-
-      const response = await transport.pressRaw(
-        MARINA_TG,
-        `questionnaire:invite:start:${crypto.randomUUID()}`,
-      );
-
-      expect(textOf(response)).toContain('Произошла внутренняя ошибка');
-      expect(textOf(response)).not.toContain('not json');
-      expect(textOf(response)).not.toContain('SyntaxError');
-      expect(Screen.of(response).texts()).toContain('⬅️ Меню');
-      assertDialogResponseMarkdownSafe(response);
-    } finally {
-      await Bun.write(file, original);
-    }
   });
 
   // ── Ошибка без экрана ──
