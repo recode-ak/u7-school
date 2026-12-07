@@ -42,3 +42,8 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [./roadmap/ui-screen-logic.md](./roadmap/ui-screen-logic.md)*
+
+---
+
+- [ ] **Track: Главное меню и `/start` на `dmg-ui` — модуль UI `home`, «✍️ Написать отзывы» на хабах учёбы и ментора, снятие старого меню и `ensure-registered`; T-DEBT-16, T-DEBT-18, C-DEBT-65**
+*Link: [./tracks/main-menu-dmg-ui_20261207/](./tracks/main-menu-dmg-ui_20261207/)*
