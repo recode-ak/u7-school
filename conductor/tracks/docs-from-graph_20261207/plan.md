@@ -1,7 +1,7 @@
 # План: генерация документации из графа и перенос документации u7-school
 
 **Трек:** `docs-from-graph_20261207` · [spec](./spec.md)
-**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в `~/dev/tools/dmg/*` (каталоги добавлены в сессию `/add-dir` 2026-12-07). Пакеты в u7-school — локальной связкой ([platform-edit.md](../../architecture/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
+**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в git worktree `~/dev/tools/dmg/dmg-core-docs-from-graph`, `~/dev/tools/dmg/dmg-ui-docs-from-graph` (с 2026-12-08; основные каталоги `~/dev/tools/dmg/dmg-*` — на `main`, в них работают другие сессии — не трогать); в worktree `dmg-ui` `node_modules/dmg-core` — симлинк на worktree `dmg-core`, `bun install` там не запускать до тега. Пакеты в u7-school — локальной связкой ([platform-edit.md](../../architecture/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
 
 ## Модели и усилие
 
