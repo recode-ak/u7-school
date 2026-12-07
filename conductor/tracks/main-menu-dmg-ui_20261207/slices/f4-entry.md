@@ -252,3 +252,53 @@ TG-03…TG-06, UI-03/24/25/36/37, UI-35, CH-01; ERR-01, ERR-07; ARC-14; NM-01 (`
 - **О-3 / Расхождение 1** — Р-5 и критерий 5 spec поправлены сейчас (вход red): вне ввода `/cancel` показывает экран заново, без живого экрана — тишина.
 - **Сомнения и навигация отчёта** — хвосты приёмки трека (поле выхода для человека — уже записано в Ф1; оглавление гайдов `dmg-ui`: разбор команд, `/cancel` вне ввода).
 - **База числа тестов** — после слияния `main` в ветку (правило `workflow.md` «Трек в отдельной ветке»), до red.
+
+## Отчёты ролей (сжато, оркестратор)
+
+### Red (`dmg-test-designer`, Sonnet `high`)
+
+Принят оркестратором (Opus): прогон `bun test runners/u7-bot runners/assembly` — 2099 pass, 69 fail, 1 error (нет модуля `./log-level-command`), совпадает с отчётом; прод-код не тронут, пробных файлов нет. База u7-bot до правок — 2019 pass.
+
+- **Новые:** `tests/e2e/entry-bridge.e2e.test.ts` (п. 2–7, 11: `/start` новым человеком, анкета S5, команды с анкетой и без, `app:*`, выходы модулей, старые сессии, паритет `TelegramSignals`); `src/infra/log-level-command.test.ts` (п. 8); `runners/assembly/src/logger.test.ts` (`parseLogLevel`); `open-school-bot-story.test.ts` (`publishMenu`); `bot-command-menu.test.ts` (`clear`); `school-bridge-controller.test.ts` (`bridge:menu` без адреса); `legacy-exits.test.ts` («mainMenu и study не приняты»); `telegram-guests.test.ts` (строка 8 — характеризация, зелёная); `streams-create.e2e.test.ts` — хвост Ф3: админ вне списка школы по `mentor:create-stream:start` → мастер → отказ UC (характеризация, зелёная; полный сценарий, ≈20 строк).
+- **Переписаны:** `update-routes.test.ts` (таблица Р4-1 через `owner()`), `ui-app.test.ts` (`app:*`, `/cancel` → `bridge:menu`; «`/help` без описаний»), `transition-bridge(-story).test.ts`, `bot-dispatcher.test.ts`, e2e `school`, `courses-bridge`, `streams-enroll`, `study-hub`, `learning-bridge`, `mentor-bridge` (сессии `mentor/*`), `peer-review-bridge` (вход через старый код хаба).
+- **Удалено red-автором** (отменённое поведение, к удаляемому коду не привязано): `open-school-bot.ui-app.test.ts` «`after` в исходе не задан» → `bridge.const.test.ts`, `entry-bridge` «выходы модулей»; `update-routes.test.ts` — разбор `LINK_CODE`/ключей, «параметр не по формату», «команды — старому при любом диалоге», четыре `/link`/`/cancel` на якоре → таблица Р4-1, сквозное `/start <код>` — `courses-bridge`; `transition-bridge-story.test.ts` — «туда: меню погашено маркером», «обратно … погашен строкой выбора», «сдвиг штампа: кнопка прежнего меню», «/cancel — короткое меню» → `entry-bridge`, `school.e2e`; `study-hub.e2e` «`/help` перечисляет «Моя учёба»» → `open-school-bot-home.test.ts`.
+- **Удаления для авторов** (вместе с кодом) — список в промпте механики `mm-F4-mech` (E) и шаге логики (`/log_level` в `ui-app.test.ts`, `app-controller.test.ts`, e2e P1-24…27; `handleMessengerEvent` в `ui-app.test.ts`).
+- **API, принятые red** (автор логики принимает или эскалирует): `new LogLevelCommand({ adminTelegramIds, logger }).install(bot)`; `BotCommandMenu.clear()`; `OpenSchoolBot.publishMenu()`; мост `school` принимает `bridge:menu`.
+
+Решения оркестратора по сомнениям red:
+- **Мировые тесты держатся на непроверенном поведении беседы** (правка меню на месте, заметка выхода, гашение клавиатуры анкеты, тишина `/cancel` без экрана) — принято: проверяет реализация; неверное ожидание — эскалация автора, правка тем же агентом.
+- **`/cancel` при старой сессии `peer-review/campaign` с вводом** (до перевода `peer-review`): беседа молчит, ввод старого висит — вопрос `dmg-data-keeper` (есть ли такие сессии по схеме и что видит человек); до его вердикта принимаем как в брифе.
+
+### Механика A (flash, `mm-F4-mech`, $0.148, 85 ходов, 0 кругов)
+
+Принята оркестратором: `after: 'home'` — 12 сторис, `study` → `StudyHubScreenDef.at({})`; тексты 13 `exits.mainMenu` и `exits.study`; `LEGACY_EXIT_CODES` — только `CourseWish`; `CONVERSATION_EXITS` +13; `toMainMenu`/`toStudy`, `LEARNING_CODES`/`MENTOR_CODES`, `menuButtons` и `*_BRIDGE_MENU_BUTTON` пяти мостов удалены; удаления E — по списку промпта (строки «что защищал → где покрыто» — в итоге фазы). Граф — 575 узлов, 956 рёбер; `arch:check` 0; снимки не менялись. Промежуточно 137 красных + 1 error: сверх red — e2e, идущие `/start` → кнопка моста в старом меню (`stream-lifecycle`, `streams-*`, `mentoring`, `learning-*`): кнопок мостов уже нет, а `/start` ещё у старого — зеленеют с шагом логики. Отклонение: пути четырёх экранов в брифе неточны (`review-hub` — `peer-review/write-reviews/`, `study-progress` — `learning/shared/` и др.) — без последствий.
+
+### Логика (`dmg-ui-author`, Sonnet)
+
+`UpdateRoutes` по Р4-1…Р4-3 (`QUESTIONNAIRE_PATH`); `via: 'menu'`, `OPEN_SCHOOL_BOT_RESERVED_COMMANDS`; `SCHOOL_BRIDGE_ANCHOR.menu` → `Handoffs.toOpenSchool(peer)`; `U7BotUiApp`: `app:*` и `/cancel` без экрана → `school:bridge:menu` (сначала `reopen` меню `app/menu` для ответа стори с экраном), `#shortMenuScreen` и `handleMessengerEvent` удалены, «Вот что я умею:» — только при описаниях; `parseLogLevel` — `Object.hasOwn`; `LogLevelCommand` (`infra/`, до `bridge.install`; не личный чат — `next()`; параметр `AppController` сохранён как `_adminTelegramIds` до Ф5); `publishMenu` + `BotCommandMenu.clear()`. Удалены: `/log_level` в `ui-app.test.ts` (2), `app-controller.test.ts` (4), e2e P1-24…27 → `log-level-command.test.ts`; `handleMessengerEvent` в `ui-app.test.ts` (2) → `telegram-guests.community.test.ts:167,239`.
+
+Эскалации, решены оркестратором:
+- **ARC-12 C-DEBT-58** (`telegram-guests.ts`, `bot-command-menu{,.types}.ts` больше не долг) — строки «Места» сняты в `conductor/debt/code.md`, там же убрано «в боте `/start` держит старый механизм»; остальной текст записи — Ф7 (ФР-10).
+- **4 e2e старого тестового мира** (нет моста `school` → делегат отвечает «Неизвестная команда»; бриф их не назвал; автору правку отклонил классификатор прав) — с разрешения Нурболата (терминал) правил оркестратор: удалены `main-menu.e2e` «P1-09: /cancel вне диалога — короткое меню» (→ `ui-app.test.ts` «/cancel … через мост school», `entry-bridge.e2e` п. 5) и «app:help возвращает инструкцию» (→ `ui-app.test.ts` `app:help` → `bridge:menu`, `entry-bridge.e2e` п. 5); `transport.e2e` P1-35 — без части `/log_level` (→ `log-level-command.test.ts` «@бот»); `questionnaire-ux.e2e` P7-44 — без ожидания «❓ Помощь» короткого меню (короткого меню нет).
+
+Гейт оркестратора: `agent-gate` зелёный; `bun run check` — 6886 pass, 0 fail, 311 снимков (база 6895: −9 — на один меньше ожидания брифа: red добавил больше тестов, чем оценил прототип); граф 575/956; grep-критерии 2–6, 8, 9 выполнены (`log_level` и `ensureRegisteredGuest` вне названных файлов — только комментарии плумбинга Ф5 и тест-кит).
+
+### `dmg-data-keeper` (flash, `mm-F4-data`, $0.097)
+
+Вердикт: **безопасно**, миграция не нужна, резервная копия — только по правилу выкатки. Сессии `data/bot`: схема прежняя, ни один путь не падает; анкета при `/start` теряет только курсор `input.context` (ответы сохранены UC, `fill.story.ts:273-283`, тест `entry-bridge.e2e`). Снимки `data/conversations/`: `version: 2`, имена экранов, действий и выходов не менялись. Ссылки `data/links/`: формат и адреса прежние, ссылка без цели → меню. `short-ids`, `oplog`, `replay` не затронуты; капсула 0.5.0 читается кодом фазы (41 pass). **Риск UX (не блокер):** протухшая сессия не из анкеты с `input` (`peer-review/campaign`, `stream/view-stream`) — `/cancel` уходит беседе (тишина или экран заново), `input` остаётся до `/start` или кнопки; текст — отказ старого, записи нет. Решение оркестратора: принять; тест закрепляет состояние (правка по ревью, B); строка в C-DEBT-58 — Ф7. Эскалация «посчитать такие сессии на проде» не нужна: число решения не меняет.
+
+### `dmg-security-auditor` (Opus)
+
+Находок `error` нет. **warn:** регулярка `COMMAND` (`update-routes.ts:7`) отделяет аргументы только пробелом — `/start⏎x`, `/help⏎x`, `/start⇥x` уходят старому, достижимы `#commandStart`, `ensureRegisteredGuest` и лог с `telegramId` (злоупотребления нет — только своя сессия). info: текст `/start` без сущности `bot_command` роутер считает командой (пакет — текстом); `/log_level` повтором `update_id` — второй ответ (идемпотентно). Пункты 2–5 (мост `bridge:menu` — собеседник из актора; регистрация гостя; `/log_level` до диспетчера, только личный чат, `Object.hasOwn`, без `parse_mode` и данных; доступность — Policy UC) — без находок.
+
+### Ревью (`dmg-reviewer`, Opus `high`)
+
+Замечаний `error` нет; Р4-1…Р4-14 с П-1, П-2 выполнены, ослабленных проверок нет, 4 e2e оркестратора и сужение C-DEBT-58 — корректны. Решения оркестратора:
+1. (warning) регулярка команд — то же, что у аудита: разделитель `\s` + тесты `\n`, `\t` → правка (A). Разбор по сущности `bot_command` (одна правда с пакетом) — хвост приёмки (`DISC-OS` / `discussion.md` `dmg-ui`: экспорт разбора команды).
+2. (warning) П-55 протухший ввод — вариант (а): тест закрепляет «ввод остаётся, `/start` снимает» (B); расширение Р4-2 не берём — вердикт data-keeper.
+3. (warning, TST-08) дубли сессий `mentor/*`, `/link` в `courses`/`learning` — удалить, путь `mentor/*` — в `entry-bridge` (C).
+4. устаревшие комментарии `create-ui-app.ts:72`, `u7-bot-app-meta.ts:10,17,25` — правка (F).
+5, 7, 8, 9, 11, 12 (info) — правка (F, D, E).
+6. (info) `publishMenu` «не бросают» — оставить: `main.ts` зовёт без `try`.
+10. (info) P7-44 — без правки.
+13. Документы прежнего положения (`frontend.md` §4, `ui/{bot-controller,bot-ui-story,bot-architecture,controller-to-dmg-ui}.md`, `runners/u7-bot/README.md`) — список Ф7.
