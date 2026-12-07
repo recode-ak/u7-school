@@ -106,13 +106,13 @@
 
 **Приёмка:** критерии 6, 7 spec; строки TST-08 — в `summary.md`.
 
-## Фаза 6: Машинные проверки (ФР-7)
+## Фаза 6: Машинные проверки (ФР-7) [checkpoint: f1bcb78]
 
 - [x] Task: Постановка (`dmg-tech-lead`) — правило в `runProjectChecks` (`scripts/arch-check.ts`): импорт путей `legacy-ui`, `bridge` и старого UI в раннер запрещён; признак и исключения (тесты правила, документация); образец — правила Ф6 меню; прогон по дереву. **Критерий:** признаки и исключения заданы — [slices/f6-machine-checks.md](./slices/f6-machine-checks.md): `LegacyUiImportScanner` по цели импорта (каталог `legacy-ui`, `src/{core,bridge,controllers}`, токен `bridge`, файлы старого механизма), зона — код раскладки долга и `runners/*/tests/`; общий разбор импортов `ImportTargets` с D-OS-7; ID D-OS-14 `8766686`
 - [x] Task: Red (`dmg-test-designer`) — пример нарушения ловится, чистое дерево проходит. **Критерий:** red падают по существу — 34 теста, падение на отсутствии модуля; после ревью 26 `8f522f8`
 - [x] Task: Реализация (Sonnet). **Критерий:** `arch:check` падает на внесённом импорте и чист на дереве — ручной прогон: код 1, 2 строки D-OS-14; дерево — 0 `8f522f8`
 - [x] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет — `error` нет; 4 warn закрыты одним кругом (`index`, зона `runners/*/scripts`, тесты −8), info — цена в D-OS-14; `check` 6191/0 `8f522f8`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Машинные проверки' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Машинные проверки' (Protocol in workflow.md) — Автопилот, план проверки — в git note контрольной точки
 
 **Приёмка:** критерий 8 spec.
 
