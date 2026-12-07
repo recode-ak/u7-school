@@ -55,7 +55,7 @@
 ## Фаза 4: перенос — слияние, таблица, разрезы
 
 - [x] Task: `git merge main` в ветку (ФР-9, [workflow.md](../../workflow.md) «Трек в отдельной ветке»); конфликты, полный `bun run check`; статус релиза этапа 3 — в `summary.md` 01082440f (конфликты `queue.md`, `tracks.md`; `docs/state/` пересобран; 6363 pass; этап 3 выкачен в `0.14.0`)
-- [ ] Task: Бриф переноса — `dmg-tech-lead`: таблица «путь → путь» по ВП-2 и ФР-10 (все файлы `conductor/` кроме машинерии треков), место `architecture/ui/ui-module.md`, список мест ссылок (скилы и копии, роли, `AGENTS.md`, `.dmg/config.json`, `.ts`), скрипт замен
+- [x] Task: Бриф переноса — `dmg-tech-lead`: таблица «путь → путь» по ВП-2 и ФР-10 (все файлы `conductor/` кроме машинерии треков), место `architecture/ui/ui-module.md`, список мест ссылок (скилы и копии, роли, `AGENTS.md`, `.dmg/config.json`, `.ts`), скрипт замен 19ed56eab ([бриф](./slices/docs-transfer.md); `ui-module.md` → `docs/architecture/`; ссылки на архив — на каталог трека)
 - [ ] Task: Разрез смешанных листов (Opus): `vision.md`, `docs-strategy.md` (Статус и roadmap этап 4 — к В-2), `ui-manifests.md` — по признаку «как устроено» / «что планируем»
 - [ ] Task: Conductor - User Manual Verification 'Перенос — слияние, таблица, разрезы' (Protocol in workflow.md)
 
