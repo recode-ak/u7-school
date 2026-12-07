@@ -213,14 +213,14 @@
 
 | ID | файл:строка | суть | severity | решение |
 |---|---|---|---|---|
-| — | `src/graph/graph-rule.types.ts:18` | `check` → `readonly (string \| GraphFinding)[]` ломает читающих через порт (тесты chat-ui `entry-point.rule.test.ts:233,235`, `community-capabilities.rule.test.ts:246,269`; web-ui `page-graph-provider.url-rules.test.ts`) — TS2322; D-120 «Что сломано: Нет» | blocker | оркестратор, вариант A: форма порта остаётся (читающих в u7-school нет, 0.x), тесты `dmg-ui` — в его шаге, «Что сломано» D-120 переписано |
+| — | `src/graph/graph-rule.types.ts:18` | `check` → `readonly (string \| GraphFinding)[]` ломает читающих через порт (тесты chat-ui `entry-point.rule.test.ts:233,235`, `community-capabilities.rule.test.ts:246,269`; web-ui `page-graph-provider.url-rules.test.ts`) — TS2322; D-новое «Что сломано: Нет» | blocker | оркестратор, вариант A: форма порта остаётся (читающих в u7-school нет, 0.x), тесты `dmg-ui` — в его шаге, «Что сломано» D-новое переписано |
 | — | `docs/decisions.md:152` | «Что сломано» неверно | major | правка |
-| — | `docs/guides/graph-extension.md:108` | ловушка расходится с кодом | major | правка (и ограничение (1) D-120) |
+| — | `docs/guides/graph-extension.md:108` | ловушка расходится с кодом | major | правка (и ограничение (1) D-новое) |
 | TST-08 | `src/testing/example/screen.test.ts:890` | второй сквозной — повтор `deviation-registry.test.ts` | major | удалён |
 | TST-09 | `src/arch/violation.test.ts:740` | `atNode` — тавтология | minor | удалён |
-| — | `docs/decisions.md` D-97 | нет «Уточнено D-120» | minor | правка |
+| — | `docs/decisions.md` D-97 | нет «Уточнено D-новое» | minor | правка |
 | ARC-12 | `provider-rule-checker.ts:67` | ветка «правил нет — графа нет» без теста | minor | тест добавлен |
-| — | `deviation-registry.ts:133-135` | glob «Узла» с опечаткой в корне или шаблоном молчит всегда | question | оставить; ограничение (2) в D-120 и ARC-12 |
+| — | `deviation-registry.ts:133-135` | glob «Узла» с опечаткой в корне или шаблоном молчит всегда | question | оставить; ограничение (2) в D-новое и ARC-12 |
 | — | `reference/graph.md`, `concepts/manifests.md` | причина «не затронуто» | question | названа; `verified: 7875b6f` (+ `reference/testing.md`) |
 
 Сомнение ревьюера (`nodes()` корректен только после `check()`) — не дефект, оставлено.
