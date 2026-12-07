@@ -148,13 +148,13 @@
 
 **Приёмка:** критерий 6 spec; строки TST-08 — в `summary.md`.
 
-## Фаза 6: Машинные проверки (ФР-9, C-DEBT-65, TST-09)
+## Фаза 6: Машинные проверки (ФР-9, C-DEBT-65, TST-09) [checkpoint: 0230c6b]
 
 - [x] Task: Постановка (`dmg-tech-lead`) — правило C-DEBT-65 (признак `isMentor\(\)|hasRole\('MENTOR'\)` в Корне вне `platform/domain/src/user/` и тестов) и TST-09 (тесты схемы `params` и состава приложения в `*.ui-app.test.ts`, DISC-OS-12) в `runProjectChecks` (`scripts/arch-check.ts`, образец — `scripts/ui-code-scanner.ts`); прогон по дереву — нарушения перечислить. **Критерий:** признаки и исключения заданы — [slices/f6-checks.md](./slices/f6-checks.md)
 - [x] Task: Red (`dmg-test-designer`) — пример нарушения для каждого правила ловится, чистое дерево проходит. **Критерий:** red падают по существу `917636f`
 - [x] Task: Реализация (Sonnet); найденные на дереве нарушения — исправлены или в долг. **Критерий:** `arch:check` зелёный `917636f`
 - [x] Task: Ревью (Opus); гейт. **Критерий:** замечаний «блокирует» нет `917636f`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 6: Машинные проверки' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 6: Машинные проверки' (Protocol in workflow.md) `0230c6b`
 
 **Приёмка:** критерий 7 spec.
 
