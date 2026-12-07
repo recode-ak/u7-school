@@ -77,7 +77,7 @@
 
 - [ ] Task: Теги `dmg-core` и `dmg-ui` веток трека и подъём `#vX.Y.Z` в u7-school вместо локальной связки ([platform-edit.md](../../../process/platform-edit.md), шаги 3–4) — с подтверждения Нурболата; до слияния ветки в `main`
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow
-- [ ] Task: Хвосты приёмки → `summary-tails.md`; заготовки `docs-from-graph.md`, `docs-layout.md` удалить, кандидат `[?]` в `tracks.md` снять; roadmap этап 4 — строка о сделанном
+- [x] Task: Хвосты приёмки → `summary-tails.md`; заготовки `docs-from-graph.md`, `docs-layout.md` удалить, кандидат `[?]` в `tracks.md` снять; roadmap этап 4 — строка о сделанном e619edd6a (dmg-core 908f041, 7dce7cc; DISC-OS-1 закрыт)
 - [ ] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 17 — вычеркнуть
 - [ ] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md)
 
