@@ -4,7 +4,7 @@
 
 **Серия:** `T-DEBT-<n>`
 
-**Последний выданный ID:** T-DEBT-25
+**Последний выданный ID:** T-DEBT-26
 
 ---
 
@@ -50,3 +50,9 @@
 - **Решение:** перенести в `backend/stream` (интеграция UC на json-repo) или удалить, если там уже есть равный; каталог `tests/mentor` раннера уходит.
 - **Триггер:** аудит T-DEBT-15 или следующая правка `backend/stream/src/infra`
 
+
+### T-DEBT-26: копии помощников тест-китов фронт-модулей
+- **Файлы:** `frontend/{courses,home,learning,mentoring,streams}/logic/src/*-{world,catalog}.test-kit.ts`, `frontend/*/logic/src/*-test-set.test-kit.ts` — `movedTo` (5 копий), `campaignOf` (`learning`, `mentoring`), `foreign` (7 копий; идея пакета — DISC-UI-15 `dmg-ui`)
+- **Дублирует:** ожидание исхода «переход на экран» и кампанию отзывов для мира пишет каждый кит заново; пакеты фронта независимы, общего входа для тестов нет.
+- **Решение:** `movedTo` и `campaignOf` — в `@u7-scl/fe-app/testing` (вход `./testing` уже есть); `foreign` — `CodeLoaders.unused(module)` пакета, если DISC-UI-15 решится, иначе туда же.
+- **Триггер:** шестая копия `movedTo`, третья `campaignOf` или следующая правка `frontend/app/src/testing.ts`
