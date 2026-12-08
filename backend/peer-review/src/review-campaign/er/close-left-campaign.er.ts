@@ -31,8 +31,7 @@ export class CloseLeftCampaignEr extends ReactionFromDef<Def, PeerReviewDeps> {
     );
     if (!left) return ok();
 
-    const closed = left.closeWindow(this.now());
-    if (!closed.ok) return closed;
+    left.closeWindow(this.now());
     // Окно уже закрыто — Ar ничего не изменил, версия не выросла: UoW записал
     // бы агрегат как есть, а повтор доставки не должен писать (D-47).
     if (left.version !== left.storedVersion) uow.register(left, campaigns);

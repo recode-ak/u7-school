@@ -16,7 +16,8 @@ import { GetReviewOccasionsUcDef } from './review-campaign/uc/get-review-occasio
 
 /**
  * Модуль взаимных проверок: кампании отзывов (агрегат, 3 UC, 2 ER — создание
- * окна по судьбе и закрытие окна «ушёл» при возврате) и отзывы (агрегат, 5 UC). Уведомление адресату — `NotificationDef` UI на
+ * окна по судьбе и закрытие окна «ушёл» при возврате) и отзывы (агрегат,
+ * 5 UC). Уведомление адресату — `NotificationDef` UI на
  * `ReviewEvents.created`, не ER модуля.
  */
 export const PeerReviewModuleDef = ModuleDef.define({

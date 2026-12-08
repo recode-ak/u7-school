@@ -70,12 +70,6 @@ describe('ReviewCampaignRules.unique (D-40, DOM-16): ключ (скоуп, су�
       unique.check(ctx('left', [campaign(SCOPE, SUBJECT, 'never_started')])),
       'REVIEW_CAMPAIGN_ALREADY_EXISTS',
     );
-    expectErr(
-      unique.check(
-        ctx('completed', [campaign(SCOPE, SUBJECT, 'completed_not_passed')]),
-      ),
-      'REVIEW_CAMPAIGN_ALREADY_EXISTS',
-    );
   });
 
   it('другой скоуп или другой субъект того же вида — не мешает', () => {

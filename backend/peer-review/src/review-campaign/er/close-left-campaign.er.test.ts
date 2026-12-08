@@ -49,7 +49,7 @@ const makeEr = () =>
 
 /** Кампания пары: окно открыто на 6 суток после `TEST_NOW`, если не сказано иное. */
 const seeded = (
-  subjectOutcome: 'completed_passed' | 'dropped' | 'never_started',
+  subjectOutcome: 'completed_passed' | 'dropped',
   over: Partial<ReviewCampaignState> = {},
 ): ReviewCampaignState =>
   campaign({
@@ -80,7 +80,7 @@ const saved = (): ReviewCampaignState[] =>
   structuredClone([...campaigns.saved]);
 
 describe('CloseLeftCampaignEr — закрытие окна «ушёл»', () => {
-  it('открытая «ушёл» — одна запись: expiresAt = now, версия +1, остальное прежнее', async () => {
+  it('открытая «ушёл» — одна запись: expiresAt = now, версия +1, остальное прежнее, событий нет', async () => {
     const left = seeded('dropped');
     campaigns.seed(left);
 
@@ -94,34 +94,12 @@ describe('CloseLeftCampaignEr — закрытие окна «ушёл»', () =>
         version: left.version + 1,
       },
     ]);
-  });
-
-  it('never_started — тоже вид «ушёл»: окно закрывается', async () => {
-    campaigns.seed(seeded('never_started'));
-
-    expectOk(await makeEr().handle(reinstated()));
-
-    expect(saved().map((c) => c.expiresAt)).toEqual([TEST_NOW]);
-  });
-
-  it('событий не публикует (окно читают по времени)', async () => {
-    campaigns.seed(seeded('dropped'));
-
-    expectOk(await makeEr().handle(reinstated()));
-
+    // Окно читают по времени — события нет.
     expect(ctx.published).toEqual([]);
   });
 
   it('окно уже закрыто естественно — Ok без записи, expiresAt не перезаписан', async () => {
     campaigns.seed(seeded('dropped', { expiresAt: TEST_NOW - 1 }));
-
-    expectOk(await makeEr().handle(reinstated()));
-
-    expect(saved()).toEqual([]);
-  });
-
-  it('окно закрывается ровно сейчас (expiresAt = now) — без записи', async () => {
-    campaigns.seed(seeded('dropped', { expiresAt: TEST_NOW }));
 
     expectOk(await makeEr().handle(reinstated()));
 

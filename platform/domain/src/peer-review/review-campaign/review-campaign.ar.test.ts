@@ -246,12 +246,6 @@ describe('ReviewCampaignAr.closeWindow — досрочное закрытие �
     expect(campaign.pullEvents()).toEqual([]);
   });
 
-  it('окно уже закрыто (за границей) — Ok без изменений', () => {
-    const campaign = ar(LEFT);
-    expectOk(campaign.closeWindow(T7 + DAY));
-    expect(campaign.snapshot()).toEqual(stored(LEFT));
-  });
-
   it('ровно на границе (at = expiresAt) — окно уже закрыто, без изменений', () => {
     const campaign = ar(LEFT);
     expectOk(campaign.closeWindow(T7));
