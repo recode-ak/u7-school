@@ -100,8 +100,8 @@
 
 ## Фаза 5: u7-school — чувствительный вопрос анкеты (механизм)
 
-- [ ] Task: Бриф — `dmg-tech-lead` (`slices/questionnaire.md`): `AnswerVo` как `variant('sensitive', …)` (метки — на полях ответа ветки `true`, ветка без флага — `optional(literal(false))`); флаг в схемах вопроса (обычный и likert) и копирование в `questionnaire.ar.ts` (ответ, переответ, уточнение); потребители `AnswerVo`; ограничение `picked` — в документ модуля
-- [ ] Task: Red — `dmg-test-designer`: ответ на вопрос с флагом скрыт в логе операций (вход и `changes`), без флага — открыт; запись без флага читается как открытая ветка; флаг копируется и не теряется при переответе и уточнении; ни один вопрос фикстур не помечен. Запустить и убедиться, что падают
+- [x] Task: Бриф — `dmg-tech-lead` (`slices/questionnaire.md`): `AnswerVo` как `variant('sensitive', …)` (метки — на полях ответа ветки `true`, ветка без флага — `optional(literal(false))`); флаг в схемах вопроса (обычный и likert) и копирование в `questionnaire.ar.ts` (ответ, переответ, уточнение); потребители `AnswerVo`; ограничение `picked` — в документ модуля
+- [ ] Task: Red — `dmg-test-designer`: ответ на вопрос с флагом скрыт в `changes` лога операций (вход открыт — `q_c8q6oo6gon`), без флага — открыт; запись без флага читается как открытая ветка; флаг копируется и не теряется при переответе и уточнении; ни один вопрос фикстур не помечен. Запустить и убедиться, что падают
 - [ ] Task: Green — `dmg-domain-author` (Opus): `question.ts`, `likert-question.ts`, `questionnaire.state.ts`, `questionnaire.ar.ts`, `questionnaire.types.ts`. `bun run check`
 - [ ] Task: Данные — `dmg-data-keeper`: совместимость лежащих анкет и пулов вопросов (только чтение, `data/` не трогать); заключение — в `summary.md`
 - [ ] Task: Документы — `documentarian`: документ модуля анкеты (флаг, ограничение `picked`), решение `D-OS-` при необходимости; `bun run docs:gen`, `docs:links`
