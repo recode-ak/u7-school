@@ -1,7 +1,7 @@
 # Спецификация: состояние из графа — для агента-разработчика
 
 **Трек:** `state-for-agents_20261208` · п. 18 [очереди](../../queue.md) · этап 4 [roadmap](../../../roadmap/stages.md)
-**Вход:** заготовка [roadmap/state-for-agents.md](../../../roadmap/state-for-agents.md), замер [docs-state-usage-2026-12.md](../../../docs/research/docs-state-usage-2026-12.md).
+**Вход:** заготовка `roadmap/state-for-agents.md` (удалена по итогу трека), замер [docs-state-usage-2026-12.md](../../../docs/research/docs-state-usage-2026-12.md).
 **Где:** u7-school — ветка `state-for-agents`, рабочая копия `../u7-school-state-for-agents` (от `main` v0.14.1); `dmg-core`, `dmg-ui` — ветки `state-for-agents` (от `docs-from-graph`, с записями обсуждений «каталоги на модуль» и «отказ, снятый доступностью»), рабочие копии `~/dev/tools/dmg/state-for-agents/`.
 
 ## 1. Обзор

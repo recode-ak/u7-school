@@ -33,7 +33,6 @@
 - [dmg-ui-tg-rich.md](./dmg-ui-tg-rich.md) — вход для трека структурного текста и «богатых» сообщений Telegram
 - [ui-screen-logic.md](./ui-screen-logic.md) — вход для трека логики экрана: текст, граф, проверка
 - [test-audit.md](./test-audit.md) — вход для трека аудита тестов «польза на тест»
-- [state-for-agents.md](./state-for-agents.md) — вход трека: состояние из графа под агента-разработчика (пути к коду, сжатие, каталоги на модуль)
 - [graph-queries.md](./graph-queries.md) — вход трека запросов к графу (`show`, `impact`, `who-calls`)
 - [deferred-features.md](./deferred-features.md) — журнал отложенных фич
 
