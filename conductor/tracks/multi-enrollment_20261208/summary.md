@@ -34,6 +34,15 @@
 | `get-active-student.uc.test.ts` (5 тестов, 7 случаев) и `get-student-by-user.uc.test.ts` (6) целиком (Ф2) | выбор единственной записи по `userId`, право чтения по `userId` | UC отменены ФР-4; запись потока и «чужая недоступна» — `get-student-in-stream.uc.test.ts:81`, выбор записи потока — `own-student.dqs.test.ts`; возврат такого UC — `single-record-reads.test.ts` |
 | `student.policy.test.ts`: describe `canReadActive` (5) (Ф2) | право читать живую запись по `userId` | правило удалено вместе с потребителями |
 
+## Данные (приёмка 8, Ф3)
+
+Заключение `dmg-data-keeper` по коду и счётчики оркестратора на проде (`/srv/u7-school/data/streams/`, только чтение, с разрешения Нурболата в herald, 2026-12-09).
+
+- **Миграция не нужна.** `student.state.ts`, `study-session-log.ts`, `stream.state.ts` в ветке не менялись. Новое — `ClosedElsewhereVo` — только результат UC, в хранилище не пишется. Автосмена занятия пишет закрытие `self`/`timeout` из прежнего `STUDY_SESSION_CLOSERS`, поэтому откат кода совместим.
+- **Школа сборки** — константа `U7_SCHOOL_ID` (`runners/assembly/src/school/school.ts:4`), не env. У 9 из 9 потоков на проде и у 7 из 7 в фикстурах `schoolId` равен ей. Поток с чужой школой выпал бы из `liveIn`, и `accept-group-leave` молча не отметил бы уход. Таких нет.
+- **Прод** (`students.json` от 2026-12-08 19:00 UTC): 104 записи, статусы известные (`active` 14, `advanced` 22, `not_advanced` 3, `abandoned` 65); записей без потока 0. Живых записей 14 у 14 человек, больше одной живой ни у кого. Открытых занятий 0.
+- **Резервная копия** — обычная `bun run backup` перед выкаткой.
+
 ## Пилот ролей
 
 - **Ф2:** бриф — Sonnet (`dmg-tech-lead`, ≈251k); red — Sonnet (`dmg-test-designer`, ≈118k); e2e бота — flash ($0.053); экраны и снимки — Sonnet (`dmg-ui-author`, ≈57k); удаление UC, Policy, ошибки — flash ($0.047); ревью — Opus (≈164k); правки по ревью — flash ($0.051). Кругов по вине исполнителей — 0; оркестратор усилил утверждения e2e 10 и 13 до точного статуса и убрал три проверки `'<поле>' in data`.
