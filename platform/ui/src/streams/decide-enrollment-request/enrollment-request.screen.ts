@@ -14,7 +14,7 @@ import {
   EnrollmentRequestFields,
 } from '../shared/enrollment-request-data';
 import { LONG_STUDENT_NAME } from '../shared/inactivity-data';
-import { StreamStudentsScreenDef } from '../view-stream-students/stream-students.screen';
+import { EnrollmentRequestsScreenDef } from './enrollment-requests.screen';
 
 const { streamId: STREAM, studentId: REQUEST } = ENROLLMENT_REQUEST_EXAMPLE;
 const EXAMPLE = ENROLLMENT_REQUEST_EXAMPLE;
@@ -42,10 +42,10 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
     approve: {
       label: '✅ Принять',
       description:
-        'Принимает заявку: человек начинает учиться в потоке с первого шага, ему уходит сообщение; после решения — «Студенты потока».',
+        'Принимает заявку: человек начинает учиться в потоке с первого шага, ему уходит сообщение; после решения — список заявок.',
       hint: 'Пустить человека в поток — он получит сообщение',
       uc: ApproveEnrollmentRequestUcDef,
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [EnrollmentRequestsScreenDef],
       confirm: {
         label: 'Принять заявку?',
         description:
@@ -55,11 +55,11 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
     decline: {
       label: '❌ Отклонить',
       description:
-        'Отклоняет заявку с причиной, которую увидит заявитель; он может подать заявку снова. Без отдельного подтверждения: подтверждением служит ввод причины. После решения — «Студенты потока».',
+        'Отклоняет заявку с причиной, которую увидит заявитель; он может подать заявку снова. Без отдельного подтверждения: подтверждением служит ввод причины. После решения — список заявок.',
       hint: 'Отказать — укажи причину, студент получит сообщение',
       uc: DeclineEnrollmentRequestUcDef,
       fields: ['reason'],
-      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      to: (): readonly AnyScreenDef[] => [EnrollmentRequestsScreenDef],
     },
   },
   primary: 'approve',

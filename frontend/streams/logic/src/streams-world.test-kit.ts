@@ -57,8 +57,8 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // есть ли у человека основание, решает домен, экраны это не пересчитывают.
 // Заявки в идущий поток: `withRequests` — ждущие заявки потока (ответ
 // `listEnrollmentRequests`, давние первыми, как отдаёт домен), чтение
-// отказывает `ACCESS_DENIED`, если поток не под управлением зрителя
-// (`canManage`); `approveEnrollmentRequest` и
+// отказывает `ACCESS_DENIED`, если зритель не ментор потока
+// (`canDecideRequests`; админ — отказ, D-72); `approveEnrollmentRequest` и
 // `declineEnrollmentRequest` убирают заявку из списка, решённую или чужую —
 // `REQUEST_NOT_PENDING`.
 // Верное слово в идущем потоке (`isEnrolling` false при `acceptsEntry`) даёт
@@ -770,7 +770,7 @@ export class StreamsWorld {
   }
 
   /**
-   * Заявки: чтение — только управляющему потоком, иначе `ACCESS_DENIED`;
+   * Заявки: чтение — только ментору потока (`canDecideRequests`), иначе `ACCESS_DENIED`;
    * решение убирает заявку из списка, решённой или чужой нет — `REQUEST_NOT_PENDING`.
    */
   private answerRequests(kit: RuntimeKit): void {
@@ -780,11 +780,11 @@ export class StreamsWorld {
       if (stream === undefined) {
         return refuse(StreamErrors.NOT_FOUND.make({ streamId: id }));
       }
-      if (!stream.canManage) {
+      if (!stream.canDecideRequests) {
         return refuse(
           CoreErrors.ACCESS_DENIED.make({
-            rule: 'canManage',
-            denyMessage: 'Заявки видит управляющий потоком',
+            rule: 'canDecideRequests',
+            denyMessage: 'Заявки видит ментор потока',
           }),
         );
       }

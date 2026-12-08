@@ -12,7 +12,7 @@
 - `hint`: Кто учится в потоке и как продвигается
 - `locals`: []
 - `exits`: []
-- `examples`: studying, studyingGuest, awaiting, outcome, left, leftClosed, single, noName, longest, waiting, allLeft, requests, requestsCeiling, empty
+- `examples`: studying, studyingGuest, awaiting, outcome, left, leftClosed, single, noName, longest, waiting, allLeft, empty
 
 ### `params`
 
@@ -36,7 +36,6 @@
 - [Поток](../../open-school/stream/getStream.md)
 - [Прогресс студентов потока](../../open-school/stream/getStreamProgress.md)
 - [Прогресс студента](../../open-school/stream/getStudentProgress.md)
-- [Заявки в поток](../../open-school/stream/listEnrollmentRequests.md)
 - [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 
 ### Входящие
@@ -52,8 +51,6 @@
 - [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/notAdvanced)
 - [⬅️ К студенту](../mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/toStudent)
 - [❌ Не пройден](../mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/unfinished)
-- [✅ Принять](enrollmentRequest.md#openSchoolUi/streams/enrollmentRequest/approve)
-- [❌ Отклонить](enrollmentRequest.md#openSchoolUi/streams/enrollmentRequest/decline)
 - [👥 Студенты](streamCard.md#openSchoolUi/streams/streamCard/students)
 - [⬅️ К студентам](streamCompare.md#openSchoolUi/streams/streamCompare/toStudents)
 - [След. ▶️](streamStudents.md#openSchoolUi/streams/streamStudents/next)
@@ -68,7 +65,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 11 |
+| Действие экрана | 10 |
 
 ## Действие экрана
 
@@ -78,7 +75,6 @@
 | <a id="openSchoolUi/streams/streamStudents/hideLeft"></a>🙈 Скрыть выбывших `hideLeft` | Листание без выбывших; если показан выбывший — открывается первый из остальных. | hint: Убрать выбывших из листания |  |
 | <a id="openSchoolUi/streams/streamStudents/history"></a>📜 История шагов `history` | История шагов показанного студента; видна всем. | hint: Когда и какие шаги прошёл студент | → Ведёт на экран: [📜 История шагов](../mentoring/studentHistory.md) |
 | <a id="openSchoolUi/streams/streamStudents/next"></a>След. ▶️ `next` | Карточка следующего студента с тем же фильтром. | hint: Показать следующего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
-| <a id="openSchoolUi/streams/streamStudents/openRequest"></a>📨 Заявка `openRequest` | Открывает экран заявки в идущий поток из строки блока «Заявки»; блок и кнопки видит только тот, кто управляет потоком. | hint: Открой заявку — там «Принять» и «Отклонить»; input: { studentId: string (uuid) } | → Ведёт на экран: [📨 Заявка в поток](enrollmentRequest.md) |
 | <a id="openSchoolUi/streams/streamStudents/prev"></a>◀️ Пред. `prev` | Карточка предыдущего студента с тем же фильтром. | hint: Показать предыдущего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="openSchoolUi/streams/streamStudents/progress"></a>📊 Прогресс `progress` | Прогресс показанного студента. | hint: Подробно о прогрессе студента | → Ведёт на экран: [📊 Прогресс студента](../learning/studyProgress.md) |
 | <a id="openSchoolUi/streams/streamStudents/reinstate"></a>↩️ Вернуть в поток `reinstate` | Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только тому, кто управляет потоком, пока поток идёт. После возврата — карточка того же студента. | hint: Вернуть выбывшего студента в поток | → Вызывает UC: [Вернуть студента в поток](../../open-school/stream/reinstateStudent.md)<br>→ Ведёт на экран: [👥 Студенты](streamStudents.md) |

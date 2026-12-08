@@ -9,6 +9,7 @@ import { EnrollmentApprovedView } from './decide-enrollment-request/enrollment-a
 import { EnrollmentDeclinedView } from './decide-enrollment-request/enrollment-declined.view';
 import { EnrollmentRequestView } from './decide-enrollment-request/enrollment-request.view';
 import { EnrollmentRequestedView } from './decide-enrollment-request/enrollment-requested.view';
+import { EnrollmentRequestsView } from './decide-enrollment-request/enrollment-requests.view';
 import { StudentEnrolledView } from './decide-enrollment-request/student-enrolled.view';
 import { GroupRequestView } from './decide-group-join/group-request.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
@@ -82,5 +83,6 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   EnrollmentApprovedView,
   EnrollmentDeclinedView,
   StudentReinstatedView,
+  EnrollmentRequestsView,
   // gen:views
 ]);

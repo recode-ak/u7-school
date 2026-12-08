@@ -71,8 +71,7 @@ const addStudent = (
 
 /**
  * Карточка студентов потока в беседе: заголовок с названием, сводка по всему
- * потоку, итоги — только ненулевые, блок заявок (только управляющему и при
- * непустом списке; кнопки строк — действие строки, вид их не рисует), затем блок
+ * потоку, итоги — только ненулевые, затем блок
  * одного студента с местом «i/N» или пустое состояние. Строки без данных не рисуются. Данные и кнопки
  * готовит код экрана; здесь только текст и ряд листания.
  */
@@ -93,22 +92,6 @@ export const StreamStudentsView = ScreenPresenter.of(StreamStudentsScreenDef, {
       else text.text(' · ');
       text.bold(item.label).text(` ${summary[item.field]}`);
     });
-
-    if (data.requests !== undefined) {
-      text
-        .paragraph()
-        .bold('📨 Заявки:')
-        .text(` ${data.requests.total}`)
-        .line()
-        .text('Открой заявку, чтобы принять её или отклонить с причиной.');
-      if (data.requests.total > data.requests.rows.length) {
-        text
-          .line()
-          .text(
-            `Показаны первые ${data.requests.rows.length}, остальные появятся после решения.`,
-          );
-      }
-    }
 
     if (data.student === undefined) {
       text

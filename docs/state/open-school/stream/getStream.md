@@ -112,6 +112,7 @@
 - [Заявка отклонена](../../openSchoolUi/streams/enrollmentDeclined.md)
 - [📨 Заявка в поток](../../openSchoolUi/streams/enrollmentRequest.md)
 - [Заявка в поток](../../openSchoolUi/streams/enrollmentRequested.md)
+- [📨 Заявки](../../openSchoolUi/streams/enrollmentRequests.md)
 - [🏁 Студент прошёл программу](../../openSchoolUi/streams/programFinished.md)
 - [🛑 Кандидат на снятие](../../openSchoolUi/streams/removeCandidate.md)
 - [Карточка потока](../../openSchoolUi/streams/streamCard.md)

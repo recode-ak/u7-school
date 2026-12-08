@@ -101,6 +101,7 @@ export { EnrollmentApprovedNotificationDef } from './streams/decide-enrollment-r
 export { EnrollmentDeclinedNotificationDef } from './streams/decide-enrollment-request/enrollment-declined.notification';
 export { EnrollmentRequestScreenDef } from './streams/decide-enrollment-request/enrollment-request.screen';
 export { EnrollmentRequestedNotificationDef } from './streams/decide-enrollment-request/enrollment-requested.notification';
+export { EnrollmentRequestsScreenDef } from './streams/decide-enrollment-request/enrollment-requests.screen';
 export { StudentEnrolledNotificationDef } from './streams/decide-enrollment-request/student-enrolled.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';

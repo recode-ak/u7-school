@@ -16,8 +16,6 @@
 - Действие [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/notAdvanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
 - Действие [⬅️ К студенту](../mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/toStudent) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
 - Действие [❌ Не пройден](../mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/unfinished) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
-- Действие [✅ Принять](enrollmentRequest.md#openSchoolUi/streams/enrollmentRequest/approve) на экране [📨 Заявка в поток](enrollmentRequest.md) → [👥 Студенты](streamStudents.md)
-- Действие [❌ Отклонить](enrollmentRequest.md#openSchoolUi/streams/enrollmentRequest/decline) на экране [📨 Заявка в поток](enrollmentRequest.md) → [👥 Студенты](streamStudents.md)
 - Действие [👥 Студенты](streamCard.md#openSchoolUi/streams/streamCard/students) на экране [Карточка потока](streamCard.md) → [👥 Студенты](streamStudents.md)
 
 ## Переходы
@@ -30,13 +28,11 @@ flowchart LR
   n_openSchoolUi_2flearning_2fstudyProgress(["📊 Прогресс студента"])
   n_openSchoolUi_2fmentoring_2fstudentHistory(["📜 История шагов"])
   n_openSchoolUi_2fmentoring_2fstudentOutcome(["🎯 Итог"])
-  n_openSchoolUi_2fstreams_2fenrollmentRequest(["📨 Заявка в поток"])
   n_openSchoolUi_2fstreams_2fstreamCard(["Карточка потока"])
   n_openSchoolUi_2fstreams_2fstreamCompare -->|"⬅️ К студентам"| n_openSchoolUi_2fstreams_2fstreamStudents
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"📊 Прогресс"| n_openSchoolUi_2flearning_2fstudyProgress
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"📜 История шагов"| n_openSchoolUi_2fmentoring_2fstudentHistory
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"🎯 Итог"| n_openSchoolUi_2fmentoring_2fstudentOutcome
-  n_openSchoolUi_2fstreams_2fstreamStudents -->|"📨 Заявка"| n_openSchoolUi_2fstreams_2fenrollmentRequest
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"⬅️ К потоку"| n_openSchoolUi_2fstreams_2fstreamCard
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"📋 Сравнить всех"| n_openSchoolUi_2fstreams_2fstreamCompare
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"След. ▶️, ◀️ Пред., ↩️ Вернуть в поток"| n_openSchoolUi_2fstreams_2fstreamStudents
@@ -87,16 +83,6 @@ flowchart LR
   },
   {
     "via": "action",
-    "from": "openSchoolUi/streams/enrollmentRequest/approve",
-    "screen": "openSchoolUi/streams/streamStudents"
-  },
-  {
-    "via": "action",
-    "from": "openSchoolUi/streams/enrollmentRequest/decline",
-    "screen": "openSchoolUi/streams/streamStudents"
-  },
-  {
-    "via": "action",
     "from": "openSchoolUi/streams/streamCard/students",
     "screen": "openSchoolUi/streams/streamStudents"
   }
@@ -117,7 +103,6 @@ flowchart LR
 - [Прогресс студента](../learning/viewStudentProgress.md)
 - [Итог студента](../mentoring/setStudentOutcome.md)
 - [История шагов](../mentoring/viewStudentHistory.md)
-- [Заявка в поток](decideEnrollmentRequest.md)
 - [Поток](viewStream.md)
 
 ### Входящие
@@ -129,5 +114,4 @@ flowchart LR
 #### Ведёт в сторис
 
 - [Итог студента](../mentoring/setStudentOutcome.md)
-- [Заявка в поток](decideEnrollmentRequest.md)
 - [Поток](viewStream.md)

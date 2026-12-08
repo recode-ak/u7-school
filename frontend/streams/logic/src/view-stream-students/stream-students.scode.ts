@@ -2,7 +2,6 @@ import {
   GetStreamProgressUcDef,
   GetStreamUcDef,
   GetStudentProgressUcDef,
-  ListEnrollmentRequestsUcDef,
   StreamErrors,
   type StreamProgressRow,
   StudentErrors,
@@ -17,7 +16,6 @@ import {
   Visible,
 } from '@u7-scl/fe-app';
 import {
-  EnrollmentRequestScreenDef,
   StreamCardScreenDef,
   StreamCompareScreenDef,
   StreamStudentsScreenDef,
@@ -43,27 +41,17 @@ type Read = LoadContext<Screen>['read'];
 /** Имя в карточке, когда профиля нет или он не прочитан. */
 const NO_NAME = 'Студент';
 
-/** Сколько заявок показано строками; остальные — в счётчике «всего». */
-const REQUESTS_LIMIT = 3;
-
 /**
  * Код карточки «Студенты потока»: метрики потока и один студент. Порядок,
  * положение и сводка — из `GetStreamProgressUcDef`, экран их не считает
  * (DOM-18). Листание — по записи в адресе; выбывшие скрыты без `showLeft`.
  * «Итог» и «Вернуть в поток» — по `canManage` и `canReinstate` потока (D-72).
- * Заявки читаются и показываются только при `canDecideRequests`. Подробности — в тесте.
+ * Подробности — в тесте.
  *
  * @see ./stream-students.scode.test.ts
  */
 export class StreamStudentsScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
-    openRequest: {
-      done: ({ params, input }) =>
-        EnrollmentRequestScreenDef.at({
-          streamId: params.streamId,
-          studentId: input.studentId,
-        }),
-    },
     reinstate: {
       command: ({ params, data }) => ({
         streamId: params.streamId,
@@ -138,7 +126,6 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
-    openRequest: ({ data }) => Visible.when(data.requests !== undefined),
     reinstate: ({ data }) =>
       Visible.when(data.student?.state === 'left' && data.canReinstate),
     prev: ({ data }) => Visible.when(data.place?.prevId !== undefined),
@@ -169,15 +156,11 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
     });
     if (!progress.ok) return progress;
 
-    const requests = stream.value.canDecideRequests
-      ? await this.requestsOf(read, params.streamId)
-      : undefined;
     const header = {
       streamTitle: stream.value.title,
       summary: progress.value.summary,
       canManage: stream.value.canManage,
       canReinstate: stream.value.canReinstate,
-      ...(requests === undefined ? {} : { requests }),
     };
     const rows = progress.value.students;
     const list = this.listOf(rows, params.studentId, params.showLeft === true);
@@ -197,29 +180,6 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
         list.index,
       ),
     });
-  }
-
-  /** Блок заявок: всего и первые строки с именами одним чтением; пусто или отказ — блока нет. */
-  private async requestsOf(
-    read: Read,
-    streamId: string,
-  ): Promise<Data['requests']> {
-    const listed = await read(ListEnrollmentRequestsUcDef, { streamId });
-    if (!listed.ok || listed.value.requests.length === 0) return undefined;
-    const shown = listed.value.requests.slice(0, REQUESTS_LIMIT);
-    const users = await read(GetUsersByIdsUcDef, {
-      userIds: shown.map((request) => request.userId),
-    });
-    const names = users.ok
-      ? new Map(users.value.map((user) => [user.uuid, user.name]))
-      : new Map<string, string>();
-    return {
-      total: listed.value.requests.length,
-      rows: shown.map((request) => ({
-        studentId: request.studentId,
-        label: `📨 ${names.get(request.userId) ?? NO_NAME}`,
-      })),
-    };
   }
 
   /**

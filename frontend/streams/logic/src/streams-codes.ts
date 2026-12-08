@@ -6,6 +6,7 @@ import {
   EnrollmentDeclinedNotificationDef,
   EnrollmentRequestedNotificationDef,
   EnrollmentRequestScreenDef,
+  EnrollmentRequestsScreenDef,
   GroupJoinRequestNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
@@ -320,4 +321,11 @@ export const streamsCodes = (): CodeLoaders =>
         ).EnrollmentDeclinedNotificationCode(),
     ),
     // gen:codes
+    CodeLoader.screen(
+      EnrollmentRequestsScreenDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-requests.scode')
+        ).EnrollmentRequestsScreenCode(),
+    ),
   ]);

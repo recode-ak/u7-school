@@ -11,7 +11,7 @@
 
 - `hint`: Что за поток, кто ведёт и как записаться
 - `locals`: []
-- `examples`: viewer, enrolled, graduate, otherStream, mentor, organizer, started, longDescription
+- `examples`: viewer, enrolled, graduate, otherStream, mentor, mentorRequests, organizer, started, longDescription
 
 ### `params`
 
@@ -50,6 +50,7 @@
 - [Кодовое слово потока](../../open-school/stream/getStreamEnrollmentKey.md)
 - [Состав потока](../../open-school/stream/getStreamMembers.md)
 - [Запись студента в потоке](../../open-school/stream/getStudentInStream.md)
+- [Заявки в поток](../../open-school/stream/listEnrollmentRequests.md)
 - [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 
 ### Входящие
@@ -65,6 +66,7 @@
 - [📋 Поток](../learning/studyProgress.md#openSchoolUi/learning/studyProgress/toStream)
 - [Открыть поток](../mentoring/mentorStreams.md#openSchoolUi/mentoring/mentorStreams/open)
 - [⬅️ К потоку](../peer-review/scopeReviews.md#openSchoolUi/peer-review/scopeReviews/toStream)
+- [⬅️ К потоку](enrollmentRequests.md#openSchoolUi/streams/enrollmentRequests/toStream)
 - [⚠️ Снять с учёбы](removeCandidate.md#openSchoolUi/streams/removeCandidate/markAbandoned)
 - [К потоку](removeCandidate.md#openSchoolUi/streams/removeCandidate/toStream)
 - [Открыть поток](streamCatalog.md#openSchoolUi/streams/streamCatalog/open)
@@ -92,7 +94,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 13 |
+| Действие экрана | 14 |
 
 ## Действие экрана
 
@@ -109,5 +111,6 @@
 | <a id="openSchoolUi/streams/streamCard/mainMenu"></a>↩️ Главное меню `mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню и выбрать другой раздел |  |
 | <a id="openSchoolUi/streams/streamCard/myStreams"></a>📋 Мои потоки `myStreams` | Список потоков ментора. | hint: Вернуться к списку своих потоков | → Ведёт на экран: [📋 Мои потоки](../mentoring/mentorStreams.md) |
 | <a id="openSchoolUi/streams/streamCard/program"></a>📖 Программа модуля `program` | Программа модуля потока: проекты, уроки и шаги. | hint: Посмотри, что учат в этом потоке | → Ведёт на экран: [📖 Программа модуля](../learning/streamProgram.md) |
+| <a id="openSchoolUi/streams/streamCard/requests"></a>📨 Заявки `requests` | Список ждущих заявок в идущий поток; видна ментору потока, пока заявки есть, число заявок — в подписи. | hint: Реши, кого пустить в идущий поток | → Ведёт на экран: [📨 Заявки](enrollmentRequests.md) |
 | <a id="openSchoolUi/streams/streamCard/reviews"></a>💬 Отзывы `reviews` | Отзывы участников потока. | hint: Что участники потока пишут друг о друге | → Ведёт на экран: [💬 Отзывы потока](../peer-review/scopeReviews.md) |
 | <a id="openSchoolUi/streams/streamCard/students"></a>👥 Студенты `students` | Студенты потока: метрики и один студент с листанием, сравнение всех в таблице; видят все. | hint: Кто учится в потоке и как продвигается | → Ведёт на экран: [👥 Студенты](streamStudents.md) |

@@ -11,6 +11,7 @@ import { EnrollmentApprovedNotificationDef } from './decide-enrollment-request/e
 import { EnrollmentDeclinedNotificationDef } from './decide-enrollment-request/enrollment-declined.notification';
 import { EnrollmentRequestScreenDef } from './decide-enrollment-request/enrollment-request.screen';
 import { EnrollmentRequestedNotificationDef } from './decide-enrollment-request/enrollment-requested.notification';
+import { EnrollmentRequestsScreenDef } from './decide-enrollment-request/enrollment-requests.screen';
 import { StudentEnrolledNotificationDef } from './decide-enrollment-request/student-enrolled.notification';
 import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
 import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
@@ -76,6 +77,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamStudentsScreenDef,
     StreamCompareScreenDef,
     EnrollmentRequestScreenDef,
+    EnrollmentRequestsScreenDef,
     // gen:screens
   ],
   stories: [

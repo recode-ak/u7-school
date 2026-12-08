@@ -21,7 +21,7 @@ import {
 // чтения домена — экран закрыт. Решённая заявка: строка «Заявка уже
 // рассмотрена», действий нет. «Принять» — за подтверждением, «Отклонить» — форма
 // с причиной (поле `reason` из домена: пустая отклоняется схемой, пределы 1…500);
-// после решения — назад на «Студенты потока». Гонка двух решающих
+// после решения — назад на список заявок. Гонка двух решающих
 // (`REQUEST_NOT_PENDING`, `NOT_FOUND`) перехвачена — экран перечитан. Отказы
 // правил одобрения (`ALREADY_STUDYING`, `ENROLLMENT_CLOSED`, `NO_STEPS`) не
 // перехвачены: человек видит текст правила; проверяем код ошибки, а не текст.
@@ -38,7 +38,12 @@ const REQUESTED_AT = Date.UTC(2026, 9, 5, 9, 35);
 const world = () =>
   new StreamsWorld()
     .withStream(
-      streamOf(1, { status: 'active', isEnrolling: false, canManage: true }),
+      streamOf(1, {
+        status: 'active',
+        isEnrolling: false,
+        canManage: true,
+        canDecideRequests: true,
+      }),
     )
     .withRequests(STREAM, [
       {
@@ -236,7 +241,7 @@ describe('экран заявки — «Принять»', () => {
     expect(callsOf(kit, 'approveEnrollmentRequest')).toEqual([]);
   });
 
-  test('с подтверждением: approveEnrollmentRequest с потоком и записью-заявкой; переход назад на «Студенты потока»', async () => {
+  test('с подтверждением: approveEnrollmentRequest с потоком и записью-заявкой; переход назад на список заявок', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
@@ -251,7 +256,9 @@ describe('экран заявки — «Принять»', () => {
       callsOf(kit, 'approveEnrollmentRequest').map((call) => call.input),
     ).toEqual([{ streamId: STREAM, studentId: REQUEST }]);
     expect(callsOf(kit, 'declineEnrollmentRequest')).toEqual([]);
-    expect(outcome).toEqual(movedTo('streamStudents', { streamId: STREAM }));
+    expect(outcome).toEqual(
+      movedTo('enrollmentRequests', { streamId: STREAM }),
+    );
   });
 
   test.each([
@@ -309,7 +316,7 @@ describe('экран заявки — «Принять»', () => {
 });
 
 describe('экран заявки — «Отклонить»', () => {
-  test('причина из ввода: declineEnrollmentRequest с потоком, записью-заявкой и reason; переход назад на «Студенты потока»', async () => {
+  test('причина из ввода: declineEnrollmentRequest с потоком, записью-заявкой и reason; переход назад на список заявок', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
@@ -321,7 +328,9 @@ describe('экран заявки — «Отклонить»', () => {
       { streamId: STREAM, studentId: REQUEST, reason: 'Нет мест в группе' },
     ]);
     expect(callsOf(kit, 'approveEnrollmentRequest')).toEqual([]);
-    expect(outcome).toEqual(movedTo('streamStudents', { streamId: STREAM }));
+    expect(outcome).toEqual(
+      movedTo('enrollmentRequests', { streamId: STREAM }),
+    );
   });
 
   test('пустая причина — отказ схемы домена на поле reason, UC не вызван (пределы — тест UC)', async () => {

@@ -20,22 +20,15 @@
 {
   "dmg": "rule",
   "op": "anyOf",
-  "name": "canManage",
-  "label": "Ментор потока или администратор",
-  "denyMessage": "Недостаточно прав для управления потоком",
+  "name": "canDecideRequests",
+  "label": "Ментор потока",
+  "denyMessage": "Недостаточно прав для просмотра заявок в поток",
   "rules": [
     {
       "dmg": "rule",
       "op": "rule",
       "name": "isStreamMentor",
       "label": "Ментор потока",
-      "denyMessage": "Недостаточно прав для управления потоком"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isAdmin",
-      "label": "Администратор",
       "denyMessage": "Недостаточно прав для управления потоком"
     }
   ]
@@ -74,4 +67,5 @@
 #### Читает UC
 
 - [📨 Заявка в поток](../../openSchoolUi/streams/enrollmentRequest.md)
-- [👥 Студенты](../../openSchoolUi/streams/streamStudents.md)
+- [📨 Заявки](../../openSchoolUi/streams/enrollmentRequests.md)
+- [Карточка потока](../../openSchoolUi/streams/streamCard.md)

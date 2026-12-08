@@ -45,7 +45,7 @@
 
 #### Ведёт на экран
 
-- [📨 Заявка](streamStudents.md#openSchoolUi/streams/streamStudents/openRequest)
+- [Открыть заявку](enrollmentRequests.md#openSchoolUi/streams/enrollmentRequests/open)
 
 #### Ведёт на экран
 
@@ -61,5 +61,5 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/streams/enrollmentRequest/approve"></a>✅ Принять `approve` | Принимает заявку: человек начинает учиться в потоке с первого шага, ему уходит сообщение; после решения — «Студенты потока». | hint: Пустить человека в поток — он получит сообщение | → Вызывает UC: [Принять заявку в поток](../../open-school/stream/approveEnrollmentRequest.md)<br>→ Ведёт на экран: [👥 Студенты](streamStudents.md) |
-| <a id="openSchoolUi/streams/enrollmentRequest/decline"></a>❌ Отклонить `decline` | Отклоняет заявку с причиной, которую увидит заявитель; он может подать заявку снова. Без отдельного подтверждения: подтверждением служит ввод причины. После решения — «Студенты потока». | hint: Отказать — укажи причину, студент получит сообщение; input: { reason: string } | → Вызывает UC: [Отклонить заявку в поток](../../open-school/stream/declineEnrollmentRequest.md)<br>→ Ведёт на экран: [👥 Студенты](streamStudents.md) |
+| <a id="openSchoolUi/streams/enrollmentRequest/approve"></a>✅ Принять `approve` | Принимает заявку: человек начинает учиться в потоке с первого шага, ему уходит сообщение; после решения — список заявок. | hint: Пустить человека в поток — он получит сообщение | → Вызывает UC: [Принять заявку в поток](../../open-school/stream/approveEnrollmentRequest.md)<br>→ Ведёт на экран: [📨 Заявки](enrollmentRequests.md) |
+| <a id="openSchoolUi/streams/enrollmentRequest/decline"></a>❌ Отклонить `decline` | Отклоняет заявку с причиной, которую увидит заявитель; он может подать заявку снова. Без отдельного подтверждения: подтверждением служит ввод причины. После решения — список заявок. | hint: Отказать — укажи причину, студент получит сообщение; input: { reason: string } | → Вызывает UC: [Отклонить заявку в поток](../../open-school/stream/declineEnrollmentRequest.md)<br>→ Ведёт на экран: [📨 Заявки](enrollmentRequests.md) |

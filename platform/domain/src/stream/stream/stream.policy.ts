@@ -74,6 +74,8 @@ const hasIssuedStep = Rule.of({
  * Права на потоки. Создаёт поток ментор школы по списку сборки (администратор
  * без списка — нет, как в legacy); управляет ментор потока или администратор;
  * правит настройки ментор потока, организатор школы или администратор.
+ * Заявки в поток видит и решает только ментор потока (`canDecideRequests`;
+ * согласовано с `StudentPolicy.canDecideRequest`: админ не решает).
  * Чтение потока открыто всем — `allowAll` в Def UC; материалы по снимку
  * (`canReadContent`) — участнику потока (с любым исходом; заявка и
  * отклонённая заявка — не участник), его ментору и администратору.
@@ -93,6 +95,14 @@ export const StreamPolicy = PolicyDef.define({
       },
       isStreamMentor,
       isAdmin,
+    ),
+    canDecideRequests: Rule.anyOf(
+      {
+        name: 'canDecideRequests',
+        label: 'Ментор потока',
+        denyMessage: 'Недостаточно прав для просмотра заявок в поток',
+      },
+      isStreamMentor,
     ),
     canEdit: Rule.anyOf(
       {

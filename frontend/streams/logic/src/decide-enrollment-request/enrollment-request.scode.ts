@@ -7,7 +7,7 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { Visible } from '@u7-scl/fe-app';
 import {
   EnrollmentRequestScreenDef,
-  StreamStudentsScreenDef,
+  EnrollmentRequestsScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -29,9 +29,9 @@ const stay = ({ params }: { readonly params: Params }): Transition =>
     studentId: params.studentId,
   });
 
-/** После решения — «Студенты потока» этого потока. */
-const backToStudents = ({ params }: { readonly params: Params }): Transition =>
-  StreamStudentsScreenDef.at({ streamId: params.streamId });
+/** После решения — список заявок этого потока. */
+const backToList = ({ params }: { readonly params: Params }): Transition =>
+  EnrollmentRequestsScreenDef.at({ streamId: params.streamId });
 
 /**
  * Код экрана заявки в идущий поток: заявка — в списке `listEnrollmentRequests`
@@ -51,7 +51,7 @@ export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
         streamId: params.streamId,
         studentId: params.studentId,
       }),
-      done: backToStudents,
+      done: backToList,
       caught: stay,
     },
     decline: {
@@ -60,7 +60,7 @@ export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
         studentId: params.studentId,
         reason: input.reason,
       }),
-      done: backToStudents,
+      done: backToList,
       caught: stay,
     },
   };

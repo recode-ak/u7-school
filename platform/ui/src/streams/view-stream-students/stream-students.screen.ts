@@ -2,7 +2,6 @@ import {
   GetStreamProgressUcDef,
   GetStreamUcDef,
   GetStudentProgressUcDef,
-  ListEnrollmentRequestsUcDef,
   ReinstateStudentUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
@@ -14,8 +13,6 @@ import { StudyProgressScreenDef } from '../../learning/shared/study-progress.scr
 import { StudyRecordState } from '../../learning/shared/study-record-state';
 import { StudentOutcomeScreenDef } from '../../mentoring/set-student-outcome/student-outcome.screen';
 import { StudentHistoryScreenDef } from '../../mentoring/view-student-history/student-history.screen';
-import { EnrollmentRequestScreenDef } from '../decide-enrollment-request/enrollment-request.screen';
-import { EnrollmentRequestsBlock } from '../shared/enrollment-request-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamCompareScreenDef } from './stream-compare.screen';
 
@@ -140,7 +137,6 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     GetStreamUcDef,
     GetStreamProgressUcDef,
     GetStudentProgressUcDef,
-    ListEnrollmentRequestsUcDef,
     GetUsersByIdsUcDef,
   ],
   data: v.object({
@@ -169,7 +165,6 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         'Человек — ментор потока и поток идёт: выбывшего можно вернуть',
       ),
     ),
-    requests: EnrollmentRequestsBlock,
     student: v.optional(
       v.pipe(
         v.object({
@@ -294,15 +289,6 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     ),
   }),
   actions: {
-    openRequest: {
-      label: '📨 Заявка',
-      description:
-        'Открывает экран заявки в идущий поток из строки блока «Заявки»; блок и кнопки видит только тот, кто управляет потоком.',
-      hint: 'Открой заявку — там «Принять» и «Отклонить»',
-      input: v.object({ studentId: F.uuid('записи-заявки из строки блока') }),
-      row: { list: 'requests.rows', key: 'studentId', label: 'label' },
-      to: (): readonly AnyScreenDef[] => [EnrollmentRequestScreenDef],
-    },
     prev: {
       label: '◀️ Пред.',
       description: 'Карточка предыдущего студента с тем же фильтром.',
@@ -579,49 +565,6 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         summary: summary({ total: 3, left: 3 }),
         canManage: true,
         canReinstate: false,
-      },
-    },
-    requests: {
-      label: 'Есть заявки',
-      description:
-        'Ментор потока: над студентом блок «Заявки: 3» и кнопка на каждую заявку, давние первыми.',
-      params: { streamId: STREAM, studentId: record(2) },
-      data: {
-        streamTitle: TITLE,
-        summary: summary({ total: 3, studying: 3 }),
-        canManage: true,
-        canReinstate: false,
-        requests: {
-          total: 3,
-          rows: [
-            { studentId: record(11), label: '📨 Алия Студентова' },
-            { studentId: record(12), label: '📨 Данияр Касенов' },
-            { studentId: record(13), label: '📨 Студент' },
-          ],
-        },
-        student: student(2),
-        place: place(1, 3),
-      },
-    },
-    requestsCeiling: {
-      label: 'Заявок больше потолка',
-      description:
-        'Заявок семь: в блоке «Заявки: 7» показаны первые три, самые давние; остальные появятся после решения.',
-      params: { streamId: STREAM },
-      data: {
-        streamTitle: TITLE,
-        summary: summary({ total: 1, studying: 1 }),
-        canManage: true,
-        canReinstate: false,
-        requests: {
-          total: 7,
-          rows: [11, 12, 13].map((i) => ({
-            studentId: record(i),
-            label: `📨 Заявитель ${i - 10}`,
-          })),
-        },
-        student: student(1),
-        place: place(0, 1),
       },
     },
     empty: {

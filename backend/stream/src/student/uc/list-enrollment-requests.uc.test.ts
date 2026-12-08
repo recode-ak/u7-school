@@ -21,7 +21,8 @@ import {
 
 // Ждущие заявки потока для ментора (решение 17): только `requested` этого
 // потока, старые первыми; `requestedAt` — момент подачи (`enrolledAt`).
-// Права — `StreamPolicy.canManage`: ментор потока или админ.
+// Права — `StreamPolicy.canDecideRequests`: только ментор потока; админ без
+// роли ментора отказ (решения по заявкам — не за админом).
 
 let env: ReturnType<typeof makeEnv>;
 const list = (caller: Caller<StreamUser> = mentor, streamId: string = STREAM) =>
@@ -82,19 +83,10 @@ describe('ListEnrollmentRequestsUc', () => {
     });
   });
 
-  it('админ, не ментор потока, видит тот же список', async () => {
-    const res = expectOk(await list(admin));
-
-    expect(res.requests.map((r) => r.studentId)).toEqual([
-      testUuid(2),
-      testUuid(7),
-      testUuid(1),
-    ]);
-  });
-
   it.each([
     ['посторонний', otherMentor],
     ['студент потока', owner],
+    ['админ, не ментор потока', admin],
   ] as const)('%s — ACCESS_DENIED, список не отдаётся', async (_, caller) => {
     expectErr(await list(caller), 'ACCESS_DENIED');
   });

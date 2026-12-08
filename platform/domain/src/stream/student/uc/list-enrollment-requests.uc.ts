@@ -5,8 +5,8 @@ import { StreamPolicy } from '../../stream/stream.policy';
 import { StudentArDef } from '../student.ar';
 
 /**
- * Ждущие решения заявки потока для его ментора или администратора
- * (`StreamPolicy.canManage`): записи потока с `isRequested()`, старые первыми;
+ * Ждущие решения заявки потока для его ментора
+ * (`StreamPolicy.canDecideRequests`): записи потока с `isRequested()`, старые первыми;
  * `requestedAt` — момент подачи (`enrolledAt` заявки).
  */
 export const ListEnrollmentRequestsUcDef = UseCaseDef.define({
@@ -17,7 +17,7 @@ export const ListEnrollmentRequestsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StudentArDef,
   callers: ['user'],
-  policy: StreamPolicy.rules.canManage,
+  policy: StreamPolicy.rules.canDecideRequests,
   visible: true,
   input: v.object({ streamId: F.uuid('потока') }),
   output: v.object({

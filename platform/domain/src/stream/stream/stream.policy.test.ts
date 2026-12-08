@@ -34,7 +34,7 @@ const inSchool = (
 ) => userSubject({ uuid, roles }, schoolRoles);
 const ctx = { stream: StreamAr.restore(stored('active')) };
 
-const { canCreate, canManage, canEdit } = StreamPolicy.rules;
+const { canCreate, canManage, canDecideRequests, canEdit } = StreamPolicy.rules;
 
 describe('StreamPolicy.canCreate', () => {
   it('ментор школы по списку — allowed', () => {
@@ -97,6 +97,27 @@ describe('StreamPolicy.canManage', () => {
       canManage.evaluate(inSchool(OTHER_MENTOR, ['ORGANIZER'], 'GUEST'), ctx)
         .allowed,
     ).toBe(false);
+  });
+});
+
+describe('StreamPolicy.canDecideRequests', () => {
+  it('ментор потока — allowed', () => {
+    expect(canDecideRequests.evaluate(who(MENTOR, 'GUEST'), ctx)).toEqual(
+      allowed,
+    );
+  });
+
+  it('админ, не ментор потока — denied: решения по заявкам не за админом', () => {
+    expect(
+      canDecideRequests.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed,
+    ).toBe(false);
+  });
+
+  it('чужой ментор и без субъекта — denied', () => {
+    expect(
+      canDecideRequests.evaluate(who(OTHER_MENTOR, 'MENTOR'), ctx).allowed,
+    ).toBe(false);
+    expect(canDecideRequests.evaluate(undefined, ctx).allowed).toBe(false);
   });
 });
 

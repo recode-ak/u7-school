@@ -136,6 +136,7 @@
 - [Кандидат на снятие](../../openSchoolUi/streams/candidateNotice.md)
 - [📨 Заявка в поток](../../openSchoolUi/streams/enrollmentRequest.md)
 - [Заявка в поток](../../openSchoolUi/streams/enrollmentRequested.md)
+- [📨 Заявки](../../openSchoolUi/streams/enrollmentRequests.md)
 - [Заявка в группу студентов](../../openSchoolUi/streams/groupJoinRequest.md)
 - [Участники без основания](../../openSchoolUi/streams/groupOutsiders.md)
 - [Заявка в группу студентов](../../openSchoolUi/streams/groupRequest.md)

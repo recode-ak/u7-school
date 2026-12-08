@@ -2,10 +2,6 @@ import { F } from 'dmg-core';
 import * as v from 'valibot';
 import { StreamTitle, StudentName } from './inactivity-data';
 
-/** Счётчик: целое от нуля. */
-const count = (about: string) =>
-  v.pipe(v.number(), v.integer(), v.minValue(0), v.description(about));
-
 /**
  * Поля экрана заявки: название потока, имя и момент подачи, признак «ждёт
  * решения» и строка итога решённой заявки. Профиля нет — имени нет, вид
@@ -26,30 +22,6 @@ export const EnrollmentRequestFields = {
     ),
   ),
 };
-
-/** Блок заявок на «Студентах потока»: всего ждущих и первые строки, давние первыми. */
-export const EnrollmentRequestsBlock = v.optional(
-  v.pipe(
-    v.object({
-      total: count('Ждущих заявок в потоке'),
-      rows: v.pipe(
-        v.array(
-          v.object({
-            studentId: F.uuid('записи-заявки'),
-            label: v.pipe(
-              v.string(),
-              v.description('Подпись кнопки строки «📨 <имя>»'),
-            ),
-          }),
-        ),
-        v.description('Первые заявки: давние первыми, не больше потолка'),
-      ),
-    }),
-    v.description(
-      'Заявки в идущий поток; есть только у управляющего потоком и при непустом списке',
-    ),
-  ),
-);
 
 /** Идентификаторы и тексты примеров экрана заявки и уведомлений о входе. */
 export const ENROLLMENT_REQUEST_EXAMPLE = {

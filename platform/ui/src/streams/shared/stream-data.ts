@@ -146,4 +146,14 @@ export const StreamCardFields = {
   activeStreamId: v.optional(F.uuid('потока живой записи')),
   activeStudentId: v.optional(F.uuid('живой записи студента в этом потоке')),
   groupInviteUrl: v.optional(GroupInviteUrlField),
+  requestsCount: v.optional(
+    v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(1),
+      v.description(
+        'Ждущих заявок в идущий поток; есть только у ментора потока и при непустом списке — доступно «📨 Заявки»',
+      ),
+    ),
+  ),
 };

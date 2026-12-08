@@ -19,6 +19,7 @@
 - Действие [📋 Поток](../learning/studyProgress.md#openSchoolUi/learning/studyProgress/toStream) на экране [📊 Прогресс студента](../learning/studyProgress.md) → [Карточка потока](streamCard.md)
 - Действие [Открыть поток](../mentoring/mentorStreams.md#openSchoolUi/mentoring/mentorStreams/open) на экране [📋 Мои потоки](../mentoring/mentorStreams.md) → [Карточка потока](streamCard.md)
 - Действие [⬅️ К потоку](../peer-review/scopeReviews.md#openSchoolUi/peer-review/scopeReviews/toStream) на экране [💬 Отзывы потока](../peer-review/scopeReviews.md) → [Карточка потока](streamCard.md)
+- Действие [⬅️ К потоку](enrollmentRequests.md#openSchoolUi/streams/enrollmentRequests/toStream) на экране [📨 Заявки](enrollmentRequests.md) → [Карточка потока](streamCard.md)
 - Действие [⚠️ Снять с учёбы](removeCandidate.md#openSchoolUi/streams/removeCandidate/markAbandoned) на экране [🛑 Кандидат на снятие](removeCandidate.md) → [Карточка потока](streamCard.md)
 - Действие [К потоку](removeCandidate.md#openSchoolUi/streams/removeCandidate/toStream) на экране [🛑 Кандидат на снятие](removeCandidate.md) → [Карточка потока](streamCard.md)
 - Действие [Открыть поток](streamCatalog.md#openSchoolUi/streams/streamCatalog/open) на экране [📚 Потоки курсов](streamCatalog.md) → [Карточка потока](streamCard.md)
@@ -41,12 +42,14 @@ flowchart LR
   n_openSchoolUi_2flearning_2fstreamProgram(["📖 Программа модуля"])
   n_openSchoolUi_2fmentoring_2fmentorStreams(["📋 Мои потоки"])
   n_openSchoolUi_2fpeer_2dreview_2fscopeReviews(["💬 Отзывы потока"])
+  n_openSchoolUi_2fstreams_2fenrollmentRequests(["📨 Заявки"])
   n_openSchoolUi_2fstreams_2fstreamEnroll(["📝 Запись на поток"])
   n_openSchoolUi_2fstreams_2fstreamNext(["🤔 Что дальше?"])
   n_openSchoolUi_2fstreams_2fstreamStudents(["👥 Студенты"])
   n_openSchoolUi_2fstreams_2fstreamCard -->|"📖 Программа модуля"| n_openSchoolUi_2flearning_2fstreamProgram
   n_openSchoolUi_2fstreams_2fstreamCard -->|"📋 Мои потоки"| n_openSchoolUi_2fmentoring_2fmentorStreams
   n_openSchoolUi_2fstreams_2fstreamCard -->|"💬 Отзывы"| n_openSchoolUi_2fpeer_2dreview_2fscopeReviews
+  n_openSchoolUi_2fstreams_2fstreamCard -->|"📨 Заявки"| n_openSchoolUi_2fstreams_2fenrollmentRequests
   n_openSchoolUi_2fstreams_2fstreamCard -->|"📋 Детали"| n_openSchoolUi_2fstreams_2fstreamDetails
   n_openSchoolUi_2fstreams_2fstreamCard -->|"✏️ Изменить"| n_openSchoolUi_2fstreams_2fstreamEdit
   n_openSchoolUi_2fstreams_2fstreamCard -->|"📝 Записаться"| n_openSchoolUi_2fstreams_2fstreamEnroll
@@ -142,6 +145,11 @@ flowchart LR
   },
   {
     "via": "action",
+    "from": "openSchoolUi/streams/enrollmentRequests/toStream",
+    "screen": "openSchoolUi/streams/streamCard"
+  },
+  {
+    "via": "action",
     "from": "openSchoolUi/streams/removeCandidate/markAbandoned",
     "screen": "openSchoolUi/streams/streamCard"
   },
@@ -205,6 +213,7 @@ flowchart LR
 - [Мои потоки](../mentoring/myStreams.md)
 - [Отзывы потока](../peer-review/readScopeReviews.md)
 - [Что дальше?](chooseNext.md)
+- [Заявка в поток](decideEnrollmentRequest.md)
 - [Запись на поток](enrollInStream.md)
 - [Студенты потока](viewStreamStudents.md)
 
@@ -223,6 +232,7 @@ flowchart LR
 - [Отзывы потока](../peer-review/readScopeReviews.md)
 - [Каталог потоков](browseStreams.md)
 - [Что дальше?](chooseNext.md)
+- [Заявка в поток](decideEnrollmentRequest.md)
 - [Запись на поток](enrollInStream.md)
 - [Управление потоком](manageStream.md)
 - [Новый поток](newStream.md)
