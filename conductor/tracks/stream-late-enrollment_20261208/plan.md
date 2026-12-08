@@ -53,7 +53,7 @@
 - [x] Task: Бриф — `dmg-tech-lead`: разделить замок `ENROLLMENT_FIELDS` (`stream.ar.ts`): `enrollmentKey` правится в наборе и идущем потоке, `startDate` заперта после запуска; текст `ENROLLMENT_FIELDS_LOCKED` — о дате; `completed` / `archived` — отказ; экран и логика `stream-edit` 2337dca ([бриф](./slices/stream-key-active.md); слово в `completed` — новая `ENROLLMENT_KEY_CLOSED`; `canEditEnrollment` = «слово правится», контракт не растёт; две формы «Дата старта» и «Кодовое слово»)
 - [x] Task: Red — `dmg-test-designer`: смена и удаление слова в `active` (Ar, UC `editStream`), сброс счёта попыток, `startDate` в `active` — отказ, `archived` — `ARCHIVED_READONLY`; `stream-edit.scode` в идущем потоке; запустить — падают 142ea12 (27 red; коммит вместе с Green)
 - [x] Task: Green — `dmg-domain-author` (Sonnet) — `stream.ar.ts`, `stream.errors.ts`; `dmg-ui-author` — `stream-edit.screen.ts`, `stream-edit.scode.ts`, снимок; гейт, `bun run check` 142ea12 (6443 pass / 0 fail)
-- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [x] Task: Ревью — `dmg-reviewer`; правки 31031ae (0 error, 0 major; 7 minor — исправлены)
 - [ ] Task: Conductor - User Manual Verification 'Кодовое слово в идущем потоке' (Protocol in workflow.md)
 
 **Приёмка Ф2:** слово меняется и убирается в идущем потоке (тесты Ar и UC); дата старта в идущем потоке — отказ с текстом о дате; смена слова сбрасывает счёт неверных попыток; снимок экрана правки идущего потока; `bun run check` зелёный. Закрывает критерий 3, часть 7.
