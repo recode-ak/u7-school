@@ -23,9 +23,9 @@
 - [x] Task: Спайк и бриф — `dmg-tech-lead` (`slices/code-paths.md`)
     - [x] спайк на копии u7-school: поиск по файлам (В-9) для всех UC, ER, Job, Ar, модулей, экранов, уведомлений, сторис — промахи и коллизии списком; если промахов > 5 % — запасной путь (агрегат и сторис из рёбер графа, В-9 вариант C) в бриф
     - [x] бриф: класс `CodePaths` (`GenLayout` + поиск по файлам, типы в `*.types.ts`), замена `SourceOf` на `codeOf(node): readonly string[]`, контекст для поставщика (порт `docs`), строка «Код:» в шапке страницы и колонка у строк ER/Job (В-10), список «без пути» в выводе `docs gen`
-- [~] Task: Red — `dmg-test-designer`: UC с файлами domain и backend, без файла, два кандидата, модуль, Ar, ER/Job строкой, детерминизм, список «без пути»; запуск — падают
-- [ ] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core`
-- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [x] Task: Red — `dmg-test-designer`: UC с файлами domain и backend, без файла, два кандидата, модуль, Ar, ER/Job строкой, детерминизм, список «без пути»; запуск — падают
+- [x] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core` (dmg-core 43a06d5)
+- [x] Task: Ревью — `dmg-reviewer`; правки (dmg-core 43a06d5)
 - [ ] Task: Conductor - User Manual Verification 'dmg-core — источник путей к коду' (Protocol in workflow.md)
 
 **Приёмка Ф1:** `check` `dmg-core` зелёный; на фикстуре UC с двумя файлами — «Код:» с двумя путями, без файла — строки нет и узел в выводе `docs gen`; `docs gen` трека на копии u7-school (в scratchpad): путь есть у ≥ 95 % узлов со страницей или строкой, остальные — в списке с причиной.

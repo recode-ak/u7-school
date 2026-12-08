@@ -21,3 +21,16 @@
 ## Пилот ролей
 
 - Ф1 спайк и бриф — `dmg-tech-lead`, Sonnet high: 56 вызовов, ≈179k токенов, 9 мин; спайк — 0 промахов из 255 узлов, 4 расхождения spec с кодом (В-9, В-10, ФР-1, ФР-9) — spec поправлена.
+- Ф1 red — `dmg-test-designer`, Sonnet high: 35 вызовов, ≈142k, 7 мин; 8 падений по делу, сам проверил тесты черновой реализацией в scratchpad.
+- Ф1 green — `general-purpose`, Opus: 50 + 13 + 2 вызова (с правками по ревью), ≈178k, ≈12,5 мин; гейт с первого круга.
+- Ф1 ревью — `dmg-reviewer`, Opus: 20 вызовов, ≈109k, 4 мин — 0 блокеров, 3 major (тесты), 3 minor, 3 question; один круг правок.
+
+## Удалённые и переписанные тесты
+
+| Репо, тест | Что защищал | Где покрыто |
+|---|---|---|
+| `dmg-core` `state-docs.test.ts` «ссылка на Def исходником — только у module» | путь у модуля, нет у прочих, пусто без источника | `state-docs.code.test.ts` (модуль, вид без `code`, `new StateDocs(app)`) |
+| `dmg-core` `main-docs-gen.test.ts` «модуль с `<m>.module.ts` — строка Def:» | путь от корня по раскладке `gen` | переписан: «Код:» у модуля, UC, Ar |
+| `dmg-core` `code-paths.test.ts` «kebab-база даёт camelCase», «backend не видит domain» (дубли ревью) | совпадение имени, каталог места | `code-paths.test.ts` (место domain и backend, один файл UC) |
+| `dmg-core` `main-docs-gen.test.ts` «часть узлов с путями» | в блоке — узлы без полного набора | правило `codeCoverage` — `state-docs.code.test.ts` |
+| `dmg-core` `state-docs.code.test.ts` «UC только в backend», перестановка входа в «два кандидата», «`empty()` = без аргумента» | слот backend; порядок входа; параметр по умолчанию | «два кандидата»; детерминизм и `code-paths` порядок входа; совместимость `new StateDocs(app)` (тавтология) |

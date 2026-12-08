@@ -196,3 +196,28 @@ CODE-01, CODE-02, CODE-03, CODE-04, TST-05, TST-06, TST-08, TST-09, MAN-10, DOC-
 
 - Прибавка объёма к бюджету −30 %.
 - Совпадение по `toCamel(b)` у разных kebab-имён — «несколько», слот пропускается с причиной.
+
+---
+
+## Отчёт Red (`dmg-test-designer`, Sonnet high, 35 вызовов, ≈142k, 7 мин)
+
+- Новые: `src/graph/docs/code-paths.test.ts`, `src/graph/docs/state-docs.code.test.ts`; правки: `docs.test-kit.ts`, `state-docs.section.test.ts`, `state-docs.test.ts`, `src/cli/main-docs-gen.test.ts`; `docs.fixture.ts` без правок (объявления `code` у `shop` — из тестов через `options.docs`).
+- Красное (оркестратор перепроверил): 298 pass / 8 fail — два файла не грузятся (нет `./code-paths`), `code` не функция не бросает, 5 тестов CLI («Код:», блок «путь к коду…», пересборка при появлении файла).
+- Сверх брифа: кэш `code` по `id` (один вызов на узел).
+- Решения теста (приняты оркестратором): ячейка «Код» — пути в обратных кавычках через `, `; причины — точно по брифу; строка блока — `  <id> — <причины>`; заголовок `docs gen: путь к коду найден не у всех узлов — K из N`.
+- **Решение оркестратора:** потомки `external`-модуля (агрегаты и пр.) тоже не ищутся и не входят ни в «всего», ни в промахи.
+- Сомнение: `docs.test-kit.ts` импортирует `GenLayout`/`ProjectConfig` из `gen` — проверить `ArchChecker` в `bun run check`.
+
+## Отчёт Green (автор `general-purpose`, Opus, 50 вызовов, ≈156k, 6,6 мин)
+
+- Новые: `code-paths.types.ts` (`CodeLayout`, `CodeFile`, `CodeMiss`, `CodeCoverage`), `code-lookup.ts` (`CodeLookup`, `normalize`), `code-paths.ts` (`of`, `empty`, `scan`, `lookup`), `domain/domain-code.ts`; правки по брифу; `SourceOf`, `SOURCE_KINDS`, `sources()` удалены. Тесты Red не правились.
+- Гейт (оркестратор): `bun run check` `dmg-core` — 3023 pass / 0 fail; `docs:covers` — 4 предупреждения (до Ф3).
+- Стенд u7-school: «Код:» у 7 модулей, 16 Ar, 110 UC; колонка у 8 ER и 7 Job; 280 путей, все существуют; блока «без пути» нет (100 %); повтор — «записано 0»; `--check` — код 0. Прибавка «Кода» домена — ≈18,6 КБ (≈ +1,8 % байт).
+- `dmg-ui` на core трека (копия в scratchpad со ссылкой): `check` — 7839 pass. В worktree `dmg-ui` `node_modules/dmg-core` — копия 0.15.0, не симлинк (связка — задача Ф4).
+- Сомнения автора — на ревью: импорт `cli`/`gen` из `graph`; знание о `external`-модуле в `StateDocs`; блок промахов только при успешном итоге; текст причины при `empty()`.
+
+## Отчёт ревью (`dmg-reviewer`, Opus, 20 вызовов, ≈109k, 4 мин)
+
+0 блокеров; major — 3 (TST-08: потомки `external`-модуля не защищены тестом; дубли `code-paths.test.ts:45,87`; дубли уровней `main-docs-gen:251`, `state-docs.code:120,131,271`); minor — 3 (комментарий о зависимости от `gen`, `D-37` в `//`, типы не в `*.types.ts`); question — экспорт `CodeLookup`, `scan` — первый IO в `src/graph`, знание о домене в `StateDocs`.
+
+**Решения оркестратора (тактика):** `scan` → `src/cli` (граф без IO); «не ищется» — через порт (`code?` → `undefined`), `external`-модуль и потомки решает `DomainCode`; дубли удалить; типы в `*.types.ts`; `CodeLookup` наружу — только тип; блок промахов при отказе — оставить, описать в Ф3 (`reference/state.md`).
