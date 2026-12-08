@@ -34,7 +34,7 @@
 ## Фаза 1: D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»
 
 - [x] Task: Базовая линия — `bun run check` и `CI=true bun test` в рабочей копии; числа — в `summary.md` 8e8f1b9
-- [ ] Task: Бриф — `dmg-tech-lead`
+- [~] Task: Бриф — `dmg-tech-lead`
     - [ ] где искать «ближайший незавершённый шаг»: `StepCompletionDcs` (порядок снимка из `StreamAr`) или метод `StreamAr`; все дальнейшие пройдены — `finished`
     - [ ] `nextModule` в `frontend/streams/logic/src/choose-next/stream-next.scode.ts`: ветка `ok(undefined)`
     - [ ] тесты, закрепляющие поведение: `student.ar.test.ts` (`completeStep`), `step-completion.dcs.test.ts`, `stream-next.scode.test.ts`
