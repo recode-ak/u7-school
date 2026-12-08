@@ -50,7 +50,7 @@
 
 ## Фаза 2: кодовое слово в идущем потоке
 
-- [ ] Task: Бриф — `dmg-tech-lead`: разделить замок `ENROLLMENT_FIELDS` (`stream.ar.ts`): `enrollmentKey` правится в наборе и идущем потоке, `startDate` заперта после запуска; текст `ENROLLMENT_FIELDS_LOCKED` — о дате; `completed` / `archived` — отказ; экран и логика `stream-edit`
+- [x] Task: Бриф — `dmg-tech-lead`: разделить замок `ENROLLMENT_FIELDS` (`stream.ar.ts`): `enrollmentKey` правится в наборе и идущем потоке, `startDate` заперта после запуска; текст `ENROLLMENT_FIELDS_LOCKED` — о дате; `completed` / `archived` — отказ; экран и логика `stream-edit` 2337dca ([бриф](./slices/stream-key-active.md); слово в `completed` — новая `ENROLLMENT_KEY_CLOSED`; `canEditEnrollment` = «слово правится», контракт не растёт; две формы «Дата старта» и «Кодовое слово»)
 - [ ] Task: Red — `dmg-test-designer`: смена и удаление слова в `active` (Ar, UC `editStream`), сброс счёта попыток, `startDate` в `active` — отказ, `archived` — `ARCHIVED_READONLY`; `stream-edit.scode` в идущем потоке; запустить — падают
 - [ ] Task: Green — `dmg-domain-author` (Sonnet) — `stream.ar.ts`, `stream.errors.ts`; `dmg-ui-author` — `stream-edit.screen.ts`, `stream-edit.scode.ts`, снимок; гейт, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
