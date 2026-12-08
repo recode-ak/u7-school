@@ -21,7 +21,7 @@ import {
 // Правка потока: один UC, все поля необязательные («не прислано =
 // не менять», `null` очищает необязательный текст и слово), `expectedVersion`.
 // Инвариант бьёт только по изменённому полю: набор — всё (+ «не в прошлом» на
-// изменённый старт), идёт и завершён — тексты и место, архив — ничего. Старт —
+// изменённый старт), идёт — тексты, место и слово, завершён — тексты и место, архив — ничего. Старт —
 // момент UTC; прежний старт (форма шлёт всё) правилом не проверяется: старый
 // поток с прошедшим стартом правится без отказа. `T0` — 15:00 местного 01.06.2026.
 
@@ -370,23 +370,6 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
         nothingWritten();
       });
 
-      it.each([
-        ['новое слово', 'другое-слово'],
-        ['очистка слова', null],
-      ])(
-        '%s — STREAM_ENROLLMENT_FIELDS_LOCKED, ничего не записано',
-        async (_, key) => {
-          const res = await uc().handle(
-            { ...base, enrollmentKey: key },
-            mentor,
-            REQ,
-          );
-
-          expectErr(res, 'STREAM_ENROLLMENT_FIELDS_LOCKED');
-          nothingWritten();
-        },
-      );
-
       it('название вместе с новым стартом — отказ целиком, название не записано', async () => {
         const res = await uc().handle(
           { ...base, title: 'Другое', startDate: FUTURE_START },
@@ -399,6 +382,81 @@ describe('EditStreamUc — инвариант «статус × поле»', () 
       });
     },
   );
+
+  describe('поток идёт (active) — слово правится', () => {
+    beforeEach(() =>
+      env.streams.seed(state('active', { enrollmentKey: 'слово' })),
+    );
+
+    it('новое слово записано', async () => {
+      const res = await uc().handle(
+        { ...base, enrollmentKey: 'другое-слово' },
+        mentor,
+        REQ,
+      );
+
+      expect(expectOk(res)).toEqual({ changed: true });
+      expect(savedState()).toMatchObject({
+        enrollmentKey: 'другое-слово',
+        version: 1,
+      });
+    });
+
+    it('очистка слова записана, ключа нет', async () => {
+      const res = await uc().handle(
+        { ...base, enrollmentKey: null },
+        mentor,
+        REQ,
+      );
+
+      expect(expectOk(res)).toEqual({ changed: true });
+      expect('enrollmentKey' in savedState()).toBe(false);
+    });
+
+    it('смена слова ставит enrollmentKeyChangedAt = момент правки', async () => {
+      expectOk(
+        await uc().handle({ ...base, enrollmentKey: 'другое' }, mentor, REQ),
+      );
+
+      expect(savedState().enrollmentKeyChangedAt).toBe(T0);
+    });
+
+    it('слово вместе с новым стартом — отказ по дате, слово не записано', async () => {
+      const res = await uc().handle(
+        { ...base, enrollmentKey: 'другое', startDate: FUTURE_START },
+        mentor,
+        REQ,
+      );
+
+      expectErr(res, 'STREAM_ENROLLMENT_FIELDS_LOCKED');
+      nothingWritten();
+    });
+  });
+
+  describe('поток завершён (completed) — слово закрыто', () => {
+    beforeEach(() =>
+      env.streams.seed(state('completed', { enrollmentKey: 'слово' })),
+    );
+
+    it.each([
+      ['новое слово', 'другое-слово'],
+      ['очистка слова', null],
+    ])(
+      '%s — STREAM_ENROLLMENT_KEY_CLOSED (conflict), ничего не записано',
+      async (_, key) => {
+        const res = await uc().handle(
+          { ...base, enrollmentKey: key },
+          mentor,
+          REQ,
+        );
+
+        expect(expectErr(res, 'STREAM_ENROLLMENT_KEY_CLOSED').kind).toBe(
+          'conflict',
+        );
+        nothingWritten();
+      },
+    );
+  });
 
   describe('архив — не меняется ничего', () => {
     beforeEach(() =>

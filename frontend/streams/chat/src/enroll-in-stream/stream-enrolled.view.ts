@@ -1,30 +1,45 @@
 import { LocalZone } from '@u7-scl/kernel';
-import { GROUP_INVITE_TEXTS, StreamEnrolledScreenDef } from '@u7-scl/ui';
+import {
+  GROUP_INVITE_TEXTS,
+  STREAM_ENROLL_TEXTS,
+  StreamEnrolledScreenDef,
+} from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /** Своей живой записи в этом потоке нет: ни названия, ни кнопки входа в группу. */
 const MISSING = '⚠️ Запись не найдена или недоступна';
 const HEAD = '🎉 Запись на поток прошла!';
+const STARTED = '📅 Поток идёт с:';
+const STARTS = '📅 Обучение начнётся:';
 
 /**
- * «Вы записаны» в беседе: поздравление, название потока, дата и время начала
- * по зоне места, место встречи (если указано) и — когда пришла ссылка школы —
- * строка про заявку и кнопка-ссылка «Войти в группу». В учёбу ведёт кнопка
- * «🎓 Моя учёба» из действий экрана, а не строка подсказки. Без своей
- * живой записи этого потока — только строка «запись не найдена»: адрес
- * открывается по ссылке у любого.
+ * «Вы записаны» в беседе: запись в учёбе — название, дата старта (`enrolled`
+ * «Обучение начнётся», `active` «Поток идёт с»), место и кнопка «Войти в
+ * группу»; заявка — только «Заявка отправлена» и название. Чужой адрес —
+ * «запись не найдена».
+ *
+ * @see ./stream-enrolled.view.test.ts
  */
 export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
   render: ({ data, context }, kit) => {
     const enrolled = data?.enrolled;
     if (enrolled === undefined) return kit.message(MISSING);
+    if (enrolled.state === 'requested') {
+      return kit.message(
+        new TextBuilder()
+          .text(STREAM_ENROLL_TEXTS.requestSent)
+          .paragraph()
+          .bold(`📚 «${enrolled.title}»`)
+          .build(),
+      );
+    }
     const zone = LocalZone.of(context.timeZone);
     const text = new TextBuilder()
       .text(HEAD)
       .paragraph()
       .bold(`📚 «${enrolled.title}»`)
       .line()
-      .bold('📅 Обучение начнётся:')
+      .bold(enrolled.state === 'active' ? STARTED : STARTS)
       .text(
         ` ${zone.formatDate(enrolled.startDate)} в ${zone.formatTime(enrolled.startDate)}`,
       );

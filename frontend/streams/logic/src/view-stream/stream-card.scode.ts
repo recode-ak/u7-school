@@ -7,10 +7,12 @@ import {
   GetStreamMembersUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
+  ListEnrollmentRequestsUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { CardGuard, StreamStatusMarks, Visible } from '@u7-scl/fe-app';
 import {
+  EnrollmentRequestsScreenDef,
   MentorStreamsScreenDef,
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
@@ -48,6 +50,8 @@ const stay = ({
  * живая запись — `GetActiveStudentUcDef`; экран их не пересчитывает (D-72).
  * Отказ `GetStreamUcDef` закрывает экран, отказ декоративных чтений — нет.
  * Недоступное человеку скрыто; правка потока — отдельный экран `streamEdit`.
+ * Заявки читаются только при `canDecideRequests`: их число — на кнопке «📨 Заявки»,
+ * отказ чтения прячет только её.
  *
  * @see ./stream-card.scode.test.ts
  */
@@ -64,6 +68,10 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     students: {
       done: ({ params }) =>
         StreamStudentsScreenDef.at({ streamId: params.streamId }),
+    },
+    requests: {
+      done: ({ params }) =>
+        EnrollmentRequestsScreenDef.at({ streamId: params.streamId }),
     },
     reviews: {
       done: ({ params }) =>
@@ -115,13 +123,14 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   > = {
     reviews: ({ data }) =>
       data.hasReviews ? Availability.yes() : Availability.hidden(),
+    requests: ({ data }) => Visible.when(data.requestsCount !== undefined),
     // Недоступное человеку скрыто, а не отключено: кнопка видна, только когда
     // её можно нажать — карточка короче (статус и набор видны в тексте).
     chooseNext: ({ data }) => Visible.when(data.canChooseNext),
     enroll: ({ data }) =>
       Visible.when(
         !data.canManage &&
-          data.isEnrolling &&
+          data.acceptsEntry &&
           data.activeStreamId === undefined,
       ),
     drop: ({ data }) => Visible.when(data.activeStudentId !== undefined),
@@ -191,6 +200,15 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const canChooseNext =
       own.ok && own.value.student?.outcome.category === 'completed';
 
+    // Число ждущих заявок — только ментору потока; пусто или отказ чтения — кнопки нет.
+    const requests = value.canDecideRequests
+      ? await read(ListEnrollmentRequestsUcDef, { streamId: params.streamId })
+      : undefined;
+    const requestsCount =
+      requests?.ok && requests.value.requests.length > 0
+        ? requests.value.requests.length
+        : undefined;
+
     return ok({
       title: value.title,
       description: value.description,
@@ -202,6 +220,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       ...(module.ok ? { moduleTitle: module.value.title } : {}),
       hasReviews: facts.ok && facts.value.hasReviews,
       isEnrolling: value.isEnrolling,
+      acceptsEntry: value.acceptsEntry,
       requiresEnrollmentKey: value.requiresEnrollmentKey,
       version: value.version,
       ...(value.goal === undefined ? {} : { goal: value.goal }),
@@ -224,6 +243,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
       ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
+      ...(requestsCount === undefined ? {} : { requestsCount }),
     });
   }
 }

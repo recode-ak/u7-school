@@ -2,6 +2,11 @@ import {
   AlumniReviewDueNotificationDef,
   AlumniReviewScreenDef,
   CandidateNoticeNotificationDef,
+  EnrollmentApprovedNotificationDef,
+  EnrollmentDeclinedNotificationDef,
+  EnrollmentRequestedNotificationDef,
+  EnrollmentRequestScreenDef,
+  EnrollmentRequestsScreenDef,
   GroupJoinRequestNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
@@ -24,10 +29,12 @@ import {
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
   StreamTopicWelcomeNotificationDef,
+  StudentEnrolledNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentGroupSetupNotificationDef,
   StudentLeftNotificationDef,
+  StudentReinstatedNotificationDef,
   StudentRemovedNotificationDef,
   StudyOutcomeChangedNotificationDef,
   StudyOutcomeNotificationDef,
@@ -35,10 +42,11 @@ import {
   TopicRemovalSoonNotificationDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
+import type { StreamsFacts } from './streams-facts.types';
 // gen:imports
 
 /** Реестр кода модуля `streams`. */
-export const streamsCodes = (): CodeLoaders =>
+export const streamsCodes = (facts: StreamsFacts = {}): CodeLoaders =>
   CodeLoaders.of(StreamsUiModuleDef, [
     CodeLoader.screen(
       StreamCatalogScreenDef,
@@ -66,7 +74,7 @@ export const streamsCodes = (): CodeLoaders =>
       async () =>
         new (
           await import('./enroll-in-stream/stream-enroll.scode')
-        ).StreamEnrollScreenCode(),
+        ).StreamEnrollScreenCode(facts.communityUrl),
     ),
     CodeLoader.screen(
       StreamEnrolledScreenDef,
@@ -270,6 +278,55 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./choose-next/study-outcome-changed.ncode')
         ).StudyOutcomeChangedNotificationCode(),
+    ),
+    CodeLoader.screen(
+      EnrollmentRequestScreenDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-request.scode')
+        ).EnrollmentRequestScreenCode(),
+    ),
+    CodeLoader.notification(
+      StudentEnrolledNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/student-enrolled.ncode')
+        ).StudentEnrolledNotificationCode(),
+    ),
+    CodeLoader.notification(
+      EnrollmentRequestedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-requested.ncode')
+        ).EnrollmentRequestedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentReinstatedNotificationDef,
+      async () =>
+        new (
+          await import('./reinstate-student/student-reinstated.ncode')
+        ).StudentReinstatedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      EnrollmentApprovedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-approved.ncode')
+        ).EnrollmentApprovedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      EnrollmentDeclinedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-declined.ncode')
+        ).EnrollmentDeclinedNotificationCode(),
+    ),
+    CodeLoader.screen(
+      EnrollmentRequestsScreenDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-requests.scode')
+        ).EnrollmentRequestsScreenCode(),
     ),
     // gen:codes
   ]);

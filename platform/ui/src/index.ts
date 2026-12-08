@@ -96,6 +96,13 @@ export { StreamNextChosenScreenDef } from './streams/choose-next/stream-next-cho
 export { STREAM_NEXT_TEXTS } from './streams/choose-next/stream-next-data';
 export { StudyOutcomeNotificationDef } from './streams/choose-next/study-outcome.notification';
 export { StudyOutcomeChangedNotificationDef } from './streams/choose-next/study-outcome-changed.notification';
+export { DecideEnrollmentRequestStoryDef } from './streams/decide-enrollment-request/decide-enrollment-request.story';
+export { EnrollmentApprovedNotificationDef } from './streams/decide-enrollment-request/enrollment-approved.notification';
+export { EnrollmentDeclinedNotificationDef } from './streams/decide-enrollment-request/enrollment-declined.notification';
+export { EnrollmentRequestScreenDef } from './streams/decide-enrollment-request/enrollment-request.screen';
+export { EnrollmentRequestedNotificationDef } from './streams/decide-enrollment-request/enrollment-requested.notification';
+export { EnrollmentRequestsScreenDef } from './streams/decide-enrollment-request/enrollment-requests.screen';
+export { StudentEnrolledNotificationDef } from './streams/decide-enrollment-request/student-enrolled.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';
@@ -116,6 +123,7 @@ export { TopicRemovalSoonNotificationDef } from './streams/manage-stream/topic-r
 export { NewStreamStoryDef } from './streams/new-stream/new-stream.story';
 export { StreamCreateScreenDef } from './streams/new-stream/stream-create.screen';
 export { StreamModulePickScreenDef } from './streams/new-stream/stream-module-pick.screen';
+export { StudentReinstatedNotificationDef } from './streams/reinstate-student/student-reinstated.notification';
 export { AlumniReviewScreenDef } from './streams/review-alumni/alumni-review.screen';
 export { AlumniReviewDueNotificationDef } from './streams/review-alumni/alumni-review-due.notification';
 export { ReviewAlumniStoryDef } from './streams/review-alumni/review-alumni.story';

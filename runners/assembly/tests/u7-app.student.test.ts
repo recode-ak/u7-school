@@ -2,10 +2,15 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  ApproveEnrollmentRequestUcDef,
   CompleteStepUcDef,
   CompleteStudentUcDef,
   DropStudentUcDef,
   EnrollStudentUcDef,
+  GetGroupInviteUcDef,
+  GetStreamMembersUcDef,
+  MarkAbandonedUcDef,
+  ReinstateStudentUcDef,
   SessionSweepJobDef,
   StartSessionUcDef,
   StreamModuleDef,
@@ -73,7 +78,7 @@ const stream = {
   version: 0,
 };
 
-// Зачисление — только в поток в наборе (F-4C); остальные сценарии — в потоке в обучении.
+// Зачисление — в поток в наборе (F-4C), в идущий — заявка; остальные сценарии — в потоке в обучении.
 const ENROLL_STREAM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const enrollingStream = {
   ...stream,
@@ -446,5 +451,331 @@ describe('U7App: неверное кодовое слово пишет попы�
 
     expect(blocked.ok).toBe(false);
     expect(!blocked.ok && blocked.error.code).toBe('STUDENT_TOO_MANY_ATTEMPTS');
+  });
+});
+
+// Поздний вход на настоящей сборке: заявка в идущий поток желание не
+// закрывает, одобрение ментором публикует `requestApproved` — его слушает
+// ER `fulfillWish`, и желание по модулю потока реализуется.
+describe('U7App: одобрение заявки в идущий поток закрывает желание по модулю', () => {
+  const APPLICANT = '45454545-4545-4545-8545-454545454545';
+  const WISH = '67676767-6767-4767-8767-676767676767';
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+
+  const wishStatus = async () => {
+    const rows = JSON.parse(
+      await readFile(join(dir, 'wish', 'wishes.json'), 'utf8'),
+    ) as Array<{ uuid: string; status: string }>;
+    return rows.find((r) => r.uuid === WISH)?.status;
+  };
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-request-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream]),
+    );
+    await mkdir(join(dir, 'wish'), { recursive: true });
+    await Bun.write(
+      join(dir, 'wish', 'wishes.json'),
+      JSON.stringify([
+        {
+          uuid: WISH,
+          userId: APPLICANT,
+          target: { kind: 'module', moduleId: MODULE },
+          status: 'expressed',
+          createdAt: T0,
+        },
+      ]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('enrollStudent в идущий поток → заявка; approveEnrollmentRequest ментора → requestApproved → ER fulfillWish: желание fulfilled', async () => {
+    const requested = expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        EnrollStudentUcDef.command({ streamId: STREAM }),
+        new UserCaller(userSubject({ uuid: APPLICANT, roles: ['SUBSCRIBER'] })),
+        testTrace(),
+      ),
+    );
+    expect(requested.outcome).toBe('requested');
+    const studentId =
+      requested.outcome === 'requested' ? requested.studentId : '';
+
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        ApproveEnrollmentRequestUcDef.command({ streamId: STREAM, studentId }),
+        new UserCaller(userSubject({ uuid: MENTOR, roles: ['GUEST'] })),
+        testTrace(),
+      ),
+    );
+
+    expect(await waitReaction(dir, 'wish', 'fulfillWish')).not.toHaveLength(0);
+    expect(await wishStatus()).toBe('fulfilled');
+    const rows = JSON.parse(
+      await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
+    ) as Array<{ uuid: string; status: string }>;
+    expect(rows.find((r) => r.uuid === studentId)?.status).toBe('active');
+  });
+});
+
+// Возврат выбывшего на настоящей сборке: `markAbandoned` → `reinstateStudent`
+// (ментор потока) → запись снова `active`, у группы снова основание `studying`,
+// состав потока показывает `active`. Основание видно через `getGroupInvite`
+// самого вернувшегося: гость без ролей и решения организатора — ссылка
+// приходит только по основанию `studying`.
+describe('U7App: возврат выбывшего в идущий поток', () => {
+  const RETURNEE = '99999999-9999-4999-8999-999999999991';
+  const RETURNEE_ROW = '99999999-9999-4999-8999-999999999992';
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+  const mentorCaller = new UserCaller(
+    userSubject({ uuid: MENTOR, roles: ['GUEST'] }),
+  );
+  const returneeCaller = new UserCaller(
+    userSubject({ uuid: RETURNEE, roles: ['GUEST'] }),
+  );
+  const groupInvite = async () =>
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        GetGroupInviteUcDef.command({}),
+        returneeCaller,
+        testTrace(),
+      ),
+    );
+  const rowOf = async () =>
+    (
+      JSON.parse(
+        await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
+      ) as Array<Record<string, unknown> & { uuid: string }>
+    ).find((r) => r.uuid === RETURNEE_ROW);
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-reinstate-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream]),
+    );
+    await Bun.write(
+      join(dir, 'streams', 'students.json'),
+      JSON.stringify([studentRow(RETURNEE_ROW, RETURNEE)]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('markAbandoned → reinstateStudent: запись active, основание studying (ссылка в группу), состав потока показывает active', async () => {
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        MarkAbandonedUcDef.command({
+          streamId: STREAM,
+          studentId: RETURNEE_ROW,
+          cause: 'by_mentor',
+        }),
+        mentorCaller,
+        testTrace(),
+      ),
+    );
+    expect((await rowOf())?.status).toBe('abandoned');
+    expect(await groupInvite()).toEqual({});
+
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        ReinstateStudentUcDef.command({
+          streamId: STREAM,
+          studentId: RETURNEE_ROW,
+        }),
+        mentorCaller,
+        testTrace(),
+      ),
+    );
+
+    const row = await rowOf();
+    expect(row?.status).toBe('active');
+    expect(row?.abandonDetails).toBeUndefined();
+    expect(await groupInvite()).toEqual({
+      inviteUrl: 'https://t.me/test-stud',
+    });
+
+    const members = expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        GetStreamMembersUcDef.command({ streamId: STREAM }),
+        mentorCaller,
+        testTrace(),
+      ),
+    );
+    expect(
+      members?.students.find((s) => s.studentId === RETURNEE_ROW)?.status,
+    ).toBe('active');
+
+    const records = (await oplogRecords(dir)).filter(
+      (r) => r.module === 'stream' && r.kind === 'useCase',
+    );
+    const trace = (op: string, event: string) => {
+      const record = records.find((r) => r.op === op);
+      expect(record?.input).toMatchObject({ studentId: RETURNEE_ROW });
+      expect(record?.events.map((e) => e.name)).toEqual([event]);
+    };
+    trace('markAbandoned', 'stream.student.abandoned');
+    trace('reinstateStudent', 'stream.student.reinstated');
+  });
+});
+
+// Вернувшийся студент и кампании отзывов на настоящей сборке (Ф4, О-1):
+// уход открывает «ушёл», возврат закрывает её окно в момент возврата, завершение
+// создаёт вторую кампанию пары «завершил» — адресаты соученики. Время — подставные часы.
+describe('U7App: кампании отзывов вернувшегося студента', () => {
+  const RETURNEE = '99999999-9999-4999-8999-999999999993';
+  const RETURNEE_ROW = '99999999-9999-4999-8999-999999999994';
+  const CLASSMATE = '99999999-9999-4999-8999-999999999995';
+  const CLASSMATE_ROW = '99999999-9999-4999-8999-999999999996';
+  const DAY = 24 * 60 * 60 * 1000;
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+  const mentorCaller = new UserCaller(
+    userSubject({ uuid: MENTOR, roles: ['GUEST'] }),
+  );
+
+  type CampaignRow = {
+    uuid: string;
+    subjectId: string;
+    createdAt: number;
+    expiresAt: number;
+    participants: string[];
+    payload: { subjectOutcome: string };
+  };
+  const campaignRows = async (): Promise<CampaignRow[]> => {
+    const file = Bun.file(join(dir, 'peer-review', 'campaigns.json'));
+    if (!(await file.exists())) return [];
+    return ((await file.json()) as CampaignRow[]).filter(
+      (c) => c.subjectId === RETURNEE,
+    );
+  };
+  /** Ждёт, пока предикат по кампаниям вернувшегося станет истинным. */
+  const waitCampaigns = async (done: (rows: CampaignRow[]) => boolean) => {
+    const deadline = Date.now() + 3000;
+    let rows = await campaignRows();
+    while (!done(rows) && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 20));
+      rows = await campaignRows();
+    }
+    return rows;
+  };
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-returnee-campaigns-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream]),
+    );
+    await Bun.write(
+      join(dir, 'streams', 'students.json'),
+      JSON.stringify([
+        studentRow(RETURNEE_ROW, RETURNEE),
+        studentRow(CLASSMATE_ROW, CLASSMATE),
+      ]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('markAbandoned → reinstateStudent → completeStudent: «ушёл» закрыта в момент возврата, затем «завершил» с соучениками', async () => {
+    const clock = spyOn(Shared, 'now').mockReturnValue(new Date(T0));
+    try {
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          MarkAbandonedUcDef.command({
+            streamId: STREAM,
+            studentId: RETURNEE_ROW,
+            cause: 'by_mentor',
+          }),
+          mentorCaller,
+          testTrace(),
+        ),
+      );
+      const afterLeave = await waitCampaigns((rows) => rows.length === 1);
+      expect(afterLeave).toHaveLength(1);
+      const left = afterLeave[0];
+      expect(left?.payload.subjectOutcome).toMatch(/^(dropped|never_started)$/);
+      expect(left?.expiresAt).toBe(T0 + 7 * DAY);
+
+      const returnAt = T0 + DAY;
+      clock.mockReturnValue(new Date(returnAt));
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          ReinstateStudentUcDef.command({
+            streamId: STREAM,
+            studentId: RETURNEE_ROW,
+          }),
+          mentorCaller,
+          testTrace(),
+        ),
+      );
+      expect(
+        await waitReaction(dir, 'peer-review', 'closeLeftCampaign'),
+      ).not.toHaveLength(0);
+      const afterReturn = await waitCampaigns(
+        (rows) => rows[0]?.expiresAt === returnAt,
+      );
+      expect(afterReturn).toHaveLength(1);
+      expect(afterReturn[0]).toMatchObject({
+        uuid: left?.uuid,
+        createdAt: T0,
+        expiresAt: returnAt,
+      });
+
+      clock.mockReturnValue(new Date(T0 + 2 * DAY));
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          CompleteStudentUcDef.command({
+            streamId: STREAM,
+            studentId: RETURNEE_ROW,
+            outcome: 'advanced',
+          }),
+          mentorCaller,
+          testTrace(),
+        ),
+      );
+      const rows = await waitCampaigns((r) => r.length === 2);
+      expect(rows).toHaveLength(2);
+      const done = rows.find((r) => r.uuid !== left?.uuid);
+      expect(done?.payload.subjectOutcome).toBe('completed_passed');
+      expect(done?.participants).toEqual([CLASSMATE]);
+      expect(done?.expiresAt).toBe(T0 + 2 * DAY + 7 * DAY);
+      // «Ушёл» не перезаписана завершением.
+      expect(rows.find((r) => r.uuid === left?.uuid)?.expiresAt).toBe(returnAt);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

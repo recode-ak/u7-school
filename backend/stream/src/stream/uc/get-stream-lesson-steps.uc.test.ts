@@ -129,6 +129,31 @@ describe('GetStreamLessonStepsUc', () => {
     expect(env.course.received).toEqual([]);
   });
 
+  it.each(['requested', 'declined'] as const)(
+    'запись %s в этом потоке — ACCESS_DENIED (canReadContent), курс не спрашивается',
+    async (status) => {
+      env.seedStudents(studentState(status, { steps: [] }));
+
+      expectErr(await ask([LESSON]), 'ACCESS_DENIED');
+      expect(env.course.received).toEqual([]);
+    },
+  );
+
+  it('одобренный со старой отклонённой записью в том же потоке — доступ, в каком бы порядке записи ни отдал репозиторий', async () => {
+    const declined = studentState('declined', {
+      uuid: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    });
+    const approved = studentState('active', {
+      enrolledAt: declined.enrolledAt + 1_000,
+    });
+
+    env.seedStudents(declined, approved);
+    expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
+
+    env.seedStudents(approved, declined);
+    expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
+  });
+
   it('потока нет — STREAM_NOT_FOUND', async () => {
     const other = '99999999-9999-4999-8999-999999999999';
 

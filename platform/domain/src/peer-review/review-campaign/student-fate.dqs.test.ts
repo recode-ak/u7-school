@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { ReviewCampaignAr } from './review-campaign.ar';
 import { StudentFateDqs } from './student-fate.dqs';
 
 // Проекция исхода и состава адресатов (бывш. #subjectOutcome / #participantIds ER).
@@ -89,5 +90,46 @@ describe('StudentFateDqs.forAbandoned', () => {
         userId: '99999999-9999-4999-8999-999999999999',
       }).outcome,
     ).toBe('dropped');
+  });
+});
+
+// Страж согласия двух источников вида судьбы: ER берёт вид из имени события
+// (`completed` → completed, `abandoned` → left), Ar выводит его из исхода DQS.
+describe('StudentFateDqs: исход даёт вид судьбы кампании', () => {
+  const kindOf = (
+    outcome: ReturnType<StudentFateDqs['forCompleted']>['outcome'],
+  ) =>
+    ReviewCampaignAr.restore({
+      uuid: crypto.randomUUID(),
+      context: 'stream_fate',
+      scopeId: LIVE,
+      subjectId: SUBJECT,
+      createdAt: 0,
+      updatedAt: 0,
+      version: 0,
+      expiresAt: 1,
+      participants: [],
+      payload: { subjectOutcome: outcome, mentorId: MENTOR },
+    }).fateKind();
+
+  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+    'forCompleted(%s) → вид completed',
+    (outcome) => {
+      const fates = new StudentFateDqs(members());
+      expect(
+        kindOf(fates.forCompleted({ userId: SUBJECT, outcome }).outcome),
+      ).toBe('completed');
+    },
+  );
+
+  it('forAbandoned (dropped и never_started) → вид left', () => {
+    const dropped = new StudentFateDqs(
+      members(student(SUBJECT, 'abandoned', false)),
+    ).forAbandoned({ userId: SUBJECT });
+    const never = new StudentFateDqs(
+      members(student(SUBJECT, 'abandoned', true)),
+    ).forAbandoned({ userId: SUBJECT });
+    expect(kindOf(dropped.outcome)).toBe('left');
+    expect(kindOf(never.outcome)).toBe('left');
   });
 });

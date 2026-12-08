@@ -37,6 +37,8 @@ describe('StudentState — разбор записи', () => {
         'advanced',
         'not_advanced',
         'unfinished',
+        'requested',
+        'declined',
       ] as const
     ).map((status) => ({
       title: `статус ${status} допустим`,
@@ -87,6 +89,26 @@ describe('StudentState — решение организатора и момен
       });
     },
   );
+});
+
+describe('StudentState — «активен с» (D-36)', () => {
+  it('запись без activeSince читается: поля в результате нет', () => {
+    const result = parse(record);
+
+    expect(result.success).toBe(true);
+    expect(result.output).not.toHaveProperty('activeSince');
+  });
+
+  it('activeSince читается и сохраняется при разборе', () => {
+    const result = parse({ ...record, activeSince: T + 5 });
+
+    expect(result.success).toBe(true);
+    expect(result.output).toMatchObject({ activeSince: T + 5 });
+  });
+
+  it('activeSince не момент — отказ', () => {
+    expect(parse({ ...record, activeSince: 'вчера' }).success).toBe(false);
+  });
 });
 
 describe('StudentState — занятия (D-36)', () => {

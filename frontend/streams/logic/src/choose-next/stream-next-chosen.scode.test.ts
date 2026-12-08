@@ -67,6 +67,17 @@ describe('итог выбора — данные по выбору', () => {
     });
   });
 
+  test('«дальше», место модуля неизвестно (ok(undefined)): только выбор, без названия и признака последнего', async () => {
+    const screen = await open(
+      world('advanced', 'wants_next').withUnknownModulePlace().kit(),
+    );
+
+    expect(screen.view().data).toStrictEqual({
+      streamTitle: 'Поток 1',
+      choice: { preference: 'wants_next' },
+    });
+  });
+
   test('«повторить»: только выбор — ни ссылки в группу, ни следующего модуля', async () => {
     const kit = world('not_advanced', 'wants_repeat')
       .withGroupInvite(INVITE)

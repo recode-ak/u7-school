@@ -19,14 +19,15 @@ export class NextChoiceReads {
 
   /**
    * Следующий модуль курса: название — на него придёт приглашение, или
-   * признак последнего модуля. Отказ чтения — ни того, ни другого.
+   * признак последнего модуля. Отказ чтения или неизвестное место модуля
+   * (`ok(undefined)`) — ни того, ни другого.
    */
   async nextModule(
     moduleId: string,
   ): Promise<{ nextModuleTitle?: string; isLastModule?: true }> {
     const place = await this.read(GetModulePlaceUcDef, { moduleId });
-    if (!place.ok) return {};
-    const nextModuleId = place.value?.nextModuleId;
+    if (!place.ok || place.value === undefined) return {};
+    const nextModuleId = place.value.nextModuleId;
     if (nextModuleId === undefined) return { isLastModule: true };
     const next = await this.read(GetModuleUcDef, { moduleId: nextModuleId });
     return next.ok ? { nextModuleTitle: next.value.title } : {};

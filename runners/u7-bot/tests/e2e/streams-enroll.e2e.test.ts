@@ -16,7 +16,7 @@ import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
 } from '../../src/ui/open-school-bot.const';
-import { type BotPerson, BotWorld } from '../helpers/bot-world';
+import { type BotPerson, BotWorld, buttonData } from '../helpers/bot-world';
 import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 
@@ -61,7 +61,7 @@ const LOCK_NOTE = 'Попробуй снова после';
 /** Ответ на слово текстом в блокировке — причина отключения `enterKey` (без времени). */
 const LOCK_REASON = 'Слишком много неверных слов — запись закрыта на 15 минут.';
 const MENTOR_REFUSAL =
-  'Вы ведёте этот поток — записаться в него студентом нельзя';
+  'Ты ведёшь этот поток — записаться в него студентом нельзя';
 const INVITE_LINK = 'Приглашение на поток';
 const LINK_PREFIX = 'start=';
 
@@ -498,5 +498,285 @@ describe('E2E: страж секрета — кодового слова нет 
     );
     expect(attempts).not.toContain(WRONG);
     expect(attempts).not.toContain(KEY);
+  });
+});
+
+const REQUEST_SENT =
+  '📨 Заявка отправлена ментору — бот напишет, когда он решит';
+const APPROVE = '✅ Принять';
+const APPROVE_REPLY = '✅ Заявка принята';
+const RUNNING_NOTE = 'Поток уже идёт — запись по заявке, решит ментор';
+
+describe('E2E: вход в идущий поток заявкой', () => {
+  let world: BotWorld;
+  let guest: BotPerson;
+  let mentor: BotPerson;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-enroll-request-e2e');
+    guest = world.person(GUEST_TG);
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Последнее сообщение ментора с кнопкой `label`; ждёт доставки. */
+  const mentorLineWith = async (label: string) => {
+    await waitUntil(() =>
+      mentor
+        .lines()
+        .some((line) => line.keyboard.flat().some((b) => b.text === label)),
+    );
+    const line = mentor
+      .lines()
+      .findLast((l) => l.keyboard.flat().some((b) => b.text === label));
+    if (line === undefined) throw new Error(`нет сообщения с «${label}»`);
+    return line;
+  };
+
+  test('10. идущий поток: «Записаться» на карточке видна; экран записи — «запись по заявке», «набор закрыт» нет; «Записаться» — «Заявка отправлена», группы и «Моей учёбы» нет, студента-живой записи нет', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    expect(labelsOfLast(guest)).toContain(ENROLL);
+
+    await guest.press(ENROLL);
+
+    expect(guest.last().text).toContain(RUNNING_NOTE);
+    expect(guest.last().text).not.toContain('закрыт');
+
+    await guest.press(ENROLL);
+
+    expect(guest.last().text).toContain(REQUEST_SENT);
+    expect(guest.last().text).toContain(ACTIVE_TITLE);
+    expect(labelsOfLast(guest)).not.toContain('🎓 Моя учёба');
+    expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
+    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+  });
+
+  test('11. ментору пришло уведомление «Заявка в поток» с «✅ Принять»; нажатие принимает заявку: ответ-тост, студент учится', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+
+    const notice = await mentorLineWith(APPROVE);
+
+    expect(notice.text).toContain(`Заявка в поток «${ACTIVE_TITLE}»`);
+    await mentor.tap(buttonData(notice, APPROVE), notice.message_id);
+    expect(world.lastAnswer()).toContain(APPROVE_REPLY);
+    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+      streamId: 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1',
+      status: 'active',
+    });
+  });
+
+  test('12. студент получил «Ментор принял тебя» и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+    const notice = await mentorLineWith(APPROVE);
+    await mentor.tap(buttonData(notice, APPROVE), notice.message_id);
+
+    await waitUntil(() =>
+      guest.lines().some((line) => line.text.includes('Ментор принял тебя')),
+    );
+    const approved = guest
+      .lines()
+      .findLast((line) => line.text.includes('Ментор принял тебя'));
+    expect(approved?.text).toContain(ACTIVE_TITLE);
+    const open = approved?.keyboard.flat().find((b) => 'callback_data' in b);
+    expect(open).toBeDefined();
+    if (approved === undefined || open === undefined) {
+      throw new Error('нет сообщения «принял» или кнопки перехода');
+    }
+    await guest.tap(buttonData(approved, open.text), approved.message_id);
+
+    expect(guest.last().text).toContain('Поток идёт с');
+    expect(urlOf(guest, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
+    expect(labelsOfLast(guest)).toContain('🎓 Моя учёба');
+  });
+
+  test('13. ментор отклоняет с причиной на экране заявки: студент получает «Ментор отклонил» с причиной, живой записи нет', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+    await mentorLineWith(APPROVE);
+    const notice = mentor
+      .lines()
+      .findLast((l) => l.keyboard.flat().some((b) => b.text === APPROVE));
+    expect(notice).toBeDefined();
+    const toRequest = notice?.keyboard
+      .flat()
+      .find((b) => b.text !== APPROVE && 'callback_data' in b);
+    if (notice === undefined || toRequest === undefined) {
+      throw new Error('нет уведомления о заявке или ссылки на экран заявки');
+    }
+    await mentor.tap(buttonData(notice, toRequest.text), notice.message_id);
+    await mentor.press('❌ Отклонить');
+
+    await mentor.say('Нет мест в группе');
+
+    await waitUntil(() =>
+      guest.lines().some((line) => line.text.includes('Ментор отклонил')),
+    );
+    const declined = guest
+      .lines()
+      .findLast((line) => line.text.includes('Ментор отклонил'));
+    expect(declined?.text).toContain('Нет мест в группе');
+    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+  });
+});
+
+const MENTORING = '🛠️ Менторинг';
+const STUDENTS = '👥 Студенты';
+const SHOW_LEFT = '🚪 Показать выбывших';
+const PREV = '◀️ Пред.';
+const REINSTATE = '↩️ Вернуть в поток';
+const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
+const OTHER_MENTOR_TG = 1009; // «Виктор» — ментор школы, потока 2 не ведёт
+
+describe('E2E: возврат выбывшего в идущий поток', () => {
+  let world: BotWorld;
+  let andrey: BotPerson;
+  let mentor: BotPerson;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-return-e2e');
+    andrey = world.person(ANDREY_TG);
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Андрей покидает учёбу потока 2 сам; ждём уведомления ментору — дальше экраны ментора не перебьются. */
+  const andreyLeaves = async () => {
+    await openCard(andrey, ACTIVE_ROW);
+    await andrey.press(DROP);
+    await andrey.press('Да');
+    await waitUntil(() =>
+      mentor.lines().some((line) => line.text.includes('покинул учёбу')),
+    );
+  };
+
+  /** «Студенты потока» со скрытыми выбывшими → «Показать выбывших» → листание назад до карточки Андрея (выбывшие в порядке домена первые). */
+  const toLeftCard = async (person: BotPerson) => {
+    await person.press(STUDENTS);
+    await person.press(SHOW_LEFT);
+    for (
+      let step = 0;
+      step < 5 && !person.last().text.includes('Андрей');
+      step++
+    ) {
+      await person.press(PREV);
+    }
+    expect(person.last().text).toContain('Андрей');
+  };
+
+  /** Ментор: `/start` → «Менторинг» → поток 2 → карточка выбывшего Андрея. */
+  const mentorToLeftCard = async () => {
+    await mentor.say('/start');
+    await mentor.press(MENTORING);
+    await mentor.press(ACTIVE_ROW);
+    await toLeftCard(mentor);
+  };
+
+  test('14. ментор открывает выбывшего: «↩️ Вернуть в поток» есть; у учащегося её нет', async () => {
+    await mentor.say('/start');
+    await mentor.press(MENTORING);
+    await mentor.press(ACTIVE_ROW);
+    await mentor.press(STUDENTS);
+    expect(mentor.last().text).toContain('Андрей');
+    expect(labelsOfLast(mentor)).not.toContain(REINSTATE);
+    await andreyLeaves();
+
+    await mentorToLeftCard();
+
+    expect(labelsOfLast(mentor)).toContain(REINSTATE);
+  });
+
+  test('15. нажатие — подтверждение «Вернуть студента в поток?»; «Нет» запись не меняет', async () => {
+    await andreyLeaves();
+    await mentorToLeftCard();
+
+    await mentor.press(REINSTATE);
+
+    expect(mentor.last().text).toContain('Вернуть студента в поток?');
+    expect(mentor.last().text).toContain(
+      'Студент получит сообщение и продолжит с прежним прогрессом',
+    );
+    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
+    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+      status: 'abandoned',
+    });
+
+    await mentor.press('Нет');
+
+    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+      status: 'abandoned',
+    });
+  });
+
+  test('16. «Да» возвращает запись: студент учится, карточка Андрея перечитана без кнопки возврата', async () => {
+    await andreyLeaves();
+    await mentorToLeftCard();
+    await mentor.press(REINSTATE);
+
+    await mentor.press('Да');
+
+    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+      streamId: 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1',
+      status: 'active',
+    });
+    expect(mentor.last().text).toContain('Андрей');
+    expect(labelsOfLast(mentor)).not.toContain(REINSTATE);
+  });
+
+  test('17. студент получил «Ментор вернул тебя» с прогрессом и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
+    await andreyLeaves();
+    await mentorToLeftCard();
+    await mentor.press(REINSTATE);
+    await mentor.press('Да');
+
+    await waitUntil(() =>
+      andrey.lines().some((line) => line.text.includes('Ментор вернул тебя')),
+    );
+    const returned = andrey
+      .lines()
+      .findLast((line) => line.text.includes('Ментор вернул тебя'));
+    expect(returned?.text).toContain(ACTIVE_TITLE);
+    expect(returned?.text).toMatch(
+      /Прогресс сохранён: пройдено \d+ из \d+ шагов/,
+    );
+    const open = returned?.keyboard.flat().find((b) => 'callback_data' in b);
+    expect(open).toBeDefined();
+    if (returned === undefined || open === undefined) {
+      throw new Error('нет сообщения «вернул» или кнопки перехода');
+    }
+    await andrey.tap(buttonData(returned, open.text), returned.message_id);
+
+    expect(andrey.last().text).toContain('Поток идёт с');
+    expect(urlOf(andrey, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
+    expect(labelsOfLast(andrey)).toContain('🎓 Моя учёба');
+  });
+
+  test('18. администратор и ментор другого потока не видят «Вернуть в поток» на чужом потоке', async () => {
+    await andreyLeaves();
+    const catalog = async (person: BotPerson) => {
+      await person.say('/start');
+      await person.press('🏫 Школа');
+      await person.press('📚 Потоки');
+      await person.press(ACTIVE_ROW);
+      await toLeftCard(person);
+    };
+    const admin = world.person(ADMIN_TG);
+    const other = world.person(OTHER_MENTOR_TG);
+
+    await catalog(admin);
+    await catalog(other);
+
+    expect(labelsOfLast(admin)).not.toContain(REINSTATE);
+    expect(labelsOfLast(other)).not.toContain(REINSTATE);
   });
 });

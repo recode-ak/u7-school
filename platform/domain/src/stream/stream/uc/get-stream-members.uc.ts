@@ -1,12 +1,13 @@
 import { allowAll, F, type OutputOf, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
-import { STUDENT_STATUSES } from '../../student/student.state';
+import { MEMBER_STATUSES } from '../../student/student.state';
 import { RosterEntryVo } from '../../student/student.types';
 import { StreamArDef } from '../stream.ar';
 
 /**
  * Состав потока для других модулей: ментор и студенты со статусами; `roster` —
- * отставание по каждому (медиана — по учащимся). Потока нет — `undefined`.
+ * отставание по каждому (медиана — по учащимся). Заявок в составе нет: статус
+ * — только статус участника. Потока нет — `undefined`.
  * `allowAll`: вызывают система и экраны без прав; виден человеку — статусы
  * студентов показывают карточка потока и карточка отзыва.
  */
@@ -31,7 +32,7 @@ export const GetStreamMembersUcDef = UseCaseDef.define({
           v.object({
             studentId: F.uuid('записи студента'),
             userId: F.uuid('студента'),
-            status: F.picklist(STUDENT_STATUSES, 'статуса студента в потоке'),
+            status: F.picklist(MEMBER_STATUSES, 'статуса студента в потоке'),
             neverStarted: F.boolean('студент не начинал учёбу'),
             inProgress: F.boolean('студент учится или только зачислен'),
           }),

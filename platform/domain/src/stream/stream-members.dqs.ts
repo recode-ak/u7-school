@@ -1,7 +1,11 @@
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type { StreamAr } from './stream/stream.ar';
-import type { StreamStudentFact } from './stream/stream.types';
+import type {
+  StreamMemberFact,
+  StreamStudentFact,
+} from './stream/stream.types';
 import type { StudentAr } from './student/student.ar';
+import { MEMBER_STATUSES } from './student/student.state';
 import type { LagInfo, RosterEntry } from './student/student.types';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -12,8 +16,6 @@ const CRITICAL_AFTER_HOURS = 7 * DAY_HOURS;
 const LAGGING_AFTER_HOURS = 4 * DAY_HOURS;
 /** Во сколько раз студент должен отставать от медианы, чтобы считаться отстающим. */
 const MEDIAN_LAG_FACTOR = 1.3;
-
-type Students = readonly ReadonlyAr<StudentAr>[];
 
 /** Медиана; пустой набор — 0. */
 function median(values: readonly number[]): number {
@@ -40,17 +42,38 @@ function lagOf(
 }
 
 /**
- * DQS: состав потока в проекциях по студентам. Только читает.
+ * DQS: состав потока и заявки в него в проекциях по студентам. Только читает.
  */
-export class StreamMembersDqs {
+export class StreamMembersDqs<R extends ReadonlyAr<StudentAr>> {
   constructor(
     private readonly stream: ReadonlyAr<StreamAr>,
-    private readonly students: Students,
+    private readonly students: readonly R[],
   ) {}
 
   /**
-   * Факты о студентах для правила `studentsSettled` и состава потока: поток
-   * спрашивает у студентов только итог, статус сырой.
+   * Ждущие решения заявки в поток: давние первыми (`enrolledAt` заявки —
+   * момент подачи), при равенстве — по `uuid`: порядок не зависит от входа.
+   */
+  requests(): R[] {
+    return this.students
+      .filter(
+        (student) =>
+          student.belongsToStream(this.stream.uuid) && student.isRequested(),
+      )
+      .sort((a, b) => {
+        const first = a.view();
+        const second = b.view();
+        if (first.enrolledAt !== second.enrolledAt) {
+          return first.enrolledAt - second.enrolledAt;
+        }
+        if (first.uuid === second.uuid) return 0;
+        return first.uuid < second.uuid ? -1 : 1;
+      });
+  }
+
+  /**
+   * Факты обо всех записях потока, включая заявки, — для правила
+   * `studentsSettled`: поток спрашивает у студентов только итог, статус сырой.
    */
   facts(): StreamStudentFact[] {
     return this.students.map((student) => {
@@ -66,18 +89,28 @@ export class StreamMembersDqs {
     });
   }
 
+  /** Факты об участниках потока — состав без заявок и отклонённых заявок. */
+  memberFacts(): StreamMemberFact[] {
+    return this.facts().flatMap((fact) => {
+      const status = MEMBER_STATUSES.find((it) => it === fact.status);
+      return status === undefined ? [] : [{ ...fact, status }];
+    });
+  }
+
   /**
-   * Отставание на момент `at`: время без активности (0 — шагов нет) и
-   * уровень. Критично — больше 7 суток, отстаёт — больше 4; иначе — на 30%+
-   * от медианы учащихся. Ушедшие и завершившие — `on_track`.
+   * Отставание участников на момент `at`: время от `idleSince()` (0 — нет ни
+   * активности, ни `activeSince`) и уровень. Критично — больше 7 суток,
+   * отстаёт — больше 4; иначе — на 30%+ от медианы учащихся. Ушедшие и
+   * завершившие — `on_track`. `hasActivity` — только по шагам и занятиям.
    */
   roster(at: Timestamp): RosterEntry[] {
-    const members = this.students.filter((student) =>
-      student.belongsToStream(this.stream.uuid),
+    const members = this.students.filter(
+      (student) =>
+        student.belongsToStream(this.stream.uuid) && student.isMember(),
     );
     const hours = members.map((student) => {
-      const last = student.lastActivityAt();
-      return last === undefined ? 0 : (at - last) / HOUR_MS;
+      const since = student.idleSince();
+      return since === undefined ? 0 : (at - since) / HOUR_MS;
     });
     const studying = median(
       hours.filter((_, index) => members[index]?.isInProgress()),

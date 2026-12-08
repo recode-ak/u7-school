@@ -15,7 +15,10 @@ type Input = ParsedInputOf<typeof GetStudentByUserUcDef>;
 
 type Loaded = { readonly userId: string };
 
-/** Живая запись пользователя, иначе первая с исходом; чужой — `ACCESS_DENIED`. */
+/**
+ * Живая запись пользователя, иначе первая с исходом участника (отклонённая
+ * заявка не в счёт); чужой — `ACCESS_DENIED`.
+ */
 export class GetStudentByUserUc extends UseCaseFromDef<
   typeof GetStudentByUserUcDef,
   StreamDeps,
@@ -35,7 +38,7 @@ export class GetStudentByUserUc extends UseCaseFromDef<
     const students = await this.resolve.students.findByUser(userId);
     const found =
       students.find((s) => s.isInProgress()) ??
-      students.find((s) => s.isTerminal());
+      students.find((s) => s.isTerminal() && s.isMember());
     if (!found) return StudentErrors.NOT_FOUND.err();
     return ok(found.view());
   }

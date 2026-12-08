@@ -11,6 +11,9 @@
 ## Вход
 
 - Старт: [📝 Запись на поток](streamEnroll.md)
+- Уведомление [Заявка принята](enrollmentApproved.md), событие [Заявка в идущий поток принята](../../open-school/stream/events.md#student/requestApproved) → [✅ Запись прошла](streamEnrolled.md)
+- Уведомление [Заявка отклонена](enrollmentDeclined.md), событие [Заявка в идущий поток отклонена](../../open-school/stream/events.md#student/requestDeclined) → [📝 Запись на поток](streamEnroll.md)
+- Уведомление [Возврат в поток](studentReinstated.md), событие [Студент возвращён в поток](../../open-school/stream/events.md#student/reinstated) → [✅ Запись прошла](streamEnrolled.md)
 - Действие [📝 Записаться](../courses/streamInvite.md#enroll) на экране [Приглашение на поток](../courses/streamInvite.md) → [📝 Запись на поток](streamEnroll.md)
 - Действие [📝 Записаться](streamCard.md#enroll) на экране [Карточка потока](streamCard.md) → [📝 Запись на поток](streamEnroll.md)
 

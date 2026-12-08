@@ -52,7 +52,7 @@ export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
     AvailabilityFns<Invite, CoursesSubject>
   > = {
     enroll: ({ data }) =>
-      data.isEnrolling
+      data.acceptsEntry
         ? Availability.yes()
         : Availability.disabled('Набор на поток закрыт'),
     cancelWish: ({ data }) =>
@@ -90,6 +90,7 @@ export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
       start: stream.value.startDate,
       requiresEnrollmentKey: stream.value.requiresEnrollmentKey,
       isEnrolling: stream.value.isEnrolling,
+      acceptsEntry: stream.value.acceptsEntry,
       ...(profile === undefined
         ? {}
         : {

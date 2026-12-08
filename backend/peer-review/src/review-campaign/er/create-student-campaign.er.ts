@@ -1,5 +1,6 @@
 import {
   CreateStudentCampaignErDef,
+  type FateKind,
   type PeerReviewModuleDef,
   ReviewCampaignAr,
   ReviewCampaignRules,
@@ -21,9 +22,9 @@ import type { PeerReviewDeps } from '../../peer-review.module';
 type Def = typeof CreateStudentCampaignErDef;
 
 /**
- * Создание кампании по судьбе студента: кампания пары (поток, студент) уже
- * есть — успех без записи (идемпотентность); состав потока недоступен —
- * предупреждение и выход без кампании. Исход и адресатов считает
+ * Создание кампании по судьбе студента: кампания ключа (поток, студент, вид
+ * судьбы) уже есть — успех без записи (идемпотентность); состав потока
+ * недоступен — предупреждение и выход без кампании. Исход и адресатов считает
  * `StudentFateDqs`, кампанию создаёт `ReviewCampaignAr.create`.
  */
 export class CreateStudentCampaignEr extends ReactionFromDef<
@@ -42,13 +43,17 @@ export class CreateStudentCampaignEr extends ReactionFromDef<
   ) {
     const scopeId = event.payload.streamId;
     const subjectId = event.payload.userId;
+    const isCompleted = event.name === StudentEvents.completed.name;
+    const fateKind: FateKind = isCompleted ? 'completed' : 'left';
     const { campaigns } = this.resolve;
 
-    // Идемпотентность: правило `unique` отказывает — это успех, не ошибка.
-    const existing = await campaigns.findBySubject(scopeId, subjectId);
+    // Идемпотентность до чтения состава потока: повтор события не зовёт
+    // `stream`. Правило `unique` отказывает — это успех, не ошибка.
+    const existing = await campaigns.findByFate(scopeId, subjectId, fateKind);
     const unique = ReviewCampaignRules.rules.unique.check({
       scopeId,
       subjectId,
+      fateKind,
       campaigns: existing ? [existing] : [],
     });
     if (!unique.ok) return ok();
@@ -70,10 +75,9 @@ export class CreateStudentCampaignEr extends ReactionFromDef<
     }
 
     const fates = new StudentFateDqs(members.value);
-    const fate =
-      event.name === StudentEvents.completed.name
-        ? fates.forCompleted(event.payload)
-        : fates.forAbandoned(event.payload);
+    const fate = isCompleted
+      ? fates.forCompleted(event.payload)
+      : fates.forAbandoned(event.payload);
 
     const created = ReviewCampaignAr.create(
       {

@@ -11,7 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Студент](student.md)
-- ← Читает UC: [Карточка потока](../../openSchoolUi/streams/streamCard.md), [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md), [✅ Запись прошла](../../openSchoolUi/streams/streamEnrolled.md)
+- ← Читает UC: [Карточка потока](../../openSchoolUi/streams/streamCard.md), [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md)
 
 ## Свойства
 

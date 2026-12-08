@@ -1,0 +1,33 @@
+<!-- dmg-core docs gen — не править -->
+
+# Заявка в поток
+
+Вид: Сторис (`story`) · id: `openSchoolUi/streams/decideEnrollmentRequest`
+
+Ментор с карточки потока открывает список заявок и решает, пускать ли человека в идущий поток: принимает заявку с подтверждением или отклоняет её, указав причину, которую увидит заявитель.
+
+Код: `platform/ui/src/streams/decide-enrollment-request/decide-enrollment-request.story.ts`
+
+## Вход
+
+- Старт: [📨 Заявки](enrollmentRequests.md)
+- Уведомление [Заявка в поток](enrollmentRequested.md), событие [Подана заявка в идущий поток](../../open-school/stream/events.md#student/requested) → [📨 Заявка в поток](enrollmentRequest.md)
+- Действие [📨 Заявки](streamCard.md#requests) на экране [Карточка потока](streamCard.md) → [📨 Заявки](enrollmentRequests.md)
+
+## Переходы
+
+- [📨 Заявка в поток](enrollmentRequest.md) → [📨 Заявки](enrollmentRequests.md) (✅ Принять, ❌ Отклонить)
+- [📨 Заявки](enrollmentRequests.md) → [📨 Заявка в поток](enrollmentRequest.md) (Открыть заявку), [Карточка потока](streamCard.md) (⬅️ К потоку)
+
+## Связи
+
+- → Включает: [📨 Заявка в поток](enrollmentRequest.md), [📨 Заявки](enrollmentRequests.md)
+- → Ведёт в сторис: [Поток](viewStream.md)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
+- ← Ведёт в сторис: [Поток](viewStream.md)
+
+## Свойства
+
+- `hint`: Реши, принять ли заявку в идущий поток
+- `callers`: user
+- `goal`: чтобы решить, пускать ли человека в идущий поток

@@ -4,32 +4,36 @@
 
 Вид: Агрегат (`aggregate`) · id: `open-school/stream/student`
 
-Участие пользователя в потоке: зачисление, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).
+Участие пользователя в потоке: зачисление или заявка в идущий поток, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).
 
 Код: `platform/domain/src/stream/student/student.ar.ts`
 
 ## Связи
 
-- ← Работает с агрегатом: [Принять уход из группы студентов](acceptGroupLeave.md), [Завершить шаг](completeStep.md), [Указать исход студента](completeStudent.md), [Продолжить занятие](continueSession.md), [Убрать выпускников из группы](dismissAlumni.md), [Выйти из потока](dropStudent.md), [Закончить занятие](endSession.md), [Записаться на поток](enrollStudent.md), [Живая запись студента](getActiveStudent.md), [Запись студента пользователя](getStudentByUser.md), [История шагов студента](getStudentHistory.md), [Запись студента в потоке](getStudentInStream.md), [Дни без активности студента](getStudentInactivity.md), [Прогресс студента](getStudentProgress.md), [Мониторинг бездействующих студентов](index.md#inactivitySweep), [Оставить выпускников в группе](keepAlumni.md), [Пересмотр выпускников](listAlumniReview.md), [Кого исключить из группы студентов](listGroupExclusions.md), [Мои записи](listOwnStudents.md), [Снять студента с учёбы](markAbandoned.md), [Вернуть занятие](returnSession.md), [Мониторинг занятий](index.md#sessionSweep), [Выбрать, что дальше](setNextPreference.md), [Начать занятие](startSession.md)
+- ← Работает с агрегатом: [Принять уход из группы студентов](acceptGroupLeave.md), [Принять заявку в поток](approveEnrollmentRequest.md), [Завершить шаг](completeStep.md), [Указать исход студента](completeStudent.md), [Продолжить занятие](continueSession.md), [Отклонить заявку в поток](declineEnrollmentRequest.md), [Убрать выпускников из группы](dismissAlumni.md), [Выйти из потока](dropStudent.md), [Закончить занятие](endSession.md), [Записаться на поток](enrollStudent.md), [Живая запись студента](getActiveStudent.md), [Запись студента пользователя](getStudentByUser.md), [История шагов студента](getStudentHistory.md), [Запись студента в потоке](getStudentInStream.md), [Дни без активности студента](getStudentInactivity.md), [Прогресс студента](getStudentProgress.md), [Мониторинг бездействующих студентов](index.md#inactivitySweep), [Оставить выпускников в группе](keepAlumni.md), [Пересмотр выпускников](listAlumniReview.md), [Заявки в поток](listEnrollmentRequests.md), [Кого исключить из группы студентов](listGroupExclusions.md), [Мои записи](listOwnStudents.md), [Снять студента с учёбы](markAbandoned.md), [Вернуть студента в поток](reinstateStudent.md), [Вернуть занятие](returnSession.md), [Мониторинг занятий](index.md#sessionSweep), [Выбрать, что дальше](setNextPreference.md), [Начать занятие](startSession.md)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Доменное правило | 6 |
-| [Событие](events.md) | 13 |
-| [Ошибка](errors.md) | 23 |
+| Доменное правило | 10 |
+| [Событие](events.md) | 17 |
+| [Ошибка](errors.md) | 29 |
 
 ## Доменное правило
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="attemptsAvailable"></a>Попытки не исчерпаны `open-school/stream/student/attemptsAvailable` | После трёх неверных слов подряд запись закрывается на время; смена кодового слова потока блокировку снимает. |  | → Отказывает ошибкой: [Слишком много неверных слов](errors.md#student/STUDENT_TOO_MANY_ATTEMPTS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="notStreamMentor"></a>Не ментор потока `open-school/stream/student/notStreamMentor` | Ментор потока не записывается в него студентом. |  | → Отказывает ошибкой: [Вы ведёте этот поток — записаться в него студентом нельзя](errors.md#student/STUDENT_MENTOR_CANNOT_ENROLL)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="notStudyingElsewhere"></a>Нет живой записи студента `open-school/stream/student/notStudyingElsewhere` | Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке. |  | → Отказывает ошибкой: [Вы уже проходите обучение в другом потоке](errors.md#student/STUDENT_ALREADY_STUDYING)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="noPendingRequest"></a>Нет ждущей заявки в поток `open-school/stream/student/noPendingRequest` | Повторно подать заявку в поток нельзя, пока ментор не решил по прежней. |  | → Отказывает ошибкой: [Заявка уже подана — ментор ещё не решил](errors.md#student/STUDENT_REQUEST_PENDING)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="notFinishedThisStream"></a>Не проходил этот поток `open-school/stream/student/notFinishedThisStream` | Записаться в поток нельзя, если пользователь его уже прошёл (любой исход модуля). |  | → Отказывает ошибкой: [Ты уже прошёл этот поток — записаться в него снова нельзя](errors.md#student/STUDENT_FINISHED_THIS_STREAM)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="notLeftThisStream"></a>Не выбывал из этого потока `open-school/stream/student/notLeftThisStream` | Записаться в поток нельзя, если пользователь из него уже выбыл: вернуть может только ментор. |  | → Отказывает ошибкой: [Ты уже был в этом потоке — вернуться можно через ментора](errors.md#student/STUDENT_LEFT_THIS_STREAM)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="notStreamMentor"></a>Не ментор потока `open-school/stream/student/notStreamMentor` | Ментор потока не записывается в него студентом. |  | → Отказывает ошибкой: [Ты ведёшь этот поток — записаться в него студентом нельзя](errors.md#student/STUDENT_MENTOR_CANNOT_ENROLL)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="notStudyingElsewhere"></a>Нет живой записи студента `open-school/stream/student/notStudyingElsewhere` | Зачислить, принять заявку или вернуть выбывшего можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке. |  | → Отказывает ошибкой: [Ты уже учишься в другом потоке](errors.md#student/STUDENT_ALREADY_STUDYING)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md), [Вернуть студента в поток](reinstateStudent.md) |
 | <a id="prerequisitePassed"></a>Предыдущий модуль пройден `open-school/stream/student/prerequisitePassed` | Зачислить на модуль можно, только если пройден предыдущий модуль курса (если он есть). |  | → Отказывает ошибкой: [Сначала пройдите предыдущий модуль](errors.md#student/STUDENT_PREREQUISITE_NOT_PASSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="streamEnrolling"></a>Поток в наборе `open-school/stream/student/streamEnrolling` | Зачислить можно только в поток, который находится в наборе. |  | → Отказывает ошибкой: [Набор на поток закрыт.](errors.md#student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="streamHasSteps"></a>В потоке есть шаги `open-school/stream/student/streamHasSteps` | Зачислить можно только в поток, в снимке контента которого есть шаг. |  | → Отказывает ошибкой: [В потоке нет доступных шагов](errors.md#student/STUDENT_NO_STEPS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="streamHasSteps"></a>В потоке есть шаги `open-school/stream/student/streamHasSteps` | Зачислить можно только в поток, в снимке контента которого есть шаг. |  | → Отказывает ошибкой: [В потоке нет доступных шагов](errors.md#student/STUDENT_NO_STEPS)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |
+| <a id="streamOpen"></a>Поток открыт `open-school/stream/student/streamOpen` | Записаться можно в поток в наборе или идущий: в наборе — зачисление, в идущем — заявка ментору. |  | → Отказывает ошибкой: [Набор на поток закрыт.](errors.md#student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |
+| <a id="streamRunning"></a>Поток идёт `open-school/stream/student/streamRunning` | Вернуть выбывшего студента можно только в идущий поток: не в наборе, не в завершённый и не в архивный. |  | → Отказывает ошибкой: [Вернуть студента можно, пока поток идёт](errors.md#student/STUDENT_RETURN_CLOSED)<br>← Проверяет правило: [Вернуть студента в поток](reinstateStudent.md) |
 
 ## Свойства
 
@@ -44,7 +48,9 @@
 | `streamId` | string (uuid) | да | Идентификатор потока |
 | `userId` | string (uuid) | да | Идентификатор пользователя |
 | `enrolledAt` | integer | да | Время зачисления |
-| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" | да | Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден) |
+| `activeSince` | integer | нет | Время начала учёбы после одобрения заявки или возврата |
+| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
+| `declineReason` | string | нет | Причина отклонения заявки: ставит ментор потока при отказе |
 | `abandonDetails` | object (поля — в Def) | нет | Детали ухода студента |
 | `completionDetails` | object (поля — в Def) | нет | Детали завершения модуля потока |
 | `completedAt` | integer | нет | Время завершения модуля |
@@ -57,11 +63,11 @@
 ### `statuses`
 
 ```json
-{"enrolled":{"label":"Зачислен"},"active":{"label":"Учится"},"abandoned":{"label":"Ушёл"},"advanced":{"label":"Пройден"},"not_advanced":{"label":"Пройден, но не освоен"},"unfinished":{"label":"Не пройден"}}
+{"enrolled":{"label":"Зачислен"},"active":{"label":"Учится"},"abandoned":{"label":"Ушёл"},"advanced":{"label":"Пройден"},"not_advanced":{"label":"Пройден, но не освоен"},"unfinished":{"label":"Не пройден"},"requested":{"label":"Заявка"},"declined":{"label":"Заявка отклонена"}}
 ```
 
 ### `transitions`
 
 ```json
-{"activate":{"from":["enrolled"],"to":"active","rejects":{"active":"STUDENT_NOT_ENROLLED","abandoned":"STUDENT_NOT_ENROLLED","advanced":"STUDENT_NOT_ENROLLED","not_advanced":"STUDENT_NOT_ENROLLED","unfinished":"STUDENT_NOT_ENROLLED"}},"drop":{"from":["enrolled","active"],"to":"abandoned","rejects":{"abandoned":"STUDENT_NOT_STUDYING","advanced":"STUDENT_NOT_STUDYING","not_advanced":"STUDENT_NOT_STUDYING","unfinished":"STUDENT_NOT_STUDYING"}},"abandon":{"from":["enrolled","active"],"to":"abandoned","rejects":{"abandoned":"STUDENT_NOT_STUDYING","advanced":"STUDENT_NOT_STUDYING","not_advanced":"STUDENT_NOT_STUDYING","unfinished":"STUDENT_NOT_STUDYING"}},"advance":{"from":["active","advanced","not_advanced","unfinished"],"to":"advanced","rejects":{"enrolled":"STUDENT_NOT_COMPLETABLE","abandoned":"STUDENT_NOT_COMPLETABLE"}},"notAdvance":{"from":["active","advanced","not_advanced","unfinished"],"to":"not_advanced","rejects":{"enrolled":"STUDENT_NOT_COMPLETABLE","abandoned":"STUDENT_NOT_COMPLETABLE"}},"markUnfinished":{"from":["active","advanced","not_advanced","unfinished"],"to":"unfinished","rejects":{"enrolled":"STUDENT_NOT_COMPLETABLE","abandoned":"STUDENT_NOT_COMPLETABLE"}}}
+{"approve":{"from":["requested"],"to":"active","rejects":{"enrolled":"STUDENT_REQUEST_NOT_PENDING","active":"STUDENT_REQUEST_NOT_PENDING","abandoned":"STUDENT_REQUEST_NOT_PENDING","advanced":"STUDENT_REQUEST_NOT_PENDING","not_advanced":"STUDENT_REQUEST_NOT_PENDING","unfinished":"STUDENT_REQUEST_NOT_PENDING","declined":"STUDENT_REQUEST_NOT_PENDING"}},"decline":{"from":["requested"],"to":"declined","rejects":{"enrolled":"STUDENT_REQUEST_NOT_PENDING","active":"STUDENT_REQUEST_NOT_PENDING","abandoned":"STUDENT_REQUEST_NOT_PENDING","advanced":"STUDENT_REQUEST_NOT_PENDING","not_advanced":"STUDENT_REQUEST_NOT_PENDING","unfinished":"STUDENT_REQUEST_NOT_PENDING","declined":"STUDENT_REQUEST_NOT_PENDING"}},"activate":{"from":["enrolled"],"to":"active","rejects":{"active":"STUDENT_NOT_ENROLLED","abandoned":"STUDENT_NOT_ENROLLED","advanced":"STUDENT_NOT_ENROLLED","not_advanced":"STUDENT_NOT_ENROLLED","unfinished":"STUDENT_NOT_ENROLLED","requested":"STUDENT_NOT_ENROLLED","declined":"STUDENT_NOT_ENROLLED"}},"drop":{"from":["enrolled","active"],"to":"abandoned","rejects":{"abandoned":"STUDENT_NOT_STUDYING","advanced":"STUDENT_NOT_STUDYING","not_advanced":"STUDENT_NOT_STUDYING","unfinished":"STUDENT_NOT_STUDYING","requested":"STUDENT_NOT_STUDYING","declined":"STUDENT_NOT_STUDYING"}},"abandon":{"from":["enrolled","active"],"to":"abandoned","rejects":{"abandoned":"STUDENT_NOT_STUDYING","advanced":"STUDENT_NOT_STUDYING","not_advanced":"STUDENT_NOT_STUDYING","unfinished":"STUDENT_NOT_STUDYING","requested":"STUDENT_NOT_STUDYING","declined":"STUDENT_NOT_STUDYING"}},"reinstate":{"from":["abandoned"],"to":"active","rejects":{"enrolled":"STUDENT_NOT_ABANDONED","active":"STUDENT_NOT_ABANDONED","advanced":"STUDENT_NOT_ABANDONED","not_advanced":"STUDENT_NOT_ABANDONED","unfinished":"STUDENT_NOT_ABANDONED","requested":"STUDENT_NOT_ABANDONED","declined":"STUDENT_NOT_ABANDONED"}},"advance":{"from":["active","advanced","not_advanced","unfinished"],"to":"advanced","rejects":{"enrolled":"STUDENT_NOT_COMPLETABLE","abandoned":"STUDENT_NOT_COMPLETABLE","requested":"STUDENT_NOT_COMPLETABLE","declined":"STUDENT_NOT_COMPLETABLE"}},"notAdvance":{"from":["active","advanced","not_advanced","unfinished"],"to":"not_advanced","rejects":{"enrolled":"STUDENT_NOT_COMPLETABLE","abandoned":"STUDENT_NOT_COMPLETABLE","requested":"STUDENT_NOT_COMPLETABLE","declined":"STUDENT_NOT_COMPLETABLE"}},"markUnfinished":{"from":["active","advanced","not_advanced","unfinished"],"to":"unfinished","rejects":{"enrolled":"STUDENT_NOT_COMPLETABLE","abandoned":"STUDENT_NOT_COMPLETABLE","requested":"STUDENT_NOT_COMPLETABLE","declined":"STUDENT_NOT_COMPLETABLE"}}}
 ```

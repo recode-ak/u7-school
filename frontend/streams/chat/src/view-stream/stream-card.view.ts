@@ -28,7 +28,15 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
   render: ({ data, context }, kit) => {
     if (data === undefined) return kit.message(StreamCardScreenDef.label);
     // Однотипные — рядом: сведения о потоке, управление, переходы.
-    const options = ViewRows.of(kit.options)
+    // Число ждущих заявок — в подписи кнопки: «📨 Заявки (N)».
+    const labelled = kit.options.map((option) =>
+      option.kind === 'action' &&
+      option.name === 'requests' &&
+      data.requestsCount !== undefined
+        ? { ...option, label: `${option.label} (${data.requestsCount})` }
+        : option,
+    );
+    const options = ViewRows.of(labelled)
       .join('about', ['details', 'students', 'reviews'])
       .join('manage', ['edit', 'activate', 'complete', 'archive'])
       .join('exits', ['myStreams', 'mainMenu']).options;

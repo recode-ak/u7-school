@@ -54,6 +54,211 @@ describe('StudentAr.enroll', () => {
   });
 });
 
+/** Статусы, кроме `requested`: из них одобрение и отклонение заявки — отказ. */
+const NOT_PENDING = [
+  'enrolled',
+  'active',
+  'abandoned',
+  'advanced',
+  'not_advanced',
+  'unfinished',
+  'declined',
+] as const;
+
+describe('StudentAr.request (заявка в идущий поток)', () => {
+  it('запись requested: шагов нет, currentStepId = первый шаг, enrolledAt = момент подачи, version 0', () => {
+    const ar = expectOk(StudentAr.request(input, T0));
+    expect(ar.snapshot()).toEqual({
+      uuid: STUDENT,
+      streamId: STREAM,
+      userId: USER,
+      enrolledAt: T0,
+      status: 'requested',
+      currentStepId: STEP_1,
+      steps: [],
+      createdAt: T0,
+      updatedAt: T0,
+      version: 0,
+    });
+  });
+
+  it('единственное событие requested (не enrolled)', () => {
+    const ar = expectOk(StudentAr.request(input, T0));
+    expect(ar.pullEvents()).toEqual([
+      StudentEvents.requested.make({
+        studentId: STUDENT,
+        userId: USER,
+        streamId: STREAM,
+      }),
+    ]);
+  });
+});
+
+describe('StudentAr.approve (одобрение заявки)', () => {
+  it('requested → active: один выданный шаг — переданный первый (не записанный в заявку), activeSince = at, notices пусты', () => {
+    const ar = restore('requested', { currentStepId: STEP_1 });
+    expectOk(ar.approve(STEP_2, MODULE, T1));
+    const snapshot = ar.snapshot();
+    expect(snapshot.status).toBe('active');
+    expect(snapshot.currentStepId).toBe(STEP_2);
+    expect(snapshot.steps).toEqual([issued(STEP_2, T1)]);
+    expect(snapshot.activeSince).toBe(T1);
+    expect(snapshot.notices ?? []).toEqual([]);
+    expect(snapshot.updatedAt).toBe(T1);
+  });
+
+  it('enrolledAt остаётся моментом подачи заявки', () => {
+    const ar = restore('requested');
+    expectOk(ar.approve(STEP_2, MODULE, T0 + 10 * DAY));
+    expect(ar.snapshot().enrolledAt).toBe(T0);
+  });
+
+  it('событие requestApproved с moduleId; enrolled не публикуется', () => {
+    const ar = restore('requested');
+    expectOk(ar.approve(STEP_1, MODULE, T1));
+    expect(ar.pullEvents()).toEqual([
+      StudentEvents.requestApproved.make({
+        studentId: STUDENT,
+        userId: USER,
+        streamId: STREAM,
+        moduleId: MODULE,
+      }),
+    ]);
+  });
+
+  it('бездействие отсчитывается от одобрения, а не от подачи: inactiveDays(approve + 5 дней) = 5, хотя enrolledAt на 10 дней раньше', () => {
+    const approvedAt = T0 + 10 * DAY;
+    const ar = restore('requested');
+    expectOk(ar.approve(STEP_1, MODULE, approvedAt));
+    expect(ar.inactiveDays(approvedAt + 5 * DAY)).toBe(5);
+  });
+
+  it.each([...NOT_PENDING])(
+    'из %s — STUDENT_REQUEST_NOT_PENDING, состояние и события не меняются',
+    (status) => {
+      const ar = restore(status);
+      const error = expectErr(
+        ar.approve(STEP_2, MODULE, T1),
+        'STUDENT_REQUEST_NOT_PENDING',
+      );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status));
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+});
+
+describe('StudentAr.decline (отклонение заявки)', () => {
+  const REASON = 'Нет мест в группе';
+
+  it('requested → declined, шагов нет, activeSince не ставится', () => {
+    const ar = restore('requested');
+    expectOk(ar.decline(REASON, T1));
+    const snapshot = ar.snapshot();
+    expect(snapshot.status).toBe('declined');
+    expect(snapshot.declineReason).toBe(REASON);
+    expect(snapshot.steps).toEqual([]);
+    expect(snapshot.activeSince).toBeUndefined();
+    expect(snapshot.updatedAt).toBe(T1);
+  });
+
+  it('единственное событие requestDeclined — с причиной отказа', () => {
+    const ar = restore('requested');
+    expectOk(ar.decline(REASON, T1));
+    expect(ar.pullEvents()).toEqual([
+      StudentEvents.requestDeclined.make({
+        studentId: STUDENT,
+        userId: USER,
+        streamId: STREAM,
+        reason: REASON,
+      }),
+    ]);
+  });
+
+  it('причина ставится только при отклонении: у заявки и одобренной записи declineReason нет', () => {
+    expect(restore('requested').snapshot().declineReason).toBeUndefined();
+    const ar = restore('requested');
+    expectOk(ar.approve(STEP_2, MODULE, T1));
+    expect(ar.snapshot().declineReason).toBeUndefined();
+  });
+
+  it.each([...NOT_PENDING])(
+    'из %s — STUDENT_REQUEST_NOT_PENDING, состояние и события не меняются',
+    (status) => {
+      const ar = restore(status);
+      const error = expectErr(
+        ar.decline(REASON, T1),
+        'STUDENT_REQUEST_NOT_PENDING',
+      );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status));
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+});
+
+describe('StudentAr — заявка и отклонённая не учатся', () => {
+  const NOT_STUDYING = ['requested', 'declined'] as const;
+  const OUTCOME_LIST = ['advanced', 'not_advanced', 'unfinished'] as const;
+
+  it.each([...NOT_STUDYING])(
+    '%s: activate — STUDENT_NOT_ENROLLED, состояние не меняется',
+    (status) => {
+      const ar = restore(status);
+      expectErr(ar.activate(T1), 'STUDENT_NOT_ENROLLED');
+      expect(ar.snapshot()).toEqual(stored(status));
+    },
+  );
+
+  it.each([...NOT_STUDYING])(
+    '%s: drop и markAbandoned — STUDENT_NOT_STUDYING, события нет',
+    (status) => {
+      const ar = restore(status);
+      expectErr(ar.drop(T1), 'STUDENT_NOT_STUDYING');
+      expectErr(ar.markAbandoned('by_mentor', T1), 'STUDENT_NOT_STUDYING');
+      expect(ar.pullEvents()).toEqual([]);
+      expect(ar.snapshot()).toEqual(stored(status));
+    },
+  );
+
+  it.each(
+    NOT_STUDYING.flatMap((status) =>
+      OUTCOME_LIST.map((outcome) => [status, outcome] as const),
+    ),
+  )('%s: complete(%s) — STUDENT_NOT_COMPLETABLE', (status, outcome) => {
+    const ar = restore(status);
+    const error = expectErr(
+      ar.complete(outcome, MODULE, T1),
+      'STUDENT_NOT_COMPLETABLE',
+    );
+    expect(error.kind).toBe('conflict');
+    expect(ar.pullEvents()).toEqual([]);
+    expect(ar.snapshot().status).toBe(status);
+  });
+
+  it.each([...NOT_STUDYING])(
+    '%s: startSession и completeStep — STUDENT_STUDY_CLOSED',
+    (status) => {
+      const ar = restore(status, { steps: [issued(STEP_1, T0)] });
+      expectErr(ar.startSession(T1), 'STUDENT_STUDY_CLOSED');
+      expectErr(ar.completeStep(STEP_1, STEP_2, T1), 'STUDENT_STUDY_CLOSED');
+      expect(ar.snapshot()).toEqual(
+        stored(status, { steps: [issued(STEP_1, T0)] }),
+      );
+    },
+  );
+
+  it.each([...NOT_STUDYING])(
+    '%s: needsInactivityNotice — false через любое число дней',
+    (status) => {
+      const ar = restore(status);
+      for (const days of [5, 7, 30, 365]) {
+        expect(ar.needsInactivityNotice(T0 + days * DAY, LEARNING)).toBe(false);
+      }
+    },
+  );
+});
+
 describe('StudentAr.activate', () => {
   it('enrolled → active, notices сброшены', () => {
     const ar = restore('enrolled', {
@@ -172,6 +377,242 @@ const changed = (
     outcome: to,
     previousOutcome: from,
   });
+
+describe('StudentAr.reinstate (возврат выбывшего)', () => {
+  const CAUSES = [
+    ['self', 'voluntary'],
+    ['mentor', 'inactivity'],
+    ['mentor', 'by_mentor'],
+  ] as const satisfies readonly (readonly [
+    'self' | 'mentor',
+    NonNullable<StudentState['abandonDetails']>['cause'],
+  ])[];
+  const AT = T0 + 20 * DAY;
+  const left = (extra: Partial<StudentState> = {}) =>
+    restore('abandoned', {
+      abandonDetails: { who: 'mentor', cause: 'by_mentor' },
+      currentStepId: STEP_2,
+      steps: [completed(STEP_1, T0, T0 + DAY), issued(STEP_2, T0 + DAY)],
+      notices: [{ kind: 'inactivity_warn_student', sentAt: T0 + 5 * DAY }],
+      ...extra,
+    });
+
+  it.each(CAUSES)(
+    'из abandoned (%s, %s) → active: причина ухода снята, notices пусты, activeSince = at, шаги и текущий шаг прежние',
+    (who, cause) => {
+      const ar = left({
+        abandonDetails: { who, cause } as StudentState['abandonDetails'],
+      });
+      expectOk(ar.reinstate(STEP_2, AT));
+      const snapshot = ar.snapshot();
+      expect(snapshot.status).toBe('active');
+      expect(snapshot.abandonDetails).toBeUndefined();
+      expect(snapshot.notices).toEqual([]);
+      expect(snapshot.activeSince).toBe(AT);
+      expect(snapshot.currentStepId).toBe(STEP_2);
+      expect(snapshot.steps).toEqual([
+        completed(STEP_1, T0, T0 + DAY),
+        issued(STEP_2, T0 + DAY),
+      ]);
+      expect(snapshot.updatedAt).toBe(AT);
+    },
+  );
+
+  it('единственное событие reinstated с идентификаторами записи', () => {
+    const ar = left();
+    expectOk(ar.reinstate(STEP_2, AT));
+    expect(ar.pullEvents()).toEqual([
+      StudentEvents.reinstated.make({
+        studentId: STUDENT,
+        userId: USER,
+        streamId: STREAM,
+      }),
+    ]);
+  });
+
+  it('возвращённая запись снова в процессе: isInProgress, не терминальна', () => {
+    const ar = left();
+    expectOk(ar.reinstate(STEP_2, AT));
+    expect(ar.isInProgress()).toBe(true);
+    expect(ar.isTerminal()).toBe(false);
+  });
+
+  it('шага возобновления нет в steps — выдан в at и стал текущим; прежние записи на месте', () => {
+    const ar = left({ currentStepId: STEP_1 });
+    expectOk(ar.reinstate(STEP_3, AT));
+    const snapshot = ar.snapshot();
+    expect(snapshot.currentStepId).toBe(STEP_3);
+    expect(snapshot.steps).toEqual([
+      completed(STEP_1, T0, T0 + DAY),
+      issued(STEP_2, T0 + DAY),
+      issued(STEP_3, AT),
+    ]);
+  });
+
+  it('записей шагов нет совсем — выдан шаг возобновления', () => {
+    const ar = left({ steps: [], currentStepId: STEP_1 });
+    expectOk(ar.reinstate(STEP_1, AT));
+    const snapshot = ar.snapshot();
+    expect(snapshot.currentStepId).toBe(STEP_1);
+    expect(snapshot.steps).toEqual([issued(STEP_1, AT)]);
+  });
+
+  it('открытое занятие (порча данных) закрыто record_closed в at, событие занятия не публикуется', () => {
+    const ar = left({ studySessions: [openSession(T0)] });
+    expectOk(ar.reinstate(STEP_2, T1));
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: T0, endedAt: T1, closedBy: 'record_closed' },
+    ]);
+    expect(ar.pullEvents().map((e) => e.name)).toEqual([
+      'stream.student.reinstated',
+    ]);
+  });
+
+  it('закрытые занятия не тронуты', () => {
+    const studySessions = [closedSession(T0, min(5), 'self')];
+    const ar = left({ studySessions });
+    expectOk(ar.reinstate(STEP_2, AT));
+    expect(sessionsOf(ar)).toEqual(studySessions);
+  });
+
+  it.each([
+    'enrolled',
+    'active',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+    'requested',
+    'declined',
+  ] as const)(
+    'из %s — STUDENT_NOT_ABANDONED, состояние и события не меняются',
+    (status) => {
+      const ar = restore(status);
+      const error = expectErr(
+        ar.reinstate(STEP_2, AT),
+        'STUDENT_NOT_ABANDONED',
+      );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status));
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('повторный возврат — STUDENT_NOT_ABANDONED', () => {
+    const ar = left();
+    expectOk(ar.reinstate(STEP_2, AT));
+    ar.pullEvents();
+    expectErr(ar.reinstate(STEP_2, AT + DAY), 'STUDENT_NOT_ABANDONED');
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  describe('бездействие от возврата', () => {
+    const lastStepAt = T0 + DAY;
+    const returned = () => {
+      const ar = left();
+      expectOk(ar.reinstate(STEP_2, AT));
+      return ar;
+    };
+
+    it('inactiveDays(at + 5 дней) = 5, хотя последний шаг был 19 дней назад', () => {
+      expect(returned().inactiveDays(AT + 5 * DAY)).toBe(5);
+      expect(AT - lastStepAt).toBeGreaterThan(15 * DAY);
+    });
+
+    it('needsInactivityNotice: в день возврата и на 4-й день — false, на 5-й — true', () => {
+      const ar = returned();
+      expect(ar.needsInactivityNotice(AT, LEARNING)).toBe(false);
+      expect(ar.needsInactivityNotice(AT + 4 * DAY, LEARNING)).toBe(false);
+      expect(ar.needsInactivityNotice(AT + 5 * DAY, LEARNING)).toBe(true);
+    });
+  });
+
+  describe('idleSince', () => {
+    it('шаг позднее activeSince — момент шага', () => {
+      const ar = restore('active', {
+        steps: [completed(STEP_1, T0, T0 + 8 * DAY)],
+        activeSince: T0 + 2 * DAY,
+      });
+      expect(ar.idleSince()).toBe(T0 + 8 * DAY);
+    });
+
+    it('activeSince позднее шага — activeSince', () => {
+      const ar = restore('active', {
+        steps: [completed(STEP_1, T0, T0 + DAY)],
+        activeSince: T0 + 9 * DAY,
+      });
+      expect(ar.idleSince()).toBe(T0 + 9 * DAY);
+    });
+
+    it('только activeSince — он; только шаг — шаг', () => {
+      expect(restore('active', { activeSince: T0 + DAY }).idleSince()).toBe(
+        T0 + DAY,
+      );
+      expect(
+        restore('active', {
+          steps: [issued(STEP_1, T0 + 3 * DAY)],
+        }).idleSince(),
+      ).toBe(T0 + 3 * DAY);
+    });
+
+    it('ни шагов, ни activeSince — undefined', () => {
+      expect(restore('active').idleSince()).toBeUndefined();
+    });
+  });
+
+  describe('повторный уход и возврат', () => {
+    it('markAbandoned снова ставит abandonDetails, повторный reinstate проходит, activeSince обновлён', () => {
+      const ar = left();
+      expectOk(ar.reinstate(STEP_2, AT));
+      expectOk(ar.markAbandoned('inactivity', AT + DAY));
+      expect(ar.snapshot().status).toBe('abandoned');
+      expect(ar.snapshot().abandonDetails).toEqual({
+        who: 'mentor',
+        cause: 'inactivity',
+      });
+      const again = AT + 9 * DAY;
+      expectOk(ar.reinstate(STEP_2, again));
+      expect(ar.snapshot().status).toBe('active');
+      expect(ar.snapshot().abandonDetails).toBeUndefined();
+      expect(ar.snapshot().activeSince).toBe(again);
+    });
+  });
+
+  describe('закрытое занятие не возобновляется', () => {
+    const afterReturn = (activeSince: number) =>
+      restore('active', {
+        studySessions: [autoClosed()],
+        activeSince,
+      });
+
+    it('занятие, закрытое по таймеру до activeSince, внутри окна 3 часов — STUDENT_NOTHING_TO_RETURN', () => {
+      const ar = afterReturn(LAST + MINUTE);
+      expectErr(ar.returnSession(CLOSE_AT), 'STUDENT_NOTHING_TO_RETURN');
+    });
+
+    it('занятие закончилось ровно в activeSince — тоже не возвращается', () => {
+      const ar = afterReturn(LAST);
+      expectErr(ar.returnSession(CLOSE_AT), 'STUDENT_NOTHING_TO_RETURN');
+    });
+
+    it('view: returnableUntil нет, итог last остаётся', () => {
+      const session = afterReturn(LAST + MINUTE).viewAt(CLOSE_AT).session;
+      expect('returnableUntil' in session).toBe(false);
+      expect(session.last).toMatchObject({
+        closedBy: 'timeout',
+        endedAt: LAST,
+      });
+    });
+
+    it('занятие, закрытое после activeSince, возвращается как раньше', () => {
+      const ar = afterReturn(LAST - MINUTE);
+      expectOk(ar.returnSession(CLOSE_AT));
+      expect(ar.viewAt(CLOSE_AT).session.open).toBeDefined();
+      expect(
+        afterReturn(LAST - MINUTE).viewAt(CLOSE_AT).session.returnableUntil,
+      ).toBe(RETURN_UNTIL);
+    });
+  });
+});
 
 describe('StudentAr.complete', () => {
   it.each([...OUTCOMES])(
@@ -393,9 +834,19 @@ describe('StudentAr.completeStep', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('следующий шаг уже выдан — дубль не создаётся, currentStepId не меняется', () => {
+  it('следующий шаг уже выдан и не завершён — дубль не создаётся, он становится текущим', () => {
     const ar = inSession('active', {
       steps: [issued(STEP_1, T0), issued(STEP_2, T0)],
+      currentStepId: STEP_1,
+    });
+    expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
+    expect(ar.snapshot().steps.map((s) => s.stepId)).toEqual([STEP_1, STEP_2]);
+    expect(ar.snapshot().currentStepId).toBe(STEP_2);
+  });
+
+  it('следующий шаг уже завершён — дубль не создаётся, текущий шаг не меняется', () => {
+    const ar = inSession('active', {
+      steps: [issued(STEP_1, T0), completed(STEP_2, T0, T0)],
       currentStepId: STEP_1,
     });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
@@ -574,6 +1025,55 @@ describe('StudentAr — вопросы', () => {
       expect(ar.isPassed()).toBe(passed);
     },
   );
+
+  it.each([
+    ['requested', 'Заявка', 'requested', false],
+    ['declined', 'Заявка отклонена', 'declined', true],
+  ] as const)(
+    '%s («%s»): категория %s, не живая, не зачислена, terminal %j, не пройден, не участник, не выпускник, знаков нет',
+    (status, label, category, terminal) => {
+      const ar = restore(status);
+      expect(StudentArDef.statuses[status].label).toBe(label);
+      expect(ar.outcomeCategory()).toBe(category);
+      expect(ar.isInProgress()).toBe(false);
+      expect(ar.isEnrolled()).toBe(false);
+      expect(ar.isTerminal()).toBe(terminal);
+      expect(ar.isPassed()).toBe(false);
+      expect(ar.isMember()).toBe(false);
+      expect(ar.isGraduate()).toBe(false);
+      expect(ar.holdsAlumniBasis()).toBe(false);
+      expect(ar.neverStarted()).toBe(false);
+      expect(ar.outcomeSigns()).toEqual([]);
+    },
+  );
+
+  it('isRequested: только заявка ждёт решения', () => {
+    expect(restore('requested').isRequested()).toBe(true);
+    for (const status of [
+      'declined',
+      'enrolled',
+      'active',
+      'abandoned',
+      'advanced',
+      'not_advanced',
+      'unfinished',
+    ] as const) {
+      expect(restore(status).isRequested()).toBe(false);
+    }
+  });
+
+  it('isMember: запись участника потока — все статусы, кроме заявки и отклонённой', () => {
+    for (const status of [
+      'enrolled',
+      'active',
+      'abandoned',
+      'advanced',
+      'not_advanced',
+      'unfinished',
+    ] as const) {
+      expect(restore(status).isMember()).toBe(true);
+    }
+  });
 
   it.each(OUTCOME_TABLE)(
     'исход %s («%s»): завершён, терминален, выпускник с основанием, знак %s, passed %j',
@@ -1130,6 +1630,23 @@ describe('StudentAr.view', () => {
     });
     expect(restore('advanced').view()).toMatchObject({ passed: true });
   });
+
+  it.each([
+    ['requested', 'requested'],
+    ['declined', 'declined'],
+  ] as const)(
+    '%s: view().outcome — категория %s без признаков, не inProgress, не enrolled, не passed',
+    (status, category) => {
+      expect(restore(status).view()).toMatchObject({
+        status,
+        outcome: { category, signs: [] },
+        inProgress: false,
+        enrolled: false,
+        neverStarted: false,
+        passed: false,
+      });
+    },
+  );
 
   it('решение организатора наружу не отдаётся (как notices), момент завершения — отдаётся', () => {
     const view = restore('advanced', {
@@ -2187,6 +2704,33 @@ describe('StudentAr.viewAt — окно возврата на момент «с�
     const { session: __, ...plain } = ar.view();
 
     expect(expired).toEqual(plain);
+  });
+});
+
+describe('StudentAr.inactiveDays — отсчёт от «активен с»', () => {
+  it('без шагов и activeSince — от зачисления (прежнее поведение)', () => {
+    expect(restore('active').inactiveDays(T0 + 4 * DAY)).toBe(4);
+  });
+
+  it('activeSince позже последнего шага — отсчёт от activeSince', () => {
+    const ar = restore('active', {
+      steps: [completed(STEP_1, T0, T0 + DAY)],
+      activeSince: T0 + 10 * DAY,
+    });
+    expect(ar.inactiveDays(T0 + 15 * DAY)).toBe(5);
+  });
+
+  it('activeSince раньше последнего шага — отсчёт от шага', () => {
+    const ar = restore('active', {
+      steps: [completed(STEP_1, T0 + DAY, T0 + 8 * DAY)],
+      activeSince: T0 + 2 * DAY,
+    });
+    expect(ar.inactiveDays(T0 + 10 * DAY)).toBe(2);
+  });
+
+  it('activeSince без шагов — отсчёт от activeSince, а не от enrolledAt', () => {
+    const ar = restore('active', { activeSince: T0 + 10 * DAY });
+    expect(ar.inactiveDays(T0 + 13 * DAY)).toBe(3);
   });
 });
 

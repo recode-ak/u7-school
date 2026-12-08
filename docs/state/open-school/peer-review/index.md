@@ -20,7 +20,7 @@
 |---|---|
 | Агрегат | 2 |
 | UC | 8 |
-| Реакция на событие | 1 |
+| Реакция на событие | 2 |
 | Доменное правило | 2 |
 | [Событие](events.md) | 2 |
 | [Ошибка](errors.md) | 5 |
@@ -30,7 +30,7 @@
 | Узел | Описание | Свойства |
 |---|---|---|
 | [Отзыв](review.md) `review` | Текстовый отзыв одного участника кампании о другом: пара (кампания, автор, адресат) уникальна, повтор перезаписывает текст. |  |
-| [Кампания отзывов](review-campaign.md) `review-campaign` | Окно сбора отзывов о судьбе студента потока: субъект и ментор пишут соученикам и друг другу, пока окно не закроется по времени. |  |
+| [Кампания отзывов](review-campaign.md) `review-campaign` | Окно сбора отзывов о судьбе студента потока: субъект и ментор пишут соученикам и друг другу, пока окно не закроется по времени или досрочно — возвратом ушедшего студента в поток. |  |
 
 ## UC
 
@@ -49,4 +49,5 @@
 
 | Узел | Описание | Свойства | Связи | Код |
 |---|---|---|---|---|
-| <a id="createStudentCampaign"></a>Создать кампанию по судьбе студента `open-school/peer-review/createStudentCampaign` | Когда студент завершил модуль потока или ушёл с него, открывается окно отзывов о его судьбе для него самого и ментора; повтор для той же пары (поток, студент) кампанию не создаёт. |  | → Вызывает UC: [Состав потока](../stream/getStreamMembers.md)<br>→ Публикует: [Кампания отзывов создана](events.md#review-campaign/created)<br>→ Подписана на: [Студент снят с учёбы](../stream/events.md#student/abandoned), [Студент завершил модуль потока](../stream/events.md#student/completed)<br>→ Работает с агрегатом: [Кампания отзывов](review-campaign.md) | `platform/domain/src/peer-review/review-campaign/er/create-student-campaign.er.ts`, `backend/peer-review/src/review-campaign/er/create-student-campaign.er.ts` |
+| <a id="closeLeftCampaign"></a>Закрыть окно отзывов об уходе вернувшегося `open-school/peer-review/closeLeftCampaign` | Когда ушедший студент возвращается в поток, окно отзывов о его уходе закрывается в момент возврата; написанные отзывы остаются, новые в этом окне не принимаются. |  | → Подписана на: [Студент возвращён в поток](../stream/events.md#student/reinstated)<br>→ Работает с агрегатом: [Кампания отзывов](review-campaign.md) | `platform/domain/src/peer-review/review-campaign/er/close-left-campaign.er.ts`, `backend/peer-review/src/review-campaign/er/close-left-campaign.er.ts` |
+| <a id="createStudentCampaign"></a>Создать кампанию по судьбе студента `open-school/peer-review/createStudentCampaign` | Когда студент завершил модуль потока или ушёл с него, открывается окно отзывов о его судьбе для него самого и ментора; повтор того же вида судьбы для пары (поток, студент) кампанию не создаёт, а вернувшийся и завершивший студент получает окно «завершил» рядом с прежним окном «ушёл». |  | → Вызывает UC: [Состав потока](../stream/getStreamMembers.md)<br>→ Публикует: [Кампания отзывов создана](events.md#review-campaign/created)<br>→ Подписана на: [Студент снят с учёбы](../stream/events.md#student/abandoned), [Студент завершил модуль потока](../stream/events.md#student/completed)<br>→ Работает с агрегатом: [Кампания отзывов](review-campaign.md) | `platform/domain/src/peer-review/review-campaign/er/create-student-campaign.er.ts`, `backend/peer-review/src/review-campaign/er/create-student-campaign.er.ts` |

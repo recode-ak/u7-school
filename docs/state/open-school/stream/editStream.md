@@ -11,9 +11,9 @@
 ## Связи
 
 - → Проверяет правило: [Старт не в прошлом](stream.md#startNotInPast)
-- → Отказывает ошибкой: [Поток в архиве — его не меняют](errors.md#stream/STREAM_ARCHIVED_READONLY), [Набор закрыт — дату старта и кодовое слово больше не поменять](errors.md#stream/STREAM_ENROLLMENT_FIELDS_LOCKED), [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Время старта уже прошло — укажи дату и время позже текущих](errors.md#stream/STREAM_START_IN_PAST)
+- → Отказывает ошибкой: [Поток в архиве — его не меняют](errors.md#stream/STREAM_ARCHIVED_READONLY), [Набор закрыт — дату старта больше не поменять](errors.md#stream/STREAM_ENROLLMENT_FIELDS_LOCKED), [Поток завершён — кодовое слово больше не меняют](errors.md#stream/STREAM_ENROLLMENT_KEY_CLOSED), [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Время старта уже прошло — укажи дату и время позже текущих](errors.md#stream/STREAM_START_IN_PAST)
 - → Работает с агрегатом: [Поток](stream.md)
-- ← Вызывает UC: [✏️ Описание](../../openSchoolUi/streams/streamEdit.md#editDescription), [✏️ Набор](../../openSchoolUi/streams/streamEdit.md#editEnrollment)
+- ← Вызывает UC: [🗑️ Убрать слово](../../openSchoolUi/streams/streamEdit.md#clearKey), [✏️ Описание](../../openSchoolUi/streams/streamEdit.md#editDescription), [✏️ Кодовое слово](../../openSchoolUi/streams/streamEdit.md#editKey), [✏️ Дата старта](../../openSchoolUi/streams/streamEdit.md#editStart)
 
 ## Свойства
 

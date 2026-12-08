@@ -117,6 +117,40 @@ describe('CompleteStreamUc — студенты из StudentRepo', () => {
   });
 });
 
+describe('CompleteStreamUc — заявки в идущий поток', () => {
+  const complete = () =>
+    new CompleteStreamUc(env.deps, StreamModuleDef).handle(input, mentor, REQ);
+  beforeEach(() => {
+    env.seedStreams(streamOf('active'));
+    env.seedStudents(
+      studentState('advanced'),
+      studentState('requested', { uuid: S2, userId: U2 }),
+    );
+  });
+
+  it('ждущая заявка блокирует: STREAM_STUDENTS_IN_PROGRESS с { userId, status: requested }, поток остаётся active', async () => {
+    const error = expectErr(await complete(), 'STREAM_STUDENTS_IN_PROGRESS');
+
+    expect(error.payload).toEqual({
+      pending: [{ userId: U2, status: 'requested' }],
+    });
+    expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
+      'active',
+    );
+  });
+
+  // Сам переход заявки в `declined` через UC — в `decline-enrollment-request.uc.test.ts`.
+  it('заявка отклонена — поток завершается', async () => {
+    env.seedStudents(studentState('declined', { uuid: S2, userId: U2 }));
+
+    expectOk(await complete());
+
+    expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
+      'completed',
+    );
+  });
+});
+
 describe('GetStreamMembersUc — состав и roster', () => {
   const ask = (streamId = STREAM) =>
     new GetStreamMembersUc(env.deps, StreamModuleDef).handle(
@@ -152,6 +186,19 @@ describe('GetStreamMembersUc — состав и roster', () => {
         inProgress: true,
       },
     ]);
+  });
+
+  it('заявка и отклонённая в состав не входят: ни в students, ни в roster', async () => {
+    env.seedStudents(
+      studentState('active', { steps: [done(STEP_1)] }),
+      studentState('requested', { uuid: S2, userId: U2 }),
+      studentState('declined', { uuid: S3 }),
+    );
+
+    const res = expectOk(await ask());
+
+    expect(res?.students.map((s) => s.studentId)).toEqual([STUDENT]);
+    expect(res?.roster?.map((r) => r.studentId)).toEqual([STUDENT]);
   });
 
   it('roster: отставание считается на момент this.now() по всем студентам', async () => {

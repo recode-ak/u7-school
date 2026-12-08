@@ -24,8 +24,14 @@ describe('SchoolStudentDqs', () => {
     },
   );
 
-  it.each(['abandoned', 'advanced', 'not_advanced'] as const)(
-    'запись %s — не студент школы',
+  it.each([
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'requested',
+    'declined',
+  ] as const)(
+    'запись %s — не студент школы (заявка и отклонённая не «живые»)',
     (status) => {
       const dqs = new SchoolStudentDqs([recordOf(status)]);
 

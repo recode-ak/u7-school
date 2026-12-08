@@ -1,0 +1,34 @@
+<!-- dmg-core docs gen — не править -->
+
+# Вернуть студента в поток
+
+Вид: UC (`useCase`) · id: `open-school/stream/reinstateStudent` · открыт человеку
+
+Возвращает выбывшего студента в идущий поток: он снова учится с прежними шагами, причина ухода снимается, бездействие считается от возврата; нельзя, если поток не идёт или человек учится в другом потоке.
+
+Код: `platform/domain/src/stream/student/uc/reinstate-student.uc.ts`, `backend/stream/src/student/uc/reinstate-student.uc.ts`
+
+## Связи
+
+- → Проверяет правило: [Нет живой записи студента](student.md#notStudyingElsewhere), [Поток идёт](student.md#streamRunning)
+- → Публикует: [Студент возвращён в поток](events.md#student/reinstated)
+- → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Ты уже учишься в другом потоке](errors.md#student/STUDENT_ALREADY_STUDYING), [Нельзя вернуть студента: он не выбывал](errors.md#student/STUDENT_NOT_ABANDONED), [Студент не найден](errors.md#student/STUDENT_NOT_FOUND), [Вернуть студента можно, пока поток идёт](errors.md#student/STUDENT_RETURN_CLOSED)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [↩️ Вернуть в поток](../../openSchoolUi/streams/streamStudents.md#reinstate)
+
+## Свойства
+
+- `type`: command
+- `callers`: user
+- `policy`: `canReinstate` — Ментор потока: `isStreamMentor` — Ментор потока; отказ: «Недостаточно прав для возврата студента в поток»
+
+### `input`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `streamId` | string (uuid) | да | Идентификатор потока |
+| `studentId` | string (uuid) | да | Идентификатор записи студента |
+
+### `output`
+
+_Полей нет._

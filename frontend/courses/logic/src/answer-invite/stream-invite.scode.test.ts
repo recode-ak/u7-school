@@ -105,6 +105,7 @@ describe('приглашение — данные', () => {
       start: START,
       requiresEnrollmentKey: true,
       isEnrolling: true,
+      acceptsEntry: true,
       mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
       canCancel: true,
     });
@@ -136,6 +137,7 @@ describe('приглашение — данные', () => {
       start: START,
       requiresEnrollmentKey: false,
       isEnrolling: true,
+      acceptsEntry: true,
       mentor: { name: 'Алия Нурланова' },
       canCancel: false,
     });
@@ -235,14 +237,41 @@ describe('приглашение — «Записаться»', () => {
     });
   });
 
-  test('набор закрыт — отключено с причиной', async () => {
-    const screen = await open(kitOf({ stream: { isEnrolling: false } }));
+  test('поток идёт (вход заявкой) — «Записаться» доступна, текста «набор закрыт» нет; переход на экран записи', async () => {
+    const screen = await open(
+      kitOf({ stream: { status: 'active', isEnrolling: false } }),
+    );
 
+    expect(screen.view().data).toMatchObject({
+      isEnrolling: false,
+      acceptsEntry: true,
+    });
     expect(actionOf(screen, 'enroll')?.availability).toEqual({
-      kind: 'disabled',
-      text: 'Набор на поток закрыт',
+      kind: 'available',
+    });
+    expect(JSON.stringify(screen.view())).not.toContain(
+      'Набор на поток закрыт',
+    );
+    const outcome = await screen.act({ action: 'enroll', revision: 1, trace });
+    expect(outcome).toMatchObject({
+      kind: 'moved',
+      address: { params: { streamId: STREAM_ID } },
     });
   });
+
+  test.each(['completed', 'archived'] as const)(
+    'поток %s (acceptsEntry false) — отключено с причиной, как раньше',
+    async (status) => {
+      const screen = await open(
+        kitOf({ stream: { status, isEnrolling: false, acceptsEntry: false } }),
+      );
+
+      expect(actionOf(screen, 'enroll')?.availability).toEqual({
+        kind: 'disabled',
+        text: 'Набор на поток закрыт',
+      });
+    },
+  );
 });
 
 describe('приглашение — «Отменить желание»', () => {

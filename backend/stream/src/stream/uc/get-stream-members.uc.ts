@@ -14,9 +14,9 @@ import type { StreamDeps } from '../../stream.module';
 type Input = ParsedInputOf<typeof GetStreamMembersUcDef>;
 
 /**
- * Состав потока: ментор из потока, студенты — факты `StreamMembersDqs` без
- * `settled` (это вопрос правила завершения) и отставание `roster` на момент
- * запроса. Потока нет — `undefined`.
+ * Состав потока: ментор из потока, студенты — факты участников
+ * `StreamMembersDqs` (без заявок) без `settled` (это вопрос правила
+ * завершения) и отставание `roster` на момент запроса. Потока нет — `undefined`.
  */
 export class GetStreamMembersUc extends UseCaseFromDef<
   typeof GetStreamMembersUcDef,
@@ -41,7 +41,7 @@ export class GetStreamMembersUc extends UseCaseFromDef<
     return ok({
       mentorId: stream.view().mentorId,
       students: members
-        .facts()
+        .memberFacts()
         .map(({ studentId, userId, status, neverStarted, inProgress }) => ({
           studentId,
           userId,

@@ -125,3 +125,32 @@ describe('карточка потока — «👥 Войти в группу»'
     expect(PlainText.of(output.text)).not.toContain('Заявку в группу');
   });
 });
+
+describe('карточка потока — кнопка «📨 Заявки»', () => {
+  const labelsOf = (data: Record<string, unknown>) => {
+    const output = StreamCardView.render(
+      { data, context: { timeZone: 'Asia/Oral' } } as never,
+      {
+        message: (_text: unknown, options: unknown) => options,
+        options: [
+          { kind: 'action', name: 'students', label: '👥 Студенты' },
+          { kind: 'action', name: 'requests', label: '📨 Заявки' },
+        ],
+      } as never,
+    ) as unknown as { name: string; label: string }[];
+    return output.map((option) => option.label);
+  };
+
+  test('requestsCount задан — подпись «📨 Заявки (N)», прочие кнопки не тронуты', () => {
+    expect(labelsOf({ ...base, requestsCount: 3 })).toEqual([
+      '👥 Студенты',
+      '📨 Заявки (3)',
+    ]);
+  });
+
+  test('число из двух знаков — «📨 Заявки (12)»', () => {
+    expect(labelsOf({ ...base, requestsCount: 12 })).toContain(
+      '📨 Заявки (12)',
+    );
+  });
+});

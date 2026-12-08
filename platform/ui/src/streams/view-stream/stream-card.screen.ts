@@ -11,6 +11,7 @@ import {
   GetStreamMembersUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
+  ListEnrollmentRequestsUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -21,6 +22,7 @@ import { StreamProgramScreenDef } from '../../learning/shared/stream-program.scr
 import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
+import { EnrollmentRequestsScreenDef } from '../decide-enrollment-request/enrollment-requests.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
 import { GROUP_INVITE_EXAMPLE_URL } from '../shared/group-invite-data';
 import { StreamCardFields } from '../shared/stream-data';
@@ -49,6 +51,7 @@ const CARD = {
   moduleTitle: 'Fullstack JavaScript',
   hasReviews: true,
   isEnrolling: false,
+  acceptsEntry: true,
   requiresEnrollmentKey: false,
   canManage: false,
   canActivate: false,
@@ -88,6 +91,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     GetStreamEnrollmentKeyUcDef,
     GetStudentInStreamUcDef,
     GetGroupInviteUcDef,
+    ListEnrollmentRequestsUcDef,
   ],
   data: v.object(StreamCardFields),
   actions: {
@@ -110,6 +114,13 @@ export const StreamCardScreenDef = ScreenDef.define({
       hint: 'Кто учится в потоке и как продвигается',
       to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
     },
+    requests: {
+      label: '📨 Заявки',
+      description:
+        'Список ждущих заявок в идущий поток; видна ментору потока, пока заявки есть, число заявок — в подписи.',
+      hint: 'Реши, кого пустить в идущий поток',
+      to: (): readonly AnyScreenDef[] => [EnrollmentRequestsScreenDef],
+    },
     reviews: {
       label: '💬 Отзывы',
       description: 'Отзывы участников потока.',
@@ -126,7 +137,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     enroll: {
       label: '📝 Записаться',
       description:
-        'Открывает экран записи на поток: кодовое слово, если оно задано, спрашивается там.',
+        'Открывает экран записи на поток: кодовое слово, если оно задано, спрашивается там; в идущем потоке запись — заявка, решит ментор.',
       hint: 'Записаться на этот поток',
       to: (): readonly AnyScreenDef[] => [StreamEnrollScreenDef],
     },
@@ -232,6 +243,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       data: {
         ...CARD,
         statusLabel: '🟢 Завершён',
+        acceptsEntry: false,
         canChooseNext: true,
       },
     },
@@ -264,6 +276,19 @@ export const StreamCardScreenDef = ScreenDef.define({
         canArchive: false,
         canEditDescription: true,
         canEditEnrollment: true,
+      },
+    },
+    mentorRequests: {
+      label: 'Ментор, ждут заявки',
+      description:
+        'Поток идёт, есть ждущие заявки: «📨 Заявки (N)» — вход в список.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        canManage: true,
+        canComplete: true,
+        canEditDescription: true,
+        requestsCount: 3,
       },
     },
     organizer: {

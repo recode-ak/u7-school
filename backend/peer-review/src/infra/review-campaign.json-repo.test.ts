@@ -6,7 +6,12 @@ import {
 import { VersionConflict } from 'dmg-core/app';
 import { expectOk, TempDir } from 'dmg-core/testing';
 import { ValiError } from 'valibot';
-import { campaign, IDS, T0 } from '../review-campaign/review-campaign.fixture';
+import {
+  campaign,
+  DAY,
+  IDS,
+  T0,
+} from '../review-campaign/review-campaign.fixture';
 import { ReviewCampaignJsonRepo } from './review-campaign.json-repo';
 
 // Перенос legacy `infra/db/review-campaign-json-repo.test.ts` на VersionedRepository
@@ -28,6 +33,7 @@ function make(
     subjectId: string;
     mentorId: string;
     at: number;
+    subjectOutcome: ReviewCampaignState['payload']['subjectOutcome'];
   }> = {},
 ): ReviewCampaignAr {
   return expectOk(
@@ -37,7 +43,7 @@ function make(
         scopeId: over.scopeId ?? IDS.scope,
         subjectId: over.subjectId ?? IDS.alice,
         mentorId: over.mentorId ?? IDS.mentor,
-        subjectOutcome: 'completed_passed',
+        subjectOutcome: over.subjectOutcome ?? 'completed_passed',
         participantIds: [],
       },
       over.at ?? T0,
@@ -115,6 +121,86 @@ describe('ReviewCampaignJsonRepo: save и поиск', () => {
     await expect(repo.save(make())).rejects.toBeInstanceOf(VersionConflict);
 
     expect(await Bun.file(path('unique.json')).text()).toBe(before);
+  });
+
+  test('дубль ключа из трёх частей (скоуп, субъект, вид) того же вида, но другого исхода — VersionConflict, файл не изменён', async () => {
+    const repo = new ReviewCampaignJsonRepo(path('unique-same-kind.json'));
+    await repo.save(make({ subjectOutcome: 'dropped' }));
+    const before = await Bun.file(path('unique-same-kind.json')).text();
+
+    await expect(
+      repo.save(make({ subjectOutcome: 'never_started' })),
+    ).rejects.toBeInstanceOf(VersionConflict);
+
+    expect(await Bun.file(path('unique-same-kind.json')).text()).toBe(before);
+  });
+
+  test('две кампании пары разных видов («ушёл» и «завершил») — обе сохранены', async () => {
+    const repo = new ReviewCampaignJsonRepo(path('two-kinds.json'));
+    const left = make({ subjectOutcome: 'dropped' });
+    const done = make({ subjectOutcome: 'completed_passed' });
+    await repo.save(left);
+    await repo.save(done);
+
+    const raw = (await Bun.file(
+      path('two-kinds.json'),
+    ).json()) as ReviewCampaignState[];
+    expect(raw.map((r) => r.uuid).sort()).toEqual(
+      [left.uuid, done.uuid].sort(),
+    );
+  });
+
+  test('findByFate: кампания нужного вида; другого вида, пары или потока — undefined', async () => {
+    const repo = new ReviewCampaignJsonRepo(path('by-fate.json'));
+    const left = make({ subjectOutcome: 'never_started' });
+    const done = make({ subjectOutcome: 'completed_not_passed' });
+    await repo.save(left);
+    await repo.save(done);
+
+    expect((await repo.findByFate(IDS.scope, IDS.alice, 'left'))?.uuid).toBe(
+      left.uuid,
+    );
+    expect(
+      (await repo.findByFate(IDS.scope, IDS.alice, 'completed'))?.uuid,
+    ).toBe(done.uuid);
+    expect(await repo.findByFate(IDS.scope, IDS.bob, 'left')).toBeUndefined();
+    expect(
+      await repo.findByFate(IDS.scope2, IDS.alice, 'left'),
+    ).toBeUndefined();
+  });
+
+  test('findByFate: у пары только «завершил» — «ушёл» не найден', async () => {
+    const repo = new ReviewCampaignJsonRepo(path('by-fate-one.json'));
+    await repo.save(make({ subjectOutcome: 'completed_passed' }));
+
+    expect(await repo.findByFate(IDS.scope, IDS.alice, 'left')).toBeUndefined();
+  });
+
+  test('обновление: save → closeWindow → save — одна запись, версия +1, expiresAt обновлён, остальные на месте', async () => {
+    const repo = new ReviewCampaignJsonRepo(path('update.json'));
+    const left = make({ subjectOutcome: 'dropped' });
+    const other = make({ subjectId: IDS.bob });
+    await repo.save(left);
+    await repo.save(other);
+    const closeAt = T0 + DAY;
+
+    const loaded = await repo.findById(left.uuid);
+    if (!loaded) throw new Error('запись не найдена');
+    expectOk(loaded.closeWindow(closeAt));
+    await repo.save(loaded);
+
+    const raw = (await Bun.file(
+      path('update.json'),
+    ).json()) as ReviewCampaignState[];
+    expect(raw).toHaveLength(2);
+    expect(raw.filter((r) => r.uuid === left.uuid)).toMatchObject([
+      { version: 1, expiresAt: closeAt },
+    ]);
+    expect(raw.find((r) => r.uuid === other.uuid)).toEqual(other.snapshot());
+    expect(await repo.findActiveBySubject(IDS.alice, closeAt)).toEqual([]);
+    expect(await repo.findActiveBySubject(IDS.alice, closeAt - 1)).toHaveLength(
+      1,
+    );
   });
 
   test('findActiveBySubject: только неистёкшие, где пользователь — субъект', async () => {

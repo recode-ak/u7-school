@@ -14,6 +14,7 @@ import * as v from 'valibot';
 import { StudentErrors } from './student.errors';
 import { StudentEvents } from './student.events';
 import {
+  MEMBER_STATUSES,
   MODULE_OUTCOMES,
   type ModuleOutcome,
   type StudentNoticeKind,
@@ -38,12 +39,14 @@ import {
 import { StudySessionLog, StudySessionViewVo } from './study-session-log';
 
 const {
+  NOT_ABANDONED,
   NOT_ENROLLED,
   NOT_STUDYING,
   NOT_COMPLETABLE,
   NOT_COMPLETED,
   NEXT_NOT_ALLOWED,
   NOTHING_TO_RETURN,
+  REQUEST_NOT_PENDING,
   RETURN_EXPIRED,
   SESSION_NOT_OPEN,
   SESSION_REQUIRED,
@@ -59,7 +62,7 @@ export const StudentArDef = AggregateDef.define({
   name: 'student',
   label: 'Студент',
   description:
-    'Участие пользователя в потоке: зачисление, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).',
+    'Участие пользователя в потоке: зачисление или заявка в идущий поток, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).',
   state: StudentState,
   statuses: {
     enrolled: { label: 'Зачислен' },
@@ -68,8 +71,36 @@ export const StudentArDef = AggregateDef.define({
     advanced: { label: 'Пройден' },
     not_advanced: { label: 'Пройден, но не освоен' },
     unfinished: { label: 'Не пройден' },
+    requested: { label: 'Заявка' },
+    declined: { label: 'Заявка отклонена' },
   },
   transitions: {
+    approve: {
+      from: ['requested'],
+      to: 'active',
+      rejects: {
+        enrolled: REQUEST_NOT_PENDING,
+        active: REQUEST_NOT_PENDING,
+        abandoned: REQUEST_NOT_PENDING,
+        advanced: REQUEST_NOT_PENDING,
+        not_advanced: REQUEST_NOT_PENDING,
+        unfinished: REQUEST_NOT_PENDING,
+        declined: REQUEST_NOT_PENDING,
+      },
+    },
+    decline: {
+      from: ['requested'],
+      to: 'declined',
+      rejects: {
+        enrolled: REQUEST_NOT_PENDING,
+        active: REQUEST_NOT_PENDING,
+        abandoned: REQUEST_NOT_PENDING,
+        advanced: REQUEST_NOT_PENDING,
+        not_advanced: REQUEST_NOT_PENDING,
+        unfinished: REQUEST_NOT_PENDING,
+        declined: REQUEST_NOT_PENDING,
+      },
+    },
     activate: {
       from: ['enrolled'],
       to: 'active',
@@ -79,6 +110,8 @@ export const StudentArDef = AggregateDef.define({
         advanced: NOT_ENROLLED,
         not_advanced: NOT_ENROLLED,
         unfinished: NOT_ENROLLED,
+        requested: NOT_ENROLLED,
+        declined: NOT_ENROLLED,
       },
     },
     drop: {
@@ -89,6 +122,8 @@ export const StudentArDef = AggregateDef.define({
         advanced: NOT_STUDYING,
         not_advanced: NOT_STUDYING,
         unfinished: NOT_STUDYING,
+        requested: NOT_STUDYING,
+        declined: NOT_STUDYING,
       },
     },
     abandon: {
@@ -99,22 +134,52 @@ export const StudentArDef = AggregateDef.define({
         advanced: NOT_STUDYING,
         not_advanced: NOT_STUDYING,
         unfinished: NOT_STUDYING,
+        requested: NOT_STUDYING,
+        declined: NOT_STUDYING,
+      },
+    },
+    reinstate: {
+      from: ['abandoned'],
+      to: 'active',
+      rejects: {
+        enrolled: NOT_ABANDONED,
+        active: NOT_ABANDONED,
+        advanced: NOT_ABANDONED,
+        not_advanced: NOT_ABANDONED,
+        unfinished: NOT_ABANDONED,
+        requested: NOT_ABANDONED,
+        declined: NOT_ABANDONED,
       },
     },
     advance: {
       from: ['active', 'advanced', 'not_advanced', 'unfinished'],
       to: 'advanced',
-      rejects: { enrolled: NOT_COMPLETABLE, abandoned: NOT_COMPLETABLE },
+      rejects: {
+        enrolled: NOT_COMPLETABLE,
+        abandoned: NOT_COMPLETABLE,
+        requested: NOT_COMPLETABLE,
+        declined: NOT_COMPLETABLE,
+      },
     },
     notAdvance: {
       from: ['active', 'advanced', 'not_advanced', 'unfinished'],
       to: 'not_advanced',
-      rejects: { enrolled: NOT_COMPLETABLE, abandoned: NOT_COMPLETABLE },
+      rejects: {
+        enrolled: NOT_COMPLETABLE,
+        abandoned: NOT_COMPLETABLE,
+        requested: NOT_COMPLETABLE,
+        declined: NOT_COMPLETABLE,
+      },
     },
     markUnfinished: {
       from: ['active', 'advanced', 'not_advanced', 'unfinished'],
       to: 'unfinished',
-      rejects: { enrolled: NOT_COMPLETABLE, abandoned: NOT_COMPLETABLE },
+      rejects: {
+        enrolled: NOT_COMPLETABLE,
+        abandoned: NOT_COMPLETABLE,
+        requested: NOT_COMPLETABLE,
+        declined: NOT_COMPLETABLE,
+      },
     },
   },
   events: StudentEvents,
@@ -218,6 +283,33 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return ok(new StudentAr(state, [enrolled]));
   }
 
+  /**
+   * Заявка в идущий поток: запись `requested` без шагов, `enrolledAt` — момент
+   * подачи, событие `requested`. Первый шаг заявки не окончательный —
+   * `approve` берёт первый шаг снимка на момент одобрения.
+   */
+  static request(
+    input: EnrollStudent,
+    at: Timestamp,
+  ): Result<StudentAr, never> {
+    const { uuid, streamId, userId, firstStepId } = input;
+    const state: StudentState = {
+      ...StudentAr.newState(uuid, at),
+      streamId,
+      userId,
+      enrolledAt: at,
+      status: 'requested',
+      currentStepId: firstStepId,
+      steps: [],
+    };
+    const requested = StudentEvents.requested.make({
+      studentId: uuid,
+      userId,
+      streamId,
+    });
+    return ok(new StudentAr(state, [requested]));
+  }
+
   /** Восстановление из хранилища — запись разобрана `StudentArDef.state`. */
   static restore(snapshot: StudentState): StudentAr {
     return new StudentAr(snapshot);
@@ -236,8 +328,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Категория исхода: завершил / забросил / учится. Единственная точка
-   * знания «статус → категория».
+   * Категория исхода: завершил / забросил / учится / заявка ждёт / заявка
+   * отклонена. Единственная точка знания «статус → категория».
    */
   outcomeCategory(): OutcomeCategory {
     switch (this.state.status) {
@@ -250,6 +342,10 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       case 'enrolled':
       case 'active':
         return 'in_progress';
+      case 'requested':
+        return 'requested';
+      case 'declined':
+        return 'declined';
     }
   }
 
@@ -263,9 +359,22 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     return this.state.status === 'enrolled';
   }
 
-  /** Судьба разрешена: завершил или ушёл (инвариант завершения потока). */
+  /** Заявка в идущий поток ждёт решения ментора. */
+  isRequested(): boolean {
+    return this.outcomeCategory() === 'requested';
+  }
+
+  /** Запись участника потока: заявка и отклонённая заявка — не участники. */
+  isMember(): boolean {
+    return MEMBER_STATUSES.some((status) => status === this.state.status);
+  }
+
+  /**
+   * Поток не ждёт записи (инвариант завершения потока): завершил, ушёл или
+   * заявка отклонена. Ждущая заявка не терминальна — по ней нужно решение.
+   */
   isTerminal(): boolean {
-    return !this.isInProgress();
+    return !this.isInProgress() && !this.isRequested();
   }
 
   /** Модуль пройден (`advanced`) — основание записи на следующий; остальные исходы — нет. */
@@ -362,6 +471,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     switch (status) {
       case 'enrolled':
       case 'active':
+      case 'requested':
+      case 'declined':
         return [];
       case 'abandoned': {
         // Legacy-запись abandoned без abandonDetails — без признака причины
@@ -397,6 +508,18 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
       if (latest === undefined || at > latest) latest = at;
     }
     return latest;
+  }
+
+  /**
+   * Точка отсчёта бездействия: позднее из последней активности и `activeSince`
+   * (одобрение заявки, возврат в поток) — вернувшийся не «бездействует» с
+   * давнего шага. Нет ни того, ни другого — `undefined`.
+   */
+  idleSince(): Timestamp | undefined {
+    const last = this.lastActivityAt();
+    const { activeSince } = this.state;
+    if (last === undefined) return activeSince;
+    return activeSince === undefined ? last : Math.max(last, activeSince);
   }
 
   /**
@@ -468,6 +591,41 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
+   * Одобрение заявки: заявка → учится с первого шага `firstStepId` снимка
+   * потока на момент одобрения (синхронизация могла убрать шаг заявки);
+   * `activeSince` — отсчёт бездействия, событие `requestApproved`.
+   */
+  approve(
+    firstStepId: string,
+    moduleId: string,
+    at: Timestamp,
+  ): Result<void, RejectOf<typeof StudentArDef, 'approve'>> {
+    return this.transition('approve', at, (draft, emit) => {
+      draft.currentStepId = firstStepId;
+      draft.steps = [{ stepId: firstStepId, status: 'issued', issuedAt: at }];
+      draft.activeSince = at;
+      draft.notices = [];
+      emit(StudentEvents.requestApproved.make({ ...this.ref(), moduleId }));
+      return ok();
+    });
+  }
+
+  /**
+   * Отклонение заявки: заявка → отклонена с причиной для заявителя; событие
+   * `requestDeclined` несёт ту же причину.
+   */
+  decline(
+    reason: string,
+    at: Timestamp,
+  ): Result<void, RejectOf<typeof StudentArDef, 'decline'>> {
+    return this.transition('decline', at, (draft, emit) => {
+      draft.declineReason = reason;
+      emit(StudentEvents.requestDeclined.make({ ...this.ref(), reason }));
+      return ok();
+    });
+  }
+
+  /**
    * Самовыход из учёбы: зачислен | учится → ушёл `{ self, voluntary }`;
    * событие `abandoned`. Открытое занятие закрывается без события.
    */
@@ -482,6 +640,36 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
           cause: 'voluntary',
         }),
       );
+      return ok();
+    });
+  }
+
+  /**
+   * Возврат выбывшего: ушёл → учится с шага `resumeStepId` (его выбирает
+   * вызывающий по снимку потока; нет записи шага — выдаётся в `at`). Причина
+   * ухода и маркеры уведомлений снимаются, `activeSince = at` — отсчёт
+   * бездействия; событие `reinstated`.
+   */
+  reinstate(
+    resumeStepId: string,
+    at: Timestamp,
+  ): Result<void, RejectOf<typeof StudentArDef, 'reinstate'>> {
+    return this.transition('reinstate', at, (draft, emit) => {
+      delete draft.abandonDetails;
+      draft.notices = [];
+      draft.activeSince = at;
+      if (!this.hasIssued(resumeStepId)) {
+        draft.steps.push({
+          stepId: resumeStepId,
+          status: 'issued',
+          issuedAt: at,
+        });
+      }
+      draft.currentStepId = resumeStepId;
+      // Открытое занятие у выбывшего — порча данных (уход его закрывает); без
+      // закрытия Job занятий тикал бы старое занятие вернувшегося
+      this.closeOnRecordEnd(draft, at);
+      emit(StudentEvents.reinstated.make(this.ref()));
       return ok();
     });
   }
@@ -690,14 +878,15 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         return ok('finished');
       }
       draft.studySessions = log.replacingLast(touched);
-      if (!draft.steps.some((step) => step.stepId === nextStepId)) {
+      const next = draft.steps.find((step) => step.stepId === nextStepId);
+      if (next === undefined) {
         draft.steps.push({
           stepId: nextStepId,
           status: 'issued',
           issuedAt: at,
         });
-        draft.currentStepId = nextStepId;
       }
+      if (next?.status !== 'completed') draft.currentStepId = nextStepId;
       return ok('completed');
     });
   }
@@ -1014,12 +1203,12 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Полных дней без активности на момент `at`: от последней работы студента
-   * (шаг, без учёта зачтённого синхронизацией), без шагов — от зачисления.
-   * Читают Job бездействия и `getStudentInactivity` — одно вычисление на всех.
+   * Полных дней без активности на момент `at`: от `idleSince()`, нет его — от
+   * зачисления. Читают Job бездействия и `getStudentInactivity` — одно
+   * вычисление на всех.
    */
   inactiveDays(at: Timestamp): number {
-    const from = this.lastActivityAt() ?? this.state.enrolledAt;
+    const from = this.idleSince() ?? this.state.enrolledAt;
     return Math.floor((at - from) / DAY_MS);
   }
 

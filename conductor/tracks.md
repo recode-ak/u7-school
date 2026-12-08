@@ -15,11 +15,6 @@
 
 ---
 
-- [?] **Кандидат: зачисление в идущий поток и возврат студента (D-DEBT-4) — п. 20 очереди**
-*Заготовка: [roadmap/stream-late-enrollment.md](../roadmap/stream-late-enrollment.md)*
-
----
-
 - [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 20а очереди**
 *Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
 
@@ -48,3 +43,7 @@
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
 
+---
+
+- [?] **Кандидат: виды проверки бота — в пакеты: тестовый мир и часы (`dmg-core`), сквозной тест, стенограмма и живой прогон с панелью (`dmg-ui`) — п. 25 очереди**
+*Заготовка: [roadmap/test-modes.md](../roadmap/test-modes.md)*

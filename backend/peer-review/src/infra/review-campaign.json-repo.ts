@@ -1,4 +1,5 @@
 import {
+  type FateKind,
   ReviewCampaignAr,
   ReviewCampaignArDef,
   type ReviewCampaignState,
@@ -21,9 +22,10 @@ const Rows = v.array(ReviewCampaignArDef.state);
  * `ReviewCampaignAr.restore`. Битая запись — исключение, файл не читается и
  * не перезаписывается. Запись — через `JsonFile` (D-118) и под замком.
  *
- * Ключ окна (скоуп, субъект) уникален: штатный отказ даёт правило `unique`,
- * дубль на записи — гонка двух создателей, оба прошли правило, —
- * `VersionConflict` (UoW вернёт `VERSION_CONFLICT`).
+ * Ключ окна (скоуп, субъект, вид судьбы) уникален: штатный отказ даёт
+ * правило `unique`, дубль на записи — гонка двух создателей, оба прошли
+ * правило, — `VersionConflict` (UoW вернёт `VERSION_CONFLICT`). Вид не
+ * хранится — его выводит `ReviewCampaignAr.fateKind()` (один источник).
  */
 export class ReviewCampaignJsonRepo
   extends VersionedRepository<ReviewCampaignAr>
@@ -61,6 +63,16 @@ export class ReviewCampaignJsonRepo
     return row && ReviewCampaignAr.restore(row);
   }
 
+  async findByFate(
+    scopeId: string,
+    subjectId: string,
+    fateKind: FateKind,
+  ): Promise<ReviewCampaignAr | undefined> {
+    return (await this.where(() => true)).find((ar) =>
+      ar.isFor(scopeId, subjectId, fateKind),
+    );
+  }
+
   async findActiveBySubject(
     userId: string,
     at: number,
@@ -80,16 +92,15 @@ export class ReviewCampaignJsonRepo
   }
 
   protected async write(ar: ReviewCampaignAr): Promise<void> {
-    const state = ar.snapshot();
     const others = (await this.rows()).filter((r) => r.uuid !== ar.uuid);
     if (
-      others.some(
-        (r) => r.scopeId === state.scopeId && r.subjectId === state.subjectId,
-      )
+      others
+        .map(ReviewCampaignAr.restore)
+        .some((other) => other.isFor(ar.scopeId, ar.subjectId, ar.fateKind()))
     ) {
       throw new VersionConflict(this.aggregate, ar.uuid);
     }
-    others.push(state);
+    others.push(ar.snapshot());
     await this.file.write(others);
   }
 

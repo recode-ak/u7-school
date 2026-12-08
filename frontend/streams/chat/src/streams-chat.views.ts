@@ -5,6 +5,12 @@ import { StreamNextView } from './choose-next/stream-next.view';
 import { StreamNextChosenView } from './choose-next/stream-next-chosen.view';
 import { StudyOutcomeView } from './choose-next/study-outcome.view';
 import { StudyOutcomeChangedView } from './choose-next/study-outcome-changed.view';
+import { EnrollmentApprovedView } from './decide-enrollment-request/enrollment-approved.view';
+import { EnrollmentDeclinedView } from './decide-enrollment-request/enrollment-declined.view';
+import { EnrollmentRequestView } from './decide-enrollment-request/enrollment-request.view';
+import { EnrollmentRequestedView } from './decide-enrollment-request/enrollment-requested.view';
+import { EnrollmentRequestsView } from './decide-enrollment-request/enrollment-requests.view';
+import { StudentEnrolledView } from './decide-enrollment-request/student-enrolled.view';
 import { GroupRequestView } from './decide-group-join/group-request.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
@@ -21,6 +27,7 @@ import { StudyStalledView } from './manage-stream/study-stalled.view';
 import { TopicRemovalSoonView } from './manage-stream/topic-removal-soon.view';
 import { StreamCreateView } from './new-stream/stream-create.view';
 import { StreamModulePickView } from './new-stream/stream-module-pick.view';
+import { StudentReinstatedView } from './reinstate-student/student-reinstated.view';
 import { AlumniReviewView } from './review-alumni/alumni-review.view';
 import { AlumniReviewDueView } from './review-alumni/alumni-review-due.view';
 import { GroupOutsidersView } from './review-outsiders/group-outsiders.view';
@@ -70,5 +77,12 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StreamStudentsView,
   StreamCompareView,
   StudyOutcomeChangedView,
+  EnrollmentRequestView,
+  StudentEnrolledView,
+  EnrollmentRequestedView,
+  EnrollmentApprovedView,
+  EnrollmentDeclinedView,
+  StudentReinstatedView,
+  EnrollmentRequestsView,
   // gen:views
 ]);

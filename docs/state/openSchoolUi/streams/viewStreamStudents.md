@@ -11,6 +11,7 @@
 ## Вход
 
 - Старт: [👥 Студенты](streamStudents.md)
+- Уведомление [Новый студент](studentEnrolled.md), событие [Студент зачислен](../../open-school/stream/events.md#student/enrolled) → [👥 Студенты](streamStudents.md)
 - Действие [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
 - Действие [✅ Пройден](../mentoring/studentOutcome.md#advanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
 - Действие [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced) на экране [🎯 Итог](../mentoring/studentOutcome.md) → [👥 Студенты](streamStudents.md)
@@ -21,7 +22,7 @@
 ## Переходы
 
 - [📋 Сравнение студентов](streamCompare.md) → [👥 Студенты](streamStudents.md) (⬅️ К студентам)
-- [👥 Студенты](streamStudents.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [👥 Студенты](streamStudents.md) (След. ▶️, ◀️ Пред.)
+- [👥 Студенты](streamStudents.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [👥 Студенты](streamStudents.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
 
 ## Связи
 

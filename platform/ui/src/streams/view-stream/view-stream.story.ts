@@ -3,6 +3,7 @@ import { ViewProgramStoryDef } from '../../learning/view-program/view-program.st
 import { MyStreamsStoryDef } from '../../mentoring/my-streams/my-streams.story';
 import { ReadScopeReviewsStoryDef } from '../../peer-review/read-scope-reviews/read-scope-reviews.story';
 import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
+import { DecideEnrollmentRequestStoryDef } from '../decide-enrollment-request/decide-enrollment-request.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
 import { ViewStreamStudentsStoryDef } from '../view-stream-students/view-stream-students.story';
 import { StreamCardScreenDef } from './stream-card.screen';
@@ -50,6 +51,7 @@ export const ViewStreamStoryDef = StoryDef.define({
     ChooseNextStoryDef,
     ViewProgramStoryDef,
     ViewStreamStudentsStoryDef,
+    DecideEnrollmentRequestStoryDef,
     MyStreamsStoryDef,
   ],
 });

@@ -77,6 +77,7 @@ export const EditStreamUcDef = UseCaseDef.define({
     StreamErrors.NOT_FOUND,
     StreamErrors.START_IN_PAST,
     StreamErrors.ENROLLMENT_FIELDS_LOCKED,
+    StreamErrors.ENROLLMENT_KEY_CLOSED,
     StreamErrors.ARCHIVED_READONLY,
   ],
 });

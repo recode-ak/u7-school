@@ -4,16 +4,17 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamEnroll`
 
-Запись на поток: название и состояние набора из `GetStreamUcDef`, живая запись из `GetActiveStudentUcDef`, кодовое слово полем и переход к подтверждению записи.
+Запись на поток: название и состояние набора из `GetStreamUcDef`, своя запись в потоке из `GetStudentInStreamUcDef`, живая запись в другом потоке из `GetActiveStudentUcDef`, кодовое слово полем и переход к подтверждению записи или заявки.
 
 Код: `platform/ui/src/streams/enroll-in-stream/stream-enroll.screen.ts`, `frontend/streams/logic/src/enroll-in-stream/stream-enroll.scode.ts`, `frontend/streams/chat/src/enroll-in-stream/stream-enroll.view.ts`
 
 ## Связи
 
 - → Перехватывает ошибку: [Слишком много неверных слов](../../open-school/stream/errors.md#student/STUDENT_TOO_MANY_ATTEMPTS) (field: enrollmentKey)
-- → Читает UC: [Живая запись студента](../../open-school/stream/getActiveStudent.md), [Попытки записаться на поток](../../open-school/stream/getEnrollmentAttempts.md), [Поток](../../open-school/stream/getStream.md)
+- → Читает UC: [Живая запись студента](../../open-school/stream/getActiveStudent.md), [Попытки записаться на поток](../../open-school/stream/getEnrollmentAttempts.md), [Поток](../../open-school/stream/getStream.md), [Запись студента в потоке](../../open-school/stream/getStudentInStream.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [Запись на поток](enrollInStream.md)
 - ← Ведёт на экран: [📝 Записаться](../courses/streamInvite.md#enroll), [📝 Записаться](streamCard.md#enroll)
+- ← Ведёт на экран: [Заявка отклонена](enrollmentDeclined.md)
 
 ## Состав
 
@@ -25,15 +26,15 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="enterKey"></a>🔑 Ввести слово `openSchoolUi/streams/streamEnroll/enterKey` | Зачисляет на поток с кодовым словом; ответ поля уходит входом `enrollStudent`. | hint: Отправь слово сообщением — как его выдал ментор; input: { enrollmentKey: string } | → Вызывает UC: [Записаться на поток](../../open-school/stream/enrollStudent.md)<br>→ Ведёт на экран: [✅ Запись прошла](streamEnrolled.md) |
-| <a id="join"></a>📝 Записаться `openSchoolUi/streams/streamEnroll/join` | Зачисляет на поток, у которого кодового слова нет. | hint: Записаться на этот поток | → Вызывает UC: [Записаться на поток](../../open-school/stream/enrollStudent.md)<br>→ Ведёт на экран: [✅ Запись прошла](streamEnrolled.md) |
+| <a id="enterKey"></a>🔑 Ввести слово `openSchoolUi/streams/streamEnroll/enterKey` | Зачисляет на поток с кодовым словом (в идущем потоке подаёт заявку); ответ поля уходит входом `enrollStudent`. | hint: Отправь слово сообщением — как его выдал ментор; input: { enrollmentKey: string } | → Вызывает UC: [Записаться на поток](../../open-school/stream/enrollStudent.md)<br>→ Ведёт на экран: [✅ Запись прошла](streamEnrolled.md) |
+| <a id="join"></a>📝 Записаться `openSchoolUi/streams/streamEnroll/join` | Зачисляет на поток без кодового слова (в идущем потоке подаёт заявку). | hint: Записаться на этот поток | → Вызывает UC: [Записаться на поток](../../open-school/stream/enrollStudent.md)<br>→ Ведёт на экран: [✅ Запись прошла](streamEnrolled.md) |
 | <a id="toStream"></a>К потоку `openSchoolUi/streams/streamEnroll/toStream` | Возврат в карточку потока — для входа по ссылке, когда пути назад нет. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |
 
 ## Свойства
 
 - `hint`: Записаться на поток: слово от ментора — сообщением
 - `primary`: enterKey
-- `examples`: openKey, openJoin, wrongOnce, wrongTwice, exhausted, closed, liveEnrollment, enrolledHere
+- `examples`: openKey, openJoin, withMentor, withMentorNoNick, wrongOnce, wrongTwice, exhausted, runningKey, runningJoin, requested, declined, declinedLong, declinedMarkdown, left, finished, closed, liveEnrollment, enrolledHere
 
 ### `params`
 

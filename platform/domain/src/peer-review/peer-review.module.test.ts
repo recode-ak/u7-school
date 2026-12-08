@@ -3,11 +3,11 @@ import { normalize } from 'dmg-core/graph';
 import { PeerReviewModuleDef } from './peer-review.module';
 
 describe('PeerReviewModuleDef — состав', () => {
-  it('8 UC, ER кампаний, dependsOn user и stream', () => {
+  it('8 UC, 2 ER (создание и закрытие окна «ушёл»), dependsOn user и stream', () => {
     const n = normalize(PeerReviewModuleDef);
     expect(n).toMatchObject({
       dependsOn: ['user', 'stream'],
-      reactions: ['createStudentCampaign'],
+      reactions: ['createStudentCampaign', 'closeLeftCampaign'],
       jobs: [],
     });
     expect([...n.useCases].sort()).toEqual(

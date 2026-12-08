@@ -72,4 +72,5 @@ export type {
   GroupPersonFacts,
 } from './student-group.types';
 export * from './student-progress.dqs';
+export * from './student-reinstatement.dcs';
 export const STREAM_DOMAIN_VERSION = '1.0.0';

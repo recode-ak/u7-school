@@ -68,7 +68,13 @@ export const StreamCardFields = {
   ),
   isEnrolling: v.pipe(
     v.boolean(),
-    v.description('Поток в наборе: записаться можно'),
+    v.description('Поток в наборе: записаться можно сразу'),
+  ),
+  acceptsEntry: v.pipe(
+    v.boolean(),
+    v.description(
+      'Поток в наборе или идёт: записаться можно, в идущем — заявкой',
+    ),
   ),
   requiresEnrollmentKey: v.pipe(
     v.boolean(),
@@ -99,7 +105,7 @@ export const StreamCardFields = {
   canEditEnrollment: v.pipe(
     v.boolean(),
     v.description(
-      'Человек вправе править дату старта и слово, поток в наборе — доступно «✏️ Набор»',
+      'Человек вправе править кодовое слово, поток в наборе или идёт — доступно «✏️ Кодовое слово»; дата старта — только в наборе',
     ),
   ),
   canChooseNext: v.pipe(
@@ -140,4 +146,14 @@ export const StreamCardFields = {
   activeStreamId: v.optional(F.uuid('потока живой записи')),
   activeStudentId: v.optional(F.uuid('живой записи студента в этом потоке')),
   groupInviteUrl: v.optional(GroupInviteUrlField),
+  requestsCount: v.optional(
+    v.pipe(
+      v.number(),
+      v.integer(),
+      v.minValue(1),
+      v.description(
+        'Ждущих заявок в идущий поток; есть только у ментора потока и при непустом списке — доступно «📨 Заявки»',
+      ),
+    ),
+  ),
 };

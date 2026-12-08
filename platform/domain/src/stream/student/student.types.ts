@@ -35,9 +35,12 @@ export const SessionSummaryVo = v.pipe(
 );
 export type SessionSummary = v.InferOutput<typeof SessionSummaryVo>;
 
-/** Категория исхода студента: завершил / забросил / учится. */
+/**
+ * Категория исхода студента: завершил / забросил / учится / заявка ждёт
+ * решения / заявка отклонена.
+ */
 export const OutcomeCategoryVo = F.picklist(
-  ['completed', 'abandoned', 'in_progress'],
+  ['completed', 'abandoned', 'in_progress', 'requested', 'declined'],
   'категории исхода студента',
 );
 export type OutcomeCategory = v.InferOutput<typeof OutcomeCategoryVo>;

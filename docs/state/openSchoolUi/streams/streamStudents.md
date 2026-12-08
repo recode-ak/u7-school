@@ -10,15 +10,17 @@
 
 ## Связи
 
+- → Перехватывает ошибку: [Нельзя вернуть студента: он не выбывал](../../open-school/stream/errors.md#student/STUDENT_NOT_ABANDONED), [Студент не найден](../../open-school/stream/errors.md#student/STUDENT_NOT_FOUND)
 - → Читает UC: [Поток](../../open-school/stream/getStream.md), [Прогресс студентов потока](../../open-school/stream/getStreamProgress.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
 - ← Включает: [Студенты потока](viewStreamStudents.md)
-- ← Ведёт на экран: [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon), [✅ Пройден](../mentoring/studentOutcome.md#advanced), [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced), [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent), [❌ Не пройден](../mentoring/studentOutcome.md#unfinished), [👥 Студенты](streamCard.md#students), [⬅️ К студентам](streamCompare.md#toStudents), [След. ▶️](streamStudents.md#next), [◀️ Пред.](streamStudents.md#prev)
+- ← Ведёт на экран: [⛔ Снять с учёбы](../mentoring/studentOutcome.md#abandon), [✅ Пройден](../mentoring/studentOutcome.md#advanced), [🟡 Пройден, но не освоен](../mentoring/studentOutcome.md#notAdvanced), [⬅️ К студенту](../mentoring/studentOutcome.md#toStudent), [❌ Не пройден](../mentoring/studentOutcome.md#unfinished), [👥 Студенты](streamCard.md#students), [⬅️ К студентам](streamCompare.md#toStudents), [След. ▶️](streamStudents.md#next), [◀️ Пред.](streamStudents.md#prev), [↩️ Вернуть в поток](streamStudents.md#reinstate)
+- ← Ведёт на экран: [Новый студент](studentEnrolled.md)
 
 ## Состав
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 9 |
+| Действие экрана | 10 |
 
 ## Действие экрана
 
@@ -30,6 +32,7 @@
 | <a id="next"></a>След. ▶️ `openSchoolUi/streams/streamStudents/next` | Карточка следующего студента с тем же фильтром. | hint: Показать следующего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="prev"></a>◀️ Пред. `openSchoolUi/streams/streamStudents/prev` | Карточка предыдущего студента с тем же фильтром. | hint: Показать предыдущего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="progress"></a>📊 Прогресс `openSchoolUi/streams/streamStudents/progress` | Прогресс показанного студента. | hint: Подробно о прогрессе студента | → Ведёт на экран: [📊 Прогресс студента](../learning/studyProgress.md) |
+| <a id="reinstate"></a>↩️ Вернуть в поток `openSchoolUi/streams/streamStudents/reinstate` | Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только тому, кто управляет потоком, пока поток идёт. После возврата — карточка того же студента. | hint: Вернуть выбывшего студента в поток | → Вызывает UC: [Вернуть студента в поток](../../open-school/stream/reinstateStudent.md)<br>→ Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="result"></a>🎯 Итог `openSchoolUi/streams/streamStudents/result` | Поставить итог показанному студенту; только тому, кто управляет потоком, и не выбывшему. После итога открывается следующий студент. | hint: Поставить итог по модулю | → Ведёт на экран: [🎯 Итог](../mentoring/studentOutcome.md) |
 | <a id="showLeft"></a>🚪 Показать выбывших `openSchoolUi/streams/streamStudents/showLeft` | Листание вместе с выбывшими; показанный студент остаётся. | hint: Посмотреть и тех, кто выбыл из потока |  |
 | <a id="toStream"></a>⬅️ К потоку `openSchoolUi/streams/streamStudents/toStream` | Возврат в карточку потока. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |
@@ -37,7 +40,7 @@
 ## Свойства
 
 - `hint`: Кто учится в потоке и как продвигается
-- `examples`: studying, studyingGuest, awaiting, outcome, left, single, noName, longest, waiting, allLeft, empty
+- `examples`: studying, studyingGuest, awaiting, outcome, left, leftClosed, single, noName, longest, waiting, allLeft, empty
 
 ### `params`
 

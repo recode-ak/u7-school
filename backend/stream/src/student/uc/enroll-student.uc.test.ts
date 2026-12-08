@@ -31,11 +31,13 @@ import {
   USER,
 } from './student-uc.fixture';
 
-// Перенос `api/student/enroll-student-uc.test.ts`. Порядок отказов: набор →
-// ментор → попытки не исчерпаны → активная запись (в том числе в этом же
-// потоке) → допуск → нет шагов; курса нет — допуск пропускается; набор должен
-// быть открыт (первым). Слово сверяется в `execute` последним: у тех, кому
-// записываться нельзя, оно не тратится. На потоке со словом запись пары
+// Перенос `api/student/enroll-student-uc.test.ts`. Порядок отказов: поток
+// открыт (набор или идёт; завершённый и архивный — отказ) → ментор → выбывший
+// из этого потока → прошедший этот поток → ждущая заявка → попытки не исчерпаны → живая запись (в
+// том числе в этом же потоке) → допуск → нет шагов; курса нет — допуск
+// пропускается. Слово сверяется в `execute` последним: у тех, кому
+// записываться нельзя, оно не тратится. Поток в наборе — исход `enrolled`;
+// идущий поток — исход `requested` (запись-заявка без шагов, решает ментор). На потоке со словом запись пары
 // пишется при любом исходе и раньше студента: параллельные попытки
 // сталкиваются на версии записи. Неверное слово — исход `ok` `wrong_key`
 // (отказ UC ничего не пишет), блокировка — ошибка `TOO_MANY_ATTEMPTS`
@@ -68,6 +70,16 @@ async function enrolled(
   return res.studentId;
 }
 
+/** Заявка в идущий поток: исход `requested` и id созданной записи. */
+async function requested(
+  input: { enrollmentKey?: string } = {},
+  caller: Caller<StreamUser> = owner,
+): Promise<string> {
+  const res = expectOk(await enroll(input, caller));
+  if (res.outcome !== 'requested') throw new Error(`исход ${res.outcome}`);
+  return res.studentId;
+}
+
 /** Исход `wrong_key`: ответ без блокировки или с ней, как вернул UC. */
 async function wrong(
   input: { enrollmentKey?: string } = { enrollmentKey: WRONG },
@@ -77,6 +89,10 @@ async function wrong(
   if (res.outcome !== 'wrong_key') throw new Error(`исход ${res.outcome}`);
   return res;
 }
+
+/** Идущий поток (`active`), со словом `KEY`, если не отключено. */
+const running = (extra: Partial<Parameters<typeof streamOf>[1]> = {}) =>
+  env.seedStreams(streamOf('active', extra));
 
 /** Поток со словом `KEY` в наборе. */
 const keyed = (extra: Partial<Parameters<typeof streamOf>[1]> = {}) =>
@@ -151,21 +167,6 @@ describe('EnrollStudentUc — успех', () => {
 });
 
 describe('EnrollStudentUc — отказы', () => {
-  it('поток не в наборе — STUDENT_ENROLLMENT_CLOSED, студент не создан (матрица статусов — в правиле)', async () => {
-    env.seedStreams(streamOf('active'));
-    expectErr(await enroll(), 'STUDENT_ENROLLMENT_CLOSED');
-    expect(env.ctx.published).toEqual([]);
-  });
-
-  it('закрытый набор — раньше кодового слова: слово не тратится, попытки не пишутся', async () => {
-    env.seedStreams(streamOf('active', { enrollmentKey: KEY }));
-    expectErr(
-      await enroll({ enrollmentKey: WRONG }),
-      'STUDENT_ENROLLMENT_CLOSED',
-    );
-    expect(env.attempts.saved).toEqual([]);
-  });
-
   it('ментор потока записывается в свой поток — STUDENT_MENTOR_CANNOT_ENROLL, студента и события нет', async () => {
     expectErr(await enroll({}, mentor), 'STUDENT_MENTOR_CANNOT_ENROLL');
 
@@ -181,27 +182,54 @@ describe('EnrollStudentUc — отказы', () => {
     expect(error.payload).toEqual({ streamId: other });
   });
 
-  it('порядок: активная запись → допуск → нет шагов → слово; пока записываться нельзя, неверное слово не тратится', async () => {
-    const LIVE = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-    keyed({ contentSnapshot: [] });
-    env.seedStudents(studentState('active', { uuid: LIVE }));
+  it('порядок: закрыт → ментор → выбывший → прошедший этот поток → ждущая заявка → блокировка → живая запись → допуск → нет шагов → слово; пока записываться нельзя, неверное слово не тратится', async () => {
+    const LEFT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    const PENDING = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    const FINISHED = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+    const LIVE = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    env.seedStreams(
+      streamOf('completed', { enrollmentKey: KEY, contentSnapshot: [] }),
+      streamOf('enrollment', { uuid: OTHER_STREAM }),
+    );
+    env.seedStudents(
+      studentState('abandoned', { uuid: LEFT }),
+      studentState('requested', { uuid: PENDING }),
+      studentState('advanced', { uuid: FINISHED }),
+      studentState('active', { uuid: LIVE, streamId: OTHER_STREAM }),
+    );
+    env.attempts.seed(lockedAttempt(T0));
     env.prerequisite = ok({ admitted: false, reason: 'closed' });
+    const word = { enrollmentKey: WRONG };
 
-    expectErr(
-      await enroll({ enrollmentKey: WRONG }),
-      'STUDENT_ALREADY_STUDYING',
-    );
+    expectErr(await enroll(word, mentor), 'STUDENT_ENROLLMENT_CLOSED');
 
-    env.seedStudents(studentState('abandoned', { uuid: LIVE }));
-    expectErr(
-      await enroll({ enrollmentKey: WRONG }),
-      'STUDENT_PREREQUISITE_NOT_PASSED',
+    running({ enrollmentKey: KEY, contentSnapshot: [] });
+    expectErr(await enroll(word, mentor), 'STUDENT_MENTOR_CANNOT_ENROLL');
+
+    expectErr(await enroll(word), 'STUDENT_LEFT_THIS_STREAM');
+
+    env.seedStudents(studentState('declined', { uuid: LEFT }));
+    expectErr(await enroll(word), 'STUDENT_FINISHED_THIS_STREAM');
+
+    env.seedStudents(studentState('declined', { uuid: FINISHED }));
+    expectErr(await enroll(word), 'STUDENT_REQUEST_PENDING');
+
+    env.seedStudents(studentState('declined', { uuid: PENDING }));
+    expectErr(await enroll(word), 'STUDENT_TOO_MANY_ATTEMPTS');
+
+    env.attempts.seed(attemptState());
+    expectErr(await enroll(word), 'STUDENT_ALREADY_STUDYING');
+
+    env.seedStudents(
+      studentState('abandoned', { uuid: LIVE, streamId: OTHER_STREAM }),
     );
+    expectErr(await enroll(word), 'STUDENT_PREREQUISITE_NOT_PASSED');
 
     env.prerequisite = ok({ admitted: true });
-    expectErr(await enroll({ enrollmentKey: WRONG }), 'STUDENT_NO_STEPS');
+    expectErr(await enroll(word), 'STUDENT_NO_STEPS');
 
     expect(env.attempts.saved).toEqual([]);
+    expect(env.students.saved).toEqual([]);
   });
 
   it('ментор потока с неверным словом — MENTOR_CANNOT_ENROLL: слово не тратится', async () => {
@@ -213,6 +241,119 @@ describe('EnrollStudentUc — отказы', () => {
     );
 
     expect(env.attempts.saved).toEqual([]);
+  });
+});
+
+describe('EnrollStudentUc — идущий поток: заявка (ФР-1)', () => {
+  it('поток со словом, слово верное — исход requested со studentId; студент requested без шагов, enrolledAt — момент подачи', async () => {
+    running({ enrollmentKey: KEY });
+
+    const studentId = await requested({ enrollmentKey: KEY });
+
+    expect(env.students.restoredOrThrow(studentId).snapshot()).toMatchObject({
+      streamId: STREAM,
+      userId: USER,
+      status: 'requested',
+      currentStepId: STEP_1,
+      steps: [],
+      enrolledAt: env.ctx.app.clock(),
+    });
+  });
+
+  it('событие — только requested { studentId, userId, streamId }; enrolled не публикуется', async () => {
+    running({ enrollmentKey: KEY });
+
+    const studentId = await requested({ enrollmentKey: KEY });
+
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.requested',
+        { studentId, userId: USER, streamId: STREAM },
+      ],
+    ]);
+  });
+
+  it('верное слово: запись пары обнулена и зарегистрирована раньше студента', async () => {
+    running({ enrollmentKey: KEY });
+    env.attempts.seed(attemptState({ failures: 2, lastFailureAt: T0 }));
+    env.ctx.setNow(T0 + MINUTE);
+
+    await requested({ enrollmentKey: KEY });
+
+    expect(env.attempts.saved).toHaveLength(1);
+    expect(env.attempts.saved[0]).toMatchObject({ failures: 0, version: 1 });
+    expect(env.students.saved).toHaveLength(1);
+    expect(writtenAggregates()).toEqual(['enrollment-attempt', 'student']);
+  });
+
+  it('поток без слова — заявка без слова, записи пары нет', async () => {
+    running();
+
+    const studentId = await requested();
+
+    expect(env.students.restoredOrThrow(studentId).snapshot().status).toBe(
+      'requested',
+    );
+    expect(env.attempts.saved).toEqual([]);
+    expect(writtenAggregates()).toEqual(['student']);
+  });
+
+  it('неверное слово — wrong_key, попытка учтена, студента и событий нет', async () => {
+    running({ enrollmentKey: KEY });
+
+    const res = await wrong();
+
+    expect(res).toEqual({ outcome: 'wrong_key', attemptsLeft: 2 });
+    expect(env.attempts.saved).toHaveLength(1);
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+  });
+
+  it('ждущая заявка в этом потоке — STUDENT_REQUEST_PENDING (conflict), ничего не записано, слово не тратится', async () => {
+    running({ enrollmentKey: KEY });
+    env.seedStudents(studentState('requested'));
+
+    for (const enrollmentKey of [WRONG, KEY]) {
+      const error = expectErr(
+        await enroll({ enrollmentKey }),
+        'STUDENT_REQUEST_PENDING',
+      );
+      expect(error.kind).toBe('conflict');
+    }
+
+    expect(env.attempts.saved).toEqual([]);
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+  });
+
+  it('заявка в потоке A не мешает записи в поток B в наборе — enrolled', async () => {
+    env.seedStreams(streamOf('active', { uuid: OTHER_STREAM }));
+    env.seedStudents(studentState('requested', { streamId: OTHER_STREAM }));
+
+    const studentId = await enrolled();
+
+    expect(env.students.restoredOrThrow(studentId).snapshot().status).toBe(
+      'enrolled',
+    );
+  });
+});
+
+describe('EnrollStudentUc — выпускник своего потока (security major 2)', () => {
+  it('слово идущего потока от выпускника — STUDENT_FINISHED_THIS_STREAM (conflict), записи нет, попытка не записана', async () => {
+    running({ enrollmentKey: KEY });
+    env.seedStudents(studentState('advanced'));
+
+    for (const enrollmentKey of [WRONG, KEY]) {
+      const error = expectErr(
+        await enroll({ enrollmentKey }),
+        'STUDENT_FINISHED_THIS_STREAM',
+      );
+      expect(error.kind).toBe('conflict');
+    }
+
+    expect(env.students.saved).toEqual([]);
+    expect(env.attempts.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
   });
 });
 
@@ -323,7 +464,7 @@ describe('EnrollStudentUc — блокировка: TOO_MANY_ATTEMPTS', () => {
       'STUDENT_MENTOR_CANNOT_ENROLL',
     );
 
-    env.seedStreams(streamOf('active', { enrollmentKey: KEY }));
+    env.seedStreams(streamOf('completed', { enrollmentKey: KEY }));
     expectErr(
       await enroll({ enrollmentKey: KEY }),
       'STUDENT_ENROLLMENT_CLOSED',

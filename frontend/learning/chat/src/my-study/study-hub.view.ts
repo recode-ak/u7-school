@@ -12,6 +12,8 @@ const STATE_TEXTS: Readonly<Record<StudyRecordStateName, string>> = {
   notAdvanced: '🟡 Модуль пройден, но не освоен.',
   unfinished: '❌ Модуль не пройден.',
   left: '🚪 Ты ушёл из этого потока.',
+  requested: '📨 Заявка отправлена — ментор ещё не решил.',
+  declined: '🚫 Заявка отклонена.',
 };
 
 /** Название потока, когда его нет в ответе. */

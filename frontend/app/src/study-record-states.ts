@@ -7,7 +7,8 @@ import type { StudyRecordStateName } from '@u7-scl/ui';
 /**
  * Состояние закрытой записи по статусу домена: живые записи (`enrolled`,
  * `active`) сюда не доходят — у них состояние зависит от старта потока и
- * признака «ждёт итога».
+ * признака «ждёт итога». Заявка и отклонённая заявка — свои состояния: это
+ * не «ждёт старта» и не «ушёл».
  */
 const CLOSED_STATES: Readonly<Record<StudentStatus, StudyRecordStateName>> = {
   enrolled: 'waiting',
@@ -16,6 +17,8 @@ const CLOSED_STATES: Readonly<Record<StudentStatus, StudyRecordStateName>> = {
   not_advanced: 'notAdvanced',
   unfinished: 'unfinished',
   abandoned: 'left',
+  requested: 'requested',
+  declined: 'declined',
 };
 
 /**

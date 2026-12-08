@@ -43,19 +43,23 @@ const NO_NAME = 'Студент';
 
 /**
  * Код карточки «Студенты потока»: метрики потока и один студент. Порядок,
- * положение и сводка — из одного чтения `GetStreamProgressUcDef`, экран их не
- * пересчитывает и не сортирует (DOM-18). Листание — по записи студента в
- * адресе, а не по номеру: состав меняется, студент остаётся на месте, место в
- * списке считается при открытии. Выбывшие скрыты, пока в адресе нет
- * `showLeft`, но студент из адреса показан всегда. Прогресс читается у одного
- * студента — текущего, и только если запись есть среди записей потока: адрес
- * — недоверенные данные. «Итог» нужен признак `canManage` потока и невыбывший
- * студент.
+ * положение и сводка — из `GetStreamProgressUcDef`, экран их не считает
+ * (DOM-18). Листание — по записи в адресе; выбывшие скрыты без `showLeft`.
+ * «Итог» и «Вернуть в поток» — по `canManage` и `canReinstate` потока (D-72).
+ * Подробности — в тесте.
  *
  * @see ./stream-students.scode.test.ts
  */
 export class StreamStudentsScreenCode extends ScreenCode<Screen> {
   override readonly actions: Partial<ActionSteps<Screen>> = {
+    reinstate: {
+      command: ({ params, data }) => ({
+        streamId: params.streamId,
+        studentId: this.shown(data).studentId,
+      }),
+      done: ({ params, data }) => this.shownCard(params, data),
+      caught: ({ params, data }) => this.shownCard(params, data),
+    },
     prev: {
       done: ({ params, data }) =>
         this.cardOf(
@@ -122,6 +126,8 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
   };
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
+    reinstate: ({ data }) =>
+      Visible.when(data.student?.state === 'left' && data.canReinstate),
     prev: ({ data }) => Visible.when(data.place?.prevId !== undefined),
     next: ({ data }) => Visible.when(data.place?.nextId !== undefined),
     progress: ({ data }) => Visible.when(data.student !== undefined),
@@ -154,6 +160,7 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
       streamTitle: stream.value.title,
       summary: progress.value.summary,
       canManage: stream.value.canManage,
+      canReinstate: stream.value.canReinstate,
     };
     const rows = progress.value.students;
     const list = this.listOf(rows, params.studentId, params.showLeft === true);
@@ -272,6 +279,18 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
   /** Показанный студент: действия карточки без него скрыты, вызов без студента — дефект кода. */
   private shown(data: Data): NonNullable<Data['student']> {
     return CardGuard.required(data.student, 'streamStudents', 'студента');
+  }
+
+  /** Карточка показанного студента с тем же фильтром: после возврата и при гонке. */
+  private shownCard(
+    params: { readonly streamId: string; readonly showLeft?: boolean },
+    data: Data,
+  ): Transition {
+    return this.cardOf(
+      params.streamId,
+      this.shown(data).studentId,
+      params.showLeft === true,
+    );
   }
 
   private cardOf(

@@ -6,6 +6,7 @@ import {
   DropStudentUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStudentInStreamUcDef,
+  ListEnrollmentRequestsUcDef,
   StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
@@ -98,6 +99,7 @@ describe('карточка потока — данные', () => {
       moduleTitle: MODULE_TITLE,
       hasReviews: true,
       isEnrolling: true,
+      acceptsEntry: true,
       canManage: false,
       canActivate: false,
       canComplete: false,
@@ -271,15 +273,55 @@ describe('карточка потока — действия по ролям', (
     expect(actionNames(screen)).not.toContain('enroll');
   });
 
-  test('набор закрыт: «Записаться» скрыта — статус потока виден в тексте карточки', async () => {
+  test('поток идёт: «Записаться» видна (вход заявкой) — по acceptsEntry, а не по isEnrolling', async () => {
     const kit = new StreamsWorld()
       .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
       .kit();
 
     const screen = await open(kit);
 
-    expect(actionNames(screen)).not.toContain('enroll');
+    expect(screen.view().data).toMatchObject({
+      isEnrolling: false,
+      acceptsEntry: true,
+    });
+    expect(actionNames(screen)).toContain('enroll');
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'available',
+    });
   });
+
+  test.each(['completed', 'archived'] as const)(
+    'поток %s (acceptsEntry false): «Записаться» скрыта — статус потока виден в тексте карточки',
+    async (status) => {
+      const kit = new StreamsWorld()
+        .withStream(streamOf(1, { status, isEnrolling: false }))
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ acceptsEntry: false });
+      expect(actionNames(screen)).not.toContain('enroll');
+    },
+  );
+
+  test.each(['requested', 'declined'] as const)(
+    'заявка (%s) в идущем потоке: «Записаться» не прячется, «Что дальше?» нет, canChooseNext false — заявка в списки выпускников не попадает',
+    async (status) => {
+      const world = new StreamsWorld().withStream(
+        streamOf(1, { status: 'active', isEnrolling: false }),
+      );
+      const kit =
+        status === 'declined'
+          ? world.withDeclinedRecord(STREAM, 'Нет мест').kit()
+          : world.withRecord(STREAM, status).kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ canChooseNext: false });
+      expect(actionNames(screen)).toContain('enroll');
+      expect(actionNames(screen)).not.toContain('chooseNext');
+    },
+  );
 
   test('без отзывов «💬 Отзывы» скрыта', async () => {
     const screen = await open(new StreamsWorld().withStream(streamOf(1)).kit());
@@ -966,7 +1008,8 @@ describe('карточка потока — «✏️ Изменить»', () => 
 
     expect(actionNames(screen)).toContain('edit');
     expect(actionNames(screen)).not.toContain('editDescription');
-    expect(actionNames(screen)).not.toContain('editEnrollment');
+    expect(actionNames(screen)).not.toContain('editStart');
+    expect(actionNames(screen)).not.toContain('editKey');
   });
 
   test('архив: кнопки нет, хотя право правки у человека есть', async () => {
@@ -999,5 +1042,102 @@ describe('карточка потока — «✏️ Изменить»', () => 
     expect(await screen.act({ action: 'edit', revision: 1, trace })).toEqual(
       movedTo('streamEdit', { streamId: STREAM }),
     );
+  });
+});
+
+describe('карточка потока — «📨 Заявки»', () => {
+  const requestOf = (i: number) => ({
+    studentId: `00000000-0000-4000-8000-0000000e${String(i).padStart(4, '0')}`,
+    userId: `00000000-0000-4000-8000-0000000a${String(i + 100).padStart(4, '0')}`,
+    requestedAt: Date.UTC(2026, 9, 5, 9, i),
+  });
+  const many = (count: number) =>
+    Array.from({ length: count }, (_, i) => requestOf(i + 1));
+
+  /** Ментор потока: управляет и решает заявки (`canDecideRequests`). */
+  const mentorWorld = (count: number) =>
+    managed({ canDecideRequests: true }).withRequests(STREAM, many(count));
+
+  const requestsCountOf = (screen: Opened) =>
+    (screen.view().data as { requestsCount?: number }).requestsCount;
+
+  test('ментор, заявок 3: в данных requestsCount 3, «Заявки» доступна, список читается один раз с потоком карточки', async () => {
+    const kit = mentorWorld(3).kit();
+
+    const screen = await open(kit, MENTOR);
+
+    expect(requestsCountOf(screen)).toBe(3);
+    expect(actionOf(screen, 'requests')?.availability).toEqual({
+      kind: 'available',
+    });
+    expect(
+      callsOf(kit, 'listEnrollmentRequests').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
+  });
+
+  test('N — длина списка без потолка: заявок 12 — requestsCount 12', async () => {
+    const screen = await open(mentorWorld(12).kit(), MENTOR);
+
+    expect(requestsCountOf(screen)).toBe(12);
+  });
+
+  test('ментор, заявок нет: requestsCount нет, кнопка скрыта', async () => {
+    const screen = await open(mentorWorld(0).kit(), MENTOR);
+
+    expect(requestsCountOf(screen)).toBeUndefined();
+    expect(actionNames(screen)).not.toContain('requests');
+  });
+
+  test('админ (canManage true, canDecideRequests false): список не читается, поля и кнопки нет', async () => {
+    const kit = managed().withRequests(STREAM, many(2)).kit();
+
+    const screen = await open(kit, MENTOR);
+
+    expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
+    expect(requestsCountOf(screen)).toBeUndefined();
+    expect(actionNames(screen)).not.toContain('requests');
+  });
+
+  test.each([
+    ['зритель', false],
+    ['студент этого потока', true],
+  ])('%s: список не читается, кнопки нет', async (_, learner) => {
+    const world = new StreamsWorld()
+      .withStream(streamOf(1))
+      .withRequests(STREAM, many(2));
+    if (learner) world.withActive(VIEWER, STREAM);
+    const kit = world.kit();
+
+    const screen = await open(kit, VIEWER);
+
+    expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
+    expect(actionNames(screen)).not.toContain('requests');
+  });
+
+  test('отказ чтения списка у ментора: поля и кнопки нет, карточка открыта', async () => {
+    const kit = mentorWorld(3).kit();
+    kit.ucs.answer(
+      ListEnrollmentRequestsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({
+          rule: 'canDecideRequests',
+          denyMessage: 'Нет',
+        }),
+      ),
+    );
+
+    const screen = await open(kit, MENTOR);
+
+    expect(screen.view().status).toBe('ready');
+    expect(requestsCountOf(screen)).toBeUndefined();
+    expect(actionNames(screen)).not.toContain('requests');
+  });
+
+  test('«📨 Заявки» — переход на список заявок этого потока', async () => {
+    const screen = await open(mentorWorld(2).kit(), MENTOR);
+
+    expect(
+      await screen.act({ action: 'requests', revision: 1, trace }),
+    ).toEqual(movedTo('enrollmentRequests', { streamId: STREAM }));
   });
 });

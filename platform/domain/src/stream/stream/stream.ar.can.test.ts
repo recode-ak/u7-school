@@ -17,46 +17,58 @@ const matrix: ReadonlyArray<{
   canComplete: boolean;
   canArchive: boolean;
   isEnrolling: boolean;
+  /** Поток идёт: только `active` (набор не считается). */
+  isRunning: boolean;
   /** Тексты потока правятся, пока он не в архиве. */
   isDescriptionEditable: boolean;
-  /** Дата старта и кодовое слово правятся только в наборе. */
-  isEnrollmentEditable: boolean;
+  /** Дата старта правится только в наборе. */
+  isStartEditable: boolean;
+  /** Кодовое слово правится в наборе и в идущем потоке. */
+  isEnrollmentKeyEditable: boolean;
 }> = [
   {
     status: 'enrollment',
+    isRunning: false,
     canActivate: true,
     canComplete: false,
     canArchive: false,
     isEnrolling: true,
     isDescriptionEditable: true,
-    isEnrollmentEditable: true,
+    isStartEditable: true,
+    isEnrollmentKeyEditable: true,
   },
   {
     status: 'active',
+    isRunning: true,
     canActivate: false,
     canComplete: true,
     canArchive: false,
     isEnrolling: false,
     isDescriptionEditable: true,
-    isEnrollmentEditable: false,
+    isStartEditable: false,
+    isEnrollmentKeyEditable: true,
   },
   {
     status: 'completed',
+    isRunning: false,
     canActivate: false,
     canComplete: false,
     canArchive: true,
     isEnrolling: false,
     isDescriptionEditable: true,
-    isEnrollmentEditable: false,
+    isStartEditable: false,
+    isEnrollmentKeyEditable: false,
   },
   {
     status: 'archived',
+    isRunning: false,
     canActivate: false,
     canComplete: false,
     canArchive: false,
     isEnrolling: false,
     isDescriptionEditable: false,
-    isEnrollmentEditable: false,
+    isStartEditable: false,
+    isEnrollmentKeyEditable: false,
   },
 ];
 
@@ -72,6 +84,14 @@ describe('StreamAr.canComplete', () => {
   for (const row of matrix) {
     it(`статус ${row.status} → ${row.canComplete}`, () => {
       expect(restore(row.status).canComplete()).toBe(row.canComplete);
+    });
+  }
+});
+
+describe('StreamAr.isRunning', () => {
+  for (const row of matrix) {
+    it(`статус ${row.status} → ${row.isRunning}`, () => {
+      expect(restore(row.status).isRunning()).toBe(row.isRunning);
     });
   }
 });
@@ -102,11 +122,19 @@ describe('StreamAr.isDescriptionEditable', () => {
   }
 });
 
-describe('StreamAr.isEnrollmentEditable', () => {
+describe('StreamAr.isStartEditable', () => {
   for (const row of matrix) {
-    it(`статус ${row.status} → ${row.isEnrollmentEditable}`, () => {
-      expect(restore(row.status).isEnrollmentEditable()).toBe(
-        row.isEnrollmentEditable,
+    it(`статус ${row.status} → ${row.isStartEditable}`, () => {
+      expect(restore(row.status).isStartEditable()).toBe(row.isStartEditable);
+    });
+  }
+});
+
+describe('StreamAr.isEnrollmentKeyEditable', () => {
+  for (const row of matrix) {
+    it(`статус ${row.status} → ${row.isEnrollmentKeyEditable}`, () => {
+      expect(restore(row.status).isEnrollmentKeyEditable()).toBe(
+        row.isEnrollmentKeyEditable,
       );
     });
   }

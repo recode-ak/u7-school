@@ -7,6 +7,7 @@ import { GetMyReviewUc } from './review/uc/get-my-review.uc';
 import { ListMyReviewsUc } from './review/uc/list-my-reviews.uc';
 import { ListScopeFactsUc } from './review/uc/list-scope-facts.uc';
 import { ListScopeReviewsUc } from './review/uc/list-scope-reviews.uc';
+import { CloseLeftCampaignEr } from './review-campaign/er/close-left-campaign.er';
 import { CreateStudentCampaignEr } from './review-campaign/er/create-student-campaign.er';
 import type { ReviewCampaignRepo } from './review-campaign/review-campaign.repo';
 import { GetCampaignRecipientsUc } from './review-campaign/uc/get-campaign-recipients.uc';
@@ -40,6 +41,7 @@ export const peerReviewMap = {
   },
   reactions: {
     createStudentCampaign: CreateStudentCampaignEr,
+    closeLeftCampaign: CloseLeftCampaignEr,
     // gen:defs:reactions
   },
   jobs: {

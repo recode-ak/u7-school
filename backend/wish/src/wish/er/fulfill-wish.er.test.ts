@@ -82,6 +82,24 @@ function enrolled(): EnvelopeOf<typeof StudentEvents.enrolled> {
   };
 }
 
+/** Одобрение заявки в идущий поток (поздний вход): тот же `userId` и `moduleId`, что у `enrolled`. */
+function requestApproved(): EnvelopeOf<typeof StudentEvents.requestApproved> {
+  const payload = {
+    studentId: crypto.randomUUID(),
+    userId: USER,
+    streamId: crypto.randomUUID(),
+    moduleId: MODULE,
+  };
+  return {
+    ...StudentEvents.requestApproved.make(payload),
+    eventId: crypto.randomUUID(),
+    occurredAt: TEST_NOW,
+    aggregateId: payload.studentId,
+    cause: { kind: 'request', requestId: 'r-1' },
+    correlationId: 'c-1',
+  };
+}
+
 function wish(status: WishStatus, target: WishTargetVo): WishState {
   return {
     uuid: crypto.randomUUID(),
@@ -206,6 +224,23 @@ describe('FulfillWishEr — module-желания', () => {
       [c.uuid]: 'fulfilled',
       [m.uuid]: 'fulfilled',
     });
+  });
+});
+
+describe('FulfillWishEr — поздний вход: одобрение заявки', () => {
+  it('реагирует на stream.student.requestApproved из шины', async () => {
+    const w = courseWish('expressed');
+    seed(w);
+    courseAnswers([COURSE]);
+    const bus = new MemoryBus();
+    const er = makeEr();
+    const handled = trackHandling(er);
+    er.subscribe(bus);
+
+    bus.publish(requestApproved());
+    await handled();
+
+    expect(await statuses()).toEqual({ [w.uuid]: 'fulfilled' });
   });
 });
 

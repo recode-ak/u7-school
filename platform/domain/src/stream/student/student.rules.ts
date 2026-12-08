@@ -27,14 +27,32 @@ export type EnrollStudentCtx = {
   readonly prerequisite: ModulePrerequisite;
 };
 
-/** Поток в наборе: в обучающий, завершённый или архивный зачислять нельзя. */
-const streamEnrolling = DomainRuleDef.define({
-  name: 'streamEnrolling',
-  label: 'Поток в наборе',
-  description: 'Зачислить можно только в поток, который находится в наборе.',
+/**
+ * Поток открыт: в наборе (зачисление) или идёт (заявка); в завершённый и
+ * архивный записаться нельзя.
+ */
+const streamOpen = DomainRuleDef.define({
+  name: 'streamOpen',
+  label: 'Поток открыт',
+  description:
+    'Записаться можно в поток в наборе или идущий: в наборе — зачисление, в идущем — заявка ментору.',
   error: StudentErrors.ENROLLMENT_CLOSED,
   check: ({ stream }: Pick<EnrollStudentCtx, 'stream'>) =>
-    stream.isEnrolling() ? ok() : StudentErrors.ENROLLMENT_CLOSED.err(),
+    stream.isInProgress() ? ok() : StudentErrors.ENROLLMENT_CLOSED.err(),
+});
+
+/**
+ * Поток идёт — для возврата выбывшего: в наборе `active` ещё не бывает,
+ * завершённый и архивный не принимают никого.
+ */
+const streamRunning = DomainRuleDef.define({
+  name: 'streamRunning',
+  label: 'Поток идёт',
+  description:
+    'Вернуть выбывшего студента можно только в идущий поток: не в наборе, не в завершённый и не в архивный.',
+  error: StudentErrors.RETURN_CLOSED,
+  check: ({ stream }: Pick<EnrollStudentCtx, 'stream'>) =>
+    stream.isRunning() ? ok() : StudentErrors.RETURN_CLOSED.err(),
 });
 
 /** Ментор потока не записывается в него студентом. */
@@ -46,6 +64,75 @@ const notStreamMentor = DomainRuleDef.define({
   check: ({ stream, userId }: Pick<EnrollStudentCtx, 'stream' | 'userId'>) =>
     stream.isMentoredBy(userId)
       ? StudentErrors.MENTOR_CANNOT_ENROLL.err()
+      : ok(),
+});
+
+/**
+ * Выбывший из этого потока не записывается в него снова — ни в
+ * наборе, ни в идущем; возвращает ментор. Старые записи ухода без деталей
+ * тоже в счёт.
+ */
+const notLeftThisStream = DomainRuleDef.define({
+  name: 'notLeftThisStream',
+  label: 'Не выбывал из этого потока',
+  description:
+    'Записаться в поток нельзя, если пользователь из него уже выбыл: вернуть может только ментор.',
+  error: StudentErrors.LEFT_THIS_STREAM,
+  check: ({
+    stream,
+    userStudents,
+  }: Pick<EnrollStudentCtx, 'stream' | 'userStudents'>) =>
+    userStudents.some(
+      (student) =>
+        student.belongsToStream(stream.uuid) &&
+        student.outcomeCategory() === 'abandoned',
+    )
+      ? StudentErrors.LEFT_THIS_STREAM.err()
+      : ok(),
+});
+
+/**
+ * Выпускник этого потока (любой исход модуля) не записывается в него снова —
+ * ни в наборе, ни в идущем: повтор модуля — в другом потоке.
+ */
+const notFinishedThisStream = DomainRuleDef.define({
+  name: 'notFinishedThisStream',
+  label: 'Не проходил этот поток',
+  description:
+    'Записаться в поток нельзя, если пользователь его уже прошёл (любой исход модуля).',
+  error: StudentErrors.FINISHED_THIS_STREAM,
+  check: ({
+    stream,
+    userStudents,
+  }: Pick<EnrollStudentCtx, 'stream' | 'userStudents'>) =>
+    userStudents.some(
+      (student) =>
+        student.belongsToStream(stream.uuid) &&
+        student.outcomeCategory() === 'completed',
+    )
+      ? StudentErrors.FINISHED_THIS_STREAM.err()
+      : ok(),
+});
+
+/**
+ * В этот поток нет ждущей заявки пользователя. Отклонённая не мешает:
+ * повторная заявка — новая запись.
+ */
+const noPendingRequest = DomainRuleDef.define({
+  name: 'noPendingRequest',
+  label: 'Нет ждущей заявки в поток',
+  description:
+    'Повторно подать заявку в поток нельзя, пока ментор не решил по прежней.',
+  error: StudentErrors.REQUEST_PENDING,
+  check: ({
+    stream,
+    userStudents,
+  }: Pick<EnrollStudentCtx, 'stream' | 'userStudents'>) =>
+    userStudents.some(
+      (student) =>
+        student.belongsToStream(stream.uuid) && student.isRequested(),
+    )
+      ? StudentErrors.REQUEST_PENDING.err()
       : ok(),
 });
 
@@ -74,12 +161,16 @@ const attemptsAvailable = DomainRuleDef.define({
   },
 });
 
-/** У пользователя нет живой записи — в этом или любом другом потоке. */
+/**
+ * У пользователя нет живой записи — в этом или любом другом потоке. Общее для
+ * зачисления, одобрения заявки и возврата выбывшего; сама проверяемая запись в
+ * `userStudents` не входит.
+ */
 const notStudyingElsewhere = DomainRuleDef.define({
   name: 'notStudyingElsewhere',
   label: 'Нет живой записи студента',
   description:
-    'Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
+    'Зачислить, принять заявку или вернуть выбывшего можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
   error: StudentErrors.ALREADY_STUDYING,
   check: ({ userStudents }: Pick<EnrollStudentCtx, 'userStudents'>) =>
     new SchoolStudentDqs(userStudents).isStudent()
@@ -119,18 +210,27 @@ const streamHasSteps = DomainRuleDef.define({
 });
 
 /**
- * Правила зачисления: набор открыт (нового, в legacy не было) → не ментор
- * потока → попытки не исчерпаны → живая запись → допуск → шаги (хвост —
- * порядок legacy). Кодовое слово — не правило: оно сверяется последним в
- * `execute`, чтобы не тратиться у тех, кому записываться нельзя.
+ * Правила зачисления и заявки: поток открыт → не ментор потока → не выбывал
+ * из потока → не проходил поток → нет ждущей заявки → попытки не исчерпаны →
+ * живая запись → допуск → шаги. Окончательные факты о записях этого потока идут раньше
+ * временной блокировки. Кодовое слово — не правило: оно сверяется последним в
+ * `execute`, поэтому ни один отказ правила попытку не тратит. Одобрение
+ * заявки берёт отсюда «поток открыт», «живую запись» и «шаги»; возврат
+ * выбывшего — «поток идёт» → «живую запись» (факт о потоке раньше фактов о
+ * записях человека).
  */
 export const StudentRules = RulesDef.define({
   name: 'student',
   label: 'Правила студентов',
-  description: 'Допустимость зачисления студента на поток.',
+  description:
+    'Допустимость зачисления студента на поток, заявки в идущий поток, её одобрения и возврата выбывшего.',
   rules: {
-    streamEnrolling,
+    streamOpen,
+    streamRunning,
     notStreamMentor,
+    notLeftThisStream,
+    notFinishedThisStream,
+    noPendingRequest,
     attemptsAvailable,
     notStudyingElsewhere,
     prerequisitePassed,

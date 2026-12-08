@@ -15,7 +15,30 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
   ENROLLMENT_CLOSED: {
     kind: 'conflict',
     label: 'Набор на поток закрыт.',
-    description: 'Зачислить можно только в поток, который находится в наборе.',
+    description: 'Записаться можно в поток в наборе или идущий',
+  },
+  REQUEST_PENDING: {
+    kind: 'conflict',
+    label: 'Заявка уже подана — ментор ещё не решил',
+    description:
+      'В этот поток у пользователя уже есть заявка, по которой ментор не решил.',
+  },
+  LEFT_THIS_STREAM: {
+    kind: 'conflict',
+    label: 'Ты уже был в этом потоке — вернуться можно через ментора',
+    description:
+      'Пользователь выбыл из этого потока: повторно записаться в него нельзя, возвращает ментор.',
+  },
+  FINISHED_THIS_STREAM: {
+    kind: 'conflict',
+    label: 'Ты уже прошёл этот поток — записаться в него снова нельзя',
+    description:
+      'У пользователя есть запись этого потока с исходом модуля: повторно записаться в тот же поток нельзя.',
+  },
+  REQUEST_NOT_PENDING: {
+    kind: 'conflict',
+    label: 'Заявка уже рассмотрена',
+    description: 'Принять или отклонить можно только ждущую решения заявку.',
   },
   TOO_MANY_ATTEMPTS: {
     kind: 'conflict',
@@ -28,12 +51,12 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
   },
   ALREADY_STUDYING: {
     kind: 'conflict',
-    label: 'Вы уже проходите обучение в другом потоке',
+    label: 'Ты уже учишься в другом потоке',
     description: 'У пользователя уже есть живая запись студента.',
   },
   MENTOR_CANNOT_ENROLL: {
     kind: 'conflict',
-    label: 'Вы ведёте этот поток — записаться в него студентом нельзя',
+    label: 'Ты ведёшь этот поток — записаться в него студентом нельзя',
     description:
       'Ментор потока не записывается в него студентом: кампания отзывов получила бы субъекта, совпадающего с ментором.',
   },
@@ -125,6 +148,17 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
     kind: 'conflict',
     label: 'Нельзя снять студента с учёбы: он уже не учится.',
     description: 'Снять с учёбы можно только зачисленного или учащегося.',
+  },
+  NOT_ABANDONED: {
+    kind: 'conflict',
+    label: 'Нельзя вернуть студента: он не выбывал',
+    description: 'Вернуть в поток можно только выбывшего студента.',
+  },
+  RETURN_CLOSED: {
+    kind: 'conflict',
+    label: 'Вернуть студента можно, пока поток идёт',
+    description:
+      'Выбывшего возвращают только в идущий поток: в наборе, завершённом и архивном возврата нет.',
   },
   NOT_COMPLETABLE: {
     kind: 'conflict',

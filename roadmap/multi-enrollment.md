@@ -92,4 +92,4 @@ Spec п. 20 вводит ещё три проверки «нет живой за
 
 ## 7. Связанные документы
 
-[deferred-features.md](./deferred-features.md), [stream-late-enrollment.md](./stream-late-enrollment.md) (п. 20), [schools-system.md](./schools-system.md), [school.md](../platform/domain/docs/school.md) (основания членства), [stream.md](../platform/domain/docs/stream.md) (запись), D-40, D-82 (школа как масштаб) — [decisions.md](../docs/decisions.md).
+[deferred-features.md](./deferred-features.md), итог трека п. 20 — `conductor/archive/stream-late-enrollment_20261208/`, [schools-system.md](./schools-system.md), [school.md](../platform/domain/docs/school.md) (основания членства), [stream.md](../platform/domain/docs/stream.md) (запись), D-40, D-82 (школа как масштаб) — [decisions.md](../docs/decisions.md).

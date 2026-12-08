@@ -4,6 +4,7 @@ import {
 } from '@u7-scl/domain/course/contract';
 import {
   GetStreamLessonStepsUcDef,
+  OwnStudentDqs,
   type StreamAr,
   StreamErrors,
   StreamLessonStepsDqs,
@@ -47,7 +48,7 @@ export class GetStreamLessonStepsUc extends UseCaseFromDef<
     const records = await this.resolve.students.findByUser(
       this.subject(caller).uuid,
     );
-    const student = records.find((it) => it.belongsToStream(streamId));
+    const student = new OwnStudentDqs(records).inStream(streamId);
     return ok({ stream, student });
   }
 

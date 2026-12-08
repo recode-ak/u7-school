@@ -63,6 +63,15 @@ describe('GetActiveStudentUc', () => {
     expect(expectOk(await ask()).student?.uuid).toBe(LIVE);
   });
 
+  it.each(['requested', 'declined'] as const)(
+    'заявка (%s) — не живая запись: пустой ответ',
+    async (status) => {
+      env.seedStudents(studentState(status, { uuid: LIVE }));
+
+      expect(expectOk(await ask())).toEqual({});
+    },
+  );
+
   it('записей нет — пустой ответ, без ошибки', async () => {
     env.seedStudents();
     expect(expectOk(await ask())).toEqual({});

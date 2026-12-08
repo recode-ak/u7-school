@@ -182,3 +182,81 @@ describe('ReviewCampaignAr: роль автора и адресаты (ФР-3)',
     expect(ar().targetIdsFor(UUIDS.stranger)).toEqual([]);
   });
 });
+
+describe('ReviewCampaignAr.fateKind и isFor с видом судьбы', () => {
+  it.each([
+    ['completed_passed', 'completed'],
+    ['completed_not_passed', 'completed'],
+    ['dropped', 'left'],
+    ['never_started', 'left'],
+  ] as const)('исход %s → вид %s', (subjectOutcome, kind) => {
+    const campaign = ar({
+      participants: [],
+      payload: { subjectOutcome, mentorId: UUIDS.mentor },
+    });
+    expect(campaign.fateKind()).toBe(kind);
+  });
+
+  it('isFor: пара и вид совпали — true; другой вид — false', () => {
+    const campaign = ar(); // completed_passed
+    expect(campaign.isFor(UUIDS.scope, UUIDS.subject, 'completed')).toBe(true);
+    expect(campaign.isFor(UUIDS.scope, UUIDS.subject, 'left')).toBe(false);
+  });
+
+  it('isFor: другой скоуп или субъект — false при любом виде', () => {
+    const campaign = ar();
+    expect(campaign.isFor(UUIDS.stranger, UUIDS.subject, 'completed')).toBe(
+      false,
+    );
+    expect(campaign.isFor(UUIDS.scope, UUIDS.stranger, 'completed')).toBe(
+      false,
+    );
+  });
+});
+
+describe('ReviewCampaignAr.closeWindow — досрочное закрытие окна возвратом', () => {
+  const LEFT = {
+    participants: [],
+    payload: { subjectOutcome: 'dropped', mentorId: UUIDS.mentor },
+  } satisfies Partial<ReviewCampaignState>;
+  const RETURN_AT = T0 + 2 * DAY;
+
+  it('окно открыто — expiresAt = at, окно закрыто на at, daysLeft 0, версия +1', () => {
+    const campaign = ar(LEFT);
+    expectOk(campaign.closeWindow(RETURN_AT));
+
+    expect(campaign.expiresAt).toBe(RETURN_AT);
+    expect(campaign.isExpired(RETURN_AT)).toBe(true);
+    expect(campaign.daysLeft(RETURN_AT)).toBe(0);
+    expect(campaign.snapshot().version).toBe(1);
+  });
+
+  it('createdAt, участники, payload и ключ не меняются; события нет', () => {
+    const campaign = ar(LEFT);
+    expectOk(campaign.closeWindow(RETURN_AT));
+
+    expect(campaign.snapshot()).toEqual(
+      stored({
+        ...LEFT,
+        expiresAt: RETURN_AT,
+        updatedAt: RETURN_AT,
+        version: 1,
+      }),
+    );
+    expect(campaign.pullEvents()).toEqual([]);
+  });
+
+  it('ровно на границе (at = expiresAt) — окно уже закрыто, без изменений', () => {
+    const campaign = ar(LEFT);
+    expectOk(campaign.closeWindow(T7));
+    expect(campaign.snapshot()).toEqual(stored(LEFT));
+  });
+
+  it('повторное закрытие — без изменений (идемпотентность в Ar)', () => {
+    const campaign = ar(LEFT);
+    expectOk(campaign.closeWindow(RETURN_AT));
+    const after = campaign.snapshot();
+    expectOk(campaign.closeWindow(RETURN_AT + DAY));
+    expect(campaign.snapshot()).toEqual(after);
+  });
+});

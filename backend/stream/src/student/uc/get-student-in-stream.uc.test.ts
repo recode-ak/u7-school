@@ -5,6 +5,7 @@ import { expectOk } from 'dmg-core/testing';
 import type { StreamUser } from '../../stream.module';
 import { GetStudentInStreamUc } from './get-student-in-stream.uc';
 import {
+  DAY,
   makeEnv,
   owner,
   REQ,
@@ -12,6 +13,7 @@ import {
   STUDENT,
   stranger,
   studentState,
+  T0,
 } from './student-uc.fixture';
 
 // Своя запись в потоке — для карточки (`canChooseNext`) и экрана «Что дальше?».
@@ -48,6 +50,25 @@ describe('GetStudentInStreamUc', () => {
       passed: true,
       outcome: { category: 'completed' },
       completionDetails: { nextPreference: 'wants_repeat' },
+    });
+  });
+
+  it('самая новая запись потока — заявка: её видит экран записи, старая отклонённая не заслоняет', async () => {
+    env.seedStudents(
+      studentState('declined', {
+        uuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+        enrolledAt: T0,
+      }),
+      studentState('requested', { enrolledAt: T0 + DAY }),
+    );
+
+    const res = expectOk(await ask());
+
+    expect(res.student).toMatchObject({
+      uuid: STUDENT,
+      status: 'requested',
+      outcome: { category: 'requested', signs: [] },
+      inProgress: false,
     });
   });
 

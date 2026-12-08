@@ -141,14 +141,26 @@ export const MODULE_OUTCOMES = [
 export type ModuleOutcome = (typeof MODULE_OUTCOMES)[number];
 
 /**
- * Статусы записи студента — единственный перечень (остальные места
- * выводятся из него): зачислен, учится, ушёл и исходы модуля.
+ * Статусы участника потока: зачислен, учится, ушёл и исходы модуля. Их видят
+ * состав потока и его потребители; заявки в составе нет.
  */
-export const STUDENT_STATUSES = [
+export const MEMBER_STATUSES = [
   'enrolled',
   'active',
   'abandoned',
   ...MODULE_OUTCOMES,
+] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+/**
+ * Статусы записи студента — единственный перечень (остальные места
+ * выводятся из него): статусы участника плюс заявка в идущий поток и
+ * отклонённая заявка.
+ */
+export const STUDENT_STATUSES = [
+  ...MEMBER_STATUSES,
+  'requested',
+  'declined',
 ] as const;
 export type StudentStatus = (typeof STUDENT_STATUSES)[number];
 
@@ -160,10 +172,17 @@ export const StudentState = v.object({
   ...BaseEntityFields,
   streamId: F.uuid('потока'),
   userId: F.uuid('пользователя'),
+  // У заявки — момент подачи: на него опирается «самая новая запись потока».
   enrolledAt: F.timestamp('зачисления'),
+  activeSince: v.optional(
+    F.timestamp('начала учёбы после одобрения заявки или возврата'),
+  ),
   status: F.picklist(
     STUDENT_STATUSES,
-    'Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден)',
+    'Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка',
+  ),
+  declineReason: v.optional(
+    F.string('Причина отклонения заявки: ставит ментор потока при отказе'),
   ),
   abandonDetails: v.optional(AbandonDetailsVo),
   completionDetails: v.optional(CompletionDetailsVo),

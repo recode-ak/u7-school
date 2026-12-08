@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { type BotPerson, BotWorld } from '../helpers/bot-world';
 import { dropStudent } from '../helpers/student-fate';
+import { waitUntil } from '../helpers/wait-until';
 
 // Хаб «🎓 Моя учёба» на беседе (мир `core-education`, люди и записи — его
 // `students`): кнопка меню есть у каждого, у кого есть запись любого статуса
@@ -95,16 +96,28 @@ describe('E2E: хаб «Моя учёба» (беседа)', () => {
       studentId: ANDREY_ACTIVE_RECORD,
     });
     const andrey = world.person(ANDREY_TG);
+    // Уход открывает окно «ушёл» (Ф4, О-1): приглашение асинхронно — ждём его,
+    // чтобы ответ на /start был последним сообщением.
+    await waitUntil(() =>
+      andrey
+        .lines()
+        .some((line) =>
+          line.text.includes(`Отзывы по потоку «${ACTIVE_TITLE}»`),
+        ),
+    );
     await andrey.say('/start');
     expect(labelsOfLast(andrey)).toContain(STUDY);
 
     await andrey.press(STUDY);
 
     expect(andrey.last().text).toContain('Выбери поток, чтобы открыть:');
-    expect(labelsOfLast(andrey).slice(0, 2)).toEqual([
-      `🚪 ${ACTIVE_TITLE} · Ушёл`,
-      `🚪 ${DONE_TITLE} · Ушёл`,
-    ]);
+    // Над списком — дверь в открытое окно «ушёл».
+    expect(labelsOfLast(andrey)[0]).toBe('✍️ Написать отзывы');
+    expect(
+      labelsOfLast(andrey)
+        .filter((label) => label.startsWith('🚪'))
+        .slice(0, 2),
+    ).toEqual([`🚪 ${ACTIVE_TITLE} · Ушёл`, `🚪 ${DONE_TITLE} · Ушёл`]);
 
     await andrey.press(`🚪 ${ACTIVE_TITLE} · Ушёл`);
 

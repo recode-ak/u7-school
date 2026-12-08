@@ -6,6 +6,13 @@ import { StreamNextScreenDef } from './choose-next/stream-next.screen';
 import { StreamNextChosenScreenDef } from './choose-next/stream-next-chosen.screen';
 import { StudyOutcomeNotificationDef } from './choose-next/study-outcome.notification';
 import { StudyOutcomeChangedNotificationDef } from './choose-next/study-outcome-changed.notification';
+import { DecideEnrollmentRequestStoryDef } from './decide-enrollment-request/decide-enrollment-request.story';
+import { EnrollmentApprovedNotificationDef } from './decide-enrollment-request/enrollment-approved.notification';
+import { EnrollmentDeclinedNotificationDef } from './decide-enrollment-request/enrollment-declined.notification';
+import { EnrollmentRequestScreenDef } from './decide-enrollment-request/enrollment-request.screen';
+import { EnrollmentRequestedNotificationDef } from './decide-enrollment-request/enrollment-requested.notification';
+import { EnrollmentRequestsScreenDef } from './decide-enrollment-request/enrollment-requests.screen';
+import { StudentEnrolledNotificationDef } from './decide-enrollment-request/student-enrolled.notification';
 import { DecideGroupJoinStoryDef } from './decide-group-join/decide-group-join.story';
 import { GroupRequestScreenDef } from './decide-group-join/group-request.screen';
 import { EnrollInStreamStoryDef } from './enroll-in-stream/enroll-in-stream.story';
@@ -26,6 +33,7 @@ import { TopicRemovalSoonNotificationDef } from './manage-stream/topic-removal-s
 import { NewStreamStoryDef } from './new-stream/new-stream.story';
 import { StreamCreateScreenDef } from './new-stream/stream-create.screen';
 import { StreamModulePickScreenDef } from './new-stream/stream-module-pick.screen';
+import { StudentReinstatedNotificationDef } from './reinstate-student/student-reinstated.notification';
 import { AlumniReviewScreenDef } from './review-alumni/alumni-review.screen';
 import { AlumniReviewDueNotificationDef } from './review-alumni/alumni-review-due.notification';
 import { ReviewAlumniStoryDef } from './review-alumni/review-alumni.story';
@@ -49,7 +57,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
   name: 'streams',
   label: 'Потоки',
   description:
-    'Потоки школы по статусам, карточка потока с записью и менторскими действиями, детали потока.',
+    'Потоки школы по статусам, карточка потока с записью и менторскими действиями, детали потока, заявки в идущий поток.',
   screens: [
     StreamCatalogScreenDef,
     StreamCardScreenDef,
@@ -68,6 +76,8 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StreamNextChosenScreenDef,
     StreamStudentsScreenDef,
     StreamCompareScreenDef,
+    EnrollmentRequestScreenDef,
+    EnrollmentRequestsScreenDef,
     // gen:screens
   ],
   stories: [
@@ -81,6 +91,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     ReviewOutsidersStoryDef,
     ReviewAlumniStoryDef,
     ViewStreamStudentsStoryDef,
+    DecideEnrollmentRequestStoryDef,
     // gen:stories
   ],
   notifications: [
@@ -100,6 +111,11 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     StudyOutcomeNotificationDef,
     AlumniReviewDueNotificationDef,
     StudyOutcomeChangedNotificationDef,
+    StudentEnrolledNotificationDef,
+    EnrollmentRequestedNotificationDef,
+    EnrollmentApprovedNotificationDef,
+    EnrollmentDeclinedNotificationDef,
+    StudentReinstatedNotificationDef,
     // gen:notifications
   ],
 });

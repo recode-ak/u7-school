@@ -512,12 +512,46 @@ describe('StreamAr.edit — момент смены слова (enrollmentKeyCha
     expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
   });
 
-  it('отказ правки (слово после старта) момент не ставит', () => {
+  it('active: смена слова ставит момент правки', () => {
+    const ar = restore('active', {
+      enrollmentKey: 'старое',
+      enrollmentKeyChangedAt: T0,
+    });
+
+    expectOk(ar.edit({ enrollmentKey: 'новое' }, T1));
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
+  });
+
+  it('active: снятие слова ставит момент правки', () => {
     const ar = restore('active', { enrollmentKey: 'слово' });
+
+    expectOk(ar.edit({ enrollmentKey: null }, T1));
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T1);
+  });
+
+  it('active: то же слово момент не трогает', () => {
+    const ar = restore('active', {
+      enrollmentKey: 'слово',
+      enrollmentKeyChangedAt: T0,
+    });
+
+    expectOk(ar.edit({ enrollmentKey: 'слово' }, T1));
+
+    expect(ar.enrollmentKeyChangedAt()).toBe(T0);
+  });
+
+  it('completed: отказ по слову момент не ставит', () => {
+    const ar = restore('completed', { enrollmentKey: 'слово' });
 
     expectErr(
       ar.edit({ enrollmentKey: 'новое' }, T1),
-      'STREAM_ENROLLMENT_FIELDS_LOCKED',
+      'STREAM_ENROLLMENT_KEY_CLOSED',
+    );
+    expectErr(
+      ar.edit({ enrollmentKey: null }, T1),
+      'STREAM_ENROLLMENT_KEY_CLOSED',
     );
 
     expect(ar.enrollmentKeyChangedAt()).toBeUndefined();
@@ -568,9 +602,8 @@ describe('StreamAr.acceptsEnrollmentKey', () => {
 
 describe('StreamAr.edit — инвариант «статус × поле»', () => {
   const NEW_START = Date.UTC(2099, 0, 1);
-  /** Изменённое поле набора: оно закрыто после старта. */
-  const ENROLLMENT_FIELDS = [
-    ['дата старта', { startDate: NEW_START }],
+  const DATE = ['дата старта', { startDate: NEW_START }] as const;
+  const KEY_FIELDS = [
     ['кодовое слово', { enrollmentKey: 'новое-слово' }],
     ['очистка слова', { enrollmentKey: null }],
   ] as const;
@@ -582,6 +615,7 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
     ['место', { venue: 'ул. Щукина, 5' }],
   ] as const;
 
+  /** Общее для идущих статусов: тексты, прежние значения, замок даты. */
   describe.each(['active', 'completed'] as const)('статус %s', (status) => {
     const withKey = () => restore(status, { enrollmentKey: 'слово' });
 
@@ -592,22 +626,17 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
       expect(ar.snapshot()).toMatchObject({ ...change, version: 1 });
     });
 
-    it.each(ENROLLMENT_FIELDS)(
-      '%s — STREAM_ENROLLMENT_FIELDS_LOCKED (conflict), состояние не меняется',
-      (_, change) => {
-        const ar = withKey();
+    it('дата старта — STREAM_ENROLLMENT_FIELDS_LOCKED (conflict), состояние не меняется', () => {
+      const ar = withKey();
 
-        const error = expectErr(
-          ar.edit(change, T1),
-          'STREAM_ENROLLMENT_FIELDS_LOCKED',
-        );
+      const error = expectErr(
+        ar.edit({ startDate: NEW_START }, T1),
+        'STREAM_ENROLLMENT_FIELDS_LOCKED',
+      );
 
-        expect(error.kind).toBe('conflict');
-        expect(ar.snapshot()).toEqual(
-          stored(status, { enrollmentKey: 'слово' }),
-        );
-      },
-    );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status, { enrollmentKey: 'слово' }));
+    });
 
     it('те же дата и слово (форма шлёт всё) — не изменённое поле, отказа нет', () => {
       const ar = withKey();
@@ -647,6 +676,81 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
     });
   });
 
+  describe('статус active — слово правится, дата заперта', () => {
+    it('смена слова — changed, слово новое', () => {
+      const ar = restore('active', { enrollmentKey: 'слово' });
+
+      expect(expectOk(ar.edit({ enrollmentKey: 'новое-слово' }, T1))).toBe(
+        'changed',
+      );
+      expect(ar.snapshot()).toMatchObject({
+        enrollmentKey: 'новое-слово',
+        version: 1,
+      });
+    });
+
+    it('очистка слова — changed, ключа нет в snapshot', () => {
+      const ar = restore('active', { enrollmentKey: 'слово' });
+
+      expect(expectOk(ar.edit({ enrollmentKey: null }, T1))).toBe('changed');
+      expect('enrollmentKey' in ar.snapshot()).toBe(false);
+    });
+
+    it('текст вместе со сменой слова — оба записаны', () => {
+      const ar = restore('active', { enrollmentKey: 'слово' });
+
+      expectOk(ar.edit({ title: 'Другое', enrollmentKey: 'новое' }, T1));
+
+      expect(ar.snapshot()).toMatchObject({
+        title: 'Другое',
+        enrollmentKey: 'новое',
+      });
+    });
+
+    it('слово вместе с новой датой — отказ по дате целиком, слово не записано', () => {
+      const ar = restore('active', { enrollmentKey: 'слово' });
+
+      expectErr(
+        ar.edit({ enrollmentKey: 'новое', startDate: NEW_START }, T1),
+        'STREAM_ENROLLMENT_FIELDS_LOCKED',
+      );
+
+      expect(ar.snapshot()).toEqual(
+        stored('active', { enrollmentKey: 'слово' }),
+      );
+    });
+  });
+
+  describe('статус completed — слово закрыто', () => {
+    it.each(KEY_FIELDS)(
+      '%s — STREAM_ENROLLMENT_KEY_CLOSED (conflict), состояние не меняется',
+      (_, change) => {
+        const ar = restore('completed', { enrollmentKey: 'слово' });
+
+        const error = expectErr(
+          ar.edit(change, T1),
+          'STREAM_ENROLLMENT_KEY_CLOSED',
+        );
+
+        expect(error.kind).toBe('conflict');
+        expect(ar.snapshot()).toEqual(
+          stored('completed', { enrollmentKey: 'слово' }),
+        );
+      },
+    );
+
+    it('текст вместе со сменой слова — отказ целиком, текст не записан', () => {
+      const ar = restore('completed', { enrollmentKey: 'слово' });
+
+      expectErr(
+        ar.edit({ title: 'Другое', enrollmentKey: 'новое' }, T1),
+        'STREAM_ENROLLMENT_KEY_CLOSED',
+      );
+
+      expect(ar.snapshot().title).toBe('Поток JS-1');
+    });
+  });
+
   it('место: null после старта убирает ключ — место переехало в «не указано»', () => {
     const ar = restore('active', { venue: 'ул. Щукина, 5' });
 
@@ -664,7 +768,7 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
       );
     });
 
-    it.each([...TEXT_FIELDS, ...ENROLLMENT_FIELDS])(
+    it.each([...TEXT_FIELDS, DATE, ...KEY_FIELDS])(
       '%s — STREAM_ARCHIVED_READONLY (conflict), состояние не меняется',
       (_, change) => {
         const ar = restore('archived', { enrollmentKey: 'слово' });
@@ -680,6 +784,15 @@ describe('StreamAr.edit — инвариант «статус × поле»', ()
         );
       },
     );
+
+    it('прежнее слово — тоже ARCHIVED_READONLY (решение 4)', () => {
+      const ar = restore('archived', { enrollmentKey: 'слово' });
+
+      expectErr(
+        ar.edit({ enrollmentKey: 'слово' }, T1),
+        'STREAM_ARCHIVED_READONLY',
+      );
+    });
   });
 });
 

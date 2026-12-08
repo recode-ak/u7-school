@@ -1,4 +1,4 @@
-import type { StudentStatus } from '../student/student.state';
+import type { MemberStatus, StudentStatus } from '../student/student.state';
 
 /**
  * Факт о студенте потока для домена потока: чужой агрегат (студент)
@@ -16,6 +16,11 @@ export type StreamStudentFact = {
   readonly inProgress: boolean;
   /** Студент ещё не приступал к шагам. */
   readonly neverStarted: boolean;
+};
+
+/** Факт об участнике потока: запись без заявки и отклонённой заявки. */
+export type StreamMemberFact = Omit<StreamStudentFact, 'status'> & {
+  readonly status: MemberStatus;
 };
 
 /**

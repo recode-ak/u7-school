@@ -19,6 +19,38 @@ export const StudentEvents = EventDef.define('stream.student', {
       moduleId: F.uuid('модуля потока'),
     }),
   },
+  requested: {
+    label: 'Подана заявка в идущий поток',
+    description:
+      'Пользователь вошёл в уже идущий поток: создана запись-заявка, решение за ментором потока. Потребитель — уведомление ментору.',
+    payload: v.object({
+      studentId: F.uuid('записи-заявки'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+    }),
+  },
+  requestApproved: {
+    label: 'Заявка в идущий поток принята',
+    description:
+      'Ментор потока принял заявку: запись учится с первого шага снимка потока. Событие enrolled при этом не публикуется. Потребитель — реализация желаний по модулю.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      moduleId: F.uuid('модуля потока'),
+    }),
+  },
+  requestDeclined: {
+    label: 'Заявка в идущий поток отклонена',
+    description:
+      'Ментор потока отклонил заявку с причиной: запись закрыта, повторная заявка — новой записью. Потребитель — уведомление заявителю с причиной.',
+    payload: v.object({
+      studentId: F.uuid('записи-заявки'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      reason: F.string('Причина отказа'),
+    }),
+  },
   completed: {
     label: 'Студент завершил модуль потока',
     description:
@@ -82,6 +114,16 @@ export const StudentEvents = EventDef.define('stream.student', {
         ['voluntary', 'inactivity', 'by_mentor'],
         'причины ухода',
       ),
+    }),
+  },
+  reinstated: {
+    label: 'Студент возвращён в поток',
+    description:
+      'Ментор потока вернул выбывшего студента в идущий поток: запись снова учится с прежними шагами, причина ухода снята, бездействие считается от возврата.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
     }),
   },
   inactivityWarning: {

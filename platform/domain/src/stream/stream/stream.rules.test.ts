@@ -4,7 +4,8 @@ import { StreamRules } from './stream.rules';
 import type { StreamStudentFact } from './stream.types';
 
 // Перенос `stream-ds.test.ts` (`StreamDs.completeStream`): пока у
-// кого-то нетерминальный статус (active/enrolled), завершить поток нельзя.
+// кого-то нетерминальный статус (active/enrolled) или ждущая заявка
+// (requested), завершить поток нельзя; отклонённая заявка не мешает.
 // «Завершён ли студент» отвечает студент: в факте это `settled`.
 
 const U1 = '11111111-1111-4111-8111-111111111111';
@@ -81,6 +82,23 @@ describe('StreamRules.studentsSettled', () => {
         { userId: U3, status: 'active' },
       ],
     });
+  });
+
+  it('ждущая заявка блокирует: STREAM_STUDENTS_IN_PROGRESS с { userId, status: requested }', () => {
+    const error = expectErr(
+      studentsSettled.check({
+        students: [fact(U1, 'advanced', true), fact(U2, 'requested', false)],
+      }),
+      'STREAM_STUDENTS_IN_PROGRESS',
+    );
+    expect(error.kind).toBe('conflict');
+    expect(error.payload).toEqual({
+      pending: [{ userId: U2, status: 'requested' }],
+    });
+  });
+
+  it('отклонённая заявка не блокирует', () => {
+    expectOk(studentsSettled.check({ students: [fact(U1, 'declined', true)] }));
   });
 
   it('решает признак settled, а не название статуса', () => {

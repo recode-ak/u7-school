@@ -59,6 +59,7 @@ export class GetStreamUc extends UseCaseFromDef<
       subject,
       context,
     );
+    const isMentor = subject !== undefined && stream.isMentoredBy(subject.uuid);
     const view = stream.view();
     const topicRemovalDay = this.removalDay(stream);
     return ok({
@@ -69,10 +70,13 @@ export class GetStreamUc extends UseCaseFromDef<
       canManage,
       canActivate: canManage && stream.canActivate(),
       canComplete: canManage && stream.canComplete(),
+      canDecideRequests: isMentor,
+      canReinstate: isMentor && stream.isRunning(),
       canArchive: canManage && stream.canArchive(),
       canEditDescription: canEdit && stream.isDescriptionEditable(),
-      canEditEnrollment: canEdit && stream.isEnrollmentEditable(),
+      canEditEnrollment: canEdit && stream.isEnrollmentKeyEditable(),
       isEnrolling: stream.isEnrolling(),
+      acceptsEntry: stream.isInProgress(),
     });
   }
 

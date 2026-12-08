@@ -54,9 +54,11 @@ import { InactivitySweepJobDef } from './student/job/inactivity-sweep.job';
 import { SessionSweepJobDef } from './student/job/session-sweep.job';
 import { StudentArDef } from './student/student.ar';
 import { AcceptGroupLeaveUcDef } from './student/uc/accept-group-leave.uc';
+import { ApproveEnrollmentRequestUcDef } from './student/uc/approve-enrollment-request.uc';
 import { CompleteStepUcDef } from './student/uc/complete-step.uc';
 import { CompleteStudentUcDef } from './student/uc/complete-student.uc';
 import { ContinueSessionUcDef } from './student/uc/continue-session.uc';
+import { DeclineEnrollmentRequestUcDef } from './student/uc/decline-enrollment-request.uc';
 import { DismissAlumniUcDef } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUcDef } from './student/uc/drop-student.uc';
 import { EndSessionUcDef } from './student/uc/end-session.uc';
@@ -69,15 +71,17 @@ import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.u
 import { GetStudentProgressUcDef } from './student/uc/get-student-progress.uc';
 import { KeepAlumniUcDef } from './student/uc/keep-alumni.uc';
 import { ListAlumniReviewUcDef } from './student/uc/list-alumni-review.uc';
+import { ListEnrollmentRequestsUcDef } from './student/uc/list-enrollment-requests.uc';
 import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+import { ReinstateStudentUcDef } from './student/uc/reinstate-student.uc';
 import { ReturnSessionUcDef } from './student/uc/return-session.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 import { StartSessionUcDef } from './student/uc/start-session.uc';
 
 /**
- * Модуль потоков: поток (23 UC, две реакции темы), студент (25 UC, Jobs
+ * Модуль потоков: поток (23 UC, две реакции темы), студент (29 UC, Jobs
  * бездействия и занятий), участник группы студентов (13 UC), круг пересмотра
  * выпускников (Job пересмотра), попытки ввода кодового слова, нумератор
  * потоков школы (UC номера следующего потока) и Job удаления тем по сроку.
@@ -121,10 +125,14 @@ export const StreamModuleDef = ModuleDef.define({
     ListTopicWarningRecipientsUcDef,
     ListAbandonmentRecipientsUcDef,
     EnrollStudentUcDef,
+    ApproveEnrollmentRequestUcDef,
+    DeclineEnrollmentRequestUcDef,
+    ListEnrollmentRequestsUcDef,
     CompleteStepUcDef,
     CompleteStudentUcDef,
     DropStudentUcDef,
     MarkAbandonedUcDef,
+    ReinstateStudentUcDef,
     GetStudentByUserUcDef,
     GetStudentProgressUcDef,
     GetStudentHistoryUcDef,

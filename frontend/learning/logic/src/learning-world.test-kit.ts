@@ -150,10 +150,13 @@ export const streamOf = (
   canManage: false,
   canActivate: false,
   canComplete: false,
+  canReinstate: false,
+  canDecideRequests: false,
   canArchive: false,
   canEditDescription: false,
   canEditEnrollment: false,
   isEnrolling: true,
+  acceptsEntry: true,
   createdAt: T0,
   updatedAt: T0,
   version: 1,
@@ -524,7 +527,9 @@ const ownStudent = (seed: OwnSeed) => {
         ? ('in_progress' as const)
         : status === 'abandoned'
           ? ('abandoned' as const)
-          : ('completed' as const),
+          : status === 'requested' || status === 'declined'
+            ? status
+            : ('completed' as const),
       signs: [],
     },
     inProgress: live,

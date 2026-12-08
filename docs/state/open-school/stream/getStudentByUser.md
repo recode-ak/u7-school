@@ -36,7 +36,9 @@
 | `streamId` | string (uuid) | да | Идентификатор потока |
 | `userId` | string (uuid) | да | Идентификатор пользователя |
 | `enrolledAt` | integer | да | Время зачисления |
-| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" | да | Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден) |
+| `activeSince` | integer | нет | Время начала учёбы после одобрения заявки или возврата |
+| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
+| `declineReason` | string | нет | Причина отклонения заявки: ставит ментор потока при отказе |
 | `abandonDetails` | object (поля — в Def) | нет | Детали ухода студента |
 | `completionDetails` | object (поля — в Def) | нет | Детали завершения модуля потока |
 | `completedAt` | integer | нет | Время завершения модуля |

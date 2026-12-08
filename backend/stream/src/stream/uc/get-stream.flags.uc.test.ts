@@ -21,7 +21,7 @@ import {
 // canActivate/canComplete/canArchive = право управления И переход допустим по
 // Def; isEnrolling — «поток в наборе» (не зависит от права управления).
 // canEditDescription = право правки (ментор потока, организатор,
-// админ) И поток не в архиве; canEditEnrollment — право правки И поток в наборе.
+// админ) И поток не в архиве; canEditEnrollment — право правки И слово правится (набор или идёт).
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
@@ -75,11 +75,115 @@ describe('GetStreamUc — признаки для UI', () => {
   });
 });
 
+describe('GetStreamUc — acceptsEntry: вход по записи или заявке', () => {
+  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
+  const ROWS: ReadonlyArray<readonly [Status, boolean, boolean]> = [
+    ['enrollment', true, true],
+    ['active', true, false],
+    ['completed', false, false],
+    ['archived', false, false],
+  ];
+
+  it.each(ROWS)(
+    'статус %s: acceptsEntry=%s, isEnrolling=%s (isEnrolling не меняется)',
+    async (status, acceptsEntry, isEnrolling) => {
+      env.streams.seed(state(status));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, student, REQ),
+      );
+
+      expect(view).toMatchObject({ acceptsEntry, isEnrolling });
+    },
+  );
+
+  it('признак от Ar, не от права: ментор и студент видят одно и то же в идущем потоке', async () => {
+    env.streams.seed(state('active'));
+
+    const asMentor = expectOk(
+      await uc().handle({ streamId: STREAM }, mentor, REQ),
+    );
+    const asStudent = expectOk(
+      await uc().handle({ streamId: STREAM }, student, REQ),
+    );
+
+    expect(asMentor.acceptsEntry).toBe(true);
+    expect(asStudent.acceptsEntry).toBe(true);
+  });
+});
+
+describe('GetStreamUc — canDecideRequests и canReinstate: только ментор потока', () => {
+  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
+
+  it('ментор потока в идущем потоке: оба true', async () => {
+    env.streams.seed(state('active'));
+
+    const view = expectOk(await uc().handle({ streamId: STREAM }, mentor, REQ));
+
+    expect(view).toMatchObject({
+      canDecideRequests: true,
+      canReinstate: true,
+    });
+  });
+
+  it('админ, не ментор: оба false, canManage остаётся true', async () => {
+    env.streams.seed(state('active'));
+
+    const view = expectOk(await uc().handle({ streamId: STREAM }, admin, REQ));
+
+    expect(view).toMatchObject({
+      canManage: true,
+      canDecideRequests: false,
+      canReinstate: false,
+    });
+  });
+
+  it.each([
+    ['студент', student],
+    ['гость', anonymous],
+    ['чужой ментор', otherMentor],
+    ['организатор школы', organizer],
+  ] as const)('%s в идущем потоке: оба false', async (_, caller) => {
+    env.streams.seed(state('active'));
+
+    const view = expectOk(await uc().handle({ streamId: STREAM }, caller, REQ));
+
+    expect(view).toMatchObject({
+      canDecideRequests: false,
+      canReinstate: false,
+    });
+  });
+
+  it.each<Status>(['enrollment', 'completed', 'archived'])(
+    'ментор, поток %s (не идёт): canReinstate false, canDecideRequests true',
+    async (status) => {
+      env.streams.seed(state(status));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, mentor, REQ),
+      );
+
+      expect(view).toMatchObject({
+        canDecideRequests: true,
+        canReinstate: false,
+      });
+    },
+  );
+
+  it('признак «идёт» — от Ar, не от acceptsEntry: в наборе вход открыт, а вернуть нельзя', async () => {
+    env.streams.seed(state('enrollment'));
+
+    const view = expectOk(await uc().handle({ streamId: STREAM }, mentor, REQ));
+
+    expect(view).toMatchObject({ acceptsEntry: true, canReinstate: false });
+  });
+});
+
 describe('GetStreamUc — признаки правки', () => {
   type Status = 'enrollment' | 'active' | 'completed' | 'archived';
   const STATUSES: ReadonlyArray<readonly [Status, boolean, boolean]> = [
     ['enrollment', true, true],
-    ['active', true, false],
+    ['active', true, true],
     ['completed', true, false],
     ['archived', false, false],
   ];

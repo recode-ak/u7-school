@@ -4,18 +4,18 @@ import { StreamCardScreenDef } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import type { Address, ReadPort } from 'dmg-ui';
 import type {
-  LeftStudentData,
-  LeftStudentPayload,
-  LeftStudentReads,
-} from './left-student-card.types';
+  StreamStudentData,
+  StreamStudentPayload,
+  StreamStudentReads,
+} from './stream-student-card.types';
 
 /**
- * Общая часть уведомлений об уходе студента: название потока и имя ушедшего
- * читаются от имени получателя (`getStream` по `streamId`, `getUsersByIds` по
- * `userId` события). Профиля нет — данных без имени: представление пишет
+ * Общая часть уведомлений о студенте потока (уход, запись, заявка): название
+ * потока и имя студента читаются от имени получателя (`getStream` по
+ * `streamId`, `getUsersByIds` по `userId` события). Профиля нет — данных без имени: представление пишет
  * «Студент». Ссылка — карточка потока из payload.
  */
-export class LeftStudentCard {
+export class StreamStudentCard {
   private constructor() {}
 
   /**
@@ -23,9 +23,9 @@ export class LeftStudentCard {
    * будет.
    */
   static async data(
-    read: ReadPort<LeftStudentReads>,
-    payload: LeftStudentPayload,
-  ): Promise<Result<LeftStudentData, DomainError>> {
+    read: ReadPort<StreamStudentReads>,
+    payload: StreamStudentPayload,
+  ): Promise<Result<StreamStudentData, DomainError>> {
     const stream = await read(GetStreamUcDef, {
       streamId: payload.streamId,
     });
@@ -44,7 +44,7 @@ export class LeftStudentCard {
   }
 
   /** Ссылка уведомления — карточка потока из payload события. */
-  static links(payload: LeftStudentPayload): readonly Address[] {
+  static links(payload: StreamStudentPayload): readonly Address[] {
     return [StreamCardScreenDef.at({ streamId: payload.streamId })];
   }
 }

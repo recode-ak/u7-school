@@ -15,10 +15,14 @@ import {
 
 const STUDENT_UC = [
   'enrollStudent',
+  'approveEnrollmentRequest',
+  'declineEnrollmentRequest',
+  'listEnrollmentRequests',
   'completeStep',
   'completeStudent',
   'dropStudent',
   'markAbandoned',
+  'reinstateStudent',
   'getStudentByUser',
   'getStudentProgress',
   'getStudentHistory',
@@ -135,6 +139,31 @@ describe('StreamModuleDef — состав', () => {
     expect(GetStudentHistoryUcDef).toMatchObject({
       type: 'query',
       callers: ['user', 'guest'],
+      visible: true,
+    });
+  });
+
+  it('решение по заявке: approve и decline — команды пользователя, запрос заявок — чтение; все три видны UI (UI-11) — их вызывают экран заявки и действие уведомления', () => {
+    expect(contract.ApproveEnrollmentRequestUcDef).toMatchObject({
+      type: 'command',
+      callers: ['user'],
+      visible: true,
+    });
+    expect(contract.DeclineEnrollmentRequestUcDef).toMatchObject({
+      type: 'command',
+      callers: ['user'],
+      visible: true,
+    });
+    expect(contract.ListEnrollmentRequestsUcDef).toMatchObject({
+      type: 'query',
+      visible: true,
+    });
+  });
+
+  it('возврат выбывшего: команда пользователя, видна UI (UI-11) — её вызывает кнопка «Вернуть в поток» на «Студентах потока»', () => {
+    expect(contract.ReinstateStudentUcDef).toMatchObject({
+      type: 'command',
+      callers: ['user'],
       visible: true,
     });
   });

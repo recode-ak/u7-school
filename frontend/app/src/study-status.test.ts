@@ -82,6 +82,8 @@ describe('статус учёбы', () => {
     'notAdvanced',
     'unfinished',
     'left',
+    'requested',
+    'declined',
   ];
 
   test.each(NO_STATUS)(

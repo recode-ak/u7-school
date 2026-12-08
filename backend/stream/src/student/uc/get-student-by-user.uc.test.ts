@@ -16,7 +16,8 @@ import {
 } from './student-uc.fixture';
 
 // Перенос `api/student/get-student-by-user-uc.test.ts`: сначала живая запись
-// (enrolled/active), иначе первая терминальная; записей нет — NOT_FOUND.
+// (enrolled/active), иначе первая терминальная запись участника; заявка и
+// отклонённая не отдаются (записи участника нет — NOT_FOUND).
 // Выход — `StudentView`. Право — «сам или админ» (`canReadActive`): чужую
 // запись по `userId` читать нельзя; свой вызов — все тесты ниже, где caller — владелец.
 
@@ -59,6 +60,27 @@ describe('GetStudentByUserUc', () => {
     expect(expectOk(await ask())).toMatchObject({
       uuid: OLD,
       status: 'advanced',
+    });
+  });
+
+  it.each([['requested'], ['declined']] as const)(
+    'только запись %s — STUDENT_NOT_FOUND: заявка и отклонённая не «запись студента»',
+    async (status) => {
+      env.seedStudents(studentState(status, { uuid: LIVE }));
+
+      expectErr(await ask(), 'STUDENT_NOT_FOUND');
+    },
+  );
+
+  it('отклонённая раньше терминальной записи не вытесняет её', async () => {
+    env.seedStudents(
+      studentState('declined', { uuid: LIVE }),
+      studentState('abandoned', { uuid: OLD, streamId: OTHER_STREAM }),
+    );
+
+    expect(expectOk(await ask())).toMatchObject({
+      uuid: OLD,
+      status: 'abandoned',
     });
   });
 

@@ -13,9 +13,19 @@ describe('StreamErrors — ошибки', () => {
     [
       'ENROLLMENT_FIELDS_LOCKED',
       'conflict',
-      'Набор закрыт — дату старта и кодовое слово больше не поменять',
+      'Набор закрыт — дату старта больше не поменять',
+    ],
+    [
+      'ENROLLMENT_KEY_CLOSED',
+      'conflict',
+      'Поток завершён — кодовое слово больше не меняют',
     ],
     ['ARCHIVED_READONLY', 'conflict', 'Поток в архиве — его не меняют'],
+    [
+      'STUDENTS_IN_PROGRESS',
+      'conflict',
+      'Нельзя завершить поток: есть студенты без исхода или заявки без решения. Сначала укажите исход каждому и решите по заявкам.',
+    ],
   ] as const)('%s: вид %s, текст дословно', (name, kind, label) => {
     expect(StreamErrors[name]).toMatchObject({ kind, label });
   });

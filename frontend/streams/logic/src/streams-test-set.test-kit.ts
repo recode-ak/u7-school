@@ -14,6 +14,9 @@ import {
 } from 'dmg-ui';
 import { streamsCodes } from './streams-codes';
 
+/** Ссылка на сообщество школы в заглушке: источник — параметр фабрики `streamsCodes`. */
+export const COMMUNITY_URL = 'https://t.me/+school';
+
 /**
  * Набор `streams` под именем и приложением полного набора: тесты кода экранов
  * не зависят от прочих модулей (UI-06). Переходы карточки на отзывы потока
@@ -40,7 +43,7 @@ export class StreamsTestSet {
   /** Реестр кода набора: настоящий для потоков, пустой для чужих модулей. */
   static codes(): AppCodeLoaders {
     return AppCodeLoaders.ofSet(StreamsTestSet.SET, [
-      streamsCodes(),
+      streamsCodes({ communityUrl: COMMUNITY_URL }),
       StreamsTestSet.foreign(PeerReviewUiModuleDef),
       StreamsTestSet.foreign(LearningUiModuleDef),
       StreamsTestSet.foreign(MentoringUiModuleDef),

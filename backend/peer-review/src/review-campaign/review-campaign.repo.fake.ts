@@ -1,4 +1,5 @@
 import {
+  type FateKind,
   ReviewCampaignAr,
   ReviewCampaignArDef,
   type ReviewCampaignState,
@@ -8,8 +9,8 @@ import type { ReviewCampaignRepo } from './review-campaign.repo';
 
 /**
  * Фейк порта `ReviewCampaignRepo` для тестов UC/ER: запись — память базы,
- * `findBySubject` — по снимкам из памяти, выборки с окном времени — ответ
- * задаёт тест присваиванием поля.
+ * `findBySubject` и `findByFate` — по снимкам из памяти, выборки с окном
+ * времени — ответ задаёт тест присваиванием поля.
  */
 export class ReviewCampaignRepoFake
   extends MemoryRepo<ReviewCampaignAr, ReviewCampaignState>
@@ -24,6 +25,8 @@ export class ReviewCampaignRepoFake
     uuids.flatMap((uuid) => this.where((s) => s.uuid === uuid));
   findBySubject = async (scopeId: string, subjectId: string) =>
     this.where((s) => s.scopeId === scopeId && s.subjectId === subjectId)[0];
+  findByFate = async (scopeId: string, subjectId: string, fateKind: FateKind) =>
+    this.where(() => true).find((ar) => ar.isFor(scopeId, subjectId, fateKind));
   findActiveBySubject = this.unanswered<
     [userId: string, at: number],
     ReviewCampaignAr[]

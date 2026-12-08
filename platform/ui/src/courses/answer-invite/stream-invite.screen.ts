@@ -48,7 +48,13 @@ export const StreamInviteScreenDef = ScreenDef.define({
     ),
     isEnrolling: v.pipe(
       v.boolean(),
-      v.description('Поток в наборе — запись открыта'),
+      v.description('Поток в наборе — запись открыта сразу'),
+    ),
+    acceptsEntry: v.pipe(
+      v.boolean(),
+      v.description(
+        'Поток в наборе или идёт — вход открыт; в идущем вход заявкой, решает ментор',
+      ),
     ),
     mentor: v.optional(
       v.pipe(
@@ -67,7 +73,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
     enroll: {
       label: '📝 Записаться',
       description:
-        'Открывает экран записи на поток; доступно, пока идёт набор.',
+        'Открывает экран записи на поток; доступно, пока поток в наборе или идёт.',
       hint: 'Запишись на поток, пока набор открыт',
       to: (): readonly AnyScreenDef[] => [StreamEnrollScreenDef],
     },
@@ -105,6 +111,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         start: START,
         requiresEnrollmentKey: true,
         isEnrolling: true,
+        acceptsEntry: true,
         mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
         canCancel: true,
       },
@@ -120,6 +127,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         start: START,
         requiresEnrollmentKey: false,
         isEnrolling: true,
+        acceptsEntry: true,
         mentor: { name: 'Данияр Касенов' },
         canCancel: true,
       },
@@ -135,12 +143,14 @@ export const StreamInviteScreenDef = ScreenDef.define({
         start: START,
         requiresEnrollmentKey: false,
         isEnrolling: true,
+        acceptsEntry: true,
         canCancel: false,
       },
     },
-    closed: {
-      label: 'Набор закрыт',
-      description: 'Поток уже не в наборе — «Записаться» отключено.',
+    running: {
+      label: 'Поток идёт',
+      description:
+        'Поток уже идёт: «Записаться» доступна, запись по заявке — решит ментор.',
       params: { streamId: STREAM_ID, kind: 'course', targetId: COURSE_ID },
       data: {
         kind: 'course',
@@ -149,6 +159,23 @@ export const StreamInviteScreenDef = ScreenDef.define({
         start: START,
         requiresEnrollmentKey: true,
         isEnrolling: false,
+        acceptsEntry: true,
+        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+        canCancel: true,
+      },
+    },
+    closed: {
+      label: 'Набор закрыт',
+      description: 'Поток завершён или в архиве — «Записаться» отключено.',
+      params: { streamId: STREAM_ID, kind: 'course', targetId: COURSE_ID },
+      data: {
+        kind: 'course',
+        title: 'JavaScript с нуля',
+        stream: 'JS-1 осень',
+        start: START,
+        requiresEnrollmentKey: true,
+        isEnrolling: false,
+        acceptsEntry: false,
         mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
         canCancel: true,
       },

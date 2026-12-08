@@ -1,4 +1,4 @@
-import type { ReviewCampaignAr } from '@u7-scl/domain/peer-review';
+import type { FateKind, ReviewCampaignAr } from '@u7-scl/domain/peer-review';
 import type { Repository } from 'dmg-core/app';
 
 /** Порт репозитория кампаний отзывов: принимает и возвращает Ar (API-03). */
@@ -9,10 +9,17 @@ export type ReviewCampaignRepo = Repository<ReviewCampaignAr> & {
   /** Кампании по UUID в порядке входа; неизвестные пропускаются. */
   findByIds(uuids: readonly string[]): Promise<ReviewCampaignAr[]>;
 
-  /** Кампания окна по ключу (скоуп, субъект) — основа правила `unique`. */
+  /** Первая кампания пары (скоуп, субъект); для идемпотентности по виду — `findByFate`. */
   findBySubject(
     scopeId: string,
     subjectId: string,
+  ): Promise<ReviewCampaignAr | undefined>;
+
+  /** Кампания по ключу (скоуп, субъект, вид судьбы) — основа правила `unique`. */
+  findByFate(
+    scopeId: string,
+    subjectId: string,
+    fateKind: FateKind,
   ): Promise<ReviewCampaignAr | undefined>;
 
   /** Кампании, где пользователь — субъект окна и окно открыто на момент `at`. */
