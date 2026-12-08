@@ -27,10 +27,10 @@ Push тегов, слияние в `main`, выкатка — только с п
 - [x] Task: Подготовка и базовая линия `bd80fb1`
     - [x] worktree и ветка `graph-queries` в `dmg-core` от `v0.16.2`; `bun install` в рабочей копии u7-school трека
     - [x] базовая линия: `bun run check` и `CI=true bun test` в u7-school и `dmg-core` — числа в `summary.md`
-- [x] Task: Бриф Ф1 (`dmg-tech-lead`) — [slices/f1-query-core.md](./slices/f1-query-core.md)
+- [x] Task: Бриф Ф1 (`dmg-tech-lead`) `58cafe6` — [slices/f1-query-core.md](./slices/f1-query-core.md)
     - [x] набор связей «зависят от X» и «X запускает» сверить на T2 (`createReview`) по графу u7 (`bun run graph`, только чтение) и на учебном приложении
     - [x] форма поля вида связи (В-15) в порту видов графа; разметка связей ядра; резолвер путей, вынесенный из `StateDocs` (В-5); разрешение `id` (В-4)
-- [ ] Task: Red-тесты (`dmg-test-designer`) на `src/testing/example`
+- [~] Task: Red-тесты (`dmg-test-designer`) на `src/testing/example`
     - [ ] каждый вид связи из В-7; связь без пометки не обходится
     - [ ] разрешение `id`: полный, хвост, неоднозначный (обрезанный список), неизвестный (ближайшие)
     - [ ] глубина, циклы, детерминированный порядок, группа «запускает», `who-calls` с хозяином (`parent`)
