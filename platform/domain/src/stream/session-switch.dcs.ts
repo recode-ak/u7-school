@@ -1,23 +1,11 @@
 import { ok, type Result, type Timestamp } from 'dmg-core';
+import type {
+  SessionSwitchResult,
+  SessionSwitchReturnError,
+  SessionSwitchStartError,
+} from './session-switch.types';
 import type { StudentAr } from './student/student.ar';
 import type { ClosedElsewhere } from './student/student.types';
-
-/** Отказ `StudentAr.startSession`. */
-export type SessionSwitchStartError = Extract<
-  ReturnType<StudentAr['startSession']>,
-  { ok: false }
->['error'];
-/** Отказ `StudentAr.returnSession`. */
-export type SessionSwitchReturnError = Extract<
-  ReturnType<StudentAr['returnSession']>,
-  { ok: false }
->['error'];
-
-/** Результат: ответ UC и записи, которые изменились кроме целевой. */
-export type SessionSwitchResult<A> = {
-  readonly answer: A & { readonly closedElsewhere?: ClosedElsewhere };
-  readonly changed: readonly StudentAr[];
-};
 
 /**
  * Автосмена занятия (ФР-8): у человека открыто не больше одного занятия.
@@ -25,7 +13,9 @@ export type SessionSwitchResult<A> = {
  * событие (D-41 здесь не применяется: эффект внутримодульный). Сначала
  * операция над целевой записью; отказ — остальные не тронуты. Затем открытые
  * занятия остальных записей закрываются в тот же момент `at`. Изменённых
- * регистрирует вызывающий — сначала их, потом целевую.
+ * регистрирует вызывающий — сначала их, потом целевую. Открытых занятий в
+ * других записях может быть несколько (гонка): закрываются все,
+ * `closedElsewhere` называет последнее.
  *
  * @see session-switch.dcs.test.ts
  */

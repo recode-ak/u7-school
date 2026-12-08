@@ -147,7 +147,7 @@ describe('ReinstateStudentUc — отказы', () => {
     ]);
   });
 
-  it('повтор — STUDENT_NOT_ABANDONED запись и события прежние', async () => {
+  it('повтор — STUDENT_NOT_ABANDONED, запись и события прежние', async () => {
     expectOk(await reinstate());
     const afterFirst = stored();
     const published = env.ctx.published.length;

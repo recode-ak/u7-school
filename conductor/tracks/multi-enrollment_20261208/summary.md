@@ -22,6 +22,10 @@
 | `approve-enrollment-request.uc.test.ts`, `reinstate-student.uc.test.ts`: «живая запись в другом потоке — ALREADY_STUDYING» (Ф1) | отказ по «одна живая» | переписаны в B2, B3 (ok) — приёмка 2 |
 | `group-exclusions.dqs.test.ts`: «снова учится (другая живая запись)» (Ф1) | нет исключения при другой живой записи | переписан в C2a с двумя потоками (приёмка 4) |
 | `enrollment-request.scode.test.ts`, `stream-students.scode.test.ts`, `stream-enroll.scode.test.ts`: строки `ALREADY_STUDYING` в `test.each` «отказ правила не перехвачен» (Ф1) | показ кода `ALREADY_STUDYING` на экранах одобрения, возврата и записи | недостижимо: UC больше не объявляют ошибку (ФР-1); экраны с ней удаляются в Ф2; остальные коды в тех же `test.each` |
+| `student.errors.test.ts`: «STUDYING_THIS_STREAM: код, conflict, текст» (Ф1, ревью) | константа ошибки | тавтология (TST-09); строка в `for` «без сырого статуса», `kind` — тесты UC |
+| `school-student.dqs.test.ts`: `it.each` по 6 неживым и 2 живым статусам (Ф1, ревью) | классификация статусов в DQS | повтор `StudentAr.isInProgress` (`student.ar.test.ts`); выбор DQS — тесты с `REC_A1`, `REC_A2` |
+| `enroll-student.uc.test.ts`: «живая запись в этом потоке — STUDYING_THIS_STREAM (conflict)» (Ф1, ревью) | отказ повтора в тот же поток | R1 в `student.rules.test.ts` и тест порядка правил в том же файле |
+| `session-switch.dcs.test.ts`: (d) второй статус отказа цели; проверки `closedBy` и событий в (a), (b); `start-session.uc.test.ts` B5 — payload `sessionClosed` и `closedBy` (Ф1, ревью) | закрытие занятия в другой записи | одна ветка DCS — первый случай (d); что закрыл Ar — R3 (`endSessionOnSwitch` в `student.ar.test.ts`) |
 
 ## Пилот ролей
 

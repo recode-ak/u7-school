@@ -24,14 +24,4 @@ describe('StudentErrors — тексты, видимые пользовател�
       );
     }
   });
-
-  it('STUDYING_THIS_STREAM: код STUDENT_STUDYING_THIS_STREAM, conflict, текст для человека', () => {
-    expect(StudentErrors.STUDYING_THIS_STREAM.code).toBe(
-      'STUDENT_STUDYING_THIS_STREAM',
-    );
-    expect(StudentErrors.STUDYING_THIS_STREAM.kind).toBe('conflict');
-    expect(StudentErrors.STUDYING_THIS_STREAM.label).toBe(
-      'Ты уже учишься в этом потоке',
-    );
-  });
 });

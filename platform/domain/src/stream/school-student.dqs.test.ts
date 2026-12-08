@@ -92,30 +92,4 @@ describe('SchoolStudentDqs', () => {
     expect(dqs.liveIn(SCHOOL_A)).toEqual([]);
     expect(dqs.isStudentOf(SCHOOL_A)).toBe(false);
   });
-
-  it.each([
-    'abandoned',
-    'advanced',
-    'not_advanced',
-    'unfinished',
-    'requested',
-    'declined',
-  ] as const)('запись %s не живая (заявка и отклонённая тоже)', (status) => {
-    const dqs = new SchoolStudentDqs(
-      [recordIn(status, S_A1, REC_A1.uuid)],
-      STREAMS,
-    );
-
-    expect(dqs.live()).toEqual([]);
-    expect(dqs.isStudent()).toBe(false);
-    expect(dqs.liveIn(SCHOOL_A)).toEqual([]);
-  });
-
-  it.each(['enrolled', 'active'] as const)('запись %s живая', (status) => {
-    const record = recordIn(status, S_A1, REC_A1.uuid);
-    const dqs = new SchoolStudentDqs([record], STREAMS);
-
-    expect(dqs.live()).toEqual([record]);
-    expect(dqs.liveIn(SCHOOL_A)).toEqual([record]);
-  });
 });

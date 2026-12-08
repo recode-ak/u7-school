@@ -354,16 +354,6 @@ describe('EnrollStudentUc — идущий поток: заявка (ФР-1)', (
       'enrolled',
     );
   });
-
-  it('живая запись в этом потоке — STUDENT_STUDYING_THIS_STREAM (conflict), второй записи нет', async () => {
-    env.seedStudents(studentState('active'));
-
-    const error = expectErr(await enroll(), 'STUDENT_STUDYING_THIS_STREAM');
-
-    expect(error.kind).toBe('conflict');
-    expect(env.students.saved).toEqual([]);
-    expect(env.ctx.published).toEqual([]);
-  });
 });
 
 describe('EnrollStudentUc — выпускник своего потока (security major 2)', () => {

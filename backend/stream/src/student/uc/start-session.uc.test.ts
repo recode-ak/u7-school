@@ -116,23 +116,8 @@ describe('StartSessionUc — автосмена занятия', () => {
       OTHER_STUDENT,
       STUDENT,
     ]);
-    expect(
-      env.students.restoredOrThrow(OTHER_STUDENT).snapshot().studySessions,
-    ).toMatchObject([{ endedAt: T0, closedBy: 'self' }]);
-    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
-      [
-        'stream.student.sessionClosed',
-        {
-          studentId: OTHER_STUDENT,
-          userId: USER,
-          streamId: OTHER_STREAM,
-          closedBy: 'self',
-          startedAt: OTHER_OPENED,
-          endedAt: T0,
-          durationMinutes: 20,
-          steps: 0,
-        },
-      ],
+    expect(env.ctx.published.map((e) => e.name)).toEqual([
+      'stream.student.sessionClosed',
     ]);
   });
 

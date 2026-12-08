@@ -61,12 +61,6 @@ describe('SessionSwitchDcs.startSession', () => {
       closedElsewhere: { streamId: STREAM_A, ...expected },
     });
     expect(ids(changed)).toEqual([STUDENT_A]);
-    expect(a.snapshot().studySessions).toMatchObject([
-      { endedAt: at, closedBy: 'self' },
-    ]);
-    expect(a.pullEvents().map((e) => e.name)).toEqual([
-      'stream.student.sessionClosed',
-    ]);
     expect(b.hasOpenSession()).toBe(true);
     expect(openCount(a, b)).toBe(1);
   });
@@ -84,10 +78,6 @@ describe('SessionSwitchDcs.startSession', () => {
     expect(answer).toEqual({ startedAt: min(70), reused: false });
     expect('closedElsewhere' in answer).toBe(false);
     expect(ids(changed)).toEqual([STUDENT_A]);
-    expect(a.snapshot().studySessions).toMatchObject([
-      { endedAt: min(10), closedBy: 'timeout' },
-    ]);
-    expect(a.pullEvents()).toEqual([]);
     expect(openCount(a, b)).toBe(1);
   });
 
@@ -107,27 +97,20 @@ describe('SessionSwitchDcs.startSession', () => {
     expect(a.pullEvents()).toEqual([]);
   });
 
-  it.each([
-    ['enrolled', 'STUDENT_STREAM_NOT_STARTED'],
-    ['abandoned', 'STUDENT_STUDY_CLOSED'],
-  ] as const)(
-    'B (%s) отказывает %s: занятие A по-прежнему открыто, событий нет',
-    (status, code) => {
-      const a = recordA('active', {
-        studySessions: [openSession(min(2), { lastActionAt: min(20) })],
-      });
-      const before = a.snapshot();
+  it('B отказывает (STREAM_NOT_STARTED): занятие A по-прежнему открыто, событий нет', () => {
+    const a = recordA('active', {
+      studySessions: [openSession(min(2), { lastActionAt: min(20) })],
+    });
+    const before = a.snapshot();
 
-      expectErr(
-        new SessionSwitchDcs(recordB(status), [a]).startSession(min(30)),
-        code,
-      );
+    expectErr(
+      new SessionSwitchDcs(recordB('enrolled'), [a]).startSession(min(30)),
+      'STUDENT_STREAM_NOT_STARTED',
+    );
 
-      expect(a.hasOpenSession()).toBe(true);
-      expect(a.snapshot()).toEqual(before);
-      expect(a.pullEvents()).toEqual([]);
-    },
-  );
+    expect(a.snapshot()).toEqual(before);
+    expect(a.pullEvents()).toEqual([]);
+  });
 
   it('у B уже живое занятие (reused): открытое по-прежнему одно, changed пуст', () => {
     const a = recordA('active', {

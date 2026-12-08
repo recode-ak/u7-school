@@ -38,7 +38,7 @@ export class StartSessionUc extends UseCaseFromDef<
     return ok({ student });
   }
 
-  /** Записи человека без целевой — после права, как остальное чужое чтение. */
+  /** Записи человека без целевой читаются в `fetch` — после права: постороннему они не нужны. */
   protected override async fetch(_: Input, { student }: Loaded) {
     const owned = await this.resolve.students.findByUser(student.view().userId);
     return ok({ others: owned.filter((it) => it.uuid !== student.uuid) });

@@ -966,20 +966,22 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
    * `undefined`. Нет открытого или запись не живая — без изменений.
    */
   endSessionOnSwitch(at: Timestamp): Result<SessionSummary | undefined, never> {
-    if (!this.hasOpenSession()) return ok(undefined);
     const log = this.sessions();
+    const open = log.open();
+    if (!this.isInProgress() || open === undefined) return ok(undefined);
     const live = log.live(at);
     if (live === undefined) {
-      const open = log.open();
-      if (open === undefined) return ok(undefined);
       return this.change(at, (draft) => {
-        draft.studySessions = log.replacingLast(log.closed(open, 'self', at));
+        draft.studySessions = log.replacingLast(
+          log.closed(open, 'timeout', at),
+        );
         return ok(undefined);
       });
     }
-    const summary = log.summary(log.closed(live, 'self', at));
+    const closed = log.closed(live, 'self', at);
+    const summary = log.summary(closed);
     return this.change(at, (draft, emit) => {
-      draft.studySessions = log.replacingLast(log.closed(live, 'self', at));
+      draft.studySessions = log.replacingLast(closed);
       emit(this.sessionClosed('self', summary));
       return ok(summary);
     });

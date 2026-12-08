@@ -135,7 +135,7 @@ describe('ApproveEnrollmentRequestUc — отказы', () => {
     ]);
   });
 
-  it('повторное «Принять» — STUDENT_REQUEST_NOT_PENDING запись прежняя', async () => {
+  it('повторное «Принять» — STUDENT_REQUEST_NOT_PENDING, запись прежняя', async () => {
     expectOk(await approve());
     const afterFirst = stored();
     const published = env.ctx.published.length;

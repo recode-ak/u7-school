@@ -41,7 +41,9 @@ export const ClosedElsewhereVo = v.pipe(
     streamId: F.uuid('потока закрытого занятия'),
     ...SessionSummaryVo.entries,
   }),
-  description('Итог занятия, закрытого начатым в другом потоке'),
+  description(
+    'Итог занятия, закрытого началом или возвратом занятия в другом потоке',
+  ),
 );
 export type ClosedElsewhere = v.InferOutput<typeof ClosedElsewhereVo>;
 
