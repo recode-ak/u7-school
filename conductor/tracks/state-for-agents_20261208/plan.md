@@ -54,7 +54,7 @@
 
 ## Фаза 4: `dmg-ui` — пути к коду, сторис, разделы
 
-- [ ] Task: `dmg-ui` на локальный `dmg-core` трека (симлинк `node_modules/dmg-core`); peer и dev — `^0.16.0` (до тега — связка)
+- [x] Task: `dmg-ui` на локальный `dmg-core` трека (симлинк `node_modules/dmg-core`); peer и dev — `^0.16.0` (до тега — связка) (симлинк и peer `^0.16.0` — в коммите green; dev `#v0.15.0` → `#v0.16.0` — в Ф8 с тегом; на ядре Ф3 9 падений по делу, tsc зелёный; стенд — `node_modules/dmg-ui` на worktree)
 - [ ] Task: Бриф среза — `dmg-tech-lead` (`slices/dmg-ui-state.md`): `ui-docs.ts`, `ui-story-docs.ts`, `ui-notification-docs.ts`; пути `*.scode.ts`/`*.ncode.ts`/`*.view.ts` по `layers`; сторис — переходы списком, `startsFrom` строкой, «Вход» по ФР-5
 - [ ] Task: Red — `dmg-test-designer`: «Код:» у экрана, уведомления, сторис, UI-модуля; в сторис нет `mermaid` и JSON переходов; разделы по ФР-2–5; запуск — падают
 - [ ] Task: Green — автор (Opus) по TDD; `check` `dmg-ui`
