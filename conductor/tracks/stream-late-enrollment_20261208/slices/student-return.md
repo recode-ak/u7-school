@@ -118,7 +118,7 @@ Spec: ФР-4, ФР-5, ФР-7 (последствия), критерий 4, «З�
 | `StreamMembersDqs.roster`, `StreamProgressDqs.standingOf` (`stream-progress.dqs.ts:122`), `StudentProgressDqs.awaitsOutcome` | `left` снимается; `lag` от `idleSince` (решение 11); прошедший всю программу до ухода — «ждёт итога» | `roster` — да |
 | `stream-content-sync.dcs.ts:69–70` | вернувшийся снова в плане синхронизации; пока был вне — не учитывался | решение 6 |
 | `student.json-repo.ts` `findStudying`, `inactivity-sweep.job.ts`, `session-sweep.job.ts` | вернувшийся обходится; `notices = []`, `activeSince` (решения 4, 11) | нет |
-| `create-student-campaign.er.ts` + `StudentFateDqs` (`peer-review`) | кампания «о судьбе» по `abandoned` уже создана; на пару (поток, студент) она одна (`ReviewCampaignRules.unique`) | нет — решение О-1 |
+| `create-student-campaign.er.ts` + `StudentFateDqs` (`peer-review`) | кампания «о судьбе» по `abandoned` уже создана; на пару (поток, студент) она одна (`ReviewCampaignRules.unique`) | срез peer-review (ключ по виду судьбы, окно «ушёл» закрывается возвратом) |
 | `student-left.notification`, `student-removed.notification`, `study-outcome`, `stream-left.screen` | слушают `abandoned`, отработали раньше; возврат — Ф6 | нет |
 | `frontend/*` (`study-record-states.ts`, `study-record-marks.ts`, `student-outcome-standing.ts`, `stream-next.scode.ts`, `stream-card.scode.ts`, test-kit) | читают состояние на момент запроса; переход назад ничего не ломает | нет |
 | `fulfill-wish.er.ts` (`wish`) | желание закрыто при `enrolled`/`requestApproved`; возврат не открывает его заново | нет |
@@ -127,7 +127,7 @@ Spec: ФР-4, ФР-5, ФР-7 (последствия), критерий 4, «З�
 
 ## Решения оркестратора (по вопросам черновика, 2026-12-08)
 
-- **О-1. Кампания отзывов `peer-review` у вернувшегося.** `create-student-campaign.er.ts` по `abandoned` создаёт окно отзывов «о судьбе ушедшего»; `ReviewCampaignRules.unique` пускает одну кампанию на пару (поток, студент) (`review-campaign.rules.ts:20–31`). Вернувшийся и затем завершивший поток окна «завершил» не получил бы. **Решение Нурболата (`q_r6wbywv6g5`, B):** чинить в этом треке — правка `peer-review` отдельной задачей Ф4 после ревью основного среза, своим дополнением брифа (раздел «Срез peer-review» ниже, пишется перед задачей). В основном срезе `peer-review` не трогается.
+- **О-1. Кампания отзывов `peer-review` у вернувшегося.** `create-student-campaign.er.ts` по `abandoned` создаёт окно отзывов «о судьбе ушедшего»; `ReviewCampaignRules.unique` пускает одну кампанию на пару (поток, студент). **Решения Нурболата:** `q_r6wbywv6g5` — B, чинить в этом треке отдельной задачей Ф4; в терминале (2026-12-08) — окно «ушёл» при возврате закрывать. Постановка — раздел «Срез peer-review» ниже. В основном срезе `peer-review` не трогался.
 - **О-2. Шаги «позади», вставленные в программу, пока студент был вне потока, — не зачитываются при возврате.** Долг — после чисел `dmg-data-keeper` («Живые записи», пп. 4–5): ненулевые — запись `D-DEBT` в `roadmap/debt/product.md`, нулевые — строка в итог фазы без долга.
 - **О-3. «Поток идёт» = `active`** (решение 2) — по spec ФР-4 и плану Ф6; в spec не вносится, следствие для набора — в итог фазы.
 
@@ -200,7 +200,7 @@ Spec: ФР-4, ФР-5, ФР-7 (последствия), критерий 4, «З�
 
 - **Чужие Def не меняются.** Связь `dependsOn` новая не нужна.
 - **Telegram-сообщество (`open-school-student-group.community.ts:66–75`):** реагирует на `abandoned`; ответной реакции на `reinstated` нет — основание `studying` вернётся само (`GroupBasesDqs`). Отправка ссылки в группу — Ф6.
-- **`peer-review`:** `create-student-campaign.er.ts` слушает `completed` и `abandoned`; возврат не меняет его контракт. Побочный эффект на уникальность кампании — О-1.
+- **`peer-review`:** `create-student-campaign.er.ts` слушает `completed` и `abandoned`; возврат не меняет его контракт. Возврат закрывает окно «ушёл» и меняет ключ уникальности — раздел «Срез peer-review».
 - **`wish`:** `fulfill-wish.er.ts` на `enrolled` и `requestApproved`; возврат не затрагивает.
 
 ## Сверка с «Вход от п. 20а»
@@ -281,6 +281,148 @@ Spec: ФР-4, ФР-5, ФР-7 (последствия), критерий 4, «З�
 
 - Ф6: `visible: true` у `reinstateStudent` вместе с экраном (UI-11); кнопка у выбывшего (`outcome.category`, D-72) и только при `stream.status === 'active'`; подтверждение; уведомление студенту «Ментор вернул тебя…» (шаг N из M — из прогресса) со ссылкой в группу — нужна, потому что `studentExclusion` мог исключить его из группы.
 - Ф7 (аудит ментора): если возвращает админ, ментор потока не получает уведомления о возврате — пробел для аудита.
+
+## Срез peer-review (Ф4, задача О-1)
+
+**Назначение:** вернувшийся ментором студент, завершивший поток, получает окно отзывов «завершил», хотя по уходу кампания уже была; при возврате окно «ушёл» закрывается. Решения Нурболата: `q_r6wbywv6g5` — чинить в треке отдельной задачей Ф4; терминал — закрывать окно «ушёл» при возврате. Читают `dmg-test-designer`, `dmg-domain-author`, `dmg-api-author`, `dmg-data-keeper`, `dmg-reviewer`. Режим — «Стандарт». Черновик — `dmg-tech-lead` (Sonnet, high).
+
+### Что есть сейчас
+
+- ER `createStudentCampaign` (`backend/peer-review/src/review-campaign/er/create-student-campaign.er.ts:35–86`) слушает `completed` и `abandoned`: `findBySubject(scopeId, subjectId)` — одна кампания пары (`:48`) → `ReviewCampaignRules.rules.unique` (`:49–53`), отказ — успех без записи (`:54`) → состав потока, `StudentFateDqs`, `ReviewCampaignAr.create`.
+- Правило `unique` (`platform/domain/src/peer-review/review-campaign/review-campaign.rules.ts:20–31`) сверяет пару через `ReviewCampaignAr.isFor` (`review-campaign.ar.ts:179`).
+- Ключ (скоуп, субъект) продублирован в хранилище: `ReviewCampaignJsonRepo.write` (`backend/peer-review/src/infra/review-campaign.json-repo.ts:82–93`) при дубле — `VersionConflict`. `write` умеет обновлять (строки с тем же `uuid` заменяются, версию сверяет `VersionedRepository`), но теста обновления кампании нет — кампании сейчас только создаются.
+- «Вид судьбы» в state не хранится; есть `payload.subjectOutcome` — `completed_passed`, `completed_not_passed`, `dropped`, `never_started` (`shared/campaign-fields.ts:11–14`): две группы «завершил» и «ушёл».
+- У `ReviewCampaignAr` нет мутирующих методов; статуса нет, окно закрывается временем: `isExpired(at)` = `at >= expiresAt`, `daysLeft`, `findActiveBySubject` / `findActiveByMentor` (`at < expiresAt`, `json-repo.ts:65–78`), правило `ReviewRules.windowOpen`.
+- Отзыв ссылается на кампанию по `campaignId`, хранит снимок `authorOutcome`; повод в карточке — `getReviewOccasions` по `campaignId` (`openedAt` = `createdAt`).
+- Прецедент изменения агрегата без события — `ReviewAr.overwrite(text, at)` (`review.ar.ts:~87`).
+- Читатели, не предполагающие «одна кампания на поток»: `getMyCampaigns`, хаб отзывов (`review-hub.scode.ts:77–125`), дверь «Написать отзывы» (`study-hub.scode.ts:166–173`), `getReviewOccasions`, `school-reviews.scode.ts:84`.
+- Закрытое окно уже обработано экранами: `WINDOW_CLOSED_TEXT` (`frontend/peer-review/chat/src/write-reviews/review-input.view.ts:40`, `review-campaign.view.ts:20`), `REVIEW_WINDOW_CLOSED` в `review-input.scode.ts`.
+- Затронутые тесты: `review-campaign.rules.test.ts:28–60`; ER-тест `create-student-campaign.er.test.ts:192–207` (сидит `dropped`, ждёт no-op на `completed()` — закрепляет отменяемое поведение); `review-campaign.json-repo.test.ts:110–118`; `platform/domain/src/peer-review/peer-review.module.test.ts:8–12` (`reactions`); инвариант тест-миров `runners/u7-bot/tests/worlds/invariants.ts:19–24`.
+
+### Границы
+
+- **Домен `platform/domain/src/peer-review/`:**
+  - `shared/campaign-fields.ts` — `FateKind`, `FATE_KIND_OF_OUTCOME` (экспорт через `state.ts:4`; в `contract.ts` — только если нужен снаружи, D-45);
+  - `review-campaign/review-campaign.ar.ts` — `fateKind()`, `isFor` с видом, новый `closeWindow(at)`;
+  - `review-campaign/review-campaign.rules.ts` — `unique` с видом;
+  - `review-campaign/review-campaign.errors.ts` — только `description` у `ALREADY_EXISTS` (payload прежний);
+  - `review-campaign/er/create-student-campaign.er.ts` — только `description`;
+  - **новый** `review-campaign/er/close-left-campaign.er.ts` — Def `closeLeftCampaign`;
+  - `peer-review.module.ts` — `reactions: [CreateStudentCampaignErDef, CloseLeftCampaignErDef]`, комментарий модуля (ER — 2); `contract.ts` — экспорт Def;
+  - `review-campaign.state.ts` и описание `ReviewCampaignArDef` — формулировка про окно («Документы»).
+- **Backend `backend/peer-review/src/`:** порт `review-campaign.repo.ts` — `findByFate`; `review-campaign.repo.fake.ts`; `infra/review-campaign.json-repo.ts` — `findByFate` и ключ в `write`; `er/create-student-campaign.er.ts` — `findByFate` по виду из имени события; **новый** `er/close-left-campaign.er.ts`; `peer-review.module.ts` — карта `reactions`.
+- **Сборка (тест):** сценарий в `runners/assembly/tests/u7-app.student.test.ts`.
+- **Документы:** `roadmap/discussion.md` DISC-OS-8 «Сейчас» (`:56`); бриф Ф4 (решение 13, «Внешние зависимости»); `docs/state/**` — только `bun run docs:gen`.
+- **Не трогать:** `dmg-core`, `dmg-ui`, `data/`; `StudentEvents` и модуль `stream` (`reinstated` уже в contract); `ReviewCampaignEvents` (payload `created` прежний, новых событий нет); `Review*` (агрегат, правила, UC, тексты `WINDOW_CLOSED`); экраны, уведомления, `platform/ui`, `frontend/*`; `dependsOn` `peer-review` (`UserModuleDef`, `StreamModuleDef`).
+
+### Решение — A + B
+
+**A — ключ уникальности по тройке (поток, студент, вид судьбы).** `FateKind = 'completed' | 'left'`, выводится из `payload.subjectOutcome` картой `FATE_KIND_OF_OUTCOME: Readonly<Record<StudentOutcome, FateKind>>` (новый исход не скомпилируется без вида).
+
+1. `ReviewCampaignAr.fateKind()` (DOM-04) и `isFor(scopeId, subjectId, fateKind)`.
+2. `unique`: контекст `{ scopeId, subjectId, fateKind, campaigns }`; правило само фильтрует `campaigns` по `isFor` с видом. `label`/`description` — с видом.
+3. ER `createStudentCampaign`: вид — из имени события (`completed` → `completed`, `abandoned` → `left`), ранняя идемпотентная проверка — до чтения состава потока; `campaigns.findByFate(scopeId, subjectId, fateKind)`, остальное прежнее.
+4. `ReviewCampaignJsonRepo.write` — `VersionConflict` по ключу из трёх частей (вид — через `ReviewCampaignAr`, один источник).
+5. Сохраняется: повтор события того же вида — одна кампания (e2e «повтор судьбы» `runners/u7-bot/tests/e2e/peer-review-notifications.e2e.test.ts:~330–355`); повторный уход после возврата новой кампании «ушёл» не создаёт (Q2).
+
+Вид не хранится в state: выводится из `subjectOutcome`, миграции и второго источника правды нет (D-36).
+
+**B — возврат закрывает окно «ушёл».**
+
+1. `ReviewCampaignAr.closeWindow(at): Result<void, never>` (DOM-02, DOM-14): окно открыто (`at < expiresAt`) — `change(at, draft => draft.expiresAt = at)`, `createdAt`/`participants`/`payload` не меняются; окно уже закрыто — `ok()` без изменений (идемпотентность — в Ar, не в ER).
+2. ER `closeLeftCampaign`: `on: [StudentEvents.reinstated]` (из `@u7-scl/domain/stream/contract`), `touches: [ReviewCampaignArDef]`, `calls: []`, `emits: []`; `react`: `findByFate(streamId, userId, 'left')` → нет — `ok()` (событие обогнало создание или состав был недоступен); есть — `ar.closeWindow(this.now())` → `uow.register`.
+3. **Событие не вводится:** читателей нет (окно читают по времени), прецедент — `ReviewAr.overwrite`.
+4. Закрывается только кампания `left` этой пары; `completed` и чужие пары не затрагиваются.
+5. Написанные отзывы остаются; новые в закрытом окне — отказ существующим `windowOpen` (`REVIEW_WINDOW_CLOSED`).
+
+**Отклонены:** C («`unique` знает, что уход снят») — без смены ключа в хранилище не работает, со сменой это A; явное поле `fate` в state — дублирует `subjectOutcome`, нужна миграция; удаление кампании и отзывов при возврате — сироты-отзывы и потеря чувствительных данных; событие «окно закрыто» — читателей нет.
+
+### Что видят рецензенты
+
+- **Студент сразу после возврата:** кампания «ушёл» уходит из `findActiveBySubject` — пропадает из хаба «Написать отзывы»; дверь в «Моей учёбе» (`study-hub.scode.ts:166–173`) гаснет, если других живых окон нет; в открытой форме ввода сохранение даёт `REVIEW_WINDOW_CLOSED` → существующий `WINDOW_CLOSED_TEXT`.
+- **Ментор:** карточка «Отзыв: <имя>» (`findActiveByMentor`) пропадает.
+- **Написанные отзывы:** остаются (кампания не удаляется, повод работает, `authorOutcome` — снимок), читаются в `listScopeReviews`, `listMyReviews`, профиле.
+- После завершения потока вернувшимся — обычные приглашения «завершил» и новая кампания пары со своим `subjectOutcome`.
+- Текст `REVIEW_WINDOW_CLOSED` («срок кампании истёк») при досрочном закрытии буквально неточен; случай редкий (открытая форма в момент возврата) — `ReviewErrors.WINDOW_CLOSED` не меняем (чужой срез, ключи снимков UI).
+
+### Шаги
+
+- **`dmg-test-designer` (red, Sonnet)** — запустить, убедиться, что падают:
+  - **`review-campaign.ar.test.ts`:** `it.each` по четырём исходам → `fateKind()`; `isFor` с совпадающим и несовпадающим видом; `closeWindow`: открытое окно → `expiresAt = at`, `isExpired(at)`, `daysLeft(at) = 0`, версия +1, прочее прежнее, событий нет; окно закрыто (в том числе ровно на границе) → без изменений; повторный — без изменений. «Окно закрыто досрочно → `windowOpen` отказ» — одним случаем в `review.rules.test.ts` или не добавлять, если существующие тесты правила покрывают (дубль не плодить).
+  - **`review-campaign.rules.test.ts`:** нет кампаний — ok; того же вида — `ALREADY_EXISTS`; `completed` при `left` — ok; `left` при `completed` — ok; `never_started` при `dropped` — `ALREADY_EXISTS`; другой скоуп/субъект не мешают.
+  - **`student-fate.dqs.test.ts`** (одна проверка): `forCompleted(...).outcome` → вид `completed`, `forAbandoned(...).outcome` → `left` — страж согласия «вид из события в ER» и «вид из исхода в Ar».
+  - **ER `create-student-campaign.er.test.ts`:** `abandoned` при `dropped` — no-op; `completed` при `completed` — no-op; **`completed` при `dropped`** (вернувшийся) — вторая кампания (тот же `scopeId`/`subjectId`, исход по `forCompleted`, участники — соученики без ушедших, `created` одно, прежняя не пересохраняется); `abandoned` повторно после `completed` — no-op.
+  - **ER `close-left-campaign.er.test.ts` (новый, backend):** `reinstated` + открытая `left` → одна запись, `expiresAt = now`, версия +1, событий нет; окно уже закрыто → без записи; кампании нет → `ok`; только `completed` той же пары → не трогается; `left` другого студента/потока — не трогаются; повтор с новым `eventId` — `expectIdempotentReaction`; `subscribe` на `StudentEvents.reinstated` из шины (образец `create-student-campaign.er.test.ts:248`).
+  - **`review-campaign.json-repo.test.ts`:** две кампании пары разных видов — обе сохранены; второй того же вида — `VersionConflict`, файл не изменён (`:110` остаётся); `findByFate` — нужного вида и `undefined`; **обновление:** `save` → `closeWindow` → `save` — одна запись, версия +1, `expiresAt` обновлён, остальные записи на месте, `findActiveBySubject` её не возвращает; `findBySubject` (`:82`) не меняется.
+  - **Сборка `runners/assembly/tests/u7-app.student.test.ts`** (образец `waitReaction` `:184–199`): `markAbandoned` → кампания `left`, окно открыто; `reinstateStudent` → у неё `expiresAt` = момент возврата; `completeStudent` → две кампании пары (`dropped`, `completed_*`), у второй адресаты-соученики.
+  - **Перечни:** `platform/domain/src/peer-review/peer-review.module.test.ts:10` — `reactions: ['createStudentCampaign', 'closeLeftCampaign']`, название «… 2 ER …» (`:6`). Других перечней, ломающихся от нового ER, нет (grep по `*.test.ts`).
+  - **Судьба тестов (TST-08):** ER `:192` «кампания окна уже есть — Ok…» — переписать (поведение «одна на пару при любом виде» отменено; дубль того же вида — новые тесты и «повтор с новым eventId» `:209`); rules `:35`, `:47`, json-repo `:110`, `:82`, e2e «повтор судьбы» — оставить.
+  - Число тестов — сигнал: рост ~25–30, все на новое поведение.
+- **`dmg-domain-author` (Opus):** `FateKind`, `FATE_KIND_OF_OUTCOME`, `fateKind()`, `isFor`, `closeWindow`; `unique`, описания (`unique`, `ALREADY_EXISTS.description`, `CreateStudentCampaignErDef.description`); `CloseLeftCampaignErDef` (заготовка — `bun run gen er peer-review.review-campaign closeLeftCampaign`, сначала без `--write`; label «Закрыть окно отзывов об уходе вернувшегося»), `peer-review.module.ts`, `contract.ts`; формулировки про окно; payload `ALREADY_EXISTS` не меняется; гейт.
+- **`dmg-api-author` (Opus):** `findByFate` (порт, JSON-repo, fake), ключ в `write`; `CloseLeftCampaignEr`, правка `CreateStudentCampaignEr`, карта модуля; сценарий сборки; комментарий к `findBySubject` в порту — «первая кампания пары; для идемпотентности по виду — `findByFate`» (CODE-04); `bun run docs:gen`, гейт, `bun run check`.
+
+### Было → станет
+
+| Было | Станет |
+|---|---|
+| ключ кампании — (скоуп, субъект) | (скоуп, субъект, вид судьбы) |
+| `isFor(scopeId, subjectId)` | `isFor(scopeId, subjectId, fateKind)` + `fateKind()` |
+| `unique` ctx: `{scopeId, subjectId, campaigns}` | + `fateKind` |
+| порт: `findBySubject` | + `findByFate`; `findBySubject` остаётся |
+| `JsonRepo.write`: дубль по паре → `VersionConflict` | по тройке |
+| одна кампания на пару | не более одной каждого вида: «ушёл» и «завершил» |
+| `ReviewCampaignAr` неизменяема, окно — только время | + `closeWindow(at)`: досрочное закрытие возвратом |
+| `reactions: [createStudentCampaign]` | + `closeLeftCampaign` (на `StudentEvents.reinstated`) |
+| вернувшийся видит окно «ушёл» до 7 суток | окно закрыто в момент возврата |
+
+### Сохраняемое поведение
+
+- Уведомления, экраны, Policy, `Review*`, UC и события `peer-review` — без изменений.
+- Пара с одним видом — как раньше (повтор события и доставки, повторный уход, повторное «завершил»; DISC-OS-8 — исправленный исход того же вида — остаётся открытым).
+- Окно 7 суток от создания, участники, адресация, формулы `daysLeft`/`isExpired` — прежние; меняется только `expiresAt` при возврате.
+- Тест-мир `invariants.ts`: 5.1 (`expiresAt > createdAt`) — возврат всегда позже создания кампании; `dropped` при `advanced` дал бы `CAMPAIGN_FATE_MISMATCH`, но мир «вернулся и завершил» не строится — правка не нужна.
+- Откат релиза безопасен: формат не меняется; старый код читает обе кампании пары, реакции на `reinstated` не знает.
+
+### Живые записи
+
+Формат state **не меняется** (`expiresAt` — существующее поле); миграция и отдельный бэкап не нужны. После выкатки код перезапишет `expiresAt` у кампании `left` вернувшегося, если окно открыто. Backfill для прошлых ручных возвратов не делается (Q4).
+
+`dmg-data-keeper` (сервер, только чтение, числа без идентификаторов):
+1. 66 кампаний по `payload.subjectOutcome` и по виду; неизвестные исходы — ожидание 0.
+2. Пар (поток, студент) с >1 кампанией — ожидание 0.
+3. Возвращаемая запись и её кампания: исход, `createdAt`, `expiresAt` (окно открыто?), число отзывов и авторы (студент/ментор).
+4. **Кампании «ушёл» с открытым окном у студентов с живой записью** — число и срок; ожидание 0, ненулевое — доклад Нурболату.
+5. Студенты `completed`-категории с кампанией пары вида «ушёл» (след прошлого ручного возврата) — ожидание 0, ненулевое — доклад без правки данных.
+6. Для п. 5 — сколько без кампании «завершил».
+
+### Правила (ID)
+
+D-40, DOM-16; DOM-02, DOM-04, DOM-14, DOM-19 (карта вида — в `shared`); API-01 (ER техничны; в `closeLeftCampaign` ветка — только «кампании нет»), API-02, API-03, D-47 (идемпотентность реакции), MAN-04, MAN-05, MAN-13; D-45 (контракт расширяется только Def реакции); D-36; ERR-06; TST-05, TST-08, TST-09; CODE-04 (причина ключа по виду, порядок ранней проверки, почему `closeWindow` без события); `process/rules.md` — классы с API, без хелперов.
+
+### Документы
+
+- Формулировка «окно закрывается временем, статус не хранится»: `review-campaign.ar.ts:25–28` (комментарий над Def), `:~98–102` (JSDoc класса), `ReviewCampaignArDef.description` (`:~32`), `review-campaign.state.ts:~16–19`. Новый смысл: окно закрывается временем (`expiresAt`); досрочно — возвратом студента, который сдвигает `expiresAt` на момент возврата; статуса «закрыта» нет, источник — `expiresAt`.
+- `roadmap/discussion.md:56` (DISC-OS-8 «Сейчас»): «не более одной кампании каждого вида судьбы («ушёл», «завершил») на пару (поток, студент); при возврате окно «ушёл» закрывается». DISC-OS-8 остаётся открытым.
+- Бриф Ф4: решение 13 (строка `create-student-campaign.er.ts`) и «Внешние зависимости» (`peer-review`) — ссылка на этот раздел (оркестратор).
+- `docs/state/**` — только `docs:gen`. `docs:impact` в u7-school нет — документы ищутся вручную.
+
+### Критерии приёмки
+
+- `abandoned` → `reinstated` → `completed`: две кампании пары — «ушёл» (окно закрыто в момент возврата, если было открыто) и «завершил» (новая, `created` один раз, адресаты — соученики без ушедших).
+- После возврата у студента нет окна «ушёл» в «Написать отзывы», у ментора — карточки; новые отзывы в этом окне — `REVIEW_WINDOW_CLOSED`; написанные читаются.
+- Повтор `reinstated`, `completed`, `abandoned` (новый `eventId`) — без записей и событий; повторный уход после возврата — без новой кампании.
+- Естественно закрытое окно возвратом не перезаписывается.
+- Дубль ключа из трёх частей — `VersionConflict`, файл не изменён; разные виды пары — оба сохранены; обновление кампании — одна запись, версия +1.
+- Кампании и отзывы до правки читаются; формат `peer-review/campaigns.json` не изменён.
+- Нет правок вне границ; ER-тест `:192` переписан; перечень `peer-review.module.test.ts:10` обновлён; `check`, гейт зелёные; `docs:gen` без лишнего diff.
+- Отчёт `dmg-data-keeper` без `error`, числа пп. 1–6 (п. 4 — отдельной строкой).
+
+### Решения по вопросам среза
+
+- **Q1 — Нурболат (терминал, 2026-12-08): закрывать окно «ушёл» при возврате** (вариант B; рекомендация была «оставить»). Отзывы и кампания не удаляются. Принятые риски: `reinstated` раньше создания кампании «ушёл» — закрывать нечего, окно откроется на 7 суток (окно гонки — секунды, возврат — отдельное действие ментора); текст `REVIEW_WINDOW_CLOSED` не меняется.
+- **Q2 — оркестратор: нет** новой кампании «ушёл» при повторном уходе (одна каждого вида на пару).
+- **Q3 — оркестратор:** `findBySubject` оставить с пояснением, добавить `findByFate`; переименование в `listBySubject` — не здесь (3 места вне модуля).
+- **Q4 — оркестратор:** backfill кампаний «завершил» для прошлых ручных возвратов не делается.
 
 ## Отчёты
 
