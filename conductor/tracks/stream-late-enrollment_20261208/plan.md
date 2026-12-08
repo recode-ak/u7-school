@@ -101,10 +101,10 @@
 
 ## Фаза 6: возврат — экраны и уведомления
 
-- [x] Task: Бриф — `dmg-tech-lead`: «↩️ Вернуть в поток» у выбывшего на «Студентах потока» с подтверждением, уведомление студенту «Ментор вернул тебя…» с шагом N из M и ссылкой в группу ([бриф](./slices/student-return-ui.md); `canReinstate` в `getStream`, «выбывший» = `state === 'left'`, уведомление `studentReinstated` — «пройдено N из M шагов» из `progress.module` (ФР-6 поправлена), ссылка на `streamEnrolled`; хвосты: текст `ALREADY_STUDYING` для ментора, заголовок `streamEnrolled`)
-- [ ] Task: Red — `dmg-test-designer`; запустить — падают
-- [ ] Task: Green — `dmg-ui-author`; гейт, `bun run check`
-- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [x] Task: Бриф — `dmg-tech-lead`: «↩️ Вернуть в поток» у выбывшего на «Студентах потока» с подтверждением, уведомление студенту «Ментор вернул тебя…» с шагом N из M и ссылкой в группу 3c5961c ([бриф](./slices/student-return-ui.md); `canReinstate` в `getStream`, «выбывший» = `state === 'left'`, уведомление `studentReinstated` — «пройдено N из M шагов» из `progress.module` (ФР-6 поправлена), ссылка на `streamEnrolled`; хвосты: текст `ALREADY_STUDYING` для ментора, заголовок `streamEnrolled`)
+- [x] Task: Red — `dmg-test-designer`; запустить — падают (25 red + 2 «нет модуля» + preview; коммит вместе с Green)
+- [x] Task: Green — `dmg-ui-author`; гейт, `bun run check` 1e06292 (`dmg-api-author` — `canReinstate`, `visible: true`; эскалация: 2 теста ждали `moved` на тот же адрес — `dmg-ui` даёт `stay`, тесты поправлены; 6953 pass / 0 fail)
+- [~] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'Возврат — экраны и уведомления' (Protocol in workflow.md)
 
 **Приёмка Ф6:** кнопка возврата только у выбывшего и только при идущем потоке, с подтверждением; студент получает уведомление со своим шагом и ссылкой в группу; снимки; `bun run check` зелёный. Закрывает критерии 6, 7 по возврату.

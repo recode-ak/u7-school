@@ -197,9 +197,19 @@ Spec: ФР-4, ФР-6, критерии 6 и 7 по возврату. Режим 
 
 ### Red — `dmg-test-designer` (Sonnet)
 
+Red по файлам: `get-stream.flags.uc.test.ts` 10 из 35 (`canReinstate`: ментор/админ в `active` — `true`; студент, гость, чужой ментор, организатор; `enrollment`/`completed`/`archived` — `false`; расхождение с `acceptsEntry` в наборе); `stream.module.student.test.ts` 1 (`visible: true`); `stream-students.scode.test.ts` 12 из 87 (доступность `left`+`canReinstate`, `confirm` и тексты, `command` со `studentId` показанного, переход с/без `showLeft`, `NOT_ABANDONED`/`NOT_FOUND` — `stayed` с перечитыванием, `RETURN_CLOSED`/`ALREADY_STUDYING`/`ACCESS_DENIED` — `refused` по коду, соседство с заявками и листанием); новые `student-reinstated.ncode.test.ts` (5) и `student-reinstated.view.test.ts` (3) — нет модуля; `open-school-bot.preview.test.ts` — нет экспорта `StudentReinstatedNotificationDef` (примеры `reinstated`, `noProgress`, `long`, `markdown`, `leftClosed`); E2E `streams-enroll.e2e.test.ts` 14–18 (кнопка у выбывшего, подтверждение «Нет»/«Да», уведомление и ссылка с группой, админ на чужом потоке). Оркестратор: `bun test` по трём пакетам — 785 pass / 25 fail + 2 «нет модуля».
+
+Судьба тестов: 75 прежних `stream-students.scode.test.ts` — оставлены (дублей нет); `worldOf` — третий параметр `canReinstate`; `streams-world.test-kit.ts` — `canReinstate` в `streamOf`/`Moves`/`answerCommand`, ответ и отказы `reinstateStudent`. Удалённых тестов нет. Строку `canReinstate` в test-kit'ы `learning`, `courses`, `mentoring`, `peer-review` добавляет автор. Экранирование и длина — только снимками (экранирует каркас).
+
 ### Green — `dmg-api-author` (Sonnet)
 
+`canReinstate` в выходе `getStream` (домен Def; backend — `canManage && stream.isRunning()`), строка `canReinstate: false` в test-kit'ах `learning`, `courses`, `mentoring`, `peer-review`; `visible: true` у `reinstateStudent`, комментарий снят. 42 pass / 0 fail по двум файлам, `tsc` — только ожидаемые ошибки UI.
+
 ### Green UI — `dmg-ui-author` (Sonnet)
+
+Действие `reinstate` на `streamStudents` («↩️ Вернуть в поток», `confirm` «Вернуть студента в поток?» / «Студент получит сообщение и продолжит с прежним прогрессом», `catches` `NOT_ABANDONED`/`NOT_FOUND`, `done` и `caught` — карточка того же студента); уведомление `studentReinstated` (Def, ncode, view, реестры); снимки: `left` — только вставка кнопки, новые `leftClosed` и 4 примера уведомления; `docs:gen`. Файлы — руками по образцу, без `bun run gen`.
+
+**Эскалация:** два red-теста ждали `moved` на адрес, равный текущему; `dmg-ui` (`action-run.ts:176–181`) даёт `stay` — оркестратор проверил код и вернул правку `dmg-test-designer`: в двух тестах `stayed` с перечитыванием, добавлен тест «адрес без студента → `moved` на карточку». Оркестратор: гейт зелёный, `bun run check` — 6953 pass / 0 fail, 372 снимка; коммит 1e06292.
 
 ### Безопасность — `dmg-security-auditor` (Sonnet)
 
