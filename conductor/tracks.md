@@ -35,5 +35,5 @@
 
 ---
 
-- [~] **Track: Генерация документации из графа (`dmg-core docs gen`, разделы `dmg-ui`) и перенос документации u7-school по частям `conductor/` / `process/` / `docs/` / `roadmap/` — п. 17 очереди, ветка `docs-from-graph`**
+- [x] **Track: Генерация документации из графа (`dmg-core docs gen`, разделы `dmg-ui`) и перенос документации u7-school по частям `conductor/` / `process/` / `docs/` / `roadmap/` — п. 17 очереди, ветка `docs-from-graph`**
 *Link: [./tracks/docs-from-graph_20261207/](./tracks/docs-from-graph_20261207/)*
