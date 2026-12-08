@@ -25,11 +25,6 @@
 
 ---
 
-- [?] **Кандидат: зачисление в идущий поток и возврат студента (D-DEBT-4) — п. 20 очереди**
-*Заготовка: [roadmap/stream-late-enrollment.md](../roadmap/stream-late-enrollment.md)*
-
----
-
 - [?] **Кандидат: `dmg-cli` — ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42) — п. 22 очереди**
 *Заготовка: [roadmap/dmg-cli.md](../roadmap/dmg-cli.md)*
 
@@ -57,3 +52,8 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
+
+---
+
+- [ ] **Track: Зачисление в идущий поток (заявка с одобрением ментора) и возврат выбывшего студента ментором (D-DEBT-4, с ним D-DEBT-7, D-DEBT-12) — п. 20 очереди, ветка `stream-late-enrollment`**
+*Link: [./tracks/stream-late-enrollment_20261208/](./tracks/stream-late-enrollment_20261208/)*

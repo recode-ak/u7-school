@@ -1,0 +1,126 @@
+# План: зачисление в идущий поток и возврат студента
+
+**Трек:** `stream-late-enrollment_20261208` · [spec](./spec.md)
+**Где:** рабочая копия `/home/nur/dev/kalki/u7-school-late-enrollment`, ветка `stream-late-enrollment` (от `main` `ad3edf5ab`). Основную копию `../u7-school`, `main` и `../u7-school-state-for-agents` (трек п. 18) не трогать. Живых данных `data/` в рабочей копии нет — тесты и seed только на `data/fixtures`. `dmg-core` и `dmg-ui` не правятся (если нужно — вопрос Нурболату). Слияние `main` → ветка — по [workflow.md](../../workflow.md) «Трек в отдельной ветке»; `docs/state/` — пересборкой `bun run docs:gen`, не руками.
+
+## Вход от п. 20а (несколько курсов и школ)
+
+Следующий трек п. 20а заменит правило «одна живая запись» (`notStudyingElsewhere`, D-40). Чтобы он менял одно место, а не три, брифы Ф3–Ф6 обязаны (заготовка `roadmap/multi-enrollment.md` § 0 — в `main` с `90199e09c`, в ветке появится после слияния):
+
+1. Одобрение и возврат подключают то же правило `StudentRules.rules.notStudyingElsewhere`, а не `SchoolStudentDqs.isStudent()` или `isInProgress()` в Ar, UC или экране.
+2. Заявка — не живая запись: `isInProgress()` для неё `false`, второго признака «занят ли человек» не вводить.
+3. Всё — по записи: новые UC и экраны берут запись по `studentId` или `streamId` (`getStudentInStream`, `OwnStudentDqs.inStream`), не `getActiveStudent` и не `getStudentByUser`; уведомления и отсчёт бездействия — на записи.
+4. Запрет ФР-7 — правило потока (записи этого потока), не «у человека есть запись».
+5. Группа для вернувшегося и одобренного — через основание `studying` в `GroupBasesDqs`, без отдельной ветки.
+6. Тесты отказа «живая запись в другом потоке» проверяют ошибку правила (`ALREADY_STUDYING`), не текст экрана.
+7. Новых текстов «ты уже учишься на другом потоке» не писать, кроме отказа самого правила.
+
+## Модели и усилие
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| 1 D-DEBT-7 и D-DEBT-12 | Стандарт — меняет поведение прохождения шагов у всех студентов | Sonnet | Sonnet | Opus | Sonnet |
+| 2 Слово в идущем потоке | По образцу — расширение правки потока, один круг | Sonnet | Sonnet | Sonnet | Sonnet |
+| 3 Заявка: домен и backend | Стандарт — новое доменное поведение, новые статусы, граница допуска | Opus, high | Sonnet, high | Opus | Opus |
+| 4 Возврат: домен и backend | Стандарт — новый переход, отсчёт бездействия; образец — Ф3 | Sonnet, high | Sonnet | Opus | Sonnet |
+| 5 Заявка: экраны и уведомления | Стандарт — первое уведомление ментору с решением; образец `decide-group-join` | Sonnet | Sonnet | Sonnet | Opus |
+| 6 Возврат: экраны и уведомления | По образцу — по Ф5 | Sonnet | Sonnet | Sonnet | Sonnet |
+| 7 Аудит и итог | Стандарт для аудита, остальное — оркестратор | Sonnet | — | Sonnet / оркестратор | Opus (ревью трека) |
+
+Ф1 и Ф2 малые — можно одной сессией ([token-economy.md](../../../process/token-economy.md) § 1).
+
+## Фаза 1: D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»
+
+- [ ] Task: Базовая линия — `bun run check` и `CI=true bun test` в рабочей копии; числа — в `summary.md`
+- [ ] Task: Бриф — `dmg-tech-lead`
+    - [ ] где искать «ближайший незавершённый шаг»: `StepCompletionDcs` (порядок снимка из `StreamAr`) или метод `StreamAr`; все дальнейшие пройдены — `finished`
+    - [ ] `nextModule` в `frontend/streams/logic/src/choose-next/stream-next.scode.ts`: ветка `ok(undefined)`
+    - [ ] тесты, закрепляющие поведение: `student.ar.test.ts` (`completeStep`), `step-completion.dcs.test.ts`, `stream-next.scode.test.ts`
+- [ ] Task: Red — `dmg-test-designer`: «пройденный шаг впереди» (Ar и DCS; после `creditStep` нет `STEP_NOT_CURRENT`), «все дальнейшие пройдены → finished», `nextModule` при `ok(undefined)` — не «последний»; запустить, убедиться, что падают
+- [ ] Task: Green — `dmg-domain-author` (Opus): `StepCompletionDcs` / `StudentAr.completeStep`; правка `stream-next.scode.ts`; `bun run scripts/agent-gate.ts`, `bun run check`
+- [ ] Task: Живые записи — `dmg-data-keeper`: записи с `completedAhead` и текущим шагом позади; миграция не ожидается
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»' (Protocol in workflow.md)
+
+**Приёмка Ф1:** тест «пройденный шаг впереди» красный до правки и зелёный после; после зачёта синхронизацией студент отмечает шаг без `STEP_NOT_CURRENT` и переходит на ближайший незавершённый; тест `nextModule` при `ok(undefined)` — модуль не «последний»; `bun run check` зелёный. Закрывает критерии spec 9, 10.
+
+## Фаза 2: кодовое слово в идущем потоке
+
+- [ ] Task: Бриф — `dmg-tech-lead`: разделить замок `ENROLLMENT_FIELDS` (`stream.ar.ts`): `enrollmentKey` правится в наборе и идущем потоке, `startDate` заперта после запуска; текст `ENROLLMENT_FIELDS_LOCKED` — о дате; `completed` / `archived` — отказ; экран и логика `stream-edit`
+- [ ] Task: Red — `dmg-test-designer`: смена и удаление слова в `active` (Ar, UC `editStream`), сброс счёта попыток, `startDate` в `active` — отказ, `archived` — `ARCHIVED_READONLY`; `stream-edit.scode` в идущем потоке; запустить — падают
+- [ ] Task: Green — `dmg-domain-author` (Sonnet) — `stream.ar.ts`, `stream.errors.ts`; `dmg-ui-author` — `stream-edit.screen.ts`, `stream-edit.scode.ts`, снимок; гейт, `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'Кодовое слово в идущем потоке' (Protocol in workflow.md)
+
+**Приёмка Ф2:** слово меняется и убирается в идущем потоке (тесты Ar и UC); дата старта в идущем потоке — отказ с текстом о дате; смена слова сбрасывает счёт неверных попыток; снимок экрана правки идущего потока; `bun run check` зелёный. Закрывает критерий 3, часть 7.
+
+## Фаза 3: заявка в идущий поток — домен и backend
+
+- [ ] Task: Бриф — `dmg-tech-lead` (Opus, high)
+    - [ ] статусы «заявка» и «отклонена» в `STUDENT_STATUSES`; признак записи (не живая, не завершённая); `outcomeCategory` и `OutcomeCategoryVo`
+    - [ ] читатели статуса — каждый с решением: `SchoolStudentDqs`, `GroupBasesDqs`, `StreamMembersDqs` и `studentsSettled`, `stream-content-sync.dcs.ts`, `student-progress.dqs.ts`, `stream-progress.dqs.ts`, `student-fate.dqs.ts` (peer-review), `student.json-repo.ts` (sweep), `get-active-student.uc.ts`, `get-student-by-user.uc.ts`, `Record<StudentStatus,…>` во `frontend/app/src/study-record-states.ts`, `frontend/learning/logic/src/my-study/study-record-marks.ts`, `streams-world.test-kit.ts`, `student-outcome-standing.ts`
+    - [ ] `enrollStudent`: правило «набор или идёт» вместо `streamEnrolling`; исход `requested`; правила «заявка уже подана», «нет записи `abandoned` в этом потоке» (ФР-7) — до сверки слова; событие заявки отдельно от `enrolled`
+    - [ ] UC `approveRequest` / `declineRequest`, Policy `mentorOrAdmin`, поле «активен с», события решения
+    - [ ] тесты, закрепляющие состав (перечни ошибок, событий, UC) — grep по `*.test.ts`
+    - [ ] сверка с разделом «Вход от п. 20а» — каждый пункт с местом в коде
+- [ ] Task: Red — `dmg-test-designer` (high): сценарии критериев 1, 2, 5 spec, «заявка не мешает записи в другой поток», «поток с заявкой не завершить», допуск; запустить — падают
+- [ ] Task: Green — `dmg-domain-author` (Opus): состояние, правила, Ar, UC, события, ошибки, читатели статуса
+- [ ] Task: Green — `dmg-api-author`: backend (`student.json-repo.ts`, сборка модуля); гейт, `bun run check`
+- [ ] Task: Живые записи — `dmg-data-keeper`: новые статусы и поле, старые `abandoned` без `abandonDetails`, повторные записи выбывших в одном потоке в данных; миграция не ожидается — иначе протокол опасной задачи
+- [ ] Task: Безопасность — `dmg-security-auditor`: допуск решения по заявке, подача без обхода попыток и блокировки, гонка одобрения с записью в другой поток
+- [ ] Task: Ревью — `dmg-reviewer` (Opus); правки
+- [ ] Task: Conductor - User Manual Verification 'Заявка в идущий поток — домен и backend' (Protocol in workflow.md)
+
+**Приёмка Ф3:** слово в идущем потоке → «заявка» без шагов; в `completed` / `archived` — отказ; «Принять» → `active` с первым шагом, бездействие от одобрения; «Отклонить» → «отклонена», повторная заявка — новой записью; одобрение при живой записи в другом потоке, повторная заявка при ждущей, повторное слово выбывшего, не ментор и не админ — отказы; заявка не даёт основания в группе и не мешает записи в другой поток; поток с ждущей заявкой не завершить; отчёты data-keeper и security без `error`; `bun run check` зелёный. Закрывает критерии 1, 2, 5.
+
+## Фаза 4: возврат выбывшего — домен и backend
+
+- [ ] Task: Бриф — `dmg-tech-lead` (high), со сверкой «Вход от п. 20а»: переход `abandoned → active` (условия — поток идёт, нет живой записи в другом потоке), UC возврата с `mentorOrAdmin`, событие «студент возвращён», снятие `abandonDetails`, сброс `notices`, «активен с» и `inactiveDays`, закрытое занятие не возобновляется
+- [ ] Task: Red — `dmg-test-designer`: критерий 4 spec, sweep не снимает вернувшегося; запустить — падают
+- [ ] Task: Green — `dmg-domain-author` (Opus); `dmg-api-author` — backend; гейт, `bun run check`
+- [ ] Task: Живые записи — `dmg-data-keeper`; безопасность — `dmg-security-auditor` (допуск возврата)
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'Возврат выбывшего — домен и backend' (Protocol in workflow.md)
+
+**Приёмка Ф4:** возврат `abandoned → active` с прежними шагами и текущим шагом; бездействие от возврата (тест `inactiveDays` и sweep); отказы — поток не идёт, есть живая запись в другом потоке, не ментор и не админ; закрытое занятие не возобновляется; `bun run check` зелёный. Закрывает критерий 4.
+
+## Фаза 5: заявка — экраны и уведомления
+
+- [ ] Task: Бриф — `dmg-tech-lead`: экраны `stream-enroll`, `stream-enrolled` (заявка в идущий поток), заявки на «Студентах потока» и экран решения (образец `decide-group-join`), уведомления ментору (запись в наборе, заявка), студенту (одобрение со ссылкой в группу, отказ); получатели — менторы потока; действия в уведомлении — по контракту `dmg-ui`, иначе ссылка на экран решения
+- [ ] Task: Red — `dmg-test-designer`: логика экранов и уведомлений, снимки; запустить — падают
+- [ ] Task: Green — `dmg-ui-author`; гейт, `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer` (Opus); правки
+- [ ] Task: Conductor - User Manual Verification 'Заявка — экраны и уведомления' (Protocol in workflow.md)
+
+**Приёмка Ф5:** в идущем потоке экран ввода слова не показывает «набор закрыт», после слова — «Заявка отправлена ментору»; ментор получает уведомление о записи в наборе и о заявке, решает с экрана; студент получает одобрение (со ссылкой в группу) или отказ; в наборе — «Запись прошла», как раньше; снимки; `bun run check` зелёный. Закрывает критерии 6, 7 по заявке.
+
+## Фаза 6: возврат — экраны и уведомления
+
+- [ ] Task: Бриф — `dmg-tech-lead`: «↩️ Вернуть в поток» у выбывшего на «Студентах потока» с подтверждением, уведомление студенту «Ментор вернул тебя…» с шагом N из M и ссылкой в группу
+- [ ] Task: Red — `dmg-test-designer`; запустить — падают
+- [ ] Task: Green — `dmg-ui-author`; гейт, `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'Возврат — экраны и уведомления' (Protocol in workflow.md)
+
+**Приёмка Ф6:** кнопка возврата только у выбывшего и только при идущем потоке, с подтверждением; студент получает уведомление со своим шагом и ссылкой в группу; снимки; `bun run check` зелёный. Закрывает критерии 6, 7 по возврату.
+
+## Фаза 7: аудит уведомлений ментора и итог
+
+- [ ] Task: Аудит — `dmg-tech-lead`: уведомления ментора по жизни записи (запись, заявка, уход сам, снятие за бездействие, возврат, итог) — что было, что добавлено; мелкий пробел — закрыть задачей здесь, крупный — вопрос Нурболату или долг
+- [ ] Task: Долг: снять D-DEBT-4, D-DEBT-7, D-DEBT-12 из `roadmap/debt/product.md`; заготовку `roadmap/stream-late-enrollment.md` удалить (ссылки на неё — в `queue.md`, долге, `multi-enrollment.md` — снять или перевести на архив трека); трек в `tracks.md` — `[x]`
+- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow; `docs:gen` без diff
+- [ ] Task: Итог — `summary.md` (аудит — критерий 8; удалённые тесты — строки «что защищал → где покрыто»), хвосты приёмки → `summary-tails.md`, архив по workflow
+- [ ] Task: Conductor - User Manual Verification 'Аудит уведомлений ментора и итог' (Protocol in workflow.md)
+
+**Приёмка Ф7:** аудит в `summary.md`; записи долга сняты; финальный гейт без регрессов; ручной правки состояния для этих случаев больше нет. Закрывает критерии 8, 11.
+
+## Покрытие spec
+
+1, 2, 5 → Ф3; 3 → Ф2; 4 → Ф4; 6 → Ф5, Ф6; 7 → Ф2, Ф5, Ф6; 8 → Ф7; 9, 10 → Ф1; 11 → Ф7.
+
+## Порядок и риски
+
+- Ф1 первой: правит `completeStep`, который трогают Ф3 и Ф4. Ф2 независима (агрегат потока). Ф3 → Ф4 (поле «активен с»). Ф5 после Ф3, Ф6 после Ф4; Ф5 и Ф6 последовательно (общий экран «Студенты потока»).
+- Читателей статуса много (Ф3): пропуск одного — заявка станет «живой» или «завершённой» не там; бриф перечисляет каждого с решением.
+- Параллельный трек п. 18 правит `docs/state/` — при слиянии пересборка.
+- Живые данные — `dmg-data-keeper` в Ф1, Ф3, Ф4; миграция — только по протоколу опасной задачи.
