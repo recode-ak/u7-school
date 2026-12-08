@@ -52,7 +52,7 @@
 
 **Приёмка Ф3:** `check` зелёный; два прогона `docs gen` на копии u7-school дают одно дерево; битых ссылок нет; обсуждение «каталоги на модуль» снято; документы пакета сходятся с кодом (`documentarian` — без расхождений).
 
-## Фаза 4: `dmg-ui` — пути к коду, сторис, разделы
+## Фаза 4: `dmg-ui` — пути к коду, сторис, разделы [checkpoint: 1ac154d]
 
 - [x] Task: `dmg-ui` на локальный `dmg-core` трека (симлинк `node_modules/dmg-core`); peer и dev — `^0.16.0` (до тега — связка) (симлинк и peer `^0.16.0` — в коммите green; dev `#v0.15.0` → `#v0.16.0` — в Ф8 с тегом; на ядре Ф3 9 падений по делу, tsc зелёный; стенд — `node_modules/dmg-ui` на worktree)
 - [x] Task: Бриф среза — `dmg-tech-lead` (`slices/dmg-ui-state.md`): `ui-docs.ts`, `ui-story-docs.ts`, `ui-notification-docs.ts`; пути `*.scode.ts`/`*.ncode.ts`/`*.view.ts` по `layers`; сторис — переходы списком, `startsFrom` строкой, «Вход» по ФР-5 (стенд 569 934, −26,7 %; О-1 — в допуске В-16, R-5 не брать; правки `dmg-core` нет)
@@ -60,7 +60,7 @@
 - [x] Task: Green — автор (Opus) по TDD; `check` `dmg-ui` (dmg-ui ce4d86c; 7851 pass; стенд 569 903, −26,7 %, ссылок 2 782 / битых 0, «Без пути» 0)
 - [x] Task: Документы пакета — `documentarian`: D-UI-NN (уточнение D-UI-155), гайд; обсуждение «отказ, снятый доступностью» снять (легенда — в `dmg-core`); версия 0.23.0 — в D-UI-156 и README «Что сломано» (`CHANGELOG.md` в пакете нет) (dmg-ui ca95562, 77017ca: D-UI-156, DISC-UI-42 снят; сверка `documentarian` — 1 расхождение поправлено, хвост D-UI-155 — пометкой «Уточнено»)
 - [x] Task: Ревью — `dmg-reviewer`; правки (dmg-ui 484c96b; 0 блокеров, 14 замечаний приняты; 7838 pass)
-- [ ] Task: Conductor - User Manual Verification 'dmg-ui — пути к коду, сторис, разделы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'dmg-ui — пути к коду, сторис, разделы' (Protocol in workflow.md)
 
 **Приёмка Ф4:** `check` `dmg-ui` зелёный на `dmg-core` трека; в состоянии сторис нет Mermaid и JSON `startsFrom`; у экранов и уведомлений есть «Код:»; обсуждение «отказ, снятый доступностью» снято; документы пакета сходятся с кодом.
 
