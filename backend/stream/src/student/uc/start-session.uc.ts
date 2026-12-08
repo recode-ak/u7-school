@@ -15,7 +15,7 @@ import type { StreamDeps, StreamUser } from '../../stream.module';
 
 type Loaded = { readonly student: StudentAr };
 
-/** Другие записи человека — кандидаты на закрытие занятия (ФР-8). */
+/** Другие записи человека — кандидаты на закрытие занятия (D-OS-15). */
 type Fetched = { readonly others: readonly StudentAr[] };
 type Input = ParsedInputOf<typeof StartSessionUcDef>;
 
