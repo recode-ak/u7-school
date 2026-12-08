@@ -70,7 +70,7 @@
 - [x] Task: `docs/index.md` — «читатель `state/` — агент-разработчик»; `docs/docs-strategy.md` — структура состояния с каталогами на модуль; `docs:links`, `docs:check` (1cebdf8)
 - [x] Task: Проверки приёмки скриптом (scratchpad): объём `docs/state/` против базовой линии; каждое `label`/`description` `graph.json` есть в `docs/state/`; каждый путь «Код:» существует; список узлов без пути с причиной — в `summary.md` (569 903, −26,7 %; пропавших подписей 0; путей 535 — все есть; без пути 0 — `summary.md` «Приёмка Ф5»)
 - [x] Task: Ревью — `dmg-reviewer` (свежий читатель на трёх страницах: модуль, UC, экран) (0 error / 0 major, 5 minor, 1 question; ручные листы — 0721f07; пути `events`/`errors`/`policy`/`rules` — вход в Ф6, `summary.md` «Ревью Ф5»)
-- [ ] Task: Conductor - User Manual Verification 'u7-school — пересборка и документы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'u7-school — пересборка и документы' (Protocol in workflow.md)
 
 **Приёмка Ф5:** `check` зелёный; объём `docs/state/` — цифры против базы, оценка по В-16; подписи и описания — все на месте; все пути «Код:» существуют; узлы без пути перечислены.
 
