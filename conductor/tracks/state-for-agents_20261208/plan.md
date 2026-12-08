@@ -19,11 +19,11 @@
 
 ## Фаза 1: `dmg-core` — источник путей к коду
 
-- [x] Task: Базовая линия — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека), `dmg-core`, `dmg-ui`; объём `docs/state/` (файлы, символы, ≈токены — способом замера `docs-state-usage-2026-12.md`); числа — в `summary.md`
-- [~] Task: Спайк и бриф — `dmg-tech-lead` (`slices/code-paths.md`)
-    - [ ] спайк на копии u7-school: поиск по файлам (В-9) для всех UC, ER, Job, Ar, модулей, экранов, уведомлений, сторис — промахи и коллизии списком; если промахов > 5 % — запасной путь (агрегат и сторис из рёбер графа, В-9 вариант C) в бриф
-    - [ ] бриф: класс `CodePaths` (`GenLayout` + поиск по файлам, типы в `*.types.ts`), замена `SourceOf` на `codeOf(node): readonly string[]`, контекст для поставщика (порт `docs`), строка «Код:» в шапке страницы и колонка у строк ER/Job (В-10), список «без пути» в выводе `docs gen`
-- [ ] Task: Red — `dmg-test-designer`: UC с файлами domain и backend, без файла, два кандидата, модуль, Ar, ER/Job строкой, детерминизм, список «без пути»; запуск — падают
+- [x] Task: Базовая линия (d84a25e) — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека), `dmg-core`, `dmg-ui`; объём `docs/state/` (файлы, символы, ≈токены — способом замера `docs-state-usage-2026-12.md`); числа — в `summary.md`
+- [x] Task: Спайк и бриф — `dmg-tech-lead` (`slices/code-paths.md`)
+    - [x] спайк на копии u7-school: поиск по файлам (В-9) для всех UC, ER, Job, Ar, модулей, экранов, уведомлений, сторис — промахи и коллизии списком; если промахов > 5 % — запасной путь (агрегат и сторис из рёбер графа, В-9 вариант C) в бриф
+    - [x] бриф: класс `CodePaths` (`GenLayout` + поиск по файлам, типы в `*.types.ts`), замена `SourceOf` на `codeOf(node): readonly string[]`, контекст для поставщика (порт `docs`), строка «Код:» в шапке страницы и колонка у строк ER/Job (В-10), список «без пути» в выводе `docs gen`
+- [~] Task: Red — `dmg-test-designer`: UC с файлами domain и backend, без файла, два кандидата, модуль, Ar, ER/Job строкой, детерминизм, список «без пути»; запуск — падают
 - [ ] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'dmg-core — источник путей к коду' (Protocol in workflow.md)
