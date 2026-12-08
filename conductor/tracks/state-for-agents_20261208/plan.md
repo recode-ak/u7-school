@@ -58,7 +58,7 @@
 - [x] Task: Бриф среза — `dmg-tech-lead` (`slices/dmg-ui-state.md`): `ui-docs.ts`, `ui-story-docs.ts`, `ui-notification-docs.ts`; пути `*.scode.ts`/`*.ncode.ts`/`*.view.ts` по `layers`; сторис — переходы списком, `startsFrom` строкой, «Вход» по ФР-5 (стенд 569 934, −26,7 %; О-1 — в допуске В-16, R-5 не брать; правки `dmg-core` нет)
 - [x] Task: Red — `dmg-test-designer`: «Код:» у экрана, уведомления, сторис, UI-модуля; в сторис нет `mermaid` и JSON переходов; разделы по ФР-2–5; запуск — падают (+34 / ~12 / −20 тестов; 6 файлов — нет `UiCode`/`UiStoryMoves`/`UiDocs`, 7 падений по делу; логика тестов проверена на копии прототипа)
 - [x] Task: Green — автор (Opus) по TDD; `check` `dmg-ui` (dmg-ui ce4d86c; 7851 pass; стенд 569 903, −26,7 %, ссылок 2 782 / битых 0, «Без пути» 0)
-- [ ] Task: Документы пакета — `documentarian`: D-UI-NN (уточнение D-UI-155), гайд; обсуждение «отказ, снятый доступностью» снять (легенда — в `dmg-core`); версия 0.23.0 — в D-UI-156 и README «Что сломано» (`CHANGELOG.md` в пакете нет)
+- [x] Task: Документы пакета — `documentarian`: D-UI-NN (уточнение D-UI-155), гайд; обсуждение «отказ, снятый доступностью» снять (легенда — в `dmg-core`); версия 0.23.0 — в D-UI-156 и README «Что сломано» (`CHANGELOG.md` в пакете нет) (dmg-ui ca95562, 77017ca: D-UI-156, DISC-UI-42 снят; сверка `documentarian` — 1 расхождение поправлено, хвост D-UI-155 — пометкой «Уточнено»)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'dmg-ui — пути к коду, сторис, разделы' (Protocol in workflow.md)
 
