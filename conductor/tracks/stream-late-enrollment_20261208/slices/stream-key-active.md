@@ -92,3 +92,7 @@ DOM-* (инвариант внутри `StreamAr`); TST-08, TST-05; CODE-04 (к�
 ### Green домен — `dmg-domain-author` (Sonnet)
 
 `StreamAr`: `isStartEditable()`, `isEnrollmentKeyEditable()`; `edit` — пустая правка, `archived`, изменённые поля, замок даты, замок слова; `ENROLLMENT_FIELDS` осталась для `touchedFields`. `ENROLLMENT_KEY_CLOSED` в `stream.errors.ts`, `EditReject`, `EditStreamUcDef.errors` (описание UC общее — не менялось). `getStream`: `canEditEnrollment = canEdit && isEnrollmentKeyEditable()`, описания поля в Def и `stream-data.ts`. Тесты не менялись; домен и backend — 1752 pass / 0 fail (проверено оркестратором).
+
+### Green UI — `dmg-ui-author` (Sonnet)
+
+`stream-edit.screen.ts`: формы `editStart`, `editKey`, поле `isEnrolling`, `catches` с `ENROLLMENT_KEY_CLOSED`, примеры `started` (`isEnrolling: false`) и новый `completed` (строка в `open-school-bot.preview.test.ts`). `stream-edit.scode.ts`: `actions`, `availability`, `load`, `defaults`, `editing`. `WHAT` — две строки («Дата старта: пока идёт набор.», «Кодовое слово: пока поток идёт.»). Вне границ: `stream-card.scode.test.ts:969` — проверка новых имён; `streams-create.e2e.test.ts` — переведён на «✏️ Дата старта» (форма из одного поля отправляется без итога); `docs/architecture/ui-module.md` — описание действий `streamEdit`. В red-тесте `stream-edit.scode.test.ts:87` — `as const` для `tsc`, поведение не менялось. Снимок: изменились только `streamEdit` (+16/−4). Гейт оркестратора зелёный; `docs:gen`; `check` — 6443 pass / 0 fail. Коммит 142ea12.

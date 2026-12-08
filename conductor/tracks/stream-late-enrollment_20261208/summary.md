@@ -7,3 +7,11 @@
 - `CI=true bun run check` — зелёный.
 - `bun test` — **6409 pass / 0 fail**, 529 файлов; e2e генератора — 5 pass.
 - Подготовка свежей рабочей копии (без неё `check` красный): `bun run graph` — `.dmg/graph.json` в `.gitignore`, без него `docs:links` даёт 4 нарушения; `bun run seed:fixtures` — `data/fixtures/` не в git, без него падают 5 тестов `DataDirAudit`.
+
+## Удалённые тесты
+
+| Тест | Что защищал | Где покрыто / почему не нужен |
+|---|---|---|
+| `stream.ar.test.ts`: «отказ правки (слово после старта) момент не ставит» (Ф2) | слово в `active` отклоняется и не сбрасывает счёт попыток | поведение отменено (ФР-1б); «active: смена/снятие слова ставит момент», «completed: отказ по слову момент не ставит» |
+| `stream.ar.test.ts`, `edit-stream.uc.test.ts`: строки «слово / очистка → `ENROLLMENT_FIELDS_LOCKED`» в `active`, `completed` (Ф2) | слово заперто после старта | поведение отменено; блоки `active` (слово правится) и `completed` (`ENROLLMENT_KEY_CLOSED`) |
+| `stream-edit.scode.test.ts`: тесты формы `editEnrollment` (Ф2) | форма «✏️ Набор» | форма заменена; те же сценарии — на `editStart` и `editKey` |
