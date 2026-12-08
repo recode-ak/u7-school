@@ -45,7 +45,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 - Тесты `state-docs.*` и `code-paths.*` без правки ожиданий — `docs gen` ведёт себя как прежде.
 - Удалённые или слитые тесты — строки TST-08.
 
-## Фаза 2: `dmg-core` — CLI, конфиг, текст и JSON
+## Фаза 2: `dmg-core` — CLI, конфиг, текст и JSON [checkpoint: d0ca2d4]
 
 - [x] Task: Бриф Ф2 (`dmg-tech-lead`): секция `graph.app`, формат текста и `--json`, строка границы, предел `show`, замер времени скана файлов `c4ceaee` — [slices/f2-cli.md](./slices/f2-cli.md)
 - [x] Task: Red-тесты (`dmg-test-designer`) `main-*.test.ts` `27943c7` (dmg-core `f8d4576`)
@@ -55,7 +55,7 @@ Push тегов, слияние в `main`, выкатка — только с п
     - [x] запуск — падают
 - [x] Task: Реализация (автор) `27943c7` (dmg-core `f8d4576`): `src/cli/query-command.ts`, ветка в `main.ts`, `ProjectConfig` с секцией `graph`; `AppLoader` и `CodeScan` переиспользуются
 - [x] Task: Ревью (`dmg-reviewer`) и правки по `error` `27943c7` (dmg-core `f8d4576`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — CLI, конфиг, текст и JSON' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — CLI, конфиг, текст и JSON' `d0ca2d4` (Protocol in workflow.md)
 
 **Критерии приёмки Ф2:**
 - `check` зелёный; `bunx dmg-core show|who-calls|impact <id>` работают на учебном приложении без аргумента файла.
