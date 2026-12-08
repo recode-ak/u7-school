@@ -13,9 +13,9 @@
 
 ## Фаза 1: домен и DQS
 
-- [ ] Task: Рабочая копия — из основной копии `git worktree add ../u7-school-multi-enrollment -b multi-enrollment main`, в ней `bun install`; дальше вся работа трека, включая отметки в `plan.md`, — только там
-- [ ] Task: Базовая линия — `bun run check` и `CI=true bun test`, числа — в `summary.md`
-- [ ] Task: Бриф среза — `dmg-tech-lead` (`slices/domain.md`)
+- [x] Task: Рабочая копия — из основной копии `git worktree add ../u7-school-multi-enrollment -b multi-enrollment main`, в ней `bun install`; дальше вся работа трека, включая отметки в `plan.md`, — только там `f84820c`
+- [x] Task: Базовая линия — `bun run check` и `CI=true bun test`, числа — в `summary.md` `f84820c`
+- [~] Task: Бриф среза — `dmg-tech-lead` (`slices/domain.md`)
     - [ ] форма DQS ФР-2: как передать школу потока (записи вместе с потоками или карта «поток → школа»), имена методов
     - [ ] `accept-group-leave`: что отмечает `noteLeftGroup` при нескольких живых записях — по потребителю события `leftGroup`
     - [ ] нужен ли одобрению и возврату `findByUser` после снятия правила
