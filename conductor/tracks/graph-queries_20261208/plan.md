@@ -84,7 +84,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 **Критерии приёмки Ф4:** `check` `dmg-ui` зелёный; каждый вид связи `dmg-ui` размечен или явно оставлен без пометки, виды узлов — с `partOfParent` или без (тест-перечень); тег `v0.24.0`.
 
-## Фаза 5: u7-school — тропинки, правила, подъём
+## Фаза 5: u7-school — тропинки, правила, подъём [checkpoint: bc5d64de9]
 
 - [x] Task: Бриф Ф5 (`dmg-tech-lead`): формат транскриптов — проверить на реальных файлах `~/.claude/projects/-home-nur-dev-kalki-u7-school-state-for-agents/` (сессии и `subagents/agent-*.jsonl`, поля usage) — [slices/f5-trails.md](./slices/f5-trails.md); стратегических вопросов нет
 - [x] Task: Red-тесты (`dmg-test-designer`) скрипта на маленьких фикстурах JSONL: классы вызовов (обход: `docs/state/`, `grep` по `id` графа, `graph.json`; запрос: `show`/`impact`/`who-calls`), токены, образцы команд, ничего не пишет на диск; запуск — падают (32 теста) `8ad50ba`
@@ -92,7 +92,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 - [x] Task: Правила (оркестратор): раздел «Тропинки» в `process/token-economy.md` (В-10–В-12); шаг в «Завершении трека» `conductor/workflow.md`; `roadmap/tool-demand.md` не заводить до первой записи `5dd6e42`; проверить, нужна ли правка в polis (`kinship.md`) — родственный: не нужно сейчас (polis на `dmg-core` 0.14.0, без `docs/state/` и запросов; шаг и скрипт — при подъёме polis на 0.17.0+), строка в `summary.md`
 - [x] Task: Подъём (оркестратор): `dmg-core#v0.17.0`, `dmg-ui#v0.24.0`; секция `graph.app` в `.dmg/config.json`, скрипты `graph`/`docs:gen` без аргумента; `bun install`, `bun run dmg:sync`, `bun run docs:gen`; строка «что есть сейчас» в `AGENTS.md`; `bun run check` `e57ac9f` — плюс `agents:sync` (копии ролей), `llms.txt`, `docs/tech-stack.md`; `check` 6409 pass; `impact` на T2 — приложение в `summary.md`
 - [x] Task: Ревью (`dmg-reviewer`) и правки по `error` — 0 error, 1 major (сегменты grep в кавычках, `id` занижен), 4 minor, 1 question — все взяты кругом red → автор; `id` 7 → 13 `81afec0bd`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 5: u7-school — тропинки, правила, подъём' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 5: u7-school — тропинки, правила, подъём' `bc5d64de9` (Protocol in workflow.md)
 
 **Критерии приёмки Ф5:**
 - `check` зелёный; роли в `.agents-core/roles` содержат строку маршрута после sync.
