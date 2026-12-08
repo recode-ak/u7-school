@@ -15,11 +15,6 @@
 
 ---
 
-- [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 20а очереди**
-*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
-
----
-
 - [?] **Кандидат: `dmg-cli` — ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42) — п. 22 очереди**
 *Заготовка: [roadmap/dmg-cli.md](../roadmap/dmg-cli.md)*
 
@@ -47,3 +42,8 @@
 
 - [?] **Кандидат: виды проверки бота — в пакеты: тестовый мир и часы (`dmg-core`), сквозной тест, стенограмма и живой прогон с панелью (`dmg-ui`) — п. 25 очереди**
 *Заготовка: [roadmap/test-modes.md](../roadmap/test-modes.md)*
+
+---
+
+- [ ] **Track: Несколько курсов одновременно — снять правило «одна живая запись на платформу», чтения по потоку, «Моя учёба» при нескольких записях (п. 20а очереди)**
+*Link: [./tracks/multi-enrollment_20261208/](./tracks/multi-enrollment_20261208/)*

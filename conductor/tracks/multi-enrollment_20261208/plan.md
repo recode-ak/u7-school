@@ -1,0 +1,92 @@
+# План: несколько курсов одновременно
+
+**Трек:** `multi-enrollment_20261208` · [spec](./spec.md)
+**Где:** u7-school, основная копия, ветка `main`. Параллельных треков нет. `dmg-core` и `dmg-ui` не правятся. `data/` не трогать.
+
+## Модели и усилие
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| 1 домен и DQS | Стандарт — новое доменное поведение: снятие правила, DQS с областью, уход из группы, автосмена занятия | Opus, high | Sonnet | Sonnet (Opus при втором красном круге) | Opus |
+| 2 запись по потоку, удаление UC | Стандарт — меняется поведение экранов и состав UC, проверка ФР-4 | Sonnet, high | Sonnet | Sonnet; механика (e2e, удаления) — flash | Opus |
+| 3 «Моя учёба», уведомления, данные, документы | Стандарт — меняется вид для человека; часть — закрепляющие тесты | Sonnet | Sonnet | Sonnet | Opus |
+
+## Фаза 1: домен и DQS
+
+- [ ] Task: Базовая линия — `bun run check` и `CI=true bun test`, числа — в `summary.md`
+- [ ] Task: Бриф среза — `dmg-tech-lead` (`slices/domain.md`)
+    - [ ] форма DQS ФР-2: как передать школу потока (записи вместе с потоками или карта «поток → школа»), имена методов
+    - [ ] `accept-group-leave`: что отмечает `noteLeftGroup` при нескольких живых записях — по потребителю события `leftGroup`
+    - [ ] нужен ли одобрению и возврату `findByUser` после снятия правила
+    - [ ] ФР-8: место автосмены занятия (UC `startSession`, DCS над записями человека или событие и реакция, D-41); итог закрытого занятия, как у `endSession`; что отдаёт UC для строки на экране
+    - [ ] пересмотр тестов модуля (TST-08): `student.rules.test`, тесты `enroll`/`approve`/`reinstate` домена и backend, `school-student.dqs.test`, `group-bases.dqs.test`, `stream.module.student.test`
+- [ ] Task: Red — `dmg-test-designer`: приёмка 1–4 spec (запись в другой модуль и во второй поток того же модуля; отказы своего потока; одобрение и возврат при живой записи в другом потоке; DQS `live`/`liveIn`/`isStudent`/`isStudentOf` на двух школах фикстур; группа — один член, уход из одного потока не исключает, из последнего исключает; ФР-8 — занятие в B закрывает открытое занятие в A). Запустить и убедиться, что падают
+- [ ] Task: Green — `dmg-domain-author`, затем `dmg-api-author`: удалить `notStudyingElsewhere` из правил и трёх UC; развить `SchoolStudentDqs`, удалить `liveRecord()`; `accept-group-leave` по решению брифа; автосмена занятия (ФР-8); лишний `findByUser` в `fetch` убрать; исправить ссылки на D-40 в комментариях. `ALREADY_STUDYING` остаётся до Ф2. `bun run scripts/agent-gate.ts`, `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'Домен и DQS' (Protocol in workflow.md)
+
+**Приёмка Ф1:**
+- приёмки 1–4 и доменная часть приёмки 10 spec покрыты тестами, которые были красными до реализации;
+- `grep -rn "notStudyingElsewhere\|liveRecord" platform backend frontend runners` пуст;
+- у каждого удалённого теста есть строка «что защищал → где покрыто» в `summary.md`;
+- `bun run check` зелёный.
+
+## Фаза 2: запись по потоку, удаление «единственной записи»
+
+- [ ] Task: Бриф среза — `dmg-tech-lead` (`slices/entry.md`)
+    - [ ] «было → стало» для `stream-card` и `stream-enroll` (по отчёту `dmg-ux`: поля, `reads`, примеры, вид)
+    - [ ] перевод трёх e2e бота с `getStudentByUser`; судьба `canReadActive`
+    - [ ] форма проверки ФР-4: тест над Def модулей (вход по `userId` без `streamId`/`schoolId`/`studentId`, выход не список → отказ); тест DQS
+- [ ] Task: Red — `dmg-test-designer`: карточка — «Записаться» видна при живой записи в другом потоке, запись зрителя из этого потока; экран записи — без отказа; `set-next-preference`, `get-stream-step`, `get-stream-lesson-steps` с двумя живыми записями; проверка ФР-4 (тест на тестовом UC с «единственной записью» падает). Запустить и убедиться, что падают
+- [ ] Task: Green — `dmg-ui-author` (экраны, манифесты, вид, снимки `stream-card` и `stream-enroll`) и `dmg-api-author` (удаление `getActiveStudent`, `getStudentByUser`, `canReadActive`, `ALREADY_STUDYING`; e2e бота; проверка ФР-4). `bun run graph`, `bun run docs:gen`, `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification 'Запись по потоку, удаление единственной записи' (Protocol in workflow.md) — тестовый мир: персона с живой записью в потоке A открывает карточку и запись потока B
+
+**Приёмка Ф2:**
+- `bunx dmg-core who-calls getActiveStudent` и `getStudentByUser` — узел не найден;
+- `grep -rn "getActiveStudent\|getStudentByUser\|GetActiveStudentUcDef\|hasLiveEnrollment\|activeStreamId\|ALREADY_STUDYING" platform backend frontend runners scripts` пуст (приёмка 6);
+- проверка ФР-4 падает на тестовом UC с «единственной записью»;
+- снимки карточки и записи пересобраны с просмотром разницы (часть приёмки 7);
+- `bun run check` зелёный.
+
+## Фаза 3: «Моя учёба», уведомления, данные, документы
+
+- [ ] Task: Бриф среза — `dmg-tech-lead` (`slices/hub.md`): `choose` хаба при двух и более живых записях; `studyStalled` с названием потока (`reads: [GetStreamUcDef]`); строка «Занятие в потоке «…» завершено» на экране занятия (ФР-8); проверка текстов `student-removed` и других уведомлений о записи; `home-menu` и `/start`; хаб `mentoring` — только проверка
+- [ ] Task: Red — `dmg-test-designer`: хаб с двумя живыми записями открывает список, с одной — запись; предупреждение называет поток; бездействие двух записей независимо, снятие одной не трогает другую; `student-fate` и `getMyCampaigns` у человека с двумя записями (приёмка 5). Запустить и убедиться, что падают (закрепляющие тесты, зелёные сразу, — отметить в брифе как характеризацию)
+- [ ] Task: Green — `dmg-ui-author` (хаб, уведомление, строка автосмены занятия, снимки приёмок 7 и 10); правки backend — только если тесты красные. `bun run check`
+- [ ] Task: Данные — `dmg-data-keeper`: совместимость `students.json` (только чтение, `data/` не трогать); заключение — в `summary.md` (приёмка 8)
+- [ ] Task: Документы — `documentarian`: новое решение `D-OS-NN` (`process/numbering.md`) в `docs/decisions.md`; `stream.md` § 2, `school.md` (основания); D-DEBT-16 — закрыть пункт про `ALREADY_STUDYING`; требования «по школе» в `roadmap/schools-system.md` — сверить (записаны при создании трека); `bun run docs:gen`, `docs --check`, `docs:links` (приёмка 9)
+- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Conductor - User Manual Verification '«Моя учёба», уведомления, данные, документы' (Protocol in workflow.md) — тестовый мир: персона с двумя живыми записями открывает «Мою учёбу», главное меню, `/start`
+
+**Приёмка Ф3:**
+- снимки хаба (две живые записи → список) и предупреждения с названием потока (остаток приёмки 7);
+- тесты приёмки 5 зелёные;
+- заключение `dmg-data-keeper` есть в `summary.md`;
+- `D-OS-NN` записан, `grep -n "одна\b.*живая\|Живая запись у человека одна" platform/domain/docs` пуст;
+- `bun run docs:gen --check`, `docs:links` и `bun run check` зелёные.
+
+## Завершение трека
+
+- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow
+- [ ] Task: Хвосты приёмки → `summary-tails.md`; заготовку `roadmap/multi-enrollment.md` удалить
+- [ ] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 20а — вычеркнуть; тропинки по workflow
+- [ ] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md)
+
+## Покрытие spec
+
+| Приёмка spec | Фаза |
+|---|---|
+| 1, 2, 3, 4 | Ф1 |
+| 10 | Ф1 (домен), Ф3 (строка на экране, снимок) |
+| 6 | Ф2 (`liveRecord`, `notStudyingElsewhere` — Ф1) |
+| 7 | Ф2 (карточка, запись), Ф3 (хаб, предупреждение) |
+| 5, 8, 9 | Ф3 |
+
+## Риски
+
+- **Поведение «Моей учёбы» меняется** для людей с несколькими живыми записями. Раньше таких не было, на живых данных никого не задевает.
+- **Снимки и e2e бота** пересобираются — просмотр разницы обязателен.
+- **Гонки** «одобрение или возврат ↔ запись в другой поток» (п. 20) исчезают вместе с правилом.
+- **Данные** — миграция не ожидается; сомнение у `dmg-data-keeper` — протокол опасной задачи.
+- **Две школы** есть только в фикстурах тестов DQS: фильтр по школе на живых данных не проверить, и в этом треке он не используется.
