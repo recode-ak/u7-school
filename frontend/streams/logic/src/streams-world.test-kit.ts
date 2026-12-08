@@ -378,7 +378,7 @@ export class StreamsWorld {
     return this;
   }
 
-  /** Возврат выбывшего отказывает этой ошибкой (гонка решающих, поток завершён, учится в другом). */
+  /** Возврат выбывшего отказывает этой ошибкой (гонка решающих, поток завершён). */
   withReinstateRefusal(error: DomainError): this {
     this.reinstateRefusal = error;
     return this;

@@ -64,7 +64,8 @@ const MENTOR_EXAMPLE = {
  * схема поля без отвергающих проверок, у действия нет `confirm` и `row` —
  * поэтому значение не попадает ни в адрес, ни в снимок беседы. Состояние
  * набора, записи в этом потоке и попыток — из ответов `GetStreamUcDef`,
- * `GetStudentInStreamUcDef` и `GetEnrollmentAttemptsUcDef`; ментор для вопросов — `GetUsersByIdsUcDef`;
+ * `GetStudentInStreamUcDef` и `GetEnrollmentAttemptsUcDef`; ментор для
+ * вопросов — `GetUsersByIdsUcDef`;
  * экран их не пересчитывает (D-72). Счёт неверных слов ведёт домен: неверное слово —
  * исход `wrong_key`, экран остаётся и перечитывает остаток.
  *
@@ -124,7 +125,8 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     },
     openJoin: {
       label: 'Поток без слова',
-      description: 'Набор идёт, слова нет: запись одной кнопкой.',
+      description:
+        'Набор идёт, слова нет: запись одной кнопкой — в том числе когда человек учится в другом потоке.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: { ...OPEN },
     },

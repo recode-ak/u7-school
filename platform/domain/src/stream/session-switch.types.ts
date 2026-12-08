@@ -1,4 +1,4 @@
-import type { ErrorOf, Timestamp } from 'dmg-core';
+import type { ErrorOf } from 'dmg-core';
 import type { StudentAr } from './student/student.ar';
 import type { StudentErrors } from './student/student.errors';
 import type { ClosedElsewhere } from './student/student.types';

@@ -18,7 +18,6 @@ import {
   streamOf,
   studentState,
   T0,
-  USER,
   withStep,
 } from './student-uc.fixture';
 

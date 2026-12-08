@@ -244,3 +244,25 @@
 ## Отчёт исполнителя удаления (flash, `me-F2-api`, 2026-12-09)
 
 `$0.047`, 47 ходов, hit 98%. Удалены два UC (домен, backend, тесты), Policy `canReadActive` с `isActiveSelf` и `ActiveStudentCtx`, `ALREADY_STUDYING`; `stream.md:85`; `graph` (639 узлов), `docs:gen` (страницы двух UC удалены). `single-record-reads.test.ts` позеленел без правок. **Отклонение:** из комментария `stream-enroll.scode.test.ts:28` убран маркер «(ФР-4)» — `arch:check` (C-DEBT-62). **Сомнение исполнителя** (признак ФР-N ловит комментарии тестов и UI) — не в рамках трека. Проверка оркестратора: grep приёмки пуст, `bun run check` зелёный — 7059 pass / 0 fail, 377 снимков.
+
+## Отчёт `dmg-reviewer` (ревью `7684d10..4903a7b`, 2026-12-09)
+
+Блокеров нет; вердикт — принять после правок. Замечания:
+1. (важно, CODE-04) «ФР-4» в коде: `single-record-reads.test.ts:7,89,133`, `school-student.dqs.test.ts:97` — C-DEBT-62 их не ловит (файлы в «Месте» долга).
+2. (важно, рекомендация) критерий проверки ФР-4 пропускает caller-форму «моя запись» (вход `{}`, выход `{ student?: StudentView }`). Новый критерий: запрос; во входе нет `streamId`/`schoolId`/`studentId`; выход — `StudentView` или объект с полем, чей `base(...) === base(StudentView)`. По всему `OpenSchoolAppDef` 0 срабатываний, ловит воссозданные оба UC и `getMyStudent({})`; снимает ограничение (б), привязка к `StudentArDef` не нужна.
+3. (мелочь, MAN-01) `stream-enroll.screen.ts:127` — описание `openJoin` не дополнено.
+4. (мелочь) `stream-enroll.scode.ts:32` — JSDoc «Живая запись в другом потоке на экран не влияет» — след отменённого поведения.
+5. (мелочь) `streams-world.test-kit.ts:381` — «учится в другом» в JSDoc `withReinstateRefusal`.
+6. (мелочь) `busyNote` — хвост `if (own !== undefined) return own; return undefined;`.
+7. (мелочь) строки JSDoc длиннее 80: `stream-card.scode.ts:49`, `stream-card.screen.ts:68`, `stream-enroll.screen.ts:68`.
+8. (мелочь) `streams-enroll.e2e.test.ts:106-115` — `studentIn` глушит ошибки в `undefined`; `getStudentInStream` без ошибок → `expectOk(...).student`.
+9. (мелочь/вопрос, TST-08) K1 (`stream-card.scode.test.ts:261`) и `stream-enroll.scode.test.ts:199,420,435` по построению совпадают с «записи нет» — оставить по одному на экран (сценарий приёмки 7).
+10. (мелочь) `summary.md` — счёт удалённых тестов расходится с diff.
+11. (вне границ) JSDoc `get-student-in-stream.uc.ts` (домен `:5-9`, backend `:16-19`) — устаревший перечень потребителей.
+12. (вне границ) `README.md:47` упоминает `getActiveStudent` — в Ф3.
+
+Ответы: удаления полные, `docs/state/` согласован, e2e не ослаблены (10 и 13 строже), K2 с одним `uuid` достаточен (держат точный вход чтений и K3), потерянного поведения нет.
+
+## Решения оркестратора по ревью (2026-12-09)
+
+Пп. 1–9 и 11 — правка одним проходом (flash); п. 2 принят — критерий по `StudentView` сильнее и проходит всё приложение без белого списка; п. 9 — оставить по одному тесту на экран; п. 10 — правит оркестратор; п. 12 — в задачу «Документы» Ф3.

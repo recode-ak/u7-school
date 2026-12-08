@@ -196,18 +196,6 @@ describe('запись на поток — данные', () => {
     },
   );
 
-  test('живая запись в другом потоке — на данные не влияет: признака нет, enrolledHere false, записи этого потока и причины нет', async () => {
-    const world = plain()
-      .withStream(streamOf(2))
-      .withActive(VIEWER, streamId(2));
-
-    const screen = await open(world.kit());
-
-    expect(screen.view().data).toMatchObject({ enrolledHere: false });
-    expect('ownCategory' in (screen.view().data as object)).toBe(false);
-    expect('blockReason' in (screen.view().data as object)).toBe(false);
-  });
-
   test.each([
     ['requested', 'requested'],
     ['abandoned', 'abandoned'],
@@ -428,19 +416,6 @@ describe('запись на поток — действия и доступно�
       kind: 'available',
     });
     expect(actionOf(joinScreen, 'join')?.availability).toEqual({
-      kind: 'available',
-    });
-  });
-
-  test('живая запись в другом потоке и идущий этот: вход заявкой — «Записаться» доступна', async () => {
-    const world = plain()
-      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
-      .withStream(streamOf(2))
-      .withActive(VIEWER, streamId(2));
-
-    const screen = await open(world.kit());
-
-    expect(actionOf(screen, 'join')?.availability).toEqual({
       kind: 'available',
     });
   });

@@ -105,13 +105,15 @@ async function openEnroll(person: BotPerson, row: string): Promise<void> {
 /** Запись человека `tg` в потоке `streamId` (`GetStudentInStream`): есть — запись, нет — `undefined`. */
 async function studentIn(world: BotWorld, tg: number, streamId: string) {
   const actor = await world.app.userByTelegramId(tg);
-  const result = await world.app.apiApp.dispatch(
-    StreamModuleDef,
-    GetStudentInStreamUcDef.command({ streamId }),
-    actor,
-    testTrace(),
+  const result = expectOk(
+    await world.app.apiApp.dispatch(
+      StreamModuleDef,
+      GetStudentInStreamUcDef.command({ streamId }),
+      actor,
+      testTrace(),
+    ),
   );
-  return result.ok ? result.value.student : undefined;
+  return result.student;
 }
 
 describe('E2E: запись на поток (экран беседы)', () => {

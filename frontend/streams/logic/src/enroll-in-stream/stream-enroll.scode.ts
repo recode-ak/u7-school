@@ -29,7 +29,7 @@ type EnrollData = DataOf<Enroll>;
 /**
  * Код экрана записи: набор, вход и слово — из ответа `getStream`, запись
  * человека в этом потоке — из `getStudentInStream` (самая новая); экран их не
- * пересчитывает (D-72). Живая запись в другом потоке на экран не влияет.
+ * пересчитывает (D-72).
  * Запись этого потока в учёбе — своё состояние: оба способа записи скрыты.
  * `canApply` — единственное место правила «своя запись не мешает подать
  * запись»; вид его только читает.
@@ -49,13 +49,12 @@ type EnrollData = DataOf<Enroll>;
 export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   /**
    * Причина «сейчас нельзя» у кнопки записи. Порядок: вход закрыт, затем
-   * запись этого потока. Запись этого потока в учёбе — отдельное состояние экрана, сюда не доходит.
+   * запись этого потока; запись этого потока в учёбе — отдельное состояние
+   * экрана, сюда не доходит.
    */
   private static busyNote(data: EnrollData): string | undefined {
     if (!data.acceptsEntry) return StudentErrors.ENROLLMENT_CLOSED.label;
-    const own = StreamEnrollScreenCode.ownNote(data.ownCategory);
-    if (own !== undefined) return own;
-    return undefined;
+    return StreamEnrollScreenCode.ownNote(data.ownCategory);
   }
 
   /**

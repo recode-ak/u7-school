@@ -4,19 +4,16 @@ import * as v from 'valibot';
 import { StreamModuleDef } from '../contract';
 import { StudentArDef, StudentView } from './student.ar';
 
-// ФР-4 (multi-enrollment): у человека может быть несколько живых записей, поэтому
-// в модуле нет запроса, отдающего «его запись» без указания потока. Проверка —
-// код проекта, а не фреймворка (TST-09), и она узкая:
+// У человека может быть несколько живых записей — чтение отдаёт запись потока
+// или список; «запись человека» без потока модулю недоступна. Проверка — код
+// проекта, а не фреймворка (TST-09), и она узкая:
 //  (а) смотрит только запросы — команды по `userId` возвращают `{}`
 //      (`acceptGroupLeave`, `requestGroupJoin`);
-//  (б) список, завёрнутый в объект (`{ students: […] }`), считает единственной
-//      записью: у `StudentView` есть поля-массивы (`steps`, `outcome.signs`),
-//      поэтому «есть поле-массив» признаком списка быть не может;
-//  (в) UC без `userId` во входе, но с субъектом из `caller` (как
-//      `getStudentInStream`), не видит — такому нужен `streamId` или `studentId`,
-//      а чтение «всех» (`listOwnStudents`) возвращает массив.
-// Привязка к агрегату `student` нужна, чтобы будущее «профиль пользователя по
-// `userId`» из другого агрегата не считалось нарушением.
+//  (б) вход-`union` без `entries` разбору не виден: полей выбора потока в нём
+//      нет, и такое чтение проверка может назвать нарушением;
+//  (в) агрегат не спрашивает: запись другого агрегата («профиль по `userId`»)
+//      тоже попадёт под критерий — такое чтение вносится в `ALLOWED` только
+//      с решением в `docs/decisions.md`.
 
 /** Исключения из проверки; добавлять только с решением в `docs/decisions.md`. */
 const ALLOWED: readonly string[] = [];
@@ -27,20 +24,18 @@ const SCOPING_KEYS = ['streamId', 'schoolId', 'studentId'];
 type Scanned = {
   readonly name: string;
   readonly type: string;
-  readonly aggregate: unknown;
   readonly input: unknown;
   readonly output: unknown;
 };
 
 /** Узел схемы valibot: видны только поля, нужные разбору. */
 type Node = {
-  readonly type?: string;
   readonly entries?: Record<string, unknown>;
   readonly wrapped?: unknown;
   readonly pipe?: readonly unknown[];
 };
 
-/** Находит UC агрегата `student`, отдающие по `userId` одну запись. */
+/** Находит UC, отдающие одну запись человека без выбора потока. */
 class SingleRecordReadScan {
   constructor(private readonly allowed: readonly string[] = ALLOWED) {}
 
@@ -53,12 +48,21 @@ class SingleRecordReadScan {
   }
 
   private isSingleRecordRead(uc: Scanned): boolean {
-    if (uc.type !== 'query' || uc.aggregate !== StudentArDef) return false;
+    if (uc.type !== 'query') return false;
     const keys = this.inputKeys(uc.input);
-    return (
-      keys.includes('userId') &&
-      !SCOPING_KEYS.some((key) => keys.includes(key)) &&
-      this.base(uc.output).type !== 'array'
+    if (SCOPING_KEYS.some((key) => keys.includes(key))) return false;
+    return this.yieldsOneRecord(uc.output);
+  }
+
+  /**
+   * Выход — сама запись или объект с полем-записью; список, в том числе
+   * завёрнутый в поле объекта, нарушением не считается.
+   */
+  private yieldsOneRecord(output: unknown): boolean {
+    const node = this.base(output);
+    if (node === this.base(StudentView)) return true;
+    return Object.values(node.entries ?? {}).some(
+      (field) => this.base(field) === this.base(StudentView),
     );
   }
 
@@ -78,7 +82,7 @@ class SingleRecordReadScan {
   }
 }
 
-/** Тестовый UC агрегата `student`: чтение по `userId` с заданным выходом. */
+/** Тестовый UC: чтение одной записи с заданным входом и выходом. */
 const readOf = (
   input: v.ObjectEntries,
   output: v.GenericSchema = StudentView,
@@ -86,7 +90,7 @@ const readOf = (
   UseCaseDef.define({
     name: 'readProbe',
     label: 'Проба',
-    description: 'Тестовое чтение для проверки ФР-4.',
+    description: 'Тестовое чтение одной записи — для проверки сканера.',
     type: 'query',
     aggregate: StudentArDef,
     callers: ['user'],
@@ -100,8 +104,14 @@ const readOf = (
 describe('SingleRecordReadScan — критерий нарушения', () => {
   const scan = new SingleRecordReadScan([]);
 
-  it('чтение записи студента по userId без потока — нарушение', () => {
+  it('чтение записи по userId без потока — нарушение', () => {
     const uc = readOf({ userId: F.uuid('пользователя') });
+
+    expect(scan.violations([uc])).toEqual(['readProbe']);
+  });
+
+  it('вход пуст, запись вызывающего берётся из caller — нарушение', () => {
+    const uc = readOf({}, v.object({ student: v.optional(StudentView) }));
 
     expect(scan.violations([uc])).toEqual(['readProbe']);
   });
@@ -121,6 +131,15 @@ describe('SingleRecordReadScan — критерий нарушения', () => {
     expect(scan.violations([uc])).toEqual([]);
   });
 
+  it('выход — объект со списком записей — не нарушение: это список', () => {
+    const uc = readOf(
+      { userId: F.uuid('пользователя') },
+      v.object({ students: v.array(StudentView) }),
+    );
+
+    expect(scan.violations([uc])).toEqual([]);
+  });
+
   it('белый список снимает нарушение', () => {
     const uc = readOf({ userId: F.uuid('пользователя') });
 
@@ -130,8 +149,8 @@ describe('SingleRecordReadScan — критерий нарушения', () => {
   });
 });
 
-describe('StreamModuleDef — единственной записи человека нет (ФР-4)', () => {
-  it('ни один запрос агрегата student не отдаёт «запись пользователя» по userId без потока', () => {
+describe('StreamModuleDef — одной записи человека без потока нет', () => {
+  it('ни один запрос не отдаёт «запись человека» без потока, школы или самой записи', () => {
     expect(
       new SingleRecordReadScan().violations(StreamModuleDef.useCases),
     ).toEqual([]);
