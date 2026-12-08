@@ -22,7 +22,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 Ф3 и Ф4 малые — допустимо одной сессией.
 
-## Фаза 1: `dmg-core` — ядро запросов
+## Фаза 1: `dmg-core` — ядро запросов [checkpoint: d348de0]
 
 - [x] Task: Подготовка и базовая линия `bd80fb1`
     - [x] worktree и ветка `graph-queries` в `dmg-core` от `v0.16.2`; `bun install` в рабочей копии u7-school трека
@@ -37,7 +37,7 @@ Push тегов, слияние в `main`, выкатка — только с п
     - [x] запуск — падают
 - [x] Task: Реализация (автор) `7cb6c83` (dmg-core `011e02a`): `GraphQuery` (`show`, `whoCalls`, `impact`) и разрешение `id` в `src/graph/query/`, поле вида связи и разметка ядра, общий резолвер путей; `StateDocs` на нём
 - [x] Task: Ревью (`dmg-reviewer`) и правки по `error` `7cb6c83` (dmg-core `011e02a`, `77fb576`)
-- [ ] Task: Conductor - User Manual Verification 'Фаза 1: dmg-core — ядро запросов' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 1: dmg-core — ядро запросов' `d348de0` (Protocol in workflow.md)
 
 **Критерии приёмки Ф1:**
 - `bun run check` `dmg-core` зелёный; новые тесты были красными до реализации.
