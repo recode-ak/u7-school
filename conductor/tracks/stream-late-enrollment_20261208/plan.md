@@ -95,7 +95,7 @@
 - [x] Task: Red — `dmg-test-designer`: логика экранов и уведомлений, снимки; запустить — падают 4ec76bf (104 red + 9 «нет модуля»; коммит вместе с Green)
 - [x] Task: Green — `dmg-ui-author`; гейт, `bun run check` 4ec76bf (`dmg-api-author` — `acceptsEntry` в `getStream`; 6933 pass / 0 fail; ник ментора строкой — дополнение Нурболата)
 - [x] Task: Ревью — `dmg-reviewer` (Opus); правки 627c3f9f4 (0 blocker; 6 major TST-08/09 и ~20 minor — взяты; безопасность — 0 error/major; 6900 pass / 0 fail)
-- [ ] Task: Conductor - User Manual Verification 'Заявка — экраны и уведомления' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Заявка — экраны и уведомления' (Protocol in workflow.md)
 
 **Приёмка Ф5:** в идущем потоке экран ввода слова не показывает «набор закрыт», после слова — «Заявка отправлена ментору»; ментор получает уведомление о записи в наборе и о заявке, решает с экрана; студент получает одобрение (со ссылкой в группу) или отказ; в наборе — «Запись прошла», как раньше; снимки; `bun run check` зелёный. Закрывает критерии 6, 7 по заявке.
 
