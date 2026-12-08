@@ -13,7 +13,12 @@ describe('StreamErrors — ошибки', () => {
     [
       'ENROLLMENT_FIELDS_LOCKED',
       'conflict',
-      'Набор закрыт — дату старта и кодовое слово больше не поменять',
+      'Набор закрыт — дату старта больше не поменять',
+    ],
+    [
+      'ENROLLMENT_KEY_CLOSED',
+      'conflict',
+      'Поток завершён — кодовое слово больше не меняют',
     ],
     ['ARCHIVED_READONLY', 'conflict', 'Поток в архиве — его не меняют'],
   ] as const)('%s: вид %s, текст дословно', (name, kind, label) => {

@@ -84,3 +84,11 @@ DOM-* (инвариант внутри `StreamAr`); TST-08, TST-05; CODE-04 (к�
 - Форма вывода `getStream` не меняется; `bun run check` и `agent-gate` зелёные.
 
 ## Отчёты
+
+### Red — `dmg-test-designer` (Sonnet)
+
+27 red: `stream.ar.can.test.ts` — 8 (`isStartEditable`, `isEnrollmentKeyEditable` по статусам); `stream.ar.test.ts` — 9 (`active`: смена, очистка, текст со словом, `enrollmentKeyChangedAt`; `completed`: `ENROLLMENT_KEY_CLOSED`); `stream.errors.test.ts` — 2; `edit-stream.uc.test.ts` — 5; `get-stream.flags.uc.test.ts` — 3; `stream-edit.scode.test.ts` — 17 из 21 (формы `editStart`, `editKey`). Порядок форм сверяется множеством имён; подсказки форм не проверяются. Удалены (поведение отменено): «слово после старта момент не ставит» и строки «слово → `ENROLLMENT_FIELDS_LOCKED`» в `active`/`completed` (Ar и UC) — покрыты блоками `active` и `completed`; тесты формы `editEnrollment` — заменены тестами `editStart`/`editKey`. Вне границ red, правит `dmg-ui-author`: `runners/u7-bot/tests/e2e/streams-create.e2e.test.ts:243` («✏️ Набор»), `stream-edit.view.test.ts:27` (`WHAT`), `stream-card.scode.test.ts:969` (`not.toContain('editEnrollment')` — перевести на новые имена).
+
+### Green домен — `dmg-domain-author` (Sonnet)
+
+`StreamAr`: `isStartEditable()`, `isEnrollmentKeyEditable()`; `edit` — пустая правка, `archived`, изменённые поля, замок даты, замок слова; `ENROLLMENT_FIELDS` осталась для `touchedFields`. `ENROLLMENT_KEY_CLOSED` в `stream.errors.ts`, `EditReject`, `EditStreamUcDef.errors` (описание UC общее — не менялось). `getStream`: `canEditEnrollment = canEdit && isEnrollmentKeyEditable()`, описания поля в Def и `stream-data.ts`. Тесты не менялись; домен и backend — 1752 pass / 0 fail (проверено оркестратором).

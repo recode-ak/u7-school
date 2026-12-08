@@ -217,6 +217,7 @@ describe('снимки примеров экранов набора', () => {
     [StreamCardScreenDef, 'longDescription'],
     [StreamEditScreenDef, 'enrolling'],
     [StreamEditScreenDef, 'started'],
+    [StreamEditScreenDef, 'completed'],
     [StreamModulePickScreenDef, 'modules'],
     [StreamModulePickScreenDef, 'empty'],
     [StreamCreateScreenDef, 'full'],

@@ -39,7 +39,7 @@ Def: `platform/domain/src/stream/stream.module.ts`
 | Задание | 6 |
 | Доменное правило | 8 |
 | [Событие](../../events.md#open-school/stream) | 26 |
-| [Ошибка](../../errors.md#open-school/stream) | 39 |
+| [Ошибка](../../errors.md#open-school/stream) | 40 |
 
 ## Агрегат
 

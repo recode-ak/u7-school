@@ -240,14 +240,11 @@ describe('E2E: правка потока — экран «✏️ Изменит�
     await mentor.press('✏️ Изменить');
   };
 
-  test('«✏️ Набор» нетронутая: итог без изменений — «Ничего не изменилось», экран прежний', async () => {
+  test('«✏️ Дата старта» нетронутая: итог без изменений — «Ничего не изменилось», экран прежний', async () => {
     await openEdit();
-    await mentor.press('✏️ Набор');
-    await mentor.press(NEXT);
-    await mentor.press(NEXT);
+    await mentor.press('✏️ Дата старта');
     const before = mentor.last().text;
-
-    await mentor.press(`🚫 ${SEND}`);
+    await mentor.press(NEXT);
 
     const shown = [mentor.last().text, world.lastAnswer() ?? ''].join('\n');
     expect(shown).toContain(UNCHANGED);
@@ -256,9 +253,7 @@ describe('E2E: правка потока — экран «✏️ Изменит�
 
   test('устаревшая форма: поток изменили, пока форма открыта — «Данные изменились…», введённое цело, повтор проходит', async () => {
     await openEdit();
-    await mentor.press('✏️ Набор');
-    await mentor.say('02.01.2099 19:00');
-    await mentor.press(NEXT);
+    await mentor.press('✏️ Дата старта');
     const actor = await world.app.userByTelegramId(MENTOR_TG);
     expectOk(
       await world.app.apiApp.dispatch(
@@ -272,7 +267,7 @@ describe('E2E: правка потока — экран «✏️ Изменит�
       ),
     );
 
-    await mentor.press(SEND);
+    await mentor.say('02.01.2099 19:00');
 
     // Заметка — отдельное сообщение перед повторным вопросом шага.
     const shown = [
@@ -282,7 +277,7 @@ describe('E2E: правка потока — экран «✏️ Изменит�
     ].join('\n');
     expect(shown).toContain(CONFLICT);
 
-    await mentor.press(SEND);
+    await mentor.press(NEXT);
 
     expect(mentor.last().text).toContain(
       '📅 Старт: 02.01.2099 в 19:00 (UTC+5)',

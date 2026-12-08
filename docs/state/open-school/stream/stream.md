@@ -144,7 +144,7 @@
 |---|---|
 | Доменное правило | 2 |
 | [Событие](../../events.md#open-school/stream) | 6 |
-| [Ошибка](../../errors.md#open-school/stream) | 12 |
+| [Ошибка](../../errors.md#open-school/stream) | 13 |
 
 ## Доменное правило
 

@@ -33,8 +33,8 @@ const stay = ({ params }: Params): Transition =>
 /**
  * Код правки потока (D-72, D-57): поля, права и версия — из ответа
  * `GetStreamUcDef`, слово — отдельный query у того, кто вправе править; версия
- * потока едет в UC. Две формы: «Описание» и «Набор» (только до старта, после —
- * отключена с причиной). Успех — карточка потока; отказ статуса — экран
+ * потока едет в UC. Три формы: «Описание», «Дата старта» (только в наборе) и
+ * «Кодовое слово» (в наборе и пока поток идёт); недоступная — отключена с причиной. Успех — карточка потока; отказ статуса — экран
  * перечитывается и показывает, что править уже нельзя.
  *
  * @see ./stream-edit.scode.test.ts
@@ -57,12 +57,20 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
       done: toCard,
       caught: stay,
     },
-    editEnrollment: {
+    editStart: {
       command: ({ params, input, expectedVersion }) => ({
         streamId: params.streamId,
         ...(input.startDate === undefined
           ? {}
           : { startDate: Date.parse(input.startDate) }),
+        ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      }),
+      done: toCard,
+      caught: stay,
+    },
+    editKey: {
+      command: ({ params, input, expectedVersion }) => ({
+        streamId: params.streamId,
         ...(input.enrollmentKey === undefined
           ? {}
           : { enrollmentKey: input.enrollmentKey }),
@@ -79,10 +87,16 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
   > = {
     editDescription: ({ data }) =>
       data.canEditDescription ? Availability.yes() : Availability.hidden(),
-    editEnrollment: ({ data }) => {
-      if (data.canEditEnrollment) return Availability.yes();
+    editStart: ({ data }) => {
+      if (data.canEditEnrollment && data.isEnrolling) return Availability.yes();
       return data.canEditDescription
         ? Availability.disabled(StreamErrors.ENROLLMENT_FIELDS_LOCKED.label)
+        : Availability.hidden();
+    },
+    editKey: ({ data }) => {
+      if (data.canEditEnrollment) return Availability.yes();
+      return data.canEditDescription
+        ? Availability.disabled(StreamErrors.ENROLLMENT_KEY_CLOSED.label)
         : Availability.hidden();
     },
   };
@@ -116,6 +130,7 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
       }),
       canEditDescription: value.canEditDescription,
       canEditEnrollment: value.canEditEnrollment,
+      isEnrolling: value.isEnrolling,
       version: value.version,
     });
   }
@@ -134,21 +149,25 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
         additional: data.additional,
       });
     }
-    if (name === 'editEnrollment') {
+    if (name === 'editStart') {
+      return { startDate: new Date(data.startDate).toISOString() };
+    }
+    if (name === 'editKey') {
       return StreamEditScreenCode.present({
-        startDate: new Date(data.startDate).toISOString(),
         enrollmentKey: data.enrollmentKey,
       });
     }
     return {};
   }
 
-  /** Версия потока, которую человек видел: её несут обе формы правки (D-57). */
+  /** Версия потока, которую человек видел: её несут все формы правки (D-57). */
   override editing(
     name: string,
     data: DataOf<Edit>,
   ): ActionEditing | undefined {
-    return name === 'editDescription' || name === 'editEnrollment'
+    return name === 'editDescription' ||
+      name === 'editStart' ||
+      name === 'editKey'
       ? { version: data.version }
       : undefined;
   }

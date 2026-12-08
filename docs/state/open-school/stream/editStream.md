@@ -83,7 +83,8 @@
 #### Отказывает ошибкой
 
 - [Поток в архиве — его не меняют](../../errors.md#open-school/stream/stream/STREAM_ARCHIVED_READONLY)
-- [Набор закрыт — дату старта и кодовое слово больше не поменять](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_FIELDS_LOCKED)
+- [Набор закрыт — дату старта больше не поменять](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_FIELDS_LOCKED)
+- [Поток завершён — кодовое слово больше не меняют](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_KEY_CLOSED)
 - [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
 - [Время старта уже прошло — укажи дату и время позже текущих](../../errors.md#open-school/stream/stream/STREAM_START_IN_PAST)
 
@@ -96,4 +97,5 @@
 #### Вызывает UC
 
 - [✏️ Описание](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editDescription)
-- [✏️ Набор](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editEnrollment)
+- [✏️ Кодовое слово](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editKey)
+- [✏️ Дата старта](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editStart)

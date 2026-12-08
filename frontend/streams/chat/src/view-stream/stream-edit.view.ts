@@ -5,13 +5,14 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 const WHAT = {
   description:
     'название, место, описание, цель, результат, правила, аудитория и «Дополнительно».',
-  enrollment: 'старт и кодовое слово — пока идёт набор.',
+  start: 'пока идёт набор.',
+  key: 'пока поток идёт.',
 } as const;
 
 /**
  * Правка потока в беседе: заголовок с названием потока и что правит каждая
- * форма — «Описание» и «Набор». Формы и «⬅️ К потоку» — действия экрана;
- * отключённый «Набор» с причиной рисует беседа.
+ * форма — «Описание», «Дата старта» и «Кодовое слово». Формы и «⬅️ К потоку» —
+ * действия экрана; отключённую форму с причиной рисует беседа.
  */
 export const StreamEditView = ScreenPresenter.of(StreamEditScreenDef, {
   render: ({ data }, kit) => {
@@ -22,8 +23,11 @@ export const StreamEditView = ScreenPresenter.of(StreamEditScreenDef, {
       .bold('Описание:')
       .text(` ${WHAT.description}`)
       .line()
-      .bold('Набор:')
-      .text(` ${WHAT.enrollment}`);
+      .bold('Дата старта:')
+      .text(` ${WHAT.start}`)
+      .line()
+      .bold('Кодовое слово:')
+      .text(` ${WHAT.key}`);
     return kit.message(text.build());
   },
 });

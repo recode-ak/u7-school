@@ -53,7 +53,7 @@ flowchart LR
   n_openSchoolUi_2fstreams_2fstreamCard -->|"🚪 Покинуть учёбу"| n_openSchoolUi_2fstreams_2fstreamLeft
   n_openSchoolUi_2fstreams_2fstreamCard -->|"🤔 Что дальше?"| n_openSchoolUi_2fstreams_2fstreamNext
   n_openSchoolUi_2fstreams_2fstreamCard -->|"👥 Студенты"| n_openSchoolUi_2fstreams_2fstreamStudents
-  n_openSchoolUi_2fstreams_2fstreamEdit -->|"✏️ Описание, ✏️ Набор, ⬅️ К потоку"| n_openSchoolUi_2fstreams_2fstreamCard
+  n_openSchoolUi_2fstreams_2fstreamEdit -->|"✏️ Описание, ✏️ Кодовое слово, ✏️ Дата старта, ⬅️ К потоку"| n_openSchoolUi_2fstreams_2fstreamCard
   n_openSchoolUi_2fstreams_2fstreamLeft -->|"К потоку"| n_openSchoolUi_2fstreams_2fstreamCard
 ```
 

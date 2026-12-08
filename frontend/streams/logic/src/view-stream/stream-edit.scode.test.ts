@@ -20,8 +20,10 @@ import {
 
 // Код правки потока (D-72, D-57): поля, права и версия — из ответа `getStream`,
 // слово — отдельный query у того, кто вправе править. Две формы: «✏️ Описание»
-// и «✏️ Набор» (только до старта, после — отключена с причиной). Версия потока
-// едет в UC; успех — карточка потока, отказ статуса — экран перечитывается.
+// «✏️ Дата старта» (только в наборе, после — отключена с причиной) и «✏️ Кодовое
+// слово» (в наборе и пока поток идёт, после завершения — отключена с причиной).
+// Версия потока едет в UC; успех — карточка потока, отказ статуса — экран
+// перечитывается.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -80,39 +82,66 @@ const full = () => {
 };
 
 describe('правка потока — доступность форм', () => {
-  const LOCKED = StreamErrors.ENROLLMENT_FIELDS_LOCKED.label;
+  const START_LOCKED = StreamErrors.ENROLLMENT_FIELDS_LOCKED.label;
+  const keyClosed = () => StreamErrors.ENROLLMENT_KEY_CLOSED.label;
+  const available = { kind: 'available' } as const;
 
-  test('набор, право есть: обе формы доступны, «⬅️ К потоку» на месте', async () => {
+  test('набор, право есть: все формы доступны, «⬅️ К потоку» на месте', async () => {
     const screen = await open(withKeyQuery(editable()));
 
-    expect(actionNames(screen)).toEqual([
-      'editDescription',
-      'editEnrollment',
-      'toCard',
-    ]);
-    expect(actionOf(screen, 'editEnrollment')?.availability).toEqual({
-      kind: 'available',
+    expect([...actionNames(screen)].sort()).toEqual(
+      ['editDescription', 'editKey', 'editStart', 'toCard'].sort(),
+    );
+    expect(actionOf(screen, 'editStart')?.availability).toEqual(available);
+    expect(actionOf(screen, 'editKey')?.availability).toEqual(available);
+  });
+
+  test('идёт набор: формы «Дата старта» и «Кодовое слово» доступны (isEnrolling в данных)', async () => {
+    const screen = await open(
+      withKeyQuery(editable({ status: 'enrollment', isEnrolling: true })),
+    );
+
+    expect(actionOf(screen, 'editStart')?.availability).toEqual(available);
+  });
+
+  test('статус active: слово доступно, дата отключена с причиной ENROLLMENT_FIELDS_LOCKED', async () => {
+    const screen = await open(
+      withKeyQuery(editable({ status: 'active', isEnrolling: false })),
+    );
+
+    expect(actionOf(screen, 'editDescription')?.availability).toEqual(
+      available,
+    );
+    expect(actionOf(screen, 'editKey')?.availability).toEqual(available);
+    expect(actionOf(screen, 'editStart')?.availability).toEqual({
+      kind: 'disabled',
+      text: START_LOCKED,
     });
   });
 
-  test.each(['active', 'completed'] as const)(
-    'статус %s: «Описание» доступно, «Набор» отключена с причиной ENROLLMENT_FIELDS_LOCKED',
-    async (status) => {
-      const screen = await open(
-        withKeyQuery(
-          editable({ status, isEnrolling: false, canEditEnrollment: false }),
-        ),
-      );
+  test('статус completed: слово отключено с причиной ENROLLMENT_KEY_CLOSED, дата — ENROLLMENT_FIELDS_LOCKED', async () => {
+    const screen = await open(
+      withKeyQuery(
+        editable({
+          status: 'completed',
+          isEnrolling: false,
+          canEditEnrollment: false,
+        }),
+      ),
+    );
 
-      expect(actionOf(screen, 'editDescription')?.availability).toEqual({
-        kind: 'available',
-      });
-      expect(actionOf(screen, 'editEnrollment')?.availability).toEqual({
-        kind: 'disabled',
-        text: LOCKED,
-      });
-    },
-  );
+    expect(actionOf(screen, 'editDescription')?.availability).toEqual(
+      available,
+    );
+    expect(actionOf(screen, 'editKey')?.availability).toEqual({
+      kind: 'disabled',
+      text: keyClosed(),
+    });
+    expect(actionOf(screen, 'editStart')?.availability).toEqual({
+      kind: 'disabled',
+      text: START_LOCKED,
+    });
+  });
 
   test('права правки нет (архив, чужой поток): форм нет, только «⬅️ К потоку»', async () => {
     const kit = withKeyQuery(
@@ -133,10 +162,9 @@ describe('правка потока — доступность форм', () => 
     expect(actionOf(screen, 'editDescription')?.hint).toBe(
       'Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»',
     );
-    expect(StreamEditScreenDef.actions.editEnrollment.label).toBe('✏️ Набор');
-    expect(actionOf(screen, 'editEnrollment')?.hint).toBe(
-      'Старт и кодовое слово — до старта потока',
-    );
+    expect(StreamEditScreenDef.actions.editStart.label).toBe('✏️ Дата старта');
+    expect(StreamEditScreenDef.actions.editKey.label).toBe('✏️ Кодовое слово');
+    expect('editEnrollment' in StreamEditScreenDef.actions).toBe(false);
   });
 });
 
@@ -210,10 +238,10 @@ describe('правка потока — формы: поля, версия, вы
     ]);
   });
 
-  test('«Набор»: поля старта и слова, начальные — момент старта строкой ISO и слово, режим правки с версией', async () => {
+  test('«Дата старта»: одно поле startDate, начальное — момент старта строкой ISO, режим правки с версией', async () => {
     const screen = await open(full());
 
-    const action = actionOf(screen, 'editEnrollment');
+    const action = actionOf(screen, 'editStart');
 
     expect(action?.editing).toEqual({ version: 4 });
     expect(action?.fields).toMatchObject([
@@ -227,6 +255,16 @@ describe('правка потока — формы: поля, версия, вы
         format: 'timestamp',
         initial: new Date(START).toISOString(),
       },
+    ]);
+  });
+
+  test('«Кодовое слово»: одно поле enrollmentKey, начальное — слово, режим правки с версией', async () => {
+    const screen = await open(full());
+
+    const action = actionOf(screen, 'editKey');
+
+    expect(action?.editing).toEqual({ version: 4 });
+    expect(action?.fields).toMatchObject([
       {
         name: 'enrollmentKey',
         label: 'Кодовое слово',
@@ -240,10 +278,10 @@ describe('правка потока — формы: поля, версия, вы
     ]);
   });
 
-  test('«Набор» у потока без слова: начального слова нет', async () => {
+  test('«Кодовое слово» у потока без слова: начального слова нет', async () => {
     const screen = await open(withKeyQuery(editable()));
 
-    const field = actionOf(screen, 'editEnrollment')?.fields?.find(
+    const field = actionOf(screen, 'editKey')?.fields?.find(
       (f) => f.name === 'enrollmentKey',
     );
 
@@ -274,17 +312,14 @@ describe('правка потока — формы: поля, версия, вы
     ]);
   });
 
-  test('«Набор»: старт из поля уходит числом, слово — как есть, версия экрана; переход — карточка', async () => {
+  test('«Дата старта»: старт из поля уходит числом с версией экрана; переход — карточка', async () => {
     const kit = full();
     kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
     const screen = await open(kit);
 
     const outcome = await screen.act({
-      action: 'editEnrollment',
-      input: {
-        startDate: '2099-01-01T14:00:00.000Z',
-        enrollmentKey: 'новое-слово',
-      },
+      action: 'editStart',
+      input: { startDate: '2099-01-01T14:00:00.000Z' },
       revision: 1,
       trace,
     });
@@ -294,19 +329,56 @@ describe('правка потока — формы: поля, версия, вы
     expect(call?.input).toStrictEqual({
       streamId: STREAM,
       startDate: Date.UTC(2099, 0, 1, 14),
-      enrollmentKey: 'новое-слово',
       expectedVersion: 4,
     });
   });
 
-  test('«Набор»: слово null — очистка доходит до UC', async () => {
+  test('«Кодовое слово»: слово как есть и версия экрана; переход — карточка', async () => {
+    const kit = full();
+    kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'editKey',
+      input: { enrollmentKey: 'новое-слово' },
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
+    expect(callsOf(kit, 'editStream').map((c) => c.input)).toStrictEqual([
+      { streamId: STREAM, enrollmentKey: 'новое-слово', expectedVersion: 4 },
+    ]);
+  });
+
+  test('«Кодовое слово» в идущем потоке: act уходит в EditStreamUcDef с enrollmentKey и expectedVersion', async () => {
+    const kit = withKeyQuery(
+      editable({ status: 'active', isEnrolling: false, version: 7 }),
+    );
+    kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
+    const screen = await open(kit);
+
+    await screen.act({
+      action: 'editKey',
+      input: { enrollmentKey: 'весеннее' },
+      revision: 1,
+      trace,
+    });
+
+    expect(callsOf(kit, 'editStream')[0]?.input).toMatchObject({
+      enrollmentKey: 'весеннее',
+      expectedVersion: 7,
+    });
+  });
+
+  test('«Кодовое слово»: слово null — очистка доходит до UC', async () => {
     const kit = full();
     kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
     const screen = await open(kit);
 
     await screen.act({
-      action: 'editEnrollment',
-      input: { startDate: new Date(START).toISOString(), enrollmentKey: null },
+      action: 'editKey',
+      input: { enrollmentKey: null },
       revision: 1,
       trace,
     });
@@ -316,14 +388,14 @@ describe('правка потока — формы: поля, версия, вы
     });
   });
 
-  test('«Набор»: STREAM_START_IN_PAST ложится на поле startDate, перехода нет', async () => {
+  test('«Дата старта»: STREAM_START_IN_PAST ложится на поле startDate, перехода нет', async () => {
     const kit = full();
     kit.ucs.answer(EditStreamUcDef, refuse(StreamErrors.START_IN_PAST.make()));
     const screen = await open(kit);
 
     const outcome = await screen.act({
-      action: 'editEnrollment',
-      input: { startDate: '2000-01-01T14:00:00.000Z', enrollmentKey: KEY },
+      action: 'editStart',
+      input: { startDate: '2000-01-01T14:00:00.000Z' },
       revision: 1,
       trace,
     });
@@ -335,18 +407,40 @@ describe('правка потока — формы: поля, версия, вы
   });
 
   test.each([
-    ['ENROLLMENT_FIELDS_LOCKED', StreamErrors.ENROLLMENT_FIELDS_LOCKED.make()],
-    ['ARCHIVED_READONLY', StreamErrors.ARCHIVED_READONLY.make()],
-  ])(
-    'отказ статуса %s (поток ушёл вперёд) перехвачен: экран правки перечитан',
-    async (_, error) => {
+    [
+      'ENROLLMENT_FIELDS_LOCKED',
+      'editStart',
+      { startDate: '2099-01-01T14:00:00.000Z' },
+      () => StreamErrors.ENROLLMENT_FIELDS_LOCKED.make(),
+    ],
+    [
+      'ENROLLMENT_KEY_CLOSED',
+      'editKey',
+      { enrollmentKey: KEY },
+      () => StreamErrors.ENROLLMENT_KEY_CLOSED.make(),
+    ],
+    [
+      'ARCHIVED_READONLY',
+      'editStart',
+      { startDate: '2099-01-01T14:00:00.000Z' },
+      () => StreamErrors.ARCHIVED_READONLY.make(),
+    ],
+    [
+      'ARCHIVED_READONLY',
+      'editKey',
+      { enrollmentKey: KEY },
+      () => StreamErrors.ARCHIVED_READONLY.make(),
+    ],
+  ] as const)(
+    'отказ статуса %s (форма %s, поток ушёл вперёд) перехвачен: экран правки перечитан',
+    async (_, action, input, makeError) => {
       const kit = full();
-      kit.ucs.answer(EditStreamUcDef, refuse(error));
+      kit.ucs.answer(EditStreamUcDef, refuse(makeError()));
       const screen = await open(kit);
 
       const outcome = await screen.act({
-        action: 'editEnrollment',
-        input: { startDate: '2099-01-01T14:00:00.000Z', enrollmentKey: KEY },
+        action,
+        input,
         revision: 1,
         trace,
       });

@@ -26,6 +26,7 @@ const {
   ALREADY_ARCHIVED,
   CONTENT_NOT_SYNCABLE,
   ENROLLMENT_FIELDS_LOCKED,
+  ENROLLMENT_KEY_CLOSED,
   ARCHIVED_READONLY,
 } = StreamErrors;
 
@@ -182,10 +183,11 @@ export type StreamEdit = {
   readonly enrollmentKey?: string | null;
 };
 
-/** Отказ правки: архив не меняется, поля набора заперты после старта. */
+/** Отказ правки: архив не меняется, дата заперта после набора, слово — после завершения. */
 type EditReject =
   | ErrorOf<typeof ARCHIVED_READONLY>
-  | ErrorOf<typeof ENROLLMENT_FIELDS_LOCKED>;
+  | ErrorOf<typeof ENROLLMENT_FIELDS_LOCKED>
+  | ErrorOf<typeof ENROLLMENT_KEY_CLOSED>;
 
 /** Кодовое слово наружу — только из query чтения права правки. */
 export type EnrollmentKeyView = { readonly enrollmentKey?: string };
@@ -238,11 +240,6 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     field: EditableField,
   ): string | Timestamp | undefined {
     return change[field] ?? undefined;
-  }
-
-  /** Поле закрыто после старта потока — дата старта и кодовое слово. */
-  private static isEnrollmentField(field: EditableField): boolean {
-    return ENROLLMENT_FIELDS.some((locked) => locked === field);
   }
 
   /**
@@ -353,9 +350,14 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.state.status !== 'archived';
   }
 
-  /** Дата старта и кодовое слово правятся только в наборе. */
-  isEnrollmentEditable(): boolean {
+  /** Дата старта правится только в наборе. */
+  isStartEditable(): boolean {
     return this.isEnrolling();
+  }
+
+  /** Кодовое слово правится в наборе и пока поток идёт. */
+  isEnrollmentKeyEditable(): boolean {
+    return this.isEnrolling() || this.state.status === 'active';
   }
 
   /** Кодовое слово для query чтения права правки: нет — поля в ответе нет. */
@@ -678,8 +680,10 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   /**
    * Правка потока: инвариант по статусу бьёт только по изменённому полю —
    * форма шлёт всё, что показала. В архиве не меняется ничего: присланное
-   * поле — отказ, даже если значение прежнее. После старта — только дата
-   * старта и кодовое слово (`ENROLLMENT_FIELDS_LOCKED`). Ничего не прислано —
+   * поле — отказ, даже если значение прежнее. Замок по полю: дата старта —
+   * только в наборе (`ENROLLMENT_FIELDS_LOCKED`), кодовое слово — в наборе
+   * и пока поток идёт (`ENROLLMENT_KEY_CLOSED` в завершённом). Отказ по
+   * замку отменяет и тексты той же правки. Ничего не прислано —
    * `unchanged` при любом статусе; те же значения — `unchanged`: версия
    * и `updatedAt` не растут. Событий нет: потребителя нет.
    */
@@ -694,9 +698,11 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
       (field) => StreamAr.editValue(change, field) !== this.state[field],
     );
     if (changed.length === 0) return ok('unchanged');
-    const locked = changed.some((field) => StreamAr.isEnrollmentField(field));
-    if (locked && !this.isEnrollmentEditable()) {
+    if (changed.includes('startDate') && !this.isStartEditable()) {
       return ENROLLMENT_FIELDS_LOCKED.err();
+    }
+    if (changed.includes('enrollmentKey') && !this.isEnrollmentKeyEditable()) {
+      return ENROLLMENT_KEY_CLOSED.err();
     }
     return this.change(at, (draft) => {
       for (const field of changed) {

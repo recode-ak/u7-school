@@ -966,7 +966,8 @@ describe('карточка потока — «✏️ Изменить»', () => 
 
     expect(actionNames(screen)).toContain('edit');
     expect(actionNames(screen)).not.toContain('editDescription');
-    expect(actionNames(screen)).not.toContain('editEnrollment');
+    expect(actionNames(screen)).not.toContain('editStart');
+    expect(actionNames(screen)).not.toContain('editKey');
   });
 
   test('архив: кнопки нет, хотя право правки у человека есть', async () => {

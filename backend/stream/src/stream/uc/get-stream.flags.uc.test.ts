@@ -21,7 +21,7 @@ import {
 // canActivate/canComplete/canArchive = право управления И переход допустим по
 // Def; isEnrolling — «поток в наборе» (не зависит от права управления).
 // canEditDescription = право правки (ментор потока, организатор,
-// админ) И поток не в архиве; canEditEnrollment — право правки И поток в наборе.
+// админ) И поток не в архиве; canEditEnrollment — право правки И слово правится (набор или идёт).
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new GetStreamUc(env.deps, StreamModuleDef);
@@ -79,7 +79,7 @@ describe('GetStreamUc — признаки правки', () => {
   type Status = 'enrollment' | 'active' | 'completed' | 'archived';
   const STATUSES: ReadonlyArray<readonly [Status, boolean, boolean]> = [
     ['enrollment', true, true],
-    ['active', true, false],
+    ['active', true, true],
     ['completed', true, false],
     ['archived', false, false],
   ];

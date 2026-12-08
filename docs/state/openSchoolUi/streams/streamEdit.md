@@ -5,14 +5,14 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamEdit` · поставщик: `dmg-ui`
 
-Что можно изменить в потоке и как: «Описание» — название, место, описание, цель, результат, правила, аудитория и «Дополнительно»; «Набор» — старт и кодовое слово, только пока идёт набор (после старта — отключена с причиной). Данные — `GetStreamUcDef` (поля, права, версия) и слово `GetStreamEnrollmentKeyUcDef`; после правки — карточка потока.
+Что можно изменить в потоке и как: «Описание» — название, место, описание, цель, результат, правила, аудитория и «Дополнительно»; «Дата старта» — только пока идёт набор, «Кодовое слово» — пока поток идёт (иначе форма отключена с причиной). Данные — `GetStreamUcDef` (поля, права, версия) и слово `GetStreamEnrollmentKeyUcDef`; после правки — карточка потока.
 
 ## Свойства
 
-- `hint`: Изменить описание, старт или кодовое слово потока
+- `hint`: Изменить описание, дату старта или кодовое слово потока
 - `locals`: []
 - `exits`: []
-- `examples`: enrolling, started
+- `examples`: enrolling, started, completed
 
 ### `params`
 
@@ -27,7 +27,8 @@
 #### Перехватывает ошибку
 
 - [Поток в архиве — его не меняют](../../errors.md#open-school/stream/stream/STREAM_ARCHIVED_READONLY)
-- [Набор закрыт — дату старта и кодовое слово больше не поменять](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_FIELDS_LOCKED)
+- [Набор закрыт — дату старта больше не поменять](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_FIELDS_LOCKED)
+- [Поток завершён — кодовое слово больше не меняют](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_KEY_CLOSED)
 - [Время старта уже прошло — укажи дату и время позже текущих](../../errors.md#open-school/stream/stream/STREAM_START_IN_PAST) (field: startDate)
 
 #### Читает UC
@@ -49,12 +50,13 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 3 |
+| Действие экрана | 4 |
 
 ## Действие экрана
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="openSchoolUi/streams/streamEdit/editDescription"></a>✏️ Описание `editDescription` | Правка названия, места и текстов потока: описание, цель, результат, правила, аудитория, дополнительно. | hint: Название, место, описание, цель, результат, правила, аудитория и «Дополнительно»; input: { title: string, venue: string \| null, description: string, goal: string \| null, result: string \| null, rules: string \| null, targetAudience: string \| null, additional: string \| null } | → Вызывает UC: [Изменить поток](../../open-school/stream/editStream.md)<br>→ Ведёт на экран: [Карточка потока](streamCard.md) |
-| <a id="openSchoolUi/streams/streamEdit/editEnrollment"></a>✏️ Набор `editEnrollment` | Правка даты и времени старта и кодового слова потока; только пока идёт набор. | hint: Старт и кодовое слово — до старта потока; input: { startDate: string (date-time), enrollmentKey: string \| null } | → Вызывает UC: [Изменить поток](../../open-school/stream/editStream.md)<br>→ Ведёт на экран: [Карточка потока](streamCard.md) |
+| <a id="openSchoolUi/streams/streamEdit/editKey"></a>✏️ Кодовое слово `editKey` | Правка кодового слова потока; пока идёт набор и пока поток идёт, после завершения — отключена. | hint: Кодовое слово — пока поток идёт; input: { enrollmentKey: string \| null } | → Вызывает UC: [Изменить поток](../../open-school/stream/editStream.md)<br>→ Ведёт на экран: [Карточка потока](streamCard.md) |
+| <a id="openSchoolUi/streams/streamEdit/editStart"></a>✏️ Дата старта `editStart` | Правка даты и времени старта потока; только пока идёт набор. | hint: Дата и время старта — пока идёт набор; input: { startDate: string (date-time) } | → Вызывает UC: [Изменить поток](../../open-school/stream/editStream.md)<br>→ Ведёт на экран: [Карточка потока](streamCard.md) |
 | <a id="openSchoolUi/streams/streamEdit/toCard"></a>⬅️ К потоку `toCard` | Карточка потока без правки. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |
