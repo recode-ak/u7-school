@@ -55,9 +55,14 @@
 | `mark-text.test.ts` кейсы `oneOf`/`anyOf` с веткой `null` — переписаны (ветка `string`) | `X \| null` теперь поле само → `schema-text.test.ts` «nullable/nullish» |
 
 
-Ф3, `dmg-ui` (7849 → итог после green):
+Ф3, `dmg-ui` (7849 → 7866):
 
 | Удалённый / переписанный тест | Что защищал → где покрыто |
 |---|---|
 | `schema-check.test.ts` «замечание без ключа у схемы-объекта с секретом — исходный текст» (`toContain('42')`) | отменённое поведение (ФР-3: пустой путь нейтрален при метке в схеме) → Red 4 «пустой путь … нейтральный» |
 | переписаны: точные тексты `'Значение не подходит'` в `schema-check`, `input-form` (`SECRET_ISSUE_TEXT`), `screen-instance.form` | → нейтральный текст `IssueText` + `not.toContain(значение)`; тесты `input` в каналах → `test.each(['input','executed'])` |
+| ревью: `schema-check.test.ts` массив, `variant`/`union`, пустой путь (схема секрета целиком и схема-объект), схема без меток, «обычное поле рядом с секретом» | закрытость по пути и пустой путь → `issue-text.test.ts` `dmg-core`; склейка → тесты `F.secret` и «замечание обычного поля» |
+| ревью: `sensitive-examples.rule.test.ts` два теста `F.service` | → `json-schema-view.test.ts` (`sensitiveWithExamples` у служебного поля) |
+| ревью: `page-client.test.ts` параметр `executed` | `PageClient` причину не читает → `page-form-model.test.ts` |
+| ревью: `refusal-text.test.ts` «отказ без причины (`SERVER_INTERNAL`)» | → «другой код с reason input», «`REQUEST_CONFLICT` без причины» |
+| ревью: точный литерал в `input-form.test.ts`, `screen-instance.form.test.ts` | формат → `schema-check.test.ts`/`issue-text.test.ts`; здесь — «замечание есть, значения нет» |

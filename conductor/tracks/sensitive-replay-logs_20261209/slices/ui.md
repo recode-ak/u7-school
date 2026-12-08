@@ -169,3 +169,16 @@ CODE-04, TST-05, TST-08, TST-10, ERR-07, UI-26. Предикат — стати�
 - **Эскалация → решение оркестратора:** каналы берут символы ядра из корня `dmg-ui`, `RefusalText` там не было — экспорт `RefusalText` из `core/src/index.ts` принят; автор по разрешению добавил `'RefusalText'` в `checks/package-manifest.test.ts` (состав входа). README «что сломано» — новый публичный класс в корне.
 - Критерии grep: `SECRET_ISSUE_TEXT`/`SchemaCheck.text` — только история `decisions.md`; `reason === 'input'` — только в `spent`.
 - Отклонения, сомнение, навигация, дубли — нет.
+
+### Документы — general-purpose (Sonnet), 2026-12-09 — dmg-ui `77a1fc0`
+
+`D-UI-158`, `channel-package.md`, `channel-package-boundary.md`, `web-channel-client.md`, `debt.md` (DEBT-UI-2 удалён, DEBT-UI-31 сужен), README `0.25.0`. Оркестратор поправил в `D-UI-158`: ответ не хранится только при `F.secret` (автор написал `F.sensitive`/`F.secret`), *Почему* — один формат ядра (D-124 `dmg-core`). `dmg-core` `oplog.md:65` — `e5d7ee1` (`main`, запушен).
+
+### Ревью — `dmg-reviewer` (Opus), 2026-12-09 — diff `0e76622..41bb050`, правки — dmg-ui `0501b0b`
+
+Блокирующих нет; утечки значения закрытого поля нет; `executed` = `input` в обоих каналах. Решения:
+- TST-08 — принято: удалены склейка «обычное поле рядом с секретом», дубли `IssueText` `dmg-core` в `schema-check.test.ts` (массив, вариант/union, оба пустых пути, схема без меток), два теста `F.service` в `sensitive-examples.rule.test.ts` (покрыто `json-schema-view.test.ts`), `executed` в `page-client.test.ts` (покрыто `page-form-model.test.ts`), кейс `SERVER_INTERNAL` в `refusal-text.test.ts`; точный литерал `IssueText` в `input-form.test.ts` и `screen-instance.form.test.ts` → «замечание есть, значения нет»; комментарии — CODE-04.
+- Экспорт `RefusalText` из корня (вопрос ревьюера, отдельный класс исхода запроса) — **не берём:** каналы уже берут символы ядра из корня; отдельный класс ради одного предиката — лишняя сущность; сузить можно при следующем сломе API.
+- ERR-07 вне границ (`ScreenDef.at`, `ScreenExit.with` — бросок с `v.summarize` несёт `received`) → `DEBT-UI-70` `dmg-ui`.
+- Навигация ревьюера: `IssueText` нашёл grep по `node_modules/dmg-core/src`, не через `llms.txt` — `llms.txt` `dmg-core` ссылается на гайд полей и `oplog.md`, где `IssueText` назван; мелочь, не берём.
+- `bun run check` — 7866 pass / 0 fail.
