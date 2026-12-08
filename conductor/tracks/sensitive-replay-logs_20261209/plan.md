@@ -104,7 +104,7 @@
 - [x] Task: Red — `dmg-test-designer`: ответ на вопрос с флагом скрыт в `changes` лога операций (вход открыт — `q_c8q6oo6gon`), без флага — открыт; запись без флага читается как открытая ветка; флаг копируется и не теряется при переответе и уточнении; ни один вопрос фикстур не помечен. Запустить и убедиться, что падают — 26 red, `d0a29dc`
 - [x] Task: Green — `dmg-domain-author` (Opus): `question.ts`, `likert-question.ts`, `questionnaire.state.ts`, `questionnaire.ar.ts`, `questionnaire.types.ts`. `bun run check` — `d0a29dc`, 7137 pass (`questionnaire.types.ts` не понадобился)
 - [x] Task: Данные — `dmg-data-keeper`: совместимость лежащих анкет и пулов вопросов (только чтение, `data/` не трогать); заключение — в `summary.md` — миграция не нужна, 88/88 записей копии прода
-- [ ] Task: Документы — `documentarian`: документ модуля анкеты (флаг, ограничение `picked`), решение `D-OS-` при необходимости; `bun run docs:gen`, `docs:links`
+- [x] Task: Документы — `documentarian`: документ модуля анкеты (флаг, ограничение `picked`), решение `D-OS-` при необходимости; `bun run docs:gen`, `docs:links` — `7d3a24213`, `D-OS-16` (автор — general-purpose Sonnet)
 - [ ] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что логируется и что отражают каналы; правки
 - [ ] Task: Conductor - User Manual Verification 'u7-school: чувствительный вопрос анкеты' (Protocol in workflow.md)
 
