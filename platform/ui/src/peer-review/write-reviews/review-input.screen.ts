@@ -8,7 +8,6 @@ import {
   REVIEW_TEXT_MAX_LENGTH,
   ReviewCampaignErrors,
   ReviewErrors,
-  ReviewTextSchema,
   StudentOutcomeSchema,
 } from '@u7-scl/domain/peer-review/contract';
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
@@ -102,11 +101,7 @@ export const ReviewInputScreenDef = ScreenDef.define({
       description: 'Записывает отзыв адресату; повтор перезаписывает текст.',
       hint: 'Просто отправь текст отзыва сообщением',
       uc: CreateReviewUcDef,
-      input: v.object({
-        // Действие на своём `input`, а не на ключе `fields`: подпись и смысл
-        // текста берутся из `ReviewTextSchema` (D-UI-151 (4)).
-        text: v.pipe(ReviewTextSchema, v.description('Текст отзыва')),
-      }),
+      fields: ['text'],
     },
     guide: {
       label: '❔ Как писать отзыв',
