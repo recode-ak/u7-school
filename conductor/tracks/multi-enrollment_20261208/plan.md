@@ -56,7 +56,7 @@
 - [ ] Task: Red — `dmg-test-designer`: хаб с двумя живыми записями открывает список, с одной — запись; предупреждение называет поток; бездействие двух записей независимо, снятие одной не трогает другую; `student-fate` и `getMyCampaigns` у человека с двумя записями (приёмка 5). Запустить и убедиться, что падают (закрепляющие тесты, зелёные сразу, — отметить в брифе как характеризацию)
 - [ ] Task: Green — `dmg-ui-author` (хаб, уведомление, строка автосмены занятия, снимки приёмок 7 и 10); правки backend — только если тесты красные. `bun run check`
 - [ ] Task: Данные — `dmg-data-keeper`: совместимость `students.json` и `schoolId` потоков в `streams.json` равен школе сборки (только чтение, `data/` не трогать); заключение — в `summary.md` (приёмка 8)
-- [ ] Task: Документы — `documentarian`: новое решение `D-OS-NN` (`process/numbering.md`) в `docs/decisions.md`; `stream.md` § 2, `school.md` (основания); D-DEBT-16 — закрыть пункт про `ALREADY_STUDYING`; требования «по школе» в `roadmap/schools-system.md` — сверить (записаны при создании трека); `README.md:47` — убрать удалённый `getActiveStudent` (ревью Ф2, п. 12); `bun run docs:gen`, `docs --check`, `docs:links` (приёмка 9)
+- [ ] Task: Документы — `documentarian`: новое решение `D-OS-15` (`process/numbering.md`, проверить, что свободен) в `docs/decisions.md`; `stream.md` § 2, `school.md` (основания); D-DEBT-16 — закрыть пункт про `ALREADY_STUDYING`; требования «по школе» в `roadmap/schools-system.md` — сверить (записаны при создании трека); `README.md:47` — убрать удалённый `getActiveStudent` (ревью Ф2, п. 12); `bun run docs:gen`, `docs --check`, `docs:links` (приёмка 9)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification '«Моя учёба», уведомления, данные, документы' (Protocol in workflow.md) — тестовый мир: персона с двумя живыми записями открывает «Мою учёбу», главное меню, `/start`
 
@@ -64,7 +64,7 @@
 - снимки хаба (две живые записи → список) и предупреждения с названием потока (остаток приёмки 7);
 - тесты приёмки 5 зелёные;
 - заключение `dmg-data-keeper` есть в `summary.md`;
-- `D-OS-NN` записан, `grep -n "одна\b.*живая\|Живая запись у человека одна" platform/domain/docs` пуст;
+- `D-OS-15` записан, `grep -n "одна\b.*живая\|Живая запись у человека одна\|нет живой записи" platform/domain/docs` пуст;
 - `bun run docs:gen --check`, `docs:links` и `bun run check` зелёные.
 
 ## Завершение трека
