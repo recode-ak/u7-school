@@ -39,6 +39,7 @@ import {
 import { StudySessionLog, StudySessionViewVo } from './study-session-log';
 
 const {
+  NOT_ABANDONED,
   NOT_ENROLLED,
   NOT_STUDYING,
   NOT_COMPLETABLE,
@@ -135,6 +136,19 @@ export const StudentArDef = AggregateDef.define({
         unfinished: NOT_STUDYING,
         requested: NOT_STUDYING,
         declined: NOT_STUDYING,
+      },
+    },
+    reinstate: {
+      from: ['abandoned'],
+      to: 'active',
+      rejects: {
+        enrolled: NOT_ABANDONED,
+        active: NOT_ABANDONED,
+        advanced: NOT_ABANDONED,
+        not_advanced: NOT_ABANDONED,
+        unfinished: NOT_ABANDONED,
+        requested: NOT_ABANDONED,
+        declined: NOT_ABANDONED,
       },
     },
     advance: {
@@ -497,6 +511,18 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
+   * Точка отсчёта бездействия: позднее из последней активности и `activeSince`
+   * (одобрение заявки, возврат в поток) — вернувшийся не «бездействует» с
+   * давнего шага. Нет ни того, ни другого — `undefined`.
+   */
+  idleSince(): Timestamp | undefined {
+    const last = this.lastActivityAt();
+    const { activeSince } = this.state;
+    if (last === undefined) return activeSince;
+    return activeSince === undefined ? last : Math.max(last, activeSince);
+  }
+
+  /**
    * Время шага в мс по занятиям (Р-6): сумма пересечений `[issuedAt,
    * completedAt]` с занятиями; `undefined` — шага нет, он не завершён, зачтён
    * синхронизацией или `completedAt` вне занятий.
@@ -614,6 +640,36 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
           cause: 'voluntary',
         }),
       );
+      return ok();
+    });
+  }
+
+  /**
+   * Возврат выбывшего: ушёл → учится с шага `resumeStepId` (его выбирает
+   * вызывающий по снимку потока; нет записи шага — выдаётся в `at`). Причина
+   * ухода и маркеры уведомлений снимаются, `activeSince = at` — отсчёт
+   * бездействия; событие `reinstated`.
+   */
+  reinstate(
+    resumeStepId: string,
+    at: Timestamp,
+  ): Result<void, RejectOf<typeof StudentArDef, 'reinstate'>> {
+    return this.transition('reinstate', at, (draft, emit) => {
+      delete draft.abandonDetails;
+      draft.notices = [];
+      draft.activeSince = at;
+      if (!this.hasIssued(resumeStepId)) {
+        draft.steps.push({
+          stepId: resumeStepId,
+          status: 'issued',
+          issuedAt: at,
+        });
+      }
+      draft.currentStepId = resumeStepId;
+      // Открытое занятие у выбывшего — порча данных (уход его закрывает); без
+      // закрытия Job занятий тикал бы старое занятие вернувшегося
+      this.closeOnRecordEnd(draft, at);
+      emit(StudentEvents.reinstated.make(this.ref()));
       return ok();
     });
   }
@@ -1147,18 +1203,12 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
   }
 
   /**
-   * Полных дней без активности на момент `at`: от позднего из последней работы
-   * студента (шаг, без зачтённого синхронизацией) и `activeSince`; нет ни
-   * того, ни другого — от зачисления. Читают Job бездействия и
-   * `getStudentInactivity` — одно вычисление на всех.
+   * Полных дней без активности на момент `at`: от `idleSince()`, нет его — от
+   * зачисления. Читают Job бездействия и `getStudentInactivity` — одно
+   * вычисление на всех.
    */
   inactiveDays(at: Timestamp): number {
-    const last = this.lastActivityAt();
-    const { activeSince, enrolledAt } = this.state;
-    const from =
-      last === undefined
-        ? (activeSince ?? enrolledAt)
-        : Math.max(last, activeSince ?? last);
+    const from = this.idleSince() ?? this.state.enrolledAt;
     return Math.floor((at - from) / DAY_MS);
   }
 

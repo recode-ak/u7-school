@@ -15,6 +15,8 @@ describe('StudentErrors — тексты, видимые пользовател�
       'REQUEST_PENDING',
       'LEFT_THIS_STREAM',
       'REQUEST_NOT_PENDING',
+      'NOT_ABANDONED',
+      'RETURN_CLOSED',
     ] as const) {
       expect(StudentErrors[code].label).not.toMatch(
         /'(enrolled|active|abandoned|advanced|not_advanced|unfinished|requested|declined)'/,

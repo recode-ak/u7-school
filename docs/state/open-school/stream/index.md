@@ -34,12 +34,12 @@ Def: `platform/domain/src/stream/stream.module.ts`
 | Вид | Узлов |
 |---|---|
 | Агрегат | 7 |
-| UC | 62 |
+| UC | 63 |
 | Реакция на событие | 2 |
 | Задание | 6 |
-| Доменное правило | 11 |
-| [Событие](../../events.md#open-school/stream) | 29 |
-| [Ошибка](../../errors.md#open-school/stream) | 44 |
+| Доменное правило | 12 |
+| [Событие](../../events.md#open-school/stream) | 30 |
+| [Ошибка](../../errors.md#open-school/stream) | 46 |
 
 ## Агрегат
 
@@ -114,6 +114,7 @@ Def: `platform/domain/src/stream/stream.module.ts`
 | [Кому предупреждение о завершении потока](listTopicWarningRecipients.md) `listTopicWarningRecipients` | Выпускники потока, которые потеряют основание остаться в группе студентов после удаления темы: и при живой теме, и без неё; выбравшие «дальше/повторить» — нет. | exposed: false; type: query; callers: system; personal: false |
 | [Снять студента с учёбы](markAbandoned.md) `markAbandoned` | Снимает студента с учёбы по решению ментора: из-за бездействия или по его усмотрению. | exposed: false; type: command; callers: user; personal: false |
 | [Предпросмотр обновления контента потока](previewStreamContentSync.md) `previewStreamContentSync` | Сравнивает снимок потока с актуальным контентом модуля и строит план по студентам. | exposed: false; type: query; callers: user; personal: false |
+| [Вернуть студента в поток](reinstateStudent.md) `reinstateStudent` | Возвращает выбывшего студента в идущий поток: он снова учится с прежними шагами, причина ухода снимается, бездействие считается от возврата; нельзя, если поток не идёт или человек учится в другом потоке. | exposed: false; type: command; callers: user; personal: false |
 | [Заявка на вход в группу студентов](requestGroupJoin.md) `requestGroupJoin` | Подаёт заявку на вход в группу студентов школы: с основанием заявка одобряется сама, без основания ждёт решения организатора. | exposed: false; type: command; callers: system; personal: false |
 | [Вернуть занятие](returnSession.md) `returnSession` | Снова открывает последнее занятие, закрытое по таймеру, если окно возврата не прошло. | exposed: false; type: command; callers: user; personal: false |
 | [Выбрать, что дальше](setNextPreference.md) `setNextPreference` | Записывает пожелание выпускника о следующем шаге обучения: учиться дальше, повторить модуль или пока не решать. | exposed: false; type: command; callers: user; personal: false |

@@ -3,12 +3,16 @@ import { InactivitySweepJobDef } from '@u7-scl/domain/stream';
 import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
 import { Trace } from 'dmg-core/app';
 import { expectOk } from 'dmg-core/testing';
+import { ReinstateStudentUc } from '../uc/reinstate-student.uc';
 import {
   contentSnapshot,
   DAY,
   done,
+  issued,
   makeEnv,
+  mentor,
   OTHER_STREAM,
+  REQ,
   STEP_1,
   STEP_2,
   STREAM,
@@ -239,5 +243,45 @@ describe('InactivitySweepJob — ждущий итога', () => {
           .sort(),
       ).toEqual([uuid(4), uuid(5), uuid(6)]);
     });
+  });
+});
+
+describe('InactivitySweepJob — возврат выбывшего: бездействие от возврата', () => {
+  const RETURNED_AT = 20;
+
+  it('уход по бездействию (маркеры есть, шаг давно) → возврат: в день возврата и на 4-й день событий нет, на 5-й — inactivityWarning', async () => {
+    env.seedStreams(streamOf('active'));
+    env.seedStudents(
+      studentState('abandoned', {
+        abandonDetails: { who: 'mentor', cause: 'inactivity' },
+        currentStepId: STEP_2,
+        steps: [done(STEP_1, T0, T0 + DAY), issued(STEP_2, T0 + DAY)],
+        notices: [
+          { kind: 'inactivity_warn_student', sentAt: T0 + 6 * DAY },
+          { kind: 'inactivity_warn_mentor', sentAt: T0 + 7 * DAY },
+        ],
+      }),
+    );
+    env.ctx.setNow(T0 + RETURNED_AT * DAY);
+    expectOk(
+      await new ReinstateStudentUc(env.deps, StreamModuleDef).handle(
+        { streamId: STREAM, studentId: STUDENT },
+        mentor,
+        REQ,
+      ),
+    );
+    env.ctx.published.length = 0;
+
+    await sweepAt(RETURNED_AT);
+    await sweepAt(RETURNED_AT + 4);
+    expect(env.ctx.published).toEqual([]);
+
+    await sweepAt(RETURNED_AT + 5);
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.inactivityWarning',
+        { studentId: STUDENT, userId: USER, streamId: STREAM, days: 5 },
+      ],
+    ]);
   });
 });

@@ -22,6 +22,7 @@ const STUDENT_UC = [
   'completeStudent',
   'dropStudent',
   'markAbandoned',
+  'reinstateStudent',
   'getStudentByUser',
   'getStudentProgress',
   'getStudentHistory',

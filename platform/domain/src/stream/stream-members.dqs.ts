@@ -98,9 +98,10 @@ export class StreamMembersDqs<R extends ReadonlyAr<StudentAr>> {
   }
 
   /**
-   * Отставание участников на момент `at`: время без активности (0 — шагов
-   * нет) и уровень. Критично — больше 7 суток, отстаёт — больше 4; иначе — на
-   * 30%+ от медианы учащихся. Ушедшие и завершившие — `on_track`.
+   * Отставание участников на момент `at`: время от `idleSince()` (0 — нет ни
+   * активности, ни `activeSince`) и уровень. Критично — больше 7 суток,
+   * отстаёт — больше 4; иначе — на 30%+ от медианы учащихся. Ушедшие и
+   * завершившие — `on_track`. `hasActivity` — только по шагам и занятиям.
    */
   roster(at: Timestamp): RosterEntry[] {
     const members = this.students.filter(
@@ -108,8 +109,8 @@ export class StreamMembersDqs<R extends ReadonlyAr<StudentAr>> {
         student.belongsToStream(this.stream.uuid) && student.isMember(),
     );
     const hours = members.map((student) => {
-      const last = student.lastActivityAt();
-      return last === undefined ? 0 : (at - last) / HOUR_MS;
+      const since = student.idleSince();
+      return since === undefined ? 0 : (at - since) / HOUR_MS;
     });
     const studying = median(
       hours.filter((_, index) => members[index]?.isInProgress()),

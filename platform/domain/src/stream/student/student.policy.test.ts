@@ -26,6 +26,7 @@ const {
   isSelf,
   canComplete,
   canMarkAbandoned,
+  canReinstate,
   canReadActive,
   canDecideRequest,
 } = StudentPolicy.rules;
@@ -64,6 +65,7 @@ describe('StudentPolicy.isSelf', () => {
 describe.each([
   ['canComplete', canComplete],
   ['canMarkAbandoned', canMarkAbandoned],
+  ['canReinstate', canReinstate],
 ] as const)('StudentPolicy.%s', (_, rule) => {
   it.each(['enrolled', 'active', 'abandoned', 'advanced'] as const)(
     'ментор потока, студент в статусе %s — allowed',

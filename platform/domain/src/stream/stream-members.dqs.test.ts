@@ -248,6 +248,87 @@ describe('StreamMembersDqs.roster', () => {
   });
 });
 
+describe('StreamMembersDqs.roster — «активен с» (возврат выбывшего, одобренная заявка)', () => {
+  const withSince = (
+    uuid: string,
+    lastStepHoursAgo: number | undefined,
+    activeSinceHoursAgo: number | undefined,
+  ) =>
+    StudentAr.restore(
+      stored('active', {
+        uuid,
+        userId: `11111111-1111-4111-8111-11111111111${uuid.at(-1)}`,
+        steps:
+          lastStepHoursAgo === undefined
+            ? []
+            : [
+                {
+                  stepId: STEP,
+                  status: 'completed',
+                  issuedAt: hoursAgo(lastStepHoursAgo + 1),
+                  completedAt: hoursAgo(lastStepHoursAgo),
+                },
+              ],
+        ...(activeSinceHoursAgo === undefined
+          ? {}
+          : { activeSince: hoursAgo(activeSinceHoursAgo) }),
+      }),
+    );
+  const roster = (...students: StudentAr[]) =>
+    new StreamMembersDqs(stream, students).roster(AT);
+
+  it('вернувшийся: шаг 30 суток назад, activeSince 2 часа назад — on_track, 2 часа без активности', () => {
+    const [entry] = roster(withSince(testUuid(1), 30 * 24, 2));
+    expect(entry).toMatchObject({
+      lagLevel: 'on_track',
+      hoursSinceLastActivity: 2,
+    });
+    expect(entry?.lagReason).toBeUndefined();
+  });
+
+  it('hasActivity — по шагам и занятиям, activeSince его не даёт', () => {
+    const res = roster(
+      withSince(testUuid(1), 30 * 24, 2),
+      withSince(testUuid(2), undefined, 2),
+    );
+    expect(res.map((r) => r.hasActivity)).toEqual([true, false]);
+  });
+
+  it('без шагов, activeSince 10 часов назад — отсчёт от activeSince', () => {
+    const [entry] = roster(withSince(testUuid(1), undefined, 10));
+    expect(entry).toMatchObject({
+      lagLevel: 'on_track',
+      hoursSinceLastActivity: 10,
+      hasActivity: false,
+    });
+  });
+
+  it('activeSince раньше последнего шага — отсчёт от шага (как раньше)', () => {
+    const [entry] = roster(withSince(testUuid(1), 3, 100));
+    expect(entry?.hoursSinceLastActivity).toBe(3);
+  });
+
+  it('без activeSince — как раньше: от шага, давний шаг даёт critical', () => {
+    const [entry] = roster(withSince(testUuid(1), 8 * 24, undefined));
+    expect(entry).toMatchObject({
+      lagLevel: 'critical',
+      hoursSinceLastActivity: 8 * 24,
+    });
+  });
+
+  it('вернувшийся не тянет медиану учащихся вверх: медленный сосед получает pace', () => {
+    // 1 ч (от activeSince, не 30 суток от шага) и 50 ч: медиана 25.5, порог 33.15
+    const res = roster(
+      withSince(testUuid(1), 30 * 24, 1),
+      withSince(testUuid(2), 50, undefined),
+    );
+    expect(res.map((r) => [r.lagLevel, r.lagReason])).toEqual([
+      ['on_track', undefined],
+      ['lagging', 'pace'],
+    ]);
+  });
+});
+
 describe('StreamMembersDqs.roster — занятие (ФР-17)', () => {
   const withSession = (
     uuid: string,

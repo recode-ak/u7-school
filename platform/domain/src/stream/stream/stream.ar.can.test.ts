@@ -17,6 +17,8 @@ const matrix: ReadonlyArray<{
   canComplete: boolean;
   canArchive: boolean;
   isEnrolling: boolean;
+  /** Поток идёт: только `active` (набор не считается). */
+  isRunning: boolean;
   /** Тексты потока правятся, пока он не в архиве. */
   isDescriptionEditable: boolean;
   /** Дата старта правится только в наборе. */
@@ -26,6 +28,7 @@ const matrix: ReadonlyArray<{
 }> = [
   {
     status: 'enrollment',
+    isRunning: false,
     canActivate: true,
     canComplete: false,
     canArchive: false,
@@ -36,6 +39,7 @@ const matrix: ReadonlyArray<{
   },
   {
     status: 'active',
+    isRunning: true,
     canActivate: false,
     canComplete: true,
     canArchive: false,
@@ -46,6 +50,7 @@ const matrix: ReadonlyArray<{
   },
   {
     status: 'completed',
+    isRunning: false,
     canActivate: false,
     canComplete: false,
     canArchive: true,
@@ -56,6 +61,7 @@ const matrix: ReadonlyArray<{
   },
   {
     status: 'archived',
+    isRunning: false,
     canActivate: false,
     canComplete: false,
     canArchive: false,
@@ -78,6 +84,14 @@ describe('StreamAr.canComplete', () => {
   for (const row of matrix) {
     it(`статус ${row.status} → ${row.canComplete}`, () => {
       expect(restore(row.status).canComplete()).toBe(row.canComplete);
+    });
+  }
+});
+
+describe('StreamAr.isRunning', () => {
+  for (const row of matrix) {
+    it(`статус ${row.status} → ${row.isRunning}`, () => {
+      expect(restore(row.status).isRunning()).toBe(row.isRunning);
     });
   }
 });

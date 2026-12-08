@@ -116,6 +116,16 @@ export const StudentEvents = EventDef.define('stream.student', {
       ),
     }),
   },
+  reinstated: {
+    label: 'Студент возвращён в поток',
+    description:
+      'Ментор потока или администратор вернул выбывшего студента в идущий поток: запись снова учится с прежними шагами, причина ухода снята, бездействие считается от возврата.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+    }),
+  },
   inactivityWarning: {
     label: 'Студент не занимается',
     description:

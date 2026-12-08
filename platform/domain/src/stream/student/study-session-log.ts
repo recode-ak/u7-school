@@ -77,13 +77,21 @@ export class StudySessionLog {
   private constructor(
     private readonly sessions: readonly StudySession[],
     private readonly steps: StudentState['steps'],
+    private readonly activeSince: Timestamp | undefined,
   ) {}
 
-  /** Занятия и шаги записи; запись без занятий (D-36) — пустой журнал. */
+  /**
+   * Занятия, шаги и `activeSince` записи (граница возврата занятий); запись
+   * без занятий (D-36) — пустой журнал.
+   */
   static of(
-    state: Pick<StudentState, 'studySessions' | 'steps'>,
+    state: Pick<StudentState, 'studySessions' | 'steps' | 'activeSince'>,
   ): StudySessionLog {
-    return new StudySessionLog(state.studySessions ?? [], state.steps);
+    return new StudySessionLog(
+      state.studySessions ?? [],
+      state.steps,
+      state.activeSince,
+    );
   }
 
   // ── Вопросы ──
@@ -192,9 +200,14 @@ export class StudySessionLog {
   /**
    * До какого момента занятие можно вернуть: только закрытое по таймеру —
    * окно от автозакрытия (`endedAt` + таймер), граница включительно.
+   * Закончившееся не позже `activeSince` (до возврата в поток) не
+   * возвращается: закрытое при уходе занятие не возобновляется.
    */
   returnableUntil(session: StudySession): Timestamp | undefined {
     if (session.closedBy !== 'timeout' || session.endedAt === undefined) {
+      return undefined;
+    }
+    if (this.activeSince !== undefined && session.endedAt <= this.activeSince) {
       return undefined;
     }
     return this.returnWindowEnd(session.endedAt, session.idleMinutes);

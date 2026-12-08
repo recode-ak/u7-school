@@ -149,6 +149,17 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
     label: 'Нельзя снять студента с учёбы: он уже не учится.',
     description: 'Снять с учёбы можно только зачисленного или учащегося.',
   },
+  NOT_ABANDONED: {
+    kind: 'conflict',
+    label: 'Нельзя вернуть студента: он не выбывал',
+    description: 'Вернуть в поток можно только выбывшего студента.',
+  },
+  RETURN_CLOSED: {
+    kind: 'conflict',
+    label: 'Вернуть студента можно, пока поток идёт',
+    description:
+      'Выбывшего возвращают только в идущий поток: в наборе, завершённом и архивном возврата нет.',
+  },
   NOT_COMPLETABLE: {
     kind: 'conflict',
     label: 'Нельзя завершить студента: он не учится.',

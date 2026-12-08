@@ -140,6 +140,7 @@ export { ListEnrollmentRequestsUcDef } from './student/uc/list-enrollment-reques
 export { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 export { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 export { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+export { ReinstateStudentUcDef } from './student/uc/reinstate-student.uc';
 export { ReturnSessionUcDef } from './student/uc/return-session.uc';
 export { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 export { StartSessionUcDef } from './student/uc/start-session.uc';

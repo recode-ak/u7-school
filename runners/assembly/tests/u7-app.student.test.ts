@@ -7,6 +7,10 @@ import {
   CompleteStudentUcDef,
   DropStudentUcDef,
   EnrollStudentUcDef,
+  GetGroupInviteUcDef,
+  GetStreamMembersUcDef,
+  MarkAbandonedUcDef,
+  ReinstateStudentUcDef,
   SessionSweepJobDef,
   StartSessionUcDef,
   StreamModuleDef,
@@ -523,5 +527,106 @@ describe('U7App: одобрение заявки в идущий поток за
       await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
     ) as Array<{ uuid: string; status: string }>;
     expect(rows.find((r) => r.uuid === studentId)?.status).toBe('active');
+  });
+});
+
+// Возврат выбывшего на настоящей сборке: `markAbandoned` → `reinstateStudent`
+// (ментор потока) → запись снова `active`, у группы снова основание `studying`,
+// состав потока показывает `active`. Основание видно через `getGroupInvite`
+// самого вернувшегося: гость без ролей и решения организатора — ссылка
+// приходит только по основанию `studying`.
+describe('U7App: возврат выбывшего в идущий поток', () => {
+  const RETURNEE = '99999999-9999-4999-8999-999999999991';
+  const RETURNEE_ROW = '99999999-9999-4999-8999-999999999992';
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+  const mentorCaller = new UserCaller(
+    userSubject({ uuid: MENTOR, roles: ['GUEST'] }),
+  );
+  const returneeCaller = new UserCaller(
+    userSubject({ uuid: RETURNEE, roles: ['GUEST'] }),
+  );
+  const groupInvite = async () =>
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        GetGroupInviteUcDef.command({}),
+        returneeCaller,
+        testTrace(),
+      ),
+    );
+  const rowOf = async () =>
+    (
+      JSON.parse(
+        await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
+      ) as Array<Record<string, unknown> & { uuid: string }>
+    ).find((r) => r.uuid === RETURNEE_ROW);
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-reinstate-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream]),
+    );
+    await Bun.write(
+      join(dir, 'streams', 'students.json'),
+      JSON.stringify([studentRow(RETURNEE_ROW, RETURNEE)]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('markAbandoned → reinstateStudent: запись active, основание studying (ссылка в группу), состав потока показывает active', async () => {
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        MarkAbandonedUcDef.command({
+          streamId: STREAM,
+          studentId: RETURNEE_ROW,
+          cause: 'by_mentor',
+        }),
+        mentorCaller,
+        testTrace(),
+      ),
+    );
+    expect((await rowOf())?.status).toBe('abandoned');
+    expect(await groupInvite()).toEqual({});
+
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        ReinstateStudentUcDef.command({
+          streamId: STREAM,
+          studentId: RETURNEE_ROW,
+        }),
+        mentorCaller,
+        testTrace(),
+      ),
+    );
+
+    const row = await rowOf();
+    expect(row?.status).toBe('active');
+    expect(row?.abandonDetails).toBeUndefined();
+    expect(await groupInvite()).toEqual({
+      inviteUrl: 'https://t.me/test-stud',
+    });
+
+    const members = expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        GetStreamMembersUcDef.command({ streamId: STREAM }),
+        mentorCaller,
+        testTrace(),
+      ),
+    );
+    expect(
+      members?.students.find((s) => s.studentId === RETURNEE_ROW)?.status,
+    ).toBe('active');
   });
 });

@@ -39,6 +39,7 @@ const baseCtx = {
 
 const {
   streamOpen,
+  streamRunning,
   notStreamMentor,
   notLeftThisStream,
   notFinishedThisStream,
@@ -73,6 +74,27 @@ describe('streamOpen', () => {
           stream: StreamAr.restore(streamStored(status)),
         }),
         'STUDENT_ENROLLMENT_CLOSED',
+      );
+      expect(error.kind).toBe('conflict');
+    },
+  );
+});
+
+describe('streamRunning (возврат выбывшего: поток идёт, набор не считается)', () => {
+  const ctxOf = (status: Parameters<typeof streamStored>[0]) => ({
+    stream: StreamAr.restore(streamStored(status)),
+  });
+
+  it('поток идёт (active) — ok', () => {
+    expectOk(streamRunning.check(ctxOf('active')));
+  });
+
+  it.each(['enrollment', 'completed', 'archived'] as const)(
+    'поток в статусе %s — STUDENT_RETURN_CLOSED',
+    (status) => {
+      const error = expectErr(
+        streamRunning.check(ctxOf(status)),
+        'STUDENT_RETURN_CLOSED',
       );
       expect(error.kind).toBe('conflict');
     },

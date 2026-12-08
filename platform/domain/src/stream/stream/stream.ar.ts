@@ -366,6 +366,11 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return enrollmentKey === undefined ? {} : { enrollmentKey };
   }
 
+  /** Поток идёт: запущен и ещё не завершён; набор — не «идёт». */
+  isRunning(): boolean {
+    return this.state.status === 'active';
+  }
+
   /**
    * Поток в работе: идёт набор или учёба (не завершён и не в архиве).
    * Участие в группе студентов интересует только такие потоки.

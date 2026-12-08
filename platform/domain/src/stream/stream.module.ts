@@ -75,12 +75,13 @@ import { ListEnrollmentRequestsUcDef } from './student/uc/list-enrollment-reques
 import { ListGroupExclusionsUcDef } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUcDef } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUcDef } from './student/uc/mark-abandoned.uc';
+import { ReinstateStudentUcDef } from './student/uc/reinstate-student.uc';
 import { ReturnSessionUcDef } from './student/uc/return-session.uc';
 import { SetNextPreferenceUcDef } from './student/uc/set-next-preference.uc';
 import { StartSessionUcDef } from './student/uc/start-session.uc';
 
 /**
- * Модуль потоков: поток (23 UC, две реакции темы), студент (28 UC, Jobs
+ * Модуль потоков: поток (23 UC, две реакции темы), студент (29 UC, Jobs
  * бездействия и занятий), участник группы студентов (13 UC), круг пересмотра
  * выпускников (Job пересмотра), попытки ввода кодового слова, нумератор
  * потоков школы (UC номера следующего потока) и Job удаления тем по сроку.
@@ -131,6 +132,7 @@ export const StreamModuleDef = ModuleDef.define({
     CompleteStudentUcDef,
     DropStudentUcDef,
     MarkAbandonedUcDef,
+    ReinstateStudentUcDef,
     GetStudentByUserUcDef,
     GetStudentProgressUcDef,
     GetStudentHistoryUcDef,

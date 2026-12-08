@@ -78,6 +78,7 @@ import { ListEnrollmentRequestsUc } from './student/uc/list-enrollment-requests.
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUc } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
+import { ReinstateStudentUc } from './student/uc/reinstate-student.uc';
 import { ReturnSessionUc } from './student/uc/return-session.uc';
 import { SetNextPreferenceUc } from './student/uc/set-next-preference.uc';
 import { StartSessionUc } from './student/uc/start-session.uc';
@@ -167,6 +168,7 @@ export const streamMap = {
     completeStudent: CompleteStudentUc,
     dropStudent: DropStudentUc,
     markAbandoned: MarkAbandonedUc,
+    reinstateStudent: ReinstateStudentUc,
     getStudentByUser: GetStudentByUserUc,
     getStudentProgress: GetStudentProgressUc,
     getStudentHistory: GetStudentHistoryUc,

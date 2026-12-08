@@ -41,6 +41,20 @@ const streamOpen = DomainRuleDef.define({
     stream.isInProgress() ? ok() : StudentErrors.ENROLLMENT_CLOSED.err(),
 });
 
+/**
+ * Поток идёт — для возврата выбывшего: в наборе `active` ещё не бывает,
+ * завершённый и архивный не принимают никого.
+ */
+const streamRunning = DomainRuleDef.define({
+  name: 'streamRunning',
+  label: 'Поток идёт',
+  description:
+    'Вернуть выбывшего студента можно только в идущий поток: не в наборе, не в завершённый и не в архивный.',
+  error: StudentErrors.RETURN_CLOSED,
+  check: ({ stream }: Pick<EnrollStudentCtx, 'stream'>) =>
+    stream.isRunning() ? ok() : StudentErrors.RETURN_CLOSED.err(),
+});
+
 /** Ментор потока не записывается в него студентом. */
 const notStreamMentor = DomainRuleDef.define({
   name: 'notStreamMentor',
@@ -147,12 +161,16 @@ const attemptsAvailable = DomainRuleDef.define({
   },
 });
 
-/** У пользователя нет живой записи — в этом или любом другом потоке. */
+/**
+ * У пользователя нет живой записи — в этом или любом другом потоке. Общее для
+ * зачисления, одобрения заявки и возврата выбывшего; сама проверяемая запись в
+ * `userStudents` не входит.
+ */
 const notStudyingElsewhere = DomainRuleDef.define({
   name: 'notStudyingElsewhere',
   label: 'Нет живой записи студента',
   description:
-    'Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
+    'Зачислить, принять заявку или вернуть выбывшего можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
   error: StudentErrors.ALREADY_STUDYING,
   check: ({ userStudents }: Pick<EnrollStudentCtx, 'userStudents'>) =>
     new SchoolStudentDqs(userStudents).isStudent()
@@ -197,15 +215,18 @@ const streamHasSteps = DomainRuleDef.define({
  * живая запись → допуск → шаги. Окончательные факты о записях этого потока идут раньше
  * временной блокировки. Кодовое слово — не правило: оно сверяется последним в
  * `execute`, поэтому ни один отказ правила попытку не тратит. Одобрение
- * заявки берёт отсюда «поток открыт», «живую запись» и «шаги».
+ * заявки берёт отсюда «поток открыт», «живую запись» и «шаги»; возврат
+ * выбывшего — «поток идёт» → «живую запись» (факт о потоке раньше фактов о
+ * записях человека).
  */
 export const StudentRules = RulesDef.define({
   name: 'student',
   label: 'Правила студентов',
   description:
-    'Допустимость зачисления студента на поток, заявки в идущий поток и её одобрения.',
+    'Допустимость зачисления студента на поток, заявки в идущий поток, её одобрения и возврата выбывшего.',
   rules: {
     streamOpen,
+    streamRunning,
     notStreamMentor,
     notLeftThisStream,
     notFinishedThisStream,

@@ -378,6 +378,242 @@ const changed = (
     previousOutcome: from,
   });
 
+describe('StudentAr.reinstate (возврат выбывшего)', () => {
+  const CAUSES = [
+    ['self', 'voluntary'],
+    ['mentor', 'inactivity'],
+    ['mentor', 'by_mentor'],
+  ] as const satisfies readonly (readonly [
+    'self' | 'mentor',
+    NonNullable<StudentState['abandonDetails']>['cause'],
+  ])[];
+  const AT = T0 + 20 * DAY;
+  const left = (extra: Partial<StudentState> = {}) =>
+    restore('abandoned', {
+      abandonDetails: { who: 'mentor', cause: 'by_mentor' },
+      currentStepId: STEP_2,
+      steps: [completed(STEP_1, T0, T0 + DAY), issued(STEP_2, T0 + DAY)],
+      notices: [{ kind: 'inactivity_warn_student', sentAt: T0 + 5 * DAY }],
+      ...extra,
+    });
+
+  it.each(CAUSES)(
+    'из abandoned (%s, %s) → active: причина ухода снята, notices пусты, activeSince = at, шаги и текущий шаг прежние',
+    (who, cause) => {
+      const ar = left({
+        abandonDetails: { who, cause } as StudentState['abandonDetails'],
+      });
+      expectOk(ar.reinstate(STEP_2, AT));
+      const snapshot = ar.snapshot();
+      expect(snapshot.status).toBe('active');
+      expect(snapshot.abandonDetails).toBeUndefined();
+      expect(snapshot.notices ?? []).toEqual([]);
+      expect(snapshot.activeSince).toBe(AT);
+      expect(snapshot.currentStepId).toBe(STEP_2);
+      expect(snapshot.steps).toEqual([
+        completed(STEP_1, T0, T0 + DAY),
+        issued(STEP_2, T0 + DAY),
+      ]);
+      expect(snapshot.updatedAt).toBe(AT);
+    },
+  );
+
+  it('единственное событие reinstated с идентификаторами записи', () => {
+    const ar = left();
+    expectOk(ar.reinstate(STEP_2, AT));
+    expect(ar.pullEvents()).toEqual([
+      StudentEvents.reinstated.make({
+        studentId: STUDENT,
+        userId: USER,
+        streamId: STREAM,
+      }),
+    ]);
+  });
+
+  it('возвращённая запись снова в процессе: isInProgress, не терминальна', () => {
+    const ar = left();
+    expectOk(ar.reinstate(STEP_2, AT));
+    expect(ar.isInProgress()).toBe(true);
+    expect(ar.isTerminal()).toBe(false);
+  });
+
+  it('шага возобновления нет в steps — выдан в at и стал текущим; прежние записи на месте', () => {
+    const ar = left({ currentStepId: STEP_1 });
+    expectOk(ar.reinstate(STEP_3, AT));
+    const snapshot = ar.snapshot();
+    expect(snapshot.currentStepId).toBe(STEP_3);
+    expect(snapshot.steps).toEqual([
+      completed(STEP_1, T0, T0 + DAY),
+      issued(STEP_2, T0 + DAY),
+      issued(STEP_3, AT),
+    ]);
+  });
+
+  it('записей шагов нет совсем — выдан шаг возобновления', () => {
+    const ar = left({ steps: [], currentStepId: STEP_1 });
+    expectOk(ar.reinstate(STEP_1, AT));
+    const snapshot = ar.snapshot();
+    expect(snapshot.currentStepId).toBe(STEP_1);
+    expect(snapshot.steps).toEqual([issued(STEP_1, AT)]);
+  });
+
+  it('открытое занятие (порча данных) закрыто record_closed в at, событие занятия не публикуется', () => {
+    const ar = left({ studySessions: [openSession(T0)] });
+    expectOk(ar.reinstate(STEP_2, T1));
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: T0, endedAt: T1, closedBy: 'record_closed' },
+    ]);
+    expect(ar.pullEvents().map((e) => e.name)).toEqual([
+      'stream.student.reinstated',
+    ]);
+  });
+
+  it('закрытые занятия не тронуты', () => {
+    const studySessions = [closedSession(T0, min(5), 'self')];
+    const ar = left({ studySessions });
+    expectOk(ar.reinstate(STEP_2, AT));
+    expect(sessionsOf(ar)).toEqual(studySessions);
+  });
+
+  it.each([
+    'enrolled',
+    'active',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+    'requested',
+    'declined',
+  ] as const)(
+    'из %s — STUDENT_NOT_ABANDONED, состояние и события не меняются',
+    (status) => {
+      const ar = restore(status);
+      const error = expectErr(
+        ar.reinstate(STEP_2, AT),
+        'STUDENT_NOT_ABANDONED',
+      );
+      expect(error.kind).toBe('conflict');
+      expect(ar.snapshot()).toEqual(stored(status));
+      expect(ar.pullEvents()).toEqual([]);
+    },
+  );
+
+  it('повторный возврат — STUDENT_NOT_ABANDONED', () => {
+    const ar = left();
+    expectOk(ar.reinstate(STEP_2, AT));
+    ar.pullEvents();
+    expectErr(ar.reinstate(STEP_2, AT + DAY), 'STUDENT_NOT_ABANDONED');
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  describe('бездействие от возврата', () => {
+    const lastStepAt = T0 + DAY;
+    const returned = () => {
+      const ar = left();
+      expectOk(ar.reinstate(STEP_2, AT));
+      return ar;
+    };
+
+    it('inactiveDays(at + 5 дней) = 5, хотя последний шаг был 19 дней назад', () => {
+      expect(returned().inactiveDays(AT + 5 * DAY)).toBe(5);
+      expect(AT - lastStepAt).toBeGreaterThan(15 * DAY);
+    });
+
+    it('needsInactivityNotice: в день возврата и на 4-й день — false, на 5-й — true', () => {
+      const ar = returned();
+      expect(ar.needsInactivityNotice(AT, LEARNING)).toBe(false);
+      expect(ar.needsInactivityNotice(AT + 4 * DAY, LEARNING)).toBe(false);
+      expect(ar.needsInactivityNotice(AT + 5 * DAY, LEARNING)).toBe(true);
+    });
+  });
+
+  describe('idleSince', () => {
+    it('шаг позднее activeSince — момент шага', () => {
+      const ar = restore('active', {
+        steps: [completed(STEP_1, T0, T0 + 8 * DAY)],
+        activeSince: T0 + 2 * DAY,
+      });
+      expect(ar.idleSince()).toBe(T0 + 8 * DAY);
+    });
+
+    it('activeSince позднее шага — activeSince', () => {
+      const ar = restore('active', {
+        steps: [completed(STEP_1, T0, T0 + DAY)],
+        activeSince: T0 + 9 * DAY,
+      });
+      expect(ar.idleSince()).toBe(T0 + 9 * DAY);
+    });
+
+    it('только activeSince — он; только шаг — шаг', () => {
+      expect(restore('active', { activeSince: T0 + DAY }).idleSince()).toBe(
+        T0 + DAY,
+      );
+      expect(
+        restore('active', {
+          steps: [issued(STEP_1, T0 + 3 * DAY)],
+        }).idleSince(),
+      ).toBe(T0 + 3 * DAY);
+    });
+
+    it('ни шагов, ни activeSince — undefined', () => {
+      expect(restore('active').idleSince()).toBeUndefined();
+    });
+  });
+
+  describe('повторный уход и возврат', () => {
+    it('markAbandoned снова ставит abandonDetails, повторный reinstate проходит, activeSince обновлён', () => {
+      const ar = left();
+      expectOk(ar.reinstate(STEP_2, AT));
+      expectOk(ar.markAbandoned('inactivity', AT + DAY));
+      expect(ar.snapshot().status).toBe('abandoned');
+      expect(ar.snapshot().abandonDetails).toEqual({
+        who: 'mentor',
+        cause: 'inactivity',
+      });
+      const again = AT + 9 * DAY;
+      expectOk(ar.reinstate(STEP_2, again));
+      expect(ar.snapshot().status).toBe('active');
+      expect(ar.snapshot().abandonDetails).toBeUndefined();
+      expect(ar.snapshot().activeSince).toBe(again);
+    });
+  });
+
+  describe('закрытое занятие не возобновляется', () => {
+    const afterReturn = (activeSince: number) =>
+      restore('active', {
+        studySessions: [autoClosed()],
+        activeSince,
+      });
+
+    it('занятие, закрытое по таймеру до activeSince, внутри окна 3 часов — STUDENT_NOTHING_TO_RETURN', () => {
+      const ar = afterReturn(LAST + MINUTE);
+      expectErr(ar.returnSession(CLOSE_AT), 'STUDENT_NOTHING_TO_RETURN');
+    });
+
+    it('занятие закончилось ровно в activeSince — тоже не возвращается', () => {
+      const ar = afterReturn(LAST);
+      expectErr(ar.returnSession(CLOSE_AT), 'STUDENT_NOTHING_TO_RETURN');
+    });
+
+    it('view: returnableUntil нет, итог last остаётся', () => {
+      const session = afterReturn(LAST + MINUTE).viewAt(CLOSE_AT).session;
+      expect('returnableUntil' in session).toBe(false);
+      expect(session.last).toMatchObject({
+        closedBy: 'timeout',
+        endedAt: LAST,
+      });
+    });
+
+    it('занятие, закрытое после activeSince, возвращается как раньше', () => {
+      const ar = afterReturn(LAST - MINUTE);
+      expectOk(ar.returnSession(CLOSE_AT));
+      expect(ar.viewAt(CLOSE_AT).session.open).toBeDefined();
+      expect(
+        afterReturn(LAST - MINUTE).viewAt(CLOSE_AT).session.returnableUntil,
+      ).toBe(RETURN_UNTIL);
+    });
+  });
+});
+
 describe('StudentAr.complete', () => {
   it.each([...OUTCOMES])(
     'из active с исходом %s — Ok, nextPreference undecided, первая постановка публикует completed',
