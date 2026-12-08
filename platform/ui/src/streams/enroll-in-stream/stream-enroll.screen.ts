@@ -3,12 +3,18 @@ import {
   GetActiveStudentUcDef,
   GetEnrollmentAttemptsUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ENROLL_EXAMPLE, StreamEnrollFields } from '../shared/enroll-data';
+import {
+  LONG_DECLINE_REASON,
+  MARKDOWN_DECLINE_REASON,
+} from '../shared/enrollment-request-data';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamEnrolledScreenDef } from './stream-enrolled.screen';
 
@@ -26,14 +32,41 @@ const ENROLLMENT_KEY_INPUT = F.secret(
   ),
 );
 
+/** Данные примеров: набор, слово не нужно, записи нет; примеры меняют нужные поля. */
+const OPEN = {
+  title: ENROLL_EXAMPLE.title,
+  requiresEnrollmentKey: false,
+  isEnrolling: true,
+  acceptsEntry: true,
+  entryByRequest: false,
+  hasLiveEnrollment: false,
+  enrolledHere: false,
+  attemptsLeft: 3,
+  failedInSeries: false,
+} as const;
+
+/** Идущий поток: вход заявкой. */
+const RUNNING = {
+  ...OPEN,
+  isEnrolling: false,
+  entryByRequest: true,
+} as const;
+
+const MENTOR_EXAMPLE = {
+  name: 'Алия Нурланова',
+  nick: 'aliya_mentor',
+} as const;
+
 /**
  * Запись на поток: поле кодового слова, если оно задано, остаток попыток и
- * подтверждение записи. Слово идёт только входом `enrollStudent`:
+ * подтверждение записи. В идущем потоке запись — заявка, решает ментор.
+ * Слово идёт только входом `enrollStudent`:
  * схема поля без отвергающих проверок, у действия нет `confirm` и `row` —
  * поэтому значение не попадает ни в адрес, ни в снимок беседы. Состояние
- * набора, живой записи и попыток — из ответов `GetStreamUcDef`,
- * `GetActiveStudentUcDef` и `GetEnrollmentAttemptsUcDef`; экран их не
- * пересчитывает (D-72). Счёт неверных слов ведёт домен: неверное слово —
+ * набора, записи в этом потоке, живой записи в другом и попыток — из ответов
+ * `GetStreamUcDef`, `GetStudentInStreamUcDef`, `GetActiveStudentUcDef` и
+ * `GetEnrollmentAttemptsUcDef`; ментор для вопросов — `GetUsersByIdsUcDef`;
+ * экран их не пересчитывает (D-72). Счёт неверных слов ведёт домен: неверное слово —
  * исход `wrong_key`, экран остаётся и перечитывает остаток.
  *
  * @see ../shared/enroll-data.ts
@@ -42,18 +75,24 @@ export const StreamEnrollScreenDef = ScreenDef.define({
   name: 'streamEnroll',
   label: '📝 Запись на поток',
   description:
-    'Запись на поток: название и состояние набора из `GetStreamUcDef`, живая запись из `GetActiveStudentUcDef`, кодовое слово полем и переход к подтверждению записи.',
+    'Запись на поток: название и состояние набора из `GetStreamUcDef`, своя запись в потоке из `GetStudentInStreamUcDef`, живая запись в другом потоке из `GetActiveStudentUcDef`, кодовое слово полем и переход к подтверждению записи или заявки.',
   hint: 'Записаться на поток: слово от ментора — сообщением',
   params: v.strictObject({
     streamId: F.uuid('потока'),
   }),
-  reads: [GetStreamUcDef, GetActiveStudentUcDef, GetEnrollmentAttemptsUcDef],
+  reads: [
+    GetStreamUcDef,
+    GetStudentInStreamUcDef,
+    GetActiveStudentUcDef,
+    GetEnrollmentAttemptsUcDef,
+    GetUsersByIdsUcDef,
+  ],
   data: v.object(StreamEnrollFields),
   actions: {
     enterKey: {
       label: '🔑 Ввести слово',
       description:
-        'Зачисляет на поток с кодовым словом; ответ поля уходит входом `enrollStudent`.',
+        'Зачисляет на поток с кодовым словом (в идущем потоке подаёт заявку); ответ поля уходит входом `enrollStudent`.',
       hint: 'Отправь слово сообщением — как его выдал ментор',
       uc: EnrollStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StreamEnrolledScreenDef],
@@ -61,7 +100,8 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     },
     join: {
       label: '📝 Записаться',
-      description: 'Зачисляет на поток, у которого кодового слова нет.',
+      description:
+        'Зачисляет на поток без кодового слова (в идущем потоке подаёт заявку).',
       hint: 'Записаться на этот поток',
       uc: EnrollStudentUcDef,
       to: (): readonly AnyScreenDef[] => [StreamEnrolledScreenDef],
@@ -82,29 +122,26 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       description:
         'Набор идёт, слово задано: вместо кнопки — поле ввода, попыток ещё не было.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: {
-        title: ENROLL_EXAMPLE.title,
-        requiresEnrollmentKey: true,
-        isEnrolling: true,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
-        attemptsLeft: 3,
-        failedInSeries: false,
-      },
+      data: { ...OPEN, requiresEnrollmentKey: true },
     },
     openJoin: {
       label: 'Поток без слова',
       description: 'Набор идёт, слова нет: запись одной кнопкой.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: {
-        title: ENROLL_EXAMPLE.title,
-        requiresEnrollmentKey: false,
-        isEnrolling: true,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
-        attemptsLeft: 3,
-        failedInSeries: false,
-      },
+      data: { ...OPEN },
+    },
+    withMentor: {
+      label: 'Со строкой про ментора',
+      description:
+        'Набор идёт: внизу строка «Вопросы по записи — ментору» с именем и ником.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: { ...OPEN, mentor: MENTOR_EXAMPLE },
+    },
+    withMentorNoNick: {
+      label: 'Ментор без ника',
+      description: 'У профиля ментора нет ника — имя без скобок.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: { ...OPEN, mentor: { name: MENTOR_EXAMPLE.name } },
     },
     wrongOnce: {
       label: 'Одна неудача',
@@ -112,11 +149,8 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         'Слово введено неверно один раз: экран показывает, сколько попыток осталось.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
-        title: ENROLL_EXAMPLE.title,
+        ...OPEN,
         requiresEnrollmentKey: true,
-        isEnrolling: true,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
         attemptsLeft: 2,
         failedInSeries: true,
       },
@@ -126,11 +160,8 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       description: 'Вторая неудача: осталась одна попытка.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
-        title: ENROLL_EXAMPLE.title,
+        ...OPEN,
         requiresEnrollmentKey: true,
-        isEnrolling: true,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
         attemptsLeft: 1,
         failedInSeries: true,
       },
@@ -141,29 +172,98 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         'Три неверных слова: запись закрыта на 15 минут, поле слова отключено с причиной, остаётся возврат к потоку.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
-        title: ENROLL_EXAMPLE.title,
+        ...OPEN,
         requiresEnrollmentKey: true,
-        isEnrolling: true,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
         attemptsLeft: 0,
-        failedInSeries: false,
         lockedUntil: ENROLL_EXAMPLE.lockedUntil,
       },
     },
-    closed: {
-      label: 'Набор закрыт',
+    runningKey: {
+      label: 'Идущий поток со словом',
       description:
-        'Поток уже не в наборе: оба способа записи отключены с причиной.',
+        'Поток уже идёт: запись по заявке, слово спрашивается как в наборе.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: { ...RUNNING, requiresEnrollmentKey: true, mentor: MENTOR_EXAMPLE },
+    },
+    runningJoin: {
+      label: 'Идущий поток без слова',
+      description: 'Поток уже идёт, слова нет: «Записаться» подаёт заявку.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: { ...RUNNING, mentor: MENTOR_EXAMPLE },
+    },
+    requested: {
+      label: 'Заявка подана',
+      description:
+        'Заявка ждёт решения ментора: запись отключена текстом отказа правила.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
-        title: ENROLL_EXAMPLE.title,
+        ...RUNNING,
+        requiresEnrollmentKey: true,
+        ownCategory: 'requested',
+        mentor: MENTOR_EXAMPLE,
+      },
+    },
+    declined: {
+      label: 'Заявка отклонена',
+      description:
+        'Ментор отклонил прошлую заявку: причина видна, подать заявку заново можно.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        ...RUNNING,
+        requiresEnrollmentKey: true,
+        ownCategory: 'declined',
+        declineReason: 'Группа уже собрана, приходи в следующий поток',
+        mentor: MENTOR_EXAMPLE,
+      },
+    },
+    declinedLong: {
+      label: 'Отклонена, длинная причина',
+      description:
+        'Причина отказа предельной длины — проверка лимитов сообщения мессенджера.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        ...RUNNING,
+        ownCategory: 'declined',
+        declineReason: LONG_DECLINE_REASON,
+        mentor: MENTOR_EXAMPLE,
+      },
+    },
+    declinedMarkdown: {
+      label: 'Отклонена, спецсимволы',
+      description:
+        'Причина со спецсимволами MarkdownV2 — проверка экранирования.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        ...RUNNING,
+        ownCategory: 'declined',
+        declineReason: MARKDOWN_DECLINE_REASON,
+        mentor: MENTOR_EXAMPLE,
+      },
+    },
+    left: {
+      label: 'Выбыл из этого потока',
+      description:
+        'Человек уже выходил из этого потока: запись отключена текстом отказа правила, к ментору — по строке.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: { ...RUNNING, ownCategory: 'abandoned', mentor: MENTOR_EXAMPLE },
+    },
+    finished: {
+      label: 'Завершил этот поток',
+      description:
+        'Человек уже прошёл этот поток: запись отключена текстом отказа правила.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: { ...RUNNING, ownCategory: 'completed' },
+    },
+    closed: {
+      label: 'Вход закрыт',
+      description:
+        'Поток завершён или в архиве: оба способа записи отключены с причиной.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        ...OPEN,
         requiresEnrollmentKey: true,
         isEnrolling: false,
-        hasLiveEnrollment: false,
-        enrolledHere: false,
-        attemptsLeft: 3,
-        failedInSeries: false,
+        acceptsEntry: false,
       },
     },
     liveEnrollment: {
@@ -171,29 +271,19 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       description:
         'Человек уже учится, но в другом потоке: записаться нельзя, причина отключения — текст отказа домена.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: {
-        title: ENROLL_EXAMPLE.title,
-        requiresEnrollmentKey: false,
-        isEnrolling: true,
-        hasLiveEnrollment: true,
-        enrolledHere: false,
-        attemptsLeft: 3,
-        failedInSeries: false,
-      },
+      data: { ...OPEN, hasLiveEnrollment: true },
     },
     enrolledHere: {
       label: 'Записан в этот поток',
       description:
-        'Живая запись этого потока: слово не запрашивается, кнопки записи скрыты, видна только «К потоку».',
+        'Запись этого потока идёт: слово не запрашивается, кнопки записи скрыты, видна только «К потоку».',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
-        title: ENROLL_EXAMPLE.title,
+        ...OPEN,
         requiresEnrollmentKey: true,
-        isEnrolling: true,
         hasLiveEnrollment: true,
         enrolledHere: true,
-        attemptsLeft: 3,
-        failedInSeries: false,
+        ownCategory: 'in_progress',
       },
     },
   },

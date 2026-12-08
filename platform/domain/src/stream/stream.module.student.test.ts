@@ -143,20 +143,20 @@ describe('StreamModuleDef — состав', () => {
     });
   });
 
-  it('решение по заявке: approve и decline — команды пользователя, запрос заявок — чтение; все три скрыты от UI, пока их не вызывает экран (UI-11)', () => {
+  it('решение по заявке: approve и decline — команды пользователя, запрос заявок — чтение; все три видны UI (UI-11) — их вызывают экран заявки и действие уведомления', () => {
     expect(contract.ApproveEnrollmentRequestUcDef).toMatchObject({
       type: 'command',
       callers: ['user'],
-      visible: false,
+      visible: true,
     });
     expect(contract.DeclineEnrollmentRequestUcDef).toMatchObject({
       type: 'command',
       callers: ['user'],
-      visible: false,
+      visible: true,
     });
     expect(contract.ListEnrollmentRequestsUcDef).toMatchObject({
       type: 'query',
-      visible: false,
+      visible: true,
     });
   });
 

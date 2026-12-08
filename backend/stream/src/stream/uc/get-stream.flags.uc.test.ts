@@ -75,6 +75,54 @@ describe('GetStreamUc — признаки для UI', () => {
   });
 });
 
+describe('GetStreamUc — acceptsEntry: вход по записи или заявке', () => {
+  type Status = 'enrollment' | 'active' | 'completed' | 'archived';
+  const ROWS: ReadonlyArray<readonly [Status, boolean, boolean]> = [
+    ['enrollment', true, true],
+    ['active', true, false],
+    ['completed', false, false],
+    ['archived', false, false],
+  ];
+
+  it.each(ROWS)(
+    'статус %s: acceptsEntry=%s, isEnrolling=%s (isEnrolling не меняется)',
+    async (status, acceptsEntry, isEnrolling) => {
+      env.streams.seed(state(status));
+
+      const view = expectOk(
+        await uc().handle({ streamId: STREAM }, student, REQ),
+      );
+
+      expect(view).toMatchObject({ acceptsEntry, isEnrolling });
+    },
+  );
+
+  it('признак от Ar, не от права: ментор и студент видят одно и то же в идущем потоке', async () => {
+    env.streams.seed(state('active'));
+
+    const asMentor = expectOk(
+      await uc().handle({ streamId: STREAM }, mentor, REQ),
+    );
+    const asStudent = expectOk(
+      await uc().handle({ streamId: STREAM }, student, REQ),
+    );
+
+    expect(asMentor.acceptsEntry).toBe(true);
+    expect(asStudent.acceptsEntry).toBe(true);
+  });
+
+  it('acceptsEntry совпадает с вопросом Ar «идёт или в наборе»', async () => {
+    env.streams.seed(state('active'));
+
+    const view = expectOk(
+      await uc().handle({ streamId: STREAM }, student, REQ),
+    );
+
+    const ar = StreamAr.restore(state('active'));
+    expect(view.acceptsEntry).toBe(ar.isEnrolling() || ar.isInProgress());
+  });
+});
+
 describe('GetStreamUc — признаки правки', () => {
   type Status = 'enrollment' | 'active' | 'completed' | 'archived';
   const STATUSES: ReadonlyArray<readonly [Status, boolean, boolean]> = [

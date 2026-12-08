@@ -121,7 +121,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     enroll: ({ data }) =>
       Visible.when(
         !data.canManage &&
-          data.isEnrolling &&
+          data.acceptsEntry &&
           data.activeStreamId === undefined,
       ),
     drop: ({ data }) => Visible.when(data.activeStudentId !== undefined),
@@ -202,6 +202,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       ...(module.ok ? { moduleTitle: module.value.title } : {}),
       hasReviews: facts.ok && facts.value.hasReviews,
       isEnrolling: value.isEnrolling,
+      acceptsEntry: value.acceptsEntry,
       requiresEnrollmentKey: value.requiresEnrollmentKey,
       version: value.version,
       ...(value.goal === undefined ? {} : { goal: value.goal }),

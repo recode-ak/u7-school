@@ -22,7 +22,30 @@ export const STREAM_ENROLL_TEXTS = {
   /** `{time}` подставляет вид по `lockedUntil` в зоне места беседы. */
   lockedNote: '⏳ Попробуй снова после {time} по времени школы.',
   enrolledHere: '✅ Ты уже записан на этот поток.',
+  /** Поток идёт: вход заявкой, решает ментор. */
+  byRequest: 'Поток уже идёт — запись по заявке, решит ментор',
+  requestPending: 'Заявка подана — ждёт решения',
+  /** После двоеточия вид ставит причину отказа. */
+  declinedPrefix: '🚫 Прошлая заявка отклонена:',
+  /** После двоеточия вид ставит имя ментора и ник. */
+  mentorAsk: 'Вопросы по записи — ментору:',
+  /** Экран «Заявка отправлена» после подачи заявки в идущий поток. */
+  requestSent: '📨 Заявка отправлена ментору — бот напишет, когда он решит',
 } as const;
+
+/** Категория записи человека в этом потоке — из исхода записи домена. */
+export const EnrollOwnCategory = v.pipe(
+  v.picklist([
+    'in_progress',
+    'completed',
+    'abandoned',
+    'requested',
+    'declined',
+  ]),
+  v.description(
+    'Исход своей записи в этом потоке; нет — записи в потоке не было',
+  ),
+);
 
 /**
  * Поля экрана записи: поток, набор, живая запись (своя или чужая), остаток
@@ -38,7 +61,15 @@ export const StreamEnrollFields = {
   ),
   isEnrolling: v.pipe(
     v.boolean(),
-    v.description('Поток в наборе — записаться можно'),
+    v.description('Поток в наборе — запись сразу'),
+  ),
+  acceptsEntry: v.pipe(
+    v.boolean(),
+    v.description('Поток в наборе или идёт — вход открыт'),
+  ),
+  entryByRequest: v.pipe(
+    v.boolean(),
+    v.description('Поток идёт: вход заявкой, решает ментор'),
   ),
   hasLiveEnrollment: v.pipe(
     v.boolean(),
@@ -48,6 +79,26 @@ export const StreamEnrollFields = {
     v.boolean(),
     v.description(
       'Живая запись — в этом потоке: человек уже записан, запись скрыта',
+    ),
+  ),
+  ownCategory: v.optional(EnrollOwnCategory),
+  declineReason: v.optional(
+    v.pipe(
+      v.string(),
+      v.description('Причина, по которой ментор отклонил прошлую заявку'),
+    ),
+  ),
+  mentor: v.optional(
+    v.pipe(
+      v.object({
+        name: v.pipe(v.string(), v.description('Имя ментора')),
+        nick: v.optional(
+          v.pipe(v.string(), v.description('Ник ментора в Telegram')),
+        ),
+      }),
+      v.description(
+        'Ментор потока для вопросов по записи; нет — профиль не прочитан или смотрит управляющий',
+      ),
     ),
   ),
   attemptsLeft: F.int('оставшихся попыток слова'),
@@ -60,16 +111,27 @@ export const StreamEnrollFields = {
   lockedUntil: v.optional(F.timestamp('окончания блокировки записи')),
 };
 
-/** Поля экрана «Вы записаны»: данные только своей живой записи в потоке. */
+/**
+ * Поля экрана «Вы записаны»: данные только своей записи в потоке, которая
+ * учится или ждёт решения; у заявки только состояние и название.
+ */
 export const StreamEnrolledFields = {
   enrolled: v.optional(
     v.pipe(
       v.object({
-        title: v.pipe(v.string(), v.description('Название потока')),
-        startDate: v.pipe(
-          v.number(),
+        state: v.pipe(
+          v.picklist(['enrolled', 'active', 'requested']),
           v.description(
-            'Начало обучения, timestamp; дата и время — по зоне места',
+            'Запись: зачислен и ещё не начал, учится, заявка ждёт решения',
+          ),
+        ),
+        title: v.pipe(v.string(), v.description('Название потока')),
+        startDate: v.optional(
+          v.pipe(
+            v.number(),
+            v.description(
+              'Начало обучения, timestamp; дата и время — по зоне места; у заявки нет',
+            ),
           ),
         ),
         venue: v.optional(
@@ -81,7 +143,7 @@ export const StreamEnrolledFields = {
         groupInviteUrl: v.optional(GroupInviteUrlField),
       }),
       v.description(
-        'Запись этого потока; нет — запись не найдена или недоступна',
+        'Своя запись этого потока; нет — запись не найдена или недоступна',
       ),
     ),
   ),

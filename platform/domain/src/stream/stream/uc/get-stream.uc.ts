@@ -52,6 +52,7 @@ export const GetStreamUcDef = UseCaseDef.define({
       'Вправе править кодовое слово: право правки и поток в наборе или идёт; дату старта — только в наборе',
     ),
     isEnrolling: F.boolean('Поток в наборе: студент может записаться'),
+    acceptsEntry: F.boolean('Набор или поток идёт — вход по записи или заявке'),
   }),
   errors: [StreamErrors.NOT_FOUND],
 });

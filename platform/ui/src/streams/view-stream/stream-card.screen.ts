@@ -49,6 +49,7 @@ const CARD = {
   moduleTitle: 'Fullstack JavaScript',
   hasReviews: true,
   isEnrolling: false,
+  acceptsEntry: true,
   requiresEnrollmentKey: false,
   canManage: false,
   canActivate: false,
@@ -126,7 +127,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     enroll: {
       label: '📝 Записаться',
       description:
-        'Открывает экран записи на поток: кодовое слово, если оно задано, спрашивается там.',
+        'Открывает экран записи на поток: кодовое слово, если оно задано, спрашивается там; в идущем потоке запись — заявка, решит ментор.',
       hint: 'Записаться на этот поток',
       to: (): readonly AnyScreenDef[] => [StreamEnrollScreenDef],
     },
@@ -232,6 +233,7 @@ export const StreamCardScreenDef = ScreenDef.define({
       data: {
         ...CARD,
         statusLabel: '🟢 Завершён',
+        acceptsEntry: false,
         canChooseNext: true,
       },
     },

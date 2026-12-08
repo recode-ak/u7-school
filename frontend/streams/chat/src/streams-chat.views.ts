@@ -5,6 +5,11 @@ import { StreamNextView } from './choose-next/stream-next.view';
 import { StreamNextChosenView } from './choose-next/stream-next-chosen.view';
 import { StudyOutcomeView } from './choose-next/study-outcome.view';
 import { StudyOutcomeChangedView } from './choose-next/study-outcome-changed.view';
+import { EnrollmentApprovedView } from './decide-enrollment-request/enrollment-approved.view';
+import { EnrollmentDeclinedView } from './decide-enrollment-request/enrollment-declined.view';
+import { EnrollmentRequestView } from './decide-enrollment-request/enrollment-request.view';
+import { EnrollmentRequestedView } from './decide-enrollment-request/enrollment-requested.view';
+import { StudentEnrolledView } from './decide-enrollment-request/student-enrolled.view';
 import { GroupRequestView } from './decide-group-join/group-request.view';
 import { StreamEnrollView } from './enroll-in-stream/stream-enroll.view';
 import { StreamEnrolledView } from './enroll-in-stream/stream-enrolled.view';
@@ -70,5 +75,10 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   StreamStudentsView,
   StreamCompareView,
   StudyOutcomeChangedView,
+  EnrollmentRequestView,
+  StudentEnrolledView,
+  EnrollmentRequestedView,
+  EnrollmentApprovedView,
+  EnrollmentDeclinedView,
   // gen:views
 ]);

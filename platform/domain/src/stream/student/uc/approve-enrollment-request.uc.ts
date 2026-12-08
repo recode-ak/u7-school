@@ -24,8 +24,7 @@ export const ApproveEnrollmentRequestUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canDecideRequest,
-  // Скрыт от UI, пока его не вызывает экран (UI-11).
-  visible: false,
+  visible: true,
   rules: [
     StudentRules.rules.streamOpen,
     StudentRules.rules.notStudyingElsewhere,

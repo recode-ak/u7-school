@@ -1,26 +1,33 @@
 import { describe, expect, test } from 'bun:test';
 import {
   ENROLLMENT_ATTEMPTS_LIMIT,
+  GetStudentInStreamUcDef,
   StreamErrors,
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
+import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { StreamEnrollScreenDef } from '@u7-scl/ui';
-import type { DomainError } from 'dmg-core';
+import { CoreErrors, type DomainError } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { EnrollWorld } from '../streams-enroll-world.test-kit';
 import {
   LOCKED_UNTIL,
   MENTOR,
+  MENTOR_NAME,
   movedTo,
+  refuse,
   streamId,
   streamOf,
   subjectContext,
   VIEWER,
 } from '../streams-world.test-kit';
 
-// Код экрана записи на поток: данные — из `getStream`, `getActiveStudent` и
-// `getEnrollmentAttempts`, правила записи и счёт попыток экран не пересчитывает
-// (D-72). Слово набирают сообщением (поле `enterKey`), без слова — `join`.
+// Код экрана записи на поток: данные — из `getStream`, `getStudentInStream`
+// (запись человека в этом потоке), `getActiveStudent` (только живая запись в
+// другом потоке) и `getEnrollmentAttempts`, правила записи и счёт попыток экран
+// не пересчитывает (D-72). Поток идёт — вход заявкой (`acceptsEntry`, нет
+// `isEnrolling`): слово спрашивается как в наборе, исход `requested` ведёт на
+// «Заявка отправлена». Недоступность — текст отказа правила домена. Слово набирают сообщением (поле `enterKey`), без слова — `join`.
 // Счёт неверных слов ведёт домен: неверное слово — не отказ, а исход
 // `wrong_key` — экран остаётся и перечитывает остаток; блокировка приходит
 // данными (`lockedUntil`), отключает ввод и держится 15 минут, а в гонке —
@@ -79,6 +86,9 @@ describe('запись на поток — данные', () => {
       title: 'Поток 1',
       requiresEnrollmentKey: false,
       isEnrolling: true,
+      acceptsEntry: true,
+      entryByRequest: false,
+      mentor: { name: MENTOR_NAME },
       hasLiveEnrollment: false,
       enrolledHere: false,
       attemptsLeft: ENROLLMENT_ATTEMPTS_LIMIT,
@@ -87,12 +97,22 @@ describe('запись на поток — данные', () => {
     expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
       { streamId: STREAM },
     ]);
-    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
-      { userId: VIEWER },
-    ]);
     expect(
       callsOf(kit, 'getEnrollmentAttempts').map((call) => call.input),
     ).toEqual([{ streamId: STREAM }]);
+  });
+
+  test('чтения состояния: запись потока — getStudentInStream по потоку; getActiveStudent — один раз, только про зрителя (hasLiveEnrollment), без расширения', async () => {
+    const kit = plain().kit();
+
+    await open(kit);
+
+    expect(
+      callsOf(kit, 'getStudentInStream').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
+    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
+      { userId: VIEWER },
+    ]);
   });
 
   test('поток со словом, в серии уже ошибался (осталось меньше предела) — остаток из чтения и failedInSeries', async () => {
@@ -105,6 +125,9 @@ describe('запись на поток — данные', () => {
       title: 'Поток 1',
       requiresEnrollmentKey: true,
       isEnrolling: true,
+      acceptsEntry: true,
+      entryByRequest: false,
+      mentor: { name: MENTOR_NAME },
       hasLiveEnrollment: false,
       enrolledHere: false,
       attemptsLeft,
@@ -124,6 +147,9 @@ describe('запись на поток — данные', () => {
       title: 'Поток 1',
       requiresEnrollmentKey: true,
       isEnrolling: true,
+      acceptsEntry: true,
+      entryByRequest: false,
+      mentor: { name: MENTOR_NAME },
       hasLiveEnrollment: false,
       enrolledHere: false,
       attemptsLeft: 0,
@@ -132,24 +158,113 @@ describe('запись на поток — данные', () => {
     });
   });
 
-  test('набор закрыт — isEnrolling false из ответа потока', async () => {
+  test('поток идёт — вход открыт заявкой: acceptsEntry true, isEnrolling false, entryByRequest true', async () => {
     const world = new EnrollWorld().withStream(
       streamOf(1, { status: 'active', isEnrolling: false }),
     );
 
     const screen = await open(world.kit());
 
-    expect(screen.view().data).toMatchObject({ isEnrolling: false });
+    expect(screen.view().data).toMatchObject({
+      isEnrolling: false,
+      acceptsEntry: true,
+      entryByRequest: true,
+    });
   });
 
-  test('живая запись в другом потоке — hasLiveEnrollment true', async () => {
+  test.each(['completed', 'archived'] as const)(
+    'поток %s — вход закрыт: acceptsEntry false из ответа потока, заявкой тоже нельзя',
+    async (status) => {
+      const world = new EnrollWorld().withStream(
+        streamOf(1, { status, isEnrolling: false }),
+      );
+
+      const screen = await open(world.kit());
+
+      expect(screen.view().data).toMatchObject({
+        isEnrolling: false,
+        acceptsEntry: false,
+        entryByRequest: false,
+      });
+    },
+  );
+
+  test('живая запись в другом потоке — hasLiveEnrollment true, enrolledHere false, записи этого потока в данных нет', async () => {
     const world = plain()
       .withStream(streamOf(2))
       .withActive(VIEWER, streamId(2));
 
     const screen = await open(world.kit());
 
-    expect(screen.view().data).toMatchObject({ hasLiveEnrollment: true });
+    expect(screen.view().data).toMatchObject({
+      hasLiveEnrollment: true,
+      enrolledHere: false,
+    });
+    expect('ownCategory' in (screen.view().data as object)).toBe(false);
+  });
+
+  test.each([
+    ['requested', 'requested'],
+    ['abandoned', 'abandoned'],
+    ['advanced', 'completed'],
+    ['not_advanced', 'completed'],
+    ['unfinished', 'completed'],
+  ] as const)(
+    'запись потока %s — категория %s в данных, enrolledHere false, причины отказа нет',
+    async (status, category) => {
+      const world = plain().withRecord(STREAM, status);
+
+      const screen = await open(world.kit());
+
+      expect(screen.view().data).toMatchObject({
+        ownCategory: category,
+        enrolledHere: false,
+      });
+      expect('declineReason' in (screen.view().data as object)).toBe(false);
+    },
+  );
+
+  test('отклонённая заявка — категория declined и причина отказа в данных', async () => {
+    const world = plain().withDeclinedRecord(STREAM, 'Нет мест в группе');
+
+    const screen = await open(world.kit());
+
+    expect(screen.view().data).toMatchObject({
+      ownCategory: 'declined',
+      declineReason: 'Нет мест в группе',
+      enrolledHere: false,
+    });
+  });
+
+  test.each(['enrolled', 'active'] as const)(
+    'запись потока %s — enrolledHere true, категория in_progress: состояние берётся из записи потока, а не из getActiveStudent',
+    async (status) => {
+      const kit = plain().withRecord(STREAM, status).kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({
+        enrolledHere: true,
+        ownCategory: 'in_progress',
+      });
+      expect(callsOf(kit, 'getActiveStudent')).toHaveLength(1);
+    },
+  );
+
+  test('отказ чтения своей записи в потоке — как «записи нет»: экран открыт, записи потока в данных нет', async () => {
+    const kit = plain().kit();
+    kit.ucs.answer(
+      GetStudentInStreamUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect('ownCategory' in (screen.view().data as object)).toBe(false);
+    expect(actionNames(screen)).toEqual(['join', 'toStream']);
   });
 
   test('потока нет — экран закрыт отказом с кодом потока', async () => {
@@ -199,25 +314,47 @@ describe('запись на поток — действия и доступно�
     });
   });
 
-  test('набор закрыт — действие записи отключено текстом отказа домена (со словом и без)', async () => {
-    const closed = { status: 'active', isEnrolling: false } as const;
-    const withKey = new EnrollWorld().withKeyedStream(1, KEY, closed);
-    const without = new EnrollWorld().withStream(streamOf(1, closed));
+  test('поток идёт: слово и «Записаться» доступны, текста «закрыт» нет (вход заявкой)', async () => {
+    const running = { status: 'active', isEnrolling: false } as const;
+    const withKey = new EnrollWorld().withKeyedStream(1, KEY, running);
+    const without = new EnrollWorld().withStream(streamOf(1, running));
 
     const keyScreen = await open(withKey.kit());
     const joinScreen = await open(without.kit());
 
     expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ENROLLMENT_CLOSED.label,
+      kind: 'available',
     });
     expect(actionOf(joinScreen, 'join')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ENROLLMENT_CLOSED.label,
+      kind: 'available',
     });
+    expect(JSON.stringify(keyScreen.view().actions)).not.toContain(
+      StudentErrors.ENROLLMENT_CLOSED.label,
+    );
   });
 
-  test('живая запись — действие записи отключено текстом отказа домена (со словом и без)', async () => {
+  test.each(['completed', 'archived'] as const)(
+    'поток %s (acceptsEntry false): действие записи отключено текстом отказа домена ENROLLMENT_CLOSED (со словом и без)',
+    async (status) => {
+      const closed = { status, isEnrolling: false } as const;
+      const withKey = new EnrollWorld().withKeyedStream(1, KEY, closed);
+      const without = new EnrollWorld().withStream(streamOf(1, closed));
+
+      const keyScreen = await open(withKey.kit());
+      const joinScreen = await open(without.kit());
+
+      expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
+        kind: 'disabled',
+        text: StudentErrors.ENROLLMENT_CLOSED.label,
+      });
+      expect(actionOf(joinScreen, 'join')?.availability).toEqual({
+        kind: 'disabled',
+        text: StudentErrors.ENROLLMENT_CLOSED.label,
+      });
+    },
+  );
+
+  test('живая запись в другом потоке — действие записи отключено текстом отказа домена (со словом и без)', async () => {
     const live = (world: EnrollWorld) =>
       world.withStream(streamOf(2)).withActive(VIEWER, streamId(2));
 
@@ -234,25 +371,141 @@ describe('запись на поток — действия и доступно�
     });
   });
 
-  test('живая запись в этом потоке — своё состояние: запись скрыта (со словом и без), «К потоку» доступна', async () => {
-    const keyScreen = await open(keyed().withActive(VIEWER, STREAM).kit());
-    const joinScreen = await open(plain().withActive(VIEWER, STREAM).kit());
-
-    for (const screen of [keyScreen, joinScreen]) {
-      expect(screen.view().data).toMatchObject({
-        hasLiveEnrollment: true,
-        enrolledHere: true,
-      });
-      expect(actionNames(screen)).toEqual(['toStream']);
-      expect(actionOf(screen, 'toStream')?.availability).toEqual({
-        kind: 'available',
-      });
-    }
-  });
-
-  test('закрытый набор важнее живой записи — причина как у карточки', async () => {
+  test('живая запись в другом потоке и идущий этот: заявка тоже заблокирована ALREADY_STUDYING', async () => {
     const world = plain()
       .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
+      .withStream(streamOf(2))
+      .withActive(VIEWER, streamId(2));
+
+    const screen = await open(world.kit());
+
+    expect(actionOf(screen, 'join')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.ALREADY_STUDYING.label,
+    });
+  });
+
+  test.each(['enrolled', 'active'] as const)(
+    'запись %s в этом потоке — своё состояние: запись скрыта (со словом и без), «К потоку» доступна',
+    async (status) => {
+      const keyScreen = await open(keyed().withRecord(STREAM, status).kit());
+      const joinScreen = await open(plain().withRecord(STREAM, status).kit());
+
+      for (const screen of [keyScreen, joinScreen]) {
+        expect(screen.view().data).toMatchObject({ enrolledHere: true });
+        expect(actionNames(screen)).toEqual(['toStream']);
+        expect(actionOf(screen, 'toStream')?.availability).toEqual({
+          kind: 'available',
+        });
+      }
+    },
+  );
+
+  test('ждущая заявка — слово и «Записаться» отключены текстом REQUEST_PENDING', async () => {
+    const keyScreen = await open(keyed().withRecord(STREAM, 'requested').kit());
+    const joinScreen = await open(
+      plain().withRecord(STREAM, 'requested').kit(),
+    );
+
+    expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.REQUEST_PENDING.label,
+    });
+    expect(actionOf(joinScreen, 'join')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.REQUEST_PENDING.label,
+    });
+  });
+
+  test('выбывший из этого потока — слово и «Записаться» отключены текстом LEFT_THIS_STREAM', async () => {
+    const keyScreen = await open(keyed().withRecord(STREAM, 'abandoned').kit());
+    const joinScreen = await open(
+      plain().withRecord(STREAM, 'abandoned').kit(),
+    );
+
+    expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.LEFT_THIS_STREAM.label,
+    });
+    expect(actionOf(joinScreen, 'join')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.LEFT_THIS_STREAM.label,
+    });
+  });
+
+  test.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+    'завершивший этот поток (%s) — слово и «Записаться» отключены текстом FINISHED_THIS_STREAM',
+    async (status) => {
+      const keyScreen = await open(keyed().withRecord(STREAM, status).kit());
+      const joinScreen = await open(plain().withRecord(STREAM, status).kit());
+
+      expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
+        kind: 'disabled',
+        text: StudentErrors.FINISHED_THIS_STREAM.label,
+      });
+      expect(actionOf(joinScreen, 'join')?.availability).toEqual({
+        kind: 'disabled',
+        text: StudentErrors.FINISHED_THIS_STREAM.label,
+      });
+    },
+  );
+
+  test('отклонённая заявка ничего не блокирует: слово и «Записаться» доступны, причина — в данных', async () => {
+    const running = { status: 'active', isEnrolling: false } as const;
+    const keyScreen = await open(
+      new EnrollWorld()
+        .withKeyedStream(1, KEY, running)
+        .withDeclinedRecord(STREAM, 'Группа полная')
+        .kit(),
+    );
+    const joinScreen = await open(
+      new EnrollWorld()
+        .withStream(streamOf(1, running))
+        .withDeclinedRecord(STREAM, 'Группа полная')
+        .kit(),
+    );
+
+    expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
+      kind: 'available',
+    });
+    expect(actionOf(joinScreen, 'join')?.availability).toEqual({
+      kind: 'available',
+    });
+    expect(joinScreen.view().data).toMatchObject({
+      declineReason: 'Группа полная',
+    });
+  });
+
+  test('порядок причин: закрытый поток важнее записи этого потока', async () => {
+    const world = plain()
+      .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
+      .withRecord(STREAM, 'requested');
+
+    const screen = await open(world.kit());
+
+    expect(actionOf(screen, 'join')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.ENROLLMENT_CLOSED.label,
+    });
+  });
+
+  test('порядок причин: запись этого потока важнее живой записи в другом потоке', async () => {
+    const world = plain()
+      .withStream(streamOf(2))
+      .withActive(VIEWER, streamId(2))
+      .withRecord(STREAM, 'abandoned');
+
+    const screen = await open(world.kit());
+
+    expect(actionOf(screen, 'join')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.LEFT_THIS_STREAM.label,
+    });
+  });
+
+  test('закрытый поток важнее живой записи — причина как у карточки', async () => {
+    const world = plain()
+      .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
       .withStream(streamOf(2))
       .withActive(VIEWER, streamId(2));
 
@@ -274,6 +527,85 @@ describe('запись на поток — действия и доступно�
     expect(actionOf(screen, 'join')?.availability).toEqual({
       kind: 'available',
     });
+  });
+});
+
+describe('запись на поток — ментор для вопросов по записи', () => {
+  const NICK = 'aliya_mentor';
+  const running = { status: 'active', isEnrolling: false } as const;
+  const mentorOf = (screen: Awaited<ReturnType<typeof open>>) =>
+    (screen.view().data as { mentor?: unknown }).mentor;
+
+  test('профиль ментора с ником — в данных mentor { name, nick }; читается getUsersByIds по mentorId потока', async () => {
+    const kit = plain().withMentorNick(NICK).kit();
+
+    const screen = await open(kit);
+
+    expect(mentorOf(screen)).toStrictEqual({ name: MENTOR_NAME, nick: NICK });
+    expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
+      { userIds: [MENTOR] },
+    ]);
+  });
+
+  test('у профиля нет ника — mentor только с именем (строка без скобок)', async () => {
+    const screen = await open(plain().kit());
+
+    expect(mentorOf(screen)).toStrictEqual({ name: MENTOR_NAME });
+  });
+
+  test('профиль ментора не прочитан (отказ чтения или пустой ответ) — mentor в данных нет, экран открыт и работает как прежде', async () => {
+    const refused = plain().withMentorNick(NICK).kit();
+    refused.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+    const unknown = plain().withMentorNick(NICK).withoutMentor().kit();
+
+    for (const kit of [refused, unknown]) {
+      const screen = await open(kit);
+      expect(screen.view().status).toBe('ready');
+      expect('mentor' in (screen.view().data as object)).toBe(false);
+      expect(actionNames(screen)).toEqual(['join', 'toStream']);
+    }
+  });
+
+  test('экран смотрит управляющий потоком — mentor в данных нет и профиль не читается', async () => {
+    const world = new EnrollWorld()
+      .withStream(streamOf(1, { canManage: true }))
+      .withMentorNick(NICK);
+    const kit = world.kit();
+
+    const screen = await open(kit, MENTOR);
+
+    expect('mentor' in (screen.view().data as object)).toBe(false);
+    expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
+  });
+
+  test.each([
+    ['набор', () => plain()],
+    ['идущий поток', () => new EnrollWorld().withStream(streamOf(1, running))],
+    [
+      'закрытый поток',
+      () =>
+        new EnrollWorld().withStream(
+          streamOf(1, { status: 'completed', isEnrolling: false }),
+        ),
+    ],
+    ['заявка подана', () => plain().withRecord(STREAM, 'requested')],
+    ['выбыл', () => plain().withRecord(STREAM, 'abandoned')],
+    ['отклонена', () => plain().withDeclinedRecord(STREAM, 'Нет мест')],
+  ])('mentor в данных есть: %s', async (_, make) => {
+    const screen = await open(make().withMentorNick(NICK).kit());
+
+    expect(mentorOf(screen)).toStrictEqual({ name: MENTOR_NAME, nick: NICK });
+  });
+
+  test('ментор — данные, а не действие: набор действий экрана не меняется', async () => {
+    const screen = await open(plain().withMentorNick(NICK).kit());
+
+    expect(actionNames(screen)).toEqual(['join', 'toStream']);
   });
 });
 
@@ -362,6 +694,63 @@ describe('запись на поток — со словом', () => {
       refusal: { code: 'STUDENT_TOO_MANY_ATTEMPTS', field: 'enrollmentKey' },
     });
     expect(JSON.stringify(screen.snapshot())).not.toContain(KEY);
+  });
+});
+
+describe('запись на поток — идущий поток: заявка', () => {
+  const running = { status: 'active', isEnrolling: false } as const;
+
+  test('«Записаться» без слова: исход requested — переход на «Заявка отправлена» этого потока (мост на экран записи убран)', async () => {
+    const kit = new EnrollWorld().withStream(streamOf(1, running)).kit();
+    const screen = await open(kit);
+
+    const outcome = await screen.act({ action: 'join', revision: 1, trace });
+
+    expect(callsOf(kit, 'enrollStudent').map((call) => call.input)).toEqual([
+      { streamId: STREAM },
+    ]);
+    expect(outcome).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
+  });
+
+  test('верное слово: исход requested — переход на streamEnrolled, слова в адресе и снимке нет; слово спрашивается так же, как в наборе', async () => {
+    const kit = new EnrollWorld().withKeyedStream(1, KEY, running).kit();
+    const screen = await open(kit);
+
+    const outcome = await enterKey(screen, KEY);
+
+    expect(callsOf(kit, 'enrollStudent').map((call) => call.input)).toEqual([
+      { streamId: STREAM, enrollmentKey: KEY },
+    ]);
+    expect(outcome).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
+    expect(JSON.stringify(outcome)).not.toContain(KEY);
+    expect(JSON.stringify(screen.snapshot())).not.toContain(KEY);
+  });
+
+  test('неверное слово в идущем потоке: wrong_key — экран остаётся и перечитывает остаток, как в наборе', async () => {
+    const kit = new EnrollWorld().withKeyedStream(1, KEY, running).kit();
+    const screen = await open(kit);
+
+    const outcome = await enterKey(screen, WRONG);
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(screen.view().data).toMatchObject({
+      attemptsLeft: ENROLLMENT_ATTEMPTS_LIMIT - 1,
+      failedInSeries: true,
+    });
+  });
+
+  test('после заявки экран записи показывает ждущую заявку: запись отключена текстом REQUEST_PENDING', async () => {
+    const kit = new EnrollWorld().withStream(streamOf(1, running)).kit();
+    const screen = await open(kit);
+    await screen.act({ action: 'join', revision: 1, trace });
+
+    const again = await open(kit);
+
+    expect(again.view().data).toMatchObject({ ownCategory: 'requested' });
+    expect(actionOf(again, 'join')?.availability).toEqual({
+      kind: 'disabled',
+      text: StudentErrors.REQUEST_PENDING.label,
+    });
   });
 });
 

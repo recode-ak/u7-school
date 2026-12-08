@@ -65,4 +65,6 @@
 #### Получатели из UC
 
 - [Кандидат на снятие](../../openSchoolUi/streams/candidateNotice.md)
+- [Заявка в поток](../../openSchoolUi/streams/enrollmentRequested.md)
 - [🏁 Студент прошёл программу](../../openSchoolUi/streams/programFinished.md)
+- [Новый студент](../../openSchoolUi/streams/studentEnrolled.md)

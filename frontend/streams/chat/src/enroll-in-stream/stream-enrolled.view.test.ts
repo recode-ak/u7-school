@@ -51,7 +51,7 @@ const shown = (data: Record<string, unknown>): Shown => {
 };
 
 const enrolled = (extra: Record<string, unknown> = {}) => ({
-  enrolled: { title: TITLE, startDate: START, ...extra },
+  enrolled: { state: 'enrolled', title: TITLE, startDate: START, ...extra },
 });
 
 describe('«Вы записаны» — текст беседы', () => {
@@ -110,5 +110,36 @@ describe('«Вы записаны» — «👥 Войти в группу»', ()
     expect(links).toBeUndefined();
     expect(lines).not.toContain(NOTE);
     expect(lines.join('\n')).not.toContain('Войти в группу');
+  });
+});
+
+describe('«Вы записаны» — состояния записи', () => {
+  test('active (принят в идущий поток): «Поток идёт с …» вместо «Обучение начнётся», дата — из данных, в прошлом тоже', () => {
+    const { lines } = shown(enrolled({ state: 'active' }));
+    const text = lines.join('\n');
+
+    expect(text).toContain('Поток идёт с');
+    expect(text).toContain('01.10.2026');
+    expect(text).not.toContain('Обучение начнётся');
+  });
+
+  test('enrolled: «Обучение начнётся» — как раньше', () => {
+    expect(shown(enrolled()).lines.join('\n')).toContain('Обучение начнётся');
+  });
+
+  test('requested: «📨 Заявка отправлена ментору — бот напишет, когда он решит», название потока; без даты старта, поздравления и группы', () => {
+    const { lines, links } = shown({
+      enrolled: { state: 'requested', title: TITLE },
+    });
+    const text = lines.join('\n');
+
+    expect(text).toContain(
+      '📨 Заявка отправлена ментору — бот напишет, когда он решит',
+    );
+    expect(text).toContain(TITLE);
+    expect(text).not.toContain('Запись на поток прошла');
+    expect(text).not.toContain('Обучение начнётся');
+    expect(text).not.toContain('Поток идёт с');
+    expect(links).toBeUndefined();
   });
 });

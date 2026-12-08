@@ -95,6 +95,16 @@ Spec: ФР-1, ФР-1а, ФР-2, ФР-3, критерии 6 и 7 по заявк�
 2. **Приглашение на поток — A (расширить границу):** `stream-invite` в `courses` переходит на `acceptsEntry` — иначе путь по приглашению в идущий поток обрывается на «🔒 Набор на поток закрыт» (spec ФР-2). Один экран, текст — по образцу `streamEnroll` («Поток уже идёт — запись по заявке, решит ментор»), без новых текстов отказа.
 3. **Хаб «Моя учёба» — в Ф5:** задача плана прямо требует пересмотра моста; заявка, показанная как «ждёт старта», — ошибка пути человека.
 
+## Дополнение Нурболата (терминал, 2026-12-08): ник ментора на экране записи
+
+Человек без слова или с вопросом связывается с ментором сам, средствами Telegram. **Кнопки нет** — только строка с ником (Нурболат: кнопка не нужна, если виден ник).
+
+- `streamEnroll` (и в наборе, и в идущем потоке): строка «Вопросы по записи — ментору: <имя> (t.me/<nick>)» — по образцу приглашения на поток (`frontend/courses/chat/src/answer-invite/stream-invite.view.ts:25`; данные — `stream-invite.scode.ts:82–98`: `GetUsersByIdsUcDef` по `stream.mentorId`, `profile.nick`, допуск `allowAll`). Текст сверить с `docs/ux.md` § 9.
+- Ника нет — строка без скобок с ником (как в приглашении); профиль не прочитан — строки нет. Смотрит управляющий потоком — строки нет.
+- Строка видна во всех состояниях экрана, где показан поток (в том числе «заявка подана», «отклонена», «выбыл» — `LEFT_THIS_STREAM` зовёт к ментору).
+- Ник — в данных экрана (`mentor { name, nick? }`, как у приглашения); новых текстов отказа нет.
+- Примеры: с ником, без ника. Тесты: ник в данных и в тексте, без ника — без скобок, управляющий — строки нет.
+
 ## Шаги
 
 - **`dmg-test-designer` (Red, Sonnet):** запустить, убедиться, что падают.
@@ -218,3 +228,29 @@ Spec: ФР-1, ФР-1а, ФР-2, ФР-3, критерии 6 и 7 по заявк�
 ### Бриф — `dmg-tech-lead` (Sonnet)
 
 Готово; файлов не менял, `check` не запускал (бриф без кода). Три вопроса оркестратору (признак `getStream`, приглашение на поток, хаб) — решены выше. Сомнение: признак «идёт» требует правки выхода `getStream` и test-kit'ов четырёх модулей — принято (A). Навигация: уведомления и действия → `node_modules/dmg-ui/docs/guides/story-screen-notification.md` § 3 п. 7 и «Действия уведомления», `docs/ux.md` § 4, § 9; события → уведомление — `NotificationDef` и `UiNotifier`, ER не нужен.
+
+### Red — `dmg-test-designer` (Sonnet)
+
+104 red по существу (нет поля, модуля, текста, перехода, кнопки «Записаться» в идущем) + 9 «Cannot find module» (новые файлы); чужих падений нет; `biome` чисто, `tsc` — только «нет экспорта/поля» от ненаписанной реализации. Ник ментора — строкой (`mentor { name, nick? }`), тесты URL-кнопки убраны.
+
+**Имена данных (выбор Red, закреплены `toStrictEqual` — Green следует им или правит тест точечно):** `streamEnroll` — `acceptsEntry`, `entryByRequest`, `ownCategory`, `declineReason`, `mentor { name, nick? }`; `streamEnrolled` — `enrolled.state` (`enrolled | active | requested`; у заявки только `state`, `title`); `streamCard`, `streamInvite` — `acceptsEntry`; `streamStudents` — `requests { total, rows[{ studentId, label }] }`; `enrollmentRequest` — `streamTitle`, `studentName?`, `requestedAt?`, `pending`, `decisionLabel?` (решённая — `REQUEST_NOT_PENDING.label`); уведомления — `{ studentName?, streamTitle }` (`studentEnrolled`, `enrollmentRequested`), `{ streamTitle }` (`enrollmentApproved`), `{ streamTitle, reason }` (`enrollmentDeclined`). Файлы уведомлений и экрана — `frontend/streams/{logic,chat}/src/decide-enrollment-request/` (`student-enrolled`, `enrollment-requested`, `enrollment-approved`, `enrollment-declined`, `enrollment-request`); классы `…NotificationCode`, `…View`, Def `…NotificationDef`, `EnrollmentRequestScreenDef`.
+
+**Test-kit'ы:** `streams-world` — `acceptsEntry`, статусы `requested`/`declined`, `enrollStudent` в идущем → запись-заявка, ответы `listEnrollmentRequests`/`approve`/`decline`, `withRequests`, `withDeclinedRecord`, `withDecideRefusal`, `withMentorNick`; `streams-students-world` — профили заявителей; `acceptsEntry` в kit'ах `learning`, `courses`, `mentoring`, `peer-review`.
+
+**Судьба тестов (TST-08):** «набор закрыт» (enroll, card, invite) — сужены до `completed`/`archived`, идущий — отдельный сценарий; «живая запись в этом потоке» и все тесты `streamEnrolled` — переписаны с `withActive` на запись потока; мост `study-record-states` и `visible: false` — переписаны (поведение отменено). Дублей вне границ нет.
+
+**Автору Green:** примеры и снимки `open-school-bot.preview.test.ts` (список — решение брифа 10 + ник есть/нет); экранирование MarkdownV2 — примерами `markdown`/`long` и снимками; `decline` в тесте экрана — с `confirmed: true`, `approve` — `kind: 'confirm'`, «Студент получит сообщение»; тексты одобрения/отказа — `toContain` по ключевым фразам брифа. `study-progress.scode` («Итог» скрыт только при `left`) — не меняется: экран для заявки недостижим (решение оркестратора).
+
+### Green — `dmg-api-author` (Sonnet)
+
+`acceptsEntry: F.boolean(…)` в выходе `getStream` (Def) и `stream.isInProgress()` в backend (`enrollment | active` — проверено); `isEnrolling` не менялся; потребители не сломаны.
+
+### Green UI — `dmg-ui-author` (Sonnet)
+
+Решения 2–11, решения оркестратора 1–3 и дополнение Нурболата сделаны; `visible: true` у трёх UC вместе с экранами. `check` (оркестратор) — 6933 pass / 0 fail, 367 снимков; `arch:check` 0; `docs:gen` — шесть новых страниц `docs/state/`.
+
+**Решения автора (приняты оркестратором):** «Отклонить» без `confirm` — подтверждением служит ввод причины (E2E 13 закрепляет решение сразу после ввода; `ux.md` § 9 — подтверждение у действия о человеке, здесь его роль играет обязательная причина); `reply` «Принять» — статичный «✅ Заявка принята — студент начал учиться.»; данные `studentEnrolled`/`enrollmentRequested` — через `LeftStudentCard.data` (форма payload та же); тексты экрана заявки, блока «📨 Заявки: N» и второй строки уведомления ментору — от автора, проверит ревью по `ux.md`. `StudyRecordState` — только тип UI, не хранится (`agent-gate` предупредил о формате хранения — ложное: вне `frontend`/`platform/ui` не встречается), `dmg-data-keeper` не нужен.
+
+**Правки тестов Red:** `mentor` в трёх `toStrictEqual` `stream-enroll.scode.test.ts` (мир по умолчанию отдаёт профиль ментора — тесты противоречили друг другу); `[...def.reads].sort()` (readonly, `tsc`); список примеров `open-school-bot.preview.test.ts` и `state: 'enrolled'` в тесте даты.
+
+**Снимки:** изменён один — `streamCard longDescription` (кнопка «📝 Записаться» у идущего потока, задумано); 36 новых.

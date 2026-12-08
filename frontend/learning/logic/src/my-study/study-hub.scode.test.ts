@@ -378,6 +378,31 @@ describe('хаб учёбы — правило выбора записи', () =>
     expect(screen.view().data).not.toHaveProperty('record');
   });
 
+  test.each([
+    ['requested', 'requested'],
+    ['declined', 'declined'],
+  ] as const)(
+    'единственная запись — заявка (%s): состояние %s, а не «ждёт старта» и не «ушёл»',
+    async (status, state) => {
+      const kit = worldOf({
+        n: 1,
+        status,
+        tree: treeAtStep(1),
+        session: {},
+      }).kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ record: { state } });
+      expect(screen.view().data).not.toMatchObject({
+        record: { state: 'waiting' },
+      });
+      expect(screen.view().data).not.toMatchObject({
+        record: { state: 'left' },
+      });
+    },
+  );
+
   test('живая запись выбирается и тогда, когда ответ отдал её не первой', async () => {
     const kit = worldOf(
       { n: 1, status: 'advanced', tree: FINISHED_TREE },
@@ -1182,6 +1207,8 @@ describe('хаб учёбы — список записей', () => {
     ['not_advanced', 'notAdvanced'],
     ['unfinished', 'unfinished'],
     ['abandoned', 'left'],
+    ['requested', 'requested'],
+    ['declined', 'declined'],
   ] as const)(
     'статус %s: состояние строки %s, подпись строки — по статусу записи и названию потока из ответа',
     async (status, state) => {

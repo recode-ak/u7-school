@@ -271,6 +271,7 @@ export const streamOf = (
   canEditDescription: false,
   canEditEnrollment: false,
   isEnrolling: false,
+  acceptsEntry: false,
   createdAt: T0,
   updatedAt: T0,
   version: 1,

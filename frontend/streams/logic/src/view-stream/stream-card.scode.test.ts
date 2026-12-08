@@ -98,6 +98,7 @@ describe('карточка потока — данные', () => {
       moduleTitle: MODULE_TITLE,
       hasReviews: true,
       isEnrolling: true,
+      acceptsEntry: true,
       canManage: false,
       canActivate: false,
       canComplete: false,
@@ -271,15 +272,83 @@ describe('карточка потока — действия по ролям', (
     expect(actionNames(screen)).not.toContain('enroll');
   });
 
-  test('набор закрыт: «Записаться» скрыта — статус потока виден в тексте карточки', async () => {
+  test('поток идёт: «Записаться» видна (вход заявкой) — по acceptsEntry, а не по isEnrolling', async () => {
     const kit = new StreamsWorld()
       .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
       .kit();
 
     const screen = await open(kit);
 
+    expect(screen.view().data).toMatchObject({
+      isEnrolling: false,
+      acceptsEntry: true,
+    });
+    expect(actionNames(screen)).toContain('enroll');
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test.each(['completed', 'archived'] as const)(
+    'поток %s (acceptsEntry false): «Записаться» скрыта — статус потока виден в тексте карточки',
+    async (status) => {
+      const kit = new StreamsWorld()
+        .withStream(streamOf(1, { status, isEnrolling: false }))
+        .kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ acceptsEntry: false });
+      expect(actionNames(screen)).not.toContain('enroll');
+    },
+  );
+
+  test('поток идёт, студент уже учится в другом потоке: «Записаться» скрыта', async () => {
+    const kit = new StreamsWorld()
+      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
+      .withStream(streamOf(2))
+      .withActive(VIEWER, OTHER)
+      .kit();
+
+    const screen = await open(kit);
+
     expect(actionNames(screen)).not.toContain('enroll');
   });
+
+  test('поток идёт, ментор потока: «Записаться» скрыта', async () => {
+    const kit = new StreamsWorld()
+      .withStream(
+        streamOf(1, {
+          status: 'active',
+          isEnrolling: false,
+          canManage: true,
+        }),
+      )
+      .kit();
+
+    const screen = await open(kit, MENTOR);
+
+    expect(actionNames(screen)).not.toContain('enroll');
+  });
+
+  test.each(['requested', 'declined'] as const)(
+    'заявка (%s) в идущем потоке: «Записаться» не прячется, «Что дальше?» нет, canChooseNext false — заявка в списки выпускников не попадает',
+    async (status) => {
+      const world = new StreamsWorld().withStream(
+        streamOf(1, { status: 'active', isEnrolling: false }),
+      );
+      const kit =
+        status === 'declined'
+          ? world.withDeclinedRecord(STREAM, 'Нет мест').kit()
+          : world.withRecord(STREAM, status).kit();
+
+      const screen = await open(kit);
+
+      expect(screen.view().data).toMatchObject({ canChooseNext: false });
+      expect(actionNames(screen)).toContain('enroll');
+      expect(actionNames(screen)).not.toContain('chooseNext');
+    },
+  );
 
   test('без отзывов «💬 Отзывы» скрыта', async () => {
     const screen = await open(new StreamsWorld().withStream(streamOf(1)).kit());

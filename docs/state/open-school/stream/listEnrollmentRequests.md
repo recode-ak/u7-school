@@ -3,7 +3,7 @@
 <a id="open-school/stream/listEnrollmentRequests"></a>
 # Заявки в поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/listEnrollmentRequests` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/listEnrollmentRequests` · поставщик: `dmg-core` · открыт человеку
 
 Заявки в идущий поток, по которым ментор ещё не решил, — давние первыми.
 
@@ -68,3 +68,10 @@
 #### Работает с агрегатом
 
 - [Студент](student.md)
+
+### Входящие
+
+#### Читает UC
+
+- [📨 Заявка в поток](../../openSchoolUi/streams/enrollmentRequest.md)
+- [👥 Студенты](../../openSchoolUi/streams/streamStudents.md)

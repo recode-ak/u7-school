@@ -10,6 +10,8 @@
 ## Вход
 
 - Старт: [📝 Запись на поток](streamEnroll.md)
+- Уведомление [Заявка принята](enrollmentApproved.md), событие [Заявка в идущий поток принята](../../events.md#open-school/stream/student/requestApproved) → [✅ Запись прошла](streamEnrolled.md)
+- Уведомление [Заявка отклонена](enrollmentDeclined.md), событие [Заявка в идущий поток отклонена](../../events.md#open-school/stream/student/requestDeclined) → [📝 Запись на поток](streamEnroll.md)
 - Действие [📝 Записаться](../courses/streamInvite.md#openSchoolUi/courses/streamInvite/enroll) на экране [Приглашение на поток](../courses/streamInvite.md) → [📝 Запись на поток](streamEnroll.md)
 - Действие [📝 Записаться](streamCard.md#openSchoolUi/streams/streamCard/enroll) на экране [Карточка потока](streamCard.md) → [📝 Запись на поток](streamEnroll.md)
 
@@ -71,6 +73,18 @@ flowchart LR
 
 ```json
 [
+  {
+    "via": "notification",
+    "from": "openSchoolUi/streams/enrollmentApproved",
+    "screen": "openSchoolUi/streams/streamEnrolled",
+    "event": "open-school/stream/student/requestApproved"
+  },
+  {
+    "via": "notification",
+    "from": "openSchoolUi/streams/enrollmentDeclined",
+    "screen": "openSchoolUi/streams/streamEnroll",
+    "event": "open-school/stream/student/requestDeclined"
+  },
   {
     "via": "action",
     "from": "openSchoolUi/courses/streamInvite/enroll",

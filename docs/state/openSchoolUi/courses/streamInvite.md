@@ -11,7 +11,7 @@
 
 - `hint`: Открылся набор на поток — запишись или отмени желание
 - `locals`: []
-- `examples`: course, module, noMentor, closed
+- `examples`: course, module, noMentor, running, closed
 
 ### `params`
 
@@ -66,5 +66,5 @@
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="openSchoolUi/courses/streamInvite/cancelWish"></a>🗑️ Отменить желание `cancelWish` | Открывает экран желания цели, где желание отменяется; доступно при активном желании. | hint: Передумал — желание снимается на экране желания | → Ведёт на экран: [Желание пройти курс](courseWish.md), [Желание пройти модуль](moduleWish.md) |
-| <a id="openSchoolUi/courses/streamInvite/enroll"></a>📝 Записаться `enroll` | Открывает экран записи на поток; доступно, пока идёт набор. | hint: Запишись на поток, пока набор открыт | → Ведёт на экран: [📝 Запись на поток](../streams/streamEnroll.md) |
+| <a id="openSchoolUi/courses/streamInvite/enroll"></a>📝 Записаться `enroll` | Открывает экран записи на поток; доступно, пока поток в наборе или идёт. | hint: Запишись на поток, пока набор открыт | → Ведёт на экран: [📝 Запись на поток](../streams/streamEnroll.md) |
 | <a id="openSchoolUi/courses/streamInvite/mainMenu"></a>↩️ Главное меню `mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню |  |

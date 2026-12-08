@@ -1,7 +1,7 @@
 import {
-  GetActiveStudentUcDef,
   GetGroupInviteUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
@@ -12,26 +12,27 @@ import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 
 /**
  * «Вы записаны»: подтверждение записи с названием потока, датой начала и
- * ссылкой школы в группу студентов (`GetGroupInviteUcDef`). Адрес открывается
- * по ссылке, из снимка беседы и руками у любого, поэтому данные показываются
- * только когда живая запись принадлежит этому потоку.
+ * ссылкой школы в группу студентов (`GetGroupInviteUcDef`); заявка в идущий
+ * поток — только название и состояние. Адрес открывается по ссылке, из снимка
+ * беседы и руками у любого, поэтому данные показываются только по своей записи
+ * этого потока (`GetStudentInStreamUcDef`): зачисленной, идущей или заявке.
  */
 export const StreamEnrolledScreenDef = ScreenDef.define({
   name: 'streamEnrolled',
   label: '✅ Запись прошла',
   description:
-    'Подтверждение записи: название потока, дата начала и ссылка школы в группу студентов — только для своей живой записи этого потока (`GetActiveStudentUcDef`).',
+    'Подтверждение записи: название потока, дата начала и ссылка школы в группу студентов — для своей записи этого потока (`GetStudentInStreamUcDef`); у заявки — только название и «ждёт решения».',
   hint: 'Запись прошла: когда начинается учёба и как войти в группу студентов',
   params: v.strictObject({
     streamId: F.uuid('потока'),
   }),
-  reads: [GetStreamUcDef, GetActiveStudentUcDef, GetGroupInviteUcDef],
+  reads: [GetStreamUcDef, GetStudentInStreamUcDef, GetGroupInviteUcDef],
   data: v.object(StreamEnrolledFields),
   actions: {
     toStudy: {
       label: '🎓 Моя учёба',
       description:
-        'Хаб учёбы — только когда запись своя и живая: уводит в учёбу кнопкой меню «🎓 Моя учёба».',
+        'Хаб учёбы — только когда запись своя и учится или зачислена: уводит в учёбу кнопкой меню «🎓 Моя учёба».',
       hint: 'Открыть учёбу: первый шаг и программа модуля',
     },
     toStream: {
@@ -65,6 +66,7 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         enrolled: {
+          state: 'enrolled',
           title: ENROLL_EXAMPLE.title,
           startDate: ENROLL_EXAMPLE.startDate,
           venue: ENROLL_EXAMPLE.venue,
@@ -79,15 +81,39 @@ export const StreamEnrolledScreenDef = ScreenDef.define({
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         enrolled: {
+          state: 'enrolled',
           title: ENROLL_EXAMPLE.title,
           startDate: ENROLL_EXAMPLE.startDate,
         },
       },
     },
+    accepted: {
+      label: 'Принят в идущий поток',
+      description:
+        'Ментор принял заявку: поток уже идёт, строка «Поток идёт с …» с датой в прошлом, ссылка в группу есть.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        enrolled: {
+          state: 'active',
+          title: ENROLL_EXAMPLE.title,
+          startDate: ENROLL_EXAMPLE.startDate,
+          groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
+        },
+      },
+    },
+    requested: {
+      label: 'Заявка подана',
+      description:
+        'Заявка в идущий поток ждёт решения ментора: только название потока, без даты, группы и «Моей учёбы».',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        enrolled: { state: 'requested', title: ENROLL_EXAMPLE.title },
+      },
+    },
     notEnrolled: {
       label: 'Запись не найдена',
       description:
-        'Живой записи этого потока нет — ни названия, ни ссылки в группу.',
+        'Своей записи этого потока нет (или она отклонена, закрыта) — ни названия, ни ссылки в группу.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {},
     },

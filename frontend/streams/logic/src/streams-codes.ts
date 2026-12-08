@@ -2,6 +2,10 @@ import {
   AlumniReviewDueNotificationDef,
   AlumniReviewScreenDef,
   CandidateNoticeNotificationDef,
+  EnrollmentApprovedNotificationDef,
+  EnrollmentDeclinedNotificationDef,
+  EnrollmentRequestedNotificationDef,
+  EnrollmentRequestScreenDef,
   GroupJoinRequestNotificationDef,
   GroupOutsidersScreenDef,
   GroupRequestScreenDef,
@@ -24,6 +28,7 @@ import {
   StreamsUiModuleDef,
   StreamTopicFinishedNotificationDef,
   StreamTopicWelcomeNotificationDef,
+  StudentEnrolledNotificationDef,
   StudentGroupLeftNotificationDef,
   StudentGroupOutsiderNotificationDef,
   StudentGroupSetupNotificationDef,
@@ -270,6 +275,41 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./choose-next/study-outcome-changed.ncode')
         ).StudyOutcomeChangedNotificationCode(),
+    ),
+    CodeLoader.screen(
+      EnrollmentRequestScreenDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-request.scode')
+        ).EnrollmentRequestScreenCode(),
+    ),
+    CodeLoader.notification(
+      StudentEnrolledNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/student-enrolled.ncode')
+        ).StudentEnrolledNotificationCode(),
+    ),
+    CodeLoader.notification(
+      EnrollmentRequestedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-requested.ncode')
+        ).EnrollmentRequestedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      EnrollmentApprovedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-approved.ncode')
+        ).EnrollmentApprovedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      EnrollmentDeclinedNotificationDef,
+      async () =>
+        new (
+          await import('./decide-enrollment-request/enrollment-declined.ncode')
+        ).EnrollmentDeclinedNotificationCode(),
     ),
     // gen:codes
   ]);

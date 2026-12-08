@@ -131,8 +131,12 @@
 - [Каталог потоков](openSchoolUi/streams/browseStreams.md)
 - [Кандидат на снятие](openSchoolUi/streams/candidateNotice.md)
 - [Что дальше?](openSchoolUi/streams/chooseNext.md)
+- [Заявка в поток](openSchoolUi/streams/decideEnrollmentRequest.md)
 - [Заявка в группу студентов](openSchoolUi/streams/decideGroupJoin.md)
 - [Запись на поток](openSchoolUi/streams/enrollInStream.md)
+- [Заявка принята](openSchoolUi/streams/enrollmentApproved.md)
+- [Заявка отклонена](openSchoolUi/streams/enrollmentDeclined.md)
+- [Заявка в поток](openSchoolUi/streams/enrollmentRequested.md)
 - [Заявка в группу студентов](openSchoolUi/streams/groupJoinRequest.md)
 - [Управление потоком](openSchoolUi/streams/manageStream.md)
 - [Новый поток](openSchoolUi/streams/newStream.md)
@@ -142,6 +146,7 @@
 - [🎓 Поток завершён](openSchoolUi/streams/streamCompleted.md)
 - [Поток завершён: сообщение в тему](openSchoolUi/streams/streamTopicFinished.md)
 - [Тема потока создана: приветствие](openSchoolUi/streams/streamTopicWelcome.md)
+- [Новый студент](openSchoolUi/streams/studentEnrolled.md)
 - [Студент покинул группу](openSchoolUi/streams/studentGroupLeft.md)
 - [Участник без основания](openSchoolUi/streams/studentGroupOutsider.md)
 - [Группу студентов нужно настроить](openSchoolUi/streams/studentGroupSetup.md)
@@ -228,11 +233,11 @@
 
 | Вид | Узлов |
 |---|---|
-| Сторис | 25 |
-| Экран | 47 |
-| Уведомление | 27 |
-| Действие экрана | 198 |
-| Действие уведомления | 3 |
+| Сторис | 26 |
+| Экран | 48 |
+| Уведомление | 31 |
+| Действие экрана | 201 |
+| Действие уведомления | 4 |
 | UI-модуль | 8 |
 
 ### UI-модуль
@@ -246,4 +251,4 @@
 | [Отзывы](openSchoolUi/peer-review/index.md) `peer-review` | Отзывы студентов и менторов: написание отзывов в окнах кампаний. | section: false |
 | [Анкета](openSchoolUi/questionnaire/index.md) `questionnaire` | Анкета респондента: приглашение, вопросы, итог, напоминания. | section: false |
 | [Школа](openSchoolUi/school/index.md) `school` | Визитная карточка школы: контакты, отзывы о менторах и сообщество. | section: true |
-| [Потоки](openSchoolUi/streams/index.md) `streams` | Потоки школы по статусам, карточка потока с записью и менторскими действиями, детали потока. | section: true |
+| [Потоки](openSchoolUi/streams/index.md) `streams` | Потоки школы по статусам, карточка потока с записью и менторскими действиями, детали потока, заявки в идущий поток. | section: true |

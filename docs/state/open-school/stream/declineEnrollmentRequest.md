@@ -3,7 +3,7 @@
 <a id="open-school/stream/declineEnrollmentRequest"></a>
 # Отклонить заявку в поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/declineEnrollmentRequest` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/declineEnrollmentRequest` · поставщик: `dmg-core` · открыт человеку
 
 Отклоняет заявку в идущий поток с причиной, которую увидит заявитель; человек может подать заявку снова.
 
@@ -71,3 +71,9 @@ _Полей нет._
 #### Работает с агрегатом
 
 - [Студент](student.md)
+
+### Входящие
+
+#### Вызывает UC
+
+- [❌ Отклонить](../../openSchoolUi/streams/enrollmentRequest.md#openSchoolUi/streams/enrollmentRequest/decline)

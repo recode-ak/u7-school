@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   GetStreamProgressUcDef,
   GetStudentProgressUcDef,
+  ListEnrollmentRequestsUcDef,
   type Standing,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
@@ -716,4 +717,210 @@ describe('карточка студентов — число чтений', () =
       expect(asked).toEqual([studentUserOf(current)]);
     },
   );
+});
+
+describe('карточка студентов — заявки в идущий поток', () => {
+  const REQUESTS_LIMIT = 5;
+  const requestOf = (i: number, extra: { name?: string } = {}) => ({
+    studentId: `00000000-0000-4000-8000-0000000e${String(i).padStart(4, '0')}`,
+    userId: `00000000-0000-4000-8000-0000000a${String(i + 100).padStart(4, '0')}`,
+    requestedAt: Date.UTC(2026, 9, 5, 9, i),
+    name: `Заявитель ${i}`,
+    ...extra,
+  });
+  const many = (count: number) =>
+    Array.from({ length: count }, (_, i) => requestOf(i + 1));
+
+  const idOf = (list: ReturnType<typeof many>, i: number): string =>
+    list[i]?.studentId ?? '';
+
+  type Block = {
+    total: number;
+    rows: { studentId: string; label: string }[];
+  };
+  const blockOf = (screen: Opened) =>
+    (screen.view().data as { requests?: Block }).requests;
+
+  /** Строка списка заявок — действие с `rows`: открывает экран заявки. */
+  const rowActionOf = (screen: Opened) =>
+    screen.view().actions.find((action) => action.rows !== undefined);
+
+  test('у ментора: блок «Заявки» — всего N и строки «📨 <имя>» в порядке домена (давние первыми, экран не сортирует)', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, many(3));
+
+    const screen = await open(world.kit());
+
+    expect(blockOf(screen)).toStrictEqual({
+      total: 3,
+      rows: [
+        { studentId: idOf(many(3), 0), label: '📨 Заявитель 1' },
+        { studentId: idOf(many(3), 1), label: '📨 Заявитель 2' },
+        { studentId: idOf(many(3), 2), label: '📨 Заявитель 3' },
+      ],
+    });
+  });
+
+  test('потолок строк — 5, N — всего: заявок 7 — строк 5 (самые давние), total 7', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, many(7));
+
+    const screen = await open(world.kit());
+
+    expect(blockOf(screen)?.total).toBe(7);
+    expect(blockOf(screen)?.rows.map((row) => row.studentId)).toEqual(
+      many(7)
+        .slice(0, REQUESTS_LIMIT)
+        .map((request) => request.studentId),
+    );
+  });
+
+  test('ровно на потолке (5) — все строки, total 5', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, many(5));
+
+    const screen = await open(world.kit());
+
+    expect(blockOf(screen)).toMatchObject({ total: 5 });
+    expect(blockOf(screen)?.rows).toHaveLength(5);
+  });
+
+  test('имена — одним getUsersByIds только по показанным строкам; читаются listEnrollmentRequests по потоку', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, many(7));
+    const kit = world.kit();
+
+    await open(kit);
+
+    expect(
+      callsOf(kit, 'listEnrollmentRequests').map((call) => call.input),
+    ).toEqual([{ streamId: STREAM }]);
+    const named = callsOf(kit, 'getUsersByIds').filter((call) =>
+      (call.input as { userIds: string[] }).userIds.some((id) =>
+        many(7).some((request) => request.userId === id),
+      ),
+    );
+    expect(named).toHaveLength(1);
+    expect(
+      named.flatMap((call) => (call.input as { userIds: string[] }).userIds),
+    ).toEqual(
+      many(7)
+        .slice(0, REQUESTS_LIMIT)
+        .map((request) => request.userId),
+    );
+  });
+
+  test('профиля нет — строка «📨 Студент» (ERR-07)', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, [
+      {
+        studentId: many(1)[0]?.studentId ?? '',
+        userId: many(1)[0]?.userId ?? '',
+        requestedAt: many(1)[0]?.requestedAt ?? 0,
+      },
+    ]);
+
+    const screen = await open(world.kit());
+
+    expect(blockOf(screen)?.rows[0]?.label).toBe('📨 Студент');
+  });
+
+  test('отказ чтения имён не прячет заявки: строки «📨 Студент»', async () => {
+    const kit = worldOf(students(2), true).withRequests(STREAM, many(2)).kit();
+    kit.ucs.answer(
+      GetUsersByIdsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(blockOf(screen)?.rows.map((row) => row.label)).toEqual([
+      '📨 Студент',
+      '📨 Студент',
+    ]);
+  });
+
+  test('строка ведёт на экран заявки: действие строки с ключом записи-заявки, переход — поток и запись в адресе', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, many(2));
+    const screen = await open(world.kit());
+    const action = rowActionOf(screen);
+
+    expect(action?.rows).toEqual([
+      { value: idOf(many(2), 0), label: '📨 Заявитель 1' },
+      { value: idOf(many(2), 1), label: '📨 Заявитель 2' },
+    ]);
+    const outcome = await screen.act({
+      action: action?.name ?? '',
+      input: { studentId: idOf(many(2), 1) },
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual(
+      movedTo('enrollmentRequest', {
+        streamId: STREAM,
+        studentId: idOf(many(2), 1),
+      }),
+    );
+  });
+
+  test.each([
+    ['у не-ментора (отказ чтения домена не показывается)', false, many(3)],
+    ['при пустом списке', true, []],
+  ])('блока нет %s', async (_, canManage, requests) => {
+    const world = worldOf(students(2), canManage).withRequests(
+      STREAM,
+      requests,
+    );
+
+    const screen = await open(world.kit());
+
+    expect(blockOf(screen)).toBeUndefined();
+    expect(rowActionOf(screen)).toBeUndefined();
+  });
+
+  test('не-ментор: заявки не читаются вовсе (чтение — только при canManage), имена заявителей не раскрыты', async () => {
+    const world = worldOf(students(2), false).withRequests(STREAM, many(3));
+    const kit = world.kit();
+
+    const screen = await open(kit);
+
+    expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
+    expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
+  });
+
+  test('отказ чтения заявок у ментора — блока нет, карточка открыта', async () => {
+    const kit = worldOf(students(2), true).withRequests(STREAM, many(3)).kit();
+    kit.ucs.answer(
+      ListEnrollmentRequestsUcDef,
+      refuse(
+        CoreErrors.ACCESS_DENIED.make({
+          rule: 'canManage',
+          denyMessage: 'Нет',
+        }),
+      ),
+    );
+
+    const screen = await open(kit);
+
+    expect(screen.view().status).toBe('ready');
+    expect(blockOf(screen)).toBeUndefined();
+  });
+
+  test('заявки не входят в состав: сводка и total — только студенты потока, листание без заявок', async () => {
+    const world = worldOf(students(3), true).withRequests(STREAM, many(4));
+
+    const screen = await open(world.kit(), { studentId: record(1) });
+
+    expect(dataOf(screen).summary.total).toBe(3);
+    expect(dataOf(screen).place?.position).toEqual({ index: 1, total: 3 });
+    expect(shownId(screen)).toBe(record(1));
+  });
+
+  test('заявки без студентов потока: блок есть, карточки студента и места нет', async () => {
+    const world = worldOf([], true).withRequests(STREAM, many(2));
+
+    const screen = await open(world.kit());
+
+    expect(blockOf(screen)).toMatchObject({ total: 2 });
+    expect(dataOf(screen).student).toBeUndefined();
+    expect(dataOf(screen).summary.total).toBe(0);
+  });
 });

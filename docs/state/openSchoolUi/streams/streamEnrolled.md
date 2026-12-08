@@ -5,13 +5,13 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamEnrolled` · поставщик: `dmg-ui`
 
-Подтверждение записи: название потока, дата начала и ссылка школы в группу студентов — только для своей живой записи этого потока (`GetActiveStudentUcDef`).
+Подтверждение записи: название потока, дата начала и ссылка школы в группу студентов — для своей записи этого потока (`GetStudentInStreamUcDef`); у заявки — только название и «ждёт решения».
 
 ## Свойства
 
 - `hint`: Запись прошла: когда начинается учёба и как войти в группу студентов
 - `locals`: []
-- `examples`: withGroup, withoutGroup, notEnrolled
+- `examples`: withGroup, withoutGroup, accepted, requested, notEnrolled
 
 ### `params`
 
@@ -42,9 +42,9 @@
 
 #### Читает UC
 
-- [Живая запись студента](../../open-school/stream/getActiveStudent.md)
 - [Ссылка в группу студентов](../../open-school/stream/getGroupInvite.md)
 - [Поток](../../open-school/stream/getStream.md)
+- [Запись студента в потоке](../../open-school/stream/getStudentInStream.md)
 
 ### Входящие
 
@@ -56,6 +56,10 @@
 
 - [🔑 Ввести слово](streamEnroll.md#openSchoolUi/streams/streamEnroll/enterKey)
 - [📝 Записаться](streamEnroll.md#openSchoolUi/streams/streamEnroll/join)
+
+#### Ведёт на экран
+
+- [Заявка принята](enrollmentApproved.md)
 
 ## Состав
 
@@ -69,4 +73,4 @@
 |---|---|---|---|
 | <a id="openSchoolUi/streams/streamEnrolled/mainMenu"></a>↩️ Главное меню `mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню и выбрать другой раздел |  |
 | <a id="openSchoolUi/streams/streamEnrolled/toStream"></a>К потоку `toStream` | Возврат в карточку потока — для входа по ссылке, когда пути назад нет. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |
-| <a id="openSchoolUi/streams/streamEnrolled/toStudy"></a>🎓 Моя учёба `toStudy` | Хаб учёбы — только когда запись своя и живая: уводит в учёбу кнопкой меню «🎓 Моя учёба». | hint: Открыть учёбу: первый шаг и программа модуля |  |
+| <a id="openSchoolUi/streams/streamEnrolled/toStudy"></a>🎓 Моя учёба `toStudy` | Хаб учёбы — только когда запись своя и учится или зачислена: уводит в учёбу кнопкой меню «🎓 Моя учёба». | hint: Открыть учёбу: первый шаг и программа модуля |  |

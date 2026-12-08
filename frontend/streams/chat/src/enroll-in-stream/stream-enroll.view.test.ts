@@ -23,6 +23,8 @@ const open = {
   title: TITLE,
   requiresEnrollmentKey: true,
   isEnrolling: true,
+  acceptsEntry: true,
+  entryByRequest: false,
   hasLiveEnrollment: false,
   enrolledHere: false,
   attemptsLeft: 3,
@@ -102,7 +104,10 @@ describe('запись на поток — текст беседы', () => {
 
   test.each([
     ['поток без слова', { requiresEnrollmentKey: false }],
-    ['набор закрыт', { isEnrolling: false }],
+    [
+      'вход закрыт (завершён, архив)',
+      { isEnrolling: false, acceptsEntry: false },
+    ],
     ['живая запись в другом потоке', { hasLiveEnrollment: true }],
   ])('%s — слово не запрашивается и о попытках ничего нет', (_, patch) => {
     const lines = linesOf({ ...open, ...patch });
@@ -110,5 +115,116 @@ describe('запись на поток — текст беседы', () => {
     expect(lines).not.toContain(PROMPT);
     expect(lines).not.toContain(LIMIT_NOTE);
     expect(lines.some((line) => line.includes('Осталось попыток'))).toBe(false);
+  });
+});
+
+describe('запись на поток — идущий поток и заявка', () => {
+  const running = { ...open, isEnrolling: false, entryByRequest: true };
+
+  test('идущий поток со словом: «Поток уже идёт — запись по заявке, решит ментор», слово спрашивается как в наборе (запрос и предел)', () => {
+    const lines = linesOf(running);
+
+    expect(lines).toContain('Поток уже идёт — запись по заявке, решит ментор');
+    expect(lines).toContain(PROMPT);
+    expect(lines).toContain(LIMIT_NOTE);
+  });
+
+  test('идущий поток без слова: пояснение про заявку есть, запроса слова нет', () => {
+    const lines = linesOf({ ...running, requiresEnrollmentKey: false });
+
+    expect(lines).toContain('Поток уже идёт — запись по заявке, решит ментор');
+    expect(lines).not.toContain(PROMPT);
+  });
+
+  test('набор: пояснения про заявку нет', () => {
+    expect(linesOf(open)).not.toContain(
+      'Поток уже идёт — запись по заявке, решит ментор',
+    );
+  });
+
+  test('«набор закрыт» для идущего потока не печатается', () => {
+    expect(linesOf(running).join('\n')).not.toContain('закрыт');
+  });
+
+  test('заявка подана: «Заявка подана — ждёт решения», запроса слова и предела нет', () => {
+    const lines = linesOf({ ...running, ownCategory: 'requested' });
+
+    expect(lines).toContain('Заявка подана — ждёт решения');
+    expect(lines).not.toContain(PROMPT);
+    expect(lines).not.toContain(LIMIT_NOTE);
+  });
+
+  test('отклонена: «🚫 Прошлая заявка отклонена: <причина>», подать заново можно — слово спрашивается', () => {
+    const lines = linesOf({
+      ...running,
+      ownCategory: 'declined',
+      declineReason: 'Нет мест в группе',
+    });
+
+    expect(lines).toContain('🚫 Прошлая заявка отклонена: Нет мест в группе');
+    expect(lines).toContain(PROMPT);
+  });
+
+  test('отклонена с длинной причиной (500) — причина печатается целиком', () => {
+    const reason = 'я'.repeat(500);
+
+    const lines = linesOf({
+      ...running,
+      ownCategory: 'declined',
+      declineReason: reason,
+    });
+
+    expect(lines).toContain(`🚫 Прошлая заявка отклонена: ${reason}`);
+  });
+
+  test.each(['abandoned', 'completed'])(
+    'запись потока %s: слово не запрашивается (подать нельзя), заявки и «набор закрыт» не печатаются',
+    (ownCategory) => {
+      const lines = linesOf({ ...running, ownCategory });
+
+      expect(lines).not.toContain(PROMPT);
+      expect(lines).not.toContain(LIMIT_NOTE);
+    },
+  );
+});
+
+describe('запись на поток — строка про ментора', () => {
+  const LINE =
+    'Вопросы по записи — ментору: Алия Нурланова (t.me/aliya_mentor)';
+
+  test('ментор с ником — «Вопросы по записи — ментору: <имя> (t.me/<ник>)»', () => {
+    expect(
+      linesOf({
+        ...open,
+        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+      }),
+    ).toContain(LINE);
+  });
+
+  test('ника нет — имя без скобок', () => {
+    expect(linesOf({ ...open, mentor: { name: 'Алия Нурланова' } })).toContain(
+      'Вопросы по записи — ментору: Алия Нурланова',
+    );
+  });
+
+  test('ментора в данных нет — строки нет', () => {
+    expect(
+      linesOf(open).some((line) => line.includes('Вопросы по записи')),
+    ).toBe(false);
+  });
+
+  test.each([
+    ['идущий поток', { isEnrolling: false, entryByRequest: true }],
+    ['заявка подана', { ownCategory: 'requested' }],
+    ['выбыл', { ownCategory: 'abandoned' }],
+    ['записан в этом потоке', { enrolledHere: true }],
+  ])('строка есть: %s', (_, patch) => {
+    expect(
+      linesOf({
+        ...open,
+        ...patch,
+        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+      }),
+    ).toContain(LINE);
   });
 });

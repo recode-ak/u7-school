@@ -96,6 +96,12 @@ export { StreamNextChosenScreenDef } from './streams/choose-next/stream-next-cho
 export { STREAM_NEXT_TEXTS } from './streams/choose-next/stream-next-data';
 export { StudyOutcomeNotificationDef } from './streams/choose-next/study-outcome.notification';
 export { StudyOutcomeChangedNotificationDef } from './streams/choose-next/study-outcome-changed.notification';
+export { DecideEnrollmentRequestStoryDef } from './streams/decide-enrollment-request/decide-enrollment-request.story';
+export { EnrollmentApprovedNotificationDef } from './streams/decide-enrollment-request/enrollment-approved.notification';
+export { EnrollmentDeclinedNotificationDef } from './streams/decide-enrollment-request/enrollment-declined.notification';
+export { EnrollmentRequestScreenDef } from './streams/decide-enrollment-request/enrollment-request.screen';
+export { EnrollmentRequestedNotificationDef } from './streams/decide-enrollment-request/enrollment-requested.notification';
+export { StudentEnrolledNotificationDef } from './streams/decide-enrollment-request/student-enrolled.notification';
 export { DecideGroupJoinStoryDef } from './streams/decide-group-join/decide-group-join.story';
 export { GroupRequestScreenDef } from './streams/decide-group-join/group-request.screen';
 export { EnrollInStreamStoryDef } from './streams/enroll-in-stream/enroll-in-stream.story';

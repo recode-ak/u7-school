@@ -70,6 +70,7 @@
 | `canEditDescription` | boolean | да | Вправе править тексты потока: право правки и поток не в архиве |
 | `canEditEnrollment` | boolean | да | Вправе править кодовое слово: право правки и поток в наборе или идёт; дату старта — только в наборе |
 | `isEnrolling` | boolean | да | Поток в наборе: студент может записаться |
+| `acceptsEntry` | boolean | да | Набор или поток идёт — вход по записи или заявке |
 
 ## Связи
 
@@ -105,6 +106,10 @@
 - [💬 Отзывы потока](../../openSchoolUi/peer-review/scopeReviews.md)
 - [Окно отзывов открыто](../../openSchoolUi/peer-review/subjectInvited.md)
 - [Кандидат на снятие](../../openSchoolUi/streams/candidateNotice.md)
+- [Заявка принята](../../openSchoolUi/streams/enrollmentApproved.md)
+- [Заявка отклонена](../../openSchoolUi/streams/enrollmentDeclined.md)
+- [📨 Заявка в поток](../../openSchoolUi/streams/enrollmentRequest.md)
+- [Заявка в поток](../../openSchoolUi/streams/enrollmentRequested.md)
 - [🏁 Студент прошёл программу](../../openSchoolUi/streams/programFinished.md)
 - [🛑 Кандидат на снятие](../../openSchoolUi/streams/removeCandidate.md)
 - [Карточка потока](../../openSchoolUi/streams/streamCard.md)
@@ -119,6 +124,7 @@
 - [👥 Студенты](../../openSchoolUi/streams/streamStudents.md)
 - [Поток завершён: сообщение в тему](../../openSchoolUi/streams/streamTopicFinished.md)
 - [Тема потока создана: приветствие](../../openSchoolUi/streams/streamTopicWelcome.md)
+- [Новый студент](../../openSchoolUi/streams/studentEnrolled.md)
 - [Студент покинул группу](../../openSchoolUi/streams/studentGroupLeft.md)
 - [Студент покинул учёбу](../../openSchoolUi/streams/studentLeft.md)
 - [Ты снят с учёбы](../../openSchoolUi/streams/studentRemoved.md)

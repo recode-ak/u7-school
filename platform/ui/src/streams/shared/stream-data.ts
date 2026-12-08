@@ -68,7 +68,13 @@ export const StreamCardFields = {
   ),
   isEnrolling: v.pipe(
     v.boolean(),
-    v.description('Поток в наборе: записаться можно'),
+    v.description('Поток в наборе: записаться можно сразу'),
+  ),
+  acceptsEntry: v.pipe(
+    v.boolean(),
+    v.description(
+      'Поток в наборе или идёт: записаться можно, в идущем — заявкой',
+    ),
   ),
   requiresEnrollmentKey: v.pipe(
     v.boolean(),

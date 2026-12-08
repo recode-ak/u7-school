@@ -1,7 +1,7 @@
 import {
-  GetActiveStudentUcDef,
   GetGroupInviteUcDef,
   GetStreamUcDef,
+  GetStudentInStreamUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { Visible } from '@u7-scl/fe-app';
 import { StreamCardScreenDef, StreamEnrolledScreenDef } from '@u7-scl/ui';
@@ -19,9 +19,12 @@ type Enrolled = typeof StreamEnrolledScreenDef;
 
 /**
  * Код «Вы записаны»: адрес открывается по ссылке, из снимка беседы и руками у
- * любого. Поэтому название, дата и ссылка школы в группу студентов
- * (`getGroupInvite`: её отдают только при основании) собираются, только когда
- * живая запись человека принадлежит этому потоку; иначе данных нет.
+ * любого. Поэтому данные собираются только по записи самого человека в этом
+ * потоке (`getStudentInStream`). Запись в учёбе — название, дата и ссылка
+ * школы в группу студентов (`getGroupInvite`: её отдают только при
+ * основании); состояние `enrolled` или `active` задаёт запись, а не часы.
+ * Заявка — только название и состояние, ссылка школы не читается. Прочее
+ * (нет записи, отклонена, ушёл, завершил) — данных нет.
  *
  * @see ./stream-enrolled.scode.test.ts
  */
@@ -45,7 +48,10 @@ export class StreamEnrolledScreenCode extends ScreenCode<
   override readonly availability: Partial<
     AvailabilityFns<Enrolled, StreamsSubject>
   > = {
-    toStudy: ({ data }) => Visible.when(data.enrolled !== undefined),
+    toStudy: ({ data }) =>
+      Visible.when(
+        data.enrolled !== undefined && data.enrolled.state !== 'requested',
+      ),
   };
 
   override async load({
@@ -60,17 +66,25 @@ export class StreamEnrolledScreenCode extends ScreenCode<
 
     const stream = await read(GetStreamUcDef, { streamId: params.streamId });
     if (!stream.ok) return stream;
-    const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
-    const own =
-      active.ok && active.value.student?.streamId === params.streamId
-        ? active.value.student
-        : undefined;
-    if (own === undefined) return ok({});
+    const own = await read(GetStudentInStreamUcDef, {
+      streamId: params.streamId,
+    });
+    const record = own.ok ? own.value.student : undefined;
+    if (record === undefined) return ok({});
+    if (record.status === 'requested') {
+      return ok({
+        enrolled: { state: 'requested', title: stream.value.title },
+      });
+    }
+    if (record.status !== 'enrolled' && record.status !== 'active') {
+      return ok({});
+    }
 
     const invite = await read(GetGroupInviteUcDef, {});
     const groupInviteUrl = invite.ok ? invite.value.inviteUrl : undefined;
     return ok({
       enrolled: {
+        state: record.status,
         title: stream.value.title,
         startDate: stream.value.startDate,
         ...(stream.value.venue === undefined

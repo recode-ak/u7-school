@@ -89,6 +89,8 @@
 - [📊 Прогресс студента](../../openSchoolUi/learning/studyProgress.md)
 - [Шаг занятия](../../openSchoolUi/learning/studyStep.md)
 - [Карточка потока](../../openSchoolUi/streams/streamCard.md)
+- [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md)
+- [✅ Запись прошла](../../openSchoolUi/streams/streamEnrolled.md)
 - [🤔 Что дальше?](../../openSchoolUi/streams/streamNext.md)
 - [✅ Выбор записан](../../openSchoolUi/streams/streamNextChosen.md)
 - [⏳ Тема потока скоро удалится](../../openSchoolUi/streams/topicRemovalSoon.md)

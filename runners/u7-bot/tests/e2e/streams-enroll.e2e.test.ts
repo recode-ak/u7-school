@@ -16,7 +16,7 @@ import {
   OPEN_SCHOOL_BOT_CONVERSATIONS,
   OPEN_SCHOOL_BOT_LINKS,
 } from '../../src/ui/open-school-bot.const';
-import { type BotPerson, BotWorld } from '../helpers/bot-world';
+import { type BotPerson, BotWorld, buttonData } from '../helpers/bot-world';
 import type { TestClock } from '../helpers/test-clock';
 import { waitUntil } from '../helpers/wait-until';
 
@@ -498,5 +498,127 @@ describe('E2E: страж секрета — кодового слова нет 
     );
     expect(attempts).not.toContain(WRONG);
     expect(attempts).not.toContain(KEY);
+  });
+});
+
+const REQUEST_SENT =
+  '📨 Заявка отправлена ментору — бот напишет, когда он решит';
+const APPROVE = '✅ Принять';
+const APPROVE_REPLY = '✅ Заявка принята';
+const RUNNING_NOTE = 'Поток уже идёт — запись по заявке, решит ментор';
+
+describe('E2E: вход в идущий поток заявкой', () => {
+  let world: BotWorld;
+  let guest: BotPerson;
+  let mentor: BotPerson;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-enroll-request-e2e');
+    guest = world.person(GUEST_TG);
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Последнее сообщение ментора с кнопкой `label`; ждёт доставки. */
+  const mentorLineWith = async (label: string) => {
+    await waitUntil(() =>
+      mentor
+        .lines()
+        .some((line) => line.keyboard.flat().some((b) => b.text === label)),
+    );
+    const line = mentor
+      .lines()
+      .findLast((l) => l.keyboard.flat().some((b) => b.text === label));
+    if (line === undefined) throw new Error(`нет сообщения с «${label}»`);
+    return line;
+  };
+
+  test('10. идущий поток: «Записаться» на карточке видна; экран записи — «запись по заявке», «набор закрыт» нет; «Записаться» — «Заявка отправлена», группы и «Моей учёбы» нет, студента-живой записи нет', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    expect(labelsOfLast(guest)).toContain(ENROLL);
+
+    await guest.press(ENROLL);
+
+    expect(guest.last().text).toContain(RUNNING_NOTE);
+    expect(guest.last().text).not.toContain('закрыт');
+
+    await guest.press(ENROLL);
+
+    expect(guest.last().text).toContain(REQUEST_SENT);
+    expect(guest.last().text).toContain(ACTIVE_TITLE);
+    expect(labelsOfLast(guest)).not.toContain('🎓 Моя учёба');
+    expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
+    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+  });
+
+  test('11. ментору пришло уведомление «Заявка в поток» с «✅ Принять»; нажатие принимает заявку: ответ-тост, студент учится', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+
+    const notice = await mentorLineWith(APPROVE);
+
+    expect(notice.text).toContain(`Заявка в поток «${ACTIVE_TITLE}»`);
+    await mentor.tap(buttonData(notice, APPROVE), notice.message_id);
+    expect(world.lastAnswer()).toContain(APPROVE_REPLY);
+    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+      streamId: 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1',
+      status: 'active',
+    });
+  });
+
+  test('12. студент получил «Ментор принял тебя» и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+    const notice = await mentorLineWith(APPROVE);
+    await mentor.tap(buttonData(notice, APPROVE), notice.message_id);
+
+    await waitUntil(() =>
+      guest.lines().some((line) => line.text.includes('Ментор принял тебя')),
+    );
+    const approved = guest
+      .lines()
+      .findLast((line) => line.text.includes('Ментор принял тебя'));
+    expect(approved?.text).toContain(ACTIVE_TITLE);
+    const open = approved?.keyboard.flat().find((b) => 'callback_data' in b);
+    expect(open).toBeDefined();
+    if (approved === undefined || open === undefined) return;
+    await guest.tap(buttonData(approved, open.text), approved.message_id);
+
+    expect(guest.last().text).toContain('Поток идёт с');
+    expect(urlOf(guest, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
+    expect(labelsOfLast(guest)).toContain('🎓 Моя учёба');
+  });
+
+  test('13. ментор отклоняет с причиной на экране заявки: студент получает «Ментор отклонил» с причиной, живой записи нет', async () => {
+    await openCard(guest, ACTIVE_ROW);
+    await guest.press(ENROLL);
+    await guest.press(ENROLL);
+    await mentorLineWith(APPROVE);
+    const notice = mentor
+      .lines()
+      .findLast((l) => l.keyboard.flat().some((b) => b.text === APPROVE));
+    expect(notice).toBeDefined();
+    const toRequest = notice?.keyboard
+      .flat()
+      .find((b) => b.text !== APPROVE && 'callback_data' in b);
+    if (notice === undefined || toRequest === undefined) return;
+    await mentor.tap(buttonData(notice, toRequest.text), notice.message_id);
+    await mentor.press('❌ Отклонить');
+
+    await mentor.say('Нет мест в группе');
+
+    await waitUntil(() =>
+      guest.lines().some((line) => line.text.includes('Ментор отклонил')),
+    );
+    const declined = guest
+      .lines()
+      .findLast((line) => line.text.includes('Ментор отклонил'));
+    expect(declined?.text).toContain('Нет мест в группе');
+    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
   });
 });

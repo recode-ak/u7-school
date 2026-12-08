@@ -41,8 +41,7 @@ export const DeclineEnrollmentRequestUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canDecideRequest,
-  // Скрыт от UI, пока его не вызывает экран (UI-11).
-  visible: false,
+  visible: true,
   input: v.object({
     streamId: F.uuid('потока'),
     studentId: F.uuid('записи-заявки'),

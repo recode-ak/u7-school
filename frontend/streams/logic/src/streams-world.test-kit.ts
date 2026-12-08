@@ -8,8 +8,10 @@ import {
 import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
   ActivateStreamUcDef,
+  ApproveEnrollmentRequestUcDef,
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
+  DeclineEnrollmentRequestUcDef,
   DropStudentUcDef,
   EnrollStudentUcDef,
   GetActiveStudentUcDef,
@@ -18,6 +20,7 @@ import {
   GetStreamUcDef,
   GetStudentInactivityUcDef,
   GetStudentInStreamUcDef,
+  ListEnrollmentRequestsUcDef,
   ListStreamsUcDef,
   MarkAbandonedUcDef,
   SetNextPreferenceUcDef,
@@ -31,6 +34,7 @@ import {
 } from '@u7-scl/domain/user/contract';
 import {
   type AnyUseCaseDef,
+  CoreErrors,
   type DomainError,
   ErrorDef,
   err,
@@ -50,7 +54,13 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // в `EnrollWorld` (`streams-enroll-world.test-kit.ts`). Ссылку школы в группу
 // студентов (`getGroupInvite`) мир отдаёт из `withGroupInvite` как есть:
 // есть ли у человека основание, решает домен, экраны это не пересчитывают.
-// Имена и тексты вымышленные.
+// Заявки в идущий поток: `withRequests` — ждущие заявки потока (ответ
+// `listEnrollmentRequests`, давние первыми, как отдаёт домен), чтение
+// отказывает `ACCESS_DENIED`, если поток не под управлением зрителя
+// (`canManage`); `approveEnrollmentRequest` и `declineEnrollmentRequest`
+// убирают заявку из списка, решённую или чужую — `REQUEST_NOT_PENDING`.
+// Верное слово в идущем потоке (`isEnrolling` false при `acceptsEntry`) даёт
+// исход `requested` и запись-заявку в `records`. Имена и тексты вымышленные.
 
 /** Зритель и ментор потоков. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
@@ -102,14 +112,23 @@ export const streamOf = (
   canEditDescription: false,
   canEditEnrollment: false,
   isEnrolling: true,
+  acceptsEntry: true,
   createdAt: T0,
   updatedAt: T0,
   version: 1,
   ...extra,
+  // Вход открыт в наборе и в ходе потока; тест задаёт `status` — признак следует за ним, как у домена.
+  ...(extra.acceptsEntry === undefined
+    ? {
+        acceptsEntry:
+          (extra.status ?? 'enrollment') === 'enrollment' ||
+          extra.status === 'active',
+      }
+    : {}),
 });
 
 /** Профиль ментора в ответе `getUsersByIds`. */
-const mentorProfile = (): UserView => ({
+const mentorProfileOf = (): UserView => ({
   uuid: MENTOR,
   name: MENTOR_NAME,
   telegramId: 4_000_000_001,
@@ -174,7 +193,12 @@ type CandidateSeed = {
 /** Статусы потока по переходам команд. */
 type Moves = Pick<
   StreamWithRights,
-  'status' | 'isEnrolling' | 'canActivate' | 'canComplete' | 'canArchive'
+  | 'status'
+  | 'isEnrolling'
+  | 'acceptsEntry'
+  | 'canActivate'
+  | 'canComplete'
+  | 'canArchive'
 >;
 
 /**
@@ -189,7 +213,9 @@ export type RecordStatus =
   | 'abandoned'
   | 'advanced'
   | 'not_advanced'
-  | 'unfinished';
+  | 'unfinished'
+  | 'requested'
+  | 'declined';
 
 /** Исходы завершённой записи: у них есть выбор «что дальше» и категория `completed`. */
 const COMPLETED_STATUSES: readonly RecordStatus[] = [
@@ -213,6 +239,16 @@ export type WorldRecord = {
   readonly preference?: NextPreference;
   /** Завершённая запись без `completionDetails`: выбор «что дальше» не делался. */
   readonly unchosen?: true;
+  /** Причина отказа у отклонённой заявки. */
+  readonly declineReason?: string;
+};
+
+/** Ждущая заявка потока мира: запись-заявка, человек, момент подачи и имя (нет — профиля нет). */
+export type RequestSeed = {
+  readonly studentId: string;
+  readonly userId: string;
+  readonly requestedAt: number;
+  readonly name?: string;
 };
 
 export class StreamsWorld {
@@ -230,6 +266,8 @@ export class StreamsWorld {
   readonly attempts = new Map<string, AttemptsView>();
   moduleTitle: string | undefined = MODULE_TITLE;
   mentorKnown = true;
+  /** Ник ментора в профиле (`getUsersByIds`); нет — у профиля ника нет. */
+  mentorNick: string | undefined;
   /** Кандидат на снятие; нет — `getStudentInactivity` отказывает `NOT_FOUND`. */
   candidate: CandidateSeed | undefined;
   /** Отказ снятия вместо ответа мира: правила домена (права, статус) тест не пересчитывает. */
@@ -238,6 +276,10 @@ export class StreamsWorld {
   readonly records = new Map<string, WorldRecord>();
   /** Отказ выбора «что дальше» вместо ответа мира: правила домена тест не пересчитывает. */
   nextRefusal: DomainError | undefined;
+  /** Ждущие заявки потоков в порядке ответа домена (давние первыми). */
+  readonly requests = new Map<string, readonly RequestSeed[]>();
+  /** Отказ решения по заявке вместо ответа мира: правила одобрения тест не пересчитывает. */
+  decideRefusal: DomainError | undefined;
   /** Ссылка школы в группу студентов — ответ `getGroupInvite`; нет — ответ пустой (у человека нет основания или школа ссылки не задала). */
   groupInvite: string | undefined;
   /**
@@ -307,6 +349,24 @@ export class StreamsWorld {
     return this;
   }
 
+  /** Отклонённая заявка зрителя в потоке `id` с причиной отказа. */
+  withDeclinedRecord(id: string, reason: string): this {
+    this.records.set(id, { status: 'declined', declineReason: reason });
+    return this;
+  }
+
+  /** Ждущие заявки потока `id`: давние первыми, как отдаёт домен. */
+  withRequests(id: string, seeds: readonly RequestSeed[]): this {
+    this.requests.set(id, seeds);
+    return this;
+  }
+
+  /** Решение по заявке отказывает этой ошибкой (правила одобрения, гонка решающих). */
+  withDecideRefusal(error: DomainError): this {
+    this.decideRefusal = error;
+    return this;
+  }
+
   /** Завершённая запись зрителя, где выбор «что дальше» не делался (нет `completionDetails`). */
   withUnchosenRecord(
     id: string,
@@ -370,6 +430,20 @@ export class StreamsWorld {
     return this;
   }
 
+  /** Профиль ментора с ником. */
+  withMentorNick(nick: string): this {
+    this.mentorNick = nick;
+    return this;
+  }
+
+  /** Профиль ментора мира: ник — по `withMentorNick`. */
+  protected mentorView(): UserView {
+    return {
+      ...mentorProfileOf(),
+      ...(this.mentorNick === undefined ? {} : { nick: this.mentorNick }),
+    };
+  }
+
   /** Профиль ментора не находится. */
   withoutMentor(): this {
     this.mentorKnown = false;
@@ -383,9 +457,11 @@ export class StreamsWorld {
     this.answerCandidate(kit);
     this.answerEnrollment(kit);
     this.answerNextPreference(kit);
+    this.answerRequests(kit);
     this.answerCommand(kit, ActivateStreamUcDef, () => ({
       status: 'active',
       isEnrolling: false,
+      acceptsEntry: true,
       canActivate: false,
       canComplete: true,
       canArchive: false,
@@ -393,6 +469,7 @@ export class StreamsWorld {
     this.answerCommand(kit, CompleteStreamUcDef, () => ({
       status: 'completed',
       isEnrolling: false,
+      acceptsEntry: false,
       canActivate: false,
       canComplete: false,
       canArchive: true,
@@ -400,6 +477,7 @@ export class StreamsWorld {
     this.answerCommand(kit, ArchiveStreamUcDef, () => ({
       status: 'archived',
       isEnrolling: false,
+      acceptsEntry: false,
       canActivate: false,
       canComplete: false,
       canArchive: false,
@@ -442,7 +520,16 @@ export class StreamsWorld {
       if (this.candidate !== undefined && ids.includes(CANDIDATE_USER)) {
         return ok(this.candidate.named ? [candidateProfile()] : []);
       }
-      return ok(this.mentorKnown ? [mentorProfile()] : []);
+      const requested = this.requestProfiles(ids);
+      if (requested.length > 0) {
+        return ok([
+          ...requested,
+          ...(this.mentorKnown && ids.includes(MENTOR)
+            ? [this.mentorView()]
+            : []),
+        ]);
+      }
+      return ok(this.mentorKnown ? [this.mentorView()] : []);
     });
     kit.ucs.answer(GetModuleUcDef, (call) => {
       const id = (call.input as { moduleId: string }).moduleId;
@@ -550,6 +637,11 @@ export class StreamsWorld {
         }
       }
       this.attempts.delete(input.streamId);
+      const stream = this.streams.get(input.streamId);
+      if (stream !== undefined && !stream.isEnrolling && stream.acceptsEntry) {
+        this.records.set(input.streamId, { status: 'requested' });
+        return ok({ outcome: 'requested' as const, studentId: STUDENT_RECORD });
+      }
       this.active.set(this.enrollee, input.streamId);
       return ok({ outcome: 'enrolled' as const, studentId: STUDENT_RECORD });
     });
@@ -598,10 +690,9 @@ export class StreamsWorld {
       const record = this.records.get(id);
       if (record !== undefined)
         return ok({ student: this.recordView(id, record) });
-      const live = [...this.active].find(([, streamKey]) => streamKey === id);
-      return live === undefined
-        ? ok({})
-        : ok({ student: this.student(live[0], id) });
+      return this.active.get(this.enrollee) === id
+        ? ok({ student: this.student(this.enrollee, id) })
+        : ok({});
     });
     kit.ucs.answer(SetNextPreferenceUcDef, (call) => {
       const input = call.input as {
@@ -627,10 +718,15 @@ export class StreamsWorld {
       ? ('completed' as const)
       : live
         ? ('in_progress' as const)
-        : ('abandoned' as const);
+        : record.status === 'requested' || record.status === 'declined'
+          ? record.status
+          : ('abandoned' as const);
     return {
       ...this.student(this.enrollee, id),
       status: record.status,
+      ...(record.declineReason === undefined
+        ? {}
+        : { declineReason: record.declineReason }),
       ...(completed && record.unchosen !== true
         ? {
             completionDetails: {
@@ -643,6 +739,73 @@ export class StreamsWorld {
       enrolled: record.status === 'enrolled',
       passed: record.status === 'advanced',
     };
+  }
+
+  /**
+   * Заявки: чтение — только управляющему потоком, иначе `ACCESS_DENIED`;
+   * решение убирает заявку из списка, решённой или чужой нет — `REQUEST_NOT_PENDING`.
+   */
+  private answerRequests(kit: RuntimeKit): void {
+    kit.ucs.answer(ListEnrollmentRequestsUcDef, (call) => {
+      const id = (call.input as { streamId: string }).streamId;
+      const stream = this.streams.get(id);
+      if (stream === undefined) {
+        return refuse(StreamErrors.NOT_FOUND.make({ streamId: id }));
+      }
+      if (!stream.canManage) {
+        return refuse(
+          CoreErrors.ACCESS_DENIED.make({
+            rule: 'canManage',
+            denyMessage: 'Заявки видит управляющий потоком',
+          }),
+        );
+      }
+      return ok({
+        requests: (this.requests.get(id) ?? []).map(
+          ({ studentId, userId, requestedAt }) => ({
+            studentId,
+            userId,
+            requestedAt,
+          }),
+        ),
+      });
+    });
+    const decide = (call: { readonly input: unknown }) => {
+      if (this.decideRefusal !== undefined) return refuse(this.decideRefusal);
+      const input = call.input as { streamId: string; studentId: string };
+      const waiting = this.requests.get(input.streamId) ?? [];
+      if (!waiting.some((seed) => seed.studentId === input.studentId)) {
+        return refuse(StudentErrors.REQUEST_NOT_PENDING.make());
+      }
+      this.requests.set(
+        input.streamId,
+        waiting.filter((seed) => seed.studentId !== input.studentId),
+      );
+      return ok({});
+    };
+    kit.ucs.answer(ApproveEnrollmentRequestUcDef, decide);
+    kit.ucs.answer(DeclineEnrollmentRequestUcDef, decide);
+  }
+
+  /** Профили подавших заявки: только у тех, чьё имя задано. */
+  protected requestProfiles(ids: readonly string[]): UserView[] {
+    return [...this.requests.values()].flatMap((seeds) =>
+      seeds.flatMap((seed) =>
+        seed.name !== undefined && ids.includes(seed.userId)
+          ? [
+              {
+                uuid: seed.userId,
+                name: seed.name,
+                telegramId: 4_000_000_300,
+                roles: ['GUEST'],
+                createdAt: T0,
+                updatedAt: T0,
+                version: 1,
+              },
+            ]
+          : [],
+      ),
+    );
   }
 
   /** Попытки слова потока мира: нет записи — три попытки, блокировки нет. */

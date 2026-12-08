@@ -18,8 +18,7 @@ export const ListEnrollmentRequestsUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StreamPolicy.rules.canManage,
-  // Скрыт от UI, пока его не вызывает экран (UI-11).
-  visible: false,
+  visible: true,
   input: v.object({ streamId: F.uuid('потока') }),
   output: v.object({
     requests: v.pipe(

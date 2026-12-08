@@ -127,4 +127,3 @@
 
 - [Карточка потока](../../openSchoolUi/streams/streamCard.md)
 - [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md)
-- [✅ Запись прошла](../../openSchoolUi/streams/streamEnrolled.md)

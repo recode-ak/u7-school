@@ -3,7 +3,7 @@
 <a id="open-school/stream/approveEnrollmentRequest"></a>
 # Принять заявку в поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/approveEnrollmentRequest` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/approveEnrollmentRequest` · поставщик: `dmg-core` · открыт человеку
 
 Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён или человек учится в другом потоке.
 
@@ -79,3 +79,10 @@ _Полей нет._
 #### Работает с агрегатом
 
 - [Студент](student.md)
+
+### Входящие
+
+#### Вызывает UC
+
+- [✅ Принять](../../openSchoolUi/streams/enrollmentRequest.md#openSchoolUi/streams/enrollmentRequest/approve)
+- [✅ Принять](../../openSchoolUi/streams/enrollmentRequested.md#openSchoolUi/streams/enrollmentRequested/approve)

@@ -1,0 +1,61 @@
+import { GetStreamUcDef, StudentEvents } from '@u7-scl/domain/stream/contract';
+import { NotificationDef } from 'dmg-ui';
+import * as v from 'valibot';
+import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
+import {
+  ENROLLMENT_REQUEST_EXAMPLE,
+  LONG_DECLINE_REASON,
+  MARKDOWN_DECLINE_REASON,
+} from '../shared/enrollment-request-data';
+import { StreamTitle } from '../shared/inactivity-data';
+
+/**
+ * Студент узнаёт, что ментор отклонил его заявку, и видит причину. Причина —
+ * ввод человека, берётся из события как есть (до 500 символов). Ссылка ведёт
+ * на экран записи: заявку можно подать снова.
+ */
+export const EnrollmentDeclinedNotificationDef = NotificationDef.define({
+  name: 'enrollmentDeclined',
+  label: 'Заявка отклонена',
+  description:
+    'Студенту сообщают, что ментор отклонил его заявку в идущий поток: название потока и причина; ссылка на экран записи, где можно подать заявку снова.',
+  event: StudentEvents.requestDeclined,
+  recipients: { from: 'payload', fields: ['userId'] },
+  reads: [GetStreamUcDef],
+  data: v.object({
+    streamTitle: StreamTitle,
+    reason: v.pipe(
+      v.string(),
+      v.description('Причина отказа, как её ввёл ментор'),
+    ),
+  }),
+  links: () => [StreamEnrollScreenDef],
+  examples: {
+    declined: {
+      label: 'Заявка отклонена',
+      description: 'Ментор отклонил заявку и назвал причину.',
+      data: {
+        streamTitle: ENROLLMENT_REQUEST_EXAMPLE.streamTitle,
+        reason: ENROLLMENT_REQUEST_EXAMPLE.reason,
+      },
+    },
+    long: {
+      label: 'Длинная причина',
+      description:
+        'Причина предельной длины (500 символов) — проверка лимитов сообщения мессенджера.',
+      data: {
+        streamTitle: ENROLLMENT_REQUEST_EXAMPLE.streamTitle,
+        reason: LONG_DECLINE_REASON,
+      },
+    },
+    markdown: {
+      label: 'Спецсимволы MarkdownV2',
+      description:
+        'Причина со спецсимволами MarkdownV2 — проверка экранирования.',
+      data: {
+        streamTitle: ENROLLMENT_REQUEST_EXAMPLE.streamTitle,
+        reason: MARKDOWN_DECLINE_REASON,
+      },
+    },
+  },
+});

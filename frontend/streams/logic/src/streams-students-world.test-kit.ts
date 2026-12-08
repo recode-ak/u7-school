@@ -200,7 +200,7 @@ export class StudentsWorld extends StreamsWorld {
             ]
           : [],
       );
-      return ok(named);
+      return ok([...named, ...this.requestProfiles(userIds)]);
     });
     kit.ucs.answer(GetStudentProgressUcDef, (call) => {
       const { studentId } = call.input as { studentId: string };
