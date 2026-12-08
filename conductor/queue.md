@@ -36,7 +36,7 @@
 17. ~~`dmg-core`: генерация документации из графа и перенос документации u7-school~~ — трек `docs-from-graph_20261207` выполнен 2026-12-08 в ветке `docs-from-graph` ([итог](./archive/docs-from-graph_20261207/)); `dmg-core` `v0.15.0` (D-121), `dmg-ui` `v0.22.0` (D-UI-155); выкачен в `0.14.1`
 18. Состояние из графа — для агента-разработчика (`dmg-core`, `dmg-ui`): пути к коду, сжатие, каталоги на модуль — Нурболат (herald, 2026-12-08): «делаем»; [заготовка](../roadmap/state-for-agents.md)
 19. Запросы к графу (`dmg-core`: `show`, `impact`, `who-calls`) — Нурболат (herald, 2026-12-08): «делаем»; после п. 18; [заготовка](../roadmap/graph-queries.md)
-20. ~~Зачисление в идущий поток и возврат студента (D-DEBT-4, с ним D-DEBT-12, D-DEBT-7)~~ — трек `stream-late-enrollment_20261208` создан 2026-12-08 в ветке `stream-late-enrollment` ([plan](./tracks/stream-late-enrollment_20261208/plan.md)); вне порядка, параллельно с п. 18
+20. ~~Зачисление в идущий поток и возврат студента (D-DEBT-4, с ним D-DEBT-12, D-DEBT-7)~~ — трек `stream-late-enrollment_20261208` завершён 2026-12-08 в ветке `stream-late-enrollment` ([архив](./archive/stream-late-enrollment_20261208/)); вне порядка, параллельно с п. 18
 21. Аудит тестов u7-school (T-DEBT-15, с ним T-DEBT-12, 24–26) и попутная чистка C-DEBT-60, C-DEBT-62 — там же; [заготовка](../roadmap/test-audit.md)
 22. `dmg-cli` — ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42, этап 4) — там же; [заготовка](../roadmap/dmg-cli.md)
 23. `dmg-core`: чувствительное в хранилище повторов и логах (DEBT-8, DEBT-3, часть DEBT-UI-31) — там же; [заготовка](../roadmap/sensitive-replay-logs.md)

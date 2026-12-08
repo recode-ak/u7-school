@@ -52,8 +52,3 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
-
----
-
-- [x] **Track: Зачисление в идущий поток (заявка с одобрением ментора) и возврат выбывшего студента ментором (D-DEBT-4, с ним D-DEBT-7, D-DEBT-12) — п. 20 очереди, ветка `stream-late-enrollment`**
-*Link: [./tracks/stream-late-enrollment_20261208/](./tracks/stream-late-enrollment_20261208/)*
