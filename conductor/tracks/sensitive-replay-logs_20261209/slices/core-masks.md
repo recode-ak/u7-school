@@ -324,3 +324,16 @@ API (имена и сигнатуры):
 - **Шаг 30:** после правки `core-errors.ts` автор добавляет в `core-errors.test.ts` строку `make({ requestId, reason: 'executed' })` (проверка типа).
 - **`FieldDiff`, меняется только скрытая часть элемента** (после маски `from` и `to` совпали, сырые значения разные): запись остаётся, вид — `{ path, redacted: true }` (изменение было, но в скрытой части). Автор закрепляет тестом в `field-diff.test.ts`.
 - **Шаг 21:** вход не-объект в записи лога операций — существующее поведение `RecordMask`, вне среза.
+
+## Green (автор пакета, general-purpose Opus) — 2026-12-09
+
+Код по брифу; red-тесты зелёные. Эскалация: `DebtChecker` проверяет настоящий `debt.md` в `bun test` (`src/arch/debt-checker.test.ts` «в пакете нарушений нет») — признак DEBT-3 исчез, `check` красный. Решение оркестратора: DEBT-3 удалён в Ф1 (знание о нейтральных текстах — в решение `D-NN` Ф2). Отклонения автора: red-тест `field-diff` «меняется помеченный элемент» переписан под решение «только скрытая часть → `redacted: true`»; `private constructor()` у `IssueText`; `field-diff.ts` импортирует `unwrapped`/`Node` из `schema-nodes`. Гейт оркестратора: `check` 3289 pass, `e2e` ok.
+
+## Ревью (`dmg-reviewer` Opus) и аудит (`dmg-security-auditor` Sonnet)
+
+`error` — нет. Решения оркестратора:
+- TST-08 (4 warn, 3 info): дубли тестов `IssueText` в `use-case-from-def` и цикле меток, `field-diff` (массив без меток, созданный с `variant`), `module-from-def` (`\n`, две строки `ConsoleLogger`), цикл `v.is` в `core-errors` — удалить; «дискриминатор отсутствует» — в `sensitive-mask.test.ts`; правило «одна строка» — в `console-logger.test.ts`.
+- CODE-04: JSDoc `conflict()`, `issues()` — сократить.
+- Аудит warn: хвостовая схема `pipe` не видна `SchemaMark.contains` (`schema-nodes.ts` смотрит `pipe[0]`) → повтор сохранит секрет — исправить fail-closed для `contains`, тест.
+- Принято без правок: счёт элементов массива VO с помеченными полями виден в `changes` (`F.sensitive` во внутреннем логе допустим, ФР-1); ключи `record`/`strict_object` в `path` (вход клиента); импорт `schema-nodes` в `field-diff.ts`; коллизия маркера; вход с `F.secret` в хранилище повторов — D-DEBT-11 u7-school (за рамками).
+- Навигация ревьюера: самопроверка `debt.md` (`debt-checker.test.ts`) не видна в оглавлении пакета — хвост в Ф2 (`documentarian`).

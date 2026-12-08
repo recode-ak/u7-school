@@ -29,8 +29,8 @@
     - [x] `FieldDiff`: поэлементная маска массива с `variant` (через `SensitiveMask`)
     - [x] судьба тестов (`module-from-def.test.ts` — тексты лога повтора, `core-errors.test.ts`, `replay-store.test.ts`, `error-text.test.ts`, `record-mask.test.ts`, `field-diff.test.ts`); документы с `covers:` (`bun run docs:impact`)
 - [x] Task: Red — `dmg-test-designer`: ответ с `F.secret` не хранится, повтор → `REQUEST_CONFLICT` с новой причиной, UC второй раз не исполняется; ответ с `F.sensitive` повторяется как раньше; `requestId` с `\n` не создаёт лишней строки лога; сбой записи итога — `error` (ERR-07); значение невалидного поля `F.secret` и `F.sensitive` не в payload `INPUT_VALIDATION`/`OUTPUT_VALIDATION`, логе, `ErrorText`, у поля без метки текст прежний, вложенные объект и массив, пустой путь; `FieldDiff` скрывает только помеченный элемент массива. Запустить и убедиться, что падают
-- [ ] Task: Green — автор пакета (Opus): `command-replay.ts`, `core-errors.ts`, `replay-store.ts` (док порта), `use-case-from-def.ts`, класс формата текста, `field-diff.ts`. `bun run check`, `bun run e2e`
-- [ ] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что хранится в повторе, что уходит в лог и ошибки; правки
+- [x] Task: Green — автор пакета (Opus): `command-replay.ts`, `core-errors.ts`, `replay-store.ts` (док порта), `use-case-from-def.ts`, класс формата текста, `field-diff.ts`. `bun run check`, `bun run e2e` — dmg-core `dabd26d`
+- [x] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что хранится в повторе, что уходит в лог и ошибки; правки — dmg-core `dabd26d`
 - [ ] Task: Conductor - User Manual Verification 'dmg-core: повторы, лог, тексты валидации' (Protocol in workflow.md)
 
 **Приёмка Ф1:**
@@ -45,6 +45,7 @@
     - [ ] API: `F.service(schema)`, ключ метки, `MarkKey`, отдельный `SchemaMark('service')`; метка не маскирует
     - [ ] показ всех трёх меток (`service`, `sensitive`, `secret`): подраздел служебных полей и признак чувствительного/секретного в таблице свойств состояния (`src/graph/docs`: `schema-text.ts`, `props-text.ts`, `state-docs.ts`), признак поля в графе; `view()` не меняется
     - [ ] номера решений по `process/numbering.md` (принцип открытых данных — уточняет D-86, D-116, D-117; `F.service`)
+    - [ ] из Ф1: DEBT-3 уже удалён (решение о нейтральных текстах — в `D-NN`); новый долг — `SensitiveMask.apply` и обход `FieldDiff` не видят метку в хвостовой схеме `pipe` (только `contains` исправлен, аудит Ф1); навигация — самопроверка `debt.md` (`src/arch/debt-checker.test.ts`) не видна в оглавлении
     - [ ] документы: гайд полей (два уровня), `state.md` (критерий и правило служебного поля), `reference/oplog.md` (строка про повторы), описания причин `REQUEST_CONFLICT` (`transport`, `errors-result`, `uc-path`), `llms.txt`; DEBT-8 и DEBT-3 — удалить с пересмотром критерия; D-DEBT-11 u7-school — упоминание
 - [ ] Task: Red — `dmg-test-designer`: `F.service` не меняет разбор и тип; `SensitiveMask` и маска лога поле не трогают; служебное, чувствительное и секретное поля видны в `docs/state` (снимок) и в графе. Запустить и убедиться, что падают
 - [ ] Task: Green — автор пакета (Opus): `fields.ts`, `schema-nodes.ts`, `src/graph/docs/*`, экспорт в `src/index.ts`. `bun run check`
