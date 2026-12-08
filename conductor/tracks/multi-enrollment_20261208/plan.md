@@ -32,7 +32,7 @@
 - у каждого удалённого теста есть строка «что защищал → где покрыто» в `summary.md`;
 - `bun run check` зелёный.
 
-## Фаза 2: запись по потоку, удаление «единственной записи»
+## Фаза 2: запись по потоку, удаление «единственной записи» [checkpoint: d2f4ebb]
 
 - [x] Task: Бриф среза — `dmg-tech-lead` (`slices/entry.md`) `7684d10`
     - [x] «было → стало» для `stream-card` и `stream-enroll` (по отчёту `dmg-ux`: поля, `reads`, примеры, вид)
@@ -41,7 +41,7 @@
 - [x] Task: Red — `dmg-test-designer`: карточка — «Записаться» видна при живой записи в другом потоке, запись зрителя из этого потока; экран записи — без отказа; `set-next-preference`, `get-stream-step`, `get-stream-lesson-steps` с двумя живыми записями; проверка ФР-4 (тест на тестовом UC с «единственной записью» падает). Запустить и убедиться, что падают `4903a7b`
 - [x] Task: Green — `dmg-ui-author` (экраны, манифесты, вид, снимки `stream-card` и `stream-enroll`) и `dmg-api-author` (удаление `getActiveStudent`, `getStudentByUser`, `canReadActive`, `ALREADY_STUDYING`; e2e бота; проверка ФР-4). `bun run graph`, `bun run docs:gen`, `bun run check` `4903a7b`
 - [x] Task: Ревью — `dmg-reviewer`; правки `2f1e40a`
-- [ ] Task: Conductor - User Manual Verification 'Запись по потоку, удаление единственной записи' (Protocol in workflow.md) — тестовый мир: персона с живой записью в потоке A открывает карточку и запись потока B
+- [x] Task: Conductor - User Manual Verification 'Запись по потоку, удаление единственной записи' (Protocol in workflow.md) — тестовый мир: персона с живой записью в потоке A открывает карточку и запись потока B `d2f4ebb`
 
 **Приёмка Ф2:**
 - `bunx dmg-core who-calls getActiveStudent` и `getStudentByUser` — узел не найден;
