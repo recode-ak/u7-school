@@ -70,7 +70,7 @@
 ## Завершение трека
 
 - [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow `403e05b`
-- [ ] Task: Хвосты приёмки → `summary-tails.md`; заготовку `roadmap/multi-enrollment.md` удалить
+- [x] Task: Хвосты приёмки → `summary-tails.md`; заготовку `roadmap/multi-enrollment.md` удалить `18ff951`
 - [ ] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 20а — вычеркнуть; тропинки по workflow
 - [ ] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md)
 
