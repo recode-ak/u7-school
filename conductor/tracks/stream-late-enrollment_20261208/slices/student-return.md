@@ -287,3 +287,27 @@ Spec: ФР-4, ФР-5, ФР-7 (последствия), критерий 4, «З�
 ### Бриф — `dmg-tech-lead` (Sonnet, high)
 
 Черновик принят целиком; открытый вопрос (кампания отзывов) — О-1 (Нурболат: B), остальное — О-2, О-3.
+
+### Red — `dmg-test-designer` (Sonnet)
+
+~50 red по 11 файлам (Ar 27, правила 4, Policy 9, `isRunning` 4, `roster` 3, Job 1, сборка 1, перечни 2; DCS и UC — файлы не грузились без модулей). Удалений нет. Динамические импорты в Job и сборке — только ради red, в Green заменены статическими.
+
+### Green домена — `dmg-domain-author` (Opus)
+
+Решения 1–11 сделаны; `platform/domain` check 2019 pass / 0 fail. Отклонения (приняты оркестратором): DCS — `stream.hasStep(current)` вместо `stepPlace(...) !== undefined`; label правила `streamRunning` — «Поток идёт», текст о возврате — у `RETURN_CLOSED`; исправлены данные red-теста `roster` «вернувшийся не тянет медиану» (арифметическая ошибка: сосед 2 ч → 50 ч), тест отличает `idleSince` от `lastActivityAt`. Находка: `docs:impact` в u7-school нет (только в репо пакетов) — документы искались вручную; затронут только `stream.md` §2.
+
+### Green backend — `dmg-api-author` (Opus)
+
+`ReinstateStudentUc` по образцу `ApproveEnrollmentRequestUc` (`gen uc --adopt` отказал — Def уже был, файл руками), карта UC. Тест сборки: ARC-04 снят — основание `studying` проверяется через публичный UC `getGroupInvite`. `docs:gen` — 6 файлов `docs/state`. `check` — 6704 pass / 0 fail. Коммит `ea7206613`.
+
+### Живые записи — `dmg-data-keeper` (Sonnet; сервер, только чтение, разрешение Нурболата в терминале)
+
+Формат state не меняется, миграция и отдельный бэкап не нужны (бэкап — перед выкаткой трека ради Ф3). 104 записи: `abandoned` 65 (`inactivity` 53, `by_mentor` 11, `voluntary` 1; без `abandonDetails` 0); в `completed`-потоках 64, в `active` — 1 (возвращаема). У возвращаемой: `notices` непусты, открытого занятия, `steps: []`, `activeSince`, живой записи в другом потоке, шага вне снимка, шагов «позади» — 0; **кампания отзывов по паре есть** (О-1 — реальный случай). О-2: 0 случаев — долг не заводится.
+
+### Безопасность — `dmg-security-auditor` (Sonnet)
+
+0 error, 0 major. Подтверждены принятые риски: гонка возврат ↔ `completeStream` (как approve в Ф3), гонка с записью в другой поток (до п. 20а), утечка «`studentId` есть в потоке» (load → Policy, как `markAbandoned`), возврат без согласия студента (ФР-4). Minor: (1) тест сборки не проверяет след в oplog — **взято**; (2) нет теста параллельного возврата, (3) нет теста `callers` (system, `readOnly`) — не взяты: механизмы `dmg-core` (`VersionedRepository`, допуск по `callers`), общие для всех мутаций.
+
+### Ревью — `dmg-reviewer` (Sonnet)
+
+0 error, 0 major, 7 minor, 1 question. Minor TST-08/TST-05/CODE-04 — все взяты в круг правок: дубли DCS-теста с Ar, `it.each` статусов и причин ухода в UC-тесте, дубль `roster` «без activeSince», слияние двух тестов вернувшегося в `roster`, строгая проверка `notices` (`toEqual([])`), ссылки на нумерацию брифа в шапках тестов. Question (порядок Policy → `fetch` не закреплён тестом UC) — не взят: порядок задаёт базовый класс UC `dmg-core`, закреплён его тестами (D-58).
