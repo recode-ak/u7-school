@@ -252,3 +252,25 @@
 ## Отчёт `dmg-api-author` (Green прикладного слоя, 2026-12-09)
 
 Статус: готово. `accept-group-leave` — `findByUser` → потоки записей → `liveIn(resolve.schoolId)`, `noteLeftGroup` на каждой записи; `approve`/`reinstate` — `fetch` удалён; `startSession`/`returnSession` — `fetch` прочих записей, `SessionSwitchDcs`, `register(changed)` до целевой (D-15); строки `ALREADY_STUDYING` в трёх фронтовых `test.each` удалены. Гейт оркестратора: `agent-gate` зелёный, `bun run check` — 7083 pass / 0 fail, `grep notStudyingElsewhere|liveRecord` пуст. Остаток `ALREADY_STUDYING` во фронте (`stream-enroll.scode.test.ts` ~266, 453–471) — Ф2.
+
+## Отчёт `dmg-reviewer` (ревью `0ef6200..50354b3`, 2026-12-09)
+
+Ошибок (error) нет: инварианты ФР-8, ФР-3 и правило записи верны. Проверены ID: DOM-01, 04, 06, 07, 09, 14, 16, 19, 20; ERR-02; API-01, 02, 07; MAN-04; CODE-04; TST-01, 03, 05, 08, 09; D-15, D-45. Дублей вне границ нет.
+
+| ID | файл:строка | суть | severity |
+|---|---|---|---|
+| TST-09 | `student.errors.test.ts:28` | `it` «код, conflict, текст» — тавтология | warning |
+| TST-08 | `school-student.dqs.test.ts:96-120` | перебор статусов повторяет `isInProgress` | warning |
+| TST-08 | `enroll-student.uc.test.ts:358` | `STUDYING_THIS_STREAM` на UC — дубль R1 и теста порядка | warning |
+| TST-08 | `start-session.uc.test.ts:119-137` | B5 проверяет payload и `closedBy` — ответственность Ar (R3) | note |
+| TST-08 | `session-switch.dcs.test.ts:65,88,114` | (a), (b) повторяют Ar; (d) два статуса — одна ветка | note |
+| CODE-04 | `school-student.dqs.ts:6-11` | JSDoc «единственное место» не соответствует коду | note |
+| CODE-04 | `start-session.uc.ts:41`, `return-session.uc.ts:41` | «чужое чтение» — неточно | note |
+| — | `session-switch.dcs.ts:6-21` | сложные типы отказов в файле DCS, не в `*.types.ts` | note |
+| DOM-09 | `student.ar.ts:968-986` | `endSessionOnSwitch` повторяет `endSession`, недостижимая ветка | note |
+| DOM-20 | `student.types.ts:44`, `student.events.ts:202` | описания не упоминают возврат занятия | note |
+| — | `session-switch.dcs.ts:74` | при нескольких открытых закрываются все, `closedElsewhere` — последнее; не записано | note |
+| — | `accept-group-leave.uc.ts:48-53` | вопрос: повтор сигнала при `VERSION_CONFLICT` на второй записи | note |
+| — | `approve…test.ts:138`, `reinstate…test.ts:150` | пропала запятая в названии | note |
+
+**Решение оркестратора:** все пункты, кроме вопроса о повторе сигнала, — автору на правку (`dmg-domain-author`). Вопрос о повторе снят: сигнал сообщества после сбоя UC не повторяется (`dmg-ui`, `community-signals.ts:47` — ключ принимается до исполнения), второго сообщения ментору не будет.
