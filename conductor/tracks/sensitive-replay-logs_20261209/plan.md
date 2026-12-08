@@ -115,7 +115,7 @@
 
 ## Завершение трека
 
-- [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow
+- [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow — 7117 pass / 0 fail (база 7085)
 - [ ] Task: Хвосты приёмки → `summary-tails.md`; `roadmap/sensitive-replay-logs.md` удалить
 - [ ] Task: `summary.md` (с решениями без ответа из spec), `tracks.md` `[x]`, `queue.md` п. 23 — вычеркнуть; тропинки по workflow
 - [ ] Task: Слияние ветки в `main` и выкатка — по решению Нурболата
