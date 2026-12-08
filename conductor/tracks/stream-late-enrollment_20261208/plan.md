@@ -79,11 +79,12 @@
 
 ## Фаза 4: возврат выбывшего — домен и backend
 
-- [ ] Task: Бриф — `dmg-tech-lead` (high), со сверкой «Вход от п. 20а»: переход `abandoned → active` (условия — поток идёт, нет живой записи в другом потоке), UC возврата с `mentorOrAdmin`, событие «студент возвращён», снятие `abandonDetails`, сброс `notices`, «активен с» и `inactiveDays`, закрытое занятие не возобновляется
+- [x] Task: Бриф — `dmg-tech-lead` (Sonnet, high) ([бриф](./slices/student-return.md); `reinstate`/`reinstateStudent`/`reinstated`, правило `streamRunning` («поток идёт» = `active`), DCS `StudentReinstatementDcs` — текущий шаг вне снимка, `idleSince` для `inactiveDays` и `roster`, занятие до `activeSince` не возвращается), со сверкой «Вход от п. 20а»: переход `abandoned → active` (условия — поток идёт, нет живой записи в другом потоке), UC возврата с `mentorOrAdmin`, событие «студент возвращён», снятие `abandonDetails`, сброс `notices`, «активен с» и `inactiveDays`, закрытое занятие не возобновляется
 - [ ] Task: Red — `dmg-test-designer`: критерий 4 spec, sweep не снимает вернувшегося; запустить — падают
 - [ ] Task: Green — `dmg-domain-author` (Opus); `dmg-api-author` — backend; гейт, `bun run check`
 - [ ] Task: Живые записи — `dmg-data-keeper`; безопасность — `dmg-security-auditor` (допуск возврата)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
+- [ ] Task: Кампания отзывов вернувшегося (`peer-review`, решение Нурболата `q_r6wbywv6g5`: B) — дополнение брифа `dmg-tech-lead`, Red, Green, ревью: вернувшийся и завершивший поток получает окно отзывов «завершил» (сейчас `ReviewCampaignRules.unique` — одна кампания на пару поток+студент)
 - [ ] Task: Conductor - User Manual Verification 'Возврат выбывшего — домен и backend' (Protocol in workflow.md)
 
 **Приёмка Ф4:** возврат `abandoned → active` с прежними шагами и текущим шагом; бездействие от возврата (тест `inactiveDays` и sweep); отказы — поток не идёт, есть живая запись в другом потоке, не ментор и не админ; закрытое занятие не возобновляется; `bun run check` зелёный. Закрывает критерий 4.
