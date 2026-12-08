@@ -27,7 +27,7 @@ const SensitiveAnswerVo = v.object({
   ),
 });
 
-/** Ответ на вопрос без флага: значение открыто; ключа `sensitive` нет. */
+/** Ответ на вопрос без флага: значение открыто; ключа `sensitive` нет или `false`. */
 const OpenAnswerVo = v.object({
   questionCode: F.string('Код вопроса'),
   answerCode: F.string('Код ответа'),

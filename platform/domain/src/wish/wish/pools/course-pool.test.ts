@@ -32,8 +32,8 @@ describe('findCoursePool', () => {
 
   // Механизм пометки без разметки (D-OS-16); снять, когда первый вопрос пометят.
   test('ни один вопрос в course.json не помечен sensitive', () => {
-    const questions = Object.values(coursePools).flatMap((pool) =>
-      Object.values(pool.questions),
+    const questions = Object.values(coursePools).flatMap(
+      (pool) => pool.questions,
     );
 
     expect(questions.length).toBeGreaterThan(0);

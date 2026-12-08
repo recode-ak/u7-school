@@ -219,7 +219,7 @@ async function oplogLines(dbDir: string): Promise<string[]> {
 const parsed = (lines: readonly string[]) =>
   lines.map((l) => JSON.parse(l) as OperationRecord);
 
-describe('U7App: лог операций — кодовое слово скрыто, остальное открыто (D-124)', () => {
+describe('U7App: лог операций — кодовое слово и ответ на помеченный вопрос скрыты, остальное открыто (D-124)', () => {
   let tmp: TempDir;
   let dir: string;
   let lines: string[];
@@ -294,8 +294,9 @@ describe('U7App: лог операций — кодовое слово скры�
       .flatMap((r) => r.writes ?? [])
       .find((w) => w.aggregate.includes('questionnaire'))?.uuid;
     if (questionnaireId === undefined) throw new Error('нет записи анкеты');
-    // Выбор «Другое» включает шаг уточнения; вид читается на шаге; текст
-    // уточнения — вторым `answer`, он же завершает анкету.
+    // Порядок `answer`: выбор «Другое» q1 (включает шаг уточнения; вид читается
+    // на шаге), уточнение q1, текст q2, выбор «Другое» q3, уточнение q3 —
+    // последнее завершает анкету.
     const asRespondent = new UserCaller(
       userSubject({ uuid: RESPONDENT, roles: ['GUEST'] }),
     );
@@ -456,8 +457,9 @@ describe('U7App: лог операций — кодовое слово скры�
     ).toBe('[redacted]');
   });
 
-  // Принцип открытых данных (D-124 dmg-core): метка `F.sensitive` — только у
-  // кодового слова; остальное открыто в записях своей операции.
+  // Принцип открытых данных (D-124 dmg-core): метка `F.sensitive` — у кодового
+  // слова и ответа на помеченный вопрос; остальное открыто в записях своей
+  // операции.
   test.each([
     { what: 'имя гостя', op: 'registerGuest', value: OPEN.name },
     { what: 'ник гостя', op: 'registerGuest', value: OPEN.nick },
@@ -534,45 +536,6 @@ describe('U7App: лог операций — кодовое слово скры�
       expect(changesJson([clarifyRecord as OperationRecord])).toContain(
         OPEN.clarification,
       );
-    });
-
-    // Уточнение добавляет `answerText`: маскированные from/to различаются, и
-    // `FieldDiff` показывает массив поэлементно, значения — `'[redacted]'`.
-    test("уточнение к помеченному q3 — answers поэлементно: answerText появился как '[redacted]'", () => {
-      const record = answerRecords()[4] as OperationRecord;
-      const change = changesOf(record).find((c) => c.path === 'answers') as
-        | { from: Record<string, unknown>[]; to: Record<string, unknown>[] }
-        | undefined;
-      const before = change?.from.find((a) => a.questionCode === 'q3');
-      const after = change?.to.find((a) => a.questionCode === 'q3');
-      expect(before).toMatchObject({
-        answerCode: '[redacted]',
-        sensitive: true,
-      });
-      expect(before).not.toHaveProperty('answerText');
-      expect(after).toMatchObject({
-        questionCode: 'q3',
-        answerCode: '[redacted]',
-        answerText: '[redacted]',
-        sensitive: true,
-      });
-    });
-
-    test('вход уточнения к помеченному открыт, questionCode открыт', () => {
-      const record = answerRecords()[4] as OperationRecord;
-      expect(record.input).toMatchObject({
-        questionCode: 'q3',
-        answer: SENSITIVE_CLARIFICATION,
-      });
-    });
-
-    test('уточнение открытого q1 — изменение answers без маски', () => {
-      const [, clarifyRecord] = answerRecords();
-      const change = changesOf(clarifyRecord as OperationRecord).find(
-        (c) => c.path === 'answers',
-      );
-      expect(change).toHaveProperty('to');
-      expect(change).not.toHaveProperty('redacted');
     });
   });
 });

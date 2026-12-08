@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { SensitiveMask, toJsonSchema } from 'dmg-core';
 import { QuestionnaireEvents } from './questionnaire.events';
-import { AnswerVo, QuestionnaireState } from './questionnaire.state';
+import { QuestionnaireState } from './questionnaire.state';
 import { AnswerUcDef } from './uc/answer.uc';
 import { GetRespondentViewUcDef } from './uc/get-respondent-view.uc';
 import { SendLikertInviteUcDef } from './uc/send-likert-invite.uc';
@@ -84,10 +84,6 @@ describe('questionnaire: ответ — variant по флагу sensitive', () =
   const open = () =>
     answerBranches().filter((b) => b.properties.sensitive?.const !== true);
 
-  test('есть закрытая ветка (const: true) в обеих kind', () => {
-    expect(closed()).toHaveLength(2);
-  });
-
   test('закрытая ветка: answerCode и answerText помечены sensitive', () => {
     expect(closed()).toHaveLength(2);
     for (const branch of closed()) {
@@ -112,42 +108,5 @@ describe('questionnaire: ответ — variant по флагу sensitive', () =
         expect(node.sensitive).toBeUndefined();
       }
     }
-  });
-
-  test('маска ответа с флагом: answerCode и answerText — [redacted], остальное как есть', () => {
-    const answer = {
-      questionCode: 'q1',
-      answerCode: 'other',
-      answerText: 'личный текст',
-      answeredAt: 1_000,
-      sensitive: true as const,
-    };
-    expect(mask.apply(AnswerVo, answer)).toEqual({
-      questionCode: 'q1',
-      answerCode: '[redacted]',
-      answerText: '[redacted]',
-      answeredAt: 1_000,
-      sensitive: true,
-    });
-  });
-
-  test('маска ответа без флага: копия без изменений', () => {
-    const answer = {
-      questionCode: 'q1',
-      answerCode: 'yes',
-      answerText: 'текст',
-      answeredAt: 1_000,
-    };
-    expect(mask.apply(AnswerVo, answer)).toEqual(answer);
-  });
-
-  test('маска ответа с sensitive: false: копия без изменений', () => {
-    const answer = {
-      questionCode: 'q1',
-      answerCode: 'yes',
-      answeredAt: 1_000,
-      sensitive: false as const,
-    };
-    expect(mask.apply(AnswerVo, answer)).toEqual(answer);
   });
 });

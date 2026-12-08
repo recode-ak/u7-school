@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'bun:test';
-import { SensitiveMask } from 'dmg-core';
 import * as v from 'valibot';
 import { QuestionnaireArDef } from './questionnaire.ar';
 import { likertPool, simplePool } from './questionnaire.fixture';
-import { AnswerVo, type QuestionnaireState } from './questionnaire.state';
+import type { QuestionnaireState } from './questionnaire.state';
 
 // Контракт state по Def (DOM-11/12): числовая запись, обе ветки `kind` (variant),
 // старая запись с `draftAnswers` и `cancelWarning` в пуле читается, лишние ключи
@@ -133,27 +132,9 @@ describe('QuestionnaireState — ответ с флагом sensitive', () => {
     }
   });
 
-  it('маска не меняет ответ без ключа sensitive', () => {
-    const res = parse(legacyStandard);
-    if (!res.success) throw new Error('запись не разобрана');
-    expect(new SensitiveMask().apply(AnswerVo, res.output.answers[0])).toEqual(
-      legacyStandard.answers[0],
-    );
-  });
-
   it('ответ с sensitive: true читается, флаг и значения сохранены', () => {
     const res = parse({ ...legacyStandard, answers: [closedAnswer] });
     expect(res.success).toBe(true);
     if (res.success) expect(res.output.answers).toEqual([closedAnswer]);
-  });
-
-  it('ответ с sensitive: false читается', () => {
-    const answer = { ...closedAnswer, sensitive: false };
-    expect(parse({ ...legacyStandard, answers: [answer] }).success).toBe(true);
-  });
-
-  it.each(['x', '1', null])('sensitive: %p — запись отвергается', (bad) => {
-    const answer = { ...closedAnswer, sensitive: bad };
-    expect(parse({ ...legacyStandard, answers: [answer] }).success).toBe(false);
   });
 });

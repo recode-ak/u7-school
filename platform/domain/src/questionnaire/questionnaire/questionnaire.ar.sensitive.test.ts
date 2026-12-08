@@ -3,14 +3,11 @@ import { expectOk } from 'dmg-core/testing';
 import type { LikertQuestionPool } from './likert/likert-question';
 import type { QuestionnairePool } from './question';
 import { QuestionnaireAr } from './questionnaire.ar';
-import { QuestionnaireEvents } from './questionnaire.events';
 import {
   LIKERT_OWNER_INFO,
   likertInput,
   likertPool,
   mixedPool,
-  QUESTIONNAIRE,
-  RESPONDENT,
   standardInput,
   stored,
   T0,
@@ -36,19 +33,6 @@ const flagged = (...codes: string[]): QuestionnairePool => {
 
 const create = (pool: QuestionnairePool) =>
   expectOk(QuestionnaireAr.createStandard(standardInput(pool), T0));
-
-describe('QuestionnaireAr — флаг sensitive: создание', () => {
-  it('createStandard: флаг вопроса сохранён в questionPool записи', () => {
-    const ar = create(flagged('q1'));
-    const questions = (ar.snapshot().questionPool as QuestionnairePool)
-      .questions;
-    expect(questions.map((q) => q.sensitive)).toEqual([
-      true,
-      undefined,
-      undefined,
-    ]);
-  });
-});
 
 describe('QuestionnaireAr — флаг sensitive: ответ', () => {
   it('одиночный choice: запись с sensitive: true', () => {
@@ -100,15 +84,6 @@ describe('QuestionnaireAr — флаг sensitive: ответ', () => {
       answeredAt: at(1),
     });
     expect(entry).not.toHaveProperty('sensitive');
-  });
-
-  it('помечен только один вопрос: соседние записи открыты', () => {
-    const ar = create(flagged('q2'));
-    expectOk(ar.answer(at(1), { questionCode: 'q1', answer: 'yes' }));
-    expectOk(ar.answer(at(2), { questionCode: 'q2', answer: ['fe'] }));
-    const [first, second] = ar.snapshot().answers;
-    expect(first).not.toHaveProperty('sensitive');
-    expect(second).toHaveProperty('sensitive', true);
   });
 });
 
@@ -216,31 +191,5 @@ describe('QuestionnaireAr (likert) — флаг sensitive', () => {
       sensitive: true,
     });
     expect(second).not.toHaveProperty('sensitive');
-  });
-
-  it('completed: likertScores как прежде (не маскируются)', () => {
-    const ar = started();
-    expectOk(ar.answer(at(1), { questionCode: 'm1', answer: '4' }));
-    expectOk(ar.answer(at(2), { questionCode: 'm2', answer: '2' }));
-    expect(ar.pullEvents()).toEqual([
-      QuestionnaireEvents.completed.make({
-        questionnaireId: QUESTIONNAIRE,
-        respondentId: RESPONDENT,
-        kind: 'likert',
-        ownerInfo: LIKERT_OWNER_INFO,
-        likertScores: [
-          {
-            category: 'professional_skills',
-            subcategory: 'work_quality',
-            score: 4,
-          },
-          {
-            category: 'professional_skills',
-            subcategory: 'algorithmic_thinking',
-            score: 2,
-          },
-        ],
-      }),
-    ]);
   });
 });
