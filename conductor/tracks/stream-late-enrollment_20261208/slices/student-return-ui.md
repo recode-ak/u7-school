@@ -213,4 +213,8 @@ Red по файлам: `get-stream.flags.uc.test.ts` 10 из 35 (`canReinstate`:
 
 ### Безопасность — `dmg-security-auditor` (Sonnet)
 
+0 error, 0 major. Подмена `streamId`/`studentId` закрыта в UC (`belongsToStream` → `NOT_FOUND`, Policy `mentorOrAdmin` по загруженному потоку); уведомление отдаёт только название потока и счётчики, получатель — `userId` записи из payload; `visible: true` допуск не меняет. Minor: отказ `getStream` при загрузке уведомления (поток удалён) — уведомление теряется без повтора; как у `enrollmentApproved`, без правки.
+
 ### Ревью — `dmg-reviewer` (Sonnet)
+
+0 error, 0 major; 6 minor и вопрос. Взяты (e1ffdb6): TST-08 — три теста «нет кнопки при `canReinstate: false`» сведены в один (D-72 в названии), view-тест — только числа из данных и «без прогресса нет фразы» (полный текст — снимки), ncode-тест — два table-теста; CODE-04 — JSDoc экрана и test-kit; `done`/`caught` — общий член `shownCard`. Не взяты (оркестратор): точка в `confirm.description` — текст по брифу; «Ментор вернул тебя» при возврате админом — как «Ментор снял тебя» (`ux.md` § 9); дубль `count` в `student-reinstated.notification.ts` и `stream-students.screen.ts` — в Ф7. Дубль вне границ — нет. Оркестратор: `bun run check` — 6951 pass / 0 fail, 372 снимка; `docs:gen` без diff.
