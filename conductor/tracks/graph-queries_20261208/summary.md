@@ -38,3 +38,6 @@
 | Ф2 green | `general-purpose` | Opus | 30 вызовов, ≈137k, 10 мин; 3234 pass; 1 правка теста (порог Ф1), 1 круг по biome (`AppFile` — экземпляр) |
 | Ф2 ревью | `dmg-reviewer` | Sonnet, high | 17 вызовов, ≈94k, 2 мин; 0 error, 1 major (порядок Р-5 без теста), 6 minor, 2 question |
 | Ф2 правки | `general-purpose` | Opus | 4 вызова, ≈10k, 1 мин; 3232 pass; `dmg-core` `f8d4576` |
+| Ф3 документы | `general-purpose` в роли `documentarian` | Sonnet | 40 вызовов, ≈136k, 4,5 мин; `docs:covers --strict` 11 warn → 0; D-123, лист `reference/graph-query.md` |
+| Ф3 сверка | `documentarian` (вместо `dmg-reviewer`: diff — документы) | Sonnet | 19 вызовов, ≈81k, 1,5 мин; 0 error/major, 7 minor — 6 поправил оркестратор, 1 отклонён |
+| Ф3 релиз | оркестратор | Opus | `dmg-core` `fe7b77e`, `3cad240`, тег `v0.17.0` локально; гейт релиза поймал `process.md` (`covers: agents/**`) |

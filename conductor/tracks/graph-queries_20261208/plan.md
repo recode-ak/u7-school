@@ -63,12 +63,12 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 ## Фаза 3: `dmg-core` — документы и релиз 0.17.0
 
-- [ ] Task: Документы (`documentarian`, по `docs:impact` путей Ф1–Ф2)
-    - [ ] лист `reference` о запросах и оглавление; `docs-format.md` § 7 (секция `graph`); гайд проекта и графа
-    - [ ] `agents/common.md` — строка маршрута рядом с абзацем «Состояние — карта» (В-9)
-    - [ ] решение D-NN (серия — по `process/numbering.md`): запросы, поле вида связи, секция конфига, несовместимость с прежним `dmg-core`
-- [ ] Task: Ревью документов (`dmg-reviewer`)
-- [ ] Task: Релиз: версия 0.17.0, `bun run check && bun run e2e && bun run docs:covers --strict`, коммит, локальный тег `v0.17.0`
+- [x] Task: Документы (`documentarian`, по `docs:impact` путей Ф1–Ф2) — [slices/f3-docs.md](./slices/f3-docs.md) (dmg-core `fe7b77e`)
+    - [x] лист `reference` о запросах и оглавление; `docs-format.md` § 7 (секция `graph`); гайд проекта и графа
+    - [x] `agents/common.md` — строка маршрута рядом с абзацем «Состояние — карта» (В-9)
+    - [x] решение D-NN (серия — по `process/numbering.md`): запросы, поле вида связи, секция конфига, несовместимость с прежним `dmg-core` — D-123
+- [x] Task: Ревью документов — сверка `documentarian` вместо `dmg-reviewer` (diff — только документы и JSDoc) (dmg-core `fe7b77e`)
+- [x] Task: Релиз: версия 0.17.0, `bun run check && bun run e2e && bun run docs:covers --strict`, коммит, локальный тег `v0.17.0` (dmg-core `3cad240`)
 - [ ] Task: Push ветки и тега `dmg-core` — вопрос Нурболату без срока
 - [ ] Task: Conductor - User Manual Verification 'Фаза 3: dmg-core — документы и релиз 0.17.0' (Protocol in workflow.md)
 
