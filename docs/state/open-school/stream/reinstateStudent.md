@@ -3,7 +3,7 @@
 <a id="open-school/stream/reinstateStudent"></a>
 # Вернуть студента в поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/reinstateStudent` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/reinstateStudent` · поставщик: `dmg-core` · открыт человеку
 
 Возвращает выбывшего студента в идущий поток: он снова учится с прежними шагами, причина ухода снимается, бездействие считается от возврата; нельзя, если поток не идёт или человек учится в другом потоке.
 
@@ -77,3 +77,9 @@ _Полей нет._
 #### Работает с агрегатом
 
 - [Студент](student.md)
+
+### Входящие
+
+#### Вызывает UC
+
+- [↩️ Вернуть в поток](../../openSchoolUi/streams/streamStudents.md#openSchoolUi/streams/streamStudents/reinstate)

@@ -12,7 +12,7 @@
 - `hint`: Кто учится в потоке и как продвигается
 - `locals`: []
 - `exits`: []
-- `examples`: studying, studyingGuest, awaiting, outcome, left, single, noName, longest, waiting, allLeft, requests, requestsCeiling, empty
+- `examples`: studying, studyingGuest, awaiting, outcome, left, leftClosed, single, noName, longest, waiting, allLeft, requests, requestsCeiling, empty
 
 ### `params`
 
@@ -25,6 +25,11 @@
 ## Связи
 
 ### Исходящие
+
+#### Перехватывает ошибку
+
+- [Нельзя вернуть студента: он не выбывал](../../errors.md#open-school/stream/student/STUDENT_NOT_ABANDONED)
+- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
 
 #### Читает UC
 
@@ -53,6 +58,7 @@
 - [⬅️ К студентам](streamCompare.md#openSchoolUi/streams/streamCompare/toStudents)
 - [След. ▶️](streamStudents.md#openSchoolUi/streams/streamStudents/next)
 - [◀️ Пред.](streamStudents.md#openSchoolUi/streams/streamStudents/prev)
+- [↩️ Вернуть в поток](streamStudents.md#openSchoolUi/streams/streamStudents/reinstate)
 
 #### Ведёт на экран
 
@@ -62,7 +68,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 10 |
+| Действие экрана | 11 |
 
 ## Действие экрана
 
@@ -75,6 +81,7 @@
 | <a id="openSchoolUi/streams/streamStudents/openRequest"></a>📨 Заявка `openRequest` | Открывает экран заявки в идущий поток из строки блока «Заявки»; блок и кнопки видит только тот, кто управляет потоком. | hint: Открой заявку — там «Принять» и «Отклонить»; input: { studentId: string (uuid) } | → Ведёт на экран: [📨 Заявка в поток](enrollmentRequest.md) |
 | <a id="openSchoolUi/streams/streamStudents/prev"></a>◀️ Пред. `prev` | Карточка предыдущего студента с тем же фильтром. | hint: Показать предыдущего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="openSchoolUi/streams/streamStudents/progress"></a>📊 Прогресс `progress` | Прогресс показанного студента. | hint: Подробно о прогрессе студента | → Ведёт на экран: [📊 Прогресс студента](../learning/studyProgress.md) |
+| <a id="openSchoolUi/streams/streamStudents/reinstate"></a>↩️ Вернуть в поток `reinstate` | Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только тому, кто управляет потоком, пока поток идёт. После возврата — карточка того же студента. | hint: Вернуть выбывшего студента в поток | → Вызывает UC: [Вернуть студента в поток](../../open-school/stream/reinstateStudent.md)<br>→ Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="openSchoolUi/streams/streamStudents/result"></a>🎯 Итог `result` | Поставить итог показанному студенту; только тому, кто управляет потоком, и не выбывшему. После итога открывается следующий студент. | hint: Поставить итог по модулю | → Ведёт на экран: [🎯 Итог](../mentoring/studentOutcome.md) |
 | <a id="openSchoolUi/streams/streamStudents/showLeft"></a>🚪 Показать выбывших `showLeft` | Листание вместе с выбывшими; показанный студент остаётся. | hint: Посмотреть и тех, кто выбыл из потока |  |
 | <a id="openSchoolUi/streams/streamStudents/toStream"></a>⬅️ К потоку `toStream` | Возврат в карточку потока. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |

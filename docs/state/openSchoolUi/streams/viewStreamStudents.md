@@ -39,7 +39,7 @@ flowchart LR
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"📨 Заявка"| n_openSchoolUi_2fstreams_2fenrollmentRequest
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"⬅️ К потоку"| n_openSchoolUi_2fstreams_2fstreamCard
   n_openSchoolUi_2fstreams_2fstreamStudents -->|"📋 Сравнить всех"| n_openSchoolUi_2fstreams_2fstreamCompare
-  n_openSchoolUi_2fstreams_2fstreamStudents -->|"След. ▶️, ◀️ Пред."| n_openSchoolUi_2fstreams_2fstreamStudents
+  n_openSchoolUi_2fstreams_2fstreamStudents -->|"След. ▶️, ◀️ Пред., ↩️ Вернуть в поток"| n_openSchoolUi_2fstreams_2fstreamStudents
 ```
 
 ## Свойства

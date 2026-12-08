@@ -122,6 +122,7 @@ export { TopicRemovalSoonNotificationDef } from './streams/manage-stream/topic-r
 export { NewStreamStoryDef } from './streams/new-stream/new-stream.story';
 export { StreamCreateScreenDef } from './streams/new-stream/stream-create.screen';
 export { StreamModulePickScreenDef } from './streams/new-stream/stream-module-pick.screen';
+export { StudentReinstatedNotificationDef } from './streams/reinstate-student/student-reinstated.notification';
 export { AlumniReviewScreenDef } from './streams/review-alumni/alumni-review.screen';
 export { AlumniReviewDueNotificationDef } from './streams/review-alumni/alumni-review-due.notification';
 export { ReviewAlumniStoryDef } from './streams/review-alumni/review-alumni.story';

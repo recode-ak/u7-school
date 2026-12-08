@@ -66,6 +66,7 @@
 | `canManage` | boolean | да | Вызывающий управляет потоком |
 | `canActivate` | boolean | да | Управляет потоком и его можно запустить |
 | `canComplete` | boolean | да | Управляет потоком и его можно завершить |
+| `canReinstate` | boolean | да | Управляет потоком и он идёт: можно вернуть выбывшего студента |
 | `canArchive` | boolean | да | Управляет потоком и его можно отправить в архив |
 | `canEditDescription` | boolean | да | Вправе править тексты потока: право правки и поток не в архиве |
 | `canEditEnrollment` | boolean | да | Вправе править кодовое слово: право правки и поток в наборе или идёт; дату старта — только в наборе |
@@ -127,6 +128,7 @@
 - [Новый студент](../../openSchoolUi/streams/studentEnrolled.md)
 - [Студент покинул группу](../../openSchoolUi/streams/studentGroupLeft.md)
 - [Студент покинул учёбу](../../openSchoolUi/streams/studentLeft.md)
+- [Возврат в поток](../../openSchoolUi/streams/studentReinstated.md)
 - [Ты снят с учёбы](../../openSchoolUi/streams/studentRemoved.md)
 - [🎓 Итог по модулю](../../openSchoolUi/streams/studyOutcome.md)
 - [🎓 Итог по модулю изменён](../../openSchoolUi/streams/studyOutcomeChanged.md)

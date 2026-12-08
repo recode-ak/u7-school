@@ -160,6 +160,14 @@ describe('StreamModuleDef — состав', () => {
     });
   });
 
+  it('возврат выбывшего: команда пользователя, видна UI (UI-11) — её вызывает кнопка «Вернуть в поток» на «Студентах потока»', () => {
+    expect(contract.ReinstateStudentUcDef).toMatchObject({
+      type: 'command',
+      callers: ['user'],
+      visible: true,
+    });
+  });
+
   it('команды занятия видны UI (UI-11, UI-12): экраны учёбы и действия уведомлений вызывают их от имени человека', () => {
     expect(StartSessionUcDef.visible).toBe(true);
     expect(ContinueSessionUcDef.visible).toBe(true);

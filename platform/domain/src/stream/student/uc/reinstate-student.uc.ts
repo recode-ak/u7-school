@@ -22,8 +22,7 @@ export const ReinstateStudentUcDef = UseCaseDef.define({
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canReinstate,
-  // Скрыт от UI, пока его не вызывает экран (UI-11).
-  visible: false,
+  visible: true,
   rules: [
     StudentRules.rules.streamRunning,
     StudentRules.rules.notStudyingElsewhere,

@@ -4,6 +4,7 @@ import {
   GetStudentProgressUcDef,
   ListEnrollmentRequestsUcDef,
   type Standing,
+  StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
@@ -33,7 +34,9 @@ import {
 // запись есть в списке потока (адрес — недоверенные данные). Выбывшие скрыты,
 // пока в адресе нет `showLeft`, но студент из адреса показан всегда. Видят все:
 // различается только «🎯 Итог» — нужен признак `canManage` потока и невыбывший
-// студент.
+// студент — и «↩️ Вернуть в поток»: нужен выбывший студент и признак
+// `canReinstate` из `getStream` (управляет потоком и он идёт); признак «идёт»
+// экран не выводит из статусов (D-72).
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -74,10 +77,14 @@ type Data = {
   };
 };
 
-/** Мир с потоком 1 и студентами `seeds` в порядке ответа домена; `canManage` — признак из `getStream`. */
-const worldOf = (seeds: readonly StudentSeed[], canManage = false) =>
+/** Мир с потоком 1 и студентами `seeds` в порядке ответа домена; `canManage`, `canReinstate` — признаки из `getStream`. */
+const worldOf = (
+  seeds: readonly StudentSeed[],
+  canManage = false,
+  canReinstate = false,
+) =>
   new StudentsWorld()
-    .withStream(streamOf(1, { canManage }))
+    .withStream(streamOf(1, { canManage, canReinstate }))
     .withStudents(STREAM, seeds);
 
 const open = (kit: RuntimeKit, params: Params = {}) =>
@@ -918,5 +925,233 @@ describe('карточка студентов — заявки в идущий �
     expect(blockOf(screen)).toMatchObject({ total: 2 });
     expect(dataOf(screen).student).toBeUndefined();
     expect(dataOf(screen).summary.total).toBe(0);
+  });
+});
+
+describe('карточка студентов — «↩️ Вернуть в поток»: доступность', () => {
+  test.each([
+    ['left', 'выбывший', true],
+    ['on_track', 'учится', false],
+    ['awaiting_outcome', 'ждёт итога', false],
+    ['passed', 'advanced', false],
+    ['not_mastered', 'notAdvanced', false],
+    ['unfinished', 'unfinished', false],
+  ] as const)(
+    'canReinstate true, положение %s (%s): кнопка есть — %j',
+    async (standing, _, visible) => {
+      const world = worldOf([seed(standing)], true, true);
+
+      const screen = await open(world.kit(), {
+        studentId: record(0),
+        showLeft: true,
+      });
+
+      expect(actionNames(screen).includes('reinstate')).toBe(visible);
+    },
+  );
+
+  test('зачисленный до старта (enrolled) — кнопки нет', async () => {
+    const world = worldOf(
+      [seed('on_track', { detail: { enrolled: true } })],
+      true,
+      true,
+    );
+
+    const screen = await open(world.kit(), { studentId: record(0) });
+
+    expect(actionNames(screen)).not.toContain('reinstate');
+  });
+
+  test('выбывший, но canReinstate false (поток не идёт или нет права управлять) — кнопки нет', async () => {
+    const world = worldOf([seed('left')], true, false);
+
+    const screen = await open(world.kit(), {
+      studentId: record(0),
+      showLeft: true,
+    });
+
+    expect(actionNames(screen)).not.toContain('reinstate');
+  });
+
+  test('не-ментор (canManage false, canReinstate false): у выбывшего кнопки нет', async () => {
+    const world = worldOf([seed('left')], false, false);
+
+    const screen = await open(world.kit(), {
+      studentId: record(0),
+      showLeft: true,
+    });
+
+    expect(actionNames(screen)).not.toContain('reinstate');
+  });
+
+  test('идущий поток без canReinstate — кнопки нет: экран не выводит «идёт» из status и acceptsEntry (D-72)', async () => {
+    const kit = new StudentsWorld()
+      .withStream(
+        streamOf(1, {
+          canManage: true,
+          status: 'active',
+          isEnrolling: false,
+          acceptsEntry: true,
+          canReinstate: false,
+        }),
+      )
+      .withStudents(STREAM, [seed('left')])
+      .kit();
+
+    const screen = await open(kit, { studentId: record(0), showLeft: true });
+
+    expect(actionNames(screen)).not.toContain('reinstate');
+  });
+
+  test('студента на экране нет (все выбыли и скрыты) — кнопки нет, даже при canReinstate', async () => {
+    const world = worldOf(students(2, 'left'), true, true);
+
+    const screen = await open(world.kit());
+
+    expect(dataOf(screen).student).toBeUndefined();
+    expect([...actionNames(screen)].sort()).toEqual(['showLeft', 'toStream']);
+  });
+});
+
+describe('карточка студентов — «↩️ Вернуть в поток»: действие', () => {
+  const RETURN = 'reinstate';
+  /** Три студента, выбывший — третий; поток идёт, зритель управляет. */
+  const world = () =>
+    worldOf([seed('on_track'), seed('on_track'), seed('left')], true, true);
+  const confirmed = (screen: Opened) =>
+    screen.act({ action: RETURN, confirmed: true, revision: 1, trace });
+
+  test('сначала подтверждение: «Вернуть студента в поток?», UC не вызван', async () => {
+    const kit = world().kit();
+    const screen = await open(kit, { studentId: record(2), showLeft: true });
+
+    const asked = await act(screen, RETURN);
+
+    expect(asked).toEqual({
+      kind: 'confirm',
+      label: 'Вернуть студента в поток?',
+      description: 'Студент получит сообщение и продолжит с прежним прогрессом',
+    });
+    expect(callsOf(kit, 'reinstateStudent')).toEqual([]);
+  });
+
+  test('с подтверждением: reinstateStudent с потоком из адреса и записью показанного студента', async () => {
+    const kit = world().kit();
+    const screen = await open(kit, { studentId: record(2), showLeft: true });
+
+    await confirmed(screen);
+
+    expect(callsOf(kit, 'reinstateStudent').map((call) => call.input)).toEqual([
+      { streamId: STREAM, studentId: record(2) },
+    ]);
+  });
+
+  test('адрес без студента: показан единственный выбывший — его запись уходит в команду', async () => {
+    const kit = worldOf([seed('left')], true, true).kit();
+    const screen = await open(kit, { showLeft: true });
+
+    await confirmed(screen);
+
+    expect(callsOf(kit, 'reinstateStudent').map((call) => call.input)).toEqual([
+      { streamId: STREAM, studentId: record(0) },
+    ]);
+  });
+
+  test('после выполнения — тот же адрес (студент и showLeft из адреса): экран остаётся и перечитывается', async () => {
+    const kit = world().kit();
+    const screen = await open(kit, { studentId: record(2), showLeft: true });
+
+    const outcome = await confirmed(screen);
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'getStreamProgress')).toHaveLength(2);
+  });
+
+  test('без showLeft в адресе (студент назван адресом) — тот же адрес: экран остаётся и перечитывается', async () => {
+    const kit = world().kit();
+    const screen = await open(kit, { studentId: record(2) });
+
+    const outcome = await confirmed(screen);
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'getStreamProgress')).toHaveLength(2);
+  });
+
+  test('адрес без студента (showLeft, единственный выбывший) — переход на карточку этого студента с showLeft', async () => {
+    const screen = await open(worldOf([seed('left')], true, true).kit(), {
+      showLeft: true,
+    });
+
+    const outcome = await confirmed(screen);
+
+    expect(outcome).toEqual(
+      movedTo('streamStudents', {
+        streamId: STREAM,
+        studentId: record(0),
+        showLeft: true,
+      }),
+    );
+  });
+
+  test.each([
+    ['NOT_ABANDONED (уже вернули или не выбывал)', StudentErrors.NOT_ABANDONED],
+    ['NOT_FOUND (запись исчезла)', StudentErrors.NOT_FOUND],
+  ] as const)(
+    '%s — перехвачен: экран остаётся и перечитывается, а не отказ',
+    async (_, def) => {
+      const kit = world().withReinstateRefusal(def.make()).kit();
+      const screen = await open(kit, { studentId: record(2), showLeft: true });
+
+      const outcome = await confirmed(screen);
+
+      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+      expect(callsOf(kit, 'getStreamProgress')).toHaveLength(2);
+    },
+  );
+
+  test.each([
+    ['RETURN_CLOSED', StudentErrors.RETURN_CLOSED.make()],
+    ['ALREADY_STUDYING', StudentErrors.ALREADY_STUDYING.make()],
+    [
+      'ACCESS_DENIED (отказ Policy)',
+      CoreErrors.ACCESS_DENIED.make({
+        rule: 'canReinstate',
+        denyMessage: 'Только ментор потока',
+      }),
+    ],
+  ] as const)(
+    'отказ %s не перехвачен: refused с кодом (не текстом), экран не перечитан',
+    async (_, error) => {
+      const kit = world().withReinstateRefusal(error).kit();
+      const screen = await open(kit, { studentId: record(2), showLeft: true });
+
+      const outcome = await confirmed(screen);
+
+      expect(outcome).toMatchObject({
+        kind: 'refused',
+        refusal: { code: error.code, caught: false },
+      });
+      expect(callsOf(kit, 'getStreamProgress')).toHaveLength(1);
+    },
+  );
+
+  test('блок заявок и листание рядом с кнопкой не затронуты: у ментора с заявками и выбывшим есть openRequest, prev, reinstate', async () => {
+    const kit = world().withRequests(STREAM, [
+      {
+        studentId: '00000000-0000-4000-8000-0000000e0001',
+        userId: '00000000-0000-4000-8000-0000000a0101',
+        requestedAt: Date.UTC(2026, 9, 5, 9, 1),
+      },
+    ]);
+
+    const screen = await open(kit.kit(), {
+      studentId: record(2),
+      showLeft: true,
+    });
+
+    expect(actionNames(screen)).toEqual(
+      expect.arrayContaining(['openRequest', 'prev', 'reinstate']),
+    );
+    expect(dataOf(screen).place?.position).toEqual({ index: 2, total: 3 });
   });
 });

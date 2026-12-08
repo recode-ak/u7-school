@@ -130,3 +130,4 @@
 - [📜 История шагов](../../openSchoolUi/mentoring/studentHistory.md)
 - [🎯 Итог](../../openSchoolUi/mentoring/studentOutcome.md)
 - [👥 Студенты](../../openSchoolUi/streams/streamStudents.md)
+- [Возврат в поток](../../openSchoolUi/streams/studentReinstated.md)

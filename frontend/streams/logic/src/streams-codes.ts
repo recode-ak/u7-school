@@ -33,6 +33,7 @@ import {
   StudentGroupOutsiderNotificationDef,
   StudentGroupSetupNotificationDef,
   StudentLeftNotificationDef,
+  StudentReinstatedNotificationDef,
   StudentRemovedNotificationDef,
   StudyOutcomeChangedNotificationDef,
   StudyOutcomeNotificationDef,
@@ -296,6 +297,13 @@ export const streamsCodes = (): CodeLoaders =>
         new (
           await import('./decide-enrollment-request/enrollment-requested.ncode')
         ).EnrollmentRequestedNotificationCode(),
+    ),
+    CodeLoader.notification(
+      StudentReinstatedNotificationDef,
+      async () =>
+        new (
+          await import('./reinstate-student/student-reinstated.ncode')
+        ).StudentReinstatedNotificationCode(),
     ),
     CodeLoader.notification(
       EnrollmentApprovedNotificationDef,

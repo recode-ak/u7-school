@@ -23,6 +23,7 @@ import {
   ListEnrollmentRequestsUcDef,
   ListStreamsUcDef,
   MarkAbandonedUcDef,
+  ReinstateStudentUcDef,
   SetNextPreferenceUcDef,
   StreamErrors,
   type StreamWithRights,
@@ -60,7 +61,10 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // (`canManage`); `approveEnrollmentRequest` и `declineEnrollmentRequest`
 // убирают заявку из списка, решённую или чужую — `REQUEST_NOT_PENDING`.
 // Верное слово в идущем потоке (`isEnrolling` false при `acceptsEntry`) даёт
-// исход `requested` и запись-заявку в `records`. Имена и тексты вымышленные.
+// исход `requested` и запись-заявку в `records`. Возврат выбывшего:
+// `canReinstate` приходит из `getStream` как есть (тест задаёт его сам),
+// `reinstateStudent` отвечает пустым успехом или отказом `withReinstateRefusal`
+// — правила возврата (поток идёт, не учится в другом) тест не пересчитывает. Имена и тексты вымышленные.
 
 /** Зритель и ментор потоков. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
@@ -109,6 +113,7 @@ export const streamOf = (
   canActivate: false,
   canComplete: false,
   canArchive: false,
+  canReinstate: false,
   canEditDescription: false,
   canEditEnrollment: false,
   isEnrolling: true,
@@ -199,6 +204,7 @@ type Moves = Pick<
   | 'canActivate'
   | 'canComplete'
   | 'canArchive'
+  | 'canReinstate'
 >;
 
 /**
@@ -280,6 +286,8 @@ export class StreamsWorld {
   readonly requests = new Map<string, readonly RequestSeed[]>();
   /** Отказ решения по заявке вместо ответа мира: правила одобрения тест не пересчитывает. */
   decideRefusal: DomainError | undefined;
+  /** Отказ возврата выбывшего вместо ответа мира: правила возврата тест не пересчитывает. */
+  reinstateRefusal: DomainError | undefined;
   /** Ссылка школы в группу студентов — ответ `getGroupInvite`; нет — ответ пустой (у человека нет основания или школа ссылки не задала). */
   groupInvite: string | undefined;
   /**
@@ -364,6 +372,12 @@ export class StreamsWorld {
   /** Решение по заявке отказывает этой ошибкой (правила одобрения, гонка решающих). */
   withDecideRefusal(error: DomainError): this {
     this.decideRefusal = error;
+    return this;
+  }
+
+  /** Возврат выбывшего отказывает этой ошибкой (гонка решающих, поток завершён, учится в другом). */
+  withReinstateRefusal(error: DomainError): this {
+    this.reinstateRefusal = error;
     return this;
   }
 
@@ -458,6 +472,11 @@ export class StreamsWorld {
     this.answerEnrollment(kit);
     this.answerNextPreference(kit);
     this.answerRequests(kit);
+    kit.ucs.answer(ReinstateStudentUcDef, () =>
+      this.reinstateRefusal === undefined
+        ? ok({})
+        : refuse(this.reinstateRefusal),
+    );
     this.answerCommand(kit, ActivateStreamUcDef, () => ({
       status: 'active',
       isEnrolling: false,
@@ -465,6 +484,7 @@ export class StreamsWorld {
       canActivate: false,
       canComplete: true,
       canArchive: false,
+      canReinstate: true,
     }));
     this.answerCommand(kit, CompleteStreamUcDef, () => ({
       status: 'completed',
@@ -473,6 +493,7 @@ export class StreamsWorld {
       canActivate: false,
       canComplete: false,
       canArchive: true,
+      canReinstate: false,
     }));
     this.answerCommand(kit, ArchiveStreamUcDef, () => ({
       status: 'archived',
@@ -481,6 +502,7 @@ export class StreamsWorld {
       canActivate: false,
       canComplete: false,
       canArchive: false,
+      canReinstate: false,
     }));
     return kit;
   }
@@ -675,6 +697,7 @@ export class StreamsWorld {
         ...moved,
         canComplete: stream.canManage && moved.canComplete,
         canArchive: stream.canManage && moved.canArchive,
+        canReinstate: stream.canManage && moved.canReinstate,
       });
       return ok({});
     });

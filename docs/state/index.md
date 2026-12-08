@@ -151,6 +151,7 @@
 - [Участник без основания](openSchoolUi/streams/studentGroupOutsider.md)
 - [Группу студентов нужно настроить](openSchoolUi/streams/studentGroupSetup.md)
 - [Студент покинул учёбу](openSchoolUi/streams/studentLeft.md)
+- [Возврат в поток](openSchoolUi/streams/studentReinstated.md)
 - [Ты снят с учёбы](openSchoolUi/streams/studentRemoved.md)
 - [🎓 Итог по модулю](openSchoolUi/streams/studyOutcome.md)
 - [🎓 Итог по модулю изменён](openSchoolUi/streams/studyOutcomeChanged.md)
@@ -235,8 +236,8 @@
 |---|---|
 | Сторис | 26 |
 | Экран | 48 |
-| Уведомление | 31 |
-| Действие экрана | 201 |
+| Уведомление | 32 |
+| Действие экрана | 202 |
 | Действие уведомления | 4 |
 | UI-модуль | 8 |
 

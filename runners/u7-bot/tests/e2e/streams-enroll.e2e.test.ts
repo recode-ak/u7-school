@@ -626,3 +626,157 @@ describe('E2E: вход в идущий поток заявкой', () => {
     expect(await studentOf(world, GUEST_TG)).toBeUndefined();
   });
 });
+
+const MENTORING = '🛠️ Менторинг';
+const STUDENTS = '👥 Студенты';
+const SHOW_LEFT = '🚪 Показать выбывших';
+const PREV = '◀️ Пред.';
+const REINSTATE = '↩️ Вернуть в поток';
+const ADMIN_TG = 1005; // «Администратор» — ADMIN вне списка школы
+const OTHER_MENTOR_TG = 1009; // «Виктор» — ментор школы, потока 2 не ведёт
+
+describe('E2E: возврат выбывшего в идущий поток', () => {
+  let world: BotWorld;
+  let andrey: BotPerson;
+  let mentor: BotPerson;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('streams-return-e2e');
+    andrey = world.person(ANDREY_TG);
+    mentor = world.person(MENTOR_TG);
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  /** Андрей покидает учёбу потока 2 сам; ждём уведомления ментору — дальше экраны ментора не перебьются. */
+  const andreyLeaves = async () => {
+    await openCard(andrey, ACTIVE_ROW);
+    await andrey.press(DROP);
+    await andrey.press('Да');
+    await waitUntil(() =>
+      mentor.lines().some((line) => line.text.includes('покинул учёбу')),
+    );
+  };
+
+  /** «Студенты потока» со скрытыми выбывшими → «Показать выбывших» → листание назад до карточки Андрея (выбывшие в порядке домена первые). */
+  const toLeftCard = async (person: BotPerson) => {
+    await person.press(STUDENTS);
+    await person.press(SHOW_LEFT);
+    for (
+      let step = 0;
+      step < 5 && !person.last().text.includes('Андрей');
+      step++
+    ) {
+      await person.press(PREV);
+    }
+    expect(person.last().text).toContain('Андрей');
+  };
+
+  /** Ментор: `/start` → «Менторинг» → поток 2 → карточка выбывшего Андрея. */
+  const mentorToLeftCard = async () => {
+    await mentor.say('/start');
+    await mentor.press(MENTORING);
+    await mentor.press(ACTIVE_ROW);
+    await toLeftCard(mentor);
+  };
+
+  test('14. ментор открывает выбывшего: «↩️ Вернуть в поток» есть; у учащегося её нет', async () => {
+    await mentor.say('/start');
+    await mentor.press(MENTORING);
+    await mentor.press(ACTIVE_ROW);
+    await mentor.press(STUDENTS);
+    expect(mentor.last().text).toContain('Андрей');
+    expect(labelsOfLast(mentor)).not.toContain(REINSTATE);
+    await andreyLeaves();
+
+    await mentorToLeftCard();
+
+    expect(labelsOfLast(mentor)).toContain(REINSTATE);
+  });
+
+  test('15. нажатие — подтверждение «Вернуть студента в поток?»; «Нет» запись не меняет', async () => {
+    await andreyLeaves();
+    await mentorToLeftCard();
+
+    await mentor.press(REINSTATE);
+
+    expect(mentor.last().text).toContain('Вернуть студента в поток?');
+    expect(mentor.last().text).toContain(
+      'Студент получит сообщение и продолжит с прежним прогрессом',
+    );
+    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
+    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+      status: 'abandoned',
+    });
+
+    await mentor.press('Нет');
+
+    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+      status: 'abandoned',
+    });
+  });
+
+  test('16. «Да» возвращает запись: студент учится, карточка Андрея перечитана без кнопки возврата', async () => {
+    await andreyLeaves();
+    await mentorToLeftCard();
+    await mentor.press(REINSTATE);
+
+    await mentor.press('Да');
+
+    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+      streamId: 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1',
+      status: 'active',
+    });
+    expect(mentor.last().text).toContain('Андрей');
+    expect(labelsOfLast(mentor)).not.toContain(REINSTATE);
+  });
+
+  test('17. студент получил «Ментор вернул тебя» с прогрессом и по ссылке видит «Поток идёт» с «Войти в группу» и «Моя учёба»', async () => {
+    await andreyLeaves();
+    await mentorToLeftCard();
+    await mentor.press(REINSTATE);
+    await mentor.press('Да');
+
+    await waitUntil(() =>
+      andrey.lines().some((line) => line.text.includes('Ментор вернул тебя')),
+    );
+    const returned = andrey
+      .lines()
+      .findLast((line) => line.text.includes('Ментор вернул тебя'));
+    expect(returned?.text).toContain(ACTIVE_TITLE);
+    expect(returned?.text).toMatch(
+      /Прогресс сохранён: пройдено \d+ из \d+ шагов/,
+    );
+    const open = returned?.keyboard.flat().find((b) => 'callback_data' in b);
+    expect(open).toBeDefined();
+    if (returned === undefined || open === undefined) {
+      throw new Error('нет сообщения «вернул» или кнопки перехода');
+    }
+    await andrey.tap(buttonData(returned, open.text), returned.message_id);
+
+    expect(andrey.last().text).toContain('Поток идёт с');
+    expect(urlOf(andrey, GROUP_BUTTON)).toBe(SCHOOL_INVITE);
+    expect(labelsOfLast(andrey)).toContain('🎓 Моя учёба');
+  });
+
+  test('18. администратор вне списка школы видит «Вернуть в поток» на чужом потоке; ментор другого потока — нет', async () => {
+    await andreyLeaves();
+    const catalog = async (person: BotPerson) => {
+      await person.say('/start');
+      await person.press('🏫 Школа');
+      await person.press('📚 Потоки');
+      await person.press(ACTIVE_ROW);
+      await toLeftCard(person);
+    };
+    const admin = world.person(ADMIN_TG);
+    const other = world.person(OTHER_MENTOR_TG);
+
+    await catalog(admin);
+    await catalog(other);
+
+    expect(labelsOfLast(admin)).toContain(REINSTATE);
+    expect(labelsOfLast(other)).not.toContain(REINSTATE);
+  });
+});

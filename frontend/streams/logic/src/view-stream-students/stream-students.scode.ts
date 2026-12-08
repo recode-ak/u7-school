@@ -55,7 +55,10 @@ const REQUESTS_LIMIT = 3;
  * `showLeft`, но студент из адреса показан всегда. Прогресс читается у одного
  * студента — текущего, и только если запись есть среди записей потока: адрес
  * — недоверенные данные. «Итог» нужен признак `canManage` потока и невыбывший
- * студент. Заявки в идущий поток (`listEnrollmentRequests`) читаются только
+ * студент. «Вернуть в поток» — выбывший студент и `canReinstate` потока
+ * (управляет и поток идёт; «идёт» из статусов не выводится, D-72); показанный
+ * студент берётся из данных, `NOT_ABANDONED` и `NOT_FOUND` перехвачены —
+ * карточка перечитывается. Заявки в идущий поток (`listEnrollmentRequests`) читаются только
  * при `canManage`: блок «Заявки» — всего и первые строки, давние первыми, как
  * отдаёт домен; в состав студентов они не входят. Отказ чтения заявок прячет
  * блок, отказ чтения имён — нет (строки «📨 Студент»); карточку не ломает ни
@@ -71,6 +74,24 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
           streamId: params.streamId,
           studentId: input.studentId,
         }),
+    },
+    reinstate: {
+      command: ({ params, data }) => ({
+        streamId: params.streamId,
+        studentId: this.shown(data).studentId,
+      }),
+      done: ({ params, data }) =>
+        this.cardOf(
+          params.streamId,
+          this.shown(data).studentId,
+          params.showLeft === true,
+        ),
+      caught: ({ params, data }) =>
+        this.cardOf(
+          params.streamId,
+          this.shown(data).studentId,
+          params.showLeft === true,
+        ),
     },
     prev: {
       done: ({ params, data }) =>
@@ -139,6 +160,8 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
 
   override readonly availability: Partial<AvailabilityFns<Screen>> = {
     openRequest: ({ data }) => Visible.when(data.requests !== undefined),
+    reinstate: ({ data }) =>
+      Visible.when(data.student?.state === 'left' && data.canReinstate),
     prev: ({ data }) => Visible.when(data.place?.prevId !== undefined),
     next: ({ data }) => Visible.when(data.place?.nextId !== undefined),
     progress: ({ data }) => Visible.when(data.student !== undefined),
@@ -174,6 +197,7 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
       streamTitle: stream.value.title,
       summary: progress.value.summary,
       canManage: stream.value.canManage,
+      canReinstate: stream.value.canReinstate,
       ...(requests === undefined ? {} : { requests }),
     };
     const rows = progress.value.students;

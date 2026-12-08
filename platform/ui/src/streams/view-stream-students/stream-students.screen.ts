@@ -3,6 +3,8 @@ import {
   GetStreamUcDef,
   GetStudentProgressUcDef,
   ListEnrollmentRequestsUcDef,
+  ReinstateStudentUcDef,
+  StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
@@ -159,6 +161,12 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       v.boolean(),
       v.description(
         'Человек управляет потоком: ментор потока или администратор',
+      ),
+    ),
+    canReinstate: v.pipe(
+      v.boolean(),
+      v.description(
+        'Человек управляет потоком и он идёт: выбывшего можно вернуть',
       ),
     ),
     requests: EnrollmentRequestsBlock,
@@ -332,6 +340,19 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       hint: 'Сравнить студентов потока',
       to: (): readonly AnyScreenDef[] => [StreamCompareScreenDef],
     },
+    reinstate: {
+      label: '↩️ Вернуть в поток',
+      description:
+        'Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только тому, кто управляет потоком, пока поток идёт. После возврата — карточка того же студента.',
+      hint: 'Вернуть выбывшего студента в поток',
+      uc: ReinstateStudentUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamStudentsScreenDef],
+      confirm: {
+        label: 'Вернуть студента в поток?',
+        description:
+          'Студент получит сообщение и продолжит с прежним прогрессом',
+      },
+    },
     showLeft: {
       label: '🚪 Показать выбывших',
       description: 'Листание вместе с выбывшими; показанный студент остаётся.',
@@ -350,6 +371,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
   },
+  catches: [StudentErrors.NOT_ABANDONED, StudentErrors.NOT_FOUND],
   examples: {
     studying: {
       label: 'Учится (ментор)',
@@ -360,6 +382,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 3, studying: 3 }),
         canManage: true,
+        canReinstate: false,
         student: student(2),
         place: place(1, 3),
       },
@@ -372,6 +395,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 3, studying: 3 }),
         canManage: false,
+        canReinstate: false,
         student: student(2, {
           mark: '⚠️',
           name: 'Дана Вымышленная',
@@ -395,6 +419,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
           awaitingOutcome: 2,
         }),
         canManage: true,
+        canReinstate: false,
         student: student(1, {
           mark: '⏳',
           state: 'programDone',
@@ -421,6 +446,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
           awaitingOutcome: 2,
         }),
         canManage: true,
+        canReinstate: false,
         student: closed(4, 'advanced', {
           mark: '✅',
           module: { completed: 20, total: 20 },
@@ -434,12 +460,32 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     left: {
       label: 'Выбыл',
       description:
-        'Выбывший показан по фильтру: причина ухода названа мягко, «Итог» скрыт, доступно «Скрыть выбывших».',
+        'Выбывший показан по фильтру, поток идёт: причина ухода названа мягко, «Итог» скрыт, доступны «Вернуть в поток» и «Скрыть выбывших».',
       params: { streamId: STREAM, studentId: record(3), showLeft: true },
       data: {
         streamTitle: TITLE,
         summary: summary({ total: 3, studying: 2, left: 1 }),
         canManage: true,
+        canReinstate: true,
+        student: closed(3, 'left', {
+          mark: '🚫',
+          name: 'Ерлан Примеров',
+          signs: ['left_voluntarily'],
+          module: { completed: 8, total: 20 },
+        }),
+        place: place(2, 3),
+      },
+    },
+    leftClosed: {
+      label: 'Выбыл, поток не идёт',
+      description:
+        'Выбывший показан по фильтру, но поток не идёт (набор или завершён): «Вернуть в поток» скрыта.',
+      params: { streamId: STREAM, studentId: record(3), showLeft: true },
+      data: {
+        streamTitle: TITLE,
+        summary: summary({ total: 3, studying: 2, left: 1 }),
+        canManage: true,
+        canReinstate: false,
         student: closed(3, 'left', {
           mark: '🚫',
           name: 'Ерлан Примеров',
@@ -457,6 +503,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 1, studying: 1 }),
         canManage: true,
+        canReinstate: false,
         student: student(1),
         place: place(0, 1),
       },
@@ -469,6 +516,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
+        canReinstate: false,
         student: student(1, { name: 'Студент' }),
         place: place(0, 2),
       },
@@ -482,6 +530,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
+        canReinstate: false,
         student: student(1, {
           name: 'Константин Александрович Вымышленный-Примеров',
           currentProject: {
@@ -508,6 +557,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
+        canReinstate: false,
         student: closed(1, 'waiting', {
           module: { completed: 0, total: 20 },
           projects: { completed: 0, total: 5 },
@@ -528,6 +578,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 3, left: 3 }),
         canManage: true,
+        canReinstate: false,
       },
     },
     requests: {
@@ -539,6 +590,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 3, studying: 3 }),
         canManage: true,
+        canReinstate: false,
         requests: {
           total: 3,
           rows: [
@@ -560,6 +612,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({ total: 1, studying: 1 }),
         canManage: true,
+        canReinstate: false,
         requests: {
           total: 7,
           rows: [11, 12, 13].map((i) => ({
@@ -579,6 +632,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         streamTitle: TITLE,
         summary: summary({}),
         canManage: true,
+        canReinstate: false,
       },
     },
   },

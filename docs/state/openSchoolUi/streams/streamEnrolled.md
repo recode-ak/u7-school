@@ -60,6 +60,7 @@
 #### Ведёт на экран
 
 - [Заявка принята](enrollmentApproved.md)
+- [Возврат в поток](studentReinstated.md)
 
 ## Состав
 

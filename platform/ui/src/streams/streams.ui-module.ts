@@ -32,6 +32,7 @@ import { TopicRemovalSoonNotificationDef } from './manage-stream/topic-removal-s
 import { NewStreamStoryDef } from './new-stream/new-stream.story';
 import { StreamCreateScreenDef } from './new-stream/stream-create.screen';
 import { StreamModulePickScreenDef } from './new-stream/stream-module-pick.screen';
+import { StudentReinstatedNotificationDef } from './reinstate-student/student-reinstated.notification';
 import { AlumniReviewScreenDef } from './review-alumni/alumni-review.screen';
 import { AlumniReviewDueNotificationDef } from './review-alumni/alumni-review-due.notification';
 import { ReviewAlumniStoryDef } from './review-alumni/review-alumni.story';
@@ -112,6 +113,7 @@ export const StreamsUiModuleDef = UiModuleDef.define({
     EnrollmentRequestedNotificationDef,
     EnrollmentApprovedNotificationDef,
     EnrollmentDeclinedNotificationDef,
+    StudentReinstatedNotificationDef,
     // gen:notifications
   ],
 });

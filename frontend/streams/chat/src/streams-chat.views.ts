@@ -26,6 +26,7 @@ import { StudyStalledView } from './manage-stream/study-stalled.view';
 import { TopicRemovalSoonView } from './manage-stream/topic-removal-soon.view';
 import { StreamCreateView } from './new-stream/stream-create.view';
 import { StreamModulePickView } from './new-stream/stream-module-pick.view';
+import { StudentReinstatedView } from './reinstate-student/student-reinstated.view';
 import { AlumniReviewView } from './review-alumni/alumni-review.view';
 import { AlumniReviewDueView } from './review-alumni/alumni-review-due.view';
 import { GroupOutsidersView } from './review-outsiders/group-outsiders.view';
@@ -80,5 +81,6 @@ export const streamsChatViews = ChatViews.of(StreamsUiModuleDef, [
   EnrollmentRequestedView,
   EnrollmentApprovedView,
   EnrollmentDeclinedView,
+  StudentReinstatedView,
   // gen:views
 ]);
