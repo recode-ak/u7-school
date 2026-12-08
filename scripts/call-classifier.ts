@@ -5,6 +5,8 @@ import type { GraphIdSet } from './graph-id-set.ts';
 const QUERY = /(?:dmg-core|cli\/main\.ts)\s+(?:show|impact|who-calls)(?:\s|$)/;
 const GREP_START = /^(?:grep|egrep|fgrep|rg)(?:\s|$)/;
 const WORD_SPLIT = /[^\w/.-]+/;
+/** Каталог `docs/state`, а не файл с тем же началом (`docs/state-docs.ts` кода `dmg-core`). */
+const STATE_DIR = /docs\/state(?![\w.-])/;
 /** Инструменты, чьи пути и команды считаются обходом. */
 const OBSERVING = new Set(['Read', 'Grep', 'Glob', 'Bash']);
 
@@ -36,7 +38,7 @@ export class CallClassifier {
   }
 
   private byPath(text: string): CallClass {
-    if (text.includes('docs/state')) return { kind: 'обход', via: 'state' };
+    if (STATE_DIR.test(text)) return { kind: 'обход', via: 'state' };
     if (text.includes('graph.json')) return { kind: 'обход', via: 'graph' };
     return { kind: 'прочее' };
   }

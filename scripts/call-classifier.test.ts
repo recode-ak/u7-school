@@ -52,6 +52,23 @@ test('обход state и graph: Read, Grep, Bash (подстрока в command
   expect(run(cases)).toEqual(cases.map((c) => c.expected));
 });
 
+test('`docs/state` — только каталог: файл кода `docs/state-docs.ts` и `docs/states` — прочее; каталог в конце строки и в кавычках — обход', () => {
+  const cases: Case[] = [
+    { call: bash('cat src/graph/docs/state-docs.ts'), expected: other },
+    {
+      call: toolUse('Read', {
+        file_path: '/p/src/graph/docs/state-docs.code.test.ts',
+      }),
+      expected: other,
+    },
+    { call: bash('ls docs/states'), expected: other },
+    { call: bash('ls docs/state'), expected: state },
+    { call: bash('grep -rl foo "docs/state" | head'), expected: state },
+  ];
+
+  expect(run(cases)).toEqual(cases.map((c) => c.expected));
+});
+
 test('обход id: grep по полному id и уникальному хвосту; повторяющийся хвост, короткий и обычное слово — прочее', () => {
   const cases: Case[] = [
     {
