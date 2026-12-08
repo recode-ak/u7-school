@@ -15,11 +15,6 @@
 
 ---
 
-- [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди, готов к постановке**
-*Заготовка: [roadmap/graph-queries.md](../roadmap/graph-queries.md)*
-
----
-
 - [?] **Кандидат: зачисление в идущий поток и возврат студента (D-DEBT-4) — п. 20 очереди**
 *Заготовка: [roadmap/stream-late-enrollment.md](../roadmap/stream-late-enrollment.md)*
 
