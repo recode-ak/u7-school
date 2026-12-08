@@ -19,7 +19,7 @@
 
 ## Фаза 1: `dmg-core` — повторы, лог повтора, тексты валидации, `FieldDiff`
 
-- [ ] Task: Ветка `sensitive-replay-logs` в `dmg-core`; базовая линия — `bun run check` и `bun run e2e`, числа — в `summary.md`
+- [x] Task: Ветка `sensitive-replay-logs` в `dmg-core`; базовая линия — `bun run check` и `bun run e2e`, числа — в `summary.md` — dmg-core `43a23c5`
 - [ ] Task: Бриф — `dmg-tech-lead` (`slices/core-masks.md`)
     - [ ] имя новой причины `REQUEST_CONFLICT` (рабочее `executed`), описание в `core-errors.ts`
     - [ ] маркер «исполнено» через `complete` без смены порта `ReplayStore`: не совпадает с настоящим ответом, читается `InProcReplayStore` и `FileReplayStore` u7-school (`answer: v.unknown()`)
