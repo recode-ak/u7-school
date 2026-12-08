@@ -15,11 +15,6 @@
 
 ---
 
-- [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 17а очереди, первым**
-*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
-
----
-
 - [?] **Кандидат: состояние из графа — для агента-разработчика: пути к коду у узлов, сжатие страниц, каталоги событий и ошибок на модуль (`dmg-core`, `dmg-ui`) — п. 18 очереди**
 *Заготовка: [roadmap/state-for-agents.md](../roadmap/state-for-agents.md)*
 
@@ -27,6 +22,11 @@
 
 - [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди**
 *Заготовка: [roadmap/graph-queries.md](../roadmap/graph-queries.md)*
+
+---
+
+- [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 19а очереди**
+*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
 
 ---
 
