@@ -90,7 +90,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 - [ ] Task: Red-тесты (`dmg-test-designer`) скрипта на маленьких фикстурах JSONL: классы вызовов (обход: `docs/state/`, `grep` по `id` графа, `graph.json`; запрос: `show`/`impact`/`who-calls`), токены, образцы команд, ничего не пишет на диск; запуск — падают
 - [ ] Task: Реализация (автор): `scripts/agent-trails.ts` — чтение транскриптов, классификатор, отчёт (классы с зоной ответственности)
 - [ ] Task: Правила (оркестратор): раздел «Тропинки» в `process/token-economy.md` (В-10–В-12); шаг в «Завершении трека» `conductor/workflow.md`; `roadmap/tool-demand.md` не заводить до первой записи; проверить, нужна ли правка в polis (`kinship.md`)
-- [ ] Task: Подъём (оркестратор): `dmg-core#v0.17.0`, `dmg-ui#v0.24.0`; секция `graph.app` в `.dmg/config.json`, скрипты `graph`/`docs:gen` без аргумента; `bun install`, `bun run dmg:sync`, `bun run docs:gen`; строка «что есть сейчас» в `AGENTS.md`; `bun run check`
+- [x] Task: Подъём (оркестратор): `dmg-core#v0.17.0`, `dmg-ui#v0.24.0`; секция `graph.app` в `.dmg/config.json`, скрипты `graph`/`docs:gen` без аргумента; `bun install`, `bun run dmg:sync`, `bun run docs:gen`; строка «что есть сейчас» в `AGENTS.md`; `bun run check` — плюс `agents:sync` (копии ролей), `llms.txt`, `docs/tech-stack.md`; `check` 6409 pass; `impact` на T2 — приложение в `summary.md`
 - [ ] Task: Ревью (`dmg-reviewer`) и правки по `error`
 - [ ] Task: Conductor - User Manual Verification 'Фаза 5: u7-school — тропинки, правила, подъём' (Protocol in workflow.md)
 

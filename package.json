@@ -12,8 +12,8 @@
     "@biomejs/biome": "^2.5.13",
     "@types/bun": "latest",
     "@types/markdown-it": "^14.2.0",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.16.2",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.23.0"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.17.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.24.0"
   },
   "private": true,
   "scripts": {
@@ -27,12 +27,12 @@
     "dmg:check": "dmg-core sync --check",
     "docs:check": "dmg-core docs --check",
     "docs:links": "bun run scripts/doc-links.ts",
-    "docs:gen": "dmg-core docs gen scripts/open-school.graph.ts",
+    "docs:gen": "dmg-core docs gen",
     "agents:sync": "bun run scripts/agents-sync.ts",
     "agents:check": "bun run scripts/agents-sync.ts --check",
     "arch:check": "bun run scripts/arch-check.ts",
     "gen": "dmg-core gen",
-    "graph": "dmg-core graph scripts/open-school.graph.ts",
+    "graph": "dmg-core graph",
     "oplog": "bun run scripts/oplog.ts",
     "data:audit": "bun run scripts/data-audit.ts",
     "deploy": "bash scripts/deploy.sh",

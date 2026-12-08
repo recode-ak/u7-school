@@ -46,3 +46,22 @@
 | Ф4 ревью | `dmg-reviewer` | Sonnet | 2 вызова, ≈35k, 0,5 мин; 0 error, 1 major (тест на вид → табличный), 2 minor, 2 question |
 | Ф4 правки | `general-purpose` | Sonnet | 6 вызовов, ≈10k, 1,5 мин; 7849 pass; `dmg-ui` `083407b`, `e2d9bb7` (D-UI-157 и релиз — оркестратор) |
 | Ф5 бриф | `dmg-tech-lead` | Sonnet | 35 вызовов, ≈160k, 11 мин; формат транскриптов — по реальным файлам, прототип классификатора (обход ≈118 из 187 вызовов, ≈426k по Р-2); стратегических вопросов нет, 6 тактических — по рекомендациям |
+
+## Приложение: `impact` на T2 (Ф5, после подъёма)
+
+`bunx dmg-core impact createReview` и `show createReview` без пути (файл — `graph.app`), u7-school на `dmg-core` 0.17.0 и `dmg-ui` 0.24.0; 0,24 с на запрос.
+
+- **`impact`, зависят (5):** действие `reviewInput/write` (invokes) → экран `reviewInput` (хозяин) → UI-модуль `peer-review` и сторис `writeReviews` (includes) → приложение UI `openSchoolBot`; у экрана и сторис — пути к коду.
+- **`impact`, запускает (2):** событие `review/created` → уведомление `reviewReceived`.
+- **`show`, исходящие:** правила `recipientAllowed`, `windowOpen` (checks); ошибки `REVIEW_RECIPIENT_NOT_ALLOWED`, `REVIEW_WINDOW_CLOSED`, `REVIEW_CAMPAIGN_NOT_FOUND` (failsWith); агрегат `review` с путём (touches).
+
+| Затронутое из ответов замера 2026-12-08 | Есть в графе | Чем найдено |
+|---|---|---|
+| UC `createReview` | да | цель запроса, пути домена и backend |
+| правила окна и адресата | да | `show` (checks) |
+| новая ошибка запрета перезаписи | нет | узла ещё нет — её создаёт сама задача |
+| агрегат `review` (`overwrite`) | да | `show` (touches), путь `review.ar.ts`; метод `overwrite` — код |
+| экран `reviewInput`, его код | да | `impact`, глубина 2 |
+| сторис `writeReviews` (`updated`, примеры `rewrite*`) | сторис — да; варианты и примеры — нет | `impact`, глубина 3; примеры экрана — код |
+| хаб, ведущий на ввод при одном адресате | нет в `impact` | навигация (`leadsTo`) не обходится по В-7; виден из `show reviewInput` (входящие) |
+| тексты, тесты, гонка двух отправок, данные без миграции | нет | вне графа по замыслу (строка «карта, а не код») |

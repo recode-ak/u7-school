@@ -18,6 +18,9 @@
     }
   },
   "instructions": "AGENTS.md",
+  "graph": {
+    "app": "scripts/open-school.graph.ts"
+  },
   "gen": {
     "kernel": "platform/kernel/src",
     "domain": "platform/domain/src/{m}",
