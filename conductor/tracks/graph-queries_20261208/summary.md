@@ -41,3 +41,7 @@
 | Ф3 документы | `general-purpose` в роли `documentarian` | Sonnet | 40 вызовов, ≈136k, 4,5 мин; `docs:covers --strict` 11 warn → 0; D-123, лист `reference/graph-query.md` |
 | Ф3 сверка | `documentarian` (вместо `dmg-reviewer`: diff — документы) | Sonnet | 19 вызовов, ≈81k, 1,5 мин; 0 error/major, 7 minor — 6 поправил оркестратор, 1 отклонён |
 | Ф3 релиз | оркестратор | Opus | `dmg-core` `fe7b77e`, `3cad240`, тег `v0.17.0` локально; гейт релиза поймал `process.md` (`covers: agents/**`) |
+| Ф4 red | `dmg-test-designer` | Sonnet | 20 вызовов, ≈67k, 2 мин; 22 fail по делу; у Telegram своих видов нет |
+| Ф4 green | `general-purpose` | Sonnet | 8 вызовов, ≈53k, 2 мин; ожидания не правились, 2 переименования по NM-01; 7882 pass |
+| Ф4 ревью | `dmg-reviewer` | Sonnet | 2 вызова, ≈35k, 0,5 мин; 0 error, 1 major (тест на вид → табличный), 2 minor, 2 question |
+| Ф4 правки | `general-purpose` | Sonnet | 6 вызовов, ≈10k, 1,5 мин; 7849 pass; `dmg-ui` `083407b`, `e2d9bb7` (D-UI-157 и релиз — оркестратор) |

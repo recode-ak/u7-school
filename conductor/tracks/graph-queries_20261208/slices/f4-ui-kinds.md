@@ -47,3 +47,32 @@ CODE-01…04 `dmg-core` (`node_modules/dmg-core/docs/reference/rules.md`) и п�
 - Перечень видов — тестом; `impact` на учебном UI-приложении — путь действие → экран → сторис.
 
 ---
+
+## Отчёт `dmg-test-designer` (Sonnet; 20 вызовов, ≈67k, 2 мин)
+
+- Новое: `packages/core/src/graph/{ui-kinds.impact,ui-graph-query}.test.ts`, `packages/chat-ui/src/graph/chat-kinds.impact.test.ts`, `packages/web-ui/src/graph/page-kinds.impact.test.ts`, `packages/tg-bot/src/graph/telegram-kinds.impact.test.ts`.
+- Перечень: состав видов сверяется с таблицей (новый вид без решения — падение); по тесту на вид. Запросы на `ExampleAppDef` + `ExampleStubUiAppDef`: `who-calls createTask` (`invokes`), `listTasks` (`reads`), `catches` — не вызов; `impact createTask` — действие (1) → экран `taskList` (2, подъём) → сторис `planTasks` (3, `includes`) и UI-модуль `exampleUi/todo` (3, подъём) → приложение UI (4), набор не затронут; `leadsTo` не обходится; `task/completed` → уведомление `taskCompleted` (`notifiedBy`).
+- Красный прогон: 22 pass / 22 fail (проверено оркестратором); `tsc` и biome чисты.
+- Уточнения брифа: у Telegram своих видов нет (`kinds()` пуст — тест закрепляет); хозяин экрана — UI-модуль, сторис — через `includes`.
+
+## Отчёт автора (`general-purpose`, Sonnet; 8 вызовов, ≈53k, 2 мин)
+
+- Разметка по таблице: `ui-kinds.ts` (8 связей с `impact`, 5 узлов `partOfParent`), `chat-kinds.ts` (`chatSignal`, `chatReaction`); web и telegram — без пометок. JSDoc не добавлен (поля самоописательны, как в образце).
+- Ожидания тестов не правились — запросы сошлись с графом. Переименования по NM-01 (у теста нет юнита рядом): `ui-graph-query.test.ts` → `ui-graph-provider.query.test.ts`, `telegram-kinds.impact.test.ts` → `telegram-graph-provider.impact.test.ts`.
+- `check` 7882 pass (база 7838 + 44).
+
+## Отчёт ревьюера (`dmg-reviewer`, Sonnet; 2 вызова, ≈35k, 0,5 мин)
+
+`error` — нет; разметка совпадает с таблицей, ядро нейтрально (D-100). Дубль вне границ — нет.
+
+| ID | файл | суть | severity | решение оркестратора |
+|---|---|---|---|---|
+| TST-08 | `ui-kinds.impact.test.ts` | тест на каждый вид (22) вместо табличного | major | один табличный на связи, один на узлы; так же узлы chat |
+| TST-08 | `ui-graph-provider.query.test.ts` | `reads`/`catches` в запросах повторяют перечень | minor | оставить сквозной путь, `invokes`, `leadsTo`, `notifiedBy`; прочее удалить |
+| TST-08 | `ui-graph-provider.query.test.ts` | транзитивный `emits` — поведение ядра | question | удалить |
+| TST-08 | `telegram-graph-provider.impact.test.ts` | пустое `kinds()` | question | оставить — новый вид требует решения (критерий Ф4) |
+| TST-06 | `page-kinds.impact.test.ts` | жёсткий состав видов | minor | отклонено — намеренная охрана перечня |
+
+## Круг правок автора (Sonnet; 6 вызовов, ≈10k, 1,5 мин)
+
+Сделано по решениям; удалённые тесты — тесты самого среза до коммита (в историю не попали). `check` 7849 pass. Коммиты `dmg-ui`: `083407b` (срез), `e2d9bb7` (D-UI-157, README, версия 0.24.0; тег `v0.24.0` локально). Гейт релиза поймал упоминание `u7-school` в D-UI-157 (`checks/track-references.test.ts`) — формулировка исправлена до коммита.

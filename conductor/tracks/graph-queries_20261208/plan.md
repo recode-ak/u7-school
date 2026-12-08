@@ -77,8 +77,8 @@ Push тегов, слияние в `main`, выкатка — только с п
 ## Фаза 4: `dmg-ui` — разметка связей, релиз 0.24.0
 
 - [x] Task: worktree и ветка `graph-queries` в `dmg-ui` от `v0.23.0`; `dmg-core` → `v0.17.0` — [slices/f4-ui-kinds.md](./slices/f4-ui-kinds.md); база на 0.17.0 — 7838 pass
-- [ ] Task: Red-тест (`dmg-test-designer`): `impact` и `who-calls` на учебном UI-приложении пакета — действие → экран → сторис, `reads`, `catches`, навигация не обходится; запуск — падает
-- [ ] Task: Реализация (автор): пометки своих видов связей и видов узлов `partOfParent` (В-15), включая chat-виды `dmg-ui-chat`
+- [x] Task: Red-тест (`dmg-test-designer`): `impact` и `who-calls` на учебном UI-приложении пакета — действие → экран → сторис, `reads`, `catches`, навигация не обходится; запуск — падает (22 fail) `083407b`
+- [x] Task: Реализация (автор): пометки своих видов связей и видов узлов `partOfParent` (В-15), включая chat-виды `dmg-ui-chat` `083407b`
 - [ ] Task: Ревью (`dmg-reviewer`); решение D-UI-NN; релиз 0.24.0, локальный тег; push — вопрос Нурболату без срока
 - [ ] Task: Conductor - User Manual Verification 'Фаза 4: dmg-ui — разметка связей, релиз 0.24.0' (Protocol in workflow.md)
 
