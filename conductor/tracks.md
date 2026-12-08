@@ -15,7 +15,7 @@
 
 ---
 
-- [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди, после трека `state-for-agents`**
+- [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди, готов к постановке**
 *Заготовка: [roadmap/graph-queries.md](../roadmap/graph-queries.md)*
 
 ---
