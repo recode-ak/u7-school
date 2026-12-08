@@ -588,6 +588,7 @@ export class LearningWorld {
   /** Профили людей для `getUsersByIds`: имя по id; прочие — без профиля. */
   private readonly people = new Map<string, string>();
   private sessionRefusal: DomainError | undefined;
+  private closedElsewhere: string | undefined;
   /** Шаги, чьё чтение `getStreamStep` отвечает отказом. */
   readonly refusedSteps = new Set<string>();
   /** Свои записи хаба в порядке добавления: ровно в таком порядке их отдаёт `listOwnStudents`. */
@@ -662,6 +663,16 @@ export class LearningWorld {
   /** Все четыре команды занятия отказывают этой ошибкой (по умолчанию отвечают успехом). */
   withSessionRefusal(error: DomainError): this {
     this.sessionRefusal = error;
+    return this;
+  }
+
+  /**
+   * Начало и возврат занятия закрывают открытое занятие в потоке
+   * `streamId`: в ответе `startSession` и `returnSession` — `closedElsewhere`
+   * (по умолчанию его нет).
+   */
+  withClosedElsewhere(streamId: string): this {
+    this.closedElsewhere = streamId;
     return this;
   }
 
@@ -880,12 +891,24 @@ export class LearningWorld {
         this.sessionRefusal === undefined
           ? ok(value)
           : refuse(this.sessionRefusal);
+    const closed =
+      this.closedElsewhere === undefined
+        ? {}
+        : {
+            closedElsewhere: {
+              streamId: this.closedElsewhere,
+              startedAt: SESSION_AT - 85 * 60_000,
+              endedAt: SESSION_AT,
+              durationMinutes: 85,
+              steps: 4,
+            },
+          };
     kit.ucs.answer(
       StartSessionUcDef,
-      answer({ startedAt: SESSION_AT, reused: false }),
+      answer({ startedAt: SESSION_AT, reused: false, ...closed }),
     );
     kit.ucs.answer(EndSessionUcDef, answer({ durationMinutes: 85 }));
-    kit.ucs.answer(ReturnSessionUcDef, answer({ startedAt: SESSION_AT }));
+    kit.ucs.answer(ReturnSessionUcDef, answer({ idleMinutes: 60, ...closed }));
   }
 
   /** Результат `completeStep`; ответ не задан тестом — бросок, а не молчаливый успех. */

@@ -409,6 +409,27 @@ describe('шаг завершён — действия', () => {
     );
   });
 
+  test('«Начать занятие» закрыло занятие в другом потоке (closedElsewhere): адрес шага несёт closedStreamId этого потока', async () => {
+    const kit = programWorld('student')
+      .withTree(treeAtStep(4))
+      .withSession(closedBy('timeout'))
+      .withClosedElsewhere(streamId(2))
+      .kit();
+    const screen = await open(kit, 'student', LESSON_DONE);
+
+    const outcome = await screen.act({ action: 'begin', revision: 1, trace });
+
+    expect(outcome).toEqual(
+      movedTo('studyStep', {
+        streamId: STREAM,
+        projectId: projectId(1),
+        lessonId: lessonId(2),
+        stepId: stepId(4),
+        closedStreamId: streamId(2),
+      }),
+    );
+  });
+
   test('«Завершить занятие» — EndSession с записью и потоком; переход в хаб этого потока', async () => {
     const kit = sessionWorld().kit();
     const screen = await open(kit, 'student', LESSON_DONE);

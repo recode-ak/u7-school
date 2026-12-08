@@ -25,6 +25,7 @@ export class StepCardText {
   private constructor(
     private readonly step: Card,
     private readonly inSession: boolean,
+    private readonly closedTitle?: string,
   ) {}
 
   /** Шаг программы — чтение материала, о занятии ни слова. */
@@ -32,19 +33,28 @@ export class StepCardText {
     return new StepCardText(step, false);
   }
 
-  /** Шаг занятия — прохождение: корень «🎓 Занятие», состояние занятия. */
-  static session(step: Card): StepCardText {
-    return new StepCardText(step, true);
+  /**
+   * Шаг занятия — прохождение: корень «🎓 Занятие», состояние занятия.
+   * `closedTitle` — название потока, где занятие закрыто началом этого: строка над карточкой.
+   */
+  static session(step: Card, closedTitle?: string): StepCardText {
+    return new StepCardText(step, true, closedTitle);
   }
 
   /** Строит текст карточки. */
   build(): ReturnType<TextBuilder['build']> {
     const step = this.step;
+    const head = new TextBuilder();
+    if (this.closedTitle !== undefined) {
+      head
+        .text(`⏹ Занятие в потоке «${this.closedTitle}» завершено.`)
+        .paragraph();
+    }
     const text = ProgramCrumbs.of(
       { level: 'step', title: step.title, position: step.place.position },
       step.crumbs,
       this.inSession ? SESSION_ROOT : undefined,
-    ).write(new TextBuilder());
+    ).write(head);
     if (step.status !== undefined) {
       text
         .paragraph()

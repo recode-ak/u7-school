@@ -16,6 +16,7 @@ import {
   STUDENT_RECORD,
   stepId,
   streamId,
+  streamOf,
   subjectContext,
   treeAtStep,
   type WorldSession,
@@ -28,6 +29,11 @@ import {
 // `▶️ Начать занятие`, шаг остаётся. Не текущий шаг — `К текущему шагу` в
 // занятии; текущего нет (программа пройдена, запись закрыта) — `🎓 Моя учёба`.
 // Листания, «К уроку» и «К программе» нет: читать программу — `programStep`.
+//
+// Автосмена занятия: начало занятия, закрывшее открытое в другом потоке
+// (`closedElsewhere` в ответе UC), ведёт на шаг с `closedStreamId`; код
+// читает название того потока для строки «занятие завершено». Параметр живёт
+// на одном экране: следующие шаги его не получают.
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -67,7 +73,12 @@ const sessionWorld = () => programWorld('student').withSession(SESSION_OPEN);
 const open = (
   kit: RuntimeKit,
   audience: ProgramAudience,
-  at: { project?: number; lesson?: number; step: number },
+  at: {
+    project?: number;
+    lesson?: number;
+    step: number;
+    closedStreamId?: string;
+  },
 ) =>
   kit.runtime.open(
     StudyStepScreenDef.at({
@@ -75,6 +86,9 @@ const open = (
       projectId: projectId(at.project ?? 1),
       lessonId: lessonId(at.lesson ?? 1),
       stepId: stepId(at.step),
+      ...(at.closedStreamId === undefined
+        ? {}
+        : { closedStreamId: at.closedStreamId }),
     }),
     RuntimeKit.options(subjectContext(PROGRAM_SUBJECTS[audience])),
   );
@@ -484,5 +498,134 @@ describe('шаг занятия — занятие: действия', () => {
       refusal: { code: error.code, caught: true },
     });
     expect(screen.view().data).toEqual(before);
+  });
+});
+
+const OTHER = streamId(2);
+const OTHER_TITLE = 'Основы JavaScript — лето';
+
+/** Мир с занятием в потоке 1 и вторым потоком мира, где занятие закрыто. */
+const switchedWorld = () =>
+  sessionWorld().withStream(streamOf(2, { title: OTHER_TITLE }));
+
+const streamReads = (kit: RuntimeKit) =>
+  callsOf(kit, 'getStream').map((call) => call.input);
+
+describe('шаг занятия — строка о занятии, закрытом в другом потоке', () => {
+  test('closedStreamId в адресе: данные несут closedElsewhere с названием того потока; чтение getStream одно лишнее', async () => {
+    const plain = sessionWorld().kit();
+    await open(plain, 'student', { step: 2 });
+    const kit = switchedWorld().kit();
+
+    const screen = await open(kit, 'student', {
+      step: 2,
+      closedStreamId: OTHER,
+    });
+
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({
+      step: { status: 'current' },
+      closedElsewhere: { streamTitle: OTHER_TITLE },
+    });
+    expect(streamReads(kit)).toContainEqual({ streamId: OTHER });
+    expect(streamReads(kit)).toHaveLength(streamReads(plain).length + 1);
+  });
+
+  test('без closedStreamId: поля closedElsewhere нет, чтений чужого потока нет', async () => {
+    const kit = switchedWorld().kit();
+
+    const screen = await open(kit, 'student', { step: 2 });
+
+    expect(screen.view().data).not.toHaveProperty('closedElsewhere');
+    expect(streamReads(kit)).not.toContainEqual({ streamId: OTHER });
+  });
+
+  test('поток из closedStreamId не читается: экран готов, строки нет, дефектов нет', async () => {
+    const kit = sessionWorld().kit();
+
+    const screen = await open(kit, 'student', {
+      step: 2,
+      closedStreamId: OTHER,
+    });
+
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({ step: { status: 'current' } });
+    expect(screen.view().data).not.toHaveProperty('closedElsewhere');
+  });
+
+  test('closedStreamId равен текущему потоку: строки нет, лишнего чтения нет', async () => {
+    const plain = sessionWorld().kit();
+    await open(plain, 'student', { step: 2 });
+    const kit = sessionWorld().kit();
+
+    const screen = await open(kit, 'student', {
+      step: 2,
+      closedStreamId: STREAM,
+    });
+
+    expect(screen.view().data).not.toHaveProperty('closedElsewhere');
+    expect(streamReads(kit)).toHaveLength(streamReads(plain).length);
+  });
+
+  test('«Начать занятие» закрыло занятие в другом потоке: переход на тот же шаг с closedStreamId', async () => {
+    const world = programWorld('student').withClosedElsewhere(OTHER);
+    const kit = world.kit();
+    const screen = await open(kit, 'student', { step: 2 });
+    world.withSession(SESSION_OPEN);
+
+    const outcome = await screen.act({ action: 'begin', revision: 1, trace });
+
+    expect(outcome).toEqual(
+      movedTo('studyStep', {
+        streamId: STREAM,
+        ...CURRENT_STEP,
+        closedStreamId: OTHER,
+      }),
+    );
+  });
+
+  test('«Выполнено» на экране со строкой: следующий шаг без closedStreamId — строка не едет дальше', async () => {
+    const world = switchedWorld().withCompletion({
+      level: 'step',
+      currentStepId: stepId(3),
+    });
+    const kit = world.kit();
+    const screen = await open(kit, 'student', {
+      step: 2,
+      closedStreamId: OTHER,
+    });
+
+    const outcome = await screen.act({
+      action: 'complete',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual(
+      movedTo('studyStep', {
+        streamId: STREAM,
+        projectId: projectId(1),
+        lessonId: lessonId(1),
+        stepId: stepId(3),
+      }),
+    );
+  });
+
+  test('«К текущему шагу» на экране со строкой: адрес без closedStreamId', async () => {
+    const kit = switchedWorld().kit();
+    const screen = await open(kit, 'student', {
+      step: 1,
+      closedStreamId: OTHER,
+    });
+
+    const outcome = await screen.act({
+      action: 'toCurrent',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual(
+      movedTo('studyStep', { streamId: STREAM, ...CURRENT_STEP }),
+    );
   });
 });

@@ -1,20 +1,23 @@
+import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { CardGuard, Visible } from '@u7-scl/fe-app';
 import {
   StepDoneScreenDef,
   StudyHubScreenDef,
   StudyStepScreenDef,
 } from '@u7-scl/ui';
-import type { DomainError, Result } from 'dmg-core';
+import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
   type AvailabilityFns,
+  type DataOf,
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
 import type { LearningSubject } from '../shared/learning-subject';
-import { StepCard, type StepData } from '../shared/step-card';
+import { type StepAddress, StepCard, type StepData } from '../shared/step-card';
 
 type Step = typeof StudyStepScreenDef;
+type StudyStepExtra = Pick<DataOf<Step>, 'closedElsewhere'>;
 
 /**
  * Код шага занятия — прохождение. Данные — общая карточка шага (`StepCard`),
@@ -35,10 +38,7 @@ export class StudyStepScreenCode extends ScreenCode<Step, LearningSubject> {
       done: ({ params }, result) => {
         switch (result.level) {
           case 'step':
-            return StudyStepScreenDef.at({
-              ...params,
-              stepId: result.currentStepId,
-            });
+            return StudyStepScreenCode.stepAt(params, result.currentStepId);
           case 'lesson':
             return StepDoneScreenDef.at({
               streamId: params.streamId,
@@ -61,14 +61,19 @@ export class StudyStepScreenCode extends ScreenCode<Step, LearningSubject> {
               lessonId: params.lessonId,
             });
           case 'already_completed':
-            return StudyStepScreenDef.at(params);
+            return StudyStepScreenCode.stepAt(params, params.stepId);
         }
       },
     },
     begin: {
       command: ({ params, data }) =>
         StepCard.sessionInput(params, data, 'studyStep'),
-      done: ({ params }) => StudyStepScreenDef.at(params),
+      done: ({ params }, result) =>
+        StudyStepScreenCode.stepAt(
+          params,
+          params.stepId,
+          result.closedElsewhere?.streamId,
+        ),
     },
     end: {
       command: ({ params, data }) =>
@@ -82,12 +87,14 @@ export class StudyStepScreenCode extends ScreenCode<Step, LearningSubject> {
           'studyStep',
           'текущего шага',
         );
-        return StudyStepScreenDef.at({
-          streamId: params.streamId,
-          projectId: current.projectId,
-          lessonId: current.lessonId,
-          stepId: current.stepId,
-        });
+        return StudyStepScreenCode.stepAt(
+          {
+            ...params,
+            projectId: current.projectId,
+            lessonId: current.lessonId,
+          },
+          current.stepId,
+        );
       },
     },
     toStudy: {
@@ -111,13 +118,57 @@ export class StudyStepScreenCode extends ScreenCode<Step, LearningSubject> {
       ),
   };
 
-  override load({
+  /**
+   * Карточка шага плюс название потока, где занятие закрыто началом этого,
+   * если оно названо в адресе. Отказ чтения названия строки не даёт: экран
+   * остаётся рабочим. Свой поток не читается — закрыть в нём нечего.
+   */
+  override async load({
     params,
     read,
     context,
   }: LoadContext<Step, LearningSubject>): Promise<
-    Result<StepData, DomainError>
+    Result<StepData & StudyStepExtra, DomainError>
   > {
-    return StepCard.load(read, context.subject?.uuid, params, 'studyStep');
+    const card = await StepCard.load(
+      read,
+      context.subject?.uuid,
+      params,
+      'studyStep',
+    );
+    if (
+      !card.ok ||
+      card.value.step === undefined ||
+      params.closedStreamId === undefined ||
+      params.closedStreamId === params.streamId
+    ) {
+      return card;
+    }
+    const closed = await read(GetStreamUcDef, {
+      streamId: params.closedStreamId,
+    });
+    if (!closed.ok) return card;
+    return ok({
+      ...card.value,
+      closedElsewhere: { streamTitle: closed.value.title },
+    });
+  }
+
+  /**
+   * Адрес шага из четырёх полей: `closedStreamId` живёт только на экране, куда
+   * его положило действие занятия, и дальше по шагам не едет.
+   */
+  private static stepAt(
+    address: StepAddress,
+    stepId: string,
+    closedStreamId?: string,
+  ) {
+    return StudyStepScreenDef.at({
+      streamId: address.streamId,
+      projectId: address.projectId,
+      lessonId: address.lessonId,
+      stepId,
+      ...(closedStreamId === undefined ? {} : { closedStreamId }),
+    });
   }
 }

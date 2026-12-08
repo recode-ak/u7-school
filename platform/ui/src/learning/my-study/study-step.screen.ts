@@ -11,6 +11,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamTitle } from '../../streams/shared/inactivity-data';
 import { ProgramStepData } from '../shared/program-data';
 import {
   LESSON_CRUMB,
@@ -51,6 +52,14 @@ export const StudyStepScreenDef = ScreenDef.define({
     projectId: F.uuid('проекта'),
     lessonId: F.uuid('урока'),
     stepId: F.uuid('шага'),
+    closedStreamId: v.optional(
+      v.pipe(
+        F.uuid('закрытого потока'),
+        v.description(
+          'Поток, где занятие закрыто началом этого; только для строки об этом',
+        ),
+      ),
+    ),
   }),
   reads: [
     GetStreamUcDef,
@@ -58,7 +67,17 @@ export const StudyStepScreenDef = ScreenDef.define({
     GetStudentProgressUcDef,
     GetStreamStepUcDef,
   ],
-  data: ProgramStepData,
+  data: v.object({
+    ...ProgramStepData.entries,
+    closedElsewhere: v.optional(
+      v.pipe(
+        v.object({ streamTitle: StreamTitle }),
+        v.description(
+          'Занятие в другом потоке закрыто началом этого: название того потока для строки «Занятие в потоке … завершено»',
+        ),
+      ),
+    ),
+  }),
   actions: {
     complete: {
       label: '✅ Выполнено',
@@ -199,6 +218,30 @@ export const StudyStepScreenDef = ScreenDef.define({
           status: 'completed',
           lessonProgress: { completed: 2, total: 2 },
         },
+      },
+    },
+    afterSwitch: {
+      label: 'После автосмены занятия',
+      description:
+        'Начало занятия закрыло занятие в другом потоке: над карточкой строка «Занятие в потоке … завершено».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+        closedStreamId: '00000000-0000-4000-8000-0000000b0002',
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: CONTRACT_BODY,
+          status: 'current',
+          lessonProgress: { completed: 1, total: 2 },
+          completion: { studentId: STUDENT_RECORD, sessionOpen: true },
+        },
+        closedElsewhere: { streamTitle: 'Основы JavaScript — лето' },
       },
     },
     missing: {

@@ -227,3 +227,13 @@
 1. Бриф принят без правок по существу; утверждения о коде сверены (`choose` `:241-256`, `ClosedElsewhereVo`, `...params` в `studyStep.complete/begin`, последний `D-OS-14`).
 2. Тактические решения 4–7 брифа — без вопроса Нурболату (стратегии нет, переиграть — одна правка); строки — в «Решения без ответа» `summary.md`.
 3. Критерий grep приёмки Ф3 в `plan.md` дополнен `нет живой записи` (расхождение 6); `D-OS-NN` → `D-OS-15`.
+
+## Отчёт `dmg-test-designer` (Red, 2026-12-09)
+
+Sonnet, ≈132k. Красные по существу — 23 (проверено оркестратором: 677 pass / 23 fail по 12 файлам): H1, H2, H4, пример `twoLive` и полнота примеров; L1 ×3, L2, L3 (`begin`, `complete`, плюс `toCurrent` без параметра — добавлено), L4 ×3 (с параметром, отказ чтения, параметр равен текущему потоку), L5; N1 ×2, N2, N3 ×2; списки снимков `studyStep afterSwitch`, `studyHub twoLive`. Характеризация зелёная сразу: H3, «две записи одного потока — не две живые», L1/L4/L5 без параметра, N1 ссылка, N2 заголовок, I1, R1, P1, P2 — дефектов backend нет. Удалённых тестов нет; переписаны: `study-stalled.ncode.test.ts` «данные — дни, чтений нет» (→ N1), два утверждения e2e `streams-inactivity`, шапка `study-hub.scode.test.ts`. В `learning-world.test-kit.ts` — `withClosedElsewhere(streamId)`; ответ `returnSession` в мире приведён к контракту.
+
+**Решение оркестратора:** `complete` с исходом `already_completed` после явной сборки адреса ведёт на тот же шаг без `closedStreamId` (строка не повторяется); отдельного теста не нужно — правило то же, что у `toCurrent`.
+
+## Отчёт `dmg-ui-author` (Green, 2026-12-09)
+
+Sonnet, ≈96k. Хаб — `choose` считает живых по `lines`, `stepAt(data, closedStreamId?)`; `stepDone.toNext(…, closedStreamId?)`; `studyStep` — статический `stepAt` из четырёх полей в `complete`, `begin`, `toCurrent` (`already_completed` — тот же шаг без параметра); `load` читает название закрытого потока (отказ — без строки; равен текущему или шага нет — без чтения); `StepCardText.session(step, closedTitle?)`; `studyStalled` — чтение `getStream`, отказ — отказ загрузки. Снимки: изменены `studyStalled first/repeat`, добавлены `studyHub twoLive`, `studyStep afterSwitch` — других нет (проверено оркестратором). `bun run check` (оркестратор): 7090 pass / 0 fail, 379 снимков. Отклонений от брифа нет. Документы задачи «Документы» правил оркестратор параллельно (D-OS-15, `stream.md`, `school.md`, D-DEBT-16, `README.md`, `schools-system.md`).

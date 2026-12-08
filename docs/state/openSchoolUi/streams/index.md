@@ -83,7 +83,7 @@
 | [Ты снят с учёбы](studentRemoved.md) `studentRemoved` | Студенту сообщают, что его сняли с учёбы в потоке: по решению ментора — с просьбой написать ему, если это ошибка; за бездействие — с напоминанием, что прогресс сохранён и вернуться можно через ментора. | examples: removed, otherStream, byMentor |
 | [🎓 Итог по модулю](studyOutcome.md) `studyOutcome` | Студенту сообщают итог по модулю и ведут в «Что дальше?»: учиться дальше, повторить модуль или пока не решать. | examples: advanced, advancedLastModule, notAdvanced, unfinished, long, markdown |
 | [🎓 Итог по модулю изменён](studyOutcomeChanged.md) `studyOutcomeChanged` | Студенту сообщают, что ментор пересмотрел итог по модулю: каким итог был и каким стал, что новый итог значит и что можно сделать; из сообщения можно перейти в «Что дальше?». | examples: advanced, notAdvanced, unfinished, long, markdown |
-| [Учёба стоит](studyStalled.md) `studyStalled` | Студенту сообщают, сколько дней он не занимается, и что при бездействии ментор может снять его с учёбы. | examples: first, repeat |
+| [Учёба стоит](studyStalled.md) `studyStalled` | Студенту сообщают, сколько дней он не занимается в потоке, и что при бездействии ментор может снять его с учёбы. | examples: first, repeat |
 | [⏳ Тема потока скоро удалится](topicRemovalSoon.md) `topicRemovalSoon` | За двое суток до удаления темы потока выпускнику без другого основания остаться в группе студентов напоминают выбрать «Что дальше?». | examples: advanced, notAdvanced, noDay, long, markdown |
 
 ## Свойства

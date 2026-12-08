@@ -34,7 +34,7 @@
 ## Свойства
 
 - `hint`: Шаг в занятии: прочитать и отметить выполненным
-- `examples`: inSession, noSession, notCurrent, finished, missing
+- `examples`: inSession, noSession, notCurrent, finished, afterSwitch, missing
 
 ### `params`
 
@@ -44,3 +44,4 @@
 | `projectId` | string (uuid) | да | Идентификатор проекта |
 | `lessonId` | string (uuid) | да | Идентификатор урока |
 | `stepId` | string (uuid) | да | Идентификатор шага |
+| `closedStreamId` | string (uuid) | нет | Поток, где занятие закрыто началом этого; только для строки об этом |

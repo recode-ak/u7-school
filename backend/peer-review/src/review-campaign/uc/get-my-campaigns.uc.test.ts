@@ -87,6 +87,32 @@ describe('GetMyCampaignsUc (ФР-7)', () => {
     expect(card?.progress).toEqual({ done: 2, total: 2 });
   });
 
+  it('две кампании человека в двух потоках: две карточки со своим scopeId, прогресс у каждой свой', async () => {
+    const inFirst = campaign();
+    const inSecond = campaign({ scopeId: IDS.scope2 });
+    answer([inFirst, inSecond]);
+    reviews.seed(
+      ...factReviews(
+        [
+          { authorId: IDS.alice, recipientId: IDS.mentor },
+          { authorId: IDS.alice, recipientId: IDS.bob },
+        ],
+        inFirst.uuid,
+      ),
+    );
+
+    const cards = expectOk(
+      await makeUc().handle({}, as(IDS.alice), TEST_TRACE),
+    );
+
+    expect(
+      cards.map((c) => [c.campaignId, c.scopeId, c.myRole, c.progress]),
+    ).toEqual([
+      [inFirst.uuid, IDS.scope, 'subject', { done: 2, total: 2 }],
+      [inSecond.uuid, IDS.scope2, 'subject', { done: 0, total: 2 }],
+    ]);
+  });
+
   it('filter: по scopeId и по context', async () => {
     const inScope = campaign();
     const otherScope = campaign({ scopeId: IDS.scope2 });
