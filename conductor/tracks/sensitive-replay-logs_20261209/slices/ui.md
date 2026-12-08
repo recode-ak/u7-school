@@ -125,7 +125,7 @@ CODE-04, TST-05, TST-08, TST-10, ERR-07, UI-26. Предикат — стати�
 | `docs/guides/web-channel-client.md:82` | `input` или `executed` |
 | `docs/decisions.md:443, 799, 950` | не править (история) |
 | `debt.md` | DEBT-UI-2 (`:25-29`) — удалить; DEBT-UI-31 (`:98-102`) — только набор символов идентификаторов клиента: убрать `command-replay.ts` из «Места» и хвост о логе повтора из «Погашает» (ФР-4 закрыт в Ф1) |
-| `README.md:41, 98` | `0.24.0` → `0.25.0`; в «Что сломано» в начало: «в `0.25.0` (с `0.24.0`) — опора `dmg-core ^0.18.0`; текст замечания поля с `F.sensitive`/`F.secret` — `Значение не подходит (<тип>…)`; отказ `REQUEST_CONFLICT` с `reason: 'executed'` сбрасывает форму и мастер, как `input`; `F.service` на форму не влияет — [D-UI-158](docs/decisions.md);» |
+| `README.md:41, 98` | `0.24.0` → `0.25.0`; в «Что сломано» в начало: «в `0.25.0` (с `0.24.0`) — опора `dmg-core ^0.18.0`; текст замечания поля с `F.sensitive`/`F.secret` — `Значение не подходит (<тип>…)`; отказ `REQUEST_CONFLICT` с `reason: 'executed'` сбрасывает форму и мастер, как `input`; `F.service` на форму не влияет — D-UI-158 (`docs/decisions.md` dmg-ui);» |
 | `docs/index.md`, `llms.txt` | если перечисляют решения по номерам (`grep D-UI-157`) — добавить `D-UI-158` |
 
 Проверка — `bun run docs:check`.
