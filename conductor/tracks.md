@@ -20,11 +20,6 @@
 
 ---
 
-- [?] **Кандидат: `dmg-core` — чувствительное в хранилище повторов и логах (DEBT-8, DEBT-3), метка служебного поля `F.service` — п. 23 очереди**
-*Заготовка: [roadmap/sensitive-replay-logs.md](../roadmap/sensitive-replay-logs.md)*
-
----
-
 - [?] **Кандидат: аудит тестов u7-school по принципу «польза на тест» (T-DEBT-15): e2e раннера бота, два мира тестов, UC против Policy и Ar — п. 21 очереди**
 *Заготовка: [roadmap/test-audit.md](../roadmap/test-audit.md)*
 
@@ -47,3 +42,8 @@
 
 - [ ] **Track: Несколько курсов одновременно — снять правило «одна живая запись на платформу», чтения по потоку, «Моя учёба» при нескольких записях (п. 20а очереди)**
 *Link: [./tracks/multi-enrollment_20261208/](./tracks/multi-enrollment_20261208/)*
+
+---
+
+- [ ] **Track: Открытые данные — `F.secret` и `F.sensitive` в повторах и логах, метка `F.service`, сверка меток u7-school (п. 23 очереди; параллельно с п. 20а: пакеты сразу, u7-school — после слияния `multi-enrollment`)**
+*Link: [./tracks/sensitive-replay-logs_20261209/](./tracks/sensitive-replay-logs_20261209/)*
