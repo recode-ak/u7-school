@@ -15,7 +15,7 @@
 
 ---
 
-- [~] **Track: Запросы к графу — `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4), пометка направления на виде связи (`dmg-ui`), тропинки — п. 19 очереди; ветка `graph-queries`, рабочая копия `../u7-school-graph-queries`**
+- [x] **Track: Запросы к графу — `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4), пометка направления на виде связи (`dmg-ui`), тропинки — п. 19 очереди; ветка `graph-queries`, рабочая копия `../u7-school-graph-queries`**
 *Link: [./tracks/graph-queries_20261208/](./tracks/graph-queries_20261208/); заготовка: [roadmap/graph-queries.md](../roadmap/graph-queries.md)*
 
 ---
