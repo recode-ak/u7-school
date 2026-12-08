@@ -34,3 +34,7 @@
 | Ф1 ревью | `dmg-reviewer` | Opus | 29 вызовов, ≈132k, 5 мин; 0 error, 5 major (1 поведение, 4 дубля), 10 minor, 1 question |
 | Ф1 правки | `general-purpose` | Opus | 16 вызовов, ≈30k, 3 мин; 3185 pass; `dmg-core` `011e02a`, `77fb576` |
 | Ф2 бриф | `dmg-tech-lead` | Sonnet, high | 53 вызова, ≈197k, 9,5 мин; замер на u7 ≈0,3 с на запрос — мера (кэш, индекс) не нужна; стратегических вопросов нет, 9 тактических — по рекомендациям |
+| Ф2 red | `dmg-test-designer` | Sonnet | 23 вызова, ≈118k, 4,5 мин; 21 fail + 4 файла без модулей — по делу; 1 расхождение образца брифа (порядок `totals`) |
+| Ф2 green | `general-purpose` | Opus | 30 вызовов, ≈137k, 10 мин; 3234 pass; 1 правка теста (порог Ф1), 1 круг по biome (`AppFile` — экземпляр) |
+| Ф2 ревью | `dmg-reviewer` | Sonnet, high | 17 вызовов, ≈94k, 2 мин; 0 error, 1 major (порядок Р-5 без теста), 6 minor, 2 question |
+| Ф2 правки | `general-purpose` | Opus | 4 вызова, ≈10k, 1 мин; 3232 pass; `dmg-core` `f8d4576` |

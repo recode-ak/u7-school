@@ -230,9 +230,9 @@ show: «next» неоднозначен — 16 узлов; укажи больш
   example/todo/task/created — Событие «Задача создана» · emits
 
 Итого по видам узлов
-  Приложение UI — зависят 1
   Событие — запускает 1
   Экран — зависят 1
+  Приложение UI — зависят 1
 
 <граница>
 ```
@@ -406,3 +406,40 @@ CODE-01 (типы в `*.types.ts`, имена по `naming.md`), CODE-02 (`priva
 - Замер на u7 — кодом ветки, пометки Ф4 имитированы обёрткой `kinds()`; совпало с брифом Ф1 (`stream/stream` — 102, `createReview` — 5 + 2). Скрипты — scratchpad (`measure2.ts`, `measure3.ts`). `docs gen --check` веткой на u7 — «расхождений нет (251)».
 - Сомнения: п. 3 (`parent`) — решён выше; `show` без состава — п. 8.
 - Навигация: схема конфига — `src/gen/project-config.ts`, а не `cli-config.ts` (там смысл по пакету); бриф Ф1 не влез в одно чтение.
+
+## Отчёт `dmg-test-designer` (Sonnet; 23 вызова, ≈118k, 4,5 мин)
+
+- Новое: `src/cli/{app-file,query-text,query-command,main-query}.test.ts` (3 + 14 + 17 + 5); дописаны `project-config.test.ts` (+3, таблица отказов Р-1 в одном тесте), `main-graph.test.ts` (+3), `main-docs-gen.test.ts` (+3); правка ожиданий — только `USAGE_GRAPH`, `USAGE_GEN` и `config.graph` в «пустой объект». Всего ≈ +48.
+- Красный прогон: 779 pass / 21 fail, 4 файла не грузятся (нет `app-file`, `query-text`, `query-command`); 14 — «неизвестное поле «graph»»; 8 — константы справки и новая проводка `graph`/`docs gen`. `tsc` — только ошибки ненаписанного кода. Проверено оркестратором.
+- Расхождение образца: порядок «Итого по видам» — по `totals` Ф1 (`kind`), образец выше поправлен.
+- Допущения для автора (оркестратор принял): `QueryText` — экземпляр, `show/whoCalls/impact` → `string[]` с пустой строкой и `BOUNDARY` в конце, `BOUNDARY` статический; `QueryCommand.NAMES` = `['show','who-calls','impact']`, `QueryName` — из `query-command.types.ts`; пустые случаи — «Вызывающих нет (по связям графа).», «Зависят от узла — нет» и «Узел запускает — нет» (обе строки), «Связей нет.»; цели `graph.app` в тестах — внутри проекта (абсолютный путь схема отвергает).
+- TST-08: удалений нет.
+
+## Отчёт автора (`general-purpose`, Opus; 28 + 2 вызова, ≈137k, 10 мин)
+
+- Новое: `src/cli/{app-file,query-text,query-command,query-command.types}.ts`; правка: `src/gen/project-config{,.types}.ts`, `src/cli/{graph-command,docs-gen-command,main}.ts`. `check` — 3234 pass (база 3185, +49), `tsc` и biome чисты; `grep` имён `dmg-ui` — пусто.
+- Замер (u7, только чтение, до Ф4): `impact stream/stream` — 260 мс ×3 (43 строки без пометок `dmg-ui`), `impact createReview` — 240–250 мс; учебное `show createTask` — 50–70 мс. Мера (кэш, индекс) не нужна.
+- Правка теста: `query-command.test.ts:123,128` — ввод `createRevew` → `createTsk`: порог Левенштейна Ф1 (≤ 3 для 11 знаков) не даёт ближайших на учебном графе; образец брифа был из u7.
+- Отклонения (оркестратор принял): `unknown` без ближайших — одна строка `show: нет узла «x»`; хвост «Код:» — последним в строке узла; пустое `description` и пустые `totals` не печатаются; `invalid` id — `usage` с текстом резолвера.
+- biome `noStaticOnlyClass` на `AppFile` → решение оркестратора: экземпляр `new AppFile(command).pick(argument, config)` (в пакете нет static-only классов, конфиг biome не трогаем).
+- Для Ф3: JSDoc новых классов ссылается на D-92 — заменить на новый D-NN; `QueryText.BOUNDARY` ≠ `StateDocs.BOUNDARY` хвостом; `graph` с аргументом конфиг не читает, запросы и `docs gen` читают всегда (битый конфиг — код 1); `--json` — публичный контракт; сообщение «не указан файл приложения (аргумент или graph.app в .dmg/config.json)»; прежний `dmg-core` на секции `graph` падает.
+
+## Отчёт ревьюера (`dmg-reviewer`, Sonnet, high; 17 вызовов, ≈94k, 2 мин)
+
+`error` — нет. Сохраняемое поведение, коды и потоки, `--json`, детерминизм, секция `graph`, CODE-01…03, `grep` — без замечаний. Дубль вне границ — нет.
+
+| ID | файл:строка | суть | severity | решение оркестратора |
+|---|---|---|---|---|
+| TST-05 | `main-docs-gen.test.ts:535-551` | порядок Р-5 (файл до `place`) не закреплён: `project()` всегда задаёт `docs.generated` | major | тест «нет файла, нет `graph.app`, нет `docs.generated` → 2» |
+| TST-05 | `query-command.ts:77` | ветка `DocsGenError` (код 1) без теста | question | строка в тесте «сбои загрузки» |
+| TST-09 | `query-command.test.ts:89` | «NAMES — три команды» — тавтология | minor | удалить |
+| TST-08 | `query-text.test.ts:147-162` | «граница» — дубль полных текстов | minor | удалить |
+| TST-08 | `query-text.test.ts:216-223` | событие без «Код:» — дубль :84 и таблицы хвостов | minor | удалить |
+| TST-09 | `query-command.test.ts:214-216` | фрагмент `'show: '` не отличает причину | minor | содержательные фрагменты |
+| CODE-04 | `project-config.test.ts:723` | имя теста ссылается на пункт брифа | minor | «тексты отказов» |
+| CODE-03 | `app-file.test.ts:17` | `as Error` | minor | `instanceof Error` |
+| CODE-04 | `app-file.ts:7`, `query-command.ts:21`, `query-text.ts:19` | D-92 не про этот код | question | D-96 (файл приложения, загрузчик), D-122 (граница); в Ф3 — новый D-NN |
+
+## Круг правок автора (Opus; 4 вызова, ≈10k, 1 мин)
+
+Пункты 1–7 сделаны: тест порядка Р-5 (`docs gen` без файла и без конфига → 2), ветка `DocsGenError` в «сбоях загрузки», содержательные фрагменты ошибок ввода, имена и `instanceof`, JSDoc D-96/D-122 (и у `ProjectConfig.graphSection`). Удалены 3 теста среза до коммита (в историю не попали): «NAMES — три команды», «граница», «событие без «Код:»» — покрыты полными текстами и `main-query.test.ts`. `check` — 3232 pass. Коммит `dmg-core` `f8d4576`.
