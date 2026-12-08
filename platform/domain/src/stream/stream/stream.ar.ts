@@ -159,11 +159,11 @@ const TEXT_FIELDS = [
   'additional',
 ] as const;
 
-/** Поля набора: правятся только в наборе. */
-const ENROLLMENT_FIELDS = ['startDate', 'enrollmentKey'] as const;
+/** Поля с замком по статусу: дата — только в наборе, слово — в наборе и пока поток идёт. */
+const ENROLLMENT_GATED_FIELDS = ['startDate', 'enrollmentKey'] as const;
 type EditableField =
   | (typeof TEXT_FIELDS)[number]
-  | (typeof ENROLLMENT_FIELDS)[number];
+  | (typeof ENROLLMENT_GATED_FIELDS)[number];
 
 /**
  * Правка потока: не прислано — не менять, `null` — очистить необязательное
@@ -229,7 +229,7 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
 
   /** Поля, которые правка затронула: прислано всё, кроме `undefined`. */
   private static touchedFields(change: StreamEdit): EditableField[] {
-    return [...TEXT_FIELDS, ...ENROLLMENT_FIELDS].filter(
+    return [...TEXT_FIELDS, ...ENROLLMENT_GATED_FIELDS].filter(
       (field) => change[field] !== undefined,
     );
   }
