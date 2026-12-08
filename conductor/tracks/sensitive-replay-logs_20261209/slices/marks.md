@@ -162,3 +162,10 @@ u7-school `process/rules.md`: ARC-06, ARC-10, TST-06, TST-09. `dmg-core`: DOM-11
 ## Навигация (от `dmg-tech-lead`)
 
 - Как `F.service` ведёт себя внутри `v.optional`/VO — в документации пакета не описано; ответ — исходники `schema-mark.ts` и проба (`marked` истинно только для внешней обёртки; `toJsonSchema` ставит `service` на узел в обеих формах). Гайд `state.md` §2 и `oplog.md` дают критерий, но не форму записи.
+
+## Отчёты
+
+- **Red** (`dmg-test-designer` Sonnet): 44 красных по существу (user 11, stream 4, student 2, review 4, review.meaning 1, questionnaire 14, wish 1, oplog 7); `QuestionnaireState` в JSON Schema — `oneOf` по статусам, `service` проверяется во всех ветках с полем.
+- **Green** (`dmg-domain-author` Sonnet): правки по таблицам А–В без отклонений и эскалаций; `check` 7102 pass. Документы проекта — оркестратор.
+- **Ревью** (`dmg-reviewer` Sonnet): error нет. Принято: удалить контроль `topic.handle` и `startedAt` (TST-08), уточнить комментарии `questionnaire.screen.ts`, `stream.state.ts`, перенос в `backup.md`. Оставлено: `timeZone` в `user.marks` (решение брифа), счёт записей `answer` (Ф5 перепишет). Вопрос «перевод `reviewInput` на `fields`» — хвост трека. Итог `check` — 7100 pass, `31387cf`.
+

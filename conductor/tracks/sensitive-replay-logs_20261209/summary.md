@@ -32,6 +32,9 @@
 | Ф2 · документы | general-purpose Sonnet (вместо `documentarian` — у роли нет записи) | 33 вызова, ≈117k, 4 мин; аудит — `documentarian` Sonnet, 10 вызовов ≈69k: 3 мелкие правки |
 | Ф2 · ревью | `dmg-reviewer` Opus | 17 вызовов, ≈95k; 1 error (`X \| null` в показе меток), 4 warn, 8 info |
 | Ф4 · бриф | `dmg-tech-lead` Sonnet | 28 вызовов, ≈107k, 4 мин; 37 строк `F.sensitive` сверены с ФР-6, 4 тактических вопроса — решены оркестратором (`enrollmentKeyChangedAt` — `F.service` сверх списка) |
+| Ф4 · red | `dmg-test-designer` Sonnet | 16 вызовов, ≈67k, 2 мин; 44 красных по существу |
+| Ф4 · green | `dmg-domain-author` Sonnet | 8 вызовов, ≈51k, 3 мин; эскалаций нет; документы проекта — оркестратор |
+| Ф4 · ревью | `dmg-reviewer` Sonnet | 8 вызовов, ≈64k; error нет, 9 info: 2 контрольных теста удалены, 3 правки текста |
 
 ## Тесты: что защищал → где покрыто
 
@@ -71,3 +74,17 @@
 | ревью: `page-client.test.ts` параметр `executed` | `PageClient` причину не читает → `page-form-model.test.ts` |
 | ревью: `refusal-text.test.ts` «отказ без причины (`SERVER_INTERNAL`)» | → «другой код с reason input», «`REQUEST_CONFLICT` без причины» |
 | ревью: точный литерал в `input-form.test.ts`, `screen-instance.form.test.ts` | формат → `schema-check.test.ts`/`issue-text.test.ts`; здесь — «замечание есть, значения нет» |
+
+Ф4, u7-school (7085 → 7100; затронутые файлы 55 → 70: проверки `F.service`, новый `student.marks.test.ts`, события анкеты по одному, вход `listUsers.telegramId`, оплог «скрыто/открыто»):
+
+| Удалённый / переписанный тест | Что защищал → где покрыто |
+|---|---|
+| `*.sensitive.test.ts` (user, stream, review, questionnaire, wish) → `*.marks.test.ts` | метки персональных полей → те же места, инверсия (`isSensitive` ложно); `enrollmentKey` (5 мест) — истинно; + `F.service` по `toJsonSchema` |
+| `user.state.test.ts` «`timeZone` не `F.sensitive`» | контроль на фоне меток → строка `timeZone` в `user.marks.test.ts` |
+| `questionnaire.sensitive.test.ts` «помечено поле `answers`, а не `answerText`» | общая метка снята (ФР-6) → поэлементная маска — тест Ф5 |
+| `review.meaning.test.ts` «`sensitive: true` у входа `createReview`» | переписан: `sensitive` нет |
+| `u7-app.oplog.test.ts` «в строках JSONL нет: имя, ник, `telegramId`, отзыв, `ownerInfo`, уточнение»; «в записях `answer` нет ответа» | инвертированы: открыто в записях своей операции (ФР-1); скрыто — три кодовых слова + `'[redacted]'` у входа `enrollStudent`; счёт «две записи `answer`» не закреплён — блок перепишет Ф5 |
+| ревью: `stream.marks` «`topic.handle` не служебное», `student.marks` «`startedAt` не служебное» | контроль без правила (TST-08) → не нужен |
+
+Ф4: подсказка гейта «вызови `dmg-data-keeper`» (затронуты `*.state.ts`) — не вызывался: правка только меток-обёрток (`pipe` сохраняет `type` схемы), форма и разбор те же, фикстуры читаются, `check` зелёный.
+
