@@ -12,7 +12,7 @@
 
 ## 2. Несколько курсов и школ одновременно
 
-Направление и API закреплены — [multi-enrollment.md](./multi-enrollment.md); трек — п. 20а очереди (Нурболат, 2026-12-08).
+Несколько курсов — сделано треком `multi-enrollment` (п. 20а очереди, 2026-12-09): D-OS-15 ([decisions.md](../docs/decisions.md)). Всё «по школе» — требования к треку модуля школ ([schools-system.md](./schools-system.md)).
 
 ## 3. Хвосты `learning` для трека `mentor`
 

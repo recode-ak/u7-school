@@ -27,7 +27,6 @@
 - [tasks-system.md](./tasks-system.md) — концепция системы задач и уведомлений
 - [content-management.md](./content-management.md) — видение управления учебным контентом
 - [course-module-history.md](./course-module-history.md) — заготовка трека истории модулей курса
-- [multi-enrollment.md](./multi-enrollment.md) — несколько курсов и школ одновременно: заготовка spec (п. 20а очереди), § 0 — треку п. 20
 - [my-profile.md](./my-profile.md) — вход для модуля «Мой профиль»
 - [dmg-ui-form.md](./dmg-ui-form.md) — вход для трека формы: каналонезависимый движок и мастер чата
 - [dmg-ui-tg-rich.md](./dmg-ui-tg-rich.md) — вход для трека структурного текста и «богатых» сообщений Telegram

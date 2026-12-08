@@ -2,7 +2,7 @@
 
 **Назначение:** постановка Ф1 трека `multi-enrollment_20261208`: снять правило «одна живая запись», дать DQS вопросов с областью, развести уход из группы и занятие по записям. Читают `dmg-test-designer`, `dmg-domain-author`, `dmg-api-author`, `dmg-reviewer`.
 
-Входы: [spec](../spec.md) (ФР-1, ФР-2, ФР-3, ФР-8; приёмки 1–4, доменная часть 10), [plan](../plan.md) Ф1, [заготовка](../../../../roadmap/multi-enrollment.md) § 3–4. Узлы — `docs/state/open-school/stream/` (страницы `enrollStudent`, `approveEnrollmentRequest`, `reinstateStudent`, `acceptGroupLeave`, `startSession`, `returnSession`, `leftGroup`, `sessionClosed`); путь к коду ниже — по строке «Код:».
+Входы: [spec](../spec.md) (ФР-1, ФР-2, ФР-3, ФР-8; приёмки 1–4, доменная часть 10), [plan](../plan.md) Ф1, заготовка `roadmap/multi-enrollment.md` § 3–4 (удалена в конце трека, есть в git). Узлы — `docs/state/open-school/stream/` (страницы `enrollStudent`, `approveEnrollmentRequest`, `reinstateStudent`, `acceptGroupLeave`, `startSession`, `returnSession`, `leftGroup`, `sessionClosed`); путь к коду ниже — по строке «Код:».
 
 ## Расхождения spec с кодом
 

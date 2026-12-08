@@ -2,7 +2,7 @@
 
 **Назначение:** постановка Ф2 трека `multi-enrollment_20261208`: экраны `stream-card` и `stream-enroll` берут запись зрителя из записи **этого** потока, UC `getActiveStudent` и `getStudentByUser` с Policy `canReadActive` и ошибка `ALREADY_STUDYING` удаляются, проверка ФР-4 не даёт их вернуть. Читают `dmg-test-designer`, `dmg-ui-author`, `dmg-api-author`, `dmg-reviewer`.
 
-Входы: [spec](../spec.md) (ФР-4; приёмки 6, 7 — карточка и запись; «Решения оркестратора» п. 3, 4), [plan](../plan.md) Ф2, [заготовка](../../../../roadmap/multi-enrollment.md) § 3–4, [бриф Ф1](./domain.md) и итог Ф1 ([summary](../summary.md)). Узлы — `docs/state/openSchoolUi/streams/` (`streamCard`, `streamEnroll`) и `docs/state/open-school/stream/` (`getActiveStudent`, `getStudentByUser`); путь к коду — по строке «Код:». Состояние кода — `7b9f83d` + `14b88c3` (конец Ф1).
+Входы: [spec](../spec.md) (ФР-4; приёмки 6, 7 — карточка и запись; «Решения оркестратора» п. 3, 4), [plan](../plan.md) Ф2, заготовка `roadmap/multi-enrollment.md` § 3–4 (удалена в конце трека, есть в git), [бриф Ф1](./domain.md) и итог Ф1 ([summary](../summary.md)). Узлы — `docs/state/openSchoolUi/streams/` (`streamCard`, `streamEnroll`) и `docs/state/open-school/stream/` (`getActiveStudent`, `getStudentByUser`); путь к коду — по строке «Код:». Состояние кода — `7b9f83d` + `14b88c3` (конец Ф1).
 
 ## Расхождения spec с кодом
 

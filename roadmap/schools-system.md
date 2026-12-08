@@ -120,6 +120,6 @@
 - [school-config](../conductor/archive/school-config_20260928/) — тип `School`, резолвер школы.
 - хаб «Школа» (трек `school-hub_20260928`, архив).
 - [content-management](./content-management.md) — CRUD курсов авторами, видимость.
-- [multi-enrollment](./multi-enrollment.md) — несколько курсов и школ одновременно: вопросы к студенчеству, правила проектирования.
+- D-OS-15 ([decisions.md](../docs/decisions.md)) — несколько живых записей у человека, вопросы о записях с областью (`isStudentOf`, `liveIn`); правила — [stream.md](../platform/domain/docs/stream.md) § 2.
 - [peer-review-system](./metrics/peer-review-system.md) — источник отзывов.
 - Опорные решения: D-53 (тип пользователя приложения — в домене: где живёт активная школа), D-54 (вызов операции по имени и видимость для транспорта), D-82 (матрёшка приложений: школа как масштаб) — [проектные](../docs/decisions.md), [платформенные](../node_modules/dmg-core/docs/decisions.md).
