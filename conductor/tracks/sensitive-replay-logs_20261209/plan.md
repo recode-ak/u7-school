@@ -60,7 +60,7 @@
 - `grep -rn "DEBT-8\|DEBT-3\b" debt.md` пуст;
 - `bun run check`, `bun run e2e`, `docs:covers --strict`, `docs --check` зелёные; тег `v0.18.0`.
 
-## Фаза 3: `dmg-ui` — новая причина отказа, нейтральный текст, релиз
+## Фаза 3: `dmg-ui` — новая причина отказа, нейтральный текст, релиз [checkpoint: 568b770]
 
 - [x] Task: Ветка `sensitive-replay-logs` в `dmg-ui`; `dmg-core` → `#v0.18.0`, peer `^0.18.0` (до push тега — временный `file:`, RELEASING п. 2); базовая линия `bun run check`, `bun run smoke` — dmg-ui `0e76622`
 - [x] Task: Бриф — `dmg-tech-lead` (`slices/ui.md`): `Refusal.reason` и `RefusalText.reasonOf`; новая причина как `input` в `chat-ui` (`conversation-outcomes.ts`) и `web-ui` (`page-form-model.ts`); `SchemaCheck` — формат текста из `dmg-core` вместо `SECRET_ISSUE_TEXT`; `F.service` в `json-schema-view`, видимости полей и сводке формы — без реакции; документы (`channel-package.md`, решение `D-UI-`, DEBT-UI-2 удалить, DEBT-UI-31 — оставить только набор символов)
@@ -69,7 +69,7 @@
 - [x] Task: Документы — `documentarian` (flash по образцу): решение, `channel-package.md`, `debt.md` — dmg-ui `77a1fc0` (автор — general-purpose Sonnet); правка `oplog.md` в `dmg-core` `main` — `e5d7ee1`, запушен (разрешение Нурболата в терминале)
 - [x] Task: Ревью — `dmg-reviewer`; правки — dmg-ui `0501b0b`
 - [x] Task: Релиз `dmg-ui` `0.25.0`: зависимость `#v0.18.0`, тег; push ветки, `main` и тега `v0.25.0` — **разрешён Нурболатом заранее** (терминал, 2026-12-09: «разрешаю пушить dmg-ui, потому что скоро пойду спать»), без `herald ask` — dmg-ui `f1ab751`, `main` `9b907a5`, тег `v0.25.0` запушен; smoke по тегу GitHub — ok
-- [ ] Task: Conductor - User Manual Verification 'dmg-ui: причина отказа, тексты, релиз' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'dmg-ui: причина отказа, тексты, релиз' (Protocol in workflow.md)
 
 **Приёмка Ф3:**
 - тесты критериев 3 (замечание поля) и 6 зелёные, были красными;
