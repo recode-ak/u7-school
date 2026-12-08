@@ -4,8 +4,8 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
 /**
  * Запись на поток в беседе: название, своя запись или состояние слова,
- * пояснение про заявку в идущем потоке, причина прошлого отказа и строка про
- * ментора. Что можно подать (`canApply`) решает код экрана, вид только читает.
+ * причина «записаться нельзя», пояснение про заявку в идущем потоке,
+ * причина прошлого отказа и строка про ментора. Что можно подать (`canApply`) решает код экрана, вид только читает.
  *
  * @see ./stream-enroll.view.test.ts
  */
@@ -22,6 +22,9 @@ export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
         const reason =
           data.declineReason === undefined ? '' : ` ${data.declineReason}`;
         text.paragraph().text(`${STREAM_ENROLL_TEXTS.declinedPrefix}${reason}`);
+      }
+      if (data.blockReason !== undefined) {
+        text.paragraph().text(data.blockReason);
       }
       if (data.entryByRequest && data.canApply) {
         text.paragraph().text(STREAM_ENROLL_TEXTS.byRequest);

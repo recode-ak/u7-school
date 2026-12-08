@@ -239,6 +239,86 @@ describe('запись на поток — данные', () => {
     });
   });
 
+  describe('причина «записаться нельзя» — blockReason в данных (тот же текст, что у кнопки)', () => {
+    const blockReasonOf = async (world: EnrollWorld) =>
+      ((await open(world.kit())).view().data as { blockReason?: string })
+        .blockReason;
+
+    test('выбыл из этого потока — LEFT_THIS_STREAM', async () => {
+      expect(await blockReasonOf(plain().withRecord(STREAM, 'abandoned'))).toBe(
+        StudentErrors.LEFT_THIS_STREAM.label,
+      );
+    });
+
+    test.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+      'завершил этот поток (%s) — FINISHED_THIS_STREAM',
+      async (status) => {
+        expect(await blockReasonOf(plain().withRecord(STREAM, status))).toBe(
+          StudentErrors.FINISHED_THIS_STREAM.label,
+        );
+      },
+    );
+
+    test('живая запись в другом потоке — ALREADY_STUDYING', async () => {
+      const world = plain()
+        .withStream(streamOf(2))
+        .withActive(VIEWER, streamId(2));
+
+      expect(await blockReasonOf(world)).toBe(
+        StudentErrors.ALREADY_STUDYING.label,
+      );
+    });
+
+    test.each(['completed', 'archived'] as const)(
+      'набор закрыт (поток %s) — ENROLLMENT_CLOSED',
+      async (status) => {
+        const world = new EnrollWorld().withStream(
+          streamOf(1, { status, isEnrolling: false }),
+        );
+
+        expect(await blockReasonOf(world)).toBe(
+          StudentErrors.ENROLLMENT_CLOSED.label,
+        );
+      },
+    );
+
+    test('закрытый поток важнее живой записи в другом — ENROLLMENT_CLOSED', async () => {
+      const world = plain()
+        .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
+        .withStream(streamOf(2))
+        .withActive(VIEWER, streamId(2));
+
+      expect(await blockReasonOf(world)).toBe(
+        StudentErrors.ENROLLMENT_CLOSED.label,
+      );
+    });
+
+    test('запись этого потока важнее живой записи в другом — LEFT_THIS_STREAM', async () => {
+      const world = plain()
+        .withStream(streamOf(2))
+        .withActive(VIEWER, streamId(2))
+        .withRecord(STREAM, 'abandoned');
+
+      expect(await blockReasonOf(world)).toBe(
+        StudentErrors.LEFT_THIS_STREAM.label,
+      );
+    });
+
+    test.each([
+      ['записи нет, вход открыт', () => plain()],
+      ['заявка ждёт решения', () => plain().withRecord(STREAM, 'requested')],
+      [
+        'заявка отклонена',
+        () => plain().withDeclinedRecord(STREAM, 'Нет мест в группе'),
+      ],
+      ['записан в этом потоке', () => plain().withRecord(STREAM, 'active')],
+    ])('поля нет: %s', async (_, world) => {
+      const screen = await open(world().kit());
+
+      expect('blockReason' in (screen.view().data as object)).toBe(false);
+    });
+  });
+
   test.each(['enrolled', 'active'] as const)(
     'запись потока %s — enrolledHere true, категория in_progress: состояние берётся из записи потока, а не из getActiveStudent',
     async (status) => {

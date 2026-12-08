@@ -88,6 +88,14 @@ export const StreamEnrollFields = {
     ),
   ),
   ownCategory: v.optional(EnrollOwnCategory),
+  blockReason: v.optional(
+    v.pipe(
+      v.string(),
+      v.description(
+        'Причина, по которой записаться нельзя: вход закрыт, выбыл, завершил, живая запись в другом потоке; нет — записаться можно или у экрана своя строка (заявка, отклонение, уже записан)',
+      ),
+    ),
+  ),
   declineReason: v.optional(
     v.pipe(
       v.string(),

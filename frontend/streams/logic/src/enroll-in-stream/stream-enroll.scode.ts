@@ -60,6 +60,19 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
     return undefined;
   }
 
+  /**
+   * Причина «записаться нельзя» для строки экрана — тот же текст, что у
+   * кнопки. Нет там, где у экрана своя строка статуса: уже записан, заявка
+   * ждёт решения или отклонена.
+   */
+  private static blockReason(data: EnrollData): string | undefined {
+    if (data.enrolledHere) return undefined;
+    if (data.ownCategory === 'requested' || data.ownCategory === 'declined') {
+      return undefined;
+    }
+    return StreamEnrollScreenCode.busyNote(data);
+  }
+
   /** Текст отказа по записи этого потока; отклонённая заявка и отсутствие записи не блокируют. */
   private static ownNote(
     category: EnrollData['ownCategory'],
@@ -147,7 +160,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       ? undefined
       : await StreamEnrollScreenCode.mentorOf(read, stream.value.mentorId);
 
-    return ok({
+    const data = {
       title: stream.value.title,
       requiresEnrollmentKey: stream.value.requiresEnrollmentKey,
       isEnrolling: stream.value.isEnrolling,
@@ -168,7 +181,9 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       ...(attempts.value.lockedUntil === undefined
         ? {}
         : { lockedUntil: attempts.value.lockedUntil }),
-    });
+    } satisfies EnrollData;
+    const blockReason = StreamEnrollScreenCode.blockReason(data);
+    return ok(blockReason === undefined ? data : { ...data, blockReason });
   }
 
   /** Ментор для вопросов по записи; профиль не прочитан — строки нет. */

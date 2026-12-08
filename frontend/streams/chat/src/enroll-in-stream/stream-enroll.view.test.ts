@@ -8,9 +8,10 @@ import { StreamEnrollView } from './stream-enroll.view';
 // Регистр — «ты». Тексты — `STREAM_ENROLL_TEXTS`, числа в них — из
 // констант лимита. Остаток, признак «ошибался в серии» (`failedInSeries`) и срок
 // приходят данными (`attemptsLeft`, `failedInSeries`, `lockedUntil`), вид только
-// печатает по ним: предела попыток и часов у вида нет (DOM-09/18). Кнопки
-// записи, причины их отключения и «К потоку» — варианты экрана, вид их не
-// рисует; доступность — `stream-enroll.scode.test.ts`.
+// печатает по ним: предела попыток и часов у вида нет (DOM-09/18). Причина
+// «записаться нельзя» приходит данными (`blockReason`) и печатается как есть.
+// Кнопки записи, причины их отключения и «К потоку» — варианты экрана, вид их
+// не рисует; доступность — `stream-enroll.scode.test.ts`.
 
 const TITLE = 'JS Core — поток 5';
 const PROMPT = STREAM_ENROLL_TEXTS.keyPrompt;
@@ -185,6 +186,40 @@ describe('запись на поток — идущий поток и заявк
 
       expect(lines).not.toContain(PROMPT);
       expect(lines).not.toContain(LIMIT_NOTE);
+    },
+  );
+});
+
+describe('запись на поток — причина «записаться нельзя»', () => {
+  test.each([
+    ['выбыл', { ownCategory: 'abandoned', canApply: false }],
+    ['завершил', { ownCategory: 'completed', canApply: false }],
+    ['живая запись в другом потоке', { hasLiveEnrollment: true }],
+    ['набор закрыт', { isEnrolling: false, acceptsEntry: false }],
+  ])('%s — blockReason печатается отдельной строкой как есть', (_, patch) => {
+    const blockReason = 'Причина из кода экрана';
+
+    const lines = linesOf({ ...open, ...patch, blockReason });
+
+    expect(lines).toContain(blockReason);
+  });
+
+  test.each([
+    ['записан в этом потоке', { hasLiveEnrollment: true, enrolledHere: true }],
+    [
+      'заявка отклонена',
+      { ownCategory: 'declined', declineReason: 'Мест нет' },
+    ],
+    ['записи нет, вход открыт', {}],
+  ])(
+    'blockReason в данных нет (%s) — вид ничего не выводит сам',
+    (_, patch) => {
+      const lines = linesOf({ ...open, ...patch });
+
+      expect(lines.some((line) => line.includes('Причина из кода'))).toBe(
+        false,
+      );
+      expect(lines.some((line) => line.includes('нельзя'))).toBe(false);
     },
   );
 });

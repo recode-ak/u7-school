@@ -246,40 +246,51 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     left: {
       label: 'Выбыл из этого потока',
       description:
-        'Человек уже выходил из этого потока: запись отключена текстом отказа правила, к ментору — по строке.',
+        'Человек уже выходил из этого потока: запись отключена текстом отказа правила, тот же текст — строкой экрана, к ментору — по строке.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...RUNNING,
         canApply: false,
         ownCategory: 'abandoned',
+        blockReason: StudentErrors.LEFT_THIS_STREAM.label,
         mentor: MENTOR_EXAMPLE,
       },
     },
     finished: {
       label: 'Завершил этот поток',
       description:
-        'Человек уже прошёл этот поток: запись отключена текстом отказа правила.',
+        'Человек уже прошёл этот поток: запись отключена текстом отказа правила, тот же текст — строкой экрана.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: { ...RUNNING, canApply: false, ownCategory: 'completed' },
+      data: {
+        ...RUNNING,
+        canApply: false,
+        ownCategory: 'completed',
+        blockReason: StudentErrors.FINISHED_THIS_STREAM.label,
+      },
     },
     closed: {
       label: 'Вход закрыт',
       description:
-        'Поток завершён или в архиве: оба способа записи отключены с причиной.',
+        'Поток завершён или в архиве: оба способа записи отключены с причиной, причина — и строкой экрана.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...OPEN,
         requiresEnrollmentKey: true,
         isEnrolling: false,
         acceptsEntry: false,
+        blockReason: StudentErrors.ENROLLMENT_CLOSED.label,
       },
     },
     liveEnrollment: {
       label: 'Живая запись в другом потоке',
       description:
-        'Человек уже учится, но в другом потоке: записаться нельзя, причина отключения — текст отказа домена.',
+        'Человек уже учится, но в другом потоке: записаться нельзя, причина — текст отказа домена, и в кнопке, и строкой экрана.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: { ...OPEN, hasLiveEnrollment: true },
+      data: {
+        ...OPEN,
+        hasLiveEnrollment: true,
+        blockReason: StudentErrors.ALREADY_STUDYING.label,
+      },
     },
     enrolledHere: {
       label: 'Записан в этот поток',
