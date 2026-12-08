@@ -27,6 +27,7 @@
 | `student.errors.test.ts`: литералы `label`/`description` новых ошибок и `ENROLLMENT_CLOSED` (Ф3, ревью) | тексты | тавтология (TST-09); `kind` — тесты UC и правил; «нет сырого статуса» оставлен |
 | approve/decline: `it.each` «не ждущая заявка», «другой поток не мешает», «поток с заявкой не завершить»; `get-stream-step`: заявка/отклонённая → отказ; `own-student.dqs` :74, :86; `stream-members.dqs` «только заявки»; `get-student-by-user` :75; `get-active-student` :75; `group-bases.dqs` :82; `student.rules` :128, :285; `list-enrollment-requests` «заявок нет» с подменой фейка (Ф3, ревью) | дубли | матрица Ar `NOT_PENDING`, правила `notStudyingElsewhere`/`notLeftThisStream`, `stream.rules.test.ts`, `get-stream-lesson-steps`, «самая новая по `enrolledAt`», `memberFacts`/`roster`, `it.each` по статусам, `StreamMembersDqs.requests` «пусто» |
 | `student-reinstatement.dcs.test.ts`: «событие reinstated — единственное», «не abandoned → NOT_ABANDONED»; `reinstate-student.uc.test.ts`: `it.each` пяти статусов → `NOT_ABANDONED` (оставлены «повтор» и `requested`), `it.each` трёх причин ухода; `stream-members.dqs.test.ts`: «без activeSince — давний шаг даёт critical», «вернувшийся: шаг 30 суток назад» слит с «медиана» (Ф4, ревью) | дубли | Ar `StudentAr.reinstate` (событие, матрица `NOT_ABANDONED`, `CAUSES`), «больше 7 суток — critical», тест медианы `roster` (TST-08) |
+| `close-left-campaign.er.test.ts`: «never_started — тоже вид ушёл», «окно закрывается ровно сейчас», «событий не публикует» (слит); `review-campaign.ar.test.ts`: «окно уже закрыто (за границей)»; `review-campaign.rules.test.ts`: второй `expectErr` (`completed_not_passed` при `completed_passed`) (Ф4 peer-review, ревью) | дубли | Ar `it.each` по исходам → `fateKind()`, Ar «ровно на границе» и «повторное закрытие», первый тест ER (`published` пуст), `expectErr` `never_started` при `dropped` (TST-08) |
 
 ## Фаза 2 — кодовое слово в идущем потоке
 
@@ -44,3 +45,19 @@
 
 **Для Ф4:** правило возврата — `notStudyingElsewhere` (п. 1 входа 20а); `activeSince` при возврате; текст `LEFT_THIS_STREAM` обещает возврат через ментора — Ф4 его даёт. **Для Ф5:** включить `visible: true` трём UC; форма отказа с причиной; `StudentView.outcome.category` для заявки; мост `study-record-states` (`requested → waiting`, `declined → left`) пересмотреть.
 
+
+## Фаза 4 — возврат выбывшего (домен и backend)
+
+UC `reinstateStudent` (ментор потока или админ, `visible: false` до Ф6): `abandoned → active` с прежними шагами и текущим шагом, `abandonDetails` снимается, `notices = []`, `activeSince` — момент возврата; правила `streamRunning` («поток идёт» = `active`, ошибка `RETURN_CLOSED`) и `notStudyingElsewhere` (п. 1 входа 20а); повтор — `NOT_ABANDONED`. DCS `StudentReinstatementDcs`: текущий шаг выпал из программы, пока студент был вне потока, — продолжает с первого незавершённого. Бездействие — от `idleSince()` (позднее из последней активности и `activeSince`): `inactiveDays`, Job предупреждений и «отставание» в `roster`. Занятие, закончившееся до возврата, не возвращается (`StudySessionLog`). Событие `reinstated` — потребитель в Ф4 только `peer-review`.
+
+**Срез peer-review (решения Нурболата: чинить в треке; окно «ушёл» закрывать при возврате).** Кампания отзывов уникальна по (поток, студент, вид судьбы «ушёл»/«завершил»): вернувшийся и завершивший получает окно «завершил». ER `closeLeftCampaign` на `reinstated` закрывает открытое окно «ушёл» (`ReviewCampaignAr.closeWindow` сдвигает `expiresAt`); написанные отзывы остаются. Формат хранения не меняется — вид выводится из `subjectOutcome`.
+
+**Решения оркестратора:** имена `reinstate`/`reinstated` (не `return` — занято `returnSession`); возврат в наборе закрыт (spec «поток идёт»; выбывший в наборе возвращается после запуска); шаги «позади», вставленные в программу во время отсутствия, не зачитываются — на проде 0 случаев, долг не заводится; повторный уход после возврата новой кампании «ушёл» не создаёт (Q2); `findBySubject` остаётся (Q3); backfill кампаний для прошлых ручных возвратов нет (Q4); e2e `mentoring`/`study-hub` поправлены под новое приглашение «ушёл» (мир не менялся).
+
+**Принятые риски:** гонки возврат ↔ `completeStream` и возврат ↔ запись в другой поток (как одобрение в Ф3; п. 20а); событие `reinstated` раньше создания кампании «ушёл» (сбой/повтор доставки ER) — окно «ушёл» откроется на 7 суток у вернувшегося; текст `REVIEW_WINDOW_CLOSED` («срок истёк») при досрочном закрытии буквально неточен.
+
+**Живые данные (сервер, только чтение):** возвращаема 1 запись (поток `active`, уход `voluntary`); её кампания «ушёл» закрыта по времени — первый возврат данные кампаний не изменит. Миграций нет.
+
+**Для Ф6:** `visible: true` у `reinstateStudent` вместе с кнопкой (UI-11); кнопка — по `outcome.category`, при `stream.status === 'active'`; уведомление студенту со ссылкой в группу (`studentExclusion` мог исключить его). **Для Ф7 (аудит ментора):** возврат админом не уведомляет ментора потока.
+
+**Хвосты (для `summary-tails.md`):** `docs:impact` в u7-school нет (агентам указано в брифах и ролях) — поправить роль/бриф-шаблон или добавить скрипт; `gen er`/`gen uc` не дают заготовку, если red-тест уже существует (флаг «пропускать существующие» — `discussion.md` `dmg-core`); `UnitOfWork` пишет неизменённый агрегат — ER/UC проверяют `version !== storedVersion` (`close-left-campaign.er.ts`, `abandon.uc.ts`) — предложение в `discussion.md` `dmg-core`.
