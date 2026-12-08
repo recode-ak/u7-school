@@ -31,7 +31,7 @@ import {
   USER,
 } from './student-uc.fixture';
 
-// Возврат выбывшего: ментор потока или админ
+// Возврат выбывшего: только ментор потока
 // (`canReinstate`, Policy раньше `fetch` и правил). Порядок правил: поток идёт
 // (`streamRunning`) → у владельца нет живой записи в другом потоке
 // (`notStudyingElsewhere`, своя запись не считается — повтор даёт
@@ -73,10 +73,7 @@ beforeEach(() => {
 });
 
 describe('ReinstateStudentUc — возврат', () => {
-  it.each([
-    ['ментор потока', mentor],
-    ['админ, не ментор потока', admin],
-  ] as const)(
+  it.each([['ментор потока', mentor]] as const)(
     '%s: abandoned → active, шаги и текущий шаг прежние, activeSince — «сейчас», notices пусты, abandonDetails нет',
     async (_, caller) => {
       expect(expectOk(await reinstate(caller))).toEqual({});
@@ -129,6 +126,7 @@ describe('ReinstateStudentUc — отказы', () => {
   it.each([
     ['сам студент', owner],
     ['ментор чужого потока', otherMentor],
+    ['админ, не ментор потока', admin],
     ['посторонний', stranger],
   ] as const)('%s — ACCESS_DENIED, ничего не записано', async (_, caller) => {
     expectErr(await reinstate(caller), 'ACCESS_DENIED');

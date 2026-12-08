@@ -761,7 +761,7 @@ describe('E2E: возврат выбывшего в идущий поток', ()
     expect(labelsOfLast(andrey)).toContain('🎓 Моя учёба');
   });
 
-  test('18. администратор вне списка школы видит «Вернуть в поток» на чужом потоке; ментор другого потока — нет', async () => {
+  test('18. администратор и ментор другого потока не видят «Вернуть в поток» на чужом потоке', async () => {
     await andreyLeaves();
     const catalog = async (person: BotPerson) => {
       await person.say('/start');
@@ -776,7 +776,7 @@ describe('E2E: возврат выбывшего в идущий поток', ()
     await catalog(admin);
     await catalog(other);
 
-    expect(labelsOfLast(admin)).toContain(REINSTATE);
+    expect(labelsOfLast(admin)).not.toContain(REINSTATE);
     expect(labelsOfLast(other)).not.toContain(REINSTATE);
   });
 });

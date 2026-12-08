@@ -101,12 +101,6 @@ describe('DeclineEnrollmentRequestUc', () => {
     });
   });
 
-  it('админ, не ментор потока — отклоняет', async () => {
-    expectOk(await decline(admin));
-
-    expect(stored().status).toBe('declined');
-  });
-
   it('живая запись владельца в другом потоке отклонению не мешает', async () => {
     env.seedStudents(
       studentState('requested'),
@@ -122,6 +116,7 @@ describe('DeclineEnrollmentRequestUc', () => {
   it.each([
     ['сам подавший заявку', owner],
     ['ментор чужого потока', otherMentor],
+    ['админ, не ментор потока', admin],
   ] as const)(
     '%s — ACCESS_DENIED, запись и события не тронуты',
     async (_, caller) => {

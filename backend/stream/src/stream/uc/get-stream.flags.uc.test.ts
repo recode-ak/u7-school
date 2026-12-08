@@ -112,18 +112,30 @@ describe('GetStreamUc — acceptsEntry: вход по записи или зая
   });
 });
 
-describe('GetStreamUc — canReinstate: выбывшего можно вернуть', () => {
+describe('GetStreamUc — canDecideRequests и canReinstate: только ментор потока', () => {
   type Status = 'enrollment' | 'active' | 'completed' | 'archived';
 
-  it.each([
-    ['ментор потока', mentor],
-    ['админ', admin],
-  ] as const)('%s в идущем потоке: true', async (_, caller) => {
+  it('ментор потока в идущем потоке: оба true', async () => {
     env.streams.seed(state('active'));
 
-    const view = expectOk(await uc().handle({ streamId: STREAM }, caller, REQ));
+    const view = expectOk(await uc().handle({ streamId: STREAM }, mentor, REQ));
 
-    expect(view.canReinstate).toBe(true);
+    expect(view).toMatchObject({
+      canDecideRequests: true,
+      canReinstate: true,
+    });
+  });
+
+  it('админ, не ментор: оба false, canManage остаётся true', async () => {
+    env.streams.seed(state('active'));
+
+    const view = expectOk(await uc().handle({ streamId: STREAM }, admin, REQ));
+
+    expect(view).toMatchObject({
+      canManage: true,
+      canDecideRequests: false,
+      canReinstate: false,
+    });
   });
 
   it.each([
@@ -131,21 +143,19 @@ describe('GetStreamUc — canReinstate: выбывшего можно верну
     ['гость', anonymous],
     ['чужой ментор', otherMentor],
     ['организатор школы', organizer],
-  ] as const)(
-    '%s в идущем потоке: false (нет права управления)',
-    async (_, caller) => {
-      env.streams.seed(state('active'));
+  ] as const)('%s в идущем потоке: оба false', async (_, caller) => {
+    env.streams.seed(state('active'));
 
-      const view = expectOk(
-        await uc().handle({ streamId: STREAM }, caller, REQ),
-      );
+    const view = expectOk(await uc().handle({ streamId: STREAM }, caller, REQ));
 
-      expect(view.canReinstate).toBe(false);
-    },
-  );
+    expect(view).toMatchObject({
+      canDecideRequests: false,
+      canReinstate: false,
+    });
+  });
 
   it.each<Status>(['enrollment', 'completed', 'archived'])(
-    'управляющий, поток %s (не идёт): false',
+    'ментор, поток %s (не идёт): canReinstate false, canDecideRequests true',
     async (status) => {
       env.streams.seed(state(status));
 
@@ -153,7 +163,10 @@ describe('GetStreamUc — canReinstate: выбывшего можно верну
         await uc().handle({ streamId: STREAM }, mentor, REQ),
       );
 
-      expect(view.canReinstate).toBe(false);
+      expect(view).toMatchObject({
+        canDecideRequests: true,
+        canReinstate: false,
+      });
     },
   );
 

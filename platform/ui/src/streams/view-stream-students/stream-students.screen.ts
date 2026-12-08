@@ -166,7 +166,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     canReinstate: v.pipe(
       v.boolean(),
       v.description(
-        'Человек управляет потоком и он идёт: выбывшего можно вернуть',
+        'Человек — ментор потока и поток идёт: выбывшего можно вернуть',
       ),
     ),
     requests: EnrollmentRequestsBlock,

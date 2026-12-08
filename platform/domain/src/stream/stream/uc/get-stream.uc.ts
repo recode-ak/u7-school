@@ -44,8 +44,11 @@ export const GetStreamUcDef = UseCaseDef.define({
     canManage: F.boolean('Вызывающий управляет потоком'),
     canActivate: F.boolean('Управляет потоком и его можно запустить'),
     canComplete: F.boolean('Управляет потоком и его можно завершить'),
+    canDecideRequests: F.boolean(
+      'Вызывающий — ментор потока: вправе решать по заявкам в идущий поток',
+    ),
     canReinstate: F.boolean(
-      'Управляет потоком и он идёт: можно вернуть выбывшего студента',
+      'Вызывающий — ментор потока и поток идёт: можно вернуть выбывшего студента',
     ),
     canArchive: F.boolean('Управляет потоком и его можно отправить в архив'),
     canEditDescription: F.boolean(

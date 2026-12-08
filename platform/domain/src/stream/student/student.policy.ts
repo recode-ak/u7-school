@@ -50,6 +50,12 @@ const mentorOrAdmin = (name: string, denyMessage: string) =>
     isAdmin(denyMessage),
   );
 
+const mentorOnly = (name: string, denyMessage: string) =>
+  Rule.anyOf(
+    { name, label: 'Ментор потока', denyMessage },
+    isStreamMentor(denyMessage),
+  );
+
 const isActiveSelf = Rule.of<StudentSubject, ActiveStudentCtx>({
   name: 'isActiveSelf',
   label: 'Сам пользователь',
@@ -60,8 +66,9 @@ const isActiveSelf = Rule.of<StudentSubject, ActiveStudentCtx>({
 /**
  * Права на студента. Завершать шаг, вести занятие и выходить из потока может
  * сам студент (`isSelf`; в legacy шаг не проверялся). Указывать исход,
- * снимать с учёбы, решать по заявке в идущий поток и возвращать выбывшего —
- * ментор потока студента или администратор. Живую запись
+ * снимать с учёбы — ментор потока студента или администратор; решать по заявке
+ * в идущий поток и возвращать выбывшего — только ментор потока (админ не
+ * решает: ментор иначе не узнал бы об этом). Живую запись
  * читает сам пользователь или администратор (`canReadActive`; прочие запросы
  * чтения — `allowAll`).
  */
@@ -69,7 +76,7 @@ export const StudentPolicy = PolicyDef.define({
   name: 'student',
   label: 'Права на студентов',
   description:
-    'Кто завершает шаги, ведёт занятие и выходит из потока — сам студент; кто указывает исход, снимает с учёбы, решает по заявке в поток и возвращает выбывшего — ментор потока или администратор.',
+    'Кто завершает шаги, ведёт занятие и выходит из потока — сам студент; кто указывает исход и снимает с учёбы — ментор потока или администратор; кто решает по заявке в поток и возвращает выбывшего — только ментор потока.',
   rules: {
     isSelf,
     canReadActive: Rule.anyOf(
@@ -89,11 +96,11 @@ export const StudentPolicy = PolicyDef.define({
       'canMarkAbandoned',
       'Недостаточно прав для снятия студента с учёбы',
     ),
-    canDecideRequest: mentorOrAdmin(
+    canDecideRequest: mentorOnly(
       'canDecideRequest',
       'Недостаточно прав для решения по заявке',
     ),
-    canReinstate: mentorOrAdmin(
+    canReinstate: mentorOnly(
       'canReinstate',
       'Недостаточно прав для возврата студента в поток',
     ),

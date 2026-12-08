@@ -26,7 +26,7 @@ import {
 } from './student-uc.fixture';
 
 // Одобрение заявки в идущий поток (ФР-1, критерий 2). Заявка — запись
-// `requested`; решает ментор потока или админ (`canDecideRequest`). Правила
+// `requested`; решает только ментор потока (`canDecideRequest`). Правила
 // `notStudyingElsewhere` и `streamHasSteps` — те же, что при записи; допуск
 // к модулю при одобрении не перепроверяется. Первый шаг берётся из снимка
 // потока в момент одобрения: синхронизация контента могла убрать шаг,
@@ -87,12 +87,6 @@ describe('ApproveEnrollmentRequestUc — одобрение', () => {
     ]);
   });
 
-  it('админ, не ментор потока — одобряет', async () => {
-    expectOk(await approve(admin));
-
-    expect(stored().status).toBe('active');
-  });
-
   it('допуск к модулю при одобрении не перепроверяется: курс не спрашивается', async () => {
     expectOk(await approve());
 
@@ -119,6 +113,7 @@ describe('ApproveEnrollmentRequestUc — отказы', () => {
   it.each([
     ['сам подавший заявку', owner],
     ['ментор чужого потока', otherMentor],
+    ['админ, не ментор потока', admin],
   ] as const)('%s — ACCESS_DENIED, ничего не записано', async (_, caller) => {
     expectErr(await approve(caller), 'ACCESS_DENIED');
 

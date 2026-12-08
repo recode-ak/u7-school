@@ -51,7 +51,7 @@ const REQUESTS_LIMIT = 3;
  * положение и сводка — из `GetStreamProgressUcDef`, экран их не считает
  * (DOM-18). Листание — по записи в адресе; выбывшие скрыты без `showLeft`.
  * «Итог» и «Вернуть в поток» — по `canManage` и `canReinstate` потока (D-72).
- * Заявки читаются только при `canManage`. Подробности — в тесте.
+ * Заявки читаются и показываются только при `canDecideRequests`. Подробности — в тесте.
  *
  * @see ./stream-students.scode.test.ts
  */
@@ -169,7 +169,7 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
     });
     if (!progress.ok) return progress;
 
-    const requests = stream.value.canManage
+    const requests = stream.value.canDecideRequests
       ? await this.requestsOf(read, params.streamId)
       : undefined;
     const header = {

@@ -58,11 +58,13 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // Заявки в идущий поток: `withRequests` — ждущие заявки потока (ответ
 // `listEnrollmentRequests`, давние первыми, как отдаёт домен), чтение
 // отказывает `ACCESS_DENIED`, если поток не под управлением зрителя
-// (`canManage`); `approveEnrollmentRequest` и `declineEnrollmentRequest`
-// убирают заявку из списка, решённую или чужую — `REQUEST_NOT_PENDING`.
+// (`canManage`); `approveEnrollmentRequest` и
+// `declineEnrollmentRequest` убирают заявку из списка, решённую или чужую —
+// `REQUEST_NOT_PENDING`.
 // Верное слово в идущем потоке (`isEnrolling` false при `acceptsEntry`) даёт
 // исход `requested` и запись-заявку в `records`.
-// Возврат выбывшего: `canReinstate` приходит из `getStream` как есть,
+// Возврат выбывшего: `canReinstate` приходит из `getStream` как есть (после
+// activate мир оставляет его только ментору — `canDecideRequests`),
 // `reinstateStudent` отвечает пустым успехом или отказом
 // `withReinstateRefusal`; правила возврата тест не пересчитывает.
 // Имена и тексты вымышленные.
@@ -115,6 +117,7 @@ export const streamOf = (
   canComplete: false,
   canArchive: false,
   canReinstate: false,
+  canDecideRequests: false,
   canEditDescription: false,
   canEditEnrollment: false,
   isEnrolling: true,
@@ -698,7 +701,7 @@ export class StreamsWorld {
         ...moved,
         canComplete: stream.canManage && moved.canComplete,
         canArchive: stream.canManage && moved.canArchive,
-        canReinstate: stream.canManage && moved.canReinstate,
+        canReinstate: stream.canDecideRequests && moved.canReinstate,
       });
       return ok({});
     });

@@ -96,7 +96,7 @@ _Полей нет._
           "declineReason": {
             "type": "string",
             "minLength": 1,
-            "description": "Причина отклонения заявки: ставит ментор или администратор при отказе"
+            "description": "Причина отклонения заявки: ставит ментор потока при отказе"
           },
           "abandonDetails": {
             "type": "object",

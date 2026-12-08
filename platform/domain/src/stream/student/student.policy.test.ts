@@ -65,7 +65,6 @@ describe('StudentPolicy.isSelf', () => {
 describe.each([
   ['canComplete', canComplete],
   ['canMarkAbandoned', canMarkAbandoned],
-  ['canReinstate', canReinstate],
 ] as const)('StudentPolicy.%s', (_, rule) => {
   it.each(['enrolled', 'active', 'abandoned', 'advanced'] as const)(
     'ментор потока, студент в статусе %s — allowed',
@@ -92,6 +91,38 @@ describe.each([
   });
 });
 
+describe('StudentPolicy.canReinstate — только ментор потока', () => {
+  it.each(['enrolled', 'active', 'abandoned', 'advanced'] as const)(
+    'ментор потока, студент в статусе %s — allowed',
+    (status) => {
+      const c = { student: StudentAr.restore(stored(status)), stream };
+      expect(canReinstate.evaluate(who(MENTOR, 'GUEST'), c)).toEqual(allowed);
+    },
+  );
+
+  it('админ, он же ментор потока — allowed', () => {
+    expect(canReinstate.evaluate(who(MENTOR, 'ADMIN'), ctx)).toEqual(allowed);
+  });
+
+  it('админ, не ментор потока — denied', () => {
+    expect(canReinstate.evaluate(who(OTHER_MENTOR, 'ADMIN'), ctx).allowed).toBe(
+      false,
+    );
+  });
+
+  it.each([
+    ['ментор чужого потока', who(OTHER_MENTOR, 'GUEST')],
+    ['сам студент', who(USER, 'GUEST')],
+    ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
+  ])('%s — denied', (_, subject) => {
+    expect(canReinstate.evaluate(subject, ctx).allowed).toBe(false);
+  });
+
+  it('без субъекта (гость-вызывающий) — denied', () => {
+    expect(canReinstate.evaluate(undefined, ctx).allowed).toBe(false);
+  });
+});
+
 describe('StudentPolicy.canDecideRequest', () => {
   const requestCtx = () => ({
     student: StudentAr.restore(stored('requested')),
@@ -104,10 +135,17 @@ describe('StudentPolicy.canDecideRequest', () => {
     ).toEqual(allowed);
   });
 
-  it('админ, не ментор потока — allowed', () => {
+  it('админ, он же ментор потока — allowed', () => {
     expect(
-      canDecideRequest.evaluate(who(OTHER_MENTOR, 'ADMIN'), requestCtx()),
+      canDecideRequest.evaluate(who(MENTOR, 'ADMIN'), requestCtx()),
     ).toEqual(allowed);
+  });
+
+  it('админ, не ментор потока — denied', () => {
+    expect(
+      canDecideRequest.evaluate(who(OTHER_MENTOR, 'ADMIN'), requestCtx())
+        .allowed,
+    ).toBe(false);
   });
 
   it.each([

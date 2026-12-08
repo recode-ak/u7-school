@@ -74,6 +74,7 @@ export const streamOf = (
   canActivate: false,
   canComplete: false,
   canReinstate: false,
+  canDecideRequests: false,
   canArchive: false,
   canEditDescription: false,
   canEditEnrollment: false,

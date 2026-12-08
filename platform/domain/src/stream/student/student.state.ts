@@ -182,9 +182,7 @@ export const StudentState = v.object({
     'Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка',
   ),
   declineReason: v.optional(
-    F.string(
-      'Причина отклонения заявки: ставит ментор или администратор при отказе',
-    ),
+    F.string('Причина отклонения заявки: ставит ментор потока при отказе'),
   ),
   abandonDetails: v.optional(AbandonDetailsVo),
   completionDetails: v.optional(CompletionDetailsVo),

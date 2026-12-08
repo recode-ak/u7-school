@@ -21,7 +21,7 @@
   "dmg": "rule",
   "op": "anyOf",
   "name": "canDecideRequest",
-  "label": "Ментор потока или администратор",
+  "label": "Ментор потока",
   "denyMessage": "Недостаточно прав для решения по заявке",
   "rules": [
     {
@@ -29,13 +29,6 @@
       "op": "rule",
       "name": "isStreamMentor",
       "label": "Ментор потока",
-      "denyMessage": "Недостаточно прав для решения по заявке"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isAdmin",
-      "label": "Администратор",
       "denyMessage": "Недостаточно прав для решения по заявке"
     }
   ]

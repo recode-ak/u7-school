@@ -77,15 +77,20 @@ type Data = {
   };
 };
 
-/** Мир с потоком 1 и студентами `seeds` в порядке ответа домена; `canManage`, `canReinstate` — признаки из `getStream`. */
+/** Мир с потоком 1 и студентами `seeds` в порядке ответа домена; `canManage`, `canReinstate`, `canDecideRequests` — признаки из `getStream`. */
 const worldOf = (
   seeds: readonly StudentSeed[],
   canManage = false,
   canReinstate = false,
+  canDecideRequests = false,
 ) =>
   new StudentsWorld()
-    .withStream(streamOf(1, { canManage, canReinstate }))
+    .withStream(streamOf(1, { canManage, canReinstate, canDecideRequests }))
     .withStudents(STREAM, seeds);
+
+/** Ментор потока: управляет и решает заявки (`canDecideRequests`). */
+const mentorWorld = (seeds: readonly StudentSeed[]) =>
+  worldOf(seeds, true, false, true);
 
 const open = (kit: RuntimeKit, params: Params = {}) =>
   kit.runtime.open(
@@ -753,7 +758,7 @@ describe('карточка студентов — заявки в идущий �
     screen.view().actions.find((action) => action.rows !== undefined);
 
   test('у ментора: блок «Заявки» — всего N и строки «📨 <имя>» в порядке домена (давние первыми, экран не сортирует)', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, many(3));
+    const world = mentorWorld(students(2)).withRequests(STREAM, many(3));
 
     const screen = await open(world.kit());
 
@@ -768,7 +773,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('потолок строк — 3, N — всего: заявок 7 — строк 3 (самые давние), total 7', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, many(7));
+    const world = mentorWorld(students(2)).withRequests(STREAM, many(7));
 
     const screen = await open(world.kit());
 
@@ -781,7 +786,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('ровно на потолке (3) — все строки, total 3', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, many(3));
+    const world = mentorWorld(students(2)).withRequests(STREAM, many(3));
 
     const screen = await open(world.kit());
 
@@ -790,7 +795,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('имена — одним getUsersByIds только по показанным строкам; читаются listEnrollmentRequests по потоку', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, many(7));
+    const world = mentorWorld(students(2)).withRequests(STREAM, many(7));
     const kit = world.kit();
 
     await open(kit);
@@ -814,7 +819,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('профиля нет — строка «📨 Студент» (ERR-07)', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, [
+    const world = mentorWorld(students(2)).withRequests(STREAM, [
       {
         studentId: many(1)[0]?.studentId ?? '',
         userId: many(1)[0]?.userId ?? '',
@@ -828,7 +833,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('отказ чтения имён не прячет заявки: строки «📨 Студент»', async () => {
-    const kit = worldOf(students(2), true).withRequests(STREAM, many(2)).kit();
+    const kit = mentorWorld(students(2)).withRequests(STREAM, many(2)).kit();
     kit.ucs.answer(
       GetUsersByIdsUcDef,
       refuse(
@@ -845,7 +850,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('строка ведёт на экран заявки: действие строки с ключом записи-заявки, переход — поток и запись в адресе', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, many(2));
+    const world = mentorWorld(students(2)).withRequests(STREAM, many(2));
     const screen = await open(world.kit());
     const action = rowActionOf(screen);
 
@@ -869,7 +874,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('при пустом списке блока и кнопок строк нет', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, []);
+    const world = mentorWorld(students(2)).withRequests(STREAM, []);
 
     const screen = await open(world.kit());
 
@@ -877,7 +882,7 @@ describe('карточка студентов — заявки в идущий �
     expect(rowActionOf(screen)).toBeUndefined();
   });
 
-  test('не-ментор: заявки не читаются вовсе (чтение — только при canManage), блока и имён заявителей нет', async () => {
+  test('нет canDecideRequests: заявки не читаются вовсе, блока, кнопок строк и имён заявителей нет', async () => {
     const world = worldOf(students(2), false).withRequests(STREAM, many(3));
     const kit = world.kit();
 
@@ -889,8 +894,23 @@ describe('карточка студентов — заявки в идущий �
     expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
   });
 
+  test('админ, не ментор (canManage true, canDecideRequests false): заявки не читаются, блока и кнопок строк нет', async () => {
+    const world = worldOf(students(2), true, false, false).withRequests(
+      STREAM,
+      many(3),
+    );
+    const kit = world.kit();
+
+    const screen = await open(kit);
+
+    expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
+    expect(blockOf(screen)).toBeUndefined();
+    expect(rowActionOf(screen)).toBeUndefined();
+    expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
+  });
+
   test('отказ чтения заявок у ментора — блока нет, карточка открыта', async () => {
-    const kit = worldOf(students(2), true).withRequests(STREAM, many(3)).kit();
+    const kit = mentorWorld(students(2)).withRequests(STREAM, many(3)).kit();
     kit.ucs.answer(
       ListEnrollmentRequestsUcDef,
       refuse(
@@ -908,7 +928,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('заявки не входят в состав: сводка и total — только студенты потока, листание без заявок', async () => {
-    const world = worldOf(students(3), true).withRequests(STREAM, many(4));
+    const world = mentorWorld(students(3)).withRequests(STREAM, many(4));
 
     const screen = await open(world.kit(), { studentId: record(1) });
 
@@ -918,7 +938,7 @@ describe('карточка студентов — заявки в идущий �
   });
 
   test('заявки без студентов потока: блок есть, карточки студента и места нет', async () => {
-    const world = worldOf([], true).withRequests(STREAM, many(2));
+    const world = mentorWorld([]).withRequests(STREAM, many(2));
 
     const screen = await open(world.kit());
 
@@ -962,7 +982,7 @@ describe('карточка студентов — «↩️ Вернуть в п�
     expect(actionNames(screen)).not.toContain('reinstate');
   });
 
-  test('выбывший, canReinstate false при управляющем и идущем потоке (status active, acceptsEntry) — кнопки нет: экран смотрит только canReinstate, «идёт» не выводит (D-72)', async () => {
+  test('админ, не ментор: выбывший, canReinstate false при управляющем и идущем потоке (status active, acceptsEntry) — кнопки нет: экран смотрит только canReinstate, «идёт» не выводит (D-72)', async () => {
     const kit = new StudentsWorld()
       .withStream(
         streamOf(1, {
@@ -995,7 +1015,12 @@ describe('карточка студентов — «↩️ Вернуть в п�
   const RETURN = 'reinstate';
   /** Три студента, выбывший — третий; поток идёт, зритель управляет. */
   const world = () =>
-    worldOf([seed('on_track'), seed('on_track'), seed('left')], true, true);
+    worldOf(
+      [seed('on_track'), seed('on_track'), seed('left')],
+      true,
+      true,
+      true,
+    );
   const confirmed = (screen: Opened) =>
     screen.act({ action: RETURN, confirmed: true, revision: 1, trace });
 

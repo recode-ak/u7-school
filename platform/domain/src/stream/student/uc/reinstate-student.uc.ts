@@ -8,7 +8,7 @@ import { StudentPolicy } from '../student.policy';
 import { StudentRules } from '../student.rules';
 
 /**
- * Возврат выбывшего в идущий поток ментором потока или администратором.
+ * Возврат выбывшего в идущий поток ментором потока.
  * Шаг возобновления выбирает `StudentReinstatementDcs` по снимку потока. Своя
  * запись в `userStudents` не входит, поэтому повтор даёт `NOT_ABANDONED`, а
  * не `ALREADY_STUDYING`. Допуск к модулю не перепроверяется.
