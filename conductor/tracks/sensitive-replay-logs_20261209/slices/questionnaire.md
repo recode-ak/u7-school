@@ -50,7 +50,7 @@
 9. **`likertScores` в событии `completed`.** Баллы по подкатегориям считаются из ответов (`questionnaire.ar.ts:588-632`) и попадают в `events` лога операций открытыми. Для помеченного likert-вопроса балл подкатегории может совпасть с ответом. Решение: не маскировать (баллы нужны потребителю и считаются как прежде). Ограничение — в документ и `D-OS-16`. Событие и его схема не меняются.
 10. **Маска лога по факту (проба `FieldDiff` на копии схемы, ветка `kind` сверху):**
     - первый ответ на помеченный вопрос — `answers` показывается поэлементно: `answerCode` и `answerText` — `'[redacted]'`, `questionCode`, `answeredAt`, `sensitive: true` открыты;
-    - уточнение к помеченному (меняется только `answerText`) — `{path:'answers', redacted:true}`;
+    - уточнение к помеченному (меняется только `answerText`) — `{path:'answers', redacted:true}`; **поправка Green:** в домене уточнение всегда добавляет `answerText` (до него ключа нет), `FieldDiff.elementwise` даёт `redacted:true` только при равных маскированных `from`/`to` — поэтому уточнение показано поэлементно: `answerText` появился как `'[redacted]'`. Значение не утекает; тест — по факту (решение оркестратора, A); правка `elementwise` в `dmg-core` — в хвосты;
     - переответ (меняются `answerText` и `answeredAt`) — снова поэлементно, значения скрыты;
     - непомеченный — как есть.
     - Ветка `kind` выбирается по значению, масок по двум веткам сразу нет.
@@ -139,3 +139,31 @@ u7-school `process/rules.md`: ARC-06, ARC-10, TST-06, TST-09. `dmg-core`: DOM-11
 
 - Как `SensitiveMask` и `FieldDiff` ведут себя с `variant` при отсутствии ключа и в `answers` — ни в документации пакета, ни в странице модуля нет; ответ — исходники `dmg-core` (`schema-mark.ts` `variantOption`, `sensitive-mask.ts`, `field-diff.ts` `elementwise`).
 - Единого места формата пула анкет (`course.json`) в проекте нет: решение 12 опирается на grep.
+
+## Отчёт Red (`dmg-test-designer`, Sonnet)
+
+26 red, все по существу (нет флага, ветки, маски); прогон затронутых: 266 pass / 26 fail (проверено оркестратором).
+
+| Файл | red | Зелёные сразу (закрепляют факт) |
+|---|---|---|
+| `questionnaire.marks.test.ts` (переписан) | 5: ветки `const:true` в обеих `kind`, метки закрытой ветки, открытые поля, открытая ветка без меток, `SensitiveMask.apply` с флагом | `apply` без флага и с `false`; `ownerInfo`, входы, события |
+| `questionnaire.state.test.ts` | 4: `sensitive: true` сохраняется; `'x'`, `'1'`, `null` отвергаются | запись без ключа читается, ключ не появляется; `false` разбирается |
+| `question.test.ts` | 4: флаг у choice, text, likert; небулев — отказ | без флага ключа нет |
+| `questionnaire.ar.sensitive.test.ts` (новый) | 9: `createStandard`, single/multiple/text, соседние открыты, переответ, «Другое» + уточнение, likert | `completed` с `likertScores` как прежде |
+| `course-pool.test.ts` | 0 | ни один вопрос `course.json` не помечен |
+| `u7-app.oplog.test.ts` | 5: значения помеченных q2/q3 не в `changes`; элемент `answers` с `'[redacted]'`; уточнение q3 — `{path:'answers', redacted:true}` | пять записей `answer`; вход помеченного открыт (`q_c8q6oo6gon`); открытый q1 в `changes` |
+
+Удалено/переписано: `questionnaire.marks.test.ts` строка `state: answers` → поэлементный сценарий ветки; `u7-app.oplog.test.ts` строки `код ответа анкеты`, `текст уточнения` (сырые строки, значения и во входе) → блок «ответы анкеты» по `writes[].changes`.
+
+Сомнение автора тестов: форма JSON Schema `variant` в массиве (`items.oneOf`) не проверена до реализации — правка только в хелпере `answerBranches` (разрешено автору Green).
+
+## Отчёт Green (`dmg-domain-author`, Opus) — `d0a29dc`
+
+- `question.ts`, `likert/likert-question.ts`: `sensitive?: boolean` у choice, text, likert.
+- `questionnaire.state.ts`: `AnswerVo = v.variant('sensitive', [SensitiveAnswerVo, OpenAnswerVo])`; `F.sensitive` на `answerCode`, `answerText` закрытой ветки.
+- `questionnaire.ar.ts`: приватный `entry(question, at, answerCode, answerText?)` — `sensitive: true` только у помеченного; `toChoiceQuestion` копирует флаг; `clarify` без правки.
+- `docs:gen`: три страницы `docs/state/open-school/questionnaire/`.
+- `toJsonSchema` даёт `items.oneOf` — хелпер теста не правился.
+- Эскалации (решил оркестратор): 1) уточнение к помеченному — тест под факт `FieldDiff` (A, см. поправку решения 10); 2) комментарий `course-pool.test.ts` ссылался на ФР (CODE-04, `arch:check`) → «(D-OS-16)».
+- `bun run check` (оркестратор): 7137 pass / 0 fail; gate зелёный, подсказка — `dmg-data-keeper`.
+- Критерий 7: `F.sensitive` — `enrollmentKey` (5) и две метки ветки ответа (`questionnaire.state.ts:21-22`).
