@@ -96,7 +96,7 @@
 
 - [x] Task: Финальный гейт (95b5e87f7; u7 6409, core 3124, ui 7838 pass, 0 fail) — `CI=true bun test` в трёх репо против базовой линии; триаж; удалённые тесты — таблица в `summary.md`
 - [x] Task: `summary.md` (d14c0d9ce) — цель, изменения, решения (В-9–В-14 и решения без ответа), узлы без пути, решение по разделению с цифрами; удалить заготовку `roadmap/state-for-agents.md` и строку в `roadmap/index.md`; ссылки на неё — на итог трека
-- [ ] Task: Релизы пакетов — `dmg-core` 0.16.0, затем `dmg-ui` 0.23.0 (peer `^0.16.0`): слияние ветки в `main` пакета, `check`, тег; **push — herald ask без срока**, ждать ответа
+- [x] Task: Релизы пакетов (dmg-core c50b0d8 v0.16.0, dmg-ui 5094dbe v0.23.0; push — Нурболат, herald q_ht6t6wqc1n; в 0.16.0 — маршрут роли, хвост Ф6, q_gbcwdggm3f) — `dmg-core` 0.16.0, затем `dmg-ui` 0.23.0 (peer `^0.16.0`): слияние ветки в `main` пакета, `check`, тег; **push — herald ask без срока**, ждать ответа
 - [ ] Task: u7-school на тегах (`#v0.16.0`, `#v0.23.0`), симлинки сняты, `bun install`, `dmg:sync`, `agents:sync`, `docs:gen`, `check`; CHANGELOG — секция релиза u7-school
 - [ ] Task: Хвосты приёмки по `workflow.md`; `summary-tails.md`
 - [ ] Task: Conductor - User Manual Verification 'Итог и релизы' (Protocol in workflow.md)
