@@ -48,13 +48,13 @@
 
 **Приёмка Ф1:** тест «пройденный шаг впереди» красный до правки и зелёный после; после зачёта синхронизацией студент отмечает шаг без `STEP_NOT_CURRENT` и переходит на ближайший незавершённый; тест `nextModule` при `ok(undefined)` — модуль не «последний»; `bun run check` зелёный. Закрывает критерии spec 9, 10.
 
-## Фаза 2: кодовое слово в идущем потоке
+## Фаза 2: кодовое слово в идущем потоке [checkpoint: 11da9b9]
 
 - [x] Task: Бриф — `dmg-tech-lead`: разделить замок `ENROLLMENT_FIELDS` (`stream.ar.ts`): `enrollmentKey` правится в наборе и идущем потоке, `startDate` заперта после запуска; текст `ENROLLMENT_FIELDS_LOCKED` — о дате; `completed` / `archived` — отказ; экран и логика `stream-edit` 2337dca ([бриф](./slices/stream-key-active.md); слово в `completed` — новая `ENROLLMENT_KEY_CLOSED`; `canEditEnrollment` = «слово правится», контракт не растёт; две формы «Дата старта» и «Кодовое слово»)
 - [x] Task: Red — `dmg-test-designer`: смена и удаление слова в `active` (Ar, UC `editStream`), сброс счёта попыток, `startDate` в `active` — отказ, `archived` — `ARCHIVED_READONLY`; `stream-edit.scode` в идущем потоке; запустить — падают 142ea12 (27 red; коммит вместе с Green)
 - [x] Task: Green — `dmg-domain-author` (Sonnet) — `stream.ar.ts`, `stream.errors.ts`; `dmg-ui-author` — `stream-edit.screen.ts`, `stream-edit.scode.ts`, снимок; гейт, `bun run check` 142ea12 (6443 pass / 0 fail)
 - [x] Task: Ревью — `dmg-reviewer`; правки 31031ae (0 error, 0 major; 7 minor — исправлены)
-- [ ] Task: Conductor - User Manual Verification 'Кодовое слово в идущем потоке' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Кодовое слово в идущем потоке' (Protocol in workflow.md) 11da9b9
 
 **Приёмка Ф2:** слово меняется и убирается в идущем потоке (тесты Ar и UC); дата старта в идущем потоке — отказ с текстом о дате; смена слова сбрасывает счёт неверных попыток; снимок экрана правки идущего потока; `bun run check` зелёный. Закрывает критерий 3, часть 7.
 
