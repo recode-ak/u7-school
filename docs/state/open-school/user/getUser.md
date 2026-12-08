@@ -27,14 +27,14 @@
 
 ### `output`
 
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `uuid` | string (uuid) | да | Идентификатор сущности |
-| `createdAt` | integer | да | Время создания |
-| `updatedAt` | integer | да | Время изменения |
-| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
-| `name` | string | да | Имя пользователя |
-| `telegramId` | integer | да | telegramId пользователя |
-| `roles` | "GUEST" \| "SUBSCRIBER" \| "MENTOR" \| "AUTHOR" \| "ADMIN"[] | да | Роли пользователя в порядке выдачи |
-| `nick` | string | нет | Ник в Telegram |
-| `timeZone` | string | нет | Часовая зона (имя IANA) |
+| Поле | Тип | Обязательное | Описание | Метка |
+|---|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |  |
+| `createdAt` | integer | да | Время создания |  |
+| `updatedAt` | integer | да | Время изменения |  |
+| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |  |
+| `name` | string | да | Имя пользователя |  |
+| `telegramId` | integer | да | telegramId пользователя | чувствительное |
+| `roles` | "GUEST" \| "SUBSCRIBER" \| "MENTOR" \| "AUTHOR" \| "ADMIN"[] | да | Роли пользователя в порядке выдачи |  |
+| `nick` | string | нет | Ник в Telegram |  |
+| `timeZone` | string | нет | Часовая зона (имя IANA) |  |

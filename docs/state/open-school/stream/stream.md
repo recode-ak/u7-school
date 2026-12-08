@@ -31,31 +31,31 @@
 
 ### `state`
 
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `uuid` | string (uuid) | да | Идентификатор сущности |
-| `createdAt` | integer | да | Время создания |
-| `updatedAt` | integer | да | Время изменения |
-| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
-| `schoolId` | string (uuid) | да | Идентификатор школы |
-| `mentorId` | string (uuid) | да | Идентификатор ментора потока |
-| `moduleId` | string (uuid) | да | Идентификатор модуля потока |
-| `title` | string | да | Заголовок потока |
-| `description` | string | да | Описание потока |
-| `startDate` | integer | да | Время начала потока |
-| `venue` | string | нет | Место встречи потока: адрес или ссылка; нет — не указано |
-| `status` | "enrollment" \| "active" \| "completed" \| "archived" | да | Статус потока: набор, идёт, завершён, в архиве |
-| `goal` | string | нет | Цель обучения |
-| `result` | string | нет | Результат обучения |
-| `rules` | string | нет | Правила прохождения |
-| `additional` | string | нет | Дополнительные материалы |
-| `targetAudience` | string | нет | Целевая аудитория |
-| `enrollmentKey` | string | нет | Кодовое слово для зачисления |
-| `completedAt` | integer | нет | Время завершения потока |
-| `topic` | object (поля — в Def) | нет | Тема потока в группе студентов: ссылка и момент, с которого её удаляет Job |
-| `topicRemovedAt` | integer | нет | Время удаления темы потока |
-| `enrollmentKeyChangedAt` | integer | нет | Время последней смены кодового слова |
-| `contentSnapshot` | object[] (поля — в Def) | да | Снимок контента модуля на момент создания потока |
+| Поле | Тип | Обязательное | Описание | Метка |
+|---|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |  |
+| `createdAt` | integer | да | Время создания |  |
+| `updatedAt` | integer | да | Время изменения |  |
+| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |  |
+| `schoolId` | string (uuid) | да | Идентификатор школы |  |
+| `mentorId` | string (uuid) | да | Идентификатор ментора потока |  |
+| `moduleId` | string (uuid) | да | Идентификатор модуля потока |  |
+| `title` | string | да | Заголовок потока |  |
+| `description` | string | да | Описание потока |  |
+| `startDate` | integer | да | Время начала потока |  |
+| `venue` | string | нет | Место встречи потока: адрес или ссылка; нет — не указано |  |
+| `status` | "enrollment" \| "active" \| "completed" \| "archived" | да | Статус потока: набор, идёт, завершён, в архиве |  |
+| `goal` | string | нет | Цель обучения |  |
+| `result` | string | нет | Результат обучения |  |
+| `rules` | string | нет | Правила прохождения |  |
+| `additional` | string | нет | Дополнительные материалы |  |
+| `targetAudience` | string | нет | Целевая аудитория |  |
+| `enrollmentKey` | string | нет | Кодовое слово для зачисления | чувствительное |
+| `completedAt` | integer | нет | Время завершения потока |  |
+| `topic` | object (поля — в Def) | нет | Тема потока в группе студентов: ссылка и момент, с которого её удаляет Job | чувствительное |
+| `topicRemovedAt` | integer | нет | Время удаления темы потока |  |
+| `enrollmentKeyChangedAt` | integer | нет | Время последней смены кодового слова |  |
+| `contentSnapshot` | object[] (поля — в Def) | да | Снимок контента модуля на момент создания потока |  |
 
 ### `statuses`
 
