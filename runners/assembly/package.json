@@ -25,7 +25,7 @@
     "@u7-scl/be-wish": "workspace:*",
     "@u7-scl/domain": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.15.0",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.16.0",
     "valibot": "^1.0.0"
   }
 }

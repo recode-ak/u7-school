@@ -16,8 +16,8 @@
     "@u7-scl/fe-app": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
     "@u7-scl/ui": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.15.0",
-    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.22.0"
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.16.0",
+    "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.23.0"
   },
   "exports": {
     ".": "./src/index.ts"
