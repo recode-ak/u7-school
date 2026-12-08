@@ -8,6 +8,13 @@
 - `CI=true bun test` — **7060 pass / 0 fail**, 555 файлов, 377 снимков; e2e генератора — 5 pass.
 - Подготовка свежей рабочей копии (без неё `check` красный): `bun run graph` (`.dmg/graph.json` в `.gitignore`, иначе 4 нарушения `docs:links`) и `bun run seed:fixtures` (`data/fixtures/` не в git, иначе падают 5 тестов `DataDirAudit`).
 
+## Финальный гейт (2026-12-09)
+
+- `CI=true bun test` — **7085 pass / 0 fail**, 556 файлов, 379 снимков (базовая линия 7060 / 0, 555 файлов, 377 снимков); `bun run check` зелёный, e2e генератора — 5 pass.
+- Триаж: красных нет — ни скоупа трека, ни промежуточных состояний, ни регрессов.
+- Разница +25 тестов, +1 файл, +2 снимка: новые тесты брифов Ф1–Ф3 (правило `notStudyingThisStream`, `SchoolStudentDqs`, `SessionSwitchDcs`, проверка `single-record-reads.test.ts`, хаб, `studyStep`, `studyStalled`) минус удалённые — таблица ниже; снимки — `studyHub twoLive`, `studyStep afterSwitch`.
+- На гейте исправлено: «ФР-8» в пяти комментариях, добавленных треком, → D-OS-15 (CODE-04), `403e05b`.
+
 ## Удалённые тесты
 
 | Тест | Что защищал | Где покрыто / почему не нужен |
