@@ -101,6 +101,13 @@ export const StreamStudentsView = ScreenPresenter.of(StreamStudentsScreenDef, {
         .text(` ${data.requests.total}`)
         .line()
         .text('Открой заявку, чтобы принять её или отклонить с причиной.');
+      if (data.requests.total > data.requests.rows.length) {
+        text
+          .line()
+          .text(
+            `Показаны первые ${data.requests.rows.length}, остальные появятся после решения.`,
+          );
+      }
     }
 
     if (data.student === undefined) {

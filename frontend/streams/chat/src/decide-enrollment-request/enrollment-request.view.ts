@@ -2,12 +2,9 @@ import { LocalZone } from '@u7-scl/kernel';
 import { EnrollmentRequestScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 
-/** Имя в тексте, когда профиля подавшего нет (ERR-07). */
-const NO_NAME = 'Студент';
-
 /**
- * Экран заявки в беседе: поток, имя подавшего и момент подачи в зоне места
- * беседы; решённая заявка — только строка итога. Кнопки «Принять» и
+ * Экран заявки в беседе: поток, имя подавшего (профиля нет — строки нет) и
+ * момент подачи в зоне места беседы; решённая заявка — только строка итога. Кнопки «Принять» и
  * «Отклонить» — варианты вида по манифесту.
  */
 export const EnrollmentRequestView = ScreenPresenter.of(
@@ -26,11 +23,12 @@ export const EnrollmentRequestView = ScreenPresenter.of(
           kit.options,
         );
       }
-      text.bold('👤 Студент:').text(` ${data.studentName ?? NO_NAME}`);
+      if (data.studentName !== undefined) {
+        text.bold('👤 Студент:').text(` ${data.studentName}`).line();
+      }
       if (data.requestedAt !== undefined) {
         const zone = LocalZone.of(context.timeZone);
         text
-          .line()
           .bold('📅 Подана:')
           .text(
             ` ${zone.formatDate(data.requestedAt)}, ${zone.formatTime(data.requestedAt)}`,

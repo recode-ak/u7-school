@@ -394,12 +394,6 @@ describe('хаб учёбы — правило выбора записи', () =>
       const screen = await open(kit);
 
       expect(screen.view().data).toMatchObject({ record: { state } });
-      expect(screen.view().data).not.toMatchObject({
-        record: { state: 'waiting' },
-      });
-      expect(screen.view().data).not.toMatchObject({
-        record: { state: 'left' },
-      });
     },
   );
 

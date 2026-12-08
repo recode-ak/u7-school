@@ -643,6 +643,7 @@ export class StreamsWorld {
         return ok({ outcome: 'requested' as const, studentId: STUDENT_RECORD });
       }
       this.active.set(this.enrollee, input.streamId);
+      this.records.set(input.streamId, { status: 'enrolled' });
       return ok({ outcome: 'enrolled' as const, studentId: STUDENT_RECORD });
     });
     kit.ucs.answer(DropStudentUcDef, (call) => {

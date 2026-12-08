@@ -3,7 +3,7 @@ import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { ok } from 'dmg-core';
-import { LeftStudentCard } from '../shared/left-student-card';
+import { StreamStudentCard } from '../shared/stream-student-card';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
@@ -14,9 +14,9 @@ import {
 import { StudentLeftNotificationCode } from './student-left.ncode';
 
 // Код уведомления ментору «Студент покинул учёбу»: данные и ссылка — из общей
-// части ухода (`LeftStudentCard`) по payload своего события `abandoned`.
+// части ухода (`StreamStudentCard`) по payload своего события `abandoned`.
 // Общие ветки ухода («профиля нет», «отказ чтения») проверяются в
-// `shared/left-student-card.test.ts` — это тот же помощник. Получателя решает
+// `shared/stream-student-card.test.ts` — это тот же помощник. Получателя решает
 // домен (`listAbandonmentRecipients`).
 
 const STREAM = streamId(1);
@@ -37,12 +37,12 @@ const stubOf = () =>
     .answer(GetUsersByIdsUcDef, ok([candidateProfile()]));
 
 describe('studentLeft — общая часть ухода', () => {
-  test('load делегирует в LeftStudentCard данные по payload события abandoned', async () => {
+  test('load делегирует в StreamStudentCard данные по payload события abandoned', async () => {
     const mine = stubOf();
     const helper = stubOf();
 
     expect(await code.load({ payload, read: mine.read })).toEqual(
-      await LeftStudentCard.data(helper.read, payload),
+      await StreamStudentCard.data(helper.read, payload),
     );
     expect(mine.calls).toContainEqual({
       uc: 'getStream',
@@ -50,9 +50,9 @@ describe('studentLeft — общая часть ухода', () => {
     });
   });
 
-  test('links делегирует в LeftStudentCard ссылку по payload события abandoned', () => {
+  test('links делегирует в StreamStudentCard ссылку по payload события abandoned', () => {
     expect(code.links(undefined, payload)).toEqual(
-      LeftStudentCard.links(payload),
+      StreamStudentCard.links(payload),
     );
   });
 });

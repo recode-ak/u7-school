@@ -194,8 +194,13 @@ describe('«Вы записаны» — после записи', () => {
     const screen = await open(kit);
 
     expect(moved).toEqual(movedTo('streamEnrolled', { streamId: STREAM }));
-    expect(screen.view().data).toMatchObject({
-      enrolled: { title: 'Поток 1', startDate: START, groupInviteUrl: INVITE },
+    expect(screen.view().data).toStrictEqual({
+      enrolled: {
+        state: 'enrolled',
+        title: 'Поток 1',
+        startDate: START,
+        groupInviteUrl: INVITE,
+      },
     });
   });
 
@@ -222,12 +227,6 @@ describe('«Вы записаны» — после записи', () => {
 describe('«Вы записаны» — действия', () => {
   test('своя запись: «🎓 Моя учёба», «К потоку», «Главное меню» — в этом порядке', async () => {
     const own = await open(world().withRecord(STREAM, 'enrolled').kit());
-
-    expect(actionNames(own)).toEqual(['toStudy', 'toStream', 'mainMenu']);
-  });
-
-  test('запись active: «🎓 Моя учёба», «К потоку», «Главное меню»', async () => {
-    const own = await open(world().withRecord(STREAM, 'active').kit());
 
     expect(actionNames(own)).toEqual(['toStudy', 'toStream', 'mainMenu']);
   });

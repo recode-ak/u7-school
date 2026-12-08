@@ -720,7 +720,7 @@ describe('карточка студентов — число чтений', () =
 });
 
 describe('карточка студентов — заявки в идущий поток', () => {
-  const REQUESTS_LIMIT = 5;
+  const REQUESTS_LIMIT = 3;
   const requestOf = (i: number, extra: { name?: string } = {}) => ({
     studentId: `00000000-0000-4000-8000-0000000e${String(i).padStart(4, '0')}`,
     userId: `00000000-0000-4000-8000-0000000a${String(i + 100).padStart(4, '0')}`,
@@ -760,7 +760,7 @@ describe('карточка студентов — заявки в идущий �
     });
   });
 
-  test('потолок строк — 5, N — всего: заявок 7 — строк 5 (самые давние), total 7', async () => {
+  test('потолок строк — 3, N — всего: заявок 7 — строк 3 (самые давние), total 7', async () => {
     const world = worldOf(students(2), true).withRequests(STREAM, many(7));
 
     const screen = await open(world.kit());
@@ -773,13 +773,13 @@ describe('карточка студентов — заявки в идущий �
     );
   });
 
-  test('ровно на потолке (5) — все строки, total 5', async () => {
-    const world = worldOf(students(2), true).withRequests(STREAM, many(5));
+  test('ровно на потолке (3) — все строки, total 3', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, many(3));
 
     const screen = await open(world.kit());
 
-    expect(blockOf(screen)).toMatchObject({ total: 5 });
-    expect(blockOf(screen)?.rows).toHaveLength(5);
+    expect(blockOf(screen)).toMatchObject({ total: 3 });
+    expect(blockOf(screen)?.rows).toHaveLength(3);
   });
 
   test('имена — одним getUsersByIds только по показанным строкам; читаются listEnrollmentRequests по потоку', async () => {
@@ -861,14 +861,8 @@ describe('карточка студентов — заявки в идущий �
     );
   });
 
-  test.each([
-    ['у не-ментора (отказ чтения домена не показывается)', false, many(3)],
-    ['при пустом списке', true, []],
-  ])('блока нет %s', async (_, canManage, requests) => {
-    const world = worldOf(students(2), canManage).withRequests(
-      STREAM,
-      requests,
-    );
+  test('при пустом списке блока и кнопок строк нет', async () => {
+    const world = worldOf(students(2), true).withRequests(STREAM, []);
 
     const screen = await open(world.kit());
 
@@ -876,13 +870,15 @@ describe('карточка студентов — заявки в идущий �
     expect(rowActionOf(screen)).toBeUndefined();
   });
 
-  test('не-ментор: заявки не читаются вовсе (чтение — только при canManage), имена заявителей не раскрыты', async () => {
+  test('не-ментор: заявки не читаются вовсе (чтение — только при canManage), блока и имён заявителей нет', async () => {
     const world = worldOf(students(2), false).withRequests(STREAM, many(3));
     const kit = world.kit();
 
     const screen = await open(kit);
 
     expect(callsOf(kit, 'listEnrollmentRequests')).toEqual([]);
+    expect(blockOf(screen)).toBeUndefined();
+    expect(rowActionOf(screen)).toBeUndefined();
     expect(JSON.stringify(screen.view())).not.toContain('Заявитель');
   });
 

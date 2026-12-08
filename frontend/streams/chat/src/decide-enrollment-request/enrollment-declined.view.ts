@@ -13,5 +13,6 @@ export const EnrollmentDeclinedView = NotificationPresenter.for(
       `🚫 Ментор отклонил заявку в поток «${streamTitle}».`,
       `Причина: ${reason}`,
       'Можно подать заявку снова — по кнопке.',
+      'Вопросы — ментору: его контакт на экране записи.',
     ].join('\n'),
 );

@@ -554,7 +554,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
     requestsCeiling: {
       label: 'Заявок больше потолка',
       description:
-        'Заявок семь: в блоке «Заявки: 7» показаны первые пять, самые давние; остальные ждут своей очереди.',
+        'Заявок семь: в блоке «Заявки: 7» показаны первые три, самые давние; остальные появятся после решения.',
       params: { streamId: STREAM },
       data: {
         streamTitle: TITLE,
@@ -562,7 +562,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canManage: true,
         requests: {
           total: 7,
-          rows: [11, 12, 13, 14, 15].map((i) => ({
+          rows: [11, 12, 13].map((i) => ({
             studentId: record(i),
             label: `📨 Заявитель ${i - 10}`,
           })),

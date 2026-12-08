@@ -27,6 +27,7 @@ const open = {
   entryByRequest: false,
   hasLiveEnrollment: false,
   enrolledHere: false,
+  canApply: true,
   attemptsLeft: 3,
   failedInSeries: false,
 };
@@ -180,7 +181,7 @@ describe('запись на поток — идущий поток и заявк
   test.each(['abandoned', 'completed'])(
     'запись потока %s: слово не запрашивается (подать нельзя), заявки и «набор закрыт» не печатаются',
     (ownCategory) => {
-      const lines = linesOf({ ...running, ownCategory });
+      const lines = linesOf({ ...running, ownCategory, canApply: false });
 
       expect(lines).not.toContain(PROMPT);
       expect(lines).not.toContain(LIMIT_NOTE);

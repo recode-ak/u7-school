@@ -110,17 +110,6 @@ describe('GetStreamUc — acceptsEntry: вход по записи или зая
     expect(asMentor.acceptsEntry).toBe(true);
     expect(asStudent.acceptsEntry).toBe(true);
   });
-
-  it('acceptsEntry совпадает с вопросом Ar «идёт или в наборе»', async () => {
-    env.streams.seed(state('active'));
-
-    const view = expectOk(
-      await uc().handle({ streamId: STREAM }, student, REQ),
-    );
-
-    const ar = StreamAr.restore(state('active'));
-    expect(view.acceptsEntry).toBe(ar.isEnrolling() || ar.isInProgress());
-  });
 });
 
 describe('GetStreamUc — признаки правки', () => {

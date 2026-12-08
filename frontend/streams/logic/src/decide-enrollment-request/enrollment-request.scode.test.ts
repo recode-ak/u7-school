@@ -195,10 +195,6 @@ describe('экран заявки — действия', () => {
         kind: 'available',
       });
     }
-    expect(EnrollmentRequestScreenDef.actions.approve.label).toBe('✅ Принять');
-    expect(EnrollmentRequestScreenDef.actions.decline.label).toBe(
-      '❌ Отклонить',
-    );
   });
 
   test('заявка решена или чужая — действий решения нет', async () => {
@@ -328,35 +324,18 @@ describe('экран заявки — «Отклонить»', () => {
     expect(outcome).toEqual(movedTo('streamStudents', { streamId: STREAM }));
   });
 
-  test('причина ровно в предел (500) — принята', async () => {
+  test('пустая причина — отказ схемы домена на поле reason, UC не вызван (пределы — тест UC)', async () => {
     const kit = world().kit();
     const screen = await open(kit);
 
-    const outcome = await decline(screen, 'я'.repeat(500));
+    const outcome = await decline(screen, '');
 
-    expect(outcome).toMatchObject({ kind: 'moved' });
-    expect(callsOf(kit, 'declineEnrollmentRequest')).toHaveLength(1);
+    expect(outcome).toMatchObject({
+      kind: 'rejected',
+      issues: [{ field: 'reason' }],
+    });
+    expect(callsOf(kit, 'declineEnrollmentRequest')).toEqual([]);
   });
-
-  test.each([
-    ['пустая', ''],
-    ['из пробелов', '   '],
-    ['длиннее 500', 'я'.repeat(501)],
-  ])(
-    'причина %s — отказ схемы домена на поле reason, UC не вызван',
-    async (_, reason) => {
-      const kit = world().kit();
-      const screen = await open(kit);
-
-      const outcome = await decline(screen, reason);
-
-      expect(outcome).toMatchObject({
-        kind: 'rejected',
-        issues: [{ field: 'reason' }],
-      });
-      expect(callsOf(kit, 'declineEnrollmentRequest')).toEqual([]);
-    },
-  );
 
   test.each([
     ['REQUEST_NOT_PENDING', 'pending'],

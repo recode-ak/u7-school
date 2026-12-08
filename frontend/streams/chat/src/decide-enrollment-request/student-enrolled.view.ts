@@ -11,5 +11,5 @@ const NO_NAME = 'Студент';
 export const StudentEnrolledView = NotificationPresenter.for(
   StudentEnrolledNotificationDef,
   ({ studentName, streamTitle }) =>
-    `👤 Новый студент: ${studentName ?? NO_NAME} — записался в поток «${streamTitle}».`,
+    `👤 Новый студент в потоке «${streamTitle}»: ${studentName ?? NO_NAME}`,
 );

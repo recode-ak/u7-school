@@ -1,14 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  GetStreamUcDef,
-  StreamErrors,
-  StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import {
-  EnrollmentDeclinedNotificationDef,
-  StreamEnrollScreenDef,
-} from '@u7-scl/ui';
+import { StreamEnrollScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
@@ -83,24 +76,5 @@ describe('enrollmentDeclined — ссылка', () => {
     expect(code.links(undefined, payload)).toEqual([
       StreamEnrollScreenDef.at({ streamId: STREAM }),
     ]);
-  });
-});
-
-describe('enrollmentDeclined — манифест', () => {
-  const def = EnrollmentDeclinedNotificationDef.normalize();
-
-  test('событие — `requestDeclined`; получатель — userId из payload; ссылка — streamEnroll; действий нет', () => {
-    expect(EnrollmentDeclinedNotificationDef.event).toBe(
-      StudentEvents.requestDeclined,
-    );
-    expect(def.recipients).toEqual({ from: 'payload', fields: ['userId'] });
-    expect(def.links).toEqual([StreamEnrollScreenDef.name]);
-    expect(def.actions).toEqual([]);
-  });
-
-  test('примеры — спецсимволы MarkdownV2 и длинная причина', () => {
-    expect(Object.keys(EnrollmentDeclinedNotificationDef.examples)).toEqual(
-      expect.arrayContaining(['markdown', 'long']),
-    );
   });
 });

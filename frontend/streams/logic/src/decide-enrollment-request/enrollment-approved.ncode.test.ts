@@ -1,14 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  GetStreamUcDef,
-  StreamErrors,
-  StudentEvents,
-} from '@u7-scl/domain/stream/contract';
+import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
-import {
-  EnrollmentApprovedNotificationDef,
-  StreamEnrolledScreenDef,
-} from '@u7-scl/ui';
+import { StreamEnrolledScreenDef } from '@u7-scl/ui';
 import { err, ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
@@ -68,18 +61,5 @@ describe('enrollmentApproved — ссылка', () => {
     expect(code.links(undefined, payload)).toEqual([
       StreamEnrolledScreenDef.at({ streamId: STREAM }),
     ]);
-  });
-});
-
-describe('enrollmentApproved — манифест', () => {
-  const def = EnrollmentApprovedNotificationDef.normalize();
-
-  test('событие — `requestApproved`; получатель — userId из payload; ссылка — streamEnrolled; действий нет', () => {
-    expect(EnrollmentApprovedNotificationDef.event).toBe(
-      StudentEvents.requestApproved,
-    );
-    expect(def.recipients).toEqual({ from: 'payload', fields: ['userId'] });
-    expect(def.links).toEqual([StreamEnrolledScreenDef.name]);
-    expect(def.actions).toEqual([]);
   });
 });

@@ -6,22 +6,22 @@ import {
   NotificationCode,
   type NotificationLoadContext,
 } from 'dmg-ui';
-import { LeftStudentCard } from '../shared/left-student-card';
+import { StreamStudentCard } from '../shared/stream-student-card';
 
 type Note = typeof StudentGroupLeftNotificationDef;
 type Payload = EventOf<typeof StudentEvents.leftGroup>['payload'];
 
 /**
  * Код `studentGroupLeft`: название потока и имя ушедшего — из общей части
- * ухода (`LeftStudentCard`). Получателя решает `listStreamMentors` по
+ * ухода (`StreamStudentCard`). Получателя решает `listStreamMentors` по
  * `streamId` события; ссылка — карточка потока из payload.
  */
 export class StudentGroupLeftNotificationCode extends NotificationCode<Note> {
   override load({ payload, read }: NotificationLoadContext<Note>) {
-    return LeftStudentCard.data(read, payload as Payload);
+    return StreamStudentCard.data(read, payload as Payload);
   }
 
   override links(_data: unknown, payload: unknown): readonly Address[] {
-    return LeftStudentCard.links(payload as Payload);
+    return StreamStudentCard.links(payload as Payload);
   }
 }

@@ -586,7 +586,9 @@ describe('E2E: вход в идущий поток заявкой', () => {
     expect(approved?.text).toContain(ACTIVE_TITLE);
     const open = approved?.keyboard.flat().find((b) => 'callback_data' in b);
     expect(open).toBeDefined();
-    if (approved === undefined || open === undefined) return;
+    if (approved === undefined || open === undefined) {
+      throw new Error('нет сообщения «принял» или кнопки перехода');
+    }
     await guest.tap(buttonData(approved, open.text), approved.message_id);
 
     expect(guest.last().text).toContain('Поток идёт с');
@@ -606,7 +608,9 @@ describe('E2E: вход в идущий поток заявкой', () => {
     const toRequest = notice?.keyboard
       .flat()
       .find((b) => b.text !== APPROVE && 'callback_data' in b);
-    if (notice === undefined || toRequest === undefined) return;
+    if (notice === undefined || toRequest === undefined) {
+      throw new Error('нет уведомления о заявке или ссылки на экран заявки');
+    }
     await mentor.tap(buttonData(notice, toRequest.text), notice.message_id);
     await mentor.press('❌ Отклонить');
 

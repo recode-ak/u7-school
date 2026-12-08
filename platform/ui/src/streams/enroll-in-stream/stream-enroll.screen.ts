@@ -12,6 +12,7 @@ import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { ENROLL_EXAMPLE, StreamEnrollFields } from '../shared/enroll-data';
 import {
+  ENROLLMENT_REQUEST_EXAMPLE,
   LONG_DECLINE_REASON,
   MARKDOWN_DECLINE_REASON,
 } from '../shared/enrollment-request-data';
@@ -41,6 +42,7 @@ const OPEN = {
   entryByRequest: false,
   hasLiveEnrollment: false,
   enrolledHere: false,
+  canApply: true,
   attemptsLeft: 3,
   failedInSeries: false,
 } as const;
@@ -199,6 +201,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       data: {
         ...RUNNING,
         requiresEnrollmentKey: true,
+        canApply: false,
         ownCategory: 'requested',
         mentor: MENTOR_EXAMPLE,
       },
@@ -212,7 +215,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         ...RUNNING,
         requiresEnrollmentKey: true,
         ownCategory: 'declined',
-        declineReason: 'Группа уже собрана, приходи в следующий поток',
+        declineReason: ENROLLMENT_REQUEST_EXAMPLE.reason,
         mentor: MENTOR_EXAMPLE,
       },
     },
@@ -245,14 +248,19 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       description:
         'Человек уже выходил из этого потока: запись отключена текстом отказа правила, к ментору — по строке.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: { ...RUNNING, ownCategory: 'abandoned', mentor: MENTOR_EXAMPLE },
+      data: {
+        ...RUNNING,
+        canApply: false,
+        ownCategory: 'abandoned',
+        mentor: MENTOR_EXAMPLE,
+      },
     },
     finished: {
       label: 'Завершил этот поток',
       description:
         'Человек уже прошёл этот поток: запись отключена текстом отказа правила.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: { ...RUNNING, ownCategory: 'completed' },
+      data: { ...RUNNING, canApply: false, ownCategory: 'completed' },
     },
     closed: {
       label: 'Вход закрыт',
@@ -283,6 +291,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         hasLiveEnrollment: true,
         enrolledHere: true,
+        canApply: false,
         ownCategory: 'in_progress',
       },
     },

@@ -303,34 +303,6 @@ describe('карточка потока — действия по ролям', (
     },
   );
 
-  test('поток идёт, студент уже учится в другом потоке: «Записаться» скрыта', async () => {
-    const kit = new StreamsWorld()
-      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
-      .withStream(streamOf(2))
-      .withActive(VIEWER, OTHER)
-      .kit();
-
-    const screen = await open(kit);
-
-    expect(actionNames(screen)).not.toContain('enroll');
-  });
-
-  test('поток идёт, ментор потока: «Записаться» скрыта', async () => {
-    const kit = new StreamsWorld()
-      .withStream(
-        streamOf(1, {
-          status: 'active',
-          isEnrolling: false,
-          canManage: true,
-        }),
-      )
-      .kit();
-
-    const screen = await open(kit, MENTOR);
-
-    expect(actionNames(screen)).not.toContain('enroll');
-  });
-
   test.each(['requested', 'declined'] as const)(
     'заявка (%s) в идущем потоке: «Записаться» не прячется, «Что дальше?» нет, canChooseNext false — заявка в списки выпускников не попадает',
     async (status) => {

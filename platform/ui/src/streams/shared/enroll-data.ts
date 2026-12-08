@@ -81,6 +81,12 @@ export const StreamEnrollFields = {
       'Живая запись — в этом потоке: человек уже записан, запись скрыта',
     ),
   ),
+  canApply: v.pipe(
+    v.boolean(),
+    v.description(
+      'Своя запись в этом потоке не мешает записаться или подать заявку: записи нет или заявка отклонена',
+    ),
+  ),
   ownCategory: v.optional(EnrollOwnCategory),
   declineReason: v.optional(
     v.pipe(
@@ -118,30 +124,37 @@ export const StreamEnrollFields = {
 export const StreamEnrolledFields = {
   enrolled: v.optional(
     v.pipe(
-      v.object({
-        state: v.pipe(
-          v.picklist(['enrolled', 'active', 'requested']),
-          v.description(
-            'Запись: зачислен и ещё не начал, учится, заявка ждёт решения',
+      v.variant('state', [
+        v.object({
+          state: v.pipe(
+            v.literal('requested'),
+            v.description('Заявка ждёт решения ментора'),
           ),
-        ),
-        title: v.pipe(v.string(), v.description('Название потока')),
-        startDate: v.optional(
-          v.pipe(
+          title: v.pipe(v.string(), v.description('Название потока')),
+        }),
+        v.object({
+          state: v.pipe(
+            v.picklist(['enrolled', 'active']),
+            v.description('Запись: зачислен и ещё не начал, или учится'),
+          ),
+          title: v.pipe(v.string(), v.description('Название потока')),
+          startDate: v.pipe(
             v.number(),
             v.description(
-              'Начало обучения, timestamp; дата и время — по зоне места; у заявки нет',
+              'Начало обучения, timestamp; дата и время — по зоне места',
             ),
           ),
-        ),
-        venue: v.optional(
-          v.pipe(
-            v.string(),
-            v.description('Место встречи: адрес или ссылка; нет — строки нет'),
+          venue: v.optional(
+            v.pipe(
+              v.string(),
+              v.description(
+                'Место встречи: адрес или ссылка; нет — строки нет',
+              ),
+            ),
           ),
-        ),
-        groupInviteUrl: v.optional(GroupInviteUrlField),
-      }),
+          groupInviteUrl: v.optional(GroupInviteUrlField),
+        }),
+      ]),
       v.description(
         'Своя запись этого потока; нет — запись не найдена или недоступна',
       ),

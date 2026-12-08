@@ -32,6 +32,8 @@ type EnrollData = DataOf<Enroll>;
  * человека в этом потоке — из `getStudentInStream` (самая новая), живая запись
  * в другом потоке — из `getActiveStudent`; экран их не пересчитывает (D-72).
  * Запись этого потока в учёбе — своё состояние: оба способа записи скрыты.
+ * `canApply` — единственное место правила «своя запись не мешает подать
+ * запись»; вид его только читает.
  * В идущем потоке запись — заявка: способы те же, исход ведёт на «Заявка
  * отправлена». Недоступность — текст отказа правила домена; отклонённая заявка
  * ничего не блокирует. Ментор для вопросов по записи — профиль из
@@ -153,6 +155,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       entryByRequest: stream.value.acceptsEntry && !stream.value.isEnrolling,
       hasLiveEnrollment: live !== undefined,
       enrolledHere: record?.inProgress === true,
+      canApply: record === undefined || record.outcome.category === 'declined',
       ...(record === undefined ? {} : { ownCategory: record.outcome.category }),
       ...(record?.declineReason === undefined
         ? {}

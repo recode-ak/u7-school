@@ -13,21 +13,18 @@ const STARTED = '📅 Поток идёт с:';
 const STARTS = '📅 Обучение начнётся:';
 
 /**
- * «Вы записаны» в беседе: поздравление, название потока, дата и время начала
- * по зоне места (`enrolled` — «Обучение начнётся», `active` — «Поток идёт с»,
- * дата может быть в прошлом), место встречи (если указано) и — когда пришла
- * ссылка школы — строка про заявку и кнопка-ссылка «Войти в группу». Заявка в
- * идущий поток — только «Заявка отправлена» и название потока. В учёбу ведёт кнопка
- * «🎓 Моя учёба» из действий экрана, а не строка подсказки. Без своей
- * живой записи этого потока — только строка «запись не найдена»: адрес
- * открывается по ссылке у любого.
+ * «Вы записаны» в беседе: запись в учёбе — название, дата старта (`enrolled`
+ * «Обучение начнётся», `active` «Поток идёт с»), место и кнопка «Войти в
+ * группу»; заявка — только «Заявка отправлена» и название. Чужой адрес —
+ * «запись не найдена».
+ *
+ * @see ./stream-enrolled.view.test.ts
  */
 export const StreamEnrolledView = ScreenPresenter.of(StreamEnrolledScreenDef, {
   render: ({ data, context }, kit) => {
     const enrolled = data?.enrolled;
     if (enrolled === undefined) return kit.message(MISSING);
-    // Даты старта у заявки нет: схема данных разрешает её отсутствие только здесь.
-    if (enrolled.state === 'requested' || enrolled.startDate === undefined) {
+    if (enrolled.state === 'requested') {
       return kit.message(
         new TextBuilder()
           .text(STREAM_ENROLL_TEXTS.requestSent)

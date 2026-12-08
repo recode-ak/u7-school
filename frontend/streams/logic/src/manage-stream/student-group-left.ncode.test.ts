@@ -3,7 +3,7 @@ import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { ok } from 'dmg-core';
-import { LeftStudentCard } from '../shared/left-student-card';
+import { StreamStudentCard } from '../shared/stream-student-card';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
@@ -14,9 +14,9 @@ import {
 import { StudentGroupLeftNotificationCode } from './student-group-left.ncode';
 
 // Код уведомления ментору «Студент покинул группу»: данные и ссылка — из общей
-// части ухода (`LeftStudentCard`) по payload своего события `leftGroup`.
+// части ухода (`StreamStudentCard`) по payload своего события `leftGroup`.
 // Общие ветки ухода («профиля нет», «отказ чтения») проверяются в
-// `shared/left-student-card.test.ts` — это тот же помощник. Получателя решает
+// `shared/stream-student-card.test.ts` — это тот же помощник. Получателя решает
 // домен (`listStreamMentors`).
 
 const STREAM = streamId(1);
@@ -35,12 +35,12 @@ const stubOf = () =>
     .answer(GetUsersByIdsUcDef, ok([candidateProfile()]));
 
 describe('studentGroupLeft — общая часть ухода', () => {
-  test('load делегирует в LeftStudentCard данные по payload события leftGroup', async () => {
+  test('load делегирует в StreamStudentCard данные по payload события leftGroup', async () => {
     const mine = stubOf();
     const helper = stubOf();
 
     expect(await code.load({ payload, read: mine.read })).toEqual(
-      await LeftStudentCard.data(helper.read, payload),
+      await StreamStudentCard.data(helper.read, payload),
     );
     expect(mine.calls).toContainEqual({
       uc: 'getStream',
@@ -48,9 +48,9 @@ describe('studentGroupLeft — общая часть ухода', () => {
     });
   });
 
-  test('links делегирует в LeftStudentCard ссылку по payload события leftGroup', () => {
+  test('links делегирует в StreamStudentCard ссылку по payload события leftGroup', () => {
     expect(code.links(undefined, payload)).toEqual(
-      LeftStudentCard.links(payload),
+      StreamStudentCard.links(payload),
     );
   });
 });
