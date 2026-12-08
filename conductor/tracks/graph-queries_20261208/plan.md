@@ -47,8 +47,8 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 ## Фаза 2: `dmg-core` — CLI, конфиг, текст и JSON
 
-- [x] Task: Бриф Ф2 (`dmg-tech-lead`): секция `graph.app`, формат текста и `--json`, строка границы, предел `show`, замер времени скана файлов — [slices/f2-cli.md](./slices/f2-cli.md)
-- [ ] Task: Red-тесты (`dmg-test-designer`) `main-*.test.ts`
+- [x] Task: Бриф Ф2 (`dmg-tech-lead`): секция `graph.app`, формат текста и `--json`, строка границы, предел `show`, замер времени скана файлов `c4ceaee` — [slices/f2-cli.md](./slices/f2-cli.md)
+- [~] Task: Red-тесты (`dmg-test-designer`) `main-*.test.ts`
     - [ ] коды 0/1/2 и `USAGE`; граф на лету; путь из конфига, аргумент перекрывает
     - [ ] текст и `--json`; строка границы — последняя; пути к коду; одинаковый вывод двух прогонов
     - [ ] конфиг: отказ на неизвестное поле секции `graph`; `graph` и `docs gen` без аргумента
