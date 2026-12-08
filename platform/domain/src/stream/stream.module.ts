@@ -63,8 +63,6 @@ import { DismissAlumniUcDef } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUcDef } from './student/uc/drop-student.uc';
 import { EndSessionUcDef } from './student/uc/end-session.uc';
 import { EnrollStudentUcDef } from './student/uc/enroll-student.uc';
-import { GetActiveStudentUcDef } from './student/uc/get-active-student.uc';
-import { GetStudentByUserUcDef } from './student/uc/get-student-by-user.uc';
 import { GetStudentHistoryUcDef } from './student/uc/get-student-history.uc';
 import { GetStudentInStreamUcDef } from './student/uc/get-student-in-stream.uc';
 import { GetStudentInactivityUcDef } from './student/uc/get-student-inactivity.uc';
@@ -133,11 +131,9 @@ export const StreamModuleDef = ModuleDef.define({
     DropStudentUcDef,
     MarkAbandonedUcDef,
     ReinstateStudentUcDef,
-    GetStudentByUserUcDef,
     GetStudentProgressUcDef,
     GetStudentHistoryUcDef,
     GetStudentInactivityUcDef,
-    GetActiveStudentUcDef,
     AcceptGroupLeaveUcDef,
     ListGroupExclusionsUcDef,
     ListOwnStudentsUcDef,

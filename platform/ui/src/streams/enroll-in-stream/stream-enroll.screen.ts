@@ -1,6 +1,5 @@
 import {
   EnrollStudentUcDef,
-  GetActiveStudentUcDef,
   GetEnrollmentAttemptsUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
@@ -40,7 +39,6 @@ const OPEN = {
   isEnrolling: true,
   acceptsEntry: true,
   entryByRequest: false,
-  hasLiveEnrollment: false,
   enrolledHere: false,
   canApply: true,
   attemptsLeft: 3,
@@ -65,9 +63,8 @@ const MENTOR_EXAMPLE = {
  * Слово идёт только входом `enrollStudent`:
  * схема поля без отвергающих проверок, у действия нет `confirm` и `row` —
  * поэтому значение не попадает ни в адрес, ни в снимок беседы. Состояние
- * набора, записи в этом потоке, живой записи в другом и попыток — из ответов
- * `GetStreamUcDef`, `GetStudentInStreamUcDef`, `GetActiveStudentUcDef` и
- * `GetEnrollmentAttemptsUcDef`; ментор для вопросов — `GetUsersByIdsUcDef`;
+ * набора, записи в этом потоке и попыток — из ответов `GetStreamUcDef`,
+ * `GetStudentInStreamUcDef` и `GetEnrollmentAttemptsUcDef`; ментор для вопросов — `GetUsersByIdsUcDef`;
  * экран их не пересчитывает (D-72). Счёт неверных слов ведёт домен: неверное слово —
  * исход `wrong_key`, экран остаётся и перечитывает остаток.
  *
@@ -77,7 +74,7 @@ export const StreamEnrollScreenDef = ScreenDef.define({
   name: 'streamEnroll',
   label: '📝 Запись на поток',
   description:
-    'Запись на поток: название и состояние набора из `GetStreamUcDef`, своя запись в потоке из `GetStudentInStreamUcDef`, живая запись в другом потоке из `GetActiveStudentUcDef`, кодовое слово полем и переход к подтверждению записи или заявки.',
+    'Запись на поток: название и состояние набора из `GetStreamUcDef`, своя запись в потоке из `GetStudentInStreamUcDef`, кодовое слово полем и переход к подтверждению записи или заявки.',
   hint: 'Записаться на поток: слово от ментора — сообщением',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -85,7 +82,6 @@ export const StreamEnrollScreenDef = ScreenDef.define({
   reads: [
     GetStreamUcDef,
     GetStudentInStreamUcDef,
-    GetActiveStudentUcDef,
     GetEnrollmentAttemptsUcDef,
     GetUsersByIdsUcDef,
   ],
@@ -289,12 +285,10 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     liveEnrollment: {
       label: 'Живая запись в другом потоке',
       description:
-        'Человек уже учится, но в другом потоке: записаться нельзя, причина — текст отказа домена, и в кнопке, и строкой экрана.',
+        'Человек учится в другом потоке: на экран это не влияет — записаться можно, как при открытом наборе.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...OPEN,
-        hasLiveEnrollment: true,
-        blockReason: StudentErrors.ALREADY_STUDYING.label,
       },
     },
     enrolledHere: {
@@ -305,7 +299,6 @@ export const StreamEnrollScreenDef = ScreenDef.define({
       data: {
         ...OPEN,
         requiresEnrollmentKey: true,
-        hasLiveEnrollment: true,
         enrolledHere: true,
         canApply: false,
         ownCategory: 'in_progress',

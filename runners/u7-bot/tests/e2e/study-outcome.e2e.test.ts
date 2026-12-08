@@ -4,7 +4,6 @@ import {
   CompleteStepUcDef,
   CreateStreamUcDef,
   EnrollStudentUcDef,
-  GetStudentByUserUcDef,
   GetStudentInStreamUcDef,
   StreamModuleDef,
   StudentEvents,
@@ -302,7 +301,7 @@ describe('итог по модулю — студенту (BotWorld)', () => {
         testTrace(),
       ),
     );
-    expectOk(
+    const enrollment = expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,
         EnrollStudentUcDef.command({ streamId: stream.streamId }),
@@ -310,14 +309,9 @@ describe('итог по модулю — студенту (BotWorld)', () => {
         testTrace(),
       ),
     );
-    const record = expectOk(
-      await world.app.apiApp.dispatch(
-        StreamModuleDef,
-        GetStudentByUserUcDef.command({ userId: actor.user.uuid }),
-        actor,
-        testTrace(),
-      ),
-    );
+    if (enrollment.outcome !== 'enrolled') {
+      throw new Error(`enrollStudent: исход ${enrollment.outcome}`);
+    }
     expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,
@@ -330,7 +324,7 @@ describe('итог по модулю — студенту (BotWorld)', () => {
     await completeStudent(world.app, {
       callerTelegramId: MENTOR_TG,
       streamId: stream.streamId,
-      studentId: record.uuid,
+      studentId: enrollment.studentId,
       outcome: 'advanced',
     });
     await waitUntil(() => withButton(marina.lines(), WHAT_NEXT).length > 0);

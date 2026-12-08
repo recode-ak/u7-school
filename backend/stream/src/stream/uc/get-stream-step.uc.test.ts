@@ -14,6 +14,7 @@ import {
   issued,
   makeEnv,
   mentor,
+  OTHER_STREAM,
   owner,
   REQ,
   STEP_1,
@@ -105,6 +106,29 @@ describe('GetStreamStepUc — заявка и отклонённая матер�
 
     env.seedStudents(approved, declined);
     expect(expectOk(await ask(STEP_1)).uuid).toBe(STEP_1);
+  });
+});
+
+describe('GetStreamStepUc — две живые записи у вызывающего (мульти-запись)', () => {
+  const inThisStream = () =>
+    studentState('active', { steps: [issued(STEP_1)] });
+  const inOtherStream = () =>
+    studentState('active', {
+      uuid: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      streamId: OTHER_STREAM,
+      steps: [done(STEP_2)],
+    });
+
+  it('замок — по записи этого потока, а не по любой живой: шаг записи другого потока в этом потоке закрыт, в обоих порядках записей', async () => {
+    for (const rows of [
+      [inThisStream(), inOtherStream()],
+      [inOtherStream(), inThisStream()],
+    ]) {
+      env.seedStudents(...rows);
+
+      expect(expectOk(await ask(STEP_1)).uuid).toBe(STEP_1);
+      expectErr(await ask(STEP_2), 'ACCESS_DENIED');
+    }
   });
 });
 

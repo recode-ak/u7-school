@@ -222,3 +222,25 @@
 ## Решения оркестратора по брифу (2026-12-09)
 
 Все тактические решения раздела «Открытые вопросы» приняты как в брифе: примеры `otherStream` и `liveEnrollment` остаются с новыми данными; подсказка про слово — без условия живой записи; тест ФР-4 — `platform/domain/src/stream/student/single-record-reads.test.ts` над `StreamModuleDef.useCases` с критерием по агрегату `student`; `stream.md:85` правится в Ф2; `study-outcome` берёт `studentId` из ответа `enrollStudent`. Приёмка Ф2 в плане: `grep` с `--exclude-dir=data-capsule` (замороженная капсула бота). Ручная проверка Ф2 — только карточка и экран записи («Моя учёба» со списком — Ф3).
+
+## Отчёт `dmg-test-designer` (Red, 2026-12-09)
+
+Прогон затронутых файлов: 234 pass / 16 fail, все 16 красных — по существу; `tsc` чист.
+- **Red:** `stream-card.scode.test.ts` — 7 (K1, K2, K3 ×3, K4, «студент этого потока» без `activeStreamId`); `stream-enroll.scode.test.ts` — 7 (три `toStrictEqual` без `hasLiveEnrollment`, E1 ×2, E3, «живая запись в другом потоке»); `single-record-reads.test.ts` — F4 (в сообщении `getStudentByUser`, `getActiveStudent`); `stream.module.student.test.ts` — «состав» без двух UC.
+- **Характеризация (зелёные сразу):** S1 (`set-next-preference`, 2), S2 (`get-stream-step`, оба порядка), S3 (`get-stream-lesson-steps`, 2); F1–F3 и белый список; F5 (`school-student.dqs.test.ts`; красная проба временным `liveRecord()` упала «метод liveRecord отдал не список и не boolean», откатана).
+- **Правка данных вида:** `stream-enroll.view.test.ts` — убран `hasLiveEnrollment` и две строки `test.each` (E4).
+- **Удалены:** `stream-card.scode.test.ts` — «ответ без потока»; `stream-enroll.scode.test.ts` — 5 (`ALREADY_STUDYING` в `blockReason`, два «закрытый важнее живой», дубль порядка `LEFT_THIS_STREAM`, «закрытый поток важнее живой записи — причина как у карточки»).
+- **Оставлено авторам:** файлы тестов двух UC; describe `canReadActive` в `student.policy.test.ts`; ответы `GetActiveStudentUcDef` в `streams-world.test-kit.ts:587` и `learning-world.test-kit.ts:762`; упоминания в `stream-enrolled.scode.test.ts:20,70`, `stream-program.scode.test.ts:143-147` (удалить тест), `study-hub.scode.test.ts:1446,1469`, `enrollment-request.scode.test.ts:26`; e2e бота и снимки.
+- **Отклонение:** K1–K3 строятся через `withActive(VIEWER, OTHER)` — старый ответ мира `getActiveStudent` читает только карту `active`, иначе K1 был бы зелёным. В мире у `student()` всегда `uuid = STUDENT_RECORD`, поэтому K2 различает записи двух потоков только наличием записи, не по id — замечание ревьюеру.
+
+## Отчёт исполнителя e2e (flash, `me-F2-e2e`, 2026-12-09)
+
+`$0.053`, 39 ходов, hit 97%. Три e2e бота переведены: `streams-enroll` — `studentIn(world, tg, streamId)` на `GetStudentInStreamUcDef`, константа `ACTIVE_STREAM`, в тесте 6 `streamId` из ответа `CreateStreamUcDef`; `streams-group` — `recordOf` по `STREAM_ID`; `study-outcome` — `studentId` из ответа `enrollStudent` с сужением по `outcome`. 73 pass. **Отклонение:** в тестах 10 и 13 запись потока теперь есть (заявка, отклонённая заявка), `toBeUndefined()` невозможен — исполнитель поставил `inProgress: false`, оркестратор усилил до точного `status: 'requested'` / `'declined'`.
+
+## Отчёт `dmg-ui-author` (экраны, 2026-12-09)
+
+Решения 1–6 выполнены. Снимки — ровно два переворота: `streamCard otherStream` (появилась «📝 Записаться»), `streamEnroll liveEnrollment` (нет «Ты уже учишься в другом потоке», кнопки «[📝 Записаться] [К потоку]»). Удалён тест `stream-program.scode.test.ts` «getActiveStudent не зовётся»; проверки `callsOf(getActiveStudent) = []` в `stream-enrolled` и `study-hub` убраны с UC. Оркестратор удалил три строки `'<поле>' in data` (`hasLiveEnrollment`, `activeStreamId` ×2) в red-тестах: поле удалено из типа, держит `tsc`; иначе grep приёмки не пуст.
+
+## Отчёт исполнителя удаления (flash, `me-F2-api`, 2026-12-09)
+
+`$0.047`, 47 ходов, hit 98%. Удалены два UC (домен, backend, тесты), Policy `canReadActive` с `isActiveSelf` и `ActiveStudentCtx`, `ALREADY_STUDYING`; `stream.md:85`; `graph` (639 узлов), `docs:gen` (страницы двух UC удалены). `single-record-reads.test.ts` позеленел без правок. **Отклонение:** из комментария `stream-enroll.scode.test.ts:28` убран маркер «(ФР-4)» — `arch:check` (C-DEBT-62). **Сомнение исполнителя** (признак ФР-N ловит комментарии тестов и UI) — не в рамках трека. Проверка оркестратора: grep приёмки пуст, `bun run check` зелёный — 7059 pass / 0 fail, 377 снимков.

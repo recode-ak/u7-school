@@ -26,6 +26,13 @@
 | `school-student.dqs.test.ts`: `it.each` по 6 неживым и 2 живым статусам (Ф1, ревью) | классификация статусов в DQS | повтор `StudentAr.isInProgress` (`student.ar.test.ts`); выбор DQS — тесты с `REC_A1`, `REC_A2` |
 | `enroll-student.uc.test.ts`: «живая запись в этом потоке — STUDYING_THIS_STREAM (conflict)» (Ф1, ревью) | отказ повтора в тот же поток | R1 в `student.rules.test.ts` и тест порядка правил в том же файле |
 | `session-switch.dcs.test.ts`: (d) второй статус отказа цели; проверки `closedBy` и событий в (a), (b); `start-session.uc.test.ts` B5 — payload `sessionClosed` и `closedBy` (Ф1, ревью) | закрытие занятия в другой записи | одна ветка DCS — первый случай (d); что закрыл Ar — R3 (`endSessionOnSwitch` в `student.ar.test.ts`) |
+| `stream-card.scode.test.ts`: «ответ без потока» (Ф2) | данные при пустом поле `stream` ответа `getActiveStudent` | UC удалён; запись зрителя — из `getStudentInStream` (K1–K3) |
+| `stream-enroll.scode.test.ts`: `ALREADY_STUDYING` в `blockReason`; два «закрытый важнее живой»; «закрытый поток важнее живой записи — причина как у карточки» (Ф2) | отказ «ты уже учишься» и его порядок с закрытым входом | поведение отменено ФР-4; порядок «вход закрыт → запись этого потока» — оставшиеся тесты `blockReason` |
+| `stream-enroll.scode.test.ts`: дубль порядка `LEFT_THIS_STREAM` (Ф2) | выбывший из потока при живой записи в другом | E2 — один тест `LEFT_THIS_STREAM` |
+| `stream-enroll.view.test.ts`: две строки `test.each` с `hasLiveEnrollment` (Ф2) | подсказка про слово скрыта при живой записи | поле удалено; условия вида держат тесты «слово спрашивается», «подать нельзя — слова нет» |
+| `stream-program.scode.test.ts`: «запись читается по потоку…: getActiveStudent не зовётся» (Ф2) | экран программы не читает единственную запись | UC удалён; чтение по потоку — тест «студент другого потока»; возврат UC ловит `single-record-reads.test.ts` |
+| `get-active-student.uc.test.ts` (3) и `get-student-by-user.uc.test.ts` (6) целиком (Ф2) | выбор единственной записи по `userId`, право чтения по `userId` | UC отменены ФР-4; запись потока и «чужая недоступна» — `get-student-in-stream.uc.test.ts:81`, выбор записи потока — `own-student.dqs.test.ts`; возврат такого UC — `single-record-reads.test.ts` |
+| `student.policy.test.ts`: describe `canReadActive` (5) (Ф2) | право читать живую запись по `userId` | правило удалено вместе с потребителями |
 
 ## Пилот ролей
 

@@ -12,7 +12,6 @@ import {
   CompleteStepUcDef,
   type CompletionResult,
   EndSessionUcDef,
-  GetActiveStudentUcDef,
   GetStreamLessonStepsUcDef,
   GetStreamStepUcDef,
   GetStreamUcDef,
@@ -756,21 +755,6 @@ export class LearningWorld {
         });
       }
       return ok({ student: this.student(record, id) });
-    });
-    // Экраны программы живую запись не читают: ответ оставлен, чтобы
-    // тесты проверяли «вызова нет» утверждением, а не отсутствием порта.
-    kit.ucs.answer(GetActiveStudentUcDef, (call) => {
-      const userId = (call.input as { userId: string }).userId;
-      const live = [...this.records].find(
-        ([, record]) => record.userId === userId && record.state === 'active',
-      );
-      if (live === undefined) return ok({});
-      const [id, record] = live;
-      const stream = this.streams.get(id);
-      return ok({
-        student: this.student(record, id),
-        ...(stream === undefined ? {} : { stream }),
-      });
     });
   }
 

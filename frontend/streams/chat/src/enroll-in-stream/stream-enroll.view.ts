@@ -46,11 +46,7 @@ export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
           text
             .paragraph()
             .text(`${STREAM_ENROLL_TEXTS.wrongWord} ${data.attemptsLeft}`);
-        } else if (
-          data.acceptsEntry &&
-          !data.hasLiveEnrollment &&
-          data.canApply
-        ) {
+        } else if (data.acceptsEntry && data.canApply) {
           text
             .paragraph()
             .text(STREAM_ENROLL_TEXTS.keyPrompt)

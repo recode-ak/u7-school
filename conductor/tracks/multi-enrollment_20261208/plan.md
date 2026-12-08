@@ -34,11 +34,11 @@
 
 ## Фаза 2: запись по потоку, удаление «единственной записи»
 
-- [x] Task: Бриф среза — `dmg-tech-lead` (`slices/entry.md`)
+- [x] Task: Бриф среза — `dmg-tech-lead` (`slices/entry.md`) `7684d10`
     - [x] «было → стало» для `stream-card` и `stream-enroll` (по отчёту `dmg-ux`: поля, `reads`, примеры, вид)
     - [x] перевод трёх e2e бота с `getStudentByUser`; судьба `canReadActive`
     - [x] форма проверки ФР-4: тест над Def модулей (вход по `userId` без `streamId`/`schoolId`/`studentId`, выход не список → отказ); тест DQS
-- [ ] Task: Red — `dmg-test-designer`: карточка — «Записаться» видна при живой записи в другом потоке, запись зрителя из этого потока; экран записи — без отказа; `set-next-preference`, `get-stream-step`, `get-stream-lesson-steps` с двумя живыми записями; проверка ФР-4 (тест на тестовом UC с «единственной записью» падает). Запустить и убедиться, что падают
+- [x] Task: Red — `dmg-test-designer`: карточка — «Записаться» видна при живой записи в другом потоке, запись зрителя из этого потока; экран записи — без отказа; `set-next-preference`, `get-stream-step`, `get-stream-lesson-steps` с двумя живыми записями; проверка ФР-4 (тест на тестовом UC с «единственной записью» падает). Запустить и убедиться, что падают
 - [ ] Task: Green — `dmg-ui-author` (экраны, манифесты, вид, снимки `stream-card` и `stream-enroll`) и `dmg-api-author` (удаление `getActiveStudent`, `getStudentByUser`, `canReadActive`, `ALREADY_STUDYING`; e2e бота; проверка ФР-4). `bun run graph`, `bun run docs:gen`, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'Запись по потоку, удаление единственной записи' (Protocol in workflow.md) — тестовый мир: персона с живой записью в потоке A открывает карточку и запись потока B

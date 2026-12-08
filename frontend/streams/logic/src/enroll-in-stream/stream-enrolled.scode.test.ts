@@ -16,8 +16,8 @@ import {
 } from '../streams-world.test-kit';
 
 // Код экрана «Вы записаны»: адрес открывается по ссылке, из снимка беседы и
-// руками у любого. Запись человека в этом потоке читает `getStudentInStream`
-// (не `getActiveStudent`). Запись `inProgress` — название, дата и ссылка школы
+// руками у любого. Запись человека в этом потоке читает `getStudentInStream`.
+// Запись `inProgress` — название, дата и ссылка школы
 // в группу студентов (`getGroupInvite`: её отдают только при основании); состояние
 // записи (`enrolled` или `active`) задаёт заголовок и строку даты, а не часы.
 // Заявка (`requested`) — только название потока: без даты, группы и «Моей
@@ -67,7 +67,6 @@ describe('«Вы записаны» — данные', () => {
     expect(
       callsOf(kit, 'getStudentInStream').map((call) => call.input),
     ).toEqual([{ streamId: STREAM }]);
-    expect(callsOf(kit, 'getActiveStudent')).toEqual([]);
   });
 
   test('запись active (принят в идущий поток) — состояние active, дата старта потока в прошлом остаётся в данных, ссылка школы пришла', async () => {

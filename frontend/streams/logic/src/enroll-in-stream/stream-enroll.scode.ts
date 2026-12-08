@@ -1,6 +1,5 @@
 import {
   ENROLLMENT_ATTEMPTS_LIMIT,
-  GetActiveStudentUcDef,
   GetEnrollmentAttemptsUcDef,
   GetStreamUcDef,
   GetStudentInStreamUcDef,
@@ -29,8 +28,8 @@ type EnrollData = DataOf<Enroll>;
 
 /**
  * Код экрана записи: набор, вход и слово — из ответа `getStream`, запись
- * человека в этом потоке — из `getStudentInStream` (самая новая), живая запись
- * в другом потоке — из `getActiveStudent`; экран их не пересчитывает (D-72).
+ * человека в этом потоке — из `getStudentInStream` (самая новая); экран их не
+ * пересчитывает (D-72). Живая запись в другом потоке на экран не влияет.
  * Запись этого потока в учёбе — своё состояние: оба способа записи скрыты.
  * `canApply` — единственное место правила «своя запись не мешает подать
  * запись»; вид его только читает.
@@ -50,14 +49,12 @@ type EnrollData = DataOf<Enroll>;
 export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   /**
    * Причина «сейчас нельзя» у кнопки записи. Порядок: вход закрыт, затем
-   * запись этого потока, затем живая запись в другом потоке. Запись этого
-   * потока в учёбе — отдельное состояние экрана, сюда не доходит.
+   * запись этого потока. Запись этого потока в учёбе — отдельное состояние экрана, сюда не доходит.
    */
   private static busyNote(data: EnrollData): string | undefined {
     if (!data.acceptsEntry) return StudentErrors.ENROLLMENT_CLOSED.label;
     const own = StreamEnrollScreenCode.ownNote(data.ownCategory);
     if (own !== undefined) return own;
-    if (data.hasLiveEnrollment) return StudentErrors.ALREADY_STUDYING.label;
     return undefined;
   }
 
@@ -145,8 +142,8 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   }: LoadContext<Enroll, StreamsSubject>): Promise<
     Result<EnrollData, DomainError>
   > {
-    const subject = context.subject;
-    if (subject === undefined) throw new Error('streamEnroll без субъекта');
+    if (context.subject === undefined)
+      throw new Error('streamEnroll без субъекта');
 
     const stream = await read(GetStreamUcDef, { streamId: params.streamId });
     if (!stream.ok) return stream;
@@ -154,8 +151,6 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       streamId: params.streamId,
     });
     const record = own.ok ? own.value.student : undefined;
-    const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
-    const live = active.ok ? active.value.student : undefined;
     const attempts = await read(GetEnrollmentAttemptsUcDef, {
       streamId: params.streamId,
     });
@@ -171,7 +166,6 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       isEnrolling: stream.value.isEnrolling,
       acceptsEntry: stream.value.acceptsEntry,
       entryByRequest: stream.value.acceptsEntry && !stream.value.isEnrolling,
-      hasLiveEnrollment: live !== undefined,
       enrolledHere: record?.inProgress === true,
       canApply: record === undefined || record.outcome.category === 'declined',
       ...(record === undefined ? {} : { ownCategory: record.outcome.category }),

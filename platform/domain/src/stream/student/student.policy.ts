@@ -14,9 +14,6 @@ export type StudentStreamCtx = StudentCtx & {
   readonly stream: ReadonlyAr<StreamAr>;
 };
 
-/** Контекст прав на чтение живой записи: чью запись спрашивают. */
-export type ActiveStudentCtx = { readonly userId: string };
-
 const isSelf = Rule.of({
   name: 'isSelf',
   label: 'Сам студент',
@@ -56,21 +53,12 @@ const mentorOnly = (name: string, denyMessage: string) =>
     isStreamMentor(denyMessage),
   );
 
-const isActiveSelf = Rule.of<StudentSubject, ActiveStudentCtx>({
-  name: 'isActiveSelf',
-  label: 'Сам пользователь',
-  denyMessage: 'Недостаточно прав для чтения записи студента',
-  check: (subject, ctx) => subject.uuid === ctx.userId,
-});
-
 /**
  * Права на студента. Завершать шаг, вести занятие и выходить из потока может
  * сам студент (`isSelf`; в legacy шаг не проверялся). Указывать исход,
  * снимать с учёбы — ментор потока студента или администратор; решать по заявке
  * в идущий поток и возвращать выбывшего — только ментор потока (админ не
- * решает: ментор иначе не узнал бы об этом). Живую запись
- * читает сам пользователь или администратор (`canReadActive`; прочие запросы
- * чтения — `allowAll`).
+ * решает: ментор иначе не узнал бы об этом). Прочие запросы чтения — `allowAll`.
  */
 export const StudentPolicy = PolicyDef.define({
   name: 'student',
@@ -79,15 +67,6 @@ export const StudentPolicy = PolicyDef.define({
     'Кто завершает шаги, ведёт занятие и выходит из потока — сам студент; кто указывает исход и снимает с учёбы — ментор потока или администратор; кто решает по заявке в поток и возвращает выбывшего — только ментор потока.',
   rules: {
     isSelf,
-    canReadActive: Rule.anyOf(
-      {
-        name: 'canReadActive',
-        label: 'Свой пользователь или администратор',
-        denyMessage: 'Недостаточно прав для чтения записи студента',
-      },
-      isActiveSelf,
-      isAdmin('Недостаточно прав для чтения записи студента'),
-    ),
     canComplete: mentorOrAdmin(
       'canComplete',
       'Недостаточно прав для завершения студента',

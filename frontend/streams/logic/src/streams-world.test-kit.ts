@@ -14,7 +14,6 @@ import {
   DeclineEnrollmentRequestUcDef,
   DropStudentUcDef,
   EnrollStudentUcDef,
-  GetActiveStudentUcDef,
   GetGroupInviteUcDef,
   GetStreamMembersUcDef,
   GetStreamUcDef,
@@ -584,16 +583,6 @@ export class StreamsWorld {
     kit.ucs.answer(GetGroupInviteUcDef, () =>
       ok(this.groupInvite === undefined ? {} : { inviteUrl: this.groupInvite }),
     );
-    kit.ucs.answer(GetActiveStudentUcDef, (call) => {
-      const userId = (call.input as { userId: string }).userId;
-      const id = this.active.get(userId);
-      if (id === undefined) return ok({});
-      const stream = this.streams.get(id);
-      return ok({
-        student: this.student(userId, id),
-        ...(stream === undefined ? {} : { stream }),
-      });
-    });
   }
 
   /** Кандидат: чтение дней и снятие; снятие уводит запись из «учится». */

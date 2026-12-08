@@ -139,12 +139,6 @@ describe('программа модуля — три аудитории', () => 
       callsOf(kit, 'getStudentInStream').map((call) => call.input),
     ).toEqual([{ streamId: STREAM }]);
   });
-
-  test('запись читается по потоку, а не по пользователю: живая запись getActiveStudent не зовётся', async () => {
-    const { kit } = await openAs('student');
-
-    expect(callsOf(kit, 'getActiveStudent')).toEqual([]);
-  });
 });
 
 describe('программа модуля — края', () => {

@@ -93,3 +93,39 @@ describe('SchoolStudentDqs', () => {
     expect(dqs.isStudentOf(SCHOOL_A)).toBe(false);
   });
 });
+
+describe('SchoolStudentDqs — нет метода, отдающего одну запись (ФР-4)', () => {
+  // Живых записей у человека несколько, «его запись» без указания потока не
+  // существует. Метод ответа «одна запись или undefined» (вроде прежнего
+  // `liveRecord()`) роняет тест; новый метод со списком или булевым ответом
+  // проходит. Методы берутся с прототипа, имён тест не перечисляет.
+  const LIVE_A1 = recordIn(
+    'active',
+    S_A1,
+    '44444444-4444-4444-8444-444444444444',
+  );
+  const LIVE_A2 = recordIn(
+    'enrolled',
+    S_A2,
+    '55555555-5555-4555-8555-555555555555',
+  );
+
+  it('каждый метод отвечает массивом или булевым значением даже при двух живых записях', () => {
+    const dqs = new SchoolStudentDqs([LIVE_A1, LIVE_A2], STREAMS);
+    const names = Object.getOwnPropertyNames(SchoolStudentDqs.prototype).filter(
+      (name) => name !== 'constructor',
+    );
+
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      const method = (
+        dqs as unknown as Record<string, (id: string) => unknown>
+      )[name];
+      const answer = method?.call(dqs, SCHOOL_A);
+      expect(
+        Array.isArray(answer) || typeof answer === 'boolean',
+        `метод ${name} отдал не список и не boolean`,
+      ).toBe(true);
+    }
+  });
+});

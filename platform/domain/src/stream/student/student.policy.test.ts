@@ -27,7 +27,6 @@ const {
   canComplete,
   canMarkAbandoned,
   canReinstate,
-  canReadActive,
   canDecideRequest,
 } = StudentPolicy.rules;
 
@@ -171,31 +170,5 @@ describe('StudentPolicy.canDecideRequest', () => {
       allowed: false,
       denyMessage: 'Недостаточно прав для решения по заявке',
     });
-  });
-});
-
-describe('StudentPolicy.canReadActive', () => {
-  // Контекст — чью живую запись спрашивают (`getActiveStudent`: «свой или админ»).
-  const ofUser = { userId: USER };
-
-  it('человек читает свою запись — allowed (роли не важны)', () => {
-    expect(canReadActive.evaluate(who(USER, 'GUEST'), ofUser)).toEqual(allowed);
-  });
-
-  it('админ читает чужую запись — allowed', () => {
-    expect(canReadActive.evaluate(who(OTHER_USER, 'ADMIN'), ofUser)).toEqual(
-      allowed,
-    );
-  });
-
-  it.each([
-    ['другой пользователь', who(OTHER_USER, 'GUEST')],
-    ['ментор потока', who(MENTOR, 'GUEST')],
-  ])('%s читает чужую запись — denied', (_, subject) => {
-    expect(canReadActive.evaluate(subject, ofUser).allowed).toBe(false);
-  });
-
-  it('без субъекта (гость) — denied', () => {
-    expect(canReadActive.evaluate(undefined, ofUser).allowed).toBe(false);
   });
 });

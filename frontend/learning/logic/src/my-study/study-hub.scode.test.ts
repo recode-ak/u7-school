@@ -1443,7 +1443,7 @@ describe('хаб учёбы — граничные случаи и чтения'
     });
   });
 
-  test('запись: читаются список и прогресс выбранной записи — и только они; getActiveStudent и getStream не вызваны', async () => {
+  test('запись: читаются список и прогресс выбранной записи — и только они; getStream не вызван', async () => {
     const kit = worldOf(
       { n: 1, tree: treeAtStep(2) },
       { n: 2, status: 'abandoned', tree: treeAtStep(2) },
@@ -1466,7 +1466,6 @@ describe('хаб учёбы — граничные случаи и чтения'
 
     expect(callsOf(kit, 'listOwnStudents')).toHaveLength(1);
     expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
-    expect(callsOf(kit, 'getActiveStudent')).toEqual([]);
   });
 });
 
