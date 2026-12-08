@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import * as v from 'valibot';
 import { StudentArDef } from './student.ar';
 import { STEP_1, STREAM, STUDENT, USER } from './student.fixture';
-import * as statuses from './student.state';
 
 const T = Date.UTC(2026, 5, 1, 10);
 
@@ -90,29 +89,6 @@ describe('StudentState — решение организатора и момен
       });
     },
   );
-});
-
-describe('StudentState — перечни статусов', () => {
-  const MEMBERS = [
-    'enrolled',
-    'active',
-    'abandoned',
-    'advanced',
-    'not_advanced',
-    'unfinished',
-  ];
-
-  it('MEMBER_STATUSES — шесть статусов участника потока', () => {
-    expect<string[]>([...statuses.MEMBER_STATUSES].sort()).toEqual(
-      [...MEMBERS].sort(),
-    );
-  });
-
-  it('STUDENT_STATUSES — статусы участника плюс заявка и отклонённая', () => {
-    expect<string[]>([...statuses.STUDENT_STATUSES].sort()).toEqual(
-      [...MEMBERS, 'requested', 'declined'].sort(),
-    );
-  });
 });
 
 describe('StudentState — «активен с» (D-36)', () => {

@@ -37,9 +37,9 @@ Def: `platform/domain/src/stream/stream.module.ts`
 | UC | 62 |
 | Реакция на событие | 2 |
 | Задание | 6 |
-| Доменное правило | 10 |
+| Доменное правило | 11 |
 | [Событие](../../events.md#open-school/stream) | 29 |
-| [Ошибка](../../errors.md#open-school/stream) | 43 |
+| [Ошибка](../../errors.md#open-school/stream) | 44 |
 
 ## Агрегат
 
@@ -61,7 +61,7 @@ Def: `platform/domain/src/stream/stream.module.ts`
 | [Принять уход из группы студентов](acceptGroupLeave.md) `acceptGroupLeave` | Принимает уход из группы студентов школы: у живой записи студента публикует событие leftGroup, выбывшему и не студенту — ничего. | exposed: false; type: command; callers: system; personal: false |
 | [Принять выход из группы студентов](acceptOutsiderLeave.md) `acceptOutsiderLeave` | Принимает выход из группы студентов школы: запись о входе без основания снимается, событий нет. | exposed: false; type: command; callers: system; personal: false |
 | [Запустить поток](activateStream.md) `activateStream` | Переводит поток из набора в активный; зачисленные студенты получают первый шаг. | exposed: false; type: command; callers: user; personal: false |
-| [Принять заявку в поток](approveEnrollmentRequest.md) `approveEnrollmentRequest` | Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если он уже учится в другом потоке. | exposed: false; type: command; callers: user; personal: false |
+| [Принять заявку в поток](approveEnrollmentRequest.md) `approveEnrollmentRequest` | Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён или человек учится в другом потоке. | exposed: false; type: command; callers: user; personal: false |
 | [Одобрить заявку на вход в группу](approveJoinRequest.md) `approveJoinRequest` | Организатор школы одобряет ждущую заявку: человек остаётся в группе студентов по решению организатора. | exposed: false; type: command; callers: user; personal: false |
 | [Отправить поток в архив](archiveStream.md) `archiveStream` | Отправляет завершённый поток в архив; больше он не меняется. | exposed: false; type: command; callers: user; personal: false |
 | [Завершить шаг](completeStep.md) `completeStep` | Отмечает шаг выполненным и выдаёт следующий; результат — уровень перехода (шаг, урок, проект, поток). | exposed: false; type: command; callers: user; personal: false |
@@ -69,13 +69,13 @@ Def: `platform/domain/src/stream/stream.module.ts`
 | [Указать исход студента](completeStudent.md) `completeStudent` | Фиксирует исход студента в потоке: пройден (advanced), пройден, но не освоен (not_advanced) или не пройден (unfinished). | exposed: false; type: command; callers: user; personal: false |
 | [Продолжить занятие](continueSession.md) `continueSession` | Сбрасывает таймер идущего занятия по ответу студента: занятие остаётся открытым. | exposed: false; type: command; callers: user; personal: false |
 | [Создать поток](createStream.md) `createStream` | Создаёт поток по модулю курса с набором студентов, расходует следующий номер школы (UC в название его не подставляет) и фиксирует снимок контента модуля. | exposed: false; type: command; callers: user; personal: false |
-| [Отклонить заявку в поток](declineEnrollmentRequest.md) `declineEnrollmentRequest` | Отклоняет заявку в идущий поток; человек может подать заявку снова. | exposed: false; type: command; callers: user; personal: false |
+| [Отклонить заявку в поток](declineEnrollmentRequest.md) `declineEnrollmentRequest` | Отклоняет заявку в идущий поток с причиной, которую увидит заявитель; человек может подать заявку снова. | exposed: false; type: command; callers: user; personal: false |
 | [Отклонить заявку на вход в группу](declineJoinRequest.md) `declineJoinRequest` | Организатор школы отклоняет ждущую заявку: в группу человек не попадает, повторить заявку он может. | exposed: false; type: command; callers: user; personal: false |
 | [Убрать выпускников из группы](dismissAlumni.md) `dismissAlumni` | Организатор школы убирает выбранных выпускников из группы студентов: основание выпускника снимается навсегда, окончательное решение — у записи. | exposed: false; type: command; callers: user; personal: false |
 | [Выйти из потока](dropStudent.md) `dropStudent` | Снимает вызывающего студента с учёбы по его собственному решению. | exposed: false; type: command; callers: user; personal: false |
 | [Изменить поток](editStream.md) `editStream` | Меняет название, тексты, место, момент старта и кодовое слово потока в пределах, которые допускает его статус. | exposed: false; type: command; callers: user; personal: false |
 | [Закончить занятие](endSession.md) `endSession` | Закрывает занятие студента и возвращает его итог: длительность и число отмеченных в нём шагов. | exposed: false; type: command; callers: user; personal: false |
-| [Записаться на поток](enrollStudent.md) `enrollStudent` | Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним. | exposed: false; type: command; callers: user; personal: false |
+| [Записаться на поток](enrollStudent.md) `enrollStudent` | Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока, не проходил его и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним. | exposed: false; type: command; callers: user; personal: false |
 | [Исключить постороннего из группы](excludeOutsider.md) `excludeOutsider` | Организатор школы исключает из группы студентов того, кто вошёл в неё без основания; появилось основание — исключение отклоняется. | exposed: false; type: command; callers: user; personal: false |
 | [Живая запись студента](getActiveStudent.md) `getActiveStudent` | Первая живая запись студента пользователя и поток этой записи; записи нет — пусто. | exposed: false; type: query; callers: user; personal: false |
 | [Попытки записаться на поток](getEnrollmentAttempts.md) `getEnrollmentAttempts` | Сколько попыток ввести кодовое слово осталось вызывающему и до какого времени запись закрыта. | exposed: false; type: query; callers: user; personal: false |

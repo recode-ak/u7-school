@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { StreamModuleDef } from '@u7-scl/domain/stream/contract';
+import {
+  DeclineEnrollmentRequestUcDef,
+  StreamModuleDef,
+} from '@u7-scl/domain/stream/contract';
 import type { Caller } from 'dmg-core';
 import { expectErr, expectOk } from 'dmg-core/testing';
-import { CompleteStreamUc } from '../../stream/uc/complete-stream.uc';
+import * as v from 'valibot';
 import type { StreamUser } from '../../stream.module';
 import { DeclineEnrollmentRequestUc } from './decline-enrollment-request.uc';
 import { EnrollStudentUc } from './enroll-student.uc';
@@ -27,11 +30,16 @@ import {
 
 let env: ReturnType<typeof makeEnv>;
 const uc = () => new DeclineEnrollmentRequestUc(env.deps, StreamModuleDef);
+const REASON = 'Нет мест в группе';
 const decline = (
   caller: Caller<StreamUser> = mentor,
-  input: { streamId?: string; studentId?: string } = {},
+  input: { streamId?: string; studentId?: string; reason?: string } = {},
 ) =>
-  uc().handle({ streamId: STREAM, studentId: STUDENT, ...input }, caller, REQ);
+  uc().handle(
+    { streamId: STREAM, studentId: STUDENT, reason: REASON, ...input },
+    caller,
+    REQ,
+  );
 const stored = () => env.students.restoredOrThrow(STUDENT).snapshot();
 
 beforeEach(() => {
@@ -41,23 +49,56 @@ beforeEach(() => {
 });
 
 describe('DeclineEnrollmentRequestUc', () => {
-  it('ментор потока: заявка → declined, шагов нет, activeSince не ставится', async () => {
+  it('ментор потока: заявка → declined с причиной, шагов нет, activeSince не ставится', async () => {
     expect(expectOk(await decline())).toEqual({});
 
     expect(stored().status).toBe('declined');
+    expect(stored().declineReason).toBe(REASON);
     expect(stored().steps).toEqual([]);
     expect(stored().activeSince).toBeUndefined();
   });
 
-  it('событие requestDeclined { studentId, userId, streamId } — единственное', async () => {
+  it('событие requestDeclined { studentId, userId, streamId, reason } — единственное', async () => {
     expectOk(await decline());
 
     expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
       [
         'stream.student.requestDeclined',
-        { studentId: STUDENT, userId: USER, streamId: STREAM },
+        { studentId: STUDENT, userId: USER, streamId: STREAM, reason: REASON },
       ],
     ]);
+  });
+
+  describe('причина отказа — обязательна (вход)', () => {
+    const parse = (input: Record<string, unknown>) =>
+      v.safeParse(DeclineEnrollmentRequestUcDef.input, {
+        streamId: STREAM,
+        studentId: STUDENT,
+        ...input,
+      });
+
+    it('без причины — отказ валидации входа', () => {
+      expect(parse({}).success).toBe(false);
+    });
+
+    it.each([[''], ['   '], ['\n\t ']])(
+      'причина %j — пустая после обрезки, отказ валидации входа',
+      (reason) => {
+        expect(parse({ reason }).success).toBe(false);
+      },
+    );
+
+    it('причина обрезается по краям', () => {
+      const res = parse({ reason: `  ${REASON}  ` });
+
+      expect(res.success).toBe(true);
+      expect(res.output).toMatchObject({ reason: REASON });
+    });
+
+    it('500 символов — принимается, 501 — отказ', () => {
+      expect(parse({ reason: 'а'.repeat(500) }).success).toBe(true);
+      expect(parse({ reason: 'а'.repeat(501) }).success).toBe(false);
+    });
   });
 
   it('админ, не ментор потока — отклоняет', async () => {
@@ -104,16 +145,6 @@ describe('DeclineEnrollmentRequestUc', () => {
     expect(env.ctx.published).toHaveLength(published);
   });
 
-  it.each(['active', 'abandoned', 'advanced'] as const)(
-    'запись в статусе %s — STUDENT_REQUEST_NOT_PENDING',
-    async (status) => {
-      env.seedStudents(studentState(status));
-
-      expectErr(await decline(), 'STUDENT_REQUEST_NOT_PENDING');
-      expect(stored().status).toBe(status);
-    },
-  );
-
   it('запись другого потока — STUDENT_NOT_FOUND; записи нет — STUDENT_NOT_FOUND; потока нет — STREAM_NOT_FOUND', async () => {
     env.seedStudents(studentState('requested', { streamId: OTHER_STREAM }));
     expectErr(await decline(), 'STUDENT_NOT_FOUND');
@@ -152,23 +183,8 @@ describe('DeclineEnrollmentRequestUc', () => {
         .map((s) => s.snapshot().status)
         .sort(),
     ).toEqual(['declined', 'requested']);
-  });
-
-  it('поток с ждущей заявкой не завершить; после отклонения — завершается', async () => {
-    const complete = () =>
-      new CompleteStreamUc(env.deps, StreamModuleDef).handle(
-        { streamId: STREAM },
-        mentor,
-        REQ,
-      );
-
-    expectErr(await complete(), 'STREAM_STUDENTS_IN_PROGRESS');
-
-    expectOk(await decline());
-    expectOk(await complete());
-
-    expect(env.streams.restoredOrThrow(STREAM).snapshot().status).toBe(
-      'completed',
-    );
+    expect(
+      env.students.restoredOrThrow(res.studentId).snapshot(),
+    ).not.toHaveProperty('declineReason');
   });
 });

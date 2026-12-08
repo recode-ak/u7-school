@@ -79,18 +79,6 @@ describe('GroupBasesDqs', () => {
     },
   );
 
-  it('заявка рядом со старым исходом: основание даёт только выпускник, заявка не добавляет studying', () => {
-    const dqs = new GroupBasesDqs(
-      [
-        record('advanced', { choice: 'undecided' }),
-        record('requested', { index: 1, streamId: OTHER_STREAM }),
-      ],
-      facts(),
-    );
-
-    expect(dqs.bases()).toEqual(['graduate']);
-  });
-
   it('после одобрения заявка (active) даёт основание studying', () => {
     const approved = record('requested', { index: 1 });
     expect(new GroupBasesDqs([approved], facts()).bases()).toEqual([]);

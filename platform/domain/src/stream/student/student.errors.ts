@@ -29,6 +29,12 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
     description:
       'Пользователь выбыл из этого потока: повторно записаться в него нельзя, возвращает ментор.',
   },
+  FINISHED_THIS_STREAM: {
+    kind: 'conflict',
+    label: 'Ты уже прошёл этот поток — записаться в него снова нельзя',
+    description:
+      'У пользователя есть запись этого потока с исходом модуля: повторно записаться в тот же поток нельзя.',
+  },
   REQUEST_NOT_PENDING: {
     kind: 'conflict',
     label: 'Заявка уже рассмотрена',

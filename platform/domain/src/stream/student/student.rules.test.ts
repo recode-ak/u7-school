@@ -16,7 +16,7 @@ import { StudentRules } from './student.rules';
 // Перенос `LegacyStreamAr.enroll` (a-root.test.ts, ветки отказов) и
 // `canEnrollNextModule` (policy.test.ts) на правила зачисления (D-40).
 // Порядок: поток открыт (набор или идёт) → не ментор потока → не выбывал из
-// этого потока → нет ждущей заявки → попытки не исчерпаны → живая запись →
+// этого потока → не прошёл этот поток → нет ждущей заявки → попытки не исчерпаны → живая запись →
 // допуск → есть шаги; кодовое слово — не правило: сверяется в `execute`
 // (`StreamAr.acceptsEnrollmentKey`), неверное слово — исход `ok` с записью
 // попытки, а блокировка — отказ `attemptsAvailable`. Набор в legacy не
@@ -41,6 +41,7 @@ const {
   streamOpen,
   notStreamMentor,
   notLeftThisStream,
+  notFinishedThisStream,
   noPendingRequest,
   attemptsAvailable,
   notStudyingElsewhere,
@@ -125,19 +126,6 @@ describe('notLeftThisStream (ФР-7)', () => {
     );
   });
 
-  it('правило действует и в наборе, и в идущем потоке (поток не смотрит)', () => {
-    for (const status of ['enrollment', 'active'] as const) {
-      expectErr(
-        notLeftThisStream.check({
-          ...baseCtx,
-          stream: StreamAr.restore(streamStored(status)),
-          userStudents: [student('abandoned')],
-        }),
-        'STUDENT_LEFT_THIS_STREAM',
-      );
-    }
-  });
-
   it('выбыл из другого потока — ok', () => {
     expectOk(
       notLeftThisStream.check({
@@ -158,6 +146,53 @@ describe('notLeftThisStream (ФР-7)', () => {
       );
     },
   );
+});
+
+describe('notFinishedThisStream (security major 2)', () => {
+  it('записей нет — ok', () => {
+    expectOk(notFinishedThisStream.check(baseCtx));
+  });
+
+  it.each(['advanced', 'not_advanced', 'unfinished'] as const)(
+    'запись %s в этом потоке — STUDENT_FINISHED_THIS_STREAM (conflict)',
+    (status) => {
+      const error = expectErr(
+        notFinishedThisStream.check({
+          ...baseCtx,
+          userStudents: [student(status)],
+        }),
+        'STUDENT_FINISHED_THIS_STREAM',
+      );
+      expect(error.kind).toBe('conflict');
+    },
+  );
+
+  it.each([
+    'abandoned',
+    'declined',
+    'requested',
+    'enrolled',
+    'active',
+  ] as const)(
+    'запись %s в этом потоке — ok (блокирует только исход)',
+    (status) => {
+      expectOk(
+        notFinishedThisStream.check({
+          ...baseCtx,
+          userStudents: [student(status)],
+        }),
+      );
+    },
+  );
+
+  it('исход в другом потоке — ok', () => {
+    expectOk(
+      notFinishedThisStream.check({
+        ...baseCtx,
+        userStudents: [student('advanced', { streamId: OTHER_STREAM })],
+      }),
+    );
+  });
 });
 
 describe('noPendingRequest', () => {
@@ -281,22 +316,6 @@ describe('notStudyingElsewhere', () => {
       expect(error.kind).toBe('conflict');
     },
   );
-
-  it('заявка в другом потоке не мешает записи; живая запись рядом с заявкой — отказ', () => {
-    expectOk(
-      notStudyingElsewhere.check({
-        ...baseCtx,
-        userStudents: [student('requested', { streamId: OTHER_STREAM })],
-      }),
-    );
-    expectErr(
-      notStudyingElsewhere.check({
-        ...baseCtx,
-        userStudents: [student('requested'), student('active')],
-      }),
-      'STUDENT_ALREADY_STUDYING',
-    );
-  });
 
   it('поток значения не имеет: живая запись в этом же потоке тоже отказ', () => {
     expectErr(

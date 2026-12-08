@@ -14,15 +14,11 @@ import {
 } from 'dmg-core/app';
 import type { StreamDeps, StreamUser } from '../../stream.module';
 
-/**
- * Загруженное — контекст Policy (`student`, `stream`) и правил одобрения
- * (`stream`, `userStudents`).
- */
-type Loaded = {
-  readonly stream: StreamAr;
-  readonly student: StudentAr;
-  readonly userStudents: readonly StudentAr[];
-};
+/** Загруженное — контекст Policy `canDecideRequest`: заявка и поток. */
+type Loaded = { readonly stream: StreamAr; readonly student: StudentAr };
+
+/** Добытое после права — контекст правила `notStudyingElsewhere`. */
+type Fetched = { readonly userStudents: readonly StudentAr[] };
 type Input = ParsedInputOf<typeof ApproveEnrollmentRequestUcDef>;
 
 /**
@@ -34,7 +30,8 @@ export class ApproveEnrollmentRequestUc extends UseCaseFromDef<
   typeof ApproveEnrollmentRequestUcDef,
   StreamDeps,
   Loaded,
-  StreamUser
+  StreamUser,
+  Fetched
 > {
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(ApproveEnrollmentRequestUcDef, deps, module);
@@ -48,9 +45,13 @@ export class ApproveEnrollmentRequestUc extends UseCaseFromDef<
     if (!student?.belongsToStream(streamId)) {
       return StudentErrors.NOT_FOUND.err();
     }
-    const owned = await students.findByUser(student.view().userId);
-    const userStudents = owned.filter((it) => it.uuid !== student.uuid);
-    return ok({ stream, student, userStudents });
+    return ok({ stream, student });
+  }
+
+  /** Записи владельца — свой репозиторий, но нужны только правилам: после права. */
+  protected override async fetch(_: Input, { student }: Loaded) {
+    const owned = await this.resolve.students.findByUser(student.view().userId);
+    return ok({ userStudents: owned.filter((it) => it.uuid !== student.uuid) });
   }
 
   protected async execute(

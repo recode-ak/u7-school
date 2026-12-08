@@ -17,8 +17,6 @@ const LAGGING_AFTER_HOURS = 4 * DAY_HOURS;
 /** Во сколько раз студент должен отставать от медианы, чтобы считаться отстающим. */
 const MEDIAN_LAG_FACTOR = 1.3;
 
-type Students = readonly ReadonlyAr<StudentAr>[];
-
 /** Медиана; пустой набор — 0. */
 function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
@@ -44,13 +42,34 @@ function lagOf(
 }
 
 /**
- * DQS: состав потока в проекциях по студентам. Только читает.
+ * DQS: состав потока и заявки в него в проекциях по студентам. Только читает.
  */
-export class StreamMembersDqs {
+export class StreamMembersDqs<R extends ReadonlyAr<StudentAr>> {
   constructor(
     private readonly stream: ReadonlyAr<StreamAr>,
-    private readonly students: Students,
+    private readonly students: readonly R[],
   ) {}
+
+  /**
+   * Ждущие решения заявки в поток: давние первыми (`enrolledAt` заявки —
+   * момент подачи), при равенстве — по `uuid`: порядок не зависит от входа.
+   */
+  requests(): R[] {
+    return this.students
+      .filter(
+        (student) =>
+          student.belongsToStream(this.stream.uuid) && student.isRequested(),
+      )
+      .sort((a, b) => {
+        const first = a.view();
+        const second = b.view();
+        if (first.enrolledAt !== second.enrolledAt) {
+          return first.enrolledAt - second.enrolledAt;
+        }
+        if (first.uuid === second.uuid) return 0;
+        return first.uuid < second.uuid ? -1 : 1;
+      });
+  }
 
   /**
    * Факты обо всех записях потока, включая заявки, — для правила

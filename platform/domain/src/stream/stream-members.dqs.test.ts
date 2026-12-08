@@ -105,14 +105,54 @@ describe('StreamMembersDqs — заявки в потоке', () => {
     const res = new StreamMembersDqs(stream, students()).roster(AT);
     expect(res.map((r) => r.studentId)).toEqual([testUuid(1), testUuid(4)]);
   });
+});
 
-  it('только заявки — состав пуст', () => {
-    const dqs = new StreamMembersDqs(stream, [
-      withActivity(testUuid(2), 'requested'),
-      withActivity(testUuid(3), 'declined'),
-    ]);
-    expect(dqs.memberFacts()).toEqual([]);
-    expect(dqs.roster(AT)).toEqual([]);
+describe('StreamMembersDqs.requests', () => {
+  const at = (
+    uuid: string,
+    status: StudentState['status'],
+    enrolledAt: number,
+  ) => StudentAr.restore(stored(status, { uuid, enrolledAt }));
+  const ids = (...students: StudentAr[]) =>
+    new StreamMembersDqs(stream, students)
+      .requests()
+      .map((s) => s.snapshot().uuid);
+
+  it('только ждущие заявки: отклонённые, одобренные и участники не входят', () => {
+    expect(
+      ids(
+        at(testUuid(1), 'requested', 10),
+        at(testUuid(2), 'declined', 5),
+        at(testUuid(3), 'active', 1),
+        at(testUuid(4), 'abandoned', 2),
+        at(testUuid(5), 'advanced', 3),
+      ),
+    ).toEqual([testUuid(1)]);
+  });
+
+  it('давние первыми, порядок во входе не важен', () => {
+    expect(
+      ids(
+        at(testUuid(1), 'requested', 30),
+        at(testUuid(2), 'requested', 10),
+        at(testUuid(3), 'requested', 20),
+      ),
+    ).toEqual([testUuid(2), testUuid(3), testUuid(1)]);
+  });
+
+  it('при равном enrolledAt — по uuid', () => {
+    expect(
+      ids(
+        at(testUuid(3), 'requested', 10),
+        at(testUuid(1), 'requested', 10),
+        at(testUuid(2), 'requested', 10),
+      ),
+    ).toEqual([testUuid(1), testUuid(2), testUuid(3)]);
+  });
+
+  it('заявок нет — пусто', () => {
+    expect(ids(at(testUuid(1), 'active', 1))).toEqual([]);
+    expect(ids()).toEqual([]);
   });
 });
 

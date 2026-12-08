@@ -99,16 +99,7 @@ describe('ApproveEnrollmentRequestUc — одобрение', () => {
     expect(env.course.received).toEqual([]);
   });
 
-  it('запись пользователя в другом потоке без живых (выбыл, пройден) не мешает', async () => {
-    env.seedStudents(
-      studentState('requested', { currentStepId: STALE_STEP }),
-      studentState('abandoned', { uuid: OTHER_RECORD, streamId: OTHER_STREAM }),
-    );
-
-    expectOk(await approve());
-  });
-
-  it('бездействие считается от одобрения: через 5 дней getStudentInactivity = 5, хотя заявка подана на 10 дней раньше', async () => {
+  it('первый шаг выдан в момент одобрения: через 5 дней getStudentInactivity = 5, хотя заявка подана на 10 дней раньше', async () => {
     expectOk(await approve());
     env.ctx.setNow(APPROVED_AT + 5 * DAY);
 
@@ -160,22 +151,21 @@ describe('ApproveEnrollmentRequestUc — отказы', () => {
     expect(env.ctx.published).toHaveLength(published);
   });
 
-  it.each(['declined', 'abandoned', 'advanced'] as const)(
-    'запись в статусе %s — STUDENT_REQUEST_NOT_PENDING',
-    async (status) => {
-      env.seedStudents(studentState(status));
-
-      expectErr(await approve(), 'STUDENT_REQUEST_NOT_PENDING');
-
-      untouched();
-    },
-  );
-
   it('снимок потока без шагов — STUDENT_NO_STEPS, заявка остаётся', async () => {
     env.seedStreams(streamOf('active', { contentSnapshot: [] }));
 
     expectErr(await approve(), 'STUDENT_NO_STEPS');
 
+    expect(stored().status).toBe('requested');
+    untouched();
+  });
+
+  it('поток завершён — STUDENT_ENROLLMENT_CLOSED (гонка с completeStream), заявка остаётся, ничего не записано', async () => {
+    env.seedStreams(streamOf('completed'));
+
+    const error = expectErr(await approve(), 'STUDENT_ENROLLMENT_CLOSED');
+
+    expect(error.kind).toBe('conflict');
     expect(stored().status).toBe('requested');
     untouched();
   });

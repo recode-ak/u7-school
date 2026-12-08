@@ -149,33 +149,47 @@ describe('StudentAr.approve (одобрение заявки)', () => {
 });
 
 describe('StudentAr.decline (отклонение заявки)', () => {
+  const REASON = 'Нет мест в группе';
+
   it('requested → declined, шагов нет, activeSince не ставится', () => {
     const ar = restore('requested');
-    expectOk(ar.decline(T1));
+    expectOk(ar.decline(REASON, T1));
     const snapshot = ar.snapshot();
     expect(snapshot.status).toBe('declined');
+    expect(snapshot.declineReason).toBe(REASON);
     expect(snapshot.steps).toEqual([]);
     expect(snapshot.activeSince).toBeUndefined();
     expect(snapshot.updatedAt).toBe(T1);
   });
 
-  it('единственное событие requestDeclined', () => {
+  it('единственное событие requestDeclined — с причиной отказа', () => {
     const ar = restore('requested');
-    expectOk(ar.decline(T1));
+    expectOk(ar.decline(REASON, T1));
     expect(ar.pullEvents()).toEqual([
       StudentEvents.requestDeclined.make({
         studentId: STUDENT,
         userId: USER,
         streamId: STREAM,
+        reason: REASON,
       }),
     ]);
+  });
+
+  it('причина ставится только при отклонении: у заявки и одобренной записи declineReason нет', () => {
+    expect(restore('requested').snapshot().declineReason).toBeUndefined();
+    const ar = restore('requested');
+    expectOk(ar.approve(STEP_2, MODULE, T1));
+    expect(ar.snapshot().declineReason).toBeUndefined();
   });
 
   it.each([...NOT_PENDING])(
     'из %s — STUDENT_REQUEST_NOT_PENDING, состояние и события не меняются',
     (status) => {
       const ar = restore(status);
-      const error = expectErr(ar.decline(T1), 'STUDENT_REQUEST_NOT_PENDING');
+      const error = expectErr(
+        ar.decline(REASON, T1),
+        'STUDENT_REQUEST_NOT_PENDING',
+      );
       expect(error.kind).toBe('conflict');
       expect(ar.snapshot()).toEqual(stored(status));
       expect(ar.pullEvents()).toEqual([]);

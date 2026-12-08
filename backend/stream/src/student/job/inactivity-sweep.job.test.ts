@@ -75,10 +75,10 @@ describe('InactivitySweepJob — заявка в идущий поток', () =>
     },
   );
 
-  it('одобренная заявка: бездействие — от «активен с», а не от подачи', async () => {
+  it('запись с «активен с» позже последнего шага: бездействие — от «активен с» (без него предупреждение пришло бы на 12-й день)', async () => {
     env.seedStudents(
       studentState('active', {
-        steps: [{ stepId: STEP_1, status: 'issued', issuedAt: T0 + 10 * DAY }],
+        steps: [{ stepId: STEP_1, status: 'issued', issuedAt: T0 + DAY }],
         activeSince: T0 + 10 * DAY,
       }),
     );

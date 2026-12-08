@@ -584,12 +584,17 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
     });
   }
 
-  /** Отклонение заявки: заявка → отклонена; событие `requestDeclined`. */
+  /**
+   * Отклонение заявки: заявка → отклонена с причиной для заявителя; событие
+   * `requestDeclined` несёт ту же причину.
+   */
   decline(
+    reason: string,
     at: Timestamp,
   ): Result<void, RejectOf<typeof StudentArDef, 'decline'>> {
-    return this.transition('decline', at, (_draft, emit) => {
-      emit(StudentEvents.requestDeclined.make(this.ref()));
+    return this.transition('decline', at, (draft, emit) => {
+      draft.declineReason = reason;
+      emit(StudentEvents.requestDeclined.make({ ...this.ref(), reason }));
       return ok();
     });
   }

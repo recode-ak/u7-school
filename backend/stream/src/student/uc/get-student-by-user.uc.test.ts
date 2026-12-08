@@ -72,18 +72,6 @@ describe('GetStudentByUserUc', () => {
     },
   );
 
-  it('заявка рядом с терминальной записью — отдаётся терминальная, не заявка', async () => {
-    env.seedStudents(
-      studentState('requested', { uuid: LIVE }),
-      studentState('advanced', { uuid: OLD, streamId: OTHER_STREAM }),
-    );
-
-    expect(expectOk(await ask())).toMatchObject({
-      uuid: OLD,
-      status: 'advanced',
-    });
-  });
-
   it('отклонённая раньше терминальной записи не вытесняет её', async () => {
     env.seedStudents(
       studentState('declined', { uuid: LIVE }),

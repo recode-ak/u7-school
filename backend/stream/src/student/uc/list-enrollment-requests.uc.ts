@@ -2,6 +2,7 @@ import {
   ListEnrollmentRequestsUcDef,
   type StreamAr,
   StreamErrors,
+  StreamMembersDqs,
   type StreamModuleDef,
 } from '@u7-scl/domain/stream';
 import { err, ok } from 'dmg-core';
@@ -33,15 +34,18 @@ export class ListEnrollmentRequestsUc extends UseCaseFromDef<
     return ok({ stream });
   }
 
-  protected async execute({ streamId }: Input, _: Loaded, __: UnitOfWork) {
+  protected async execute(
+    { streamId }: Input,
+    { stream }: Loaded,
+    __: UnitOfWork,
+  ) {
     const students = await this.resolve.students.findByStream(streamId);
-    const requests = students
-      .filter((student) => student.isRequested())
+    const requests = new StreamMembersDqs(stream, students)
+      .requests()
       .map((student) => {
         const { uuid, userId, enrolledAt } = student.view();
         return { studentId: uuid, userId, requestedAt: enrolledAt };
-      })
-      .sort((a, b) => a.requestedAt - b.requestedAt);
+      });
     return ok({ requests });
   }
 }

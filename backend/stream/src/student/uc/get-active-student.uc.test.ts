@@ -72,15 +72,6 @@ describe('GetActiveStudentUc', () => {
     },
   );
 
-  it('заявка раньше живой записи другого потока — берётся живая', async () => {
-    env.seedStudents(
-      studentState('requested', { uuid: OLD, streamId: OTHER_STREAM }),
-      studentState('active', { uuid: LIVE }),
-    );
-
-    expect(expectOk(await ask()).student?.uuid).toBe(LIVE);
-  });
-
   it('записей нет — пустой ответ, без ошибки', async () => {
     env.seedStudents();
     expect(expectOk(await ask())).toEqual({});

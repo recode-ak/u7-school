@@ -10,7 +10,8 @@ import { StudentRules } from '../student.rules';
 /**
  * Одобрение заявки в идущий поток ментором потока или администратором:
  * запись учится с первого шага снимка на момент одобрения. Правила — те же
- * «нет живой записи» и «есть шаги», что при записи; своя заявка в
+ * «поток открыт», «нет живой записи» и «есть шаги», что при записи (поток
+ * мог завершиться, пока заявка ждала); своя заявка в
  * `userStudents` не входит, поэтому повтор даёт `REQUEST_NOT_PENDING`.
  * Допуск к модулю не перепроверяется.
  */
@@ -18,7 +19,7 @@ export const ApproveEnrollmentRequestUcDef = UseCaseDef.define({
   name: 'approveEnrollmentRequest',
   label: 'Принять заявку в поток',
   description:
-    'Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если он уже учится в другом потоке.',
+    'Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён или человек учится в другом потоке.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
@@ -26,6 +27,7 @@ export const ApproveEnrollmentRequestUcDef = UseCaseDef.define({
   // Скрыт от UI, пока его не вызывает экран (UI-11).
   visible: false,
   rules: [
+    StudentRules.rules.streamOpen,
     StudentRules.rules.notStudyingElsewhere,
     StudentRules.rules.streamHasSteps,
   ],
@@ -38,6 +40,7 @@ export const ApproveEnrollmentRequestUcDef = UseCaseDef.define({
     StudentErrors.NOT_FOUND,
     StreamErrors.NOT_FOUND,
     StudentErrors.REQUEST_NOT_PENDING,
+    StudentErrors.ENROLLMENT_CLOSED,
     StudentErrors.ALREADY_STUDYING,
     StudentErrors.NO_STEPS,
   ],

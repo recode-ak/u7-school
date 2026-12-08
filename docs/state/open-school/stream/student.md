@@ -22,6 +22,7 @@
 | `enrolledAt` | integer | да | Время зачисления |
 | `activeSince` | integer | нет | Время начала учёбы после одобрения заявки или возврата |
 | `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
+| `declineReason` | string | нет | Причина отклонения заявки: ставит ментор или администратор при отказе |
 | `abandonDetails` | object | нет | Детали ухода студента |
 | `abandonDetails.who` | "self" \| "mentor" | да | инициатора ухода |
 | `abandonDetails.cause` | "voluntary" \| "inactivity" \| "by_mentor" | да | причины ухода |
@@ -246,9 +247,9 @@
 
 | Вид | Узлов |
 |---|---|
-| Доменное правило | 8 |
+| Доменное правило | 9 |
 | [Событие](../../events.md#open-school/stream) | 16 |
-| [Ошибка](../../errors.md#open-school/stream) | 26 |
+| [Ошибка](../../errors.md#open-school/stream) | 27 |
 
 ## Доменное правило
 
@@ -256,9 +257,10 @@
 |---|---|---|---|
 | <a id="open-school/stream/student/attemptsAvailable"></a>Попытки не исчерпаны `attemptsAvailable` | После трёх неверных слов подряд запись закрывается на время; смена кодового слова потока блокировку снимает. |  | → Отказывает ошибкой: [Слишком много неверных слов](../../errors.md#open-school/stream/student/STUDENT_TOO_MANY_ATTEMPTS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/noPendingRequest"></a>Нет ждущей заявки в поток `noPendingRequest` | Повторно подать заявку в поток нельзя, пока ментор не решил по прежней. |  | → Отказывает ошибкой: [Заявка уже подана — ментор ещё не решил](../../errors.md#open-school/stream/student/STUDENT_REQUEST_PENDING)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/notFinishedThisStream"></a>Не проходил этот поток `notFinishedThisStream` | Записаться в поток нельзя, если пользователь его уже прошёл (любой исход модуля). |  | → Отказывает ошибкой: [Ты уже прошёл этот поток — записаться в него снова нельзя](../../errors.md#open-school/stream/student/STUDENT_FINISHED_THIS_STREAM)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/notLeftThisStream"></a>Не выбывал из этого потока `notLeftThisStream` | Записаться в поток нельзя, если пользователь из него уже выбыл: вернуть может только ментор. |  | → Отказывает ошибкой: [Ты уже был в этом потоке — вернуться можно через ментора](../../errors.md#open-school/stream/student/STUDENT_LEFT_THIS_STREAM)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/notStreamMentor"></a>Не ментор потока `notStreamMentor` | Ментор потока не записывается в него студентом. |  | → Отказывает ошибкой: [Вы ведёте этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/notStudyingElsewhere"></a>Нет живой записи студента `notStudyingElsewhere` | Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке. |  | → Отказывает ошибкой: [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/prerequisitePassed"></a>Предыдущий модуль пройден `prerequisitePassed` | Зачислить на модуль можно, только если пройден предыдущий модуль курса (если он есть). |  | → Отказывает ошибкой: [Сначала пройдите предыдущий модуль](../../errors.md#open-school/stream/student/STUDENT_PREREQUISITE_NOT_PASSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/streamHasSteps"></a>В потоке есть шаги `streamHasSteps` | Зачислить можно только в поток, в снимке контента которого есть шаг. |  | → Отказывает ошибкой: [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |
-| <a id="open-school/stream/student/streamOpen"></a>Поток открыт `streamOpen` | Записаться можно в поток в наборе или идущий: в наборе — зачисление, в идущем — заявка ментору. |  | → Отказывает ошибкой: [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/streamOpen"></a>Поток открыт `streamOpen` | Записаться можно в поток в наборе или идущий: в наборе — зачисление, в идущем — заявка ментору. |  | → Отказывает ошибкой: [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |

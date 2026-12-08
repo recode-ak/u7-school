@@ -5,7 +5,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/approveEnrollmentRequest` · поставщик: `dmg-core`
 
-Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если он уже учится в другом потоке.
+Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён или человек учится в другом потоке.
 
 ## Свойства
 
@@ -61,6 +61,7 @@ _Полей нет._
 
 - [Нет живой записи студента](student.md#open-school/stream/student/notStudyingElsewhere)
 - [В потоке есть шаги](student.md#open-school/stream/student/streamHasSteps)
+- [Поток открыт](student.md#open-school/stream/student/streamOpen)
 
 #### Публикует
 
@@ -70,6 +71,7 @@ _Полей нет._
 
 - [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
 - [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
+- [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)
 - [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
 - [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)
 - [Заявка уже рассмотрена](../../errors.md#open-school/stream/student/STUDENT_REQUEST_NOT_PENDING)

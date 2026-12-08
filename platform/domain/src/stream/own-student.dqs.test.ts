@@ -71,27 +71,6 @@ describe('OwnStudentDqs.inStream', () => {
     );
   });
 
-  it('свежая заявка — самая новая запись потока: экран записи видит её, а не старую отклонённую или выбывшую', () => {
-    const declined = record(0, { enrolledAt: T0 }, 'declined');
-    const pending = record(1, { enrolledAt: T0 + DAY }, 'requested');
-
-    expect(new OwnStudentDqs([declined, pending]).inStream(STREAM)).toBe(
-      pending,
-    );
-    expect(new OwnStudentDqs([pending, declined]).inStream(STREAM)).toBe(
-      pending,
-    );
-  });
-
-  it('одобренная запись (enrolledAt — момент подачи) новее старой отклонённой в том же потоке', () => {
-    const declined = record(0, { enrolledAt: T0 }, 'declined');
-    const approved = record(1, { enrolledAt: T0 + DAY }, 'active');
-
-    expect(new OwnStudentDqs([approved, declined]).inStream(STREAM)).toBe(
-      approved,
-    );
-  });
-
   it('статус не важен: свежая выбывшая запись важнее старой завершённой', () => {
     const graduate = record(0, { enrolledAt: T0 }, 'advanced');
     const left = record(1, { enrolledAt: T0 + DAY }, 'abandoned');

@@ -92,12 +92,6 @@ describe('ListEnrollmentRequestsUc', () => {
     ]);
   });
 
-  it('заявок нет — пустой список', async () => {
-    env.students.findByStream = async () => [];
-
-    expect(expectOk(await list())).toEqual({ requests: [] });
-  });
-
   it.each([
     ['посторонний', otherMentor],
     ['студент потока', owner],

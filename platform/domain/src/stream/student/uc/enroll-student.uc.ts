@@ -40,7 +40,7 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   name: 'enrollStudent',
   label: 'Записаться на поток',
   description:
-    'Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
+    'Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока, не проходил его и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
@@ -48,13 +48,14 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   policy: allowAll,
   // Закрытому потоку слово не важно — это правило первое; ментору не важно
   // ни слово, ни остальное — второе. Затем окончательные факты о записях
-  // этого потока (выбывал, ждёт заявка) — раньше временной блокировки.
+  // этого потока (выбывал, прошёл, ждёт заявка) — раньше временной блокировки.
   // Дальше: попытки, живая запись, допуск, шаги; слово сверяется в
   // `execute` последним, отказ правила попытку не тратит.
   rules: [
     StudentRules.rules.streamOpen,
     StudentRules.rules.notStreamMentor,
     StudentRules.rules.notLeftThisStream,
+    StudentRules.rules.notFinishedThisStream,
     StudentRules.rules.noPendingRequest,
     StudentRules.rules.attemptsAvailable,
     StudentRules.rules.notStudyingElsewhere,
@@ -82,6 +83,7 @@ export const EnrollStudentUcDef = UseCaseDef.define({
     StreamErrors.NOT_FOUND,
     StudentErrors.ENROLLMENT_CLOSED,
     StudentErrors.LEFT_THIS_STREAM,
+    StudentErrors.FINISHED_THIS_STREAM,
     StudentErrors.REQUEST_PENDING,
     StudentErrors.TOO_MANY_ATTEMPTS,
     StudentErrors.ALREADY_STUDYING,

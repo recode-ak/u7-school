@@ -37,8 +37,12 @@ export class DeclineEnrollmentRequestUc extends UseCaseFromDef<
     return ok({ student, stream });
   }
 
-  protected async execute(_: Input, { student }: Loaded, uow: UnitOfWork) {
-    const declined = student.decline(this.now());
+  protected async execute(
+    { reason }: Input,
+    { student }: Loaded,
+    uow: UnitOfWork,
+  ) {
+    const declined = student.decline(reason, this.now());
     if (!declined.ok) return declined;
     uow.register(student, this.resolve.students);
     return ok({});

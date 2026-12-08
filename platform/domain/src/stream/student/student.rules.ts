@@ -78,6 +78,29 @@ const notLeftThisStream = DomainRuleDef.define({
 });
 
 /**
+ * Выпускник этого потока (любой исход модуля) не записывается в него снова —
+ * ни в наборе, ни в идущем: повтор модуля — в другом потоке.
+ */
+const notFinishedThisStream = DomainRuleDef.define({
+  name: 'notFinishedThisStream',
+  label: 'Не проходил этот поток',
+  description:
+    'Записаться в поток нельзя, если пользователь его уже прошёл (любой исход модуля).',
+  error: StudentErrors.FINISHED_THIS_STREAM,
+  check: ({
+    stream,
+    userStudents,
+  }: Pick<EnrollStudentCtx, 'stream' | 'userStudents'>) =>
+    userStudents.some(
+      (student) =>
+        student.belongsToStream(stream.uuid) &&
+        student.outcomeCategory() === 'completed',
+    )
+      ? StudentErrors.FINISHED_THIS_STREAM.err()
+      : ok(),
+});
+
+/**
  * В этот поток нет ждущей заявки пользователя. Отклонённая не мешает:
  * повторная заявка — новая запись.
  */
@@ -170,11 +193,11 @@ const streamHasSteps = DomainRuleDef.define({
 
 /**
  * Правила зачисления и заявки: поток открыт → не ментор потока → не выбывал
- * из потока → нет ждущей заявки → попытки не исчерпаны → живая запись →
- * допуск → шаги. Окончательные факты о записях этого потока идут раньше
+ * из потока → не проходил поток → нет ждущей заявки → попытки не исчерпаны →
+ * живая запись → допуск → шаги. Окончательные факты о записях этого потока идут раньше
  * временной блокировки. Кодовое слово — не правило: оно сверяется последним в
  * `execute`, поэтому ни один отказ правила попытку не тратит. Одобрение
- * заявки берёт отсюда «живую запись» и «шаги».
+ * заявки берёт отсюда «поток открыт», «живую запись» и «шаги».
  */
 export const StudentRules = RulesDef.define({
   name: 'student',
@@ -185,6 +208,7 @@ export const StudentRules = RulesDef.define({
     streamOpen,
     notStreamMentor,
     notLeftThisStream,
+    notFinishedThisStream,
     noPendingRequest,
     attemptsAvailable,
     notStudyingElsewhere,

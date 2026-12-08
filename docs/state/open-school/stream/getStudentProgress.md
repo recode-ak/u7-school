@@ -45,6 +45,7 @@
 | `student.enrolledAt` | integer | да | Время зачисления |
 | `student.activeSince` | integer | нет | Время начала учёбы после одобрения заявки или возврата |
 | `student.status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
+| `student.declineReason` | string | нет | Причина отклонения заявки: ставит ментор или администратор при отказе |
 | `student.abandonDetails` | object | нет | Детали ухода студента |
 | `student.abandonDetails.who` | "self" \| "mentor" | да | инициатора ухода |
 | `student.abandonDetails.cause` | "voluntary" \| "inactivity" \| "by_mentor" | да | причины ухода |
