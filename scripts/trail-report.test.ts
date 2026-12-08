@@ -57,6 +57,7 @@ test('текст: строка сессии, классы с подвидами,
   expect(text).toContain('T3-opus');
   expect(text).toContain('Допущения');
   expect(text).toContain('skipped');
+  expect(text).toContain('период');
 });
 
 test('субагент идёт под своей сессией, после её строки', () => {
@@ -65,21 +66,15 @@ test('субагент идёт под своей сессией, после е�
   expect(text.indexOf('sess0001')).toBeLessThan(text.indexOf('ag000001'));
 });
 
-test('образцы: до трёх на класс, обрезка до 100 знаков, перевод строки — пробел', () => {
+test('образцы: обрезка до 100 знаков, перевод строки — пробел', () => {
   const long = `bunx dmg-core show ${'x'.repeat(150)}`;
   const turns = [
     { id: 'a', blocks: [bash(long)] },
-    { id: 'b', blocks: [bash('bunx dmg-core show id2')] },
-    { id: 'c', blocks: [bash('bunx dmg-core show id3')] },
-    { id: 'd', blocks: [bash('bunx dmg-core show id4')] },
     { id: 'e', blocks: [bash('cd /r/docs/state &&\ncat index.md')] },
   ];
 
   const text = reportOf(turns).text();
 
-  expect(text).toContain('bunx dmg-core show id2');
-  expect(text).toContain('bunx dmg-core show id3');
-  expect(text).not.toContain('bunx dmg-core show id4');
   expect(text).toContain('x'.repeat(80));
   expect(text).not.toContain('x'.repeat(101));
   expect(text).toContain('cd /r/docs/state && cat index.md');

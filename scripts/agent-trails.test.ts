@@ -103,6 +103,14 @@ describe('scripts/agent-trails.ts (CLI)', () => {
         '--graph',
         join(tree.root, 'нет.json'),
       ],
+      'since позже until': [
+        ...base(),
+        ...dir,
+        '--since',
+        '2026-12-05',
+        '--until',
+        '2026-12-01',
+      ],
       'короткий session': [...base(), ...dir, '--session', 'abc'],
     };
 
@@ -116,6 +124,7 @@ describe('scripts/agent-trails.ts (CLI)', () => {
       'битая дата': 2,
       'нет каталога': 2,
       'нет графа': 2,
+      'since позже until': 2,
       'короткий session': 2,
     });
   });

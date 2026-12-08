@@ -88,3 +88,15 @@ export type TrailSummaryData = {
   total: FileStats;
   skipped: number;
 };
+
+/** Разобранные аргументы CLI. */
+export type TrailsArgs = {
+  dirs: string[];
+  worktrees: string[];
+  root: string;
+  graph: string;
+  since?: string;
+  until?: string;
+  session?: string;
+  json: boolean;
+};

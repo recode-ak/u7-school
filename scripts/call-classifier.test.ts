@@ -66,6 +66,20 @@ test('обход id: grep по полному id и уникальному хв�
     { call: bash('rg open-school/course/createReview'), expected: byId },
     { call: bash('grep -rn listCourses src'), expected: other },
     { call: bash('grep -rn prev src'), expected: other },
+    {
+      call: bash('grep -rn "createReview\\|otherThing" src'),
+      expected: byId,
+    },
+    {
+      call: bash('grep -E "foo\\|open-school/stream/listCourses" .'),
+      expected: byId,
+    },
+    { call: bash('grep -n -E "foo|createReview" src'), expected: byId },
+    {
+      call: bash("cat a.ts; grep -n 'bar|open-school/stream/listCourses' ."),
+      expected: byId,
+    },
+    { call: bash('cat x | grep foo'), expected: other },
     { call: bash('grep -rn TODO src'), expected: other },
     { call: toolUse('Grep', { pattern: 'TODO' }), expected: other },
   ];

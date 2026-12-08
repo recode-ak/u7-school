@@ -3,7 +3,6 @@ import type { GraphIdSet } from './graph-id-set.ts';
 
 /** `dmg-core` или `cli/main.ts` с подкомандой запроса к графу. */
 const QUERY = /(?:dmg-core|cli\/main\.ts)\s+(?:show|impact|who-calls)(?:\s|$)/;
-const SEGMENT_SPLIT = /;|&&|\|\||\||\n/;
 const GREP_START = /^(?:grep|egrep|fgrep|rg)(?:\s|$)/;
 const WORD_SPLIT = /[^\w/.-]+/;
 /** Инструменты, чьи пути и команды считаются обходом. */
@@ -47,8 +46,7 @@ export class CallClassifier {
       return this.hasIdWord(CallClassifier.str(call, 'pattern'));
     }
     if (call.name !== 'Bash') return false;
-    return CallClassifier.str(call, 'command')
-      .split(SEGMENT_SPLIT)
+    return CallClassifier.segments(CallClassifier.str(call, 'command'))
       .map((segment) => segment.trim())
       .some((segment) => GREP_START.test(segment) && this.hasIdWord(segment));
   }
@@ -64,5 +62,38 @@ export class CallClassifier {
   private static str(call: ToolCall, key: string): string {
     const value = call.input[key];
     return typeof value === 'string' ? value : '';
+  }
+
+  /**
+   * Сегменты команды: делят `;`, `&&`, `||`, `|`, перевод строки; внутри '…' и "…"
+   * и после `\` разделители не действуют.
+   */
+  private static segments(command: string): string[] {
+    const result: string[] = [];
+    let current = '';
+    let quote = '';
+    for (let i = 0; i < command.length; i++) {
+      const ch = command[i] ?? '';
+      if ((quote === '' && ch === '\\') || (quote === '"' && ch === '\\')) {
+        current += ch + (command[++i] ?? '');
+      } else if (quote !== '') {
+        if (ch === quote) quote = '';
+        current += ch;
+      } else if (ch === "'" || ch === '"') {
+        quote = ch;
+        current += ch;
+      } else if (ch === ';' || ch === '|' || ch === '\n') {
+        result.push(current);
+        current = '';
+      } else if (ch === '&' && command[i + 1] === '&') {
+        result.push(current);
+        current = '';
+        i++;
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current);
+    return result.map((segment) => segment.trim());
   }
 }
