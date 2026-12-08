@@ -74,13 +74,13 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 **Критерии приёмки Ф3:** `docs:covers --strict` без предупреждений, `e2e` зелёный, строка маршрута в `agents/common.md`, тег `v0.17.0`.
 
-## Фаза 4: `dmg-ui` — разметка связей, релиз 0.24.0
+## Фаза 4: `dmg-ui` — разметка связей, релиз 0.24.0 [checkpoint: 3ce4077]
 
 - [x] Task: worktree и ветка `graph-queries` в `dmg-ui` от `v0.23.0`; `dmg-core` → `v0.17.0` — [slices/f4-ui-kinds.md](./slices/f4-ui-kinds.md); база на 0.17.0 — 7838 pass
 - [x] Task: Red-тест (`dmg-test-designer`): `impact` и `who-calls` на учебном UI-приложении пакета — действие → экран → сторис, `reads`, `catches`, навигация не обходится; запуск — падает (22 fail) `083407b`
 - [x] Task: Реализация (автор): пометки своих видов связей и видов узлов `partOfParent` (В-15), включая chat-виды `dmg-ui-chat` `083407b`
 - [x] Task: Ревью (`dmg-reviewer`); решение D-UI-NN; релиз 0.24.0, локальный тег; push — вопрос Нурболату без срока — D-UI-157; `q_2edafw3vll` → A: тег и ветка `graph-queries`, `main` `dmg-ui` — слить при завершении трека; `smoke` по тегу ok `e2d9bb7`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 4: dmg-ui — разметка связей, релиз 0.24.0' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 4: dmg-ui — разметка связей, релиз 0.24.0' `3ce4077` (Protocol in workflow.md)
 
 **Критерии приёмки Ф4:** `check` `dmg-ui` зелёный; каждый вид связи `dmg-ui` размечен или явно оставлен без пометки, виды узлов — с `partOfParent` или без (тест-перечень); тег `v0.24.0`.
 
