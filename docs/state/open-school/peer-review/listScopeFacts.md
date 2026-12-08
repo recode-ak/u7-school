@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/peer-review/listScopeFacts"></a>
 # Факты отзывов скоупа
 
-Вид: UC (`useCase`) · id: `open-school/peer-review/listScopeFacts` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/peer-review/listScopeFacts` · открыт человеку
 
 Есть ли в скоупе отзывы и сколько их.
 
+Код: `platform/domain/src/peer-review/review/uc/list-scope-facts.uc.ts`, `backend/peer-review/src/review/uc/list-scope-facts.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Отзыв](review.md)
+- ← Читает UC: [Карточка потока](../../openSchoolUi/streams/streamCard.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,17 +31,3 @@
 |---|---|---|---|
 | `hasReviews` | boolean | да | в скоупе есть отзывы |
 | `reviewsCount` | integer | да | Число отзывов скоупа |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Отзыв](review.md)
-
-### Входящие
-
-#### Читает UC
-
-- [Карточка потока](../../openSchoolUi/streams/streamCard.md)

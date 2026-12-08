@@ -1,11 +1,16 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/stream-numerator"></a>
 # Нумератор потоков школы
 
-Вид: Агрегат (`aggregate`) · id: `open-school/stream/stream-numerator` · поставщик: `dmg-core`
+Вид: Агрегат (`aggregate`) · id: `open-school/stream/stream-numerator`
 
 Последний номер потока, выданный системой: один счёт на школу, сквозной по модулям курсов.
+
+Код: `platform/domain/src/stream/stream-numerator/stream-numerator.ar.ts`
+
+## Связи
+
+- ← Работает с агрегатом: [Номер следующего потока](getNextStreamNumber.md)
 
 ## Свойства
 
@@ -18,11 +23,3 @@
 | `updatedAt` | integer | да | Время изменения |
 | `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
 | `lastNumber` | integer | нет | последнего выданного номера потока |
-
-## Связи
-
-### Входящие
-
-#### Работает с агрегатом
-
-- [Номер следующего потока](getNextStreamNumber.md)

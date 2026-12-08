@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getModulePrerequisite"></a>
 # Условие допуска к модулю
 
-Вид: UC (`useCase`) · id: `open-school/course/getModulePrerequisite` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getModulePrerequisite`
 
 Допуск к записи на модуль: нужен ли пройденный предыдущий модуль курса и можно ли его определить — для других модулей.
 
+Код: `platform/domain/src/course/course/uc/get-module-prerequisite.uc.ts`, `backend/course/src/course/uc/get-module-prerequisite.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+- ← Вызывает UC: [Записаться на поток](../stream/enrollStudent.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -32,79 +28,25 @@
 
 ### `output`
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "admitted": {
-          "const": true,
-          "description": "Допуск есть: условия нет или предыдущий модуль пройден"
-        }
-      },
-      "required": [
-        "admitted"
-      ]
-    },
-    {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "admitted": {
-              "const": false,
-              "description": "Допуска к модулю нет"
-            },
-            "reason": {
-              "const": "previous-not-passed",
-              "description": "Не пройден предыдущий модуль программы"
-            },
-            "title": {
-              "type": "string",
-              "description": "Название предыдущего модуля — для текста отказа"
-            }
-          },
-          "required": [
-            "admitted",
-            "reason",
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "admitted": {
-              "const": false,
-              "description": "Допуска к модулю нет"
-            },
-            "reason": {
-              "const": "closed",
-              "description": "Предыдущий модуль курса определить нельзя"
-            }
-          },
-          "required": [
-            "admitted",
-            "reason"
-          ]
-        }
-      ]
-    }
-  ],
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Вариант 1:
 
-## Связи
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `admitted` | true | да | Допуск есть: условия нет или предыдущий модуль пройден |
 
-### Исходящие
+Вариант 2:
 
-#### Работает с агрегатом
+Вариант 1:
 
-- [Курс](course.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `admitted` | false | да | Допуска к модулю нет |
+| `reason` | "previous-not-passed" | да | Не пройден предыдущий модуль программы |
+| `title` | string | да | Название предыдущего модуля — для текста отказа |
 
-### Входящие
+Вариант 2:
 
-#### Вызывает UC
-
-- [Записаться на поток](../stream/enrollStudent.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `admitted` | false | да | Допуска к модулю нет |
+| `reason` | "closed" | да | Предыдущий модуль курса определить нельзя |

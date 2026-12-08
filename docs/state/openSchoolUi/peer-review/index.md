@@ -1,15 +1,12 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/peer-review"></a>
 # Отзывы
 
-Вид: UI-модуль (`uiModule`) · id: `openSchoolUi/peer-review` · поставщик: `dmg-ui`
+Вид: UI-модуль (`uiModule`) · id: `openSchoolUi/peer-review`
 
 Отзывы студентов и менторов: написание отзывов в окнах кампаний.
 
-## Свойства
-
-- `section`: false
+Код: `platform/ui/src/peer-review/peer-review.ui-module.ts`
 
 ## Состав
 
@@ -24,18 +21,18 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Отзывы потока](readScopeReviews.md) `readScopeReviews` | Человек читает отзывы участников потока по одному — повод, кто кому и текст — и возвращается к потоку. | hint: Узнай, что участники потока пишут друг о друге; callers: user; goal: чтобы увидеть, как участники потока оценивают учёбу и друг друга; start: openSchoolUi/peer-review/scopeReviews; outcomes: [] |
+| [Отзывы потока](readScopeReviews.md) `readScopeReviews` | Человек читает отзывы участников потока по одному — повод, кто кому и текст — и возвращается к потоку. | hint: Узнай, что участники потока пишут друг о друге; callers: user; goal: чтобы увидеть, как участники потока оценивают учёбу и друг друга; start: openSchoolUi/peer-review/scopeReviews |
 | [Отзывы](writeReviews.md) `writeReviews` | Автор окна судьбы студента пишет отзывы адресатам: хаб кампаний, список адресатов, ввод текста и справка. | hint: Расскажи о менторе и одногруппниках, пока открыто окно отзывов; callers: user; goal: чтобы поделиться отзывом и помочь школе стать лучше; start: openSchoolUi/peer-review/reviewHub |
 
 ## Экран
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Окно отзывов](reviewCampaign.md) `reviewCampaign` | Кампания отзывов: прогресс автора и список адресатов, о ком можно написать. | hint: Выбери, о ком расскажешь, пока окно открыто; locals: []; exits: []; examples: student, unnamed, dropped, neverStarted, mentor, mentorDropped, closed, missing |
-| [Как писать отзыв](reviewGuide.md) `reviewGuide` | Справка по отзыву: что и как писать. Действий нет. | hint: Короткие принципы честного и полезного отзыва; locals: []; exits: []; examples: default |
-| [💬 Мои отзывы](reviewHub.md) `reviewHub` | Открытые окна отзывов автора: карточка на кампанию с прогрессом, листание страницами. | hint: Выбери окно и напиши отзыв, пока оно открыто; locals: []; examples: empty, student, completed, mixed, unnamedSubject, paged |
-| [Отзыв](reviewInput.md) `reviewInput` | Ввод отзыва адресату в окне кампании, в том числе перезапись прежнего текста. | hint: Напиши отзыв — его увидят адресат и участники потока; primary: write; locals: []; examples: toPeer, toMentorCompleted, toMentorDropped, toMentorNeverStarted, mentorToStudent, rewrite, rewriteUnnamed, rewriteLong, closed, missing, noRecipient |
-| [💬 Отзывы потока](scopeReviews.md) `scopeReviews` | Отзывы потока по одному: повод с потоком и сроком учёбы, дата, автор и адресат с ролью и статусом, листание. | hint: Прочитай, что участники потока написали друг о друге; locals: []; exits: []; examples: empty, toMentor, toClassmate, toStudent, unknownNames, longest |
+| [Окно отзывов](reviewCampaign.md) `reviewCampaign` | Кампания отзывов: прогресс автора и список адресатов, о ком можно написать. | hint: Выбери, о ком расскажешь, пока окно открыто; examples: student, unnamed, dropped, neverStarted, mentor, mentorDropped, closed, missing |
+| [Как писать отзыв](reviewGuide.md) `reviewGuide` | Справка по отзыву: что и как писать. Действий нет. | hint: Короткие принципы честного и полезного отзыва; examples: default |
+| [💬 Мои отзывы](reviewHub.md) `reviewHub` | Открытые окна отзывов автора: карточка на кампанию с прогрессом, листание страницами. | hint: Выбери окно и напиши отзыв, пока оно открыто; examples: empty, student, completed, mixed, unnamedSubject, paged |
+| [Отзыв](reviewInput.md) `reviewInput` | Ввод отзыва адресату в окне кампании, в том числе перезапись прежнего текста. | hint: Напиши отзыв — его увидят адресат и участники потока; primary: write; examples: toPeer, toMentorCompleted, toMentorDropped, toMentorNeverStarted, mentorToStudent, rewrite, rewriteUnnamed, rewriteLong, closed, missing, noRecipient |
+| [💬 Отзывы потока](scopeReviews.md) `scopeReviews` | Отзывы потока по одному: повод с потоком и сроком учёбы, дата, автор и адресат с ролью и статусом, листание. | hint: Прочитай, что участники потока написали друг о друге; examples: empty, toMentor, toClassmate, toStudent, unknownNames, longest |
 
 ## Уведомление
 

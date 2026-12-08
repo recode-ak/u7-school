@@ -1,27 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/requestGroupJoin"></a>
 # Заявка на вход в группу студентов
 
-Вид: UC (`useCase`) · id: `open-school/stream/requestGroupJoin` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/requestGroupJoin`
 
 Подаёт заявку на вход в группу студентов школы: с основанием заявка одобряется сама, без основания ждёт решения организатора.
 
+Код: `platform/domain/src/stream/group-participant/uc/request-group-join.uc.ts`, `backend/stream/src/group-participant/uc/request-group-join.uc.ts`
+
+## Связи
+
+- → Публикует: [Заявка на вход одобрена](events.md#group-participant/joinApproved), [Заявка на вход в группу студентов](events.md#group-participant/joinRequested)
+- → Работает с агрегатом: [Участник группы студентов школы](group-participant.md)
+- ← Вызывает UC: [Заявка на вступление в группу студентов](../../index.md#openSchoolBot/signal-studentJoinRequested)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -32,22 +29,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Заявка на вход одобрена](../../events.md#open-school/stream/group-participant/joinApproved)
-- [Заявка на вход в группу студентов](../../events.md#open-school/stream/group-participant/joinRequested)
-
-#### Работает с агрегатом
-
-- [Участник группы студентов школы](group-participant.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Заявка на вступление в группу студентов](../../index.md#openSchoolBot/signal-studentJoinRequested)

@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getCoursesStartingWithModule"></a>
 # Курсы, начинающиеся с модуля
 
-Вид: UC (`useCase`) · id: `open-school/course/getCoursesStartingWithModule` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getCoursesStartingWithModule`
 
 Какие из переданных курсов начинаются с модуля: он стартовый в опубликованном курсе, и курс включает его, в том числе исторически, — для других модулей.
 
+Код: `platform/domain/src/course/course/uc/get-courses-starting-with-module.uc.ts`, `backend/course/src/course/uc/get-courses-starting-with-module.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+- ← Вызывает UC: [Пригласить желающих при открытии набора](../wish/index.md#inviteWishers)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,17 +31,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `courseIds` | string (uuid)[] | да | Те из курсов-кандидатов, что начинаются с модуля |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Курс](course.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Пригласить желающих при открытии набора](../wish/index.md#open-school/wish/inviteWishers)

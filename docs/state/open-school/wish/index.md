@@ -1,28 +1,16 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/wish"></a>
 # Желания
 
-Вид: Модуль (`module`) · id: `open-school/wish` · поставщик: `dmg-core`
-
-Def: `platform/domain/src/wish/wish.module.ts`
+Вид: Модуль (`module`) · id: `open-school/wish`
 
 Желания пользователей пройти курс или модуль: фиксация сразу или после анкеты, отмена и реализация зачислением на поток.
 
-## Свойства
-
-- `external`: false
+Код: `platform/domain/src/wish/wish.module.ts`, `backend/wish/src/wish.module.ts`
 
 ## Связи
 
-### Исходящие
-
-#### Зависит от
-
-- [Курсы](../course/index.md)
-- [Анкеты](../questionnaire/index.md)
-- [Потоки](../stream/index.md)
-- [Пользователи](../user/index.md)
+- → Зависит от: [Курсы](../course/index.md), [Анкеты](../questionnaire/index.md), [Потоки](../stream/index.md), [Пользователи](../user/index.md)
 
 ## Состав
 
@@ -32,8 +20,8 @@ Def: `platform/domain/src/wish/wish.module.ts`
 | UC | 4 |
 | Реакция на событие | 5 |
 | Доменное правило | 4 |
-| [Событие](../../events.md#open-school/wish) | 2 |
-| [Ошибка](../../errors.md#open-school/wish) | 10 |
+| [Событие](events.md) | 2 |
+| [Ошибка](errors.md) | 10 |
 
 ## Агрегат
 
@@ -45,17 +33,17 @@ Def: `platform/domain/src/wish/wish.module.ts`
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Отменить желание](cancelWish.md) `cancelWish` | Отменяет текущее желание пользователя на курс или модуль: выраженное или подтверждённое. | exposed: false; type: command; callers: user; personal: false |
-| [Выразить желание пройти курс](createCourseWish.md) `createCourseWish` | Фиксирует желание пользователя пройти курс: сразу или после анкеты, если у курса есть пул анкеты. | exposed: false; type: command; callers: user; personal: false |
-| [Выразить желание пройти модуль](createModuleWish.md) `createModuleWish` | Фиксирует желание пользователя пройти отдельный модуль опубликованного курса. | exposed: false; type: command; callers: user; personal: false |
-| [Мои желания](listUserWishes.md) `listUserWishes` | Все желания вызывающего пользователя: любые статусы, курсы и модули. | exposed: false; type: query; callers: user; personal: false |
+| [Отменить желание](cancelWish.md) `cancelWish` | Отменяет текущее желание пользователя на курс или модуль: выраженное или подтверждённое. | type: command; callers: user |
+| [Выразить желание пройти курс](createCourseWish.md) `createCourseWish` | Фиксирует желание пользователя пройти курс: сразу или после анкеты, если у курса есть пул анкеты. | type: command; callers: user |
+| [Выразить желание пройти модуль](createModuleWish.md) `createModuleWish` | Фиксирует желание пользователя пройти отдельный модуль опубликованного курса. | type: command; callers: user |
+| [Мои желания](listUserWishes.md) `listUserWishes` | Все желания вызывающего пользователя: любые статусы, курсы и модули. | type: query; callers: user |
 
 ## Реакция на событие
 
-| Узел | Описание | Свойства | Связи |
-|---|---|---|---|
-| <a id="open-school/wish/abandonWish"></a>Пометить желание брошенным по прерыванию анкеты `abandonWish` | Когда анкета курса прервана (таймаут или решение пользователя), его ожидающее анкету желание на этот курс становится брошенным; остальные желания и чужие анкеты не затрагиваются. |  | → Подписана на: [Анкета прервана](../../events.md#open-school/questionnaire/questionnaire/abandoned)<br>→ Работает с агрегатом: [Желание](wish.md) |
-| <a id="open-school/wish/confirmWish"></a>Подтвердить желание по завершении анкеты `confirmWish` | Когда пользователь завершил анкету курса, его ожидающее анкету желание на этот курс становится подтверждённым; остальные желания и чужие анкеты не затрагиваются. |  | → Публикует: [Желание подтверждено](../../events.md#open-school/wish/wish/confirmed)<br>→ Подписана на: [Анкета завершена](../../events.md#open-school/questionnaire/questionnaire/completed)<br>→ Работает с агрегатом: [Желание](wish.md) |
-| <a id="open-school/wish/fulfillWish"></a>Отметить желание реализованным `fulfillWish` | Когда студент зачислен на поток, его желания пройти курс этого модуля или сам модуль становятся реализованными; остальные желания не меняются. |  | → Вызывает UC: [Курсы, включающие модуль](../course/getCoursesIncludingModule.md), [Тот же модуль](../course/getSameModules.md)<br>→ Подписана на: [Студент зачислен](../../events.md#open-school/stream/student/enrolled)<br>→ Работает с агрегатом: [Желание](wish.md) |
-| <a id="open-school/wish/inviteWishers"></a>Пригласить желающих при открытии набора `inviteWishers` | Когда создан поток, желающие пройти его курс (если модуль стартовый) или сам модуль получают приглашение на поток; без telegramId приглашение пропускается с предупреждением. |  | → Вызывает UC: [Курсы, начинающиеся с модуля](../course/getCoursesStartingWithModule.md), [Тот же модуль](../course/getSameModules.md), [Наличие потока](../stream/getStreamPresence.md), [Адреса Telegram пользователей](../user/getTelegramAddresses.md)<br>→ Публикует: [Желающий приглашён на поток](../../events.md#open-school/wish/wish/invited)<br>→ Подписана на: [Поток создан](../../events.md#open-school/stream/stream/created)<br>→ Работает с агрегатом: [Желание](wish.md) |
-| <a id="open-school/wish/wishFromNextChoice"></a>Желание по выбору «что дальше» `wishFromNextChoice` | Когда выпускник выбрал «учиться дальше» или «повторить», появляется желание пройти следующий или тот же модуль — при открытии набора придёт приглашение; смена выбора отменяет желание прошлого выбора, выраженные самим желания не меняются. |  | → Вызывает UC: [Место модуля в курсе](../course/getModulePlace.md)<br>→ Подписана на: [Студент выбрал, что дальше](../../events.md#open-school/stream/student/nextPreferenceChosen)<br>→ Работает с агрегатом: [Желание](wish.md) |
+| Узел | Описание | Свойства | Связи | Код |
+|---|---|---|---|---|
+| <a id="abandonWish"></a>Пометить желание брошенным по прерыванию анкеты `open-school/wish/abandonWish` | Когда анкета курса прервана (таймаут или решение пользователя), его ожидающее анкету желание на этот курс становится брошенным; остальные желания и чужие анкеты не затрагиваются. |  | → Подписана на: [Анкета прервана](../questionnaire/events.md#questionnaire/abandoned)<br>→ Работает с агрегатом: [Желание](wish.md) | `platform/domain/src/wish/wish/er/abandon-wish.er.ts`, `backend/wish/src/wish/er/abandon-wish.er.ts` |
+| <a id="confirmWish"></a>Подтвердить желание по завершении анкеты `open-school/wish/confirmWish` | Когда пользователь завершил анкету курса, его ожидающее анкету желание на этот курс становится подтверждённым; остальные желания и чужие анкеты не затрагиваются. |  | → Публикует: [Желание подтверждено](events.md#wish/confirmed)<br>→ Подписана на: [Анкета завершена](../questionnaire/events.md#questionnaire/completed)<br>→ Работает с агрегатом: [Желание](wish.md) | `platform/domain/src/wish/wish/er/confirm-wish.er.ts`, `backend/wish/src/wish/er/confirm-wish.er.ts` |
+| <a id="fulfillWish"></a>Отметить желание реализованным `open-school/wish/fulfillWish` | Когда студент зачислен на поток, его желания пройти курс этого модуля или сам модуль становятся реализованными; остальные желания не меняются. |  | → Вызывает UC: [Курсы, включающие модуль](../course/getCoursesIncludingModule.md), [Тот же модуль](../course/getSameModules.md)<br>→ Подписана на: [Студент зачислен](../stream/events.md#student/enrolled)<br>→ Работает с агрегатом: [Желание](wish.md) | `platform/domain/src/wish/wish/er/fulfill-wish.er.ts`, `backend/wish/src/wish/er/fulfill-wish.er.ts` |
+| <a id="inviteWishers"></a>Пригласить желающих при открытии набора `open-school/wish/inviteWishers` | Когда создан поток, желающие пройти его курс (если модуль стартовый) или сам модуль получают приглашение на поток; без telegramId приглашение пропускается с предупреждением. |  | → Вызывает UC: [Курсы, начинающиеся с модуля](../course/getCoursesStartingWithModule.md), [Тот же модуль](../course/getSameModules.md), [Наличие потока](../stream/getStreamPresence.md), [Адреса Telegram пользователей](../user/getTelegramAddresses.md)<br>→ Публикует: [Желающий приглашён на поток](events.md#wish/invited)<br>→ Подписана на: [Поток создан](../stream/events.md#stream/created)<br>→ Работает с агрегатом: [Желание](wish.md) | `platform/domain/src/wish/wish/er/invite-wishers.er.ts`, `backend/wish/src/wish/er/invite-wishers.er.ts` |
+| <a id="wishFromNextChoice"></a>Желание по выбору «что дальше» `open-school/wish/wishFromNextChoice` | Когда выпускник выбрал «учиться дальше» или «повторить», появляется желание пройти следующий или тот же модуль — при открытии набора придёт приглашение; смена выбора отменяет желание прошлого выбора, выраженные самим желания не меняются. |  | → Вызывает UC: [Место модуля в курсе](../course/getModulePlace.md)<br>→ Подписана на: [Студент выбрал, что дальше](../stream/events.md#student/nextPreferenceChosen)<br>→ Работает с агрегатом: [Желание](wish.md) | `platform/domain/src/wish/wish/er/wish-from-next-choice.er.ts`, `backend/wish/src/wish/er/wish-from-next-choice.er.ts` |

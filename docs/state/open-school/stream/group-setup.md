@@ -1,11 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/group-setup"></a>
 # Настройка группы студентов
 
-Вид: Агрегат (`aggregate`) · id: `open-school/stream/group-setup` · поставщик: `dmg-core`
+Вид: Агрегат (`aggregate`) · id: `open-school/stream/group-setup`
 
 Итог последней проверки настроек группы студентов: темы и история для новых участников. Одна запись на школу, ведёт её Job проверки.
+
+Код: `platform/domain/src/stream/group-setup/group-setup.ar.ts`
+
+## Связи
+
+- ← Работает с агрегатом: [Проверить настройки группы студентов](index.md#checkStudentGroup)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| [Событие](events.md) | 1 |
 
 ## Свойства
 
@@ -19,17 +30,3 @@
 | `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
 | `problems` | "notForum" \| "hiddenHistory"[] | да | Что нашла последняя проверка группы; пусто — всё в порядке |
 | `checkedAt` | integer | нет | Время последней проверки группы |
-
-## Связи
-
-### Входящие
-
-#### Работает с агрегатом
-
-- [Проверить настройки группы студентов](index.md#open-school/stream/checkStudentGroup)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| [Событие](../../events.md#open-school/stream) | 1 |

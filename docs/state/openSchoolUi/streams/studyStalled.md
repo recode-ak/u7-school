@@ -1,52 +1,29 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/streams/studyStalled"></a>
 # Учёба стоит
 
-Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/studyStalled` · поставщик: `dmg-ui`
+Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/studyStalled`
 
 Студенту сообщают, сколько дней он не занимается, и что при бездействии ментор может снять его с учёбы.
 
-## Кому и когда
-- Событие: [Студент не занимается](../../events.md#open-school/stream/student/inactivityWarning)
-- Получатели: из payload события, поля `userId`
-- Экран: [Карточка потока](streamCard.md)
+Код: `platform/ui/src/streams/manage-stream/study-stalled.notification.ts`, `frontend/streams/logic/src/manage-stream/study-stalled.ncode.ts`, `frontend/streams/chat/src/manage-stream/study-stalled.view.ts`
+
+## Получатели
+
+из payload события, поля `userId`
+
+## Связи
+
+- → Ведёт на экран: [Карточка потока](streamCard.md)
+- → Уведомляется событием: [Студент не занимается](../../open-school/stream/events.md#student/inactivityWarning)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства
 
 - `examples`: first, repeat
-
-### `recipients`
-
-```json
-{
-  "from": "payload",
-  "fields": [
-    "userId"
-  ]
-}
-```
 
 ### `data`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `days` | integer | да | Полных дней без активности студента |
-
-## Связи
-
-### Исходящие
-
-#### Ведёт на экран
-
-- [Карточка потока](streamCard.md)
-
-#### Уведомляется событием
-
-- [Студент не занимается](../../events.md#open-school/stream/student/inactivityWarning)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)

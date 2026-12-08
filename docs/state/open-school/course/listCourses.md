@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/listCourses"></a>
 # Курсы
 
-Вид: UC (`useCase`) · id: `open-school/course/listCourses` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/course/listCourses` · открыт человеку
 
 Список курсов с фильтрами по статусу, автору и названию — с программой и этапами.
 
+Код: `platform/domain/src/course/course/uc/list-courses.uc.ts`, `backend/course/src/course/uc/list-courses.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+- ← Читает UC: [Карточка курса](../../openSchoolUi/courses/courseCard.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user, guest
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,120 +31,17 @@
 
 ### `output`
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "uuid": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Идентификатор сущности"
-      },
-      "title": {
-        "type": "string",
-        "description": "Заголовок курса"
-      },
-      "description": {
-        "type": "string",
-        "description": "Описание курса"
-      },
-      "authorId": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Идентификатор автора"
-      },
-      "status": {
-        "enum": [
-          "draft",
-          "published",
-          "archived"
-        ],
-        "type": "string",
-        "description": "Статус курса: черновик, опубликован, в архиве"
-      },
-      "moduleIds": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор модуля"
-        },
-        "description": "Программа: модули по порядку прохождения"
-      },
-      "stages": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string",
-              "description": "Заголовок этапа"
-            },
-            "track": {
-              "type": "string",
-              "description": "Трек этапа: tech, design"
-            },
-            "moduleIds": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Модули этапа в порядке прохождения"
-            }
-          },
-          "required": [
-            "title",
-            "moduleIds"
-          ]
-        },
-        "description": "Этапы курса по порядку прохождения"
-      },
-      "createdAt": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "Время создания"
-      },
-      "updatedAt": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "Время изменения"
-      },
-      "version": {
-        "type": "integer",
-        "minimum": 0,
-        "description": "Версия сущности (оптимистичная блокировка)"
-      }
-    },
-    "required": [
-      "uuid",
-      "title",
-      "description",
-      "authorId",
-      "status",
-      "moduleIds",
-      "stages",
-      "createdAt",
-      "updatedAt",
-      "version"
-    ]
-  },
-  "description": "Курсы",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Массив:
 
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Курс](course.md)
-
-### Входящие
-
-#### Читает UC
-
-- [Карточка курса](../../openSchoolUi/courses/courseCard.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `title` | string | да | Заголовок курса |
+| `description` | string | да | Описание курса |
+| `authorId` | string (uuid) | да | Идентификатор автора |
+| `status` | "draft" \| "published" \| "archived" | да | Статус курса: черновик, опубликован, в архиве |
+| `moduleIds` | string (uuid)[] | да | Программа: модули по порядку прохождения |
+| `stages` | object[] (поля — в Def) | да | Этапы курса по порядку прохождения |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | да | Версия сущности (оптимистичная блокировка) |

@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/listGroupExclusions"></a>
 # Кого исключить из группы студентов
 
-Вид: UC (`useCase`) · id: `open-school/stream/listGroupExclusions` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/listGroupExclusions`
 
 Кого исключить из группы студентов школы: пользователя записи, если у него нет оснований остаться; основание есть или записи нет — пусто.
 
+Код: `platform/domain/src/stream/student/uc/list-group-exclusions.uc.ts`, `backend/stream/src/student/uc/list-group-exclusions.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Студент](student.md)
+- ← Читает UC: [Исключить выпускника после «Убрать»](../../index.md#openSchoolBot/reaction-alumniRemovalExclusion), [Исключить ушедшего из группы студентов](../../index.md#openSchoolBot/reaction-studentExclusion), [Пересчитать группу после смены выбора «что дальше»](../../index.md#openSchoolBot/reaction-studentPreferenceExclusion)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,44 +27,9 @@
 
 ### `output`
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "community": {
-        "const": "students",
-        "description": "Ключ сообщества группы студентов школы"
-      },
-      "person": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Идентификатор исключаемого"
-      }
-    },
-    "required": [
-      "community",
-      "person"
-    ]
-  },
-  "description": "Кого исключить: ушедший без оснований остаться; иначе пусто",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Массив:
 
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Читает UC
-
-- [Исключить выпускника после «Убрать»](../../index.md#openSchoolBot/reaction-alumniRemovalExclusion)
-- [Исключить ушедшего из группы студентов](../../index.md#openSchoolBot/reaction-studentExclusion)
-- [Пересчитать группу после смены выбора «что дальше»](../../index.md#openSchoolBot/reaction-studentPreferenceExclusion)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `community` | "students" | да | Ключ сообщества группы студентов школы |
+| `person` | string (uuid) | да | Идентификатор исключаемого |

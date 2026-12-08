@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/listOutsiderExclusions"></a>
 # Кого вывести из группы по исключению постороннего
 
-Вид: UC (`useCase`) · id: `open-school/stream/listOutsiderExclusions` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/listOutsiderExclusions`
 
 Цель реакции `exclude`: человек исключённого постороннего; он снова в списке или входа в обход нет — пусто.
 
+Код: `platform/domain/src/stream/group-participant/uc/list-outsider-exclusions.uc.ts`, `backend/stream/src/group-participant/uc/list-outsider-exclusions.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Участник группы студентов школы](group-participant.md)
+- ← Читает UC: [Исключить участника без основания из группы студентов](../../index.md#openSchoolBot/reaction-outsiderExclusion)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,42 +27,9 @@
 
 ### `output`
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "community": {
-        "const": "students",
-        "description": "Ключ сообщества группы студентов школы"
-      },
-      "person": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Идентификатор выводимого из группы"
-      }
-    },
-    "required": [
-      "community",
-      "person"
-    ]
-  },
-  "description": "Кого вывести: исключённый посторонний; иначе пусто",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Массив:
 
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Участник группы студентов школы](group-participant.md)
-
-### Входящие
-
-#### Читает UC
-
-- [Исключить участника без основания из группы студентов](../../index.md#openSchoolBot/reaction-outsiderExclusion)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `community` | "students" | да | Ключ сообщества группы студентов школы |
+| `person` | string (uuid) | да | Идентификатор выводимого из группы |

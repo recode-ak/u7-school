@@ -1,46 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/questionnaire/abandon"></a>
 # Прервать анкету
 
-Вид: UC (`useCase`) · id: `open-school/questionnaire/abandon` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/questionnaire/abandon` · открыт человеку
 
 Прерывает приглашённую или заполняемую анкету с причиной by_user; повтор на прерванной — без события.
 
+Код: `platform/domain/src/questionnaire/questionnaire/uc/abandon.uc.ts`, `backend/questionnaire/src/questionnaire/uc/abandon.uc.ts`
+
+## Связи
+
+- → Публикует: [Анкета прервана](events.md#questionnaire/abandoned)
+- → Отказывает ошибкой: [Анкета не активна](errors.md#questionnaire/QUESTIONNAIRE_NOT_ACTIVE), [Анкета не найдена](errors.md#questionnaire/QUESTIONNAIRE_NOT_FOUND)
+- → Работает с агрегатом: [Анкета](questionnaire.md)
+- ← Вызывает UC: [⏹ Прервать анкету](../../openSchoolUi/questionnaire/questionnaire.md#abandon), [🙅 Я передумал](../../openSchoolUi/questionnaire/questionnaire.md#reconsider)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "anyOf",
-  "name": "canAccess",
-  "label": "Респондент или администратор",
-  "denyMessage": "Нет доступа к анкете",
-  "rules": [
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isRespondent",
-      "label": "Респондент анкеты",
-      "denyMessage": "Нет доступа к анкете"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isAdmin",
-      "label": "Администратор",
-      "denyMessage": "Недостаточно прав"
-    }
-  ]
-}
-```
+- `policy`: `canAccess` — Респондент или администратор: `isRespondent` — Респондент анкеты или `isAdmin` — Администратор; отказ: «Нет доступа к анкете»
 
 ### `input`
 
@@ -51,27 +30,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Анкета прервана](../../events.md#open-school/questionnaire/questionnaire/abandoned)
-
-#### Отказывает ошибкой
-
-- [Анкета не активна](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_ACTIVE)
-- [Анкета не найдена](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Анкета](questionnaire.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [⏹ Прервать анкету](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/abandon)
-- [🙅 Я передумал](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/reconsider)

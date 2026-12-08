@@ -1,11 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/module"></a>
 # Модуль
 
-Вид: Агрегат (`aggregate`) · id: `open-school/course/module` · поставщик: `dmg-core`
+Вид: Агрегат (`aggregate`) · id: `open-school/course/module`
 
 Модуль курса: проекты из уроков; публикуется для обучения, архив — для снятых с обучения.
+
+Код: `platform/domain/src/course/module/module.ar.ts`
+
+## Связи
+
+- ← Работает с агрегатом: [Модуль](getModule.md), [Снимок контента модуля](getModuleSnapshot.md), [Модули](listModules.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| [Ошибка](errors.md) | 1 |
 
 ## Свойства
 
@@ -27,49 +38,10 @@
 | `additional` | string | нет | Дополнительные материалы |
 | `tags` | string[] | нет | Теги: Веб, js, JavaScript |
 | `status` | "draft" \| "published" \| "archived" | да | Статус модуля: черновик, опубликован, в архиве |
-| `projects` | object[] | да | Проекты модуля по порядку прохождения |
-| `projects[].uuid` | string (uuid) | да | Идентификатор проекта |
-| `projects[].title` | string | да | Заголовок проекта |
-| `projects[].goal` | string | нет | Цель проекта |
-| `projects[].result` | string | нет | Результат проекта |
-| `projects[].additional` | string | нет | Дополнительные материалы проекта |
-| `projects[].status` | "draft" \| "published" \| "archived" | да | Статус проекта: черновик, опубликован, в архиве |
-| `projects[].lessonIds` | string (uuid)[] | да | Уроки проекта по порядку прохождения |
+| `projects` | object[] (поля — в Def) | да | Проекты модуля по порядку прохождения |
 
 ### `statuses`
 
 ```json
-{
-  "draft": {
-    "label": "Черновик"
-  },
-  "published": {
-    "label": "Опубликован"
-  },
-  "archived": {
-    "label": "В архиве"
-  }
-}
+{"draft":{"label":"Черновик"},"published":{"label":"Опубликован"},"archived":{"label":"В архиве"}}
 ```
-
-### `transitions`
-
-```json
-{}
-```
-
-## Связи
-
-### Входящие
-
-#### Работает с агрегатом
-
-- [Модуль](getModule.md)
-- [Снимок контента модуля](getModuleSnapshot.md)
-- [Модули](listModules.md)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| [Ошибка](../../errors.md#open-school/course) | 1 |

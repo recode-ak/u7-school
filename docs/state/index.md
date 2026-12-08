@@ -1,19 +1,13 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
 # Состояние приложения
-
-Каталоги: [events.md](events.md) · [errors.md](errors.md)
 
 <a id="open-school"></a>
 ## Платформа школ Open School
 
-Вид: Приложение (`app`) · id: `open-school` · поставщик: `dmg-core`
+Вид: Приложение (`app`) · id: `open-school`
 
 Обучение в потоках по курсам: пользователи, учебный контент, анкеты, желания пройти курс, взаимные проверки и досье студента.
-
-### Свойства
-
-- `scale`: school
 
 ### Состав
 
@@ -25,134 +19,47 @@
 | Реакция на событие | 8 |
 | Задание | 7 |
 | Доменное правило | 15 |
-| [Событие](events.md) | 36 |
-| [Ошибка](errors.md) | 69 |
+| Событие | 36 |
+| Ошибка | 69 |
 
 ### Модуль
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Курсы](open-school/course/index.md) `course` | Курсы, модули, уроки и шаги учебного контента. | external: false |
-| [Досье](open-school/dossier/index.md) `dossier` | Агрегация фактов об учёбе студента (peer-review, sessions, stream) в досье; предъявление — модуль passport. Пока — только схемы навыков (категории, баллы); агрегатов, UC, ER и Job нет. | external: false |
-| [Взаимные проверки](open-school/peer-review/index.md) `peer-review` | Кампании и рецензии взаимных проверок студентов. | external: false |
-| [Анкеты](open-school/questionnaire/index.md) `questionnaire` | Анкеты респондентов: запуск, заполнение, завершение. | external: false |
-| [Потоки](open-school/stream/index.md) `stream` | Потоки обучения по модулям курсов и участие студентов в них. | external: false |
-| [Пользователи](open-school/user/index.md) `user` | Учётные записи пользователей школы и их роли. | external: false |
-| [Желания](open-school/wish/index.md) `wish` | Желания пользователей пройти курс или модуль: фиксация сразу или после анкеты, отмена и реализация зачислением на поток. | external: false |
+| [Курсы](open-school/course/index.md) `course` | Курсы, модули, уроки и шаги учебного контента. |  |
+| [Досье](open-school/dossier/index.md) `dossier` | Агрегация фактов об учёбе студента (peer-review, sessions, stream) в досье; предъявление — модуль passport. Пока — только схемы навыков (категории, баллы); агрегатов, UC, ER и Job нет. |  |
+| [Взаимные проверки](open-school/peer-review/index.md) `peer-review` | Кампании и рецензии взаимных проверок студентов. |  |
+| [Анкеты](open-school/questionnaire/index.md) `questionnaire` | Анкеты респондентов: запуск, заполнение, завершение. |  |
+| [Потоки](open-school/stream/index.md) `stream` | Потоки обучения по модулям курсов и участие студентов в них. |  |
+| [Пользователи](open-school/user/index.md) `user` | Учётные записи пользователей школы и их роли. |  |
+| [Желания](open-school/wish/index.md) `wish` | Желания пользователей пройти курс или модуль: фиксация сразу или после анкеты, отмена и реализация зачислением на поток. |  |
+
+### Свойства
+
+- `scale`: school
+
+### Каталоги
+
+| Модуль | Файлы |
+|---|---|
+| [Курсы](open-school/course/index.md) | [errors.md](open-school/course/errors.md) 4 |
+| [Взаимные проверки](open-school/peer-review/index.md) | [events.md](open-school/peer-review/events.md) 2 · [errors.md](open-school/peer-review/errors.md) 5 |
+| [Анкеты](open-school/questionnaire/index.md) | [events.md](open-school/questionnaire/events.md) 6 · [errors.md](open-school/questionnaire/errors.md) 9 |
+| [Потоки](open-school/stream/index.md) | [events.md](open-school/stream/events.md) 26 · [errors.md](open-school/stream/errors.md) 39 |
+| [Пользователи](open-school/user/index.md) | [errors.md](open-school/user/errors.md) 2 |
+| [Желания](open-school/wish/index.md) | [events.md](open-school/wish/events.md) 2 · [errors.md](open-school/wish/errors.md) 10 |
 
 <a id="openSchoolBot"></a>
 ## Бот платформы
 
-Вид: Приложение UI (`uiApp`) · id: `openSchoolBot` · поставщик: `dmg-ui`
+Вид: Приложение UI (`uiApp`) · id: `openSchoolBot`
 
 Приложение UI платформы в беседе Telegram-бота.
 
-### Свойства
-
-- `set`: openSchoolUi
-- `channel`: dmg-ui-dialog
-- `roots`: openSchoolUi/home/openMenu, openSchoolUi/courses/answerInvite, openSchoolUi/streams/manageStream, openSchoolUi/streams/decideGroupJoin, openSchoolUi/streams/reviewOutsiders, openSchoolUi/streams/reviewAlumni
-
-#### `entries`
-
-```json
-[
-  {
-    "name": "start",
-    "label": "Главное меню",
-    "description": "Главное меню: разделы школы по правам человека",
-    "screen": "openSchoolUi/home/homeMenu",
-    "params": {}
-  },
-  {
-    "name": "newStream",
-    "label": "Новый поток",
-    "description": "Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора.",
-    "screen": "openSchoolUi/streams/streamModulePick",
-    "params": {}
-  },
-  {
-    "name": "courses",
-    "label": "Курсы",
-    "description": "Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`.",
-    "screen": "openSchoolUi/courses/courseCard",
-    "params": {}
-  },
-  {
-    "name": "study",
-    "label": "Моя учёба",
-    "description": "Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`.",
-    "screen": "openSchoolUi/learning/studyHub",
-    "params": {}
-  }
-]
-```
-
 ### Связи
 
-#### Исходящие
-
-##### Вход
-
-- [Карточка курса](openSchoolUi/courses/courseCard.md)
-- [Главное меню](openSchoolUi/home/homeMenu.md)
-- [🎓 Моя учёба](openSchoolUi/learning/studyHub.md)
-- [📦 Модуль потока](openSchoolUi/streams/streamModulePick.md)
-
-##### Включает
-
-- [Приглашение на поток](openSchoolUi/courses/answerInvite.md)
-- [Каталог курсов](openSchoolUi/courses/browseCourses.md)
-- [Желание подтверждено](openSchoolUi/courses/wishConfirmed.md)
-- [Желание пройти курс](openSchoolUi/courses/wishCourse.md)
-- [Открылся набор](openSchoolUi/courses/wishInvited.md)
-- [Желание пройти модуль](openSchoolUi/courses/wishModule.md)
-- [Главное меню](openSchoolUi/home/openMenu.md)
-- [Моя учёба](openSchoolUi/learning/myStudy.md)
-- [Занятие скоро закроется](openSchoolUi/learning/sessionReminder.md)
-- [Занятие закрыто по таймеру](openSchoolUi/learning/sessionTimedOut.md)
-- [Программа модуля](openSchoolUi/learning/viewProgram.md)
-- [Прогресс студента](openSchoolUi/learning/viewStudentProgress.md)
-- [Мои потоки](openSchoolUi/mentoring/myStreams.md)
-- [Итог студента](openSchoolUi/mentoring/setStudentOutcome.md)
-- [История шагов](openSchoolUi/mentoring/viewStudentHistory.md)
-- [Окно отзывов о подопечном](openSchoolUi/peer-review/mentorInvited.md)
-- [Отзывы потока](openSchoolUi/peer-review/readScopeReviews.md)
-- [Новый отзыв](openSchoolUi/peer-review/reviewReceived.md)
-- [Окно отзывов открыто](openSchoolUi/peer-review/subjectInvited.md)
-- [Отзывы](openSchoolUi/peer-review/writeReviews.md)
-- [Заполнение анкеты](openSchoolUi/questionnaire/fillQuestionnaire.md)
-- [Анкета закрыта](openSchoolUi/questionnaire/questionnaireClosed.md)
-- [Продолжим анкету](openSchoolUi/questionnaire/questionnaireContinue.md)
-- [Приглашение на анкету](openSchoolUi/questionnaire/questionnaireInvited.md)
-- [Анкета скоро закроется](openSchoolUi/questionnaire/questionnaireWarning.md)
-- [Знакомство со школой](openSchoolUi/school/exploreSchool.md)
-- [Пора пересмотреть выпускников](openSchoolUi/streams/alumniReviewDue.md)
-- [Каталог потоков](openSchoolUi/streams/browseStreams.md)
-- [Кандидат на снятие](openSchoolUi/streams/candidateNotice.md)
-- [Что дальше?](openSchoolUi/streams/chooseNext.md)
-- [Заявка в группу студентов](openSchoolUi/streams/decideGroupJoin.md)
-- [Запись на поток](openSchoolUi/streams/enrollInStream.md)
-- [Заявка в группу студентов](openSchoolUi/streams/groupJoinRequest.md)
-- [Управление потоком](openSchoolUi/streams/manageStream.md)
-- [Новый поток](openSchoolUi/streams/newStream.md)
-- [🏁 Студент прошёл программу](openSchoolUi/streams/programFinished.md)
-- [Пересмотр выпускников](openSchoolUi/streams/reviewAlumni.md)
-- [Участники без основания](openSchoolUi/streams/reviewOutsiders.md)
-- [🎓 Поток завершён](openSchoolUi/streams/streamCompleted.md)
-- [Поток завершён: сообщение в тему](openSchoolUi/streams/streamTopicFinished.md)
-- [Тема потока создана: приветствие](openSchoolUi/streams/streamTopicWelcome.md)
-- [Студент покинул группу](openSchoolUi/streams/studentGroupLeft.md)
-- [Участник без основания](openSchoolUi/streams/studentGroupOutsider.md)
-- [Группу студентов нужно настроить](openSchoolUi/streams/studentGroupSetup.md)
-- [Студент покинул учёбу](openSchoolUi/streams/studentLeft.md)
-- [Ты снят с учёбы](openSchoolUi/streams/studentRemoved.md)
-- [🎓 Итог по модулю](openSchoolUi/streams/studyOutcome.md)
-- [🎓 Итог по модулю изменён](openSchoolUi/streams/studyOutcomeChanged.md)
-- [Учёба стоит](openSchoolUi/streams/studyStalled.md)
-- [⏳ Тема потока скоро удалится](openSchoolUi/streams/topicRemovalSoon.md)
-- [Поток](openSchoolUi/streams/viewStream.md)
-- [Студенты потока](openSchoolUi/streams/viewStreamStudents.md)
+- → Вход: [Карточка курса](openSchoolUi/courses/courseCard.md), [Главное меню](openSchoolUi/home/homeMenu.md), [🎓 Моя учёба](openSchoolUi/learning/studyHub.md), [📦 Модуль потока](openSchoolUi/streams/streamModulePick.md)
+- → Включает: [Приглашение на поток](openSchoolUi/courses/answerInvite.md), [Каталог курсов](openSchoolUi/courses/browseCourses.md), [Желание подтверждено](openSchoolUi/courses/wishConfirmed.md), [Желание пройти курс](openSchoolUi/courses/wishCourse.md), [Открылся набор](openSchoolUi/courses/wishInvited.md), [Желание пройти модуль](openSchoolUi/courses/wishModule.md), [Главное меню](openSchoolUi/home/openMenu.md), [Моя учёба](openSchoolUi/learning/myStudy.md), [Занятие скоро закроется](openSchoolUi/learning/sessionReminder.md), [Занятие закрыто по таймеру](openSchoolUi/learning/sessionTimedOut.md), [Программа модуля](openSchoolUi/learning/viewProgram.md), [Прогресс студента](openSchoolUi/learning/viewStudentProgress.md), [Мои потоки](openSchoolUi/mentoring/myStreams.md), [Итог студента](openSchoolUi/mentoring/setStudentOutcome.md), [История шагов](openSchoolUi/mentoring/viewStudentHistory.md), [Окно отзывов о подопечном](openSchoolUi/peer-review/mentorInvited.md), [Отзывы потока](openSchoolUi/peer-review/readScopeReviews.md), [Новый отзыв](openSchoolUi/peer-review/reviewReceived.md), [Окно отзывов открыто](openSchoolUi/peer-review/subjectInvited.md), [Отзывы](openSchoolUi/peer-review/writeReviews.md), [Заполнение анкеты](openSchoolUi/questionnaire/fillQuestionnaire.md), [Анкета закрыта](openSchoolUi/questionnaire/questionnaireClosed.md), [Продолжим анкету](openSchoolUi/questionnaire/questionnaireContinue.md), [Приглашение на анкету](openSchoolUi/questionnaire/questionnaireInvited.md), [Анкета скоро закроется](openSchoolUi/questionnaire/questionnaireWarning.md), [Знакомство со школой](openSchoolUi/school/exploreSchool.md), [Пора пересмотреть выпускников](openSchoolUi/streams/alumniReviewDue.md), [Каталог потоков](openSchoolUi/streams/browseStreams.md), [Кандидат на снятие](openSchoolUi/streams/candidateNotice.md), [Что дальше?](openSchoolUi/streams/chooseNext.md), [Заявка в группу студентов](openSchoolUi/streams/decideGroupJoin.md), [Запись на поток](openSchoolUi/streams/enrollInStream.md), [Заявка в группу студентов](openSchoolUi/streams/groupJoinRequest.md), [Управление потоком](openSchoolUi/streams/manageStream.md), [Новый поток](openSchoolUi/streams/newStream.md), [🏁 Студент прошёл программу](openSchoolUi/streams/programFinished.md), [Пересмотр выпускников](openSchoolUi/streams/reviewAlumni.md), [Участники без основания](openSchoolUi/streams/reviewOutsiders.md), [🎓 Поток завершён](openSchoolUi/streams/streamCompleted.md), [Поток завершён: сообщение в тему](openSchoolUi/streams/streamTopicFinished.md), [Тема потока создана: приветствие](openSchoolUi/streams/streamTopicWelcome.md), [Студент покинул группу](openSchoolUi/streams/studentGroupLeft.md), [Участник без основания](openSchoolUi/streams/studentGroupOutsider.md), [Группу студентов нужно настроить](openSchoolUi/streams/studentGroupSetup.md), [Студент покинул учёбу](openSchoolUi/streams/studentLeft.md), [Ты снят с учёбы](openSchoolUi/streams/studentRemoved.md), [🎓 Итог по модулю](openSchoolUi/streams/studyOutcome.md), [🎓 Итог по модулю изменён](openSchoolUi/streams/studyOutcomeChanged.md), [Учёба стоит](openSchoolUi/streams/studyStalled.md), [⏳ Тема потока скоро удалится](openSchoolUi/streams/topicRemovalSoon.md), [Поток](openSchoolUi/streams/viewStream.md), [Студенты потока](openSchoolUi/streams/viewStreamStudents.md)
 
 ### Состав
 
@@ -168,61 +75,69 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolBot/messenger"></a>telegram `messenger` | Мессенджер приложения openSchoolBot. | name: telegram; kinds: text; edit: true; form: false |  |
+| <a id="openSchoolBot/messenger"></a>telegram `openSchoolBot/messenger` | Мессенджер приложения openSchoolBot. | name: telegram; kinds: text; edit: true |  |
 
 ### Вход беседы
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolBot/enter-courses"></a>Курсы `enter-courses` | Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`. | entry: courses | → Открывает экран: [Карточка курса](openSchoolUi/courses/courseCard.md)<br>← Открывает вход: [Точка входа courses 1](index.md#openSchoolBot/point-courses-1) |
-| <a id="openSchoolBot/enter-newStream"></a>Новый поток `enter-newStream` | Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора. | entry: newStream | → Открывает экран: [📦 Модуль потока](openSchoolUi/streams/streamModulePick.md)<br>← Открывает вход: [Точка входа newStream 1](index.md#openSchoolBot/point-newStream-1) |
-| <a id="openSchoolBot/enter-start"></a>Главное меню `enter-start` | Главное меню: разделы школы по правам человека | entry: start | → Открывает экран: [Главное меню](openSchoolUi/home/homeMenu.md)<br>← Открывает вход: [Точка входа start 1](index.md#openSchoolBot/point-start-1) |
-| <a id="openSchoolBot/enter-study"></a>Моя учёба `enter-study` | Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`. | entry: study | → Открывает экран: [🎓 Моя учёба](openSchoolUi/learning/studyHub.md)<br>← Открывает вход: [Точка входа study 1](index.md#openSchoolBot/point-study-1), [Точка входа study 2](index.md#openSchoolBot/point-study-2) |
+| <a id="openSchoolBot/enter-courses"></a>Курсы `openSchoolBot/enter-courses` | Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`. | entry: courses | → Открывает экран: [Карточка курса](openSchoolUi/courses/courseCard.md)<br>← Открывает вход: [Точка входа courses 1](index.md#openSchoolBot/point-courses-1) |
+| <a id="openSchoolBot/enter-newStream"></a>Новый поток `openSchoolBot/enter-newStream` | Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора. | entry: newStream | → Открывает экран: [📦 Модуль потока](openSchoolUi/streams/streamModulePick.md)<br>← Открывает вход: [Точка входа newStream 1](index.md#openSchoolBot/point-newStream-1) |
+| <a id="openSchoolBot/enter-start"></a>Главное меню `openSchoolBot/enter-start` | Главное меню: разделы школы по правам человека | entry: start | → Открывает экран: [Главное меню](openSchoolUi/home/homeMenu.md)<br>← Открывает вход: [Точка входа start 1](index.md#openSchoolBot/point-start-1) |
+| <a id="openSchoolBot/enter-study"></a>Моя учёба `openSchoolBot/enter-study` | Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`. | entry: study | → Открывает экран: [🎓 Моя учёба](openSchoolUi/learning/studyHub.md)<br>← Открывает вход: [Точка входа study 1](index.md#openSchoolBot/point-study-1), [Точка входа study 2](index.md#openSchoolBot/point-study-2) |
 
 ### Точка входа
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolBot/point-courses-1"></a>Точка входа courses 1 `point-courses-1` | Точка входа 1 на вход courses приложения openSchoolBot. | entry: courses; via: link; key: courses | → Открывает вход: [Курсы](index.md#openSchoolBot/enter-courses) |
-| <a id="openSchoolBot/point-newStream-1"></a>Точка входа newStream 1 `point-newStream-1` | Точка входа 1 на вход newStream приложения openSchoolBot. | entry: newStream; via: link; key: newStream | → Открывает вход: [Новый поток](index.md#openSchoolBot/enter-newStream) |
-| <a id="openSchoolBot/point-start-1"></a>Точка входа start 1 `point-start-1` | Точка входа 1 на вход start приложения openSchoolBot. | entry: start; via: menu; key: start | → Открывает вход: [Главное меню](index.md#openSchoolBot/enter-start) |
-| <a id="openSchoolBot/point-study-1"></a>Точка входа study 1 `point-study-1` | Точка входа 1 на вход study приложения openSchoolBot. | entry: study; via: link; key: study | → Открывает вход: [Моя учёба](index.md#openSchoolBot/enter-study) |
-| <a id="openSchoolBot/point-study-2"></a>Точка входа study 2 `point-study-2` | Точка входа 2 на вход study приложения openSchoolBot. | entry: study; via: menu; key: study | → Открывает вход: [Моя учёба](index.md#openSchoolBot/enter-study) |
+| <a id="openSchoolBot/point-courses-1"></a>Точка входа courses 1 `openSchoolBot/point-courses-1` | Точка входа 1 на вход courses приложения openSchoolBot. | entry: courses; via: link; key: courses | → Открывает вход: [Курсы](index.md#openSchoolBot/enter-courses) |
+| <a id="openSchoolBot/point-newStream-1"></a>Точка входа newStream 1 `openSchoolBot/point-newStream-1` | Точка входа 1 на вход newStream приложения openSchoolBot. | entry: newStream; via: link; key: newStream | → Открывает вход: [Новый поток](index.md#openSchoolBot/enter-newStream) |
+| <a id="openSchoolBot/point-start-1"></a>Точка входа start 1 `openSchoolBot/point-start-1` | Точка входа 1 на вход start приложения openSchoolBot. | entry: start; via: menu; key: start | → Открывает вход: [Главное меню](index.md#openSchoolBot/enter-start) |
+| <a id="openSchoolBot/point-study-1"></a>Точка входа study 1 `openSchoolBot/point-study-1` | Точка входа 1 на вход study приложения openSchoolBot. | entry: study; via: link; key: study | → Открывает вход: [Моя учёба](index.md#openSchoolBot/enter-study) |
+| <a id="openSchoolBot/point-study-2"></a>Точка входа study 2 `openSchoolBot/point-study-2` | Точка входа 2 на вход study приложения openSchoolBot. | entry: study; via: menu; key: study | → Открывает вход: [Моя учёба](index.md#openSchoolBot/enter-study) |
 
 ### Сигнал сообщества
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolBot/signal-botAdded"></a>Бота добавили в сообщество `signal-botAdded` | Добавивший бота в группу сообщества получает роль подписчика. | signal: added | → Вызывает UC: [Войти в сообщество](open-school/user/joinCommunity.md) |
-| <a id="openSchoolBot/signal-joined"></a>Участник вступил в сообщество `signal-joined` | Вступивший в группу сообщества получает роль подписчика. | signal: joined | → Вызывает UC: [Войти в сообщество](open-school/user/joinCommunity.md) |
-| <a id="openSchoolBot/signal-left"></a>Участник вышел из сообщества `signal-left` | Вышедший из группы сообщества теряет роль подписчика. | signal: left | → Вызывает UC: [Выйти из сообщества](open-school/user/leaveCommunity.md) |
-| <a id="openSchoolBot/signal-studentJoinRequested"></a>Заявка на вступление в группу студентов `signal-studentJoinRequested` | Заявка в группу студентов: с основанием бот одобряет её сам, без основания — организаторам уходит заявка на решение. | signal: requested | → Вызывает UC: [Заявка на вход в группу студентов](open-school/stream/requestGroupJoin.md) |
-| <a id="openSchoolBot/signal-studentJoined"></a>Участник вступил в группу студентов `signal-studentJoined` | Вступление в группу студентов: с основанием — тишина, без основания и без решения организатора — уведомление организаторам об участнике без основания. | signal: joined | → Вызывает UC: [Принять вступление в группу студентов](open-school/stream/acceptGroupJoin.md) |
-| <a id="openSchoolBot/signal-studentLeft"></a>Участник вышел из группы студентов `signal-studentLeft` | Уход из группы студентов: у живой записи студента публикуется событие для ментора его потока. | signal: left | → Вызывает UC: [Принять уход из группы студентов](open-school/stream/acceptGroupLeave.md) |
-| <a id="openSchoolBot/signal-studentOutsiderLeft"></a>Участник без основания вышел из группы студентов `signal-studentOutsiderLeft` | Уход из группы студентов: вышедшего убирают из списка «Участников без основания». | signal: left | → Вызывает UC: [Принять выход из группы студентов](open-school/stream/acceptOutsiderLeave.md) |
+| <a id="openSchoolBot/signal-botAdded"></a>Бота добавили в сообщество `openSchoolBot/signal-botAdded` | Добавивший бота в группу сообщества получает роль подписчика. | signal: added | → Вызывает UC: [Войти в сообщество](open-school/user/joinCommunity.md) |
+| <a id="openSchoolBot/signal-joined"></a>Участник вступил в сообщество `openSchoolBot/signal-joined` | Вступивший в группу сообщества получает роль подписчика. | signal: joined | → Вызывает UC: [Войти в сообщество](open-school/user/joinCommunity.md) |
+| <a id="openSchoolBot/signal-left"></a>Участник вышел из сообщества `openSchoolBot/signal-left` | Вышедший из группы сообщества теряет роль подписчика. | signal: left | → Вызывает UC: [Выйти из сообщества](open-school/user/leaveCommunity.md) |
+| <a id="openSchoolBot/signal-studentJoinRequested"></a>Заявка на вступление в группу студентов `openSchoolBot/signal-studentJoinRequested` | Заявка в группу студентов: с основанием бот одобряет её сам, без основания — организаторам уходит заявка на решение. | signal: requested | → Вызывает UC: [Заявка на вход в группу студентов](open-school/stream/requestGroupJoin.md) |
+| <a id="openSchoolBot/signal-studentJoined"></a>Участник вступил в группу студентов `openSchoolBot/signal-studentJoined` | Вступление в группу студентов: с основанием — тишина, без основания и без решения организатора — уведомление организаторам об участнике без основания. | signal: joined | → Вызывает UC: [Принять вступление в группу студентов](open-school/stream/acceptGroupJoin.md) |
+| <a id="openSchoolBot/signal-studentLeft"></a>Участник вышел из группы студентов `openSchoolBot/signal-studentLeft` | Уход из группы студентов: у живой записи студента публикуется событие для ментора его потока. | signal: left | → Вызывает UC: [Принять уход из группы студентов](open-school/stream/acceptGroupLeave.md) |
+| <a id="openSchoolBot/signal-studentOutsiderLeft"></a>Участник без основания вышел из группы студентов `openSchoolBot/signal-studentOutsiderLeft` | Уход из группы студентов: вышедшего убирают из списка «Участников без основания». | signal: left | → Вызывает UC: [Принять выход из группы студентов](open-school/stream/acceptOutsiderLeave.md) |
 
 ### Реакция сообщества
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolBot/reaction-alumniRemovalExclusion"></a>Исключить выпускника после «Убрать» `reaction-alumniRemovalExclusion` | Организатор убрал выпускника при пересмотре — если у человека не осталось оснований, его исключают из группы студентов. У человека может быть две записи-выпускника: повтор безвреден, исключение идемпотентно. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: exclude | → Уведомляется событием: [Выпускника убрали из группы студентов](events.md#open-school/stream/student/alumniRemoved)<br>→ Читает UC: [Кого исключить из группы студентов](open-school/stream/listGroupExclusions.md) |
-| <a id="openSchoolBot/reaction-groupJoinApproval"></a>Одобрить заявку в группу студентов `reaction-groupJoinApproval` | Заявка одобрена по основанию или организатором — бот одобряет заявку в Telegram. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: approve | → Уведомляется событием: [Заявка на вход одобрена](events.md#open-school/stream/group-participant/joinApproved)<br>→ Читает UC: [Кого пустить в группу по одобренной заявке](open-school/stream/listJoinApprovals.md) |
-| <a id="openSchoolBot/reaction-groupJoinDecline"></a>Отклонить заявку в группу студентов `reaction-groupJoinDecline` | Организатор отклонил заявку — бот отклоняет её в Telegram и ничего не пишет человеку. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: decline | → Уведомляется событием: [Заявка на вход отклонена](events.md#open-school/stream/group-participant/joinDeclined)<br>→ Читает UC: [Кого убрать из ожидающих по отклонённой заявке](open-school/stream/listJoinDeclines.md) |
-| <a id="openSchoolBot/reaction-outsiderExclusion"></a>Исключить участника без основания из группы студентов `reaction-outsiderExclusion` | Организатор исключил участника без основания — бот исключает его из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: exclude | → Уведомляется событием: [Посторонний исключён из группы студентов](events.md#open-school/stream/group-participant/outsiderExcluded)<br>→ Читает UC: [Кого вывести из группы по исключению постороннего](open-school/stream/listOutsiderExclusions.md) |
-| <a id="openSchoolBot/reaction-studentExclusion"></a>Исключить ушедшего из группы студентов `reaction-studentExclusion` | Студент ушёл с потока любым путём — его исключают из группы студентов школы, только если оснований остаться у него нет. | operation: exclude | → Уведомляется событием: [Студент снят с учёбы](events.md#open-school/stream/student/abandoned)<br>→ Читает UC: [Кого исключить из группы студентов](open-school/stream/listGroupExclusions.md) |
-| <a id="openSchoolBot/reaction-studentPreferenceExclusion"></a>Пересчитать группу после смены выбора «что дальше» `reaction-studentPreferenceExclusion` | Выбор выпускника изменился — основания членства пересчитываются, и если их больше нет, его исключают из группы студентов школы. | operation: exclude | → Уведомляется событием: [Студент выбрал, что дальше](events.md#open-school/stream/student/nextPreferenceChosen)<br>→ Читает UC: [Кого исключить из группы студентов](open-school/stream/listGroupExclusions.md) |
-| <a id="openSchoolBot/reaction-topicRemovalExclusion"></a>Исключить выпускников после удаления темы потока `reaction-topicRemovalExclusion` | Тема завершённого потока удалена — выпускников потока, у которых не осталось оснований, исключают из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: exclude | → Уведомляется событием: [Тема потока удалена](events.md#open-school/stream/stream/topicRemoved)<br>→ Читает UC: [Кого исключить после удаления темы потока](open-school/stream/listStreamGroupExclusions.md) |
+| <a id="openSchoolBot/reaction-alumniRemovalExclusion"></a>Исключить выпускника после «Убрать» `openSchoolBot/reaction-alumniRemovalExclusion` | Организатор убрал выпускника при пересмотре — если у человека не осталось оснований, его исключают из группы студентов. У человека может быть две записи-выпускника: повтор безвреден, исключение идемпотентно. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: exclude | → Уведомляется событием: [Выпускника убрали из группы студентов](open-school/stream/events.md#student/alumniRemoved)<br>→ Читает UC: [Кого исключить из группы студентов](open-school/stream/listGroupExclusions.md) |
+| <a id="openSchoolBot/reaction-groupJoinApproval"></a>Одобрить заявку в группу студентов `openSchoolBot/reaction-groupJoinApproval` | Заявка одобрена по основанию или организатором — бот одобряет заявку в Telegram. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: approve | → Уведомляется событием: [Заявка на вход одобрена](open-school/stream/events.md#group-participant/joinApproved)<br>→ Читает UC: [Кого пустить в группу по одобренной заявке](open-school/stream/listJoinApprovals.md) |
+| <a id="openSchoolBot/reaction-groupJoinDecline"></a>Отклонить заявку в группу студентов `openSchoolBot/reaction-groupJoinDecline` | Организатор отклонил заявку — бот отклоняет её в Telegram и ничего не пишет человеку. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: decline | → Уведомляется событием: [Заявка на вход отклонена](open-school/stream/events.md#group-participant/joinDeclined)<br>→ Читает UC: [Кого убрать из ожидающих по отклонённой заявке](open-school/stream/listJoinDeclines.md) |
+| <a id="openSchoolBot/reaction-outsiderExclusion"></a>Исключить участника без основания из группы студентов `openSchoolBot/reaction-outsiderExclusion` | Организатор исключил участника без основания — бот исключает его из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: exclude | → Уведомляется событием: [Посторонний исключён из группы студентов](open-school/stream/events.md#group-participant/outsiderExcluded)<br>→ Читает UC: [Кого вывести из группы по исключению постороннего](open-school/stream/listOutsiderExclusions.md) |
+| <a id="openSchoolBot/reaction-studentExclusion"></a>Исключить ушедшего из группы студентов `openSchoolBot/reaction-studentExclusion` | Студент ушёл с потока любым путём — его исключают из группы студентов школы, только если оснований остаться у него нет. | operation: exclude | → Уведомляется событием: [Студент снят с учёбы](open-school/stream/events.md#student/abandoned)<br>→ Читает UC: [Кого исключить из группы студентов](open-school/stream/listGroupExclusions.md) |
+| <a id="openSchoolBot/reaction-studentPreferenceExclusion"></a>Пересчитать группу после смены выбора «что дальше» `openSchoolBot/reaction-studentPreferenceExclusion` | Выбор выпускника изменился — основания членства пересчитываются, и если их больше нет, его исключают из группы студентов школы. | operation: exclude | → Уведомляется событием: [Студент выбрал, что дальше](open-school/stream/events.md#student/nextPreferenceChosen)<br>→ Читает UC: [Кого исключить из группы студентов](open-school/stream/listGroupExclusions.md) |
+| <a id="openSchoolBot/reaction-topicRemovalExclusion"></a>Исключить выпускников после удаления темы потока `openSchoolBot/reaction-topicRemovalExclusion` | Тема завершённого потока удалена — выпускников потока, у которых не осталось оснований, исключают из группы студентов. Сбой Telegram — недоставка, команда домена остаётся выполненной. | operation: exclude | → Уведомляется событием: [Тема потока удалена](open-school/stream/events.md#stream/topicRemoved)<br>→ Читает UC: [Кого исключить после удаления темы потока](open-school/stream/listStreamGroupExclusions.md) |
+
+### Свойства
+
+- `set`: openSchoolUi
+- `channel`: dmg-ui-dialog
+- `roots`: openSchoolUi/home/openMenu, openSchoolUi/courses/answerInvite, openSchoolUi/streams/manageStream, openSchoolUi/streams/decideGroupJoin, openSchoolUi/streams/reviewOutsiders, openSchoolUi/streams/reviewAlumni
+
+#### `entries`
+
+```json
+[{"name":"start","label":"Главное меню","description":"Главное меню: разделы школы по правам человека","screen":"openSchoolUi/home/homeMenu","params":{}},{"name":"newStream","label":"Новый поток","description":"Мастер нового потока с выбора модуля — кнопка «➕ Создать поток» инструментов ментора.","screen":"openSchoolUi/streams/streamModulePick","params":{}},{"name":"courses","label":"Курсы","description":"Каталог курсов с начала — ссылка `t.me/<бот>?start=courses`.","screen":"openSchoolUi/courses/courseCard","params":{}},{"name":"study","label":"Моя учёба","description":"Хаб учёбы студента: открывается ссылкой `t.me/<бот>?start=study` и командой `/study`.","screen":"openSchoolUi/learning/studyHub","params":{}}]
+```
 
 <a id="openSchoolUi"></a>
 ## UI платформы
 
-Вид: Набор UI (`uiSet`) · id: `openSchoolUi` · поставщик: `dmg-ui`
+Вид: Набор UI (`uiSet`) · id: `openSchoolUi`
 
 Набор UI-модулей поверх доменного приложения платформы.
-
-### Свойства
-
-- `app`: open-school
 
 ### Состав
 
@@ -242,8 +157,12 @@
 | [Курсы](openSchoolUi/courses/index.md) `courses` | Каталог курсов по уровням, желание пройти курс или модуль, анкета и отмена, приглашение на поток и уведомления о желаниях. | section: true |
 | [Главное меню](openSchoolUi/home/index.md) `home` | Домашний экран приложения: приветствие и двери в разделы школы по правам человека. | section: true |
 | [Моя учёба](openSchoolUi/learning/index.md) `learning` | Программа модуля для любого читателя и учёба студента: проекты, уроки и шаги. | section: true |
-| [Менторинг](openSchoolUi/mentoring/index.md) `mentoring` | Рабочее место ментора: его потоки списком, итог студента и снятие с учёбы, история шагов студента. | section: false |
-| [Отзывы](openSchoolUi/peer-review/index.md) `peer-review` | Отзывы студентов и менторов: написание отзывов в окнах кампаний. | section: false |
-| [Анкета](openSchoolUi/questionnaire/index.md) `questionnaire` | Анкета респондента: приглашение, вопросы, итог, напоминания. | section: false |
+| [Менторинг](openSchoolUi/mentoring/index.md) `mentoring` | Рабочее место ментора: его потоки списком, итог студента и снятие с учёбы, история шагов студента. |  |
+| [Отзывы](openSchoolUi/peer-review/index.md) `peer-review` | Отзывы студентов и менторов: написание отзывов в окнах кампаний. |  |
+| [Анкета](openSchoolUi/questionnaire/index.md) `questionnaire` | Анкета респондента: приглашение, вопросы, итог, напоминания. |  |
 | [Школа](openSchoolUi/school/index.md) `school` | Визитная карточка школы: контакты, отзывы о менторах и сообщество. | section: true |
 | [Потоки](openSchoolUi/streams/index.md) `streams` | Потоки школы по статусам, карточка потока с записью и менторскими действиями, детали потока. | section: true |
+
+### Свойства
+
+- `app`: open-school

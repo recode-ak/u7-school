@@ -1,27 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getCourseByModule"></a>
 # Курс модуля
 
-Вид: UC (`useCase`) · id: `open-school/course/getCourseByModule` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getCourseByModule`
 
 Курс, в программу которого входит модуль, любого статуса; модуль вне курсов — пусто.
 
+Код: `platform/domain/src/course/course/uc/get-course-by-module.uc.ts`, `backend/course/src/course/uc/get-course-by-module.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user, guest
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -39,18 +34,7 @@
 | `authorId` | string (uuid) | да | Идентификатор автора |
 | `status` | "draft" \| "published" \| "archived" | да | Статус курса: черновик, опубликован, в архиве |
 | `moduleIds` | string (uuid)[] | да | Программа: модули по порядку прохождения |
-| `stages` | object[] | да | Этапы курса по порядку прохождения |
-| `stages[].title` | string | да | Заголовок этапа |
-| `stages[].track` | string | нет | Трек этапа: tech, design |
-| `stages[].moduleIds` | string[] | да | Модули этапа в порядке прохождения |
+| `stages` | object[] (поля — в Def) | да | Этапы курса по порядку прохождения |
 | `createdAt` | integer | да | Время создания |
 | `updatedAt` | integer | да | Время изменения |
 | `version` | integer | да | Версия сущности (оптимистичная блокировка) |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Курс](course.md)

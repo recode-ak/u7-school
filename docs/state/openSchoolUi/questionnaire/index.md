@@ -1,15 +1,12 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/questionnaire"></a>
 # Анкета
 
-Вид: UI-модуль (`uiModule`) · id: `openSchoolUi/questionnaire` · поставщик: `dmg-ui`
+Вид: UI-модуль (`uiModule`) · id: `openSchoolUi/questionnaire`
 
 Анкета респондента: приглашение, вопросы, итог, напоминания.
 
-## Свойства
-
-- `section`: false
+Код: `platform/ui/src/questionnaire/questionnaire.ui-module.ts`
 
 ## Состав
 
@@ -30,7 +27,7 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Анкета](questionnaire.md) `questionnaire` | Анкета респондента: приглашение, вопросы по одному, итог и закрытая анкета. | hint: Отвечай на вопросы по одному — когда анкета закончится, желание закрепится; primary: write; locals: []; examples: intro, single, multiple, multipleMarked, other, otherMultiple, clarify, returned, returnedMultiple, text, scale, likertInvite, completed, abandoned, longQuestion |
+| [Анкета](questionnaire.md) `questionnaire` | Анкета респондента: приглашение, вопросы по одному, итог и закрытая анкета. | hint: Отвечай на вопросы по одному — когда анкета закончится, желание закрепится; primary: write; examples: intro, single, multiple, multipleMarked, other, otherMultiple, clarify, returned, returnedMultiple, text, scale, likertInvite, completed, abandoned, longQuestion |
 
 ## Уведомление
 

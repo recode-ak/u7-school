@@ -1,30 +1,27 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/createStream"></a>
 # Создать поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/createStream` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/createStream` · открыт человеку
 
 Создаёт поток по модулю курса с набором студентов, расходует следующий номер школы (UC в название его не подставляет) и фиксирует снимок контента модуля.
 
+Код: `platform/domain/src/stream/stream/uc/create-stream.uc.ts`, `backend/stream/src/stream/uc/create-stream.uc.ts`
+
+## Связи
+
+- → Вызывает UC: [Снимок контента модуля](../course/getModuleSnapshot.md)
+- → Проверяет правило: [Старт не в прошлом](stream.md#startNotInPast)
+- → Публикует: [Поток создан](events.md#stream/created)
+- → Отказывает ошибкой: [Модуль не найден](../course/errors.md#module/MODULE_NOT_FOUND), [Время старта уже прошло — укажи дату и время позже текущих](errors.md#stream/STREAM_START_IN_PAST)
+- → Работает с агрегатом: [Поток](stream.md)
+- ← Вызывает UC: [📝 Создать поток](../../openSchoolUi/streams/streamCreate.md#create)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "canCreate",
-  "label": "Ментор школы",
-  "denyMessage": "Создать поток может ментор школы"
-}
-```
+- `policy`: `canCreate` — Ментор школы; отказ: «Создать поток может ментор школы»
 
 ### `input`
 
@@ -47,34 +44,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `streamId` | string (uuid) | да | Идентификатор сущности |
-
-## Связи
-
-### Исходящие
-
-#### Вызывает UC
-
-- [Снимок контента модуля](../course/getModuleSnapshot.md)
-
-#### Проверяет правило
-
-- [Старт не в прошлом](stream.md#open-school/stream/stream/startNotInPast)
-
-#### Публикует
-
-- [Поток создан](../../events.md#open-school/stream/stream/created)
-
-#### Отказывает ошибкой
-
-- [Модуль не найден](../../errors.md#open-school/course/module/MODULE_NOT_FOUND)
-- [Время старта уже прошло — укажи дату и время позже текущих](../../errors.md#open-school/stream/stream/STREAM_START_IN_PAST)
-
-#### Работает с агрегатом
-
-- [Поток](stream.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [📝 Создать поток](../../openSchoolUi/streams/streamCreate.md#openSchoolUi/streams/streamCreate/create)

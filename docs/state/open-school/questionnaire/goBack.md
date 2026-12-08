@@ -1,30 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/questionnaire/goBack"></a>
 # Вернуться к предыдущему вопросу анкеты
 
-Вид: UC (`useCase`) · id: `open-school/questionnaire/goBack` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/questionnaire/goBack` · открыт человеку
 
 Делает текущим предыдущий вопрос маршрута; ответы не меняются, ожидаемое уточнение сбрасывается. Чужую анкету трогать нельзя, администратору тоже.
 
+Код: `platform/domain/src/questionnaire/questionnaire/uc/go-back.uc.ts`, `backend/questionnaire/src/questionnaire/uc/go-back.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Анкета не найдена](errors.md#questionnaire/QUESTIONNAIRE_NOT_FOUND), [Анкета уже завершена](errors.md#questionnaire/QUESTIONNAIRE_NOT_IN_PROGRESS), [Предыдущего вопроса нет](errors.md#questionnaire/QUESTIONNAIRE_NO_PREVIOUS_QUESTION), [Вопрос не текущий](errors.md#questionnaire/QUESTIONNAIRE_QUESTION_NOT_CURRENT)
+- → Работает с агрегатом: [Анкета](questionnaire.md)
+- ← Вызывает UC: [◀️ Пред.](../../openSchoolUi/questionnaire/questionnaire.md#prev)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "isRespondent",
-  "label": "Респондент анкеты",
-  "denyMessage": "Нет доступа к анкете"
-}
-```
+- `policy`: `isRespondent` — Респондент анкеты; отказ: «Нет доступа к анкете»
 
 ### `input`
 
@@ -36,24 +30,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Анкета не найдена](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_FOUND)
-- [Анкета уже завершена](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_IN_PROGRESS)
-- [Предыдущего вопроса нет](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NO_PREVIOUS_QUESTION)
-- [Вопрос не текущий](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_QUESTION_NOT_CURRENT)
-
-#### Работает с агрегатом
-
-- [Анкета](questionnaire.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [◀️ Пред.](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/prev)

@@ -1,30 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/user/removeRoleFromUser"></a>
 # Снять роль у пользователя
 
-Вид: UC (`useCase`) · id: `open-school/user/removeRoleFromUser` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/user/removeRoleFromUser`
 
 Снимает роль у пользователя; без ролей он остаётся гостем, отсутствующая роль состояние не меняет.
 
+Код: `platform/domain/src/user/user/uc/remove-role-from-user.uc.ts`, `backend/user/src/user/uc/remove-role-from-user.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
+- → Работает с агрегатом: [Пользователь](user.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "canManageRoles",
-  "label": "Администратор управляет ролями",
-  "denyMessage": "Недостаточно прав для выполнения действия"
-}
-```
+- `policy`: `canManageRoles` — Администратор управляет ролями; отказ: «Недостаточно прав для выполнения действия»
 
 ### `input`
 
@@ -46,15 +39,3 @@
 | `roles` | "GUEST" \| "SUBSCRIBER" \| "MENTOR" \| "AUTHOR" \| "ADMIN"[] | да | Роли пользователя в порядке выдачи |
 | `nick` | string | нет | Ник в Telegram |
 | `timeZone` | string | нет | Часовая зона (имя IANA) |
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Пользователь не найден](../../errors.md#open-school/user/user/USER_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Пользователь](user.md)

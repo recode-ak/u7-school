@@ -1,27 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/acceptGroupLeave"></a>
 # Принять уход из группы студентов
 
-Вид: UC (`useCase`) · id: `open-school/stream/acceptGroupLeave` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/acceptGroupLeave`
 
 Принимает уход из группы студентов школы: у живой записи студента публикует событие leftGroup, выбывшему и не студенту — ничего.
 
+Код: `platform/domain/src/stream/student/uc/accept-group-leave.uc.ts`, `backend/stream/src/student/uc/accept-group-leave.uc.ts`
+
+## Связи
+
+- → Публикует: [Студент ушёл из группы студентов](events.md#student/leftGroup)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [Участник вышел из группы студентов](../../index.md#openSchoolBot/signal-studentLeft)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -32,21 +29,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Студент ушёл из группы студентов](../../events.md#open-school/stream/student/leftGroup)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Участник вышел из группы студентов](../../index.md#openSchoolBot/signal-studentLeft)

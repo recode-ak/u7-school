@@ -1,27 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/getEnrollmentAttempts"></a>
 # Попытки записаться на поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/getEnrollmentAttempts` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/getEnrollmentAttempts` · открыт человеку
 
 Сколько попыток ввести кодовое слово осталось вызывающему и до какого времени запись закрыта.
 
+Код: `platform/domain/src/stream/enrollment-attempt/uc/get-enrollment-attempts.uc.ts`, `backend/stream/src/enrollment-attempt/uc/get-enrollment-attempts.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND)
+- → Работает с агрегатом: [Попытки ввода кодового слова](enrollment-attempt.md)
+- ← Читает UC: [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,21 +32,3 @@
 |---|---|---|---|
 | `attemptsLeft` | integer | да | оставшихся попыток |
 | `lockedUntil` | integer | нет | Время окончания блокировки записи |
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Попытки ввода кодового слова](enrollment-attempt.md)
-
-### Входящие
-
-#### Читает UC
-
-- [📝 Запись на поток](../../openSchoolUi/streams/streamEnroll.md)

@@ -1,11 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/peer-review/review-campaign"></a>
 # Кампания отзывов
 
-Вид: Агрегат (`aggregate`) · id: `open-school/peer-review/review-campaign` · поставщик: `dmg-core`
+Вид: Агрегат (`aggregate`) · id: `open-school/peer-review/review-campaign`
 
 Окно сбора отзывов о судьбе студента потока: субъект и ментор пишут соученикам и друг другу, пока окно не закроется по времени.
+
+Код: `platform/domain/src/peer-review/review-campaign/review-campaign.ar.ts`
+
+## Связи
+
+- ← Работает с агрегатом: [Создать кампанию по судьбе студента](index.md#createStudentCampaign), [Адресаты отзывов в кампании](getCampaignRecipients.md), [Мои кампании отзывов](getMyCampaigns.md), [Поводы отзывов](getReviewOccasions.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| [Событие](events.md) | 1 |
+| [Ошибка](errors.md) | 3 |
 
 ## Свойства
 
@@ -22,24 +34,4 @@
 | `subjectId` | string (uuid) | да | Идентификатор субъекта окна — студента, чьё событие открыло окно |
 | `expiresAt` | integer | да | Время закрытия окна сбора отзывов |
 | `participants` | string (uuid)[] | да | Адресуемые соученики: без субъекта и ментора, без дублей |
-| `payload` | object | да | Специфика окна: исход субъекта и ментор |
-| `payload.subjectOutcome` | "completed_passed" \| "completed_not_passed" \| "dropped" \| "never_started" | да | исход судьбы студента |
-| `payload.mentorId` | string (uuid) | да | Идентификатор ментора потока — второго автора окна |
-
-## Связи
-
-### Входящие
-
-#### Работает с агрегатом
-
-- [Создать кампанию по судьбе студента](index.md#open-school/peer-review/createStudentCampaign)
-- [Адресаты отзывов в кампании](getCampaignRecipients.md)
-- [Мои кампании отзывов](getMyCampaigns.md)
-- [Поводы отзывов](getReviewOccasions.md)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| [Событие](../../events.md#open-school/peer-review) | 1 |
-| [Ошибка](../../errors.md#open-school/peer-review) | 3 |
+| `payload` | object (поля — в Def) | да | Специфика окна: исход субъекта и ментор |

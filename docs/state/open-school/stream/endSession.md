@@ -1,30 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/endSession"></a>
 # Закончить занятие
 
-Вид: UC (`useCase`) · id: `open-school/stream/endSession` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/endSession` · открыт человеку
 
 Закрывает занятие студента и возвращает его итог: длительность и число отмеченных в нём шагов.
 
+Код: `platform/domain/src/stream/student/uc/end-session.uc.ts`, `backend/stream/src/student/uc/end-session.uc.ts`
+
+## Связи
+
+- → Публикует: [Занятие закончено](events.md#student/sessionClosed)
+- → Отказывает ошибкой: [Студент не найден](errors.md#student/STUDENT_NOT_FOUND), [Занятие уже закрыто. Начни новое в разделе «🎓 Моя учёба».](errors.md#student/STUDENT_SESSION_NOT_OPEN), [Учёба в этом потоке уже закончена — шаг отметить нельзя.](errors.md#student/STUDENT_STUDY_CLOSED)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [⏹ Завершить занятие](../../openSchoolUi/learning/sessionReminder.md#end), [⏹ Завершить занятие](../../openSchoolUi/learning/stepDone.md#end), [⏹ Завершить занятие](../../openSchoolUi/learning/studyHub.md#endSession), [⏹ Завершить занятие](../../openSchoolUi/learning/studyStep.md#end)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "isSelf",
-  "label": "Сам студент",
-  "denyMessage": "Отметить шаг, вести занятие или выйти из потока может только сам студент"
-}
-```
+- `policy`: `isSelf` — Сам студент; отказ: «Отметить шаг, вести занятие или выйти из потока может только сам студент»
 
 ### `input`
 
@@ -41,30 +36,3 @@
 | `endedAt` | integer | да | Время окончания занятия |
 | `durationMinutes` | integer | да | Полных минут занятия |
 | `steps` | integer | да | Шагов, отмеченных студентом в занятии |
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Занятие закончено](../../events.md#open-school/stream/student/sessionClosed)
-
-#### Отказывает ошибкой
-
-- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
-- [Занятие уже закрыто. Начни новое в разделе «🎓 Моя учёба».](../../errors.md#open-school/stream/student/STUDENT_SESSION_NOT_OPEN)
-- [Учёба в этом потоке уже закончена — шаг отметить нельзя.](../../errors.md#open-school/stream/student/STUDENT_STUDY_CLOSED)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [⏹ Завершить занятие](../../openSchoolUi/learning/sessionReminder.md#openSchoolUi/learning/sessionReminder/end)
-- [⏹ Завершить занятие](../../openSchoolUi/learning/stepDone.md#openSchoolUi/learning/stepDone/end)
-- [⏹ Завершить занятие](../../openSchoolUi/learning/studyHub.md#openSchoolUi/learning/studyHub/endSession)
-- [⏹ Завершить занятие](../../openSchoolUi/learning/studyStep.md#openSchoolUi/learning/studyStep/end)

@@ -1,53 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/editStream"></a>
 # Изменить поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/editStream` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/editStream` · открыт человеку
 
 Меняет название, тексты, место, момент старта и кодовое слово потока в пределах, которые допускает его статус.
 
+Код: `platform/domain/src/stream/stream/uc/edit-stream.uc.ts`, `backend/stream/src/stream/uc/edit-stream.uc.ts`
+
+## Связи
+
+- → Проверяет правило: [Старт не в прошлом](stream.md#startNotInPast)
+- → Отказывает ошибкой: [Поток в архиве — его не меняют](errors.md#stream/STREAM_ARCHIVED_READONLY), [Набор закрыт — дату старта и кодовое слово больше не поменять](errors.md#stream/STREAM_ENROLLMENT_FIELDS_LOCKED), [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Время старта уже прошло — укажи дату и время позже текущих](errors.md#stream/STREAM_START_IN_PAST)
+- → Работает с агрегатом: [Поток](stream.md)
+- ← Вызывает UC: [✏️ Описание](../../openSchoolUi/streams/streamEdit.md#editDescription), [✏️ Набор](../../openSchoolUi/streams/streamEdit.md#editEnrollment)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "anyOf",
-  "name": "canEdit",
-  "label": "Ментор потока, организатор школы или администратор",
-  "denyMessage": "Недостаточно прав для правки потока",
-  "rules": [
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isStreamMentor",
-      "label": "Ментор потока",
-      "denyMessage": "Недостаточно прав для управления потоком"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isSchoolOrganizer",
-      "label": "Организатор школы",
-      "denyMessage": "Недостаточно прав для правки потока"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isAdmin",
-      "label": "Администратор",
-      "denyMessage": "Недостаточно прав для управления потоком"
-    }
-  ]
-}
-```
+- `policy`: `canEdit` — Ментор потока, организатор школы или администратор: `isStreamMentor` — Ментор потока или `isSchoolOrganizer` — Организатор школы или `isAdmin` — Администратор; отказ: «Недостаточно прав для правки потока»
 
 ### `input`
 
@@ -71,29 +43,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `changed` | boolean | да | Правка что-то изменила |
-
-## Связи
-
-### Исходящие
-
-#### Проверяет правило
-
-- [Старт не в прошлом](stream.md#open-school/stream/stream/startNotInPast)
-
-#### Отказывает ошибкой
-
-- [Поток в архиве — его не меняют](../../errors.md#open-school/stream/stream/STREAM_ARCHIVED_READONLY)
-- [Набор закрыт — дату старта и кодовое слово больше не поменять](../../errors.md#open-school/stream/stream/STREAM_ENROLLMENT_FIELDS_LOCKED)
-- [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-- [Время старта уже прошло — укажи дату и время позже текущих](../../errors.md#open-school/stream/stream/STREAM_START_IN_PAST)
-
-#### Работает с агрегатом
-
-- [Поток](stream.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [✏️ Описание](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editDescription)
-- [✏️ Набор](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editEnrollment)

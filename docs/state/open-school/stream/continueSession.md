@@ -1,30 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/continueSession"></a>
 # Продолжить занятие
 
-Вид: UC (`useCase`) · id: `open-school/stream/continueSession` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/continueSession` · открыт человеку
 
 Сбрасывает таймер идущего занятия по ответу студента: занятие остаётся открытым.
 
+Код: `platform/domain/src/stream/student/uc/continue-session.uc.ts`, `backend/stream/src/student/uc/continue-session.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Студент не найден](errors.md#student/STUDENT_NOT_FOUND), [Занятие уже закрыто. Начни новое в разделе «🎓 Моя учёба».](errors.md#student/STUDENT_SESSION_NOT_OPEN), [Учёба в этом потоке уже закончена — шаг отметить нельзя.](errors.md#student/STUDENT_STUDY_CLOSED)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [▶️ Продолжаю](../../openSchoolUi/learning/sessionReminder.md#continue)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "isSelf",
-  "label": "Сам студент",
-  "denyMessage": "Отметить шаг, вести занятие или выйти из потока может только сам студент"
-}
-```
+- `policy`: `isSelf` — Сам студент; отказ: «Отметить шаг, вести занятие или выйти из потока может только сам студент»
 
 ### `input`
 
@@ -38,23 +32,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `idleMinutes` | integer | да | Минут без действий до автозакрытия занятия |
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
-- [Занятие уже закрыто. Начни новое в разделе «🎓 Моя учёба».](../../errors.md#open-school/stream/student/STUDENT_SESSION_NOT_OPEN)
-- [Учёба в этом потоке уже закончена — шаг отметить нельзя.](../../errors.md#open-school/stream/student/STUDENT_STUDY_CLOSED)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [▶️ Продолжаю](../../openSchoolUi/learning/sessionReminder.md#openSchoolUi/learning/sessionReminder/continue)

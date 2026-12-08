@@ -1,11 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/lesson"></a>
 # Урок
 
-Вид: Агрегат (`aggregate`) · id: `open-school/course/lesson` · поставщик: `dmg-core`
+Вид: Агрегат (`aggregate`) · id: `open-school/course/lesson`
 
 Урок курса: шаги одного модуля; публикуется вместе с проектом, архив — для снятых с обучения.
+
+Код: `platform/domain/src/course/lesson/lesson.ar.ts`
+
+## Связи
+
+- ← Работает с агрегатом: [Урок](getLesson.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| [Ошибка](errors.md) | 1 |
 
 ## Свойства
 
@@ -28,35 +39,5 @@
 ### `statuses`
 
 ```json
-{
-  "draft": {
-    "label": "Черновик"
-  },
-  "published": {
-    "label": "Опубликован"
-  },
-  "archived": {
-    "label": "В архиве"
-  }
-}
+{"draft":{"label":"Черновик"},"published":{"label":"Опубликован"},"archived":{"label":"В архиве"}}
 ```
-
-### `transitions`
-
-```json
-{}
-```
-
-## Связи
-
-### Входящие
-
-#### Работает с агрегатом
-
-- [Урок](getLesson.md)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| [Ошибка](../../errors.md#open-school/course) | 1 |

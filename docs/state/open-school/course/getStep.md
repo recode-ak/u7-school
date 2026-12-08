@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getStep"></a>
 # Шаг
 
-Вид: UC (`useCase`) · id: `open-school/course/getStep` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getStep`
 
 Шаг по идентификатору: опубликованный — администратору, автору модуля, ментору и автору (роль); неопубликованный — администратору и автору модуля, остальным — отказ.
 
+Код: `platform/domain/src/course/step/uc/get-step.uc.ts`, `backend/course/src/step/uc/get-step.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Модуль не найден](errors.md#module/MODULE_NOT_FOUND), [Шаг не найден](errors.md#step/STEP_NOT_FOUND)
+- → Работает с агрегатом: [Шаг](step.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user, guest
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,251 +27,47 @@
 
 ### `output`
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "uuid": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор сущности"
-        },
-        "createdAt": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время создания"
-        },
-        "updatedAt": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время изменения"
-        },
-        "version": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Версия сущности (оптимистичная блокировка)"
-        },
-        "moduleId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор модуля"
-        },
-        "description": {
-          "type": "string",
-          "description": "Описание шага"
-        },
-        "content": {
-          "type": "string",
-          "description": "Содержимое шага"
-        },
-        "status": {
-          "enum": [
-            "draft",
-            "published",
-            "archived"
-          ],
-          "type": "string",
-          "description": "Статус шага: черновик, опубликован, в архиве"
-        },
-        "kind": {
-          "const": "text",
-          "description": "Вид шага: текстовый"
-        }
-      },
-      "required": [
-        "uuid",
-        "createdAt",
-        "updatedAt",
-        "version",
-        "moduleId",
-        "description",
-        "status",
-        "kind"
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "uuid": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор сущности"
-        },
-        "createdAt": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время создания"
-        },
-        "updatedAt": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время изменения"
-        },
-        "version": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Версия сущности (оптимистичная блокировка)"
-        },
-        "moduleId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор модуля"
-        },
-        "description": {
-          "type": "string",
-          "description": "Описание шага"
-        },
-        "content": {
-          "type": "string",
-          "description": "Содержимое шага"
-        },
-        "status": {
-          "enum": [
-            "draft",
-            "published",
-            "archived"
-          ],
-          "type": "string",
-          "description": "Статус шага: черновик, опубликован, в архиве"
-        },
-        "kind": {
-          "const": "code",
-          "description": "Вид шага: с кодом"
-        },
-        "code": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Код шага"
-        },
-        "language": {
-          "type": "string",
-          "description": "Язык кода"
-        }
-      },
-      "required": [
-        "uuid",
-        "createdAt",
-        "updatedAt",
-        "version",
-        "moduleId",
-        "description",
-        "status",
-        "kind",
-        "code"
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "uuid": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор сущности"
-        },
-        "createdAt": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время создания"
-        },
-        "updatedAt": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время изменения"
-        },
-        "version": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Версия сущности (оптимистичная блокировка)"
-        },
-        "moduleId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор модуля"
-        },
-        "description": {
-          "type": "string",
-          "description": "Описание шага"
-        },
-        "content": {
-          "type": "string",
-          "description": "Содержимое шага"
-        },
-        "status": {
-          "enum": [
-            "draft",
-            "published",
-            "archived"
-          ],
-          "type": "string",
-          "description": "Статус шага: черновик, опубликован, в архиве"
-        },
-        "kind": {
-          "const": "file",
-          "description": "Вид шага: с файлом"
-        },
-        "file": {
-          "type": "object",
-          "properties": {
-            "uuid": {
-              "type": "string",
-              "format": "uuid",
-              "description": "Идентификатор файла"
-            },
-            "name": {
-              "type": "string",
-              "description": "Имя файла"
-            },
-            "mimeType": {
-              "type": "string",
-              "description": "MIME-тип файла"
-            },
-            "size": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "Размер файла в байтах"
-            },
-            "description": {
-              "type": "string",
-              "description": "Описание файла"
-            }
-          },
-          "required": [
-            "uuid",
-            "name",
-            "mimeType",
-            "size"
-          ],
-          "description": "Файл шага"
-        }
-      },
-      "required": [
-        "uuid",
-        "createdAt",
-        "updatedAt",
-        "version",
-        "moduleId",
-        "description",
-        "status",
-        "kind",
-        "file"
-      ]
-    }
-  ],
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Вариант 1:
 
-## Связи
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | да | Версия сущности (оптимистичная блокировка) |
+| `moduleId` | string (uuid) | да | Идентификатор модуля |
+| `description` | string | да | Описание шага |
+| `content` | string | нет | Содержимое шага |
+| `status` | "draft" \| "published" \| "archived" | да | Статус шага: черновик, опубликован, в архиве |
+| `kind` | "text" | да | Вид шага: текстовый |
 
-### Исходящие
+Вариант 2:
 
-#### Отказывает ошибкой
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | да | Версия сущности (оптимистичная блокировка) |
+| `moduleId` | string (uuid) | да | Идентификатор модуля |
+| `description` | string | да | Описание шага |
+| `content` | string | нет | Содержимое шага |
+| `status` | "draft" \| "published" \| "archived" | да | Статус шага: черновик, опубликован, в архиве |
+| `kind` | "code" | да | Вид шага: с кодом |
+| `code` | string | да | Код шага |
+| `language` | string | нет | Язык кода |
 
-- [Модуль не найден](../../errors.md#open-school/course/module/MODULE_NOT_FOUND)
-- [Шаг не найден](../../errors.md#open-school/course/step/STEP_NOT_FOUND)
+Вариант 3:
 
-#### Работает с агрегатом
-
-- [Шаг](step.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | да | Версия сущности (оптимистичная блокировка) |
+| `moduleId` | string (uuid) | да | Идентификатор модуля |
+| `description` | string | да | Описание шага |
+| `content` | string | нет | Содержимое шага |
+| `status` | "draft" \| "published" \| "archived" | да | Статус шага: черновик, опубликован, в архиве |
+| `kind` | "file" | да | Вид шага: с файлом |
+| `file` | object (поля — в Def) | да | Файл шага |
