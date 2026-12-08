@@ -21,6 +21,8 @@ bun test                    # тесты; CI=true — однократно
 bun test --coverage         # покрытие — сигнал, порога нет
 
 bun run graph               # граф приложения (dmg-core graph)
+bunx dmg-core impact <id>   # что затронет изменение узла; who-calls <id>, show <id> — тоже
+bun run trails --worktree <копия> --since <дата>  # тропинки: обход графа против запросов
 bun run scripts/agent-gate.ts   # гейт по затронутым пакетам — после субагента
 ```
 

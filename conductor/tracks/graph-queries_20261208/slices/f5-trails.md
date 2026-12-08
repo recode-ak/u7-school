@@ -223,3 +223,37 @@ CODE-01 (типы в `*.types.ts`), CODE-02 (`private`, без `public`), CODE-0
 ## Отчёт `dmg-tech-lead` (Sonnet; 35 вызовов, ≈160k, 11 мин)
 
 Черновик — разделы выше. Стратегических вопросов нет, 6 тактических — по рекомендациям (раздел «Решения по вопросам»). Удалений и дублей нет.
+
+## Отчёт `dmg-test-designer` (Sonnet; 7 вызовов, ≈67k, 2,5 мин)
+
+Red: 32 теста в 6 файлах + тест-кит; падают по отсутствию модулей (TS2307 и производные TS7006 — только из-за них); biome чистый. Реальных транскриптов не читал.
+
+| Файл | Тесты |
+|---|---|
+| `agent-trails.test-kit.ts` | построители `toolUse`, `bash`, `textBlock`, `thinkingBlock`, `turnRows`, `transcript`, `jsonl`; класс `TrailTree` (временный каталог: `addSession`, `addAgent` — meta объектом, сырой строкой или без, `writeGraph`, `snapshot`, `remove`, `projectDir`) |
+| `transcript-reader.test.ts` (13) | `parse`: склейка по `message.id`, `usage` один раз; три вызова в ходе; `sessionId`, `agentId`, порядок; неизвестные типы без `skipped`; битые — в `skipped`; без `id` — отдельные ходы. Период — границы включительно, UTC. `read`: сессии и субагенты по `sessionId`; метка из meta, без или битый meta — без метки; `--session` по префиксу с субагентами; несколько каталогов |
+| `graph-id-set.test.ts` (2) | таблица слов; `fromFile` — `nodes[].id` |
+| `call-classifier.test.ts` (6) | `state`/`graph` по пути (Read, Grep path/glob, Bash); `id` (полный, хвост, `rg`; повторяющийся, короткий, обычное слово — прочее); сегменты; запрос в 4 формах; не запрос; приоритет |
+| `trail-summary.test.ts` (7) | токены Р-2; `newTokens` без `cache_read`; счётчики по классам и подвидам; образцы до 3; сессия включает субагентов; `skipped`; диапазон времени |
+| `trail-report.test.ts` (4) | текст; субагент под сессией; образцы (до 3, обрезка 100, перевод строки → пробел); `json()` одной строкой |
+| `agent-trails.test.ts` (5, процесс) | `--worktree`; `--json`; пустой период — код 0 и «нет ходов»; ошибки ввода → 2 (6 случаев); «ничего не пишет» (снимок до и после, коды 0) |
+
+**Ожидаемый API** (типы — в `agent-trails.types.ts`, имена на усмотрение автора, форма — такая):
+
+- `ToolCall = {id, name, input: Record<string, unknown>}`; `Turn = {id, timestamp, usage: {input, cacheCreation, cacheRead, output}, calls}`; `ParsedTranscript = {sessionId, agentId?, turns, skipped}` (`sessionId` — из строк, у пустого текста `''`); `TranscriptFile = ParsedTranscript & {label?}`.
+- `new TranscriptReader(opts?: {since?, until?, session?})`: `parse(text)` — период и склейка; `async read(dirs)` — каталоги `<root>/<slug>`, `*.jsonl` и `<sid>/subagents/agent-<id>.jsonl`; `label` — `description` из meta; префикс `session` берёт сессию с субагентами.
+- `new GraphIdSet(ids)`, `static async fromFile(path)`, `has(word)`.
+- `new CallClassifier(ids)`, `classify(call)` → `{kind: 'обход', via} | {kind: 'запрос'} | {kind: 'прочее'}`.
+- `new TrailSummary(classifier)`, `summarize(files)` → `{sessions, total, skipped}`; `sessions[i] = {sessionId, own, agents, total}`; `agents[j] = {agentId, label?, …FileStats}`; `FileStats = {turns, calls, newTokens, firstTimestamp, lastTimestamp, byClass, samples}`; `byClass = {обход: {calls, tokens, via: {state, graph, id}}, запрос: {calls, tokens}, прочее: {calls, tokens}}`; `samples = {обход, запрос}` — сырые, до 3, обрезку делает отчёт. Токены дробные — не округлять в сводке.
+- `new TrailReport(summary)`: `text()`, `json()`. В тексте: `id[0:8]` сессии, дата, `обход (state a, graph b, id c): n, T токенов`, `запрос: n, T токенов`, `прочее: n, T токенов`; субагент — `id[0:8]` и метка; «нет ходов» при пустом периоде; строка «Допущения» со словом `skipped`.
+- CLI: `--root`, `--graph`, `--dir`, `--worktree`, `--since`, `--until`, `--session` (≥ 4), `--json`; код 2 — и на отсутствие файла `--graph`, и на короткий `--session`.
+
+**Сомнения:** `sessionId` — из строк, не из имени файла; формат строк вывода проверен регулярками; файлы без ходов в периоде проверены только через CLI; префикс `--session` фильтрует `read`, длину проверяет CLI.
+
+## Отчёт автора (`general-purpose`, Sonnet; 13 + 2 вызова, ≈97k, 4,5 мин)
+
+- Файлы — по Р-5; `trails` в `package.json`. Записи на диск нет (`grep` пуст), `*.jsonl` в `git status` нет.
+- Решения по ходу: приоритет подвидов обхода `state` → `graph` → `id`; у `Glob` путь ищется и в `pattern`; `read()` отбрасывает файлы без ходов в периоде; `agentId` — из строк, иначе из имени файла; образец — команда (`Bash`), `Read <путь>`, `<имя> <шаблон> <путь>` (`Grep`/`Glob`); `firstTimestamp`/`lastTimestamp` — `undefined` без ходов.
+- **Эскалация** (принята): `tsc` падал на тесте — блок `tool_use` тест-кита вместо `ToolCall` и константы `{kind: string}`. Автор расширил вход классификатора до `Record<string, unknown>`; оркестратор отклонил (ослабление типов): `dmg-test-designer` добавил в тест-кит `call`/`bashCall` и типизировал ожидания `CallClass` (ожидания не менялись), автор вернул `classify(call: ToolCall)`.
+- Гейт: срез 37 pass; `bun run check` — 6446 pass / 0 fail.
+- Прогон на `state-for-agents` (0,2 с): 3 сессии, 183 хода, 187 вызовов, новых токенов 1 191 115; обход 112 (`state` 105, `graph` 0, `id` 7) / 411 660; запрос 0; прочее 75 / 201 061. От ориентира: обход −5 % вызовов, −3 % токенов. `id` 7 против 13–24 прототипа: слова сегмента `grep` режутся по `[^\w/.-]`, часть попаданий по хвостам уходит в `state` и «прочее».
