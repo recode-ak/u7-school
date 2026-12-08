@@ -105,7 +105,7 @@
 - [x] Task: Green — `dmg-domain-author` (Opus): `question.ts`, `likert-question.ts`, `questionnaire.state.ts`, `questionnaire.ar.ts`, `questionnaire.types.ts`. `bun run check` — `d0a29dc`, 7137 pass (`questionnaire.types.ts` не понадобился)
 - [x] Task: Данные — `dmg-data-keeper`: совместимость лежащих анкет и пулов вопросов (только чтение, `data/` не трогать); заключение — в `summary.md` — миграция не нужна, 88/88 записей копии прода
 - [x] Task: Документы — `documentarian`: документ модуля анкеты (флаг, ограничение `picked`), решение `D-OS-` при необходимости; `bun run docs:gen`, `docs:links` — `7d3a24213`, `D-OS-16` (автор — general-purpose Sonnet)
-- [ ] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что логируется и что отражают каналы; правки
+- [x] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что логируется и что отражают каналы; правки — `981fe5c` (error нет; 20 тестов удалено; ограничения аудита — в `D-OS-16`)
 - [ ] Task: Conductor - User Manual Verification 'u7-school: чувствительный вопрос анкеты' (Protocol in workflow.md)
 
 **Приёмка Ф5:**
