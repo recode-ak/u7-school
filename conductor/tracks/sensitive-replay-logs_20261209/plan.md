@@ -39,7 +39,7 @@
 - у каждого переписанного или удалённого теста — строка «что защищал → где покрыто» в `summary.md`;
 - `bun run check`, `bun run e2e` зелёные.
 
-## Фаза 2: `dmg-core` — `F.service`, принцип открытых данных, релиз
+## Фаза 2: `dmg-core` — `F.service`, принцип открытых данных, релиз [checkpoint: 01da05f]
 
 - [x] Task: Бриф — `dmg-tech-lead` (`slices/service.md`)
     - [x] API: `F.service(schema)`, ключ метки, `MarkKey`, отдельный `SchemaMark('service')`; метка не маскирует
