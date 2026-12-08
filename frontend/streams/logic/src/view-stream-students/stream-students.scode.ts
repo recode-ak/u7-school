@@ -48,21 +48,10 @@ const REQUESTS_LIMIT = 3;
 
 /**
  * Код карточки «Студенты потока»: метрики потока и один студент. Порядок,
- * положение и сводка — из одного чтения `GetStreamProgressUcDef`, экран их не
- * пересчитывает и не сортирует (DOM-18). Листание — по записи студента в
- * адресе, а не по номеру: состав меняется, студент остаётся на месте, место в
- * списке считается при открытии. Выбывшие скрыты, пока в адресе нет
- * `showLeft`, но студент из адреса показан всегда. Прогресс читается у одного
- * студента — текущего, и только если запись есть среди записей потока: адрес
- * — недоверенные данные. «Итог» нужен признак `canManage` потока и невыбывший
- * студент. «Вернуть в поток» — выбывший студент и `canReinstate` потока
- * (управляет и поток идёт; «идёт» из статусов не выводится, D-72); показанный
- * студент берётся из данных, `NOT_ABANDONED` и `NOT_FOUND` перехвачены —
- * карточка перечитывается. Заявки в идущий поток (`listEnrollmentRequests`) читаются только
- * при `canManage`: блок «Заявки» — всего и первые строки, давние первыми, как
- * отдаёт домен; в состав студентов они не входят. Отказ чтения заявок прячет
- * блок, отказ чтения имён — нет (строки «📨 Студент»); карточку не ломает ни
- * то, ни другое.
+ * положение и сводка — из `GetStreamProgressUcDef`, экран их не считает
+ * (DOM-18). Листание — по записи в адресе; выбывшие скрыты без `showLeft`.
+ * «Итог» и «Вернуть в поток» — по `canManage` и `canReinstate` потока (D-72).
+ * Заявки читаются только при `canManage`. Подробности — в тесте.
  *
  * @see ./stream-students.scode.test.ts
  */
@@ -80,18 +69,8 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
         streamId: params.streamId,
         studentId: this.shown(data).studentId,
       }),
-      done: ({ params, data }) =>
-        this.cardOf(
-          params.streamId,
-          this.shown(data).studentId,
-          params.showLeft === true,
-        ),
-      caught: ({ params, data }) =>
-        this.cardOf(
-          params.streamId,
-          this.shown(data).studentId,
-          params.showLeft === true,
-        ),
+      done: ({ params, data }) => this.shownCard(params, data),
+      caught: ({ params, data }) => this.shownCard(params, data),
     },
     prev: {
       done: ({ params, data }) =>
@@ -340,6 +319,18 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
   /** Показанный студент: действия карточки без него скрыты, вызов без студента — дефект кода. */
   private shown(data: Data): NonNullable<Data['student']> {
     return CardGuard.required(data.student, 'streamStudents', 'студента');
+  }
+
+  /** Карточка показанного студента с тем же фильтром: после возврата и при гонке. */
+  private shownCard(
+    params: { readonly streamId: string; readonly showLeft?: boolean },
+    data: Data,
+  ): Transition {
+    return this.cardOf(
+      params.streamId,
+      this.shown(data).studentId,
+      params.showLeft === true,
+    );
   }
 
   private cardOf(

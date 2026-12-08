@@ -962,29 +962,7 @@ describe('карточка студентов — «↩️ Вернуть в п�
     expect(actionNames(screen)).not.toContain('reinstate');
   });
 
-  test('выбывший, но canReinstate false (поток не идёт или нет права управлять) — кнопки нет', async () => {
-    const world = worldOf([seed('left')], true, false);
-
-    const screen = await open(world.kit(), {
-      studentId: record(0),
-      showLeft: true,
-    });
-
-    expect(actionNames(screen)).not.toContain('reinstate');
-  });
-
-  test('не-ментор (canManage false, canReinstate false): у выбывшего кнопки нет', async () => {
-    const world = worldOf([seed('left')], false, false);
-
-    const screen = await open(world.kit(), {
-      studentId: record(0),
-      showLeft: true,
-    });
-
-    expect(actionNames(screen)).not.toContain('reinstate');
-  });
-
-  test('идущий поток без canReinstate — кнопки нет: экран не выводит «идёт» из status и acceptsEntry (D-72)', async () => {
+  test('выбывший, canReinstate false при управляющем и идущем потоке (status active, acceptsEntry) — кнопки нет: экран смотрит только canReinstate, «идёт» не выводит (D-72)', async () => {
     const kit = new StudentsWorld()
       .withStream(
         streamOf(1, {

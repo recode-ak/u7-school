@@ -70,37 +70,41 @@ describe('studentReinstated — данные', () => {
     });
   });
 
-  test('число — как отдал домен: процент и прочее в данные не попадают, completed и total не пересчитываются', async () => {
-    const stub = stubOf().answer(GetStudentProgressUcDef, progressOk(0, 12));
+  test.each([
+    ['0 из 12', 0, 12],
+    ['12 из 12', 12, 12],
+  ] as const)(
+    'число — как отдал домен, процент в данные не попадает (%s)',
+    async (_, completed, total) => {
+      const stub = stubOf().answer(
+        GetStudentProgressUcDef,
+        progressOk(completed, total),
+      );
 
-    const result = await code.load({ payload, read: stub.read });
+      const result = await code.load({ payload, read: stub.read });
 
-    expect(result).toStrictEqual(
-      ok({ streamTitle: 'Поток 1', progress: { completed: 0, total: 12 } }),
-    );
-  });
+      expect(result).toStrictEqual(
+        ok({ streamTitle: 'Поток 1', progress: { completed, total } }),
+      );
+    },
+  );
 
-  test('отказ чтения прогресса — данные без progress, уведомление доставляется', async () => {
-    const stub = stubOf().answer(
-      GetStudentProgressUcDef,
-      err(StudentErrors.NOT_FOUND.make()),
-    );
-
-    const result = await code.load({ payload, read: stub.read });
-
-    expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
-  });
-
-  test('ответ без расчётов (progress отсутствует) — данные без progress', async () => {
-    const stub = stubOf().answer(
-      GetStudentProgressUcDef,
+  test.each([
+    ['отказ чтения прогресса', err(StudentErrors.NOT_FOUND.make())],
+    [
+      'ответ без расчётов (progress нет)',
       ok({ student: { uuid: CANDIDATE_RECORD } }),
-    );
+    ],
+  ] as const)(
+    '%s — данные без progress, уведомление доставляется',
+    async (_, answer) => {
+      const stub = stubOf().answer(GetStudentProgressUcDef, answer);
 
-    const result = await code.load({ payload, read: stub.read });
+      const result = await code.load({ payload, read: stub.read });
 
-    expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
-  });
+      expect(result).toStrictEqual(ok({ streamTitle: 'Поток 1' }));
+    },
+  );
 
   test('отказ getStream — отказ загрузки, уведомления нет', async () => {
     const stub = stubOf().answer(

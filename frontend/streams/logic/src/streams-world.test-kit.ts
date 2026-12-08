@@ -61,10 +61,11 @@ import { StreamsTestSet } from './streams-test-set.test-kit';
 // (`canManage`); `approveEnrollmentRequest` и `declineEnrollmentRequest`
 // убирают заявку из списка, решённую или чужую — `REQUEST_NOT_PENDING`.
 // Верное слово в идущем потоке (`isEnrolling` false при `acceptsEntry`) даёт
-// исход `requested` и запись-заявку в `records`. Возврат выбывшего:
-// `canReinstate` приходит из `getStream` как есть (тест задаёт его сам),
-// `reinstateStudent` отвечает пустым успехом или отказом `withReinstateRefusal`
-// — правила возврата (поток идёт, не учится в другом) тест не пересчитывает. Имена и тексты вымышленные.
+// исход `requested` и запись-заявку в `records`.
+// Возврат выбывшего: `canReinstate` приходит из `getStream` как есть,
+// `reinstateStudent` отвечает пустым успехом или отказом
+// `withReinstateRefusal`; правила возврата тест не пересчитывает.
+// Имена и тексты вымышленные.
 
 /** Зритель и ментор потоков. */
 export const VIEWER = '00000000-0000-4000-8000-0000000a0001';
