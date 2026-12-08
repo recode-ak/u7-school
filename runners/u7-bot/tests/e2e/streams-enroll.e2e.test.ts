@@ -4,7 +4,7 @@ import path from 'node:path';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
   CreateStreamUcDef,
-  GetStudentByUserUcDef,
+  GetStudentInStreamUcDef,
   StreamModuleDef,
 } from '@u7-scl/domain/stream/contract';
 import {
@@ -42,9 +42,10 @@ const KEYED_ROW = '🟡 JS Core — Поток 5';
 const KEYED_TITLE = 'JS Core — Поток 5';
 const KEYED_STREAM = 'e4e4e4e4-e4e4-e4e4-e4e4-e4e4e4e4e4e4';
 const KEY = 'secret123';
-/** «JS Core — Поток 2»: идёт обучение, в нём учится Андрей. */
+/** «JS Core — Поток 2»: идёт обучение, в нём учится Андрей; id потока — `ACTIVE_STREAM`. */
 const ACTIVE_ROW = '🔵 JS Core — Поток 2';
 const ACTIVE_TITLE = 'JS Core — Поток 2';
+const ACTIVE_STREAM = 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1';
 
 const ENROLL = '📝 Записаться';
 const DROP = '🚪 Покинуть учёбу';
@@ -101,16 +102,18 @@ async function openEnroll(person: BotPerson, row: string): Promise<void> {
   await person.press(ENROLL);
 }
 
-/** Запись студента человека по `GetStudentByUser`: живая, иначе с исходом, нет — `undefined`. */
-async function studentOf(world: BotWorld, tg: number) {
+/** Запись человека `tg` в потоке `streamId` (`GetStudentInStream`): есть — запись, нет — `undefined`. */
+async function studentIn(world: BotWorld, tg: number, streamId: string) {
   const actor = await world.app.userByTelegramId(tg);
-  const result = await world.app.apiApp.dispatch(
-    StreamModuleDef,
-    GetStudentByUserUcDef.command({ userId: actor.user.uuid }),
-    actor,
-    testTrace(),
+  const result = expectOk(
+    await world.app.apiApp.dispatch(
+      StreamModuleDef,
+      GetStudentInStreamUcDef.command({ streamId }),
+      actor,
+      testTrace(),
+    ),
   );
-  return result.ok ? result.value : undefined;
+  return result.student;
 }
 
 describe('E2E: запись на поток (экран беседы)', () => {
@@ -135,7 +138,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(labelsOfLast(guest)).toContain(ENROLL);
     expect(labelsOfLast(guest)).toContain(TO_STREAM);
     expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+    expect(await studentIn(world, GUEST_TG, PLAIN_STREAM)).toBeUndefined();
 
     await guest.press(ENROLL);
 
@@ -150,7 +153,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(labelsOfLast(guest)).toEqual(
       expect.arrayContaining([TO_STREAM, MAIN_MENU]),
     );
-    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+    expect(await studentIn(world, GUEST_TG, PLAIN_STREAM)).toMatchObject({
       streamId: PLAIN_STREAM,
       status: 'enrolled',
     });
@@ -187,7 +190,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     expect(guest.last().text).toContain(ENROLLED);
     expect(guest.last().text).toContain(KEYED_TITLE);
-    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toMatchObject({
       streamId: KEYED_STREAM,
     });
   });
@@ -204,7 +207,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     await mentor.press(ENROLL);
 
     expect(mentor.last().text).toContain(MENTOR_REFUSAL);
-    expect(await studentOf(world, MENTOR_TG)).toBeUndefined();
+    expect(await studentIn(world, MENTOR_TG, PLAIN_STREAM)).toBeUndefined();
   });
 
   test('5. «Покинуть учёбу»: подтверждение, «Да» — прощание, студент abandoned, ментору уведомление `studentLeft`', async () => {
@@ -217,7 +220,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
 
     expect(andrey.last().text).toContain('Покинуть учёбу?');
     expect(labelsOfLast(andrey)).toEqual(expect.arrayContaining(['Да', 'Нет']));
-    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
       status: 'active',
     });
 
@@ -227,7 +230,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     expect(labelsOfLast(andrey)).toEqual(
       expect.arrayContaining([TO_STREAM, MAIN_MENU]),
     );
-    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
       status: 'abandoned',
     });
     const mentor = world.person(MENTOR_TG);
@@ -248,7 +251,7 @@ describe('E2E: запись на поток (экран беседы)', () => {
     await andrey.press('Нет');
 
     expect(labelsOfLast(andrey)).toContain(DROP);
-    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
       status: 'active',
     });
   });
@@ -279,7 +282,7 @@ describe('E2E: приглашение → запись', () => {
         testTrace(),
       ),
     );
-    expectOk(
+    const stream = expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,
         CreateStreamUcDef.command({
@@ -299,15 +302,15 @@ describe('E2E: приглашение → запись', () => {
 
     expect(wisher.last().text).not.toContain(ENROLLED);
     expect(labelsOfLast(wisher)).toContain(TO_STREAM);
-    expect(await studentOf(world, CANDIDATE_TG)).toBeUndefined();
+    const before = await studentIn(world, CANDIDATE_TG, stream.streamId);
+    expect(before).toBeUndefined();
 
     await wisher.press(ENROLL);
 
     expect(wisher.last().text).toContain(ENROLLED);
     expect(wisher.last().text).toContain('Основы JS — Поток осени');
-    expect(await studentOf(world, CANDIDATE_TG)).toMatchObject({
-      status: 'enrolled',
-    });
+    const after = await studentIn(world, CANDIDATE_TG, stream.streamId);
+    expect(after).toMatchObject({ status: 'enrolled' });
   });
 });
 
@@ -346,7 +349,7 @@ describe('E2E: лимит попыток кодового слова', () => {
     await guest.say(KEY);
 
     expect(guest.last().text).toContain(LOCK_REASON);
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
   });
 
   test('3а. «К потоку» → «Записаться» блокировку не снимает (поведение «заново» отменено): экран прежний, верное слово не принято', async () => {
@@ -361,7 +364,7 @@ describe('E2E: лимит попыток кодового слова', () => {
     expect(guest.last().text).not.toContain('Осталось попыток');
     await guest.say(KEY);
     expect(guest.last().text).toContain(LOCK_REASON);
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
   });
 
   test('3б. за минуту до конца блокировки — ещё закрыто; через 15 минут экран снова просит слово, верное слово записывает', async () => {
@@ -382,7 +385,7 @@ describe('E2E: лимит попыток кодового слова', () => {
     await guest.say(KEY);
 
     expect(guest.last().text).toContain(ENROLLED);
-    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toMatchObject({
       streamId: KEYED_STREAM,
     });
   });
@@ -407,7 +410,7 @@ describe('E2E: слово идёт беседе', () => {
     await guest.say(KEY);
 
     expect(guest.last().text).toContain(ENROLLED);
-    expect(await studentOf(world, GUEST_TG)).toMatchObject({
+    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toMatchObject({
       streamId: KEYED_STREAM,
     });
   });
@@ -426,7 +429,7 @@ describe('E2E: слово идёт беседе', () => {
     await guest.say(KEY);
 
     expect(guest.last().text).toBe('Выбери вариант.');
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+    expect(await studentIn(world, GUEST_TG, KEYED_STREAM)).toBeUndefined();
   });
 });
 
@@ -551,7 +554,9 @@ describe('E2E: вход в идущий поток заявкой', () => {
     expect(guest.last().text).toContain(ACTIVE_TITLE);
     expect(labelsOfLast(guest)).not.toContain('🎓 Моя учёба');
     expect(urlOf(guest, GROUP_BUTTON)).toBeUndefined();
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+    expect(await studentIn(world, GUEST_TG, ACTIVE_STREAM)).toMatchObject({
+      status: 'requested',
+    });
   });
 
   test('11. ментору пришло уведомление «Заявка в поток» с «✅ Принять»; нажатие принимает заявку: ответ-тост, студент учится', async () => {
@@ -564,8 +569,8 @@ describe('E2E: вход в идущий поток заявкой', () => {
     expect(notice.text).toContain(`Заявка в поток «${ACTIVE_TITLE}»`);
     await mentor.tap(buttonData(notice, APPROVE), notice.message_id);
     expect(world.lastAnswer()).toContain(APPROVE_REPLY);
-    expect(await studentOf(world, GUEST_TG)).toMatchObject({
-      streamId: 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1',
+    expect(await studentIn(world, GUEST_TG, ACTIVE_STREAM)).toMatchObject({
+      streamId: ACTIVE_STREAM,
       status: 'active',
     });
   });
@@ -623,7 +628,9 @@ describe('E2E: вход в идущий поток заявкой', () => {
       .lines()
       .findLast((line) => line.text.includes('Ментор отклонил'));
     expect(declined?.text).toContain('Нет мест в группе');
-    expect(await studentOf(world, GUEST_TG)).toBeUndefined();
+    expect(await studentIn(world, GUEST_TG, ACTIVE_STREAM)).toMatchObject({
+      status: 'declined',
+    });
   });
 });
 
@@ -707,13 +714,13 @@ describe('E2E: возврат выбывшего в идущий поток', ()
       'Студент получит сообщение и продолжит с прежним прогрессом',
     );
     expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
-    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
       status: 'abandoned',
     });
 
     await mentor.press('Нет');
 
-    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
+    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
       status: 'abandoned',
     });
   });
@@ -725,8 +732,8 @@ describe('E2E: возврат выбывшего в идущий поток', ()
 
     await mentor.press('Да');
 
-    expect(await studentOf(world, ANDREY_TG)).toMatchObject({
-      streamId: 'e1e1e1e1-e1e1-e1e1-e1e1-e1e1e1e1e1e1',
+    expect(await studentIn(world, ANDREY_TG, ACTIVE_STREAM)).toMatchObject({
+      streamId: ACTIVE_STREAM,
       status: 'active',
     });
     expect(mentor.last().text).toContain('Андрей');

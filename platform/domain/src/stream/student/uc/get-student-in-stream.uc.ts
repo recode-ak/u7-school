@@ -3,10 +3,9 @@ import * as v from 'valibot';
 import { StudentArDef, StudentView } from '../student.ar';
 
 /**
- * Своя запись пользователя в потоке — для карточки (`canChooseNext`) и экрана
- * «Что дальше?». Запись выбирает `OwnStudentDqs` (самая новая по `enrolledAt`);
- * записи нет — пустой ответ, не ошибка. `allowAll`: спрашивают только про себя,
- * id записи во входе нет.
+ * Своя запись пользователя в потоке. Запись выбирает `OwnStudentDqs` (самая
+ * новая по `enrolledAt`); записи нет — пустой ответ, не ошибка. `allowAll`:
+ * спрашивают только про себя, id записи во входе нет.
  */
 export const GetStudentInStreamUcDef = UseCaseDef.define({
   name: 'getStudentInStream',

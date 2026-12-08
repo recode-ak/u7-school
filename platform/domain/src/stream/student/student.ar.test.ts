@@ -2198,6 +2198,69 @@ describe('StudentAr.endSession', () => {
   );
 });
 
+// Автосмена занятия: начало или возврат занятия в другом потоке человека
+// закрывает это (SessionSwitchDcs). Закрытие — как «Закончить»: closedBy self.
+describe('StudentAr.endSessionOnSwitch', () => {
+  it('живое занятие закрыто самим студентом в at: sessionClosed, ответ — итог как у endSession', () => {
+    const sessions = [openSession(min(2), { lastActionAt: min(20) })];
+    const at = min(37) + 30_000;
+    const reference = restore('active', { studySessions: [...sessions] });
+    const expected = expectOk(reference.endSession(at));
+    const ar = restore('active', { studySessions: [...sessions] });
+
+    const summary = expectOk(ar.endSessionOnSwitch(at));
+
+    expect(summary).toEqual(expected);
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: min(2), endedAt: at, closedBy: 'self' },
+    ]);
+    expect(eventsOf(ar)).toEqual([
+      [
+        'stream.student.sessionClosed',
+        { ...IDS, closedBy: 'self', ...expected },
+      ],
+    ]);
+  });
+
+  it('открытое с истёкшим таймером закрыто по таймеру (endedAt = lastActionAt), без события, ответ undefined', () => {
+    const ar = restore('active', {
+      studySessions: [openSession(T0, { lastActionAt: min(10) })],
+    });
+
+    expect(expectOk(ar.endSessionOnSwitch(min(70)))).toBeUndefined();
+
+    expect(sessionsOf(ar)).toMatchObject([
+      { startedAt: T0, endedAt: min(10), closedBy: 'timeout' },
+    ]);
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('открытого занятия нет — запись не меняется, undefined', () => {
+    const ar = restore('active', {
+      studySessions: [closedSession(T0, min(5), 'self')],
+    });
+
+    expect(expectOk(ar.endSessionOnSwitch(min(30)))).toBeUndefined();
+
+    expect(ar.snapshot()).toEqual(
+      stored('active', { studySessions: [closedSession(T0, min(5), 'self')] }),
+    );
+    expect(ar.pullEvents()).toEqual([]);
+  });
+
+  it('запись закрыта (abandoned) — без изменений, undefined', () => {
+    const sessions = [openSession(T0)];
+    const ar = restore('abandoned', { studySessions: [...sessions] });
+
+    expect(expectOk(ar.endSessionOnSwitch(min(5)))).toBeUndefined();
+
+    expect(ar.snapshot()).toEqual(
+      stored('abandoned', { studySessions: [...sessions] }),
+    );
+    expect(ar.pullEvents()).toEqual([]);
+  });
+});
+
 describe('StudentAr.tickSession', () => {
   it('таймер 60 минут: тишина на 39-й, напоминания на 40-й и 50-й, закрытие timeout на 60-й', () => {
     const ar = restore('active', {

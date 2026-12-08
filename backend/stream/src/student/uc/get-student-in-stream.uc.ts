@@ -14,9 +14,8 @@ import type { StreamDeps, StreamUser } from '../../stream.module';
 type Input = ParsedInputOf<typeof GetStudentInStreamUcDef>;
 
 /**
- * Своя запись вызывающего в потоке: для карточки (`canChooseNext`) и экрана
- * «Что дальше?». Запись выбирает `OwnStudentDqs` — та же, что у команды выбора;
- * записи нет — пустой ответ, не ошибка.
+ * Своя запись вызывающего в потоке. Запись выбирает `OwnStudentDqs` — та же,
+ * что у команды выбора; записи нет — пустой ответ, не ошибка.
  */
 export class GetStudentInStreamUc extends UseCaseFromDef<
   typeof GetStudentInStreamUcDef,

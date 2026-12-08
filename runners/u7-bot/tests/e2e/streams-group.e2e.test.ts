@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { TEST_SCHOOL } from '@u7-scl/assembly';
 import {
-  GetStudentByUserUcDef,
+  GetStudentInStreamUcDef,
   GetStudentProgressUcDef,
   StreamModuleDef,
   StudentEvents,
@@ -538,17 +538,21 @@ describe('группа студентов: вступление и уход (Bot
       { eventId, aggregateId: record.uuid },
     );
 
-  /** Запись человека `tg` по `GetStudentByUser` — живая, иначе с исходом. */
+  /** Запись человека `tg` в потоке `STREAM_ID` (`GetStudentInStream`); записи нет — ошибка теста. */
   const recordOf = async (tg: number) => {
     const actor = await world.app.userByTelegramId(tg);
-    return expectOk(
+    const student = expectOk(
       await world.app.apiApp.dispatch(
         StreamModuleDef,
-        GetStudentByUserUcDef.command({ userId: actor.user.uuid }),
+        GetStudentInStreamUcDef.command({ streamId: STREAM_ID }),
         actor,
         testTrace(),
       ),
-    );
+    ).student;
+    if (student === undefined) {
+      throw new Error(`нет записи ${tg} в потоке ${STREAM_ID}`);
+    }
+    return student;
   };
 
   test('устаревшее событие `student.abandoned` у студента, который учится, — исключения нет', async () => {

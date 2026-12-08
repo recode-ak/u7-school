@@ -1,15 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { GetStreamUcDef, StreamErrors } from '@u7-scl/domain/stream/contract';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { StreamCardScreenDef } from '@u7-scl/ui';
+import { err, ok } from 'dmg-core';
 import {
   CANDIDATE_RECORD,
   CANDIDATE_USER,
   streamId,
+  streamOf,
 } from '../streams-world.test-kit';
 import { StudyStalledNotificationCode } from './study-stalled.ncode';
 
 // Код уведомления студенту «Учёба стоит»: дни — из payload события (на момент
-// прогона Job), чтений нет. Ссылка — карточка потока из payload.
+// прогона Job), название потока — одно чтение `getStream` по потоку из payload
+// (у человека может быть несколько записей, предупреждение называет поток).
+// Отказ чтения — отказ загрузки. Ссылка — карточка потока из payload.
 
 const STREAM = streamId(1);
 
@@ -23,23 +28,37 @@ const payloadOf = (days: number) => ({
 const code = new StudyStalledNotificationCode();
 
 describe('studyStalled — данные', () => {
-  test('данные — дни из payload, чтений нет', async () => {
-    const stub = new ReadStub();
+  test('данные — дни из payload и название потока; чтение одно — getStream по streamId', async () => {
+    const stub = new ReadStub().answer(GetStreamUcDef, ok(streamOf(1)));
 
     const result = await code.load({
       payload: payloadOf(5),
       read: stub.read,
     });
 
-    expect(result).toEqual({ ok: true, value: { days: 5 } });
-    expect(stub.calls).toEqual([]);
+    expect(result).toStrictEqual(ok({ days: 5, streamTitle: 'Поток 1' }));
+    expect(stub.calls).toEqual([
+      { uc: 'getStream', input: { streamId: STREAM } },
+    ]);
+  });
+
+  test('отказ getStream — отказ загрузки, уведомления нет', async () => {
+    const refused = StreamErrors.NOT_FOUND.make({ streamId: STREAM });
+    const stub = new ReadStub().answer(GetStreamUcDef, err(refused));
+
+    const result = await code.load({
+      payload: payloadOf(5),
+      read: stub.read,
+    });
+
+    expect(result).toEqual(err(refused));
   });
 });
 
 describe('studyStalled — ссылка', () => {
   test('карточка потока из payload', () => {
-    expect(code.links({ days: 5 }, payloadOf(5))).toEqual([
-      StreamCardScreenDef.at({ streamId: STREAM }),
-    ]);
+    expect(
+      code.links({ days: 5, streamTitle: 'Поток 1' }, payloadOf(5)),
+    ).toEqual([StreamCardScreenDef.at({ streamId: STREAM })]);
   });
 });

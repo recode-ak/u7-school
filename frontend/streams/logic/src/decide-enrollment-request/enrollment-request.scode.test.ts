@@ -23,7 +23,7 @@ import {
 // с причиной (поле `reason` из домена: пустая отклоняется схемой, пределы 1…500);
 // после решения — назад на список заявок. Гонка двух решающих
 // (`REQUEST_NOT_PENDING`, `NOT_FOUND`) перехвачена — экран перечитан. Отказы
-// правил одобрения (`ALREADY_STUDYING`, `ENROLLMENT_CLOSED`, `NO_STEPS`) не
+// правил одобрения (`ENROLLMENT_CLOSED`, `NO_STEPS`) не
 // перехвачены: человек видит текст правила; проверяем код ошибки, а не текст.
 // Правила и право решать — домен (его тесты).
 
@@ -290,7 +290,6 @@ describe('экран заявки — «Принять»', () => {
   );
 
   test.each([
-    ['STUDENT_ALREADY_STUDYING', StudentErrors.ALREADY_STUDYING.make()],
     ['STUDENT_ENROLLMENT_CLOSED', StudentErrors.ENROLLMENT_CLOSED.make()],
     ['STUDENT_NO_STEPS', StudentErrors.NO_STEPS.make()],
   ] as const)(

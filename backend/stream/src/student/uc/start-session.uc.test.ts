@@ -9,6 +9,7 @@ import {
   MINUTE,
   makeEnv,
   OTHER_STREAM,
+  openSession,
   owner,
   REQ,
   STREAM,
@@ -74,6 +75,62 @@ describe('StartSessionUc', () => {
       'STUDENT_NOT_FOUND',
     );
     expect(error.kind).toBe('not_found');
+  });
+});
+
+const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const OTHER_OPENED = T0 - 20 * MINUTE;
+const seedOther = () => {
+  env.seedStreams(
+    streamOf('active'),
+    streamOf('active', { uuid: OTHER_STREAM }),
+  );
+  env.seedStudents(
+    withStep(),
+    withStep({
+      uuid: OTHER_STUDENT,
+      streamId: OTHER_STREAM,
+      studySessions: [openSession(OTHER_OPENED)],
+    }),
+  );
+};
+
+describe('StartSessionUc — автосмена занятия', () => {
+  it('занятие идёт в другом потоке — закрыто, выход с closedElsewhere, сначала сохранена другая запись', async () => {
+    seedOther();
+
+    expect(expectOk(await run())).toEqual({
+      startedAt: T0,
+      reused: false,
+      closedElsewhere: {
+        streamId: OTHER_STREAM,
+        startedAt: OTHER_OPENED,
+        endedAt: T0,
+        durationMinutes: 20,
+        steps: 0,
+      },
+    });
+
+    expect(env.students.saved.map((s) => s.uuid)).toEqual([
+      OTHER_STUDENT,
+      STUDENT,
+    ]);
+    expect(env.ctx.published.map((e) => e.name)).toEqual([
+      'stream.student.sessionClosed',
+    ]);
+  });
+
+  it('целевая запись не начала поток (enrolled) — STUDENT_STREAM_NOT_STARTED, другое занятие не тронуто', async () => {
+    seedOther();
+    env.seedStudents(studentState('enrolled'));
+
+    expectErr(await run(), 'STUDENT_STREAM_NOT_STARTED');
+
+    expect(env.students.saved).toEqual([]);
+    expect(env.ctx.published).toEqual([]);
+    expect(env.students.restoredOrThrow(OTHER_STUDENT).hasOpenSession()).toBe(
+      true,
+    );
   });
 });
 

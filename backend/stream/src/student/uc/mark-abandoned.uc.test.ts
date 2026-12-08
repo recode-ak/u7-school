@@ -7,6 +7,7 @@ import { MarkAbandonedUc } from './mark-abandoned.uc';
 import {
   makeEnv,
   mentor,
+  OTHER_STREAM,
   otherMentor,
   REQ,
   STREAM,
@@ -93,5 +94,40 @@ describe('MarkAbandonedUc — права', () => {
   it('ментор чужого потока — ACCESS_DENIED, запись не меняется', async () => {
     expectErr(await run('by_mentor', otherMentor), 'ACCESS_DENIED');
     expect(stored().status).toBe('active');
+  });
+});
+
+describe('MarkAbandonedUc — две живые записи одного человека', () => {
+  const SECOND = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+
+  it('снятие записи в потоке B не трогает живую запись A того же человека; событие одно — по B', async () => {
+    env.seedStreams(streamOf('active', { uuid: OTHER_STREAM }));
+    env.seedStudents(withStep({ uuid: SECOND, streamId: OTHER_STREAM }));
+    const before = stored();
+
+    expectOk(
+      await uc().handle(
+        { streamId: OTHER_STREAM, studentId: SECOND, cause: 'by_mentor' },
+        mentor,
+        REQ,
+      ),
+    );
+
+    expect(stored()).toEqual(before);
+    expect(env.students.restoredOrThrow(SECOND).snapshot().status).toBe(
+      'abandoned',
+    );
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.abandoned',
+        {
+          studentId: SECOND,
+          userId: USER,
+          streamId: OTHER_STREAM,
+          who: 'mentor',
+          cause: 'by_mentor',
+        },
+      ],
+    ]);
   });
 });

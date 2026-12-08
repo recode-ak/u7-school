@@ -2,18 +2,21 @@ import { F, UseCaseDef } from 'dmg-core';
 import * as v from 'valibot';
 import { StudentArDef } from '../student.ar';
 import { StudentErrors } from '../student.errors';
+import { StudentEvents } from '../student.events';
 import { StudentPolicy } from '../student.policy';
+import { ClosedElsewhereVo } from '../student.types';
 
 /**
  * «Вернуть занятие», закрытое по таймеру, — в окне возврата от автозакрытия
  * (3 часа): перерыв входит в занятие целиком. Границы окна и выбор отказа —
- * `StudentAr.returnSession`.
+ * `StudentAr.returnSession`. Открытое занятие в другом потоке человека
+ * закрывает с итогом, как «Закончить» (`SessionSwitchDcs`).
  */
 export const ReturnSessionUcDef = UseCaseDef.define({
   name: 'returnSession',
   label: 'Вернуть занятие',
   description:
-    'Снова открывает последнее занятие, закрытое по таймеру, если окно возврата не прошло.',
+    'Снова открывает последнее занятие, закрытое по таймеру, если окно возврата не прошло; открытое занятие в другом потоке человека закрывает с итогом, как «Закончить».',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
@@ -25,6 +28,7 @@ export const ReturnSessionUcDef = UseCaseDef.define({
   }),
   output: v.object({
     idleMinutes: F.int('Минут без действий до автозакрытия занятия'),
+    closedElsewhere: v.optional(ClosedElsewhereVo),
   }),
   errors: [
     StudentErrors.NOT_FOUND,
@@ -33,5 +37,5 @@ export const ReturnSessionUcDef = UseCaseDef.define({
     StudentErrors.RETURN_EXPIRED,
     StudentErrors.SESSION_SUPERSEDED,
   ],
-  emits: [],
+  emits: [StudentEvents.sessionClosed],
 });

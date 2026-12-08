@@ -27,8 +27,9 @@ import {
 import { StudyRecordMarks } from './study-record-marks';
 
 // Код хаба учёбы: запись выбирает правило по порядку — `all` → список;
-// `streamId` из записей → она; есть живая → она; запись одна → она; несколько
-// без живой → список; записей нет → «не записан». Записи — ответ
+// `streamId` из записей → она; живых потоков два и больше → список; живая
+// одна → она; запись одна → она; несколько без живой → список; записей нет →
+// «не записан». Живые считаются по потокам (одна строка на поток). Записи — ответ
 // `listOwnStudents` как есть: порядок и состав — правило домена, экран их не
 // сортирует и не фильтрует, кроме одной строки на поток (первая встреченная —
 // самая новая). Состояние — от домена: `left`, `studying`/`programDone`
@@ -54,6 +55,7 @@ import { StudyRecordMarks } from './study-record-marks';
 //  unfinished  — `streamId` потока 2 при живой записи потока 1 (исход, 2/5);
 //  streamEnded — одна запись потока 1, исход «пройден», поток завершён;
 //  left        — `streamId` потока 2: запись ушла (1/5); запись потока 1 — исход;
+//  twoLive     — две живые записи (потоки 1 и 2), адрес пуст: список;
 //  all         — четыре записи в порядке ответа: учится, пройден, не пройден, ушёл;
 //  empty       — записей нет;
 //  withReviews — как sessionNone, плюс живая кампания человека с ролью subject
@@ -312,6 +314,13 @@ describe('хаб учёбы — примеры и загрузка', () => {
         ),
     },
     {
+      name: 'twoLive',
+      what: 'две живые записи, адрес пуст — список из двух строк, а не первая запись',
+      params: {},
+      world: () =>
+        worldOf({ n: 1, tree: treeAtStep(2) }, { n: 2, tree: treeAtStep(2) }),
+    },
+    {
       name: 'withReviews',
       what: 'живая кампания с ролью subject и адресатами — данные hasReviews: true',
       params: {},
@@ -425,6 +434,67 @@ describe('хаб учёбы — правило выбора записи', () =>
     });
   });
 
+  test('живая «учится» и живая «зачислен» — тоже две живые: список', async () => {
+    const kit = worldOf(
+      { n: 1, tree: treeAtStep(2) },
+      { n: 2, status: 'enrolled', tree: treeAtStep(1) },
+    ).kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({
+      records: [
+        { streamId: S1, state: 'studying' },
+        { streamId: S2, state: 'waiting' },
+      ],
+      hasMany: true,
+    });
+    expect(screen.view().data).not.toHaveProperty('record');
+  });
+
+  test('две живые и streamId одной из них: открыта запись этого потока, списка нет', async () => {
+    const kit = worldOf(
+      { n: 1, tree: treeAtStep(2) },
+      { n: 2, tree: treeAtStep(4) },
+    ).kit();
+
+    const screen = await open(kit, { streamId: S2 });
+
+    expect(screen.view().data).toMatchObject({
+      record: { streamId: S2, state: 'studying' },
+      hasMany: true,
+    });
+    expect(screen.view().data).not.toHaveProperty('records');
+  });
+
+  test('две живые и streamId не из записей человека: список, а не первая живая', async () => {
+    const kit = worldOf(
+      { n: 1, tree: treeAtStep(2) },
+      { n: 2, tree: treeAtStep(4) },
+    ).kit();
+
+    const screen = await open(kit, { streamId: streamId(9) });
+
+    expect(screen.view().status).toBe('ready');
+    expect(screen.view().data).toMatchObject({
+      records: [{ streamId: S1 }, { streamId: S2 }],
+      hasMany: true,
+    });
+    expect(screen.view().data).not.toHaveProperty('record');
+  });
+
+  test('две записи одного потока (старая и новая) двумя живыми не считаются: хаб открывает запись', async () => {
+    const kit = worldOf(
+      { n: 1, uuid: ownRecordId(101), tree: treeAtStep(2) },
+      { n: 1, uuid: ownRecordId(102), tree: treeAtStep(2) },
+    ).kit();
+
+    const screen = await open(kit);
+
+    expect(screen.view().data).toMatchObject({ record: { streamId: S1 } });
+    expect(screen.view().data).not.toHaveProperty('records');
+  });
+
   test('all: true при живой записи — список, а не запись', async () => {
     const kit = worldOf(
       { n: 1, tree: treeAtStep(2) },
@@ -523,6 +593,32 @@ describe('хаб учёбы — правило выбора записи', () =>
       hasReviews: false,
     });
   });
+});
+
+describe('хаб учёбы — занятие: закрытое в другом потоке', () => {
+  test.each([
+    ['startSession', {}],
+    ['resumeSession', SESSION_OPEN],
+    ['returnSession', SESSION_TIMED_OUT],
+  ] satisfies readonly [string, WorldSession][])(
+    '«%s» с closedElsewhere в ответе: адрес шага несёт closedStreamId закрытого потока',
+    async (action, session) => {
+      const kit = worldOf({ n: 1, tree: treeAtStep(4), session })
+        .withClosedElsewhere(S2)
+        .kit();
+      const screen = await open(kit);
+
+      const outcome = await screen.act({ action, revision: 1, trace });
+
+      expect(outcome).toEqual(
+        movedTo('studyStep', {
+          streamId: S1,
+          ...STEP_4,
+          closedStreamId: S2,
+        }),
+      );
+    },
+  );
 });
 
 describe('хаб учёбы — одна строка на поток', () => {
@@ -1443,7 +1539,7 @@ describe('хаб учёбы — граничные случаи и чтения'
     });
   });
 
-  test('запись: читаются список и прогресс выбранной записи — и только они; getActiveStudent и getStream не вызваны', async () => {
+  test('запись: читаются список и прогресс выбранной записи — и только они; getStream не вызван', async () => {
     const kit = worldOf(
       { n: 1, tree: treeAtStep(2) },
       { n: 2, status: 'abandoned', tree: treeAtStep(2) },
@@ -1466,7 +1562,6 @@ describe('хаб учёбы — граничные случаи и чтения'
 
     expect(callsOf(kit, 'listOwnStudents')).toHaveLength(1);
     expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
-    expect(callsOf(kit, 'getActiveStudent')).toEqual([]);
   });
 });
 

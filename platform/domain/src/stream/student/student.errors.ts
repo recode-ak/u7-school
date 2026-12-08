@@ -49,10 +49,11 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
       lockedUntil: F.timestamp('окончания блокировки записи'),
     }),
   },
-  ALREADY_STUDYING: {
+  STUDYING_THIS_STREAM: {
     kind: 'conflict',
-    label: 'Ты уже учишься в другом потоке',
-    description: 'У пользователя уже есть живая запись студента.',
+    label: 'Ты уже учишься в этом потоке',
+    description:
+      'У пользователя уже есть живая запись — зачислен или учится — в этом потоке: вторую запись в тот же поток не заводят.',
   },
   MENTOR_CANNOT_ENROLL: {
     kind: 'conflict',

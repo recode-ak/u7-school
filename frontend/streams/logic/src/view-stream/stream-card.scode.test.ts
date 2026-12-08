@@ -31,7 +31,8 @@ import {
 } from '../streams-world.test-kit';
 
 // Код карточки потока: данные собираются из шести чтений, права и признаки
-// набора — только из ответа `getStream` и `getActiveStudent` (DOM-18), модуль,
+// набора — только из ответа `getStream` и записи зрителя в этом потоке
+// (`getStudentInStream`, DOM-18), модуль,
 // ментор и отзывы — необязательные строки. «Записаться» — переход на экран
 // записи, «Покинуть учёбу» — команда с подтверждением за своей живой записью
 // в этом потоке. Транзит рантайма (переход, выход, подтверждение) проверен
@@ -119,12 +120,17 @@ describe('карточка потока — данные', () => {
     expect(callsOf(kit, 'listScopeFacts').map((call) => call.input)).toEqual([
       { scopeId: STREAM },
     ]);
-    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
-      { userId: VIEWER },
-    ]);
     expect(
       callsOf(kit, 'getStudentInStream').map((call) => call.input),
     ).toEqual([{ streamId: STREAM }]);
+    expect([...new Set(kit.ucs.names())].sort()).toEqual([
+      'getModule',
+      'getStream',
+      'getStreamMembers',
+      'getStudentInStream',
+      'getUsersByIds',
+      'listScopeFacts',
+    ]);
   });
 
   test('подпись статуса — по статусу потока: идёт, завершён, в архиве', async () => {
@@ -248,30 +254,59 @@ describe('карточка потока — действия по ролям', (
       kind: 'available',
     });
     expect(screen.view().data).toMatchObject({
-      activeStreamId: STREAM,
       activeStudentId: STUDENT_RECORD,
     });
   });
 
-  test('студент другого потока: «Записаться» скрыта — уже учится', async () => {
+  test('живая запись только в другом потоке: «Записаться» видна и доступна, «Покинуть учёбу» скрыта, записи этого потока в данных нет', async () => {
     const kit = world().withStream(streamOf(2)).withActive(VIEWER, OTHER).kit();
 
     const screen = await open(kit);
 
-    expect(actionNames(screen)).not.toContain('enroll');
+    expect(actionNames(screen)).toContain('enroll');
+    expect(actionOf(screen, 'enroll')?.availability).toEqual({
+      kind: 'available',
+    });
     expect(actionNames(screen)).not.toContain('drop');
     expect('activeStudentId' in (screen.view().data as object)).toBe(false);
   });
 
-  test('ответ без потока (поле stream пусто, запись есть) — «Записаться» скрыта по потоку записи', async () => {
-    const kit = world().withActive(VIEWER, OTHER).kit();
+  test('две живые записи (этот поток и другой): запись берётся из этого потока — «Покинуть учёбу» доступна, «Записаться» скрыта', async () => {
+    const kit = world()
+      .withStream(streamOf(2))
+      .withActive(VIEWER, OTHER)
+      .withRecord(STREAM, 'active')
+      .withGroupInvite(INVITE)
+      .kit();
 
     const screen = await open(kit);
 
-    expect(screen.view().data).toMatchObject({ activeStreamId: OTHER });
-    expect(actionNames(screen)).not.toContain('drop');
+    expect(screen.view().data).toMatchObject({
+      activeStudentId: STUDENT_RECORD,
+      groupInviteUrl: INVITE,
+    });
     expect(actionNames(screen)).not.toContain('enroll');
+    expect(actionOf(screen, 'drop')?.availability).toEqual({
+      kind: 'available',
+    });
   });
+
+  test.each(['abandoned', 'advanced', 'requested'] as const)(
+    'запись этого потока без живой (%s) при живой записи в другом: «Записаться» видна, записи в данных нет',
+    async (status) => {
+      const kit = world()
+        .withStream(streamOf(2))
+        .withActive(VIEWER, OTHER)
+        .withRecord(STREAM, status)
+        .kit();
+
+      const screen = await open(kit);
+
+      expect('activeStudentId' in (screen.view().data as object)).toBe(false);
+      expect(actionNames(screen)).toContain('enroll');
+      expect(actionNames(screen)).not.toContain('drop');
+    },
+  );
 
   test('поток идёт: «Записаться» видна (вход заявкой) — по acceptsEntry, а не по isEnrolling', async () => {
     const kit = new StreamsWorld()

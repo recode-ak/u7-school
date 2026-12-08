@@ -5,7 +5,6 @@ import {
   ArchiveStreamUcDef,
   CompleteStreamUcDef,
   DropStudentUcDef,
-  GetActiveStudentUcDef,
   GetGroupInviteUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
@@ -66,9 +65,9 @@ const CARD = {
 /**
  * Карточка потока: описание, ментор, старт, студенты, отзывы и действия по
  * правам. Признаки и статус — из ответа `GetStreamUcDef`, живая запись — из
- * `GetActiveStudentUcDef`; экран их не пересчитывает (D-72). Запись и отзывы —
- * переходы, «Покинуть учёбу» — команда `dropStudent` с подтверждением; отказ
- * команды возвращает на карточку и перечитывает её.
+ * `GetStudentInStreamUcDef` (запись этого потока); экран их не пересчитывает
+ * (D-72). Запись и отзывы — переходы, «Покинуть учёбу» — команда `dropStudent`
+ * с подтверждением; отказ команды возвращает на карточку и перечитывает её.
  *
  * @see ./stream-card.scode.test.ts
  */
@@ -87,7 +86,6 @@ export const StreamCardScreenDef = ScreenDef.define({
     GetUsersByIdsUcDef,
     GetModuleUcDef,
     ListScopeFactsUcDef,
-    GetActiveStudentUcDef,
     GetStreamEnrollmentKeyUcDef,
     GetStudentInStreamUcDef,
     GetGroupInviteUcDef,
@@ -212,7 +210,7 @@ export const StreamCardScreenDef = ScreenDef.define({
     viewer: {
       label: 'Зритель',
       description:
-        'Права нет, живой записи нет: записаться можно, менторских действий нет.',
+        'Права нет, живой записи в этом потоке нет: записаться можно, менторских действий нет — в том числе когда человек учится в другом потоке.',
       params: { streamId: OTHER_STREAM },
       data: {
         ...CARD,
@@ -230,7 +228,6 @@ export const StreamCardScreenDef = ScreenDef.define({
         ...CARD,
         statusLabel: '🟡 Набор открыт',
         isEnrolling: true,
-        activeStreamId: STREAM,
         activeStudentId: STUDENT_RECORD,
         groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
       },
@@ -250,13 +247,12 @@ export const StreamCardScreenDef = ScreenDef.define({
     otherStream: {
       label: 'Студент другого потока',
       description:
-        'Живая запись в другом потоке — «Записаться» отключена с причиной.',
+        'Живая запись в другом потоке на карточку не влияет: «Записаться» видна, как у зрителя.',
       params: { streamId: STREAM },
       data: {
         ...CARD,
         statusLabel: '🟡 Набор открыт',
         isEnrolling: true,
-        activeStreamId: OTHER_STREAM,
       },
     },
     mentor: {

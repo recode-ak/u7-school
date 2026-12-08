@@ -23,11 +23,9 @@ const STUDENT_UC = [
   'dropStudent',
   'markAbandoned',
   'reinstateStudent',
-  'getStudentByUser',
   'getStudentProgress',
   'getStudentHistory',
   'getStudentInactivity',
-  'getActiveStudent',
   'acceptGroupLeave',
   'listGroupExclusions',
   'setNextPreference',
@@ -202,6 +200,8 @@ describe('StreamModuleDef — состав', () => {
       'GroupAdmissionDcs',
       'GroupOutsidersDqs',
       'AlumniReviewDqs',
+      'SessionSwitchDcs',
+      'SchoolStudentDqs',
     ]) {
       expect(name in contract).toBe(false);
     }

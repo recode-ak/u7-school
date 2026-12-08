@@ -11,6 +11,8 @@ import {
   admin,
   makeEnv,
   mentor,
+  OTHER_ID,
+  OTHER_STREAM,
   owner,
   REQ,
   STEP_1,
@@ -152,6 +154,35 @@ describe('GetStreamLessonStepsUc', () => {
 
     env.seedStudents(approved, declined);
     expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
+  });
+
+  it('две живые записи (этот поток и другой) — шаги этого потока отдаются, в любом порядке записей', async () => {
+    const here = studentState('active');
+    const elsewhere = studentState('active', {
+      uuid: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      streamId: OTHER_STREAM,
+    });
+
+    for (const rows of [
+      [here, elsewhere],
+      [elsewhere, here],
+    ]) {
+      env.seedStudents(...rows);
+      expect(expectOk(await ask([LESSON]))[LESSON]).toHaveLength(2);
+    }
+  });
+
+  it('живая запись только в другом потоке — ACCESS_DENIED, курс не спрашивается', async () => {
+    env.seedStudents(
+      studentState('active', {
+        uuid: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+        userId: OTHER_ID,
+        streamId: OTHER_STREAM,
+      }),
+    );
+
+    expectErr(await ask([LESSON], stranger), 'ACCESS_DENIED');
+    expect(env.course.received).toEqual([]);
   });
 
   it('потока нет — STREAM_NOT_FOUND', async () => {

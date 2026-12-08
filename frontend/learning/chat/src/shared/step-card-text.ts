@@ -19,12 +19,14 @@ const SESSION_ROOT = '🎓 Занятие';
  * или «📎 имя файла». Студенту абзацем после крошек — статус шага и полоса
  * урока; у ментора и гостя их нет. Шаг программы — только материал; шаг
  * занятия — свой корень крошек «🎓 Занятие» и строка «занятие не начато»
- * (пока занятия нет). Тело обрезается по лимиту канала с пометкой (CH-01).
+ * (пока занятия нет). Над карточкой может стоять строка о занятии, закрытом в
+ * другом потоке. Тело обрезается по лимиту канала с пометкой (CH-01).
  */
 export class StepCardText {
   private constructor(
     private readonly step: Card,
     private readonly inSession: boolean,
+    private readonly closedTitle?: string,
   ) {}
 
   /** Шаг программы — чтение материала, о занятии ни слова. */
@@ -32,19 +34,28 @@ export class StepCardText {
     return new StepCardText(step, false);
   }
 
-  /** Шаг занятия — прохождение: корень «🎓 Занятие», состояние занятия. */
-  static session(step: Card): StepCardText {
-    return new StepCardText(step, true);
+  /**
+   * Шаг занятия — прохождение: корень «🎓 Занятие», состояние занятия.
+   * `closedTitle` — название потока, где занятие закрыто началом или возвратом этого занятия: строка над карточкой.
+   */
+  static session(step: Card, closedTitle?: string): StepCardText {
+    return new StepCardText(step, true, closedTitle);
   }
 
   /** Строит текст карточки. */
   build(): ReturnType<TextBuilder['build']> {
     const step = this.step;
+    const head = new TextBuilder();
+    if (this.closedTitle !== undefined) {
+      head
+        .text(`⏹ Занятие в потоке «${this.closedTitle}» завершено.`)
+        .paragraph();
+    }
     const text = ProgramCrumbs.of(
       { level: 'step', title: step.title, position: step.place.position },
       step.crumbs,
       this.inSession ? SESSION_ROOT : undefined,
-    ).write(new TextBuilder());
+    ).write(head);
     if (step.status !== undefined) {
       text
         .paragraph()

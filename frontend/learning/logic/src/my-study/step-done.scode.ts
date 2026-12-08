@@ -42,8 +42,12 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
     },
     begin: {
       command: StepDoneScreenCode.sessionInput,
-      done: ({ params, data }) =>
-        StepDoneScreenCode.toNext(params.streamId, data),
+      done: ({ params, data }, result) =>
+        StepDoneScreenCode.toNext(
+          params.streamId,
+          data,
+          result.closedElsewhere?.streamId,
+        ),
     },
     end: {
       command: StepDoneScreenCode.sessionInput,
@@ -173,7 +177,6 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
     }
   }
 
-  /** Переход «Следующий урок» и «Начать занятие»: текущий шаг — он же `next`. */
   /** Вход действий занятия: запись студента из данных итога, поток из адреса. */
   private static sessionInput({
     params,
@@ -192,7 +195,12 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
     };
   }
 
-  private static toNext(streamId: string, data: DoneData) {
+  /** Переход «Следующий урок» и «Начать занятие»: текущий шаг — он же `next`. */
+  private static toNext(
+    streamId: string,
+    data: DoneData,
+    closedStreamId?: string,
+  ) {
     const next = CardGuard.required(
       data.done?.next,
       'stepDone',
@@ -203,6 +211,7 @@ export class StepDoneScreenCode extends ScreenCode<Done, LearningSubject> {
       projectId: next.projectId,
       lessonId: next.lessonId,
       stepId: next.stepId,
+      ...(closedStreamId === undefined ? {} : { closedStreamId }),
     });
   }
 }

@@ -40,7 +40,7 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   name: 'enrollStudent',
   label: 'Записаться на поток',
   description:
-    'Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока, не проходил его и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
+    'Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока, не проходил его, не ждёт решения по заявке и не учится в этом потоке, блокировку после неверных слов, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
@@ -48,8 +48,8 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   policy: allowAll,
   // Закрытому потоку слово не важно — это правило первое; ментору не важно
   // ни слово, ни остальное — второе. Затем окончательные факты о записях
-  // этого потока (выбывал, прошёл, ждёт заявка) — раньше временной блокировки.
-  // Дальше: попытки, живая запись, допуск, шаги; слово сверяется в
+  // этого потока (выбывал, прошёл, ждёт заявка, уже учится) — раньше временной блокировки.
+  // Дальше: попытки, допуск, шаги; слово сверяется в
   // `execute` последним, отказ правила попытку не тратит.
   rules: [
     StudentRules.rules.streamOpen,
@@ -57,8 +57,8 @@ export const EnrollStudentUcDef = UseCaseDef.define({
     StudentRules.rules.notLeftThisStream,
     StudentRules.rules.notFinishedThisStream,
     StudentRules.rules.noPendingRequest,
+    StudentRules.rules.notStudyingThisStream,
     StudentRules.rules.attemptsAvailable,
-    StudentRules.rules.notStudyingElsewhere,
     StudentRules.rules.prerequisitePassed,
     StudentRules.rules.streamHasSteps,
   ],
@@ -85,8 +85,8 @@ export const EnrollStudentUcDef = UseCaseDef.define({
     StudentErrors.LEFT_THIS_STREAM,
     StudentErrors.FINISHED_THIS_STREAM,
     StudentErrors.REQUEST_PENDING,
+    StudentErrors.STUDYING_THIS_STREAM,
     StudentErrors.TOO_MANY_ATTEMPTS,
-    StudentErrors.ALREADY_STUDYING,
     StudentErrors.MENTOR_CANNOT_ENROLL,
     StudentErrors.PREREQUISITE_NOT_PASSED,
     StudentErrors.NO_STEPS,

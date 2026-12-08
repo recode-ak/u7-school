@@ -26,7 +26,6 @@ const open = {
   isEnrolling: true,
   acceptsEntry: true,
   entryByRequest: false,
-  hasLiveEnrollment: false,
   enrolledHere: false,
   canApply: true,
   attemptsLeft: 3,
@@ -96,7 +95,6 @@ describe('запись на поток — текст беседы', () => {
   test('уже записан в этот поток: «Ты уже записан», запроса слова и предела нет', () => {
     const lines = linesOf({
       ...open,
-      hasLiveEnrollment: true,
       enrolledHere: true,
     });
 
@@ -111,7 +109,6 @@ describe('запись на поток — текст беседы', () => {
       'вход закрыт (завершён, архив)',
       { isEnrolling: false, acceptsEntry: false },
     ],
-    ['живая запись в другом потоке', { hasLiveEnrollment: true }],
   ])('%s — слово не запрашивается и о попытках ничего нет', (_, patch) => {
     const lines = linesOf({ ...open, ...patch });
 
@@ -195,7 +192,6 @@ describe('запись на поток — причина «записаться
   test.each([
     ['выбыл', { ownCategory: 'abandoned', canApply: false }],
     ['завершил', { ownCategory: 'completed', canApply: false }],
-    ['живая запись в другом потоке', { hasLiveEnrollment: true }],
     ['набор закрыт', { isEnrolling: false, acceptsEntry: false }],
   ])('%s — blockReason печатается отдельной строкой как есть', (_, patch) => {
     const blockReason = 'Причина из кода экрана';
@@ -206,7 +202,7 @@ describe('запись на поток — причина «записаться
   });
 
   test.each([
-    ['записан в этом потоке', { hasLiveEnrollment: true, enrolledHere: true }],
+    ['записан в этом потоке', { enrolledHere: true }],
     [
       'заявка отклонена',
       { ownCategory: 'declined', declineReason: 'Мест нет' },

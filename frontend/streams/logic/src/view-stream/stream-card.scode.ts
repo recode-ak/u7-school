@@ -1,7 +1,6 @@
 import { GetModuleUcDef } from '@u7-scl/domain/course/contract';
 import { ListScopeFactsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
-  GetActiveStudentUcDef,
   GetGroupInviteUcDef,
   GetStreamEnrollmentKeyUcDef,
   GetStreamMembersUcDef,
@@ -47,11 +46,12 @@ const stay = ({
 
 /**
  * Код карточки потока: права, признаки и статус — из ответа `GetStreamUcDef`,
- * живая запись — `GetActiveStudentUcDef`; экран их не пересчитывает (D-72).
+ * живая запись зрителя — из `GetStudentInStreamUcDef` (запись этого потока);
+ * экран их не пересчитывает (D-72).
  * Отказ `GetStreamUcDef` закрывает экран, отказ декоративных чтений — нет.
  * Недоступное человеку скрыто; правка потока — отдельный экран `streamEdit`.
- * Заявки читаются только при `canDecideRequests`: их число — на кнопке «📨 Заявки»,
- * отказ чтения прячет только её.
+ * Заявки читаются только при `canDecideRequests`: их число — на кнопке
+ * «📨 Заявки», отказ чтения прячет только её.
  *
  * @see ./stream-card.scode.test.ts
  */
@@ -131,7 +131,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       Visible.when(
         !data.canManage &&
           data.acceptsEntry &&
-          data.activeStreamId === undefined,
+          data.activeStudentId === undefined,
       ),
     drop: ({ data }) => Visible.when(data.activeStudentId !== undefined),
     activate: ({ data }) =>
@@ -153,8 +153,8 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   }: LoadContext<Card, StreamsSubject>): Promise<
     Result<DataOf<Card>, DomainError>
   > {
-    const subject = context.subject;
-    if (subject === undefined) throw new Error('streamCard без субъекта');
+    if (context.subject === undefined)
+      throw new Error('streamCard без субъекта');
 
     const stream = await read(GetStreamUcDef, { streamId: params.streamId });
     if (!stream.ok) return stream;
@@ -168,7 +168,6 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     });
     const module = await read(GetModuleUcDef, { moduleId: value.moduleId });
     const facts = await read(ListScopeFactsUcDef, { scopeId: params.streamId });
-    const active = await read(GetActiveStudentUcDef, { userId: subject.uuid });
     const own = await read(GetStudentInStreamUcDef, {
       streamId: params.streamId,
     });
@@ -180,13 +179,10 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     const enrollmentKey = key?.ok ? key.value.enrollmentKey : undefined;
 
     const mentorName = mentor.ok ? mentor.value[0]?.name : undefined;
-    const activeStreamId = active.ok
-      ? active.value.student?.streamId
-      : undefined;
-    // Уход доступен только за своей записью: её id едет в данные, если она в этом потоке.
+    // Уход доступен только за своей живой записью этого потока: её id едет в данные.
     const activeStudentId =
-      active.ok && active.value.student?.streamId === params.streamId
-        ? active.value.student.uuid
+      own.ok && own.value.student?.inProgress
+        ? own.value.student.uuid
         : undefined;
 
     // «Войти в группу» — только своей живой записи этого потока; ссылку отдаёт домен при основании.
@@ -240,7 +236,6 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       canComplete: value.canComplete,
       canArchive: value.canArchive,
       canChooseNext,
-      ...(activeStreamId === undefined ? {} : { activeStreamId }),
       ...(activeStudentId === undefined ? {} : { activeStudentId }),
       ...(groupInviteUrl === undefined ? {} : { groupInviteUrl }),
       ...(requestsCount === undefined ? {} : { requestsCount }),

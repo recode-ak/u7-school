@@ -11,6 +11,7 @@ import {
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import { StreamTitle } from '../../streams/shared/inactivity-data';
 import { ProgramStepData } from '../shared/program-data';
 import {
   LESSON_CRUMB,
@@ -35,22 +36,31 @@ const CONTRACT_BODY = {
 } as const;
 
 /**
- * Шаг занятия — прохождение: та же карточка шага, что у программы
- * (`ProgramStepData`), но кнопки — только занятия: «✅ Выполнено» и
- * «⏹ Завершить занятие», без занятия — «▶️ Начать занятие». Читать программу и
- * листать шаги — `programStep`; сюда ведут хаб и «шаг завершён».
+ * Шаг занятия — прохождение: карточка шага, как у программы
+ * (`ProgramStepData`), плюс необязательная строка о занятии, закрытом в другом
+ * потоке, но кнопки — только занятия: «✅ Выполнено» и «⏹ Завершить занятие»,
+ * без занятия — «▶️ Начать занятие». Читать программу и листать шаги —
+ * `programStep`; сюда ведут хаб и «шаг завершён».
  */
 export const StudyStepScreenDef = ScreenDef.define({
   name: 'studyStep',
   label: 'Шаг занятия',
   description:
-    'Шаг в занятии: крошки до урока, место шага, статус, полоса урока и тело — как у шага программы, но действия — только прохождения. Данные — те же, что у `programStep`: `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef`, запись — `GetStudentInStreamUcDef`. Текущий шаг живой записи: занятие идёт — «Выполнено» (`completeStep`, переход по уровню завершения) и «Завершить занятие»; занятия нет — «Начать занятие», шаг остаётся. Не текущий шаг (устаревшая кнопка, повтор отметки) — «К текущему шагу» в занятии; текущего нет (программа пройдена, запись закрыта) или шага нет — «Моя учёба». Ментор и гость сюда не ходят: им данных прохождения нет.',
+    'Шаг в занятии: крошки до урока, место шага, статус, полоса урока и тело — как у шага программы, но действия — только прохождения. Данные — как у `programStep` плюс необязательная строка о занятии, закрытом в другом потоке: `contentSnapshot` из `GetStreamUcDef`, прогресс — `GetStudentProgressUcDef`, тело — `GetStreamStepUcDef`, запись — `GetStudentInStreamUcDef`. Если начало или возврат занятия закрыли занятие в другом потоке, адрес несёт этот поток (`closedStreamId`), его название читается из `getStream`, и над карточкой стоит строка «⏹ Занятие в потоке «…» завершено.»; при отказе чтения строки нет; на следующие шаги параметр не переходит. Текущий шаг живой записи: занятие идёт — «Выполнено» (`completeStep`, переход по уровню завершения) и «Завершить занятие»; занятия нет — «Начать занятие», шаг остаётся. Не текущий шаг (устаревшая кнопка, повтор отметки) — «К текущему шагу» в занятии; текущего нет (программа пройдена, запись закрыта) или шага нет — «Моя учёба». Ментор и гость сюда не ходят: им данных прохождения нет.',
   hint: 'Шаг в занятии: прочитать и отметить выполненным',
   params: v.strictObject({
     streamId: F.uuid('потока'),
     projectId: F.uuid('проекта'),
     lessonId: F.uuid('урока'),
     stepId: F.uuid('шага'),
+    closedStreamId: v.optional(
+      v.pipe(
+        F.uuid('закрытого потока'),
+        v.description(
+          'Поток, где занятие закрыто началом или возвратом этого занятия; только для строки об этом',
+        ),
+      ),
+    ),
   }),
   reads: [
     GetStreamUcDef,
@@ -58,7 +68,17 @@ export const StudyStepScreenDef = ScreenDef.define({
     GetStudentProgressUcDef,
     GetStreamStepUcDef,
   ],
-  data: ProgramStepData,
+  data: v.object({
+    ...ProgramStepData.entries,
+    closedElsewhere: v.optional(
+      v.pipe(
+        v.object({ streamTitle: StreamTitle }),
+        v.description(
+          'Занятие в другом потоке закрыто началом или возвратом этого занятия: название того потока для строки «Занятие в потоке … завершено»',
+        ),
+      ),
+    ),
+  }),
   actions: {
     complete: {
       label: '✅ Выполнено',
@@ -199,6 +219,30 @@ export const StudyStepScreenDef = ScreenDef.define({
           status: 'completed',
           lessonProgress: { completed: 2, total: 2 },
         },
+      },
+    },
+    afterSwitch: {
+      label: 'После автосмены занятия',
+      description:
+        'Начало занятия закрыло занятие в другом потоке: над карточкой строка «Занятие в потоке … завершено».',
+      params: {
+        streamId: PROGRAM_STREAM,
+        projectId: PROJECT_INTRO,
+        lessonId: LESSON_MODULES,
+        stepId: STEP_CONTRACT,
+        closedStreamId: '00000000-0000-4000-8000-0000000b0002',
+      },
+      data: {
+        step: {
+          crumbs: [PROJECT_CRUMB, LESSON_CRUMB],
+          title: 'Контракт модуля',
+          place: STEP_PLACE_LAST,
+          body: CONTRACT_BODY,
+          status: 'current',
+          lessonProgress: { completed: 1, total: 2 },
+          completion: { studentId: STUDENT_RECORD, sessionOpen: true },
+        },
+        closedElsewhere: { streamTitle: 'Основы JavaScript — лето' },
       },
     },
     missing: {

@@ -4,7 +4,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/acceptGroupLeave`
 
-Принимает уход из группы студентов школы: у живой записи студента публикует событие leftGroup, выбывшему и не студенту — ничего.
+Принимает уход из группы студентов школы: у каждой живой записи в потоках школы публикует событие leftGroup, выбывшему и не студенту — ничего.
 
 Код: `platform/domain/src/stream/student/uc/accept-group-leave.uc.ts`, `backend/stream/src/student/uc/accept-group-leave.uc.ts`
 

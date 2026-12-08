@@ -109,7 +109,9 @@ describe('уведомления о бездействии и об уходе (B
     expect(student.lines()).toHaveLength(1);
     const notice = student.last();
     expect(notice.text).toContain(STALLED);
-    expect(notice.text).toContain('Ты не занимаешься уже 5 дней');
+    expect(notice.text).toContain(
+      `Ты не занимаешься в потоке «${STREAM_TITLE}» уже 5 дней`,
+    );
     expect(labelsOf(notice)).toEqual([CARD_LINK]);
     expect(allLabels(student.lines())).not.toContain(DROP_BUTTON);
     expect(mentor.lines()).toEqual([]);
@@ -149,7 +151,10 @@ describe('уведомления о бездействии и об уходе (B
     // Первое предупреждение 5-го дня и повтор 7-го — два сообщения, не четыре.
     expect(student.lines()).toHaveLength(2);
     expect(
-      withText(student.lines(), 'Ты не занимаешься уже 7 дней'),
+      withText(
+        student.lines(),
+        `Ты не занимаешься в потоке «${STREAM_TITLE}» уже 7 дней`,
+      ),
     ).toHaveLength(1);
     expect(allLabels(student.lines())).not.toContain(DROP_BUTTON);
   });

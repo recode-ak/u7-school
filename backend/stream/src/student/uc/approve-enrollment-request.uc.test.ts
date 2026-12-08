@@ -27,11 +27,11 @@ import {
 
 // Одобрение заявки в идущий поток (ФР-1, критерий 2). Заявка — запись
 // `requested`; решает только ментор потока (`canDecideRequest`). Правила
-// `notStudyingElsewhere` и `streamHasSteps` — те же, что при записи; допуск
+// `streamOpen` и `streamHasSteps` — те же, что при записи; живая запись в
+// другом потоке одобрению не мешает (несколько курсов одновременно); допуск
 // к модулю при одобрении не перепроверяется. Первый шаг берётся из снимка
 // потока в момент одобрения: синхронизация контента могла убрать шаг,
-// записанный в заявку. Свою запись правило «живой записи» не считает —
-// повторное «Принять» даёт REQUEST_NOT_PENDING, а не ALREADY_STUDYING.
+// записанный в заявку. Повторное «Принять» даёт REQUEST_NOT_PENDING.
 
 const STALE_STEP = '99999999-9999-4999-8999-999999999999';
 const OTHER_RECORD = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
@@ -121,20 +121,21 @@ describe('ApproveEnrollmentRequestUc — отказы', () => {
     untouched();
   });
 
-  it('живая запись владельца в другом потоке — STUDENT_ALREADY_STUDYING, заявка остаётся, ничего не записано', async () => {
+  it('живая запись владельца в другом потоке одобрению не мешает: заявка active, событие requestApproved', async () => {
     env.seedStudents(
       studentState('requested', { currentStepId: STALE_STEP }),
       studentState('active', { uuid: OTHER_RECORD, streamId: OTHER_STREAM }),
     );
 
-    const error = expectErr(await approve(), 'STUDENT_ALREADY_STUDYING');
+    expect(expectOk(await approve())).toEqual({});
 
-    expect(error.kind).toBe('conflict');
-    expect(stored().status).toBe('requested');
-    untouched();
+    expect(stored().status).toBe('active');
+    expect(env.ctx.published.map((e) => e.name)).toEqual([
+      'stream.student.requestApproved',
+    ]);
   });
 
-  it('повторное «Принять» — STUDENT_REQUEST_NOT_PENDING (не ALREADY_STUDYING), запись прежняя', async () => {
+  it('повторное «Принять» — STUDENT_REQUEST_NOT_PENDING, запись прежняя', async () => {
     expectOk(await approve());
     const afterFirst = stored();
     const published = env.ctx.published.length;

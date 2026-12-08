@@ -24,8 +24,8 @@ import {
 } from '../streams-world.test-kit';
 
 // Код экрана записи на поток: данные — из `getStream`, `getStudentInStream`
-// (запись человека в этом потоке), `getActiveStudent` (только живая запись в
-// другом потоке) и `getEnrollmentAttempts`, правила записи и счёт попыток экран
+// (запись человека в этом потоке) и `getEnrollmentAttempts`; живая запись в
+// другом потоке на экран не влияет, правила записи и счёт попыток экран
 // не пересчитывает (D-72). Поток идёт — вход заявкой (`acceptsEntry`, нет
 // `isEnrolling`): слово спрашивается как в наборе, исход `requested` ведёт на
 // «Заявка отправлена». Недоступность — текст отказа правила домена. Слово набирают сообщением (поле `enterKey`), без слова — `join`.
@@ -91,7 +91,6 @@ describe('запись на поток — данные', () => {
       entryByRequest: false,
       mentor: { name: MENTOR_NAME },
       communityUrl: COMMUNITY_URL,
-      hasLiveEnrollment: false,
       enrolledHere: false,
       canApply: true,
       attemptsLeft: ENROLLMENT_ATTEMPTS_LIMIT,
@@ -105,7 +104,7 @@ describe('запись на поток — данные', () => {
     ).toEqual([{ streamId: STREAM }]);
   });
 
-  test('чтения состояния: запись потока — getStudentInStream по потоку; getActiveStudent — один раз, только про зрителя (hasLiveEnrollment), без расширения', async () => {
+  test('чтения состояния: запись потока — getStudentInStream по потоку; других чтений записи зрителя нет', async () => {
     const kit = plain().kit();
 
     await open(kit);
@@ -113,8 +112,11 @@ describe('запись на поток — данные', () => {
     expect(
       callsOf(kit, 'getStudentInStream').map((call) => call.input),
     ).toEqual([{ streamId: STREAM }]);
-    expect(callsOf(kit, 'getActiveStudent').map((call) => call.input)).toEqual([
-      { userId: VIEWER },
+    expect([...new Set(kit.ucs.names())].sort()).toEqual([
+      'getEnrollmentAttempts',
+      'getStream',
+      'getStudentInStream',
+      'getUsersByIds',
     ]);
   });
 
@@ -132,7 +134,6 @@ describe('запись на поток — данные', () => {
       entryByRequest: false,
       mentor: { name: MENTOR_NAME },
       communityUrl: COMMUNITY_URL,
-      hasLiveEnrollment: false,
       enrolledHere: false,
       canApply: true,
       attemptsLeft,
@@ -156,7 +157,6 @@ describe('запись на поток — данные', () => {
       entryByRequest: false,
       mentor: { name: MENTOR_NAME },
       communityUrl: COMMUNITY_URL,
-      hasLiveEnrollment: false,
       enrolledHere: false,
       canApply: true,
       attemptsLeft: 0,
@@ -195,20 +195,6 @@ describe('запись на поток — данные', () => {
       });
     },
   );
-
-  test('живая запись в другом потоке — hasLiveEnrollment true, enrolledHere false, записи этого потока в данных нет', async () => {
-    const world = plain()
-      .withStream(streamOf(2))
-      .withActive(VIEWER, streamId(2));
-
-    const screen = await open(world.kit());
-
-    expect(screen.view().data).toMatchObject({
-      hasLiveEnrollment: true,
-      enrolledHere: false,
-    });
-    expect('ownCategory' in (screen.view().data as object)).toBe(false);
-  });
 
   test.each([
     ['requested', 'requested'],
@@ -263,16 +249,6 @@ describe('запись на поток — данные', () => {
       },
     );
 
-    test('живая запись в другом потоке — ALREADY_STUDYING', async () => {
-      const world = plain()
-        .withStream(streamOf(2))
-        .withActive(VIEWER, streamId(2));
-
-      expect(await blockReasonOf(world)).toBe(
-        StudentErrors.ALREADY_STUDYING.label,
-      );
-    });
-
     test.each(['completed', 'archived'] as const)(
       'набор закрыт (поток %s) — ENROLLMENT_CLOSED',
       async (status) => {
@@ -286,18 +262,7 @@ describe('запись на поток — данные', () => {
       },
     );
 
-    test('закрытый поток важнее живой записи в другом — ENROLLMENT_CLOSED', async () => {
-      const world = plain()
-        .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
-        .withStream(streamOf(2))
-        .withActive(VIEWER, streamId(2));
-
-      expect(await blockReasonOf(world)).toBe(
-        StudentErrors.ENROLLMENT_CLOSED.label,
-      );
-    });
-
-    test('запись этого потока важнее живой записи в другом — LEFT_THIS_STREAM', async () => {
+    test('выбыл из этого потока при живой записи в другом — LEFT_THIS_STREAM', async () => {
       const world = plain()
         .withStream(streamOf(2))
         .withActive(VIEWER, streamId(2))
@@ -324,7 +289,7 @@ describe('запись на поток — данные', () => {
   });
 
   test.each(['enrolled', 'active'] as const)(
-    'запись потока %s — enrolledHere true, категория in_progress: состояние берётся из записи потока, а не из getActiveStudent',
+    'запись потока %s — enrolledHere true, категория in_progress: состояние берётся из записи потока',
     async (status) => {
       const kit = plain().withRecord(STREAM, status).kit();
 
@@ -334,7 +299,6 @@ describe('запись на поток — данные', () => {
         enrolledHere: true,
         ownCategory: 'in_progress',
       });
-      expect(callsOf(kit, 'getActiveStudent')).toHaveLength(1);
     },
   );
 
@@ -441,7 +405,7 @@ describe('запись на поток — действия и доступно�
     },
   );
 
-  test('живая запись в другом потоке — действие записи отключено текстом отказа домена (со словом и без)', async () => {
+  test('живая запись в другом потоке не мешает: слово и «Записаться» доступны (со словом и без)', async () => {
     const live = (world: EnrollWorld) =>
       world.withStream(streamOf(2)).withActive(VIEWER, streamId(2));
 
@@ -449,26 +413,10 @@ describe('запись на поток — действия и доступно�
     const joinScreen = await open(live(plain()).kit());
 
     expect(actionOf(keyScreen, 'enterKey')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ALREADY_STUDYING.label,
+      kind: 'available',
     });
     expect(actionOf(joinScreen, 'join')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ALREADY_STUDYING.label,
-    });
-  });
-
-  test('живая запись в другом потоке и идущий этот: заявка тоже заблокирована ALREADY_STUDYING', async () => {
-    const world = plain()
-      .withStream(streamOf(1, { status: 'active', isEnrolling: false }))
-      .withStream(streamOf(2))
-      .withActive(VIEWER, streamId(2));
-
-    const screen = await open(world.kit());
-
-    expect(actionOf(screen, 'join')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ALREADY_STUDYING.label,
+      kind: 'available',
     });
   });
 
@@ -567,34 +515,6 @@ describe('запись на поток — действия и доступно�
     const world = plain()
       .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
       .withRecord(STREAM, 'requested');
-
-    const screen = await open(world.kit());
-
-    expect(actionOf(screen, 'join')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.ENROLLMENT_CLOSED.label,
-    });
-  });
-
-  test('порядок причин: запись этого потока важнее живой записи в другом потоке', async () => {
-    const world = plain()
-      .withStream(streamOf(2))
-      .withActive(VIEWER, streamId(2))
-      .withRecord(STREAM, 'abandoned');
-
-    const screen = await open(world.kit());
-
-    expect(actionOf(screen, 'join')?.availability).toEqual({
-      kind: 'disabled',
-      text: StudentErrors.LEFT_THIS_STREAM.label,
-    });
-  });
-
-  test('закрытый поток важнее живой записи — причина как у карточки', async () => {
-    const world = plain()
-      .withStream(streamOf(1, { status: 'completed', isEnrolling: false }))
-      .withStream(streamOf(2))
-      .withActive(VIEWER, streamId(2));
 
     const screen = await open(world.kit());
 
@@ -843,11 +763,6 @@ describe('запись на поток — отказы домена не пер
       'STUDENT_ENROLLMENT_CLOSED',
       StudentErrors.ENROLLMENT_CLOSED.make(),
       StudentErrors.ENROLLMENT_CLOSED.label,
-    ],
-    [
-      'STUDENT_ALREADY_STUDYING',
-      StudentErrors.ALREADY_STUDYING.make(),
-      StudentErrors.ALREADY_STUDYING.label,
     ],
     [
       'STUDENT_PREREQUISITE_NOT_PASSED',

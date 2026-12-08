@@ -33,8 +33,9 @@ import {
 
 // Перенос `api/student/enroll-student-uc.test.ts`. Порядок отказов: поток
 // открыт (набор или идёт; завершённый и архивный — отказ) → ментор → выбывший
-// из этого потока → прошедший этот поток → ждущая заявка → попытки не исчерпаны → живая запись (в
-// том числе в этом же потоке) → допуск → нет шагов; курса нет — допуск
+// из этого потока → прошедший этот поток → ждущая заявка → живая запись в этом
+// потоке → попытки не исчерпаны → допуск → нет шагов; живая запись в другом
+// потоке (любого модуля) не мешает; курса нет — допуск
 // пропускается. Слово сверяется в `execute` последним: у тех, кому
 // записываться нельзя, оно не тратится. Поток в наборе — исход `enrolled`;
 // идущий поток — исход `requested` (запись-заявка без шагов, решает ментор). На потоке со словом запись пары
@@ -182,11 +183,12 @@ describe('EnrollStudentUc — отказы', () => {
     expect(error.payload).toEqual({ streamId: other });
   });
 
-  it('порядок: закрыт → ментор → выбывший → прошедший этот поток → ждущая заявка → блокировка → живая запись → допуск → нет шагов → слово; пока записываться нельзя, неверное слово не тратится', async () => {
+  it('порядок: закрыт → ментор → выбывший → прошедший этот поток → ждущая заявка → живая запись этого потока → блокировка → допуск → нет шагов → слово; пока записываться нельзя, неверное слово не тратится', async () => {
     const LEFT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
     const PENDING = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
     const FINISHED = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
     const LIVE = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    const STUDYING = 'abababab-abab-4bab-8bab-abababababab';
     env.seedStreams(
       streamOf('completed', { enrollmentKey: KEY, contentSnapshot: [] }),
       streamOf('enrollment', { uuid: OTHER_STREAM }),
@@ -214,15 +216,17 @@ describe('EnrollStudentUc — отказы', () => {
     env.seedStudents(studentState('declined', { uuid: FINISHED }));
     expectErr(await enroll(word), 'STUDENT_REQUEST_PENDING');
 
-    env.seedStudents(studentState('declined', { uuid: PENDING }));
+    env.seedStudents(
+      studentState('declined', { uuid: PENDING }),
+      studentState('active', { uuid: STUDYING }),
+    );
+    expectErr(await enroll(word), 'STUDENT_STUDYING_THIS_STREAM');
+
+    env.seedStudents(studentState('declined', { uuid: STUDYING }));
     expectErr(await enroll(word), 'STUDENT_TOO_MANY_ATTEMPTS');
 
+    // живая запись LIVE в OTHER_STREAM всё это время не мешала
     env.attempts.seed(attemptState());
-    expectErr(await enroll(word), 'STUDENT_ALREADY_STUDYING');
-
-    env.seedStudents(
-      studentState('abandoned', { uuid: LIVE, streamId: OTHER_STREAM }),
-    );
     expectErr(await enroll(word), 'STUDENT_PREREQUISITE_NOT_PASSED');
 
     env.prerequisite = ok({ admitted: true });
@@ -326,9 +330,23 @@ describe('EnrollStudentUc — идущий поток: заявка (ФР-1)', (
     expect(env.ctx.published).toEqual([]);
   });
 
-  it('заявка в потоке A не мешает записи в поток B в наборе — enrolled', async () => {
+  it('живая запись в потоке другого модуля — запись в этот поток: исход enrolled, событие enrolled', async () => {
+    env.seedStreams(prevStream());
+    env.seedStudents(studentState('active', { streamId: OTHER_STREAM }));
+
+    const studentId = await enrolled();
+
+    expect(env.students.restoredOrThrow(studentId).snapshot().status).toBe(
+      'enrolled',
+    );
+    expect(env.ctx.published.map((e) => e.name)).toEqual([
+      'stream.student.enrolled',
+    ]);
+  });
+
+  it('живая запись в другом потоке того же модуля — исход enrolled', async () => {
     env.seedStreams(streamOf('active', { uuid: OTHER_STREAM }));
-    env.seedStudents(studentState('requested', { streamId: OTHER_STREAM }));
+    env.seedStudents(studentState('active', { streamId: OTHER_STREAM }));
 
     const studentId = await enrolled();
 
@@ -449,8 +467,7 @@ describe('EnrollStudentUc — блокировка: TOO_MANY_ATTEMPTS', () => {
     expect(env.ctx.published).toEqual([]);
   });
 
-  it('блокировка раньше допуска и живой записи, но после набора и ментора', async () => {
-    env.seedStudents(studentState('active'));
+  it('блокировка раньше допуска, но после набора и ментора', async () => {
     expectErr(
       await enroll({ enrollmentKey: KEY }),
       'STUDENT_TOO_MANY_ATTEMPTS',

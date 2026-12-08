@@ -40,10 +40,5 @@
 
 ---
 
-- [ ] **Track: Несколько курсов одновременно — снять правило «одна живая запись на платформу», чтения по потоку, «Моя учёба» при нескольких записях (п. 20а очереди)**
-*Link: [./tracks/multi-enrollment_20261208/](./tracks/multi-enrollment_20261208/)*
-
----
-
 - [~] **Track: Открытые данные — `F.secret` и `F.sensitive` в повторах и логах, метка `F.service`, сверка меток u7-school (п. 23 очереди; параллельно с п. 20а: пакеты сразу, u7-school — после слияния `multi-enrollment`)**
 *Link: [./tracks/sensitive-replay-logs_20261209/](./tracks/sensitive-replay-logs_20261209/)*

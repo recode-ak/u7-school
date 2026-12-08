@@ -910,7 +910,6 @@ describe('карточка студентов — «↩️ Вернуть в п�
 
   test.each([
     ['RETURN_CLOSED', StudentErrors.RETURN_CLOSED.make()],
-    ['ALREADY_STUDYING', StudentErrors.ALREADY_STUDYING.make()],
     [
       'ACCESS_DENIED (отказ Policy)',
       CoreErrors.ACCESS_DENIED.make({

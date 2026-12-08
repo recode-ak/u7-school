@@ -44,13 +44,14 @@ type OwnLine = {
 
 /**
  * Код хаба учёбы: одну запись или список выбирает правило по порядку — адрес
- * списка, поток из адреса, живая запись, единственная запись, список без живой,
- * «не записан». Записи приходят ответом `listOwnStudents` как есть: экран берёт
- * одну строку на поток (первую — самую новую) и не сортирует. Прогресс читается
- * один раз — у выбранной записи; состояние считает домен, экран только сводит
- * его к шести состояниям хаба. Дверь «✍️ Написать отзывы» — по живой кампании
- * с ролью `subject` и адресатами; кампании читаются после записей во всех
- * режимах, отказ чтения скрывает только дверь.
+ * «все» → список; поток из адреса → его запись; живых две и больше → список;
+ * живая одна → она; единственная запись → она; иначе — список. Записи приходят
+ * ответом `listOwnStudents` как есть: экран берёт одну строку на поток
+ * (первую — самую новую) и не сортирует. Прогресс читается один раз — у
+ * выбранной записи; состояние считает домен, экран только сводит его к шести
+ * состояниям хаба. Дверь «✍️ Написать отзывы» — по живой кампании с ролью
+ * `subject` и адресатами; кампании читаются после записей во всех режимах,
+ * отказ чтения скрывает только дверь.
  *
  * @see ./study-hub.scode.test.ts
  */
@@ -58,11 +59,13 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
   override readonly actions: Partial<ActionSteps<Hub, LearningSubject>> = {
     startSession: {
       command: ({ data }) => StudyHubScreenCode.input(data),
-      done: ({ data }) => StudyHubScreenCode.stepAt(data),
+      done: ({ data }, result) =>
+        StudyHubScreenCode.stepAt(data, result.closedElsewhere?.streamId),
     },
     resumeSession: {
       command: ({ data }) => StudyHubScreenCode.input(data),
-      done: ({ data }) => StudyHubScreenCode.stepAt(data),
+      done: ({ data }, result) =>
+        StudyHubScreenCode.stepAt(data, result.closedElsewhere?.streamId),
     },
     endSession: {
       command: ({ data }) => StudyHubScreenCode.input(data),
@@ -73,7 +76,8 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     },
     returnSession: {
       command: ({ data }) => StudyHubScreenCode.input(data),
-      done: ({ data }) => StudyHubScreenCode.stepAt(data),
+      done: ({ data }, result) =>
+        StudyHubScreenCode.stepAt(data, result.closedElsewhere?.streamId),
     },
     toProgram: {
       done: ({ data }) =>
@@ -235,8 +239,9 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
 
   /**
    * Правило выбора записи: адрес списка — список, поток из адреса — его запись,
-   * дальше живая запись, единственная запись, иначе список. `undefined` — режим
-   * списка.
+   * дальше живая запись, если она одна среди потоков (две и больше — список),
+   * единственная запись, иначе список. Живые считаются по строкам потоков, а не
+   * по сырому ответу. `undefined` — режим списка.
    */
   private static choose(
     lines: readonly OwnLine[],
@@ -249,8 +254,9 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
       );
       if (addressed !== undefined) return addressed;
     }
-    const live = lines.find((line) => line.student.inProgress);
-    if (live !== undefined) return live;
+    const live = lines.filter((line) => line.student.inProgress);
+    if (live.length > 1) return undefined;
+    if (live.length === 1) return live[0];
     return lines.length === 1 ? lines[0] : undefined;
   }
 
@@ -299,8 +305,11 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
     return { studentId: record.studentId, streamId: record.streamId };
   }
 
-  /** Переход на текущий шаг: поток из записи, адрес шага — из дерева прогресса. */
-  private static stepAt(data: HubData) {
+  /**
+   * Переход на текущий шаг: поток из записи, адрес шага — из дерева прогресса;
+   * `closedStreamId` — поток, где это действие закрыло занятие (ключа нет, если не закрыло).
+   */
+  private static stepAt(data: HubData, closedStreamId?: string) {
     const record = StudyHubScreenCode.recordAt(data);
     const current = CardGuard.required(
       record.currentStep,
@@ -312,6 +321,7 @@ export class StudyHubScreenCode extends ScreenCode<Hub, LearningSubject> {
       projectId: current.projectId,
       lessonId: current.lessonId,
       stepId: current.stepId,
+      ...(closedStreamId === undefined ? {} : { closedStreamId }),
     });
   }
 

@@ -8,6 +8,7 @@ import {
   MODULE,
   makeEnv,
   OTHER_ID,
+  OTHER_STREAM,
   owner,
   REQ,
   STREAM,
@@ -25,6 +26,7 @@ import {
 // нескольких потока — `own-student.dqs.test.ts`. Право — `allowAll`.
 
 const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const LIVE_ELSEWHERE = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 type Preference = 'wants_next' | 'wants_repeat' | 'undecided';
 
@@ -177,4 +179,35 @@ describe('SetNextPreferenceUc — запись находится по субъ�
       'undecided',
     );
   });
+});
+
+describe('SetNextPreferenceUc — две живые записи у вызывающего (мульти-запись)', () => {
+  const elsewhere = () =>
+    studentState('active', {
+      uuid: LIVE_ELSEWHERE,
+      streamId: OTHER_STREAM,
+    });
+
+  it.each([
+    ['завершённая раньше', () => [graduate(), elsewhere()]],
+    ['завершённая позже', () => [elsewhere(), graduate()]],
+  ])(
+    'завершённая запись потока и живая в другом (%s): выбор пишется в запись потока, чужая не тронута, событие одно',
+    async (_, rows) => {
+      env.seedStreams(
+        streamOf('completed'),
+        streamOf('active', { uuid: OTHER_STREAM }),
+      );
+      env.seedStudents(...rows());
+
+      expect(expectOk(await choose('wants_next'))).toEqual({ changed: true });
+
+      expect(stored().completionDetails?.nextPreference).toBe('wants_next');
+      expect(stored(LIVE_ELSEWHERE).status).toBe('active');
+      expect(stored(LIVE_ELSEWHERE).version).toBe(0);
+      expect(env.ctx.published.map((e) => e.payload)).toMatchObject([
+        { studentId: STUDENT, streamId: STREAM, preference: 'wants_next' },
+      ]);
+    },
+  );
 });

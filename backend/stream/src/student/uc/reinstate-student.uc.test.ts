@@ -33,9 +33,8 @@ import {
 
 // Возврат выбывшего: только ментор потока
 // (`canReinstate`, Policy раньше `fetch` и правил). Порядок правил: поток идёт
-// (`streamRunning`) → у владельца нет живой записи в другом потоке
-// (`notStudyingElsewhere`, своя запись не считается — повтор даёт
-// NOT_ABANDONED, а не ALREADY_STUDYING). Шаг возобновления выбирает DCS по
+// (`streamRunning`); живая запись владельца в другом потоке возврату не
+// мешает (несколько курсов одновременно), повтор даёт NOT_ABANDONED. Шаг возобновления выбирает DCS по
 // снимку потока; Ar и события — `student.ar.test.ts`, DCS — своим тестом.
 
 const NOW = T0 + 10 * DAY;
@@ -106,20 +105,6 @@ describe('ReinstateStudentUc — возврат', () => {
 
     expect(env.course.received).toEqual([]);
   });
-
-  it('заявка в другом потоке живой записью не считается — возврат проходит', async () => {
-    env.seedStudents(
-      left(),
-      studentState('requested', {
-        uuid: OTHER_RECORD,
-        streamId: OTHER_STREAM,
-      }),
-    );
-
-    expectOk(await reinstate());
-
-    expect(stored().status).toBe('active');
-  });
 });
 
 describe('ReinstateStudentUc — отказы', () => {
@@ -148,30 +133,21 @@ describe('ReinstateStudentUc — отказы', () => {
     },
   );
 
-  it('живая запись владельца в другом потоке — STUDENT_ALREADY_STUDYING, ничего не записано', async () => {
+  it('живая запись владельца в другом потоке возврату не мешает: запись active, событие reinstated', async () => {
     env.seedStudents(
       left(),
       studentState('active', { uuid: OTHER_RECORD, streamId: OTHER_STREAM }),
     );
 
-    const error = expectErr(await reinstate(), 'STUDENT_ALREADY_STUDYING');
+    expectOk(await reinstate());
 
-    expect(error.kind).toBe('conflict');
-    expect(stored().status).toBe('abandoned');
-    untouched();
+    expect(stored().status).toBe('active');
+    expect(env.ctx.published.map((e) => e.name)).toEqual([
+      'stream.student.reinstated',
+    ]);
   });
 
-  it('поток не идёт раньше, чем чужая живая запись: RETURN_CLOSED, а не ALREADY_STUDYING', async () => {
-    env.seedStreams(streamOf('completed'));
-    env.seedStudents(
-      left(),
-      studentState('active', { uuid: OTHER_RECORD, streamId: OTHER_STREAM }),
-    );
-
-    expectErr(await reinstate(), 'STUDENT_RETURN_CLOSED');
-  });
-
-  it('повтор — STUDENT_NOT_ABANDONED (не ALREADY_STUDYING), запись и события прежние', async () => {
+  it('повтор — STUDENT_NOT_ABANDONED, запись и события прежние', async () => {
     expectOk(await reinstate());
     const afterFirst = stored();
     const published = env.ctx.published.length;
@@ -294,11 +270,11 @@ describe('ReinstateStudentUc — слово своего потока (ФР-7 п
       ),
     );
 
-  it('вернувшийся: слово своего потока — STUDENT_ALREADY_STUDYING, новой записи нет', async () => {
+  it('вернувшийся: слово своего потока — STUDENT_STUDYING_THIS_STREAM, новой записи нет', async () => {
     expectOk(await reinstate());
     const saved = env.students.saved.length;
 
-    expectErr(await enroll(), 'STUDENT_ALREADY_STUDYING');
+    expectErr(await enroll(), 'STUDENT_STUDYING_THIS_STREAM');
 
     expect(env.students.saved).toHaveLength(saved);
   });

@@ -35,6 +35,18 @@ export const SessionSummaryVo = v.pipe(
 );
 export type SessionSummary = v.InferOutput<typeof SessionSummaryVo>;
 
+/** Итог занятия, закрытого в другой записи человека, с потоком этой записи. */
+export const ClosedElsewhereVo = v.pipe(
+  v.object({
+    streamId: F.uuid('потока закрытого занятия'),
+    ...SessionSummaryVo.entries,
+  }),
+  description(
+    'Итог занятия, закрытого началом или возвратом занятия в другом потоке',
+  ),
+);
+export type ClosedElsewhere = v.InferOutput<typeof ClosedElsewhereVo>;
+
 /**
  * Категория исхода студента: завершил / забросил / учится / заявка ждёт
  * решения / заявка отклонена.

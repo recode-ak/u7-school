@@ -285,3 +285,52 @@ describe('InactivitySweepJob — возврат выбывшего: бездей
     ]);
   });
 });
+
+describe('InactivitySweepJob — две живые записи одного человека', () => {
+  const SECOND = uuid(2);
+
+  it('отсчёт и маркеры у каждой записи свои: на 5-й день предупреждение по первой, на 6-й — по второй (записана на день позже)', async () => {
+    env.seedStreams(
+      streamOf('active'),
+      streamOf('active', { uuid: OTHER_STREAM }),
+    );
+    env.seedStudents(
+      studentState('active'),
+      studentState('active', {
+        uuid: SECOND,
+        streamId: OTHER_STREAM,
+        enrolledAt: T0 + DAY,
+      }),
+    );
+
+    await sweepAt(5);
+    const fifth = env.ctx.published.map((e) => [e.name, e.payload]);
+    env.ctx.published.length = 0;
+    await sweepAt(6);
+    const sixth = env.ctx.published.map((e) => [e.name, e.payload]);
+
+    expect(fifth).toEqual([
+      [
+        'stream.student.inactivityWarning',
+        { studentId: STUDENT, userId: USER, streamId: STREAM, days: 5 },
+      ],
+    ]);
+    expect(sixth).toEqual([
+      [
+        'stream.student.inactivityWarning',
+        {
+          studentId: SECOND,
+          userId: USER,
+          streamId: OTHER_STREAM,
+          days: 5,
+        },
+      ],
+    ]);
+    expect(stored(STUDENT).notices).toEqual([
+      { kind: 'inactivity_warn_student', sentAt: T0 + 5 * DAY },
+    ]);
+    expect(stored(SECOND).notices).toEqual([
+      { kind: 'inactivity_warn_student', sentAt: T0 + 6 * DAY },
+    ]);
+  });
+});

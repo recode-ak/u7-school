@@ -13,12 +13,13 @@ import {
 import type { StreamDeps } from '../../stream.module';
 
 type Input = ParsedInputOf<typeof AcceptGroupLeaveUcDef>;
-type Loaded = { readonly student: StudentAr | undefined };
+type Loaded = { readonly students: readonly StudentAr[] };
 
 /**
- * Уход из группы студентов школы: событие `leftGroup` на живой записи
- * студента. Выбывшему и не студенту — пустой успех: уход из группы не уход с
- * потока, статус записи не меняется.
+ * Уход из группы студентов школы: событие `leftGroup` на каждой живой записи
+ * студента в потоках школы (по сообщению ментору потока). Выбывшему и не
+ * студенту — пустой успех: уход из группы не уход с потока, статус записи не
+ * меняется.
  */
 export class AcceptGroupLeaveUc extends UseCaseFromDef<
   typeof AcceptGroupLeaveUcDef,
@@ -30,17 +31,27 @@ export class AcceptGroupLeaveUc extends UseCaseFromDef<
     super(AcceptGroupLeaveUcDef, deps, module);
   }
 
-  /** Живая запись пользователя — «студент школы» (`SchoolStudentDqs`). */
+  /** Живые записи пользователя в потоках школы (`SchoolStudentDqs.liveIn`). */
   protected async load({ userId }: Input) {
-    const records = await this.resolve.students.findByUser(userId);
-    return ok({ student: new SchoolStudentDqs(records).liveRecord() });
+    const { streams, students } = this.resolve;
+    const records = await students.findByUser(userId);
+    const found = await streams.findByIds([
+      ...new Set(records.map((record) => record.view().streamId)),
+    ]);
+    return ok({
+      students: new SchoolStudentDqs(records, found).liveIn(
+        this.resolve.schoolId,
+      ),
+    });
   }
 
-  protected async execute(_: Input, { student }: Loaded, uow: UnitOfWork) {
-    if (student === undefined) return ok({});
-    const noted = student.noteLeftGroup(this.now());
-    if (!noted.ok) return noted;
-    uow.register(student, this.resolve.students);
+  protected async execute(_: Input, { students }: Loaded, uow: UnitOfWork) {
+    const at = this.now();
+    for (const student of students) {
+      const noted = student.noteLeftGroup(at);
+      if (!noted.ok) return noted;
+      uow.register(student, this.resolve.students);
+    }
     return ok({});
   }
 }

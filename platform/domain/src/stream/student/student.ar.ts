@@ -783,8 +783,8 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
 
   /**
    * Уход из группы студентов школы: событие `leftGroup` через `change` —
-   * версия и `updatedAt` растут, статус записи не меняется. Живую запись
-   * выбирает вызывающий (`SchoolStudentDqs`).
+   * версия и `updatedAt` растут, статус записи не меняется. Живые записи
+   * школы выбирает вызывающий (`SchoolStudentDqs.liveIn`).
    */
   noteLeftGroup(at: Timestamp): Result<void, never> {
     return this.changeRecord(at, (_draft, emit) => {
@@ -956,6 +956,34 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
           ? log.appending(fresh)
           : [...log.replacingLast(log.closed(open, 'timeout', at)), fresh];
       return ok({ startedAt: at, reused: false });
+    });
+  }
+
+  /**
+   * Автосмена занятия (D-OS-15): начало занятия в другой записи человека закрывает
+   * здесь открытое занятие. Живое — как `endSession` (`self`, `sessionClosed`,
+   * ответ — итог); открытое с истёкшим таймером — по таймеру без события, ответ
+   * `undefined`. Нет открытого или запись не живая — без изменений.
+   */
+  endSessionOnSwitch(at: Timestamp): Result<SessionSummary | undefined, never> {
+    const log = this.sessions();
+    const open = log.open();
+    if (!this.isInProgress() || open === undefined) return ok(undefined);
+    const live = log.live(at);
+    if (live === undefined) {
+      return this.change(at, (draft) => {
+        draft.studySessions = log.replacingLast(
+          log.closed(open, 'timeout', at),
+        );
+        return ok(undefined);
+      });
+    }
+    const closed = log.closed(live, 'self', at);
+    const summary = log.summary(closed);
+    return this.change(at, (draft, emit) => {
+      draft.studySessions = log.replacingLast(closed);
+      emit(this.sessionClosed('self', summary));
+      return ok(summary);
     });
   }
 

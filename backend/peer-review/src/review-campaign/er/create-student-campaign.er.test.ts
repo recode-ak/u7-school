@@ -105,12 +105,13 @@ function completed(
 function abandoned(
   userId: string = SUBJECT,
   studentId: string = STUDENT,
+  streamId: string = SCOPE,
 ): EnvelopeOf<typeof StudentEvents.abandoned> {
   return {
     ...StudentEvents.abandoned.make({
       studentId,
       userId,
-      streamId: SCOPE,
+      streamId,
       who: 'self',
       cause: 'voluntary',
     }),
@@ -303,6 +304,37 @@ describe('CreateStudentCampaignEr — идемпотентность и дегр
 
     expect(stored()).toEqual([]);
     expect(ctx.published).toEqual([]);
+  });
+});
+
+describe('CreateStudentCampaignEr — две записи одного человека', () => {
+  const SCOPE_B = '12121212-1212-4212-8212-121212121212';
+  const STUDENT_B = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaabb';
+
+  it('уход из потока A, затем из потока B: две кампании со своим scopeId и своим исходом; повтор события A третьей не создаёт', async () => {
+    streams.answer(GetStreamMembersUcDef, (input) =>
+      ok(
+        input.streamId === SCOPE_B
+          ? fullMembers(member(SUBJECT, 'abandoned', true))
+          : fullMembers(member(SUBJECT, 'abandoned')),
+      ),
+    );
+    const er = makeEr();
+    const leftA = abandoned(SUBJECT, STUDENT, SCOPE);
+
+    expectOk(await er.handle(leftA));
+    expectOk(await er.handle(abandoned(SUBJECT, STUDENT_B, SCOPE_B)));
+    expectOk(await er.handle({ ...leftA, eventId: crypto.randomUUID() }));
+
+    expect(
+      stored().map((c) => [c.scopeId, c.subjectId, c.payload.subjectOutcome]),
+    ).toEqual([
+      [SCOPE, SUBJECT, 'dropped'],
+      [SCOPE_B, SUBJECT, 'never_started'],
+    ]);
+    expect(
+      ctx.published.filter((e) => e.name === ReviewCampaignEvents.created.name),
+    ).toHaveLength(2);
   });
 });
 

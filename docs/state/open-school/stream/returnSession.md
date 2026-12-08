@@ -4,12 +4,13 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/returnSession` · открыт человеку
 
-Снова открывает последнее занятие, закрытое по таймеру, если окно возврата не прошло.
+Снова открывает последнее занятие, закрытое по таймеру, если окно возврата не прошло; открытое занятие в другом потоке человека закрывает с итогом, как «Закончить».
 
 Код: `platform/domain/src/stream/student/uc/return-session.uc.ts`, `backend/stream/src/student/uc/return-session.uc.ts`
 
 ## Связи
 
+- → Публикует: [Занятие закончено](events.md#student/sessionClosed)
 - → Отказывает ошибкой: [Возвращать нечего: занятие не было закрыто по таймеру.](errors.md#student/STUDENT_NOTHING_TO_RETURN), [Студент не найден](errors.md#student/STUDENT_NOT_FOUND), [Вернуть занятие уже нельзя: прошло больше 3 часов. Начни новое — «🎓 Моя учёба».](errors.md#student/STUDENT_RETURN_EXPIRED), [Ты уже начал новое занятие — прошлое вернуть нельзя.](errors.md#student/STUDENT_SESSION_SUPERSEDED), [Учёба в этом потоке уже закончена — шаг отметить нельзя.](errors.md#student/STUDENT_STUDY_CLOSED)
 - → Работает с агрегатом: [Студент](student.md)
 - ← Вызывает UC: [↩️ Я занимался — вернуть](../../openSchoolUi/learning/sessionTimedOut.md#return), [↩️ Вернуть занятие](../../openSchoolUi/learning/studyHub.md#returnSession)
@@ -32,3 +33,4 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `idleMinutes` | integer | да | Минут без действий до автозакрытия занятия |
+| `closedElsewhere` | object (поля — в Def) | нет | Итог занятия, закрытого началом или возвратом занятия в другом потоке |

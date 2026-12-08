@@ -7,7 +7,6 @@ import {
   type Timestamp,
 } from 'dmg-core';
 import type { EnrollmentAttemptAr } from '../enrollment-attempt/enrollment-attempt.ar';
-import { SchoolStudentDqs } from '../school-student.dqs';
 import type { StreamAr } from '../stream/stream.ar';
 import type { StudentAr } from './student.ar';
 import { StudentErrors } from './student.errors';
@@ -162,19 +161,24 @@ const attemptsAvailable = DomainRuleDef.define({
 });
 
 /**
- * У пользователя нет живой записи — в этом или любом другом потоке. Общее для
- * зачисления, одобрения заявки и возврата выбывшего; сама проверяемая запись в
- * `userStudents` не входит.
+ * В этом потоке у пользователя нет живой записи (зачислен или учится): вторую
+ * запись в тот же поток не заводят. Записи других потоков правилу не важны.
  */
-const notStudyingElsewhere = DomainRuleDef.define({
-  name: 'notStudyingElsewhere',
-  label: 'Нет живой записи студента',
+const notStudyingThisStream = DomainRuleDef.define({
+  name: 'notStudyingThisStream',
+  label: 'Не учится в этом потоке',
   description:
-    'Зачислить, принять заявку или вернуть выбывшего можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке.',
-  error: StudentErrors.ALREADY_STUDYING,
-  check: ({ userStudents }: Pick<EnrollStudentCtx, 'userStudents'>) =>
-    new SchoolStudentDqs(userStudents).isStudent()
-      ? StudentErrors.ALREADY_STUDYING.err()
+    'Записаться в поток нельзя, если в нём у пользователя уже есть живая запись — зачислен или учится.',
+  error: StudentErrors.STUDYING_THIS_STREAM,
+  check: ({
+    stream,
+    userStudents,
+  }: Pick<EnrollStudentCtx, 'stream' | 'userStudents'>) =>
+    userStudents.some(
+      (student) =>
+        student.belongsToStream(stream.uuid) && student.isInProgress(),
+    )
+      ? StudentErrors.STUDYING_THIS_STREAM.err()
       : ok(),
 });
 
@@ -211,13 +215,12 @@ const streamHasSteps = DomainRuleDef.define({
 
 /**
  * Правила зачисления и заявки: поток открыт → не ментор потока → не выбывал
- * из потока → не проходил поток → нет ждущей заявки → попытки не исчерпаны →
- * живая запись → допуск → шаги. Окончательные факты о записях этого потока идут раньше
- * временной блокировки. Кодовое слово — не правило: оно сверяется последним в
- * `execute`, поэтому ни один отказ правила попытку не тратит. Одобрение
- * заявки берёт отсюда «поток открыт», «живую запись» и «шаги»; возврат
- * выбывшего — «поток идёт» → «живую запись» (факт о потоке раньше фактов о
- * записях человека).
+ * из потока → не проходил поток → нет ждущей заявки → не учится в этом потоке
+ * → попытки не исчерпаны → допуск → шаги. Окончательные факты о записях этого
+ * потока идут раньше временной блокировки. Кодовое слово — не правило: оно
+ * сверяется последним в `execute`, поэтому ни один отказ правила попытку не
+ * тратит. Одобрение заявки берёт отсюда «поток открыт» и «шаги»; возврат
+ * выбывшего — «поток идёт».
  */
 export const StudentRules = RulesDef.define({
   name: 'student',
@@ -231,8 +234,8 @@ export const StudentRules = RulesDef.define({
     notLeftThisStream,
     notFinishedThisStream,
     noPendingRequest,
+    notStudyingThisStream,
     attemptsAvailable,
-    notStudyingElsewhere,
     prerequisitePassed,
     streamHasSteps,
   },

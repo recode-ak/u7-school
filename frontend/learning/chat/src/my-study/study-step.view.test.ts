@@ -6,7 +6,9 @@ import { StudyStepView } from './study-step.view';
 // Шаг занятия в беседе: текст карточки — общий с шагом программы
 // (`StepCardText`), строки карточки проверены там и снимками примеров. Здесь —
 // чем шаг занятия отличается: корень крошек «🎓 Занятие» и строка «Занятие не
-// начато» на текущем шаге без занятия; тексты отказов «Выполнено» — в снимках
+// начато» на текущем шаге без занятия и строка «Занятие в потоке «…»
+// завершено» над карточкой, когда начало этого занятия закрыло занятие в
+// другом потоке; тексты отказов «Выполнено» — в снимках
 // беседы.
 
 const NO_SESSION = '⏸ Занятие не начато — чтобы отметить шаг, начни занятие';
@@ -37,6 +39,24 @@ describe('шаг занятия — текст', () => {
 
   test('занятие идёт: строки «Занятие не начато» нет', () => {
     expect(textOf(examples.inSession?.data)).not.toContain(NO_SESSION);
+  });
+});
+
+describe('шаг занятия — занятие закрыто в другом потоке', () => {
+  const CLOSED = 'Занятие в потоке «Основы JavaScript — лето» завершено';
+
+  test('closedElsewhere в данных: строка о завершённом занятии стоит над карточкой', () => {
+    const text = textOf({
+      ...(examples.inSession?.data as object),
+      closedElsewhere: { streamTitle: 'Основы JavaScript — лето' },
+    });
+
+    expect(text).toContain(CLOSED);
+    expect(text.indexOf(CLOSED)).toBeLessThan(text.indexOf('🎓 Занятие'));
+  });
+
+  test('closedElsewhere нет: строки о завершённом занятии нет', () => {
+    expect(textOf(examples.inSession?.data)).not.toContain('Занятие в потоке');
   });
 });
 

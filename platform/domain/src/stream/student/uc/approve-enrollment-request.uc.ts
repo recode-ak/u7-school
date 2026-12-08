@@ -10,26 +10,21 @@ import { StudentRules } from '../student.rules';
 /**
  * Одобрение заявки в идущий поток ментором потока:
  * запись учится с первого шага снимка на момент одобрения. Правила — те же
- * «поток открыт», «нет живой записи» и «есть шаги», что при записи (поток
- * мог завершиться, пока заявка ждала); своя заявка в
- * `userStudents` не входит, поэтому повтор даёт `REQUEST_NOT_PENDING`.
- * Допуск к модулю не перепроверяется.
+ * «поток открыт» и «есть шаги», что при записи (поток мог завершиться, пока
+ * заявка ждала); повтор даёт `REQUEST_NOT_PENDING` от `StudentAr`. Допуск к
+ * модулю не перепроверяется.
  */
 export const ApproveEnrollmentRequestUcDef = UseCaseDef.define({
   name: 'approveEnrollmentRequest',
   label: 'Принять заявку в поток',
   description:
-    'Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён или человек учится в другом потоке.',
+    'Принимает заявку в идущий поток: человек начинает учиться с первого шага программы потока; нельзя, если поток уже завершён.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canDecideRequest,
   visible: true,
-  rules: [
-    StudentRules.rules.streamOpen,
-    StudentRules.rules.notStudyingElsewhere,
-    StudentRules.rules.streamHasSteps,
-  ],
+  rules: [StudentRules.rules.streamOpen, StudentRules.rules.streamHasSteps],
   input: v.object({
     streamId: F.uuid('потока'),
     studentId: F.uuid('записи-заявки'),
@@ -40,7 +35,6 @@ export const ApproveEnrollmentRequestUcDef = UseCaseDef.define({
     StreamErrors.NOT_FOUND,
     StudentErrors.REQUEST_NOT_PENDING,
     StudentErrors.ENROLLMENT_CLOSED,
-    StudentErrors.ALREADY_STUDYING,
     StudentErrors.NO_STEPS,
   ],
   emits: [StudentEvents.requestApproved],
