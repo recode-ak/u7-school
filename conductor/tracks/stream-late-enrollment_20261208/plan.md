@@ -58,7 +58,7 @@
 
 **Приёмка Ф2:** слово меняется и убирается в идущем потоке (тесты Ar и UC); дата старта в идущем потоке — отказ с текстом о дате; смена слова сбрасывает счёт неверных попыток; снимок экрана правки идущего потока; `bun run check` зелёный. Закрывает критерий 3, часть 7.
 
-## Фаза 3: заявка в идущий поток — домен и backend
+## Фаза 3: заявка в идущий поток — домен и backend [checkpoint: a534957]
 
 - [x] Task: Бриф — `dmg-tech-lead` (Opus, high) ([бриф](./slices/stream-request.md); `MEMBER_STATUSES` + `requested`/`declined`, `isRequested`/`isMember`, `activeSince`; UC `approveEnrollmentRequest`/`declineEnrollmentRequest`/`listEnrollmentRequests`; `fulfillWish` += `requestApproved`; материалы — только участник) edc1f58
     - [x] статусы «заявка» и «отклонена» в `STUDENT_STATUSES`; признак записи (не живая, не завершённая); `outcomeCategory` и `OutcomeCategoryVo`
@@ -73,7 +73,7 @@
 - [x] Task: Живые записи — `dmg-data-keeper`: новые статусы и поле, старые `abandoned` без `abandonDetails`, повторные записи выбывших в одном потоке в данных; миграция не ожидается — иначе протокол опасной задачи (сервер, только чтение: 104 записи, все случаи 0; миграция не нужна; риск отката после первой заявки — в итог)
 - [x] Task: Безопасность — `dmg-security-auditor`: допуск решения по заявке, подача без обхода попыток и блокировки, гонка одобрения с записью в другой поток (0 error; major: выпускник и свой поток → `FINISHED_THIS_STREAM`; «заявка по кругу» → Нурболат: A, защита словом; minor: approve в `completed` → `streamOpen`) ec1e6ad
 - [x] Task: Ревью — `dmg-reviewer` (Opus); правки ec1e6ad (0 error; 4 major TST-08/09 — дубли удалены; minor — `requests()` в DQS, `fetch`; причина отказа — дополнение Нурболата; долг C-DEBT-76)
-- [ ] Task: Conductor - User Manual Verification 'Заявка в идущий поток — домен и backend' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Заявка в идущий поток — домен и backend' (Protocol in workflow.md) a534957
 
 **Приёмка Ф3:** слово в идущем потоке → «заявка» без шагов; в `completed` / `archived` — отказ; «Принять» → `active` с первым шагом, бездействие от одобрения; «Отклонить» → «отклонена», повторная заявка — новой записью; одобрение при живой записи в другом потоке, повторная заявка при ждущей, повторное слово выбывшего, не ментор и не админ — отказы; заявка не даёт основания в группе и не мешает записи в другой поток; поток с ждущей заявкой не завершить; отчёты data-keeper и security без `error`; `bun run check` зелёный. Закрывает критерии 1, 2, 5.
 
