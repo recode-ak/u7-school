@@ -2,7 +2,7 @@
 
 **Назначение:** что делает трек `stream-late-enrollment_20261208` — вход в идущий поток с одобрением ментора и возврат выбывшего студента ментором; критерии приёмки и границы. Читают оркестратор, `dmg-tech-lead` и авторы фаз.
 
-П. 20 очереди ([queue.md](../../queue.md)). Заготовка — [roadmap/stream-late-enrollment.md](../../../roadmap/stream-late-enrollment.md). Ветка `stream-late-enrollment`, рабочая копия `../u7-school-late-enrollment`.
+П. 20 очереди ([queue.md](../../queue.md)). Заготовка (`roadmap/stream-late-enrollment.md`) удалена по закрытии трека. Ветка `stream-late-enrollment`, рабочая копия `../u7-school-late-enrollment`.
 
 ---
 

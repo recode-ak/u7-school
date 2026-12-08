@@ -35,7 +35,6 @@
 - [test-audit.md](./test-audit.md) — вход для трека аудита тестов «польза на тест»
 - [state-for-agents.md](./state-for-agents.md) — вход трека: состояние из графа под агента-разработчика (пути к коду, сжатие, каталоги на модуль)
 - [graph-queries.md](./graph-queries.md) — вход трека запросов к графу (`show`, `impact`, `who-calls`)
-- [stream-late-enrollment.md](./stream-late-enrollment.md) — вход трека: зачисление в идущий поток и возврат студента (D-DEBT-4)
 - [dmg-cli.md](./dmg-cli.md) — вход трека `dmg-cli`: ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42)
 - [sensitive-replay-logs.md](./sensitive-replay-logs.md) — вход трека `dmg-core`: чувствительное в хранилище повторов и логах (DEBT-8, DEBT-3)
 - [deferred-features.md](./deferred-features.md) — журнал отложенных фич
