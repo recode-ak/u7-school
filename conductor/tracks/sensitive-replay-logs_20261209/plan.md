@@ -117,7 +117,7 @@
 
 - [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow — 7117 pass / 0 fail (база 7085)
 - [x] Task: Хвосты приёмки → `summary-tails.md`; `roadmap/sensitive-replay-logs.md` удалить — `b7c2fc2c4`, `b8bb67169`, `862d69d5f`; `dmg-core` `e34ffca` (`main`, не запушен)
-- [ ] Task: `summary.md` (с решениями без ответа из spec), `tracks.md` `[x]`, `queue.md` п. 23 — вычеркнуть; тропинки по workflow
+- [x] Task: `summary.md` (с решениями без ответа из spec), `tracks.md` `[x]`, `queue.md` п. 23 — вычеркнуть; тропинки по workflow
 - [ ] Task: Слияние ветки в `main` и выкатка — по решению Нурболата
 - [ ] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md)
 
