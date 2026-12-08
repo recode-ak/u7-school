@@ -126,11 +126,11 @@
 #### Отказывает ошибкой
 
 - [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-- [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
+- [Ты уже учишься в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
 - [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)
 - [Ты уже прошёл этот поток — записаться в него снова нельзя](../../errors.md#open-school/stream/student/STUDENT_FINISHED_THIS_STREAM)
 - [Ты уже был в этом потоке — вернуться можно через ментора](../../errors.md#open-school/stream/student/STUDENT_LEFT_THIS_STREAM)
-- [Вы ведёте этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)
+- [Ты ведёшь этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)
 - [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)
 - [Сначала пройдите предыдущий модуль](../../errors.md#open-school/stream/student/STUDENT_PREREQUISITE_NOT_PASSED)
 - [Заявка уже подана — ментор ещё не решил](../../errors.md#open-school/stream/student/STUDENT_REQUEST_PENDING)

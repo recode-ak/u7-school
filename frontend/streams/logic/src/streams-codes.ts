@@ -42,10 +42,11 @@ import {
   TopicRemovalSoonNotificationDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
+import type { StreamsFacts } from './streams-facts.types';
 // gen:imports
 
 /** Реестр кода модуля `streams`. */
-export const streamsCodes = (): CodeLoaders =>
+export const streamsCodes = (facts: StreamsFacts = {}): CodeLoaders =>
   CodeLoaders.of(StreamsUiModuleDef, [
     CodeLoader.screen(
       StreamCatalogScreenDef,
@@ -73,7 +74,7 @@ export const streamsCodes = (): CodeLoaders =>
       async () =>
         new (
           await import('./enroll-in-stream/stream-enroll.scode')
-        ).StreamEnrollScreenCode(),
+        ).StreamEnrollScreenCode(facts.communityUrl),
     ),
     CodeLoader.screen(
       StreamEnrolledScreenDef,
@@ -320,7 +321,6 @@ export const streamsCodes = (): CodeLoaders =>
           await import('./decide-enrollment-request/enrollment-declined.ncode')
         ).EnrollmentDeclinedNotificationCode(),
     ),
-    // gen:codes
     CodeLoader.screen(
       EnrollmentRequestsScreenDef,
       async () =>
@@ -328,4 +328,5 @@ export const streamsCodes = (): CodeLoaders =>
           await import('./decide-enrollment-request/enrollment-requests.scode')
         ).EnrollmentRequestsScreenCode(),
     ),
+    // gen:codes
   ]);

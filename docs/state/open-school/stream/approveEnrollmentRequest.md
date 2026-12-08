@@ -63,7 +63,7 @@ _Полей нет._
 #### Отказывает ошибкой
 
 - [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-- [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
+- [Ты уже учишься в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
 - [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)
 - [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
 - [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)

@@ -34,15 +34,16 @@ const open = {
 };
 
 /** Непустые строки текста по данным экрана: набор показа подставной, возможности канала не нужны. */
-const linesOf = (data: Record<string, unknown>): string[] => {
-  const output = StreamEnrollView.render(
+const renderOf = (data: Record<string, unknown>) =>
+  StreamEnrollView.render(
     { data, context: { timeZone: 'Asia/Oral' } } as never,
     { message: (text: unknown) => text, options: [] } as never,
   );
-  return PlainText.of(output as never)
+
+const linesOf = (data: Record<string, unknown>): string[] =>
+  PlainText.of(renderOf(data) as never)
     .split('\n')
     .filter((line) => line.trim() !== '');
-};
 
 describe('запись на поток — текст беседы', () => {
   test('поток со словом, попыток не тратили: запрос слова и предел заранее', () => {
@@ -237,10 +238,18 @@ describe('запись на поток — строка про ментора', 
     ).toContain(LINE);
   });
 
-  test('ника нет — имя без скобок', () => {
-    expect(linesOf({ ...open, mentor: { name: 'Алия Нурланова' } })).toContain(
-      'Вопросы по записи — ментору: Алия Нурланова',
-    );
+  test('ника нет, есть communityUrl — «Вопросы по записи — в сообществе школы» со ссылкой, строки ментора нет', () => {
+    const data = {
+      ...open,
+      mentor: { name: 'Алия Нурланова' },
+      communityUrl: 'https://t.me/+school',
+    };
+
+    const lines = linesOf(data);
+
+    expect(lines).toContain('Вопросы по записи — в сообществе школы');
+    expect(JSON.stringify(renderOf(data))).toContain('https://t.me/+school');
+    expect(lines.some((line) => line.includes('ментору'))).toBe(false);
   });
 
   test('ментора в данных нет — строки нет', () => {

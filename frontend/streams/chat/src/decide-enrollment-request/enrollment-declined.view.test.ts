@@ -18,6 +18,16 @@ describe('enrollmentDeclined — студенту: отклонён с прич�
     expect(text).toContain('Можно подать заявку снова');
   });
 
+  test('куда писать с вопросами — на экран записи, не к ментору', () => {
+    const text = EnrollmentDeclinedView.text({
+      streamTitle: TITLE,
+      reason: 'Нет мест в группе',
+    });
+
+    expect(text).toContain('Вопросы по записи — на экране записи');
+    expect(text).not.toContain('контакт');
+  });
+
   test('причина с разметкой и длинная (500) — в тексте целиком, без правки', () => {
     const reason = `*жирный* _курсив_ [x](y) ${'я'.repeat(470)}`;
 

@@ -141,9 +141,14 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     },
     withMentorNoNick: {
       label: 'Ментор без ника',
-      description: 'У профиля ментора нет ника — имя без скобок.',
+      description:
+        'У профиля ментора нет ника — вопросы по записи ведут в сообщество школы.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
-      data: { ...OPEN, mentor: { name: MENTOR_EXAMPLE.name } },
+      data: {
+        ...OPEN,
+        mentor: { name: MENTOR_EXAMPLE.name },
+        communityUrl: 'https://t.me/+school',
+      },
     },
     wrongOnce: {
       label: 'Одна неудача',

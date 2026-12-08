@@ -5,7 +5,7 @@ import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
 /**
  * Запись на поток в беседе: название, своя запись или состояние слова,
  * причина «записаться нельзя», пояснение про заявку в идущем потоке,
- * причина прошлого отказа и строка про ментора. Что можно подать (`canApply`) решает код экрана, вид только читает.
+ * причина прошлого отказа и строка про ментора или сообщество школы. Что можно подать (`canApply`) решает код экрана, вид только читает.
  *
  * @see ./stream-enroll.view.test.ts
  */
@@ -59,7 +59,11 @@ export const StreamEnrollView = ScreenPresenter.of(StreamEnrollScreenDef, {
         }
       }
     }
-    if (data.mentor !== undefined) {
+    if (data.communityUrl !== undefined) {
+      text
+        .paragraph()
+        .link(STREAM_ENROLL_TEXTS.communityAsk, data.communityUrl);
+    } else if (data.mentor !== undefined) {
       const nick =
         data.mentor.nick === undefined ? '' : ` (t.me/${data.mentor.nick})`;
       text

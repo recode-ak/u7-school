@@ -10,6 +10,7 @@ import { StreamEnrollScreenDef } from '@u7-scl/ui';
 import { CoreErrors, type DomainError } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { EnrollWorld } from '../streams-enroll-world.test-kit';
+import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import {
   LOCKED_UNTIL,
   MENTOR,
@@ -89,6 +90,7 @@ describe('запись на поток — данные', () => {
       acceptsEntry: true,
       entryByRequest: false,
       mentor: { name: MENTOR_NAME },
+      communityUrl: COMMUNITY_URL,
       hasLiveEnrollment: false,
       enrolledHere: false,
       canApply: true,
@@ -129,6 +131,7 @@ describe('запись на поток — данные', () => {
       acceptsEntry: true,
       entryByRequest: false,
       mentor: { name: MENTOR_NAME },
+      communityUrl: COMMUNITY_URL,
       hasLiveEnrollment: false,
       enrolledHere: false,
       canApply: true,
@@ -152,6 +155,7 @@ describe('запись на поток — данные', () => {
       acceptsEntry: true,
       entryByRequest: false,
       mentor: { name: MENTOR_NAME },
+      communityUrl: COMMUNITY_URL,
       hasLiveEnrollment: false,
       enrolledHere: false,
       canApply: true,
@@ -618,6 +622,8 @@ describe('запись на поток — ментор для вопросов 
   const running = { status: 'active', isEnrolling: false } as const;
   const mentorOf = (screen: Awaited<ReturnType<typeof open>>) =>
     (screen.view().data as { mentor?: unknown }).mentor;
+  const communityUrlOf = (screen: Awaited<ReturnType<typeof open>>) =>
+    (screen.view().data as { communityUrl?: unknown }).communityUrl;
 
   test('профиль ментора с ником — в данных mentor { name, nick }; читается getUsersByIds по mentorId потока', async () => {
     const kit = plain().withMentorNick(NICK).kit();
@@ -630,10 +636,16 @@ describe('запись на поток — ментор для вопросов 
     ]);
   });
 
-  test('у профиля нет ника — mentor только с именем (строка без скобок)', async () => {
+  test('у профиля нет ника — в данных communityUrl: ссылка на сообщество из параметра фабрики streamsCodes({ communityUrl })', async () => {
     const screen = await open(plain().kit());
 
-    expect(mentorOf(screen)).toStrictEqual({ name: MENTOR_NAME });
+    expect(communityUrlOf(screen)).toBe(COMMUNITY_URL);
+  });
+
+  test('у профиля есть ник — communityUrl в данных нет', async () => {
+    const screen = await open(plain().withMentorNick(NICK).kit());
+
+    expect('communityUrl' in (screen.view().data as object)).toBe(false);
   });
 
   test('профиль ментора не прочитан (отказ чтения или пустой ответ) — mentor в данных нет, экран открыт и работает как прежде', async () => {
@@ -650,6 +662,7 @@ describe('запись на поток — ментор для вопросов 
       const screen = await open(kit);
       expect(screen.view().status).toBe('ready');
       expect('mentor' in (screen.view().data as object)).toBe(false);
+      expect('communityUrl' in (screen.view().data as object)).toBe(false);
       expect(actionNames(screen)).toEqual(['join', 'toStream']);
     }
   });
@@ -663,6 +676,7 @@ describe('запись на поток — ментор для вопросов 
     const screen = await open(kit, MENTOR);
 
     expect('mentor' in (screen.view().data as object)).toBe(false);
+    expect('communityUrl' in (screen.view().data as object)).toBe(false);
     expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
 

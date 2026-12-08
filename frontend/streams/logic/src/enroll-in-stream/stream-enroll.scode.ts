@@ -37,7 +37,8 @@ type EnrollData = DataOf<Enroll>;
  * В идущем потоке запись — заявка: способы те же, исход ведёт на «Заявка
  * отправлена». Недоступность — текст отказа правила домена; отклонённая заявка
  * ничего не блокирует. Ментор для вопросов по записи — профиль из
- * `getUsersByIds`, управляющему он не нужен. Способ записи выбирает
+ * `getUsersByIds`, управляющему он не нужен; без ника вопросы ведут в
+ * сообщество школы (`communityUrl` из параметра фабрики). Способ записи выбирает
  * `requiresEnrollmentKey`: со словом — поле `enterKey`, без слова — кнопка
  * `join`. Счёт неверных слов ведёт домен: исход `wrong_key` оставляет на этом же
  * адресе, экран перечитывает остаток и блокировку; слово не попадает ни в адрес,
@@ -87,6 +88,10 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       default:
         return undefined;
     }
+  }
+
+  constructor(private readonly communityUrl?: string) {
+    super();
   }
 
   override readonly actions: Partial<ActionSteps<Enroll, StreamsSubject>> = {
@@ -174,6 +179,11 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
         ? {}
         : { declineReason: record.declineReason }),
       ...(mentor === undefined ? {} : { mentor }),
+      ...(mentor === undefined ||
+      mentor.nick !== undefined ||
+      this.communityUrl === undefined
+        ? {}
+        : { communityUrl: this.communityUrl }),
       attemptsLeft: attempts.value.attemptsLeft,
       failedInSeries:
         attempts.value.attemptsLeft < ENROLLMENT_ATTEMPTS_LIMIT &&
