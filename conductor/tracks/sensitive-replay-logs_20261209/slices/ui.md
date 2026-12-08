@@ -147,3 +147,25 @@ CODE-04, TST-05, TST-08, TST-10, ERR-07, UI-26. Предикат — стати�
 - Тег `v0.25.0`.
 
 ## Отчёты
+
+### Red — `dmg-test-designer` (Sonnet), 2026-12-09
+
+**Статус:** готово. `bun test` dmg-ui — 7852 pass / 25 fail; `tsc` — только TS2339 «`spent` нет на `RefusalText`».
+
+- Red 1 — `core/src/runtime/refusal-text.test.ts` (новый): причина `executed` доходит до `Refusal.reason` (зелёный — ядро 0.18.0 разбирает); `RefusalText.spent` — 6 тестов, red (метода нет).
+- Red 2 — `conversation-wizard-outcomes.test.ts`: `test.each(['input','executed'])` × мессенджеры, red для `executed` (мастер не отброшен).
+- Red 3 — `page-form-model.test.ts` red для `executed`; `page-client.test.ts` `executed` зелёный до правки (заметка из текста отказа, перечитывание — только при `VERSION_CONFLICT`) — закрепление, красный канала страницы даёт `page-form-model`.
+- Red 4–6 — `schema-check.test.ts`: нейтральный текст `F.secret`/`F.sensitive` (литералы сверены с `IssueText.of`: `(regex)`, `(string, ожидается string)`, пустой путь `(object, ожидается Object)`, `(partial_check)`), red; открытое поле и схема без меток — зелёные.
+- Red 7–9 — `json-schema-view.test.ts`, `field-description.test.ts`, `input-form.test.ts`, `sensitive-examples.rule.test.ts`: `F.service` без реакции, зелёные.
+- Переписаны: `input-form.test.ts` (`SECRET_ISSUE_TEXT` → `'Значение не подходит (regex)'`, `partialCheck` → `(partial_check)`), `screen-instance.form.test.ts:86` → `(regex)`; удалён `schema-check.test.ts` «замечание без ключа у схемы-объекта с секретом — исходный текст» (→ Red 4).
+- **Сомнение:** тест беседы проверяет вид точным текстом `ErrorText` для `input` и `executed`; разойдутся тексты — разделить. Не берём сейчас: текст не меняется (бриф п. 5).
+- **Навигация:** нет.
+
+### Green — `dmg-ui-author` (Sonnet), 2026-12-09 — dmg-ui `41bb050`
+
+**Статус:** готово после эскалации. `bun run check` — 7877 pass / 0 fail; smoke ok.
+
+- `outcome.types.ts` (JSDoc `executed`), `refusal-text.ts` (`static spent`), `conversation-outcomes.ts` и `page-form-model.ts` (вызов `spent`, `CoreErrors` остался для `VERSION_CONFLICT`), `schema-check.ts` (`IssueText.of`; `SECRET_ISSUE_TEXT`, `SensitiveMask`, `text`, `secretAt` удалены).
+- **Эскалация → решение оркестратора:** каналы берут символы ядра из корня `dmg-ui`, `RefusalText` там не было — экспорт `RefusalText` из `core/src/index.ts` принят; автор по разрешению добавил `'RefusalText'` в `checks/package-manifest.test.ts` (состав входа). README «что сломано» — новый публичный класс в корне.
+- Критерии grep: `SECRET_ISSUE_TEXT`/`SchemaCheck.text` — только история `decisions.md`; `reason === 'input'` — только в `spent`.
+- Отклонения, сомнение, навигация, дубли — нет.

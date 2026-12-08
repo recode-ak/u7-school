@@ -64,9 +64,9 @@
 
 - [x] Task: Ветка `sensitive-replay-logs` в `dmg-ui`; `dmg-core` → `#v0.18.0`, peer `^0.18.0` (до push тега — временный `file:`, RELEASING п. 2); базовая линия `bun run check`, `bun run smoke` — dmg-ui `0e76622`
 - [x] Task: Бриф — `dmg-tech-lead` (`slices/ui.md`): `Refusal.reason` и `RefusalText.reasonOf`; новая причина как `input` в `chat-ui` (`conversation-outcomes.ts`) и `web-ui` (`page-form-model.ts`); `SchemaCheck` — формат текста из `dmg-core` вместо `SECRET_ISSUE_TEXT`; `F.service` в `json-schema-view`, видимости полей и сводке формы — без реакции; документы (`channel-package.md`, решение `D-UI-`, DEBT-UI-2 удалить, DEBT-UI-31 — оставить только набор символов)
-- [~] Task: Red — `dmg-test-designer`: беседа и страница при новой причине сбрасывают мастер и показывают вид; значение `F.secret` и `F.sensitive` не в замечании поля, у поля без метки текст схемы; `F.service` не влияет на форму. Запустить и убедиться, что падают
-- [ ] Task: Green — `dmg-ui-author`: `outcome.types.ts`, `refusal-text.ts`, два канала, `schema-check.ts`. `bun run check`, `bun run smoke`
-- [ ] Task: Документы — `documentarian` (flash по образцу): решение, `channel-package.md`, `debt.md`
+- [x] Task: Red — `dmg-test-designer`: беседа и страница при новой причине сбрасывают мастер и показывают вид; значение `F.secret` и `F.sensitive` не в замечании поля, у поля без метки текст схемы; `F.service` не влияет на форму. Запустить и убедиться, что падают — dmg-ui `41bb050` (25 red)
+- [x] Task: Green — `dmg-ui-author`: `outcome.types.ts`, `refusal-text.ts`, два канала, `schema-check.ts`. `bun run check`, `bun run smoke` — dmg-ui `41bb050`
+- [~] Task: Документы — `documentarian` (flash по образцу): решение, `channel-package.md`, `debt.md`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Релиз `dmg-ui` `0.25.0`: зависимость `#v0.18.0`, тег; push ветки, `main` и тега `v0.25.0` — **разрешён Нурболатом заранее** (терминал, 2026-12-09: «разрешаю пушить dmg-ui, потому что скоро пойду спать»), без `herald ask`
 - [ ] Task: Conductor - User Manual Verification 'dmg-ui: причина отказа, тексты, релиз' (Protocol in workflow.md)

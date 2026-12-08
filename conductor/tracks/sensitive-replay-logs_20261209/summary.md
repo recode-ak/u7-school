@@ -53,3 +53,11 @@
 | `schema-mark.test.ts` `sensitive.contains(служебное)` | → `sensitive-mask.test.ts` `containsSensitive` |
 | строка `fields.test.ts` после цикла | → тот же цикл |
 | `mark-text.test.ts` кейсы `oneOf`/`anyOf` с веткой `null` — переписаны (ветка `string`) | `X \| null` теперь поле само → `schema-text.test.ts` «nullable/nullish» |
+
+
+Ф3, `dmg-ui` (7849 → итог после green):
+
+| Удалённый / переписанный тест | Что защищал → где покрыто |
+|---|---|
+| `schema-check.test.ts` «замечание без ключа у схемы-объекта с секретом — исходный текст» (`toContain('42')`) | отменённое поведение (ФР-3: пустой путь нейтрален при метке в схеме) → Red 4 «пустой путь … нейтральный» |
+| переписаны: точные тексты `'Значение не подходит'` в `schema-check`, `input-form` (`SECRET_ISSUE_TEXT`), `screen-instance.form` | → нейтральный текст `IssueText` + `not.toContain(значение)`; тесты `input` в каналах → `test.each(['input','executed'])` |
