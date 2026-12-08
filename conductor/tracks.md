@@ -15,6 +15,11 @@
 
 ---
 
+- [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 17а очереди, первым**
+*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
+
+---
+
 - [?] **Кандидат: состояние из графа — для агента-разработчика: пути к коду у узлов, сжатие страниц, каталоги событий и ошибок на модуль (`dmg-core`, `dmg-ui`) — п. 18 очереди**
 *Заготовка: [roadmap/state-for-agents.md](../roadmap/state-for-agents.md)*
 
@@ -47,11 +52,6 @@
 
 - [?] **Кандидат: модуль «Мой профиль» — «Отзывы мне» (S08) и экраны о себе — п. 24 очереди**
 *Заготовка: [roadmap/my-profile.md](../roadmap/my-profile.md)*
-
----
-
-- [?] **Кандидат: несколько курсов и школ одновременно; после `mentor`**
-*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
 
 ---
 
