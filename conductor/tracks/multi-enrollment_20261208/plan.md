@@ -23,8 +23,8 @@
     - [ ] пересмотр тестов модуля (TST-08): `student.rules.test`, тесты `enroll`/`approve`/`reinstate` домена и backend, `school-student.dqs.test`, `group-bases.dqs.test`, `stream.module.student.test`
 - [x] Task: Red — `dmg-test-designer`: приёмка 1–4 spec (запись в другой модуль и во второй поток того же модуля; отказы своего потока; одобрение и возврат при живой записи в другом потоке; DQS `live`/`liveIn`/`isStudent`/`isStudentOf` на двух школах фикстур; группа — один член, уход из одного потока не исключает, из последнего исключает; ФР-8 — занятие в B закрывает открытое занятие в A). Запустить и убедиться, что падают — тесты коммитятся вместе с Green (workflow, п. 5)
 - [x] Task: Green — `dmg-domain-author`, затем `dmg-api-author`: удалить `notStudyingElsewhere` из правил и трёх UC; развить `SchoolStudentDqs`, удалить `liveRecord()`; `accept-group-leave` по решению брифа; автосмена занятия (ФР-8); лишний `findByUser` в `fetch` убрать; исправить ссылки на D-40 в комментариях. `ALREADY_STUDYING` остаётся до Ф2. `bun run scripts/agent-gate.ts`, `bun run check` `50354b3`
-- [~] Task: Ревью — `dmg-reviewer`; правки
-- [ ] Task: Conductor - User Manual Verification 'Домен и DQS' (Protocol in workflow.md)
+- [x] Task: Ревью — `dmg-reviewer`; правки `b9729b8`
+- [~] Task: Conductor - User Manual Verification 'Домен и DQS' (Protocol in workflow.md)
 
 **Приёмка Ф1:**
 - приёмки 1–4 и доменная часть приёмки 10 spec покрыты тестами, которые были красными до реализации;
