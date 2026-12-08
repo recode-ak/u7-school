@@ -62,6 +62,40 @@ describe('InactivitySweepJob — пороги', () => {
   });
 });
 
+describe('InactivitySweepJob — заявка в идущий поток', () => {
+  it.each(['requested', 'declined'] as const)(
+    'запись %s не обходится: через 30 дней ни событий, ни записи',
+    async (status) => {
+      env.seedStudents(studentState(status));
+
+      await sweepAt(30);
+
+      expect(env.ctx.published).toEqual([]);
+      expect(env.students.saved).toEqual([]);
+    },
+  );
+
+  it('одобренная заявка: бездействие — от «активен с», а не от подачи', async () => {
+    env.seedStudents(
+      studentState('active', {
+        steps: [{ stepId: STEP_1, status: 'issued', issuedAt: T0 + 10 * DAY }],
+        activeSince: T0 + 10 * DAY,
+      }),
+    );
+
+    await sweepAt(12);
+    expect(env.ctx.published).toEqual([]);
+
+    await sweepAt(15);
+    expect(env.ctx.published.map((e) => [e.name, e.payload])).toEqual([
+      [
+        'stream.student.inactivityWarning',
+        { studentId: STUDENT, userId: USER, streamId: STREAM, days: 5 },
+      ],
+    ]);
+  });
+});
+
 describe('InactivitySweepJob — повтор «через 2 дня»', () => {
   it('на 5-й — студенту; на 6-й тихо; на 7-й студенту и ментору; на 8-й тихо; на 9-й оба', async () => {
     env.seedStudents(studentState('active'));

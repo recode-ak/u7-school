@@ -165,6 +165,47 @@ describe('StreamPolicy.canReadContent', () => {
     ).toEqual(allowed);
   });
 
+  it.each([
+    'enrolled',
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+  ] as const)(
+    'участник потока со статусом %s — allowed (любой исход)',
+    (status) => {
+      expect(
+        canReadContent.evaluate(who(USER, 'GUEST'), {
+          stream,
+          student: StudentAr.restore(storedStudent(status, { userId: USER })),
+        }),
+      ).toEqual(allowed);
+    },
+  );
+
+  it.each(['requested', 'declined'] as const)(
+    'запись %s этого потока — denied: заявка и отклонённая материалов не читают',
+    (status) => {
+      const decision = canReadContent.evaluate(who(USER, 'GUEST'), {
+        stream,
+        student: StudentAr.restore(storedStudent(status, { userId: USER })),
+      });
+      expect(decision).toMatchObject({
+        allowed: false,
+        denyMessage: 'Нет доступа к материалам потока',
+      });
+    },
+  );
+
+  it('ментор потока при записи-заявке в контексте — allowed (право ментора не зависит от записи)', () => {
+    expect(
+      canReadContent.evaluate(who(MENTOR, 'GUEST'), {
+        stream,
+        student: StudentAr.restore(storedStudent('requested')),
+      }),
+    ).toEqual(allowed);
+  });
+
   it('запись студента другого потока — denied', () => {
     const decision = canReadContent.evaluate(who(USER, 'GUEST'), {
       stream,

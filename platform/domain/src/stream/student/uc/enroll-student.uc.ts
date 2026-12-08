@@ -8,11 +8,18 @@ import { StudentErrors } from '../student.errors';
 import { StudentEvents } from '../student.events';
 import { StudentRules } from '../student.rules';
 
-/** Исход ввода кодового слова: записан или слово неверно. */
+/** Исход ввода кодового слова: записан, подана заявка или слово неверно. */
 const EnrollOutcomeVo = v.variant('outcome', [
   v.object({
     outcome: v.pipe(v.literal('enrolled'), v.description('Исход: записан')),
     studentId: F.uuid('записи студента'),
+  }),
+  v.object({
+    outcome: v.pipe(
+      v.literal('requested'),
+      v.description('Исход: поток идёт — подана заявка ментору'),
+    ),
+    studentId: F.uuid('записи-заявки'),
   }),
   v.object({
     outcome: v.pipe(
@@ -25,25 +32,30 @@ const EnrollOutcomeVo = v.variant('outcome', [
 ]);
 
 /**
- * Зачисление на поток: студент — сам вызывающий (`userId` не во входе),
- * поэтому `allowAll`.
+ * Зачисление на поток в наборе или заявка в идущий: студент — сам вызывающий
+ * (`userId` не во входе), поэтому `allowAll`. В наборе — запись `enrolled`,
+ * в идущем — заявка `requested`, решение за ментором.
  */
 export const EnrollStudentUcDef = UseCaseDef.define({
   name: 'enrollStudent',
   label: 'Записаться на поток',
   description:
-    'Зачисляет вызывающего на поток: проверяет отсутствие живой записи, блокировку после неверных слов, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
+    'Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
   visible: true,
   policy: allowAll,
-  // Закрытому набору слово не важно — это правило первое; ментору не важно
-  // ни слово, ни остальное — второе. Дальше: попытки, живая запись, допуск,
-  // шаги; слово сверяется в `execute` последним.
+  // Закрытому потоку слово не важно — это правило первое; ментору не важно
+  // ни слово, ни остальное — второе. Затем окончательные факты о записях
+  // этого потока (выбывал, ждёт заявка) — раньше временной блокировки.
+  // Дальше: попытки, живая запись, допуск, шаги; слово сверяется в
+  // `execute` последним, отказ правила попытку не тратит.
   rules: [
-    StudentRules.rules.streamEnrolling,
+    StudentRules.rules.streamOpen,
     StudentRules.rules.notStreamMentor,
+    StudentRules.rules.notLeftThisStream,
+    StudentRules.rules.noPendingRequest,
     StudentRules.rules.attemptsAvailable,
     StudentRules.rules.notStudyingElsewhere,
     StudentRules.rules.prerequisitePassed,
@@ -69,11 +81,13 @@ export const EnrollStudentUcDef = UseCaseDef.define({
   errors: [
     StreamErrors.NOT_FOUND,
     StudentErrors.ENROLLMENT_CLOSED,
+    StudentErrors.LEFT_THIS_STREAM,
+    StudentErrors.REQUEST_PENDING,
     StudentErrors.TOO_MANY_ATTEMPTS,
     StudentErrors.ALREADY_STUDYING,
     StudentErrors.MENTOR_CANNOT_ENROLL,
     StudentErrors.PREREQUISITE_NOT_PASSED,
     StudentErrors.NO_STEPS,
   ],
-  emits: [StudentEvents.enrolled],
+  emits: [StudentEvents.enrolled, StudentEvents.requested],
 });

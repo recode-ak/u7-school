@@ -74,6 +74,11 @@ _Полей нет._
             "minimum": 0,
             "description": "Время зачисления"
           },
+          "activeSince": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Время начала учёбы после одобрения заявки или возврата"
+          },
           "status": {
             "enum": [
               "enrolled",
@@ -81,10 +86,12 @@ _Полей нет._
               "abandoned",
               "advanced",
               "not_advanced",
-              "unfinished"
+              "unfinished",
+              "requested",
+              "declined"
             ],
             "type": "string",
-            "description": "Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден)"
+            "description": "Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка"
           },
           "abandonDetails": {
             "type": "object",
@@ -282,7 +289,9 @@ _Полей нет._
                 "enum": [
                   "completed",
                   "abandoned",
-                  "in_progress"
+                  "in_progress",
+                  "requested",
+                  "declined"
                 ],
                 "type": "string",
                 "description": "категории исхода студента"

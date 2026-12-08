@@ -158,6 +158,34 @@ describe('GetStreamProgressUc — ответ', () => {
   });
 });
 
+describe('GetStreamProgressUc — заявки в идущий поток', () => {
+  it('заявка и отклонённая в списке студентов и сводке не видны: total — только участники', async () => {
+    seed(
+      member(1, 'active', [passed(STEP_1, 1)]),
+      member(2, 'requested'),
+      member(3, 'declined'),
+      member(4, 'abandoned'),
+    );
+
+    const { summary, students } = expectOk(await ask());
+
+    expect(students.map((row) => row.studentId)).toEqual([
+      testUuid(1),
+      testUuid(4),
+    ]);
+    expect(summary).toMatchObject({ total: 2, studying: 1, left: 1 });
+  });
+
+  it('в потоке только заявки — пустой список и нулевая сводка', async () => {
+    seed(member(1, 'requested'), member(2, 'declined'));
+
+    const res = expectOk(await ask());
+
+    expect(res.students).toEqual([]);
+    expect(res.summary.total).toBe(0);
+  });
+});
+
 describe('GetStreamProgressUc — одно чтение на весь список', () => {
   it.each([2, 5, 8])(
     'на %d студентах: findByStream = 1, findById = 0, findByUser = 0, streams.findById = 1',

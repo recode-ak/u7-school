@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import type { SchoolRole } from '@u7-scl/domain/user/contract';
+import { expectOk } from 'dmg-core/testing';
 import { GroupBasesDqs } from './group-bases.dqs';
 import { StudentAr } from './student/student.ar';
-import { STREAM, stored, T0 } from './student/student.fixture';
+import { MODULE, STEP_1, STREAM, stored, T0 } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import type { GroupBasisFacts } from './student-group.types';
 
@@ -67,6 +68,37 @@ describe('GroupBasesDqs', () => {
       expect(dqs.hasBasis()).toBe(true);
     },
   );
+
+  it.each(['requested', 'declined'] as const)(
+    'заявка в потоке (%s) — оснований в группе нет',
+    (status) => {
+      const dqs = new GroupBasesDqs([record(status)], facts());
+
+      expect(dqs.bases()).toEqual([]);
+      expect(dqs.hasBasis()).toBe(false);
+    },
+  );
+
+  it('заявка рядом со старым исходом: основание даёт только выпускник, заявка не добавляет studying', () => {
+    const dqs = new GroupBasesDqs(
+      [
+        record('advanced', { choice: 'undecided' }),
+        record('requested', { index: 1, streamId: OTHER_STREAM }),
+      ],
+      facts(),
+    );
+
+    expect(dqs.bases()).toEqual(['graduate']);
+  });
+
+  it('после одобрения заявка (active) даёт основание studying', () => {
+    const approved = record('requested', { index: 1 });
+    expect(new GroupBasesDqs([approved], facts()).bases()).toEqual([]);
+    expectOk(approved.approve(STEP_1, MODULE, T0 + 1));
+    expect(new GroupBasesDqs([approved], facts()).bases()).toEqual([
+      'studying',
+    ]);
+  });
 
   it.each([
     ['advanced', 'wants_next'],

@@ -62,7 +62,7 @@
 | `plan.students` | object[] | да | Идущие студенты (режим sync) |
 | `plan.students[].studentId` | string (uuid) | да | Идентификатор студента |
 | `plan.students[].userId` | string (uuid) | да | Идентификатор пользователя-студента |
-| `plan.students[].status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" | да | Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден) |
+| `plan.students[].status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
 | `plan.students[].kind` | "in_progress" \| "not_started" | да | Студент идёт по шагам или ещё не получил ни одного |
 | `plan.students[].behind` | string (uuid)[] | да | Шаги, оказавшиеся позади студента: будут зачтены |
 | `plan.students[].ahead` | string (uuid)[] | да | Шаги, оказавшиеся впереди студента |

@@ -24,6 +24,9 @@ describe('StudyRecordStates', () => {
     ['advanced', 'advanced'],
     ['not_advanced', 'notAdvanced'],
     ['unfinished', 'unfinished'],
+    // Мост до Ф5: заявка — «ждёт», отклонённая — «ушёл».
+    ['requested', 'waiting'],
+    ['declined', 'left'],
   ] as const)('закрытая запись %s — состояние %s', (status, state) => {
     expect(StudyRecordStates.of(closed(status), false)).toBe(state);
   });

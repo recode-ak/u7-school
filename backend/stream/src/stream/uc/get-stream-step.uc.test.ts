@@ -90,6 +90,34 @@ describe('GetStreamStepUc — доступ', () => {
   });
 });
 
+describe('GetStreamStepUc — заявка и отклонённая материалов не читают', () => {
+  it.each(['requested', 'declined'] as const)(
+    'запись %s в этом потоке — ACCESS_DENIED, курс не спрашивается',
+    async (status) => {
+      env.seedStudents(studentState(status, { steps: [done(STEP_1)] }));
+
+      expectErr(await ask(STEP_1), 'ACCESS_DENIED');
+      expect(env.course.received).toEqual([]);
+    },
+  );
+
+  it('одобренный со старой отклонённой записью в том же потоке — доступ, в каком бы порядке записи ни отдал репозиторий', async () => {
+    const declined = studentState('declined', {
+      uuid: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    });
+    const approved = studentState('active', {
+      steps: [done(STEP_1)],
+      enrolledAt: declined.enrolledAt + 1_000,
+    });
+
+    env.seedStudents(declined, approved);
+    expect(expectOk(await ask(STEP_1)).uuid).toBe(STEP_1);
+
+    env.seedStudents(approved, declined);
+    expect(expectOk(await ask(STEP_1)).uuid).toBe(STEP_1);
+  });
+});
+
 describe('GetStreamStepUc — замок по прогрессу', () => {
   it('студент: шаг completed в прогрессе — виден', async () => {
     expect(expectOk(await ask(STEP_1)).uuid).toBe(STEP_1);

@@ -5,7 +5,7 @@
 
 Вид: Агрегат (`aggregate`) · id: `open-school/stream/student` · поставщик: `dmg-core`
 
-Участие пользователя в потоке: зачисление, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).
+Участие пользователя в потоке: зачисление или заявка в идущий поток, прохождение шагов модуля и исход (пройден, пройден, но не освоен, не пройден или ушёл).
 
 ## Свойства
 
@@ -20,7 +20,8 @@
 | `streamId` | string (uuid) | да | Идентификатор потока |
 | `userId` | string (uuid) | да | Идентификатор пользователя |
 | `enrolledAt` | integer | да | Время зачисления |
-| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" | да | Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден) |
+| `activeSince` | integer | нет | Время начала учёбы после одобрения заявки или возврата |
+| `status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
 | `abandonDetails` | object | нет | Детали ухода студента |
 | `abandonDetails.who` | "self" \| "mentor" | да | инициатора ухода |
 | `abandonDetails.cause` | "voluntary" \| "inactivity" \| "by_mentor" | да | причины ухода |
@@ -70,6 +71,12 @@
   },
   "unfinished": {
     "label": "Не пройден"
+  },
+  "requested": {
+    "label": "Заявка"
+  },
+  "declined": {
+    "label": "Заявка отклонена"
   }
 }
 ```
@@ -78,6 +85,36 @@
 
 ```json
 {
+  "approve": {
+    "from": [
+      "requested"
+    ],
+    "to": "active",
+    "rejects": {
+      "enrolled": "STUDENT_REQUEST_NOT_PENDING",
+      "active": "STUDENT_REQUEST_NOT_PENDING",
+      "abandoned": "STUDENT_REQUEST_NOT_PENDING",
+      "advanced": "STUDENT_REQUEST_NOT_PENDING",
+      "not_advanced": "STUDENT_REQUEST_NOT_PENDING",
+      "unfinished": "STUDENT_REQUEST_NOT_PENDING",
+      "declined": "STUDENT_REQUEST_NOT_PENDING"
+    }
+  },
+  "decline": {
+    "from": [
+      "requested"
+    ],
+    "to": "declined",
+    "rejects": {
+      "enrolled": "STUDENT_REQUEST_NOT_PENDING",
+      "active": "STUDENT_REQUEST_NOT_PENDING",
+      "abandoned": "STUDENT_REQUEST_NOT_PENDING",
+      "advanced": "STUDENT_REQUEST_NOT_PENDING",
+      "not_advanced": "STUDENT_REQUEST_NOT_PENDING",
+      "unfinished": "STUDENT_REQUEST_NOT_PENDING",
+      "declined": "STUDENT_REQUEST_NOT_PENDING"
+    }
+  },
   "activate": {
     "from": [
       "enrolled"
@@ -88,7 +125,9 @@
       "abandoned": "STUDENT_NOT_ENROLLED",
       "advanced": "STUDENT_NOT_ENROLLED",
       "not_advanced": "STUDENT_NOT_ENROLLED",
-      "unfinished": "STUDENT_NOT_ENROLLED"
+      "unfinished": "STUDENT_NOT_ENROLLED",
+      "requested": "STUDENT_NOT_ENROLLED",
+      "declined": "STUDENT_NOT_ENROLLED"
     }
   },
   "drop": {
@@ -101,7 +140,9 @@
       "abandoned": "STUDENT_NOT_STUDYING",
       "advanced": "STUDENT_NOT_STUDYING",
       "not_advanced": "STUDENT_NOT_STUDYING",
-      "unfinished": "STUDENT_NOT_STUDYING"
+      "unfinished": "STUDENT_NOT_STUDYING",
+      "requested": "STUDENT_NOT_STUDYING",
+      "declined": "STUDENT_NOT_STUDYING"
     }
   },
   "abandon": {
@@ -114,7 +155,9 @@
       "abandoned": "STUDENT_NOT_STUDYING",
       "advanced": "STUDENT_NOT_STUDYING",
       "not_advanced": "STUDENT_NOT_STUDYING",
-      "unfinished": "STUDENT_NOT_STUDYING"
+      "unfinished": "STUDENT_NOT_STUDYING",
+      "requested": "STUDENT_NOT_STUDYING",
+      "declined": "STUDENT_NOT_STUDYING"
     }
   },
   "advance": {
@@ -127,7 +170,9 @@
     "to": "advanced",
     "rejects": {
       "enrolled": "STUDENT_NOT_COMPLETABLE",
-      "abandoned": "STUDENT_NOT_COMPLETABLE"
+      "abandoned": "STUDENT_NOT_COMPLETABLE",
+      "requested": "STUDENT_NOT_COMPLETABLE",
+      "declined": "STUDENT_NOT_COMPLETABLE"
     }
   },
   "notAdvance": {
@@ -140,7 +185,9 @@
     "to": "not_advanced",
     "rejects": {
       "enrolled": "STUDENT_NOT_COMPLETABLE",
-      "abandoned": "STUDENT_NOT_COMPLETABLE"
+      "abandoned": "STUDENT_NOT_COMPLETABLE",
+      "requested": "STUDENT_NOT_COMPLETABLE",
+      "declined": "STUDENT_NOT_COMPLETABLE"
     }
   },
   "markUnfinished": {
@@ -153,7 +200,9 @@
     "to": "unfinished",
     "rejects": {
       "enrolled": "STUDENT_NOT_COMPLETABLE",
-      "abandoned": "STUDENT_NOT_COMPLETABLE"
+      "abandoned": "STUDENT_NOT_COMPLETABLE",
+      "requested": "STUDENT_NOT_COMPLETABLE",
+      "declined": "STUDENT_NOT_COMPLETABLE"
     }
   }
 }
@@ -166,9 +215,11 @@
 #### Работает с агрегатом
 
 - [Принять уход из группы студентов](acceptGroupLeave.md)
+- [Принять заявку в поток](approveEnrollmentRequest.md)
 - [Завершить шаг](completeStep.md)
 - [Указать исход студента](completeStudent.md)
 - [Продолжить занятие](continueSession.md)
+- [Отклонить заявку в поток](declineEnrollmentRequest.md)
 - [Убрать выпускников из группы](dismissAlumni.md)
 - [Выйти из потока](dropStudent.md)
 - [Закончить занятие](endSession.md)
@@ -182,6 +233,7 @@
 - [Мониторинг бездействующих студентов](index.md#open-school/stream/inactivitySweep)
 - [Оставить выпускников в группе](keepAlumni.md)
 - [Пересмотр выпускников](listAlumniReview.md)
+- [Заявки в поток](listEnrollmentRequests.md)
 - [Кого исключить из группы студентов](listGroupExclusions.md)
 - [Мои записи](listOwnStudents.md)
 - [Снять студента с учёбы](markAbandoned.md)
@@ -194,17 +246,19 @@
 
 | Вид | Узлов |
 |---|---|
-| Доменное правило | 6 |
-| [Событие](../../events.md#open-school/stream) | 13 |
-| [Ошибка](../../errors.md#open-school/stream) | 23 |
+| Доменное правило | 8 |
+| [Событие](../../events.md#open-school/stream) | 16 |
+| [Ошибка](../../errors.md#open-school/stream) | 26 |
 
 ## Доменное правило
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
 | <a id="open-school/stream/student/attemptsAvailable"></a>Попытки не исчерпаны `attemptsAvailable` | После трёх неверных слов подряд запись закрывается на время; смена кодового слова потока блокировку снимает. |  | → Отказывает ошибкой: [Слишком много неверных слов](../../errors.md#open-school/stream/student/STUDENT_TOO_MANY_ATTEMPTS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/noPendingRequest"></a>Нет ждущей заявки в поток `noPendingRequest` | Повторно подать заявку в поток нельзя, пока ментор не решил по прежней. |  | → Отказывает ошибкой: [Заявка уже подана — ментор ещё не решил](../../errors.md#open-school/stream/student/STUDENT_REQUEST_PENDING)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/notLeftThisStream"></a>Не выбывал из этого потока `notLeftThisStream` | Записаться в поток нельзя, если пользователь из него уже выбыл: вернуть может только ментор. |  | → Отказывает ошибкой: [Ты уже был в этом потоке — вернуться можно через ментора](../../errors.md#open-school/stream/student/STUDENT_LEFT_THIS_STREAM)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/notStreamMentor"></a>Не ментор потока `notStreamMentor` | Ментор потока не записывается в него студентом. |  | → Отказывает ошибкой: [Вы ведёте этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="open-school/stream/student/notStudyingElsewhere"></a>Нет живой записи студента `notStudyingElsewhere` | Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке. |  | → Отказывает ошибкой: [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/notStudyingElsewhere"></a>Нет живой записи студента `notStudyingElsewhere` | Зачислить можно, только если пользователь сейчас не учится и не зачислен ни в одном потоке. |  | → Отказывает ошибкой: [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |
 | <a id="open-school/stream/student/prerequisitePassed"></a>Предыдущий модуль пройден `prerequisitePassed` | Зачислить на модуль можно, только если пройден предыдущий модуль курса (если он есть). |  | → Отказывает ошибкой: [Сначала пройдите предыдущий модуль](../../errors.md#open-school/stream/student/STUDENT_PREREQUISITE_NOT_PASSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="open-school/stream/student/streamEnrolling"></a>Поток в наборе `streamEnrolling` | Зачислить можно только в поток, который находится в наборе. |  | → Отказывает ошибкой: [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
-| <a id="open-school/stream/student/streamHasSteps"></a>В потоке есть шаги `streamHasSteps` | Зачислить можно только в поток, в снимке контента которого есть шаг. |  | → Отказывает ошибкой: [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/streamHasSteps"></a>В потоке есть шаги `streamHasSteps` | Зачислить можно только в поток, в снимке контента которого есть шаг. |  | → Отказывает ошибкой: [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)<br>← Проверяет правило: [Принять заявку в поток](approveEnrollmentRequest.md), [Записаться на поток](enrollStudent.md) |
+| <a id="open-school/stream/student/streamOpen"></a>Поток открыт `streamOpen` | Записаться можно в поток в наборе или идущий: в наборе — зачисление, в идущем — заявка ментору. |  | → Отказывает ошибкой: [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)<br>← Проверяет правило: [Записаться на поток](enrollStudent.md) |

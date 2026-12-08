@@ -6,6 +6,7 @@ import {
 } from '@u7-scl/domain/course/contract';
 import { StudentEvents } from '@u7-scl/domain/stream/contract';
 import {
+  FulfillWishErDef,
   WishModuleDef,
   type WishState,
   type WishStatus,
@@ -74,6 +75,24 @@ function enrolled(): EnvelopeOf<typeof StudentEvents.enrolled> {
   };
   return {
     ...StudentEvents.enrolled.make(payload),
+    eventId: crypto.randomUUID(),
+    occurredAt: TEST_NOW,
+    aggregateId: payload.studentId,
+    cause: { kind: 'request', requestId: 'r-1' },
+    correlationId: 'c-1',
+  };
+}
+
+/** Одобрение заявки в идущий поток (поздний вход): тот же `userId` и `moduleId`, что у `enrolled`. */
+function requestApproved(): EnvelopeOf<typeof StudentEvents.requestApproved> {
+  const payload = {
+    studentId: crypto.randomUUID(),
+    userId: USER,
+    streamId: crypto.randomUUID(),
+    moduleId: MODULE,
+  };
+  return {
+    ...StudentEvents.requestApproved.make(payload),
     eventId: crypto.randomUUID(),
     occurredAt: TEST_NOW,
     aggregateId: payload.studentId,
@@ -205,6 +224,68 @@ describe('FulfillWishEr — module-желания', () => {
     expect(await statuses()).toEqual({
       [c.uuid]: 'fulfilled',
       [m.uuid]: 'fulfilled',
+    });
+  });
+});
+
+describe('FulfillWishEr — поздний вход: одобрение заявки', () => {
+  it('Def слушает enrolled и requestApproved', () => {
+    expect(FulfillWishErDef.on).toEqual([
+      StudentEvents.enrolled,
+      StudentEvents.requestApproved,
+    ]);
+  });
+
+  it.each(['expressed', 'confirmed'] as const)(
+    'requestApproved: course-желание (%s) по модулю потока → fulfilled',
+    async (status) => {
+      const w = courseWish(status);
+      seed(w);
+      courseAnswers([COURSE]);
+
+      expectOk(await makeEr().handle(requestApproved()));
+
+      expect(await statuses()).toEqual({ [w.uuid]: 'fulfilled' });
+    },
+  );
+
+  it('requestApproved: module-желание того же модуля → fulfilled, другой модуль — не меняется', async () => {
+    const same = moduleWish('expressed');
+    const other = moduleWish('confirmed', OTHER_MODULE);
+    seed(same, other);
+
+    expectOk(await makeEr().handle(requestApproved()));
+
+    expect(await statuses()).toEqual({
+      [same.uuid]: 'fulfilled',
+      [other.uuid]: 'confirmed',
+    });
+  });
+
+  it('реагирует на stream.student.requestApproved из шины', async () => {
+    const w = courseWish('expressed');
+    seed(w);
+    courseAnswers([COURSE]);
+    const bus = new MemoryBus();
+    const er = makeEr();
+    const handled = trackHandling(er);
+    er.subscribe(bus);
+
+    bus.publish(requestApproved());
+    await handled();
+
+    expect(await statuses()).toEqual({ [w.uuid]: 'fulfilled' });
+  });
+
+  it('повтор requestApproved с новым eventId — без записей и событий (D-47)', async () => {
+    seed(courseWish('expressed'), moduleWish('confirmed'));
+    courseAnswers([COURSE]);
+    const er = makeEr();
+    await expectIdempotentReaction({
+      event: requestApproved(),
+      deliver: (event) => er.handle(event),
+      published: ctx.published,
+      state: () => structuredClone(wishes.saved),
     });
   });
 });

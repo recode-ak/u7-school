@@ -15,7 +15,24 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
   ENROLLMENT_CLOSED: {
     kind: 'conflict',
     label: 'Набор на поток закрыт.',
-    description: 'Зачислить можно только в поток, который находится в наборе.',
+    description: 'Записаться можно в поток в наборе или идущий',
+  },
+  REQUEST_PENDING: {
+    kind: 'conflict',
+    label: 'Заявка уже подана — ментор ещё не решил',
+    description:
+      'В этот поток у пользователя уже есть заявка, по которой ментор не решил.',
+  },
+  LEFT_THIS_STREAM: {
+    kind: 'conflict',
+    label: 'Ты уже был в этом потоке — вернуться можно через ментора',
+    description:
+      'Пользователь выбыл из этого потока: повторно записаться в него нельзя, возвращает ментор.',
+  },
+  REQUEST_NOT_PENDING: {
+    kind: 'conflict',
+    label: 'Заявка уже рассмотрена',
+    description: 'Принять или отклонить можно только ждущую решения заявку.',
   },
   TOO_MANY_ATTEMPTS: {
     kind: 'conflict',

@@ -1,7 +1,11 @@
 import type { ReadonlyAr, Timestamp } from 'dmg-core';
 import type { StreamAr } from './stream/stream.ar';
-import type { StreamStudentFact } from './stream/stream.types';
+import type {
+  StreamMemberFact,
+  StreamStudentFact,
+} from './stream/stream.types';
 import type { StudentAr } from './student/student.ar';
+import { MEMBER_STATUSES } from './student/student.state';
 import type { LagInfo, RosterEntry } from './student/student.types';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -49,8 +53,8 @@ export class StreamMembersDqs {
   ) {}
 
   /**
-   * Факты о студентах для правила `studentsSettled` и состава потока: поток
-   * спрашивает у студентов только итог, статус сырой.
+   * Факты обо всех записях потока, включая заявки, — для правила
+   * `studentsSettled`: поток спрашивает у студентов только итог, статус сырой.
    */
   facts(): StreamStudentFact[] {
     return this.students.map((student) => {
@@ -66,14 +70,23 @@ export class StreamMembersDqs {
     });
   }
 
+  /** Факты об участниках потока — состав без заявок и отклонённых заявок. */
+  memberFacts(): StreamMemberFact[] {
+    return this.facts().flatMap((fact) => {
+      const status = MEMBER_STATUSES.find((it) => it === fact.status);
+      return status === undefined ? [] : [{ ...fact, status }];
+    });
+  }
+
   /**
-   * Отставание на момент `at`: время без активности (0 — шагов нет) и
-   * уровень. Критично — больше 7 суток, отстаёт — больше 4; иначе — на 30%+
-   * от медианы учащихся. Ушедшие и завершившие — `on_track`.
+   * Отставание участников на момент `at`: время без активности (0 — шагов
+   * нет) и уровень. Критично — больше 7 суток, отстаёт — больше 4; иначе — на
+   * 30%+ от медианы учащихся. Ушедшие и завершившие — `on_track`.
    */
   roster(at: Timestamp): RosterEntry[] {
-    const members = this.students.filter((student) =>
-      student.belongsToStream(this.stream.uuid),
+    const members = this.students.filter(
+      (student) =>
+        student.belongsToStream(this.stream.uuid) && student.isMember(),
     );
     const hours = members.map((student) => {
       const last = student.lastActivityAt();

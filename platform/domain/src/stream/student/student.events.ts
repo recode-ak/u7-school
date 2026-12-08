@@ -19,6 +19,37 @@ export const StudentEvents = EventDef.define('stream.student', {
       moduleId: F.uuid('модуля потока'),
     }),
   },
+  requested: {
+    label: 'Подана заявка в идущий поток',
+    description:
+      'Пользователь вошёл в уже идущий поток: создана запись-заявка, решение за ментором потока или администратором. Потребитель — уведомление ментору.',
+    payload: v.object({
+      studentId: F.uuid('записи-заявки'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+    }),
+  },
+  requestApproved: {
+    label: 'Заявка в идущий поток принята',
+    description:
+      'Ментор потока или администратор принял заявку: запись учится с первого шага снимка потока. Событие enrolled при этом не публикуется. Потребитель — реализация желаний по модулю.',
+    payload: v.object({
+      studentId: F.uuid('записи студента'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+      moduleId: F.uuid('модуля потока'),
+    }),
+  },
+  requestDeclined: {
+    label: 'Заявка в идущий поток отклонена',
+    description:
+      'Ментор потока или администратор отклонил заявку: запись закрыта, повторная заявка — новой записью.',
+    payload: v.object({
+      studentId: F.uuid('записи-заявки'),
+      userId: F.uuid('пользователя'),
+      streamId: F.uuid('потока'),
+    }),
+  },
   completed: {
     label: 'Студент завершил модуль потока',
     description:

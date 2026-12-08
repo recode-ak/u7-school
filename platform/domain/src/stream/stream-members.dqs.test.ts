@@ -71,6 +71,51 @@ describe('StreamMembersDqs.facts', () => {
   });
 });
 
+describe('StreamMembersDqs — заявки в потоке', () => {
+  const students = () => [
+    withActivity(testUuid(1), 'active', 2),
+    withActivity(testUuid(2), 'requested'),
+    withActivity(testUuid(3), 'declined'),
+    withActivity(testUuid(4), 'abandoned'),
+  ];
+
+  it('facts — все записи потока: заявка не settled (блокирует завершение), отклонённая settled', () => {
+    const facts = new StreamMembersDqs(stream, students()).facts();
+    expect(
+      facts.map((f) => [f.studentId, f.status, f.settled, f.inProgress]),
+    ).toEqual([
+      [testUuid(1), 'active', false, true],
+      [testUuid(2), 'requested', false, false],
+      [testUuid(3), 'declined', true, false],
+      [testUuid(4), 'abandoned', true, false],
+    ]);
+  });
+
+  it('memberFacts — только участники: заявки и отклонённой нет, статус и факты прежние', () => {
+    const facts = new StreamMembersDqs(stream, students()).memberFacts();
+    expect(
+      facts.map((f) => [f.studentId, f.status, f.settled, f.inProgress]),
+    ).toEqual([
+      [testUuid(1), 'active', false, true],
+      [testUuid(4), 'abandoned', true, false],
+    ]);
+  });
+
+  it('roster — только участники: заявка и отклонённая в составе не видны', () => {
+    const res = new StreamMembersDqs(stream, students()).roster(AT);
+    expect(res.map((r) => r.studentId)).toEqual([testUuid(1), testUuid(4)]);
+  });
+
+  it('только заявки — состав пуст', () => {
+    const dqs = new StreamMembersDqs(stream, [
+      withActivity(testUuid(2), 'requested'),
+      withActivity(testUuid(3), 'declined'),
+    ]);
+    expect(dqs.memberFacts()).toEqual([]);
+    expect(dqs.roster(AT)).toEqual([]);
+  });
+});
+
 describe('StreamMembersDqs.roster', () => {
   const roster = (...students: StudentAr[]) =>
     new StreamMembersDqs(stream, students).roster(AT);

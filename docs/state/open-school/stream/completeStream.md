@@ -68,7 +68,7 @@ _Полей нет._
 
 - [Недопустимый переход статуса. Поток не может быть завершён.](../../errors.md#open-school/stream/stream/STREAM_NOT_ACTIVE)
 - [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-- [Нельзя завершить поток: есть студенты без исхода. Сначала укажите исход для каждого.](../../errors.md#open-school/stream/stream/STREAM_STUDENTS_IN_PROGRESS)
+- [Нельзя завершить поток: есть студенты без исхода или заявки без решения. Сначала укажите исход каждому и решите по заявкам.](../../errors.md#open-school/stream/stream/STREAM_STUDENTS_IN_PROGRESS)
 
 #### Работает с агрегатом
 

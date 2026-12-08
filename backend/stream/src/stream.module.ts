@@ -57,9 +57,11 @@ import { InactivitySweepJob } from './student/job/inactivity-sweep.job';
 import { SessionSweepJob } from './student/job/session-sweep.job';
 import type { StudentRepo } from './student/student.repo';
 import { AcceptGroupLeaveUc } from './student/uc/accept-group-leave.uc';
+import { ApproveEnrollmentRequestUc } from './student/uc/approve-enrollment-request.uc';
 import { CompleteStepUc } from './student/uc/complete-step.uc';
 import { CompleteStudentUc } from './student/uc/complete-student.uc';
 import { ContinueSessionUc } from './student/uc/continue-session.uc';
+import { DeclineEnrollmentRequestUc } from './student/uc/decline-enrollment-request.uc';
 import { DismissAlumniUc } from './student/uc/dismiss-alumni.uc';
 import { DropStudentUc } from './student/uc/drop-student.uc';
 import { EndSessionUc } from './student/uc/end-session.uc';
@@ -72,6 +74,7 @@ import { GetStudentInactivityUc } from './student/uc/get-student-inactivity.uc';
 import { GetStudentProgressUc } from './student/uc/get-student-progress.uc';
 import { KeepAlumniUc } from './student/uc/keep-alumni.uc';
 import { ListAlumniReviewUc } from './student/uc/list-alumni-review.uc';
+import { ListEnrollmentRequestsUc } from './student/uc/list-enrollment-requests.uc';
 import { ListGroupExclusionsUc } from './student/uc/list-group-exclusions.uc';
 import { ListOwnStudentsUc } from './student/uc/list-own-students.uc';
 import { MarkAbandonedUc } from './student/uc/mark-abandoned.uc';
@@ -157,6 +160,9 @@ export const streamMap = {
     listTopicWarningRecipients: ListTopicWarningRecipientsUc,
     listAbandonmentRecipients: ListAbandonmentRecipientsUc,
     enrollStudent: EnrollStudentUc,
+    approveEnrollmentRequest: ApproveEnrollmentRequestUc,
+    declineEnrollmentRequest: DeclineEnrollmentRequestUc,
+    listEnrollmentRequests: ListEnrollmentRequestsUc,
     completeStep: CompleteStepUc,
     completeStudent: CompleteStudentUc,
     dropStudent: DropStudentUc,

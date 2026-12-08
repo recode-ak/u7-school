@@ -351,7 +351,7 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
     expect(mentor.last().text).toContain('Нельзя завершить поток');
     expect(mentor.last().text).toContain('есть студенты без исхода');
-    expect(mentor.last().text).toContain('Сначала укажите исход для каждого');
+    expect(mentor.last().text).toContain('Сначала укажите исход каждому');
     expect(mentor.last().text).toContain('JS Core — с учащимся');
     expect((await streamState('stream-busy')).status).toBe('active');
     expect((await studentRecord('stud-busy')).status).toBe('active');

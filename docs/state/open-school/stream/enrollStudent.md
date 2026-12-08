@@ -5,7 +5,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/enrollStudent` · поставщик: `dmg-core` · открыт человеку
 
-Зачисляет вызывающего на поток: проверяет отсутствие живой записи, блокировку после неверных слов, допуск к модулю и наличие шагов; кодовое слово сверяет последним.
+Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним.
 
 ## Свойства
 
@@ -57,6 +57,24 @@
       "type": "object",
       "properties": {
         "outcome": {
+          "const": "requested",
+          "description": "Исход: поток идёт — подана заявка ментору"
+        },
+        "studentId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Идентификатор записи-заявки"
+        }
+      },
+      "required": [
+        "outcome",
+        "studentId"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "outcome": {
           "const": "wrong_key",
           "description": "Исход: неверное кодовое слово, попытка учтена"
         },
@@ -91,24 +109,29 @@
 #### Проверяет правило
 
 - [Попытки не исчерпаны](student.md#open-school/stream/student/attemptsAvailable)
+- [Нет ждущей заявки в поток](student.md#open-school/stream/student/noPendingRequest)
+- [Не выбывал из этого потока](student.md#open-school/stream/student/notLeftThisStream)
 - [Не ментор потока](student.md#open-school/stream/student/notStreamMentor)
 - [Нет живой записи студента](student.md#open-school/stream/student/notStudyingElsewhere)
 - [Предыдущий модуль пройден](student.md#open-school/stream/student/prerequisitePassed)
-- [Поток в наборе](student.md#open-school/stream/student/streamEnrolling)
 - [В потоке есть шаги](student.md#open-school/stream/student/streamHasSteps)
+- [Поток открыт](student.md#open-school/stream/student/streamOpen)
 
 #### Публикует
 
 - [Студент зачислен](../../events.md#open-school/stream/student/enrolled)
+- [Подана заявка в идущий поток](../../events.md#open-school/stream/student/requested)
 
 #### Отказывает ошибкой
 
 - [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
 - [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
 - [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)
+- [Ты уже был в этом потоке — вернуться можно через ментора](../../errors.md#open-school/stream/student/STUDENT_LEFT_THIS_STREAM)
 - [Вы ведёте этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)
 - [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)
 - [Сначала пройдите предыдущий модуль](../../errors.md#open-school/stream/student/STUDENT_PREREQUISITE_NOT_PASSED)
+- [Заявка уже подана — ментор ещё не решил](../../errors.md#open-school/stream/student/STUDENT_REQUEST_PENDING)
 - [Слишком много неверных слов](../../errors.md#open-school/stream/student/STUDENT_TOO_MANY_ATTEMPTS)
 
 #### Работает с агрегатом

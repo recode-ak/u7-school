@@ -22,8 +22,13 @@ const student = StudentAr.restore(stored('active'));
 const stream = StreamAr.restore(streamStored('active'));
 const ctx = { student, stream };
 
-const { isSelf, canComplete, canMarkAbandoned, canReadActive } =
-  StudentPolicy.rules;
+const {
+  isSelf,
+  canComplete,
+  canMarkAbandoned,
+  canReadActive,
+  canDecideRequest,
+} = StudentPolicy.rules;
 
 describe('StudentPolicy.isSelf', () => {
   it.each(['SUBSCRIBER', 'GUEST'] as const)(
@@ -82,6 +87,50 @@ describe.each([
 
   it('без субъекта (гость-вызывающий) — denied', () => {
     expect(rule.evaluate(undefined, ctx).allowed).toBe(false);
+  });
+});
+
+describe('StudentPolicy.canDecideRequest', () => {
+  const requestCtx = () => ({
+    student: StudentAr.restore(stored('requested')),
+    stream,
+  });
+
+  it('ментор потока — allowed', () => {
+    expect(
+      canDecideRequest.evaluate(who(MENTOR, 'GUEST'), requestCtx()),
+    ).toEqual(allowed);
+  });
+
+  it('админ, не ментор потока — allowed', () => {
+    expect(
+      canDecideRequest.evaluate(who(OTHER_MENTOR, 'ADMIN'), requestCtx()),
+    ).toEqual(allowed);
+  });
+
+  it.each([
+    ['ментор другого потока', who(OTHER_MENTOR, 'GUEST')],
+    ['сам подавший заявку', who(USER, 'GUEST')],
+    ['пользователь с ролью GUEST', who(OTHER_USER, 'GUEST')],
+  ])('%s — denied', (_, subject) => {
+    expect(canDecideRequest.evaluate(subject, requestCtx()).allowed).toBe(
+      false,
+    );
+  });
+
+  it('без субъекта (гость-вызывающий) — denied', () => {
+    expect(canDecideRequest.evaluate(undefined, requestCtx()).allowed).toBe(
+      false,
+    );
+  });
+
+  it('отказ называет решение по заявке', () => {
+    expect(
+      canDecideRequest.evaluate(who(OTHER_USER, 'GUEST'), requestCtx()),
+    ).toMatchObject({
+      allowed: false,
+      denyMessage: 'Недостаточно прав для решения по заявке',
+    });
   });
 });
 

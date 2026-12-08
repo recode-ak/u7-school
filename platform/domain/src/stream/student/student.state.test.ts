@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import * as v from 'valibot';
 import { StudentArDef } from './student.ar';
 import { STEP_1, STREAM, STUDENT, USER } from './student.fixture';
+import * as statuses from './student.state';
 
 const T = Date.UTC(2026, 5, 1, 10);
 
@@ -37,6 +38,8 @@ describe('StudentState — разбор записи', () => {
         'advanced',
         'not_advanced',
         'unfinished',
+        'requested',
+        'declined',
       ] as const
     ).map((status) => ({
       title: `статус ${status} допустим`,
@@ -87,6 +90,49 @@ describe('StudentState — решение организатора и момен
       });
     },
   );
+});
+
+describe('StudentState — перечни статусов', () => {
+  const MEMBERS = [
+    'enrolled',
+    'active',
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+  ];
+
+  it('MEMBER_STATUSES — шесть статусов участника потока', () => {
+    expect<string[]>([...statuses.MEMBER_STATUSES].sort()).toEqual(
+      [...MEMBERS].sort(),
+    );
+  });
+
+  it('STUDENT_STATUSES — статусы участника плюс заявка и отклонённая', () => {
+    expect<string[]>([...statuses.STUDENT_STATUSES].sort()).toEqual(
+      [...MEMBERS, 'requested', 'declined'].sort(),
+    );
+  });
+});
+
+describe('StudentState — «активен с» (D-36)', () => {
+  it('запись без activeSince читается: поля в результате нет', () => {
+    const result = parse(record);
+
+    expect(result.success).toBe(true);
+    expect(result.output).not.toHaveProperty('activeSince');
+  });
+
+  it('activeSince читается и сохраняется при разборе', () => {
+    const result = parse({ ...record, activeSince: T + 5 });
+
+    expect(result.success).toBe(true);
+    expect(result.output).toMatchObject({ activeSince: T + 5 });
+  });
+
+  it('activeSince не момент — отказ', () => {
+    expect(parse({ ...record, activeSince: 'вчера' }).success).toBe(false);
+  });
 });
 
 describe('StudentState — занятия (D-36)', () => {

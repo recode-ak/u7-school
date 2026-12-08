@@ -10,7 +10,7 @@ const SEPARATOR = ' · ';
 /** Название строки, когда потока в ответе нет: ссылка на него всё равно нужна. */
 const NO_TITLE = 'Поток без названия';
 
-/** Значок статуса записи: свой у каждого из шести статусов домена. */
+/** Значок статуса записи: свой у каждого статуса домена. */
 const MARKS: Readonly<Record<StudentStatus, string>> = {
   enrolled: '▶️',
   active: '▶️',
@@ -18,6 +18,8 @@ const MARKS: Readonly<Record<StudentStatus, string>> = {
   not_advanced: '🟡',
   unfinished: '❌',
   abandoned: '🚪',
+  requested: '📨',
+  declined: '🚫',
 };
 
 /** Подпись статуса записи — та же, что у агрегата: человек читает её в списке. */
@@ -28,6 +30,8 @@ const TEXTS: Readonly<Record<StudentStatus, string>> = {
   not_advanced: 'Пройден, но не освоен',
   unfinished: 'Не пройден',
   abandoned: 'Ушёл',
+  requested: 'Заявка',
+  declined: 'Заявка отклонена',
 };
 
 /**

@@ -15,8 +15,9 @@ import { StudentRules } from './student.rules';
 
 // Перенос `LegacyStreamAr.enroll` (a-root.test.ts, ветки отказов) и
 // `canEnrollNextModule` (policy.test.ts) на правила зачисления (D-40).
-// Порядок: набор → не ментор потока → попытки не исчерпаны → активная запись →
-// допуск → нет шагов; кодовое слово — не правило: сверяется в `execute`
+// Порядок: поток открыт (набор или идёт) → не ментор потока → не выбывал из
+// этого потока → нет ждущей заявки → попытки не исчерпаны → живая запись →
+// допуск → есть шаги; кодовое слово — не правило: сверяется в `execute`
 // (`StreamAr.acceptsEnrollmentKey`), неверное слово — исход `ok` с записью
 // попытки, а блокировка — отказ `attemptsAvailable`. Набор в legacy не
 // проверялся (P3-63). «Ментор потока не записывается в него студентом» — правило `notStreamMentor`.
@@ -37,24 +38,36 @@ const baseCtx = {
 };
 
 const {
-  streamEnrolling,
+  streamOpen,
   notStreamMentor,
+  notLeftThisStream,
+  noPendingRequest,
   attemptsAvailable,
   notStudyingElsewhere,
   prerequisitePassed,
   streamHasSteps,
 } = StudentRules.rules;
 
-describe('streamEnrolling', () => {
-  it('поток в наборе — ok', () => {
-    expectOk(streamEnrolling.check(baseCtx));
-  });
+// Прежний блок `streamEnrolling` удалён (TST-08): «active → ENROLLMENT_CLOSED»
+// отменено входом в идущий поток (ФР-1); граница «открыт» — здесь.
+describe('streamOpen', () => {
+  it.each(['enrollment', 'active'] as const)(
+    'поток в статусе %s (набор или идёт) — ok',
+    (status) => {
+      expectOk(
+        streamOpen.check({
+          ...baseCtx,
+          stream: StreamAr.restore(streamStored(status)),
+        }),
+      );
+    },
+  );
 
-  it.each(['active', 'completed', 'archived'] as const)(
+  it.each(['completed', 'archived'] as const)(
     'поток в статусе %s — STUDENT_ENROLLMENT_CLOSED',
     (status) => {
       const error = expectErr(
-        streamEnrolling.check({
+        streamOpen.check({
           ...baseCtx,
           stream: StreamAr.restore(streamStored(status)),
         }),
@@ -77,6 +90,108 @@ describe('notStreamMentor', () => {
       'STUDENT_MENTOR_CANNOT_ENROLL',
     );
     expect(error.kind).toBe('conflict');
+  });
+});
+
+const OTHER_STREAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+describe('notLeftThisStream (ФР-7)', () => {
+  it('записей нет — ok', () => {
+    expectOk(notLeftThisStream.check(baseCtx));
+  });
+
+  it('выбывший из этого потока — STUDENT_LEFT_THIS_STREAM (conflict)', () => {
+    const error = expectErr(
+      notLeftThisStream.check({
+        ...baseCtx,
+        userStudents: [
+          student('abandoned', {
+            abandonDetails: { who: 'self', cause: 'voluntary' },
+          }),
+        ],
+      }),
+      'STUDENT_LEFT_THIS_STREAM',
+    );
+    expect(error.kind).toBe('conflict');
+  });
+
+  it('старая запись abandoned без abandonDetails тоже блокирует', () => {
+    expectErr(
+      notLeftThisStream.check({
+        ...baseCtx,
+        userStudents: [student('abandoned')],
+      }),
+      'STUDENT_LEFT_THIS_STREAM',
+    );
+  });
+
+  it('правило действует и в наборе, и в идущем потоке (поток не смотрит)', () => {
+    for (const status of ['enrollment', 'active'] as const) {
+      expectErr(
+        notLeftThisStream.check({
+          ...baseCtx,
+          stream: StreamAr.restore(streamStored(status)),
+          userStudents: [student('abandoned')],
+        }),
+        'STUDENT_LEFT_THIS_STREAM',
+      );
+    }
+  });
+
+  it('выбыл из другого потока — ok', () => {
+    expectOk(
+      notLeftThisStream.check({
+        ...baseCtx,
+        userStudents: [student('abandoned', { streamId: OTHER_STREAM })],
+      }),
+    );
+  });
+
+  it.each(['declined', 'requested', 'advanced', 'unfinished'] as const)(
+    'запись %s в этом потоке — ok (блокирует только abandoned)',
+    (status) => {
+      expectOk(
+        notLeftThisStream.check({
+          ...baseCtx,
+          userStudents: [student(status)],
+        }),
+      );
+    },
+  );
+});
+
+describe('noPendingRequest', () => {
+  it('записей нет — ok', () => {
+    expectOk(noPendingRequest.check(baseCtx));
+  });
+
+  it('ждущая заявка в этом потоке — STUDENT_REQUEST_PENDING (conflict)', () => {
+    const error = expectErr(
+      noPendingRequest.check({
+        ...baseCtx,
+        userStudents: [student('requested')],
+      }),
+      'STUDENT_REQUEST_PENDING',
+    );
+    expect(error.kind).toBe('conflict');
+  });
+
+  it('заявка в другом потоке — ok', () => {
+    expectOk(
+      noPendingRequest.check({
+        ...baseCtx,
+        userStudents: [student('requested', { streamId: OTHER_STREAM })],
+      }),
+    );
+  });
+
+  it('отклонённая заявка в этом потоке — ok: повторная заявка новой записью', () => {
+    expectOk(
+      noPendingRequest.check({
+        ...baseCtx,
+        userStudents: [student('declined')],
+      }),
+    );
   });
 });
 
@@ -134,8 +249,15 @@ describe('notStudyingElsewhere', () => {
     expectOk(notStudyingElsewhere.check(baseCtx));
   });
 
-  it.each(['abandoned', 'advanced', 'not_advanced', 'unfinished'] as const)(
-    'только запись в статусе %s — ok',
+  it.each([
+    'abandoned',
+    'advanced',
+    'not_advanced',
+    'unfinished',
+    'requested',
+    'declined',
+  ] as const)(
+    'только запись в статусе %s — ok (заявка и отклонённая не мешают записи)',
     (status) => {
       expectOk(
         notStudyingElsewhere.check({
@@ -159,6 +281,22 @@ describe('notStudyingElsewhere', () => {
       expect(error.kind).toBe('conflict');
     },
   );
+
+  it('заявка в другом потоке не мешает записи; живая запись рядом с заявкой — отказ', () => {
+    expectOk(
+      notStudyingElsewhere.check({
+        ...baseCtx,
+        userStudents: [student('requested', { streamId: OTHER_STREAM })],
+      }),
+    );
+    expectErr(
+      notStudyingElsewhere.check({
+        ...baseCtx,
+        userStudents: [student('requested'), student('active')],
+      }),
+      'STUDENT_ALREADY_STUDYING',
+    );
+  });
 
   it('поток значения не имеет: живая запись в этом же потоке тоже отказ', () => {
     expectErr(

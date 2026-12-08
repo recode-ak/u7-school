@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  ApproveEnrollmentRequestUcDef,
   CompleteStepUcDef,
   CompleteStudentUcDef,
   DropStudentUcDef,
@@ -73,7 +74,7 @@ const stream = {
   version: 0,
 };
 
-// Зачисление — только в поток в наборе (F-4C); остальные сценарии — в потоке в обучении.
+// Зачисление — в поток в наборе (F-4C), в идущий — заявка; остальные сценарии — в потоке в обучении.
 const ENROLL_STREAM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const enrollingStream = {
   ...stream,
@@ -446,5 +447,81 @@ describe('U7App: неверное кодовое слово пишет попы�
 
     expect(blocked.ok).toBe(false);
     expect(!blocked.ok && blocked.error.code).toBe('STUDENT_TOO_MANY_ATTEMPTS');
+  });
+});
+
+// Поздний вход на настоящей сборке: заявка в идущий поток желание не
+// закрывает, одобрение ментором публикует `requestApproved` — его слушает
+// ER `fulfillWish`, и желание по модулю потока реализуется.
+describe('U7App: одобрение заявки в идущий поток закрывает желание по модулю', () => {
+  const APPLICANT = '45454545-4545-4545-8545-454545454545';
+  const WISH = '67676767-6767-4767-8767-676767676767';
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+
+  const wishStatus = async () => {
+    const rows = JSON.parse(
+      await readFile(join(dir, 'wish', 'wishes.json'), 'utf8'),
+    ) as Array<{ uuid: string; status: string }>;
+    return rows.find((r) => r.uuid === WISH)?.status;
+  };
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-request-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream]),
+    );
+    await mkdir(join(dir, 'wish'), { recursive: true });
+    await Bun.write(
+      join(dir, 'wish', 'wishes.json'),
+      JSON.stringify([
+        {
+          uuid: WISH,
+          userId: APPLICANT,
+          target: { kind: 'module', moduleId: MODULE },
+          status: 'expressed',
+          createdAt: T0,
+        },
+      ]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('enrollStudent в идущий поток → заявка; approveEnrollmentRequest ментора → requestApproved → ER fulfillWish: желание fulfilled', async () => {
+    const requested = expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        EnrollStudentUcDef.command({ streamId: STREAM }),
+        new UserCaller(userSubject({ uuid: APPLICANT, roles: ['SUBSCRIBER'] })),
+        testTrace(),
+      ),
+    );
+    expect(requested.outcome).toBe('requested');
+    const studentId =
+      requested.outcome === 'requested' ? requested.studentId : '';
+
+    expectOk(
+      await app.apiApp.dispatch(
+        StreamModuleDef,
+        ApproveEnrollmentRequestUcDef.command({ streamId: STREAM, studentId }),
+        new UserCaller(userSubject({ uuid: MENTOR, roles: ['GUEST'] })),
+        testTrace(),
+      ),
+    );
+
+    expect(await waitReaction(dir, 'wish', 'fulfillWish')).not.toHaveLength(0);
+    expect(await wishStatus()).toBe('fulfilled');
+    const rows = JSON.parse(
+      await readFile(join(dir, 'streams', 'students.json'), 'utf8'),
+    ) as Array<{ uuid: string; status: string }>;
+    expect(rows.find((r) => r.uuid === studentId)?.status).toBe('active');
   });
 });

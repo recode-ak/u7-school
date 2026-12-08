@@ -43,7 +43,8 @@
 | `student.streamId` | string (uuid) | да | Идентификатор потока |
 | `student.userId` | string (uuid) | да | Идентификатор пользователя |
 | `student.enrolledAt` | integer | да | Время зачисления |
-| `student.status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" | да | Статус студента: зачислен, учится, ушёл или исход модуля (пройден; пройден, но не освоен; не пройден) |
+| `student.activeSince` | integer | нет | Время начала учёбы после одобрения заявки или возврата |
+| `student.status` | "enrolled" \| "active" \| "abandoned" \| "advanced" \| "not_advanced" \| "unfinished" \| "requested" \| "declined" | да | Статус студента: зачислен, учится, ушёл, исход модуля (пройден; пройден, но не освоен; не пройден), заявка в идущий поток или отклонённая заявка |
 | `student.abandonDetails` | object | нет | Детали ухода студента |
 | `student.abandonDetails.who` | "self" \| "mentor" | да | инициатора ухода |
 | `student.abandonDetails.cause` | "voluntary" \| "inactivity" \| "by_mentor" | да | причины ухода |
@@ -62,7 +63,7 @@
 | `student.session.last` | object | нет | Последнее закрытое занятие с итогом |
 | `student.session.returnableUntil` | integer | нет | Время до которого последнее занятие можно вернуть |
 | `student.outcome` | object | да | Категория и признаки исхода студента |
-| `student.outcome.category` | "completed" \| "abandoned" \| "in_progress" | да | категории исхода студента |
+| `student.outcome.category` | "completed" \| "abandoned" \| "in_progress" \| "requested" \| "declined" | да | категории исхода студента |
 | `student.outcome.signs` | "passed" \| "not_mastered" \| "unfinished" \| "never_started" \| "left_voluntarily" \| "removed_by_mentor"[] | да | Признаки исхода: завершения или ухода |
 | `student.inProgress` | boolean | да | студент учится или только зачислен |
 | `student.enrolled` | boolean | да | студент зачислен и ещё не начал учиться |
