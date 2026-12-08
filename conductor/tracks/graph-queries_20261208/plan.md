@@ -24,10 +24,10 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 ## Фаза 1: `dmg-core` — ядро запросов
 
-- [ ] Task: Подготовка и базовая линия
-    - [ ] worktree и ветка `graph-queries` в `dmg-core` от `v0.16.2`; `bun install` в рабочей копии u7-school трека
-    - [ ] базовая линия: `bun run check` и `CI=true bun test` в u7-school и `dmg-core` — числа в `summary.md`
-- [ ] Task: Бриф Ф1 (`dmg-tech-lead`)
+- [x] Task: Подготовка и базовая линия `bd80fb1`
+    - [x] worktree и ветка `graph-queries` в `dmg-core` от `v0.16.2`; `bun install` в рабочей копии u7-school трека
+    - [x] базовая линия: `bun run check` и `CI=true bun test` в u7-school и `dmg-core` — числа в `summary.md`
+- [~] Task: Бриф Ф1 (`dmg-tech-lead`)
     - [ ] набор связей «зависят от X» и «X запускает» сверить на T2 (`submitReview`) по графу u7 (`bun run graph`, только чтение) и на учебном приложении
     - [ ] форма поля вида связи (В-15) в порту видов графа; разметка связей ядра; резолвер путей, вынесенный из `StateDocs` (В-5); разрешение `id` (В-4)
 - [ ] Task: Red-тесты (`dmg-test-designer`) на `src/testing/example`
