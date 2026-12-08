@@ -92,14 +92,14 @@
 
 **Приёмка Ф7:** у узлов со схемами есть файл деталей, суть ссылается на него; на обзоре токенов меньше, чем в Ф6, качество то же. Ф6 решила «нет» — фаза снимается с записью в `summary.md`.
 
-## Фаза 8: итог и релизы
+## Фаза 8: итог и релизы [checkpoint: f9e5b2b3e]
 
 - [x] Task: Финальный гейт (95b5e87f7; u7 6409, core 3124, ui 7838 pass, 0 fail) — `CI=true bun test` в трёх репо против базовой линии; триаж; удалённые тесты — таблица в `summary.md`
 - [x] Task: `summary.md` (d14c0d9ce) — цель, изменения, решения (В-9–В-14 и решения без ответа), узлы без пути, решение по разделению с цифрами; удалить заготовку `roadmap/state-for-agents.md` и строку в `roadmap/index.md`; ссылки на неё — на итог трека
 - [x] Task: Релизы пакетов (dmg-core c50b0d8 v0.16.0, dmg-ui 5094dbe v0.23.0; push — Нурболат, herald q_ht6t6wqc1n; в 0.16.0 — маршрут роли, хвост Ф6, q_gbcwdggm3f) — `dmg-core` 0.16.0, затем `dmg-ui` 0.23.0 (peer `^0.16.0`): слияние ветки в `main` пакета, `check`, тег; **push — herald ask без срока**, ждать ответа
 - [x] Task: u7-school на тегах (263ba6ad0; docs gen — записано 0; check зелёный, 6409 pass) (`#v0.16.0`, `#v0.23.0`), симлинки сняты, `bun install`, `dmg:sync`, `agents:sync`, `docs:gen`, `check`; CHANGELOG — секция релиза u7-school
 - [x] Task: Хвосты приёмки по `workflow.md`; `summary-tails.md` (7e89acc97; маршрут роли — dmg-core 0.16.0; LEGACY_MARKERS — dmg-core 0.16.1)
-- [ ] Task: Conductor - User Manual Verification 'Итог и релизы' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Итог и релизы' (Protocol in workflow.md)
 
 **Приёмка Ф8:** критерии 4–7 spec; `check` зелёный в трёх репо; теги пакетов вышли; обсуждения «каталоги на модуль» и «отказ, снятый доступностью» сняты; слияние ветки u7-school в `main` и выкатка — по решению Нурболата.
 
