@@ -60,16 +60,16 @@
 
 ## Фаза 3: заявка в идущий поток — домен и backend
 
-- [x] Task: Бриф — `dmg-tech-lead` (Opus, high) ([бриф](./slices/stream-request.md); `MEMBER_STATUSES` + `requested`/`declined`, `isRequested`/`isMember`, `activeSince`; UC `approveEnrollmentRequest`/`declineEnrollmentRequest`/`listEnrollmentRequests`; `fulfillWish` += `requestApproved`; материалы — только участник)
+- [x] Task: Бриф — `dmg-tech-lead` (Opus, high) ([бриф](./slices/stream-request.md); `MEMBER_STATUSES` + `requested`/`declined`, `isRequested`/`isMember`, `activeSince`; UC `approveEnrollmentRequest`/`declineEnrollmentRequest`/`listEnrollmentRequests`; `fulfillWish` += `requestApproved`; материалы — только участник) edc1f58
     - [x] статусы «заявка» и «отклонена» в `STUDENT_STATUSES`; признак записи (не живая, не завершённая); `outcomeCategory` и `OutcomeCategoryVo`
     - [x] читатели статуса — каждый с решением: `SchoolStudentDqs`, `GroupBasesDqs`, `StreamMembersDqs` и `studentsSettled`, `stream-content-sync.dcs.ts`, `student-progress.dqs.ts`, `stream-progress.dqs.ts`, `student-fate.dqs.ts` (peer-review), `student.json-repo.ts` (sweep), `get-active-student.uc.ts`, `get-student-by-user.uc.ts`, `Record<StudentStatus,…>` во `frontend/app/src/study-record-states.ts`, `frontend/learning/logic/src/my-study/study-record-marks.ts`, `streams-world.test-kit.ts`, `student-outcome-standing.ts`
     - [x] `enrollStudent`: правило «набор или идёт» вместо `streamEnrolling`; исход `requested`; правила «заявка уже подана», «нет записи `abandoned` в этом потоке» (ФР-7) — до сверки слова; событие заявки отдельно от `enrolled`
     - [x] UC `approveRequest` / `declineRequest`, Policy `mentorOrAdmin`, поле «активен с», события решения
     - [x] тесты, закрепляющие состав (перечни ошибок, событий, UC) — grep по `*.test.ts`
     - [x] сверка с разделом «Вход от п. 20а» — каждый пункт с местом в коде
-- [ ] Task: Red — `dmg-test-designer` (high): сценарии критериев 1, 2, 5 spec, «заявка не мешает записи в другой поток», «поток с заявкой не завершить», допуск; запустить — падают
-- [ ] Task: Green — `dmg-domain-author` (Opus): состояние, правила, Ar, UC, события, ошибки, читатели статуса
-- [ ] Task: Green — `dmg-api-author`: backend (`student.json-repo.ts`, сборка модуля); гейт, `bun run check`
+- [x] Task: Red — `dmg-test-designer` (high): сценарии критериев 1, 2, 5 spec, «заявка не мешает записи в другой поток», «поток с заявкой не завершить», допуск; запустить — падают 323e80b (коммит вместе с Green)
+- [x] Task: Green — `dmg-domain-author` (Opus): состояние, правила, Ar, UC, события, ошибки, читатели статуса 323e80b
+- [x] Task: Green — `dmg-api-author`: backend (`student.json-repo.ts`, сборка модуля); гейт, `bun run check` 323e80b (6647 pass / 0 fail; три UC `visible: false` до Ф5 — UI-11)
 - [ ] Task: Живые записи — `dmg-data-keeper`: новые статусы и поле, старые `abandoned` без `abandonDetails`, повторные записи выбывших в одном потоке в данных; миграция не ожидается — иначе протокол опасной задачи
 - [ ] Task: Безопасность — `dmg-security-auditor`: допуск решения по заявке, подача без обхода попыток и блокировки, гонка одобрения с записью в другой поток
 - [ ] Task: Ревью — `dmg-reviewer` (Opus); правки
@@ -90,7 +90,7 @@
 
 ## Фаза 5: заявка — экраны и уведомления
 
-- [ ] Task: Бриф — `dmg-tech-lead`, со сверкой «Вход от п. 20а» (п. 8): экраны `stream-enroll`, `stream-enrolled` (заявка в идущий поток; состояния — из записи потока), заявки на «Студентах потока» и экран решения (образец `decide-group-join`), уведомления ментору (запись в наборе, заявка), студенту (одобрение со ссылкой в группу, отказ); получатели — менторы потока; действия в уведомлении — по контракту `dmg-ui`, иначе ссылка на экран решения
+- [ ] Task: Бриф — `dmg-tech-lead`, со сверкой «Вход от п. 20а» (п. 8); UC `approveEnrollmentRequest`, `declineEnrollmentRequest`, `listEnrollmentRequests` из Ф3 включить `visible: true` вместе с экранами (UI-11): экраны `stream-enroll`, `stream-enrolled` (заявка в идущий поток; состояния — из записи потока), заявки на «Студентах потока» и экран решения (образец `decide-group-join`), уведомления ментору (запись в наборе, заявка), студенту (одобрение со ссылкой в группу, отказ); получатели — менторы потока; действия в уведомлении — по контракту `dmg-ui`, иначе ссылка на экран решения
 - [ ] Task: Red — `dmg-test-designer`: логика экранов и уведомлений, снимки; запустить — падают
 - [ ] Task: Green — `dmg-ui-author`; гейт, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer` (Opus); правки

@@ -300,3 +300,32 @@ Spec: ФР-1, ФР-1а, ФР-7, ФР-5 (поле «активен с»), кри�
 - Отчёты `dmg-data-keeper` и `dmg-security-auditor` без `error`; `bun run docs:gen` без лишнего diff; `bun run check` и `agent-gate` зелёные.
 
 ## Отчёты
+
+### Red — `dmg-test-designer` (Sonnet, high)
+
+- Новые: `backend/stream/src/student/uc/{approve,decline}-enrollment-request.uc.test.ts`, `list-enrollment-requests.uc.test.ts` (падают на импорте — UC нет).
+- Изменены: домен `stream/` (Ar, state, rules, errors, policy, `stream.rules`/`errors`/`policy`, `stream-members`/`group-bases`/`own-student`/`school-student` DQS, `stream.module.student`), backend (`enroll-student`, `get-student-by-user`, `get-active-student`, `get-student-in-stream`, `stream-students`, `get-stream-progress`, `get-stream-step`, `get-stream-lesson-steps`, `inactivity-sweep`), `backend/wish/.../fulfill-wish.er.test.ts`, frontend `study-record-states.test.ts`, `study-record-marks.test.ts`.
+- Red по существу: схема не принимает `requested`/`declined`, нет методов, правил, ошибок, событий, UC; tsc — 198 ошибок, только в тестах. `stream.rules.test.ts` (заявка блокирует завершение, отклонённая нет) — зелёный характеризующий: правило не меняется, решает `settled`. `stream-card.scode.test.ts` — зелёный.
+- Сверх брифа: тесты моста frontend, `student.state.test.ts` (статусы, `activeSince`), охранный тест выхода `getStreamMembers`. Имена: `ListEnrollmentRequestsUc`/`Def` в `student/uc/`, строка в `STUDENT_UC`; выход `{ requests: [{ studentId, userId, requestedAt }] }`; `STREAM_NOT_FOUND` для несуществующего потока.
+- TST-08: блок `streamEnrolling` → `streamOpen` (`active → ENROLLMENT_CLOSED` отменено ФР-1); `enroll-student.uc.test.ts` — «не в наборе», «закрыт раньше слова», «блокировка» переписаны с `active` на `completed`/`archived`, порядок — восемь шагов.
+- Дублей вне границ нет.
+- Решения оркестратора по сомнениям: имена и место запроса — принять; `inactiveDays` без шагов от `activeSince` — верное прочтение решения 5; интеграционный сценарий «одобрение → `fulfillWish`» в `runners/assembly/tests/u7-app.student.test.ts` — дописывает `dmg-api-author`.
+
+### Green домена — `dmg-domain-author` (Opus)
+
+- Сделано по решениям 1–11, 14, 16, 17, О-1: `MEMBER_STATUSES`/`MemberStatus`, `activeSince`, ошибки и события, `StudentAr.request/approve/decline`, `isRequested`, `isMember` (через `MEMBER_STATUSES`), `isTerminal`, `inactiveDays`; правила `streamOpen`, `notLeftThisStream`, `noPendingRequest`; `canDecideRequest`; три Def UC; `StreamMemberFact`, `memberFacts()`, `roster` по `isMember`; текст `STUDENTS_IN_PROGRESS`; `isStreamStudent && isMember`; `GetStreamMembers` — `F.picklist(MEMBER_STATUSES)`; `fulfillWish.on += requestApproved` (backend wish правки не требует); мост frontend; `stream.md` §2. Backend — только `get-stream-members.uc.ts` → `memberFacts()`.
+- Типизация red-тестов поправлена без смены смысла (`it.each([...X])`, `expect<string[]>`).
+- Проверки: домен, frontend, wish — 3850 pass / 0 fail; backend/stream — 11 fail (зона `dmg-api-author`); u7-bot — 1 fail (эскалация 1).
+- Эскалации и решения оркестратора:
+  1. `runners/u7-bot/tests/e2e/stream-lifecycle.e2e.test.ts:354` проверяет старую подстроку «Сначала укажите исход для каждого» → ожидание правит `dmg-api-author` под новый текст `STUDENTS_IN_PROGRESS`.
+  2. UI-11 (`arch:check`): UC `visible: true` без экрана до Ф5 → в Ф3 три UC `visible: false` (тест модуля — ожидание правится), в Ф5 включаются вместе с экранами (пункт в брифе Ф5). Отклонены: красный `arch:check` до Ф5; правка `dmg-ui`.
+  3. ARC-12 (C-DEBT-62): «(О-1)» в названии describe `backend/wish/.../fulfill-wish.er.test.ts:231` → убрать.
+- Сомнения приняты: `isMember` через `MEMBER_STATUSES` (один источник с составом потока); счётчик UC в комментарии `stream.module.ts` — оставлен.
+
+### Green backend — `dmg-api-author` (Opus)
+
+- `enroll-student.uc.ts` (`isEnrolling` → `enroll`, иначе `request`); реализации трёх UC (`approve` — первый шаг из текущего снимка, `userStudents` без самой записи; `list` — `findByStream` + `isRequested`, давние первыми) и регистрация; `get-student-by-user` — `isTerminal() && isMember()`; материалы — `OwnStudentDqs.inStream`.
+- По решениям оркестратора: три Def — `visible: false` (UI-11), тест модуля поправлен; e2e `stream-lifecycle` — новая подстрока; «(О-1)» снято из теста wish; сценарий сборки «заявка → одобрение → желание `fulfilled`» в `u7-app.student.test.ts`; `docs:gen` — 18 файлов + 3 листа UC.
+- Заготовки UC — руками: `gen uc` отказывает при готовом Def (и с `--adopt`).
+- Проверки (оркестратор): гейт зелёный (28 пакетов), `bun run check` — 6642 + 5 pass / 0 fail, `arch:check` 0. Коммит 323e80b.
+- Сомнения — на ревью: ветвление `execute` по `stream.isEnrolling()` (API-01; альтернатива — `StudentAr.admit`); отбор и порядок заявок в UC (альтернатива — `StreamMembersDqs.requests()`).
