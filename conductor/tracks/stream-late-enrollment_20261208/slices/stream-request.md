@@ -329,3 +329,45 @@ Spec: ФР-1, ФР-1а, ФР-7, ФР-5 (поле «активен с»), кри�
 - Заготовки UC — руками: `gen uc` отказывает при готовом Def (и с `--adopt`).
 - Проверки (оркестратор): гейт зелёный (28 пакетов), `bun run check` — 6642 + 5 pass / 0 fail, `arch:check` 0. Коммит 323e80b.
 - Сомнения — на ревью: ветвление `execute` по `stream.isEnrolling()` (API-01; альтернатива — `StudentAr.admit`); отбор и порядок заявок в UC (альтернатива — `StreamMembersDqs.requests()`).
+
+### Живые записи — `dmg-data-keeper` (Sonnet)
+
+- По коду: новые статусы и `activeSince` (optional) старые записи читают как есть; `abandoned` без `abandonDetails` — участник; миграция не нужна. Смена выбора записи для материалов («первая в файле» → самая новая, `OwnStudentDqs.inStream`) меняет доступ, только если у пары в одном потоке несколько записей.
+- Сервер (2026-12-08, один прогон только на чтение, разрешение Нурболата — herald `q_a77f4t07hm`), `streams/students.json`: 104 записи (`abandoned` 65, `advanced` 22, `active` 14, `not_advanced` 3); неизвестных статусов, `abandoned` без деталей, `activeSince`/`requested`/`declined` — 0; пар (человек, поток) с ≥2 записями — 0; людей с ≥2 живыми — 0. Миграция не нужна, доступ к материалам ни у кого не меняется.
+- **Риск отката (подтверждён):** после первой `requested`/`declined` в `students.json` предыдущий релиз падает на `v.parse(Rows)` для всех чтений студентов (данные не теряются). Перед выкаткой — `bun run backup`; откат после первой заявки — только с ручной правкой таких записей (Нурболат). → в `summary.md` трека, раздел выкатки.
+- Наблюдение: при равном `enrolledAt` `inStream` берёт более раннюю в файле — на данных 0 случаев.
+
+### Безопасность — `dmg-security-auditor` (Opus)
+
+- `error` нет. Подмена `streamId`/`studentId`, `listEnrollmentRequests`, порядок правил `enrollStudent`, читатели статуса — обхода нет. `visible: false` — только пометка графа: три UC вызываются транспортом уже сейчас.
+- **major 1 — завершение потока «заявкой по кругу»:** поток без слова в `active` + повторная заявка сразу после отказа + `studentsSettled` → скрипт не даёт завершить поток. Вопрос Нурболату (herald `q_arwh6g7two`): A — оставить, защита словом (рекомендация); B — `completeStream` отклоняет ждущие; C — пауза после отказа.
+- **major 2 — выпускник подаёт заявку в свой поток:** `inStream` берёт заявку (затем отклонённую) → `ACCESS_DENIED` к материалам своего потока, ломаются «что дальше» и карточка. Подтверждено временным тестом. **Решение оркестратора (переигрывает О-2):** заявку в поток, где у человека уже есть запись-участник с итогом, запрещает правило записей этого потока — новая ошибка (итог в этом потоке уже есть); `abandoned` — по-прежнему `LEFT_THIS_STREAM`. Тогда у пары (человек, поток) заявка возможна только без записи-участника, и самая новая запись не скрывает участника.
+- **minor — одобрение в завершённом потоке** (гонка `enrollStudent` ↔ `completeStream`, общего замка нет): `approveEnrollmentRequest.rules` += `streamOpen` (заявки в наборе не бывает, значит фактически «поток идёт»); тест «заявка в `completed` → одобрение запрещено». `decline` — без правил.
+- info: решение 15 — принятый риск; две параллельные заявки одной пары — второе одобрение `ALREADY_STUDYING`; утечка «`studentId` в потоке» через порядок `load` → Policy — как у `markAbandoned`, состав потока открыт.
+
+### Ревью — `dmg-reviewer` (Opus)
+
+- `error` нет; решения 1–17, О-1…О-4 и «Вход от п. 20а» пп. 1–9 соблюдены.
+- major (TST-08/09) — дубли и зеркала Def: `stream.module.student.test.ts` :168, :191, :210, :224 (порядок `rules`/`policy`/`emits`/`errors`, `safeParse` выхода `getStreamMembers`); `enroll-student.uc.test.ts` — :321, :342, :356, :411, :420, :428, :434, :598, :470, :477, `it.each` по двум статусам :172, :183, :445 (матрица — в правиле); `fulfill-wish.er.test.ts` :232, :239, :252, :280 (оставить :265 и сквозной в сборке); `student.state.test.ts:95–116` «перечни статусов».
+- minor: отбор и порядок заявок в UC → `StreamMembersDqs.requests()` со вторичным ключом `uuid` (API-01); `userStudents` в `approve` — в `fetch`, не в `load` (use-case.md §3, D-58); мелкие дубли (approve :102, :163; decline :107, :157; `enroll` :386; `get-stream-step` :94; `own-student.dqs` :74, :86; `stream-members.dqs` :109; `get-student-by-user` :75; `get-active-student` :75; `group-bases.dqs` :82; `student.rules` :128, :285; `list-enrollment-requests` :95 — тест фейка); `inactivity-sweep.job.test.ts:78` и approve — шаг выдан в момент `activeSince`, тест не доказывает поле; литералы текстов в `student.errors.test.ts` :25, :37 и `student.state.test.ts:133`; `stream.md` :21, :23 — «в каждый поток», абзац о возврате — к Ф4.
+- Сомнения авторов: ветвление `isEnrolling` в `enroll` — оставить (use-case.md §6); `isMember` через `MEMBER_STATUSES` — оставить; две фабрики `enroll`/`request` (aggregate.md §5) — кандидат в долг.
+
+### Решения оркестратора — круг правок
+
+1. Тесты — удалить всё, что ревьюер назвал (major и minor), кроме тестов, которые остаются единственным покрытием поведения после удаления; брифовые сценарии «ментор / блокировка / живая запись в идущем» покрыты тестом порядка :210 — удаляются (TST-08 сильнее раздела «Шаги»). `student.errors.test.ts` — литералы новых текстов удалить, тест «нет сырого статуса» оставить. Строки удалений — в `summary.md` (оркестратор).
+2. `StreamMembersDqs.requests()` — ждущие заявки потока, давние первыми, вторичный ключ `uuid`; UC `listEnrollmentRequests` — через него.
+3. `approveEnrollmentRequest`: `userStudents` — в `fetch`; `rules` += `streamOpen` (security minor; тест «заявка в `completed` → одобрение запрещено», код `ENROLLMENT_CLOSED`).
+4. **Выпускник и свой поток (security major 2, переигрывает О-2):** новое правило `notFinishedThisStream` сразу после `notLeftThisStream` — запись этого потока с категорией `completed` → новая ошибка `FINISHED_THIS_STREAM` (conflict) «Ты уже прошёл этот поток — записаться в него снова нельзя»; в `EnrollStudentUcDef.rules` и `errors`, комментарий порядка. Тест UC: выпускник вводит слово своего потока → отказ, записи нет, попытка не записана; материалы выпускника не меняются.
+5. `inactivity-sweep.job.test.ts:78` и тесты approve — данные, где без `activeSince` результат был бы иным, либо честное название.
+6. `stream.md` :21, :23 — по ревью.
+7. Две фабрики `enroll`/`request` → долг `C-DEBT` (оркестратор).
+8. Завершение потока при ждущих заявках (security major 1) — ждёт ответа Нурболата (`q_arwh6g7two`, «Жди меня»).
+9. **Ответ Нурболата (`q_arwh6g7two`, herald):** завершение потока — вариант A (оставить, защита словом); риск «заявка по кругу» у потока без слова — в итог фазы.
+10. **Причина отказа (Нурболат, herald, дополнение spec ФР-1а):** `declineEnrollmentRequest` вход += `reason` — обязательный текст, обрезка пробелов, пустой → ошибка валидации входа; длина — до 500 символов. Хранится в записи: `StudentState.declineReason` (`v.optional`, ставится только при `decline`). Событие `requestDeclined` += `reason` (для уведомления заявителю в Ф5). `StudentAr.decline(reason, at)`. Тесты: Ar — причина в снимке и событии; UC — без причины / пустая / из пробелов → отказ, ничего не записано; с причиной — запись и событие с причиной. Повторная заявка после отказа — новая запись без `declineReason`.
+
+### Green круга правок — `dmg-test-designer` (Sonnet) + `dmg-domain-author` (Opus)
+
+- Тесты: дубли и зеркала Def удалены (таблица — `summary.md`); red — `requests()`, approve в `completed`, `notFinishedThisStream`, причина отказа, бездействие от `activeSince` на данных, где без поля результат иной.
+- Код: `StreamMembersDqs<R>.requests()` (обобщён по образцу `OwnStudentDqs`); approve — `userStudents` в `fetch`, `rules` += `streamOpen`; `FINISHED_THIS_STREAM` и `notFinishedThisStream`; `declineReason`, `decline(reason, at)`, `requestDeclined.reason`, вход `reason` (`DeclineReasonVo`: `transform(trim)` → `nonEmpty` → `maxLength(500)`; `v.trim()` не переводится в JSON Schema — в схеме входа лимита не видно, проверяет сервер); `stream.md` §2; `docs:gen`.
+- Оркестратор: `LEFT_THIS_STREAM` «вернуться можно через ментора» — оставлен (текст spec ФР-7; возврат — Ф4 того же трека, до выкатки). `declineReason` виден в выходах UC записи (заявителю — по spec).
+- `bun run check` — 6614 + 5 pass / 0 fail. Коммит ec1e6ad.
