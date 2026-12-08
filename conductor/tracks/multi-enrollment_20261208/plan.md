@@ -34,10 +34,10 @@
 
 ## Фаза 2: запись по потоку, удаление «единственной записи»
 
-- [ ] Task: Бриф среза — `dmg-tech-lead` (`slices/entry.md`)
-    - [ ] «было → стало» для `stream-card` и `stream-enroll` (по отчёту `dmg-ux`: поля, `reads`, примеры, вид)
-    - [ ] перевод трёх e2e бота с `getStudentByUser`; судьба `canReadActive`
-    - [ ] форма проверки ФР-4: тест над Def модулей (вход по `userId` без `streamId`/`schoolId`/`studentId`, выход не список → отказ); тест DQS
+- [x] Task: Бриф среза — `dmg-tech-lead` (`slices/entry.md`)
+    - [x] «было → стало» для `stream-card` и `stream-enroll` (по отчёту `dmg-ux`: поля, `reads`, примеры, вид)
+    - [x] перевод трёх e2e бота с `getStudentByUser`; судьба `canReadActive`
+    - [x] форма проверки ФР-4: тест над Def модулей (вход по `userId` без `streamId`/`schoolId`/`studentId`, выход не список → отказ); тест DQS
 - [ ] Task: Red — `dmg-test-designer`: карточка — «Записаться» видна при живой записи в другом потоке, запись зрителя из этого потока; экран записи — без отказа; `set-next-preference`, `get-stream-step`, `get-stream-lesson-steps` с двумя живыми записями; проверка ФР-4 (тест на тестовом UC с «единственной записью» падает). Запустить и убедиться, что падают
 - [ ] Task: Green — `dmg-ui-author` (экраны, манифесты, вид, снимки `stream-card` и `stream-enroll`) и `dmg-api-author` (удаление `getActiveStudent`, `getStudentByUser`, `canReadActive`, `ALREADY_STUDYING`; e2e бота; проверка ФР-4). `bun run graph`, `bun run docs:gen`, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
@@ -45,7 +45,7 @@
 
 **Приёмка Ф2:**
 - `bunx dmg-core who-calls getActiveStudent` и `getStudentByUser` — узел не найден;
-- `grep -rn "getActiveStudent\|getStudentByUser\|GetActiveStudentUcDef\|hasLiveEnrollment\|activeStreamId\|ALREADY_STUDYING" platform backend frontend runners scripts` пуст (приёмка 6);
+- `grep -rn "getActiveStudent\|getStudentByUser\|GetActiveStudentUcDef\|hasLiveEnrollment\|activeStreamId\|ALREADY_STUDYING" --exclude-dir=data-capsule platform backend frontend runners scripts` пуст (приёмка 6; капсула бота заморожена);
 - проверка ФР-4 падает на тестовом UC с «единственной записью»;
 - снимки карточки и записи пересобраны с просмотром разницы (часть приёмки 7);
 - `bun run check` зелёный.
