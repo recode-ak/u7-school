@@ -98,7 +98,7 @@
 - у каждого удалённого теста — строка «что защищал → где покрыто» в `summary.md`;
 - `bun run docs:gen --check`, `docs:links`, `bun run check` зелёные.
 
-## Фаза 5: u7-school — чувствительный вопрос анкеты (механизм)
+## Фаза 5: u7-school — чувствительный вопрос анкеты (механизм) [checkpoint: a5d5671ee]
 
 - [x] Task: Бриф — `dmg-tech-lead` (`slices/questionnaire.md`): `AnswerVo` как `variant('sensitive', …)` (метки — на полях ответа ветки `true`, ветка без флага — `optional(literal(false))`); флаг в схемах вопроса (обычный и likert) и копирование в `questionnaire.ar.ts` (ответ, переответ, уточнение); потребители `AnswerVo`; ограничение `picked` — в документ модуля
 - [x] Task: Red — `dmg-test-designer`: ответ на вопрос с флагом скрыт в `changes` лога операций (вход открыт — `q_c8q6oo6gon`), без флага — открыт; запись без флага читается как открытая ветка; флаг копируется и не теряется при переответе и уточнении; ни один вопрос фикстур не помечен. Запустить и убедиться, что падают — 26 red, `d0a29dc`
@@ -106,7 +106,7 @@
 - [x] Task: Данные — `dmg-data-keeper`: совместимость лежащих анкет и пулов вопросов (только чтение, `data/` не трогать); заключение — в `summary.md` — миграция не нужна, 88/88 записей копии прода
 - [x] Task: Документы — `documentarian`: документ модуля анкеты (флаг, ограничение `picked`), решение `D-OS-` при необходимости; `bun run docs:gen`, `docs:links` — `7d3a24213`, `D-OS-16` (автор — general-purpose Sonnet)
 - [x] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что логируется и что отражают каналы; правки — `981fe5c` (error нет; 20 тестов удалено; ограничения аудита — в `D-OS-16`)
-- [ ] Task: Conductor - User Manual Verification 'u7-school: чувствительный вопрос анкеты' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'u7-school: чувствительный вопрос анкеты' (Protocol in workflow.md)
 
 **Приёмка Ф5:**
 - тест критерия 8 (u7-school) был красным, зелёный; `u7-app.oplog.test.ts` проверяет помеченный и непомеченный вопрос;
