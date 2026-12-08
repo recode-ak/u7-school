@@ -131,7 +131,7 @@
 | `getCampaignRecipients`, `getMyCampaigns` | **пропуск** — `hasMyReview` читается внутри `campaign-facts.dqs.ts`, ребра на `review` нет |
 | тексты, код экрана, тесты, снимки, логика | вне графа — граница «карта, а не код» |
 
-Учебное приложение: `impact example/users/getUser` → `assignTask` (1); `impact example/todo/createTask` → экран `example-ui/tasks` (1), приложение `example-ui` (2), запускает `task/created` (1), экран через `listens` в «запускает» не дублируется; `impact example/users/user/removed` → запускает реакцию `releaseRemovedUserTasks` (1), `archived`, `unassigned` (2); `impact example/todo/task` → 9 UC/ER/Job (1), экран (2), приложение (3); `impact example/users` → пусто (только `dependsOn`).
+Учебное приложение: `impact example/users/getUser` → `assignTask` (1); `impact example/todo/createTask` → экран `example-ui/tasks` (1), приложение `example-ui` (2), запускает `task/created` (1), экран через `listens` в «запускает» не дублируется; `impact example/users/user/removed` → запускает реакцию `releaseRemovedUserTasks` (1), `archived`, `unassigned` (2); `impact example/todo/task` → 10 UC/ER/Job (1), экран (2), приложение (3); `impact example/users` → пусто (только `dependsOn`).
 
 ## Сигнатуры и формы результата
 
@@ -221,6 +221,7 @@ ImpactResult = { target: QueryNode; dependents: ImpactRow[]; launches: ImpactRow
 - **T1. Рёбра частей у хозяина в `show`** — да: `show <экран>` показывает, какие UC вызывают его действия; рёбра частей в группах хозяина с `owner`. Тактика.
 - **T2. Предел `impact` на хабах** (u7: `stream/stream` — 102 строки) — бриф Ф2.
 - **T3. `submitReview` → `createReview`** в spec и плане — оркестратор.
+- **T4. По сомнениям red-автора (оркестратор):** `totals` — по `kind` (код-единицы), строки только у видов с ненулевым числом; «старшая версия» поставщика в R-3 — бо́льшая версия (последняя запись после сортировки по `name, version`), тест не обязателен; T1 — только прямые части хозяина и их исходящие рёбра (входящие рёбра частей и части частей — нет); `through` на глубине 1 — `id` цели; фикстура `query.fixture.ts` вправе импортировать `src/testing/example`.
 - **S1. Подъём к хозяину** — A (Нурболат, 2026-12-08, herald `q_1qj3qf4q0y`): поле `partOfParent` на виде узла (R-2, R-8); Ф4 размечает и виды узлов.
 - **S3. Состав `impact`** — A (Нурболат, там же): `impact` по В-7 без третьей группы; критерий 2 — парой `show` + `impact`, маршрут ролей советует оба.
 
@@ -246,3 +247,46 @@ CODE-01, CODE-02, CODE-03 (без `any`, `as`, `!`, `public`; `undefined` вме
 - Детерминизм: слои обхода сортировать перед расширением; два прогона в тесте.
 - `DocsDeclarations` — крупный перенос (~100 строк), страхует `state-docs.*`.
 - Хабы — до 100 строк в `impact` (Ф2, T2).
+
+## Отчёт `dmg-test-designer` (Sonnet, high; 40 вызовов, ≈183k, 10 мин)
+
+- Новое: `src/graph/query/query.fixture.ts` (поставщик `query-toy`, `queryGraph()`, `exampleGraph()`), `graph-id-resolver.test.ts`, `graph-query.{show,who-calls,impact}.test.ts`, `src/graph/docs/node-code-resolver.test.ts`; дописаны `graph.fixture.ts` (`MarkedToyKinds`), `graph.test.ts`, `graph.mount.test.ts`, `graph-document.test.ts`, `domain-provider.test.ts`, `screen.test.ts`.
+- Красный прогон: 3129 pass / 12 fail (5 — нет модулей `graph-query`, `graph-id-resolver`, `node-code-resolver`; 7 — порт и разметка по существу); +2 охранных зелёных (`graph.test.ts` — три ключа без `undefined`; `graph-document.test.ts` — документ без пометок). `tsc` — 46 ожидаемых ошибок (нет модулей и полей). `grep` имён `dmg-ui` в `src/graph/query` — пусто.
+- TST-08: сценарии `state-docs.code.test.ts` не перенесены — ожидания `state-docs.*` заморожены, после делегирования они же ловят регрессию резолвера; в `node-code-resolver.test.ts` 5 тестов по API.
+- Сомнения 1–7 — разобраны в T4 и правке «9 → 10».
+
+## Отчёт автора (`general-purpose`, Opus; 41 вызов, ≈157k, 6,5 мин)
+
+- `check` зелёный с первого круга: 3194 pass / 0 fail (база 3127; +53 теста запросов, +5 резолвера, +9 порта и разметки), `tsc` чист, `grep` имён `dmg-ui` в `src/graph/query` — пусто; ожидания `state-docs.*`, `code-paths.*`, `docs-catalog`, `main-docs-gen` не менялись.
+- Порт: `GraphEdgeImpact`, `GraphNodeKindInfo/Spec` (`partOfParent?`), `GraphEdgeKindInfo/Spec` (`impact?`); `Graph.nodeKindsOf`/`edgeKindsOf`, `sameKinds` сверяет пометки.
+- Разметка: `domain-kinds.ts` (R-4), `screen-kinds.ts`.
+- Пути: `DocsDeclarations`, `NodeCodeResolver`; `DocsLayout` без `code` и проверок объявлений; `StateDocs` делегирует.
+- Запросы: `QueryKinds`, `GraphIdResolver`, `ImpactWalk`, `GraphQuery`; экспорт — без `QueryKinds`, `ImpactWalk`.
+- Отклонения: файлы типов `graph-id-resolver.types.ts`, `impact-walk.types.ts` (CODE-01); `state-docs.types.ts` удалён (пустел); конструктор `DocsLayout(graph, declarations, catalogs)` — `docs()` поставщиков не вызывается дважды.
+- Для Ф3 (документы): новая сигнатура `DocsLayout`, удаление `DocsLayout.code`, перенос `NodeCode`. Для брифа Ф2: обход зовёт `Graph.incoming/outgoing` на каждый узел — O(E); на хабах может понадобиться индекс.
+
+## Отчёт ревьюера (`dmg-reviewer`, Opus; 29 вызовов, ≈132k, 5 мин)
+
+`error` — нет. Отклонения автора приняты все три. Детерминизм, критерий `grep`, `docs gen` побайтно прежний, границы (TST-05) — без нарушений.
+
+| ID | файл:строка | суть | severity | решение оркестратора |
+|---|---|---|---|---|
+| — | `graph-id-resolver.ts:145-160` | предки короче k сегментов вытесняют опечатку из ближайших | major | исключить узлы короче k, тест на `createTsk` |
+| TST-08 | `graph.test.ts:174` | дубль :98-117 | major | удалить |
+| TST-08 | `graph-id-resolver.test.ts:42, :94` | одна ветка | major | оставить один |
+| TST-08 | `graph-query.show.test.ts:56` | дубль :18/:72 | major | удалить |
+| TST-08 | `graph-query.impact.test.ts:182` | следует из :166 | major | удалить |
+| TST-08 | `impact.test.ts:126`, `:58`/`:138`, `who-calls.test.ts:232`, `show.test.ts:91`/`:107`, `node-code-resolver.test.ts:51` | пересечения | minor | слить или удалить |
+| — | `graph-query.ts:94-97` | контракт `whoCalls.total` не закреплён | question | «разных вызывающих» + тест |
+| — | `graph-query.ts:134-140` | T1/T4 не закреплены тестом | minor | один тест |
+| — | `impact-walk.ts:296-297` | «подъём последним» не покрыт | minor | тест, если дёшево |
+| — | `impact.test.ts:274-275` | порядок `totals` не защищён | minor | не пересортировывать |
+| CODE-04 | `query-kinds.ts:8-9` | «старшая» при текстовой сортировке | minor | «последняя по тексту версии» |
+| CODE-01 | `query-kinds.ts:41-45` | ещё одна копия `compareText` | minor | общий компаратор, если доступен |
+| CODE-04 | `graph.ts:48-50` | ширина строки комментария | minor | поправить |
+
+Дубль вне границ (в области трека — удаляется отдельным коммитом): `state-docs.code.test.ts:97,106,250-275` (промахи и `codeCoverage` — теперь у `NodeCodeResolver`); `code-paths.test.ts:172` + `state-docs.code.test.ts:336` + `node-code-resolver.test.ts:51` (optional-слот) — убирается уровень резолвера.
+
+## Круг правок автора (Opus; 16 вызовов, ≈30k, 3 мин)
+
+Пункты 1–14 сделаны: ближайшие без узлов короче k (тест `createTsk`); `whoCalls.total` — разных вызывающих (тест); T1 и «подъём последним» закреплены тестами (фикстура +1 узел, +3 ребра); порядок `totals` без пересортировки; дубли удалены или слиты; `QueryKinds.compare` убран — виды сортирует `GraphId.compare` (имя вида — сегмент); копии `compareText` в `DocsDeclarations` (имена поставщиков с `/`) и `DocsLayout` (пути) оставлены — общий компаратор без правки контракта не выходит. `check` — 3185 pass. Коммиты `dmg-core`: `011e02a` (срез), `77fb576` (дубли `state-docs.code`).
