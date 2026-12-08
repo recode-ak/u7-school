@@ -12,6 +12,15 @@
 
 | Тест | Что защищал | Где покрыто / почему не нужен |
 |---|---|---|
+| `student.rules.test.ts`: «только запись в статусе %s — ok» (6 статусов) (Ф1) | неживые записи не мешали правилу «одна живая» | правила нет; статусы этого потока — свои describe (`notLeftThisStream`, `notFinishedThisStream`, `noPendingRequest`, `notStudyingThisStream`) |
+| `student.rules.test.ts`: «живая запись %s — ALREADY_STUDYING» (Ф1) | одна живая запись на платформу | поведение отменено ФР-1 |
+| `student.rules.test.ts`: «живая в этом же потоке — отказ» (Ф1) | повтор в тот же поток | перенесён в describe `notStudyingThisStream` |
+| `school-student.dqs.test.ts`: три теста `liveRecord` (Ф1) | выбор единственной живой записи | метод удалён (ФР-2); переписаны на `live`/`isStudent`/`liveIn`/`isStudentOf` |
+| `enroll-student.uc.test.ts`: «заявка в потоке A не мешает записи в поток B» (Ф1) | заявка — не живая запись для «одна живая» | правила нет; сильнее — B1a (живая запись в другом потоке → `enrolled`) |
+| `reinstate-student.uc.test.ts`: «заявка в другом потоке живой записью не считается» (Ф1) | то же для возврата | правила нет; B3 (живая в другом потоке — возврат проходит) |
+| `reinstate-student.uc.test.ts`: «поток не идёт раньше, чем чужая живая запись: RETURN_CLOSED» (Ф1) | порядок двух правил | второго правила нет; `RETURN_CLOSED` — `it.each` по статусам потока |
+| `approve-enrollment-request.uc.test.ts`, `reinstate-student.uc.test.ts`: «живая запись в другом потоке — ALREADY_STUDYING» (Ф1) | отказ по «одна живая» | переписаны в B2, B3 (ok) — приёмка 2 |
+| `group-exclusions.dqs.test.ts`: «снова учится (другая живая запись)» (Ф1) | нет исключения при другой живой записи | переписан в C2a с двумя потоками (приёмка 4) |
 
 ## Пилот ролей
 

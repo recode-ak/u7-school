@@ -236,3 +236,11 @@
 1. **`notStudyingThisStream` и `STUDENT_STUDYING_THIS_STREAM`** — принято: spec запрещает повторную запись в тот же поток (Обзор, приёмка 1), а сейчас её отсекало только снимаемое правило.
 2. **Риск `schoolId` потоков** — проверка данных в Ф1 не нужна: поток получает `schoolId` из сборки при создании (`create-stream.uc.ts:92`, `resolve.schoolId`), а сборщик фактов группы и исключения уже фильтруют потоки по школе (`stream.json-repo.ts:48`) — `accept-group-leave` не вводит новой зависимости от данных. Чтение `schoolId` у потоков `streams.json` добавлено к задаче `dmg-data-keeper` в Ф3.
 3. **«Вернуть занятие» тоже закрывает занятие в другом потоке** и **уход из группы отмечается на каждой живой записи школы** (по сообщению ментору и организаторам на поток) — приняты как в брифе: следуют из инварианта ФР-8 и из потребителя `leftGroup`; переиграть — одна правка. Записано в `summary.md` (решения без ответа).
+
+## Отчёт `dmg-test-designer` (Red, 2026-12-09)
+
+Статус: готово. Red по существу проверен оркестратором: `bun test platform/domain/src/stream backend/stream/src/student` — 1485 pass / 40 fail, `session-switch.dcs.test.ts` не загружается (нет модуля). Характеризация, зелёная сразу: C1, C2a, C2b, B5b, строки D-45 в `stream.module.student.test.ts`.
+
+- **Красные:** R1 (9, нет правила), R2 (13, нет `live`/`liveIn`/`isStudentOf`, конструктор с одним аргументом), R3 (4, нет `endSessionOnSwitch`), R4 (нет модуля), `student.errors` (2, нет `STUDYING_THIS_STREAM`), B1a, B1b, B1c, «живая в этом потоке → `STUDYING_THIS_STREAM`», B2, B3, B3b (`ALREADY_STUDYING` вместо успеха), B4a (одно событие вместо двух), B4b (школа не сверяется), B5, B6 (нет `closedElsewhere`).
+- **Отклонения от брифа:** R1 — один тест «модуль потока правилу не важен» (`StudentState` не хранит `moduleId`), модули различают B1a/B1b; в тесте порядка `enroll-student` живая запись в `OTHER_STREAM` стоит на всю цепочку; `SessionSwitchDcs` возвращает `{ answer, changed }`, ключа `closedElsewhere` нет, когда закрывать нечего; ошибка типа `never` в `student.rules.test.ts:334` уйдёт с реализацией.
+- Удалённые и переписанные тесты — `summary.md`, «Удалённые тесты». Дублей вне границ нет.
