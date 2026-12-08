@@ -333,3 +333,11 @@ CODE-01, CODE-02 (`private`, без `#`), CODE-03, CODE-04 (комментари
 ## Отчёт брифа (`dmg-tech-lead`, Sonnet high)
 
 Прототип и числа — выше. Вызовов ≈ 70, время ≈ 40 минут (оценка). Основная копия, worktree, основной стенд — не менялись.
+
+## Отчёт Red (`dmg-test-designer`, Sonnet, 27 вызовов, ≈150k, 6 мин)
+
+- Пакет: 3079 pass / 49 fail (база 3087; всего 3128); все 49 — новые или обновлённые, по делу. `biome` чисто; `tsc` — 6 ошибок «нет члена» (`PropsText.inline(true)`, `new PropsText(props, omit)`, `GraphDocsKind.owns`).
+- Новый `state-docs.links.test.ts` (8); тест-кит — класс `TreeLinks`, `rowAnchor(host, id)` (функция — перенести в статический метод при green), фикстура — `extraEdges`. Переписаны `docs-catalog.test.ts` (7 → 18), `state-docs`, `section`, `props`, `props-text`, `main-docs-gen`; якоря — `edges`, `code`, `meaning`.
+- Удалён `docs-catalog` «секции по модулям: единица на глубине 2» — секций больше нет → C-1 (файл на модуль), C-8 (оглавление).
+- Вне списка брифа: `state-docs.meaning.test.ts` `hasPage` искал якорь страницы (после R-1 вырождался в `checked = 0`) — теперь ищет шапку `Вид: … id:`.
+- S-4а: сообщение коллизии — путь `example/todo/events.md` и `id` узла (у файла каталога нет `id`). M-2 краснеет на первом шаге; остальные шаги — после green.

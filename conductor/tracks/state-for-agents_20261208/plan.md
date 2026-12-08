@@ -44,8 +44,8 @@
 ## Фаза 3: `dmg-core` — каталоги на модуль, легенда, решения
 
 - [x] Task: Бриф среза — `dmg-tech-lead` (`slices/module-catalogs.md`): ФР-6, ФР-8, легенда ошибок; резервы объёма по В-16 (якоря без ссылок, «поставщик:», короткие фрагменты ссылок, компактный JSON нераспознанного, `oneOf` одной таблицей, описания полей payload в каталогах); T-8 (поле порта «раздел сам вывел эти свойства», публичные форматтеры); документы Ф3 (D-NN, `reference/state.md`, `LEGACY_MARKERS`)
-- [~] Task: Red — `dmg-test-designer`: `<app>/<m>/events.md` и `errors.md` у модулей с событиями и ошибками; оглавление каталогов в `index.md` приложения; ссылки «Состав» и связей (и из другого приложения — UI на события домена) — на новые файлы; легенда в каталоге ошибок; целостность всех ссылок дерева; запуск — падают
-- [ ] Task: Green — автор (Opus): `docs-catalog.ts`, `docs-layout.ts`, `docs-links.ts`; `check` `dmg-core`
+- [x] Task: Red — `dmg-test-designer`: `<app>/<m>/events.md` и `errors.md` у модулей с событиями и ошибками; оглавление каталогов в `index.md` приложения; ссылки «Состав» и связей (и из другого приложения — UI на события домена) — на новые файлы; легенда в каталоге ошибок; целостность всех ссылок дерева; запуск — падают
+- [~] Task: Green — автор (Opus): `docs-catalog.ts`, `docs-layout.ts`, `docs-links.ts`; `check` `dmg-core`
 - [ ] Task: Документы пакета — `documentarian`: D-NN в `docs/decisions.md` (уточнение D-121: читатель — агент-разработчик, что режется и почему), `reference/state.md`, гайд поставщика (`codeOf`), `llms.txt`; обсуждение «каталоги на модуль» снять; секция CHANGELOG 0.16.0 (без тега)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'dmg-core — каталоги на модуль, легенда, решения' (Protocol in workflow.md)
