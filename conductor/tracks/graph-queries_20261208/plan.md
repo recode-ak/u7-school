@@ -48,13 +48,13 @@ Push тегов, слияние в `main`, выкатка — только с п
 ## Фаза 2: `dmg-core` — CLI, конфиг, текст и JSON
 
 - [x] Task: Бриф Ф2 (`dmg-tech-lead`): секция `graph.app`, формат текста и `--json`, строка границы, предел `show`, замер времени скана файлов `c4ceaee` — [slices/f2-cli.md](./slices/f2-cli.md)
-- [~] Task: Red-тесты (`dmg-test-designer`) `main-*.test.ts`
-    - [ ] коды 0/1/2 и `USAGE`; граф на лету; путь из конфига, аргумент перекрывает
-    - [ ] текст и `--json`; строка границы — последняя; пути к коду; одинаковый вывод двух прогонов
-    - [ ] конфиг: отказ на неизвестное поле секции `graph`; `graph` и `docs gen` без аргумента
-    - [ ] запуск — падают
-- [ ] Task: Реализация (автор): `src/cli/query-command.ts`, ветка в `main.ts`, `ProjectConfig` с секцией `graph`; `AppLoader` и `CodeScan` переиспользуются
-- [ ] Task: Ревью (`dmg-reviewer`) и правки по `error`
+- [x] Task: Red-тесты (`dmg-test-designer`) `main-*.test.ts` `27943c7` (dmg-core `f8d4576`)
+    - [x] коды 0/1/2 и `USAGE`; граф на лету; путь из конфига, аргумент перекрывает
+    - [x] текст и `--json`; строка границы — последняя; пути к коду; одинаковый вывод двух прогонов
+    - [x] конфиг: отказ на неизвестное поле секции `graph`; `graph` и `docs gen` без аргумента
+    - [x] запуск — падают
+- [x] Task: Реализация (автор) `27943c7` (dmg-core `f8d4576`): `src/cli/query-command.ts`, ветка в `main.ts`, `ProjectConfig` с секцией `graph`; `AppLoader` и `CodeScan` переиспользуются
+- [x] Task: Ревью (`dmg-reviewer`) и правки по `error` `27943c7` (dmg-core `f8d4576`)
 - [ ] Task: Conductor - User Manual Verification 'Фаза 2: dmg-core — CLI, конфиг, текст и JSON' (Protocol in workflow.md)
 
 **Критерии приёмки Ф2:**
