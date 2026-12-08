@@ -641,3 +641,141 @@ describe('U7App: возврат выбывшего в идущий поток', 
     trace('reinstateStudent', 'stream.student.reinstated');
   });
 });
+
+// Вернувшийся студент и кампании отзывов на настоящей сборке (Ф4, О-1):
+// уход открывает «ушёл», возврат закрывает её окно в момент возврата, завершение
+// создаёт вторую кампанию пары «завершил» — адресаты соученики. Время — подставные часы.
+describe('U7App: кампании отзывов вернувшегося студента', () => {
+  const RETURNEE = '99999999-9999-4999-8999-999999999993';
+  const RETURNEE_ROW = '99999999-9999-4999-8999-999999999994';
+  const CLASSMATE = '99999999-9999-4999-8999-999999999995';
+  const CLASSMATE_ROW = '99999999-9999-4999-8999-999999999996';
+  const DAY = 24 * 60 * 60 * 1000;
+  let tmp: TempDir;
+  let dir: string;
+  let app: U7App;
+  const mentorCaller = new UserCaller(
+    userSubject({ uuid: MENTOR, roles: ['GUEST'] }),
+  );
+
+  type CampaignRow = {
+    uuid: string;
+    subjectId: string;
+    createdAt: number;
+    expiresAt: number;
+    participants: string[];
+    payload: { subjectOutcome: string };
+  };
+  const campaignRows = async (): Promise<CampaignRow[]> => {
+    const file = Bun.file(join(dir, 'peer-review', 'campaigns.json'));
+    if (!(await file.exists())) return [];
+    return ((await file.json()) as CampaignRow[]).filter(
+      (c) => c.subjectId === RETURNEE,
+    );
+  };
+  /** Ждёт, пока предикат по кампаниям вернувшегося станет истинным. */
+  const waitCampaigns = async (done: (rows: CampaignRow[]) => boolean) => {
+    const deadline = Date.now() + 3000;
+    let rows = await campaignRows();
+    while (!done(rows) && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 20));
+      rows = await campaignRows();
+    }
+    return rows;
+  };
+
+  beforeAll(async () => {
+    tmp = TempDir.create('u7-app-returnee-campaigns-');
+    dir = tmp.path;
+    await mkdir(join(dir, 'streams'), { recursive: true });
+    await Bun.write(
+      join(dir, 'streams', 'streams.json'),
+      JSON.stringify([stream]),
+    );
+    await Bun.write(
+      join(dir, 'streams', 'students.json'),
+      JSON.stringify([
+        studentRow(RETURNEE_ROW, RETURNEE),
+        studentRow(CLASSMATE_ROW, CLASSMATE),
+      ]),
+    );
+    app = new U7App(env(dir), { logger: new ConsoleLogger() });
+  });
+
+  afterAll(async () => {
+    tmp.dispose();
+  });
+
+  test('markAbandoned → reinstateStudent → completeStudent: «ушёл» закрыта в момент возврата, затем «завершил» с соучениками', async () => {
+    const clock = spyOn(Shared, 'now').mockReturnValue(new Date(T0));
+    try {
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          MarkAbandonedUcDef.command({
+            streamId: STREAM,
+            studentId: RETURNEE_ROW,
+            cause: 'by_mentor',
+          }),
+          mentorCaller,
+          testTrace(),
+        ),
+      );
+      const afterLeave = await waitCampaigns((rows) => rows.length === 1);
+      expect(afterLeave).toHaveLength(1);
+      const left = afterLeave[0];
+      expect(left?.payload.subjectOutcome).toMatch(/^(dropped|never_started)$/);
+      expect(left?.expiresAt).toBe(T0 + 7 * DAY);
+
+      const returnAt = T0 + DAY;
+      clock.mockReturnValue(new Date(returnAt));
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          ReinstateStudentUcDef.command({
+            streamId: STREAM,
+            studentId: RETURNEE_ROW,
+          }),
+          mentorCaller,
+          testTrace(),
+        ),
+      );
+      expect(
+        await waitReaction(dir, 'peer-review', 'closeLeftCampaign'),
+      ).not.toHaveLength(0);
+      const afterReturn = await waitCampaigns(
+        (rows) => rows[0]?.expiresAt === returnAt,
+      );
+      expect(afterReturn).toHaveLength(1);
+      expect(afterReturn[0]).toMatchObject({
+        uuid: left?.uuid,
+        createdAt: T0,
+        expiresAt: returnAt,
+      });
+
+      clock.mockReturnValue(new Date(T0 + 2 * DAY));
+      expectOk(
+        await app.apiApp.dispatch(
+          StreamModuleDef,
+          CompleteStudentUcDef.command({
+            streamId: STREAM,
+            studentId: RETURNEE_ROW,
+            outcome: 'advanced',
+          }),
+          mentorCaller,
+          testTrace(),
+        ),
+      );
+      const rows = await waitCampaigns((r) => r.length === 2);
+      expect(rows).toHaveLength(2);
+      const done = rows.find((r) => r.uuid !== left?.uuid);
+      expect(done?.payload.subjectOutcome).toBe('completed_passed');
+      expect(done?.participants).toEqual([CLASSMATE]);
+      expect(done?.expiresAt).toBe(T0 + 2 * DAY + 7 * DAY);
+      // «Ушёл» не перезаписана завершением.
+      expect(rows.find((r) => r.uuid === left?.uuid)?.expiresAt).toBe(returnAt);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});

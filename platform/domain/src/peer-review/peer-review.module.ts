@@ -7,6 +7,7 @@ import { GetMyReviewUcDef } from './review/uc/get-my-review.uc';
 import { ListMyReviewsUcDef } from './review/uc/list-my-reviews.uc';
 import { ListScopeFactsUcDef } from './review/uc/list-scope-facts.uc';
 import { ListScopeReviewsUcDef } from './review/uc/list-scope-reviews.uc';
+import { CloseLeftCampaignErDef } from './review-campaign/er/close-left-campaign.er';
 import { CreateStudentCampaignErDef } from './review-campaign/er/create-student-campaign.er';
 import { ReviewCampaignArDef } from './review-campaign/review-campaign.ar';
 import { GetCampaignRecipientsUcDef } from './review-campaign/uc/get-campaign-recipients.uc';
@@ -14,8 +15,8 @@ import { GetMyCampaignsUcDef } from './review-campaign/uc/get-my-campaigns.uc';
 import { GetReviewOccasionsUcDef } from './review-campaign/uc/get-review-occasions.uc';
 
 /**
- * Модуль взаимных проверок: кампании отзывов (агрегат, 3 UC, ER) и отзывы
- * (агрегат, 5 UC). Уведомление адресату — `NotificationDef` UI на
+ * Модуль взаимных проверок: кампании отзывов (агрегат, 3 UC, 2 ER — создание
+ * окна по судьбе и закрытие окна «ушёл» при возврате) и отзывы (агрегат, 5 UC). Уведомление адресату — `NotificationDef` UI на
  * `ReviewEvents.created`, не ER модуля.
  */
 export const PeerReviewModuleDef = ModuleDef.define({
@@ -34,6 +35,6 @@ export const PeerReviewModuleDef = ModuleDef.define({
     ListScopeReviewsUcDef,
     ListScopeFactsUcDef,
   ],
-  reactions: [CreateStudentCampaignErDef],
+  reactions: [CreateStudentCampaignErDef, CloseLeftCampaignErDef],
   jobs: [],
 });

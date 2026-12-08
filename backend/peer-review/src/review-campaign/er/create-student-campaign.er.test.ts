@@ -120,6 +120,17 @@ function abandoned(
   };
 }
 
+/** Кампания пары (SCOPE, SUBJECT), уже лежащая в хранилище. */
+const seeded = (
+  subjectOutcome: 'completed_passed' | 'completed_not_passed' | 'dropped',
+) =>
+  campaign({
+    scopeId: SCOPE,
+    subjectId: SUBJECT,
+    participants: [],
+    payload: { subjectOutcome, mentorId: MENTOR },
+  });
+
 /** Что записано через `save` за вызов ER. */
 const stored = (): ReviewCampaignState[] =>
   structuredClone([...campaigns.saved]);
@@ -189,17 +200,67 @@ describe('CreateStudentCampaignEr — создание кампании', () => 
 });
 
 describe('CreateStudentCampaignEr — идемпотентность и деградация', () => {
-  it('кампания окна уже есть — Ok без записи и без события (unique трактуется как успех)', async () => {
-    campaigns.seed(
-      campaign({
-        scopeId: SCOPE,
-        subjectId: SUBJECT,
-        participants: [],
-        payload: { subjectOutcome: 'dropped', mentorId: MENTOR },
-      }),
-    );
+  it('«ушёл» уже есть — abandoned: Ok без записи и без события', async () => {
+    campaigns.seed(seeded('dropped'));
+
+    expectOk(await makeEr().handle(abandoned()));
+
+    expect(stored()).toEqual([]);
+    expect(ctx.published).toEqual([]);
+  });
+
+  it('«завершил» уже есть — completed: Ok без записи и без события', async () => {
+    campaigns.seed(seeded('completed_passed'));
 
     expectOk(await makeEr().handle(completed()));
+
+    expect(stored()).toEqual([]);
+    expect(ctx.published).toEqual([]);
+  });
+
+  it('вернувшийся: «ушёл» есть — completed создаёт вторую кампанию пары с исходом по forCompleted', async () => {
+    const left = seeded('dropped');
+    campaigns.seed(left);
+
+    expectOk(await makeEr().handle(completed('not_advanced')));
+
+    const [created, ...rest] = stored();
+    expect(rest).toEqual([]);
+    expect(created).toMatchObject({
+      scopeId: SCOPE,
+      subjectId: SUBJECT,
+      participants: [LIVE, DONE],
+      payload: { subjectOutcome: 'completed_not_passed', mentorId: MENTOR },
+    });
+    expect(created?.uuid).not.toBe(left.uuid);
+    expect(created?.participants).not.toContain(DROP);
+    expect(created?.participants).not.toContain(NEVER);
+    expect(
+      ctx.published.filter((e) => e.name === ReviewCampaignEvents.created.name),
+    ).toHaveLength(1);
+    // Прежняя кампания не пересохранена (в `saved` только новая).
+    expect(stored().map((c) => c.uuid)).not.toContain(left.uuid);
+  });
+
+  it('«завершил» есть — abandoned создаёт «ушёл» (виды независимы)', async () => {
+    campaigns.seed(seeded('completed_passed'));
+
+    expectOk(await makeEr().handle(abandoned()));
+
+    const [created, ...rest] = stored();
+    expect(rest).toEqual([]);
+    expect(created).toMatchObject({
+      scopeId: SCOPE,
+      subjectId: SUBJECT,
+      participants: [],
+      payload: { subjectOutcome: 'dropped' },
+    });
+  });
+
+  it('повторный уход после возврата и завершения — «ушёл» уже есть, новой кампании нет', async () => {
+    campaigns.seed(seeded('dropped'));
+    campaigns.seed(seeded('completed_passed'));
+
     expectOk(await makeEr().handle(abandoned()));
 
     expect(stored()).toEqual([]);

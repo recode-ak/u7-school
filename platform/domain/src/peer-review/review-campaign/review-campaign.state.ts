@@ -15,7 +15,8 @@ export type StreamFatePayloadVo = v.InferOutput<typeof StreamFatePayloadVo>;
  * структуры состояния. `subjectId` — студент, чьё событие открыло окно;
  * `participants` — только id адресуемых соучеников (без субъекта и ментора;
  * пустой список — адресат только ментор). Окно закрывается временем
- * (`expiresAt`), статус не хранится.
+ * (`expiresAt`), досрочно — возвратом студента, который сдвигает `expiresAt`
+ * на момент возврата; статуса «закрыта» нет, источник — `expiresAt`.
  */
 export const ReviewCampaignState = v.object({
   ...BaseEntityFields,

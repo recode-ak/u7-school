@@ -14,6 +14,22 @@ export const StudentOutcomeSchema = F.picklist(
 
 export type StudentOutcome = v.InferOutput<typeof StudentOutcomeSchema>;
 
+/**
+ * Вид судьбы — часть ключа кампании (скоуп, субъект, вид): у вернувшегося
+ * студента окно «ушёл» и окно «завершил» — разные кампании. В state не
+ * хранится, выводится из исхода (D-36).
+ */
+export type FateKind = 'completed' | 'left';
+
+/** Вид судьбы по исходу; новый исход без вида не скомпилируется. */
+export const FATE_KIND_OF_OUTCOME: Readonly<Record<StudentOutcome, FateKind>> =
+  {
+    completed_passed: 'completed',
+    completed_not_passed: 'completed',
+    dropped: 'left',
+    never_started: 'left',
+  };
+
 /** Контекст кампании — дискриминант payload. Окно судьбы студента потока. */
 export const CampaignContextSchema = F.picklist(
   ['stream_fate'],

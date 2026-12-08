@@ -8,9 +8,11 @@ import {
   type Timestamp,
 } from 'dmg-core';
 import * as v from 'valibot';
-import type {
-  CampaignAuthorRole,
-  StudentOutcome,
+import {
+  type CampaignAuthorRole,
+  FATE_KIND_OF_OUTCOME,
+  type FateKind,
+  type StudentOutcome,
 } from '../shared/campaign-fields';
 import { REVIEW_WINDOW_DAYS } from './constants';
 import { ReviewCampaignErrors } from './review-campaign.errors';
@@ -23,14 +25,15 @@ const { INVALID_PARTICIPANTS } = ReviewCampaignErrors;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Агрегат без жизненного цикла: окно закрывается временем (`expiresAt`),
- * статус `expired` не хранится.
+ * Агрегат без статуса: окно закрывается временем (`expiresAt`), досрочно —
+ * возвратом студента (`closeWindow` сдвигает `expiresAt`); статус «закрыта»
+ * не хранится, источник — `expiresAt`.
  */
 export const ReviewCampaignArDef = AggregateDef.define({
   name: 'review-campaign',
   label: 'Кампания отзывов',
   description:
-    'Окно сбора отзывов о судьбе студента потока: субъект и ментор пишут соученикам и друг другу, пока окно не закроется по времени.',
+    'Окно сбора отзывов о судьбе студента потока: субъект и ментор пишут соученикам и друг другу, пока окно не закроется по времени или досрочно — возвратом ушедшего студента в поток.',
   state: ReviewCampaignState,
   events: ReviewCampaignEvents,
   errors: ReviewCampaignErrors,
@@ -91,7 +94,8 @@ const AddressingInvariant = v.pipe(
  *
  * Адресаты: субъект → участники + ментор; ментор → только субъект; участник и
  * посторонний — не авторы окна. Окно живёт `REVIEW_WINDOW_DAYS` суток от
- * момента создания; граница включительно (`at >= expiresAt` — закрыто).
+ * момента создания или до досрочного `closeWindow`; граница включительно
+ * (`at >= expiresAt` — закрыто). Ключ — (скоуп, субъект, вид судьбы).
  * Направление и допустимость рецензии вычисляет срез `review`.
  */
 export class ReviewCampaignAr extends Aggregate<typeof ReviewCampaignArDef> {
@@ -148,6 +152,21 @@ export class ReviewCampaignAr extends Aggregate<typeof ReviewCampaignArDef> {
     return new ReviewCampaignAr(snapshot);
   }
 
+  // ── Команды ──
+
+  /**
+   * Досрочно закрывает окно в `at` (возврат студента): `expiresAt = at`.
+   * Окно уже закрыто — без изменений. Событие не публикуется: окно читают по
+   * времени, читателей у события нет.
+   */
+  closeWindow(at: Timestamp): Result<void, never> {
+    if (this.isExpired(at)) return ok();
+    return this.change(at, (draft) => {
+      draft.expiresAt = at;
+      return ok();
+    });
+  }
+
   // ── Вопросы: каркас и payload ──
 
   /** uuid скоупа кампании (для stream_fate — streamId). */
@@ -175,9 +194,18 @@ export class ReviewCampaignAr extends Aggregate<typeof ReviewCampaignArDef> {
     return this.state.expiresAt;
   }
 
-  /** Кампания именно этой пары (скоуп, субъект) — для правила уникальности. */
-  isFor(scopeId: string, subjectId: string): boolean {
-    return this.state.scopeId === scopeId && this.state.subjectId === subjectId;
+  /** Вид судьбы субъекта — по исходу: «завершил» или «ушёл». */
+  fateKind(): FateKind {
+    return FATE_KIND_OF_OUTCOME[this.state.payload.subjectOutcome];
+  }
+
+  /** Кампания именно этого ключа (скоуп, субъект, вид) — для уникальности. */
+  isFor(scopeId: string, subjectId: string, fateKind: FateKind): boolean {
+    return (
+      this.state.scopeId === scopeId &&
+      this.state.subjectId === subjectId &&
+      this.fateKind() === fateKind
+    );
   }
 
   isSubject(userId: string): boolean {
