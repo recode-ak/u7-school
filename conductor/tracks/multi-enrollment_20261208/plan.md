@@ -11,7 +11,7 @@
 | 2 запись по потоку, удаление UC | Стандарт — меняется поведение экранов и состав UC, проверка ФР-4 | Sonnet, high | Sonnet | Sonnet; механика (e2e, удаления) — flash | Opus |
 | 3 «Моя учёба», уведомления, данные, документы | Стандарт — меняется вид для человека; часть — закрепляющие тесты | Sonnet | Sonnet | Sonnet | Opus |
 
-## Фаза 1: домен и DQS
+## Фаза 1: домен и DQS [checkpoint: 7b9f83d]
 
 - [x] Task: Рабочая копия — из основной копии `git worktree add ../u7-school-multi-enrollment -b multi-enrollment main`, в ней `bun install`; дальше вся работа трека, включая отметки в `plan.md`, — только там `f84820c`
 - [x] Task: Базовая линия — `bun run check` и `CI=true bun test`, числа — в `summary.md` `f84820c`
@@ -24,7 +24,7 @@
 - [x] Task: Red — `dmg-test-designer`: приёмка 1–4 spec (запись в другой модуль и во второй поток того же модуля; отказы своего потока; одобрение и возврат при живой записи в другом потоке; DQS `live`/`liveIn`/`isStudent`/`isStudentOf` на двух школах фикстур; группа — один член, уход из одного потока не исключает, из последнего исключает; ФР-8 — занятие в B закрывает открытое занятие в A). Запустить и убедиться, что падают — тесты коммитятся вместе с Green (workflow, п. 5)
 - [x] Task: Green — `dmg-domain-author`, затем `dmg-api-author`: удалить `notStudyingElsewhere` из правил и трёх UC; развить `SchoolStudentDqs`, удалить `liveRecord()`; `accept-group-leave` по решению брифа; автосмена занятия (ФР-8); лишний `findByUser` в `fetch` убрать; исправить ссылки на D-40 в комментариях. `ALREADY_STUDYING` остаётся до Ф2. `bun run scripts/agent-gate.ts`, `bun run check` `50354b3`
 - [x] Task: Ревью — `dmg-reviewer`; правки `b9729b8`
-- [~] Task: Conductor - User Manual Verification 'Домен и DQS' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Домен и DQS' (Protocol in workflow.md) `7b9f83d`
 
 **Приёмка Ф1:**
 - приёмки 1–4 и доменная часть приёмки 10 spec покрыты тестами, которые были красными до реализации;
