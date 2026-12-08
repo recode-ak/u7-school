@@ -51,9 +51,8 @@
 - [x] Task: Green — автор пакета (Opus): `fields.ts`, `schema-nodes.ts`, `src/graph/docs/*`, экспорт в `src/index.ts`. `bun run check` — dmg-core `d4a1ebe`
 - [x] Task: Документы — `documentarian`: решения, гайды, `debt.md`, `llms.txt`; `bun run docs:covers --strict`, `dmg-core docs --check` — dmg-core `d4a1ebe`, `fc8ff95` (автор — Sonnet, аудит — `documentarian`)
 - [x] Task: Ревью — `dmg-reviewer`; правки — dmg-core `d4a1ebe`
-- [~] Task: Релиз `dmg-core` `0.18.0` по `RELEASING.md`: тег локально; push ветки, `main` и тега — `herald ask` без таймаута
-    - локально: релиз `b2d6586`, слияние в `main` `c681372`, тег `v0.18.0`; push — вопрос herald `q_zxkd2rxl5g` (без таймаута)
-- [ ] Task: Conductor - User Manual Verification 'dmg-core: F.service, принцип, релиз' (Protocol in workflow.md)
+- [x] Task: Релиз `dmg-core` `0.18.0` по `RELEASING.md`: тег локально; push ветки, `main` и тега — `herald ask` без таймаута — dmg-core `b2d6586`, `main` `c681372`, тег `v0.18.0` запушен (ответ Нурболата `q_zxkd2rxl5g`: A)
+- [x] Task: Conductor - User Manual Verification 'dmg-core: F.service, принцип, релиз' (Protocol in workflow.md)
 
 **Приёмка Ф2:**
 - критерии 1 и 5 (часть пакета): решения записаны, раздел о двух уровнях — в гайде полей, ссылка — в `llms.txt`; правило служебного поля — в `state.md`;
