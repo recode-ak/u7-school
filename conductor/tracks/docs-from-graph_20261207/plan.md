@@ -1,7 +1,7 @@
 # План: генерация документации из графа и перенос документации u7-school
 
 **Трек:** `docs-from-graph_20261207` · [spec](./spec.md)
-**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в git worktree `~/dev/tools/dmg/docs-from-graph/dmg-core`, `~/dev/tools/dmg/docs-from-graph/dmg-ui` (имя каталога — как у пакета: проверки `ClientBundle` ищут `dmg-core/src/` в пути) (с 2026-12-08; основные каталоги `~/dev/tools/dmg/dmg-*` — на `main`, в них работают другие сессии — не трогать); в worktree `dmg-ui` `node_modules/dmg-core` — симлинк на worktree `dmg-core`, `bun install` там не запускать до тега. Пакеты в u7-school — локальной связкой ([platform-edit.md](../../../process/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
+**Где:** u7-school — `/home/nur/dev/kalki/u7-school-docs-from-graph`, ветка `docs-from-graph`; `dmg-core`, `dmg-ui` — ветки `docs-from-graph` в git worktree `~/dev/tools/dmg/docs-from-graph/dmg-core`, `~/dev/tools/dmg/docs-from-graph/dmg-ui` (имя каталога — как у пакета: проверки `ClientBundle` ищут `dmg-core/src/` в пути) (с 2026-12-08; основные каталоги `~/dev/tools/dmg/dmg-*` — на `main`, в них работают другие сессии — не трогать); в worktree `dmg-ui` `node_modules/dmg-core` — симлинк на worktree `dmg-core`, `bun install` там не запускать до тега. Пакеты в u7-school — локальной связкой до Ф6, с Ф6 — по тегам `dmg-core` `v0.15.0`, `dmg-ui` `v0.22.0` ([platform-edit.md](../../../process/platform-edit.md)); теги и push — только с подтверждения Нурболата. `main`, `../u7-school`, `../u7-school-questionnaire` не трогать.
 
 ## Модели и усилие
 
@@ -75,7 +75,7 @@
 
 ## Фаза 6: итог
 
-- [ ] Task: Теги `dmg-core` и `dmg-ui` веток трека и подъём `#vX.Y.Z` в u7-school вместо локальной связки ([platform-edit.md](../../../process/platform-edit.md), шаги 3–4) — с подтверждения Нурболата; до слияния ветки в `main`
+- [x] Task: Теги `dmg-core` и `dmg-ui` веток трека и подъём `#vX.Y.Z` в u7-school вместо локальной связки ([platform-edit.md](../../../process/platform-edit.md), шаги 3–4) — с подтверждения Нурболата; до слияния ветки в `main` 36914c16f (`q_81sg7lnsxx` — A; dmg-core `v0.15.0` a23a6ec, dmg-ui `v0.22.0` 101fba7; `check` 6405 pass)
 - [ ] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow
 - [x] Task: Хвосты приёмки → `summary-tails.md`; заготовки `docs-from-graph.md`, `docs-layout.md` удалить, кандидат `[?]` в `tracks.md` снять; roadmap этап 4 — строка о сделанном e619edd6a (dmg-core 908f041, 7dce7cc; DISC-OS-1 закрыт)
 - [ ] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 17 — вычеркнуть
