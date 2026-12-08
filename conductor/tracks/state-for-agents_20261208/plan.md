@@ -56,7 +56,7 @@
 
 - [x] Task: `dmg-ui` на локальный `dmg-core` трека (симлинк `node_modules/dmg-core`); peer и dev — `^0.16.0` (до тега — связка) (симлинк и peer `^0.16.0` — в коммите green; dev `#v0.15.0` → `#v0.16.0` — в Ф8 с тегом; на ядре Ф3 9 падений по делу, tsc зелёный; стенд — `node_modules/dmg-ui` на worktree)
 - [x] Task: Бриф среза — `dmg-tech-lead` (`slices/dmg-ui-state.md`): `ui-docs.ts`, `ui-story-docs.ts`, `ui-notification-docs.ts`; пути `*.scode.ts`/`*.ncode.ts`/`*.view.ts` по `layers`; сторис — переходы списком, `startsFrom` строкой, «Вход» по ФР-5 (стенд 569 934, −26,7 %; О-1 — в допуске В-16, R-5 не брать; правки `dmg-core` нет)
-- [ ] Task: Red — `dmg-test-designer`: «Код:» у экрана, уведомления, сторис, UI-модуля; в сторис нет `mermaid` и JSON переходов; разделы по ФР-2–5; запуск — падают
+- [x] Task: Red — `dmg-test-designer`: «Код:» у экрана, уведомления, сторис, UI-модуля; в сторис нет `mermaid` и JSON переходов; разделы по ФР-2–5; запуск — падают (+34 / ~12 / −20 тестов; 6 файлов — нет `UiCode`/`UiStoryMoves`/`UiDocs`, 7 падений по делу; логика тестов проверена на копии прототипа)
 - [ ] Task: Green — автор (Opus) по TDD; `check` `dmg-ui`
 - [ ] Task: Документы пакета — `documentarian`: D-UI-NN (уточнение D-UI-155), гайд; обсуждение «отказ, снятый доступностью» снять (легенда — в `dmg-core`); версия 0.23.0 — в D-UI-156 и README «Что сломано» (`CHANGELOG.md` в пакете нет)
 - [ ] Task: Ревью — `dmg-reviewer`; правки
