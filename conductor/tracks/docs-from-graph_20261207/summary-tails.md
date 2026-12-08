@@ -8,3 +8,7 @@
 | `DISC-OS-1`: перечень модулей в `layout.md` руками дрейфует от кода | `documentarian`, `docs-tree` Ф10 (вход `docs-layout`) | «Модули на Def» в `docs/architecture/layout.md` — ссылкой на `docs/state/`; запись `DISC-OS-1` снята | u7-school e619edd6a | — |
 | Устаревшие заготовки `roadmap/docs-from-graph.md`, `roadmap/docs-layout.md` | `documentarian`, Ф5 | Удалены; кандидат `[?]` в `tracks.md` снят, ссылки `roadmap/index.md`, `queue.md`, spec и бриф трека поправлены; `roadmap/stages.md` этап 4 — строка о сделанном | u7-school e619edd6a | — |
 | Открытые вопросы заготовки `docs-layout` § 4: (1) реестр решений процесса; (2) место состояния; (3) остаток `process/` — кандидат в пакет | заготовка `docs-layout` | (1) один реестр `docs/decisions.md`; (2) `docs/state/` (В-4 spec); (3) — `DISC-22` в `discussion.md` `dmg-core` (раскладка polis — `DISC-OS-29`) | dmg-core 7dce7cc | (3) — разбор, когда второй проект начнёт расходиться |
+
+## Дополнение 2026-12-08: замер использования состояния агентами
+
+По запросу Нурболата — три задачи «войти в контекст» на Opus и Sonnet, до и после трека: [docs-state-usage-2026-12.md](../../../docs/research/docs-state-usage-2026-12.md). Предложения A (отказ, снятый доступностью, выглядит непойманным) и B (каталоги событий и ошибок — на модуль) — в `discussion.md` `dmg-ui` (1b65759) и `dmg-core` (fd08f24), ветки `docs-from-graph`, без push; в выпуск — со следующим тегом пакетов.
