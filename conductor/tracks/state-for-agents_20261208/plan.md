@@ -17,7 +17,7 @@
 | 7 разделение (условно) | Стандарт — формат пакета | Sonnet, high | Sonnet | Opus | Opus |
 | 8 итог и релизы | По образцу | — | — | оркестратор | `documentarian` Sonnet |
 
-## Фаза 1: `dmg-core` — источник путей к коду
+## Фаза 1: `dmg-core` — источник путей к коду [checkpoint: 71ba0fb]
 
 - [x] Task: Базовая линия (d84a25e) — `bun run check` и `CI=true bun test` в u7-school (рабочая копия трека), `dmg-core`, `dmg-ui`; объём `docs/state/` (файлы, символы, ≈токены — способом замера `docs-state-usage-2026-12.md`); числа — в `summary.md`
 - [x] Task: Спайк и бриф — `dmg-tech-lead` (`slices/code-paths.md`)
@@ -26,7 +26,7 @@
 - [x] Task: Red — `dmg-test-designer`: UC с файлами domain и backend, без файла, два кандидата, модуль, Ar, ER/Job строкой, детерминизм, список «без пути»; запуск — падают
 - [x] Task: Green — автор (Opus) по TDD; `bun run check` `dmg-core` (dmg-core 43a06d5)
 - [x] Task: Ревью — `dmg-reviewer`; правки (dmg-core 43a06d5)
-- [ ] Task: Conductor - User Manual Verification 'dmg-core — источник путей к коду' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'dmg-core — источник путей к коду' (Protocol in workflow.md)
 
 **Приёмка Ф1:** `check` `dmg-core` зелёный; на фикстуре UC с двумя файлами — «Код:» с двумя путями, без файла — строки нет и узел в выводе `docs gen`; `docs gen` трека на копии u7-school (в scratchpad): путь есть у ≥ 95 % узлов со страницей или строкой, остальные — в списке с причиной.
 
