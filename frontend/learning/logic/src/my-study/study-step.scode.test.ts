@@ -540,7 +540,7 @@ describe('шаг занятия — строка о занятии, закрыт
     expect(streamReads(kit)).not.toContainEqual({ streamId: OTHER });
   });
 
-  test('поток из closedStreamId не читается: экран готов, строки нет, дефектов нет', async () => {
+  test('поток из closedStreamId не читается: экран готов, строки нет', async () => {
     const kit = sessionWorld().kit();
 
     const screen = await open(kit, 'student', {

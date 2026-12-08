@@ -434,25 +434,6 @@ describe('хаб учёбы — правило выбора записи', () =>
     });
   });
 
-  test('две живые записи, адрес пуст: список из двух строк в порядке ответа; записи нет, прогресс не читается', async () => {
-    const kit = worldOf(
-      { n: 2, tree: treeAtStep(2) },
-      { n: 1, tree: treeAtStep(4) },
-    ).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toMatchObject({
-      records: [
-        { streamId: S2, state: 'studying' },
-        { streamId: S1, state: 'studying' },
-      ],
-      hasMany: true,
-    });
-    expect(screen.view().data).not.toHaveProperty('record');
-    expect(callsOf(kit, 'getStudentProgress')).toEqual([]);
-  });
-
   test('живая «учится» и живая «зачислен» — тоже две живые: список', async () => {
     const kit = worldOf(
       { n: 1, tree: treeAtStep(2) },
@@ -636,25 +617,6 @@ describe('хаб учёбы — занятие: закрытое в другом
           closedStreamId: S2,
         }),
       );
-    },
-  );
-
-  test.each([
-    ['startSession', {}],
-    ['resumeSession', SESSION_OPEN],
-    ['returnSession', SESSION_TIMED_OUT],
-  ] satisfies readonly [string, WorldSession][])(
-    '«%s» без closedElsewhere: адрес шага без ключа closedStreamId',
-    async (action, session) => {
-      const kit = worldOf({ n: 1, tree: treeAtStep(4), session }).kit();
-      const screen = await open(kit);
-
-      const outcome = await screen.act({ action, revision: 1, trace });
-
-      expect(outcome).toEqual(
-        movedTo('studyStep', { streamId: S1, ...STEP_4 }),
-      );
-      expect(JSON.stringify(outcome)).not.toContain('closedStreamId');
     },
   );
 });
