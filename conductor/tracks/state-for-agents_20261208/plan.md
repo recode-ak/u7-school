@@ -64,7 +64,7 @@
 
 **Приёмка Ф4:** `check` `dmg-ui` зелёный на `dmg-core` трека; в состоянии сторис нет Mermaid и JSON `startsFrom`; у экранов и уведомлений есть «Код:»; обсуждение «отказ, снятый доступностью» снято; документы пакета сходятся с кодом.
 
-## Фаза 5: u7-school — пересборка и документы
+## Фаза 5: u7-school — пересборка и документы [checkpoint: 3233f11]
 
 - [x] Task: Связка `node_modules/dmg-{core,ui}` на worktree трека; `bun run docs:gen`; `bun run check` (3c24f74; 251 файл, 569 903 символа — как на стенде; `check` зелёный, 6409 pass; `dmg:sync` не понадобился)
 - [x] Task: `docs/index.md` — «читатель `state/` — агент-разработчик»; `docs/docs-strategy.md` — структура состояния с каталогами на модуль; `docs:links`, `docs:check` (1cebdf8)
