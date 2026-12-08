@@ -38,9 +38,9 @@
     - [x] где искать «ближайший незавершённый шаг»: `StepCompletionDcs` (порядок снимка из `StreamAr`) или метод `StreamAr`; все дальнейшие пройдены — `finished`
     - [x] `nextModule` в `frontend/streams/logic/src/choose-next/stream-next.scode.ts`: ветка `ok(undefined)`
     - [x] тесты, закрепляющие поведение: `student.ar.test.ts` (`completeStep`), `step-completion.dcs.test.ts`, `stream-next.scode.test.ts`
-- [~] Task: Red — `dmg-test-designer`: «пройденный шаг впереди» (Ar и DCS; после `creditStep` нет `STEP_NOT_CURRENT`), «все дальнейшие пройдены → finished», `nextModule` при `ok(undefined)` — не «последний»; запустить, убедиться, что падают
-- [ ] Task: Green — `dmg-domain-author` (Opus): `StepCompletionDcs` / `StudentAr.completeStep`; правка `stream-next.scode.ts`; `bun run scripts/agent-gate.ts`, `bun run check`
-- [ ] Task: Живые записи — `dmg-data-keeper`: записи с `completedAhead` и текущим шагом позади; миграция не ожидается
+- [x] Task: Red — `dmg-test-designer`: «пройденный шаг впереди» (Ar и DCS; после `creditStep` нет `STEP_NOT_CURRENT`), «все дальнейшие пройдены → finished», `nextModule` при `ok(undefined)` — не «последний»; запустить, убедиться, что падают b04c905
+- [x] Task: Green — `dmg-domain-author` (Opus): `StepCompletionDcs` / `StudentAr.completeStep`; правка `stream-next.scode.ts`; `bun run scripts/agent-gate.ts`, `bun run check` b04c905
+- [~] Task: Живые записи — `dmg-data-keeper`: записи с `completedAhead` и текущим шагом позади; миграция не ожидается
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»' (Protocol in workflow.md)
 
