@@ -169,3 +169,17 @@ u7-school `process/rules.md`: ARC-06, ARC-10, TST-06, TST-09. `dmg-core`: DOM-11
 - **Green** (`dmg-domain-author` Sonnet): правки по таблицам А–В без отклонений и эскалаций; `check` 7102 pass. Документы проекта — оркестратор.
 - **Ревью** (`dmg-reviewer` Sonnet): error нет. Принято: удалить контроль `topic.handle` и `startedAt` (TST-08), уточнить комментарии `questionnaire.screen.ts`, `stream.state.ts`, перенос в `backup.md`. Оставлено: `timeZone` в `user.marks` (решение брифа), счёт записей `answer` (Ф5 перепишет). Вопрос «перевод `reviewInput` на `fields`» — хвост трека. Итог `check` — 7100 pass, `31387cf`.
 
+
+## Хвост: `reviewInput` на `fields` (завершение трека)
+
+**Откуда:** ревью Ф4 — метки `F.sensitive` на входе `createReview` больше нет, причина своего `input` у действия `write` (тексты замечаний скрывались меткой, своя схема без метки при `fields` — бросок, D-UI-151 (4)) ушла.
+
+**Границы:** `platform/ui/src/peer-review/write-reviews/review-input.screen.ts` (действие `write`), его тесты и снимки; при нужде — `frontend/peer-review/**` и снимки экрана. Домен (`create-review.uc.ts`, `review.state.ts`) не трогать.
+
+**Станет:** действие `write` — `fields: ['text']` вместо своего `input`; подпись, подсказка и тексты замечаний — из поля UC (`ReviewState.entries.text` → `ReviewTextSchema`); комментарий про своё `input` удалён. Поведение для человека прежнее: подпись «Отзыв», ограничения длины и их тексты; изменение `description` поля (теперь `Текст отзыва (N–M символов)`) — допустимо, снимки обновить осознанно.
+
+**Если `fields` не подходит** (бросок `ScreenDef`, потеря подписи или текста замечания) — не обходить: оставить как есть, вернуть эскалацию с причиной.
+
+**Приёмка:** `bun run check` зелёный; `grep -n "input: v.object" platform/ui/src/peer-review/write-reviews/review-input.screen.ts` пуст.
+
+**Правила:** D-UI-151 (`node_modules/dmg-ui`), TST-08/TST-09 — тесты не дублировать.
