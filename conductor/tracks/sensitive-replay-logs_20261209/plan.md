@@ -17,7 +17,7 @@
 | 4 u7-school: версии, метки, `F.service` | По образцу — механика, много мест | orchestrator (Sonnet при нужде) | Sonnet | Sonnet; комментарии и перестройка тестов — flash | Sonnet |
 | 5 u7-school: чувствительный вопрос анкеты | Стандарт — новое доменное поведение | Sonnet, high | Sonnet | `dmg-domain-author` Opus | Opus + `dmg-security-auditor` Sonnet |
 
-## Фаза 1: `dmg-core` — повторы, лог повтора, тексты валидации, `FieldDiff`
+## Фаза 1: `dmg-core` — повторы, лог повтора, тексты валидации, `FieldDiff` [checkpoint: c00afef]
 
 - [x] Task: Ветка `sensitive-replay-logs` в `dmg-core`; базовая линия — `bun run check` и `bun run e2e`, числа — в `summary.md` — dmg-core `43a23c5`
 - [x] Task: Бриф — `dmg-tech-lead` (`slices/core-masks.md`)
@@ -31,7 +31,7 @@
 - [x] Task: Red — `dmg-test-designer`: ответ с `F.secret` не хранится, повтор → `REQUEST_CONFLICT` с новой причиной, UC второй раз не исполняется; ответ с `F.sensitive` повторяется как раньше; `requestId` с `\n` не создаёт лишней строки лога; сбой записи итога — `error` (ERR-07); значение невалидного поля `F.secret` и `F.sensitive` не в payload `INPUT_VALIDATION`/`OUTPUT_VALIDATION`, логе, `ErrorText`, у поля без метки текст прежний, вложенные объект и массив, пустой путь; `FieldDiff` скрывает только помеченный элемент массива. Запустить и убедиться, что падают
 - [x] Task: Green — автор пакета (Opus): `command-replay.ts`, `core-errors.ts`, `replay-store.ts` (док порта), `use-case-from-def.ts`, класс формата текста, `field-diff.ts`. `bun run check`, `bun run e2e` — dmg-core `dabd26d`
 - [x] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что хранится в повторе, что уходит в лог и ошибки; правки — dmg-core `dabd26d`
-- [ ] Task: Conductor - User Manual Verification 'dmg-core: повторы, лог, тексты валидации' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'dmg-core: повторы, лог, тексты валидации' (Protocol in workflow.md)
 
 **Приёмка Ф1:**
 - тесты критериев 2, 3 (часть `dmg-core`), 4 и `dmg-core`-части 8 были красными до реализации и зелёные после;
