@@ -8,6 +8,10 @@
 |---|---|---|
 | `dmg-core` `43a23c5` | `bun run check` | 3232 pass / 0 fail, 236 файлов; docs --check 66 документов, нарушений нет |
 | `dmg-core` | `bun run e2e` | ok |
+| `dmg-ui` `0e76622` (опора `dmg-core` `v0.18.0`) | `bun run check` | 7849 pass / 0 fail, 374 файла; docs --check 46 документов, нарушений нет |
+| `dmg-ui` | `bun run smoke git+file://…#sensitive-replay-logs` | ok, 13 входов |
+
+Разрешения: push `dmg-ui` (ветка, `main`, тег `v0.25.0`) — Нурболат, терминал, 2026-12-09.
 
 ## Пилот ролей
 
