@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildWorldState } from './builder';
 import { getWorld } from './registry';
@@ -236,16 +236,8 @@ export async function materializeWorld(
   let manifest: WorldManifest | null = null;
 
   if (!options?.force && !options?.anchorDate) {
-    try {
-      const existingRaw = await readFile(manifestPath, 'utf-8');
-      const existing = JSON.parse(existingRaw) as WorldManifest;
-      if (existing.hash === sourceHash && existing.name === worldName) {
-        manifest = existing;
-        wasCached = true;
-      }
-    } catch {
-      wasCached = false;
-    }
+    manifest = await readCachedManifest(manifestPath, worldName, sourceHash);
+    wasCached = manifest !== null;
   }
 
   if (!wasCached || !manifest) {
@@ -265,7 +257,7 @@ export async function materializeWorld(
         wasCached: false,
       };
     }
-    await writeWorldFiles(cachedDir, state, manifest);
+    manifest = await publishWorld(cachedDir, state, manifest, options?.force);
   }
 
   // Если запрошена выгрузка в целевую директорию targetDir
@@ -286,6 +278,67 @@ export async function materializeWorld(
     paths: getPathsForDbDir(cachedDir),
     wasCached,
   };
+}
+
+/** Манифест мира из кеша, если он того же мира и хеша; нет или битый — `null`. */
+async function readCachedManifest(
+  manifestPath: string,
+  worldName: string,
+  sourceHash: string,
+): Promise<WorldManifest | null> {
+  try {
+    const existing = JSON.parse(
+      await readFile(manifestPath, 'utf-8'),
+    ) as WorldManifest;
+    return existing.hash === sourceHash && existing.name === worldName
+      ? existing
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Кладёт мир в кеш целиком: собирает во временном каталоге рядом и переносит
+ * `rename`, поэтому читатель кеша видит мир целым или не видит. Каталог занят
+ * готовым миром того же хеша (собрал параллельный процесс) — берётся он;
+ * занят остатками прерванной сборки или `force` — заменяется.
+ */
+async function publishWorld(
+  cachedDir: string,
+  state: WorldState,
+  manifest: WorldManifest,
+  force?: boolean,
+): Promise<WorldManifest> {
+  const building = `${cachedDir}.${process.pid}.${randomUUID()}.tmp`;
+  const replaced = `${building}.old`;
+  try {
+    await writeWorldFiles(building, state, manifest);
+    try {
+      await rename(building, cachedDir);
+      return manifest;
+    } catch (error) {
+      if (!isDirTaken(error)) throw error;
+    }
+    const ready = await readCachedManifest(
+      path.join(cachedDir, 'world.json'),
+      manifest.name,
+      manifest.hash,
+    );
+    if (ready && !force) return ready;
+    await rename(cachedDir, replaced);
+    await rename(building, cachedDir);
+    return manifest;
+  } finally {
+    await rm(building, { recursive: true, force: true });
+    await rm(replaced, { recursive: true, force: true });
+  }
+}
+
+/** `rename` каталога не удался, потому что на месте непустой каталог. */
+function isDirTaken(error: unknown): boolean {
+  const code = (error as { code?: string } | null)?.code;
+  return code === 'ENOTEMPTY' || code === 'EEXIST';
 }
 
 /**

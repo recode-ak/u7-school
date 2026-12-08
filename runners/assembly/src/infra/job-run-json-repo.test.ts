@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { TempDir } from 'dmg-core/testing';
 import { type Logger, LogLevel } from '../logger';
 import { JobRunJsonRepo } from './job-run-json-repo';
@@ -105,6 +111,37 @@ describe('JobRunJsonRepo', () => {
         'job-b': Date.UTC(2026, 1, 1, 12),
       },
     });
+  });
+
+  test('set заменяет файл целиком (rename), а не переписывает на месте; временного файла не остаётся', () => {
+    const path = tmpDir.file('atomic', 'last-runs.json');
+    const repo = new JobRunJsonRepo(path, recordingLogger());
+    repo.setLastRunAt('job-a', Date.UTC(2026, 0, 1));
+    const before = statSync(path).ino;
+
+    repo.setLastRunAt('job-b', Date.UTC(2026, 1, 1));
+
+    expect(statSync(path).ino).not.toBe(before);
+    expect(readdirSync(tmpDir.file('atomic'))).toEqual(['last-runs.json']);
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
+      version: 1,
+      lastRuns: {
+        'job-a': Date.UTC(2026, 0, 1),
+        'job-b': Date.UTC(2026, 1, 1),
+      },
+    });
+  });
+
+  test('сбой замены — исключение, временный файл удаляется', () => {
+    const dir = tmpDir.file('rename-fails');
+    const path = tmpDir.file('rename-fails', 'last-runs.json');
+    mkdirSync(path, { recursive: true });
+    writeFileSync(tmpDir.file('rename-fails', 'last-runs.json', 'x'), '');
+
+    expect(() =>
+      new JobRunJsonRepo(path, recordingLogger()).setLastRunAt('job-a', 1),
+    ).toThrow();
+    expect(readdirSync(dir)).toEqual(['last-runs.json']);
   });
 
   test('get: ISO-строка → undefined и предупреждение; соседние числовые ключи читаются', () => {

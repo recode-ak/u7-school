@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { StreamStatus } from '@u7-scl/domain/stream/contract';
 import {
@@ -168,6 +169,55 @@ describe('Материализатор и кеш миров (World Materializer)
     });
     expect(res2.wasCached).toBe(false);
     expect(res2.manifest.hash).not.toBe(res1.manifest.hash);
+  });
+
+  it('мир появляется в кеше только целым: во время сборки каталога мира без world.json нет', async () => {
+    const cachedDir = path.join(
+      TEST_CACHE_DIR,
+      `test-sample-${computeSourceHash(sampleWorldDef1)}`,
+    );
+    let done = false;
+    let partialSeen = false;
+    const build = materializeWorld(sampleWorldDef1, {
+      cacheDir: TEST_CACHE_DIR,
+    }).finally(() => {
+      done = true;
+    });
+    while (!done) {
+      if (
+        existsSync(cachedDir) &&
+        !existsSync(path.join(cachedDir, 'world.json'))
+      ) {
+        partialSeen = true;
+      }
+      await new Promise((r) => setImmediate(r));
+    }
+    const res = await build;
+
+    expect(partialSeen).toBe(false);
+    expect(res.dbDir).toBe(cachedDir);
+    expect(await readdir(TEST_CACHE_DIR)).toEqual([path.basename(cachedDir)]);
+  });
+
+  it('пересборка заменяет каталог мира целиком: остатки прерванной сборки не остаются', async () => {
+    const cachedDir = path.join(
+      TEST_CACHE_DIR,
+      `test-sample-${computeSourceHash(sampleWorldDef1)}`,
+    );
+    await mkdir(path.join(cachedDir, 'users'), { recursive: true });
+    await writeFile(path.join(cachedDir, 'users', 'users.json'), '[{"обре');
+    await writeFile(path.join(cachedDir, 'stale.json'), '{}');
+
+    const res = await materializeWorld(sampleWorldDef1, {
+      cacheDir: TEST_CACHE_DIR,
+    });
+
+    expect(res.wasCached).toBe(false);
+    expect(existsSync(path.join(cachedDir, 'stale.json'))).toBe(false);
+    expect(JSON.parse(await readFile(res.paths.users, 'utf-8'))).toHaveLength(
+      1,
+    );
+    expect(await readdir(TEST_CACHE_DIR)).toEqual([path.basename(cachedDir)]);
   });
 
   it('copy-on-write раздача копий по тегу: копии изолированы друг от друга и от кеша', async () => {
