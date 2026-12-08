@@ -15,6 +15,16 @@
 
 ---
 
+- [?] **Кандидат: состояние из графа — для агента-разработчика: пути к коду у узлов, сжатие страниц, каталоги событий и ошибок на модуль (`dmg-core`, `dmg-ui`) — п. 18 очереди**
+*Заготовка: [roadmap/state-for-agents.md](../roadmap/state-for-agents.md)*
+
+---
+
+- [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди**
+*Заготовка: [roadmap/graph-queries.md](../roadmap/graph-queries.md)*
+
+---
+
 - [?] **Кандидат: аудит тестов u7-school по принципу «польза на тест» (T-DEBT-15): e2e раннера бота, два мира тестов, UC против Policy и Ar**
 *Заготовка: [roadmap/test-audit.md](../roadmap/test-audit.md)*
 
