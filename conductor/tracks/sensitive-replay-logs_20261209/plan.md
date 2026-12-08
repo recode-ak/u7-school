@@ -47,10 +47,10 @@
     - [x] номера решений по `process/numbering.md` (принцип открытых данных — уточняет D-86, D-116, D-117; `F.service`)
     - [x] из Ф1: DEBT-3 уже удалён (решение о нейтральных текстах — в `D-NN`); новый долг — `SensitiveMask.apply` и обход `FieldDiff` не видят метку в хвостовой схеме `pipe` (только `contains` исправлен, аудит Ф1); навигация — самопроверка `debt.md` (`src/arch/debt-checker.test.ts`) не видна в оглавлении
     - [x] документы: гайд полей (два уровня), `state.md` (критерий и правило служебного поля), `reference/oplog.md` (строка про повторы), описания причин `REQUEST_CONFLICT` (`transport`, `errors-result`, `uc-path`), `llms.txt`; DEBT-8 и DEBT-3 — удалить с пересмотром критерия; D-DEBT-11 u7-school — упоминание
-- [ ] Task: Red — `dmg-test-designer`: `F.service` не меняет разбор и тип; `SensitiveMask` и маска лога поле не трогают; служебное, чувствительное и секретное поля видны в `docs/state` (снимок) и в графе. Запустить и убедиться, что падают
-- [ ] Task: Green — автор пакета (Opus): `fields.ts`, `schema-nodes.ts`, `src/graph/docs/*`, экспорт в `src/index.ts`. `bun run check`
-- [ ] Task: Документы — `documentarian`: решения, гайды, `debt.md`, `llms.txt`; `bun run docs:covers --strict`, `dmg-core docs --check`
-- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [x] Task: Red — `dmg-test-designer`: `F.service` не меняет разбор и тип; `SensitiveMask` и маска лога поле не трогают; служебное, чувствительное и секретное поля видны в `docs/state` (снимок) и в графе. Запустить и убедиться, что падают
+- [x] Task: Green — автор пакета (Opus): `fields.ts`, `schema-nodes.ts`, `src/graph/docs/*`, экспорт в `src/index.ts`. `bun run check` — dmg-core `d4a1ebe`
+- [x] Task: Документы — `documentarian`: решения, гайды, `debt.md`, `llms.txt`; `bun run docs:covers --strict`, `dmg-core docs --check` — dmg-core `d4a1ebe`, `fc8ff95` (автор — Sonnet, аудит — `documentarian`)
+- [x] Task: Ревью — `dmg-reviewer`; правки — dmg-core `d4a1ebe`
 - [ ] Task: Релиз `dmg-core` `0.18.0` по `RELEASING.md`: тег локально; push ветки, `main` и тега — `herald ask` без таймаута
 - [ ] Task: Conductor - User Manual Verification 'dmg-core: F.service, принцип, релиз' (Protocol in workflow.md)
 

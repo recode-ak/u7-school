@@ -281,3 +281,29 @@
 Сомнение: `docs/decisions.md:869` (D-117 назвал `oplog.md` §2 домом «таблицы метки») → раздел о принципе открытых данных логично поставить в листе «Лог операций», хотя принцип шире лога → новый лист `reference/open-data.md` → выгода: ясное имя в `llms.txt`, цена: переезд таблицы и якорей; в Ф2 не делать, пересмотреть при следующей правке таблицы.
 
 Навигация: `docs/guides/state.md` называет «Без отдельного гайда: поля `F.*` — manifests.md §3» (`docs/guides/index.md:last`), поэтому «гайд полей» из плана — это `reference/manifests.md` §3 + `guides/state.md` §2 + `reference/oplog.md` §2; отдельного листа нет.
+
+---
+
+## Отчёты (2026-12-09)
+
+**Red** (`dmg-test-designer` Sonnet): 23 красных теста (Red 1–11), все — по отсутствию `F.service` / `mark-text.ts`; API `MarkText`: `new MarkText(field: JsonObject)`, `.cell()`, `.isService()`.
+
+**Green** (автор пакета Opus): `schema-nodes.ts`, `fields.ts`, JSDoc `schema-mark.ts`, `mark-text.ts`, `schema-text.ts`. Отступления, принятые оркестратором: колонка «Метка» есть и при служебном поле в таблице; своя метка и «внутри» — через «; »; D-86 убран из JSDoc `SchemaMark` (одно D-NN на блок). Эскалация: тип хелпера в `mark-text.test.ts` (`object` → `JsonObject`) — разрешено.
+
+**Документы** (автор Sonnet): D-124, D-125, уточнения D-56/D-86/D-116/D-117; `debt.md` (−DEBT-8, +DEBT-10, шапка); `oplog.md` §2, `transport.md`, `errors-result.md`, `state.md`, `graph.md`, `manifests.md`, `guides/state.md` §2, concepts, `llms.txt`.
+
+**Аудит документов** (`documentarian` Sonnet): расхождений по существу нет; правки оркестратора — `service` в `manifests.md:46`, D-124 «Что сломано» (`dmg-ui` — Ф3), фраза о `F.service` в «Какую метку брать».
+
+**Ревью** (`dmg-reviewer` Opus):
+
+| ID | файл:строка | суть | severity | итог |
+|---|---|---|---|---|
+| — | `mark-text.ts:17-23` | `v.nullable`/`v.nullish` (`anyOf` с `null`) — метка показывалась «внутри», служебное не уходило в подраздел; живой случай — `enrollmentKey` u7-school | error | исправлено: `X \| null` несёт метки `X`, тест в `schema-text.test.ts`; кейсы `oneOf`/`anyOf` в `mark-text.test.ts` — ветка `string` вместо `null` |
+| — | D-125 «Что сломано» | у потребителя меняются снимки `docs/state`, `switch` по `MarkKey` | warn | исправлено (оркестратор) |
+| — | D-125 | `at` так же ненадёжен, как `contains` | warn | исправлено: надёжен только `marked` |
+| TST-08 | `state-docs.marks.test.ts` | снимок повторяет таблицу `schema-text.test.ts` | warn | оставлен: тест приёмки критерия 5 (показ на странице) |
+| TST-08 | `domain-provider.marks.test.ts` 2-й `it`; `record-mask.test.ts` служебное; `schema-text.test.ts:254`; `schema-mark.test.ts:88`; строка `fields.test.ts:287` | дубли | warn/info | удалены |
+| CODE-04 | комментарий red-стадии; `D-125` не в первом предложении; `row[4]` | info | исправлено (`FieldRow { cells, mark }`) |
+| — | D-86 отдельной строкой, «у обеих меток» | info | исправлено |
+
+Итог: dmg-core `d4a1ebe` (+ `fc8ff95` — `verified` `concepts/manifests.md`); `check` 3319 pass, `e2e` ok, `docs:covers --strict` и `docs --check` чисты.

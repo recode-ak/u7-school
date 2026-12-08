@@ -19,6 +19,10 @@
 | Ф1 · ревью | `dmg-reviewer` Opus · `dmg-security-auditor` Sonnet | 23 вызова ≈101k · 6 вызовов ≈48k; `error` нет; 4 warn TST-08 + warn аудита (хвост `pipe`) — правки автору |
 | Ф1 · правки | автор пакета (тот же, SendMessage) Opus | 38 вызовов, ≈161k; −13 тестов (TST-08), fail-closed `contains` по хвосту `pipe` |
 | Ф2 · бриф | `dmg-tech-lead` Sonnet high | 62 вызова, ≈183k токенов, 8 мин; 11 сценариев red, 5 тактических вопросов — решены по рекомендациям; находка: метки уже в JSON Schema графа — кода в графе не нужно |
+| Ф2 · red | `dmg-test-designer` Sonnet | 23 вызова, ≈97k, 3 мин; 23 красных теста по существу |
+| Ф2 · green + правки | автор пакета general-purpose Opus | ≈110k суммарно (4 круга SendMessage: эскалация типа в тесте, правки ревью, кейс `oneOf`); классификатор не пропустил правку чужого теста без решения оркестратора — пропустил после явного решения |
+| Ф2 · документы | general-purpose Sonnet (вместо `documentarian` — у роли нет записи) | 33 вызова, ≈117k, 4 мин; аудит — `documentarian` Sonnet, 10 вызовов ≈69k: 3 мелкие правки |
+| Ф2 · ревью | `dmg-reviewer` Opus | 17 вызовов, ≈95k; 1 error (`X \| null` в показе меток), 4 warn, 8 info |
 
 ## Тесты: что защищал → где покрыто
 
@@ -34,3 +38,14 @@
 | `module-from-def.test.ts` «message без \n и \r», две строки `ConsoleLogger` | тексты — тесты точного текста; одна строка — сквозной тест; экранирование `meta` — `console-logger.test.ts` |
 | `core-errors.test.ts` цикл `v.is` по причинам | → `make({ reason: 'executed' })` рядом с `@ts-expect-error` |
 | переписаны: два теста лога повтора, два теста `field-diff` (массив VO, созданный) | тексты лога → шаги 8–9 брифа; маска массива → поэлементная (решение 2) |
+
+Ф2, `dmg-core` (3276 → 3319):
+
+| Удалённый тест | Что защищал → где покрыто |
+|---|---|
+| `domain-provider.marks.test.ts` «у обычного и служебного поля чужих меток нет» | форма JSON Schema поля → `fields.test.ts` «JSON Schema поля несёт service, без sensitive и secret» |
+| `record-mask.test.ts` «служебное открыто во входе и выходе» | `RecordMask` зовёт `SensitiveMask.apply` → `sensitive-mask.test.ts` «apply не трогает служебное поле» |
+| `schema-text.test.ts` «служебное поле объекта не выносится» | → строка `sessions` первого теста блока D-125 |
+| `schema-mark.test.ts` `sensitive.contains(служебное)` | → `sensitive-mask.test.ts` `containsSensitive` |
+| строка `fields.test.ts` после цикла | → тот же цикл |
+| `mark-text.test.ts` кейсы `oneOf`/`anyOf` с веткой `null` — переписаны (ветка `string`) | `X \| null` теперь поле само → `schema-text.test.ts` «nullable/nullish» |
