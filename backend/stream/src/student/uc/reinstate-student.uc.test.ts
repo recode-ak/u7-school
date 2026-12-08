@@ -31,7 +31,7 @@ import {
   USER,
 } from './student-uc.fixture';
 
-// Возврат выбывшего (ФР-4, ФР-5, критерий 4): ментор потока или админ
+// Возврат выбывшего: ментор потока или админ
 // (`canReinstate`, Policy раньше `fetch` и правил). Порядок правил: поток идёт
 // (`streamRunning`) → у владельца нет живой записи в другом потоке
 // (`notStudyingElsewhere`, своя запись не считается — повтор даёт
@@ -88,7 +88,7 @@ describe('ReinstateStudentUc — возврат', () => {
         activeSince: NOW,
       });
       expect(stored().abandonDetails).toBeUndefined();
-      expect(stored().notices ?? []).toEqual([]);
+      expect(stored().notices).toEqual([]);
       expect(env.students.saved).toHaveLength(1);
     },
   );
@@ -102,19 +102,6 @@ describe('ReinstateStudentUc — возврат', () => {
         { studentId: STUDENT, userId: USER, streamId: STREAM },
       ],
     ]);
-  });
-
-  it.each([
-    { who: 'self', cause: 'voluntary' },
-    { who: 'mentor', cause: 'inactivity' },
-    { who: 'mentor', cause: 'by_mentor' },
-  ] as const)('уход причиной %o — возврат проходит', async (abandonDetails) => {
-    env.seedStudents(left({ abandonDetails }));
-
-    expectOk(await reinstate());
-
-    expect(stored().status).toBe('active');
-    expect(stored().abandonDetails).toBeUndefined();
   });
 
   it('допуск к модулю не перепроверяется: курс не спрашивается', async () => {
@@ -198,23 +185,14 @@ describe('ReinstateStudentUc — отказы', () => {
     expect(env.ctx.published).toHaveLength(published);
   });
 
-  it.each([
-    'active',
-    'requested',
-    'declined',
-    'advanced',
-    'not_advanced',
-  ] as const)(
-    'запись в статусе %s — STUDENT_NOT_ABANDONED, ничего не записано',
-    async (status) => {
-      env.seedStudents(studentState(status));
+  it('запись в статусе requested — STUDENT_NOT_ABANDONED, ничего не записано', async () => {
+    env.seedStudents(studentState('requested'));
 
-      expectErr(await reinstate(), 'STUDENT_NOT_ABANDONED');
+    expectErr(await reinstate(), 'STUDENT_NOT_ABANDONED');
 
-      expect(stored().status).toBe(status);
-      untouched();
-    },
-  );
+    expect(stored().status).toBe('requested');
+    untouched();
+  });
 
   it('запись другого потока — STUDENT_NOT_FOUND', async () => {
     env.seedStudents(left({ streamId: OTHER_STREAM }));

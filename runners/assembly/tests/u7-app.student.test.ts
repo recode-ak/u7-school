@@ -628,5 +628,16 @@ describe('U7App: возврат выбывшего в идущий поток', 
     expect(
       members?.students.find((s) => s.studentId === RETURNEE_ROW)?.status,
     ).toBe('active');
+
+    const records = (await oplogRecords(dir)).filter(
+      (r) => r.module === 'stream' && r.kind === 'useCase',
+    );
+    const trace = (op: string, event: string) => {
+      const record = records.find((r) => r.op === op);
+      expect(record?.input).toMatchObject({ studentId: RETURNEE_ROW });
+      expect(record?.events.map((e) => e.name)).toEqual([event]);
+    };
+    trace('markAbandoned', 'stream.student.abandoned');
+    trace('reinstateStudent', 'stream.student.reinstated');
   });
 });

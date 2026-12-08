@@ -1,24 +1,16 @@
 import { describe, expect, it } from 'bun:test';
-import { expectErr, expectOk } from 'dmg-core/testing';
+import { expectOk } from 'dmg-core/testing';
 import { StreamAr } from './stream/stream.ar';
 import { stored as streamStored } from './stream/stream.fixture';
 import { StudentAr } from './student/student.ar';
-import { StudentEvents } from './student/student.events';
-import {
-  completed,
-  DAY,
-  issued,
-  STREAM,
-  STUDENT,
-  stored,
-  T0,
-  USER,
-} from './student/student.fixture';
+import { completed, DAY, issued, stored, T0 } from './student/student.fixture';
 import type { StudentState } from './student/student.state';
 import { StudentReinstatementDcs } from './student-reinstatement.dcs';
 
 // Согласование возврата с контентом: пока студент вне потока, синхронизация
-// его не видит — текущий шаг мог выпасть из снимка (решение 6 брифа Ф4).
+// его не видит — текущий шаг мог выпасть из снимка. Тест проверяет только
+// выбор шага возобновления; статусы и событие — `student.ar.test.ts`.
+// @see platform/domain/docs/stream.md
 
 const P1 = '55555555-5555-4555-8555-555555555555';
 const L1 = '66666666-6666-4666-8666-666666666666';
@@ -62,18 +54,6 @@ describe('StudentReinstatementDcs.reinstate', () => {
     expect(snapshot.currentStepId).toBe(B);
     expect(snapshot.steps).toEqual(steps);
     expect(snapshot.activeSince).toBe(AT);
-  });
-
-  it('событие reinstated — единственное', () => {
-    const student = abandoned(A, [issued(A, T0)]);
-    expectOk(run(streamOf(A, B), student));
-    expect(student.pullEvents()).toEqual([
-      StudentEvents.reinstated.make({
-        studentId: STUDENT,
-        userId: USER,
-        streamId: STREAM,
-      }),
-    ]);
   });
 
   it('текущий шаг вне снимка — текущим становится первый незавершённый шаг снимка, он выдан', () => {
@@ -137,14 +117,5 @@ describe('StudentReinstatementDcs.reinstate', () => {
 
     expect(student.snapshot().status).toBe('active');
     expect(student.snapshot().currentStepId).toBe(A);
-  });
-
-  it('запись не abandoned — STUDENT_NOT_ABANDONED, состояние не меняется', () => {
-    const student = StudentAr.restore(stored('active'));
-
-    expectErr(run(streamOf(A), student), 'STUDENT_NOT_ABANDONED');
-
-    expect(student.snapshot()).toEqual(stored('active'));
-    expect(student.pullEvents()).toEqual([]);
   });
 });

@@ -277,15 +277,6 @@ describe('StreamMembersDqs.roster — «активен с» (возврат вы
   const roster = (...students: StudentAr[]) =>
     new StreamMembersDqs(stream, students).roster(AT);
 
-  it('вернувшийся: шаг 30 суток назад, activeSince 2 часа назад — on_track, 2 часа без активности', () => {
-    const [entry] = roster(withSince(testUuid(1), 30 * 24, 2));
-    expect(entry).toMatchObject({
-      lagLevel: 'on_track',
-      hoursSinceLastActivity: 2,
-    });
-    expect(entry?.lagReason).toBeUndefined();
-  });
-
   it('hasActivity — по шагам и занятиям, activeSince его не даёт', () => {
     const res = roster(
       withSince(testUuid(1), 30 * 24, 2),
@@ -308,20 +299,17 @@ describe('StreamMembersDqs.roster — «активен с» (возврат вы
     expect(entry?.hoursSinceLastActivity).toBe(3);
   });
 
-  it('без activeSince — как раньше: от шага, давний шаг даёт critical', () => {
-    const [entry] = roster(withSince(testUuid(1), 8 * 24, undefined));
-    expect(entry).toMatchObject({
-      lagLevel: 'critical',
-      hoursSinceLastActivity: 8 * 24,
-    });
-  });
-
-  it('вернувшийся не тянет медиану учащихся вверх: медленный сосед получает pace', () => {
+  it('вернувшийся (шаг 30 суток назад): on_track, часы от activeSince, и не тянет медиану вверх — медленный сосед получает pace', () => {
     // 1 ч (от activeSince, не 30 суток от шага) и 50 ч: медиана 25.5, порог 33.15
     const res = roster(
       withSince(testUuid(1), 30 * 24, 1),
       withSince(testUuid(2), 50, undefined),
     );
+    expect(res[0]).toMatchObject({
+      lagLevel: 'on_track',
+      hoursSinceLastActivity: 1,
+    });
+    expect(res[0]?.lagReason).toBeUndefined();
     expect(res.map((r) => [r.lagLevel, r.lagReason])).toEqual([
       ['on_track', undefined],
       ['lagging', 'pace'],

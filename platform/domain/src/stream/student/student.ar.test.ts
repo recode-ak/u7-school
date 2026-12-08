@@ -407,7 +407,7 @@ describe('StudentAr.reinstate (возврат выбывшего)', () => {
       const snapshot = ar.snapshot();
       expect(snapshot.status).toBe('active');
       expect(snapshot.abandonDetails).toBeUndefined();
-      expect(snapshot.notices ?? []).toEqual([]);
+      expect(snapshot.notices).toEqual([]);
       expect(snapshot.activeSince).toBe(AT);
       expect(snapshot.currentStepId).toBe(STEP_2);
       expect(snapshot.steps).toEqual([
