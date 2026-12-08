@@ -42,8 +42,3 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
-
----
-
-- [x] **Track: Генерация документации из графа (`dmg-core docs gen`, разделы `dmg-ui`) и перенос документации u7-school по частям `conductor/` / `process/` / `docs/` / `roadmap/` — п. 17 очереди, ветка `docs-from-graph`**
-*Link: [./tracks/docs-from-graph_20261207/](./tracks/docs-from-graph_20261207/)*
