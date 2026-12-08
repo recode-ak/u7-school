@@ -101,7 +101,7 @@
 
 ## Фаза 6: возврат — экраны и уведомления
 
-- [ ] Task: Бриф — `dmg-tech-lead`: «↩️ Вернуть в поток» у выбывшего на «Студентах потока» с подтверждением, уведомление студенту «Ментор вернул тебя…» с шагом N из M и ссылкой в группу
+- [x] Task: Бриф — `dmg-tech-lead`: «↩️ Вернуть в поток» у выбывшего на «Студентах потока» с подтверждением, уведомление студенту «Ментор вернул тебя…» с шагом N из M и ссылкой в группу ([бриф](./slices/student-return-ui.md); `canReinstate` в `getStream`, «выбывший» = `state === 'left'`, уведомление `studentReinstated` — «пройдено N из M шагов» из `progress.module` (ФР-6 поправлена), ссылка на `streamEnrolled`; хвосты: текст `ALREADY_STUDYING` для ментора, заголовок `streamEnrolled`)
 - [ ] Task: Red — `dmg-test-designer`; запустить — падают
 - [ ] Task: Green — `dmg-ui-author`; гейт, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
