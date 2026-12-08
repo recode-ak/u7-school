@@ -61,7 +61,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 - `check` зелёный; `bunx dmg-core show|who-calls|impact <id>` работают на учебном приложении без аргумента файла.
 - Время запроса на учебном приложении и на u7 (только чтение) записано; свыше ~2 с — мера из брифа принята.
 
-## Фаза 3: `dmg-core` — документы и релиз 0.17.0
+## Фаза 3: `dmg-core` — документы и релиз 0.17.0 [checkpoint: 4c3ab27]
 
 - [x] Task: Документы (`documentarian`, по `docs:impact` путей Ф1–Ф2) — [slices/f3-docs.md](./slices/f3-docs.md) (dmg-core `fe7b77e`)
     - [x] лист `reference` о запросах и оглавление; `docs-format.md` § 7 (секция `graph`); гайд проекта и графа
@@ -70,7 +70,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 - [x] Task: Ревью документов — сверка `documentarian` вместо `dmg-reviewer` (diff — только документы и JSDoc) (dmg-core `fe7b77e`)
 - [x] Task: Релиз: версия 0.17.0, `bun run check && bun run e2e && bun run docs:covers --strict`, коммит, локальный тег `v0.17.0` (dmg-core `3cad240`)
 - [x] Task: Push ветки и тега `dmg-core` — вопрос Нурболату без срока (`q_gbu1o30wga` → A: тег и ветка `graph-queries`; `main` `dmg-core` — слить при завершении трека, Ф6) `3cad240`
-- [ ] Task: Conductor - User Manual Verification 'Фаза 3: dmg-core — документы и релиз 0.17.0' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Фаза 3: dmg-core — документы и релиз 0.17.0' `4c3ab27` (Protocol in workflow.md)
 
 **Критерии приёмки Ф3:** `docs:covers --strict` без предупреждений, `e2e` зелёный, строка маршрута в `agents/common.md`, тег `v0.17.0`.
 
