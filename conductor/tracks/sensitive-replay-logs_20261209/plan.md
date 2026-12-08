@@ -79,7 +79,7 @@
 
 ## Ожидание слияния `multi-enrollment`
 
-- [ ] Task: Ф4 стартует, когда `git branch --merged main | grep multi-enrollment` в основной копии u7-school не пуст. Пока нет — `herald notify` «п. 23: пакеты готовы, жду слияния multi-enrollment», стоп. Ф1–Ф3 это не задерживает
+- [x] Task: Ф4 стартует, когда `git branch --merged main | grep multi-enrollment` в основной копии u7-school не пуст. Пока нет — `herald notify` «п. 23: пакеты готовы, жду слияния multi-enrollment», стоп. Ф1–Ф3 это не задерживает — слит `051e21f` (2026-12-09, сессия multi-enrollment; ветка удалена после слияния, `main` локально, без push)
 
 ## Фаза 4: u7-school — версии пакетов, метки, `F.service`
 
