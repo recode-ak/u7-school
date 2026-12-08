@@ -18,6 +18,7 @@
 | Ф1 · green | автор пакета general-purpose Opus | 46 вызовов, ≈127k токенов, 5 мин; эскалация DEBT-3 (ошибка брифа: `DebtChecker` в `check` есть) |
 | Ф1 · ревью | `dmg-reviewer` Opus · `dmg-security-auditor` Sonnet | 23 вызова ≈101k · 6 вызовов ≈48k; `error` нет; 4 warn TST-08 + warn аудита (хвост `pipe`) — правки автору |
 | Ф1 · правки | автор пакета (тот же, SendMessage) Opus | 38 вызовов, ≈161k; −13 тестов (TST-08), fail-closed `contains` по хвосту `pipe` |
+| Ф2 · бриф | `dmg-tech-lead` Sonnet high | 62 вызова, ≈183k токенов, 8 мин; 11 сценариев red, 5 тактических вопросов — решены по рекомендациям; находка: метки уже в JSON Schema графа — кода в графе не нужно |
 
 ## Тесты: что защищал → где покрыто
 
