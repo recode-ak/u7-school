@@ -40,8 +40,8 @@
     - [x] тесты, закрепляющие поведение: `student.ar.test.ts` (`completeStep`), `step-completion.dcs.test.ts`, `stream-next.scode.test.ts`
 - [x] Task: Red — `dmg-test-designer`: «пройденный шаг впереди» (Ar и DCS; после `creditStep` нет `STEP_NOT_CURRENT`), «все дальнейшие пройдены → finished», `nextModule` при `ok(undefined)` — не «последний»; запустить, убедиться, что падают b04c905
 - [x] Task: Green — `dmg-domain-author` (Opus): `StepCompletionDcs` / `StudentAr.completeStep`; правка `stream-next.scode.ts`; `bun run scripts/agent-gate.ts`, `bun run check` b04c905
-- [~] Task: Живые записи — `dmg-data-keeper`: записи с `completedAhead` и текущим шагом позади; миграция не ожидается
-- [ ] Task: Ревью — `dmg-reviewer`; правки
+- [x] Task: Живые записи — `dmg-data-keeper`: записи с `completedAhead` и текущим шагом позади; миграция не ожидается (по коду совместимо; сервер, только чтение — все случаи 0; миграция не нужна)
+- [x] Task: Ревью — `dmg-reviewer`; правки (0 error, 0 major; 2 minor — оставлены с причиной в брифе; уровень `lesson` при зачтённом последнем шаге урока — хвост)
 - [ ] Task: Conductor - User Manual Verification 'D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»' (Protocol in workflow.md)
 
 **Приёмка Ф1:** тест «пройденный шаг впереди» красный до правки и зелёный после; после зачёта синхронизацией студент отмечает шаг без `STEP_NOT_CURRENT` и переходит на ближайший незавершённый; тест `nextModule` при `ok(undefined)` — модуль не «последний»; `bun run check` зелёный. Закрывает критерии spec 9, 10.
