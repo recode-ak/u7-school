@@ -15,13 +15,13 @@
 
 - [x] Task: Рабочая копия — из основной копии `git worktree add ../u7-school-multi-enrollment -b multi-enrollment main`, в ней `bun install`; дальше вся работа трека, включая отметки в `plan.md`, — только там `f84820c`
 - [x] Task: Базовая линия — `bun run check` и `CI=true bun test`, числа — в `summary.md` `f84820c`
-- [~] Task: Бриф среза — `dmg-tech-lead` (`slices/domain.md`)
+- [x] Task: Бриф среза — `dmg-tech-lead` (`slices/domain.md`) `0ef6200`
     - [ ] форма DQS ФР-2: как передать школу потока (записи вместе с потоками или карта «поток → школа»), имена методов
     - [ ] `accept-group-leave`: что отмечает `noteLeftGroup` при нескольких живых записях — по потребителю события `leftGroup`
     - [ ] нужен ли одобрению и возврату `findByUser` после снятия правила
     - [ ] ФР-8: место автосмены занятия (UC `startSession`, DCS над записями человека или событие и реакция, D-41); итог закрытого занятия, как у `endSession`; что отдаёт UC для строки на экране
     - [ ] пересмотр тестов модуля (TST-08): `student.rules.test`, тесты `enroll`/`approve`/`reinstate` домена и backend, `school-student.dqs.test`, `group-bases.dqs.test`, `stream.module.student.test`
-- [ ] Task: Red — `dmg-test-designer`: приёмка 1–4 spec (запись в другой модуль и во второй поток того же модуля; отказы своего потока; одобрение и возврат при живой записи в другом потоке; DQS `live`/`liveIn`/`isStudent`/`isStudentOf` на двух школах фикстур; группа — один член, уход из одного потока не исключает, из последнего исключает; ФР-8 — занятие в B закрывает открытое занятие в A). Запустить и убедиться, что падают
+- [~] Task: Red — `dmg-test-designer`: приёмка 1–4 spec (запись в другой модуль и во второй поток того же модуля; отказы своего потока; одобрение и возврат при живой записи в другом потоке; DQS `live`/`liveIn`/`isStudent`/`isStudentOf` на двух школах фикстур; группа — один член, уход из одного потока не исключает, из последнего исключает; ФР-8 — занятие в B закрывает открытое занятие в A). Запустить и убедиться, что падают
 - [ ] Task: Green — `dmg-domain-author`, затем `dmg-api-author`: удалить `notStudyingElsewhere` из правил и трёх UC; развить `SchoolStudentDqs`, удалить `liveRecord()`; `accept-group-leave` по решению брифа; автосмена занятия (ФР-8); лишний `findByUser` в `fetch` убрать; исправить ссылки на D-40 в комментариях. `ALREADY_STUDYING` остаётся до Ф2. `bun run scripts/agent-gate.ts`, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
 - [ ] Task: Conductor - User Manual Verification 'Домен и DQS' (Protocol in workflow.md)
