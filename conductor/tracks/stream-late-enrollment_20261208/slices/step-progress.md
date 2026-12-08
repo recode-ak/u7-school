@@ -69,3 +69,13 @@ DOM-* (границы агрегата, DCS между агрегатами); TS
 - `bun run check` и `agent-gate` зелёные.
 
 ## Отчёты
+
+### Red — `dmg-test-designer` (Sonnet)
+
+13 red: Ar — выданный незавершённый `nextStepId` становится текущим (переписан тест «currentStepId не меняется»; добавлена характеризация «следующий уже завершён — текущий не меняется»); DCS — 6 сценариев (B зачтён → C; отметка C без `STEP_NOT_CURRENT`; граница урока — уровень по месту A; все дальнейшие зачтены и «предпоследний закрыт, последний зачтён» → `stream`, `programFinished` один раз, `program_end`; застрявший → `issueTail`); `StreamAr.stepsAfter` — 4; «Что дальше?» и «Итог выбора» при `ok(undefined)` — 2. Test-kit: `modulePlace: 'unknown'`, `withUnknownModulePlace()`. Удалений нет, дублей вне границ нет. Дубликат в `stepsAfter` — по первому вхождению во всём порядке, без повторов (решение оркестратора).
+
+### Green — `dmg-domain-author` (Opus)
+
+`StreamAr.stepsAfter`; `StepCompletionDcs.firstOpenAfter` (приватный) — цель `completeStep` и `issueTail`; `StudentAr.completeStep` — выданный незавершённый `nextStepId` становится текущим; `NextChoiceReads.nextModule` — `ok(undefined)` → `{}`. Тесты не менялись. Гейт и `check` оркестратора — зелёные, 6422 pass / 0 fail.
+
+Сомнения → ревью: (1) `issueTail` при ближайшем незавершённом, уже выданном, но не текущем — `already_completed` без перевода (после правки Ar такое состояние не возникает; есть ли в живых данных — `dmg-data-keeper`); (2) решение 6 — уровень `lesson` не выдаётся, если последним в уроке был зачтённый шаг.

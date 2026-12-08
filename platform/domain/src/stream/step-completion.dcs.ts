@@ -46,10 +46,11 @@ export class StepCompletionDcs {
   ) {}
 
   /**
-   * Завершает шаг и выдаёт следующий; место шага спрашивается до
+   * Завершает шаг и выдаёт ближайший незавершённый после него (зачтённые
+   * синхронизацией пропускаются); место шага спрашивается до
    * `student.completeStep` (шаг вне потока — отказ раньше «не выдан»). Повтор —
-   * `already_completed`, кроме «хвоста» снимка (`issueTail`); последний шаг
-   * потока — уровень `stream`, исход указывает ментор.
+   * `already_completed`, кроме «хвоста» снимка (`issueTail`); дальше незавершённых
+   * нет — уровень `stream`, исход указывает ментор.
    */
   completeStep(
     stepId: string,
@@ -59,21 +60,23 @@ export class StepCompletionDcs {
     if (place === undefined) {
       return StudentErrors.STEP_NOT_IN_STREAM.err();
     }
-    const done = this.student.completeStep(stepId, place.nextStepId, at);
+    const nextStepId = this.firstOpenAfter(stepId);
+    const done = this.student.completeStep(stepId, nextStepId, at);
     if (!done.ok) return done;
     if (done.value === 'already_completed') {
       return this.issueTail(place, at);
     }
-    if (done.value === 'finished' || place.nextStepId === undefined) {
+    if (done.value === 'finished' || nextStepId === undefined) {
       return ok({ level: 'stream', completed: true });
     }
-    return ok(transitionAfter(place, place.nextStepId));
+    return ok(transitionAfter(place, nextStepId));
   }
 
   /**
-   * «Хвост» расширенного снимка: если текущий шаг студента завершён, после
-   * него в снимке есть невыданный шаг — выдаёт его, уровень перехода — по
-   * месту завершённого шага `place`. Иначе — обычный `already_completed`.
+   * «Хвост» снимка: если текущий шаг студента завершён, а ближайший
+   * незавершённый после него не выдан — выдаёт его (так же выводятся
+   * застрявшие перед зачтённым шагом), уровень перехода — по месту
+   * завершённого шага `place`. Иначе — обычный `already_completed`.
    */
   issueTail(
     place: StepPlace,
@@ -85,12 +88,19 @@ export class StepCompletionDcs {
       currentStepId: current,
     });
     if (!this.student.hasCompleted(current)) return already;
-    const tailStepId = this.stream.stepPlace(current)?.nextStepId;
+    const tailStepId = this.firstOpenAfter(current);
     if (tailStepId === undefined || this.student.hasIssued(tailStepId)) {
       return already;
     }
     const issued = this.student.issueStep(tailStepId, at);
     if (!issued.ok) return issued;
     return ok(transitionAfter(place, tailStepId));
+  }
+
+  /** Первый шаг снимка после `stepId`, ещё не завершённый студентом. */
+  private firstOpenAfter(stepId: string): string | undefined {
+    return this.stream
+      .stepsAfter(stepId)
+      .find((id) => !this.student.hasCompleted(id));
   }
 }

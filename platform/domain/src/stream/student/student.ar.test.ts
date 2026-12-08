@@ -393,9 +393,19 @@ describe('StudentAr.completeStep', () => {
     expect(ar.pullEvents()).toEqual([]);
   });
 
-  it('следующий шаг уже выдан — дубль не создаётся, currentStepId не меняется', () => {
+  it('следующий шаг уже выдан и не завершён — дубль не создаётся, он становится текущим', () => {
     const ar = inSession('active', {
       steps: [issued(STEP_1, T0), issued(STEP_2, T0)],
+      currentStepId: STEP_1,
+    });
+    expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');
+    expect(ar.snapshot().steps.map((s) => s.stepId)).toEqual([STEP_1, STEP_2]);
+    expect(ar.snapshot().currentStepId).toBe(STEP_2);
+  });
+
+  it('следующий шаг уже завершён — дубль не создаётся, текущий шаг не меняется', () => {
+    const ar = inSession('active', {
+      steps: [issued(STEP_1, T0), completed(STEP_2, T0, T0)],
       currentStepId: STEP_1,
     });
     expect(expectOk(ar.completeStep(STEP_1, STEP_2, T1))).toBe('completed');

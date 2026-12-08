@@ -690,14 +690,15 @@ export class StudentAr extends Aggregate<typeof StudentArDef, StudentView> {
         return ok('finished');
       }
       draft.studySessions = log.replacingLast(touched);
-      if (!draft.steps.some((step) => step.stepId === nextStepId)) {
+      const next = draft.steps.find((step) => step.stepId === nextStepId);
+      if (next === undefined) {
         draft.steps.push({
           stepId: nextStepId,
           status: 'issued',
           issuedAt: at,
         });
-        draft.currentStepId = nextStepId;
       }
+      if (next?.status !== 'completed') draft.currentStepId = nextStepId;
       return ok('completed');
     });
   }

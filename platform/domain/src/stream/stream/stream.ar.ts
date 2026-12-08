@@ -422,6 +422,23 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
   }
 
   /**
+   * Шаги снимка после `stepId` в порядке обхода проектов и уроков. Дубликат
+   * считается по первому вхождению, как в `stepPlace` и `stepCount`. Шага нет —
+   * пусто.
+   */
+  stepsAfter(stepId: string): readonly string[] {
+    const order = [
+      ...new Set(
+        this.state.contentSnapshot.flatMap((project) =>
+          project.lessons.flatMap((lesson) => lesson.stepIds),
+        ),
+      ),
+    ];
+    const index = order.indexOf(stepId);
+    return index === -1 ? [] : order.slice(index + 1);
+  }
+
+  /**
    * Место шага в снимке контента: следующий шаг (по порядку обхода проектов
    * и уроков), урок и проект шага, последний ли он в уроке, последний ли
    * урок в проекте. `undefined` — шага в снимке нет.

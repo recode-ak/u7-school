@@ -90,6 +90,14 @@ describe('«Что дальше?» — следующий модуль и сро
     expect(screen.view().data).toMatchObject({ canChooseNext: true });
   });
 
+  test('место модуля неизвестно (ok(undefined)): ни названия, ни признака последнего, выбор «дальше» доступен', async () => {
+    const screen = await open(world('advanced').withUnknownModulePlace().kit());
+
+    expect(screen.view().data).not.toHaveProperty('nextModuleTitle');
+    expect(screen.view().data).not.toHaveProperty('isLastModule');
+    expect(screen.view().data).toMatchObject({ canChooseNext: true });
+  });
+
   test('следующий модуль есть, но не читается: названия нет, признака последнего — тоже', async () => {
     const screen = await open(
       world('advanced').withNextModule().withoutModule().kit(),

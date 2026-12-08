@@ -87,6 +87,38 @@ describe('StreamAr.stepPlace', () => {
   });
 });
 
+describe('StreamAr.stepsAfter', () => {
+  it('шаги после данного — в порядке обхода через уроки и проекты', () => {
+    expect(streamWith().stepsAfter(S1)).toEqual([S2, S3, S4, S5]);
+    expect(streamWith().stepsAfter(S3)).toEqual([S4, S5]);
+  });
+
+  it('последний шаг потока — пусто', () => {
+    expect(streamWith().stepsAfter(S5)).toEqual([]);
+  });
+
+  it('шага нет в снимке — пусто', () => {
+    expect(streamWith().stepsAfter(P1)).toEqual([]);
+  });
+
+  it('дубликат stepId: порядок как у stepPlace — после первого вхождения, без повторов', () => {
+    const stream = streamWith({
+      contentSnapshot: [
+        {
+          projectId: P1,
+          projectTitle: 'П1',
+          lessons: [
+            { lessonId: L1, lessonTitle: 'У1', stepIds: [S1, S2, S1] },
+            { lessonId: L2, lessonTitle: 'У2', stepIds: [S3] },
+          ],
+        },
+      ],
+    });
+    expect(stream.stepsAfter(S1)).toEqual([S2, S3]);
+    expect(stream.stepsAfter(S2)).toEqual([S3]);
+  });
+});
+
 describe('StreamAr.hasStep', () => {
   it('шаг из снимка — true', () => {
     expect(streamWith().hasStep(S4)).toBe(true);

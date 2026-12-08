@@ -242,9 +242,11 @@ export class StreamsWorld {
   groupInvite: string | undefined;
   /**
    * Место модуля мира в курсе для `getModulePlace`: `next` — следующий модуль,
-   * `last` — модуль последний, `refused` — чтение отказывает. По умолчанию — последний.
+   * `last` — модуль последний, `refused` — чтение отказывает, `unknown` — чтение
+   * успешно, но места нет (`ok(undefined)`: модуль вне опубликованных курсов).
+   * По умолчанию — последний.
    */
-  modulePlace: 'next' | 'last' | 'refused' = 'last';
+  modulePlace: 'next' | 'last' | 'refused' | 'unknown' = 'last';
 
   /** Поток: свойства — как в ответе `getStream`. */
   withStream(stream: StreamWithRights): this {
@@ -323,6 +325,12 @@ export class StreamsWorld {
   /** Место модуля не читается: `getModulePlace` отказывает. */
   withoutModulePlace(): this {
     this.modulePlace = 'refused';
+    return this;
+  }
+
+  /** Место модуля неизвестно: `getModulePlace` отвечает успешно, но пусто (`ok(undefined)`). */
+  withUnknownModulePlace(): this {
+    this.modulePlace = 'unknown';
     return this;
   }
 
@@ -447,6 +455,7 @@ export class StreamsWorld {
       if (this.modulePlace === 'refused') {
         return refuse(ModuleErrors.NOT_FOUND.make({ moduleId: id }));
       }
+      if (this.modulePlace === 'unknown') return ok(undefined);
       return ok({
         courseId: '00000000-0000-4000-8000-0000000a0001',
         isFirst: true,
