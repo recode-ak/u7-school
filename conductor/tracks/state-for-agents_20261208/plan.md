@@ -67,7 +67,7 @@
 ## Фаза 5: u7-school — пересборка и документы
 
 - [x] Task: Связка `node_modules/dmg-{core,ui}` на worktree трека; `bun run docs:gen`; `bun run check` (3c24f74; 251 файл, 569 903 символа — как на стенде; `check` зелёный, 6409 pass; `dmg:sync` не понадобился)
-- [ ] Task: `docs/index.md` — «читатель `state/` — агент-разработчик»; `docs/docs-strategy.md` — структура состояния с каталогами на модуль; `docs:links`, `docs:check`
+- [x] Task: `docs/index.md` — «читатель `state/` — агент-разработчик»; `docs/docs-strategy.md` — структура состояния с каталогами на модуль; `docs:links`, `docs:check` (1cebdf8)
 - [ ] Task: Проверки приёмки скриптом (scratchpad): объём `docs/state/` против базовой линии; каждое `label`/`description` `graph.json` есть в `docs/state/`; каждый путь «Код:» существует; список узлов без пути с причиной — в `summary.md`
 - [ ] Task: Ревью — `dmg-reviewer` (свежий читатель на трёх страницах: модуль, UC, экран)
 - [ ] Task: Conductor - User Manual Verification 'u7-school — пересборка и документы' (Protocol in workflow.md)
