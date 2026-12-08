@@ -21,6 +21,7 @@
     "test:bot": "bun test runners/u7-bot/",
     "gen:e2e": "bun test ./scripts/gen-e2e.e2e.ts",
     "backup": "bash scripts/backup.sh",
+    "trails": "bun run scripts/agent-trails.ts",
     "backup:adhoc": "bash scripts/backup-adhoc.sh",
     "release": "bash scripts/release.sh",
     "dmg:sync": "dmg-core sync",
