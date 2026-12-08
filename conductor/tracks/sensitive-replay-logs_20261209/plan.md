@@ -68,7 +68,7 @@
 - [x] Task: Green — `dmg-ui-author`: `outcome.types.ts`, `refusal-text.ts`, два канала, `schema-check.ts`. `bun run check`, `bun run smoke` — dmg-ui `41bb050`
 - [x] Task: Документы — `documentarian` (flash по образцу): решение, `channel-package.md`, `debt.md` — dmg-ui `77a1fc0` (автор — general-purpose Sonnet); правка `oplog.md` в `dmg-core` `main` — `e5d7ee1`, запушен (разрешение Нурболата в терминале)
 - [x] Task: Ревью — `dmg-reviewer`; правки — dmg-ui `0501b0b`
-- [~] Task: Релиз `dmg-ui` `0.25.0`: зависимость `#v0.18.0`, тег; push ветки, `main` и тега `v0.25.0` — **разрешён Нурболатом заранее** (терминал, 2026-12-09: «разрешаю пушить dmg-ui, потому что скоро пойду спать»), без `herald ask`
+- [x] Task: Релиз `dmg-ui` `0.25.0`: зависимость `#v0.18.0`, тег; push ветки, `main` и тега `v0.25.0` — **разрешён Нурболатом заранее** (терминал, 2026-12-09: «разрешаю пушить dmg-ui, потому что скоро пойду спать»), без `herald ask` — dmg-ui `f1ab751`, `main` `9b907a5`, тег `v0.25.0` запушен; smoke по тегу GitHub — ok
 - [ ] Task: Conductor - User Manual Verification 'dmg-ui: причина отказа, тексты, релиз' (Protocol in workflow.md)
 
 **Приёмка Ф3:**
