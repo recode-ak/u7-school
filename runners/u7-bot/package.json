@@ -33,7 +33,7 @@
     "@u7-scl/fe-streams-chat": "workspace:*",
     "@u7-scl/kernel": "workspace:*",
     "@u7-scl/ui": "workspace:*",
-    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.16.0",
+    "dmg-core": "git+ssh://git@github.com/recode-ak/dmg-core.git#v0.16.1",
     "dmg-ui": "git+ssh://git@github.com/recode-ak/dmg-ui.git#v0.23.0",
     "grammy": "^1.41.1",
     "markdown-to-telegram": "^0.0.7",
