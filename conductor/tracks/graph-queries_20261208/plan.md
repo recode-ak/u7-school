@@ -86,7 +86,7 @@ Push тегов, слияние в `main`, выкатка — только с п
 
 ## Фаза 5: u7-school — тропинки, правила, подъём
 
-- [ ] Task: Бриф Ф5 (`dmg-tech-lead`): формат транскриптов — проверить на реальных файлах `~/.claude/projects/-home-nur-dev-kalki-u7-school-state-for-agents/` (сессии и `subagents/agent-*.jsonl`, поля usage)
+- [x] Task: Бриф Ф5 (`dmg-tech-lead`): формат транскриптов — проверить на реальных файлах `~/.claude/projects/-home-nur-dev-kalki-u7-school-state-for-agents/` (сессии и `subagents/agent-*.jsonl`, поля usage) — [slices/f5-trails.md](./slices/f5-trails.md); стратегических вопросов нет
 - [ ] Task: Red-тесты (`dmg-test-designer`) скрипта на маленьких фикстурах JSONL: классы вызовов (обход: `docs/state/`, `grep` по `id` графа, `graph.json`; запрос: `show`/`impact`/`who-calls`), токены, образцы команд, ничего не пишет на диск; запуск — падают
 - [ ] Task: Реализация (автор): `scripts/agent-trails.ts` — чтение транскриптов, классификатор, отчёт (классы с зоной ответственности)
 - [ ] Task: Правила (оркестратор): раздел «Тропинки» в `process/token-economy.md` (В-10–В-12); шаг в «Завершении трека» `conductor/workflow.md`; `roadmap/tool-demand.md` не заводить до первой записи; проверить, нужна ли правка в polis (`kinship.md`)
