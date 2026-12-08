@@ -85,7 +85,7 @@
 
 - [x] Task: Рабочая копия — из основной копии `git worktree add ../u7-school-sensitive -b sensitive-replay-logs main`, в ней `bun install`; дальше вся работа трека в u7-school, включая отметки в `plan.md`, — только там. Базовая линия — `bun run check` и `CI=true bun test`, числа — в `summary.md` — 7085 pass / 0 fail
 - [x] Task: Подъём версий по `process/platform-edit.md`: `dmg-core#v0.18.0`, `dmg-ui#v0.25.0` во всех `package.json`; `bun install`, `bun run dmg:sync`, `bun run agents:sync`, `bun run check` — `caf9150df` (`docs/state` пересобран: столбец «Метка»)
-- [ ] Task: Бриф — `dmg-tech-lead` (`slices/marks.md`): построчно по таблице ФР-6 — файл, метка, комментарий, тест; кандидаты `F.service` по критерию ФР-5 (`notices`, `remindersSent`, `warnedAt`, `continueInvitedAt`, `topic.announcedAt`, `topic.removeAt`, `topicRemovedAt`); судьба тестов `*.sensitive.test.ts`, `review.meaning.test.ts`, `u7-app.oplog.test.ts`
+- [x] Task: Бриф — `dmg-tech-lead` (`slices/marks.md`): построчно по таблице ФР-6 — файл, метка, комментарий, тест; кандидаты `F.service` по критерию ФР-5 (`notices`, `remindersSent`, `warnedAt`, `continueInvitedAt`, `topic.announcedAt`, `topic.removeAt`, `topicRemovedAt`); судьба тестов `*.sensitive.test.ts`, `review.meaning.test.ts`, `u7-app.oplog.test.ts`
 - [ ] Task: Red — `dmg-test-designer`: снятые метки — `isSensitive` ложно, `enrollmentKey` — истинно; оплог: снятые значения открыты, `enrollmentKey` скрыт; `F.service` у выбранных полей. Запустить и убедиться, что падают
 - [ ] Task: Green — Sonnet: снять метки в `user`, `stream`, `peer-review`, `wish`, `questionnaire` (общая метка ответов — тоже), `platform/ui`; `F.service`; комментарии (flash). `bun run docs:gen`, `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`; правки
