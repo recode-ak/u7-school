@@ -1,0 +1,68 @@
+# Итог трека sensitive-replay-logs_20261209
+
+> Заполняется по ходу трека; итог — в завершении.
+
+## Базовая линия
+
+| Репо | Команда | Итог (2026-12-09) |
+|---|---|---|
+| `dmg-core` `43a23c5` | `bun run check` | 3232 pass / 0 fail, 236 файлов; docs --check 66 документов, нарушений нет |
+| `dmg-core` | `bun run e2e` | ok |
+| `dmg-ui` `0e76622` (опора `dmg-core` `v0.18.0`) | `bun run check` | 7849 pass / 0 fail, 374 файла; docs --check 46 документов, нарушений нет |
+| `dmg-ui` | `bun run smoke git+file://…#sensitive-replay-logs` | ok, 13 входов |
+
+Разрешения: push `dmg-ui` (ветка, `main`, тег `v0.25.0`) — Нурболат, терминал, 2026-12-09.
+
+## Пилот ролей
+
+| Фаза · шаг | Роль, модель | Итог |
+|---|---|---|
+| Ф1 · бриф | `dmg-tech-lead` Sonnet high | 45 вызовов, ≈167k токенов, 6 мин; 30 сценариев red, 6 тактических вопросов — решены по рекомендациям |
+| Ф1 · red | `dmg-test-designer` Sonnet high | 36 вызовов, ≈141k токенов, 6 мин; 57 тестов (6 переписаны), красные по существу; 3 сомнения — решены оркестратором |
+| Ф1 · green | автор пакета general-purpose Opus | 46 вызовов, ≈127k токенов, 5 мин; эскалация DEBT-3 (ошибка брифа: `DebtChecker` в `check` есть) |
+| Ф1 · ревью | `dmg-reviewer` Opus · `dmg-security-auditor` Sonnet | 23 вызова ≈101k · 6 вызовов ≈48k; `error` нет; 4 warn TST-08 + warn аудита (хвост `pipe`) — правки автору |
+| Ф1 · правки | автор пакета (тот же, SendMessage) Opus | 38 вызовов, ≈161k; −13 тестов (TST-08), fail-closed `contains` по хвосту `pipe` |
+| Ф2 · бриф | `dmg-tech-lead` Sonnet high | 62 вызова, ≈183k токенов, 8 мин; 11 сценариев red, 5 тактических вопросов — решены по рекомендациям; находка: метки уже в JSON Schema графа — кода в графе не нужно |
+| Ф2 · red | `dmg-test-designer` Sonnet | 23 вызова, ≈97k, 3 мин; 23 красных теста по существу |
+| Ф2 · green + правки | автор пакета general-purpose Opus | ≈110k суммарно (4 круга SendMessage: эскалация типа в тесте, правки ревью, кейс `oneOf`); классификатор не пропустил правку чужого теста без решения оркестратора — пропустил после явного решения |
+| Ф2 · документы | general-purpose Sonnet (вместо `documentarian` — у роли нет записи) | 33 вызова, ≈117k, 4 мин; аудит — `documentarian` Sonnet, 10 вызовов ≈69k: 3 мелкие правки |
+| Ф2 · ревью | `dmg-reviewer` Opus | 17 вызовов, ≈95k; 1 error (`X \| null` в показе меток), 4 warn, 8 info |
+
+## Тесты: что защищал → где покрыто
+
+Ф1, `dmg-core` (3232 → 3276):
+
+| Удалённый / свёрнутый тест | Что защищал → где покрыто |
+|---|---|
+| `issue-text.test.ts`: цикл `F.secret` × `F.sensitive` (10, не попали в коммит) | формат и отсутствие значения → «формат закреплён» (обе метки), «expected: null», по одному тесту `literal` и `received` |
+| `field-diff.test.ts` «массив без меток — лист целиком, как прежде» | → «массив — лист целиком» |
+| `field-diff.test.ts` «созданный агрегат с массивом variant» | → «созданный — поэлементная маска» |
+| `field-diff.test.ts` «дискриминатор отсутствует» | перенесён → `sensitive-mask.test.ts` |
+| `use-case-from-def.test.ts` «вложенный объект и массив», «пустой путь», «поле без метки» | правила `IssueText` → `issue-text.test.ts`; проводка — «F.secret и F.sensitive…» (+ открытое поле), «OUTPUT_VALIDATION» |
+| `module-from-def.test.ts` «message без \n и \r», две строки `ConsoleLogger` | тексты — тесты точного текста; одна строка — сквозной тест; экранирование `meta` — `console-logger.test.ts` |
+| `core-errors.test.ts` цикл `v.is` по причинам | → `make({ reason: 'executed' })` рядом с `@ts-expect-error` |
+| переписаны: два теста лога повтора, два теста `field-diff` (массив VO, созданный) | тексты лога → шаги 8–9 брифа; маска массива → поэлементная (решение 2) |
+
+Ф2, `dmg-core` (3276 → 3319):
+
+| Удалённый тест | Что защищал → где покрыто |
+|---|---|
+| `domain-provider.marks.test.ts` «у обычного и служебного поля чужих меток нет» | форма JSON Schema поля → `fields.test.ts` «JSON Schema поля несёт service, без sensitive и secret» |
+| `record-mask.test.ts` «служебное открыто во входе и выходе» | `RecordMask` зовёт `SensitiveMask.apply` → `sensitive-mask.test.ts` «apply не трогает служебное поле» |
+| `schema-text.test.ts` «служебное поле объекта не выносится» | → строка `sessions` первого теста блока D-125 |
+| `schema-mark.test.ts` `sensitive.contains(служебное)` | → `sensitive-mask.test.ts` `containsSensitive` |
+| строка `fields.test.ts` после цикла | → тот же цикл |
+| `mark-text.test.ts` кейсы `oneOf`/`anyOf` с веткой `null` — переписаны (ветка `string`) | `X \| null` теперь поле само → `schema-text.test.ts` «nullable/nullish» |
+
+
+Ф3, `dmg-ui` (7849 → 7866):
+
+| Удалённый / переписанный тест | Что защищал → где покрыто |
+|---|---|
+| `schema-check.test.ts` «замечание без ключа у схемы-объекта с секретом — исходный текст» (`toContain('42')`) | отменённое поведение (ФР-3: пустой путь нейтрален при метке в схеме) → Red 4 «пустой путь … нейтральный» |
+| переписаны: точные тексты `'Значение не подходит'` в `schema-check`, `input-form` (`SECRET_ISSUE_TEXT`), `screen-instance.form` | → нейтральный текст `IssueText` + `not.toContain(значение)`; тесты `input` в каналах → `test.each(['input','executed'])` |
+| ревью: `schema-check.test.ts` массив, `variant`/`union`, пустой путь (схема секрета целиком и схема-объект), схема без меток, «обычное поле рядом с секретом» | закрытость по пути и пустой путь → `issue-text.test.ts` `dmg-core`; склейка → тесты `F.secret` и «замечание обычного поля» |
+| ревью: `sensitive-examples.rule.test.ts` два теста `F.service` | → `json-schema-view.test.ts` (`sensitiveWithExamples` у служебного поля) |
+| ревью: `page-client.test.ts` параметр `executed` | `PageClient` причину не читает → `page-form-model.test.ts` |
+| ревью: `refusal-text.test.ts` «отказ без причины (`SERVER_INTERNAL`)» | → «другой код с reason input», «`REQUEST_CONFLICT` без причины» |
+| ревью: точный литерал в `input-form.test.ts`, `screen-instance.form.test.ts` | формат → `schema-check.test.ts`/`issue-text.test.ts`; здесь — «замечание есть, значения нет» |
