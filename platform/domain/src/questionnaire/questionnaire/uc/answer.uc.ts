@@ -23,12 +23,10 @@ export const AnswerUcDef = UseCaseDef.define({
       v.nonEmpty(),
       v.description('Код вопроса, на который отвечают: должен быть текущим'),
     ),
-    answer: F.sensitive(
-      v.pipe(
-        v.union([v.string(), v.array(v.string())]),
-        v.description(
-          'Код варианта, массив кодов (несколько) или текст; на шаге уточнения — текст уточнения',
-        ),
+    answer: v.pipe(
+      v.union([v.string(), v.array(v.string())]),
+      v.description(
+        'Код варианта, массив кодов (несколько) или текст; на шаге уточнения — текст уточнения',
       ),
     ),
   }),

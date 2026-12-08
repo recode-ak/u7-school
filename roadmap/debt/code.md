@@ -133,7 +133,7 @@
 - **Критерий снятия:** вход графа проверок архитектуры — из `graph.app`; признака в Месте нет
 
 ### C-DEBT-79: `getUsersByIds` отдаёт полный профиль любому вызывающему
-- **Место:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts` — `policy: allowAll`, `callers` с `guest`, выход — весь `UserState`, включая `telegramId` и имя (`F.sensitive`); экраны берут из него только имя
+- **Место:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts` — `policy: allowAll`, `callers` с `guest`, выход — весь `UserState`, включая `telegramId` и имя; экраны берут из него только имя
 - **Признак:** `policy: allowAll`
 - **Корень:** `platform/domain/src/user/user/uc/get-users-by-ids.uc.ts`
 - **Причина:** найдено аудитом безопасности правок ручной проверки трека `stream-late-enrollment_20261208` (2026-12-08): список заявителей сужен до ментора потока, но по известному uuid профиль заявителя (и любого пользователя) читает кто угодно. Сейчас UC зовут только экраны с uuid из других ответов — открытой дыры в боте нет, есть лишний выход.

@@ -8,7 +8,7 @@ import { CreateReviewUcDef } from './uc/create-review.uc';
 describe('смысл текста отзыва в JSON Schema входа (MAN-03)', () => {
   type Property = Record<string, unknown>;
 
-  it('createReview: подпись, подсказка и метка sensitive, примера нет', () => {
+  it('createReview: подпись и подсказка непустые, метки sensitive нет, примера нет', () => {
     const properties = (
       toJsonSchema(CreateReviewUcDef.input) as {
         properties: Record<string, Property>;
@@ -20,7 +20,7 @@ describe('смысл текста отзыва в JSON Schema входа (MAN-03
     expect(text?.title).not.toBe('');
     expect(text?.hint).toBeString();
     expect(text?.hint).not.toBe('');
-    expect(text?.sensitive).toBe(true);
+    expect(text).not.toHaveProperty('sensitive');
     expect(text).not.toHaveProperty('examples');
   });
 });

@@ -45,7 +45,7 @@ const reviewData = v.object({
   ),
   subjectOutcome: StudentOutcomeSchema,
   currentText: v.optional(
-    F.sensitive(v.pipe(v.string(), v.description('Мой текущий текст отзыва'))),
+    v.pipe(v.string(), v.description('Мой текущий текст отзыва')),
   ),
 });
 
@@ -103,10 +103,8 @@ export const ReviewInputScreenDef = ScreenDef.define({
       hint: 'Просто отправь текст отзыва сообщением',
       uc: CreateReviewUcDef,
       input: v.object({
-        // Действие на своём `input`, а не на ключе `fields`: поле UC с меткой
-        // `F.sensitive` прячет тексты замечаний формы, а своя схема без метки
-        // при `fields` — бросок (D-UI-151 (4)). Маска oplog — на входе
-        // UC `createReview`.
+        // Действие на своём `input`, а не на ключе `fields`: подпись и смысл
+        // текста берутся из `ReviewTextSchema` (D-UI-151 (4)).
         text: v.pipe(ReviewTextSchema, v.description('Текст отзыва')),
       }),
     },

@@ -17,12 +17,10 @@ export const StartQuestionnaireUcDef = UseCaseDef.define({
   policy: QuestionnairePolicy.rules.hasRespondent,
   input: v.object({
     pool: v.pipe(QuestionnairePoolSchema, v.description('Пул вопросов анкеты')),
-    ownerInfo: F.sensitive(
-      v.pipe(
-        v.record(v.string(), v.unknown()),
-        v.description(
-          'Данные владельца анкеты: модуль анкет их не толкует и передаёт как есть',
-        ),
+    ownerInfo: v.pipe(
+      v.record(v.string(), v.unknown()),
+      v.description(
+        'Данные владельца анкеты: модуль анкет их не толкует и передаёт как есть',
       ),
     ),
   }),

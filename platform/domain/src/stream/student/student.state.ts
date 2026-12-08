@@ -96,13 +96,15 @@ export const StudySessionVo = v.pipe(
       v.description('Минут без действий до автозакрытия (снимок при старте)'),
     ),
     remindersSent: v.optional(
-      v.pipe(
-        v.number(),
-        v.integer(),
-        v.minValue(0),
-        v.maxValue(SESSION_REMINDERS_MINUTES_LEFT.length),
-        v.description(
-          'Отправлено напоминаний перед автозакрытием: 1 — первое, 2 — второе (в том числе при пропуске первого)',
+      F.service(
+        v.pipe(
+          v.number(),
+          v.integer(),
+          v.minValue(0),
+          v.maxValue(SESSION_REMINDERS_MINUTES_LEFT.length),
+          v.description(
+            'Отправлено напоминаний перед автозакрытием: 1 — первое, 2 — второе (в том числе при пропуске первого)',
+          ),
         ),
       ),
     ),
@@ -192,10 +194,12 @@ export const StudentState = v.object({
   alumniReview: v.optional(AlumniReviewVo),
   currentStepId: F.uuid('текущего шага'),
   steps: v.pipe(v.array(StepRecordVo), v.description('Шаги студента')),
-  notices: v.optional(
-    v.pipe(
-      v.array(StudentNoticeVo),
-      v.description('Маркеры уведомлений о бездействии'),
+  notices: F.service(
+    v.optional(
+      v.pipe(
+        v.array(StudentNoticeVo),
+        v.description('Маркеры уведомлений о бездействии'),
+      ),
     ),
   ),
   studySessions: v.optional(

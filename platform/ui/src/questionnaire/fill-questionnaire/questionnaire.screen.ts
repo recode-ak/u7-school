@@ -53,12 +53,10 @@ export const QuestionnaireScreenDef = ScreenDef.define({
       ),
     ),
     picked: v.optional(
-      F.sensitive(
-        v.pipe(
-          v.array(v.string()),
-          v.description(
-            'Набор отмеченных вариантов множественного вопроса: нет — не правили, пустой массив — сняли все отметки',
-          ),
+      v.pipe(
+        v.array(v.string()),
+        v.description(
+          'Набор отмеченных вариантов множественного вопроса: нет — не правили, пустой массив — сняли все отметки',
         ),
       ),
     ),
@@ -133,7 +131,7 @@ export const QuestionnaireScreenDef = ScreenDef.define({
       description: 'Записывает текст как ответ на текущий вопрос.',
       hint: 'Просто отправь ответ сообщением',
       uc: AnswerUcDef,
-      // Своя схема входа без `F.sensitive`: маска oplog — на входе UC `answer`.
+      // Своя схема входа: текст ответа, без метки — ответ открыт во внутренних логах.
       input: v.object({
         text: v.pipe(v.string(), v.description('Текст ответа')),
       }),

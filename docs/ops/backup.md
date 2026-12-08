@@ -54,8 +54,9 @@ data/backup/
   хранится 90 дней (`retainDays: 90` в `runners/assembly/src/u7-app.ts`).
   **Удаление автоматическое:** при первой записи нового дня бот стирает файлы
   старше срока — нужный для расследования день скопировать заранее
-  (`bun run backup:adhoc <причина> data/oplog/<день>.jsonl`). Персональные
-  поля (`F.sensitive`) в записи скрыты. Чтение — `bun run oplog --request <id>`
+  (`bun run backup:adhoc <причина> data/oplog/<день>.jsonl`). Данные в записи
+  открыты (D-124 пакета): скрыто только поле `F.sensitive` — кодовое слово
+  потока. Чтение — `bun run oplog --request <id>`
   (`--aggregate`, `--subject`, `--module`, `--op`, `--failed`, `--since`,
   `--until`, `--json`; каталог — `${DB_DIR:-./data}/oplog`, только чтение);
 - `data/replay/` — записи отсева повторов команд DMG (D-56 пакета `dmg-core`):

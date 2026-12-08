@@ -31,16 +31,16 @@
 
 ### `state`
 
-| Поле | Тип | Обязательное | Описание | Метка |
-|---|---|---|---|---|
-| `uuid` | string (uuid) | да | Идентификатор сущности |  |
-| `createdAt` | integer | да | Время создания |  |
-| `updatedAt` | integer | да | Время изменения |  |
-| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |  |
-| `scopeId` | string (uuid) | да | Идентификатор скоупа кампании — денормализация для выборок по скоупу |  |
-| `campaignId` | string (uuid) | да | Идентификатор кампании отзывов |  |
-| `authorId` | string (uuid) | да | Идентификатор автора отзыва |  |
-| `direction` | "student_student" \| "student_mentor" \| "mentor_student" | да | направления отзыва: кто о ком |  |
-| `authorOutcome` | "completed_passed" \| "completed_not_passed" \| "dropped" \| "never_started" | нет | Снимок исхода автора-студента; у ментора его нет |  |
-| `recipientId` | string (uuid) | да | Идентификатор адресата отзыва |  |
-| `text` | string | да | Текст отзыва (10–3500 символов) | чувствительное |
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор сущности |
+| `createdAt` | integer | да | Время создания |
+| `updatedAt` | integer | да | Время изменения |
+| `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
+| `scopeId` | string (uuid) | да | Идентификатор скоупа кампании — денормализация для выборок по скоупу |
+| `campaignId` | string (uuid) | да | Идентификатор кампании отзывов |
+| `authorId` | string (uuid) | да | Идентификатор автора отзыва |
+| `direction` | "student_student" \| "student_mentor" \| "mentor_student" | да | направления отзыва: кто о ком |
+| `authorOutcome` | "completed_passed" \| "completed_not_passed" \| "dropped" \| "never_started" | нет | Снимок исхода автора-студента; у ментора его нет |
+| `recipientId` | string (uuid) | да | Идентификатор адресата отзыва |
+| `text` | string | да | Текст отзыва (10–3500 символов) |

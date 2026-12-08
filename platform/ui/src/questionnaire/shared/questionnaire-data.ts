@@ -33,7 +33,7 @@ export const QuestionnaireData = v.object({
   ),
   chosen: v.optional(
     v.pipe(
-      F.sensitive(v.array(v.string())),
+      v.array(v.string()),
       v.description(
         'Коды отмеченных вариантов: у одиночного — прежний ответ, на шаге уточнения — записанный ответ, у множественного — отметки адреса или прежний ответ; у текстового нет',
       ),

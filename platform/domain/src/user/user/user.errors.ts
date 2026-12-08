@@ -15,7 +15,7 @@ export const UserErrors = ErrorDef.define('USER', {
     payload: v.union([
       v.strictObject({ uuid: F.uuid('пользователя') }),
       v.strictObject({
-        telegramId: F.sensitive(F.int('telegramId пользователя')),
+        telegramId: F.int('telegramId пользователя'),
       }),
     ]),
   },
@@ -24,7 +24,7 @@ export const UserErrors = ErrorDef.define('USER', {
     label: 'Этот Telegram ID уже занят',
     description: 'Telegram ID принадлежит другому пользователю.',
     payload: v.object({
-      telegramId: F.sensitive(F.int('telegramId пользователя')),
+      telegramId: F.int('telegramId пользователя'),
     }),
   },
 });

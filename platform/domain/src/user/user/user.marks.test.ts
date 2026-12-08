@@ -6,14 +6,16 @@ import { RegisterGuestUcDef } from './uc/register-guest.uc';
 import { UserErrors } from './user.errors';
 import { UserState } from './user.state';
 
-// Персональные данные в логе операций (D-86): пометка `F.sensitive` по аудиту F-111.
+// Принцип открытых данных (D-124 dmg-core): имя, ник и telegramId во
+// внутренних логах открыты, метки `F.sensitive` на них нет.
 const mask = new SensitiveMask();
 
-describe('user: места с персональными данными помечены F.sensitive', () => {
+describe('user: персональные поля без метки F.sensitive', () => {
   test.each([
     { place: 'state: name', schema: UserState, path: 'name' },
     { place: 'state: telegramId', schema: UserState, path: 'telegramId' },
     { place: 'state: nick', schema: UserState, path: 'nick' },
+    { place: 'state: timeZone', schema: UserState, path: 'timeZone' },
     {
       place: 'registerGuest: вход telegramId',
       schema: RegisterGuestUcDef.input,
@@ -35,6 +37,11 @@ describe('user: места с персональными данными поме
       path: 'name',
     },
     {
+      place: 'listUsers: вход telegramId',
+      schema: ListUsersUcDef.input,
+      path: 'telegramId',
+    },
+    {
       place: 'getTelegramAddresses: выход addresses[].telegramId',
       schema: GetTelegramAddressesUcDef.output,
       path: 'addresses.telegramId',
@@ -45,10 +52,10 @@ describe('user: места с персональными данными поме
       path: 'telegramId',
     },
   ])('$place', ({ schema, path }) => {
-    expect(mask.isSensitive(schema, path)).toBe(true);
+    expect(mask.isSensitive(schema, path)).toBe(false);
   });
 
-  test('ошибка NOT_FOUND: payload скрывается целиком (ветка telegramId union)', () => {
-    expect(mask.containsSensitive(UserErrors.NOT_FOUND.payload)).toBe(true);
+  test('ошибка NOT_FOUND: payload без меток (ветка telegramId union)', () => {
+    expect(mask.containsSensitive(UserErrors.NOT_FOUND.payload)).toBe(false);
   });
 });

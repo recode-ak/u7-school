@@ -20,12 +20,10 @@ export const SendLikertInviteUcDef = UseCaseDef.define({
       LikertQuestionPoolSchema,
       v.description('Пул likert-вопросов анкеты'),
     ),
-    ownerInfo: F.sensitive(
-      v.pipe(
-        v.record(v.string(), v.unknown()),
-        v.description(
-          'Данные владельца анкеты: модуль анкет их не толкует и передаёт как есть',
-        ),
+    ownerInfo: v.pipe(
+      v.record(v.string(), v.unknown()),
+      v.description(
+        'Данные владельца анкеты: модуль анкет их не толкует и передаёт как есть',
       ),
     ),
   }),

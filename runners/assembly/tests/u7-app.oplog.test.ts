@@ -50,15 +50,19 @@ const STEP = '33333333-3333-4333-8333-333333333333';
 const COURSE = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const T0 = Date.UTC(2026, 5, 1, 10);
 
-/** Метки ПД: каждая встречается во входе или state, в логе её быть не должно. */
-const SECRET = {
+/** Кодовое слово: `F.sensitive`, в логе его быть не должно. */
+const HIDDEN = {
+  enrollmentKey: 'KEY-SECRET-42',
+  editedKey: 'EDITED-KEY-SECRET-61',
+  createdKey: 'CREATED-KEY-SECRET-73',
+};
+
+/** Остальные значения: открыты в записи своей операции (D-124). */
+const OPEN = {
   name: 'Секретное-Имя-Гостя',
   nick: 'secret_nick_guest',
   telegramId: 987654321,
   reviewText: 'REVIEW-SECRET-текст-отзыва-ментору',
-  enrollmentKey: 'KEY-SECRET-42',
-  editedKey: 'EDITED-KEY-SECRET-61',
-  createdKey: 'CREATED-KEY-SECRET-73',
   answerCode: 'ANSWER-SECRET-code-77',
   clarification: 'CLARIFICATION-SECRET-текст-уточнения-88',
   ownerNote: 'OWNER-SECRET-note-55',
@@ -74,7 +78,7 @@ const pool: QuestionnairePool = {
       type: 'choice',
       multiple: false,
       answers: [
-        { answer: 'Другое', answerCode: SECRET.answerCode, withText: true },
+        { answer: 'Другое', answerCode: OPEN.answerCode, withText: true },
       ],
     },
   ],
@@ -103,7 +107,7 @@ const enrollingStream = {
   moduleId: MODULE,
   startDate: T0,
   status: 'enrollment',
-  enrollmentKey: SECRET.enrollmentKey,
+  enrollmentKey: HIDDEN.enrollmentKey,
   contentSnapshot: snapshot,
   createdAt: T0,
   updatedAt: T0,
@@ -194,7 +198,7 @@ async function oplogLines(dbDir: string): Promise<string[]> {
 const parsed = (lines: readonly string[]) =>
   lines.map((l) => JSON.parse(l) as OperationRecord);
 
-describe('U7App: в логе операций нет персональных данных (D-86)', () => {
+describe('U7App: лог операций — кодовое слово скрыто, остальное открыто (D-124)', () => {
   let tmp: TempDir;
   let dir: string;
   let lines: string[];
@@ -226,9 +230,9 @@ describe('U7App: в логе операций нет персональных д
     );
 
     const registerInput = {
-      telegramId: SECRET.telegramId,
-      name: SECRET.name,
-      nick: SECRET.nick,
+      telegramId: OPEN.telegramId,
+      name: OPEN.name,
+      nick: OPEN.nick,
     };
     const registered = await app.apiApp.dispatch(
       UserModuleDef,
@@ -246,7 +250,7 @@ describe('U7App: в логе операций нет персональных д
     );
     await app.apiApp.dispatch(
       UserModuleDef,
-      ListUsersUcDef.command({ name: SECRET.name }),
+      ListUsersUcDef.command({ name: OPEN.name }),
       admin,
       testTrace(),
     );
@@ -259,7 +263,7 @@ describe('U7App: в логе операций нет персональных д
       QuestionnaireModuleDef,
       StartQuestionnaireUcDef.command({
         pool,
-        ownerInfo: { courseId: COURSE, note: SECRET.ownerNote },
+        ownerInfo: { courseId: COURSE, note: OPEN.ownerNote },
       }),
       respondent,
       testTrace(),
@@ -279,7 +283,7 @@ describe('U7App: в логе операций нет персональных д
       AnswerUcDef.command({
         questionnaireId,
         questionCode: 'q1',
-        answer: SECRET.answerCode,
+        answer: OPEN.answerCode,
       }),
       asRespondent,
       testTrace(),
@@ -295,7 +299,7 @@ describe('U7App: в логе операций нет персональных д
       AnswerUcDef.command({
         questionnaireId,
         questionCode: 'q1',
-        answer: SECRET.clarification,
+        answer: OPEN.clarification,
       }),
       asRespondent,
       testTrace(),
@@ -306,7 +310,7 @@ describe('U7App: в логе операций нет персональных д
       CreateReviewUcDef.command({
         campaignId: CAMPAIGN,
         recipientId: MENTOR,
-        text: SECRET.reviewText,
+        text: OPEN.reviewText,
       }),
       new UserCaller(userSubject({ uuid: SUBJECT, roles: ['SUBSCRIBER'] })),
       testTrace(),
@@ -316,7 +320,7 @@ describe('U7App: в логе операций нет персональных д
       StreamModuleDef,
       EnrollStudentUcDef.command({
         streamId: STREAM,
-        enrollmentKey: SECRET.enrollmentKey,
+        enrollmentKey: HIDDEN.enrollmentKey,
       }),
       new UserCaller(userSubject({ uuid: LEARNER, roles: ['SUBSCRIBER'] })),
       testTrace(),
@@ -334,7 +338,7 @@ describe('U7App: в логе операций нет персональных д
       StreamModuleDef,
       EditStreamUcDef.command({
         streamId: STREAM,
-        enrollmentKey: SECRET.editedKey,
+        enrollmentKey: HIDDEN.editedKey,
       }),
       admin,
       testTrace(),
@@ -346,7 +350,7 @@ describe('U7App: в логе операций нет персональных д
         description: 'Поток с кодовым словом',
         moduleId: MODULE,
         startDate: Date.UTC(2099, 0, 1, 14),
-        enrollmentKey: SECRET.createdKey,
+        enrollmentKey: HIDDEN.createdKey,
       }),
       new UserCaller(
         userSubject({ uuid: MENTOR, roles: ['GUEST'] }, ['MENTOR']),
@@ -397,25 +401,45 @@ describe('U7App: в логе операций нет персональных д
   });
 
   test.each([
-    { what: 'имя гостя', value: SECRET.name },
-    { what: 'ник гостя', value: SECRET.nick },
-    { what: 'telegramId (числом и строкой)', value: String(SECRET.telegramId) },
-    { what: 'текст отзыва', value: SECRET.reviewText },
-    { what: 'ключ зачисления', value: SECRET.enrollmentKey },
-    { what: 'новое слово в правке потока', value: SECRET.editedKey },
-    { what: 'слово при создании потока', value: SECRET.createdKey },
-    { what: 'ownerInfo анкеты', value: SECRET.ownerNote },
-    { what: 'текст уточнения к «Другое»', value: SECRET.clarification },
-  ])('в строках JSONL нет: $what', ({ value }) => {
+    { what: 'ключ зачисления', value: HIDDEN.enrollmentKey },
+    { what: 'новое слово в правке потока', value: HIDDEN.editedKey },
+    { what: 'слово при создании потока', value: HIDDEN.createdKey },
+  ])('в строках JSONL нет (кодовое слово): $what', ({ value }) => {
     for (const line of lines) expect(line).not.toContain(value);
   });
 
-  // Вход `answer` помечен `F.sensitive`, выход пуст: кода ответа в записи
-  // нет (текст уточнения — в `test.each` выше). Ответов два: выбор и уточнение.
-  test('в записях answer нет ответа анкеты и текста уточнения', () => {
-    const own = lines.filter((l) => l.includes('"op":"answer"'));
-    expect(own).toHaveLength(2);
-    for (const line of own) expect(line).not.toContain(SECRET.answerCode);
+  test("вход enrollStudent: enrollmentKey — '[redacted]'", () => {
+    const enroll = parsed(lines).find((r) => r.op === 'enrollStudent');
+    expect(
+      (enroll?.input as { enrollmentKey?: unknown } | undefined)?.enrollmentKey,
+    ).toBe('[redacted]');
+  });
+
+  // Принцип открытых данных (D-124 dmg-core): метка `F.sensitive` — только у
+  // кодового слова; остальное открыто в записях своей операции.
+  test.each([
+    { what: 'имя гостя', op: 'registerGuest', value: OPEN.name },
+    { what: 'ник гостя', op: 'registerGuest', value: OPEN.nick },
+    {
+      what: 'telegramId',
+      op: 'registerGuest',
+      value: String(OPEN.telegramId),
+    },
+    { what: 'текст отзыва', op: 'createReview', value: OPEN.reviewText },
+    {
+      what: 'ownerInfo анкеты',
+      op: 'startQuestionnaire',
+      value: OPEN.ownerNote,
+    },
+    { what: 'код ответа анкеты', op: 'answer', value: OPEN.answerCode },
+    {
+      what: 'текст уточнения к «Другое»',
+      op: 'answer',
+      value: OPEN.clarification,
+    },
+  ])('в записях $op открыто: $what', ({ op, value }) => {
+    const own = lines.filter((l) => l.includes(`"op":"${op}"`));
+    expect(own.some((l) => l.includes(value))).toBe(true);
   });
 });
 

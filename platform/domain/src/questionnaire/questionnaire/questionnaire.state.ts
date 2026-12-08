@@ -35,27 +35,27 @@ const baseEntries = {
       'Код текущего вопроса; null — вопроса нет (приглашение или завершение)',
     ),
   ),
-  answers: F.sensitive(
-    v.pipe(v.array(AnswerVo), v.description('Полученные ответы')),
+  answers: v.pipe(v.array(AnswerVo), v.description('Полученные ответы')),
+  ownerInfo: v.pipe(
+    v.record(v.string(), v.unknown()),
+    v.description(
+      'Данные владельца анкеты; `courseId` — известный ключ, по нему модуль фильтрует, прочее модуль не толкует и передаёт как есть',
+    ),
   ),
-  ownerInfo: F.sensitive(
-    v.pipe(
-      v.record(v.string(), v.unknown()),
-      v.description(
-        'Данные владельца анкеты; `courseId` — известный ключ, по нему модуль фильтрует, прочее модуль не толкует и передаёт как есть',
+  warnedAt: F.service(
+    v.optional(
+      v.pipe(
+        F.timestamp('предупреждения о простое'),
+        v.description('Когда отправлено предупреждение о простое'),
       ),
     ),
   ),
-  warnedAt: v.optional(
-    v.pipe(
-      F.timestamp('предупреждения о простое'),
-      v.description('Когда отправлено предупреждение о простое'),
-    ),
-  ),
-  continueInvitedAt: v.optional(
-    v.pipe(
-      F.timestamp('приглашения продолжить'),
-      v.description('Когда отправлено приглашение продолжить анкету'),
+  continueInvitedAt: F.service(
+    v.optional(
+      v.pipe(
+        F.timestamp('приглашения продолжить'),
+        v.description('Когда отправлено приглашение продолжить анкету'),
+      ),
     ),
   ),
   awaitingClarification: v.optional(

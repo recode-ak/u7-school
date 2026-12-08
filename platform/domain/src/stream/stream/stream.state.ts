@@ -92,25 +92,24 @@ export const StreamState = v.object({
    * `<chat_id>:<thread_id>`, домен её не разбирает; `removeAt` — момент, с
    * которого тему удаляет Job (его считает UC завершения); `announcedAt` —
    * момент напоминания «тема скоро удалится» (раз на поток). Тема жива, пока
-   * ключ есть: `F.sensitive` — в handle id группы, лог и oplog без него.
+   * ключ есть; `handle` содержит id группы и открыт во внутренних логах
+   * (D-124 dmg-core).
    */
   topic: v.optional(
-    F.sensitive(
-      v.pipe(
-        v.object({
-          handle: v.pipe(
-            v.string(),
-            v.description('Ссылка на тему в группе: <chat_id>:<thread_id>'),
-            v.nonEmpty('Ссылка на тему не может быть пустой'),
-          ),
-          removeAt: v.optional(F.timestamp('удаления темы')),
-          announcedAt: v.optional(
-            F.timestamp('напоминания выпускникам об удалении темы'),
-          ),
-        }),
-        v.description(
-          'Тема потока в группе студентов: ссылка и момент, с которого её удаляет Job',
+    v.pipe(
+      v.object({
+        handle: v.pipe(
+          v.string(),
+          v.description('Ссылка на тему в группе: <chat_id>:<thread_id>'),
+          v.nonEmpty('Ссылка на тему не может быть пустой'),
         ),
+        removeAt: v.optional(F.timestamp('удаления темы')),
+        announcedAt: v.optional(
+          F.service(F.timestamp('напоминания выпускникам об удалении темы')),
+        ),
+      }),
+      v.description(
+        'Тема потока в группе студентов: ссылка и момент, с которого её удаляет Job',
       ),
     ),
   ),
@@ -123,8 +122,8 @@ export const StreamState = v.object({
    * Момент смены кодового слова: неудачи записи попыток раньше него
    * не считаются. Ставит правка поля слова; наружу не отдаётся.
    */
-  enrollmentKeyChangedAt: v.optional(
-    F.timestamp('последней смены кодового слова'),
+  enrollmentKeyChangedAt: F.service(
+    v.optional(F.timestamp('последней смены кодового слова')),
   ),
   contentSnapshot: v.pipe(
     ContentSnapshotVo,

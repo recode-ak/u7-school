@@ -25,7 +25,7 @@ export const ListStreamTopicPlacesUcDef = UseCaseDef.define({
           v.literal(STUDENT_GROUP_KEY),
           v.description('Ключ сообщества группы студентов школы'),
         ),
-        topic: F.sensitive(F.string('Ссылка на тему потока')),
+        topic: F.string('Ссылка на тему потока'),
       }),
     ),
     v.description(
