@@ -1,8 +1,0 @@
-{
-  "track_id": "graph-queries_20261208",
-  "type": "feature",
-  "status": "new",
-  "created_at": "2026-12-08T12:19:14Z",
-  "updated_at": "2026-12-08T12:19:14Z",
-  "description": "Запросы к графу — show, impact, who-calls в CLI dmg-core (п. 19 очереди), пометка направления на виде связи (dmg-ui), тропинки — скрипт разбора транскриптов"
-}

@@ -1,7 +1,7 @@
 # Спецификация: запросы к графу — `show`, `impact`, `who-calls`
 
 **Трек:** `graph-queries_20261208` · п. 19 [очереди](../../queue.md) · этап 4 [roadmap](../../../roadmap/stages.md)
-**Вход:** заготовка [roadmap/graph-queries.md](../../../roadmap/graph-queries.md) (удаляется по итогу трека), замеры [docs-state-usage-2026-12.md](../../../docs/research/docs-state-usage-2026-12.md), [docs-state-hint-2026-12.md](../../../docs/research/docs-state-hint-2026-12.md).
+**Вход:** заготовка `roadmap/graph-queries.md` (удалена по итогу трека), замеры [docs-state-usage-2026-12.md](../../../docs/research/docs-state-usage-2026-12.md), [docs-state-hint-2026-12.md](../../../docs/research/docs-state-hint-2026-12.md).
 **Где:** u7-school — ветка `graph-queries`, рабочая копия `../u7-school-graph-queries` (от `main` v0.14.2). **Вся работа трека, включая записи `conductor/` (реестр, очередь), — только в этой ветке, `main` не трогать:** параллельный агент ведёт доменный трек `stream-late-enrollment` и сливается в `main` (Нурболат, 2026-12-08); слияние ветки — после него, конфликты в `conductor/` разрешает этот трек. `dmg-core` — ветка `graph-queries` от `v0.16.2`, рабочая копия `~/dev/tools/dmg/graph-queries/dmg-core`; `dmg-ui` — ветка `graph-queries` от `v0.23.0`, рабочая копия `~/dev/tools/dmg/graph-queries/dmg-ui`: разметка своих видов связей (В-15).
 
 ## 1. Обзор

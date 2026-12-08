@@ -1,6 +1,6 @@
 # Итог трека: запросы к графу — `show`, `impact`, `who-calls`
 
-**Трек:** `graph-queries_20261208` · [spec](./spec.md) · [план](./plan.md)
+**Трек:** `graph-queries_20261208` · [spec](./spec.md)
 
 Завершён 2026-12-08. Хвосты приёмки — [summary-tails.md](./summary-tails.md).
 
