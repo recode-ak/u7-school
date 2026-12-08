@@ -104,10 +104,11 @@ Push тегов, слияние в `main`, выкатка — только с п
 - [x] Task: Замер: роль `dmg-tech-lead` на T2, Sonnet и Opus, протокол «Как повторить замер» ([docs-state-hint-2026-12.md](../../../docs/research/docs-state-hint-2026-12.md)); сессия — в рабочей копии трека после sync; две пары: П1 — промпт дословно («не запускай скрипты» заблокировал запросы), П2 — без «скрипты»
 - [x] Task: Разбор скриптом ФР-7: «до» (`state-for-agents`) против «после»; качество — по чек-листу первого замера
 - [x] Task: Дополнение в `docs-state-hint-2026-12.md` с цифрами против базы (Sonnet 78k / 9, Opus 95k / 22)
-- [ ] Task: Финальный гейт против базовой линии; `summary.md`; хвосты приёмки; удаление `roadmap/graph-queries.md` и записи кандидата в `tracks.md`, п. 19 очереди — вычеркнуть
-- [ ] Task: Слияние: `main` → ветка после слияния `stream-late-enrollment`, конфликты `conductor/` — здесь; ветка → `main` и релиз — по решению Нурболата
-    - [ ] `dmg-ui`: ветка `graph-queries` → `main` (`q_2edafw3vll` → A); локальный `main` впереди origin на `b7ec154` (трек `stream-late-enrollment`) — учесть
-    - [ ] `dmg-core`: ветка `graph-queries` → `main` (решение Нурболата, Ф3: `q_gbu1o30wga` → A); локальный `main` впереди origin на `be229d3` (трек `stream-late-enrollment`) — учесть
+- [x] Task: Финальный гейт против базовой линии; `summary.md`; хвосты приёмки; удаление `roadmap/graph-queries.md` и записи кандидата в `tracks.md`, п. 19 очереди — вычеркнуть; 6447 pass; хвосты — `summary-tails.md` (DISC-25 `dmg-core` `43a23c5`, C-DEBT-78); классификатор тропинок `889f78667`
+- [~] Task: Слияние: `main` → ветка после слияния `stream-late-enrollment`, конфликты `conductor/` — здесь; ветка → `main` и релиз — по решению Нурболата
+    - [x] `dmg-ui`: ветка `graph-queries` → `main` (`q_2edafw3vll` → A); локальный `main` впереди origin на `b7ec154` (трек `stream-late-enrollment`) — учесть; без конфликтов, `check` 7849 pass `7bd35e3`
+    - [x] `dmg-core`: ветка `graph-queries` → `main` (решение Нурболата, Ф3: `q_gbu1o30wga` → A); локальный `main` впереди origin на `be229d3` (трек `stream-late-enrollment`) — учесть; без конфликтов, `check` 3232 pass `9be5b78`
+    - [ ] push `main` пакетов и u7-school `graph-queries` → `main` — за Нурболатом (`q_dg8oz7u3kn`); `stream-late-enrollment` в `main` ещё нет
 - [ ] Task: Conductor - User Manual Verification 'Фаза 6: замер T2 и итог' (Protocol in workflow.md)
 
 **Критерии приёмки Ф6:** токены и вызовы роли против базы — или причина, если не ниже; список затронутого не уже базового; скрипт показывает, что агент сам звал запросы (сдвиг «обход → запрос», spec §5 п. 3–4).
