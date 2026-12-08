@@ -20,14 +20,14 @@
 ## Фаза 1: `dmg-core` — повторы, лог повтора, тексты валидации, `FieldDiff`
 
 - [x] Task: Ветка `sensitive-replay-logs` в `dmg-core`; базовая линия — `bun run check` и `bun run e2e`, числа — в `summary.md` — dmg-core `43a23c5`
-- [ ] Task: Бриф — `dmg-tech-lead` (`slices/core-masks.md`)
-    - [ ] имя новой причины `REQUEST_CONFLICT` (рабочее `executed`), описание в `core-errors.ts`
-    - [ ] маркер «исполнено» через `complete` без смены порта `ReplayStore`: не совпадает с настоящим ответом, читается `InProcReplayStore` и `FileReplayStore` u7-school (`answer: v.unknown()`)
-    - [ ] признак «в выходе есть `F.secret`» — `SchemaMark('secret')`, кэш на процесс
-    - [ ] поля лога повтора (`requestId`, `reason`) — в `meta` логгера
-    - [ ] формат нейтрального текста по `issue.type`/`issue.expected`, экспорт для `dmg-ui`; схема и признак по пути в `issues()` (вход и выход), пустой путь
-    - [ ] `FieldDiff`: поэлементная маска массива с `variant` (через `SensitiveMask`)
-    - [ ] судьба тестов (`module-from-def.test.ts` — тексты лога повтора, `core-errors.test.ts`, `replay-store.test.ts`, `error-text.test.ts`, `record-mask.test.ts`, `field-diff.test.ts`); документы с `covers:` (`bun run docs:impact`)
+- [x] Task: Бриф — `dmg-tech-lead` (`slices/core-masks.md`)
+    - [x] имя новой причины `REQUEST_CONFLICT` (рабочее `executed`), описание в `core-errors.ts`
+    - [x] маркер «исполнено» через `complete` без смены порта `ReplayStore`: не совпадает с настоящим ответом, читается `InProcReplayStore` и `FileReplayStore` u7-school (`answer: v.unknown()`)
+    - [x] признак «в выходе есть `F.secret`» — `SchemaMark('secret')`, кэш на процесс
+    - [x] поля лога повтора (`requestId`, `reason`) — в `meta` логгера
+    - [x] формат нейтрального текста по `issue.type`/`issue.expected`, экспорт для `dmg-ui`; схема и признак по пути в `issues()` (вход и выход), пустой путь
+    - [x] `FieldDiff`: поэлементная маска массива с `variant` (через `SensitiveMask`)
+    - [x] судьба тестов (`module-from-def.test.ts` — тексты лога повтора, `core-errors.test.ts`, `replay-store.test.ts`, `error-text.test.ts`, `record-mask.test.ts`, `field-diff.test.ts`); документы с `covers:` (`bun run docs:impact`)
 - [ ] Task: Red — `dmg-test-designer`: ответ с `F.secret` не хранится, повтор → `REQUEST_CONFLICT` с новой причиной, UC второй раз не исполняется; ответ с `F.sensitive` повторяется как раньше; `requestId` с `\n` не создаёт лишней строки лога; сбой записи итога — `error` (ERR-07); значение невалидного поля `F.secret` и `F.sensitive` не в payload `INPUT_VALIDATION`/`OUTPUT_VALIDATION`, логе, `ErrorText`, у поля без метки текст прежний, вложенные объект и массив, пустой путь; `FieldDiff` скрывает только помеченный элемент массива. Запустить и убедиться, что падают
 - [ ] Task: Green — автор пакета (Opus): `command-replay.ts`, `core-errors.ts`, `replay-store.ts` (док порта), `use-case-from-def.ts`, класс формата текста, `field-diff.ts`. `bun run check`, `bun run e2e`
 - [ ] Task: Ревью — `dmg-reviewer`; `dmg-security-auditor`: что хранится в повторе, что уходит в лог и ошибки; правки
