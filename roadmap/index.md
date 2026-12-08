@@ -33,7 +33,6 @@
 - [ui-screen-logic.md](./ui-screen-logic.md) — вход для трека логики экрана: текст, граф, проверка
 - [test-audit.md](./test-audit.md) — вход для трека аудита тестов «польза на тест»
 - [dmg-cli.md](./dmg-cli.md) — вход трека `dmg-cli`: ручной вызов UC вместо `scripts/call-uc.ts` (C-DEBT-42)
-- [sensitive-replay-logs.md](./sensitive-replay-logs.md) — вход трека `dmg-core`: чувствительное в хранилище повторов и логах (DEBT-8, DEBT-3), метка служебного поля `F.service`
 - [deferred-features.md](./deferred-features.md) — журнал отложенных фич
 - [test-modes.md](./test-modes.md) — вход трека: виды проверки бота (сквозной тест, стенограмма, живой прогон) — в пакеты
 
