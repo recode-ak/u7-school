@@ -1,56 +1,30 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/questionnaire/questionnaireClosed"></a>
 # Анкета закрыта
 
-Вид: Уведомление (`notification`) · id: `openSchoolUi/questionnaire/questionnaireClosed` · поставщик: `dmg-ui`
+Вид: Уведомление (`notification`) · id: `openSchoolUi/questionnaire/questionnaireClosed`
 
 Анкета закрыта из-за долгого перерыва: желание не записано, начать заново можно в карточке курса.
 
-## Кому и когда
-- Событие: [Анкета прервана](../../events.md#open-school/questionnaire/questionnaire/abandoned)
-- Получатели: из payload события, поля `respondentId`
-- Экран: [Желание пройти курс](../courses/courseWish.md)
+Код: `platform/ui/src/questionnaire/fill-questionnaire/questionnaire-closed.notification.ts`, `frontend/questionnaire/logic/src/fill-questionnaire/questionnaire-closed.ncode.ts`, `frontend/questionnaire/chat/src/fill-questionnaire/questionnaire-closed.view.ts`
+
+## Получатели
+
+из payload события, поля `respondentId`
+
+## Связи
+
+- → Ведёт на экран: [Желание пройти курс](../courses/courseWish.md)
+- → Уведомляется событием: [Анкета прервана](../../open-school/questionnaire/events.md#questionnaire/abandoned)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства
 
 - `examples`: course, noCourse
-
-### `recipients`
-
-```json
-{
-  "from": "payload",
-  "fields": [
-    "respondentId"
-  ]
-}
-```
 
 ### `data`
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `course` | string | нет | Название курса владельца анкеты; нет — анкета без курса |
-
-## Связи
-
-### Исходящие
-
-#### Ведёт на экран
-
-- [Желание пройти курс](../courses/courseWish.md)
-
-#### Уведомляется событием
-
-- [Анкета прервана](../../events.md#open-school/questionnaire/questionnaire/abandoned)
-
-#### Читает UC
-
-- [Курс](../../open-school/course/getCourse.md)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)

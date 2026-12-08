@@ -1,58 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/learning/sessionTimedOut"></a>
 # Занятие закрыто по таймеру
 
-Вид: Уведомление (`notification`) · id: `openSchoolUi/learning/sessionTimedOut` · поставщик: `dmg-ui`
+Вид: Уведомление (`notification`) · id: `openSchoolUi/learning/sessionTimedOut`
 
 Студенту сообщают, что занятие закрыто по бездействию, и сколько времени его можно вернуть.
 
-## Кому и когда
-- Событие: [Занятие закрыто по таймеру](../../events.md#open-school/stream/student/sessionTimedOut)
-- Получатели: из payload события, поля `userId`
-- Экран: [🎓 Моя учёба](studyHub.md)
+Код: `platform/ui/src/learning/my-study/session-timed-out.notification.ts`, `frontend/learning/logic/src/my-study/session-timed-out.ncode.ts`, `frontend/learning/chat/src/my-study/session-timed-out.view.ts`
 
-## Свойства
+## Получатели
 
-- `examples`: default
-
-### `recipients`
-
-```json
-{
-  "from": "payload",
-  "fields": [
-    "userId"
-  ]
-}
-```
-
-### `data`
-
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `durationMinutes` | integer | да | Полных минут занятия |
-| `steps` | integer | да | Шагов, отмеченных студентом в занятии |
-| `idleMinutes` | integer | да | Минут без действий до автозакрытия |
-| `returnMinutes` | integer | да | Минут после автозакрытия, в течение которых занятие можно вернуть |
+из payload события, поля `userId`
 
 ## Связи
 
-### Исходящие
-
-#### Ведёт на экран
-
-- [🎓 Моя учёба](studyHub.md)
-
-#### Уведомляется событием
-
-- [Занятие закрыто по таймеру](../../events.md#open-school/stream/student/sessionTimedOut)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)
+- → Ведёт на экран: [🎓 Моя учёба](studyHub.md)
+- → Уведомляется событием: [Занятие закрыто по таймеру](../../open-school/stream/events.md#student/sessionTimedOut)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Состав
 
@@ -64,4 +28,17 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/learning/sessionTimedOut/return"></a>↩️ Я занимался — вернуть `return` | Студент возвращает занятие, закрытое по таймеру, пока не прошёл срок возврата. | reply: ↩️ Занятие возвращено: перерыв засчитан. Таймер начался заново. | → Перехватывает ошибку: [Возвращать нечего: занятие не было закрыто по таймеру.](../../errors.md#open-school/stream/student/STUDENT_NOTHING_TO_RETURN), [Вернуть занятие уже нельзя: прошло больше 3 часов. Начни новое — «🎓 Моя учёба».](../../errors.md#open-school/stream/student/STUDENT_RETURN_EXPIRED), [Ты уже начал новое занятие — прошлое вернуть нельзя.](../../errors.md#open-school/stream/student/STUDENT_SESSION_SUPERSEDED), [Учёба в этом потоке уже закончена — шаг отметить нельзя.](../../errors.md#open-school/stream/student/STUDENT_STUDY_CLOSED)<br>→ Вызывает UC: [Вернуть занятие](../../open-school/stream/returnSession.md) |
+| <a id="return"></a>↩️ Я занимался — вернуть `openSchoolUi/learning/sessionTimedOut/return` | Студент возвращает занятие, закрытое по таймеру, пока не прошёл срок возврата. | reply: ↩️ Занятие возвращено: перерыв засчитан. Таймер начался заново. | → Перехватывает ошибку: [Возвращать нечего: занятие не было закрыто по таймеру.](../../open-school/stream/errors.md#student/STUDENT_NOTHING_TO_RETURN), [Вернуть занятие уже нельзя: прошло больше 3 часов. Начни новое — «🎓 Моя учёба».](../../open-school/stream/errors.md#student/STUDENT_RETURN_EXPIRED), [Ты уже начал новое занятие — прошлое вернуть нельзя.](../../open-school/stream/errors.md#student/STUDENT_SESSION_SUPERSEDED), [Учёба в этом потоке уже закончена — шаг отметить нельзя.](../../open-school/stream/errors.md#student/STUDENT_STUDY_CLOSED)<br>→ Вызывает UC: [Вернуть занятие](../../open-school/stream/returnSession.md) |
+
+## Свойства
+
+- `examples`: default
+
+### `data`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `durationMinutes` | integer | да | Полных минут занятия |
+| `steps` | integer | да | Шагов, отмеченных студентом в занятии |
+| `idleMinutes` | integer | да | Минут без действий до автозакрытия |
+| `returnMinutes` | integer | да | Минут после автозакрытия, в течение которых занятие можно вернуть |

@@ -1,11 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/group-review"></a>
 # Круг пересмотра выпускников
 
-Вид: Агрегат (`aggregate`) · id: `open-school/stream/group-review` · поставщик: `dmg-core`
+Вид: Агрегат (`aggregate`) · id: `open-school/stream/group-review`
 
 Когда организаторов школы последний раз спрашивали о выпускниках: одна запись на школу, ведёт её Job пересмотра.
+
+Код: `platform/domain/src/stream/group-review/group-review.ar.ts`
+
+## Связи
+
+- ← Работает с агрегатом: [Спросить организаторов о выпускниках](index.md#requestGroupReview)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| [Событие](events.md) | 1 |
 
 ## Свойства
 
@@ -18,17 +29,3 @@
 | `updatedAt` | integer | да | Время изменения |
 | `version` | integer | нет | Версия сущности (оптимистичная блокировка) |
 | `requestedAt` | integer | нет | Время последнего вопроса организаторам |
-
-## Связи
-
-### Входящие
-
-#### Работает с агрегатом
-
-- [Спросить организаторов о выпускниках](index.md#open-school/stream/requestGroupReview)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| [Событие](../../events.md#open-school/stream) | 1 |

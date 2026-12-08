@@ -1,0 +1,10 @@
+<!-- dmg-core docs gen — не править -->
+
+# Ошибки — [Пользователи](index.md)
+
+Связь «Перехватывает ошибку» — у экрана или действия уведомления свой ответ на этот отказ; без неё человек видит текст ошибки. Граф не знает доступности действий: отказ без перехвата может до человека не дойти — действие скрыто или недоступно (код экрана).
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="user/USER_NOT_FOUND"></a>Пользователь не найден `open-school/user/user/USER_NOT_FOUND` | Пользователя с таким идентификатором или telegramId нет. | kind: not_found | ← Отказывает ошибкой: [Добавить роль пользователю](addRoleToUser.md), [Получить пользователя](getUser.md), [Найти пользователя по Telegram ID](getUserByTelegramId.md), [Войти в сообщество](joinCommunity.md), [Выйти из сообщества](leaveCommunity.md), [Снять роль у пользователя](removeRoleFromUser.md) |
+| <a id="user/USER_TELEGRAM_ID_TAKEN"></a>Этот Telegram ID уже занят `open-school/user/user/USER_TELEGRAM_ID_TAKEN` | Telegram ID принадлежит другому пользователю. | kind: conflict; payload: { telegramId: integer — telegramId пользователя } | ← Отказывает ошибкой: [Зарегистрировать гостя](registerGuest.md), [Telegram ID свободен](user.md#telegramIdFree) |

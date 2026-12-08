@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getStepsByLessons"></a>
 # Шаги уроков
 
-Вид: UC (`useCase`) · id: `open-school/course/getStepsByLessons` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/course/getStepsByLessons` · открыт человеку
 
 Шаги уроков по порядку прохождения — для навигации по уроку; невидимые шаги пропускаются.
 
+Код: `platform/domain/src/course/step/uc/get-steps-by-lessons.uc.ts`, `backend/course/src/step/uc/get-steps-by-lessons.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Шаг](step.md)
+- ← Читает UC: [Карточка урока](../../openSchoolUi/courses/lessonCard.md), [Карточка проекта](../../openSchoolUi/courses/projectCard.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user, guest
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,63 +27,12 @@
 
 ### `output`
 
-```json
-{
-  "type": "object",
-  "propertyNames": {
-    "type": "string",
-    "format": "uuid",
-    "description": "Идентификатор урока"
-  },
-  "additionalProperties": {
-    "type": "array",
-    "items": {
-      "type": "object",
-      "properties": {
-        "uuid": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор шага"
-        },
-        "description": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Описание шага"
-        },
-        "status": {
-          "enum": [
-            "draft",
-            "published",
-            "archived"
-          ],
-          "type": "string",
-          "description": "Статус шага: черновик, опубликован, в архиве"
-        }
-      },
-      "required": [
-        "uuid",
-        "description",
-        "status"
-      ]
-    },
-    "description": "Шаги урока"
-  },
-  "description": "Шаги, сгруппированные по уроку",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Словарь по ключу:
 
-## Связи
+Массив:
 
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Шаг](step.md)
-
-### Входящие
-
-#### Читает UC
-
-- [Карточка урока](../../openSchoolUi/courses/lessonCard.md)
-- [Карточка проекта](../../openSchoolUi/courses/projectCard.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `uuid` | string (uuid) | да | Идентификатор шага |
+| `description` | string | да | Описание шага |
+| `status` | "draft" \| "published" \| "archived" | да | Статус шага: черновик, опубликован, в архиве |

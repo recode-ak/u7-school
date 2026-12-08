@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/listTopicWarningRecipients"></a>
 # Кому предупреждение о завершении потока
 
-Вид: UC (`useCase`) · id: `open-school/stream/listTopicWarningRecipients` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/listTopicWarningRecipients`
 
 Выпускники потока, которые потеряют основание остаться в группе студентов после удаления темы: и при живой теме, и без неё; выбравшие «дальше/повторить» — нет.
 
+Код: `platform/domain/src/stream/stream/uc/list-topic-warning-recipients.uc.ts`, `backend/stream/src/stream/uc/list-topic-warning-recipients.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Поток](stream.md)
+- ← Получатели из UC: [🎓 Поток завершён](../../openSchoolUi/streams/streamCompleted.md), [⏳ Тема потока скоро удалится](../../openSchoolUi/streams/topicRemovalSoon.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,38 +27,8 @@
 
 ### `output`
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "userId": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Выпускник потока без другого основания остаться"
-      }
-    },
-    "required": [
-      "userId"
-    ]
-  },
-  "description": "Получатели предупреждения без повторов; некому — пусто",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Массив:
 
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Поток](stream.md)
-
-### Входящие
-
-#### Получатели из UC
-
-- [🎓 Поток завершён](../../openSchoolUi/streams/streamCompleted.md)
-- [⏳ Тема потока скоро удалится](../../openSchoolUi/streams/topicRemovalSoon.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `userId` | string (uuid) | да | Выпускник потока без другого основания остаться |

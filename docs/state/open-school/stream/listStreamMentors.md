@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/listStreamMentors"></a>
 # Ментор потока
 
-Вид: UC (`useCase`) · id: `open-school/stream/listStreamMentors` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/listStreamMentors`
 
 Ментор потока — для получателей уведомлений о студентах этого потока; потока нет — пусто.
 
+Код: `platform/domain/src/stream/stream/uc/list-stream-mentors.uc.ts`, `backend/stream/src/stream/uc/list-stream-mentors.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Поток](stream.md)
+- ← Получатели из UC: [Кандидат на снятие](../../openSchoolUi/streams/candidateNotice.md), [🏁 Студент прошёл программу](../../openSchoolUi/streams/programFinished.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,38 +27,8 @@
 
 ### `output`
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "mentorId": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Идентификатор ментора потока"
-      }
-    },
-    "required": [
-      "mentorId"
-    ]
-  },
-  "description": "Ментор потока; потока нет — пусто",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Массив:
 
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Поток](stream.md)
-
-### Входящие
-
-#### Получатели из UC
-
-- [Кандидат на снятие](../../openSchoolUi/streams/candidateNotice.md)
-- [🏁 Студент прошёл программу](../../openSchoolUi/streams/programFinished.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `mentorId` | string (uuid) | да | Идентификатор ментора потока |

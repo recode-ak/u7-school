@@ -1,16 +1,38 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/streams/streamCatalog"></a>
 # 📚 Потоки курсов
 
-Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamCatalog` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamCatalog`
 
 Потоки школы списком со значком статуса, переключатели завершённых и архивных, переход на карточку потока.
+
+Код: `platform/ui/src/streams/browse-streams/stream-catalog.screen.ts`, `frontend/streams/logic/src/browse-streams/stream-catalog.scode.ts`, `frontend/streams/chat/src/browse-streams/stream-catalog.view.ts`
+
+## Связи
+
+- → Читает UC: [Потоки](../../open-school/stream/listStreams.md)
+- ← Включает: [Каталог потоков](browseStreams.md)
+- ← Ведёт на экран: [📚 Потоки](../learning/studyHub.md#toStreams), [📚 Потоки](../school/schoolHub.md#streams)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 5 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="mainMenu"></a>↩️ Главное меню `openSchoolUi/streams/streamCatalog/mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню и выбрать другой раздел |  |
+| <a id="onlyActual"></a>🔵 Только активные `openSchoolUi/streams/streamCatalog/onlyActual` | Возвращает каталог к набору и идущим потокам. | hint: Скрыть завершённые и архивные потоки |  |
+| <a id="open"></a>Открыть поток `openSchoolUi/streams/streamCatalog/open` | Карточка потока из строки списка. | hint: Выбери поток — в карточке его программа и запись; input: { streamId: string (uuid) } | → Ведёт на экран: [Карточка потока](streamCard.md) |
+| <a id="showArchived"></a>⚫ Вкл. архивированные `openSchoolUi/streams/streamCatalog/showArchived` | Показывает каталог вместе с архивными потоками. | hint: Посмотреть и архивные потоки |  |
+| <a id="showCompleted"></a>🟢 Вкл. завершённые `openSchoolUi/streams/streamCatalog/showCompleted` | Показывает каталог вместе с завершёнными потоками. | hint: Посмотреть и завершённые потоки |  |
 
 ## Свойства
 
 - `hint`: Выбери поток школы и посмотри, что в нём учат
-- `locals`: []
 - `examples`: actual, empty, emptyHidden, allShown
 
 ### `params`
@@ -23,46 +45,5 @@
 ### `exits`
 
 ```json
-[
-  {
-    "name": "mainMenu",
-    "label": "В главное меню",
-    "description": "Открываю главное меню."
-  }
-]
+[{"name":"mainMenu","label":"В главное меню","description":"Открываю главное меню."}]
 ```
-
-## Связи
-
-### Исходящие
-
-#### Читает UC
-
-- [Потоки](../../open-school/stream/listStreams.md)
-
-### Входящие
-
-#### Включает
-
-- [Каталог потоков](browseStreams.md)
-
-#### Ведёт на экран
-
-- [📚 Потоки](../learning/studyHub.md#openSchoolUi/learning/studyHub/toStreams)
-- [📚 Потоки](../school/schoolHub.md#openSchoolUi/school/schoolHub/streams)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| Действие экрана | 5 |
-
-## Действие экрана
-
-| Узел | Описание | Свойства | Связи |
-|---|---|---|---|
-| <a id="openSchoolUi/streams/streamCatalog/mainMenu"></a>↩️ Главное меню `mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню и выбрать другой раздел |  |
-| <a id="openSchoolUi/streams/streamCatalog/onlyActual"></a>🔵 Только активные `onlyActual` | Возвращает каталог к набору и идущим потокам. | hint: Скрыть завершённые и архивные потоки |  |
-| <a id="openSchoolUi/streams/streamCatalog/open"></a>Открыть поток `open` | Карточка потока из строки списка. | hint: Выбери поток — в карточке его программа и запись; input: { streamId: string (uuid) } | → Ведёт на экран: [Карточка потока](streamCard.md) |
-| <a id="openSchoolUi/streams/streamCatalog/showArchived"></a>⚫ Вкл. архивированные `showArchived` | Показывает каталог вместе с архивными потоками. | hint: Посмотреть и архивные потоки |  |
-| <a id="openSchoolUi/streams/streamCatalog/showCompleted"></a>🟢 Вкл. завершённые `showCompleted` | Показывает каталог вместе с завершёнными потоками. | hint: Посмотреть и завершённые потоки |  |

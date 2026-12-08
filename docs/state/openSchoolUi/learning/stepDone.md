@@ -1,52 +1,19 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/learning/stepDone"></a>
 # Шаг завершён
 
-Вид: Экран (`screen`) · id: `openSchoolUi/learning/stepDone` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/learning/stepDone`
 
 Итог завершения шага: три уровня — урок (имя урока, прогресс модуля и проекта), проект (имя проекта, прогресс модуля), программа (только прогресс модуля); названия и прогресс урока и проекта — в данных, у программы их нет. Данные — `contentSnapshot` из `GetStreamUcDef` и дерево `GetStudentProgressUcDef`; аудитория — `canManage` и запись `GetStudentInStreamUcDef`. Уровень и адрес завершённого — в параметрах; уровень сверяется с деревом: если урок или проект пройден не целиком, а у программы есть текущий шаг, — `stale` вместо итога. `next` — текущий шаг живой записи: он есть у урока и проекта, нет у программы, у закрытой записи и когда программа пройдена; поэтому повторное открытие по старой ссылке идемпотентно. Следующее действие выбирает занятие: идёт — «Следующий урок» / «Следующий проект» и «Завершить занятие»; занятия нет — «Начать занятие» на текущий шаг вместо них; у программы — итог конца программы: занятие закрыто им самим, блок с итогом и «Моя учёба». Данных нет, итог устарел и запись закрыта — только «Моя учёба»: «К программе» на этом экране нет.
 
-## Свойства
-
-- `hint`: Что закончилось: урок, проект или программа
-- `locals`: []
-- `exits`: []
-- `examples`: lessonInSession, projectInSession, lessonNoSession, programClosed, stale, missing
-
-### `params`
-
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `streamId` | string (uuid) | да | Идентификатор потока |
-| `level` | "lesson" \| "project" \| "program" | да | Что закончилось: последний шаг урока, проекта или всего модуля |
-| `projectId` | string (uuid) | да | Идентификатор проекта |
-| `lessonId` | string (uuid) | да | Идентификатор урока |
+Код: `platform/ui/src/learning/my-study/step-done.screen.ts`, `frontend/learning/logic/src/my-study/step-done.scode.ts`, `frontend/learning/chat/src/my-study/step-done.view.ts`
 
 ## Связи
 
-### Исходящие
-
-#### Перехватывает ошибку
-
-- [Занятие уже закрыто. Начни новое в разделе «🎓 Моя учёба».](../../errors.md#open-school/stream/student/STUDENT_SESSION_NOT_OPEN)
-- [Учёба в этом потоке уже закончена — шаг отметить нельзя.](../../errors.md#open-school/stream/student/STUDENT_STUDY_CLOSED)
-
-#### Читает UC
-
-- [Поток](../../open-school/stream/getStream.md)
-- [Запись студента в потоке](../../open-school/stream/getStudentInStream.md)
-- [Прогресс студента](../../open-school/stream/getStudentProgress.md)
-
-### Входящие
-
-#### Включает
-
-- [Моя учёба](myStudy.md)
-
-#### Ведёт на экран
-
-- [✅ Выполнено](studyStep.md#openSchoolUi/learning/studyStep/complete)
+- → Перехватывает ошибку: [Занятие уже закрыто. Начни новое в разделе «🎓 Моя учёба».](../../open-school/stream/errors.md#student/STUDENT_SESSION_NOT_OPEN), [Учёба в этом потоке уже закончена — шаг отметить нельзя.](../../open-school/stream/errors.md#student/STUDENT_STUDY_CLOSED)
+- → Читает UC: [Поток](../../open-school/stream/getStream.md), [Запись студента в потоке](../../open-school/stream/getStudentInStream.md), [Прогресс студента](../../open-school/stream/getStudentProgress.md)
+- ← Включает: [Моя учёба](myStudy.md)
+- ← Ведёт на экран: [✅ Выполнено](studyStep.md#complete)
 
 ## Состав
 
@@ -58,8 +25,22 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/learning/stepDone/begin"></a>▶️ Начать занятие `begin` | Открывает занятие и ведёт на текущий шаг: занятие закрыто, а следующий шаг ждёт. | hint: Начать занятие и перейти к текущему шагу | → Вызывает UC: [Начать занятие](../../open-school/stream/startSession.md)<br>→ Ведёт на экран: [Шаг занятия](studyStep.md) |
-| <a id="openSchoolUi/learning/stepDone/end"></a>⏹ Завершить занятие `end` | Закрывает идущее занятие; итог — в хабе учёбы. | hint: Закончить занятие, время перестанет идти | → Вызывает UC: [Закончить занятие](../../open-school/stream/endSession.md)<br>→ Ведёт на экран: [🎓 Моя учёба](studyHub.md) |
-| <a id="openSchoolUi/learning/stepDone/nextLesson"></a>▶️ Следующий урок `nextLesson` | Текущий шаг студента по дереву прогресса — урок закончен. | hint: Перейти к следующему уроку модуля | → Ведёт на экран: [Шаг занятия](studyStep.md) |
-| <a id="openSchoolUi/learning/stepDone/nextProject"></a>▶️ Следующий проект `nextProject` | Текущий шаг студента по дереву прогресса — проект закончен. | hint: Перейти к следующему проекту модуля | → Ведёт на экран: [Шаг занятия](studyStep.md) |
-| <a id="openSchoolUi/learning/stepDone/toStudy"></a>🎓 Моя учёба `toStudy` | Хаб учёбы своей записи. | hint: К учёбе: занятие, программа и прогресс | → Ведёт на экран: [🎓 Моя учёба](studyHub.md) |
+| <a id="begin"></a>▶️ Начать занятие `openSchoolUi/learning/stepDone/begin` | Открывает занятие и ведёт на текущий шаг: занятие закрыто, а следующий шаг ждёт. | hint: Начать занятие и перейти к текущему шагу | → Вызывает UC: [Начать занятие](../../open-school/stream/startSession.md)<br>→ Ведёт на экран: [Шаг занятия](studyStep.md) |
+| <a id="end"></a>⏹ Завершить занятие `openSchoolUi/learning/stepDone/end` | Закрывает идущее занятие; итог — в хабе учёбы. | hint: Закончить занятие, время перестанет идти | → Вызывает UC: [Закончить занятие](../../open-school/stream/endSession.md)<br>→ Ведёт на экран: [🎓 Моя учёба](studyHub.md) |
+| <a id="nextLesson"></a>▶️ Следующий урок `openSchoolUi/learning/stepDone/nextLesson` | Текущий шаг студента по дереву прогресса — урок закончен. | hint: Перейти к следующему уроку модуля | → Ведёт на экран: [Шаг занятия](studyStep.md) |
+| <a id="nextProject"></a>▶️ Следующий проект `openSchoolUi/learning/stepDone/nextProject` | Текущий шаг студента по дереву прогресса — проект закончен. | hint: Перейти к следующему проекту модуля | → Ведёт на экран: [Шаг занятия](studyStep.md) |
+| <a id="toStudy"></a>🎓 Моя учёба `openSchoolUi/learning/stepDone/toStudy` | Хаб учёбы своей записи. | hint: К учёбе: занятие, программа и прогресс | → Ведёт на экран: [🎓 Моя учёба](studyHub.md) |
+
+## Свойства
+
+- `hint`: Что закончилось: урок, проект или программа
+- `examples`: lessonInSession, projectInSession, lessonNoSession, programClosed, stale, missing
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `streamId` | string (uuid) | да | Идентификатор потока |
+| `level` | "lesson" \| "project" \| "program" | да | Что закончилось: последний шаг урока, проекта или всего модуля |
+| `projectId` | string (uuid) | да | Идентификатор проекта |
+| `lessonId` | string (uuid) | да | Идентификатор урока |

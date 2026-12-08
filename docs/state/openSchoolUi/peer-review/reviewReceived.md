@@ -1,31 +1,27 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/peer-review/reviewReceived"></a>
 # Новый отзыв
 
-Вид: Уведомление (`notification`) · id: `openSchoolUi/peer-review/reviewReceived` · поставщик: `dmg-ui`
+Вид: Уведомление (`notification`) · id: `openSchoolUi/peer-review/reviewReceived`
 
 Адресату сообщают, что о нём написали отзыв: автор и его роль; ссылка открывает карточку этого отзыва.
 
-## Кому и когда
-- Событие: [Отзыв записан впервые](../../events.md#open-school/peer-review/review/created)
-- Получатели: из payload события, поля `recipientId`
-- Экран: [💬 Отзывы потока](scopeReviews.md)
+Код: `platform/ui/src/peer-review/read-scope-reviews/review-received.notification.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-received.ncode.ts`, `frontend/peer-review/chat/src/read-scope-reviews/review-received.view.ts`
+
+## Получатели
+
+из payload события, поля `recipientId`
+
+## Связи
+
+- → Ведёт на экран: [💬 Отзывы потока](scopeReviews.md)
+- → Уведомляется событием: [Отзыв записан впервые](../../open-school/peer-review/events.md#review/created)
+- → Читает UC: [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства
 
 - `examples`: classmate, student, mentor, noName
-
-### `recipients`
-
-```json
-{
-  "from": "payload",
-  "fields": [
-    "recipientId"
-  ]
-}
-```
 
 ### `data`
 
@@ -33,25 +29,3 @@
 |---|---|---|---|
 | `name` | string | нет | Имя автора; нет — профиль не найден |
 | `relation` | "classmate" \| "student" \| "mentor" | да | Кем автор приходится адресату: соученик, студент или ментор |
-
-## Связи
-
-### Исходящие
-
-#### Ведёт на экран
-
-- [💬 Отзывы потока](scopeReviews.md)
-
-#### Уведомляется событием
-
-- [Отзыв записан впервые](../../events.md#open-school/peer-review/review/created)
-
-#### Читает UC
-
-- [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)

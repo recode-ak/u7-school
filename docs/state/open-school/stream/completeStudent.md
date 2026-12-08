@@ -1,46 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/completeStudent"></a>
 # Указать исход студента
 
-Вид: UC (`useCase`) · id: `open-school/stream/completeStudent` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/completeStudent` · открыт человеку
 
 Фиксирует исход студента в потоке: пройден (advanced), пройден, но не освоен (not_advanced) или не пройден (unfinished).
 
+Код: `platform/domain/src/stream/student/uc/complete-student.uc.ts`, `backend/stream/src/student/uc/complete-student.uc.ts`
+
+## Связи
+
+- → Публикует: [Студент завершил модуль потока](events.md#student/completed), [Студент выбрал, что дальше](events.md#student/nextPreferenceChosen), [Ментор сменил исход модуля](events.md#student/outcomeChanged)
+- → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Нельзя завершить студента: он не учится.](errors.md#student/STUDENT_NOT_COMPLETABLE), [Студент не найден](errors.md#student/STUDENT_NOT_FOUND)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [✅ Пройден](../../openSchoolUi/mentoring/studentOutcome.md#advanced), [🟡 Пройден, но не освоен](../../openSchoolUi/mentoring/studentOutcome.md#notAdvanced), [❌ Не пройден](../../openSchoolUi/mentoring/studentOutcome.md#unfinished)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "anyOf",
-  "name": "canComplete",
-  "label": "Ментор потока или администратор",
-  "denyMessage": "Недостаточно прав для завершения студента",
-  "rules": [
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isStreamMentor",
-      "label": "Ментор потока",
-      "denyMessage": "Недостаточно прав для завершения студента"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isAdmin",
-      "label": "Администратор",
-      "denyMessage": "Недостаточно прав для завершения студента"
-    }
-  ]
-}
-```
+- `policy`: `canComplete` — Ментор потока или администратор: `isStreamMentor` — Ментор потока или `isAdmin` — Администратор; отказ: «Недостаточно прав для завершения студента»
 
 ### `input`
 
@@ -53,31 +32,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Студент завершил модуль потока](../../events.md#open-school/stream/student/completed)
-- [Студент выбрал, что дальше](../../events.md#open-school/stream/student/nextPreferenceChosen)
-- [Ментор сменил исход модуля](../../events.md#open-school/stream/student/outcomeChanged)
-
-#### Отказывает ошибкой
-
-- [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-- [Нельзя завершить студента: он не учится.](../../errors.md#open-school/stream/student/STUDENT_NOT_COMPLETABLE)
-- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [✅ Пройден](../../openSchoolUi/mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/advanced)
-- [🟡 Пройден, но не освоен](../../openSchoolUi/mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/notAdvanced)
-- [❌ Не пройден](../../openSchoolUi/mentoring/studentOutcome.md#openSchoolUi/mentoring/studentOutcome/unfinished)

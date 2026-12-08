@@ -1,56 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/streams/decideGroupJoin"></a>
 # Заявка в группу студентов
 
-Вид: Сторис (`story`) · id: `openSchoolUi/streams/decideGroupJoin` · поставщик: `dmg-ui`
+Вид: Сторис (`story`) · id: `openSchoolUi/streams/decideGroupJoin`
 
 Организатор школы решает, пускать ли человека без основания в группу студентов: принимает заявку или отклоняет её с подтверждением.
+
+Код: `platform/ui/src/streams/decide-group-join/decide-group-join.story.ts`
 
 ## Вход
 
 - Старт: [Заявка в группу студентов](groupRequest.md)
-- Уведомление [Заявка в группу студентов](groupJoinRequest.md), событие [Заявка на вход в группу студентов](../../events.md#open-school/stream/group-participant/joinRequested) → [Заявка в группу студентов](groupRequest.md)
+- Уведомление [Заявка в группу студентов](groupJoinRequest.md), событие [Заявка на вход в группу студентов](../../open-school/stream/events.md#group-participant/joinRequested) → [Заявка в группу студентов](groupRequest.md)
 
-## Переходы
+## Связи
 
-```mermaid
-flowchart LR
-  start(("Старт")) --> n_openSchoolUi_2fstreams_2fgroupRequest
-  n_openSchoolUi_2fstreams_2fgroupRequest["Заявка в группу студентов"]
-```
+- → Включает: [Заявка в группу студентов](groupRequest.md)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства
 
 - `hint`: Реши, пускать ли человека в группу студентов
 - `callers`: user
 - `goal`: чтобы решить, пускать ли человека в группу студентов школы
-- `start`: openSchoolUi/streams/groupRequest
-- `outcomes`: []
-
-### `startsFrom`
-
-```json
-[
-  {
-    "via": "notification",
-    "from": "openSchoolUi/streams/groupJoinRequest",
-    "screen": "openSchoolUi/streams/groupRequest",
-    "event": "open-school/stream/group-participant/joinRequested"
-  }
-]
-```
-
-## Связи
-
-### Исходящие
-
-#### Включает
-
-- [Заявка в группу студентов](groupRequest.md)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)

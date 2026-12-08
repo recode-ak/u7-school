@@ -1,29 +1,18 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/user"></a>
 # Пользователи
 
-Вид: Модуль (`module`) · id: `open-school/user` · поставщик: `dmg-core`
+Карта графа: что есть и кто с кем связан. Логики внутри узлов (ветвления, порядок проверок), значений (сроки, лимиты), текстов интерфейса, вызовов вне графа (скрипты) и тестов здесь нет — они в коде, путь — строка «Код:».
 
-Def: `platform/domain/src/user/user.module.ts`
+Вид: Модуль (`module`) · id: `open-school/user`
 
 Учётные записи пользователей школы и их роли.
 
-## Свойства
-
-- `external`: false
+Код: `platform/domain/src/user/user.module.ts`, `backend/user/src/user.module.ts`
 
 ## Связи
 
-### Входящие
-
-#### Зависит от
-
-- [Курсы](../course/index.md)
-- [Взаимные проверки](../peer-review/index.md)
-- [Анкеты](../questionnaire/index.md)
-- [Потоки](../stream/index.md)
-- [Желания](../wish/index.md)
+- ← Зависит от: [Курсы](../course/index.md), [Взаимные проверки](../peer-review/index.md), [Анкеты](../questionnaire/index.md), [Потоки](../stream/index.md), [Желания](../wish/index.md)
 
 ## Состав
 
@@ -32,7 +21,7 @@ Def: `platform/domain/src/user/user.module.ts`
 | Агрегат | 1 |
 | UC | 10 |
 | Доменное правило | 1 |
-| [Ошибка](../../errors.md#open-school/user) | 2 |
+| [Ошибка](errors.md) | 2 |
 
 ## Агрегат
 
@@ -44,13 +33,13 @@ Def: `platform/domain/src/user/user.module.ts`
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Добавить роль пользователю](addRoleToUser.md) `addRoleToUser` | Добавляет роль пользователю; роль уже есть — состояние не меняется. | exposed: false; type: command; callers: user; personal: false |
-| [Адреса Telegram пользователей](getTelegramAddresses.md) `getTelegramAddresses` | У каких из переданных пользователей известен telegramId, и каков он, — для других модулей. | exposed: false; type: query; callers: system; personal: false |
-| [Получить пользователя](getUser.md) `getUser` | Профиль пользователя по UUID; нет пользователя — USER_NOT_FOUND. | exposed: false; type: query; callers: guest, user, system; personal: false |
-| [Найти пользователя по Telegram ID](getUserByTelegramId.md) `getUserByTelegramId` | Профиль пользователя по telegramId; нет пользователя — USER_NOT_FOUND. | exposed: false; type: query; callers: guest, user, system; personal: false |
-| [Пользователи по списку UUID](getUsersByIds.md) `getUsersByIds` | Профили пользователей одним запросом; ненайденные пропускаются, порядок — как во входе. | exposed: false; type: query; callers: guest, user, system; personal: false |
-| [Войти в сообщество](joinCommunity.md) `joinCommunity` | Выдаёт роль сообщества (вход из канала сообщества); повтор состояние не меняет. | exposed: false; type: command; callers: system; personal: false |
-| [Выйти из сообщества](leaveCommunity.md) `leaveCommunity` | Снимает роль сообщества (выход из канала); нет роли — состояние не меняется. | exposed: false; type: command; callers: system; personal: false |
-| [Список пользователей](listUsers.md) `listUsers` | Пользователи с фильтрами по роли, имени и telegramId, сортировкой и лимитом; по умолчанию — 20 последних созданных. | exposed: false; type: query; callers: guest, user, system; personal: false |
-| [Зарегистрировать гостя](registerGuest.md) `registerGuest` | Создаёт пользователя с ролью GUEST на свободный telegramId: имя и необязательный ник. | exposed: false; type: command; callers: user; personal: false |
-| [Снять роль у пользователя](removeRoleFromUser.md) `removeRoleFromUser` | Снимает роль у пользователя; без ролей он остаётся гостем, отсутствующая роль состояние не меняет. | exposed: false; type: command; callers: user; personal: false |
+| [Добавить роль пользователю](addRoleToUser.md) `addRoleToUser` | Добавляет роль пользователю; роль уже есть — состояние не меняется. | type: command; callers: user |
+| [Адреса Telegram пользователей](getTelegramAddresses.md) `getTelegramAddresses` | У каких из переданных пользователей известен telegramId, и каков он, — для других модулей. | type: query; callers: system |
+| [Получить пользователя](getUser.md) `getUser` | Профиль пользователя по UUID; нет пользователя — USER_NOT_FOUND. | type: query; callers: guest, user, system |
+| [Найти пользователя по Telegram ID](getUserByTelegramId.md) `getUserByTelegramId` | Профиль пользователя по telegramId; нет пользователя — USER_NOT_FOUND. | type: query; callers: guest, user, system |
+| [Пользователи по списку UUID](getUsersByIds.md) `getUsersByIds` | Профили пользователей одним запросом; ненайденные пропускаются, порядок — как во входе. | type: query; callers: guest, user, system |
+| [Войти в сообщество](joinCommunity.md) `joinCommunity` | Выдаёт роль сообщества (вход из канала сообщества); повтор состояние не меняет. | type: command; callers: system |
+| [Выйти из сообщества](leaveCommunity.md) `leaveCommunity` | Снимает роль сообщества (выход из канала); нет роли — состояние не меняется. | type: command; callers: system |
+| [Список пользователей](listUsers.md) `listUsers` | Пользователи с фильтрами по роли, имени и telegramId, сортировкой и лимитом; по умолчанию — 20 последних созданных. | type: query; callers: guest, user, system |
+| [Зарегистрировать гостя](registerGuest.md) `registerGuest` | Создаёт пользователя с ролью GUEST на свободный telegramId: имя и необязательный ник. | type: command; callers: user |
+| [Снять роль у пользователя](removeRoleFromUser.md) `removeRoleFromUser` | Снимает роль у пользователя; без ролей он остаётся гостем, отсутствующая роль состояние не меняет. | type: command; callers: user |

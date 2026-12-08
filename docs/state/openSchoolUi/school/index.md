@@ -1,15 +1,14 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/school"></a>
 # Школа
 
-Вид: UI-модуль (`uiModule`) · id: `openSchoolUi/school` · поставщик: `dmg-ui`
+Карта графа: что есть и кто с кем связан. Логики внутри узлов (ветвления, порядок проверок), значений (сроки, лимиты), текстов интерфейса, вызовов вне графа (скрипты) и тестов здесь нет — они в коде, путь — строка «Код:».
+
+Вид: UI-модуль (`uiModule`) · id: `openSchoolUi/school`
 
 Визитная карточка школы: контакты, отзывы о менторах и сообщество.
 
-## Свойства
-
-- `section`: true
+Код: `platform/ui/src/school/school.ui-module.ts`
 
 ## Состав
 
@@ -29,7 +28,11 @@
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Сообщество школы](schoolCommunity.md) `schoolCommunity` | Что даёт сообщество школы и ссылка на группу. | locals: []; exits: []; examples: full |
-| [Школа](schoolHub.md) `schoolHub` | Визитная карточка школы: описание, менторы; вход в сообщество. | locals: []; examples: full, noMentors |
-| [О школе](schoolInfo.md) `schoolInfo` | Адрес и контакты школы. | locals: []; exits: []; examples: withSite, noSite |
-| [Отзывы о школе](schoolReviews.md) `schoolReviews` | Отзывы студентов о менторах в потоках школы. | locals: []; exits: []; examples: empty, single, middle, unknownNames |
+| [Сообщество школы](schoolCommunity.md) `schoolCommunity` | Что даёт сообщество школы и ссылка на группу. | examples: full |
+| [Школа](schoolHub.md) `schoolHub` | Визитная карточка школы: описание, менторы; вход в сообщество. | examples: full, noMentors |
+| [О школе](schoolInfo.md) `schoolInfo` | Адрес и контакты школы. | examples: withSite, noSite |
+| [Отзывы о школе](schoolReviews.md) `schoolReviews` | Отзывы студентов о менторах в потоках школы. | examples: empty, single, middle, unknownNames |
+
+## Свойства
+
+- `section`: true

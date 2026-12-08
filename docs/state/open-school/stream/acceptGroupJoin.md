@@ -1,27 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/acceptGroupJoin"></a>
 # Принять вступление в группу студентов
 
-Вид: UC (`useCase`) · id: `open-school/stream/acceptGroupJoin` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/acceptGroupJoin`
 
 Принимает вступление в группу студентов школы: у кого нет основания состоять в ней, тот попадает в посторонние, и организаторы получают событие.
 
+Код: `platform/domain/src/stream/group-participant/uc/accept-group-join.uc.ts`, `backend/stream/src/group-participant/uc/accept-group-join.uc.ts`
+
+## Связи
+
+- → Публикует: [Посторонний в группе студентов](events.md#group-participant/outsiderJoined)
+- → Работает с агрегатом: [Участник группы студентов школы](group-participant.md)
+- ← Вызывает UC: [Участник вступил в группу студентов](../../index.md#openSchoolBot/signal-studentJoined)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -32,21 +29,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Посторонний в группе студентов](../../events.md#open-school/stream/group-participant/outsiderJoined)
-
-#### Работает с агрегатом
-
-- [Участник группы студентов школы](group-participant.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Участник вступил в группу студентов](../../index.md#openSchoolBot/signal-studentJoined)

@@ -1,50 +1,18 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/courses/lessonCard"></a>
 # Карточка урока
 
-Вид: Экран (`screen`) · id: `openSchoolUi/courses/lessonCard` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/courses/lessonCard`
 
 Урок проекта: шаги урока со статусом, позиция урока в проекте и листание уроков.
 
-## Свойства
-
-- `hint`: Урок проекта: его шаги по порядку, внутрь шага не заходим
-- `locals`: []
-- `exits`: []
-- `examples`: lesson, withDraftStep, decorated, missing
-
-### `params`
-
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `courseId` | string (uuid) | да | Курс |
-| `moduleId` | string (uuid) | да | Модуль |
-| `projectId` | string (uuid) | да | Проект |
-| `lessonId` | string (uuid) | да | Урок |
+Код: `platform/ui/src/courses/browse-courses/lesson-card.screen.ts`, `frontend/courses/logic/src/browse-courses/lesson-card.scode.ts`, `frontend/courses/chat/src/browse-courses/lesson-card.view.ts`
 
 ## Связи
 
-### Исходящие
-
-#### Читает UC
-
-- [Курс](../../open-school/course/getCourse.md)
-- [Модуль](../../open-school/course/getModule.md)
-- [Снимок контента модуля](../../open-school/course/getModuleSnapshot.md)
-- [Шаги уроков](../../open-school/course/getStepsByLessons.md)
-
-### Входящие
-
-#### Включает
-
-- [Каталог курсов](browseCourses.md)
-
-#### Ведёт на экран
-
-- [След. урок ▶️](lessonCard.md#openSchoolUi/courses/lessonCard/next)
-- [◀️ Пред. урок](lessonCard.md#openSchoolUi/courses/lessonCard/prev)
-- [Открыть урок](projectCard.md#openSchoolUi/courses/projectCard/openLesson)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Модуль](../../open-school/course/getModule.md), [Снимок контента модуля](../../open-school/course/getModuleSnapshot.md), [Шаги уроков](../../open-school/course/getStepsByLessons.md)
+- ← Включает: [Каталог курсов](browseCourses.md)
+- ← Ведёт на экран: [След. урок ▶️](lessonCard.md#next), [◀️ Пред. урок](lessonCard.md#prev), [Открыть урок](projectCard.md#openLesson)
 
 ## Состав
 
@@ -56,5 +24,19 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/courses/lessonCard/next"></a>След. урок ▶️ `next` | Следующий урок проекта. | hint: Соседний урок проекта — экран остаётся тем же | → Ведёт на экран: [Карточка урока](lessonCard.md) |
-| <a id="openSchoolUi/courses/lessonCard/prev"></a>◀️ Пред. урок `prev` | Предыдущий урок проекта. | hint: Соседний урок проекта — экран остаётся тем же | → Ведёт на экран: [Карточка урока](lessonCard.md) |
+| <a id="next"></a>След. урок ▶️ `openSchoolUi/courses/lessonCard/next` | Следующий урок проекта. | hint: Соседний урок проекта — экран остаётся тем же | → Ведёт на экран: [Карточка урока](lessonCard.md) |
+| <a id="prev"></a>◀️ Пред. урок `openSchoolUi/courses/lessonCard/prev` | Предыдущий урок проекта. | hint: Соседний урок проекта — экран остаётся тем же | → Ведёт на экран: [Карточка урока](lessonCard.md) |
+
+## Свойства
+
+- `hint`: Урок проекта: его шаги по порядку, внутрь шага не заходим
+- `examples`: lesson, withDraftStep, decorated, missing
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `courseId` | string (uuid) | да | Курс |
+| `moduleId` | string (uuid) | да | Модуль |
+| `projectId` | string (uuid) | да | Проект |
+| `lessonId` | string (uuid) | да | Урок |

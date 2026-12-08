@@ -1,27 +1,27 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/enrollStudent"></a>
 # Записаться на поток
 
-Вид: UC (`useCase`) · id: `open-school/stream/enrollStudent` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/enrollStudent` · открыт человеку
 
 Зачисляет вызывающего на поток: проверяет отсутствие живой записи, блокировку после неверных слов, допуск к модулю и наличие шагов; кодовое слово сверяет последним.
 
+Код: `platform/domain/src/stream/student/uc/enroll-student.uc.ts`, `backend/stream/src/student/uc/enroll-student.uc.ts`
+
+## Связи
+
+- → Вызывает UC: [Условие допуска к модулю](../course/getModulePrerequisite.md)
+- → Проверяет правило: [Попытки не исчерпаны](student.md#attemptsAvailable), [Не ментор потока](student.md#notStreamMentor), [Нет живой записи студента](student.md#notStudyingElsewhere), [Предыдущий модуль пройден](student.md#prerequisitePassed), [Поток в наборе](student.md#streamEnrolling), [В потоке есть шаги](student.md#streamHasSteps)
+- → Публикует: [Студент зачислен](events.md#student/enrolled)
+- → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Вы уже проходите обучение в другом потоке](errors.md#student/STUDENT_ALREADY_STUDYING), [Набор на поток закрыт.](errors.md#student/STUDENT_ENROLLMENT_CLOSED), [Вы ведёте этот поток — записаться в него студентом нельзя](errors.md#student/STUDENT_MENTOR_CANNOT_ENROLL), [В потоке нет доступных шагов](errors.md#student/STUDENT_NO_STEPS), [Сначала пройдите предыдущий модуль](errors.md#student/STUDENT_PREREQUISITE_NOT_PASSED), [Слишком много неверных слов](errors.md#student/STUDENT_TOO_MANY_ATTEMPTS)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [🔑 Ввести слово](../../openSchoolUi/streams/streamEnroll.md#enterKey), [📝 Записаться](../../openSchoolUi/streams/streamEnroll.md#join)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -32,92 +32,17 @@
 
 ### `output`
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "outcome": {
-          "const": "enrolled",
-          "description": "Исход: записан"
-        },
-        "studentId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор записи студента"
-        }
-      },
-      "required": [
-        "outcome",
-        "studentId"
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "outcome": {
-          "const": "wrong_key",
-          "description": "Исход: неверное кодовое слово, попытка учтена"
-        },
-        "attemptsLeft": {
-          "type": "integer",
-          "description": "оставшихся попыток"
-        },
-        "lockedUntil": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Время окончания блокировки записи"
-        }
-      },
-      "required": [
-        "outcome",
-        "attemptsLeft"
-      ]
-    }
-  ],
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Вариант 1:
 
-## Связи
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `outcome` | "enrolled" | да | Исход: записан |
+| `studentId` | string (uuid) | да | Идентификатор записи студента |
 
-### Исходящие
+Вариант 2:
 
-#### Вызывает UC
-
-- [Условие допуска к модулю](../course/getModulePrerequisite.md)
-
-#### Проверяет правило
-
-- [Попытки не исчерпаны](student.md#open-school/stream/student/attemptsAvailable)
-- [Не ментор потока](student.md#open-school/stream/student/notStreamMentor)
-- [Нет живой записи студента](student.md#open-school/stream/student/notStudyingElsewhere)
-- [Предыдущий модуль пройден](student.md#open-school/stream/student/prerequisitePassed)
-- [Поток в наборе](student.md#open-school/stream/student/streamEnrolling)
-- [В потоке есть шаги](student.md#open-school/stream/student/streamHasSteps)
-
-#### Публикует
-
-- [Студент зачислен](../../events.md#open-school/stream/student/enrolled)
-
-#### Отказывает ошибкой
-
-- [Поток не найден](../../errors.md#open-school/stream/stream/STREAM_NOT_FOUND)
-- [Вы уже проходите обучение в другом потоке](../../errors.md#open-school/stream/student/STUDENT_ALREADY_STUDYING)
-- [Набор на поток закрыт.](../../errors.md#open-school/stream/student/STUDENT_ENROLLMENT_CLOSED)
-- [Вы ведёте этот поток — записаться в него студентом нельзя](../../errors.md#open-school/stream/student/STUDENT_MENTOR_CANNOT_ENROLL)
-- [В потоке нет доступных шагов](../../errors.md#open-school/stream/student/STUDENT_NO_STEPS)
-- [Сначала пройдите предыдущий модуль](../../errors.md#open-school/stream/student/STUDENT_PREREQUISITE_NOT_PASSED)
-- [Слишком много неверных слов](../../errors.md#open-school/stream/student/STUDENT_TOO_MANY_ATTEMPTS)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [🔑 Ввести слово](../../openSchoolUi/streams/streamEnroll.md#openSchoolUi/streams/streamEnroll/enterKey)
-- [📝 Записаться](../../openSchoolUi/streams/streamEnroll.md#openSchoolUi/streams/streamEnroll/join)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `outcome` | "wrong_key" | да | Исход: неверное кодовое слово, попытка учтена |
+| `attemptsLeft` | integer | да | оставшихся попыток |
+| `lockedUntil` | integer | нет | Время окончания блокировки записи |

@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getCoursesIncludingModule"></a>
 # Курсы, включающие модуль
 
-Вид: UC (`useCase`) · id: `open-school/course/getCoursesIncludingModule` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getCoursesIncludingModule`
 
 Какие из переданных курсов включают модуль в свою программу, в том числе исторически, — для других модулей.
 
+Код: `platform/domain/src/course/course/uc/get-courses-including-module.uc.ts`, `backend/course/src/course/uc/get-courses-including-module.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+- ← Вызывает UC: [Менторы курса](../stream/listCourseMentors.md), [Отметить желание реализованным](../wish/index.md#fulfillWish)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,18 +31,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `courseIds` | string (uuid)[] | да | Те из курсов-кандидатов, которые включают модуль |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Курс](course.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Менторы курса](../stream/listCourseMentors.md)
-- [Отметить желание реализованным](../wish/index.md#open-school/wish/fulfillWish)

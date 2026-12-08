@@ -1,30 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/dropStudent"></a>
 # Выйти из потока
 
-Вид: UC (`useCase`) · id: `open-school/stream/dropStudent` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/dropStudent` · открыт человеку
 
 Снимает вызывающего студента с учёбы по его собственному решению.
 
+Код: `platform/domain/src/stream/student/uc/drop-student.uc.ts`, `backend/stream/src/student/uc/drop-student.uc.ts`
+
+## Связи
+
+- → Публикует: [Студент снят с учёбы](events.md#student/abandoned)
+- → Отказывает ошибкой: [Студент не найден](errors.md#student/STUDENT_NOT_FOUND), [Нельзя снять студента с учёбы: он уже не учится.](errors.md#student/STUDENT_NOT_STUDYING)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [🚪 Покинуть учёбу](../../openSchoolUi/streams/streamCard.md#drop)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "isSelf",
-  "label": "Сам студент",
-  "denyMessage": "Отметить шаг, вести занятие или выйти из потока может только сам студент"
-}
-```
+- `policy`: `isSelf` — Сам студент; отказ: «Отметить шаг, вести занятие или выйти из потока может только сам студент»
 
 ### `input`
 
@@ -36,26 +31,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Студент снят с учёбы](../../events.md#open-school/stream/student/abandoned)
-
-#### Отказывает ошибкой
-
-- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
-- [Нельзя снять студента с учёбы: он уже не учится.](../../errors.md#open-school/stream/student/STUDENT_NOT_STUDYING)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [🚪 Покинуть учёбу](../../openSchoolUi/streams/streamCard.md#openSchoolUi/streams/streamCard/drop)

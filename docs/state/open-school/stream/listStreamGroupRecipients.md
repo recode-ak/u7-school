@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/listStreamGroupRecipients"></a>
 # Получатели групповых уведомлений потока
 
-Вид: UC (`useCase`) · id: `open-school/stream/listStreamGroupRecipients` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/stream/listStreamGroupRecipients`
 
 Организаторы школы и ментор потока — для групповых уведомлений о студентах; потока нет — только организаторы.
 
+Код: `platform/domain/src/stream/stream/uc/list-stream-group-recipients.uc.ts`, `backend/stream/src/stream/uc/list-stream-group-recipients.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Поток](stream.md)
+- ← Получатели из UC: [Студент покинул группу](../../openSchoolUi/streams/studentGroupLeft.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,37 +27,8 @@
 
 ### `output`
 
-```json
-{
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "userId": {
-        "type": "string",
-        "format": "uuid",
-        "description": "Организатор школы или ментор потока"
-      }
-    },
-    "required": [
-      "userId"
-    ]
-  },
-  "description": "Получатели группового уведомления без повторов; некому — пусто",
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Массив:
 
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Поток](stream.md)
-
-### Входящие
-
-#### Получатели из UC
-
-- [Студент покинул группу](../../openSchoolUi/streams/studentGroupLeft.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `userId` | string (uuid) | да | Организатор школы или ментор потока |

@@ -17,6 +17,7 @@
 
 ### Документы и эталоны проекта
 
+- Состояние проекта (общий блок `dmg-core` выше, «Где искать») — `docs/state/`, вход `docs/state/index.md`.
 - Документы проекта — вход `llms.txt`; долг — `roadmap/debt/README.md`; конвейер ролей — `process/agents.md` §3, стратегические вопросы — §9.
 - Эталон — модуль `wish` (`platform/domain/src/wish`, `backend/wish/src`); эталон поведения при переносе — релиз в worktree `../u7-school-v0.2.6` (только чтение).
 - Открытые вопросы к Нурболату (бриф, план, эскалация) — по `process/questions.md`.

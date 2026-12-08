@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getLesson"></a>
 # Урок
 
-Вид: UC (`useCase`) · id: `open-school/course/getLesson` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getLesson`
 
 Урок по идентификатору: неопубликованный виден автору и администратору модуля-владельца, остальным — отказ.
 
+Код: `platform/domain/src/course/lesson/uc/get-lesson.uc.ts`, `backend/course/src/lesson/uc/get-lesson.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Урок не найден](errors.md#lesson/LESSON_NOT_FOUND), [Модуль не найден](errors.md#module/MODULE_NOT_FOUND)
+- → Работает с агрегатом: [Урок](lesson.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user, guest
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -44,16 +40,3 @@
 | `estimatedMinutes` | integer | нет | Оценка длительности урока в минутах |
 | `stepIds` | string (uuid)[] | да | Шаги урока по порядку прохождения |
 | `mentorStepIds` | string (uuid)[] | да | Шаги урока для ментора по порядку прохождения |
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Урок не найден](../../errors.md#open-school/course/lesson/LESSON_NOT_FOUND)
-- [Модуль не найден](../../errors.md#open-school/course/module/MODULE_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Урок](lesson.md)

@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/user/getUser"></a>
 # Получить пользователя
 
-Вид: UC (`useCase`) · id: `open-school/user/getUser` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/user/getUser`
 
 Профиль пользователя по UUID; нет пользователя — USER_NOT_FOUND.
 
+Код: `platform/domain/src/user/user/uc/get-user.uc.ts`, `backend/user/src/user/uc/get-user.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
+- → Работает с агрегатом: [Пользователь](user.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: guest, user, system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -42,15 +38,3 @@
 | `roles` | "GUEST" \| "SUBSCRIBER" \| "MENTOR" \| "AUTHOR" \| "ADMIN"[] | да | Роли пользователя в порядке выдачи |
 | `nick` | string | нет | Ник в Telegram |
 | `timeZone` | string | нет | Часовая зона (имя IANA) |
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Пользователь не найден](../../errors.md#open-school/user/user/USER_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Пользователь](user.md)

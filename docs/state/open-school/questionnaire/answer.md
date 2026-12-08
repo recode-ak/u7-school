@@ -1,30 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/questionnaire/answer"></a>
 # Ответить на вопрос анкеты
 
-Вид: UC (`useCase`) · id: `open-school/questionnaire/answer` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/questionnaire/answer` · открыт человеку
 
 Записывает ответ на текущий вопрос, заменяя прежний ответ этого вопроса; ответы вопросов, выпавших из маршрута, снимаются. Вариант, требующий уточнения, включает шаг уточнения: на шаге ответ строкой — уточнение к выбору. В конце маршрута завершает анкету событием completed. Чужие ответы писать нельзя, администратору тоже.
 
+Код: `platform/domain/src/questionnaire/questionnaire/uc/answer.uc.ts`, `backend/questionnaire/src/questionnaire/uc/answer.uc.ts`
+
+## Связи
+
+- → Публикует: [Анкета завершена](events.md#questionnaire/completed)
+- → Отказывает ошибкой: [Ответ не подходит к вопросу](errors.md#questionnaire/QUESTIONNAIRE_INVALID_ANSWER), [Анкета не найдена](errors.md#questionnaire/QUESTIONNAIRE_NOT_FOUND), [Анкета уже завершена](errors.md#questionnaire/QUESTIONNAIRE_NOT_IN_PROGRESS), [Вопрос не текущий](errors.md#questionnaire/QUESTIONNAIRE_QUESTION_NOT_CURRENT)
+- → Работает с агрегатом: [Анкета](questionnaire.md)
+- ← Вызывает UC: [След. ▶️](../../openSchoolUi/questionnaire/questionnaire.md#next), [Выбрать ответ](../../openSchoolUi/questionnaire/questionnaire.md#pick), [✍️ Ответить](../../openSchoolUi/questionnaire/questionnaire.md#write)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "rule",
-  "name": "isRespondent",
-  "label": "Респондент анкеты",
-  "denyMessage": "Нет доступа к анкете"
-}
-```
+- `policy`: `isRespondent` — Респондент анкеты; отказ: «Нет доступа к анкете»
 
 ### `input`
 
@@ -37,30 +32,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Анкета завершена](../../events.md#open-school/questionnaire/questionnaire/completed)
-
-#### Отказывает ошибкой
-
-- [Ответ не подходит к вопросу](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_INVALID_ANSWER)
-- [Анкета не найдена](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_FOUND)
-- [Анкета уже завершена](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_IN_PROGRESS)
-- [Вопрос не текущий](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_QUESTION_NOT_CURRENT)
-
-#### Работает с агрегатом
-
-- [Анкета](questionnaire.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [След. ▶️](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/next)
-- [Выбрать ответ](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/pick)
-- [✍️ Ответить](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/write)

@@ -1,27 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/setNextPreference"></a>
 # Выбрать, что дальше
 
-Вид: UC (`useCase`) · id: `open-school/stream/setNextPreference` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/setNextPreference` · открыт человеку
 
 Записывает пожелание выпускника о следующем шаге обучения: учиться дальше, повторить модуль или пока не решать.
 
+Код: `platform/domain/src/stream/student/uc/set-next-preference.uc.ts`, `backend/stream/src/student/uc/set-next-preference.uc.ts`
+
+## Связи
+
+- → Публикует: [Студент выбрал, что дальше](events.md#student/nextPreferenceChosen)
+- → Отказывает ошибкой: [«Дальше» доступно только при итоге «Пройден».](errors.md#student/STUDENT_NEXT_NOT_ALLOWED), [Выбор «что дальше» — только после завершения потока](errors.md#student/STUDENT_NOT_COMPLETED), [Студент не найден](errors.md#student/STUDENT_NOT_FOUND)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Вызывает UC: [🤔 Пока не решил](../../openSchoolUi/streams/streamNext.md#undecided), [🎯 Хочу учиться дальше](../../openSchoolUi/streams/streamNext.md#wantsNext), [🔁 Хочу повторить](../../openSchoolUi/streams/streamNext.md#wantsRepeat)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,29 +33,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `changed` | boolean | да | Выбор что-то изменил |
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Студент выбрал, что дальше](../../events.md#open-school/stream/student/nextPreferenceChosen)
-
-#### Отказывает ошибкой
-
-- [«Дальше» доступно только при итоге «Пройден».](../../errors.md#open-school/stream/student/STUDENT_NEXT_NOT_ALLOWED)
-- [Выбор «что дальше» — только после завершения потока](../../errors.md#open-school/stream/student/STUDENT_NOT_COMPLETED)
-- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [🤔 Пока не решил](../../openSchoolUi/streams/streamNext.md#openSchoolUi/streams/streamNext/undecided)
-- [🎯 Хочу учиться дальше](../../openSchoolUi/streams/streamNext.md#openSchoolUi/streams/streamNext/wantsNext)
-- [🔁 Хочу повторить](../../openSchoolUi/streams/streamNext.md#openSchoolUi/streams/streamNext/wantsRepeat)

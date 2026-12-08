@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/user/getTelegramAddresses"></a>
 # Адреса Telegram пользователей
 
-Вид: UC (`useCase`) · id: `open-school/user/getTelegramAddresses` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/user/getTelegramAddresses`
 
 У каких из переданных пользователей известен telegramId, и каков он, — для других модулей.
 
+Код: `platform/domain/src/user/user/uc/get-telegram-addresses.uc.ts`, `backend/user/src/user/uc/get-telegram-addresses.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Пользователь](user.md)
+- ← Вызывает UC: [Пригласить желающих при открытии набора](../wish/index.md#inviteWishers)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -33,20 +29,4 @@
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| `addresses` | object[] | да | Адреса пользователей, у которых есть telegramId |
-| `addresses[].userId` | string (uuid) | да | Идентификатор пользователя |
-| `addresses[].telegramId` | integer | да | telegramId пользователя |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Пользователь](user.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Пригласить желающих при открытии набора](../wish/index.md#open-school/wish/inviteWishers)
+| `addresses` | object[] (поля — в Def) | да | Адреса пользователей, у которых есть telegramId |

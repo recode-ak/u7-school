@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/peer-review/getMyReview"></a>
 # Мой отзыв адресату
 
-Вид: UC (`useCase`) · id: `open-school/peer-review/getMyReview` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/peer-review/getMyReview` · открыт человеку
 
 Текст моего отзыва адресату в кампании, если он уже написан.
 
+Код: `platform/domain/src/peer-review/review/uc/get-my-review.uc.ts`, `backend/peer-review/src/review/uc/get-my-review.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Отзыв](review.md)
+- ← Читает UC: [Отзыв](../../openSchoolUi/peer-review/reviewInput.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -36,17 +32,3 @@
 |---|---|---|---|
 | `found` | boolean | да | отзыв найден |
 | `text` | string | нет | Текст отзыва |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Отзыв](review.md)
-
-### Входящие
-
-#### Читает UC
-
-- [Отзыв](../../openSchoolUi/peer-review/reviewInput.md)

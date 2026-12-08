@@ -1,27 +1,24 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/stream/getStudentInactivity"></a>
 # Дни без активности студента
 
-Вид: UC (`useCase`) · id: `open-school/stream/getStudentInactivity` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/stream/getStudentInactivity` · открыт человеку
 
 Запись студента и число полных дней без активности. Метрика студента публична (решение Нурболата 2026-11-28).
 
+Код: `platform/domain/src/stream/student/uc/get-student-inactivity.uc.ts`, `backend/stream/src/student/uc/get-student-inactivity.uc.ts`
+
+## Связи
+
+- → Отказывает ошибкой: [Студент не найден](errors.md#student/STUDENT_NOT_FOUND)
+- → Работает с агрегатом: [Студент](student.md)
+- ← Читает UC: [🛑 Кандидат на снятие](../../openSchoolUi/streams/removeCandidate.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -38,21 +35,3 @@
 | `userId` | string (uuid) | да | Идентификатор пользователя |
 | `inProgress` | boolean | да | студент учится сейчас |
 | `inactiveDays` | integer | да | полных дней без активности |
-
-## Связи
-
-### Исходящие
-
-#### Отказывает ошибкой
-
-- [Студент не найден](../../errors.md#open-school/stream/student/STUDENT_NOT_FOUND)
-
-#### Работает с агрегатом
-
-- [Студент](student.md)
-
-### Входящие
-
-#### Читает UC
-
-- [🛑 Кандидат на снятие](../../openSchoolUi/streams/removeCandidate.md)

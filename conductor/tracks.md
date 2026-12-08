@@ -15,12 +15,7 @@
 
 ---
 
-- [?] **Кандидат: состояние из графа — для агента-разработчика: пути к коду у узлов, сжатие страниц, каталоги событий и ошибок на модуль (`dmg-core`, `dmg-ui`) — п. 18 очереди**
-*Заготовка: [roadmap/state-for-agents.md](../roadmap/state-for-agents.md)*
-
----
-
-- [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди**
+- [?] **Кандидат: запросы к графу — `ls`, `show`, `impact`, `who-calls` в CLI `dmg-core` (D-81, этап 4) — п. 19 очереди, после трека `state-for-agents`**
 *Заготовка: [roadmap/graph-queries.md](../roadmap/graph-queries.md)*
 
 ---
@@ -57,3 +52,4 @@
 
 - [?] **Кандидат: логика экрана — текст, граф, проверка (правило выбора состояния вместо `ui-spec.md`; пакет `dmg-ui`, проход по модулям)**
 *Заготовка: [roadmap/ui-screen-logic.md](../roadmap/ui-screen-logic.md)*
+

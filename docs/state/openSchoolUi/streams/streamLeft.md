@@ -1,47 +1,17 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/streams/streamLeft"></a>
 # 🚪 Вы покинули учёбу
 
-Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamLeft` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/streams/streamLeft`
 
 Прощание после ухода из потока: прогресс сохранён, дальше — карточка потока или главное меню.
 
-## Свойства
-
-- `hint`: Уход из потока подтверждён
-- `locals`: []
-- `examples`: left
-
-### `params`
-
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `streamId` | string (uuid) | да | Идентификатор потока |
-
-### `exits`
-
-```json
-[
-  {
-    "name": "mainMenu",
-    "label": "В главное меню",
-    "description": "Открываю главное меню."
-  }
-]
-```
+Код: `platform/ui/src/streams/view-stream/stream-left.screen.ts`, `frontend/streams/logic/src/view-stream/stream-left.scode.ts`, `frontend/streams/chat/src/view-stream/stream-left.view.ts`
 
 ## Связи
 
-### Входящие
-
-#### Включает
-
-- [Поток](viewStream.md)
-
-#### Ведёт на экран
-
-- [🚪 Покинуть учёбу](streamCard.md#openSchoolUi/streams/streamCard/drop)
+- ← Включает: [Поток](viewStream.md)
+- ← Ведёт на экран: [🚪 Покинуть учёбу](streamCard.md#drop)
 
 ## Состав
 
@@ -53,5 +23,22 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/streams/streamLeft/mainMenu"></a>↩️ Главное меню `mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню и выбрать другой раздел |  |
-| <a id="openSchoolUi/streams/streamLeft/toStream"></a>К потоку `toStream` | Возврат в карточку потока — для входа по ссылке, когда пути назад нет. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |
+| <a id="mainMenu"></a>↩️ Главное меню `openSchoolUi/streams/streamLeft/mainMenu` | Возврат в главное меню. | hint: Вернуться в главное меню и выбрать другой раздел |  |
+| <a id="toStream"></a>К потоку `openSchoolUi/streams/streamLeft/toStream` | Возврат в карточку потока — для входа по ссылке, когда пути назад нет. | hint: Вернуться к карточке потока | → Ведёт на экран: [Карточка потока](streamCard.md) |
+
+## Свойства
+
+- `hint`: Уход из потока подтверждён
+- `examples`: left
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `streamId` | string (uuid) | да | Идентификатор потока |
+
+### `exits`
+
+```json
+[{"name":"mainMenu","label":"В главное меню","description":"Открываю главное меню."}]
+```

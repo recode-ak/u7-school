@@ -1,30 +1,22 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/school/schoolCommunity"></a>
 # Сообщество школы
 
-Вид: Экран (`screen`) · id: `openSchoolUi/school/schoolCommunity` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/school/schoolCommunity`
 
 Что даёт сообщество школы и ссылка на группу.
 
+Код: `platform/ui/src/school/explore-school/school-community.screen.ts`, `frontend/school/logic/src/explore-school/school-community.scode.ts`, `frontend/school/chat/src/explore-school/school-community.view.ts`
+
+## Связи
+
+- ← Включает: [Знакомство со школой](exploreSchool.md)
+- ← Ведёт на экран: [👥 Сообщество](schoolHub.md#community)
+
 ## Свойства
 
-- `locals`: []
-- `exits`: []
 - `examples`: full
 
 ### `params`
 
 _Полей нет._
-
-## Связи
-
-### Входящие
-
-#### Включает
-
-- [Знакомство со школой](exploreSchool.md)
-
-#### Ведёт на экран
-
-- [👥 Сообщество](schoolHub.md#openSchoolUi/school/schoolHub/community)

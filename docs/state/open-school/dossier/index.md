@@ -1,14 +1,11 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/dossier"></a>
 # Досье
 
-Вид: Модуль (`module`) · id: `open-school/dossier` · поставщик: `dmg-core`
+Карта графа: что есть и кто с кем связан. Логики внутри узлов (ветвления, порядок проверок), значений (сроки, лимиты), текстов интерфейса, вызовов вне графа (скрипты) и тестов здесь нет — они в коде, путь — строка «Код:».
 
-Def: `platform/domain/src/dossier/dossier.module.ts`
+Вид: Модуль (`module`) · id: `open-school/dossier`
 
 Агрегация фактов об учёбе студента (peer-review, sessions, stream) в досье; предъявление — модуль passport. Пока — только схемы навыков (категории, баллы); агрегатов, UC, ER и Job нет.
 
-## Свойства
-
-- `external`: false
+Код: `platform/domain/src/dossier/dossier.module.ts`, `backend/dossier/src/dossier.module.ts`

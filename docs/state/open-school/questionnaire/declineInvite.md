@@ -1,46 +1,25 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/questionnaire/declineInvite"></a>
 # Отказаться от приглашения на анкету
 
-Вид: UC (`useCase`) · id: `open-school/questionnaire/declineInvite` · поставщик: `dmg-core` · открыт человеку
+Вид: UC (`useCase`) · id: `open-school/questionnaire/declineInvite` · открыт человеку
 
 Прерывает приглашённую анкету с причиной by_user и публикует abandoned с reason declined.
 
+Код: `platform/domain/src/questionnaire/questionnaire/uc/decline-invite.uc.ts`, `backend/questionnaire/src/questionnaire/uc/decline-invite.uc.ts`
+
+## Связи
+
+- → Публикует: [Анкета прервана](events.md#questionnaire/abandoned)
+- → Отказывает ошибкой: [Анкета не найдена](errors.md#questionnaire/QUESTIONNAIRE_NOT_FOUND), [Анкета не в статусе invited, невозможно запустить или отказаться](errors.md#questionnaire/QUESTIONNAIRE_NOT_INVITED)
+- → Работает с агрегатом: [Анкета](questionnaire.md)
+- ← Вызывает UC: [⏭️ Пропустить](../../openSchoolUi/questionnaire/questionnaire.md#decline)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: command
 - `callers`: user
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "anyOf",
-  "name": "canAccess",
-  "label": "Респондент или администратор",
-  "denyMessage": "Нет доступа к анкете",
-  "rules": [
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isRespondent",
-      "label": "Респондент анкеты",
-      "denyMessage": "Нет доступа к анкете"
-    },
-    {
-      "dmg": "rule",
-      "op": "rule",
-      "name": "isAdmin",
-      "label": "Администратор",
-      "denyMessage": "Недостаточно прав"
-    }
-  ]
-}
-```
+- `policy`: `canAccess` — Респондент или администратор: `isRespondent` — Респондент анкеты или `isAdmin` — Администратор; отказ: «Нет доступа к анкете»
 
 ### `input`
 
@@ -51,26 +30,3 @@
 ### `output`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Публикует
-
-- [Анкета прервана](../../events.md#open-school/questionnaire/questionnaire/abandoned)
-
-#### Отказывает ошибкой
-
-- [Анкета не найдена](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_FOUND)
-- [Анкета не в статусе invited, невозможно запустить или отказаться](../../errors.md#open-school/questionnaire/questionnaire/QUESTIONNAIRE_NOT_INVITED)
-
-#### Работает с агрегатом
-
-- [Анкета](questionnaire.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [⏭️ Пропустить](../../openSchoolUi/questionnaire/questionnaire.md#openSchoolUi/questionnaire/questionnaire/decline)

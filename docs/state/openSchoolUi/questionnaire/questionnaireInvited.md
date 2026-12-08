@@ -1,50 +1,27 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/questionnaire/questionnaireInvited"></a>
 # Приглашение на анкету
 
-Вид: Уведомление (`notification`) · id: `openSchoolUi/questionnaire/questionnaireInvited` · поставщик: `dmg-ui`
+Вид: Уведомление (`notification`) · id: `openSchoolUi/questionnaire/questionnaireInvited`
 
 Респонденту пришло приглашение пройти короткую анкету: принять или пропустить.
 
-## Кому и когда
-- Событие: [Респондент приглашён пройти анкету](../../events.md#open-school/questionnaire/questionnaire/invited)
-- Получатели: из payload события, поля `respondentId`
-- Экран: [Анкета](questionnaire.md)
+Код: `platform/ui/src/questionnaire/fill-questionnaire/questionnaire-invited.notification.ts`, `frontend/questionnaire/logic/src/fill-questionnaire/questionnaire-invited.ncode.ts`, `frontend/questionnaire/chat/src/fill-questionnaire/questionnaire-invited.view.ts`
+
+## Получатели
+
+из payload события, поля `respondentId`
+
+## Связи
+
+- → Ведёт на экран: [Анкета](questionnaire.md)
+- → Уведомляется событием: [Респондент приглашён пройти анкету](../../open-school/questionnaire/events.md#questionnaire/invited)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства
 
 - `examples`: sample
 
-### `recipients`
-
-```json
-{
-  "from": "payload",
-  "fields": [
-    "respondentId"
-  ]
-}
-```
-
 ### `data`
 
 _Полей нет._
-
-## Связи
-
-### Исходящие
-
-#### Ведёт на экран
-
-- [Анкета](questionnaire.md)
-
-#### Уведомляется событием
-
-- [Респондент приглашён пройти анкету](../../events.md#open-school/questionnaire/questionnaire/invited)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)

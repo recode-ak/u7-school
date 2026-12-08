@@ -1,34 +1,17 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/peer-review/reviewGuide"></a>
 # Как писать отзыв
 
-Вид: Экран (`screen`) · id: `openSchoolUi/peer-review/reviewGuide` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/peer-review/reviewGuide`
 
 Справка по отзыву: что и как писать. Действий нет.
 
-## Свойства
-
-- `hint`: Короткие принципы честного и полезного отзыва
-- `locals`: []
-- `exits`: []
-- `examples`: default
-
-### `params`
-
-_Полей нет._
+Код: `platform/ui/src/peer-review/write-reviews/review-guide.screen.ts`, `frontend/peer-review/logic/src/write-reviews/review-guide.scode.ts`, `frontend/peer-review/chat/src/write-reviews/review-guide.view.ts`
 
 ## Связи
 
-### Входящие
-
-#### Включает
-
-- [Отзывы](writeReviews.md)
-
-#### Ведёт на экран
-
-- [❔ Как писать отзыв](reviewInput.md#openSchoolUi/peer-review/reviewInput/guide)
+- ← Включает: [Отзывы](writeReviews.md)
+- ← Ведёт на экран: [❔ Как писать отзыв](reviewInput.md#guide)
 
 ## Состав
 
@@ -40,4 +23,13 @@ _Полей нет._
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/peer-review/reviewGuide/hub"></a>↩️ Мои отзывы `hub` | Хаб отзывов с первой страницы: выход из тупика, когда пути «Назад» нет. | hint: К списку окон отзывов | → Ведёт на экран: [💬 Мои отзывы](reviewHub.md) |
+| <a id="hub"></a>↩️ Мои отзывы `openSchoolUi/peer-review/reviewGuide/hub` | Хаб отзывов с первой страницы: выход из тупика, когда пути «Назад» нет. | hint: К списку окон отзывов | → Ведёт на экран: [💬 Мои отзывы](reviewHub.md) |
+
+## Свойства
+
+- `hint`: Короткие принципы честного и полезного отзыва
+- `examples`: default
+
+### `params`
+
+_Полей нет._

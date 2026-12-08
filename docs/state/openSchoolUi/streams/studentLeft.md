@@ -1,37 +1,28 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/streams/studentLeft"></a>
 # Студент покинул учёбу
 
-Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/studentLeft` · поставщик: `dmg-ui`
+Вид: Уведомление (`notification`) · id: `openSchoolUi/streams/studentLeft`
 
 Ментору потока сообщают, что студент покинул учёбу по собственному желанию.
 
-## Кому и когда
-- Событие: [Студент снят с учёбы](../../events.md#open-school/stream/student/abandoned)
-- Получатели: выход UC [Кого известить об уходе студента](../../open-school/stream/listAbandonmentRecipients.md) (ребро `recipients`), вход: `cause` ← payload `cause`, `streamId` ← payload `streamId`, `userId` ← payload `userId`, `who` ← payload `who`; поля выхода `mentorId`
-- Экран: [Карточка потока](streamCard.md)
+Код: `platform/ui/src/streams/manage-stream/student-left.notification.ts`, `frontend/streams/logic/src/manage-stream/student-left.ncode.ts`, `frontend/streams/chat/src/manage-stream/student-left.view.ts`
+
+## Получатели
+
+выход UC [Кого известить об уходе студента](../../open-school/stream/listAbandonmentRecipients.md) (ребро `recipients`), вход: `cause` ← payload `cause`, `streamId` ← payload `streamId`, `userId` ← payload `userId`, `who` ← payload `who`; поля выхода `mentorId`
+
+## Связи
+
+- → Ведёт на экран: [Карточка потока](streamCard.md)
+- → Уведомляется событием: [Студент снят с учёбы](../../open-school/stream/events.md#student/abandoned)
+- → Читает UC: [Поток](../../open-school/stream/getStream.md), [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
+- → Получатели из UC: [Кого известить об уходе студента](../../open-school/stream/listAbandonmentRecipients.md)
+- ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства
 
 - `examples`: left, noName
-
-### `recipients`
-
-```json
-{
-  "from": "query",
-  "input": {
-    "streamId": "streamId",
-    "userId": "userId",
-    "who": "who",
-    "cause": "cause"
-  },
-  "fields": [
-    "mentorId"
-  ]
-}
-```
 
 ### `data`
 
@@ -39,30 +30,3 @@
 |---|---|---|---|
 | `studentName` | string | нет | Имя студента; профиль не найден — поля нет |
 | `streamTitle` | string | да | Название потока |
-
-## Связи
-
-### Исходящие
-
-#### Ведёт на экран
-
-- [Карточка потока](streamCard.md)
-
-#### Уведомляется событием
-
-- [Студент снят с учёбы](../../events.md#open-school/stream/student/abandoned)
-
-#### Читает UC
-
-- [Поток](../../open-school/stream/getStream.md)
-- [Пользователи по списку UUID](../../open-school/user/getUsersByIds.md)
-
-#### Получатели из UC
-
-- [Кого известить об уходе студента](../../open-school/stream/listAbandonmentRecipients.md)
-
-### Входящие
-
-#### Включает
-
-- [Бот платформы](../../index.md#openSchoolBot)

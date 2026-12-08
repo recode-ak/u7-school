@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getCourseEnrollment"></a>
 # Запись на курс
 
-Вид: UC (`useCase`) · id: `open-school/course/getCourseEnrollment` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getCourseEnrollment`
 
 Доступен ли курс для записи и с какого модуля она начинается — для других модулей.
 
+Код: `platform/domain/src/course/course/uc/get-course-enrollment.uc.ts`, `backend/course/src/course/uc/get-course-enrollment.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+- ← Вызывает UC: [Выразить желание пройти курс](../wish/createCourseWish.md)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -31,54 +27,15 @@
 
 ### `output`
 
-```json
-{
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "enrollable": {
-          "const": true,
-          "description": "Курс доступен для записи"
-        },
-        "startModuleId": {
-          "type": "string",
-          "format": "uuid",
-          "description": "Идентификатор стартового модуля: первого в линейном порядке фаз курса"
-        }
-      },
-      "required": [
-        "enrollable",
-        "startModuleId"
-      ]
-    },
-    {
-      "type": "object",
-      "properties": {
-        "enrollable": {
-          "const": false,
-          "description": "Курс недоступен для записи: не найден, не опубликован, в архиве или без модулей"
-        }
-      },
-      "required": [
-        "enrollable"
-      ]
-    }
-  ],
-  "$schema": "http://json-schema.org/draft-07/schema#"
-}
-```
+Вариант 1:
 
-## Связи
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `enrollable` | true | да | Курс доступен для записи |
+| `startModuleId` | string (uuid) | да | Идентификатор стартового модуля: первого в линейном порядке фаз курса |
 
-### Исходящие
+Вариант 2:
 
-#### Работает с агрегатом
-
-- [Курс](course.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Выразить желание пройти курс](../wish/createCourseWish.md)
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `enrollable` | false | да | Курс недоступен для записи: не найден, не опубликован, в архиве или без модулей |

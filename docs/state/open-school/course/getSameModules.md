@@ -1,27 +1,23 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/course/getSameModules"></a>
 # Тот же модуль
 
-Вид: UC (`useCase`) · id: `open-school/course/getSameModules` · поставщик: `dmg-core`
+Вид: UC (`useCase`) · id: `open-school/course/getSameModules`
 
 Какие из переданных модулей исторически тот же модуль, что указанный, — для других модулей.
 
+Код: `platform/domain/src/course/course/uc/get-same-modules.uc.ts`, `backend/course/src/course/uc/get-same-modules.uc.ts`
+
+## Связи
+
+- → Работает с агрегатом: [Курс](course.md)
+- ← Вызывает UC: [Отметить желание реализованным](../wish/index.md#fulfillWish), [Пригласить желающих при открытии набора](../wish/index.md#inviteWishers)
+
 ## Свойства
 
-- `exposed`: false
 - `type`: query
 - `callers`: system
-- `personal`: false
-
-### `policy`
-
-```json
-{
-  "dmg": "rule",
-  "op": "allowAll"
-}
-```
+- `policy`: без ограничений
 
 ### `input`
 
@@ -35,18 +31,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `moduleIds` | string (uuid)[] | да | Те из модулей-кандидатов, что исторически тот же модуль |
-
-## Связи
-
-### Исходящие
-
-#### Работает с агрегатом
-
-- [Курс](course.md)
-
-### Входящие
-
-#### Вызывает UC
-
-- [Отметить желание реализованным](../wish/index.md#open-school/wish/fulfillWish)
-- [Пригласить желающих при открытии набора](../wish/index.md#open-school/wish/inviteWishers)

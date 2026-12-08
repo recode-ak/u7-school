@@ -1,26 +1,18 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="open-school/peer-review"></a>
 # Взаимные проверки
 
-Вид: Модуль (`module`) · id: `open-school/peer-review` · поставщик: `dmg-core`
+Карта графа: что есть и кто с кем связан. Логики внутри узлов (ветвления, порядок проверок), значений (сроки, лимиты), текстов интерфейса, вызовов вне графа (скрипты) и тестов здесь нет — они в коде, путь — строка «Код:».
 
-Def: `platform/domain/src/peer-review/peer-review.module.ts`
+Вид: Модуль (`module`) · id: `open-school/peer-review`
 
 Кампании и рецензии взаимных проверок студентов.
 
-## Свойства
-
-- `external`: false
+Код: `platform/domain/src/peer-review/peer-review.module.ts`, `backend/peer-review/src/peer-review.module.ts`
 
 ## Связи
 
-### Исходящие
-
-#### Зависит от
-
-- [Потоки](../stream/index.md)
-- [Пользователи](../user/index.md)
+- → Зависит от: [Потоки](../stream/index.md), [Пользователи](../user/index.md)
 
 ## Состав
 
@@ -30,8 +22,8 @@ Def: `platform/domain/src/peer-review/peer-review.module.ts`
 | UC | 8 |
 | Реакция на событие | 1 |
 | Доменное правило | 2 |
-| [Событие](../../events.md#open-school/peer-review) | 2 |
-| [Ошибка](../../errors.md#open-school/peer-review) | 5 |
+| [Событие](events.md) | 2 |
+| [Ошибка](errors.md) | 5 |
 
 ## Агрегат
 
@@ -44,17 +36,17 @@ Def: `platform/domain/src/peer-review/peer-review.module.ts`
 
 | Узел | Описание | Свойства |
 |---|---|---|
-| [Написать отзыв](createReview.md) `createReview` | Записывает отзыв автора окна об адресате; повтор той же пары перезаписывает текст. | exposed: false; type: command; callers: user; personal: false |
-| [Адресаты отзывов в кампании](getCampaignRecipients.md) `getCampaignRecipients` | Адресаты отзывов автора в окне кампании с отметкой «мой отзыв уже есть», роль автора, ментор, исход субъекта и остаток окна. | exposed: false; type: query; callers: user; personal: false |
-| [Мои кампании отзывов](getMyCampaigns.md) `getMyCampaigns` | Живые кампании отзывов, где пользователь — субъект окна или ментор потока: роль, остаток окна и прогресс отзывов. | exposed: false; type: query; callers: user; personal: false |
-| [Мой отзыв адресату](getMyReview.md) `getMyReview` | Текст моего отзыва адресату в кампании, если он уже написан. | exposed: false; type: query; callers: user; personal: false |
-| [Поводы отзывов](getReviewOccasions.md) `getReviewOccasions` | Кампании отзывов по id: контекст, субъект, исход, ментор и момент итога — повод в карточке отзыва. | exposed: false; type: query; callers: user; personal: false |
-| [Отзывы мне](listMyReviews.md) `listMyReviews` | Плоский список отзывов, адресованных пользователю. | exposed: false; type: query; callers: user; personal: false |
-| [Факты отзывов скоупа](listScopeFacts.md) `listScopeFacts` | Есть ли в скоупе отзывы и сколько их. | exposed: false; type: query; callers: user; personal: false |
-| [Отзывы скоупов](listScopeReviews.md) `listScopeReviews` | Отзывы списка скоупов по адресатам: группы в порядке первого появления, внутри — по времени создания. | exposed: false; type: query; callers: user; personal: false |
+| [Написать отзыв](createReview.md) `createReview` | Записывает отзыв автора окна об адресате; повтор той же пары перезаписывает текст. | type: command; callers: user |
+| [Адресаты отзывов в кампании](getCampaignRecipients.md) `getCampaignRecipients` | Адресаты отзывов автора в окне кампании с отметкой «мой отзыв уже есть», роль автора, ментор, исход субъекта и остаток окна. | type: query; callers: user |
+| [Мои кампании отзывов](getMyCampaigns.md) `getMyCampaigns` | Живые кампании отзывов, где пользователь — субъект окна или ментор потока: роль, остаток окна и прогресс отзывов. | type: query; callers: user |
+| [Мой отзыв адресату](getMyReview.md) `getMyReview` | Текст моего отзыва адресату в кампании, если он уже написан. | type: query; callers: user |
+| [Поводы отзывов](getReviewOccasions.md) `getReviewOccasions` | Кампании отзывов по id: контекст, субъект, исход, ментор и момент итога — повод в карточке отзыва. | type: query; callers: user |
+| [Отзывы мне](listMyReviews.md) `listMyReviews` | Плоский список отзывов, адресованных пользователю. | type: query; callers: user |
+| [Факты отзывов скоупа](listScopeFacts.md) `listScopeFacts` | Есть ли в скоупе отзывы и сколько их. | type: query; callers: user |
+| [Отзывы скоупов](listScopeReviews.md) `listScopeReviews` | Отзывы списка скоупов по адресатам: группы в порядке первого появления, внутри — по времени создания. | type: query; callers: user |
 
 ## Реакция на событие
 
-| Узел | Описание | Свойства | Связи |
-|---|---|---|---|
-| <a id="open-school/peer-review/createStudentCampaign"></a>Создать кампанию по судьбе студента `createStudentCampaign` | Когда студент завершил модуль потока или ушёл с него, открывается окно отзывов о его судьбе для него самого и ментора; повтор для той же пары (поток, студент) кампанию не создаёт. |  | → Вызывает UC: [Состав потока](../stream/getStreamMembers.md)<br>→ Публикует: [Кампания отзывов создана](../../events.md#open-school/peer-review/review-campaign/created)<br>→ Подписана на: [Студент снят с учёбы](../../events.md#open-school/stream/student/abandoned), [Студент завершил модуль потока](../../events.md#open-school/stream/student/completed)<br>→ Работает с агрегатом: [Кампания отзывов](review-campaign.md) |
+| Узел | Описание | Свойства | Связи | Код |
+|---|---|---|---|---|
+| <a id="createStudentCampaign"></a>Создать кампанию по судьбе студента `open-school/peer-review/createStudentCampaign` | Когда студент завершил модуль потока или ушёл с него, открывается окно отзывов о его судьбе для него самого и ментора; повтор для той же пары (поток, студент) кампанию не создаёт. |  | → Вызывает UC: [Состав потока](../stream/getStreamMembers.md)<br>→ Публикует: [Кампания отзывов создана](events.md#review-campaign/created)<br>→ Подписана на: [Студент снят с учёбы](../stream/events.md#student/abandoned), [Студент завершил модуль потока](../stream/events.md#student/completed)<br>→ Работает с агрегатом: [Кампания отзывов](review-campaign.md) | `platform/domain/src/peer-review/review-campaign/er/create-student-campaign.er.ts`, `backend/peer-review/src/review-campaign/er/create-student-campaign.er.ts` |

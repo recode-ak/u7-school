@@ -1,16 +1,38 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/home/homeMenu"></a>
 # Главное меню
 
-Вид: Экран (`screen`) · id: `openSchoolUi/home/homeMenu` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/home/homeMenu`
 
 Приветствие и разделы школы: «Школа» и «Курсы» видны всем, «Моя учёба» — студенту, «Менторинг» — ментору школы и админу; «Помощь» показывает или скрывает, как со мной работать: кнопки, ввод, команды, уведомления.
+
+Код: `platform/ui/src/home/open-menu/home-menu.screen.ts`, `frontend/home/logic/src/open-menu/home-menu.scode.ts`, `frontend/home/chat/src/open-menu/home-menu.view.ts`
+
+## Связи
+
+- → Читает UC: [Мои записи](../../open-school/stream/listOwnStudents.md)
+- ← Открывает экран: [Главное меню](../../index.md#openSchoolBot/enter-start)
+- ← Вход: [Бот платформы](../../index.md#openSchoolBot)
+- ← Включает: [Главное меню](openMenu.md)
+
+## Состав
+
+| Вид | Узлов |
+|---|---|
+| Действие экрана | 4 |
+
+## Действие экрана
+
+| Узел | Описание | Свойства | Связи |
+|---|---|---|---|
+| <a id="courses"></a>📖 Курсы `openSchoolUi/home/homeMenu/courses` | Каталог курсов школы. |  | → Ведёт на экран: [Карточка курса](../courses/courseCard.md) |
+| <a id="mentoring"></a>🛠️ Менторинг `openSchoolUi/home/homeMenu/mentoring` | Потоки ментора; кнопка видна ментору школы и админу. |  | → Ведёт на экран: [📋 Мои потоки](../mentoring/mentorStreams.md) |
+| <a id="school"></a>🏫 Школа `openSchoolUi/home/homeMenu/school` | Визитная карточка школы: кто мы, где учим, отзывы. |  | → Ведёт на экран: [Школа](../school/schoolHub.md) |
+| <a id="study"></a>🎓 Моя учёба `openSchoolUi/home/homeMenu/study` | Учёба студента; кнопка видна, когда есть записи студента. |  | → Ведёт на экран: [🎓 Моя учёба](../learning/studyHub.md) |
 
 ## Свойства
 
 - `hint`: Выбери раздел
-- `exits`: []
 - `examples`: guest, student, helpOpen, anonymous
 
 ### `params`
@@ -26,49 +48,5 @@ _Полей нет._
 ### `locals`
 
 ```json
-[
-  {
-    "name": "help",
-    "label": "❓ Помощь",
-    "description": "Показывает или скрывает под приветствием, как со мной работать: кнопки, ввод, команды, уведомления.",
-    "hint": "Подсказки: кнопки, ввод, команды, уведомления — показать и скрыть"
-  }
-]
+[{"name":"help","label":"❓ Помощь","description":"Показывает или скрывает под приветствием, как со мной работать: кнопки, ввод, команды, уведомления.","hint":"Подсказки: кнопки, ввод, команды, уведомления — показать и скрыть"}]
 ```
-
-## Связи
-
-### Исходящие
-
-#### Читает UC
-
-- [Мои записи](../../open-school/stream/listOwnStudents.md)
-
-### Входящие
-
-#### Открывает экран
-
-- [Главное меню](../../index.md#openSchoolBot/enter-start)
-
-#### Вход
-
-- [Бот платформы](../../index.md#openSchoolBot)
-
-#### Включает
-
-- [Главное меню](openMenu.md)
-
-## Состав
-
-| Вид | Узлов |
-|---|---|
-| Действие экрана | 4 |
-
-## Действие экрана
-
-| Узел | Описание | Свойства | Связи |
-|---|---|---|---|
-| <a id="openSchoolUi/home/homeMenu/courses"></a>📖 Курсы `courses` | Каталог курсов школы. |  | → Ведёт на экран: [Карточка курса](../courses/courseCard.md) |
-| <a id="openSchoolUi/home/homeMenu/mentoring"></a>🛠️ Менторинг `mentoring` | Потоки ментора; кнопка видна ментору школы и админу. |  | → Ведёт на экран: [📋 Мои потоки](../mentoring/mentorStreams.md) |
-| <a id="openSchoolUi/home/homeMenu/school"></a>🏫 Школа `school` | Визитная карточка школы: кто мы, где учим, отзывы. |  | → Ведёт на экран: [Школа](../school/schoolHub.md) |
-| <a id="openSchoolUi/home/homeMenu/study"></a>🎓 Моя учёба `study` | Учёба студента; кнопка видна, когда есть записи студента. |  | → Ведёт на экран: [🎓 Моя учёба](../learning/studyHub.md) |

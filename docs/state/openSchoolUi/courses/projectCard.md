@@ -1,49 +1,18 @@
-<!-- Сгенерировано командой dmg-core docs gen из графа приложения — не править. -->
+<!-- dmg-core docs gen — не править -->
 
-<a id="openSchoolUi/courses/projectCard"></a>
 # Карточка проекта
 
-Вид: Экран (`screen`) · id: `openSchoolUi/courses/projectCard` · поставщик: `dmg-ui`
+Вид: Экран (`screen`) · id: `openSchoolUi/courses/projectCard`
 
 Проект модуля: уроки проекта, позиция проекта в модуле и листание проектов.
 
-## Свойства
-
-- `hint`: Проект модуля: уроки проекта по порядку
-- `locals`: []
-- `exits`: []
-- `examples`: project, missing
-
-### `params`
-
-| Поле | Тип | Обязательное | Описание |
-|---|---|---|---|
-| `courseId` | string (uuid) | да | Курс |
-| `moduleId` | string (uuid) | да | Модуль |
-| `projectId` | string (uuid) | да | Проект |
+Код: `platform/ui/src/courses/browse-courses/project-card.screen.ts`, `frontend/courses/logic/src/browse-courses/project-card.scode.ts`, `frontend/courses/chat/src/browse-courses/project-card.view.ts`
 
 ## Связи
 
-### Исходящие
-
-#### Читает UC
-
-- [Курс](../../open-school/course/getCourse.md)
-- [Модуль](../../open-school/course/getModule.md)
-- [Снимок контента модуля](../../open-school/course/getModuleSnapshot.md)
-- [Шаги уроков](../../open-school/course/getStepsByLessons.md)
-
-### Входящие
-
-#### Включает
-
-- [Каталог курсов](browseCourses.md)
-
-#### Ведёт на экран
-
-- [Открыть проект](moduleCard.md#openSchoolUi/courses/moduleCard/openProject)
-- [След. проект ▶️](projectCard.md#openSchoolUi/courses/projectCard/next)
-- [◀️ Пред. проект](projectCard.md#openSchoolUi/courses/projectCard/prev)
+- → Читает UC: [Курс](../../open-school/course/getCourse.md), [Модуль](../../open-school/course/getModule.md), [Снимок контента модуля](../../open-school/course/getModuleSnapshot.md), [Шаги уроков](../../open-school/course/getStepsByLessons.md)
+- ← Включает: [Каталог курсов](browseCourses.md)
+- ← Ведёт на экран: [Открыть проект](moduleCard.md#openProject), [След. проект ▶️](projectCard.md#next), [◀️ Пред. проект](projectCard.md#prev)
 
 ## Состав
 
@@ -55,6 +24,19 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="openSchoolUi/courses/projectCard/next"></a>След. проект ▶️ `next` | Следующий проект модуля. | hint: Соседний проект модуля — экран остаётся тем же | → Ведёт на экран: [Карточка проекта](projectCard.md) |
-| <a id="openSchoolUi/courses/projectCard/openLesson"></a>Открыть урок `openLesson` | Открывает урок проекта — карточку с шагами. | hint: Выбери урок — внутри шаги урока; input: { lessonId: string (uuid) } | → Ведёт на экран: [Карточка урока](lessonCard.md) |
-| <a id="openSchoolUi/courses/projectCard/prev"></a>◀️ Пред. проект `prev` | Предыдущий проект модуля. | hint: Соседний проект модуля — экран остаётся тем же | → Ведёт на экран: [Карточка проекта](projectCard.md) |
+| <a id="next"></a>След. проект ▶️ `openSchoolUi/courses/projectCard/next` | Следующий проект модуля. | hint: Соседний проект модуля — экран остаётся тем же | → Ведёт на экран: [Карточка проекта](projectCard.md) |
+| <a id="openLesson"></a>Открыть урок `openSchoolUi/courses/projectCard/openLesson` | Открывает урок проекта — карточку с шагами. | hint: Выбери урок — внутри шаги урока; input: { lessonId: string (uuid) } | → Ведёт на экран: [Карточка урока](lessonCard.md) |
+| <a id="prev"></a>◀️ Пред. проект `openSchoolUi/courses/projectCard/prev` | Предыдущий проект модуля. | hint: Соседний проект модуля — экран остаётся тем же | → Ведёт на экран: [Карточка проекта](projectCard.md) |
+
+## Свойства
+
+- `hint`: Проект модуля: уроки проекта по порядку
+- `examples`: project, missing
+
+### `params`
+
+| Поле | Тип | Обязательное | Описание |
+|---|---|---|---|
+| `courseId` | string (uuid) | да | Курс |
+| `moduleId` | string (uuid) | да | Модуль |
+| `projectId` | string (uuid) | да | Проект |
