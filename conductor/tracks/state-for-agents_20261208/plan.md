@@ -47,7 +47,7 @@
 - [x] Task: Red — `dmg-test-designer`: `<app>/<m>/events.md` и `errors.md` у модулей с событиями и ошибками; оглавление каталогов в `index.md` приложения; ссылки «Состав» и связей (и из другого приложения — UI на события домена) — на новые файлы; легенда в каталоге ошибок; целостность всех ссылок дерева; запуск — падают
 - [x] Task: Green — автор (Opus): `docs-catalog.ts`, `docs-layout.ts`, `docs-links.ts`; `check` `dmg-core` (dmg-core e6d2521)
 - [~] Task: Документы пакета — `documentarian`: D-NN в `docs/decisions.md` (уточнение D-121: читатель — агент-разработчик, что режется и почему), `reference/state.md`, гайд поставщика (`codeOf`), `llms.txt`; обсуждение «каталоги на модуль» снять; секция CHANGELOG 0.16.0 (без тега)
-- [~] Task: Ревью — `dmg-reviewer`; правки
+- [x] Task: Ревью — `dmg-reviewer`; правки (dmg-core 422a0b4)
 - [ ] Task: Conductor - User Manual Verification 'dmg-core — каталоги на модуль, легенда, решения' (Protocol in workflow.md)
 
 **Приёмка Ф3:** `check` зелёный; два прогона `docs gen` на копии u7-school дают одно дерево; битых ссылок нет; обсуждение «каталоги на модуль» снято; документы пакета сходятся с кодом (`documentarian` — без расхождений).
