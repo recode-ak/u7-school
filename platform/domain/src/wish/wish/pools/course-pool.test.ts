@@ -30,6 +30,18 @@ describe('findCoursePool', () => {
     for (const option of others) expect(option.withText).toBe(true);
   });
 
+  // Механизм пометки без разметки (D-OS-16); снять, когда первый вопрос пометят.
+  test('ни один вопрос в course.json не помечен sensitive', () => {
+    const questions = Object.values(coursePools).flatMap((pool) =>
+      Object.values(pool.questions),
+    );
+
+    expect(questions.length).toBeGreaterThan(0);
+    for (const question of questions) {
+      expect(question).not.toHaveProperty('sensitive');
+    }
+  });
+
   test('курс без пула — undefined', () => {
     const pool = findCoursePool(crypto.randomUUID());
 

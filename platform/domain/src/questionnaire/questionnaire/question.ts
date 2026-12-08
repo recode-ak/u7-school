@@ -68,6 +68,12 @@ export const ChoiceQuestionSchema = v.object({
     v.minLength(1, 'Вопрос с выбором должен иметь хотя бы один вариант ответа'),
     v.description('Варианты ответа'),
   ),
+  sensitive: v.optional(
+    v.pipe(
+      v.boolean(),
+      v.description('Ответ на вопрос в логе операций скрыт; пул открыт'),
+    ),
+  ),
 });
 
 export type ChoiceQuestion = v.InferOutput<typeof ChoiceQuestionSchema>;
@@ -89,6 +95,12 @@ export const TextQuestionSchema = v.object({
     v.pipe(
       ConditionSchema,
       v.description('Условие показа; без него вопрос показывается всегда'),
+    ),
+  ),
+  sensitive: v.optional(
+    v.pipe(
+      v.boolean(),
+      v.description('Ответ на вопрос в логе операций скрыт; пул открыт'),
     ),
   ),
 });

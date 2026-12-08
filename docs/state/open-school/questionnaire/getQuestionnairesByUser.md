@@ -43,7 +43,7 @@
 | `respondentId` | string (uuid) | да | Идентификатор респондента |  |
 | `status` | "invited" \| "in_progress" \| "completed" \| "abandoned" | да | Статус анкеты |  |
 | `currentQuestionCode` | string \| null | да | Код текущего вопроса; null — вопроса нет (приглашение или завершение) |  |
-| `answers` | object[] (поля — в Def) | да | Полученные ответы |  |
+| `answers` | object \| object[] | да | Полученные ответы | внутри: чувствительное |
 | `ownerInfo` | object | да | Данные владельца анкеты; `courseId` — известный ключ, по нему модуль фильтрует, прочее модуль не толкует и передаёт как есть |  |
 | `awaitingClarification` | true | нет | Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет |  |
 | `completedAt` | integer \| null | да | Когда анкета завершена; null — не завершена |  |
@@ -69,7 +69,7 @@
 | `respondentId` | string (uuid) | да | Идентификатор респондента |  |
 | `status` | "invited" \| "in_progress" \| "completed" \| "abandoned" | да | Статус анкеты |  |
 | `currentQuestionCode` | string \| null | да | Код текущего вопроса; null — вопроса нет (приглашение или завершение) |  |
-| `answers` | object[] (поля — в Def) | да | Полученные ответы |  |
+| `answers` | object \| object[] | да | Полученные ответы | внутри: чувствительное |
 | `ownerInfo` | object | да | Данные владельца анкеты; `courseId` — известный ключ, по нему модуль фильтрует, прочее модуль не толкует и передаёт как есть |  |
 | `awaitingClarification` | true | нет | Ждётся уточнение к выбранному варианту текущего вопроса; ключа нет — шага нет |  |
 | `completedAt` | integer \| null | да | Когда анкета завершена; null — не завершена |  |

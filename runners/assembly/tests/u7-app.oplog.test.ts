@@ -57,6 +57,11 @@ const HIDDEN = {
   createdKey: 'CREATED-KEY-SECRET-73',
 };
 
+/** Ответы на вопросы с флагом `sensitive`: в `changes` записей `answer` скрыты. */
+const SENSITIVE_ANSWER = 'SENSITIVE-ANSWER-SECRET-текст-99';
+const SENSITIVE_CODE = 'SENSITIVE-CODE-SECRET-66';
+const SENSITIVE_CLARIFICATION = 'SENSITIVE-CLARIFY-SECRET-текст-уточнения-67';
+
 /** Остальные значения: открыты в записи своей операции (D-124). */
 const OPEN = {
   name: 'Секретное-Имя-Гостя',
@@ -79,6 +84,22 @@ const pool: QuestionnairePool = {
       multiple: false,
       answers: [
         { answer: 'Другое', answerCode: OPEN.answerCode, withText: true },
+      ],
+    },
+    {
+      question: 'Помеченный вопрос',
+      questionCode: 'q2',
+      type: 'text',
+      sensitive: true,
+    },
+    {
+      question: 'Помеченный выбор',
+      questionCode: 'q3',
+      type: 'choice',
+      multiple: false,
+      sensitive: true,
+      answers: [
+        { answer: 'Другое', answerCode: SENSITIVE_CODE, withText: true },
       ],
     },
   ],
@@ -304,6 +325,26 @@ describe('U7App: лог операций — кодовое слово скры�
       asRespondent,
       testTrace(),
     );
+    // Помеченный текстовый вопрос.
+    await app.apiApp.dispatch(
+      QuestionnaireModuleDef,
+      AnswerUcDef.command({
+        questionnaireId,
+        questionCode: 'q2',
+        answer: SENSITIVE_ANSWER,
+      }),
+      asRespondent,
+      testTrace(),
+    );
+    // Помеченный choice «Другое» и уточнение к нему; уточнение завершает анкету.
+    for (const answer of [SENSITIVE_CODE, SENSITIVE_CLARIFICATION]) {
+      await app.apiApp.dispatch(
+        QuestionnaireModuleDef,
+        AnswerUcDef.command({ questionnaireId, questionCode: 'q3', answer }),
+        asRespondent,
+        testTrace(),
+      );
+    }
 
     await app.apiApp.dispatch(
       PeerReviewModuleDef,
@@ -431,15 +472,108 @@ describe('U7App: лог операций — кодовое слово скры�
       op: 'startQuestionnaire',
       value: OPEN.ownerNote,
     },
-    { what: 'код ответа анкеты', op: 'answer', value: OPEN.answerCode },
-    {
-      what: 'текст уточнения к «Другое»',
-      op: 'answer',
-      value: OPEN.clarification,
-    },
   ])('в записях $op открыто: $what', ({ op, value }) => {
     const own = lines.filter((l) => l.includes(`"op":"${op}"`));
     expect(own.some((l) => l.includes(value))).toBe(true);
+  });
+
+  // Ответ анкеты: значение скрыто по флагу вопроса (`sensitive` → закрытая ветка
+  // ответа), остальное открыто. Проверки — по разобранным записям, не по строкам.
+  describe('ответы анкеты', () => {
+    const answerRecords = () =>
+      parsed(lines).filter(
+        (r) => r.module === 'questionnaire' && r.op === 'answer',
+      );
+    /** Все `changes` записей `answer` одним JSON: значения ищем в нём. */
+    const changesJson = (records: OperationRecord[]) =>
+      JSON.stringify(records.flatMap((r) => r.writes.map((w) => w.changes)));
+    const changesOf = (record: OperationRecord) =>
+      record.writes.flatMap((w) => w.changes ?? []);
+    // Порядок прогона: выбор «Другое» q1, уточнение q1, текст q2 (помечен),
+    // выбор «Другое» q3 (помечен), уточнение q3.
+
+    test('пять записей answer: q1 выбор и уточнение, q2, q3 выбор и уточнение', () => {
+      expect(answerRecords()).toHaveLength(5);
+    });
+
+    test.each([
+      { what: 'текст помеченного q2', value: SENSITIVE_ANSWER },
+      { what: 'код помеченного choice q3', value: SENSITIVE_CODE },
+      { what: 'уточнение к помеченному q3', value: SENSITIVE_CLARIFICATION },
+    ])('в changes записей answer нет: $what', ({ value }) => {
+      expect(changesJson(answerRecords())).not.toContain(value);
+    });
+
+    test("помеченный ответ в changes: answerCode и answerText — '[redacted]', questionCode и sensitive открыты", () => {
+      const record = answerRecords()[2];
+      const change = changesOf(record as OperationRecord).find(
+        (c) => c.path === 'answers',
+      ) as { to: Record<string, unknown>[] } | undefined;
+      const entry = change?.to.find((a) => a.questionCode === 'q2');
+      expect(entry).toMatchObject({
+        questionCode: 'q2',
+        answerCode: '[redacted]',
+        answerText: '[redacted]',
+        sensitive: true,
+      });
+      expect(typeof entry?.answeredAt).toBe('number');
+    });
+
+    test('вход answer помеченного вопроса открыт (решение q_c8q6oo6gon, A)', () => {
+      const record = answerRecords()[2] as OperationRecord;
+      expect((record.input as { answer?: unknown }).answer).toBe(
+        SENSITIVE_ANSWER,
+      );
+    });
+
+    test('код ответа и текст уточнения непомеченного q1 открыты в changes своих записей', () => {
+      const [choiceRecord, clarifyRecord] = answerRecords();
+      expect(changesJson([choiceRecord as OperationRecord])).toContain(
+        OPEN.answerCode,
+      );
+      expect(changesJson([clarifyRecord as OperationRecord])).toContain(
+        OPEN.clarification,
+      );
+    });
+
+    // Уточнение добавляет `answerText`: маскированные from/to различаются, и
+    // `FieldDiff` показывает массив поэлементно, значения — `'[redacted]'`.
+    test("уточнение к помеченному q3 — answers поэлементно: answerText появился как '[redacted]'", () => {
+      const record = answerRecords()[4] as OperationRecord;
+      const change = changesOf(record).find((c) => c.path === 'answers') as
+        | { from: Record<string, unknown>[]; to: Record<string, unknown>[] }
+        | undefined;
+      const before = change?.from.find((a) => a.questionCode === 'q3');
+      const after = change?.to.find((a) => a.questionCode === 'q3');
+      expect(before).toMatchObject({
+        answerCode: '[redacted]',
+        sensitive: true,
+      });
+      expect(before).not.toHaveProperty('answerText');
+      expect(after).toMatchObject({
+        questionCode: 'q3',
+        answerCode: '[redacted]',
+        answerText: '[redacted]',
+        sensitive: true,
+      });
+    });
+
+    test('вход уточнения к помеченному открыт, questionCode открыт', () => {
+      const record = answerRecords()[4] as OperationRecord;
+      expect(record.input).toMatchObject({
+        questionCode: 'q3',
+        answer: SENSITIVE_CLARIFICATION,
+      });
+    });
+
+    test('уточнение открытого q1 — изменение answers без маски', () => {
+      const [, clarifyRecord] = answerRecords();
+      const change = changesOf(clarifyRecord as OperationRecord).find(
+        (c) => c.path === 'answers',
+      );
+      expect(change).toHaveProperty('to');
+      expect(change).not.toHaveProperty('redacted');
+    });
   });
 });
 
