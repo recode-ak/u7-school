@@ -69,6 +69,7 @@
 - [К потоку](removeCandidate.md#openSchoolUi/streams/removeCandidate/toStream)
 - [Открыть поток](streamCatalog.md#openSchoolUi/streams/streamCatalog/open)
 - [📝 Создать поток](streamCreate.md#openSchoolUi/streams/streamCreate/create)
+- [🗑️ Убрать слово](streamEdit.md#openSchoolUi/streams/streamEdit/clearKey)
 - [✏️ Описание](streamEdit.md#openSchoolUi/streams/streamEdit/editDescription)
 - [✏️ Кодовое слово](streamEdit.md#openSchoolUi/streams/streamEdit/editKey)
 - [✏️ Дата старта](streamEdit.md#openSchoolUi/streams/streamEdit/editStart)

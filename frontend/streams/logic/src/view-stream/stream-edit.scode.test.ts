@@ -156,6 +156,73 @@ describe('правка потока — доступность форм', () => 
     );
     expect(StreamEditScreenDef.actions.editStart.label).toBe('✏️ Дата старта');
     expect(StreamEditScreenDef.actions.editKey.label).toBe('✏️ Кодовое слово');
+    expect(StreamEditScreenDef.actions.clearKey.label).toBe('🗑️ Убрать слово');
+  });
+});
+
+describe('правка потока — «🗑️ Убрать слово»: доступность', () => {
+  const KEY_CLOSED = StreamErrors.ENROLLMENT_KEY_CLOSED.label;
+  const keyed = (extra: Parameters<typeof streamOf>[1] = {}) =>
+    withKeyQuery(
+      editable(extra).withKeyedStream(1, KEY, {
+        canEditDescription: true,
+        canEditEnrollment: true,
+        ...extra,
+      }),
+    );
+
+  test('набор, слово задано: доступно', async () => {
+    const screen = await open(keyed());
+
+    expect(actionOf(screen, 'clearKey')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test('поток идёт, слово задано: доступно', async () => {
+    const screen = await open(keyed({ status: 'active', isEnrolling: false }));
+
+    expect(actionOf(screen, 'clearKey')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test('право есть, слова нет: скрыто', async () => {
+    const screen = await open(withKeyQuery(editable()));
+
+    expect(actionNames(screen)).not.toContain('clearKey');
+  });
+
+  test('поток завершён, слово задано: отключено с причиной ENROLLMENT_KEY_CLOSED', async () => {
+    const screen = await open(
+      keyed({
+        status: 'completed',
+        isEnrolling: false,
+        canEditEnrollment: false,
+      }),
+    );
+
+    expect(actionOf(screen, 'clearKey')?.availability).toEqual({
+      kind: 'disabled',
+      text: KEY_CLOSED,
+    });
+  });
+
+  test('права правки нет: скрыто', async () => {
+    const screen = await open(
+      keyed({ canEditDescription: false, canEditEnrollment: false }),
+    );
+
+    expect(actionNames(screen)).not.toContain('clearKey');
+  });
+
+  test('режим правки несёт версию потока, полей нет', async () => {
+    const screen = await open(full());
+
+    const action = actionOf(screen, 'clearKey');
+
+    expect(action?.editing).toEqual({ version: 4 });
+    expect(action?.fields ?? []).toEqual([]);
   });
 });
 
@@ -262,7 +329,7 @@ describe('правка потока — формы: поля, версия, вы
         kind: 'string',
         optional: true,
         nullable: true,
-        hint: 'Слово увидят менторы и организаторы школы на карточке потока. Пусто — убрать слово: запись станет свободной',
+        hint: 'Слово увидят менторы и организаторы школы на карточке потока.',
         limits: { minLength: 1 },
         initial: KEY,
       },
@@ -356,21 +423,55 @@ describe('правка потока — формы: поля, версия, вы
     },
   );
 
-  test('«Кодовое слово»: слово null — очистка доходит до UC', async () => {
+  test('«🗑️ Убрать слово»: сначала подтверждение, UC не вызван', async () => {
     const kit = full();
     kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
     const screen = await open(kit);
 
-    await screen.act({
-      action: 'editKey',
-      input: { enrollmentKey: null },
+    const asked = await screen.act({ action: 'clearKey', revision: 1, trace });
+
+    expect(asked).toEqual({
+      kind: 'confirm',
+      label: 'Убрать кодовое слово?',
+      description: 'Слово больше не понадобится при записи.',
+    });
+    expect(callsOf(kit, 'editStream')).toEqual([]);
+  });
+
+  test('«🗑️ Убрать слово»: после подтверждения UC получает enrollmentKey null и версию экрана; переход — карточка', async () => {
+    const kit = full();
+    kit.ucs.answer(EditStreamUcDef, ok({ changed: true }));
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'clearKey',
+      confirmed: true,
       revision: 1,
       trace,
     });
 
-    expect(callsOf(kit, 'editStream')[0]?.input).toMatchObject({
-      enrollmentKey: null,
+    expect(outcome).toEqual(movedTo('streamCard', { streamId: STREAM }));
+    expect(callsOf(kit, 'editStream').map((c) => c.input)).toStrictEqual([
+      { streamId: STREAM, enrollmentKey: null, expectedVersion: 4 },
+    ]);
+  });
+
+  test('«🗑️ Убрать слово»: отказ статуса перехвачен — экран правки перечитан', async () => {
+    const kit = full();
+    kit.ucs.answer(
+      EditStreamUcDef,
+      refuse(StreamErrors.ENROLLMENT_KEY_CLOSED.make()),
+    );
+    const screen = await open(kit);
+
+    const outcome = await screen.act({
+      action: 'clearKey',
+      confirmed: true,
+      revision: 1,
+      trace,
     });
+
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
   });
 
   test('«Дата старта»: STREAM_START_IN_PAST ложится на поле startDate, перехода нет', async () => {

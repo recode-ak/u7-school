@@ -79,6 +79,15 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
       done: toCard,
       caught: stay,
     },
+    clearKey: {
+      command: ({ params, expectedVersion }) => ({
+        streamId: params.streamId,
+        enrollmentKey: null,
+        ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      }),
+      done: toCard,
+      caught: stay,
+    },
     toCard: { done: toCard },
   };
 
@@ -94,6 +103,13 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
         : Availability.hidden();
     },
     editKey: ({ data }) => {
+      if (data.canEditEnrollment) return Availability.yes();
+      return data.canEditDescription
+        ? Availability.disabled(StreamErrors.ENROLLMENT_KEY_CLOSED.label)
+        : Availability.hidden();
+    },
+    clearKey: ({ data }) => {
+      if (data.enrollmentKey === undefined) return Availability.hidden();
       if (data.canEditEnrollment) return Availability.yes();
       return data.canEditDescription
         ? Availability.disabled(StreamErrors.ENROLLMENT_KEY_CLOSED.label)
@@ -167,7 +183,8 @@ export class StreamEditScreenCode extends ScreenCode<Edit, StreamsSubject> {
   ): ActionEditing | undefined {
     return name === 'editDescription' ||
       name === 'editStart' ||
-      name === 'editKey'
+      name === 'editKey' ||
+      name === 'clearKey'
       ? { version: data.version }
       : undefined;
   }

@@ -96,6 +96,7 @@
 
 #### Вызывает UC
 
+- [🗑️ Убрать слово](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/clearKey)
 - [✏️ Описание](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editDescription)
 - [✏️ Кодовое слово](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editKey)
 - [✏️ Дата старта](../../openSchoolUi/streams/streamEdit.md#openSchoolUi/streams/streamEdit/editStart)

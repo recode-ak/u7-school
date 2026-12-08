@@ -42,7 +42,7 @@ export const StreamEditScreenDef = ScreenDef.define({
   name: 'streamEdit',
   label: '✏️ Изменить поток',
   description:
-    'Что можно изменить в потоке и как: «Описание» — название, место, описание, цель, результат, правила, аудитория и «Дополнительно»; «Дата старта» — только пока идёт набор, «Кодовое слово» — пока поток идёт (иначе форма отключена с причиной). Данные — `GetStreamUcDef` (поля, права, версия) и слово `GetStreamEnrollmentKeyUcDef`; после правки — карточка потока.',
+    'Что можно изменить в потоке и как: «Описание» — название, место, описание, цель, результат, правила, аудитория и «Дополнительно»; «Дата старта» — только пока идёт набор, «Кодовое слово» — пока поток идёт (иначе форма отключена с причиной); «Убрать слово» — снимает заданное слово после подтверждения. Данные — `GetStreamUcDef` (поля, права, версия) и слово `GetStreamEnrollmentKeyUcDef`; после правки — карточка потока.',
   hint: 'Изменить описание, дату старта или кодовое слово потока',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -101,6 +101,18 @@ export const StreamEditScreenDef = ScreenDef.define({
       fields: ['enrollmentKey'],
       to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
     },
+    clearKey: {
+      label: '🗑️ Убрать слово',
+      description:
+        'Убирает кодовое слово потока после подтверждения; пока поток в наборе или идёт, после завершения — отключена. Слово больше не понадобится при записи.',
+      hint: 'Убрать кодовое слово — оно больше не понадобится при записи',
+      uc: EditStreamUcDef,
+      to: (): readonly AnyScreenDef[] => [StreamCardScreenDef],
+      confirm: {
+        label: 'Убрать кодовое слово?',
+        description: 'Слово больше не понадобится при записи.',
+      },
+    },
     toCard: {
       label: '⬅️ К потоку',
       description: 'Карточка потока без правки.',
@@ -118,23 +130,28 @@ export const StreamEditScreenDef = ScreenDef.define({
     enrolling: {
       label: 'Идёт набор',
       description:
-        'Можно править всё: «✏️ Описание», «✏️ Дата старта» и «✏️ Кодовое слово»; слово задано.',
+        'Можно править всё: «✏️ Описание», «✏️ Дата старта», «✏️ Кодовое слово» и «🗑️ Убрать слово»; слово задано.',
       params: { streamId: STREAM },
       data: { ...EDIT, enrollmentKey: 'зимний-набор' },
     },
     started: {
       label: 'Поток идёт',
       description:
-        'Набор закрыт: «✏️ Описание» и «✏️ Кодовое слово» доступны, «✏️ Дата старта» отключена с причиной.',
+        'Набор закрыт: «✏️ Описание», «✏️ Кодовое слово» и «🗑️ Убрать слово» доступны, «✏️ Дата старта» отключена с причиной.',
       params: { streamId: STREAM },
-      data: { ...EDIT, isEnrolling: false },
+      data: { ...EDIT, isEnrolling: false, enrollmentKey: 'зимний-набор' },
     },
     completed: {
       label: 'Поток завершён',
       description:
-        'Поток завершён: «✏️ Описание» доступно, «✏️ Дата старта» и «✏️ Кодовое слово» отключены с причиной.',
+        'Поток завершён: «✏️ Описание» доступно, «✏️ Дата старта», «✏️ Кодовое слово» и «🗑️ Убрать слово» отключены с причиной.',
       params: { streamId: STREAM },
-      data: { ...EDIT, isEnrolling: false, canEditEnrollment: false },
+      data: {
+        ...EDIT,
+        isEnrolling: false,
+        canEditEnrollment: false,
+        enrollmentKey: 'зимний-набор',
+      },
     },
   },
 });
