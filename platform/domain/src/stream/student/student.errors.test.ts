@@ -17,10 +17,21 @@ describe('StudentErrors — тексты, видимые пользовател�
       'REQUEST_NOT_PENDING',
       'NOT_ABANDONED',
       'RETURN_CLOSED',
+      'STUDYING_THIS_STREAM',
     ] as const) {
       expect(StudentErrors[code].label).not.toMatch(
         /'(enrolled|active|abandoned|advanced|not_advanced|unfinished|requested|declined)'/,
       );
     }
+  });
+
+  it('STUDYING_THIS_STREAM: код STUDENT_STUDYING_THIS_STREAM, conflict, текст для человека', () => {
+    expect(StudentErrors.STUDYING_THIS_STREAM.code).toBe(
+      'STUDENT_STUDYING_THIS_STREAM',
+    );
+    expect(StudentErrors.STUDYING_THIS_STREAM.kind).toBe('conflict');
+    expect(StudentErrors.STUDYING_THIS_STREAM.label).toBe(
+      'Ты уже учишься в этом потоке',
+    );
   });
 });

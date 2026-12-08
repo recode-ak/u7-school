@@ -37,6 +37,7 @@ export * from './own-student.dqs';
 export * from './passed-modules.dqs';
 export * from './school-day';
 export * from './school-student.dqs';
+export * from './session-switch.dcs';
 export * from './snapshot-diff.dqs';
 export * from './state';
 export * from './step-completion.dcs';

@@ -10,6 +10,8 @@ import type { GroupBasisFacts } from './student-group.types';
 // `group-bases.dqs.test.ts`; здесь — вывод исключения: цель, «основание есть —
 // не исключать», «записи нет».
 
+const STREAM_A = 'a1111111-1111-4111-8111-111111111111';
+const STREAM_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const OTHER_STUDENT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 const NO_FACTS: GroupBasisFacts = {
@@ -32,13 +34,28 @@ describe('GroupExclusionsDqs', () => {
     );
   });
 
-  it('пользователь снова учится (другая живая запись) — исключать некого', () => {
-    const left = recordOf('abandoned');
-    const again = recordOf('enrolled', { uuid: OTHER_STUDENT });
+  it('ушёл из потока A, в потоке B учится — исключать некого', () => {
+    const left = recordOf('abandoned', { streamId: STREAM_A });
+    const other = recordOf('active', {
+      uuid: OTHER_STUDENT,
+      streamId: STREAM_B,
+    });
 
     expect(
-      new GroupExclusionsDqs(left, [left, again], NO_FACTS).exclusions(),
+      new GroupExclusionsDqs(left, [left, other], NO_FACTS).exclusions(),
     ).toEqual([]);
+  });
+
+  it('ушёл из обоих потоков (A и B) — одна цель исключения', () => {
+    const left = recordOf('abandoned', { streamId: STREAM_A });
+    const other = recordOf('abandoned', {
+      uuid: OTHER_STUDENT,
+      streamId: STREAM_B,
+    });
+
+    expect(
+      new GroupExclusionsDqs(left, [left, other], NO_FACTS).exclusions(),
+    ).toEqual([{ community: STUDENT_GROUP_KEY, person: USER }]);
   });
 
   it('записи нет — исключать некого', () => {

@@ -4,16 +4,16 @@
 
 Вид: UC (`useCase`) · id: `open-school/stream/enrollStudent` · открыт человеку
 
-Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока, не проходил его и не ждёт решения по заявке, блокировку после неверных слов, отсутствие живой записи, допуск к модулю и наличие шагов; кодовое слово сверяет последним.
+Зачисляет вызывающего на поток в наборе или подаёт заявку в идущий: проверяет, что он не выбывал из потока, не проходил его, не ждёт решения по заявке и не учится в этом потоке, блокировку после неверных слов, допуск к модулю и наличие шагов; кодовое слово сверяет последним.
 
 Код: `platform/domain/src/stream/student/uc/enroll-student.uc.ts`, `backend/stream/src/student/uc/enroll-student.uc.ts`
 
 ## Связи
 
 - → Вызывает UC: [Условие допуска к модулю](../course/getModulePrerequisite.md)
-- → Проверяет правило: [Попытки не исчерпаны](student.md#attemptsAvailable), [Нет ждущей заявки в поток](student.md#noPendingRequest), [Не проходил этот поток](student.md#notFinishedThisStream), [Не выбывал из этого потока](student.md#notLeftThisStream), [Не ментор потока](student.md#notStreamMentor), [Нет живой записи студента](student.md#notStudyingElsewhere), [Предыдущий модуль пройден](student.md#prerequisitePassed), [В потоке есть шаги](student.md#streamHasSteps), [Поток открыт](student.md#streamOpen)
+- → Проверяет правило: [Попытки не исчерпаны](student.md#attemptsAvailable), [Нет ждущей заявки в поток](student.md#noPendingRequest), [Не проходил этот поток](student.md#notFinishedThisStream), [Не выбывал из этого потока](student.md#notLeftThisStream), [Не ментор потока](student.md#notStreamMentor), [Не учится в этом потоке](student.md#notStudyingThisStream), [Предыдущий модуль пройден](student.md#prerequisitePassed), [В потоке есть шаги](student.md#streamHasSteps), [Поток открыт](student.md#streamOpen)
 - → Публикует: [Студент зачислен](events.md#student/enrolled), [Подана заявка в идущий поток](events.md#student/requested)
-- → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Ты уже учишься в другом потоке](errors.md#student/STUDENT_ALREADY_STUDYING), [Набор на поток закрыт.](errors.md#student/STUDENT_ENROLLMENT_CLOSED), [Ты уже прошёл этот поток — записаться в него снова нельзя](errors.md#student/STUDENT_FINISHED_THIS_STREAM), [Ты уже был в этом потоке — вернуться можно через ментора](errors.md#student/STUDENT_LEFT_THIS_STREAM), [Ты ведёшь этот поток — записаться в него студентом нельзя](errors.md#student/STUDENT_MENTOR_CANNOT_ENROLL), [В потоке нет доступных шагов](errors.md#student/STUDENT_NO_STEPS), [Сначала пройдите предыдущий модуль](errors.md#student/STUDENT_PREREQUISITE_NOT_PASSED), [Заявка уже подана — ментор ещё не решил](errors.md#student/STUDENT_REQUEST_PENDING), [Слишком много неверных слов](errors.md#student/STUDENT_TOO_MANY_ATTEMPTS)
+- → Отказывает ошибкой: [Поток не найден](errors.md#stream/STREAM_NOT_FOUND), [Набор на поток закрыт.](errors.md#student/STUDENT_ENROLLMENT_CLOSED), [Ты уже прошёл этот поток — записаться в него снова нельзя](errors.md#student/STUDENT_FINISHED_THIS_STREAM), [Ты уже был в этом потоке — вернуться можно через ментора](errors.md#student/STUDENT_LEFT_THIS_STREAM), [Ты ведёшь этот поток — записаться в него студентом нельзя](errors.md#student/STUDENT_MENTOR_CANNOT_ENROLL), [В потоке нет доступных шагов](errors.md#student/STUDENT_NO_STEPS), [Сначала пройдите предыдущий модуль](errors.md#student/STUDENT_PREREQUISITE_NOT_PASSED), [Заявка уже подана — ментор ещё не решил](errors.md#student/STUDENT_REQUEST_PENDING), [Ты уже учишься в этом потоке](errors.md#student/STUDENT_STUDYING_THIS_STREAM), [Слишком много неверных слов](errors.md#student/STUDENT_TOO_MANY_ATTEMPTS)
 - → Работает с агрегатом: [Студент](student.md)
 - ← Вызывает UC: [🔑 Ввести слово](../../openSchoolUi/streams/streamEnroll.md#enterKey), [📝 Записаться](../../openSchoolUi/streams/streamEnroll.md#join)
 

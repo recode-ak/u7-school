@@ -9,24 +9,21 @@ import { StudentRules } from '../student.rules';
 
 /**
  * Возврат выбывшего в идущий поток ментором потока.
- * Шаг возобновления выбирает `StudentReinstatementDcs` по снимку потока. Своя
- * запись в `userStudents` не входит, поэтому повтор даёт `NOT_ABANDONED`, а
- * не `ALREADY_STUDYING`. Допуск к модулю не перепроверяется.
+ * Шаг возобновления выбирает `StudentReinstatementDcs` по снимку потока.
+ * Повтор даёт `NOT_ABANDONED` от `StudentAr`. Допуск к модулю не
+ * перепроверяется.
  */
 export const ReinstateStudentUcDef = UseCaseDef.define({
   name: 'reinstateStudent',
   label: 'Вернуть студента в поток',
   description:
-    'Возвращает выбывшего студента в идущий поток: он снова учится с прежними шагами, причина ухода снимается, бездействие считается от возврата; нельзя, если поток не идёт или человек учится в другом потоке.',
+    'Возвращает выбывшего студента в идущий поток: он снова учится с прежними шагами, причина ухода снимается, бездействие считается от возврата; нельзя, если поток не идёт.',
   type: 'command',
   aggregate: StudentArDef,
   callers: ['user'],
   policy: StudentPolicy.rules.canReinstate,
   visible: true,
-  rules: [
-    StudentRules.rules.streamRunning,
-    StudentRules.rules.notStudyingElsewhere,
-  ],
+  rules: [StudentRules.rules.streamRunning],
   input: v.object({
     streamId: F.uuid('потока'),
     studentId: F.uuid('записи студента'),
@@ -37,7 +34,6 @@ export const ReinstateStudentUcDef = UseCaseDef.define({
     StreamErrors.NOT_FOUND,
     StudentErrors.NOT_ABANDONED,
     StudentErrors.RETURN_CLOSED,
-    StudentErrors.ALREADY_STUDYING,
   ],
   emits: [StudentEvents.reinstated],
 });

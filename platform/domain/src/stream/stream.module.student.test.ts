@@ -202,6 +202,8 @@ describe('StreamModuleDef — состав', () => {
       'GroupAdmissionDcs',
       'GroupOutsidersDqs',
       'AlumniReviewDqs',
+      'SessionSwitchDcs',
+      'SchoolStudentDqs',
     ]) {
       expect(name in contract).toBe(false);
     }

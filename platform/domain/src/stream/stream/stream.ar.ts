@@ -379,6 +379,11 @@ export class StreamAr extends Aggregate<typeof StreamArDef, StreamView> {
     return this.state.status === 'enrollment' || this.state.status === 'active';
   }
 
+  /** Принадлежит ли поток школе. */
+  belongsToSchool(schoolId: string): boolean {
+    return this.state.schoolId === schoolId;
+  }
+
   /** Модуль, по которому идёт поток. */
   moduleId(): string {
     return this.state.moduleId;

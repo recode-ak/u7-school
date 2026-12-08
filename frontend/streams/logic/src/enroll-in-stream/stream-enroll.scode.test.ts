@@ -845,11 +845,6 @@ describe('запись на поток — отказы домена не пер
       StudentErrors.ENROLLMENT_CLOSED.label,
     ],
     [
-      'STUDENT_ALREADY_STUDYING',
-      StudentErrors.ALREADY_STUDYING.make(),
-      StudentErrors.ALREADY_STUDYING.label,
-    ],
-    [
       'STUDENT_PREREQUISITE_NOT_PASSED',
       StudentErrors.PREREQUISITE_NOT_PASSED.make({ moduleTitle: 'Основы' }),
       StudentErrors.PREREQUISITE_NOT_PASSED.label,

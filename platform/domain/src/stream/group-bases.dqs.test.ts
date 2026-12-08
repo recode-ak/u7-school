@@ -69,6 +69,19 @@ describe('GroupBasesDqs', () => {
     },
   );
 
+  it('две живые записи в разных потоках — основание studying одно', () => {
+    const dqs = new GroupBasesDqs(
+      [
+        record('active'),
+        record('enrolled', { streamId: OTHER_STREAM, index: 1 }),
+      ],
+      facts(),
+    );
+
+    expect(dqs.bases()).toEqual(['studying']);
+    expect(dqs.hasBasis()).toBe(true);
+  });
+
   it.each(['requested', 'declined'] as const)(
     'заявка в потоке (%s) — оснований в группе нет',
     (status) => {

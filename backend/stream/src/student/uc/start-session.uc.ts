@@ -1,4 +1,5 @@
 import {
+  SessionSwitchDcs,
   StartSessionUcDef,
   type StreamModuleDef,
   type StudentAr,
@@ -13,13 +14,17 @@ import {
 import type { StreamDeps, StreamUser } from '../../stream.module';
 
 type Loaded = { readonly student: StudentAr };
+
+/** Другие записи человека — кандидаты на закрытие занятия (ФР-8). */
+type Fetched = { readonly others: readonly StudentAr[] };
 type Input = ParsedInputOf<typeof StartSessionUcDef>;
 
 export class StartSessionUc extends UseCaseFromDef<
   typeof StartSessionUcDef,
   StreamDeps,
   Loaded,
-  StreamUser
+  StreamUser,
+  Fetched
 > {
   constructor(deps: StreamDeps, module: typeof StreamModuleDef) {
     super(StartSessionUcDef, deps, module);
@@ -33,10 +38,24 @@ export class StartSessionUc extends UseCaseFromDef<
     return ok({ student });
   }
 
-  protected async execute(_: Input, { student }: Loaded, uow: UnitOfWork) {
-    const started = student.startSession(this.now());
-    if (!started.ok) return started;
+  /** Записи человека без целевой — после права, как остальное чужое чтение. */
+  protected override async fetch(_: Input, { student }: Loaded) {
+    const owned = await this.resolve.students.findByUser(student.view().userId);
+    return ok({ others: owned.filter((it) => it.uuid !== student.uuid) });
+  }
+
+  /** D-15: UoW пишет по очереди — сначала закрываемые, потом целевая. */
+  protected async execute(
+    _: Input,
+    { student, others }: Loaded & Fetched,
+    uow: UnitOfWork,
+  ) {
+    const done = new SessionSwitchDcs(student, others).startSession(this.now());
+    if (!done.ok) return done;
+    for (const changed of done.value.changed) {
+      uow.register(changed, this.resolve.students);
+    }
     uow.register(student, this.resolve.students);
-    return started;
+    return ok(done.value.answer);
   }
 }

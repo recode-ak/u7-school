@@ -290,7 +290,6 @@ describe('экран заявки — «Принять»', () => {
   );
 
   test.each([
-    ['STUDENT_ALREADY_STUDYING', StudentErrors.ALREADY_STUDYING.make()],
     ['STUDENT_ENROLLMENT_CLOSED', StudentErrors.ENROLLMENT_CLOSED.make()],
     ['STUDENT_NO_STEPS', StudentErrors.NO_STEPS.make()],
   ] as const)(

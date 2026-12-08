@@ -21,6 +21,7 @@
 | `reinstate-student.uc.test.ts`: «поток не идёт раньше, чем чужая живая запись: RETURN_CLOSED» (Ф1) | порядок двух правил | второго правила нет; `RETURN_CLOSED` — `it.each` по статусам потока |
 | `approve-enrollment-request.uc.test.ts`, `reinstate-student.uc.test.ts`: «живая запись в другом потоке — ALREADY_STUDYING» (Ф1) | отказ по «одна живая» | переписаны в B2, B3 (ok) — приёмка 2 |
 | `group-exclusions.dqs.test.ts`: «снова учится (другая живая запись)» (Ф1) | нет исключения при другой живой записи | переписан в C2a с двумя потоками (приёмка 4) |
+| `enrollment-request.scode.test.ts`, `stream-students.scode.test.ts`, `stream-enroll.scode.test.ts`: строки `ALREADY_STUDYING` в `test.each` «отказ правила не перехвачен» (Ф1) | показ кода `ALREADY_STUDYING` на экранах одобрения, возврата и записи | недостижимо: UC больше не объявляют ошибку (ФР-1); экраны с ней удаляются в Ф2; остальные коды в тех же `test.each` |
 
 ## Пилот ролей
 
