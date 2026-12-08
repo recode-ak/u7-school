@@ -31,7 +31,7 @@
 
 Ф1 и Ф2 малые — можно одной сессией ([token-economy.md](../../../process/token-economy.md) § 1).
 
-## Фаза 1: D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»
+## Фаза 1: D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?» [checkpoint: d3ab738]
 
 - [x] Task: Базовая линия — `bun run check` и `CI=true bun test` в рабочей копии; числа — в `summary.md` 8e8f1b9
 - [x] Task: Бриф — `dmg-tech-lead` e65b16c ([бриф](./slices/step-progress.md); DCS + `StreamAr.stepsAfter`, `issueTail` выводит застрявших; `nextModule` — в `next-choice-reads.ts`)
@@ -42,7 +42,7 @@
 - [x] Task: Green — `dmg-domain-author` (Opus): `StepCompletionDcs` / `StudentAr.completeStep`; правка `stream-next.scode.ts`; `bun run scripts/agent-gate.ts`, `bun run check` b04c905
 - [x] Task: Живые записи — `dmg-data-keeper`: записи с `completedAhead` и текущим шагом позади; миграция не ожидается (по коду совместимо; сервер, только чтение — все случаи 0; миграция не нужна)
 - [x] Task: Ревью — `dmg-reviewer`; правки (0 error, 0 major; 2 minor — оставлены с причиной в брифе; уровень `lesson` при зачтённом последнем шаге урока — хвост)
-- [ ] Task: Conductor - User Manual Verification 'D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'D-DEBT-7 и D-DEBT-12 — прохождение шагов и «Что дальше?»' (Protocol in workflow.md) d3ab738
 
 **Приёмка Ф1:** тест «пройденный шаг впереди» красный до правки и зелёный после; после зачёта синхронизацией студент отмечает шаг без `STEP_NOT_CURRENT` и переходит на ближайший незавершённый; тест `nextModule` при `ok(undefined)` — модуль не «последний»; `bun run check` зелёный. Закрывает критерии spec 9, 10.
 
