@@ -60,13 +60,13 @@
 
 ## Фаза 3: заявка в идущий поток — домен и backend
 
-- [ ] Task: Бриф — `dmg-tech-lead` (Opus, high)
-    - [ ] статусы «заявка» и «отклонена» в `STUDENT_STATUSES`; признак записи (не живая, не завершённая); `outcomeCategory` и `OutcomeCategoryVo`
-    - [ ] читатели статуса — каждый с решением: `SchoolStudentDqs`, `GroupBasesDqs`, `StreamMembersDqs` и `studentsSettled`, `stream-content-sync.dcs.ts`, `student-progress.dqs.ts`, `stream-progress.dqs.ts`, `student-fate.dqs.ts` (peer-review), `student.json-repo.ts` (sweep), `get-active-student.uc.ts`, `get-student-by-user.uc.ts`, `Record<StudentStatus,…>` во `frontend/app/src/study-record-states.ts`, `frontend/learning/logic/src/my-study/study-record-marks.ts`, `streams-world.test-kit.ts`, `student-outcome-standing.ts`
-    - [ ] `enrollStudent`: правило «набор или идёт» вместо `streamEnrolling`; исход `requested`; правила «заявка уже подана», «нет записи `abandoned` в этом потоке» (ФР-7) — до сверки слова; событие заявки отдельно от `enrolled`
-    - [ ] UC `approveRequest` / `declineRequest`, Policy `mentorOrAdmin`, поле «активен с», события решения
-    - [ ] тесты, закрепляющие состав (перечни ошибок, событий, UC) — grep по `*.test.ts`
-    - [ ] сверка с разделом «Вход от п. 20а» — каждый пункт с местом в коде
+- [x] Task: Бриф — `dmg-tech-lead` (Opus, high) ([бриф](./slices/stream-request.md); `MEMBER_STATUSES` + `requested`/`declined`, `isRequested`/`isMember`, `activeSince`; UC `approveEnrollmentRequest`/`declineEnrollmentRequest`/`listEnrollmentRequests`; `fulfillWish` += `requestApproved`; материалы — только участник)
+    - [x] статусы «заявка» и «отклонена» в `STUDENT_STATUSES`; признак записи (не живая, не завершённая); `outcomeCategory` и `OutcomeCategoryVo`
+    - [x] читатели статуса — каждый с решением: `SchoolStudentDqs`, `GroupBasesDqs`, `StreamMembersDqs` и `studentsSettled`, `stream-content-sync.dcs.ts`, `student-progress.dqs.ts`, `stream-progress.dqs.ts`, `student-fate.dqs.ts` (peer-review), `student.json-repo.ts` (sweep), `get-active-student.uc.ts`, `get-student-by-user.uc.ts`, `Record<StudentStatus,…>` во `frontend/app/src/study-record-states.ts`, `frontend/learning/logic/src/my-study/study-record-marks.ts`, `streams-world.test-kit.ts`, `student-outcome-standing.ts`
+    - [x] `enrollStudent`: правило «набор или идёт» вместо `streamEnrolling`; исход `requested`; правила «заявка уже подана», «нет записи `abandoned` в этом потоке» (ФР-7) — до сверки слова; событие заявки отдельно от `enrolled`
+    - [x] UC `approveRequest` / `declineRequest`, Policy `mentorOrAdmin`, поле «активен с», события решения
+    - [x] тесты, закрепляющие состав (перечни ошибок, событий, UC) — grep по `*.test.ts`
+    - [x] сверка с разделом «Вход от п. 20а» — каждый пункт с местом в коде
 - [ ] Task: Red — `dmg-test-designer` (high): сценарии критериев 1, 2, 5 spec, «заявка не мешает записи в другой поток», «поток с заявкой не завершить», допуск; запустить — падают
 - [ ] Task: Green — `dmg-domain-author` (Opus): состояние, правила, Ar, UC, события, ошибки, читатели статуса
 - [ ] Task: Green — `dmg-api-author`: backend (`student.json-repo.ts`, сборка модуля); гейт, `bun run check`
