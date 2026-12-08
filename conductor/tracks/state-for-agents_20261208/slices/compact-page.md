@@ -465,3 +465,30 @@ CODE-01, CODE-02 (`private`, без `#`), CODE-03, CODE-04 (комментари
 Навигация: «где в `dmg-ui` дубль JSON `startsFrom` и порядок раздела» → `packages/core/src/graph/ui-story-docs.ts`, `ui-story-docs.test.ts:33-39` нашлись сразу; поиск «ссылок с `id` в подписи» для В-12 — grep по сгенерированному дереву (0 совпадений).
 Расход: ≈ 58 вызовов, ≈ 220k токенов (оценка), ≈ 25 минут.
 
+
+## Отчёт Red (`dmg-test-designer`, Sonnet high, 35 вызовов, ≈142k, 9 мин)
+
+- Пакет: 3020 pass / 45 fail + 2 файла не грузятся (`./policy-text`, `./schema-text` — нет модулей); база 2960 pass. Оставленные тесты зелёные; `biome` чисто; `tsc` — только «нет модуля» и «нет члена» (`StateDocs.owns`, `LEGACY_MARKERS`).
+- Новые файлы: `policy-text.test.ts`, `schema-text.test.ts`, `props-text.test.ts`, `state-docs.{order,defaults,policy,schema,meaning}.test.ts`. Правки: `docs.test-kit.ts` (`MARKER`, помощники `orderPage`, `blockOf`, `sections`), `state-docs.{props,edges}.test.ts`, `state-docs.test.ts`, `cli/main-docs-gen.test.ts`.
+- TST-08: удалено 2 («глубина разворота ограничена», «политика UC — блок JSON с порядком ключей»), переписан 1 («вложенные поля — путями» → «вложенное не раскрывается»).
+- Отклонения (приняты оркестратором): инвариант «описания полей верхнего уровня» — только у узлов со страницей (`payload` событий и данные ошибок идут строкой `поле: тип` и до, и после — описаний полей там нет); `false` у свойства ребра — юнитом `PropsText.inline()` (в фикстуре нет `extraEdges`); дубли существующих тестов не добавлены.
+- Грамматика закреплена точно (`toBe`): `PolicyText.line` (`rule`, `anyOf` «подпись: листья через „ или “; отказ», `allOf` «листья через „ и “; отказы через „; “», вложенное в скобках), `SchemaText.lines` (пустая строка после «Массив:»/«Вариант N:»/«Словарь по ключу:», `properties: {}` → `_Полей нет._`), порядок агрегата «Связи → Состав → таблицы правил → Свойства».
+- Сомнение → Ф3 (решить в брифе по В-16): описания полей `payload` в каталогах событий и ошибок — сейчас их нет.
+
+## Отчёт Green (автор `general-purpose`, Opus, 53 вызова, ≈167k, 7 мин)
+
+- Новые: `policy-text.ts`/`.types.ts`, `schema-text.ts`/`.types.ts`. Правки: `props-text.ts` (умолчания, делегирование, `DEPTH` удалён), `docs-links.ts` (`groupTexts`; `Side.title` удалён), `state-docs.ts` (`MARKER`, `LEGACY_MARKERS`, `owns`, порядок `body()`), `cli/docs/generated-tree.ts` (`isOwn` → `StateDocs.owns`). Тесты не правил.
+- `check` пакета: 3102 pass / 0 fail; 6 предупреждений `docs:covers` — до Ф3.
+- Стенд: 619 558 символов (как прототип); первая пересборка старого дерева — «записано 243, удалено 0», повтор — 0, `--check` — 0.
+- Отклонения: `PolicyText` и `SchemaText` — иерархии классов (`AllowAll/Leaf/AnyOf/AllOfPolicy`, `Object/Array/Variants/MapSchema`) из-за арх-теста `src/arch/kind-switch.test.ts`; `SchemaRoot` не нужен; `PolicyShape` — размеченное объединение; публичный `SchemaText.isObjectSchema` (сужение типа для `PropsText.inline()`); `PolicyText.line` бросает `TypeError` на непринятом значении.
+- Сомнения: корень с `properties` и `oneOf` сразу уйдёт в варианты (порядок как у прототипа); скрипт смысла на стенде — 602 узла с подписями и описаниями на месте, не найдено 44 описания полей (`payload` событий и данные ошибок строкой `поле: тип` — как до).
+
+## Отчёт ревью (`dmg-reviewer`, Opus, 40 вызовов, ≈133k, 5 мин)
+
+Блокеров нет; смысл на трёх страницах стенда не потерян сверх разрешённого (В-11, В-15). Иерархии `PolicyText`/`SchemaText` — честное «поведение вида в своём классе», не обход арх-теста; исключение — записать в шапку `kind-switch.test.ts`.
+
+Решения оркестратора — автору в правки (один круг): корень `properties`+`oneOf` — запасной JSON; пометка «(поля — в Def)» у объединения объектов; `PolicyText` — один вход `from(value) → PolicyText | undefined` без броска; `PolicyShape` — алиас `NormalizedRule`; `SchemaText.summary(unknown)` вместо публичного `isObjectSchema`; номера spec (`ФР-N`, `В-N`) из кода и тестов пакета убрать (CODE-04); строка исключения в `kind-switch.test.ts`; TST-08 — дубли страниц и юнитов (связи, `policy`, схемы, порядок, строка каталога событий, константы маркеров) удалить, `policy-text.test.ts:53` — проверять именно `rules`, мёртвая ветка инварианта смысла — убрать.
+
+Принято без правки:
+- ключевые слова схемы (`title`, `hint`, `default`, `minimum`, `minLength`, `$schema` корня…) в бывших JSON-корнях не пишутся — как у корней-объектов и раньше; записать в `reference/state.md` (Ф3) — по В-16 агенту они нужны редко, есть в Def;
+- кандидат в машинную проверку CODE-04 (номера spec трека в `src/**/*.ts`) — хвост Ф8 (`discussion.md` `dmg-core`).
