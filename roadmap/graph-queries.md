@@ -14,7 +14,7 @@
 ## Что решить spec
 
 - **Формат ответа** — текст для агента (`id`, подпись, путь к коду, вид связи) и `--json`; глубина `impact` и обход по видам рёбер.
-- **Пути к коду** — общие с треком `state-for-agents` ([итог](../conductor/tracks/state-for-agents_20261208/summary.md)): один источник — `CodePaths` `dmg-core`.
+- **Пути к коду** — общие с треком `state-for-agents` ([итог](../conductor/archive/state-for-agents_20261208/summary.md)): один источник — `CodePaths` `dmg-core`.
 - **Свежесть** — запрос по собранному `graph.json` или сборка на лету; что делать при устаревшем графе.
 - **Роли** — где роли (`dmg-tech-lead`, ревьюер) зовут `impact` вместо чтения страниц; строка в гайде и брифе.
 
@@ -25,4 +25,4 @@
 
 ## Порядок
 
-После трека `state-for-agents` (выполнен, [итог](../conductor/tracks/state-for-agents_20261208/summary.md)) — пути к коду готовы: `CodePaths` `dmg-core` 0.16.0.
+После трека `state-for-agents` (выполнен, [итог](../conductor/archive/state-for-agents_20261208/summary.md)) — пути к коду готовы: `CodePaths` `dmg-core` 0.16.0.

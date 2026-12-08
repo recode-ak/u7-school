@@ -1,6 +1,6 @@
 # Итог трека: состояние из графа — для агента-разработчика
 
-**Трек:** `state-for-agents_20261208` · [spec](./spec.md) · [plan](./plan.md)
+**Трек:** `state-for-agents_20261208` · [spec](./spec.md) · хвосты — [summary-tails.md](./summary-tails.md)
 
 ## Итог
 
