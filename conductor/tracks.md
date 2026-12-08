@@ -25,13 +25,13 @@
 
 ---
 
-- [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 19а очереди**
-*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
+- [?] **Кандидат: зачисление в идущий поток и возврат студента (D-DEBT-4) — п. 20 очереди**
+*Заготовка: [roadmap/stream-late-enrollment.md](../roadmap/stream-late-enrollment.md)*
 
 ---
 
-- [?] **Кандидат: зачисление в идущий поток и возврат студента (D-DEBT-4) — п. 20 очереди**
-*Заготовка: [roadmap/stream-late-enrollment.md](../roadmap/stream-late-enrollment.md)*
+- [?] **Кандидат: несколько курсов и школ одновременно; снять правило «одна живая запись» — п. 20а очереди**
+*Заготовка: [roadmap/multi-enrollment.md](../roadmap/multi-enrollment.md), журнал — [roadmap/deferred-features.md](../roadmap/deferred-features.md)*
 
 ---
 
