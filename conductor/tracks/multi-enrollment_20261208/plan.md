@@ -67,12 +67,12 @@
 - `D-OS-15` записан, `grep -n "одна\b.*живая\|Живая запись у человека одна\|нет живой записи" platform/domain/docs` пуст;
 - `bun run docs:gen --check`, `docs:links` и `bun run check` зелёные.
 
-## Завершение трека
+## Завершение трека [checkpoint: 75c50d8]
 
 - [x] Task: Финальный гейт — `CI=true bun test` против базовой линии, триаж по workflow `403e05b`
 - [x] Task: Хвосты приёмки → `summary-tails.md`; заготовку `roadmap/multi-enrollment.md` удалить `18ff951`
 - [x] Task: `summary.md` (с решениями без ответа), `tracks.md` `[x]`, `queue.md` п. 20а — вычеркнуть; тропинки по workflow `581bddf`, `18ff951`
-- [ ] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Итог' (Protocol in workflow.md) `75c50d8`
 
 ## Покрытие spec
 
