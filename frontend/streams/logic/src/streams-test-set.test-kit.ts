@@ -3,6 +3,7 @@ import {
   MentoringUiModuleDef,
   OpenSchoolUiSetDef,
   PeerReviewUiModuleDef,
+  ProfileUiModuleDef,
   StreamsUiModuleDef,
 } from '@u7-scl/ui';
 import {
@@ -35,6 +36,7 @@ export class StreamsTestSet {
       PeerReviewUiModuleDef,
       LearningUiModuleDef,
       MentoringUiModuleDef,
+      ProfileUiModuleDef,
     ],
   });
 
@@ -47,6 +49,7 @@ export class StreamsTestSet {
       StreamsTestSet.foreign(PeerReviewUiModuleDef),
       StreamsTestSet.foreign(LearningUiModuleDef),
       StreamsTestSet.foreign(MentoringUiModuleDef),
+      StreamsTestSet.foreign(ProfileUiModuleDef),
     ]);
   }
 

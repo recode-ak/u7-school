@@ -12,7 +12,7 @@
 
 - → Читает UC: [Курсы](../../open-school/course/listCourses.md), [Модули](../../open-school/course/listModules.md), [Счётчики отзывов о человеке](../../open-school/peer-review/getUserReviewStats.md), [Учёба человека](../../open-school/stream/getUserStudy.md), [Потоки](../../open-school/stream/listStreams.md), [Получить пользователя](../../open-school/user/getUser.md)
 - ← Включает: [Профиль](viewProfile.md)
-- ← Ведёт на экран: [👤 Профиль](../home/homeMenu.md#profile)
+- ← Ведёт на экран: [👤 Профиль](../home/homeMenu.md#profile), [👤 Профиль](../mentoring/studentHistory.md#profile), [👤 Профиль](../streams/enrollmentRequest.md#profile), [👤 Профиль](../streams/groupRequest.md#profile), [👤 Профиль](../streams/streamCard.md#profile), [👤 Профиль](../streams/streamStudents.md#profile)
 - ← Ведёт на экран: [Тебе написали](profileMessageReceived.md)
 - ← Направляет исход: [Профиль](viewProfile.md)
 

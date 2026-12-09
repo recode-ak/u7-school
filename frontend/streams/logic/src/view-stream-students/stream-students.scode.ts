@@ -10,12 +10,15 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import {
   CardGuard,
   ListPlace,
+  ProfilePerson,
   ProgramTitle,
   StudyRecordStates,
   StudyStatus,
   Visible,
 } from '@u7-scl/fe-app';
 import {
+  type PersonVo,
+  ProfileScreenDef,
   StreamCardScreenDef,
   StreamCompareScreenDef,
   StreamStudentsScreenDef,
@@ -38,15 +41,13 @@ type Screen = typeof StreamStudentsScreenDef;
 type Data = DataOf<Screen>;
 type Read = LoadContext<Screen>['read'];
 
-/** Имя в карточке, когда профиля нет или он не прочитан. */
-const NO_NAME = 'Студент';
-
 /**
  * Код карточки «Студенты потока»: метрики потока и один студент. Порядок,
  * положение и сводка — из `GetStreamProgressUcDef`, экран их не считает
  * (DOM-18). Листание — по записи в адресе; выбывшие скрыты без `showLeft`.
  * «Итог» и «Вернуть в поток» — по `canManage` и `canReinstate` потока (D-72).
- * Подробности — в тесте.
+ * Человек показанного студента — без запасного имени: профиль не прочитан —
+ * поля нет, а «Профиль» скрыт. Подробности — в тесте.
  *
  * @see ./stream-students.scode.test.ts
  */
@@ -91,6 +92,10 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
             ? {}
             : { nextStudentId: data.place.nextId }),
         }),
+    },
+    profile: {
+      done: ({ data }) =>
+        ProfileScreenDef.at({ userId: this.shownPerson(data).uuid }),
     },
     history: {
       done: ({ params, data }) =>
@@ -137,6 +142,7 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
           data.canManage &&
           data.student.state !== 'left',
       ),
+    profile: ({ data }) => Visible.when(data.student?.person !== undefined),
     history: ({ data }) => Visible.when(data.student !== undefined),
     compare: ({ data }) => Visible.when(data.student !== undefined),
     showLeft: ({ params, data }) =>
@@ -225,11 +231,11 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
     const record = progress.value.student;
     const card = calc.card;
     const state = StudyRecordStates.of(record, calc.awaitsOutcome);
-    const name = await this.nameOf(read, row.userId);
+    const person = await this.personOf(read, row.userId);
     const project = card.currentProject;
     return ok({
       studentId: row.studentId,
-      name,
+      ...(person === undefined ? {} : { person }),
       mark: StandingMarks.mark(row.standing),
       state,
       ...StudyStatus.of(state, card),
@@ -269,11 +275,24 @@ export class StreamStudentsScreenCode extends ScreenCode<Screen> {
     });
   }
 
-  /** Имя студента; чтение отказало или профиля нет — «Студент» (ERR-07). */
-  private async nameOf(read: Read, userId: string): Promise<string> {
+  /** Человек студента; чтение отказало или профиля нет — `undefined` (ERR-07). */
+  private async personOf(
+    read: Read,
+    userId: string,
+  ): Promise<PersonVo | undefined> {
     const users = await read(GetUsersByIdsUcDef, { userIds: [userId] });
-    if (!users.ok) return NO_NAME;
-    return users.value.find((user) => user.uuid === userId)?.name ?? NO_NAME;
+    if (!users.ok) return undefined;
+    const user = users.value.find((one) => one.uuid === userId);
+    return user === undefined ? undefined : ProfilePerson.of(user);
+  }
+
+  /** Человек показанного студента: «Профиль» без него скрыт, вызов без человека — дефект кода. */
+  private shownPerson(data: Data): PersonVo {
+    return CardGuard.required(
+      this.shown(data).person,
+      'streamStudents',
+      'человека',
+    );
   }
 
   /** Показанный студент: действия карточки без него скрыты, вызов без студента — дефект кода. */

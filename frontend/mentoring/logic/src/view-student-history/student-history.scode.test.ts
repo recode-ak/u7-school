@@ -5,7 +5,8 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { StudentHistoryScreenDef } from '@u7-scl/ui';
+import { ProfilePerson } from '@u7-scl/fe-app';
+import { type PersonVo, StudentHistoryScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
@@ -16,6 +17,7 @@ import {
   MentoringWorld,
   managedStream,
   movedTo,
+  profileOf,
   refuse,
   STUDENT_NAME,
   STUDENT_RECORD,
@@ -59,7 +61,7 @@ type Row = {
 
 type Data = {
   streamTitle: string;
-  studentName?: string;
+  person?: PersonVo;
   steps: Row[];
   view: 'steps' | 'day' | 'week';
   day?: { date: string; part: number; parts: number };
@@ -136,8 +138,16 @@ type Opened = Awaited<ReturnType<typeof open>>;
 
 const dataOf = (screen: Opened) => screen.view().data as Data;
 
+/** Имена действий без «Профиля»: его видимость — отдельные тесты ниже. */
 const actionNames = (screen: Opened) =>
-  screen.view().actions.map((action) => action.name);
+  screen
+    .view()
+    .actions.flatMap((action) =>
+      action.name === 'profile' ? [] : [action.name],
+    );
+
+/** Студент так, как его собирает код: поля показа записи профиля. */
+const STUDENT_PERSON = ProfilePerson.of(profileOf(STUDENT_USER, STUDENT_NAME));
 
 const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
@@ -163,7 +173,7 @@ describe('история шагов — публичность', () => {
     expect(asGuest.view().status).toBe('ready');
     expect(dataOf(asGuest)).toMatchObject({
       streamTitle: 'Fullstack JavaScript — осень',
-      studentName: STUDENT_NAME,
+      person: STUDENT_PERSON,
     });
     expect(dataOf(asStudent)).toEqual(dataOf(asGuest));
     expect(dataOf(asMentor)).toEqual(dataOf(asGuest));
@@ -181,7 +191,7 @@ describe('история шагов — публичность', () => {
 });
 
 describe('история шагов — чтения', () => {
-  test('история читается одним вызовом с потоком и записью; название потока — getStream, имя — getUsersByIds', async () => {
+  test('история читается одним вызовом с потоком и записью; название потока — getStream, человек — getUsersByIds', async () => {
     const kit = worldOf(history(3)).kit();
 
     await open(kit);
@@ -194,7 +204,7 @@ describe('история шагов — чтения', () => {
     ]);
   });
 
-  test('профиля студента нет — имени в данных нет, экран открыт', async () => {
+  test('профиля студента нет — человека в данных нет, экран открыт', async () => {
     const world = new MentoringWorld()
       .withStream(streamOf(1))
       .withStudent({ status: 'active' })
@@ -203,10 +213,10 @@ describe('история шагов — чтения', () => {
     const screen = await open(world.kit());
 
     expect(screen.view().status).toBe('ready');
-    expect('studentName' in dataOf(screen)).toBe(false);
+    expect('person' in dataOf(screen)).toBe(false);
   });
 
-  test('отказ getUsersByIds — имени нет, история показана', async () => {
+  test('отказ getUsersByIds — человека нет, история показана', async () => {
     const kit = worldOf(history(2)).kit();
     kit.ucs.answer(
       GetUsersByIdsUcDef,
@@ -218,7 +228,7 @@ describe('история шагов — чтения', () => {
     const screen = await open(kit);
 
     expect(screen.view().status).toBe('ready');
-    expect('studentName' in dataOf(screen)).toBe(false);
+    expect('person' in dataOf(screen)).toBe(false);
     expect(dataOf(screen).steps).toHaveLength(2);
   });
 
@@ -400,6 +410,38 @@ describe('история шагов — страницы', () => {
   });
 });
 
+describe('история шагов — «Профиль»', () => {
+  const profileOfScreen = (screen: Opened) =>
+    screen.view().actions.find((action) => action.name === 'profile');
+
+  test('профиль студента прочитан: «Профиль» доступен', async () => {
+    const screen = await open(worldOf(history(2)).kit());
+
+    expect(profileOfScreen(screen)?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test('профиля студента нет (пустой ответ): «Профиль» скрыт', async () => {
+    const world = new MentoringWorld()
+      .withStream(streamOf(1))
+      .withStudent({ status: 'active' })
+      .withHistory(history(2));
+
+    const screen = await open(world.kit());
+
+    expect(profileOfScreen(screen)).toBeUndefined();
+  });
+
+  test('«Профиль» ведёт на профиль студента (uuid человека, а не записи студента)', async () => {
+    const screen = await open(worldOf(history(2)).kit());
+
+    const outcome = await act(screen, 'profile');
+
+    expect(outcome).toEqual(movedTo('profile', { userId: STUDENT_USER }));
+  });
+});
+
 describe('история шагов — пусто и возврат', () => {
   test('шагов нет: список пуст, страница одна, листания и режимов нет, «К студенту» остаётся', async () => {
     const screen = await open(worldOf([]).kit());
@@ -416,7 +458,7 @@ describe('история шагов — пусто и возврат', () => {
 
       expect(dataOf(screen)).toEqual({
         streamTitle: 'Fullstack JavaScript — осень',
-        studentName: STUDENT_NAME,
+        person: STUDENT_PERSON,
         steps: [],
         view,
         page: 0,

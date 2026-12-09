@@ -1,9 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { StudentErrors } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import {
+  GetUsersByIdsUcDef,
+  type UserView,
+} from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import { EnrollmentRequestScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import {
   MENTOR,
   movedTo,
@@ -16,8 +21,8 @@ import {
 } from '../streams-world.test-kit';
 
 // Экран заявки в идущий поток для ментора: заявка — в списке
-// `listEnrollmentRequests` (есть — ждёт, нет — решена или чужая), имя подавшего
-// — `getUsersByIds`, название потока — `getStream`. Не-ментор получает отказ
+// `listEnrollmentRequests` (есть — ждёт, нет — решена или чужая), подавший
+// (человек и адрес сообщества) — `getUsersByIds`, название потока — `getStream`. Не-ментор получает отказ
 // чтения домена — экран закрыт. Решённая заявка: строка «Заявка уже
 // рассмотрена», действий нет. «Принять» — за подтверждением, «Отклонить» — форма
 // с причиной (поле `reason` из домена: пустая отклоняется схемой, пределы 1…500);
@@ -54,6 +59,12 @@ const world = () =>
       },
     ]);
 
+/** Подавший так, как его собирает код: поля показа записи профиля. */
+const applicant = () => ({
+  person: ProfilePerson.of(world().requestProfiles([APPLICANT])[0] as UserView),
+  communityUrl: COMMUNITY_URL,
+});
+
 const open = (kit: RuntimeKit, subject = MENTOR, studentId = REQUEST) =>
   kit.runtime.open(
     EnrollmentRequestScreenDef.at({ streamId: STREAM, studentId }),
@@ -81,14 +92,14 @@ const decline = (screen: Opened, reason: string) =>
   });
 
 describe('экран заявки — данные', () => {
-  test('заявка ждёт решения: название потока, имя, момент подачи; чтения — заявки потока, профиль подавшего, поток', async () => {
+  test('заявка ждёт решения: название потока, подавший с адресом сообщества, момент подачи; чтения — заявки потока, профиль подавшего, поток', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);
 
     expect(screen.view().data).toStrictEqual({
       streamTitle: 'Поток 1',
-      studentName: NAME,
+      applicant: applicant(),
       requestedAt: REQUESTED_AT,
       pending: true,
     });
@@ -103,7 +114,7 @@ describe('экран заявки — данные', () => {
     ]);
   });
 
-  test('профиля нет — данные без имени (вид напишет «Студент»), экран открыт', async () => {
+  test('профиля нет — данные без подавшего (вид напишет «Студент»), экран открыт', async () => {
     const kit = world()
       .withRequests(STREAM, [
         { studentId: REQUEST, userId: APPLICANT, requestedAt: REQUESTED_AT },
@@ -119,7 +130,7 @@ describe('экран заявки — данные', () => {
     });
   });
 
-  test('отказ getUsersByIds — имени нет, экран открыт', async () => {
+  test('отказ getUsersByIds — подавшего нет, экран открыт', async () => {
     const kit = world().kit();
     kit.ucs.answer(
       GetUsersByIdsUcDef,
@@ -138,7 +149,7 @@ describe('экран заявки — данные', () => {
     });
   });
 
-  test('заявки нет в списке (решена или адрес чужой) — «Заявка уже рассмотрена», имя и момент подачи не раскрыты', async () => {
+  test('заявки нет в списке (решена или адрес чужой) — «Заявка уже рассмотрена», подавший и момент подачи не раскрыты', async () => {
     const kit = world().kit();
 
     const screen = await open(
@@ -225,6 +236,46 @@ describe('экран заявки — действия', () => {
         optional: false,
       },
     ]);
+  });
+});
+
+describe('экран заявки — «Профиль»', () => {
+  test('заявка ждёт, профиль подавшего прочитан: «Профиль» доступен', async () => {
+    const screen = await open(world().kit());
+
+    expect(actionOf(screen, 'profile')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test('заявка решена или чужая: «Профиль» скрыт вместе с подавшим', async () => {
+    const screen = await open(
+      world().kit(),
+      MENTOR,
+      '00000000-0000-4000-8000-0000000e0999',
+    );
+
+    expect(actionOf(screen, 'profile')).toBeUndefined();
+  });
+
+  test('профиль подавшего не прочитан (пустой ответ): «Профиль» скрыт', async () => {
+    const kit = world()
+      .withRequests(STREAM, [
+        { studentId: REQUEST, userId: APPLICANT, requestedAt: REQUESTED_AT },
+      ])
+      .kit();
+
+    const screen = await open(kit);
+
+    expect(actionOf(screen, 'profile')).toBeUndefined();
+  });
+
+  test('«Профиль» ведёт на профиль подавшего (его uuid, а не записи-заявки)', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({ action: 'profile', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('profile', { userId: APPLICANT }));
   });
 });
 

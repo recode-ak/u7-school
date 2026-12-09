@@ -31,7 +31,7 @@
 ## Свойства
 
 - `hint`: Открылся набор на поток — запишись или отмени желание
-- `examples`: course, module, noMentor, running, closed
+- `examples`: course, module, temporary, noMentor, running, closed
 
 ### `params`
 

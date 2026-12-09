@@ -20,6 +20,11 @@ import * as v from 'valibot';
 import { StreamProgramScreenDef } from '../../learning/shared/stream-program.screen';
 import { MentorStreamsScreenDef } from '../../mentoring/my-streams/mentor-streams.screen';
 import { ScopeReviewsScreenDef } from '../../peer-review/read-scope-reviews/scope-reviews.screen';
+import {
+  PERSON_EXAMPLE_COMMUNITY,
+  type PersonContactVo,
+} from '../../profile/shared/person-data';
+import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { StreamNextScreenDef } from '../choose-next/stream-next.screen';
 import { EnrollmentRequestsScreenDef } from '../decide-enrollment-request/enrollment-requests.screen';
 import { StreamEnrollScreenDef } from '../enroll-in-stream/stream-enroll.screen';
@@ -37,12 +42,26 @@ const STUDENT_RECORD = 'e1a2b3c4-6666-4a5b-8c6d-7e8f90a1b206';
 /** Старт потока примеров: 01.09.2026 19:00 по Уральску (UTC+5). */
 const START = Date.UTC(2026, 8, 1, 14);
 
+/** Ментор примеров: имя задано, ник есть; `uuid` — человек для профиля. */
+const MENTOR = {
+  uuid: 'e1a2b3c4-cccc-4a5b-8c6d-7e8f90a1b2c1',
+  name: 'Алексей Ментор',
+  nick: 'alexey_mentor',
+  nameSource: 'given',
+} as const;
+
+/** Связь с человеком примеров: группа сообщества школы. */
+const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
+  person,
+  communityUrl: PERSON_EXAMPLE_COMMUNITY,
+});
+
 /** Поля карточки потока примеров. */
 const CARD = {
   title: 'Fullstack JavaScript — осень',
   description:
     'Девять недель практики: от синтаксиса до первого проекта в команде.',
-  mentorName: 'Алексей Ментор',
+  mentor: contactOf(MENTOR),
   startDate: START,
   venue: 'ул. Щукина, 5',
   studentsCount: 8,
@@ -75,7 +94,7 @@ export const StreamCardScreenDef = ScreenDef.define({
   name: 'streamCard',
   label: 'Карточка потока',
   description:
-    'Поток: описание, ментор, старт, студенты, отзывы и действия по правам — запись, уход из потока, программа, детали, запуск, завершение, архив и правка (отдельный экран). Недоступное человеку — скрыто: «Записаться» и «Что дальше?» видны, только когда их можно нажать.',
+    'Поток: описание, ментор с ником или подсказкой связи, старт, студенты, отзывы и действия по правам — «Профиль» ментора, запись, уход из потока, программа, детали, запуск, завершение, архив и правка (отдельный экран). Недоступное человеку — скрыто: «Записаться» и «Что дальше?» видны, только когда их можно нажать.',
   hint: 'Что за поток, кто ведёт и как записаться',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -118,6 +137,13 @@ export const StreamCardScreenDef = ScreenDef.define({
         'Список ждущих заявок в идущий поток; видна ментору потока, пока заявки есть, число заявок — в подписи.',
       hint: 'Реши, кого пустить в идущий поток',
       to: (): readonly AnyScreenDef[] => [EnrollmentRequestsScreenDef],
+    },
+    profile: {
+      label: '👤 Профиль',
+      description:
+        'Профиль ментора потока: имя, достижения, связь с ним; видна, когда профиль ментора прочитан.',
+      hint: 'Посмотреть профиль',
+      to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
     },
     reviews: {
       label: '💬 Отзывы',
@@ -317,6 +343,38 @@ export const StreamCardScreenDef = ScreenDef.define({
         canManage: true,
         canComplete: true,
         canEditDescription: true,
+      },
+    },
+    noNick: {
+      label: 'Ментор без ника',
+      description:
+        'У ментора нет ника: под строкой ментора подсказка, кнопка «Группа сообщества» перед «Войти в группу».',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        mentor: contactOf({
+          uuid: MENTOR.uuid,
+          name: MENTOR.name,
+          nameSource: 'given',
+        }),
+        statusLabel: '🟡 Набор открыт',
+        isEnrolling: true,
+        activeStudentId: STUDENT_RECORD,
+        groupInviteUrl: GROUP_INVITE_EXAMPLE_URL,
+      },
+    },
+    temporary: {
+      label: 'Ментор с временным именем',
+      description:
+        'Ментор ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      params: { streamId: STREAM },
+      data: {
+        ...CARD,
+        mentor: contactOf({
+          ...MENTOR,
+          name: 'Алексей',
+          nameSource: 'default',
+        }),
       },
     },
     longDescription: {

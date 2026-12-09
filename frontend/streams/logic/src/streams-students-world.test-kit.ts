@@ -9,7 +9,10 @@ import {
   type StudentStatus,
   type StudentView,
 } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import {
+  GetUsersByIdsUcDef,
+  type UserView,
+} from '@u7-scl/domain/user/contract';
 import { ok } from 'dmg-core';
 import type { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { refuse, StreamsWorld } from './streams-world.test-kit';
@@ -97,6 +100,17 @@ export const studentRecordOf = (i: number): string =>
 /** Пользователь студента мира по номеру (с нуля). */
 export const studentUserOf = (i: number): string =>
   `00000000-0000-4000-8000-00000010${String(i).padStart(4, '0')}`;
+
+/** Запись профиля студента мира по номеру: так её отдаёт `getUsersByIds`. */
+export const studentProfileOf = (i: number, name: string): UserView => ({
+  uuid: studentUserOf(i),
+  name,
+  telegramId: 5_000_000_000 + i,
+  roles: ['GUEST'],
+  createdAt: 0,
+  updatedAt: 0,
+  version: 1,
+});
 
 /** `count` студентов в одном положении: имена «Студент 1…», проценты 50. */
 export const students = (
@@ -187,17 +201,7 @@ export class StudentsWorld extends StreamsWorld {
       const { userIds } = call.input as { userIds: readonly string[] };
       const named = this.entries().flatMap(({ seed, no }) =>
         seed.name !== undefined && userIds.includes(studentUserOf(no))
-          ? [
-              {
-                uuid: studentUserOf(no),
-                name: seed.name,
-                telegramId: 5_000_000_000 + no,
-                roles: ['STUDENT'],
-                createdAt: 0,
-                updatedAt: 0,
-                version: 1,
-              },
-            ]
+          ? [studentProfileOf(no, seed.name)]
           : [],
       );
       return ok([...named, ...this.requestProfiles(userIds)]);

@@ -8,6 +8,8 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import { StudyProgressScreenDef } from '../../learning/shared/study-progress.screen';
+import { PersonVo } from '../../profile/shared/person-data';
+import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 
 /** Поток примеров: поток хаба. */
 const STREAM = '00000000-0000-4000-8000-0000000b0001';
@@ -15,9 +17,16 @@ const STREAM = '00000000-0000-4000-8000-0000000b0001';
 /** Запись студента примеров: её id — адрес экрана. */
 const RECORD = '00000000-0000-4000-8000-0000000e0001';
 
-/** Название потока и имя студента в примерах. */
+/** Название потока в примерах. */
 const TITLE = 'Fullstack JavaScript — осень';
-const NAME = 'Алия Сеитова';
+
+/** Студент примеров: человек с заданным именем; адрес профиля — его `uuid`, а не запись. */
+const PERSON = {
+  uuid: '00000000-0000-4000-8000-0000000d0001',
+  name: 'Алия Сеитова',
+  nick: 'aliya_seitova',
+  nameSource: 'given',
+} as const;
 
 /** Длинные названия: проверка лимита сообщения на большом дне. */
 const LONG_TITLE =
@@ -146,11 +155,9 @@ export const StudentHistoryScreenDef = ScreenDef.define({
   ],
   data: v.object({
     streamTitle: v.pipe(v.string(), v.description('Название потока')),
-    studentName: v.optional(
-      v.pipe(
-        v.string(),
-        v.description('Имя студента; нет — профиль не найден'),
-      ),
+    person: v.pipe(
+      v.optional(PersonVo),
+      v.description('Студент; профиль не найден — поля нет'),
     ),
     steps: v.pipe(
       v.array(
@@ -269,6 +276,13 @@ export const StudentHistoryScreenDef = ScreenDef.define({
         'Следующая страница режима: более давние шаги, день или неделя.',
       hint: 'Показать более давнее',
     },
+    profile: {
+      label: '👤 Профиль',
+      description:
+        'Профиль студента, чью историю смотрят; видна, когда профиль прочитан.',
+      hint: 'Посмотреть профиль',
+      to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
+    },
     toStudent: {
       label: '⬅️ К студенту',
       description: 'Возврат к прогрессу студента.',
@@ -285,7 +299,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         view: 'steps',
-        studentName: NAME,
+        person: PERSON,
         steps: FIRST_PAGE,
         page: 0,
         pages: 1,
@@ -299,7 +313,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         view: 'steps',
-        studentName: NAME,
+        person: PERSON,
         steps: [
           passed(2, 'Основы JavaScript · Переменные — шаг 2/3'),
           passed(1, 'Основы JavaScript · Переменные — шаг 1/3'),
@@ -316,7 +330,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         view: 'steps',
-        studentName: NAME,
+        person: PERSON,
         steps: [
           {
             issuedAt: issued(1),
@@ -341,6 +355,20 @@ export const StudentHistoryScreenDef = ScreenDef.define({
         pages: 1,
       },
     },
+    temporary: {
+      label: 'Временное имя',
+      description:
+        'Студент ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      params: { streamId: STREAM, studentId: RECORD },
+      data: {
+        streamTitle: TITLE,
+        view: 'steps',
+        person: { ...PERSON, name: 'Алия', nameSource: 'default' },
+        steps: [passed(1, 'Основы JavaScript · Переменные — шаг 1/3')],
+        page: 0,
+        pages: 1,
+      },
+    },
     empty: {
       label: 'Шагов ещё нет',
       description: 'Студенту пока не выдан ни один шаг: только «К студенту».',
@@ -348,7 +376,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       data: {
         streamTitle: TITLE,
         view: 'steps',
-        studentName: NAME,
+        person: PERSON,
         steps: [],
         page: 0,
         pages: 1,
@@ -361,7 +389,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD, view: 'day', page: 1 },
       data: {
         streamTitle: TITLE,
-        studentName: NAME,
+        person: PERSON,
         steps: FIRST_PAGE,
         view: 'day',
         day: { date: '2026-12-01', part: 0, parts: 1 },
@@ -376,7 +404,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD, view: 'day' },
       data: {
         streamTitle: LONG_TITLE,
-        studentName: NAME,
+        person: PERSON,
         steps: Array.from({ length: 10 }, (_, i) =>
           passed(10 - i, LONG_PLACE(10 - i)),
         ),
@@ -393,7 +421,7 @@ export const StudentHistoryScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: RECORD, view: 'week' },
       data: {
         streamTitle: TITLE,
-        studentName: NAME,
+        person: PERSON,
         steps: [],
         view: 'week',
         week: WEEK,

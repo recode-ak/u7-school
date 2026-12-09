@@ -398,3 +398,249 @@
 - **Цена чтений:** без роста (Р-6); триггер пересмотра — появление в «Студентах» списка с именами всех студентов (тогда `getUsersByIds` один раз на список, а не на строку).
 
 ## Отчёты
+
+### Red — dmg-test-designer
+
+Red готов, прод-код не тронут. Все `*.scode.test.ts` и `profile-person.test.ts` красные на уровне модуля: нет экспорта `ProfilePerson` из `@u7-scl/fe-app`. По существу изменённых и новых утверждений я их не проверил: ни один тест не дошёл до выполнения. Временную копию класса в `fe-app` для проверки я сделал, но классификатор прав её запретил, и я не стал обходить запрет.
+
+## Файлы
+
+**Перенос `ProfilePerson`**
+- `frontend/app/src/profile-person.test.ts` — перенесён из `frontend/profile/logic/src/` (2 теста, поведение прежнее).
+  - Импорт `personOf` из обвязки профиля заменён локальной записью `UserView` с теми же полями. `fe-app` не может брать обвязку чужого модуля (UI-30).
+  - Старый файл удалён.
+- `frontend/profile/logic/src/message-recipient.test.ts` — импорт `ProfilePerson` теперь из `@u7-scl/fe-app`. Остальные тесты профиля `ProfilePerson` не импортируют.
+
+**Тесты кода** (`frontend/*/logic/src`)
+- `streams/decide-enrollment-request/enrollment-request.scode.test.ts` — форма `applicant`; блок «Профиль».
+- `streams/decide-group-join/group-request.scode.test.ts` — форма `applicant`; блок «Профиль».
+- `streams/view-stream/stream-card.scode.test.ts` — форма `mentor`; блок «Профиль».
+- `streams/view-stream-students/stream-students.scode.test.ts` — `student.person`; блок «Профиль».
+- `streams/enroll-in-stream/stream-enroll.scode.test.ts` — `mentor: { person, communityUrl }`.
+- `mentoring/view-student-history/student-history.scode.test.ts` — `person`; блок «Профиль».
+- `courses/answer-invite/stream-invite.scode.test.ts` — `mentor: { person, communityUrl }`.
+
+**Тесты видов** (`frontend/*/chat/src`)
+- `streams/chat/.../stream-enroll.view.test.ts`, `group-request.view.test.ts`, `stream-students.view.test.ts`.
+- `mentoring/chat/.../student-history.view.test.ts`.
+
+**Тестовые обвязки**
+- `streams-world.test-kit.ts`: `mentorView()` и `requestProfiles()` стали публичными. Они нужны, чтобы собрать ожидание `ProfilePerson.of(запись)`.
+- `streams-group-world.test-kit.ts`: экспорт `profileOf` и `PersonSeed`.
+- `streams-students-world.test-kit.ts`: новый экспорт `studentProfileOf(i, name)`. Литерал записи вынесен из `answer`. Роль `'STUDENT'` заменена на `'GUEST'`: `'STUDENT'` не входит в тип ролей, и `tsc` на этом упал.
+- `mentoring-world.test-kit.ts`: экспорт `profileOf(uuid, name)`, литерал вынесен.
+- `courses-test-set.test-kit.ts`: константа `COMMUNITY_URL` и `coursesCodes({ communityUrl: COMMUNITY_URL })`.
+- `streams-test-set.test-kit.ts`: правок не нужно, адрес он уже передаёт.
+
+## Тесты в числах
+
+| | Определений | Что |
+|---|---|---|
+| Новые | 16 | «Профиль»: enrollment-request 4 (доступен; скрыт при решённой заявке; скрыт при пустом профиле; переход), group-request 3 (`test.each` из 3 статусов, скрыт, переход), stream-card 3, stream-students 3, student-history 3 |
+| Изменённые | 19 | enrollment-request 3, group-request 3, stream-card 3, stream-students 4, stream-enroll.scode 4 (3 данных + блок ментора), student-history 3, stream-invite 2, stream-enroll.view `test.each` 1 (данные и текст строки), message-recipient (импорт) |
+| Перенесённые | 2 | `profile-person.test.ts` |
+| Удалённые | 14 | таблица ниже |
+
+Новых определений 16 при ожидании около 10. Лишнее я убрал: «профиль не прочитан (отказ чтения)» в пяти файлах дублирует тесты данных, где отказ и пустой ответ уже дают «человека нет».
+
+## Удаления
+
+| Файл:тест | Что защищал | Где покрыто |
+|---|---|---|
+| `stream-enroll.view.test.ts` «ментор с ником — … (t.me/<ник>)» | формат старой строки с адресом в тексте | снимок `streamEnroll withMentor`; ссылка-ник — `contact-links.test.ts` |
+| `stream-enroll.view.test.ts` «ника нет, есть communityUrl — ссылка на сообщество» | ссылка на сообщество без ника | снимок `streamEnroll withMentorNoNick` |
+| `stream-enroll.view.test.ts` «ментора в данных нет — строки нет» | отсутствие строки | снимки `openKey` и `openJoin` |
+| `stream-enroll.scode.test.ts` «у профиля нет ника — communityUrl в данных» | старое поведение (отдельное условное поле) | отменено: адрес теперь всегда внутри `mentor`; без ника покрыт данными «поток без слова» |
+| `stream-enroll.scode.test.ts` «есть ник — communityUrl нет» | старое поведение | отменено |
+| `group-request.scode.test.ts` «у профиля нет ника — данные без ника» | отсутствие поля `nick` | `profile-person.test.ts` («без необязательных полей») |
+| `group-request.view.test.ts` «ждёт, имя и ник» | «Кто: Имя (@ник)» и порядок строк | снимок `groupRequest pending` |
+| `group-request.view.test.ts` «ника нет — имя без скобок» | то же | снимок и новый пример `noNick` |
+| `group-request.view.test.ts` «профиля нет» | строка без человека | снимок `groupRequest noProfile` |
+| `group-request.view.test.ts` `test.each` принята/отклонена | итог вместо причины | снимки `groupRequest approved` и `declined` (2 прогона, считаю одним определением) |
+| `stream-students.view.test.ts` «заголовок блока — значок имя и место i/N» | строка `🏃 Имя  2/3` | снимок `streamStudents studying` |
+| `stream-students.view.test.ts` «единственный студент — 1/1 не рисуется» | место из одного не рисуется | снимок `streamStudents single`. Бриф предлагал оставить, но снимок показывает ровно это. |
+| `student-history.view.test.ts` «заголовок с именем, поток, Страница нет» | заголовок и «Поток: …» | снимок `studentHistory full` |
+| `student-history.view.test.ts` «имени нет — студент; страниц несколько» | «студент» и «Страница: 2 из 3» | снимки `studentHistory noName` и `paged` |
+
+Оставлены без правок по брифу: `group-request.view.test.ts` — «граница суток» и «данных нет». В `stream-students.view.test.ts` в `STUDENT` поле `name` заменено на `person`.
+
+Сценарии, которые должны пережить перенос, — переносимый `profile-person.test.ts` и сторож «число чтений» в `stream-students.scode.test.ts` (без правок).
+
+## Красный прогон
+
+- `profile-person.test.ts`: `Cannot find module './profile-person'`, 0 pass, 1 fail.
+- `message-recipient.test.ts` и все 6 `*.scode.test.ts` (enrollment-request, group-request, stream-card, stream-students, stream-enroll, student-history, stream-invite): `SyntaxError: Export named 'ProfilePerson' not found in .../fe-app/src/index.ts`, 0 pass, 1 fail на файл.
+- `tsc`: пакеты `streams-logic` и `mentoring-logic` не дают ошибок, кроме отсутствующего экспорта `ProfilePerson`. Пакет `courses-logic` дополнительно даёт `TS2554 courses-test-set.test-kit.ts(40,20): Expected 0 arguments, but got 1` — нет `CoursesFacts`, это красное от отсутствующего прод-кода. Пакет `profile-logic` и `fe-app` дают только отсутствие `./profile-person`.
+- `stream-enroll.view.test.ts`: 4 теста красные (`toContain` — вид ещё читает `mentor.name`, а не `mentor.person`). Остальные тесты файла зелёные.
+- Зелёные: `group-request.view.test.ts` 2 pass, `stream-students.view.test.ts` 13 pass, `student-history.view.test.ts` 11 pass (форма данных в них не менялась).
+- `biome check frontend` чистый. Строк «Р-N», «Q-N», «бриф» в тестах и обвязках нет.
+
+## Эскалации
+
+Нет. Единственная заминка: классификатор запретил временный экспорт `ProfilePerson` в `fe-app`, поэтому проверка красных причин по существу отложена до зелёного шага.
+
+## Что автору учесть
+
+1. `ProfilePerson` переносится в `frontend/app/src/profile-person.ts` и экспортируется из `index.ts`. Сам файл для `profile-person.test.ts` должен лежать рядом: `./profile-person`. Удалить `frontend/profile/logic/src/profile-person.ts` и поправить три импортёра (`profile.scode.ts`, `message-recipient.ts`, `profile-message-received.ncode.ts`).
+2. В тестах пяти экранов хелпер `actionNames` исключает действие `profile`. Он нужен в enrollment-request, group-request, stream-card и student-history, где остались полные списки действий (в `stream-students.scode.test.ts` его нет — там такие списки только на пустом экране без человека). Поэтому порядок `profile` в Def экранов тестами не задан. В блоке «Профиль» действие проверяется через `actionOf(screen, 'profile')`.
+3. Переход проверяется как `movedTo('profile', { userId })`. Берётся uuid человека (`APPLICANT`, `MENTOR`, `studentUserOf(1)` у показанного второго студента, `STUDENT_USER`), а не записи заявки или студента.
+4. «Студенты потока»: нет профиля, значит в блоке нет ни `person`, ни `name`. Фолбэк «Студент» и `NO_NAME` уходят в вид.
+5. Данные видов в тестах:
+   - `stream-enroll.view.test.ts` ждёт строку `Вопросы по записи — ментору: Алия Нурланова` при `mentor: { person: { uuid, name, nick }, communityUrl }`. Отдельной строки ника внутри `linesOf` тест не проверяет.
+   - В `stream-enroll.view.test.ts` и `group-request.view.test.ts` заглушка набора показа — `{ message, options: [] }`. Если `ContactLinks` потребует больше возможностей kit, дополнять заглушку придётся на шаге Green.
+6. Примеры `noPerson` для `studentHistory` и `streamStudents` добавлять не нужно: уже есть `noName` (в обоих снимках «студент»/«Студент»). Достаточно перевести их на «человека нет». Новые примеры `temporary` и `noNick` — по Р-7.
+7. Снимки не обновлялись: правку `.snap` оставляю автору.
+
+Файлы: все пути выше — от `/home/nur/dev/kalki/u7-school-my-profile/frontend/`.
+
+### Green — dmg-ui-author
+
+**Статус: код среза готов, гейт красный.** Красных 7 тестов из 7564. Причина у всех — тесты и обвязка (Red не закончен), а не прод-код. Править тесты я не вправе, поэтому это эскалация (ниже).
+
+## Файлы
+
+**Описание (`platform/ui/src`)**
+- `profile/shared/person-data.ts`:
+  - добавлены `PersonContactVo` и `PERSON_EXAMPLE_COMMUNITY`;
+  - экспорт `PersonContactVo` добавлен в `index.ts`.
+- `streams/shared`:
+  - `enrollment-request-data.ts`: `applicant`.
+  - `student-group-data.ts`: `GroupRequestFields.applicant`.
+  - `stream-data.ts`: `mentor`.
+  - `enroll-data.ts`: `mentor: PersonContactVo`. Верхнее `communityUrl` и `communityAsk` удалены.
+- Экраны с действием `profile`, примерами `temporary` и `noNick`:
+  - `enrollment-request.screen.ts`, `group-request.screen.ts`, `stream-card.screen.ts`: `temporary` и `noNick`.
+  - `stream-students.screen.ts`, `student-history.screen.ts`: `temporary`. У них вместо `noNick` остался `noName`.
+  - `stream-enroll.screen.ts`, `stream-invite.screen.ts`: данные на `PersonContactVo` и `temporary`. Действия `profile` у них нет (Р-4).
+- В `leads` пяти сторис добавлен `ViewProfileStoryDef`. В `decide-group-join.story.ts` у сторис раньше не было `leads` — добавлен.
+
+**Код (`frontend/*/logic/src`)**
+- `streams`: пять scode, `streams-codes.ts` (`streamsCodes(facts: StreamsFacts)` без значения по умолчанию), `streams-facts.types.ts` (`communityUrl` обязателен).
+- `mentoring`: `student-history.scode.ts`.
+- `courses`: `stream-invite.scode.ts`, `courses-codes.ts`, новый `courses-facts.types.ts`.
+- `profile`: три импорта `ProfilePerson` переведены на `@u7-scl/fe-app`.
+
+**Канал (`frontend/*/chat`)**
+- Семь видов на `PersonLabel` и `ContactLinks`: пять в `streams` и по одному в `mentoring` и `courses`. Из `streams` задеты заявка, заявка в группу, карточка потока, «Студенты» и запись.
+- В `streams/chat` и `courses/chat` добавлена зависимость `@u7-scl/fe-profile-chat` (`package.json`).
+
+**Оболочка и прочее**
+- Переезд: `frontend/app/src/profile-person.ts` — через `git mv`, переименование уже в индексе. Экспорт добавлен в `frontend/app/src/index.ts`.
+- `runners/u7-bot/src/ui/open-school-bot-codes.ts`: одна строка `coursesCodes({ communityUrl: facts.communityGroup.url })`.
+- `bun.lock`: через `bun install --lockfile-only`, без сети, добавились ровно 2 строки workspace-зависимости.
+- `docs/architecture/frontend.md` и `ui-module.md`: `ProfilePerson` добавлен в список общего кода `fe-app`.
+- `docs/state`: перегенерирован.
+- Снимок `.snap`: обновлён, см. ниже.
+
+`gen` не запускал.
+
+## Граф
+
+- До: 684 узла, 1202 ребра.
+- После: **689 узлов, 1212 рёбер**.
+- Расхождение с брифом: ожидалось ≈1217. Действия не соединены с экраном ребром `includes`, это просто узлы. В графе `leads` и `leadsTo` по 5 новых рёбер (проверил по `graph.json`), итого +10, а не +15. Читаемость графа не страдает.
+
+## Тесты по полному `bun run check`
+
+- **7557 pass, 7 fail** (7564 тестов, 599 файлов).
+- Шаги до `bun test` зелёные: `dmg:check`, `agents:check`, `docs`, `docs:links`, `docs gen --check`, `lint`, `tslint`.
+- `bun run arch:check` зелёный (0 нарушений).
+- `bun run scripts/agent-gate.ts` красный по тем же 7 тестам. Один раз он ещё показал расхождение `docs gen` после переименования примера; я пересобрал граф и docs, расхождение ушло.
+
+## Эскалации: что сломано в тестах и как чинить (нужен тестировщик)
+
+1. **Пять тестов «Профиль ведёт на …» падают с `SERVER_INTERNAL`.**
+   - Файлы: `enrollment-request.scode.test.ts`, `group-request.scode.test.ts`, `stream-card.scode.test.ts`, `stream-students.scode.test.ts`, `student-history.scode.test.ts`.
+   - Причина: в тестовых наборах нет модуля `profile`, и `ProfileScreenDef.at()` не строится.
+   - Правка:
+     - В `frontend/streams/logic/src/streams-test-set.test-kit.ts` и `frontend/mentoring/logic/src/mentoring-test-set.test-kit.ts` добавить `ProfileUiModuleDef` в `modules`.
+     - Добавить `foreign(ProfileUiModuleDef)` в реестр.
+   - Проверка: я на минуту применил эту правку к `streams`-набору, `bun test frontend/streams/logic` дал 653 pass, 0 fail, и вернул файл. `mentoring`-набор не проверял. Причина у него та же.
+2. **`runners/u7-bot/src/ui/open-school-bot.preview.test.ts`, тест «карточка потока у ментора: … рядами».**
+   - Кнопка «👤 Профиль» встала отдельной строкой между рядами «Детали/Студенты/Отзывы» и «Запустить/Изменить».
+   - Правка: добавить `['👤 Профиль'],` перед `['🚀 Запустить', '✏️ Изменить']`.
+3. **В том же файле таблицы `cases` не содержат новых примеров, поэтому снимков для них нет.**
+   - Тесты вида — это перечисление `[экран, пример]`, автоматом примеры не подхватываются.
+   - Нужно добавить:
+     - `StreamInviteScreenDef 'temporary'`;
+     - `StreamCardScreenDef 'noNick'` и `'temporary'`;
+     - `StreamEnrollScreenDef 'temporary'`;
+     - `GroupRequestScreenDef 'noNick'` и `'temporary'`;
+     - `EnrollmentRequestScreenDef 'noNick'` и `'temporary'`;
+     - `'temporary'` в списки `StreamStudentsScreenDef` и `StudentHistoryScreenDef`.
+   - Затем прогнать `bun test -u` по этому файлу. Итого 10 новых снимков (7 `temporary`, 3 `noNick`; у `streamEnroll` и `streamInvite` `noNick` уже есть).
+   - Я пробовал применить эти правки временно, классификатор запретил — не обходил.
+   - После добавления снимки новых примеров появятся.
+   - Не проверено: лимит CH-01 для новых примеров. Сообщения заявки и карточки с ником и подсказкой проверит только сборка этих снимков. `long` и `longDescription` в существующих снимках укладываются.
+4. **`runners/u7-bot/tests/e2e/streams-group.e2e.test.ts:769`.**
+   - Тест ждёт строку `Аскар (@askar_zh)`. Теперь экран пишет `Кто: Аскар` и `💬 Ник: @askar_zh`. Это не таймаут.
+   - Греп Р-12 этого утверждения не нашёл (искали «Кто:», а строка `Аскар (@…)` без него).
+   - Правка: ожидать `Кто: Аскар` и `Ник: @askar_zh`.
+
+## Снимок
+
+- Существующие примеры обновились: 60 hunks в `.snap`, +85 / −47 строк. Затронуты только семь экранов.
+  - Ник стал отдельной строкой `💬 Ник: @…`, `(t.me/…)` в тексте исчез.
+  - Кнопка `[👤 Профиль]` добавлена на пяти экранах входа.
+  - Без ника появились подсказка и кнопка «👥 Группа сообщества (url)» (`streamInvite module`, `streamEnroll withMentorNoNick`).
+- Новых записей нет — см. пункт 3 выше.
+
+## Греп-критерии 2–9
+
+- **2.** `grep t.me/${` пусто. Грепы по семи видам (`.nick`, `studentName`, `mentorName`, `mentor.name`, `applicant.name`, `data.name`) пусты.
+- **3.** `fe-profile` в логике пуст. `fe-profile-chat` есть по одной строке в `streams/chat` и `courses/chat`, в `mentoring/chat` нет. Импорты только `…/public`, 5 файлов.
+- **4.** `telegramId` — пусто.
+- **5.** Греп не пуст. Остальные совпадения — чужие экраны и уведомления, которых срез не трогал, но греп их ловит:
+  - `remove-candidate`, `student-outcome`;
+  - `program-finished` и другие уведомления;
+  - `NO_NAME` в других экранах.
+  - В семи затронутых экранах остались только константа `ENROLLMENT_REQUEST_EXAMPLE.studentName` (её читают уведомления) и `name: EXAMPLE.studentName` в `enrollment-request.screen.ts:30`.
+  - `communityAsk` удалён.
+- **6.** `coursesCodes()` пусто. `streamsCodes(facts: StreamsFacts)` без значения по умолчанию.
+- **7.** `profile-person*` в `profile/logic` нет, старых импортов нет, экспорт в `index.ts` есть.
+- **8.** «Р-N», «Q-N», «бриф» в файлах диффа пусто. `'Без имени'` встречается только в метках чужих примеров.
+- **9.** В `backend/`, `data/`, `platform/domain/`, `contact-links.ts` и `public.ts`, `mentoring/chat/package.json` правок нет. В раннере правлен только `open-school-bot-codes.ts` и `.snap`. В `conductor` диф — отчёт Red в брифе, не мой.
+
+## Отступления от брифа
+
+- Пример у `streamEnroll` назван `temporary` (как у остальных), а не `mentorTemporary`.
+- В `decide-group-join.story.ts` создан `leads`: раньше его не было.
+- `mentorOf` в `stream-enroll.scode.ts` стал нестатическим методом: ему нужен `communityUrl` из конструктора.
+- `ProfileUiModuleDef` в тестовые наборы не добавлял (эскалация, пункт 1).
+
+## Сомнение
+
+- **`runners/u7-bot/src/ui/open-school-bot.preview.test.ts` → таблицы примеров перечисляются руками** → новый пример в Def без записи в таблицу остаётся без снимка, и этого никто не замечает. Альтернатива — тест «каждый пример каждого экрана набора имеет снимок». Выгода: срезы вроде этого не теряют снимки молча. Цена: один тест обхода и перенос таблицы на авто-перечисление.
+
+### Red — правки по эскалации Green
+
+`bun run check` зелёный: 7574 pass, 0 fail, 425 снимков. `bun run scripts/agent-gate.ts` тоже зелёный.
+
+**Что поправлено**
+1. **Наборы тестов.** В `frontend/streams/logic/src/streams-test-set.test-kit.ts` и `frontend/mentoring/logic/src/mentoring-test-set.test-kit.ts` добавлены `ProfileUiModuleDef` в `modules` и `foreign(ProfileUiModuleDef)` в реестр. Все пять тестов «Профиль ведёт на …» теперь проходят.
+2. **Ряды карточки потока.** Порядок проверил по реальному результату: `['👤 Профиль']` стоит отдельной строкой между рядом `['📋 Детали', '👥 Студенты', '💬 Отзывы']` и рядом `['🚀 Запустить', '✏️ Изменить']`. Ожидание в `runners/u7-bot/src/ui/open-school-bot.preview.test.ts` поправлено.
+3. **Новые примеры в `cases` того же файла.** Добавлены по таблице: 3 `noNick` (`enrollmentRequest`, `groupRequest`, `streamCard`) и 7 `temporary` (те же три экрана плюс `streamStudents`, `studentHistory`, `streamEnroll`, `streamInvite`). Появилось 10 новых снимков, `bun test` их записал.
+   - Новые снимки просмотрел. Пометка «(имя ещё не указано) · @ник» есть везде. Строка «💬 Ник» есть там, где есть ник. В `noNick`: подсказка, «👥 Группа сообщества (url)» и «👤 Профиль». Сообщение карточки потока с подсказкой в лимит укладывается: сборка примеров прошла.
+   - На `temporary` ник повторяется дважды: в подписи и в строке «💬 Ник» (на `streamStudents` и `studentHistory` строки ника нет). Это допущено в брифе, оценка на ручной панели Ф12.
+4. **e2e.** В `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts:769` вместо `'Аскар (@askar_zh)'` теперь два независимых `toContain`: `'Аскар'` и `'@askar_zh'`. Тест проверяет, что имя и ник из профиля дошли до экрана, а не формат строки. Строку 987 (`Аскар (@askar_zh)` на другом экране, «Участники без основания») не трогал: она проходит.
+
+**Красные причины Red.** Пересчитать их по существу тестами нельзя: на коде автора все изменённые scode-тесты уже зелёные. Прогнал пакеты без красных:
+
+| Пакет | pass |
+|---|---|
+| `streams/logic` | 653 |
+| `mentoring/logic` | 128 |
+| `courses/logic` | 80 |
+| `profile/logic` | 151 |
+| `app` | 135 |
+| `streams/chat` | 178 |
+| `mentoring/chat` | 30 |
+
+Тестов, которые проходят вхолостую, не нашёл. Новые проверки данных сравнивают `applicant`, `mentor` и `person` с `ProfilePerson.of(запись)` и с адресом сообщества, поэтому старая форма данных их бы провалила. Сами тесты «Профиль» упали с `SERVER_INTERNAL` по причине, которую вы назвали, из-за набора, а не из-за кода.
+
+**Файлы** (от `/home/nur/dev/kalki/u7-school-my-profile`):
+- `frontend/streams/logic/src/streams-test-set.test-kit.ts`
+- `frontend/mentoring/logic/src/mentoring-test-set.test-kit.ts`
+- `runners/u7-bot/src/ui/open-school-bot.preview.test.ts`
+- `runners/u7-bot/src/ui/__snapshots__/open-school-bot.preview.test.ts.snap`
+- `runners/u7-bot/tests/e2e/streams-group.e2e.test.ts`

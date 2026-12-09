@@ -1,15 +1,19 @@
 import { F } from 'dmg-core';
 import * as v from 'valibot';
-import { StreamTitle, StudentName } from './inactivity-data';
+import { PersonContactVo } from '../../profile/shared/person-data';
+import { StreamTitle } from './inactivity-data';
 
 /**
- * Поля экрана заявки: название потока, имя и момент подачи, признак «ждёт
- * решения» и строка итога решённой заявки. Профиля нет — имени нет, вид
- * пишет «Студент»; решённая заявка не раскрывает ни имени, ни момента подачи.
+ * Поля экрана заявки: название потока, человек и момент подачи, признак «ждёт
+ * решения» и строка итога решённой заявки. Профиля нет — человека нет, вид
+ * пишет «Студент»; решённая заявка не раскрывает ни человека, ни момента подачи.
  */
 export const EnrollmentRequestFields = {
   streamTitle: StreamTitle,
-  studentName: StudentName,
+  applicant: v.pipe(
+    v.optional(PersonContactVo),
+    v.description('Подавший заявку; профиль не найден или заявка решена — нет'),
+  ),
   requestedAt: v.optional(F.timestamp('подачи заявки')),
   pending: v.pipe(
     v.boolean(),

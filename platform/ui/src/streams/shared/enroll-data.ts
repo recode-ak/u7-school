@@ -4,6 +4,7 @@ import {
 } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
+import { PersonContactVo } from '../../profile/shared/person-data';
 import { GroupInviteUrlField } from './group-invite-data';
 
 /** Окно блокировки для текстов: в домене оно в миллисекундах, человеку — в минутах. */
@@ -27,10 +28,8 @@ export const STREAM_ENROLL_TEXTS = {
   requestPending: 'Заявка подана — ждёт решения',
   /** После двоеточия вид ставит причину отказа. */
   declinedPrefix: '🚫 Прошлая заявка отклонена:',
-  /** После двоеточия вид ставит имя ментора и ник. */
+  /** После двоеточия вид ставит имя ментора; связь с ним — строкой ника или подсказкой. */
   mentorAsk: 'Вопросы по записи — ментору:',
-  /** Ментор без ника: вопросы по записи — в сообществе школы; вид ставит ссылку. */
-  communityAsk: 'Вопросы по записи — в сообществе школы',
   /** Экран «Заявка отправлена» после подачи заявки в идущий поток. */
   requestSent: '📨 Заявка отправлена ментору — бот напишет, когда он решит',
 } as const;
@@ -100,25 +99,10 @@ export const StreamEnrollFields = {
       v.description('Причина, по которой ментор отклонил прошлую заявку'),
     ),
   ),
-  mentor: v.optional(
-    v.pipe(
-      v.object({
-        name: v.pipe(v.string(), v.description('Имя ментора')),
-        nick: v.optional(
-          v.pipe(v.string(), v.description('Ник ментора в Telegram')),
-        ),
-      }),
-      v.description(
-        'Ментор потока для вопросов по записи; нет — профиль не прочитан или смотрит управляющий; без ника вопросы ведут в сообщество (`communityUrl`)',
-      ),
-    ),
-  ),
-  communityUrl: v.optional(
-    v.pipe(
-      v.string(),
-      v.description(
-        'Ссылка на сообщество школы для вопросов по записи: есть, когда профиль ментора прочитан и ника у него нет',
-      ),
+  mentor: v.pipe(
+    v.optional(PersonContactVo),
+    v.description(
+      'Ментор потока для вопросов по записи; нет — профиль не прочитан или смотрит управляющий; без ника вопросы ведут в сообщество',
     ),
   ),
   attemptsLeft: F.int('оставшихся попыток слова'),

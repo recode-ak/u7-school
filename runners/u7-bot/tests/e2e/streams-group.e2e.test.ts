@@ -766,7 +766,8 @@ describe('группа студентов: заявки на вход (BotWorld)
     const screen = organizer().last();
 
     expect(screen.text).toContain('Заявка в группу студентов');
-    expect(screen.text).toContain('Аскар (@askar_zh)');
+    expect(screen.text).toContain('Аскар');
+    expect(screen.text).toContain('@askar_zh');
     expect(screen.text).toContain('Подана: ');
     expect(screen.text).toContain('Основания войти нет.');
     expect(labelsOf(screen)).toEqual(

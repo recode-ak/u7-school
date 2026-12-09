@@ -16,12 +16,12 @@
 
 ## Переходы
 
-- [📜 История шагов](studentHistory.md) → [📊 Прогресс студента](../learning/studyProgress.md) (⬅️ К студенту)
+- [📜 История шагов](studentHistory.md) → [📊 Прогресс студента](../learning/studyProgress.md) (⬅️ К студенту), [👤 Профиль](../profile/profile.md) (👤 Профиль)
 
 ## Связи
 
 - → Включает: [📜 История шагов](studentHistory.md)
-- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md)
+- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Профиль](../profile/viewProfile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Моя учёба](../learning/myStudy.md), [Прогресс студента](../learning/viewStudentProgress.md), [Студенты потока](../streams/viewStreamStudents.md)
 

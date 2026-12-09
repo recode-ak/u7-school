@@ -44,5 +44,24 @@ export const PersonVo = v.object({
   ),
 });
 
+/** Группа сообщества школы в примерах входов: адрес связи без ника. */
+export const PERSON_EXAMPLE_COMMUNITY = 'https://t.me/+communityInvite';
+
 /** Человек в строке экрана. */
 export type PersonVo = v.InferOutput<typeof PersonVo>;
+
+/**
+ * Человек и адрес сообщества школы — то, с чем строится связь с ним
+ * (`ContactLinks`): ник — ссылка, без ника — группа сообщества. Входные
+ * экраны кладут пару целиком, чтобы не было «человек есть, адреса нет».
+ */
+export const PersonContactVo = v.object({
+  person: PersonVo,
+  communityUrl: v.pipe(
+    v.string(),
+    v.description('Ссылка на группу сообщества школы — связь без ника'),
+  ),
+});
+
+/** Человек со ссылкой на сообщество. */
+export type PersonContactVo = v.InferOutput<typeof PersonContactVo>;

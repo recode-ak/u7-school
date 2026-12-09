@@ -4,7 +4,7 @@ import { StreamStudentsView } from './stream-students.view';
 
 // Текст карточки «Студенты потока» в беседе: заголовок с названием потока,
 // «Студентов N, учатся M, выбыли P», итоги — только ненулевые, затем блок
-// одного студента: «значок имя» и «i/N», строка статуса и последнего занятия,
+// одного студента: «значок имя», строка статуса и последнего занятия,
 // модуль, проекты, проект и урок, темп и категория; строки без данных не
 // рисуются. Два пустых состояния. Кнопки и данные — код экрана
 // (`stream-students.scode.test.ts`).
@@ -21,7 +21,10 @@ const NONE = {
 
 const STUDENT = {
   studentId: '00000000-0000-4000-8000-0000000f0001',
-  name: 'Алия Сеитова',
+  person: {
+    uuid: '00000000-0000-4000-8000-0000000a0001',
+    name: 'Алия Сеитова',
+  },
   mark: '🏃',
   state: 'studying',
   status: { kind: 'onTrack' },
@@ -42,7 +45,6 @@ type Data = {
   student?: Student | null;
   /** Поля блока, которых нет в данных. */
   without?: readonly (keyof typeof STUDENT)[];
-  place?: { position: { index: number; total: number } } | null;
 };
 
 /** Блок студента: полный по умолчанию, поля из `without` убраны. */
@@ -61,10 +63,7 @@ const linesOf = (data: Data = {}): string[] => {
         streamTitle: 'Поток 1',
         summary: { ...NONE, total: 3, studying: 3, ...data.summary },
         student: studentOf(data),
-        place:
-          data.place === null
-            ? undefined
-            : (data.place ?? { position: { index: 1, total: 3 } }),
+        place: { position: { index: 1, total: 3 } },
       },
       context: { timeZone: 'Asia/Oral' },
     } as never,
@@ -125,23 +124,6 @@ describe('карточка студентов — заголовок и свод
 });
 
 describe('карточка студентов — блок студента', () => {
-  test('заголовок блока — «значок имя» и место «i/N» (в данных индекс с нуля)', () => {
-    const lines = linesOf({ place: { position: { index: 1, total: 3 } } });
-
-    const header = lines.find((line) => line.includes('🏃 Алия Сеитова'));
-    expect(header).toBeDefined();
-    expect(header).toContain('2/3');
-  });
-
-  test('единственный студент: место из одного — «1/1» не рисуется', () => {
-    const header = linesOf({
-      place: { position: { index: 0, total: 1 } },
-    }).find((line) => line.includes('🏃 Алия Сеитова'));
-
-    expect(header).toBeDefined();
-    expect(header).not.toContain('1/1');
-  });
-
   test('строки статуса и последнего занятия выведены по данным', () => {
     const text = textOf();
 

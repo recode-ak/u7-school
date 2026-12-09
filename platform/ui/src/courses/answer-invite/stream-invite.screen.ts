@@ -4,6 +4,10 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import {
+  PERSON_EXAMPLE_COMMUNITY,
+  PersonContactVo,
+} from '../../profile/shared/person-data';
 import { StreamEnrollScreenDef } from '../../streams/enroll-in-stream/stream-enroll.screen';
 import { WishScreenFields, WishTargetId } from '../shared/wish-data';
 import { CourseWishScreenDef } from '../wish-course/course-wish.screen';
@@ -14,6 +18,25 @@ const STREAM_ID = '5c1f7a40-2b8e-4d6a-9f13-7e0c4b2a8d11';
 const COURSE_ID = '0b9d3a52-6f0e-4c1c-9d58-2f4f0e1a7a01';
 const MODULE_ID = '8e4c2d17-3a59-4b0f-a6d2-1c7e9f3b5a22';
 const START = 1796126400000;
+
+/** Ментор с ником и без ника: `uuid` — человек для связи, не поток. */
+const ALIYA = {
+  uuid: '5c1f7a40-2b8e-4d6a-9f13-7e0c4b2a8d21',
+  name: 'Алия Нурланова',
+  nick: 'aliya_mentor',
+  nameSource: 'given',
+} as const;
+const DANIYAR = {
+  uuid: '5c1f7a40-2b8e-4d6a-9f13-7e0c4b2a8d22',
+  name: 'Данияр Касенов',
+  nameSource: 'given',
+} as const;
+
+/** Связь с ментором примеров: группа сообщества школы. */
+const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
+  person,
+  communityUrl: PERSON_EXAMPLE_COMMUNITY,
+});
 
 /**
  * Приглашение на поток: открывается ссылкой уведомления. Данные читаются при
@@ -56,16 +79,9 @@ export const StreamInviteScreenDef = ScreenDef.define({
         'Поток в наборе или идёт — вход открыт; в идущем вход заявкой, решает ментор',
       ),
     ),
-    mentor: v.optional(
-      v.pipe(
-        v.object({
-          name: v.pipe(v.string(), v.description('Имя ментора')),
-          nick: v.optional(
-            v.pipe(v.string(), v.description('Ник ментора в Telegram')),
-          ),
-        }),
-        v.description('Ментор потока; нет — профиля нет'),
-      ),
+    mentor: v.pipe(
+      v.optional(PersonContactVo),
+      v.description('Ментор потока; нет — профиля нет'),
     ),
     canCancel: WishScreenFields.canCancel,
   }),
@@ -112,7 +128,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: true,
         acceptsEntry: true,
-        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+        mentor: contactOf(ALIYA),
         canCancel: true,
       },
     },
@@ -128,7 +144,24 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: false,
         isEnrolling: true,
         acceptsEntry: true,
-        mentor: { name: 'Данияр Касенов' },
+        mentor: contactOf(DANIYAR),
+        canCancel: true,
+      },
+    },
+    temporary: {
+      label: 'Ментор с временным именем',
+      description:
+        'Ментор ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      params: { streamId: STREAM_ID, kind: 'course', targetId: COURSE_ID },
+      data: {
+        kind: 'course',
+        title: 'JavaScript с нуля',
+        stream: 'JS-1 осень',
+        start: START,
+        requiresEnrollmentKey: true,
+        isEnrolling: true,
+        acceptsEntry: true,
+        mentor: contactOf({ ...ALIYA, name: 'Алия', nameSource: 'default' }),
         canCancel: true,
       },
     },
@@ -160,7 +193,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: false,
         acceptsEntry: true,
-        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+        mentor: contactOf(ALIYA),
         canCancel: true,
       },
     },
@@ -176,7 +209,7 @@ export const StreamInviteScreenDef = ScreenDef.define({
         requiresEnrollmentKey: true,
         isEnrolling: false,
         acceptsEntry: false,
-        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+        mentor: contactOf(ALIYA),
         canCancel: true,
       },
     },

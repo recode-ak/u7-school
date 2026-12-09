@@ -11,12 +11,13 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import { StreamCardScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
+import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import {
   MENTOR,
-  MENTOR_NAME,
   MODULE,
   MODULE_TITLE,
   movedTo,
@@ -75,8 +76,13 @@ const open = (kit: RuntimeKit, subject = VIEWER, id = STREAM) =>
 
 type Opened = Awaited<ReturnType<typeof open>>;
 
+/** Имена действий без «Профиля»: его видимость — отдельные тесты ниже. */
 const actionNames = (screen: Opened) =>
-  screen.view().actions.map((action) => action.name);
+  screen
+    .view()
+    .actions.flatMap((action) =>
+      action.name === 'profile' ? [] : [action.name],
+    );
 
 const actionOf = (screen: Opened, name: string) =>
   screen.view().actions.find((action) => action.name === name);
@@ -85,7 +91,7 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('карточка потока — данные', () => {
-  test('зритель: название, описание, ментор, старт, студенты, статус, модуль, отзывы и признаки из ответов чтений', async () => {
+  test('зритель: название, описание, ментор с адресом сообщества, старт, студенты, статус, модуль, отзывы и признаки из ответов чтений', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);
@@ -93,7 +99,10 @@ describe('карточка потока — данные', () => {
     expect(screen.view().data).toStrictEqual({
       title: 'Поток 1',
       description: 'Описание потока 1',
-      mentorName: MENTOR_NAME,
+      mentor: {
+        person: ProfilePerson.of(world().mentorView()),
+        communityUrl: COMMUNITY_URL,
+      },
       startDate: START,
       studentsCount: 3,
       statusLabel: '🟡 Набор открыт',
@@ -177,7 +186,7 @@ describe('карточка потока — данные', () => {
     const screen = await open(world().withoutMentor().kit());
 
     expect(screen.view().status).toBe('ready');
-    expect('mentorName' in (screen.view().data as object)).toBe(false);
+    expect('mentor' in (screen.view().data as object)).toBe(false);
   });
 
   test('отказ чтения профиля ментора — строки ментора нет, карточка открыта', async () => {
@@ -192,7 +201,7 @@ describe('карточка потока — данные', () => {
     const screen = await open(kit);
 
     expect(screen.view().status).toBe('ready');
-    expect('mentorName' in (screen.view().data as object)).toBe(false);
+    expect('mentor' in (screen.view().data as object)).toBe(false);
   });
 
   test('отказ чтения фактов отзывов — как «отзывов нет»', async () => {
@@ -217,6 +226,30 @@ describe('карточка потока — данные', () => {
       status: 'refused',
       refusal: { code: 'STREAM_NOT_FOUND' },
     });
+  });
+});
+
+describe('карточка потока — «Профиль» ментора', () => {
+  test('профиль ментора прочитан: «Профиль» доступен', async () => {
+    const screen = await open(world().kit());
+
+    expect(actionOf(screen, 'profile')?.availability).toEqual({
+      kind: 'available',
+    });
+  });
+
+  test('профиля ментора нет (пустой ответ): «Профиль» скрыт', async () => {
+    const screen = await open(world().withoutMentor().kit());
+
+    expect(actionOf(screen, 'profile')).toBeUndefined();
+  });
+
+  test('«Профиль» ведёт на профиль ментора потока', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({ action: 'profile', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('profile', { userId: MENTOR }));
   });
 });
 

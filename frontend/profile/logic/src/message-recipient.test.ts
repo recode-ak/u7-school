@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { GetUserUcDef, UserErrors } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import { ReadStub } from '@u7-scl/fe-app/testing';
 import { err, ok } from 'dmg-core';
 import { MessageRecipient } from './message-recipient';
-import { ProfilePerson } from './profile-person';
 import { COMMUNITY_URL } from './profile-test-set.test-kit';
 import { OWNER, personOf } from './profile-world.test-kit';
 

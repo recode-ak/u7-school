@@ -70,11 +70,12 @@ export type OutsiderSeed = {
 };
 
 /** Профиль человека мира: имя и необязательный ник. */
-type PersonSeed = { readonly name: string; readonly nick?: string };
+export type PersonSeed = { readonly name: string; readonly nick?: string };
 
 const T0 = Date.UTC(2026, 7, 26, 10);
 
-const profileOf = (userId: string, person: PersonSeed): UserView => ({
+/** Запись профиля человека мира: так её отдаёт `getUsersByIds`. */
+export const profileOf = (userId: string, person: PersonSeed): UserView => ({
   uuid: userId,
   name: person.name,
   ...(person.nick === undefined ? {} : { nick: person.nick }),

@@ -12,10 +12,14 @@ import {
   WishInvitedNotificationDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
+import type { CoursesFacts } from './courses-facts.types';
 // gen:imports
 
-/** Реестр кода модуля `courses`. */
-export const coursesCodes = (): CodeLoaders =>
+/**
+ * Реестр кода модуля `courses`. Адрес сообщества школы (`facts.communityUrl`)
+ * получает приглашение на поток: связь с ментором без ника.
+ */
+export const coursesCodes = (facts: CoursesFacts): CodeLoaders =>
   CodeLoaders.of(CoursesUiModuleDef, [
     CodeLoader.screen(
       CourseWishScreenDef,
@@ -71,7 +75,7 @@ export const coursesCodes = (): CodeLoaders =>
       async () =>
         new (
           await import('./answer-invite/stream-invite.scode')
-        ).StreamInviteScreenCode(),
+        ).StreamInviteScreenCode(facts.communityUrl),
     ),
     CodeLoader.notification(
       WishInvitedNotificationDef,

@@ -13,6 +13,8 @@ import { StudyProgressScreenDef } from '../../learning/shared/study-progress.scr
 import { StudyRecordState } from '../../learning/shared/study-record-state';
 import { StudentOutcomeScreenDef } from '../../mentoring/set-student-outcome/student-outcome.screen';
 import { StudentHistoryScreenDef } from '../../mentoring/view-student-history/student-history.screen';
+import { PersonVo } from '../../profile/shared/person-data';
+import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
 import { StreamCardScreenDef } from '../view-stream/stream-card.screen';
 import { StreamCompareScreenDef } from './stream-compare.screen';
 
@@ -25,6 +27,22 @@ const TITLE = 'Fullstack JavaScript — осень';
 /** Запись студента примеров по номеру. */
 const record = (i: number): string =>
   `00000000-0000-4000-8000-0000000e${String(i).padStart(4, '0')}`;
+
+/** Пользователь-студент примеров по номеру: адрес профиля, не запись студента. */
+const userOf = (i: number): string =>
+  `00000000-0000-4000-8000-0000000d${String(i).padStart(4, '0')}`;
+
+/** Человек в блоке студента примеров: имя задано, ник есть. */
+const personOf = (
+  i: number,
+  fields: Record<string, unknown> = {},
+): Record<string, unknown> => ({
+  uuid: userOf(i),
+  name: 'Алия Сеитова',
+  nick: 'aliya_seitova',
+  nameSource: 'given',
+  ...fields,
+});
 
 /** Счётчик: целое от нуля. */
 const count = (about: string) =>
@@ -67,7 +85,7 @@ const student = (
   Object.fromEntries(
     Object.entries({
       studentId: record(i),
-      name: 'Алия Сеитова',
+      person: personOf(i),
       mark: '🏃',
       state: 'studying',
       status: { kind: 'onTrack' },
@@ -169,9 +187,9 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       v.pipe(
         v.object({
           studentId: F.uuid('записи студента'),
-          name: v.pipe(
-            v.string(),
-            v.description('Имя студента; профиля нет — «Студент»'),
+          person: v.pipe(
+            v.optional(PersonVo),
+            v.description('Человек; профиль не прочитан — поля нет'),
           ),
           mark: v.pipe(v.string(), v.description('Значок положения студента')),
           state: StudyRecordState,
@@ -314,6 +332,13 @@ export const StreamStudentsScreenDef = ScreenDef.define({
       hint: 'Поставить итог по модулю',
       to: (): readonly AnyScreenDef[] => [StudentOutcomeScreenDef],
     },
+    profile: {
+      label: '👤 Профиль',
+      description:
+        'Профиль показанного студента: имя, достижения, связь с ним; видна, когда профиль студента прочитан.',
+      hint: 'Посмотреть профиль',
+      to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
+    },
     history: {
       label: '📜 История шагов',
       description: 'История шагов показанного студента; видна всем.',
@@ -384,7 +409,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canReinstate: false,
         student: student(2, {
           mark: '⚠️',
-          name: 'Дана Вымышленная',
+          person: personOf(2, { name: 'Дана Вымышленная', nick: 'dana_v' }),
           status: { kind: 'pause', days: 4 },
           lastActivity: { hours: 96 },
         }),
@@ -455,7 +480,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canReinstate: true,
         student: closed(3, 'left', {
           mark: '🚫',
-          name: 'Ерлан Примеров',
+          person: personOf(3, { name: 'Ерлан Примеров', nick: 'erlan_p' }),
           signs: ['left_voluntarily'],
           module: { completed: 8, total: 20 },
         }),
@@ -474,7 +499,7 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canReinstate: false,
         student: closed(3, 'left', {
           mark: '🚫',
-          name: 'Ерлан Примеров',
+          person: personOf(3, { name: 'Ерлан Примеров', nick: 'erlan_p' }),
           signs: ['left_voluntarily'],
           module: { completed: 8, total: 20 },
         }),
@@ -503,7 +528,23 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         summary: summary({ total: 2, studying: 2 }),
         canManage: true,
         canReinstate: false,
-        student: student(1, { name: 'Студент' }),
+        student: student(1, { person: undefined }),
+        place: place(0, 2),
+      },
+    },
+    temporary: {
+      label: 'Временное имя',
+      description:
+        'Студент ещё не указал имя: подпись с пометкой и ником, чтобы ментор нашёл человека.',
+      params: { streamId: STREAM },
+      data: {
+        streamTitle: TITLE,
+        summary: summary({ total: 2, studying: 2 }),
+        canManage: true,
+        canReinstate: false,
+        student: student(1, {
+          person: personOf(1, { name: 'Алия', nameSource: 'default' }),
+        }),
         place: place(0, 2),
       },
     },
@@ -518,7 +559,9 @@ export const StreamStudentsScreenDef = ScreenDef.define({
         canManage: true,
         canReinstate: false,
         student: student(1, {
-          name: 'Константин Александрович Вымышленный-Примеров',
+          person: personOf(1, {
+            name: 'Константин Александрович Вымышленный-Примеров',
+          }),
           currentProject: {
             title:
               'Асинхронное программирование: промисы, async/await и работа с сетью',

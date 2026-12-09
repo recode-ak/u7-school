@@ -1,5 +1,6 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewStudentProgressStoryDef } from '../../learning/view-student-progress/view-student-progress.story';
+import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
 import { StudentHistoryScreenDef } from './student-history.screen';
 // gen:imports
 
@@ -22,5 +23,8 @@ export const ViewStudentHistoryStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {},
-  leads: (): readonly AnyStoryDef[] => [ViewStudentProgressStoryDef],
+  leads: (): readonly AnyStoryDef[] => [
+    ViewStudentProgressStoryDef,
+    ViewProfileStoryDef,
+  ],
 });

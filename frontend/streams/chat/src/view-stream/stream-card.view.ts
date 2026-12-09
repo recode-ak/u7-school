@@ -1,3 +1,5 @@
+import { PersonLabel } from '@u7-scl/fe-app';
+import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
 import { LocalZone } from '@u7-scl/kernel';
 import { GROUP_INVITE_TEXTS, StreamCardScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -17,9 +19,10 @@ const cut = (text: string): string => {
 };
 
 /**
- * Карточка потока в беседе: название, описание, ментор, старт — дата и время
- * по зоне места с подписью зоны, место, студенты, статус и модуль. Строки
- * ментора, места и модуля — только когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
+ * Карточка потока в беседе: название, описание, ментор (ник ссылкой, без ника
+ * — подсказка и кнопка группы сообщества), старт — дата и время по зоне места
+ * с подписью зоны, место, студенты, статус и модуль. Строки ментора, места и
+ * модуля — только когда они есть. Кодовое слово видит тот, кто вправе править поток; остальным
  * — только признак «запись по слову». Действия и «Назад» — вид и
  * автокнопка беседы. У своей живой записи — строка про заявку и кнопка-ссылка
  * «Войти в группу».
@@ -45,8 +48,19 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
       .paragraph()
       .italic(cut(data.description))
       .paragraph();
-    if (data.mentorName !== undefined) {
-      text.bold('👤 Ментор:').text(` ${data.mentorName}`).line();
+    const contact =
+      data.mentor === undefined
+        ? undefined
+        : ContactLinks.of(data.mentor.person, data.mentor.communityUrl);
+    if (data.mentor !== undefined && contact !== undefined) {
+      text
+        .bold('👤 Ментор:')
+        .text(` ${PersonLabel.of(data.mentor.person)}`)
+        .line();
+      if (contact.hasNick) {
+        contact.appendNick(text);
+        text.line();
+      }
     }
     const zone = LocalZone.of(context.timeZone);
     text
@@ -75,10 +89,16 @@ export const StreamCardView = ScreenPresenter.of(StreamCardScreenDef, {
     } else if (!mayEdit && data.requiresEnrollmentKey) {
       text.line().text('🔑 Запись по кодовому слову');
     }
+    if (contact !== undefined && !contact.hasNick) {
+      text.paragraph();
+      contact.appendHint(text);
+    }
+    const links = contact === undefined ? [] : contact.links(kit);
     const url = data.groupInviteUrl;
-    if (url === undefined) return kit.message(text.build(), options);
+    if (url === undefined) return kit.message(text.build(), options, links);
     text.paragraph().text(GROUP_INVITE_TEXTS.note);
     return kit.message(text.build(), options, [
+      ...links,
       kit.link(GROUP_INVITE_TEXTS.button, url),
     ]);
   },

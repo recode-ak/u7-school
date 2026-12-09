@@ -6,6 +6,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import { StreamEnrollScreenDef } from '@u7-scl/ui';
 import { CoreErrors, type DomainError } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -14,7 +15,6 @@ import { COMMUNITY_URL } from '../streams-test-set.test-kit';
 import {
   LOCKED_UNTIL,
   MENTOR,
-  MENTOR_NAME,
   movedTo,
   refuse,
   streamId,
@@ -40,6 +40,12 @@ import {
 // не чистит и не сравнивает. Слово не должно попасть ни в адрес перехода, ни в
 // снимок экземпляра: снимок идёт в `data/conversations`. Тексты состояний
 // («Осталось попыток») — `stream-enroll.view.test.ts`.
+
+/** Ментор так, как его собирает код: поля показа профиля и адрес сообщества. */
+const mentorData = (world: EnrollWorld) => ({
+  person: ProfilePerson.of(world.mentorView()),
+  communityUrl: COMMUNITY_URL,
+});
 
 const trace = requestTrace('r-act');
 const STREAM = streamId(1);
@@ -89,8 +95,7 @@ describe('запись на поток — данные', () => {
       isEnrolling: true,
       acceptsEntry: true,
       entryByRequest: false,
-      mentor: { name: MENTOR_NAME },
-      communityUrl: COMMUNITY_URL,
+      mentor: mentorData(plain()),
       enrolledHere: false,
       canApply: true,
       attemptsLeft: ENROLLMENT_ATTEMPTS_LIMIT,
@@ -132,8 +137,7 @@ describe('запись на поток — данные', () => {
       isEnrolling: true,
       acceptsEntry: true,
       entryByRequest: false,
-      mentor: { name: MENTOR_NAME },
-      communityUrl: COMMUNITY_URL,
+      mentor: mentorData(plain()),
       enrolledHere: false,
       canApply: true,
       attemptsLeft,
@@ -155,8 +159,7 @@ describe('запись на поток — данные', () => {
       isEnrolling: true,
       acceptsEntry: true,
       entryByRequest: false,
-      mentor: { name: MENTOR_NAME },
-      communityUrl: COMMUNITY_URL,
+      mentor: mentorData(plain()),
       enrolledHere: false,
       canApply: true,
       attemptsLeft: 0,
@@ -542,30 +545,17 @@ describe('запись на поток — ментор для вопросов 
   const running = { status: 'active', isEnrolling: false } as const;
   const mentorOf = (screen: Awaited<ReturnType<typeof open>>) =>
     (screen.view().data as { mentor?: unknown }).mentor;
-  const communityUrlOf = (screen: Awaited<ReturnType<typeof open>>) =>
-    (screen.view().data as { communityUrl?: unknown }).communityUrl;
 
-  test('профиль ментора с ником — в данных mentor { name, nick }; читается getUsersByIds по mentorId потока', async () => {
-    const kit = plain().withMentorNick(NICK).kit();
+  test('профиль ментора прочитан — в данных mentor { person, communityUrl } (адрес из параметра фабрики streamsCodes); читается getUsersByIds по mentorId потока', async () => {
+    const world = plain().withMentorNick(NICK);
+    const kit = world.kit();
 
     const screen = await open(kit);
 
-    expect(mentorOf(screen)).toStrictEqual({ name: MENTOR_NAME, nick: NICK });
+    expect(mentorOf(screen)).toStrictEqual(mentorData(world));
     expect(callsOf(kit, 'getUsersByIds').map((call) => call.input)).toEqual([
       { userIds: [MENTOR] },
     ]);
-  });
-
-  test('у профиля нет ника — в данных communityUrl: ссылка на сообщество из параметра фабрики streamsCodes({ communityUrl })', async () => {
-    const screen = await open(plain().kit());
-
-    expect(communityUrlOf(screen)).toBe(COMMUNITY_URL);
-  });
-
-  test('у профиля есть ник — communityUrl в данных нет', async () => {
-    const screen = await open(plain().withMentorNick(NICK).kit());
-
-    expect('communityUrl' in (screen.view().data as object)).toBe(false);
   });
 
   test('профиль ментора не прочитан (отказ чтения или пустой ответ) — mentor в данных нет, экран открыт и работает как прежде', async () => {
@@ -582,7 +572,6 @@ describe('запись на поток — ментор для вопросов 
       const screen = await open(kit);
       expect(screen.view().status).toBe('ready');
       expect('mentor' in (screen.view().data as object)).toBe(false);
-      expect('communityUrl' in (screen.view().data as object)).toBe(false);
       expect(actionNames(screen)).toEqual(['join', 'toStream']);
     }
   });
@@ -596,7 +585,6 @@ describe('запись на поток — ментор для вопросов 
     const screen = await open(kit, MENTOR);
 
     expect('mentor' in (screen.view().data as object)).toBe(false);
-    expect('communityUrl' in (screen.view().data as object)).toBe(false);
     expect(callsOf(kit, 'getUsersByIds')).toEqual([]);
   });
 
@@ -604,9 +592,11 @@ describe('запись на поток — ментор для вопросов 
     ['идущий поток', () => new EnrollWorld().withStream(streamOf(1, running))],
     ['заявка подана', () => plain().withRecord(STREAM, 'requested')],
   ])('mentor в данных есть: %s', async (_, make) => {
-    const screen = await open(make().withMentorNick(NICK).kit());
+    const world = make().withMentorNick(NICK);
 
-    expect(mentorOf(screen)).toStrictEqual({ name: MENTOR_NAME, nick: NICK });
+    const screen = await open(world.kit());
+
+    expect(mentorOf(screen)).toStrictEqual(mentorData(world));
   });
 });
 

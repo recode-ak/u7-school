@@ -45,8 +45,11 @@ import { CodeLoader, CodeLoaders } from 'dmg-ui';
 import type { StreamsFacts } from './streams-facts.types';
 // gen:imports
 
-/** Реестр кода модуля `streams`. */
-export const streamsCodes = (facts: StreamsFacts = {}): CodeLoaders =>
+/**
+ * Реестр кода модуля `streams`. Адрес сообщества школы (`facts.communityUrl`)
+ * получают экраны со связью с человеком: заявки, карточка потока, запись.
+ */
+export const streamsCodes = (facts: StreamsFacts): CodeLoaders =>
   CodeLoaders.of(StreamsUiModuleDef, [
     CodeLoader.screen(
       StreamCatalogScreenDef,
@@ -60,7 +63,7 @@ export const streamsCodes = (facts: StreamsFacts = {}): CodeLoaders =>
       async () =>
         new (
           await import('./view-stream/stream-card.scode')
-        ).StreamCardScreenCode(),
+        ).StreamCardScreenCode(facts.communityUrl),
     ),
     CodeLoader.screen(
       StreamDetailsScreenDef,
@@ -172,7 +175,7 @@ export const streamsCodes = (facts: StreamsFacts = {}): CodeLoaders =>
       async () =>
         new (
           await import('./decide-group-join/group-request.scode')
-        ).GroupRequestScreenCode(),
+        ).GroupRequestScreenCode(facts.communityUrl),
     ),
     CodeLoader.screen(
       GroupOutsidersScreenDef,
@@ -284,7 +287,7 @@ export const streamsCodes = (facts: StreamsFacts = {}): CodeLoaders =>
       async () =>
         new (
           await import('./decide-enrollment-request/enrollment-request.scode')
-        ).EnrollmentRequestScreenCode(),
+        ).EnrollmentRequestScreenCode(facts.communityUrl),
     ),
     CodeLoader.notification(
       StudentEnrolledNotificationDef,

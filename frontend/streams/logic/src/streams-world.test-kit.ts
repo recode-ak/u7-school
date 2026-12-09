@@ -454,7 +454,7 @@ export class StreamsWorld {
   }
 
   /** Профиль ментора мира: ник — по `withMentorNick`. */
-  protected mentorView(): UserView {
+  mentorView(): UserView {
     return {
       ...mentorProfileOf(),
       ...(this.mentorNick === undefined ? {} : { nick: this.mentorNick }),
@@ -805,7 +805,7 @@ export class StreamsWorld {
   }
 
   /** Профили подавших заявки: только у тех, чьё имя задано. */
-  protected requestProfiles(ids: readonly string[]): UserView[] {
+  requestProfiles(ids: readonly string[]): UserView[] {
     return [...this.requests.values()].flatMap((seeds) =>
       seeds.flatMap((seed) =>
         seed.name !== undefined && ids.includes(seed.userId)

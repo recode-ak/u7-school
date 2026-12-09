@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/groupRequest`
 
-Заявка человека без основания войти в группу студентов: имя, момент подачи, причина и действия «Принять» и «Отклонить» с подтверждением отказа; решённая заявка показывает итог.
+Заявка человека без основания войти в группу студентов: имя с ником или подсказкой связи, момент подачи, причина и действия «Принять», «Отклонить» с подтверждением отказа и «Профиль» подавшего; решённая заявка показывает итог.
 
 Код: `platform/ui/src/streams/decide-group-join/group-request.screen.ts`, `frontend/streams/logic/src/decide-group-join/group-request.scode.ts`, `frontend/streams/chat/src/decide-group-join/group-request.view.ts`
 
@@ -19,7 +19,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 2 |
+| Действие экрана | 3 |
 
 ## Действие экрана
 
@@ -27,12 +27,13 @@
 |---|---|---|---|
 | <a id="approve"></a>✅ Принять `openSchoolUi/streams/groupRequest/approve` | Принимает заявку: человека пускают в группу студентов, он остаётся в ней по решению организатора. | hint: Пустить в группу студентов школы | → Вызывает UC: [Одобрить заявку на вход в группу](../../open-school/stream/approveJoinRequest.md) |
 | <a id="decline"></a>❌ Отклонить `openSchoolUi/streams/groupRequest/decline` | Отклоняет заявку: человека в группу не пускают, бот ему ничего не пишет. | hint: Отказать — человеку бот ничего не напишет | → Вызывает UC: [Отклонить заявку на вход в группу](../../open-school/stream/declineJoinRequest.md) |
+| <a id="profile"></a>👤 Профиль `openSchoolUi/streams/groupRequest/profile` | Профиль подавшего заявку: имя, достижения, связь с ним; видна, когда профиль прочитан. | hint: Посмотреть профиль | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
 
 ## Свойства
 
 - `hint`: Реши, пускать ли человека в группу студентов
 - `primary`: approve
-- `examples`: pending, noProfile, approved, declined, long
+- `examples`: pending, noNick, temporary, noProfile, approved, declined, long
 
 ### `params`
 

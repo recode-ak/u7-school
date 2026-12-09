@@ -1,3 +1,5 @@
+import { PersonLabel } from '@u7-scl/fe-app';
+import { ContactLinks } from '@u7-scl/fe-profile-chat/public';
 import { LocalZone } from '@u7-scl/kernel';
 import { STREAM_ENROLL_TEXTS, StreamInviteScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
@@ -21,7 +23,8 @@ const conditionOf = (data: {
 
 /**
  * Приглашение на поток в беседе: цель, поток, старт в зоне места собеседника
- * (D-90), ментор — строкой только с профилем, условие записи (набор, заявка в
+ * (D-90), ментор — строкой только с профилем (ник ссылкой, без ника —
+ * подсказка и кнопка группы сообщества), условие записи (набор, заявка в
  * идущий поток или закрыто). Действия и
  * «Назад» — вид и автокнопка беседы (D-UI-108).
  */
@@ -38,12 +41,28 @@ export const StreamInviteView = ScreenPresenter.of(StreamInviteScreenDef, {
       .line()
       .bold('📅 Старт:')
       .text(` ${zone.formatDate(data.start)}, ${zone.formatTime(data.start)}`);
-    if (data.mentor !== undefined) {
-      const nick =
-        data.mentor.nick === undefined ? '' : ` (t.me/${data.mentor.nick})`;
-      text.line().bold('👤 Ментор:').text(` ${data.mentor.name}${nick}`);
+    const contact =
+      data.mentor === undefined
+        ? undefined
+        : ContactLinks.of(data.mentor.person, data.mentor.communityUrl);
+    if (data.mentor !== undefined && contact !== undefined) {
+      text
+        .line()
+        .bold('👤 Ментор:')
+        .text(` ${PersonLabel.of(data.mentor.person)}`);
+      if (contact.hasNick) {
+        text.line();
+        contact.appendNick(text);
+      } else {
+        text.paragraph();
+        contact.appendHint(text);
+      }
     }
     text.paragraph().text(conditionOf(data));
-    return kit.message(text.build());
+    return kit.message(
+      text.build(),
+      kit.options,
+      contact === undefined ? [] : contact.links(kit),
+    );
   },
 });

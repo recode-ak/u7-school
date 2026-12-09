@@ -6,6 +6,7 @@ import {
 import { GetStreamUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import {
   CourseWishScreenDef,
   ModuleWishScreenDef,
@@ -31,9 +32,15 @@ type InviteData = DataOf<Invite>;
 /**
  * Код `streamInvite`: данные читаются при открытии, поэтому набор и право
  * отмены свежие; отмена — переход на экран желания цели. Профиль ментора
- * необязателен: без него экран открывается без строки «Ментор».
+ * необязателен: без него экран открывается без строки «Ментор»; с ним ментор
+ * идёт в данные вместе с адресом сообщества — связь с ним строит вид.
  */
 export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
+  /** @param communityUrl Группа сообщества школы: связь с ментором без ника. */
+  constructor(private readonly communityUrl: string) {
+    super();
+  }
+
   override readonly actions: Partial<ActionSteps<Invite, CoursesSubject>> = {
     enroll: {
       done: ({ params }) =>
@@ -95,8 +102,8 @@ export class StreamInviteScreenCode extends ScreenCode<Invite, CoursesSubject> {
         ? {}
         : {
             mentor: {
-              name: profile.name,
-              ...(profile.nick === undefined ? {} : { nick: profile.nick }),
+              person: ProfilePerson.of(profile),
+              communityUrl: this.communityUrl,
             },
           }),
       canCancel: TargetWish.of(wishes.value, context.subject.uuid, target)

@@ -6,12 +6,14 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { StreamStudentsScreenDef } from '@u7-scl/ui';
+import { ProfilePerson } from '@u7-scl/fe-app';
+import { type PersonVo, StreamStudentsScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   type StudentSeed,
   StudentsWorld,
+  studentProfileOf,
   studentRecordOf,
   students,
   studentUserOf,
@@ -56,7 +58,7 @@ type Data = {
   };
   student?: {
     studentId: string;
-    name: string;
+    person?: PersonVo;
     mark: string;
     state: string;
     status?: { kind: string; days?: number };
@@ -202,7 +204,7 @@ describe('карточка студентов — шапка и выбор ст�
 });
 
 describe('карточка студентов — блок студента', () => {
-  test('блок строится по полям прогресса: имя, значок, состояние, статус, модуль, проекты, проект, урок, темп, категория', async () => {
+  test('блок строится по полям прогресса: человек, значок, состояние, статус, модуль, проекты, проект, урок, темп, категория', async () => {
     const world = worldOf([
       seed('lagging', {
         percent: 35,
@@ -224,7 +226,7 @@ describe('карточка студентов — блок студента', ()
 
     expect(dataOf(screen).student).toMatchObject({
       studentId: record(0),
-      name: 'Дана Вымышленная',
+      person: ProfilePerson.of(studentProfileOf(0, 'Дана Вымышленная')),
       mark: '⚠️',
       state: 'studying',
       status: { kind: 'pause', days: 4 },
@@ -256,10 +258,11 @@ describe('карточка студентов — блок студента', ()
     }
   });
 
-  test('профиля нет — «Студент» вместо имени', async () => {
+  test('профиля нет — человека в блоке нет, имени-замены код не подставляет', async () => {
     const screen = await open(worldOf([seed('on_track')]).kit());
 
-    expect(dataOf(screen).student?.name).toBe('Студент');
+    expect(dataOf(screen).student).not.toHaveProperty('person');
+    expect(dataOf(screen).student).not.toHaveProperty('name');
   });
 
   test('выбывший: состояние «ушёл», статуса и последнего занятия нет даже при свежей активности, признаки исхода переданы — по ним вид назовёт причину ухода', async () => {
@@ -638,7 +641,7 @@ describe('карточка студентов — состояния', () => {
     });
   });
 
-  test('отказ чтения имён не закрывает карточку: имя «Студент»', async () => {
+  test('отказ чтения имён не закрывает карточку: человека в блоке нет', async () => {
     const kit = worldOf([seed('on_track', { name: 'Алия' })]).kit();
     kit.ucs.answer(
       GetUsersByIdsUcDef,
@@ -649,7 +652,9 @@ describe('карточка студентов — состояния', () => {
 
     const screen = await open(kit);
 
-    expect(dataOf(screen).student?.name).toBe('Студент');
+    expect(screen.view().status).toBe('ready');
+    expect(dataOf(screen).student).not.toHaveProperty('person');
+    expect(dataOf(screen).student).not.toHaveProperty('name');
   });
 
   test('отказ чтения прогресса потока — отказ экрана', async () => {
@@ -695,6 +700,37 @@ describe('карточка студентов — состояния', () => {
       status: 'refused',
       refusal: { code: 'STREAM_NOT_FOUND' },
     });
+  });
+});
+
+describe('карточка студентов — «Профиль»', () => {
+  const named = () =>
+    worldOf([
+      seed('on_track', { name: 'Алия' }),
+      seed('on_track', { name: 'Дана' }),
+    ]);
+
+  test('профиль показанного студента прочитан: «Профиль» доступен', async () => {
+    const screen = await open(named().kit());
+
+    expect(
+      screen.view().actions.find((action) => action.name === 'profile')
+        ?.availability,
+    ).toEqual({ kind: 'available' });
+  });
+
+  test('профиль не прочитан (пустой ответ): «Профиль» скрыт', async () => {
+    const screen = await open(worldOf([seed('on_track')]).kit());
+
+    expect(actionNames(screen)).not.toContain('profile');
+  });
+
+  test('«Профиль» ведёт на профиль показанного студента (uuid человека, а не записи студента)', async () => {
+    const screen = await open(named().kit(), { studentId: record(1) });
+
+    const outcome = await act(screen, 'profile');
+
+    expect(outcome).toEqual(movedTo('profile', { userId: studentUserOf(1) }));
   });
 });
 

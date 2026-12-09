@@ -34,7 +34,7 @@
 
 - `hint`: Записаться на поток: слово от ментора — сообщением
 - `primary`: enterKey
-- `examples`: openKey, openJoin, withMentor, withMentorNoNick, wrongOnce, wrongTwice, exhausted, runningKey, runningJoin, requested, declined, declinedLong, declinedMarkdown, left, finished, closed, liveEnrollment, enrolledHere
+- `examples`: openKey, openJoin, withMentor, withMentorNoNick, temporary, wrongOnce, wrongTwice, exhausted, runningKey, runningJoin, requested, declined, declinedLong, declinedMarkdown, left, finished, closed, liveEnrollment, enrolledHere
 
 ### `params`
 

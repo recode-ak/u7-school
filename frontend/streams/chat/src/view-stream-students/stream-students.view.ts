@@ -1,4 +1,4 @@
-import { ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
+import { PersonLabel, ProgressBar, StudyStatusLines } from '@u7-scl/fe-app';
 import { StreamStudentsScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
@@ -6,6 +6,9 @@ import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 type Data = DataOf<typeof StreamStudentsScreenDef>;
 type Summary = Data['summary'];
 type Student = NonNullable<Data['student']>;
+
+/** Слово вместо имени, когда профиль студента не прочитан. */
+const NO_PERSON = 'Студент';
 
 /** Строки итогов в порядке показа: подпись и поле сводки. */
 const OUTCOME_LINES: readonly {
@@ -27,7 +30,9 @@ const addStudent = (
   student: Student,
   place: Data['place'],
 ): void => {
-  text.bold(`${student.mark} ${student.name}`);
+  const who =
+    student.person === undefined ? NO_PERSON : PersonLabel.of(student.person);
+  text.bold(`${student.mark} ${who}`);
   if (place !== undefined && place.position.total > 1) {
     text.text(`  ${place.position.index + 1}/${place.position.total}`);
   }

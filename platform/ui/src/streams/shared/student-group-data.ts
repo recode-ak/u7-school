@@ -1,6 +1,7 @@
 import { GroupJoinRequestStatus } from '@u7-scl/domain/stream/contract';
 import { F } from 'dmg-core';
 import * as v from 'valibot';
+import { PersonContactVo } from '../../profile/shared/person-data';
 
 /**
  * Имя человека группы студентов (подавший заявку, вошедший без основания).
@@ -22,8 +23,10 @@ export const GroupMemberNick = v.optional(
 
 /** Поля данных экрана заявки в группу студентов. */
 export const GroupRequestFields = {
-  name: GroupMemberName,
-  nick: GroupMemberNick,
+  applicant: v.pipe(
+    v.optional(PersonContactVo),
+    v.description('Подавший заявку; профиль не найден — поля нет'),
+  ),
   requestedAt: F.timestamp('подачи заявки'),
   status: GroupJoinRequestStatus,
   decisionLabel: v.optional(

@@ -18,7 +18,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 6 |
+| Действие экрана | 7 |
 
 ## Действие экрана
 
@@ -29,12 +29,13 @@
 | <a id="byWeek"></a>🗓️ По неделям `openSchoolUi/mentoring/studentHistory/byWeek` | Режим «по неделям»: сводка недели по дням; скрыто, когда режим уже выбран. | hint: Смотреть сводку по неделям |  |
 | <a id="next"></a>След. ▶️ `openSchoolUi/mentoring/studentHistory/next` | Следующая страница режима: более давние шаги, день или неделя. | hint: Показать более давнее |  |
 | <a id="prev"></a>◀️ Пред. `openSchoolUi/mentoring/studentHistory/prev` | Предыдущая страница режима: более свежие шаги, день или неделя. | hint: Показать более свежее |  |
+| <a id="profile"></a>👤 Профиль `openSchoolUi/mentoring/studentHistory/profile` | Профиль студента, чью историю смотрят; видна, когда профиль прочитан. | hint: Посмотреть профиль | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
 | <a id="toStudent"></a>⬅️ К студенту `openSchoolUi/mentoring/studentHistory/toStudent` | Возврат к прогрессу студента. | hint: Вернуться к прогрессу студента | → Ведёт на экран: [📊 Прогресс студента](../learning/studyProgress.md) |
 
 ## Свойства
 
 - `hint`: Когда и какие шаги прошёл студент
-- `examples`: full, paged, removed, noName, empty, day, longDay, week
+- `examples`: full, paged, removed, noName, temporary, empty, day, longDay, week
 
 ### `params`
 

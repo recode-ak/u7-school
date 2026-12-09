@@ -10,6 +10,11 @@ import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
 import {
+  PERSON_EXAMPLE_COMMUNITY,
+  type PersonContactVo,
+} from '../../profile/shared/person-data';
+import { ProfileScreenDef } from '../../profile/view-profile/profile.screen';
+import {
   ENROLLMENT_REQUEST_EXAMPLE,
   EnrollmentRequestFields,
 } from '../shared/enrollment-request-data';
@@ -18,6 +23,20 @@ import { EnrollmentRequestsScreenDef } from './enrollment-requests.screen';
 
 const { streamId: STREAM, studentId: REQUEST } = ENROLLMENT_REQUEST_EXAMPLE;
 const EXAMPLE = ENROLLMENT_REQUEST_EXAMPLE;
+
+/** Подавший заявку в примерах: имя задано, ник есть; `uuid` — человек, а не запись-заявка. */
+const APPLICANT = {
+  uuid: 'e1a2b3c4-bbbb-4a5b-8c6d-7e8f90a1b2b1',
+  name: EXAMPLE.studentName,
+  nick: 'aliya_student',
+  nameSource: 'given',
+} as const;
+
+/** Связь с человеком примеров: группа сообщества школы. */
+const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
+  person,
+  communityUrl: PERSON_EXAMPLE_COMMUNITY,
+});
 
 /**
  * Заявка в идущий поток: ментор решает, пускать ли человека. Заявка — из
@@ -30,7 +49,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
   name: 'enrollmentRequest',
   label: '📨 Заявка в поток',
   description:
-    'Заявка человека в идущий поток: название потока, имя, момент подачи и действия «Принять» с подтверждением и «Отклонить» с обязательной причиной; решённая заявка показывает итог.',
+    'Заявка человека в идущий поток: название потока, имя подавшего с ником или подсказкой связи, момент подачи и действия «Принять» с подтверждением, «Отклонить» с обязательной причиной и «Профиль» подавшего; решённая заявка показывает итог.',
   hint: 'Реши, принять ли заявку в идущий поток',
   params: v.strictObject({
     streamId: F.uuid('потока'),
@@ -61,17 +80,57 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       fields: ['reason'],
       to: (): readonly AnyScreenDef[] => [EnrollmentRequestsScreenDef],
     },
+    profile: {
+      label: '👤 Профиль',
+      description:
+        'Профиль подавшего заявку: имя, достижения, связь с ним; видна, пока заявка ждёт решения и профиль прочитан.',
+      hint: 'Посмотреть профиль',
+      to: (): readonly AnyScreenDef[] => [ProfileScreenDef],
+    },
   },
   primary: 'approve',
   catches: [StudentErrors.NOT_FOUND, StudentErrors.REQUEST_NOT_PENDING],
   examples: {
     pending: {
       label: 'Ждёт решения',
-      description: 'Заявка с именем: доступны «Принять» и «Отклонить».',
+      description:
+        'Заявка с именем и ником: доступны «Принять», «Отклонить» и «Профиль».',
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        studentName: EXAMPLE.studentName,
+        applicant: contactOf(APPLICANT),
+        requestedAt: EXAMPLE.requestedAt,
+        pending: true,
+      },
+    },
+    noNick: {
+      label: 'Без ника',
+      description:
+        'У подавшего нет ника: вместо ссылки — подсказка и кнопка группы сообщества.',
+      params: { streamId: STREAM, studentId: REQUEST },
+      data: {
+        streamTitle: EXAMPLE.streamTitle,
+        applicant: contactOf({
+          uuid: APPLICANT.uuid,
+          name: APPLICANT.name,
+          nameSource: 'given',
+        }),
+        requestedAt: EXAMPLE.requestedAt,
+        pending: true,
+      },
+    },
+    temporary: {
+      label: 'Временное имя',
+      description:
+        'Подавший ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      params: { streamId: STREAM, studentId: REQUEST },
+      data: {
+        streamTitle: EXAMPLE.streamTitle,
+        applicant: contactOf({
+          ...APPLICANT,
+          name: 'Алия',
+          nameSource: 'default',
+        }),
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },
@@ -104,7 +163,7 @@ export const EnrollmentRequestScreenDef = ScreenDef.define({
       params: { streamId: STREAM, studentId: REQUEST },
       data: {
         streamTitle: EXAMPLE.streamTitle,
-        studentName: LONG_STUDENT_NAME,
+        applicant: contactOf({ ...APPLICANT, name: LONG_STUDENT_NAME }),
         requestedAt: EXAMPLE.requestedAt,
         pending: true,
       },

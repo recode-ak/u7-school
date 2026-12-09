@@ -6,6 +6,7 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import {
   STREAM_ENROLL_TEXTS,
   StreamCardScreenDef,
@@ -36,8 +37,9 @@ type EnrollData = DataOf<Enroll>;
  * В идущем потоке запись — заявка: способы те же, исход ведёт на «Заявка
  * отправлена». Недоступность — текст отказа правила домена; отклонённая заявка
  * ничего не блокирует. Ментор для вопросов по записи — профиль из
- * `getUsersByIds`, управляющему он не нужен; без ника вопросы ведут в
- * сообщество школы (`communityUrl` из параметра фабрики). Способ записи выбирает
+ * `getUsersByIds`, управляющему он не нужен; в данные он идёт вместе с
+ * адресом сообщества школы (`communityUrl` из параметра фабрики): связь с
+ * ним строит вид. Способ записи выбирает
  * `requiresEnrollmentKey`: со словом — поле `enterKey`, без слова — кнопка
  * `join`. Счёт неверных слов ведёт домен: исход `wrong_key` оставляет на этом же
  * адресе, экран перечитывает остаток и блокировку; слово не попадает ни в адрес,
@@ -86,7 +88,8 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
     }
   }
 
-  constructor(private readonly communityUrl?: string) {
+  /** @param communityUrl Группа сообщества школы: связь с ментором без ника. */
+  constructor(private readonly communityUrl: string) {
     super();
   }
 
@@ -157,7 +160,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
 
     const mentor = stream.value.canManage
       ? undefined
-      : await StreamEnrollScreenCode.mentorOf(read, stream.value.mentorId);
+      : await this.mentorOf(read, stream.value.mentorId);
 
     const data = {
       title: stream.value.title,
@@ -172,11 +175,6 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
         ? {}
         : { declineReason: record.declineReason }),
       ...(mentor === undefined ? {} : { mentor }),
-      ...(mentor === undefined ||
-      mentor.nick !== undefined ||
-      this.communityUrl === undefined
-        ? {}
-        : { communityUrl: this.communityUrl }),
       attemptsLeft: attempts.value.attemptsLeft,
       failedInSeries:
         attempts.value.attemptsLeft < ENROLLMENT_ATTEMPTS_LIMIT &&
@@ -190,7 +188,7 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
   }
 
   /** Ментор для вопросов по записи; профиль не прочитан — строки нет. */
-  private static async mentorOf(
+  private async mentorOf(
     read: LoadContext<Enroll, StreamsSubject>['read'],
     mentorId: string,
   ): Promise<EnrollData['mentor']> {
@@ -200,8 +198,8 @@ export class StreamEnrollScreenCode extends ScreenCode<Enroll, StreamsSubject> {
       : undefined;
     if (profile === undefined) return undefined;
     return {
-      name: profile.name,
-      ...(profile.nick === undefined ? {} : { nick: profile.nick }),
+      person: ProfilePerson.of(profile),
+      communityUrl: this.communityUrl,
     };
   }
 }

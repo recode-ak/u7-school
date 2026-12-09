@@ -13,6 +13,9 @@ import {
 } from 'dmg-ui';
 import { coursesCodes } from './courses-codes';
 
+/** Ссылка на сообщество школы в заглушке: источник — параметр фабрики `coursesCodes`. */
+export const COMMUNITY_URL = 'https://t.me/+school';
+
 /**
  * Набор `courses` под именем и приложением полного набора: тесты кода экранов
  * не зависят от прочих модулей набора (UI-06). Приглашение ведёт переходом на
@@ -34,7 +37,7 @@ export class CoursesTestSet {
   /** Реестр кода набора. */
   static codes(): AppCodeLoaders {
     return AppCodeLoaders.ofSet(CoursesTestSet.SET, [
-      coursesCodes(),
+      coursesCodes({ communityUrl: COMMUNITY_URL }),
       CoursesTestSet.foreign(StreamsUiModuleDef),
       CoursesTestSet.foreign(QuestionnaireUiModuleDef),
     ]);

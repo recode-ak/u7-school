@@ -9,7 +9,7 @@ import {
   type UserStudyRow,
 } from '@u7-scl/domain/stream/contract';
 import { GetUserUcDef } from '@u7-scl/domain/user/contract';
-import { Visible } from '@u7-scl/fe-app';
+import { ProfilePerson, Visible } from '@u7-scl/fe-app';
 import {
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
@@ -32,7 +32,6 @@ import {
 } from 'dmg-ui';
 import { DirectChannelGate } from '../direct-channel-gate';
 import type { ProfileFacts } from '../profile-facts.types';
-import { ProfilePerson } from '../profile-person';
 import type { ProfileSubject } from '../profile-subject.types';
 import { ProfileAchievements } from './profile-achievements';
 import { ProfileWindows } from './profile-windows';

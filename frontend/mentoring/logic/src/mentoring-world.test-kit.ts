@@ -17,7 +17,10 @@ import {
   StudentErrors,
   type StudentStatus,
 } from '@u7-scl/domain/stream/contract';
-import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import {
+  GetUsersByIdsUcDef,
+  type UserView,
+} from '@u7-scl/domain/user/contract';
 import { type DomainError, ErrorDef, err, ok } from 'dmg-core';
 import { RuntimeKit } from 'dmg-ui/testing/fixtures';
 import { MentoringTestSet } from './mentoring-test-set.test-kit';
@@ -48,6 +51,17 @@ export const STUDENT_RECORD = '00000000-0000-4000-8000-0000000e0001';
 const MODULE = '00000000-0000-4000-8000-0000000a0101';
 
 const T0 = Date.UTC(2026, 7, 26, 10);
+
+/** Запись профиля человека мира: так её отдаёт `getUsersByIds`. */
+export const profileOf = (uuid: string, name: string): UserView => ({
+  uuid,
+  name,
+  telegramId: 4_000_000_200,
+  roles: ['GUEST'],
+  createdAt: T0,
+  updatedAt: T0,
+  version: 1,
+});
 
 /** Идентификатор потока по номеру. */
 export const streamId = (n: number): string =>
@@ -376,19 +390,7 @@ export class MentoringWorld {
       return ok(
         ids.flatMap((id) => {
           const name = this.people.get(id);
-          return name === undefined
-            ? []
-            : [
-                {
-                  uuid: id,
-                  name,
-                  telegramId: 4_000_000_200,
-                  roles: ['GUEST'],
-                  createdAt: T0,
-                  updatedAt: T0,
-                  version: 1,
-                },
-              ];
+          return name === undefined ? [] : [profileOf(id, name)];
         }),
       );
     });

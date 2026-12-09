@@ -38,21 +38,6 @@ const linesOf = (data: Record<string, unknown>): string[] =>
     .filter((line) => line.trim() !== '');
 
 describe('история шагов — текст', () => {
-  test('заголовок с именем, поток, «Страница» нет при одной странице', () => {
-    const lines = linesOf({ studentName: 'Алия Сеитова', steps: [] });
-
-    expect(lines[0]).toBe('📜 История шагов — Алия Сеитова');
-    expect(lines[1]).toBe('Поток: «Fullstack JavaScript — осень»');
-    expect(lines.some((line) => line.startsWith('Страница'))).toBe(false);
-  });
-
-  test('имени нет — «студент»; страниц несколько — «Страница k из n»', () => {
-    const lines = linesOf({ steps: [], page: 1, pages: 3 });
-
-    expect(lines[0]).toBe('📜 История шагов — студент');
-    expect(lines).toContain('Страница: 2 из 3');
-  });
-
   test('шагов нет — слова об этом', () => {
     expect(linesOf({ steps: [] })).toContain('Шагов пока не выдавали');
   });

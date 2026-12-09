@@ -20,7 +20,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 10 |
+| Действие экрана | 11 |
 
 ## Действие экрана
 
@@ -31,6 +31,7 @@
 | <a id="history"></a>📜 История шагов `openSchoolUi/streams/streamStudents/history` | История шагов показанного студента; видна всем. | hint: Когда и какие шаги прошёл студент | → Ведёт на экран: [📜 История шагов](../mentoring/studentHistory.md) |
 | <a id="next"></a>След. ▶️ `openSchoolUi/streams/streamStudents/next` | Карточка следующего студента с тем же фильтром. | hint: Показать следующего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="prev"></a>◀️ Пред. `openSchoolUi/streams/streamStudents/prev` | Карточка предыдущего студента с тем же фильтром. | hint: Показать предыдущего студента | → Ведёт на экран: [👥 Студенты](streamStudents.md) |
+| <a id="profile"></a>👤 Профиль `openSchoolUi/streams/streamStudents/profile` | Профиль показанного студента: имя, достижения, связь с ним; видна, когда профиль студента прочитан. | hint: Посмотреть профиль | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
 | <a id="progress"></a>📊 Прогресс `openSchoolUi/streams/streamStudents/progress` | Прогресс показанного студента. | hint: Подробно о прогрессе студента | → Ведёт на экран: [📊 Прогресс студента](../learning/studyProgress.md) |
 | <a id="reinstate"></a>↩️ Вернуть в поток `openSchoolUi/streams/streamStudents/reinstate` | Возвращает показанного выбывшего студента в идущий поток: он снова учится с прежним прогрессом и получает сообщение; только тому, кто управляет потоком, пока поток идёт. После возврата — карточка того же студента. | hint: Вернуть выбывшего студента в поток | → Вызывает UC: [Вернуть студента в поток](../../open-school/stream/reinstateStudent.md)<br>→ Ведёт на экран: [👥 Студенты](streamStudents.md) |
 | <a id="result"></a>🎯 Итог `openSchoolUi/streams/streamStudents/result` | Поставить итог показанному студенту; только тому, кто управляет потоком, и не выбывшему. После итога открывается следующий студент. | hint: Поставить итог по модулю | → Ведёт на экран: [🎯 Итог](../mentoring/studentOutcome.md) |
@@ -40,7 +41,7 @@
 ## Свойства
 
 - `hint`: Кто учится в потоке и как продвигается
-- `examples`: studying, studyingGuest, awaiting, outcome, left, leftClosed, single, noName, longest, waiting, allLeft, empty
+- `examples`: studying, studyingGuest, awaiting, outcome, left, leftClosed, single, noName, temporary, longest, waiting, allLeft, empty
 
 ### `params`
 

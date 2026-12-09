@@ -2,6 +2,7 @@ import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewProgramStoryDef } from '../../learning/view-program/view-program.story';
 import { MyStreamsStoryDef } from '../../mentoring/my-streams/my-streams.story';
 import { ReadScopeReviewsStoryDef } from '../../peer-review/read-scope-reviews/read-scope-reviews.story';
+import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
 import { ChooseNextStoryDef } from '../choose-next/choose-next.story';
 import { DecideEnrollmentRequestStoryDef } from '../decide-enrollment-request/decide-enrollment-request.story';
 import { EnrollInStreamStoryDef } from '../enroll-in-stream/enroll-in-stream.story';
@@ -53,5 +54,6 @@ export const ViewStreamStoryDef = StoryDef.define({
     ViewStreamStudentsStoryDef,
     DecideEnrollmentRequestStoryDef,
     MyStreamsStoryDef,
+    ViewProfileStoryDef,
   ],
 });

@@ -11,6 +11,7 @@ import {
   ListStreamsUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import {
   type ProfileMessageReceivedNotificationDef,
   ProfileReplyScreenDef,
@@ -22,7 +23,6 @@ import {
   NotificationCode,
   type NotificationLoadContext,
 } from 'dmg-ui';
-import { ProfilePerson } from '../profile-person';
 import { ProfileAchievements } from '../view-profile/profile-achievements';
 
 type Note = typeof ProfileMessageReceivedNotificationDef;

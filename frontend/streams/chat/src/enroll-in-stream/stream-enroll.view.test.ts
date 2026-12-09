@@ -222,37 +222,15 @@ describe('запись на поток — причина «записаться
 });
 
 describe('запись на поток — строка про ментора', () => {
-  const LINE =
-    'Вопросы по записи — ментору: Алия Нурланова (t.me/aliya_mentor)';
-
-  test('ментор с ником — «Вопросы по записи — ментору: <имя> (t.me/<ник>)»', () => {
-    expect(
-      linesOf({
-        ...open,
-        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
-      }),
-    ).toContain(LINE);
-  });
-
-  test('ника нет, есть communityUrl — «Вопросы по записи — в сообществе школы» со ссылкой, строки ментора нет', () => {
-    const data = {
-      ...open,
-      mentor: { name: 'Алия Нурланова' },
-      communityUrl: 'https://t.me/+school',
-    };
-
-    const lines = linesOf(data);
-
-    expect(lines).toContain('Вопросы по записи — в сообществе школы');
-    expect(JSON.stringify(renderOf(data))).toContain('https://t.me/+school');
-    expect(lines.some((line) => line.includes('ментору'))).toBe(false);
-  });
-
-  test('ментора в данных нет — строки нет', () => {
-    expect(
-      linesOf(open).some((line) => line.includes('Вопросы по записи')),
-    ).toBe(false);
-  });
+  const LINE = 'Вопросы по записи — ментору: Алия Нурланова';
+  const mentor = {
+    person: {
+      uuid: '00000000-0000-4000-8000-0000000a0002',
+      name: 'Алия Нурланова',
+      nick: 'aliya_mentor',
+    },
+    communityUrl: 'https://t.me/+school',
+  };
 
   test.each([
     ['идущий поток', { isEnrolling: false, entryByRequest: true }],
@@ -260,12 +238,6 @@ describe('запись на поток — строка про ментора', 
     ['выбыл', { ownCategory: 'abandoned' }],
     ['записан в этом потоке', { enrolledHere: true }],
   ])('строка есть: %s', (_, patch) => {
-    expect(
-      linesOf({
-        ...open,
-        ...patch,
-        mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
-      }),
-    ).toContain(LINE);
+    expect(linesOf({ ...open, ...patch, mentor })).toContain(LINE);
   });
 });

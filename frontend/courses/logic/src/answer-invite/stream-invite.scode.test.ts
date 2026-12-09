@@ -11,6 +11,7 @@ import {
 } from '@u7-scl/domain/user/contract';
 import { ListUserWishesUcDef } from '@u7-scl/domain/wish/contract';
 import type { WishState } from '@u7-scl/domain/wish/testing';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import { StreamInviteScreenDef } from '@u7-scl/ui';
 import { CoreErrors, ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -22,7 +23,7 @@ import {
   streamOf,
   userOf,
 } from '../courses-invites.test-kit';
-import { CoursesTestSet } from '../courses-test-set.test-kit';
+import { COMMUNITY_URL, CoursesTestSet } from '../courses-test-set.test-kit';
 import {
   COURSE_ID,
   COURSE_TITLE,
@@ -93,7 +94,7 @@ const course = (extra: Partial<WishState> = {}) =>
   wishState('expressed', courseTarget(), extra);
 
 describe('приглашение — данные', () => {
-  test('курс: цель, поток, старт, ключ, набор и ментор только с именем и ником; модуль не читается', async () => {
+  test('курс: цель, поток, старт, ключ, набор и ментор (поля показа и адрес сообщества); модуль не читается', async () => {
     const kit = kitOf({ wishes: [course()] });
 
     const screen = await open(kit);
@@ -106,7 +107,10 @@ describe('приглашение — данные', () => {
       requiresEnrollmentKey: true,
       isEnrolling: true,
       acceptsEntry: true,
-      mentor: { name: 'Алия Нурланова', nick: 'aliya_mentor' },
+      mentor: {
+        person: ProfilePerson.of(userOf()),
+        communityUrl: COMMUNITY_URL,
+      },
       canCancel: true,
     });
     expect(callsOf(kit, 'getStream').map((call) => call.input)).toEqual([
@@ -121,12 +125,8 @@ describe('приглашение — данные', () => {
     expect(callsOf(kit, 'getModule')).toEqual([]);
   });
 
-  test('модуль: название модуля, ключа нет, у ментора нет ника — ключа `nick` в данных нет; курс не читается', async () => {
-    const { nick: _nick, ...withoutNick } = userOf();
-    const kit = kitOf({
-      stream: { requiresEnrollmentKey: false },
-      users: [withoutNick],
-    });
+  test('модуль: название модуля, ключа нет; курс не читается', async () => {
+    const kit = kitOf({ stream: { requiresEnrollmentKey: false } });
 
     const screen = await open(kit, moduleAddress);
 
@@ -138,7 +138,10 @@ describe('приглашение — данные', () => {
       requiresEnrollmentKey: false,
       isEnrolling: true,
       acceptsEntry: true,
-      mentor: { name: 'Алия Нурланова' },
+      mentor: {
+        person: ProfilePerson.of(userOf()),
+        communityUrl: COMMUNITY_URL,
+      },
       canCancel: false,
     });
     expect(callsOf(kit, 'getModule').map((call) => call.input)).toEqual([

@@ -4,10 +4,11 @@ import {
   StudentErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { Visible } from '@u7-scl/fe-app';
+import { CardGuard, ProfilePerson, Visible } from '@u7-scl/fe-app';
 import {
   EnrollmentRequestScreenDef,
   EnrollmentRequestsScreenDef,
+  ProfileScreenDef,
 } from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
@@ -35,16 +36,24 @@ const backToList = ({ params }: { readonly params: Params }): Transition =>
 
 /**
  * Код экрана заявки в идущий поток: заявка — в списке `listEnrollmentRequests`
- * потока из адреса (есть — ждёт, нет — решена или адрес чужой), имя подавшего —
- * `getUsersByIds`, название потока — `getStream`. Не-ментору чтение заявок
- * отказывает — экран закрыт отказом домена. У решённой заявки имени и момента
- * подачи нет, действия скрыты. Гонка двух решающих (`REQUEST_NOT_PENDING`,
+ * потока из адреса (есть — ждёт, нет — решена или адрес чужой), подавший —
+ * `getUsersByIds`, название потока — `getStream`. Подавший идёт в данные
+ * вместе с адресом сообщества: по ним вид строит связь с ним. Не-ментору
+ * чтение заявок отказывает — экран закрыт отказом домена. У решённой заявки
+ * подавшего и момента подачи нет, действия скрыты; «Профиль» открывает
+ * профиль подавшего (его `uuid`, а не запись заявки) и скрыт, пока профиль
+ * не прочитан. Гонка двух решающих (`REQUEST_NOT_PENDING`,
  * `NOT_FOUND`) перехвачена — экран перечитывается; отказы правил одобрения
  * не перехвачены: человек видит текст правила.
  *
  * @see ./enrollment-request.scode.test.ts
  */
 export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
+  /** @param communityUrl Группа сообщества школы: связь с подавшим без ника. */
+  constructor(private readonly communityUrl: string) {
+    super();
+  }
+
   override readonly actions: Partial<ActionSteps<Request>> = {
     approve: {
       command: ({ params }) => ({
@@ -63,11 +72,22 @@ export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
       done: backToList,
       caught: stay,
     },
+    profile: {
+      done: ({ data }) =>
+        ProfileScreenDef.at({
+          userId: CardGuard.required(
+            data.applicant,
+            'enrollmentRequest',
+            'подавшего',
+          ).person.uuid,
+        }),
+    },
   };
 
   override readonly availability: Partial<AvailabilityFns<Request>> = {
     approve: ({ data }) => Visible.when(data.pending),
     decline: ({ data }) => Visible.when(data.pending),
+    profile: ({ data }) => Visible.when(data.applicant !== undefined),
   };
 
   override async load({
@@ -91,12 +111,19 @@ export class EnrollmentRequestScreenCode extends ScreenCode<Request> {
       });
     }
     const users = await read(GetUsersByIdsUcDef, { userIds: [waiting.userId] });
-    const name = users.ok
-      ? users.value.find((user) => user.uuid === waiting.userId)?.name
+    const user = users.ok
+      ? users.value.find((one) => one.uuid === waiting.userId)
       : undefined;
     return ok({
       streamTitle: stream.value.title,
-      ...(name === undefined ? {} : { studentName: name }),
+      ...(user === undefined
+        ? {}
+        : {
+            applicant: {
+              person: ProfilePerson.of(user),
+              communityUrl: this.communityUrl,
+            },
+          }),
       requestedAt: waiting.requestedAt,
       pending: true,
     });

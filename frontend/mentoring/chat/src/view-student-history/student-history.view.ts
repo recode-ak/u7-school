@@ -1,3 +1,4 @@
+import { PersonLabel } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { StudentHistoryScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
@@ -29,7 +30,7 @@ export const StudentHistoryView = ScreenPresenter.of(StudentHistoryScreenDef, {
     const steps = new HistoryStepText(LocalZone.of(context.timeZone));
     const text = new TextBuilder()
       .bold(
-        `${StudentHistoryScreenDef.label} — ${data.studentName ?? 'студент'}`,
+        `${StudentHistoryScreenDef.label} — ${data.person === undefined ? 'студент' : PersonLabel.of(data.person)}`,
       )
       .line()
       .bold('Поток:')

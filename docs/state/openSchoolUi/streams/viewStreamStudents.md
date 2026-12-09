@@ -22,12 +22,12 @@
 ## Переходы
 
 - [📋 Сравнение студентов](streamCompare.md) → [👥 Студенты](streamStudents.md) (⬅️ К студентам)
-- [👥 Студенты](streamStudents.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [👥 Студенты](streamStudents.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
+- [👥 Студенты](streamStudents.md) → [📊 Прогресс студента](../learning/studyProgress.md) (📊 Прогресс), [📜 История шагов](../mentoring/studentHistory.md) (📜 История шагов), [🎯 Итог](../mentoring/studentOutcome.md) (🎯 Итог), [👤 Профиль](../profile/profile.md) (👤 Профиль), [Карточка потока](streamCard.md) (⬅️ К потоку), [📋 Сравнение студентов](streamCompare.md) (📋 Сравнить всех), [👥 Студенты](streamStudents.md) (След. ▶️, ◀️ Пред., ↩️ Вернуть в поток)
 
 ## Связи
 
 - → Включает: [📋 Сравнение студентов](streamCompare.md), [👥 Студенты](streamStudents.md)
-- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [История шагов](../mentoring/viewStudentHistory.md), [Поток](viewStream.md)
+- → Ведёт в сторис: [Прогресс студента](../learning/viewStudentProgress.md), [Итог студента](../mentoring/setStudentOutcome.md), [История шагов](../mentoring/viewStudentHistory.md), [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Итог студента](../mentoring/setStudentOutcome.md), [Поток](viewStream.md)
 

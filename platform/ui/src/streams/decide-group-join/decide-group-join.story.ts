@@ -1,11 +1,12 @@
-import { StoryDef } from 'dmg-ui';
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
 import { GroupRequestScreenDef } from './group-request.screen';
 // gen:imports
 
 /**
  * Решение по заявке в группу студентов: организатор открывает заявку по ссылке
- * уведомления и принимает её или отклоняет. Экран остаётся на себе, выходов и
- * связей нет — возврат «Назад» беседы.
+ * уведомления и принимает её или отклоняет. Выходов нет — возврат «Назад»
+ * беседы; профиль подавшего — связь `leads` на `viewProfile`.
  */
 export const DecideGroupJoinStoryDef = StoryDef.define({
   name: 'decideGroupJoin',
@@ -21,4 +22,5 @@ export const DecideGroupJoinStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [ViewProfileStoryDef],
 });

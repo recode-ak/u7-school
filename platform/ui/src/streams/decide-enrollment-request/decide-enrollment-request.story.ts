@@ -1,4 +1,5 @@
 import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
 import { ViewStreamStoryDef } from '../view-stream/view-stream.story';
 import { EnrollmentRequestScreenDef } from './enrollment-request.screen';
 import { EnrollmentRequestsScreenDef } from './enrollment-requests.screen';
@@ -25,5 +26,8 @@ export const DecideEnrollmentRequestStoryDef = StoryDef.define({
     // gen:screens
   ],
   outcomes: {},
-  leads: (): readonly AnyStoryDef[] => [ViewStreamStoryDef],
+  leads: (): readonly AnyStoryDef[] => [
+    ViewStreamStoryDef,
+    ViewProfileStoryDef,
+  ],
 });

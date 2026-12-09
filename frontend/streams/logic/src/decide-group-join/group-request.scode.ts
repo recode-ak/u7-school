@@ -1,6 +1,11 @@
 import { GetGroupJoinRequestUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { GROUP_REQUEST_TEXTS, GroupRequestScreenDef } from '@u7-scl/ui';
+import { CardGuard, ProfilePerson, Visible } from '@u7-scl/fe-app';
+import {
+  GROUP_REQUEST_TEXTS,
+  GroupRequestScreenDef,
+  ProfileScreenDef,
+} from '@u7-scl/ui';
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -35,22 +40,39 @@ const decide = () => ({
 
 /**
  * Код экрана заявки в группу студентов: заявка — из `GetGroupJoinRequestUcDef`
- * по участнику, имя и ник подавшего — из `GetUsersByIdsUcDef` (нет профиля или
- * чтение отказало — данные без имени). Решённая заявка получает строку итога,
- * действия скрыты. Право решать и статус заявки проверяет домен; его отказы
+ * по участнику, подавший — из `GetUsersByIdsUcDef`, вместе с адресом
+ * сообщества для связи с ним (нет профиля или чтение отказало — данные без
+ * подавшего). Решённая заявка получает строку итога, решения скрыты; «Профиль»
+ * открывает профиль подавшего и скрыт, пока профиль не прочитан. Право решать и статус заявки проверяет домен; его отказы
  * `REQUEST_NOT_PENDING` и `NOT_FOUND` перехвачены — экран перечитывается.
  *
  * @see ./group-request.scode.test.ts
  */
 export class GroupRequestScreenCode extends ScreenCode<Request> {
+  /** @param communityUrl Группа сообщества школы: связь с подавшим без ника. */
+  constructor(private readonly communityUrl: string) {
+    super();
+  }
+
   override readonly actions: Partial<ActionSteps<Request>> = {
     approve: decide(),
     decline: decide(),
+    profile: {
+      done: ({ data }) =>
+        ProfileScreenDef.at({
+          userId: CardGuard.required(
+            data.applicant,
+            'groupRequest',
+            'подавшего',
+          ).person.uuid,
+        }),
+    },
   };
 
   override readonly availability: Partial<AvailabilityFns<Request>> = {
     approve: ({ data }) => GroupRequestScreenCode.whenPending(data.status),
     decline: ({ data }) => GroupRequestScreenCode.whenPending(data.status),
+    profile: ({ data }) => Visible.when(data.applicant !== undefined),
   };
 
   override async load({
@@ -67,8 +89,14 @@ export class GroupRequestScreenCode extends ScreenCode<Request> {
       ? users.value.find((one) => one.uuid === userId)
       : undefined;
     return ok({
-      ...(user === undefined ? {} : { name: user.name }),
-      ...(user?.nick === undefined ? {} : { nick: user.nick }),
+      ...(user === undefined
+        ? {}
+        : {
+            applicant: {
+              person: ProfilePerson.of(user),
+              communityUrl: this.communityUrl,
+            },
+          }),
       requestedAt,
       status,
       ...(status === 'pending'

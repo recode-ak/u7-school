@@ -13,9 +13,14 @@
 - Старт: [Заявка в группу студентов](groupRequest.md)
 - Уведомление [Заявка в группу студентов](groupJoinRequest.md), событие [Заявка на вход в группу студентов](../../open-school/stream/events.md#group-participant/joinRequested) → [Заявка в группу студентов](groupRequest.md)
 
+## Переходы
+
+- [Заявка в группу студентов](groupRequest.md) → [👤 Профиль](../profile/profile.md) (👤 Профиль)
+
 ## Связи
 
 - → Включает: [Заявка в группу студентов](groupRequest.md)
+- → Ведёт в сторис: [Профиль](../profile/viewProfile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 
 ## Свойства

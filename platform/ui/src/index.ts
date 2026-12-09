@@ -87,7 +87,7 @@ export {
   MENTORING_ROWS_SHOWN,
   MENTORING_STATUSES,
 } from './profile/shared/mentoring-data';
-export { PersonVo } from './profile/shared/person-data';
+export { PersonContactVo, PersonVo } from './profile/shared/person-data';
 export {
   STUDY_ROWS_SHOWN,
   StudyOutcomeVo,

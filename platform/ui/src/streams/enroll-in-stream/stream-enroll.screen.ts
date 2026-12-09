@@ -9,6 +9,10 @@ import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
 import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
+import {
+  PERSON_EXAMPLE_COMMUNITY,
+  type PersonContactVo,
+} from '../../profile/shared/person-data';
 import { ENROLL_EXAMPLE, StreamEnrollFields } from '../shared/enroll-data';
 import {
   ENROLLMENT_REQUEST_EXAMPLE,
@@ -52,10 +56,21 @@ const RUNNING = {
   entryByRequest: true,
 } as const;
 
-const MENTOR_EXAMPLE = {
+/** Человек-ментор примеров: имя задано, ник есть; `uuid` — человек, не поток. */
+const MENTOR_PERSON = {
+  uuid: 'e1a2b3c4-dddd-4a5b-8c6d-7e8f90a1b2d1',
   name: 'Алия Нурланова',
   nick: 'aliya_mentor',
+  nameSource: 'given',
 } as const;
+
+/** Связь с человеком примеров: группа сообщества школы. */
+const contactOf = (person: PersonContactVo['person']): PersonContactVo => ({
+  person,
+  communityUrl: PERSON_EXAMPLE_COMMUNITY,
+});
+
+const MENTOR_EXAMPLE = contactOf(MENTOR_PERSON);
 
 /**
  * Запись на поток: поле кодового слова, если оно задано, остаток попыток и
@@ -133,19 +148,36 @@ export const StreamEnrollScreenDef = ScreenDef.define({
     withMentor: {
       label: 'Со строкой про ментора',
       description:
-        'Набор идёт: внизу строка «Вопросы по записи — ментору» с именем и ником.',
+        'Набор идёт: внизу строка «Вопросы по записи — ментору» с именем и строкой ника.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: { ...OPEN, mentor: MENTOR_EXAMPLE },
     },
     withMentorNoNick: {
       label: 'Ментор без ника',
       description:
-        'У профиля ментора нет ника — вопросы по записи ведут в сообщество школы.',
+        'У профиля ментора нет ника — под строкой подсказка, кнопка ведёт в сообщество школы.',
       params: { streamId: ENROLL_EXAMPLE.streamId },
       data: {
         ...OPEN,
-        mentor: { name: MENTOR_EXAMPLE.name },
-        communityUrl: 'https://t.me/+school',
+        mentor: contactOf({
+          uuid: MENTOR_PERSON.uuid,
+          name: MENTOR_PERSON.name,
+          nameSource: 'given',
+        }),
+      },
+    },
+    temporary: {
+      label: 'Ментор с временным именем',
+      description:
+        'Ментор ещё не указал имя: подпись с пометкой и ником, чтобы найти человека.',
+      params: { streamId: ENROLL_EXAMPLE.streamId },
+      data: {
+        ...OPEN,
+        mentor: contactOf({
+          ...MENTOR_PERSON,
+          name: 'Алия',
+          nameSource: 'default',
+        }),
       },
     },
     wrongOnce: {

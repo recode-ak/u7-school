@@ -4,7 +4,7 @@
 
 Вид: Экран (`screen`) · id: `openSchoolUi/streams/enrollmentRequest`
 
-Заявка человека в идущий поток: название потока, имя, момент подачи и действия «Принять» с подтверждением и «Отклонить» с обязательной причиной; решённая заявка показывает итог.
+Заявка человека в идущий поток: название потока, имя подавшего с ником или подсказкой связи, момент подачи и действия «Принять» с подтверждением, «Отклонить» с обязательной причиной и «Профиль» подавшего; решённая заявка показывает итог.
 
 Код: `platform/ui/src/streams/decide-enrollment-request/enrollment-request.screen.ts`, `frontend/streams/logic/src/decide-enrollment-request/enrollment-request.scode.ts`, `frontend/streams/chat/src/decide-enrollment-request/enrollment-request.view.ts`
 
@@ -20,7 +20,7 @@
 
 | Вид | Узлов |
 |---|---|
-| Действие экрана | 2 |
+| Действие экрана | 3 |
 
 ## Действие экрана
 
@@ -28,12 +28,13 @@
 |---|---|---|---|
 | <a id="approve"></a>✅ Принять `openSchoolUi/streams/enrollmentRequest/approve` | Принимает заявку: человек начинает учиться в потоке с первого шага, ему уходит сообщение; после решения — список заявок. | hint: Пустить человека в поток — он получит сообщение | → Вызывает UC: [Принять заявку в поток](../../open-school/stream/approveEnrollmentRequest.md)<br>→ Ведёт на экран: [📨 Заявки](enrollmentRequests.md) |
 | <a id="decline"></a>❌ Отклонить `openSchoolUi/streams/enrollmentRequest/decline` | Отклоняет заявку с причиной, которую увидит заявитель; он может подать заявку снова. Без отдельного подтверждения: подтверждением служит ввод причины. После решения — список заявок. | hint: Отказать — укажи причину, студент получит сообщение; input: { reason: string } | → Вызывает UC: [Отклонить заявку в поток](../../open-school/stream/declineEnrollmentRequest.md)<br>→ Ведёт на экран: [📨 Заявки](enrollmentRequests.md) |
+| <a id="profile"></a>👤 Профиль `openSchoolUi/streams/enrollmentRequest/profile` | Профиль подавшего заявку: имя, достижения, связь с ним; видна, пока заявка ждёт решения и профиль прочитан. | hint: Посмотреть профиль | → Ведёт на экран: [👤 Профиль](../profile/profile.md) |
 
 ## Свойства
 
 - `hint`: Реши, принять ли заявку в идущий поток
 - `primary`: approve
-- `examples`: pending, noProfile, decided, long
+- `examples`: pending, noNick, temporary, noProfile, decided, long
 
 ### `params`
 

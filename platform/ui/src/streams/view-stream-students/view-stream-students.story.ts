@@ -2,6 +2,7 @@ import { type AnyStoryDef, StoryDef } from 'dmg-ui';
 import { ViewStudentProgressStoryDef } from '../../learning/view-student-progress/view-student-progress.story';
 import { SetStudentOutcomeStoryDef } from '../../mentoring/set-student-outcome/set-student-outcome.story';
 import { ViewStudentHistoryStoryDef } from '../../mentoring/view-student-history/view-student-history.story';
+import { ViewProfileStoryDef } from '../../profile/view-profile/view-profile.story';
 import { ViewStreamStoryDef } from '../view-stream/view-stream.story';
 import { StreamCompareScreenDef } from './stream-compare.screen';
 import { StreamStudentsScreenDef } from './stream-students.screen';
@@ -29,5 +30,6 @@ export const ViewStreamStudentsStoryDef = StoryDef.define({
     SetStudentOutcomeStoryDef,
     ViewStudentHistoryStoryDef,
     ViewStreamStoryDef,
+    ViewProfileStoryDef,
   ],
 });

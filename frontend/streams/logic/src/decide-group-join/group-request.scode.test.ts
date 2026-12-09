@@ -5,6 +5,7 @@ import {
   GroupParticipantErrors,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
+import { ProfilePerson } from '@u7-scl/fe-app';
 import { GroupRequestScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -15,10 +16,12 @@ import {
   GroupWorld,
   ORGANIZER,
   PARTICIPANT,
+  profileOf,
   REQUESTED_AT,
   type RequestStatus,
 } from '../streams-group-world.test-kit';
-import { refuse, subjectContext } from '../streams-world.test-kit';
+import { COMMUNITY_URL } from '../streams-test-set.test-kit';
+import { movedTo, refuse, subjectContext } from '../streams-world.test-kit';
 
 // Экран заявки в группу студентов: данные — заявка из
 // `getGroupJoinRequest`, имя и ник подавшего — из `getUsersByIds`; решена —
@@ -48,8 +51,13 @@ const open = (kit: RuntimeKit, participantId = PARTICIPANT) =>
 
 type Opened = Awaited<ReturnType<typeof open>>;
 
+/** Имена действий без «Профиля»: его видимость — отдельные тесты ниже. */
 const actionNames = (screen: Opened) =>
-  screen.view().actions.map((action) => action.name);
+  screen
+    .view()
+    .actions.flatMap((action) =>
+      action.name === 'profile' ? [] : [action.name],
+    );
 
 const actionOf = (screen: Opened, name: string) =>
   screen.view().actions.find((action) => action.name === name);
@@ -58,14 +66,18 @@ const callsOf = (kit: RuntimeKit, uc: string) =>
   kit.ucs.calls.filter((call) => call.uc === uc);
 
 describe('экран заявки — данные', () => {
-  test('заявка ждёт решения: имя, ник, момент подачи и статус; чтения — заявка по участнику и профиль подавшего', async () => {
+  test('заявка ждёт решения: человек с адресом сообщества, момент подачи и статус; чтения — заявка по участнику и профиль подавшего', async () => {
     const kit = world().kit();
 
     const screen = await open(kit);
 
     expect(screen.view().data).toStrictEqual({
-      name: APPLICANT_NAME,
-      nick: APPLICANT_NICK,
+      applicant: {
+        person: ProfilePerson.of(
+          profileOf(APPLICANT, { name: APPLICANT_NAME, nick: APPLICANT_NICK }),
+        ),
+        communityUrl: COMMUNITY_URL,
+      },
       requestedAt: REQUESTED_AT,
       status: 'pending',
     });
@@ -77,19 +89,7 @@ describe('экран заявки — данные', () => {
     ]);
   });
 
-  test('у профиля нет ника — данные без ника', async () => {
-    const kit = world().withPerson(APPLICANT, APPLICANT_NAME).kit();
-
-    const screen = await open(kit);
-
-    expect(screen.view().data).toStrictEqual({
-      name: APPLICANT_NAME,
-      requestedAt: REQUESTED_AT,
-      status: 'pending',
-    });
-  });
-
-  test('профиля нет (пустой ответ) — данные без имени и ника, экран открыт', async () => {
+  test('профиля нет (пустой ответ) — данные без человека, экран открыт', async () => {
     const kit = new GroupWorld().withRequest().kit();
 
     const screen = await open(kit);
@@ -100,7 +100,7 @@ describe('экран заявки — данные', () => {
     });
   });
 
-  test('отказ getUsersByIds — имени и ника нет, экран открыт', async () => {
+  test('отказ getUsersByIds — человека нет, экран открыт', async () => {
     const kit = world().kit();
     kit.ucs.answer(
       GetUsersByIdsUcDef,
@@ -193,6 +193,37 @@ describe('экран заявки — какие действия видны', (
       expect(actionNames(screen)).toEqual([]);
     },
   );
+});
+
+describe('экран заявки — «Профиль»', () => {
+  test.each([
+    ['ждёт', 'pending'],
+    ['принята', 'approved'],
+    ['отклонена', 'declined'],
+  ] as const)(
+    'заявка %s, профиль подавшего прочитан: «Профиль» доступен',
+    async (_, status) => {
+      const screen = await open(world(status).kit());
+
+      expect(actionOf(screen, 'profile')?.availability).toEqual({
+        kind: 'available',
+      });
+    },
+  );
+
+  test('профиль подавшего не прочитан (пустой ответ): «Профиль» скрыт', async () => {
+    const screen = await open(new GroupWorld().withRequest().kit());
+
+    expect(actionOf(screen, 'profile')).toBeUndefined();
+  });
+
+  test('«Профиль» ведёт на профиль подавшего (его uuid, а не участника группы)', async () => {
+    const screen = await open(world().kit());
+
+    const outcome = await screen.act({ action: 'profile', revision: 1, trace });
+
+    expect(outcome).toEqual(movedTo('profile', { userId: APPLICANT }));
+  });
 });
 
 describe('экран заявки — «Принять»', () => {

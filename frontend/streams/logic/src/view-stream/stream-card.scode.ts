@@ -9,10 +9,16 @@ import {
   ListEnrollmentRequestsUcDef,
 } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
-import { CardGuard, StreamStatusMarks, Visible } from '@u7-scl/fe-app';
+import {
+  CardGuard,
+  ProfilePerson,
+  StreamStatusMarks,
+  Visible,
+} from '@u7-scl/fe-app';
 import {
   EnrollmentRequestsScreenDef,
   MentorStreamsScreenDef,
+  ProfileScreenDef,
   ScopeReviewsScreenDef,
   StreamCardScreenDef,
   StreamDetailsScreenDef,
@@ -51,11 +57,18 @@ const stay = ({
  * Отказ `GetStreamUcDef` закрывает экран, отказ декоративных чтений — нет.
  * Недоступное человеку скрыто; правка потока — отдельный экран `streamEdit`.
  * Заявки читаются только при `canDecideRequests`: их число — на кнопке
- * «📨 Заявки», отказ чтения прячет только её.
+ * «📨 Заявки», отказ чтения прячет только её. Ментор идёт в данные вместе с
+ * адресом сообщества (связь с ним строит вид); «Профиль» открывает профиль
+ * ментора и скрыт, пока тот не прочитан.
  *
  * @see ./stream-card.scode.test.ts
  */
 export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
+  /** @param communityUrl Группа сообщества школы: связь с ментором без ника. */
+  constructor(private readonly communityUrl: string) {
+    super();
+  }
+
   override readonly actions: Partial<ActionSteps<Card, StreamsSubject>> = {
     program: {
       done: ({ params }) =>
@@ -72,6 +85,13 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     requests: {
       done: ({ params }) =>
         EnrollmentRequestsScreenDef.at({ streamId: params.streamId }),
+    },
+    profile: {
+      done: ({ data }) =>
+        ProfileScreenDef.at({
+          userId: CardGuard.required(data.mentor, 'streamCard', 'ментора')
+            .person.uuid,
+        }),
     },
     reviews: {
       done: ({ params }) =>
@@ -121,6 +141,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
   override readonly availability: Partial<
     AvailabilityFns<Card, StreamsSubject>
   > = {
+    profile: ({ data }) => Visible.when(data.mentor !== undefined),
     reviews: ({ data }) =>
       data.hasReviews ? Availability.yes() : Availability.hidden(),
     requests: ({ data }) => Visible.when(data.requestsCount !== undefined),
@@ -178,7 +199,7 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
       : undefined;
     const enrollmentKey = key?.ok ? key.value.enrollmentKey : undefined;
 
-    const mentorName = mentor.ok ? mentor.value[0]?.name : undefined;
+    const mentorUser = mentor.ok ? mentor.value[0] : undefined;
     // Уход доступен только за своей живой записью этого потока: её id едет в данные.
     const activeStudentId =
       own.ok && own.value.student?.inProgress
@@ -208,7 +229,14 @@ export class StreamCardScreenCode extends ScreenCode<Card, StreamsSubject> {
     return ok({
       title: value.title,
       description: value.description,
-      ...(mentorName === undefined ? {} : { mentorName }),
+      ...(mentorUser === undefined
+        ? {}
+        : {
+            mentor: {
+              person: ProfilePerson.of(mentorUser),
+              communityUrl: this.communityUrl,
+            },
+          }),
       startDate: value.startDate,
       ...(value.venue === undefined ? {} : { venue: value.venue }),
       studentsCount: members.ok ? (members.value?.students.length ?? 0) : 0,

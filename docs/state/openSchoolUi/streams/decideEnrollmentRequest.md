@@ -16,13 +16,13 @@
 
 ## Переходы
 
-- [📨 Заявка в поток](enrollmentRequest.md) → [📨 Заявки](enrollmentRequests.md) (✅ Принять, ❌ Отклонить)
+- [📨 Заявка в поток](enrollmentRequest.md) → [👤 Профиль](../profile/profile.md) (👤 Профиль), [📨 Заявки](enrollmentRequests.md) (✅ Принять, ❌ Отклонить)
 - [📨 Заявки](enrollmentRequests.md) → [📨 Заявка в поток](enrollmentRequest.md) (Открыть заявку), [Карточка потока](streamCard.md) (⬅️ К потоку)
 
 ## Связи
 
 - → Включает: [📨 Заявка в поток](enrollmentRequest.md), [📨 Заявки](enrollmentRequests.md)
-- → Ведёт в сторис: [Поток](viewStream.md)
+- → Ведёт в сторис: [Профиль](../profile/viewProfile.md), [Поток](viewStream.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Поток](viewStream.md)
 
