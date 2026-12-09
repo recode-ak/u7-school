@@ -145,14 +145,14 @@
 
 **Приёмка Ф10:** критерий 5б на экранах; `bun run check` зелёный.
 
-## Фаза 11: входы из других модулей, общий фрагмент связи
+## Фаза 11: входы из других модулей, общий фрагмент связи [checkpoint: 2dae013]
 
 - [x] Task: Проверить соседа (`git log main`, `herald inbox`), при слиянии его фаз аудита `frontend/` — `git merge main` — main не сдвинулся с базы `47d0354`, merge не нужен
 - [x] Task: Бриф `slices/profile-entries.md` — `dmg-tech-lead`: `userId`/`mentorId`/`nick` в данные экранов `enrollment-request`, `group-request`, `student-history`, `stream-students`, `stream-card`; действия «👤 Профиль» (`at({userId})`); ник ментора в `stream-enroll.view.ts` и `stream-invite.view.ts` — через кирпич связи; зависимости `fe-streams-chat`, `fe-courses-chat`, `fe-mentoring-chat` на `fe-profile-chat` (Sonnet, 265k, 12 мин; стратегических вопросов нет; `ProfilePerson` → `fe-app` (UI-30), `PersonContactVo`, `fe-mentoring-chat` на `fe-profile-chat` не нужна, `ContactLinks` — на заявках, карточке, записи и приглашении; `mondayOf` и общий класс источников достижений — отложены, Р-8)
 - [x] Task: Red — `dmg-test-designer`: кнопка профиля на пяти входах, ник ментора — ссылка `6aa8c37` (Sonnet; 16 новых, 14 удалённых повторов снимков; red проверен только до загрузки модуля — эскалация автора: набор тестов без `profile`, 10 примеров вне `cases`, e2e `Аскар (@askar_zh)`)
 - [x] Task: Green — `dmg-ui-author` Sonnet (объём не для flash); пересмотр тестов видов и кодов — тестировщик по ревью; `bun run check` `6aa8c37` (граф 684/1202 → 689/1212 — рёбер `includes` к действиям нет; 7574 pass; `ProfilePerson` → `fe-app`, `bun.lock` +2 строки)
 - [x] Task: Ревью — `dmg-reviewer` `43c5470` (Opus high: `error` нет; 5 warn — TST-08 третий срез подряд (−8 определений, 7561 pass), `profile` перестал быть разделом — в хвосты; 8 info — JSDoc, общий `PersonContactExample` — исправлены)
-- [ ] Task: Conductor - User Manual Verification 'Входы в профиль' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Входы в профиль' (Protocol in workflow.md) `2dae013`
 
 **Приёмка Ф11:** критерий 5 (все входы); `grep -rn 't.me/\${' frontend` пусто; `bun run check` зелёный.
 
