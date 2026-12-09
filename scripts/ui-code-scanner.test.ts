@@ -57,6 +57,15 @@ describe('UiCodeScanner: канал — запрет выхода за ката�
     });
   });
 
+  it('frontend/app/src — правила канала не применяются: выход за каталог не нарушение', () => {
+    const text = [
+      "import { clock } from '../../infra/x';",
+      "import type { Actor } from '@u7-scl/bot/src/infra/z';",
+    ].join('\n');
+
+    expect(scan(file(FRONT_APP, text))).toEqual([]);
+  });
+
   it('@u7-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
     const text = [
       "import { OpenSchoolUiSetDef } from '@u7-scl/ui';",

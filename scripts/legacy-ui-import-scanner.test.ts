@@ -41,6 +41,11 @@ describe('LegacyUiImportScanner: нарушения', () => {
       "import { w } from '../helpers/bridge-world';",
     ],
     [
+      'токен bridge в середине имени через дефис',
+      MAIN,
+      "import { a } from './x-bridge-controller';",
+    ],
+    [
       'токен bridge перед первой точкой',
       MAIN,
       "import { a } from './bridge.codes';",

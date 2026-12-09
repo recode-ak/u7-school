@@ -52,6 +52,13 @@ describe('buildCopies', () => {
     expect(text).toContain('Промпт роли.\n\n## Общее\n');
   });
 
+  test('pi: инструменты как есть, модель pi', () => {
+    const text = copies.get('.pi/agents/dmg-reviewer.md');
+
+    expect(text).toContain('tools: read, grep, find, bash\n');
+    expect(text).toContain('model: claude-sonnet-4-5\n');
+  });
+
   test('одноимённая роль в двух источниках — ошибка', () => {
     expect(() =>
       buildCopies([

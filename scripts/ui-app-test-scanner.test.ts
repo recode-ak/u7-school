@@ -84,6 +84,8 @@ describe('UiAppTestScanner: без нарушений', () => {
         file('runners/u7-bot/src/ui/open-school-bot.ui-app.ts', text),
         file('runners/u7-bot/src/ui/ui-app.test.ts', text),
         file('runners/u7-bot/src/infra/infra.const.test.ts', text),
+        file('runners/u7-bot/src/ui/school-hub.scode.ts', text),
+        file('runners/u7-bot/src/ui/school-hub.ncode.ts', text),
       ),
     ).toEqual([]);
   });

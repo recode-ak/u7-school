@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { TempDir } from 'dmg-core/testing';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { TempDir, testTrace } from 'dmg-core/testing';
 import { ConsoleLogger } from '../src/console-logger';
 import { U7_SCHOOL_STATIC } from '../src/school';
 import { U7App } from '../src/u7-app';
@@ -55,5 +57,28 @@ describe('U7App: список школы из сборки', () => {
 
     expect(app.school.mentors).not.toContain('from-env');
     expect(app.school.mentors).toEqual([...U7_SCHOOL_STATIC.mentors]);
+  });
+
+  test('callers строится над ростером школы: uuid из списка менторов — isSchoolMentor() true, без роли MENTOR в записи', async () => {
+    const listed = '22222222-2222-4222-8222-222222222222';
+    await mkdir(join(tmp.path, 'users'), { recursive: true });
+    await Bun.write(
+      join(tmp.path, 'users', 'users.json'),
+      JSON.stringify([
+        {
+          uuid: listed,
+          name: 'Ментор школы',
+          telegramId: 11,
+          roles: ['GUEST'],
+          createdAt: Date.UTC(2026, 5, 1),
+        },
+      ]),
+    );
+    const app = appWith({ mentors: [listed] });
+
+    const subject = (await app.callers.resolve(listed, testTrace())).subject();
+
+    expect(subject?.isSchoolMentor()).toBe(true);
+    expect(subject?.hasRole('MENTOR')).toBe(false);
   });
 });

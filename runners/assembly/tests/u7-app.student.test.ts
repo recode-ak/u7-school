@@ -172,6 +172,13 @@ describe('U7App: события студента от UoW модуля stream д
     expect(
       await waitReaction(dir, 'peer-review', 'createStudentCampaign'),
     ).not.toHaveLength(0);
+    const file = Bun.file(join(dir, 'peer-review', 'campaigns.json'));
+    const deadline = Date.now() + 3000;
+    while (Date.now() < deadline && !(await file.exists())) {
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    expect(await file.exists()).toBe(true);
+    expect(await file.json()).not.toEqual([]);
   });
 });
 

@@ -47,6 +47,19 @@ describe('withGate', () => {
     expect(res.text).toContain('agent-gate: check в backend/user — зелёный');
   });
 
+  test('пропуск — ответ и причина пропуска, не ошибка', () => {
+    const gate: GateRun = {
+      code: 0,
+      stdout: 'agent-gate: пропуск — изменены только .md-файлы\n',
+      stderr: '',
+    };
+    const res = withGate(answer, gate);
+
+    expect(res.isError).toBe(false);
+    expect(res.text).toStartWith(answer);
+    expect(res.text).toContain('пропуск — изменены только .md-файлы');
+  });
+
   test('красный — ошибка, в ответе вывод гейта и указание передать на исправление', () => {
     const gate: GateRun = {
       code: 2,
