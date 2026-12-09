@@ -54,6 +54,13 @@ describe('DeclineInviteUc', () => {
     ]);
   });
 
+  it('анкета не в invited — отказ Ar наружу, запись не меняется', async () => {
+    env.seed(state('in_progress'));
+    expectErr(await run(), 'QUESTIONNAIRE_NOT_INVITED');
+    expect(env.questionnaires.saved).toEqual([]);
+    expect(env.events()).toEqual([]);
+  });
+
   it('анкеты нет — QUESTIONNAIRE_NOT_FOUND', async () => {
     expectErr(await run(respondent, MISSING), 'QUESTIONNAIRE_NOT_FOUND');
   });

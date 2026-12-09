@@ -268,6 +268,19 @@ describe('InviteWishersEr — отказ других модулей', () => {
   });
 });
 
+describe('InviteWishersEr — отказ пользователей', () => {
+  it('отказ пользователей → ошибка, ничего не опубликовано', async () => {
+    seed(moduleWish('expressed'));
+    users.answer(GetTelegramAddressesUcDef, () =>
+      CoreErrors.SERVER_INTERNAL.err(),
+    );
+
+    expectErr(await makeEr().handle(created()), 'SERVER_INTERNAL');
+
+    expect(ctx.published).toEqual([]);
+  });
+});
+
 describe('InviteWishersEr — идемпотентность (D-47)', () => {
   // Желание помнит приглашённые потоки (`invitedStreamIds`),
   // повторное stream.created (новый eventId) не публикует wish.invited.

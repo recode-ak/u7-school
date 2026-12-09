@@ -13,6 +13,7 @@ import {
   REQ,
   respondent,
   state,
+  T0,
 } from './questionnaire-uc.fixture';
 
 // UC `getRespondentView`: то, что видит респондент — вид `RespondentView`, не
@@ -53,6 +54,46 @@ describe('GetRespondentViewUc', () => {
         index: 1,
         total: 2,
       },
+    });
+  });
+
+  it('на втором вопросе с «Другое» в ожидании уточнения: withText, clarifying и hasPrevious проходят схему выхода', async () => {
+    env.seed(
+      state('in_progress', {
+        currentQuestionCode: 'q2',
+        questionPool: {
+          questions: [
+            {
+              question: 'Q1',
+              questionCode: 'q1',
+              type: 'choice',
+              multiple: false,
+              answers: [{ answer: 'Да', answerCode: 'yes' }],
+            },
+            {
+              question: 'Q2',
+              questionCode: 'q2',
+              type: 'choice',
+              multiple: false,
+              answers: [
+                { answer: 'Другое', answerCode: 'other', withText: true },
+              ],
+            },
+          ],
+        },
+        answers: [
+          { questionCode: 'q1', answerCode: 'yes', answeredAt: T0 - 2000 },
+          { questionCode: 'q2', answerCode: 'other', answeredAt: T0 - 1000 },
+        ],
+        awaitingClarification: true,
+      }),
+    );
+    const { question } = expectOk(await run());
+    expect(question).toMatchObject({
+      code: 'q2',
+      options: [{ code: 'other', label: 'Другое', withText: true }],
+      clarifying: true,
+      hasPrevious: true,
     });
   });
 
