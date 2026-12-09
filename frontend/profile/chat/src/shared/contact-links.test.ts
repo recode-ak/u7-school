@@ -3,7 +3,7 @@ import type { PersonVo } from '@u7-scl/ui';
 import { PlainText, TextBuilder, type ViewKit } from 'dmg-ui/chat-ui';
 import { ContactLinks } from './contact-links';
 
-// Связаться с человеком: ник — строка со ссылкой и кнопка «Написать»; без
+// Связаться с человеком: ник — строка со ссылкой (кнопки-ссылки нет); без
 // ника — подсказка и кнопка группы сообщества. Адрес строится только здесь и
 // только на `t.me` из ника допустимого вида (латиница, цифры, «_»): ник
 // приходит из Telegram, и чужой текст не должен стать адресом. Методы
@@ -52,10 +52,8 @@ describe('ContactLinks — есть ник', () => {
     expect(hintOf(person)).toEqual([]);
   });
 
-  test('кнопка одна — «✉️ Написать» на t.me; группы сообщества нет', () => {
-    expect(linksOf(personOf('marina_u7'))).toEqual([
-      { label: '✉️ Написать', url: 'https://t.me/marina_u7' },
-    ]);
+  test('кнопок-ссылок нет: в Telegram ведёт ник в тексте; группы сообщества нет', () => {
+    expect(linksOf(personOf('marina_u7'))).toEqual([]);
   });
 });
 
@@ -67,7 +65,7 @@ describe('ContactLinks — ника нет', () => {
     expect(PlainText.of(hintOf(person))).toBe(NOTE);
   });
 
-  test('кнопка одна — «👥 Группа сообщества» на адрес сообщества; «Написать» нет', () => {
+  test('кнопка одна — «👥 Группа сообщества» на адрес сообщества', () => {
     expect(linksOf(personOf())).toEqual([
       { label: '👥 Группа сообщества', url: COMMUNITY },
     ]);

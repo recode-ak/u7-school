@@ -4,7 +4,7 @@ import type { MessageLink, TextBuilder, ViewKit } from 'dmg-ui/chat-ui';
 /** Слова связи с человеком — одно место на все экраны. */
 const CONTACT_TEXTS = {
   nick: '💬 Ник:',
-  write: '✉️ Написать',
+  direct: '💬 Можно ответить и в личку:',
   community: '👥 Группа сообщества',
   noNick:
     'Ника в Telegram нет, напрямую не написать. Можно связаться в группе сообщества школы (кнопка ниже) или, если вы учитесь в одном потоке, — в группе потока.',
@@ -17,10 +17,11 @@ const NICK = /^[A-Za-z0-9_]+$/;
 const NICK_HOST = 'https://t.me/';
 
 /**
- * Связь с человеком в беседе: ник — строка-ссылка и кнопка «Написать»; ника
- * нет — подсказка и кнопка группы сообщества. Адрес строится только здесь и
- * только из ника допустимого вида: чужой текст адресом не станет. Методы
- * дописывают одну строку без переводов по краям — места строк решает вид.
+ * Связь с человеком в беседе: ник — строка-ссылка (кнопки нет, ник ведёт в
+ * личный чат); ника нет — подсказка и кнопка группы сообщества. Адрес
+ * строится только здесь и только из ника допустимого вида: чужой текст
+ * адресом не станет. Методы дописывают одну строку без переводов по краям —
+ * места строк решает вид.
  *
  * @see ./contact-links.test.ts
  */
@@ -33,11 +34,21 @@ export class ContactLinks {
 
   /** Связь с человеком `person`; без ника ведёт в сообщество `communityUrl`. */
   static of(person: PersonVo, communityUrl: string): ContactLinks {
+    return new ContactLinks(ContactLinks.validNick(person), communityUrl);
+  }
+
+  /**
+   * Строка-предложение написать в личку для текста без разметки (уведомление):
+   * Telegram сам делает ник ссылкой. Ника допустимого вида нет — `undefined`.
+   */
+  static directLine(person: PersonVo): string | undefined {
+    const nick = ContactLinks.validNick(person);
+    return nick === undefined ? undefined : `${CONTACT_TEXTS.direct} @${nick}`;
+  }
+
+  private static validNick(person: PersonVo): string | undefined {
     const { nick } = person;
-    return new ContactLinks(
-      nick !== undefined && NICK.test(nick) ? nick : undefined,
-      communityUrl,
-    );
+    return nick !== undefined && NICK.test(nick) ? nick : undefined;
   }
 
   /** Есть ли ник, по которому писать напрямую: от него зависят строки вида. */
@@ -60,10 +71,10 @@ export class ContactLinks {
     text.text(CONTACT_TEXTS.noNick);
   }
 
-  /** Кнопка-ссылка: «Написать» по нику, без ника — группа сообщества. */
+  /** Кнопка-ссылка: ник — ссылка в тексте, кнопки нет; без ника — группа сообщества. */
   links(kit: Pick<ViewKit, 'link'>): MessageLink[] {
     return this.nick === undefined
       ? [kit.link(CONTACT_TEXTS.community, this.communityUrl)]
-      : [kit.link(CONTACT_TEXTS.write, `${NICK_HOST}${this.nick}`)];
+      : [];
   }
 }

@@ -18,6 +18,7 @@ export const GetMessageUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: MessageArDef,
   callers: ['user'],
+  visible: true,
   policy: MessagePolicy.rules.isParticipant,
   input: v.object({ messageId: F.uuid('сообщения') }),
   output: MessageViewSchema,

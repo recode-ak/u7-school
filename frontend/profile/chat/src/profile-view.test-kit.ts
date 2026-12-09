@@ -34,7 +34,7 @@ export const messageOf = (
     ...(links.length === 0 ? {} : { links }),
   }));
   return view.render(
-    { data, context: { timeZone: 'Asia/Oral' } } as never,
+    { data, actions: [], context: { timeZone: 'Asia/Oral' } } as never,
     { link, message, options } as never,
   ) as ViewMessage;
 };

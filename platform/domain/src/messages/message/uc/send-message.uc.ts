@@ -21,6 +21,7 @@ export const SendMessageUcDef = UseCaseDef.define({
   type: 'command',
   aggregate: MessageArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   rules: [
     MessageRules.rules.recipientIsNotSelf,

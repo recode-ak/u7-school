@@ -8,12 +8,12 @@ import {
   ListStreamsUcDef,
   type UserStudyRow,
 } from '@u7-scl/domain/stream/contract';
-import { GetUserUcDef, type UserView } from '@u7-scl/domain/user/contract';
+import { GetUserUcDef } from '@u7-scl/domain/user/contract';
 import { Visible } from '@u7-scl/fe-app';
 import {
-  type PersonVo,
   ProfileAuthoringScreenDef,
   ProfileMentoringScreenDef,
+  ProfileMessageScreenDef,
   ProfileReviewsScreenDef,
   ProfileScreenDef,
   ProfileSettingsScreenDef,
@@ -24,12 +24,15 @@ import {
 import { type DomainError, ok, type Result } from 'dmg-core';
 import {
   type ActionSteps,
+  Availability,
   type AvailabilityFns,
   type DataOf,
   type LoadContext,
   ScreenCode,
 } from 'dmg-ui';
+import { DirectChannelGate } from '../direct-channel-gate';
 import type { ProfileFacts } from '../profile-facts.types';
+import { ProfilePerson } from '../profile-person';
 import type { ProfileSubject } from '../profile-subject.types';
 import { ProfileAchievements } from './profile-achievements';
 import { ProfileWindows } from './profile-windows';
@@ -65,6 +68,10 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
       done: ({ data }) =>
         ProfileReviewsScreenDef.at({ userId: data.person.uuid, page: 0 }),
     },
+    message: {
+      done: ({ data }) =>
+        ProfileMessageScreenDef.at({ toUserId: data.person.uuid }),
+    },
   };
 
   override readonly availability: Partial<
@@ -77,6 +84,10 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
       Visible.when(data.owner && data.reviewsReceived !== undefined),
     reviews: ({ data }) =>
       Visible.when(!data.owner && data.reviewsReceived !== undefined),
+    message: ({ data }) =>
+      data.owner
+        ? Availability.hidden()
+        : DirectChannelGate.of(data.person).availability(),
   };
 
   constructor(private readonly facts: ProfileFacts) {
@@ -106,7 +117,7 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
 
     const streams = study.ok ? study.value.streams : [];
     return ok({
-      person: ProfileScreenCode.personOf(user.value),
+      person: ProfilePerson.of(user.value),
       createdAt: user.value.createdAt,
       owner: userId === context.subject.uuid,
       studies: {
@@ -122,16 +133,6 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
       ...(reviews.ok ? { reviewsReceived: reviews.value.received } : {}),
       communityUrl: this.facts.communityUrl,
     });
-  }
-
-  /** Человек для экрана — поля показа; Telegram-идентификатор и роли не идут. */
-  private static personOf(user: UserView): PersonVo {
-    return {
-      uuid: user.uuid,
-      name: user.name,
-      ...(user.nick === undefined ? {} : { nick: user.nick }),
-      ...(user.nameSource === undefined ? {} : { nameSource: user.nameSource }),
-    };
   }
 
   /** Строка потока: название (если поток найден) и исход как есть. */

@@ -2,7 +2,7 @@
 
 # Написать личное сообщение
 
-Вид: UC (`useCase`) · id: `open-school/messages/sendMessage`
+Вид: UC (`useCase`) · id: `open-school/messages/sendMessage` · открыт человеку
 
 Записывает сообщение вызывающего адресату (или ответ на сообщение адресата) и сообщает об отправке событием.
 
@@ -15,6 +15,7 @@
 - → Публикует: [Личное сообщение отправлено](events.md#message/sent)
 - → Отказывает ошибкой: [Нельзя написать самому себе](errors.md#message/MESSAGE_RECIPIENT_IS_SELF), [Человек закрыл личные сообщения от бота](errors.md#message/MESSAGE_RECIPIENT_UNREACHABLE), [Ответить можно только на сообщение, которое тебе написал этот человек](errors.md#message/MESSAGE_REPLY_TARGET_INVALID), [Пользователь не найден](../user/errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Личное сообщение](message.md)
+- ← Вызывает UC: [✉️ Отправить](../../openSchoolUi/profile/profileMessage.md#send), [↩️ Отправить ответ](../../openSchoolUi/profile/profileReply.md#send)
 
 ## Свойства
 

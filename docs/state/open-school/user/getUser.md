@@ -13,7 +13,7 @@
 - → Отказывает ошибкой: [Пользователь не найден](errors.md#user/USER_NOT_FOUND)
 - → Работает с агрегатом: [Пользователь](user.md)
 - ← Вызывает UC: [Написать личное сообщение](../messages/sendMessage.md)
-- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [⚙️ Настройки](../../openSchoolUi/profile/profileSettings.md)
+- ← Читает UC: [👤 Профиль](../../openSchoolUi/profile/profile.md), [✉️ Написать](../../openSchoolUi/profile/profileMessage.md), [↩️ Ответить](../../openSchoolUi/profile/profileReply.md), [⚙️ Настройки](../../openSchoolUi/profile/profileSettings.md)
 
 ## Свойства
 

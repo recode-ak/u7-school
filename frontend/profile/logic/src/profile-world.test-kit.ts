@@ -4,6 +4,11 @@ import {
   ListModulesUcDef,
 } from '@u7-scl/domain/course/contract';
 import {
+  MessageErrors,
+  type MessageView,
+  SendMessageUcDef,
+} from '@u7-scl/domain/messages/contract';
+import {
   GetReviewOccasionsUcDef,
   GetUserReviewStatsUcDef,
   ListMyReviewsUcDef,
@@ -63,6 +68,18 @@ export const personOf = (extra: Partial<UserView> = {}): UserView => ({
   updatedAt: CREATED_AT,
   version: 0,
   ...extra,
+});
+
+/** Сообщение мира: записанное и показанное уведомлением. */
+export const MESSAGE_ID = '00000000-0000-4000-8000-0000000c0005';
+
+/** Вид сообщения мира: от владельца карточки читателю. */
+export const messageViewOf = (): MessageView => ({
+  messageId: MESSAGE_ID,
+  fromUserId: OWNER,
+  toUserId: VIEWER,
+  text: 'Привет! Можно вопрос по заданию?',
+  createdAt: CREATED_AT,
 });
 
 /** Участие в потоке номер `n`: учится, название по номеру. */
@@ -171,10 +188,17 @@ export class ProfileWorld {
   private mentoringSummary: UserMentoringSummary | undefined;
   private about: readonly ReviewSnapshot[] = [];
   private mine: readonly ReviewSnapshot[] = [];
+  private unreachable = false;
   private stream: { title: string; startDate: number } | undefined = {
     title: 'JS Core — Поток 1',
     startDate: STREAM_START,
   };
+
+  /** Отправка отказывает: адресат закрыл бота (`MESSAGE_RECIPIENT_UNREACHABLE`). */
+  withUnreachableSend(): this {
+    this.unreachable = true;
+    return this;
+  }
 
   /** Запись человека: поля поверх `personOf()`. */
   withPerson(extra: Partial<UserView>): this {
@@ -260,6 +284,15 @@ export class ProfileWorld {
     kit.ucs.answer(GetUserUcDef, () => ok(this.person));
     kit.ucs.answer(RenameUserUcDef, () => ok(this.person));
     kit.ucs.answer(SetTimeZoneUcDef, () => ok(this.person));
+    kit.ucs.answer(SendMessageUcDef, (call) =>
+      this.unreachable
+        ? refuse(
+            MessageErrors.RECIPIENT_UNREACHABLE.make({
+              toUserId: (call.input as { toUserId: string }).toUserId,
+            }),
+          )
+        : ok({ messageId: MESSAGE_ID }),
+    );
     kit.ucs.answer(GetUserStudyUcDef, () =>
       ok({
         streams: [...this.study],

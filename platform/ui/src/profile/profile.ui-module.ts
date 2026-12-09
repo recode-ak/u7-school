@@ -7,6 +7,10 @@ import { ProfileMentoringScreenDef } from './view-profile/profile-mentoring.scre
 import { ProfileReviewsScreenDef } from './view-profile/profile-reviews.screen';
 import { ProfileStudyScreenDef } from './view-profile/profile-study.screen';
 import { ViewProfileStoryDef } from './view-profile/view-profile.story';
+import { ProfileMessageScreenDef } from './write-message/profile-message.screen';
+import { ProfileMessageReceivedNotificationDef } from './write-message/profile-message-received.notification';
+import { ProfileReplyScreenDef } from './write-message/profile-reply.screen';
+import { WriteMessageStoryDef } from './write-message/write-message.story';
 // gen:imports
 
 /** UI-модуль `profile`: карточка человека и его настройки. */
@@ -22,14 +26,18 @@ export const ProfileUiModuleDef = UiModuleDef.define({
     ProfileMentoringScreenDef,
     ProfileAuthoringScreenDef,
     ProfileReviewsScreenDef,
+    ProfileMessageScreenDef,
+    ProfileReplyScreenDef,
     // gen:screens
   ],
   stories: [
     ViewProfileStoryDef,
     EditProfileStoryDef,
+    WriteMessageStoryDef,
     // gen:stories
   ],
   notifications: [
+    ProfileMessageReceivedNotificationDef,
     // gen:notifications
   ],
 });

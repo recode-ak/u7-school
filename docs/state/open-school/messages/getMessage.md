@@ -2,7 +2,7 @@
 
 # Прочитать личное сообщение
 
-Вид: UC (`useCase`) · id: `open-school/messages/getMessage`
+Вид: UC (`useCase`) · id: `open-school/messages/getMessage` · открыт человеку
 
 Отдаёт отправителю или адресату сообщение: участников, текст, ответ и момент отправки.
 
@@ -12,6 +12,7 @@
 
 - → Отказывает ошибкой: [Сообщение не найдено](errors.md#message/MESSAGE_NOT_FOUND)
 - → Работает с агрегатом: [Личное сообщение](message.md)
+- ← Читает UC: [Тебе написали](../../openSchoolUi/profile/profileMessageReceived.md)
 
 ## Свойства
 

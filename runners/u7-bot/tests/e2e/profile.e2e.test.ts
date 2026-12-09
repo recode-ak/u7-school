@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import {
+  MessagesModuleDef,
+  SendMessageUcDef,
+} from '@u7-scl/domain/messages/contract';
 import { USER_NAME_DEFAULT } from '@u7-scl/domain/user/contract';
+import { expectOk, testTrace } from 'dmg-core/testing';
 import { type BotPerson, BotWorld } from '../helpers/bot-world';
+import { waitUntil } from '../helpers/wait-until';
 
 // Профиль на боевой сборке: «👤 Профиль» главного меню → своя карточка →
 // «✏️ Имя» (непригодное имя не принимается, пригодное сохраняется и открывает
@@ -11,6 +17,11 @@ import { type BotPerson, BotWorld } from '../helpers/bot-world';
 // временное «Без имени». Окна и «Отзывы»: у студента с записью и одним
 // полученным отзывом карточка ведёт в «🎓 Учёба» и «📥 Отзывы мне», «Назад»
 // возвращает в карточку; что показывают окна — тесты `frontend/profile`.
+// Сообщения: человеку пришло сообщение, его уведомление несёт кнопки
+// «Ответить» и «Профиль»; через «Профиль» открывается чужая карточка,
+// «✉️ Написать» → текст → «Сообщение отправлено», у адресата — ровно одно
+// уведомление с теми же кнопками. Ответ по кнопке и блокировка бота —
+// отдельные проверки.
 
 const NEWBIE_TG = 424_243;
 const MARKED_LABEL = `👤 ${USER_NAME_DEFAULT} (имя ещё не указано)`;
@@ -154,5 +165,67 @@ describe('E2E: профиль — окна и «Отзывы»', () => {
     await marina.press(BACK);
 
     expect(marina.last().text).toContain('👤 Марина');
+  });
+});
+
+describe('E2E: профиль — написать через бота', () => {
+  const MENTOR_TG = 1004; // «Алексей»
+  const MARINA_UUID = '77777777-7777-4777-8777-777777777777';
+  const WRITE = '✉️ Написать';
+  const REPLY = '↩️ Ответить';
+  const FIRST_TEXT = 'Марина, как продвигается проект?';
+  const ANSWER_TEXT = 'Почти закончила, на неделе покажу.';
+  const SENT = '✅ Сообщение отправлено';
+
+  let world: BotWorld;
+  let marina: BotPerson;
+  let mentor: BotPerson;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('profile-message-e2e');
+    marina = world.person(MARINA_TG);
+    mentor = world.person(MENTOR_TG);
+    await marina.say('/start');
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('сообщение приходит с кнопками → «👤 Профиль» → «Написать» → текст: отправлено, у адресата одно уведомление с кнопками', async () => {
+    const sender = await world.app.userByTelegramId(MENTOR_TG);
+    expectOk(
+      await world.app.apiApp.dispatch(
+        MessagesModuleDef,
+        SendMessageUcDef.command({ toUserId: MARINA_UUID, text: FIRST_TEXT }),
+        sender,
+        testTrace(),
+      ),
+    );
+    await waitUntil(() => marina.last().text.includes(FIRST_TEXT));
+
+    expect(labelsOfLast(marina)).toEqual(
+      expect.arrayContaining([REPLY, PROFILE]),
+    );
+
+    await marina.press(PROFILE);
+
+    expect(marina.last().text).toContain('👤 Алексей');
+    expect(labelsOfLast(marina)).toContain(WRITE);
+
+    await marina.press(WRITE);
+    await marina.say(ANSWER_TEXT);
+
+    expect(recent(marina)).toContain(SENT);
+    await waitUntil(() =>
+      mentor.lines().some((line) => line.text.includes(ANSWER_TEXT)),
+    );
+    const delivered = mentor
+      .lines()
+      .filter((line) => line.text.includes(ANSWER_TEXT));
+    expect(delivered).toHaveLength(1);
+    expect(labelsOfLast(mentor)).toEqual(
+      expect.arrayContaining([REPLY, PROFILE]),
+    );
   });
 });

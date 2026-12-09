@@ -10,7 +10,7 @@ import { ProfileView } from './profile.view';
 // нет ссылок связи, у чужого они идут из кирпича `ContactLinks` (его правила —
 // `contact-links.test.ts`). Остальные тексты карточки — снимки примеров
 // оболочки (`open-school-bot.preview.test.ts`). Кнопки собираются рядами:
-// правки рядом, окна рядом, «Отзывы» отдельно.
+// правки рядом, окна рядом, «Отзывы» и «Написать» отдельно.
 
 type Data = DataOf<typeof ProfileScreenDef>;
 
@@ -86,21 +86,6 @@ describe('профиль — связь', () => {
     expect(render(own).links).toBeUndefined();
     expect(linesOf(own).join('\n')).not.toContain('Ника в Telegram нет');
   });
-
-  test('чужому с ником — кнопка «✉️ Написать» из ContactLinks', () => {
-    expect(render({ ...FULL, owner: false }).links).toEqual([
-      { label: '✉️ Написать', url: 'https://t.me/marina_u7' },
-    ]);
-  });
-
-  test('чужому без ника — подсказка и «👥 Группа сообщества» с адресом из данных', () => {
-    const other = { ...withoutNick(FULL), owner: false };
-
-    expect(linesOf(other).join('\n')).toContain('Ника в Telegram нет');
-    expect(render(other).links).toEqual([
-      { label: '👥 Группа сообщества', url: COMMUNITY },
-    ]);
-  });
 });
 
 describe('профиль — ряды кнопок', () => {
@@ -112,6 +97,7 @@ describe('профиль — ряды кнопок', () => {
     'authoring',
     'myReviews',
     'reviews',
+    'message',
   ];
   const options: ViewOption[] = names.map((name) => ({
     kind: 'action',
@@ -123,7 +109,7 @@ describe('профиль — ряды кнопок', () => {
       (option) => 'name' in option && option.name === name,
     )?.row;
 
-  test('«Имя» и «Настройки» — один ряд, три окна — другой общий ряд, «Отзывы» без ряда', () => {
+  test('«Имя» и «Настройки» — один ряд, три окна — другой общий ряд, «Отзывы» и «Написать» без ряда', () => {
     expect(rowOf('rename')).toBeDefined();
     expect(rowOf('rename')).toBe(rowOf('settings'));
     expect(rowOf('study')).toBeDefined();
@@ -132,5 +118,6 @@ describe('профиль — ряды кнопок', () => {
     expect(rowOf('study')).not.toBe(rowOf('rename'));
     expect(rowOf('myReviews')).toBeUndefined();
     expect(rowOf('reviews')).toBeUndefined();
+    expect(rowOf('message')).toBeUndefined();
   });
 });

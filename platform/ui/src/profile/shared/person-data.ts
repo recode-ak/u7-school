@@ -8,6 +8,12 @@ const NAME_SOURCES = [
   'given',
 ] as const satisfies readonly NonNullable<UserView['nameSource']>[];
 
+/** Состояния личного канала с ботом, которые видит экран: остальное решает домен. */
+const DIRECT_CHANNELS = [
+  'open',
+  'blocked',
+] as const satisfies readonly NonNullable<UserView['directChannel']>[];
+
 /**
  * Человек в строке экрана: идентификатор, имя, ник и источник имени — то, что
  * нужно, чтобы показать имя с пометкой (`PersonLabel`) и связаться
@@ -28,6 +34,12 @@ export const PersonVo = v.object({
     v.optional(v.picklist(NAME_SOURCES)),
     v.description(
       'Источник имени: default — временное, given — задано человеком; нет — имя из Telegram',
+    ),
+  ),
+  directChannel: v.pipe(
+    v.optional(v.picklist(DIRECT_CHANNELS)),
+    v.description(
+      'Личный канал с ботом: open — открыт, blocked — человек остановил бота; нет — неизвестно, считается открытым',
     ),
   ),
 });

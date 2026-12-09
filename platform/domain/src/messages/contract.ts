@@ -4,6 +4,8 @@
  * сюда не входят.
  */
 
+/** Кто: описание UI, форма сообщения. Зачем: предел длины текста для примера. */
+export { MESSAGE_TEXT_MAX_LENGTH } from './message/message.constants';
 /** Кто: форма отправки UI. Зачем: отказ «адресат закрыл личку» и прочие. */
 export { MessageErrors } from './message/message.errors';
 /** Кто: уведомление UI адресату. Зачем: подписка на отправку. */

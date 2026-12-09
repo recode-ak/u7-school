@@ -19,6 +19,7 @@ import { ProfileSettingsScreenDef } from '../edit-profile/profile-settings.scree
 import { ACHIEVEMENT_KINDS } from '../shared/achievement-data';
 import { PersonVo } from '../shared/person-data';
 import { STUDY_ROWS_SHOWN, StudyRowVo } from '../shared/study-data';
+import { ProfileMessageScreenDef } from '../write-message/profile-message.screen';
 import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
 import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
 import { ProfileReviewsScreenDef } from './profile-reviews.screen';
@@ -78,7 +79,7 @@ export const ProfileScreenDef = ScreenDef.define({
   name: 'profile',
   label: '👤 Профиль',
   description:
-    'Карточка человека: имя (временное — с пометкой и опознавателем), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы» и кнопку «Написать» по нику или, без ника, подсказку и группу сообщества. Кнопки окон «Учёба», «Менторство» и «Авторство» — у всех, по достижениям. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.',
+    'Карточка человека: имя (временное — с пометкой и опознавателем), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы», «Написать» (сообщение через бота; отключена, если человек остановил бота, — с подсказкой написать по нику или в группе сообщества) и, без ника, подсказку со ссылкой на группу сообщества. Кнопки окон «Учёба», «Менторство» и «Авторство» — у всех, по достижениям. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.',
   hint: 'Кто этот человек и как с ним связаться',
   params: v.strictObject({
     userId: v.optional(F.uuid('человека, чей профиль открыт; нет — свой')),
@@ -178,6 +179,13 @@ export const ProfileScreenDef = ScreenDef.define({
       hint: 'Что пишут об этом человеке',
       to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
     },
+    message: {
+      label: '✉️ Написать',
+      description:
+        'Чужой открывает форму сообщения человеку через бота; у владельца кнопки нет. Отключена, если человек остановил бота: причина называет его имя, подсказка — другой путь связи.',
+      hint: 'Написать человеку через бота',
+      to: (): readonly AnyScreenDef[] => [ProfileMessageScreenDef],
+    },
   },
   exits: {
     renamed: {
@@ -214,7 +222,7 @@ export const ProfileScreenDef = ScreenDef.define({
     },
     other: {
       label: 'Чужой профиль',
-      description: 'Чужой с ником: ник-ссылка и «Написать».',
+      description: 'Чужой с ником: ник-ссылка и «Написать» через бота.',
       params: { userId: MARINA },
       data: { ...MARINA_CARD, owner: false },
     },
@@ -224,6 +232,27 @@ export const ProfileScreenDef = ScreenDef.define({
         'Ника нет: подсказка, как связаться, и кнопка группы сообщества.',
       params: { userId: ASKAR },
       data: ASKAR_CARD,
+    },
+    otherBlocked: {
+      label: 'Чужой, остановил бота',
+      description:
+        'Есть ник: «Написать» отключена, подсказка — написать по нику.',
+      params: { userId: MARINA },
+      data: {
+        ...MARINA_CARD,
+        owner: false,
+        person: { ...MARINA_CARD.person, directChannel: 'blocked' },
+      },
+    },
+    otherBlockedNoNick: {
+      label: 'Чужой без ника, остановил бота',
+      description:
+        'Ника нет: «Написать» отключена, подсказка и кнопка группы сообщества.',
+      params: { userId: ASKAR },
+      data: {
+        ...ASKAR_CARD,
+        person: { ...ASKAR_CARD.person, directChannel: 'blocked' },
+      },
     },
     newcomer: {
       label: 'Новичок',

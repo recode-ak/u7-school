@@ -1,32 +1,28 @@
 import { PersonLabel } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
-import { type AchievementKind, ProfileScreenDef } from '@u7-scl/ui';
+import { ProfileScreenDef } from '@u7-scl/ui';
 import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
+import { AchievementWords } from '../shared/achievement-words';
 import { ContactLinks } from '../shared/contact-links';
+import { DirectChannelHint } from '../shared/direct-channel-hint';
 import { StudyOutcomeText } from '../shared/study-outcome-text';
 
 /** Пометка владельцу: строки ниже — те же, что видят другие. */
 const OWNER_NOTE = 'ℹ️ Так твой профиль видят другие.';
 
-/** Слова достижений; новый вид без слова — ошибка типов. */
-const ACHIEVEMENT_WORDS: Readonly<Record<AchievementKind, string>> = {
-  student: '🎓 студент',
-  mentor: '🧑‍🏫 ментор',
-  author: '✍️ автор',
-};
-
 /**
  * Карточка профиля в беседе: имя с пометкой, ник, дата в школе, достижения,
  * потоки и отзывы; пустые строки скрыты. Строки одинаковы для владельца и
  * чужого: владельцу — только пометка «так видят другие», чужому — связь
- * (`ContactLinks`: подсказка без ника и кнопка-ссылка последней). Кнопки
- * рядами: правки рядом, окна рядом, «Отзывы» отдельно. Дата — по зоне места
+ * (`ContactLinks`: ник строкой, без ника подсказка и кнопка группы), строка о
+ * недоступности в личке, если человек остановил бота. Кнопки рядами: правки
+ * рядом, окна рядом, «Отзывы» и «Написать» отдельно. Дата — по зоне места
  * беседы.
  *
  * @see ./profile.view.test.ts
  */
 export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
-  render: ({ data, context }, kit) => {
+  render: ({ data, actions, context }, kit) => {
     if (data === undefined) return kit.message(ProfileScreenDef.label);
     const contact = ContactLinks.of(data.person, data.communityUrl);
     const zone = LocalZone.of(context.timeZone);
@@ -41,7 +37,7 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
     }
     text.bold('📅 В школе с:').text(` ${zone.formatDate(data.createdAt)}`);
     if (data.achievements.length > 0) {
-      const words = data.achievements.map((kind) => ACHIEVEMENT_WORDS[kind]);
+      const words = AchievementWords.of(data.achievements);
       text
         .line()
         .bold('🏅 Достижения:')
@@ -70,6 +66,7 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
       .join('me', ['rename', 'settings'])
       .join('windows', ['study', 'mentoring', 'authoring']).options;
     if (data.owner) return kit.message(text.build(), options);
+    DirectChannelHint.of(actions, 'message', contact).appendTo(text);
     if (!contact.hasNick) {
       text.paragraph();
       contact.appendHint(text);

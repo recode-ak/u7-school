@@ -24,6 +24,7 @@ import {
   NewStreamStoryDef,
   OpenMenuStoryDef,
   OpenSchoolUiSetDef,
+  ProfileMessageReceivedNotificationDef,
   ProgramFinishedNotificationDef,
   QuestionnaireClosedNotificationDef,
   QuestionnaireContinueNotificationDef,
@@ -63,6 +64,7 @@ import {
   WishCourseStoryDef,
   WishInvitedNotificationDef,
   WishModuleStoryDef,
+  WriteMessageStoryDef,
   WriteReviewsStoryDef,
 } from '@u7-scl/ui';
 import { UiAppDef } from 'dmg-ui';
@@ -104,6 +106,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     FillQuestionnaireStoryDef,
     ViewProfileStoryDef,
     EditProfileStoryDef,
+    WriteMessageStoryDef,
   ],
   notifications: [
     WishInvitedNotificationDef,
@@ -111,6 +114,7 @@ export const OpenSchoolBotUiAppDef = UiAppDef.define({
     SubjectInvitedNotificationDef,
     MentorInvitedNotificationDef,
     ReviewReceivedNotificationDef,
+    ProfileMessageReceivedNotificationDef,
     StudyStalledNotificationDef,
     CandidateNoticeNotificationDef,
     StudentRemovedNotificationDef,
