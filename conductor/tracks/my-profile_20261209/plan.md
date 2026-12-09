@@ -62,7 +62,7 @@
 
 **Приёмка Ф2:** критерий 6 на уровне домена; исход — категориями `student.status` и `abandonDetails` как есть, без слов-оценок; аудит без открытых `error`; время `getUserStudy` на фикстуре — в `summary.md`; `bun run check` зелёный.
 
-## Фаза 3: `peer-review` — отзывы о человеке
+## Фаза 3: `peer-review` — отзывы о человеке [checkpoint: 25fc524]
 
 - [x] Task: Проверить соседа: `git log main -- frontend/peer-review frontend/school`, `herald inbox` — слит ли вынос общего `review-texts.ts` (ФР-2 `test-audit-u7`); слит — `git merge main` до работы — main не сдвинулся с базы `47d0354`, вынос не слит, merge не нужен
 - [x] Task: Бриф `slices/reviews-about.md` — `dmg-tech-lead`: `getUserReviewStats { userId }` (получено, потоков), `listReviewsAbout { userId }` (`allowAll`, по всем потокам, новые сверху), `listMyReviews` — `visible: true` вместе с экраном в Ф9 `886d1d1`
