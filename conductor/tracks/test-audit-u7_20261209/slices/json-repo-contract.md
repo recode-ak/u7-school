@@ -67,3 +67,30 @@ sample: (uuid) => LessonAr.restore({ ...Fresh.base(uuid, T0), moduleId: MODULE, 
 3. Фейк: какие выборки на `where` (каким вопросом Ar), какие `on: 'real'` и почему.
 4. Число тестов файла до → после (`bun test <файл>`), объяснение роста или падения.
 5. Отклонения и эскалации.
+
+## Итог исполнения
+
+| Шаг | Исполнитель | Коммит | Итог |
+|---|---|---|---|
+| образец `wish` | `dmg-api-author`, Sonnet | `2ed17d8` | 16 → 14; проверка оркестратором — мутации `isSameTarget` и фейка пойманы |
+| `course` | flash (pi) | `774a719` | эскалация «нет `create`» → абзац «Агрегат без `create`»; 91 → 90 |
+| `stream` | flash | `5e5eb91` | 78 → 74 + 6 (`group-setup`) |
+| `peer-review`, `questionnaire`, `user` | flash | `00d172e` | 78 → 96; оставлена сверка естественного ключа записи |
+
+## Отчёт ревьюера (Sonnet) — `3009864..00d172e`
+
+| ID | файл | суть | severity | решение |
+|---|---|---|---|---|
+| TST-08 | `student.json-repo.test.ts` | «completionSource: round-trip, старая запись без поля» удалён без строки | error | строка: приём необязательного поля — фреймворк (`test-strategy.md` § 1 «state, схемы», Б-8) |
+| TST-08 | `group-participant.json-repo.test.ts` | round-trip `request`/`outsider` без строки | error | то же |
+| TST-08 | `enrollment-attempt`, `stream-numerator` | `sample` минимальный, необязательные поля набором не пишутся | warning | то же; совместимость данных — `snapshot-*-compat` |
+| — | `summary.md` | «корень не массив» — не `JsonFile`, а `v.parse(Rows)` наследника | warning | строка исправлена: ломается вместе с С-6 |
+| TST-08 | `course`/`lesson`/`step` | «пустой список ids» без строки | warning | строка: частный случай фильтра |
+| — | `summary.md` | legacy → «ReviewState — форма» неточно | nit | строка → Б-9 |
+| CODE-04 | `stream.repo.fake.ts`, `questionnaire.repo.fake.ts` | фильтр фейка повторяет настоящий построчно | nit | принято: ключи снимка и вопросы Ar, набор держит равенство |
+| TST-08 | фейки | `unanswered` → реализованные выборки: тест UC без ответа не падает | nit | записано в `summary.md` как цена В-5 |
+| — | `course` ×4 | `Fresh` скопирован в 4 файла | nit | хвост: помощник в `dmg-core/testing` |
+| — | `user` `findAll: limit`, `course` `sort` | завязка на порядок файла | nit | принято: сохранение старого поведения, `on: 'real'` |
+| — | `questionnaire` `findByRespondent: status` | нет положительного случая `status` | nit | принято: сценарий `status: 'completed'` ловит фейк без фильтра |
+
+Перепроверено ≈ 24 строки «где покрыто», верны 19–20; прод-код не менялся; дублей вне границ нет.
