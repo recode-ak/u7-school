@@ -196,6 +196,25 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
     });
   }
 
+  /**
+   * Имя по умолчанию: «Без имени» и `nameSource: 'default'`, даже если имя
+   * задано человеком. Пригодно ли прежнее имя, метод не знает — решает
+   * вызывающий по `UserName`. Уже такое имя — без изменений.
+   */
+  resetName(at: Timestamp): Result<void, never> {
+    if (
+      this.state.name === USER_NAME_DEFAULT &&
+      this.state.nameSource === 'default'
+    ) {
+      return ok();
+    }
+    return this.change(at, (draft) => {
+      draft.name = USER_NAME_DEFAULT;
+      draft.nameSource = 'default';
+      return ok();
+    });
+  }
+
   /** Часовая зона; `undefined` — сброс к зоне школы (ключ убирается). Та же — без изменений. */
   setTimeZone(
     timeZone: TimeZoneVo | undefined,
