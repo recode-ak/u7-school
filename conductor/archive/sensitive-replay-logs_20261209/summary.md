@@ -13,7 +13,7 @@
 | Ф3 | `dmg-ui` `v0.25.0` (`f1ab751`, `main` `9b907a5`, тег запушен) | причина `executed` — как `input` в беседе и на странице; замечание поля — `IssueText` ядра вместо `SECRET_ISSUE_TEXT`; D-UI-158; DEBT-UI-2 закрыт, DEBT-UI-31 сужен |
 | Ф4 | u7-school `caf9150df`, `31387cf` | подъём `dmg-core#v0.18.0`, `dmg-ui#v0.25.0`; `F.sensitive` осталось только у кодового слова `enrollmentKey`; `F.service` у `notices`, `remindersSent`, `warnedAt`, `continueInvitedAt`, `topic.announcedAt`, `enrollmentKeyChangedAt` |
 | Ф5 | u7-school `d0a29dc`, `7d3a24213`, `981fe5c` | флаг `sensitive` у вопроса анкеты (обычного и likert), `AnswerVo` — `variant('sensitive', …)`, значение помеченного ответа скрыто в `changes` лога операций; D-OS-16; ни один вопрос не помечен |
-| Завершение | u7-school `b7c2fc2c4`; `dmg-core` `e34ffca` | хвосты: экран `reviewInput` на `fields`, DISC-OS-33; в `dmg-core` — фраза о форме `F.service` под `v.optional`, DISC-26, DISC-27 |
+| Завершение | u7-school `b7c2fc2c4`; `dmg-core` `e34ffca` | хвосты: экран `reviewInput` на `fields`, DISC-OS-33; в `dmg-core` — фраза о форме `F.service` под `v.optional`, две записи `discussion.md` (поэлементная маска, место принципа открытых данных) |
 
 ## Решения трека
 
