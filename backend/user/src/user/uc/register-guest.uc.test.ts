@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
-import { UserModuleDef } from '@u7-scl/domain/user/contract';
+import { USER_NAME_DEFAULT, UserModuleDef } from '@u7-scl/domain/user/contract';
 import { expectErr, expectOk } from 'dmg-core/testing';
 import { RegisterGuestUc } from './register-guest.uc';
 import {
@@ -56,6 +56,21 @@ describe('RegisterGuestUc', () => {
 
     expect('nick' in view).toBe(false);
     expect('nick' in env.stored(view.uuid)).toBe(false);
+  });
+
+  it('имени нет — USER_NAME_DEFAULT и nameSource default; запись получает directChannel open', async () => {
+    const view = expectOk(await uc().handle({ telegramId: 783 }, asAdmin, REQ));
+
+    expect(view).toMatchObject({
+      name: USER_NAME_DEFAULT,
+      nameSource: 'default',
+      directChannel: 'open',
+    });
+    expect(env.stored(view.uuid)).toMatchObject({
+      name: USER_NAME_DEFAULT,
+      nameSource: 'default',
+      directChannel: 'open',
+    });
   });
 
   it('не-админ — ACCESS_DENIED (canRegisterGuest), ничего не записано', async () => {

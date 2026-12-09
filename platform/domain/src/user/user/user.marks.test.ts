@@ -3,6 +3,9 @@ import { SensitiveMask } from 'dmg-core';
 import { GetTelegramAddressesUcDef } from './uc/get-telegram-addresses.uc';
 import { ListUsersUcDef } from './uc/list-users.uc';
 import { RegisterGuestUcDef } from './uc/register-guest.uc';
+import { RenameUserUcDef } from './uc/rename-user.uc';
+import { SetTimeZoneUcDef } from './uc/set-time-zone.uc';
+import { SyncNickUcDef } from './uc/sync-nick.uc';
 import { UserErrors } from './user.errors';
 import { UserState } from './user.state';
 
@@ -29,6 +32,21 @@ describe('user: персональные поля без метки F.sensitive'
     {
       place: 'registerGuest: вход nick',
       schema: RegisterGuestUcDef.input,
+      path: 'nick',
+    },
+    {
+      place: 'renameUser: вход name',
+      schema: RenameUserUcDef.input,
+      path: 'name',
+    },
+    {
+      place: 'setTimeZone: вход timeZone',
+      schema: SetTimeZoneUcDef.input,
+      path: 'timeZone',
+    },
+    {
+      place: 'syncNick: вход nick',
+      schema: SyncNickUcDef.input,
       path: 'nick',
     },
     {

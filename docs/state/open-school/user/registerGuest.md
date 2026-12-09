@@ -4,7 +4,7 @@
 
 Вид: UC (`useCase`) · id: `open-school/user/registerGuest`
 
-Создаёт пользователя с ролью GUEST на свободный telegramId: имя и необязательный ник.
+Создаёт пользователя с ролью GUEST на свободный telegramId: имя из Telegram (непригодное или пустое — «Без имени») и необязательный ник; личный канал бота открыт.
 
 Код: `platform/domain/src/user/user/uc/register-guest.uc.ts`, `backend/user/src/user/uc/register-guest.uc.ts`
 
@@ -25,7 +25,7 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `telegramId` | integer | да | telegramId пользователя |
-| `name` | string | да | Имя пользователя |
+| `name` | string | нет | Имя из Telegram как есть; непригодное или пустое — имя по умолчанию |
 | `nick` | string | нет | Ник в Telegram |
 
 ### `output`
@@ -41,3 +41,5 @@
 | `roles` | "GUEST" \| "SUBSCRIBER" \| "MENTOR" \| "AUTHOR" \| "ADMIN"[] | да | Роли пользователя в порядке выдачи |
 | `nick` | string | нет | Ник в Telegram |
 | `timeZone` | string | нет | Часовая зона (имя IANA) |
+| `nameSource` | "default" \| "given" | нет | Источник имени: default — имя по умолчанию, временное; given — задано самим человеком. Нет поля — имя из Telegram, пригодное |
+| `directChannel` | "open" \| "blocked" | нет | Можно ли писать человеку в личку бота: open — да; blocked — бот заблокирован. Нет поля — неизвестно, считается open |

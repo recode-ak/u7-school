@@ -22,6 +22,24 @@ export const COMMUNITY_ROLES: Record<UserCommunity, UserRole> = {
   school: 'SUBSCRIBER',
 };
 
+/** Откуда имя: `default` — подставлено «Без имени», `given` — задал сам человек. */
+export const UserNameSourceName = F.picklist(
+  ['default', 'given'],
+  'Источник имени: default — имя по умолчанию, временное; given — задано самим человеком. Нет поля — имя из Telegram, пригодное',
+);
+
+/**
+ * Личный канал бота: `open` — человек писал боту в личку (регистрация — только
+ * оттуда), `blocked` — заблокировал бота.
+ */
+export const UserDirectChannelName = F.picklist(
+  ['open', 'blocked'],
+  'Можно ли писать человеку в личку бота: open — да; blocked — бот заблокирован. Нет поля — неизвестно, считается open',
+);
+
+/** Состояние личного канала бота. */
+export type UserDirectChannel = v.InferOutput<typeof UserDirectChannelName>;
+
 /**
  * Текст пользователя: края обрезаются. Описание стоит до преобразования —
  * JSON Schema (`toJsonSchema`) обрывается на первом `transform`.
@@ -41,6 +59,7 @@ const trimmed = (label: string) =>
  */
 export const UserState = v.object({
   ...BaseEntityFields,
+  /** Мягкая схема: правило имени (`UserName`) — на вводе, старые записи читаются. */
   name: trimmed('Имя пользователя'),
   telegramId: v.pipe(
     F.int('telegramId пользователя'),
@@ -54,6 +73,10 @@ export const UserState = v.object({
   nick: v.optional(trimmed('Ник в Telegram')),
   /** Нет поля — зона школы (старые записи читаются без миграции). */
   timeZone: v.optional(TimeZoneVo),
+  /** Нет поля — имя из Telegram, пригодное (старые записи — так же). */
+  nameSource: v.optional(UserNameSourceName),
+  /** Нет поля — неизвестно (записи до признака), считается `open`. */
+  directChannel: v.optional(UserDirectChannelName),
 });
 
 export type UserState = v.InferOutput<typeof UserState>;

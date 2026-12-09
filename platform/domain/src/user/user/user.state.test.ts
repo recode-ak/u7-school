@@ -42,20 +42,19 @@ describe('UserState — роли и имя', () => {
   });
 });
 
-describe('UserState — часовая зона', () => {
-  it('без timeZone запись принимается, поле не задано', () => {
+describe('UserState — необязательные поля', () => {
+  it('старая запись без timeZone, nameSource и directChannel читается: ключей в выходе нет', () => {
     const res = parse(record);
     expect(res.success).toBe(true);
-    if (res.success) expect(res.output.timeZone).toBeUndefined();
+    if (res.success) {
+      for (const key of ['timeZone', 'nameSource', 'directChannel']) {
+        expect(key in res.output).toBe(false);
+      }
+    }
   });
 
-  it('старая запись без timeZone через UserArDef.state — ключа timeZone нет', () => {
-    const res = parse(record);
-    expect(res.success && 'timeZone' in res.output).toBe(false);
-  });
-
-  it('с timeZone Europe/Berlin принимается', () => {
-    const res = parse({ ...record, timeZone: 'Europe/Berlin' });
-    expect(res.success && res.output.timeZone).toBe('Europe/Berlin');
+  it('имя «.» читается: правило имени действует на вводе, а не при чтении записи', () => {
+    const res = parse({ ...record, name: '.' });
+    expect(res.success && res.output.name).toBe('.');
   });
 });

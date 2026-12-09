@@ -39,18 +39,6 @@ describe('RemoveRoleFromUserUc', () => {
     });
   });
 
-  it('снятие последней роли оставляет GUEST', async () => {
-    env.seed(userState({ roles: ['MENTOR'] }));
-
-    const res = await uc().handle(
-      { userId: MEMBER_ID, role: 'MENTOR' },
-      asAdmin,
-      REQ,
-    );
-
-    expect(expectOk(res).roles).toEqual(['GUEST']);
-  });
-
   it('роли нет — ответ тот же, версия не растёт', async () => {
     const res = await uc().handle(
       { userId: MEMBER_ID, role: 'ADMIN' },

@@ -36,11 +36,11 @@
 ## Фаза 1: домен `user` — правило имени, временное имя, правка, часовой пояс, ник
 
 - [x] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator) `1d05eba`
-- [x] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: VO `UserNameVo` (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `USER_NAME_INVALID` с причиной (`too_short`, `too_long`) `1a77638`
+- [x] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: правило имени (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`; по решению 13 spec — схема valibot `UserName`, не класс), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `USER_NAME_INVALID` с причиной (`too_short`, `too_long`) `1a77638`
 - [~] Task: Red — `dmg-test-designer`
     - [ ] VO: чистка `\p{Cc}`, `\p{Cf}`, U+3164, U+115F, U+1160, U+FFA0; «.», пустое, однобуквенное — непригодно; «Ли», «Марина» — пригодно; > 60 — `too_long`
     - [ ] `registerGuest` с непригодным и пригодным `first_name`; `renameUser` (`given`, ошибка у непригодного); `setTimeZone` (задать, сбросить); `syncNick` (запись только при расхождении, снятие ника)
-    - [ ] смена `directChannel`: запись только при смене; регистрация из лички и из группы
+    - [ ] смена `directChannel`: запись только при смене; регистрация (только из лички) ставит `open`
     - [ ] запись без `nameSource` и `directChannel` читается (старые записи)
 - [ ] Task: Green — `dmg-domain-author` (агрегат, VO, UC, ошибки, Policy в `platform/domain/src/user`), `dmg-api-author` (`backend/user/src`); состав модуля — `user.module.test.ts`; `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`: тесты `user` целиком (TST-08)
@@ -75,8 +75,8 @@
 
 ## Фаза 4: модуль `messages` — сообщения через бота (домен и API)
 
-- [ ] Task: Бриф `slices/messages.md` — `dmg-tech-lead` (скил `dmg-architecture`, `dmg-core gen`): модуль `messages` (`dependsOn: user`), агрегат `message` (от, кому, текст `F.sensitive`, когда, `replyTo?`), UC `sendMessage { toUserId, text, replyTo? }` по субъекту, правило достижимости адресата (`directChannel` — `blocked` или `never` → `RECIPIENT_UNREACHABLE` с причиной; нет поля — достижим), себе нельзя, лимит длины текста; событие отправки; чтение для уведомления (`getMessage`, только отправитель и адресат); модуль в `AppDef`
-- [ ] Task: Red — `dmg-test-designer`: отправка, ответ, недостижимый адресат (две причины), неизвестный признак — отправка проходит, себе — отказ, длина; чтение сообщения чужим — отказ
+- [ ] Task: Бриф `slices/messages.md` — `dmg-tech-lead` (скил `dmg-architecture`, `dmg-core gen`): модуль `messages` (`dependsOn: user`), агрегат `message` (от, кому, текст `F.sensitive`, когда, `replyTo?`), UC `sendMessage { toUserId, text, replyTo? }` по субъекту, правило достижимости адресата (`directChannel: blocked` → `RECIPIENT_UNREACHABLE`; нет поля — достижим), себе нельзя, лимит длины текста; событие отправки; чтение для уведомления (`getMessage`, только отправитель и адресат); модуль в `AppDef`
+- [ ] Task: Red — `dmg-test-designer`: отправка, ответ, недостижимый адресат (`blocked`), неизвестный признак — отправка проходит, себе — отказ, длина; чтение сообщения чужим — отказ
 - [ ] Task: Green — `dmg-domain-author` (Opus), `dmg-api-author` (json-репозиторий, сборка в `runners/assembly`); состав приложения (`open-school.app.test.ts`, граф); `bun run check`
 - [ ] Task: Аудит — `dmg-security-auditor`: текст `F.sensitive` не уходит во внешний контур, чтение — только участники, подмена отправителя невозможна
 - [ ] Task: Данные — `dmg-data-keeper`: новый каталог `data/messages/`, бэкап его захватывает
@@ -87,13 +87,13 @@
 
 ## Фаза 5: раннер — регистрация, ник, часовой пояс, личный канал
 
-- [ ] Task: Бриф `slices/runner-identity.md` — `dmg-tech-lead`: `telegram-guests.ts` передаёт сырой `first_name`, константа `TELEGRAM_GUEST_DEFAULT_NAME` уходит; сверка ника в `ensure()` по уже прочитанному `UserCaller`, `syncNick` от имени человека только при расхождении; `places.place(uuid)` в `open-school-bot.ts` — зона человека через `callers.resolve`, иначе зона школы; признак личного канала: `my_chat_member` в личке `kicked` → `blocked`, `member` → `open`, любое личное обращение → `open` — по уже прочитанному пользователю, запись только при смене
-- [ ] Task: Red — `dmg-test-designer`: имя «друг» → «Без имени» и `nameSource: 'default'` в тестах `telegram-guests*`; ник: ноль записей без смены, запись при смене, снятие; часовой пояс человека и школы; блокировка и разблокировка бота, личное сообщение после блокировки, ноль записей без смены
+- [ ] Task: Бриф `slices/runner-identity.md` — `dmg-tech-lead`: регистрация только при личном обращении (решение 13 spec): из групп не регистрировать, манифест сообщества `OPEN_SCHOOL_COMMUNITY` снять (в группе сообщества бот ничего не делает), заявка в группу студентов — отказ, если человек не зарегистрирован или `directChannel: blocked`; `telegram-guests.ts` передаёт сырой `first_name`, константа `TELEGRAM_GUEST_DEFAULT_NAME` уходит; сверка ника в `ensure()` по уже прочитанному `UserCaller`, `syncNick` от имени человека только при расхождении; `places.place(uuid)` в `open-school-bot.ts` — зона человека через `callers.resolve`, иначе зона школы; признак личного канала: `my_chat_member` в личке `kicked` → `blocked`, `member` → `open`, любое личное обращение → `open` — по уже прочитанному пользователю, запись только при смене
+- [ ] Task: Red — `dmg-test-designer`: из групп регистрации нет, сигналы сообщества не вызывают UC, заявка в группу студентов незарегистрированного или заблокировавшего бота — отказ, зарегистрированного — как раньше; имя «друг» → «Без имени» и `nameSource: 'default'` в тестах `telegram-guests*`; ник: ноль записей без смены, запись при смене, снятие; часовой пояс человека и школы; блокировка и разблокировка бота, личное сообщение после блокировки, ноль записей без смены
 - [ ] Task: Green — `dmg-api-author`; `u7-app.oplog.test.ts` (операции, имя гостя); `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`: тесты `telegram-guests*` целиком
 - [ ] Task: Conductor - User Manual Verification 'Раннер' (Protocol in workflow.md)
 
-**Приёмка Ф5:** критерии 3, 4 и 5б (признак личного канала) в раннере; `grep -rn TELEGRAM_GUEST_DEFAULT_NAME runners` пусто; `bun run check` зелёный.
+**Приёмка Ф5:** критерии 3, 4 и 5б (признак личного канала) в раннере; решение 13 spec (регистрация только из лички, сообщество без сигналов, отказ в заявке); `grep -rn TELEGRAM_GUEST_DEFAULT_NAME runners` пусто; `bun run check` зелёный.
 
 ## Фаза 6: D-DEBT-13 — дни в обучении на экране прогресса
 
@@ -117,7 +117,7 @@
 
 ## Фаза 8: UI-модуль `profile` — карточка, имя, настройки, меню
 
-- [ ] Task: Бриф `slices/profile-card.md` — `dmg-tech-lead` (скил `dmg-ui`): UI-модуль `profile` (`platform/ui/src/profile`, `frontend/profile/{logic,chat}` через `bun run gen`); экран `profile` с необязательным `userId` (нет — свой); форма имени (`catches: UserErrors.NAME_INVALID → name`); экран `settings` и выбор пояса (состав списка — в брифе); класс показа имени с пометкой в `frontend/app`; кирпич связи (ник-ссылка `kit.link` + «✉️ Написать») в `frontend/profile/chat/src/public.ts`; строка достижений; «👤 Профиль» в главном меню и приветствие при временном имени (`frontend/home`); раздел «Читаемость графа»
+- [ ] Task: Бриф `slices/profile-card.md` — `dmg-tech-lead` (скил `dmg-ui`): UI-модуль `profile` (`platform/ui/src/profile`, `frontend/profile/{logic,chat}` через `bun run gen`); экран `profile` с необязательным `userId` (нет — свой); форма имени (непригодное — замечание схемы входа у поля `name`); экран `settings` и выбор пояса (состав списка — в брифе); класс показа имени с пометкой в `frontend/app`; кирпич связи (ник-ссылка `kit.link` + «✉️ Написать») в `frontend/profile/chat/src/public.ts`; строка достижений; «👤 Профиль» в главном меню и приветствие при временном имени (`frontend/home`); раздел «Читаемость графа»
 - [ ] Task: Red — `dmg-test-designer`: строки для владельца и чужого одинаковы, кнопки различаются; пометка временного имени и код без ника; форма имени — ошибка у поля, введённое цело; настройки; ник-ссылка и «Написать», без ника — строка; меню и приветствие
 - [ ] Task: Green — `dmg-ui-author` (Opus): Def, коды, виды `chat`, сторис, набор UI-модулей; `bun run check`, `arch:check`
 - [ ] Task: Ревью — `dmg-reviewer`
@@ -137,8 +137,8 @@
 
 ## Фаза 10: сообщения через бота — UI
 
-- [ ] Task: Бриф `slices/messages-ui.md` — `dmg-tech-lead` (скил `dmg-ui`): форма «Написать через бота» (одно поле, адресат в шапке), исход — «Сообщение отправлено»; действие отключено с причиной при `blocked`/`never` (текст — по spec ФР-14: подсказка — ник, иначе группа сообщества школы со ссылкой и группа потока без ссылки), `catches: RECIPIENT_UNREACHABLE`; уведомление адресату на событие отправки с «↩️ Ответить» (форма ответа) и «👤 Профиль»; встраивание в кирпич связи и чужой профиль
-- [ ] Task: Red — `dmg-test-designer`: отправка и уведомление, ответ, отключено с причиной (две причины), гонка — отказ домена у формы
+- [ ] Task: Бриф `slices/messages-ui.md` — `dmg-tech-lead` (скил `dmg-ui`): форма «Написать через бота» (одно поле, адресат в шапке), исход — «Сообщение отправлено»; действие отключено с причиной при `blocked` (текст — по spec ФР-14: подсказка — ник, иначе группа сообщества школы со ссылкой и группа потока без ссылки), `catches: RECIPIENT_UNREACHABLE`; уведомление адресату на событие отправки с «↩️ Ответить» (форма ответа) и «👤 Профиль»; встраивание в кирпич связи и чужой профиль
+- [ ] Task: Red — `dmg-test-designer`: отправка и уведомление, ответ, отключено с причиной, гонка — отказ домена у формы
 - [ ] Task: Green — `dmg-ui-author` Sonnet; `bun run check`
 - [ ] Task: Ревью — `dmg-reviewer`
 - [ ] Task: Conductor - User Manual Verification 'Сообщения UI' (Protocol in workflow.md)
@@ -158,7 +158,7 @@
 
 ## Фаза 12: финал — аудит, e2e, документы, долг, пилот ролей
 
-- [ ] Task: Аудит — `dmg-security-auditor` (Opus, xhigh): сводный проход по чтениям чужих данных; запись в долг «урезанный вид пользователя без `telegramId`» (триггеры — web-канал, внешний API, кнопка связи по `telegramId`); долг `dmg-ui` «исход доставки уведомления → проекту» (`discussion.md` пакета или долг проекта — по `process/numbering.md`), если Ф13 не делается
+- [ ] Task: Аудит — `dmg-security-auditor` (Opus, xhigh): сводный проход по чтениям чужих данных; запись в долг «урезанный вид пользователя без `telegramId`» (триггеры — web-канал, внешний API, кнопка связи по `telegramId`); долг «чистка сообщества» (решение 13 spec: UC `joinCommunity`/`leaveCommunity`, роль `SUBSCRIBER` и она в данных `data/users/`); долг `dmg-ui` «исход доставки уведомления → проекту» (`discussion.md` пакета или долг проекта — по `process/numbering.md`), если Ф13 не делается
 - [ ] Task: e2e сценариев профиля (свой профиль и имя; ментор открывает заявку → профиль → отзывы; достижения; сообщение через бота и ответ; адресат заблокировал бота — кнопка отключена с причиной) — `dmg-test-designer`
 - [ ] Task: Документы — `documentarian`: `docs/ux.md`, `docs/product/product.md`, `platform/ui/docs`, `docs:gen`; заготовки — `roadmap/my-profile.md` (снять или оставить вторую очередь), кандидаты: «сообщение через бота», вторая очередь входов, «капитан» — в `roadmap/`
 - [ ] Task: Пилот ролей — итог `dmg-user` и `dmg-product` (польза, правки промпта) в `process/agent-roles.md` § 4.2 и «Пилот ролей» `summary.md`

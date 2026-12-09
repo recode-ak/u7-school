@@ -3,7 +3,7 @@ import { normalize } from 'dmg-core/graph';
 import { UserModuleDef } from './contract';
 
 describe('UserModuleDef — состав', () => {
-  it('без зависимостей, 10 UC, ER и Job нет', () => {
+  it('без зависимостей, 14 UC, ER и Job нет', () => {
     expect(normalize(UserModuleDef)).toMatchObject({
       dependsOn: [],
       useCases: [
@@ -17,6 +17,10 @@ describe('UserModuleDef — состав', () => {
         'listUsers',
         'registerGuest',
         'removeRoleFromUser',
+        'renameUser',
+        'setDirectChannel',
+        'setTimeZone',
+        'syncNick',
       ],
       reactions: [],
       jobs: [],

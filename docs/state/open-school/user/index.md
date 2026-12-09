@@ -19,7 +19,7 @@
 | Вид | Узлов |
 |---|---|
 | Агрегат | 1 |
-| UC | 10 |
+| UC | 14 |
 | Доменное правило | 1 |
 | [Ошибка](errors.md) | 2 |
 
@@ -41,5 +41,9 @@
 | [Войти в сообщество](joinCommunity.md) `joinCommunity` | Выдаёт роль сообщества (вход из канала сообщества); повтор состояние не меняет. | type: command; callers: system |
 | [Выйти из сообщества](leaveCommunity.md) `leaveCommunity` | Снимает роль сообщества (выход из канала); нет роли — состояние не меняется. | type: command; callers: system |
 | [Список пользователей](listUsers.md) `listUsers` | Пользователи с фильтрами по роли, имени и telegramId, сортировкой и лимитом; по умолчанию — 20 последних созданных. | type: query; callers: guest, user, system |
-| [Зарегистрировать гостя](registerGuest.md) `registerGuest` | Создаёт пользователя с ролью GUEST на свободный telegramId: имя и необязательный ник. | type: command; callers: user |
+| [Зарегистрировать гостя](registerGuest.md) `registerGuest` | Создаёт пользователя с ролью GUEST на свободный telegramId: имя из Telegram (непригодное или пустое — «Без имени») и необязательный ник; личный канал бота открыт. | type: command; callers: user |
 | [Снять роль у пользователя](removeRoleFromUser.md) `removeRoleFromUser` | Снимает роль у пользователя; без ролей он остаётся гостем, отсутствующая роль состояние не меняет. | type: command; callers: user |
+| [Сменить имя](renameUser.md) `renameUser` | Человек задаёт своё имя: вход очищается и проверяется правилом имени, источник имени становится «задано человеком». То же имя, уже заданное человеком, состояние не меняет. | type: command; callers: user |
+| [Отметить личный канал](setDirectChannel.md) `setDirectChannel` | Записывает, можно ли писать человеку в личку бота: open — написал боту, blocked — заблокировал бота; тот же признак состояние не меняет. | type: command; callers: user |
+| [Сменить часовую зону](setTimeZone.md) `setTimeZone` | Человек задаёт свою часовую зону или сбрасывает её к зоне школы; та же зона состояние не меняет. | type: command; callers: user |
+| [Сверить ник](syncNick.md) `syncNick` | Записывает ник человека из Telegram: края обрезаются, пустой или отсутствующий снимает ник; тот же ник состояние не меняет. | type: command; callers: user |

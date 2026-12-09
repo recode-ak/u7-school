@@ -39,6 +39,13 @@ export const asMember = new UserCaller(
 );
 
 /**
+ * Субъект «сам человек» без записи в репозитории: по умолчанию `MEMBER_ID`.
+ * Копия записи в `known` раннера может устареть или записи в репозитории нет.
+ */
+export const selfCaller = (overrides: Partial<UserState> = {}) =>
+  new UserCaller(UserAr.restore(userState(overrides)));
+
+/**
  * Окружение UC: часы стоят на `T1`, фейк репозитория с подключёнными к его
  * памяти выборками (`findByTelegramId`, `findByIds` — в обратном порядке,
  * чтобы порядок запроса держал UC; `findAll` запоминает фильтр в `filters`).
@@ -72,10 +79,19 @@ export function makeEnv() {
     users.seed(...states);
     for (const s of states) known.add(s.uuid);
   };
+  /**
+   * Субъект «сам человек»: запись сидится в репозиторий, а `UserCaller` строится
+   * над `UserAr.restore` той же записи (так вызывает раннер от имени человека).
+   */
+  const seedSelf = (overrides: Partial<UserState> = {}) => {
+    seed(userState(overrides));
+    return selfCaller(overrides);
+  };
   return {
     deps: { app: ctx.app, facades: new ModuleFacades(), users },
     users,
     seed,
+    seedSelf,
     asked,
     logs: ctx.logs,
     stored: (uuid: string) => users.restoredOrThrow(uuid).view(),

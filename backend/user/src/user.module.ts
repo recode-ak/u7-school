@@ -12,6 +12,10 @@ import { LeaveCommunityUc } from './user/uc/leave-community.uc';
 import { ListUsersUc } from './user/uc/list-users.uc';
 import { RegisterGuestUc } from './user/uc/register-guest.uc';
 import { RemoveRoleFromUserUc } from './user/uc/remove-role-from-user.uc';
+import { RenameUserUc } from './user/uc/rename-user.uc';
+import { SetDirectChannelUc } from './user/uc/set-direct-channel.uc';
+import { SetTimeZoneUc } from './user/uc/set-time-zone.uc';
+import { SyncNickUc } from './user/uc/sync-nick.uc';
 import type { UserRepo } from './user/user.repo';
 
 /** Резолвер модуля пользователей: платформа и репозиторий пользователей. */
@@ -35,6 +39,10 @@ export const userModuleMap = {
     listUsers: ListUsersUc,
     registerGuest: RegisterGuestUc,
     removeRoleFromUser: RemoveRoleFromUserUc,
+    renameUser: RenameUserUc,
+    setDirectChannel: SetDirectChannelUc,
+    setTimeZone: SetTimeZoneUc,
+    syncNick: SyncNickUc,
   },
   reactions: {},
   jobs: {},

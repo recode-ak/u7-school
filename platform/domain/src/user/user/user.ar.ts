@@ -1,3 +1,4 @@
+import type { TimeZoneVo } from '@u7-scl/kernel';
 import {
   Aggregate,
   AggregateDef,
@@ -5,14 +6,16 @@ import {
   type Result,
   type Timestamp,
 } from 'dmg-core';
-import type * as v from 'valibot';
+import * as v from 'valibot';
 import { UserErrors } from './user.errors';
 import {
   COMMUNITY_ROLES,
   type UserCommunity,
+  type UserDirectChannel,
   type UserRole,
   UserState,
 } from './user.state';
+import { USER_NAME_DEFAULT, UserName } from './user-name';
 
 /**
  * Def агрегата пользователя: жизненного цикла нет, событий нет (потребителей
@@ -35,11 +38,13 @@ export const UserView = UserState;
 
 export type UserView = v.InferOutput<typeof UserView>;
 
-/** Вход создания: поля state, которые задаёт вызывающий; роль — всегда гость. */
-export type CreateUser = Omit<
-  UserState,
-  'roles' | 'createdAt' | 'updatedAt' | 'version'
->;
+/** Вход создания: имя и ник — сырые, из Telegram. Роль — всегда гость. */
+export type CreateUser = {
+  uuid: string;
+  telegramId: number;
+  name?: string | undefined;
+  nick?: string | undefined;
+};
 
 /** Роль человека в школе сборки: её задаёт список школы, запись её не хранит. */
 export type SchoolRole = 'MENTOR' | 'ORGANIZER';
@@ -62,15 +67,22 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
     this.rolesInSchool = [...schoolRoles];
   }
 
-  /** Новый гость: роль `GUEST`, имя и ник — без краевых пробелов, пустой ник не пишется. */
+  /**
+   * Новый гость: роль `GUEST`, личный канал открыт — регистрация и есть личное
+   * обращение к боту. Пригодное имя — очищенное, без `nameSource`; непригодное
+   * или нет — «Без имени» и `nameSource: 'default'`. Пустой ник не пишется.
+   */
   static create(input: CreateUser, at: Timestamp): Result<UserAr, never> {
+    const parsed = v.safeParse(UserName, input.name ?? '');
     const nick = input.nick?.trim();
     const state: UserState = {
       ...UserAr.newState(input.uuid, at),
-      name: input.name.trim(),
+      name: parsed.success ? parsed.output : USER_NAME_DEFAULT,
       telegramId: input.telegramId,
       roles: ['GUEST'],
+      directChannel: 'open',
     };
+    if (!parsed.success) state.nameSource = 'default';
     if (nick !== undefined && nick !== '') {
       state.nick = nick;
     }
@@ -125,6 +137,16 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
     return this.rolesInSchool.includes('ORGANIZER');
   }
 
+  /** Имя подставлено по умолчанию — человека стоит попросить назвать себя. */
+  isNameDefault(): boolean {
+    return this.state.nameSource === 'default';
+  }
+
+  /** Можно ли писать в личку бота: неизвестный признак считается `open`. */
+  isDirectChannelReachable(): boolean {
+    return this.state.directChannel !== 'blocked';
+  }
+
   // ── Мутации ──
 
   /** Добавление роли; роль уже есть — ничего не меняется. */
@@ -157,5 +179,60 @@ export class UserAr extends Aggregate<typeof UserArDef, UserView> {
   /** Выход из сообщества: снимает его роль (нет роли — без изменений). */
   leaveCommunity(community: UserCommunity, at: Timestamp): Result<void, never> {
     return this.removeRole(COMMUNITY_ROLES[community], at);
+  }
+
+  /**
+   * Имя, заданное человеком: приходит очищенным схемой `UserName` входа UC,
+   * источник — `given`. То же имя при `given` — без изменений.
+   */
+  rename(name: string, at: Timestamp): Result<void, never> {
+    if (this.state.name === name && this.state.nameSource === 'given') {
+      return ok();
+    }
+    return this.change(at, (draft) => {
+      draft.name = name;
+      draft.nameSource = 'given';
+      return ok();
+    });
+  }
+
+  /** Часовая зона; `undefined` — сброс к зоне школы (ключ убирается). Та же — без изменений. */
+  setTimeZone(
+    timeZone: TimeZoneVo | undefined,
+    at: Timestamp,
+  ): Result<void, never> {
+    if (this.state.timeZone === timeZone) return ok();
+    return this.change(at, (draft) => {
+      if (timeZone === undefined) delete draft.timeZone;
+      else draft.timeZone = timeZone;
+      return ok();
+    });
+  }
+
+  /**
+   * Ник из Telegram: края обрезаются, пустой или нет — ник снят. Сравнение
+   * точное (смена регистра — изменение); тот же — без изменений.
+   */
+  syncNick(nick: string | undefined, at: Timestamp): Result<void, never> {
+    const trimmed = nick?.trim();
+    const next = trimmed === '' ? undefined : trimmed;
+    if (this.state.nick === next) return ok();
+    return this.change(at, (draft) => {
+      if (next === undefined) delete draft.nick;
+      else draft.nick = next;
+      return ok();
+    });
+  }
+
+  /** Признак личного канала от самого человека; тот же — без изменений. */
+  setDirectChannel(
+    channel: UserDirectChannel,
+    at: Timestamp,
+  ): Result<void, never> {
+    if (this.state.directChannel === channel) return ok();
+    return this.change(at, (draft) => {
+      draft.directChannel = channel;
+      return ok();
+    });
   }
 }

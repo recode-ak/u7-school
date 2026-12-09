@@ -9,6 +9,10 @@ import { LeaveCommunityUcDef } from './user/uc/leave-community.uc';
 import { ListUsersUcDef } from './user/uc/list-users.uc';
 import { RegisterGuestUcDef } from './user/uc/register-guest.uc';
 import { RemoveRoleFromUserUcDef } from './user/uc/remove-role-from-user.uc';
+import { RenameUserUcDef } from './user/uc/rename-user.uc';
+import { SetDirectChannelUcDef } from './user/uc/set-direct-channel.uc';
+import { SetTimeZoneUcDef } from './user/uc/set-time-zone.uc';
+import { SyncNickUcDef } from './user/uc/sync-nick.uc';
 import { UserArDef } from './user/user.ar';
 
 /**
@@ -32,6 +36,10 @@ export const UserModuleDef = ModuleDef.define({
     ListUsersUcDef,
     RegisterGuestUcDef,
     RemoveRoleFromUserUcDef,
+    RenameUserUcDef,
+    SetDirectChannelUcDef,
+    SetTimeZoneUcDef,
+    SyncNickUcDef,
   ],
   reactions: [],
   jobs: [],

@@ -25,5 +25,34 @@
 | П4 | `dmg-product` ([product-profile.md](./setup/product-profile.md)) | доменная модель: изменения `user`, чтения по `userId` в `stream` и `peer-review` | — | да: VO `UserName` с правилом и местом, `nameSource`, `renameUser`/`setTimeZone`/`syncNick`, `getUserStudy` в `stream`, `getUserReviewStats`/`listReviewsAbout` в `peer-review`, мягкий state и строгость на входе UC, «новых `dependsOn` нет», порт `PersonPlaces.place(uuid)`; вопросы к `dmg-architect` → долг «урезанный вид без `telegramId`» и замер времени `getUserStudy` | почти всё принято в ФР-1–ФР-5, ФР-7, ФР-8; переопределены Нурболатом: категории исхода без `abandonDetails` → исход как есть (решение 7); «событий не нужно» — верно для `user`, событие появилось с новым модулем `messages` (решение 12) | нет | полезна: модель легла в spec почти без переписывания |
 | П5 | `dmg-tech-lead` ([tech-lead-plan.md](./setup/tech-lead-plan.md)) | черновик плана: срезы → фазы, расхождения spec с кодом | — | да: авторство — готовые `listCourses`/`listModules` (нового UC в `course` нет), менторство — новый `getUserMentoring`, `PersonPlaces.place` игнорирует аргументы, нет `userId` в данных «Студентов» потока и заявок, «Без имени» уже есть в примерах `platform/ui` (grep по константе), `dmg-ui` 0.25.0 хватает без правки пакетов, список тестов состава | расхождения внесены в spec и план (`a667a9f09`) | нет | полезна |
 | Ф1 | `dmg-tech-lead` | бриф `slices/user-name.md` | Sonnet, high | да: 8 расхождений spec/плана с кодом (код `USER_NAME_INVALID`, имя `UserNameVo`, `timeZone` уже в state, grep приёмки неполон, «fxgpp» правилом пропускается), 18 тактических решений (Policy `allowAll` по субъекту, `origin` при регистрации, `nameSource` не пишется для имени из Telegram, мост раннера до Ф5) | всё принято; 2 открытых вопроса решены orchestrator (тактика) | нет | полезна; 212k токенов, 66 вызовов, 8,5 мин; утверждения о коде проверены выборочно — верны |
+| Ф1 | `dmg-test-designer` | red `user-name` (дважды: до и после решения 13) + чистка по ревью | Sonnet, high | да: контракт сигнатур Ar, помощник `selfCaller`/`seedSelf`; после решения 13 переписал тесты за 2 мин | всё принято | нет | полезна; ~190k токенов на три вызова; лишние уровни проверки — из брифа, не роли |
+| Ф1 | `dmg-domain-author` | green домена `user` | Opus | — (исполнение) | остановлен orchestrator на середине (решение 13), продолжен с контекстом | нет | 142k токенов; нашёл ловушку: инструменты раскрывают `\uXXXX` в реальные символы |
+| Ф1 | `dmg-api-author` | green прикладного слоя `user` | Sonnet | да: отступление от API-01 (`version !== storedVersion`) вместо холостой записи — по делу, бриф противоречил сам себе | принято | нет | 62k токенов |
+| Ф1 | `dmg-data-keeper` | формат state `user` (подсказка гейта) | Sonnet | нет: миграция не нужна; R1 — бэкап перед выкаткой | принято | нет | 34k токенов, дёшево |
+| Ф1 | `dmg-reviewer` | ревью среза `user-name` | Opus, high | да: 11 warn по тестам (два уровня, приём/отказ picklist — требование брифа против `testing.md` §3), разбор отступления от API-01 через DISC-24 пакета, MAN-11 на будущее для Ф5 | `error` нет; warn приняты все, info — большей частью | нет | полезна; 147k токенов |
 
 **Итог постановки:** все пять отчётов изменили spec; переписывали не отчёты, а решения Нурболата поверх них (принцип «факты, оценивает человек», видимость отзывов, достижения вместо ролей). Дублей между `dmg-user` ×2 почти нет — у ментора свой взгляд. Итог пилота `dmg-user` и `dmg-product` — в Ф12 и в § 4.2 `agent-roles.md`.
+
+## Решения Нурболата по ходу трека
+
+- **Решение 13** (терминал, 2026-12-09, Ф1 после Red): правило имени — схема valibot без класса и без доменной ошибки; регистрация только при личном обращении к боту (без `origin` и `never`); в группе сообщества бот ничего не делает — сигналы снимаются в Ф5, чистка UC, роли `SUBSCRIBER` и данных — долг; заявка в группу студентов — отказ, если человек не зарегистрирован или заблокировал бота. Spec — решение 13, бриф `slices/user-name.md` пересмотрен.
+
+## Удалённые и переписанные тесты
+
+| Фаза | Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|---|
+| Ф1 | `user.ar.test.ts`: `rename` с `USER_NAME_INVALID` и причинами; `create` с `origin`; «из `never` в `open`»; `user.marks.test.ts`: код и `kind` `USER_NAME_INVALID`, `registerGuest.origin` | отменённое решением 13 поведение | правило имени — `user-name.test.ts`, отказ входа — `INPUT_VALIDATION` в `rename-user.uc.test.ts` |
+| Ф1 | `register-guest.uc.test.ts`: пригодное имя очищается, непригодное/пустое/нет → «Без имени» (кроме одного представителя), `directChannel: open` | ветки `UserAr.create` на уровне UC | `user.ar.test.ts` (`create`), `user-name.test.ts`; один представитель проводки остался |
+| Ф1 | `user.ar.test.ts`: «всегда `open`» по трём именам, «`blocked` → `open`» | ветка `create` / та же ветка `setDirectChannel` | снимок `create`; «`open` → `blocked`», «из неизвестного» |
+| Ф1 | `user.state.test.ts`: приём/отказ picklist `nameSource`, `directChannel`; «Europe/Berlin»; два теста «без `timeZone`» | разбор схемы фреймворком; `TimeZoneVo` | поведение valibot (TST-09); `platform/kernel/src/time-zone.test.ts`; слиты в «старая запись без необязательных полей» |
+| Ф1 | `set-direct-channel.uc.test.ts`: `never` → `INPUT_VALIDATION`; `set-time-zone.uc.test.ts`: `Mars/Base` | отказ picklist / `TimeZoneVo` на UC | фреймворк; `platform/kernel/src/time-zone.test.ts` |
+| Ф1 | `user.json-repo.test.ts`: новые поля сохраняются; запись без них читается | круговой проход репозитория | «сохраняет и находит пользователя по uuid» (`create` даёт `directChannel`); state-тест старой записи |
+| Ф1 | `remove-role-from-user.uc.test.ts`: «последняя роль → GUEST» | ветка Ar | `user.ar.test.ts` «последняя роль снята — остаётся GUEST» |
+| Ф1 | четыре UC-теста «меняется только запись субъекта» | субъект из вызова | тест успеха и `USER_NOT_FOUND` с `uuid` субъекта |
+| Ф1 | `user-name.test.ts`: граница 2/1, «не строка» | граница, `v.string()` | «Ли»/«Л» в таблицах; фреймворк |
+| Ф1 | `user.marks.test.ts`: `nameSource`, `directChannel`, вход `setDirectChannel` | отсутствие `F.sensitive` у перечислений | у перечисления нет чувствительного содержимого |
+| Ф1 | `join-community.uc.test.ts`: прочие роли, ключ вне списка; `leave-community.uc.test.ts`: SUBSCRIBER → GUEST, ключ вне списка; `user.community.ar.test.ts`: describe `UserCommunityName` | ветки Ar / приём и отказ picklist (дубли вне брифа, TST-08) | `user.community.ar.test.ts`; поведение valibot |
+
+## Для выкатки
+
+- `bun run backup` перед выкаткой (R1 `dmg-data-keeper`, Ф1): при откате кода новые поля `user` пропадут при следующей записи пользователя; откат руками не чинить.
