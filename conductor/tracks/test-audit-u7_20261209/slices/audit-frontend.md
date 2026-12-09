@@ -91,3 +91,14 @@
 ### Задача 2 (2026-12-09): `streams` A, `streams` B, `learning` — Sonnet ×3 параллельно
 
 Отчёты — `inventory/f6/decisions-{streams-a,streams-b,learning}.md`; `frontend/` 1958 → 1418 (streams 460, learning 308); строки — `summary.md` § «Ф6 · …», новые якоря — там же (в том числе `frontend/app/src/page-window.test.ts`, `study-record-states.test.ts`, `study-status*.test.ts` — шаг `frontend/app` их не удаляет). Сверка `links.ts`: 1576 ссылок, 9 неточных имён поправлены. Дыры — `T-DEBT-27` (строка Ф6). Сомнения к ревью: «Только активные» в `stream-catalog.scode` оставлен (адрес сбрасывает флаги — вычисление, а не дверь); отказ чтения после найденного шага в `learning` (ERR-07) удалён как проброс; `ncode` без ветвления оставлены по одному тесту данных и ссылки (перепутанные поля одного типа).
+
+### Задача 3 (2026-12-09): `mentoring`+`school`+`home`, `courses`+`peer-review`, `questionnaire`+`app` — Sonnet ×3 параллельно
+
+Отчёты — `inventory/f6/decisions-{mentoring,school,home,courses,peer-review,questionnaire,app}.md`; суждение 650 → 489 (mentoring 162 → 94, school 32 → 23, home 16 → 8, courses 78 → 63, peer-review 110 → 88, questionnaire 129 → 92, app 123 → 121); `frontend/` 1418 → 1257; удалены `student-history.view.test.ts`, `home-menu.view.test.ts` (тексты держат снимки, мутации вида падают на превью). `school-community` «UC при открытии не вызываются» удалён (С-14, Б-22; `reads` — `docs:gen --check`, `scripts/open-school.graph.test.ts`). Сверка `links.ts`: 13 неточных имён поправлены. Дыры — `T-DEBT-27` (строка Ф6, остальные модули).
+
+Сомнения к ревью:
+- **Б-22, двери без параметров:** подмена цели на другой экран с `{}` не ловится ни тестом, ни `tsc` (S1, S2 `school-hub`, P12 `mentor-streams`) — правило «держит `tsc`» верно для параметров, не для цели; удаление по правилу брифа, вопрос — к ревью (возврат дёшев: тесты в `git`).
+- **`confirm` не в снимке состояния:** в `student-outcome.scode` подтверждение оставлено `it.each` по четырём действиям (литералы Def убраны); в `questionnaire.scode` «без подтверждения — confirm» удалён со ссылкой на беседу бота (`runners/u7-bot/src/ui/open-school-bot-questionnaire.test.ts`, e2e `wish-questionnaire`) — опора на тесты Ф8 (якоря); решения разные — свести на ревью.
+- **`review-input` `catches`:** по «одной проводке на действие» остался `WINDOW_CLOSED`; снятие `RECIPIENT_NOT_ALLOWED`/`NOT_FOUND` из `catches` ничего не роняет (U).
+- `questionnaire.view` «следа в истории нет» оставлен (вид сам объявляет отсутствие следа); три `ncode` без ветвления оставлены по одному тесту, как в streams; ветку `LevelTitle` `keepStatusMark: true` держит только `frontend/courses/logic/src/shared/catalog-title.test.ts` (A4, соседний модуль); тексты «Главного меню» и «Истории шагов» держат только снимки превью и `open-school-bot-home.test.ts` (Ф8).
+

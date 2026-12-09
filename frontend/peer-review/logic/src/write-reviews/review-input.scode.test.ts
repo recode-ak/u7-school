@@ -3,11 +3,10 @@ import {
   CreateReviewUcDef,
   REVIEW_TEXT_MAX_LENGTH,
   REVIEW_TEXT_MIN_LENGTH,
-  ReviewCampaignErrors,
   ReviewErrors,
 } from '@u7-scl/domain/peer-review/contract';
 import { ReviewInputScreenDef } from '@u7-scl/ui';
-import { CoreErrors, type DomainError } from 'dmg-core';
+import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
@@ -230,22 +229,15 @@ describe('ввод отзыва — состояния', () => {
   test.each([
     ['open', undefined, { kind: 'available' }],
     ['closed', { daysLeft: 0 }, { kind: 'disabled', text: CLOSED_TEXT }],
-    ['missing', 'deny', undefined],
-    ['noRecipient', 'stranger', undefined],
   ] as const)('доступность write при %s', async (_status, setup, expected) => {
     const world = new ReviewWorld();
     const id = world.add(
-      typeof setup === 'object'
-        ? setup
-        : { recipients: [{ userId: MENTOR }, { userId: PEER_A }] },
+      setup ?? { recipients: [{ userId: MENTOR }, { userId: PEER_A }] },
     );
-    if (setup === 'deny') world.deny(id);
-    const recipientId = setup === 'stranger' ? PEER_B : PEER_A;
 
-    const screen = await openInput(kitOf(world), id, recipientId);
+    const screen = await openInput(kitOf(world), id, PEER_A);
 
-    const write = actionOf(screen, 'write');
-    expect(write?.availability).toEqual(expected);
+    expect(actionOf(screen, 'write')?.availability).toEqual(expected);
   });
 });
 
@@ -302,98 +294,40 @@ describe('ввод отзыва — «Написать»', () => {
     expect(outcome).toEqual({ kind: 'exited', exit: 'updated' });
   });
 
-  test.each([
-    [
-      REVIEW_TEXT_MIN_LENGTH - 1,
-      `Отзыв — от ${REVIEW_TEXT_MIN_LENGTH} символов. Напиши чуть подробнее.`,
-    ],
-    [
-      REVIEW_TEXT_MAX_LENGTH + 1,
-      `Спасибо за развёрнутость, но лимит — ${REVIEW_TEXT_MAX_LENGTH} символов. Пожалуйста, сократи отзыв.`,
-    ],
-  ])(
-    'текст из %d знаков — rejected с заметкой схемы поля, UC не вызван',
-    async (length, note) => {
-      const world = new ReviewWorld();
-      const id = world.add();
-      const kit = kitOf(world);
-      const screen = await openInput(kit, id);
+  test('текст короче предела — rejected по полю text, UC не вызван', async () => {
+    const world = new ReviewWorld();
+    const id = world.add();
+    const kit = kitOf(world);
+    const screen = await openInput(kit, id);
 
-      const outcome = await write(screen, textOf(length));
+    const outcome = await write(screen, textOf(REVIEW_TEXT_MIN_LENGTH - 1));
 
-      expect(outcome).toEqual({
-        kind: 'rejected',
-        issues: [{ field: 'text', text: note }],
-      });
-      expect(callsOf(kit, 'createReview')).toEqual([]);
-    },
-  );
-
-  test.each([REVIEW_TEXT_MIN_LENGTH, REVIEW_TEXT_MAX_LENGTH])(
-    'текст из %d знаков — принят, createReview вызван',
-    async (length) => {
-      const world = new ReviewWorld();
-      const id = world.add();
-      const kit = kitOf(world);
-      const screen = await openInput(kit, id);
-
-      const outcome = await write(screen, textOf(length));
-
-      expect(outcome).toEqual({ kind: 'exited', exit: 'sent' });
-      expect(callsOf(kit, 'createReview')).toHaveLength(1);
-    },
-  );
+    expect(outcome).toEqual({
+      kind: 'rejected',
+      issues: [{ field: 'text', text: expect.any(String) }],
+    });
+    expect(callsOf(kit, 'createReview')).toEqual([]);
+  });
 });
 
 describe('ввод отзыва — отказы UC', () => {
-  const caught: readonly [
-    string,
-    (id: string) => DomainError,
-    (world: ReviewWorld, id: string) => void,
-    Input,
-  ][] = [
-    [
-      'REVIEW_WINDOW_CLOSED',
-      (id) => ReviewErrors.WINDOW_CLOSED.make({ campaignId: id, expiresAt: 1 }),
-      (world, id) => world.close(id),
-      { status: 'closed' },
-    ],
-    [
-      'REVIEW_RECIPIENT_NOT_ALLOWED',
-      (id) =>
-        ReviewErrors.RECIPIENT_NOT_ALLOWED.make({
-          campaignId: id,
-          authorId: SUBJECT,
-          recipientId: PEER_A,
-        }),
-      (world, id) => world.setRecipients(id, [{ userId: MENTOR }]),
-      { status: 'noRecipient' },
-    ],
-    [
-      'REVIEW_CAMPAIGN_NOT_FOUND',
-      (id) => ReviewCampaignErrors.NOT_FOUND.make({ campaignId: id }),
-      (world, id) => world.remove(id),
-      { status: 'missing' },
-    ],
-  ];
+  test('перехваченный отказ REVIEW_WINDOW_CLOSED — stayed на свой адрес, перечитывание показывает закрытое окно', async () => {
+    const world = new ReviewWorld();
+    const id = world.add();
+    const kit = kitOf(world);
+    kit.ucs.answer(
+      CreateReviewUcDef,
+      refuse(ReviewErrors.WINDOW_CLOSED.make({ campaignId: id, expiresAt: 1 })),
+    );
+    const screen = await openInput(kit, id);
+    world.close(id);
 
-  test.each(caught)(
-    'перехваченный отказ %s — stayed на свой адрес, перечитывание показывает новое состояние',
-    async (_code, make, change, expected) => {
-      const world = new ReviewWorld();
-      const id = world.add();
-      const kit = kitOf(world);
-      kit.ucs.answer(CreateReviewUcDef, refuse(make(id)));
-      const screen = await openInput(kit, id);
-      change(world, id);
+    const outcome = await write(screen, CURRENT);
 
-      const outcome = await write(screen, CURRENT);
-
-      expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
-      expect(callsOf(kit, 'getCampaignRecipients')).toHaveLength(2);
-      expect(dataOf(screen)).toEqual(expected);
-    },
-  );
+    expect(outcome).toEqual({ kind: 'stayed', revision: 2 });
+    expect(callsOf(kit, 'getCampaignRecipients')).toHaveLength(2);
+    expect(dataOf(screen)).toEqual({ status: 'closed' });
+  });
 
   test('прочий отказ (ACCESS_DENIED) — refused без перехвата: вид отказа беседы', async () => {
     const world = new ReviewWorld();
@@ -417,18 +351,6 @@ describe('ввод отзыва — отказы UC', () => {
 });
 
 describe('ввод отзыва — переходы', () => {
-  test('guide — справка', async () => {
-    const world = new ReviewWorld();
-    const screen = await openInput(kitOf(world), world.add());
-
-    const outcome = await screen.act({ action: 'guide', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: SCREEN.guide, params: {} },
-    });
-  });
-
   test('hub — хаб с первой страницы', async () => {
     const world = new ReviewWorld();
     const screen = await openInput(kitOf(world), world.add());

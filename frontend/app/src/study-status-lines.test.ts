@@ -64,18 +64,6 @@ describe('строка положения учёбы', () => {
       line,
     ]);
   });
-
-  test('слова мягкие: ни «отстаёт», ни «критическое»', () => {
-    const lines = [
-      { kind: 'pause', days: 5 },
-      { kind: 'slowPace' },
-      { kind: 'longPause', days: 9 },
-    ].flatMap((status) =>
-      StudyStatusLines.of('studying', status as never, undefined, []),
-    );
-
-    expect(lines.join('\n')).not.toMatch(/отстаёт|отстает|критическ/i);
-  });
 });
 
 describe('последнее занятие', () => {
@@ -96,11 +84,5 @@ describe('последнее занятие', () => {
     expect(
       StudyStatusLines.of('studying', { kind: 'onTrack' }, { hours: 72 }, []),
     ).toEqual(['🏃 Учёба идёт в темпе', '📅 Последнее занятие: 3 дн. назад']);
-  });
-
-  test('занятия не было — строки нет', () => {
-    expect(
-      StudyStatusLines.of('studying', { kind: 'onTrack' }, undefined, []),
-    ).toEqual(['🏃 Учёба идёт в темпе']);
   });
 });

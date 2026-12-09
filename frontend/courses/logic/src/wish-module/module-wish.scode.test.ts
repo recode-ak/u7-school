@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { GetModuleUcDef, ModuleErrors } from '@u7-scl/domain/course/contract';
 import {
   CancelWishUcDef,
   CreateModuleWishUcDef,
-  ListUserWishesUcDef,
   WishErrors,
 } from '@u7-scl/domain/wish/contract';
 import type { WishState, WishStatus } from '@u7-scl/domain/wish/testing';
 import { ModuleWishScreenDef } from '@u7-scl/ui';
-import { CoreErrors, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { CoursesTestSet } from '../courses-test-set.test-kit';
 import {
@@ -68,53 +66,6 @@ describe('желание модуля — открытие', () => {
       canCancel: false,
     });
     expect(actionNames(screen)).toEqual(['want', 'mainMenu']);
-  });
-
-  test('expressed — можно отменить, «Хочу» скрыто', async () => {
-    const screen = await openWish(kitOf([moduleWish('expressed')]));
-
-    expect(screen.view().data).toEqual({
-      title: MODULE_TITLE,
-      wish: 'expressed',
-      canWant: false,
-      canResume: false,
-      canCancel: true,
-    });
-    expect(actionNames(screen)).toEqual(['cancel', 'mainMenu']);
-  });
-
-  test('отказ getModule — экран закрыт отказом с кодом модуля', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      GetModuleUcDef,
-      refuse(ModuleErrors.NOT_FOUND.make({ moduleId: MODULE_ID })),
-    );
-
-    const screen = await openWish(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'MODULE_NOT_FOUND' },
-    });
-  });
-});
-
-describe('желание модуля — отказ чтения желаний', () => {
-  test('отказ listUserWishes — экран закрыт отказом: без статуса он бессмыслен', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      ListUserWishesUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await openWish(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
   });
 });
 

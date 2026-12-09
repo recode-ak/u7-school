@@ -45,31 +45,23 @@ const sortedCalls = (stub: ReadStub) =>
   [...stub.calls].sort((a, b) => a.uc.localeCompare(b.uc));
 
 describe('mentorInvited — данные', () => {
-  test.each([
-    'completed_passed',
-    'completed_not_passed',
-    'dropped',
-    'never_started',
-  ] as const)(
-    'исход %s: контекст и исход из payload, название и имя из чтений',
-    async (outcome) => {
-      const stub = stubOf();
+  test('контекст и исход — из payload, название и имя — из чтений', async () => {
+    const stub = stubOf();
 
-      const result = await code.load({
-        payload: payloadOf(outcome),
-        read: stub.read,
-      });
+    const result = await code.load({
+      payload: payloadOf('dropped'),
+      read: stub.read,
+    });
 
-      expect(result).toEqual(
-        ok({
-          context: 'stream_fate',
-          title: STREAM_TITLE,
-          outcome,
-          name: 'Иван Студентов',
-        }),
-      );
-    },
-  );
+    expect(result).toEqual(
+      ok({
+        context: 'stream_fate',
+        title: STREAM_TITLE,
+        outcome: 'dropped',
+        name: 'Иван Студентов',
+      }),
+    );
+  });
 
   test('вызовы — ровно getStream по scopeId и getUsersByIds по subjectId', async () => {
     const stub = stubOf();

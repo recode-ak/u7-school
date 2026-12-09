@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
-import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { MentorStreamsScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
@@ -110,15 +109,6 @@ describe('мои потоки — чтения', () => {
     expect(shownIds(screen)).toEqual([streamId(4), streamId(2)]);
   });
 
-  test('фильтр live в адресе — то же, что без фильтра', async () => {
-    const kit = mixed().kit();
-
-    const screen = await open(kit, { filter: 'live' });
-
-    expect(callsOf(kit, 'listStreams')).toHaveLength(2);
-    expect(shownIds(screen)).toEqual([streamId(4), streamId(2)]);
-  });
-
   test.each([
     ['completed', 3],
     ['archived', 1],
@@ -147,26 +137,6 @@ describe('мои потоки — чтения', () => {
     expect(shownIds(screen)).toEqual(ids(1, 4));
   });
 
-  test('только потоки субъекта: чужие потоки в списке не появляются при любом фильтре', async () => {
-    const world = mixed()
-      .withStream(streamOf(5, { status: 'enrollment', mentorId: OTHER_MENTOR }))
-      .withStream(streamOf(6, { status: 'active', mentorId: OTHER_MENTOR }))
-      .withStream(streamOf(7, { status: 'completed', mentorId: OTHER_MENTOR }));
-
-    for (const filter of FILTERS) {
-      const kit = world.kit();
-
-      const screen = await open(kit, { filter });
-
-      expect(shownIds(screen)).not.toContain(streamId(5));
-      expect(shownIds(screen)).not.toContain(streamId(6));
-      expect(shownIds(screen)).not.toContain(streamId(7));
-      for (const call of callsOf(kit, 'listStreams')) {
-        expect((call.input as { mentorId: string }).mentorId).toBe(MENTOR);
-      }
-    }
-  });
-
   test('читает тот, кто открыл: чтение идёт с его идентификатором, а не с идентификатором прежнего ментора', async () => {
     const kit = new MentoringWorld()
       .withStream(streamOf(1, { mentorId: OTHER_MENTOR }))
@@ -181,30 +151,6 @@ describe('мои потоки — чтения', () => {
           (call.input as { mentorId: string }).mentorId === OTHER_MENTOR,
       ),
     ).toBe(true);
-  });
-
-  test('администратор без своих потоков — пусто, чужие потоки не показываются', async () => {
-    const screen = await open(mixed().kit(), {}, ADMIN, { admin: true });
-
-    expect(dataOf(screen).streams).toEqual([]);
-    expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
-  });
-
-  test('отказ чтения (второго при live) закрывает экран, а не показывает половину списка', async () => {
-    const kit = mixed().kit();
-    kit.ucs.answer(
-      ListStreamsUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await open(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
   });
 });
 
@@ -231,30 +177,14 @@ describe('мои потоки — страницы', () => {
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 3 });
   });
 
-  test.each([
-    [8, 1],
-    [9, 2],
-  ])('потоков %i — страниц %i', async (count, pages) => {
-    const screen = await open(new MentoringWorld().withStreams(count).kit());
-
-    expect(dataOf(screen).pages).toBe(pages);
-  });
-
-  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней; одна страница — листания нет', async () => {
+  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней (края — `PageWindow`, здесь проводка)', async () => {
     const first = await open(world().kit());
-    const middle = await open(world().kit(), { page: 1 });
     const last = await open(world().kit(), { page: 2 });
-    const single = await open(new MentoringWorld().withStreams(3).kit());
 
     expect(actionNames(first)).toContain('next');
     expect(actionNames(first)).not.toContain('prev');
-    expect(actionNames(middle)).toEqual(
-      expect.arrayContaining(['prev', 'next']),
-    );
     expect(actionNames(last)).toContain('prev');
     expect(actionNames(last)).not.toContain('next');
-    expect(actionNames(single)).not.toContain('prev');
-    expect(actionNames(single)).not.toContain('next');
   });
 
   test('«След. ▶️» и «◀️ Пред.» — адрес соседней страницы; канонический адрес без фильтра по умолчанию и без нулевой страницы', async () => {
@@ -309,13 +239,6 @@ describe('мои потоки — переключатели фильтра', ()
     },
   );
 
-  test('без фильтра в адресе текущий — «набор и идёт»', async () => {
-    const screen = await open(mixed().kit());
-
-    expect(actionOf(screen, 'live')).toBeUndefined();
-    expect(actionOf(screen, 'completed')?.availability.kind).toBe('available');
-  });
-
   test.each([
     ['completed', { filter: 'completed' }],
     ['archived', { filter: 'archived' }],
@@ -342,23 +265,12 @@ describe('мои потоки — переключатели фильтра', ()
 });
 
 describe('мои потоки — состояния и переходы', () => {
-  test('потоков нет: список пуст, строки-действия нет, создание и выход живы', async () => {
+  test('потоков нет: список пуст, строки-действия нет', async () => {
     const screen = await open(new MentoringWorld().kit());
 
     expect(dataOf(screen).streams).toEqual([]);
     expect(dataOf(screen)).toMatchObject({ page: 0, pages: 1 });
     expect(actionNames(screen)).not.toContain('open');
-    expect(actionNames(screen)).toEqual(
-      expect.arrayContaining(['create', 'mainMenu', 'completed', 'all']),
-    );
-  });
-
-  test('скрытая строка-действие без потоков не исполняется', async () => {
-    const screen = await open(new MentoringWorld().kit());
-
-    const outcome = await act(screen, 'open', { streamId: streamId(1) });
-
-    expect(outcome).toEqual({ kind: 'unavailable', reason: 'disabled' });
   });
 
   test('строка — карточка этого потока', async () => {
@@ -369,27 +281,16 @@ describe('мои потоки — состояния и переходы', () =>
     expect(outcome).toEqual(movedTo('streamCard', { streamId: streamId(3) }));
   });
 
-  test('«➕ Создать поток» у ментора школы — выбор модуля мастера потока; доступна и при потоках, и без них', async () => {
-    const withStreams = await open(mixed().kit());
-    const without = await open(new MentoringWorld().kit());
+  test('«➕ Создать поток» у ментора школы доступна', async () => {
+    const screen = await open(mixed().kit());
 
-    expect(actionOf(withStreams, 'create')?.availability.kind).toBe(
-      'available',
-    );
-    expect(actionOf(without, 'create')?.availability.kind).toBe('available');
-    expect(await act(withStreams, 'create')).toEqual(
-      movedTo('streamModulePick', {}),
-    );
+    expect(actionOf(screen, 'create')?.availability.kind).toBe('available');
   });
 });
 
 describe('мои потоки — «➕ Создать поток» по праву создания', () => {
-  test.each([
-    ['администратор без роли ментора школы', { admin: true }],
-    ['организатор школы', { organizer: true }],
-    ['человек без ролей школы', {}],
-  ])('%s: кнопки нет', async (_who, roles) => {
-    const screen = await open(mixed().kit(), {}, ADMIN, roles);
+  test('право создания не выдано (человек без ролей школы): кнопки нет; остальные роли — `StreamPolicy.canCreate`', async () => {
+    const screen = await open(mixed().kit(), {}, ADMIN, {});
 
     expect(actionNames(screen)).not.toContain('create');
   });
@@ -408,7 +309,6 @@ describe('мои потоки — «✍️ Написать отзывы»', () 
   });
 
   test.each([
-    ['кампаний нет', []],
     ['кампания только с ролью subject', [campaignOf('subject', 3)]],
     ['кампания ментора без адресатов (total 0)', [campaignOf('mentor', 0)]],
   ])('%s: двери нет, hasReviews: false', async (_case, cards) => {
@@ -447,18 +347,6 @@ describe('мои потоки — «✍️ Написать отзывы»', () 
     expect(dataOf(screen).hasReviews).toBe(false);
     expect(shownIds(screen)).toEqual([streamId(4), streamId(2)]);
     expect(actionNames(screen)).not.toContain('writeReviews');
-  });
-
-  test('дверь не зависит от права создания: админ с кампанией ментора видит её без «➕ Создать поток»', async () => {
-    const screen = await open(
-      mixed().withCampaigns(campaignOf('mentor', 1)).kit(),
-      {},
-      ADMIN,
-      { admin: true },
-    );
-
-    expect(actionNames(screen)).toContain('writeReviews');
-    expect(actionNames(screen)).not.toContain('create');
   });
 
   test('«✍️ Написать отзывы» — хаб отзывов, первая страница', async () => {

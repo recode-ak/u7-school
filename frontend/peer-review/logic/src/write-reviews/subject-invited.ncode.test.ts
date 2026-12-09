@@ -37,26 +37,18 @@ const stubOf = () =>
   new ReadStub().answer(GetStreamUcDef, ok(streamOf(STREAM_1, STREAM_TITLE)));
 
 describe('subjectInvited — данные', () => {
-  test.each([
-    'completed_passed',
-    'completed_not_passed',
-    'dropped',
-    'never_started',
-  ] as const)(
-    'исход %s: контекст и исход из payload, название потока из getStream',
-    async (outcome) => {
-      const stub = stubOf();
+  test('контекст и исход — из payload, название потока — из getStream', async () => {
+    const stub = stubOf();
 
-      const result = await code.load({
-        payload: payloadOf(outcome),
-        read: stub.read,
-      });
+    const result = await code.load({
+      payload: payloadOf('dropped'),
+      read: stub.read,
+    });
 
-      expect(result).toEqual(
-        ok({ context: 'stream_fate', title: STREAM_TITLE, outcome }),
-      );
-    },
-  );
+    expect(result).toEqual(
+      ok({ context: 'stream_fate', title: STREAM_TITLE, outcome: 'dropped' }),
+    );
+  });
 
   test('вызовы — ровно getStream по scopeId из payload', async () => {
     const stub = stubOf();

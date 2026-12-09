@@ -8,13 +8,10 @@ import type { SchoolFacts } from '../school-facts.types';
 import { SchoolTestSet } from '../school-test-set.test-kit';
 
 // Код хаба школы: имена менторов — декоративная строка, её
-// отсутствие или отказ чтения хаб не закрывают; действия ведут на сведения,
-// сообщество, отзывы и каталог потоков, выход `mainMenu` закрывает сторис.
+// отсутствие или отказ чтения хаб не закрывают; «Отзывы» открывают первую
+// страницу (остальные двери — адреса без параметров, их держат Def и тип).
 
-const INFO_ID = 'openSchoolUi/school/schoolInfo';
-const COMMUNITY_ID = 'openSchoolUi/school/schoolCommunity';
 const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
-const STREAMS_ID = 'openSchoolUi/streams/streamCatalog';
 const trace = requestTrace('r-act');
 
 const kitOf = (facts: SchoolFacts = SCHOOL_FACTS) =>
@@ -102,17 +99,6 @@ describe('хаб школы — действия', () => {
     return openHub(kit);
   };
 
-  test('«Инфо» — moved на сведения о школе', async () => {
-    const hub = await readyHub();
-
-    const outcome = await hub.act({ action: 'info', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: INFO_ID, params: {} },
-    });
-  });
-
   test('«Отзывы» — moved на отзывы с первой страницы', async () => {
     const hub = await readyHub();
 
@@ -121,28 +107,6 @@ describe('хаб школы — действия', () => {
     expect(outcome).toEqual({
       kind: 'moved',
       address: { screen: REVIEWS_ID, params: { page: 0 } },
-    });
-  });
-
-  test('«Сообщество» — moved на экран сообщества', async () => {
-    const hub = await readyHub();
-
-    const outcome = await hub.act({ action: 'community', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: COMMUNITY_ID, params: {} },
-    });
-  });
-
-  test('«Потоки» — moved на каталог потоков без флагов', async () => {
-    const hub = await readyHub();
-
-    const outcome = await hub.act({ action: 'streams', revision: 1, trace });
-
-    expect(outcome).toEqual({
-      kind: 'moved',
-      address: { screen: STREAMS_ID, params: {} },
     });
   });
 });

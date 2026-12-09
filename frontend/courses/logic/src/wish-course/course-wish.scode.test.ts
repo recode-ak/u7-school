@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseErrors, GetCourseUcDef } from '@u7-scl/domain/course/contract';
 import {
   GetQuestionnairesByUserUcDef,
   type QuestionnaireView,
@@ -7,7 +6,6 @@ import {
 import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
-  ListUserWishesUcDef,
   WishErrors,
 } from '@u7-scl/domain/wish/contract';
 import type { WishState, WishStatus } from '@u7-scl/domain/wish/testing';
@@ -199,17 +197,6 @@ describe('желание курса — открытие', () => {
     expect(actionNames(screen)).toEqual(['cancel']);
   });
 
-  test('активное желание не первое в списке — состояние по активному, не по отменённому', async () => {
-    const screen = await openWish(
-      kitOf([course('cancelled'), course('abandoned'), course('confirmed')]),
-    );
-
-    expect(screen.view().data).toMatchObject({
-      wish: 'confirmed',
-      canCancel: true,
-    });
-  });
-
   test('субъект — из контекста: те же желания у одного субъекта есть, у другого нет', async () => {
     const wishes = [course('expressed', { userId: OTHER_USER })];
 
@@ -218,40 +205,6 @@ describe('желание курса — открытие', () => {
 
     expect(mine.view().data).toMatchObject({ wish: 'none' });
     expect(theirs.view().data).toMatchObject({ wish: 'expressed' });
-  });
-
-  test('отказ getCourse — экран закрыт отказом с кодом курса', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      GetCourseUcDef,
-      refuse(CourseErrors.NOT_FOUND.make({ courseId: COURSE_ID })),
-    );
-
-    const screen = await openWish(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'COURSE_NOT_FOUND' },
-    });
-  });
-});
-
-describe('желание курса — отказ чтения желаний', () => {
-  test('отказ listUserWishes — экран закрыт отказом: без статуса он бессмыслен', async () => {
-    const kit = kitOf();
-    kit.ucs.answer(
-      ListUserWishesUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const screen = await openWish(kit);
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: 'ACCESS_DENIED' },
-    });
   });
 });
 

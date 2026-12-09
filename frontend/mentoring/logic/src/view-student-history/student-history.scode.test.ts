@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type StepHistoryEntry,
-  StreamErrors,
-  StudentErrors,
-} from '@u7-scl/domain/stream/contract';
+import type { StepHistoryEntry } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { StudentHistoryScreenDef } from '@u7-scl/ui';
 import { CoreErrors } from 'dmg-core';
@@ -12,9 +8,7 @@ import {
   GUEST,
   historyStepId,
   issuedAtOf,
-  MENTOR,
   MentoringWorld,
-  managedStream,
   movedTo,
   refuse,
   STUDENT_NAME,
@@ -153,39 +147,18 @@ const issuedOf = (screen: Opened) =>
 const newestFirst = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => issuedAtOf(to - i));
 
-describe('история шагов — публичность', () => {
-  test('гость, студент этой записи и ментор потока видят одно и то же: данные и действия не зависят от зрителя, отказа нет', async () => {
-    const world = worldOf(history(12));
-    const asGuest = await open(world.kit(), undefined, GUEST);
-    const asStudent = await open(world.kit(), undefined, STUDENT_USER);
-    const asMentor = await open(world.kit(), undefined, MENTOR);
+describe('история шагов — публичность', () => {});
 
-    expect(asGuest.view().status).toBe('ready');
-    expect(dataOf(asGuest)).toMatchObject({
+describe('история шагов — чтения', () => {
+  test('история читается одним вызовом с потоком и записью; название потока — из getStream, имя — из профиля студента', async () => {
+    const kit = worldOf(history(3)).kit();
+
+    const screen = await open(kit);
+
+    expect(dataOf(screen)).toMatchObject({
       streamTitle: 'Fullstack JavaScript — осень',
       studentName: STUDENT_NAME,
     });
-    expect(dataOf(asStudent)).toEqual(dataOf(asGuest));
-    expect(dataOf(asMentor)).toEqual(dataOf(asGuest));
-    expect(actionNames(asStudent)).toEqual(actionNames(asGuest));
-    expect(actionNames(asMentor)).toEqual(actionNames(asGuest));
-  });
-
-  test('действий управления нет: итог и снятие здесь не предлагаются никому', async () => {
-    const world = worldOf(history(3)).withStream(managedStream(1));
-
-    const screen = await open(world.kit(), undefined, MENTOR);
-
-    expect(actionNames(screen)).toEqual(['byDay', 'byWeek', 'toStudent']);
-  });
-});
-
-describe('история шагов — чтения', () => {
-  test('история читается одним вызовом с потоком и записью; название потока — getStream, имя — getUsersByIds', async () => {
-    const kit = worldOf(history(3)).kit();
-
-    await open(kit);
-
     expect(callsOf(kit, 'getStudentHistory').map((call) => call.input)).toEqual(
       [{ streamId: STREAM, studentId: STUDENT_RECORD }],
     );
@@ -220,45 +193,6 @@ describe('история шагов — чтения', () => {
     expect(screen.view().status).toBe('ready');
     expect('studentName' in dataOf(screen)).toBe(false);
     expect(dataOf(screen).steps).toHaveLength(2);
-  });
-
-  test('записи нет — отказ «студент не найден»', async () => {
-    const world = new MentoringWorld().withStream(streamOf(1));
-
-    const screen = await open(world.kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StudentErrors.NOT_FOUND.code },
-    });
-  });
-
-  test('запись другого потока: домен отвечает «не найден», и экран показывает отказ, а не чужую историю', async () => {
-    const world = new MentoringWorld()
-      .withStream(streamOf(1))
-      .withStream(streamOf(2))
-      .withStudent({ status: 'active', n: 2 })
-      .withHistory(history(3));
-
-    const screen = await open(world.kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StudentErrors.NOT_FOUND.code },
-    });
-  });
-
-  test('потока нет — отказ «поток не найден»', async () => {
-    const world = new MentoringWorld()
-      .withStudent({ status: 'active' })
-      .withHistory(history(2));
-
-    const screen = await open(world.kit());
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: StreamErrors.NOT_FOUND.code },
-    });
   });
 });
 
@@ -315,16 +249,6 @@ describe('история шагов — порядок и строки', () => {
     expect(row?.issuedAt).toBe(issuedAtOf(1));
     expect(row?.studyMs).toBe(20 * MINUTE);
   });
-
-  test('завершён вне занятий: времени на шаг нет, дата завершения есть', async () => {
-    const screen = await open(
-      worldOf([entry(1, { studyMs: undefined })]).kit(),
-    );
-
-    const [row] = dataOf(screen).steps;
-    expect('studyMs' in (row as Row)).toBe(false);
-    expect(row?.completedAt).toBe(issuedAtOf(1) + HOUR);
-  });
 });
 
 describe('история шагов — страницы', () => {
@@ -338,30 +262,14 @@ describe('история шагов — страницы', () => {
     expect(dataOf(screen).steps).toHaveLength(PAGE_SIZE);
   });
 
-  test.each([
-    [10, 1],
-    [11, 2],
-  ])('шагов %i — страниц %i', async (count, pages) => {
-    const screen = await open(worldOf(history(count)).kit());
-
-    expect(dataOf(screen).pages).toBe(pages);
-  });
-
-  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней; одна страница — листания нет', async () => {
+  test('«◀️ Пред.» скрыта на первой странице, «След. ▶️» — на последней (края — `PageWindow`, здесь проводка)', async () => {
     const first = await open(world().kit());
-    const middle = await open(world().kit(), 1);
     const last = await open(world().kit(), 2);
-    const single = await open(worldOf(history(3)).kit());
 
     expect(actionNames(first)).toContain('next');
     expect(actionNames(first)).not.toContain('prev');
-    expect(actionNames(middle)).toEqual(
-      expect.arrayContaining(['prev', 'next']),
-    );
     expect(actionNames(last)).toContain('prev');
     expect(actionNames(last)).not.toContain('next');
-    expect(actionNames(single)).not.toContain('prev');
-    expect(actionNames(single)).not.toContain('next');
   });
 
   test('«След. ▶️» и «◀️ Пред.» — адрес соседней страницы; первая страница — без номера', async () => {
@@ -589,14 +497,5 @@ describe('история шагов — режимы', () => {
         studyMs: 40 * MINUTE,
       },
     ]);
-  });
-
-  test('по неделям: листание сохраняет режим', async () => {
-    const world = worldOf([entry(1), entry(131)]);
-    const fresh = await openIn(world.kit(), 'week');
-
-    expect(await act(fresh, 'next')).toEqual(
-      movedTo('studentHistory', at({ view: 'week', page: 1 })),
-    );
   });
 });

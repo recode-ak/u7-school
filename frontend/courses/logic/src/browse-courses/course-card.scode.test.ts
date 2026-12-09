@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { CourseErrors } from '@u7-scl/domain/course/contract';
 import {
   CreateCourseWishUcDef,
   WishErrors,
@@ -242,15 +241,6 @@ describe('карточка курса — каталог', () => {
     expect(actionNames(screen)).not.toContain('prev');
     expect(actionNames(screen)).not.toContain('next');
     expect(callsOf(kit, 'getCourse')).toHaveLength(1);
-  });
-
-  test('курса нет — экран закрыт отказом COURSE_NOT_FOUND', async () => {
-    const screen = await open(world().kit(), { courseId: courseId(99) });
-
-    expect(screen.view()).toMatchObject({
-      status: 'refused',
-      refusal: { code: CourseErrors.NOT_FOUND.code },
-    });
   });
 });
 

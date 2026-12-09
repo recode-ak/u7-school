@@ -1,14 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { GetMyCampaignsUcDef } from '@u7-scl/domain/peer-review/contract';
 import { ReviewHubScreenDef } from '@u7-scl/ui';
-import { CoreErrors } from 'dmg-core';
 import type { DataOf } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MENTOR,
   PEER_A,
   ReviewWorld,
-  refuse,
   SCREEN,
   STREAM_1,
   STREAM_2,
@@ -277,17 +274,6 @@ describe('хаб отзывов — чтения страницы', () => {
     ]);
     expect(cards[2]?.campaignId).toBe(none);
   });
-
-  test('карточка с total === 1 на другой странице — её адресаты не читаются', async () => {
-    const { world } = sevenCampaigns();
-    world.add({ recipients: [{ userId: MENTOR }] });
-    const kit = kitOf(world);
-
-    const hub = await openHub(kit, 0);
-
-    expect(dataOf(hub).cards).toHaveLength(5);
-    expect(callsOf(kit, 'getCampaignRecipients')).toEqual([]);
-  });
 });
 
 describe('хаб отзывов — действия', () => {
@@ -331,22 +317,5 @@ describe('хаб отзывов — действия', () => {
         params: { campaignId: id, recipientId: SUBJECT },
       },
     });
-  });
-});
-
-describe('хаб отзывов — отказ чтения', () => {
-  test('отказ getMyCampaigns — экран refused с кодом отказа', async () => {
-    const kit = kitOf(new ReviewWorld());
-    kit.ucs.answer(
-      GetMyCampaignsUcDef,
-      refuse(
-        CoreErrors.ACCESS_DENIED.make({ rule: 'allowAll', denyMessage: 'Нет' }),
-      ),
-    );
-
-    const view = (await openHub(kit)).view();
-
-    expect(view.status).toBe('refused');
-    expect(view.refusal?.code).toBe('ACCESS_DENIED');
   });
 });

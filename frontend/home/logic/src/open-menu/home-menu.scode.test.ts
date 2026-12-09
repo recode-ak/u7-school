@@ -13,7 +13,7 @@ import {
 
 // Код экрана «Главное меню»: четыре двери и справка. «Школа» и «Курсы» — всем;
 // «Моя учёба» — по данным: у человека есть записи студента (`listOwnStudents`,
-// читается один раз, отказ чтения скрывает только её); «Менторинг» — по
+// отказ чтения скрывает только её); «Менторинг» — по
 // субъекту: ментор школы или админ (показ, не защита — защита в UC, D-UI-29).
 // «Помощь» — локальное действие: переключает `state.help`, всегда доступно.
 // Субъекта нет — состав гостя, имя пустое, броска нет.
@@ -39,24 +39,10 @@ const dataOf = (screen: Opened) => screen.view().data as Data;
 const doorsOf = (screen: Opened) =>
   screen.view().actions.map((action) => action.name);
 
-const localsOf = (screen: Opened) =>
-  screen.view().locals.map((local) => local.name);
-
 const stateOf = (screen: Opened) => screen.view().state as { help: boolean };
 
 const act = (screen: Opened, action: string) =>
   screen.act({ action, revision: 1, trace });
-
-const examples = HomeMenuScreenDef.examples as Readonly<
-  Record<string, { data: Data }>
->;
-
-/** Данные примера Def по имени: сверка загрузки с тем, что описано в Def. */
-const exampleData = (name: string): Data => {
-  const example = examples[name];
-  if (example === undefined) throw new Error(`нет примера ${name}`);
-  return example.data;
-};
 
 describe('главное меню — состав дверей по человеку', () => {
   test.each([
@@ -69,57 +55,25 @@ describe('главное меню — состав дверей по челов�
       ['school', 'courses', 'mentoring'],
     ],
     ['админ', { admin: true }, false, ['school', 'courses', 'mentoring']],
-    [
-      'студент и ментор',
-      { mentor: true },
-      true,
-      ['school', 'courses', 'study', 'mentoring'],
-    ],
-  ] as const)(
-    '%s — двери по порядку, «Помощь» — всегда',
-    async (_title, person, studies, doors) => {
-      const kit = (
-        studies ? new HomeWorld().withStudy() : new HomeWorld()
-      ).kit();
+  ] as const)('%s — состав дверей', async (_title, person, studies, doors) => {
+    const kit = (studies ? new HomeWorld().withStudy() : new HomeWorld()).kit();
 
-      const screen = await open(kit, person);
+    const screen = await open(kit, person);
 
-      expect(screen.view().status).toBe('ready');
-      expect(doorsOf(screen)).toEqual([...doors]);
-      expect(localsOf(screen)).toEqual(['help']);
-    },
-  );
+    expect(screen.view().status).toBe('ready');
+    expect(doorsOf(screen)).toEqual([...doors]);
+  });
 
   test('человека нет (субъект не определён) — состав гостя, имя пустое, без отказа', async () => {
     const screen = await open(new HomeWorld().kit(), undefined);
 
     expect(screen.view().status).toBe('ready');
     expect(doorsOf(screen)).toEqual(['school', 'courses']);
-    expect(localsOf(screen)).toEqual(['help']);
-    expect(dataOf(screen)).toEqual(exampleData('anonymous'));
+    expect(dataOf(screen)).toEqual({ name: '', hasStudy: false });
   });
 });
 
 describe('главное меню — данные', () => {
-  test('записи читаются один раз пустым входом; данные — как пример «студент»', async () => {
-    const kit = new HomeWorld().withStudy(2).kit();
-
-    const screen = await open(kit, {});
-
-    const calls = kit.ucs.calls.filter(
-      (call) => call.uc === ListOwnStudentsUcDef.name,
-    );
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.input).toEqual({});
-    expect(dataOf(screen)).toEqual(exampleData('student'));
-  });
-
-  test('записей нет — данные как пример «гость»: имя из профиля субъекта, записей нет', async () => {
-    const screen = await open(new HomeWorld().kit(), {});
-
-    expect(dataOf(screen)).toEqual(exampleData('guest'));
-  });
-
   test('имя берётся из профиля субъекта', async () => {
     const screen = await open(new HomeWorld().kit(), { name: 'Аскар' });
 
@@ -139,7 +93,6 @@ describe('главное меню — отказ чтения записей', (
 
     expect(screen.view().status).toBe('ready');
     expect(doorsOf(screen)).toEqual(['school', 'courses', 'mentoring']);
-    expect(localsOf(screen)).toEqual(['help']);
     expect(dataOf(screen)).toMatchObject({ hasStudy: false });
     expect(kit.faults).toEqual([]);
   });

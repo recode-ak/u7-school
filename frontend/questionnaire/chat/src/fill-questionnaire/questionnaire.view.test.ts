@@ -116,129 +116,21 @@ describe('анкета — текст беседы: запасные фразы'
   });
 });
 
-describe('анкета — текст вопроса: список вариантов и приписка вида', () => {
-  test('одиночный: заголовок, вопрос, список «N. ( )», приписка; выбранного нет — все пустые', () => {
-    const { text } = render(inProgress(question('single')));
-
-    expect(linesOf(text)).toEqual([
-      'Вопрос 1 из 3',
-      'Что тебе интересно?',
-      '1. ( ) Фронтенд',
-      '2. ( ) Бэкенд',
-      '3. ( ) DevOps',
-      'Одиночный выбор — нажми номер.',
-    ]);
-  });
-
-  test('одиночный: выбранный отмечен «(•)»', () => {
-    const { text } = render(inProgress(question('single'), { chosen: ['be'] }));
-
-    expect(linesOf(text)).toContain('2. (•) Бэкенд');
-    expect(linesOf(text)).toContain('1. ( ) Фронтенд');
-  });
-
-  test('шкала Лайкерта — тот же вид, что у одиночного выбора', () => {
-    const scale = [
-      { code: '1', label: 'Полностью не согласен' },
-      { code: '2', label: 'Скорее не согласен' },
-    ];
-    const { text } = render({
-      kind: 'likert',
-      status: 'in_progress',
-      question: question('single', { text: 'Пишет код чисто', options: scale }),
-      chosen: ['2'],
-    });
-
-    expect(linesOf(text)).toEqual([
-      'Вопрос 1 из 3',
-      'Пишет код чисто',
-      '1. ( ) Полностью не согласен',
-      '2. (•) Скорее не согласен',
-      'Одиночный выбор — нажми номер.',
-    ]);
-  });
-
-  test('множественный: список «N. [ ]» / «N. [x]» по chosen, приписка про «След.»', () => {
-    const { text } = render(
-      inProgress(question('multiple'), { chosen: ['fe', 'ops'] }),
-    );
-
-    expect(linesOf(text)).toEqual([
-      'Вопрос 1 из 3',
-      'Что тебе интересно?',
-      '1. [x] Фронтенд',
-      '2. [ ] Бэкенд',
-      '3. [x] DevOps',
-      'Можно несколько — отметь номера и нажми «След.».',
-    ]);
-  });
-
-  test('множественный: отметок нет — все «[ ]»', () => {
-    const { text } = render(inProgress(question('multiple')));
-
-    expect(linesOf(text).filter((line) => line.includes('['))).toEqual([
-      '1. [ ] Фронтенд',
-      '2. [ ] Бэкенд',
-      '3. [ ] DevOps',
-    ]);
-  });
-
-  test('текстовый: списка нет, приписка прежняя', () => {
-    const { text } = render(inProgress(question('text', { options: [] })));
-
-    expect(linesOf(text)).toEqual([
-      'Вопрос 1 из 3',
-      'Что тебе интересно?',
-      'Напиши ответ сообщением.',
-    ]);
-  });
-});
-
 describe('анкета — текст вопроса: «Другое» с уточнением', () => {
   const withOther = { options: [...TOPICS, OTHER] };
 
-  test('одиночный: выбранное «Другое» с уточнением — «подпись: «текст»»', () => {
+  test('множественный: у снятой отметки «Другое» уточнения не видно, хотя прежний ответ его хранит', () => {
     const { text } = render(
       inProgress(
-        question('single', {
+        question('multiple', {
           ...withOther,
-          answer: { codes: ['other'], text: 'Rust' },
+          answer: { codes: ['fe', 'other'], text: 'Rust' },
         }),
-        { chosen: ['other'] },
+        { chosen: ['fe'] },
       ),
     );
 
-    expect(linesOf(text)).toContain('4. (•) Другое: «Rust»');
-  });
-
-  test('выбранное «Другое» без уточнения — просто подпись', () => {
-    const { text } = render(
-      inProgress(
-        question('single', { ...withOther, answer: { codes: ['other'] } }),
-        {
-          chosen: ['other'],
-        },
-      ),
-    );
-
-    expect(linesOf(text)).toContain('4. (•) Другое');
-  });
-
-  test('множественный: «[x] Другое: «текст»», а у снятой отметки уточнения не видно', () => {
-    const answer = { codes: ['fe', 'other'], text: 'Rust' };
-    const marked = render(
-      inProgress(question('multiple', { ...withOther, answer }), {
-        chosen: ['fe', 'other'],
-      }),
-    );
-    const cleared = render(
-      inProgress(question('multiple', { ...withOther, answer }), {
-        chosen: ['fe'],
-      }),
-    );
-
-    expect(linesOf(marked.text)).toContain('4. [x] Другое: «Rust»');
-    expect(linesOf(cleared.text)).toContain('4. [ ] Другое');
+    expect(linesOf(text)).toContain('4. [ ] Другое');
   });
 
   test('длинное уточнение режется с «…», а короткое остаётся целиком', () => {
@@ -262,25 +154,6 @@ describe('анкета — текст вопроса: «Другое» с уто
     expect((line ?? '').length).toBeLessThan(150);
   });
 
-  test('шаг уточнения: приписка «Ты выбрал «Другое». Уточни…», список остаётся с отметкой', () => {
-    const { text } = render(
-      inProgress(
-        question('single', {
-          ...withOther,
-          answer: { codes: ['other'] },
-          clarifying: true,
-        }),
-        { chosen: ['other'] },
-      ),
-    );
-
-    expect(linesOf(text)).toContain(
-      'Ты выбрал «Другое». Уточни, что именно, — напиши сообщением.',
-    );
-    expect(linesOf(text)).toContain('4. (•) Другое');
-    expect(linesOf(text)).toContain('1. ( ) Фронтенд');
-  });
-
   test('шаг уточнения множественного: в приписке — вариант с withText среди выбранных', () => {
     const { text } = render(
       inProgress(
@@ -293,15 +166,14 @@ describe('анкета — текст вопроса: «Другое» с уто
       ),
     );
 
-    expect(linesOf(text)).toContain(
-      'Ты выбрал «Другое». Уточни, что именно, — напиши сообщением.',
-    );
-    expect(linesOf(text)).toContain('1. [x] Фронтенд');
+    expect(
+      linesOf(text).some((line) => line.startsWith('Ты выбрал «Другое».')),
+    ).toBe(true);
   });
 });
 
 describe('анкета — текст вопроса: прежний текстовый ответ', () => {
-  test('текстовый вопрос с прежним ответом — «Твой прежний ответ: «…»» вместе с припиской', () => {
+  test('текстовый вопрос с прежним ответом — строка «Твой прежний ответ: «…»»', () => {
     const { text } = render(
       inProgress(
         question('text', {
@@ -312,7 +184,6 @@ describe('анкета — текст вопроса: прежний текст�
     );
 
     expect(linesOf(text)).toContain('Твой прежний ответ: «Люблю JavaScript»');
-    expect(linesOf(text)).toContain('Напиши ответ сообщением.');
   });
 
   test('длинный прежний ответ режется с «…»', () => {
@@ -334,9 +205,7 @@ describe('анкета — текст вопроса: прежний текст�
 
   test.each([
     ['уточнение (предел 80), эмодзи со смещения 78', 78],
-    ['уточнение (предел 80), эмодзи со смещения 79', 79],
     ['прежний текстовый ответ (предел 200), эмодзи со смещения 198', 198],
-    ['прежний текстовый ответ (предел 200), эмодзи со смещения 199', 199],
   ])(
     'обрезка %s: эмодзи на границе не оставляет одинокого суррогата',
     (name, at) => {
@@ -362,12 +231,6 @@ describe('анкета — текст вопроса: прежний текст�
       expect(text).not.toMatch(LONE_SURROGATE);
     },
   );
-
-  test('без прежнего ответа строки нет', () => {
-    const { text } = render(inProgress(question('text', { options: [] })));
-
-    expect(text).not.toContain('Твой прежний ответ');
-  });
 });
 
 describe('анкета — кнопки беседы', () => {
@@ -416,20 +279,6 @@ describe('анкета — кнопки беседы', () => {
     expect(options.at(-1)?.row).toBeUndefined();
   });
 
-  test('одиночный: у выбранного на цифре «•»', () => {
-    const { options } = render(
-      inProgress(question('single'), { chosen: ['be'] }),
-      [...rows('pick'), ABANDON],
-    );
-
-    expect(options.map((option) => option.label)).toEqual([
-      '1',
-      '2•',
-      '3',
-      '⏹ Прервать анкету',
-    ]);
-  });
-
   test('множественный: у отмеченных «✓»; «Пред.» и «След.» — один ряд «nav», «Прервать» отдельно', () => {
     const { options } = render(
       inProgress(question('multiple'), { chosen: ['fe', 'ops'] }),
@@ -471,49 +320,6 @@ describe('анкета — кнопки беседы', () => {
     );
 
     expect(options).toEqual([nav(PREV), nav(SKIP), ABANDON]);
-  });
-
-  test('текстовый вопрос: «Ответить» не кнопка (текст набирают сразу), «Пред.» — ряд «nav», «Прервать» отдельно', () => {
-    const { options } = render(inProgress(question('text', { options: [] })), [
-      action('write', '✍️ Ответить'),
-      PREV,
-      ABANDON,
-      back,
-    ]);
-
-    expect(options).toEqual([nav(PREV), ABANDON]);
-  });
-
-  test.each([
-    [
-      'приглашение стандартной анкеты',
-      {
-        kind: 'standard',
-        status: 'in_progress',
-        intro: true,
-        question: question('single'),
-      },
-      [action('begin', '▶️ Начать'), action('reconsider', '⏭️ Не сейчас')],
-    ],
-    [
-      'приглашение Лайкерта',
-      { kind: 'likert', status: 'invited' },
-      [action('accept', '▶️ Начать'), action('decline', '⏭️ Пропустить')],
-    ],
-    [
-      'итог',
-      { kind: 'standard', status: 'completed' },
-      [action('finish', '🎓 К курсу')],
-    ],
-    [
-      'закрытая анкета',
-      { kind: 'standard', status: 'abandoned' },
-      [action('leave', 'Выйти')],
-    ],
-  ])('%s: автокнопки «Назад» нет, остальное на месте', (_, data, shown) => {
-    const { options } = render(data, [...shown, back]);
-
-    expect(options).toEqual(shown);
   });
 
   test('следа в истории нет: сообщение правится на месте', () => {

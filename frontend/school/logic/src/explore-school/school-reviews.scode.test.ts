@@ -6,7 +6,7 @@ import {
 import { ListStreamsUcDef } from '@u7-scl/domain/stream/contract';
 import { GetUsersByIdsUcDef } from '@u7-scl/domain/user/contract';
 import { SchoolReviewsScreenDef } from '@u7-scl/ui';
-import { type AnyUseCaseDef, CoreErrors, ErrorDef, err, ok } from 'dmg-core';
+import { ok } from 'dmg-core';
 import type { ScreenInstance } from 'dmg-ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import { SCHOOL_FACTS } from '../school-facts.test-kit';
@@ -15,8 +15,8 @@ import { SchoolTestSet } from '../school-test-set.test-kit';
 // Код отзывов о школе: каждая страница читает потоки школы, отзывы
 // студентов о менторах, повод и имена людей показанной карточки (общая
 // карточка отзыва `ReviewCard`); новые сверху; `page` — параметр адреса,
-// больше последней — последняя; отказ любого чтения —
-// отказ экрана (своих `catches` нет). Листание — `prev`/`next`, возврат в
+// больше последней — последняя; отказ чтения экран только пробрасывает
+// (`return err`, тип не даёт забыть проверку). Листание — `prev`/`next`, возврат в
 // хаб — автокнопка «Назад» беседы (D-UI-108), своего действия у экрана нет.
 
 const REVIEWS_ID = 'openSchoolUi/school/schoolReviews';
@@ -131,14 +131,6 @@ const kitOf = (
 
 const openPage = (kit: RuntimeKit, page: number) =>
   kit.runtime.open(SchoolReviewsScreenDef.at({ page }), RuntimeKit.options());
-
-const refuse = (kit: RuntimeKit, uc: AnyUseCaseDef) => {
-  const denied = CoreErrors.ACCESS_DENIED.make({
-    rule: 'allowAll',
-    denyMessage: 'Нет доступа.',
-  });
-  kit.ucs.answer(uc, err(ErrorDef.serialize(denied)));
-};
 
 const available = (instance: ScreenInstance) =>
   instance
@@ -313,26 +305,6 @@ describe('отзывы о школе — чтения', () => {
   });
 });
 
-describe('отзывы о школе — отказ чтения', () => {
-  for (const [name, uc] of [
-    ['listStreams', ListStreamsUcDef],
-    ['listScopeReviews', ListScopeReviewsUcDef],
-    ['getReviewOccasions', GetReviewOccasionsUcDef],
-    ['getUsersByIds', GetUsersByIdsUcDef],
-  ] as const) {
-    test(`отказ ${name} — экран refused с кодом отказа`, async () => {
-      const kit = kitOf();
-      refuse(kit, uc);
-
-      const view = (await openPage(kit, 0)).view();
-
-      expect(view.status).toBe('refused');
-      expect(view.refusal?.code).toBe('ACCESS_DENIED');
-      expect(view.refusal?.caught).toBe(false);
-    });
-  }
-});
-
 describe('отзывы о школе — листание', () => {
   test('одна карточка — «Пред.» и «След.» недоступны, доступных действий нет', async () => {
     const kit = kitOf([
@@ -340,10 +312,6 @@ describe('отзывы о школе — листание', () => {
     ]);
 
     expect(available(await openPage(kit, 0))).toEqual([]);
-  });
-
-  test('отзывов нет — доступных действий нет', async () => {
-    expect(available(await openPage(kitOf([]), 0))).toEqual([]);
   });
 
   test('первая из трёх — «След.» доступно, «Пред.» нет', async () => {
