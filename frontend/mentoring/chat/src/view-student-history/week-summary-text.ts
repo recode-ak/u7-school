@@ -1,8 +1,8 @@
+import { StudyDuration } from '@u7-scl/fe-app';
 import type { StudentHistoryScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
 import { CalendarDayText } from './calendar-day-text';
-import { StudyDuration } from './study-duration';
 
 type Week = NonNullable<DataOf<typeof StudentHistoryScreenDef>['week']>;
 

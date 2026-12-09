@@ -19,6 +19,10 @@ import { ProfileSettingsScreenDef } from '../edit-profile/profile-settings.scree
 import { ACHIEVEMENT_KINDS } from '../shared/achievement-data';
 import { PersonVo } from '../shared/person-data';
 import { STUDY_ROWS_SHOWN, StudyRowVo } from '../shared/study-data';
+import { ProfileAuthoringScreenDef } from './profile-authoring.screen';
+import { ProfileMentoringScreenDef } from './profile-mentoring.screen';
+import { ProfileReviewsScreenDef } from './profile-reviews.screen';
+import { ProfileStudyScreenDef } from './profile-study.screen';
 
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 const ASKAR = 'c0a1b2c3-2222-4a5b-8c6d-7e8f90a1b302';
@@ -74,7 +78,7 @@ export const ProfileScreenDef = ScreenDef.define({
   name: 'profile',
   label: '👤 Профиль',
   description:
-    'Карточка человека: имя (временное — с пометкой и опознавателем), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя» и «Настройки»; чужой — кнопку «Написать» по нику или, без ника, подсказку и группу сообщества. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.',
+    'Карточка человека: имя (временное — с пометкой и опознавателем), ник-ссылка, в школе с какого дня, достижения (студент, ментор, автор), до трёх потоков с исходом и «ещё N», число полученных отзывов. Владелец (без userId или со своим) видит пометку «так твой профиль видят другие», «Имя», «Настройки» и «Отзывы мне»; чужой — «Отзывы» и кнопку «Написать» по нику или, без ника, подсказку и группу сообщества. Кнопки окон «Учёба», «Менторство» и «Авторство» — у всех, по достижениям. Чтения потоков, отзывов, «веду потоки», курсов и модулей декоративны: отказ скрывает свою строку или достижение.',
   hint: 'Кто этот человек и как с ним связаться',
   params: v.strictObject({
     userId: v.optional(F.uuid('человека, чей профиль открыт; нет — свой')),
@@ -138,6 +142,41 @@ export const ProfileScreenDef = ScreenDef.define({
       label: '⚙️ Настройки',
       description: 'Владелец открывает свои настройки: часовой пояс.',
       to: (): readonly AnyScreenDef[] => [ProfileSettingsScreenDef],
+    },
+    study: {
+      label: '🎓 Учёба',
+      description:
+        'Окно «Учёба»: потоки человека с исходом, датами, шагами и итоги. Видно всем, у кого есть достижение «студент».',
+      hint: 'Где и как человек учился',
+      to: (): readonly AnyScreenDef[] => [ProfileStudyScreenDef],
+    },
+    mentoring: {
+      label: '🧑‍🏫 Менторство',
+      description:
+        'Окно «Менторство»: потоки, которые вёл человек, и исходы студентов. Видно всем, у кого есть достижение «ментор».',
+      hint: 'Какие потоки вёл человек',
+      to: (): readonly AnyScreenDef[] => [ProfileMentoringScreenDef],
+    },
+    authoring: {
+      label: '✍️ Авторство',
+      description:
+        'Окно «Авторство»: курсы и опубликованные модули человека. Видно всем, у кого есть достижение «автор».',
+      hint: 'Что написал человек',
+      to: (): readonly AnyScreenDef[] => [ProfileAuthoringScreenDef],
+    },
+    myReviews: {
+      label: '📥 Отзывы мне',
+      description:
+        'Владелец открывает отзывы о себе (`listMyReviews`); видно, когда число отзывов известно, и при нуле.',
+      hint: 'Что обо мне пишут',
+      to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
+    },
+    reviews: {
+      label: '📥 Отзывы',
+      description:
+        'Чужой открывает отзывы о человеке (`listReviewsAbout`); видно, когда число отзывов известно, и при нуле.',
+      hint: 'Что пишут об этом человеке',
+      to: (): readonly AnyScreenDef[] => [ProfileReviewsScreenDef],
     },
   },
   exits: {

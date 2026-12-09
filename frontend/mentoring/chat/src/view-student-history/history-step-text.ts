@@ -1,8 +1,8 @@
+import { StudyDuration } from '@u7-scl/fe-app';
 import type { LocalZone } from '@u7-scl/kernel';
 import type { StudentHistoryScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
 import type { TextBuilder } from 'dmg-ui/chat-ui';
-import { StudyDuration } from './study-duration';
 
 type Step = DataOf<typeof StudentHistoryScreenDef>['steps'][number];
 

@@ -12,8 +12,12 @@ import { GetUserUcDef, type UserView } from '@u7-scl/domain/user/contract';
 import { Visible } from '@u7-scl/fe-app';
 import {
   type PersonVo,
+  ProfileAuthoringScreenDef,
+  ProfileMentoringScreenDef,
+  ProfileReviewsScreenDef,
   ProfileScreenDef,
   ProfileSettingsScreenDef,
+  ProfileStudyScreenDef,
   STUDY_ROWS_SHOWN,
   type StudyRowVo,
 } from '@u7-scl/ui';
@@ -28,6 +32,7 @@ import {
 import type { ProfileFacts } from '../profile-facts.types';
 import type { ProfileSubject } from '../profile-subject.types';
 import { ProfileAchievements } from './profile-achievements';
+import { ProfileWindows } from './profile-windows';
 
 type Screen = typeof ProfileScreenDef;
 
@@ -43,6 +48,23 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
   override readonly actions: Partial<ActionSteps<Screen, ProfileSubject>> = {
     rename: { done: () => ProfileScreenDef.exits.renamed.with() },
     settings: { done: () => ProfileSettingsScreenDef.at({}) },
+    study: {
+      done: ({ data }) =>
+        ProfileStudyScreenDef.at({ userId: data.person.uuid }),
+    },
+    mentoring: {
+      done: ({ data }) =>
+        ProfileMentoringScreenDef.at({ userId: data.person.uuid }),
+    },
+    authoring: {
+      done: ({ data }) =>
+        ProfileAuthoringScreenDef.at({ userId: data.person.uuid }),
+    },
+    myReviews: { done: () => ProfileReviewsScreenDef.at({ page: 0 }) },
+    reviews: {
+      done: ({ data }) =>
+        ProfileReviewsScreenDef.at({ userId: data.person.uuid, page: 0 }),
+    },
   };
 
   override readonly availability: Partial<
@@ -50,6 +72,11 @@ export class ProfileScreenCode extends ScreenCode<Screen, ProfileSubject> {
   > = {
     rename: ({ data }) => Visible.when(data.owner),
     settings: ({ data }) => Visible.when(data.owner),
+    ...ProfileWindows.availability(),
+    myReviews: ({ data }) =>
+      Visible.when(data.owner && data.reviewsReceived !== undefined),
+    reviews: ({ data }) =>
+      Visible.when(!data.owner && data.reviewsReceived !== undefined),
   };
 
   constructor(private readonly facts: ProfileFacts) {

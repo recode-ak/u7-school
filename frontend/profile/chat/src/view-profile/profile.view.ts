@@ -1,7 +1,7 @@
 import { PersonLabel } from '@u7-scl/fe-app';
 import { LocalZone } from '@u7-scl/kernel';
 import { type AchievementKind, ProfileScreenDef } from '@u7-scl/ui';
-import { ScreenPresenter, TextBuilder } from 'dmg-ui/chat-ui';
+import { ScreenPresenter, TextBuilder, ViewRows } from 'dmg-ui/chat-ui';
 import { ContactLinks } from '../shared/contact-links';
 import { StudyOutcomeText } from '../shared/study-outcome-text';
 
@@ -19,8 +19,9 @@ const ACHIEVEMENT_WORDS: Readonly<Record<AchievementKind, string>> = {
  * Карточка профиля в беседе: имя с пометкой, ник, дата в школе, достижения,
  * потоки и отзывы; пустые строки скрыты. Строки одинаковы для владельца и
  * чужого: владельцу — только пометка «так видят другие», чужому — связь
- * (`ContactLinks`: подсказка без ника и кнопка-ссылка последней). Дата — по
- * зоне места беседы.
+ * (`ContactLinks`: подсказка без ника и кнопка-ссылка последней). Кнопки
+ * рядами: правки рядом, окна рядом, «Отзывы» отдельно. Дата — по зоне места
+ * беседы.
  *
  * @see ./profile.view.test.ts
  */
@@ -65,11 +66,14 @@ export const ProfileView = ScreenPresenter.of(ProfileScreenDef, {
         .text(` ${data.reviewsReceived}`);
     }
 
-    if (data.owner) return kit.message(text.build(), kit.options);
+    const options = ViewRows.of(kit.options)
+      .join('me', ['rename', 'settings'])
+      .join('windows', ['study', 'mentoring', 'authoring']).options;
+    if (data.owner) return kit.message(text.build(), options);
     if (!contact.hasNick) {
       text.paragraph();
       contact.appendHint(text);
     }
-    return kit.message(text.build(), kit.options, contact.links(kit));
+    return kit.message(text.build(), options, contact.links(kit));
   },
 });

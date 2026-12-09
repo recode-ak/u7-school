@@ -387,3 +387,450 @@ bun install
 - **C-DEBT-80** — разбор принят: правка до `visible: true` у `getUserMentoring` не нужна; «Причина» и критерий снятия в `roadmap/debt/code.md` дополнены.
 
 ## Отчёты
+### Red — dmg-test-designer (Sonnet)
+
+Статус: готово. Красный прогон подтверждён по каждому новому и изменённому файлу, тесты красные по существу. Эскалаций нет. Прод-код не писал, кроме каркаса генератора и переноса `StudyDuration`. `conductor/` не трогал, ничего не коммитил.
+
+Одно ограничение: прототип реализации в репозитории мне запретили, поэтому работу тестов на реальном коде я не прогонял. Допущения о фреймворке (`act` → `moved`, `availability`, `refusal.code`) взяты из зелёных тестов-образцов `school-reviews.scode.test.ts` и `profile.scode.test.ts`. Автору при Green стоит смотреть на падения как на возможную правку теста с сообщением мне.
+
+#### Что сделано
+
+**Каркас.**
+- Выполнены четыре команды `bun run gen screen profile view-profile {profile-study,profile-mentoring,profile-authoring,profile-reviews} --write` и `bun install` (без изменений).
+- Генератор сам подключил экраны в `profile.ui-module.ts`, `view-profile.story.ts` (`screens`), `platform/ui/src/index.ts`, `profile-codes.ts` (4 загрузчика), `profile-chat.views.ts` и создал 12 файлов-заглушек (`*.screen.ts`, `*.scode.ts`, `*.view.ts`).
+- Заглушки Def: `label` и `description` «TODO», `data: v.object({})`, нет `params`, `reads`, `actions`. Их заполняет автор.
+- Q-1 → А: `git mv` класса и его теста `frontend/mentoring/chat/src/view-student-history/study-duration{,.test}.ts` → `frontend/app/src/`. Добавлен экспорт `StudyDuration` в `frontend/app/src/index.ts`. Два импорта в `frontend/mentoring/chat/src/view-student-history/{history-step-text,week-summary-text}.ts` теперь из `@u7-scl/fe-app` (в брифе «три», на деле два потребителя). Тест `study-duration.test.ts` (6) зелёный на новом месте, `frontend/mentoring` и `frontend/app`: 290 pass, 0 fail.
+- Документы `docs/architecture/frontend.md:10` и `ui-module.md:61` не правил — это шаг автора по брифу.
+
+**Новые файлы.**
+
+| Файл | Тестов | Что проверяет |
+|---|---|---|
+| `frontend/profile/logic/src/view-profile/profile-study.scode.test.ts` | 12 | одно чтение `getUserStudy {userId}`; отказ экрана; строки по классам исхода (живой, пройден, ушёл без конца, поток не найден); `percent`, `studentId` и `streamId` не идут; итоги как у домена; поле без данных не отдаётся; предел 10 и `more` |
+| `…/profile-mentoring.scode.test.ts` | 18 | чтения по одному разу; `byStatus` в порядке набор → идёт → завершён → архив без нулевых; `since` и `until`; `people` и `outcomes`; строки и предел 5; `reviewsAsMentor` только по `student_mentor`; 0 или отказ → поля нет; отказ `getUserMentoring` → отказ экрана; пустая сводка |
+| `…/profile-authoring.scode.test.ts` | 8 | вызовы `{authorId}` и `{authorId, status:'published'}` без `limit`; названия, `total`, предел 10; отказ любого чтения |
+| `…/profile-reviews.scode.test.ts` | 28 | свои/чужие источники; `index` и номер за концом; повод, поток и имена только для показанного; собранная карточка; пусто; шапка и поток; отказы; `prev`/`next` (доступность и переходы с `userId` и без) |
+| `…/profile-review-card.test.ts` | 18 | `people`; шапка повода (есть/нет, старт раньше/позже/равно итогу, потока нет); роли по направлению; статусы автора и адресата; имя не найдено; текст и время |
+| `frontend/profile/chat/src/view-profile/profile-study.view.test.ts` | 10 | порядок фактов; даты по зоне; «с … до …» у завершённого; шаги и время; «… и ещё N»; строки без данных скрыты; пусто; без `%` |
+| `…/profile-mentoring.view.test.ts` | 12 | заголовок; разбивка по статусам; период; студенты и исходы; потоки; `more`; строки без данных скрыты; пусто; без `%` |
+| `…/profile-authoring.view.test.ts` | 5 | списки; только курсы; только модули; «… и ещё N»; пусто |
+| `…/profile-reviews.view.test.ts` | 10 | заголовки свои/чужие; «Отзывов: N · потоков: M» и без `M`; «· i/N»; карточка подтянулась; ряд `pages`; пусто свои/чужие |
+| `frontend/profile/chat/src/profile-view.test-kit.ts` | — | прогон вида без канала: `messageOf`, `linesOf`, `action` (моки `mock<ViewKit['…']>`) |
+
+**Изменённые файлы.**
+- `frontend/profile/logic/src/view-profile/profile.scode.test.ts`: теперь 36 тестов вместо 21 (20 оставлены, 1 удалён и заменён 16 новыми, см. TST-08).
+- `frontend/profile/chat/src/view-profile/profile.view.test.ts`: 8 вместо 7. Добавлен тест рядов; `render` принимает `options`.
+- `frontend/profile/logic/src/profile-world.test-kit.ts`: `ProfileWorld` расширен.
+  - Методы: `withStudy(rows, summary?)`, `withReviews(received, streams?)`, `withMentoring`, `withReviewsAbout`, `withMyReviews`, `withStream`, `withCourseTitles`, `withModuleTitles`. `withCourses(n)` и `withModules(n)` теперь отдают названия «Курс n» и «Модуль n».
+  - Ответы мира: `getUserMentoring`, `listReviewsAbout`, `listMyReviews`, `getReviewOccasions`, `getStream`, `getUsersByIds`.
+  - Экспорты: `reviewOf`, `mentoringRow`, `streamIdOf`, `campaignIdOf`, `AUTHOR`, `MENTOR`, `SETTLED_AT`, `STREAM_START`, `WORLD_NAMES`.
+- `runners/u7-bot/src/ui/open-school-bot.preview.test.ts`: +13 кейсов (study `full`, `minimal`, `empty`; mentoring `full`, `oneStream`, `noReviews`; authoring `both`, `coursesOnly`, `empty`; reviews `ownSingle`, `otherMiddle`, `ownEmpty`, `otherEmpty`).
+- `runners/u7-bot/tests/e2e/profile.e2e.test.ts`: +1 сценарий в новом `describe`. Marina (telegram 1007, одна запись в «JS Core — Поток 2», один полученный отзыв от Андрея): профиль → «🎓 Учёба» (поток виден) → «Назад» (карточка) → «📥 Отзывы мне» (виден текст «Работать в паре было легко») → «Назад» (карточка).
+
+#### Красный прогон
+
+| Файл | pass / fail | Причина падения |
+|---|---|---|
+| `profile.scode.test.ts` | 23 / 13 | нет действий `study`, `mentoring`, `authoring`, `myReviews`, `reviews`. Проходят 20 старых и 3 «отрицательных» (нет кнопок при нет достижений и при неизвестном числе отзывов). Вхолостую проходят, на зелёном осмысленны |
+| `profile-study.scode.test.ts` | 0 / 12 | заглушка `load` бросает TODO |
+| `profile-mentoring.scode.test.ts` | 0 / 18 | то же |
+| `profile-authoring.scode.test.ts` | 0 / 8 | то же |
+| `profile-reviews.scode.test.ts` | 0 / 28 | то же |
+| `profile-review-card.test.ts` | 0 / 1 error | `Cannot find module './profile-review-card'` |
+| `profile.view.test.ts` | 7 / 1 | тест рядов: у вида нет `ViewRows`, `row` не стоит |
+| `profile-study.view.test.ts` | 2 / 8 | заглушка показывает `label` «TODO». 2 вхолостую: «нет шагов и времени», «только since» |
+| `profile-mentoring.view.test.ts` | 3 / 9 | то же. 3 вхолостую (строки без данных) |
+| `profile-authoring.view.test.ts` | 0 / 5 | то же |
+| `profile-reviews.view.test.ts` | 1 / 9 | то же. 1 вхолостую («отзыв один — `· i/N` нет») |
+| `open-school-bot.preview.test.ts` | 453 / 13 | у новых экранов нет примеров |
+| `profile.e2e.test.ts` | 2 / 1 | в карточке нет кнопок «🎓 Учёба» и «📥 Отзывы мне» (падение в `expect(labels)`) |
+| `study-duration.test.ts` (перенос) | 6 / 0 | зелёный |
+
+- `scripts/`: 374 pass, 1 fail — `arch:check` (заглушки Def, UI-13). Ожидаемо до Green.
+- `biome check` по моим файлам чист. В `platform/ui/src` два предупреждения `noUnusedImports` в `peer-review/shared/review-card.ts` и `questionnaire/shared/questionnaire-data.ts` — не мои.
+- `tsc --noEmit` в `frontend/profile/{logic,chat}`: только ошибки от заглушек Def (`Property … does not exist on type '{}'`, `'string' not assignable to 'undefined'` в `at({userId})`, `TS2344` в `DataOf`) и «нет модуля `./profile-review-card`». В `runners/u7-bot`, `frontend/app`, `frontend/mentoring/chat` — чисто.
+- Литералы данных во view-тестах объявлены с аннотацией `: Data`, в `test.each` стоит `as const`. После заполнения Def TS2769 быть не должно.
+- Снимки `.snap` не тронуты. Новые 13 снимков создаст `bun test` у автора. Шесть снимков карточки Ф8 (`profile own|ownTemporary|other|otherNoNick|newcomer|manyStreams`) сейчас зелёные: они станут красными после Green (кнопки), автор обновляет их `bun test -u` и проверяет, что в них добавились только кнопки.
+
+#### API, который зафиксировали тесты (автору следовать)
+
+**Общее.**
+- Имена экранов: `profileStudy`, `profileMentoring`, `profileAuthoring`, `profileReviews`. Экспорты `Profile{Study,Mentoring,Authoring,Reviews}ScreenDef` из `@u7-scl/ui`.
+- Окна: `params { userId }` обязателен. `profileReviews`: `params { userId?, page }`.
+- Окна и «Отзывы» — экраны сторис `viewProfile`.
+
+**Карточка (`ProfileScreenDef`).**
+- Действия: `study`, `mentoring`, `authoring`, `myReviews`, `reviews`. Порядок — после `rename` и `settings`, как в Р-4.
+- Видимость:
+  - окна — по `data.achievements` одинаково для владельца и чужого;
+  - `myReviews` — владелец при `reviewsReceived !== undefined` (в том числе 0);
+  - `reviews` — чужой при том же условии;
+  - число неизвестно (`getUserReviewStats` отказал) → обеих кнопок нет.
+- Переходы:
+  - окна → `at({ userId: person.uuid })`;
+  - `myReviews` → `at({ page: 0 })`, без `userId`;
+  - `reviews` → `at({ userId, page: 0 })`.
+- Данные карточки не менялись.
+
+**Данные окон (имена полей зафиксированы).**
+- Учёба: `rows[{ title?, status, cause?, enrolledAt, endedAt?, steps?: { completed, total }, studyMs? }]`, `more`, `since?`, `lastStudyAt?`, `studyDays?`, `rhythm?: { periodWeeks, activeWeeks, longestStreak }`.
+  - Итоги берутся из `summary` ответа `getUserStudy`.
+  - `endedAt` не берётся у `abandoned`. Из `steps` убран `percent`. Нет `studentId` и `streamId`.
+  - Без участий данные равны ровно `{ rows: [], more: 0 }`.
+- Менторство: `total`, `byStatus[{ status, count }]`, `since?` (минимальный `startDate`), `until?`, `people?`, `outcomes[]`, `streams: { rows, more }`, `reviewsAsMentor?`.
+  - Строка: `{ title, status, startDate, completedAt?, students, outcomes }`, без `streamId`.
+  - `until` — максимум `completedAt`, только если все потоки завершены.
+  - Без потоков данные равны ровно `{ total: 0, byStatus: [], outcomes: [], streams: { rows: [], more: 0 } }`.
+- Авторство: `{ courses: { titles, total }, modules: { titles, total } }`, titles ≤ 10.
+  - Вызовы `listCourses {authorId}` и `listModules {authorId, status:'published'}` без `limit`.
+  - Пустой список = `{ titles: [], total: 0 }`.
+- Отзывы: `{ owner, review?, index, total, streams? }`.
+  - `review` — `ReviewCard`. `streams` — из `getUserReviewStats.streams`, поле отсутствует при его отказе.
+  - Пусто: `review` нет, `index: 0`, `total: 0`, чтений повода, имён и потока нет.
+  - Чтение повода — `getReviewOccasions {campaignIds:[campaignId]}`, потока — `getStream {streamId: scopeId}`, имён — один `getUsersByIds` по людям показанного отзыва.
+  - Порядок: повод читается до имён (мент повода идёт в список имён).
+  - Отзывы идут в порядке домена (код не пересортировывает).
+  - Свои — `listMyReviews` с `{}`, чужие — `listReviewsAbout {userId}`.
+  - «Свой» = `(params.userId ?? subject.uuid) === subject.uuid`.
+  - `prev`/`next` ведут на `at({ page: index ± 1 })` и добавляют `userId` только для чужих.
+
+**`ProfileReviewCard`** (`frontend/profile/logic/src/view-profile/profile-review-card.ts`, типы — `.types.ts`).
+- `ProfileReviewCard.of({ recipientId: string, review: ReviewSnapshot }, occasion?: ReviewOccasions['occasions'][number])`.
+- `.people: string[]` — автор, адресат, ментор повода, без повторов.
+- `.build(names: ReadonlyMap<string, string>, stream?: { title: string; startDate: number }): ReviewCard`.
+- Правила:
+  - шапка: `context`, `stream?`, `mentor?`, `studiedFrom?` (если `stream.startDate <= openedAt`, включительно), `settledAt = openedAt`;
+  - роли из направления: `student_mentor` → автор студент, адресат ментор; `mentor_student` → автор ментор, адресат студент; `student_student` → оба студенты;
+  - статус автора-студента — `review.authorOutcome`;
+  - статус адресата-студента — `occasion.subjectOutcome`, только если `recipientId === occasion.subjectId`;
+  - иначе статуса нет; имя не найдено → ключа `name` нет.
+
+**Тексты видов (зафиксированы строки).**
+- Учёба:
+  - заголовок `🎓 Учёба`;
+  - `📚 Потоки:`, затем строка `• «название» — ${StudyOutcomeText.of(row)}`; без названия — `• поток не найден — …`;
+  - у потока в тексте есть `с дд.мм.гггг`, у завершённого `с … до …`, `шагов: k из n`, `время на шагах: ${StudyDuration.of(ms)}`;
+  - `… и ещё N`;
+  - после потоков `📅 В учёбе с: дата`, `🕐 Последнее занятие: …дата…`, `📆 Дней занятий: N`, `🗓 Недель с занятиями: a из p · самая долгая серия: s`;
+  - без участий ровно две строки: заголовок и `Участий в потоках пока нет.`.
+- Менторство:
+  - заголовок `🧑‍🏫 Менторство`;
+  - `Вёл потоков: N`;
+  - статусы `${StreamStatusMarks.label(status)} — N`;
+  - период `📅 Период: с … до …` (без `до`, если нет `until`);
+  - `Студентов всего: N`;
+  - исходы `${StudyOutcomeText.of(bucket)} — N`;
+  - потоки: `«название»` и `студентов: N`;
+  - `… и ещё N`;
+  - `Отзывов как ментору: N`;
+  - без потоков две строки: заголовок и `Потоков пока нет.`.
+- Авторство:
+  - заголовок `✍️ Авторство`;
+  - `📚 Курсов: N`, `• «название»`, `🧩 Модулей: N`;
+  - `… и ещё N` после списка своего раздела;
+  - пустой раздел скрыт;
+  - оба пусты — две строки: заголовок и `Опубликованных курсов и модулей пока нет.`.
+- Отзывы:
+  - заголовок `📥 Отзывы мне` (свои) или `📥 Отзывы` (чужие);
+  - при N > 1 к заголовку добавляется ` · i/N`;
+  - строка `Отзывов: N · потоков: M` (без потоков — `Отзывов: N`);
+  - карточка через `ReviewCardText`;
+  - `prev` и `next` в одном ряду;
+  - пусто свои — `📭 Тебе пока не написали ни одного отзыва.`, чужие — `📭 Отзывов об этом человеке пока нет.`, строки `Отзывов:` нет.
+- Во всех окнах нет `%`.
+
+**`ProfileView`.** Ряды: `rename` и `settings` — общий ключ `row`; `study`, `mentoring`, `authoring` — другой общий; `myReviews` и `reviews` без `row`.
+
+**Предел строк** в тестах — литералы: 10 (окно «Учёба»), 5 (потоки «Менторства»), 10 (названия «Авторства»).
+
+#### Судьба тестов (TST-08)
+
+| Файл → тест | Решение | Что защищал → где покрыто |
+|---|---|---|
+| `profile.scode.test.ts` → «владельцу — «Имя» и «Настройки»; чужому — ни одного действия» | удалён, заменён | защищал состав действий; чужой теперь видит кнопки. Покрыто таблицами: набор кнопок владельца и чужого, окна по достижениям, «Отзывы» по числу, число неизвестно, переходы |
+| `profile.scode.test.ts` → остальные 20 | оставлены без правок | чья карточка, строки одинаковы, данные, приватность, цена чтений (6 чтений, `getUserStudy` один раз, `getUserMentoring` не зовётся), отказы, форма имени, переход в настройки |
+| `profile.view.test.ts` → 7 прежних | оставлены | строки владельца и чужого, скрытие пустых, «Отзывов: 0», связь |
+| `profile.view.test.ts` → добавлен 1 | новый | ряды кнопок |
+| `profile-achievements`, `time-zone-choices`, `profile-settings.scode`, `contact-links`, `study-outcome-text`, `person-label` | без изменений | кирпичи Ф8 |
+| `open-school-bot.preview.test.ts` → прежние кейсы | оставлены | снимки карточки обновит автор (`-u`) |
+| `study-duration.test.ts` | перенесён `git mv`, без правок | формат времени; теперь в `fe-app` |
+| `open-school-bot-home.test.ts`, `stale-buttons.e2e.test.ts` | без правок | меню не менялось |
+| вне брифа | не писал | тесты `picklist`, свойств Def, `error.kind`, `ViewRows` как механизма (тест порядка кнопок после `join` удалил на этапе черновика), строк `ReviewCardText`/`StudyOutcomeText`/`PersonLabel`, состава модуля и сторис |
+
+- Сценарии, которые должны пережить Green: «цена чтений карточки» (6 чтений, один `getUserStudy`), строки карточки Ф8 без изменений, владелец видит `rename`/`settings`, чужой не видит.
+- Расхождений с эталоном поведения по существующим зелёным тестам нет.
+
+#### Прочее
+
+- Сомнение: `ProfileReviewCard.people` и ввод `getUsersByIds` проверяются на двух уровнях. Карточка владеет списком людей, экран — тем, что читается только для показанного отзыва. Это проводка, а не дубль логики.
+- ARC-14: `fe-profile-chat` читает в тестах `@u7-scl/fe-app` (уже в `package.json`). `fe-peer-review-chat` в тестах не импортируется, зависимость добавит автор по брифу.
+- Расхождение брифа с кодом: потребителей `StudyDuration` в `mentoring/chat` два, а не три.
+- Дубль вне границ: `ProfileReviewCard` — третья копия сборки `ReviewCard` (`school-reviews.scode.ts`, `peer-review/logic/src/read-scope-reviews/review-cards.ts`). Кандидат в долг по Q-2.
+- Основные файлы тестов:
+  - `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/logic/src/profile-world.test-kit.ts`
+  - `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/logic/src/view-profile/profile.scode.test.ts`
+  - `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/logic/src/view-profile/profile-reviews.scode.test.ts`
+  - `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/logic/src/view-profile/profile-review-card.test.ts`
+  - `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/chat/src/profile-view.test-kit.ts`
+  - `/home/nur/dev/kalki/u7-school-my-profile/runners/u7-bot/tests/e2e/profile.e2e.test.ts`
+
+### Green — dmg-ui-author (Sonnet)
+
+**Статус: почти готово, одна эскалация по red-тесту.** Все тесты зелёные, кроме двух в `profile-review-card.test.ts` (причина ниже). Из-за них `bun run check` и `agent-gate` красные на шаге `bun test`. Остальные шаги `check` зелёные.
+
+#### Эскалации
+
+**Два теста в `frontend/profile/logic/src/view-profile/profile-review-card.test.ts` не могут стать зелёными.**
+- Падают:
+  - «карточка отзыва — шапка повода > повода нет — шапки нет» (`:84`);
+  - «карточка отзыва — люди для чтения имён > повода нет — автор и адресат» (`:64`).
+- Причина: помощник теста `cardOf` объявлен как `(recipientId, review = reviewOf(1), occasion: Occasion | undefined = occasionOf())`. Вызов `cardOf(OWNER, reviewOf(1), undefined)` подставляет значение по умолчанию, и повод всё равно есть.
+- Результат: в карточке есть `occasion`, а в `people` лишний `MENTOR`. Код `ProfileReviewCard.of(input, undefined)` при настоящем `undefined` отдаёт то, что ждут тесты. Это проверено по коду; отдельно прогнать «без повода» не удалось.
+- Предложение для test-designer: убрать значение по умолчанию у `occasion`. Например, сделать второй параметр объектом `{ review?, occasion? }` и проверять `'occasion' in options`. Либо добавить отдельный помощник `cardWithoutOccasion`.
+- Правок в тесте я не делал.
+
+#### Сделано
+
+**Описание (`platform/ui/src`)**
+- Заполнил Def четырёх экранов: `profile/view-profile/profile-{study,mentoring,authoring,reviews}.screen.ts`. В каждом: `label`, `description`, `hint`, `params`, `reads`, `data`, примеры.
+- Примеры: 3+3+3+4, их имена совпадают с кейсами снимков. У `profileReviews` есть действия `prev` и `next`. У каждого — `to: [ProfileReviewsScreenDef]`, как у `stream-students`. Заглушки `exits` убрал.
+- Новые `profile/shared/study-window-data.ts`, `mentoring-data.ts`, `authoring-data.ts`: константы (10 / 5 / 10) и Vo окон.
+- `profile.screen.ts`: пять действий (`study`, `mentoring`, `authoring`, `myReviews`, `reviews`) и описание экрана. `data` и примеры не менял.
+- `view-profile.story.ts`: поправил `description`. Экраны сторис уже подключил генератор.
+- `index.ts`: экспортировал только то, что используют коды (три константы и `MENTORING_STATUSES`).
+- Домен: `visible: true` у `getUserMentoring`, `listReviewsAbout`, `listMyReviews`. В JSDoc `list-my-reviews.uc.ts` убрал фразу «Ждёт модуль… не используется».
+
+**Код (`frontend/profile/logic/src/view-profile`)**
+- Новые:
+  - `profile-study.scode.ts`, `profile-mentoring.scode.ts`, `profile-authoring.scode.ts`, `profile-reviews.scode.ts`;
+  - `profile-review-card.ts` и `.types.ts`;
+  - `profile-windows.ts` и `.types.ts`.
+- `profile.scode.ts`: `actions` пяти новых кнопок, `availability` через `ProfileWindows.availability()`, «Отзывы мне» и «Отзывы» по `owner` и `reviewsReceived !== undefined`. `load` не менял.
+- `profile-codes.ts` подключил генератор.
+
+**Канал (`frontend/profile/chat`)**
+- Четыре вида: `profile-{study,mentoring,authoring,reviews}.view.ts`.
+- `profile.view.ts`: `ViewRows` с рядами `me` (`rename`, `settings`) и `windows` (`study`, `mentoring`, `authoring`); «Отзывы» отдельно.
+- `package.json`: добавил `@u7-scl/fe-peer-review-chat: workspace:*`, выполнил `bun install` (изменился `bun.lock`). Импорт только `…/public`.
+
+**Оболочка и документы**
+- Снимки: `bun test -u` только для `open-school-bot.preview.test.ts`. Добавлено 13 новых. Старые 5 из 6 карточек изменились, и только добавлением строки кнопок. Сверил парсером старого и нового `.snap`:
+  - `own`: `🎓 Учёба`, `🧑‍🏫 Менторство`, `📥 Отзывы мне`;
+  - `ownTemporary`: `📥 Отзывы мне`;
+  - `other`: `🎓 Учёба`, `🧑‍🏫 Менторство`, `📥 Отзывы`;
+  - `otherNoNick`: `🎓 Учёба`, `✍️ Авторство`, `📥 Отзывы`;
+  - `manyStreams`: `🎓 Учёба`, `🧑‍🏫 Менторство`, `✍️ Авторство`, `📥 Отзывы`.
+- `newcomer` не изменился: у него нет достижений и числа отзывов, кнопок нет. В брифе ждали шесть, фактически пять. Порядок ключей в `.snap` сделал сам `bun`, поэтому diff шумный.
+- `docs/architecture/frontend.md` и `ui-module.md`: добавил `StudyDuration` в список общих классов `fe-app`.
+- `docs/state` пересобрал (`bun run graph && bunx dmg-core docs gen`): 4 новые страницы экранов и 14 обновлённых.
+
+#### Отклонения и решения вне брифа
+
+1. **Прочие правки по брифу.**
+   - `until` в «Менторстве»: условие «у каждого потока есть `completedAt`», значение — максимум. По статусу не проверял: архивный поток без завершения конец периода не закрывает.
+   - «Последнее занятие» показываю датой без времени (`formatDate`).
+   - Детали потока (даты, шаги, время, студенты, корзины исходов) идут строкой ниже заголовка с отступом из двух пробелов.
+2. **Типы строк окон.** `StudyWindowRowVo` и `MentoringRowVo` наружу не экспортируются, коды берут тип из `DataOf<Screen>`.
+3. **Приведение типа в `ProfileWindows.availability()`.** Одно `as Record<WindowAction, WindowAvailability>`. Ключи берутся из `Record<AchievementKind, WindowAction>`, пропуска нет. Новый вид без окна ловит `tsc`.
+4. **`getUserReviewStats` в «Отзывах».** Читается всегда, в том числе при пустом списке, и параллельно со списком.
+5. **Слова в комментариях.** Убрал «процент», «процентов» из комментариев `platform/ui/src/profile` и `frontend/profile/chat/src`, чтобы греп критерия 2 был пуст.
+6. **Нет `docs/state` в git-статусе как ожидалось.** `.dmg/graph.json` не отслеживается, поэтому разбивку рёбер по типам «до» взять неоткуда (числа ниже).
+
+#### Проверки
+
+| Проверка | Результат |
+|---|---|
+| `bun run arch:check` | 0 нарушений |
+| `bun run graph` | **677 узлов, 1181 ребро** (до: 666 / 1159; ожидание брифа ≈677 / ≈1179) |
+| `bunx dmg-core docs gen` | расхождений нет (284 файла) |
+| `dmg:check`, `docs:check`, `docs:links`, `gen:e2e` | зелёные |
+| `bun run tslint` | чисто |
+| `bun run lint` | 4 предупреждения `noUnusedImports` в чужих файлах (`send-likert-invite`, `list-users`, `peer-review/shared/review-card`, `questionnaire-data`); мои файлы чисты |
+| `bun run check` и `agent-gate` | красные только на `bun test`: 7566 pass, 2 fail (оба в `profile-review-card.test.ts`) |
+| `bun test` для `frontend/profile/chat` | 62 pass, 0 fail |
+| `bun test` для `frontend/profile/logic` | 137 pass, 2 fail |
+| Тесты окружения (preview) | 466 pass |
+
+- **Расхождение графа с брифом.** Узлы совпали (+11: 4 экрана и 7 действий). Рёбер на 2 больше: 22 новых против ожидаемых ≈20. Разница — `prev` и `next` ведут на тот же экран `profileReviews`, у каждого своё ребро `leadsTo`. Я прикинул разбивку по счёту (11 `reads` + 5 `leadsTo` карточки + 2 самоперехода + 4 `includes`), но по типам рёбер её не проверял.
+- Греп-критерии 2, 4, 7, 8, 9 пусты. `getUserMentoring` не упоминается ни в `profile.scode.ts`, ни в `profile.screen.ts`.
+
+#### Правки red-тестов
+
+Нет. Тесты, их тестовые данные и мир не менялись. Менялся только `.snap`, и только через `bun test -u`.
+
+#### Сомнения
+
+- `profile-review-card.test.ts` → значение по умолчанию у `occasion` (см. эскалацию) → переписать помощник → два теста станут проверять то, что задумывалось, и без него «повода нет» не проверяется вообще.
+- `ProfileReviewCard` — третья сборка `ReviewCard` (`school-reviews.scode.ts` и `peer-review/logic/.../review-cards.ts`) → кандидат в долг по решению Q-2.
+- В `list-my-reviews.uc.ts` остался `@see roadmap/my-profile.md`; существует ли файл, не проверял.
+
+#### Файлы
+- Описание: `/home/nur/dev/kalki/u7-school-my-profile/platform/ui/src/profile/` (`view-profile/*.screen.ts`, `shared/{study-window,mentoring,authoring}-data.ts`), `/home/nur/dev/kalki/u7-school-my-profile/platform/ui/src/index.ts`.
+- Код: `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/logic/src/view-profile/`.
+- Канал: `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/chat/src/view-profile/`, `/home/nur/dev/kalki/u7-school-my-profile/frontend/profile/chat/package.json`.
+- Оболочка и снимки: `/home/nur/dev/kalki/u7-school-my-profile/runners/u7-bot/src/ui/__snapshots__/open-school-bot.preview.test.ts.snap`.
+- Домен: `/home/nur/dev/kalki/u7-school-my-profile/platform/domain/src/stream/stream/uc/get-user-mentoring.uc.ts`, `/home/nur/dev/kalki/u7-school-my-profile/platform/domain/src/peer-review/review/uc/list-reviews-about.uc.ts`, `/home/nur/dev/kalki/u7-school-my-profile/platform/domain/src/peer-review/review/uc/list-my-reviews.uc.ts`.
+- Документы: `/home/nur/dev/kalki/u7-school-my-profile/docs/architecture/frontend.md`, `/home/nur/dev/kalki/u7-school-my-profile/docs/architecture/ui-module.md`.
+
+### Эскалация Green → Red (dmg-test-designer)
+
+`profile-review-card.test.ts`: помощник `cardOf` с `occasion = occasionOf()` по умолчанию проглатывал явный `undefined` — два теста «повода нет» не проверяли отсутствие повода. Тестировщик добавил `cardWithoutOccasion`, прод-код не менялся; `frontend/profile/logic` — 139 pass. Гейт orchestrator: полный `check` зелёный.
+
+### Ревью — dmg-reviewer (Opus, high)
+
+Статус: готово
+
+Код среза profile/achievements (Ф9) по поведению, границам, приватности, UI-30/UI-32, DOM-18 и ARC-04 замечаний не вызывает. Греп-критерии брифа пусты, граф сходится по рёбрам, снимки карточки изменились только строкой кнопок.
+
+Перед коммитом есть одна существенная проблема — TST-08. Тесты видов четырёх новых экранов почти целиком повторяют тексты снимков примеров. Это и есть основной перебор числа тестов: новых около 151 при оценке брифа около 100. Перечень сценариев видов задал сам бриф (таблица «Сценарии тестов и владельцы»), но с оценкой 4+4+3+3, а Red расширил её до 10/12/5/10 повторами снимков. Остальное — мелочи и вопросы.
+
+Severity: blocker/major → error, minor → warn, question → info. Blocker нет.
+
+Корень worktree: `/home/nur/dev/kalki/u7-school-my-profile`; пути ниже — от него.
+
+#### Замечания
+
+| ID | severity | файл:строка | суть | что сделать |
+|---|---|---|---|---|
+| TST-08 (dmg-ui `story-screen-notification-run.md` § 9: «точечная проверка рядом — только то, чего снимок текста не различает, а не повтор текста снимка») | error | frontend/profile/chat/src/view-profile/profile-study.view.test.ts:54-136 | Все 10 тестов повторяют снимки `profileStudy full/minimal/empty` (`open-school-bot.preview.test.ts.snap`): порядок фактов, «Последнее занятие», «с … до …», шаги и время, «… и ещё N», «поток не найден», скрытые строки, пустое состояние. Тест «нет `%`» холостой: в данных нет поля процента, это держат греп критерия 2 и тест кода `profile-study.scode.test.ts:65`. Чего снимок не различает, тут нет: все даты в зоне не пересекают сутки. | Удалить, по строке «что защищал → снимок `profileStudy <пример>`». Если нужен тест зоны (D-90) — один, с моментом, который в UTC и Asia/Oral попадает на разные даты. |
+| TST-08 | error | frontend/profile/chat/src/view-profile/profile-mentoring.view.test.ts:67-139, 148-151 | 11 из 12 тестов повторяют снимки `profileMentoring full/oneStream/noReviews`: заголовок, статусы, период с «до» и без, студенты и исходы, потоки, «ещё N», отзывы и их отсутствие, отсутствие `people` (в `noReviews`). Тест «нет `%`» холостой. Не покрыто снимком только «Потоков пока нет.» (:142-146): у Def нет примера с `total: 0`. | Удалить 11 тестов со строками «→ снимок». «Потоков пока нет» оставить или заменить примером `empty` в `profile-mentoring.screen.ts` (тогда удалить и его). |
+| TST-08 | error | frontend/profile/chat/src/view-profile/profile-authoring.view.test.ts:20-89 | Все 5 тестов повторяют снимки `profileAuthoring both/coursesOnly/empty`. «Только модули» — та же ветка `section`, что и «только курсы». | Удалить со строками «→ снимок»; «только модули» — «та же ветка, что `coursesOnly`». |
+| TST-08 | error | frontend/profile/chat/src/view-profile/profile-reviews.view.test.ts:39-49, 57-74, 87-104 | 8 из 10 тестов повторяют снимки `profileReviews ownSingle/otherMiddle/ownEmpty/otherEmpty`: заголовки, «Отзывов: N · потоков: M», «· 2/3», «/ нет» при одном отзыве, проводка карточки, пустые состояния. Снимок не различает только два места: «без потоков» (:51) и ряд `pages` (:76). Снимок печатает кнопки одной строкой независимо от `row`. | Оставить два теста, остальные удалить со строками «→ снимок». |
+| TST-08 | warn | profile-study.scode.test.ts:172-185; profile-mentoring.scode.test.ts:213-224; profile-authoring.scode.test.ts:88-104 | Предел строк проверяется тремя значениями, из которых два — один класс («больше предела»): SHOWN+1 и SHOWN+4/+3/+5. Бриф: «граничные случаи — классами входа, а не значениями». | Оставить по два случая: «ровно предел» и «больше предела». |
+| TST-08 | warn | frontend/profile/logic/src/view-profile/profile.scode.test.ts:126-145 | Таблица кнопок «Отзывы» проверяет 0 и 5 для владельца и для чужого. 5 — тот же класс «число известно», ноль — его граница из Р-4. | Убрать случаи с 5 (2 прогона). |
+| TST-08 | warn | profile-mentoring.scode.test.ts:84-111 | Тест «статусы… нулевые не отдаются» (:84) нулевых статусов не содержит, все четыре есть. Отсев нулей проверяет только соседний тест (:103). | Слить в один тест: порядок и пропуск нуля на одном наборе. |
+| TST-08 | warn | profile-review-card.test.ts:217-224; profile-reviews.scode.test.ts:117-155 | Перенос `text`/`writtenAt` проверен дважды: в тесте карточки и в `toStrictEqual` проводки экрана (:135). Список `userIds` для `getUsersByIds` (:129-132) повторяет `ProfileReviewCard.people` (card test :56-72). | Удалить «текст и время» из теста карточки (покрыто проводкой экрана). В тесте экрана для имён проверять только факт одного вызова, а состав — у владельца `people`. |
+| TST-08 | warn | profile-authoring.scode.test.ts:81-86 | «Только курсы — у модулей пусто» — та же `listOf`, что и в тесте названий, отдельного класса нет. | Удалить: покрыто тестом «названия курсов и модулей» (:68). |
+| TST-04 | warn | profile-study.scode.test.ts:123-130 | Имя теста обещает «шагов и времени нет», но у `studyRow` их нет и на входе. Проверяется только отсутствие названия. | Переименовать в «поток не найден — названия нет» или дать на вход шаги, если домен так отдаёт. |
+| — (дубль помощника, TST-08) | warn | frontend/profile/chat/src/view-profile/profile.view.test.ts:53-70 | Свой `render` повторяет новый `messageOf` из `profile-view.test-kit.ts`. Второй прогон вида в одном модуле. | Перевести `profile.view.test.ts` на `messageOf`/`action` из test-kit. |
+| — (общий код, D-OS-8) | warn | frontend/profile/logic/src/view-profile/profile-reviews.scode.ts:58-59, 82 | Прижим номера к последнему и края листания написаны заново, хотя в `fe-app` есть `PageWindow` (`of`/`hasPrev`/`hasNext`, «номер за концом — последняя»; используют review-hub, student-history, enrollment-requests). Бриф дал образцом `school-reviews.scode.ts`, у которого та же копия. | Взять `PageWindow.of(reviews, page, 1)` и его края; поведение и тесты не меняются. Решает оркестратор: дёшево, но бриф выбрал другой образец. |
+| CODE-04 | warn | platform/ui/src/profile/view-profile/profile-reviews.screen.ts:38-44 (и в меньшей мере profile-study.screen.ts:23-28) | JSDoc Def почти дословно пересказывает `description` (свои/чужие, `listMyReviews`/`listReviewsAbout`, номер за концом). Повтор замечания Ф8 (`profile.screen.ts`). | Сжать до 1–2 строк о том, чего нет в `description`. |
+| чеклист `frontend-tasks-status.md` § 5 («у экрана и действий — `hint`») | warn | platform/ui/src/profile/view-profile/profile-reviews.screen.ts:94-103 | У `prev`/`next` нет `hint`, хотя у образца `scope-reviews.screen.ts:94,99` он есть. | Добавить `hint` обоим действиям. |
+| — (типы в `*.types.ts`) | warn | profile-reviews.scode.ts:24 | Тип `Params` объявлен в файле кода. Бриф: «Типы — в `*.types.ts`». | Вынести в `profile-reviews.types.ts` или брать тип параметров из `ProfileReviewsScreenDef`. |
+| — | info | frontend/profile/chat/src/view-profile/profile-reviews.view.ts:25 | Заголовок «📥 Отзывы мне» — литерал, повтор `ProfileScreenDef.actions.myReviews.label`. В Ф8 заголовок «Настройки» брали из Def, одно место. | По желанию — брать из Def. |
+| — | info | frontend/profile/logic/src/view-profile/profile-windows.types.ts:5 | `WindowAction` — литералы, не привязанные к ключам действий `ProfileScreenDef`. Через spread в `availability` лишний ключ `tsc` не ловит. Переименование действия всё же поймает литерал `actions` в `profile.scode.ts`. | Можно вывести тип из ключей действий Def; не блокирует. |
+| — | info | profile-review-card.test.ts:107-113 | «Старт ровно в момент итога» — граничное значение, а не класс. Оставить можно: фиксирует «включительно» из Р-10. | — |
+| — | info | runners/u7-bot/tests/e2e/profile.e2e.test.ts:1041-1078 (по diff) | Бриф писал, что e2e «проверяет `visible` трёх UC». Сценарий проходит только `listMyReviews`; `getUserMentoring` и `listReviewsAbout` держит `arch:check` (UI-11/UI-12). | Поправить формулировку в брифе или сводке; тест не трогать. |
+
+Итог TST-08. Новых прогонов: логика 99 (8+18+18+28+15+12), канал 38 (5+12+10+10+1), снимков 13, e2e 1 — всего 151. Тестов фреймворка, `picklist`, свойств Def и строк `ReviewCardText`/`StudyOutcomeText` нет. Payload чужого уровня не проверяется; холостые проверки — только «нет `%`» в двух видах. Если снять повторы снимков (около 34) и лишние значения (около 8), останется около 109, это близко к оценке брифа. Удаление в Red — одно, тест «владельцу — «Имя» и «Настройки»; чужому — ни одного действия». Сверено: состав кнопок владельца покрыт `profile.scode.test.ts:70-86` (точный набор `['myReviews','rename','settings']` и `['reviews']`), «чужой без действий» — отменённое поведение. Строка таблицы верна. Эскалация Green→Red (`cardWithoutOccasion`) проверена: оба теста «повода нет» теперь передают настоящий `undefined`.
+
+#### Отклонения автора от брифа
+
+Все принимаю.
+
+1. **`until` по `completedAt`, а не по статусу.** Принимаю: так точнее. Архивный поток без завершения не закрывает период, а снимок `full` (архивный поток) правильно даёт «с …» без «до».
+   - **«Последнее занятие» — датой.** Принимаю: Р-6 точности не задавал, дата по зоне места (D-90).
+   - **Детали потока — строкой ниже с отступом.** Принимаю: по снимкам читается лучше.
+2. **`StudyWindowRowVo`/`MentoringRowVo` не экспортируются.** Принимаю: коды берут тип через `DataOf<Screen>`, наружу экспортированы только константы и `MENTORING_STATUSES`. Полноту статусов держит `tsc` через `rowOf` (`status: row.status` в picklist Vo).
+3. **Приведение `as` в `ProfileWindows.availability()`.** Принимаю: комментарий объясняет причину (CODE-04), полноту ключей даёт `Record<AchievementKind, WindowAction>`. Привязка к Def — info выше.
+4. **`getUserReviewStats` читается всегда и параллельно списку.** Принимаю. Буква таблицы сценариев брифа («пусто — остальных чтений нет») расходится, но тест закрепляет только отсутствие повода, имён и потока, а лишнее чтение счётчика дешевле второго последовательного шага. Мелочь: в пустом состоянии `streams` попадает в данные, но вид его не показывает. Это безвредно.
+5. **Убраны слова «процент» из комментариев.** Принимаю: смысл сохранён («доли пройденного нет»), греп критерия 2 пуст.
+6. **Числа графа без разбивки «до».** Разбивку «после» сверил сам (см. ниже). Расхождение с брифом (1181 против ≈1179) объясняется двумя самопереходами `prev`/`next` → `profileReviews`: бриф их не учёл.
+
+Перенос `StudyDuration` (Q-1 → А). `git mv` — similarity 100%, класс и тест без правок. Экспорт — `frontend/app/src/index.ts:13`. Потребителей в `frontend/mentoring/chat` два (`history-step-text.ts`, `week-summary-text.ts`), а не три, как в брифе, — Red это отметил. Импорты — из `@u7-scl/fe-app`, старых `./study-duration` не осталось. `docs/architecture/frontend.md:10` и `ui-module.md:61` дополнены. Замечаний нет.
+
+#### Сверка по брифу
+
+- **Граф (рёбра среза).** `.dmg/graph.json` (свежий, 23:52) — 677 узлов и 1181 ребро. Новых узлов 11: 4 экрана и 7 действий (`profile/{study,mentoring,authoring,myReviews,reviews}`, `profileReviews/{prev,next}`). Новых рёбер 22:
+  - `includes` — 4: `viewProfile` → четыре экрана, общая сторис (UI-03, Р-1);
+  - `leadsTo` — 7: окна → свои экраны, `myReviews`/`reviews` → `profileReviews`, `prev`/`next` → `profileReviews`;
+  - `reads` — 11: `profileStudy` → `getUserStudy`; `profileMentoring` → `getUserMentoring`, `listReviewsAbout`; `profileAuthoring` → `listCourses`, `listModules`; `profileReviews` → шесть UC из Р-9.
+
+  Внешних `entries` нет, у `profile` нет ребра на `getUserMentoring` (критерий 4). `docs/state` — изменения объявленного все из брифа: «открыт человеку» у трёх UC, обратные ссылки «Читает UC», описания `profile` и `viewProfile`, 4 новые страницы.
+- **Чеклист `frontend-tasks-status.md` § 5.**
+  - `owner` — показ, а не право: оба UC отзывов `allowAll`, `listMyReviews` берёт адресата из субъекта; скрытие через `Visible.when`.
+  - Листание подписано «◀️ Пред.»/«След. ▶️», не «Назад».
+  - Условий по каналу нет. `hint` есть у экранов и у пяти действий карточки, нет у `prev`/`next` (warn выше).
+- **ux § 9.** Окна субъекта не знают: строки владельца и чужого одинаковы. «Отзывы» различаются только заголовком и обращением в пустом состоянии (Р-9). Сам список один и тот же: оба UC в бэке зовут `reviews.findByRecipient` и `ReviewsAboutDqs`. Тексты — только факты, без оценок, мест, сравнений и процентов. «Самая долгая серия» — число из домена, не сравнение.
+- **Приватность.** В данных «Менторства» только числа и корзины, без идентичностей студентов и `streamId`. В данных «Учёбы» нет `percent`/`studentId`/`streamId` — тест `profile-study.scode.test.ts:65`. `telegramId` есть только в тестах. Автор отзыва виден по решению брифа `reviews-about`.
+- **UI-30/UI-32.** Логика профиля не импортирует код `peer-review`. Канал берёт только `@u7-scl/fe-peer-review-chat/public` (`ReviewCardText`). `public.ts` экспортирует только его, в `package.json` пакета есть `exports["./public"]`. Зависимость добавлена в `frontend/profile/chat/package.json`, `bun.lock` — одна строка.
+- **DOM-18.** Решения — по полям готовых ответов UC (`achievements`, `direction`, `subjectId`, `completedAt`) и сравнением `uuid` (Р-11). Ветвлений по `view()`/state агрегатов нет. Замечаний нет.
+- **ARC-04.** Домен — только через `@u7-scl/domain/<m>/contract`, `ReviewCard` — общий фрагмент `platform/ui` (как у `school-reviews.screen.ts`).
+- **CODE-04.** JSDoc ≤ 6 строк или с `@see`; ссылок «Р-N/Q-N/брифа» нет; `@see roadmap/my-profile.md` существует. Повтор `description` в JSDoc Def — warn выше.
+- **ООП и типы.** `ProfileWindows`, `ProfileReviewCard`, `StudyWindowText`, `MentoringWindowText` — классы с зоной ответственности. Типы — `profile-windows.types.ts`, `profile-review-card.types.ts`; исключение — `Params` (warn).
+- **Критерии приёмки** (греп я запустил сам):
+  - 2 — пусто;
+  - 4 — пусто; `GetUserMentoringUcDef` есть только в `profile-mentoring.{screen,scode}`, его тесте и test-kit; тест цены Ф8 без правок (`profile.scode.test.ts:278`);
+  - 6 — по `git status`: нет `backend/`, `data/`; в `platform/domain` — 3 × `visible: true` и JSDoc `list-my-reviews.uc.ts`; во `frontend/` — `profile`, `app` и два импорта `mentoring/chat`;
+  - 7 — пусто;
+  - 8 — `review-texts|review-cards|OUTCOME_LABELS|SIDE_LABELS` пусто; `fe-peer-review` — только `…/public`;
+  - 9 — оба грепа пусты, включая тесты;
+  - 10 — `profile.view.test.ts:159-188`;
+  - снимки — шесть примеров карточки: изменились пять, и только строкой кнопок (сверил парсером `.snap` HEAD против рабочего дерева), `newcomer` не изменился; добавлено 13 снимков.
+- **Документы.** `frontend.md`, `ui-module.md`, `docs/state` — обновлены. Остальное (Ф12, оркестратор) в шаг автора не входило.
+
+Проверенные ID: TST-04, TST-05, TST-08, TST-09, CODE-04, DOM-18, ARC-04, ARC-14, UI-03, UI-30, UI-32 (глазами), D-OS-8, D-OS-10, D-90, D-UI-120, D-UI-148, ux § 9, чеклист `frontend-tasks-status.md` § 5.
+
+#### Дубль вне границ
+
+- `frontend/school/logic/src/explore-school/school-reviews.scode.ts:46-58, 79` — та же самодельная пара «прижим номера и края листания», вместо `PageWindow` из `fe-app`.
+- `ProfileReviewCard` — третья сборка `ReviewCard` (`school-reviews.scode.ts`, `frontend/peer-review/logic/src/read-scope-reviews/review-cards.ts`) — уже кандидат в долг (Р-10, Q-2).
+- Слова исхода в трёх местах (Р-12) и второй «понедельник» `HistoryCalendar.mondayOf` (Р-13) — без изменений, кандидаты Ф12.
+
+#### Итог
+
+Коммитить можно после чистки тестов видов (TST-08, error): удалить около 34 повторов снимков и около 8 лишних значений в тестах кода, каждое — строкой «что защищал → снимок или тест». Перечень сценариев видов задал бриф, так что решает оркестратор; рекомендую чистить сейчас: правка только в тестах одного модуля, поведение не теряется. Остальные warn (`PageWindow`, `hint` у листания, JSDoc Def, `Params` в `*.types.ts`) дешёвые, их можно сделать в тот же заход.
+
+- Кандидат в машинную проверку: CODE-04 (JSDoc над `ScreenDef.define` пересказывает `description`) — уже второй срез подряд. Уровень — test: правило сканера Def «JSDoc Def не длиннее 2 строк без `@see`».
+- Проверки (запускал сам):
+  - `git status`, `git diff HEAD`, просмотр всех новых файлов;
+  - `bun test` по каждому тесту `frontend/profile/{logic,chat}` и `frontend/app/src/study-duration.test.ts` — все зелёные, числа выше;
+  - греп-критерии 2, 4, 6–9;
+  - разбор `.dmg/graph.json` и `bunx dmg-core show profileReviews`;
+  - сравнение старого и нового `.snap` парсером (копия HEAD в scratchpad).
+
+  Полный `check` не запускал: гейт зелёный по брифу вызова.
+- Эскалации: нет.
+- Сомнение: таблица «Сценарии тестов и владельцы» в брифе → строки «Окно …: вид» требуют проверять тексты, которые уже держат снимки примеров (dmg-ui § 9) → в брифах Ф10–Ф11 задавать виду только то, чего снимок не различает (ряды, ссылки, варианты без примера), а тексты отдавать снимкам → около −30 тестов на срез такого размера и правка текста в одном месте вместо двух.
+- Навигация: правило «точечная проверка не повторяет снимок» → `node_modules/dmg-ui/docs/guides/story-screen-notification-run.md` § 9; общий помощник листания → `frontend/app/src/page-window.ts` (нашёл грепом по списку `fe-app` в `frontend.md:10`).
+
+### Чистка тестов по ревью — dmg-test-designer (Sonnet)
+
+Чистка выполнена по пунктам 1–11 ревью. Прод-код и файлы автора (`profile-reviews.scode.ts`, `profile-reviews.screen.ts`, `profile-study.screen.ts`, `profile-reviews.view.ts`, `profile-reviews.types.ts`) не трогал.
+
+#### Удалённые тесты
+
+| Тест | Что защищал | Где покрыто |
+|---|---|---|
+| `profile-study.view.test.ts`, файл удалён целиком (10 тестов: порядок фактов, последнее занятие датой, даты потока, шаги и время, «… и ещё N», поток не найден, нет шагов, только `since`, пусто, нет `%`) | тексты окна «Учёба» | снимки `profileStudy full`, `minimal`, `empty` |
+| `profile-mentoring.view.test.ts`, 11 из 12 (заголовок, статусы, период, студенты и исходы, потоки, «… и ещё N», отзывы как ментору, без `until`, без отзывов, без студентов, нет `%`) | тексты окна «Менторство» | снимки `profileMentoring full`, `oneStream`, `noReviews` |
+| `profile-authoring.view.test.ts`, файл удалён целиком (5 тестов: порядок списков, только курсы, только модули, «… и ещё N», пусто) | тексты окна «Авторство» | снимки `profileAuthoring both`, `coursesOnly`, `empty`; «только модули» — та же ветка, что `coursesOnly` |
+| `profile-reviews.view.test.ts`, 8 из 10 (заголовки свои и чужие, «Отзывов: N · потоков: M», «· i/N» и отсутствие `/`, карточка подтянулась, пусто свои и чужие) | тексты экрана «Отзывы» | снимки `profileReviews ownSingle`, `otherMiddle`, `ownEmpty`, `otherEmpty` |
+| `profile.scode.test.ts`, 2 случая с 5 отзывами (владельцу, чужому) | видимость «Отзывов мне» и «Отзывов» | остались случаи с 0 отзывов: класс «число известно» |
+| `profile-study.scode.test.ts`, случай `SHOWN + 4` | предел строк | остались «ровно предел» и «больше предела» |
+| `profile-mentoring.scode.test.ts`, случай `SHOWN + 3` | предел строк | остались «ровно предел» и «больше предела» |
+| `profile-mentoring.scode.test.ts` → «нет архивных и набора — их в разбивке нет» | пропуск нулевых статусов | слит с тестом порядка статусов (п. 7), см. ниже |
+| `profile-authoring.scode.test.ts`, случай `SHOWN + 5` | предел названий | остались «ровно предел» и «больше предела» |
+| `profile-authoring.scode.test.ts` → «только курсы — у модулей пусто» | пустой список модулей | тест «названия курсов и модулей как у домена и их число» |
+| `profile-review-card.test.ts` → «текст и время отзыва — как в снимке» | `text` и `writtenAt` | проводка экрана: тест «карточка собрана из отзыва, повода, имён и потока» в `profile-reviews.scode.test.ts` |
+
+#### Остальные правки
+
+- **Оставлено во view-тестах.**
+  - `profile-mentoring.view.test.ts`: один тест «нет потоков — только заголовок и «Потоков пока нет.»». У Def нет примера с `total: 0`.
+  - `profile-reviews.view.test.ts`: два теста — «потоков в данных нет — «Отзывов: N» без потоков» и «Пред.» и «След.» одним рядом. Тест зоны D-90 для окна «Учёба» не добавлял.
+- **Слияние (п. 7).** В `profile-mentoring.scode.test.ts` один тест «статусы по порядку; нулевой (завершён) не отдаётся». Набор из архива, двух идущих и набора, порядок и пропуск нуля проверяются вместе.
+- **`profile-study.scode.test.ts` (п. 10).** Тест переименован в «поток не найден — названия нет».
+- **`profile-reviews.scode.test.ts` (п. 8).** Для имён проверяется один вызов `getUsersByIds` (`toHaveLength(1)`). Состав людей остаётся за `ProfileReviewCard.people`. Убрал неиспользуемые импорты `AUTHOR` и `MENTOR`.
+- **`profile.view.test.ts` (п. 11).** Свой `render` заменён тонкой обёрткой над `messageOf`, `linesOf` берётся из `profile-view.test-kit.ts`. Тест рядов остался без изменений.
+
+#### Прогон
+
+- `bun test frontend/profile`: 159 pass, 0 fail.
+- `bun test runners/u7-bot/src/ui/open-school-bot.preview.test.ts` (без `-u`): 466 pass, 0 fail. `.snap` я не правил: он уже изменён автором.
+- `biome check --write frontend/profile`: чисто.
+- Число тестов: удалено 42. View-тесты 37 → 3, scode-тесты и тест карточки на 8 меньше. Остальные файлы профиля без изменений.
+
+### Правки по ревью — dmg-ui-author (Sonnet)
+
+Все пять пунктов сделаны, тесты не трогал. `bun run scripts/agent-gate.ts` зелёный (полный `check`), `tsc` чисто.
+
+1. **`PageWindow`.** В `frontend/profile/logic/src/view-profile/profile-reviews.scode.ts` номер и прижим к последней странице считает `PageWindow.of(reviews, params.page, 1)`. Края листания: `PageWindow.hasPrev(data.index)` и `PageWindow.hasNext(data.index, data.total)`. Поведение прежнее.
+2. **`hint` у `prev`/`next`.** В `platform/ui/src/profile/view-profile/profile-reviews.screen.ts` добавил «Вернуться к более новому отзыву» и «Показать более ранний отзыв» (как в `scope-reviews.screen.ts`).
+3. **JSDoc Def.** Сжал у `profile-reviews.screen.ts` и `profile-study.screen.ts` до 1–2 строк о том, чего нет в `description`.
+4. **Тип `Params`.** Теперь `ParamsOf<Screen>` из `dmg-ui`, отдельного типа в файле кода нет.
+5. **Заголовок «Отзывы мне».** В `frontend/profile/chat/src/view-profile/profile-reviews.view.ts` берётся из `ProfileScreenDef.actions.myReviews.label`.
+
+Граф остался 677 узлов и 1181 ребро. `docs gen` обновил одну страницу `docs/state`, расхождений нет.
+
+Красных тестов в чужих файлах нет. Два теста `profile-review-card.test.ts` из моей прежней эскалации в этом прогоне зелёные, значит тестировщик их уже поправил.

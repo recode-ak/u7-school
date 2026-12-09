@@ -6,8 +6,7 @@ import { ReviewFilterSchema, ReviewSnapshotSchema } from '../review.types';
 /**
  * «Отзывы мне»: отзывы, адресованные вызывающему; новые наверху
  * (`createdAt` ↓, затем `uuid` ↓). Адресат — субъект, поэтому `allowAll`.
- * Фильтр передаётся репозиторию. Ждёт модуль «Мой профиль»; в UI
- * peer-review не используется.
+ * Фильтр передаётся репозиторию. В UI читает экран «Отзывы» профиля.
  * @see roadmap/my-profile.md
  */
 export const ListMyReviewsUcDef = UseCaseDef.define({
@@ -17,6 +16,7 @@ export const ListMyReviewsUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: ReviewArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({ filter: v.optional(ReviewFilterSchema) }),
   output: v.object({

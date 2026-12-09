@@ -1,19 +1,16 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import type { ProfileScreenDef } from '@u7-scl/ui';
 import type { DataOf } from 'dmg-ui';
-import {
-  PlainText,
-  TextBuilder,
-  type ViewKit,
-  type ViewMessage,
-} from 'dmg-ui/chat-ui';
+import type { ViewOption } from 'dmg-ui/chat-ui';
+import { linesOf as lines, messageOf } from '../profile-view.test-kit';
 import { ProfileView } from './profile.view';
 
 // Карточка профиля в беседе: строки владельца и чужого одинаковы, кроме
 // пометки «Так твой профиль видят другие»; пустые строки скрыты; у владельца
 // нет ссылок связи, у чужого они идут из кирпича `ContactLinks` (его правила —
 // `contact-links.test.ts`). Остальные тексты карточки — снимки примеров
-// оболочки (`open-school-bot.preview.test.ts`).
+// оболочки (`open-school-bot.preview.test.ts`). Кнопки собираются рядами:
+// правки рядом, окна рядом, «Отзывы» отдельно.
 
 type Data = DataOf<typeof ProfileScreenDef>;
 
@@ -47,28 +44,10 @@ const withoutNick = (data: Data): Data => ({
   person: { uuid: data.person.uuid, name: data.person.name },
 });
 
-/** Сообщение вида: набор показа подставной, возможности канала не нужны. */
-const render = (data: Data): ViewMessage => {
-  const link = mock<ViewKit['link']>((label, url) => ({ label, url }));
-  const message = mock<ViewKit['message']>(
-    (text, options = [], links = []) => ({
-      kind: 'text',
-      text: typeof text === 'string' ? TextBuilder.of(text) : text,
-      options,
-      ...(links.length === 0 ? {} : { links }),
-    }),
-  );
-  return ProfileView.render(
-    { data, context: { timeZone: 'Asia/Oral' } } as never,
-    { link, message, options: [] } as never,
-  ) as ViewMessage;
-};
+const render = (data: Data, options: readonly ViewOption[] = []) =>
+  messageOf(ProfileView, data, options);
 
-/** Непустые строки текста: места пустых строк решает вид. */
-const linesOf = (data: Data): string[] =>
-  PlainText.of(render(data).text)
-    .split('\n')
-    .filter((line) => line.trim() !== '');
+const linesOf = (data: Data): string[] => lines(ProfileView, data);
 
 describe('профиль — строки владельца и чужого', () => {
   test('одинаковы, кроме пометки «Так твой профиль видят другие» у владельца', () => {
@@ -121,5 +100,37 @@ describe('профиль — связь', () => {
     expect(render(other).links).toEqual([
       { label: '👥 Группа сообщества', url: COMMUNITY },
     ]);
+  });
+});
+
+describe('профиль — ряды кнопок', () => {
+  const names = [
+    'rename',
+    'settings',
+    'study',
+    'mentoring',
+    'authoring',
+    'myReviews',
+    'reviews',
+  ];
+  const options: ViewOption[] = names.map((name) => ({
+    kind: 'action',
+    name,
+    label: name,
+  }));
+  const rowOf = (name: string) =>
+    render(FULL, options).options.find(
+      (option) => 'name' in option && option.name === name,
+    )?.row;
+
+  test('«Имя» и «Настройки» — один ряд, три окна — другой общий ряд, «Отзывы» без ряда', () => {
+    expect(rowOf('rename')).toBeDefined();
+    expect(rowOf('rename')).toBe(rowOf('settings'));
+    expect(rowOf('study')).toBeDefined();
+    expect(rowOf('study')).toBe(rowOf('mentoring'));
+    expect(rowOf('study')).toBe(rowOf('authoring'));
+    expect(rowOf('study')).not.toBe(rowOf('rename'));
+    expect(rowOf('myReviews')).toBeUndefined();
+    expect(rowOf('reviews')).toBeUndefined();
   });
 });

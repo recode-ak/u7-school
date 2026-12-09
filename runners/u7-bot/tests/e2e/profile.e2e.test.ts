@@ -8,7 +8,9 @@ import { type BotPerson, BotWorld } from '../helpers/bot-world';
 // экран с новой зоной. Только проводка: правило имени, строки карточки и
 // форма пояса проверены в `frontend/profile` и `frontend/app`. Человек —
 // новый: Telegram прислал имя, которое правило не принимает, поэтому у него
-// временное «Без имени».
+// временное «Без имени». Окна и «Отзывы»: у студента с записью и одним
+// полученным отзывом карточка ведёт в «🎓 Учёба» и «📥 Отзывы мне», «Назад»
+// возвращает в карточку; что показывают окна — тесты `frontend/profile`.
 
 const NEWBIE_TG = 424_243;
 const MARKED_LABEL = `👤 ${USER_NAME_DEFAULT} (имя ещё не указано)`;
@@ -20,6 +22,14 @@ const ZONE = '🕐 Часовой пояс';
 const NAME_HINT = 'Напиши своё настоящее имя';
 const RENAMED = '✅ Имя сохранено';
 const NEW_NAME = 'Марина Иванова';
+
+/** «Марина»: учится в «JS Core — Поток 2», один отзыв — от Андрея. */
+const MARINA_TG = 1007;
+const STUDY = '🎓 Учёба';
+const MY_REVIEWS = '📥 Отзывы мне';
+const BACK = 'Назад';
+const STUDY_STREAM = 'JS Core — Поток 2';
+const REVIEW_TEXT = 'Работать в паре было легко';
 
 /** `/start` человека, которого нет в мире: имя из Telegram — «.». */
 const rawStart = {
@@ -104,5 +114,45 @@ describe('E2E: профиль — имя и часовой пояс', () => {
 
     expect(newbie.last().text).toContain(`${ZONE}: Берлин`);
     expect((await view()).timeZone).toBe('Europe/Berlin');
+  });
+});
+
+describe('E2E: профиль — окна и «Отзывы»', () => {
+  let world: BotWorld;
+  let marina: BotPerson;
+
+  beforeEach(async () => {
+    world = await BotWorld.create('profile-windows-e2e');
+    marina = world.person(MARINA_TG);
+    await marina.say('/start');
+  });
+
+  afterEach(async () => {
+    await world.cleanup();
+  });
+
+  test('карточка → «🎓 Учёба» → «Назад» → «📥 Отзывы мне» → «Назад»: окно и отзыв открываются, карточка возвращается', async () => {
+    await marina.press(PROFILE);
+
+    expect(labelsOfLast(marina)).toEqual(
+      expect.arrayContaining([STUDY, MY_REVIEWS]),
+    );
+
+    await marina.press(STUDY);
+
+    expect(marina.last().text).toContain(STUDY);
+    expect(marina.last().text).toContain(STUDY_STREAM);
+
+    await marina.press(BACK);
+
+    expect(marina.last().text).toContain('👤 Марина');
+
+    await marina.press(MY_REVIEWS);
+
+    expect(marina.last().text).toContain(REVIEW_TEXT);
+
+    await marina.press(BACK);
+
+    expect(marina.last().text).toContain('👤 Марина');
   });
 });

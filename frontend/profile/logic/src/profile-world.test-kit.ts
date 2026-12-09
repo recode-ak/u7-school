@@ -3,13 +3,26 @@ import {
   ListCoursesUcDef,
   ListModulesUcDef,
 } from '@u7-scl/domain/course/contract';
-import { GetUserReviewStatsUcDef } from '@u7-scl/domain/peer-review/contract';
 import {
+  GetReviewOccasionsUcDef,
+  GetUserReviewStatsUcDef,
+  ListMyReviewsUcDef,
+  ListReviewsAboutUcDef,
+  type ReviewSnapshot,
+} from '@u7-scl/domain/peer-review/contract';
+import {
+  GetStreamUcDef,
+  GetUserMentoringUcDef,
   GetUserStudyUcDef,
   ListStreamsUcDef,
+  StreamErrors,
+  type UserMentoringRow,
+  type UserMentoringSummary,
   type UserStudyRow,
+  type UserStudySummary,
 } from '@u7-scl/domain/stream/contract';
 import {
+  GetUsersByIdsUcDef,
   GetUserUcDef,
   RenameUserUcDef,
   SetTimeZoneUcDef,
@@ -77,6 +90,70 @@ export const movedTo = (screen: string, params: Record<string, unknown>) => ({
   address: { screen: expect.stringMatching(new RegExp(`/${screen}$`)), params },
 });
 
+/** Старт потоков мира: 01.08.2026 04:00 UTC. */
+export const STREAM_START = Date.UTC(2026, 7, 1, 4);
+
+/** Ментор потока повода в мире отзывов. */
+export const MENTOR = '00000000-0000-4000-8000-0000000c0003';
+
+/** Автор отзывов мира по умолчанию. */
+export const AUTHOR = '00000000-0000-4000-8000-0000000c0004';
+
+/** Итог студента — открытие кампании: 20.09.2026 10:00 UTC; отзывы пишутся в следующие дни. */
+export const SETTLED_AT = Date.UTC(2026, 8, 20, 10);
+
+const DAY = 86_400_000;
+
+/** Имена людей мира отзывов: читаются одним `getUsersByIds`. */
+export const WORLD_NAMES: Readonly<Record<string, string>> = {
+  [OWNER]: 'Марина Иванова',
+  [VIEWER]: 'Аскар Нурланов',
+  [AUTHOR]: 'Иван Студент',
+  [MENTOR]: 'Алексей Ментор',
+};
+
+const idOf = (prefix: string, n: number) =>
+  `00000000-0000-4000-8000-${prefix}${String(n).padStart(4, '0')}`;
+
+/** Поток отзыва номер `n` в мире. */
+export const streamIdOf = (n: number) => idOf('0000000f', n);
+
+/** Кампания отзыва номер `n` в мире. */
+export const campaignIdOf = (n: number) => idOf('0000000b', n);
+
+/** Отзыв номер `n`: студент о менторе, автор прошёл поток; создан через `n` дней после итога. */
+export const reviewOf = (
+  n: number,
+  extra: Partial<ReviewSnapshot> = {},
+): ReviewSnapshot => ({
+  reviewId: idOf('0000000a', n),
+  scopeId: streamIdOf(n),
+  campaignId: campaignIdOf(n),
+  authorId: AUTHOR,
+  direction: 'student_mentor',
+  authorOutcome: 'completed_passed',
+  text: `Отзыв номер ${n}`,
+  createdAt: SETTLED_AT + n * DAY,
+  ...extra,
+});
+
+/** Поток номер `n` менторской сводки: завершён, трое участников, исходов нет. */
+export const mentoringRow = (
+  n: number,
+  extra: Partial<UserMentoringRow> = {},
+): UserMentoringRow => ({
+  streamId: streamIdOf(n),
+  title: `Поток ${n}`,
+  status: 'completed',
+  startDate: STREAM_START,
+  students: 3,
+  outcomes: [],
+  ...extra,
+});
+
+const titlesOf = (count: number, noun: string) =>
+  Array.from({ length: count }, (_, n) => `${noun} ${n + 1}`);
+
 const anyOf = (count: number) =>
   Array.from({ length: count }, (_, n) => ({ uuid: `item-${n}` }));
 
@@ -84,10 +161,20 @@ const anyOf = (count: number) =>
 export class ProfileWorld {
   private person = personOf();
   private study: readonly UserStudyRow[] = [];
+  private studySummary: UserStudySummary | undefined;
   private received = 0;
+  private reviewedStreams = 0;
   private mentored = 0;
-  private courses = 0;
-  private modules = 0;
+  private courses: readonly string[] = [];
+  private modules: readonly string[] = [];
+  private mentoring: readonly UserMentoringRow[] = [];
+  private mentoringSummary: UserMentoringSummary | undefined;
+  private about: readonly ReviewSnapshot[] = [];
+  private mine: readonly ReviewSnapshot[] = [];
+  private stream: { title: string; startDate: number } | undefined = {
+    title: 'JS Core — Поток 1',
+    startDate: STREAM_START,
+  };
 
   /** Запись человека: поля поверх `personOf()`. */
   withPerson(extra: Partial<UserView>): this {
@@ -95,15 +182,45 @@ export class ProfileWorld {
     return this;
   }
 
-  /** Участия человека в потоках — в порядке, как их отдаёт домен. */
-  withStudy(rows: readonly UserStudyRow[]): this {
+  /** Участия человека в потоках — в порядке, как их отдаёт домен — и итоги учёбы. */
+  withStudy(rows: readonly UserStudyRow[], summary?: UserStudySummary): this {
     this.study = rows;
+    this.studySummary = summary;
     return this;
   }
 
-  /** Человек получил `received` отзывов. */
-  withReviews(received: number): this {
+  /** Человек получил `received` отзывов в `streams` потоках. */
+  withReviews(received: number, streams = 0): this {
     this.received = received;
+    this.reviewedStreams = streams;
+    return this;
+  }
+
+  /** Потоки, где человек ментор, и итоги менторства — как их отдаёт домен. */
+  withMentoring(
+    rows: readonly UserMentoringRow[],
+    summary?: UserMentoringSummary,
+  ): this {
+    this.mentoring = rows;
+    this.mentoringSummary = summary;
+    return this;
+  }
+
+  /** Отзывы о человеке (`listReviewsAbout`) — новые сверху. */
+  withReviewsAbout(reviews: readonly ReviewSnapshot[]): this {
+    this.about = reviews;
+    return this;
+  }
+
+  /** Отзывы вызывающему (`listMyReviews`) — новые сверху. */
+  withMyReviews(reviews: readonly ReviewSnapshot[]): this {
+    this.mine = reviews;
+    return this;
+  }
+
+  /** Поток отзыва: название и старт; `undefined` — потока нет (`STREAM_NOT_FOUND`). */
+  withStream(stream: { title: string; startDate: number } | undefined): this {
+    this.stream = stream;
     return this;
   }
 
@@ -113,15 +230,27 @@ export class ProfileWorld {
     return this;
   }
 
-  /** Человек автор `count` курсов. */
+  /** Человек автор `count` курсов: «Курс 1», «Курс 2» … */
   withCourses(count: number): this {
-    this.courses = count;
+    this.courses = titlesOf(count, 'Курс');
     return this;
   }
 
-  /** Человек автор `count` опубликованных модулей. */
+  /** Человек автор курсов с этими названиями. */
+  withCourseTitles(titles: readonly string[]): this {
+    this.courses = titles;
+    return this;
+  }
+
+  /** Человек автор `count` опубликованных модулей: «Модуль 1», «Модуль 2» … */
   withModules(count: number): this {
-    this.modules = count;
+    this.modules = titlesOf(count, 'Модуль');
+    return this;
+  }
+
+  /** Человек автор опубликованных модулей с этими названиями. */
+  withModuleTitles(titles: readonly string[]): this {
+    this.modules = titles;
     return this;
   }
 
@@ -131,13 +260,73 @@ export class ProfileWorld {
     kit.ucs.answer(GetUserUcDef, () => ok(this.person));
     kit.ucs.answer(RenameUserUcDef, () => ok(this.person));
     kit.ucs.answer(SetTimeZoneUcDef, () => ok(this.person));
-    kit.ucs.answer(GetUserStudyUcDef, () => ok({ streams: [...this.study] }));
+    kit.ucs.answer(GetUserStudyUcDef, () =>
+      ok({
+        streams: [...this.study],
+        ...(this.studySummary === undefined
+          ? {}
+          : { summary: this.studySummary }),
+      }),
+    );
     kit.ucs.answer(GetUserReviewStatsUcDef, () =>
-      ok({ received: this.received, streams: 0 }),
+      ok({ received: this.received, streams: this.reviewedStreams }),
     );
     kit.ucs.answer(ListStreamsUcDef, () => ok(anyOf(this.mentored)));
-    kit.ucs.answer(ListCoursesUcDef, () => ok(anyOf(this.courses)));
-    kit.ucs.answer(ListModulesUcDef, () => ok(anyOf(this.modules)));
+    kit.ucs.answer(ListCoursesUcDef, () =>
+      ok(this.courses.map((title, n) => ({ uuid: `course-${n}`, title }))),
+    );
+    kit.ucs.answer(ListModulesUcDef, () =>
+      ok(this.modules.map((title, n) => ({ uuid: `module-${n}`, title }))),
+    );
+    kit.ucs.answer(GetUserMentoringUcDef, () =>
+      ok({
+        streams: [...this.mentoring],
+        ...(this.mentoringSummary === undefined
+          ? {}
+          : { summary: this.mentoringSummary }),
+      }),
+    );
+    kit.ucs.answer(ListReviewsAboutUcDef, () =>
+      ok({ reviews: [...this.about] }),
+    );
+    kit.ucs.answer(ListMyReviewsUcDef, () => ok({ reviews: [...this.mine] }));
+    kit.ucs.answer(GetReviewOccasionsUcDef, (call) => {
+      const asked = (call.input as { campaignIds: string[] }).campaignIds;
+      const known = [...this.about, ...this.mine];
+      return ok({
+        occasions: asked
+          .map((id) => known.find((review) => review.campaignId === id))
+          .filter((review) => review !== undefined)
+          .map((review) => ({
+            campaignId: review.campaignId,
+            context: 'stream_fate',
+            scopeId: review.scopeId,
+            subjectId: review.authorId,
+            subjectOutcome: 'completed_passed',
+            mentorId: MENTOR,
+            openedAt: SETTLED_AT,
+          })),
+      });
+    });
+    kit.ucs.answer(GetStreamUcDef, (call) =>
+      this.stream === undefined
+        ? refuse(
+            StreamErrors.NOT_FOUND.make({
+              streamId: (call.input as { streamId: string }).streamId,
+            }),
+          )
+        : ok({
+            uuid: (call.input as { streamId: string }).streamId,
+            ...this.stream,
+          }),
+    );
+    kit.ucs.answer(GetUsersByIdsUcDef, (call) =>
+      ok(
+        (call.input as { userIds: string[] }).userIds
+          .filter((id) => WORLD_NAMES[id] !== undefined)
+          .map((id) => ({ uuid: id, name: WORLD_NAMES[id] })),
+      ),
+    );
     return kit;
   }
 }

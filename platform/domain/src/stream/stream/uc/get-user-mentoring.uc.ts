@@ -18,6 +18,7 @@ export const GetUserMentoringUcDef = UseCaseDef.define({
   type: 'query',
   aggregate: StreamArDef,
   callers: ['user'],
+  visible: true,
   policy: allowAll,
   input: v.object({
     userId: F.uuid('человека, чьё менторство нужно'),

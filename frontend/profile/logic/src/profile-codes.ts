@@ -1,6 +1,10 @@
 import {
+  ProfileAuthoringScreenDef,
+  ProfileMentoringScreenDef,
+  ProfileReviewsScreenDef,
   ProfileScreenDef,
   ProfileSettingsScreenDef,
+  ProfileStudyScreenDef,
   ProfileUiModuleDef,
 } from '@u7-scl/ui';
 import { CodeLoader, CodeLoaders } from 'dmg-ui';
@@ -30,6 +34,34 @@ export class ProfileCodes {
           new (
             await import('./edit-profile/profile-settings.scode')
           ).ProfileSettingsScreenCode(),
+      ),
+      CodeLoader.screen(
+        ProfileStudyScreenDef,
+        async () =>
+          new (
+            await import('./view-profile/profile-study.scode')
+          ).ProfileStudyScreenCode(),
+      ),
+      CodeLoader.screen(
+        ProfileMentoringScreenDef,
+        async () =>
+          new (
+            await import('./view-profile/profile-mentoring.scode')
+          ).ProfileMentoringScreenCode(),
+      ),
+      CodeLoader.screen(
+        ProfileAuthoringScreenDef,
+        async () =>
+          new (
+            await import('./view-profile/profile-authoring.scode')
+          ).ProfileAuthoringScreenCode(),
+      ),
+      CodeLoader.screen(
+        ProfileReviewsScreenDef,
+        async () =>
+          new (
+            await import('./view-profile/profile-reviews.scode')
+          ).ProfileReviewsScreenCode(),
       ),
       // gen:codes
     ]);

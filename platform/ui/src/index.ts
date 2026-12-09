@@ -82,14 +82,24 @@ export {
   ACHIEVEMENT_KINDS,
   type AchievementKind,
 } from './profile/shared/achievement-data';
+export { AUTHORING_TITLES_SHOWN } from './profile/shared/authoring-data';
+export {
+  MENTORING_ROWS_SHOWN,
+  MENTORING_STATUSES,
+} from './profile/shared/mentoring-data';
 export { PersonVo } from './profile/shared/person-data';
 export {
   STUDY_ROWS_SHOWN,
   StudyOutcomeVo,
   StudyRowVo,
 } from './profile/shared/study-data';
+export { STUDY_WINDOW_ROWS_SHOWN } from './profile/shared/study-window-data';
 export { TIME_ZONE_DATA } from './profile/shared/time-zone-data';
 export { ProfileScreenDef } from './profile/view-profile/profile.screen';
+export { ProfileAuthoringScreenDef } from './profile/view-profile/profile-authoring.screen';
+export { ProfileMentoringScreenDef } from './profile/view-profile/profile-mentoring.screen';
+export { ProfileReviewsScreenDef } from './profile/view-profile/profile-reviews.screen';
+export { ProfileStudyScreenDef } from './profile/view-profile/profile-study.screen';
 export { ViewProfileStoryDef } from './profile/view-profile/view-profile.story';
 export { FillQuestionnaireStoryDef } from './questionnaire/fill-questionnaire/fill-questionnaire.story';
 export { QuestionnaireScreenDef } from './questionnaire/fill-questionnaire/questionnaire.screen';

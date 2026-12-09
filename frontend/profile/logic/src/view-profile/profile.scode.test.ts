@@ -28,7 +28,8 @@ import {
 // Код экрана «Профиль»: цель — `userId` из адреса, без него — сам человек;
 // «свой» — цель совпала с субъектом (явный свой `userId` тоже свой). Данные
 // от «свой» не зависят: строки одинаковы для владельца и чужого, различаются
-// только признак `owner` и кнопки (у владельца «Имя» и «Настройки»). Кроме
+// только признак `owner` и кнопки: у владельца «Имя» и «Настройки», окна и
+// «Отзывы» — у всех, окна по достижениям, «Отзывы» по известному числу. Кроме
 // записи человека все чтения декоративны: отказ скрывает свою строку или
 // достижение, экран открыт. Карточка не зовёт тяжёлое лишний раз: сводка
 // учёбы читается один раз, «веду потоки» берётся из `listStreams`, а не из
@@ -84,12 +85,117 @@ describe('профиль — чья карточка и чьи действия'
     },
   );
 
-  test('владельцу — «Имя» и «Настройки»; чужому — ни одного действия', async () => {
-    const own = await open(new ProfileWorld().kit(), OWNER);
-    const other = await open(new ProfileWorld().kit(), VIEWER, OWNER);
+  test.each([
+    [
+      'владелец, ни учёбы, ни достижений: правки и «Отзывы мне»',
+      OWNER,
+      undefined,
+    ],
+    ['чужой, ни учёбы, ни достижений: только «Отзывы»', VIEWER, OWNER],
+  ] as const)('%s', async (_title, subject, userId) => {
+    const screen = await open(new ProfileWorld().kit(), subject, userId);
 
-    expect(actionNames(own)).toEqual(['rename', 'settings']);
-    expect(actionNames(other)).toEqual([]);
+    expect(actionNames(screen).sort()).toEqual(
+      subject === OWNER ? ['myReviews', 'rename', 'settings'] : ['reviews'],
+    );
+  });
+
+  test.each([
+    ['нет достижений', new ProfileWorld(), []],
+    ['только студент', new ProfileWorld().withStudy([studyRow(1)]), ['study']],
+    [
+      'студент, ментор и автор',
+      fullWorld(),
+      ['authoring', 'mentoring', 'study'],
+    ],
+  ] as const)(
+    'окна по достижениям — %s: кнопки окон у владельца и у чужого одни и те же',
+    async (_title, world, windows) => {
+      const own = await open(world.kit(), OWNER);
+      const other = await open(world.kit(), VIEWER, OWNER);
+
+      const windowsOf = (screen: Opened) =>
+        actionNames(screen)
+          .filter((name) => ['study', 'mentoring', 'authoring'].includes(name))
+          .sort();
+      expect(windowsOf(own)).toEqual([...windows]);
+      expect(windowsOf(other)).toEqual([...windows]);
+    },
+  );
+
+  test.each([
+    [
+      'владельцу — «Отзывы мне» и при нуле отзывов',
+      OWNER,
+      undefined,
+      0,
+      'myReviews',
+    ],
+    ['чужому — «Отзывы» и при нуле отзывов', VIEWER, OWNER, 0, 'reviews'],
+  ] as const)('%s', async (_title, subject, userId, received, shown) => {
+    const kit = new ProfileWorld().withReviews(received).kit();
+
+    const names = actionNames(await open(kit, subject, userId));
+
+    expect(
+      names.filter((name) => ['myReviews', 'reviews'].includes(name)),
+    ).toEqual([shown]);
+  });
+
+  test.each([
+    ['владельцу', OWNER, undefined],
+    ['чужому', VIEWER, OWNER],
+  ] as const)(
+    'число отзывов неизвестно (getUserReviewStats отказал) — %s ни одной кнопки отзывов',
+    async (_title, subject, userId) => {
+      const kit = new ProfileWorld().kit();
+      kit.ucs.answer(
+        GetUserReviewStatsUcDef,
+        refuse(CoreErrors.SERVER_INTERNAL.make()),
+      );
+
+      const names = actionNames(await open(kit, subject, userId));
+
+      expect(names).not.toContain('myReviews');
+      expect(names).not.toContain('reviews');
+    },
+  );
+
+  test.each([
+    ['study', 'profileStudy'],
+    ['mentoring', 'profileMentoring'],
+    ['authoring', 'profileAuthoring'],
+  ] as const)(
+    'окно «%s» — переход на %s с userId человека карточки',
+    async (action, screenName) => {
+      const screen = await open(fullWorld().kit(), VIEWER, OWNER);
+
+      const outcome = await screen.act({ action, revision: 1, trace });
+
+      expect(outcome).toEqual(movedTo(screenName, { userId: OWNER }));
+    },
+  );
+
+  test('«Отзывы мне» — переход на profileReviews на первую страницу без userId', async () => {
+    const screen = await open(new ProfileWorld().kit(), OWNER);
+
+    const outcome = await screen.act({
+      action: 'myReviews',
+      revision: 1,
+      trace,
+    });
+
+    expect(outcome).toEqual(movedTo('profileReviews', { page: 0 }));
+  });
+
+  test('«Отзывы» чужого — переход на profileReviews с userId человека карточки, страница первая', async () => {
+    const screen = await open(new ProfileWorld().kit(), VIEWER, OWNER);
+
+    const outcome = await screen.act({ action: 'reviews', revision: 1, trace });
+
+    expect(outcome).toEqual(
+      movedTo('profileReviews', { userId: OWNER, page: 0 }),
+    );
   });
 
   test('строки одинаковы: данные владельца и чужого равны по всем полям, кроме owner', async () => {

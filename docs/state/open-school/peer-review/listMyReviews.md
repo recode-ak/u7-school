@@ -2,7 +2,7 @@
 
 # Отзывы мне
 
-Вид: UC (`useCase`) · id: `open-school/peer-review/listMyReviews`
+Вид: UC (`useCase`) · id: `open-school/peer-review/listMyReviews` · открыт человеку
 
 Плоский список отзывов, адресованных пользователю.
 
@@ -11,6 +11,7 @@
 ## Связи
 
 - → Работает с агрегатом: [Отзыв](review.md)
+- ← Читает UC: [📥 Отзывы](../../openSchoolUi/profile/profileReviews.md)
 
 ## Свойства
 

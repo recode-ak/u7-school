@@ -1,0 +1,216 @@
+import { describe, expect, test } from 'bun:test';
+import type {
+  ReviewDirection,
+  ReviewOccasions,
+} from '@u7-scl/domain/peer-review/contract';
+import {
+  AUTHOR,
+  MENTOR,
+  OWNER,
+  reviewOf,
+  SETTLED_AT,
+  STREAM_START,
+  VIEWER,
+} from '../profile-world.test-kit';
+import { ProfileReviewCard } from './profile-review-card';
+
+// Сборка карточки отзыва из снимка, повода, имён и потока: шапка повода,
+// роли автора и адресата из направления отзыва, статус — только там, где
+// он известен без лишних чтений: у автора-студента — исход в снимке, у
+// адресата — только если он студент, по чьему итогу открыт повод. Чтений
+// нет: их делает код экрана (`profile-reviews.scode.test.ts`).
+
+type Occasion = ReviewOccasions['occasions'][number];
+
+const NAMES = new Map([
+  [AUTHOR, 'Иван Студент'],
+  [OWNER, 'Марина Иванова'],
+  [MENTOR, 'Алексей Ментор'],
+]);
+
+const STREAM = { title: 'JS Core — Поток 1', startDate: STREAM_START };
+
+/** Повод: итог студента `AUTHOR` — он же субъект; ментор потока — `MENTOR`. */
+const occasionOf = (extra: Partial<Occasion> = {}): Occasion => ({
+  campaignId: reviewOf(1).campaignId,
+  context: 'stream_fate',
+  scopeId: reviewOf(1).scopeId,
+  subjectId: AUTHOR,
+  subjectOutcome: 'completed_passed',
+  mentorId: MENTOR,
+  openedAt: SETTLED_AT,
+  ...extra,
+});
+
+const cardOf = (
+  recipientId: string,
+  review = reviewOf(1),
+  occasion: Occasion = occasionOf(),
+) => ProfileReviewCard.of({ recipientId, review }, occasion);
+
+/** Карточка отзыва, у которого повод не найден. */
+const cardWithoutOccasion = (recipientId: string) =>
+  ProfileReviewCard.of({ recipientId, review: reviewOf(1) }, undefined);
+
+describe('карточка отзыва — люди для чтения имён', () => {
+  test('автор, адресат и ментор повода — каждый один раз', () => {
+    const people = cardOf(OWNER).people;
+
+    expect([...people].sort()).toEqual([AUTHOR, MENTOR, OWNER].sort());
+  });
+
+  test('ментор повода — он же адресат: в списке один раз', () => {
+    const people = cardOf(MENTOR).people;
+
+    expect([...people].sort()).toEqual([AUTHOR, MENTOR].sort());
+  });
+
+  test('повода нет — автор и адресат', () => {
+    const people = cardWithoutOccasion(OWNER).people;
+
+    expect([...people].sort()).toEqual([AUTHOR, OWNER].sort());
+  });
+});
+
+describe('карточка отзыва — шапка повода', () => {
+  test('повод есть: контекст, поток, ментор, начало учёбы — старт потока, итог', () => {
+    const card = cardOf(OWNER).build(NAMES, STREAM);
+
+    expect(card.occasion).toStrictEqual({
+      context: 'stream_fate',
+      stream: 'JS Core — Поток 1',
+      mentor: 'Алексей Ментор',
+      studiedFrom: STREAM_START,
+      settledAt: SETTLED_AT,
+    });
+  });
+
+  test('повода нет — шапки нет', () => {
+    const card = cardWithoutOccasion(OWNER).build(NAMES, STREAM);
+
+    expect(Object.keys(card)).not.toContain('occasion');
+  });
+
+  test('поток стартовал позже итога — поток назван, начала учёбы нет', () => {
+    const late = { title: STREAM.title, startDate: SETTLED_AT + 1 };
+
+    const card = cardOf(OWNER).build(NAMES, late);
+
+    expect(card.occasion).toStrictEqual({
+      context: 'stream_fate',
+      stream: 'JS Core — Поток 1',
+      mentor: 'Алексей Ментор',
+      settledAt: SETTLED_AT,
+    });
+  });
+
+  test('поток стартовал ровно в момент итога — начало учёбы есть', () => {
+    const same = { title: STREAM.title, startDate: SETTLED_AT };
+
+    const card = cardOf(OWNER).build(NAMES, same);
+
+    expect(card.occasion?.studiedFrom).toBe(SETTLED_AT);
+  });
+
+  test('потока нет — ни названия, ни начала учёбы', () => {
+    const card = cardOf(OWNER).build(NAMES);
+
+    expect(card.occasion).toStrictEqual({
+      context: 'stream_fate',
+      mentor: 'Алексей Ментор',
+      settledAt: SETTLED_AT,
+    });
+  });
+});
+
+describe('карточка отзыва — автор и адресат', () => {
+  test.each([
+    ['student_mentor', 'student', 'mentor'],
+    ['mentor_student', 'mentor', 'student'],
+    ['student_student', 'student', 'student'],
+  ] as const)(
+    'направление %s: автор — %s, адресат — %s',
+    (direction: ReviewDirection, author, recipient) => {
+      const review = reviewOf(1, { direction });
+
+      const card = cardOf(OWNER, review).build(NAMES, STREAM);
+
+      expect(card.author.role).toBe(author);
+      expect(card.recipient.role).toBe(recipient);
+    },
+  );
+
+  test('автор-студент: статус — исход из снимка отзыва', () => {
+    const review = reviewOf(1, { authorOutcome: 'dropped' });
+
+    const card = cardOf(OWNER, review).build(NAMES, STREAM);
+
+    expect(card.author).toStrictEqual({
+      name: 'Иван Студент',
+      role: 'student',
+      status: 'dropped',
+    });
+  });
+
+  test('автор-ментор: статуса нет', () => {
+    const review = reviewOf(1, {
+      direction: 'mentor_student',
+      authorId: MENTOR,
+      authorOutcome: undefined,
+    });
+
+    const card = cardOf(AUTHOR, review).build(NAMES, STREAM);
+
+    expect(card.author).toStrictEqual({
+      name: 'Алексей Ментор',
+      role: 'mentor',
+    });
+  });
+
+  test('адресат — студент, по чьему итогу открыт повод: статус — итог повода', () => {
+    const review = reviewOf(1, {
+      direction: 'mentor_student',
+      authorId: MENTOR,
+    });
+    const occasion = occasionOf({
+      subjectId: OWNER,
+      subjectOutcome: 'completed_not_passed',
+    });
+
+    const card = cardOf(OWNER, review, occasion).build(NAMES, STREAM);
+
+    expect(card.recipient).toStrictEqual({
+      name: 'Марина Иванова',
+      role: 'student',
+      status: 'completed_not_passed',
+    });
+  });
+
+  test('адресат — другой студент потока (не субъект повода): статуса нет', () => {
+    const review = reviewOf(1, { direction: 'student_student' });
+
+    const card = cardOf(VIEWER, review).build(NAMES, STREAM);
+
+    expect(card.recipient).toStrictEqual({ role: 'student' });
+  });
+
+  test('адресат-ментор: статуса нет', () => {
+    const card = cardOf(MENTOR).build(NAMES, STREAM);
+
+    expect(card.recipient).toStrictEqual({
+      name: 'Алексей Ментор',
+      role: 'mentor',
+    });
+  });
+
+  test('имя не найдено — поля name нет у автора, адресата и ментора повода', () => {
+    const card = cardOf(OWNER).build(new Map(), STREAM);
+
+    expect(card.author).toStrictEqual({
+      role: 'student',
+      status: 'completed_passed',
+    });
+    expect(card.recipient).toStrictEqual({ role: 'mentor' });
+    expect(Object.keys(card.occasion ?? {})).not.toContain('mentor');
+  });
+});
