@@ -294,10 +294,12 @@ describe('прогресс студента — примеры и загрузк
         expect(data.student.name).toBe(NAME);
       }
 
-      const world = load
+      const days = data.progress.days;
+      const base = load
         .world(data.student.state as Fate)
         .withWatch(watchOf(data))
         .withSigns(data.student.signs ?? []);
+      const world = typeof days === 'number' ? base.withDays(days) : base;
       const screen = await open(world.kit(), SUBJECTS[load.viewer]);
 
       expect(screen.view().status).toBe('ready');
@@ -438,6 +440,18 @@ describe('прогресс студента — аудитория и чтени
     expect(closed.view().status).toBe('ready');
     expect(dataOf(closed).progress).toStrictEqual(dataOf(live).progress);
     expect(dataOf(closed).student.state).toBe('left');
+  });
+
+  test('дни в обучении, посчитанные доменом, переходят в прогресс как есть', async () => {
+    const screen = await open(studentWorld().withDays(15).kit());
+
+    expect(dataOf(screen).progress.days).toBe(15);
+  });
+
+  test('домен дней не посчитал — поля `days` в прогрессе нет', async () => {
+    const screen = await open(studentWorld().kit());
+
+    expect('days' in dataOf(screen).progress).toBe(false);
   });
 
   test('ушёл: признаки исхода записи переданы в данные как есть — причину ухода назовёт вид', async () => {

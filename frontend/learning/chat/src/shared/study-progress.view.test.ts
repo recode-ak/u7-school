@@ -124,7 +124,7 @@ describe('мой прогресс — текст беседы', () => {
       '⚡ Спринтер (< 5 мин.): 2 шаг(ов)',
       '🐢 Вдумчивый (< 15 мин.): 0 шаг(ов)',
       '📚 Исследователь (> 15 мин.): 0 шаг(ов)',
-      '📅 В обучении: с 26.08.2026',
+      '📅 В обучении: с 26.08.2026 (15 дн.)',
     ]);
   });
 
@@ -187,6 +187,40 @@ describe('мой прогресс — текст беседы', () => {
     expect(lines.some((line) => line.startsWith('📅 В обучении'))).toBe(false);
   });
 
+  test('дата записи и дни — после даты в скобках «(N дн.)»', () => {
+    const full = exampleData('full') as {
+      progress: Record<string, unknown>;
+    };
+
+    const lines = linesOf(
+      dataFor({ progress: { ...full.progress, days: 15 } }),
+    );
+
+    expect(lines).toContain('📅 В обучении: с 26.08.2026 (15 дн.)');
+  });
+
+  test('дата записи есть, дней нет — строка без скобок', () => {
+    const full = exampleData('full') as {
+      progress: Record<string, unknown>;
+    };
+    const { days: _days, ...rest } = full.progress;
+
+    const lines = linesOf(dataFor({ progress: rest }));
+
+    expect(lines).toContain('📅 В обучении: с 26.08.2026');
+  });
+
+  test('даты записи нет, дни есть — строки «В обучении» нет', () => {
+    const full = exampleData('full') as {
+      progress: Record<string, unknown>;
+    };
+    const { enrolledAt: _enrolledAt, ...rest } = full.progress;
+
+    const lines = linesOf(dataFor({ progress: { ...rest, days: 15 } }));
+
+    expect(lines.some((line) => line.startsWith('📅 В обучении'))).toBe(false);
+  });
+
   test('дата записи — по зоне места: 22:00 UTC 25 августа в Уральске уже 26-е', () => {
     const full = exampleData('full') as {
       progress: Record<string, unknown>;
@@ -198,7 +232,9 @@ describe('мой прогресс — текст беседы', () => {
       }),
     );
 
-    expect(lines).toContain('📅 В обучении: с 26.08.2026');
+    expect(
+      lines.some((line) => line.startsWith('📅 В обучении: с 26.08.2026')),
+    ).toBe(true);
   });
 
   const SESSION_LINES = ['🗓 Занятий: 12', '⏱ Закрыто таймером: 25% занятий'];

@@ -70,6 +70,7 @@ const STUDYING = {
   medianMinutes: 4,
   categories: TIMED_CATEGORIES,
   enrolledAt: ENROLLED_AT,
+  days: 15,
   sessions: { count: 0, unclosedPercent: null },
 };
 
@@ -81,6 +82,7 @@ const FINISHED = {
   medianMinutes: 4,
   categories: TIMED_CATEGORIES,
   enrolledAt: ENROLLED_AT,
+  days: 15,
   sessions: { count: 0, unclosedPercent: null },
 };
 
@@ -94,6 +96,7 @@ const LEFT = {
   medianMinutes: 4,
   categories: TIMED_CATEGORIES,
   enrolledAt: ENROLLED_AT,
+  days: 15,
   sessions: { count: 0, unclosedPercent: null },
 };
 
@@ -109,7 +112,7 @@ export const StudyProgressScreenDef = ScreenDef.define({
   name: 'studyProgress',
   label: '📊 Прогресс студента',
   description:
-    'Общий экран прогресса записи студента: шаги и проекты модуля, текущий проект и урок, типичное время на шаг, шаги по категориям времени, дата записи, состояние записи, отставание и последняя активность. Адрес — запись студента; поток берётся из прогресса записи. Данные — `GetStudentProgressUcDef` (запись, модуль, проекты, карточка, признак «ждёт итога»), поток — `GetStreamUcDef`. Аудитория по ответам UC: `student` — своя запись (`GetStudentInStreamUcDef` вернул эту же запись), `mentor` — `canManage` потока записи, `guest` — все прочие (студент того же потока на чужой записи, ментор другого потока, организатор). Имя студента — `GetUsersByIdsUcDef`, только не студенту. Закрытая запись видна как живая. «📜 История шагов» — всем аудиториям (история публична); скрытые действия: «Итог» — только ментору и не выбывшему, «К учёбе» — только студенту. Записи нет — отказ домена.',
+    'Общий экран прогресса записи студента: шаги и проекты модуля, текущий проект и урок, типичное время на шаг, шаги по категориям времени, дата записи и дни в обучении, состояние записи, отставание и последняя активность. Адрес — запись студента; поток берётся из прогресса записи. Данные — `GetStudentProgressUcDef` (запись, модуль, проекты, карточка, признак «ждёт итога»), поток — `GetStreamUcDef`. Аудитория по ответам UC: `student` — своя запись (`GetStudentInStreamUcDef` вернул эту же запись), `mentor` — `canManage` потока записи, `guest` — все прочие (студент того же потока на чужой записи, ментор другого потока, организатор). Имя студента — `GetUsersByIdsUcDef`, только не студенту. Закрытая запись видна как живая. «📜 История шагов» — всем аудиториям (история публична); скрытые действия: «Итог» — только ментору и не выбывшему, «К учёбе» — только студенту. Записи нет — отказ домена.',
   hint: 'Как идёт учёба студента: шаги, проекты, текущий этап и темп',
   params: v.strictObject({
     studentId: F.uuid('записи студента'),
@@ -242,6 +245,15 @@ export const StudyProgressScreenDef = ScreenDef.define({
           v.pipe(
             v.number(),
             v.description('Когда записан в поток, мс; нет — не известно'),
+          ),
+        ),
+        days: v.optional(
+          v.pipe(
+            F.int('Дней в обучении'),
+            v.minValue(1),
+            v.description(
+              'Дней в обучении по дням школы; нет — домен не посчитал',
+            ),
           ),
         ),
         sessions: v.pipe(

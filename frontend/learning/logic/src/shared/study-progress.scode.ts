@@ -121,6 +121,7 @@ export class StudyProgressScreenCode extends ScreenCode<
           : { medianMinutes: card.medianTimeMinutes }),
         categories: card.timeCategories,
         enrolledAt: student.enrolledAt,
+        ...(calc.days === undefined ? {} : { days: calc.days }),
         sessions: {
           count: card.sessions.count,
           unclosedPercent: card.sessions.unclosedPercent,

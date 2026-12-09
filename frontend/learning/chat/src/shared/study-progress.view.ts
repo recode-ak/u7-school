@@ -48,8 +48,8 @@ const heading = (
  * Общий прогресс студента в беседе (паритет с S06): заголовок по аудитории,
  * строки состояния и последнего занятия, прогресс по модулю, по текущему
  * проекту (пока программа не пройдена), темп и усидчивость, категории с
- * подписями-диапазонами и дата записи по зоне места. Раскладка от аудитории
- * не зависит. Что и кому показывать, решает код экрана
+ * подписями-диапазонами, дата записи и дни в обучении по зоне места.
+ * Раскладка от аудитории не зависит. Что и кому показывать, решает код экрана
  * (`study-progress.scode.ts`).
  */
 export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
@@ -128,6 +128,9 @@ export const StudyProgressView = ScreenPresenter.of(StudyProgressScreenDef, {
         .paragraph()
         .bold('📅 В обучении:')
         .text(` с ${zone.formatDate(progress.enrolledAt)}`);
+      if (progress.days !== undefined) {
+        text.text(` (${progress.days} дн.)`);
+      }
     }
     return kit.message(text.build());
   },

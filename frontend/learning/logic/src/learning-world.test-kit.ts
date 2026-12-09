@@ -571,6 +571,8 @@ export class LearningWorld {
   tree: NavigationTree | undefined;
   /** Темп студента: медиана и категории времени в карточке прогресса. */
   pace: StudyPace = NO_PACE;
+  /** Дней в обучении в ответе `getStudentProgress` (`progress.days`); нет — домен не посчитал. */
+  days: number | undefined;
   /** Запись жива, а прогресса в ответе нет: экран программы закрывается отказом. */
   progressGone = false;
   /** Признаки исхода записи студента программы (`student().outcome.signs`). */
@@ -712,6 +714,12 @@ export class LearningWorld {
     return this;
   }
 
+  /** Дней в обучении, которые домен отдал в прогрессе студента программы. */
+  withDays(days: number): this {
+    this.days = days;
+    return this;
+  }
+
   /** Ответ без `progress`: запись есть, а потока, по чьему снимку он считается, нет. */
   withProgressGone(): this {
     this.progressGone = true;
@@ -815,6 +823,7 @@ export class LearningWorld {
           module: moduleProgress(this.tree),
           ...progressCard(this.tree, this.pace, this.sessions, this.watch),
           tree: this.tree,
+          ...(this.days === undefined ? {} : { days: this.days }),
           awaitsOutcome:
             this.awaitsOutcome ??
             awaitsOutcomeOf(student.inProgress, this.tree),
