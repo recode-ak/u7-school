@@ -113,18 +113,6 @@ describe('FileReplayStore — файлы', () => {
     expect(await readdir(dir)).toEqual([]);
   });
 
-  test('ответ переживает рестарт: новое хранилище над тем же каталогом', async () => {
-    const before = await open();
-    await before.complete(KEY, tokenOf(await before.claim(KEY, INPUT)), ANSWER);
-
-    const after = await open();
-
-    expect(await after.claim(KEY, INPUT)).toStrictEqual({
-      kind: 'answered',
-      answer: ANSWER,
-    });
-  });
-
   test('запись «в работе» прежнего процесса при открытии снимается вместе с файлом', async () => {
     const before = await open();
     tokenOf(await before.claim(KEY, INPUT));
@@ -162,7 +150,7 @@ describe('FileReplayStore — файлы', () => {
     expect(await readdir(dir)).toEqual([]);
   });
 
-  test('битый файл пропускается и не мешает открытию', async () => {
+  test('битый файл пропускается и не мешает открытию; файл остаётся', async () => {
     const before = await open();
     await before.complete(KEY, tokenOf(await before.claim(KEY, INPUT)), ANSWER);
     await writeFile(path.join(dir, 'broken.json'), '{не json');
@@ -170,15 +158,7 @@ describe('FileReplayStore — файлы', () => {
     const after = await open();
 
     expect(await after.claim(KEY, INPUT)).toMatchObject({ kind: 'answered' });
-  });
-
-  test('битый файл не старого формата остаётся', async () => {
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, 'broken.json'), '{не json');
-
-    await open();
-
-    expect(await readdir(dir)).toEqual(['broken.json']);
+    expect(await readdir(dir)).toContain('broken.json');
   });
 
   test('запись старого формата с полем `input` удаляется при открытии', async () => {

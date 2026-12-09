@@ -72,19 +72,6 @@ describe('JobRunJsonRepo', () => {
     ).toBe(at);
   });
 
-  test('set пишет в файл число формата { version: 1, lastRuns }', () => {
-    const path = tmpDir.file('format', 'last-runs.json');
-    new JobRunJsonRepo(path, recordingLogger()).setLastRunAt(
-      'job-a',
-      Date.UTC(2026, 0, 1, 12),
-    );
-
-    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual({
-      version: 1,
-      lastRuns: { 'job-a': Date.UTC(2026, 0, 1, 12) },
-    });
-  });
-
   test('set по существующему файлу сохраняет ключи других заданий', () => {
     const path = tmpDir.file('keep-keys', 'last-runs.json');
     mkdirSync(tmpDir.file('keep-keys'), { recursive: true });

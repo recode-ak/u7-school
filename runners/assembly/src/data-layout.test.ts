@@ -1,7 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { DATA_FILES, DATA_MODULES } from './data-layout';
+import { DATA_FILES, DATA_MODULES, JOB_RUNS_FILE } from './data-layout';
 
 const MODULES = DATA_MODULES;
+
+/** Каталоги верхнего уровня `data/`, которые `scripts/backup.sh` не берёт (`EXCLUDE`). */
+const OUTSIDE_BACKUP = [
+  'backup',
+  'backup-adhoc',
+  'oplog',
+  'replay',
+  'fixtures',
+  'sources',
+  'fullstack-js',
+];
 
 describe('DATA_FILES', () => {
   test('покрыты все агрегаты всех модулей, кроме агрегатов без репозитория', () => {
@@ -17,25 +28,15 @@ describe('DATA_FILES', () => {
     expect(Object.keys(DATA_FILES).filter((k) => !names.has(k))).toEqual([]);
   });
 
-  // Ключ — имя агрегата `group-participant`; путь закреплён: файл
-  // участников группы входит в бэкап по каталогу `streams/` без правки скрипта.
-  test('участники группы студентов — streams/group-participants.json', () => {
-    expect(DATA_FILES['group-participant']).toBe(
-      'streams/group-participants.json',
+  // Бэкап берёт всё в `data/`, кроме перечисленных каталогов: файл агрегата
+  // входит в него без правки скрипта, пока лежит в подкаталоге вне списка.
+  test('файлы данных лежат в подкаталогах, которые бэкап берёт целиком', () => {
+    const outside = [...Object.values(DATA_FILES), JOB_RUNS_FILE].filter(
+      (file) => {
+        const [dir, ...rest] = file.split('/');
+        return rest.length === 0 || OUTSIDE_BACKUP.includes(dir ?? '');
+      },
     );
-  });
-
-  // Ключ — имя агрегата `group-review`: круг пересмотра выпускников,
-  // одна запись на школу; файл входит в бэкап по каталогу `streams/`.
-  test('круг пересмотра выпускников — streams/group-reviews.json', () => {
-    expect(DATA_FILES['group-review']).toBe('streams/group-reviews.json');
-  });
-
-  // Ключ — имя агрегата `stream-numerator`: нумератор потоков школы,
-  // одна запись на школу; файл входит в бэкап по каталогу `streams/`.
-  test('нумератор потоков школы — streams/stream-numerators.json', () => {
-    expect(DATA_FILES['stream-numerator']).toBe(
-      'streams/stream-numerators.json',
-    );
+    expect(outside).toEqual([]);
   });
 });
