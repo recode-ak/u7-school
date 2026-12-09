@@ -28,8 +28,8 @@
 
 | Модуль | Фаза | Файлов | Тестов до | Время, с | Тестов после |
 |---|---|---|---|---|---|
-| `platform/domain` | 4 | 125 | 2078 | 0,43 | |
-| `platform/kernel` | 4 | 2 | 49 | 0,13 | |
+| `platform/domain` | 4 | 125 | 2078 | 0,43 | 1134 (94 файла) |
+| `platform/kernel` | 4 | 2 | 49 | 0,13 | 22 |
 | `backend/stream` | 5 | 78 | 754 | 0,50 | |
 | `backend/course` | 5 | 21 | 186 | 0,22 | |
 | `backend/user` | 5 | 11 | 69 | 0,16 | |
@@ -833,6 +833,12 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф4 · разметка `platform/` (`dmg-test-designer`, pi) | flash | 127 файлов; признаки путает (положительные переходы как Б-21, вопросы Ar как Б-8, пороги правил как Б-12) — массовый список сверен оркестратором и сужен до § 6.3 — $0.19, 70 ходов |
 | Ф4 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет, 2078 → 2036 — $0.03, 25 ходов |
 | Ф4 · эталон `wish` (`dmg-test-designer`) | Opus, xhigh | 154 → 82, 21 мутация прод-кода подтверждает «где покрыто», 3 слабых теста переписаны (Б-16), 8 уроков → бриф и чек-лист § 7 — 18 мин, 311k |
+| Ф4 · `course`, `user`, `dossier`, `kernel` (`dmg-test-designer`) | Sonnet | 345 → 177, ≈45 мутаций, 3 дыры; удалил `index.test.ts` (§ 6.3, держит `tsc`) — 11 мин, 249k |
+| Ф4 · `stream/student` | Sonnet | 488 → 266, ≈45 мутаций; удалил `student.errors.test.ts` (требование Т10, не литерал Def) — возвращён оркестратором, урок 11 брифа — 13 мин, 295k |
+| Ф4 · `questionnaire`, `peer-review` | Sonnet | 241 → 139, 86 → 54, 9 двойников слиты, ≈180 мутаций, 7 тестов переписаны под укус — 19 мин, 360k |
+| Ф4 · `stream/stream` и малые агрегаты | Sonnet | 401 → 201, ≈100 мутаций, Б-13 `hasLiveTopic` — 17 мин, 317k |
+| Ф4 · корень `stream` (DQS/DCS) | Sonnet | 370 → 236, ≈250 мутаций, 14 тестов переписаны под укус — 23 мин, 408k |
+| Ф4 · сверка оркестратором | Opus | параллельные шаги сняли оба конца пары (`isAdmittedByOrganizer`: таблица Ar ↔ тесты DCS/DQS) — мутацией подтверждено, что ветку держат `requestJoin` и `GroupFactsCollector`, ссылки перенесены; урок — якоря сверять скриптом после каждой волны |
 
 ## Якоря
 
@@ -934,3 +940,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | дубли вне границ: `backend/wish/src/wish/er/{fulfill-wish,invite-wishers,wish-from-next-choice}.er.test.ts` повторяют ветки DCS (Б-1), `SERVER_INTERNAL` (Б-9); `runners/u7-bot/tests/wish/wish-legacy-records.integration.test.ts` — фолбэк (Б-9) | эталон Ф4 | Ф5 `wish`, Ф8 |
 | `canInvite` — рукописная копия `from` (`expressed \| confirmed`); состояние «модуль в pending» недостижимо, но стерегут два места | эталон Ф4 | `discussion.md` проекта: `invite` переходом Def или `refine` в state — правка прод-кода вне трека |
 | снимок `docs/state` не показывает `F.service`, ветки `variant` и payload событий и ошибок — тесты их меток единственный страж | оркестратор Ф4 | `discussion.md` `dmg-core`: колонка «Метка» для `F.service`, payload событий |
+| дыры покрытия домена (≈25, мутация не роняет ни одного теста) | шаги Ф4 | `T-DEBT-27` |
+| дубли вне границ в `backend/` (`course`: UC выбора курса; `stream`: `approve`/`decline-enrollment-request`, `stream-students`, `create`/`edit-stream`, `sync`/`preview-stream-content-sync`, `list-alumni-review`, `dismiss-alumni`, `list-group-exclusions`; `questionnaire`: `answer`, `go-back`, `skip-clarification`, `keep-answer` — `NOT_IN_PROGRESS`) | шаги Ф4, отчёты `inventory/f4/decisions-*.md` | Ф5 — аудит своего модуля |
+| сомнения шагов: `UserAr.isMentor()`, геттеры `ReviewAr` без читателей (Б-13), `WishAr.create`; инвариант D-69 состава `contract.ts` и «в `label` нет сырого статуса» — в `arch:check`; `StudySessionLog` без своего теста; `single-record-reads` — сканер в тесте | шаги Ф4 | Ф5 (Б-13 по модулю); `discussion.md` проекта — кандидаты в `arch:check` (DISC-OS-12) |
+| 5 предупреждений biome `noUnusedImports` в прод-файлах, которые трек не трогал (`platform/domain/src/{questionnaire,user}/**/uc/*.uc.ts`, `platform/ui/src/{peer-review,questionnaire}/shared/*.ts`) | `check` Ф4 | сообщить Нурболату; чужой код — без спроса не правится |
