@@ -33,7 +33,7 @@
 
 Порядок: Ф1 → (Ф2, Ф3) → Ф4 → Ф5 → Ф6 → Ф7 → Ф8 → Ф9 → Ф10 → Ф11 → Ф12 [→ Ф13]. Ф2 и Ф3 не зависят от Ф1 и друг от друга; Ф4 — после Ф1 (`directChannel`); Ф5 — после Ф1 и Ф4; Ф6 — после Ф2 (`days`); Ф8 — после Ф1 и Ф5; Ф9 — после Ф2, Ф3, Ф8; Ф10 — после Ф4 и Ф8; Ф11 — после Ф8 и Ф10 (кирпич связи).
 
-## Фаза 1: домен `user` — правило имени, временное имя, правка, часовой пояс, ник
+## Фаза 1: домен `user` — правило имени, временное имя, правка, часовой пояс, ник [checkpoint: e629661]
 
 - [x] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator) `1d05eba`
 - [x] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: правило имени (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`; по решению 13 spec — схема valibot `UserName`, не класс), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name` и источником (личка → `directChannel: 'open'`, группа → `'never'`), признак личного канала `directChannel?: 'open' | 'blocked' | 'never'` в state и `UserView` и UC его смены (только при смене, вызывает раннер), ошибка `USER_NAME_INVALID` с причиной (`too_short`, `too_long`) `1a77638`
@@ -44,7 +44,7 @@
     - [x] запись без `nameSource` и `directChannel` читается (старые записи)
 - [x] Task: Green — `dmg-domain-author` (агрегат, VO, UC, ошибки, Policy в `platform/domain/src/user`), `dmg-api-author` (`backend/user/src`); состав модуля — `user.module.test.ts`; `bun run check` `7ddd534`
 - [x] Task: Ревью — `dmg-reviewer`: тесты `user` целиком (TST-08) `7ddd534`, дубли сообщества — `9f4b9dd`
-- [ ] Task: Conductor - User Manual Verification 'Домен user' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Домен user' (Protocol in workflow.md) `e629661`
 
 **Приёмка Ф1:**
 - критерии spec 1, 2 (домен), 3 (UC) закрыты тестами VO и UC;
