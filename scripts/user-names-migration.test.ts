@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { UserJsonRepo, type UserRepo } from '@u7-scl/be-user';
 import {
   USER_NAME_DEFAULT,
@@ -107,7 +107,7 @@ describe('UserNamesMigration.plan — класс записи', () => {
     ]);
   });
 
-  it('все классы вместе: в changes ровно «друг» и непригодные; total и given посчитаны', async () => {
+  it('счётчики плана: всего, задано человеком, пригодны (включая те, что чистка изменила бы)', async () => {
     const all = [
       given,
       givenDrug,
@@ -121,10 +121,9 @@ describe('UserNamesMigration.plan — класс записи', () => {
     ];
     const { migration } = await setup(all);
     const plan = await migration.plan();
-    expect(uuids(plan.changes)).toEqual(uuids([drug, dot, invisible]));
     expect(plan.total).toBe(all.length);
     expect(plan.kept.given).toBe(2);
-    expect(uuids(plan.cleanable)).toEqual(uuids([spaced]));
+    expect(plan.kept.suitable).toBe(4);
   });
 
   it('plan ничего не пишет: байты файла те же', async () => {
@@ -180,10 +179,10 @@ describe('UserNamesMigration.apply', () => {
 
   it('отказ записи одной записи не мешает остальным: она в failed', async () => {
     const { path, repo } = await setup(all);
-    const save = mock<UserRepo['save']>(async (ar) => {
+    const save: UserRepo['save'] = async (ar) => {
       if (ar.uuid === dot.uuid) throw new Error(`отказ записи ${ar.uuid}`);
       await repo.save(ar);
-    });
+    };
     const failing: Pick<UserRepo, 'findAll' | 'findById' | 'save'> = {
       findAll: (filter) => repo.findAll(filter),
       findById: (uuid) => repo.findById(uuid),

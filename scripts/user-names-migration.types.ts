@@ -1,3 +1,5 @@
+import type { UserRepo } from '@u7-scl/be-user';
+
 /** Запись, которую миграция приведёт к «имени по умолчанию»; «станет» — всегда `USER_NAME_DEFAULT`. */
 export type NameChange = {
   readonly uuid: string;
@@ -25,10 +27,7 @@ export type NameMigrationResult = {
   readonly written: number;
   /** Записи, переставшие подлежать изменению между планом и применением. */
   readonly stale: number;
-  readonly failed: readonly {
-    readonly uuid: string;
-    readonly message: string;
-  }[];
+  readonly failed: readonly FailedName[];
 };
 
 /** Ввод-вывод скрипта: подменяется в тестах. */
@@ -38,3 +37,18 @@ export interface MigrationIo {
   /** Вопрос оператору; `null` — ввода нет. */
   prompt(question: string): string | null;
 }
+
+/** Запись, которую не удалось сохранить. */
+export type FailedName = {
+  readonly uuid: string;
+  readonly message: string;
+};
+
+/** Порт репозитория, нужный миграции. */
+export type MigrationRepo = Pick<UserRepo, 'findAll' | 'findById' | 'save'>;
+
+/** Класс записи по правилам миграции. */
+export type Verdict =
+  | { readonly kind: 'given' }
+  | { readonly kind: 'change'; readonly reason: string }
+  | { readonly kind: 'suitable'; readonly cleaned: string };

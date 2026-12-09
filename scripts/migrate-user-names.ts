@@ -1,17 +1,12 @@
 /**
- * migrate-user-names — приводит имена пользователей к правилу имени:
- * непригодные имена и прежнее «друг» становятся «Без имени»
- * (`nameSource: 'default'`); имена, заданные людьми, не трогаются. Одноразово.
+ * Приводит имена пользователей к правилу имени (одноразово).
  *
- * Использование:
  *   bun run scripts/migrate-user-names.ts --dry-run   # только отчёт
  *   bun run scripts/migrate-user-names.ts             # отчёт → [y/N] → запись
  *
- * Каталог данных — `DB_DIR` (по умолчанию `data`). Запись — только после
- * подтверждения `y`.
- *
- * ⚠️ Перед запуском на живых данных: остановить бота (`pm2 stop u7-school-bot`)
- * и сделать `bun run backup`; порядок — `docs/ops/data.md`.
+ * Каталог данных — `DB_DIR` (по умолчанию `data`).
+ * ⚠️ На живых данных: остановить бота и сделать `bun run backup`.
+ * @see docs/ops/data.md
  */
 import { resolve } from 'node:path';
 import { DATA_FILES } from '@u7-scl/assembly';

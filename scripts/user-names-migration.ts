@@ -1,15 +1,15 @@
-import type { UserRepo } from '@u7-scl/be-user';
 import { type UserAr, UserName } from '@u7-scl/domain/user/contract';
 import type { Timestamp } from 'dmg-core';
 import * as v from 'valibot';
 import type {
   CleanableName,
+  FailedName,
+  MigrationRepo,
   NameChange,
   NameMigrationResult,
   NamePlan,
+  Verdict,
 } from './user-names-migration.types';
-
-type MigrationRepo = Pick<UserRepo, 'findAll' | 'findById' | 'save'>;
 
 /**
  * Прежнее имя по умолчанию бота (удалено из кода в `3f105c41e`,
@@ -18,11 +18,6 @@ type MigrationRepo = Pick<UserRepo, 'findAll' | 'findById' | 'save'>;
 const LEGACY_DEFAULT_NAME = 'друг';
 
 const LEGACY_REASON = 'прежнее имя по умолчанию бота';
-
-type Verdict =
-  | { readonly kind: 'given' }
-  | { readonly kind: 'change'; readonly reason: string }
-  | { readonly kind: 'suitable'; readonly cleaned: string };
 
 /**
  * Приведение имён пользователей к правилу `UserName`: непригодные имена и
@@ -64,7 +59,7 @@ export class UserNamesMigration {
   async apply(plan: NamePlan): Promise<NameMigrationResult> {
     let written = 0;
     let stale = 0;
-    const failed: { uuid: string; message: string }[] = [];
+    const failed: FailedName[] = [];
     for (const { uuid } of plan.changes) {
       try {
         const ar = await this.repo.findById(uuid);

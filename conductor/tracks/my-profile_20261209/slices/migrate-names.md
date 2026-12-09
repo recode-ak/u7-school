@@ -198,4 +198,10 @@ DOM-02, DOM-10, API-03, CODE-01, CODE-02, CODE-04, TST-01, TST-04, TST-06, TST-0
 
 ## Отчёты
 
-<!-- Отчёты тестировщика, автора, data-keeper и ревьюера — сюда. -->
+**Red** (`dmg-test-designer`, Sonnet): 3 теста Ar, ядро и CLI; 5 красных (нет метода, нет модулей). Решения: `MigrationIo.prompt` синхронный (как `SyncIo`), `written`/`stale` — числа, `CleanableName` — отдельный тип.
+
+**Green** (`dmg-api-author`, Sonnet): эскалация ARC-04 — тесты импортировали `UserArDef`/`UserState` мимо `contract.ts`; orchestrator — вариант A: тесты на `UserView` из contract, отказ записи — обычная `Error` (класс ошибки тесту не важен). `Timestamp` — из `dmg-core`, не `dmg-core/app`.
+
+**`dmg-data-keeper`** (Sonnet, прогон на копии): выкатывать можно с правками порядка — E1 `bun run backup` без причины при неизменных данных снимок не создаёт → `--name=before-migrate-names`; E2 — миграция только на новой сборке; W1 — `pm2 status`; W2 — запись нормализует все записи файла (по значению, не по байтам); W3 — откат после запуска бота только точечно; W4 — отчёт dry-run в `data/backup-adhoc/`; I1 — `failed`, повтор, `.tmp`. Всё внесено в `docs/ops/data.md` orchestrator-ом. Тест «legacy-сосед нормализуется» не взят: поведение репозитория, не скрипта.
+
+**Ревью** (`dmg-reviewer`, Opus high): блокеров нет. warn — CLI-тест после `y` дублировал правило применения; сводка dry-run не проверялась → исправлено тестировщиком. info — «все классы вместе» сужен до счётчиков (`kept.suitable` теперь проверен), `mock` → функция, типы `MigrationRepo`/`Verdict`/`FailedName` в `.types.ts`, `@see docs/ops/data.md` → исправлено. Тест «Telegram ID и ник не в отчёте» оставлен (персональные данные). Тестов 25 против ≈15 брифа — ветки `it.each` по классам.
