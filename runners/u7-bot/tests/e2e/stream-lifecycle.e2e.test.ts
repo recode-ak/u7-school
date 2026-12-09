@@ -294,11 +294,29 @@ describe('E2E: жизненный цикл потока — запуск, зав
 
   // ── Запуск потока ──
 
-  test('«🚀 Запустить» на наборе — поток идёт, карточка перечитана, первый шаг выдан студентам', async () => {
+  test('«🚀 Запустить» на наборе — подтверждение, «Нет» возвращает карточку, поток в наборе', async () => {
     await openStreamCard(mentor, '🟡 JS Core — набор');
     expect(labelsOfLast(mentor)).toContain(LAUNCH);
 
     await mentor.press(LAUNCH);
+
+    expect(mentor.last().text).toContain('Запустить поток?');
+    expect(mentor.last().text).toContain('Набор закроется');
+    expect(labelsOfLast(mentor)).toEqual(expect.arrayContaining(['Да', 'Нет']));
+
+    await mentor.press('Нет');
+
+    expect(mentor.last().text).toContain('JS Core — набор');
+    expect(labelsOfLast(mentor)).toContain(LAUNCH);
+    expect((await streamState('stream-launch')).status).toBe('enrollment');
+  });
+
+  test('«Да» на подтверждении запуска — поток идёт, карточка перечитана, первый шаг выдан студентам', async () => {
+    await openStreamCard(mentor, '🟡 JS Core — набор');
+    expect(labelsOfLast(mentor)).toContain(LAUNCH);
+
+    await mentor.press(LAUNCH);
+    await mentor.press('Да');
 
     expect(mentor.last().text).toContain('JS Core — набор');
     expect(mentor.last().text).toContain('Идёт обучение');
@@ -395,6 +413,7 @@ describe('E2E: жизненный цикл потока — запуск, зав
     await changeBehindCard('stream-not-ready', 'activate');
 
     await mentor.press(LAUNCH);
+    await mentor.press('Да');
 
     expect(mentor.last().text).toContain('Недопустимый переход статуса');
     expect(mentor.last().text).toContain('не может быть запущен');

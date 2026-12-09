@@ -63,7 +63,7 @@ export const StudentErrors = ErrorDef.define('STUDENT', {
   },
   PREREQUISITE_NOT_PASSED: {
     kind: 'conflict',
-    label: 'Сначала пройдите предыдущий модуль',
+    label: 'Сначала пройди предыдущий модуль курса',
     description: 'Предыдущий модуль курса не пройден.',
     payload: v.object({
       moduleTitle: v.pipe(

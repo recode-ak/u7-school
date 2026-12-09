@@ -157,6 +157,11 @@ export const StreamCardScreenDef = ScreenDef.define({
       description: 'Переводит поток из набора в идущие.',
       hint: 'Начать обучение: поток перейдёт из набора в идущие',
       uc: ActivateStreamUcDef,
+      confirm: {
+        label: '🚀 Запустить поток?',
+        description:
+          'Набор закроется, студенты получат первый шаг. Вернуть поток в набор нельзя.',
+      },
     },
     complete: {
       label: '✅ Завершить',

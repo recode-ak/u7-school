@@ -498,12 +498,23 @@ describe('карточка потока — переходы и выходы', (
 });
 
 describe('карточка потока — запуск, завершение, архив', () => {
-  test('«Запустить» — без подтверждения, поток идёт, экран тот же с новыми действиями', async () => {
+  test('«Запустить» — сначала подтверждение без вызова, с подтверждением поток идёт, экран тот же с новыми действиями', async () => {
     const kit = managed().kit();
     const screen = await open(kit, MENTOR);
 
+    const asked = await screen.act({ action: 'activate', revision: 1, trace });
+
+    expect(asked).toEqual({
+      kind: 'confirm',
+      label: '🚀 Запустить поток?',
+      description:
+        'Набор закроется, студенты получат первый шаг. Вернуть поток в набор нельзя.',
+    });
+    expect(callsOf(kit, 'activateStream')).toEqual([]);
+
     const outcome = await screen.act({
       action: 'activate',
+      confirmed: true,
       revision: 1,
       trace,
     });
