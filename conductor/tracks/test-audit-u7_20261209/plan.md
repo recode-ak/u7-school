@@ -106,7 +106,8 @@
 
 ## Фаза 4: аудит `platform/` (127 файлов)
 
-- [ ] Task: Разметка `platform/kernel`, `platform/domain` (flash) — таблица тестов с вероятным признаком
+- [x] Task: Разметка `platform/kernel`, `platform/domain` (flash) — таблица тестов с вероятным признаком `9c56124`
+    - разметка — `inventory/f4/markup.md` (flash, $0.19); массовый проход по § 6.3 — flash ($0.03), список сверен оркестратором: 2078 → 2036; `*.marks.test.ts` — к суждению (снимок не показывает `F.service`, ветки `variant`, payload событий)
 - [ ] Task: Эталонный модуль домена (Opus) — решения и строки «где покрыто» как образец для Ф5–Ф8; уточнение чек-листа ревью
 - [ ] Task: Остальные модули домена (Sonnet), в том числе Б-6 `step.state`, `user.state`, `snapshot-diff.dqs`; `platform/kernel/src/local-zone.test.ts`; Б-18 (тест Def в домене ↔ тест UC модуля)
 - [ ] Task: Ревью — `dmg-reviewer` (Opus, xhigh) по чек-листу Ф1
