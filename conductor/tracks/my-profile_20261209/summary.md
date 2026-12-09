@@ -43,6 +43,12 @@
 | Ф3 | `dmg-security-auditor` | аудит чтений отзывов по `userId` | Opus | нет: `error`/`warn` нет; info — обход графа людей через `authorId` (следствие открытой модели, как и `listScopeReviews`) | — | нет | 67k токенов, 1 мин |
 | Ф3 | `dmg-reviewer` | ревью среза | Opus, high | да: 7 warn по тестам (дубли уровней, тавтологии пустого набора, тест свойств Def вне diff), лишний DQS в контракте | `error` нет; warn приняты все; `review.meaning.test.ts` оставлен (охраняет D-119) | нет | полезна; 122k токенов; лишние тесты снова частью из брифа |
 | Ф4 | `dmg-tech-lead` | бриф `slices/messages.md` | Sonnet, high | да: сборка — два файла (`u7-app.ts`, `data-layout.ts`; `gen` подсказывает несуществующий `app.ts`), `open-school.app.test.ts` целиком — тесты состава → удалить, бэкап захватывает `data/messages/` без правки, достижимость — через готовый `getUser` + `UserAr.readonly` (контракт `user` не меняется), текст не в событии (D-63) → `getMessage` для уведомления, проверка `replyTo` | всё принято; Q-1 (срок хранения текста) — herald, по таймауту → А | нет | 217k токенов, 61 вызов, 8 мин |
+| Ф4 | `dmg-test-designer` | red `messages` + правка теста json-repo + чистка по ревью | Sonnet, high | да: допущения о файлах и формах контекстов (по образцу `peer-review`) — авторы приняли без правок | всё принято; поле Ar напрямую в тесте json-repo (DOM-04) — вернул API-автор | нет | ~150k токенов на два вызова |
+| Ф4 | `dmg-domain-author` | green домена `messages` | Opus | да: `gen module` отказывает при существующем каталоге (тесты Red) — тесты переносил в scratchpad на время генерации; `gen` пишет `dmg-core: ^0.18.0` из npm — `bun install` падает, исправлено на git как у соседей | принято; `view()` в Ar сверх брифа — по D-44 | нет | 113k токенов, 5 мин |
+| Ф4 | `dmg-api-author` | green прикладного слоя и сборки | Sonnet | нет | эскалация (тест не компилируется) — верно не правил | нет | 89k токенов, 6 мин |
+| Ф4 | `dmg-security-auditor` | аудит `messages` | Opus, high | да: таблица видов вызывающего; info — заместитель читает переписку (по `delegation.md` §4 сообщения не `personal`, оставлено), текст в уведомлении Ф10 — только через `MdText` | `error`/`warn` нет | нет | 86k токенов, 2 мин |
+| Ф4 | `dmg-data-keeper` | `data/messages/` | Sonnet | нет: бэкап захватывает без правки, откат безопасен; напомнил про offsite и `F.sensitive` | принято → в долг Q-1 | нет | 34k токенов, 0,5 мин; дёшево |
+| Ф4 | `dmg-reviewer` | ревью среза | Opus, high | да: 12 info (лишние проверки `kind`/payload в тестах, комментарии от шаблона, ветка `replyTo` в `execute`), причина дефекта `gen` — `package-source.ts:100` | `error`/`warn` нет; info приняты, кроме smoke на фейке (решение брифа) и `if (!created.ok)` (образец) | нет | 124k токенов, 4 мин |
 
 **Итог постановки:** все пять отчётов изменили spec; переписывали не отчёты, а решения Нурболата поверх них (принцип «факты, оценивает человек», видимость отзывов, достижения вместо ролей). Дублей между `dmg-user` ×2 почти нет — у ментора свой взгляд. Итог пилота `dmg-user` и `dmg-product` — в Ф12 и в § 4.2 `agent-roles.md`.
 
@@ -103,6 +109,9 @@
 | Ф3 | `reviews-about.dqs.test.ts`: «`received` — число отзывов», два теста пустого набора | счётчик; пустой вход `map`/`Set` | тест `streams` (`{ received: 3, streams: 2 }`); тавтология (testing.md §5.1) |
 | Ф3 | `get-user-review-stats.uc.test.ts` «нет отзывов — нули», `list-reviews-about.uc.test.ts` «пустой ответ» | пустой ответ на UC | считает DQS, UC только передаёт |
 | Ф3 | `get-review-occasions.uc.test.ts` (файл): `name`, `type` Def | свойства Def | `docs/state` (DOC-11), `arch:check` (TST-09) |
+| Ф4 | `open-school.app.test.ts` (файл): состав приложения; «`dependsOn` — только входящие; у dossier пуст» | список модулей, `dependsOn` | `docs/state` (DOC-11), MAN-15 в `arch:check` (Q-6 брифа `user-study`) |
+| Ф4 | сгенерированные `messages.module.test.ts` (домен), заготовки тестов Def `send-message`/`get-message` | состав модуля, свойства Def | `docs/state`, `arch:check` (удалены сразу после `gen`) |
+| Ф4 | тесты `messages` по ревью: проверки `error.kind`, payload ошибок в UC-тестах (blocked, `USER_NOT_FOUND`), второй `pullEvents()`, «один непробельный символ» | `ErrorDef`; payload правила; стаб; фреймворк; граница regex | `ErrorDef`; `message.rules.test.ts`; тест «фасад запрошен по `toUserId`»; фреймворк; «ровно предел» |
 
 ## Для хвостов приёмки
 
@@ -110,6 +119,10 @@
 - Ф2: второй «понедельник» `frontend/mentoring/logic/src/view-student-history/history-calendar.ts` (`mondayOf`) при `SchoolDay.weekNumber` в домене — выровнять в Ф9 или позже (Q-5 брифа `user-study`).
 - Ф2: чужой код с `main` (`31387cf`) — неиспользуемый импорт в `platform/domain/src/user/user/uc/list-users.uc.ts` (biome warn); не правился.
 - Ф2: ссылки «Р-N»/«spec Р-14» в старых тестах `stream` (`student.ar.test.ts`, `studyTimeOf (Р-6)`) — вне среза; кандидат в машинную проверку CODE-04 (ревью Ф2).
+- Ф4: долг «политика хранения текста сообщений» (Q-1 брифа `messages` → А): срок, удаление, текст `F.sensitive` в offsite-бэкапе (`dmg-data-keeper`), рост `messages.json` (переписывается целиком) — завести в Ф12.
+- Ф4: `dmg-core gen` — `gen.package` пишет `dmg-core: ^<version>` из npm (`package-source.ts:100`), а проект ставит пакет из git → `bun install` падает; `gen module` отказывает при существующем каталоге модуля → ломает порядок «Red до `gen`». Кандидаты в `discussion.md` `dmg-core`.
+- Ф4: вход брифа Ф10 — текст и имя отправителя в уведомлении только через `MdText` (аудит, info); делегирование: `sendMessage`/`getMessage` не `personal` по `delegation.md` §4 — пересмотреть при подключении делегирования.
+- Ф4: smoke `backend/messages/src/messages.module.test.ts` на фейке и `StubFacade`, а `testing.md` §3 велит реальные репозитории — реальный репозиторий покрыт oplog-сценарием сборки (решение брифа).
 - Ф2: `testing.md` § 3 и TST-09 `dmg-core` 0.18.0 требуют «один тест состава на модуль», а при `docs.generated` состав держит DOC-11 — в `discussion.md` пакета (вместе с DISC-24).
 
 ## Для выкатки
