@@ -226,3 +226,144 @@
 9. Нет ссылок «Р-N», «Q-N» и номеров брифа в коде и тестах (CODE-04); ссылки на spec — по смыслу решения (напр. «решение 6 spec трека `my-profile`»), как в `get-user-study.uc.ts`.
 10. Число тестов: рост объяснён — новые DQS-тесты и два UC-файла; три теста сортировки и снимка переехали, не скопированы; один тест состава удалён.
 11. Аудит (следующая задача плана) получает таблицу «что отдаётся» выше и Q-1; открытых `error` быть не должно.
+
+## Отчёт dmg-test-designer (Red)
+
+Статус: готово. Red-тесты среза reviews-about написаны. Все новые тесты красные по правильной причине, остальные тесты модуля зелёные.
+
+**Файлы**
+- Новый: `/home/nur/dev/kalki/u7-school-my-profile/platform/domain/src/peer-review/review/reviews-about.dqs.test.ts`
+- Новый: `/home/nur/dev/kalki/u7-school-my-profile/backend/peer-review/src/review/uc/get-user-review-stats.uc.test.ts`
+- Новый: `/home/nur/dev/kalki/u7-school-my-profile/backend/peer-review/src/review/uc/list-reviews-about.uc.test.ts`
+- Правка: `/home/nur/dev/kalki/u7-school-my-profile/backend/peer-review/src/review/uc/list-my-reviews.uc.test.ts`
+- Правка: `/home/nur/dev/kalki/u7-school-my-profile/backend/peer-review/src/peer-review.module.test.ts`
+- Тест состава домена `platform/domain/src/peer-review/peer-review.module.test.ts` не трогал. Его удаляет доменный автор.
+
+**Сценарии**
+
+| Сценарий | Вид | Файл | Статус |
+|---|---|---|---|
+| новые наверху: `createdAt` по убыванию, `createdAt` — число | red | reviews-about.dqs.test.ts | red: нет модуля `./reviews-about.dqs` |
+| равные `createdAt` — порядок по `uuid` по убыванию | red | то же | red, то же |
+| снимок: все поля, у студента `authorOutcome` есть, у ментора ключа нет | red | то же | red, то же |
+| `snapshots()` пустого набора — `[]` | red | то же | red, то же |
+| `stats`: `received` = числу отзывов | red | то же | red, то же |
+| `stats`: `streams` — различные `scopeId`. Два отзыва из потока A (студент и ментор) и один из B дают `{received: 3, streams: 2}` | red | то же | red, то же |
+| `stats()` пустого набора — `{0, 0}` | red | то же | red, то же |
+| `getUserReviewStats`: `findByRecipient` вызван с `userId` из входа (не с uuid вызывающего), ответ — значения `stats()` | red | get-user-review-stats.uc.test.ts | red: нет `./get-user-review-stats.uc` |
+| `getUserReviewStats`: пустой ответ репозитория — нули | red | то же | red, то же |
+| `listReviewsAbout`: `findByRecipient` вызван с `userId` из входа, ответ — снимки | red | list-reviews-about.uc.test.ts | red: нет `./list-reviews-about.uc` |
+| `listReviewsAbout`: пустой ответ репозитория — `{reviews: []}` | red | то же | red, то же |
+| `listMyReviews`: адресат — вызывающий, ответ — снимки (проводка) | характеризация | list-my-reviews.uc.test.ts | green |
+| `listMyReviews`: фильтр передан репозиторию и в памяти не режется (оставлен как был) | характеризация | то же | green |
+| вертикаль: в сценарии «полный цикл» два dispatch, новых `it` нет. `ListReviewsAboutUcDef({userId: bob})` от ментора совпадает с `listMyReviews` Боба; `GetUserReviewStatsUcDef({userId: alice})` дал `{received: 1, streams: 1}` | red | peer-review.module.test.ts | red: у `@u7-scl/domain/peer-review` нет экспорта `GetUserReviewStatsUcDef` |
+
+В UC-тестах нет проверок порядка и «чужого отзыва», а в новых тестах нет ссылок «Р-N» и «Q-N». Тесты `GetUserReviewStatsUc` и `ListReviewsAboutUc` вызывают UC от ментора с другим `userId` во входе. Поэтому тест не пройдёт, если UC возьмёт адресата из вызывающего.
+
+**Судьба тестов модуля (TST-08)**
+
+| Файл → тест | Решение | Что защищал → где покрыто |
+|---|---|---|
+| `list-my-reviews.uc.test.ts` → «новые наверху: createdAt desc» | перенесён | порядок и `createdAt` числом → `reviews-about.dqs.test.ts` |
+| то же → «равные createdAt — по uuid desc» | перенесён | стабильность порядка → `reviews-about.dqs.test.ts` |
+| то же → «исход автора-ментора не подмешивается» | перенесён | снимок и `authorOutcome` → `reviews-about.dqs.test.ts` |
+| то же → проверка полей снимка (`authorId`, `scopeId`, `direction`) из первого теста | перенесена | поля снимка → `reviews-about.dqs.test.ts`. В UC-тесте осталась одна проводка |
+| то же → ReviewFilter «UC передаёт фильтр репозиторию» | оставлен | проводка: фильтр репозиторию, адресат — субъект |
+| `peer-review.module.test.ts` (backend) → «полный цикл» | дополнен | — |
+| `scope-reviews.dqs.test.ts`, `review.json-repo.test.ts`, `review.marks.test.ts`, остальные тесты модуля | оставлены | как в таблице брифа |
+| `platform/domain/.../peer-review.module.test.ts` | не тронут | его удаляет доменный автор (состав держат `docs/state` и `arch:check`) |
+
+В `list-my-reviews.uc.test.ts` убрал ставшие ненужными хелпер `answer` и импорты `HOUR`, `T0`, `ReviewState`.
+
+Дубль вне границ не нашёл. Расхождений с эталоном поведения нет: перенесённые тесты были зелёными на текущем коде.
+
+**Проверки**
+- `bunx biome check --write` по новым и правленым тестовым файлам: чисто. Unsafe-фикс не применялся; предупреждение про неиспользуемый импорт `ReviewState` я убрал вручную.
+- Типы (`tsc`) не запускал. Импорты `ReviewsAboutDqs`, `GetUserReviewStatsUcDef` и `ListReviewsAboutUcDef` пока не разрешаются, это ожидаемо до реализации.
+- `bun test platform/domain/src/peer-review backend/peer-review`: 177 pass, 4 fail, 4 errors, 181 тест в 32 файлах. Четыре падения — единственные красные файлы, все по существу:
+  - `reviews-about.dqs.test.ts`: не найден модуль `./reviews-about.dqs`
+  - `get-user-review-stats.uc.test.ts`: не найден модуль `./get-user-review-stats.uc`
+  - `list-reviews-about.uc.test.ts`: не найден модуль `./list-reviews-about.uc`
+  - `peer-review.module.test.ts` (backend): нет экспорта `GetUserReviewStatsUcDef`
+- `list-my-reviews.uc.test.ts` отдельно: 2 pass, 0 fail.
+
+Эскалаций нет. Сомнений нет.
+
+## Отчёт dmg-domain-author (Green)
+
+Статус: готово. Домен среза reviews-about сделан.
+
+Сделано. Все пути в `/home/nur/dev/kalki/u7-school-my-profile/platform/domain/src/peer-review/`:
+- Новый `review/reviews-about.dqs.ts`, класс `ReviewsAboutDqs`:
+  - `snapshots()` сортирует `createdAt` ↓, затем `uuid` ↓.
+  - `stats()` даёт `{received, streams}`, где `streams` — число различных `scopeId`.
+  - Статический `snapshotOf(view)` — общая сборка снимка.
+- `review/scope-reviews.dqs.ts` теперь берёт `ReviewsAboutDqs.snapshotOf`. Своя сортировка по возрастанию осталась. `scope-reviews.dqs.test.ts` зелёный без правок.
+- `review/review.types.ts`: добавлены `UserReviewStatsSchema` (через `F.int`) и тип `UserReviewStats`.
+- Новые Def `review/uc/get-user-review-stats.uc.ts` и `review/uc/list-reviews-about.uc.ts`:
+  - `query`, агрегат `ReviewArDef`, `callers: ['user']`, `allowAll`, `errors: []`, без `visible`.
+  - Вход `{ userId: F.uuid }`, как у `GetUserStudyUcDef`.
+  - В комментарии — «решение 6 spec трека `my-profile`», без Р-N и Q-N.
+  - Типы выхода: `UserReviewStatsView` и `ReviewsAboutProjection`.
+- `peer-review.module.ts`: оба UC добавлены в `useCases` (после `listMyReviews`), комментарий «5 UC» заменён на «7 UC».
+- `review/index.ts` экспортирует `reviews-about.dqs`.
+- `contract.ts` экспортирует оба Def, оба типа выхода, `UserReviewStats`, `UserReviewStatsSchema` и `ReviewsAboutDqs`. Прикладной слой импортирует это из `@u7-scl/domain/peer-review`.
+- Удалён `peer-review.module.test.ts` домена.
+
+Отклонения от брифа: нет.
+- Заготовки писал руками, `dmg-core gen` не запускал: файлы короткие, образцы под рукой. Если нужна строгая сверка с генератором, это можно сделать отдельно.
+- `snapshotOf` вынесен статическим методом `ReviewsAboutDqs`, без отдельного файла. Рефакторинг `ScopeReviewsDqs` не усложнился.
+
+Проверки:
+- `bun test platform/domain/src/peer-review`: 95 pass, 0 fail.
+- `bunx tsc --noEmit -p platform/domain`: без ошибок.
+- `bunx biome check --write platform/domain/src/peer-review`: чисто. Biome переупорядочил импорты и экспорты в 2 файлах.
+- `bun test backend/peer-review` ещё красный. Причина ожидаемая, это работа следующего автора:
+  - в `get-user-review-stats.uc.test.ts` и `list-reviews-about.uc.test.ts` нет реализаций UC;
+  - в вертикальном `peer-review.module.test.ts` backend падает `OPERATION_NOT_FOUND`, потому что в карте `useCases` backend ещё нет новых UC.
+- `bun run check` и `docs:gen` не запускал: нужны реализации прикладного слоя и `bun run graph && bun run docs:gen` после него.
+
+Эскалации: нет. Сомнения: нет. Навигация: нет.
+
+## Отчёт dmg-api-author (Green)
+
+Статус: эскалация (частично). Код сделан и тесты зелёные, но `bun run check` красный на `tsc` из-за типов в тестах Red.
+
+Сделано (`backend/peer-review/src`):
+- `review/uc/get-user-review-stats.uc.ts`: `GetUserReviewStatsUc`. Вызывает `reviews.findByRecipient(userId)` без фильтра и возвращает `new ReviewsAboutDqs(found).stats()`.
+- `review/uc/list-reviews-about.uc.ts`: `ListReviewsAboutUc`. Тот же вызов, возвращает `{ reviews: dqs.snapshots() }`.
+- `review/uc/list-my-reviews.uc.ts`: локальные сортировка и маппинг заменены на `new ReviewsAboutDqs(found).snapshots()`. Фильтр репозиторию отдаётся как раньше. Комментарий обновлён.
+- `peer-review.module.ts`: в `useCases` добавлены `listReviewsAbout` и `getUserReviewStats`, плюс импорты (в порядке, который требует biome).
+- Репозитории, фейк, тесты и домен не менял.
+- `bun run graph` и `bun run docs:gen` выполнены, в `docs/state` перезаписано 5 файлов.
+
+Проверки:
+- `bun test` целиком: 7283 pass, 0 fail.
+- `bun run check`:
+  - lint: ошибок нет, 4 предупреждения `noUnusedImports` в `platform/ui` (чужой код, не трогал).
+  - `tsc --noEmit`: 3 ошибки в тестах Red:
+    - `get-user-review-stats.uc.test.ts:60`
+    - `list-reviews-about.uc.test.ts:57`
+    - `list-my-reviews.uc.test.ts:60`
+  - Во всех трёх обращение `findByRecipient.mock.calls[0]?.[0]` даёт TS2493 («Tuple type '[]' has no element at index '0'») и TS2769. Причина: `mock(async () => rows…)` объявлен без параметров, поэтому кортеж `calls[0]` пустой.
+  - Из-за этого `tslint` падает и `check` не доходит до следующих шагов. `ArchChecker` и остальное после `tslint` отдельно не прогонял (`bun test` их не включает, если они в check отдельным шагом).
+
+Эскалация: чтобы `check` стал зелёным, нужна правка тестов. Они в зоне Red, и по поручению я их не менял. Рекомендую поправить типизацию мока на `mock(async (_recipientId: string) => …)` или привести к тому виду, что в уже существующем `list-my-reviews.uc.test.ts`. После этого нужен повторный `bun run check`.
+
+Отступления: нет.
+
+## Отчёт dmg-test-designer (правка типов моков после Green)
+
+Статус: готово. Ошибки TS2493/TS2769 в трёх тестах убраны, прод-код не трогал.
+
+**Что поправил.** Мок `findByRecipient` теперь типизирован по порту: `mock<ReviewRepo['findByRecipient']>(async () => …)`. В каждый из трёх файлов добавлен `import type { ReviewRepo } from '../review.repo'`.
+- `get-user-review-stats.uc.test.ts`
+- `list-reviews-about.uc.test.ts`
+- `list-my-reviews.uc.test.ts` (мок в тесте про вызывающего; тест про фильтр не менял)
+
+Глушилок нет: ни `_`-параметров, ни `as any`, ни комментариев-игноров.
+
+**Проверки**
+- `bunx tsc --noEmit -p backend/peer-review`: без ошибок.
+- `bun test backend/peer-review`: 94 pass, 0 fail.
+- `bunx biome check --write backend/peer-review/src/review/uc`: чисто, правок не потребовалось.

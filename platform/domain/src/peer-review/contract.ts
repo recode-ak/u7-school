@@ -19,16 +19,30 @@ export type {
   RecipientReviewsGroup,
   ReviewFilter,
   ReviewSnapshot,
+  UserReviewStats,
 } from './review/review.types';
+export { UserReviewStatsSchema } from './review/review.types';
+/** Кто: прикладной слой UC отзывов. Зачем: снимки и счётчики отзывов о человеке. */
+export { ReviewsAboutDqs } from './review/reviews-about.dqs';
 /** Кто: stories бота. Зачем: написать или перезаписать отзыв. */
 export { CreateReviewUcDef } from './review/uc/create-review.uc';
 /** Кто: stories бота. Зачем: мой отзыв адресату. */
 export { GetMyReviewUcDef, type MyReview } from './review/uc/get-my-review.uc';
+/** Кто: модуль «Мой профиль». Зачем: счётчики отзывов о человеке. */
+export {
+  GetUserReviewStatsUcDef,
+  type UserReviewStatsView,
+} from './review/uc/get-user-review-stats.uc';
 /** Кто: stories бота. Зачем: «Отзывы мне». */
 export {
   ListMyReviewsUcDef,
   type MyReviewsProjection,
 } from './review/uc/list-my-reviews.uc';
+/** Кто: модуль «Мой профиль». Зачем: отзывы о человеке по всем потокам. */
+export {
+  ListReviewsAboutUcDef,
+  type ReviewsAboutProjection,
+} from './review/uc/list-reviews-about.uc';
 /** Кто: модуль streams (карточка потока). Зачем: факты отзывов скоупа. */
 export {
   ListScopeFactsUcDef,

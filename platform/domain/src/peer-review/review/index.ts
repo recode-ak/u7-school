@@ -5,4 +5,5 @@ export * from './review.rules';
 export * from './review.state';
 export * from './review.types';
 export * from './review-draft.dqs';
+export * from './reviews-about.dqs';
 export * from './scope-reviews.dqs';

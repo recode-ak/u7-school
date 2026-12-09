@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test';
-import {
-  PeerReviewModuleDef,
-  ReviewAr,
-  type ReviewState,
-} from '@u7-scl/domain/peer-review';
+import { PeerReviewModuleDef, ReviewAr } from '@u7-scl/domain/peer-review';
 import { type Identified, UserCaller } from 'dmg-core';
 import { ModuleFacades } from 'dmg-core/app';
 import { expectOk, TEST_TRACE, testAppContext } from 'dmg-core/testing';
 import { ReviewCampaignRepoFake } from '../../review-campaign/review-campaign.repo.fake';
-import { HOUR, IDS, review, T0 } from '../review.fixture';
+import { IDS, review } from '../review.fixture';
+import type { ReviewRepo } from '../review.repo';
 import { ReviewRepoFake } from '../review.repo.fake';
 import { ListMyReviewsUc } from './list-my-reviews.uc';
 
@@ -24,11 +21,6 @@ let reviews: ReviewRepoFake;
 beforeEach(() => {
   reviews = new ReviewRepoFake();
 });
-
-/** Ответ выборки отзывов адресату. */
-const answer = (...rows: ReviewState[]) => {
-  reviews.findByRecipient = async () => rows.map((r) => ReviewAr.restore(r));
-};
 
 function makeUc() {
   const { app } = testAppContext();
@@ -56,41 +48,23 @@ const toMe = (uuid: string, over: Parameters<typeof review>[0] = {}) =>
   });
 
 describe('ListMyReviewsUc (S08)', () => {
-  it('новые наверху: createdAt desc, createdAt — число', async () => {
-    answer(
-      toMe(U(1), { createdAt: T0 }),
-      toMe(U(3), { createdAt: T0 + 2 * HOUR }),
-      toMe(U(2), { createdAt: T0 + HOUR }),
-    );
+  it('адресат — вызывающий; ответ — снимки отзывов', async () => {
+    const findByRecipient = mock<ReviewRepo['findByRecipient']>(async () => [
+      ReviewAr.restore(
+        toMe(U(1), { text: 'Мне написал Боб, достаточно длинно.' }),
+      ),
+    ]);
+    reviews.findByRecipient = findByRecipient;
+
     const res = expectOk(await list());
-    expect(res.reviews.map((r) => r.reviewId)).toEqual([U(3), U(2), U(1)]);
-    expect(res.reviews[0]?.createdAt).toBe(T0 + 2 * HOUR);
+
+    expect(findByRecipient.mock.calls[0]?.[0]).toBe(ME);
+    expect(res.reviews).toHaveLength(1);
     expect(res.reviews[0]).toMatchObject({
+      reviewId: U(1),
       authorId: IDS.bob,
-      scopeId: IDS.scope,
-      direction: 'student_student',
+      text: 'Мне написал Боб, достаточно длинно.',
     });
-  });
-
-  it('равные createdAt — стабильный порядок по uuid desc', async () => {
-    answer(toMe(U(1)), toMe(U(9)));
-    const res = expectOk(await list());
-    expect(res.reviews.map((r) => r.reviewId)).toEqual([U(9), U(1)]);
-  });
-
-  it('исход автора-ментора не подмешивается; исход студента сохраняется', async () => {
-    const { authorOutcome: _, ...mentorRow } = toMe(U(1), {
-      direction: 'mentor_student',
-      authorId: IDS.mentor,
-      createdAt: T0,
-    });
-    answer(
-      mentorRow,
-      toMe(U(2), { authorOutcome: 'dropped', createdAt: T0 + HOUR }),
-    );
-    const res = expectOk(await list());
-    expect(res.reviews[0]?.authorOutcome).toBe('dropped');
-    expect(res.reviews[1]).not.toHaveProperty('authorOutcome');
   });
 });
 

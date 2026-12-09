@@ -1,0 +1,34 @@
+import { allowAll, F, type OutputOf, UseCaseDef } from 'dmg-core';
+import * as v from 'valibot';
+import { ReviewArDef } from '../review.ar';
+import { ReviewSnapshotSchema } from '../review.types';
+
+/**
+ * Отзывы о человеке по всем потокам, новые наверху (`createdAt` ↓, затем
+ * `uuid` ↓). `userId` — выбор читателя, а не субъект: тексты отзывов видит
+ * любой пользователь (решение 6 spec трека `my-profile`), поэтому `allowAll`.
+ * Неизвестный человек и человек без отзывов отвечают одинаково — пустым
+ * списком. Сборка — `ReviewsAboutDqs`.
+ */
+export const ListReviewsAboutUcDef = UseCaseDef.define({
+  name: 'listReviewsAbout',
+  label: 'Отзывы о человеке',
+  description: 'Плоский список отзывов, адресованных указанному человеку.',
+  type: 'query',
+  aggregate: ReviewArDef,
+  callers: ['user'],
+  policy: allowAll,
+  input: v.object({
+    userId: F.uuid('человека, чьи отзывы нужны'),
+  }),
+  output: v.object({
+    reviews: v.pipe(
+      v.array(ReviewSnapshotSchema),
+      v.description('Новые наверху'),
+    ),
+  }),
+  errors: [],
+});
+
+/** Отзывы о человеке — для UI и внешних модулей. */
+export type ReviewsAboutProjection = OutputOf<typeof ListReviewsAboutUcDef>;

@@ -1,6 +1,7 @@
 import {
   ListMyReviewsUcDef,
   type PeerReviewModuleDef,
+  ReviewsAboutDqs,
 } from '@u7-scl/domain/peer-review';
 import { type Caller, type Identified, ok } from 'dmg-core';
 import { type ParsedInputOf, UseCaseFromDef } from 'dmg-core/app';
@@ -10,7 +11,7 @@ type Input = ParsedInputOf<typeof ListMyReviewsUcDef>;
 
 /**
  * «Отзывы мне» (S08): адресат — субъект вызова. Фильтр отдаётся репозиторию;
- * UC сортирует: новые наверху (`createdAt` ↓, затем `uuid` ↓).
+ * порядок и снимки — `ReviewsAboutDqs`.
  */
 export class ListMyReviewsUc extends UseCaseFromDef<
   typeof ListMyReviewsUcDef,
@@ -36,19 +37,7 @@ export class ListMyReviewsUc extends UseCaseFromDef<
       this.subject(caller).uuid,
       filter,
     );
-    const reviews = found
-      .map((ar) => ar.view())
-      .sort((a, b) => b.createdAt - a.createdAt || b.uuid.localeCompare(a.uuid))
-      .map((r) => ({
-        reviewId: r.uuid,
-        scopeId: r.scopeId,
-        campaignId: r.campaignId,
-        authorId: r.authorId,
-        direction: r.direction,
-        ...(r.authorOutcome ? { authorOutcome: r.authorOutcome } : {}),
-        text: r.text,
-        createdAt: r.createdAt,
-      }));
+    const reviews = new ReviewsAboutDqs(found).snapshots();
     return ok({ reviews });
   }
 }

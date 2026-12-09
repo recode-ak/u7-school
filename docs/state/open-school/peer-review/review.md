@@ -10,7 +10,7 @@
 
 ## Связи
 
-- ← Работает с агрегатом: [Написать отзыв](createReview.md), [Мой отзыв адресату](getMyReview.md), [Отзывы мне](listMyReviews.md), [Факты отзывов скоупа](listScopeFacts.md), [Отзывы скоупов](listScopeReviews.md)
+- ← Работает с агрегатом: [Написать отзыв](createReview.md), [Мой отзыв адресату](getMyReview.md), [Счётчики отзывов о человеке](getUserReviewStats.md), [Отзывы мне](listMyReviews.md), [Отзывы о человеке](listReviewsAbout.md), [Факты отзывов скоупа](listScopeFacts.md), [Отзывы скоупов](listScopeReviews.md)
 
 ## Состав
 

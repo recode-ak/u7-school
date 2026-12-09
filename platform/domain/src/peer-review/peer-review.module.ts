@@ -4,7 +4,9 @@ import { ModuleDef } from 'dmg-core';
 import { ReviewArDef } from './review/review.ar';
 import { CreateReviewUcDef } from './review/uc/create-review.uc';
 import { GetMyReviewUcDef } from './review/uc/get-my-review.uc';
+import { GetUserReviewStatsUcDef } from './review/uc/get-user-review-stats.uc';
 import { ListMyReviewsUcDef } from './review/uc/list-my-reviews.uc';
+import { ListReviewsAboutUcDef } from './review/uc/list-reviews-about.uc';
 import { ListScopeFactsUcDef } from './review/uc/list-scope-facts.uc';
 import { ListScopeReviewsUcDef } from './review/uc/list-scope-reviews.uc';
 import { CloseLeftCampaignErDef } from './review-campaign/er/close-left-campaign.er';
@@ -17,7 +19,7 @@ import { GetReviewOccasionsUcDef } from './review-campaign/uc/get-review-occasio
 /**
  * Модуль взаимных проверок: кампании отзывов (агрегат, 3 UC, 2 ER — создание
  * окна по судьбе и закрытие окна «ушёл» при возврате) и отзывы (агрегат,
- * 5 UC). Уведомление адресату — `NotificationDef` UI на
+ * 7 UC). Уведомление адресату — `NotificationDef` UI на
  * `ReviewEvents.created`, не ER модуля.
  */
 export const PeerReviewModuleDef = ModuleDef.define({
@@ -33,6 +35,8 @@ export const PeerReviewModuleDef = ModuleDef.define({
     CreateReviewUcDef,
     GetMyReviewUcDef,
     ListMyReviewsUcDef,
+    ListReviewsAboutUcDef,
+    GetUserReviewStatsUcDef,
     ListScopeReviewsUcDef,
     ListScopeFactsUcDef,
   ],

@@ -1,6 +1,7 @@
 import type { ReadonlyAr } from 'dmg-core';
 import type { ReviewAr } from './review.ar';
 import type { RecipientReviewsGroup } from './review.types';
+import { ReviewsAboutDqs } from './reviews-about.dqs';
 
 /**
  * DQS: проекция отзывов скоупа (много агрегатов Review) для рендера.
@@ -26,16 +27,7 @@ export class ScopeReviewsDqs {
         group = { recipientId: r.recipientId, reviews: [] };
         groups.set(r.recipientId, group);
       }
-      group.reviews.push({
-        reviewId: r.uuid,
-        scopeId: r.scopeId,
-        campaignId: r.campaignId,
-        authorId: r.authorId,
-        direction: r.direction,
-        ...(r.authorOutcome ? { authorOutcome: r.authorOutcome } : {}),
-        text: r.text,
-        createdAt: r.createdAt,
-      });
+      group.reviews.push(ReviewsAboutDqs.snapshotOf(r));
     }
     return [...groups.values()];
   }

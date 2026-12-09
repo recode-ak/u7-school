@@ -4,7 +4,9 @@ import {
   GetCampaignRecipientsUcDef,
   GetMyCampaignsUcDef,
   GetMyReviewUcDef,
+  GetUserReviewStatsUcDef,
   ListMyReviewsUcDef,
+  ListReviewsAboutUcDef,
   ListScopeFactsUcDef,
   ListScopeReviewsUcDef,
   ReviewAr,
@@ -261,6 +263,25 @@ describe('createPeerReviewModule: отзывы', () => {
       ),
     );
     expect(mine.reviews.map((r) => r.authorId)).toEqual([IDS.alice]);
+
+    // отзывы о Bob читает ментор (не адресат), счётчик — по Alice
+    const about = expectOk(
+      await module.dispatch(
+        ListReviewsAboutUcDef.command({ userId: IDS.bob }),
+        mentor,
+        TEST_TRACE,
+      ),
+    );
+    expect(about).toEqual(mine);
+    expect(
+      expectOk(
+        await module.dispatch(
+          GetUserReviewStatsUcDef.command({ userId: IDS.alice }),
+          subject,
+          TEST_TRACE,
+        ),
+      ),
+    ).toEqual({ received: 1, streams: 1 });
 
     expect(
       expectOk(
