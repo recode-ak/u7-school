@@ -18,6 +18,9 @@ const CONTROL_SPACES = /[\t\n\v\f\r\u0085]/gu;
  */
 const INVISIBLE = /[\p{Cf}\p{Cc}\u3164\u115F\u1160\uFFA0]/gu;
 
+/** Ссылка или адрес: `@`, любая схема `://`, `t.me/` и `telegram.me/` — проверяется на очищенном имени (невидимое не склеивает обход). */
+const LINK = /@|:\/\/|(?:t|telegram)\.me\//iu;
+
 const SPACES = /\s+/gu;
 
 const LETTER = /\p{L}/gu;
@@ -34,7 +37,7 @@ const clean = (raw: string): string =>
  * Имя пользователя — единственное место правила имени: выход — очищенное
  * имя. Вход `renameUser` (непригодное — `INPUT_VALIDATION`), регистрация и
  * приведение записей — `v.safeParse`. Описание — до `transform`: JSON Schema
- * на нём обрывается (MAN-03). Правило — `user-name.test.ts`.
+ * на нём обрывается (MAN-03). Что запрещено — D-OS-18 (`docs/decisions.md`); правило — `user-name.test.ts`.
  */
 export const UserName = v.pipe(
   v.string(),
@@ -48,4 +51,5 @@ export const UserName = v.pipe(
     (name) => [...name].length <= MAX_LENGTH,
     `Имя — не больше ${MAX_LENGTH} знаков`,
   ),
+  v.check((name) => !LINK.test(name), 'Имя — без ссылок и @'),
 );

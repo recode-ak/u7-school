@@ -14,12 +14,6 @@ export const MessageFormData = v.object({
   ),
 });
 
-/** Исход отправки: общий у форм «Написать» и «Ответить». */
-export const MESSAGE_SENT_EXIT = {
-  label: '✅ Сообщение отправлено',
-  description: 'Если человек ответит, ответ придёт сюда — от бота.',
-} as const;
-
 const MARINA = 'c0a1b2c3-1111-4a5b-8c6d-7e8f90a1b301';
 const ASKAR = 'c0a1b2c3-2222-4a5b-8c6d-7e8f90a1b302';
 

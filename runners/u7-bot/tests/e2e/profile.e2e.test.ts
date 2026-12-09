@@ -172,7 +172,7 @@ describe('E2E: профиль — окна и «Отзывы»', () => {
   });
 });
 
-describe('E2E: профиль — написать через бота', () => {
+describe('E2E: профиль — чужая карточка и сообщения (мир с ментором Алексеем)', () => {
   const MENTOR_TG = 1004; // «Алексей»
   const MARINA_UUID = '77777777-7777-4777-8777-777777777777';
   const WRITE = '✉️ Написать';
@@ -198,17 +198,30 @@ describe('E2E: профиль — написать через бота', () => {
     await world.cleanup();
   });
 
-  test('сообщение приходит с кнопками → «👤 Профиль» → «Написать» → текст: отправлено, у адресата одно уведомление с кнопками', async () => {
+  /** Экран-подтверждение: итог, имя адресата, кнопка «Профиль» адресата. */
+  const expectSentTo = (person: BotPerson, name: string) => {
+    const text = person.last().text;
+    expect(text).toContain(SENT);
+    expect(text).toContain(name);
+    expect(labelsOfLast(person)).toContain(PROFILE);
+  };
+
+  /** Ментор `MENTOR_TG` пишет Марине через UC; ждём уведомление. */
+  const mentorWrites = async (text: string) => {
     const sender = await world.app.userByTelegramId(MENTOR_TG);
     expectOk(
       await world.app.apiApp.dispatch(
         MessagesModuleDef,
-        SendMessageUcDef.command({ toUserId: MARINA_UUID, text: FIRST_TEXT }),
+        SendMessageUcDef.command({ toUserId: MARINA_UUID, text }),
         sender,
         testTrace(),
       ),
     );
-    await waitUntil(() => marina.last().text.includes(FIRST_TEXT));
+    await waitUntil(() => marina.last().text.includes(text));
+  };
+
+  test('сообщение приходит с кнопками → «👤 Профиль» → «Написать» → текст: отправлено, у адресата одно уведомление с кнопками', async () => {
+    await mentorWrites(FIRST_TEXT);
 
     expect(labelsOfLast(marina)).toEqual(
       expect.arrayContaining([REPLY, PROFILE]),
@@ -222,7 +235,7 @@ describe('E2E: профиль — написать через бота', () => {
     await marina.press(WRITE);
     await marina.say(ANSWER_TEXT);
 
-    expect(recent(marina)).toContain(SENT);
+    expectSentTo(marina, 'Алексей');
     await waitUntil(() =>
       mentor.lines().some((line) => line.text.includes(ANSWER_TEXT)),
     );
@@ -245,21 +258,7 @@ describe('E2E: профиль — написать через бота', () => {
       replyTo?: string;
     }[];
 
-  /** Ментор `MENTOR_TG` пишет Марине через UC; ждём уведомление. */
-  const mentorWrites = async (text: string) => {
-    const sender = await world.app.userByTelegramId(MENTOR_TG);
-    expectOk(
-      await world.app.apiApp.dispatch(
-        MessagesModuleDef,
-        SendMessageUcDef.command({ toUserId: MARINA_UUID, text }),
-        sender,
-        testTrace(),
-      ),
-    );
-    await waitUntil(() => marina.last().text.includes(text));
-  };
-
-  test('«↩️ Ответить» → форма ответа → текст: «Сообщение отправлено», путь после — главное меню, отправителю одно уведомление с кнопками, ответ записан со ссылкой на исходное', async () => {
+  test('«↩️ Ответить» → форма ответа → текст: «Сообщение отправлено» с именем адресата и кнопкой «Профиль», отправителю одно уведомление с кнопками, ответ записан со ссылкой на исходное', async () => {
     await mentorWrites(FIRST_TEXT);
 
     await marina.press(REPLY);
@@ -267,10 +266,7 @@ describe('E2E: профиль — написать через бота', () => {
     expect(marina.last().text).toContain('Алексей');
     await marina.say(ANSWER_TEXT);
 
-    expect(recent(marina)).toContain(SENT);
-    expect(labelsOfLast(marina)).toEqual(
-      expect.arrayContaining(['🏫 Школа', PROFILE]),
-    );
+    expectSentTo(marina, 'Алексей');
     await waitUntil(() =>
       mentor.lines().some((line) => line.text.includes(ANSWER_TEXT)),
     );
@@ -350,7 +346,7 @@ describe('E2E: профиль — вход из заявки в поток', () 
     await world.cleanup();
   });
 
-  test('заявка гостя → экран заявки → «👤 Профиль» → «📥 Отзывы» → «Назад» ×2: профиль подавшего, его отзывы, возврат на заявку', async () => {
+  test('заявка гостя → экран заявки → «👤 Профиль» → «📥 Отзывы» → «Назад» ×2: профиль подавшего, пустые «Отзывы», возврат на заявку', async () => {
     await guest.say('/start');
     await guest.press('🏫 Школа');
     await guest.press('📚 Потоки');

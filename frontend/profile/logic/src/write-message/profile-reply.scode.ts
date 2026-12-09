@@ -1,4 +1,4 @@
-import { ProfileReplyScreenDef } from '@u7-scl/ui';
+import { ProfileMessageSentScreenDef, ProfileReplyScreenDef } from '@u7-scl/ui';
 import type { DomainError, Result } from 'dmg-core';
 import {
   type ActionSteps,
@@ -28,7 +28,8 @@ export class ProfileReplyScreenCode extends ScreenCode<Screen> {
         text: input.text,
         replyTo: params.replyTo,
       }),
-      done: () => ProfileReplyScreenDef.exits.sent.with(),
+      done: ({ params }) =>
+        ProfileMessageSentScreenDef.at({ toUserId: params.toUserId }),
       caught: ({ params }) => ProfileReplyScreenDef.at(params),
     },
   };

@@ -25,7 +25,7 @@
 
 | Узел | Описание | Свойства | Связи |
 |---|---|---|---|
-| <a id="send"></a>✉️ Отправить `openSchoolUi/profile/profileMessage/send` | Отправляет сообщение адресату — `sendMessage`; ответ придёт от бота. | hint: Просто отправь текст сообщением; input: { text: string } | → Вызывает UC: [Написать личное сообщение](../../open-school/messages/sendMessage.md) |
+| <a id="send"></a>✉️ Отправить `openSchoolUi/profile/profileMessage/send` | Отправляет сообщение адресату — `sendMessage`; ответ придёт от бота. | hint: Просто отправь текст сообщением; input: { text: string } | → Вызывает UC: [Написать личное сообщение](../../open-school/messages/sendMessage.md)<br>→ Ведёт на экран: [✅ Сообщение отправлено](profileMessageSent.md) |
 
 ## Свойства
 
@@ -38,9 +38,3 @@
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
 | `toUserId` | string (uuid) | да | Идентификатор адресата сообщения |
-
-### `exits`
-
-```json
-[{"name":"sent","label":"✅ Сообщение отправлено","description":"Если человек ответит, ответ придёт сюда — от бота."}]
-```

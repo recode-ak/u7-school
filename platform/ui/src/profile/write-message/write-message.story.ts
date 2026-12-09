@@ -1,9 +1,11 @@
-import { StoryDef } from 'dmg-ui';
+import { type AnyStoryDef, StoryDef } from 'dmg-ui';
+import { ViewProfileStoryDef } from '../view-profile/view-profile.story';
 import { ProfileMessageScreenDef } from './profile-message.screen';
+import { ProfileMessageSentScreenDef } from './profile-message-sent.screen';
 import { ProfileReplyScreenDef } from './profile-reply.screen';
 // gen:imports
 
-/** Исход один у обеих форм; из карточки человек возвращается в профиль (`after` по умолчанию — назад). */
+/** `leads` на `viewProfile`: переход «Профиль» с подтверждения уходит в карточку другой сторис (UI-03). Исходов нет — формы ведут на подтверждение. */
 export const WriteMessageStoryDef = StoryDef.define({
   name: 'writeMessage',
   label: 'Написать через бота',
@@ -16,17 +18,9 @@ export const WriteMessageStoryDef = StoryDef.define({
   screens: [
     ProfileMessageScreenDef,
     ProfileReplyScreenDef,
+    ProfileMessageSentScreenDef,
     // gen:screens
   ],
-  outcomes: {
-    sent: {
-      label: 'Сообщение отправлено',
-      description:
-        'Сообщение ушло адресату, ответ придёт от бота; человек возвращается назад.',
-      exits: [
-        ProfileMessageScreenDef.exits.sent,
-        ProfileReplyScreenDef.exits.sent,
-      ],
-    },
-  },
+  outcomes: {},
+  leads: (): readonly AnyStoryDef[] => [ViewProfileStoryDef],
 });

@@ -9,6 +9,7 @@ import { ProfileStudyScreenDef } from './view-profile/profile-study.screen';
 import { ViewProfileStoryDef } from './view-profile/view-profile.story';
 import { ProfileMessageScreenDef } from './write-message/profile-message.screen';
 import { ProfileMessageReceivedNotificationDef } from './write-message/profile-message-received.notification';
+import { ProfileMessageSentScreenDef } from './write-message/profile-message-sent.screen';
 import { ProfileReplyScreenDef } from './write-message/profile-reply.screen';
 import { WriteMessageStoryDef } from './write-message/write-message.story';
 // gen:imports
@@ -28,6 +29,7 @@ export const ProfileUiModuleDef = UiModuleDef.define({
     ProfileReviewsScreenDef,
     ProfileMessageScreenDef,
     ProfileReplyScreenDef,
+    ProfileMessageSentScreenDef,
     // gen:screens
   ],
   stories: [

@@ -3,6 +3,7 @@ import {
   ProfileMentoringScreenDef,
   ProfileMessageReceivedNotificationDef,
   ProfileMessageScreenDef,
+  ProfileMessageSentScreenDef,
   ProfileReplyScreenDef,
   ProfileReviewsScreenDef,
   ProfileScreenDef,
@@ -79,6 +80,13 @@ export class ProfileCodes {
           new (
             await import('./write-message/profile-reply.scode')
           ).ProfileReplyScreenCode(facts),
+      ),
+      CodeLoader.screen(
+        ProfileMessageSentScreenDef,
+        async () =>
+          new (
+            await import('./write-message/profile-message-sent.scode')
+          ).ProfileMessageSentScreenCode(),
       ),
       CodeLoader.notification(
         ProfileMessageReceivedNotificationDef,

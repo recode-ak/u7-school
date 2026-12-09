@@ -14,9 +14,16 @@
 - Уведомление [Тебе написали](profileMessageReceived.md), событие [Личное сообщение отправлено](../../open-school/messages/events.md#message/sent) → [↩️ Ответить](profileReply.md)
 - Действие [✉️ Написать](profile.md#message) на экране [👤 Профиль](profile.md) → [✉️ Написать](profileMessage.md)
 
+## Переходы
+
+- [✉️ Написать](profileMessage.md) → [✅ Сообщение отправлено](profileMessageSent.md) (✉️ Отправить)
+- [✅ Сообщение отправлено](profileMessageSent.md) → [👤 Профиль](profile.md) (👤 Профиль)
+- [↩️ Ответить](profileReply.md) → [✅ Сообщение отправлено](profileMessageSent.md) (↩️ Отправить ответ)
+
 ## Связи
 
-- → Включает: [✉️ Написать](profileMessage.md), [↩️ Ответить](profileReply.md)
+- → Включает: [✉️ Написать](profileMessage.md), [✅ Сообщение отправлено](profileMessageSent.md), [↩️ Ответить](profileReply.md)
+- → Ведёт в сторис: [Профиль](viewProfile.md)
 - ← Включает: [Бот платформы](../../index.md#openSchoolBot)
 - ← Ведёт в сторис: [Профиль](viewProfile.md)
 
@@ -25,9 +32,3 @@
 - `hint`: Напиши человеку, не выходя из бота
 - `callers`: user
 - `goal`: чтобы написать человеку через бота
-
-### `outcomes`
-
-```json
-[{"name":"sent","label":"Сообщение отправлено","description":"Сообщение ушло адресату, ответ придёт от бота; человек возвращается назад.","exits":[{"screen":"openSchoolUi/profile/profileMessage","exit":"sent"},{"screen":"openSchoolUi/profile/profileReply","exit":"sent"}],"after":"back"}]
-```

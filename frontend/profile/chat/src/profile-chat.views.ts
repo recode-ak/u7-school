@@ -8,6 +8,7 @@ import { ProfileReviewsView } from './view-profile/profile-reviews.view';
 import { ProfileStudyView } from './view-profile/profile-study.view';
 import { ProfileMessageView } from './write-message/profile-message.view';
 import { ProfileMessageReceivedView } from './write-message/profile-message-received.view';
+import { ProfileMessageSentView } from './write-message/profile-message-sent.view';
 import { ProfileReplyView } from './write-message/profile-reply.view';
 // gen:imports
 
@@ -21,6 +22,7 @@ export const profileChatViews = ChatViews.of(ProfileUiModuleDef, [
   ProfileReviewsView,
   ProfileMessageView,
   ProfileReplyView,
+  ProfileMessageSentView,
   ProfileMessageReceivedView,
   // gen:views
 ]);

@@ -76,6 +76,31 @@ describe('UserName — непригодные имена', () => {
   });
 });
 
+describe('UserName — ссылки и адреса в имени', () => {
+  it.each([
+    { title: '@ в середине', raw: 'Иван @ivan' },
+    { title: '@ в начале', raw: '@ivan_u7' },
+    { title: 'адрес со схемой', raw: 'Иван https://example.com' },
+    { title: 't.me/ без схемы', raw: 'Иван t.me/ivan' },
+    { title: 't.me/ в регистре верхнем', raw: 'Иван T.ME/ivan' },
+    { title: 'telegram.me/ без схемы', raw: 'Иван telegram.me/ivan' },
+    { title: 'telegram.me/ в регистре верхнем', raw: 'Иван TELEGRAM.ME/ivan' },
+    {
+      title: 'ссылка, склеенная невидимым символом',
+      raw: 'Иван t.\u200Bme/ivan',
+    },
+  ])('$title — не пригодно', ({ raw }) => {
+    expect(parse(raw).success).toBe(false);
+  });
+
+  it.each(['Иван И. Петров', 'St. John', 'Иван (младший)'])(
+    'обычная пунктуация пригодна: «%s»',
+    (raw) => {
+      expect(cleaned(raw)).toBe(raw);
+    },
+  );
+});
+
 describe('UserName — границы', () => {
   it('60 знаков — пригодно, 61 — нет', () => {
     expect(cleaned('а'.repeat(60))).toBe('а'.repeat(60));

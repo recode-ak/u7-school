@@ -103,6 +103,7 @@ export { ProfileStudyScreenDef } from './profile/view-profile/profile-study.scre
 export { ViewProfileStoryDef } from './profile/view-profile/view-profile.story';
 export { ProfileMessageScreenDef } from './profile/write-message/profile-message.screen';
 export { ProfileMessageReceivedNotificationDef } from './profile/write-message/profile-message-received.notification';
+export { ProfileMessageSentScreenDef } from './profile/write-message/profile-message-sent.screen';
 export { ProfileReplyScreenDef } from './profile/write-message/profile-reply.screen';
 export { WriteMessageStoryDef } from './profile/write-message/write-message.story';
 export { FillQuestionnaireStoryDef } from './questionnaire/fill-questionnaire/fill-questionnaire.story';

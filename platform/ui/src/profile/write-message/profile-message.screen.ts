@@ -4,13 +4,10 @@ import {
 } from '@u7-scl/domain/messages/contract';
 import { GetUserUcDef } from '@u7-scl/domain/user/contract';
 import { F } from 'dmg-core';
-import { ScreenDef } from 'dmg-ui';
+import { type AnyScreenDef, ScreenDef } from 'dmg-ui';
 import * as v from 'valibot';
-import {
-  MESSAGE_EXAMPLES,
-  MESSAGE_SENT_EXIT,
-  MessageFormData,
-} from '../shared/message-data';
+import { MESSAGE_EXAMPLES, MessageFormData } from '../shared/message-data';
+import { ProfileMessageSentScreenDef } from './profile-message-sent.screen';
 
 /** Решение «адресат достижим» принимает домен; форма его только показывает. */
 export const ProfileMessageScreenDef = ScreenDef.define({
@@ -32,11 +29,11 @@ export const ProfileMessageScreenDef = ScreenDef.define({
       hint: 'Просто отправь текст сообщением',
       uc: SendMessageUcDef,
       fields: ['text'],
+      to: (): readonly AnyScreenDef[] => [ProfileMessageSentScreenDef],
     },
   },
   primary: 'send',
   catches: [MessageErrors.RECIPIENT_UNREACHABLE],
-  exits: { sent: MESSAGE_SENT_EXIT },
   examples: {
     open: {
       label: 'Адресат открыт',

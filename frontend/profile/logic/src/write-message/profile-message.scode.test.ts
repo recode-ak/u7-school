@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { ProfileMessageScreenDef } from '@u7-scl/ui';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
+  movedTo,
   OWNER,
   ProfileWorld,
   subjectContext,
@@ -35,19 +36,19 @@ const sendOf = (screen: Opened) =>
   screen.view().actions.find((action) => action.name === 'send');
 
 describe('форма «Написать» — отправка', () => {
-  test('вход UC — адресат из адреса и текст, без replyTo; итог — выход sent', async () => {
+  test('вход UC — адресат из адреса и текст, без replyTo; итог — переход на подтверждение с адресатом', async () => {
     const kit = new ProfileWorld().kit();
     const screen = await open(kit);
 
     const outcome = await send(screen);
 
-    expect(outcome).toEqual({ kind: 'exited', exit: 'sent' });
+    expect(outcome).toEqual(movedTo('profileMessageSent', { toUserId: OWNER }));
     expect(callsOf(kit, 'sendMessage').map((call) => call.input)).toStrictEqual(
       [{ toUserId: OWNER, text: TEXT }],
     );
   });
 
-  test('гонка: RECIPIENT_UNREACHABLE от UC — тот же адрес, не выход; перечитанная форма видит blocked', async () => {
+  test('гонка: RECIPIENT_UNREACHABLE от UC — тот же адрес, не переход на подтверждение; перечитанная форма видит blocked', async () => {
     const world = new ProfileWorld().withUnreachableSend();
     const kit = world.kit();
     const screen = await open(kit);

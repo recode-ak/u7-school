@@ -5,6 +5,7 @@ import { ok } from 'dmg-core';
 import { RuntimeKit, requestTrace } from 'dmg-ui/testing/fixtures';
 import {
   MESSAGE_ID,
+  movedTo,
   OWNER,
   ProfileWorld,
   subjectContext,
@@ -38,13 +39,13 @@ const sentInputs = (kit: RuntimeKit) =>
     .map((call) => call.input);
 
 describe('форма «Ответить» — отправка', () => {
-  test('вход UC — адресат, текст и replyTo из адреса; итог — выход sent', async () => {
+  test('вход UC — адресат, текст и replyTo из адреса; итог — переход на подтверждение с адресатом', async () => {
     const kit = new ProfileWorld().kit();
     const screen = await open(kit);
 
     const outcome = await send(screen, 1);
 
-    expect(outcome).toEqual({ kind: 'exited', exit: 'sent' });
+    expect(outcome).toEqual(movedTo('profileMessageSent', { toUserId: OWNER }));
     expect(sentInputs(kit)).toStrictEqual([
       { toUserId: OWNER, text: TEXT, replyTo: REPLY_TO },
     ]);
@@ -59,7 +60,7 @@ describe('форма «Ответить» — отправка', () => {
     const second = await send(screen, 2);
 
     expect(first).toEqual({ kind: 'stayed', revision: 2 });
-    expect(second).toEqual({ kind: 'exited', exit: 'sent' });
+    expect(second).toEqual(movedTo('profileMessageSent', { toUserId: OWNER }));
     expect(sentInputs(kit).at(-1)).toStrictEqual({
       toUserId: OWNER,
       text: TEXT,
