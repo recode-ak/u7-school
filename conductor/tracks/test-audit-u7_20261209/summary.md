@@ -58,6 +58,27 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 
 «что защищал → где покрыто (файл и `it`) / почему не нужно» — по фазам.
 
+### Ф2 · `dmg-core` `03bed7f` (набор `RepoContract`)
+
+| Тест | Что защищал | Где покрыто / почему не нужно |
+|---|---|---|
+| `task.json-repo.test.ts`: «записанный агрегат читается с той же версией» | круг записи | `RepoContract` С-1 |
+| `task.json-repo.test.ts`: «две копии: вторая запись — VersionConflict» | сверка версии наследником | С-3, С-4 |
+| `task.json-repo.test.ts`: «параллельные записи разных агрегатов не теряют друг друга» | замок записи | `src/app/uow/repository.test.ts:109`; соседи — С-4 |
+| `task.json-repo.test.ts`: три выборки через `Bun.write` | фильтры `find*` | С-7 в `queries` (теперь и на фейке) |
+| шаблон `gen aggregate`: «сохраняет и находит», «нет записи — undefined», «устаревшая версия — VersionConflict» | то же в каждом новом модуле | С-1, С-3 вызовом набора |
+
+### Ф2 · `dmg-ui` `393a5b7` (T-DEBT-24; каждое — по мутации прод-кода)
+
+| Тест | Что защищал | Где покрыто |
+|---|---|---|
+| `conversation-snapshot-disabled.test.ts`: строка `screen не целый` | атом `Count`, подключение к `disabled.screen` | `conversation-snapshot.test.ts` «мусор — не по схеме»: «дробный номер снимка»; подключение — строка «screen отрицательный» |
+| `conversation-press-disabled.test.ts`: «причина длиннее ответа на нажатие — ответ один, обрезан стражем» | усечение ответа ≤ 200 | `telegram-disabled-story.test.ts`: «причина длиннее 200 единиц UTF-16…» (ловит и обход стража); `limited-messenger.test.ts`: «answer: текст обрезан по pressAnswer»; «один ответ» — остальные 11 тестов press-disabled |
+| `example-telegram-preview.test.ts`: `taskList empty: … (callback_data, без disabled)` | форма кнопки отключённого | `telegram-disabled-story.test.ts`: «кнопка «🚫 Создать задачу» обычная…»; снимок «taskList empty» |
+| `example-telegram-preview.test.ts`: `taskCard done: … (callback_data, без disabled)` | то же | то же; снимок «taskCard done» |
+
+Оставлены по мутации: `ссылка не по шаблону` (единственный владелец подключения `Ref` к `disabled`), `нет name` и `нет screen` (различимы).
+
 ## Пилот ролей
 
 Шаг → модель, усилие → итог; эскалации и смены усилия.
@@ -77,6 +98,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф2 · бриф набора (`dmg-tech-lead`) | Sonnet, high | API `RepoContract` (класс, `scenarios()` для мутантов), С-1…С-7, 13 мутантов, T-DEBT-24 по свойствам; 5 расхождений spec ↔ код, главное — `expectedVersion` вне репозитория (О-1 → А, решил оркестратор) — 7 мин, 154k |
 | Ф2 · red набора (`dmg-test-designer`) | Sonnet, high | 17 тестов, 12 мутантов, красные по существу, типы чистые — 2 мин, 60k |
 | Ф2 · green набора (`dmg-api-author`) | Opus, по умолчанию | все сценарии, мутанты пойманы, D-128, лист, шаблон `gen`; red не менял; одно исключение DOM-17 — 9 мин, 151k |
+| Ф2 · T-DEBT-24 (`dmg-test-designer`) | Sonnet, по умолчанию | 4 теста и 1 строка удалены по мутациям, 3 кандидата брифа оставлены как единственные владельцы — 3 мин, 63k |
 
 ## Якоря
 
