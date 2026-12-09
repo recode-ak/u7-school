@@ -115,13 +115,13 @@
 
 **Приёмка Ф7:** критерий 8 (тест сравнивает каталог до и после сухого прогона); порядок выкатки в `docs/ops/data.md`; `git status data/` чист; `bun run check` зелёный.
 
-## Фаза 8: UI-модуль `profile` — карточка, имя, настройки, меню
+## Фаза 8: UI-модуль `profile` — карточка, имя, настройки, меню [checkpoint: 139d695]
 
 - [x] Task: Бриф `slices/profile-card.md` — `dmg-tech-lead` (скил `dmg-ui`) `ca4ff89` (Sonnet high, 333k; открытых вопросов нет; `visible: true` у пяти UC, e2e «свой профиль и имя» перенесён из Ф12 — Р-15; прод `students.json` — 104 записи, ниже триггера): UI-модуль `profile` (`platform/ui/src/profile`, `frontend/profile/{logic,chat}` через `bun run gen`); экран `profile` с необязательным `userId` (нет — свой); форма имени (непригодное — замечание схемы входа у поля `name`); экран `settings` и выбор пояса (состав списка — в брифе); класс показа имени с пометкой в `frontend/app`; кирпич связи (ник-ссылка `kit.link` + «✉️ Написать») в `frontend/profile/chat/src/public.ts`; строка достижений; «👤 Профиль» в главном меню и приветствие при временном имени (`frontend/home`); раздел «Читаемость графа»
 - [x] Task: Red — `dmg-test-designer`: строки для владельца и чужого одинаковы, кнопки различаются; пометка временного имени и код без ника; форма имени — ошибка у поля, введённое цело; настройки; ник-ссылка и «Написать», без ника — строка; меню и приветствие `422406a` (≈75 прогонов; прототип тестировщика в scratchpad — три поправки фреймворка; эскалация автора — тип `ROWS`)
 - [x] Task: Green — `dmg-ui-author` (Opus): Def, коды, виды `chat`, сторис, набор UI-модулей; `bun run check`, `arch:check` `422406a` (граф 656/1140 → 666/1159; 7417 pass)
 - [x] Task: Ревью — `dmg-reviewer` `422406a` (Opus high: error DOM-18 — меню через `isNameDefault()`, warn JSDoc — исправлены; вопросы владельца без ника и двойного ника — на ручную проверку Ф12)
-- [ ] Task: Conductor - User Manual Verification 'UI profile' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'UI profile' (Protocol in workflow.md) `139d695`
 
 **Приёмка Ф8:** до первого экрана, зовущего `getUserStudy` (карточка), — число записей `data/streams/students.json` на проде (снимает Нурболат; аудит Ф2, C-DEBT-80): выше триггера — кэш или индекс до экрана; критерии 2 и 4 (экраны), 5 (своя карточка из меню), 5а (ссылка и «Написать»); граф читается (входы, выходы); `bun run check` зелёный.
 
