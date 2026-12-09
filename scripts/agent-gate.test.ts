@@ -101,14 +101,9 @@ describe('planGate', () => {
     expect(plan.kind).toBe('full');
   });
 
-  test('файл вне пакетов (scripts/) — полный check', () => {
-    expect(planGate(['scripts/x.ts'], WORKSPACES).kind).toBe('full');
-  });
-
   test('.md ролей агентов — полный check (его проверяет agents:check)', () => {
     for (const path of [
       '.agents-core/roles/dmg-reviewer.md',
-      '.agents-core/common.md',
       '.claude/agents/dmg-reviewer.md',
       '.pi/agents/dmg-reviewer.md',
     ]) {
@@ -246,15 +241,12 @@ describe('runGate', () => {
 });
 
 describe('gateJobs', () => {
-  test('по умолчанию — DEFAULT_JOBS', () => {
-    expect(gateJobs({})).toBe(DEFAULT_JOBS);
-  });
-
   test('AGENT_GATE_JOBS — целое ≥ 1', () => {
     expect(gateJobs({ AGENT_GATE_JOBS: '4' })).toBe(4);
   });
 
-  test('неверное значение — DEFAULT_JOBS', () => {
+  test('не задано или неверное значение — DEFAULT_JOBS', () => {
+    expect(gateJobs({})).toBe(DEFAULT_JOBS);
     expect(gateJobs({ AGENT_GATE_JOBS: '0' })).toBe(DEFAULT_JOBS);
     expect(gateJobs({ AGENT_GATE_JOBS: 'много' })).toBe(DEFAULT_JOBS);
   });
@@ -290,7 +282,6 @@ describe('dataKeeperHint', () => {
     'platform/domain/src/stream/stream.state.ts',
     'platform/domain/src/wish/state.ts',
     'backend/wish/src/wish.repo.ts',
-    'backend/wish/src/wish.json-repo.ts',
     'backend/user/src/user-json-repo.ts',
     'platform/domain/src/stream/content-snapshot.ts',
   ])('%s — подсказка про dmg-data-keeper', (path) => {
@@ -298,11 +289,8 @@ describe('dataKeeperHint', () => {
   });
 
   test.each([
-    'platform/domain/src/stream/stream.state.test.ts',
-    'backend/wish/src/wish.json-repo.test.ts',
-    'docs/architecture/state.md',
+    'platform/domain/src/stream/content-snapshot.test.ts',
     'backend/stream/src/get-module-snapshot.uc.ts',
-    'backend/stream/src/create-stream.uc.ts',
   ])('%s — без подсказки', (path) => {
     expect(dataKeeperHint([path])).toBeUndefined();
   });

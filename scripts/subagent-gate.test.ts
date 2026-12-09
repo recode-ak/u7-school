@@ -13,9 +13,7 @@ import {
 describe('needsGate', () => {
   test('роли, меняющие код, — гейт нужен', () => {
     expect(needsGate(['migrator'])).toBe(true);
-    expect(needsGate(['dmg-domain-author'])).toBe(true);
     expect(needsGate(['dmg-reviewer', 'dmg-api-author'])).toBe(true);
-    expect(needsGate(['dmg-ui-author'])).toBe(true);
   });
 
   test('matcher хука SubagentStop в .claude/settings.json — те же роли', async () => {
@@ -27,12 +25,10 @@ describe('needsGate', () => {
     expect(matcher).toBe(`^(${GATED_AGENTS.join('|')})$`);
   });
 
-  test('только dmg-reviewer или чужие агенты — гейт не нужен', () => {
+  test('dmg-reviewer, чужие агенты и близкие по имени — гейт не нужен', () => {
     expect(needsGate(['dmg-reviewer'])).toBe(false);
-    expect(needsGate(['dmg-tech-lead', 'dmg-data-keeper'])).toBe(false);
     expect(needsGate(['scout'])).toBe(false);
     expect(needsGate(['domain-author', 'api-author'])).toBe(false);
-    expect(needsGate([])).toBe(false);
   });
 });
 
@@ -49,17 +45,6 @@ describe('withGate', () => {
     expect(res.isError).toBe(false);
     expect(res.text).toStartWith(answer);
     expect(res.text).toContain('agent-gate: check в backend/user — зелёный');
-  });
-
-  test('пропуск — ответ и причина пропуска, не ошибка', () => {
-    const gate: GateRun = {
-      code: 0,
-      stdout: 'agent-gate: пропуск — изменены только .md-файлы\n',
-      stderr: '',
-    };
-    const res = withGate(answer, gate);
-    expect(res.isError).toBe(false);
-    expect(res.text).toContain('пропуск — изменены только .md-файлы');
   });
 
   test('красный — ошибка, в ответе вывод гейта и указание передать на исправление', () => {

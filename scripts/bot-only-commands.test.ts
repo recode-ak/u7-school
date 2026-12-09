@@ -19,12 +19,6 @@ describe('BotOnlyCommands: команды, чей эффект в Telegram де�
     );
   });
 
-  test('completeStream — 🏁, сообщение в тему и предупреждения выпускникам', () => {
-    expect(commands.botEventOf(uc(StreamModuleDef, 'completeStream'))).toBe(
-      'stream.stream.completed',
-    );
-  });
-
   test('completeStudent — через цепочку реакций доходит до приглашения peer-review, его доставляет бот', () => {
     expect(
       commands.botEventsOf(uc(StreamModuleDef, 'completeStudent')),

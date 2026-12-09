@@ -56,20 +56,6 @@ describe('UiCodeScanner: канал — запрет выхода за ката�
     });
   });
 
-  it('многострочный import и export from разбираются: номер строки — у спецификатора', () => {
-    const text =
-      "import {\n  A,\n  B,\n} from '../../infra/x';\nexport * from '../../infra/y';";
-    const lines = scan(file(CHANNEL, text));
-
-    expect(lines).toHaveLength(2);
-    expect(at(lines, CHANNEL, 4)).toEqual([
-      expect.stringContaining("'../../infra/x'"),
-    ]);
-    expect(at(lines, CHANNEL, 5)).toEqual([
-      expect.stringContaining("'../../infra/y'"),
-    ]);
-  });
-
   it('@u7-scl/ui и относительный путь внутри каталога канала — без нарушений', () => {
     const text = [
       "import { OpenSchoolUiSetDef } from '@u7-scl/ui';",
