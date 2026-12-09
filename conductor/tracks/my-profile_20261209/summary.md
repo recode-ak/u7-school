@@ -88,6 +88,14 @@
 | Ф2 | `get-student-progress.uc.test.ts`: `awaitsOutcome` «не ждёт»; «у заявки нет `days`» | ветки DQS | `student-progress.dqs.test.ts` (`awaitsOutcome`, `daysInStudy`) |
 | Ф2 | `student.json-repo.test.ts`: `findByStreams` с пустым списком | пустой вход `filter` (TST-09) | «несколько потоков, чужой не попадает» |
 
+## Для хвостов приёмки
+
+- Ф2: триггер `T-DEBT-25` («правка `backend/stream/src/infra`») сработал — правка `student.json-repo.ts` (`findByStreams`); запись гасит аудит тестов (`T-DEBT-15`, трек `test-audit-u7`) — сверить при слиянии `main`.
+- Ф2: второй «понедельник» `frontend/mentoring/logic/src/view-student-history/history-calendar.ts` (`mondayOf`) при `SchoolDay.weekNumber` в домене — выровнять в Ф9 или позже (Q-5 брифа `user-study`).
+- Ф2: чужой код с `main` (`31387cf`) — неиспользуемый импорт в `platform/domain/src/user/user/uc/list-users.uc.ts` (biome warn); не правился.
+- Ф2: ссылки «Р-N»/«spec Р-14» в старых тестах `stream` (`student.ar.test.ts`, `studyTimeOf (Р-6)`) — вне среза; кандидат в машинную проверку CODE-04 (ревью Ф2).
+- Ф2: `testing.md` § 3 и TST-09 `dmg-core` 0.18.0 требуют «один тест состава на модуль», а при `docs.generated` состав держит DOC-11 — в `discussion.md` пакета (вместе с DISC-24).
+
 ## Для выкатки
 
 - `bun run backup` перед выкаткой (R1 `dmg-data-keeper`, Ф1): при откате кода новые поля `user` пропадут при следующей записи пользователя; откат руками не чинить.
