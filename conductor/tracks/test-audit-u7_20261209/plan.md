@@ -168,7 +168,7 @@
     - scripts 281 → 273 (формы разбора импорта — `import-targets.test.ts`, Б-3; повторы CLI `dmg-core` — ссылкой на тест пакета), authoring 16 → 14 (один Б-10 ошибочен — возвращён оркестратором); вердикты Ф1 «добавить» — оркестратор: зона `frontend/app/src` у `UiCodeScanner`, фикстуры API-05, API-07 (мутация: без плагинов падают обе); `scripts/` 273 → 276
 - [x] Task: Ревью — `dmg-reviewer` по чек-листу Ф1 `b409934c8` `af1337fca`
     - скрипты до ревью: ссылки 0 ошибок; дифференциальные мутации 837 — потерянная защита `eventBus` → возвращена (ложная — сломанный мутант `arch-check.ts:108`); постановка `inventory/f7/prompt-review.md`, отчёт `inventory/f7/review-opus-high.md`: 1 blocker (`bridge` в середине имени), 3 major (проводка ростера в `U7App.callers`, порт репозитория кампаний, якоря тестов Ф8), 9 minor — правки Sonnet: assembly 84 → 85, scripts 276 → 280; вердикт `requestApproved → fulfillWish` — снимка достаточно
-- [ ] Task: Conductor - User Manual Verification 'Аудит assembly, scripts, authoring' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Аудит assembly, scripts, authoring' (Protocol in workflow.md) (Автопилот — пройдена, отчёт в git note)
 
 **Приёмка Ф7:** как Ф4; вердикты Ф1 по проверкам архитектуры применены.
 
