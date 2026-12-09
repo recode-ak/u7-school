@@ -54,8 +54,8 @@
 ## Фаза 2: `stream` — сводки учёбы и менторства, дни в обучении
 
 - [x] Task: Бриф `slices/user-study.md` — `dmg-tech-lead`: `getUserStudy { userId }` + `UserStudyDqs` (по потокам: поток, период, исход как есть, шаги k из n, время на шагах; итоги: данные с, последнее занятие, дней, недель, самая долгая серия; ритм — от 4 недель истории; зона школы, неделя с понедельника; `declined` не отдаётся), `getUserMentoring { userId }` (потоки ментора по статусу, период, студентов всего, исходы по категориям), поле `days` в `getStudentProgress`; `allowAll`, `callers: ['user']`; замер времени на фикстуре `894f93c`
-- [~] Task: Red — `dmg-test-designer`: исходы как есть (включая ушёл сам / снят ментором / снят за бездействие), шаги, время, дни, недели, серия, ритм при короткой истории, нет данных — нет строки; менторство; `days`
-- [ ] Task: Green — `dmg-domain-author` (Def, DQS в `platform/domain/src/stream`), `dmg-api-author` (`backend/stream/src`); состав модуля; `bun run check`
+- [x] Task: Red — `dmg-test-designer`: исходы как есть (включая ушёл сам / снят ментором / снят за бездействие), шаги, время, дни, недели, серия, ритм при короткой истории, нет данных — нет строки; менторство; `days` `7a5ca65`
+- [x] Task: Green — `dmg-domain-author` (Def, DQS в `platform/domain/src/stream`), `dmg-api-author` (`backend/stream/src`); состав модуля; `bun run check` `7a5ca65`, `findByStreams` по замеру — `23f006a`
 - [ ] Task: Аудит — `dmg-security-auditor`: новые чтения чужих данных по `userId` — что не отдаётся лишнего (таблица «Что не отдаётся» брифа: `declineReason`, `nextPreference`, `alumniReview`, `abandonDetails.who`, `F.service`, `F.sensitive`; ответов анкет в `stream` нет)
 - [ ] Task: Ревью — `dmg-reviewer`
 - [ ] Task: Conductor - User Manual Verification 'stream: сводки' (Protocol in workflow.md)
