@@ -32,6 +32,7 @@ import { userSubject } from '@u7-scl/domain/user/testing';
 import {
   CancelWishUcDef,
   CreateCourseWishUcDef,
+  WishEvents,
   WishModuleDef,
 } from '@u7-scl/domain/wish/contract';
 import {
@@ -113,6 +114,29 @@ describe('U7App: сборка', () => {
 
   afterAll(async () => {
     tmp.dispose();
+  });
+
+  test('eventBus — шина DMG: конверт доходит до подписки по Def', async () => {
+    const received: string[] = [];
+    const unsubscribe = app.eventBus.subscribe(
+      WishEvents.confirmed,
+      async (envelope) => {
+        received.push(envelope.payload.courseId);
+      },
+    );
+
+    app.eventBus.publish({
+      name: WishEvents.confirmed.name,
+      payload: { userId: ACTOR.uuid, courseId: COURSE },
+      eventId: crypto.randomUUID(),
+      occurredAt: Date.now(),
+      aggregateId: crypto.randomUUID(),
+      cause: { kind: 'request', requestId: crypto.randomUUID() },
+      correlationId: crypto.randomUUID(),
+    });
+    unsubscribe();
+
+    expect(received).toEqual([COURSE]);
   });
 
   test('wish вызывает course через фасад по dependsOn: неизвестный курс — отказ', async () => {

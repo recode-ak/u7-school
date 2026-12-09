@@ -46,7 +46,7 @@
 | `frontend/peer-review` | 6 | 8 | 116 | 0,33 | 90 |
 | `frontend/questionnaire` | 6 | 8 | 129 | 0,34 | 95 |
 | `frontend/school` | 6 | 4 | 35 | 0,27 | 27 |
-| `runners/assembly` | 7 | 16 | 132 | 1,52 | 83 (14 файлов) |
+| `runners/assembly` | 7 | 16 | 132 | 1,52 | 84 (14 файлов; тест `eventBus` возвращён до ревью — дифференциальная мутация) |
 | `scripts/` | 7 | 27 | 318 | 2,94 | 276 (26 файлов; `import-targets.test.ts` +13, сканер и гейт +3, зона `frontend/app` и фикстуры API-05, API-07 +3) |
 | `authoring/w3school` | 7 | 6 | 16 | 0,33 | 14 |
 | `runners/u7-bot` | 8 | 80 | 1215 | 51,04 | |
@@ -1681,7 +1681,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф1 § 3.3, поведение пакета | `scripts/domain-arch.test.ts` «ARC-13: слой chat-kit убран из layers…», «ARC-14: реализация импортирует пакет, которого нет в её package.json», «ARC-15: подпуть домена мимо exports» | поведение `ArchChecker` `dmg-core` (`unit-checker.test.ts`, `layer-map` пакета); логика `OpenSchoolArch` (раннеры, единица без оси, ARC-08 `tests/`, ARC-16) осталась |
 | Б-12 | `scripts/agent-gate.test.ts` «пустой вывод — нет путей» | `parseStatus('')`: фильтр пустых токенов проходит `agent-gate.test.ts` «пути из git status -z, включая новые и удалённые» (вывод кончается `\0`) |
 
-### Ф7 · `runners/assembly` (Sonnet): 132 → 83 (16 → 14 файлов)
+### Ф7 · `runners/assembly` (Sonnet): 132 → 84 (16 → 14 файлов)
 
 Отчёт шага — `inventory/f7/decisions-assembly.md` (36 мутаций M1–M36, буквы ниже — оттуда). Сборка: одно ребро между модулями — один тест; UC одного модуля — вниз (smoke и UC `backend/<m>`); oplog — один прогон с маской `F.sensitive`; порты сборки — юниты своих классов.
 
@@ -1702,7 +1702,6 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `src/u7-caller-resolver.test.ts`: «приложение целиком: без uuid — GuestCaller» | Б-6 | гость без uuid | «без uuid api не вызывается» — строже: ещё и вызова нет (M12) |
 | `tests/u7-app.test.ts`: «query-UC модуля (DMG) отвечает через apiApp» (`getMyCampaigns`) | Б-4 | UC одного модуля (peer-review) через `dispatch` | `backend/peer-review/src/peer-review.module.test.ts`: «dispatch…» (smoke модуля); регистрацию модуля в сборке держит ребро «completeStudent → … createStudentCampaign» (M15) |
 | `tests/u7-app.test.ts`: «UC рецензий — в модуле DMG» (`listScopeFacts`) | Б-7 | состав модуля | снимок `docs/state/open-school/peer-review/index.md` (`docs:gen --check`); регистрация — M15 |
-| `tests/u7-app.test.ts`: «eventBus — шина DMG: конверт доходит до подписки по Def» | Б-9 | шина пакета | `dmg-core/src/app/uow/unit-of-work.test.ts`, `reaction-from-def.test.ts` (шина), проводка `U7App.eventBus` = шина контекста — 100+ тестов `runners/u7-bot` (M19) |
 | `tests/u7-app.test.ts`: «UC пользователей — в модуле DMG» | Б-7 | состав модуля | снимок `docs/state/open-school/user/index.md`; регистрация — M17 («приложение собирается…», резолвер) |
 | `tests/u7-app.test.ts`: «UC курса — в модуле DMG» | Б-7 | состав модуля | снимок `docs/state/open-school/course/index.md`; регистрация — M17 и «wish вызывает course через фасад…» |
 | `tests/u7-app.test.ts`: «UC wish исполняется через apiApp.dispatch» | Б-4 | UC одного модуля | `backend/wish/src/wish.module.test.ts`: «dispatch: createCourseWish пишет желание на диск»; регистрация — M16 |
@@ -1742,6 +1741,11 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `tests/u7-app.student.test.ts`: «повтор запроса с тем же requestId — сохранённый ответ, счёт не удваивается» | зависел от состояния соседних `it` (ожидал `attemptsLeft: 1`, `failures: 2`) → самостоятельный (`attemptsLeft: 2`, `failures: 1`) | после удаления «неверное слово — wrong_key…» (417) (M22) |
 | `tests/u7-app.oplog.test.ts` | 12 `it` (20 исполненных) и прогон из 10 операций → «прогон пишет лог; кодовое слово в нём скрыто меткой F.sensitive» (один `enrollStudent`) + «retainDays: 90» | один прогон, одна проводка маски (M30); лишние операции прогона убраны вместе с тестами |
 | `tests/u7-app.test.ts`, `u7-app.school.test.ts`, `u7-app.student.test.ts` | убраны мёртвые константы, помощники (`enroll`, сид студентов) и импорты | следствие удалений |
+
+### Ф7 · скрипты оркестратора до ревью
+
+- **Ссылки** (`tools/links.ts`, база `6d743b20e`): 1931 ссылка, 0 ошибок (одна — `summary.md` Ф6 на снятый `open-school.graph.test.ts` — перенесена на снимок).
+- **Дифференциальные мутации** (`tools/diff-mutants.ts`): 837 мутантов (assembly 92, scripts 673, w3school 72), выжили на HEAD 388, потерянная защита 2 — `u7-app.ts:205` (`this.eventBus = bus;`): тест порта «eventBus — шина DMG: конверт доходит до подписки по Def» удалён со ссылкой «покрыто выше» (тесты бота) — **возвращён** (направление, `test-strategy.md` § 6.2 п. 6); `scripts/arch-check.ts:108` — синтаксически сломанный мутант, ложная потеря. Ловушка: копии дерева без `data/fixtures` (не в git) красят `DataDirAudit` без мутаций — все мутанты «убиты»; прогон повторён с копией фикстур.
 
 ### Ф7 · `scripts/` (Sonnet): 281 → 273 (новый `import-targets.test.ts` +13), `authoring/w3school`: 16 → 14
 
@@ -1842,7 +1846,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф6 · mentoring+school+home, courses+peer-review, questionnaire+app ×3 параллельно (`dmg-test-designer`) | Sonnet | mentoring 162 → 94, school 32 → 23, home 16 → 8 (≈257k, 17 мин, ≈80 мутаций); courses 78 → 63, peer-review 110 → 88 (≈204k, 11 мин, 25 мутаций); questionnaire 129 → 92, app 123 → 121 (≈183k, 14 мин, 32 мутации); эскалаций нет; сверка `links.ts` — 13 неточных имён поправлены оркестратором |
 | Ф7 · разметка `runners/assembly`, `scripts/`, `authoring/` (`dmg-test-designer`, pi) | flash | 49 файлов, 466 тестов; массовый список впервые почти точен (41 → 40: один «пусто → пусто» держит отсутствие ложного расхождения); одна ссылка-фикстура в тексте разметки уронила `docs:links` — поправлено оркестратором — $0.26, 132 хода |
 | Ф7 · массовый проход (`migrator`, pi) | flash | по точному списку, отклонений нет (опустевшие `describe` и фикстуры убраны уборкой), 318 → 278 — $0.02, 22 хода |
-| Ф7 · `runners/assembly`, `scripts/`+`authoring/` ×2 параллельно (`dmg-test-designer`) | Sonnet | assembly 132 → 83 (≈279k, 36 мин, 36 мутаций); scripts 281 → 273, authoring 16 → 14 (≈190k, 16 мин, ≈25 мутаций; один Б-10 ошибочен — тест `getSummary` держал своё извлечение ответа, возвращён по замечанию оркестратора); эскалаций нет; сверка `links.ts` — 0 ошибок |
+| Ф7 · `runners/assembly`, `scripts/`+`authoring/` ×2 параллельно (`dmg-test-designer`) | Sonnet | assembly 132 → 84 (≈279k, 36 мин, 36 мутаций; тест порта `eventBus` удалён со ссылкой «покрыто выше» — возвращён по дифференциальной мутации); scripts 281 → 273, authoring 16 → 14 (≈190k, 16 мин, ≈25 мутаций; один Б-10 ошибочен — тест `getSummary` держал своё извлечение ответа, возвращён по замечанию оркестратора); эскалаций нет; сверка `links.ts` — 0 ошибок |
 
 ## Якоря
 

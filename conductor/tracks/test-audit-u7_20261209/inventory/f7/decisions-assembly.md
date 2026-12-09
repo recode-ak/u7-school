@@ -1,5 +1,5 @@
 # Решения Ф7 · runners/assembly
-Тестов до → после: 132 → 83 (`CI=true bun test ./runners/assembly`; файлов 16 → 14). Из 49 убранных — 1 новый тест (перенос из удалённого файла резолвера).
+Тестов до → после: 132 → 84 (`CI=true bun test ./runners/assembly`; файлов 16 → 14). Из 49 убранных — 1 новый тест (перенос из удалённого файла резолвера).
 `bunx biome check runners/assembly` и `bun run tslint` чисты. Прод-код не менялся (после каждой мутации `git status` — только тесты); мёртвых экспортов (Б-13) нет: `createSchool`, `TestU7App`, `now`, `U7_SCHOOL_ID` читаются вне своих тестов.
 
 ## Мутации
@@ -25,7 +25,7 @@
 | M16 | `u7-app.ts`: модуль `wish` не зарегистрирован | 6: «UC wish исполняется через apiApp.dispatch», «wish вызывает course через фасад…», «enrollStudent, createStream, startQuestionnaire…», «enrollStudent → … fulfillWish», «одобрение заявки…», «команда с requestId клиента…» | 4: «wish вызывает course через фасад по dependsOn…», «createStream, answer/abandon анкеты → inviteWishers, confirmWish, abandonWish», «enrollStudent → … fulfillWish», «команда с requestId клиента…» |
 | M17 | `u7-app.ts`: модуль `user` / `course` / `questionnaire` не зарегистрирован | конструктор `U7App` падает: 29 тестов (в т.ч. 183 «UC пользователей…», 194 «UC курса…») | 17 тестов (все, что собирают `U7App`: «приложение собирается: школа и резолвер из окружения», «планировщик заданий», «события потока и анкет доходят до ER…», …) |
 | M18 | `u7-app.ts`: убран `dmg.api.subscribe()` | 9: все тесты рёбер событий | 4: «createStream, answer/abandon анкеты → …», «completeStudent → … createStudentCampaign», «enrollStudent → … fulfillWish», «порт привязан к слоту…» |
-| M19 | `u7-app.ts`: `this.eventBus` — другая шина, не `bus` контекста | 111 тестов `./runners`: «eventBus — шина DMG…» (160), 203, 264, 125, E2E/BotWorld | ≥100 тестов `./runners/u7-bot`, например «createTestApp: управляемые часы (F-01) > Job sweepAbandonedQuestionnaires после advance(3 ч) даёт continueInvite» |
+| M19 | `u7-app.ts`: `this.eventBus` не присвоено | 111 тестов `./runners`: «eventBus — шина DMG…» (160), 203, 264, 125, E2E/BotWorld | 111 тестов `./runners`: «eventBus — шина DMG…», 203, 264, 125, E2E/BotWorld | `u7-app.test.ts`: «eventBus — шина DMG: конверт доходит до подписки по Def» 
 | M20 | `platform/domain/src/stream/student/student.ar.ts`: убран `emit(programFinished)` | `u7-app.student`: 203; `complete-step.uc.test.ts`; `student.ar.test.ts` | `backend/stream/src/student/uc/complete-step.uc.test.ts`: «последний шаг программы: level stream, публикуются programFinished и sessionClosed…»; `student.ar.test.ts`: «последний шаг → finished…» |
 | M21 | `student.ar.ts`: убран `emit(sessionTimedOut)` | `u7-app.student`: 264 + 3 | `session-sweep.job.test.ts`: «повтор прогона в ту же минуту…» (60-я минута); `student.ar.test.ts`: «таймер 60 минут: тишина на 39-й…», «пороги считаются от снимка idleMinutes…» |
 | M22 | `backend/stream/src/student/uc/enroll-student.uc.ts`: `attemptsLeft: 9` | `u7-app.student`: 417, 432, 443 + 5 | `enroll-student.uc.test.ts`: «первое неверное слово — wrong_key, осталось 2…» и 4 соседних; `u7-app.student`: «повтор запроса с тем же requestId…» |
@@ -60,7 +60,6 @@
 | `src/u7-caller-resolver.test.ts`: «приложение целиком: без uuid — GuestCaller» | Б-6 | гость без uuid | «без uuid api не вызывается» — строже: ещё и вызова нет (M12) |
 | `tests/u7-app.test.ts`: «query-UC модуля (DMG) отвечает через apiApp» (`getMyCampaigns`) | Б-4 | UC одного модуля (peer-review) через `dispatch` | `backend/peer-review/src/peer-review.module.test.ts`: «dispatch…» (smoke модуля); регистрацию модуля в сборке держит ребро «completeStudent → … createStudentCampaign» (M15) |
 | `tests/u7-app.test.ts`: «UC рецензий — в модуле DMG» (`listScopeFacts`) | Б-7 | состав модуля | снимок `docs/state/open-school/peer-review/index.md` (`docs:gen --check`); регистрация — M15 |
-| `tests/u7-app.test.ts`: «eventBus — шина DMG: конверт доходит до подписки по Def» | Б-9 | шина пакета | `dmg-core/src/app/uow/unit-of-work.test.ts`, `reaction-from-def.test.ts` (шина), проводка `U7App.eventBus` = шина контекста — 100+ тестов `runners/u7-bot` (M19) |
 | `tests/u7-app.test.ts`: «UC пользователей — в модуле DMG» | Б-7 | состав модуля | снимок `docs/state/open-school/user/index.md`; регистрация — M17 («приложение собирается…», резолвер) |
 | `tests/u7-app.test.ts`: «UC курса — в модуле DMG» | Б-7 | состав модуля | снимок `docs/state/open-school/course/index.md`; регистрация — M17 и «wish вызывает course через фасад…» |
 | `tests/u7-app.test.ts`: «UC wish исполняется через apiApp.dispatch» | Б-4 | UC одного модуля | `backend/wish/src/wish.module.test.ts`: «dispatch: createCourseWish пишет желание на диск»; регистрация — M16 |
