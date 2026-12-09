@@ -7,8 +7,11 @@ import { MemoryRepo } from 'dmg-core/testing';
 import type { StudentRepo } from './student.repo';
 
 /**
- * Фейк порта `StudentRepo` для тестов UC: запись — память базы, `findById` —
- * по uuid из памяти, выборки — ответ, который задаёт тест присваиванием поля.
+ * Фейк порта `StudentRepo` для тестов UC: запись — память базы, выборки —
+ * `where` по ключам снимка и вопросы Ar (`isInProgress`, `isGraduate`,
+ * `hasOpenSession`), как у `StudentJsonRepo` (сверяет `RepoContract`, D-128).
+ * Тест вправе присвоить ответ полем — присваивание заменяет реализованную
+ * выборку.
  */
 export class StudentRepoFake
   extends MemoryRepo<StudentAr, StudentState>
@@ -19,11 +22,13 @@ export class StudentRepoFake
   }
 
   findById = async (uuid: string) => this.restored(uuid);
-  findByStream = this.unanswered<[streamId: string], StudentAr[]>(
-    'findByStream',
-  );
-  findByUser = this.unanswered<[userId: string], StudentAr[]>('findByUser');
-  findStudying = this.unanswered<[], StudentAr[]>('findStudying');
-  findWithOpenSession = this.unanswered<[], StudentAr[]>('findWithOpenSession');
-  findGraduates = this.unanswered<[], StudentAr[]>('findGraduates');
+  findByStream = async (streamId: string) =>
+    this.where((s) => s.streamId === streamId);
+  findByUser = async (userId: string) => this.where((s) => s.userId === userId);
+  findStudying = async () =>
+    this.where(() => true).filter((student) => student.isInProgress());
+  findWithOpenSession = async () =>
+    this.where(() => true).filter((student) => student.hasOpenSession());
+  findGraduates = async () =>
+    this.where(() => true).filter((student) => student.isGraduate());
 }

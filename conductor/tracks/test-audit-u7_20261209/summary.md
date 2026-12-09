@@ -115,6 +115,14 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `course/…/module.json-repo.test.ts` | 22 → 28 | `findAll` — `on: 'real'` | рост: `findAll` — сценарий на случай (был `it` с 3–4 `expect`), в том числе 5 случаев `tags` |
 | `course/…/step.json-repo.test.ts` | 18 → 14 | `findByIds` на `where` (как `lesson`) | «виды шага» → `platform/domain/src/course/step/step.state.test.ts` «StepState — виды шага»: «принимает code-шаг без content», «принимает file-шаг» |
 
+| `stream/…/enrollment-attempt.json-repo.test.ts` | 12 → 8 | `findByPair` — было на `where` | порт без `findById` — подклассы в тесте (`stored` → `v.parse` → `restore`); «в файле только пара…, слова нет» → снимок — `enrollment-attempt.ar.test.ts` «пустая запись пары…» (`toEqual` полного объекта), `record` слова не принимает; «одна пара — одна запись» → С-2 |
+| `stream/…/group-participant.json-repo.test.ts` | 13 → 8 | `findOutsiders` — было на `where` | «ничего лишнего» → `group-participant.ar.test.ts` «пустой участник…» (`toStrictEqual`) |
+| `stream/…/group-review.json-repo.test.ts` | 10 → 6 | — | «ничего лишнего» → `group-review.ar.test.ts` «пустой круг…» |
+| `stream/…/group-setup.json-repo.test.ts` | — → 6 | — | новый: теста не было (Р-2) |
+| `stream/…/stream.json-repo.test.ts` | 13 → 26 | `findAll` на `where` по ключам (был `unanswered`); `findTopicsDue`, `findTopicsToAnnounce`, `findByIds` — были | «completedAt, topic… читаются» → `stream.state.test.ts` «принимает завершение и тему со сроком удаления», «принимает момент удаления темы…»; рост — выборки на двух репозиториях |
+| `stream/…/stream-numerator.json-repo.test.ts` | 11 → 6 | — | «гонка двух первых выдач» → С-2; «ничего лишнего» → `stream-numerator.ar.test.ts` «пустой нумератор…»; «без lastNumber» → там же «записи без lastNumber: следующий номер — основание + 1» |
+| `stream/…/student.json-repo.test.ts` | 19 → 20 | `findByStream`, `findByUser` на `where`; `findStudying`, `findGraduates`, `findWithOpenSession` — вопросы Ar (были `unanswered`) | «занятие переживает save» → `student.state.test.ts` «открытое и закрытое занятия читаются и сохраняются при разборе»; «completedAt и решение организатора» → там же «решение %s и completedAt…»; «старая завершённая без новых полей» → `student.ar.test.ts` «graduatedAt: у старой записи без completedAt — updatedAt»; «sentAt и completionDetails читаются» → формат — схема `StudentState`, не код репозитория: `completionDetails` в снимке — `student.ar.test.ts` «StudentAr.complete», `sentAt` — поле без своей логики (Б-8) |
+
 У контентных Ar `course` нет `create`: `sample` — подклассом `Aggregate` через `newState` (бриф Ф3, «Агрегат без `create`»).
 
 ## Пилот ролей
@@ -142,6 +150,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф2 · ревью `dmg-ui` (`dmg-reviewer`) | Opus, по умолчанию | 0 error, 1 warning вне границ (→ DEBT-UI-71), 2 nit; 4 из 4 строк подтверждены — 2 мин, 72k |
 | Ф3 · образец `wish` (`dmg-api-author`) | Sonnet, по умолчанию | 16 → 14, фейк по `isFor`, отклонений нет; проверка оркестратором (Opus) — 2 мутации пойманы |
 | Ф3 · `course` (`dmg-api-author`, pi) | flash | эскалация «нет `create`» (верная; оркестратор — `newState` вместо правки пакета), второй заход — 4 файла, 91 → 90, мутация `limit` — $0.13, 49 ходов |
+| Ф3 · `stream` (`dmg-api-author`, pi) | flash | 7 файлов с первого захода, 78 → 74 + 6 `group-setup`, эскалаций нет; одна неточная строка «где покрыто» (`sentAt`) поправлена оркестратором — $0.09, 32 ходов |
 
 ## Якоря
 
