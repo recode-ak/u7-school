@@ -28,7 +28,7 @@
 
 | Модуль | Фаза | Файлов | Тестов до | Время, с | Тестов после |
 |---|---|---|---|---|---|
-| `platform/domain` | 4 | 125 | 2078 | 0,43 | 1136 (95 файлов) |
+| `platform/domain` | 4 | 125 | 2078 | 0,43 | 1134 (93 файла) |
 | `platform/kernel` | 4 | 2 | 49 | 0,13 | 23 |
 | `backend/stream` | 5 | 78 | 754 | 0,50 | |
 | `backend/course` | 5 | 21 | 186 | 0,22 | |
@@ -629,7 +629,7 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `stream.input.test.ts`: «одни streamId: все поля необязательны», «все десять полей и версия принимаются» | Б-8 | приём валидного входа | схема платформы / `v.optional` |
 | `stream.input.test.ts`: «%s: пустое и из пробелов — отказ с текстом пустоты, null — отказ без него» (title, description) | Б-20 + Б-16 | текст пустоты (дубль state); `null` | текст — `stream.state.test.ts`; `null` — переписан (ниже) |
 | `stream.input.test.ts`: «название обрезается по краям» | Б-20 | `trim` из state | «заголовок и описание обрезаются по краям» (`stream.state.test.ts`) |
-| `stream.input.test.ts`: «старт: строка дня» (edit) | Б-8 | `F.timestamp` | платформа; `null` — «startDate: null — отказ» |
+| `stream.input.test.ts`: «старт: строка дня» (edit) | Б-8 | `F.timestamp` | платформа; `null` — тип поля `integer` без `null` в снимке `docs/state/open-school/stream/editStream.md` (тест «startDate: null — отказ» снят правками по ревью, Б-8) |
 | `stream.state.test.ts`: «принимает все необязательные поля», «принимает без enrollmentKey — ключа в результате нет», «принимает статус %s» × 4, «старая запись без полей темы…», «принимает тему без срока» | Б-8 / Б-15 | приём валидной записи, «ключа нет» | типы и `v.optional`, `picklist` — снимок |
 | `stream.state.test.ts`: «отклоняет тему без handle» | Б-8 → переписан | обязательность `handle` | переписан на пустой `handle` (`nonEmpty` — своя схема), см. «Переписанные» |
 | `stream.state.test.ts`: «отклоняет неизвестный статус», «отклоняет запись без обязательного поля %s» × 7 | Б-8 | `picklist`, обязательность | платформа / снимок (`Обязательное`) |
@@ -804,11 +804,11 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `student-reinstatement.dcs.test.ts`: «записей шагов нет, текущий вне снимка — выдан первый шаг снимка» | Б-6 | поиск первого открытого | «текущий вне снимка, ни один шаг не завершён — выдан первый шаг снимка» (V3) |
 | `stream.module.student.test.ts`: «контракт не экспортирует классы и DQS (D-45)» (27 имён вручную) | Б-16 | закрытый список имён | заменён общим инвариантом, см. «Переписанные» |
 
-### Ф4 · правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23
+### Ф4 · правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23
 
 Пути — от `platform/domain/src/`; буква в скобках — мутация из отчёта шага `inventory/f4/decisions-review-fixes.md`.
 
-По ревью Ф4 (`inventory/f4/review-merged.md`). Возвращено 16 строк таблицы «Возвращённые» (Policy: `isSelf`, `canComplete`, `canMarkAbandoned`, `canReinstate`, `canDecideRequest`, `canCreate`, `isRespondent`, «субъект окна» ×2; `streamOpen`/`streamRunning`, `isMember`, INVALID_ANSWER «неизвестный код», `local-zone` «пробел вместо T», «записей нет — ok» ×4, `isCreatedAfter` «одновременно», `topic.announcedAt`) — каждый роняет своя мутация, таблица «Возвращённые» отчёта шага. Б-13: удалены `UserAr.isMentor()` (вызовы в тестах `runners/assembly` и `user.school-roles` заменены на `hasRole('MENTOR')` — тестам сканер D-OS-12 это разрешает) и четыре геттера `ReviewAr`.
+По ревью Ф4 (`inventory/f4/review-merged.md`). Возвращено 15 строк таблицы «Возвращённые» (16-я, `topic.announcedAt`, снята повторным ревью: метку держит снимок) (Policy: `isSelf`, `canComplete`, `canMarkAbandoned`, `canReinstate`, `canDecideRequest`, `canCreate`, `isRespondent`, «субъект окна» ×2; `streamOpen`/`streamRunning`, `isMember`, INVALID_ANSWER «неизвестный код», `local-zone` «пробел вместо T», «записей нет — ok» ×4, `isCreatedAfter` «одновременно», `topic.announcedAt`) — каждый роняет своя мутация, таблица «Возвращённые» отчёта шага. Б-13: удалены `UserAr.isMentor()` (вызовы в тестах `runners/assembly` и `user.school-roles` заменены на `hasRole('MENTOR')` — тестам сканер D-OS-12 это разрешает) и четыре геттера `ReviewAr`.
 
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто / почему не нужно |
 |---|---|---|---|
@@ -823,6 +823,8 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `course/module-prerequisite.dqs.test.ts`: «предыдущий пройден — запись модуля не нужна, допущен» | Б-5 | ветка «пройден решает до поиска записи» | слит с «предыдущий модуль пройден — допущен», который теперь с `modules = []` (мутации a, a2); имя сохранено — на него ссылается `summary.md` (якорь, строки 277–280) |
 | `course/module-prerequisite.dqs.test.ts`: «первый в порядке файла из курсов, включающих модуль» (describe «выбор курса (Т18)») | Б-1 | порядок `firstIncluding` | `course/module-courses.dqs.test.ts`: «несколько курсов с модулем: первый в порядке файла, статус не важен» (мутация d); проводку (любой статус, `firstIncluding`, а не `firstPublishedIncluding`) держит оставленный «архивный первый в файле решает» (мутация c) |
 | `peer-review/review/review.ar.ts`: геттеры `campaignId`, `scopeId`, `direction`, `authorOutcome` | Б-13 | — | вызовов нет нигде (`tsc --noEmit` после удаления чист; тестов на них не было). Оставлены геттеры с вызовами: `authorId`, `recipientId` (`get-campaign-recipients`, `get-my-campaigns` через `ReviewFact`, `review.json-repo.test.ts`), `text` (`get-my-review.uc.ts`) |
+| `stream/stream/stream.marks.test.ts`: «служебное: topic.announcedAt» (файл удалён) | В-1 | вложенный `F.service` у `topic.announcedAt` | снимок `docs/state/open-school/stream/stream.md`: у `topic` «внутри: служебное»; снятие метки роняет `bun run docs:gen --check` (мутация O) |
+| `stream/student/student.marks.test.ts`: «state: studySessions[].remindersSent» (файл удалён) | В-1 | вложенный `F.service` | снимок `docs/state/open-school/stream/student.md`: у `studySessions` «внутри: служебное»; снятие метки роняет `docs:gen --check` |
 
 ## Пилот ролей
 
@@ -861,6 +863,9 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | Ф4 · `stream/stream` и малые агрегаты | Sonnet | 401 → 201, ≈100 мутаций, Б-13 `hasLiveTopic` — 17 мин, 317k |
 | Ф4 · корень `stream` (DQS/DCS) | Sonnet | 370 → 236, ≈250 мутаций, 14 тестов переписаны под укус — 23 мин, 408k |
 | Ф4 · сверка оркестратором | Opus | параллельные шаги сняли оба конца пары (`isAdmittedByOrganizer`: таблица Ar ↔ тесты DCS/DQS) — мутацией подтверждено, что ветку держат `requestJoin` и `GroupFactsCollector`, ссылки перенесены; урок — якоря сверять скриптом после каждой волны |
+| Ф4 · ревью (замер) | Opus xhigh / Opus high / Fable high, параллельно в worktree | 8 / 10 / 18 верных находок (blocker 0 / 3 / 2), пересечение ≈ пусто; 18 / 13,5 / 31 мин, ≈ $20 / $13 / $43 — `inventory/f4/review-merged.md`; Ф5–Ф8 — Opus high и скрипты оркестратора до ревью |
+| Ф4 · правки по ревью (`dmg-test-designer`) | Sonnet | 15 стражей возвращены, Б-8/Б-13/В-1 дочищены — 6,5 мин, 145k; доправка по повторному ревью — 1 мин |
+| Ф4 · повторное ревью правок | Opus high | без error; урок 15 неверен для единственного вложенного `F.service` — метки решать мутацией с `docs:gen --check` — 4 мин, 111k |
 
 ## Якоря
 
@@ -956,9 +961,9 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `backend/stream/src/enrollment-attempt/enrollment-attempt-id.test.ts` | Ф4 stream/stream: «uuid берётся из входа…» |
 | `platform/domain/src/stream/step-completion.dcs.test.ts`: «B зачтён синхронизацией: отметка A — текущий C…», «все дальнейшие шаги зачтены — уровень stream»; `platform/domain/src/stream/stream-content-sync.dcs.test.ts`: «повтор после частичного зачёта…» | Ф4 stream/student: `creditStep` «hasCompleted видит зачтённый шаг» (Б-2) — перенос ссылки по ревью Ф4 |
 | `platform/domain/src/stream/stream-progress.dqs.test.ts`: «итог поставлен — passed, а не awaiting_outcome…», «счётчики: «ждёт итога»…», «critical → awaiting_outcome → lagging → on_track → завершённые» | Ф4 stream/student `moduleSign`, корень stream standing — по ревью Ф4 |
-| `backend/stream/src/group-review/job/request-group-review.job.test.ts`: «повторный прогон в тот же день и до срока пуст» | Ф4 правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23: удалённая проверка `lastRequestedAt()` в `group-review.ar.test.ts` |
-| `platform/domain/src/course/module-courses.dqs.test.ts`: «несколько курсов с модулем: первый в порядке файла, статус не важен» | Ф4 правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23: удалённый порядок «выбор курса (Т18)» |
-| `platform/domain/src/course/module-prerequisite.dqs.test.ts`: «предыдущий модуль пройден — допущен» (теперь без записей модулей) | Ф4 правки по ревью (Sonnet): 1134 → 1136, kernel 22 → 23: `summary.md` 277–280 (имя не менялось) |
+| `backend/stream/src/group-review/job/request-group-review.job.test.ts`: «повторный прогон в тот же день и до срока пуст» | Ф4 правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23: удалённая проверка `lastRequestedAt()` в `group-review.ar.test.ts` |
+| `platform/domain/src/course/module-courses.dqs.test.ts`: «несколько курсов с модулем: первый в порядке файла, статус не важен» | Ф4 правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23: удалённый порядок «выбор курса (Т18)» |
+| `platform/domain/src/course/module-prerequisite.dqs.test.ts`: «предыдущий модуль пройден — допущен» (теперь без записей модулей) | Ф4 правки по ревью (Sonnet): 1134 → 1134, kernel 22 → 23: `summary.md` 277–280 (имя не менялось) |
 
 ## Хвосты (к шагу «Хвосты приёмки»)
 
@@ -973,10 +978,10 @@ Json-репозитории `backend/*/src/infra/*.json-repo.test.ts` и `sync-s
 | `WishAr.create` вызывается только из тестов (`wish.ar.test.ts`, `sample` в `backend/wish/src/infra/wish.json-repo.test.ts:49`) | эталон Ф4 (`wish`) | Ф5 `wish`: `sample` на `createForModule`, затем `create` и его тест — Б-13 |
 | дубли вне границ: `backend/wish/src/wish/er/{fulfill-wish,invite-wishers,wish-from-next-choice}.er.test.ts` повторяют ветки DCS (Б-1), `SERVER_INTERNAL` (Б-9); `runners/u7-bot/tests/wish/wish-legacy-records.integration.test.ts` — фолбэк (Б-9) | эталон Ф4 | Ф5 `wish`, Ф8 |
 | `canInvite` — рукописная копия `from` (`expressed \| confirmed`); состояние «модуль в pending» недостижимо, но стерегут два места | эталон Ф4 | `discussion.md` проекта: `invite` переходом Def или `refine` в state — правка прод-кода вне трека |
-| снимок `docs/state` не показывает `F.service`, ветки `variant` и payload событий и ошибок — тесты их меток единственный страж | оркестратор Ф4 | `discussion.md` `dmg-core`: колонка «Метка» для `F.service`, payload событий |
+| снимок `docs/state` не называет вложенное `F.service` поименно («внутри: служебное»), ветки `variant` и payload событий и ошибок — тесты таких меток единственный страж, если снятие метки не меняет снимок (урок 15, повторное ревью Ф4) | оркестратор Ф4 | `discussion.md` `dmg-core`: колонка «Метка» для `F.service`, payload событий |
 | дыры покрытия домена (≈25, мутация не роняет ни одного теста) | шаги Ф4 | `T-DEBT-27` |
 | дубли вне границ в `backend/` (`course`: UC выбора курса; `stream`: `approve`/`decline-enrollment-request`, `stream-students`, `create`/`edit-stream`, `sync`/`preview-stream-content-sync`, `list-alumni-review`, `dismiss-alumni`, `list-group-exclusions`; `questionnaire`: `answer`, `go-back`, `skip-clarification`, `keep-answer` — `NOT_IN_PROGRESS`) | шаги Ф4, отчёты `inventory/f4/decisions-*.md` | Ф5 — аудит своего модуля |
 | сомнения шагов: `UserAr.isMentor()`, геттеры `ReviewAr` без читателей (Б-13), `WishAr.create`; инвариант D-69 состава `contract.ts` и «в `label` нет сырого статуса» — в `arch:check`; `StudySessionLog` без своего теста; `single-record-reads` — сканер в тесте | шаги Ф4 | Ф5 (Б-13 по модулю); `discussion.md` проекта — кандидаты в `arch:check` (DISC-OS-12) |
 | 5 предупреждений biome `noUnusedImports` в прод-файлах, которые трек не трогал (`platform/domain/src/{questionnaire,user}/**/uc/*.uc.ts`, `platform/ui/src/{peer-review,questionnaire}/shared/*.ts`) | `check` Ф4 | сообщить Нурболату; чужой код — без спроса не правится |
-| ревью Ф4 (три ревьюера, `inventory/f4/review-merged.md`): скрипты оркестратора до ревью — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации (черновики `tools/*.draft.txt`) | ревью Ф4 | параметризовать до ревью Ф5 |
+| ревью Ф4 (три ревьюера, `inventory/f4/review-merged.md`): скрипты оркестратора до ревью — сверка «где покрыто» и «Якорей» с деревом, дифференциальные мутации, снятие каждой метки из `*.marks.test.ts` с `docs:gen --check` (снимок изменился — тест дубль) (черновики `tools/*.draft.txt`) | ревью Ф4 | параметризовать до ревью Ф5 |
 | `backend/stream/src/stream/job/announce-topic-removals.job.test.ts:13` — комментарий ссылается на удалённый `stream.ar.topic.test.ts` | ревью Ф4 (вне границ) | Ф5 — аудит `backend/stream` |

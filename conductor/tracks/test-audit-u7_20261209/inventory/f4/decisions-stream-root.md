@@ -1,4 +1,6 @@
 # Решения Ф4 · stream (корень, DQS/DCS)
+
+> Ревью Ф4 отменило или поправило часть решений этого шага (возвращённые стражи, метки, Б-8, Б-13, ссылки «где покрыто») — итог в `decisions-review-fixes.md` и `summary.md` «Ф4 · правки по ревью»; при расхождении верен `summary.md`.
 Тестов до → после: 370 → 236 прогонов; объявлений `it`/`test`: 329 → 230 (`CI=true bun test platform/domain/src/stream/*.test.ts` — только 24 файла корня, без подкаталогов). Прод-код не менялся.
 
 По файлам (прогонов до → после): `abandonment-recipients.dqs` 6 → 6; `alumni-review.dqs` 17 → 13; `course-mentors.dqs` 3 → 3; `group-admission.dcs` 9 → 5; `group-bases.dqs` 28 → 10; `group-exclusions.dqs` 4 → 3; `group-outsiders.dqs` 6 → 4; `own-student.dqs` 10 → 7; `passed-modules.dqs` 10 → 5; `school-day` 34 → 21; `school-student.dqs` 8 → 7; `session-switch.dcs` 7 → 6; `snapshot-diff.dqs` 31 → 21; `step-completion.dcs` 20 → 15; `stream-content-sync.dcs` 41 → 22; `stream-group-recipients.dqs` 7 → 3; `stream-launch.dcs` 8 → 7; `stream-lesson-steps.dqs` 3 → 2; `stream-members.dqs` 23 → 14; `stream-progress.dqs` 29 → 12; `stream-topic-leavers.dqs` 9 → 8; `student-progress.dqs` 49 → 36; `student-reinstatement.dcs` 7 → 5; `stream.module.student` 1 → 1 (переписан).

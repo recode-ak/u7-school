@@ -30,8 +30,11 @@ const {
   canDecideRequest,
 } = StudentPolicy.rules;
 
-// Роль субъекта `isSelf` не читает — одна строка владельца и одна чужого;
-// `canReinstate` и `canDecideRequest` — `mentorOnly`: админ-не-ментор — отказ.
+// `isSelf` роль не читает: владелец — allowed, чужой (ментор потока) и админ —
+// denied. Админ и сам студент — роли, которые пропускает соседнее правило, —
+// отдельной строкой в каждом правиле, которое их не пропускает: `canComplete`,
+// `canMarkAbandoned` (сам студент — denied), `canReinstate`, `canDecideRequest`
+// (`mentorOnly`: админ-не-ментор и сам студент — denied).
 // Статус записи правила не читает, текст отказа (`denyMessage`) — объявление.
 describe('StudentPolicy.isSelf', () => {
   it('владелец записи — allowed', () => {

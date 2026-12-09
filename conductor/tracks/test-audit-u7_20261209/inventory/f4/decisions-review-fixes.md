@@ -23,7 +23,7 @@
 | 8 | `stream/student/student.rules.test.ts`: «записей пользователя нет — ok» у `notLeftThisStream`, `notFinishedThisStream`, `noPendingRequest` | M1, M2, M3: `some → every` |
 | 8 | `peer-review/review-campaign/review-campaign.rules.test.ts`: `unique` — «кампаний нет — ok» | M4: `some → every` |
 | 9 | `wish/wish/wish.ar.test.ts`: describe «isCreatedAfter — порядок создания»: «созданное одновременно — не «позже»» | N: `>` → `>=` |
-| 10 | `stream/stream/stream.marks.test.ts` (файл создан заново, один тест): «служебное: topic.announcedAt» | O: убрать `F.service` у `topic.announcedAt` |
+| 10 | отменён доправкой (см. «Удалённые и слитые») | — |
 
 ## Мутации (все откатом, `git diff` по прод-файлам чист, кроме двух удалений Б-13)
 
@@ -43,7 +43,7 @@
 | M1–M3 | `some → every` у трёх правил | по 1 — «записей пользователя нет — ok» |
 | M4 | `some → every` в `unique` | 1 |
 | N | `>` → `>=` | 1 |
-| O | без `F.service` у `topic.announcedAt` | 1 |
+| O | без `F.service` у `topic.announcedAt` | домен: 0; `docs:gen --check`: расхождение в `stream.md` (и так же для `studySessions[].remindersSent` → `student.md`) |
 | P | `lastRequestedAt()` → `undefined` (проверка удалённого пункта 13) | домен: 0; `backend/stream`: 1 — `RequestGroupReviewJob`: «повторный прогон в тот же день и до срока пуст» |
 | a | `ModulePrerequisiteDqs`: поиск записи раньше проверки «пройден» | 1 — «предыдущий модуль пройден — допущен» |
 | a2 | проверка «пройден» отключена | 1 — тот же |
@@ -56,7 +56,9 @@
 | Тест (файл: `it`) | Признак | Что защищал | Где покрыто / почему не нужно |
 |---|---|---|---|
 | `questionnaire/questionnaire/questionnaire.marks.test.ts`: «state: %s — service во всех ветвях» (`warnedAt`, `continueInvitedAt`) | В-1 (урок 15) | `F.service` верхнего уровня | снимок: `docs/state/open-school/questionnaire/questionnaire.md`, «Служебные поля» обоих вариантов `in_progress` |
-| `stream/student/student.marks.test.ts`: «state: notices» | В-1 (урок 15) | `F.service` у `notices` | снимок: `docs/state/open-school/stream/student.md`, «Служебные поля» → `notices`. Оставлен «studySessions[].remindersSent» (вложенное, в снимке нет — «Дыра снимка») |
+| `stream/student/student.marks.test.ts`: «state: notices» | В-1 (урок 15) | `F.service` у `notices` | снимок: `docs/state/open-school/stream/student.md`, «Служебные поля» → `notices`. «studySessions[].remindersSent» удалён доправкой, см. ниже |
+| `stream/stream/stream.marks.test.ts`: «служебное: topic.announcedAt» (файл удалён) | В-1 | вложенный `F.service` у `topic.announcedAt` | снимок `docs/state/open-school/stream/stream.md`: у `topic` «внутри: служебное»; снятие метки роняет `bun run docs:gen --check` (мутация O) |
+| `stream/student/student.marks.test.ts`: «state: studySessions[].remindersSent» (файл удалён) | В-1 | вложенный `F.service` | снимок `docs/state/open-school/stream/student.md`: у `studySessions` «внутри: служебное»; снятие метки роняет `docs:gen --check` |
 | `stream/stream/stream.input.test.ts`: «null у %s — «очистить», схема принимает», строки `goal`, `result`, `rules`, `targetAudience`, `additional`, `venue`, `enrollmentKey` | Б-8 | приём `null` необязательным полем | тип поля `editStream` виден в снимке (`docs/state/…/edit-stream`); разбор — фреймворк |
 | `stream/stream/stream.input.test.ts`: «%s: null — отказ», строки `title`, `description`, `startDate` | Б-8 | отказ `null` у обязательных | то же |
 | `stream/group-review/group-review.ar.test.ts`: «пустой круг» — проверки `v.safeParse(…state…)` и `lastRequestedAt()` (из `it`, не весь `it`) | Б-8, Б-11 | форма записи; геттер = поле | `GroupReviewArDef.state` — фреймворк; `lastRequestedAt` — `backend/stream/src/group-review/job/request-group-review.job.test.ts`: «повторный прогон в тот же день и до срока пуст» (мутация P); как в `group-setup`: «новая запись…» |
@@ -88,7 +90,8 @@
 
 - Отклонение от брифа (п. 15): удаление `UserAr.isMentor()` сломало `tsc` в `runners/assembly/src/u7-caller-resolver.school.test.ts` (два `subject?.isMentor()`; бриф считает «вызовов вне тестов нет»). Правка за пределами модуля, минимальная: `isMentor()` → `hasRole('MENTOR')` — смысл проверок прежний (роль записи без выжимки школы). Скан D-OS-12 (`scripts/mentor-role-scanner.ts`) оставлен: он защищает от возврата метода.
 - Отклонение: в брифе п. 6 назван файл `questionnaire.ar.answer.test.ts`, его нет (слит при Ф4) — строка добавлена отдельным `describe` в `questionnaire.ar.test.ts` (в нём нет `it.each` для INVALID_ANSWER).
-- Отклонение: п. 10 — файл `stream.marks.test.ts` удалён целиком в Ф4, создан заново с единственным тестом `topic.announcedAt`; остальное (верхние служебные поля, `enrollmentKey`) осталось в снимке.
+- п. 10 отменён доправкой по повторному ревью: `stream.marks.test.ts` удалён, `student.marks.test.ts` удалён целиком (см. «Удалённые и слитые»).
 - Сомнение: у `isMember` (J) возвращённый тест не единственный страж — мутацию ловят и 4 теста `StreamProgressDqs`; прямой он только по классу входа (исход модуля). Оставлен по прямому указанию брифа.
-- Дыра снимка: `student.marks.test.ts`: «studySessions[].remindersSent» (вложенное `F.service`) — оставлено.
+- Дыры снимка нет: когда вложенное служебное поле в объекте одно, снимок показывает «внутри: служебное» (`topic` в `stream.md`, `studySessions` в `student.md`), а снятие `F.service` роняет `docs:gen --check`. Ошибочная запись «Дыра снимка» у `remindersSent` исправлена.
+- Git: `stream.marks.test.ts` удалён через `git rm` (в индексе — удаление); историю не менял.
 - Проверки: `bunx biome check --write` по изменённым — чисто (3 warnings — прежние `noUnusedImports` в `*.uc.ts`, не мои); `bunx tsc --noEmit` — чисто (кроме `conductor/…/tools/diff-mutants.draft.ts`, не моё); `bun run docs:gen --check` — расхождений нет.
