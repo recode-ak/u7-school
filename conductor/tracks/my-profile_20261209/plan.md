@@ -1,0 +1,143 @@
+# План: «Мой профиль» — имя, настройки, отзывы, достижения
+
+**Трек:** `my-profile_20261209` · [spec](./spec.md) · постановка — [setup/](./setup/)
+**Где:**
+- worktree `~/dev/kalki/u7-school-my-profile`, ветка `my-profile`; слияние в `main` — Нурболат. Основную копию `~/dev/kalki/u7-school` не трогать: там трек `test-audit-u7`.
+- Правила соседства — `plan.md` трека `test-audit-u7` § «Параллельный трек»: пакеты `dmg-core` и `dmg-ui` не правятся (всё нужное есть в `dmg-ui` 0.25.0 — проверено черновиком плана); общие файлы conductor (`tracks.md`, `queue.md`, `roadmap/debt/`) — точечно; сгенерированное (`docs/state/`) при конфликте — перегенерировать.
+- Ф3 и Ф9 касаются отзывов и `frontend/`, которые аудит переписывает (его ФР-2 — `school-reviews.view.ts` ↔ `review-texts.ts`): перед ними — `git log main` и `herald inbox` на notify соседа; общее брать после его слияния, не копировать.
+- Push, слияние, действия с `data/` — с подтверждения Нурболата без таймаута. Миграция в треке — только скрипт и тесты на фикстурах.
+
+**Общее для фаз:**
+- TDD: red (`dmg-test-designer`) → green (автор) → ревью; тесты затронутого модуля пересматриваются целиком (TST-08), удаление — строкой «что защищал → где покрыто» в `summary.md`.
+- Тесты, закрепляющие состав (списки UC модулей, модулей приложения, UI-модулей, операций `oplog`, граф), правятся в той фазе, где меняется состав.
+- После слияния `main` с итогом Ф1 трека `test-audit-u7` новые тесты пишутся по его `test-strategy.md`.
+- Тексты — `docs/ux.md` § 9 «факты и открыто», регистр «ты».
+
+## Модели и усилие
+
+| Фаза | Режим | Бриф | Тесты | Реализация | Ревью |
+|---|---|---|---|---|---|
+| 1 Домен `user` | Стандарт — новое доменное поведение, граница доверия | `dmg-tech-lead` Sonnet, high | `dmg-test-designer` Sonnet, high | `dmg-domain-author` Opus; `dmg-api-author` Sonnet | `dmg-reviewer` Opus, high |
+| 2 `stream`: сводки, `days` | Стандарт — новые расчёты по зоне и неделям | Sonnet, high | Sonnet, high | `dmg-domain-author` Opus; API Sonnet | Opus, high; `dmg-security-auditor` Opus, high |
+| 3 `peer-review`: отзывы о человеке | По образцу — `listMyReviews` | Sonnet | Sonnet | Sonnet | Opus, high; `dmg-security-auditor` Opus |
+| 4 Раннер: регистрация, ник, пояс | Стандарт — граница доверия, сквозные тесты | Sonnet, high | Sonnet, high | `dmg-api-author` Sonnet | Opus, high |
+| 5 D-DEBT-13 | По образцу — поле в готовом экране | — (бриф — текст вызова) | Sonnet | flash | Sonnet |
+| 6 Миграция имён (скрипт) | Стандарт — данные | Sonnet, high | Sonnet, high | Sonnet | `dmg-data-keeper` Sonnet; Opus, high |
+| 7 UI `profile`: карточка, имя, настройки, меню | Стандарт — первый экран нового модуля, образец для Ф8–Ф9 | Sonnet, high | Sonnet, high | `dmg-ui-author` Opus | Opus, high |
+| 8 Окна достижений, «Отзывы» | По образцу Ф7 | Sonnet | Sonnet | `dmg-ui-author` Sonnet | Opus, high |
+| 9 Входы из модулей, общий фрагмент связи | По образцу Ф7 — механика данных, действий, видов | Sonnet | Sonnet | flash; пересмотр тестов — Sonnet | Opus |
+| 10 Финал | Стандарт — аудит, e2e, документы | orchestrator | e2e — Sonnet | `documentarian` Sonnet | `dmg-security-auditor` Opus, xhigh; сверка критериев — `dmg-reviewer` Opus, high |
+
+Порядок: Ф1 → (Ф2, Ф3) → Ф4 → Ф5 → Ф6 → Ф7 → Ф8 → Ф9 → Ф10. Ф2 и Ф3 не зависят от Ф1 и друг от друга; Ф5 — после Ф2 (`days`); Ф7 — после Ф1 и Ф4; Ф8 — после Ф2, Ф3, Ф7; Ф9 — после Ф7.
+
+## Фаза 1: домен `user` — правило имени, временное имя, правка, часовой пояс, ник
+
+- [ ] Task: Подготовка трека — базовая линия: `bun run check`, `CI=true bun test` (тесты, файлы, секунды) — в `summary.md`; раздел «Пилот ролей» в `summary.md` (постановка: `dmg-user` ×2, `dmg-ux`, `dmg-product`, `dmg-tech-lead` — что дали, что правил orchestrator)
+- [ ] Task: Бриф `slices/user-name.md` — `dmg-tech-lead`: VO `UserName` (`platform/domain/src/user/user/user-name.ts`, экспорт через `contract.ts`), константа «Без имени» в домене, `nameSource?: 'default' | 'given'` в state и `UserView`, UC `renameUser`, `setTimeZone`, `syncNick` (по субъекту), `registerGuest` с сырым `first_name`, ошибка `NAME_INVALID` с причиной (`too_short`, `too_long`)
+- [ ] Task: Red — `dmg-test-designer`
+    - [ ] VO: чистка `\p{Cc}`, `\p{Cf}`, U+3164, U+115F, U+1160, U+FFA0; «.», пустое, однобуквенное — непригодно; «Ли», «Марина» — пригодно; > 60 — `too_long`
+    - [ ] `registerGuest` с непригодным и пригодным `first_name`; `renameUser` (`given`, ошибка у непригодного); `setTimeZone` (задать, сбросить); `syncNick` (запись только при расхождении, снятие ника)
+    - [ ] запись без `nameSource` читается (старые записи)
+- [ ] Task: Green — `dmg-domain-author` (агрегат, VO, UC, ошибки, Policy в `platform/domain/src/user`), `dmg-api-author` (`backend/user/src`); состав модуля — `user.module.test.ts`; `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`: тесты `user` целиком (TST-08)
+- [ ] Task: Conductor - User Manual Verification 'Домен user' (Protocol in workflow.md)
+
+**Приёмка Ф1:**
+- критерии spec 1, 2 (домен), 3 (UC) закрыты тестами VO и UC;
+- второй копии правила имени нет: `grep -rn "U+3164\|\\\\u3164" platform backend runners frontend` — только VO;
+- запись без `nameSource` читается; `bun run check` зелёный.
+
+## Фаза 2: `stream` — сводки учёбы и менторства, дни в обучении
+
+- [ ] Task: Бриф `slices/user-study.md` — `dmg-tech-lead`: `getUserStudy { userId }` + `UserStudyDqs` (по потокам: поток, период, исход как есть, шаги k из n, время на шагах; итоги: данные с, последнее занятие, дней, недель, самая долгая серия; ритм — от 4 недель истории; зона школы, неделя с понедельника; `declined` не отдаётся), `getUserMentoring { userId }` (потоки ментора по статусу, период, студентов всего, исходы по категориям), поле `days` в `getStudentProgress`; `allowAll`, `callers: ['user']`; замер времени на фикстуре
+- [ ] Task: Red — `dmg-test-designer`: исходы как есть (включая ушёл сам / снят ментором / снят за бездействие), шаги, время, дни, недели, серия, ритм при короткой истории, нет данных — нет строки; менторство; `days`
+- [ ] Task: Green — `dmg-domain-author` (Def, DQS в `platform/domain/src/stream`), `dmg-api-author` (`backend/stream/src`); состав модуля; `bun run check`
+- [ ] Task: Аудит — `dmg-security-auditor`: новые чтения чужих данных по `userId` — что не отдаётся лишнего (`declineReason`, ответы анкет, служебные поля `F.service`)
+- [ ] Task: Ревью — `dmg-reviewer`
+- [ ] Task: Conductor - User Manual Verification 'stream: сводки' (Protocol in workflow.md)
+
+**Приёмка Ф2:** критерий 6 на уровне домена; исход — категориями `student.status` и `abandonDetails` как есть, без слов-оценок; аудит без открытых `error`; время `getUserStudy` на фикстуре — в `summary.md`; `bun run check` зелёный.
+
+## Фаза 3: `peer-review` — отзывы о человеке
+
+- [ ] Task: Проверить соседа: `git log main -- frontend/peer-review frontend/school`, `herald inbox` — слит ли вынос общего `review-texts.ts` (ФР-2 `test-audit-u7`); слит — `git merge main` до работы
+- [ ] Task: Бриф `slices/reviews-about.md` — `dmg-tech-lead`: `getUserReviewStats { userId }` (получено, потоков), `listReviewsAbout { userId }` (`allowAll`, по всем потокам, новые сверху), `listMyReviews` — `visible: true` вместе с экраном в Ф8
+- [ ] Task: Red — `dmg-test-designer`: счётчик, список о человеке, пусто, отзыв о другом не попадает
+- [ ] Task: Green — `dmg-domain-author`, `dmg-api-author` (`findByRecipient`); состав модуля в `platform` и `backend`; `bun run check`
+- [ ] Task: Аудит — `dmg-security-auditor` (тексты всем — решение 6 spec; что отдаётся об авторе) и ревью — `dmg-reviewer`
+- [ ] Task: Conductor - User Manual Verification 'peer-review: отзывы о человеке' (Protocol in workflow.md)
+
+**Приёмка Ф3:** критерий 7 на уровне UC; `peer-review.module.test.ts` обновлены; `bun run check` зелёный.
+
+## Фаза 4: раннер — регистрация, ник, часовой пояс
+
+- [ ] Task: Бриф `slices/runner-identity.md` — `dmg-tech-lead`: `telegram-guests.ts` передаёт сырой `first_name`, константа `TELEGRAM_GUEST_DEFAULT_NAME` уходит; сверка ника в `ensure()` по уже прочитанному `UserCaller`, `syncNick` от имени человека только при расхождении; `places.place(uuid)` в `open-school-bot.ts` — зона человека через `callers.resolve`, иначе зона школы
+- [ ] Task: Red — `dmg-test-designer`: имя «друг» → «Без имени» и `nameSource: 'default'` в тестах `telegram-guests*`; ник: ноль записей без смены, запись при смене, снятие; часовой пояс человека и школы
+- [ ] Task: Green — `dmg-api-author`; `u7-app.oplog.test.ts` (операции, имя гостя); `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`: тесты `telegram-guests*` целиком
+- [ ] Task: Conductor - User Manual Verification 'Раннер' (Protocol in workflow.md)
+
+**Приёмка Ф4:** критерии 3 и 4 (раннер); `grep -rn TELEGRAM_GUEST_DEFAULT_NAME runners` пусто; `bun run check` зелёный.
+
+## Фаза 5: D-DEBT-13 — дни в обучении на экране прогресса
+
+- [ ] Task: Red — `dmg-test-designer`: строка дней в обучении на экране прогресса (код и вид)
+- [ ] Task: Green — flash: `days` в `platform/ui/src/learning/shared/study-progress.screen.ts`, `frontend/learning/logic/src/shared/study-progress.scode.ts`, вид `chat`; `bun run check`
+- [ ] Task: Долг — снять D-DEBT-13 в `roadmap/debt/product.md`, ссылки; ревью — Sonnet
+- [ ] Task: Conductor - User Manual Verification 'D-DEBT-13' (Protocol in workflow.md)
+
+**Приёмка Ф5:** критерий 9; записи D-DEBT-13 нет; `bun run check` зелёный.
+
+## Фаза 6: миграция имён — скрипт и сухой прогон на фикстурах
+
+- [ ] Task: Бриф `slices/migrate-names.md` — `dmg-tech-lead`: `scripts/migrate-user-names.ts` по образцу скриптов `docs/ops/data.md`; запись через json-репозиторий и метод агрегата (одноразово, без постоянного админ-UC); `--dry-run` — отчёт «было → станет», без записи; правило — VO Ф1; «друг» точно → «Без имени» + `default`; идемпотентность
+- [ ] Task: Red — `dmg-test-designer`: во временном каталоге — сухой прогон не меняет ни байта, отчёт, применение, повтор без изменений, пригодные нетронуты
+- [ ] Task: Green — Sonnet; запись в `docs/ops/data.md` (как запускать при выкатке); `bun run check`
+- [ ] Task: Проверка — `dmg-data-keeper`: протокол опасной задачи, `bun run backup`, откат; `data/` в треке не тронут
+- [ ] Task: Ревью — `dmg-reviewer`
+- [ ] Task: Conductor - User Manual Verification 'Миграция имён' (Protocol in workflow.md)
+
+**Приёмка Ф6:** критерий 8 (тест сравнивает каталог до и после сухого прогона); порядок выкатки в `docs/ops/data.md`; `git status data/` чист; `bun run check` зелёный.
+
+## Фаза 7: UI-модуль `profile` — карточка, имя, настройки, меню
+
+- [ ] Task: Бриф `slices/profile-card.md` — `dmg-tech-lead` (скил `dmg-ui`): UI-модуль `profile` (`platform/ui/src/profile`, `frontend/profile/{logic,chat}` через `bun run gen`); экран `profile` с необязательным `userId` (нет — свой); форма имени (`catches: NAME_INVALID → name`); экран `settings` и выбор пояса (состав списка — в брифе); класс показа имени с пометкой в `frontend/app`; кирпич связи (ник-ссылка `kit.link` + «✉️ Написать») в `frontend/profile/chat/src/public.ts`; строка достижений; «👤 Профиль» в главном меню и приветствие при временном имени (`frontend/home`); раздел «Читаемость графа»
+- [ ] Task: Red — `dmg-test-designer`: строки для владельца и чужого одинаковы, кнопки различаются; пометка временного имени и код без ника; форма имени — ошибка у поля, введённое цело; настройки; ник-ссылка и «Написать», без ника — строка; меню и приветствие
+- [ ] Task: Green — `dmg-ui-author` (Opus): Def, коды, виды `chat`, сторис, набор UI-модулей; `bun run check`, `arch:check`
+- [ ] Task: Ревью — `dmg-reviewer`
+- [ ] Task: Conductor - User Manual Verification 'UI profile' (Protocol in workflow.md)
+
+**Приёмка Ф7:** критерии 2 и 4 (экраны), 5 (своя карточка из меню), 5а (ссылка и «Написать»); граф читается (входы, выходы); `bun run check` зелёный.
+
+## Фаза 8: окна достижений и «Отзывы»
+
+- [ ] Task: Бриф `slices/achievements.md` — `dmg-tech-lead`: набор достижений (студент — записи, ментор — `getUserMentoring`, автор — `listCourses`/`listModules` с `authorId` и `status`), открытый для нового (капитан), окна «🎓 Учёба», «🧑‍🏫 Менторство», «✍️ Авторство»; экран `reviewsAbout` (свой — `listMyReviews`, чужой — `listReviewsAbout`; `ReviewCardText` из `fe-peer-review-chat/public`)
+- [ ] Task: Red — `dmg-test-designer`: нет данных — нет достижения; человек со всеми тремя — три окна; окна — только факты, строка без данных скрыта; отзывы — листание, пусто свой и чужой
+- [ ] Task: Green — `dmg-ui-author` Sonnet; `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`
+- [ ] Task: Conductor - User Manual Verification 'Достижения и отзывы' (Protocol in workflow.md)
+
+**Приёмка Ф8:** критерии 5а (достижения и окна), 6 и 7 на экранах; без сравнений, мест и процентов; `bun run check` зелёный.
+
+## Фаза 9: входы из других модулей, общий фрагмент связи
+
+- [ ] Task: Проверить соседа (`git log main`, `herald inbox`), при слиянии его фаз аудита `frontend/` — `git merge main`
+- [ ] Task: Бриф `slices/profile-entries.md` — `dmg-tech-lead`: `userId`/`mentorId`/`nick` в данные экранов `enrollment-request`, `group-request`, `student-history`, `stream-students`, `stream-card`; действия «👤 Профиль» (`at({userId})`); ник ментора в `stream-enroll.view.ts` и `stream-invite.view.ts` — через кирпич связи; зависимости `fe-streams-chat`, `fe-courses-chat`, `fe-mentoring-chat` на `fe-profile-chat`
+- [ ] Task: Red — `dmg-test-designer`: кнопка профиля на пяти входах, ник ментора — ссылка
+- [ ] Task: Green — flash; пересмотр тестов видов и кодов этих экранов — Sonnet; `bun run check`
+- [ ] Task: Ревью — `dmg-reviewer`
+- [ ] Task: Conductor - User Manual Verification 'Входы в профиль' (Protocol in workflow.md)
+
+**Приёмка Ф9:** критерий 5 (все входы); `grep -rn 't.me/\${' frontend` пусто; `bun run check` зелёный.
+
+## Фаза 10: финал — аудит, e2e, документы, долг, пилот ролей
+
+- [ ] Task: Аудит — `dmg-security-auditor` (Opus, xhigh): сводный проход по чтениям чужих данных; запись в долг «урезанный вид пользователя без `telegramId`» (триггеры — web-канал, внешний API, кнопка связи по `telegramId`)
+- [ ] Task: e2e сценариев профиля (свой профиль и имя; ментор открывает заявку → профиль → отзывы; достижения) — `dmg-test-designer`
+- [ ] Task: Документы — `documentarian`: `docs/ux.md`, `docs/product/product.md`, `platform/ui/docs`, `docs:gen`; заготовки — `roadmap/my-profile.md` (снять или оставить вторую очередь), кандидаты: «сообщение через бота», вторая очередь входов, «капитан» — в `roadmap/`
+- [ ] Task: Пилот ролей — итог `dmg-user` и `dmg-product` (польза, правки промпта) в `process/agent-roles.md` § 4.2 и «Пилот ролей» `summary.md`
+- [ ] Task: Финальный гейт — `bun run check`, `CI=true bun test` против базовой линии, триаж красного (workflow «Финальный гейт»); сверка критериев spec 1–10 — `dmg-reviewer`
+- [ ] Task: Ручная проверка панелью (свой профиль, правка имени, ментор → заявка → профиль → отзывы)
+- [ ] Task: Conductor - User Manual Verification 'Финал' (Protocol in workflow.md)
+
+**Приёмка Ф10:** критерий 10; долг и кандидаты записаны; итог пилота в `agent-roles.md`; `bun run check` зелёный, рост числа тестов объяснён новым поведением.
